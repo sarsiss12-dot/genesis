@@ -47,6 +47,10 @@ export interface Sector {
   /** Buried deposits (tonnes), only reachable once exposed. */
   underground: ResourceMap;
   undergroundDepthM: number;
+  /** Excavated underground slots (F1.0-03 prototype, schema 2). */
+  excavatedSlots: number;
+  /** Buildings occupying excavated slots (separate from surface buildings). */
+  undergroundBuildings: BuildingMap;
 }
 
 export interface Crater {
@@ -167,7 +171,8 @@ export interface WorldConfig {
 }
 
 export interface GameState {
-  schema: 1;
+  /** 2 since F1.0 (underground slots); v1 saves are migrated. */
+  schema: 2;
   config: WorldConfig;
   tick: number;
   nextId: Id;

@@ -109,24 +109,26 @@ describe('versioned saves', () => {
   it('migration chain upgrades old versions in order and fails on gaps', () => {
     const s = Session.fromConfig(config);
     drive(s, sched, 10);
-    const v1 = createSave(s.state, s.log);
-    // Synthetic migrations (test-only, DEC-0009): v1 -> v2 adds a field, v2 -> v3 renames it.
+    const v2 = createSave(s.state, s.log);
+    expect(JSON.parse(v2).version).toBe(2);
+    // Synthetic migrations (test-only, DEC-0009): v2 -> v3 adds a field, v3 -> v4 renames it.
+    // (Since F1.0 the production chain has a real v1 -> v2 step: tests/migration.test.ts.)
     const calls: number[] = [];
     const migrations: Record<number, Migration> = {
-      1: (save) => {
-        calls.push(1);
-        return { ...save, note: 'added-in-v2' };
-      },
       2: (save) => {
         calls.push(2);
+        return { ...save, note: 'added-in-v3' };
+      },
+      3: (save) => {
+        calls.push(3);
         const { note, ...rest } = save;
         return { ...rest, notes: [note] };
       },
     };
-    const out = loadSave(v1, { currentVersion: 3, migrations });
-    expect(calls).toEqual([1, 2]);
-    expect(out.migratedFrom).toBe(1);
+    const out = loadSave(v2, { currentVersion: 4, migrations });
+    expect(calls).toEqual([2, 3]);
+    expect(out.migratedFrom).toBe(2);
     expect(hashState(out.state)).toBe(s.hash());
-    expect(() => loadSave(v1, { currentVersion: 3, migrations: { 1: migrations[1]! } })).toThrow(/no migration from save version 2/);
+    expect(() => loadSave(v2, { currentVersion: 4, migrations: { 2: migrations[2]! } })).toThrow(/no migration from save version 3/);
   });
 });

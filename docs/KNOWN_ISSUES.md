@@ -49,7 +49,14 @@ F1.0-01 güncellemesi (TR-011): Mekanizma emülasyonda yeniden üretildi (oran 0
 Ekran görüntülerinde tarayıcı adres çubuğu ve sistem çubukları yatay ekranda alanın önemli bir kısmını kaplıyor. F1.0-01: ⛶ tam ekran düğmesi ve tam ekran olmadığında PWA kurulum rehberi eklendi; manifest zaten `display: fullscreen`. Gerçek cihazda doğrulanmadı.
 
 ## KI-0016 · AÇIK · Orta — Sis ve oyuncu başına bilgi sınırı UI'da yok
-Tarayıcı demosu tüm gövdeleri ve sektörleri gösteriyor. GEN-EXP-01..03 ile F1-06, F1-12 ve F8-05 uygulanana kadar yeni görsel özellikler gizli veri göstermemeli; F1.0 yalnızca F0'da zaten görünen veriyi kullanır. Snapshot filtresi (F0-08) yalnızca stokları gizliyor.
+Tarayıcı demosu tüm gövdeleri ve sektörleri gösteriyor. GEN-EXP-01..03 ile F1-06, F1-12 ve F8-05 uygulanana kadar yeni görsel özellikler gizli veri göstermemeli; F1.0 yalnızca F0'da zaten görünen veriyi kullanır. Snapshot filtresi (F0-08) yalnızca stokları gizliyor. F1.0-03: yeraltı alanları (yatak, derinlik, yuvalar, yeraltı binaları) artık başka devletlere ve seyirciye gönderilmiyor; arayüz yeraltı hücrelerini yalnızca kendi sektörlerinde çiziyor.
 
 ## KI-0017 · AÇIK · Düşük — F0 kaynak adları GEN-ECO-03 kataloğuyla uyumsuz
 F0 kaynakları: water, silicate, carbon, iron, nickel, iridium, platinum. `silicate` bir element değil, mineral sınıfıdır; `iridium` önerilen katalogda yok. Katalog F3'te kesinleşince bir kayıt migrasyonuyla dönüştürülecek.
+
+## KI-0018 · AÇIK · Düşük — Yeraltı binalarının oyun etkisi yok
+F1.0-03 prototipi kazı, yuva, doluluk ve çarpmada çökme davranışını simüle ediyor. Ancak yeraltı binaları üretim, nüfus veya korunma sağlamıyor; F0'da yüzey binalarının da etkisi yok. Ekonomi (F3) ve GEN-LAYER-02 ile tanımlanacak. Yeraltı birimleri ve tünel yok.
+
+## KI-0019 · AÇIK · Düşük — Protokol v2, v1 istemcilerle uyumsuz
+Yeraltı alanları ve bilgi sınırı nedeniyle `PROTOCOL_VERSION` 2'ye çıktı. Eski istemci sürüm denetiminde reddedilir. Canlı Render sürümü (F0) değiştirilmedi, bu yüzden aynı anda yalnızca bir sürüm kullanılmalı.
+

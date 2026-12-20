@@ -111,15 +111,15 @@ Kaynak: [F1.0](prompts/F1.0.md) · Dal: `claude/inspiring-archimedes-ote1wf` (F0
 - Kabul: Dilim görünümü yerine sektör verisinden deterministik türetilen düzensiz kıtalar, okyanuslar, adalar, dağlar, çöller, buz ve uygun yerde bulut/atmosfer; önbelleğe alınmış prosedürel dokular (kare başına üretim yok); simülasyon sektörleri yetkili kalır (deniz/kara gösterimi inşa kurallarıyla tutarlı); yıldıza göre aydınlatma; tür paletleri (havasız uydu, gaz devi bantları, katı arazi yok); Dünya'ya özgü biyosfer varsayımı yok; gizli veri gösterilmez; LOD ve kalite/DPR denetimi; sistem, gezegen ve yakın zoom ekran görüntüleri.
 - Kanıt: TR-012. Kod: `src/app/terrain.ts` (saf TS deterministik arazi alanı: sektör verisinden kıta/sıvı/ada/dağ/çöl/buz, havasız uydu regoliti ve maria, gaz devi bantları ve fırtına, bulut alfa; kenar bandında sektör çekirdeği sınıfı kesin, sınırlar en fazla ±%25 düzensiz), `src/app/planetArt.ts` (LOD 32–1024 px önbellek, ilk görüşte 32 px eşzamanlı, büyük boyutlar kare başına 4 ms bütçeyle dilimli, imza değişmedikçe yeniden üretim yok, yeni doku hazır olana dek eskisi gösterilir, 6 Mpx sınırlı LRU), `render.ts` (dilimler kaldırıldı; dönen doku + bulut katmanı + yıldıza göre gün/gece), ⚙ ayarlar paneli (kalite Yüksek/Düşük, DPR sınırı 1/1,5/2/3, sektör ızgarası, performans paneli; `genesis.view`'da kalıcı). Testler: `tests/terrain.test.ts` (8: determinizm ve dilimli=tek geçiş, 6 tohumda 1000+ noktada kenar↔sektör sınıf eşleşmesi, gaz/havasız/çorak paletleri, gizli veri bağımsızlığı, krater yerelliği ve kaydet/yükle kalıcılığı, LOD, önbellek ve kalite). E2E `e2e/art.e2e.mjs` (10 kontrol; masaüstü ve Pixel 7 emülasyonu): doku önbelleği ve kuyruğun boşalması, değişiklik yokken kare başına üretim yok, diskte 178–179 farklı renk (dilim görünümü ~24), kalite ayarı ve kalıcılığı, sayfa hatası yok; sistem/gezegen/yakın zoom ekran görüntüleri.
 - Kalan: Görsel kalite gerçek cihazda ve kullanıcı tarafından değerlendirilmedi. Doku üretim süresi gerçek Android'de ölçülmedi (emülasyon: F1.0-05). Yaşayan dünyanın bitki rengi tohumdan seçilir; biyosfer tasarımı GEN-WORLD-02'de. Krater görsel yarıçapı fiziksel değil, abartılı (görsel ölçek, DEC-0014).
-- Commit: (F1.0-02 commit'i)
+- Commit: b0d9c27
 
 ### F1.0-03 — Yüzey ve yeraltı sunumu
 - Bağımlılık: F1.0-02
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
 - Kabul: Merkezden kenara seçim dilimi yok; seçili sektör kısa kenar yayıyla vurgulanır; isteğe bağlı hata ayıklama sektör katmanı; binalar sektörle döner, gruplanır, zoom'a göre simge; yüzey/yeraltı/yörünge katman denetimleri; kesit görünümü yalnızca istenince. Minimal kazılmış yeraltı yuvası prototipi yalnızca mevcut modelle uyumluysa yapılır: doğrulanmış kazı maliyeti, derinlik/arazi kısıtları, kalıcı durum, bedava bina yok, yüzey ve yeraltı doluluğu ayrımı, sürümlü migrasyon. Uyumlu değilse yalnızca sunum yapılır ve kazı BEKLİYOR işaretlenir.
-- Kanıt: —
-- Kalan: Tümü.
-- Commit: —
+- Kanıt: TR-013: 119 birim testi, 65/65 UI e2e (masaüstü + Pixel 7 emülasyonu); gerçek v1 kayıt fikstürü migrasyonu; MP bilgi sınırı testi; ekran görüntüleri layers-*.png. DEC-0015.
+- Kalan: Gerçek cihaz doğrulaması; yeraltı binalarının ekonomik etkisi (F3, KI-0018); yeraltı birimleri/tüneller (GEN-LAYER-02).
+- Commit: (F1.0-03 commit'i)
 
 ### F1.0-04 — Kalıcı çarpmalar ve yaşayan sistem
 - Bağımlılık: F1.0-02, F0-07

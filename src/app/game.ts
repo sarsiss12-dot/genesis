@@ -5,7 +5,7 @@
 import { createSave, loadSave } from '../persist/save';
 import { readSlot, writeSlot } from '../persist/storage';
 import type { Envelope } from '../sim/commands';
-import { SPEEDS, TICK_SECONDS, type Speed } from '../sim/constants';
+import { BUILD_COST, EXCAVATE_COST, maxUndergroundSlots, SPEEDS, TICK_SECONDS, UNDERGROUND_BUILDINGS, type Speed } from '../sim/constants';
 import { isOcean } from '../sim/coords';
 import type { TickEvent } from '../sim/events';
 import { strikeSpec } from '../sim/meteor';
@@ -16,7 +16,7 @@ import { FixedStepClock } from './clock';
 import { GestureTracker, type GestureAction } from './gestures';
 import { PerfMonitor } from './perf';
 import { pick, type PickResult } from './pick';
-import { BUILDING_STYLE, render, type Flash, type RenderStats } from './render';
+import { BUILDING_STYLE, render, type Flash, type RenderStats, type ViewLayer } from './render';
 import { layoutSystem, renderTime } from './scale';
 import { INSTALL_GUIDE, isFullscreen, isStandaloneDisplay, toggleFullscreen, type FsDocument, type FsElement } from './fullscreen';
 import { canvasSize, type CanvasSize } from './viewport';
@@ -79,6 +79,10 @@ export class Game {
     (data, w, h) => new ImageData(data as Uint8ClampedArray<ArrayBuffer>, w, h),
   );
   fullscreenState: 'off' | 'on' = 'off';
+  /** Presentation layer emphasis and on-request cutaway (F1.0-03). */
+  viewLayer: ViewLayer = 'surface';
+  cutaway = false;
+  private layersEl: HTMLElement;
   private installPrompt: { prompt: () => Promise<unknown> } | null = null;
   private toastTimer: number | undefined;
   readonly log: string[] = [];
@@ -98,6 +102,7 @@ export class Game {
     this.gestures = new GestureTracker((a) => this.onGesture(a));
     this.bindInput();
     this.buildHud();
+    this.layersEl = this.buildLayers();
     this.resize();
     const vis = layoutSystem(this.session.state, 0).get(this.followId)!;
     this.camera.focus(vis, (Math.min(this.camera.width, this.camera.height) * 0.3) / vis.r);
@@ -254,6 +259,9 @@ export class Game {
       art: this.art,
       pxScale: this.size.sx,
       sectorGrid: this.settings.sectorGrid,
+      viewLayer: this.viewLayer,
+      cutaway: this.cutaway,
+      viewer: this.player,
     });
     this.perf.render.add(performance.now() - r0);
     // Texture generation runs after drawing, within its own per-frame budget.
@@ -455,6 +463,12 @@ export class Game {
         const surf = RESOURCES.filter((r) => sec.surface[r]).map((r) => `${r} ${sec.surface[r]} t`);
         h('p', `Yüzey yatakları: ${surf.length ? surf.join(', ') : '—'}`);
         h('p', sec.owner === this.player ? `Gömülü yatak derinliği: ${sec.undergroundDepthM} m (içerik keşif gerektirir, F3-03)` : 'Gömülü yataklar: bilinmiyor');
+        const rockyLand = !isOcean(b, sec) && b.surfaceKind === 'rocky';
+        if (sec.owner === this.player && rockyLand) {
+          const ub = Object.entries(sec.undergroundBuildings).map(([k, v]) => `${BUILDING_STYLE[k as keyof typeof BUILDING_STYLE].label} ×${v}`);
+          const used = Object.values(sec.undergroundBuildings).reduce((a, v) => a + v, 0);
+          h('p', `Yeraltı: ${sec.excavatedSlots}/${maxUndergroundSlots(sec.undergroundDepthM)} yuva kazıldı, ${used} dolu · ${ub.length ? ub.join(', ') : 'yapı yok'}`).dataset.role = 'underground-info';
+        }
         const craters = b.craters.filter((c) => Math.floor((((c.angle % 1) + 1) % 1) * b.sectors.length) === sec.index);
         if (craters.length) h('p', `Kraterler: ${craters.map((c) => `r=${c.radiusKm.toFixed(2)} km, d=${c.depthM} m`).join('; ')}`);
         if (sec.owner === this.player && !isOcean(b, sec) && b.surfaceKind === 'rocky') {
@@ -462,6 +476,12 @@ export class Game {
           btn('Konut inşa et (80 t silikat)', () => this.submit({ issuer: this.player, cmd: { type: 'build', bodyId: b.id, sector: sec.index, building: 'housing' } }));
           const avail = sec.surface.silicate ?? 0;
           if (avail > 0) btn(`Silikat çıkar (${Math.min(100, avail)} t)`, () => this.submit({ issuer: this.player, cmd: { type: 'extract', bodyId: b.id, sector: sec.index, resource: 'silicate', amount: Math.min(100, avail) } }));
+          if (sec.excavatedSlots < maxUndergroundSlots(sec.undergroundDepthM))
+            btn(`Kazı yap (${costText(EXCAVATE_COST)})`, () => this.submit({ issuer: this.player, cmd: { type: 'excavate', bodyId: b.id, sector: sec.index } }));
+          const used = Object.values(sec.undergroundBuildings).reduce((a, v) => a + v, 0);
+          if (used < sec.excavatedSlots)
+            for (const t of UNDERGROUND_BUILDINGS.filter((x) => x !== 'mine'))
+              btn(`Yeraltı ${BUILDING_STYLE[t].label.toLowerCase()} inşa et (${costText(BUILD_COST[t])})`, () => this.submit({ issuer: this.player, cmd: { type: 'build', bodyId: b.id, sector: sec.index, building: t, layer: 'underground' } }));
         }
         const su = this.selectedUnit !== null ? s.units.find((u) => u.id === this.selectedUnit && u.owner === this.player && u.bodyId === b.id && u.kind !== 'satellite') : undefined;
         if (su) btn(`Seçili birimi (#${su.id}) buraya gönder`, () => this.submit({ issuer: this.player, cmd: { type: 'moveUnit', unitId: su.id, targetAngle: (sec.index + 0.5) / b.sectors.length } }));
@@ -577,6 +597,56 @@ export class Game {
     this.details.classList.remove('hidden');
   }
 
+  // ---------------------------------------------------------------- layers
+  setViewLayer(layer: ViewLayer): void {
+    this.viewLayer = layer;
+    this.syncLayers();
+  }
+
+  setCutaway(on: boolean): void {
+    this.cutaway = on;
+    this.syncLayers();
+  }
+
+  private syncLayers(): void {
+    for (const b of this.layersEl.querySelectorAll<HTMLButtonElement>('button[data-layer]')) {
+      const on = b.dataset.layer === this.viewLayer;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    }
+    const cut = this.layersEl.querySelector<HTMLButtonElement>('button[data-role="cutaway"]')!;
+    cut.classList.toggle('active', this.cutaway);
+    cut.setAttribute('aria-pressed', String(this.cutaway));
+  }
+
+  /** Bottom-right layer selector: surface / underground / orbit + cutaway toggle. */
+  private buildLayers(): HTMLElement {
+    const el = document.getElementById('layers') ?? document.body.appendChild(Object.assign(document.createElement('div'), { id: 'layers' }));
+    el.className = 'layers';
+    el.setAttribute('role', 'toolbar');
+    el.setAttribute('aria-label', 'Katmanlar');
+    el.replaceChildren();
+    const mk = (label: string, aria: string, fn: () => void) => {
+      const b = document.createElement('button');
+      b.textContent = label;
+      b.setAttribute('aria-label', aria);
+      b.title = aria;
+      b.addEventListener('click', fn);
+      el.appendChild(b);
+      return b;
+    };
+    for (const [layer, label, aria] of [
+      ['surface', 'Yüzey', 'Yüzey katmanı'],
+      ['underground', 'Yeraltı', 'Yeraltı katmanı'],
+      ['orbit', 'Yörünge', 'Yörünge katmanı'],
+    ] as const)
+      mk(label, aria, () => this.setViewLayer(layer)).dataset.layer = layer;
+    mk('✂ Kesit', 'Kesit görünümü', () => this.setCutaway(!this.cutaway)).dataset.role = 'cutaway';
+    this.layersEl = el;
+    this.syncLayers();
+    return el;
+  }
+
   // ---------------------------------------------------------------- HUD
   private buildHud(): void {
     this.hud.innerHTML = '';
@@ -641,4 +711,12 @@ export class Game {
     const r = this.perf.report();
     this.perfEl.textContent = `FPS ${r.fps.toFixed(0)} · kare ${r.frameMs.mean.toFixed(1)}/${r.frameMs.p95.toFixed(1)} ms (ort/p95) · çizim ${r.renderMs.mean.toFixed(2)} ms · tick ${r.tickMs.mean.toFixed(3)} ms · düşen tick ${this.clock.droppedTicks}`;
   }
+}
+
+function costText(c: Partial<Record<string, number>>): string {
+  const names: Record<string, string> = { silicate: 'silikat', iron: 'demir' };
+  return Object.entries(c)
+    .filter(([, v]) => (v ?? 0) > 0)
+    .map(([k, v]) => `${v} t ${names[k] ?? k}`)
+    .join(', ');
 }

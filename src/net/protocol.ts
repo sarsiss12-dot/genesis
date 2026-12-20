@@ -4,17 +4,29 @@
  */
 import type { Envelope, Command } from '../sim/commands';
 import type { Speed } from '../sim/constants';
-import type { GameState, Id, PoliticalState, ResourceMap } from '../sim/types';
+import type { Body, GameState, Id, PoliticalState, ResourceMap, Sector } from '../sim/types';
 
-export const PROTOCOL_VERSION = 1;
+/** 2 since F1.0: schema-2 sectors and hidden underground fields. */
+export const PROTOCOL_VERSION = 2;
 
 export type Role = 'admin' | 'player';
 
 /** A political state as seen by a viewer: other states' stocks are hidden. */
 export type StateView = Omit<PoliticalState, 'stock'> & { stock: ResourceMap | null };
 
+/**
+ * Sector fields only the sector's owner may see (F1.0-03 knowledge boundary):
+ * buried deposits and their depth (discovery is F3-03) and underground
+ * excavations/occupancy. For everyone else they are null ("unknown"), never
+ * a fake value.
+ */
+export const HIDDEN_SECTOR_FIELDS = ['underground', 'undergroundDepthM', 'excavatedSlots', 'undergroundBuildings'] as const;
+export type HiddenSectorField = (typeof HIDDEN_SECTOR_FIELDS)[number];
+export type SectorView = Omit<Sector, HiddenSectorField> & { [K in HiddenSectorField]: Sector[K] | null };
+export type BodyView = Omit<Body, 'sectors'> & { sectors: SectorView[] };
+
 /** What a client may know. The RNG state is never sent (it would reveal future events). */
-export type ViewState = Omit<GameState, 'states' | 'rng'> & { states: StateView[]; viewer: Id };
+export type ViewState = Omit<GameState, 'states' | 'rng' | 'bodies'> & { bodies: BodyView[]; states: StateView[]; viewer: Id };
 
 export interface Snapshot {
   tick: number;

@@ -146,3 +146,27 @@ Yorum: Varsayılan sistemde tick maliyeti ihmal edilebilir. En büyük yapıland
   - Sayfa hatası yok.
 - Ekran görüntüleri (`e2e/results/art-*-{system,planet,close,close-low}.png`; seçilenler `docs/screenshots/F1.0/` altında, F1.0-06).
 - Sınır: Görsel kalite yalnızca headless Chromium ekran görüntüleriyle değerlendirildi; gerçek cihaz yok.
+
+### TR-013 · 2026-12-20 · F1.0-03 · GEÇTİ (birim + emülasyon)
+- Komutlar: `npm run verify` → 16 dosya / 119 test geçti. `npm run build && node e2e/run.mjs ui` → **65/65 PASS**.
+- **Birim testleri** (`tests/underground.test.ts`, 8):
+  - Kazı doğrulaması: sahiplik, okyanus, gaz, hasar, yuva sınırı, stok. Maliyet stoktan düşülüyor.
+  - Yeraltı binası boş yuva istiyor; yüzey ve yeraltı doluluğu ayrı.
+  - `collapseSlots` birim testi. Gerçek çarpma yuvaları çökertiyor; kaydet/yükle ve `continueReplay` aynı hash'i veriyor.
+  - Tekrar oynatma deterministik.
+  - **Gerçek v1 kaydı:** F0 koduyla (commit b0d9c27) üretilmiş fikstür v2'ye migrate ediliyor ve yükleniyor. Yeni alanlar çıkarılıp şema 1 yapılınca 300 tick sonraki hash, F0 kodunun ürettiği hash'e eşit; yani migrasyon simülasyonu değiştirmiyor.
+  - MP: projeksiyon, yabancı sektörlerde yeraltı alanlarını `null` yapıyor. Host, sahibi olmayanın kazısını reddediyor; istemci görünümlerinde alanlar `null`.
+- **Birim testleri** (`tests/layers.test.ts`, 5, sahte 2D bağlam):
+  - Yeraltı görünümünde hücre sayısı, oyuncunun kendi kara sektörlerinin yuva sayısına eşit. Yabancı sektör sayısı kadar "bilinmiyor" çiziliyor. Seyirci için hücre 0.
+  - Yörünge görünümünde bina yok.
+  - Kesit yalnızca istenince çiziliyor.
+  - Bina grupları: r=20 px'de 0; r=80'de sektör başına 1 işaret; r=600'de tür başına 1 glif.
+  - Hiçbir katmanın çizimi durum hash'ini değiştirmiyor.
+- `tests/save.test.ts`: sentetik migrasyon zinciri testi v2→v3→v4'e kaydırıldı; v1→v2 artık gerçek bir migrasyon.
+- **E2E** (`e2e/art.e2e.mjs` → `runLayers`; masaüstü ve Pixel 7 yatay; her birinde 7 kontrol):
+  - Ayrıntı panelinden "Kazı yap" ve "Yeraltı konut inşa et" çalışıyor (excavatedSlots=1, konut ×1). Panel "1/2 yuva kazıldı, 1 dolu" gösteriyor.
+  - Yeraltı düğmesi aria-pressed=true. Masaüstünde 35 kendi hücresi, 51 bilinmeyen sektör çizildi; bina yok.
+  - Kesit açılıp kapanıyor. Yörüngede bina yok. Yüzeyde gruplu binalar var.
+  - Viewport HUD yerleşim kontrolü artık katman düğmelerini de içeriyor (çakışma yok, ≥ 40 px).
+- Ekran görüntüleri: `e2e/results/layers-{desktop,mobile}-{underground,cutaway,orbit,surface}.png`.
+- Sınır: gerçek cihaz yok. Ağ testleri loopback; gerçek ağ yok.

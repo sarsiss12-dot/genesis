@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-20T12:55:18.988Z",
+  "when": "2026-12-20T13:07:40.225Z",
   "chromium": "158.0.8127.88",
   "results": [
     {
@@ -20,7 +20,7 @@
     {
       "name": "desktop: 10x speed advances ~100 ticks/s",
       "ok": true,
-      "detail": "100 ticks in ~1 s"
+      "detail": "102 ticks in ~1 s"
     },
     {
       "name": "desktop: wheel zooms in",
@@ -40,7 +40,7 @@
     {
       "name": "desktop: UI save/load restores the saved tick and craters",
       "ok": true,
-      "detail": "{\"savedTick\":149,\"tick\":149,\"craters\":1}"
+      "detail": "{\"savedTick\":151,\"tick\":151,\"craters\":1}"
     },
     {
       "name": "desktop: service worker registered",
@@ -115,7 +115,7 @@
     {
       "name": "viewport: compact HUD fits without overlap — desktop 1280x720 @1",
       "ok": true,
-      "detail": "{\"count\":12,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
+      "detail": "{\"count\":16,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
     },
     {
       "name": "viewport: circle stays circular — desktop 1280x720 @2",
@@ -125,7 +125,7 @@
     {
       "name": "viewport: compact HUD fits without overlap — desktop 1280x720 @2",
       "ok": true,
-      "detail": "{\"count\":12,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
+      "detail": "{\"count\":16,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
     },
     {
       "name": "viewport: circle stays circular — Pixel 7 landscape @2.625",
@@ -135,7 +135,7 @@
     {
       "name": "viewport: compact HUD fits without overlap — Pixel 7 landscape @2.625",
       "ok": true,
-      "detail": "{\"count\":12,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
+      "detail": "{\"count\":16,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
     },
     {
       "name": "viewport: circle stays circular — Pixel 7 landscape + simulated URL bar 56 px",
@@ -145,7 +145,7 @@
     {
       "name": "viewport: compact HUD fits without overlap — Pixel 7 landscape + simulated URL bar 56 px",
       "ok": true,
-      "detail": "{\"count\":12,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
+      "detail": "{\"count\":16,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
     },
     {
       "name": "viewport: long press maps to the planet with a simulated URL bar",
@@ -165,7 +165,7 @@
     {
       "name": "viewport: compact HUD fits without overlap — small phone 640x360 @3",
       "ok": true,
-      "detail": "{\"count\":12,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
+      "detail": "{\"count\":16,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
     },
     {
       "name": "viewport: resize/rotation keeps circles round",
@@ -210,12 +210,12 @@
     {
       "name": "art (desktop): planet disk is textured, not flat wedges",
       "ok": true,
-      "detail": "179 distinct colours in 400 samples"
+      "detail": "181 distinct colours in 400 samples"
     },
     {
       "name": "art (desktop): textures cached and generation queue drains",
       "ok": true,
-      "detail": "{\"textures\":9,\"pixels\":1382400,\"queued\":0,\"generatedPx\":1382400,\"genMs\":517.900000001071,\"syncGenerations\":6}"
+      "detail": "{\"textures\":9,\"pixels\":1382400,\"queued\":0,\"generatedPx\":1382400,\"genMs\":576.999999998603,\"syncGenerations\":6}"
     },
     {
       "name": "art (desktop): no texture generation per frame when nothing changes",
@@ -228,6 +228,41 @@
       "detail": "{\"q\":\"low\",\"saved\":\"low\"}"
     },
     {
+      "name": "layers (desktop): an own diggable land sector exists",
+      "ok": true,
+      "detail": "sector 3"
+    },
+    {
+      "name": "layers (desktop): \"Kazı yap\" then underground housing via the details panel",
+      "ok": true,
+      "detail": "{\"excavatedSlots\":1,\"undergroundBuildings\":{\"housing\":1}}"
+    },
+    {
+      "name": "layers (desktop): details panel shows underground slots",
+      "ok": true,
+      "detail": "Yeraltı: 1/2 yuva kazıldı, 1 dolu · Konut ×1"
+    },
+    {
+      "name": "layers (desktop): underground view shows own cells and hides others",
+      "ok": true,
+      "detail": "{\"pressed\":\"true\",\"cells\":35,\"unknown\":51,\"groups\":0}"
+    },
+    {
+      "name": "layers (desktop): cutaway drawn on request",
+      "ok": true,
+      "detail": "cutaways=1"
+    },
+    {
+      "name": "layers (desktop): orbit view hides buildings; cutaway off again",
+      "ok": true,
+      "detail": "{\"groups\":0,\"cells\":0,\"cut\":0}"
+    },
+    {
+      "name": "layers (desktop): surface view shows grouped buildings",
+      "ok": true,
+      "detail": "groups=40"
+    },
+    {
       "name": "art (desktop): no page errors",
       "ok": true,
       "detail": ""
@@ -235,12 +270,12 @@
     {
       "name": "art (mobile): planet disk is textured, not flat wedges",
       "ok": true,
-      "detail": "178 distinct colours in 400 samples"
+      "detail": "186 distinct colours in 400 samples"
     },
     {
       "name": "art (mobile): textures cached and generation queue drains",
       "ok": true,
-      "detail": "{\"textures\":8,\"pixels\":1381376,\"queued\":0,\"generatedPx\":1381376,\"genMs\":512.7000000018161,\"syncGenerations\":5}"
+      "detail": "{\"textures\":8,\"pixels\":1381376,\"queued\":0,\"generatedPx\":1381376,\"genMs\":517.4000000008382,\"syncGenerations\":5}"
     },
     {
       "name": "art (mobile): no texture generation per frame when nothing changes",
@@ -251,6 +286,41 @@
       "name": "art (mobile): quality setting switches and persists",
       "ok": true,
       "detail": "{\"q\":\"low\",\"saved\":\"low\"}"
+    },
+    {
+      "name": "layers (mobile): an own diggable land sector exists",
+      "ok": true,
+      "detail": "sector 3"
+    },
+    {
+      "name": "layers (mobile): \"Kazı yap\" then underground housing via the details panel",
+      "ok": true,
+      "detail": "{\"excavatedSlots\":1,\"undergroundBuildings\":{\"housing\":1}}"
+    },
+    {
+      "name": "layers (mobile): details panel shows underground slots",
+      "ok": true,
+      "detail": "Yeraltı: 1/2 yuva kazıldı, 1 dolu · Konut ×1"
+    },
+    {
+      "name": "layers (mobile): underground view shows own cells and hides others",
+      "ok": true,
+      "detail": "{\"pressed\":\"true\",\"cells\":35,\"unknown\":51,\"groups\":0}"
+    },
+    {
+      "name": "layers (mobile): cutaway drawn on request",
+      "ok": true,
+      "detail": "cutaways=1"
+    },
+    {
+      "name": "layers (mobile): orbit view hides buildings; cutaway off again",
+      "ok": true,
+      "detail": "{\"groups\":0,\"cells\":0,\"cut\":0}"
+    },
+    {
+      "name": "layers (mobile): surface view shows grouped buildings",
+      "ok": true,
+      "detail": "groups=40"
     },
     {
       "name": "art (mobile): no page errors",

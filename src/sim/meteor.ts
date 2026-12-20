@@ -5,13 +5,13 @@
  * one tick a body's motion is treated as linear; craters scale with cbrt(E).
  */
 import { addRes } from './commands';
-import { AIRBURST_DAMAGE, AIRBURST_MAX_ENERGY_J, CRATER_K, EFFECT_RADIUS_FACTOR, METEOR_TYPES, RETAINED_PERMILLE, SECONDS_PER_DAY, METEOR_MAX_AGE_TICKS, SYSTEM_BOUNDARY_KM, TICK_SECONDS, craterDepthKm, type MeteorType } from './constants';
+import { AIRBURST_DAMAGE, AIRBURST_MAX_ENERGY_J, CRATER_K, EFFECT_RADIUS_FACTOR, METEOR_TYPES, RETAINED_PERMILLE, SECONDS_PER_DAY, METEOR_MAX_AGE_TICKS, SYSTEM_BOUNDARY_KM, TICK_SECONDS, craterDepthKm, SLOT_DEPTH_M, type MeteorType } from './constants';
 import { sectorOf, worldToSurface } from './coords';
 import { TAU, atan2Turns, cbrt, cosTurns, sinTurns, turnDiff, wrapTurns } from './dmath';
 import type { TickEvent } from './events';
 import { bodyPositions, rotationAt, timeAt, type Vec2 } from './orbit';
 import { nextFloat, nextRange } from './rng';
-import { RESOURCES, type Body, type BuildingMap, type BuildingType, type GameState, type ImpactKind, type ImpactRecord, type Meteor, type ResourceMap } from './types';
+import { BUILDING_TYPES, RESOURCES, type Body, type BuildingMap, type BuildingType, type GameState, type ImpactKind, type ImpactRecord, type Meteor, type ResourceMap, type Sector } from './types';
 
 /**
  * First contact parameter s in [0, 1] of a point moving linearly from r0 to r1
@@ -213,6 +213,7 @@ export function applyImpact(state: GameState, input: ImpactInput): ImpactRecord 
       }
       if (f.cover > 0) {
         sec.elevationM -= Math.floor((depthM * f.cover) / 1000);
+        collapseSlots(sec, Math.floor((depthM * f.cover) / 1000), lostB);
         if (depthM > sec.undergroundDepthM) {
           // Exposure moves buried material to the surface; nothing is created.
           for (const res of RESOURCES) {
@@ -321,4 +322,28 @@ export function strikeSpec(state: GameState, bodyId: number, surfaceAngle: numbe
   const tHit = timeAt(state.tick) + (dist - body.radiusKm) / o.speedKmS;
   const approach = wrapTurns(surfaceAngle + rotationAt(body, tHit));
   return aimedMeteor(state, bodyId, { distanceKm: dist, speedKmS: o.speedKmS, approach, offsetKm: 0, massT: o.massT, type: o.type });
+}
+
+/**
+ * Underground slots inside the crater's excavated depth collapse (F1.0-03).
+ * Slots are dug top-down, so a crater of effective depth d removes the top
+ * floor(d / SLOT_DEPTH_M) slots; buildings beyond the remaining capacity are
+ * lost in a fixed type order (deterministic) and counted with other losses.
+ */
+export function collapseSlots(sec: Sector, effectiveDepthM: number, lost: BuildingMap): void {
+  const gone = Math.min(sec.excavatedSlots, Math.floor(effectiveDepthM / SLOT_DEPTH_M));
+  if (gone <= 0) return;
+  sec.excavatedSlots -= gone;
+  let used = Object.values(sec.undergroundBuildings).reduce((a, b) => a + b, 0);
+  for (const type of BUILDING_TYPES) {
+    if (used <= sec.excavatedSlots) break;
+    const have = sec.undergroundBuildings[type] ?? 0;
+    const take = Math.min(have, used - sec.excavatedSlots);
+    if (take > 0) {
+      if (have - take === 0) delete sec.undergroundBuildings[type];
+      else sec.undergroundBuildings[type] = have - take;
+      lost[type] = (lost[type] ?? 0) + take;
+      used -= take;
+    }
+  }
 }

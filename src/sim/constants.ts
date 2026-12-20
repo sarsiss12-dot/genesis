@@ -40,6 +40,25 @@ export const METEOR_MAX_AGE_TICKS = 2880;
 export const SYSTEM_BOUNDARY_KM = 3.0e9;
 
 /** Game-scale construction costs (tonnes from the state stock). */
+/**
+ * Underground slot prototype (F1.0-03). Game-scale values, pending balance.
+ * A slot is a stabilised cavity of SLOT_DEPTH_M of overburden; slots are dug
+ * top-down and only through the overburden above the sector's buried deposit
+ * layer (mining that layer is F3). Digging needs supports and tools.
+ */
+export const EXCAVATE_COST: ResourceMap = { iron: 30, silicate: 60 };
+export const SLOT_DEPTH_M = 250;
+export const MAX_UNDERGROUND_SLOTS = 4;
+/** Sectors damaged above this (permille) are unstable and cannot be dug. */
+export const EXCAVATE_MAX_DAMAGE = 500;
+/** Building types that can occupy an underground slot (no farms/launch pads below ground). */
+export const UNDERGROUND_BUILDINGS: readonly BuildingType[] = ['housing', 'workshop', 'mine'];
+
+/** Slots that a sector's terrain allows (overburden above the buried layer). */
+export function maxUndergroundSlots(undergroundDepthM: number): number {
+  return Math.max(0, Math.min(MAX_UNDERGROUND_SLOTS, Math.floor(undergroundDepthM / SLOT_DEPTH_M)));
+}
+
 export const BUILD_COST: Record<BuildingType, ResourceMap> = {
   farm: { silicate: 50 },
   housing: { silicate: 80 },

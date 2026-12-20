@@ -23,6 +23,19 @@ Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 - ⚙ görünüm ayarları: kalite, DPR sınırı, ızgara, performans paneli. ⏱ düğmesi bu panele taşındı.
 - `tests/terrain.test.ts` (8), `e2e/art.e2e.mjs` (10 kontrol).
 
+### Eklendi / Değişti (F1.0-03)
+- Katman seçici (sağ alt): Yüzey, Yeraltı, Yörünge ve ✂ Kesit.
+  - Yeraltı görünümü yuva hücrelerini ve gömülü katman çizgisini yalnızca oyuncunun kendi sektörlerinde gösterir; diğer sektörler bilinmiyor taramasıyla çizilir.
+  - Yörünge görünümü yüzeyi karartır, binaları ve yüzey birimlerini gizler.
+  - Kesit yalnızca istenince açılır; manto ve çekirdek şematiktir.
+- Binalar zoom'a göre gösterilir: uzakta gizli, orta zoom'da sektör başına tek işaret, yakında türüne göre şekilli glif ve ×N.
+- Yeraltı yuvası prototipi:
+  - `excavate` komutu (30 t demir + 60 t silikat) ve `build` için `layer: 'underground'`.
+  - Yuvalar çarpmada çöker.
+  - Ayrıntı panelinde "Kazı yap", yeraltı inşa düğmeleri ve yuva bilgisi.
+- **Sürüm artışları:** durum şeması 2, kayıt v2 (gerçek v1→v2 migrasyonu), protokol v2. Yeraltı alanları snapshot'ta başkalarına gizli (DEC-0015).
+- `tests/underground.test.ts` (8), `tests/layers.test.ts` (5), F0 koduyla üretilmiş v1 kayıt fikstürü, 14 yeni e2e kontrolü.
+
 ## FOUNDATION.0
 
 ### Eklendi

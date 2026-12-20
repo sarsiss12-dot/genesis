@@ -6,6 +6,10 @@ import { bodyPositions } from '../sim/orbit';
 import type { Body, BuildingType, GameState, Id } from '../sim/types';
 import type { Camera } from './camera';
 import type { ArtCanvas, PlanetArt } from './planetArt';
+import { MAX_UNDERGROUND_SLOTS, maxUndergroundSlots, SLOT_DEPTH_M } from '../sim/constants';
+import { isOcean } from '../sim/coords';
+
+export type ViewLayer = 'surface' | 'underground' | 'orbit';
 import { atmosphereVisualRadius, layerVisualRadius, layoutSystem, meteorView, systemDistance, unitViewPosition, type VisualBody } from './scale';
 
 const TAU = Math.PI * 2;
@@ -39,6 +43,12 @@ export interface RenderOptions {
   pxScale?: number;
   /** Debug overlay: sector boundary ticks and indices at the rim. */
   sectorGrid?: boolean;
+  /** Layer emphasis (F1.0-03). */
+  viewLayer?: ViewLayer;
+  /** Schematic cross-section of the selected sector, only when requested. */
+  cutaway?: boolean;
+  /** Whose knowledge is shown: underground details only for this state's sectors. */
+  viewer?: Id | null;
 }
 
 export interface RenderStats {
@@ -47,6 +57,10 @@ export interface RenderStats {
   buildingGroups: number;
   unitsDrawn: number;
   meteorsDrawn: number;
+  /** Underground cells drawn (own sectors) and unknown sectors shown as unknown. */
+  undergroundCells: number;
+  undergroundUnknown: number;
+  cutaways: number;
 }
 
 let starfield: { x: number; y: number; a: number }[] | null = null;
@@ -59,7 +73,8 @@ function bodyBaseColor(b: Body): string {
 }
 
 export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Camera, opts: RenderOptions): RenderStats {
-  const stats: RenderStats = { bodiesDrawn: 0, sectorsDrawn: 0, buildingGroups: 0, unitsDrawn: 0, meteorsDrawn: 0 };
+  const stats: RenderStats = { bodiesDrawn: 0, sectorsDrawn: 0, buildingGroups: 0, unitsDrawn: 0, meteorsDrawn: 0, undergroundCells: 0, undergroundUnknown: 0, cutaways: 0 };
+  const layer = opts.viewLayer ?? 'surface';
   const t = (state.tick + opts.alpha) * 60;
   const layout = layoutSystem(state, t);
   const { width, height } = cam;
@@ -108,6 +123,9 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
     const vis = layout.get(b.id)!;
     const sr = vis.r * cam.zoom;
     if (sr < 12) continue;
+    // Layer emphasis: orbit view hides surface/air units, underground view hides air/orbit.
+    if (layer === 'orbit' && u.layer !== 'orbit') continue;
+    if (layer === 'underground' && (u.layer === 'orbit' || u.layer === 'atmosphere')) continue;
     const worldAngle = u.layer === 'orbit' ? u.angle : u.angle + vis.rotation;
     const { x, y } = cam.worldToScreen(unitViewPosition(b, vis, u));
     ctx.fillStyle = stateColor.get(u.owner) ?? '#fff';
@@ -310,37 +328,28 @@ function drawBody(
   // Selected sector: a short arc just outside the rim plus end ticks.
   if (opts.selectedSector && opts.selectedSector.bodyId === b.id) drawSelection(ctx, x, y, r, n, opts.selectedSector.index, vis.rotation);
   // Craters are part of the organic texture (persistent geometry from state).
-  // Symbolic grouped buildings along the circumference.
-  if (r > 25) {
-    const showLabels = r > 110;
-    const size = Math.max(3, Math.min(8, r / 22));
-    for (let i = 0; i < n; i++) {
-      const sec = b.sectors[i]!;
-      const entries = Object.entries(sec.buildings) as [BuildingType, number][];
-      if (!entries.length) continue;
-      const a = ((i + 0.5) / n + vis.rotation) * TAU;
-      const ca = Math.cos(a);
-      const sa = Math.sin(a);
-      entries.forEach(([type, count], k) => {
-        const d = r + 8 + k * (size * 2.4);
-        const bx = x + ca * d;
-        const by = y + sa * d;
-        ctx.fillStyle = BUILDING_STYLE[type].color;
-        ctx.fillRect(bx - size / 2, by - size / 2, size, size);
-        if (showLabels) {
-          ctx.fillStyle = '#e8eef6';
-          ctx.font = `${Math.round(size * 1.3)}px system-ui`;
-          ctx.fillText(`×${count}`, bx + size * 0.8, by + size * 0.45);
-        }
-        stats.buildingGroups++;
-      });
+  const layer = opts.viewLayer ?? 'surface';
+  if (layer === 'underground' && b.surfaceKind === 'rocky' && n > 0 && r > 16) drawUnderground(ctx, b, x, y, r, vis.rotation, opts.viewer ?? null, stats);
+  if (layer === 'orbit') {
+    ctx.fillStyle = 'rgba(0,0,8,0.45)';
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    ctx.fill();
+  }
+  if (opts.cutaway && b.surfaceKind === 'rocky' && n > 0 && r > 40) {
+    const sel = opts.selectedSector?.bodyId === b.id ? opts.selectedSector.index : b.sectors.findIndex((sc) => sc.owner !== null && sc.owner === opts.viewer);
+    if (sel >= 0) {
+      drawCutaway(ctx, b, x, y, r, sel, vis.rotation, opts.viewer ?? null);
+      stats.cutaways++;
     }
   }
-  // Orbit ring for satellites.
+  // Symbolic grouped buildings along the circumference (surface view only), zoom-aware.
+  if (layer === 'surface' && r > 25) drawBuildings(ctx, b, x, y, r, vis.rotation, stats);
+  // Orbit ring for satellites (emphasised in the orbit view).
   if (r > 12) {
-    ctx.setLineDash([3, 5]);
-    ctx.strokeStyle = 'rgba(200,220,255,0.18)';
-    ctx.lineWidth = 1;
+    ctx.setLineDash(layer === 'orbit' ? [] : [3, 5]);
+    ctx.strokeStyle = layer === 'orbit' ? 'rgba(160,210,255,0.7)' : 'rgba(200,220,255,0.18)';
+    ctx.lineWidth = layer === 'orbit' ? 1.5 : 1;
     ctx.beginPath();
     ctx.arc(x, y, layerVisualRadius(b, vis, 'orbit', 400) * (r / vis.r), 0, TAU);
     ctx.stroke();
@@ -392,6 +401,240 @@ function drawSectorGrid(ctx: CanvasRenderingContext2D, x: number, y: number, r: 
     if (r > 90) {
       const c = ((i + 0.5) / n + rotation) * TAU;
       ctx.fillText(String(i), x + Math.cos(c) * r * 0.92, y + Math.sin(c) * r * 0.92);
+    }
+  }
+  ctx.restore();
+}
+
+/** Building glyphs facing outward from the rim (local frame: +x = outward). */
+function glyph(ctx: CanvasRenderingContext2D, type: BuildingType, s: number) {
+  ctx.beginPath();
+  switch (type) {
+    case 'housing':
+      ctx.moveTo(-s / 2, -s / 2);
+      ctx.lineTo(s * 0.1, -s / 2);
+      ctx.lineTo(s * 0.6, 0);
+      ctx.lineTo(s * 0.1, s / 2);
+      ctx.lineTo(-s / 2, s / 2);
+      ctx.closePath();
+      break;
+    case 'farm':
+      ctx.rect(-s / 2, -s / 2, s, s);
+      break;
+    case 'workshop':
+      ctx.arc(0, 0, s / 2, 0, TAU);
+      break;
+    case 'mine':
+      ctx.moveTo(s / 2, -s / 2);
+      ctx.lineTo(s / 2, s / 2);
+      ctx.lineTo(-s / 2, 0);
+      ctx.closePath();
+      break;
+    case 'launchpad':
+      ctx.moveTo(s * 0.7, 0);
+      ctx.lineTo(-s / 2, -s / 3);
+      ctx.lineTo(-s / 2, s / 3);
+      ctx.closePath();
+      break;
+  }
+  ctx.fill();
+  ctx.stroke();
+  if (type === 'farm') {
+    ctx.beginPath();
+    for (const f of [-0.2, 0.15]) {
+      ctx.moveTo(f * s, -s / 2);
+      ctx.lineTo(f * s, s / 2);
+    }
+    ctx.stroke();
+  }
+}
+
+/**
+ * Grouped, zoom-aware building symbols: an aggregate marker per sector at
+ * medium zoom (or when glyphs would not fit), per-type glyphs with counts
+ * when there is room. They rotate with their sector.
+ */
+function drawBuildings(ctx: CanvasRenderingContext2D, b: Body, x: number, y: number, r: number, rotation: number, stats: RenderStats) {
+  const n = b.sectors.length;
+  const arc = (TAU * r) / n;
+  const size = Math.max(4, Math.min(14, r / 30));
+  const detailed = r > 110 && arc > size * 1.6;
+  ctx.save();
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(0,0,0,0.65)';
+  for (let i = 0; i < n; i++) {
+    const sec = b.sectors[i]!;
+    const entries = (Object.entries(sec.buildings) as [BuildingType, number][]).filter(([, c]) => c > 0);
+    if (!entries.length) continue;
+    const a = ((i + 0.5) / n + rotation) * TAU;
+    const ca = Math.cos(a);
+    const sa = Math.sin(a);
+    if (!detailed) {
+      // Aggregate: one marker sized by total count, coloured by the dominant type.
+      const total = entries.reduce((acc, [, c]) => acc + c, 0);
+      const dom = entries.reduce((m, e) => (e[1] > m[1] ? e : m))[0];
+      const s = Math.min(size, 3 + Math.log2(1 + total) * 1.2);
+      ctx.fillStyle = BUILDING_STYLE[dom].color;
+      ctx.beginPath();
+      ctx.arc(x + ca * (r + 4 + s), y + sa * (r + 4 + s), s / 2 + 0.5, 0, TAU);
+      ctx.fill();
+      ctx.stroke();
+      stats.buildingGroups++;
+      continue;
+    }
+    entries.forEach(([type, count], k) => {
+      const d = r + 6 + size * 0.7 + k * (size * 2.1);
+      ctx.save();
+      ctx.translate(x + ca * d, y + sa * d);
+      ctx.rotate(a);
+      ctx.fillStyle = BUILDING_STYLE[type].color;
+      glyph(ctx, type, size);
+      ctx.restore();
+      if (count > 1) {
+        ctx.fillStyle = '#e8eef6';
+        ctx.font = `${Math.round(size * 0.95)}px system-ui`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`×${count}`, x + ca * d - sa * size * 0.75, y + sa * d + ca * size * 0.75);
+      }
+      stats.buildingGroups++;
+    });
+  }
+  ctx.restore();
+}
+
+/** Radius (fraction of r) of a depth below the surface in the underground band. */
+function depthRadius(depthM: number): number {
+  return 0.985 - 0.26 * Math.min(1, depthM / (MAX_UNDERGROUND_SLOTS * SLOT_DEPTH_M));
+}
+
+function ringSegment(ctx: CanvasRenderingContext2D, x: number, y: number, r0: number, r1: number, a0: number, a1: number) {
+  ctx.beginPath();
+  ctx.arc(x, y, r1, a0, a1);
+  ctx.arc(x, y, r0, a1, a0, true);
+  ctx.closePath();
+}
+
+/**
+ * Underground layer view: the surface is dimmed and a band under the rim
+ * shows, for the viewer's own sectors only, excavated slots (filled when
+ * occupied), diggable slots (faint) and the buried layer depth. Other
+ * sectors are shown as unknown (knowledge boundary).
+ */
+function drawUnderground(ctx: CanvasRenderingContext2D, b: Body, x: number, y: number, r: number, rotation: number, viewer: Id | null, stats: RenderStats) {
+  const n = b.sectors.length;
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,6,0.55)';
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, TAU);
+  ctx.fill();
+  const rIn = r * depthRadius(MAX_UNDERGROUND_SLOTS * SLOT_DEPTH_M + 40);
+  ringSegment(ctx, x, y, rIn, r * 0.985, 0, TAU);
+  ctx.fillStyle = 'rgba(92,70,52,0.92)';
+  ctx.fill();
+  for (let i = 0; i < n; i++) {
+    const sec = b.sectors[i]!;
+    const a0 = (i / n + rotation) * TAU;
+    const a1 = ((i + 1) / n + rotation) * TAU;
+    const pad = (a1 - a0) * 0.12;
+    const ocean = isOcean(b, sec);
+    if (sec.owner === null || sec.owner !== viewer) {
+      ringSegment(ctx, x, y, rIn, r * 0.985, a0 + pad, a1 - pad);
+      ctx.fillStyle = 'rgba(24,22,30,0.75)';
+      ctx.fill();
+      stats.undergroundUnknown++;
+      continue;
+    }
+    if (ocean) continue;
+    const max = maxUndergroundSlots(sec.undergroundDepthM);
+    const types = (Object.entries(sec.undergroundBuildings) as [BuildingType, number][]).flatMap(([t, c]) => Array.from({ length: c }, () => t));
+    for (let k = 0; k < max; k++) {
+      const r1 = r * depthRadius(k * SLOT_DEPTH_M + 20);
+      const r0 = r * depthRadius((k + 1) * SLOT_DEPTH_M - 20);
+      ringSegment(ctx, x, y, r0, r1, a0 + pad, a1 - pad);
+      if (k < sec.excavatedSlots) {
+        const t = types[k];
+        ctx.fillStyle = t ? BUILDING_STYLE[t].color : 'rgba(20,14,10,0.95)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,240,220,0.8)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      } else {
+        ctx.setLineDash([2, 3]);
+        ctx.strokeStyle = 'rgba(255,240,220,0.35)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      stats.undergroundCells++;
+    }
+    // Buried deposit layer (own sector: depth known, contents need discovery, F3-03).
+    const rd = r * depthRadius(sec.undergroundDepthM);
+    ctx.strokeStyle = 'rgba(255,200,90,0.85)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(x, y, rd, a0 + pad, a1 - pad);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/**
+ * Schematic cross-section of one sector (only when requested): crust with
+ * underground slots, mantle and core. Interior layers are illustrative and
+ * not simulated (labelled "şematik").
+ */
+function drawCutaway(ctx: CanvasRenderingContext2D, b: Body, x: number, y: number, r: number, index: number, rotation: number, viewer: Id | null) {
+  const n = b.sectors.length;
+  const span = Math.max(1 / n, 0.05);
+  const mid = (index + 0.5) / n;
+  const a0 = (mid - span / 2 + rotation) * TAU;
+  const a1 = (mid + span / 2 + rotation) * TAU;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.arc(x, y, r, a0, a1);
+  ctx.closePath();
+  ctx.clip();
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, '#fff1c4');
+  g.addColorStop(0.18, '#f2b45a');
+  g.addColorStop(0.3, '#d9762e');
+  g.addColorStop(0.32, '#b4532a');
+  g.addColorStop(0.7, '#7a3218');
+  g.addColorStop(0.72, '#6b5240');
+  g.addColorStop(1, '#8a6a4e');
+  ctx.fillStyle = g;
+  ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+  const sec = b.sectors[index]!;
+  if (sec.owner !== null && sec.owner === viewer && !isOcean(b, sec)) {
+    for (let k = 0; k < maxUndergroundSlots(sec.undergroundDepthM); k++) {
+      ringSegment(ctx, x, y, r * depthRadius((k + 1) * SLOT_DEPTH_M - 20), r * depthRadius(k * SLOT_DEPTH_M + 20), a0 + (a1 - a0) * 0.3, a1 - (a1 - a0) * 0.3);
+      ctx.fillStyle = k < sec.excavatedSlots ? 'rgba(20,14,10,0.95)' : 'rgba(255,255,255,0.12)';
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+  ctx.save();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.arc(x, y, r, a0, a1);
+  ctx.closePath();
+  ctx.stroke();
+  if (r > 120) {
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `${Math.round(Math.min(14, r / 22))}px system-ui`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const m = (mid + rotation) * TAU;
+    for (const [f, label] of [
+      [0.86, 'kabuk / yeraltı'],
+      [0.52, 'manto (şematik)'],
+      [0.15, 'çekirdek (şematik)'],
+    ] as const) {
+      ctx.fillText(label, x + Math.cos(m) * r * f, y + Math.sin(m) * r * f);
     }
   }
   ctx.restore();

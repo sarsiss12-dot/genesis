@@ -62,7 +62,7 @@ const STATE_COLORS = ['#4fc3f7', '#ffb74d', '#ba68c8', '#81c784'];
 const GREEK = ['Alpha', 'Beta', 'Gamma'];
 
 function emptySector(index: number): Sector {
-  return { index, elevationM: 0, owner: null, population: 0, buildings: {}, damage: 0, surface: {}, underground: {}, undergroundDepthM: 1000 };
+  return { index, elevationM: 0, owner: null, population: 0, buildings: {}, damage: 0, surface: {}, underground: {}, undergroundDepthM: 1000, excavatedSlots: 0, undergroundBuildings: {} };
 }
 
 function genTerrain(rng: RngState, body: Body, count: number, oceanFraction: number) {
@@ -243,7 +243,7 @@ export function createWorld(config: WorldConfig): GameState {
   for (const u of units) u.id = id();
 
   return {
-    schema: 1,
+    schema: 2,
     config: { ...config },
     tick: 0,
     nextId,

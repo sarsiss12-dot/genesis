@@ -93,3 +93,26 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
   - Bulutlar ayrı, ≤ 256 px'lik bir katmandır.
   - Önbellek 6 Mpx ile sınırlı ve LRU'dur.
 - **Alternatifler:** WebGL shader (DEC-0010 gereği reddedildi: ölçüm gerektirmiyor); harici ücretli üretim veya lisanslı varlıklar (gerekmedi); her karede çizim (pahalı).
+
+## DEC-0015 · 2026-12-20 · KABUL — Yeraltı yuvası prototipi: şema 2, kayıt v2, protokol v2, bilgi sınırı
+- **Model uyumu:** F0 modelinde her sektörün gizli bir `undergroundDepthM` alanı (gömülü yatak derinliği) vardır. Prototip bunun üzerine kurulur: sektör başına `floor(undergroundDepthM / 250)` yuva, en fazla 4. Yuvalar gömülü katmanın üstüne kazılır, bu nedenle yatağı okumaz veya değiştirmez.
+- **Kazı (`excavate`):**
+  - Sahip devlet, sıvı olmayan kayalık sektör, hasar ≤ ‰500 olmalı; boş yuva kalmalı.
+  - Maliyet: 30 t demir + 60 t silikat, stoktan düşülür.
+  - Uygulama anında yeniden doğrulanır.
+- **Yeraltı binası:**
+  - `build` komutunun isteğe bağlı `layer: 'underground'` alanı.
+  - İzinli türler: konut, atölye, maden. Maliyet yüzeydekiyle aynıdır, yani bedava bina yoktur.
+  - Boş kazılmış yuva gerekir. Yüzey (`buildings`) ve yeraltı (`undergroundBuildings`) doluluğu ayrı tutulur.
+- **Çarpma:** Örtü (cover) içeren çarpmalarda etkin derinliği kaybedilen yuvalar çöker. `collapseSlots`, önce boş yuvaları, sonra binaları siler. Deterministiktir ve tekrar oynatmayla aynı sonucu verir.
+- **Sürümler:**
+  - `GameState.schema` 2'ye çıktı. `SAVE_VERSION` 2'ye çıktı; gerçek v1→v2 migrasyonu her sektöre `excavatedSlots: 0` ve `undergroundBuildings: {}` ekler.
+  - F0 koduyla üretilmiş gerçek bir v1 kaydı (`tests/fixtures/save-v1-f0.json`) test fikstürü olarak tutuluyor.
+  - `PROTOCOL_VERSION` 2'ye çıktı. v1 istemciler sürüm denetiminde reddedilir; sessizce yanlış veri almazlar.
+- **Bilgi sınırı:** `underground`, `undergroundDepthM`, `excavatedSlots` ve `undergroundBuildings` alanları başka devletlerin sektörlerinde snapshot'ta `null` olarak gelir; seyirci görünümünde ise hiçbir sektör için gönderilmez. Yerel arayüz de yeraltı hücrelerini yalnızca oyuncunun kendi sektörlerinde çizer; diğerleri "bilinmiyor" taramasıyla gösterilir.
+- **Kesit:** Yalnızca istenince çizilir. Manto ve çekirdek şematiktir (simüle edilmez) ve etiketlerde "şematik" yazar.
+- **Kapsam dışı (BEKLİYOR):**
+  - Yeraltı binalarının ekonomik etkisi: F0'da yüzey binalarının da etkisi yok.
+  - Yeraltı ulaşımı ve tüneller: GEN-LAYER-02.
+  - Yatak keşfi: F3-03.
+- **Alternatif:** Sunum-yalnız katman (kazısız). Reddedildi, çünkü mevcut model temiz bir genişlemeye izin veriyordu ve F1.0 talimatı bu durumda prototipi istiyor.

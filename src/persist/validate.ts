@@ -1,6 +1,7 @@
 /** Structural validation of a loaded GameState (untrusted save data). */
 import { RESOURCES, BUILDING_TYPES, LAYERS, type GameState } from '../sim/types';
 import { validateConfig } from '../sim/worldgen';
+import { MAX_UNDERGROUND_SLOTS, UNDERGROUND_BUILDINGS } from '../sim/constants';
 
 export function validateState(s: unknown): string[] {
   const e: string[] = [];
@@ -9,7 +10,7 @@ export function validateState(s: unknown): string[] {
   const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   if (!isObj(s)) return ['state is not an object'];
   const st = s as unknown as GameState;
-  if (st.schema !== 1) e.push(`unsupported state schema ${String(st.schema)}`);
+  if (st.schema !== 2) e.push(`unsupported state schema ${String(st.schema)}`);
   if (!isObj(st.config)) e.push('config missing');
   else e.push(...validateConfig(st.config).map((x) => `config: ${x}`));
   if (!isInt(st.tick)) e.push('tick must be a non-negative integer');
@@ -60,6 +61,17 @@ export function validateState(s: unknown): string[] {
       for (const [k, v] of Object.entries(sec.buildings ?? {})) if (!BUILDING_TYPES.includes(k as never) || !isInt(v)) e.push(`${w}: bad building entry ${k}`);
       resOk(sec.surface, `${w} surface`);
       resOk(sec.underground, `${w} underground`);
+      if (!isInt(sec.undergroundDepthM)) e.push(`${w}: undergroundDepthM must be a non-negative integer`);
+      if (!isInt(sec.excavatedSlots) || sec.excavatedSlots > MAX_UNDERGROUND_SLOTS) e.push(`${w}: excavatedSlots out of range`);
+      if (!isObj(sec.undergroundBuildings)) e.push(`${w}: undergroundBuildings missing`);
+      else {
+        let used = 0;
+        for (const [k, v] of Object.entries(sec.undergroundBuildings)) {
+          if (!UNDERGROUND_BUILDINGS.includes(k as never) || !isInt(v)) e.push(`${w}: bad underground building entry ${k}`);
+          else used += v;
+        }
+        if (isInt(sec.excavatedSlots) && used > sec.excavatedSlots) e.push(`${w}: more underground buildings than excavated slots`);
+      }
     });
   }
   for (const x of st.states) resOk(x.stock, `state ${x.id} stock`);

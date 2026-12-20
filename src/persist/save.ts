@@ -8,7 +8,7 @@ import type { GameState } from '../sim/types';
 import { validateState } from './validate';
 
 export const SAVE_FORMAT = 'genesis-save';
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
@@ -23,8 +23,20 @@ export interface SaveFile {
 /** Migration from version n to n + 1, keyed by n. Operates on raw JSON. */
 export type Migration = (save: Record<string, unknown>) => Record<string, unknown>;
 
-/** Production migrations. Empty while only v1 exists (DEC-0009). */
-export const MIGRATIONS: Readonly<Record<number, Migration>> = {};
+/**
+ * Production migrations (DEC-0009, DEC-0015).
+ * v1 -> v2 (F1.0-03): state schema 2 adds per-sector underground slots.
+ * Old worlds start with no excavations, so the simulation continues exactly
+ * as under v1 (tested against a real FOUNDATION.0 save fixture).
+ */
+export const MIGRATIONS: Readonly<Record<number, Migration>> = {
+  1: (save) => {
+    const state = save.state as { schema: number; bodies: { sectors: Record<string, unknown>[] }[] };
+    state.schema = 2;
+    for (const b of state.bodies) for (const s of b.sectors) Object.assign(s, { excavatedSlots: 0, undergroundBuildings: {} });
+    return save;
+  },
+};
 
 export class SaveError extends Error {
   constructor(
