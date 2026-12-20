@@ -16,6 +16,7 @@ import { canonicalHash } from '../src/sim/canonical';
 import { projectState } from '../src/net/view';
 import type { Body, GameState, JobMap, LaborPolicy, PoliticalState } from '../src/sim/types';
 import { strategicIdentity, identityTraits, IDENTITY_MAX } from '../src/sim/identity';
+import { cleanName, generateName, nameConflicts, NameRegistry, normalizeName, uniqueName } from '../src/sim/names';
 import { stripNewerFields, testConfig } from './helpers';
 
 const sp = (over: Partial<SpeciesDesign> = {}): SpeciesDesign => {
@@ -404,6 +405,43 @@ describe('AI life loop (F3.0-07)', () => {
     // The player's state is never driven by the AI.
     expect(isAiState(a.state, a.state.states[0]!)).toBe(false);
     for (const st of aiStates) expect(st.life!.colonies[0]!.health).toBeGreaterThanOrEqual(900);
+  });
+});
+
+describe('names (F3.0-07)', () => {
+  it('normalizes, resolves clashes deterministically and never repeats AI names', () => {
+    expect(normalizeName('  Işık ')).toBe(normalizeName('ISIK'));
+    expect(normalizeName('Ünal-Çay')).toBe('unalcay');
+    expect(cleanName('  a\u0007  b  ')).toBe('a b');
+    expect(cleanName('x'.repeat(50)).length).toBe(32);
+    const taken = new Set(['vel', 'velii']);
+    expect(uniqueName('Vel', taken)).toBe('Vel III');
+    expect(uniqueName('Orun', taken)).toBe('Orun');
+    const r = new NameRegistry();
+    expect([r.claim('Vel'), r.claim('vel'), r.claim('VEL')]).toEqual(['Vel', 'vel II', 'VEL III']);
+    // The dice uses whatever random source the UI gives it; same source, same name.
+    let k = 0;
+    const seq = () => [0.1, 0.7, 0.3, 0.9, 0.5, 0.2, 0.8][k++ % 7]!;
+    const a = generateName(seq);
+    k = 0;
+    expect(generateName(seq)).toBe(a);
+    expect(a).toMatch(/^[A-Z][a-z]+$/);
+    // World generation: AI species names are unique, also against the player's name.
+    for (const seed of ['n1', 'n2', 'n3', 'n4']) {
+      const s = Session.fromConfig(testConfig({ seed, species: sp({ name: 'Vel' }), demoAssets: false, homeworld: 'fitted', stateCount: 4 })).state;
+      const bases = s.species.map((x) => normalizeName(x.design.name.replace(/ \(.*\)$/, '')));
+      expect(new Set(bases).size).toBe(bases.length);
+      expect(nameConflicts(s)).toEqual([]);
+    }
+  });
+
+  it('reports old-save name clashes without renaming anything', () => {
+    const s = game().state;
+    const clone = structuredClone(s);
+    clone.species[1]!.design.name = clone.species[0]!.design.name.toUpperCase();
+    const before = clone.species.map((x) => x.design.name);
+    expect(nameConflicts(clone).length).toBe(1);
+    expect(clone.species.map((x) => x.design.name)).toEqual(before);
   });
 });
 

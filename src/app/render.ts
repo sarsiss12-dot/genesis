@@ -12,7 +12,8 @@ import { isKnown } from '../sim/explore';
 import { bodyProfile, PROFILE_MIN_PX, profileSamples, reliefScale, surfaceFactor, type Profile } from './relief';
 import type { BiotaArt } from './biota';
 import { knownEnv } from './planetArt';
-import { floraFamily, hash32 } from '../sim/biosphere';
+import { floraFamily, hash32, isLiquidSector } from '../sim/biosphere';
+import { faunaCap, WEATHER_REGION, weatherKind, type WeatherKind } from '../sim/ecology';
 import { designOf } from '../sim/speciesRules';
 
 export type ViewLayer = 'surface' | 'underground' | 'orbit';
@@ -60,6 +61,8 @@ export interface RenderOptions {
   viewer?: Id | null;
   /** Close-zoom flora, fauna and species silhouettes (F2.1-02/05); off without it. */
   biota?: BiotaArt | null;
+  /** Close-zoom weather detail (F3.0-06): 'high' adds precipitation streaks, 'low' only haze bands. */
+  weatherDetail?: 'high' | 'low';
 }
 
 /** On-screen radius from which flora/fauna and species silhouettes are drawn. */
@@ -83,6 +86,10 @@ export interface RenderStats {
   flora: number;
   fauna: number;
   creatures: number;
+  /** Close-zoom weather marks drawn (F3.0-06): bands + streaks. */
+  weather?: number;
+  /** Degraded-soil sectors tinted (F3.0-06). */
+  degraded?: number;
 }
 
 let starfield: { x: number; y: number; a: number }[] | null = null;
@@ -909,9 +916,31 @@ function drawBiota(
         stats.flora++;
       }
     }
-    // Regional fauna roles (a silhouette per role near its range).
+    // Degraded / desertified ground (F3.0-04/06): a dry tint along known land sectors with poor soil.
+    for (let i = 0; i < n; i++) {
+      const sec = b.sectors[i]!;
+      if (sec.soil >= 700 || !knows(b.id, i) || isLiquidSector(b, sec)) continue;
+      const mid = at((i + 0.5) / n, 'top');
+      if (!visible(mid, arcPx)) continue;
+      ctx.save();
+      ctx.strokeStyle = `rgba(196, 160, 104, ${(((700 - sec.soil) / 700) * 0.65).toFixed(3)})`;
+      ctx.lineWidth = Math.max(2, 7 * unit);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (let k = 0; k <= 6; k++) {
+        const q = at((i + k / 6) / n, 'top');
+        if (k === 0) ctx.moveTo(q.x, q.y);
+        else ctx.lineTo(q.x, q.y);
+      }
+      ctx.stroke();
+      ctx.restore();
+      stats.degraded = (stats.degraded ?? 0) + 1;
+    }
+    // Regional fauna roles (a silhouette per role near its range); hunted-out ranges show none.
     for (const { profile, look } of biota.faunaOf(b)) {
       if (!knows(b.id, profile.sector)) continue;
+      const fsec = b.sectors[profile.sector]!;
+      if (fsec.fauna * 1000 < faunaCap(b, fsec) * 150) continue;
       const hsh = hash32(b.id, profile.sector, 13);
       const wobble = Math.sin(opts.now / 2600 + (hsh % 100)) * 0.35;
       const q = at((profile.sector + 0.5 + wobble) / n, profile.medium === 'liquid' ? 'solid' : 'top');
@@ -929,6 +958,7 @@ function drawBiota(
       stats.fauna++;
     }
   }
+  if (b.atmosphereKm > 0) drawWeather(ctx, state, b, at, visible, arcPx, unit, knows, env?.liquid ?? null, opts, stats);
   // Population: a few silhouettes of the owning species in known, populated land sectors.
   if (r >= BIOTA_MIN_PX * 1.4) {
     for (let i = 0; i < n; i++) {
@@ -948,5 +978,81 @@ function drawBiota(
         stats.creatures++;
       }
     }
+  }
+}
+
+const PRECIP_RGB: Record<string, string> = { water: '170, 200, 255', methane: '235, 190, 120', ammonia: '190, 225, 255', formamide: '210, 235, 160', none: '200, 210, 225' };
+
+/**
+ * Close-zoom regional weather (F3.0-06): presentation only, from the same
+ * deterministic weatherKind the simulation uses; never changes the sim.
+ * Only known sectors are drawn (no fog leak); 'low' detail keeps only haze
+ * bands (fog, dust, cloud), 'high' adds animated precipitation streaks.
+ */
+function drawWeather(
+  ctx: CanvasRenderingContext2D,
+  state: GameState,
+  b: Body,
+  at: (turns: number, kind: 'top' | 'solid') => { x: number; y: number; a: number },
+  visible: (q: { x: number; y: number }, m?: number) => boolean,
+  arcPx: number,
+  unit: number,
+  knows: (bodyId: Id, sector: number) => boolean,
+  liquid: string | null,
+  opts: RenderOptions,
+  stats: RenderStats,
+) {
+  const n = b.sectors.length;
+  const detail = opts.weatherDetail ?? 'high';
+  const rgb = PRECIP_RGB[liquid ?? 'none'] ?? PRECIP_RGB.none!;
+  let kind: WeatherKind = 'none';
+  for (let i = 0; i < n; i++) {
+    if (i % WEATHER_REGION === 0 || i === 0) kind = weatherKind(b, i, state.tick);
+    if (kind === 'none' || kind === 'clear' || !knows(b.id, i)) continue;
+    const mid = at((i + 0.5) / n, 'top');
+    if (!visible(mid, arcPx)) continue;
+    const band = (alt: number, width: number, color: string) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      for (let k = 0; k <= 4; k++) {
+        const q = at((i + k / 4) / n, 'top');
+        const px = q.x + Math.cos(q.a) * alt;
+        const py = q.y + Math.sin(q.a) * alt;
+        if (k === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    };
+    ctx.save();
+    ctx.lineCap = 'round';
+    if (kind === 'fog') band(6 * unit, Math.max(6, 22 * unit), 'rgba(225, 230, 240, 0.22)');
+    else if (kind === 'dust') band(14 * unit, Math.max(6, 30 * unit), 'rgba(205, 165, 105, 0.26)');
+    else band(70 * unit, Math.max(5, 18 * unit), kind === 'storm' ? 'rgba(120, 125, 140, 0.42)' : 'rgba(220, 225, 235, 0.30)');
+    stats.weather = (stats.weather ?? 0) + 1;
+    if ((kind === 'rain' || kind === 'storm') && detail === 'high') {
+      const streaks = kind === 'storm' ? 10 : 6;
+      const len = Math.max(5, 16 * unit);
+      ctx.strokeStyle = `rgba(${rgb}, ${kind === 'storm' ? 0.55 : 0.4})`;
+      ctx.lineWidth = Math.max(1, 1.6 * unit);
+      ctx.beginPath();
+      for (let j = 0; j < streaks; j++) {
+        const hsh = hash32(b.id, i * 32 + j, 31);
+        const q = at((i + (j + 0.5) / streaks) / n, 'top');
+        // Fall from the cloud base to the ground, looping; slanted by the wind.
+        const phase = ((opts.now / (kind === 'storm' ? 420 : 650) + (hsh % 1000) / 1000) % 1 + 1) % 1;
+        const alt = 64 * unit * (1 - phase);
+        const slant = kind === 'storm' ? 0.5 : 0.25;
+        const tx = -Math.sin(q.a);
+        const ty = Math.cos(q.a);
+        const x0 = q.x + Math.cos(q.a) * alt;
+        const y0 = q.y + Math.sin(q.a) * alt;
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x0 - Math.cos(q.a) * len + tx * len * slant, y0 - Math.sin(q.a) * len + ty * len * slant);
+      }
+      ctx.stroke();
+      stats.weather = (stats.weather ?? 0) + streaks;
+    }
+    ctx.restore();
   }
 }

@@ -54,6 +54,7 @@ import {
   type SpeciesDesign,
 } from '../sim/species';
 import { strategicIdentity, type IdentityTrait } from '../sim/identity';
+import { cleanName, generateName, normalizeName } from '../sim/names';
 import { repairAnatomy, StartGenerationError } from '../sim/startgen';
 import type { GameState, WorldConfig } from '../sim/types';
 import { createWorld, validateConfig } from '../sim/worldgen';
@@ -491,8 +492,9 @@ export class Pregame {
     name.value = d.name;
     name.maxLength = 32;
     name.setAttribute('aria-label', 'Tür adı');
-    name.addEventListener('change', () => this.set((x) => (x.name = name.value), false));
+    name.addEventListener('change', () => this.set((x) => (x.name = cleanName(name.value)), false));
     row.appendChild(name);
+    row.appendChild(diceButton(name, 'species-dice', (v) => this.set((x) => (x.name = v), false)));
     const color = document.createElement('input');
     color.type = 'color';
     color.value = d.color;
@@ -719,18 +721,24 @@ export class Pregame {
     this.templates();
   }
 
+  private tplName: string | null = null;
+
   private templates(): void {
     const g = this.group('Tür şablonları (yalnızca bu cihazda)');
     const name = document.createElement('input');
     name.placeholder = 'Şablon adı';
     name.maxLength = 32;
-    name.value = this.design.name;
+    // The typed or diced name survives re-renders (F3.0-07); templates are their own namespace.
+    name.value = this.tplName ?? this.design.name;
     name.setAttribute('aria-label', 'Şablon adı');
+    name.addEventListener('input', () => (this.tplName = name.value));
     g.appendChild(name);
+    g.appendChild(diceButton(name, 'template-dice', (v) => (this.tplName = v)));
     const save = button('Kaydet', () => {
       try {
-        saveTemplate(this.opts.store, name.value, this.design);
-        this.notice = `Şablon kaydedildi: ${name.value.trim()}`;
+        const existing = listTemplates(this.opts.store).find((t) => normalizeName(t) === normalizeName(name.value) && t !== cleanName(name.value));
+        saveTemplate(this.opts.store, cleanName(name.value), this.design);
+        this.notice = `Şablon kaydedildi: ${cleanName(name.value)}${existing ? ` (uyarı: benzer adlı şablon "${existing}" da var)` : ''}`;
       } catch (e) {
         this.notice = `Kaydedilemedi: ${(e as Error).message}`;
       }
@@ -1012,6 +1020,25 @@ function randomSeed(): string {
   return Math.floor(Math.random() * 36 ** 6)
     .toString(36)
     .padStart(6, '0');
+}
+
+/**
+ * Dice next to a name field (F3.0-07): a new pronounceable name from the UI's
+ * own randomness (never the world seed). It never takes focus, so touching it
+ * does not open the on-screen keyboard; the field stays editable by hand.
+ */
+function diceButton(input: HTMLInputElement, role: string, apply: (name: string) => void): HTMLButtonElement {
+  const b = button('🎲', () => {
+    const v = generateName(Math.random);
+    input.value = v;
+    apply(v);
+  });
+  b.className = 'pg-dice';
+  b.dataset.role = role;
+  b.setAttribute('aria-label', 'Rastgele ad üret');
+  b.title = 'Rastgele ad (klavye açılmaz)';
+  for (const ev of ['pointerdown', 'mousedown', 'touchstart'] as const) b.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+  return b;
 }
 
 function el(tag: string, cls = '', text = ''): HTMLElement {

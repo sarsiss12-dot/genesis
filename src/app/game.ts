@@ -30,6 +30,7 @@ import { colonyOf, HARVEST_LABEL, lifeFlows, lifeTotals, pumpYield } from '../si
 import { BIOME_LABEL, biomeOf, faunaCap, floraCapEff, weatherAt } from '../sim/ecology';
 import { HARVEST_MODES } from '../sim/types';
 import { LifePanel } from './lifePanel';
+import { nameConflicts } from '../sim/names';
 import { floraCap, floraFamily, FLORA_LABEL } from '../sim/biosphere';
 
 /** Presentation-only settings (never part of the simulation state or saves). */
@@ -338,6 +339,7 @@ export class Game {
       cutaway: this.cutaway,
       viewer: this.player,
       biota: this.biota,
+      weatherDetail: this.settings.quality === 'low' ? 'low' : 'high',
     });
     this.perf.render.add(performance.now() - r0);
     // Texture generation runs after drawing, within its own per-frame budget.
@@ -783,7 +785,9 @@ export class Game {
       const { state, log } = loadSave(text);
       this.session = new Session(state, log);
       this.art.clear();
-      this.toast(`Yüklendi (tick ${state.tick})`);
+      // F3.0-07: an old save is never renamed silently; clashes are reported.
+      const clash = nameConflicts(state);
+      this.toast(`Yüklendi (tick ${state.tick})${clash.length ? ` — uyumluluk uyarısı: ${clash.join('; ')}` : ''}`);
     } catch (err) {
       this.toast(`Yükleme hatası: ${(err as Error).message}`);
     }

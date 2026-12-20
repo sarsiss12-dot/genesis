@@ -893,3 +893,10 @@ button.active .pg-card-s {
 .pg-identity.bad strong {
   color: #ffb74d;
 }
+
+/* Name dice (F3.0-07): touch target without focusing the field. */
+.pg-dice {
+  min-width: 40px;
+  min-height: 36px;
+  padding: 2px 6px;
+}

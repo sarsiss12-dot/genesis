@@ -10,6 +10,7 @@ import { sectorCenter } from './coords';
 import { DEFAULT_SPECIES, speciesEffects, validateSpecies, type SpeciesDesign } from './species';
 import { albedoOf, deriveClimate, equilibriumK, GREENHOUSE_MAX, GREENHOUSE_MIN, habitableSector, luminosity, oceanFractionFor, targetTempK } from './environment';
 import { aiCandidates, placeAiSpecies, StartGenerationError } from './startgen';
+import { NameRegistry } from './names';
 import { initialFlora } from './biosphere';
 import { initialFauna } from './ecology';
 import { FARM_YIELD, farmFactor, initColonies, PUMP_YIELD, pumpYield } from './life';
@@ -224,9 +225,12 @@ export function createWorld(config: WorldConfig): GameState {
   if (speciesMode) {
     const aiRng = seedRng(config.seed, 'ai-species');
     const taken = new Set<Id>([home.id]);
+    // F3.0-07: AI species never repeat a name (the player's included); deterministic suffix on a clash.
+    const names = new NameRegistry();
+    names.claim(player.name);
     for (let s = 1; s < config.stateCount; s++) {
       const p = placeAiSpecies(aiRng, aiCandidates(bodies, taken), home, STATE_COLORS[s]!, player);
-      p.design.name = `${p.design.name} (${STATE_NAMES[s]})`;
+      p.design.name = `${names.claim(p.design.name)} (${STATE_NAMES[s]})`;
       if (p.body !== home) {
         taken.add(p.body.id);
         // Co-generated native biosphere of a lifeless start body; existing life is never changed.
