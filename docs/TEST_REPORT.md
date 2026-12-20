@@ -17,3 +17,9 @@ Kural: Yalnızca gerçekten koşulmuş testler ve gerçekten ölçülmüş değe
 - Komut: `rm -rf node_modules dist && npm ci && npm run verify`
 - Sonuç: lint 0 hata; typecheck 0 hata; Vitest 3 dosya / 15 test geçti (`dmath`, `hash` [SHA-256 node:crypto ile karşılaştırıldı, kanonik serileştirme, RNG], `docs`); vite build başarılı; sw.js damgalandı.
 - Kapsam dışı: tarayıcıda SW kaydı (F0-09).
+
+### TR-002 · 2026-12-20 · F0-03 · GEÇTİ
+- Komut: `npm run verify`
+- Sonuç: 8 test dosyası / 39 test geçti. Yeni testler: `worldgen` (8), `commands` (6, ESLint kural testi dahil), `replay` (4), `clock` (4).
+- Bulunan hata: geçersiz (`null`) komut zarfı `step()` fonksiyonunu çökertiyordu; düzeltildi. Saat ilk sürümde kayan noktalı biriktirme yüzünden 1 saniyede 9 tick üretiyordu; tamsayı mikrosaniye muhasebesine geçildi.
+- Ortam: Node v22.23.5 (V8). Diğer JS motorları: KOŞULMADI (KI-0004).

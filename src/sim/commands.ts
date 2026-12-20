@@ -1,0 +1,169 @@
+/**
+ * Command validation and application (F0-03). Commands are untrusted input
+ * (they may arrive over a network), so every field is checked. A rejected
+ * command never mutates state.
+ */
+import { BUILD_COST } from './constants';
+import { isOcean, sectorOf } from './coords';
+import { wrapTurns } from './dmath';
+import { findBody } from './orbit';
+import { BUILDING_TYPES, RESOURCES, type BuildingType, type GameState, type Id, type Resource, type ResourceMap } from './types';
+
+export type Issuer = Id | 'host';
+
+export type Command =
+  | { type: 'moveUnit'; unitId: Id; targetAngle: number }
+  | { type: 'build'; bodyId: Id; sector: number; building: BuildingType }
+  | { type: 'extract'; bodyId: Id; sector: number; resource: Resource; amount: number }
+  | { type: 'spawnMeteor'; x: number; y: number; vx: number; vy: number; massT: number; radiusM: number; composition: ResourceMap };
+
+export interface Envelope {
+  issuer: Issuer;
+  cmd: Command;
+}
+
+export type Validation = { ok: true } | { ok: false; reason: string };
+
+const ok: Validation = { ok: true };
+const fail = (reason: string): Validation => ({ ok: false, reason });
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const isFiniteNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const isSafeInt = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v);
+
+/** Structural validation of an untrusted envelope (no state access). */
+export function validateShape(env: unknown): Validation {
+  if (!isObj(env)) return fail('envelope must be an object');
+  const issuer = env.issuer;
+  if (issuer !== 'host' && !isSafeInt(issuer)) return fail('issuer must be a state id or "host"');
+  const c = env.cmd;
+  if (!isObj(c)) return fail('cmd must be an object');
+  switch (c.type) {
+    case 'moveUnit':
+      if (!isSafeInt(c.unitId)) return fail('moveUnit.unitId must be an integer');
+      if (!isFiniteNum(c.targetAngle)) return fail('moveUnit.targetAngle must be a finite number');
+      return ok;
+    case 'build':
+      if (!isSafeInt(c.bodyId) || !isSafeInt(c.sector)) return fail('build.bodyId/sector must be integers');
+      if (!BUILDING_TYPES.includes(c.building as BuildingType)) return fail(`build.building must be one of ${BUILDING_TYPES.join(', ')}`);
+      return ok;
+    case 'extract':
+      if (!isSafeInt(c.bodyId) || !isSafeInt(c.sector)) return fail('extract.bodyId/sector must be integers');
+      if (!RESOURCES.includes(c.resource as Resource)) return fail('extract.resource unknown');
+      if (!isSafeInt(c.amount) || (c.amount as number) <= 0) return fail('extract.amount must be a positive integer');
+      return ok;
+    case 'spawnMeteor': {
+      for (const k of ['x', 'y', 'vx', 'vy', 'radiusM'] as const) if (!isFiniteNum(c[k])) return fail(`spawnMeteor.${k} must be finite`);
+      if (!isSafeInt(c.massT) || (c.massT as number) <= 0) return fail('spawnMeteor.massT must be a positive integer');
+      if ((c.radiusM as number) <= 0) return fail('spawnMeteor.radiusM must be positive');
+      if (!isObj(c.composition)) return fail('spawnMeteor.composition must be an object');
+      let sum = 0;
+      for (const [k, v] of Object.entries(c.composition)) {
+        if (!RESOURCES.includes(k as Resource)) return fail(`spawnMeteor.composition has unknown resource ${k}`);
+        if (!isSafeInt(v) || (v as number) < 0) return fail('spawnMeteor.composition values must be non-negative integers (ppm)');
+        sum += v as number;
+      }
+      if (sum > 1_000_000) return fail('spawnMeteor.composition exceeds 1,000,000 ppm');
+      return ok;
+    }
+    default:
+      return fail(`unknown command type ${String(c.type)}`);
+  }
+}
+
+function stateExists(state: GameState, id: Id): boolean {
+  return state.states.some((s) => s.id === id);
+}
+
+/** Full validation against the current state, including authorisation. */
+export function validateCommand(state: GameState, env: Envelope): Validation {
+  const shape = validateShape(env);
+  if (!shape.ok) return shape;
+  const { issuer, cmd } = env;
+  if (issuer !== 'host' && !stateExists(state, issuer)) return fail(`unknown issuer state ${issuer}`);
+  switch (cmd.type) {
+    case 'moveUnit': {
+      const u = state.units.find((x) => x.id === cmd.unitId);
+      if (!u) return fail(`unit ${cmd.unitId} does not exist`);
+      if (issuer !== 'host' && u.owner !== issuer) return fail(`unit ${u.id} is not owned by state ${issuer}`);
+      if (u.kind === 'satellite') return fail('satellites follow their orbit; orbital transfers are not available in F0 (F5-07)');
+      if (u.kind === 'ground') {
+        const body = findBody(state, u.bodyId)!;
+        const target = body.sectors[sectorOf(cmd.targetAngle, body.sectors.length)]!;
+        if (isOcean(body, target)) return fail(`target sector ${target.index} is ocean; ground units cannot enter it`);
+      }
+      return ok;
+    }
+    case 'build': {
+      if (issuer === 'host') return fail('build must be issued by a state');
+      const body = findBody(state, cmd.bodyId);
+      if (!body) return fail(`body ${cmd.bodyId} does not exist`);
+      const sec = body.sectors[cmd.sector];
+      if (!sec) return fail(`sector ${cmd.sector} does not exist on body ${body.id}`);
+      if (sec.owner !== issuer) return fail(`sector ${sec.index} is not owned by state ${issuer}`);
+      if (body.surfaceKind !== 'rocky' || isOcean(body, sec)) return fail(`sector ${sec.index} is not buildable land`);
+      const st = state.states.find((s) => s.id === issuer)!;
+      for (const [res, cost] of Object.entries(BUILD_COST[cmd.building]) as [Resource, number][]) {
+        if ((st.stock[res] ?? 0) < cost) return fail(`insufficient ${res}: need ${cost}, have ${st.stock[res] ?? 0}`);
+      }
+      return ok;
+    }
+    case 'extract': {
+      if (issuer === 'host') return fail('extract must be issued by a state');
+      const body = findBody(state, cmd.bodyId);
+      if (!body) return fail(`body ${cmd.bodyId} does not exist`);
+      const sec = body.sectors[cmd.sector];
+      if (!sec) return fail(`sector ${cmd.sector} does not exist on body ${body.id}`);
+      if (sec.owner !== issuer) return fail(`sector ${sec.index} is not owned by state ${issuer}`);
+      const have = sec.surface[cmd.resource] ?? 0;
+      if (have < cmd.amount) return fail(`only ${have} t of ${cmd.resource} is surface-accessible in sector ${sec.index}`);
+      return ok;
+    }
+    case 'spawnMeteor':
+      if (issuer !== 'host') return fail('spawnMeteor is a host/scenario command');
+      return ok;
+  }
+}
+
+/** Add (or subtract) an integer amount; zero entries are removed to keep maps canonical. */
+export function addRes(map: ResourceMap, res: Resource, amount: number) {
+  const v = (map[res] ?? 0) + amount;
+  if (v === 0) delete map[res];
+  else map[res] = v;
+}
+
+/** Apply a command that has already passed validateCommand. */
+export function applyCommand(state: GameState, env: Envelope): void {
+  const { issuer, cmd } = env;
+  switch (cmd.type) {
+    case 'moveUnit': {
+      const u = state.units.find((x) => x.id === cmd.unitId)!;
+      u.targetAngle = wrapTurns(cmd.targetAngle);
+      u.status = 'moving';
+      u.stallReason = null;
+      return;
+    }
+    case 'build': {
+      const body = findBody(state, cmd.bodyId)!;
+      const sec = body.sectors[cmd.sector]!;
+      const st = state.states.find((s) => s.id === issuer)!;
+      for (const [res, cost] of Object.entries(BUILD_COST[cmd.building]) as [Resource, number][]) addRes(st.stock, res, -cost);
+      sec.buildings[cmd.building] = (sec.buildings[cmd.building] ?? 0) + 1;
+      return;
+    }
+    case 'extract': {
+      const body = findBody(state, cmd.bodyId)!;
+      const sec = body.sectors[cmd.sector]!;
+      const st = state.states.find((s) => s.id === issuer)!;
+      addRes(sec.surface, cmd.resource, -cmd.amount);
+      addRes(st.stock, cmd.resource, cmd.amount);
+      return;
+    }
+    case 'spawnMeteor': {
+      const composition: ResourceMap = {};
+      for (const r of RESOURCES) if (cmd.composition[r]) composition[r] = cmd.composition[r];
+      state.meteors.push({ id: state.nextId++, spawnTick: state.tick, x: cmd.x, y: cmd.y, vx: cmd.vx, vy: cmd.vy, massT: cmd.massT, radiusM: cmd.radiusM, composition });
+      return;
+    }
+  }
+}

@@ -25,15 +25,15 @@ Aktif paket: **FOUNDATION.0 (F0)**. F1–F10 yeni talimat olmadan uygulanmaz (RE
 - Kabul: `npm ci`, `npm run lint`, `npm run typecheck`, `npm test` ve `npm run build` temiz geçer; bağımlılıklar kilitli (package-lock); manifest ve service worker build çıktısında yer alır; README'de çalıştırma komutları bulunur.
 - Kanıt: TEST_REPORT TR-001: `rm -rf node_modules dist && npm ci && npm run verify` temiz geçti (3 test dosyası, 15 test). `dist/` içinde manifest.webmanifest, sw.js (önbellek adı build başına damgalanır), icon-192/512.png ve icon.svg var. Sürümler package.json'da tam olarak sabitlendi; package-lock.json commit'lendi. Belge senkronizasyon testi (`tests/docs.test.ts`) eklendi.
 - Kalan: Service worker'ın tarayıcıda kaydolması ve çevrimdışı çalışması F0-09 e2e'sinde doğrulanacak. PWA kurulabilirliği gerçek Android'de doğrulanmadı (KI-0001).
-- Commit: F0-02 commit'i (SHA, STATUS'ta)
+- Commit: af31876
 
 ### F0-03 — Renderer'dan bağımsız, tohumlu simülasyon
 - Bağımlılık: F0-02
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
 - Kabul: Kararlı ID'ler; sabit tick; komut doğrulaması (geçersiz komut durumu değiştirmez); deterministik RNG; kanonik serileştirme ve hash; simülasyonda yasaklı API'ler lint ile engellenir; nüfus yapılandırması 3.000–500.000 aralığında doğrulanır; aynı tohum ve günlük aynı hash'i verir; duraklatma/hız sonucu değiştirmez.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: TR-002. `tests/worldgen.test.ts` (aynı tohumda aynı hash; 2999/3000/500000/500001 sınırları; iki kapsamda (devlet/gezegen) nüfusun tam dağılımı; 1/2/3 yıldız; benzersiz ve sıralı ID'ler; tarımsal başlangıç), `tests/commands.test.ts` (17 geçersiz veya yetkisiz komut gerekçeyle reddedildi, durum değişmedi; inşa ve çıkarım; okyanusta takılan birim için açık gerekçe; ESLint API'siyle `Math.sin`, `Math.random` ve `Date.now` yasağı doğrulandı), `tests/replay.test.ts` (1500 tick, rastgele komutlarla replay hash eşitliği; JSON gidiş-dönüşü), `tests/clock.test.ts` (farklı kare hızı/duraklatma/hız planlarında aynı tick'te aynı hash).
+- Kalan: Motorlar arası (JSC/SpiderMonkey) hash eşitliği doğrulanmadı (KI-0004). Bulunan ve düzeltilen hata: `null` zarf tick'i çökertiyordu.
+- Commit: F0-03 commit'i (SHA, STATUS'ta)
 
 ### F0-04 — Sürümlü kayıtlar ve migrasyonlar
 - Bağımlılık: F0-03

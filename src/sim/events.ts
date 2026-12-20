@@ -1,0 +1,11 @@
+/** Transient events emitted by a tick (not part of the hashed state). */
+import type { Id } from './types';
+
+export type TickEvent =
+  | { type: 'commandRejected'; issuer: Id | 'host' | null; commandType: string; reason: string }
+  | { type: 'commandApplied'; issuer: Id | 'host'; commandType: string }
+  | { type: 'unitArrived'; unitId: Id }
+  | { type: 'unitStalled'; unitId: Id; reason: string }
+  | { type: 'meteorSpawned'; meteorId: Id }
+  | { type: 'meteorDespawned'; meteorId: Id }
+  | { type: 'impact'; meteorId: Id; bodyId: Id; sector: number; kind: 'impact' | 'airburst' | 'star' };

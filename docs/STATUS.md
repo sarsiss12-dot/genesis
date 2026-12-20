@@ -8,8 +8,8 @@ Talimat commit'i: 745fd31bba7dd5b0c2a6516494ce12fb4547efbd · Kaynak: [FOUNDATIO
 | Görev | Durum | Kanıt | Commit |
 |---|---|---|---|
 | F0-01 | TAMAMLANDI | 7 takip belgesi; gereksinim kataloğu MASTER_DESIGN §2 | ea5a594 |
-| F0-02 | TAMAMLANDI | TR-001: npm ci + verify temiz; PWA dosyaları dist'te | F0-02 commit'i |
-| F0-03 | BEKLİYOR | — | — |
+| F0-02 | TAMAMLANDI | TR-001: npm ci + verify temiz; PWA dosyaları dist'te | af31876 |
+| F0-03 | TAMAMLANDI | TR-002: replay/hash, komut doğrulama, saat bağımsızlığı, lint kuralı testleri | F0-03 commit'i |
 | F0-04 | BEKLİYOR | — | — |
 | F0-05 | BEKLİYOR | — | — |
 | F0-06 | BEKLİYOR | — | — |
@@ -19,5 +19,5 @@ Talimat commit'i: 745fd31bba7dd5b0c2a6516494ce12fb4547efbd · Kaynak: [FOUNDATIO
 | F1–F10 | BEKLİYOR | Uygulama yok | — |
 
 Blokajlar: yok.
-Sonraki: F0-03 simülasyon çekirdeği (dmath, RNG, SHA-256 ve kanonik hash modülleri F0-02 commit'inde mevcut, birim testli).
+Sonraki: F0-04 sürümlü kayıtlar ve migrasyonlar.
 Bekleyen kararlar: diplomasi ve ekoloji ayrıntıları onay bekliyor; YZ mimarisi, çok oyunculu protokol, performans hedefleri ve oyun öncesi yapılandırmanın son hali bekliyor.
