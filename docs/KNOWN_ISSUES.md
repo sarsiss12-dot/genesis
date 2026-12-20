@@ -1,0 +1,15 @@
+# GENESIS — Bilinen Sorunlar ve Eksikler (KNOWN_ISSUES)
+
+Biçim: kimlik · durum (AÇIK / KAPALI) · etki · açıklama · ilgili görev.
+
+## KI-0001 · AÇIK · Yüksek — Gerçek Android cihaz testi yok
+Tüm dokunmatik, yatay arayüz ve performans doğrulamaları masaüstü Chromium'un mobil emülasyonuyla yapılmaktadır. Bu, gerçek Android doğrulaması **değildir**. İlgili: F0-09, F10-04.
+
+## KI-0002 · AÇIK · Yüksek — Gerçek ağ testi yok
+Çok oyunculu sınır, yalnızca süreç içi bellek taşımasıyla test edilmektedir. WebSocket/WebRTC, NAT, paket kaybı ve gerçek gecikme test edilmemiştir. İlgili: F0-08, F8.
+
+## KI-0003 · AÇIK · Orta — Fiziksel modeller yaklaşık
+Dairesel analitik yörüngeler, kütleçekimsiz meteorlar ve basitleştirilmiş krater ölçeklemesi kullanılmaktadır (DEC-0007). Bunlar gerçekçi fizik değildir.
+
+## KI-0004 · AÇIK · Orta — Motorlar arası determinizm doğrulanmadı
+Hash eşitliği yalnızca Node (V8) ve Chromium'da (V8) doğrulanabilir. JavaScriptCore (Safari) ve SpiderMonkey (Firefox) ile çapraz motor testi yapılmadı. İlgili: DEC-0005, F8-06.

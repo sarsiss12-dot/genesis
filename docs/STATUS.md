@@ -1,9 +1,23 @@
 # GENESIS — STATUS
-2026-12-20
-Current package: FOUNDATION.0 — BEKLİYOR (implementation not started or verified).
-Prompt committed: 745fd31bba7dd5b0c2a6516494ce12fb4547efbd.
-Source of requirements and initial backlog: [FOUNDATION.0](prompts/FOUNDATION.0.md).
-F0-01 through F0-09: BEKLİYOR. F1–F10: BEKLİYOR.
-No build, runtime, Android, multiplayer or save/load test evidence yet.
-Outstanding: expand master design and stable task-level roadmap; diplomacy/ecology detailed decisions pending approval; AI architecture, multiplayer protocol, performance targets and final pregame configuration pending.
-Next: Claude reads FOUNDATION.0, inspects repo, creates tracking documents and executes foundation only. Update this file at every milestone with task IDs, status, evidence, branch, commit, blockers and next action. Never count untested work as complete.
+
+Tarih: 2026-12-20
+Paket: FOUNDATION.0 — DEVAM EDİYOR
+Dal: `claude/inspiring-archimedes-ote1wf` (main'e merge yok)
+Talimat commit'i: 745fd31bba7dd5b0c2a6516494ce12fb4547efbd · Kaynak: [FOUNDATION.0](prompts/FOUNDATION.0.md)
+
+| Görev | Durum | Kanıt | Commit |
+|---|---|---|---|
+| F0-01 | TAMAMLANDI | 7 takip belgesi; gereksinim kataloğu MASTER_DESIGN §2 | F0-01 commit'i |
+| F0-02 | BEKLİYOR | — | — |
+| F0-03 | BEKLİYOR | — | — |
+| F0-04 | BEKLİYOR | — | — |
+| F0-05 | BEKLİYOR | — | — |
+| F0-06 | BEKLİYOR | — | — |
+| F0-07 | BEKLİYOR | — | — |
+| F0-08 | BEKLİYOR | — | — |
+| F0-09 | BEKLİYOR | — | — |
+| F1–F10 | BEKLİYOR | Uygulama yok | — |
+
+Blokajlar: yok.
+Sonraki: F0-02 proje iskeleti.
+Bekleyen kararlar: diplomasi ve ekoloji ayrıntıları onay bekliyor; YZ mimarisi, çok oyunculu protokol, performans hedefleri ve oyun öncesi yapılandırmanın son hali bekliyor.
