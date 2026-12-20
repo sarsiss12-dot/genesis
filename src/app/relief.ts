@@ -40,8 +40,16 @@ export interface Profile {
   top: Float32Array;
   /** 1 where the sample is liquid. */
   liquid: Uint8Array;
+  /** Highest visible top factor (>= 1 when anything rises above the datum). */
+  maxTop: number;
+  /** Visible relief span: max(top) - min(top), as a radius factor. */
+  span: number;
+  /** Deepest liquid column (top - solid), as a radius factor. */
+  maxDepth: number;
 }
 
+/** Bounded LRU of sampled profiles (key includes craters and sea level, so impacts invalidate it). */
+export const PROFILE_CACHE_MAX = 48;
 const cache = new Map<string, Profile>();
 
 /** Number of profile samples for an on-screen radius (LOD). */
@@ -53,16 +61,29 @@ export function profileSamples(rPx: number): number {
 export function bodyProfile(body: Body, n: number, scale = 1): Profile {
   const key = `${body.id}:${n}:${scale}:${body.craters.length}:${body.seaLevelM}`;
   let p = cache.get(key);
-  if (p) return p;
-  p = { n, solid: new Float32Array(n), top: new Float32Array(n), liquid: new Uint8Array(n) };
+  if (p) {
+    // True LRU: a hit moves the entry to the young end.
+    cache.delete(key);
+    cache.set(key, p);
+    return p;
+  }
+  p = { n, solid: new Float32Array(n), top: new Float32Array(n), liquid: new Uint8Array(n), maxTop: 1, span: 0, maxDepth: 0 };
+  let lo = Infinity;
+  let hi = -Infinity;
   for (let k = 0; k < n; k++) {
     const q = terrainAt(body, k / n);
     const s = heightFactor(body, q.solidM ?? datumM(body), scale);
+    const top = q.liquidTopM !== null ? heightFactor(body, q.liquidTopM, scale) : s;
     p.solid[k] = s;
-    p.top[k] = q.liquidTopM !== null ? heightFactor(body, q.liquidTopM, scale) : s;
+    p.top[k] = top;
     p.liquid[k] = q.liquid ? 1 : 0;
+    lo = Math.min(lo, top);
+    hi = Math.max(hi, top);
+    if (q.liquid) p.maxDepth = Math.max(p.maxDepth, top - s);
   }
-  if (cache.size > 48) cache.delete(cache.keys().next().value!);
+  p.maxTop = Math.max(1, hi);
+  p.span = hi - lo;
+  if (cache.size >= PROFILE_CACHE_MAX) cache.delete(cache.keys().next().value!);
   cache.set(key, p);
   return p;
 }

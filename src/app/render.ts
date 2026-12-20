@@ -366,9 +366,11 @@ function drawBody(
   const wantPx = 2 * r * (opts.pxScale ?? 1);
   const tex = opts.art && r > 2.5 ? opts.art.texture(b, state, wantPx) : null;
   // F2.1-03: at close zoom the silhouette follows the solid/liquid profile of the terrain query.
-  const relief = b.surfaceKind === 'rocky' && b.sectors.length > 0 && r >= PROFILE_MIN_PX ? bodyProfile(b, profileSamples(r * (opts.pxScale ?? 1)), reliefScale(r)) : null;
-  let maxTop = 1;
-  if (relief) for (let k = 0; k < relief.n; k++) maxTop = Math.max(maxTop, relief.top[k]!);
+  const profile = b.surfaceKind === 'rocky' && b.sectors.length > 0 && r >= PROFILE_MIN_PX ? bodyProfile(b, profileSamples(r * (opts.pxScale ?? 1)), reliefScale(r)) : null;
+  // F2.1-08: the relief silhouette needs a path clip around the textured disc (and the seabed
+  // per-run gradients); below a couple of pixels of relief it is invisible, so the plain disc is drawn.
+  const relief = profile && r * profile.span >= RELIEF_MIN_VISIBLE_PX ? profile : null;
+  const maxTop = relief ? relief.maxTop : 1;
   if (tex && relief) {
     ctx.save();
     profilePath(ctx, relief.top, x, y, r, vis.rotation);
@@ -379,7 +381,7 @@ function drawBody(
     const clouds = r > 14 ? opts.art!.clouds(b, state, wantPx) : null;
     if (clouds) drawTexture(ctx, clouds, x, y, r, vis.rotation + (b.spin * t) / (b.rotationPeriodS * 9));
     // The limb cross-section is drawn over the clouds so the known seabed stays legible.
-    if (r > 120 && b.climate?.liquid) drawSeabed(ctx, b, relief, x, y, r, vis.rotation, knowsFn(state, opts.viewer), b.climate.liquid);
+    if (r > 120 && r * relief.maxDepth >= SEABED_MIN_VISIBLE_PX && b.climate?.liquid) drawSeabed(ctx, b, relief, x, y, r, vis.rotation, knowsFn(state, opts.viewer), b.climate.liquid);
   } else if (tex) {
     drawTexture(ctx, tex, x, y, r, vis.rotation);
     // Clouds drift slowly relative to the surface (deterministic in sim time).
@@ -393,16 +395,21 @@ function drawBody(
   }
   if (r > 10) stats.sectorsDrawn += n;
   // Spherical shading and star-relative day/night. On mid-size bodies the two
-  // gradient passes are cached as one device-pixel sprite per body, redrawn
-  // when the light turns by 1 degree or the size changes (F1.0-05).
+  // gradient passes are cached as one device-pixel sprite per body and size
+  // (F1.0-05). The shading is symmetric about the light axis, so the sprite is
+  // baked once with the light along +x and drawn rotated (F2.1-08): the
+  // body-relative camera lock turns the light every frame, which previously
+  // re-baked the sprite several times a second.
   const px = opts.pxScale ?? 1;
   const dev = Math.round(r * px);
   if (opts.art?.bakeLighting && dev >= 48 && dev <= 512) {
-    const deg = Math.round((Math.atan2(light.y, light.x) * 180) / Math.PI);
-    const ql = { x: Math.cos((deg * Math.PI) / 180), y: Math.sin((deg * Math.PI) / 180) };
     const size = 2 * dev + 2;
-    const spr = opts.art.sprite(`light:${b.id}`, `${dev}:${deg}`, size, size, (c) => shade(c, ql, size / 2, size / 2, dev));
-    ctx.drawImage(spr as unknown as CanvasImageSource, x - size / 2 / px, y - size / 2 / px, size / px, size / px);
+    const spr = opts.art.sprite(`light:${b.id}`, `${dev}`, size, size, (c) => shade(c, { x: 1, y: 0 }, size / 2, size / 2, dev));
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.atan2(light.y, light.x));
+    ctx.drawImage(spr as unknown as CanvasImageSource, -size / 2 / px, -size / 2 / px, size / px, size / px);
+    ctx.restore();
   } else {
     shade(ctx, light, x, y, r);
   }
@@ -783,6 +790,10 @@ const SEA_TINT: Record<string, string> = { water: '60,140,200', ammonia: '120,15
  * the solid seabed line and a rock band beneath. Only sectors the viewer has
  * explored are shown; elsewhere the liquid stays opaque (seabed unknown).
  */
+/** Smallest on-screen relief (px) worth a clipped silhouette, and smallest sea depth worth a seabed cross-section. */
+const RELIEF_MIN_VISIBLE_PX = 2;
+const SEABED_MIN_VISIBLE_PX = 3;
+
 function drawSeabed(ctx: CanvasRenderingContext2D, b: Body, p: Profile, x: number, y: number, r: number, rotation: number, knows: (bodyId: Id, sector: number) => boolean, liquid: string) {
   const n = p.n;
   const sectors = b.sectors.length;
