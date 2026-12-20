@@ -10,6 +10,10 @@ import { MAX_UNDERGROUND_SLOTS, maxUndergroundSlots, SLOT_DEPTH_M } from '../sim
 import { isOcean, sectorOf } from '../sim/coords';
 import { isKnown } from '../sim/explore';
 import { bodyProfile, PROFILE_MIN_PX, profileSamples, reliefScale, surfaceFactor, type Profile } from './relief';
+import type { BiotaArt } from './biota';
+import { knownEnv } from './planetArt';
+import { floraFamily, hash32 } from '../sim/biosphere';
+import { designOf } from '../sim/speciesRules';
 
 export type ViewLayer = 'surface' | 'underground' | 'orbit';
 import { atmosphereVisualRadius, layerVisualRadius, layoutSystem, meteorView, systemDistance, unitViewPosition, type VisualBody } from './scale';
@@ -54,7 +58,14 @@ export interface RenderOptions {
   cutaway?: boolean;
   /** Whose knowledge is shown: underground details only for this state's sectors. */
   viewer?: Id | null;
+  /** Close-zoom flora, fauna and species silhouettes (F2.1-02/05); off without it. */
+  biota?: BiotaArt | null;
 }
+
+/** On-screen radius from which flora/fauna and species silhouettes are drawn. */
+export const BIOTA_MIN_PX = 520;
+let viewW = 0;
+let viewH = 0;
 
 export interface RenderStats {
   bodiesDrawn: number;
@@ -68,6 +79,10 @@ export interface RenderStats {
   cutaways: number;
   /** Terrain-profile samples drawn (F2.1-03 close-zoom silhouettes). */
   reliefSamples: number;
+  /** Close-zoom biota sprites drawn (F2.1-02/05). */
+  flora: number;
+  fauna: number;
+  creatures: number;
 }
 
 let starfield: { x: number; y: number; a: number }[] | null = null;
@@ -91,11 +106,13 @@ function bodyBaseColor(b: Body): string {
 }
 
 export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Camera, opts: RenderOptions): RenderStats {
-  const stats: RenderStats = { bodiesDrawn: 0, sectorsDrawn: 0, buildingGroups: 0, unitsDrawn: 0, meteorsDrawn: 0, undergroundCells: 0, undergroundUnknown: 0, cutaways: 0, reliefSamples: 0 };
+  const stats: RenderStats = { bodiesDrawn: 0, sectorsDrawn: 0, buildingGroups: 0, unitsDrawn: 0, meteorsDrawn: 0, undergroundCells: 0, undergroundUnknown: 0, cutaways: 0, reliefSamples: 0, flora: 0, fauna: 0, creatures: 0 };
   const layer = opts.viewLayer ?? 'surface';
   const t = (state.tick + opts.alpha) * 60;
   const layout = layoutSystem(state, t);
   const { width, height } = cam;
+  viewW = width;
+  viewH = height;
 
   // The caller sets the device-pixel-ratio transform; everything here is in CSS pixels.
   ctx.fillStyle = '#05070d';
@@ -153,6 +170,20 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
     if (layer === 'underground' && (u.layer === 'orbit' || u.layer === 'atmosphere')) continue;
     const worldAngle = u.layer === 'orbit' ? u.angle : u.angle + vis.rotation;
     const { x, y } = cam.worldToScreen(unitViewPosition(b, vis, u, cam.zoom));
+    // F2.1-02: at close zoom a surface unit shows its species' silhouette (the marker stays for selection).
+    if (opts.biota && sr >= BIOTA_MIN_PX && layer === 'surface' && (u.kind === 'ground' || u.kind === 'scout')) {
+      const look = opts.biota.lookOf(designOf(state, u.owner));
+      const a = worldAngle * TAU + cam.rot;
+      const h = Math.max(12, Math.min(30, sr / 70)) * look.sizeK;
+      const motion = u.status === 'moving' ? (look.motions.includes('walk') ? 'walk' : look.motions[look.motions.length - 1]!) : 'idle';
+      const img = opts.biota.creature(look, motion, Math.floor(opts.now / 110) + u.id, h, Math.min(2, opts.pxScale ?? 1));
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(a + Math.PI / 2);
+      ctx.drawImage(img as unknown as CanvasImageSource, -h * 0.8, -h * 0.85, h * 1.6, h);
+      ctx.restore();
+      stats.creatures++;
+    }
     ctx.fillStyle = stateColor.get(u.owner) ?? '#fff';
     ctx.strokeStyle = opts.selectedUnit === u.id ? '#ffffff' : 'rgba(0,0,0,0.6)';
     ctx.lineWidth = opts.selectedUnit === u.id ? 2 : 1;
@@ -417,6 +448,7 @@ function drawBody(
       stats.cutaways++;
     }
   }
+  if (layer === 'surface' && relief && opts.biota && r >= BIOTA_MIN_PX) drawBiota(ctx, state, b, relief, x, y, r, vis.rotation, knows, opts, stats);
   // Symbolic grouped buildings along the circumference (surface view only), zoom-aware.
   if (layer === 'surface' && r > 25) drawBuildings(ctx, b, x, y, r, vis.rotation, stats, (i) => b.sectors[i]!.owner === opts.viewer || knows(b.id, i), relief ? (i) => surfaceFactor(b, (i + 0.5) / n, 'top', reliefScale(r)) : () => 1);
   // Orbit ring for satellites (emphasised in the orbit view).
@@ -799,4 +831,110 @@ function drawSeabed(ctx: CanvasRenderingContext2D, b: Body, p: Profile, x: numbe
     ctx.stroke();
   }
   ctx.restore();
+}
+
+/**
+ * Close-zoom biota along the visible rim (F2.1-02/05): flora of each known
+ * sector by its family and cover, regional fauna and a few silhouettes of
+ * the population's species. Only sectors the viewer knows, on bodies whose
+ * biosphere the viewer knows; sprites come from bounded caches.
+ */
+function drawBiota(
+  ctx: CanvasRenderingContext2D,
+  state: GameState,
+  b: Body,
+  p: Profile,
+  x: number,
+  y: number,
+  r: number,
+  rotation: number,
+  knows: (bodyId: Id, sector: number) => boolean,
+  opts: RenderOptions,
+  stats: RenderStats,
+) {
+  const biota = opts.biota!;
+  const n = b.sectors.length;
+  const env = knownEnv(b, state, opts.viewer ?? null);
+  const dpr = Math.min(2, opts.pxScale ?? 1);
+  const frame = Math.floor(opts.now / 140);
+  const unit = Math.min(1, r / 2400);
+  const at = (turns: number, kind: 'top' | 'solid') => {
+    const k = ((Math.round(turns * p.n) % p.n) + p.n) % p.n;
+    const f = kind === 'top' ? p.top[k]! : p.solid[k]!;
+    const a = (turns + rotation) * TAU;
+    return { x: x + r * f * Math.cos(a), y: y + r * f * Math.sin(a), a, depthPx: r * (p.top[k]! - p.solid[k]!), liquid: p.liquid[k] === 1 };
+  };
+  const visible = (q: { x: number; y: number }, m = 60) => q.x > -m && q.y > -m && q.x < viewW + m && q.y < viewH + m;
+  const put = (img: HTMLCanvasElement, q: { x: number; y: number; a: number }, w: number, h: number, lift = 0) => {
+    ctx.save();
+    ctx.translate(q.x + Math.cos(q.a) * lift, q.y + Math.sin(q.a) * lift);
+    ctx.rotate(q.a + Math.PI / 2);
+    ctx.drawImage(img as unknown as CanvasImageSource, -w / 2, -h, w, h);
+    ctx.restore();
+  };
+  const arcPx = (TAU * r) / n;
+  // Flora (only with a known biosphere).
+  if (env?.life) {
+    const slots = Math.max(1, Math.min(14, Math.floor(arcPx / 16)));
+    for (let i = 0; i < n; i++) {
+      const sec = b.sectors[i]!;
+      if (sec.flora <= 0 || !knows(b.id, i)) continue;
+      if (!visible(at((i + 0.5) / n, 'top'), arcPx)) continue;
+      const fam = floraFamily(b, sec);
+      if (!fam) continue;
+      const count = Math.max(1, Math.round((sec.flora / 1000) * slots));
+      for (let j = 0; j < count; j++) {
+        const hsh = hash32(b.id, i * 64 + j, 5);
+        const frac = (j + 0.5 + ((hsh % 1000) / 1000 - 0.5) * 0.7) / count;
+        const q = at((i + frac) / n, fam === 'underwater' ? 'solid' : 'top');
+        if (!visible(q)) continue;
+        if (fam === 'underwater' && (r <= 120 || q.depthPx < 6)) continue;
+        const famK = fam === 'tree' ? 1.5 : fam === 'shrub' ? 0.85 : fam === 'groundcover' ? 0.55 : fam === 'fungal' ? 0.75 : fam === 'mineral' ? 1.15 : 1;
+        let h = Math.max(7, 34 * unit) * famK * (0.75 + ((hsh >>> 10) % 100) / 200);
+        if (fam === 'underwater') h = Math.min(h * 1.3, q.depthPx * 0.85);
+        const img = biota.floraSprite(fam, env.life, env.liquid, hsh, h, frame + (hsh & 3), dpr);
+        put(img, q, h * 1.2, h);
+        stats.flora++;
+      }
+    }
+    // Regional fauna roles (a silhouette per role near its range).
+    for (const { profile, look } of biota.faunaOf(b)) {
+      if (!knows(b.id, profile.sector)) continue;
+      const hsh = hash32(b.id, profile.sector, 13);
+      const wobble = Math.sin(opts.now / 2600 + (hsh % 100)) * 0.35;
+      const q = at((profile.sector + 0.5 + wobble) / n, profile.medium === 'liquid' ? 'solid' : 'top');
+      if (!visible(q)) continue;
+      const h = Math.max(9, 30 * unit) * (0.6 + profile.size * 0.25);
+      let lift = 0;
+      if (profile.medium === 'air') lift = h * 2.2 + Math.sin(opts.now / 700 + hsh) * h * 0.3;
+      else if (profile.medium === 'liquid') {
+        if (r <= 120 || q.depthPx < h * 1.1) continue;
+        lift = q.depthPx * 0.45;
+      }
+      const motion = profile.medium === 'air' ? 'fly' : profile.medium === 'liquid' ? 'swim' : 'walk';
+      const img = biota.creature(look, look.motions.includes(motion) ? motion : 'idle', frame + (hsh & 7), h, dpr);
+      put(img, q, h * 1.6, h, lift);
+      stats.fauna++;
+    }
+  }
+  // Population: a few silhouettes of the owning species in known, populated land sectors.
+  if (r >= BIOTA_MIN_PX * 1.4) {
+    for (let i = 0; i < n; i++) {
+      const sec = b.sectors[i]!;
+      if (sec.owner === null || sec.population <= 0 || (sec.owner !== opts.viewer && !knows(b.id, i))) continue;
+      if (!visible(at((i + 0.5) / n, 'top'), arcPx)) continue;
+      const look = biota.lookOf(designOf(state, sec.owner));
+      const count = Math.min(3, 1 + Math.floor(Math.log10(1 + sec.population) / 2));
+      for (let j = 0; j < count; j++) {
+        const hsh = hash32(b.id, i * 8 + j, 21);
+        const roam = Math.sin(opts.now / 3000 + (hsh % 628) / 100) * 0.3;
+        const q = at((i + (j + 0.5) / count + roam / count) / n, 'top');
+        if (!visible(q) || q.liquid !== (look.habitat === 'aquatic')) continue;
+        const h = Math.max(9, 26 * unit) * (look.sizeK);
+        const img = biota.creature(look, look.motions.includes('walk') ? 'walk' : look.motions[look.motions.length - 1]!, frame + (hsh & 7), h, dpr);
+        put(img, q, h * 1.6, h);
+        stats.creatures++;
+      }
+    }
+  }
 }

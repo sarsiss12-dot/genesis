@@ -16,6 +16,7 @@ import { FixedStepClock } from './clock';
 import { GestureTracker, type GestureAction } from './gestures';
 import { PerfMonitor } from './perf';
 import { pick, type PickResult } from './pick';
+import { BiotaArt } from './biota';
 import { BUILDING_STYLE, knowsFn, render, type Flash, type RenderStats, type ViewLayer } from './render';
 import { layoutSystem, renderTime } from './scale';
 import { INSTALL_GUIDE, isFullscreen, isStandaloneDisplay, toggleFullscreen, type FsDocument, type FsElement } from './fullscreen';
@@ -100,6 +101,8 @@ export class Game {
     () => performance.now(),
     (data, w, h) => new ImageData(data as Uint8ClampedArray<ArrayBuffer>, w, h),
   );
+  /** Close-zoom flora/fauna and species silhouettes (F2.1-02/05), bounded caches. */
+  readonly biota = new BiotaArt((w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }));
   fullscreenState: 'off' | 'on' = 'off';
   autoDowngraded = false;
   private slowAcc = { sum: 0, n: 0 };
@@ -329,6 +332,7 @@ export class Game {
       viewLayer: this.viewLayer,
       cutaway: this.cutaway,
       viewer: this.player,
+      biota: this.biota,
     });
     this.perf.render.add(performance.now() - r0);
     // Texture generation runs after drawing, within its own per-frame budget.
