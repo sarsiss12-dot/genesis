@@ -37,6 +37,7 @@ export class LifePanel {
   private bodyId: Id | null = null;
   private lastHour = -1;
   private held = false;
+  private sentAt: number | null = null;
   /** Population at the start of the current and previous game day, per body (display only). */
   private dayPop = new Map<Id, { day: number; pop: number; delta: number | null }>();
 
@@ -84,14 +85,16 @@ export class LifePanel {
     }
     if (!this.open || this.held) return;
     const hour = Math.floor(s.tick / 60);
-    if (!force && hour === this.lastHour) return;
+    // A sent command applies on the next tick: redraw once that tick has run.
+    const applied = this.sentAt !== null && s.tick > this.sentAt;
+    if (!force && !applied && hour === this.lastHour) return;
+    if (applied) this.sentAt = null;
     this.render();
   }
 
   private send(cmd: Envelope['cmd']): void {
     this.host.submit({ issuer: this.host.player, cmd });
-    // Commands apply on the next tick; redraw once it has.
-    this.lastHour = -1;
+    this.sentAt = this.host.state.tick;
   }
 
   render(): void {

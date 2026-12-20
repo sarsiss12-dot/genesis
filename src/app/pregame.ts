@@ -1037,7 +1037,8 @@ function diceButton(input: HTMLInputElement, role: string, apply: (name: string)
   b.dataset.role = role;
   b.setAttribute('aria-label', 'Rastgele ad üret');
   b.title = 'Rastgele ad (klavye açılmaz)';
-  for (const ev of ['pointerdown', 'mousedown', 'touchstart'] as const) b.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+  // Cancelling pointerdown/mousedown keeps focus (and the keyboard) where it is; touchstart is left alone so the tap still clicks.
+  for (const ev of ['pointerdown', 'mousedown'] as const) b.addEventListener(ev, (e) => e.preventDefault());
   return b;
 }
 

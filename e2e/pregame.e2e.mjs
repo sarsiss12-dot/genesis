@@ -3,6 +3,7 @@
 // whose world matches the preview. Desktop Chromium and mobile *emulation*
 // (not a real device, KI-0001).
 import { devices } from 'playwright';
+import { runLife } from './life.e2e.mjs';
 
 /** Layout facts of the pregame screen (all in CSS px). */
 async function layout(page) {
@@ -131,6 +132,27 @@ export async function runPregame(browser, baseUrl, outDir, check) {
       continue;
     }
 
+    // --- F3.0-07: name dice never focuses the field (no keyboard); F3.0-05: life cycle and identity.
+    await page.click('#pregame [data-tab="bio"]');
+    const name0 = await page.evaluate(() => window.__genesisPregame.design.name);
+    await page.locator('#pregame [data-role="species-dice"]').tap();
+    await page.waitForTimeout(200);
+    const dice = await page.evaluate(() => ({ name: window.__genesisPregame.design.name, field: document.querySelector('#pregame [aria-label="Tür adı"]').value, focused: document.activeElement?.tagName ?? '' }));
+    check(`pregame (${name}): the name dice sets a new name without focusing the field (no keyboard)`, dice.name !== name0 && dice.name === dice.field && dice.focused !== 'INPUT', JSON.stringify({ name0, ...dice }));
+    await page.click('#pregame [aria-label="Yaşam döngüsü"] [data-id="fast"]');
+    await page.waitForTimeout(300);
+    const ident = await page.evaluate(() => ({
+      lifecycle: window.__genesisPregame.design.lifecycle,
+      name: window.__genesisPregame.design.name,
+      plus: [...document.querySelectorAll('#pregame [data-role="strengths"] li')].map((e) => e.textContent),
+      minus: [...document.querySelectorAll('#pregame [data-role="weaknesses"] li')].map((e) => e.textContent),
+    }));
+    check(
+      `pregame (${name}): life cycle selectable (name kept); summary shows 1–3 strengths and 1–3 weaknesses from real values`,
+      ident.lifecycle === 'fast' && ident.name === dice.name && ident.plus.length >= 1 && ident.plus.length <= 3 && ident.minus.length >= 1 && ident.minus.length <= 3 && ident.plus.some((t) => /hızlı üreme %100/.test(t)),
+      JSON.stringify(ident),
+    );
+
     // --- Editing: an incompatible choice is fixed and explained; the spin is explained.
     await page.click('#pregame [data-tab="bio"]');
     await page.click('#pregame [aria-label="Biyokimya"] [data-id="silicon"]');
@@ -205,6 +227,8 @@ export async function runPregame(browser, baseUrl, outDir, check) {
       `${preview.hab} · ${JSON.stringify(game.climate)}`,
     );
     await page.screenshot({ path: `${outDir}/pregame-${name}-started.png` });
+    // --- F3.0-08: population/life panel and sector ecology in the started species game.
+    await runLife(page, name, outDir, check);
     check(`pregame (${name}): no page errors`, errors.length === 0, errors.join(' | '));
     await ctx.close();
   }

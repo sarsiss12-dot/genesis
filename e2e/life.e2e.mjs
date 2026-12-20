@@ -1,0 +1,130 @@
+// F3.0-08: the compact "Nüfus/Yaşam" panel and sector ecology in a species
+// game started from the pregame (mobile *emulation*, not a real device; KI-0001).
+
+/** Pause, then wait for the next tick to apply queued commands. */
+async function settle(page) {
+  await page.evaluate(() => window.__genesis.game.setSpeed(1));
+  const t = await page.evaluate(() => window.__genesis.game.state.tick);
+  await page.waitForFunction((t0) => window.__genesis.game.state.tick >= t0 + 2, t);
+  await page.evaluate(() => window.__genesis.game.setSpeed(0));
+  await page.waitForTimeout(350);
+}
+
+export async function runLife(page, name, outDir, check) {
+  const colony = () =>
+    page.evaluate(() => {
+      const g = window.__genesis.game;
+      const me = g.state.states.find((s) => s.id === g.player);
+      const c = me.life.colonies[0];
+      return { mode: c.labor.mode, shares: c.labor.shares, crisis: me.life.crisis, harvest: c.harvest };
+    });
+  await page.evaluate(() => window.__genesis.game.setSpeed(0));
+  // HUD: the one-line summary and the toggle; the panel opens and closes.
+  const hud = await page.evaluate(() => ({ line: document.querySelector('[data-role="life"]')?.textContent ?? '', toggle: !!document.querySelector('[data-role="life-toggle"]:not([hidden])') }));
+  await page.locator('[data-role="life-toggle"]').tap();
+  await page.waitForTimeout(200);
+  const panel = await page.evaluate(() => {
+    const p = document.getElementById('life-panel');
+    const r = p.getBoundingClientRect();
+    const btns = [...p.querySelectorAll('button')].map((b) => b.getBoundingClientRect()).filter((b) => b.width > 0);
+    const txt = (role) => p.querySelector(`[data-role="${role}"]`)?.textContent ?? '';
+    return {
+      visible: !p.classList.contains('hidden'),
+      inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5,
+      share: +(r.width / innerWidth).toFixed(2),
+      minBtn: Math.min(...btns.map((b) => Math.min(b.width, b.height))),
+      pop: txt('lp-pop'),
+      work: txt('lp-work'),
+      food: txt('lp-food'),
+      health: txt('lp-health'),
+      welfare: txt('lp-welfare'),
+      eco: txt('lp-ecology'),
+    };
+  });
+  check(
+    `life (${name}): HUD life line + toggle; panel opens inside the view (≤ 60% width), real numbers for population/work/food/health/welfare/ecology, touch targets ≥ 40 px`,
+    /Besin/.test(hud.line) && /Refah/.test(hud.line) && hud.toggle && panel.visible && panel.inside && panel.share <= 0.6 && panel.minBtn >= 40 && /kişi/.test(panel.pop) && /İşgücü \d/.test(panel.work) && /net/.test(panel.food) && /Sağlık %\d/.test(panel.health) && /refah/.test(panel.welfare) && /Ekoloji/.test(panel.eco),
+    JSON.stringify({ ...panel, line: hud.line.slice(0, 80) }),
+  );
+  await page.screenshot({ path: `${outDir}/life-panel-${name}.png` });
+  // Labour: manual mode, a share step, back to automatic; crisis policy both ways.
+  await page.locator('#life-panel [data-role="labor-mode"] button', { hasText: 'Elle' }).tap();
+  await settle(page);
+  const m1 = await colony();
+  await page.locator('#life-panel [data-job="food"] button[aria-label$="payını artır"]').tap();
+  await settle(page);
+  const m2 = await colony();
+  await page.locator('#life-panel [data-role="labor-mode"] button', { hasText: 'Otomatik' }).tap();
+  await page.locator('#life-panel [data-role="crisis-policy"] button', { hasText: 'Doğal seyre bırak' }).tap();
+  await settle(page);
+  const m3 = await colony();
+  await page.locator('#life-panel [data-role="crisis-policy"] button', { hasText: 'Önle' }).tap();
+  await settle(page);
+  const m4 = await colony();
+  check(
+    `life (${name}): panel controls go through commands (manual mode, +50‰ food share, back to auto, crisis policy allow/prevent)`,
+    m1.mode === 'manual' && m2.shares.food === m1.shares.food + 50 && m3.mode === 'auto' && m3.crisis === 'allow' && m4.crisis === 'prevent',
+    JSON.stringify([m1.mode, m1.shares.food, m2.shares.food, m3.mode, m3.crisis, m4.crisis]),
+  );
+  await page.locator('#life-panel .close').tap();
+  const closed = await page.evaluate(() => document.getElementById('life-panel').classList.contains('hidden'));
+
+  // Sector details of an own land sector: biome/soil/fauna, weather, harvest modes.
+  const det = await page.evaluate(() => {
+    const G = window.__genesis;
+    const g = G.game;
+    const s = g.state;
+    const b = s.bodies.find((x) => x.id === s.homeBodyId);
+    const sec = b.sectors.find((x) => x.owner === g.player && x.population > 0);
+    const h = G.homeScreen();
+    const a = ((sec.index + 0.5) / b.sectors.length + g.renderRotation(b.id) + g.camera.rot / (Math.PI * 2)) * Math.PI * 2;
+    g.openDetails({ x: h.x + Math.cos(a) * h.r * 0.9, y: h.y + Math.sin(a) * h.r * 0.9 });
+    const d = document.getElementById('details');
+    const t = (r) => d.querySelector(`[data-role="${r}"]`)?.textContent ?? '';
+    return { sector: sec.index, picked: g.selection?.index ?? null, ecology: t('ecology'), weather: t('weather'), harvest: t('harvest'), protect: !!d.querySelector('[data-harvest="protect"]') };
+  });
+  let harvested = false;
+  if (det.protect) {
+    await page.locator('#details [data-harvest="protect"]').tap();
+    await settle(page);
+    harvested = await page.evaluate((i) => {
+      const g = window.__genesis.game;
+      const me = g.state.states.find((s) => s.id === g.player);
+      return me.life.colonies[0].harvest[String(i)] === 'protect';
+    }, det.picked);
+  }
+  check(
+    `life (${name}): panel closes; own sector details show biome/soil, weather and harvest mode; "Koruma" applies through a command`,
+    closed && /Biyom/.test(det.ecology) && /toprak/.test(det.ecology) && /Hava/.test(det.weather) && /Yabani hasat/.test(det.harvest) && harvested,
+    JSON.stringify(det),
+  );
+  await page.evaluate(() => window.__genesis.game.closeDetails());
+
+  // Close zoom: weather/ecology visuals are presentation only (state unchanged at both qualities).
+  const vis = await page.evaluate(async () => {
+    const G = window.__genesis;
+    const g = G.game;
+    const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 120))));
+    g.camera.zoom *= Math.max(1, 1400 / G.homeScreen().r);
+    await frames();
+    // Look at the own surface (rim), as in the art checks.
+    const s = g.state;
+    const b = s.bodies.find((x) => x.id === s.homeBodyId);
+    const idx = b.sectors.findIndex((x) => x.owner === g.player);
+    const h = G.homeScreen();
+    const a = ((idx + 0.5) / b.sectors.length + g.renderRotation(b.id) + g.camera.rot / (Math.PI * 2)) * Math.PI * 2;
+    g.camera.pan(-Math.cos(a) * h.r * 0.85, -Math.sin(a) * h.r * 0.85);
+    g.followId = null;
+    await frames();
+    const before = JSON.stringify(g.state);
+    const hi = { ...G.workload().render };
+    g.setQuality('low');
+    await frames();
+    const lo = { ...G.workload().render };
+    g.setQuality('high');
+    await frames();
+    return { same: before === JSON.stringify(g.state), r: Math.round(G.homeScreen().r), hi: { weather: hi.weather ?? 0, flora: hi.flora, fauna: hi.fauna, creatures: hi.creatures, degraded: hi.degraded ?? 0 }, lo: { weather: lo.weather ?? 0, flora: lo.flora } };
+  });
+  check(`life (${name}): close-zoom weather/ecology visuals never change the simulation state; low quality draws no more weather marks than high (surface in view)`, vis.same && vis.r >= 520 && vis.hi.flora + vis.hi.creatures > 0 && vis.lo.weather <= vis.hi.weather, JSON.stringify(vis));
+  await page.screenshot({ path: `${outDir}/life-close-${name}.png` });
+}
