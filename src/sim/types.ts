@@ -56,6 +56,10 @@ export interface Sector {
   undergroundBuildings: BuildingMap;
   /** Native flora cover, permille of the ground (F2.1-05/06; 0 on lifeless worlds). */
   flora: number;
+  /** Native fauna, permille (F3.0-04; 0 on lifeless worlds). Hunting and fishing reduce it. */
+  fauna: number;
+  /** Soil / ground condition, permille (F3.0-04; 1000 = intact). Stripped cover degrades it: desertification. */
+  soil: number;
 }
 
 export interface Crater {
@@ -105,18 +109,70 @@ export interface PoliticalState {
   stock: ResourceMap;
   /** Index into GameState.species (schema 4). */
   speciesIndex: number;
-  /** Food and life-liquid economy (F2.1-06); null = off (classic worlds and saves made before F2.1). */
+  /** Population ledger and life economy (F2.1-06, local colonies since F3.0-01); null = off (classic worlds and saves made before F2.1). */
   life: LifeState | null;
   /** Explored sectors per body id (F2.1-06); null = no exploration fog (classic worlds and older saves). */
   known: KnownMap | null;
 }
 
-/** Stocks and health of a state's population (integers; units per DEC-0024). */
-export interface LifeState {
+/** Labour categories (F3.0-02). Research is a future slot (F5); no science points exist. */
+export const JOBS = ['food', 'industry', 'build', 'service'] as const;
+export type Job = (typeof JOBS)[number];
+export type JobMap = Record<Job, number>;
+
+/** Wild harvest policy of a sector (F3.0-04). Default (absent) = sustainable. */
+export const HARVEST_MODES = ['sustainable', 'aggressive', 'protect', 'restore'] as const;
+export type HarvestMode = (typeof HARVEST_MODES)[number];
+
+export const LABOR_MODES = ['auto', 'priority', 'manual'] as const;
+export type LaborMode = (typeof LABOR_MODES)[number];
+
+export interface LaborPolicy {
+  mode: LaborMode;
+  /** 'priority' mode: every job once, highest first (critical food/liquid still comes first). */
+  priority: Job[];
+  /** 'manual' mode: target share of the workforce per job, permille (sum <= 1000; the rest is free). */
+  shares: JobMap;
+}
+
+/**
+ * A colony (F3.0-01): one state's community on one body, with its own local
+ * stocks. Stocks never move between bodies by themselves (transport is
+ * F4/F7); inside one body logistics is abstracted. Population itself stays
+ * in Sector.population (single source of truth).
+ */
+export interface Colony {
+  bodyId: Id;
+  /** Food units (1 = one person's daily ration). */
   food: number;
+  /** Life-liquid units of the species' own solvent. */
   liquid: number;
-  /** Population health, permille (1000 = healthy). */
+  /** Health, permille. */
   health: number;
+  /** Welfare / functioning, permille (abstract: not human happiness). */
+  welfare: number;
+  /** Workers currently assigned per job (sum <= workforce). */
+  jobs: JobMap;
+  /** Growth remainder in thousandths of a person (no systematic rounding loss). */
+  carry: number;
+  /** Hunger pressure in hours (rises while food is short, falls twice as fast otherwise). */
+  hunger: number;
+  /** Tick of the last crisis or crisis prevention, -1 = never. */
+  crisisTick: number;
+  /** Tick of the last ecology warning, -1 = never. */
+  warnTick: number;
+  labor: LaborPolicy;
+  /** Sector index -> harvest mode, only for sectors not on the default (sustainable). */
+  harvest: Record<string, HarvestMode>;
+}
+
+/** Food crisis policy for heterotroph predators (F3.0-03): prevent (default) or allow. */
+export type CrisisPolicy = 'prevent' | 'allow';
+
+/** A state's life economy: one colony per body it lives on (sorted by bodyId). */
+export interface LifeState {
+  colonies: Colony[];
+  crisis: CrisisPolicy;
 }
 
 /** Body id -> sorted indices of explored sectors. */
@@ -227,8 +283,8 @@ export interface WorldConfig {
 }
 
 export interface GameState {
-  /** 2 since F1.0 (underground slots); v1 saves are migrated. */
-  schema: 5;
+  /** 2 since F1.0 (underground slots), 6 since F3.0 (colonies, fauna, soil); older saves are migrated. */
+  schema: 6;
   config: WorldConfig;
   tick: number;
   nextId: Id;

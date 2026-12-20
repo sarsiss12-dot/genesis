@@ -1,24 +1,41 @@
 /**
- * Simplified food and life-liquid economy (F2.1-06, DEC-0024). Runs only for
- * states whose `life` is set (new pregame games); classic worlds and saves
- * made before F2.1 keep `life: null` and continue exactly as before.
+ * Population ledger and life economy (F2.1-06; local colonies, workforce,
+ * welfare, growth and crisis since F3.0-01/02/03, DEC-0027). Runs only for
+ * states whose `life` is set (pregame games); classic worlds and saves made
+ * before F2.1 keep `life: null` and continue exactly as before.
  *
- * Units: 1 food = one person's daily ration; 1 liquid = one person's daily
- * life-liquid. Every hour (60 ticks) farms produce by the species' food path
- * and pumps by the solvent supply; the population consumes; stocks are capped
- * by storage. Shortage lowers health, which shrinks the population daily;
- * restored supply restores health. No phantom or negative stock.
+ * - Population stays in Sector.population (single source of truth). A colony
+ *   is one state's community on one body: it holds that body's food and
+ *   life-liquid stocks, health, welfare and labour. Stocks never move between
+ *   bodies on their own (transport is F4/F7); inside one body logistics is
+ *   abstracted.
+ * - Workforce = population x the life cycle's working share. Every building
+ *   needs workers of one job (BUILDING_JOBS); output scales with staffing, so
+ *   an empty building produces nothing. Foraging/hunting and maintenance need
+ *   workers too. Allocation is automatic, priority-ordered or manual
+ *   (setLabor), recomputed hourly and moved gradually (no oscillation).
+ * - Health follows food/liquid shortage and climate exposure; welfare is an
+ *   abstract functioning score (not human happiness) from listed factors and
+ *   changes work efficiency and growth. Growth is daily, bounded by housing,
+ *   food and the life cycle; fractions are carried, so small groups do not
+ *   lose people to rounding.
+ * - Units: 1 food = one person's daily ration; 1 liquid = one person's daily
+ *   life liquid. Integers throughout (deterministic).
+ * All values are game-scale assumptions pending playtests.
  */
-import { floraCap } from './biosphere';
+import { floraCap, isLiquidSector } from './biosphere';
 import { isOcean } from './coords';
 import { designOf } from './speciesRules';
-import { speciesEffects, type SpeciesDesign } from './species';
+import { comfortBand, speciesEffects, type Lifecycle, type SpeciesDesign } from './species';
+import { assess, habitableSector } from './environment';
+import { faunaCap, floraCapEff, HABITAT_ECO, NATIVE_ECO, SPECIES_ECO, weatherAt, wildFloraCap, type Weather } from './ecology';
+import { findBody } from './orbit';
 import type { TickEvent } from './events';
-import type { Body, GameState, Id, PoliticalState, Sector } from './types';
+import { BUILDING_TYPES, JOBS, type Body, type BuildingType, type Colony, type GameState, type HarvestMode, type Id, type Job, type JobMap, type LaborPolicy, type PoliticalState, type Sector } from './types';
 
 export const LIFE_PERIOD_TICKS = 60;
 export const DAY_TICKS = 1440;
-/** Food per farm per hour at a yield factor of 1000. */
+/** Food per farm per hour at a yield factor of 1000 (fully staffed). */
 export const FARM_YIELD = 70;
 /** Life liquid per pump per hour when the pump reaches the species' own solvent. */
 export const PUMP_YIELD = 400;
@@ -30,51 +47,132 @@ export const CAP_DAYS_PER_STORAGE = 2;
 /** Housing capacity: people per housing building. */
 export const PEOPLE_PER_HOUSING = 900;
 
-export interface LifeFlows {
-  population: number;
-  /** Per hour. */
-  foodProd: number;
-  foodUse: number;
-  liquidProd: number;
-  liquidUse: number;
-  foodCap: number;
-  liquidCap: number;
-  housing: number;
-  /** Why liquid production is zero, if it is. */
-  liquidNote: string | null;
-  /** Food path explanation (player-facing). */
-  foodPath: string;
+/** Workers a building needs for full output, and their job (F3.0-02). Reservation/capacity API for F4. */
+export const BUILDING_JOBS: Readonly<Record<BuildingType, readonly [Job, number]>> = {
+  farm: ['food', 300],
+  pump: ['food', 100],
+  mine: ['industry', 200],
+  workshop: ['industry', 200],
+  launchpad: ['industry', 200],
+  storage: ['service', 50],
+  admin: ['service', 200],
+  housing: ['service', 25],
+};
+/** Foragers / hunters / fishers per sector open to wild harvest. */
+export const FORAGERS_PER_SECTOR = 100;
+/** Maintenance workers per building (before the species' upkeep and the world's difficulty). */
+export const MAINTENANCE_PER_BUILDING = 15;
+/** Repair crew per damaged sector. */
+export const REPAIR_WORKERS = 300;
+/** Restoration crew per sector under restoration. */
+export const RESTORE_WORKERS = 400;
+/** Food per permille of cover taken from wild flora / from fauna. */
+export const WILD_FOOD_FLORA = 4;
+export const WILD_FOOD_FAUNA = 6;
+/** Crisis: hunger hours before a predator food crisis, and the cooldown between crises. */
+export const CRISIS_HUNGER_HOURS = 48;
+export const CRISIS_COOLDOWN_TICKS = 5 * DAY_TICKS;
+export const WARN_COOLDOWN_TICKS = 2 * DAY_TICKS;
+
+/**
+ * Life-cycle rules (F3.0-03, central table). work: working share of the
+ * population (permille); growth10k: best daily growth (1/10000); stress:
+ * health lost to shortage and exposure (permille).
+ */
+export const LIFECYCLE_RULES: Readonly<Record<Lifecycle, { work: number; growth10k: number; stress: number }>> = {
+  slow: { work: 650, growth10k: 15, stress: 850 },
+  balanced: { work: 600, growth10k: 30, stress: 1000 },
+  fast: { work: 520, growth10k: 60, stress: 1150 },
+};
+
+export const JOB_LABEL: Record<Job, string> = { food: 'Besin ve yaşam sıvısı', industry: 'Çıkarım ve üretim', build: 'İnşa ve bakım', service: 'Hizmet ve keşif' };
+export const HARVEST_LABEL: Record<HarvestMode, string> = { sustainable: 'Sürdürülebilir', aggressive: 'Agresif', protect: 'Koruma', restore: 'Restorasyon' };
+
+/** Automatic order: food first, then the services that keep the colony functioning, then upkeep, then industry. */
+export const AUTO_ORDER: readonly Job[] = ['food', 'service', 'build', 'industry'];
+export const DEFAULT_LABOR: Readonly<LaborPolicy> = { mode: 'auto', priority: [...AUTO_ORDER], shares: { food: 500, industry: 150, build: 150, service: 150 } };
+
+export const zeroJobs = (): JobMap => ({ food: 0, industry: 0, build: 0, service: 0 });
+
+export function newColony(bodyId: Id): Colony {
+  return { bodyId, food: 0, liquid: 0, health: 1000, welfare: 600, jobs: zeroJobs(), carry: 0, hunger: 0, crisisTick: -1, warnTick: -1, labor: structuredClone(DEFAULT_LABOR) as LaborPolicy, harvest: {} };
 }
 
-/** Food yield factor (permille) of one farm in a sector, by the species' food path. */
-export function farmFactor(d: SpeciesDesign, body: Body, sec: Sector): number {
+export function colonyOf(st: Pick<PoliticalState, 'life'>, bodyId: Id): Colony | undefined {
+  return st.life?.colonies.find((c) => c.bodyId === bodyId);
+}
+
+const ceilDiv = (a: number, b: number) => Math.floor((a + b - 1) / b);
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+
+/** Cultivation yield permille of the species' chemistry (boron: only inside its comfort band). */
+export function cultivationPermille(d: SpeciesDesign, tempK: number): number {
+  if (d.biochem !== 'boron') return SPECIES_ECO[d.biochem].cultivation;
+  const [lo, hi] = comfortBand(d);
+  return tempK >= lo && tempK <= hi ? SPECIES_ECO.boron.cultivation : 850;
+}
+
+/**
+ * Food yield factor (permille) of one farm in a sector, by the species' food
+ * path (F3.0-04). Farms are controlled production, separate from the wild
+ * ecosystem: light gardens (phototrophs; weather dims them), mineral pools
+ * (chemotrophs; need iron or excavations), crop fields on fertile ground
+ * (herbivores; soil-limited), husbandry fed by grazing on wild flora or
+ * aquaculture in liquid (carnivores), mixed (omnivores).
+ */
+export function farmFactor(d: SpeciesDesign, body: Body, sec: Sector, w?: Pick<Weather, 'light' | 'tempK'>, mode: HarvestMode = 'sustainable'): number {
   const c = body.climate;
-  if (d.metabolism === 'phototroph') return Math.max(100, Math.min(1500, c?.fluxPermille ?? 0));
-  if (d.metabolism === 'chemotroph') return (sec.surface.iron ?? 0) > 0 || sec.excavatedSlots > 0 ? 1000 : 850;
-  const diet = d.diet ?? 'omnivore';
-  if (diet === 'herbivore') return Math.min(1200, Math.floor((sec.flora * 3) / 2));
-  if (diet === 'carnivore') return Math.min(1000, sec.flora);
-  return Math.min(1100, Math.floor((sec.flora * 5) / 4));
+  let f: number;
+  if (d.metabolism === 'phototroph') f = clamp(Math.floor(((c?.fluxPermille ?? 0) * (w?.light ?? 1000)) / 1000), 100, 1500);
+  else if (d.metabolism === 'chemotroph') f = (sec.surface.iron ?? 0) > 0 || sec.excavatedSlots > 0 ? 1000 : 850;
+  else {
+    const diet = d.diet ?? 'omnivore';
+    const fertile = floraCapEff(body, sec);
+    // Pasture: output follows the fodder the herds actually get this hour.
+    const farms = sec.buildings.farm ?? 0;
+    const need = farms ? Math.ceil(farms / (diet === 'carnivore' ? 4 : 6)) : 0;
+    const fodder = need ? Math.floor((Math.min(need, grazePerHour(d, body, sec, mode)) * 1000) / need) : 1000;
+    if (diet === 'herbivore') f = Math.min(1200, Math.floor((fertile * 3) / 2));
+    else if (diet === 'carnivore') f = isLiquidSector(body, sec) ? Math.min(1000, 300 + Math.floor((faunaCap(body, sec) * 14) / 10)) : fodder;
+    else f = Math.floor((Math.min(1100, Math.floor((fertile * 5) / 4)) * (700 + Math.floor((300 * fodder) / 1000))) / 1000);
+  }
+  return Math.floor((f * cultivationPermille(d, w?.tempK ?? c?.tempK ?? 0)) / 1000);
 }
 
-/** Flora (permille) a sector loses per hour to the farms in it (heterotrophs only). */
-export function harvestPerHour(d: SpeciesDesign, farms: number): number {
-  if (d.metabolism !== 'heterotroph' || farms === 0) return 0;
-  const div = d.diet === 'herbivore' ? 2 : d.diet === 'carnivore' ? 4 : 3;
-  return Math.ceil(farms / div);
+/** Cultivated fields that take wild ground (herbivore/omnivore crops). */
+export function fieldsOf(d: SpeciesDesign, sec: Sector): number {
+  return d.metabolism === 'heterotroph' && d.diet !== 'carnivore' ? (sec.buildings.farm ?? 0) : 0;
+}
+
+/**
+ * Flora (permille) a sector's husbandry grazes per hour (carnivore/omnivore
+ * pasture on land): the herds' need, but never below 40 % of the wild cover
+ * (10 % under an aggressive policy). Less fodder means less output, because
+ * the pasture factor follows the remaining cover (farmFactor).
+ */
+export function grazePerHour(d: SpeciesDesign, body: Body, sec: Sector, mode: HarvestMode = 'sustainable'): number {
+  const farms = sec.buildings.farm ?? 0;
+  if (d.metabolism !== 'heterotroph' || farms === 0 || isLiquidSector(body, sec) || d.diet === 'herbivore') return 0;
+  const need = Math.ceil(farms / (d.diet === 'carnivore' ? 4 : 6));
+  const floor = Math.floor((wildFloraCap(body, sec, fieldsOf(d, sec)) * (mode === 'aggressive' ? 1 : 4)) / 10);
+  return Math.max(0, Math.min(need, sec.flora - floor));
 }
 
 export function foodPathText(d: SpeciesDesign): string {
-  if (d.metabolism === 'phototroph') return 'ışık bahçeleri: yıldız ışığıyla üretim';
-  if (d.metabolism === 'chemotroph') return 'mineral kaynaklar: bitki örtüsüne bağlı değil';
-  return { herbivore: 'yerli bitki örtüsünün hasadı', carnivore: 'yerli hayvan benzeri yaşamın avı (bitki örtüsüne bağlı)', omnivore: 'bitki hasadı ve av' }[d.diet ?? 'omnivore'];
+  if (d.metabolism === 'phototroph') return 'ışık bahçeleri: yıldız ışığıyla üretim (bulut ve fırtına düşürür)';
+  if (d.metabolism === 'chemotroph') return 'mineral havuzları: demir veya kazı gerekir; bitki örtüsüne bağlı değil';
+  return {
+    herbivore: 'ekili tarlalar + yerli bitki hasadı',
+    carnivore: 'otlatılan sürüler / sıvıda yetiştiricilik + yerli hayvan avı',
+    omnivore: 'karma tarım + bitki hasadı ve av',
+  }[d.diet ?? 'omnivore'];
 }
 
 /**
  * Life liquid one pump in this sector yields per hour: 0 if the body holds no
  * liquid of the species' own solvent (resupply is F4/F7); full yield in or
  * near the liquid (PUMP_REACH sectors) and for subterranean species (buried
- * aquifers); half from inland wells.
+ * aquifers); half from inland wells. The solvent is the life liquid, not fuel.
  */
 export function pumpYield(d: SpeciesDesign, body: Body, sec: Sector): number {
   if (body.climate?.liquid !== d.solvent) return 0;
@@ -84,54 +182,584 @@ export function pumpYield(d: SpeciesDesign, body: Body, sec: Sector): number {
   return PUMP_YIELD / 2;
 }
 
-const ceilDiv = (a: number, b: number) => Math.floor((a + b - 1) / b);
+/** Whether a sector is open to wild harvest by this species under this mode. */
+export function forages(d: SpeciesDesign, body: Body, sec: Sector, mode: HarvestMode): boolean {
+  if (d.metabolism !== 'heterotroph' || (mode !== 'sustainable' && mode !== 'aggressive') || floraCap(body, sec) === 0) return false;
+  const he = HABITAT_ECO[d.habitat];
+  return isLiquidSector(body, sec) ? he.liquidHarvest > 0 : he.landHarvest > 0;
+}
 
-export function lifeFlows(state: GameState, st: PoliticalState): LifeFlows {
+/** Permille of cover that may be taken this hour: sustainable keeps >= 60 % of the cap, aggressive down to 10 % at triple pace. */
+export function wildAllowance(cap: number, stock: number, mode: HarvestMode): number {
+  if (cap <= 0) return 0;
+  if (mode === 'sustainable') return Math.max(0, Math.min(stock - Math.floor((cap * 6) / 10), 1 + Math.floor(cap / 100)));
+  if (mode === 'aggressive') return Math.max(0, Math.min(stock - Math.floor(cap / 10), 1 + Math.floor((cap * 3) / 100)));
+  return 0;
+}
+
+export interface SectorPlan {
+  sec: Sector;
+  floraTake: number;
+  faunaTake: number;
+  graze: number;
+}
+
+export interface WelfareFactor {
+  label: string;
+  delta: number;
+}
+
+export interface ColonyFlows {
+  bodyId: Id;
+  sectors: number;
+  population: number;
+  workforce: number;
+  dependents: number;
+  demand: JobMap;
+  jobs: JobMap;
+  idle: number;
+  /** Permille of each job's demand that is staffed. */
+  staffing: JobMap;
+  housing: number;
+  /** Per hour. */
+  foodFarm: number;
+  foodWild: number;
+  foodProd: number;
+  foodUse: number;
+  liquidProd: number;
+  liquidUse: number;
+  foodCap: number;
+  liquidCap: number;
+  /** Work efficiency from welfare, permille. */
+  efficiency: number;
+  habitability: number;
+  healthCeil: number;
+  welfareTarget: number;
+  welfareFactors: WelfareFactor[];
+  /** Health lost per hour to climate exposure (before stress). */
+  exposure: number;
+  /** Weather at the colony's most populous sector (null without one). */
+  weather: Weather | null;
+  /** Reasons food / liquid output is limited (player-facing). */
+  foodNotes: string[];
+  liquidNotes: string[];
+  liquidNote: string | null;
+  foodPath: string;
+  laborNotes: string[];
+  targetJobs: JobMap;
+  critical: boolean;
+  plan: SectorPlan[];
+}
+
+const habCache = new WeakMap<SpeciesDesign, Map<Body, number>>();
+/** Habitability (0..100) of the body for the species: static data, memoised per design object. */
+export function habitabilityOf(d: SpeciesDesign, body: Body): number {
+  let m = habCache.get(d);
+  if (!m) habCache.set(d, (m = new Map()));
+  let v = m.get(body);
+  if (v === undefined) m.set(body, (v = assess(d, body, body.climate).habitability));
+  return v;
+}
+
+/**
+ * Target allocation for the next hour (F3.0-02). Food work has two tiers:
+ * farms/pumps (`coreFood`) and wild harvest. Automatic: core food, services,
+ * upkeep, industry, then foraging with what is left; when food or liquid is
+ * critical, foraging moves up right after core food. Priority mode: the
+ * player's order (food = both tiers), core food still first when critical.
+ * Manual: the player's shares, clamped to each job's need (excess stays free).
+ */
+export function targetJobs(policy: LaborPolicy, workforce: number, demand: JobMap, critical: boolean, coreFood = demand.food): { jobs: JobMap; notes: string[] } {
+  const jobs = zeroJobs();
+  const notes: string[] = [];
+  if (policy.mode === 'manual') {
+    for (const j of JOBS) {
+      const want = Math.floor((workforce * policy.shares[j]) / 1000);
+      jobs[j] = Math.min(want, demand[j]);
+      if (want > demand[j]) notes.push(`${JOB_LABEL[j]}: hedef ihtiyaçtan ${want - demand[j]} fazla; fazlası serbest`);
+      else if (want < demand[j]) notes.push(`${JOB_LABEL[j]}: ${demand[j] - want} işçi eksik (elle hedef)`);
+    }
+    if (critical && jobs.food < demand.food) notes.push('besin/yaşam sıvısı kritik: elle dağılım besin işini tam karşılamıyor');
+    return { jobs, notes };
+  }
+  type Tier = Job | 'wild';
+  let order: Tier[];
+  if (policy.mode === 'priority') {
+    order = policy.priority.flatMap((j): Tier[] => (j === 'food' ? ['food', 'wild'] : [j]));
+    if (critical && order[0] !== 'food') {
+      order = ['food', ...order.filter((j) => j !== 'food')];
+      notes.push('besin/yaşam sıvısı kritik: çiftlik ve pompa işi öne alındı');
+    }
+  } else order = critical ? ['food', 'wild', 'service', 'build', 'industry'] : ['food', 'service', 'build', 'industry', 'wild'];
+  const need: Record<Tier, number> = { ...demand, food: Math.min(coreFood, demand.food), wild: Math.max(0, demand.food - coreFood) };
+  let left = workforce;
+  for (const t of order) {
+    const give = Math.min(left, need[t]);
+    left -= give;
+    jobs[t === 'wild' ? 'food' : t] += give;
+  }
+  for (const j of JOBS) if (jobs[j] < demand[j]) notes.push(`${JOB_LABEL[j]}: ${demand[j] - jobs[j]} işçi eksik`);
+  return { jobs, notes };
+}
+
+/** Move the assignment toward the target by at most one step per hour; never more workers than the workforce. */
+export function smoothJobs(current: JobMap, target: JobMap, workforce: number, order: readonly Job[]): JobMap {
+  const step = Math.max(100, Math.floor(workforce / 20));
+  const out = zeroJobs();
+  for (const j of JOBS) {
+    const c = current[j];
+    const t = target[j];
+    out[j] = c < t ? Math.min(t, c + step) : Math.max(t, c - step);
+  }
+  let excess = JOBS.reduce((a, j) => a + out[j], 0) - workforce;
+  for (let k = order.length - 1; k >= 0 && excess > 0; k--) {
+    const j = order[k]!;
+    const cut = Math.min(out[j], excess);
+    out[j] -= cut;
+    excess -= cut;
+  }
+  return out;
+}
+
+/**
+ * Everything the colony produces and needs this hour, with reasons (F3.0-01..04).
+ * Pure: reads the state, changes nothing.
+ */
+export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, tick = state.tick): ColonyFlows {
+  const body = findBody(state, col.bodyId)!;
   const d = designOf(state, st.id);
   const e = speciesEffects(d);
+  const lc = LIFECYCLE_RULES[d.lifecycle];
+  const se = SPECIES_ECO[d.biochem];
+  const he = HABITAT_ECO[d.habitat];
+  const native = body.climate?.life ? NATIVE_ECO[body.climate.life] : null;
+  const hab = habitabilityOf(d, body);
+  const owned: Sector[] = [];
   let population = 0;
-  let foodProd = 0;
-  let liquidProd = 0;
-  let storage = 0;
   let housing = 0;
+  let storage = 0;
+  let buildings = 0;
+  let damaged = 0;
+  let restoring = 0;
+  let foragingSites = 0;
+  let main: Sector | null = null;
+  const demand = zeroJobs();
+  for (const sec of body.sectors) {
+    if (sec.owner !== st.id) continue;
+    owned.push(sec);
+    population += sec.population;
+    if (!main || sec.population > main.population) main = sec;
+    for (const map of [sec.buildings, sec.undergroundBuildings])
+      for (const b of BUILDING_TYPES) {
+        const n = map[b] ?? 0;
+        if (!n) continue;
+        const [job, w] = BUILDING_JOBS[b];
+        demand[job] += n * w;
+        buildings += n;
+      }
+    housing += (sec.buildings.housing ?? 0) + (sec.undergroundBuildings.housing ?? 0);
+    storage += (sec.buildings.storage ?? 0) + (sec.undergroundBuildings.storage ?? 0);
+    if (sec.damage > 0) damaged++;
+    const mode = col.harvest[String(sec.index)] ?? 'sustainable';
+    if (mode === 'restore' && floraCap(body, sec) > 0) restoring++;
+    if (forages(d, body, sec, mode)) foragingSites++;
+  }
+  const coreFood = demand.food;
+  const wildFood = foragingSites * FORAGERS_PER_SECTOR;
+  demand.food += wildFood;
+  // Upkeep: species chemistry and the world's difficulty (habitability) make maintenance heavier.
+  demand.build += Math.ceil((buildings * MAINTENANCE_PER_BUILDING * se.upkeep * (1000 + (100 - hab) * 5)) / 1_000_000) + damaged * REPAIR_WORKERS + restoring * RESTORE_WORKERS;
+  const workforce = Math.floor((population * lc.work) / 1000);
+  const jobs = { ...col.jobs };
+  const staffing = zeroJobs();
+  for (const j of JOBS) staffing[j] = demand[j] === 0 ? 1000 : Math.min(1000, Math.floor((jobs[j] * 1000) / demand[j]));
+  const assigned = JOBS.reduce((a, j) => a + jobs[j], 0);
+  const efficiency = 800 + Math.floor(col.welfare / 5);
+  // Food workers staff farms and pumps first; the rest forage, hunt and fish.
+  const coreStaff = coreFood === 0 ? 1000 : Math.min(1000, Math.floor((jobs.food * 1000) / coreFood));
+  const wildStaff = wildFood === 0 ? 0 : Math.min(1000, Math.floor((Math.max(0, jobs.food - coreFood) * 1000) / wildFood));
+
+  let foodFarm = 0;
+  let foodWild = 0;
+  let liquidProd = 0;
   let pumps = 0;
   let reachable = 0;
-  for (const body of state.bodies) {
-    for (const sec of body.sectors) {
-      if (sec.owner !== st.id) continue;
-      population += sec.population;
-      const farms = sec.buildings.farm ?? 0;
-      if (farms) foodProd += Math.floor((farms * FARM_YIELD * farmFactor(d, body, sec)) / 1000);
-      storage += (sec.buildings.storage ?? 0) + (sec.undergroundBuildings.storage ?? 0);
-      housing += (sec.buildings.housing ?? 0) + (sec.undergroundBuildings.housing ?? 0);
-      const p = sec.buildings.pump ?? 0;
+  let farmsOffHabitat = 0;
+  const plan: SectorPlan[] = [];
+  const weather = main && body.climate ? weatherAt(body, main.index, tick) : null;
+  for (const sec of owned) {
+    const farms = sec.buildings.farm ?? 0;
+    const p = sec.buildings.pump ?? 0;
+    const mode = col.harvest[String(sec.index)] ?? 'sustainable';
+    const wild = forages(d, body, sec, mode);
+    if (!farms && !p && !wild) continue;
+    const w = weatherAt(body, sec.index, tick);
+    const wf = 1000 - Math.floor(((1000 - w.work) * he.exposure) / 1000);
+    if (farms) {
+      if (!habitableSector(d, body, sec.elevationM)) farmsOffHabitat += farms;
+      else foodFarm += Math.floor((farms * FARM_YIELD * farmFactor(d, body, sec, w, mode) * coreStaff * Math.floor((efficiency * wf) / 1000)) / 1_000_000_000);
+    }
+    if (p) {
       pumps += p;
-      const y = p ? pumpYield(d, body, sec) : 0;
+      const y = pumpYield(d, body, sec);
       if (y) {
         reachable += p;
-        liquidProd += p * y;
+        liquidProd += Math.floor((p * y * coreStaff * efficiency) / 1_000_000);
       }
     }
+    let floraTake = 0;
+    let faunaTake = 0;
+    if (wild && native) {
+      const fcap = wildFloraCap(body, sec, fieldsOf(d, sec));
+      const acap = faunaCap(body, sec);
+      const scale = (v: number) => Math.floor((v * wildStaff * wf) / 1_000_000);
+      const diet = d.diet ?? 'omnivore';
+      if (diet !== 'carnivore') floraTake = scale(diet === 'omnivore' ? Math.floor(wildAllowance(fcap, sec.flora, mode) / 2) : wildAllowance(fcap, sec.flora, mode));
+      if (diet !== 'herbivore') faunaTake = scale(diet === 'omnivore' ? Math.floor(wildAllowance(acap, sec.fauna, mode) / 2) : wildAllowance(acap, sec.fauna, mode));
+      const access = isLiquidSector(body, sec) ? he.liquidHarvest : he.landHarvest;
+      foodWild += Math.floor(((floraTake * WILD_FOOD_FLORA + faunaTake * WILD_FOOD_FAUNA) * native.yield * access * efficiency) / 1_000_000_000);
+    }
+    const graze = grazePerHour(d, body, sec, mode);
+    if (floraTake || faunaTake || graze) plan.push({ sec, floraTake, faunaTake, graze });
   }
+  const foodProd = foodFarm + foodWild;
   const foodUse = population === 0 ? 0 : ceilDiv(population * e.foodNeed, 24_000);
   const liquidUse = population === 0 ? 0 : ceilDiv(population * e.liquidNeed, 24_000);
   const days = CAP_DAYS_BASE + CAP_DAYS_PER_STORAGE * storage;
+  const foodCap = foodUse * 24 * days;
+  const liquidCap = liquidUse * 24 * days;
+  const housingCap = housing * PEOPLE_PER_HOUSING;
+
+  const foodNotes: string[] = [];
+  const liquidNotes: string[] = [];
+  if (coreStaff < 1000) foodNotes.push(`işçi eksik: çiftlik ve pompalar %${Math.floor(coreStaff / 10)} dolu`);
+  if (wildFood > 0 && wildStaff < 1000) foodNotes.push(`yabani hasat %${Math.floor(wildStaff / 10)} işçiyle (öncelik düşük)`);
+  if (farmsOffHabitat) foodNotes.push(`habitat uygunsuz: ${farmsOffHabitat} çiftlik türün yaşayamadığı bölgede, üretmiyor`);
+  if (d.metabolism === 'heterotroph' && foragingSites === 0) foodNotes.push('yabani hasat kapalı (koruma/restorasyon veya erişim yok)');
+  if (foodProd > foodUse && col.food >= foodCap) foodNotes.push('depo dolu: fazla besin saklanamıyor');
   let liquidNote: string | null = null;
-  if (liquidProd === 0) liquidNote = pumps === 0 ? 'pompa yok' : reachable === 0 ? 'pompalar türün çözücüsüne ulaşamıyor (ikmal F4/F7)' : null;
-  return { population, foodProd, foodUse, liquidProd, liquidUse, foodCap: foodUse * 24 * days, liquidCap: liquidUse * 24 * days, housing: housing * PEOPLE_PER_HOUSING, liquidNote, foodPath: foodPathText(d) };
+  if (liquidProd === 0 && liquidUse > 0) liquidNote = pumps === 0 ? 'pompa yok' : reachable === 0 ? 'çözücü yok: pompalar türün çözücüsüne ulaşamıyor (ikmal F4/F7)' : 'işçi eksik: pompalar çalışmıyor';
+  if (liquidNote) liquidNotes.push(liquidNote);
+  else if (coreStaff < 1000 && pumps) liquidNotes.push(`işçi eksik: pompalar %${Math.floor(coreStaff / 10)} kapasitede`);
+  if (liquidProd > liquidUse && col.liquid >= liquidCap) liquidNotes.push('depo dolu: fazla sıvı saklanamıyor');
+
+  // Exposure: outside the comfort band, people without housing suffer (subterranean species are sheltered).
+  let exposure = 0;
+  if (weather && d.habitat !== 'subterranean' && population > 0) {
+    const [lo, hi] = comfortBand(d);
+    const diff = weather.tempK < lo ? lo - weather.tempK : weather.tempK > hi ? weather.tempK - hi : 0;
+    if (diff > 5) exposure = population > housingCap ? Math.min(3, 1 + Math.floor((diff - 5) / 10)) : diff > 30 ? 1 : 0;
+  }
+
+  const critical = (foodProd < foodUse && col.food < foodUse * 48) || (liquidProd < liquidUse && col.liquid < liquidUse * 48);
+  const factors: WelfareFactor[] = [];
+  const stockFactor = (name: string, stock: number, prod: number, use: number) => {
+    if (use === 0) return;
+    if (stock === 0 && prod < use) factors.push({ label: `${name} kıtlığı`, delta: -250 });
+    else if (stock >= use * 72) factors.push({ label: `${name} güvencesi`, delta: 100 });
+    else if (stock < use * 24 && prod < use) factors.push({ label: `${name} azalıyor`, delta: -100 });
+  };
+  stockFactor('besin', col.food, foodProd, foodUse);
+  stockFactor('yaşam sıvısı', col.liquid, liquidProd, liquidUse);
+  if (population > 0) {
+    if (population <= housingCap) factors.push({ label: 'konut yeterli', delta: 100 });
+    else factors.push({ label: 'kalabalık konut', delta: -Math.min(250, Math.floor(((population - housingCap) * 500) / population)) });
+  }
+  if (demand.service > 0) {
+    if (staffing.service >= 900) factors.push({ label: 'hizmetler işliyor', delta: 80 });
+    else if (staffing.service < 500) factors.push({ label: 'hizmet eksik', delta: -120 });
+  }
+  const totalDemand = JOBS.reduce((a, j) => a + demand[j], 0);
+  if (totalDemand > workforce) factors.push({ label: 'iş gücü yetersiz (aşırı yük)', delta: -60 });
+  const idle = Math.max(0, workforce - assigned);
+  if (workforce > 0 && idle * 1000 > workforce * 600) factors.push({ label: 'çok sayıda boşta birey', delta: -40 });
+  if (exposure > 0) factors.push({ label: 'iklim baskısı (barınaksız)', delta: -60 });
+  if (hab < 60) factors.push({ label: 'zor dünya', delta: -(60 - hab) * 2 });
+  const welfareTarget = clamp(600 + factors.reduce((a, f) => a + f.delta, 0), 0, 1000);
+
+  const t = targetJobs(col.labor, workforce, demand, critical, coreFood);
+  return {
+    bodyId: col.bodyId,
+    sectors: owned.length,
+    population,
+    workforce,
+    dependents: population - workforce,
+    demand,
+    jobs,
+    idle,
+    staffing,
+    housing: housingCap,
+    foodFarm,
+    foodWild,
+    foodProd,
+    foodUse,
+    liquidProd,
+    liquidUse,
+    foodCap,
+    liquidCap,
+    efficiency,
+    habitability: hab,
+    healthCeil: 800 + 2 * hab,
+    welfareTarget,
+    welfareFactors: factors,
+    exposure,
+    weather,
+    foodNotes,
+    liquidNotes,
+    liquidNote,
+    foodPath: foodPathText(d),
+    laborNotes: t.notes,
+    targetJobs: t.jobs,
+    critical,
+    plan,
+  };
 }
 
-/** Flora regrowth toward the cap and harvest by farms (hourly; only on bodies with a running economy). */
-function updateFlora(state: GameState, active: ReadonlySet<Id>): void {
-  for (const body of state.bodies) {
-    if (!body.climate?.life) continue;
+export interface LifeFlows {
+  population: number;
+  /** Per hour, summed over the state's colonies. */
+  foodProd: number;
+  foodUse: number;
+  liquidProd: number;
+  liquidUse: number;
+  foodCap: number;
+  liquidCap: number;
+  housing: number;
+  liquidNote: string | null;
+  foodPath: string;
+}
+
+/** A state's totals over all its colonies (global view; the stocks themselves stay local). */
+export function lifeFlows(state: GameState, st: PoliticalState): LifeFlows {
+  const out: LifeFlows = { population: 0, foodProd: 0, foodUse: 0, liquidProd: 0, liquidUse: 0, foodCap: 0, liquidCap: 0, housing: 0, liquidNote: null, foodPath: foodPathText(designOf(state, st.id)) };
+  for (const col of st.life?.colonies ?? []) {
+    const f = colonyFlows(state, st, col);
+    out.population += f.population;
+    out.foodProd += f.foodProd;
+    out.foodUse += f.foodUse;
+    out.liquidProd += f.liquidProd;
+    out.liquidUse += f.liquidUse;
+    out.foodCap += f.foodCap;
+    out.liquidCap += f.liquidCap;
+    out.housing += f.housing;
+    out.liquidNote ??= f.liquidNote;
+  }
+  return out;
+}
+
+/** Sum of a state's local stocks (display only). */
+export function lifeTotals(st: PoliticalState): { food: number; liquid: number; health: number; welfare: number } {
+  const cols = st.life?.colonies ?? [];
+  let food = 0;
+  let liquid = 0;
+  let health = 0;
+  let welfare = 0;
+  for (const c of cols) {
+    food += c.food;
+    liquid += c.liquid;
+    health += c.health;
+    welfare += c.welfare;
+  }
+  const n = Math.max(1, cols.length);
+  return { food, liquid, health: Math.floor(health / n), welfare: Math.floor(welfare / n) };
+}
+
+/**
+ * Create a state's colonies at world creation: jobs at their target at once,
+ * three days of food and liquid in local stock.
+ */
+export function initColonies(state: GameState, st: PoliticalState): void {
+  const bodies = new Set<Id>();
+  for (const b of state.bodies) for (const s of b.sectors) if (s.owner === st.id) bodies.add(b.id);
+  st.life = { colonies: [...bodies].sort((a, b) => a - b).map(newColony), crisis: 'prevent' };
+  for (const col of st.life.colonies) {
+    let f = colonyFlows(state, st, col);
+    col.jobs = f.targetJobs;
+    f = colonyFlows(state, st, col);
+    col.jobs = f.targetJobs;
+    col.food = Math.min(f.foodCap, f.foodUse * 72);
+    col.liquid = Math.min(f.liquidCap, f.liquidUse * 72);
+    col.welfare = f.welfareTarget;
+  }
+}
+
+/** Keep one colony per body the state lives on; a colony without land is lost (its stock cannot move). */
+function syncColonies(state: GameState, st: PoliticalState, presence: ReadonlySet<Id>, events: TickEvent[]): void {
+  const life = st.life!;
+  const kept = life.colonies.filter((c) => {
+    if (presence.has(c.bodyId)) return true;
+    events.push({ type: 'colonyLost', stateId: st.id, bodyId: c.bodyId, food: c.food, liquid: c.liquid });
+    return false;
+  });
+  for (const id of presence) if (!kept.some((c) => c.bodyId === id)) kept.push(newColony(id));
+  kept.sort((a, b) => a.bodyId - b.bodyId);
+  life.colonies = kept;
+}
+
+/** Add/remove whole persons across a colony's sectors in proportion to their population (largest remainder; ties by index). */
+export function distributePopulation(body: Body, owner: Id, delta: number): number {
+  if (delta === 0) return 0;
+  const secs = body.sectors.filter((s) => s.owner === owner && s.population > 0);
+  const total = secs.reduce((a, s) => a + s.population, 0);
+  if (total === 0) return 0;
+  const amount = delta < 0 ? Math.min(total, -delta) : delta;
+  const parts = secs.map((s) => {
+    const exact = amount * s.population;
+    return { s, base: Math.floor(exact / total), rem: exact % total };
+  });
+  let left = amount - parts.reduce((a, p) => a + p.base, 0);
+  const byRem = [...parts].sort((a, b) => b.rem - a.rem || a.s.index - b.s.index);
+  for (const p of byRem) {
+    if (left <= 0) break;
+    p.base++;
+    left--;
+  }
+  for (const p of parts) p.s.population = Math.max(0, p.s.population + (delta < 0 ? -p.base : p.base));
+  return delta < 0 ? -amount : amount;
+}
+
+function applyColonyHour(state: GameState, st: PoliticalState, col: Colony, events: TickEvent[], restore: Map<Sector, number>): ColonyFlows {
+  const body = findBody(state, col.bodyId)!;
+  const d = designOf(state, st.id);
+  const f = colonyFlows(state, st, col);
+  const lc = LIFECYCLE_RULES[d.lifecycle];
+  const stress = Math.floor((lc.stress * SPECIES_ECO[d.biochem].stress) / 1000);
+
+  const stock = (have: number, prod: number, use: number, cap: number) => {
+    const eaten = Math.min(have + prod, use);
+    let next = have + prod - eaten;
+    if (next > cap) next = have > cap ? Math.max(cap, have - eaten - Math.ceil((have - cap) / 20)) : cap;
+    return { next: Math.max(0, next), deficit: use - eaten };
+  };
+  const food = stock(col.food, f.foodProd, f.foodUse, f.foodCap);
+  const liquid = stock(col.liquid, f.liquidProd, f.liquidUse, f.liquidCap);
+  col.food = food.next;
+  col.liquid = liquid.next;
+
+  // Wild harvest and grazing remove real cover.
+  for (const p of f.plan) {
+    p.sec.flora = Math.max(0, p.sec.flora - p.floraTake - p.graze);
+    p.sec.fauna = Math.max(0, p.sec.fauna - p.faunaTake);
+  }
+  for (const sec of body.sectors) if (sec.owner === st.id && col.harvest[String(sec.index)] === 'restore') restore.set(sec, f.staffing.build);
+
+  const before = col.health;
+  let dh: number;
+  if (food.deficit > 0 || liquid.deficit > 0) {
+    const loss = (food.deficit ? 2 + Math.floor((food.deficit * 10) / f.foodUse) : 0) + (liquid.deficit ? 3 + Math.floor((liquid.deficit * 15) / f.liquidUse) : 0);
+    dh = -Math.ceil((loss * stress) / 1000);
+  } else dh = 5;
+  dh -= Math.ceil((f.exposure * stress) / 1000);
+  let h = col.health + dh;
+  if (h > f.healthCeil) h = Math.max(f.healthCeil, Math.min(col.health, h) - 2);
+  col.health = clamp(h, 0, 1000);
+  if (before >= 700 && col.health < 700) events.push({ type: 'shortage', stateId: st.id, bodyId: col.bodyId, food: food.deficit > 0, liquid: liquid.deficit > 0 });
+
+  col.welfare = col.welfare < f.welfareTarget ? Math.min(f.welfareTarget, col.welfare + 10) : Math.max(f.welfareTarget, col.welfare - 10);
+  col.hunger = food.deficit > 0 ? col.hunger + 1 : Math.max(0, col.hunger - 2);
+
+  // Predator food crisis (F3.0-03): rare, with cooldown and hysteresis; prevented by default.
+  if (d.metabolism === 'heterotroph' && d.diet !== 'herbivore' && col.hunger >= CRISIS_HUNGER_HOURS && (col.crisisTick < 0 || state.tick - col.crisisTick >= CRISIS_COOLDOWN_TICKS)) {
+    let fauna = 0;
+    let cap = 0;
+    for (const sec of body.sectors)
+      if (sec.owner === st.id) {
+        fauna += sec.fauna;
+        cap += faunaCap(body, sec);
+      }
+    if (fauna * 1000 < cap * 300) {
+      col.crisisTick = state.tick;
+      if (st.life!.crisis === 'allow') {
+        const lost = -distributePopulation(body, st.id, -Math.floor((f.population * 20) / 1000));
+        col.food += lost;
+        col.welfare = Math.max(0, col.welfare - 300);
+        col.health = Math.max(0, col.health - 30);
+        events.push({ type: 'lifeCrisis', stateId: st.id, bodyId: col.bodyId, kind: 'violence', lost });
+      } else {
+        col.welfare = Math.max(0, col.welfare - 150);
+        events.push({ type: 'lifeCrisis', stateId: st.id, bodyId: col.bodyId, kind: 'prevented', lost: 0 });
+      }
+    }
+  }
+  // Ecology warning: harvested ground stripped below a quarter of its cover, or desertifying.
+  if (col.warnTick < 0 || state.tick - col.warnTick >= WARN_COOLDOWN_TICKS) {
+    let stripped = 0;
     for (const sec of body.sectors) {
-      const cap = floraCap(body, sec);
+      if (sec.owner !== st.id || floraCap(body, sec) === 0 || isLiquidSector(body, sec)) continue;
+      if (sec.soil < 700 || sec.flora * 4 < wildFloraCap(body, sec, fieldsOf(d, sec))) stripped++;
+    }
+    if (stripped > 0) {
+      col.warnTick = state.tick;
+      events.push({ type: 'ecologyWarning', stateId: st.id, bodyId: col.bodyId, sectors: stripped });
+    }
+  }
+  const order = col.labor.mode === 'priority' ? col.labor.priority : AUTO_ORDER;
+  col.jobs = smoothJobs(col.jobs, f.targetJobs, f.workforce, order);
+  return f;
+}
+
+/** Daily births and deaths of a colony. */
+function applyColonyDay(state: GameState, st: PoliticalState, col: Colony, f: ColonyFlows): void {
+  const body = findBody(state, col.bodyId)!;
+  const d = designOf(state, st.id);
+  let rate10k = 0;
+  if (col.health < 700) rate10k = -Math.min(500, Math.max(10, 700 - col.health));
+  else {
+    const fed = (f.foodProd >= f.foodUse || col.food >= f.foodUse * 72) && (f.liquidProd >= f.liquidUse || col.liquid >= f.liquidUse * 72);
+    if (fed && col.welfare >= 300 && f.population < f.housing) {
+      const healthF = Math.min(1000, (col.health - 700) * 5);
+      const welfareF = Math.min(700, col.welfare - 300);
+      rate10k = Math.floor((LIFECYCLE_RULES[d.lifecycle].growth10k * SPECIES_ECO[d.biochem].growth * healthF * welfareF) / (1000 * 1000 * 700));
+    }
+  }
+  if (rate10k === 0) return;
+  col.carry += Math.trunc((f.population * rate10k) / 10);
+  let whole = Math.trunc(col.carry / 1000);
+  if (whole > 0) whole = Math.min(whole, Math.max(0, f.housing - f.population));
+  if (whole === 0) {
+    if (rate10k > 0 && f.population >= f.housing) col.carry = 0;
+    return;
+  }
+  const applied = distributePopulation(body, st.id, whole);
+  col.carry -= applied * 1000;
+  if (applied === 0) col.carry = 0;
+}
+
+/** Native ecology per hour on living worlds: regrowth, fauna, soil (F3.0-04). */
+function updateEcology(state: GameState, active: ReadonlySet<Id>, restore: ReadonlyMap<Sector, number>): void {
+  for (const body of state.bodies) {
+    const life = body.climate?.life;
+    if (!life) continue;
+    const nat = NATIVE_ECO[life];
+    for (const sec of body.sectors) {
+      const cap0 = floraCap(body, sec);
+      if (cap0 === 0) {
+        sec.flora = 0;
+        sec.fauna = 0;
+        continue;
+      }
+      const d = sec.owner !== null && active.has(sec.owner) ? designOf(state, sec.owner) : null;
+      const wcap = wildFloraCap(body, sec, d ? fieldsOf(d, sec) : 0);
+      const w = weatherAt(body, sec.index, state.tick);
+      const wmod = 1000 + Math.floor(((w.regrowth - 1000) * nat.weather) / 1000);
+      const restoring = restore.get(sec) ?? 0;
+      let rate = Math.floor((20 * nat.regrowth * wmod) / 1_000_000);
+      rate += Math.floor((rate * restoring) / 1000);
       let f = sec.flora;
-      if (sec.owner !== null && active.has(sec.owner)) f -= harvestPerHour(designOf(state, sec.owner), sec.buildings.farm ?? 0);
-      if (f < cap) f += ceilDiv((cap - f) * 2, 100);
-      f = Math.max(0, Math.min(cap, f));
-      sec.flora = f;
+      if (f < wcap) f += Math.ceil(((wcap - f) * rate) / 1000);
+      sec.flora = Math.min(wcap, Math.max(0, f));
+      const eff = floraCapEff(body, sec);
+      const acap = Math.floor((faunaCap(body, sec) * Math.min(1000, eff ? Math.floor((sec.flora * 1000) / eff) : 0)) / 1000);
+      let a = sec.fauna;
+      if (a < acap) a += Math.ceil(((acap - a) * Math.floor((30 * nat.regrowth) / 1000)) / 1000);
+      else if (a > acap) a -= Math.ceil((a - acap) / 20);
+      sec.fauna = Math.max(0, a);
+      if (isLiquidSector(body, sec)) continue;
+      // Soil: stripped ground erodes (desertification); restoration and intact cover rebuild it slowly.
+      if (sec.flora * 4 < wcap) sec.soil -= Math.ceil((3 * nat.fragility) / 1000);
+      else if (restoring > 0) sec.soil += Math.max(1, Math.floor((4 * restoring) / 1000));
+      else if (sec.flora * 10 >= wcap * 6 && state.tick % 360 === 0) sec.soil += 1;
+      sec.soil = clamp(sec.soil, 0, 1000);
     }
   }
 }
@@ -141,37 +769,23 @@ export function updateLife(state: GameState, events: TickEvent[]): void {
   const active = new Set<Id>();
   for (const st of state.states) if (st.life) active.add(st.id);
   if (active.size === 0) return;
-  updateFlora(state, active);
+  const presence = new Map<Id, Set<Id>>();
+  for (const id of active) presence.set(id, new Set());
+  for (const body of state.bodies) for (const sec of body.sectors) if (sec.owner !== null && active.has(sec.owner)) presence.get(sec.owner)!.add(body.id);
   const daily = state.tick % DAY_TICKS === 0;
+  const restore = new Map<Sector, number>();
   for (const st of state.states) {
-    const life = st.life;
-    if (!life) continue;
-    const f = lifeFlows(state, st);
-    const food = life.food + f.foodProd - f.foodUse;
-    const liquid = life.liquid + f.liquidProd - f.liquidUse;
-    const foodShort = food < 0;
-    const liquidShort = liquid < 0;
-    life.food = Math.max(0, Math.min(f.foodCap, food));
-    life.liquid = Math.max(0, Math.min(f.liquidCap, liquid));
-    const before = life.health;
-    if (foodShort || liquidShort) life.health = Math.max(0, life.health - (foodShort ? 8 : 0) - (liquidShort ? 12 : 0));
-    else life.health = Math.min(1000, life.health + 5);
-    if (before >= 700 && life.health < 700) events.push({ type: 'shortage', stateId: st.id, food: foodShort, liquid: liquidShort });
-    if (daily) applyDailyPopulation(state, st, f);
+    if (!st.life) continue;
+    syncColonies(state, st, presence.get(st.id)!, events);
+    for (const col of st.life.colonies) {
+      const f = applyColonyHour(state, st, col, events, restore);
+      if (daily) applyColonyDay(state, st, col, f);
+    }
   }
+  updateEcology(state, active, restore);
 }
 
-/** Daily: low health shrinks the population; good health and free housing let it grow slowly. */
-function applyDailyPopulation(state: GameState, st: PoliticalState, f: LifeFlows): void {
-  const life = st.life!;
-  let permille = 0;
-  if (life.health < 700) permille = -Math.min(50, Math.max(1, Math.floor((700 - life.health) / 10)));
-  else if (life.health >= 900 && life.food >= f.foodUse * 24 && life.liquid >= f.liquidUse * 24 && f.population < f.housing) permille = 2;
-  if (permille === 0) return;
-  for (const body of state.bodies)
-    for (const sec of body.sectors) {
-      if (sec.owner !== st.id || sec.population === 0) continue;
-      const delta = permille < 0 ? -Math.ceil((sec.population * -permille) / 1000) : Math.floor((sec.population * permille) / 1000);
-      sec.population = Math.max(0, sec.population + delta);
-    }
+/** Political-risk hook for later packages (F4 politics): 0..1000, rises as welfare falls below 450. */
+export function unrestRisk(col: Pick<Colony, 'welfare'>): number {
+  return Math.max(0, Math.min(1000, (450 - col.welfare) * 2));
 }

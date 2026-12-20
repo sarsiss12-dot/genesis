@@ -223,8 +223,10 @@ describe('agricultural start and food/life-liquid loop (F2.1-06)', () => {
       expect(f.population).toBeLessThanOrEqual(500000);
       expect(f.foodProd).toBeGreaterThanOrEqual(f.foodUse);
       expect(f.liquidProd).toBeGreaterThanOrEqual(f.liquidUse);
-      expect(st.life!.food).toBe(f.foodUse * 72);
-      expect(st.life!.health).toBe(1000);
+      expect(st.life!.colonies[0]!.food).toBe(f.foodUse * 72);
+      expect(st.life!.colonies[0]!.health).toBe(1000);
+      // F3.0-01: the chosen start population is used exactly (no silent habitability cut).
+      expect(f.population).toBe(50000);
     }
   });
 
@@ -233,10 +235,13 @@ describe('agricultural start and food/life-liquid loop (F2.1-06)', () => {
       const s = new Session(createWorld(species(d)));
       const st = s.state.states[0]!;
       const pop0 = lifeFlows(s.state, st).population;
-      for (let t = 0; t < 3 * 1440; t++) s.tick();
-      expect(st.life!.health).toBe(1000);
-      expect(st.life!.food).toBeGreaterThan(0);
-      expect(st.life!.liquid).toBeGreaterThan(0);
+      const events = [];
+      for (let t = 0; t < 3 * 1440; t++) events.push(...s.tick());
+      // F3.0-03: health settles at the world's ceiling (800 + 2 x habitability), with no shortage.
+      expect(st.life!.colonies[0]!.health).toBeGreaterThanOrEqual(900);
+      expect(events.filter((e) => e.type === 'shortage' && e.stateId === st.id)).toEqual([]);
+      expect(st.life!.colonies[0]!.food).toBeGreaterThan(0);
+      expect(st.life!.colonies[0]!.liquid).toBeGreaterThan(0);
       expect(lifeFlows(s.state, st).population).toBeGreaterThanOrEqual(pop0);
     });
   }
@@ -249,14 +254,14 @@ describe('agricultural start and food/life-liquid loop (F2.1-06)', () => {
     for (const x of owned) delete x.buildings.farm;
     const pop0 = lifeFlows(s.state, st).population;
     for (let t = 0; t < 8 * 1440; t++) s.tick();
-    expect(st.life!.food).toBe(0);
-    expect(st.life!.health).toBeLessThan(500);
+    expect(st.life!.colonies[0]!.food).toBe(0);
+    expect(st.life!.colonies[0]!.health).toBeLessThan(500);
     expect(lifeFlows(s.state, st).population).toBeLessThan(pop0);
     owned.forEach((x, i) => farms[i] && (x.buildings.farm = farms[i]! * 2));
-    const low = st.life!.health;
+    const low = st.life!.colonies[0]!.health;
     for (let t = 0; t < 2 * 1440; t++) s.tick();
-    expect(st.life!.health).toBeGreaterThan(low);
-    expect(st.life!.food).toBeGreaterThan(0);
+    expect(st.life!.colonies[0]!.health).toBeGreaterThan(low);
+    expect(st.life!.colonies[0]!.food).toBeGreaterThan(0);
   });
 
   it('pumps produce nothing where the species solvent is absent (no phantom liquid)', () => {
@@ -342,7 +347,7 @@ describe('saves v3/v4 -> v5 (F2.1-01/06, real F2.0 fixtures)', () => {
     const text = readFileSync('tests/fixtures/save-v3-f20.json', 'utf8');
     const exp = JSON.parse(readFileSync('tests/fixtures/save-v3-f20.expected.json', 'utf8')) as { hashAfter300: string };
     const { state, log, migratedFrom } = loadSave(text);
-    expect([migratedFrom, state.schema]).toEqual([3, 5]);
+    expect([migratedFrom, state.schema]).toEqual([3, 6]);
     expect(state.states.every((x) => x.life === null && x.known === null)).toBe(true);
     const s = new Session(state, log);
     for (let i = 0; i < 300; i++) s.tick();
@@ -354,7 +359,7 @@ describe('saves v3/v4 -> v5 (F2.1-01/06, real F2.0 fixtures)', () => {
     const exp = JSON.parse(readFileSync('tests/fixtures/save-v4-f20.expected.json', 'utf8')) as { hashAfter300: string };
     const original = JSON.parse(text) as { state: GameState };
     const { state, log, migratedFrom } = loadSave(text);
-    expect([migratedFrom, state.schema]).toEqual([4, 5]);
+    expect([migratedFrom, state.schema]).toEqual([4, 6]);
     expect(state.species[0]!.design.anatomy.plan).toBe('bilateralHorizontal');
     expect(state.species[0]!.design.anatomy.tentacles).toBe(4);
     // No free resources and no reset: stocks and population are exactly as saved.

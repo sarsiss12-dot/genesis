@@ -12,8 +12,10 @@ import type { Body, GameState, Id, PoliticalState, ResourceMap, Sector, SpeciesR
  * 4 since F2.0-03: species (other states' designs hidden) and climates.
  * 5 since F2.1-01/06: schema-5 state (species v2, flora, life economy,
  * exploration); sectors carry `known` and unexplored sectors are fogged.
+ * 6 since F3.0: schema-6 state (colony ledger, labour/harvest commands,
+ * sector fauna and soil, fogged like flora).
  */
-export const PROTOCOL_VERSION = 5;
+export const PROTOCOL_VERSION = 6;
 
 export type Role = 'admin' | 'player';
 
@@ -31,10 +33,10 @@ export type HiddenSectorField = (typeof HIDDEN_SECTOR_FIELDS)[number];
 /**
  * Fields of a sector the viewer has not explored (F2.1-06, only for states
  * with a knowledge map): its resources, flora, occupants and buildings are
- * unknown (null); the depth of an unexplored seabed is unknown too
+ * unknown (null; fauna and soil since F3.0); the depth of an unexplored seabed is unknown too
  * (elevationM null); land elevation stays visible from orbit.
  */
-export const FOG_SECTOR_FIELDS = ['surface', 'flora', 'owner', 'population', 'buildings', 'damage'] as const;
+export const FOG_SECTOR_FIELDS = ['surface', 'flora', 'fauna', 'soil', 'owner', 'population', 'buildings', 'damage'] as const;
 export type FogSectorField = (typeof FOG_SECTOR_FIELDS)[number];
 export type SectorView = Omit<Sector, HiddenSectorField | FogSectorField | 'elevationM'> & { [K in HiddenSectorField | FogSectorField]: Sector[K] | null } & { elevationM: number | null; known: boolean };
 export type BodyView = Omit<Body, 'sectors'> & { sectors: SectorView[] };

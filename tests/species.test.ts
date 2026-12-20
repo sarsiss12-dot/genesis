@@ -423,7 +423,7 @@ describe('species templates (F2.0-06)', () => {
     };
     expect(code('{not json')).toBe('parse');
     expect(code(JSON.stringify({ ...good, format: 'genesis-save' }))).toBe('format');
-    expect(code(JSON.stringify({ ...good, version: 3 }))).toBe('version-newer');
+    expect(code(JSON.stringify({ ...good, version: 4 }))).toBe('version-newer');
     expect(code(JSON.stringify({ ...good, version: 0 }))).toBe('version-invalid');
     expect(code(JSON.stringify({ ...good, design: null }))).toBe('invalid');
     const d = good.design as Record<string, unknown>;

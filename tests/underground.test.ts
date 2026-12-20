@@ -98,7 +98,7 @@ describe('underground slots (F1.0-03)', () => {
   });
 
   it('a crater deeper than the slots collapses them; losses are counted once', () => {
-    const sec: Sector = { index: 0, elevationM: 0, owner: 1, population: 0, buildings: {}, damage: 0, surface: {}, underground: {}, undergroundDepthM: 1200, excavatedSlots: 3, undergroundBuildings: { housing: 2, mine: 1 }, flora: 0 };
+    const sec: Sector = { index: 0, elevationM: 0, owner: 1, population: 0, buildings: {}, damage: 0, surface: {}, underground: {}, undergroundDepthM: 1200, excavatedSlots: 3, undergroundBuildings: { housing: 2, mine: 1 }, flora: 0, fauna: 0, soil: 1000 };
     const lost: Record<string, number> = {};
     collapseSlots(sec, 2 * SLOT_DEPTH_M + 10, lost);
     expect(sec.excavatedSlots).toBe(1);
@@ -158,7 +158,7 @@ describe('save migration v1 -> ... -> current with a real FOUNDATION.0 save', ()
     expect(JSON.parse(text).version).toBe(1);
     const { state, log, migratedFrom } = loadSave(text);
     expect(migratedFrom).toBe(1);
-    expect(state.schema).toBe(5);
+    expect(state.schema).toBe(6);
     expect(state.bodies.every((b) => b.spin === 1)).toBe(true); // F2.0-01: old worlds keep their direction
     expect(state.tick).toBe(expected.savedTick);
     expect(homeOf(state).craters.length).toBe(expected.craters);

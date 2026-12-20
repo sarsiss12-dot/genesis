@@ -1,0 +1,248 @@
+/**
+ * Compact "Nüfus / Yaşam" panel (F3.0-08). Small, toggleable, in the existing
+ * details-panel style; one colony at a time (colony selector when a state
+ * lives on several bodies). Shows the colony ledger (population, change,
+ * workforce, housing, stocks with net and days left, health and welfare with
+ * their causes), labour controls (automatic / priority / manual), the crisis
+ * policy and an ecology summary. Every change goes through a command; the
+ * panel only reads state. Not the final HUD design (out of F3.0 scope).
+ */
+import { colonyFlows, colonyOf, HARVEST_LABEL, JOB_LABEL, unrestRisk, type ColonyFlows } from '../sim/life';
+import { ARID_SOIL, faunaCap, floraCapEff } from '../sim/ecology';
+import { designOf } from '../sim/speciesRules';
+import { SOLVENT_LABEL } from '../sim/species';
+import { JOBS, HARVEST_MODES, type Colony, type GameState, type Id, type Job, type JobMap, type PoliticalState } from '../sim/types';
+import type { Envelope } from '../sim/commands';
+
+const SHARE_STEP = 50;
+
+export interface LifePanelHost {
+  readonly state: GameState;
+  readonly player: Id;
+  submit(env: Envelope): void;
+}
+
+const fmt = (v: number) => v.toLocaleString('tr-TR');
+const kfmt = (v: number) => (Math.abs(v) >= 10000 ? `${Math.round(v / 1000)}k` : String(v));
+const signed = (v: number) => `${v >= 0 ? '+' : ''}${kfmt(v)}`;
+
+/** Days a stock lasts at the current net flow (null when it is not shrinking). */
+export function daysLeft(stock: number, netPerHour: number): number | null {
+  if (netPerHour >= 0) return null;
+  return Math.floor(stock / -netPerHour / 24);
+}
+
+export class LifePanel {
+  readonly el: HTMLElement;
+  private bodyId: Id | null = null;
+  private lastHour = -1;
+  private held = false;
+  /** Population at the start of the current and previous game day, per body (display only). */
+  private dayPop = new Map<Id, { day: number; pop: number; delta: number | null }>();
+
+  constructor(private host: LifePanelHost) {
+    this.el = document.createElement('div');
+    this.el.id = 'life-panel';
+    this.el.className = 'details life-panel hidden';
+    this.el.setAttribute('role', 'dialog');
+    this.el.setAttribute('aria-label', 'Nüfus ve yaşam paneli');
+    this.el.dataset.role = 'life-panel';
+    // Never rebuild under a finger: a replaced button would lose its click.
+    this.el.addEventListener('pointerdown', () => (this.held = true));
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) this.el.addEventListener(ev, () => (this.held = false));
+    document.body.appendChild(this.el);
+  }
+
+  get open(): boolean {
+    return !this.el.classList.contains('hidden');
+  }
+
+  toggle(force?: boolean): void {
+    const on = force ?? !this.open;
+    this.el.classList.toggle('hidden', !on);
+    if (on) this.render();
+  }
+
+  private me(): PoliticalState | undefined {
+    return this.host.state.states.find((x) => x.id === this.host.player);
+  }
+
+  /** Called from the HUD timer: tracks daily change always, redraws when open and an hour passed. */
+  update(force = false): void {
+    const me = this.me();
+    if (!me?.life) {
+      if (this.open) this.toggle(false);
+      return;
+    }
+    const s = this.host.state;
+    const day = Math.floor(s.tick / 1440);
+    for (const col of me.life.colonies) {
+      const pop = s.bodies.find((b) => b.id === col.bodyId)!.sectors.reduce((a, x) => a + (x.owner === me.id ? x.population : 0), 0);
+      const prev = this.dayPop.get(col.bodyId);
+      if (!prev) this.dayPop.set(col.bodyId, { day, pop, delta: null });
+      else if (prev.day !== day) this.dayPop.set(col.bodyId, { day, pop, delta: pop - prev.pop });
+    }
+    if (!this.open || this.held) return;
+    const hour = Math.floor(s.tick / 60);
+    if (!force && hour === this.lastHour) return;
+    this.render();
+  }
+
+  private send(cmd: Envelope['cmd']): void {
+    this.host.submit({ issuer: this.host.player, cmd });
+    // Commands apply on the next tick; redraw once it has.
+    this.lastHour = -1;
+  }
+
+  render(): void {
+    const me = this.me();
+    const s = this.host.state;
+    if (!me?.life) return;
+    this.lastHour = Math.floor(s.tick / 60);
+    const cols = me.life.colonies;
+    if (this.bodyId === null || !colonyOf(me, this.bodyId)) this.bodyId = cols[0]?.bodyId ?? null;
+    const root = this.el;
+    root.replaceChildren();
+    const add = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls?: string, parent: HTMLElement = root) => {
+      const e = document.createElement(tag);
+      if (text) e.textContent = text;
+      if (cls) e.className = cls;
+      parent.appendChild(e);
+      return e;
+    };
+    const button = (label: string, aria: string, fn: () => void, parent: HTMLElement, active = false) => {
+      const b = add('button', label, active ? 'active' : undefined, parent);
+      b.setAttribute('aria-label', aria);
+      b.addEventListener('click', fn);
+      return b;
+    };
+    const head = add('div', '', 'lp-head');
+    add('h3', 'Nüfus / Yaşam', undefined, head);
+    button('✕', 'Kapat', () => this.toggle(false), head).className = 'close';
+    if (this.bodyId === null) {
+      add('p', 'Koloni yok.');
+      return;
+    }
+    if (cols.length > 1) {
+      const row = add('div', '', 'lp-row');
+      row.dataset.role = 'colony-select';
+      for (const c of cols) {
+        const name = s.bodies.find((b) => b.id === c.bodyId)?.name ?? `#${c.bodyId}`;
+        button(name, `${name} kolonisi`, () => ((this.bodyId = c.bodyId), this.render()), row, c.bodyId === this.bodyId);
+      }
+    }
+    const col = colonyOf(me, this.bodyId)!;
+    const f = colonyFlows(s, me, col);
+    const body = s.bodies.find((b) => b.id === col.bodyId)!;
+    const d = designOf(s, me.id);
+    const delta = this.dayPop.get(col.bodyId)?.delta;
+    const pop = add('p', `${body.name}: ${fmt(f.population)} kişi${delta === null || delta === undefined ? '' : ` (son gün ${signed(delta)})`} · konut ${fmt(f.population)}/${fmt(f.housing)}`);
+    pop.dataset.role = 'lp-pop';
+    if (f.population >= f.housing) pop.classList.add('warn');
+    add('p', `İşgücü ${fmt(f.workforce)} · bağımlı ${fmt(f.dependents)} · boşta ${fmt(f.idle)} · verim %${Math.round(f.efficiency / 10)}`).dataset.role = 'lp-work';
+    this.stockLine(add, 'Besin', col.food, f.foodCap, f.foodProd - f.foodUse, f.foodNotes).dataset.role = 'lp-food';
+    this.stockLine(add, SOLVENT_LABEL[d.solvent], col.liquid, f.liquidCap, f.liquidProd - f.liquidUse, f.liquidNotes).dataset.role = 'lp-liquid';
+    const health = add('p', `Sağlık %${Math.round(col.health / 10)} (tavan %${Math.round(f.healthCeil / 10)})${f.exposure ? ` · iklim zorlaması −${f.exposure}/sa` : ''}`);
+    health.dataset.role = 'lp-health';
+    if (col.health < 800) health.classList.add('warn');
+    const top = [...f.welfareFactors].sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta)).slice(0, 4);
+    const risk = unrestRisk(col);
+    const welfare = add('p', `İşleyiş/refah %${Math.round(col.welfare / 10)} → %${Math.round(f.welfareTarget / 10)}${risk ? ` · huzursuzluk riski ‰${risk}` : ''} — ${top.map((x) => `${x.label} ${x.delta >= 0 ? '+' : ''}${x.delta}`).join(', ')}`);
+    welfare.dataset.role = 'lp-welfare';
+    if (col.welfare < 400) welfare.classList.add('warn');
+    this.jobs(add, button, col, f);
+    this.crisis(add, button, me);
+    this.ecology(add, me, col);
+  }
+
+  private stockLine(add: (tag: 'p', text?: string, cls?: string) => HTMLElement, label: string, stock: number, cap: number, net: number, notes: readonly string[]): HTMLElement {
+    const left = daysLeft(stock, net);
+    const e = add('p', `${label} ${kfmt(stock)}/${kfmt(cap)} · net ${signed(net)}/sa · ${left === null ? (stock >= cap ? 'depo dolu' : 'artıyor') : `${left} gün yeter`}${notes.length ? ` — ${notes.join('; ')}` : ''}`);
+    if (net < 0 || (left !== null && left < 3)) e.classList.add('warn');
+    return e;
+  }
+
+  private jobs(
+    add: <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, cls?: string, parent?: HTMLElement) => HTMLElementTagNameMap[K],
+    button: (label: string, aria: string, fn: () => void, parent: HTMLElement, active?: boolean) => HTMLButtonElement,
+    col: Colony,
+    f: ColonyFlows,
+  ): void {
+    add('h4', 'İşgücü dağılımı');
+    const modes = add('div', '', 'lp-row');
+    modes.dataset.role = 'labor-mode';
+    const policy = col.labor;
+    button('Otomatik', 'İş dağılımı: otomatik', () => this.send({ type: 'setLabor', bodyId: col.bodyId, mode: 'auto' }), modes, policy.mode === 'auto');
+    button('Öncelik', 'İş dağılımı: öncelik sırası', () => this.send({ type: 'setLabor', bodyId: col.bodyId, mode: 'priority', priority: [...policy.priority] }), modes, policy.mode === 'priority');
+    button('Elle', 'İş dağılımı: elle paylar', () => this.send({ type: 'setLabor', bodyId: col.bodyId, mode: 'manual', shares: { ...policy.shares } }), modes, policy.mode === 'manual');
+    const order: readonly Job[] = policy.mode === 'priority' ? policy.priority : JOBS;
+    order.forEach((j, i) => {
+      const row = add('div', '', 'lp-job');
+      row.dataset.job = j;
+      const staffed = f.demand[j] ? `%${Math.floor(f.staffing[j] / 10)}` : '—';
+      add('span', `${JOB_LABEL[j]}: ${fmt(f.jobs[j])}/${fmt(f.demand[j])} (${staffed})`, undefined, row);
+      if (policy.mode === 'priority' && i > 0) {
+        button('↑', `${JOB_LABEL[j]} önceliğini yükselt`, () => {
+          const p = [...policy.priority];
+          [p[i - 1], p[i]] = [p[i]!, p[i - 1]!];
+          this.send({ type: 'setLabor', bodyId: col.bodyId, mode: 'priority', priority: p });
+        }, row);
+      }
+      if (policy.mode === 'manual') {
+        const shares = policy.shares;
+        const total = JOBS.reduce((a, k) => a + shares[k], 0);
+        const set = (v: number) => {
+          const next: JobMap = { ...shares, [j]: Math.max(0, Math.min(1000, v)) };
+          if (JOBS.reduce((a, k) => a + next[k], 0) <= 1000) this.send({ type: 'setLabor', bodyId: col.bodyId, mode: 'manual', shares: next });
+        };
+        button('−', `${JOB_LABEL[j]} payını azalt`, () => set(shares[j] - SHARE_STEP), row).disabled = shares[j] <= 0;
+        add('span', `‰${shares[j]}`, 'lp-share', row);
+        button('+', `${JOB_LABEL[j]} payını artır`, () => set(shares[j] + SHARE_STEP), row).disabled = total + SHARE_STEP > 1000;
+      }
+    });
+    if (f.laborNotes.length) add('p', f.laborNotes.join('; '), 'warn').dataset.role = 'lp-labor-notes';
+  }
+
+  private crisis(
+    add: <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, cls?: string, parent?: HTMLElement) => HTMLElementTagNameMap[K],
+    button: (label: string, aria: string, fn: () => void, parent: HTMLElement, active?: boolean) => HTMLButtonElement,
+    me: PoliticalState,
+  ): void {
+    const pol = me.life!.crisis;
+    const row = add('div', '', 'lp-row');
+    row.dataset.role = 'crisis-policy';
+    add('span', 'Kıtlık krizi politikası:', undefined, row);
+    button('Önle', 'Kriz politikası: önle (refah bedeli)', () => this.send({ type: 'setCrisisPolicy', policy: 'prevent' }), row, pol === 'prevent');
+    button('Doğal seyre bırak', 'Kriz politikası: doğal seyre bırak', () => this.send({ type: 'setCrisisPolicy', policy: 'allow' }), row, pol === 'allow');
+  }
+
+  private ecology(add: <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, cls?: string, parent?: HTMLElement) => HTMLElementTagNameMap[K], me: PoliticalState, col: Colony): void {
+    const body = this.host.state.bodies.find((b) => b.id === col.bodyId)!;
+    let flora = 0;
+    let floraCap = 0;
+    let fauna = 0;
+    let faunaMax = 0;
+    let soil = 0;
+    let n = 0;
+    let degraded = 0;
+    const modes = new Map<string, number>();
+    for (const sec of body.sectors) {
+      if (sec.owner !== me.id) continue;
+      n++;
+      flora += sec.flora;
+      floraCap += floraCapEff(body, sec);
+      fauna += sec.fauna;
+      faunaMax += faunaCap(body, sec);
+      soil += sec.soil;
+      if (sec.soil < ARID_SOIL + 300) degraded++;
+      const m = col.harvest[String(sec.index)];
+      if (m) modes.set(m, (modes.get(m) ?? 0) + 1);
+    }
+    if (!n) return;
+    const pct = (a: number, b: number) => (b ? `%${Math.round((a * 100) / b)}` : '—');
+    const special = HARVEST_MODES.filter((m) => modes.has(m)).map((m) => `${HARVEST_LABEL[m].toLowerCase()} ${modes.get(m)}`);
+    const e = add('p', `Ekoloji (${n} sektör): bitki örtüsü ${pct(flora, floraCap)} · fauna ${pct(fauna, faunaMax)} · toprak %${Math.round(soil / n / 10)}${degraded ? ` · bozulmuş ${degraded}` : ''}${special.length ? ` · ${special.join(', ')}` : ''} (hasat modu: sektör ayrıntısından)`);
+    e.dataset.role = 'lp-ecology';
+    if (degraded) e.classList.add('warn');
+  }
+}

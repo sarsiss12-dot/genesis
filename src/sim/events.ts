@@ -8,6 +8,10 @@ export type TickEvent =
   | { type: 'unitStalled'; unitId: Id; reason: string }
   | { type: 'meteorSpawned'; meteorId: Id }
   | { type: 'meteorDespawned'; meteorId: Id }
-  | { type: 'shortage'; stateId: Id; food: boolean; liquid: boolean }
+  | { type: 'shortage'; stateId: Id; bodyId: Id; food: boolean; liquid: boolean }
+  | { type: 'lifeCrisis'; stateId: Id; bodyId: Id; kind: 'violence' | 'prevented'; lost: number }
+  | { type: 'ecologyWarning'; stateId: Id; bodyId: Id; sectors: number }
+  | { type: 'colonyLost'; stateId: Id; bodyId: Id; food: number; liquid: number }
+  | { type: 'aiAction'; stateId: Id; action: string }
   | { type: 'exploreDone'; unitId: Id; reason: string }
   | { type: 'impact'; meteorId: Id; bodyId: Id; sector: number; kind: 'impact' | 'airburst' | 'absorbed' | 'star' };

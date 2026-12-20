@@ -1,5 +1,5 @@
 /** Structural validation of a loaded GameState (untrusted save data). */
-import { RESOURCES, BUILDING_TYPES, LAYERS, type GameState } from '../sim/types';
+import { RESOURCES, BUILDING_TYPES, LAYERS, JOBS, HARVEST_MODES, LABOR_MODES, type GameState } from '../sim/types';
 import { validateConfig } from '../sim/worldgen';
 import { MAX_UNDERGROUND_SLOTS, UNDERGROUND_BUILDINGS } from '../sim/constants';
 import { BIOCHEMS, SOLVENTS, validateSpecies } from '../sim/species';
@@ -11,7 +11,7 @@ export function validateState(s: unknown): string[] {
   const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   if (!isObj(s)) return ['state is not an object'];
   const st = s as unknown as GameState;
-  if (st.schema !== 5) e.push(`unsupported state schema ${String(st.schema)}`);
+  if (st.schema !== 6) e.push(`unsupported state schema ${String(st.schema)}`);
   if (!isObj(st.config)) e.push('config missing');
   else e.push(...validateConfig(st.config).map((x) => `config: ${x}`));
   if (!isInt(st.tick)) e.push('tick must be a non-negative integer');
@@ -79,6 +79,8 @@ export function validateState(s: unknown): string[] {
       resOk(sec.surface, `${w} surface`);
       resOk(sec.underground, `${w} underground`);
       if (!isInt(sec.flora) || sec.flora > 1000) e.push(`${w}: flora must be 0..1000`);
+      if (!isInt(sec.fauna) || sec.fauna > 1000) e.push(`${w}: fauna must be 0..1000`);
+      if (!isInt(sec.soil) || sec.soil > 1000) e.push(`${w}: soil must be 0..1000`);
       if (!isInt(sec.undergroundDepthM)) e.push(`${w}: undergroundDepthM must be a non-negative integer`);
       if (!isInt(sec.excavatedSlots) || sec.excavatedSlots > MAX_UNDERGROUND_SLOTS) e.push(`${w}: excavatedSlots out of range`);
       if (!isObj(sec.undergroundBuildings)) e.push(`${w}: undergroundBuildings missing`);
@@ -94,7 +96,7 @@ export function validateState(s: unknown): string[] {
   }
   for (const x of st.states) {
     resOk(x.stock, `state ${x.id} stock`);
-    if (x.life !== null && (!isObj(x.life) || !isInt(x.life.food) || !isInt(x.life.liquid) || !isInt(x.life.health) || x.life.health > 1000)) e.push(`state ${x.id}: bad life stocks`);
+    if (x.life !== null) validateLife(x.life, `state ${x.id}`, (bodyId) => st.bodies.find((b) => b.id === bodyId), e);
     if (x.known !== null) {
       if (!isObj(x.known)) e.push(`state ${x.id}: known must be an object or null`);
       else
@@ -117,4 +119,44 @@ export function validateState(s: unknown): string[] {
     resOk(m.composition, `meteor ${m.id} composition`);
   }
   return e;
+}
+
+const isObjV = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const isIntV = (v: unknown, min = 0) => Number.isSafeInteger(v) && (v as number) >= min;
+
+/** Schema-6 life ledger (F3.0-01/08): colonies with local stocks, labour policy and harvest modes. */
+function validateLife(life: unknown, where: string, body: (id: number) => { sectors: unknown[] } | undefined, e: string[]): void {
+  if (!isObjV(life) || !Array.isArray(life.colonies) || (life.crisis !== 'prevent' && life.crisis !== 'allow')) {
+    e.push(`${where}: bad life ledger`);
+    return;
+  }
+  let prev = -1;
+  for (const c of life.colonies as unknown[]) {
+    if (!isObjV(c) || !isIntV(c.bodyId, 1)) {
+      e.push(`${where}: bad colony`);
+      return;
+    }
+    const w = `${where} colony ${String(c.bodyId)}`;
+    const b = body(c.bodyId as number);
+    if (!b) e.push(`${w}: unknown body`);
+    if ((c.bodyId as number) <= prev) e.push(`${w}: colonies must be sorted by body and unique`);
+    prev = c.bodyId as number;
+    for (const k of ['food', 'liquid', 'carry', 'hunger'] as const) if (!Number.isSafeInteger(c[k]) || (k !== 'carry' && (c[k] as number) < 0)) e.push(`${w}: ${k} must be an integer${k === 'carry' ? '' : ' >= 0'}`);
+    for (const k of ['health', 'welfare'] as const) if (!isIntV(c[k]) || (c[k] as number) > 1000) e.push(`${w}: ${k} must be 0..1000`);
+    for (const k of ['crisisTick', 'warnTick'] as const) if (!isIntV(c[k], -1)) e.push(`${w}: ${k} must be an integer >= -1`);
+    const jobs = c.jobs;
+    if (!isObjV(jobs) || Object.keys(jobs).length !== JOBS.length || !JOBS.every((j) => isIntV(jobs[j]))) e.push(`${w}: bad jobs`);
+    const l = c.labor;
+    if (!isObjV(l) || !LABOR_MODES.includes(l.mode as never) || !Array.isArray(l.priority) || l.priority.length !== JOBS.length || !JOBS.every((j) => (l.priority as unknown[]).includes(j))) e.push(`${w}: bad labour policy`);
+    else {
+      const sh = l.shares;
+      if (!isObjV(sh) || !JOBS.every((j) => isIntV(sh[j]) && (sh[j] as number) <= 1000) || JOBS.reduce((a, j) => a + (sh[j] as number), 0) > 1000) e.push(`${w}: bad labour shares`);
+    }
+    if (!isObjV(c.harvest)) e.push(`${w}: harvest must be an object`);
+    else
+      for (const [k, v] of Object.entries(c.harvest)) {
+        if (!/^\d+$/.test(k) || (b && Number(k) >= b.sectors.length)) e.push(`${w}: bad harvest sector ${k}`);
+        if (!HARVEST_MODES.includes(v as never) || v === 'sustainable') e.push(`${w}: bad harvest mode ${String(v)}`);
+      }
+  }
 }

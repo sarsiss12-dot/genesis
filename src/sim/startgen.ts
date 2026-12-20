@@ -110,7 +110,9 @@ export function randomSpecies(rng: RngState, solvent: Solvent, color: string, ha
     if (traits.includes(t) || INCOMPATIBLE_TRAITS.some(([x, y]) => (x === t && traits.includes(y)) || (y === t && traits.includes(x)))) continue;
     traits.push(t);
   }
-  const d: SpeciesDesign = { name: pick(rng, AI_NAMES), color, biochem, solvent, metabolism, diet, habitat, anatomy: a, traits, pointBudget: true, fantasy: false };
+  // Life cycle follows body size (no RNG draw, so other generated values are unchanged): large bodies live long, small ones breed fast.
+  const lifecycle = a.size === 'large' ? 'slow' : a.size === 'small' ? 'fast' : 'balanced';
+  const d: SpeciesDesign = { name: pick(rng, AI_NAMES), color, biochem, solvent, metabolism, diet, habitat, anatomy: a, lifecycle, traits, pointBudget: true, fantasy: false };
   // Keep within the point budget: drop traits, then cheaper parts.
   while (pointsUsed(d) > POINT_BUDGET && d.traits.length) d.traits.pop();
   for (const save of SAVINGS) {

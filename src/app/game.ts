@@ -26,7 +26,10 @@ import type { KnownEnv } from './terrain';
 import { blockedText, buildCost, canBuildIn, designOf, excavateCost } from '../sim/speciesRules';
 import { BIOCHEM_LABEL, SOLVENT_LABEL } from '../sim/species';
 import type { Climate } from '../sim/environment';
-import { lifeFlows, pumpYield } from '../sim/life';
+import { colonyOf, HARVEST_LABEL, lifeFlows, lifeTotals, pumpYield } from '../sim/life';
+import { BIOME_LABEL, biomeOf, faunaCap, floraCapEff, weatherAt } from '../sim/ecology';
+import { HARVEST_MODES } from '../sim/types';
+import { LifePanel } from './lifePanel';
 import { floraCap, floraFamily, FLORA_LABEL } from '../sim/biosphere';
 
 /** Presentation-only settings (never part of the simulation state or saves). */
@@ -117,6 +120,8 @@ export class Game {
   private installPrompt: { prompt: () => Promise<unknown> } | null = null;
   private toastTimer: number | undefined;
   readonly log: string[] = [];
+  /** F3.0-08 colony ledger panel (toggle from the HUD). */
+  readonly lifePanel: LifePanel = new LifePanel(this);
 
   constructor(
     private canvas: HTMLCanvasElement,
@@ -501,6 +506,14 @@ export class Game {
         if (u?.owner === this.player) this.note(`Keşif bitti (birim ${e.unitId}): ${blockedText(e.reason)}`);
       } else if (e.type === 'shortage' && e.stateId === this.player) {
         this.toast(`Kıtlık: ${[e.food ? 'besin' : '', e.liquid ? 'yaşam sıvısı' : ''].filter(Boolean).join(' ve ')} yetmiyor — sağlık düşüyor`);
+      } else if (e.type === 'lifeCrisis' && e.stateId === this.player) {
+        // Non-graphic by design (F3.0-03): an abstract report, no imagery.
+        this.toast(e.kind === 'prevented' ? 'Kıtlık krizi önlendi: düzen korundu, refah düştü. Besin üretimini artırın.' : `Kıtlık krizi: topluluk düzeni bozuldu, nüfus ${e.lost.toLocaleString('tr-TR')} azaldı. Avlanma baskısını ve besini düzeltin.`);
+      } else if (e.type === 'ecologyWarning' && e.stateId === this.player) {
+        this.toast(`Ekoloji uyarısı: ${e.sectors} sektörde aşırı hasat — toprak bozuluyor. Hasadı sürdürülebilir/restorasyon yapın.`);
+      } else if (e.type === 'colonyLost' && e.stateId === this.player) {
+        const body = this.state.bodies.find((b) => b.id === e.bodyId);
+        this.note(`Koloni kayboldu: ${body?.name ?? e.bodyId} (yerel stok kaybı: besin ${e.food}, sıvı ${e.liquid})`);
       }
     }
     this.flashes = this.flashes.filter((f) => f.until > now);
@@ -691,6 +704,14 @@ export class Game {
         h('p', `Binalar: ${blds.length ? blds.join(', ') : '—'}`);
         const fam = floraFamily(b, sec);
         if (fam) h('p', `Yerli bitki örtüsü: ${FLORA_LABEL[fam]} · örtü ‰${sec.flora}/${floraCap(b, sec)}`).dataset.role = 'flora';
+        // F3.0-04/06: ecology and weather of a known sector (fauna/soil are fog-projected like flora).
+        if (b.kind !== 'star' && b.surfaceKind !== 'gas') {
+          const fc = floraCapEff(b, sec);
+          const fa = faunaCap(b, sec);
+          h('p', `Biyom: ${BIOME_LABEL[biomeOf(b, sec)]} · toprak %${Math.round(sec.soil / 10)}${fc ? ` · verimli örtü ‰${sec.flora}/${fc}` : ''}${fa ? ` · fauna ‰${sec.fauna}/${fa}` : ''}`).dataset.role = 'ecology';
+          const w = weatherAt(b, sec.index, s.tick);
+          h('p', `Hava: ${w.label} · ${Math.round(w.tempK - 273)} °C · ışık %${Math.round(w.light / 10)}`).dataset.role = 'weather';
+        }
         const surf = RESOURCES.filter((r) => sec.surface[r]).map((r) => `${r} ${sec.surface[r]} t`);
         h('p', `Yüzey yatakları: ${surf.length ? surf.join(', ') : '—'}`);
         h('p', sec.owner === this.player ? `Gömülü yatak derinliği: ${sec.undergroundDepthM} m (içerik keşif gerektirir, F3-03)` : 'Gömülü yataklar: bilinmiyor');
@@ -721,6 +742,13 @@ export class Game {
           if (used < sec.excavatedSlots)
             for (const t of UNDERGROUND_BUILDINGS.filter((x) => x !== 'mine'))
               btn(`Yeraltı ${BUILDING_STYLE[t].label.toLowerCase()} inşa et (${costText(buildCost(design, t))})`, () => this.submit({ issuer: this.player, cmd: { type: 'build', bodyId: b.id, sector: sec.index, building: t, layer: 'underground' } }));
+        }
+        const col = sec.owner === this.player ? colonyOf(s.states.find((x) => x.id === this.player)!, b.id) : undefined;
+        if (col) {
+          const cur = col.harvest[String(sec.index)] ?? 'sustainable';
+          h('p', `Yabani hasat: ${HARVEST_LABEL[cur]} (restorasyon iş gücü ister)`).dataset.role = 'harvest';
+          for (const m of HARVEST_MODES.filter((x) => x !== cur))
+            btn(`Hasat: ${HARVEST_LABEL[m]}`, () => this.submit({ issuer: this.player, cmd: { type: 'setHarvest', bodyId: b.id, sector: sec.index, mode: m } })).dataset.harvest = m;
         }
         const su = this.selectedUnit !== null ? s.units.find((u) => u.id === this.selectedUnit && u.owner === this.player && u.bodyId === b.id && u.kind !== 'satellite') : undefined;
         if (su) btn(`Seçili birimi (#${su.id}) buraya gönder`, () => this.submit({ issuer: this.player, cmd: { type: 'moveUnit', unitId: su.id, targetAngle: (sec.index + 0.5) / b.sectors.length } }));
@@ -898,6 +926,7 @@ export class Game {
     life.className = 'hud-info hud-life';
     life.dataset.role = 'life';
     life.hidden = true;
+    life.addEventListener('click', () => this.lifePanel.toggle());
     this.hud.appendChild(life);
     const speeds = document.createElement('div');
     speeds.className = 'hud-group';
@@ -929,6 +958,10 @@ export class Game {
     });
     // Lives in the bottom layer bar (room on small landscape phones); see constructor.
     this.lockBtn = lockBtn;
+    tool('👥', 'Nüfus/Yaşam paneli', () => this.lifePanel.toggle());
+    const lp = tools.lastElementChild as HTMLButtonElement;
+    lp.dataset.role = 'life-toggle';
+    this.lifeBtn = lp;
     tool('☄', 'Demo meteoru gönder', () => this.demoMeteor());
     tool('💾', 'Kaydet', () => this.save());
     tool('📂', 'Yükle', () => this.load());
@@ -942,6 +975,7 @@ export class Game {
   }
 
   private lockBtn: HTMLButtonElement | null = null;
+  private lifeBtn: HTMLButtonElement | null = null;
 
   /** Lock icon/label: shows what is followed and toggles following. */
   private updateLockButton(): void {
@@ -975,15 +1009,22 @@ export class Game {
     const lifeEl = document.getElementById('hud-life');
     if (lifeEl) {
       if (me.life) {
+        // Summed over colonies for the one-line summary; the stocks themselves stay local (panel).
         const f = lifeFlows(s, me);
-        const k = (v: number) => (v >= 10000 ? `${Math.round(v / 1000)}k` : String(v));
+        const t = lifeTotals(me);
+        const k = (v: number) => (Math.abs(v) >= 10000 ? `${Math.round(v / 1000)}k` : String(v));
         const net = (p: number, u: number) => `${p - u >= 0 ? '+' : ''}${k(p - u)}/sa`;
-        lifeEl.textContent = `Besin ${k(me.life.food)}/${k(f.foodCap)} (${net(f.foodProd, f.foodUse)}) · ${SOLVENT_LABEL[designOf(s, me.id).solvent]} ${k(me.life.liquid)}/${k(f.liquidCap)} (${net(f.liquidProd, f.liquidUse)}) · Sağlık %${Math.round(me.life.health / 10)}`;
-        lifeEl.classList.toggle('warn', me.life.health < 900 || f.foodProd < f.foodUse || f.liquidProd < f.liquidUse);
-        lifeEl.title = `Besin yolu: ${f.foodPath}${f.liquidNote ? ` · Sıvı: ${f.liquidNote}` : ''} · Konut kapasitesi ${f.housing.toLocaleString('tr-TR')}`;
+        lifeEl.textContent = `Besin ${k(t.food)}/${k(f.foodCap)} (${net(f.foodProd, f.foodUse)}) · ${SOLVENT_LABEL[designOf(s, me.id).solvent]} ${k(t.liquid)}/${k(f.liquidCap)} (${net(f.liquidProd, f.liquidUse)}) · Sağlık %${Math.round(t.health / 10)} · Refah %${Math.round(t.welfare / 10)}`;
+        lifeEl.classList.toggle('warn', t.health < 900 || t.welfare < 400 || f.foodProd < f.foodUse || f.liquidProd < f.liquidUse);
+        lifeEl.title = `Besin yolu: ${f.foodPath}${f.liquidNote ? ` · Sıvı: ${f.liquidNote}` : ''} · Konut kapasitesi ${f.housing.toLocaleString('tr-TR')} · ayrıntı için dokunun`;
         lifeEl.hidden = false;
       } else lifeEl.hidden = true;
     }
+    if (this.lifeBtn) {
+      this.lifeBtn.hidden = !me.life;
+      this.lifeBtn.classList.toggle('active', this.lifePanel.open);
+    }
+    this.lifePanel.update();
     for (const b of this.hud.querySelectorAll<HTMLButtonElement>('button[data-speed]')) b.classList.toggle('active', Number(b.dataset.speed) === this.clock.speed);
     const r = this.perf.report();
     this.perfEl.textContent = `FPS ${r.fps.toFixed(0)} · kare ${r.frameMs.mean.toFixed(1)}/${r.frameMs.p95.toFixed(1)} ms (ort/p95) · çizim ${r.renderMs.mean.toFixed(2)} ms · tick ${r.tickMs.mean.toFixed(3)} ms · düşen tick ${this.clock.droppedTicks}`;

@@ -8,10 +8,11 @@ import { nextInt, nextRange, nextFloat, seedRng, type RngState } from './rng';
 import type { Body, GameState, Id, PoliticalState, ResourceMap, Sector, SpeciesRecord, Unit, WorldConfig } from './types';
 import { sectorCenter } from './coords';
 import { DEFAULT_SPECIES, speciesEffects, validateSpecies, type SpeciesDesign } from './species';
-import { albedoOf, assess, deriveClimate, equilibriumK, GREENHOUSE_MAX, GREENHOUSE_MIN, habitableSector, luminosity, oceanFractionFor, targetTempK } from './environment';
-import { aiCandidates, placeAiSpecies } from './startgen';
+import { albedoOf, deriveClimate, equilibriumK, GREENHOUSE_MAX, GREENHOUSE_MIN, habitableSector, luminosity, oceanFractionFor, targetTempK } from './environment';
+import { aiCandidates, placeAiSpecies, StartGenerationError } from './startgen';
 import { initialFlora } from './biosphere';
-import { FARM_YIELD, farmFactor, lifeFlows, PUMP_YIELD, pumpYield } from './life';
+import { initialFauna } from './ecology';
+import { FARM_YIELD, farmFactor, initColonies, PUMP_YIELD, pumpYield } from './life';
 import { revealAround } from './explore';
 
 export const AU_KM = 1.495978707e8;
@@ -70,7 +71,7 @@ const STATE_COLORS = ['#4fc3f7', '#ffb74d', '#ba68c8', '#81c784'];
 const GREEK = ['Alpha', 'Beta', 'Gamma'];
 
 function emptySector(index: number): Sector {
-  return { index, elevationM: 0, owner: null, population: 0, buildings: {}, damage: 0, surface: {}, underground: {}, undergroundDepthM: 1000, excavatedSlots: 0, undergroundBuildings: {}, flora: 0 };
+  return { index, elevationM: 0, owner: null, population: 0, buildings: {}, damage: 0, surface: {}, underground: {}, undergroundDepthM: 1000, excavatedSlots: 0, undergroundBuildings: {}, flora: 0, fauna: 0, soil: 1000 };
 }
 
 function genTerrain(rng: RngState, body: Body, count: number, oceanFraction: number) {
@@ -240,7 +241,11 @@ export function createWorld(config: WorldConfig): GameState {
   }
 
   // Native flora (F2.1-05): derived from each body's climate and life, no RNG.
-  for (const b of bodies) for (const sec of b.sectors) sec.flora = initialFlora(b, sec);
+  for (const b of bodies)
+    for (const sec of b.sectors) {
+      sec.flora = initialFlora(b, sec);
+      sec.fauna = initialFauna(b, sec);
+    }
 
   // Political states, each on its species' start body.
   const states: PoliticalState[] = [];
@@ -248,22 +253,14 @@ export function createWorld(config: WorldConfig): GameState {
     // F2.1-06: species games run the food/life-liquid economy and exploration fog. No free water:
     // the life liquid is a separate supply (life.liquid), and other species do not need water.
     const stock: ResourceMap = speciesMode ? { silicate: 2000, iron: 800, carbon: 200 } : { silicate: 2000, iron: 800, water: 1000, carbon: 200 };
-    states.push({ id: id(), name: STATE_NAMES[s]!, color: STATE_COLORS[s]!, stock, speciesIndex: speciesMode ? s : 0, life: speciesMode ? { food: 0, liquid: 0, health: 1000 } : null, known: speciesMode ? {} : null });
+    states.push({ id: id(), name: STATE_NAMES[s]!, color: STATE_COLORS[s]!, stock, speciesIndex: speciesMode ? s : 0, life: speciesMode ? { colonies: [], crisis: 'prevent' } : null, known: speciesMode ? {} : null });
   }
   const sharing = (s: number) => startBody.filter((b, k) => k <= s && b === startBody[s]).length - 1;
-  const perStatePop: number[] = states.map((_, s) => {
-    let pop: number;
-    if (config.populationScope === 'state') pop = config.startPopulation;
-    else {
-      const base = Math.floor(config.startPopulation / config.stateCount);
-      pop = s === 0 ? base + (config.startPopulation - base * config.stateCount) : base;
-    }
-    if (!speciesMode) return pop;
-    // Start difficulty has a real effect: poorer worlds start smaller (never below the minimum).
-    const hab = assess(species[s]!.design, startBody[s]!, startBody[s]!.climate).habitability;
-    return Math.max(POPULATION_MIN, Math.floor((pop * (50 + hab / 2)) / 100));
-  });
-
+  // F3.0-01: the chosen start population is used exactly. 'planet' scope: the
+  // total of each start body is shared by the states starting on it (remainder
+  // to the first). Habitability affects growth, health and upkeep later, never
+  // the chosen number. A share below the minimum is an explicit error.
+  const perStatePop = startPopulations(config, startBody, speciesMode);
   const units: Unit[] = [];
   states.forEach((st, s) => {
     const body = startBody[s]!;
@@ -322,7 +319,7 @@ export function createWorld(config: WorldConfig): GameState {
   for (const u of units) u.id = id();
 
   const world: GameState = {
-    schema: 5,
+    schema: 6,
     config: { ...config },
     tick: 0,
     nextId,
@@ -336,10 +333,9 @@ export function createWorld(config: WorldConfig): GameState {
     species,
   };
   if (speciesMode) {
-    // Start stocks: 3 days of food and life liquid; knowledge: own land and its surroundings.
+    // Start: local colonies with 3 days of food and life liquid, jobs staffed; knowledge: own land and its surroundings.
     for (const st of states) {
-      const f = lifeFlows(world, st);
-      st.life = { food: Math.min(f.foodCap, f.foodUse * 72), liquid: Math.min(f.liquidCap, f.liquidUse * 72), health: 1000 };
+      initColonies(world, st);
       const body = startBody[states.indexOf(st)]!;
       for (const sec of body.sectors) if (sec.owner === st.id) revealAround(world, st, body, sec.index);
     }
@@ -357,12 +353,28 @@ function agriculturalStart(design: SpeciesDesign, body: Body, land: Sector[]): v
   const e = speciesEffects(design);
   const cap = land[0]!;
   Object.assign(cap.buildings, { storage: 1, admin: 1, mine: 1, workshop: 1 });
+  // F3.0-01: farms sized to the colony's total need (115 %), placed where they
+  // yield most (largest remainder), not one per sector: every farm needs workers.
   let liquidUse = 0;
-  for (const sec of land) {
+  const need = land.map((sec, i) => {
     const use = (sec.population * e.foodNeed) / 24_000;
-    const factor = Math.max(100, farmFactor(design, body, sec));
-    sec.buildings.farm = Math.max(1, Math.ceil((use * 1.15 * 1000) / (FARM_YIELD * factor)));
     liquidUse += (sec.population * e.liquidNeed) / 24_000;
+    sec.buildings.farm = 1;
+    const factor = Math.max(100, farmFactor(design, body, sec));
+    delete sec.buildings.farm;
+    return { i, sec, x: (use * 1.15 * 1000) / (FARM_YIELD * factor) };
+  });
+  const total = Math.max(1, Math.ceil(need.reduce((a, n) => a + n.x, 0)));
+  let left = total;
+  for (const n of need) {
+    const k = Math.floor(n.x);
+    if (k) n.sec.buildings.farm = k;
+    left -= k;
+  }
+  for (const n of [...need].sort((a, b) => b.x - Math.floor(b.x) - (a.x - Math.floor(a.x)) || a.i - b.i)) {
+    if (left <= 0) break;
+    n.sec.buildings.farm = (n.sec.buildings.farm ?? 0) + 1;
+    left--;
   }
   const best = Math.max(...land.map((sec) => pumpYield(design, body, sec)));
   const pumps = Math.max(1, Math.ceil((liquidUse * 1.2) / (best || PUMP_YIELD)));
@@ -374,7 +386,24 @@ function agriculturalStart(design: SpeciesDesign, body: Body, land: Sector[]): v
   }
 }
 
-/** Greenhouse (K) that brings the home planet to `targetK`, within the allowed range. */
+/**
+ * Start population of every state (F3.0-01). 'state' scope: each state gets
+ * the chosen number. 'planet' scope: the number is the total of each start
+ * body, shared by the states starting there (remainder to the first of them).
+ */
+export function startPopulations(config: Pick<WorldConfig, 'startPopulation' | 'populationScope'>, startBody: readonly Body[], strict = true): number[] {
+  return startBody.map((body, s) => {
+    if (config.populationScope === 'state') return config.startPopulation;
+    const here = startBody.filter((b) => b === body).length;
+    const first = startBody.indexOf(body) === s;
+    const base = Math.floor(config.startPopulation / here);
+    const pop = first ? base + (config.startPopulation - base * here) : base;
+    if (strict && pop < POPULATION_MIN)
+      throw new StartGenerationError(`Gezegen toplamı ${config.startPopulation} nüfus ${here} devlet arasında bölününce devlet başına ${pop} kalıyor (en az ${POPULATION_MIN}). Nüfusu artırın, devlet sayısını azaltın veya "devlet başına" kapsamını seçin.`);
+    return pop;
+  });
+}
+
 export function fittedGreenhouse(bodies: readonly Body[], home: Body, targetK: number): number {
   const teq = equilibriumK(luminosity(bodies), home.orbit!.radiusKm / AU_KM, albedoOf(home));
   return Math.max(GREENHOUSE_MIN, Math.min(GREENHOUSE_MAX, targetK - Math.round(teq)));

@@ -9,7 +9,9 @@ import { isOcean, sectorOf } from './coords';
 import { wrapTurns } from './dmath';
 import { findBody } from './orbit';
 import { nearestUnknown, retargetExplorer } from './explore';
-import { BUILDING_TYPES, RESOURCES, type BuildingType, type GameState, type Id, type Resource, type ResourceMap } from './types';
+import { BUILDING_TYPES, HARVEST_MODES, JOBS, LABOR_MODES, RESOURCES, type BuildingType, type GameState, type HarvestMode, type Id, type Job, type JobMap, type LaborMode, type Resource, type ResourceMap } from './types';
+import { colonyFlows, colonyOf } from './life';
+import { floraCap } from './biosphere';
 
 export type Issuer = Id | 'host';
 
@@ -19,7 +21,13 @@ export type Command =
   | { type: 'build'; bodyId: Id; sector: number; building: BuildingType; layer?: 'surface' | 'underground' }
   | { type: 'excavate'; bodyId: Id; sector: number }
   | { type: 'extract'; bodyId: Id; sector: number; resource: Resource; amount: number }
-  | { type: 'spawnMeteor'; x: number; y: number; vx: number; vy: number; massT: number; radiusM: number; composition: ResourceMap };
+  | { type: 'spawnMeteor'; x: number; y: number; vx: number; vy: number; massT: number; radiusM: number; composition: ResourceMap }
+  /** F3.0-02: labour mode of the issuer's colony on a body ('priority' needs every job once; 'manual' shares in permille, sum <= 1000). */
+  | { type: 'setLabor'; bodyId: Id; mode: LaborMode; priority?: Job[]; shares?: JobMap }
+  /** F3.0-04: wild-harvest policy of one of the issuer's sectors. */
+  | { type: 'setHarvest'; bodyId: Id; sector: number; mode: HarvestMode }
+  /** F3.0-03: predator food-crisis policy of the issuer. */
+  | { type: 'setCrisisPolicy'; policy: 'prevent' | 'allow' };
 
 export interface Envelope {
   issuer: Issuer;
@@ -77,9 +85,42 @@ export function validateShape(env: unknown): Validation {
       if (sum > 1_000_000) return fail('spawnMeteor.composition exceeds 1,000,000 ppm');
       return ok;
     }
+    case 'setLabor': {
+      if (!isSafeInt(c.bodyId)) return fail('setLabor.bodyId must be an integer');
+      if (!LABOR_MODES.includes(c.mode as LaborMode)) return fail(`setLabor.mode must be one of ${LABOR_MODES.join(', ')}`);
+      if (c.priority !== undefined) {
+        const p = c.priority;
+        if (!Array.isArray(p) || p.length !== JOBS.length || !JOBS.every((j) => p.includes(j))) return fail(`setLabor.priority must list every job once: ${JOBS.join(', ')}`);
+      }
+      if (c.shares !== undefined) {
+        const sh = c.shares;
+        if (!isObj(sh) || Object.keys(sh).some((k) => !JOBS.includes(k as Job)) || !JOBS.every((j) => isSafeInt(sh[j]) && (sh[j] as number) >= 0 && (sh[j] as number) <= 1000)) return fail('setLabor.shares must give every job a permille 0..1000');
+        if (JOBS.reduce((a, j) => a + (sh[j] as number), 0) > 1000) return fail('setLabor.shares must not exceed 1000 permille in total');
+      }
+      if (c.mode === 'priority' && c.priority === undefined) return fail('setLabor: priority mode needs a priority order');
+      if (c.mode === 'manual' && c.shares === undefined) return fail('setLabor: manual mode needs shares');
+      return ok;
+    }
+    case 'setHarvest':
+      if (!isSafeInt(c.bodyId) || !isSafeInt(c.sector)) return fail('setHarvest.bodyId/sector must be integers');
+      if (!HARVEST_MODES.includes(c.mode as HarvestMode)) return fail(`setHarvest.mode must be one of ${HARVEST_MODES.join(', ')}`);
+      return ok;
+    case 'setCrisisPolicy':
+      if (c.policy !== 'prevent' && c.policy !== 'allow') return fail("setCrisisPolicy.policy must be 'prevent' or 'allow'");
+      return ok;
     default:
       return fail(`unknown command type ${String(c.type)}`);
   }
+}
+
+/** F3.0-02: a life-economy state needs staffed workers of this job on the body (classic worlds are unaffected). */
+function laborBlock(state: GameState, issuer: Id, bodyId: Id, job: Job, what: string): string | null {
+  const st = state.states.find((s) => s.id === issuer)!;
+  if (!st.life) return null;
+  const col = colonyOf(st, bodyId);
+  if (!col || col.jobs[job] > 0) return null;
+  const f = colonyFlows(state, st, col);
+  return f.demand[job] === 0 && f.workforce > 0 ? null : `işçi eksik: ${what} için çalışan yok (iş gücü ${f.workforce})`;
 }
 
 function stateExists(state: GameState, id: Id): boolean {
@@ -134,6 +175,8 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       for (const [res, cost] of Object.entries(buildCost(design, cmd.building)) as [Resource, number][]) {
         if ((st.stock[res] ?? 0) < cost) return fail(`insufficient ${res}: need ${cost}, have ${st.stock[res] ?? 0}`);
       }
+      const lb = laborBlock(state, issuer, body.id, 'build', 'inşa');
+      if (lb) return fail(lb);
       return ok;
     }
     case 'excavate': {
@@ -162,11 +205,37 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       if (sec.owner !== issuer) return fail(`sector ${sec.index} is not owned by state ${issuer}`);
       const have = sec.surface[cmd.resource] ?? 0;
       if (have < cmd.amount) return fail(`only ${have} t of ${cmd.resource} is surface-accessible in sector ${sec.index}`);
+      const lb = laborBlock(state, issuer, body.id, 'industry', 'çıkarım');
+      if (lb) return fail(lb);
       return ok;
     }
     case 'spawnMeteor':
       if (issuer !== 'host') return fail('spawnMeteor is a host/scenario command');
       return ok;
+    case 'setLabor': {
+      if (issuer === 'host') return fail('setLabor must be issued by a state');
+      const st = state.states.find((s) => s.id === issuer)!;
+      if (!st.life) return fail('bu dünyada nüfus ekonomisi yok (klasik başlangıç)');
+      if (!colonyOf(st, cmd.bodyId)) return fail(`state ${issuer} has no colony on body ${cmd.bodyId}`);
+      return ok;
+    }
+    case 'setHarvest': {
+      if (issuer === 'host') return fail('setHarvest must be issued by a state');
+      const st = state.states.find((s) => s.id === issuer)!;
+      if (!st.life) return fail('bu dünyada nüfus ekonomisi yok (klasik başlangıç)');
+      const body = findBody(state, cmd.bodyId);
+      if (!body) return fail(`body ${cmd.bodyId} does not exist`);
+      const sec = body.sectors[cmd.sector];
+      if (!sec) return fail(`sector ${cmd.sector} does not exist on body ${body.id}`);
+      if (sec.owner !== issuer) return fail(`sector ${sec.index} is not owned by state ${issuer}`);
+      if (floraCap(body, sec) === 0) return fail(`sektör ${sec.index}: yerli yaşam yok, hasat ayarı anlamsız`);
+      return ok;
+    }
+    case 'setCrisisPolicy': {
+      if (issuer === 'host') return fail('setCrisisPolicy must be issued by a state');
+      if (!state.states.find((s) => s.id === issuer)!.life) return fail('bu dünyada nüfus ekonomisi yok (klasik başlangıç)');
+      return ok;
+    }
   }
 }
 
@@ -220,6 +289,24 @@ export function applyCommand(state: GameState, env: Envelope): void {
       addRes(st.stock, cmd.resource, cmd.amount);
       return;
     }
+    case 'setLabor': {
+      const col = colonyOf(state.states.find((s) => s.id === issuer)!, cmd.bodyId)!;
+      col.labor.mode = cmd.mode;
+      if (cmd.priority) col.labor.priority = [...cmd.priority];
+      if (cmd.shares) col.labor.shares = { food: cmd.shares.food, industry: cmd.shares.industry, build: cmd.shares.build, service: cmd.shares.service };
+      return;
+    }
+    case 'setHarvest': {
+      const col = colonyOf(state.states.find((s) => s.id === issuer)!, cmd.bodyId)!;
+      if (cmd.mode === 'sustainable') delete col.harvest[String(cmd.sector)];
+      else col.harvest[String(cmd.sector)] = cmd.mode;
+      // Keep the map in canonical key order.
+      col.harvest = Object.fromEntries(Object.entries(col.harvest).sort((a, b) => Number(a[0]) - Number(b[0])));
+      return;
+    }
+    case 'setCrisisPolicy':
+      state.states.find((s) => s.id === issuer)!.life!.crisis = cmd.policy;
+      return;
     case 'spawnMeteor': {
       const composition: ResourceMap = {};
       for (const r of RESOURCES) if (cmd.composition[r]) composition[r] = cmd.composition[r];

@@ -6,14 +6,16 @@ import { canonicalHash, canonicalize } from '../sim/canonical';
 import type { LogEntry } from '../sim/session';
 import type { GameState } from '../sim/types';
 import { validateState } from './validate';
-import { canonicalDesign, DEFAULT_SPECIES, isDesignV1, upgradeDesign } from '../sim/species';
+import { canonicalDesign, DEFAULT_SPECIES, isDesignV1, upgradeDesign, type SpeciesDesign } from '../sim/species';
 import { initialFlora } from '../sim/biosphere';
+import { initialFauna } from '../sim/ecology';
+import { colonyFlows, newColony } from '../sim/life';
 import { targetTempK } from '../sim/environment';
 import { assignClimates, fittedGreenhouse } from '../sim/worldgen';
-import type { Body } from '../sim/types';
+import type { Body, Colony, PoliticalState } from '../sim/types';
 
 export const SAVE_FORMAT = 'genesis-save';
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
@@ -45,6 +47,16 @@ export type Migration = (save: Record<string, unknown>) => Record<string, unknow
  * food/life-liquid economy and exploration fog switched OFF (life and known
  * null): old worlds get no free stock, no starvation loop and no reset, and
  * continue exactly as before (tested with real F2.0 saves).
+ * v5 -> v6 (F3.0-01/04/08): species designs get a life cycle ('balanced');
+ * sectors get native fauna (derived, no RNG) and intact soil (1000); a state's
+ * F2.1 global food/liquid/health becomes one colony per body it owns land on.
+ * The stocks are split by population (largest remainder, so the totals are
+ * kept exactly; bodies without people get nothing unless no body has people);
+ * stock above the new local capacity is kept and decays slowly (honest
+ * overflow), never deleted at load. Jobs start at their target. Classic worlds
+ * (life null) only gain the inert fauna/soil fields and continue as before;
+ * F2.1 species games switch to the F3.0 economy at load: an explicit
+ * transition, their F2.1 replay hash is not claimed (DEC-0027).
  */
 export const MIGRATIONS: Readonly<Record<number, Migration>> = {
   1: (save) => {
@@ -85,7 +97,67 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
     for (const u of state.units) u.explore = false;
     return save;
   },
+  5: (save) => {
+    const raw = save.state as { schema: number; config: { species?: Record<string, unknown> }; species: { design: Record<string, unknown> }[]; bodies: Body[]; states: { id: number; life: unknown }[] };
+    const state = raw;
+    state.schema = 6;
+    if (state.config.species && !('lifecycle' in state.config.species)) state.config.species = { ...state.config.species, lifecycle: 'balanced' };
+    for (const sp of state.species) if (!('lifecycle' in sp.design)) sp.design = canonicalDesign({ ...(sp.design as unknown as SpeciesDesign), lifecycle: 'balanced' }) as unknown as Record<string, unknown>;
+    if (state.config.species) state.config.species = canonicalDesign(state.config.species as unknown as SpeciesDesign) as unknown as Record<string, unknown>;
+    for (const b of state.bodies)
+      for (const sec of b.sectors) {
+        sec.soil = 1000;
+        sec.fauna = initialFauna(b, sec);
+      }
+    for (const x of state.states) {
+      const old = x.life as { food: number; liquid: number; health: number } | null;
+      if (old === null) continue;
+      if (typeof old !== 'object' || !Number.isSafeInteger(old.food) || !Number.isSafeInteger(old.liquid) || !Number.isSafeInteger(old.health)) throw new Error(`state ${x.id}: bad v5 life stocks`);
+      x.life = migrateLife(state, x.id, old);
+    }
+    const full = raw as unknown as GameState;
+    for (const x of full.states as PoliticalState[])
+      for (const col of x.life?.colonies ?? []) {
+        col.jobs = colonyFlows(full, x, col).targetJobs;
+        const f = colonyFlows(full, x, col);
+        col.jobs = f.targetJobs;
+        col.welfare = f.welfareTarget;
+      }
+    return save;
+  },
 };
+
+/** Split an F2.1 global life stock into per-body colonies, keeping the totals exactly (largest remainder by population). */
+export function migrateLife(state: Pick<GameState, 'bodies'>, stateId: number, old: { food: number; liquid: number; health: number }): { colonies: Colony[]; crisis: 'prevent' } {
+  const pops: { bodyId: number; pop: number }[] = [];
+  for (const b of state.bodies) {
+    let pop = 0;
+    let owned = false;
+    for (const sec of b.sectors)
+      if (sec.owner === stateId) {
+        owned = true;
+        pop += sec.population;
+      }
+    if (owned) pops.push({ bodyId: b.id, pop });
+  }
+  const colonies = pops.map((p) => ({ ...newColony(p.bodyId), health: Math.max(0, Math.min(1000, old.health)) }));
+  if (colonies.length === 0) return { colonies, crisis: 'prevent' };
+  const total = pops.reduce((a, p) => a + p.pop, 0);
+  const weights = total === 0 ? pops.map((_, i) => (i === 0 ? 1 : 0)) : pops.map((p) => p.pop);
+  const wsum = weights.reduce((a, w) => a + w, 0);
+  for (const key of ['food', 'liquid'] as const) {
+    const amount = Math.max(0, old[key]);
+    const parts = weights.map((w, i) => ({ i, base: Math.floor((amount * w) / wsum), rem: (amount * w) % wsum }));
+    let left = amount - parts.reduce((a, p) => a + p.base, 0);
+    for (const p of [...parts].sort((a, b) => b.rem - a.rem || a.i - b.i)) {
+      if (left <= 0) break;
+      p.base++;
+      left--;
+    }
+    for (const p of parts) colonies[p.i]![key] = p.base;
+  }
+  return { colonies, crisis: 'prevent' };
+}
 
 /** The neutral default species as schema 4 stored it (v1 design); migration 4 -> 5 converts it to DEFAULT_SPECIES. */
 const DEFAULT_SPECIES_V1 = {

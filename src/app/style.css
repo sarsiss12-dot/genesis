@@ -124,6 +124,44 @@ button.active {
 .details .close {
   align-self: flex-end;
 }
+/* Population / life panel (F3.0-08): left side, compact; touch targets >= 40 px. */
+.life-panel {
+  right: auto;
+  left: calc(8px + env(safe-area-inset-left, 0));
+  width: min(380px, 52vw);
+  font-size: 12px;
+  gap: 4px;
+}
+.life-panel .lp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.life-panel .lp-row,
+.life-panel .lp-job {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.life-panel .lp-job span:first-child {
+  flex: 1 1 140px;
+}
+.life-panel button {
+  min-height: 40px;
+  min-width: 40px;
+  padding: 4px 8px;
+}
+.life-panel .lp-share {
+  min-width: 3.5em;
+  text-align: center;
+}
+.life-panel .warn {
+  color: #ffb74d;
+}
+.hud-life {
+  cursor: pointer;
+}
 .perf {
   position: fixed;
   left: calc(8px + env(safe-area-inset-left, 0));

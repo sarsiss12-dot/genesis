@@ -26,6 +26,13 @@ export const DIETS = ['herbivore', 'carnivore', 'omnivore'] as const;
 export type Diet = (typeof DIETS)[number];
 export const HABITATS = ['terrestrial', 'aquatic', 'amphibious', 'subterranean'] as const;
 export type Habitat = (typeof HABITATS)[number];
+/**
+ * Life-cycle profile (F3.0-03): how fast the species reproduces and how much
+ * of the population can work. Real effects in the life economy (growth rate,
+ * working share, shortage stress); see LIFECYCLE_CHOICES.
+ */
+export const LIFECYCLES = ['slow', 'balanced', 'fast'] as const;
+export type Lifecycle = (typeof LIFECYCLES)[number];
 
 /** Only carbon life is established science; the other three are speculative (GEN-BIO-02..04). */
 export const SPECULATIVE_BIOCHEMS: readonly Biochem[] = ['silicon', 'carbonSilicon', 'boron'];
@@ -399,6 +406,8 @@ export interface SpeciesDesign {
   diet: Diet | null;
   habitat: Habitat;
   anatomy: Anatomy;
+  /** Life-cycle profile (F3.0-03; designs made before F3.0 load as 'balanced'). */
+  lifecycle: Lifecycle;
   traits: string[];
   /** Balanced point system on (default) or off (F2-04). */
   pointBudget: boolean;
@@ -406,7 +415,7 @@ export interface SpeciesDesign {
   fantasy: false;
 }
 
-export const DESIGN_KEYS = ['name', 'color', 'biochem', 'solvent', 'metabolism', 'diet', 'habitat', 'anatomy', 'traits', 'pointBudget', 'fantasy'] as const;
+export const DESIGN_KEYS = ['name', 'color', 'biochem', 'solvent', 'metabolism', 'diet', 'habitat', 'anatomy', 'lifecycle', 'traits', 'pointBudget', 'fantasy'] as const;
 
 /** Neutral default: every effect at its base value (used for classic worlds and worlds made before F2.0). */
 export const DEFAULT_SPECIES: SpeciesDesign = {
@@ -418,6 +427,7 @@ export const DEFAULT_SPECIES: SpeciesDesign = {
   diet: 'omnivore',
   habitat: 'terrestrial',
   anatomy: { plan: 'bilateralHorizontal', size: 'medium', covering: 'skin', head: 'compact', senses: 'eyes', eyes: 2, manipulator: 'hands', arms: 2, legs: 4, fins: 0, wings: 0, tentacles: 0, digger: false, tail: 'short' },
+  lifecycle: 'balanced',
   traits: [],
   pointBudget: true,
   fantasy: false,
@@ -568,6 +578,7 @@ export function validateSpecies(raw: unknown): Validation {
   if (d.metabolism === 'heterotroph' ? !DIETS.includes(d.diet as Diet) : d.diet !== null)
     errors.push(d.metabolism === 'heterotroph' ? 'heterotrof için beslenme biçimi seçilmeli (otçul/etçil/hepçil)' : 'beslenme biçimi yalnızca heterotroflar için seçilir');
   if (!HABITATS.includes(d.habitat as Habitat)) errors.push(`bilinmeyen yaşam alanı: ${String(d.habitat)}`);
+  if (!LIFECYCLES.includes(d.lifecycle as Lifecycle)) errors.push(`bilinmeyen yaşam döngüsü: ${String(d.lifecycle)}`);
   if (typeof d.pointBudget !== 'boolean') errors.push('puan sistemi açık/kapalı olmalı');
   if (d.fantasy !== false) errors.push('fantastik seçenekler bu sürümde yok; kapalı olmalı');
   validateAnatomy(d.anatomy, errors);
@@ -656,6 +667,7 @@ export function upgradeDesign(v1: DesignV1): SpeciesDesign {
     diet: v1.metabolism === 'heterotroph' ? 'omnivore' : null,
     habitat: v1.habitat,
     anatomy: a,
+    lifecycle: 'balanced',
     traits: [...v1.traits],
     pointBudget: v1.pointBudget,
     fantasy: false,
@@ -672,6 +684,17 @@ export const BIOCHEM_LABEL: Record<Biochem, string> = { carbon: 'Karbon', silico
 export const SOLVENT_LABEL: Record<Solvent, string> = { water: 'Su', ammonia: 'Amonyak', methane: 'Metan', formamide: 'Formamid' };
 export const METABOLISM_LABEL: Record<Metabolism, string> = { phototroph: 'Işıkla beslenen (fotosentez)', chemotroph: 'Kimyasal enerjiyle beslenen (kemosentez)', heterotroph: 'Başka canlılarla beslenen' };
 export const DIET_LABEL: Record<Diet, string> = { herbivore: 'Otçul', carnivore: 'Etçil', omnivore: 'Hepçil' };
+/**
+ * Life-cycle choices (F3.0-03). Values are game assumptions in the central
+ * life table (life.ts LIFECYCLE_RULES); listed here for the editor.
+ */
+export const LIFECYCLE_CHOICES: readonly { id: Lifecycle; label: string; info: string }[] = [
+  { id: 'slow', label: 'Yavaş, uzun yaşam', info: 'Az yavru, uzun ömür: nüfusun çoğu çalışabilir ve kıtlığa dayanıklı; nüfus yavaş büyür.' },
+  { id: 'balanced', label: 'Dengeli', info: 'Orta büyüme ve orta çalışan oranı. Referans değerler.' },
+  { id: 'fast', label: 'Hızlı üreme', info: 'Çok yavru: nüfus hızlı büyür ve kayıpları çabuk telafi eder; bakmakla yükümlü kesim büyük, kıtlık daha sert vurur.' },
+];
+export const LIFECYCLE_LABEL: Record<Lifecycle, string> = { slow: 'Yavaş, uzun yaşam', balanced: 'Dengeli', fast: 'Hızlı üreme' };
+
 export const HABITAT_LABEL: Record<Habitat, string> = { terrestrial: 'Karasal', aquatic: 'Sucul (sıvıda yaşar)', amphibious: 'Amfibik', subterranean: 'Yer altı' };
 
 /** Integer cost after the species' build-cost modifier (rounded up; neutral 1000 keeps it exact). */

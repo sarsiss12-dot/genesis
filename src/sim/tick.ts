@@ -8,10 +8,13 @@ import { processMeteors, spawnRandomMeteors } from './meteor';
 import type { GameState } from './types';
 import { updateUnits } from './units';
 import { updateLife } from './life';
+import { aiCommands } from './ai';
 
 export function step(state: GameState, commands: readonly Envelope[] = []): TickEvent[] {
   const events: TickEvent[] = [];
-  for (const env of commands) {
+  // F3.0-07: AI states decide with the same commands, after the submitted ones (deterministic order).
+  const ai = aiCommands(state);
+  for (const env of ai.length ? [...commands, ...ai] : commands) {
     // Envelopes are untrusted: validateCommand checks shape before touching state.
     const v = validateCommand(state, env);
     const raw = env as unknown as { issuer?: unknown; cmd?: { type?: unknown } } | null;

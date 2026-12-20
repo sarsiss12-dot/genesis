@@ -9,8 +9,8 @@ import { canonicalize } from '../sim/canonical';
 import { canonicalDesign, isDesignV1, upgradeDesign, validateSpecies, type SpeciesDesign } from '../sim/species';
 
 export const TEMPLATE_FORMAT = 'genesis-species';
-/** 1: F2.0 slot anatomy. 2 (F2.1-01): diet + parametric body plan; v1 templates are converted on load. */
-export const TEMPLATE_VERSION = 2;
+/** 1: F2.0 slot anatomy. 2 (F2.1-01): diet + parametric body plan. 3 (F3.0-03): life-cycle profile. Older templates are converted on load. */
+export const TEMPLATE_VERSION = 3;
 
 const V1_KEYS = ['name', 'color', 'biochem', 'solvent', 'metabolism', 'habitat', 'anatomy', 'traits', 'pointBudget', 'fantasy'] as const;
 const V1_SLOTS = ['body', 'locomotion', 'manipulator', 'covering', 'senses'];
@@ -61,6 +61,10 @@ export function parseTemplate(text: string): SpeciesDesign {
     if (!isDesignV1(d) || typeof an !== 'object' || an === null || !V1_SLOTS.every((k) => typeof (an as Record<string, unknown>)[k] === 'string') || Object.keys(an).length !== V1_SLOTS.length || !Array.isArray(d.traits))
       throw new TemplateError('invalid', 'v1 şablonunun anatomisi bozuk');
     d = upgradeDesign(d);
+  } else if (t.version === 2) {
+    // F2.1 template: the life-cycle profile (F3.0-03) did not exist; it becomes 'balanced'.
+    if ('lifecycle' in d) throw new TemplateError('invalid', 'v2 şablonunda yaşam döngüsü alanı olamaz');
+    d = { ...d, lifecycle: 'balanced' };
   }
   const v = validateSpecies(d);
   if (v.errors.length) throw new TemplateError('invalid', `geçersiz tür: ${v.errors.join('; ')}`);
