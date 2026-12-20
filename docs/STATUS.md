@@ -45,7 +45,12 @@ KI-0001 gerçek Android yok · KI-0002 gerçek ağ yok · KI-0003 yaklaşık fiz
 ## Bekleyen kararlar
 Diplomasi (F6-05..08) ve ekoloji (F4-08..11) ayrıntıları onay bekliyor. YZ mimarisi, çok oyunculu protokolün son hali, performans hedefleri, oyun öncesi yapılandırmanın son hali, tick/hız ölçeği (DEC-0006) ve Ay'a iniş süresi (60–90 dk) oyun testiyle belirlenecek.
 
+## Ana dalda tespit edilen yeni girdi
+- `main` dalına oturum sırasında `a7532b0` (docs/DESIGN_ADDENDUM_01.md: GEN-BIO, GEN-ECO, GEN-ART, GEN-BLD, GEN-RES, GEN-HIVE, GEN-EXP, GEN-SPACE, GEN-WORLD gereksinimleri) eklendi. Bu dal 1904965 tabanlıdır ve eki içermez. Talimat gereği merge yapılmadı. Ekin kendi metnine göre FOUNDATION.0 kapsamını genişletmiyor; ROADMAP ve MASTER_DESIGN'a sonraki pakette entegre edilecek. Tüm GEN-* maddeleri BEKLİYOR (DEC-0011).
+- Not: F0 renderer'ındaki görseller prototip yer tutucusudur; GEN-ART-01..03'ün "kaba nihai sanat yok" gereksinimini karşılamaz.
+
 ## Sonraki görev
 FOUNDATION.0'da durulur (REQ-F13). Önerilen sonraki adımlar (yeni talimat gerekir):
 1. F0-06/F0-09'u kapatmak için gerçek Android cihazda `npm run preview` (veya statik barındırma) ile dokunmatik ve yatay arayüz testi ve FPS ölçümü.
-2. Kullanıcının bir sonraki paketi (F1 yaşayan sistem) onaylaması. Diplomasi ve ekoloji onayları.
+2. DESIGN_ADDENDUM_01 (main @ a7532b0) gereksinimlerinin MASTER_DESIGN ve ROADMAP'e kararlı kimliklerle entegrasyonu (onay ve merge kararı kullanıcıda).
+3. Kullanıcının bir sonraki paketi (F1 yaşayan sistem) onaylaması. Diplomasi ve ekoloji onayları.

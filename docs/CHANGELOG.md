@@ -16,6 +16,9 @@ Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 - Simülasyon yapı taşları (testleri F0-03'te tamamlanacak): `dmath`, `rng` (sfc32), `sha256`, `canonical`, `types`, `orbit`, `coords`, `worldgen`.
 - F0-01: MASTER_DESIGN, ROADMAP, CHANGELOG, KNOWN_ISSUES, TEST_REPORT, DECISIONS oluşturuldu; STATUS genişletildi.
 
+### Notlar
+- `main` @ a7532b0'daki DESIGN_ADDENDUM_01 kayda alındı (DEC-0011); uygulanmadı ve merge edilmedi.
+
 ### Commit'ler (claude/inspiring-archimedes-ote1wf)
 ea5a594 F0-01 · af31876 F0-02 · 6ea43ef F0-03 · 8e3f4ac F0-04 · 20eac3e F0-05 · 841131e F0-07 · fd3253b F0-08 · e6e47d0 F0-06 · c587175 F0-09
 
