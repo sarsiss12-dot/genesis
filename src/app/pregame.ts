@@ -432,9 +432,9 @@ export class Pregame {
   }
 
   /** Re-render the editor; preview regeneration is debounced. */
-  private refresh(immediate = false): void {
+  private refresh(immediate = false, rebuild = true): void {
     this.confirmHostile = false;
-    this.renderEditor();
+    if (rebuild) this.renderEditor();
     this.updateLook();
     clearTimeout(this.timer);
     if (immediate) this.updatePreview();
@@ -457,11 +457,15 @@ export class Pregame {
     this.editor.scrollTop = scroll;
   }
 
-  private set(change: (d: SpeciesDesign) => void): void {
+  /**
+   * Apply an edit. Text/colour fields pass rebuild=false: their 'change' event fires on blur,
+   * i.e. on the mousedown of the next click, and rebuilding the editor then would swallow that click.
+   */
+  private set(change: (d: SpeciesDesign) => void, rebuild = true): void {
     this.notice = '';
     this.remember();
     change(this.design);
-    this.refresh();
+    this.refresh(false, rebuild);
   }
 
   /** Creature look for the current design (pigment uses the previewed home climate). */
@@ -484,13 +488,13 @@ export class Pregame {
     name.value = d.name;
     name.maxLength = 32;
     name.setAttribute('aria-label', 'Tür adı');
-    name.addEventListener('change', () => this.set((x) => (x.name = name.value)));
+    name.addEventListener('change', () => this.set((x) => (x.name = name.value), false));
     row.appendChild(name);
     const color = document.createElement('input');
     color.type = 'color';
     color.value = d.color;
     color.setAttribute('aria-label', 'Tür rengi');
-    color.addEventListener('change', () => this.set((x) => (x.color = color.value)));
+    color.addEventListener('change', () => this.set((x) => (x.color = color.value), false));
     row.appendChild(color);
 
     this.chips(
@@ -646,7 +650,8 @@ export class Pregame {
     seed.setAttribute('aria-label', 'Tohum');
     seed.addEventListener('change', () => {
       this.seed = seed.value.trim() || randomSeed();
-      this.refresh();
+      seed.value = this.seed;
+      this.refresh(false, false);
     });
     g.appendChild(seed);
     g.appendChild(
@@ -678,7 +683,8 @@ export class Pregame {
     pop.addEventListener('change', () => {
       const v = Math.round(Number(pop.value));
       this.population = Number.isFinite(v) ? Math.max(POPULATION_MIN, Math.min(POPULATION_MAX, v)) : this.opts.base.startPopulation;
-      this.refresh();
+      pop.value = String(this.population);
+      this.refresh(false, false);
     });
     pg.appendChild(pop);
     this.chips(

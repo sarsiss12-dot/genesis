@@ -119,6 +119,12 @@ export async function runPregame(browser, baseUrl, outDir, check) {
       const back = await page.evaluate(() => !document.getElementById('menu').classList.contains('hidden') && document.getElementById('pregame').classList.contains('hidden'));
       await page.click('#menu [data-role="new"]');
       const kept = await page.evaluate(() => window.__genesisPregame.design.name);
+      // Typing a name and clicking a card right away must not lose the click (blur-change rebuild).
+      await page.click('#pregame [data-tab="bio"]');
+      await page.fill('#pregame [aria-label="Tür adı"]', 'Hızlı Tık');
+      await page.click('#pregame [aria-label="Biyokimya"] [data-id="boron"]');
+      const quick = await page.evaluate(() => [window.__genesisPregame.design.name, window.__genesisPregame.design.biochem].join('/'));
+      check(`pregame (${name}): a card click right after typing the name is not lost`, quick === 'Hızlı Tık/boron', quick);
       check(`pregame (${name}): "Önceki" undoes the last edit; "‹ Menü" returns to the menu and back keeps the design`, undone === legs && back && kept === 'Geri Dönen', `${undone}/${legs} ${back} ${kept}`);
       check(`pregame (${name}): no page errors`, errors.length === 0, errors.join(' | '));
       await ctx.close();
