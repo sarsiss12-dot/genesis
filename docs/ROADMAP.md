@@ -225,6 +225,111 @@ Kaynak: [F2.0](prompts/F2.0.md) · Öncelik: [ROADMAP_PRIORITY_V2](ROADMAP_PRIOR
 
 ---
 
+## F2.1 — Yaşayan tür, organik arazi, kamera ve oynanabilir başlangıç
+
+Kaynak: [F2.1](prompts/F2.1.md) · İnceleme: [reviews/F2.0](reviews/F2.0.md) · Rapor: [reports/F2.1](reports/F2.1.md). `F2.1-xx` paket kimlikleridir; faz ve GEN kimliklerinin yerine geçmez (DEC-0018).
+
+### F2.1-00 — Çalışma alanı, belge entegrasyonu ve kimlik eşlemesi
+- Bağımlılık: F2.0
+- Eşleme: F2.0-*, DEC-0018
+- Durum: BEKLİYOR
+- Kabul: Dal/HEAD/rapor doğrulaması; main'deki F2.1 talimatı, ROADMAP_PRIORITY_V2, reviews/F2.0, DESIGN_BIOSPHERE_VISUALS, DESIGN_UI_VISUAL_DIRECTION, DESIGN_MENU_REFERENCE, references/*.png ve DEVELOPMENT_REPORTING merge olmadan dosya olarak alınır; F2.1 görevleri mevcut F/GEN/KI kimlikleriyle eşlenir; dağıtım durumu düzeltilir.
+- Kanıt: —
+- Kalan: Tümü.
+- Commit: —
+
+### F2.1-01 — Tür veri modeli, anatomik esneklik ve biyoloji
+- Bağımlılık: F2.1-00, F2.0-03
+- Eşleme: GEN-BIO-01..05, GEN-WORLD-01, KI-0021, KI-0022
+- Durum: BEKLİYOR
+- Kabul: Baz ve çözücü için ölçülebilir avantaj/bedel; heterotrof beslenme alt seçimi; gövde planına göre sınırlı organ sayısı/boyutu/biçimi; habitat ile hareket ayrımı (sucul tür karaya çıkamaz, amfibik yalnızca uygun hareketle); oyuncu ve YZ ile yetkili komutta aynı kural; şablon v2 ve v1 dönüşümü; kayıt migrasyonu.
+- Kanıt: —
+- Kalan: Tümü.
+- Commit: —
+
+### F2.1-02 — Özgün prosedürel canlı görseli ve animasyon temeli
+- Bağımlılık: F2.1-01
+- Eşleme: GEN-ART-01..03, GEN-BIO-01..04, KI-0021
+- Durum: BEKLİYOR
+- Kabul: Kodla üretilen 2.5D katmanlı canlı (hacim, ışık, gölge, desen); baza göre materyal/geometri ailesi; organ sayısı/biçimi anında önizlemede; döndürülebilir açı; veri temelli idle/yürüme/yüzme/uçma fazları; oyun içi birimlerde aynı profilden hafif silüet ve önbellek.
+- Kanıt: —
+- Kalan: Tümü.
+- Commit: —
+
+### F2.1-03 — Fiziksel engebeli gezegen ve deniz tabanı
+- Bağımlılık: F2.1-00, F1.0-02
+- Eşleme: GEN-WORLD-07, GEN-ECO-05, GEN-EXP-01
+- Durum: BEKLİYOR
+- Kabul: Açıya göre katı zemin yarıçapı profili (dağ, vadi, kıyı, hendek, deniz tabanı) ve ayrı sıvı yüzeyi; tek arazi sorgusu (çizim, seçim, ankraj, meteor); bilinen deniz tabanı katmanı, bilinmeyen gizli; uzak LOD.
+- Kanıt: —
+- Kalan: Tümü.
+- Commit: —
+
+### F2.1-04 — Gezegen kamerası: çift dokunma takibi ve iki sürükleme bölgesi
+- Bağımlılık: F1.0-04
+- Eşleme: F1.0-04, ROADMAP_PRIORITY_V2 paket 1
+- Durum: BEKLİYOR
+- Kabul: Çift tık/dokunma gövdeye göre takip (merkez + görünen yüzey açısı); yakın bölgede sürükleme açısal ofset, uzak bölgede kilit bırakıp serbest kaydırma (zoom değişmez); pinch/tekerlek ayrı; uzun basma ayrıntı; kamera simülasyon hash'ini değiştirmez.
+- Kanıt: —
+- Kalan: Tümü.
+- Commit: —
+
+### F2.1-05 — Uyumlu ana gezegen, yerli biyosfer ve YZ başlangıçları
+- Bağımlılık: F2.1-01
+- Eşleme: GEN-WORLD-01..05/08, GEN-BIO, KI-0023, KI-0024
+- Durum: BEKLİYOR
+- Kabul: Yerli biyokimya ve besin uyumu oyuncu ve YZ için aynı; yerli yaşam sahip değişince değişmez; prosedürel flora aileleri; az sayıda bölgesel fauna profili; bilinmeyen biyosfer sızmaz.
+- Kanıt: —
+- Kalan: Tümü.
+- Commit: —
+
+### F2.1-06 — Tarımsal başlangıç, besin/çözücü döngüsü ve yerel keşif
+- Bağımlılık: F2.1-01, F2.1-05
+- Eşleme: GEN-START-01, GEN-ECO-01/05, GEN-WORLD-02, GEN-EXP-01, KI-0016, KI-0022
+- Durum: BEKLİYOR
+- Kabul: Normal yeni oyunda demo araç/uydu yok; türe uygun başlangıç stokları; nüfusa bağlı besin ve yaşam sıvısı üretim/tüketimi, kıtlık ve toparlanma; bölgesel flora örtüsü ve yenilenme; habitatına uygun keşif birimi ve devlet başına sektör bilgisi; projeksiyon sızıntısız.
+- Kanıt: —
+- Kalan: Tümü.
+- Commit: —
+
+### F2.1-07 — Ana menü ve üç sütunlu pregame
+- Bağımlılık: F2.1-02, F2.1-05
+- Eşleme: GEN-ART-01, DESIGN_MENU_REFERENCE, DESIGN_UI_VISUAL_DIRECTION
+- Durum: BEKLİYOR
+- Kabul: Antrasit/kehribar görsel dil; Yeni Oyun, Devam Et, Çok Oyunculu (henüz yok), Ayarlar, tam ekran; pregame sol sekmeli kartlar, ortada canlı, sağda dünya ve kısa özet; mevcut tüm seçenekler korunur; seed bağlantısı geriye uyumlu.
+- Kanıt: —
+- Kalan: Tümü.
+- Commit: —
+
+### F2.1-08 — Performans ve teknik bütünleştirme
+- Bağımlılık: F2.1-02..07
+- Eşleme: KI-0020, KI-0001, F2.0-02
+- Durum: BEKLİYOR
+- Kabul: Yeni görsellerin maliyeti ölçülür; önbellek anahtarı/LRU; F2.0 ile aynı iş yükünde 1× ve 10× karşılaştırma; kayıt/protokol sürümü ve migrasyon, eski hash amaçları korunur.
+- Kanıt: —
+- Kalan: Tümü.
+- Commit: —
+
+### F2.1-09 — Verimli doğrulama ve gerçek kabul
+- Bağımlılık: F2.1-01..08
+- Eşleme: REQ-W
+- Durum: BEKLİYOR
+- Kabul: Hedefli testler; paket sonunda bir kez npm run verify, UI e2e + yeni senaryolar, bench ve karşılaştırmalı performans; emülasyon/gerçek cihaz ayrımı; manuel kabul listesi.
+- Kanıt: —
+- Kalan: Tümü.
+- Commit: —
+
+### F2.1-10 — Ayrıntılı rapor, commit, push ve dur
+- Bağımlılık: F2.1-09
+- Eşleme: DEVELOPMENT_REPORTING
+- Durum: BEKLİYOR
+- Kabul: docs/reports/F2.1.md (DEVELOPMENT_REPORTING) ve tutarlı izleme belgeleri; push; merge/deploy yok.
+- Kanıt: —
+- Kalan: Tümü.
+- Commit: —
+
+---
+
 ## GEN — Tasarım ekleri (DESIGN_ADDENDUM_01..14)
 
 Durumlar uygulama kanıtına göredir; bir paket kısmen karşıladığında KISMEN olur. Ayrıntılı tanım MASTER_DESIGN §2.5'te, çakışma çözümleri §2.7 ve DEC-0012'de. Kabul kriterleri, eşlenen faz başladığında ayrıntılandırılır (her ekin "Acceptance" paragrafı esas alınır).

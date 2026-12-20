@@ -2,8 +2,25 @@
 
 Tarih: 2026-12-20
 Aktif paket: **F2.0 — KISMEN** ([F2.0](prompts/F2.0.md)): dönüş yönü, KI-0020 iyileştirmesi, tür modeli, uyumlu ana gezegen, YZ başlangıçları, şablonlar ve oyun öncesi editör uygulandı ve test edildi. Gerçek Android kanıtı yok, KI-0020 açık, besin/biyom/YZ davranışı kapsam dışı. F2.0'da durulmuştur. Önceki paket: **F1.0 — KISMEN** (gerçek Android kanıtı eksik, KI-0020). Daha önce: **FOUNDATION.0 — KISMEN** (F0-06 ve F0-09 gerçek cihaz kanıtı eksik).
-Dal: `claude/inspiring-archimedes-ote1wf` (F0 uygulaması üzerine; main'e merge yok, force push yok). Render canlı sürümü değiştirilmedi.
+Dal: `claude/inspiring-archimedes-ote1wf` (F0 uygulaması üzerine; main'e merge yok, force push yok). Render dağıtımı Claude tarafından yapılmadı. [reviews/F2.0](reviews/F2.0.md) kaydına göre canlı Render sürümü F2.0 adayı `5c351ca`'dır (dep-dck0s8qfngtc73fbi2kg, kullanıcı tarafında); bu oturumdan Render erişimi yok, güncel durum doğrulanamadı.
 Talimat kaynakları: FOUNDATION.0 (745fd31) · F1.0 ve DESIGN_ADDENDUM_01..06 (main @ 9f233d7; merge edilmeden dosya olarak alındı, DEC-0012) · F2.0 (kullanıcı mesajı, docs/prompts/F2.0.md) ve DESIGN_ADDENDUM_07..14 (main'den dosya olarak, DEC-0018)
+
+## F2.1 paketi
+Kaynak: [F2.1](prompts/F2.1.md). Görevler ve kabul ölçütleri ROADMAP'in F2.1 bölümünde; ayrıntılı rapor [reports/F2.1](reports/F2.1.md).
+
+| Görev | Durum | Kanıt | Commit |
+|---|---|---|---|
+| F2.1-00 | BEKLİYOR | — | — |
+| F2.1-01 | BEKLİYOR | — | — |
+| F2.1-02 | BEKLİYOR | — | — |
+| F2.1-03 | BEKLİYOR | — | — |
+| F2.1-04 | BEKLİYOR | — | — |
+| F2.1-05 | BEKLİYOR | — | — |
+| F2.1-06 | BEKLİYOR | — | — |
+| F2.1-07 | BEKLİYOR | — | — |
+| F2.1-08 | BEKLİYOR | — | — |
+| F2.1-09 | BEKLİYOR | — | — |
+| F2.1-10 | BEKLİYOR | — | — |
 
 ## F2.0 paketi
 Kaynak: [F2.0](prompts/F2.0.md). Görev tanımları ve kabul kriterleri ROADMAP'in F2.0 bölümünde.
@@ -21,7 +38,7 @@ Kaynak: [F2.0](prompts/F2.0.md). Görev tanımları ve kabul kriterleri ROADMAP'
 | F2.0-08 | KISMEN | TR-021; verify + UI e2e 94/94 + bench/A/B; gerçek cihaz yok | 1e85946 |
 
 ## F2.0 teslimatı
-- **Dal:** `claude/inspiring-archimedes-ote1wf`; main'e merge yok, Render'a dağıtım yok, canlı sürüm (F0) değişmedi. Build ayarları F1.0 ile aynı.
+- **Dal:** `claude/inspiring-archimedes-ote1wf`; main'e merge yok, Claude Render'a dağıtım yapmadı (inceleme kaydına göre canlı sürüm daha sonra kullanıcı tarafında `5c351ca` oldu). Build ayarları F1.0 ile aynı.
 - **Uygulanan:** dönüş yönü (F2.0-01), çarpma sonrası yerel doku yaması (F2.0-02), tür modeli ve etkileri (F2.0-03), uyumlu ana gezegen ve iklim renkleri (F2.0-04), YZ türleri ve başlangıçları (F2.0-05), tür şablonları ve kayıt v4 (F2.0-06), oyun öncesi editör (F2.0-07).
 - **Kısmi:** besin yalnızca özet (KI-0022), biyom/flora/fauna yok (KI-0023), YZ davranışı yok (KI-0024), tür görseli yalnızca renk (KI-0021), KI-0020 açık.
 - **Gerçek Android'de bekleyen kontroller (hiçbiri yapılmadı, KI-0001):**
@@ -46,7 +63,7 @@ Kaynak: [F2.0](prompts/F2.0.md). Görev tanımları ve kabul kriterleri ROADMAP'
 
 ## F1.0 teslimatı
 - **Aday dal:** `claude/inspiring-archimedes-ote1wf`. Aday commit, bu dalın son commit'idir; F1.0-06 satırına bakın.
-- **Main ve Render:** Main'e merge yapılmadı. Render'daki canlı sürüm (F0) ve onun dalı **değiştirilmedi**; dağıtım kullanıcının açık onayını bekliyor.
+- **Main ve Render:** Main'e merge yapılmadı. F1.0 teslim edildiğinde Render'daki canlı sürüm F0 idi; daha sonra kullanıcı tarafında F2.0 adayı `5c351ca` dağıtıldı (reviews/F2.0).
 - **Build ayarları (Render static site):**
   - Build command: `npm ci && npm run build`
   - Publish directory: `dist`

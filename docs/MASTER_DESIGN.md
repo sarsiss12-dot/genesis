@@ -195,6 +195,24 @@ Kaynak: [F2.0](prompts/F2.0.md). Paket görevleri `F2.0-00..08` kimlikleriyle RO
 | F2.0-07 | Pregame arayüzü: Küçük ekranda ve Android yatay görünümde çakışmasız tür oluşturma adımı; tür özellikleri ve dönüş yönü açıklamalı; editör değişince uyum özeti ve gezegen önizlemesi güncellenir; şablon kaydet/yükle; başlatma; katmanlar, kayıt/yükleme, tohum, meteorlar ve F1.0 organik görünüm bozulmaz; e2e (yatay görünüm, etkileşim). |
 | F2.0-08 | Regresyon ve teslim: Paket sonunda bir kez: npm ci, npm run verify, ilgili UI e2e, npm run bench ve anlamlı performans senaryoları; gerekli yeni regresyonlar (iki dönüş yönü save/load/replay, uyum doğrulaması, aynı tohum aynı tür/gezegen/YZ, şablon kaydet/yükle ve bozuk şablon reddi, eski kayıt migrasyonu, pregame yatay e2e); gerçek cihaz/emülasyon/Node ayrımı; belgeler güncel; merge ve dağıtım yok; F2.0'da durulur. |
 
+### 2.9 F2.1 paketi gereksinimleri
+
+Kaynak: [F2.1](prompts/F2.1.md). Uygulama ayrıntısı §9.6 ve DEC-0023..'dedir.
+
+| ID | Gereksinim (özet) |
+|---|---|
+| F2.1-00 | Çalışma alanı, belge entegrasyonu ve kimlik eşlemesi: Dal/HEAD/rapor doğrulaması; main'deki F2.1 talimatı, ROADMAP_PRIORITY_V2, reviews/F2.0, DESIGN_BIOSPHERE_VISUALS, DESIGN_UI_VISUAL_DIRECTION, DESIGN_MENU_REFERENCE, references/*.png ve DEVELOPMENT_REPORTING merge olmadan dosya olarak alınır; F2.1 görevleri mevcut F/GEN/KI kimlikleriyle eşlenir; dağıtım durumu düzeltilir. |
+| F2.1-01 | Tür veri modeli, anatomik esneklik ve biyoloji: Baz ve çözücü için ölçülebilir avantaj/bedel; heterotrof beslenme alt seçimi; gövde planına göre sınırlı organ sayısı/boyutu/biçimi; habitat ile hareket ayrımı (sucul tür karaya çıkamaz, amfibik yalnızca uygun hareketle); oyuncu ve YZ ile yetkili komutta aynı kural; şablon v2 ve v1 dönüşümü; kayıt migrasyonu. |
+| F2.1-02 | Özgün prosedürel canlı görseli ve animasyon temeli: Kodla üretilen 2.5D katmanlı canlı (hacim, ışık, gölge, desen); baza göre materyal/geometri ailesi; organ sayısı/biçimi anında önizlemede; döndürülebilir açı; veri temelli idle/yürüme/yüzme/uçma fazları; oyun içi birimlerde aynı profilden hafif silüet ve önbellek. |
+| F2.1-03 | Fiziksel engebeli gezegen ve deniz tabanı: Açıya göre katı zemin yarıçapı profili (dağ, vadi, kıyı, hendek, deniz tabanı) ve ayrı sıvı yüzeyi; tek arazi sorgusu (çizim, seçim, ankraj, meteor); bilinen deniz tabanı katmanı, bilinmeyen gizli; uzak LOD. |
+| F2.1-04 | Gezegen kamerası: çift dokunma takibi ve iki sürükleme bölgesi: Çift tık/dokunma gövdeye göre takip (merkez + görünen yüzey açısı); yakın bölgede sürükleme açısal ofset, uzak bölgede kilit bırakıp serbest kaydırma (zoom değişmez); pinch/tekerlek ayrı; uzun basma ayrıntı; kamera simülasyon hash'ini değiştirmez. |
+| F2.1-05 | Uyumlu ana gezegen, yerli biyosfer ve YZ başlangıçları: Yerli biyokimya ve besin uyumu oyuncu ve YZ için aynı; yerli yaşam sahip değişince değişmez; prosedürel flora aileleri; az sayıda bölgesel fauna profili; bilinmeyen biyosfer sızmaz. |
+| F2.1-06 | Tarımsal başlangıç, besin/çözücü döngüsü ve yerel keşif: Normal yeni oyunda demo araç/uydu yok; türe uygun başlangıç stokları; nüfusa bağlı besin ve yaşam sıvısı üretim/tüketimi, kıtlık ve toparlanma; bölgesel flora örtüsü ve yenilenme; habitatına uygun keşif birimi ve devlet başına sektör bilgisi; projeksiyon sızıntısız. |
+| F2.1-07 | Ana menü ve üç sütunlu pregame: Antrasit/kehribar görsel dil; Yeni Oyun, Devam Et, Çok Oyunculu (henüz yok), Ayarlar, tam ekran; pregame sol sekmeli kartlar, ortada canlı, sağda dünya ve kısa özet; mevcut tüm seçenekler korunur; seed bağlantısı geriye uyumlu. |
+| F2.1-08 | Performans ve teknik bütünleştirme: Yeni görsellerin maliyeti ölçülür; önbellek anahtarı/LRU; F2.0 ile aynı iş yükünde 1× ve 10× karşılaştırma; kayıt/protokol sürümü ve migrasyon, eski hash amaçları korunur. |
+| F2.1-09 | Verimli doğrulama ve gerçek kabul: Hedefli testler; paket sonunda bir kez npm run verify, UI e2e + yeni senaryolar, bench ve karşılaştırmalı performans; emülasyon/gerçek cihaz ayrımı; manuel kabul listesi. |
+| F2.1-10 | Ayrıntılı rapor, commit, push ve dur: docs/reports/F2.1.md (DEVELOPMENT_REPORTING) ve tutarlı izleme belgeleri; push; merge/deploy yok. |
+
 ## 3. Mimari
 
 ```
