@@ -5,7 +5,7 @@
 import { createSave, loadSave } from '../persist/save';
 import { readSlot, writeSlot } from '../persist/storage';
 import type { Envelope } from '../sim/commands';
-import { BUILD_COST, EXCAVATE_COST, maxUndergroundSlots, SPEEDS, TICK_SECONDS, UNDERGROUND_BUILDINGS, type Speed } from '../sim/constants';
+import { maxUndergroundSlots, SPEEDS, TICK_SECONDS, UNDERGROUND_BUILDINGS, type Speed } from '../sim/constants';
 import { isOcean } from '../sim/coords';
 import type { TickEvent } from '../sim/events';
 import { strikeSpec } from '../sim/meteor';
@@ -20,7 +20,11 @@ import { BUILDING_STYLE, render, type Flash, type RenderStats, type ViewLayer } 
 import { layoutSystem, renderTime } from './scale';
 import { INSTALL_GUIDE, isFullscreen, isStandaloneDisplay, toggleFullscreen, type FsDocument, type FsElement } from './fullscreen';
 import { canvasSize, type CanvasSize } from './viewport';
-import { PlanetArt, type Quality } from './planetArt';
+import { knownEnv, PlanetArt, type Quality } from './planetArt';
+import type { KnownEnv } from './terrain';
+import { buildCost, canBuildIn, designOf, excavateCost } from '../sim/speciesRules';
+import { BIOCHEM_LABEL, SOLVENT_LABEL } from '../sim/species';
+import type { Climate } from '../sim/environment';
 
 /** Presentation-only settings (never part of the simulation state or saves). */
 export interface ViewSettings {
@@ -554,6 +558,8 @@ export class Game {
       const b = s.bodies.find((x) => x.id === p.bodyId)!;
       h('h3', `${b.name} (${b.kind})`);
       h('p', `Yarıçap ${b.radiusKm.toLocaleString('tr-TR')} km · Dönüş ${(b.rotationPeriodS / 3600).toFixed(1)} sa, ${spinLabel(b)} · Atmosfer ${b.atmosphereKm} km · Krater ${b.craters.length}`);
+      const env = knownEnv(b, s, this.player);
+      if (b.climate && env) h('p', climateText(b.climate, env)).dataset.role = 'climate';
       if (p.kind === 'sector') {
         const sec = b.sectors[p.index]!;
         const owner = s.states.find((x) => x.id === sec.owner);
@@ -572,17 +578,20 @@ export class Game {
         }
         const craters = b.craters.filter((c) => Math.floor((((c.angle % 1) + 1) % 1) * b.sectors.length) === sec.index);
         if (craters.length) h('p', `Kraterler: ${craters.map((c) => `r=${c.radiusKm.toFixed(2)} km, d=${c.depthM} m`).join('; ')}`);
-        if (sec.owner === this.player && !isOcean(b, sec) && b.surfaceKind === 'rocky') {
-          btn('Çiftlik inşa et (50 t silikat)', () => this.submit({ issuer: this.player, cmd: { type: 'build', bodyId: b.id, sector: sec.index, building: 'farm' } }));
-          btn('Konut inşa et (80 t silikat)', () => this.submit({ issuer: this.player, cmd: { type: 'build', bodyId: b.id, sector: sec.index, building: 'housing' } }));
+        const design = designOf(s, this.player);
+        if (sec.owner === this.player && canBuildIn(design, b, sec)) {
+          btn(`Çiftlik inşa et (${costText(buildCost(design, 'farm'))})`, () => this.submit({ issuer: this.player, cmd: { type: 'build', bodyId: b.id, sector: sec.index, building: 'farm' } }));
+          btn(`Konut inşa et (${costText(buildCost(design, 'housing'))})`, () => this.submit({ issuer: this.player, cmd: { type: 'build', bodyId: b.id, sector: sec.index, building: 'housing' } }));
+        }
+        if (sec.owner === this.player && rockyLand) {
           const avail = sec.surface.silicate ?? 0;
           if (avail > 0) btn(`Silikat çıkar (${Math.min(100, avail)} t)`, () => this.submit({ issuer: this.player, cmd: { type: 'extract', bodyId: b.id, sector: sec.index, resource: 'silicate', amount: Math.min(100, avail) } }));
           if (sec.excavatedSlots < maxUndergroundSlots(sec.undergroundDepthM))
-            btn(`Kazı yap (${costText(EXCAVATE_COST)})`, () => this.submit({ issuer: this.player, cmd: { type: 'excavate', bodyId: b.id, sector: sec.index } }));
+            btn(`Kazı yap (${costText(excavateCost(design))})`, () => this.submit({ issuer: this.player, cmd: { type: 'excavate', bodyId: b.id, sector: sec.index } }));
           const used = Object.values(sec.undergroundBuildings).reduce((a, v) => a + v, 0);
           if (used < sec.excavatedSlots)
             for (const t of UNDERGROUND_BUILDINGS.filter((x) => x !== 'mine'))
-              btn(`Yeraltı ${BUILDING_STYLE[t].label.toLowerCase()} inşa et (${costText(BUILD_COST[t])})`, () => this.submit({ issuer: this.player, cmd: { type: 'build', bodyId: b.id, sector: sec.index, building: t, layer: 'underground' } }));
+              btn(`Yeraltı ${BUILDING_STYLE[t].label.toLowerCase()} inşa et (${costText(buildCost(design, t))})`, () => this.submit({ issuer: this.player, cmd: { type: 'build', bodyId: b.id, sector: sec.index, building: t, layer: 'underground' } }));
         }
         const su = this.selectedUnit !== null ? s.units.find((u) => u.id === this.selectedUnit && u.owner === this.player && u.bodyId === b.id && u.kind !== 'satellite') : undefined;
         if (su) btn(`Seçili birimi (#${su.id}) buraya gönder`, () => this.submit({ issuer: this.player, cmd: { type: 'moveUnit', unitId: su.id, targetAngle: (sec.index + 0.5) / b.sectors.length } }));
@@ -804,6 +813,13 @@ export class Game {
     const r = this.perf.report();
     this.perfEl.textContent = `FPS ${r.fps.toFixed(0)} · kare ${r.frameMs.mean.toFixed(1)}/${r.frameMs.p95.toFixed(1)} ms (ort/p95) · çizim ${r.renderMs.mean.toFixed(2)} ms · tick ${r.tickMs.mean.toFixed(3)} ms · düşen tick ${this.clock.droppedTicks}`;
   }
+}
+
+/** Climate line of the details panel; life only as far as the viewer knows it (GEN-KNOW). */
+export function climateText(c: Climate, env: KnownEnv): string {
+  const seas = env.liquid ? `${SOLVENT_LABEL[env.liquid].toLowerCase()} denizleri` : 'sıvı deniz yok/donmuş';
+  const life = env.life ? `${BIOCHEM_LABEL[env.life].toLowerCase()} temelli yaşam` : 'yaşam bilinmiyor';
+  return `İklim: ${c.tempK} K (${c.tempK - 273} °C) · ${c.pressureMbar} mbar · ışık ‰${c.fluxPermille} · ${seas} · ${life}`;
 }
 
 /** Spin direction as the player sees it on screen (screen y points down, F2.0-01). */

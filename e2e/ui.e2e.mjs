@@ -3,6 +3,7 @@ import { chromium, devices } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { runViewport } from './viewport.e2e.mjs';
 import { runArt } from './art.e2e.mjs';
+import { runPregame } from './pregame.e2e.mjs';
 
 const results = [];
 function check(name, ok, detail = '') {
@@ -179,6 +180,8 @@ export async function runUi(baseUrl, outDir) {
     await runViewport(browser, baseUrl, outDir, check);
     // ---- F1.0-02/03: organic planets, layers
     await runArt(browser, baseUrl, outDir, check);
+    // ---- F2.0-07: pregame species creator
+    await runPregame(browser, baseUrl, outDir, check);
   } finally {
     await browser.close();
   }
