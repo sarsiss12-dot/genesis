@@ -18,7 +18,7 @@ Kaynak: [F2.0](prompts/F2.0.md). Görev tanımları ve kabul kriterleri ROADMAP'
 | F2.0-05 | KISMEN | TR-019; tohumlu YZ türleri, geçersiz başlangıç yok; YZ davranışı yok (KI-0024) | 4040c62 |
 | F2.0-06 | TAMAMLANDI | TR-019, TR-020; şablon v1, kayıt v4 | ef46b6a, 4040c62 |
 | F2.0-07 | KISMEN | TR-020; emülasyonda 21/21; gerçek cihaz yok | e0d0b3c |
-| F2.0-08 | KISMEN | TR-021; verify + UI e2e 94/94 + bench/A/B; gerçek cihaz yok | bu commit |
+| F2.0-08 | KISMEN | TR-021; verify + UI e2e 94/94 + bench/A/B; gerçek cihaz yok | 1e85946 |
 
 ## F2.0 teslimatı
 - **Dal:** `claude/inspiring-archimedes-ote1wf`; main'e merge yok, Render'a dağıtım yok, canlı sürüm (F0) değişmedi. Build ayarları F1.0 ile aynı.

@@ -221,7 +221,7 @@ Kaynak: [F2.0](prompts/F2.0.md) · Öncelik: [ROADMAP_PRIORITY_V2](ROADMAP_PRIOR
 - Kabul: Paket sonunda bir kez: npm ci, npm run verify, ilgili UI e2e, npm run bench ve anlamlı performans senaryoları; gerekli yeni regresyonlar (iki dönüş yönü save/load/replay, uyum doğrulaması, aynı tohum aynı tür/gezegen/YZ, şablon kaydet/yükle ve bozuk şablon reddi, eski kayıt migrasyonu, pregame yatay e2e); gerçek cihaz/emülasyon/Node ayrımı; belgeler güncel; merge ve dağıtım yok; F2.0'da durulur.
 - Kanıt: TR-021: npm ci; npm run verify GEÇTİ (166 test); UI e2e 94/94 (emülasyon); bench + d52abc6 ile sıralı A/B (fark gürültüde); performans A/B F0/F1.0/F2.0 (emülasyon CPU 4×): 10× meteor 23,1/11,5/18,9 FPS, 1× 20,7/13,8/16,4. Gerekli regresyonların hepsi otomatik testte (TR-018..020).
 - Kalan: Gerçek Android ölçümü ve etkileşim denemesi yok (KI-0001); KI-0020 açık; perf.e2e tam matrisi yeniden koşulmadı.
-- Commit: bu commit
+- Commit: 1e85946
 
 ---
 
