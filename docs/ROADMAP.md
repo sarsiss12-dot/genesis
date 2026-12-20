@@ -53,11 +53,11 @@ Aktif paket: **FOUNDATION.0 (F0)**. F1–F10 yeni talimat olmadan uygulanmaz (RE
 
 ### F0-06 — Renderer prototipi, kamera ve dokunmatik
 - Bağımlılık: F0-03, F0-05
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: Canvas 2D; küresel görünümlü dönen gezegenler; sembolik gruplanmış binalar; hareket eden birimler; kaydırma, iki parmakla yakınlaştırma, uzun basma ile ayrıntı; yatay arayüz; duraklatma/hız denetimleri; kameranın simülasyonu etkilemediği test edilir; dokunmatik ve yatay arayüz emülasyonla test edilir.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: TR-007. Kod: `src/app/{render,scale,camera,gestures,pick,game,clock,perf}.ts`. Birim testleri: `tests/camera.test.ts`. E2E: `e2e/ui.e2e.mjs` (21/21 PASS, masaüstü ve Pixel 7 emülasyonu). Ekran görüntüleri `e2e/results/*.png` altında üretiliyor (depoya eklenmiyor).
+- Kalan (bu yüzden KISMEN): (1) Dokunmatik ve yatay arayüz yalnızca masaüstü Chromium emülasyonunda doğrulandı; gerçek Android cihazda doğrulanmadı (KI-0001, F10-04). (2) Tarayıcı UI'ı yerel `Session` kullanıyor; `Host`/`Client` sınırına bağlı değil (KI-0008). (3) Gezegen "küresel görünümü" gradyan ve terminatör gölgesiyle yapılan bir kutupsal disk çizimidir; görsel kalite oyun testinde değerlendirilmedi.
+- Commit: F0-06 commit'i (SHA, STATUS'ta)
 
 ### F0-07 — Meteor çarpışma prototipi
 - Bağımlılık: F0-05
@@ -73,7 +73,7 @@ Aktif paket: **FOUNDATION.0 (F0)**. F1–F10 yeni talimat olmadan uygulanmaz (RE
 - Kabul: Yetkili host; iki simüle istemci tutarlı ve yetkili (filtrelenmiş) durum alır; geçersiz veya yetkisiz komutlar gerekçeyle reddedilir; duraklatma/hız izinleri uygulanır; yeniden bağlanma tam snapshot ile çalışır; gecikme ve sıra karışıklığı altında tutarlılık korunur.
 - Kanıt: TR-006, `tests/net.test.ts` (8 test): 250 ms gecikme ve 1,5 sn jitter altında 800 tick; iki istemcinin ortak durumu birbirine ve host'un projeksiyonuna eşit; her istemci yalnızca kendi stokunu görüyor; RNG durumu sızmıyor; sırası bozuk snapshot'lar atılıyor; host günlüğünün replay'i host hash'ine eşit. Başka devletin birimine veya toprağına komut, `issuer` sahteciliği (host bağlantıdaki devleti zorluyor), host'a özel komut, bilinmeyen kaynak/tip, JSON olmayan mesaj, `clientSeq` eksikliği ve katılmamış istemci reddediliyor; red yalnızca gönderene gidiyor. Gönderimde geçerli olup uygulama anında geçersizleşen komut o anda reddediliyor. Hızı yalnızca admin değiştirebiliyor; duraklatılmış host tick üretmiyor. Yeniden bağlanan istemci tam snapshot alıyor; aynı devlete ikinci bağlantı reddediliyor. Protokol sürümü uyuşmazlığı reddediliyor. Transit sırasında değiştirilmiş snapshot hash ile tespit edilip atılıyor.
 - Kalan: Gerçek ağ taşıması (WebSocket/WebRTC), kimlik doğrulama, lobi ve sürüm uyumluluğu F8'de (KI-0002). Snapshot maliyeti yüksek: ~91 KB/snapshot, ~6,7 ms gidiş-dönüş (KI-0007); delta sıkıştırma F8'de. Tarayıcı UI'ı yerel `Session` kullanıyor; host/istemci sınırı yalnızca Node düzeneğinde koşuyor.
-- Commit: F0-08 commit'i (SHA, STATUS'ta)
+- Commit: fd3253b
 
 ### F0-09 — Performans ölçümü ve masaüstü/mobil emülasyon testleri
 - Bağımlılık: F0-06

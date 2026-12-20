@@ -18,7 +18,7 @@ Tek yıldız sisteminde geçen, Android öncelikli ve yatay ekranda çalışan b
 | `npm run build` | Üretim build'i (`dist/`) ve service worker önbellek damgası |
 | `npm run preview` | Build çıktısını http://localhost:4173 adresinde sunar |
 | `npm run verify` | lint + typecheck + test + build |
-| `npm run e2e` | (F0-06/F0-09'da eklenecek) Build'i sunar; dokunmatik/yatay arayüz emülasyonunu ve performans ölçümünü Playwright ile koşar; sonuçları `e2e/results/` altına yazar |
+| `npm run e2e` | Önce `npm run build` gerekir. Build'i sunar; dokunmatik/yatay arayüz emülasyonunu ve performans ölçümünü Playwright ile koşar; sonuçları `e2e/results/` altına yazar. Yalnızca biri için: `node e2e/run.mjs ui` veya `node e2e/run.mjs perf` |
 
 ## Dizinler
 - `src/sim` deterministik simülasyon çekirdeği (DOM'a, ağa ve saate erişmez)
@@ -27,10 +27,12 @@ Tek yıldız sisteminde geçen, Android öncelikli ve yatay ekranda çalışan b
 - `src/app` renderer, kamera, girdi, HUD, oyun döngüsü, performans ölçümü
 - `tests` Vitest testleri, `e2e` Playwright betikleri, `docs` takip belgeleri
 
-## Kontroller (teknik demo — F0-06'da uygulanacak, henüz yok)
+## Kontroller (teknik demo)
 - Fare: sürükleyerek kaydırma, tekerlekle yakınlaştırma, sağ tık veya uzun basma ile ayrıntı paneli, çift tık ile gövdeye odaklanma
 - Dokunmatik: tek parmakla kaydırma, iki parmakla yakınlaştırma, uzun basma (≥0,5 sn) ile ayrıntı paneli, çift dokunma ile odaklanma
-- Klavye: `Boşluk` duraklat/devam, `1`–`4` hız, `M` meteor gönder (demo), `S`/`L` kaydet/yükle
+- Klavye: `Boşluk` duraklat/devam, `1`–`4` hız, `M` meteor gönder (demo), `S`/`L` kaydet/yükle, `Esc` paneli kapat
+- Ayrıntı panelinde (kendi kara sektörünüzde): çiftlik/konut inşa et, silikat çıkar, seçili birimi gönder, buraya meteor gönder (demo). Birim seçmek için birime dokunun.
+- URL parametreleri: `?seed=…&stars=1..3&planets=…&moons=…&asteroids=…&pop=3000..500000&meteors=<gün başına>&speed=0|1|2|5|10`
 
 ## Bilinen sınırlar
 Gerçek Android cihazda ve gerçek ağda test yapılmadı. Fiziksel modeller yaklaşıktır. Ayrıntılar: [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).

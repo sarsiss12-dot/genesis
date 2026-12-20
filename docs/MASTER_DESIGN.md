@@ -157,7 +157,8 @@ Kayıt biçimi: `{ format: "genesis-save", version, state, log }`. Kayıtlar mig
 ## 9. Sunum (F0-06)
 
 - Canvas 2D renderer: yıldızlar, yörünge çizgileri, küresel görünümlü (radyal gradyan ve yıldıza göre terminatör gölgesi) dönen gezegenler, çevre boyunca sektör renk halkası, sembolik gruplanmış bina ikonları ("×N"), kara birlikleri, atmosfer halkasındaki uçaklar, yörüngedeki uydular, iz bırakan meteorlar, kraterler.
-- Kamera: kaydırma, yakınlaştırma, gövdeye odaklanma. Kamera simülasyon durumunun parçası değildir.
+- Kamera: kaydırma, yakınlaştırma, gövdeye odaklanma ve takip (çift dokunma/çift tık; ⌂ ana gezegen, ☉ sistem). Kamera simülasyon durumunun parçası değildir.
+- Görsel ölçek (`src/app/scale.ts`): barycentric yörünge mesafesi `160·√(r/AU)` görünüm birimi; uydu yörüngeleri ebeveynin görsel yarıçapına göre sıralı; gövde yarıçapları abartılı (kayalık 5–14, gaz 12–20, uydu 2,5–4,5); meteorlar en yakın gövdeye göre `(d/R)^0,35` ile sıkıştırılarak gösterilir. Gezegen yüzeyi kutupsal görünüm olarak (sektör dilimleri) çizilir ve dönüşle birlikte döner.
 - Girdi: Pointer Events; tek parmakla kaydırma, iki parmakla yakınlaştırma, uzun basma (≥500 ms, ≤10 px hareket) ile ayrıntı/bağlam paneli; fare tekerleği ve sağ tık ile aynı işlevler.
 - Yatay arayüz: dikey (portrait) konumda "cihazı döndürün" katmanı gösterilir.
 - PWA: manifest (`orientation: landscape`), app-shell için önbelleğe alan service worker.

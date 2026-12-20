@@ -22,3 +22,9 @@ Iskalayan meteorlar yörüngede izlenmez; 2880 tick sonra kaldırılır. Meteor 
 
 ## KI-0007 · AÇIK · Orta — Snapshot'lar büyük ve pahalı
 800 tick sonra tam görünüm snapshot'ı ~91,5 KB JSON tutuyor. Host tarafında projeksiyon, hash ve serileştirme, istemci tarafında ayrıştırma ve hash doğrulaması birlikte ~6,7 ms sürüyor (Node 22, bu konteyner). Her tick'te gönderim, istemci başına ~0,9 MB/sn eder; mobil için uygun değil. F0 testlerinde snapshot'lar 5–10 tick'te bir gönderiliyor. Delta snapshot ve sıkıştırma F8-02/F8-04'te.
+
+## KI-0008 · AÇIK · Düşük — Tarayıcı UI'ı host/istemci sınırını kullanmıyor
+Tek oyunculu demo, `Session` nesnesini doğrudan kullanıyor. `Host`/`Client` sınırı yalnızca Node test düzeneğinde koşuyor. Tarayıcıda yerel bir host ile istemci görünümü üzerinden render etmek F8 kapsamındadır.
+
+## KI-0009 · AÇIK · Düşük — Tüm UI metinleri sabit Türkçe
+Yerelleştirme altyapısı yok. Kaynak adları (silicate, iron…) İngilizce gösteriliyor. F10-02/F10-05.

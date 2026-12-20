@@ -1,0 +1,111 @@
+{
+  "when": "2026-12-20T11:58:01.209Z",
+  "chromium": "158.0.8127.88",
+  "results": [
+    {
+      "name": "desktop: app boots and ticks",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: rotate overlay hidden in landscape",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: pause stops ticks",
+      "ok": true,
+      "detail": "6 -> 6"
+    },
+    {
+      "name": "desktop: 10x speed advances ~100 ticks/s",
+      "ok": true,
+      "detail": "102 ticks in ~1 s"
+    },
+    {
+      "name": "desktop: wheel zooms in",
+      "ok": true,
+      "detail": "21.60 -> 39.36"
+    },
+    {
+      "name": "desktop: right-click opens sector details",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: demo meteor impacts the planet",
+      "ok": true,
+      "detail": "[\"impact\"]"
+    },
+    {
+      "name": "desktop: UI save/load restores the saved tick and craters",
+      "ok": true,
+      "detail": "{\"savedTick\":139,\"tick\":139,\"craters\":1}"
+    },
+    {
+      "name": "desktop: service worker registered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: app reloads offline from the service worker cache",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile: landscape viewport",
+      "ok": true,
+      "detail": "863x360"
+    },
+    {
+      "name": "mobile: rotate overlay hidden in landscape",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile: one-finger drag pans the view",
+      "ok": true,
+      "detail": "dx=150.0 dy=50.0"
+    },
+    {
+      "name": "mobile: pinch-out zooms in (~3x for 100->300 px)",
+      "ok": true,
+      "detail": "x3.00"
+    },
+    {
+      "name": "mobile: long press opens the details/context panel",
+      "ok": true,
+      "detail": "Sektör 10 — kara"
+    },
+    {
+      "name": "mobile: high-DPR frame clears the whole canvas",
+      "ok": true,
+      "detail": "{\"dpr\":2.625,\"canvasW\":1726,\"rgb\":[5,7,13]}"
+    },
+    {
+      "name": "mobile: a short tap does not open the panel",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile: touch targets >= 40 px",
+      "ok": true,
+      "detail": "40x40"
+    },
+    {
+      "name": "mobile: no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "portrait: rotate-device overlay shown",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

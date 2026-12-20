@@ -1,0 +1,404 @@
+/**
+ * Technical demo application: wires the local session, fixed-step clock,
+ * renderer, camera, gestures, HUD and details panel together (F0-06).
+ */
+import { createSave, loadSave } from '../persist/save';
+import { readSlot, writeSlot } from '../persist/storage';
+import type { Envelope } from '../sim/commands';
+import { SPEEDS, TICK_SECONDS, type Speed } from '../sim/constants';
+import { isOcean } from '../sim/coords';
+import type { TickEvent } from '../sim/events';
+import { strikeSpec } from '../sim/meteor';
+import { Session } from '../sim/session';
+import { RESOURCES, type GameState, type Id, type WorldConfig } from '../sim/types';
+import { Camera } from './camera';
+import { FixedStepClock } from './clock';
+import { GestureTracker, type GestureAction } from './gestures';
+import { PerfMonitor } from './perf';
+import { pick, type PickResult } from './pick';
+import { BUILDING_STYLE, render, type Flash, type RenderStats } from './render';
+import { layoutSystem, renderTime } from './scale';
+
+const SPEED_LABEL: Record<Speed, string> = { 0: '⏸', 1: '1×', 2: '2×', 5: '5×', 10: '10×' };
+
+export class Game {
+  session: Session;
+  readonly clock = new FixedStepClock();
+  readonly camera = new Camera();
+  readonly perf = new PerfMonitor();
+  readonly gestures: GestureTracker;
+  readonly player: Id;
+  followId: Id | null;
+  private followOff = { x: 0, y: 0 };
+  selection: PickResult = null;
+  selectedUnit: Id | null = null;
+  lastRenderStats: RenderStats | null = null;
+  private flashes: Flash[] = [];
+  private ctx: CanvasRenderingContext2D;
+  private last = -1;
+  private hudTimer = 0;
+  private dpr = 1;
+  private toastTimer: number | undefined;
+  readonly log: string[] = [];
+
+  constructor(
+    private canvas: HTMLCanvasElement,
+    private hud: HTMLElement,
+    private details: HTMLElement,
+    private perfEl: HTMLElement,
+    config: WorldConfig,
+  ) {
+    this.session = Session.fromConfig(config);
+    this.player = this.session.state.states[0]!.id;
+    this.followId = this.session.state.homeBodyId;
+    this.ctx = canvas.getContext('2d', { alpha: false })!;
+    this.gestures = new GestureTracker((a) => this.onGesture(a));
+    this.bindInput();
+    this.buildHud();
+    this.resize();
+    const vis = layoutSystem(this.session.state, 0).get(this.followId)!;
+    this.camera.focus(vis, (Math.min(this.camera.width, this.camera.height) * 0.3) / vis.r);
+    window.addEventListener('resize', () => this.resize());
+  }
+
+  get state(): GameState {
+    return this.session.state;
+  }
+
+  resize(): void {
+    this.dpr = Math.min(2, devicePixelRatio || 1);
+    const w = innerWidth;
+    const h = innerHeight;
+    this.canvas.width = Math.round(w * this.dpr);
+    this.canvas.height = Math.round(h * this.dpr);
+    this.camera.resize(w, h);
+  }
+
+  start(): void {
+    requestAnimationFrame((t) => this.frame(t));
+  }
+
+  /** One animation frame: advance whole ticks per the clock, then render. Exposed for tests. */
+  frame(now: number): void {
+    const dt = this.last < 0 ? 0 : now - this.last;
+    this.last = now;
+    this.gestures.update(now);
+    const n = this.clock.advance(dt);
+    for (let i = 0; i < n; i++) {
+      const t0 = performance.now();
+      const events = this.session.tick();
+      this.perf.tick.add(performance.now() - t0);
+      this.handleEvents(events, now);
+    }
+    if (dt > 0) {
+      this.perf.frame.add(dt);
+      this.perf.ticksPerFrame.add(n);
+    }
+    this.applyFollow();
+    const r0 = performance.now();
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.lastRenderStats = render(this.ctx, this.state, this.camera, {
+      alpha: this.clock.alpha,
+      now,
+      selectedUnit: this.selectedUnit,
+      selectedSector: this.selection?.kind === 'sector' ? this.selection : null,
+      flashes: this.flashes,
+    });
+    this.perf.render.add(performance.now() - r0);
+    if (now - this.hudTimer > 250) {
+      this.hudTimer = now;
+      this.updateHud();
+    }
+    requestAnimationFrame((t) => this.frame(t));
+  }
+
+  private applyFollow(): void {
+    if (this.followId === null) return;
+    const vis = layoutSystem(this.state, renderTime(this.state, this.clock.alpha)).get(this.followId);
+    if (!vis) return;
+    this.camera.cx = vis.x + this.followOff.x;
+    this.camera.cy = vis.y + this.followOff.y;
+  }
+
+  private syncFollowOffset(): void {
+    if (this.followId === null) return;
+    const vis = layoutSystem(this.state, renderTime(this.state, this.clock.alpha)).get(this.followId);
+    if (!vis) return;
+    this.followOff = { x: this.camera.cx - vis.x, y: this.camera.cy - vis.y };
+  }
+
+  private handleEvents(events: TickEvent[], now: number): void {
+    for (const e of events) {
+      if (e.type === 'impact') {
+        const rec = this.state.impacts.find((r) => r.id === e.meteorId);
+        if (rec && rec.kind !== 'star') this.flashes.push({ x: 0, y: 0, bodyId: rec.bodyId, angle: rec.angle, until: now + 1500, kind: rec.kind });
+        const body = this.state.bodies.find((b) => b.id === e.bodyId);
+        this.note(`Çarpma (${e.kind}): ${body?.name ?? e.bodyId}, sektör ${e.sector}${rec ? `, nüfus kaybı ${rec.populationLost}` : ''}`);
+      } else if (e.type === 'commandRejected' && e.issuer === this.player) {
+        this.toast(`Komut reddedildi: ${e.reason}`);
+      } else if (e.type === 'unitStalled') {
+        this.note(`Birim ${e.unitId} durdu: ${e.reason}`);
+      }
+    }
+    this.flashes = this.flashes.filter((f) => f.until > now);
+  }
+
+  private note(text: string): void {
+    this.log.push(text);
+    if (this.log.length > 50) this.log.shift();
+  }
+
+  toast(text: string): void {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.remove('hidden');
+    clearTimeout(this.toastTimer);
+    this.toastTimer = window.setTimeout(() => el.classList.add('hidden'), 3500);
+  }
+
+  submit(env: Envelope): void {
+    const v = this.session.submit(env);
+    if (!v.ok) this.toast(`Komut reddedildi: ${v.reason}`);
+  }
+
+  setSpeed(s: number): void {
+    if (this.clock.setSpeed(s)) this.updateHud();
+  }
+
+  // ---------------------------------------------------------------- input
+  private bindInput(): void {
+    const c = this.canvas;
+    const pt = (e: PointerEvent | WheelEvent | MouseEvent) => ({ x: e.clientX, y: e.clientY });
+    c.addEventListener('pointerdown', (e) => {
+      c.setPointerCapture(e.pointerId);
+      this.gestures.down(e.pointerId, pt(e), performance.now());
+    });
+    c.addEventListener('pointermove', (e) => this.gestures.move(e.pointerId, pt(e), performance.now()));
+    c.addEventListener('pointerup', (e) => this.gestures.up(e.pointerId, performance.now()));
+    c.addEventListener('pointercancel', (e) => this.gestures.cancel(e.pointerId));
+    c.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        this.camera.zoomAt(Math.exp(-e.deltaY * 0.0015), pt(e));
+        this.syncFollowOffset();
+      },
+      { passive: false },
+    );
+    c.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      this.openDetails(pt(e));
+    });
+    window.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement) return;
+      if (e.key === ' ') this.setSpeed(this.clock.speed === 0 ? 1 : 0);
+      else if (e.key >= '1' && e.key <= '4') this.setSpeed([1, 2, 5, 10][Number(e.key) - 1]!);
+      else if (e.key === 'm' || e.key === 'M') this.demoMeteor();
+      else if (e.key === 's' || e.key === 'S') this.save();
+      else if (e.key === 'l' || e.key === 'L') this.load();
+      else if (e.key === 'Escape') this.closeDetails();
+    });
+  }
+
+  onGesture(a: GestureAction): void {
+    switch (a.type) {
+      case 'pan':
+        this.camera.pan(a.dx, a.dy);
+        this.syncFollowOffset();
+        return;
+      case 'pinch':
+        this.camera.pan(a.dx, a.dy);
+        this.camera.zoomAt(a.factor, a.center);
+        this.syncFollowOffset();
+        return;
+      case 'longPress':
+        this.openDetails(a.at);
+        return;
+      case 'tap': {
+        const p = this.pickAt(a.at);
+        if (p?.kind === 'unit') {
+          this.selectedUnit = p.unitId;
+          this.openDetails(a.at);
+        } else if (p) {
+          this.selection = p;
+        } else {
+          this.closeDetails();
+        }
+        return;
+      }
+      case 'doubleTap': {
+        const p = this.pickAt(a.at);
+        if (p && p.kind !== 'unit') {
+          this.followId = p.bodyId;
+          this.followOff = { x: 0, y: 0 };
+          const vis = layoutSystem(this.state, renderTime(this.state, this.clock.alpha)).get(p.bodyId)!;
+          this.camera.focus(vis, (Math.min(this.camera.width, this.camera.height) * 0.3) / vis.r);
+        } else {
+          this.followId = null;
+        }
+        return;
+      }
+    }
+  }
+
+  pickAt(at: { x: number; y: number }): PickResult {
+    return pick(this.state, this.camera, layoutSystem(this.state, renderTime(this.state, this.clock.alpha)), at);
+  }
+
+  // ---------------------------------------------------------------- details panel
+  openDetails(at: { x: number; y: number }): void {
+    const p = this.pickAt(at);
+    this.selection = p;
+    if (!p) return this.closeDetails();
+    this.details.replaceChildren();
+    const h = (tag: string, text: string, cls?: string) => {
+      const el = document.createElement(tag);
+      el.textContent = text;
+      if (cls) el.className = cls;
+      this.details.appendChild(el);
+      return el;
+    };
+    const btn = (label: string, fn: () => void) => {
+      const b = document.createElement('button');
+      b.textContent = label;
+      b.addEventListener('click', () => {
+        fn();
+        this.closeDetails();
+      });
+      this.details.appendChild(b);
+    };
+    const close = document.createElement('button');
+    close.textContent = '✕';
+    close.className = 'close';
+    close.setAttribute('aria-label', 'Kapat');
+    close.addEventListener('click', () => this.closeDetails());
+    this.details.appendChild(close);
+    const s = this.state;
+    if (p.kind === 'unit') {
+      const u = s.units.find((x) => x.id === p.unitId)!;
+      const owner = s.states.find((x) => x.id === u.owner)!;
+      this.selectedUnit = u.id;
+      h('h3', `Birim #${u.id} (${({ ground: 'kara', aircraft: 'hava', satellite: 'uydu' } as const)[u.kind]})`);
+      h('p', `Sahip: ${owner.name} · Katman: ${u.layer} · İrtifa: ${u.altitudeKm} km`);
+      h('p', `Durum: ${u.status}${u.stallReason ? ` — ${u.stallReason}` : ''}`);
+      if (u.owner === this.player && u.kind !== 'satellite') h('p', 'Seçildi. Hedef sektörü uzun basarak seçin ve "Seçili birimi buraya gönder" düğmesine dokunun.', 'hint');
+    } else {
+      const b = s.bodies.find((x) => x.id === p.bodyId)!;
+      h('h3', `${b.name} (${b.kind})`);
+      h('p', `Yarıçap ${b.radiusKm.toLocaleString('tr-TR')} km · Dönüş ${(b.rotationPeriodS / 3600).toFixed(1)} sa · Atmosfer ${b.atmosphereKm} km · Krater ${b.craters.length}`);
+      if (p.kind === 'sector') {
+        const sec = b.sectors[p.index]!;
+        const owner = s.states.find((x) => x.id === sec.owner);
+        h('h4', `Sektör ${sec.index} — ${isOcean(b, sec) ? 'okyanus' : b.surfaceKind === 'gas' ? 'gaz' : 'kara'}`);
+        h('p', `Sahip: ${owner?.name ?? 'yok'} · Yükselti ${sec.elevationM} m · Nüfus ${sec.population.toLocaleString('tr-TR')} · Hasar ‰${sec.damage}`);
+        const blds = Object.entries(sec.buildings).map(([k, v]) => `${BUILDING_STYLE[k as keyof typeof BUILDING_STYLE].label} ×${v}`);
+        h('p', `Binalar: ${blds.length ? blds.join(', ') : '—'}`);
+        const surf = RESOURCES.filter((r) => sec.surface[r]).map((r) => `${r} ${sec.surface[r]} t`);
+        h('p', `Yüzey yatakları: ${surf.length ? surf.join(', ') : '—'}`);
+        h('p', sec.owner === this.player ? `Gömülü yatak derinliği: ${sec.undergroundDepthM} m (içerik keşif gerektirir, F3-03)` : 'Gömülü yataklar: bilinmiyor');
+        const craters = b.craters.filter((c) => Math.floor((((c.angle % 1) + 1) % 1) * b.sectors.length) === sec.index);
+        if (craters.length) h('p', `Kraterler: ${craters.map((c) => `r=${c.radiusKm.toFixed(2)} km, d=${c.depthM} m`).join('; ')}`);
+        if (sec.owner === this.player && !isOcean(b, sec) && b.surfaceKind === 'rocky') {
+          btn('Çiftlik inşa et (50 t silikat)', () => this.submit({ issuer: this.player, cmd: { type: 'build', bodyId: b.id, sector: sec.index, building: 'farm' } }));
+          btn('Konut inşa et (80 t silikat)', () => this.submit({ issuer: this.player, cmd: { type: 'build', bodyId: b.id, sector: sec.index, building: 'housing' } }));
+          const avail = sec.surface.silicate ?? 0;
+          if (avail > 0) btn(`Silikat çıkar (${Math.min(100, avail)} t)`, () => this.submit({ issuer: this.player, cmd: { type: 'extract', bodyId: b.id, sector: sec.index, resource: 'silicate', amount: Math.min(100, avail) } }));
+        }
+        const su = this.selectedUnit !== null ? s.units.find((u) => u.id === this.selectedUnit && u.owner === this.player && u.bodyId === b.id && u.kind !== 'satellite') : undefined;
+        if (su) btn(`Seçili birimi (#${su.id}) buraya gönder`, () => this.submit({ issuer: this.player, cmd: { type: 'moveUnit', unitId: su.id, targetAngle: (sec.index + 0.5) / b.sectors.length } }));
+        if (b.kind !== 'star') btn('Buraya meteor gönder (demo)', () => this.demoMeteor(b.id, (sec.index + 0.5) / b.sectors.length));
+      }
+    }
+    this.details.classList.remove('hidden');
+  }
+
+  closeDetails(): void {
+    this.details.classList.add('hidden');
+  }
+
+  demoMeteor(bodyId: Id = this.state.homeBodyId, angle?: number): void {
+    const body = this.state.bodies.find((b) => b.id === bodyId)!;
+    const target = angle ?? (body.sectors.findIndex((x) => x.owner === this.player) + 0.5) / body.sectors.length;
+    const spec = strikeSpec(this.state, bodyId, target, { massT: 2e10, speedKmS: 20, type: this.state.tick % 2 ? 'iron' : 'stony' });
+    this.submit({ issuer: 'host', cmd: { type: 'spawnMeteor', ...spec } });
+    this.toast(`Demo meteoru yolda: ${body.name}, ~20 tick sonra çarpacak`);
+  }
+
+  save(): void {
+    writeSlot('quick', createSave(this.state, this.session.log));
+    this.toast(`Kaydedildi (tick ${this.state.tick})`);
+  }
+
+  load(): void {
+    const text = readSlot('quick');
+    if (!text) return this.toast('Kayıt bulunamadı');
+    try {
+      const { state, log } = loadSave(text);
+      this.session = new Session(state, log);
+      this.toast(`Yüklendi (tick ${state.tick})`);
+    } catch (err) {
+      this.toast(`Yükleme hatası: ${(err as Error).message}`);
+    }
+  }
+
+  // ---------------------------------------------------------------- HUD
+  private buildHud(): void {
+    this.hud.innerHTML = '';
+    const info = document.createElement('div');
+    info.id = 'hud-info';
+    info.className = 'hud-info';
+    this.hud.appendChild(info);
+    const speeds = document.createElement('div');
+    speeds.className = 'hud-group';
+    for (const s of SPEEDS) {
+      const b = document.createElement('button');
+      b.textContent = SPEED_LABEL[s];
+      b.dataset.speed = String(s);
+      b.setAttribute('aria-label', s === 0 ? 'Duraklat' : `Hız ${s}x`);
+      b.addEventListener('click', () => this.setSpeed(s));
+      speeds.appendChild(b);
+    }
+    this.hud.appendChild(speeds);
+    const tools = document.createElement('div');
+    tools.className = 'hud-group';
+    const tool = (label: string, aria: string, fn: () => void) => {
+      const b = document.createElement('button');
+      b.textContent = label;
+      b.setAttribute('aria-label', aria);
+      b.addEventListener('click', fn);
+      tools.appendChild(b);
+    };
+    tool('⌂', 'Ana gezegene odaklan', () => {
+      this.followId = this.state.homeBodyId;
+      this.followOff = { x: 0, y: 0 };
+      const vis = layoutSystem(this.state, renderTime(this.state, this.clock.alpha)).get(this.followId)!;
+      this.camera.focus(vis, (Math.min(this.camera.width, this.camera.height) * 0.3) / vis.r);
+    });
+    tool('☉', 'Sistemi göster', () => {
+      this.followId = null;
+      this.camera.focus({ x: 0, y: 0 }, Math.min(this.camera.width, this.camera.height) / 900);
+    });
+    tool('☄', 'Demo meteoru gönder', () => this.demoMeteor());
+    tool('💾', 'Kaydet', () => this.save());
+    tool('📂', 'Yükle', () => this.load());
+    tool('⏱', 'Performans panelini aç/kapat', () => this.perfEl.classList.toggle('hidden'));
+    this.hud.appendChild(tools);
+  }
+
+  private updateHud(): void {
+    const s = this.state;
+    const t = s.tick * TICK_SECONDS;
+    const day = Math.floor(t / 86400) + 1;
+    const hh = String(Math.floor((t % 86400) / 3600)).padStart(2, '0');
+    const mm = String(Math.floor((t % 3600) / 60)).padStart(2, '0');
+    const me = s.states.find((x) => x.id === this.player)!;
+    const home = s.bodies.find((b) => b.id === s.homeBodyId)!;
+    const pop = home.sectors.filter((x) => x.owner === me.id).reduce((a, x) => a + x.population, 0);
+    const info = document.getElementById('hud-info')!;
+    info.textContent = `${me.name} · Gün ${day} ${hh}:${mm} · Tick ${s.tick} · Nüfus ${pop.toLocaleString('tr-TR')} · Silikat ${me.stock.silicate ?? 0} t · Demir ${me.stock.iron ?? 0} t · Meteor ${s.meteors.length}`;
+    for (const b of this.hud.querySelectorAll<HTMLButtonElement>('button[data-speed]')) b.classList.toggle('active', Number(b.dataset.speed) === this.clock.speed);
+    const r = this.perf.report();
+    this.perfEl.textContent = `FPS ${r.fps.toFixed(0)} · kare ${r.frameMs.mean.toFixed(1)}/${r.frameMs.p95.toFixed(1)} ms (ort/p95) · çizim ${r.renderMs.mean.toFixed(2)} ms · tick ${r.tickMs.mean.toFixed(3)} ms · düşen tick ${this.clock.droppedTicks}`;
+  }
+}

@@ -7,9 +7,9 @@
 import { addRes } from './commands';
 import { AIRBURST_DAMAGE, AIRBURST_MAX_ENERGY_J, CRATER_K, EFFECT_RADIUS_FACTOR, METEOR_TYPES, RETAINED_PERMILLE, SECONDS_PER_DAY, METEOR_MAX_AGE_TICKS, SYSTEM_BOUNDARY_KM, TICK_SECONDS, craterDepthKm, type MeteorType } from './constants';
 import { sectorOf, worldToSurface } from './coords';
-import { TAU, atan2Turns, cbrt, cosTurns, sinTurns, turnDiff } from './dmath';
+import { TAU, atan2Turns, cbrt, cosTurns, sinTurns, turnDiff, wrapTurns } from './dmath';
 import type { TickEvent } from './events';
-import { bodyPositions, timeAt, type Vec2 } from './orbit';
+import { bodyPositions, rotationAt, timeAt, type Vec2 } from './orbit';
 import { nextFloat, nextRange } from './rng';
 import { RESOURCES, type Body, type BuildingMap, type BuildingType, type GameState, type ImpactKind, type ImpactRecord, type Meteor, type ResourceMap } from './types';
 
@@ -309,4 +309,16 @@ export function spawnRandomMeteors(state: GameState, events: TickEvent[]): void 
   const id = state.nextId++;
   state.meteors.push({ id, spawnTick: state.tick, ...spec });
   events.push({ type: 'meteorSpawned', meteorId: id });
+}
+
+/**
+ * Scenario helper: spawn command parameters for a head-on meteor that strikes
+ * `bodyId` at surface angle `surfaceAngle` (used by the demo UI and tests).
+ */
+export function strikeSpec(state: GameState, bodyId: number, surfaceAngle: number, o: { massT: number; speedKmS: number; distanceKm?: number; type: MeteorType }) {
+  const body = state.bodies.find((b) => b.id === bodyId)!;
+  const dist = o.distanceKm ?? body.radiusKm + o.speedKmS * TICK_SECONDS * 20;
+  const tHit = timeAt(state.tick) + (dist - body.radiusKm) / o.speedKmS;
+  const approach = wrapTurns(surfaceAngle + rotationAt(body, tHit));
+  return aimedMeteor(state, bodyId, { distanceKm: dist, speedKmS: o.speedKmS, approach, offsetKm: 0, massT: o.massT, type: o.type });
 }

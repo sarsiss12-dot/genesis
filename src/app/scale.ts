@@ -1,0 +1,136 @@
+/**
+ * Visual scale (REQ-F07): maps physical quantities to view units. This is a
+ * deliberately non-physical, compressed layout so that a whole star system and
+ * individual sectors can both be shown. It reads simulation state only.
+ */
+import { orbitAngleAt, rotationAt } from '../sim/orbit';
+import { AU_KM } from '../sim/worldgen';
+import type { Body, GameState, Id, Layer, Unit } from '../sim/types';
+import { TICK_SECONDS } from '../sim/constants';
+
+export interface VisualBody {
+  id: Id;
+  x: number;
+  y: number;
+  /** Visual radius in view units. */
+  r: number;
+  /** Body rotation (turns) at render time. */
+  rotation: number;
+}
+
+export function visualRadius(b: Body): number {
+  switch (b.kind) {
+    case 'star':
+      return 18 + 8 * Math.min(2, b.radiusKm / 696000);
+    case 'planet':
+      return b.surfaceKind === 'gas' ? 12 + 8 * Math.min(1, b.radiusKm / 70000) : Math.min(14, Math.max(5, 5 + 5 * (b.radiusKm / 6371)));
+    case 'moon':
+      return 2.5 + 2 * Math.min(1, b.radiusKm / 1800);
+    case 'asteroid':
+      return 1.6;
+  }
+}
+
+/** Compressed distance of a barycentric orbit. */
+export function systemDistance(radiusKm: number): number {
+  return 160 * Math.sqrt(radiusKm / AU_KM);
+}
+
+/** Render time in game seconds for tick + interpolation fraction. */
+export function renderTime(state: Pick<GameState, 'tick'>, alpha: number): number {
+  return (state.tick + alpha) * TICK_SECONDS;
+}
+
+export function layoutSystem(state: GameState, t: number): Map<Id, VisualBody> {
+  const out = new Map<Id, VisualBody>();
+  // Rank moons by orbital radius among siblings for evenly spaced visual orbits.
+  const rank = new Map<Id, number>();
+  const byParent = new Map<Id, Body[]>();
+  for (const b of state.bodies) {
+    const pid = b.orbit?.parentId;
+    if (pid != null) byParent.set(pid, [...(byParent.get(pid) ?? []), b]);
+  }
+  for (const list of byParent.values()) [...list].sort((a, c) => a.orbit!.radiusKm - c.orbit!.radiusKm).forEach((b, i) => rank.set(b.id, i));
+
+  for (const b of state.bodies) {
+    const r = visualRadius(b);
+    const rotation = rotationAt(b, t);
+    if (!b.orbit) {
+      out.set(b.id, { id: b.id, x: 0, y: 0, r, rotation });
+      continue;
+    }
+    const a = orbitAngleAt(b, t) * 2 * Math.PI;
+    let px = 0;
+    let py = 0;
+    let dist: number;
+    if (b.orbit.parentId === null) {
+      dist = b.kind === 'star' && b.orbit.radiusKm < AU_KM ? 34 : systemDistance(b.orbit.radiusKm);
+    } else {
+      const parent = out.get(b.orbit.parentId)!;
+      px = parent.x;
+      py = parent.y;
+      dist = visualOrbitDistance(parent.r, rank.get(b.id) ?? 0);
+    }
+    out.set(b.id, { id: b.id, x: px + dist * Math.cos(a), y: py + dist * Math.sin(a), r, rotation });
+  }
+  return out;
+}
+
+export function visualOrbitDistance(parentR: number, rank: number): number {
+  return parentR * 2.6 + 9 * (rank + 1);
+}
+
+/** Visual radius (from body centre, view units) of a layer at a given altitude. */
+export function layerVisualRadius(body: Body, vis: VisualBody, layer: Layer, altitudeKm: number): number {
+  switch (layer) {
+    case 'underground':
+      return vis.r * 0.9;
+    case 'ocean':
+    case 'surface':
+      return vis.r;
+    case 'upper':
+      return vis.r * 1.04;
+    case 'atmosphere':
+      return vis.r * (1.04 + 0.12 * Math.min(1, altitudeKm / Math.max(1, body.atmosphereKm)));
+    case 'orbit':
+      return vis.r * (1.3 + 0.4 * Math.min(1, altitudeKm / (body.radiusKm * 2)));
+  }
+}
+
+/** Visual outer radius of the atmosphere band. */
+export function atmosphereVisualRadius(body: Body, vis: VisualBody): number {
+  return body.atmosphereKm > 0 ? vis.r * 1.16 : vis.r;
+}
+
+/**
+ * Meteor position in view units: placed relative to the physically nearest
+ * body with a compressed distance (visual scale only).
+ */
+export function meteorView(state: GameState, layout: Map<Id, VisualBody>, pos: Map<Id, { x: number; y: number }>, m: { x: number; y: number }): { x: number; y: number } {
+  let best: Body | null = null;
+  let bestD = Infinity;
+  for (const b of state.bodies) {
+    const p = pos.get(b.id)!;
+    const d = Math.hypot(m.x - p.x, m.y - p.y) / b.radiusKm;
+    if (d < bestD) {
+      bestD = d;
+      best = b;
+    }
+  }
+  if (!best) return { x: 0, y: 0 };
+  const p = pos.get(best.id)!;
+  const vis = layout.get(best.id)!;
+  const dx = m.x - p.x;
+  const dy = m.y - p.y;
+  const dKm = Math.hypot(dx, dy) || 1;
+  const rel = dKm / best.radiusKm;
+  const vd = vis.r * (rel <= 1 ? rel : Math.pow(rel, 0.35));
+  return { x: vis.x + (dx / dKm) * vd, y: vis.y + (dy / dKm) * vd };
+}
+
+/** View position of a unit (surface units sit on the rim, others on their ring). */
+export function unitViewPosition(body: Body, vis: VisualBody, u: Pick<Unit, 'layer' | 'angle' | 'altitudeKm' | 'kind'>): { x: number; y: number } {
+  const worldAngle = (u.layer === 'orbit' ? u.angle : u.angle + vis.rotation) * 2 * Math.PI;
+  const rr = layerVisualRadius(body, vis, u.layer, u.altitudeKm) * (u.kind === 'ground' ? 1.06 : 1);
+  return { x: vis.x + rr * Math.cos(worldAngle), y: vis.y + rr * Math.sin(worldAngle) };
+}

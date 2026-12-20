@@ -6,6 +6,7 @@ Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
 ### Eklendi
 - F0-02: TypeScript 6.0.3 / Vite 8.4.4 / Vitest 5.1.2 / ESLint 10.17 projesi; deterministik olmayan API'leri simülasyonda yasaklayan lint kuralları; PWA kabuğu (manifest, service worker, ikonlar); README; belge senkronizasyon testi.
+- F0-06: Canvas 2D renderer (dönen kutupsal yüzey, küresel gölgelendirme, sahiplik halkası, kraterler, gruplanmış bina simgeleri, kara/hava/uydu birimleri, meteor izleri, çarpma parlamaları), görsel ölçek eşlemesi, kamera (takip, çapalı yakınlaştırma), DOM'dan bağımsız jest tanıyıcı (kaydırma, iki parmakla yakınlaştırma, uzun basma, dokunma, çift dokunma), seçim (pick), HUD (hız/duraklatma, kaydet/yükle, demo meteoru), ayrıntı/bağlam paneli ve komut düğmeleri, Playwright UI e2e betiği.
 - F0-08: `src/net`: protokol v1, yetkili `Host` (issuer bağlama, erken ve uygulama anı doğrulaması, hız izin politikası, izleyiciye göre filtrelenmiş ve hash'li snapshot'lar), `Client` (eski ve bozuk snapshot'ları atma), gecikme ve jitter destekli olay güdümlü `LoopbackNetwork`.
 - F0-07: süpürülmüş meteor çarpışması (stabil kök + Newton inceltmesi), çarpma/airburst/emilme/yıldız türleri, çadır fonksiyonlu yerel hasar, kalıcı kraterler, kütle korunumlu birikinti defteri, gömülü yatakların açığa çıkması, tek seferlik uygulama koruması, tohumlu rastgele meteor üreticisi, `aimedMeteor` yardımcısı.
 - F0-05: koordinat modeli testleri (sarma, dönen yüzey, katman çerçeveleri, irtifa bantları, 1/2/3 yıldızlı yörüngeler).
