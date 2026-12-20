@@ -35,7 +35,7 @@ function recordingCtx(): { ctx: CanvasRenderingContext2D; trace: string[] } {
 
 const fakeCanvas = (w: number, h: number) => ({ width: w, height: h, getContext: () => recordingCtx().ctx }) as unknown as HTMLCanvasElement;
 
-const sp = (over: Partial<SpeciesDesign> & { anatomy?: Partial<SpeciesDesign['anatomy']> }): SpeciesDesign => ({ ...DEFAULT_SPECIES, ...over, anatomy: { ...DEFAULT_SPECIES.anatomy, ...(over.anatomy ?? {}) } });
+const sp = (over: Omit<Partial<SpeciesDesign>, 'anatomy'> & { anatomy?: Partial<SpeciesDesign['anatomy']> }): SpeciesDesign => ({ ...DEFAULT_SPECIES, ...over, anatomy: { ...DEFAULT_SPECIES.anatomy, ...(over.anatomy ?? {}) } });
 
 function draw(L: CreatureLook, yaw = 0.4, motion: Motion = 'idle', phase = 0.5, lod: 'full' | 'simple' = 'full') {
   const { ctx, trace } = recordingCtx();

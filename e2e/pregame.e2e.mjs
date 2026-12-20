@@ -16,19 +16,40 @@ async function layout(page) {
     const overlap = (a, b) => a && b && a.x < b.r - 0.5 && b.x < a.r - 0.5 && a.y < b.b - 0.5 && b.y < a.b - 0.5;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const parts = { head: r('.pg-head'), editor: r('.pg-editor'), side: r('.pg-side'), preview: r('.pg-preview'), summary: r('.pg-summary'), start: r('[data-role="start"]') };
+    const parts = { head: r('.pg-head'), editor: r('.pg-editor'), stage: r('.pg-stage'), side: r('.pg-side'), preview: r('.pg-preview'), summary: r('.pg-summary'), start: r('[data-role="start"]') };
     const inside = Object.values(parts).every((p) => p && p.x >= -0.5 && p.y >= -0.5 && p.r <= vw + 0.5 && p.b <= vh + 0.5);
     const overlaps = [
       ['head', 'editor'],
       ['head', 'side'],
       ['editor', 'side'],
+      ['editor', 'stage'],
+      ['stage', 'side'],
       ['preview', 'summary'],
       ['summary', 'start'],
     ].filter(([a, b]) => overlap(parts[a], parts[b]));
     const buttons = [...document.querySelectorAll('#pregame button:not([disabled])')].filter((b) => b.offsetParent).map((b) => b.getBoundingClientRect());
     const minBtn = Math.min(...buttons.map((b) => Math.min(b.width, b.height)));
     const hScroll = document.documentElement.scrollWidth > vw + 1 || document.querySelector('.pg-editor').scrollWidth > document.querySelector('.pg-editor').clientWidth + 1;
-    return { vw, vh, inside, overlaps: overlaps.map((o) => o.join('/')), minBtn, hScroll, parts };
+    const stageLargest = parts.stage.w >= parts.editor.w && parts.stage.w >= parts.side.w;
+    return { vw, vh, inside, stageLargest, overlaps: overlaps.map((o) => o.join('/')), minBtn, hScroll, parts };
+  });
+}
+
+/** First entry shows the main menu; "Yeni Oyun" opens the species designer. */
+async function enterPregame(page) {
+  await page.waitForSelector('#menu [data-role="new"]');
+  await page.click('#menu [data-role="new"]');
+  await page.waitForSelector('#pregame [data-role="habitability"]');
+}
+
+/** A cheap fingerprint of the live creature canvas. */
+function creatureHash(page) {
+  return page.evaluate(() => {
+    const c = document.querySelector('#pregame [data-role="creature"]');
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let h = 0;
+    for (let i = 0; i < d.length; i += 97) h = (h * 31 + d[i]) | 0;
+    return h;
   });
 }
 
@@ -44,21 +65,61 @@ export async function runPregame(browser, baseUrl, outDir, check) {
     page.on('pageerror', (e) => errors.push(String(e)));
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     await page.goto(baseUrl);
-    await page.waitForSelector('#pregame [data-role="habitability"]');
+    // --- Main menu (F2.1-07): shown on a normal first entry; unavailable items say why.
+    const menu = await page.evaluate(() => {
+      const q = (r) => document.querySelector(`#menu [data-role="${r}"]`);
+      return {
+        shown: !!q('new') && !document.getElementById('menu').classList.contains('hidden'),
+        game: window.__genesis !== undefined,
+        cont: q('continue')?.disabled === true && /kayıt/i.test(q('continue')?.textContent ?? ''),
+        mp: q('multiplayer')?.disabled === true && /henüz mevcut değil/.test(q('multiplayer')?.textContent ?? ''),
+        fs: !!q('fullscreen'),
+        overflow: document.documentElement.scrollWidth > window.innerWidth + 1 || document.documentElement.scrollHeight > window.innerHeight + 1,
+      };
+    });
+    check(`menu (${name}): first entry shows the main menu (no game yet); Devam Et/Çok Oyunculu disabled with a reason; fullscreen button; no overflow`, menu.shown && !menu.game && menu.cont && menu.mp && menu.fs && !menu.overflow, JSON.stringify(menu));
+    if (name !== 'desktop') await page.screenshot({ path: `${outDir}/menu-${name}.png` });
+    await page.click('#menu [data-role="settings"]');
+    const settingsOpen = await page.locator('#menu [data-role="settings-panel"]').isVisible();
+    await page.click('#menu [data-role="settings"]');
+    await enterPregame(page);
     let ok = true;
     let detail = [];
     for (const tab of ['bio', 'anatomy', 'traits', 'world']) {
       await page.click(`#pregame [data-tab="${tab}"]`);
       await page.waitForTimeout(150);
       const l = await layout(page);
-      const good = l.inside && l.overlaps.length === 0 && !l.hScroll && l.minBtn >= 36;
-      if (!good) detail.push(`${tab}: ${JSON.stringify({ inside: l.inside, overlaps: l.overlaps, hScroll: l.hScroll, minBtn: l.minBtn })}`);
+      const good = l.inside && l.overlaps.length === 0 && !l.hScroll && l.minBtn >= 36 && l.stageLargest;
+      if (!good) detail.push(`${tab}: ${JSON.stringify({ inside: l.inside, overlaps: l.overlaps, hScroll: l.hScroll, minBtn: l.minBtn, stageLargest: l.stageLargest })}`);
       ok &&= good;
       if (name !== 'desktop') await page.screenshot({ path: `${outDir}/pregame-${name}-${tab}.png` });
     }
-    check(`pregame (${name}): landscape layout fits, no overlaps, no horizontal scroll, targets >= 36 px on every tab`, ok, detail.join(' | ') || `${(await layout(page)).vw}x${(await layout(page)).vh}`);
+    check(`pregame (${name}): three columns, creature stage widest, layout fits, no overlaps, no horizontal scroll, targets >= 36 px on every tab`, ok, detail.join(' | ') || `${(await layout(page)).vw}x${(await layout(page)).vh}`);
     check(`pregame (${name}): game does not start before "Başlat"`, await page.evaluate(() => window.__genesis === undefined));
     if (name === 'desktop') {
+      check(`menu (${name}): settings panel opens from the menu`, settingsOpen);
+      // Live creature: anatomy edits redraw it; rotation changes the view; back keeps the design.
+      await page.click('#pregame [data-tab="anatomy"]');
+      const h0 = await creatureHash(page);
+      const legs = await page.evaluate(() => window.__genesisPregame.design.anatomy.legs);
+      const other = page.locator('#pregame [aria-label="Bacak"] button:not(.active):not([disabled])').first();
+      await other.click();
+      await page.waitForTimeout(200);
+      const h1 = await creatureHash(page);
+      const legs1 = await page.evaluate(() => window.__genesisPregame.design.anatomy.legs);
+      await page.click('#pregame [data-role="rotate-right"]');
+      await page.waitForTimeout(200);
+      const h2 = await creatureHash(page);
+      check(`pregame (${name}): live creature redraws on an anatomy change (legs ${legs}→${legs1}) and on rotation`, legs1 !== legs && h1 !== h0 && h2 !== h1);
+      await page.click('#pregame [data-role="undo"]');
+      const undone = await page.evaluate(() => window.__genesisPregame.design.anatomy.legs);
+      await page.click('#pregame [data-tab="bio"]');
+      await page.fill('#pregame [aria-label="Tür adı"]', 'Geri Dönen');
+      await page.click('#pregame [data-role="back"]');
+      const back = await page.evaluate(() => !document.getElementById('menu').classList.contains('hidden') && document.getElementById('pregame').classList.contains('hidden'));
+      await page.click('#menu [data-role="new"]');
+      const kept = await page.evaluate(() => window.__genesisPregame.design.name);
+      check(`pregame (${name}): "Önceki" undoes the last edit; "‹ Menü" returns to the menu and back keeps the design`, undone === legs && back && kept === 'Geri Dönen', `${undone}/${legs} ${back} ${kept}`);
       check(`pregame (${name}): no page errors`, errors.length === 0, errors.join(' | '));
       await ctx.close();
       continue;
@@ -71,7 +132,7 @@ export async function runPregame(browser, baseUrl, outDir, check) {
     const notice = await page.locator('#pregame [data-role="notice"]').innerText().catch(() => '');
     const water = page.locator('#pregame [aria-label="Çözücü (yaşam sıvısı)"] [data-id="water"]');
     check(`pregame (${name}): silicon disables water and switches the solvent with an explanation`, (await water.isDisabled()) && /Çözücü/.test(notice), notice);
-    const spinText = await page.locator('#pregame [data-role="spin"]').innerText();
+    const spinText = await page.locator('#pregame [data-role="spin"]').textContent();
     check(`pregame (${name}): summary explains the spin direction`, /saat yönü/.test(spinText) && /tohum/.test(spinText), spinText.slice(0, 60));
 
     // --- Traits: budget is enforced in the UI; conflicting traits are disabled.
@@ -92,7 +153,7 @@ export async function runPregame(browser, baseUrl, outDir, check) {
     await page.click('#pregame [data-role="template-save"]');
     await page.evaluate(() => localStorage.setItem('genesis.species.Bozuk', '{"format":"genesis-species","version":1,"design":{"name":"x"}}'));
     await page.reload();
-    await page.waitForSelector('#pregame [data-role="habitability"]');
+    await enterPregame(page);
     await page.click('#pregame [data-tab="world"]');
     await page.click('#pregame [data-role="template-load"][data-name="Bozuk"]');
     await page.waitForTimeout(150);

@@ -3,6 +3,7 @@ import type { WorldConfig } from '../sim/types';
 import { Game } from './game';
 import { layoutSystem, renderTime } from './scale';
 import { Pregame } from './pregame';
+import { MainMenu } from './menu';
 import { readSlot } from '../persist/storage';
 
 const params = new URLSearchParams(location.search);
@@ -68,16 +69,42 @@ function startGame(config: WorldConfig, loadQuick = false): void {
   }
 }
 
-if (params.has('seed')) startGame(config);
-else {
-  const pg = new Pregame(document.body, {
-    base: config,
-    store: localStorage,
-    onStart: (cfg) => startGame(cfg),
-    ...(readSlot('quick') ? { onLoadSave: () => startGame(config, true) } : {}),
+/**
+ * Normal first entry: the main menu (F2.1-07). "Yeni Oyun" opens the pregame
+ * creator (kept while going back and forth, no data loss); "Devam Et" loads
+ * the quick save. Shared seed links (?seed=...) still start at once.
+ */
+function showMenu(): void {
+  let pg: Pregame | null = null;
+  const menu = new MainMenu(document.body, {
+    hasSave: readSlot('quick') !== null,
+    onNew: () => {
+      menu.hide();
+      if (pg) pg.show();
+      else {
+        pg = new Pregame(document.body, {
+          base: config,
+          store: localStorage,
+          onStart: (cfg) => {
+            menu.close();
+            startGame(cfg);
+          },
+          onBack: () => menu.show(),
+        });
+        (window as unknown as { __genesisPregame: unknown }).__genesisPregame = pg;
+      }
+    },
+    onContinue: () => {
+      menu.close();
+      pg?.close();
+      startGame(config, true);
+    },
   });
-  (window as unknown as { __genesisPregame: unknown }).__genesisPregame = pg;
+  (window as unknown as { __genesisMenu: unknown }).__genesisMenu = menu;
 }
+
+if (params.has('seed')) startGame(config);
+else showMenu();
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   navigator.serviceWorker.register('./sw.js').catch((err: unknown) => console.warn('SW registration failed', err));

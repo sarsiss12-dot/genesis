@@ -71,3 +71,22 @@ export const INSTALL_GUIDE =
   'Tam ekran bu tarayıcıda kullanılamıyor veya istek reddedildi; oyun normal pencerede çalışmaya devam ediyor. ' +
   'Adres çubuğu olmadan oynamak için tarayıcı menüsünden "Ana ekrana ekle" veya "Uygulamayı yükle" seçeneğiyle GENESIS\'i yükleyin ve ana ekrandaki simgeden açın. ' +
   'Yüklü uygulama yatay ve tam ekran açılır (manifest: display fullscreen, orientation landscape).';
+
+/** Toggle fullscreen on the whole document from a user gesture (DOM helper for menu/pregame). */
+export function toggleDocumentFullscreen(): Promise<FsResult> {
+  const doc = document as unknown as FsDocument;
+  const el = document.documentElement as unknown as FsElement;
+  const waitChange = () =>
+    new Promise<void>((res) => {
+      const done = () => {
+        clearTimeout(timer);
+        document.removeEventListener('fullscreenchange', done);
+        document.removeEventListener('fullscreenerror', done);
+        res();
+      };
+      const timer = setTimeout(done, 1500);
+      document.addEventListener('fullscreenchange', done);
+      document.addEventListener('fullscreenerror', done);
+    });
+  return toggleFullscreen(doc, el, waitChange);
+}

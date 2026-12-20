@@ -49,9 +49,9 @@ export const AUTO_QUALITY_SLOW_MS = 40;
 /** Frames averaged for that decision (after the first 60 frames). */
 export const AUTO_QUALITY_FRAMES = 120;
 
-const SETTINGS_KEY = 'genesis.view';
+export const SETTINGS_KEY = 'genesis.view';
 
-function loadSettings(): ViewSettings {
+export function loadSettings(): ViewSettings {
   const d: ViewSettings = { dprCap: 2, quality: 'high', sectorGrid: false, autoQuality: true };
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);

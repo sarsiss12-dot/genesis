@@ -59,14 +59,34 @@ import { deleteTemplate, listTemplates, loadTemplate, saveTemplate, type KeyValu
 import { knownEnv } from './planetArt';
 import { rasterize, starDistanceAu, terrainModel } from './terrain';
 import { climateText, spinLabel } from './game';
+import { creatureLook, defaultMotion, drawCreature, fitScale, type CreatureLook, type Motion } from './creature';
+import { isFullscreen, toggleDocumentFullscreen, INSTALL_GUIDE, type FsDocument } from './fullscreen';
 
 export type PregameTab = 'bio' | 'anatomy' | 'traits' | 'world';
 const TABS: readonly [PregameTab, string][] = [
   ['bio', 'Biyoloji'],
   ['anatomy', 'Anatomi'],
   ['traits', 'Özellikler'],
-  ['world', 'Dünya'],
+  ['world', 'Gezegen'],
 ];
+
+const MOTION_LABEL: Record<Motion, string> = { idle: 'Dur', walk: 'Yürü', swim: 'Yüz', fly: 'Uç' };
+
+/** Small symbolic card icons (SVG): chemistry lattice, solvent droplet, habitat scene. */
+const ICON: Record<string, string> = {
+  carbon: '<svg viewBox="0 0 32 32"><path d="M16 4 26 10v12L16 28 6 22V10z" fill="#3a3b40" stroke="#9c9a95"/><path d="M16 4v24M6 10l20 12M26 10 6 22" stroke="#6d6c68" stroke-width=".8"/></svg>',
+  silicon: '<svg viewBox="0 0 32 32"><path d="M10 26 13 8l4-4 3 6-2 16zM18 26l3-12 5 3-2 9z" fill="#c9d2dc" stroke="#f5f8ff" stroke-width=".7"/><path d="M13 8l4 18" stroke="#8a96a4" stroke-width=".7"/></svg>',
+  carbonSilicon: '<svg viewBox="0 0 32 32"><path d="M5 24 9 12l7-4 7 5 4 11z" fill="#4a4436" stroke="#c9a56a"/><path d="M12 22l3-9 4 3-1 6z" fill="#d6b06a"/></svg>',
+  boron: '<svg viewBox="0 0 32 32"><path d="M7 24 11 9l10-3 5 12-8 8z" fill="#7a3a32" stroke="#d59580"/><path d="M11 9l7 17M21 6l-3 20" stroke="#c07a68" stroke-width=".7"/></svg>',
+  water: '<svg viewBox="0 0 32 32"><path d="M16 4c5 8 8 12 8 16a8 8 0 0 1-16 0c0-4 3-8 8-16z" fill="#2f6f9a" stroke="#bfe6ff"/></svg>',
+  ammonia: '<svg viewBox="0 0 32 32"><circle cx="16" cy="18" r="9" fill="#5a6a86" stroke="#d6e2f2"/><circle cx="13" cy="15" r="2.5" fill="#e6eef8" opacity=".7"/></svg>',
+  methane: '<svg viewBox="0 0 32 32"><circle cx="11" cy="19" r="6" fill="#8a5a2a" stroke="#f0c28a"/><circle cx="21" cy="15" r="5" fill="#9a6a36" stroke="#f0c28a"/><circle cx="20" cy="24" r="3" fill="#7a4a22" stroke="#f0c28a"/></svg>',
+  formamide: '<svg viewBox="0 0 32 32"><path d="M16 5c4 7 6 10 6 13a6 6 0 0 1-12 0c0-3 2-6 6-13z" fill="#6a7a3a" stroke="#e8f0a0"/><path d="M6 27h20" stroke="#a8b870"/></svg>',
+  terrestrial: '<svg viewBox="0 0 32 32"><rect width="32" height="32" fill="#3a2c20"/><path d="M0 22 9 12l6 6 6-9 11 13v10H0z" fill="#9a6a3c"/><path d="M0 26h32v6H0z" fill="#6a4a2a"/></svg>',
+  aquatic: '<svg viewBox="0 0 32 32"><rect width="32" height="32" fill="#0d2a3a"/><path d="M0 10q4-3 8 0t8 0 8 0 8 0v22H0z" fill="#16506a"/><path d="M0 18q4-3 8 0t8 0 8 0 8 0" stroke="#5ab0d0" fill="none"/></svg>',
+  amphibious: '<svg viewBox="0 0 32 32"><rect width="32" height="32" fill="#1e2c22"/><path d="M0 20q8-6 16 0t16 0v12H0z" fill="#1d5a6a"/><path d="M0 16 8 9l8 7H0z" fill="#5a6a3a"/></svg>',
+  subterranean: '<svg viewBox="0 0 32 32"><rect width="32" height="32" fill="#141218"/><path d="M4 32V16q12-14 24 0v16h-6V18q-6-6-12 0v14z" fill="#3a3440"/><circle cx="16" cy="22" r="2" fill="#8ad0ff" opacity=".7"/></svg>',
+};
 
 export interface PregameOptions {
   /** World settings other than the pregame choices (stars, planets, meteors...). */
@@ -76,6 +96,8 @@ export interface PregameOptions {
   onStart: (config: WorldConfig) => void;
   /** Optional: continue the quick save instead (shown only when one exists). */
   onLoadSave?: () => void;
+  /** Optional: back to the main menu (the design is kept). */
+  onBack?: () => void;
 }
 
 interface Preview {
@@ -126,6 +148,18 @@ export class Pregame {
   private canvas!: HTMLCanvasElement;
   private startBtn!: HTMLButtonElement;
   private tabBtns = new Map<PregameTab, HTMLButtonElement>();
+  private stage!: HTMLCanvasElement;
+  private stageInfo!: HTMLElement;
+  private motionRow!: HTMLElement;
+  /** Creature preview state (presentation only). */
+  yaw = 0.55;
+  motion: Motion | null = null;
+  private look: CreatureLook | null = null;
+  private raf = 0;
+  private t0 = performance.now();
+  private reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+  /** Undo history of designs ("Önceki"). */
+  private history: SpeciesDesign[] = [];
 
   constructor(
     parent: HTMLElement,
@@ -140,6 +174,18 @@ export class Pregame {
     parent.appendChild(this.root);
     this.build();
     this.refresh(true);
+    this.animate();
+  }
+
+  show(): void {
+    this.root.classList.remove('hidden');
+    this.animate();
+  }
+
+  hide(): void {
+    this.root.classList.add('hidden');
+    cancelAnimationFrame(this.raf);
+    this.raf = 0;
   }
 
   config(): WorldConfig {
@@ -153,13 +199,28 @@ export class Pregame {
 
   close(): void {
     clearTimeout(this.timer);
+    cancelAnimationFrame(this.raf);
+    this.raf = 0;
     this.root.remove();
   }
 
   // ------------------------------------------------------------------ layout
   private build(): void {
     const head = el('header', 'pg-head');
-    head.appendChild(el('h2', '', 'GENESIS · Türünü ve ana gezegenini oluştur'));
+    if (this.opts.onBack) {
+      const back = button('‹ Menü', () => {
+        this.hide();
+        this.opts.onBack!();
+      });
+      back.className = 'pg-back';
+      back.dataset.role = 'back';
+      back.setAttribute('aria-label', 'Ana menüye dön (tasarım korunur)');
+      head.appendChild(back);
+    }
+    const title = el('h2', 'pg-title');
+    title.appendChild(el('span', 'pg-brand', 'GENESIS'));
+    title.appendChild(el('span', 'pg-sub', 'Irk Tasarımı'));
+    head.appendChild(title);
     const nav = el('nav', 'pg-tabs');
     nav.setAttribute('role', 'tablist');
     for (const [id, label] of TABS) {
@@ -170,11 +231,40 @@ export class Pregame {
       nav.appendChild(b);
     }
     head.appendChild(nav);
+    const fs = button('⛶', () => void this.fullscreen());
+    fs.className = 'pg-fs';
+    fs.dataset.role = 'fullscreen';
+    fs.setAttribute('aria-label', 'Tam ekran');
+    head.appendChild(fs);
     this.root.appendChild(head);
     const body = el('div', 'pg-body');
     this.editor = el('section', 'pg-editor');
     this.editor.setAttribute('role', 'tabpanel');
     body.appendChild(this.editor);
+    // Centre: the live creature (largest area), rotatable and animated.
+    const stageBox = el('section', 'pg-stage');
+    this.stage = document.createElement('canvas');
+    this.stage.className = 'pg-creature';
+    this.stage.dataset.role = 'creature';
+    this.stage.setAttribute('aria-label', 'Canlı önizlemesi (sürükleyerek döndürün)');
+    this.bindStage();
+    stageBox.appendChild(this.stage);
+    this.stageInfo = el('div', 'pg-stage-info');
+    this.stageInfo.dataset.role = 'creature-info';
+    stageBox.appendChild(this.stageInfo);
+    const ctl = el('div', 'pg-stage-ctl');
+    const rl = button('⟲', () => this.turn(-0.5));
+    rl.dataset.role = 'rotate-left';
+    rl.setAttribute('aria-label', 'Sola döndür');
+    const rr = button('⟳', () => this.turn(0.5));
+    rr.dataset.role = 'rotate-right';
+    rr.setAttribute('aria-label', 'Sağa döndür');
+    this.motionRow = el('div', 'pg-motions');
+    this.motionRow.setAttribute('role', 'group');
+    this.motionRow.setAttribute('aria-label', 'Hareket örneği');
+    ctl.append(rl, this.motionRow, rr);
+    stageBox.appendChild(ctl);
+    body.appendChild(stageBox);
     const side = el('aside', 'pg-side');
     this.canvas = document.createElement('canvas');
     this.canvas.className = 'pg-preview';
@@ -185,6 +275,44 @@ export class Pregame {
     this.summary.setAttribute('aria-live', 'polite');
     side.appendChild(this.summary);
     const actions = el('div', 'pg-actions');
+    const tplSave = button('Kaydet', () => {
+      try {
+        saveTemplate(this.opts.store, this.design.name, this.design);
+        this.notice = `Şablon kaydedildi: ${this.design.name.trim()}`;
+      } catch (e) {
+        this.notice = `Kaydedilemedi: ${(e as Error).message}`;
+      }
+      this.refresh();
+    });
+    tplSave.dataset.role = 'quick-save';
+    tplSave.title = 'Tasarımı tür adıyla şablon olarak kaydet (bu cihazda)';
+    const tplLoad = button('Yükle', () => {
+      this.setTab('world');
+      this.editor.querySelector('.pg-tpl')?.scrollIntoView({ block: 'nearest' });
+    });
+    tplLoad.dataset.role = 'quick-load';
+    tplLoad.title = 'Kayıtlı şablonlar (Gezegen sekmesi)';
+    const reset = button('Baştan', () => {
+      this.remember();
+      this.design = { ...structuredClone(DEFAULT_SPECIES), name: 'Öncüler' };
+      this.notice = 'Tasarım varsayılana döndü (Önceki ile geri alınabilir).';
+      this.refresh();
+    });
+    reset.dataset.role = 'reset';
+    const undo = button('Önceki', () => {
+      const prev = this.history.pop();
+      if (!prev) return;
+      this.design = prev;
+      this.notice = 'Son değişiklik geri alındı.';
+      this.refresh();
+    });
+    undo.dataset.role = 'undo';
+    this.undoBtn = undo;
+    const row1 = el('div', 'pg-act-row');
+    row1.append(tplSave, tplLoad);
+    const row2 = el('div', 'pg-act-row');
+    row2.append(reset, undo);
+    actions.append(row1, row2);
     if (this.opts.onLoadSave) {
       const load = button('📂 Kayıtlı oyun', () => {
         this.close();
@@ -193,13 +321,109 @@ export class Pregame {
       load.dataset.role = 'load-save';
       actions.appendChild(load);
     }
-    this.startBtn = button('Başlat ▶', () => this.start());
+    this.startBtn = button('Başlat', () => this.start());
     this.startBtn.dataset.role = 'start';
-    this.startBtn.className = 'primary';
+    this.startBtn.className = 'primary pg-start';
     actions.appendChild(this.startBtn);
     side.appendChild(actions);
     body.appendChild(side);
     this.root.appendChild(body);
+  }
+
+  private undoBtn: HTMLButtonElement | null = null;
+
+  private remember(): void {
+    this.history.push(structuredClone(this.design));
+    if (this.history.length > 40) this.history.shift();
+  }
+
+  private async fullscreen(): Promise<void> {
+    const res = await toggleDocumentFullscreen();
+    if (!res.ok) {
+      this.notice = INSTALL_GUIDE;
+      this.renderSummary();
+    }
+    this.root.querySelector('.pg-fs')?.setAttribute('aria-pressed', String(isFullscreen(document as unknown as FsDocument)));
+  }
+
+  // ------------------------------------------------------------------ creature stage
+  private bindStage(): void {
+    let drag: { x: number; yaw: number } | null = null;
+    this.stage.addEventListener('pointerdown', (e) => {
+      drag = { x: e.clientX, yaw: this.yaw };
+      this.stage.setPointerCapture(e.pointerId);
+    });
+    this.stage.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      this.yaw = drag.yaw + (e.clientX - drag.x) * 0.012;
+      if (this.reduce) this.drawCreature();
+    });
+    const end = () => (drag = null);
+    this.stage.addEventListener('pointerup', end);
+    this.stage.addEventListener('pointercancel', end);
+  }
+
+  turn(rad: number): void {
+    this.yaw += rad;
+    this.drawCreature();
+  }
+
+  setMotion(m: Motion): void {
+    this.motion = m;
+    this.renderMotions();
+    this.drawCreature();
+  }
+
+  private renderMotions(): void {
+    const L = this.look;
+    if (!L) return;
+    const cur = this.motion && L.motions.includes(this.motion) ? this.motion : defaultMotion(L);
+    this.motionRow.replaceChildren(
+      ...L.motions.map((m) => {
+        const b = button(MOTION_LABEL[m], () => this.setMotion(m));
+        b.dataset.id = m;
+        b.classList.toggle('active', m === cur);
+        b.setAttribute('aria-pressed', String(m === cur));
+        return b;
+      }),
+    );
+  }
+
+  private animate = (): void => {
+    if (!this.root.isConnected || this.root.classList.contains('hidden')) return;
+    this.drawCreature();
+    if (!this.reduce) this.raf = requestAnimationFrame(this.animate);
+  };
+
+  /** Draw the live creature (same look data as the in-game silhouettes). */
+  drawCreature(): void {
+    const c = this.stage;
+    const L = this.look;
+    if (!c || !L) return;
+    const dpr = Math.min(2, globalThis.devicePixelRatio || 1);
+    const W = Math.max(40, c.clientWidth);
+    const H = Math.max(40, c.clientHeight);
+    if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) {
+      c.width = Math.round(W * dpr);
+      c.height = Math.round(H * dpr);
+    }
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    // Backdrop by habitat: floor light, water column or cave.
+    const g = ctx.createRadialGradient(W / 2, H * 0.78, 4, W / 2, H * 0.7, Math.max(W, H) * 0.7);
+    const hab = L.habitat;
+    const tone = hab === 'aquatic' ? ['#123445', '#071219'] : hab === 'subterranean' ? ['#25212b', '#0b0a0d'] : hab === 'amphibious' ? ['#1f2d2a', '#0a0e0d'] : ['#2b2a2a', '#0d0d0e'];
+    g.addColorStop(0, tone[0]!);
+    g.addColorStop(1, tone[1]!);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    const t = this.reduce ? 0.6 : (performance.now() - this.t0) / 1000;
+    const motion = this.motion && L.motions.includes(this.motion) ? this.motion : defaultMotion(L);
+    const scale = fitScale(L, W * 0.86, H * 0.78);
+    const speed = motion === 'fly' ? 5.5 : motion === 'swim' ? 3 : motion === 'walk' ? 4.2 : 1.4;
+    drawCreature(ctx, L, { x: W / 2, y: H * 0.86, scale, yaw: this.yaw, motion, phase: t * speed });
   }
 
   setTab(t: PregameTab): void {
@@ -211,6 +435,7 @@ export class Pregame {
   private refresh(immediate = false): void {
     this.confirmHostile = false;
     this.renderEditor();
+    this.updateLook();
     clearTimeout(this.timer);
     if (immediate) this.updatePreview();
     else this.timer = setTimeout(() => this.updatePreview(), 120);
@@ -234,8 +459,21 @@ export class Pregame {
 
   private set(change: (d: SpeciesDesign) => void): void {
     this.notice = '';
+    this.remember();
     change(this.design);
     this.refresh();
+  }
+
+  /** Creature look for the current design (pigment uses the previewed home climate). */
+  private updateLook(): void {
+    const w = this.preview.world;
+    const home = w?.bodies.find((b) => b.id === w.homeBodyId);
+    this.look = creatureLook(this.design, home?.climate?.tempK ?? null);
+    const used = pointsUsed(this.design);
+    this.stageInfo.replaceChildren(el('strong', '', this.design.name || 'Adsız tür'), el('span', '', this.design.pointBudget ? `Puan ${used}/${POINT_BUDGET}` : `Puan ${used} (sınırsız)`));
+    this.renderMotions();
+    this.drawCreature();
+    if (this.undoBtn) this.undoBtn.disabled = this.history.length === 0;
   }
 
   // ------------------------------------------------------------------ tabs
@@ -261,6 +499,7 @@ export class Pregame {
         id: b,
         label: BIOCHEM_LABEL[b] + (SPECULATIVE_BIOCHEMS.includes(b) ? ' *' : ''),
         on: d.biochem === b,
+        icon: ICON[b],
       })),
       (b) =>
         this.set((x) => {
@@ -279,13 +518,15 @@ export class Pregame {
         const [lo, hi] = SOLVENT_LIQUID_K[s];
         return {
           id: s,
-          label: `${SOLVENT_LABEL[s]} (${lo}–${hi} K)`,
+          label: SOLVENT_LABEL[s],
+          sub: `${lo - 273}…${hi - 273} °C`,
           on: d.solvent === s,
           disabled: ok ? undefined : `${BIOCHEM_LABEL[d.biochem]} biyokimyayla uyumsuz`,
+          icon: ICON[s],
         };
       }),
       (s) => this.set((x) => (x.solvent = s as SpeciesDesign['solvent'])),
-      'Çözücü, ana gezegenin sıcaklığını ve denizlerinin sıvısını belirler.',
+      'Çözücü, ana gezegenin sıcaklığını ve denizlerini belirler: yalnızca sıvı kaldığı sıcaklıkta denizlerde birikir; soğuk çözücüler (metan) uzak ve soğuk, su/formamid ılık dünyalar ister.',
     );
     this.chips(
       'Metabolizma',
@@ -300,7 +541,7 @@ export class Pregame {
           x.metabolism = m as SpeciesDesign['metabolism'];
           x.diet = x.metabolism === 'heterotroph' ? (x.diet ?? 'omnivore') : null;
         }),
-      'Besin kaynağını belirler (oyun varsayımı, DEC-0021).',
+      'Besin kaynağını belirler (oyun varsayımı).',
     );
     if (d.metabolism === 'heterotroph')
       this.chips(
@@ -315,6 +556,7 @@ export class Pregame {
         id: h,
         label: HABITAT_LABEL[h],
         on: d.habitat === h,
+        icon: ICON[h],
       })),
       (h) =>
         this.set((x) => {
@@ -334,10 +576,10 @@ export class Pregame {
     const lim = PLAN_LIMITS[a.plan];
     const fix = (x: SpeciesDesign) => repairAnatomy(x.anatomy, x.habitat);
     const opt = <T extends string>(list: readonly Choice<T>[], cur: T, allowed?: readonly T[]) =>
-      list.filter((o) => !allowed || allowed.includes(o.id)).map((o) => ({ id: o.id, label: `${o.label}${o.cost ? ` (${o.cost > 0 ? '+' : ''}${o.cost})` : ''}${o.cosmetic ? ' ·görünüş' : ''}`, on: o.id === cur }));
+      list.filter((o) => !allowed || allowed.includes(o.id)).map((o) => ({ id: o.id, label: `${o.label}${o.cost ? ` (${o.cost > 0 ? '+' : ''}${o.cost})` : ''}${o.cosmetic ? ' · görünüş' : ''}`, on: o.id === cur }));
     this.chips(
       'Gövde planı',
-      BODY_PLANS.map((p) => ({ id: p, label: `${PLAN_LIMITS[p].label}${PLAN_LIMITS[p].cost ? ` (+${PLAN_LIMITS[p].cost})` : ''}`, on: p === a.plan })),
+      BODY_PLANS.map((p) => ({ id: p, label: `${PLAN_LIMITS[p].label}${PLAN_LIMITS[p].cost ? ` (+${PLAN_LIMITS[p].cost})` : ''}`, on: p === a.plan, thumb: this.planThumb(p) })),
       (id) => this.set((x) => ((x.anatomy.plan = id as BodyPlan), fix(x))),
       lim.info,
     );
@@ -530,6 +772,9 @@ export class Pregame {
       on: boolean;
       disabled?: string | undefined;
       title?: string;
+      icon?: string | undefined;
+      sub?: string;
+      thumb?: HTMLCanvasElement | undefined;
     }[],
     pickFn: (id: string) => void,
     hint = '',
@@ -537,8 +782,21 @@ export class Pregame {
     const row = this.group(title);
     row.setAttribute('role', 'group');
     row.setAttribute('aria-label', title);
+    if (items.some((it) => it.icon || it.thumb)) row.classList.add('cards');
     for (const it of items) {
       const b = button(it.label, () => pickFn(it.id));
+      if (it.icon || it.thumb || it.sub) {
+        b.textContent = '';
+        if (it.thumb) b.appendChild(it.thumb);
+        else if (it.icon) {
+          const ic = el('span', 'pg-ic');
+          ic.innerHTML = it.icon;
+          ic.setAttribute('aria-hidden', 'true');
+          b.appendChild(ic);
+        }
+        b.appendChild(el('span', 'pg-card-l', it.label));
+        if (it.sub) b.appendChild(el('span', 'pg-card-s', it.sub));
+      }
       b.dataset.id = it.id;
       b.setAttribute('aria-pressed', String(it.on));
       b.classList.toggle('active', it.on);
@@ -549,6 +807,24 @@ export class Pregame {
       row.appendChild(b);
     }
     if (hint) row.parentElement!.appendChild(el('p', 'hint', hint));
+  }
+
+  /** Small rendered thumbnail of the current design with another body plan. */
+  private planThumb(plan: BodyPlan): HTMLCanvasElement {
+    const c = document.createElement('canvas');
+    c.className = 'pg-thumb';
+    const dpr = Math.min(2, globalThis.devicePixelRatio || 1);
+    c.width = Math.round(64 * dpr);
+    c.height = Math.round(40 * dpr);
+    const x = structuredClone(this.design);
+    x.anatomy.plan = plan;
+    repairAnatomy(x.anatomy, x.habitat);
+    const lim = PLAN_LIMITS[plan];
+    for (const k of COUNT_SLOTS) if (!lim.counts[k].includes(x.anatomy[k])) x.anatomy[k] = lim.counts[k].find((v) => v > 0) ?? 0;
+    const L = creatureLook(x);
+    const ctx = c.getContext('2d');
+    if (ctx) drawCreature(ctx, L, { x: c.width / 2, y: c.height * 0.92, scale: fitScale(L, c.width * 0.9, c.height * 0.86), yaw: 0.5, motion: 'idle', phase: 0.4, lod: 'simple', shadow: false });
+    return c;
   }
 
   // ------------------------------------------------------------------ preview
@@ -569,6 +845,7 @@ export class Pregame {
     }
     this.drawPlanet();
     this.renderSummary();
+    this.updateLook();
   }
 
   private drawPlanet(): void {
@@ -619,10 +896,10 @@ export class Pregame {
 
   private renderSummary(): void {
     const out: HTMLElement[] = [];
-    const p = (text: string, cls = '', role = '') => {
+    const p = (text: string, cls = '', role = '', into: HTMLElement[] = out) => {
       const e = el('p', cls, text);
       if (role) e.dataset.role = role;
-      out.push(e);
+      into.push(e);
     };
     const v = validateSpecies(this.design);
     if (this.notice) p(this.notice, 'notice', 'notice');
@@ -634,20 +911,40 @@ export class Pregame {
       const home = w.bodies.find((b) => b.id === w.homeBodyId)!;
       const a = assess(this.design, home, home.climate);
       hostile = a.blocking.length > 0;
-      p(`Yaşanabilirlik ${a.habitability}/100 · Zorluk: ${a.difficulty}`, 'big', 'habitability');
-      p(`Besin: ${a.food} (${a.foodSources.join(', ')})`, '', 'food');
-      const [lo, hi] = comfortBand(this.design);
-      p(`${climateText(home.climate!, knownEnv(home, w, w.states[0]!.id)!)} · rahat aralık ${lo}–${hi} K`, 'small', 'climate');
-      p(`Dönüş: ${spinLabel(home)} (${(home.rotationPeriodS / 3600).toFixed(1)} sa). Gündüz/gece, sektörler, binalar ve birimler bu yönde döner; yön tohumdan gelir.`, 'small', 'spin');
+      const stats = el('dl', 'pg-stats');
+      const stat = (k: string, val: string, role: string, title = '') => {
+        const dt = el('dt', '', k);
+        const dd = el('dd', '', val);
+        dd.dataset.role = role;
+        if (title) dd.title = title;
+        stats.append(dt, dd);
+      };
+      const c = home.climate!;
+      stat('Yaşanabilirlik', `%${a.habitability}`, 'habitability', `Zorluk: ${a.difficulty}`);
+      stat('Sıcaklık', `${c.tempK - 273} °C`, 'temp', `${c.tempK} K`);
+      stat('Yerçekimi', `≈${(home.radiusKm / 6371).toFixed(1).replace('.', ',')} g`, 'gravity', 'Tahmini: yarıçaptan, Dünya yoğunluğu varsayımıyla');
+      stat('Besin', a.food, 'food', a.foodSources.join(', '));
+      stat('Risk', a.difficulty, 'risk-level', a.risks.join(' · ') || 'belirgin risk yok');
+      out.push(stats);
       for (const b of a.blocking) p(`✖ ${b}`, 'err', 'blocking');
-      for (const r of a.risks) p(`⚠ ${r}`, 'warn', 'risk');
       if (hostile) p('Bu dünyada türünüz yaşayamaz: nüfus en düşük düzeyde başlar. "Türüme uygun" ana gezegeni seçebilirsiniz.', 'err');
+      const more: HTMLElement[] = [];
+      const [lo, hi] = comfortBand(this.design);
+      p(`${climateText(c, knownEnv(home, w, w.states[0]!.id)!)} · rahat aralık ${lo - 273}…${hi - 273} °C`, 'small', 'climate', more);
+      p(`Dönüş: ${spinLabel(home)} (${(home.rotationPeriodS / 3600).toFixed(1)} sa). Gündüz/gece, sektörler, binalar ve birimler bu yönde döner; yön tohumdan gelir.`, 'small', 'spin', more);
+      p(`Besin kaynağı: ${a.foodSources.join(', ') || '—'}`, 'small', '', more);
+      for (const r of a.risks) p(`⚠ ${r}`, 'warn', 'risk', more);
+      const det = document.createElement('details');
+      det.className = 'pg-more';
+      det.appendChild(el('summary', '', a.risks.length ? `Ayrıntı ve riskler (${a.risks.length})` : 'Ayrıntı'));
+      det.append(...more);
+      out.push(det);
     }
     for (const x of v.warnings) p(`⚠ ${x}`, 'warn', 'warning');
     this.summary.replaceChildren(...out);
     const blocked = v.errors.length > 0 || this.preview.error !== null || !w;
     this.startBtn.disabled = blocked;
-    this.startBtn.textContent = hostile ? (this.confirmHostile ? 'Yine de başlat ▶' : 'Başlat ▶ (uyarı)') : 'Başlat ▶';
+    this.startBtn.textContent = hostile ? (this.confirmHostile ? 'Yine de başlat ▶' : 'Başlat (uyarı)') : 'Başlat';
     this.startBtn.title = blocked ? 'Önce özetteki hataları düzeltin' : '';
     this.hostile = hostile;
   }
