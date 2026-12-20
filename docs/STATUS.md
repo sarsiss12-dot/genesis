@@ -1,9 +1,9 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-20
-Aktif paket: **F1.0 — KISMEN** ([F1.0](prompts/F1.0.md)): tüm görevler uygulandı ve test edildi. Gerçek Android kanıtı eksik (F1.0-01) ve emülasyonda bir performans regresyonu açık (F1.0-05, KI-0020). F1.0'da durulmuştur. Önceki paket: **FOUNDATION.0 — KISMEN** (F0-06 ve F0-09 gerçek cihaz kanıtı eksik).
+Aktif paket: **F2.0 — KISMEN** ([F2.0](prompts/F2.0.md)): dönüş yönü, KI-0020 iyileştirmesi, tür modeli, uyumlu ana gezegen, YZ başlangıçları, şablonlar ve oyun öncesi editör uygulandı ve test edildi. Gerçek Android kanıtı yok, KI-0020 açık, besin/biyom/YZ davranışı kapsam dışı. F2.0'da durulmuştur. Önceki paket: **F1.0 — KISMEN** (gerçek Android kanıtı eksik, KI-0020). Daha önce: **FOUNDATION.0 — KISMEN** (F0-06 ve F0-09 gerçek cihaz kanıtı eksik).
 Dal: `claude/inspiring-archimedes-ote1wf` (F0 uygulaması üzerine; main'e merge yok, force push yok). Render canlı sürümü değiştirilmedi.
-Talimat kaynakları: FOUNDATION.0 (745fd31) · F1.0 ve DESIGN_ADDENDUM_01..06 (main @ 9f233d7; merge edilmeden dosya olarak alındı, DEC-0012)
+Talimat kaynakları: FOUNDATION.0 (745fd31) · F1.0 ve DESIGN_ADDENDUM_01..06 (main @ 9f233d7; merge edilmeden dosya olarak alındı, DEC-0012) · F2.0 (kullanıcı mesajı, docs/prompts/F2.0.md) ve DESIGN_ADDENDUM_07..14 (main'den dosya olarak, DEC-0018)
 
 ## F2.0 paketi
 Kaynak: [F2.0](prompts/F2.0.md). Görev tanımları ve kabul kriterleri ROADMAP'in F2.0 bölümünde.
@@ -13,12 +13,25 @@ Kaynak: [F2.0](prompts/F2.0.md). Görev tanımları ve kabul kriterleri ROADMAP'
 | F2.0-00 | TAMAMLANDI | 64 GEN kimliği; DEC-0018; docs.test | 56bdc71 |
 | F2.0-01 | TAMAMLANDI | TR-018, DEC-0020; kayıt v3, protokol 3 | d52abc6 |
 | F2.0-02 | KISMEN | TR-017, DEC-0019; çarpma regresyonu azaldı, kalıcı çizim farkı ve gerçek cihaz eksik (KI-0020 açık) | e5c9d4e |
-| F2.0-03 | BEKLİYOR | — | — |
-| F2.0-04 | BEKLİYOR | — | — |
-| F2.0-05 | BEKLİYOR | — | — |
-| F2.0-06 | BEKLİYOR | — | — |
-| F2.0-07 | BEKLİYOR | — | — |
-| F2.0-08 | BEKLİYOR | — | — |
+| F2.0-03 | KISMEN | TR-019, DEC-0021; tür modeli ve 5 sınırlı etki; besin etkisi ve görsel beden yok (KI-0022) | 4040c62 |
+| F2.0-04 | KISMEN | TR-019; uyumlu ana gezegen ve renkler; biyom/besin ağı yok (KI-0023) | 4040c62, b95b12b |
+| F2.0-05 | KISMEN | TR-019; tohumlu YZ türleri, geçersiz başlangıç yok; YZ davranışı yok (KI-0024) | 4040c62 |
+| F2.0-06 | TAMAMLANDI | TR-019, TR-020; şablon v1, kayıt v4 | ef46b6a, 4040c62 |
+| F2.0-07 | KISMEN | TR-020; emülasyonda 21/21; gerçek cihaz yok | e0d0b3c |
+| F2.0-08 | KISMEN | TR-021; verify + UI e2e 94/94 + bench/A/B; gerçek cihaz yok | bu commit |
+
+## F2.0 teslimatı
+- **Dal:** `claude/inspiring-archimedes-ote1wf`; main'e merge yok, Render'a dağıtım yok, canlı sürüm (F0) değişmedi. Build ayarları F1.0 ile aynı.
+- **Uygulanan:** dönüş yönü (F2.0-01), çarpma sonrası yerel doku yaması (F2.0-02), tür modeli ve etkileri (F2.0-03), uyumlu ana gezegen ve iklim renkleri (F2.0-04), YZ türleri ve başlangıçları (F2.0-05), tür şablonları ve kayıt v4 (F2.0-06), oyun öncesi editör (F2.0-07).
+- **Kısmi:** besin yalnızca özet (KI-0022), biyom/flora/fauna yok (KI-0023), YZ davranışı yok (KI-0024), tür görseli yalnızca renk (KI-0021), KI-0020 açık.
+- **Gerçek Android'de bekleyen kontroller (hiçbiri yapılmadı, KI-0001):**
+  1. `seed` olmadan açılışta oyun öncesi ekranı: yatay ve dikey, adres çubuğu açık/kapalı; çakışma, kesilme, yatay kaydırma yok mu?
+  2. Sekmeler, seçim düğmeleri, metin/renk/sayı girişleri ve ekran klavyesi düzeni bozuyor mu?
+  3. Önizleme çizimi ve özetin güncellenme hızı (orta sınıf telefonda gecikme).
+  4. Şablon kaydet, sayfayı yenile, yükle; bozuk şablon mesajı.
+  5. "Başlat" sonrası FPS (çarpmasız ve 10× meteor), otomatik kalitenin düşüşü; KI-0020 karşılaştırması F0 ile aynı cihazda.
+  6. Metan/silisyum gibi su dışı bir türle başlatıp gezegen renkleri ve ayrıntı panelindeki iklim satırı.
+  7. Kaydet/yükle ve `seed=` bağlantısıyla klasik başlangıç.
 
 ## F1.0 paketi
 | Görev | Durum | Kanıt | Commit |
@@ -107,7 +120,7 @@ Başarısız test: yok. Koşulmayan: gerçek Android, gerçek ağ, Safari/Firefo
 - Gerçek Android cihaz bu ortamda yok. F0-06 ve F0-09'un kalan kısmı cihaz erişimi gerektiriyor (BLOKE değil, BEKLİYOR: cihazla yapılacak).
 
 ## Açık riskler ve eksikler (ayrıntı: KNOWN_ISSUES)
-KI-0001 gerçek Android yok · KI-0002 gerçek ağ yok · KI-0003 yaklaşık fizik · KI-0004 motorlar arası determinizm doğrulanmadı · KI-0005 çarpma defteri büyüyor · KI-0006 ıskalayan meteorlar siliniyor · KI-0007 snapshot boyutu ve maliyeti · KI-0008 UI host/istemci sınırını kullanmıyor · KI-0009 yerelleştirme yok · KI-0010 geniş faz yok · KI-0011 hash/kayıt maliyeti · KI-0012 emülasyonda yüksek DPR'de düşük FPS · KI-0013 zamanlayıcı çözünürlüğü · KI-0014 gerçek Android ekranında elips gövdeler · KI-0015 tarayıcı arayüzü ekranı daraltıyor · KI-0016 sis/bilgi sınırı UI'da yok · KI-0017 F0 kaynak adları GEN-ECO-03 kataloğuyla uyumsuz.
+KI-0001 gerçek Android yok · KI-0002 gerçek ağ yok · KI-0003 yaklaşık fizik · KI-0004 motorlar arası determinizm doğrulanmadı · KI-0005 çarpma defteri büyüyor · KI-0006 ıskalayan meteorlar siliniyor · KI-0007 snapshot boyutu ve maliyeti · KI-0008 UI host/istemci sınırını kullanmıyor · KI-0009 yerelleştirme yok · KI-0010 geniş faz yok · KI-0011 hash/kayıt maliyeti · KI-0012 emülasyonda yüksek DPR'de düşük FPS · KI-0013 zamanlayıcı çözünürlüğü · KI-0014 gerçek Android ekranında elips gövdeler · KI-0015 tarayıcı arayüzü ekranı daraltıyor · KI-0016 sis/bilgi sınırı UI'da yok (tür ve yerli yaşam gizli) · KI-0017 F0 kaynak adları GEN-ECO-03 kataloğuyla uyumsuz · KI-0018 yeraltı binalarının etkisi yok · KI-0019 protokol v1–v4 uyumsuz · KI-0020 organik dokular yavaş CPU'da F0'dan yavaş · KI-0021 tür etkileri/görünümü sınırlı · KI-0022 besin yalnızca özet · KI-0023 iklim modeli basit · KI-0024 YZ devletleri davranışsız.
 
 ## Bekleyen kararlar
 Diplomasi (F6-05..08) ve ekoloji (F4-08..11) ayrıntıları onay bekliyor. YZ mimarisi, çok oyunculu protokolün son hali, performans hedefleri, oyun öncesi yapılandırmanın son hali, tick/hız ölçeği (DEC-0006) ve Ay'a iniş süresi (60–90 dk) oyun testiyle belirlenecek.
@@ -115,23 +128,32 @@ Diplomasi (F6-05..08) ve ekoloji (F4-08..11) ayrıntıları onay bekliyor. YZ mi
 ## Tasarım ekleri (GEN-*) — 64 kimlik (DESIGN_ADDENDUM_01..14)
 Durumlar uygulama kanıtına göredir. Tanımlar MASTER_DESIGN §2.5'te, eşlemeler ROADMAP'in GEN bölümünde, çakışma çözümleri DEC-0012'de.
 
+F2.0'ın KISMEN karşıladığı kimlikler (kanıt TR-019/TR-020; ayrıntı MASTER_DESIGN §9.5):
+- GEN-BIO-01..04: dört biyokimya, dört çözücü, yaşam alanları, kanat = hareket, sentetik yok, spekülatif etiket. Eksik: bilinç ekseni, denge.
+- GEN-BIO-05: 9 pasif özellik, bütçe, uyumsuz çiftler, YZ aynı kurallar, doğrulama. Eksik: geniş katalog, denge.
+- GEN-WORLD-01/04: iki yönlü uyum ve basit iklim. Eksik: tarımsal ekosistem, jeotermal/gelgit, elle düzenleme.
+- GEN-WORLD-02: yalnızca yerli yaşamın biyokimyası ve görünümü. Eksik: flora/fauna/besin ağı.
+- GEN-WORLD-03: determinizm, kayıt, uyum, tohum tekrarı ve YZ üretimi testleri. Eksik: besin zinciri ve koloni ikmali.
+- GEN-WORLD-08: tohumlu YZ türü/gövde ortak üretimi, yedek, açık hata. Eksik: kaynak ve enerji uygunluğu yalnızca risk.
+- GEN-START-01: oyun öncesi giriş ve ayarlanabilir nüfus; yerleşim F0 binalarıyla. Eksik: depo, yönetim, işçi, askerî güç, metal işleme.
+
 | ID | Durum | Bağımlılık |
 |---|---|---|
 | GEN-DESIGN-01 | BEKLİYOR | — |
-| GEN-START-01 | BEKLİYOR | GEN-WORLD-01, GEN-BIO-01 |
-| GEN-BIO-01 | BEKLİYOR | F1-02, GEN-WORLD-04 |
-| GEN-BIO-02 | BEKLİYOR | GEN-BIO-01 |
-| GEN-BIO-03 | BEKLİYOR | GEN-BIO-01 |
-| GEN-BIO-04 | BEKLİYOR | GEN-BIO-01 |
-| GEN-BIO-05 | BEKLİYOR | GEN-BIO-01, F2-04 |
-| GEN-WORLD-01 | BEKLİYOR | GEN-BIO-01..04, GEN-WORLD-04 |
-| GEN-WORLD-02 | BEKLİYOR | GEN-WORLD-01 |
-| GEN-WORLD-03 | BEKLİYOR | GEN-WORLD-01, GEN-WORLD-02, F0-04 |
-| GEN-WORLD-04 | BEKLİYOR | F1-01 |
+| GEN-START-01 | KISMEN | GEN-WORLD-01, GEN-BIO-01 |
+| GEN-BIO-01 | KISMEN | F1-02, GEN-WORLD-04 |
+| GEN-BIO-02 | KISMEN | GEN-BIO-01 |
+| GEN-BIO-03 | KISMEN | GEN-BIO-01 |
+| GEN-BIO-04 | KISMEN | GEN-BIO-01 |
+| GEN-BIO-05 | KISMEN | GEN-BIO-01, F2-04 |
+| GEN-WORLD-01 | KISMEN | GEN-BIO-01..04, GEN-WORLD-04 |
+| GEN-WORLD-02 | KISMEN | GEN-WORLD-01 |
+| GEN-WORLD-03 | KISMEN | GEN-WORLD-01, GEN-WORLD-02, F0-04 |
+| GEN-WORLD-04 | KISMEN | F1-01 |
 | GEN-WORLD-05 | BEKLİYOR | GEN-WORLD-04 |
 | GEN-WORLD-06 | BEKLİYOR | F1-02, GEN-BLD-04 |
 | GEN-WORLD-07 | BEKLİYOR | F1-03, F1.0-02 |
-| GEN-WORLD-08 | BEKLİYOR | GEN-WORLD-01, GEN-BIO-01 |
+| GEN-WORLD-08 | KISMEN | GEN-WORLD-01, GEN-BIO-01 |
 | GEN-ECO-01 | BEKLİYOR | F3-01, GEN-ECO-03 |
 | GEN-ECO-02 | BEKLİYOR | GEN-ECO-01, F5-10, GEN-HIVE-01 |
 | GEN-ECO-03 | BEKLİYOR | F3-01 |

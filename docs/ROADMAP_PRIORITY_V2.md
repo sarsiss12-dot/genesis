@@ -23,7 +23,7 @@ Bu bölüm dalın gerçek durumunu planlama paketleriyle eşler. Görev kimlikle
 
 | Paket | Dal karşılığı | Durum (STATUS'a göre) |
 |---|---|---|
-| 0 Teknik temel | F0-01..09; F1.0-05; F2.0-01 (dönüş yönü), F2.0-02 (KI-0020) | F0 KISMEN (gerçek cihaz kanıtı yok); F2.0 kalemleri STATUS'ta |
+| 0 Teknik temel | F0-01..09; F1.0-05; F2.0-01 (dönüş yönü), F2.0-02 (KI-0020) | F0 KISMEN (gerçek cihaz kanıtı yok); F2.0-01 TAMAMLANDI; F2.0-02 KISMEN (KI-0020 açık) |
 | 1 Organik dünyalar | F1.0-00..06 | KISMEN (gerçek Android kanıtı yok, KI-0020) |
-| 2 Pregame/tür/dünya üretimi | F2.0-03..07 (ilk dikey dilim): tür editörü, uyumlu ana gezegen, YZ başlangıçları, şablonlar | STATUS'ta; sistem/gezegen editörü, mimari şablonlar, din/kültür şeması bu dilimde yok |
+| 2 Pregame/tür/dünya üretimi | F2.0-03..07 (ilk dikey dilim): tür editörü, uyumlu ana gezegen, YZ başlangıçları, şablonlar | KISMEN: F2.0-06 TAMAMLANDI; F2.0-03/04/05/07 KISMEN (besin, biyom, YZ davranışı, tür görseli ve gerçek cihaz yok). Sistem/gezegen editörü, mimari şablonlar, din/kültür şeması bu dilimde yok |
 | 3–13 | Uygulama yok | BEKLİYOR |

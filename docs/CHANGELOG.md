@@ -8,6 +8,13 @@ Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 - F2.0-01: Gezegenler ve asteroitler artık saat yönünde veya tersine dönebiliyor; yön tohumdan deterministik seçiliyor. Uydular yörüngelerine kilitli kalıyor. Ayrıntı panelinde dönüş yönü yazıyor.
   - Kayıt sürümü 3: eski kayıtlar açık migrasyonla mevcut yönü (+1) koruyor ve aynen devam ediyor (F1.0 ve F0 kayıtlarıyla testli).
   - Protokol 3.
+- F2.0-03..05: Tür modeli. Biyokimya (karbon; silisyum, melez, bor spekülatif), çözücü, metabolizma, yaşam alanı, beş anatomi yuvası ve puan bütçeli pasif özellikler. Türün hızı, inşa yeri ve maliyeti, kazı maliyeti ve çarpma kayıpları oyunu etkiliyor.
+  - Ana gezegen türe göre üretiliyor: metan türü ~100 K, formamid türü ~330 K dünyada başlıyor. Denizler türün sıvısıyla, yerli yaşam türün biyokimyasıyla renkleniyor.
+  - YZ türleri tohumdan, yaşayabilecekleri gövdelerde üretiliyor; yaşanamaz başlangıç yok.
+  - Kayıt sürümü 4 ve protokol 4. Eski F0 ve F1.0 kayıtları açık migrasyonla aynen devam ediyor.
+- F2.0-06: Tür şablonları cihazda kaydedilip yüklenebiliyor; bozuk şablon gerekçesiyle reddediliyor.
+- F2.0-07: Oyun öncesi tür editörü (Biyoloji, Anatomi, Özellikler, Dünya). Ana gezegen önizlemesi, dönüş yönü oku ve açıklaması, yaşanabilirlik/besin/risk/zorluk özeti. Yaşanamaz dünya ikinci onayla başlatılıyor. URL'de `seed` varsa oyun eskisi gibi doğrudan başlıyor.
+- Ayrıntı panelinde gövde iklimi (sıcaklık, basınç, ışık, denizler, bilinen yaşam) gösteriliyor; inşa düğmeleri türün kurallarını ve maliyetini kullanıyor.
 
 ### Değişti
 - F2.0-02 (KI-0020): Bir çarpma artık gezegen dokusunu baştan üretmiyor, yalnızca etkilenen bölgeyi yamalıyor. Sonuç tam üretimle piksel piksel aynı (testli). Bulutlar çarpmayla yenilenmiyor. Doku üretimi küçük adımlara bölündü, kare bütçesi yavaş CPU'da da korunuyor.

@@ -336,3 +336,59 @@ Ortam: TR-015 ile aynı konteyner ve Chromium (yazılım rasterı). Pixel 7 yata
   - FOUNDATION.0 kaydı (v1) artık v1→v2→v3 zincirinden geçiyor ve hâlâ F0 hash'ini üretiyor (`underground.test.ts`).
 - **Kasıtlı test değişikliği:** `save.test.ts` sentetik migrasyon zinciri `SAVE_VERSION`'a göre kaydırıldı (v3→v4→v5).
 - **UI e2e (emülasyon, masaüstü + Pixel 7):** `node e2e/run.mjs ui` → **73/73 PASS**. Yeni kontrol: ayrıntı panelinde dönüş yönü yazıyor. Varsayılan e2e tohumunda ana gezegen −1 yönünde dönüyor; uzun basma, sektör seçimi, kazı ve katman kontrolleri bu yönde de geçti.
+
+### TR-019 · 2026-12-20 · F2.0-03..06 · GEÇTİ (Node)
+`tests/species.test.ts` (23 test) ve `tests/terrain.test.ts` ek bölümü (3 test):
+- **Tür modeli:** nötr tür geçerli ve tüm etkiler taban değerde. Reddedilenler: uyumsuz biyokimya × çözücü, yer altında fotosentez, karada yüzgeç, bütçe aşımı (8/6), çelişen ve yinelenen özellik, 4'ten fazla özellik, `fantasy: true`, bilinmeyen biyokimya/yuva, hatalı renk. Puan sistemi kapalıyken bütçe aşımı uyarıyla serbest. Spekülatif kimyalar uyarıyla geçerli. Etkiler toplanıyor ve kenetleniyor.
+- **Uyum (her geçerli biyokimya × çözücü × yaşam alanı × metabolizma, 132 bileşim):** ana gezegen sıcaklığı türün rahat aralığında, denizler türün çözücüsü, yerli yaşam türün biyokimyası, `assess` engel yok, oyuncu yalnızca yaşayabileceği sektörlerde başlıyor.
+- **Farklı dünyalar:** metan < amonyak < su < formamid sıcaklık sırası; metan dünyası hedef sıcaklıkta. Uyumsuz tür için `assess` nedeni yazıyor; gaz devi "katı yüzey yok"; atmosfersiz deniz sıvı değil.
+- **Rastgele ana gezegen:** metan türü için yaşanamaz; oyun yine başlıyor, nüfus var, özet nedeni veriyor.
+- **Klasik kip:** tek nötr tür, tüm devletler 0. türde, ana gezegen su/karbon, diğer gövdelerde yaşam yok.
+- **YZ:** aynı tohum aynı dünya (kanonik hash), farklı tohum farklı. 40 tohum × 3 YZ devleti: her YZ türü geçerli, gövdesinde engel yok, nüfusu var; yerli yaşam YZ biyokimyasında; `validateState` temiz; ana gezegen dışı başlangıçlar var. Boş aday listesinde ana gezegen yedeği; ölü dünyada açık `StartGenerationError`. 300 rastgele tür geçerli. Yapılandırma doğrulaması geçersiz tür ve `homeworld` değerini reddediyor.
+- **Etkiler:** sucul tür denize girer/karaya giremez, kanatlı tür atmosferde denizi aşar (atmosfersiz aşamaz), amfibik girer. Gerçek dünyada sucul tür denizde başlıyor, denizde inşa ediyor, karada edemiyor, birimi karaya gönderilemiyor. İnşa maliyeti ‰800, kazı ‰500 (yer altı), çarpma kaybı 3000/2550/3450, çevik tür hızı ×1,15.
+- **Determinizm ve kalıcılık:** tür dünyası (3 devlet, 200 meteor/gün, hareket komutu) replay ve kaydet/yükle + 100 tick devamında aynı hash. Bozuk tür, `speciesIndex` ve iklim `validateState` ile reddediliyor.
+- **Bilgi sınırı:** izleyici yalnızca kendi türünü görüyor; YZ dünyasındaki yaşam oyuncuya `null`, YZ'ye görünür; `publicPart` iki izleyicide aynı. Arayüz modeli başka türün dünyasını yaşamsız dünyayla aynı paletle çiziyor.
+- **Şablonlar:** gidiş-dönüş bayt bayt aynı; listeleme/silme; yüklenen şablon aynı dünyayı üretiyor. Bozuk JSON, yabancı biçim, sürüm 2 ve 0, `design: null`, uyumsuz kimya, bütçe aşımı, `fantasy`, bilinmeyen alan ve eksik anatomi gerekçeli reddediliyor; geçersiz tasarım yazılamıyor.
+- **Görünüm:** klasik ana gezegen paleti F1.0 ile aynı; metan denizi ve silisyum yaşamı farklı renkte; donmuş deniz buz renginde ve yaşamsız.
+- **Eski kayıtlar:** F0 (v1) ve F1.0 (v2) gerçek kayıtları v1→…→v4 zincirinden geçip eski kodun hash'iyle devam ediyor (`underground.test.ts`, `spin.test.ts`; yeni alanlar çıkarılarak karşılaştırılıyor).
+- **Kasıtlı test değişikliği:** `spin.test.ts` protokol sürümünü `>= 3` olarak denetliyor (protokol 4).
+- Tüm birim testleri: **166/166 GEÇTİ** (`npx vitest run`).
+
+### TR-020 · 2026-12-20 · F2.0-07 · GEÇTİ (emülasyon + masaüstü Chromium; gerçek cihaz YOK)
+`e2e/pregame.e2e.mjs` (`node e2e/run.mjs pregame`, ayrıca `ui` içinde): **21/21 PASS**.
+- **Düzen (Pixel 7 yatay emülasyonu 863×360, 640×360 dokunmatik emülasyon, masaüstü 1280×720), dört sekmenin her birinde:** tüm parçalar görünür alanda, başlık/düzenleyici/yan sütun/önizleme/özet/Başlat çakışmıyor, yatay kaydırma yok, etkin düğmeler ≥ 36 px. Başlat'tan önce oyun başlamıyor.
+- **Etkileşim (iki mobil boyutta):** silisyum seçilince su devre dışı ve çözücü açıklamayla değişiyor; özet dönüş yönünü ve tohumu açıklıyor; bütçe aşımı gerekçeli ve Başlat kapalı; çelişen özellik devre dışı.
+- **Şablonlar:** kaydedilen şablon yeniden yüklemeden sonra listede ve yükleniyor; bozuk şablon gerekçeyle reddediliyor.
+- **Yaşanamaz dünya:** rastgele ana gezegende engel satırları görünüyor, ilk dokunuş başlatmıyor, "Yine de başlat" çıkıyor.
+- **Başlat:** başlayan oyunun tohumu, ana gezegen iklimi, dönüşü ve tür adları önizlemeyle aynı; türün biyokimyası silisyum. Sayfa hatası yok.
+- Ekran görüntüleri: `e2e/results/pregame-*.png`.
+- **Tam UI e2e** (`node e2e/run.mjs ui`, bir kez): **94/94 PASS** (F1.0/F2.0-01'in 73 kontrolü + 21 oyun öncesi). Mevcut betikler `?seed=` ile klasik başladığı için değişmeden geçti.
+- Bu sonuçlar **emülasyondur**; Android'de geçti denemez (KI-0001).
+
+### TR-021 · 2026-12-20 · F2.0-08 · GEÇTİ (Node + emülasyon; gerçek cihaz YOK)
+Paket sonunda bir kez, son kod üzerinde:
+- `npm ci`: 0 güvenlik açığı. `npm run verify` (lint + typecheck + test + build): **GEÇTİ**, 19 dosya / **166 test**.
+- `node e2e/run.mjs ui` (tek tam koşu): **94/94 PASS** (TR-020).
+- `npm run bench` (Node v22.23.5, 4 çekirdek Xeon, `bench/results.json`): çıktı mevcut. Sim maliyeti için F2.0-01 (d52abc6) ile sırayla, aynı makinede 3'er koşu A/B yapıldı (medyan tick ms):
+
+| Senaryo | d52abc6 (3 koşu) | F2.0 son (3 koşu) |
+|---|---|---|
+| varsayılan, 2 meteor/gün | 0,0061 / 0,0058 / 0,0056 | 0,0053 / 0,0058 / 0,0056 |
+| varsayılan, 200 meteor/gün | 0,213 / 0,264 / 0,204 | 0,225 / 0,241 / 0,249 |
+| en büyük sistem, 200 meteor/gün | 2,97 / 2,74 / 2,34 | 2,49 / 2,59 / 2,53 |
+
+  Fark koşular arası gürültünün içinde (200/gün'de aday medyanı ~%13 yüksek, en büyük sistemde ~%8 düşük). Tek başına ilk bench koşusu 0,32 ms gösterdi; tekrarında 0,23–0,25 ms çıktı, bu yüzden tek koşu kanıt sayılmadı.
+- **Performans A/B (Pixel 7 yatay EMÜLASYONU, CPU 4×, yüksek kalite, aynı tick penceresi; `e2e/ab.mjs`, `e2e/results/ab-f2-final-*.json`), medyan / 3 koşu:**
+
+| Senaryo | F0 | F1.0 | F2.0 son |
+|---|---|---|---|
+| 1× çarpmasız (tick 60–160), FPS | 20,7 | 13,8 | 16,4 |
+| 1× kare p95 (ms) | 66,7 | 100 | 83,4 |
+| 10× yoğun meteor (aynı 60 çarpma), FPS | 23,1 | 11,5 | 18,9 |
+| 10× kare p95 (ms) | 66,7 | 133,4 | 66,7 |
+| 10× pencere içi doku üretimi (ms) | — | 4364 | 1206 |
+
+  Bu koşuda makine TR-017'dekinden yavaştı (F0 1×: 27,5 yerine 20,7); bu yüzden yalnızca aynı koşudaki yapılar karşılaştırılır. Tür/iklim işi, F2.0-02 adayına göre gerileme getirmedi. F0 ile fark sürüyor; **KI-0020 açık**.
+- `e2e/perf.e2e.mjs`'in tam matrisi bu pakette yeniden koşulmadı; ilgili iki senaryo yukarıdaki A/B ile ölçüldü.
+- **Gerçek Android cihazda hiçbir şey ölçülmedi veya denenmedi** (KI-0001). Sonuçlar Node ve Chromium emülasyonudur.
+

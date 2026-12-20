@@ -178,3 +178,27 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Karar 5: Kayıt v3.** Şema 3 ve v2→v3 migrasyonu eski dünyalara `spin = +1` verir. Bu, eski davranışın aynısıdır.
   - Gerçek bir F1.0 kaydı (`tests/fixtures/save-v2-f1.json`, F1.0 koduyla üretildi) ve FOUNDATION.0 kaydı yüklenip 300 tick ilerletildiğinde, eski kodun ürettiği hash'lerle aynı sonucu verir.
 - **Karar 6: Protokol 3.** Anlık görüntüler `spin` taşır. v2 istemcileri sürüm denetiminde reddedilir (KI-0019).
+
+## DEC-0021 · 2026-12-20 · KABUL — Tür modeli, basit iklim, YZ başlangıçları; şema 4, kayıt v4, protokol 4
+- **Bağlam:** F2.0 §2.1–2.3 oyun öncesi tür, türe uyumlu ana gezegen ve YZ başlangıçları istiyor. Tasarım belgeleri biyokimya, çözücü ve yaşam alanı listelerini veriyor; metabolizma listesi, biyokimya × çözücü uyumu ve iklim sayıları vermiyor.
+- **Karar 1: Belgedeki listeler aynen.** Dört biyokimya, dört çözücü, dört yaşam alanı; spekülatif olanlar etiketli; sentetik tür yok; kanat hareket parçası.
+- **Karar 2: Varsayımlar açıkça işaretli.** Aşağıdakiler oyun kuralıdır, bilimsel iddia değildir (GEN-DESIGN-01) ve arayüzde "oyun varsayımı" diye yazılır:
+  - metabolizma: ışıkla, kimyasal enerjiyle veya başka canlılarla beslenen;
+  - biyokimya × çözücü: karbon dördüyle; silisyum metan/amonyak; melez su/amonyak/formamid; bor amonyak/metan (silisyum ve bor bileşikleri suyla tepkimeye girer);
+  - çözücü başına sıvı aralığı (fiziksel veri, ~1 bar) ve rahat yaşam aralığı (oyun varsayımı);
+  - yer altında fotosentez yok; karasal ve yer altı türü karada yürüyebilmeli.
+- **Karar 3: Az ve okunabilir etki.** Beş değer (‰ veya K, tamsayı): hareketlilik, dayanıklılık, inşa maliyeti, sıcaklık toleransı, besin ihtiyacı. Sınırlar kenetlenir. Besin ihtiyacının simülasyon etkisi yoktur (F3-07), yalnızca özet ve riskte kullanılır.
+- **Karar 4: Basit iklim.** L = (R/R☉)⁴, denge sıcaklığı ve sera katkısı; sıvı, sıcaklık bir çözücünün aralığındaysa ve atmosfer varsa. Ana gezegende sera etkisi [−40, +150] K aralığında türün hedefine ayarlanır; gerekirse yörünge yuvası değiştirilir, hiçbiri uymazsa yuvanın uzaklığı düzeltilir (koşullar düzeltilir, oyuncu seçimi değiştirilmez). Ayrı `climate` rastgele akışı (yalnızca rastgele ana gezegende).
+- **Karar 5: Klasik kip.** `config.species` yoksa (URL `seed`, testler, eski kayıtlar) her devlet nötr türdedir; dünya F1.0 ile aynıdır, yalnızca yeni alanlar eklenir (F1.0 hash'leriyle testli). Ana gezegen iklimi su/karbon olarak ayarlanır.
+- **Karar 6: YZ ortak üretimi.** Ayrı `ai-species` akışı; önce gövde, sonra uyumlu tür; 20 deneme, ana gezegene uyumlu yedek, sonra açık hata. YZ türü gövdesinin yerli yaşamını belirler. Oyuncuyla aynı doğrulama ve `assess` kullanılır.
+- **Karar 7: Nüfus ve zorluk.** Tür kipinde başlangıç nüfusu `nüfus × (50 + yaşanabilirlik/2) / 100` (en az POPULATION_MIN). Zorluk böylece gerçek bir etkiye sahiptir.
+- **Karar 8: Kayıt ve protokol.** Şema 4, kayıt v4 (migrasyon 3: klasik iklim + nötr tür), protokol 4. Projeksiyon diğer türleri ve bulunulmayan gövdelerin yaşamını gizler; `publicPart` bunları tüm izleyiciler için aynı biçimde siler. Migrasyon hataları `SaveError('invalid-state')` olarak sarılır.
+- **Reddedilen:** Tam atmosfer kimyası, mevsimler, biyom haritası ve besin ağı (F4-08, GEN-WORLD-02); YZ davranışı (F6); tür bilgisinin keşifle açılması (GEN-EXP-03).
+
+## DEC-0022 · 2026-12-20 · KABUL — Oyun öncesi akışı ve tür şablonu biçimi
+- **Karar 1: Giriş.** Uygulama URL'de `seed` yoksa oyun öncesi editörü açar; `seed` varsa eskisi gibi doğrudan klasik başlar. Böylece e2e/ölçüm betikleri ve paylaşılan bağlantılar değişmeden çalışır. Hızlı kayıt varsa editörde "Kayıtlı oyun" düğmesi çıkar.
+- **Karar 2: Önizleme = oyun.** Önizleme, oyunun başlayacağı yapılandırmayla aynı `createWorld` çağrısıdır (deterministik). Başlatılan oyunun tohumu, iklimi, dönüşü ve türleri önizlemeyle aynıdır (e2e testli).
+- **Karar 3: Engelleme kuralları.** Geçersiz tasarım başlatılamaz ve nedeni yazılır. Başlangıç üretim hatası açıkça gösterilir. Yaşanamaz (rastgele) dünya ikinci onayla başlatılır. Uyumsuz seçim (ör. silisyum + su) otomatik düzeltilir ve bildirilir; seçenek devre dışı görünür.
+- **Karar 4: Şablon biçimi.** `{"format":"genesis-species","version":1,"design":{…}}`, kanonik JSON, `localStorage` anahtarı `genesis.species.<ad>`. Yüklemede biçim, sürüm, bilinmeyen alan ve tam tür doğrulaması yapılır; bozuk şablon kullanılmaz, gerekçesi gösterilir. Dünya kayıtlarından ayrıdır.
+- **Karar 5: Düzen.** Yatay ekranda iki sütun: düzenleyici (kendi içinde kayar) ve önizleme + özet + Başlat. 360 px yükseklikte çakışma ve yatay kaydırma yoktur (emülasyonda testli).
+

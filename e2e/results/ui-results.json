@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-20T14:39:17.712Z",
+  "when": "2026-12-20T16:52:54.166Z",
   "chromium": "158.0.8127.88",
   "results": [
     {
@@ -45,7 +45,7 @@
     {
       "name": "desktop: UI save/load restores the saved tick and craters",
       "ok": true,
-      "detail": "{\"savedTick\":146,\"tick\":146,\"craters\":1}"
+      "detail": "{\"savedTick\":149,\"tick\":149,\"craters\":1}"
     },
     {
       "name": "desktop: service worker registered",
@@ -215,12 +215,12 @@
     {
       "name": "art (desktop): planet disk is textured, not flat wedges",
       "ok": true,
-      "detail": "181 distinct colours in 400 samples"
+      "detail": "188 distinct colours in 400 samples"
     },
     {
       "name": "art (desktop): textures cached and generation queue drains",
       "ok": true,
-      "detail": "{\"textures\":31,\"pixels\":1623040,\"queued\":0,\"generatedPx\":1623040,\"genMs\":688.2999999988824,\"syncGenerations\":10,\"patches\":0,\"patchedPx\":0,\"sprites\":1,\"spriteRedraws\":49}"
+      "detail": "{\"textures\":31,\"pixels\":1623040,\"queued\":0,\"generatedPx\":1623040,\"genMs\":687.4000000006054,\"syncGenerations\":10,\"patches\":0,\"patchedPx\":0,\"sprites\":1,\"spriteRedraws\":49}"
     },
     {
       "name": "art (desktop): no texture generation per frame when nothing changes",
@@ -230,7 +230,7 @@
     {
       "name": "art (desktop): lighting sprite is not redrawn per frame",
       "ok": true,
-      "detail": "0 redraws in 80 frames"
+      "detail": "0 redraws in 86 frames"
     },
     {
       "name": "art (desktop): quality setting switches and persists",
@@ -280,12 +280,12 @@
     {
       "name": "art (mobile): planet disk is textured, not flat wedges",
       "ok": true,
-      "detail": "186 distinct colours in 400 samples"
+      "detail": "192 distinct colours in 400 samples"
     },
     {
       "name": "art (mobile): textures cached and generation queue drains",
       "ok": true,
-      "detail": "{\"textures\":26,\"pixels\":1872896,\"queued\":0,\"generatedPx\":1872896,\"genMs\":1315.10000000312,\"syncGenerations\":9,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":50}"
+      "detail": "{\"textures\":26,\"pixels\":1872896,\"queued\":0,\"generatedPx\":1872896,\"genMs\":1211.5999999996275,\"syncGenerations\":9,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":49}"
     },
     {
       "name": "art (mobile): no texture generation per frame when nothing changes",
@@ -295,7 +295,7 @@
     {
       "name": "art (mobile): lighting sprite is not redrawn per frame",
       "ok": true,
-      "detail": "0 redraws in 82 frames"
+      "detail": "0 redraws in 58 frames"
     },
     {
       "name": "art (mobile): quality setting switches and persists",
@@ -345,12 +345,12 @@
     {
       "name": "camera: ⌂ flies smoothly to the home planet and then follows it",
       "ok": true,
-      "detail": "{\"frames\":40,\"ms\":678.2000000001863,\"monotonic\":true,\"first\":0.8000308910624965,\"last\":21.6,\"centre\":{\"dx\":0,\"dy\":0},\"follow\":true}"
+      "detail": "{\"frames\":40,\"ms\":676.8999999999069,\"monotonic\":true,\"first\":0.8000155623435687,\"last\":21.6,\"centre\":{\"dx\":0,\"dy\":0},\"follow\":true}"
     },
     {
       "name": "camera: dragging during a flight cancels it without snapping",
       "ok": true,
-      "detail": "{\"flight\":false,\"z0\":18.020249924039938,\"z1\":18.020249924039938}"
+      "detail": "{\"flight\":false,\"z0\":17.98239589350247,\"z1\":17.98239589350247}"
     },
     {
       "name": "camera: reduced motion cuts instantly",
@@ -360,12 +360,117 @@
     {
       "name": "auto quality: slow frames switch high -> low once, with a notice",
       "ok": true,
-      "detail": "{\"quality\":\"low\",\"auto\":true,\"toast\":\"Akıcılık için grafik kalitesi düşürüldü (ortalama kare 61 ms). Ayarlar ⚙'dan değiştirilebilir.\",\"hidden\":false}"
+      "detail": "{\"quality\":\"low\",\"auto\":true,\"toast\":\"Akıcılık için grafik kalitesi düşürüldü (ortalama kare 63 ms). Ayarlar ⚙'dan değiştirilebilir.\",\"hidden\":false}"
     },
     {
       "name": "auto quality: a hand-picked \"high\" is never overridden",
       "ok": true,
       "detail": "{\"quality\":\"high\",\"auto\":false,\"toast\":\"\",\"hidden\":true}"
+    },
+    {
+      "name": "pregame (mobile): landscape layout fits, no overlaps, no horizontal scroll, targets >= 36 px on every tab",
+      "ok": true,
+      "detail": "863x360"
+    },
+    {
+      "name": "pregame (mobile): game does not start before \"Başlat\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pregame (mobile): silicon disables water and switches the solvent with an explanation",
+      "ok": true,
+      "detail": "Çözücü Metan olarak değişti: önceki seçim bu biyokimyayla uyumsuz."
+    },
+    {
+      "name": "pregame (mobile): summary explains the spin direction",
+      "ok": true,
+      "detail": "Dönüş: saat yönünün tersine (24.0 sa). Gündüz/gece, sektörle"
+    },
+    {
+      "name": "pregame (mobile): over-budget design is explained and cannot start; conflicting trait disabled",
+      "ok": true,
+      "detail": "✖ puan bütçesi aşıldı: 8/6"
+    },
+    {
+      "name": "pregame (mobile): template saved, survives reload and loads; corrupt template rejected with a reason",
+      "ok": true,
+      "detail": "Şablon bozuk, yüklenmedi: geçersiz tür: renk #rrggbb biçiminde olmalı; bilinmeyen biyokimya: undefined; bilinmeyen çözücü: undefined; b… / {\"b\":\"silicon\",\"t\":[\"hardy\",\"nimble\",\"industrious\"]}"
+    },
+    {
+      "name": "pregame (mobile): a hostile random homeworld is explained and needs a second confirmation",
+      "ok": true,
+      "detail": "blocking lines 2"
+    },
+    {
+      "name": "pregame (mobile): \"Başlat\" starts exactly the previewed world (seed, climate, spin, species)",
+      "ok": true,
+      "detail": "Yaşanabilirlik 90/100 · Zorluk: kolay · {\"tempK\":100,\"pressureMbar\":1000,\"fluxPermille\":45,\"greenhouseK\":-17,\"liquid\":\"methane\",\"life\":\"silicon\"}"
+    },
+    {
+      "name": "pregame (mobile): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pregame (small-phone): landscape layout fits, no overlaps, no horizontal scroll, targets >= 36 px on every tab",
+      "ok": true,
+      "detail": "640x360"
+    },
+    {
+      "name": "pregame (small-phone): game does not start before \"Başlat\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pregame (small-phone): silicon disables water and switches the solvent with an explanation",
+      "ok": true,
+      "detail": "Çözücü Metan olarak değişti: önceki seçim bu biyokimyayla uyumsuz."
+    },
+    {
+      "name": "pregame (small-phone): summary explains the spin direction",
+      "ok": true,
+      "detail": "Dönüş: saat yönünün tersine (24.0 sa). Gündüz/gece, sektörle"
+    },
+    {
+      "name": "pregame (small-phone): over-budget design is explained and cannot start; conflicting trait disabled",
+      "ok": true,
+      "detail": "✖ puan bütçesi aşıldı: 8/6"
+    },
+    {
+      "name": "pregame (small-phone): template saved, survives reload and loads; corrupt template rejected with a reason",
+      "ok": true,
+      "detail": "Şablon bozuk, yüklenmedi: geçersiz tür: renk #rrggbb biçiminde olmalı; bilinmeyen biyokimya: undefined; bilinmeyen çözücü: undefined; b… / {\"b\":\"silicon\",\"t\":[\"hardy\",\"nimble\",\"industrious\"]}"
+    },
+    {
+      "name": "pregame (small-phone): a hostile random homeworld is explained and needs a second confirmation",
+      "ok": true,
+      "detail": "blocking lines 2"
+    },
+    {
+      "name": "pregame (small-phone): \"Başlat\" starts exactly the previewed world (seed, climate, spin, species)",
+      "ok": true,
+      "detail": "Yaşanabilirlik 90/100 · Zorluk: kolay · {\"tempK\":100,\"pressureMbar\":1000,\"fluxPermille\":45,\"greenhouseK\":-17,\"liquid\":\"methane\",\"life\":\"silicon\"}"
+    },
+    {
+      "name": "pregame (small-phone): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pregame (desktop): landscape layout fits, no overlaps, no horizontal scroll, targets >= 36 px on every tab",
+      "ok": true,
+      "detail": "1280x720"
+    },
+    {
+      "name": "pregame (desktop): game does not start before \"Başlat\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pregame (desktop): no page errors",
+      "ok": true,
+      "detail": ""
     }
   ]
 }

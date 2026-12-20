@@ -177,51 +177,51 @@ Kaynak: [F2.0](prompts/F2.0.md) · Öncelik: [ROADMAP_PRIORITY_V2](ROADMAP_PRIOR
 
 ### F2.0-03 — Tür modeli ve oyun etkileri
 - Bağımlılık: F2.0-00
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: Modüler anatomi yuvaları/komponentleri; tasarım belgelerindeki dört biyokimya (karbon; silisyum, karbon-silisyum melez ve bor SPEKÜLATİF etiketli), çözücüler (su/amonyak/metan/formamid) ve habitatlar (kara/su/amfibi/yeraltı); yeni kimyasal sınıf yok; kanat bir hareket yeteneğidir; sentetik tür yok; az sayıda okunabilir oyun etkisi (çevre/besin toleransı, hareket, dayanıklılık, üretim); isteğe bağlı puan bütçesi (F2-04) ve olumlu/olumsuz özellikler (GEN-BIO-05); fantezi seçenekleri kapalı; doğrulama ve testler.
-- Kanıt: —
-- Kalan: Tümü.
-- Commit: —
+- Kanıt: TR-019, DEC-0021: `species.ts` (4 biyokimya, 4 çözücü, 3 metabolizma [varsayım], 4 yaşam alanı, 5 anatomi yuvası, 9 pasif özellik, puan bütçesi 6, fantastik kapalı); `speciesRules.ts` etkileri: hareket (sucul/kanatlı/amfibik), inşa yeri, inşa/kazı maliyeti, çarpma kaybı, birim hızı; nötr tür F1.0 ile birebir (hash testli). `tests/species.test.ts`.
+- Kalan: Besin ihtiyacının simülasyon etkisi yok (F3-07, KI-0022); sıcaklık toleransı yalnızca rahat aralık/özet; tür görünümü (beden çizimi) yok, yalnızca renk; bilinç ekseni yok.
+- Commit: 4040c62
 
 ### F2.0-04 — Uyumlu ana gezegen ve biyosfer
 - Bağımlılık: F2.0-03, F1-01, F1-02
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: Ana gezegen sıcaklığı, sıvısı, atmosferi ve biyomları türün biyokimyası/çözücüsü/metabolizması/habitatına göre üretilir; yıldız uzaklığı, atmosfer ve gezegen özellikleri modelde kullanılır; herkese Dünya benzeri gezegen verilmez; bitki/hayvan benzeri yaşam ve denizler biyokimyaya uygun renk ve sınıfta; organik görünüm bilinen simülasyon verisinden türer, gizli bilgi sızmaz; arayüzde yaşanabilirlik, besin, ciddi riskler ve başlangıç zorluğu özeti; kusurlu uyumda başlatma engellenmez, risk gösterilir; mevcut kaynak seti ve basit besin kategorileri.
-- Kanıt: —
-- Kalan: Tümü.
-- Commit: —
+- Kanıt: TR-019, DEC-0021: `environment.ts` basit iklim (ışıklılık, uzaklık, albedo, sera, basınç, sıvı); uygun ana gezegen yörünge yuvası + sera etkisi türe göre (her çözücü için rahat aralıkta, testli); yerli yaşam biyokimyası; `assess` yaşanabilirlik/besin/risk/engel/zorluk; deniz ve bitki örtüsü rengi sıvı/biyokimyaya göre, gizli yaşam çizilmez (terrain testleri).
+- Kalan: Biyom haritası, flora/fauna ve besin ağı yok (GEN-WORLD-02); mevsim, jeotermal ve gelgit ısınması yok; ana gezegen dışındaki gövdelerin sera etkisi atmosfer kalınlığından kaba tahmin (KI-0023).
+- Commit: 4040c62, b95b12b
 
 ### F2.0-05 — YZ türleri ve başlangıçları
 - Bağımlılık: F2.0-04
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: YZ türleri aynı uyum kurallarıyla tohumdan deterministik üretilir (GEN-WORLD-08); kendi biyolojilerine uygun gövdede başlar; uygun gövde yoksa sınırlı yeniden üretim/yedek, sonra açık oluşturma hatası; geçersiz başlangıç yok; YZ ekonomi/askerî davranışı yok.
-- Kanıt: —
-- Kalan: Tümü.
-- Commit: —
+- Kanıt: TR-019, DEC-0021: `startgen.ts` ayrı `ai-species` akışı; önce gövde sonra uyumlu tür; 20 deneme, ana gezegen yedeği, açık `StartGenerationError`; 40 tohum × 3 YZ: hiçbiri yaşayamayacağı gövdede başlamıyor; aynı tohum aynı tür/gezegen/YZ; projeksiyon diğer türleri gizliyor.
+- Kalan: YZ davranışı (ekonomi, ordu, genişleme) yok (F6, KI-0024); temel kaynak ve yerçekimi uygunluğu yalnızca risk olarak.
+- Commit: 4040c62
 
 ### F2.0-06 — Tür şablonları ve kayıt migrasyonu
 - Bağımlılık: F2.0-03
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
 - Kabul: Tür şablonları yerel olarak kaydedilir/yüklenir; sürümlüdür; eksik/geçersiz veri reddedilir; dünya kaydına eklenen alanlar için açık ve testli migrasyon (eski F0 v1 ve F1.0 v2 kayıtları yüklenir); paylaşım/dışa aktarma yok.
-- Kanıt: —
-- Kalan: Tümü.
-- Commit: —
+- Kanıt: TR-019, TR-020, DEC-0021/0022: `speciesTemplate.ts` (genesis-species v1, kanonik, localStorage) kaydet/listele/yükle/sil; bozuk JSON, yabancı biçim, yeni sürüm, bilinmeyen alan, geçersiz tasarım reddediliyor; kayıt v4 migrasyonu: F0 v1 ve F1.0 v2 gerçek kayıtları yükleniyor ve eski kodun hash'iyle devam ediyor; tür dünyaları replay ve kaydet/yükle ile aynı hash.
+- Kalan: Paylaşım/dışa aktarma kapsam dışı.
+- Commit: ef46b6a, 4040c62
 
 ### F2.0-07 — Pregame arayüzü
 - Bağımlılık: F2.0-03, F2.0-04, F2.0-06
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: Küçük ekranda ve Android yatay görünümde çakışmasız tür oluşturma adımı; tür özellikleri ve dönüş yönü açıklamalı; editör değişince uyum özeti ve gezegen önizlemesi güncellenir; şablon kaydet/yükle; başlatma; katmanlar, kayıt/yükleme, tohum, meteorlar ve F1.0 organik görünüm bozulmaz; e2e (yatay görünüm, etkileşim).
-- Kanıt: —
-- Kalan: Tümü.
-- Commit: —
+- Kanıt: TR-020, DEC-0022: `pregame.ts` (Biyoloji/Anatomi/Özellikler/Dünya), önizleme = başlayacak dünya, dönüş oku ve açıklaması, uyum özeti, şablonlar, ikinci onaylı yaşanamaz dünya; e2e (Pixel 7 yatay ve 640×360 emülasyon + masaüstü): 21/21; tam UI e2e 94/94.
+- Kalan: Gerçek Android cihazda denenmedi (KI-0001); tür bedeni görsel önizlemesi yok (yalnızca renk); sistem/gezegen editörü yok.
+- Commit: e0d0b3c
 
 ### F2.0-08 — Regresyon ve teslim
 - Bağımlılık: F2.0-01..07
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: Paket sonunda bir kez: npm ci, npm run verify, ilgili UI e2e, npm run bench ve anlamlı performans senaryoları; gerekli yeni regresyonlar (iki dönüş yönü save/load/replay, uyum doğrulaması, aynı tohum aynı tür/gezegen/YZ, şablon kaydet/yükle ve bozuk şablon reddi, eski kayıt migrasyonu, pregame yatay e2e); gerçek cihaz/emülasyon/Node ayrımı; belgeler güncel; merge ve dağıtım yok; F2.0'da durulur.
-- Kanıt: —
-- Kalan: Tümü.
-- Commit: —
+- Kanıt: TR-021: npm ci; npm run verify GEÇTİ (166 test); UI e2e 94/94 (emülasyon); bench + d52abc6 ile sıralı A/B (fark gürültüde); performans A/B F0/F1.0/F2.0 (emülasyon CPU 4×): 10× meteor 23,1/11,5/18,9 FPS, 1× 20,7/13,8/16,4. Gerekli regresyonların hepsi otomatik testte (TR-018..020).
+- Kalan: Gerçek Android ölçümü ve etkileşim denemesi yok (KI-0001); KI-0020 açık; perf.e2e tam matrisi yeniden koşulmadı.
+- Commit: bu commit
 
 ---
 
@@ -232,20 +232,20 @@ Durumlar uygulama kanıtına göredir; bir paket kısmen karşıladığında KIS
 | ID | Ek | Görev (kısa) | Bağımlılık | Eşlenen faz görevi | Durum |
 |---|---|---|---|---|---|
 | GEN-DESIGN-01 | 07 | Oyun öncelikli, bilimden esinlenen strateji | — | Tümü (kesişen ilke) | BEKLİYOR |
-| GEN-START-01 | 12 | Örgütlü erken tarım uygarlığı başlangıcı (mağara/tarih öncesi veya sanayi/uzay çağı değil): küçük yaşayabilir yerleşim, temel konut, türe uygun besin üretimi, çıkarım, depo, yönetim, işçiler, temel askeri güç | GEN-WORLD-01, GEN-BIO-01 | F2-08, F3-12, F2.0-04 | BEKLİYOR |
-| GEN-BIO-01 | 01 | Karbon tabanlı biyokimya | F1-02, GEN-WORLD-04 | F2-01, F2-02, F2-03 | BEKLİYOR |
-| GEN-BIO-02 | 01 | Silisyum tabanlı biyokimya (SPEKÜLATİF etiketli) | GEN-BIO-01 | F2-02 | BEKLİYOR |
-| GEN-BIO-03 | 01 | Karbon-silisyum melez biyokimya (SPEKÜLATİF etiketli) | GEN-BIO-01 | F2-02 | BEKLİYOR |
-| GEN-BIO-04 | 01 | Bor tabanlı biyokimya (SPEKÜLATİF) | GEN-BIO-01 | F2-02 | BEKLİYOR |
-| GEN-BIO-05 | 07 | Oyun öncesi editörde isteğe bağlı basit olumlu/olumsuz pasif tür özellikleri | GEN-BIO-01, F2-04 | F2-04, F2.0-03 | BEKLİYOR |
-| GEN-WORLD-01 | 01 | Tür ↔ anagezegen iki yönlü uyumluluk | GEN-BIO-01..04, GEN-WORLD-04 | F1-01, F1-02, F2-02 | BEKLİYOR |
-| GEN-WORLD-02 | 01 | Tohumlu yerli flora/fauna/mikroplar ve besin ağları | GEN-WORLD-01 | F4-08, F1-03 | BEKLİYOR |
-| GEN-WORLD-03 | 01 | Deterministik üretim ve kayıt kalıcılığı | GEN-WORLD-01, GEN-WORLD-02, F0-04 | F1-01, F1-09 | BEKLİYOR |
-| GEN-WORLD-04 | 02 | Yıldız parlaklığı, yörünge mesafesi, atmosfer, basınç, sıcaklık ve çözücü uyumu birlikte üretilir | F1-01 | F1-01, F1-02 | BEKLİYOR |
+| GEN-START-01 | 12 | Örgütlü erken tarım uygarlığı başlangıcı (mağara/tarih öncesi veya sanayi/uzay çağı değil): küçük yaşayabilir yerleşim, temel konut, türe uygun besin üretimi, çıkarım, depo, yönetim, işçiler, temel askeri güç | GEN-WORLD-01, GEN-BIO-01 | F2-08, F3-12, F2.0-04 | KISMEN |
+| GEN-BIO-01 | 01 | Karbon tabanlı biyokimya | F1-02, GEN-WORLD-04 | F2-01, F2-02, F2-03 | KISMEN |
+| GEN-BIO-02 | 01 | Silisyum tabanlı biyokimya (SPEKÜLATİF etiketli) | GEN-BIO-01 | F2-02 | KISMEN |
+| GEN-BIO-03 | 01 | Karbon-silisyum melez biyokimya (SPEKÜLATİF etiketli) | GEN-BIO-01 | F2-02 | KISMEN |
+| GEN-BIO-04 | 01 | Bor tabanlı biyokimya (SPEKÜLATİF) | GEN-BIO-01 | F2-02 | KISMEN |
+| GEN-BIO-05 | 07 | Oyun öncesi editörde isteğe bağlı basit olumlu/olumsuz pasif tür özellikleri | GEN-BIO-01, F2-04 | F2-04, F2.0-03 | KISMEN |
+| GEN-WORLD-01 | 01 | Tür ↔ anagezegen iki yönlü uyumluluk | GEN-BIO-01..04, GEN-WORLD-04 | F1-01, F1-02, F2-02 | KISMEN |
+| GEN-WORLD-02 | 01 | Tohumlu yerli flora/fauna/mikroplar ve besin ağları | GEN-WORLD-01 | F4-08, F1-03 | KISMEN |
+| GEN-WORLD-03 | 01 | Deterministik üretim ve kayıt kalıcılığı | GEN-WORLD-01, GEN-WORLD-02, F0-04 | F1-01, F1-09 | KISMEN |
+| GEN-WORLD-04 | 02 | Yıldız parlaklığı, yörünge mesafesi, atmosfer, basınç, sıcaklık ve çözücü uyumu birlikte üretilir | F1-01 | F1-01, F1-02 | KISMEN |
 | GEN-WORLD-05 | 06 | Her gövde yaşanabilir veya zengin değil: çorak aylar, kayalık dünyalar, katı yüzeysiz gaz devleri, buz dünyaları, isteğe bağlı dağınık gaz/toz bölgeleri (gezegen değil) | GEN-WORLD-04 | F1-01, F1-02, F1-08 | BEKLİYOR |
 | GEN-WORLD-06 | 09 | Fiziksel yarıçap, kullanılabilir arazi, katman ve altyapıyla ölçeklenen büyük gezegen inşa kapasitesi | F1-02, GEN-BLD-04 | F3-12, F9-01 | BEKLİYOR |
 | GEN-WORLD-07 | 10 | Çevre boyunca tohumlu fiziksel arazi profili: dağ, tepe, vadi, ova, kumsal, sığ deniz, derin okyanus, hendek ve uygun yerde mağara | F1-03, F1.0-02 | F1-03, F9-01 | BEKLİYOR |
-| GEN-WORLD-08 | 12 | YZ türü/anagezegeni oyuncuyla aynı uyumluluk kurallarıyla tohumlu birlikte üretilir (atmosfer, basınç, sıcaklık, çözücü, habitat, besin, enerji, yerçekimi, temel kaynaklar) | GEN-WORLD-01, GEN-BIO-01 | F2-02, F6-01, F2.0-05 | BEKLİYOR |
+| GEN-WORLD-08 | 12 | YZ türü/anagezegeni oyuncuyla aynı uyumluluk kurallarıyla tohumlu birlikte üretilir (atmosfer, basınç, sıcaklık, çözücü, habitat, besin, enerji, yerçekimi, temel kaynaklar) | GEN-WORLD-01, GEN-BIO-01 | F2-02, F6-01, F2.0-05 | KISMEN |
 | GEN-ECO-01 | 01 | Su ve diğer çözücüler, gazlar ve besinler fiziksel yerel kaynaklardır: taşıma, depolama, geri dönüşüm ve kıtlık var | F3-01, GEN-ECO-03 | F3-01, F3-07, F3-09, F3-13 | BEKLİYOR |
 | GEN-ECO-02 | 01 | Bağımsız şirketler yalnızca geç oyunda (erişilebilir gezegenler arası iletişim, lojistik ve ticaretten sonra), isteğe bağlı politika ve uyumlu bilinçle | GEN-ECO-01, F5-10, GEN-HIVE-01 | F3-11, F6-04 | BEKLİYOR |
 | GEN-ECO-03 | 02 | Sınırlı gerçek kaynak kataloğu (önerilen 10 metal: demir, bakır, alüminyum, titanyum, nikel, tungsten, altın, lityum, uranyum, platin | F3-01 | F3-03, F3-04, F3-05, F3-09 | BEKLİYOR |
