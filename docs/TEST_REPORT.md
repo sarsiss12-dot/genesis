@@ -12,4 +12,8 @@ Kural: Yalnızca gerçekten koşulmuş testler ve gerçekten ölçülmüş değe
 - Safari/Firefox motorları (KI-0004)
 
 ## Koşular
-(henüz yok)
+
+### TR-001 · 2026-12-20 · F0-02 · GEÇTİ
+- Komut: `rm -rf node_modules dist && npm ci && npm run verify`
+- Sonuç: lint 0 hata; typecheck 0 hata; Vitest 3 dosya / 15 test geçti (`dmath`, `hash` [SHA-256 node:crypto ile karşılaştırıldı, kanonik serileştirme, RNG], `docs`); vite build başarılı; sw.js damgalandı.
+- Kapsam dışı: tarayıcıda SW kaydı (F0-09).

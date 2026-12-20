@@ -5,6 +5,8 @@ Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 ## [Yayınlanmamış] — FOUNDATION.0
 
 ### Eklendi
+- F0-02: TypeScript 6.0.3 / Vite 8.4.4 / Vitest 5.1.2 / ESLint 10.17 projesi; deterministik olmayan API'leri simülasyonda yasaklayan lint kuralları; PWA kabuğu (manifest, service worker, ikonlar); README; belge senkronizasyon testi.
+- Simülasyon yapı taşları (testleri F0-03'te tamamlanacak): `dmath`, `rng` (sfc32), `sha256`, `canonical`, `types`, `orbit`, `coords`, `worldgen`.
 - F0-01: MASTER_DESIGN, ROADMAP, CHANGELOG, KNOWN_ISSUES, TEST_REPORT, DECISIONS oluşturuldu; STATUS genişletildi.
 
 ## Önceki

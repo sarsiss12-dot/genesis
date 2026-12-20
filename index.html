@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#05070d" />
+    <meta name="description" content="GENESIS — tek yıldız sistemi uygarlık simülasyonu (FOUNDATION.0 teknik demo)" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <title>GENESIS</title>
+    <link rel="stylesheet" href="./src/app/style.css" />
+  </head>
+  <body>
+    <canvas id="view" aria-label="Yıldız sistemi görünümü"></canvas>
+    <div id="hud" class="hud"></div>
+    <div id="details" class="details hidden" role="dialog" aria-live="polite"></div>
+    <div id="perf" class="perf"></div>
+    <div id="rotate" class="rotate">Lütfen cihazı yatay konuma çevirin</div>
+    <script type="module" src="./src/app/main.ts"></script>
+  </body>
+</html>

@@ -17,15 +17,15 @@ Aktif paket: **FOUNDATION.0 (F0)**. F1–F10 yeni talimat olmadan uygulanmaz (RE
 - Kabul: Depo ve dal incelendi; mevcut çalışma korundu; yedi takip belgesi (MASTER_DESIGN, ROADMAP, STATUS, CHANGELOG, KNOWN_ISSUES, TEST_REPORT, DECISIONS) oluşturuldu; FOUNDATION.0'daki her madde bir kimliğe eşlendi.
 - Kanıt: İnceleme: `main` ve geliştirme dalı aynı commit'teydi (1904965); depoda yalnızca FOUNDATION.0.md ve STATUS.md vardı; ikisi de korundu. Gereksinim kataloğu: MASTER_DESIGN §2 (REQ-P01..16, REQ-F01..13, REQ-A01..10, REQ-W01..08). Belge senkronizasyonu için otomatik test F0-02'de eklenecek.
 - Kalan: —
-- Commit: F0-01 belge commit'i (SHA, STATUS'ta)
+- Commit: ea5a594
 
 ### F0-02 — TypeScript projesi, tekrarlanabilir build, lint/typecheck/test, PWA kabuğu
 - Bağımlılık: F0-01
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
 - Kabul: `npm ci`, `npm run lint`, `npm run typecheck`, `npm test` ve `npm run build` temiz geçer; bağımlılıklar kilitli (package-lock); manifest ve service worker build çıktısında yer alır; README'de çalıştırma komutları bulunur.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: TEST_REPORT TR-001: `rm -rf node_modules dist && npm ci && npm run verify` temiz geçti (3 test dosyası, 15 test). `dist/` içinde manifest.webmanifest, sw.js (önbellek adı build başına damgalanır), icon-192/512.png ve icon.svg var. Sürümler package.json'da tam olarak sabitlendi; package-lock.json commit'lendi. Belge senkronizasyon testi (`tests/docs.test.ts`) eklendi.
+- Kalan: Service worker'ın tarayıcıda kaydolması ve çevrimdışı çalışması F0-09 e2e'sinde doğrulanacak. PWA kurulabilirliği gerçek Android'de doğrulanmadı (KI-0001).
+- Commit: F0-02 commit'i (SHA, STATUS'ta)
 
 ### F0-03 — Renderer'dan bağımsız, tohumlu simülasyon
 - Bağımlılık: F0-02
