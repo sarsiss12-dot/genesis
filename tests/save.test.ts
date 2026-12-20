@@ -109,26 +109,27 @@ describe('versioned saves', () => {
   it('migration chain upgrades old versions in order and fails on gaps', () => {
     const s = Session.fromConfig(config);
     drive(s, sched, 10);
-    const v2 = createSave(s.state, s.log);
-    expect(JSON.parse(v2).version).toBe(2);
-    // Synthetic migrations (test-only, DEC-0009): v2 -> v3 adds a field, v3 -> v4 renames it.
-    // (Since F1.0 the production chain has a real v1 -> v2 step: tests/migration.test.ts.)
+    const cur = createSave(s.state, s.log);
+    const V = SAVE_VERSION;
+    expect(JSON.parse(cur).version).toBe(V);
+    // Synthetic migrations (test-only, DEC-0009): V -> V+1 adds a field, V+1 -> V+2 renames it.
+    // (The production chain has real steps: v1 -> v2 (F1.0) and v2 -> v3 (F2.0), tested with real saves.)
     const calls: number[] = [];
     const migrations: Record<number, Migration> = {
-      2: (save) => {
-        calls.push(2);
-        return { ...save, note: 'added-in-v3' };
+      [V]: (save) => {
+        calls.push(V);
+        return { ...save, note: 'added-in-next' };
       },
-      3: (save) => {
-        calls.push(3);
+      [V + 1]: (save) => {
+        calls.push(V + 1);
         const { note, ...rest } = save;
         return { ...rest, notes: [note] };
       },
     };
-    const out = loadSave(v2, { currentVersion: 4, migrations });
-    expect(calls).toEqual([2, 3]);
-    expect(out.migratedFrom).toBe(2);
+    const out = loadSave(cur, { currentVersion: V + 2, migrations });
+    expect(calls).toEqual([V, V + 1]);
+    expect(out.migratedFrom).toBe(V);
     expect(hashState(out.state)).toBe(s.hash());
-    expect(() => loadSave(v2, { currentVersion: 4, migrations: { 2: migrations[2]! } })).toThrow(/no migration from save version 3/);
+    expect(() => loadSave(cur, { currentVersion: V + 2, migrations: { [V]: migrations[V]! } })).toThrow(new RegExp(`no migration from save version ${V + 1}`));
   });
 });

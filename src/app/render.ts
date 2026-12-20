@@ -305,7 +305,7 @@ function drawBody(
     drawTexture(ctx, tex, x, y, r, vis.rotation);
     // Clouds drift slowly relative to the surface (deterministic in sim time).
     const clouds = r > 14 ? opts.art!.clouds(b, state, wantPx) : null;
-    if (clouds) drawTexture(ctx, clouds, x, y, r, vis.rotation + t / (b.rotationPeriodS * 9));
+    if (clouds) drawTexture(ctx, clouds, x, y, r, vis.rotation + (b.spin * t) / (b.rotationPeriodS * 9));
   } else {
     ctx.fillStyle = bodyBaseColor(b);
     ctx.beginPath();

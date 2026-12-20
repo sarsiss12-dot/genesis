@@ -321,3 +321,18 @@ Ortam: TR-015 ile aynı konteyner ve Chromium (yazılım rasterı). Pixel 7 yata
 - Kıyı değişimi (sektör deniz seviyesinin altına iniyor) tam üretime düşüyor ve sonuç doğru.
 - Dilimleme: bir karede ilerleme en fazla birkaç 1k piksellik adımla sınırlı.
 - F1.0'dan kalan bir hata düzeltildi: hasarı tavanda (1000) olan bir sektörde yalnızca yükseklik değiştiğinde model yenilenmiyordu. Artık yenileniyor.
+
+### TR-018 · 2026-12-20 · F2.0-01 · GEÇTİ (Node)
+`tests/spin.test.ts` (9 test):
+- **Determinizm ve dağılım:** aynı tohum aynı yönleri verir. 24 tohumda iki yön de bol bulunuyor ve bir sistemde iki yön birlikte görülebiliyor. Yıldızlar ve uydular +1.
+- **Ayrı akış:** `spin` alanı çıkarılınca üç tohumun dünyası F1.0 kodunun (4478828) hash'leriyle aynı.
+- **Kinematik:** iki yön için dönüş hızı `spin/period`; yörünge her iki durumda da ilerleyen; sabit yüzey noktası (bina, duran birim) dünyada `spin` yönünde taşınır; yıldız altı nokta yüzeyde ters yönde kayar (gece/gündüz sırası ters döner); yüzey↔dünya gidiş-dönüş tam.
+- **Simülasyon (her iki yön için ayrı):** 300 meteor/gün, bina ve hareket komutu ile 600 tick. İki oturum aynı hash'i veriyor; komut günlüğünden replay aynı; 300. tick'te kaydet/yükle ve devam aynı; çarpma oldu; birim yüzeyde hareket etti.
+- **Çarpma:** iki yönde de her çarpma kaydının sektörü, yüzey açısının sektörüyle tutarlı.
+- **Doğrulama:** eksik veya 0 `spin` reddedilir; ters dönen kilitli uydu reddedilir; projeksiyon `spin` taşır; protokol 3.
+- **Migrasyon:**
+  - Gerçek F1.0 kaydı (v2, F1.0 koduyla üretildi: 400 tick, kazı ve yeraltı binası, 28 krater) v3'e yükseltiliyor ve tüm gövdeler +1 alıyor. 300 tick sonra `spin` çıkarılıp şema 2 yazıldığında F1.0 kodunun hash'i ile aynı.
+  - Bozulmuş F1.0 kaydı migrasyondan önce reddediliyor.
+  - FOUNDATION.0 kaydı (v1) artık v1→v2→v3 zincirinden geçiyor ve hâlâ F0 hash'ini üretiyor (`underground.test.ts`).
+- **Kasıtlı test değişikliği:** `save.test.ts` sentetik migrasyon zinciri `SAVE_VERSION`'a göre kaydırıldı (v3→v4→v5).
+- **UI e2e (emülasyon, masaüstü + Pixel 7):** `node e2e/run.mjs ui` → **73/73 PASS**. Yeni kontrol: ayrıntı panelinde dönüş yönü yazıyor. Varsayılan e2e tohumunda ana gezegen −1 yönünde dönüyor; uzun basma, sektör seçimi, kazı ve katman kontrolleri bu yönde de geçti.

@@ -4,6 +4,11 @@ Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
 ## [Yayınlanmamış] — F2.0 (geliştiriliyor)
 
+### Eklendi (oynanış)
+- F2.0-01: Gezegenler ve asteroitler artık saat yönünde veya tersine dönebiliyor; yön tohumdan deterministik seçiliyor. Uydular yörüngelerine kilitli kalıyor. Ayrıntı panelinde dönüş yönü yazıyor.
+  - Kayıt sürümü 3: eski kayıtlar açık migrasyonla mevcut yönü (+1) koruyor ve aynen devam ediyor (F1.0 ve F0 kayıtlarıyla testli).
+  - Protokol 3.
+
 ### Değişti
 - F2.0-02 (KI-0020): Bir çarpma artık gezegen dokusunu baştan üretmiyor, yalnızca etkilenen bölgeyi yamalıyor. Sonuç tam üretimle piksel piksel aynı (testli). Bulutlar çarpmayla yenilenmiyor. Doku üretimi küçük adımlara bölündü, kare bütçesi yavaş CPU'da da korunuyor.
   - Emülasyonda (CPU 4×, aynı 60 çarpma) 10,4'ten 18,6 FPS'e çıkıldı; F0 23,6 FPS.

@@ -8,7 +8,7 @@ import type { GameState } from '../sim/types';
 import { validateState } from './validate';
 
 export const SAVE_FORMAT = 'genesis-save';
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
@@ -28,12 +28,20 @@ export type Migration = (save: Record<string, unknown>) => Record<string, unknow
  * v1 -> v2 (F1.0-03): state schema 2 adds per-sector underground slots.
  * Old worlds start with no excavations, so the simulation continues exactly
  * as under v1 (tested against a real FOUNDATION.0 save fixture).
+ * v2 -> v3 (F2.0-01): state schema 3 adds the body spin direction. Old worlds
+ * all turned with +1, so they keep it and continue exactly as before.
  */
 export const MIGRATIONS: Readonly<Record<number, Migration>> = {
   1: (save) => {
     const state = save.state as { schema: number; bodies: { sectors: Record<string, unknown>[] }[] };
     state.schema = 2;
     for (const b of state.bodies) for (const s of b.sectors) Object.assign(s, { excavatedSlots: 0, undergroundBuildings: {} });
+    return save;
+  },
+  2: (save) => {
+    const state = save.state as { schema: number; bodies: Record<string, unknown>[] };
+    state.schema = 3;
+    for (const b of state.bodies) b.spin = 1;
     return save;
   },
 };

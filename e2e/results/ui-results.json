@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-20T13:46:32.034Z",
+  "when": "2026-12-20T14:39:17.712Z",
   "chromium": "158.0.8127.88",
   "results": [
     {
@@ -33,6 +33,11 @@
       "detail": ""
     },
     {
+      "name": "desktop: details show the spin direction (F2.0-01)",
+      "ok": true,
+      "detail": "spin -1"
+    },
+    {
       "name": "desktop: demo meteor impacts the planet",
       "ok": true,
       "detail": "[\"impact\"]"
@@ -40,7 +45,7 @@
     {
       "name": "desktop: UI save/load restores the saved tick and craters",
       "ok": true,
-      "detail": "{\"savedTick\":154,\"tick\":154,\"craters\":1}"
+      "detail": "{\"savedTick\":146,\"tick\":146,\"craters\":1}"
     },
     {
       "name": "desktop: service worker registered",
@@ -80,7 +85,7 @@
     {
       "name": "mobile: long press opens the details/context panel",
       "ok": true,
-      "detail": "Sektör 10 — kara"
+      "detail": "Sektör 12 — kara"
     },
     {
       "name": "mobile: high-DPR frame clears the whole canvas",
@@ -215,17 +220,17 @@
     {
       "name": "art (desktop): textures cached and generation queue drains",
       "ok": true,
-      "detail": "{\"textures\":32,\"pixels\":1885184,\"queued\":0,\"generatedPx\":1885184,\"genMs\":896.8999999947846,\"syncGenerations\":10,\"sprites\":1,\"spriteRedraws\":49}"
+      "detail": "{\"textures\":31,\"pixels\":1623040,\"queued\":0,\"generatedPx\":1623040,\"genMs\":688.2999999988824,\"syncGenerations\":10,\"patches\":0,\"patchedPx\":0,\"sprites\":1,\"spriteRedraws\":49}"
     },
     {
       "name": "art (desktop): no texture generation per frame when nothing changes",
       "ok": true,
-      "detail": "1885184 -> 1885184"
+      "detail": "1623040 -> 1623040"
     },
     {
       "name": "art (desktop): lighting sprite is not redrawn per frame",
       "ok": true,
-      "detail": "0 redraws in 90 frames"
+      "detail": "0 redraws in 80 frames"
     },
     {
       "name": "art (desktop): quality setting switches and persists",
@@ -275,22 +280,22 @@
     {
       "name": "art (mobile): planet disk is textured, not flat wedges",
       "ok": true,
-      "detail": "180 distinct colours in 400 samples"
+      "detail": "186 distinct colours in 400 samples"
     },
     {
       "name": "art (mobile): textures cached and generation queue drains",
       "ok": true,
-      "detail": "{\"textures\":25,\"pixels\":1868800,\"queued\":0,\"generatedPx\":1868800,\"genMs\":1179.4000000013039,\"syncGenerations\":9,\"sprites\":1,\"spriteRedraws\":48}"
+      "detail": "{\"textures\":26,\"pixels\":1872896,\"queued\":0,\"generatedPx\":1872896,\"genMs\":1315.10000000312,\"syncGenerations\":9,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":50}"
     },
     {
       "name": "art (mobile): no texture generation per frame when nothing changes",
       "ok": true,
-      "detail": "1868800 -> 1868800"
+      "detail": "1872896 -> 1872896"
     },
     {
       "name": "art (mobile): lighting sprite is not redrawn per frame",
       "ok": true,
-      "detail": "0 redraws in 75 frames"
+      "detail": "0 redraws in 82 frames"
     },
     {
       "name": "art (mobile): quality setting switches and persists",
@@ -340,12 +345,12 @@
     {
       "name": "camera: ⌂ flies smoothly to the home planet and then follows it",
       "ok": true,
-      "detail": "{\"frames\":40,\"ms\":680.4000000003725,\"monotonic\":true,\"first\":0.8000631013666031,\"last\":21.6,\"centre\":{\"dx\":0,\"dy\":0},\"follow\":true}"
+      "detail": "{\"frames\":40,\"ms\":678.2000000001863,\"monotonic\":true,\"first\":0.8000308910624965,\"last\":21.6,\"centre\":{\"dx\":0,\"dy\":0},\"follow\":true}"
     },
     {
       "name": "camera: dragging during a flight cancels it without snapping",
       "ok": true,
-      "detail": "{\"flight\":false,\"z0\":17.104363744134194,\"z1\":17.104363744134194}"
+      "detail": "{\"flight\":false,\"z0\":18.020249924039938,\"z1\":18.020249924039938}"
     },
     {
       "name": "camera: reduced motion cuts instantly",
@@ -355,7 +360,7 @@
     {
       "name": "auto quality: slow frames switch high -> low once, with a notice",
       "ok": true,
-      "detail": "{\"quality\":\"low\",\"auto\":true,\"toast\":\"Akıcılık için grafik kalitesi düşürüldü (ortalama kare 64 ms). Ayarlar ⚙'dan değiştirilebilir.\",\"hidden\":false}"
+      "detail": "{\"quality\":\"low\",\"auto\":true,\"toast\":\"Akıcılık için grafik kalitesi düşürüldü (ortalama kare 61 ms). Ayarlar ⚙'dan değiştirilebilir.\",\"hidden\":false}"
     },
     {
       "name": "auto quality: a hand-picked \"high\" is never overridden",

@@ -16,10 +16,14 @@ export function timeAt(tick: number, fraction = 0): number {
   return (tick + fraction) * TICK_SECONDS;
 }
 
-/** Body rotation in turns at time t (s). */
+/**
+ * Body rotation in turns at time t (s), in the body's spin direction. This is
+ * the single source of rotation: surface<->world coordinates, impacts, units,
+ * buildings and day/night all follow it (F2.0-01).
+ */
 export function rotationAt(body: Body, t: number): number {
   if (body.rotationPeriodS === 0) return wrapTurns(body.rotation0);
-  return wrapTurns(body.rotation0 + t / body.rotationPeriodS);
+  return wrapTurns(body.rotation0 + (body.spin * t) / body.rotationPeriodS);
 }
 
 /** Orbital angle (turns) of a body around its parent at time t. */

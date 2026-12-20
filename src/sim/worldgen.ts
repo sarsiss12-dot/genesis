@@ -94,6 +94,10 @@ export function createWorld(config: WorldConfig): GameState {
   const errors = validateConfig(config);
   if (errors.length) throw new Error(`Invalid world config: ${errors.join('; ')}`);
   const rng = seedRng(config.seed, 'worldgen');
+  // Spin directions use their own stream so that adding them (F2.0-01) did
+  // not change any other generated value.
+  const spinRng = seedRng(config.seed, 'spin');
+  const randomSpin = (): Body['spin'] => (nextFloat(spinRng) < 0.5 ? -1 : 1);
   let nextId: Id = 1;
   const id = () => nextId++;
   const bodies: Body[] = [];
@@ -112,7 +116,7 @@ export function createWorld(config: WorldConfig): GameState {
     let orbit: Body['orbit'] = null;
     if (config.starCount >= 2 && i < 2) orbit = { parentId: null, radiusKm: pairSepKm / 2, periodS: pairPeriod, phase0: i * 0.5 };
     if (i === 2) orbit = { parentId: null, radiusKm: 60 * AU_KM, periodS: keplerPeriod(60 * AU_KM, SUN_GM * 3), phase0: nextFloat(rng) };
-    mkBody({ kind: 'star', name: `Star ${GREEK[i]}`, surfaceKind: 'stellar', radiusKm, orbit, rotationPeriodS: 25 * 86400, rotation0: 0, atmosphereKm: 0, airburstRadiusM: 0 });
+    mkBody({ kind: 'star', name: `Star ${GREEK[i]}`, surfaceKind: 'stellar', radiusKm, orbit, rotationPeriodS: 25 * 86400, rotation0: 0, spin: 1, atmosphereKm: 0, airburstRadiusM: 0 });
   }
   const starGm = SUN_GM * Math.min(config.starCount, 2);
 
@@ -141,6 +145,7 @@ export function createWorld(config: WorldConfig): GameState {
       orbit: { parentId: null, radiusKm: radii[i]!, periodS: keplerPeriod(radii[i]!, starGm), phase0: nextFloat(rng) },
       rotationPeriodS: isHome ? 86400 : Math.floor(nextRange(rng, 10, 40) * 3600),
       rotation0: nextFloat(rng),
+      spin: randomSpin(),
       atmosphereKm,
       airburstRadiusM: atmosphereKm > 0 ? 25 : 0,
     });
@@ -161,6 +166,8 @@ export function createWorld(config: WorldConfig): GameState {
         // APPROXIMATION: moons are tidally locked (rotation period = orbital period).
         rotationPeriodS: period,
         rotation0: nextFloat(rng),
+        // Locked to its (prograde) orbit, whatever the planet's own spin.
+        spin: 1,
         atmosphereKm: 0,
         airburstRadiusM: 0,
       });
@@ -180,6 +187,7 @@ export function createWorld(config: WorldConfig): GameState {
       orbit: { parentId: null, radiusKm: orbitR, periodS: keplerPeriod(orbitR, starGm), phase0: nextFloat(rng) },
       rotationPeriodS: Math.floor(nextRange(rng, 3, 20) * 3600),
       rotation0: nextFloat(rng),
+      spin: randomSpin(),
       atmosphereKm: 0,
       airburstRadiusM: 0,
     });
@@ -243,7 +251,7 @@ export function createWorld(config: WorldConfig): GameState {
   for (const u of units) u.id = id();
 
   return {
-    schema: 2,
+    schema: 3,
     config: { ...config },
     tick: 0,
     nextId,

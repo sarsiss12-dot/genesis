@@ -283,6 +283,13 @@ Kayıt biçimi: `{ format: "genesis-save", version, state, log }`. Kayıtlar mig
   - Kraterler ve hasar dokunun kalıcı geometrisidir.
   - Dokular kare başına bütçeyle dilimli üretilir; LOD ve kalite (otomatik/yüksek/düşük) ile sınırlanır. Aydınlatma gövde başına bir sprite'tır (DEC-0017).
 - **Gece/gündüz.** Terminatör, en yakın yıldızın yönüne diktir. Gövdeler sim zamanında döner; bulutlar yüzeye göre yavaş kayar.
+- **Dönüş yönü (F2.0-01, DEC-0020).**
+  - Her gövdenin `spin` alanı +1 veya −1'dir. +1 ekranda saat yönündedir (ekranın y ekseni aşağı bakar), −1 saat yönünün tersidir.
+  - Gezegenler ve asteroitler için yön tohumdan ayrı bir rastgele akışla (`spin`) seçilir. Bu yüzden diğer üretim değerleri F1.0 ile aynı kaldı (testli).
+  - Yıldızlar +1'dir. Uydular gelgit kilitlidir ve dönüşleri, gezegenin dönüş yönünden bağımsız olarak, kendi yörünge yönlerini (+1) izler.
+  - Yörüngeler F0'dan beri tümüyle ilerleyendir (prograde, DEC-0007). Ters yörüngeli uydular kapsam dışıdır.
+  - `rotationAt` tek dönüş kaynağıdır. Yüzey↔dünya dönüşümü, çarpmalar, binalar, yüzey birimleri, gece/gündüz ve bulut kayması bu yönü izler.
+  - Ayrıntı panelinde yön "saat yönünde / saat yönünün tersine" diye yazılır.
 - **Seçim.** Seçili sektör, kenarın dışında kısa bir yayla gösterilir; merkezden kenara dilim çizilmez. İsteğe bağlı sektör ızgarası bir hata ayıklama katmanıdır.
 - **Binalar.** Sektörle birlikte döner ve zoom'a göre gösterilir:
   - r ≤ 25 px: gizli;

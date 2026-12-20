@@ -552,7 +552,7 @@ export class Game {
     } else {
       const b = s.bodies.find((x) => x.id === p.bodyId)!;
       h('h3', `${b.name} (${b.kind})`);
-      h('p', `Yarıçap ${b.radiusKm.toLocaleString('tr-TR')} km · Dönüş ${(b.rotationPeriodS / 3600).toFixed(1)} sa · Atmosfer ${b.atmosphereKm} km · Krater ${b.craters.length}`);
+      h('p', `Yarıçap ${b.radiusKm.toLocaleString('tr-TR')} km · Dönüş ${(b.rotationPeriodS / 3600).toFixed(1)} sa, ${spinLabel(b)} · Atmosfer ${b.atmosphereKm} km · Krater ${b.craters.length}`);
       if (p.kind === 'sector') {
         const sec = b.sectors[p.index]!;
         const owner = s.states.find((x) => x.id === sec.owner);
@@ -803,6 +803,11 @@ export class Game {
     const r = this.perf.report();
     this.perfEl.textContent = `FPS ${r.fps.toFixed(0)} · kare ${r.frameMs.mean.toFixed(1)}/${r.frameMs.p95.toFixed(1)} ms (ort/p95) · çizim ${r.renderMs.mean.toFixed(2)} ms · tick ${r.tickMs.mean.toFixed(3)} ms · düşen tick ${this.clock.droppedTicks}`;
   }
+}
+
+/** Spin direction as the player sees it on screen (screen y points down, F2.0-01). */
+export function spinLabel(b: { spin: 1 | -1 }): string {
+  return b.spin === 1 ? 'saat yönünde' : 'saat yönünün tersine';
 }
 
 function costText(c: Partial<Record<string, number>>): string {

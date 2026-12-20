@@ -161,11 +161,11 @@ Kaynak: [F2.0](prompts/F2.0.md) · Öncelik: [ROADMAP_PRIORITY_V2](ROADMAP_PRIOR
 
 ### F2.0-01 — Dönüş yönü (saat yönü / tersi)
 - Bağımlılık: F2.0-00, F0-03
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
 - Kabul: Gezegen eksen dönüşü tohumdan deterministik olarak saat yönünde veya tersinde; uydu yörünge yönü ayrı kavram; gece/gündüz, sektörler, binalar ve yüzey birimleri dönüşe uyar; aynı tohum + komut günlüğü + kaydet/yükle aynı sonucu verir (iki yön için testli); eski kayıtlar açık migrasyonla mevcut yönü korur; büyük fizik yeniden yazımı yok.
-- Kanıt: —
-- Kalan: Tümü.
-- Commit: —
+- Kanıt: TR-018, DEC-0020: `Body.spin` ±1 ayrı tohum akışından (diğer değerler F1.0 ile aynı, hash testli); uydular yörüngeye kilitli +1, yörüngeler ilerleyen (ayrı kavram); `rotationAt` tek kaynak (koordinat, çarpma, bina, birim, gece/gündüz, bulut); iki yön için determinizm, replay ve kaydet/yükle testleri; kayıt v3 migrasyonu gerçek F1.0 (v2) ve F0 (v1) kayıtlarıyla testli; protokol 3; ayrıntı panelinde yön.
+- Kalan: Ters yörüngeli uydular kapsam dışı (DEC-0020).
+- Commit: (bu commit)
 
 ### F2.0-02 — KI-0020 mobil performans regresyonu
 - Bağımlılık: F1.0-05
@@ -173,7 +173,7 @@ Kaynak: [F2.0](prompts/F2.0.md) · Öncelik: [ROADMAP_PRIORITY_V2](ROADMAP_PRIOR
 - Kabul: Aynı iş yüküyle ölçüm ve darboğaz tespiti; en küçük güvenli çözüm (çarpma çevresinde yerel doku güncellemesi, karelere dağıtma veya önbellek); F0 ve aday aynı yapılandırma, süre ve iş yüküyle karşılaştırılır; yük farklıysa doğrudan FPS kıyaslanmaz; otomatik/yüksek/düşük kalite ve görsel doğruluk korunur; emülasyon sonucu emülasyon olarak yazılır; düzelmezse KI açık kalır.
 - Kanıt: TR-017 (aynı iş yükü A/B, emülasyon CPU 4×): darboğaz ölçüldü (çarpma başına tam doku+bulut üretimi, 16k piksellik adımlar); DEC-0019 yerel yama + bulut imzası + ~1k piksellik dilimler. 10× yoğun meteorda (aynı 60 çarpma) F1.0 10,4 → aday 18,6 FPS, p95 150 → 83 ms; F0 23,6. Çarpmasız 1×: F0 27,5, F1.0 20,7, aday 20,5 (değişmedi). Yamanın tam üretimle piksel eşitliği gerçek çarpmalarla test edildi (`tests/terrain.test.ts`). Otomatik/yüksek/düşük kalite değişmedi.
 - Kalan: Çarpmasız çizimde yazılım rasterı maliyeti (F0'dan ~%25 yavaş) ve yoğun çarpmada F0 ile kalan fark; gerçek Android ölçümü yok. KI-0020 açık.
-- Commit: (bu commit)
+- Commit: e5c9d4e
 
 ### F2.0-03 — Tür modeli ve oyun etkileri
 - Bağımlılık: F2.0-00

@@ -6,8 +6,11 @@ import type { Envelope, Command } from '../sim/commands';
 import type { Speed } from '../sim/constants';
 import type { Body, GameState, Id, PoliticalState, ResourceMap, Sector } from '../sim/types';
 
-/** 2 since F1.0: schema-2 sectors and hidden underground fields. */
-export const PROTOCOL_VERSION = 2;
+/**
+ * 2 since F1.0: schema-2 sectors and hidden underground fields.
+ * 3 since F2.0-01: schema-3 bodies carry a spin direction.
+ */
+export const PROTOCOL_VERSION = 3;
 
 export type Role = 'admin' | 'player';
 

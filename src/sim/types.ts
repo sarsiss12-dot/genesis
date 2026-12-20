@@ -65,6 +65,13 @@ export interface Crater {
 
 export type SurfaceKind = 'rocky' | 'gas' | 'stellar';
 
+/**
+ * Axial spin direction (F2.0-01). +1: the surface angle grows with time,
+ * which is clockwise on screen (screen y points down); -1: counter-clockwise.
+ * Independent of orbit direction: all orbits are prograde (+1, DEC-0007).
+ */
+export type Spin = 1 | -1;
+
 export interface Body {
   id: Id;
   kind: BodyKind;
@@ -74,6 +81,8 @@ export interface Body {
   orbit: Orbit | null;
   rotationPeriodS: number;
   rotation0: Turns;
+  /** Spin direction (schema 3; worlds saved before F2.0 load with +1). */
+  spin: Spin;
   atmosphereKm: number;
   /** Meteors with a radius below this (metres) burn up in the atmosphere. */
   airburstRadiusM: number;
@@ -172,7 +181,7 @@ export interface WorldConfig {
 
 export interface GameState {
   /** 2 since F1.0 (underground slots); v1 saves are migrated. */
-  schema: 2;
+  schema: 3;
   config: WorldConfig;
   tick: number;
   nextId: Id;

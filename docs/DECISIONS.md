@@ -167,3 +167,14 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Reddedilen:**
   - Çarpmada yalnızca küçük LOD'u yenilemek: büyük doku bayat kalırdı.
   - Çarpmaları biriktirip toplu üretmek: kraterler gecikmeli görünürdü.
+
+## DEC-0020 · 2026-12-20 · KABUL — Dönüş yönü: `Body.spin`, şema 3, kayıt v3, protokol 3
+- **Bağlam:** F2.0 talimatı §1.1 gezegenlerin farklı yönlerde dönebilmesini istiyor. Yön tohumdan deterministik seçilmeli. Uydunun yörünge yönü ayrı bir kavram olarak kalmalı. Büyük bir fizik yeniden yazımı yapılmamalı.
+- **Karar 1: En küçük uyumlu değişiklik.** `Body.spin ∈ {+1, −1}` ve `rotationAt = rotation0 + spin·t/period`. Tüm dönüş tüketicileri zaten bu tek fonksiyonu kullanıyordu: koordinat dönüşümü, çarpmalar, ölçek ve render. Yalnızca bulut kayması ayrıca `spin` ile çarpıldı.
+- **Karar 2: Ekran anlamı.** Ekranın y ekseni aşağı baktığı için artan açı ekranda saat yönündedir. F0 ve F1.0'daki tüm gövdeler bu yönde (+1) dönüyordu.
+- **Karar 3: Ayrı rastgele akış.** Yön `seedRng(seed, 'spin')` akışından seçilir. Gezegen ve asteroitler için olasılık %50'dir. Yıldızlar +1'dir. Uydular gelgit kilitli oldukları ve yörüngeleri ilerleyen olduğu için +1'dir; doğrulayıcı tersini reddeder.
+  - Böylece aynı tohumun diğer tüm değerleri F1.0 ile aynı kaldı. Bu, F1.0 kodunun hash'leriyle test edildi.
+- **Karar 4: Uydu yörünge yönü.** Ayrı bir alan eklenmedi; tüm yörüngeler ilerleyendir (DEC-0007). Ters yörünge, gerekirse ileride `orbit` üzerinde ayrı bir alan olarak gelir. `spin` ile karıştırılmaz.
+- **Karar 5: Kayıt v3.** Şema 3 ve v2→v3 migrasyonu eski dünyalara `spin = +1` verir. Bu, eski davranışın aynısıdır.
+  - Gerçek bir F1.0 kaydı (`tests/fixtures/save-v2-f1.json`, F1.0 koduyla üretildi) ve FOUNDATION.0 kaydı yüklenip 300 tick ilerletildiğinde, eski kodun ürettiği hash'lerle aynı sonucu verir.
+- **Karar 6: Protokol 3.** Anlık görüntüler `spin` taşır. v2 istemcileri sürüm denetiminde reddedilir (KI-0019).

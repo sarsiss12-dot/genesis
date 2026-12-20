@@ -52,6 +52,8 @@ export async function runUi(baseUrl, outDir) {
       await page.waitForTimeout(100);
       const detailsText = await page.locator('#details').innerText();
       check('desktop: right-click opens sector details', (await page.locator('#details').isVisible()) && /Sektör/.test(detailsText));
+      const homeSpin = await page.evaluate(() => window.__genesis.game.state.bodies.find((b) => b.id === window.__genesis.game.state.homeBodyId).spin);
+      check('desktop: details show the spin direction (F2.0-01)', detailsText.includes(homeSpin === 1 ? 'saat yönünde' : 'saat yönünün tersine'), `spin ${homeSpin}`);
       await page.screenshot({ path: `${outDir}/desktop.png` });
       // Demo meteor -> impact recorded.
       await page.getByRole('button', { name: 'Demo meteoru gönder' }).click();

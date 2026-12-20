@@ -57,8 +57,8 @@ F0 kaynakları: water, silicate, carbon, iron, nickel, iridium, platinum. `silic
 ## KI-0018 · AÇIK · Düşük — Yeraltı binalarının oyun etkisi yok
 F1.0-03 prototipi kazı, yuva, doluluk ve çarpmada çökme davranışını simüle ediyor. Ancak yeraltı binaları üretim, nüfus veya korunma sağlamıyor; F0'da yüzey binalarının da etkisi yok. Ekonomi (F3) ve GEN-LAYER-02 ile tanımlanacak. Yeraltı birimleri ve tünel yok.
 
-## KI-0019 · AÇIK · Düşük — Protokol v2, v1 istemcilerle uyumsuz
-Yeraltı alanları ve bilgi sınırı nedeniyle `PROTOCOL_VERSION` 2'ye çıktı. Eski istemci sürüm denetiminde reddedilir. Canlı Render sürümü (F0) değiştirilmedi, bu yüzden aynı anda yalnızca bir sürüm kullanılmalı.
+## KI-0019 · AÇIK · Düşük — Protokol sürümleri birbiriyle uyumsuz (v1/v2/v3)
+Yeraltı alanları ve bilgi sınırı nedeniyle `PROTOCOL_VERSION` F1.0'da 2'ye, gövde dönüş yönü nedeniyle F2.0-01'de 3'e çıktı. Eski istemci sürüm denetiminde reddedilir. Canlı Render sürümü (F0) değiştirilmedi, bu yüzden aynı anda yalnızca bir sürüm kullanılmalı.
 
 ## KI-0020 · AÇIK (çarpma kısmı azaltıldı, F2.0-02) · Orta — Organik dokular yavaş CPU/yazılım rasterında F0'dan yavaş
 - **Ölçüm (TR-015, TR-017; emülasyon, CPU 4×, yüksek kalite):**

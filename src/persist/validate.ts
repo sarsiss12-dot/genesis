@@ -10,7 +10,7 @@ export function validateState(s: unknown): string[] {
   const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   if (!isObj(s)) return ['state is not an object'];
   const st = s as unknown as GameState;
-  if (st.schema !== 2) e.push(`unsupported state schema ${String(st.schema)}`);
+  if (st.schema !== 3) e.push(`unsupported state schema ${String(st.schema)}`);
   if (!isObj(st.config)) e.push('config missing');
   else e.push(...validateConfig(st.config).map((x) => `config: ${x}`));
   if (!isInt(st.tick)) e.push('tick must be a non-negative integer');
@@ -46,6 +46,8 @@ export function validateState(s: unknown): string[] {
   if (!bodyIds.has(st.homeBodyId)) e.push('homeBodyId does not reference a body');
   for (const b of st.bodies) {
     if (!isNum(b.radiusKm) || b.radiusKm <= 0) e.push(`body ${b.id}: bad radius`);
+    if (b.spin !== 1 && b.spin !== -1) e.push(`body ${b.id}: spin must be 1 or -1`);
+    if (b.kind === 'moon' && b.spin !== 1) e.push(`body ${b.id}: a tidally locked moon spins with its orbit (+1)`);
     if (b.orbit && b.orbit.parentId !== null && !(b.orbit.parentId < b.id && bodyIds.has(b.orbit.parentId))) e.push(`body ${b.id}: parent must precede child`);
     if (!Array.isArray(b.sectors) || !Array.isArray(b.craters)) {
       e.push(`body ${b.id}: sectors/craters missing`);

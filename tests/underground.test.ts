@@ -8,7 +8,7 @@ import { isOcean } from '../src/sim/coords';
 import { collapseSlots, strikeSpec } from '../src/sim/meteor';
 import { continueReplay, hashState, Session } from '../src/sim/session';
 import type { Body, GameState, Sector } from '../src/sim/types';
-import { createSave, loadSave } from '../src/persist/save';
+import { createSave, loadSave, SAVE_VERSION } from '../src/persist/save';
 import { canonicalHash } from '../src/sim/canonical';
 import { Host } from '../src/net/host';
 import { Client } from '../src/net/client';
@@ -150,7 +150,7 @@ describe('underground slots (F1.0-03)', () => {
   });
 });
 
-describe('save migration v1 -> v2 with a real FOUNDATION.0 save', () => {
+describe('save migration v1 -> v2 -> v3 with a real FOUNDATION.0 save', () => {
   const text = readFileSync('tests/fixtures/save-v1-f0.json', 'utf8');
   const expected = JSON.parse(readFileSync('tests/fixtures/save-v1-f0.expected.json', 'utf8')) as { savedTick: number; schema1HashAfter300: string; craters: number };
 
@@ -158,22 +158,24 @@ describe('save migration v1 -> v2 with a real FOUNDATION.0 save', () => {
     expect(JSON.parse(text).version).toBe(1);
     const { state, log, migratedFrom } = loadSave(text);
     expect(migratedFrom).toBe(1);
-    expect(state.schema).toBe(2);
+    expect(state.schema).toBe(3);
+    expect(state.bodies.every((b) => b.spin === 1)).toBe(true); // F2.0-01: old worlds keep their direction
     expect(state.tick).toBe(expected.savedTick);
     expect(homeOf(state).craters.length).toBe(expected.craters);
     for (const b of state.bodies) for (const sec of b.sectors) expect([sec.excavatedSlots, sec.undergroundBuildings]).toEqual([0, {}]);
     const s = new Session(state, log);
     for (let i = 0; i < 300; i++) s.tick();
-    // Remove the schema-2 additions: the rest must equal what FOUNDATION.0 computed.
-    const v1 = structuredClone(s.state) as unknown as { schema: number; bodies: { sectors: Record<string, unknown>[] }[] };
+    // Remove the schema-2/3 additions: the rest must equal what FOUNDATION.0 computed.
+    const v1 = structuredClone(s.state) as unknown as { schema: number; bodies: ({ sectors: Record<string, unknown>[] } & Record<string, unknown>)[] };
     v1.schema = 1;
+    for (const b of v1.bodies) delete b.spin;
     for (const b of v1.bodies) for (const sec of b.sectors) {
       delete sec.excavatedSlots;
       delete sec.undergroundBuildings;
     }
     expect(canonicalHash(v1)).toBe(expected.schema1HashAfter300);
-    // Re-saving writes v2.
-    expect(JSON.parse(createSave(s.state, s.log)).version).toBe(2);
+    // Re-saving writes the current version.
+    expect(JSON.parse(createSave(s.state, s.log)).version).toBe(SAVE_VERSION);
   });
 });
 
