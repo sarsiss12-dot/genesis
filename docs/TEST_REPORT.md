@@ -443,3 +443,48 @@ Kod `6bd69b8`'de sabitken birer kez koşuldu:
 - **`npm run verify`:** EXIT 0. eslint ve tsc temiz; Vitest 22 dosya / 211 test geçti; vite build 202,95 kB JS (gzip 72,18 kB).
 - **`node e2e/run.mjs ui`:** **102/102 PASS**. Pregame (24) ve menü (4) kontrollerini içerir.
 - **Koşulmayanlar:** gerçek Android cihaz, gerçek ağ, Safari/Firefox, `npm run bench`, `e2e/perf.e2e.mjs` tam matrisi.
+
+### TR-025 · 2026-12-21 · F3.0-01..08 · GEÇTİ (Node)
+- **Birim testleri:** `tests/f30sim.test.ts` 25 test. Kapsam:
+  - tam başlangıç nüfusu ve kapsam;
+  - ışınlanmayan, negatife düşmeyen stok; sıfır nüfus ve küçük kohort;
+  - çalışan oranında üretim; otomatik/öncelikli/elle dağılım; salınımsızlık; komut doğrulaması;
+  - 7 temsili tür 30 gün; yaşam döngüsü farkı; ihmal sonucu;
+  - kriz ve bekleme süresi; çölleşme ve restorasyon; av ve koruma;
+  - baz profilleri ve 3+3 kimlik; hava (deterministik, atmosfersizde yok, sıvı etiketi);
+  - YZ komutları; ad sicili; eski kayıt ad uyarısı;
+  - gerçek F2.1 v5 fixture'ları (tür: toplamlar aynı; klasik: hash F2.1 ile aynı); bozuk v6; projeksiyon gizliliği.
+- **Senaryo koşusu** (geçici betik, depoya eklenmedi; sayılar reports/F3.0 §5):
+  - S1 tam nüfus;
+  - S2 7 tür × 3 nüfus, 30 gün;
+  - S3 kriz ve toparlanma; S4 iş gücü; S5 ışınlanma yok; S6 işsiz ve sıfır nüfus;
+  - S7 flora/fauna aşırı kullanım ve toparlanma; S8 hava;
+  - S9 YZ ve adlar; S10 kaydet/yükle/replay; S11 sis ve yetki; S12 temel akış.
+- **S8b uygunsuz dünya:** yaşanabilirliği %0 olan "rastgele" ana gezegende 10 günde nüfus 50.000 → 36.755. Bu bir bulgu olarak kaydedildi (KI-0030).
+- **Bulunan hata:** amfibik türün başlangıç bölgesi derin deniz tabanına düşüyordu; 30 günde nüfusun ~%66'sı kayboluyordu. Düzeltildi (269e98b): kara + sığ kıyı. Sonuç: 30 günde +1,3…+4,9 %. Teste eklendi.
+
+### TR-026 · 2026-12-21 · F3.0-09 · GEÇTİ (masaüstü Chromium + emülasyon; gerçek cihaz YOK)
+Son kod `30d758d`'de:
+- **`npm run verify`:** EXIT 0 (son belgelerle birlikte). eslint ve tsc temiz; Vitest 23 dosya / 237 test geçti; vite build 245,2 kB JS (gzip 87,6 kB).
+- **`node e2e/run.mjs ui`:** **116/116 PASS**. Kapsam:
+  - pregame 30 (ad zarı, yaşam döngüsü/kimlik, nüfus kapsamı dahil) ve menü 4;
+  - yaşam 8 (mobil + 640×360): panel, komutlar, sektör ayrıntısı, yakın zoom hash değişmezliği;
+  - viewport 14, katmanlar 14, art 12, tam ekran 6, kamera 3.
+- **0/360 arazi ve kamera regresyonu:** `terrainQuery.test` (0/360 dikişi) ve `camera.test` birim testlerinde geçti.
+- Paneldeki üst çubuk çakışması 30d758d'de düzeltildi; e2e artık panelin HUD düğmelerini örtmediğini de denetler.
+- **Koşulmayanlar:** gerçek Android cihaz, gerçek ağ, Safari/Firefox, `npm run bench`, `e2e/perf.e2e.mjs` tam matrisi.
+
+### TR-027 · 2026-12-21 · F3.0-09 (KI-0020) · ÖLÇÜLDÜ (emülasyon; gerçek cihaz yok)
+Yöntem: `e2e/ab.mjs`, Pixel 7 yatay emülasyonu, CPU 4×, kalite yüksek, aynı tohum/ayar/tick penceresi. F2.1 (6bd69b8) ve F3.0 (d243af6) sırayla, 3 tekrar. Dosyalar: `ab-f30-final-*`.
+
+| Senaryo | FPS medyan F2.1 / F3.0 | Kare p95 ms | Çizim ort. ms | Tick ort. ms |
+|---|---|---|---|---|
+| 1× normal (50k) | 18,6 / 18,9 | 77,8 / 83,3 | 3,34 / 3,40 | 0,07 / 0,08 |
+| 10× yoğun meteor (60 çarpma) | 18,1 / 19,4 | 83,4 / 72,3 | 5,31 / 4,82 | 0,32 / 0,30 |
+| 500k tür kipi, 10×, yakın yüzey | 6,9 / 8,4 | 194 / 150 | 10,27 / 7,57 | 0,04 / 0,06 |
+
+- Düşen tick hiçbir koşuda yok. Hiçbir senaryoda anlamlı gerileme yok.
+- 500k'da F3.0 tick maliyeti göreli arttı (saatlik yaşam, ekoloji ve hava geçişi), mutlak değeri çok küçük.
+- 500k'da çizimin hızlanmasının olası nedeni daha az çiftlik binası çizilmesidir; doğrulanmadı.
+- Ölçüm d243af6'da yapıldı. Sonraki değişiklikler bu iş yüklerini etkilemiyor: pregame kapsam çipi, amfibik yerleşim, panel konumu.
+- Emülatör sonuçları gerçek telefon FPS'i değildir. KI-0020 açık.

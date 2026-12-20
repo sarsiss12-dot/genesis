@@ -213,6 +213,24 @@ Kaynak: [F2.1](prompts/F2.1.md). Uygulama ayrıntısı §9.6 ve DEC-0023..'dedir
 | F2.1-09 | Verimli doğrulama ve gerçek kabul: Hedefli testler; paket sonunda bir kez npm run verify, UI e2e + yeni senaryolar, bench ve karşılaştırmalı performans; emülasyon/gerçek cihaz ayrımı; manuel kabul listesi. |
 | F2.1-10 | Ayrıntılı rapor, commit, push ve dur: docs/reports/F2.1.md (DEVELOPMENT_REPORTING) ve tutarlı izleme belgeleri; push; merge/deploy yok. |
 
+### 2.10 F3.0 paketi gereksinimleri
+
+Kaynak: [F3.0](prompts/F3.0.md). Uygulama ayrıntısı §9.7 ve DEC-0027..0028'dedir. Görev durumları ROADMAP/STATUS'tadır.
+
+| ID | Gereksinim (özet) |
+|---|---|
+| F3.0-00 | Başlangıç, kapsam ve izlenebilirlik: belgeler main'den dosya olarak alınır; görevler F/GEN/KI ile eşlenir; HUD yenilemesi, 3D, mimari, araştırma, din, savaş/uzay ve göç kapsam dışıdır. |
+| F3.0-01 | Nüfus defteri: sektör nüfusu tek kaynak; seçilen başlangıç nüfusu sessizce değişmez (devlet veya gezegen kapsamı); devlet+gövde başına yerel stok; stoklar ışınlanmaz ve negatif olmaz. |
+| F3.0-02 | İş gücü: binaların çalışan ihtiyacı; az sayıda kategori; otomatik/öncelikli/elle mod yetkili komutla; saatlik ve salınımsız; eksiklik nedenleri ayrı. |
+| F3.0-03 | Sağlık, refah, üreme ve krizler: neden listeleri; refahın verim ve büyümeye gerçek etkisi; yaşam döngüsü profilleri; seyrek, engellenebilir kıtlık krizi; otçul aşırı hasat uyarısı. |
+| F3.0-04 | Ekoloji: bölgesel biyomlar; flora/fauna/toprak stokları; hasat modları; çölleşme ve yavaş iyileşme; metabolizma ve habitata göre besin yolları; çift sayım yok. |
+| F3.0-05 | Stratejik kimlik: baz/çözücü/metabolizma/habitat bağımsız katmanlar; merkezi tablo; pregame'de en çok 3 güçlü/3 zayıf yön gerçek veriden. |
+| F3.0-06 | Yerel hava ve görsel geri bildirim: seyrek, deterministik bölgesel hava; atmosfersizde yok; yağış gezegenin sıvısı; hafif gerçek etkiler; yakın zoom görseli, LOD, bilgi sızıntısı yok. |
+| F3.0-07 | YZ ve isimlendirme: YZ aynı komutlarla seyrek ve bütçeli karar verir; klavye açmayan ad zarı; ad sicili, normalizasyon, deterministik çakışma çözümü; eski kayıtta uyarı. |
+| F3.0-08 | Arayüz, kayıt ve bilgi güvenliği: kompakt Nüfus/Yaşam paneli ve sektör ekoloji ayrıntısı; kayıt v6/şema 6/protokol 6; toplamı koruyan stok dönüşümü; projeksiyon gizliliği; yetkisiz komut testleri. |
+| F3.0-09 | Performans ve kabul: F2.1↔F3.0 aynı iş yükünde 1×, 10× meteor, 500k yakın görünüm; son kodda bir kez verify + UI e2e; senaryo sayıları; ekran görüntüleri. |
+| F3.0-10 | Teslimat: docs/reports/F3.0.md, izleme belgeleri, push; merge/deploy yok; F3.0 sonunda dur. |
+
 ## 3. Mimari
 
 ```
@@ -392,6 +410,31 @@ Kayıt biçimi: `{ format: "genesis-save", version, state, log }`. Kayıtlar mig
   - Oyun öncesi üç sütundur: sekmeli kartlar, canlı sahnesi, dünya + kısa özet + eylemler.
   - Yalnızca editör sütunu kayar.
 - **Sürümler.** Şema 5, kayıt v5 (migrasyon 4: tasarım v2, flora türetilir, `life`/`known` kapalı), protokol 5, şablon v2.
+
+### 9.7 Yaşayan nüfus, iş gücü ve yerli ekoloji (F3.0, DEC-0027..0028)
+- **Nüfus defteri ve koloniler (`life.ts`, `startgen.ts`, DEC-0027).**
+  - Nüfus yalnızca `Sector.population`'dadır. `LifeState.colonies` devlet+gövde başına bir koloni tutar: besin ve sıvı stoku, sağlık, refah, iş dağılımı.
+  - Başlangıç nüfusu tam seçilen sayıdır (3.000–500.000). Kapsam "devlet" veya "gezegen"dir; gezegen toplamı yalnız o gezegendeki devletlere bölünür. Alt sınırın altı açık hatadır.
+  - Stoklar koloniler arasında akmaz (ikmal F4/F7). Aynı gövde içi lojistik tek koloni deposu olarak soyuttur.
+- **İş gücü.** Çalışan oranı yaşam döngüsünden gelir (yavaş 650‰, dengeli 600‰, hızlı 520‰).
+  - Kategoriler: besin/yaşam sıvısı, çıkarım/üretim, inşa/bakım, hizmet/keşif; kalan serbesttir.
+  - Bina çalışan ihtiyacı `BUILDING_JOBS`'tadır; dolmayan bina oranında üretir.
+  - Mod otomatik, öncelikli veya elledir (`setLabor` komutu). Saatlik hedefe %20 adımla yaklaşılır.
+- **Sağlık, refah, büyüme ve kriz.** Refah 600 tabanı ve etkenlerdir; verim = 800 + refah/5.
+  - Büyüme besin ve konutla sınırlıdır; günlük oran yaşam döngüsünden gelir (15/30/60 ‱).
+  - Etçil/hepçil kıtlık krizi: 48 saat açlık ve yabani besin ihtiyacın yarısından az olduğunda tetiklenir; 5 gün bekleme süresi vardır. Politika "engelle" (varsayılan) veya "izin ver"dir (`setCrisisPolicy`).
+- **Ekoloji (`ecology.ts`, DEC-0028).**
+  - 8 biyom yerli iklim, zemin ve sıvı derinliğinden gelir.
+  - Sektör stokları: flora ‰, fauna ‰ ve toprak ‰.
+  - Hasat modu sektör başınadır: sürdürülebilir, agresif, koruma, restorasyon (`setHarvest`). Restorasyon iş gücü ister.
+  - Agresif hasat toprağı bozar (çölleşme). İyileşme yavaştır.
+- **Kimlik (`identity.ts`).** Baz, çözücü, metabolizma ve habitat ayrı satırlardır; etkiler toplanmaz, katlanmaz. Pregame en çok 3 güçlü ve 3 zayıf yön gösterir (ağırlık ≥ 50).
+- **Hava.** Bölge ve dönem başına tohumlu türler: açık, bulut, yağmur, fırtına, sis, toz.
+  - Gündüz/gece sıcaklık salınımı vardır. Atmosfersiz gövdede hava yoktur.
+  - Etkiler ışık, yenilenme ve iş üzerindedir. Yağış etiketi gezegenin sıvısıdır.
+  - Render yakın zoomda yalnız bilinen sektörlere bant ve yağış çizer; düşük kalitede yağış yoktur.
+- **YZ ve adlar (`ai.ts`, `names.ts`).** YZ 6 oyun saatinde bir, oyuncuyla aynı doğrulanmış komutları bütçeli verir. `NameRegistry` adları normalleştirir ve çakışmayı II/III ile çözer. Eski kayıttaki çakışma yalnız uyarıdır.
+- **Sürümler.** Şema 6, kayıt v6 (migrasyon 5: koloni defteri toplamı koruyarak, fauna/toprak türetilir, yaşam döngüsü "dengeli"), protokol 6, şablon v3.
 
 ## 10. Performans ölçümü (F0-09)
 

@@ -77,6 +77,7 @@ Yeraltı alanları ve bilgi sınırı nedeniyle `PROTOCOL_VERSION` F1.0'da 2'ye,
 - **F2.0 son ölçüm (TR-021, aynı koşu):** 10× yoğun meteor F0 23,1 / F1.0 11,5 / F2.0 18,9 FPS; 1× çarpmasız 20,7 / 13,8 / 16,4. Tür ve iklim işi gerileme getirmedi; açık kısım aynı.
   - Gerçek Android cihazda (GPU tuvali) ölçüm yok (KI-0001).
 - **F2.1-08 (aynı A/B düzeneği, TR-023):** F2.1 adayı ilk ölçümde 10× yoğun meteorda çizim süresini 3,6 ms'den 17 ms'ye çıkardı. Nedeni, gövdeye göre kamera kilidi altında aydınlatma sprite'ının sürekli yeniden üretilmesiydi. Çözüm: 3° adımlı, çeyrek çözünürlüklü, eksene hizalı sprite (DEC-0025 Karar 5, a3f6eb0 → 6bd69b8). Son kodla (medyan, 3 tekrar): 1×'te 21,7 FPS (F2.0 20,7); 10× meteorda 21,9 FPS (F2.0 23,2), çizim 4,0 ms (F2.0 2,7). 10×'te küçük fark kaldı; F0 hâlâ en hızlısı (TR-023). Açık kısım (çarpmasız yazılım rasterı, gerçek cihaz) değişmedi.
+- **F3.0-09 (TR-027, aynı düzenek, F2.1 6bd69b8 ↔ F3.0 d243af6, 3 tekrar medyanı):** 1× 18,6 → 18,9 FPS; 10× meteor 18,1 → 19,4 FPS (çizim 5,3 → 4,8 ms); 500k yakın yüzey 6,9 → 8,4 FPS. Yaşam/ekoloji/hava gerileme getirmedi. Açık kısım (çarpmasız yazılım rasterı, F0 farkı, gerçek cihaz) değişmedi.
 
 ## KI-0021 · AÇIK · Düşük — Tür etkileri ve görünümü sınırlı
 F2.0-03 beş sınırlı etki uyguluyor (hareketlilik, dayanıklılık, inşa maliyeti, sıcaklık toleransı, besin ihtiyacı). Tür bedeninin görsel temsili yok; editör ve oyun yalnızca rengi kullanıyor. Bilinç ekseni (GEN-BIO-01) ve kültürel doktrin yok. Değerler denge testi görmedi.
@@ -127,3 +128,21 @@ Kullanıcı beğenisi ve gerçek Android performansı bilinmiyor (KI-0001).
 ## KI-0029 · AÇIK · Düşük — Denge değerleri oyun testi görmedi
 F3.0 sayıları (iş başına işçi, büyüme, kriz eşikleri, hasat yüzdeleri, refah etkenleri) senaryo testleriyle sınırlandı: temsilî türler 30 günde sürdürülebilir, 10× hızda patlama yok. Gerçek oyuncu testi ve uzun süreli (100+ gün) denge ölçümü yapılmadı.
 
+- **Küçük koloni gözlemi (60 gün, 3.000 kişi, oyuncu müdahalesi yok):**
+  - Silisyum-metan sucul otçul: besin üretimi 64/sa, tüketim 75/sa. Stok 3.536'dan 2.832'ye iniyor; 60 günde bitmiyor.
+  - Bor-amonyak sucul etçil: stok 6.995'ten 1.281'e iniyor; yaklaşık 66. günde biter.
+  - Neden: küçük kolonide iş gücü sınırlı (besin işine 1.100–1.300 kişi; talep 2.000).
+  - Düzeltme: oyuncunun çiftlik kurması veya iş önceliğini besine vermesi gerekiyor.
+  - 7–30 gün sürdürülebilir başlangıç ölçütü karşılanıyor. Uzun dönem dengesi F4 inşa/ekonomiyle birlikte ayarlanmalı.
+
+## KI-0030 · AÇIK · Orta — Yaşanamaz "rastgele" ana gezegende başlangıç sürdürülemez
+- **Durum:** Oyun öncesinde "rastgele" ana gezegen seçilir ve gezegen türe hiç uymazsa başlangıç çöker. Bu durumda pregame "Yaşanabilirlik %0 · Risk: çok zor" ve soğuk/sıcak uyarısını gösteriyor, ama oyunu başlatmaya izin veriyor.
+- **Örnek (F3.0 senaryo S8b):**
+  - Tohum `f30-u1`: karbon-su türü, 207 K amonyak dünyası.
+  - Çiftlikler türün yaşayamadığı bölgede kaldığı için üretmiyor (besin 0/1.532 sa).
+  - 10 günde nüfus 50.000 → 36.755; sağlık ve refah 0.
+- **Karşılaştırma:**
+  - Aynı düzenekte yaşanabilirliği %55 olan dünya (`f30-u0`, 333 K) sürdürülebilir: 10 günde +%2,4, sağlık %91.
+  - Varsayılan "türüme uygun" ana gezegen her zaman sürdürülebilir (S2).
+- **Eksik:** otomatik korunma (kapalı habitat, ilk yıl desteği) ya da başlatmadan önce açık onay.
+- **Öneri:** yaşanabilirlik 0 iken "Başlat" ek onay istemeli veya en yakın uygun ayarı önermeli. Kapalı yaşam alanı ise F4 inşasıyla gelecek.

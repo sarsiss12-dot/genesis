@@ -339,97 +339,97 @@ Kaynak: [F3.0](prompts/F3.0.md) · Öncelik: [ROADMAP_PRIORITY_V2](ROADMAP_PRIOR
 - Kabul: Dal/HEAD/rapor doğrulaması; main'deki F3.0 talimatı ve güncellenen tasarım belgeleri merge olmadan dosya olarak alınır; görevler F/GEN/KI kimlikleriyle eşlenir; kapsam dışı işler (HUD yenilemesi, 3D, mimari, araştırma, din, savaş/uzay, göç) backlog'da kalır.
 - Kanıt: main'den dosya olarak alınan prompts/F3.0, DESIGN_BIOSPHERE_VISUALS ve DESIGN_MENU_REFERENCE güncellemeleri, ROADMAP_PRIORITY_V2 yeni bölümleri (dal uzlaştırması korundu), main'deki farklı F2.0 talimatı prompts/F2.0-main.md olarak; görev planı; docs.test
 - Kalan: —
-- Commit: F3.0-00 commit'i
+- Commit: 01a7577
 
 ### F3.0-01 — Nüfus defteri, gerçek başlangıç sayısı ve yerel yaşam stokları
 - Bağımlılık: F3.0-00, F2.1-06
 - Eşleme: F2-08, F3-01, GEN-ECO-01, GEN-START-01, KI-0022
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
 - Kabul: Sektör nüfusu tek doğruluk kaynağı; devlet+gövde başına yerel stok (koloni); seçilen başlangıç nüfusu sessizce azaltılmaz, gezegen kapsamı o gezegenin devletleri arasında bölünür, geçersiz kombinasyon açık uyarı; çalışabilir/bağımlı oran; deterministik kalan dağıtımı; stoklar ışınlanmaz, negatif olmaz.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: TR-025 (S1, S5, S6); `startPopulations` (devlet/gezegen kapsamı, alt sınırda açık hata); devlet+gövde başına `colonies` defteri; pregame kapsam çipleri ve kırpma uyarısı; DEC-0027
+- Kalan: Aynı gövde içi lojistik soyut (tek koloni deposu); gerçek nakliye F4
+- Commit: bece4c3, ae32e46, 269e98b
 
 ### F3.0-02 — İş gücü, iş kategorileri ve otomasyon
 - Bağımlılık: F3.0-01
 - Eşleme: F3-12 (işçi kısmı), F6-02 (otomasyon kancası), GEN-START-01, KI-0022
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
 - Kabul: Bina başına çalışan ihtiyacı ve üretime gerçek etkisi; az sayıda iş kategorisi; otomatik / öncelikli / elle hedef modu yetkili komutla; saatlik, salınımsız, deterministik dağılım; eksik işçi, çözücü yok, habitat uygunsuz, depo dolu nedenleri ayrı.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: TR-025 (S4, S6); `BUILDING_JOBS`, 4 iş kategorisi + serbest; otomatik/öncelikli/elle komutu; saatlik %20 adım; nedenler (işçi eksik, çözücü yok, habitat uygunsuz, depo dolu)
+- Kalan: Dağılım koloni düzeyinde, bölge seçimi yok; F4 rezervasyon API'si yalnız temel (KI-0027)
+- Commit: bece4c3, ae32e46
 
 ### F3.0-03 — Sağlık, refah, üreme ve krizler
 - Bağımlılık: F3.0-01, F3.0-02
 - Eşleme: F2-03 (üreme), F2-08, F4-07 (refah), F4-09 (kıtlık krizi), KI-0022
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
 - Kabul: Sağlık ve refah ayrı neden listesiyle; refahın iş verimi ve nüfus eğilimine gerçek etkisi; yaşam döngüsü profilleri gerçek büyümeye bağlı; besin/konut sınırlı büyüme; etçil/hepçil için seyrek, histerezisli, engellenebilir kıtlık krizi; otçul aşırı hasat uyarısı.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: TR-025 (S2, S3); sağlık ve refah neden listesi, verim = 800 + refah/5; yaşam döngüsü (yavaş/dengeli/hızlı) gerçek büyüme ve çalışan oranı; histerezisli, engellenebilir kıtlık krizi; otçul aşırı hasat uyarısı
+- Kalan: Hive/sentetik refah yok; denge oynanarak doğrulanmadı (KI-0029)
+- Commit: bece4c3, ae32e46
 
 ### F3.0-04 — Ekoloji: biyom, flora, fauna ve besin yolları
 - Bağımlılık: F3.0-01
 - Eşleme: F3-07, F4-08, F4-09 (çölleşme), GEN-ECO-05, KI-0023
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
 - Kabul: Bölgesel biyomlar yerli iklim/zemin/sıvıdan; flora biyokütlesi, kalıcı bozulma ve yavaş iyileşme; bölgesel fauna stoku ve av/balıkçılığın gerçek etkisi; sürdürülebilir/agresif/koruma/restorasyon; besin yolu metabolizma, habitat ve çözücüye göre farklı; çift sayım yok.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: TR-025 (S7, S11); 8 biyom; sektör flora/fauna/toprak stokları; sürdürülebilir/agresif/koruma/restorasyon (iş gücüyle); metabolizma ve habitata göre besin yolları; DEC-0028
+- Kalan: Hayvancılık/akuakültür ayrı bina değil (çiftlik yolu); tam tarifler F4
+- Commit: bece4c3, ae32e46
 
 ### F3.0-05 — Baz/çözücü/habitat: stratejik kimlik
 - Bağımlılık: F3.0-04
 - Eşleme: GEN-BIO-01..04, GEN-WORLD-01, KI-0021
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
 - Kabul: Merkezi veri tablosu; baz, çözücü, metabolizma ve habitat bağımsız katman; katlanan bonus yok; pregame'de en çok 3 güçlü/3 zayıf etki gerçek veriden; temsili eşlenik başlangıç karşılaştırması.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: TR-025 (S2, kimlik tablosu); `identity.ts` merkezi tablo, katlanmayan katmanlar; pregame en çok 3 güçlü/3 zayıf; 7 temsili tür 30 gün
+- Kalan: Nihai denge ilan edilmedi (KI-0029); fırlatma erişimi dezavantajı F4/F7
+- Commit: a527796, 269e98b
 
 ### F3.0-06 — Yerel hava, çevre ve görsel geri bildirim
 - Bağımlılık: F3.0-04
 - Eşleme: F1-04 (gece/gündüz kısmı), KI-0023, KI-0025
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: Seyrek, deterministik bölgesel hava; atmosfersiz dünyada bulut/yağış yok; flora yenilenmesi, iş verimi ve tür toleransına hafif gerçek etki; yağış türün değil gezegenin sıvısı; yakın zoom hava ve flora durumu görseli, LOD; bilgi sızıntısı yok.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: TR-025 (S8), TR-026; bölgesel deterministik hava (gündüz/gece sıcaklığı, fırtına/yağış/sis/toz), atmosfersizde yok, yağış gezegenin sıvısı; ışık/yenilenme/iş etkisi; yakın zoom hava bantları ve yağış çizgileri, bozulmuş toprak tonu, düşük faunada gizleme; kalite LOD, hash değişmez
+- Kalan: Baz/çözücüye göre flora şekil/doku farkı yok; rüzgâr hareketi yok; kullanıcı görsel değerlendirmesi yok (KI-0025); uydu güneş yönü yaklaşık (KI-0028)
+- Commit: e869df9
 
 ### F3.0-07 — YZ'nin ortak araçları ve mobil isimlendirme
 - Bağımlılık: F3.0-02, F3.0-04
 - Eşleme: GEN-AI-01, GEN-WORLD-08, F6-01 (kısmi), KI-0024
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
 - Kabul: YZ aynı komutlarla iş/hasat/keşif ve sınırlı inşa kararları; seyrek, bütçeli, deterministik; bilinmeyen bilgi ve bedava kaynak yok. Ad alanları yanında klavye açmayan zar; ad sicili, normalizasyon, deterministik çakışma çözümü; eski kayıtta açık uyarı.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: TR-025 (S9); YZ aynı komutlarla iş/hasat/kriz/keşif/sınırlı inşa (6 saatte bir, bütçeli, kişilik kancası); klavye açmayan zar; `NameRegistry`, normalizasyon, II/III çözümü; eski kayıtta uyarı
+- Kalan: Çok oyunculuda insana devredilen devlette YZ sürüyor (KI-0026)
+- Commit: bece4c3, e869df9
 
 ### F3.0-08 — Oynanabilir arayüz, kayıt ve bilgi güvenliği
 - Bağımlılık: F3.0-01..07
 - Eşleme: F0-04, F0-08, KI-0016, KI-0019
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: Kompakt Nüfus/Yaşam paneli ve sektör ekoloji ayrıntısı; kayıt v6/şema 6/protokol 6, v1–v5 fixture'ları ve toplamı koruyan stok dönüşümü; projeksiyonda yabancı ekoloji/stok gizli; yetkisiz ve bozuk komut testleri.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: TR-025 (S10, S11), TR-026; Nüfus/Yaşam paneli + sektör ekoloji ayrıntısı; kayıt v6/şema 6/protokol 6; gerçek F2.1 v5 fixture'ları (toplam korunur); projeksiyon gizliliği; yetkisiz/bozuk komut testleri
+- Kalan: Gerçek ağ ve gerçek Android yok; uzun basma ayrıntısı yok; tam HUD kullanıcı seçimini bekliyor
+- Commit: bece4c3, ae32e46, d243af6, 30d758d
 
 ### F3.0-09 — Performans, test ve kabul
 - Bağımlılık: F3.0-08
 - Eşleme: KI-0020, KI-0001
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: F2.1 ve F3.0 aynı iş yükünde 1×, 10× meteor ve 500k/çok bölgeli yakın görünüm; hedefli testler, son kodda bir kez verify + UI e2e; senaryo sayıları; birkaç ekran görüntüsü (640×360 dahil).
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: TR-025, TR-026, TR-027; F2.1↔F3.0 A/B (1×, 10× meteor, 500k yakın) 3 tekrar, gerileme yok; verify + UI e2e son kodda; 12 senaryo grubu; ekran görüntüleri (640×360 dahil)
+- Kalan: Yalnız emülasyon, gerçek cihaz yok (KI-0001); KI-0020 açık; A/B d243af6'da ölçüldü
+- Commit: d243af6, 269e98b, 30d758d
 
 ### F3.0-10 — Teslimat ve takip
 - Bağımlılık: F3.0-09
 - Eşleme: DEVELOPMENT_REPORTING
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
 - Kabul: docs/reports/F3.0.md; izleme belgeleri; push; merge/deploy yok; F3.0 sonunda dur, HUD seçimini bekle.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: reports/F3.0; izleme belgeleri güncellendi; push; merge/deploy yok
+- Kalan: HUD seçimi ve F4 bekleniyor
+- Commit: rapor commit'i
 
 ---
 

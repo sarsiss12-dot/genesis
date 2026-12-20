@@ -42,10 +42,16 @@ Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
   - v5 kayıtlarda stoklar kolonilere toplam korunarak bölünüyor. Klasik (`life: null`) kayıtlar dönüştürülmüyor.
 - Başlangıçtaki çiftlik sayısı, sektör başına bir yerine toplam ihtiyaca göre hesaplanıyor.
 
+### Düzeltildi
+- Amfibik türler artık derin deniz tabanında değil, kara ve sığ kıyıda başlıyor. Önceden 30 günde nüfusun yaklaşık üçte ikisi kayboluyordu.
+- Dar ekranda HUD iki satıra kaydığında Nüfus/Yaşam paneli üst düğmelerin üstüne açılıyordu. Panel artık HUD'un altında açılıyor.
+- Oyun öncesinde nüfus alanına sınır dışı bir sayı yazılınca değer kırpılıyor ve bu bir notla bildiriliyor.
+
 ### Bilinen sınırlar
 - Gerçek Android testi yok (KI-0001). Denge değerleri oyun testi görmedi (KI-0029).
 - İş gücü sektör değil gövde düzeyinde (KI-0027).
 - YZ çok oyunculu devirde komut vermeye devam edebilir (KI-0026).
+- Türe hiç uymayan "rastgele" ana gezegende başlangıç sürdürülemez. Oyun öncesi "çok zor" uyarısı gösteriyor ama başlatmayı engellemiyor (KI-0030).
 
 ## [Yayınlanmamış] — F2.1 (geliştirme dalında; dağıtılmadı)
 

@@ -1,7 +1,17 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-21
-Aktif paket: **F3.0 — DEVAM EDİYOR** ([F3.0](prompts/F3.0.md)); görev durumları aşağıdaki tabloda.
+Aktif paket: **F3.0 — KISMEN, teslim edildi** ([F3.0](prompts/F3.0.md), rapor [reports/F3.0](reports/F3.0.md)): 11 görevin 8'i TAMAMLANDI, 3'ü KISMEN (06, 08, 09). Uygulanan ve test edilenler:
+- nüfus defteri: seçilen başlangıç nüfusu tam (3.000–500.000, devlet veya gezegen kapsamı), devlet+gövde başına yerel koloni stokları (ışınlanma yok);
+- iş gücü: binaların çalışan ihtiyacı, otomatik/öncelikli/elle dağılım komutu, ayrı eksiklik nedenleri;
+- sağlık, refah, yaşam döngüsü ve büyüme; etçil kıtlık krizi (engellenebilir, cooldown'lu);
+- ekoloji: 8 biyom, sektör flora/fauna/toprak stokları, hasat modları, çölleşme ve restorasyon;
+- baz/çözücü/habitat stratejik kimliği (pregame'de en çok 3+3);
+- bölgesel hava ve yakın zoom hava/ekoloji görseli;
+- YZ yaşam döngüsü aynı komutlarla; ad zarı ve ad sicili;
+- Nüfus/Yaşam paneli; kayıt v6, şema 6, protokol 6.
+
+Eksikler: gerçek Android ve gerçek ağ kanıtı yok (KI-0001); KI-0020 açık; baz/çözücüye göre flora şekil farkı ve kullanıcı görsel değerlendirmesi yok; denge oynanarak doğrulanmadı (KI-0029); türe hiç uymayan rastgele ana gezegende başlangıç çöküyor (KI-0030). F3.0'da durulmuştur; HUD seçimi ve F4 kullanıcıyı bekliyor.
 
 Önceki paket: **F2.1 — KISMEN** ([F2.1](prompts/F2.1.md), rapor [reports/F2.1](reports/F2.1.md)): 11 görevin 6'sı TAMAMLANDI, 5'i KISMEN. Uygulanan ve test edilenler:
 - tür modeli v2;
@@ -12,7 +22,7 @@ Aktif paket: **F3.0 — DEVAM EDİYOR** ([F3.0](prompts/F3.0.md)); görev duruml
 - prosedürel canlı ve biyota;
 - ana menü ve üç sütunlu oyun öncesi.
 
-Eksikler: gerçek Android kanıtı ve kullanıcı görsel değerlendirmesi yok; KI-0020 açık; işçi/iş ataması yok. F2.1'de durulmuştur. Önceki paket: **F2.0 — KISMEN**. Daha önce: **F1.0 — KISMEN**, **FOUNDATION.0 — KISMEN**.
+F2.1 eksikleri: gerçek Android kanıtı ve kullanıcı görsel değerlendirmesi yok; KI-0020 açık; işçi/iş ataması yoktu (F3.0'da eklendi). Önceki paket: **F2.0 — KISMEN**. Daha önce: **F1.0 — KISMEN**, **FOUNDATION.0 — KISMEN**.
 Dal: `claude/inspiring-archimedes-ote1wf` (F0 uygulaması üzerine; main'e merge yok, force push yok). Render dağıtımı Claude tarafından yapılmadı. [reviews/F2.0](reviews/F2.0.md) kaydına göre canlı Render sürümü F2.0 adayı `5c351ca`'dır (dep-dck0s8qfngtc73fbi2kg, kullanıcı tarafında); bu oturumdan Render erişimi yok, güncel durum doğrulanamadı.
 Talimat kaynakları: FOUNDATION.0 (745fd31) · F1.0 ve DESIGN_ADDENDUM_01..06 (main @ 9f233d7; merge edilmeden dosya olarak alındı, DEC-0012) · F2.0 (kullanıcı mesajı, docs/prompts/F2.0.md) ve DESIGN_ADDENDUM_07..14 (main'den dosya olarak, DEC-0018)
 
@@ -21,17 +31,25 @@ Kaynak: [F3.0](prompts/F3.0.md). Görevler ve kabul ölçütleri ROADMAP'in F3.0
 
 | Görev | Durum | Kanıt | Commit |
 |---|---|---|---|
-| F3.0-00 | TAMAMLANDI | belgeler alındı; docs.test | F3.0-00 commit'i |
-| F3.0-01 | BEKLİYOR | — | — |
-| F3.0-02 | BEKLİYOR | — | — |
-| F3.0-03 | BEKLİYOR | — | — |
-| F3.0-04 | BEKLİYOR | — | — |
-| F3.0-05 | BEKLİYOR | — | — |
-| F3.0-06 | BEKLİYOR | — | — |
-| F3.0-07 | BEKLİYOR | — | — |
-| F3.0-08 | BEKLİYOR | — | — |
-| F3.0-09 | BEKLİYOR | — | — |
-| F3.0-10 | BEKLİYOR | — | — |
+| F3.0-00 | TAMAMLANDI | belgeler alındı; docs.test | 01a7577 |
+| F3.0-01 | TAMAMLANDI | TR-025; DEC-0027 | bece4c3, ae32e46, 269e98b |
+| F3.0-02 | TAMAMLANDI | TR-025; koloni düzeyi (KI-0027) | bece4c3, ae32e46 |
+| F3.0-03 | TAMAMLANDI | TR-025; denge oynanmadı (KI-0029) | bece4c3, ae32e46 |
+| F3.0-04 | TAMAMLANDI | TR-025; DEC-0028 | bece4c3, ae32e46 |
+| F3.0-05 | TAMAMLANDI | TR-025; kimlik tablosu | a527796, 269e98b |
+| F3.0-06 | KISMEN | TR-025, TR-026; flora şekil farkı ve görsel değerlendirme yok | e869df9 |
+| F3.0-07 | TAMAMLANDI | TR-025; KI-0026 | bece4c3, e869df9 |
+| F3.0-08 | KISMEN | TR-025, TR-026; gerçek ağ/cihaz ve uzun basma yok | bece4c3, ae32e46, d243af6, 30d758d |
+| F3.0-09 | KISMEN | TR-025..027; yalnız emülasyon, KI-0020 açık | d243af6, 269e98b, 30d758d |
+| F3.0-10 | TAMAMLANDI | reports/F3.0 | rapor commit'i |
+
+## F3.0 teslimatı
+- **Dal:** `claude/inspiring-archimedes-ote1wf`.
+- **Merge ve dağıtım:** main'e merge yok; Claude Render'a dağıtım yapmadı. Bilinen son canlı sürüm `5c351ca` (F2.0), bu oturumdan doğrulanamadı.
+- **Sürümler:** kayıt v6, şema 6, protokol 6, şablon v3. v1–v5 kayıtları migrasyonla açılır; F2.1 tür kayıtlarının stokları koloni defterine toplam korunarak aktarılır, klasik (life null) kayıtlar F2.1 ile aynı hash'le sürer.
+- **Test edilen kod:** son kod `30d758d` üzerinde verify + UI e2e; performans A/B `d243af6`'da (sonraki değişiklikler pregame kapsam çipi, amfibik başlangıç yerleşimi ve panel konumu).
+- **Sonraki iş:** kullanıcının HUD seçimi; ardından F4 ekonomi/inşa (yerel kaynak, metaller, cevher→rafine→bileşen, enerji, depo, maliyetli iş/otomatik inşa, tür mimarisi). Kendiliğinden başlatılmadı.
+- **Gerçek Android'de bekleyen kontroller:** [reports/F3.0](reports/F3.0.md) §9. Hiçbiri yapılmadı (KI-0001).
 
 ## F2.1 paketi
 Kaynak: [F2.1](prompts/F2.1.md). Görevler ve kabul ölçütleri ROADMAP'in F2.1 bölümünde; ayrıntılı rapor [reports/F2.1](reports/F2.1.md).
