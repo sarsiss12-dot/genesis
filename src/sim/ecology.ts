@@ -51,7 +51,7 @@ export interface NativeEcoProfile {
 export const NATIVE_ECO: Readonly<Record<Biochem, NativeEcoProfile>> = {
   carbon: { regrowth: 1300, yield: 1000, fragility: 1400, weather: 1200, faunaShare: 550, why: 'üretken, hızlı yenilenen biyokütle; aşırı kullanım ve hava baskısına duyarlı' },
   silicon: { regrowth: 600, yield: 900, fragility: 600, weather: 700, faunaShare: 400, why: 'sert mineral doku: yavaş yenilenir, bozulmaya dayanıklı' },
-  carbonSilicon: { regrowth: 1000, yield: 1000, fragility: 900, weather: 800, faunaShare: 500, why: 'melez doku: orta yenilenme, havaya uyumlu' },
+  carbonSilicon: { regrowth: 1000, yield: 900, fragility: 900, weather: 800, faunaShare: 500, why: 'melez doku: orta yenilenme, havaya uyumlu; besin değeri düşük' },
   boron: { regrowth: 900, yield: 1250, fragility: 1200, weather: 1400, faunaShare: 450, why: 'lifli biyokütle: uygun koşulda verimli, koşullara hassas' },
 };
 

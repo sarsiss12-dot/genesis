@@ -660,18 +660,12 @@ function applyColonyHour(state: GameState, st: PoliticalState, col: Colony, even
 
   // Predator food crisis (F3.0-03): rare, with cooldown and hysteresis; prevented by default.
   if (d.metabolism === 'heterotroph' && d.diet !== 'herbivore' && col.hunger >= CRISIS_HUNGER_HOURS && (col.crisisTick < 0 || state.tick - col.crisisTick >= CRISIS_COOLDOWN_TICKS)) {
-    let fauna = 0;
-    let cap = 0;
-    for (const sec of body.sectors)
-      if (sec.owner === st.id) {
-        fauna += sec.fauna;
-        cap += faunaCap(body, sec);
-      }
-    if (fauna * 1000 < cap * 300) {
+    // Only when hunting cannot cover even half the need (prey scarce, protected or out of reach).
+    if (f.foodWild * 2 < f.foodUse) {
       col.crisisTick = state.tick;
       if (st.life!.crisis === 'allow') {
+        // Not a food source: the cost is population, health and welfare only.
         const lost = -distributePopulation(body, st.id, -Math.floor((f.population * 20) / 1000));
-        col.food += lost;
         col.welfare = Math.max(0, col.welfare - 300);
         col.health = Math.max(0, col.health - 30);
         events.push({ type: 'lifeCrisis', stateId: st.id, bodyId: col.bodyId, kind: 'violence', lost });
