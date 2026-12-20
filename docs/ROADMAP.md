@@ -143,7 +143,7 @@ Kaynak: [F1.0](prompts/F1.0.md) · Dal: `claude/inspiring-archimedes-ote1wf` (F0
 - Kabul: `npm ci && npm run build` ile dağıtılabilir statik `dist` (Node ≥ 22.12); Render canlı dalı değiştirilmez; aday dal, commit, build ayarları, ekran görüntüleri ve kısa Android kabul listesi; yedi takip belgesi gerçek kanıtla güncel; merge yok; F1.0'da durulur.
 - Kanıt: TR-016: npm ci && npm run build temiz (Node v22.23.5); UI e2e 72/72, verify 126/126; 11 ekran görüntüsü docs/screenshots/F1.0/; STATUS'ta aday dal, build ayarları, Android kabul listesi; 7 belge güncel; merge ve Render dağıtımı yok.
 - Kalan: Render dağıtımı kullanıcı onayı bekliyor; gerçek Android kabulü (STATUS listesi) yapılmadı.
-- Commit: (F1.0-06 commit'i)
+- Commit: e8c9b3c
 
 ---
 

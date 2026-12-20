@@ -14,7 +14,7 @@ Talimat kaynakları: FOUNDATION.0 (745fd31) · F1.0 ve DESIGN_ADDENDUM_01..06 (m
 | F1.0-03 | TAMAMLANDI | TR-013, DEC-0015 | 19fcd01 |
 | F1.0-04 | TAMAMLANDI | TR-014, DEC-0016 | e17b4ce |
 | F1.0-05 | KISMEN | TR-015, KI-0020 (emülasyonda regresyon; gerçek cihaz yok) | 7b0042f |
-| F1.0-06 | TAMAMLANDI | TR-016; STATUS teslimat ve Android kabul listesi | (F1.0-06 commit'i) |
+| F1.0-06 | TAMAMLANDI | TR-016; STATUS teslimat ve Android kabul listesi | e8c9b3c |
 
 ## F1.0 teslimatı
 - **Aday dal:** `claude/inspiring-archimedes-ote1wf`. Aday commit, bu dalın son commit'idir; F1.0-06 satırına bakın.
