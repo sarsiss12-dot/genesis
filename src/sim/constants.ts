@@ -17,12 +17,16 @@ export const POPULATION_MAX = 500000;
 
 /** Crater radius (km) = K * cbrt(energy J). Calibrated: 1e16 J -> ~0.6 km. Game-scale approximation. */
 export const CRATER_K = 2.8e-6;
-/** Simple-crater depth/diameter ratio ~0.2, so depth = 0.4 * radius. */
-export const CRATER_DEPTH_PER_RADIUS = 0.4;
+/** Crater depth (km) = min(0.4 r, 0.5 + 0.05 r): simple-crater ratio, capped for complex craters. Approximation. */
+export function craterDepthKm(radiusKm: number): number {
+  return Math.min(0.4 * radiusKm, 0.5 + 0.05 * radiusKm);
+}
 /** Effect (blast) radius as a multiple of crater radius. */
 export const EFFECT_RADIUS_FACTOR = 3;
 /** Permille of the meteor mass that survives as a local deposit; the rest is vaporised/ejected. */
 export const RETAINED_PERMILLE = 300;
+/** Airbursts only happen below this energy (J), ~10 Mt TNT, Tunguska-class. Above it the body reaches the ground. */
+export const AIRBURST_MAX_ENERGY_J = 4e16;
 /** Damage permille added to a sector by an airburst. */
 export const AIRBURST_DAMAGE = 5;
 
@@ -30,6 +34,8 @@ export const AIRBURST_DAMAGE = 5;
 export const GROUND_SPEED = 1 / 2000;
 export const AIRCRAFT_SPEED = 1 / 400;
 
+/** Meteors that have not hit anything after this many ticks (2 game days) are despawned. Prototype simplification: missed meteors are not tracked on heliocentric orbits. */
+export const METEOR_MAX_AGE_TICKS = 2880;
 /** Meteors further than this many km from the origin are despawned. */
 export const SYSTEM_BOUNDARY_KM = 3.0e9;
 
@@ -41,3 +47,11 @@ export const BUILD_COST: Record<BuildingType, ResourceMap> = {
   mine: { iron: 60 },
   launchpad: { iron: 300, silicate: 200 },
 };
+
+/** Meteor composition presets in ppm (game-scale; rare-metal enrichment exaggerated, see MASTER_DESIGN 6). */
+export const METEOR_TYPES = {
+  stony: { silicate: 880000, iron: 70000, nickel: 10000, carbon: 40000 },
+  carbonaceous: { silicate: 600000, carbon: 200000, water: 180000, iron: 20000 },
+  iron: { iron: 900000, nickel: 95000, iridium: 3000, platinum: 2000 },
+} as const satisfies Record<string, ResourceMap>;
+export type MeteorType = keyof typeof METEOR_TYPES;

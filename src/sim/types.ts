@@ -121,7 +121,8 @@ export interface Meteor {
   composition: CompositionPpm;
 }
 
-export type ImpactKind = 'impact' | 'airburst' | 'star';
+/** impact: solid surface; airburst: burned up in atmosphere; absorbed: gas giant; star: vaporised. */
+export type ImpactKind = 'impact' | 'airburst' | 'absorbed' | 'star';
 
 /** Ledger record of one meteor's fate. id === meteorId; applied exactly once. */
 export interface ImpactRecord {
@@ -131,7 +132,9 @@ export interface ImpactRecord {
   tickFraction: number;
   kind: ImpactKind;
   bodyId: Id;
+  /** Sector index on the body, or -1 for stars. */
   sector: number;
+  /** Surface-frame angle (world-frame for stars). */
   angle: Turns;
   massT: number;
   speedKmS: number;

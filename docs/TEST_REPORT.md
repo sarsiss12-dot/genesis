@@ -32,3 +32,8 @@ Kural: Yalnızca gerçekten koşulmuş testler ve gerçekten ölçülmüş değe
 ### TR-004 · 2026-12-20 · F0-05 · GEÇTİ
 - Komut: `npm run verify`
 - Sonuç: 9 test dosyası / 56 test geçti. Yeni `tests/coords.test.ts` (12): sınırlarda ve negatif değerlerde `sectorOf`; 0/1 dikişini kısa yoldan geçen `stepToward`; dikişi geçip hedefe varan kara birimi; yüzey↔dünya dönüşümünün tersinirliği; çeyrek günde +0,25 tur, tam günde aynı açı; eş-dönen katmanların dönüşle hareket etmesi, yörünge katmanının inersiyal kalması; ayrık atmosfer ve yörünge irtifa bantları (atmosfersiz gövdede atmosfer bandı yok); başlangıç birimlerinin geçerli katmanlarda olması; 1/2/3 yıldızlı sistemlerde dairesel yörünge yarıçapı ve periyodu; ikili yıldızların kütle merkezinin karşıt taraflarında kalması.
+
+### TR-005 · 2026-12-20 · F0-07 · GEÇTİ
+- Komut: `npm run verify`
+- Sonuç: 10 test dosyası / 70 test geçti (Vitest süresi ~3,9 sn; en uzun test: 6000 tick'lik meteor fırtınası ve replay'i, ~3 sn). Yeni `tests/meteor.test.ts` (14).
+- Bulunan ve düzeltilen sorunlar: (1) 1000 t'luk ve 100.000 km/s hızlı (5·10²¹ J) meteor yalnızca yarıçapa bakıldığı için airburst sayılıyordu; airburst kuralına enerji üst sınırı eklendi. (2) Çok uzun doğru parçalarında TOI'de iptal hatası vardı (göreli hata ~1e-10); iki Newton adımıyla temas noktası hatası 1e-6 km'nin altına indi. (3) Iskalayan meteorlar birikip testi 5 sn'nin üzerine çıkarıyordu; 2 günlük ömür sınırı eklendi.

@@ -49,7 +49,7 @@ Aktif paket: **FOUNDATION.0 (F0)**. F1–F10 yeni talimat olmadan uygulanmaz (RE
 - Kabul: Açısal sarma; dönen yüzey ↔ dünya açısı dönüşümü; atmosfer ile yörünge ayrımı (eş-dönen ve inersiyal); analitik dairesel yörüngeler YAKLAŞIK olarak etiketlenir; tekli/ikili/çoklu yıldız yapılandırması; sektörlerde sahiplik/arazi/kaynak/hasar.
 - Kanıt: TR-004, `tests/coords.test.ts`. Kod: `src/sim/coords.ts`, `src/sim/orbit.ts` (YAKLAŞIK etiketi kodda ve DEC-0007'de), `src/sim/units.ts`. Sektör alanları: `types.ts` içindeki `Sector` (sahip, yükselti→arazi, nüfus, binalar, hasar, yüzey ve yeraltı yatakları).
 - Kalan: Kuyruklu yıldızlar (eksantrik yörünge) F1-01'de. Atmosferin gövdeyle katı dönmesi bir yaklaşımdır. Görsel ölçek ayrımı F0-06'da test edilecek. Sektör hasarının güncellenmesi F0-07'de.
-- Commit: F0-05 commit'i (SHA, STATUS'ta)
+- Commit: 20eac3e
 
 ### F0-06 — Renderer prototipi, kamera ve dokunmatik
 - Bağımlılık: F0-03, F0-05
@@ -61,11 +61,11 @@ Aktif paket: **FOUNDATION.0 (F0)**. F1–F10 yeni talimat olmadan uygulanmaz (RE
 
 ### F0-07 — Meteor çarpışma prototipi
 - Bağımlılık: F0-05
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
 - Kabul: Süpürülmüş çarpışma (yüksek hızda tunneling yok); isabet ve ıskalama; yerel hasar (etki alanı dışındaki sektörler değişmez); kalıcı krater ve arazi değişikliği kaydet/yükle sonrasında korunur; kaynak defteri kütle korunumu; çarpma tek kez uygulanır; tekrarlı birikinti oluşmaz; bileşime bağlı birikinti (otomatik nadir ganimet yok); çıkarımda korunum.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: TR-005, `tests/meteor.test.ts` (14 test): 100.000 km/s hızda gezegene ve 1 km'lik asteroide isabet; ıskalamada hiçbir şey değişmiyor; dönen yüzeyde hedeflenen sektöre isabet; etki alanı dışındaki sektörler ve diğer gövdeler bit düzeyinde aynı kalıyor; 0/1 dikişinde ayak izi; 4 çarpmada `birikinti + buharlaşan = kütle` tam eşitliği ve dünya toplamında yalnızca birikinti kadar artış (açığa çıkarma yaratmıyor); taşlı meteor nadir element bırakmıyor, demir meteor oranında bırakıyor; airburst ve atmosfersiz uyduda krater; `applyImpact` ikinci uygulamayı reddediyor ve durumu değiştirmiyor; çarpmadan hemen önce kaydet/yükle → tek çarpma ve kesintisiz çalıştırmayla aynı hash; krater ve yükselti 5000 tick ve ikinci kaydet/yükle sonrasında korunuyor; rastgele meteor üreticisiyle 6000 tick'te benzersiz ve kütle dengeli defter, replay ile aynı hash; çıkarımda toplamlar korunuyor ve fazla çekim reddediliyor. Ayrıca F0-04 kayıt testleri artık meteor çarpmalı dünyada geçiyor (3000 tick'te 15 çarpma ve 2 airburst).
+- Kalan: Fizik yaklaşıktır (KI-0003). Meteor tespiti, saptırma ve madenciliği F1-10, F5-08 ve F3-15'te. Çarpma defteri sınırsız büyüyor (KI-0005). Okyanusa düşen meteorun birikintisi deniz tabanına (sektör yüzey yatağına) yazılıyor; tsunami yok.
+- Commit: F0-07 commit'i (SHA, STATUS'ta)
 
 ### F0-08 — Çok oyunculu uyumlu komut/snapshot sınırı
 - Bağımlılık: F0-03, F0-04

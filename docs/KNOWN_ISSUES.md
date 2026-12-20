@@ -13,3 +13,9 @@ Dairesel analitik yörüngeler, kütleçekimsiz meteorlar ve basitleştirilmiş 
 
 ## KI-0004 · AÇIK · Orta — Motorlar arası determinizm doğrulanmadı
 Hash eşitliği yalnızca Node (V8) ve Chromium'da (V8) doğrulanabilir. JavaScriptCore (Safari) ve SpiderMonkey (Firefox) ile çapraz motor testi yapılmadı. İlgili: DEC-0005, F8-06.
+
+## KI-0005 · AÇIK · Düşük — Çarpma defteri sınırsız büyüyor
+`state.impacts`, her meteor için kalıcı bir kayıt tutar (tekrarı önlemek için). Uzun oyunlarda kayıt boyutu ve hash süresi artar. Çözüm önerisi: eski kayıtları özet defterine sıkıştırmak ve tekrar korumasını `nextId` sınırıyla yapmak (F10-03).
+
+## KI-0006 · AÇIK · Düşük — Iskalayan meteorlar 2 gün sonra siliniyor
+Iskalayan meteorlar yörüngede izlenmez; 2880 tick sonra kaldırılır. Meteor yakalama, tespit ve madencilik fazlarında (F1-10, F3-15) gözden geçirilecek.

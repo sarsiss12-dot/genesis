@@ -6,6 +6,7 @@ Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
 ### Eklendi
 - F0-02: TypeScript 6.0.3 / Vite 8.4.4 / Vitest 5.1.2 / ESLint 10.17 projesi; deterministik olmayan API'leri simülasyonda yasaklayan lint kuralları; PWA kabuğu (manifest, service worker, ikonlar); README; belge senkronizasyon testi.
+- F0-07: süpürülmüş meteor çarpışması (stabil kök + Newton inceltmesi), çarpma/airburst/emilme/yıldız türleri, çadır fonksiyonlu yerel hasar, kalıcı kraterler, kütle korunumlu birikinti defteri, gömülü yatakların açığa çıkması, tek seferlik uygulama koruması, tohumlu rastgele meteor üreticisi, `aimedMeteor` yardımcısı.
 - F0-05: koordinat modeli testleri (sarma, dönen yüzey, katman çerçeveleri, irtifa bantları, 1/2/3 yıldızlı yörüngeler).
 - F0-04: `genesis-save` v1 biçimi (kanonik JSON ve bütünlük hash'i), migrasyon zinciri, yapısal durum doğrulaması, localStorage yuvaları.
 - F0-03: komut doğrulama ve uygulama (`moveUnit`, `build`, `extract`, `spawnMeteor`), sabit tick `step()`, `Session` (komut kuyruğu ve günlüğü), `replay`, birim hareketi (okyanusta takılma gerekçesiyle), `FixedStepClock` (duraklatma/hız, tamsayı muhasebe).
