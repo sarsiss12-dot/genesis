@@ -20,22 +20,31 @@ import { BUILDING_STYLE, render, type Flash, type RenderStats } from './render';
 import { layoutSystem, renderTime } from './scale';
 import { INSTALL_GUIDE, isFullscreen, isStandaloneDisplay, toggleFullscreen, type FsDocument, type FsElement } from './fullscreen';
 import { canvasSize, type CanvasSize } from './viewport';
+import { PlanetArt, type Quality } from './planetArt';
 
 /** Presentation-only settings (never part of the simulation state or saves). */
 export interface ViewSettings {
   /** Backing-store device-pixel-ratio cap (quality vs. fill rate). */
   dprCap: number;
+  /** Planet texture quality: LOD ceiling, clouds, generation budget. */
+  quality: Quality;
+  /** Debug overlay of sector boundaries at the rim. */
+  sectorGrid: boolean;
 }
 
 const SETTINGS_KEY = 'genesis.view';
 
 function loadSettings(): ViewSettings {
-  const d: ViewSettings = { dprCap: 2 };
+  const d: ViewSettings = { dprCap: 2, quality: 'high', sectorGrid: false };
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) return d;
     const v = JSON.parse(raw) as Partial<ViewSettings>;
-    return { dprCap: typeof v.dprCap === 'number' && v.dprCap >= 1 && v.dprCap <= 3 ? v.dprCap : d.dprCap };
+    return {
+      dprCap: typeof v.dprCap === 'number' && v.dprCap >= 1 && v.dprCap <= 3 ? v.dprCap : d.dprCap,
+      quality: v.quality === 'low' || v.quality === 'high' ? v.quality : d.quality,
+      sectorGrid: v.sectorGrid === true,
+    };
   } catch {
     return d;
   }
@@ -64,6 +73,11 @@ export class Game {
   private rect = { left: 0, top: 0 };
   private resizePending = false;
   readonly settings: ViewSettings = loadSettings();
+  readonly art = new PlanetArt(
+    (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }),
+    () => performance.now(),
+    (data, w, h) => new ImageData(data as Uint8ClampedArray<ArrayBuffer>, w, h),
+  );
   fullscreenState: 'off' | 'on' = 'off';
   private installPrompt: { prompt: () => Promise<unknown> } | null = null;
   private toastTimer: number | undefined;
@@ -77,6 +91,7 @@ export class Game {
     config: WorldConfig,
   ) {
     this.session = Session.fromConfig(config);
+    this.art.quality = this.settings.quality;
     this.player = this.session.state.states[0]!.id;
     this.followId = this.session.state.homeBodyId;
     this.ctx = canvas.getContext('2d', { alpha: false })!;
@@ -130,6 +145,73 @@ export class Game {
     this.resize();
   }
 
+  setQuality(q: Quality): void {
+    this.settings.quality = q;
+    this.art.quality = q;
+    this.saveSettings();
+  }
+
+  setSectorGrid(on: boolean): void {
+    this.settings.sectorGrid = on;
+    this.saveSettings();
+  }
+
+  /** Presentation settings panel (quality, resolution cap, debug overlay, perf panel). */
+  openSettings(): void {
+    this.details.replaceChildren();
+    const close = document.createElement('button');
+    close.textContent = '✕';
+    close.className = 'close';
+    close.setAttribute('aria-label', 'Kapat');
+    close.addEventListener('click', () => this.closeDetails());
+    this.details.appendChild(close);
+    const h = document.createElement('h3');
+    h.textContent = 'Görünüm ayarları';
+    this.details.appendChild(h);
+    const row = (label: string, options: [string, string, boolean, () => void][]) => {
+      const p = document.createElement('p');
+      p.textContent = label;
+      this.details.appendChild(p);
+      const g = document.createElement('div');
+      g.className = 'hud-group';
+      for (const [text, aria, active, fn] of options) {
+        const b = document.createElement('button');
+        b.textContent = text;
+        b.setAttribute('aria-label', aria);
+        b.setAttribute('aria-pressed', String(active));
+        b.classList.toggle('active', active);
+        b.addEventListener('click', () => {
+          fn();
+          this.openSettings();
+        });
+        g.appendChild(b);
+      }
+      this.details.appendChild(g);
+    };
+    const st = this.settings;
+    row('Grafik kalitesi (doku çözünürlüğü, bulutlar)', [
+      ['Yüksek', 'Grafik kalitesi yüksek', st.quality === 'high', () => this.setQuality('high')],
+      ['Düşük', 'Grafik kalitesi düşük', st.quality === 'low', () => this.setQuality('low')],
+    ]);
+    row(`Çözünürlük sınırı (cihaz DPR ${devicePixelRatio.toFixed(2)})`, [1, 1.5, 2, 3].map((c) => [`${c}×`, `Çözünürlük sınırı ${c}`, st.dprCap === c, () => this.setDprCap(c)] as [string, string, boolean, () => void]));
+    row('Sektör ızgarası (hata ayıklama)', [
+      ['Açık', 'Sektör ızgarası açık', st.sectorGrid, () => this.setSectorGrid(true)],
+      ['Kapalı', 'Sektör ızgarası kapalı', !st.sectorGrid, () => this.setSectorGrid(false)],
+    ]);
+    const perfOn = !this.perfEl.classList.contains('hidden');
+    row('Performans paneli', [
+      ['Göster', 'Performans paneli göster', perfOn, () => this.perfEl.classList.remove('hidden')],
+      ['Gizle', 'Performans paneli gizle', !perfOn, () => this.perfEl.classList.add('hidden')],
+    ]);
+    const a = this.art.stats;
+    const info = document.createElement('p');
+    info.className = 'hint';
+    info.textContent = `Dokular: ${a.textures} (${(a.pixels / 1e6).toFixed(2)} Mpx), kuyrukta ${a.queued}, üretim toplamı ${a.genMs.toFixed(0)} ms. Ayarlar yalnızca görünümü etkiler; simülasyon ve kayıtlar değişmez.`;
+    this.details.appendChild(info);
+    this.details.dataset.kind = 'settings';
+    this.details.classList.remove('hidden');
+  }
+
   private saveSettings(): void {
     try {
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(this.settings));
@@ -169,8 +251,13 @@ export class Game {
       selectedUnit: this.selectedUnit,
       selectedSector: this.selection?.kind === 'sector' ? this.selection : null,
       flashes: this.flashes,
+      art: this.art,
+      pxScale: this.size.sx,
+      sectorGrid: this.settings.sectorGrid,
     });
     this.perf.render.add(performance.now() - r0);
+    // Texture generation runs after drawing, within its own per-frame budget.
+    this.art.pump();
     if (now - this.hudTimer > 250) {
       this.hudTimer = now;
       this.updateHud();
@@ -308,6 +395,11 @@ export class Game {
     }
   }
 
+  /** Current visual rotation (turns) of a body; used by tests and screenshots. */
+  renderRotation(bodyId: Id): number {
+    return layoutSystem(this.state, renderTime(this.state, this.clock.alpha)).get(bodyId)?.rotation ?? 0;
+  }
+
   pickAt(at: { x: number; y: number }): PickResult {
     return pick(this.state, this.camera, layoutSystem(this.state, renderTime(this.state, this.clock.alpha)), at);
   }
@@ -403,6 +495,7 @@ export class Game {
     try {
       const { state, log } = loadSave(text);
       this.session = new Session(state, log);
+      this.art.clear();
       this.toast(`Yüklendi (tick ${state.tick})`);
     } catch (err) {
       this.toast(`Yükleme hatası: ${(err as Error).message}`);
@@ -524,7 +617,7 @@ export class Game {
     tool('☄', 'Demo meteoru gönder', () => this.demoMeteor());
     tool('💾', 'Kaydet', () => this.save());
     tool('📂', 'Yükle', () => this.load());
-    tool('⏱', 'Performans panelini aç/kapat', () => this.perfEl.classList.toggle('hidden'));
+    tool('⚙', 'Görünüm ayarları', () => this.openSettings());
     tool('⛶', 'Tam ekran', () => void this.toggleFullscreen());
     const fs = tools.lastElementChild as HTMLButtonElement;
     fs.dataset.role = 'fullscreen';

@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-20T12:43:35.418Z",
+  "when": "2026-12-20T12:55:18.988Z",
   "chromium": "158.0.8127.88",
   "results": [
     {
@@ -40,7 +40,7 @@
     {
       "name": "desktop: UI save/load restores the saved tick and craters",
       "ok": true,
-      "detail": "{\"savedTick\":137,\"tick\":137,\"craters\":1}"
+      "detail": "{\"savedTick\":149,\"tick\":149,\"craters\":1}"
     },
     {
       "name": "desktop: service worker registered",
@@ -155,7 +155,7 @@
     {
       "name": "viewport: circle stays circular — Pixel 7 portrait",
       "ok": true,
-      "detail": "w=119.2 h=119.6 ratio=0.997 css=412x839 backing=824x1678"
+      "detail": "w=119.6 h=119.6 ratio=1.000 css=412x839 backing=824x1678"
     },
     {
       "name": "viewport: circle stays circular — small phone 640x360 @3",
@@ -204,6 +204,56 @@
     },
     {
       "name": "fullscreen: game keeps running after unsupported fullscreen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "art (desktop): planet disk is textured, not flat wedges",
+      "ok": true,
+      "detail": "179 distinct colours in 400 samples"
+    },
+    {
+      "name": "art (desktop): textures cached and generation queue drains",
+      "ok": true,
+      "detail": "{\"textures\":9,\"pixels\":1382400,\"queued\":0,\"generatedPx\":1382400,\"genMs\":517.900000001071,\"syncGenerations\":6}"
+    },
+    {
+      "name": "art (desktop): no texture generation per frame when nothing changes",
+      "ok": true,
+      "detail": "1382400 -> 1382400"
+    },
+    {
+      "name": "art (desktop): quality setting switches and persists",
+      "ok": true,
+      "detail": "{\"q\":\"low\",\"saved\":\"low\"}"
+    },
+    {
+      "name": "art (desktop): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "art (mobile): planet disk is textured, not flat wedges",
+      "ok": true,
+      "detail": "178 distinct colours in 400 samples"
+    },
+    {
+      "name": "art (mobile): textures cached and generation queue drains",
+      "ok": true,
+      "detail": "{\"textures\":8,\"pixels\":1381376,\"queued\":0,\"generatedPx\":1381376,\"genMs\":512.7000000018161,\"syncGenerations\":5}"
+    },
+    {
+      "name": "art (mobile): no texture generation per frame when nothing changes",
+      "ok": true,
+      "detail": "1381376 -> 1381376"
+    },
+    {
+      "name": "art (mobile): quality setting switches and persists",
+      "ok": true,
+      "detail": "{\"q\":\"low\",\"saved\":\"low\"}"
+    },
+    {
+      "name": "art (mobile): no page errors",
       "ok": true,
       "detail": ""
     }

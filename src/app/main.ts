@@ -42,6 +42,7 @@ try {
       zoom: game.camera.zoom,
       viewport: { w: game.camera.width, h: game.camera.height, dpr: devicePixelRatio },
       render: game.lastRenderStats,
+      art: { ...game.art.stats },
     }),
   };
 } catch (err) {

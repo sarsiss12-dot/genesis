@@ -15,6 +15,14 @@ Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 - Kompakt tek satırlık HUD.
 - `e2e/aspect.mjs` (kalibrasyon dairesiyle en-boy ölçümü), `e2e/viewport.e2e.mjs` (20 kontrol), `tests/viewport.test.ts` (10 test).
 
+### Değişti / Eklendi (F1.0-02)
+- Dilimli ("pizza") gezegen yüzeyi kaldırıldı. Yerine deterministik, önbellekli prosedürel dokular geldi: kıtalar, sıvı, adalar, dağlar, çöller, buz, bulutlar, havasız uydu regoliti, gaz devi bantları ve fırtınası. Kenarda sektör otoritesi korunuyor.
+- Krater ve sektör hasarı artık dokunun parçası.
+- Seçim, kenarda kısa bir yay olarak gösteriliyor; merkezden kenara üçgen yok.
+- İsteğe bağlı sektör ızgarası (hata ayıklama).
+- ⚙ görünüm ayarları: kalite, DPR sınırı, ızgara, performans paneli. ⏱ düğmesi bu panele taşındı.
+- `tests/terrain.test.ts` (8), `e2e/art.e2e.mjs` (10 kontrol).
+
 ## FOUNDATION.0
 
 ### Eklendi

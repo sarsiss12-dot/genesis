@@ -77,3 +77,19 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Alternatifler:**
   - `visualViewport` boyutunu kullanmak: pinch-zoom'da yanlış sonuç verir.
   - Yalnızca `resize` olayına güvenmek: bazı mobil tarayıcılar URL çubuğu hareketinde olay göndermez.
+
+## DEC-0014 · 2026-12-20 · KABUL — Organik gezegen görünümü: kutup görünümü, sektör otoritesi, önbellekli prosedürel doku
+- **Görünüm:** Gövde, dönme kutbunun üstünden bakılan bir disk olarak çizilir. Kenar, simüle edilen yüzey halkasıdır (sektörler). İç kısım simüle edilmeyen yüksek enlemlerin görsel uzantısıdır. Bu nedenle kutup buzulu diskin merkezindedir ve gaz devi bantları halka biçimindedir. Gün/gece sınırı, yıldız yönüne dik çaptır.
+- **Otorite:**
+  - Kenar bandında (ρ ≥ 0,9) sektör çekirdeği her zaman simülasyonun kara/sıvı sınıfını gösterir. Yalnızca sektör sınırları ±%25 düzensizleştirilir.
+  - İç kısım, sektörlerden türetilen kara oranı ile gürültünün karışımıdır.
+  - Girdiler F0 arayüzünde zaten görünen verilerdir: yükselti, deniz seviyesi, kraterler, hasar, gövde türü, yörünge. Yeraltı yatakları okunmaz.
+- **Yaşam varsayımı yok:** Bitki örtüsü yalnızca simülasyonda uygarlık olan dünyada çizilir; rengi tohumdan seçilir (yeşil, turkuaz, zeytin, pas, mor). Diğer atmosferli dünyalar "çorak" çizilir, çünkü biyosfer GEN-WORLD-02'de belirlenecek. Sıvı rengi yalnızca yıldız mesafesine bağlı görsel bir vekildir ve çözücü iddiası taşımaz.
+- **Kraterler:** Simülasyon kraterleri dokuda kalıcı geometri olarak çizilir (koyu taban, açık kenar). Görsel yarıçap okunabilirlik için abartılıdır (0,03–0,13 r) ve fiziksel değildir. Havasız uydulardaki tohumlu "eski" kraterler dekoratiftir: daha soluk çizilir ve simülasyonda karşılığı yoktur.
+- **Performans:**
+  - Doku yalnızca imza değişince üretilir (krater, hasar, nüfus varlığı).
+  - Üretim kareden sonra, kare başına bütçeyle yapılır (yüksek kalite 4 ms, düşük 2 ms).
+  - İlk görüşte 32 px'lik doku eşzamanlı üretilir; büyük LOD'lar (yüksek kalitede ≤ 1024, düşükte ≤ 128) dilimli üretilir.
+  - Bulutlar ayrı, ≤ 256 px'lik bir katmandır.
+  - Önbellek 6 Mpx ile sınırlı ve LRU'dur.
+- **Alternatifler:** WebGL shader (DEC-0010 gereği reddedildi: ölçüm gerektirmiyor); harici ücretli üretim veya lisanslı varlıklar (gerekmedi); her karede çizim (pahalı).

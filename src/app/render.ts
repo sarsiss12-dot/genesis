@@ -3,9 +3,9 @@
  * and draws it; never mutates it.
  */
 import { bodyPositions } from '../sim/orbit';
-import { isOcean } from '../sim/coords';
 import type { Body, BuildingType, GameState, Id } from '../sim/types';
 import type { Camera } from './camera';
+import type { ArtCanvas, PlanetArt } from './planetArt';
 import { atmosphereVisualRadius, layerVisualRadius, layoutSystem, meteorView, systemDistance, unitViewPosition, type VisualBody } from './scale';
 
 const TAU = Math.PI * 2;
@@ -33,6 +33,12 @@ export interface RenderOptions {
   selectedUnit: Id | null;
   selectedSector: { bodyId: Id; index: number } | null;
   flashes: Flash[];
+  /** Procedural texture cache (F1.0-02); without it bodies are flat discs. */
+  art?: PlanetArt | null;
+  /** Backing-store pixels per CSS pixel (texture LOD). */
+  pxScale?: number;
+  /** Debug overlay: sector boundary ticks and indices at the rim. */
+  sectorGrid?: boolean;
 }
 
 export interface RenderStats {
@@ -44,22 +50,6 @@ export interface RenderStats {
 }
 
 let starfield: { x: number; y: number; a: number }[] | null = null;
-
-function terrainColor(body: Body, elevation: number, ocean: boolean): string {
-  if (body.kind === 'moon' || body.kind === 'asteroid') {
-    const v = Math.max(60, Math.min(170, 115 + elevation / 60));
-    return `rgb(${v},${v},${v - 6})`;
-  }
-  if (body.surfaceKind === 'gas') return '#c9a46b';
-  if (ocean) {
-    const d = Math.max(0, Math.min(1, -(elevation - body.seaLevelM) / 4000));
-    return `rgb(${20 - 10 * d},${70 - 30 * d},${130 - 40 * d})`;
-  }
-  const h = Math.max(0, Math.min(1, (elevation - body.seaLevelM) / 5000));
-  if (h > 0.85) return 'rgb(215,218,222)'; // snow caps
-  // lowland green -> upland brown
-  return `rgb(${Math.round(64 + 90 * h)},${Math.round(118 - 10 * h)},${Math.round(58 + 12 * h)})`;
-}
 
 function bodyBaseColor(b: Body): string {
   if (b.kind === 'star') return '#ffd27a';
@@ -109,7 +99,7 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
       continue;
     }
     const light = nearestStarDir(vis, stars.map((s) => layout.get(s.id)!));
-    drawBody(ctx, b, vis, sp.x, sp.y, sr, light, stateColor, opts, stats);
+    drawBody(ctx, state, b, vis, sp.x, sp.y, sr, light, stateColor, opts, stats, t);
   }
 
   // Units.
@@ -229,8 +219,18 @@ function drawStar(ctx: CanvasRenderingContext2D, x: number, y: number, r: number
   ctx.fill();
 }
 
+function drawTexture(ctx: CanvasRenderingContext2D, tex: ArtCanvas, x: number, y: number, r: number, turns: number) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(turns * TAU);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(tex as unknown as CanvasImageSource, -r, -r, 2 * r, 2 * r);
+  ctx.restore();
+}
+
 function drawBody(
   ctx: CanvasRenderingContext2D,
+  state: GameState,
   b: Body,
   vis: VisualBody,
   x: number,
@@ -240,6 +240,7 @@ function drawBody(
   stateColor: Map<Id, string>,
   opts: RenderOptions,
   stats: RenderStats,
+  t: number,
 ) {
   if (r < 1.2) {
     ctx.fillStyle = bodyBaseColor(b);
@@ -258,52 +259,36 @@ function drawBody(
     ctx.arc(x, y, ar, 0, TAU);
     ctx.fill();
   }
-  // Rotating surface: sector wedges (polar view of the body).
-  if (r > 10 && n > 0) {
-    // Base fill hides anti-aliasing seams between wedges.
-    ctx.fillStyle = bodyBaseColor(b);
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, TAU);
-    ctx.fill();
-    for (let i = 0; i < n; i++) {
-      const sec = b.sectors[i]!;
-      const a0 = (i / n + vis.rotation) * TAU;
-      const a1 = ((i + 1) / n + vis.rotation) * TAU + 0.002;
-      ctx.fillStyle = terrainColor(b, sec.elevationM, isOcean(b, sec));
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.arc(x, y, r, a0, a1);
-      ctx.closePath();
-      ctx.fill();
-      if (sec.damage > 0) {
-        ctx.fillStyle = `rgba(200,40,20,${Math.min(0.7, sec.damage / 1000 + 0.1)})`;
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.arc(x, y, r, a0, a1);
-        ctx.closePath();
-        ctx.fill();
-      }
-      stats.sectorsDrawn++;
-    }
+  // Organic surface (F1.0-02): cached procedural texture in the surface frame,
+  // rotated with the body. The sector ring at the rim is authoritative.
+  const tex = opts.art && r > 2.5 ? opts.art.texture(b, state, 2 * r * (opts.pxScale ?? 1)) : null;
+  if (tex) {
+    drawTexture(ctx, tex, x, y, r, vis.rotation);
+    // Clouds drift slowly relative to the surface (deterministic in sim time).
+    const clouds = r > 14 ? opts.art!.clouds(b, state, 2 * r * (opts.pxScale ?? 1)) : null;
+    if (clouds) drawTexture(ctx, clouds, x, y, r, vis.rotation + t / (b.rotationPeriodS * 9));
   } else {
     ctx.fillStyle = bodyBaseColor(b);
     ctx.beginPath();
     ctx.arc(x, y, r, 0, TAU);
     ctx.fill();
   }
+  if (r > 10) stats.sectorsDrawn += n;
   // Spherical shading: highlight toward the star, terminator shadow away from it.
   const hl = ctx.createRadialGradient(x - light.x * r * 0.45, y - light.y * r * 0.45, r * 0.05, x, y, r * 1.05);
-  hl.addColorStop(0, 'rgba(255,255,255,0.28)');
-  hl.addColorStop(0.55, 'rgba(255,255,255,0.03)');
-  hl.addColorStop(1, 'rgba(0,0,0,0.35)');
+  hl.addColorStop(0, 'rgba(255,255,255,0.16)');
+  hl.addColorStop(0.55, 'rgba(255,255,255,0.02)');
+  hl.addColorStop(1, 'rgba(0,0,0,0.3)');
   ctx.fillStyle = hl;
   ctx.beginPath();
   ctx.arc(x, y, r, 0, TAU);
   ctx.fill();
   const term = ctx.createLinearGradient(x - light.x * r, y - light.y * r, x + light.x * r, y + light.y * r);
-  term.addColorStop(0.45, 'rgba(0,0,10,0)');
-  term.addColorStop(0.62, 'rgba(0,0,10,0.55)');
-  term.addColorStop(1, 'rgba(0,0,10,0.75)');
+  // Day/night relative to the nearest star: the terminator is the diameter
+  // perpendicular to the light, softened (presentation only).
+  term.addColorStop(0.44, 'rgba(0,2,12,0)');
+  term.addColorStop(0.56, 'rgba(0,2,12,0.62)');
+  term.addColorStop(1, 'rgba(0,2,12,0.8)');
   ctx.fillStyle = term;
   ctx.beginPath();
   ctx.arc(x, y, r, 0, TAU);
@@ -311,7 +296,7 @@ function drawBody(
 
   if (r <= 10) return;
   // Ownership rim.
-  ctx.lineWidth = Math.max(2, r * 0.04);
+  ctx.lineWidth = Math.min(7, Math.max(2, r * 0.04));
   for (let i = 0; i < n; i++) {
     const sec = b.sectors[i]!;
     if (sec.owner === null) continue;
@@ -320,26 +305,11 @@ function drawBody(
     ctx.arc(x, y, r + ctx.lineWidth / 2, (i / n + vis.rotation) * TAU, ((i + 1) / n + vis.rotation) * TAU);
     ctx.stroke();
   }
-  // Selected sector.
-  if (opts.selectedSector && opts.selectedSector.bodyId === b.id) {
-    const i = opts.selectedSector.index;
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.arc(x, y, r + 4, (i / n + vis.rotation) * TAU, ((i + 1) / n + vis.rotation) * TAU);
-    ctx.closePath();
-    ctx.stroke();
-  }
-  // Craters as rim notches (minimum visible size).
-  for (const c of b.craters) {
-    const a = (c.angle + vis.rotation) * TAU;
-    const cr = Math.max(2, (c.radiusKm / b.radiusKm) * r);
-    ctx.fillStyle = 'rgba(30,20,15,0.9)';
-    ctx.beginPath();
-    ctx.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, cr, 0, TAU);
-    ctx.fill();
-  }
+  // Debug overlay: sector boundaries as short rim ticks (never centre wedges).
+  if (opts.sectorGrid && r > 30) drawSectorGrid(ctx, x, y, r, n, vis.rotation);
+  // Selected sector: a short arc just outside the rim plus end ticks.
+  if (opts.selectedSector && opts.selectedSector.bodyId === b.id) drawSelection(ctx, x, y, r, n, opts.selectedSector.index, vis.rotation);
+  // Craters are part of the organic texture (persistent geometry from state).
   // Symbolic grouped buildings along the circumference.
   if (r > 25) {
     const showLabels = r > 110;
@@ -378,3 +348,51 @@ function drawBody(
   }
 }
 
+function drawSelection(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, n: number, i: number, rotation: number) {
+  const a0 = (i / n + rotation) * TAU;
+  const a1 = ((i + 1) / n + rotation) * TAU;
+  const rr = r + Math.min(10, Math.max(3, r * 0.035));
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+  ctx.lineWidth = Math.min(7, Math.max(4, r * 0.03)) + 2;
+  ctx.beginPath();
+  ctx.arc(x, y, rr, a0, a1);
+  ctx.stroke();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = Math.min(5, Math.max(2.5, r * 0.022));
+  ctx.beginPath();
+  ctx.arc(x, y, rr, a0, a1);
+  ctx.stroke();
+  // End ticks reaching slightly into the disk (local, not to the centre).
+  ctx.lineWidth = 1.5;
+  for (const a of [a0, a1]) {
+    ctx.beginPath();
+    ctx.moveTo(x + Math.cos(a) * (r - Math.min(16, r * 0.1)), y + Math.sin(a) * (r - Math.min(16, r * 0.1)));
+    ctx.lineTo(x + Math.cos(a) * (rr + 4), y + Math.sin(a) * (rr + 4));
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawSectorGrid(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, n: number, rotation: number) {
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.lineWidth = 1;
+  ctx.font = `${Math.max(8, Math.min(12, r / 14))}px system-ui`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let i = 0; i < n; i++) {
+    const a = (i / n + rotation) * TAU;
+    ctx.beginPath();
+    ctx.moveTo(x + Math.cos(a) * r * 0.86, y + Math.sin(a) * r * 0.86);
+    ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+    ctx.stroke();
+    if (r > 90) {
+      const c = ((i + 0.5) / n + rotation) * TAU;
+      ctx.fillText(String(i), x + Math.cos(c) * r * 0.92, y + Math.sin(c) * r * 0.92);
+    }
+  }
+  ctx.restore();
+}

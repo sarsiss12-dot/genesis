@@ -2,6 +2,7 @@
 import { chromium, devices } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { runViewport } from './viewport.e2e.mjs';
+import { runArt } from './art.e2e.mjs';
 
 const results = [];
 function check(name, ok, detail = '') {
@@ -174,6 +175,8 @@ export async function runUi(baseUrl, outDir) {
 
     // ---- F1.0-01: viewport, aspect ratio, fullscreen
     await runViewport(browser, baseUrl, outDir, check);
+    // ---- F1.0-02/03: organic planets, layers
+    await runArt(browser, baseUrl, outDir, check);
   } finally {
     await browser.close();
   }

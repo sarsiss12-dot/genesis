@@ -128,3 +128,21 @@ Yorum: Varsayılan sistemde tick maliyeti ihmal edilebilir. En büyük yapıland
   - Tam ekran düğmesi giriyor (`document.fullscreenElement` ve aria-pressed=true) ve çıkıyor.
   - Reddedilen (`requestFullscreen` reddediliyor) ve desteklenmeyen (standart ve webkit API'ler kapalı) durumlarda kurulum rehberi gösteriliyor; neden doğru; aria-pressed=false; oyun tick üretmeye devam ediyor.
 - **Sınır:** URL çubuğu bir JS simülasyonudur. Gerçek Android tarayıcı, gerçek tam ekran ve çentik/güvenli alanlar KOŞULMADI (KI-0001, KI-0014).
+
+### TR-012 · 2026-12-20 · F1.0-02 · GEÇTİ (birim + emülasyon)
+- Komutlar: `npm run verify` → 14 dosya / 106 test geçti. `npm run build && node e2e/run.mjs ui` → 51/51 PASS.
+- **Birim testleri** (`tests/terrain.test.ts`, 8):
+  - Aynı tohum ve gövde aynı piksel hash'ini veriyor; başka tohum farklı. Dilimli üretim tek geçişle bayt düzeyinde aynı.
+  - 6 tohumda sıvılı tüm kayalık gövdelerde, kenar bandının (ρ ≥ 0,9) her sektör çekirdeğinde (f ∈ [0,26; 0,74]) sıvı/kara sınıfı simülasyonun `isOcean` sonucuna eşit (>1000 nokta).
+  - Gaz devinde yalnızca bant sınıfı var. Havasız uyduda yalnızca regolit/maria/krater var; bulut yok. Uygarlık olmayan atmosferli dünya "barren", ana gezegen "living".
+  - Yeraltı yatakları, gömülü derinlik, sahiplik, yüzey yatakları ve devlet stokları değiştirildiğinde doku ve imza aynı kalıyor (gizli veri okunmuyor).
+  - Gerçek bir meteor çarpması sonrası imza değişiyor ve krater merkezi `Crater` sınıfında. Gezegenin karşı tarafındaki örnek değişmiyor (yerellik). Kaydet/yükle sonrası imza ve pikseller aynı.
+  - LOD boyutları. Önbellek: ilk görüşte 32 px; 256 px hazır olduktan sonra 20 karede yeni üretim yok. Hasar değişince yeni doku hazır olana dek eskisi gösteriliyor. Düşük kalitede doku 128 px ile sınırlı ve bulut yok.
+- **E2E** (`e2e/art.e2e.mjs`, masaüstü 1280×720 ve Pixel 7 yatay emülasyonu; her birinde 5 kontrol):
+  - Dokular önbellekte ve kuyruk boşalıyor (masaüstünde 1,38 Mpx, üretim toplamı ~0,76 s, dilimli).
+  - Değişiklik yokken 1,5 sn boyunca üretilen piksel sayısı sabit.
+  - Gezegen diskinde 400 örnekte 178–179 farklı renk var. Dilim görünümünde sektör başına tek renk vardı (~24).
+  - Kalite "Düşük"e geçiyor ve `genesis.view`'a yazılıyor.
+  - Sayfa hatası yok.
+- Ekran görüntüleri (`e2e/results/art-*-{system,planet,close,close-low}.png`; seçilenler `docs/screenshots/F1.0/` altında, F1.0-06).
+- Sınır: Görsel kalite yalnızca headless Chromium ekran görüntüleriyle değerlendirildi; gerçek cihaz yok.
