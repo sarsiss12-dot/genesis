@@ -170,3 +170,17 @@ Yorum: Varsayılan sistemde tick maliyeti ihmal edilebilir. En büyük yapıland
   - Viewport HUD yerleşim kontrolü artık katman düğmelerini de içeriyor (çakışma yok, ≥ 40 px).
 - Ekran görüntüleri: `e2e/results/layers-{desktop,mobile}-{underground,cutaway,orbit,surface}.png`.
 - Sınır: gerçek cihaz yok. Ağ testleri loopback; gerçek ağ yok.
+
+### TR-014 · 2026-12-20 · F1.0-04 · GEÇTİ (birim + emülasyon)
+- Komutlar: `npm run verify` → 17 dosya / 125 test geçti. `npm run build && node e2e/run.mjs ui` → **68/68 PASS**.
+- **Birim testleri** (`tests/living.test.ts`, 6):
+  - **Kraterler:** 400 meteor/gün ile 4000 tick sonra kraterli her gövdede çizilen krater sayısı simüle krater sayısına eşit (kopya yok, kayıp yok). Kare kare ve kaydet/yükle sonrası krater listesi ve imza aynı. Çizim durum hash'ini değiştirmiyor. Yeni çarpma yoksa krater sayısı artmıyor.
+  - Çarpmanın tek kez uygulanması zaten F0-07 testleriyle (`meteor.test.ts`) güvencede; F1.0'da değişmedi.
+  - **Gece/gündüz:** 3 zamanda tüm yıldız olmayan gövdelerde aydınlık yarıküre yıldıza bakıyor (kosinüs > 0,999). Ana gezegenin ışık yönü yörüngeyle değişiyor.
+  - **Kamera uçuşu:** yumuşatma monoton ve uçları sabit. Hareketli hedefte uçuş tam hedefte bitiyor. Zoom monoton; ortada geometrik ortalama. Süre 0 ise anlık.
+  - **Ölçek:** görsel yarıçap oranı fiziksel orandan küçük (sıkıştırılmış). `layoutSystem` çağrıları hash'i değiştirmiyor.
+- **E2E** (`e2e/art.e2e.mjs` → `runCamera`, masaüstü; 3 kontrol):
+  - ⌂ uçuşu 40 kare / ~680 ms sürüyor. Zoom monoton (0,80 → 21,6). Sonunda gezegen tam merkezde (sapma 0 px) ve takip açık.
+  - Uçuş sırasında sürükleme uçuşu kesiyor; 900 ms sonra zoom değişmemiş (geri sıçrama yok).
+  - `reducedMotion: 'reduce'` ile geçiş anlık.
+- Sınır: yalnızca Chromium headless; gerçek cihazda akıcılık ölçülmedi.

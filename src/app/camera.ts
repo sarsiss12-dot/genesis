@@ -56,3 +56,46 @@ export class Camera {
     if (zoom !== undefined) this.zoom = Math.min(this.maxZoom, Math.max(this.minZoom, zoom));
   }
 }
+
+export interface CameraView {
+  cx: number;
+  cy: number;
+  zoom: number;
+}
+
+/** Smooth ease-in-out (cubic), 0 → 0, 1 → 1, zero slope at both ends. */
+export function easeInOut(s: number): number {
+  const t = Math.min(1, Math.max(0, s));
+  return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+}
+
+/**
+ * A camera transition towards a (possibly moving) target point. Position is
+ * blended towards the target's *current* position each frame, so a flight
+ * to an orbiting planet ends exactly on it; zoom is blended geometrically so
+ * zooming across orders of magnitude feels uniform. Presentation only.
+ */
+export class CameraFlight {
+  constructor(
+    readonly from: CameraView,
+    readonly toZoom: number,
+    readonly t0: number,
+    readonly durationMs: number,
+  ) {}
+
+  progress(now: number): number {
+    return this.durationMs <= 0 ? 1 : Math.min(1, Math.max(0, (now - this.t0) / this.durationMs));
+  }
+
+  at(now: number, target: Point): { view: CameraView; done: boolean } {
+    const s = this.progress(now);
+    const e = easeInOut(s);
+    const view = {
+      cx: this.from.cx + (target.x - this.from.cx) * e,
+      cy: this.from.cy + (target.y - this.from.cy) * e,
+      zoom: this.from.zoom * (this.toZoom / this.from.zoom) ** e,
+    };
+    if (s >= 1) view.zoom = this.toZoom;
+    return { view, done: s >= 1 };
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-20T13:07:40.225Z",
+  "when": "2026-12-20T13:11:42.727Z",
   "chromium": "158.0.8127.88",
   "results": [
     {
@@ -40,7 +40,7 @@
     {
       "name": "desktop: UI save/load restores the saved tick and craters",
       "ok": true,
-      "detail": "{\"savedTick\":151,\"tick\":151,\"craters\":1}"
+      "detail": "{\"savedTick\":153,\"tick\":153,\"craters\":1}"
     },
     {
       "name": "desktop: service worker registered",
@@ -210,17 +210,17 @@
     {
       "name": "art (desktop): planet disk is textured, not flat wedges",
       "ok": true,
-      "detail": "181 distinct colours in 400 samples"
+      "detail": "177 distinct colours in 400 samples"
     },
     {
       "name": "art (desktop): textures cached and generation queue drains",
       "ok": true,
-      "detail": "{\"textures\":9,\"pixels\":1382400,\"queued\":0,\"generatedPx\":1382400,\"genMs\":576.999999998603,\"syncGenerations\":6}"
+      "detail": "{\"textures\":31,\"pixels\":1623040,\"queued\":0,\"generatedPx\":1623040,\"genMs\":674.3999999999069,\"syncGenerations\":10}"
     },
     {
       "name": "art (desktop): no texture generation per frame when nothing changes",
       "ok": true,
-      "detail": "1382400 -> 1382400"
+      "detail": "1623040 -> 1623040"
     },
     {
       "name": "art (desktop): quality setting switches and persists",
@@ -270,17 +270,17 @@
     {
       "name": "art (mobile): planet disk is textured, not flat wedges",
       "ok": true,
-      "detail": "186 distinct colours in 400 samples"
+      "detail": "179 distinct colours in 400 samples"
     },
     {
       "name": "art (mobile): textures cached and generation queue drains",
       "ok": true,
-      "detail": "{\"textures\":8,\"pixels\":1381376,\"queued\":0,\"generatedPx\":1381376,\"genMs\":517.4000000008382,\"syncGenerations\":5}"
+      "detail": "{\"textures\":25,\"pixels\":1868800,\"queued\":0,\"generatedPx\":1868800,\"genMs\":884.5999999982305,\"syncGenerations\":9}"
     },
     {
       "name": "art (mobile): no texture generation per frame when nothing changes",
       "ok": true,
-      "detail": "1381376 -> 1381376"
+      "detail": "1868800 -> 1868800"
     },
     {
       "name": "art (mobile): quality setting switches and persists",
@@ -326,6 +326,21 @@
       "name": "art (mobile): no page errors",
       "ok": true,
       "detail": ""
+    },
+    {
+      "name": "camera: ⌂ flies smoothly to the home planet and then follows it",
+      "ok": true,
+      "detail": "{\"frames\":40,\"ms\":680.6000000000931,\"monotonic\":true,\"first\":0.8000824455318876,\"last\":21.6,\"centre\":{\"dx\":0,\"dy\":0},\"follow\":true}"
+    },
+    {
+      "name": "camera: dragging during a flight cancels it without snapping",
+      "ok": true,
+      "detail": "{\"flight\":false,\"z0\":18.101539498246066,\"z1\":18.101539498246066}"
+    },
+    {
+      "name": "camera: reduced motion cuts instantly",
+      "ok": true,
+      "detail": "{\"flight\":false,\"followId\":null}"
     }
   ]
 }

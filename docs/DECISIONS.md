@@ -116,3 +116,13 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
   - Yeraltı ulaşımı ve tüneller: GEN-LAYER-02.
   - Yatak keşfi: F3-03.
 - **Alternatif:** Sunum-yalnız katman (kazısız). Reddedildi, çünkü mevcut model temiz bir genişlemeye izin veriyordu ve F1.0 talimatı bu durumda prototipi istiyor.
+
+## DEC-0016 · 2026-12-20 · KABUL — Kamera geçişleri: sunum katmanında, kullanıcı girdisi önceliklidir
+- ⌂, ☉ ve çift dokunuş, kamerayı 650 ms'lik yumuşak bir uçuşla hedefe götürür.
+  - Konum, hedefin o anki (hareket eden) konumuna doğru karıştırılır; bu yüzden yörüngedeki gezegende tam olarak biter. Ardından takip başlar.
+  - Zoom geometrik olarak karıştırılır; büyüklük mertebeleri arasında hız eşit hissedilir.
+  - Yumuşatma kübik ease-in-out'tur.
+- Kaydırma, kıstırma veya tekerlek bir uçuşu anında keser. Kamera olduğu yerde kalır ve hedefi o andaki ofsetle takip eder; geri sıçrama olmaz.
+- `prefers-reduced-motion: reduce` ayarı varsa geçiş anlık kesmedir.
+- Kamera simülasyona dokunmaz (REQ-A06). Görsel ölçek (`scale.ts`) ile fiziksel ölçek (km, AU) ayrı kalır.
+- Manevra planlayıcı eklenmedi (F1.0 kapsamı dışında).

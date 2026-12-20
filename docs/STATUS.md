@@ -11,8 +11,8 @@ Talimat kaynakları: FOUNDATION.0 (745fd31) · F1.0 ve DESIGN_ADDENDUM_01..06 (m
 | F1.0-00 | TAMAMLANDI | MASTER_DESIGN §2.5–2.7; ROADMAP GEN tablosu; DEC-0012; TR-010; `tests/docs.test.ts` GEN kapsama denetimi | 8711466 |
 | F1.0-01 | KISMEN | TR-011: elips mekanizması yeniden üretildi (oran 0,846) ve düzeltildi (0,997–1,003, emülasyon); tam ekran giriş/çıkış/ret/desteksiz e2e; gerçek Android doğrulaması yok | df20539 |
 | F1.0-02 | TAMAMLANDI | TR-012: deterministik doku, kenar↔sektör eşleşmesi, gizli veri bağımsızlığı, önbellek/LOD/kalite testleri; 3 zoom ekran görüntüsü (emülasyon) | b0d9c27 |
-| F1.0-03 | TAMAMLANDI | TR-013, DEC-0015 | (F1.0-03 commit'i) |
-| F1.0-04 | BEKLİYOR | — | — |
+| F1.0-03 | TAMAMLANDI | TR-013, DEC-0015 | 19fcd01 |
+| F1.0-04 | TAMAMLANDI | TR-014, DEC-0016 | (F1.0-04 commit'i) |
 | F1.0-05 | BEKLİYOR | — | — |
 | F1.0-06 | BEKLİYOR | — | — |
 
@@ -108,4 +108,4 @@ Uygulama ve kanıt yok. Tanımlar MASTER_DESIGN §2.5'te, eşlemeler ROADMAP'in 
 | GEN-FLEET-02 | BEKLİYOR | GEN-FLEET-01, F5-06 |
 
 ## Sonraki görev
-F1.0-04 (kalıcı çarpmalar ve yaşayan sistem: yumuşak kamera geçişleri, krater tekrarı denetimi).
+F1.0-05 (performans ve regresyon: npm ci, verify, e2e ui+perf, bench; hız ve kalite kademelerinde ölçüm).

@@ -193,7 +193,7 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
   return stats;
 }
 
-function nearestStarDir(vis: VisualBody, stars: VisualBody[]): { x: number; y: number } {
+export function nearestStarDir(vis: VisualBody, stars: VisualBody[]): { x: number; y: number } {
   let best = stars[0] ?? { x: 0, y: 0 };
   let bd = Infinity;
   for (const s of stars) {

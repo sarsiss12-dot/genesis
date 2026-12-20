@@ -11,7 +11,7 @@ import type { TickEvent } from '../sim/events';
 import { strikeSpec } from '../sim/meteor';
 import { Session } from '../sim/session';
 import { RESOURCES, type GameState, type Id, type WorldConfig } from '../sim/types';
-import { Camera } from './camera';
+import { Camera, CameraFlight } from './camera';
 import { FixedStepClock } from './clock';
 import { GestureTracker, type GestureAction } from './gestures';
 import { PerfMonitor } from './perf';
@@ -79,6 +79,9 @@ export class Game {
     (data, w, h) => new ImageData(data as Uint8ClampedArray<ArrayBuffer>, w, h),
   );
   fullscreenState: 'off' | 'on' = 'off';
+  /** Active smooth camera transition (F1.0-04); user input cancels it. */
+  flight: { f: CameraFlight; targetId: Id | null } | null = null;
+  static readonly FLIGHT_MS = 650;
   /** Presentation layer emphasis and on-request cutaway (F1.0-03). */
   viewLayer: ViewLayer = 'surface';
   cutaway = false;
@@ -247,7 +250,8 @@ export class Game {
     }
     // Safety net for browsers that do not fire resize while the URL bar moves.
     if (this.canvas.clientWidth !== Math.round(this.size.cssW) || this.canvas.clientHeight !== Math.round(this.size.cssH)) this.resize();
-    this.applyFollow();
+    if (this.flight) this.applyFlight(now);
+    else this.applyFollow();
     const r0 = performance.now();
     this.ctx.setTransform(this.size.sx, 0, 0, this.size.sy, 0, 0);
     this.lastRenderStats = render(this.ctx, this.state, this.camera, {
@@ -279,6 +283,50 @@ export class Game {
     if (!vis) return;
     this.camera.cx = vis.x + this.followOff.x;
     this.camera.cy = vis.y + this.followOff.y;
+  }
+
+  /**
+   * Fly the camera to a body (followed afterwards) or to the system centre.
+   * Honours prefers-reduced-motion with an instant cut.
+   */
+  flyTo(targetId: Id | null, zoom: number): void {
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+    const c = this.camera;
+    const toZoom = Math.min(c.maxZoom, Math.max(c.minZoom, zoom));
+    this.followId = null;
+    this.flight = { f: new CameraFlight({ cx: c.cx, cy: c.cy, zoom: c.zoom }, toZoom, performance.now(), reduce ? 0 : Game.FLIGHT_MS), targetId };
+    this.applyFlight(performance.now());
+  }
+
+  /** Zoom that shows a body at 30 % of the shorter screen side. */
+  bodyZoom(bodyId: Id): number {
+    const vis = layoutSystem(this.state, renderTime(this.state, this.clock.alpha)).get(bodyId)!;
+    return (Math.min(this.camera.width, this.camera.height) * 0.3) / vis.r;
+  }
+
+  private applyFlight(now: number): void {
+    const fl = this.flight!;
+    const target = fl.targetId === null ? { x: 0, y: 0 } : layoutSystem(this.state, renderTime(this.state, this.clock.alpha)).get(fl.targetId);
+    if (!target) {
+      this.flight = null;
+      return;
+    }
+    const { view, done } = fl.f.at(now, target);
+    this.camera.cx = view.cx;
+    this.camera.cy = view.cy;
+    this.camera.zoom = view.zoom;
+    if (done) {
+      this.flight = null;
+      this.followId = fl.targetId;
+      this.followOff = { x: 0, y: 0 };
+    }
+  }
+
+  /** User input takes over: stop the flight where it is and follow its target from there. */
+  private cancelFlight(): void {
+    if (!this.flight) return;
+    this.followId = this.flight.targetId;
+    this.flight = null;
   }
 
   private syncFollowOffset(): void {
@@ -342,6 +390,7 @@ export class Game {
       'wheel',
       (e) => {
         e.preventDefault();
+        this.cancelFlight();
         this.camera.zoomAt(Math.exp(-e.deltaY * 0.0015), pt(e));
         this.syncFollowOffset();
       },
@@ -365,10 +414,12 @@ export class Game {
   onGesture(a: GestureAction): void {
     switch (a.type) {
       case 'pan':
+        this.cancelFlight();
         this.camera.pan(a.dx, a.dy);
         this.syncFollowOffset();
         return;
       case 'pinch':
+        this.cancelFlight();
         this.camera.pan(a.dx, a.dy);
         this.camera.zoomAt(a.factor, a.center);
         this.syncFollowOffset();
@@ -391,11 +442,9 @@ export class Game {
       case 'doubleTap': {
         const p = this.pickAt(a.at);
         if (p && p.kind !== 'unit') {
-          this.followId = p.bodyId;
-          this.followOff = { x: 0, y: 0 };
-          const vis = layoutSystem(this.state, renderTime(this.state, this.clock.alpha)).get(p.bodyId)!;
-          this.camera.focus(vis, (Math.min(this.camera.width, this.camera.height) * 0.3) / vis.r);
+          this.flyTo(p.bodyId, this.bodyZoom(p.bodyId));
         } else {
+          this.cancelFlight();
           this.followId = null;
         }
         return;
@@ -674,16 +723,8 @@ export class Game {
       b.addEventListener('click', fn);
       tools.appendChild(b);
     };
-    tool('⌂', 'Ana gezegene odaklan', () => {
-      this.followId = this.state.homeBodyId;
-      this.followOff = { x: 0, y: 0 };
-      const vis = layoutSystem(this.state, renderTime(this.state, this.clock.alpha)).get(this.followId)!;
-      this.camera.focus(vis, (Math.min(this.camera.width, this.camera.height) * 0.3) / vis.r);
-    });
-    tool('☉', 'Sistemi göster', () => {
-      this.followId = null;
-      this.camera.focus({ x: 0, y: 0 }, Math.min(this.camera.width, this.camera.height) / 900);
-    });
+    tool('⌂', 'Ana gezegene odaklan', () => this.flyTo(this.state.homeBodyId, this.bodyZoom(this.state.homeBodyId)));
+    tool('☉', 'Sistemi göster', () => this.flyTo(null, Math.min(this.camera.width, this.camera.height) / 900));
     tool('☄', 'Demo meteoru gönder', () => this.demoMeteor());
     tool('💾', 'Kaydet', () => this.save());
     tool('📂', 'Yükle', () => this.load());

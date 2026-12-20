@@ -119,15 +119,15 @@ Kaynak: [F1.0](prompts/F1.0.md) · Dal: `claude/inspiring-archimedes-ote1wf` (F0
 - Kabul: Merkezden kenara seçim dilimi yok; seçili sektör kısa kenar yayıyla vurgulanır; isteğe bağlı hata ayıklama sektör katmanı; binalar sektörle döner, gruplanır, zoom'a göre simge; yüzey/yeraltı/yörünge katman denetimleri; kesit görünümü yalnızca istenince. Minimal kazılmış yeraltı yuvası prototipi yalnızca mevcut modelle uyumluysa yapılır: doğrulanmış kazı maliyeti, derinlik/arazi kısıtları, kalıcı durum, bedava bina yok, yüzey ve yeraltı doluluğu ayrımı, sürümlü migrasyon. Uyumlu değilse yalnızca sunum yapılır ve kazı BEKLİYOR işaretlenir.
 - Kanıt: TR-013: 119 birim testi, 65/65 UI e2e (masaüstü + Pixel 7 emülasyonu); gerçek v1 kayıt fikstürü migrasyonu; MP bilgi sınırı testi; ekran görüntüleri layers-*.png. DEC-0015.
 - Kalan: Gerçek cihaz doğrulaması; yeraltı binalarının ekonomik etkisi (F3, KI-0018); yeraltı birimleri/tüneller (GEN-LAYER-02).
-- Commit: (F1.0-03 commit'i)
+- Commit: 19fcd01
 
 ### F1.0-04 — Kalıcı çarpmalar ve yaşayan sistem
 - Bağımlılık: F1.0-02, F0-07
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
 - Kabul: Mevcut kraterler organik arazide yerel ve kalıcı geometri olarak çizilir; tekrarlı birikinti veya hasar oluşmaz; çarpışma mantığı korunur; yıldıza göre gece/gündüz, dönüş ve yörünge hareketi; yumuşak kamera geçişleri; görsel ve fiziksel ölçek ayrımı korunur; yeni manevra planlayıcı yok.
-- Kanıt: —
-- Kalan: Tümü.
-- Commit: —
+- Kanıt: TR-014: 125 birim testi, 68/68 UI e2e; krater 1:1 çizimi (kopya/kayıp yok), yıldıza göre gece/gündüz, kamera uçuşu ve iptal, azaltılmış hareket. DEC-0016.
+- Kalan: Gerçek cihazda akıcılık ölçümü; manevra planlayıcı kapsam dışı (F5).
+- Commit: (F1.0-04 commit'i)
 
 ### F1.0-05 — Regresyon ve performans
 - Bağımlılık: F1.0-01..04

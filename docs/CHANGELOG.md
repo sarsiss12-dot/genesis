@@ -36,6 +36,10 @@ Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 - **Sürüm artışları:** durum şeması 2, kayıt v2 (gerçek v1→v2 migrasyonu), protokol v2. Yeraltı alanları snapshot'ta başkalarına gizli (DEC-0015).
 - `tests/underground.test.ts` (8), `tests/layers.test.ts` (5), F0 koduyla üretilmiş v1 kayıt fikstürü, 14 yeni e2e kontrolü.
 
+### Eklendi (F1.0-04)
+- ⌂, ☉ ve çift dokunuş için yumuşak kamera uçuşları (650 ms). Uçuş hareketli hedefte biter, kullanıcı girdisi uçuşu keser, azaltılmış hareket tercihinde geçiş anlıktır (DEC-0016).
+- Krater, gece/gündüz ve ölçek ayrımı için `tests/living.test.ts` (6) ve 3 yeni e2e kontrolü.
+
 ## FOUNDATION.0
 
 ### Eklendi

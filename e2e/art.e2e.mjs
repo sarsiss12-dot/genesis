@@ -15,6 +15,8 @@ async function settle(page, ms = 1500) {
 
 /** Zoom so the home planet's on-screen radius is `px`, centred. */
 async function zoomHome(page, px) {
+  // Let any camera flight (F1.0-04) finish first, or it would override the zoom.
+  await page.waitForFunction(() => !window.__genesis.game.flight);
   await page.evaluate((px) => {
     const g = window.__genesis.game;
     const h = window.__genesis.homeScreen();
@@ -106,6 +108,57 @@ export async function runArt(browser, baseUrl, outDir, check) {
     check(`art (${dev.name}): no page errors`, errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
+  await runCamera(browser, baseUrl, check);
+}
+
+/** F1.0-04: smooth camera flights, input takes over, reduced motion cuts instantly. */
+async function runCamera(browser, baseUrl, check) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  const page = await ctx.newPage();
+  await boot(page, `${baseUrl}?seed=e2e&speed=1`);
+  await page.getByRole('button', { name: 'Sistemi göster' }).click();
+  await page.waitForFunction(() => !window.__genesis.game.flight);
+  const trace = await page.evaluate(async () => {
+    const g = window.__genesis.game;
+    document.querySelector('button[aria-label="Ana gezegene odaklan"]').click();
+    const zs = [];
+    const t0 = performance.now();
+    while (g.flight && performance.now() - t0 < 3000) {
+      await new Promise((r) => requestAnimationFrame(r));
+      zs.push(g.camera.zoom);
+    }
+    await new Promise((r) => requestAnimationFrame(r));
+    const h = window.__genesis.homeScreen();
+    return { frames: zs.length, ms: performance.now() - t0, monotonic: zs.every((z, i) => i === 0 || z >= zs[i - 1] - 1e-9), first: zs[0], last: zs.at(-1), centre: { dx: h.x - g.camera.width / 2, dy: h.y - g.camera.height / 2 }, follow: g.followId === g.state.homeBodyId };
+  });
+  check(
+    'camera: ⌂ flies smoothly to the home planet and then follows it',
+    trace.frames >= 8 && trace.monotonic && Math.abs(trace.centre.dx) < 1 && Math.abs(trace.centre.dy) < 1 && trace.follow,
+    JSON.stringify(trace),
+  );
+  // Input during a flight takes over where the camera is (no snap back).
+  await page.getByRole('button', { name: 'Sistemi göster' }).click();
+  await page.waitForTimeout(150);
+  await page.mouse.move(640, 360);
+  await page.mouse.down();
+  await page.mouse.move(700, 380, { steps: 4 });
+  await page.mouse.up();
+  const after = await page.evaluate(async () => {
+    const g = window.__genesis.game;
+    const z0 = g.camera.zoom;
+    await new Promise((r) => setTimeout(r, 900));
+    return { flight: g.flight !== null, z0, z1: g.camera.zoom };
+  });
+  check('camera: dragging during a flight cancels it without snapping', !after.flight && Math.abs(after.z1 / after.z0 - 1) < 1e-9, JSON.stringify(after));
+  await ctx.close();
+  // prefers-reduced-motion: instant cut.
+  const rctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' });
+  const rp = await rctx.newPage();
+  await boot(rp, `${baseUrl}?seed=e2e&speed=1`);
+  await rp.getByRole('button', { name: 'Sistemi göster' }).click();
+  const instant = await rp.evaluate(() => ({ flight: window.__genesis.game.flight !== null, followId: window.__genesis.game.followId }));
+  check('camera: reduced motion cuts instantly', !instant.flight && instant.followId === null, JSON.stringify(instant));
+  await rctx.close();
 }
 
 /** Screen point (CSS px) inside the disk (clear of rim units) of sector `idx` of the home planet. */
