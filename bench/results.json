@@ -1,0 +1,118 @@
+{
+  "env": {
+    "when": "2026-12-20T12:01:08.787Z",
+    "node": "v22.23.5",
+    "platform": "linux",
+    "release": "6.18.44-fc-v3140",
+    "cpus": 4,
+    "cpuModel": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "memGB": 16
+  },
+  "results": [
+    {
+      "name": "tick: default system, 2 meteors/day",
+      "workload": {
+        "bodies": 21,
+        "sectors": 528,
+        "units": 7,
+        "meteorsInFlight": 0,
+        "impacts": 1,
+        "tick": 3000
+      },
+      "medianMs": 0.005467349999998987,
+      "p95Ms": 0.008351200000006428,
+      "minMs": 0.004406239999998434,
+      "iterations": 3000
+    },
+    {
+      "name": "tick: default system, 200 meteors/day",
+      "workload": {
+        "bodies": 21,
+        "sectors": 528,
+        "units": 7,
+        "meteorsInFlight": 241,
+        "impacts": 153,
+        "tick": 3000
+      },
+      "medianMs": 0.21666610999999647,
+      "p95Ms": 0.23732899999999973,
+      "minMs": 0.2013278799999989,
+      "iterations": 3000
+    },
+    {
+      "name": "tick: max system (10 planets, <=6 moons, 200 asteroids, 256 sectors), 200 meteors/day",
+      "workload": {
+        "bodies": 241,
+        "sectors": 3968,
+        "units": 7,
+        "meteorsInFlight": 205,
+        "impacts": 147,
+        "tick": 3000
+      },
+      "medianMs": 2.25339390000001,
+      "p95Ms": 2.6476940999999896,
+      "minMs": 2.1189684399999895,
+      "iterations": 1500
+    },
+    {
+      "name": "canonical state hash (default, 200/day)",
+      "workload": {
+        "bodies": 21,
+        "sectors": 528,
+        "units": 7,
+        "meteorsInFlight": 250,
+        "impacts": 343,
+        "tick": 6300
+      },
+      "medianMs": 9.933083199999965,
+      "p95Ms": 14.857142799999929,
+      "minMs": 8.73345100000006,
+      "iterations": 100
+    },
+    {
+      "name": "createSave + loadSave (default, 200/day)",
+      "workload": {
+        "bodies": 21,
+        "sectors": 528,
+        "units": 7,
+        "meteorsInFlight": 250,
+        "impacts": 343,
+        "tick": 6300
+      },
+      "medianMs": 38.10096700000031,
+      "p95Ms": 41.01556933333328,
+      "minMs": 24.945785999999618,
+      "iterations": 30
+    },
+    {
+      "name": "viewer snapshot project + hash (default, 200/day)",
+      "workload": {
+        "bodies": 21,
+        "sectors": 528,
+        "units": 7,
+        "meteorsInFlight": 250,
+        "impacts": 343,
+        "tick": 6300
+      },
+      "medianMs": 11.833847000000242,
+      "p95Ms": 12.8308774000001,
+      "minMs": 11.315113199999905,
+      "iterations": 100
+    },
+    {
+      "name": "canonical state hash (max system)",
+      "workload": {
+        "bodies": 241,
+        "sectors": 3968,
+        "units": 7,
+        "meteorsInFlight": 195,
+        "impacts": 237,
+        "tick": 4650
+      },
+      "medianMs": 36.73810666666699,
+      "p95Ms": 48.46132066666663,
+      "minMs": 33.64525766666702,
+      "iterations": 30
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-20
-Paket: FOUNDATION.0 — DEVAM EDİYOR
-Dal: `claude/inspiring-archimedes-ote1wf` (main'e merge yok)
+Paket: **FOUNDATION.0 — KISMEN**. Masaüstü/emülasyon kapsamındaki tüm F0 kabul kriterleri test kanıtıyla karşılandı. Gerçek Android cihaz doğrulaması ve ölçümü yapılmadı; bu yüzden F0-06 ve F0-09 KISMEN.
+Dal: `claude/inspiring-archimedes-ote1wf` (main'e merge yok, force push yok)
 Talimat commit'i: 745fd31bba7dd5b0c2a6516494ce12fb4547efbd · Kaynak: [FOUNDATION.0](prompts/FOUNDATION.0.md)
 
 | Görev | Durum | Kanıt | Commit |
@@ -12,12 +12,40 @@ Talimat commit'i: 745fd31bba7dd5b0c2a6516494ce12fb4547efbd · Kaynak: [FOUNDATIO
 | F0-03 | TAMAMLANDI | TR-002: replay/hash, komut doğrulama, saat bağımsızlığı, lint kuralı testleri | 6ea43ef |
 | F0-04 | TAMAMLANDI | TR-003: gidiş-dönüş, devam=kesintisiz, replay, ret durumları, migrasyon zinciri | 8e3f4ac |
 | F0-05 | TAMAMLANDI | TR-004: sarma, dönüş, katman çerçeveleri, yörüngeler | 20eac3e |
-| F0-06 | KISMEN | TR-007: birim testleri ve 21/21 e2e (yalnızca emülasyon); gerçek Android doğrulaması yok | F0-06 commit'i |
+| F0-06 | KISMEN | TR-007: birim testleri ve 21/21 e2e (yalnızca emülasyon); gerçek Android doğrulaması yok | e6e47d0 |
 | F0-07 | TAMAMLANDI | TR-005: tunneling yok, isabet/ıskalama, yerellik, tek seferlik uygulama, kalıcılık, kütle korunumu | 841131e |
 | F0-08 | TAMAMLANDI | TR-006: iki istemci, gecikme/sıra bozulması, ret, izinler, yeniden bağlanma (yalnızca bellek içi ağ) | fd3253b |
-| F0-09 | BEKLİYOR | — | — |
-| F1–F10 | BEKLİYOR | Uygulama yok | — |
+| F0-09 | KISMEN | TR-008: emülasyon ve Node ölçümleri; gerçek Android ölçümü BEKLİYOR | F0-09 commit'i |
+| F1–F10 | BEKLİYOR | Uygulama yok (REQ-F13: yeni talimat olmadan başlanmaz) | — |
 
-Blokajlar: yok.
-Sonraki: F0-09 performans ölçümü.
-Bekleyen kararlar: diplomasi ve ekoloji ayrıntıları onay bekliyor; YZ mimarisi, çok oyunculu protokol, performans hedefleri ve oyun öncesi yapılandırmanın son hali bekliyor.
+## FOUNDATION.0 kabul kriterleri (REQ-A)
+| Kriter | Sonuç | Kanıt |
+|---|---|---|
+| REQ-A01 Temiz kurulum, build, tip kontrolü, testler | GEÇTİ | TR-001, TR-009 |
+| REQ-A02 Aynı tohum ve komut günlüğü → aynı hash | GEÇTİ | `replay.test.ts`, `meteor.test.ts`, `net.test.ts` |
+| REQ-A03 Kaydet/yükle ile devam = kesintisiz çalıştırma | GEÇTİ | `save.test.ts`, `meteor.test.ts` |
+| REQ-A04 Açısal sarma ve gezegen dönüşü | GEÇTİ | `coords.test.ts` |
+| REQ-A05 Meteor isabet/ıskalama, yerellik, tekrarsız birikinti, kalıcı krater | GEÇTİ | `meteor.test.ts` |
+| REQ-A06 Duraklatma/hız ve kamera bağımsızlığı | GEÇTİ | `clock.test.ts`, `camera.test.ts`, e2e |
+| REQ-A07 Dokunmatik kontroller ve yatay arayüz | KISMEN: yalnızca emülasyonda geçti | `e2e/ui.e2e.mjs`; gerçek cihaz yok (KI-0001) |
+| REQ-A08 İki istemci tutarlı ve yetkili durum alır; geçersiz komutlar reddedilir | GEÇTİ (bellek içi ağ) | `net.test.ts`; gerçek ağ yok (KI-0002) |
+| REQ-A09 Ortam ve iş yüküyle ölçülmüş FPS, kare ve tick süresi | ÖLÇÜLDÜ (emülasyon ve Node) | TR-008 |
+| REQ-A10 Eksik gerçek cihaz ve ağ testleri kayıtlı | GEÇTİ | KNOWN_ISSUES KI-0001, KI-0002, KI-0004 |
+
+## Test özeti (son koşu, TR-009)
+`npm ci` temiz · lint 0 · typecheck 0 · Vitest 12 dosya / 86 test geçti · build başarılı · UI e2e 21/21 PASS · perf e2e 5 senaryo · Node benchmark 7 ölçüm.
+Başarısız test: yok. Koşulmayan: gerçek Android, gerçek ağ, Safari/Firefox.
+
+## Blokajlar
+- Gerçek Android cihaz bu ortamda yok. F0-06 ve F0-09'un kalan kısmı cihaz erişimi gerektiriyor (BLOKE değil, BEKLİYOR: cihazla yapılacak).
+
+## Açık riskler ve eksikler (ayrıntı: KNOWN_ISSUES)
+KI-0001 gerçek Android yok · KI-0002 gerçek ağ yok · KI-0003 yaklaşık fizik · KI-0004 motorlar arası determinizm doğrulanmadı · KI-0005 çarpma defteri büyüyor · KI-0006 ıskalayan meteorlar siliniyor · KI-0007 snapshot boyutu ve maliyeti · KI-0008 UI host/istemci sınırını kullanmıyor · KI-0009 yerelleştirme yok · KI-0010 geniş faz yok · KI-0011 hash/kayıt maliyeti · KI-0012 emülasyonda yüksek DPR'de düşük FPS · KI-0013 zamanlayıcı çözünürlüğü.
+
+## Bekleyen kararlar
+Diplomasi (F6-05..08) ve ekoloji (F4-08..11) ayrıntıları onay bekliyor. YZ mimarisi, çok oyunculu protokolün son hali, performans hedefleri, oyun öncesi yapılandırmanın son hali, tick/hız ölçeği (DEC-0006) ve Ay'a iniş süresi (60–90 dk) oyun testiyle belirlenecek.
+
+## Sonraki görev
+FOUNDATION.0'da durulur (REQ-F13). Önerilen sonraki adımlar (yeni talimat gerekir):
+1. F0-06/F0-09'u kapatmak için gerçek Android cihazda `npm run preview` (veya statik barındırma) ile dokunmatik ve yatay arayüz testi ve FPS ölçümü.
+2. Kullanıcının bir sonraki paketi (F1 yaşayan sistem) onaylaması. Diplomasi ve ekoloji onayları.

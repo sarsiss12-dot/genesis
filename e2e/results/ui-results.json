@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-20T11:58:01.209Z",
+  "when": "2026-12-20T12:03:31.438Z",
   "chromium": "158.0.8127.88",
   "results": [
     {
@@ -20,7 +20,7 @@
     {
       "name": "desktop: 10x speed advances ~100 ticks/s",
       "ok": true,
-      "detail": "102 ticks in ~1 s"
+      "detail": "100 ticks in ~1 s"
     },
     {
       "name": "desktop: wheel zooms in",

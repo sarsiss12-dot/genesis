@@ -35,3 +35,6 @@ Yetkili host + izleyiciye göre filtrelenmiş snapshot. Lockstep (yalnızca komu
 
 ## DEC-0009 · 2026-12-20 · KABUL — Kayıt sürümü
 Kayıt biçimi `genesis-save` v1 ile başlar. Üretimdeki migrasyon tablosu boştur. Migrasyon zinciri, testte enjekte edilen sentetik bir v1→v2 migrasyonuyla doğrulanır (gerçek eski kayıt yoktur).
+
+## DEC-0010 · 2026-12-20 · KABUL — Renderer kararı ölçüme göre şimdilik Canvas 2D'de kalıyor
+TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılmış emülasyonda ~3 ms. FPS kaybı, GPU'suz (SwiftShader) headless ortamdaki rasterleştirmeden kaynaklanıyor (DPR 1'de ~55–58 FPS). Bu veriler WebGL'e geçişi gerektirmiyor. Gerçek Android ölçümü (F10-04) düşük FPS gösterirse önce uyarlanabilir çözünürlük, sonra WebGL değerlendirilecek.

@@ -18,6 +18,7 @@ Tek yıldız sisteminde geçen, Android öncelikli ve yatay ekranda çalışan b
 | `npm run build` | Üretim build'i (`dist/`) ve service worker önbellek damgası |
 | `npm run preview` | Build çıktısını http://localhost:4173 adresinde sunar |
 | `npm run verify` | lint + typecheck + test + build |
+| `npm run bench` | Node simülasyon benchmark'ı; sonuçları `bench/results.json` dosyasına yazar |
 | `npm run e2e` | Önce `npm run build` gerekir. Build'i sunar; dokunmatik/yatay arayüz emülasyonunu ve performans ölçümünü Playwright ile koşar; sonuçları `e2e/results/` altına yazar. Yalnızca biri için: `node e2e/run.mjs ui` veya `node e2e/run.mjs perf` |
 
 ## Dizinler

@@ -1,0 +1,342 @@
+{
+  "env": {
+    "when": "2026-12-20T12:04:33.803Z",
+    "chromium": "158.0.8127.88",
+    "headless": true,
+    "host": {
+      "platform": "linux",
+      "release": "6.18.44-fc-v3140",
+      "cpus": 4,
+      "cpuModel": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+      "memGB": 16
+    },
+    "node": "v22.23.5"
+  },
+  "runs": [
+    {
+      "scenario": "desktop-1x",
+      "cpuThrottle": 1,
+      "seconds": 10,
+      "report": {
+        "fps": 60.00300015000751,
+        "frameMs": {
+          "n": 600,
+          "mean": 16.66583333333333,
+          "p50": 16.699999999999818,
+          "p95": 16.700000000000728,
+          "p99": 16.800000000000182,
+          "max": 16.80000000000109
+        },
+        "renderMs": {
+          "n": 600,
+          "mean": 0.6973333333285215,
+          "p50": 0.6999999997206032,
+          "p95": 1,
+          "p99": 1.3000000002793968,
+          "max": 1.8000000002793968
+        },
+        "tickMs": {
+          "n": 100,
+          "mean": 0.013999999999068678,
+          "p50": 0,
+          "p95": 0.10000000009313226,
+          "p99": 0.10000000009313226,
+          "max": 0.10000000009313226
+        },
+        "ticksPerFrame": {
+          "n": 600,
+          "mean": 0.16666666666666666,
+          "p50": 0,
+          "p95": 1,
+          "p99": 1,
+          "max": 1
+        }
+      },
+      "workload": {
+        "bodies": 18,
+        "sectors": 432,
+        "units": 7,
+        "meteors": 0,
+        "impacts": 0,
+        "tick": 123,
+        "speed": 1,
+        "zoom": 21.6,
+        "viewport": {
+          "w": 1280,
+          "h": 720,
+          "dpr": 1
+        },
+        "render": {
+          "bodiesDrawn": 4,
+          "sectorsDrawn": 160,
+          "buildingGroups": 40,
+          "unitsDrawn": 7,
+          "meteorsDrawn": 0
+        }
+      },
+      "dropped": 0,
+      "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.88 Safari/537.36",
+      "cores": 4
+    },
+    {
+      "scenario": "desktop-10x-meteors",
+      "cpuThrottle": 1,
+      "seconds": 10,
+      "report": {
+        "fps": 60.00219641983567,
+        "frameMs": {
+          "n": 601,
+          "mean": 16.666056572379368,
+          "p50": 16.699999999999818,
+          "p95": 16.799999999999272,
+          "p99": 16.800000000000182,
+          "max": 16.80000000000109
+        },
+        "renderMs": {
+          "n": 601,
+          "mean": 0.8038269550618584,
+          "p50": 0.7000000001862645,
+          "p95": 1.2999999998137355,
+          "p99": 2,
+          "max": 3.8999999999068677
+        },
+        "tickMs": {
+          "n": 1002,
+          "mean": 0.08213572854969925,
+          "p50": 0.10000000009313226,
+          "p95": 0.20000000018626451,
+          "p99": 0.2999999998137355,
+          "max": 2.2000000001862645
+        },
+        "ticksPerFrame": {
+          "n": 601,
+          "mean": 1.6672212978369385,
+          "p50": 2,
+          "p95": 2,
+          "p99": 2,
+          "max": 2
+        }
+      },
+      "workload": {
+        "bodies": 18,
+        "sectors": 432,
+        "units": 7,
+        "meteors": 106,
+        "impacts": 49,
+        "tick": 1206,
+        "speed": 10,
+        "zoom": 21.6,
+        "viewport": {
+          "w": 1280,
+          "h": 720,
+          "dpr": 1
+        },
+        "render": {
+          "bodiesDrawn": 2,
+          "sectorsDrawn": 96,
+          "buildingGroups": 40,
+          "unitsDrawn": 7,
+          "meteorsDrawn": 10
+        }
+      },
+      "dropped": 0,
+      "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.88 Safari/537.36",
+      "cores": 4
+    },
+    {
+      "scenario": "mobile-emu-1x-cpu4",
+      "cpuThrottle": 4,
+      "seconds": 10,
+      "report": {
+        "fps": 25.901036041441674,
+        "frameMs": {
+          "n": 259,
+          "mean": 38.608494208494186,
+          "p50": 33.399999999999636,
+          "p95": 50.099999999999454,
+          "p99": 66.69999999999891,
+          "max": 66.70000000000073
+        },
+        "renderMs": {
+          "n": 259,
+          "mean": 2.9737451737297116,
+          "p50": 2.8000000002793968,
+          "p95": 4.699999999720603,
+          "p99": 6,
+          "max": 6.599999999627471
+        },
+        "tickMs": {
+          "n": 100,
+          "mean": 0.08699999999254943,
+          "p50": 0,
+          "p95": 0.6999999997206032,
+          "p99": 0.8999999999068677,
+          "max": 0.8999999999068677
+        },
+        "ticksPerFrame": {
+          "n": 259,
+          "mean": 0.3861003861003861,
+          "p50": 0,
+          "p95": 1,
+          "p99": 1,
+          "max": 1
+        }
+      },
+      "workload": {
+        "bodies": 18,
+        "sectors": 432,
+        "units": 7,
+        "meteors": 0,
+        "impacts": 0,
+        "tick": 122,
+        "speed": 1,
+        "zoom": 10.8,
+        "viewport": {
+          "w": 863,
+          "h": 360,
+          "dpr": 2.625
+        },
+        "render": {
+          "bodiesDrawn": 4,
+          "sectorsDrawn": 160,
+          "buildingGroups": 40,
+          "unitsDrawn": 7,
+          "meteorsDrawn": 0
+        }
+      },
+      "dropped": 0,
+      "ua": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.8010.12 Mobile Safari/537.36",
+      "cores": 4
+    },
+    {
+      "scenario": "mobile-emu-10x-meteors-cpu4",
+      "cpuThrottle": 4,
+      "seconds": 10,
+      "report": {
+        "fps": 27.96131189301067,
+        "frameMs": {
+          "n": 281,
+          "mean": 35.763701067615656,
+          "p50": 33.30000000000109,
+          "p95": 50.099999999999454,
+          "p99": 66.70000000000027,
+          "max": 66.70000000000073
+        },
+        "renderMs": {
+          "n": 281,
+          "mean": 3.085409252678982,
+          "p50": 2.8999999999068677,
+          "p95": 4.7000000001862645,
+          "p99": 5.899999999906868,
+          "max": 7.5
+        },
+        "tickMs": {
+          "n": 1005,
+          "mean": 0.2706467661719343,
+          "p50": 0.10000000009313226,
+          "p95": 1,
+          "p99": 1.8999999999068677,
+          "max": 2.6000000000931323
+        },
+        "ticksPerFrame": {
+          "n": 281,
+          "mean": 3.5765124555160144,
+          "p50": 3,
+          "p95": 5,
+          "p99": 7,
+          "max": 7
+        }
+      },
+      "workload": {
+        "bodies": 18,
+        "sectors": 432,
+        "units": 7,
+        "meteors": 106,
+        "impacts": 51,
+        "tick": 1234,
+        "speed": 10,
+        "zoom": 10.8,
+        "viewport": {
+          "w": 863,
+          "h": 360,
+          "dpr": 2.625
+        },
+        "render": {
+          "bodiesDrawn": 2,
+          "sectorsDrawn": 96,
+          "buildingGroups": 40,
+          "unitsDrawn": 7,
+          "meteorsDrawn": 13
+        }
+      },
+      "dropped": 0,
+      "ua": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.8010.12 Mobile Safari/537.36",
+      "cores": 4
+    },
+    {
+      "scenario": "mobile-emu-1x-cpu4-dpr1",
+      "cpuThrottle": 4,
+      "seconds": 10,
+      "report": {
+        "fps": 54.90274513725695,
+        "frameMs": {
+          "n": 549,
+          "mean": 18.21402550091072,
+          "p50": 16.699999999999818,
+          "p95": 33.30000000000018,
+          "p99": 33.40000000000009,
+          "max": 33.5
+        },
+        "renderMs": {
+          "n": 549,
+          "mean": 3.064845173038671,
+          "p50": 2.7999999998137355,
+          "p95": 5,
+          "p99": 6.099999999627471,
+          "max": 10.699999999720603
+        },
+        "tickMs": {
+          "n": 100,
+          "mean": 0.08700000000651925,
+          "p50": 0,
+          "p95": 0.6000000000931323,
+          "p99": 1.1999999997206032,
+          "max": 1.1999999997206032
+        },
+        "ticksPerFrame": {
+          "n": 549,
+          "mean": 0.18214936247723132,
+          "p50": 0,
+          "p95": 1,
+          "p99": 1,
+          "max": 1
+        }
+      },
+      "workload": {
+        "bodies": 18,
+        "sectors": 432,
+        "units": 7,
+        "meteors": 0,
+        "impacts": 0,
+        "tick": 123,
+        "speed": 1,
+        "zoom": 10.8,
+        "viewport": {
+          "w": 863,
+          "h": 360,
+          "dpr": 1
+        },
+        "render": {
+          "bodiesDrawn": 4,
+          "sectorsDrawn": 160,
+          "buildingGroups": 40,
+          "unitsDrawn": 7,
+          "meteorsDrawn": 0
+        }
+      },
+      "dropped": 0,
+      "ua": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.8010.12 Mobile Safari/537.36",
+      "cores": 4
+    }
+  ]
+}

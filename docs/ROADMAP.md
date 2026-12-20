@@ -57,7 +57,7 @@ Aktif paket: **FOUNDATION.0 (F0)**. F1–F10 yeni talimat olmadan uygulanmaz (RE
 - Kabul: Canvas 2D; küresel görünümlü dönen gezegenler; sembolik gruplanmış binalar; hareket eden birimler; kaydırma, iki parmakla yakınlaştırma, uzun basma ile ayrıntı; yatay arayüz; duraklatma/hız denetimleri; kameranın simülasyonu etkilemediği test edilir; dokunmatik ve yatay arayüz emülasyonla test edilir.
 - Kanıt: TR-007. Kod: `src/app/{render,scale,camera,gestures,pick,game,clock,perf}.ts`. Birim testleri: `tests/camera.test.ts`. E2E: `e2e/ui.e2e.mjs` (21/21 PASS, masaüstü ve Pixel 7 emülasyonu). Ekran görüntüleri `e2e/results/*.png` altında üretiliyor (depoya eklenmiyor).
 - Kalan (bu yüzden KISMEN): (1) Dokunmatik ve yatay arayüz yalnızca masaüstü Chromium emülasyonunda doğrulandı; gerçek Android cihazda doğrulanmadı (KI-0001, F10-04). (2) Tarayıcı UI'ı yerel `Session` kullanıyor; `Host`/`Client` sınırına bağlı değil (KI-0008). (3) Gezegen "küresel görünümü" gradyan ve terminatör gölgesiyle yapılan bir kutupsal disk çizimidir; görsel kalite oyun testinde değerlendirilmedi.
-- Commit: F0-06 commit'i (SHA, STATUS'ta)
+- Commit: e6e47d0
 
 ### F0-07 — Meteor çarpışma prototipi
 - Bağımlılık: F0-05
@@ -77,11 +77,11 @@ Aktif paket: **FOUNDATION.0 (F0)**. F1–F10 yeni talimat olmadan uygulanmaz (RE
 
 ### F0-09 — Performans ölçümü ve masaüstü/mobil emülasyon testleri
 - Bağımlılık: F0-06
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: Kare süresi, FPS ve tick süresi ölçülür; ortam ve iş yüküyle birlikte TEST_REPORT'a yazılır; masaüstü ve mobil emülasyon koşulur; gerçek Android ölçümü yapılmadıysa BEKLİYOR olarak kaydedilir.
-- Kanıt: —
-- Kalan: Gerçek Android cihaz ölçümü (F10-04).
-- Commit: —
+- Kanıt: TR-008. Ölçüm kodu: `src/app/perf.ts` (kayan istatistikler; uygulamada ⏱ paneli), `e2e/perf.e2e.mjs` (5 senaryo), `bench/sim.bench.ts` (Node). Ham sonuçlar: `e2e/results/perf-results.json`, `bench/results.json`.
+- Kalan (bu yüzden KISMEN): Gerçek Android cihaz ölçümü yapılmadı ve **BEKLİYOR** (KI-0001, F10-04). Emülasyonda DPR 2'de düşük FPS ölçüldü (KI-0012). Geniş faz eksikliği büyük sistemlerde tick maliyetini artırıyor (KI-0010).
+- Commit: F0-09 commit'i (SHA, STATUS'ta)
 
 ---
 

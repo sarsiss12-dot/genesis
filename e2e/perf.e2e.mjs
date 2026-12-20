@@ -9,6 +9,8 @@ const SCENARIOS = [
   { name: 'desktop-10x-meteors', ctx: { viewport: { width: 1280, height: 720 } }, query: 'seed=perf&speed=10&meteors=200', cpu: 1 },
   { name: 'mobile-emu-1x-cpu4', ctx: devices['Pixel 7 landscape'], query: 'seed=perf&speed=1&meteors=2', cpu: 4 },
   { name: 'mobile-emu-10x-meteors-cpu4', ctx: devices['Pixel 7 landscape'], query: 'seed=perf&speed=10&meteors=200', cpu: 4 },
+  // Diagnostic: same emulated phone at DPR 1 to separate rasterisation cost from JS cost.
+  { name: 'mobile-emu-1x-cpu4-dpr1', ctx: { ...devices['Pixel 7 landscape'], deviceScaleFactor: 1 }, query: 'seed=perf&speed=1&meteors=2', cpu: 4 },
 ];
 
 export async function runPerf(baseUrl, outDir, seconds = 10) {

@@ -51,3 +51,37 @@ Kural: Yalnızca gerçekten koşulmuş testler ve gerçekten ölçülmüş değe
 - E2E kontrolleri: masaüstü 1280×720 (yatay arayüzde döndürme katmanı gizli, duraklatma tick'i durduruyor, 10× hızda ~100 tick/sn, tekerlekle yakınlaştırma, sağ tıkla sektör ayrıntısı, demo meteoru çarpıyor, UI üzerinden kaydet/yükle tick'i ve krateri geri getiriyor, service worker kaydoluyor, çevrimdışı yeniden yükleme çalışıyor, sayfa hatası yok); `Pixel 7 landscape` emülasyonu, CDP dokunma olaylarıyla (tek parmakla kaydırma, iki parmakla yakınlaştırma (×3,00), 750 ms uzun basmada ayrıntı paneli, kısa dokunmada panel açılmıyor, dokunma hedefleri ≥40 px, yüksek DPR'de tuval her karede tamamen temizleniyor, sayfa hatası yok); `Pixel 7` dikey konumda "cihazı döndürün" katmanı gösteriliyor.
 - Bulunan ve düzeltilen hata: DPR > 1 olduğunda arka plan yalnızca tuvalin sol üst kısmını temizliyordu (önceki karelerin izleri kalıyordu). Regresyon kontrolünün, hata geri eklendiğinde FAIL verdiği doğrulandı.
 - Sınır: Dokunma olayları masaüstü Chromium'da CDP ile **emüle** edildi; gerçek Android cihaz/tarayıcı testi KOŞULMADI (KI-0001).
+
+### TR-008 · 2026-12-20 · F0-09 · ÖLÇÜLDÜ (emülasyon + Node)
+**Tarayıcı ölçümü** — Komut: `npm run build && node e2e/run.mjs perf` (her senaryoda 2 sn ısınma ve ardından 10 sn ölçüm). Sonuç dosyası: `e2e/results/perf-results.json`.
+Ortam: Chromium 158.0.8127.88 headless; GPU yok: WebGL renderer "ANGLE (Vulkan, SwiftShader Device (Subzero))" yazılımsal sürücü olarak raporlandı, konteyner 4 vCPU Intel(R) Xeon(R) Processor @ 2.30GHz, 16 GB, Linux 6.18.44-fc-v3140, Node v22.23.5. Mobil senaryolar Playwright `Pixel 7 landscape` cihaz emülasyonu ve CDP `Emulation.setCPUThrottlingRate` ile koşuldu. **Gerçek cihaz değildir.**
+Kare süresi = ardışık rAF zaman damgaları arası; çizim = `render()` JS süresi (rasterleştirme hariç); tick = `session.tick()` süresi. Tarayıcıda `performance.now()` çözünürlüğü 0,1 ms olduğundan tick p95 değerleri kuantize.
+
+| Senaryo | CPU yavaşlatma | Görünüm @DPR | FPS | Kare ort / p95 / maks (ms) | Çizim ort / p95 (ms) | Tick ort / p95 (ms) | Hız | İş yükü (ölçüm sonu) |
+|---|---|---|---|---|---|---|---|---|
+| desktop-1x | 1× | 1280×720 @1 | 60.0 | 16.67 / 16.70 / 16.8 | 0.70 / 1.00 | 0.014 / 0.100 (n=100) | 1× | 18 gövde, 432 sektör, 7 birim, 0 meteor, 0 çarpma |
+| desktop-10x-meteors | 1× | 1280×720 @1 | 60.0 | 16.67 / 16.80 / 16.8 | 0.80 / 1.30 | 0.082 / 0.200 (n=1002) | 10× | 18 gövde, 432 sektör, 7 birim, 106 meteor, 49 çarpma |
+| mobile-emu-1x-cpu4 | 4× | 863×360 @2.625 | 25.9 | 38.61 / 50.10 / 66.7 | 2.97 / 4.70 | 0.087 / 0.700 (n=100) | 1× | 18 gövde, 432 sektör, 7 birim, 0 meteor, 0 çarpma |
+| mobile-emu-10x-meteors-cpu4 | 4× | 863×360 @2.625 | 28.0 | 35.76 / 50.10 / 66.7 | 3.09 / 4.70 | 0.271 / 1.000 (n=1005) | 10× | 18 gövde, 432 sektör, 7 birim, 106 meteor, 51 çarpma |
+| mobile-emu-1x-cpu4-dpr1 | 4× | 863×360 @1 | 54.9 | 18.21 / 33.30 / 33.5 | 3.06 / 5.00 | 0.087 / 0.600 (n=100) | 1× | 18 gövde, 432 sektör, 7 birim, 0 meteor, 0 çarpma |
+
+Yorum: Masaüstünde FPS, rAF tavanında (60). Emüle edilen telefonda (CPU 4× yavaş) DPR 2'de ~25–31 FPS, aynı senaryoda DPR 1'de ~55–58 FPS ölçüldü; JS çizim süresi ise ikisinde de ~3 ms. Darboğaz, GPU'suz headless ortamda yüksek çözünürlüklü tuvalin yazılımsal rasterleştirilmesi; gerçek bir telefonda GPU hızlandırması olacağı için bu değerler gerçek cihazı **temsil etmez**. Tablo, aynı komutun üç koşusundan sonuncusudur (`e2e/results/perf-results.json` ile aynı). Mobil DPR 2 / DPR 1 FPS değerleri koşu 1'de 25,1 ve 25,4 / —, koşu 2'de 26,6 ve 30,9 / 57,7, koşu 3'te 25,9 ve 28,0 / 54,9 oldu. Koşular arası oynama ±%10–20 civarında.
+
+**Node simülasyon benchmark'ı** — Komut: `npm run bench` (30 parti, medyan ve p95). Sonuç dosyası: `bench/results.json`. Ortam: Node v22.23.5, 4 vCPU Intel(R) Xeon(R) Processor @ 2.30GHz.
+
+| Ölçüm | Medyan (ms) | p95 (ms) | İş yükü (ölçüm başı) |
+|---|---|---|---|
+| tick: default system, 2 meteors/day | 0.0055 | 0.0084 | 21 gövde, 528 sektör, 0 meteor, 1 çarpma kaydı |
+| tick: default system, 200 meteors/day | 0.2167 | 0.2373 | 21 gövde, 528 sektör, 241 meteor, 153 çarpma kaydı |
+| tick: max system (10 planets, <=6 moons, 200 asteroids, 256 sectors), 200 meteors/day | 2.2534 | 2.6477 | 241 gövde, 3968 sektör, 205 meteor, 147 çarpma kaydı |
+| canonical state hash (default, 200/day) | 9.9331 | 14.8571 | 21 gövde, 528 sektör, 250 meteor, 343 çarpma kaydı |
+| createSave + loadSave (default, 200/day) | 38.1010 | 41.0156 | 21 gövde, 528 sektör, 250 meteor, 343 çarpma kaydı |
+| viewer snapshot project + hash (default, 200/day) | 11.8338 | 12.8309 | 21 gövde, 528 sektör, 250 meteor, 343 çarpma kaydı |
+| canonical state hash (max system) | 36.7381 | 48.4613 | 241 gövde, 3968 sektör, 195 meteor, 237 çarpma kaydı |
+
+Yorum: Varsayılan sistemde tick maliyeti ihmal edilebilir. En büyük yapılandırmada (241 gövde, ~200 uçan meteor) tick ~2,3 ms sürüyor; 10× hızda (100 tick/sn) bu, masaüstünde CPU'nun ~%23'ü eder. Neden: meteor × gövde süpürme testinde geniş faz (broad-phase) yok (KI-0010). Kanonik hash ~10 ms, kaydet+yükle ~38 ms; bu nedenle her tick'te hash alınmıyor (KI-0011).
+
+### TR-009 · 2026-12-20 · F0 son doğrulama · GEÇTİ
+- Komut: `rm -rf node_modules dist && npm ci && npm run verify && npm run e2e`
+- Sonuç: `npm ci` temiz (0 güvenlik açığı); lint 0, typecheck 0; Vitest 12 dosya / 86 test geçti; build başarılı; UI e2e 21/21 PASS; perf e2e 5 senaryo ölçüldü (TR-008 tablosu bu koşudan).
+- KOŞULMADI: gerçek Android cihaz (KI-0001), gerçek ağ (KI-0002), Safari/Firefox motorları (KI-0004).
