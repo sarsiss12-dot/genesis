@@ -395,21 +395,22 @@ function drawBody(
   }
   if (r > 10) stats.sectorsDrawn += n;
   // Spherical shading and star-relative day/night. On mid-size bodies the two
-  // gradient passes are cached as one device-pixel sprite per body and size
-  // (F1.0-05). The shading is symmetric about the light axis, so the sprite is
-  // baked once with the light along +x and drawn rotated (F2.1-08): the
-  // body-relative camera lock turns the light every frame, which previously
-  // re-baked the sprite several times a second.
+  // gradient passes are cached as one sprite per body (F1.0-05), drawn
+  // axis-aligned. F2.1-08: the body-relative camera lock turns the screen-space
+  // light continuously, so the sprite is keyed by 3-degree steps and baked at
+  // quarter resolution (smooth gradients; 16x cheaper to re-bake). Drawing a
+  // full-size sprite rotated instead was measured slower: a rotated blit costs
+  // native raster time every frame (Pixel 7 emulation, CPU 4x).
   const px = opts.pxScale ?? 1;
   const dev = Math.round(r * px);
   if (opts.art?.bakeLighting && dev >= 48 && dev <= 512) {
-    const size = 2 * dev + 2;
-    const spr = opts.art.sprite(`light:${b.id}`, `${dev}`, size, size, (c) => shade(c, { x: 1, y: 0 }, size / 2, size / 2, dev));
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(Math.atan2(light.y, light.x));
-    ctx.drawImage(spr as unknown as CanvasImageSource, -size / 2 / px, -size / 2 / px, size / px, size / px);
-    ctx.restore();
+    const deg = 3 * Math.round((Math.atan2(light.y, light.x) * 60) / Math.PI);
+    const ql = { x: Math.cos((deg * Math.PI) / 180), y: Math.sin((deg * Math.PI) / 180) };
+    const q = dev / 4;
+    const size = Math.ceil(2 * q) + 2;
+    const spr = opts.art.sprite(`light:${b.id}`, `${dev}:${deg}`, size, size, (c) => shade(c, ql, size / 2, size / 2, q));
+    const d = (4 * size) / px;
+    ctx.drawImage(spr as unknown as CanvasImageSource, x - d / 2, y - d / 2, d, d);
   } else {
     shade(ctx, light, x, y, r);
   }
