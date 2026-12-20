@@ -1,14 +1,17 @@
 /**
- * Species model (F2.0-03): biochemistry, solvent, metabolism, habitat,
- * modular anatomy and optional passive traits, with a small number of
- * readable gameplay effects. Deterministic plain data (DEC-0021).
+ * Species model v2 (F2.1-01; v1 was F2.0-03): base chemistry, solvent,
+ * metabolism (with a diet for heterotrophs), habitat, a data-driven modular
+ * body plan with limited part counts, and optional passive traits. Every
+ * choice has a small, readable gameplay effect or is marked cosmetic.
+ * Deterministic plain data (DEC-0021, DEC-0023).
  *
  * Source of the option lists: DESIGN_ADDENDUM_01 (GEN-BIO-01..04: four
  * biochemistries, four solvents, four habitats, wings are locomotion, no
  * synthetic starting species) and DESIGN_ADDENDUM_07 (GEN-BIO-05: passive
- * traits with a point budget and incompatible pairs). The metabolism list and
- * the biochemistry x solvent table are NOT given by the design documents:
- * they are documented game assumptions (DEC-0021), marked as such in the UI.
+ * traits with a point budget and incompatible pairs). The metabolism list,
+ * the diets, the biochemistry x solvent table and every number below are NOT
+ * given by the design documents: they are documented, speculative game
+ * assumptions (DEC-0021, DEC-0023), marked as such in the UI.
  */
 
 export const BIOCHEMS = ['carbon', 'silicon', 'carbonSilicon', 'boron'] as const;
@@ -18,6 +21,9 @@ export type Solvent = (typeof SOLVENTS)[number];
 /** ASSUMPTION (DEC-0021): energy source classes; not listed in the design documents. */
 export const METABOLISMS = ['phototroph', 'chemotroph', 'heterotroph'] as const;
 export type Metabolism = (typeof METABOLISMS)[number];
+/** ASSUMPTION (DEC-0023): what a heterotroph eats; decides its food path (F2.1-06). */
+export const DIETS = ['herbivore', 'carnivore', 'omnivore'] as const;
+export type Diet = (typeof DIETS)[number];
 export const HABITATS = ['terrestrial', 'aquatic', 'amphibious', 'subterranean'] as const;
 export type Habitat = (typeof HABITATS)[number];
 
@@ -68,81 +74,286 @@ export interface Effects {
   toleranceK: number;
   /** Food need, permille of normal. */
   foodNeed: number;
+  /** Life-liquid (own solvent) need, permille of normal (F2.1-06). */
+  liquidNeed: number;
+  /** Exploration sight, permille of the base sight radius (F2.1-06). */
+  perception: number;
+  /** Excavation cost, permille, applied after buildCost. */
+  digCost: number;
 }
 
-type Partial0 = Partial<Effects>;
+export type EffectDelta = Partial<Effects>;
 
-export interface Component {
-  id: string;
+export const NEUTRAL_EFFECTS: Readonly<Effects> = { mobility: 1000, resilience: 0, buildCost: 1000, toleranceK: 0, foodNeed: 1000, liquidNeed: 1000, perception: 1000, digCost: 1000 };
+
+const EFFECT_RANGE: Record<keyof Effects, readonly [number, number]> = {
+  mobility: [600, 1500],
+  resilience: [-300, 400],
+  buildCost: [700, 1300],
+  toleranceK: [-15, 25],
+  foodNeed: [600, 1400],
+  liquidNeed: [600, 1500],
+  perception: [600, 1500],
+  digCost: [400, 1300],
+};
+
+/** A choice with a point cost and an effect; `cosmetic` marks choices with no gameplay effect. */
+export interface Choice<T extends string = string> {
+  id: T;
   label: string;
   /** Short plain-language explanation shown in the editor. */
   info: string;
   cost: number;
-  effects: Partial0;
-  /** Movement abilities granted. Wings fly; they do not change the habitat. */
-  moves?: readonly ('land' | 'liquid' | 'fly')[];
+  effects: EffectDelta;
+  cosmetic?: boolean;
 }
 
-export interface Slot {
-  id: SlotId;
+/**
+ * Base chemistry trade-offs (DEC-0023, speculative game assumption). The base
+ * element is the chemistry of the body, not a mineral stock: it is never
+ * consumed as a resource.
+ */
+export const BIOCHEM_EFFECTS: Record<Biochem, Choice<Biochem>> = {
+  carbon: { id: 'carbon', label: 'Karbon', info: 'Esnek ve çok yönlü; tüm çözücülerle çalışır. Referans değerler.', cost: 0, effects: {} },
+  silicon: {
+    id: 'silicon',
+    label: 'Silisyum',
+    info: 'Mineral plakalı, dayanıklı ve sıcağa dirençli; yavaş metabolizma: az yer, yavaş hareket eder.',
+    cost: 0,
+    effects: { resilience: 150, toleranceK: 10, mobility: -100, foodNeed: -150, liquidNeed: -100 },
+  },
+  carbonSilicon: {
+    id: 'carbonSilicon',
+    label: 'Melez',
+    info: 'Organik doku + mineral iskelet: biraz dayanıklı ve iyi inşacı, ama iki kimyayı beslemek pahalı.',
+    cost: 0,
+    effects: { resilience: 75, toleranceK: 5, buildCost: -50, foodNeed: 100 },
+  },
+  boron: {
+    id: 'boron',
+    label: 'Bor',
+    info: 'Lifli/seramik doku: sağlam ve iyi inşacı; ağır ve enerji açısından pahalı.',
+    cost: 0,
+    effects: { resilience: 100, buildCost: -100, toleranceK: 5, mobility: -50, foodNeed: 150 },
+  },
+};
+
+/**
+ * Solvent trade-offs (DEC-0023). The solvent is the life liquid: it is
+ * consumed by the population (liquidNeed) and must be supplied; it is not
+ * fuel and gives no free resource (F2.1-06).
+ */
+export const SOLVENT_EFFECTS: Record<Solvent, Choice<Solvent>> = {
+  water: { id: 'water', label: 'Su', info: 'Geniş sıvı aralığı, bol bulunur. Referans değerler.', cost: 0, effects: {} },
+  ammonia: {
+    id: 'ammonia',
+    label: 'Amonyak',
+    info: 'Akışkan ve hızlı kimya; dar sıvı aralığı ve uçucu: daha çok yaşam sıvısı gerekir.',
+    cost: 0,
+    effects: { mobility: 50, toleranceK: -5, foodNeed: -50, liquidNeed: 200 },
+  },
+  methane: {
+    id: 'methane',
+    label: 'Metan',
+    info: 'Çok soğukta yavaş kimya: az besin ve sıvı ister, ama yavaş ve kırılgandır.',
+    cost: 0,
+    effects: { mobility: -100, resilience: -50, foodNeed: -200, liquidNeed: -150 },
+  },
+  formamide: {
+    id: 'formamide',
+    label: 'Formamid',
+    info: 'Çok geniş sıcaklık aralığı; üretmesi zor: daha çok yaşam sıvısı ve pahalı yapılar.',
+    cost: 0,
+    effects: { toleranceK: 10, liquidNeed: 300, buildCost: 50 },
+  },
+};
+
+export const METABOLISM_EFFECTS: Record<Metabolism, Choice<Metabolism>> = {
+  phototroph: { id: 'phototroph', label: 'Fotosentez', info: 'Besini yıldız ışığından üretir; ışık zayıfsa üretim düşer. Yarı durağan: biraz yavaş.', cost: 0, effects: { mobility: -50 } },
+  chemotroph: { id: 'chemotroph', label: 'Kemosentez', info: 'Besini mineral ve jeotermal kimyadan üretir; kazı ucuzlar. Bitki örtüsüne bağlı değildir.', cost: 0, effects: { digCost: -100 } },
+  heterotroph: { id: 'heterotroph', label: 'Heterotrof', info: 'Başka canlılarla beslenir: beslenme biçimini seç.', cost: 0, effects: {} },
+};
+
+export const DIET_EFFECTS: Record<Diet, Choice<Diet>> = {
+  herbivore: { id: 'herbivore', label: 'Otçul', info: 'Yerli bitki örtüsünü hasat eder; örtü azalırsa besin düşer.', cost: 0, effects: { foodNeed: -50 } },
+  carnivore: { id: 'carnivore', label: 'Etçil', info: 'Yerli hayvan benzeri yaşamı avlar: hızlı ve dikkatli, ama daha çok besin ister.', cost: 0, effects: { mobility: 50, perception: 50, foodNeed: 100 } },
+  omnivore: { id: 'omnivore', label: 'Hepçil', info: 'Bitki ve av: tek kaynağa bağlı değildir. Referans değerler.', cost: 0, effects: {} },
+};
+
+// ---------------------------------------------------------------------------
+// Modular anatomy (F2.1-01): a body plan with limited, symmetric part counts.
+
+export const BODY_PLANS = ['bilateralHorizontal', 'bilateralUpright', 'radial', 'segmented'] as const;
+export type BodyPlan = (typeof BODY_PLANS)[number];
+export const SIZES = ['small', 'medium', 'large'] as const;
+export type Size = (typeof SIZES)[number];
+export const COVERINGS = ['skin', 'scales', 'shell', 'mucus', 'plates'] as const;
+export type Covering = (typeof COVERINGS)[number];
+export const HEADS = ['none', 'compact', 'elongated', 'crested'] as const;
+export type Head = (typeof HEADS)[number];
+export const SENSES = ['eyes', 'echolocation', 'chemoreception'] as const;
+export type Sense = (typeof SENSES)[number];
+export const MANIPULATORS = ['none', 'hands', 'grasping', 'mandibles'] as const;
+export type Manipulator = (typeof MANIPULATORS)[number];
+export const TAILS = ['none', 'short', 'long', 'fluke'] as const;
+export type Tail = (typeof TAILS)[number];
+/** Count slots (number of parts). */
+export const COUNT_SLOTS = ['eyes', 'arms', 'legs', 'fins', 'wings', 'tentacles'] as const;
+export type CountSlot = (typeof COUNT_SLOTS)[number];
+
+export interface Anatomy {
+  plan: BodyPlan;
+  size: Size;
+  covering: Covering;
+  /** Head / sense cluster shape. */
+  head: Head;
+  senses: Sense;
+  eyes: number;
+  manipulator: Manipulator;
+  arms: number;
+  legs: number;
+  fins: number;
+  wings: number;
+  tentacles: number;
+  /** Digging claws / mouthparts. */
+  digger: boolean;
+  tail: Tail;
+}
+
+export const ANATOMY_KEYS = ['plan', 'size', 'covering', 'head', 'senses', 'eyes', 'manipulator', 'arms', 'legs', 'fins', 'wings', 'tentacles', 'digger', 'tail'] as const;
+
+export interface PlanLimits {
   label: string;
-  options: readonly Component[];
+  info: string;
+  /** Allowed values of each count slot (bilateral plans: even counts, symmetric pairs). */
+  counts: Record<CountSlot, readonly number[]>;
+  heads: readonly Head[];
+  tails: readonly Tail[];
+  cost: number;
+  effects: EffectDelta;
 }
 
-export const SLOT_IDS = ['body', 'locomotion', 'manipulator', 'covering', 'senses'] as const;
-export type SlotId = (typeof SLOT_IDS)[number];
+/**
+ * Per-plan limits (reported in docs/reports/F2.1.md). Bilateral plans use
+ * symmetric pairs; radial plans use 3..8-fold symmetry and have no head or
+ * tail; segmented plans carry many leg pairs.
+ */
+export const PLAN_LIMITS: Record<BodyPlan, PlanLimits> = {
+  bilateralHorizontal: {
+    label: 'İki yanlı, yatay',
+    info: 'Dört ayaklı gibi yatay gövde. Referans değerler.',
+    counts: { eyes: [0, 1, 2, 4], arms: [0, 2], legs: [0, 2, 4, 6], fins: [0, 2, 4], wings: [0, 2, 4], tentacles: [0, 2, 4] },
+    heads: ['none', 'compact', 'elongated', 'crested'],
+    tails: ['none', 'short', 'long', 'fluke'],
+    cost: 0,
+    effects: {},
+  },
+  bilateralUpright: {
+    label: 'İki yanlı, dik',
+    info: 'Dik duruş: daha geniş görüş.',
+    counts: { eyes: [0, 1, 2, 4], arms: [0, 2, 4], legs: [0, 2], fins: [0, 2], wings: [0, 2], tentacles: [0, 2] },
+    heads: ['none', 'compact', 'elongated', 'crested'],
+    tails: ['none', 'short', 'long'],
+    cost: 0,
+    effects: { perception: 100 },
+  },
+  radial: {
+    label: 'Işınsal',
+    info: 'Merkezden dağılan uzuvlar: darbelere dayanıklı, yavaş. Baş ve kuyruk yok.',
+    counts: { eyes: [0, 3, 4, 5, 6, 8], arms: [0, 3, 4, 5, 6], legs: [0, 3, 4, 5, 6, 8], fins: [0, 3, 4, 5, 6], wings: [0, 3, 4], tentacles: [0, 3, 4, 5, 6, 8] },
+    heads: ['none'],
+    tails: ['none'],
+    cost: 1,
+    effects: { resilience: 100, mobility: -100 },
+  },
+  segmented: {
+    label: 'Halkalı',
+    info: 'Esnek, hızlı ve iyi kazar; daha kırılgan.',
+    counts: { eyes: [0, 1, 2, 4], arms: [0, 2], legs: [0, 2, 4, 6, 8, 10, 12], fins: [0, 2, 4, 6], wings: [0, 2, 4], tentacles: [0, 2] },
+    heads: ['none', 'compact', 'elongated', 'crested'],
+    tails: ['none', 'short', 'long', 'fluke'],
+    cost: 1,
+    effects: { mobility: 50, resilience: -50, digCost: -100 },
+  },
+};
 
-/** Modular anatomy: a few components per slot, each with limited effects (F2-01, partial). */
-export const ANATOMY: readonly Slot[] = [
-  {
-    id: 'body',
-    label: 'Gövde planı',
-    options: [
-      { id: 'bilateral', label: 'İki yanlı simetrik', info: 'Dengeli; etkisi yok.', cost: 0, effects: {} },
-      { id: 'radial', label: 'Işınsal', info: 'Darbelere dayanıklı, yavaş.', cost: 1, effects: { resilience: 100, mobility: -100 } },
-      { id: 'segmented', label: 'Halkalı', info: 'Esnek ve hızlı, daha kırılgan.', cost: 1, effects: { mobility: 100, resilience: -50 } },
-    ],
-  },
-  {
-    id: 'locomotion',
-    label: 'Hareket',
-    options: [
-      { id: 'legs', label: 'Bacaklar', info: 'Karada yürür.', cost: 0, effects: {}, moves: ['land'] },
-      { id: 'fins', label: 'Yüzgeçler', info: 'Sıvıda yüzer; karada hareket edemez.', cost: 0, effects: {}, moves: ['liquid'] },
-      { id: 'tentacles', label: 'Dokunaçlar', info: 'Hem karada hem sıvıda, ama yavaş.', cost: 1, effects: { mobility: -100 }, moves: ['land', 'liquid'] },
-      { id: 'wings', label: 'Kanatlar', info: 'Uçar: atmosferli dünyada sıvı ve engelleri aşar. Yaşam alanını değiştirmez.', cost: 2, effects: { mobility: 100 }, moves: ['land', 'fly'] },
-      { id: 'burrowing', label: 'Kazıcı pençeler', info: 'Karada yürür; kazı ucuzlar.', cost: 1, effects: { buildCost: -50 }, moves: ['land'] },
-    ],
-  },
-  {
-    id: 'manipulator',
-    label: 'Tutucu uzuv',
-    options: [
-      { id: 'hands', label: 'Eller', info: 'İnce iş; etkisi yok.', cost: 0, effects: {} },
-      { id: 'grasping', label: 'Kavrayıcı dokunaçlar', info: 'Güçlü kavrama; inşa ucuzlar.', cost: 1, effects: { buildCost: -100 } },
-      { id: 'mandibles', label: 'Çeneler', info: 'Kaba iş; inşa pahalılaşır.', cost: -1, effects: { buildCost: 100 } },
-    ],
-  },
-  {
-    id: 'covering',
-    label: 'Örtü',
-    options: [
-      { id: 'skin', label: 'Deri', info: 'Etkisi yok.', cost: 0, effects: {} },
-      { id: 'scales', label: 'Pullar', info: 'Sıcaklığa biraz daha dayanıklı.', cost: 1, effects: { toleranceK: 5 } },
-      { id: 'shell', label: 'Kabuk', info: 'Darbelere dayanıklı, yavaş.', cost: 1, effects: { resilience: 150, mobility: -100 } },
-      { id: 'mucus', label: 'Mukus zar', info: 'Hafif; sıcaklık toleransı dar.', cost: -1, effects: { toleranceK: -5 } },
-    ],
-  },
-  {
-    id: 'senses',
-    label: 'Duyular',
-    options: [
-      { id: 'eyes', label: 'Gözler', info: 'Etkisi yok.', cost: 0, effects: {} },
-      { id: 'echolocation', label: 'Ekolokasyon', info: 'Karanlıkta ve sıvıda yön bulur; biraz daha hızlı.', cost: 1, effects: { mobility: 50 } },
-      { id: 'chemoreception', label: 'Kimyasal algı', info: 'Besini kolay bulur; besin ihtiyacı azalır.', cost: 1, effects: { foodNeed: -100 } },
-    ],
-  },
+export const SIZE_CHOICES: readonly Choice<Size>[] = [
+  { id: 'small', label: 'Küçük', info: 'Hızlı ve az yer; kırılgan.', cost: 0, effects: { mobility: 50, resilience: -100, foodNeed: -150 } },
+  { id: 'medium', label: 'Orta', info: 'Referans değerler.', cost: 0, effects: {} },
+  { id: 'large', label: 'Büyük', info: 'Dayanıklı; yavaş, çok yer ve kanatla uçamaz.', cost: 1, effects: { mobility: -50, resilience: 150, foodNeed: 200 } },
 ];
+export const COVERING_CHOICES: readonly Choice<Covering>[] = [
+  { id: 'skin', label: 'Deri', info: 'Etkisi yok.', cost: 0, effects: {} },
+  { id: 'scales', label: 'Pullar', info: 'Sıcaklığa biraz daha dayanıklı (±5 K).', cost: 1, effects: { toleranceK: 5 } },
+  { id: 'shell', label: 'Kabuk', info: 'Darbelere dayanıklı, yavaş.', cost: 1, effects: { resilience: 150, mobility: -100 } },
+  { id: 'mucus', label: 'Mukus zar', info: 'Hafif; sıcaklık toleransı dar (−5 K).', cost: -1, effects: { toleranceK: -5 } },
+  { id: 'plates', label: 'Plakalar', info: 'Sert plakalar: dayanıklı, ısıya dirençli, biraz yavaş.', cost: 1, effects: { resilience: 100, toleranceK: 5, mobility: -50 } },
+];
+export const HEAD_CHOICES: readonly Choice<Head>[] = [
+  { id: 'none', label: 'Başsız', info: 'Duyular gövdeye dağılmış: görüş dar.', cost: 0, effects: { perception: -150 } },
+  { id: 'compact', label: 'Kompakt', info: 'Referans değerler.', cost: 0, effects: {} },
+  { id: 'elongated', label: 'Uzun', info: 'Yüksekte duyu kümesi: biraz daha geniş görüş.', cost: 0, effects: { perception: 50 } },
+  { id: 'crested', label: 'İbikli', info: 'Yalnızca görünüş.', cost: 0, effects: {}, cosmetic: true },
+];
+export const SENSE_CHOICES: readonly Choice<Sense>[] = [
+  { id: 'eyes', label: 'Görme', info: 'Referans değerler; göz gerekir.', cost: 0, effects: {} },
+  { id: 'echolocation', label: 'Ekolokasyon', info: 'Karanlıkta ve sıvıda yön bulur: daha hızlı ve geniş algı.', cost: 1, effects: { mobility: 50, perception: 100 } },
+  { id: 'chemoreception', label: 'Kimyasal algı', info: 'Besini kolay bulur: besin ihtiyacı azalır.', cost: 1, effects: { foodNeed: -100, perception: 50 } },
+];
+export const MANIPULATOR_CHOICES: readonly Choice<Manipulator>[] = [
+  { id: 'none', label: 'Yok', info: 'Tutucu uzuv yok: inşa çok pahalı.', cost: -1, effects: { buildCost: 150 } },
+  { id: 'hands', label: 'Eller', info: 'İnce iş; kol gerekir. Referans değerler.', cost: 0, effects: {} },
+  { id: 'grasping', label: 'Kavrayıcı', info: 'Güçlü kavrama (kol veya dokunaç): inşa ucuzlar.', cost: 1, effects: { buildCost: -100 } },
+  { id: 'mandibles', label: 'Çeneler', info: 'Kaba iş: inşa pahalılaşır.', cost: -1, effects: { buildCost: 100 } },
+];
+export const TAIL_CHOICES: readonly Choice<Tail>[] = [
+  { id: 'none', label: 'Yok', info: 'Etkisi yok.', cost: 0, effects: {} },
+  { id: 'short', label: 'Kısa', info: 'Yalnızca görünüş.', cost: 0, effects: {}, cosmetic: true },
+  { id: 'long', label: 'Uzun', info: 'Yalnızca görünüş (denge animasyonu).', cost: 0, effects: {}, cosmetic: true },
+  { id: 'fluke', label: 'Yüzgeçli kuyruk', info: 'Sıvıda yüzmeyi sağlar.', cost: 0, effects: {} },
+];
+
+export const COUNT_LABEL: Record<CountSlot, string> = { eyes: 'Göz', arms: 'Kol', legs: 'Bacak', fins: 'Yüzgeç', wings: 'Kanat', tentacles: 'Dokunaç' };
+
+/**
+ * Count effects, deliberately capped so that more limbs never stack stats
+ * (no limb-count exploit): only thresholds matter, the rest is cosmetic.
+ */
+export function countEffects(a: Anatomy): { cost: number; effects: EffectDelta; notes: string[] } {
+  const effects: EffectDelta = {};
+  const notes: string[] = [];
+  let cost = 0;
+  const add = (k: keyof Effects, v: number) => (effects[k] = (effects[k] ?? 0) + v);
+  if (a.legs >= 6) {
+    cost += 1;
+    add('mobility', 50);
+    notes.push('6+ bacak: +%5 hız (daha fazlası yalnızca görünüş)');
+  }
+  if (a.wings >= 2) {
+    cost += 2;
+    add('mobility', 100);
+    notes.push(a.wings > 2 ? 'kanat: uçuş, +%10 hız (2’den fazlası yalnızca görünüş)' : 'kanat: uçuş, +%10 hız');
+  }
+  if (a.tentacles >= 2) {
+    cost += 1;
+    if (a.legs === 0) {
+      add('mobility', -100);
+      notes.push('yalnızca dokunaçla sürünme: −%10 hız');
+    }
+  }
+  if (a.eyes >= 4) {
+    cost += 1;
+    add('perception', 50);
+    notes.push('4+ göz: +%5 algı (daha fazlası yalnızca görünüş)');
+  }
+  if (a.digger) {
+    cost += 1;
+    add('digCost', -300);
+    notes.push('kazıcı: kazı %30 ucuz');
+  }
+  if (a.fins > 2) notes.push('2’den fazla yüzgeç yalnızca görünüş');
+  return { cost, effects, notes };
+}
 
 export interface Trait {
   id: string;
@@ -150,7 +361,7 @@ export interface Trait {
   info: string;
   /** Points: positive traits cost points, negative traits give points (GEN-BIO-05). */
   cost: number;
-  effects: Partial0;
+  effects: EffectDelta;
 }
 
 /** Optional passive traits, separate from anatomy and biochemistry (GEN-BIO-05). */
@@ -184,8 +395,10 @@ export interface SpeciesDesign {
   biochem: Biochem;
   solvent: Solvent;
   metabolism: Metabolism;
+  /** Heterotrophs only (null otherwise). */
+  diet: Diet | null;
   habitat: Habitat;
-  anatomy: Record<SlotId, string>;
+  anatomy: Anatomy;
   traits: string[];
   /** Balanced point system on (default) or off (F2-04). */
   pointBudget: boolean;
@@ -193,60 +406,98 @@ export interface SpeciesDesign {
   fantasy: false;
 }
 
-/** Neutral default: every effect at its base value (used for worlds made before F2.0). */
+export const DESIGN_KEYS = ['name', 'color', 'biochem', 'solvent', 'metabolism', 'diet', 'habitat', 'anatomy', 'traits', 'pointBudget', 'fantasy'] as const;
+
+/** Neutral default: every effect at its base value (used for classic worlds and worlds made before F2.0). */
 export const DEFAULT_SPECIES: SpeciesDesign = {
   name: 'Yerliler',
   color: '#4fc3f7',
   biochem: 'carbon',
   solvent: 'water',
   metabolism: 'heterotroph',
+  diet: 'omnivore',
   habitat: 'terrestrial',
-  anatomy: { body: 'bilateral', locomotion: 'legs', manipulator: 'hands', covering: 'skin', senses: 'eyes' },
+  anatomy: { plan: 'bilateralHorizontal', size: 'medium', covering: 'skin', head: 'compact', senses: 'eyes', eyes: 2, manipulator: 'hands', arms: 2, legs: 4, fins: 0, wings: 0, tentacles: 0, digger: false, tail: 'short' },
   traits: [],
   pointBudget: true,
   fantasy: false,
 };
 
-export function component(slot: SlotId, id: string): Component | undefined {
-  return ANATOMY.find((s) => s.id === slot)?.options.find((o) => o.id === id);
-}
+const find = <T extends string>(list: readonly Choice<T>[], id: T): Choice<T> | undefined => list.find((c) => c.id === id);
 
 export function trait(id: string): Trait | undefined {
   return TRAITS.find((t) => t.id === id);
 }
 
-/** Points spent (anatomy + traits). */
+export interface EffectSource {
+  source: string;
+  cost: number;
+  effects: EffectDelta;
+}
+
+/** Every source of points and effects, for the editor's breakdown and the report. Call on validated designs. */
+export function effectSources(d: SpeciesDesign): EffectSource[] {
+  const a = d.anatomy;
+  const out: EffectSource[] = [];
+  const push = (source: string, c: { cost: number; effects: EffectDelta } | undefined) => {
+    if (c) out.push({ source, cost: c.cost, effects: c.effects });
+  };
+  push(`baz: ${BIOCHEM_LABEL[d.biochem]}`, BIOCHEM_EFFECTS[d.biochem]);
+  push(`çözücü: ${SOLVENT_LABEL[d.solvent]}`, SOLVENT_EFFECTS[d.solvent]);
+  push(`metabolizma: ${METABOLISM_EFFECTS[d.metabolism].label}`, METABOLISM_EFFECTS[d.metabolism]);
+  if (d.metabolism === 'heterotroph' && d.diet) push(`beslenme: ${DIET_EFFECTS[d.diet].label}`, DIET_EFFECTS[d.diet]);
+  push(`gövde: ${PLAN_LIMITS[a.plan].label}`, PLAN_LIMITS[a.plan]);
+  push(`boyut: ${find(SIZE_CHOICES, a.size)?.label ?? '?'}`, find(SIZE_CHOICES, a.size));
+  push(`örtü: ${find(COVERING_CHOICES, a.covering)?.label ?? '?'}`, find(COVERING_CHOICES, a.covering));
+  push(`baş: ${find(HEAD_CHOICES, a.head)?.label ?? '?'}`, find(HEAD_CHOICES, a.head));
+  push(`duyu: ${find(SENSE_CHOICES, a.senses)?.label ?? '?'}`, find(SENSE_CHOICES, a.senses));
+  push(`tutucu: ${find(MANIPULATOR_CHOICES, a.manipulator)?.label ?? '?'}`, find(MANIPULATOR_CHOICES, a.manipulator));
+  push(`kuyruk: ${find(TAIL_CHOICES, a.tail)?.label ?? '?'}`, find(TAIL_CHOICES, a.tail));
+  push('uzuv sayıları', countEffects(a));
+  for (const t of d.traits) push(`özellik: ${trait(t)?.label ?? t}`, trait(t));
+  return out;
+}
+
+/** Points spent (anatomy + traits; chemistry, solvent and diet are free choices with trade-offs). */
 export function pointsUsed(d: SpeciesDesign): number {
   let p = 0;
-  for (const slot of SLOT_IDS) p += component(slot, d.anatomy[slot])?.cost ?? 0;
-  for (const t of d.traits) p += trait(t)?.cost ?? 0;
+  for (const s of effectSources(d)) p += s.cost;
   return p;
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
-/** Effects of a (valid) design. Neutral design -> mobility/buildCost/foodNeed 1000, the rest 0. */
+/** Effects of a (valid) design. The neutral default gives NEUTRAL_EFFECTS exactly. */
 export function speciesEffects(d: SpeciesDesign): Effects {
-  const e: Effects = { mobility: 1000, resilience: 0, buildCost: 1000, toleranceK: 0, foodNeed: 1000 };
-  const add = (x: Partial0) => {
-    for (const k of Object.keys(x) as (keyof Effects)[]) e[k] += x[k]!;
-  };
-  for (const slot of SLOT_IDS) add(component(slot, d.anatomy[slot])?.effects ?? {});
-  for (const t of d.traits) add(trait(t)?.effects ?? {});
-  // Subterranean species dig for a living: excavation and buildings are cheaper underground (see excavateCost).
-  e.mobility = clamp(e.mobility, 600, 1500);
-  e.resilience = clamp(e.resilience, -300, 400);
-  e.buildCost = clamp(e.buildCost, 700, 1300);
-  e.toleranceK = clamp(e.toleranceK, -15, 25);
-  e.foodNeed = clamp(e.foodNeed, 600, 1400);
+  const e: Effects = { ...NEUTRAL_EFFECTS };
+  for (const s of effectSources(d)) for (const k of Object.keys(s.effects) as (keyof Effects)[]) e[k] += s.effects[k]!;
+  for (const k of Object.keys(EFFECT_RANGE) as (keyof Effects)[]) e[k] = clamp(e[k], EFFECT_RANGE[k][0], EFFECT_RANGE[k][1]);
   return e;
 }
 
-/** Movement abilities: from the habitat and the locomotion component. */
+/** What the body can do physically (independent of where the species can live). */
+export function locomotion(a: Anatomy): { walk: boolean; swim: boolean; fly: boolean } {
+  const minLegs = a.plan === 'radial' ? 3 : 2;
+  return {
+    walk: a.legs >= minLegs || a.tentacles >= 2,
+    swim: a.fins >= 2 || a.tentacles >= 2 || a.tail === 'fluke',
+    fly: a.wings >= 2 && a.size !== 'large',
+  };
+}
+
+/**
+ * Where a species' surface units may go (F2.1-01): habitat says where it can
+ * live, locomotion says how it moves. Wings are locomotion within an
+ * atmosphere and never change the habitat; an aquatic species never leaves
+ * the liquid, even with legs or wings.
+ */
 export function moves(d: SpeciesDesign): { land: boolean; liquid: boolean; fly: boolean } {
-  const m = new Set(component('locomotion', d.anatomy.locomotion)?.moves ?? []);
-  if (d.habitat === 'aquatic' || d.habitat === 'amphibious') m.add('liquid');
-  return { land: m.has('land'), liquid: m.has('liquid'), fly: m.has('fly') };
+  const l = locomotion(d.anatomy);
+  return {
+    land: d.habitat !== 'aquatic' && l.walk,
+    liquid: (d.habitat === 'aquatic' || d.habitat === 'amphibious') && l.swim,
+    fly: d.habitat !== 'aquatic' && l.fly,
+  };
 }
 
 /** Comfortable surface temperature band (K) of the species. */
@@ -264,6 +515,41 @@ export interface Validation {
 
 const HEX = /^#[0-9a-f]{6}$/;
 
+function validateAnatomy(raw: unknown, errors: string[]): void {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    errors.push('anatomi eksik');
+    return;
+  }
+  const a = raw as Record<string, unknown>;
+  const before = errors.length;
+  for (const k of Object.keys(a)) if (!(ANATOMY_KEYS as readonly string[]).includes(k)) errors.push(`bilinmeyen anatomi alanı: ${k}`);
+  const oneOf = (k: string, list: readonly string[]) => {
+    if (!list.includes(a[k] as string)) errors.push(`${k} için geçersiz değer: ${String(a[k])}`);
+  };
+  oneOf('plan', BODY_PLANS);
+  oneOf('size', SIZES);
+  oneOf('covering', COVERINGS);
+  oneOf('head', HEADS);
+  oneOf('senses', SENSES);
+  oneOf('manipulator', MANIPULATORS);
+  oneOf('tail', TAILS);
+  if (typeof a.digger !== 'boolean') errors.push('kazıcı açık/kapalı olmalı');
+  for (const k of COUNT_SLOTS) if (!Number.isSafeInteger(a[k]) || (a[k] as number) < 0) errors.push(`${COUNT_LABEL[k]} sayısı negatif olmayan bir tam sayı olmalı`);
+  if (errors.length > before) return;
+  const an = a as unknown as Anatomy;
+  const lim = PLAN_LIMITS[an.plan];
+  for (const k of COUNT_SLOTS) if (!lim.counts[k].includes(an[k])) errors.push(`${lim.label} gövdede ${COUNT_LABEL[k].toLowerCase()} sayısı ${lim.counts[k].join('/')} olabilir (seçilen ${an[k]})`);
+  if (!lim.heads.includes(an.head)) errors.push(`${lim.label} gövdede baş seçeneği: ${lim.heads.join('/')}`);
+  if (!lim.tails.includes(an.tail)) errors.push(`${lim.label} gövdede kuyruk seçeneği: ${lim.tails.join('/')}`);
+  if (an.senses === 'eyes' && an.eyes === 0) errors.push('görme duyusu için en az bir göz gerekir');
+  if (an.manipulator === 'hands' && an.arms === 0) errors.push('eller için kol gerekir');
+  if (an.manipulator === 'grasping' && an.arms === 0 && an.tentacles === 0) errors.push('kavrayıcı tutucu için kol veya dokunaç gerekir');
+  if (an.manipulator === 'mandibles' && an.head === 'none' && an.plan !== 'radial') errors.push('çeneler için baş gerekir');
+  if (an.wings > 0 && an.size === 'large') errors.push('büyük gövde kanatla uçamaz: kanatları kaldır veya boyutu küçült');
+  const l = locomotion(an);
+  if (!l.walk && !l.swim && !l.fly) errors.push('tür hiçbir şekilde hareket edemiyor: bacak, yüzgeç, dokunaç veya kanat ekle');
+}
+
 /**
  * Validate an untrusted design (pregame, templates, saves, network). Errors
  * make the design unusable; warnings are shown to the player.
@@ -273,20 +559,18 @@ export function validateSpecies(raw: unknown): Validation {
   const warnings: string[] = [];
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return { errors: ['tür verisi bir nesne değil'], warnings };
   const d = raw as Record<string, unknown>;
+  for (const k of Object.keys(d)) if (!(DESIGN_KEYS as readonly string[]).includes(k)) errors.push(`bilinmeyen alan: ${k}`);
   if (typeof d.name !== 'string' || d.name.trim().length === 0 || d.name.length > 32) errors.push('ad 1–32 karakter olmalı');
   if (typeof d.color !== 'string' || !HEX.test(d.color)) errors.push('renk #rrggbb biçiminde olmalı');
   if (!BIOCHEMS.includes(d.biochem as Biochem)) errors.push(`bilinmeyen biyokimya: ${String(d.biochem)}`);
   if (!SOLVENTS.includes(d.solvent as Solvent)) errors.push(`bilinmeyen çözücü: ${String(d.solvent)}`);
   if (!METABOLISMS.includes(d.metabolism as Metabolism)) errors.push(`bilinmeyen metabolizma: ${String(d.metabolism)}`);
+  if (d.metabolism === 'heterotroph' ? !DIETS.includes(d.diet as Diet) : d.diet !== null)
+    errors.push(d.metabolism === 'heterotroph' ? 'heterotrof için beslenme biçimi seçilmeli (otçul/etçil/hepçil)' : 'beslenme biçimi yalnızca heterotroflar için seçilir');
   if (!HABITATS.includes(d.habitat as Habitat)) errors.push(`bilinmeyen yaşam alanı: ${String(d.habitat)}`);
   if (typeof d.pointBudget !== 'boolean') errors.push('puan sistemi açık/kapalı olmalı');
   if (d.fantasy !== false) errors.push('fantastik seçenekler bu sürümde yok; kapalı olmalı');
-  const anatomy = d.anatomy as Record<string, unknown> | undefined;
-  if (typeof anatomy !== 'object' || anatomy === null || Array.isArray(anatomy)) errors.push('anatomi eksik');
-  else {
-    for (const k of Object.keys(anatomy)) if (!SLOT_IDS.includes(k as SlotId)) errors.push(`bilinmeyen anatomi yuvası: ${k}`);
-    for (const slot of SLOT_IDS) if (typeof anatomy[slot] !== 'string' || !component(slot, anatomy[slot])) errors.push(`${slot} yuvası için geçersiz parça: ${String(anatomy[slot])}`);
-  }
+  validateAnatomy(d.anatomy, errors);
   const traits = d.traits;
   if (!Array.isArray(traits) || !traits.every((t) => typeof t === 'string')) errors.push('özellikler bir metin listesi olmalı');
   else {
@@ -299,19 +583,95 @@ export function validateSpecies(raw: unknown): Validation {
   const s = raw as SpeciesDesign;
   if (!BIOCHEM_SOLVENTS[s.biochem].includes(s.solvent)) errors.push(`${BIOCHEM_LABEL[s.biochem]} biyokimya ${SOLVENT_LABEL[s.solvent]} çözücüsüyle uyumsuz (oyun kuralı)`);
   if (s.metabolism === 'phototroph' && s.habitat === 'subterranean') errors.push('yer altında yaşayan bir tür ışıkla beslenemez (fotosentez)');
-  const m = moves(s);
-  if (s.habitat === 'terrestrial' && !m.land) errors.push('karasal bir tür karada hareket edebilmeli (yüzgeç tek başına yetmez)');
-  if (s.habitat === 'subterranean' && !m.land) errors.push('yer altında yaşayan bir tür karada hareket edebilmeli');
+  const l = locomotion(s.anatomy);
+  if (s.habitat === 'terrestrial' && !l.walk) errors.push('karasal bir tür karada yürüyebilmeli: bacak veya dokunaç ekle (yüzgeç ve kanat tek başına yetmez)');
+  if (s.habitat === 'subterranean' && !l.walk) errors.push('yer altında yaşayan bir tür yürüyebilmeli');
+  if (s.habitat === 'aquatic' && !l.swim) errors.push('sucul bir tür yüzebilmeli: yüzgeç, dokunaç veya yüzgeçli kuyruk ekle');
+  if (s.habitat === 'amphibious' && !l.swim && !l.walk) errors.push('amfibik bir tür yüzebilmeli veya yürüyebilmeli');
   if (s.pointBudget && pointsUsed(s) > POINT_BUDGET) errors.push(`puan bütçesi aşıldı: ${pointsUsed(s)}/${POINT_BUDGET}`);
+  if (errors.length) return { errors, warnings };
+  if (s.habitat === 'amphibious' && !l.walk) warnings.push('Amfibik tür yürüyemiyor: karaya çıkamaz (yalnızca sıvıda hareket eder).');
+  if (s.habitat === 'amphibious' && !l.swim) warnings.push('Amfibik tür yüzemiyor: sıvıya giremez.');
+  if (s.habitat === 'subterranean' && !s.anatomy.digger) warnings.push('Kazıcı uzuv yok: yer altı kazısı daha yavaş ve pahalı ilerler.');
+  if (s.habitat === 'aquatic' && (s.anatomy.legs > 0 || s.anatomy.wings > 0)) warnings.push('Sucul tür bacak veya kanatla da karaya çıkamaz.');
   if (SPECULATIVE_BIOCHEMS.includes(s.biochem)) warnings.push(`${BIOCHEM_LABEL[s.biochem]} biyokimya spekülatiftir (bilimsel olarak kanıtlanmamış).`);
   if (s.biochem === 'carbon' && s.solvent === 'methane') warnings.push('Metanda karbon yaşamı spekülatiftir.');
   if (!s.pointBudget) warnings.push('Puan sistemi kapalı: tür dengesiz olabilir.');
   return { errors, warnings };
 }
 
+// ---------------------------------------------------------------------------
+// v1 (F2.0) designs: slot-based anatomy. Converted on template load and by the
+// save v4 -> v5 migration (F2.1-01). The conversion keeps the v1 point cost
+// of every part (tested); new parts get neutral defaults.
+
+export interface DesignV1 {
+  name: string;
+  color: string;
+  biochem: Biochem;
+  solvent: Solvent;
+  metabolism: Metabolism;
+  habitat: Habitat;
+  anatomy: { body: string; locomotion: string; manipulator: string; covering: string; senses: string };
+  traits: string[];
+  pointBudget: boolean;
+  fantasy: false;
+}
+
+export function isDesignV1(raw: unknown): raw is DesignV1 {
+  if (typeof raw !== 'object' || raw === null || 'diet' in raw) return false;
+  const a = (raw as { anatomy?: unknown }).anatomy;
+  return typeof a === 'object' && a !== null && typeof (a as { body?: unknown }).body === 'string';
+}
+
+/** Convert a v1 design (shape-checked by the caller; unknown parts become defaults and the result is validated by the caller). */
+export function upgradeDesign(v1: DesignV1): SpeciesDesign {
+  const o = v1.anatomy;
+  const radial = o.body === 'radial';
+  const plan: BodyPlan = radial ? 'radial' : o.body === 'segmented' ? 'segmented' : 'bilateralHorizontal';
+  const a: Anatomy = { ...DEFAULT_SPECIES.anatomy, plan, head: radial ? 'none' : 'compact', tail: radial ? 'none' : 'short', eyes: radial ? 3 : 2, legs: 4, arms: radial ? 3 : 2 };
+  if (o.locomotion === 'fins') {
+    a.legs = 0;
+    a.fins = radial ? 4 : 2;
+  } else if (o.locomotion === 'tentacles') {
+    a.legs = 0;
+    a.tentacles = plan === 'segmented' ? 2 : 4;
+  } else if (o.locomotion === 'wings') a.wings = radial ? 4 : 2;
+  else if (o.locomotion === 'burrowing') a.digger = true;
+  a.manipulator = o.manipulator === 'grasping' ? 'grasping' : o.manipulator === 'mandibles' ? 'mandibles' : 'hands';
+  if (a.manipulator === 'mandibles') a.arms = 0;
+  a.covering = (COVERINGS as readonly string[]).includes(o.covering) ? (o.covering as Covering) : 'skin';
+  a.senses = (SENSES as readonly string[]).includes(o.senses) ? (o.senses as Sense) : 'eyes';
+  // v1 'aquatic'/'amphibious' could swim with any locomotion: keep that with a fluke tail (or fins on radial bodies).
+  if ((v1.habitat === 'aquatic' || v1.habitat === 'amphibious') && !locomotion(a).swim) {
+    if (radial) a.fins = 3;
+    else a.tail = 'fluke';
+  }
+  return {
+    name: v1.name,
+    color: v1.color,
+    biochem: v1.biochem,
+    solvent: v1.solvent,
+    metabolism: v1.metabolism,
+    diet: v1.metabolism === 'heterotroph' ? 'omnivore' : null,
+    habitat: v1.habitat,
+    anatomy: a,
+    traits: [...v1.traits],
+    pointBudget: v1.pointBudget,
+    fantasy: false,
+  };
+}
+
+/** Canonical key order of a design (templates and saves). */
+export function canonicalDesign(d: SpeciesDesign): SpeciesDesign {
+  const anatomy = Object.fromEntries(ANATOMY_KEYS.map((k) => [k, d.anatomy[k]])) as unknown as Anatomy;
+  return { ...(Object.fromEntries(DESIGN_KEYS.map((k) => [k, d[k]])) as unknown as SpeciesDesign), anatomy, traits: [...d.traits] };
+}
+
 export const BIOCHEM_LABEL: Record<Biochem, string> = { carbon: 'Karbon', silicon: 'Silisyum', carbonSilicon: 'Karbon-silisyum melez', boron: 'Bor' };
 export const SOLVENT_LABEL: Record<Solvent, string> = { water: 'Su', ammonia: 'Amonyak', methane: 'Metan', formamide: 'Formamid' };
 export const METABOLISM_LABEL: Record<Metabolism, string> = { phototroph: 'Işıkla beslenen (fotosentez)', chemotroph: 'Kimyasal enerjiyle beslenen (kemosentez)', heterotroph: 'Başka canlılarla beslenen' };
+export const DIET_LABEL: Record<Diet, string> = { herbivore: 'Otçul', carnivore: 'Etçil', omnivore: 'Hepçil' };
 export const HABITAT_LABEL: Record<Habitat, string> = { terrestrial: 'Karasal', aquatic: 'Sucul (sıvıda yaşar)', amphibious: 'Amfibik', subterranean: 'Yer altı' };
 
 /** Integer cost after the species' build-cost modifier (rounded up; neutral 1000 keeps it exact). */

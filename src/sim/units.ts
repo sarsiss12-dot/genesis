@@ -4,6 +4,7 @@ import { sectorOf, stepToward } from './coords';
 import { blockedReason, designOf } from './speciesRules';
 import { turnDiff, wrapTurns } from './dmath';
 import { findBody } from './orbit';
+import { retargetExplorer, revealAround } from './explore';
 import type { GameState, Unit } from './types';
 import type { TickEvent } from './events';
 
@@ -23,7 +24,8 @@ function moveAlongSurface(state: GameState, u: Unit, events: TickEvent[]): void 
   const body = findBody(state, u.bodyId)!;
   const n = body.sectors.length;
   const next = stepToward(u.angle, u.targetAngle!, u.speed);
-  if (u.kind === 'ground') {
+  const surface = u.kind === 'ground' || u.kind === 'scout';
+  if (surface) {
     // Check every sector crossed on the way (handles wrap and multi-sector steps).
     const from = sectorOf(u.angle, n);
     const to = sectorOf(next.angle, n);
@@ -36,14 +38,29 @@ function moveAlongSurface(state: GameState, u: Unit, events: TickEvent[]): void 
         if (u.status !== 'stalled') events.push({ type: 'unitStalled', unitId: u.id, reason: why });
         u.status = 'stalled';
         u.stallReason = why;
+        if (u.explore) {
+          u.explore = false;
+          events.push({ type: 'exploreDone', unitId: u.id, reason: why });
+        }
         return;
       }
     }
   }
+  const st = surface ? state.states.find((x) => x.id === u.owner) : undefined;
+  const before = st?.known ? sectorOf(u.angle, n) : -1;
   u.angle = next.angle;
+  // F2.1-06: physical movement reveals sectors (only for states with a knowledge map).
+  if (st?.known && (sectorOf(u.angle, n) !== before || next.arrived)) revealAround(state, st, body, sectorOf(u.angle, n));
   if (next.arrived) {
     u.status = 'idle';
     u.targetAngle = null;
     events.push({ type: 'unitArrived', unitId: u.id });
+    if (u.explore) {
+      const t = retargetExplorer(state, u);
+      if (t.sector === null) {
+        u.explore = false;
+        events.push({ type: 'exploreDone', unitId: u.id, reason: t.reason });
+      }
+    }
   }
 }

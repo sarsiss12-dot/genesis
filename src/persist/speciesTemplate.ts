@@ -1,17 +1,19 @@
 /**
- * Local species templates (F2.0-06, GEN-BIO-06 partial): a versioned JSON
+ * Local species templates (F2.0-06, v2 since F2.1-01; GEN-BIO-06 partial): a versioned JSON
  * document holding one species design (biology, anatomy, traits and its
  * appearance: colour and anatomy parts). Untrusted on load: every field is
  * validated and invalid data is rejected with a readable reason. Templates
  * are separate from world saves; sharing/export is out of scope.
  */
 import { canonicalize } from '../sim/canonical';
-import { SLOT_IDS, validateSpecies, type SpeciesDesign } from '../sim/species';
+import { canonicalDesign, isDesignV1, upgradeDesign, validateSpecies, type SpeciesDesign } from '../sim/species';
 
 export const TEMPLATE_FORMAT = 'genesis-species';
-export const TEMPLATE_VERSION = 1;
+/** 1: F2.0 slot anatomy. 2 (F2.1-01): diet + parametric body plan; v1 templates are converted on load. */
+export const TEMPLATE_VERSION = 2;
 
-const DESIGN_KEYS = ['name', 'color', 'biochem', 'solvent', 'metabolism', 'habitat', 'anatomy', 'traits', 'pointBudget', 'fantasy'] as const;
+const V1_KEYS = ['name', 'color', 'biochem', 'solvent', 'metabolism', 'habitat', 'anatomy', 'traits', 'pointBudget', 'fantasy'] as const;
+const V1_SLOTS = ['body', 'locomotion', 'manipulator', 'covering', 'senses'];
 
 export interface SpeciesTemplate {
   format: typeof TEMPLATE_FORMAT;
@@ -33,8 +35,7 @@ export class TemplateError extends Error {
 export function serializeTemplate(design: SpeciesDesign): string {
   const v = validateSpecies(design);
   if (v.errors.length) throw new TemplateError('invalid', `geçersiz tür: ${v.errors.join('; ')}`);
-  const clean = Object.fromEntries(DESIGN_KEYS.map((k) => [k, design[k]])) as unknown as SpeciesDesign;
-  const t: SpeciesTemplate = { format: TEMPLATE_FORMAT, version: TEMPLATE_VERSION, design: clean };
+  const t: SpeciesTemplate = { format: TEMPLATE_FORMAT, version: TEMPLATE_VERSION, design: canonicalDesign(design) };
   return canonicalize(t);
 }
 
@@ -50,16 +51,20 @@ export function parseTemplate(text: string): SpeciesDesign {
   const t = raw as Record<string, unknown>;
   if (!Number.isSafeInteger(t.version) || (t.version as number) < 1) throw new TemplateError('version-invalid', `geçersiz şablon sürümü: ${String(t.version)}`);
   if ((t.version as number) > TEMPLATE_VERSION) throw new TemplateError('version-newer', `şablon sürümü ${String(t.version)} bu oyundan yeni (desteklenen ${TEMPLATE_VERSION})`);
-  const d = t.design;
+  let d = t.design;
   if (typeof d !== 'object' || d === null || Array.isArray(d)) throw new TemplateError('invalid', 'şablonda tür verisi yok');
-  const extra = Object.keys(d).filter((k) => !(DESIGN_KEYS as readonly string[]).includes(k));
-  if (extra.length) throw new TemplateError('invalid', `bilinmeyen alan(lar): ${extra.join(', ')}`);
+  if (t.version === 1) {
+    // F2.0 template: strict v1 shape check, then convert (new parts get defaults).
+    const extra = Object.keys(d).filter((k) => !(V1_KEYS as readonly string[]).includes(k));
+    if (extra.length) throw new TemplateError('invalid', `bilinmeyen alan(lar): ${extra.join(', ')}`);
+    const an = (d as { anatomy?: unknown }).anatomy;
+    if (!isDesignV1(d) || typeof an !== 'object' || an === null || !V1_SLOTS.every((k) => typeof (an as Record<string, unknown>)[k] === 'string') || Object.keys(an).length !== V1_SLOTS.length || !Array.isArray(d.traits))
+      throw new TemplateError('invalid', 'v1 şablonunun anatomisi bozuk');
+    d = upgradeDesign(d);
+  }
   const v = validateSpecies(d);
   if (v.errors.length) throw new TemplateError('invalid', `geçersiz tür: ${v.errors.join('; ')}`);
-  const design = structuredClone(d) as SpeciesDesign;
-  // Keep slot order canonical.
-  design.anatomy = Object.fromEntries(SLOT_IDS.map((s) => [s, design.anatomy[s]])) as SpeciesDesign['anatomy'];
-  return design;
+  return canonicalDesign(structuredClone(d) as SpeciesDesign);
 }
 
 /** Minimal storage interface (localStorage in the browser, a Map in tests). */

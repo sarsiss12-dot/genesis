@@ -10,6 +10,9 @@ import { sectorCenter } from './coords';
 import { DEFAULT_SPECIES, speciesEffects, validateSpecies, type SpeciesDesign } from './species';
 import { albedoOf, assess, deriveClimate, equilibriumK, GREENHOUSE_MAX, GREENHOUSE_MIN, habitableSector, luminosity, oceanFractionFor, targetTempK } from './environment';
 import { aiCandidates, placeAiSpecies } from './startgen';
+import { initialFlora } from './biosphere';
+import { FARM_YIELD, farmFactor, lifeFlows, PUMP_YIELD, pumpYield } from './life';
+import { revealAround } from './explore';
 
 export const AU_KM = 1.495978707e8;
 const G_KM3 = 6.674e-20; // km^3 kg^-1 s^-2
@@ -67,7 +70,7 @@ const STATE_COLORS = ['#4fc3f7', '#ffb74d', '#ba68c8', '#81c784'];
 const GREEK = ['Alpha', 'Beta', 'Gamma'];
 
 function emptySector(index: number): Sector {
-  return { index, elevationM: 0, owner: null, population: 0, buildings: {}, damage: 0, surface: {}, underground: {}, undergroundDepthM: 1000, excavatedSlots: 0, undergroundBuildings: {} };
+  return { index, elevationM: 0, owner: null, population: 0, buildings: {}, damage: 0, surface: {}, underground: {}, undergroundDepthM: 1000, excavatedSlots: 0, undergroundBuildings: {}, flora: 0 };
 }
 
 function genTerrain(rng: RngState, body: Body, count: number, oceanFraction: number) {
@@ -221,11 +224,12 @@ export function createWorld(config: WorldConfig): GameState {
     const aiRng = seedRng(config.seed, 'ai-species');
     const taken = new Set<Id>([home.id]);
     for (let s = 1; s < config.stateCount; s++) {
-      const p = placeAiSpecies(aiRng, aiCandidates(bodies, taken), home, STATE_COLORS[s]!);
+      const p = placeAiSpecies(aiRng, aiCandidates(bodies, taken), home, STATE_COLORS[s]!, player);
       p.design.name = `${p.design.name} (${STATE_NAMES[s]})`;
       if (p.body !== home) {
         taken.add(p.body.id);
-        p.body.climate!.life = p.design.biochem;
+        // Co-generated native biosphere of a lifeless start body; existing life is never changed.
+        if (p.body.climate!.life === null) p.body.climate!.life = p.design.biochem;
       }
       species.push({ origin: 'ai', design: p.design, homeBodyId: p.body.id });
       startBody.push(p.body);
@@ -235,10 +239,16 @@ export function createWorld(config: WorldConfig): GameState {
     for (let s = 1; s < config.stateCount; s++) startBody.push(home);
   }
 
+  // Native flora (F2.1-05): derived from each body's climate and life, no RNG.
+  for (const b of bodies) for (const sec of b.sectors) sec.flora = initialFlora(b, sec);
+
   // Political states, each on its species' start body.
   const states: PoliticalState[] = [];
   for (let s = 0; s < config.stateCount; s++) {
-    states.push({ id: id(), name: STATE_NAMES[s]!, color: STATE_COLORS[s]!, stock: { silicate: 2000, iron: 800, water: 1000, carbon: 200 }, speciesIndex: speciesMode ? s : 0 });
+    // F2.1-06: species games run the food/life-liquid economy and exploration fog. No free water:
+    // the life liquid is a separate supply (life.liquid), and other species do not need water.
+    const stock: ResourceMap = speciesMode ? { silicate: 2000, iron: 800, carbon: 200 } : { silicate: 2000, iron: 800, water: 1000, carbon: 200 };
+    states.push({ id: id(), name: STATE_NAMES[s]!, color: STATE_COLORS[s]!, stock, speciesIndex: speciesMode ? s : 0, life: speciesMode ? { food: 0, liquid: 0, health: 1000 } : null, known: speciesMode ? {} : null });
   }
   const sharing = (s: number) => startBody.filter((b, k) => k <= s && b === startBody[s]).length - 1;
   const perStatePop: number[] = states.map((_, s) => {
@@ -287,26 +297,32 @@ export function createWorld(config: WorldConfig): GameState {
     for (const sec of landSectors) {
       sec.population = each + (rem > 0 ? 1 : 0);
       if (rem > 0) rem--;
-      sec.buildings = { farm: 1 + Math.floor(sec.population / 1500), housing: 1 + Math.floor(sec.population / 800) };
+      sec.buildings = speciesMode ? { housing: Math.ceil((sec.population * 11) / 9000) } : { farm: 1 + Math.floor(sec.population / 1500), housing: 1 + Math.floor(sec.population / 800) };
     }
+    if (speciesMode) agriculturalStart(design, body, landSectors);
     const mobility = speciesEffects(design).mobility;
     const groundSpeed = mobility === 1000 ? GROUND_SPEED : (GROUND_SPEED * mobility) / 1000;
     for (let u = 0; u < 2; u++) {
       const sec = landSectors[u % landSectors.length]!;
-      units.push({ id: 0, owner: st.id, kind: 'ground', bodyId: body.id, layer: 'surface', angle: sectorCenter(sec.index, n), altitudeKm: 0, speed: groundSpeed, orbitPeriodS: 0, targetAngle: null, status: 'idle', stallReason: null });
+      units.push({ id: 0, owner: st.id, kind: 'ground', bodyId: body.id, layer: 'surface', angle: sectorCenter(sec.index, n), altitudeKm: 0, speed: groundSpeed, orbitPeriodS: 0, targetAngle: null, status: 'idle', stallReason: null, explore: false });
+    }
+    if (speciesMode) {
+      // F2.1-06: a habitat-appropriate local exploration unit (moves under the species' rules).
+      const sec = landSectors[0]!;
+      units.push({ id: 0, owner: st.id, kind: 'scout', bodyId: body.id, layer: 'surface', angle: sectorCenter(sec.index, n), altitudeKm: 0, speed: groundSpeed * 1.5, orbitPeriodS: 0, targetAngle: null, status: 'idle', stallReason: null, explore: false });
     }
     if (config.demoAssets && body.atmosphereKm > 0) {
-      units.push({ id: 0, owner: st.id, kind: 'aircraft', bodyId: body.id, layer: 'atmosphere', angle: sectorCenter(landSectors[0]!.index, n), altitudeKm: 10, speed: AIRCRAFT_SPEED, orbitPeriodS: 0, targetAngle: null, status: 'idle', stallReason: null });
+      units.push({ id: 0, owner: st.id, kind: 'aircraft', bodyId: body.id, layer: 'atmosphere', angle: sectorCenter(landSectors[0]!.index, n), altitudeKm: 10, speed: AIRCRAFT_SPEED, orbitPeriodS: 0, targetAngle: null, status: 'idle', stallReason: null, explore: false });
     }
     if (config.demoAssets && s === 0) {
       const alt = 400;
-      units.push({ id: 0, owner: st.id, kind: 'satellite', bodyId: home.id, layer: 'orbit', angle: 0, altitudeKm: alt, speed: 0, orbitPeriodS: keplerPeriod(home.radiusKm + alt, bodyGm(home)), targetAngle: null, status: 'moving', stallReason: null });
+      units.push({ id: 0, owner: st.id, kind: 'satellite', bodyId: home.id, layer: 'orbit', angle: 0, altitudeKm: alt, speed: 0, orbitPeriodS: keplerPeriod(home.radiusKm + alt, bodyGm(home)), targetAngle: null, status: 'moving', stallReason: null, explore: false });
     }
   });
   for (const u of units) u.id = id();
 
-  return {
-    schema: 4,
+  const world: GameState = {
+    schema: 5,
     config: { ...config },
     tick: 0,
     nextId,
@@ -319,6 +335,43 @@ export function createWorld(config: WorldConfig): GameState {
     impacts: [],
     species,
   };
+  if (speciesMode) {
+    // Start stocks: 3 days of food and life liquid; knowledge: own land and its surroundings.
+    for (const st of states) {
+      const f = lifeFlows(world, st);
+      st.life = { food: Math.min(f.foodCap, f.foodUse * 72), liquid: Math.min(f.liquidCap, f.liquidUse * 72), health: 1000 };
+      const body = startBody[states.indexOf(st)]!;
+      for (const sec of body.sectors) if (sec.owner === st.id) revealAround(world, st, body, sec.index);
+    }
+  }
+  return world;
+}
+
+/**
+ * F2.1-06 agricultural start: food production sized to the species' food
+ * path (115 % of consumption at the start's yield factor), life-liquid pumps
+ * where the species' solvent can be reached, plus storage, administration,
+ * a mine and a workshop in the first livable sector. AI states get the same.
+ */
+function agriculturalStart(design: SpeciesDesign, body: Body, land: Sector[]): void {
+  const e = speciesEffects(design);
+  const cap = land[0]!;
+  Object.assign(cap.buildings, { storage: 1, admin: 1, mine: 1, workshop: 1 });
+  let liquidUse = 0;
+  for (const sec of land) {
+    const use = (sec.population * e.foodNeed) / 24_000;
+    const factor = Math.max(100, farmFactor(design, body, sec));
+    sec.buildings.farm = Math.max(1, Math.ceil((use * 1.15 * 1000) / (FARM_YIELD * factor)));
+    liquidUse += (sec.population * e.liquidNeed) / 24_000;
+  }
+  const best = Math.max(...land.map((sec) => pumpYield(design, body, sec)));
+  const pumps = Math.max(1, Math.ceil((liquidUse * 1.2) / (best || PUMP_YIELD)));
+  const sites = land.filter((sec) => best > 0 && pumpYield(design, body, sec) === best);
+  const at = sites.length ? sites : [cap];
+  for (let k = 0; k < pumps; k++) {
+    const sec = at[k % at.length]!;
+    sec.buildings.pump = (sec.buildings.pump ?? 0) + 1;
+  }
 }
 
 /** Greenhouse (K) that brings the home planet to `targetK`, within the allowed range. */

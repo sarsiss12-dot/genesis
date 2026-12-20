@@ -77,7 +77,7 @@ describe('command validation', () => {
     const unit = w.units.find((u) => u.owner === s1.id && u.kind === 'ground')!;
     const ocean = home.sectors.find((s) => isOcean(home, s))!;
     const r = step(w, [{ issuer: s1.id, cmd: { type: 'moveUnit', unitId: unit.id, targetAngle: sectorCenter(ocean.index, home.sectors.length) } }]);
-    expect(r[0]).toMatchObject({ type: 'commandRejected', reason: expect.stringContaining('ocean') });
+    expect(r[0]).toMatchObject({ type: 'commandRejected', reason: expect.stringContaining('sıvı bölge') });
     // Find a land target whose shortest path crosses ocean.
     const n = home.sectors.length;
     let target = -1;
@@ -96,7 +96,7 @@ describe('command validation', () => {
     step(w, [{ issuer: s1.id, cmd: { type: 'moveUnit', unitId: unit.id, targetAngle: sectorCenter(target, n) } }]);
     for (let i = 0; i < 5000 && unit.status === 'moving'; i++) step(w);
     expect(unit.status).toBe('stalled');
-    expect(unit.stallReason).toMatch(/^ocean at sector \d+$/);
+    expect(unit.stallReason).toMatch(/^ocean at sector \d+$/); // F0 code kept (hashed state)
   });
 
   it('units arrive at land targets and satellites keep orbiting', () => {

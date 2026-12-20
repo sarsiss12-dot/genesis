@@ -8,18 +8,27 @@ export function testConfig(over: Partial<WorldConfig> = {}): WorldConfig {
 /**
  * Remove fields added after a schema so a state can be compared with what
  * older code produced: spin (schema 3, F2.0-01), climates and species
- * (schema 4, F2.0-03/04).
+ * (schema 4, F2.0-03/04), flora, life/knowledge and the explore flag
+ * (schema 5, F2.1-01/06; schema-4 species designs are restored by the caller).
  */
 export function stripNewerFields(state: unknown, toSchema: number): Record<string, unknown> {
-  const s = structuredClone(state) as { schema: number; species?: unknown; bodies: Record<string, unknown>[]; states: Record<string, unknown>[] };
+  const s = structuredClone(state) as { schema: number; species?: unknown; bodies: { sectors: Record<string, unknown>[] }[]; states: Record<string, unknown>[]; units: Record<string, unknown>[] } & Record<string, unknown>;
   s.schema = toSchema;
-  for (const b of s.bodies) {
+  for (const b of s.bodies as unknown as Record<string, unknown>[]) {
     if (toSchema < 3) delete b.spin;
     if (toSchema < 4) delete b.climate;
   }
   if (toSchema < 4) {
     delete s.species;
     for (const x of s.states) delete x.speciesIndex;
+  }
+  if (toSchema < 5) {
+    for (const b of s.bodies) for (const sec of b.sectors) delete sec.flora;
+    for (const x of s.states) {
+      delete x.life;
+      delete x.known;
+    }
+    for (const u of s.units) delete u.explore;
   }
   return s as unknown as Record<string, unknown>;
 }

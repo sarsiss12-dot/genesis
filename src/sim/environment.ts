@@ -10,6 +10,7 @@
  */
 import type { Body } from './types';
 import {
+  BIOCHEM_LABEL,
   comfortBand,
   moves,
   speciesEffects,
@@ -191,7 +192,12 @@ export function assess(d: SpeciesDesign, body: Body, climate: Climate | null): A
     food = body.radiusKm >= 5000 ? 'yüksek' : body.radiusKm >= 2500 ? 'orta' : 'düşük';
     if (food === 'düşük') risks.push('küçük gövde: jeotermal enerji az');
   } else {
-    foodSources.push('yerli bitki benzeri yaşam', 'yerli hayvan benzeri yaşam');
+    // F2.1-05: a heterotroph eats native life: it must exist and share the species' chemistry.
+    if (climate.life === null) blocking.push('yerli yaşam yok: başka canlılarla beslenen tür besin bulamaz');
+    else if (climate.life !== d.biochem) blocking.push(`yerli yaşam ${BIOCHEM_LABEL[climate.life].toLowerCase()} tabanlı: ${BIOCHEM_LABEL[d.biochem].toLowerCase()} tabanlı tür onu sindiremez`);
+    const diet = d.diet ?? 'omnivore';
+    if (diet !== 'carnivore') foodSources.push('yerli bitki örtüsü');
+    if (diet !== 'herbivore') foodSources.push('yerli hayvan benzeri yaşam');
     food = flux >= 250 ? 'yüksek' : flux >= 40 ? 'orta' : 'düşük';
     if (food === 'düşük') risks.push('biyosfer zayıf: av ve bitki az');
   }

@@ -3,17 +3,19 @@
  * (they may arrive over a network), so every field is checked. A rejected
  * command never mutates state.
  */
-import { blockedReason, buildCost, canBuildIn, designOf, excavateCost } from './speciesRules';
+import { blockedReason, blockedText, buildCost, canBuildIn, designOf, excavateCost } from './speciesRules';
 import { EXCAVATE_MAX_DAMAGE, maxUndergroundSlots, UNDERGROUND_BUILDINGS } from './constants';
 import { isOcean, sectorOf } from './coords';
 import { wrapTurns } from './dmath';
 import { findBody } from './orbit';
+import { nearestUnknown, retargetExplorer } from './explore';
 import { BUILDING_TYPES, RESOURCES, type BuildingType, type GameState, type Id, type Resource, type ResourceMap } from './types';
 
 export type Issuer = Id | 'host';
 
 export type Command =
   | { type: 'moveUnit'; unitId: Id; targetAngle: number }
+  | { type: 'explore'; unitId: Id }
   | { type: 'build'; bodyId: Id; sector: number; building: BuildingType; layer?: 'surface' | 'underground' }
   | { type: 'excavate'; bodyId: Id; sector: number }
   | { type: 'extract'; bodyId: Id; sector: number; resource: Resource; amount: number }
@@ -44,6 +46,9 @@ export function validateShape(env: unknown): Validation {
     case 'moveUnit':
       if (!isSafeInt(c.unitId)) return fail('moveUnit.unitId must be an integer');
       if (!isFiniteNum(c.targetAngle)) return fail('moveUnit.targetAngle must be a finite number');
+      return ok;
+    case 'explore':
+      if (!isSafeInt(c.unitId)) return fail('explore.unitId must be an integer');
       return ok;
     case 'build':
       if (!isSafeInt(c.bodyId) || !isSafeInt(c.sector)) return fail('build.bodyId/sector must be integers');
@@ -93,12 +98,22 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       if (!u) return fail(`unit ${cmd.unitId} does not exist`);
       if (issuer !== 'host' && u.owner !== issuer) return fail(`unit ${u.id} is not owned by state ${issuer}`);
       if (u.kind === 'satellite') return fail('satellites follow their orbit; orbital transfers are not available in F0 (F5-07)');
-      if (u.kind === 'ground') {
+      if (u.kind === 'ground' || u.kind === 'scout') {
         const body = findBody(state, u.bodyId)!;
         const target = body.sectors[sectorOf(cmd.targetAngle, body.sectors.length)]!;
         const why = blockedReason(designOf(state, u.owner), body, target);
-        if (why) return fail(why.startsWith('ocean') ? `target sector ${target.index} is ocean; ground units cannot enter it` : `target sector ${target.index} is land; this species' ground units cannot enter it`);
+        if (why) return fail(`hedef ${blockedText(why)}`);
       }
+      return ok;
+    }
+    case 'explore': {
+      const u = state.units.find((x) => x.id === cmd.unitId);
+      if (!u) return fail(`unit ${cmd.unitId} does not exist`);
+      if (issuer !== 'host' && u.owner !== issuer) return fail(`unit ${u.id} is not owned by state ${issuer}`);
+      if (u.kind !== 'ground' && u.kind !== 'scout') return fail('yalnızca yüzey birimleri keşfe çıkabilir');
+      if (!state.states.find((s) => s.id === u.owner)!.known) return fail('bu dünyada keşif sisi yok: her yer zaten biliniyor');
+      const t = nearestUnknown(state, u);
+      if (t.sector === null) return fail(`keşfedilecek erişilebilir bilinmeyen alan yok: ${t.reason}`);
       return ok;
     }
     case 'build': {
@@ -171,6 +186,13 @@ export function applyCommand(state: GameState, env: Envelope): void {
       u.targetAngle = wrapTurns(cmd.targetAngle);
       u.status = 'moving';
       u.stallReason = null;
+      u.explore = false;
+      return;
+    }
+    case 'explore': {
+      const u = state.units.find((x) => x.id === cmd.unitId)!;
+      u.explore = true;
+      retargetExplorer(state, u);
       return;
     }
     case 'build': {

@@ -8,8 +8,28 @@
  */
 import { assess } from '../sim/environment';
 import {
-  ANATOMY,
   BIOCHEM_LABEL,
+  BODY_PLANS,
+  DIET_EFFECTS,
+  DIETS,
+  type Diet,
+  COUNT_LABEL,
+  COUNT_SLOTS,
+  COVERING_CHOICES,
+  HEAD_CHOICES,
+  MANIPULATOR_CHOICES,
+  PLAN_LIMITS,
+  SENSE_CHOICES,
+  SIZE_CHOICES,
+  TAIL_CHOICES,
+  type BodyPlan,
+  type Choice,
+  type Covering,
+  type Head,
+  type Manipulator,
+  type Sense,
+  type Size,
+  type Tail,
   BIOCHEM_SOLVENTS,
   BIOCHEMS,
   DEFAULT_SPECIES,
@@ -29,10 +49,9 @@ import {
   comfortBand,
   TRAITS,
   validateSpecies,
-  type SlotId,
   type SpeciesDesign,
 } from '../sim/species';
-import { StartGenerationError } from '../sim/startgen';
+import { repairAnatomy, StartGenerationError } from '../sim/startgen';
 import type { GameState, WorldConfig } from '../sim/types';
 import { createWorld, validateConfig } from '../sim/worldgen';
 import { POPULATION_MAX, POPULATION_MIN } from '../sim/constants';
@@ -82,6 +101,8 @@ export function pregameConfig(
     startPopulation: opts.population,
     species: structuredClone(design),
     homeworld: opts.homeworld,
+    // F2.1-06: a normal new game has no demo aircraft/satellite (the URL seed/test mode keeps them).
+    demoAssets: false,
   };
 }
 
@@ -274,9 +295,20 @@ export class Pregame {
         on: d.metabolism === m,
         disabled: m === 'phototroph' && d.habitat === 'subterranean' ? 'yer altında ışık yok' : undefined,
       })),
-      (m) => this.set((x) => (x.metabolism = m as SpeciesDesign['metabolism'])),
+      (m) =>
+        this.set((x) => {
+          x.metabolism = m as SpeciesDesign['metabolism'];
+          x.diet = x.metabolism === 'heterotroph' ? (x.diet ?? 'omnivore') : null;
+        }),
       'Besin kaynağını belirler (oyun varsayımı, DEC-0021).',
     );
+    if (d.metabolism === 'heterotroph')
+      this.chips(
+        'Beslenme',
+        DIETS.map((x) => ({ id: x, label: DIET_EFFECTS[x].label, on: d.diet === x })),
+        (x) => this.set((y) => (y.diet = x as Diet)),
+        DIET_EFFECTS[d.diet ?? 'omnivore'].info,
+      );
     this.chips(
       'Yaşam alanı',
       HABITATS.map((h) => ({
@@ -291,28 +323,47 @@ export class Pregame {
             x.metabolism = 'chemotroph';
             this.notice = 'Metabolizma kemosentez oldu: yer altında fotosentez yapılamaz.';
           }
-          const loc = ANATOMY.find((s) => s.id === 'locomotion')!.options.find((o) => o.id === x.anatomy.locomotion)!;
-          if (x.habitat === 'aquatic' && !loc.moves?.includes('liquid')) x.anatomy.locomotion = 'fins';
-          if ((x.habitat === 'terrestrial' || x.habitat === 'subterranean') && !loc.moves?.includes('land')) x.anatomy.locomotion = 'legs';
+          repairAnatomy(x.anatomy, x.habitat);
         }),
       'Sucul türler denizde, karasal türler karada yaşar ve inşa eder; amfibikler ikisinde de.',
     );
   }
 
   private anatomyTab(): void {
-    for (const slot of ANATOMY) {
-      const cur = this.design.anatomy[slot.id];
+    const a = this.design.anatomy;
+    const lim = PLAN_LIMITS[a.plan];
+    const fix = (x: SpeciesDesign) => repairAnatomy(x.anatomy, x.habitat);
+    const opt = <T extends string>(list: readonly Choice<T>[], cur: T, allowed?: readonly T[]) =>
+      list.filter((o) => !allowed || allowed.includes(o.id)).map((o) => ({ id: o.id, label: `${o.label}${o.cost ? ` (${o.cost > 0 ? '+' : ''}${o.cost})` : ''}${o.cosmetic ? ' ·görünüş' : ''}`, on: o.id === cur }));
+    this.chips(
+      'Gövde planı',
+      BODY_PLANS.map((p) => ({ id: p, label: `${PLAN_LIMITS[p].label}${PLAN_LIMITS[p].cost ? ` (+${PLAN_LIMITS[p].cost})` : ''}`, on: p === a.plan })),
+      (id) => this.set((x) => ((x.anatomy.plan = id as BodyPlan), fix(x))),
+      lim.info,
+    );
+    this.chips('Boyut', opt(SIZE_CHOICES, a.size), (id) => this.set((x) => ((x.anatomy.size = id as Size), fix(x))), SIZE_CHOICES.find((o) => o.id === a.size)!.info);
+    this.chips('Baş', opt(HEAD_CHOICES, a.head, lim.heads), (id) => this.set((x) => (x.anatomy.head = id as Head)), HEAD_CHOICES.find((o) => o.id === a.head)!.info);
+    this.chips('Duyu', opt(SENSE_CHOICES, a.senses), (id) => this.set((x) => ((x.anatomy.senses = id as Sense), fix(x))), SENSE_CHOICES.find((o) => o.id === a.senses)!.info);
+    for (const k of COUNT_SLOTS) {
       this.chips(
-        slot.label,
-        slot.options.map((o) => ({
-          id: o.id,
-          label: `${o.label}${o.cost ? ` (${o.cost > 0 ? '+' : ''}${o.cost})` : ''}`,
-          on: o.id === cur,
-        })),
-        (id) => this.set((x) => (x.anatomy[slot.id as SlotId] = id)),
-        slot.options.find((o) => o.id === cur)?.info ?? '',
+        COUNT_LABEL[k],
+        lim.counts[k].map((v) => ({ id: String(v), label: String(v), on: v === a[k] })),
+        (id) => this.set((x) => ((x.anatomy[k] = Number(id)), fix(x))),
+        k === 'wings' ? 'Kanat uçuş sağlar (yalnızca atmosferde); yaşam alanını değiştirmez.' : k === 'fins' ? 'Yüzgeç sıvıda yüzmeyi sağlar; karada yürütmez.' : '',
       );
     }
+    this.chips('Tutucu', opt(MANIPULATOR_CHOICES, a.manipulator), (id) => this.set((x) => ((x.anatomy.manipulator = id as Manipulator), fix(x))), MANIPULATOR_CHOICES.find((o) => o.id === a.manipulator)!.info);
+    this.chips('Örtü', opt(COVERING_CHOICES, a.covering), (id) => this.set((x) => (x.anatomy.covering = id as Covering)), COVERING_CHOICES.find((o) => o.id === a.covering)!.info);
+    this.chips('Kuyruk', opt(TAIL_CHOICES, a.tail, lim.tails), (id) => this.set((x) => ((x.anatomy.tail = id as Tail), fix(x))), TAIL_CHOICES.find((o) => o.id === a.tail)!.info);
+    this.chips(
+      'Kazıcı uzuv',
+      [
+        { id: 'no', label: 'Yok', on: !a.digger },
+        { id: 'yes', label: 'Var (+1)', on: a.digger },
+      ],
+      (id) => this.set((x) => (x.anatomy.digger = id === 'yes')),
+      'Kazı %30 ucuz.',
+    );
   }
 
   private traitsTab(): void {

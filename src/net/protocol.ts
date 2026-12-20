@@ -10,13 +10,15 @@ import type { Body, GameState, Id, PoliticalState, ResourceMap, Sector, SpeciesR
  * 2 since F1.0: schema-2 sectors and hidden underground fields.
  * 3 since F2.0-01: schema-3 bodies carry a spin direction.
  * 4 since F2.0-03: species (other states' designs hidden) and climates.
+ * 5 since F2.1-01/06: schema-5 state (species v2, flora, life economy,
+ * exploration); sectors carry `known` and unexplored sectors are fogged.
  */
-export const PROTOCOL_VERSION = 4;
+export const PROTOCOL_VERSION = 5;
 
 export type Role = 'admin' | 'player';
 
 /** A political state as seen by a viewer: other states' stocks are hidden. */
-export type StateView = Omit<PoliticalState, 'stock'> & { stock: ResourceMap | null };
+export type StateView = Omit<PoliticalState, 'stock' | 'life' | 'known'> & { stock: ResourceMap | null; life: PoliticalState['life'] | null; known: PoliticalState['known'] | null };
 
 /**
  * Sector fields only the sector's owner may see (F1.0-03 knowledge boundary):
@@ -26,7 +28,15 @@ export type StateView = Omit<PoliticalState, 'stock'> & { stock: ResourceMap | n
  */
 export const HIDDEN_SECTOR_FIELDS = ['underground', 'undergroundDepthM', 'excavatedSlots', 'undergroundBuildings'] as const;
 export type HiddenSectorField = (typeof HIDDEN_SECTOR_FIELDS)[number];
-export type SectorView = Omit<Sector, HiddenSectorField> & { [K in HiddenSectorField]: Sector[K] | null };
+/**
+ * Fields of a sector the viewer has not explored (F2.1-06, only for states
+ * with a knowledge map): its resources, flora, occupants and buildings are
+ * unknown (null); the depth of an unexplored seabed is unknown too
+ * (elevationM null); land elevation stays visible from orbit.
+ */
+export const FOG_SECTOR_FIELDS = ['surface', 'flora', 'owner', 'population', 'buildings', 'damage'] as const;
+export type FogSectorField = (typeof FOG_SECTOR_FIELDS)[number];
+export type SectorView = Omit<Sector, HiddenSectorField | FogSectorField | 'elevationM'> & { [K in HiddenSectorField | FogSectorField]: Sector[K] | null } & { elevationM: number | null; known: boolean };
 export type BodyView = Omit<Body, 'sectors'> & { sectors: SectorView[] };
 
 /** What a client may know. The RNG state is never sent (it would reveal future events). */

@@ -6,13 +6,14 @@ import { canonicalHash, canonicalize } from '../sim/canonical';
 import type { LogEntry } from '../sim/session';
 import type { GameState } from '../sim/types';
 import { validateState } from './validate';
-import { DEFAULT_SPECIES } from '../sim/species';
+import { canonicalDesign, DEFAULT_SPECIES, isDesignV1, upgradeDesign } from '../sim/species';
+import { initialFlora } from '../sim/biosphere';
 import { targetTempK } from '../sim/environment';
 import { assignClimates, fittedGreenhouse } from '../sim/worldgen';
 import type { Body } from '../sim/types';
 
 export const SAVE_FORMAT = 'genesis-save';
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
@@ -38,6 +39,12 @@ export type Migration = (save: Record<string, unknown>) => Record<string, unknow
  * neutral default species, whose effects are all at their base value, so the
  * simulation continues exactly as before) and body climates, computed as for a
  * classic (non-pregame) world.
+ * v4 -> v5 (F2.1-01/06): species designs move to the v2 body-plan model
+ * (upgradeDesign keeps every v1 part's point cost), sectors get their native
+ * flora cover (derived, no RNG), units an explore flag (off), and states the
+ * food/life-liquid economy and exploration fog switched OFF (life and known
+ * null): old worlds get no free stock, no starvation loop and no reset, and
+ * continue exactly as before (tested with real F2.0 saves).
  */
 export const MIGRATIONS: Readonly<Record<number, Migration>> = {
   1: (save) => {
@@ -58,10 +65,40 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
     const home = state.bodies.find((b) => b.id === state.homeBodyId);
     if (!home || !home.orbit) throw new Error('v3 save without a valid home planet');
     assignClimates(state.bodies, home, DEFAULT_SPECIES, fittedGreenhouse(state.bodies, home, targetTempK(DEFAULT_SPECIES)), true);
-    state.species = [{ origin: 'default', design: structuredClone(DEFAULT_SPECIES), homeBodyId: home.id }];
+    state.species = [{ origin: 'default', design: structuredClone(DEFAULT_SPECIES_V1), homeBodyId: home.id }];
     for (const x of state.states) x.speciesIndex = 0;
     return save;
   },
+  4: (save) => {
+    const state = save.state as { schema: number; config: { species?: unknown }; species: { design: unknown }[]; bodies: Body[]; states: Record<string, unknown>[]; units: Record<string, unknown>[] };
+    state.schema = 5;
+    if (state.config.species !== undefined) {
+      if (!isDesignV1(state.config.species)) throw new Error('v4 config species is not a v1 design');
+      state.config.species = canonicalDesign(upgradeDesign(state.config.species));
+    }
+    for (const sp of state.species) {
+      if (!isDesignV1(sp.design)) throw new Error('v4 species design is not a v1 design');
+      sp.design = canonicalDesign(upgradeDesign(sp.design));
+    }
+    for (const b of state.bodies) for (const sec of b.sectors) sec.flora = initialFlora(b, sec);
+    for (const x of state.states) Object.assign(x, { life: null, known: null });
+    for (const u of state.units) u.explore = false;
+    return save;
+  },
+};
+
+/** The neutral default species as schema 4 stored it (v1 design); migration 4 -> 5 converts it to DEFAULT_SPECIES. */
+const DEFAULT_SPECIES_V1 = {
+  name: 'Yerliler',
+  color: '#4fc3f7',
+  biochem: 'carbon',
+  solvent: 'water',
+  metabolism: 'heterotroph',
+  habitat: 'terrestrial',
+  anatomy: { body: 'bilateral', locomotion: 'legs', manipulator: 'hands', covering: 'skin', senses: 'eyes' },
+  traits: [],
+  pointBudget: true,
+  fantasy: false,
 };
 
 export class SaveError extends Error {

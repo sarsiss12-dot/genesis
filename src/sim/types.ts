@@ -14,7 +14,8 @@ export type ResourceMap = Partial<Record<Resource, number>>;
 /** Resources considered rare: only obtained when actually present in a source. */
 export const RARE_RESOURCES: readonly Resource[] = ['iridium', 'platinum'];
 
-export const BUILDING_TYPES = ['farm', 'housing', 'workshop', 'mine', 'launchpad'] as const;
+/** 'storage', 'admin' and 'pump' (life-liquid extraction) since F2.1-06. */
+export const BUILDING_TYPES = ['farm', 'housing', 'workshop', 'mine', 'launchpad', 'storage', 'admin', 'pump'] as const;
 export type BuildingType = (typeof BUILDING_TYPES)[number];
 export type BuildingMap = Partial<Record<BuildingType, number>>;
 
@@ -53,6 +54,8 @@ export interface Sector {
   excavatedSlots: number;
   /** Buildings occupying excavated slots (separate from surface buildings). */
   undergroundBuildings: BuildingMap;
+  /** Native flora cover, permille of the ground (F2.1-05/06; 0 on lifeless worlds). */
+  flora: number;
 }
 
 export interface Crater {
@@ -102,7 +105,22 @@ export interface PoliticalState {
   stock: ResourceMap;
   /** Index into GameState.species (schema 4). */
   speciesIndex: number;
+  /** Food and life-liquid economy (F2.1-06); null = off (classic worlds and saves made before F2.1). */
+  life: LifeState | null;
+  /** Explored sectors per body id (F2.1-06); null = no exploration fog (classic worlds and older saves). */
+  known: KnownMap | null;
 }
+
+/** Stocks and health of a state's population (integers; units per DEC-0024). */
+export interface LifeState {
+  food: number;
+  liquid: number;
+  /** Population health, permille (1000 = healthy). */
+  health: number;
+}
+
+/** Body id -> sorted indices of explored sectors. */
+export type KnownMap = Record<string, number[]>;
 
 /**
  * A species in the world (schema 4, F2.0-03). `origin`: designed by the
@@ -116,7 +134,8 @@ export interface SpeciesRecord {
   homeBodyId: Id;
 }
 
-export type UnitKind = 'ground' | 'aircraft' | 'satellite';
+/** 'scout' (F2.1-06): a habitat-appropriate local exploration unit; moves like a ground unit. */
+export type UnitKind = 'ground' | 'aircraft' | 'satellite' | 'scout';
 
 export interface Unit {
   id: Id;
@@ -134,6 +153,8 @@ export interface Unit {
   targetAngle: Turns | null;
   status: 'idle' | 'moving' | 'stalled';
   stallReason: string | null;
+  /** Automatic "explore the nearest unknown accessible area" order (F2.1-06). */
+  explore: boolean;
 }
 
 export type CompositionPpm = Partial<Record<Resource, number>>;
@@ -207,7 +228,7 @@ export interface WorldConfig {
 
 export interface GameState {
   /** 2 since F1.0 (underground slots); v1 saves are migrated. */
-  schema: 4;
+  schema: 5;
   config: WorldConfig;
   tick: number;
   nextId: Id;

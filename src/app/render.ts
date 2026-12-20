@@ -20,6 +20,9 @@ export const BUILDING_STYLE: Record<BuildingType, { color: string; label: string
   workshop: { color: '#90a4ae', label: 'Atölye' },
   mine: { color: '#a1887f', label: 'Maden' },
   launchpad: { color: '#ef5350', label: 'Rampa' },
+  storage: { color: '#ce93d8', label: 'Depo' },
+  admin: { color: '#ffb300', label: 'Yönetim' },
+  pump: { color: '#4dd0e1', label: 'Sıvı pompası' },
 };
 
 export interface Flash {
@@ -450,6 +453,21 @@ function glyph(ctx: CanvasRenderingContext2D, type: BuildingType, s: number) {
       ctx.moveTo(s * 0.7, 0);
       ctx.lineTo(-s / 2, -s / 3);
       ctx.lineTo(-s / 2, s / 3);
+      ctx.closePath();
+      break;
+    case 'storage':
+      ctx.rect(-s / 2, -s / 3, s * 0.8, (s * 2) / 3);
+      break;
+    case 'admin':
+      ctx.moveTo(s * 0.6, 0);
+      ctx.lineTo(0, -s / 2);
+      ctx.lineTo(-s / 2, 0);
+      ctx.lineTo(0, s / 2);
+      ctx.closePath();
+      break;
+    case 'pump':
+      ctx.moveTo(s / 2, 0);
+      ctx.arc(0, 0, s / 2, 0, Math.PI);
       ctx.closePath();
       break;
   }

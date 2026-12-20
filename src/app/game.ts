@@ -22,7 +22,7 @@ import { INSTALL_GUIDE, isFullscreen, isStandaloneDisplay, toggleFullscreen, typ
 import { canvasSize, type CanvasSize } from './viewport';
 import { knownEnv, PlanetArt, type Quality } from './planetArt';
 import type { KnownEnv } from './terrain';
-import { buildCost, canBuildIn, designOf, excavateCost } from '../sim/speciesRules';
+import { blockedText, buildCost, canBuildIn, designOf, excavateCost } from '../sim/speciesRules';
 import { BIOCHEM_LABEL, SOLVENT_LABEL } from '../sim/species';
 import type { Climate } from '../sim/environment';
 
@@ -402,7 +402,7 @@ export class Game {
       } else if (e.type === 'commandRejected' && e.issuer === this.player) {
         this.toast(`Komut reddedildi: ${e.reason}`);
       } else if (e.type === 'unitStalled') {
-        this.note(`Birim ${e.unitId} durdu: ${e.reason}`);
+        this.note(`Birim ${e.unitId} durdu: ${blockedText(e.reason)}`);
       }
     }
     this.flashes = this.flashes.filter((f) => f.until > now);
@@ -550,9 +550,9 @@ export class Game {
       const u = s.units.find((x) => x.id === p.unitId)!;
       const owner = s.states.find((x) => x.id === u.owner)!;
       this.selectedUnit = u.id;
-      h('h3', `Birim #${u.id} (${({ ground: 'kara', aircraft: 'hava', satellite: 'uydu' } as const)[u.kind]})`);
+      h('h3', `Birim #${u.id} (${({ ground: 'işçi', aircraft: 'hava', satellite: 'uydu', scout: 'kâşif' } as const)[u.kind]})`);
       h('p', `Sahip: ${owner.name} · Katman: ${u.layer} · İrtifa: ${u.altitudeKm} km`);
-      h('p', `Durum: ${u.status}${u.stallReason ? ` — ${u.stallReason}` : ''}`);
+      h('p', `Durum: ${u.status}${u.stallReason ? ` — ${blockedText(u.stallReason)}` : ''}`);
       if (u.owner === this.player && u.kind !== 'satellite') h('p', 'Seçildi. Hedef sektörü uzun basarak seçin ve "Seçili birimi buraya gönder" düğmesine dokunun.', 'hint');
     } else {
       const b = s.bodies.find((x) => x.id === p.bodyId)!;

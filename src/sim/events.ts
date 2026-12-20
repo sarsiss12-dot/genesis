@@ -8,4 +8,6 @@ export type TickEvent =
   | { type: 'unitStalled'; unitId: Id; reason: string }
   | { type: 'meteorSpawned'; meteorId: Id }
   | { type: 'meteorDespawned'; meteorId: Id }
+  | { type: 'shortage'; stateId: Id; food: boolean; liquid: boolean }
+  | { type: 'exploreDone'; unitId: Id; reason: string }
   | { type: 'impact'; meteorId: Id; bodyId: Id; sector: number; kind: 'impact' | 'airburst' | 'absorbed' | 'star' };

@@ -1,37 +1,68 @@
 /** Viewer-specific projection of the authoritative state (fog/security boundary). */
 import { canonicalHash } from '../sim/canonical';
 import type { GameState, Id } from '../sim/types';
-import { HIDDEN_SECTOR_FIELDS, type SectorView, type ViewState } from './protocol';
+import { FOG_SECTOR_FIELDS, HIDDEN_SECTOR_FIELDS, type SectorView, type ViewState } from './protocol';
+import { isKnown } from '../sim/explore';
+import { sectorOf } from '../sim/coords';
 
-function hideSector<T extends SectorView>(s: T): T {
+function hideSector(s: SectorView): SectorView {
   for (const k of HIDDEN_SECTOR_FIELDS) (s as Record<string, unknown>)[k] = null;
   return s;
 }
 
+function fogSector(s: SectorView, seaLevelM: number): SectorView {
+  for (const k of FOG_SECTOR_FIELDS) (s as Record<string, unknown>)[k] = null;
+  if (s.elevationM !== null && s.elevationM < seaLevelM) s.elevationM = null;
+  s.known = false;
+  return s;
+}
+
 export function projectState(state: GameState, viewer: Id): ViewState {
-  const { rng: _rng, states, bodies, species, ...rest } = structuredClone(state);
-  const mine = states.find((s) => s.id === viewer)?.speciesIndex ?? -1;
+  const { rng: _rng, states, bodies, species, units, ...rest } = structuredClone(state);
+  const me = states.find((s) => s.id === viewer);
+  const mine = me?.speciesIndex ?? -1;
   const ownHome = species[mine]?.homeBodyId ?? -1;
+  // F2.1-06: on bodies the viewer explores, unexplored sectors are fogged and other states' units there are hidden.
+  const fogged = (bodyId: Id) => !!me?.known && String(bodyId) in me.known;
+  const visible = (bodyId: Id, sector: number) => !me || isKnown(me, bodyId, sector) || !fogged(bodyId);
   return {
     ...rest,
     viewer,
+    units: units.filter((u) => {
+      if (u.owner === viewer || u.kind === 'satellite') return true;
+      const b = bodies.find((x) => x.id === u.bodyId)!;
+      return visible(b.id, sectorOf(u.angle, b.sectors.length));
+    }),
     species: species.map((sp, i) => (i === mine ? sp : null)),
     bodies: bodies.map((b) => {
       const present = b.id === ownHome || b.sectors.some((s) => s.owner === viewer);
       const climate = b.climate && !present ? { ...b.climate, life: null } : b.climate;
-      return { ...b, climate, sectors: b.sectors.map((s) => (s.owner === viewer ? s : hideSector(s as SectorView))) };
+      return {
+        ...b,
+        climate,
+        sectors: b.sectors.map((s) => {
+          const v = { ...s, known: true } as SectorView;
+          if (s.owner !== viewer) hideSector(v);
+          return visible(b.id, s.index) ? v : fogSector(v, b.seaLevelM);
+        }),
+      };
     }),
-    states: states.map((s) => ({ ...s, stock: s.id === viewer ? s.stock : null })),
+    states: states.map((s) => (s.id === viewer ? s : { ...s, stock: null, life: null, known: null })),
   };
 }
 
-/** The part of a view that every viewer must agree on (private fields removed). */
+/**
+ * The part of a view that every viewer must agree on (private and
+ * viewer-dependent fields removed; unit visibility depends on exploration
+ * since F2.1-06, so units are left out).
+ */
 export function publicPart(view: ViewState): Omit<ViewState, 'viewer'> {
   const { viewer: _viewer, ...rest } = structuredClone(view);
   return {
     ...rest,
-    bodies: rest.bodies.map((b) => ({ ...b, climate: b.climate && { ...b.climate, life: null }, sectors: b.sectors.map((s) => hideSector(s)) })),
-    states: rest.states.map((s) => ({ ...s, stock: null })),
+    units: [],
+    bodies: rest.bodies.map((b) => ({ ...b, climate: b.climate && { ...b.climate, life: null }, sectors: b.sectors.map((s) => fogSector(hideSector(s), b.seaLevelM)) })),
+    states: rest.states.map((s) => ({ ...s, stock: null, life: null, known: null })),
     species: rest.species.map(() => null),
   };
 }

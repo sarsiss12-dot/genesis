@@ -14,17 +14,18 @@ import {
   pointsUsed,
   SOLVENT_LIQUID_K,
   SOLVENTS,
+  NEUTRAL_EFFECTS,
   speciesEffects,
   validateSpecies,
   type SpeciesDesign,
 } from '../src/sim/species';
 import { assess, deriveClimate, habitableSector, targetTempK } from '../src/sim/environment';
 import { placeAiSpecies, randomSpecies, StartGenerationError } from '../src/sim/startgen';
-import { blockedReason, buildCost, excavateCost, populationLoss } from '../src/sim/speciesRules';
+import { blockedReason, blockedText, buildCost, excavateCost, populationLoss } from '../src/sim/speciesRules';
 import { BUILD_COST, EXCAVATE_COST } from '../src/sim/constants';
 import { validateCommand } from '../src/sim/commands';
 import { seedRng } from '../src/sim/rng';
-import { createSave, loadSave } from '../src/persist/save';
+import { createSave, loadSave, SAVE_VERSION } from '../src/persist/save';
 import { validateState } from '../src/persist/validate';
 import { projectState, publicPart } from '../src/net/view';
 import { canonicalHash } from '../src/sim/canonical';
@@ -32,7 +33,13 @@ import type { Body, GameState } from '../src/sim/types';
 import { deleteTemplate, listTemplates, loadTemplate, parseTemplate, saveTemplate, serializeTemplate, TemplateError } from '../src/persist/speciesTemplate';
 import { testConfig } from './helpers';
 
-const sp = (over: Partial<SpeciesDesign> = {}): SpeciesDesign => ({ ...structuredClone(DEFAULT_SPECIES), name: 'Test', ...over });
+const sp = (over: Partial<SpeciesDesign> = {}): SpeciesDesign => {
+  const d = { ...structuredClone(DEFAULT_SPECIES), name: 'Test', ...over };
+  if (!('diet' in over)) d.diet = d.metabolism === 'heterotroph' ? 'omnivore' : null;
+  return d;
+};
+const fins = { ...DEFAULT_SPECIES.anatomy, legs: 0, fins: 2 };
+const wings = { ...DEFAULT_SPECIES.anatomy, wings: 2 };
 const homeOf = (s: GameState) => s.bodies.find((b) => b.id === s.homeBodyId)!;
 const bodyOf = (s: GameState, stateIndex: number) => s.bodies.find((b) => b.id === s.species[s.states[stateIndex]!.speciesIndex]!.homeBodyId)!;
 
@@ -44,8 +51,7 @@ function allCombos(): SpeciesDesign[] {
       for (const habitat of HABITATS)
         for (const metabolism of METABOLISMS) {
           if (habitat === 'subterranean' && metabolism === 'phototroph') continue;
-          const locomotion = habitat === 'aquatic' ? 'fins' : 'legs';
-          out.push(sp({ biochem, solvent, habitat, metabolism, anatomy: { ...DEFAULT_SPECIES.anatomy, locomotion } }));
+          out.push(sp({ biochem, solvent, habitat, metabolism, anatomy: habitat === 'aquatic' ? fins : { ...DEFAULT_SPECIES.anatomy, digger: habitat === 'subterranean' } }));
         }
   return out;
 }
@@ -53,7 +59,7 @@ function allCombos(): SpeciesDesign[] {
 describe('species model (F2.0-03)', () => {
   it('the neutral default is valid and leaves every effect at its base value', () => {
     expect(validateSpecies(DEFAULT_SPECIES)).toEqual({ errors: [], warnings: [] });
-    expect(speciesEffects(DEFAULT_SPECIES)).toEqual({ mobility: 1000, resilience: 0, buildCost: 1000, toleranceK: 0, foodNeed: 1000 });
+    expect(speciesEffects(DEFAULT_SPECIES)).toEqual(NEUTRAL_EFFECTS);
     expect(pointsUsed(DEFAULT_SPECIES)).toBe(0);
   });
 
@@ -62,7 +68,7 @@ describe('species model (F2.0-03)', () => {
     expect(errs(sp({ biochem: 'silicon', solvent: 'water' }))).toMatch(/uyumsuz/);
     expect(errs(sp({ biochem: 'boron', solvent: 'formamide' }))).toMatch(/uyumsuz/);
     expect(errs(sp({ metabolism: 'phototroph', habitat: 'subterranean' }))).toMatch(/ışıkla beslenemez/);
-    expect(errs(sp({ anatomy: { ...DEFAULT_SPECIES.anatomy, locomotion: 'fins' } }))).toMatch(/karada hareket/);
+    expect(errs(sp({ anatomy: fins }))).toMatch(/karada yürüyebilmeli/);
     expect(errs(sp({ traits: ['hardy', 'nimble', 'industrious', 'adaptable'] }))).toMatch(/bütçesi aşıldı: 8\/6/);
     expect(validateSpecies(sp({ traits: ['hardy', 'nimble', 'industrious', 'adaptable'], pointBudget: false })).errors).toEqual([]);
     expect(validateSpecies(sp({ traits: ['hardy', 'nimble', 'industrious', 'adaptable'], pointBudget: false })).warnings.join()).toMatch(/dengesiz/);
@@ -71,7 +77,7 @@ describe('species model (F2.0-03)', () => {
     expect(errs(sp({ traits: ['a', 'b', 'c', 'd', 'e'] }))).toMatch(/en fazla 4/);
     expect(errs({ ...sp(), fantasy: true })).toMatch(/fantastik/);
     expect(errs({ ...sp(), biochem: 'synthetic' })).toMatch(/bilinmeyen biyokimya/);
-    expect(errs({ ...sp(), anatomy: { ...DEFAULT_SPECIES.anatomy, extra: 'x' } })).toMatch(/bilinmeyen anatomi/);
+    expect(errs({ ...sp(), anatomy: { ...DEFAULT_SPECIES.anatomy, extra: 'x' } })).toMatch(/bilinmeyen anatomi alanı/);
     expect(errs({ ...sp(), color: 'red' })).toMatch(/renk/);
     expect(errs(null)).toMatch(/nesne/);
     // Negative points pay for positive ones within the budget.
@@ -85,18 +91,20 @@ describe('species model (F2.0-03)', () => {
       expect(v.errors).toEqual([]);
       expect(v.warnings.join()).toMatch(/spekülatif/);
     }
-    const winged = sp({ anatomy: { ...DEFAULT_SPECIES.anatomy, locomotion: 'wings' } });
+    const winged = sp({ anatomy: wings });
     expect(validateSpecies(winged).errors).toEqual([]);
     expect(winged.habitat).toBe('terrestrial');
   });
 
   it('effects add up from anatomy and traits and are clamped', () => {
-    const e = speciesEffects(sp({ anatomy: { body: 'radial', locomotion: 'legs', manipulator: 'grasping', covering: 'shell', senses: 'eyes' }, traits: ['hardy', 'adaptable'] }));
+    const radial = { ...DEFAULT_SPECIES.anatomy, plan: 'radial' as const, head: 'none' as const, tail: 'none' as const, eyes: 3, arms: 3, legs: 4 };
+    const e = speciesEffects(sp({ anatomy: { ...radial, manipulator: 'grasping', covering: 'shell' }, traits: ['hardy', 'adaptable'] }));
     expect(e.resilience).toBe(100 + 150 + 150);
+    expect(e.perception).toBe(850); // no head
     expect(e.mobility).toBe(1000 - 100 - 100);
     expect(e.buildCost).toBe(900);
     expect(e.toleranceK).toBe(15);
-    const slow = speciesEffects(sp({ anatomy: { body: 'radial', locomotion: 'tentacles', manipulator: 'hands', covering: 'shell', senses: 'eyes' }, traits: ['sluggish'], pointBudget: false }));
+    const slow = speciesEffects(sp({ anatomy: { ...radial, legs: 0, tentacles: 4, covering: 'shell' }, traits: ['sluggish'], pointBudget: false }));
     expect(slow.mobility).toBe(600); // 1000-100-100-100-150 = 550, clamped
   });
 });
@@ -255,18 +263,26 @@ describe('species effects in the simulation (F2.0-03)', () => {
     const home = homeOf(w);
     const ocean = home.sectors.find((s) => s.elevationM < home.seaLevelM)!;
     const land = home.sectors.find((s) => s.elevationM >= home.seaLevelM)!;
-    const fish = sp({ habitat: 'aquatic', anatomy: { ...DEFAULT_SPECIES.anatomy, locomotion: 'fins' } });
+    const fish = sp({ habitat: 'aquatic', anatomy: fins });
     expect(blockedReason(fish, home, ocean)).toBeNull();
-    expect(blockedReason(fish, home, land)).toMatch(/land/);
-    expect(blockedReason(DEFAULT_SPECIES, home, ocean)).toMatch(/ocean/);
-    const bird = sp({ anatomy: { ...DEFAULT_SPECIES.anatomy, locomotion: 'wings' } });
+    expect(blockedReason(fish, home, land)).toMatch(/^shore at/);
+    expect(blockedReason(DEFAULT_SPECIES, home, ocean)).toMatch(/^ocean at/);
+    const bird = sp({ anatomy: wings });
     expect(blockedReason(bird, home, ocean)).toBeNull();
-    expect(blockedReason(bird, { ...home, atmosphereKm: 0 }, ocean)).toMatch(/ocean/);
-    expect(blockedReason(sp({ habitat: 'amphibious' }), home, ocean)).toBeNull();
+    expect(blockedReason(bird, { ...home, atmosphereKm: 0 }, ocean)).toMatch(/^ocean at/);
+    // F2.1-01: amphibious needs a swimming body for liquid and a walking body for land.
+    expect(blockedReason(sp({ habitat: 'amphibious', anatomy: { ...DEFAULT_SPECIES.anatomy, tail: 'fluke' } }), home, ocean)).toBeNull();
+    expect(blockedReason(sp({ habitat: 'amphibious' }), home, ocean)).toMatch(/^swim at/);
+    expect(blockedReason(sp({ habitat: 'amphibious', anatomy: fins }), home, land)).toMatch(/^land at/);
+    expect(blockedText(blockedReason(sp({ habitat: 'amphibious', anatomy: fins }), home, land)!)).toMatch(/yalnızca yüzgeç yetmez/);
+    // An aquatic species never leaves the liquid, even with legs and wings.
+    const walkingFish = sp({ habitat: 'aquatic', anatomy: { ...fins, legs: 4, wings: 2 } });
+    expect(validateSpecies(walkingFish).warnings.join()).toMatch(/karaya çıkamaz/);
+    expect(blockedReason(walkingFish, home, land)).toMatch(/^shore at/);
   });
 
   it('an aquatic species lives, builds and moves in the sea in a real world', () => {
-    const fish = sp({ habitat: 'aquatic', anatomy: { ...DEFAULT_SPECIES.anatomy, locomotion: 'fins' } });
+    const fish = sp({ habitat: 'aquatic', anatomy: fins });
     const w = createWorld(testConfig({ seed: 'sea', species: fish }));
     const home = homeOf(w);
     const me = w.states[0]!.id;
@@ -292,8 +308,10 @@ describe('species effects in the simulation (F2.0-03)', () => {
     const cheap = sp({ anatomy: { ...DEFAULT_SPECIES.anatomy, manipulator: 'grasping' }, traits: ['industrious'] });
     for (const [res, v] of Object.entries(BUILD_COST.farm)) expect(buildCost(cheap, 'farm')[res as 'iron']).toBe(Math.ceil((v * 800) / 1000));
     expect(buildCost(DEFAULT_SPECIES, 'farm')).toBe(BUILD_COST.farm);
-    const digger = sp({ habitat: 'subterranean', metabolism: 'chemotroph' });
+    const digger = sp({ habitat: 'subterranean' });
     for (const [res, v] of Object.entries(EXCAVATE_COST)) expect(excavateCost(digger)[res as 'iron']).toBe(Math.ceil((v * 500) / 1000));
+    const claws = sp({ anatomy: { ...DEFAULT_SPECIES.anatomy, digger: true } });
+    for (const [res, v] of Object.entries(EXCAVATE_COST)) expect(excavateCost(claws)[res as 'iron']).toBe(Math.ceil((v * 700) / 1000));
     expect(excavateCost(DEFAULT_SPECIES)).toBe(EXCAVATE_COST);
     expect(populationLoss(10000, 300, DEFAULT_SPECIES)).toBe(3000);
     expect(populationLoss(10000, 300, sp({ traits: ['hardy'] }))).toBe(2550);
@@ -315,7 +333,7 @@ describe('species effects in the simulation (F2.0-03)', () => {
     const r = replay(cfg, s.log, s.state.tick);
     expect(hashState(r)).toBe(s.hash());
     const loaded = loadSave(createSave(s.state, s.log));
-    expect(loaded.migratedFrom).toBe(4);
+    expect(loaded.migratedFrom).toBe(SAVE_VERSION);
     expect(hashState(loaded.state)).toBe(s.hash());
     const cont = new Session(loaded.state, loaded.log);
     cont.run(100);
@@ -376,7 +394,7 @@ describe('species templates (F2.0-06)', () => {
   }
 
   it('round-trips a design (biology, anatomy, traits, appearance) byte-identically', () => {
-    const d = sp({ name: 'Kum', color: '#a0b0c0', biochem: 'boron', solvent: 'ammonia', habitat: 'amphibious', metabolism: 'chemotroph', anatomy: { body: 'segmented', locomotion: 'tentacles', manipulator: 'grasping', covering: 'scales', senses: 'echolocation' }, traits: ['frugal'] });
+    const d = sp({ name: 'Kum', color: '#a0b0c0', biochem: 'boron', solvent: 'ammonia', habitat: 'amphibious', metabolism: 'chemotroph', anatomy: { plan: 'segmented', size: 'small', covering: 'scales', head: 'elongated', senses: 'echolocation', eyes: 2, manipulator: 'grasping', arms: 0, legs: 4, fins: 0, wings: 0, tentacles: 2, digger: false, tail: 'long' }, traits: ['frugal'] });
     const text = serializeTemplate(d);
     expect(parseTemplate(text)).toEqual(d);
     expect(serializeTemplate(parseTemplate(text))).toBe(text);
@@ -405,7 +423,7 @@ describe('species templates (F2.0-06)', () => {
     };
     expect(code('{not json')).toBe('parse');
     expect(code(JSON.stringify({ ...good, format: 'genesis-save' }))).toBe('format');
-    expect(code(JSON.stringify({ ...good, version: 2 }))).toBe('version-newer');
+    expect(code(JSON.stringify({ ...good, version: 3 }))).toBe('version-newer');
     expect(code(JSON.stringify({ ...good, version: 0 }))).toBe('version-invalid');
     expect(code(JSON.stringify({ ...good, design: null }))).toBe('invalid');
     const d = good.design as Record<string, unknown>;

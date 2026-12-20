@@ -65,6 +65,9 @@ export const BUILD_COST: Record<BuildingType, ResourceMap> = {
   workshop: { iron: 40, silicate: 40 },
   mine: { iron: 60 },
   launchpad: { iron: 300, silicate: 200 },
+  storage: { silicate: 60 },
+  admin: { silicate: 100, iron: 20 },
+  pump: { iron: 30, silicate: 30 },
 };
 
 /** Meteor composition presets in ppm (game-scale; rare-metal enrichment exaggerated, see MASTER_DESIGN 6). */

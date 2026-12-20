@@ -7,6 +7,7 @@ import type { TickEvent } from './events';
 import { processMeteors, spawnRandomMeteors } from './meteor';
 import type { GameState } from './types';
 import { updateUnits } from './units';
+import { updateLife } from './life';
 
 export function step(state: GameState, commands: readonly Envelope[] = []): TickEvent[] {
   const events: TickEvent[] = [];
@@ -26,6 +27,7 @@ export function step(state: GameState, commands: readonly Envelope[] = []): Tick
   updateUnits(state, events);
   spawnRandomMeteors(state, events);
   processMeteors(state, events);
+  updateLife(state, events);
   state.tick++;
   return events;
 }

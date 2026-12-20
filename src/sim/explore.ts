@@ -1,0 +1,98 @@
+/**
+ * Exploration and per-state knowledge (F2.1-06). A state with a knowledge
+ * map (`known`, new pregame games) only knows the sectors its surface units
+ * have physically reached or seen; movement reveals sectors within the
+ * species' sight. No teleport, no full reveal. States with `known: null`
+ * (classic worlds, older saves) have no exploration fog.
+ */
+import { sectorCenter, sectorOf } from './coords';
+import { blockedReason, blockedText, designOf } from './speciesRules';
+import { speciesEffects } from './species';
+import { findBody } from './orbit';
+import type { Body, GameState, Id, PoliticalState, Unit } from './types';
+
+export function isKnown(st: Pick<PoliticalState, 'known'>, bodyId: Id, sector: number): boolean {
+  if (!st.known) return true;
+  const list = st.known[String(bodyId)];
+  if (!list) return false;
+  let lo = 0;
+  let hi = list.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const v = list[mid]!;
+    if (v === sector) return true;
+    if (v < sector) lo = mid + 1;
+    else hi = mid - 1;
+  }
+  return false;
+}
+
+/** Add sectors to a state's knowledge (kept sorted and unique). */
+export function markKnown(st: PoliticalState, bodyId: Id, sectors: readonly number[]): void {
+  if (!st.known) return;
+  const key = String(bodyId);
+  const set = new Set(st.known[key] ?? []);
+  const before = set.size;
+  for (const s of sectors) set.add(s);
+  if (set.size !== before || !st.known[key]) st.known[key] = [...set].sort((a, b) => a - b);
+}
+
+/** Sectors seen on each side of a unit: 1, or 2 with high perception. */
+export function sightSectors(state: GameState, owner: Id): number {
+  return speciesEffects(designOf(state, owner)).perception >= 1150 ? 2 : 1;
+}
+
+export function revealAround(state: GameState, st: PoliticalState, body: Body, sector: number): void {
+  const n = body.sectors.length;
+  const r = sightSectors(state, st.id);
+  const out: number[] = [];
+  for (let k = -r; k <= r; k++) out.push((sector + k + n) % n);
+  markKnown(st, body.id, out);
+}
+
+export interface ExploreTarget {
+  sector: number | null;
+  /** Why each direction is closed (player-facing), when nothing is reachable. */
+  reason: string;
+}
+
+/**
+ * Nearest unknown sector the unit can physically reach along the surface,
+ * searching both directions until the route is blocked.
+ */
+export function nearestUnknown(state: GameState, u: Unit): ExploreTarget {
+  const st = state.states.find((s) => s.id === u.owner)!;
+  const body = findBody(state, u.bodyId)!;
+  const n = body.sectors.length;
+  const d = designOf(state, u.owner);
+  const start = sectorOf(u.angle, n);
+  const why: string[] = [];
+  let best: { sector: number; dist: number } | null = null;
+  for (const dir of [1, -1]) {
+    for (let k = 1; k < n; k++) {
+      const i = (start + dir * k + n * n) % n;
+      const block = blockedReason(d, body, body.sectors[i]!);
+      if (block) {
+        why.push(`${dir > 0 ? 'doğu' : 'batı'} yönü kapalı (${blockedText(block)})`);
+        break;
+      }
+      if (!isKnown(st, body.id, i)) {
+        if (!best || k < best.dist) best = { sector: i, dist: k };
+        break;
+      }
+      if (k === n - 1) why.push(`${dir > 0 ? 'doğu' : 'batı'} yönünde bilinmeyen alan kalmadı`);
+    }
+  }
+  return best ? { sector: best.sector, reason: '' } : { sector: null, reason: why.length ? why.join('; ') : 'erişilebilir bilinmeyen alan yok' };
+}
+
+/** Point an exploring unit at its next target; false when exploration has to stop. */
+export function retargetExplorer(state: GameState, u: Unit): ExploreTarget {
+  const t = nearestUnknown(state, u);
+  if (t.sector === null) return t;
+  const n = findBody(state, u.bodyId)!.sectors.length;
+  u.targetAngle = sectorCenter(t.sector, n);
+  u.status = 'moving';
+  u.stallReason = null;
+  return t;
+}
