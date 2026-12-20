@@ -2,6 +2,7 @@
 import { RESOURCES, BUILDING_TYPES, LAYERS, type GameState } from '../sim/types';
 import { validateConfig } from '../sim/worldgen';
 import { MAX_UNDERGROUND_SLOTS, UNDERGROUND_BUILDINGS } from '../sim/constants';
+import { BIOCHEMS, SOLVENTS, validateSpecies } from '../sim/species';
 
 export function validateState(s: unknown): string[] {
   const e: string[] = [];
@@ -10,7 +11,7 @@ export function validateState(s: unknown): string[] {
   const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   if (!isObj(s)) return ['state is not an object'];
   const st = s as unknown as GameState;
-  if (st.schema !== 3) e.push(`unsupported state schema ${String(st.schema)}`);
+  if (st.schema !== 4) e.push(`unsupported state schema ${String(st.schema)}`);
   if (!isObj(st.config)) e.push('config missing');
   else e.push(...validateConfig(st.config).map((x) => `config: ${x}`));
   if (!isInt(st.tick)) e.push('tick must be a non-negative integer');
@@ -33,7 +34,14 @@ export function validateState(s: unknown): string[] {
       prev = item.id as number;
     }
   }
+  if (!Array.isArray(st.species) || st.species.length === 0) e.push('species must be a non-empty array');
   if (e.length) return e;
+  st.species.forEach((sp, i) => {
+    if (!isObj(sp) || !['player', 'ai', 'default'].includes(sp.origin)) return e.push(`species ${i}: bad record`);
+    for (const x of validateSpecies(sp.design).errors) e.push(`species ${i}: ${x}`);
+    if (!st.bodies.some((b) => b.id === sp.homeBodyId)) e.push(`species ${i}: unknown home body`);
+  });
+  for (const x of st.states) if (!isInt(x.speciesIndex) || x.speciesIndex >= st.species.length) e.push(`state ${x.id}: speciesIndex out of range`);
   const resOk = (m: unknown, where: string) => {
     if (!isObj(m)) return e.push(`${where}: not a resource map`);
     for (const [k, v] of Object.entries(m)) {
@@ -48,6 +56,13 @@ export function validateState(s: unknown): string[] {
     if (!isNum(b.radiusKm) || b.radiusKm <= 0) e.push(`body ${b.id}: bad radius`);
     if (b.spin !== 1 && b.spin !== -1) e.push(`body ${b.id}: spin must be 1 or -1`);
     if (b.kind === 'moon' && b.spin !== 1) e.push(`body ${b.id}: a tidally locked moon spins with its orbit (+1)`);
+    if (b.kind === 'star' ? b.climate !== null : !isObj(b.climate)) e.push(`body ${b.id}: climate missing or not allowed`);
+    else if (b.climate) {
+      const c = b.climate;
+      if (!isInt(c.tempK) || !isInt(c.pressureMbar) || !isInt(c.fluxPermille) || !Number.isSafeInteger(c.greenhouseK)) e.push(`body ${b.id}: bad climate numbers`);
+      if (c.liquid !== null && !SOLVENTS.includes(c.liquid)) e.push(`body ${b.id}: unknown liquid`);
+      if (c.life !== null && !BIOCHEMS.includes(c.life)) e.push(`body ${b.id}: unknown life`);
+    }
     if (b.orbit && b.orbit.parentId !== null && !(b.orbit.parentId < b.id && bodyIds.has(b.orbit.parentId))) e.push(`body ${b.id}: parent must precede child`);
     if (!Array.isArray(b.sectors) || !Array.isArray(b.craters)) {
       e.push(`body ${b.id}: sectors/craters missing`);

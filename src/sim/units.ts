@@ -1,6 +1,7 @@
 /** Unit movement along body circumference, atmosphere rings and orbits (F0-05). */
 import { TICK_SECONDS } from './constants';
-import { isOcean, sectorOf, stepToward } from './coords';
+import { sectorOf, stepToward } from './coords';
+import { blockedReason, designOf } from './speciesRules';
 import { turnDiff, wrapTurns } from './dmath';
 import { findBody } from './orbit';
 import type { GameState, Unit } from './types';
@@ -30,10 +31,11 @@ function moveAlongSurface(state: GameState, u: Unit, events: TickEvent[]): void 
     for (let i = from; i !== to; ) {
       i = (i + dir + n) % n;
       const sec = body.sectors[i]!;
-      if (isOcean(body, sec)) {
-        if (u.status !== 'stalled') events.push({ type: 'unitStalled', unitId: u.id, reason: `ocean at sector ${i}` });
+      const why = blockedReason(designOf(state, u.owner), body, sec);
+      if (why) {
+        if (u.status !== 'stalled') events.push({ type: 'unitStalled', unitId: u.id, reason: why });
         u.status = 'stalled';
-        u.stallReason = `ocean at sector ${i}`;
+        u.stallReason = why;
         return;
       }
     }

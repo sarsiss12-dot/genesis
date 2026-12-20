@@ -4,6 +4,7 @@
  * APPROXIMATIONS (DEC-0007): meteors fly in straight lines (no gravity); within
  * one tick a body's motion is treated as linear; craters scale with cbrt(E).
  */
+import { designOf, populationLoss } from './speciesRules';
 import { addRes } from './commands';
 import { AIRBURST_DAMAGE, AIRBURST_MAX_ENERGY_J, CRATER_K, EFFECT_RADIUS_FACTOR, METEOR_TYPES, RETAINED_PERMILLE, SECONDS_PER_DAY, METEOR_MAX_AGE_TICKS, SYSTEM_BOUNDARY_KM, TICK_SECONDS, craterDepthKm, SLOT_DEPTH_M, type MeteorType } from './constants';
 import { sectorOf, worldToSurface } from './coords';
@@ -198,7 +199,7 @@ export function applyImpact(state: GameState, input: ImpactInput): ImpactRecord 
     for (const f of sectorFootprint(body, input.angle, craterKm * EFFECT_RADIUS_FACTOR, craterKm)) {
       const sec = body.sectors[f.index]!;
       if (f.severity > 0) {
-        const pl = Math.floor((sec.population * f.severity) / 1000);
+        const pl = populationLoss(sec.population, f.severity, designOf(state, sec.owner));
         sec.population -= pl;
         rec.populationLost += pl;
         for (const [type, count] of Object.entries(sec.buildings) as [BuildingType, number][]) {

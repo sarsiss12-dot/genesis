@@ -13,7 +13,7 @@ import { validateState } from '../src/persist/validate';
 import { projectState } from '../src/net/view';
 import { PROTOCOL_VERSION } from '../src/net/protocol';
 import type { Body, GameState, WorldConfig } from '../src/sim/types';
-import { testConfig } from './helpers';
+import { stripNewerFields, testConfig } from './helpers';
 
 const homeOf = (s: GameState) => s.bodies.find((b) => b.id === s.homeBodyId)!;
 const wrap = (x: number) => x - Math.floor(x);
@@ -61,10 +61,8 @@ describe('spin direction (F2.0-01)', () => {
       perf: '879d73f5748661b9203d9d9e447184e6bbc8aab905bd2dc5c3446aaff8524cda',
     };
     for (const [seed, hash] of Object.entries(f1)) {
-      const w = createWorld(testConfig({ seed, meteorsPerDay: 50 })) as unknown as { schema: number; bodies: Record<string, unknown>[] };
-      w.schema = 2;
-      for (const b of w.bodies) delete b.spin;
-      expect(canonicalHash(w), seed).toBe(hash);
+      // Classic start (no pregame species): only spin, climate and species were added since F1.0.
+      expect(canonicalHash(stripNewerFields(createWorld(testConfig({ seed, meteorsPerDay: 50 })), 2)), seed).toBe(hash);
     }
   });
 
@@ -153,27 +151,24 @@ describe('spin direction (F2.0-01)', () => {
     }
     const v = projectState(w, w.states[0]!.id);
     expect(v.bodies.map((b) => b.spin)).toEqual(w.bodies.map((b) => b.spin));
-    expect(PROTOCOL_VERSION).toBe(3);
+    expect(PROTOCOL_VERSION).toBeGreaterThanOrEqual(3);
   });
 });
 
-describe('save migration to v3 (F2.0-01)', () => {
+describe('save migration v2 -> v3 -> v4 (F2.0-01, F2.0-06)', () => {
   it('a real F1.0 (v2) save loads with spin +1 and continues exactly like the F1.0 code', () => {
     const text = readFileSync('tests/fixtures/save-v2-f1.json', 'utf8');
     const expected = JSON.parse(readFileSync('tests/fixtures/save-v2-f1.expected.json', 'utf8')) as { savedTick: number; schema2HashAfter300: string; excavated: number };
     expect(JSON.parse(text).version).toBe(2);
     const { state, log, migratedFrom } = loadSave(text);
     expect(migratedFrom).toBe(2);
-    expect(state.schema).toBe(3);
+    expect(state.schema).toBe(4);
     expect(state.tick).toBe(expected.savedTick);
     expect(state.bodies.every((b) => b.spin === 1)).toBe(true);
     expect(homeOf(state).sectors.some((x) => x.excavatedSlots === expected.excavated)).toBe(true);
     const s = new Session(state, log);
     for (let i = 0; i < 300; i++) s.tick();
-    const v2 = structuredClone(s.state) as unknown as { schema: number; bodies: Record<string, unknown>[] };
-    v2.schema = 2;
-    for (const b of v2.bodies) delete b.spin;
-    expect(canonicalHash(v2)).toBe(expected.schema2HashAfter300);
+    expect(canonicalHash(stripNewerFields(s.state, 2))).toBe(expected.schema2HashAfter300);
     expect(JSON.parse(createSave(s.state, s.log)).version).toBe(SAVE_VERSION);
   });
 

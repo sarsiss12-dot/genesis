@@ -6,9 +6,13 @@ import { canonicalHash, canonicalize } from '../sim/canonical';
 import type { LogEntry } from '../sim/session';
 import type { GameState } from '../sim/types';
 import { validateState } from './validate';
+import { DEFAULT_SPECIES } from '../sim/species';
+import { targetTempK } from '../sim/environment';
+import { assignClimates, fittedGreenhouse } from '../sim/worldgen';
+import type { Body } from '../sim/types';
 
 export const SAVE_FORMAT = 'genesis-save';
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
@@ -30,6 +34,10 @@ export type Migration = (save: Record<string, unknown>) => Record<string, unknow
  * as under v1 (tested against a real FOUNDATION.0 save fixture).
  * v2 -> v3 (F2.0-01): state schema 3 adds the body spin direction. Old worlds
  * all turned with +1, so they keep it and continue exactly as before.
+ * v3 -> v4 (F2.0-03/04): state schema 4 adds species (every state gets the
+ * neutral default species, whose effects are all at their base value, so the
+ * simulation continues exactly as before) and body climates, computed as for a
+ * classic (non-pregame) world.
  */
 export const MIGRATIONS: Readonly<Record<number, Migration>> = {
   1: (save) => {
@@ -42,6 +50,16 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
     const state = save.state as { schema: number; bodies: Record<string, unknown>[] };
     state.schema = 3;
     for (const b of state.bodies) b.spin = 1;
+    return save;
+  },
+  3: (save) => {
+    const state = save.state as { schema: number; homeBodyId: number; bodies: Body[]; states: Record<string, unknown>[]; species?: unknown };
+    state.schema = 4;
+    const home = state.bodies.find((b) => b.id === state.homeBodyId);
+    if (!home || !home.orbit) throw new Error('v3 save without a valid home planet');
+    assignClimates(state.bodies, home, DEFAULT_SPECIES, fittedGreenhouse(state.bodies, home, targetTempK(DEFAULT_SPECIES)), true);
+    state.species = [{ origin: 'default', design: structuredClone(DEFAULT_SPECIES), homeBodyId: home.id }];
+    for (const x of state.states) x.speciesIndex = 0;
     return save;
   },
 };
@@ -89,7 +107,11 @@ export function loadSave(text: string, opts: LoadOptions = {}): { state: GameSta
   for (let v = version as number; v < current; v++) {
     const m = migrations[v];
     if (!m) throw new SaveError('migration-missing', `no migration from save version ${v} to ${v + 1}`);
-    save = m(structuredClone(save));
+    try {
+      save = m(structuredClone(save));
+    } catch (err) {
+      throw new SaveError('invalid-state', `migration ${v} -> ${v + 1} failed: ${(err as Error).message}`);
+    }
     save.version = v + 1;
   }
 

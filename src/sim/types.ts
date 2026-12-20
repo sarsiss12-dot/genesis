@@ -1,5 +1,7 @@
 /** Simulation state types. Everything here is plain JSON data. */
 import type { RngState } from './rng';
+import type { Climate } from './environment';
+import type { SpeciesDesign } from './species';
 
 export type Id = number;
 /** Angle in turns; 1 turn = 360 degrees. Stored wrapped to [0, 1). */
@@ -83,6 +85,8 @@ export interface Body {
   rotation0: Turns;
   /** Spin direction (schema 3; worlds saved before F2.0 load with +1). */
   spin: Spin;
+  /** Simple climate (schema 4, F2.0-04); null for stars. Physical, observable data. */
+  climate: Climate | null;
   atmosphereKm: number;
   /** Meteors with a radius below this (metres) burn up in the atmosphere. */
   airburstRadiusM: number;
@@ -96,6 +100,20 @@ export interface PoliticalState {
   name: string;
   color: string;
   stock: ResourceMap;
+  /** Index into GameState.species (schema 4). */
+  speciesIndex: number;
+}
+
+/**
+ * A species in the world (schema 4, F2.0-03). `origin`: designed by the
+ * player in the pregame, generated for an AI state, or the neutral default
+ * of a classic start / an old save.
+ */
+export interface SpeciesRecord {
+  origin: 'player' | 'ai' | 'default';
+  design: SpeciesDesign;
+  /** Body the species evolved on. */
+  homeBodyId: Id;
 }
 
 export type UnitKind = 'ground' | 'aircraft' | 'satellite';
@@ -177,11 +195,19 @@ export interface WorldConfig {
   meteorsPerDay: number;
   /** Adds technology-gated demo assets (aircraft, satellite) for the technical demo. */
   demoAssets: boolean;
+  /**
+   * The player's species from the pregame (F2.0). Absent: a classic start
+   * (URL/test start, old saves): every state uses the neutral default species
+   * on the F1.0 home planet, and no AI species are generated.
+   */
+  species?: SpeciesDesign;
+  /** 'fitted' (default): homeworld generated to suit the species; 'random': not fitted, risks shown. */
+  homeworld?: 'fitted' | 'random';
 }
 
 export interface GameState {
   /** 2 since F1.0 (underground slots); v1 saves are migrated. */
-  schema: 3;
+  schema: 4;
   config: WorldConfig;
   tick: number;
   nextId: Id;
@@ -192,4 +218,6 @@ export interface GameState {
   units: Unit[];
   meteors: Meteor[];
   impacts: ImpactRecord[];
+  /** Species present in the world (schema 4). */
+  species: SpeciesRecord[];
 }

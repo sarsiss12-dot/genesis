@@ -4,13 +4,14 @@
  */
 import type { Envelope, Command } from '../sim/commands';
 import type { Speed } from '../sim/constants';
-import type { Body, GameState, Id, PoliticalState, ResourceMap, Sector } from '../sim/types';
+import type { Body, GameState, Id, PoliticalState, ResourceMap, Sector, SpeciesRecord } from '../sim/types';
 
 /**
  * 2 since F1.0: schema-2 sectors and hidden underground fields.
  * 3 since F2.0-01: schema-3 bodies carry a spin direction.
+ * 4 since F2.0-03: species (other states' designs hidden) and climates.
  */
-export const PROTOCOL_VERSION = 3;
+export const PROTOCOL_VERSION = 4;
 
 export type Role = 'admin' | 'player';
 
@@ -29,7 +30,13 @@ export type SectorView = Omit<Sector, HiddenSectorField> & { [K in HiddenSectorF
 export type BodyView = Omit<Body, 'sectors'> & { sectors: SectorView[] };
 
 /** What a client may know. The RNG state is never sent (it would reveal future events). */
-export type ViewState = Omit<GameState, 'states' | 'rng' | 'bodies'> & { bodies: BodyView[]; states: StateView[]; viewer: Id };
+/**
+ * Species of other states are unknown until contact (first contact is
+ * GEN-DIP-01, later); so is the biochemistry of life on worlds where the
+ * viewer has no presence. Physical climate data stays visible (KI-0016: no
+ * astronomy fog yet).
+ */
+export type ViewState = Omit<GameState, 'states' | 'rng' | 'bodies' | 'species'> & { bodies: BodyView[]; states: StateView[]; species: (SpeciesRecord | null)[]; viewer: Id };
 
 export interface Snapshot {
   tick: number;

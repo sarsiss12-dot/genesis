@@ -5,8 +5,11 @@
 import { POPULATION_MAX, POPULATION_MIN, TICK_SECONDS, GROUND_SPEED, AIRCRAFT_SPEED } from './constants';
 import { TAU, sinTurns } from './dmath';
 import { nextInt, nextRange, nextFloat, seedRng, type RngState } from './rng';
-import type { Body, GameState, Id, PoliticalState, ResourceMap, Sector, Unit, WorldConfig } from './types';
-import { sectorCenter, isOcean } from './coords';
+import type { Body, GameState, Id, PoliticalState, ResourceMap, Sector, SpeciesRecord, Unit, WorldConfig } from './types';
+import { sectorCenter } from './coords';
+import { DEFAULT_SPECIES, speciesEffects, validateSpecies, type SpeciesDesign } from './species';
+import { albedoOf, assess, deriveClimate, equilibriumK, GREENHOUSE_MAX, GREENHOUSE_MIN, habitableSector, luminosity, oceanFractionFor, targetTempK } from './environment';
+import { aiCandidates, placeAiSpecies } from './startgen';
 
 export const AU_KM = 1.495978707e8;
 const G_KM3 = 6.674e-20; // km^3 kg^-1 s^-2
@@ -43,6 +46,8 @@ export function validateConfig(c: WorldConfig): string[] {
   intIn('sectorsPerPlanet', c.sectorsPerPlanet, 16, 256);
   if (!Number.isFinite(c.meteorsPerDay) || c.meteorsPerDay < 0 || c.meteorsPerDay > 1000) errors.push('meteorsPerDay must be in [0, 1000]');
   if (typeof c.demoAssets !== 'boolean') errors.push('demoAssets must be boolean');
+  if (c.species !== undefined) errors.push(...validateSpecies(c.species).errors.map((e) => `species: ${e}`));
+  if (c.homeworld !== undefined && c.homeworld !== 'fitted' && c.homeworld !== 'random') errors.push(`homeworld must be 'fitted' or 'random'`);
   return errors;
 }
 
@@ -102,8 +107,8 @@ export function createWorld(config: WorldConfig): GameState {
   const id = () => nextId++;
   const bodies: Body[] = [];
 
-  const mkBody = (p: Omit<Body, 'id' | 'sectors' | 'craters' | 'seaLevelM'>): Body => {
-    const b: Body = { id: id(), sectors: [], craters: [], seaLevelM: -1e9, ...p };
+  const mkBody = (p: Omit<Body, 'id' | 'sectors' | 'craters' | 'seaLevelM' | 'climate'>): Body => {
+    const b: Body = { id: id(), sectors: [], craters: [], seaLevelM: -1e9, climate: null, ...p };
     bodies.push(b);
     return b;
   };
@@ -130,6 +135,12 @@ export function createWorld(config: WorldConfig): GameState {
   }
   let homeIndex = 0;
   for (let i = 1; i < radii.length; i++) if (Math.abs(radii[i]! - AU_KM) < Math.abs(radii[homeIndex]! - AU_KM)) homeIndex = i;
+  // F2.0-04: a pregame species gets a homeworld whose distance and greenhouse suit it.
+  const player: SpeciesDesign = config.species ?? DEFAULT_SPECIES;
+  const speciesMode = config.species !== undefined;
+  const fitted = speciesMode && config.homeworld !== 'random';
+  const homeTarget = targetTempK(player);
+  if (fitted) homeIndex = fitHomeSlot(radii, homeIndex, luminosity(bodies), homeTarget);
 
   let homeBody: Body | null = null;
   for (let i = 0; i < config.planetCount; i++) {
@@ -149,7 +160,7 @@ export function createWorld(config: WorldConfig): GameState {
       atmosphereKm,
       airburstRadiusM: atmosphereKm > 0 ? 25 : 0,
     });
-    genTerrain(rng, planet, isHome ? config.sectorsPerPlanet : Math.max(16, config.sectorsPerPlanet / 2), isHome ? 0.35 : atmosphereKm > 0 && !gas ? 0.2 : 0);
+    genTerrain(rng, planet, isHome ? config.sectorsPerPlanet : Math.max(16, config.sectorsPerPlanet / 2), isHome ? (speciesMode ? oceanFractionFor(player) : 0.35) : atmosphereKm > 0 && !gas ? 0.2 : 0);
     if (isHome) homeBody = planet;
 
     const moonCount = nextInt(rng, 0, config.maxMoonsPerPlanet);
@@ -194,37 +205,79 @@ export function createWorld(config: WorldConfig): GameState {
     genTerrain(rng, ast, 8, 0);
   }
 
-  // Political states on the home planet.
+  // Climates (F2.0-04): from physical data. The home planet's greenhouse is
+  // chosen to suit its species (its own random stream keeps every other
+  // generated value unchanged); 'random' homeworlds are not fitted.
+  const home = homeBody;
+  const climateRng = seedRng(config.seed, 'climate');
+  const homeG = config.homeworld === 'random' && speciesMode ? Math.round(nextRange(climateRng, -20, 80)) : fittedGreenhouse(bodies, home, homeTarget);
+  assignClimates(bodies, home, player, homeG, !speciesMode || fitted);
+
+  // Species: the player's (or the neutral default), then AI species
+  // co-generated with their start bodies (F2.0-05, GEN-WORLD-08).
+  const species: SpeciesRecord[] = [{ origin: speciesMode ? 'player' : 'default', design: structuredClone(player), homeBodyId: home.id }];
+  const startBody: Body[] = [home];
+  if (speciesMode) {
+    const aiRng = seedRng(config.seed, 'ai-species');
+    const taken = new Set<Id>([home.id]);
+    for (let s = 1; s < config.stateCount; s++) {
+      const p = placeAiSpecies(aiRng, aiCandidates(bodies, taken), home, STATE_COLORS[s]!);
+      p.design.name = `${p.design.name} (${STATE_NAMES[s]})`;
+      if (p.body !== home) {
+        taken.add(p.body.id);
+        p.body.climate!.life = p.design.biochem;
+      }
+      species.push({ origin: 'ai', design: p.design, homeBodyId: p.body.id });
+      startBody.push(p.body);
+    }
+  } else {
+    // Classic start: every state on the home planet, as in F0/F1.0.
+    for (let s = 1; s < config.stateCount; s++) startBody.push(home);
+  }
+
+  // Political states, each on its species' start body.
   const states: PoliticalState[] = [];
   for (let s = 0; s < config.stateCount; s++) {
-    states.push({ id: id(), name: STATE_NAMES[s]!, color: STATE_COLORS[s]!, stock: { silicate: 2000, iron: 800, water: 1000, carbon: 200 } });
+    states.push({ id: id(), name: STATE_NAMES[s]!, color: STATE_COLORS[s]!, stock: { silicate: 2000, iron: 800, water: 1000, carbon: 200 }, speciesIndex: speciesMode ? s : 0 });
   }
-  const home = homeBody;
-  const n = home.sectors.length;
-  const span = Math.floor(n / config.stateCount);
-  const wantLand = Math.max(3, Math.floor(n / (config.stateCount * 3)));
+  const sharing = (s: number) => startBody.filter((b, k) => k <= s && b === startBody[s]).length - 1;
   const perStatePop: number[] = states.map((_, s) => {
-    if (config.populationScope === 'state') return config.startPopulation;
-    const base = Math.floor(config.startPopulation / config.stateCount);
-    return s === 0 ? base + (config.startPopulation - base * config.stateCount) : base;
+    let pop: number;
+    if (config.populationScope === 'state') pop = config.startPopulation;
+    else {
+      const base = Math.floor(config.startPopulation / config.stateCount);
+      pop = s === 0 ? base + (config.startPopulation - base * config.stateCount) : base;
+    }
+    if (!speciesMode) return pop;
+    // Start difficulty has a real effect: poorer worlds start smaller (never below the minimum).
+    const hab = assess(species[s]!.design, startBody[s]!, startBody[s]!.climate).habitability;
+    return Math.max(POPULATION_MIN, Math.floor((pop * (50 + hab / 2)) / 100));
   });
 
   const units: Unit[] = [];
   states.forEach((st, s) => {
-    const start = s * span;
+    const body = startBody[s]!;
+    const design = species[st.speciesIndex]!.design;
+    const n = body.sectors.length;
+    const onBody = startBody.filter((b) => b === body).length;
+    const span = Math.floor(n / (body === home ? config.stateCount : onBody));
+    const start = (body === home ? s : sharing(s)) * span;
+    const livable = (sec: Sector) => habitableSector(design, body, sec.elevationM);
+    const wantLand = Math.max(3, Math.floor(n / ((body === home ? config.stateCount : onBody) * 3)));
     const owned: Sector[] = [];
     let land = 0;
     for (let k = 0; k < span && land < wantLand; k++) {
-      const sec = home.sectors[(start + k) % n]!;
+      const sec = body.sectors[(start + k) % n]!;
+      if (sec.owner !== null) continue;
       sec.owner = st.id;
       owned.push(sec);
-      if (!isOcean(home, sec)) land++;
+      if (livable(sec)) land++;
     }
-    let landSectors = owned.filter((sec) => !isOcean(home, sec));
+    let landSectors = owned.filter(livable);
     if (landSectors.length === 0) {
-      // Guarantee at least one land sector: claim the nearest unowned land sector.
-      const cand = home.sectors.find((sec) => sec.owner === null && !isOcean(home, sec));
-      if (!cand) throw new Error('createWorld: no land available for state');
+      // Guarantee at least one livable sector: claim the nearest unowned one.
+      const cand = body.sectors.find((sec) => sec.owner === null && livable(sec));
+      if (!cand) throw new Error('createWorld: no livable sector available for state');
       cand.owner = st.id;
       landSectors = [cand];
     }
@@ -236,22 +289,24 @@ export function createWorld(config: WorldConfig): GameState {
       if (rem > 0) rem--;
       sec.buildings = { farm: 1 + Math.floor(sec.population / 1500), housing: 1 + Math.floor(sec.population / 800) };
     }
+    const mobility = speciesEffects(design).mobility;
+    const groundSpeed = mobility === 1000 ? GROUND_SPEED : (GROUND_SPEED * mobility) / 1000;
     for (let u = 0; u < 2; u++) {
       const sec = landSectors[u % landSectors.length]!;
-      units.push({ id: 0, owner: st.id, kind: 'ground', bodyId: home.id, layer: 'surface', angle: sectorCenter(sec.index, n), altitudeKm: 0, speed: GROUND_SPEED, orbitPeriodS: 0, targetAngle: null, status: 'idle', stallReason: null });
+      units.push({ id: 0, owner: st.id, kind: 'ground', bodyId: body.id, layer: 'surface', angle: sectorCenter(sec.index, n), altitudeKm: 0, speed: groundSpeed, orbitPeriodS: 0, targetAngle: null, status: 'idle', stallReason: null });
     }
-    if (config.demoAssets) {
-      units.push({ id: 0, owner: st.id, kind: 'aircraft', bodyId: home.id, layer: 'atmosphere', angle: sectorCenter(landSectors[0]!.index, n), altitudeKm: 10, speed: AIRCRAFT_SPEED, orbitPeriodS: 0, targetAngle: null, status: 'idle', stallReason: null });
-      if (s === 0) {
-        const alt = 400;
-        units.push({ id: 0, owner: st.id, kind: 'satellite', bodyId: home.id, layer: 'orbit', angle: 0, altitudeKm: alt, speed: 0, orbitPeriodS: keplerPeriod(home.radiusKm + alt, bodyGm(home)), targetAngle: null, status: 'moving', stallReason: null });
-      }
+    if (config.demoAssets && body.atmosphereKm > 0) {
+      units.push({ id: 0, owner: st.id, kind: 'aircraft', bodyId: body.id, layer: 'atmosphere', angle: sectorCenter(landSectors[0]!.index, n), altitudeKm: 10, speed: AIRCRAFT_SPEED, orbitPeriodS: 0, targetAngle: null, status: 'idle', stallReason: null });
+    }
+    if (config.demoAssets && s === 0) {
+      const alt = 400;
+      units.push({ id: 0, owner: st.id, kind: 'satellite', bodyId: home.id, layer: 'orbit', angle: 0, altitudeKm: alt, speed: 0, orbitPeriodS: keplerPeriod(home.radiusKm + alt, bodyGm(home)), targetAngle: null, status: 'moving', stallReason: null });
     }
   });
   for (const u of units) u.id = id();
 
   return {
-    schema: 3,
+    schema: 4,
     config: { ...config },
     tick: 0,
     nextId,
@@ -262,7 +317,52 @@ export function createWorld(config: WorldConfig): GameState {
     units,
     meteors: [],
     impacts: [],
+    species,
   };
+}
+
+/** Greenhouse (K) that brings the home planet to `targetK`, within the allowed range. */
+export function fittedGreenhouse(bodies: readonly Body[], home: Body, targetK: number): number {
+  const teq = equilibriumK(luminosity(bodies), home.orbit!.radiusKm / AU_KM, albedoOf(home));
+  return Math.max(GREENHOUSE_MIN, Math.min(GREENHOUSE_MAX, targetK - Math.round(teq)));
+}
+
+/**
+ * Set every body's climate. The home planet gets greenhouse `homeG`; with
+ * `fitLiquid` its seas hold the species' solvent (the planet was generated for
+ * it). Native life on the home planet shares the species' biochemistry.
+ * Also used by the v3 -> v4 save migration (classic worlds).
+ */
+export function assignClimates(bodies: Body[], home: Body, species: SpeciesDesign, homeG: number, fitLiquid: boolean): void {
+  for (const b of bodies) b.climate = deriveClimate(b, bodies, b === home ? { greenhouseK: homeG } : {});
+  const hc = home.climate!;
+  if (fitLiquid) hc.liquid = species.solvent;
+  if (hc.liquid === species.solvent) hc.life = species.biochem;
+}
+
+/**
+ * Index of the planet slot for a species' homeworld (F2.0-04). Keeps the
+ * usual slot (nearest 1 AU) when a greenhouse within [GREENHOUSE_MIN,
+ * GREENHOUSE_MAX] can reach the target temperature there; otherwise the
+ * closest feasible slot. If no slot is feasible the conditions are fixed:
+ * the chosen slot is moved to the distance that gives the target with an
+ * Earth-like greenhouse (33 K).
+ */
+export function fitHomeSlot(radii: number[], usual: number, lum: number, targetK: number): number {
+  const need = (i: number) => targetK - equilibriumK(lum, radii[i]! / AU_KM, 0.3);
+  const ok = (i: number) => need(i) >= GREENHOUSE_MIN && need(i) <= GREENHOUSE_MAX;
+  if (ok(usual)) return usual;
+  let best = -1;
+  for (let i = 0; i < radii.length; i++) if (ok(i) && (best < 0 || Math.abs(need(i) - 33) < Math.abs(need(best) - 33))) best = i;
+  if (best >= 0) return best;
+  // No slot works: move the closest slot to the right distance.
+  const teqAt1 = equilibriumK(lum, 1, 0.3);
+  const q = teqAt1 / Math.max(20, targetK - 33);
+  const dAu = q * q;
+  let idx = 0;
+  for (let i = 1; i < radii.length; i++) if (Math.abs(radii[i]! / AU_KM - dAu) < Math.abs(radii[idx]! / AU_KM - dAu)) idx = i;
+  radii[idx] = dAu * AU_KM;
+  return idx;
 }
 
 /** Seconds per tick, re-exported for UI convenience. */

@@ -3,7 +3,8 @@
  * (they may arrive over a network), so every field is checked. A rejected
  * command never mutates state.
  */
-import { BUILD_COST, EXCAVATE_COST, EXCAVATE_MAX_DAMAGE, maxUndergroundSlots, UNDERGROUND_BUILDINGS } from './constants';
+import { blockedReason, buildCost, canBuildIn, designOf, excavateCost } from './speciesRules';
+import { EXCAVATE_MAX_DAMAGE, maxUndergroundSlots, UNDERGROUND_BUILDINGS } from './constants';
 import { isOcean, sectorOf } from './coords';
 import { wrapTurns } from './dmath';
 import { findBody } from './orbit';
@@ -95,7 +96,8 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       if (u.kind === 'ground') {
         const body = findBody(state, u.bodyId)!;
         const target = body.sectors[sectorOf(cmd.targetAngle, body.sectors.length)]!;
-        if (isOcean(body, target)) return fail(`target sector ${target.index} is ocean; ground units cannot enter it`);
+        const why = blockedReason(designOf(state, u.owner), body, target);
+        if (why) return fail(why.startsWith('ocean') ? `target sector ${target.index} is ocean; ground units cannot enter it` : `target sector ${target.index} is land; this species' ground units cannot enter it`);
       }
       return ok;
     }
@@ -106,14 +108,15 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       const sec = body.sectors[cmd.sector];
       if (!sec) return fail(`sector ${cmd.sector} does not exist on body ${body.id}`);
       if (sec.owner !== issuer) return fail(`sector ${sec.index} is not owned by state ${issuer}`);
-      if (body.surfaceKind !== 'rocky' || isOcean(body, sec)) return fail(`sector ${sec.index} is not buildable land`);
+      const design = designOf(state, issuer);
+      if (cmd.layer === 'underground' ? body.surfaceKind !== 'rocky' || isOcean(body, sec) : !canBuildIn(design, body, sec)) return fail(`sector ${sec.index} is not buildable land`);
       if (cmd.layer === 'underground') {
         if (!UNDERGROUND_BUILDINGS.includes(cmd.building)) return fail(`${cmd.building} cannot be built underground`);
         const used = Object.values(sec.undergroundBuildings).reduce((a, b) => a + b, 0);
         if (used >= sec.excavatedSlots) return fail(`no free excavated slot in sector ${sec.index} (${used}/${sec.excavatedSlots} used)`);
       }
       const st = state.states.find((s) => s.id === issuer)!;
-      for (const [res, cost] of Object.entries(BUILD_COST[cmd.building]) as [Resource, number][]) {
+      for (const [res, cost] of Object.entries(buildCost(design, cmd.building)) as [Resource, number][]) {
         if ((st.stock[res] ?? 0) < cost) return fail(`insufficient ${res}: need ${cost}, have ${st.stock[res] ?? 0}`);
       }
       return ok;
@@ -130,7 +133,7 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       const max = maxUndergroundSlots(sec.undergroundDepthM);
       if (sec.excavatedSlots >= max) return fail(`sector ${sec.index} allows ${max} slot(s) above its buried layer; all are dug`);
       const st = state.states.find((s) => s.id === issuer)!;
-      for (const [res, cost] of Object.entries(EXCAVATE_COST) as [Resource, number][]) {
+      for (const [res, cost] of Object.entries(excavateCost(designOf(state, issuer))) as [Resource, number][]) {
         if ((st.stock[res] ?? 0) < cost) return fail(`insufficient ${res}: need ${cost}, have ${st.stock[res] ?? 0}`);
       }
       return ok;
@@ -174,7 +177,7 @@ export function applyCommand(state: GameState, env: Envelope): void {
       const body = findBody(state, cmd.bodyId)!;
       const sec = body.sectors[cmd.sector]!;
       const st = state.states.find((s) => s.id === issuer)!;
-      for (const [res, cost] of Object.entries(BUILD_COST[cmd.building]) as [Resource, number][]) addRes(st.stock, res, -cost);
+      for (const [res, cost] of Object.entries(buildCost(designOf(state, issuer as Id), cmd.building)) as [Resource, number][]) addRes(st.stock, res, -cost);
       const map = cmd.layer === 'underground' ? sec.undergroundBuildings : sec.buildings;
       map[cmd.building] = (map[cmd.building] ?? 0) + 1;
       return;
@@ -183,7 +186,7 @@ export function applyCommand(state: GameState, env: Envelope): void {
       const body = findBody(state, cmd.bodyId)!;
       const sec = body.sectors[cmd.sector]!;
       const st = state.states.find((s) => s.id === issuer)!;
-      for (const [res, cost] of Object.entries(EXCAVATE_COST) as [Resource, number][]) addRes(st.stock, res, -cost);
+      for (const [res, cost] of Object.entries(excavateCost(designOf(state, issuer as Id))) as [Resource, number][]) addRes(st.stock, res, -cost);
       sec.excavatedSlots += 1;
       return;
     }
