@@ -41,15 +41,15 @@ Aktif paket: **FOUNDATION.0 (F0)**. F1–F10 yeni talimat olmadan uygulanmaz (RE
 - Kabul: Kayıt → yükleme gidiş-dönüşü hash'i korur; kaydet/yükle ile devam etmek kesintisiz çalıştırmaya eşittir; replay hash testi geçer; migrasyon zinciri test edilir; gelecek sürüm, bilinmeyen biçim ve bozuk veri reddedilir.
 - Kanıt: TR-003, `tests/save.test.ts`. Kayıt kanonik JSON olarak yazılıyor ve SHA-256 bütünlük hash'i taşıyor; `src/persist/validate.ts` yapısal doğrulama yapıyor.
 - Kalan: Gerçek eski sürüm kaydı yok; migrasyon zinciri sentetik test migrasyonlarıyla doğrulandı (DEC-0009). Krater ve birikinti kalıcılığı F0-07 testlerinde doğrulanacak. Tarayıcı localStorage yuvaları F0-06'da UI'a bağlanacak.
-- Commit: F0-04 commit'i (SHA, STATUS'ta)
+- Commit: 8e3f4ac
 
 ### F0-05 — 2B yörünge/sektör koordinat modeli
 - Bağımlılık: F0-03
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
 - Kabul: Açısal sarma; dönen yüzey ↔ dünya açısı dönüşümü; atmosfer ile yörünge ayrımı (eş-dönen ve inersiyal); analitik dairesel yörüngeler YAKLAŞIK olarak etiketlenir; tekli/ikili/çoklu yıldız yapılandırması; sektörlerde sahiplik/arazi/kaynak/hasar.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: TR-004, `tests/coords.test.ts`. Kod: `src/sim/coords.ts`, `src/sim/orbit.ts` (YAKLAŞIK etiketi kodda ve DEC-0007'de), `src/sim/units.ts`. Sektör alanları: `types.ts` içindeki `Sector` (sahip, yükselti→arazi, nüfus, binalar, hasar, yüzey ve yeraltı yatakları).
+- Kalan: Kuyruklu yıldızlar (eksantrik yörünge) F1-01'de. Atmosferin gövdeyle katı dönmesi bir yaklaşımdır. Görsel ölçek ayrımı F0-06'da test edilecek. Sektör hasarının güncellenmesi F0-07'de.
+- Commit: F0-05 commit'i (SHA, STATUS'ta)
 
 ### F0-06 — Renderer prototipi, kamera ve dokunmatik
 - Bağımlılık: F0-03, F0-05

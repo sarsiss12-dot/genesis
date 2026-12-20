@@ -28,3 +28,7 @@ Kural: Yalnızca gerçekten koşulmuş testler ve gerçekten ölçülmüş değe
 - Komut: `npm run verify`
 - Sonuç: 8 test dosyası / 44 test geçti. Yeni `tests/save.test.ts` (5): gidiş-dönüşte hash ve günlük korunuyor ve kayıt bayt düzeyinde aynı; 1234. tick'te kaydedip yükledikten sonra 3000. tick'e kadar devam etmek kesintisiz çalıştırmayla aynı hash'i veriyor; kayıtlı günlüğün replay'i aynı hash'i veriyor; bozuk JSON, yabancı biçim, gelecek sürüm, sürüm 0, değiştirilmiş durum (hash uyuşmazlığı) ve yapısal olarak geçersiz durumlar (negatif nüfus, sırasız ID'ler) reddediliyor; sentetik v1→v2→v3 migrasyon zinciri doğru sırada uygulanıyor, eksik halka hata veriyor.
 - Not: Bu koşuda meteorlar `spawnMeteor` ile ekleniyor, ancak çarpışma henüz yok (F0-07). Çarpma ve kraterli devam testi F0-07'de tekrarlanacak.
+
+### TR-004 · 2026-12-20 · F0-05 · GEÇTİ
+- Komut: `npm run verify`
+- Sonuç: 9 test dosyası / 56 test geçti. Yeni `tests/coords.test.ts` (12): sınırlarda ve negatif değerlerde `sectorOf`; 0/1 dikişini kısa yoldan geçen `stepToward`; dikişi geçip hedefe varan kara birimi; yüzey↔dünya dönüşümünün tersinirliği; çeyrek günde +0,25 tur, tam günde aynı açı; eş-dönen katmanların dönüşle hareket etmesi, yörünge katmanının inersiyal kalması; ayrık atmosfer ve yörünge irtifa bantları (atmosfersiz gövdede atmosfer bandı yok); başlangıç birimlerinin geçerli katmanlarda olması; 1/2/3 yıldızlı sistemlerde dairesel yörünge yarıçapı ve periyodu; ikili yıldızların kütle merkezinin karşıt taraflarında kalması.

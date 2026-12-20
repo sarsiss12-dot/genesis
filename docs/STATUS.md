@@ -10,8 +10,8 @@ Talimat commit'i: 745fd31bba7dd5b0c2a6516494ce12fb4547efbd · Kaynak: [FOUNDATIO
 | F0-01 | TAMAMLANDI | 7 takip belgesi; gereksinim kataloğu MASTER_DESIGN §2 | ea5a594 |
 | F0-02 | TAMAMLANDI | TR-001: npm ci + verify temiz; PWA dosyaları dist'te | af31876 |
 | F0-03 | TAMAMLANDI | TR-002: replay/hash, komut doğrulama, saat bağımsızlığı, lint kuralı testleri | 6ea43ef |
-| F0-04 | TAMAMLANDI | TR-003: gidiş-dönüş, devam=kesintisiz, replay, ret durumları, migrasyon zinciri | F0-04 commit'i |
-| F0-05 | BEKLİYOR | — | — |
+| F0-04 | TAMAMLANDI | TR-003: gidiş-dönüş, devam=kesintisiz, replay, ret durumları, migrasyon zinciri | 8e3f4ac |
+| F0-05 | TAMAMLANDI | TR-004: sarma, dönüş, katman çerçeveleri, yörüngeler | F0-05 commit'i |
 | F0-06 | BEKLİYOR | — | — |
 | F0-07 | BEKLİYOR | — | — |
 | F0-08 | BEKLİYOR | — | — |
@@ -19,5 +19,5 @@ Talimat commit'i: 745fd31bba7dd5b0c2a6516494ce12fb4547efbd · Kaynak: [FOUNDATIO
 | F1–F10 | BEKLİYOR | Uygulama yok | — |
 
 Blokajlar: yok.
-Sonraki: F0-05 koordinat modeli testleri, ardından F0-07 meteor çarpışması.
+Sonraki: F0-07 meteor çarpışması.
 Bekleyen kararlar: diplomasi ve ekoloji ayrıntıları onay bekliyor; YZ mimarisi, çok oyunculu protokol, performans hedefleri ve oyun öncesi yapılandırmanın son hali bekliyor.
