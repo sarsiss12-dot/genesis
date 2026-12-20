@@ -50,6 +50,7 @@ Ekran görüntülerinde tarayıcı adres çubuğu ve sistem çubukları yatay ek
 
 ## KI-0016 · AÇIK · Orta — Sis ve oyuncu başına bilgi sınırı UI'da yok
 Tarayıcı demosu tüm gövdeleri ve sektörleri gösteriyor. GEN-EXP-01..03 ile F1-06, F1-12 ve F8-05 uygulanana kadar yeni görsel özellikler gizli veri göstermemeli; F1.0 yalnızca F0'da zaten görünen veriyi kullanır. Snapshot filtresi (F0-08) yalnızca stokları gizliyor. F1.0-03: yeraltı alanları (yatak, derinlik, yuvalar, yeraltı binaları) artık başka devletlere ve seyirciye gönderilmiyor; arayüz yeraltı hücrelerini yalnızca kendi sektörlerinde çiziyor. F2.0-05: diğer devletlerin türü ve bulunulmayan gövdelerdeki yerli yaşam projeksiyonda gizli; arayüz başka türün dünyasında yaşam çizmiyor. Tek oyunculu arayüz hâlâ tam durumu kullanıyor (diğer devletlerin sektörleri görünür).
+- **F2.1-06 (KISMEN):** Tür kipinde (oyun öncesinden başlayan oyun) her devletin sektör bilgisi var. Keşfedilmemiş sektörler arayüzde karartılıyor; sahip, bina, flora, kaynak ve deniz tabanı çizilmiyor ve seçimde gösterilmiyor. Projeksiyon bu alanları `null` yapıyor (protokol 5). Klasik kip (`seed=` bağlantısı, eski kayıtlar) bilinçli olarak sissiz. Diğer gövdelerin uzaktan gözlemi ve telemetri yok (F5/F7).
 
 ## KI-0017 · AÇIK · Düşük — F0 kaynak adları GEN-ECO-03 kataloğuyla uyumsuz
 F0 kaynakları: water, silicate, carbon, iron, nickel, iridium, platinum. `silicate` bir element değil, mineral sınıfıdır; `iridium` önerilen katalogda yok. Katalog F3'te kesinleşince bir kayıt migrasyonuyla dönüştürülecek.
@@ -57,8 +58,9 @@ F0 kaynakları: water, silicate, carbon, iron, nickel, iridium, platinum. `silic
 ## KI-0018 · AÇIK · Düşük — Yeraltı binalarının oyun etkisi yok
 F1.0-03 prototipi kazı, yuva, doluluk ve çarpmada çökme davranışını simüle ediyor. Ancak yeraltı binaları üretim, nüfus veya korunma sağlamıyor; F0'da yüzey binalarının da etkisi yok. Ekonomi (F3) ve GEN-LAYER-02 ile tanımlanacak. Yeraltı birimleri ve tünel yok.
 
-## KI-0019 · AÇIK · Düşük — Protokol sürümleri birbiriyle uyumsuz (v1–v4)
+## KI-0019 · AÇIK · Düşük — Protokol sürümleri birbiriyle uyumsuz (v1–v5)
 Yeraltı alanları ve bilgi sınırı nedeniyle `PROTOCOL_VERSION` F1.0'da 2'ye, gövde dönüş yönü nedeniyle F2.0-01'de 3'e, türler ve iklim nedeniyle F2.0-03..05'te 4'e çıktı. Eski istemci sürüm denetiminde reddedilir. Canlı Render sürümü (F0) değiştirilmedi, bu yüzden aynı anda yalnızca bir sürüm kullanılmalı.
+- F2.1-01/06: tür modeli v2, flora, yaşam ekonomisi ve keşif bilgisi nedeniyle protokol 5. Canlı Render sürümü F2.0 adayı `5c351ca` (protokol 4); F2.1 dağıtılmadı.
 
 ## KI-0020 · AÇIK (çarpma kısmı azaltıldı, F2.0-02) · Orta — Organik dokular yavaş CPU/yazılım rasterında F0'dan yavaş
 - **Ölçüm (TR-015, TR-017; emülasyon, CPU 4×, yüksek kalite):**
@@ -70,16 +72,30 @@ Yeraltı alanları ve bilgi sınırı nedeniyle `PROTOCOL_VERSION` F1.0'da 2'ye,
   - Yoğun çarpmada aday hâlâ F0'ın altında (18,6'ya karşı 23,6 FPS).
 - **F2.0 son ölçüm (TR-021, aynı koşu):** 10× yoğun meteor F0 23,1 / F1.0 11,5 / F2.0 18,9 FPS; 1× çarpmasız 20,7 / 13,8 / 16,4. Tür ve iklim işi gerileme getirmedi; açık kısım aynı.
   - Gerçek Android cihazda (GPU tuvali) ölçüm yok (KI-0001).
+- **F2.1-08 (aynı A/B düzeneği, TR-023):** F2.1 adayı ilk ölçümde 10× yoğun meteorda çizim süresini 3,6 ms'den 17 ms'ye çıkardı. Nedeni, gövdeye göre kamera kilidi altında aydınlatma sprite'ının sürekli yeniden üretilmesiydi. Çözüm: 3° adımlı, çeyrek çözünürlüklü, eksene hizalı sprite (DEC-0025 Karar 5, a3f6eb0 → 6bd69b8). Son kodla (medyan, 3 tekrar): 1×'te 21,7 FPS (F2.0 20,7); 10× meteorda 21,9 FPS (F2.0 23,2), çizim 4,0 ms (F2.0 2,7). 10×'te küçük fark kaldı; F0 hâlâ en hızlısı (TR-023). Açık kısım (çarpmasız yazılım rasterı, gerçek cihaz) değişmedi.
 
 ## KI-0021 · AÇIK · Düşük — Tür etkileri ve görünümü sınırlı
 F2.0-03 beş sınırlı etki uyguluyor (hareketlilik, dayanıklılık, inşa maliyeti, sıcaklık toleransı, besin ihtiyacı). Tür bedeninin görsel temsili yok; editör ve oyun yalnızca rengi kullanıyor. Bilinç ekseni (GEN-BIO-01) ve kültürel doktrin yok. Değerler denge testi görmedi.
+- **F2.1 (azaltıldı):** sekiz etki (yaşam sıvısı, algı ve kazı eklendi), gövde planına göre organ sayıları, habitat ↔ hareket kuralı (DEC-0023) ve kodla üretilen 2.5D canlı görseli (DEC-0026) var. Hâlâ açık: bilinç ekseni (GEN-BIO-01), kültür/doktrin, denge testi; görsel kalite kullanıcı ve gerçek cihaz değerlendirmesi görmedi (KI-0025).
 
 ## KI-0022 · AÇIK · Orta — Besin yalnızca özet düzeyinde
 Uyum özetindeki besin düzeyi ve kaynakları (ışık, jeotermal, yerli yaşam) simülasyonda kullanılmıyor; besin ihtiyacı etkisi de yalnızca risk metninde. Besin ekonomisi F3-07, besin ağı GEN-WORLD-02 ile gelecek.
+- **F2.1-06 (azaltıldı):** Tür kipinde çalışan küçük bir besin ve yaşam sıvısı döngüsü var: çiftlik/pompa üretimi, nüfusa bağlı tüketim, depo kapasitesi, kıtlıkta sağlık ve nüfus kaybı, toparlanma; heterotrof hasadı florayı azaltıyor, flora yenileniyor (DEC-0024, testli). Hâlâ açık: tarif zincirleri, ticaret, kaynak kataloğu (F4), ayrıntılı nüfus/üreme/mutluluk (F3), çölleşme ve ekosistem dönüşümü (F3). Klasik kip ve eski kayıtlarda döngü kapalı.
 
 ## KI-0023 · AÇIK · Düşük — İklim modeli basit
 Tek ortalama sıcaklık; mevsim, enlem, jeotermal ve gelgit ısınması yok. Ana gezegen dışındaki gövdelerin sera etkisi atmosfer kalınlığından kaba tahmin. Biyom haritası yok (deniz/kara ve renk). "Rastgele" ana gezegen su dışı çözücüler için çoğu zaman yaşanamaz; bu bilinçli (özet açıklıyor, ikinci onay isteniyor). Sıcaklık sıvı aralığı dışındaysa deniz donmuş çiziliyor.
+- F2.1-05: sektör başına yerli flora örtüsü (iklim, yükseklik ve kıyıdan türetilir) ve bölgesel fauna rolleri var. Biyom haritası, mevsim ve enlem hâlâ yok.
 
 ## KI-0024 · AÇIK · Orta — YZ devletleri davranışsız
 YZ türleri ve başlangıçları üretiliyor, ancak YZ ekonomisi, ordusu ve genişlemesi yok (F6). Uygun başka gövde yoksa YZ ana gezegeni oyuncuyla paylaşıyor (yedek, testli).
+- F2.1-05/06: YZ yerleşim hatası düzeltildi (aynı `assess` kuralları; yedek: oyuncunun türüyle bağımsız devlet ana gezegende, sonra açık hata). YZ devletleri oyuncuyla aynı tarımsal başlangıcı ve besin döngüsünü alıyor. Karar veren YZ (inşa, keşif, genişleme) hâlâ yok.
 
+## KI-0025 · AÇIK · Orta — Canlı, menü ve yakın zoom görselleri kullanıcı/gerçek cihaz değerlendirmesi görmedi
+F2.1-02/05/07 görselleri yalnızca masaüstü Chromium ve emülasyon ekran görüntüleriyle kontrol edildi (docs/screenshots/F2.1). Bilinen zayıflıklar:
+- Canlı biçimleri okunabilir ama stilize; referans görsellerdeki fotogerçekçi düzeyde değil.
+- Bazı izinli organ birleşimleri tuhaf görünebilir (ör. sucul türde kol + yüzgeç).
+- Menü gezegeninin dokusu büyük ölçekte yumuşak, kıyılar basamaklı.
+- Biyota yalnızca yakın zoomda (r ≥ 520 px) çiziliyor.
+- Tohum `e2e`'nin ana gezegeninde sağ kenarda kısa, koyu, dikdörtgen bir leke görünüyor. Aynı leke F2.0 yapısında da var (F2.1 gerilemesi değil); nedeni incelenmedi.
+
+Kullanıcı beğenisi ve gerçek Android performansı bilinmiyor (KI-0001).

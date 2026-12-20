@@ -2,6 +2,47 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — F2.1 (geliştirme dalında; dağıtılmadı)
+
+### Eklendi (oynanış)
+- **F2.1-07 Ana menü:** "GENESIS" yazısı ve yavaş dönen engebeli gezegen arka planı.
+  - Yeni Oyun ve Ayarlar (kalite, çözünürlük sınırı) var.
+  - Devam Et yalnızca kayıt varsa etkin; yoksa "kayıt yok" yazıyor.
+  - Çok Oyunculu "henüz mevcut değil" olarak devre dışı. Tam ekran düğmesi var.
+  - `seed=` bağlantıları eskisi gibi oyunu doğrudan başlatıyor.
+- **F2.1-07 Oyun öncesi üç sütun:**
+  - Solda Biyoloji / Anatomi / Özellikler / Gezegen sekmeleri ve simgeli kartlar.
+  - Ortada canlı, döndürülebilir tür önizlemesi; dur, yürü, yüz ve uç örnekleri.
+  - Sağda dünya önizlemesi; yaşanabilirlik, °C, yerçekimi, besin ve risk özeti.
+  - Kaydet/Yükle, Baştan/Önceki (geri al) ve Başlat düğmeleri.
+  - Menüye dönünce tasarım korunuyor.
+- **F2.1-01 Tür modeli v2:**
+  - Baz ve çözücünün ölçülebilir avantajları ve bedelleri var.
+  - Heterotroflar için otçul / etçil / hepçil seçimi var.
+  - Dört gövde planında sınırlı organ sayıları: göz, kol, bacak, yüzgeç, kanat, dokunaç.
+  - Boyut, baş, duyu, tutucu, örtü ve kuyruk seçilebiliyor.
+  - Sucul tür karaya çıkamıyor. Kara için bacak veya dokunaç, sıvı için yüzgeç, dokunaç veya yüzgeçli kuyruk gerekiyor.
+  - Şablon sürümü 2; eski şablonlar dönüştürülüyor.
+- **F2.1-02 Prosedürel canlı:** Kodla çizilen 2.5D canlıda baza göre malzeme (silisyum plaka/kristal, bor lif) ve çözücü/habitat/sıcaklığa göre renk var. Hareket döngüleri de var. Oyunda yakın zoomda birimler türün siluetiyle görünüyor.
+- **F2.1-05 Biyosfer:** Sektör başına yerli bitki örtüsü var. Yakın zoomda bitki aileleri (ağaç, çalı, su altı, mantar, mineral) ve bölgesel hayvanlar görünüyor; yalnızca bilinen yerlerde.
+- **F2.1-06 Tarımsal başlangıç:**
+  - Yeni oyunda demo uçak/uydu yok. Başlangıçta konut, çiftlik, yaşam sıvısı pompası, depo, yönetim, maden, atölye; iki kara birimi ve bir keşif birimi var.
+  - Besin ve türün kendi yaşam sıvısı saatlik üretilip tüketiliyor. Eksiklik sağlığı ve nüfusu düşürüyor; arz dönünce toparlanıyor.
+  - "Keşfet" emri birimi en yakın bilinmeyen erişilebilir bölgeye götürüyor. Bilinmeyen sektörler karartılıyor.
+- **F2.1-03 Arazi:** Yakın zoomda gezegen kenarı dağları, vadileri, kıyıları ve kalıcı kraterleri gösteriyor. Bilinen denizlerde deniz tabanı kesiti var. Birimler ve binalar zemine oturuyor.
+- **F2.1-04 Kamera:**
+  - Çift dokunma gövdeyi kilitliyor; görünen yüzey açısı korunuyor.
+  - Gövdenin yakınında sürükleme döndürüyor; uzakta kilidi bırakıp kaydırıyor.
+  - Pinch ve tekerlek açıyı koruyor. Alt çubukta kilit düğmesi var.
+
+### Değişti
+- Kayıt v5, şema 5, protokol 5. F2.0 (v4) ve daha eski kayıtlar açık migrasyonla aynen devam ediyor: besin döngüsü ve sis kapalı, bedava stok yok.
+
+### Düzeltildi
+- YZ türleri artık ana gezegenle aynı uyum kurallarıyla yerleştiriliyor (F2.0 incelemesi).
+- Ad, tohum veya nüfus alanına yazıp hemen bir karta tıklayınca tıklama kayboluyordu.
+- F2.1-08: Kamera kilidi altında gövde aydınlatması sürekli yeniden üretiliyordu (emülasyonda 10× meteorda çizim 17 ms). Aydınlatma artık 3° adımlı, çeyrek çözünürlüklü önbellekten çiziliyor (TR-023).
+
 ## [Yayınlanmamış] — F2.0 (geliştiriliyor)
 
 ### Eklendi (oynanış)

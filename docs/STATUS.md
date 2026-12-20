@@ -1,7 +1,16 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-20
-Aktif paket: **F2.0 — KISMEN** ([F2.0](prompts/F2.0.md)): dönüş yönü, KI-0020 iyileştirmesi, tür modeli, uyumlu ana gezegen, YZ başlangıçları, şablonlar ve oyun öncesi editör uygulandı ve test edildi. Gerçek Android kanıtı yok, KI-0020 açık, besin/biyom/YZ davranışı kapsam dışı. F2.0'da durulmuştur. Önceki paket: **F1.0 — KISMEN** (gerçek Android kanıtı eksik, KI-0020). Daha önce: **FOUNDATION.0 — KISMEN** (F0-06 ve F0-09 gerçek cihaz kanıtı eksik).
+Aktif paket: **F2.1 — KISMEN** ([F2.1](prompts/F2.1.md), rapor [reports/F2.1](reports/F2.1.md)): 11 görevin 6'sı TAMAMLANDI, 5'i KISMEN. Uygulanan ve test edilenler:
+- tür modeli v2;
+- tarımsal başlangıç ve besin/yaşam sıvısı döngüsü;
+- keşif ve sis;
+- arazi sorgusu ve deniz tabanı;
+- gövdeye göre kamera kilidi;
+- prosedürel canlı ve biyota;
+- ana menü ve üç sütunlu oyun öncesi.
+
+Eksikler: gerçek Android kanıtı ve kullanıcı görsel değerlendirmesi yok; KI-0020 açık; işçi/iş ataması yok. F2.1'de durulmuştur. Önceki paket: **F2.0 — KISMEN**. Daha önce: **F1.0 — KISMEN**, **FOUNDATION.0 — KISMEN**.
 Dal: `claude/inspiring-archimedes-ote1wf` (F0 uygulaması üzerine; main'e merge yok, force push yok). Render dağıtımı Claude tarafından yapılmadı. [reviews/F2.0](reviews/F2.0.md) kaydına göre canlı Render sürümü F2.0 adayı `5c351ca`'dır (dep-dck0s8qfngtc73fbi2kg, kullanıcı tarafında); bu oturumdan Render erişimi yok, güncel durum doğrulanamadı.
 Talimat kaynakları: FOUNDATION.0 (745fd31) · F1.0 ve DESIGN_ADDENDUM_01..06 (main @ 9f233d7; merge edilmeden dosya olarak alındı, DEC-0012) · F2.0 (kullanıcı mesajı, docs/prompts/F2.0.md) ve DESIGN_ADDENDUM_07..14 (main'den dosya olarak, DEC-0018)
 
@@ -10,17 +19,24 @@ Kaynak: [F2.1](prompts/F2.1.md). Görevler ve kabul ölçütleri ROADMAP'in F2.1
 
 | Görev | Durum | Kanıt | Commit |
 |---|---|---|---|
-| F2.1-00 | BEKLİYOR | — | — |
-| F2.1-01 | BEKLİYOR | — | — |
-| F2.1-02 | BEKLİYOR | — | — |
-| F2.1-03 | BEKLİYOR | — | — |
-| F2.1-04 | BEKLİYOR | — | — |
-| F2.1-05 | BEKLİYOR | — | — |
-| F2.1-06 | BEKLİYOR | — | — |
-| F2.1-07 | BEKLİYOR | — | — |
-| F2.1-08 | BEKLİYOR | — | — |
-| F2.1-09 | BEKLİYOR | — | — |
-| F2.1-10 | BEKLİYOR | — | — |
+| F2.1-00 | TAMAMLANDI | belgeler alındı; docs.test | 3fa5fee |
+| F2.1-01 | TAMAMLANDI | TR-022; DEC-0023; şablon v2, kayıt v5 | 30921c7 |
+| F2.1-02 | KISMEN | TR-022; görsel değerlendirme yok (KI-0025) | 830d9b3 |
+| F2.1-03 | TAMAMLANDI | TR-022; görüntü 03 | 210b334, a3f6eb0 |
+| F2.1-04 | TAMAMLANDI | TR-022 (emülasyon) | 210b334 |
+| F2.1-05 | TAMAMLANDI | TR-022 | 30921c7, 830d9b3 |
+| F2.1-06 | KISMEN | TR-022; işçi/iş ataması yok | 30921c7, c08090c |
+| F2.1-07 | KISMEN | TR-022, TR-024 (emülasyon) | 7ca658c, be887f3 |
+| F2.1-08 | KISMEN | TR-023; KI-0020 açık | a3f6eb0, 6bd69b8 |
+| F2.1-09 | KISMEN | TR-024; gerçek cihaz yok | 6bd69b8 (test edilen kod) |
+| F2.1-10 | TAMAMLANDI | reports/F2.1 | rapor commit'i |
+
+## F2.1 teslimatı
+- **Dal:** `claude/inspiring-archimedes-ote1wf`.
+- **Merge ve dağıtım:** main'e merge yok; Claude Render'a dağıtım yapmadı. Bilinen son canlı sürüm `5c351ca` (F2.0), bu oturumdan doğrulanamadı.
+- **Sürümler:** kayıt v5, şema 5, protokol 5, şablon v2. Eski kayıtlar migrasyonla aynen devam ediyor.
+- **Sonraki iş (ROADMAP_PRIORITY_V2):** F3 nüfus/ekoloji → F4 ekonomi/inşa → F5 araştırma → F6 yerel araçlar → F7 uzay.
+- **Gerçek Android'de bekleyen kontroller:** [reports/F2.1](reports/F2.1.md) §8. Hiçbiri yapılmadı (KI-0001).
 
 ## F2.0 paketi
 Kaynak: [F2.0](prompts/F2.0.md). Görev tanımları ve kabul kriterleri ROADMAP'in F2.0 bölümünde.
@@ -169,13 +185,13 @@ F2.0'ın KISMEN karşıladığı kimlikler (kanıt TR-019/TR-020; ayrıntı MAST
 | GEN-WORLD-04 | KISMEN | F1-01 |
 | GEN-WORLD-05 | BEKLİYOR | GEN-WORLD-04 |
 | GEN-WORLD-06 | BEKLİYOR | F1-02, GEN-BLD-04 |
-| GEN-WORLD-07 | BEKLİYOR | F1-03, F1.0-02 |
+| GEN-WORLD-07 | KISMEN | F1-03, F1.0-02 |
 | GEN-WORLD-08 | KISMEN | GEN-WORLD-01, GEN-BIO-01 |
-| GEN-ECO-01 | BEKLİYOR | F3-01, GEN-ECO-03 |
+| GEN-ECO-01 | KISMEN | F3-01, GEN-ECO-03 |
 | GEN-ECO-02 | BEKLİYOR | GEN-ECO-01, F5-10, GEN-HIVE-01 |
 | GEN-ECO-03 | BEKLİYOR | F3-01 |
 | GEN-ECO-04 | BEKLİYOR | GEN-ECO-03, F5-10 |
-| GEN-ECO-05 | BEKLİYOR | GEN-ECO-01, GEN-WORLD-07 |
+| GEN-ECO-05 | KISMEN | GEN-ECO-01, GEN-WORLD-07 |
 | GEN-ECO-06 | BEKLİYOR | GEN-BLD-04 |
 | GEN-ECO-07 | BEKLİYOR | GEN-ECO-03 |
 | GEN-TECH-01 | BEKLİYOR | F2-02, F3-06 |
@@ -183,7 +199,7 @@ F2.0'ın KISMEN karşıladığı kimlikler (kanıt TR-019/TR-020; ayrıntı MAST
 | GEN-RES-01 | BEKLİYOR | GEN-TECH-01 |
 | GEN-HIVE-01 | BEKLİYOR | GEN-RES-01 |
 | GEN-HIVE-02 | BEKLİYOR | GEN-SPACE-01, GEN-BLD-03 |
-| GEN-EXP-01 | BEKLİYOR | F1-12 |
+| GEN-EXP-01 | KISMEN | F1-12 |
 | GEN-EXP-02 | BEKLİYOR | GEN-EXP-01, GEN-TECH-01 |
 | GEN-EXP-03 | BEKLİYOR | GEN-EXP-02, F0-08 |
 | GEN-UI-01 | BEKLİYOR | GEN-EXP-03 |
@@ -222,7 +238,9 @@ F2.0'ın KISMEN karşıladığı kimlikler (kanıt TR-019/TR-020; ayrıntı MAST
 | GEN-DIP-02 | BEKLİYOR | GEN-DIP-01, GEN-WORLD-01 |
 
 ## Sonraki görev
-F1.0'da durulmuştur. Bundan sonraki adımlar kullanıcıya bağlıdır:
-1. Yukarıdaki Android kabul listesi gerçek cihazda yürütülür.
-2. Kullanıcı açıkça onaylarsa aday dal Render'a ayrı bir önizleme olarak dağıtılır.
-3. Önerilen sonraki paketler ROADMAP'te BEKLİYOR durumundadır ve yeni talimat olmadan uygulanmaz: tür editörü ve ekoloji, kaynaklar, astronomi ve sis, gezinme göstergeleri, hızlı seçim, fırlatıcılar, delta-v çok düğümlü planlayıcı, filo lojistiği, hedefe özel koloniler, diplomasi ve savaş.
+F2.1'de durulmuştur. Bundan sonraki adımlar kullanıcıya bağlıdır:
+1. [reports/F2.1](reports/F2.1.md) §8'deki kabul listesi gerçek Android cihazda yürütülür; sonuç KI-0001/KI-0020/KI-0025'e işlenir.
+2. Kullanıcı açıkça onaylarsa aday dal Render'a ayrı bir önizleme olarak dağıtılır. Claude dağıtım yapmaz.
+3. ROADMAP_PRIORITY_V2 sırası: F3 nüfus ve ekoloji (işçi ataması, üreme, mutluluk, fauna popülasyonu) → F4 ekonomi ve inşa (tarif zincirleri, kaynak kataloğu, çözücü ikmali) → F5 araştırma → F6 yerel araçlar ve YZ davranışı → F7 uzay. Yeni talimat olmadan uygulanmaz.
+
+GEN güncellemesi (F2.1): GEN-WORLD-07, GEN-ECO-01, GEN-ECO-05 ve GEN-EXP-01 BEKLİYOR'dan KISMEN'e geçti; ayrıntı raporda. GEN-ART-01..03 (mimari şablonlar ve bina varyasyonu) F2.1 canlı görseliyle karşılanmadı, BEKLİYOR kaldı.

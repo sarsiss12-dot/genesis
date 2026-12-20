@@ -363,6 +363,36 @@ Kayıt biçimi: `{ format: "genesis-save", version, state, log }`. Kayıtlar mig
 - **Şablonlar (F2.0-06).** `genesis-species` biçimi, sürüm 1, yalnızca bu cihazda (`localStorage`). Bilinmeyen alan, geçersiz tasarım, daha yeni sürüm ve bozuk JSON gerekçeyle reddedilir. Paylaşım ve dışa aktarma yoktur.
 - **Kayıt ve protokol.** Şema 4 / kayıt v4: `species`, `PoliticalState.speciesIndex`, `Body.climate`. v3→v4 migrasyonu klasik iklimleri hesaplar ve nötr türü atar; F0 (v1) ve F1.0 (v2) kayıtları zincirden geçip eski kodun hash'iyle devam eder. Protokol 4 (KI-0019).
 
+### 9.6 Yaşayan tür, arazi, kamera ve başlangıç (F2.1, DEC-0023..0026)
+- **Tür modeli v2 (`species.ts`, DEC-0023).**
+  - Sekiz tamsayı etki: hareketlilik, dayanıklılık, inşa maliyeti, sıcaklık toleransı, besin ihtiyacı, yaşam sıvısı ihtiyacı, algı, kazı maliyeti.
+  - Baz ve çözücü hem avantaj hem bedel taşır; karbon ve su referanstır. Heterotroflar otçul, etçil veya hepçildir.
+  - Anatomi gövde planı (iki yanlı yatay/dik, ışınsal, halkalı) ile sınırlı sayılardır. Eşikten sonra fazlası yalnızca görünüştür.
+  - Habitat yaşanacak yeri, organlar hareketi belirler (`moves`, `blockedReason`). Aynı kural editörde, YZ'de ve yetkili komutta kullanılır.
+- **Tarımsal başlangıç ve yaşam döngüsü (`life.ts`, `startgen.ts`, DEC-0024).** Tür kipinde başlangıçta şunlar var:
+  - binalar: konut, çiftlik (tüketimin %115'i), pompa (sıvı tüketiminin %120'si), depo, yönetim, maden, atölye;
+  - birimler: iki kara birimi ve bir keşif birimi;
+  - 3 günlük stok.
+
+  Saatlik üretim/tüketim ve kapasite (2 + 2 × depo gün) vardır. Kıtlık sağlığı ve nüfusu düşürür, arz dönünce toparlanır. Heterotrof hasadı florayı azaltır, flora yenilenir. Klasik kip ve eski kayıtlarda döngü kapalıdır.
+- **Keşif ve bilgi (`explore.ts`).** Devlet başına bilinen sektör listesi tutulur. Yüzey birimleri hareketle ±1 (algı ≥ 1150 ise ±2) sektör açar. "Keşfet" en yakın erişilebilir bilinmeyen sektöre gider, gidemiyorsa gerekçeyle durur. Projeksiyon keşfedilmemiş sektör ayrıntısını gizler. Çizim ve seçim aynı bilgiyi kullanır.
+- **Arazi sorgusu (`terrainQuery.ts`, `relief.ts`, DEC-0025).**
+  - `terrainAt(gövde, açı)` sektör yüksekliklerini yumuşak birleştirir; mikro rölyef ve kalıcı kraterler ekler, kıyı kuralını korur.
+  - Çizim, seçim ve ankraj aynı profili kullanır. Yakın zoomda görsel abartı ×1–×4,5 olur.
+  - Bilinen denizde deniz tabanı kesiti çizilir.
+- **Kamera kilidi (`camera.ts`, `game.ts`, DEC-0025).** Kilit gövde merkezi ve görünen yüzey açısıdır.
+  - Yakın bölgede (≤ 1,15·r + 24 px) sürükleme döndürür; uzak bölgede kilidi bırakıp kaydırır.
+  - Pinch ve tekerlek açıyı korur.
+  - Kilit düğmesi, sistem görünümü ve boşluğa çift dokunma kilidi bırakır. Kamera hash'e girmez.
+- **Canlı ve biyota çizimi (`creature.ts`, `biota.ts`, DEC-0026).**
+  - Tasarımdan iskelet ve hacimlerle 2.5D canlı çizilir. Malzeme baza, pigment çözücü/habitat/sıcaklığa göredir.
+  - Hareket döngüleri tasarımdan gelir. Sprite önbelleği sınırlı LRU'dur.
+  - Yakın zoomda (r ≥ 520 px) yalnızca bilinen sektörlerde flora, fauna ve nüfus siluetleri çizilir.
+- **Ana menü ve oyun öncesi (`menu.ts`, `pregame.ts`, DEC-0026).** `seed` yoksa giriş menüdür.
+  - Oyun öncesi üç sütundur: sekmeli kartlar, canlı sahnesi, dünya + kısa özet + eylemler.
+  - Yalnızca editör sütunu kayar.
+- **Sürümler.** Şema 5, kayıt v5 (migrasyon 4: tasarım v2, flora türetilir, `life`/`known` kapalı), protokol 5, şablon v2.
+
 ## 10. Performans ölçümü (F0-09)
 
 Kare süresi (rAF deltası), render süresi ve tick süresi için kayan ortalama, p95 ve maksimum tutulur. F1.0-05'ten beri senaryolar duraklatma, 1×, 2× ve 10× hızı, meteor yükünü, yüksek ve düşük kaliteyi, JS heap'i ve doku belleğini kapsar (TR-015). Değerler `window.__genesis.perf` üzerinden açılır. Playwright betiği; ortamı (CPU, tarayıcı sürümü, headless), iş yükünü (gövde/birim/meteor sayısı, hız) ve ölçümleri TEST_REPORT'a yazar. Masaüstü emülasyonu gerçek Android ölçümü **değildir**.

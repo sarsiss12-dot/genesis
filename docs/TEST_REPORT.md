@@ -392,3 +392,54 @@ Paket sonunda bir kez, son kod üzerinde:
 - `e2e/perf.e2e.mjs`'in tam matrisi bu pakette yeniden koşulmadı; ilgili iki senaryo yukarıdaki A/B ile ölçüldü.
 - **Gerçek Android cihazda hiçbir şey ölçülmedi veya denenmedi** (KI-0001). Sonuçlar Node ve Chromium emülasyonudur.
 
+
+### TR-022 · 2026-12-20 · F2.1-01..07 · GEÇTİ (Node + masaüstü Chromium + emülasyon; gerçek cihaz YOK)
+Geliştirme sırasında hedefli koşular:
+- **`npx vitest run`:** 830d9b3 sonrası 22 dosya / **211 test** geçti. Yeni ve değişen dosyalar:
+  - `tests/f21sim.test.ts` (21 test):
+    - tür modeli: bedeller, beslenme, plan sınırları, uzuv yığma yok, habitat ↔ hareket, v1→v2 dönüşüm, v1 şablonları;
+    - aynı hareket kuralı oyuncu/YZ/komut;
+    - YZ uyumu ve yedek, rastgele YZ türleri;
+    - demo araç/uydu yok;
+    - dört tür × 3 gün kıtlıksız;
+    - kıtlık ve toparlanma, hayalet sıvı yok, hasat ve yenilenme;
+    - fiziksel keşif ve gerekçeli durma, projeksiyon sisi;
+    - gerçek v3 ve v4 kayıtların migrasyonu.
+  - `tests/camera.test.ts` (13): kilit 1/5/10×, gezegen + uydu, iki dönüş yönü, yakın/uzak bölge.
+  - `tests/terrainQuery.test.ts` (7).
+  - `tests/creature.test.ts` (6): determinizm ve 7 ayırt edilebilir siluet, baz/pigment kuralları, hareketler, LOD, LRU sınırları, biyota bilgi sınırı.
+  - `tests/species.test.ts`.
+- **`node e2e/run.mjs ui`** (210b334 sonrası): **95/95 PASS**. Değişen kontroller:
+  - mobilde tek parmak sürükleme yakın bölgede döndürüyor, uzak bölgede kilidi bırakıp kaydırıyor;
+  - kazı/katman testi görünüm dönüşünü (`camera.rot`) hesaba katıyor.
+- **`node e2e/run.mjs pregame`** (be887f3): **28/28 PASS** (Pixel 7 yatay emülasyonu, 640×360 dokunmatik emülasyon, 1280×720 masaüstü):
+  - menü ilk girişte; Devam Et/Çok Oyunculu gerekçeyle devre dışı; tam ekran düğmesi; taşma yok;
+  - her sekmede üç sütun ve en geniş sütun canlı sahnesi; çakışma ve yatay kaydırma yok; düğmeler ≥ 36 px;
+  - anatomi değişikliği ve döndürme canlıyı yeniden çiziyor;
+  - Önceki geri alıyor; menüye dönüş tasarımı koruyor;
+  - ad yazıp hemen kart tıklama kaybolmuyor;
+  - F2.0'ın şablon, yaşanamaz dünya ve "önizlenen dünya başlar" kontrolleri.
+- Bu sonuçlar emülasyondur (KI-0001).
+
+### TR-023 · 2026-12-20 · F2.1-08 (KI-0020) · ÖLÇÜLDÜ (emülasyon; gerçek cihaz yok)
+Yöntem: `e2e/ab.mjs`, Pixel 7 yatay emülasyonu, CPU 4×, kalite yüksek, aynı tohum ve tick penceresi; F0 / F1.0 / F2.0 (5c351ca) / F2.1 adayı sırayla, 3 tekrar.
+
+| Koşu (aday) | 1× FPS aday / F2.0 | 10× FPS aday / F2.0 | 10× render ms aday / F2.0 | Dosya |
+|---|---|---|---|---|
+| Düzeltme öncesi | 20,4 / 19,3 (ort.) | 15,8 / 18,7 (ort.) | 17,2 / 3,55 | ab-f21-before-fix-* |
+| a3f6eb0 | 20,9 / 18,9 (medyan) | 21,0 / 23,4 (medyan) | 2,99 / 2,75 | ab-f21-a3f6eb0-* |
+| 6bd69b8 (son) | 21,7 / 20,7 (medyan) | 21,9 / 23,2 (medyan) | 4,02 / 2,74 | ab-f21-final-* |
+
+- Son koşuda F0: 1× 27,0 FPS, 10× 32,2 FPS. F1.0: 20,1 ve 13,5 FPS.
+- Sonuç:
+  - aydınlatma sprite'ındaki yeniden üretim gerilemesi giderildi;
+  - 1×'te aday ≥ F2.0;
+  - 10×'te aday ≈%6 altında;
+  - F0'ın altında. **KI-0020 AÇIK.**
+- F0'ın koşular arası değişimi (23,6–32 FPS) gürültünün büyük olduğunu gösteriyor. Gerçek cihaz ölçümü yok.
+
+### TR-024 · 2026-12-20 · F2.1-09 · GEÇTİ (masaüstü Chromium + emülasyon; gerçek cihaz YOK)
+Kod `6bd69b8`'de sabitken birer kez koşuldu:
+- **`npm run verify`:** EXIT 0. eslint ve tsc temiz; Vitest 22 dosya / 211 test geçti; vite build 202,95 kB JS (gzip 72,18 kB).
+- **`node e2e/run.mjs ui`:** **102/102 PASS**. Pregame (24) ve menü (4) kontrollerini içerir.
+- **Koşulmayanlar:** gerçek Android cihaz, gerçek ağ, Safari/Firefox, `npm run bench`, `e2e/perf.e2e.mjs` tam matrisi.

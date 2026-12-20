@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-20T18:41:27.841Z",
+  "when": "2026-12-20T22:02:15.223Z",
   "chromium": "158.0.8127.88",
   "results": [
     {
@@ -15,12 +15,12 @@
     {
       "name": "desktop: pause stops ticks",
       "ok": true,
-      "detail": "7 -> 7"
+      "detail": "6 -> 6"
     },
     {
       "name": "desktop: 10x speed advances ~100 ticks/s",
       "ok": true,
-      "detail": "102 ticks in ~1 s"
+      "detail": "100 ticks in ~1 s"
     },
     {
       "name": "desktop: wheel zooms in",
@@ -75,7 +75,7 @@
     {
       "name": "mobile: near-zone drag rotates around the locked planet (centre fixed, lock kept)",
       "ok": true,
-      "detail": "{\"n0\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.015271630954950677,\"follow\":6},\"n1\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.6370839341162463,\"follow\":6}}"
+      "detail": "{\"n0\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.015271718221412824,\"follow\":6},\"n1\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.6370840213827091,\"follow\":6}}"
     },
     {
       "name": "mobile: far-zone drag unlocks and pans the view",
@@ -220,22 +220,22 @@
     {
       "name": "art (desktop): planet disk is textured, not flat wedges",
       "ok": true,
-      "detail": "181 distinct colours in 400 samples"
+      "detail": "187 distinct colours in 400 samples"
     },
     {
       "name": "art (desktop): textures cached and generation queue drains",
       "ok": true,
-      "detail": "{\"textures\":32,\"pixels\":1885184,\"queued\":0,\"generatedPx\":1885184,\"genMs\":1014.5999999949709,\"syncGenerations\":10,\"patches\":0,\"patchedPx\":0,\"sprites\":1,\"spriteRedraws\":54}"
+      "detail": "{\"textures\":31,\"pixels\":1623040,\"queued\":0,\"generatedPx\":1623040,\"genMs\":733.4000000045635,\"syncGenerations\":10,\"patches\":0,\"patchedPx\":0,\"sprites\":1,\"spriteRedraws\":51}"
     },
     {
       "name": "art (desktop): no texture generation per frame when nothing changes",
       "ok": true,
-      "detail": "1885184 -> 1885184"
+      "detail": "1623040 -> 1623040"
     },
     {
       "name": "art (desktop): lighting sprite is not redrawn per frame",
       "ok": true,
-      "detail": "0 redraws in 90 frames"
+      "detail": "0 redraws in 91 frames"
     },
     {
       "name": "art (desktop): quality setting switches and persists",
@@ -285,22 +285,22 @@
     {
       "name": "art (mobile): planet disk is textured, not flat wedges",
       "ok": true,
-      "detail": "188 distinct colours in 400 samples"
+      "detail": "184 distinct colours in 400 samples"
     },
     {
       "name": "art (mobile): textures cached and generation queue drains",
       "ok": true,
-      "detail": "{\"textures\":26,\"pixels\":1875968,\"queued\":0,\"generatedPx\":1875968,\"genMs\":935.4000000050291,\"syncGenerations\":8,\"patches\":0,\"patchedPx\":0,\"sprites\":1,\"spriteRedraws\":57}"
+      "detail": "{\"textures\":26,\"pixels\":1872896,\"queued\":0,\"generatedPx\":1872896,\"genMs\":1073.6000000019558,\"syncGenerations\":9,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":52}"
     },
     {
       "name": "art (mobile): no texture generation per frame when nothing changes",
       "ok": true,
-      "detail": "1875968 -> 1875968"
+      "detail": "1872896 -> 1872896"
     },
     {
       "name": "art (mobile): lighting sprite is not redrawn per frame",
       "ok": true,
-      "detail": "0 redraws in 73 frames"
+      "detail": "0 redraws in 76 frames"
     },
     {
       "name": "art (mobile): quality setting switches and persists",
@@ -350,12 +350,12 @@
     {
       "name": "camera: ⌂ flies smoothly to the home planet and then follows it",
       "ok": true,
-      "detail": "{\"frames\":40,\"ms\":676.2999999998137,\"monotonic\":true,\"first\":0.8000182248671216,\"last\":21.6,\"centre\":{\"dx\":0,\"dy\":0},\"follow\":true}"
+      "detail": "{\"frames\":40,\"ms\":675.8999999999069,\"monotonic\":true,\"first\":0.8000196630513696,\"last\":21.6,\"centre\":{\"dx\":0,\"dy\":0},\"follow\":true}"
     },
     {
       "name": "camera: dragging during a flight cancels it without snapping",
       "ok": true,
-      "detail": "{\"flight\":false,\"z0\":18.070392319499593,\"z1\":18.070392319499593}"
+      "detail": "{\"flight\":false,\"z0\":17.94433055731804,\"z1\":17.94433055731804}"
     },
     {
       "name": "camera: reduced motion cuts instantly",
@@ -365,7 +365,7 @@
     {
       "name": "auto quality: slow frames switch high -> low once, with a notice",
       "ok": true,
-      "detail": "{\"quality\":\"low\",\"auto\":true,\"toast\":\"Akıcılık için grafik kalitesi düşürüldü (ortalama kare 65 ms). Ayarlar ⚙'dan değiştirilebilir.\",\"hidden\":false}"
+      "detail": "{\"quality\":\"low\",\"auto\":true,\"toast\":\"Akıcılık için grafik kalitesi düşürüldü (ortalama kare 64 ms). Ayarlar ⚙'dan değiştirilebilir.\",\"hidden\":false}"
     },
     {
       "name": "auto quality: a hand-picked \"high\" is never overridden",
@@ -373,7 +373,12 @@
       "detail": "{\"quality\":\"high\",\"auto\":false,\"toast\":\"\",\"hidden\":true}"
     },
     {
-      "name": "pregame (mobile): landscape layout fits, no overlaps, no horizontal scroll, targets >= 36 px on every tab",
+      "name": "menu (mobile): first entry shows the main menu (no game yet); Devam Et/Çok Oyunculu disabled with a reason; fullscreen button; no overflow",
+      "ok": true,
+      "detail": "{\"shown\":true,\"game\":false,\"cont\":true,\"mp\":true,\"fs\":true,\"overflow\":false}"
+    },
+    {
+      "name": "pregame (mobile): three columns, creature stage widest, layout fits, no overlaps, no horizontal scroll, targets >= 36 px on every tab",
       "ok": true,
       "detail": "863x360"
     },
@@ -390,7 +395,7 @@
     {
       "name": "pregame (mobile): summary explains the spin direction",
       "ok": true,
-      "detail": "Dönüş: saat yönünün tersine (24.0 sa). Gündüz/gece, sektörle"
+      "detail": "Dönüş: saat yönünde (24.0 sa). Gündüz/gece, sektörler, binal"
     },
     {
       "name": "pregame (mobile): over-budget design is explained and cannot start; conflicting trait disabled",
@@ -410,7 +415,7 @@
     {
       "name": "pregame (mobile): \"Başlat\" starts exactly the previewed world (seed, climate, spin, species)",
       "ok": true,
-      "detail": "Yaşanabilirlik 90/100 · Zorluk: kolay · {\"tempK\":99,\"pressureMbar\":1000,\"fluxPermille\":45,\"greenhouseK\":-18,\"liquid\":\"methane\",\"life\":\"silicon\"}"
+      "detail": "%90 · {\"tempK\":99,\"pressureMbar\":1000,\"fluxPermille\":45,\"greenhouseK\":-18,\"liquid\":\"methane\",\"life\":\"silicon\"}"
     },
     {
       "name": "pregame (mobile): no page errors",
@@ -418,7 +423,12 @@
       "detail": ""
     },
     {
-      "name": "pregame (small-phone): landscape layout fits, no overlaps, no horizontal scroll, targets >= 36 px on every tab",
+      "name": "menu (small-phone): first entry shows the main menu (no game yet); Devam Et/Çok Oyunculu disabled with a reason; fullscreen button; no overflow",
+      "ok": true,
+      "detail": "{\"shown\":true,\"game\":false,\"cont\":true,\"mp\":true,\"fs\":true,\"overflow\":false}"
+    },
+    {
+      "name": "pregame (small-phone): three columns, creature stage widest, layout fits, no overlaps, no horizontal scroll, targets >= 36 px on every tab",
       "ok": true,
       "detail": "640x360"
     },
@@ -435,7 +445,7 @@
     {
       "name": "pregame (small-phone): summary explains the spin direction",
       "ok": true,
-      "detail": "Dönüş: saat yönünün tersine (24.0 sa). Gündüz/gece, sektörle"
+      "detail": "Dönüş: saat yönünde (24.0 sa). Gündüz/gece, sektörler, binal"
     },
     {
       "name": "pregame (small-phone): over-budget design is explained and cannot start; conflicting trait disabled",
@@ -455,7 +465,7 @@
     {
       "name": "pregame (small-phone): \"Başlat\" starts exactly the previewed world (seed, climate, spin, species)",
       "ok": true,
-      "detail": "Yaşanabilirlik 90/100 · Zorluk: kolay · {\"tempK\":99,\"pressureMbar\":1000,\"fluxPermille\":45,\"greenhouseK\":-18,\"liquid\":\"methane\",\"life\":\"silicon\"}"
+      "detail": "%90 · {\"tempK\":99,\"pressureMbar\":1000,\"fluxPermille\":45,\"greenhouseK\":-18,\"liquid\":\"methane\",\"life\":\"silicon\"}"
     },
     {
       "name": "pregame (small-phone): no page errors",
@@ -463,7 +473,12 @@
       "detail": ""
     },
     {
-      "name": "pregame (desktop): landscape layout fits, no overlaps, no horizontal scroll, targets >= 36 px on every tab",
+      "name": "menu (desktop): first entry shows the main menu (no game yet); Devam Et/Çok Oyunculu disabled with a reason; fullscreen button; no overflow",
+      "ok": true,
+      "detail": "{\"shown\":true,\"game\":false,\"cont\":true,\"mp\":true,\"fs\":true,\"overflow\":false}"
+    },
+    {
+      "name": "pregame (desktop): three columns, creature stage widest, layout fits, no overlaps, no horizontal scroll, targets >= 36 px on every tab",
       "ok": true,
       "detail": "1280x720"
     },
@@ -471,6 +486,26 @@
       "name": "pregame (desktop): game does not start before \"Başlat\"",
       "ok": true,
       "detail": ""
+    },
+    {
+      "name": "menu (desktop): settings panel opens from the menu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pregame (desktop): live creature redraws on an anatomy change (legs 4→2) and on rotation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pregame (desktop): a card click right after typing the name is not lost",
+      "ok": true,
+      "detail": "Hızlı Tık/boron"
+    },
+    {
+      "name": "pregame (desktop): \"Önceki\" undoes the last edit; \"‹ Menü\" returns to the menu and back keeps the design",
+      "ok": true,
+      "detail": "4/4 true Geri Dönen"
     },
     {
       "name": "pregame (desktop): no page errors",

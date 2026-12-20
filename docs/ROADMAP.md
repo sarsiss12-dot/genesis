@@ -232,101 +232,101 @@ Kaynak: [F2.1](prompts/F2.1.md) · İnceleme: [reviews/F2.0](reviews/F2.0.md) ·
 ### F2.1-00 — Çalışma alanı, belge entegrasyonu ve kimlik eşlemesi
 - Bağımlılık: F2.0
 - Eşleme: F2.0-*, DEC-0018
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
 - Kabul: Dal/HEAD/rapor doğrulaması; main'deki F2.1 talimatı, ROADMAP_PRIORITY_V2, reviews/F2.0, DESIGN_BIOSPHERE_VISUALS, DESIGN_UI_VISUAL_DIRECTION, DESIGN_MENU_REFERENCE, references/*.png ve DEVELOPMENT_REPORTING merge olmadan dosya olarak alınır; F2.1 görevleri mevcut F/GEN/KI kimlikleriyle eşlenir; dağıtım durumu düzeltilir.
-- Kanıt: —
-- Kalan: Tümü.
-- Commit: —
+- Kanıt: main'den dosya olarak alınan F2.1 belgeleri; görev planı; docs.test GEN kapsaması
+- Kalan: —
+- Commit: 3fa5fee
 
 ### F2.1-01 — Tür veri modeli, anatomik esneklik ve biyoloji
 - Bağımlılık: F2.1-00, F2.0-03
 - Eşleme: GEN-BIO-01..05, GEN-WORLD-01, KI-0021, KI-0022
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
 - Kabul: Baz ve çözücü için ölçülebilir avantaj/bedel; heterotrof beslenme alt seçimi; gövde planına göre sınırlı organ sayısı/boyutu/biçimi; habitat ile hareket ayrımı (sucul tür karaya çıkamaz, amfibik yalnızca uygun hareketle); oyuncu ve YZ ile yetkili komutta aynı kural; şablon v2 ve v1 dönüşümü; kayıt migrasyonu.
-- Kanıt: —
-- Kalan: Tümü.
-- Commit: —
+- Kanıt: f21sim.test (9 model testi), species.test, pregame e2e; DEC-0023; şablon v2
+- Kalan: Denge oyun testi; bilinç ekseni (KI-0021)
+- Commit: 30921c7
 
 ### F2.1-02 — Özgün prosedürel canlı görseli ve animasyon temeli
 - Bağımlılık: F2.1-01
 - Eşleme: GEN-ART-01..03, GEN-BIO-01..04, KI-0021
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: Kodla üretilen 2.5D katmanlı canlı (hacim, ışık, gölge, desen); baza göre materyal/geometri ailesi; organ sayısı/biçimi anında önizlemede; döndürülebilir açı; veri temelli idle/yürüme/yüzme/uçma fazları; oyun içi birimlerde aynı profilden hafif silüet ve önbellek.
-- Kanıt: —
-- Kalan: Tümü.
-- Commit: —
+- Kanıt: creature.test (6), galeri görüntüsü 02, pregame e2e canlı yeniden çizim; DEC-0026
+- Kalan: Stilize; kullanıcı ve gerçek cihaz değerlendirmesi yok (KI-0025)
+- Commit: 830d9b3
 
 ### F2.1-03 — Fiziksel engebeli gezegen ve deniz tabanı
 - Bağımlılık: F2.1-00, F1.0-02
 - Eşleme: GEN-WORLD-07, GEN-ECO-05, GEN-EXP-01
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
 - Kabul: Açıya göre katı zemin yarıçapı profili (dağ, vadi, kıyı, hendek, deniz tabanı) ve ayrı sıvı yüzeyi; tek arazi sorgusu (çizim, seçim, ankraj, meteor); bilinen deniz tabanı katmanı, bilinmeyen gizli; uzak LOD.
-- Kanıt: —
-- Kalan: Tümü.
-- Commit: —
+- Kanıt: terrainQuery.test (7), ui e2e katman/kazı, görüntü 03; DEC-0025
+- Kalan: Gerçek cihazda görülmedi (KI-0001)
+- Commit: 210b334, a3f6eb0
 
 ### F2.1-04 — Gezegen kamerası: çift dokunma takibi ve iki sürükleme bölgesi
 - Bağımlılık: F1.0-04
 - Eşleme: F1.0-04, ROADMAP_PRIORITY_V2 paket 1
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
 - Kabul: Çift tık/dokunma gövdeye göre takip (merkez + görünen yüzey açısı); yakın bölgede sürükleme açısal ofset, uzak bölgede kilit bırakıp serbest kaydırma (zoom değişmez); pinch/tekerlek ayrı; uzun basma ayrıntı; kamera simülasyon hash'ini değiştirmez.
-- Kanıt: —
-- Kalan: Tümü.
-- Commit: —
+- Kanıt: camera.test kilit (1/5/10×, gezegen+uydu, iki dönüş yönü), ui e2e yakın/uzak sürükleme; DEC-0025
+- Kalan: Gerçek dokunmatik doğrulama yok (KI-0001)
+- Commit: 210b334
 
 ### F2.1-05 — Uyumlu ana gezegen, yerli biyosfer ve YZ başlangıçları
 - Bağımlılık: F2.1-01
 - Eşleme: GEN-WORLD-01..05/08, GEN-BIO, KI-0023, KI-0024
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
 - Kabul: Yerli biyokimya ve besin uyumu oyuncu ve YZ için aynı; yerli yaşam sahip değişince değişmez; prosedürel flora aileleri; az sayıda bölgesel fauna profili; bilinmeyen biyosfer sızmaz.
-- Kanıt: —
-- Kalan: Tümü.
-- Commit: —
+- Kanıt: f21sim (YZ uyumu, yedek, flora), creature.test biyota bilgi sınırı
+- Kalan: Biyom haritası yok; fauna yalnızca görsel rol (KI-0023)
+- Commit: 30921c7, 830d9b3
 
 ### F2.1-06 — Tarımsal başlangıç, besin/çözücü döngüsü ve yerel keşif
 - Bağımlılık: F2.1-01, F2.1-05
 - Eşleme: GEN-START-01, GEN-ECO-01/05, GEN-WORLD-02, GEN-EXP-01, KI-0016, KI-0022
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: Normal yeni oyunda demo araç/uydu yok; türe uygun başlangıç stokları; nüfusa bağlı besin ve yaşam sıvısı üretim/tüketimi, kıtlık ve toparlanma; bölgesel flora örtüsü ve yenilenme; habitatına uygun keşif birimi ve devlet başına sektör bilgisi; projeksiyon sızıntısız.
-- Kanıt: —
-- Kalan: Tümü.
-- Commit: —
+- Kanıt: f21sim: başlangıç, 4 tür × 3 gün, kıtlık/toparlanma, pompa, hasat, keşif, sis, v3/v4 kayıt; DEC-0024
+- Kalan: İş atamalı işçi simülasyonu yok; YZ keşif yapmıyor; av/hayvancılık soyut (F3/F4)
+- Commit: 30921c7, c08090c
 
 ### F2.1-07 — Ana menü ve üç sütunlu pregame
 - Bağımlılık: F2.1-02, F2.1-05
 - Eşleme: GEN-ART-01, DESIGN_MENU_REFERENCE, DESIGN_UI_VISUAL_DIRECTION
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: Antrasit/kehribar görsel dil; Yeni Oyun, Devam Et, Çok Oyunculu (henüz yok), Ayarlar, tam ekran; pregame sol sekmeli kartlar, ortada canlı, sağda dünya ve kısa özet; mevcut tüm seçenekler korunur; seed bağlantısı geriye uyumlu.
-- Kanıt: —
-- Kalan: Tümü.
-- Commit: —
+- Kanıt: pregame e2e 28/28 (menü 3 boyut, üç sütun, canlı yeniden çizim, geri al, menüye dön); görüntüler 01/04/05
+- Kalan: Gerçek Android ve kullanıcı beğenisi yok (KI-0001, KI-0025)
+- Commit: 7ca658c, be887f3
 
 ### F2.1-08 — Performans ve teknik bütünleştirme
 - Bağımlılık: F2.1-02..07
 - Eşleme: KI-0020, KI-0001, F2.0-02
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: Yeni görsellerin maliyeti ölçülür; önbellek anahtarı/LRU; F2.0 ile aynı iş yükünde 1× ve 10× karşılaştırma; kayıt/protokol sürümü ve migrasyon, eski hash amaçları korunur.
-- Kanıt: —
-- Kalan: Tümü.
-- Commit: —
+- Kanıt: A/B 4 yapı × 3 koşu × 2 senaryo; aydınlatma gerilemesi bulundu ve düzeltildi (TR-023)
+- Kalan: KI-0020 ve KI-0001 açık
+- Commit: a3f6eb0, 6bd69b8
 
 ### F2.1-09 — Verimli doğrulama ve gerçek kabul
 - Bağımlılık: F2.1-01..08
 - Eşleme: REQ-W
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: Hedefli testler; paket sonunda bir kez npm run verify, UI e2e + yeni senaryolar, bench ve karşılaştırmalı performans; emülasyon/gerçek cihaz ayrımı; manuel kabul listesi.
-- Kanıt: —
-- Kalan: Tümü.
-- Commit: —
+- Kanıt: npm run verify + UI e2e (TR-024)
+- Kalan: Gerçek cihaz/ağ yok
+- Commit: 6bd69b8 (test edilen kod)
 
 ### F2.1-10 — Ayrıntılı rapor, commit, push ve dur
 - Bağımlılık: F2.1-09
 - Eşleme: DEVELOPMENT_REPORTING
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
 - Kabul: docs/reports/F2.1.md (DEVELOPMENT_REPORTING) ve tutarlı izleme belgeleri; push; merge/deploy yok.
-- Kanıt: —
-- Kalan: Tümü.
-- Commit: —
+- Kanıt: docs/reports/F2.1.md ve izleme belgeleri
+- Kalan: —
+- Commit: rapor commit'i
 
 ---
 
@@ -349,13 +349,13 @@ Durumlar uygulama kanıtına göredir; bir paket kısmen karşıladığında KIS
 | GEN-WORLD-04 | 02 | Yıldız parlaklığı, yörünge mesafesi, atmosfer, basınç, sıcaklık ve çözücü uyumu birlikte üretilir | F1-01 | F1-01, F1-02 | KISMEN |
 | GEN-WORLD-05 | 06 | Her gövde yaşanabilir veya zengin değil: çorak aylar, kayalık dünyalar, katı yüzeysiz gaz devleri, buz dünyaları, isteğe bağlı dağınık gaz/toz bölgeleri (gezegen değil) | GEN-WORLD-04 | F1-01, F1-02, F1-08 | BEKLİYOR |
 | GEN-WORLD-06 | 09 | Fiziksel yarıçap, kullanılabilir arazi, katman ve altyapıyla ölçeklenen büyük gezegen inşa kapasitesi | F1-02, GEN-BLD-04 | F3-12, F9-01 | BEKLİYOR |
-| GEN-WORLD-07 | 10 | Çevre boyunca tohumlu fiziksel arazi profili: dağ, tepe, vadi, ova, kumsal, sığ deniz, derin okyanus, hendek ve uygun yerde mağara | F1-03, F1.0-02 | F1-03, F9-01 | BEKLİYOR |
+| GEN-WORLD-07 | 10 | Çevre boyunca tohumlu fiziksel arazi profili: dağ, tepe, vadi, ova, kumsal, sığ deniz, derin okyanus, hendek ve uygun yerde mağara | F1-03, F1.0-02 | F1-03, F9-01 | KISMEN |
 | GEN-WORLD-08 | 12 | YZ türü/anagezegeni oyuncuyla aynı uyumluluk kurallarıyla tohumlu birlikte üretilir (atmosfer, basınç, sıcaklık, çözücü, habitat, besin, enerji, yerçekimi, temel kaynaklar) | GEN-WORLD-01, GEN-BIO-01 | F2-02, F6-01, F2.0-05 | KISMEN |
-| GEN-ECO-01 | 01 | Su ve diğer çözücüler, gazlar ve besinler fiziksel yerel kaynaklardır: taşıma, depolama, geri dönüşüm ve kıtlık var | F3-01, GEN-ECO-03 | F3-01, F3-07, F3-09, F3-13 | BEKLİYOR |
+| GEN-ECO-01 | 01 | Su ve diğer çözücüler, gazlar ve besinler fiziksel yerel kaynaklardır: taşıma, depolama, geri dönüşüm ve kıtlık var | F3-01, GEN-ECO-03 | F3-01, F3-07, F3-09, F3-13 | KISMEN |
 | GEN-ECO-02 | 01 | Bağımsız şirketler yalnızca geç oyunda (erişilebilir gezegenler arası iletişim, lojistik ve ticaretten sonra), isteğe bağlı politika ve uyumlu bilinçle | GEN-ECO-01, F5-10, GEN-HIVE-01 | F3-11, F6-04 | BEKLİYOR |
 | GEN-ECO-03 | 02 | Sınırlı gerçek kaynak kataloğu (önerilen 10 metal: demir, bakır, alüminyum, titanyum, nikel, tungsten, altın, lityum, uranyum, platin | F3-01 | F3-03, F3-04, F3-05, F3-09 | BEKLİYOR |
 | GEN-ECO-04 | 06 | Kolonisiz çıkarım: fiziksel atmosfer toplayıcılı yörünge istasyonları, robotik yüzey madenciliği, sonra yüzen tesisler | GEN-ECO-03, F5-10 | F3-14, F9-09 | BEKLİYOR |
-| GEN-ECO-05 | 10 | Su ekolojisi, yenilenebilir balıkçılık, türe uygun besin, sürdürülebilir hasat ve tükenme, deniz tabanı yatakları, açık deniz platformları, hidrotermal enerji | GEN-ECO-01, GEN-WORLD-07 | F3-07, F3-14, F4-08 | BEKLİYOR |
+| GEN-ECO-05 | 10 | Su ekolojisi, yenilenebilir balıkçılık, türe uygun besin, sürdürülebilir hasat ve tükenme, deniz tabanı yatakları, açık deniz platformları, hidrotermal enerji | GEN-ECO-01, GEN-WORLD-07 | F3-07, F3-14, F4-08 | KISMEN |
 | GEN-ECO-06 | 11 | Jeneratör, dağıtıcı, sınırlı kapsama ve kapasite, iletim hatları, depolama, acil yedekli yerel fiziksel enerji ağları | GEN-BLD-04 | F3-08, F9-07 | BEKLİYOR |
 | GEN-ECO-07 | 11 | Önerilen basitleştirilmiş zincir: ham cevher → rafine malzeme → ileri bileşen | GEN-ECO-03 | F3-06 | BEKLİYOR |
 | GEN-TECH-01 | 02 | Geniş modüler araştırma grafiği: dallar arası önkoşullar, biyolojiye özgü alternatif yollar, paralel araştırma, pratik açılımlar (araştırma → altyapı → faaliyet → sonuç) | F2-02, F3-06 | F4-01, F4-02 | BEKLİYOR |
@@ -363,7 +363,7 @@ Durumlar uygulama kanıtına göredir; bir paket kısmen karşıladığında KIS
 | GEN-RES-01 | 01 | Alternatif araştırma yolları | GEN-TECH-01 | F4-01, F4-02 | BEKLİYOR |
 | GEN-HIVE-01 | 01 | Kolektif araştırma | GEN-RES-01 | F4-01, F2-06 | BEKLİYOR |
 | GEN-HIVE-02 | 01 | Uygun olduğunda organik kapsül fırlatma | GEN-SPACE-01, GEN-BLD-03 | F5-05 | BEKLİYOR |
-| GEN-EXP-01 | 01 | Katmana özgü sis | F1-12 | F1-06, F1-12, F8-05 | BEKLİYOR |
+| GEN-EXP-01 | 01 | Katmana özgü sis | F1-12 | F1-06, F1-12, F8-05 | KISMEN |
 | GEN-EXP-02 | 02 | Gözlemevi araştırması (inşa ve işletme kaynak ve gözlem süresi ister) | GEN-EXP-01, GEN-TECH-01 | F1-06, F4-02 | BEKLİYOR |
 | GEN-EXP-03 | 02 | Gözlemci geometrisi, görüş hattı, dönüş, aydınlanma ve sensöre göre kısmi yüzey keşfi | GEN-EXP-02, F0-08 | F1-06, F1-12, F8-05 | BEKLİYOR |
 | GEN-UI-01 | 02 | Yakın gezegen görünümünde kenar yön göstergeleri (ana gezegen, yıldız, bilinen gövdeler, izlenen kendi araçları) | GEN-EXP-03 | F1-12, F10-02 | BEKLİYOR |
