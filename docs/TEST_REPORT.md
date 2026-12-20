@@ -37,3 +37,10 @@ Kural: Yalnızca gerçekten koşulmuş testler ve gerçekten ölçülmüş değe
 - Komut: `npm run verify`
 - Sonuç: 10 test dosyası / 70 test geçti (Vitest süresi ~3,9 sn; en uzun test: 6000 tick'lik meteor fırtınası ve replay'i, ~3 sn). Yeni `tests/meteor.test.ts` (14).
 - Bulunan ve düzeltilen sorunlar: (1) 1000 t'luk ve 100.000 km/s hızlı (5·10²¹ J) meteor yalnızca yarıçapa bakıldığı için airburst sayılıyordu; airburst kuralına enerji üst sınırı eklendi. (2) Çok uzun doğru parçalarında TOI'de iptal hatası vardı (göreli hata ~1e-10); iki Newton adımıyla temas noktası hatası 1e-6 km'nin altına indi. (3) Iskalayan meteorlar birikip testi 5 sn'nin üzerine çıkarıyordu; 2 günlük ömür sınırı eklendi.
+
+### TR-006 · 2026-12-20 · F0-08 · GEÇTİ
+- Komut: `npm run verify`
+- Sonuç: 11 test dosyası / 78 test geçti. Yeni `tests/net.test.ts` (8), ~3,1 sn.
+- Ölçüm (tek seferlik, Node 22, bu konteyner, `seed: mp`, 800 tick, 6 çarpma): tam görünüm snapshot'ı 91.514 bayt; gidiş-dönüş (projeksiyon + hash + JSON + ayrıştırma + hash) 50 tekrar ortalaması 6,66 ms; simülasyon tick'i 200 tekrar ortalaması 0,021 ms. Bu ölçüm geçici bir betikle yapıldı ve depoya eklenmedi; F0-09 ölçüm betiğinde tekrarlanacak.
+- Bulunan sorunlar: Bellek içi ağ, aynı `advance` aralığında vadesi gelen yanıtları teslim etmiyordu; olay güdümlü hale getirildi. İlk testte her tick snapshot göndermek testi 10 sn'ye çıkardı (KI-0007).
+- Kapsam dışı: gerçek ağ (KI-0002).

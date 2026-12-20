@@ -19,3 +19,6 @@ Hash eşitliği yalnızca Node (V8) ve Chromium'da (V8) doğrulanabilir. JavaScr
 
 ## KI-0006 · AÇIK · Düşük — Iskalayan meteorlar 2 gün sonra siliniyor
 Iskalayan meteorlar yörüngede izlenmez; 2880 tick sonra kaldırılır. Meteor yakalama, tespit ve madencilik fazlarında (F1-10, F3-15) gözden geçirilecek.
+
+## KI-0007 · AÇIK · Orta — Snapshot'lar büyük ve pahalı
+800 tick sonra tam görünüm snapshot'ı ~91,5 KB JSON tutuyor. Host tarafında projeksiyon, hash ve serileştirme, istemci tarafında ayrıştırma ve hash doğrulaması birlikte ~6,7 ms sürüyor (Node 22, bu konteyner). Her tick'te gönderim, istemci başına ~0,9 MB/sn eder; mobil için uygun değil. F0 testlerinde snapshot'lar 5–10 tick'te bir gönderiliyor. Delta snapshot ve sıkıştırma F8-02/F8-04'te.

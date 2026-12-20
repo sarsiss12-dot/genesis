@@ -65,15 +65,15 @@ Aktif paket: **FOUNDATION.0 (F0)**. F1–F10 yeni talimat olmadan uygulanmaz (RE
 - Kabul: Süpürülmüş çarpışma (yüksek hızda tunneling yok); isabet ve ıskalama; yerel hasar (etki alanı dışındaki sektörler değişmez); kalıcı krater ve arazi değişikliği kaydet/yükle sonrasında korunur; kaynak defteri kütle korunumu; çarpma tek kez uygulanır; tekrarlı birikinti oluşmaz; bileşime bağlı birikinti (otomatik nadir ganimet yok); çıkarımda korunum.
 - Kanıt: TR-005, `tests/meteor.test.ts` (14 test): 100.000 km/s hızda gezegene ve 1 km'lik asteroide isabet; ıskalamada hiçbir şey değişmiyor; dönen yüzeyde hedeflenen sektöre isabet; etki alanı dışındaki sektörler ve diğer gövdeler bit düzeyinde aynı kalıyor; 0/1 dikişinde ayak izi; 4 çarpmada `birikinti + buharlaşan = kütle` tam eşitliği ve dünya toplamında yalnızca birikinti kadar artış (açığa çıkarma yaratmıyor); taşlı meteor nadir element bırakmıyor, demir meteor oranında bırakıyor; airburst ve atmosfersiz uyduda krater; `applyImpact` ikinci uygulamayı reddediyor ve durumu değiştirmiyor; çarpmadan hemen önce kaydet/yükle → tek çarpma ve kesintisiz çalıştırmayla aynı hash; krater ve yükselti 5000 tick ve ikinci kaydet/yükle sonrasında korunuyor; rastgele meteor üreticisiyle 6000 tick'te benzersiz ve kütle dengeli defter, replay ile aynı hash; çıkarımda toplamlar korunuyor ve fazla çekim reddediliyor. Ayrıca F0-04 kayıt testleri artık meteor çarpmalı dünyada geçiyor (3000 tick'te 15 çarpma ve 2 airburst).
 - Kalan: Fizik yaklaşıktır (KI-0003). Meteor tespiti, saptırma ve madenciliği F1-10, F5-08 ve F3-15'te. Çarpma defteri sınırsız büyüyor (KI-0005). Okyanusa düşen meteorun birikintisi deniz tabanına (sektör yüzey yatağına) yazılıyor; tsunami yok.
-- Commit: F0-07 commit'i (SHA, STATUS'ta)
+- Commit: 841131e
 
 ### F0-08 — Çok oyunculu uyumlu komut/snapshot sınırı
 - Bağımlılık: F0-03, F0-04
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
 - Kabul: Yetkili host; iki simüle istemci tutarlı ve yetkili (filtrelenmiş) durum alır; geçersiz veya yetkisiz komutlar gerekçeyle reddedilir; duraklatma/hız izinleri uygulanır; yeniden bağlanma tam snapshot ile çalışır; gecikme ve sıra karışıklığı altında tutarlılık korunur.
-- Kanıt: —
-- Kalan: Gerçek ağ taşıması F8'de.
-- Commit: —
+- Kanıt: TR-006, `tests/net.test.ts` (8 test): 250 ms gecikme ve 1,5 sn jitter altında 800 tick; iki istemcinin ortak durumu birbirine ve host'un projeksiyonuna eşit; her istemci yalnızca kendi stokunu görüyor; RNG durumu sızmıyor; sırası bozuk snapshot'lar atılıyor; host günlüğünün replay'i host hash'ine eşit. Başka devletin birimine veya toprağına komut, `issuer` sahteciliği (host bağlantıdaki devleti zorluyor), host'a özel komut, bilinmeyen kaynak/tip, JSON olmayan mesaj, `clientSeq` eksikliği ve katılmamış istemci reddediliyor; red yalnızca gönderene gidiyor. Gönderimde geçerli olup uygulama anında geçersizleşen komut o anda reddediliyor. Hızı yalnızca admin değiştirebiliyor; duraklatılmış host tick üretmiyor. Yeniden bağlanan istemci tam snapshot alıyor; aynı devlete ikinci bağlantı reddediliyor. Protokol sürümü uyuşmazlığı reddediliyor. Transit sırasında değiştirilmiş snapshot hash ile tespit edilip atılıyor.
+- Kalan: Gerçek ağ taşıması (WebSocket/WebRTC), kimlik doğrulama, lobi ve sürüm uyumluluğu F8'de (KI-0002). Snapshot maliyeti yüksek: ~91 KB/snapshot, ~6,7 ms gidiş-dönüş (KI-0007); delta sıkıştırma F8'de. Tarayıcı UI'ı yerel `Session` kullanıyor; host/istemci sınırı yalnızca Node düzeneğinde koşuyor.
+- Commit: F0-08 commit'i (SHA, STATUS'ta)
 
 ### F0-09 — Performans ölçümü ve masaüstü/mobil emülasyon testleri
 - Bağımlılık: F0-06

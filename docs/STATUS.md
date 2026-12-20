@@ -13,11 +13,11 @@ Talimat commit'i: 745fd31bba7dd5b0c2a6516494ce12fb4547efbd · Kaynak: [FOUNDATIO
 | F0-04 | TAMAMLANDI | TR-003: gidiş-dönüş, devam=kesintisiz, replay, ret durumları, migrasyon zinciri | 8e3f4ac |
 | F0-05 | TAMAMLANDI | TR-004: sarma, dönüş, katman çerçeveleri, yörüngeler | 20eac3e |
 | F0-06 | BEKLİYOR | — | — |
-| F0-07 | TAMAMLANDI | TR-005: tunneling yok, isabet/ıskalama, yerellik, tek seferlik uygulama, kalıcılık, kütle korunumu | F0-07 commit'i |
-| F0-08 | BEKLİYOR | — | — |
+| F0-07 | TAMAMLANDI | TR-005: tunneling yok, isabet/ıskalama, yerellik, tek seferlik uygulama, kalıcılık, kütle korunumu | 841131e |
+| F0-08 | TAMAMLANDI | TR-006: iki istemci, gecikme/sıra bozulması, ret, izinler, yeniden bağlanma (yalnızca bellek içi ağ) | F0-08 commit'i |
 | F0-09 | BEKLİYOR | — | — |
 | F1–F10 | BEKLİYOR | Uygulama yok | — |
 
 Blokajlar: yok.
-Sonraki: F0-08 çok oyunculu komut/snapshot sınırı.
+Sonraki: F0-06 renderer prototipi, kamera ve dokunmatik.
 Bekleyen kararlar: diplomasi ve ekoloji ayrıntıları onay bekliyor; YZ mimarisi, çok oyunculu protokol, performans hedefleri ve oyun öncesi yapılandırmanın son hali bekliyor.
