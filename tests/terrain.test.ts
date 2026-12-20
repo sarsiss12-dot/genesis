@@ -10,7 +10,8 @@ import { createSave, loadSave } from '../src/persist/save';
 import type { Body, GameState } from '../src/sim/types';
 import { testConfig } from './helpers';
 import { hasClouds, rasterize, RIM_BAND, RIM_JITTER, sampleTerrain, starDistanceAu, T, terrainModel } from '../src/app/terrain';
-import { lodSize, PlanetArt, QUALITY, type ArtCanvas } from '../src/app/planetArt';
+import { knownEnv, lodSize, PlanetArt, QUALITY, type ArtCanvas } from '../src/app/planetArt';
+import { DEFAULT_SPECIES, type SpeciesDesign } from '../src/sim/species';
 
 const world = (seed: string) => createWorld({ ...DEFAULT_CONFIG, seed });
 const home = (s: GameState) => s.bodies.find((b) => b.id === s.homeBodyId)!;
@@ -321,5 +322,59 @@ describe('local texture patches after impacts (F2.0-02, KI-0020)', () => {
     expect(art.stats.queued).toBeGreaterThan(0);
     // 1024x1024 cannot have completed; progress is bounded by a few 1k-pixel steps.
     expect(art.stats.generatedPx).toBeLessThanOrEqual(32 * 32);
+  });
+});
+
+describe('climate-driven planet colours without knowledge leaks (F2.0-04)', () => {
+  const sp = (over: Partial<SpeciesDesign>): SpeciesDesign => ({ ...structuredClone(DEFAULT_SPECIES), name: 'T', ...over });
+
+  it('a classic home planet looks exactly as in F1.0 (water seas, carbon vegetation)', () => {
+    const w = world('classic-look');
+    const h = home(w);
+    const env = knownEnv(h, w, w.states[0]!.id)!;
+    expect(env).toEqual({ liquid: 'water', life: 'carbon' });
+    const withEnv = terrainModel(h, w.config.seed, starDistanceAu(h, w.bodies), true, env);
+    const without = modelOf(w, h);
+    expect(withEnv.kind).toBe(without.kind);
+    expect(withEnv.palette).toEqual(without.palette);
+  });
+
+  it('seas take the colour of their liquid; native life takes its biochemistry colour; frozen seas look icy', () => {
+    const w = createWorld(testConfig({ seed: 'meth-look', species: sp({ biochem: 'silicon', solvent: 'methane' }) }));
+    const h = home(w);
+    const env = knownEnv(h, w, w.states[0]!.id)!;
+    expect(env).toEqual({ liquid: 'methane', life: 'silicon' });
+    const m = terrainModel(h, w.config.seed, starDistanceAu(h, w.bodies), true, env);
+    const water = modelOf(world('meth-look'), home(world('meth-look')));
+    expect(m.palette.deep).not.toEqual(water.palette.deep);
+    expect(m.palette.low).toEqual([146, 136, 168]);
+    const frozen = terrainModel(h, w.config.seed, starDistanceAu(h, w.bodies), false, { liquid: null, life: null });
+    expect(frozen.kind).toBe('barren');
+    expect(frozen.palette.deep[0]).toBeGreaterThan(150);
+  });
+
+  it("life on another species' world is not drawn for a viewer who is not there", () => {
+    let checked = 0;
+    for (let i = 0; i < 12 && checked < 2; i++) {
+      const w = createWorld(testConfig({ seed: `leak-${i}`, stateCount: 3, species: sp({}) }));
+      for (let s = 1; s < 3; s++) {
+        const rec = w.species[w.states[s]!.speciesIndex]!;
+        if (rec.homeBodyId === w.homeBodyId) continue;
+        const b = w.bodies.find((x) => x.id === rec.homeBodyId)!;
+        expect(knownEnv(b, w, w.states[0]!.id)!.life).toBeNull();
+        expect(knownEnv(b, w, w.states[s]!.id)!.life).toBe(rec.design.biochem);
+        // The player's art of that body is the same as for a lifeless body: no hint of the hidden life.
+        const art = new PlanetArt(() => null as never, () => 0, (d, wd, ht) => ({ data: d, width: wd, height: ht }) as unknown as ImageData);
+        art.viewer = w.states[0]!.id;
+        const seen = art.model(b, w);
+        const lifeless = structuredClone(b);
+        lifeless.climate!.life = null;
+        for (const sec of lifeless.sectors) sec.population = 0;
+        expect(seen.palette).toEqual(terrainModel(lifeless, w.config.seed, starDistanceAu(b, w.bodies), false, knownEnv(lifeless, w, w.states[0]!.id)).palette);
+        expect(seen.kind).toBe('barren');
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
   });
 });

@@ -18,6 +18,7 @@
  *    level, craters, sector damage, body kind and orbit. Hidden data
  *    (underground deposits, buried depth, other states' stock) are never read.
  */
+import type { Biochem, Solvent } from '../sim/species';
 import type { Body } from '../sim/types';
 
 export const RIM_BAND = 0.9;
@@ -179,8 +180,50 @@ export function terrainKind(body: Body, inhabited: boolean): TerrainKind {
   return inhabited ? 'living' : 'barren';
 }
 
-export function terrainModel(body: Body, worldSeed: string, distAu: number, inhabited: boolean): TerrainModel {
-  const kind = terrainKind(body, inhabited);
+/**
+ * What the viewer knows about a body's environment (F2.0-04): the liquid in
+ * its seas (public: visible from orbit) and the biochemistry of its life
+ * (only where the viewer is present; null otherwise, GEN-KNOW). `undefined`
+ * climate data (pre-F2.0 callers) falls back to the distance proxy.
+ */
+export interface KnownEnv {
+  liquid: Solvent | null;
+  life: Biochem | null;
+}
+
+/** Sea colours (deep, shallow) by liquid; null = frozen seas. */
+const LIQUID_RGB: Record<Solvent | 'frozen', [Rgb, Rgb]> = {
+  water: [
+    [16, 46, 98],
+    [38, 104, 150],
+  ],
+  ammonia: [
+    [40, 62, 84],
+    [112, 140, 152],
+  ],
+  methane: [
+    [72, 46, 22],
+    [132, 92, 48],
+  ],
+  formamide: [
+    [70, 62, 24],
+    [142, 128, 62],
+  ],
+  frozen: [
+    [176, 192, 208],
+    [212, 224, 234],
+  ],
+};
+
+/** Ground cover of native life by biochemistry (carbon picks from VEGETATION). */
+const LIFE_RGB: Record<Exclude<Biochem, 'carbon'>, Rgb> = {
+  silicon: [146, 136, 168],
+  carbonSilicon: [64, 126, 128],
+  boron: [168, 138, 58],
+};
+
+export function terrainModel(body: Body, worldSeed: string, distAu: number, inhabited: boolean, env?: KnownEnv): TerrainModel {
+  const kind = terrainKind(body, inhabited || (env?.life ?? null) !== null);
   const seed = hashString(`${worldSeed}#${body.id}`);
   const n = Math.max(1, body.sectors.length);
   const land = new Uint8Array(n);
@@ -214,8 +257,11 @@ export function terrainModel(body: Body, worldSeed: string, distAu: number, inha
   }
   const iceCap = kind === 'gas' || kind === 'star' ? 0 : Math.min(0.55, Math.max(0, 0.12 + 0.16 * (distAu - 0.7)));
 
-  const vegetation = VEGETATION[Math.floor(hash2(3, 5, seed) * VEGETATION.length)]!;
+  const carbonVeg = VEGETATION[Math.floor(hash2(3, 5, seed) * VEGETATION.length)]!;
+  const lifeKind = env?.life ?? 'carbon';
+  const vegetation = lifeKind === 'carbon' ? carbonVeg : LIFE_RGB[lifeKind];
   const warm = distAu < 1.8;
+  const sea: [Rgb, Rgb] = env ? LIQUID_RGB[env.liquid ?? 'frozen'] : warm ? LIQUID_RGB.water : LIQUID_RGB.methane;
   const rock: Rgb = [132 + 40 * hash2(5, 5, seed), 100 + 26 * hash2(6, 5, seed), 78 + 20 * hash2(7, 5, seed)];
   const gasWarm = body.radiusKm > 35000;
   const palette: Palette =
@@ -236,14 +282,14 @@ export function terrainModel(body: Body, worldSeed: string, distAu: number, inha
           }
         : {
             ...defaultPalette(rock),
-            deep: warm ? [16, 46, 98] : [72, 46, 22],
-            shallow: warm ? [38, 104, 150] : [132, 92, 48],
+            deep: sea[0],
+            shallow: sea[1],
             low: kind === 'living' ? vegetation : rock,
             desert: kind === 'living' ? [196, 168, 112] : mix(rock, [210, 190, 150], 0.35),
             up: kind === 'living' ? [124, 104, 74] : mix(rock, [90, 76, 64], 0.4),
             base: kind === 'living' ? mix(vegetation, [38, 90, 140], 0.5) : rock,
           };
-  let sig = `${kind}|${n}|${body.seaLevelM}|${iceCap.toFixed(3)}`;
+  let sig = `${kind}|${n}|${body.seaLevelM}|${iceCap.toFixed(3)}|${env ? `${env.liquid}/${env.life}` : '-'}`;
   for (let i = 0; i < body.sectors.length; i++) sig += `,${body.sectors[i]!.elevationM}:${body.sectors[i]!.damage}`;
   for (const c of body.craters) sig += `|c${c.id}`;
   return {

@@ -13,8 +13,8 @@
  * touched by impacts. Work is sliced into small steps (STEP_PX) so the
  * per-frame budget holds on slow CPUs too.
  */
-import type { Body, GameState } from '../sim/types';
-import { dirtyRegions, hasClouds, rasterize, rasterizeClouds, starDistanceAu, terrainModel, type TerrainModel } from './terrain';
+import type { Body, GameState, Id } from '../sim/types';
+import { dirtyRegions, hasClouds, rasterize, rasterizeClouds, starDistanceAu, terrainModel, type KnownEnv, type TerrainModel } from './terrain';
 
 export type Quality = 'high' | 'low';
 
@@ -94,8 +94,23 @@ export function lodSize(wantPx: number, maxTex: number): number {
   return Math.min(s, maxTex);
 }
 
+/**
+ * Environment the viewer may see on a body (F2.0-04): the sea liquid is
+ * public; native life only where the viewer lives or owns a sector.
+ */
+export function knownEnv(body: Body, state: Pick<GameState, 'states' | 'species'>, viewer: Id | null): KnownEnv | undefined {
+  const c = body.climate;
+  if (!c) return undefined;
+  if (viewer === null) return { liquid: c.liquid, life: c.life };
+  const st = state.states.find((s) => s.id === viewer);
+  const present = (st !== undefined && state.species[st.speciesIndex]?.homeBodyId === body.id) || body.sectors.some((s) => s.owner === viewer);
+  return { liquid: c.liquid, life: present ? c.life : null };
+}
+
 export class PlanetArt {
   quality: Quality = 'high';
+  /** State whose knowledge limits what is drawn (life on other bodies, GEN-KNOW). Null = full knowledge. */
+  viewer: Id | null = null;
   /**
    * Cache lighting (highlight + terminator) as one sprite per body. A/B
    * measured in F1.0-05 (TR-015); baking clouds as well was measured and
@@ -122,16 +137,18 @@ export class PlanetArt {
     let elev = 0;
     for (const s of body.sectors) {
       dmg += s.damage;
-      pop += s.population > 0 ? 1 : 0;
+      // Only the viewer's own settlements count: others' populations are hidden (GEN-KNOW).
+      pop += s.population > 0 && (this.viewer === null || s.owner === this.viewer) ? 1 : 0;
       // Position-weighted so that elevation moving between sectors is seen too.
       elev = (elev * 31 + s.elevationM) % 1e9;
     }
     // Elevation is included: an impact on a sector whose damage is already at
     // its cap changes only the elevation (missed before F2.0-02).
-    const cheap = `${body.craters.length}|${dmg}|${elev}|${pop > 0 ? 1 : 0}|${body.seaLevelM}|${state.config.seed}`;
+    const env = knownEnv(body, state, this.viewer);
+    const cheap = `${body.craters.length}|${dmg}|${elev}|${pop > 0 ? 1 : 0}|${body.seaLevelM}|${state.config.seed}|${env ? `${env.liquid}/${env.life}` : '-'}`;
     const hit = this.models.get(body.id);
     if (hit && hit.cheap === cheap) return hit.model;
-    const model = terrainModel(body, state.config.seed, starDistanceAu(body, state.bodies), pop > 0);
+    const model = terrainModel(body, state.config.seed, starDistanceAu(body, state.bodies), pop > 0, env);
     this.models.set(body.id, { cheap, model });
     return model;
   }

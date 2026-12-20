@@ -115,6 +115,7 @@ export class Game {
     this.session = Session.fromConfig(config);
     this.art.quality = this.settings.quality;
     this.player = this.session.state.states[0]!.id;
+    this.art.viewer = this.player;
     this.followId = this.session.state.homeBodyId;
     this.ctx = canvas.getContext('2d', { alpha: false })!;
     this.gestures = new GestureTracker((a) => this.onGesture(a));
