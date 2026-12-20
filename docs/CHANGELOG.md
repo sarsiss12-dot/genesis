@@ -2,6 +2,11 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — F2.0 (geliştiriliyor)
+
+### Eklendi
+- F2.0-00: DESIGN_ADDENDUM_07..14, DESIGN_DISCIPLINARY_RESEARCH, DESIGN_NONLINEAR_PROGRESSION ve ROADMAP_PRIORITY_V2 main'den dosya olarak alındı (merge yok; main'deki eski STATUS alınmadı). 23 yeni GEN kimliği MASTER_DESIGN §2.5, ROADMAP ve STATUS'a işlendi (toplam 64). Paket talimatı docs/prompts/F2.0.md olarak kaydedildi. F2.0-00..08 görev blokları ve DEC-0018 eklendi. ROADMAP_PRIORITY_V2'ye dal uzlaştırması eklendi.
+
 ## [Yayınlanmamış] — F1.0 (aday; dağıtım onay bekliyor)
 
 ### Eklendi

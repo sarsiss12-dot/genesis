@@ -48,9 +48,12 @@ describe('tracking documents', () => {
   it('F1.0 task statuses agree between ROADMAP and STATUS', () => {
     checkTasks('F1.0-', ['F1.0-00', 'F1.0-01', 'F1.0-02', 'F1.0-03', 'F1.0-04', 'F1.0-05', 'F1.0-06']);
   });
-  it('every GEN-* id of DESIGN_ADDENDUM_01..06 is integrated with a status and dependencies', () => {
+  it('F2.0 task statuses agree between ROADMAP and STATUS', () => {
+    checkTasks('F2.0-', ['F2.0-00', 'F2.0-01', 'F2.0-02', 'F2.0-03', 'F2.0-04', 'F2.0-05', 'F2.0-06', 'F2.0-07', 'F2.0-08']);
+  });
+  it('every GEN-* id of DESIGN_ADDENDUM_01..14 is integrated with a status and dependencies', () => {
     const ids = addendumGenIds();
-    expect(ids.length).toBe(41);
+    expect(ids.length).toBe(64);
     for (const name of ['MASTER_DESIGN', 'ROADMAP', 'STATUS']) {
       const text = read(name);
       for (const id of ids) {

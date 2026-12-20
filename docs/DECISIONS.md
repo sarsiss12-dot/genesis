@@ -140,3 +140,11 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
   - A/B ölçümünde (CPU 4×, 3 tekrar) FPS'yi %15–25 artırdı.
 - **Reddedilen:** Bulutları yüzey dokusuna gömmek. 1×'te küçük kazanç sağladı, ama 10×'te her karede yeniden çizim gerektirdiği için JS çizim süresini 3 ms'den 10–16 ms'ye çıkardı.
 - **Sınır:** Gerçek Android cihazlar tuvali çoğunlukla GPU ile çizer. Emülasyondaki maliyetin cihazda ne olduğu ölçülmedi (KI-0001, KI-0020).
+
+## DEC-0018 · 2026-12-20 · KABUL — F2.0 kapsamı, ek 07–14 entegrasyonu ve kimlik ad alanı
+- **Bağlam:** F2.0 talimatı ([prompts/F2.0.md](prompts/F2.0.md)) teknik temel kapanışını (dönüş yönü, KI-0020) ve tür/ana gezegen dikey dilimini istiyor. `main` dalında F1.0'dan sonra DESIGN_ADDENDUM_07..14, DESIGN_DISCIPLINARY_RESEARCH, DESIGN_NONLINEAR_PROGRESSION ve ROADMAP_PRIORITY_V2 eklendi.
+- **Karar 1: Belgeler merge olmadan alındı.** Bu belgeler `main`'den dosya olarak kopyalandı (DEC-0012'deki gibi). `main`'deki `STATUS.md` F0 öncesi eski sürümdür ve **alınmadı**. 01..06 ekleri dalda zaten aynıydı.
+- **Karar 2: 23 yeni GEN kimliği.** GEN-DESIGN-01, GEN-START-01, GEN-BIO-05, GEN-WORLD-06..08, GEN-ECO-05..07, GEN-BLD-04..07, GEN-DEF-01, GEN-UNIT-01, GEN-AI-01, GEN-REL-01..05, GEN-DIP-01..02. Toplam 64 kimlik; MASTER_DESIGN §2.5, ROADMAP ve STATUS'ta yer alır, `tests/docs.test.ts` denetler.
+- **Karar 3: İyileştirmeler yeni kimlik açmaz.** Ek 13 ve 14'teki GEN-START-01, GEN-SPACE-01/09/10 ve GEN-TECH-01 iyileştirmeleri mevcut kimliklerin kabulüne eklenir.
+- **Karar 4: Kimlik ad alanı.** `F2.0-00..08` paket görevleridir; F2 faz backlog kimliklerinden (`F2-xx`) ayrıdır. ROADMAP_PRIORITY_V2'deki paket numaraları (0–13) görev kimliği değildir, planlama etiketidir.
+- **Karar 5: F1.0 doğrulaması.** Koddaki kayıt sürümü 2, durum şeması 2 ve protokol 2, DEC-0015 ile uyuşuyor. KI-0020 kodda doğrulandı: `terrain.ts` modeli çarpma başına tümüyle yeniden üretiliyor.

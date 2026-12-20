@@ -5,6 +5,21 @@ Aktif paket: **F1.0 — KISMEN** ([F1.0](prompts/F1.0.md)): tüm görevler uygul
 Dal: `claude/inspiring-archimedes-ote1wf` (F0 uygulaması üzerine; main'e merge yok, force push yok). Render canlı sürümü değiştirilmedi.
 Talimat kaynakları: FOUNDATION.0 (745fd31) · F1.0 ve DESIGN_ADDENDUM_01..06 (main @ 9f233d7; merge edilmeden dosya olarak alındı, DEC-0012)
 
+## F2.0 paketi
+Kaynak: [F2.0](prompts/F2.0.md). Görev tanımları ve kabul kriterleri ROADMAP'in F2.0 bölümünde.
+
+| Görev | Durum | Kanıt | Commit |
+|---|---|---|---|
+| F2.0-00 | TAMAMLANDI | 64 GEN kimliği; DEC-0018; docs.test | (bu commit) |
+| F2.0-01 | BEKLİYOR | — | — |
+| F2.0-02 | BEKLİYOR | — | — |
+| F2.0-03 | BEKLİYOR | — | — |
+| F2.0-04 | BEKLİYOR | — | — |
+| F2.0-05 | BEKLİYOR | — | — |
+| F2.0-06 | BEKLİYOR | — | — |
+| F2.0-07 | BEKLİYOR | — | — |
+| F2.0-08 | BEKLİYOR | — | — |
+
 ## F1.0 paketi
 | Görev | Durum | Kanıt | Commit |
 |---|---|---|---|
@@ -97,24 +112,33 @@ KI-0001 gerçek Android yok · KI-0002 gerçek ağ yok · KI-0003 yaklaşık fiz
 ## Bekleyen kararlar
 Diplomasi (F6-05..08) ve ekoloji (F4-08..11) ayrıntıları onay bekliyor. YZ mimarisi, çok oyunculu protokolün son hali, performans hedefleri, oyun öncesi yapılandırmanın son hali, tick/hız ölçeği (DEC-0006) ve Ay'a iniş süresi (60–90 dk) oyun testiyle belirlenecek.
 
-## Tasarım ekleri (GEN-*) — 41 kimlik, tamamı BEKLİYOR
-Uygulama ve kanıt yok. Tanımlar MASTER_DESIGN §2.5'te, eşlemeler ROADMAP'in GEN bölümünde, çakışma çözümleri DEC-0012'de.
+## Tasarım ekleri (GEN-*) — 64 kimlik (DESIGN_ADDENDUM_01..14)
+Durumlar uygulama kanıtına göredir. Tanımlar MASTER_DESIGN §2.5'te, eşlemeler ROADMAP'in GEN bölümünde, çakışma çözümleri DEC-0012'de.
 
 | ID | Durum | Bağımlılık |
 |---|---|---|
+| GEN-DESIGN-01 | BEKLİYOR | — |
+| GEN-START-01 | BEKLİYOR | GEN-WORLD-01, GEN-BIO-01 |
 | GEN-BIO-01 | BEKLİYOR | F1-02, GEN-WORLD-04 |
 | GEN-BIO-02 | BEKLİYOR | GEN-BIO-01 |
 | GEN-BIO-03 | BEKLİYOR | GEN-BIO-01 |
 | GEN-BIO-04 | BEKLİYOR | GEN-BIO-01 |
+| GEN-BIO-05 | BEKLİYOR | GEN-BIO-01, F2-04 |
 | GEN-WORLD-01 | BEKLİYOR | GEN-BIO-01..04, GEN-WORLD-04 |
 | GEN-WORLD-02 | BEKLİYOR | GEN-WORLD-01 |
 | GEN-WORLD-03 | BEKLİYOR | GEN-WORLD-01, GEN-WORLD-02, F0-04 |
 | GEN-WORLD-04 | BEKLİYOR | F1-01 |
 | GEN-WORLD-05 | BEKLİYOR | GEN-WORLD-04 |
+| GEN-WORLD-06 | BEKLİYOR | F1-02, GEN-BLD-04 |
+| GEN-WORLD-07 | BEKLİYOR | F1-03, F1.0-02 |
+| GEN-WORLD-08 | BEKLİYOR | GEN-WORLD-01, GEN-BIO-01 |
 | GEN-ECO-01 | BEKLİYOR | F3-01, GEN-ECO-03 |
 | GEN-ECO-02 | BEKLİYOR | GEN-ECO-01, F5-10, GEN-HIVE-01 |
 | GEN-ECO-03 | BEKLİYOR | F3-01 |
 | GEN-ECO-04 | BEKLİYOR | GEN-ECO-03, F5-10 |
+| GEN-ECO-05 | BEKLİYOR | GEN-ECO-01, GEN-WORLD-07 |
+| GEN-ECO-06 | BEKLİYOR | GEN-BLD-04 |
+| GEN-ECO-07 | BEKLİYOR | GEN-ECO-03 |
 | GEN-TECH-01 | BEKLİYOR | F2-02, F3-06 |
 | GEN-TECH-02 | BEKLİYOR | GEN-BLD-03, GEN-TECH-01 |
 | GEN-RES-01 | BEKLİYOR | GEN-TECH-01 |
@@ -131,6 +155,11 @@ Uygulama ve kanıt yok. Tanımlar MASTER_DESIGN §2.5'te, eşlemeler ROADMAP'in 
 | GEN-BLD-01 | BEKLİYOR | GEN-BIO-01, GEN-ART-01 |
 | GEN-BLD-02 | BEKLİYOR | GEN-SPACE-02, GEN-SPACE-06, F3-12 |
 | GEN-BLD-03 | BEKLİYOR | GEN-BLD-02 |
+| GEN-BLD-04 | BEKLİYOR | GEN-BLD-01, F3-12 |
+| GEN-BLD-05 | BEKLİYOR | GEN-BLD-04, GEN-WORLD-06 |
+| GEN-BLD-06 | BEKLİYOR | GEN-WORLD-07, GEN-BLD-05 |
+| GEN-BLD-07 | BEKLİYOR | GEN-BLD-05 |
+| GEN-DEF-01 | BEKLİYOR | GEN-BLD-04, F7-01 |
 | GEN-SPACE-01 | BEKLİYOR | GEN-SPACE-02, GEN-BLD-02 |
 | GEN-SPACE-02 | BEKLİYOR | F1-01, F5-01 |
 | GEN-SPACE-03 | BEKLİYOR | GEN-SPACE-02, GEN-EXP-03 |
@@ -143,6 +172,15 @@ Uygulama ve kanıt yok. Tanımlar MASTER_DESIGN §2.5'te, eşlemeler ROADMAP'in 
 | GEN-SPACE-10 | BEKLİYOR | GEN-EXP-03, GEN-SPACE-06, GEN-BLD-02, GEN-WORLD-01 |
 | GEN-FLEET-01 | BEKLİYOR | GEN-SPACE-03 |
 | GEN-FLEET-02 | BEKLİYOR | GEN-FLEET-01, F5-06 |
+| GEN-UNIT-01 | BEKLİYOR | GEN-WORLD-07, GEN-ECO-05 |
+| GEN-AI-01 | BEKLİYOR | F6-01 |
+| GEN-REL-01 | BEKLİYOR | F2-01 |
+| GEN-REL-02 | BEKLİYOR | GEN-REL-01, GEN-TECH-01 |
+| GEN-REL-03 | BEKLİYOR | GEN-REL-01, GEN-BLD-04 |
+| GEN-REL-04 | BEKLİYOR | GEN-REL-02, F2-08 |
+| GEN-REL-05 | BEKLİYOR | GEN-REL-04, F6-05 |
+| GEN-DIP-01 | BEKLİYOR | GEN-EXP-03, F6-05 |
+| GEN-DIP-02 | BEKLİYOR | GEN-DIP-01, GEN-WORLD-01 |
 
 ## Sonraki görev
 F1.0'da durulmuştur. Bundan sonraki adımlar kullanıcıya bağlıdır:
