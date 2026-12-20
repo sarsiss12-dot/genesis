@@ -41,3 +41,23 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 
 ## DEC-0011 · 2026-12-20 · KABUL — DESIGN_ADDENDUM_01 bu pakette uygulanmadı
 `main` dalına oturum sırasında eklenen `docs/DESIGN_ADDENDUM_01.md` (a7532b0), kendi metnine göre FOUNDATION.0 uygulama kapsamını genişletmiyor ve sonraki paketlerde entegre edilecek. Kullanıcı talimatı gereği (yalnızca FOUNDATION.0; merge yok) bu dala birleştirilmedi. Ekteki GEN-* gereksinimleri çakışan eski tasarımı geçersiz kılar; entegrasyonu bir sonraki pakette yapılacak. Hepsi BEKLİYOR.
+
+## DEC-0012 · 2026-12-20 · KABUL — Tasarım eklerinin (01..06) ve F1.0 kimliklerinin entegrasyonu
+- **Alma yöntemi:** `main` dalındaki `docs/DESIGN_ADDENDUM_01..06.md` ve `docs/prompts/F1.0.md`, `git checkout origin/main -- <dosyalar>` ile bu dala dosya olarak alındı. Merge yapılmadı; main'in eski STATUS.md'si alınmadı, çünkü bu dalın STATUS'u günceldir. DEC-0011'in "sonraki pakette entegre edilecek" maddesi bu kararla kapandı.
+- **Durum:** 41 GEN kimliğinin tamamı BEKLİYOR. Eklerin metni, hepsinin tasarım olduğunu ve uygulamanın doğrulanmadığını söylüyor.
+- **Aralıkların bölünmesi (yorum):**
+  - GEN-BIO-01 karbon, -02 silisyum, -03 karbon-silisyum melez, -04 bor (dördüncü seçenek denge bekliyor). Ortak kurallar BIO-01'e bağlandı.
+  - GEN-ART-01 mimari şablonlar, -02 prosedürel varyasyon ve kaliteli varlıklar, -03 YZ devletlerinin görünümü.
+  - GEN-HIVE-01 kolektif araştırma motivasyonu, -02 organik kapsül fırlatma.
+  - Kullanıcı farklı bir bölme isterse bu karar güncellenir.
+- **Tekrar:** Aynı kimlik iki ekte farklı anlamla geçmiyor. Ek 04 ve 05 sırasıyla ek 03 ve ek 04'ü genişletiyor; kimlikler yeni.
+- **Kimlik ad alanı:** F1.0 talimatındaki `F1.0-01..06` paket görevleri ile ROADMAP'teki F1 faz backlog'u `F1-01..12` ayrıdır. Kapsam/temel bölümüne `F1.0-00` kimliği verildi.
+- **Eski tasarımı geçersiz kılanlar** (MASTER_DESIGN §2.7):
+  - F3-04 kurgusal malzemeler → başlangıç kapsamı dışında (GEN-ECO-03).
+  - F5-07 "sıkıştırılmış gerçekçi" → "KSP esinli basitleştirilmiş" (GEN-SPACE-02).
+  - F3-11/F6-04 şirketler → yalnızca geç oyunda; kovan zihinleri kuramaz (GEN-ECO-02).
+  - F4-08 yerli biyosfer üretimi → GEN-WORLD-02.
+  - F9-09 gaz devi → yüzey kolonisi yok (GEN-WORLD-05, GEN-ECO-04).
+  - F1-06/F1-12/F8-05 → ayrıntısı GEN-EXP-01..03.
+- **Çoklu yıldız:** "Tek yıldız sistemi", REQ-P03 ile uyumlu olarak tek sistem demektir; sistemde birden çok yıldız olabilir. GEN-WORLD-04 için toplam akı kullanılır (ÖNERİ).
+- **Alternatif:** main'i merge etmek. Reddedildi, çünkü kullanıcı talimatı merge'ü yasaklıyor ve main'in STATUS'u eski.

@@ -85,3 +85,16 @@ Yorum: Varsayılan sistemde tick maliyeti ihmal edilebilir. En büyük yapıland
 - Komut: `rm -rf node_modules dist && npm ci && npm run verify && npm run e2e`
 - Sonuç: `npm ci` temiz (0 güvenlik açığı); lint 0, typecheck 0; Vitest 12 dosya / 86 test geçti; build başarılı; UI e2e 21/21 PASS; perf e2e 5 senaryo ölçüldü (TR-008 tablosu bu koşudan).
 - KOŞULMADI: gerçek Android cihaz (KI-0001), gerçek ağ (KI-0002), Safari/Firefox motorları (KI-0004).
+
+### TR-010 · 2026-12-20 · F0 saha kanıtı (kullanıcı bildirimi) · SINIRLI KANIT
+- Kaynak: Kullanıcı https://genesis-q1f9.onrender.com adresini (F0 build'i) gerçek bir Android cihazda açtı: tarayıcı, yatay konum, 2× hız. Üç ekran görüntüsü paylaştı (F1.0 talimatında özetlendi; görüntüler depoda yok).
+- Görüntülerdeki değerler:
+
+| Görüntü | Tick | FPS | Çizim (ms) | Tick (ms) | Düşen tick |
+|---|---|---|---|---|---|
+| 1–3 | 1433 / 1560 / 1815 | 49–60 | 1,36–1,64 | 0,096–0,101 | 0 |
+
+- Değerlendirme: Uygulamanın gerçek bir Android tarayıcıda açıldığını, yatay konumda çalıştığını ve 2× hızda tick düşürmeden 49–60 FPS gösterdiğini gösteren **sınırlı, kullanıcı bildirimli** bir kanıt. Bağımsız ve sürekli bir benchmark değil.
+- Kanıtlanmayanlar: cihaz modeli ve tarayıcı sürümü; dokunma jestleri; kaydet/yükle; meteor; 10×; çevrimdışı/PWA; ağ.
+- Durum etkisi: F0-06 ve F0-09 KISMEN kalır.
+- Görüntülerde tespit edilen kusurlar: elips gövdeler ve halkalar (KI-0014), büyük tarayıcı arayüzü (KI-0015), dilimli yüzey ve üçgen seçim (F1.0-02/03).

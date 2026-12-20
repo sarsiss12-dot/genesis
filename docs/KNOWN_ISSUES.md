@@ -40,3 +40,15 @@ Headless, GPU'suz (SwiftShader) Chromium'da CPU 4× yavaşlatılmışken DPR 2'd
 
 ## KI-0013 · AÇIK · Düşük — Tarayıcı zamanlayıcı çözünürlüğü
 `performance.now()` tarayıcıda 0,1 ms'ye yuvarlanıyor. Tick süresi istatistikleri (özellikle p95) bu yüzden kuantize. Hassas tick ölçümü için Node benchmark'ı kullanılır.
+
+## KI-0014 · AÇIK · Yüksek — Gerçek Android ekranında gövdeler ve yörünge halkaları elips
+Kaynak: kullanıcının Render ekran görüntüleri (TR-010). F1.0-01'de yeniden üretilecek ve düzeltilecek. Kök neden henüz doğrulanmadı. İncelenecek aday: tuvalin CSS boyutu `100vw×100vh`, arka belleği ve kamera ise `innerWidth×innerHeight`. Mobil tarayıcıda araç çubuğu görünürken `100vh` ≠ `innerHeight` olabilir; bu da tuvalin dikey olarak gerilmesine yol açar.
+
+## KI-0015 · AÇIK · Orta — Tarayıcı arayüzü oyun alanını daraltıyor
+Ekran görüntülerinde tarayıcı adres çubuğu ve sistem çubukları yatay ekranda alanın önemli bir kısmını kaplıyor. Tam ekran düğmesi ve PWA kurulum rehberi F1.0-01'de.
+
+## KI-0016 · AÇIK · Orta — Sis ve oyuncu başına bilgi sınırı UI'da yok
+Tarayıcı demosu tüm gövdeleri ve sektörleri gösteriyor. GEN-EXP-01..03 ile F1-06, F1-12 ve F8-05 uygulanana kadar yeni görsel özellikler gizli veri göstermemeli; F1.0 yalnızca F0'da zaten görünen veriyi kullanır. Snapshot filtresi (F0-08) yalnızca stokları gizliyor.
+
+## KI-0017 · AÇIK · Düşük — F0 kaynak adları GEN-ECO-03 kataloğuyla uyumsuz
+F0 kaynakları: water, silicate, carbon, iron, nickel, iridium, platinum. `silicate` bir element değil, mineral sınıfıdır; `iridium` önerilen katalogda yok. Katalog F3'te kesinleşince bir kayıt migrasyonuyla dönüştürülecek.

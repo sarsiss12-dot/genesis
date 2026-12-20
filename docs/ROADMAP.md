@@ -1,11 +1,11 @@
 # GENESIS — Yol Haritası ve Görev Listesi (ROADMAP)
 
-Tarih: 2026-12-20 · Kaynak: [FOUNDATION.0](prompts/FOUNDATION.0.md) · Tasarım: [MASTER_DESIGN](MASTER_DESIGN.md)
+Tarih: 2026-12-20 · Kaynaklar: [FOUNDATION.0](prompts/FOUNDATION.0.md) · [F1.0](prompts/F1.0.md) · [DESIGN_ADDENDUM_01..06](DESIGN_ADDENDUM_01.md) · Tasarım: [MASTER_DESIGN](MASTER_DESIGN.md)
 
 Durum kodları: **BEKLİYOR** · **DEVAM EDİYOR** · **KISMEN** · **TAMAMLANDI** · **BLOKE**
 Kural: Bir görev, kabul kriterlerinin tamamı test kanıtıyla karşılanmadan TAMAMLANDI olarak işaretlenemez. Kısmen karşılanan görev KISMEN olarak işaretlenir ve kalan iş yazılır. Commit referansları, görevin kanıtını içeren commit'tir.
 
-Aktif paket: **FOUNDATION.0 (F0)**. F1–F10 yeni talimat olmadan uygulanmaz (REQ-F13).
+Aktif paket: **F1.0** (FOUNDATION.0 tamamlandı; F0-06/F0-09 gerçek cihaz kanıtı nedeniyle KISMEN). F1.0 paket kimlikleri (`F1.0-xx`), F1 faz backlog kimliklerinden (`F1-xx`) ayrıdır (DEC-0012). F1.0 dışındaki görevler yeni talimat olmadan uygulanmaz.
 
 ---
 
@@ -85,6 +85,133 @@ Aktif paket: **FOUNDATION.0 (F0)**. F1–F10 yeni talimat olmadan uygulanmaz (RE
 
 ---
 
+## F1.0 — Organik dünyalar, mobil görünüm ve katman temeli
+
+Kaynak: [F1.0](prompts/F1.0.md) · Dal: `claude/inspiring-archimedes-ote1wf` (F0 uygulaması üzerine). Kapsam dışı: tür editörü/ekoloji, kaynaklar, astronomi/sis, navigasyon göstergeleri, hızlı seçim, fırlatıcılar, delta-v planlayıcı, filo lojistiği, hedefe özgü koloniler, diplomasi/savaş.
+
+### F1.0-00 — Kapsam, ek entegrasyonu ve F0 saha kanıtı
+- Bağımlılık: F0
+- Durum: TAMAMLANDI
+- Kabul: DESIGN_ADDENDUM_01..06 ve F1.0 talimatı main'den merge olmadan alındı; her GEN-* kimliği bağımlılık ve BEKLİYOR durumuyla MASTER_DESIGN, ROADMAP ve STATUS'ta yer alır (otomatik testle denetlenir); tekrar ve çakışmalar açıkça çözüldü; kullanıcının Render ekran görüntüsü kanıtı TEST_REPORT ve STATUS'ta sınırlı kanıt olarak kayıtlı; F0-06/F0-09 KISMEN kalır.
+- Kanıt: MASTER_DESIGN §2.5–2.7, aşağıdaki GEN tablosu, STATUS, DEC-0012, TR-010. `tests/docs.test.ts`, eklerdeki tüm GEN kimliklerinin (aralıklar açılarak) üç belgede de bulunduğunu ve F1.0 görev durumlarının ROADMAP ile STATUS arasında eşleştiğini denetler.
+- Kalan: —
+- Commit: (bu aşamanın commit'i STATUS'ta)
+
+### F1.0-01 — Tam ekran ve mobil görünüm
+- Bağımlılık: F0-06, F1.0-00
+- Durum: BEKLİYOR
+- Kabul: Her zaman erişilebilir kompakt tam ekran düğmesi (giriş/çıkış durumu); `requestFullscreen` yalnızca kullanıcı jestiyle; `fullscreenchange`/`fullscreenerror` işlenir; özellik tespiti; desteklenmiyorsa veya reddedilirse PWA kurulum rehberi gösterilir ve başarı iddia edilmez; dinamik viewport ve güvenli alanlar; yeniden boyutlandırma ve yön değişiminde kamera ve dokunma koordinatları korunur; tuval gerilmez; daireler her en-boy oranında ve DPR'de daire kalır; HUD kompakt, kontroller kesilmez ve çakışmaz. Masaüstü ve Android emülasyonunda test edilir (reddedilen tam ekran, yeniden boyutlandırma, çıkış, DPR).
+- Kanıt: —
+- Kalan: Tümü.
+- Commit: —
+
+### F1.0-02 — Organik gezegen görselleri
+- Bağımlılık: F1.0-01
+- Durum: BEKLİYOR
+- Kabul: Dilim görünümü yerine sektör verisinden deterministik türetilen düzensiz kıtalar, okyanuslar, adalar, dağlar, çöller, buz ve uygun yerde bulut/atmosfer; önbelleğe alınmış prosedürel dokular (kare başına üretim yok); simülasyon sektörleri yetkili kalır (deniz/kara gösterimi inşa kurallarıyla tutarlı); yıldıza göre aydınlatma; tür paletleri (havasız uydu, gaz devi bantları, katı arazi yok); Dünya'ya özgü biyosfer varsayımı yok; gizli veri gösterilmez; LOD ve kalite/DPR denetimi; sistem, gezegen ve yakın zoom ekran görüntüleri.
+- Kanıt: —
+- Kalan: Tümü.
+- Commit: —
+
+### F1.0-03 — Yüzey ve yeraltı sunumu
+- Bağımlılık: F1.0-02
+- Durum: BEKLİYOR
+- Kabul: Merkezden kenara seçim dilimi yok; seçili sektör kısa kenar yayıyla vurgulanır; isteğe bağlı hata ayıklama sektör katmanı; binalar sektörle döner, gruplanır, zoom'a göre simge; yüzey/yeraltı/yörünge katman denetimleri; kesit görünümü yalnızca istenince. Minimal kazılmış yeraltı yuvası prototipi yalnızca mevcut modelle uyumluysa yapılır: doğrulanmış kazı maliyeti, derinlik/arazi kısıtları, kalıcı durum, bedava bina yok, yüzey ve yeraltı doluluğu ayrımı, sürümlü migrasyon. Uyumlu değilse yalnızca sunum yapılır ve kazı BEKLİYOR işaretlenir.
+- Kanıt: —
+- Kalan: Tümü.
+- Commit: —
+
+### F1.0-04 — Kalıcı çarpmalar ve yaşayan sistem
+- Bağımlılık: F1.0-02, F0-07
+- Durum: BEKLİYOR
+- Kabul: Mevcut kraterler organik arazide yerel ve kalıcı geometri olarak çizilir; tekrarlı birikinti veya hasar oluşmaz; çarpışma mantığı korunur; yıldıza göre gece/gündüz, dönüş ve yörünge hareketi; yumuşak kamera geçişleri; görsel ve fiziksel ölçek ayrımı korunur; yeni manevra planlayıcı yok.
+- Kanıt: —
+- Kalan: Tümü.
+- Commit: —
+
+### F1.0-05 — Regresyon ve performans
+- Bağımlılık: F1.0-01..04
+- Durum: BEKLİYOR
+- Kabul: `npm ci`, `verify`, `e2e`, `bench` koşulur; 86 birim ve 21 UI temel kontrolü korunur veya kasıtlı değişiklik belgelenir; yeni testler: doku↔sektör determinizmi, en-boy oranı (yatay/dikey/DPR), tam ekran yedeği, kamera/dokunma eşlemesi, katman seçimi, krater kalıcılığı, kaydet/yükle replay hash'i, MP sahiplik/bilgi sınırı; duraklatma/1×/2×/10×, meteor yükü, yüksek/düşük grafik, bellek ve kare süreleri ölçülür; gerçek ve emüle kanıt ayrı raporlanır; eski kayıtlar yüklenir.
+- Kanıt: —
+- Kalan: Tümü.
+- Commit: —
+
+### F1.0-06 — Teslimat
+- Bağımlılık: F1.0-05
+- Durum: BEKLİYOR
+- Kabul: `npm ci && npm run build` ile dağıtılabilir statik `dist` (Node ≥ 22.12); Render canlı dalı değiştirilmez; aday dal, commit, build ayarları, ekran görüntüleri ve kısa Android kabul listesi; yedi takip belgesi gerçek kanıtla güncel; merge yok; F1.0'da durulur.
+- Kanıt: —
+- Kalan: Tümü.
+- Commit: —
+
+---
+
+## GEN — Tasarım ekleri (DESIGN_ADDENDUM_01..06)
+
+Tamamı **BEKLİYOR**: yalnızca tasarım, uygulama ve kanıt yok. Ayrıntılı tanım MASTER_DESIGN §2.5'te, çakışma çözümleri §2.7 ve DEC-0012'de. Kabul kriterleri, eşlenen faz başladığında ayrıntılandırılır (her ekin "Acceptance" paragrafı esas alınır).
+
+| ID | Ek | Görev (kısa) | Bağımlılık | Eşlenen faz görevi | Durum |
+|---|---|---|---|---|---|
+| GEN-BIO-01 | 01 | Karbon tabanlı biyokimya | F1-02, GEN-WORLD-04 | F2-01, F2-02, F2-03 | BEKLİYOR |
+| GEN-BIO-02 | 01 | Silisyum tabanlı biyokimya (SPEKÜLATİF etiketli) | GEN-BIO-01 | F2-02 | BEKLİYOR |
+| GEN-BIO-03 | 01 | Karbon-silisyum melez biyokimya (SPEKÜLATİF etiketli) | GEN-BIO-01 | F2-02 | BEKLİYOR |
+| GEN-BIO-04 | 01 | Bor tabanlı biyokimya (SPEKÜLATİF) | GEN-BIO-01 | F2-02 | BEKLİYOR |
+| GEN-WORLD-01 | 01 | Tür ↔ anagezegen iki yönlü uyumluluk | GEN-BIO-01..04, GEN-WORLD-04 | F1-01, F1-02, F2-02 | BEKLİYOR |
+| GEN-WORLD-02 | 01 | Tohumlu yerli flora/fauna/mikroplar ve besin ağları | GEN-WORLD-01 | F4-08, F1-03 | BEKLİYOR |
+| GEN-WORLD-03 | 01 | Deterministik üretim ve kayıt kalıcılığı | GEN-WORLD-01, GEN-WORLD-02, F0-04 | F1-01, F1-09 | BEKLİYOR |
+| GEN-WORLD-04 | 02 | Yıldız parlaklığı, yörünge mesafesi, atmosfer, basınç, sıcaklık ve çözücü uyumu birlikte üretilir | F1-01 | F1-01, F1-02 | BEKLİYOR |
+| GEN-WORLD-05 | 06 | Her gövde yaşanabilir veya zengin değil: çorak aylar, kayalık dünyalar, katı yüzeysiz gaz devleri, buz dünyaları, isteğe bağlı dağınık gaz/toz bölgeleri (gezegen değil) | GEN-WORLD-04 | F1-01, F1-02, F1-08 | BEKLİYOR |
+| GEN-ECO-01 | 01 | Su ve diğer çözücüler, gazlar ve besinler fiziksel yerel kaynaklardır: taşıma, depolama, geri dönüşüm ve kıtlık var | F3-01, GEN-ECO-03 | F3-01, F3-07, F3-09, F3-13 | BEKLİYOR |
+| GEN-ECO-02 | 01 | Bağımsız şirketler yalnızca geç oyunda (erişilebilir gezegenler arası iletişim, lojistik ve ticaretten sonra), isteğe bağlı politika ve uyumlu bilinçle | GEN-ECO-01, F5-10, GEN-HIVE-01 | F3-11, F6-04 | BEKLİYOR |
+| GEN-ECO-03 | 02 | Sınırlı gerçek kaynak kataloğu (önerilen 10 metal: demir, bakır, alüminyum, titanyum, nikel, tungsten, altın, lityum, uranyum, platin | F3-01 | F3-03, F3-04, F3-05, F3-09 | BEKLİYOR |
+| GEN-ECO-04 | 06 | Kolonisiz çıkarım: fiziksel atmosfer toplayıcılı yörünge istasyonları, robotik yüzey madenciliği, sonra yüzen tesisler | GEN-ECO-03, F5-10 | F3-14, F9-09 | BEKLİYOR |
+| GEN-TECH-01 | 02 | Geniş modüler araştırma grafiği: dallar arası önkoşullar, biyolojiye özgü alternatif yollar, paralel araştırma, pratik açılımlar (araştırma → altyapı → faaliyet → sonuç) | F2-02, F3-06 | F4-01, F4-02 | BEKLİYOR |
+| GEN-TECH-02 | 05 | Biyolojik ve elektromanyetik fırlatıcılar için ayrı yükseltme yolları (yay, hız, yük, isabet, bekleme, verim) | GEN-BLD-03, GEN-TECH-01 | F4-02 | BEKLİYOR |
+| GEN-RES-01 | 01 | Alternatif araştırma yolları | GEN-TECH-01 | F4-01, F4-02 | BEKLİYOR |
+| GEN-HIVE-01 | 01 | Kolektif araştırma | GEN-RES-01 | F4-01, F2-06 | BEKLİYOR |
+| GEN-HIVE-02 | 01 | Uygun olduğunda organik kapsül fırlatma | GEN-SPACE-01, GEN-BLD-03 | F5-05 | BEKLİYOR |
+| GEN-EXP-01 | 01 | Katmana özgü sis | F1-12 | F1-06, F1-12, F8-05 | BEKLİYOR |
+| GEN-EXP-02 | 02 | Gözlemevi araştırması (inşa ve işletme kaynak ve gözlem süresi ister) | GEN-EXP-01, GEN-TECH-01 | F1-06, F4-02 | BEKLİYOR |
+| GEN-EXP-03 | 02 | Gözlemci geometrisi, görüş hattı, dönüş, aydınlanma ve sensöre göre kısmi yüzey keşfi | GEN-EXP-02, F0-08 | F1-06, F1-12, F8-05 | BEKLİYOR |
+| GEN-UI-01 | 02 | Yakın gezegen görünümünde kenar yön göstergeleri (ana gezegen, yıldız, bilinen gövdeler, izlenen kendi araçları) | GEN-EXP-03 | F1-12, F10-02 | BEKLİYOR |
+| GEN-UI-02 | 02 | Filolar ve araç türleri için kompakt hızlı seçim | F5-01, F0-06 | F5-01, F10-02 | BEKLİYOR |
+| GEN-ART-01 | 01 | Oyun öncesi mimari şablonlar | F2-01 | F3-12 | BEKLİYOR |
+| GEN-ART-02 | 01 | Deterministik, prosedürel, devlete özgü bina varyasyonu | GEN-ART-01 | F3-12, F10-05 | BEKLİYOR |
+| GEN-ART-03 | 01 | YZ devletlerinin ayırt edilebilir görünümü | GEN-ART-02 | F6-01 | BEKLİYOR |
+| GEN-BLD-01 | 01 | Habitata ve topluma özgü işlevsel binalar (yalnızca görünüm değişikliği değil) | GEN-BIO-01, GEN-ART-01 | F3-12, F9-08 | BEKLİYOR |
+| GEN-BLD-02 | 04 | Coğrafi konumlu fırlatma altyapısı | GEN-SPACE-02, GEN-SPACE-06, F3-12 | F3-12, F5-07, F9-03 | BEKLİYOR |
+| GEN-BLD-03 | 05 | Elektromanyetik fırlatıcı: geniş ayarlanabilir yay, yüksek malzeme maliyeti | GEN-BLD-02 | F3-12, F9-08 | BEKLİYOR |
+| GEN-SPACE-01 | 01 | Habitata özgü erken uzay erişimi | GEN-SPACE-02, GEN-BLD-02 | F5-07 (REQ-P05) | BEKLİYOR |
+| GEN-SPACE-02 | 03 | KSP esinli basitleştirilmiş yörünge mekaniği: yakıtsız süzülme, fırlatma/transfer/düzeltme/yakalama/iniş için sonlu yanmalar | F1-01, F5-01 | F5-06, F5-07 | BEKLİYOR |
+| GEN-SPACE-03 | 03 | Araç ve filo için çok düğümlü manevra planlayıcı (2B bileşenler, sonlu yanma, tahmini yörünge, uyarılar, belirsizlik ayrımı, güvenli/hızlı/ekonomik alternatifler, ışınlanma yok, yalnızca bilinen gözlemler) | GEN-SPACE-02, GEN-EXP-03 | F5-07 | BEKLİYOR |
+| GEN-SPACE-04 | 03 | Yakıtı biten araç fiziksel yörüngesinde devam eder | GEN-SPACE-02 | F5-03, F5-07 | BEKLİYOR |
+| GEN-SPACE-05 | 03 | Deterministik ve yetkili manevra yürütme | GEN-SPACE-03, GEN-SPACE-04, GEN-FLEET-02, F0-08 | F5-07, F8-06 | BEKLİYOR |
+| GEN-SPACE-06 | 04 | Canlı saatten bağımsız gelecek zaman planlama kaydırıcısı: gövde konumu, dönüş, sektör yönü, aydınlanma ve araç yörüngeleri tahmini | GEN-SPACE-03 | F5-07 | BEKLİYOR |
+| GEN-SPACE-07 | 04 | Güçlü ve güçsüz kapsüller için kütleçekim yardımı planlama | GEN-SPACE-06 | F5-07 | BEKLİYOR |
+| GEN-SPACE-08 | 04 | Kaçan araç yaşam döngüsü: bağlı mahsur, kurtarılabilir kaçış, kurtarılamaz kayıp | GEN-SPACE-04 | F5-07, F1-11 | BEKLİYOR |
+| GEN-SPACE-09 | 05 | Fırlatma yükleri: işçi, grup nüfus, askeri birim, kargo, gemi, koloni kapsülü, sonda | GEN-BLD-03, F2-08 | F5-10, F2-09 | BEKLİYOR |
+| GEN-SPACE-10 | 06 | Hedefe özgü koloni gemisi/kapsülü tasarımı (taranmış hedef koşulları ve tahmini varış) | GEN-EXP-03, GEN-SPACE-06, GEN-BLD-02, GEN-WORLD-01 | F5-01, F6-03 | BEKLİYOR |
+| GEN-FLEET-01 | 03 | Heterojen filo uygunluğu (araç ve manevra başına) | GEN-SPACE-03 | F5-06, F5-10 | BEKLİYOR |
+| GEN-FLEET-02 | 03 | Uyumlu yakın araçlar arasında fiziksel yakıt transferi | GEN-FLEET-01, F5-06 | F5-06 | BEKLİYOR |
+
+### Önerilen sonraki paketler (onay bekliyor; sıra öneridir)
+| Paket (öneri) | İçerik | GEN / faz kimlikleri |
+|---|---|---|
+| Tür editörü ve ekoloji | Biyokimya, habitat, uyumluluk, yerli biyosfer | GEN-BIO-01..04, GEN-WORLD-01..05, F2-01..03, F4-08 |
+| Kaynaklar | Gerçek katalog, cevher görselleri, lojistik, kolonisiz çıkarım | GEN-ECO-01..04, F3-01..09, F3-14 |
+| Astronomi ve sis | Gözlemevi, kısmi yüzey keşfi, oyuncu başı bilgi | GEN-EXP-01..03, F1-06, F1-12, F8-05 |
+| Navigasyon göstergeleri ve hızlı seçim | Kenar göstergeleri, hızlı seçim çubuğu | GEN-UI-01, GEN-UI-02 |
+| Fırlatıcılar | Coğrafi fırlatma altyapısı, EM/biyolojik fırlatıcılar, yükler | GEN-BLD-02, GEN-BLD-03, GEN-SPACE-01, GEN-SPACE-09, GEN-TECH-02, GEN-HIVE-02 |
+| Delta-v ve çok düğümlü planlayıcı | Basit yörünge mekaniği, planlayıcı, kaydırıcı, kütleçekim yardımı | GEN-SPACE-02..07 |
+| Filo lojistiği | Heterojen filo, yakıt transferi, kaçan araçlar | GEN-FLEET-01..02, GEN-SPACE-04, GEN-SPACE-08 |
+| Hedefe özgü koloniler | Koloni gemisi/kapsülü tasarımı | GEN-SPACE-10 |
+| Araştırma | Modüler araştırma grafiği, alternatif yollar | GEN-TECH-01, GEN-RES-01, GEN-HIVE-01 |
+| Mimari ve binalar | Şablonlar, prosedürel varyasyon, işlevsel binalar | GEN-ART-01..03, GEN-BLD-01 |
+| Diplomasi ve savaş | F6/F7 (onay bekleyen maddelerle) | GEN-ECO-02, F6, F7 |
+
+---
+
 ## F1–F10 — Backlog (tamamı BEKLİYOR; uygulama yok, kanıt yok, commit yok)
 
 Her satırın kabul kriterleri, faz başladığında ayrıntılandırılacaktır. Şimdilik kaynak belgedeki tanım geçerlidir. "Onay bekliyor" ifadesi, ayrıntılı kararın kullanıcı onayı beklediğini belirtir.
@@ -95,7 +222,7 @@ Her satırın kabul kriterleri, faz başladığında ayrıntılandırılacaktır
 | F1-01 | Prosedürel, tohumlu sistem üretimi: gezegenler; tekli/ikili/çoklu yıldız; asteroit ve kuyruklu yıldızlar | BEKLİYOR |
 | F1-02 | Fiziksel özellikler (kütle, yarıçap, yoğunluk, yerçekimi, atmosfer) | BEKLİYOR |
 | F1-03 | Jeoloji | BEKLİYOR |
-| F1-04 | Gece/gündüz, mevsimler, gelgit kilidi | BEKLİYOR |
+| F1-04 | Gece/gündüz (görsel kısmı F1.0-04), mevsimler, gelgit kilidi | BEKLİYOR |
 | F1-05 | Uydular, halkalar | BEKLİYOR |
 | F1-06 | Keşif ve eskimiş istihbarat | BEKLİYOR |
 | F1-07 | Afetler | BEKLİYOR |
@@ -125,14 +252,14 @@ Her satırın kabul kriterleri, faz başladığında ayrıntılandırılacaktır
 | F3-01 | Fiziksel yerel stoklar | BEKLİYOR |
 | F3-02 | Rezerve ve yolda olan miktarlar için defter | BEKLİYOR |
 | F3-03 | Kaynak keşfi, numune, analiz | BEKLİYOR |
-| F3-04 | Araştırmayla açılan nadir elementler ve kurgusal malzemeler | BEKLİYOR |
+| F3-04 | Araştırmayla açılan nadir elementler (kurgusal malzemeler başlangıç kapsamı dışında: GEN-ECO-03, DEC-0012) | BEKLİYOR |
 | F3-05 | Sonlu, ayarlanabilir rezervler | BEKLİYOR |
 | F3-06 | Tarifler, ikame, kalite, malzeme özellikleri | BEKLİYOR |
 | F3-07 | Türe özgü yiyecek | BEKLİYOR |
 | F3-08 | Enerji şebekeleri ve depolama | BEKLİYOR |
 | F3-09 | Depolar; taşıma otomasyonu (min/hedef stok, eskort) | BEKLİYOR |
 | F3-10 | Dinamik piyasalar, sözleşmeler, lisanslar | BEKLİYOR |
-| F3-11 | Ekonomi politikasına bağlı para, bankalar, şirketler | BEKLİYOR |
+| F3-11 | Ekonomi politikasına bağlı para, bankalar; şirketler yalnızca geç oyunda (GEN-ECO-02) | BEKLİYOR |
 | F3-12 | İnşa: manuel/yarı/tam; şablonlar; modüler binalar; işçi, malzeme, süre | BEKLİYOR |
 | F3-13 | Atık ve geri dönüşüm | BEKLİYOR |
 | F3-14 | Yaşanamaz gövdelerden çıkarım | BEKLİYOR |
@@ -163,7 +290,7 @@ Her satırın kabul kriterleri, faz başladığında ayrıntılandırılacaktır
 | F5-04 | Aşınma, onarım, hurda kurtarma | BEKLİYOR |
 | F5-05 | Organik araçlar | BEKLİYOR |
 | F5-06 | Yakıt ve otomatik ikmal | BEKLİYOR |
-| F5-07 | Sıkıştırılmış gerçekçi yörünge hesapları; otomatik/manuel rotalar; Ay'a iniş zamanlaması (REQ-P05) | BEKLİYOR |
+| F5-07 | KSP esinli basitleştirilmiş yörünge mekaniği (GEN-SPACE-02..08; eski "sıkıştırılmış gerçekçi" ifadesinin yerine, DEC-0012); otomatik/manuel rotalar; Ay'a iniş zamanlaması (REQ-P05) | BEKLİYOR |
 | F5-08 | Çevresel hasar ve kaçınma; meteor saptırma araçları (REQ-P15) | BEKLİYOR |
 | F5-09 | Aşamalı fiziksel keşif | BEKLİYOR |
 | F5-10 | Yerel taşıma ve uzay lojistiği | BEKLİYOR |
@@ -214,7 +341,7 @@ Her satırın kabul kriterleri, faz başladığında ayrıntılandırılacaktır
 | F9-06 | Yıldız mühendisliği (bilimsel/fantastik anahtarı) | BEKLİYOR |
 | F9-07 | Fiziksel ağlar, zincirleme arızalar, otomatik acil müdahale | BEKLİYOR |
 | F9-08 | Organik binalar | BEKLİYOR |
-| F9-09 | Gaz devi habitatları ve madenciliği | BEKLİYOR |
+| F9-09 | Gaz devi yüzen/yörünge habitatları ve madenciliği; yüzey kolonisi yok (GEN-WORLD-05, GEN-ECO-04) | BEKLİYOR |
 | F9-10 | Söküm ve geri dönüşüm | BEKLİYOR |
 
 ### F10 — Denge, erişilebilirlik, optimizasyon, içerik, gerçek cihaz (bağımlılık: tüm fazlar)

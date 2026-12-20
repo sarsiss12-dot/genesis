@@ -1,27 +1,67 @@
-// Keeps the tracking documents synchronized (REQ-W02): every F0 task listed in
-// ROADMAP must appear in STATUS with the same status, and the seven tracking
-// documents must exist.
-import { readFileSync, existsSync } from 'node:fs';
+// Keeps the tracking documents synchronized (REQ-W02): every F0 and F1.0 task
+// listed in ROADMAP must appear in STATUS with the same status, the seven
+// tracking documents must exist, and every GEN-* requirement of the design
+// addenda must be integrated into MASTER_DESIGN, ROADMAP and STATUS (F1.0-00).
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const docs = ['MASTER_DESIGN', 'ROADMAP', 'STATUS', 'CHANGELOG', 'KNOWN_ISSUES', 'TEST_REPORT', 'DECISIONS'];
 const STATUSES = ['BEKLİYOR', 'DEVAM EDİYOR', 'KISMEN', 'TAMAMLANDI', 'BLOKE'];
+const read = (name: string) => readFileSync(`docs/${name}.md`, 'utf8');
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+function checkTasks(prefix: string, expected: string[]) {
+  const roadmap = read('ROADMAP');
+  const status = read('STATUS');
+  const ids = [...roadmap.matchAll(new RegExp(`^### (${escape(prefix)}\\d\\d) `, 'gm'))].map((m) => m[1]!);
+  expect(ids).toEqual(expected);
+  for (const id of ids) {
+    const section = roadmap.split(`### ${id} `)[1]!.split('\n### ')[0]!;
+    const rs = /- Durum: (.+)/.exec(section)?.[1]?.trim();
+    const row = new RegExp(`^\\| ${escape(id)} \\| ([^|]+) \\|`, 'm').exec(status)?.[1]?.trim();
+    expect(STATUSES, `${id} roadmap status`).toContain(rs);
+    expect(row, `${id} status row`).toBe(rs);
+  }
+}
+
+/** All GEN ids in the addenda; ranges such as "GEN-BIO-01–04" are expanded. */
+function addendumGenIds(): string[] {
+  const ids = new Set<string>();
+  for (const f of readdirSync('docs').filter((n) => /^DESIGN_ADDENDUM_\d\d\.md$/.test(n))) {
+    const text = readFileSync(`docs/${f}`, 'utf8');
+    for (const m of text.matchAll(/GEN-([A-Z]+)-(\d\d)(?:[–-](\d\d))?/g)) {
+      const lo = Number(m[2]);
+      const hi = m[3] ? Number(m[3]) : lo;
+      for (let i = lo; i <= hi; i++) ids.add(`GEN-${m[1]}-${String(i).padStart(2, '0')}`);
+    }
+  }
+  return [...ids].sort();
+}
 
 describe('tracking documents', () => {
   it('all seven exist', () => {
     for (const d of docs) expect(existsSync(`docs/${d}.md`), d).toBe(true);
   });
   it('F0 task statuses agree between ROADMAP and STATUS', () => {
-    const roadmap = readFileSync('docs/ROADMAP.md', 'utf8');
-    const status = readFileSync('docs/STATUS.md', 'utf8');
-    const ids = [...roadmap.matchAll(/^### (F0-\d\d) /gm)].map((m) => m[1]!);
-    expect(ids).toEqual(['F0-01', 'F0-02', 'F0-03', 'F0-04', 'F0-05', 'F0-06', 'F0-07', 'F0-08', 'F0-09']);
-    for (const id of ids) {
-      const section = roadmap.split(`### ${id} `)[1]!.split('\n### ')[0]!;
-      const rs = /- Durum: (.+)/.exec(section)?.[1]?.trim();
-      const row = new RegExp(`^\\| ${id} \\| ([^|]+) \\|`, 'm').exec(status)?.[1]?.trim();
-      expect(STATUSES, `${id} roadmap status`).toContain(rs);
-      expect(row, `${id} status row`).toBe(rs);
+    checkTasks('F0-', ['F0-01', 'F0-02', 'F0-03', 'F0-04', 'F0-05', 'F0-06', 'F0-07', 'F0-08', 'F0-09']);
+  });
+  it('F1.0 task statuses agree between ROADMAP and STATUS', () => {
+    checkTasks('F1.0-', ['F1.0-00', 'F1.0-01', 'F1.0-02', 'F1.0-03', 'F1.0-04', 'F1.0-05', 'F1.0-06']);
+  });
+  it('every GEN-* id of DESIGN_ADDENDUM_01..06 is integrated with a status and dependencies', () => {
+    const ids = addendumGenIds();
+    expect(ids.length).toBe(41);
+    for (const name of ['MASTER_DESIGN', 'ROADMAP', 'STATUS']) {
+      const text = read(name);
+      for (const id of ids) {
+        const row = new RegExp(`^\\| ${id} \\|(.+)\\|\\s*$`, 'm').exec(text);
+        expect(row, `${id} row in ${name}`).not.toBeNull();
+        const cells = row![1]!.split('|').map((c) => c.trim());
+        expect(cells.some((c) => STATUSES.includes(c)), `${id} status in ${name}`).toBe(true);
+      }
     }
+    // No integrated GEN id that the addenda do not define.
+    const integrated = new Set([...read('MASTER_DESIGN').matchAll(/^\| (GEN-[A-Z]+-\d\d) \|/gm)].map((m) => m[1]!));
+    expect([...integrated].sort()).toEqual(ids);
   });
 });

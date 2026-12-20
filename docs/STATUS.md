@@ -1,10 +1,25 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-20
-Paket: **FOUNDATION.0 — KISMEN**. Masaüstü/emülasyon kapsamındaki tüm F0 kabul kriterleri test kanıtıyla karşılandı. Gerçek Android cihaz doğrulaması ve ölçümü yapılmadı; bu yüzden F0-06 ve F0-09 KISMEN.
-Dal: `claude/inspiring-archimedes-ote1wf` (main'e merge yok, force push yok)
-Talimat commit'i: 745fd31bba7dd5b0c2a6516494ce12fb4547efbd · Kaynak: [FOUNDATION.0](prompts/FOUNDATION.0.md)
+Aktif paket: **F1.0 — DEVAM EDİYOR** ([F1.0](prompts/F1.0.md)). Önceki paket: **FOUNDATION.0 — KISMEN** (F0-06 ve F0-09 gerçek cihaz kanıtı eksik).
+Dal: `claude/inspiring-archimedes-ote1wf` (F0 uygulaması üzerine; main'e merge yok, force push yok). Render canlı sürümü değiştirilmedi.
+Talimat kaynakları: FOUNDATION.0 (745fd31) · F1.0 ve DESIGN_ADDENDUM_01..06 (main @ 9f233d7; merge edilmeden dosya olarak alındı, DEC-0012)
 
+## F1.0 paketi
+| Görev | Durum | Kanıt | Commit |
+|---|---|---|---|
+| F1.0-00 | TAMAMLANDI | MASTER_DESIGN §2.5–2.7; ROADMAP GEN tablosu; DEC-0012; TR-010; `tests/docs.test.ts` GEN kapsama denetimi | (bu commit) |
+| F1.0-01 | BEKLİYOR | — | — |
+| F1.0-02 | BEKLİYOR | — | — |
+| F1.0-03 | BEKLİYOR | — | — |
+| F1.0-04 | BEKLİYOR | — | — |
+| F1.0-05 | BEKLİYOR | — | — |
+| F1.0-06 | BEKLİYOR | — | — |
+
+## F0 saha kanıtı (kullanıcı bildirimi, sınırlı)
+Kullanıcı https://genesis-q1f9.onrender.com adresini gerçek bir Android cihazda, tarayıcıda, yatay konumda ve 2× ile test etti. Üç ekran görüntüsü: tick 1433/1560/1815; 49–60 FPS; çizim 1,36–1,64 ms; tick 0,096–0,101 ms; düşen tick 0. Bu, **kullanıcının bildirdiği sınırlı ekran görüntüsü kanıtıdır**: bağımsız ve sürekli bir benchmark değildir; dokunma, kayıt, meteor, 10× ve ağ kabulünün kanıtı değildir. Bu yüzden F0-06 ve F0-09 **KISMEN** kalır (TR-010). Görüntülerde fark edilen sorunlar: gövdeler ve yörünge halkaları elips (KI-0014), büyük tarayıcı arayüzü (KI-0015), "pizza dilimi" yüzey ve üçgen seçim (F1.0-02/03).
+
+## FOUNDATION.0
 | Görev | Durum | Kanıt | Commit |
 |---|---|---|---|
 | F0-01 | TAMAMLANDI | 7 takip belgesi; gereksinim kataloğu MASTER_DESIGN §2 | ea5a594 |
@@ -12,11 +27,11 @@ Talimat commit'i: 745fd31bba7dd5b0c2a6516494ce12fb4547efbd · Kaynak: [FOUNDATIO
 | F0-03 | TAMAMLANDI | TR-002: replay/hash, komut doğrulama, saat bağımsızlığı, lint kuralı testleri | 6ea43ef |
 | F0-04 | TAMAMLANDI | TR-003: gidiş-dönüş, devam=kesintisiz, replay, ret durumları, migrasyon zinciri | 8e3f4ac |
 | F0-05 | TAMAMLANDI | TR-004: sarma, dönüş, katman çerçeveleri, yörüngeler | 20eac3e |
-| F0-06 | KISMEN | TR-007: birim testleri ve 21/21 e2e (yalnızca emülasyon); gerçek Android doğrulaması yok | e6e47d0 |
+| F0-06 | KISMEN | TR-007: birim testleri ve 21/21 e2e (yalnızca emülasyon); TR-010: kullanıcı ekran görüntüleri (sınırlı); dokunma kabulü gerçek cihazda doğrulanmadı | e6e47d0 |
 | F0-07 | TAMAMLANDI | TR-005: tunneling yok, isabet/ıskalama, yerellik, tek seferlik uygulama, kalıcılık, kütle korunumu | 841131e |
 | F0-08 | TAMAMLANDI | TR-006: iki istemci, gecikme/sıra bozulması, ret, izinler, yeniden bağlanma (yalnızca bellek içi ağ) | fd3253b |
-| F0-09 | KISMEN | TR-008: emülasyon ve Node ölçümleri; gerçek Android ölçümü BEKLİYOR | c587175 |
-| F1–F10 | BEKLİYOR | Uygulama yok (REQ-F13: yeni talimat olmadan başlanmaz) | — |
+| F0-09 | KISMEN | TR-008: emülasyon ve Node ölçümleri; TR-010: kullanıcı ekran görüntülerinde 49–60 FPS (sınırlı, sürekli ölçüm değil) | c587175 |
+| F1–F10 | BEKLİYOR | Uygulama yok (F1.0 paketi dışındaki işler yeni talimat olmadan başlanmaz) | — |
 
 ## FOUNDATION.0 kabul kriterleri (REQ-A)
 | Kriter | Sonuç | Kanıt |
@@ -40,17 +55,57 @@ Başarısız test: yok. Koşulmayan: gerçek Android, gerçek ağ, Safari/Firefo
 - Gerçek Android cihaz bu ortamda yok. F0-06 ve F0-09'un kalan kısmı cihaz erişimi gerektiriyor (BLOKE değil, BEKLİYOR: cihazla yapılacak).
 
 ## Açık riskler ve eksikler (ayrıntı: KNOWN_ISSUES)
-KI-0001 gerçek Android yok · KI-0002 gerçek ağ yok · KI-0003 yaklaşık fizik · KI-0004 motorlar arası determinizm doğrulanmadı · KI-0005 çarpma defteri büyüyor · KI-0006 ıskalayan meteorlar siliniyor · KI-0007 snapshot boyutu ve maliyeti · KI-0008 UI host/istemci sınırını kullanmıyor · KI-0009 yerelleştirme yok · KI-0010 geniş faz yok · KI-0011 hash/kayıt maliyeti · KI-0012 emülasyonda yüksek DPR'de düşük FPS · KI-0013 zamanlayıcı çözünürlüğü.
+KI-0001 gerçek Android yok · KI-0002 gerçek ağ yok · KI-0003 yaklaşık fizik · KI-0004 motorlar arası determinizm doğrulanmadı · KI-0005 çarpma defteri büyüyor · KI-0006 ıskalayan meteorlar siliniyor · KI-0007 snapshot boyutu ve maliyeti · KI-0008 UI host/istemci sınırını kullanmıyor · KI-0009 yerelleştirme yok · KI-0010 geniş faz yok · KI-0011 hash/kayıt maliyeti · KI-0012 emülasyonda yüksek DPR'de düşük FPS · KI-0013 zamanlayıcı çözünürlüğü · KI-0014 gerçek Android ekranında elips gövdeler · KI-0015 tarayıcı arayüzü ekranı daraltıyor · KI-0016 sis/bilgi sınırı UI'da yok · KI-0017 F0 kaynak adları GEN-ECO-03 kataloğuyla uyumsuz.
 
 ## Bekleyen kararlar
 Diplomasi (F6-05..08) ve ekoloji (F4-08..11) ayrıntıları onay bekliyor. YZ mimarisi, çok oyunculu protokolün son hali, performans hedefleri, oyun öncesi yapılandırmanın son hali, tick/hız ölçeği (DEC-0006) ve Ay'a iniş süresi (60–90 dk) oyun testiyle belirlenecek.
 
-## Ana dalda tespit edilen yeni girdi
-- `main` dalına oturum sırasında `a7532b0` (docs/DESIGN_ADDENDUM_01.md: GEN-BIO, GEN-ECO, GEN-ART, GEN-BLD, GEN-RES, GEN-HIVE, GEN-EXP, GEN-SPACE, GEN-WORLD gereksinimleri) eklendi. Bu dal 1904965 tabanlıdır ve eki içermez. Talimat gereği merge yapılmadı. Ekin kendi metnine göre FOUNDATION.0 kapsamını genişletmiyor; ROADMAP ve MASTER_DESIGN'a sonraki pakette entegre edilecek. Tüm GEN-* maddeleri BEKLİYOR (DEC-0011).
-- Not: F0 renderer'ındaki görseller prototip yer tutucusudur; GEN-ART-01..03'ün "kaba nihai sanat yok" gereksinimini karşılamaz.
+## Tasarım ekleri (GEN-*) — 41 kimlik, tamamı BEKLİYOR
+Uygulama ve kanıt yok. Tanımlar MASTER_DESIGN §2.5'te, eşlemeler ROADMAP'in GEN bölümünde, çakışma çözümleri DEC-0012'de.
+
+| ID | Durum | Bağımlılık |
+|---|---|---|
+| GEN-BIO-01 | BEKLİYOR | F1-02, GEN-WORLD-04 |
+| GEN-BIO-02 | BEKLİYOR | GEN-BIO-01 |
+| GEN-BIO-03 | BEKLİYOR | GEN-BIO-01 |
+| GEN-BIO-04 | BEKLİYOR | GEN-BIO-01 |
+| GEN-WORLD-01 | BEKLİYOR | GEN-BIO-01..04, GEN-WORLD-04 |
+| GEN-WORLD-02 | BEKLİYOR | GEN-WORLD-01 |
+| GEN-WORLD-03 | BEKLİYOR | GEN-WORLD-01, GEN-WORLD-02, F0-04 |
+| GEN-WORLD-04 | BEKLİYOR | F1-01 |
+| GEN-WORLD-05 | BEKLİYOR | GEN-WORLD-04 |
+| GEN-ECO-01 | BEKLİYOR | F3-01, GEN-ECO-03 |
+| GEN-ECO-02 | BEKLİYOR | GEN-ECO-01, F5-10, GEN-HIVE-01 |
+| GEN-ECO-03 | BEKLİYOR | F3-01 |
+| GEN-ECO-04 | BEKLİYOR | GEN-ECO-03, F5-10 |
+| GEN-TECH-01 | BEKLİYOR | F2-02, F3-06 |
+| GEN-TECH-02 | BEKLİYOR | GEN-BLD-03, GEN-TECH-01 |
+| GEN-RES-01 | BEKLİYOR | GEN-TECH-01 |
+| GEN-HIVE-01 | BEKLİYOR | GEN-RES-01 |
+| GEN-HIVE-02 | BEKLİYOR | GEN-SPACE-01, GEN-BLD-03 |
+| GEN-EXP-01 | BEKLİYOR | F1-12 |
+| GEN-EXP-02 | BEKLİYOR | GEN-EXP-01, GEN-TECH-01 |
+| GEN-EXP-03 | BEKLİYOR | GEN-EXP-02, F0-08 |
+| GEN-UI-01 | BEKLİYOR | GEN-EXP-03 |
+| GEN-UI-02 | BEKLİYOR | F5-01, F0-06 |
+| GEN-ART-01 | BEKLİYOR | F2-01 |
+| GEN-ART-02 | BEKLİYOR | GEN-ART-01 |
+| GEN-ART-03 | BEKLİYOR | GEN-ART-02 |
+| GEN-BLD-01 | BEKLİYOR | GEN-BIO-01, GEN-ART-01 |
+| GEN-BLD-02 | BEKLİYOR | GEN-SPACE-02, GEN-SPACE-06, F3-12 |
+| GEN-BLD-03 | BEKLİYOR | GEN-BLD-02 |
+| GEN-SPACE-01 | BEKLİYOR | GEN-SPACE-02, GEN-BLD-02 |
+| GEN-SPACE-02 | BEKLİYOR | F1-01, F5-01 |
+| GEN-SPACE-03 | BEKLİYOR | GEN-SPACE-02, GEN-EXP-03 |
+| GEN-SPACE-04 | BEKLİYOR | GEN-SPACE-02 |
+| GEN-SPACE-05 | BEKLİYOR | GEN-SPACE-03, GEN-SPACE-04, GEN-FLEET-02, F0-08 |
+| GEN-SPACE-06 | BEKLİYOR | GEN-SPACE-03 |
+| GEN-SPACE-07 | BEKLİYOR | GEN-SPACE-06 |
+| GEN-SPACE-08 | BEKLİYOR | GEN-SPACE-04 |
+| GEN-SPACE-09 | BEKLİYOR | GEN-BLD-03, F2-08 |
+| GEN-SPACE-10 | BEKLİYOR | GEN-EXP-03, GEN-SPACE-06, GEN-BLD-02, GEN-WORLD-01 |
+| GEN-FLEET-01 | BEKLİYOR | GEN-SPACE-03 |
+| GEN-FLEET-02 | BEKLİYOR | GEN-FLEET-01, F5-06 |
 
 ## Sonraki görev
-FOUNDATION.0'da durulur (REQ-F13). Önerilen sonraki adımlar (yeni talimat gerekir):
-1. F0-06/F0-09'u kapatmak için gerçek Android cihazda `npm run preview` (veya statik barındırma) ile dokunmatik ve yatay arayüz testi ve FPS ölçümü.
-2. DESIGN_ADDENDUM_01 (main @ a7532b0) gereksinimlerinin MASTER_DESIGN ve ROADMAP'e kararlı kimliklerle entegrasyonu (onay ve merge kararı kullanıcıda).
-3. Kullanıcının bir sonraki paketi (F1 yaşayan sistem) onaylaması. Diplomasi ve ekoloji onayları.
+F1.0-01 (tam ekran ve mobil görünüm; elips sorununun yeniden üretilmesi).
