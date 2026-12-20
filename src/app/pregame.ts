@@ -49,8 +49,11 @@ import {
   comfortBand,
   TRAITS,
   validateSpecies,
+  LIFECYCLE_CHOICES,
+  type Lifecycle,
   type SpeciesDesign,
 } from '../sim/species';
+import { strategicIdentity, type IdentityTrait } from '../sim/identity';
 import { repairAnatomy, StartGenerationError } from '../sim/startgen';
 import type { GameState, WorldConfig } from '../sim/types';
 import { createWorld, validateConfig } from '../sim/worldgen';
@@ -573,6 +576,12 @@ export class Pregame {
         }),
       'Sucul türler denizde, karasal türler karada yaşar ve inşa eder; amfibikler ikisinde de.',
     );
+    this.chips(
+      'Yaşam döngüsü',
+      LIFECYCLE_CHOICES.map((c) => ({ id: c.id, label: c.label, on: d.lifecycle === c.id })),
+      (id) => this.set((x) => (x.lifecycle = id as Lifecycle)),
+      LIFECYCLE_CHOICES.find((c) => c.id === d.lifecycle)!.info,
+    );
   }
 
   private anatomyTab(): void {
@@ -932,6 +941,25 @@ export class Pregame {
       stat('Besin', a.food, 'food', a.foodSources.join(', '));
       stat('Risk', a.difficulty, 'risk-level', a.risks.join(' · ') || 'belirgin risk yok');
       out.push(stats);
+      // F3.0-05: strongest real advantages and costs (max 3 + 3, from the simulation's own tables).
+      const id = strategicIdentity(this.design, home);
+      const list = (title: string, items: readonly IdentityTrait[], role: string, cls: string) => {
+        if (!items.length) return;
+        const box = el('div', `pg-identity ${cls}`);
+        box.dataset.role = role;
+        box.appendChild(el('strong', '', title));
+        const ul = el('ul');
+        for (const t of items) {
+          const li = el('li', '', t.text);
+          li.title = `Kaynak: ${t.source}`;
+          li.dataset.key = t.key;
+          ul.appendChild(li);
+        }
+        box.appendChild(ul);
+        out.push(box);
+      };
+      list('Güçlü yönler', id.strengths, 'strengths', 'good');
+      list('Zayıf yönler', id.weaknesses, 'weaknesses', 'bad');
       for (const b of a.blocking) p(`✖ ${b}`, 'err', 'blocking');
       if (hostile) p('Bu dünyada türünüz yaşayamaz: nüfus en düşük düzeyde başlar. "Türüme uygun" ana gezegeni seçebilirsiniz.', 'err');
       const more: HTMLElement[] = [];

@@ -15,6 +15,7 @@ import { createSave, loadSave, SAVE_VERSION } from '../src/persist/save';
 import { canonicalHash } from '../src/sim/canonical';
 import { projectState } from '../src/net/view';
 import type { Body, GameState, JobMap, LaborPolicy, PoliticalState } from '../src/sim/types';
+import { strategicIdentity, identityTraits, IDENTITY_MAX } from '../src/sim/identity';
 import { stripNewerFields, testConfig } from './helpers';
 
 const sp = (over: Partial<SpeciesDesign> = {}): SpeciesDesign => {
@@ -319,6 +320,33 @@ describe('ecology and harvest (F3.0-04)', () => {
       for (const k of keys) expect(p[k]).toBeGreaterThan(0);
       expect(p.why.length).toBeGreaterThan(10);
     }
+  });
+});
+
+describe('strategic identity (F3.0-05)', () => {
+  it('shows at most 3 strengths and 3 weaknesses, from real table values, and differs by base/habitat', () => {
+    const seen = new Set<string>();
+    for (const [label, d] of REPRESENTATIVE) {
+      const s = game(d).state;
+      const id = strategicIdentity(s.species[0]!.design, home(s));
+      expect(id.strengths.length, label).toBeGreaterThan(0);
+      expect(id.weaknesses.length, label).toBeGreaterThan(0);
+      expect(id.strengths.length).toBeLessThanOrEqual(IDENTITY_MAX);
+      expect(id.weaknesses.length).toBeLessThanOrEqual(IDENTITY_MAX);
+      // Sorted by weight, no key twice (no stacking).
+      const keys = [...id.strengths, ...id.weaknesses].map((t) => t.key);
+      expect(new Set(keys).size).toBe(keys.length);
+      for (const l of [id.strengths, id.weaknesses]) for (let i = 1; i < l.length; i++) expect(l[i - 1]!.weight).toBeGreaterThanOrEqual(l[i]!.weight);
+      seen.add(JSON.stringify([id.strengths.map((t) => t.key), id.weaknesses.map((t) => t.key)]));
+    }
+    expect(seen.size).toBe(REPRESENTATIVE.length);
+    // The neutral reference has no species-effect traits at all, only base/habitat/home ones.
+    const neutral = identityTraits(sp());
+    expect(neutral.some((x) => ['mobility', 'buildCost', 'foodNeed', 'liquidNeed'].includes(x.trait.key))).toBe(false);
+    // A real value: the fast life cycle's growth shows exactly as its table difference (+100%).
+    const fast = identityTraits(sp({ lifecycle: 'fast' })).find((x) => x.trait.key === 'lcGrowth')!;
+    expect(fast.good).toBe(true);
+    expect(fast.trait.text).toMatch(/%100/);
   });
 });
 
