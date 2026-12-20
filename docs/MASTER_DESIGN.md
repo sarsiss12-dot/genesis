@@ -1,6 +1,6 @@
 # GENESIS — Ana Tasarım Belgesi (MASTER_DESIGN)
 
-Sürüm: 0.2 (F1.0) · Tarih: 2026-12-20
+Sürüm: 0.3 (F1.0 teslimatı) · Tarih: 2026-12-20
 Kaynaklar: [FOUNDATION.0](prompts/FOUNDATION.0.md) · [F1.0](prompts/F1.0.md) · tasarım ekleri [01](DESIGN_ADDENDUM_01.md) · [02](DESIGN_ADDENDUM_02.md) · [03](DESIGN_ADDENDUM_03.md) · [04](DESIGN_ADDENDUM_04.md) · [05](DESIGN_ADDENDUM_05.md) · [06](DESIGN_ADDENDUM_06.md). Belirsizlik olduğunda kaynak belge geçerlidir; ekler çakışan eski tasarımı geçersiz kılar (çözümler §2.7 ve DEC-0012). Bu belge kaynakları yorumlar ve genişletir, hiçbir gereksinimi düşürmez.
 İlgili belgeler: [ROADMAP](ROADMAP.md) · [STATUS](STATUS.md) · [DECISIONS](DECISIONS.md) · [KNOWN_ISSUES](KNOWN_ISSUES.md) · [TEST_REPORT](TEST_REPORT.md) · [CHANGELOG](CHANGELOG.md)
 
@@ -233,18 +233,50 @@ Kayıt biçimi: `{ format: "genesis-save", version, state, log }`. Kayıtlar mig
 - Yeniden bağlanma: tam snapshot ile yeniden senkronizasyon.
 - Bellek içi taşıma; gecikme ve mesaj sırası ayarlanabilir. Gerçek ağ, güvenlik, lobi ve sürüm uyumluluğu F8 kapsamındadır.
 
-## 9. Sunum (F0-06)
+## 9. Sunum (F0-06, F1.0)
 
-- Canvas 2D renderer: yıldızlar, yörünge çizgileri, küresel görünümlü (radyal gradyan ve yıldıza göre terminatör gölgesi) dönen gezegenler, çevre boyunca sektör renk halkası, sembolik gruplanmış bina ikonları ("×N"), kara birlikleri, atmosfer halkasındaki uçaklar, yörüngedeki uydular, iz bırakan meteorlar, kraterler.
-- Kamera: kaydırma, yakınlaştırma, gövdeye odaklanma ve takip (çift dokunma/çift tık; ⌂ ana gezegen, ☉ sistem). Kamera simülasyon durumunun parçası değildir.
-- Görsel ölçek (`src/app/scale.ts`): barycentric yörünge mesafesi `160·√(r/AU)` görünüm birimi; uydu yörüngeleri ebeveynin görsel yarıçapına göre sıralı; gövde yarıçapları abartılı (kayalık 5–14, gaz 12–20, uydu 2,5–4,5); meteorlar en yakın gövdeye göre `(d/R)^0,35` ile sıkıştırılarak gösterilir. Gezegen yüzeyi kutupsal görünüm olarak (sektör dilimleri) çizilir ve dönüşle birlikte döner.
-- Girdi: Pointer Events; tek parmakla kaydırma, iki parmakla yakınlaştırma, uzun basma (≥500 ms, ≤10 px hareket) ile ayrıntı/bağlam paneli; fare tekerleği ve sağ tık ile aynı işlevler.
-- Yatay arayüz: dikey (portrait) konumda "cihazı döndürün" katmanı gösterilir.
-- PWA: manifest (`orientation: landscape`), app-shell için önbelleğe alan service worker.
+- **Canvas 2D renderer.** Yıldızlar, yörünge çizgileri, dönen gövdeler, sahiplik halkası, kara birlikleri, atmosferdeki uçaklar, yörüngedeki uydular, iz bırakan meteorlar ve çarpma parlamaları çizilir.
+- **Organik gövdeler (F1.0-02, DEC-0014).**
+  - Gövde, dönme kutbunun üstünden bakılan bir disktir. Kenar, simüle edilen yüzey halkasıdır.
+  - Yüzey deterministik ve önbellekli prosedürel dokudur: kıtalar, sıvı, adalar, dağlar, çöller, kutup buzu, bulutlar, havasız uydularda regolit ve maria, gaz devlerinde bantlar ve fırtına.
+  - Kenar bandında her sektör çekirdeği simülasyonun kara/sıvı sınıfını gösterir (sektör otoritesi).
+  - Gizli veri (yeraltı, sahiplik, stok) dokuya girmez. Bitki örtüsü yalnızca uygarlığı olan dünyada çizilir.
+  - Kraterler ve hasar dokunun kalıcı geometrisidir.
+  - Dokular kare başına bütçeyle dilimli üretilir; LOD ve kalite (otomatik/yüksek/düşük) ile sınırlanır. Aydınlatma gövde başına bir sprite'tır (DEC-0017).
+- **Gece/gündüz.** Terminatör, en yakın yıldızın yönüne diktir. Gövdeler sim zamanında döner; bulutlar yüzeye göre yavaş kayar.
+- **Seçim.** Seçili sektör, kenarın dışında kısa bir yayla gösterilir; merkezden kenara dilim çizilmez. İsteğe bağlı sektör ızgarası bir hata ayıklama katmanıdır.
+- **Binalar.** Sektörle birlikte döner ve zoom'a göre gösterilir:
+  - r ≤ 25 px: gizli;
+  - orta zoom: sektör başına tek toplu işaret (baskın türün rengi);
+  - yakın: türe göre şekilli glif ve ×N.
+- **Katmanlar (F1.0-03, DEC-0015).** Sağ altta Yüzey / Yeraltı / Yörünge seçimi ve ✂ Kesit düğmesi var.
+  - **Yeraltı:** Yuva hücreleri (dolu, kazılmış boş, kazılabilir) ve gömülü katman çizgisi yalnızca oyuncunun kendi sektörlerinde görünür; diğer sektörler "bilinmiyor" olarak taranır.
+  - **Yörünge:** Yüzey karartılır, binalar ve yüzey birimleri gizlenir, yörünge halkası vurgulanır.
+  - **Kesit:** Yalnızca istenince seçili sektörün kesitini çizer. Kabukta yuvalar gösterilir; manto ve çekirdek şematiktir.
+- **Kamera (F1.0-04, DEC-0016).**
+  - Kaydırma, çapalı yakınlaştırma, takip.
+  - ⌂, ☉ ve çift dokunuş yumuşak uçuşla hedefe gider; uçuş hareketli hedefte biter. Kullanıcı girdisi uçuşu keser. Azaltılmış hareket tercihinde geçiş anlıktır.
+  - Kamera simülasyonun parçası değildir.
+- **Görsel ölçek** (`src/app/scale.ts`). Fiziksel ölçekten ayrıdır:
+  - barycentric yörünge mesafesi `160·√(r/AU)` görünüm birimi;
+  - uydu yörüngeleri ebeveynin görsel yarıçapına göre sıralı;
+  - gövde yarıçapları abartılı (kayalık 5–14, gaz 12–20, uydu 2,5–4,5);
+  - meteorlar en yakın gövdeye göre `(d/R)^0,35` ile sıkıştırılır;
+  - krater görsel yarıçapı okunabilirlik için abartılıdır.
+- **Görüntü (F1.0-01, DEC-0013).**
+  - Tuvalin arka belleği ve kamera, ölçülen CSS kutusundan eksen başına ölçekle boyutlanır, böylece daireler daire kalır. CSS `100dvh` kullanır.
+  - DPR sınırı ⚙'dan seçilir.
+  - ⛶ tam ekran düğmesi: başarı yalnızca gözlenen durum değişince bildirilir. Ret veya destek yoksa PWA kurulum rehberi gösterilir.
+- **Girdi.** Pointer Events kullanılır:
+  - tek parmakla kaydırma, iki parmakla yakınlaştırma;
+  - uzun basma (≥ 500 ms, ≤ 10 px hareket) ile ayrıntı/bağlam paneli;
+  - fare tekerleği ve sağ tık aynı işlevleri görür.
+- **Arayüz.** Kompakt tek satırlık HUD. Dikey konumda "cihazı döndürün" katmanı gösterilir. ⚙ görünüm ayarları: kalite, DPR, ızgara, performans paneli.
+- **PWA.** Manifest (`display: fullscreen`, `orientation: landscape`) ve app-shell önbelleği yapan service worker.
 
 ## 10. Performans ölçümü (F0-09)
 
-Kare süresi (rAF deltası), render süresi ve tick süresi için kayan ortalama, p95 ve maksimum tutulur. Değerler `window.__genesis.perf` üzerinden açılır. Playwright betiği; ortamı (CPU, tarayıcı sürümü, headless), iş yükünü (gövde/birim/meteor sayısı, hız) ve ölçümleri TEST_REPORT'a yazar. Masaüstü emülasyonu gerçek Android ölçümü **değildir**.
+Kare süresi (rAF deltası), render süresi ve tick süresi için kayan ortalama, p95 ve maksimum tutulur. F1.0-05'ten beri senaryolar duraklatma, 1×, 2× ve 10× hızı, meteor yükünü, yüksek ve düşük kaliteyi, JS heap'i ve doku belleğini kapsar (TR-015). Değerler `window.__genesis.perf` üzerinden açılır. Playwright betiği; ortamı (CPU, tarayıcı sürümü, headless), iş yükünü (gövde/birim/meteor sayısı, hız) ve ölçümleri TEST_REPORT'a yazar. Masaüstü emülasyonu gerçek Android ölçümü **değildir**.
 
 ## 11. Sonraki fazlar (özet; ayrıntı ROADMAP'te)
 

@@ -277,3 +277,15 @@ Benchmark'a ilişkin notlar:
 - Yavaşlatma olmadan masaüstünde ve telefon emülasyonunda 60 FPS (10× meteorlu masaüstü 59,5).
 - Otomatik kalite yavaş cihazda düşük kaliteye geçer.
 - Gerçek cihazda ölçülmedi.
+
+### TR-016 · 2026-12-20 · F1.0-06 · GEÇTİ (build) / gerçek cihaz YOK
+- `node -v` → v22.23.5.
+- `npm ci` → 0 güvenlik açığı.
+- `npm run build` → tsc temiz; Vite çıktısı:
+  - `dist/index.html` 1,17 kB;
+  - `assets/index-*.css` 2,33 kB;
+  - `assets/index-*.js` ~80 kB (gzip ~29 kB) ve kaynak haritası;
+  - manifest, ikonlar, damgalı `sw.js`.
+- Son build üzerinde `node e2e/run.mjs ui` → **72/72 PASS**. `npm run verify` → 126/126.
+- 11 ekran görüntüsü `docs/screenshots/F1.0/` altında (JPEG, mobil olanlar yarı çözünürlükte); kaynakları `e2e/results/*.png`.
+- Render'a dağıtım yapılmadı (canlı sürüm değişmedi). Gerçek Android kabulü STATUS'taki listeyle yapılacak.

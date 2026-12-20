@@ -5,7 +5,7 @@ Tarih: 2026-12-20 · Kaynaklar: [FOUNDATION.0](prompts/FOUNDATION.0.md) · [F1.0
 Durum kodları: **BEKLİYOR** · **DEVAM EDİYOR** · **KISMEN** · **TAMAMLANDI** · **BLOKE**
 Kural: Bir görev, kabul kriterlerinin tamamı test kanıtıyla karşılanmadan TAMAMLANDI olarak işaretlenemez. Kısmen karşılanan görev KISMEN olarak işaretlenir ve kalan iş yazılır. Commit referansları, görevin kanıtını içeren commit'tir.
 
-Aktif paket: **F1.0** (FOUNDATION.0 tamamlandı; F0-06/F0-09 gerçek cihaz kanıtı nedeniyle KISMEN). F1.0 paket kimlikleri (`F1.0-xx`), F1 faz backlog kimliklerinden (`F1-xx`) ayrıdır (DEC-0012). F1.0 dışındaki görevler yeni talimat olmadan uygulanmaz.
+Aktif paket: **F1.0 — KISMEN, F1.0'da durulmuştur** (FOUNDATION.0 tamamlandı; F0-06/F0-09 gerçek cihaz kanıtı nedeniyle KISMEN). F1.0 paket kimlikleri (`F1.0-xx`), F1 faz backlog kimliklerinden (`F1-xx`) ayrıdır (DEC-0012). F1.0 dışındaki görevler yeni talimat olmadan uygulanmaz.
 
 ---
 
@@ -135,15 +135,15 @@ Kaynak: [F1.0](prompts/F1.0.md) · Dal: `claude/inspiring-archimedes-ote1wf` (F0
 - Kabul: `npm ci`, `verify`, `e2e`, `bench` koşulur; 86 birim ve 21 UI temel kontrolü korunur veya kasıtlı değişiklik belgelenir; yeni testler: doku↔sektör determinizmi, en-boy oranı (yatay/dikey/DPR), tam ekran yedeği, kamera/dokunma eşlemesi, katman seçimi, krater kalıcılığı, kaydet/yükle replay hash'i, MP sahiplik/bilgi sınırı; duraklatma/1×/2×/10×, meteor yükü, yüksek/düşük grafik, bellek ve kare süreleri ölçülür; gerçek ve emüle kanıt ayrı raporlanır; eski kayıtlar yüklenir.
 - Kanıt: TR-015: npm ci; verify 126/126; UI e2e 72/72; perf 12 senaryo (duraklatma/1×/2×/10×, meteor yükü, yüksek/düşük, bellek, kare süreleri); bench + doku süreleri; F0'ın 86 birim ve 21 UI kontrolü aynen geçiyor; v1 kaydı yükleniyor; F0↔F1.0 build A/B karşılaştırması. DEC-0017.
 - Kalan: Regresyon: CPU 4× telefon emülasyonunda yüksek kalite F0'dan ~%30 yavaş, 10× yoğun meteor altında p95 183 ms (KI-0020); otomatik kalite ile azaltıldı ama giderilmedi. Gerçek Android ve gerçek ağ ölçümü yok (KI-0001).
-- Commit: (F1.0-05 commit'i)
+- Commit: 7b0042f
 
 ### F1.0-06 — Teslimat
 - Bağımlılık: F1.0-05
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
 - Kabul: `npm ci && npm run build` ile dağıtılabilir statik `dist` (Node ≥ 22.12); Render canlı dalı değiştirilmez; aday dal, commit, build ayarları, ekran görüntüleri ve kısa Android kabul listesi; yedi takip belgesi gerçek kanıtla güncel; merge yok; F1.0'da durulur.
-- Kanıt: —
-- Kalan: Tümü.
-- Commit: —
+- Kanıt: TR-016: npm ci && npm run build temiz (Node v22.23.5); UI e2e 72/72, verify 126/126; 11 ekran görüntüsü docs/screenshots/F1.0/; STATUS'ta aday dal, build ayarları, Android kabul listesi; 7 belge güncel; merge ve Render dağıtımı yok.
+- Kalan: Render dağıtımı kullanıcı onayı bekliyor; gerçek Android kabulü (STATUS listesi) yapılmadı.
+- Commit: (F1.0-06 commit'i)
 
 ---
 

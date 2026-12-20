@@ -32,8 +32,22 @@ Tek yıldız sisteminde geçen, Android öncelikli ve yatay ekranda çalışan b
 - Fare: sürükleyerek kaydırma, tekerlekle yakınlaştırma, sağ tık veya uzun basma ile ayrıntı paneli, çift tık ile gövdeye odaklanma
 - Dokunmatik: tek parmakla kaydırma, iki parmakla yakınlaştırma, uzun basma (≥0,5 sn) ile ayrıntı paneli, çift dokunma ile odaklanma
 - Klavye: `Boşluk` duraklat/devam, `1`–`4` hız, `M` meteor gönder (demo), `S`/`L` kaydet/yükle, `Esc` paneli kapat
-- Ayrıntı panelinde (kendi kara sektörünüzde): çiftlik/konut inşa et, silikat çıkar, seçili birimi gönder, buraya meteor gönder (demo). Birim seçmek için birime dokunun.
+- Ayrıntı panelinde (kendi kara sektörünüzde) şunlar yapılabilir:
+  - çiftlik veya konut inşa etmek;
+  - silikat çıkarmak;
+  - kazı yapmak (30 t demir + 60 t silikat) ve boş yuvaya yeraltı konutu/atölyesi kurmak;
+  - seçili birimi göndermek;
+  - buraya meteor göndermek (demo).
+
+  Birim seçmek için birime dokunun.
+- HUD düğmeleri:
+  - ⌂ ana gezegen ve ☉ sistem (yumuşak geçiş);
+  - ☄ demo meteoru;
+  - 💾/📂 kaydet ve yükle;
+  - ⚙ görünüm ayarları: grafik kalitesi Otomatik/Yüksek/Düşük, çözünürlük sınırı, sektör ızgarası, performans paneli;
+  - ⛶ tam ekran.
+- Sağ alttaki katman düğmeleri: Yüzey, Yeraltı, Yörünge, ✂ Kesit.
 - URL parametreleri: `?seed=…&stars=1..3&planets=…&moons=…&asteroids=…&pop=3000..500000&meteors=<gün başına>&speed=0|1|2|5|10`
 
 ## Bilinen sınırlar
-Gerçek Android cihazda ve gerçek ağda test yapılmadı. Fiziksel modeller yaklaşıktır. Ayrıntılar: [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
+Gerçek Android cihazda ve gerçek ağda test yapılmadı; F1.0 için kabul listesi [docs/STATUS.md](docs/STATUS.md) içindedir. Fiziksel modeller yaklaşıktır. Ayrıntılar: [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).

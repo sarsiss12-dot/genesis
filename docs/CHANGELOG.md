@@ -2,7 +2,7 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
-## [Yayınlanmamış] — F1.0
+## [Yayınlanmamış] — F1.0 (aday; dağıtım onay bekliyor)
 
 ### Eklendi
 - F1.0-00: DESIGN_ADDENDUM_01..06 ve F1.0 talimatı main'den dosya olarak alındı (merge yok). 41 GEN kimliği bağımlılıkları ve BEKLİYOR durumuyla MASTER_DESIGN §2.5, ROADMAP ve STATUS'a işlendi. Çakışma çözümleri MASTER_DESIGN §2.7 ve DEC-0012'de. F1.0-00..06 görev blokları eklendi. Kullanıcının F0 saha kanıtı TR-010'a yazıldı. KI-0014..0017 eklendi. Belge testi GEN kapsamasını ve F1.0 durum eşleşmesini denetliyor.
@@ -50,6 +50,13 @@ Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 - Node benchmark'ına doku üretim süreleri eklendi.
 - Yeni testler: 1 birim testi (sprite önbelleği), 4 e2e kontrolü (sprite, otomatik kalite).
 - Ölçüm ve regresyon raporu TR-015; bilinen sorun KI-0020.
+
+### Teslimat (F1.0-06)
+- Temiz `npm ci && npm run build`.
+- `docs/screenshots/F1.0/` altında 11 ekran görüntüsü (emülasyon).
+- STATUS'a eklendi: Render build ayarları, aday dal ve Android kabul listesi.
+- MASTER_DESIGN §9 F1.0 sunumuyla güncellendi (sürüm 0.3); README'deki kontroller güncellendi.
+- Main'e merge yapılmadı; Render canlı sürümü değişmedi.
 
 ## FOUNDATION.0
 

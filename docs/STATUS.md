@@ -1,7 +1,7 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-20
-Aktif paket: **F1.0 — DEVAM EDİYOR** ([F1.0](prompts/F1.0.md)). Önceki paket: **FOUNDATION.0 — KISMEN** (F0-06 ve F0-09 gerçek cihaz kanıtı eksik).
+Aktif paket: **F1.0 — KISMEN** ([F1.0](prompts/F1.0.md)): tüm görevler uygulandı ve test edildi. Gerçek Android kanıtı eksik (F1.0-01) ve emülasyonda bir performans regresyonu açık (F1.0-05, KI-0020). F1.0'da durulmuştur. Önceki paket: **FOUNDATION.0 — KISMEN** (F0-06 ve F0-09 gerçek cihaz kanıtı eksik).
 Dal: `claude/inspiring-archimedes-ote1wf` (F0 uygulaması üzerine; main'e merge yok, force push yok). Render canlı sürümü değiştirilmedi.
 Talimat kaynakları: FOUNDATION.0 (745fd31) · F1.0 ve DESIGN_ADDENDUM_01..06 (main @ 9f233d7; merge edilmeden dosya olarak alındı, DEC-0012)
 
@@ -13,8 +13,45 @@ Talimat kaynakları: FOUNDATION.0 (745fd31) · F1.0 ve DESIGN_ADDENDUM_01..06 (m
 | F1.0-02 | TAMAMLANDI | TR-012: deterministik doku, kenar↔sektör eşleşmesi, gizli veri bağımsızlığı, önbellek/LOD/kalite testleri; 3 zoom ekran görüntüsü (emülasyon) | b0d9c27 |
 | F1.0-03 | TAMAMLANDI | TR-013, DEC-0015 | 19fcd01 |
 | F1.0-04 | TAMAMLANDI | TR-014, DEC-0016 | e17b4ce |
-| F1.0-05 | KISMEN | TR-015, KI-0020 (emülasyonda regresyon; gerçek cihaz yok) | (F1.0-05 commit'i) |
-| F1.0-06 | BEKLİYOR | — | — |
+| F1.0-05 | KISMEN | TR-015, KI-0020 (emülasyonda regresyon; gerçek cihaz yok) | 7b0042f |
+| F1.0-06 | TAMAMLANDI | TR-016; STATUS teslimat ve Android kabul listesi | (F1.0-06 commit'i) |
+
+## F1.0 teslimatı
+- **Aday dal:** `claude/inspiring-archimedes-ote1wf`. Aday commit, bu dalın son commit'idir; F1.0-06 satırına bakın.
+- **Main ve Render:** Main'e merge yapılmadı. Render'daki canlı sürüm (F0) ve onun dalı **değiştirilmedi**; dağıtım kullanıcının açık onayını bekliyor.
+- **Build ayarları (Render static site):**
+  - Build command: `npm ci && npm run build`
+  - Publish directory: `dist`
+  - Node: ≥ 22.12 (`package.json` engines; test edilen sürüm v22.23.5). Gerekirse `NODE_VERSION=22.23.5` ortam değişkeni verilebilir.
+  - Ek ortam değişkeni gerekmez.
+  - SPA yönlendirmesi gerekmez (tek `index.html`).
+- **Build doğrulaması** (TR-016): `npm ci && npm run build` temiz. Çıktı: `dist/index.html`, `assets/index-*.js` (~80 kB, gzip ~29 kB), CSS, manifest, ikonlar, damgalı `sw.js`.
+- **Ekran görüntüleri:** [docs/screenshots/F1.0/](screenshots/F1.0/), 11 adet. Masaüstü ve Pixel 7 **emülasyonu**; gerçek cihaz değil.
+- **Uyumluluk:**
+  - Kayıt v2. v1 kayıtlar otomatik migrate edilir.
+  - Protokol v2; v1 istemcilerle uyumsuz (KI-0019).
+  - Canlı F0 sürümüyle aynı tarayıcıda açılan kayıtlar F1.0'da yüklenir. Tersi desteklenmez: F0, v2 kaydını reddeder.
+
+## F1.0 Android kabul listesi (gerçek cihazda yapılacak; henüz yapılmadı)
+1. **Daireler:** Yatay tarayıcıda gezegen ve yörünge halkaları daire olmalı; URL çubuğu açılıp kapanırken de bozulmamalı (KI-0014). Tam ekranda ve ana ekrana eklenmiş PWA'da tekrarlayın.
+2. **⛶ tam ekran:** Düğme tam ekrana girip çıkmalı. Olmuyorsa "Tam ekran açılamadı" rehberi görünmeli ve oyun çalışmaya devam etmeli. "Ana ekrana ekle" ile kurulan uygulama adres çubuğu olmadan açılmalı (KI-0015).
+3. **HUD:** Düğmeler parmakla rahat basılmalı, çakışmamalı ve ekran dışına taşmamalı. Çentik ve güvenli alan kontrol edilmeli.
+4. **Gezegen görünümü:**
+   - Organik doku görünmeli; dilim ("pizza") görünmemeli.
+   - Seçilen sektör kenarda kısa bir yayla işaretlenmeli.
+   - Meteor çarpmasından sonra krater kalıcı olmalı ve kaydet/yükle sonrası da durmalı.
+5. **Katmanlar:**
+   - Yeraltı, Yörünge ve Kesit düğmeleri çalışmalı.
+   - Kendi sektöründe uzun bas → "Kazı yap" → yuva görünmeli → yeraltı konutu kurulabilmeli.
+   - Başka devletin sektörü "bilinmiyor" görünmeli.
+6. **Kamera:** ⌂, ☉ ve çift dokunuş akıcı bir geçiş yapmalı. Geçiş sırasında sürüklemek geçişi durdurmalı. İki parmakla yakınlaştırma ve uzun basma doğru sektörü bulmalı.
+7. **Performans:**
+   - Performans panelini açın (⚙).
+   - 1×, 2× ve 10× hızda (10×'te ☄ ile çok meteor göndererek) FPS ve kare süresi değerlerinin ekran görüntüsünü alın.
+   - Otomatik kalite düşerse görünen bildirimi not edin.
+   - Yüksek ve Düşük kaliteyi ayrıca karşılaştırın (KI-0020).
+8. **Kayıt:** 💾 kaydet, sayfayı yenile, 📂 yükle; durum aynı kalmalı.
+9. **Kanıt biçimi:** Cihaz modeli, Android ve tarayıcı sürümü, tarih ve her madde için GEÇTİ/KALDI ile ekran görüntüleri. Bu kanıt geldiğinde F1.0-01 ve F1.0-05 yeniden değerlendirilir.
 
 ## F0 saha kanıtı (kullanıcı bildirimi, sınırlı)
 Kullanıcı https://genesis-q1f9.onrender.com adresini gerçek bir Android cihazda, tarayıcıda, yatay konumda ve 2× ile test etti. Üç ekran görüntüsü: tick 1433/1560/1815; 49–60 FPS; çizim 1,36–1,64 ms; tick 0,096–0,101 ms; düşen tick 0. Bu, **kullanıcının bildirdiği sınırlı ekran görüntüsü kanıtıdır**: bağımsız ve sürekli bir benchmark değildir; dokunma, kayıt, meteor, 10× ve ağ kabulünün kanıtı değildir. Bu yüzden F0-06 ve F0-09 **KISMEN** kalır (TR-010). Görüntülerde fark edilen sorunlar: gövdeler ve yörünge halkaları elips (KI-0014), büyük tarayıcı arayüzü (KI-0015), "pizza dilimi" yüzey ve üçgen seçim (F1.0-02/03).
@@ -108,4 +145,7 @@ Uygulama ve kanıt yok. Tanımlar MASTER_DESIGN §2.5'te, eşlemeler ROADMAP'in 
 | GEN-FLEET-02 | BEKLİYOR | GEN-FLEET-01, F5-06 |
 
 ## Sonraki görev
-F1.0-06 (teslimat: npm ci && npm run build, ekran görüntüleri, Android kabul listesi, belgelerin son güncellemesi; Render canlı dalı değişmez, merge yok).
+F1.0'da durulmuştur. Bundan sonraki adımlar kullanıcıya bağlıdır:
+1. Yukarıdaki Android kabul listesi gerçek cihazda yürütülür.
+2. Kullanıcı açıkça onaylarsa aday dal Render'a ayrı bir önizleme olarak dağıtılır.
+3. Önerilen sonraki paketler ROADMAP'te BEKLİYOR durumundadır ve yeni talimat olmadan uygulanmaz: tür editörü ve ekoloji, kaynaklar, astronomi ve sis, gezinme göstergeleri, hızlı seçim, fırlatıcılar, delta-v çok düğümlü planlayıcı, filo lojistiği, hedefe özel koloniler, diplomasi ve savaş.
