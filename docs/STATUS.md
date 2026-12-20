@@ -15,7 +15,7 @@ Talimat commit'i: 745fd31bba7dd5b0c2a6516494ce12fb4547efbd · Kaynak: [FOUNDATIO
 | F0-06 | KISMEN | TR-007: birim testleri ve 21/21 e2e (yalnızca emülasyon); gerçek Android doğrulaması yok | e6e47d0 |
 | F0-07 | TAMAMLANDI | TR-005: tunneling yok, isabet/ıskalama, yerellik, tek seferlik uygulama, kalıcılık, kütle korunumu | 841131e |
 | F0-08 | TAMAMLANDI | TR-006: iki istemci, gecikme/sıra bozulması, ret, izinler, yeniden bağlanma (yalnızca bellek içi ağ) | fd3253b |
-| F0-09 | KISMEN | TR-008: emülasyon ve Node ölçümleri; gerçek Android ölçümü BEKLİYOR | F0-09 commit'i |
+| F0-09 | KISMEN | TR-008: emülasyon ve Node ölçümleri; gerçek Android ölçümü BEKLİYOR | c587175 |
 | F1–F10 | BEKLİYOR | Uygulama yok (REQ-F13: yeni talimat olmadan başlanmaz) | — |
 
 ## FOUNDATION.0 kabul kriterleri (REQ-A)

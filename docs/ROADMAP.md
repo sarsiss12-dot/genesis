@@ -81,7 +81,7 @@ Aktif paket: **FOUNDATION.0 (F0)**. F1–F10 yeni talimat olmadan uygulanmaz (RE
 - Kabul: Kare süresi, FPS ve tick süresi ölçülür; ortam ve iş yüküyle birlikte TEST_REPORT'a yazılır; masaüstü ve mobil emülasyon koşulur; gerçek Android ölçümü yapılmadıysa BEKLİYOR olarak kaydedilir.
 - Kanıt: TR-008. Ölçüm kodu: `src/app/perf.ts` (kayan istatistikler; uygulamada ⏱ paneli), `e2e/perf.e2e.mjs` (5 senaryo), `bench/sim.bench.ts` (Node). Ham sonuçlar: `e2e/results/perf-results.json`, `bench/results.json`.
 - Kalan (bu yüzden KISMEN): Gerçek Android cihaz ölçümü yapılmadı ve **BEKLİYOR** (KI-0001, F10-04). Emülasyonda DPR 2'de düşük FPS ölçüldü (KI-0012). Geniş faz eksikliği büyük sistemlerde tick maliyetini artırıyor (KI-0010).
-- Commit: F0-09 commit'i (SHA, STATUS'ta)
+- Commit: c587175
 
 ---
 
