@@ -328,6 +328,109 @@ Kaynak: [F2.1](prompts/F2.1.md) · İnceleme: [reviews/F2.0](reviews/F2.0.md) ·
 - Kalan: —
 - Commit: rapor commit'i
 
+## F3.0 — Yaşayan nüfus, iş gücü, yerli ekoloji ve sürdürülebilir başlangıç
+
+Kaynak: [F3.0](prompts/F3.0.md) · Öncelik: [ROADMAP_PRIORITY_V2](ROADMAP_PRIORITY_V2.md) paket 3 · Rapor: [reports/F3.0](reports/F3.0.md). `F3.0-xx` paket kimlikleridir; F3-xx ekonomi backlog kimliklerinin yerine geçmez (DEC-0018). Kapsam dışı (backlog'da kalır): tam HUD yenilemesi ve 3D/Babylon denemesi (kullanıcı HUD seçimi bekleniyor), sürükle-bırak omurga editörü, mimari şablonlar, araç tasarımı, araştırma, din, şirketler, savaş/uzay, türlerarası göç.
+
+### F3.0-00 — Başlangıç, kapsam ve izlenebilirlik
+- Bağımlılık: F2.1
+- Eşleme: DEC-0018, DEVELOPMENT_REPORTING
+- Durum: TAMAMLANDI
+- Kabul: Dal/HEAD/rapor doğrulaması; main'deki F3.0 talimatı ve güncellenen tasarım belgeleri merge olmadan dosya olarak alınır; görevler F/GEN/KI kimlikleriyle eşlenir; kapsam dışı işler (HUD yenilemesi, 3D, mimari, araştırma, din, savaş/uzay, göç) backlog'da kalır.
+- Kanıt: main'den dosya olarak alınan prompts/F3.0, DESIGN_BIOSPHERE_VISUALS ve DESIGN_MENU_REFERENCE güncellemeleri, ROADMAP_PRIORITY_V2 yeni bölümleri (dal uzlaştırması korundu), main'deki farklı F2.0 talimatı prompts/F2.0-main.md olarak; görev planı; docs.test
+- Kalan: —
+- Commit: F3.0-00 commit'i
+
+### F3.0-01 — Nüfus defteri, gerçek başlangıç sayısı ve yerel yaşam stokları
+- Bağımlılık: F3.0-00, F2.1-06
+- Eşleme: F2-08, F3-01, GEN-ECO-01, GEN-START-01, KI-0022
+- Durum: BEKLİYOR
+- Kabul: Sektör nüfusu tek doğruluk kaynağı; devlet+gövde başına yerel stok (koloni); seçilen başlangıç nüfusu sessizce azaltılmaz, gezegen kapsamı o gezegenin devletleri arasında bölünür, geçersiz kombinasyon açık uyarı; çalışabilir/bağımlı oran; deterministik kalan dağıtımı; stoklar ışınlanmaz, negatif olmaz.
+- Kanıt: —
+- Kalan: —
+- Commit: —
+
+### F3.0-02 — İş gücü, iş kategorileri ve otomasyon
+- Bağımlılık: F3.0-01
+- Eşleme: F3-12 (işçi kısmı), F6-02 (otomasyon kancası), GEN-START-01, KI-0022
+- Durum: BEKLİYOR
+- Kabul: Bina başına çalışan ihtiyacı ve üretime gerçek etkisi; az sayıda iş kategorisi; otomatik / öncelikli / elle hedef modu yetkili komutla; saatlik, salınımsız, deterministik dağılım; eksik işçi, çözücü yok, habitat uygunsuz, depo dolu nedenleri ayrı.
+- Kanıt: —
+- Kalan: —
+- Commit: —
+
+### F3.0-03 — Sağlık, refah, üreme ve krizler
+- Bağımlılık: F3.0-01, F3.0-02
+- Eşleme: F2-03 (üreme), F2-08, F4-07 (refah), F4-09 (kıtlık krizi), KI-0022
+- Durum: BEKLİYOR
+- Kabul: Sağlık ve refah ayrı neden listesiyle; refahın iş verimi ve nüfus eğilimine gerçek etkisi; yaşam döngüsü profilleri gerçek büyümeye bağlı; besin/konut sınırlı büyüme; etçil/hepçil için seyrek, histerezisli, engellenebilir kıtlık krizi; otçul aşırı hasat uyarısı.
+- Kanıt: —
+- Kalan: —
+- Commit: —
+
+### F3.0-04 — Ekoloji: biyom, flora, fauna ve besin yolları
+- Bağımlılık: F3.0-01
+- Eşleme: F3-07, F4-08, F4-09 (çölleşme), GEN-ECO-05, KI-0023
+- Durum: BEKLİYOR
+- Kabul: Bölgesel biyomlar yerli iklim/zemin/sıvıdan; flora biyokütlesi, kalıcı bozulma ve yavaş iyileşme; bölgesel fauna stoku ve av/balıkçılığın gerçek etkisi; sürdürülebilir/agresif/koruma/restorasyon; besin yolu metabolizma, habitat ve çözücüye göre farklı; çift sayım yok.
+- Kanıt: —
+- Kalan: —
+- Commit: —
+
+### F3.0-05 — Baz/çözücü/habitat: stratejik kimlik
+- Bağımlılık: F3.0-04
+- Eşleme: GEN-BIO-01..04, GEN-WORLD-01, KI-0021
+- Durum: BEKLİYOR
+- Kabul: Merkezi veri tablosu; baz, çözücü, metabolizma ve habitat bağımsız katman; katlanan bonus yok; pregame'de en çok 3 güçlü/3 zayıf etki gerçek veriden; temsili eşlenik başlangıç karşılaştırması.
+- Kanıt: —
+- Kalan: —
+- Commit: —
+
+### F3.0-06 — Yerel hava, çevre ve görsel geri bildirim
+- Bağımlılık: F3.0-04
+- Eşleme: F1-04 (gece/gündüz kısmı), KI-0023, KI-0025
+- Durum: BEKLİYOR
+- Kabul: Seyrek, deterministik bölgesel hava; atmosfersiz dünyada bulut/yağış yok; flora yenilenmesi, iş verimi ve tür toleransına hafif gerçek etki; yağış türün değil gezegenin sıvısı; yakın zoom hava ve flora durumu görseli, LOD; bilgi sızıntısı yok.
+- Kanıt: —
+- Kalan: —
+- Commit: —
+
+### F3.0-07 — YZ'nin ortak araçları ve mobil isimlendirme
+- Bağımlılık: F3.0-02, F3.0-04
+- Eşleme: GEN-AI-01, GEN-WORLD-08, F6-01 (kısmi), KI-0024
+- Durum: BEKLİYOR
+- Kabul: YZ aynı komutlarla iş/hasat/keşif ve sınırlı inşa kararları; seyrek, bütçeli, deterministik; bilinmeyen bilgi ve bedava kaynak yok. Ad alanları yanında klavye açmayan zar; ad sicili, normalizasyon, deterministik çakışma çözümü; eski kayıtta açık uyarı.
+- Kanıt: —
+- Kalan: —
+- Commit: —
+
+### F3.0-08 — Oynanabilir arayüz, kayıt ve bilgi güvenliği
+- Bağımlılık: F3.0-01..07
+- Eşleme: F0-04, F0-08, KI-0016, KI-0019
+- Durum: BEKLİYOR
+- Kabul: Kompakt Nüfus/Yaşam paneli ve sektör ekoloji ayrıntısı; kayıt v6/şema 6/protokol 6, v1–v5 fixture'ları ve toplamı koruyan stok dönüşümü; projeksiyonda yabancı ekoloji/stok gizli; yetkisiz ve bozuk komut testleri.
+- Kanıt: —
+- Kalan: —
+- Commit: —
+
+### F3.0-09 — Performans, test ve kabul
+- Bağımlılık: F3.0-08
+- Eşleme: KI-0020, KI-0001
+- Durum: BEKLİYOR
+- Kabul: F2.1 ve F3.0 aynı iş yükünde 1×, 10× meteor ve 500k/çok bölgeli yakın görünüm; hedefli testler, son kodda bir kez verify + UI e2e; senaryo sayıları; birkaç ekran görüntüsü (640×360 dahil).
+- Kanıt: —
+- Kalan: —
+- Commit: —
+
+### F3.0-10 — Teslimat ve takip
+- Bağımlılık: F3.0-09
+- Eşleme: DEVELOPMENT_REPORTING
+- Durum: BEKLİYOR
+- Kabul: docs/reports/F3.0.md; izleme belgeleri; push; merge/deploy yok; F3.0 sonunda dur, HUD seçimini bekle.
+- Kanıt: —
+- Kalan: —
+- Commit: —
+
 ---
 
 ## GEN — Tasarım ekleri (DESIGN_ADDENDUM_01..14)

@@ -1,7 +1,9 @@
 # GENESIS — STATUS
 
-Tarih: 2026-12-20
-Aktif paket: **F2.1 — KISMEN** ([F2.1](prompts/F2.1.md), rapor [reports/F2.1](reports/F2.1.md)): 11 görevin 6'sı TAMAMLANDI, 5'i KISMEN. Uygulanan ve test edilenler:
+Tarih: 2026-12-21
+Aktif paket: **F3.0 — DEVAM EDİYOR** ([F3.0](prompts/F3.0.md)); görev durumları aşağıdaki tabloda.
+
+Önceki paket: **F2.1 — KISMEN** ([F2.1](prompts/F2.1.md), rapor [reports/F2.1](reports/F2.1.md)): 11 görevin 6'sı TAMAMLANDI, 5'i KISMEN. Uygulanan ve test edilenler:
 - tür modeli v2;
 - tarımsal başlangıç ve besin/yaşam sıvısı döngüsü;
 - keşif ve sis;
@@ -13,6 +15,23 @@ Aktif paket: **F2.1 — KISMEN** ([F2.1](prompts/F2.1.md), rapor [reports/F2.1](
 Eksikler: gerçek Android kanıtı ve kullanıcı görsel değerlendirmesi yok; KI-0020 açık; işçi/iş ataması yok. F2.1'de durulmuştur. Önceki paket: **F2.0 — KISMEN**. Daha önce: **F1.0 — KISMEN**, **FOUNDATION.0 — KISMEN**.
 Dal: `claude/inspiring-archimedes-ote1wf` (F0 uygulaması üzerine; main'e merge yok, force push yok). Render dağıtımı Claude tarafından yapılmadı. [reviews/F2.0](reviews/F2.0.md) kaydına göre canlı Render sürümü F2.0 adayı `5c351ca`'dır (dep-dck0s8qfngtc73fbi2kg, kullanıcı tarafında); bu oturumdan Render erişimi yok, güncel durum doğrulanamadı.
 Talimat kaynakları: FOUNDATION.0 (745fd31) · F1.0 ve DESIGN_ADDENDUM_01..06 (main @ 9f233d7; merge edilmeden dosya olarak alındı, DEC-0012) · F2.0 (kullanıcı mesajı, docs/prompts/F2.0.md) ve DESIGN_ADDENDUM_07..14 (main'den dosya olarak, DEC-0018)
+
+## F3.0 paketi
+Kaynak: [F3.0](prompts/F3.0.md). Görevler ve kabul ölçütleri ROADMAP'in F3.0 bölümünde; ayrıntılı rapor [reports/F3.0](reports/F3.0.md).
+
+| Görev | Durum | Kanıt | Commit |
+|---|---|---|---|
+| F3.0-00 | TAMAMLANDI | belgeler alındı; docs.test | F3.0-00 commit'i |
+| F3.0-01 | BEKLİYOR | — | — |
+| F3.0-02 | BEKLİYOR | — | — |
+| F3.0-03 | BEKLİYOR | — | — |
+| F3.0-04 | BEKLİYOR | — | — |
+| F3.0-05 | BEKLİYOR | — | — |
+| F3.0-06 | BEKLİYOR | — | — |
+| F3.0-07 | BEKLİYOR | — | — |
+| F3.0-08 | BEKLİYOR | — | — |
+| F3.0-09 | BEKLİYOR | — | — |
+| F3.0-10 | BEKLİYOR | — | — |
 
 ## F2.1 paketi
 Kaynak: [F2.1](prompts/F2.1.md). Görevler ve kabul ölçütleri ROADMAP'in F2.1 bölümünde; ayrıntılı rapor [reports/F2.1](reports/F2.1.md).
