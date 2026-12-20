@@ -11,7 +11,7 @@ Kaynak: [F2.0](prompts/F2.0.md). Görev tanımları ve kabul kriterleri ROADMAP'
 | Görev | Durum | Kanıt | Commit |
 |---|---|---|---|
 | F2.0-00 | TAMAMLANDI | 64 GEN kimliği; DEC-0018; docs.test | 56bdc71 |
-| F2.0-01 | TAMAMLANDI | TR-018, DEC-0020; kayıt v3, protokol 3 | (bu commit) |
+| F2.0-01 | TAMAMLANDI | TR-018, DEC-0020; kayıt v3, protokol 3 | d52abc6 |
 | F2.0-02 | KISMEN | TR-017, DEC-0019; çarpma regresyonu azaldı, kalıcı çizim farkı ve gerçek cihaz eksik (KI-0020 açık) | e5c9d4e |
 | F2.0-03 | BEKLİYOR | — | — |
 | F2.0-04 | BEKLİYOR | — | — |

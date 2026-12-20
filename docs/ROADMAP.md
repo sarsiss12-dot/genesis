@@ -165,7 +165,7 @@ Kaynak: [F2.0](prompts/F2.0.md) · Öncelik: [ROADMAP_PRIORITY_V2](ROADMAP_PRIOR
 - Kabul: Gezegen eksen dönüşü tohumdan deterministik olarak saat yönünde veya tersinde; uydu yörünge yönü ayrı kavram; gece/gündüz, sektörler, binalar ve yüzey birimleri dönüşe uyar; aynı tohum + komut günlüğü + kaydet/yükle aynı sonucu verir (iki yön için testli); eski kayıtlar açık migrasyonla mevcut yönü korur; büyük fizik yeniden yazımı yok.
 - Kanıt: TR-018, DEC-0020: `Body.spin` ±1 ayrı tohum akışından (diğer değerler F1.0 ile aynı, hash testli); uydular yörüngeye kilitli +1, yörüngeler ilerleyen (ayrı kavram); `rotationAt` tek kaynak (koordinat, çarpma, bina, birim, gece/gündüz, bulut); iki yön için determinizm, replay ve kaydet/yükle testleri; kayıt v3 migrasyonu gerçek F1.0 (v2) ve F0 (v1) kayıtlarıyla testli; protokol 3; ayrıntı panelinde yön.
 - Kalan: Ters yörüngeli uydular kapsam dışı (DEC-0020).
-- Commit: (bu commit)
+- Commit: d52abc6
 
 ### F2.0-02 — KI-0020 mobil performans regresyonu
 - Bağımlılık: F1.0-05
