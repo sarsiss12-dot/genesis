@@ -1,0 +1,77 @@
+/** Structural validation of a loaded GameState (untrusted save data). */
+import { RESOURCES, BUILDING_TYPES, LAYERS, type GameState } from '../sim/types';
+import { validateConfig } from '../sim/worldgen';
+
+export function validateState(s: unknown): string[] {
+  const e: string[] = [];
+  const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+  const isInt = (v: unknown, min = 0) => Number.isSafeInteger(v) && (v as number) >= min;
+  const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
+  if (!isObj(s)) return ['state is not an object'];
+  const st = s as unknown as GameState;
+  if (st.schema !== 1) e.push(`unsupported state schema ${String(st.schema)}`);
+  if (!isObj(st.config)) e.push('config missing');
+  else e.push(...validateConfig(st.config).map((x) => `config: ${x}`));
+  if (!isInt(st.tick)) e.push('tick must be a non-negative integer');
+  if (!isInt(st.nextId, 1)) e.push('nextId must be a positive integer');
+  if (!Array.isArray(st.rng) || st.rng.length !== 4 || !st.rng.every((x) => isInt(x) && x <= 0xffffffff)) e.push('rng must be four uint32 values');
+  for (const key of ['bodies', 'states', 'units', 'meteors', 'impacts'] as const) {
+    const arr = st[key] as unknown;
+    if (!Array.isArray(arr)) {
+      e.push(`${key} must be an array`);
+      continue;
+    }
+    let prev = 0;
+    for (const item of arr as { id?: unknown }[]) {
+      if (!isObj(item) || !isInt(item.id, 1)) {
+        e.push(`${key}: entry without valid id`);
+        break;
+      }
+      if ((item.id as number) <= prev) e.push(`${key}: ids not strictly increasing at ${String(item.id)}`);
+      if ((item.id as number) >= st.nextId) e.push(`${key}: id ${String(item.id)} >= nextId`);
+      prev = item.id as number;
+    }
+  }
+  if (e.length) return e;
+  const resOk = (m: unknown, where: string) => {
+    if (!isObj(m)) return e.push(`${where}: not a resource map`);
+    for (const [k, v] of Object.entries(m)) {
+      if (!RESOURCES.includes(k as never)) e.push(`${where}: unknown resource ${k}`);
+      if (!isInt(v)) e.push(`${where}: ${k} must be a non-negative integer`);
+    }
+  };
+  const bodyIds = new Set(st.bodies.map((b) => b.id));
+  const stateIds = new Set(st.states.map((x) => x.id));
+  if (!bodyIds.has(st.homeBodyId)) e.push('homeBodyId does not reference a body');
+  for (const b of st.bodies) {
+    if (!isNum(b.radiusKm) || b.radiusKm <= 0) e.push(`body ${b.id}: bad radius`);
+    if (b.orbit && b.orbit.parentId !== null && !(b.orbit.parentId < b.id && bodyIds.has(b.orbit.parentId))) e.push(`body ${b.id}: parent must precede child`);
+    if (!Array.isArray(b.sectors) || !Array.isArray(b.craters)) {
+      e.push(`body ${b.id}: sectors/craters missing`);
+      continue;
+    }
+    b.sectors.forEach((sec, i) => {
+      const w = `body ${b.id} sector ${i}`;
+      if (sec.index !== i) e.push(`${w}: index mismatch`);
+      if (!isInt(sec.population)) e.push(`${w}: population must be a non-negative integer`);
+      if (!isInt(sec.damage) || sec.damage > 1000) e.push(`${w}: damage out of range`);
+      if (sec.owner !== null && !stateIds.has(sec.owner)) e.push(`${w}: unknown owner ${sec.owner}`);
+      if (!Number.isSafeInteger(sec.elevationM)) e.push(`${w}: elevation must be an integer`);
+      for (const [k, v] of Object.entries(sec.buildings ?? {})) if (!BUILDING_TYPES.includes(k as never) || !isInt(v)) e.push(`${w}: bad building entry ${k}`);
+      resOk(sec.surface, `${w} surface`);
+      resOk(sec.underground, `${w} underground`);
+    });
+  }
+  for (const x of st.states) resOk(x.stock, `state ${x.id} stock`);
+  for (const u of st.units) {
+    if (!stateIds.has(u.owner)) e.push(`unit ${u.id}: unknown owner`);
+    if (!bodyIds.has(u.bodyId)) e.push(`unit ${u.id}: unknown body`);
+    if (!LAYERS.includes(u.layer)) e.push(`unit ${u.id}: unknown layer`);
+    if (!isNum(u.angle) || u.angle < 0 || u.angle >= 1) e.push(`unit ${u.id}: angle must be in [0,1)`);
+  }
+  for (const m of st.meteors) {
+    if (![m.x, m.y, m.vx, m.vy, m.radiusM].every(isNum) || !isInt(m.massT, 1)) e.push(`meteor ${m.id}: bad numbers`);
+    resOk(m.composition, `meteor ${m.id} composition`);
+  }
+  return e;
+}

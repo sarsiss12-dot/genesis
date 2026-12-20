@@ -33,15 +33,15 @@ Aktif paket: **FOUNDATION.0 (F0)**. F1–F10 yeni talimat olmadan uygulanmaz (RE
 - Kabul: Kararlı ID'ler; sabit tick; komut doğrulaması (geçersiz komut durumu değiştirmez); deterministik RNG; kanonik serileştirme ve hash; simülasyonda yasaklı API'ler lint ile engellenir; nüfus yapılandırması 3.000–500.000 aralığında doğrulanır; aynı tohum ve günlük aynı hash'i verir; duraklatma/hız sonucu değiştirmez.
 - Kanıt: TR-002. `tests/worldgen.test.ts` (aynı tohumda aynı hash; 2999/3000/500000/500001 sınırları; iki kapsamda (devlet/gezegen) nüfusun tam dağılımı; 1/2/3 yıldız; benzersiz ve sıralı ID'ler; tarımsal başlangıç), `tests/commands.test.ts` (17 geçersiz veya yetkisiz komut gerekçeyle reddedildi, durum değişmedi; inşa ve çıkarım; okyanusta takılan birim için açık gerekçe; ESLint API'siyle `Math.sin`, `Math.random` ve `Date.now` yasağı doğrulandı), `tests/replay.test.ts` (1500 tick, rastgele komutlarla replay hash eşitliği; JSON gidiş-dönüşü), `tests/clock.test.ts` (farklı kare hızı/duraklatma/hız planlarında aynı tick'te aynı hash).
 - Kalan: Motorlar arası (JSC/SpiderMonkey) hash eşitliği doğrulanmadı (KI-0004). Bulunan ve düzeltilen hata: `null` zarf tick'i çökertiyordu.
-- Commit: F0-03 commit'i (SHA, STATUS'ta)
+- Commit: 6ea43ef
 
 ### F0-04 — Sürümlü kayıtlar ve migrasyonlar
 - Bağımlılık: F0-03
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
 - Kabul: Kayıt → yükleme gidiş-dönüşü hash'i korur; kaydet/yükle ile devam etmek kesintisiz çalıştırmaya eşittir; replay hash testi geçer; migrasyon zinciri test edilir; gelecek sürüm, bilinmeyen biçim ve bozuk veri reddedilir.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: TR-003, `tests/save.test.ts`. Kayıt kanonik JSON olarak yazılıyor ve SHA-256 bütünlük hash'i taşıyor; `src/persist/validate.ts` yapısal doğrulama yapıyor.
+- Kalan: Gerçek eski sürüm kaydı yok; migrasyon zinciri sentetik test migrasyonlarıyla doğrulandı (DEC-0009). Krater ve birikinti kalıcılığı F0-07 testlerinde doğrulanacak. Tarayıcı localStorage yuvaları F0-06'da UI'a bağlanacak.
+- Commit: F0-04 commit'i (SHA, STATUS'ta)
 
 ### F0-05 — 2B yörünge/sektör koordinat modeli
 - Bağımlılık: F0-03

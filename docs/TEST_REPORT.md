@@ -20,6 +20,11 @@ Kural: Yalnızca gerçekten koşulmuş testler ve gerçekten ölçülmüş değe
 
 ### TR-002 · 2026-12-20 · F0-03 · GEÇTİ
 - Komut: `npm run verify`
-- Sonuç: 8 test dosyası / 39 test geçti. Yeni testler: `worldgen` (8), `commands` (6, ESLint kural testi dahil), `replay` (4), `clock` (4).
+- Sonuç: 7 test dosyası / 39 test geçti. Yeni testler: `worldgen` (8), `commands` (6, ESLint kural testi dahil), `replay` (4), `clock` (4).
 - Bulunan hata: geçersiz (`null`) komut zarfı `step()` fonksiyonunu çökertiyordu; düzeltildi. Saat ilk sürümde kayan noktalı biriktirme yüzünden 1 saniyede 9 tick üretiyordu; tamsayı mikrosaniye muhasebesine geçildi.
 - Ortam: Node v22.23.5 (V8). Diğer JS motorları: KOŞULMADI (KI-0004).
+
+### TR-003 · 2026-12-20 · F0-04 · GEÇTİ
+- Komut: `npm run verify`
+- Sonuç: 8 test dosyası / 44 test geçti. Yeni `tests/save.test.ts` (5): gidiş-dönüşte hash ve günlük korunuyor ve kayıt bayt düzeyinde aynı; 1234. tick'te kaydedip yükledikten sonra 3000. tick'e kadar devam etmek kesintisiz çalıştırmayla aynı hash'i veriyor; kayıtlı günlüğün replay'i aynı hash'i veriyor; bozuk JSON, yabancı biçim, gelecek sürüm, sürüm 0, değiştirilmiş durum (hash uyuşmazlığı) ve yapısal olarak geçersiz durumlar (negatif nüfus, sırasız ID'ler) reddediliyor; sentetik v1→v2→v3 migrasyon zinciri doğru sırada uygulanıyor, eksik halka hata veriyor.
+- Not: Bu koşuda meteorlar `spawnMeteor` ile ekleniyor, ancak çarpışma henüz yok (F0-07). Çarpma ve kraterli devam testi F0-07'de tekrarlanacak.
