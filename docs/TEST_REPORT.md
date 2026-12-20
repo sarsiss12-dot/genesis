@@ -289,3 +289,35 @@ Benchmark'a ilişkin notlar:
 - Son build üzerinde `node e2e/run.mjs ui` → **72/72 PASS**. `npm run verify` → 126/126.
 - 11 ekran görüntüsü `docs/screenshots/F1.0/` altında (JPEG, mobil olanlar yarı çözünürlükte); kaynakları `e2e/results/*.png`.
 - Render'a dağıtım yapılmadı (canlı sürüm değişmedi). Gerçek Android kabulü STATUS'taki listeyle yapılacak.
+
+### TR-017 · 2026-12-20 · F2.0-02 (KI-0020) · ÖLÇÜLDÜ (Node + emülasyon; gerçek cihaz yok)
+Ortam: TR-015 ile aynı konteyner ve Chromium (yazılım rasterı). Pixel 7 yatay **emülasyonu**, CPU 4× yavaşlatılmış, grafik "yüksek"e sabit. Gerçek Android ölçümü yok.
+
+**Yöntem:** `e2e/ab.mjs`. F0 build'i, F1.0 build'i (4478828) ve aday build sırayla ve dönüşümlü ölçüldü (3 tekrar). Ölçüm penceresi saniyeyle değil, simülasyon tick'iyle tanımlandı. Aynı tohum ve hızla her build aynı tick'leri, dolayısıyla **aynı çarpmaları** simüle eder: pencerede her koşuda 60 çarpma vardı. Ham veri `e2e/results/ab-ki0020.json`.
+
+**Darboğaz (ölçüm):** F1.0'da 10× meteor penceresinde doku üretimi 12 saniyenin 4,5–5,6 saniyesini aldı. JS çizim süresi ise ortalama ~4 ms'de kaldı. Kodda iki neden doğrulandı:
+1. Her çarpma, gövdenin tüm LOD dokularını ve bulut katmanını baştan üretiyordu. Bulutlar çarpmadan hiç etkilenmediği halde.
+2. Üretim adımları 16k piksellikti. CPU 4×'te bir adım ~60 ms sürdüğü için 4 ms'lik kare bütçesi her karede aşılıyordu.
+
+**Sonuçlar (medyan, 3 tekrar; aynı iş yükü):**
+
+| Senaryo | Build | FPS (3 koşu) | Medyan FPS | Kare p95 | Penceredeki doku üretimi |
+|---|---|---|---|---|---|
+| 10× hız, 200 meteor/gün, tick 300–1500 (60 çarpma) | F0 | 28,6 / 23,6 / 20,0 | **23,6** | 67 ms | yok (düz çizim) |
+| | F1.0 | 9,1 / 10,4 / 12,2 | **10,4** | 150 ms | 4855 ms |
+| | Aday | 18,6 / 16,3 / 21,5 | **18,6** | 83 ms | 1280 ms |
+| 1× hız, tick 60–160 (çarpma yok) | F0 | 27,5 / 22,0 / 28,4 | **27,5** | 50 ms | — |
+| | F1.0 | 19,5 / 23,4 / 20,7 | **20,7** | 67 ms | ~0 |
+| | Aday | 19,3 / 20,5 / 21,1 | **20,5** | 67 ms | ~0,7 s (ilk 1024 px doku hâlâ üretiliyor) |
+
+**Yorum:**
+- Yoğun çarpma altında aday, F1.0'ın FPS'ini yaklaşık 1,8 katına çıkarıyor ve kare p95'ini 150 ms'den 83 ms'ye indiriyor. F0'ın 23,6 FPS'ine hâlâ ulaşmıyor.
+- Çarpmasız durumda aday F1.0 ile aynı. Kalan fark, döndürülmüş dokunun yazılım rasterındaki çizim maliyeti; bu değişiklik onu ele almadı.
+- İnce dilimleme nedeniyle ilk 1024 px doku yavaş CPU'da daha geç tamamlanıyor. Bu sürede küçük LOD görünür kalıyor (önceki davranış).
+
+**Doğruluk (Node, `tests/terrain.test.ts`):**
+- Gerçek meteor çarpmaları (20×200 tick, 6 gövde, 64/128 px): yamalanmış her doku, aynı modelin tam üretimiyle **piksel piksel aynı**.
+- Tek bir çarpma (krater, hasar ve yükseklik değişimi), 1024 px dokunun %15'inden azını yeniden çiziyor. Bulut ve tam doku üretimi olmuyor; sonuç tam üretimle aynı.
+- Kıyı değişimi (sektör deniz seviyesinin altına iniyor) tam üretime düşüyor ve sonuç doğru.
+- Dilimleme: bir karede ilerleme en fazla birkaç 1k piksellik adımla sınırlı.
+- F1.0'dan kalan bir hata düzeltildi: hasarı tavanda (1000) olan bir sektörde yalnızca yükseklik değiştiğinde model yenilenmiyordu. Artık yenileniyor.

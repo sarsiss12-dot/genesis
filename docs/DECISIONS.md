@@ -148,3 +148,22 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Karar 3: İyileştirmeler yeni kimlik açmaz.** Ek 13 ve 14'teki GEN-START-01, GEN-SPACE-01/09/10 ve GEN-TECH-01 iyileştirmeleri mevcut kimliklerin kabulüne eklenir.
 - **Karar 4: Kimlik ad alanı.** `F2.0-00..08` paket görevleridir; F2 faz backlog kimliklerinden (`F2-xx`) ayrıdır. ROADMAP_PRIORITY_V2'deki paket numaraları (0–13) görev kimliği değildir, planlama etiketidir.
 - **Karar 5: F1.0 doğrulaması.** Koddaki kayıt sürümü 2, durum şeması 2 ve protokol 2, DEC-0015 ile uyuşuyor. KI-0020 kodda doğrulandı: `terrain.ts` modeli çarpma başına tümüyle yeniden üretiliyor.
+
+## DEC-0019 · 2026-12-20 · KABUL — Çarpma sonrası yerel doku yaması ve ince dilimleme (KI-0020)
+- **Bağlam:** TR-017 ölçümü, F1.0'da yoğun çarpma altındaki yavaşlamanın nedenini gösterdi. Her çarpma tüm dokuları ve bulutları baştan üretiyordu; üretim adımları da kare bütçesini aşıyordu.
+- **Karar 1: Kirli bölge.** `dirtyRegions(eski, yeni)` iki terrain modeli arasında farklı olabilecek pikselleri kapsayan dikdörtgenleri verir:
+  - krater: 1,35 r çevresi;
+  - sektör hasarı: sektör dilimi, yarıçap ≥ 0,79;
+  - sektör yüksekliği: kıyı pertürbasyonu payıyla genişletilmiş dilim, yarıçap ≥ 0,49 (iç kısımda yükseklik etkisizdir).
+
+  Tür, palet, kıyı (kara/deniz), buz veya gaz/yıldız değişirse sonuç `null` olur ve doku tam üretilir. Alan dokunun %50'sini aşarsa da tam üretilir.
+- **Karar 2: Yama.** Dokunun pikselleri ve modeli önbellekte tutulur. Yama, eski piksellerin kopyası üzerinde yalnızca dikdörtgenleri yeniden rasterleştirir ve tuvale `putImageData` kirli dikdörtgeniyle yüklenir. Yeni bir çarpma yama bitmeden gelirse, fark son tamamlanmış modele göre yeniden hesaplanır.
+- **Karar 3: Bulutlar** ayrı imzaya (`cloudSignature`) sahiptir ve çarpmayla yenilenmez.
+- **Karar 4: Dilimleme.** Üretim ~1024 piksellik adımlarla yapılır (önceden 16k). Böylece kare bütçesi (yüksek kalitede 4 ms) yavaş CPU'da da en fazla bir küçük adım aşılır.
+- **Doğruluk:** Yamanın tam üretimle piksel piksel aynı olduğu gerçek çarpmalarla test edildi (TR-017).
+- **Bedel:**
+  - Dokular için piksel kopyası tutulur: bellek yaklaşık iki katına çıkar (1024 px doku başına 4 MB). `MAX_PIXELS` sınırı tuvaller için geçerli kalır.
+  - İlk büyük doku yavaş CPU'da daha geç tamamlanır; bu sürede küçük LOD gösterilir.
+- **Reddedilen:**
+  - Çarpmada yalnızca küçük LOD'u yenilemek: büyük doku bayat kalırdı.
+  - Çarpmaları biriktirip toplu üretmek: kraterler gecikmeli görünürdü.

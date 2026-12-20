@@ -64,6 +64,11 @@ export interface TerrainModel {
   palette: Palette;
   /** Changes whenever any input that affects the picture changes. */
   signature: string;
+  /**
+   * Changes only when an input of the cloud layer changes (seed, kind,
+   * liquid). Impacts do not change it, so clouds are not regenerated (KI-0020).
+   */
+  cloudSignature: string;
 }
 
 export interface Palette {
@@ -241,7 +246,23 @@ export function terrainModel(body: Body, worldSeed: string, distAu: number, inha
   let sig = `${kind}|${n}|${body.seaLevelM}|${iceCap.toFixed(3)}`;
   for (let i = 0; i < body.sectors.length; i++) sig += `,${body.sectors[i]!.elevationM}:${body.sectors[i]!.damage}`;
   for (const c of body.craters) sig += `|c${c.id}`;
-  return { kind, bodyId: body.id, seed, n, land, rel, landPrefix, damage, craters, decoCraters, hasLiquid, iceCap, palette, signature: `${seed}:${hashString(sig)}` };
+  return {
+    kind,
+    bodyId: body.id,
+    seed,
+    n,
+    land,
+    rel,
+    landPrefix,
+    damage,
+    craters,
+    decoCraters,
+    hasLiquid,
+    iceCap,
+    palette,
+    signature: `${seed}:${hashString(sig)}`,
+    cloudSignature: `${seed}:${kind}:${hasLiquid ? 1 : 0}`,
+  };
 }
 
 /** Neutral grey to warm-grey regolith (no green/blue tints). */
@@ -430,14 +451,15 @@ export function sampleTerrain(m: TerrainModel, x: number, y: number): Sample {
 }
 
 /**
- * Rasterize rows [y0, y1) of a size x size RGBA image of the disk (transparent
- * outside, 1 px anti-aliased edge). Row-chunked so callers can time-slice.
+ * Rasterize rows [y0, y1) (and columns [x0, x1)) of a size x size RGBA image
+ * of the disk (transparent outside, 1 px anti-aliased edge). Chunked so
+ * callers can time-slice and patch a dirty rectangle (KI-0020).
  */
-export function rasterize(m: TerrainModel, size: number, y0: number, y1: number, out: Uint8ClampedArray): void {
+export function rasterize(m: TerrainModel, size: number, y0: number, y1: number, out: Uint8ClampedArray, x0 = 0, x1 = size): void {
   const half = size / 2;
   for (let py = y0; py < y1; py++) {
     const y = (py + 0.5 - half) / half;
-    for (let px = 0; px < size; px++) {
+    for (let px = x0; px < x1; px++) {
       const x = (px + 0.5 - half) / half;
       const o = (py * size + px) * 4;
       const rho = Math.sqrt(x * x + y * y);
@@ -462,9 +484,9 @@ export function cloudAlpha(m: TerrainModel, x: number, y: number): number {
   return Math.round(255 * 0.85 * smooth(0.52, 0.7, v));
 }
 
-export function rasterizeClouds(m: TerrainModel, size: number, out: Uint8ClampedArray): void {
+export function rasterizeClouds(m: TerrainModel, size: number, out: Uint8ClampedArray, y0 = 0, y1 = size): void {
   const half = size / 2;
-  for (let py = 0; py < size; py++) {
+  for (let py = y0; py < y1; py++) {
     const y = (py + 0.5 - half) / half;
     for (let px = 0; px < size; px++) {
       const x = (px + 0.5 - half) / half;
@@ -476,6 +498,88 @@ export function rasterizeClouds(m: TerrainModel, size: number, out: Uint8Clamped
       out[o + 3] = rho > 1 ? 0 : cloudAlpha(m, x, y);
     }
   }
+}
+
+/** Axis-aligned rectangle in disk coordinates ([-1, 1] on both axes). */
+export interface DiskRect {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+/**
+ * Largest coastline perturbation, in sectors, at disk radius >= 0.5 (see
+ * `jitter` in sampleTerrain: RIM_JITTER + 2.2 * (RIM_BAND - 0.5)), plus a
+ * margin. Inside radius 0.5 the sector elevations have no influence.
+ */
+const MAX_PERT = RIM_JITTER + 2.2 * (RIM_BAND - 0.5) + 0.02;
+
+/** Bounding box of the annular wedge between `rhoMin` and the rim, angles in sectors [s0, s1]. */
+function wedgeRect(n: number, s0: number, s1: number, rhoMin: number): DiskRect | null {
+  if (s1 - s0 >= n / 2) return null;
+  const a0 = s0 / n;
+  const a1 = s1 / n;
+  const pts: number[] = [];
+  const add = (turns: number, rho: number) => pts.push(rho * Math.cos(turns * TAU), rho * Math.sin(turns * TAU));
+  const outer = 1.02;
+  add(a0, rhoMin);
+  add(a1, rhoMin);
+  add(a0, outer);
+  add(a1, outer);
+  for (let q = Math.ceil(a0 * 4); q <= Math.floor(a1 * 4); q++) add(q / 4, outer);
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  for (let k = 0; k < pts.length; k += 2) {
+    x0 = Math.min(x0, pts[k]!);
+    x1 = Math.max(x1, pts[k]!);
+    y0 = Math.min(y0, pts[k + 1]!);
+    y1 = Math.max(y1, pts[k + 1]!);
+  }
+  return { x0, y0, x1, y1 };
+}
+
+/**
+ * Regions of the picture that can differ between two terrain models of the
+ * same body, or null when the change is not local (different kind, palette,
+ * coastline or ice) and the texture must be regenerated entirely. Used to
+ * patch textures after impacts (craters, sector damage, sector elevation)
+ * instead of regenerating them (KI-0020). The result is conservative: every
+ * pixel outside the rectangles is identical for both models (tested).
+ */
+export function dirtyRegions(a: TerrainModel, b: TerrainModel): DiskRect[] | null {
+  if (a.kind !== b.kind || a.seed !== b.seed || a.n !== b.n || a.hasLiquid !== b.hasLiquid || a.iceCap !== b.iceCap) return null;
+  if (a.kind === 'gas' || a.kind === 'star') return a.signature === b.signature ? [] : null;
+  if (JSON.stringify(a.palette) !== JSON.stringify(b.palette)) return null;
+  const n = a.n;
+  for (let i = 0; i < n; i++) if (a.land[i] !== b.land[i]) return null;
+  const rects: DiskRect[] = [];
+  const key = (c: TerrainModel['craters'][number]) => `${c.x},${c.y},${c.r},${c.depth}`;
+  const ka = new Map<string, number>();
+  for (const c of a.craters) ka.set(key(c), (ka.get(key(c)) ?? 0) + 1);
+  const kb = new Map<string, number>();
+  for (const c of b.craters) kb.set(key(c), (kb.get(key(c)) ?? 0) + 1);
+  const changed = (c: TerrainModel['craters'][number], mine: Map<string, number>, other: Map<string, number>) => (mine.get(key(c)) ?? 0) !== (other.get(key(c)) ?? 0);
+  for (const c of [...a.craters.filter((c) => changed(c, ka, kb)), ...b.craters.filter((c) => changed(c, kb, ka))]) {
+    const h = 1.35 * c.r + 0.01;
+    rects.push({ x0: c.x - h, y0: c.y - h, x1: c.x + h, y1: c.y + h });
+  }
+  for (let i = 0; i < n; i++) {
+    if (a.damage[i] !== b.damage[i]) {
+      const r = wedgeRect(n, i - 0.01, i + 1.01, 0.79);
+      if (!r) return null;
+      rects.push(r);
+    }
+    if (a.rel[i] !== b.rel[i]) {
+      // relAt(s) reads sectors floor(s - 0.5) and the next one.
+      const r = wedgeRect(n, i - 0.5 - MAX_PERT, i + 1.5 + MAX_PERT, 0.49);
+      if (!r) return null;
+      rects.push(r);
+    }
+  }
+  return rects;
 }
 
 export function hasClouds(m: TerrainModel): boolean {

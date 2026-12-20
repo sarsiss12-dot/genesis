@@ -4,6 +4,14 @@ Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
 ## [Yayınlanmamış] — F2.0 (geliştiriliyor)
 
+### Değişti
+- F2.0-02 (KI-0020): Bir çarpma artık gezegen dokusunu baştan üretmiyor, yalnızca etkilenen bölgeyi yamalıyor. Sonuç tam üretimle piksel piksel aynı (testli). Bulutlar çarpmayla yenilenmiyor. Doku üretimi küçük adımlara bölündü, kare bütçesi yavaş CPU'da da korunuyor.
+  - Emülasyonda (CPU 4×, aynı 60 çarpma) 10,4'ten 18,6 FPS'e çıkıldı; F0 23,6 FPS.
+  - Çarpmasız çizim maliyeti değişmedi; KI-0020 açık kalıyor (TR-017, DEC-0019).
+
+### Düzeltildi
+- Hasarı tavandaki bir sektörde yalnızca yükseklik değiştiğinde gezegen dokusu yenilenmiyordu (F1.0'dan kalma).
+
 ### Eklendi
 - F2.0-00: DESIGN_ADDENDUM_07..14, DESIGN_DISCIPLINARY_RESEARCH, DESIGN_NONLINEAR_PROGRESSION ve ROADMAP_PRIORITY_V2 main'den dosya olarak alındı (merge yok; main'deki eski STATUS alınmadı). 23 yeni GEN kimliği MASTER_DESIGN §2.5, ROADMAP ve STATUS'a işlendi (toplam 64). Paket talimatı docs/prompts/F2.0.md olarak kaydedildi. F2.0-00..08 görev blokları ve DEC-0018 eklendi. ROADMAP_PRIORITY_V2'ye dal uzlaştırması eklendi.
 

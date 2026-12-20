@@ -60,16 +60,12 @@ F1.0-03 prototipi kazı, yuva, doluluk ve çarpmada çökme davranışını sim�
 ## KI-0019 · AÇIK · Düşük — Protokol v2, v1 istemcilerle uyumsuz
 Yeraltı alanları ve bilgi sınırı nedeniyle `PROTOCOL_VERSION` 2'ye çıktı. Eski istemci sürüm denetiminde reddedilir. Canlı Render sürümü (F0) değiştirilmedi, bu yüzden aynı anda yalnızca bir sürüm kullanılmalı.
 
-## KI-0020 · AÇIK · Orta — Organik dokular yavaş CPU/yazılım rasterında F0'dan yavaş
-- **Ölçüm** (TR-015): CPU'su 4× yavaşlatılmış Pixel 7 emülasyonunda yüksek kalite ~14 FPS veriyor; F0'da ~21 FPS idi. Düşük kalitede ~19–23 FPS.
-- **Ağır yük:** 10× hız ve yoğun meteor altında her çarpma dokuyu yeniden üretir; kare p95 değeri 183 ms'ye çıkıyor.
-- **Neden:** Döndürülmüş doku ve bulut çizimi yazılım rasterında pahalı.
-- **Azaltma:**
-  - Otomatik kalite bir kez düşük kaliteye geçer.
-  - Aydınlatma sprite'ı kullanılıyor (DEC-0017).
-  - DPR sınırı ⚙'dan seçilebilir.
-- **Açık noktalar:**
-  - Gerçek Android cihazda (GPU tuvali) ölçülmedi.
-  - Çarpma başına doku yenilemesi yerel bir yama ile yapılmıyor; tüm doku yeniden üretiliyor.
-  - Bunlar F1.0 sonrasında ölçülecek.
-
+## KI-0020 · AÇIK (çarpma kısmı azaltıldı, F2.0-02) · Orta — Organik dokular yavaş CPU/yazılım rasterında F0'dan yavaş
+- **Ölçüm (TR-015, TR-017; emülasyon, CPU 4×, yüksek kalite):**
+  - Çarpmasız 1×: F0 27,5 FPS, F1.0 20,7, F2.0 adayı 20,5.
+  - 10× hız ve yoğun meteor (aynı 60 çarpma): F0 23,6 FPS, F1.0 10,4, aday **18,6**. Kare p95: F1.0 150 ms, aday 83 ms.
+- **Çözülen kısım (F2.0-02, DEC-0019):** Çarpma artık dokuyu baştan üretmiyor, yalnızca kirli dikdörtgeni yamalıyor (piksel olarak tam üretimle aynı, testli). Bulutlar çarpmayla yenilenmiyor. Üretim ~1k piksellik adımlara bölündüğü için kare bütçesi yavaş CPU'da da korunuyor.
+- **Açık kalan kısım:**
+  - Çarpmasız çizimde döndürülmüş doku ve bulut blit'i yazılım rasterında F0'dan ~%25 yavaş. Otomatik kalite bunu düşük kaliteye geçerek azaltıyor (DEC-0017); kodla çözülmedi.
+  - Yoğun çarpmada aday hâlâ F0'ın altında (18,6'ya karşı 23,6 FPS).
+  - Gerçek Android cihazda (GPU tuvali) ölçüm yok (KI-0001).
