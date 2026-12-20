@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Camera } from '../src/app/camera';
+import { angleDelta, applyLock, Camera, dragZone, makeLock, rotateLock, stableAngleRadius } from '../src/app/camera';
 import { GestureTracker, LONG_PRESS_MS, type GestureAction } from '../src/app/gestures';
 import { render } from '../src/app/render';
 import { pick } from '../src/app/pick';
@@ -74,8 +74,9 @@ describe('gestures', () => {
     g.move(1, { x: 140, y: 120 }, 30);
     g.update(2000);
     g.up(1, 2000);
-    expect(out.map((a) => a.type)).toEqual(['pan', 'pan']);
-    expect(out[1]).toEqual({ type: 'pan', dx: 10, dy: 10 });
+    expect(out.map((a) => a.type)).toEqual(['dragStart', 'pan', 'pan']);
+    expect(out[0]).toEqual({ type: 'dragStart', start: { x: 100, y: 100 } });
+    expect(out[2]).toEqual({ type: 'pan', dx: 10, dy: 10, at: { x: 140, y: 120 } });
   });
 
   it('two-finger pinch emits zoom factor and centre', () => {
@@ -162,5 +163,79 @@ describe('presentation never affects the simulation (camera/render independence)
     cam.focus(vis, 200 / vis.r);
     const p = pick(s, cam, layout, { x: 500 + 150, y: 300 });
     expect(p).toMatchObject({ kind: 'sector', bodyId: s.homeBodyId });
+  });
+});
+
+describe('F2.1-04 body-relative follow lock', () => {
+  const TAU = Math.PI * 2;
+  /** World position of a body-frame surface point (angle in turns, fraction of the radius). */
+  const surf = (v: { x: number; y: number; r: number; rotation: number }, turns: number, f = 1) => {
+    const a = (turns + v.rotation) * TAU;
+    return { x: v.x + v.r * f * Math.cos(a), y: v.y + v.r * f * Math.sin(a) };
+  };
+  const world = createWorld(testConfig({ seed: 'lock' }));
+  const moon = world.bodies.find((b) => b.kind === 'moon');
+  it('test world has a moon', () => expect(moon).toBeDefined());
+
+  for (const spin of [1, -1] as const) {
+    for (const speed of [1, 5, 10]) {
+      it(`keeps the followed surface still on screen (spin ${spin}, ${speed}x, planet and moon)`, () => {
+        const s = structuredClone(world);
+        for (const b of s.bodies) b.spin = spin;
+        const ids = [s.homeBodyId, ...(moon ? [moon.id] : [])];
+        for (const id of ids) {
+          const cam = new Camera();
+          cam.resize(1000, 600);
+          const v0 = layoutSystem(s, 100).get(id)!;
+          cam.focus(surf(v0, 0.2, 0.9), 300 / v0.r);
+          cam.rot = 0.3;
+          const before = JSON.stringify({ cx: cam.cx, cy: cam.cy, rot: cam.rot });
+          const lock = makeLock(cam, id, v0);
+          applyLock(cam, lock, v0);
+          const after = { cx: cam.cx, cy: cam.cy, rot: cam.rot };
+          // Locking causes no jump.
+          const b0 = JSON.parse(before) as typeof after;
+          expect(Math.abs(after.cx - b0.cx) + Math.abs(after.cy - b0.cy) + Math.abs(after.rot - b0.rot)).toBeLessThan(1e-9);
+          const p0 = cam.worldToScreen(surf(v0, 0.2, 1));
+          const c0 = cam.worldToScreen(v0);
+          // At 60 FPS: 10 ticks/s per speed step -> speed/6 ticks per frame, 600 frames.
+          for (let f = 1; f <= 600; f++) {
+            const v = layoutSystem(s, 100 + (f * speed) / 6).get(id)!;
+            applyLock(cam, lock, v);
+            if (f % 100 !== 0) continue;
+            const p = cam.worldToScreen(surf(v, 0.2, 1));
+            const c = cam.worldToScreen(v);
+            expect(Math.hypot(p.x - p0.x, p.y - p0.y)).toBeLessThan(1e-6);
+            expect(Math.hypot(c.x - c0.x, c.y - c0.y)).toBeLessThan(1e-6);
+          }
+        }
+      });
+    }
+  }
+
+  it('near-zone rotation turns the surface around a fixed body centre; zones and stable radius', () => {
+    const s = structuredClone(world);
+    const cam = new Camera();
+    cam.resize(1000, 600);
+    const v = layoutSystem(s, 50).get(s.homeBodyId)!;
+    cam.focus(v, 200 / v.r);
+    const lock = makeLock(cam, v.id, v);
+    const c0 = cam.worldToScreen(v);
+    const p0 = cam.worldToScreen(surf(v, 0, 1));
+    rotateLock(lock, 0.5);
+    applyLock(cam, lock, v);
+    const c1 = cam.worldToScreen(v);
+    const p1 = cam.worldToScreen(surf(v, 0, 1));
+    expect(Math.hypot(c1.x - c0.x, c1.y - c0.y)).toBeLessThan(1e-6);
+    expect(angleDelta(Math.atan2(p0.y - c0.y, p0.x - c0.x), Math.atan2(p1.y - c1.y, p1.x - c1.x))).toBeCloseTo(0.5, 9);
+    // Zone classification by on-screen distance relative to on-screen radius.
+    const ctr = { x: 500, y: 300 };
+    expect(dragZone({ x: 500 + 200, y: 300 }, ctr, 200)).toBe('near');
+    expect(dragZone({ x: 500 + 250, y: 300 }, ctr, 200)).toBe('near');
+    expect(dragZone({ x: 500 + 260, y: 300 }, ctr, 200)).toBe('far');
+    expect(dragZone({ x: 500 + 30, y: 300 }, ctr, 4)).toBe('far');
+    expect(stableAngleRadius(200)).toBe(24);
+    expect(stableAngleRadius(20)).toBe(14);
+    expect(angleDelta(3.1, -3.1)).toBeCloseTo(TAU - 6.2, 9);
   });
 });

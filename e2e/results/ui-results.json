@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-20T16:52:54.166Z",
+  "when": "2026-12-20T18:41:27.841Z",
   "chromium": "158.0.8127.88",
   "results": [
     {
@@ -15,7 +15,7 @@
     {
       "name": "desktop: pause stops ticks",
       "ok": true,
-      "detail": "6 -> 6"
+      "detail": "7 -> 7"
     },
     {
       "name": "desktop: 10x speed advances ~100 ticks/s",
@@ -45,7 +45,7 @@
     {
       "name": "desktop: UI save/load restores the saved tick and craters",
       "ok": true,
-      "detail": "{\"savedTick\":149,\"tick\":149,\"craters\":1}"
+      "detail": "{\"savedTick\":147,\"tick\":147,\"craters\":1}"
     },
     {
       "name": "desktop: service worker registered",
@@ -73,9 +73,14 @@
       "detail": ""
     },
     {
-      "name": "mobile: one-finger drag pans the view",
+      "name": "mobile: near-zone drag rotates around the locked planet (centre fixed, lock kept)",
       "ok": true,
-      "detail": "dx=150.0 dy=50.0"
+      "detail": "{\"n0\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.015271630954950677,\"follow\":6},\"n1\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.6370839341162463,\"follow\":6}}"
+    },
+    {
+      "name": "mobile: far-zone drag unlocks and pans the view",
+      "ok": true,
+      "detail": "moved=158.0 follow=null"
     },
     {
       "name": "mobile: pinch-out zooms in (~3x for 100->300 px)",
@@ -85,7 +90,7 @@
     {
       "name": "mobile: long press opens the details/context panel",
       "ok": true,
-      "detail": "Sektör 12 — kara"
+      "detail": "Sektör 6 — kara"
     },
     {
       "name": "mobile: high-DPR frame clears the whole canvas",
@@ -120,7 +125,7 @@
     {
       "name": "viewport: compact HUD fits without overlap — desktop 1280x720 @1",
       "ok": true,
-      "detail": "{\"count\":16,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
+      "detail": "{\"count\":17,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
     },
     {
       "name": "viewport: circle stays circular — desktop 1280x720 @2",
@@ -130,7 +135,7 @@
     {
       "name": "viewport: compact HUD fits without overlap — desktop 1280x720 @2",
       "ok": true,
-      "detail": "{\"count\":16,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
+      "detail": "{\"count\":17,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
     },
     {
       "name": "viewport: circle stays circular — Pixel 7 landscape @2.625",
@@ -140,7 +145,7 @@
     {
       "name": "viewport: compact HUD fits without overlap — Pixel 7 landscape @2.625",
       "ok": true,
-      "detail": "{\"count\":16,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
+      "detail": "{\"count\":17,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
     },
     {
       "name": "viewport: circle stays circular — Pixel 7 landscape + simulated URL bar 56 px",
@@ -150,7 +155,7 @@
     {
       "name": "viewport: compact HUD fits without overlap — Pixel 7 landscape + simulated URL bar 56 px",
       "ok": true,
-      "detail": "{\"count\":16,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
+      "detail": "{\"count\":17,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
     },
     {
       "name": "viewport: long press maps to the planet with a simulated URL bar",
@@ -170,7 +175,7 @@
     {
       "name": "viewport: compact HUD fits without overlap — small phone 640x360 @3",
       "ok": true,
-      "detail": "{\"count\":16,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
+      "detail": "{\"count\":17,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
     },
     {
       "name": "viewport: resize/rotation keeps circles round",
@@ -215,22 +220,22 @@
     {
       "name": "art (desktop): planet disk is textured, not flat wedges",
       "ok": true,
-      "detail": "188 distinct colours in 400 samples"
+      "detail": "181 distinct colours in 400 samples"
     },
     {
       "name": "art (desktop): textures cached and generation queue drains",
       "ok": true,
-      "detail": "{\"textures\":31,\"pixels\":1623040,\"queued\":0,\"generatedPx\":1623040,\"genMs\":687.4000000006054,\"syncGenerations\":10,\"patches\":0,\"patchedPx\":0,\"sprites\":1,\"spriteRedraws\":49}"
+      "detail": "{\"textures\":32,\"pixels\":1885184,\"queued\":0,\"generatedPx\":1885184,\"genMs\":1014.5999999949709,\"syncGenerations\":10,\"patches\":0,\"patchedPx\":0,\"sprites\":1,\"spriteRedraws\":54}"
     },
     {
       "name": "art (desktop): no texture generation per frame when nothing changes",
       "ok": true,
-      "detail": "1623040 -> 1623040"
+      "detail": "1885184 -> 1885184"
     },
     {
       "name": "art (desktop): lighting sprite is not redrawn per frame",
       "ok": true,
-      "detail": "0 redraws in 86 frames"
+      "detail": "0 redraws in 90 frames"
     },
     {
       "name": "art (desktop): quality setting switches and persists",
@@ -280,22 +285,22 @@
     {
       "name": "art (mobile): planet disk is textured, not flat wedges",
       "ok": true,
-      "detail": "192 distinct colours in 400 samples"
+      "detail": "188 distinct colours in 400 samples"
     },
     {
       "name": "art (mobile): textures cached and generation queue drains",
       "ok": true,
-      "detail": "{\"textures\":26,\"pixels\":1872896,\"queued\":0,\"generatedPx\":1872896,\"genMs\":1211.5999999996275,\"syncGenerations\":9,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":49}"
+      "detail": "{\"textures\":26,\"pixels\":1875968,\"queued\":0,\"generatedPx\":1875968,\"genMs\":935.4000000050291,\"syncGenerations\":8,\"patches\":0,\"patchedPx\":0,\"sprites\":1,\"spriteRedraws\":57}"
     },
     {
       "name": "art (mobile): no texture generation per frame when nothing changes",
       "ok": true,
-      "detail": "1872896 -> 1872896"
+      "detail": "1875968 -> 1875968"
     },
     {
       "name": "art (mobile): lighting sprite is not redrawn per frame",
       "ok": true,
-      "detail": "0 redraws in 58 frames"
+      "detail": "0 redraws in 73 frames"
     },
     {
       "name": "art (mobile): quality setting switches and persists",
@@ -345,12 +350,12 @@
     {
       "name": "camera: ⌂ flies smoothly to the home planet and then follows it",
       "ok": true,
-      "detail": "{\"frames\":40,\"ms\":676.8999999999069,\"monotonic\":true,\"first\":0.8000155623435687,\"last\":21.6,\"centre\":{\"dx\":0,\"dy\":0},\"follow\":true}"
+      "detail": "{\"frames\":40,\"ms\":676.2999999998137,\"monotonic\":true,\"first\":0.8000182248671216,\"last\":21.6,\"centre\":{\"dx\":0,\"dy\":0},\"follow\":true}"
     },
     {
       "name": "camera: dragging during a flight cancels it without snapping",
       "ok": true,
-      "detail": "{\"flight\":false,\"z0\":17.98239589350247,\"z1\":17.98239589350247}"
+      "detail": "{\"flight\":false,\"z0\":18.070392319499593,\"z1\":18.070392319499593}"
     },
     {
       "name": "camera: reduced motion cuts instantly",
@@ -360,7 +365,7 @@
     {
       "name": "auto quality: slow frames switch high -> low once, with a notice",
       "ok": true,
-      "detail": "{\"quality\":\"low\",\"auto\":true,\"toast\":\"Akıcılık için grafik kalitesi düşürüldü (ortalama kare 63 ms). Ayarlar ⚙'dan değiştirilebilir.\",\"hidden\":false}"
+      "detail": "{\"quality\":\"low\",\"auto\":true,\"toast\":\"Akıcılık için grafik kalitesi düşürüldü (ortalama kare 65 ms). Ayarlar ⚙'dan değiştirilebilir.\",\"hidden\":false}"
     },
     {
       "name": "auto quality: a hand-picked \"high\" is never overridden",
@@ -395,17 +400,17 @@
     {
       "name": "pregame (mobile): template saved, survives reload and loads; corrupt template rejected with a reason",
       "ok": true,
-      "detail": "Şablon bozuk, yüklenmedi: geçersiz tür: renk #rrggbb biçiminde olmalı; bilinmeyen biyokimya: undefined; bilinmeyen çözücü: undefined; b… / {\"b\":\"silicon\",\"t\":[\"hardy\",\"nimble\",\"industrious\"]}"
+      "detail": "Şablon bozuk, yüklenmedi: v1 şablonunun anatomisi bozuk / {\"b\":\"silicon\",\"t\":[\"hardy\",\"nimble\",\"industrious\"]}"
     },
     {
       "name": "pregame (mobile): a hostile random homeworld is explained and needs a second confirmation",
       "ok": true,
-      "detail": "blocking lines 2"
+      "detail": "blocking lines 3"
     },
     {
       "name": "pregame (mobile): \"Başlat\" starts exactly the previewed world (seed, climate, spin, species)",
       "ok": true,
-      "detail": "Yaşanabilirlik 90/100 · Zorluk: kolay · {\"tempK\":100,\"pressureMbar\":1000,\"fluxPermille\":45,\"greenhouseK\":-17,\"liquid\":\"methane\",\"life\":\"silicon\"}"
+      "detail": "Yaşanabilirlik 90/100 · Zorluk: kolay · {\"tempK\":99,\"pressureMbar\":1000,\"fluxPermille\":45,\"greenhouseK\":-18,\"liquid\":\"methane\",\"life\":\"silicon\"}"
     },
     {
       "name": "pregame (mobile): no page errors",
@@ -440,17 +445,17 @@
     {
       "name": "pregame (small-phone): template saved, survives reload and loads; corrupt template rejected with a reason",
       "ok": true,
-      "detail": "Şablon bozuk, yüklenmedi: geçersiz tür: renk #rrggbb biçiminde olmalı; bilinmeyen biyokimya: undefined; bilinmeyen çözücü: undefined; b… / {\"b\":\"silicon\",\"t\":[\"hardy\",\"nimble\",\"industrious\"]}"
+      "detail": "Şablon bozuk, yüklenmedi: v1 şablonunun anatomisi bozuk / {\"b\":\"silicon\",\"t\":[\"hardy\",\"nimble\",\"industrious\"]}"
     },
     {
       "name": "pregame (small-phone): a hostile random homeworld is explained and needs a second confirmation",
       "ok": true,
-      "detail": "blocking lines 2"
+      "detail": "blocking lines 3"
     },
     {
       "name": "pregame (small-phone): \"Başlat\" starts exactly the previewed world (seed, climate, spin, species)",
       "ok": true,
-      "detail": "Yaşanabilirlik 90/100 · Zorluk: kolay · {\"tempK\":100,\"pressureMbar\":1000,\"fluxPermille\":45,\"greenhouseK\":-17,\"liquid\":\"methane\",\"life\":\"silicon\"}"
+      "detail": "Yaşanabilirlik 90/100 · Zorluk: kolay · {\"tempK\":99,\"pressureMbar\":1000,\"fluxPermille\":45,\"greenhouseK\":-18,\"liquid\":\"methane\",\"life\":\"silicon\"}"
     },
     {
       "name": "pregame (small-phone): no page errors",

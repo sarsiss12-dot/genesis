@@ -9,6 +9,7 @@ import type { ArtCanvas, PlanetArt } from './planetArt';
 import { MAX_UNDERGROUND_SLOTS, maxUndergroundSlots, SLOT_DEPTH_M } from '../sim/constants';
 import { isOcean, sectorOf } from '../sim/coords';
 import { isKnown } from '../sim/explore';
+import { bodyProfile, PROFILE_MIN_PX, profileSamples, reliefScale, surfaceFactor, type Profile } from './relief';
 
 export type ViewLayer = 'surface' | 'underground' | 'orbit';
 import { atmosphereVisualRadius, layerVisualRadius, layoutSystem, meteorView, systemDistance, unitViewPosition, type VisualBody } from './scale';
@@ -65,6 +66,8 @@ export interface RenderStats {
   undergroundCells: number;
   undergroundUnknown: number;
   cutaways: number;
+  /** Terrain-profile samples drawn (F2.1-03 close-zoom silhouettes). */
+  reliefSamples: number;
 }
 
 let starfield: { x: number; y: number; a: number }[] | null = null;
@@ -88,7 +91,7 @@ function bodyBaseColor(b: Body): string {
 }
 
 export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Camera, opts: RenderOptions): RenderStats {
-  const stats: RenderStats = { bodiesDrawn: 0, sectorsDrawn: 0, buildingGroups: 0, unitsDrawn: 0, meteorsDrawn: 0, undergroundCells: 0, undergroundUnknown: 0, cutaways: 0 };
+  const stats: RenderStats = { bodiesDrawn: 0, sectorsDrawn: 0, buildingGroups: 0, unitsDrawn: 0, meteorsDrawn: 0, undergroundCells: 0, undergroundUnknown: 0, cutaways: 0, reliefSamples: 0 };
   const layer = opts.viewLayer ?? 'surface';
   const t = (state.tick + opts.alpha) * 60;
   const layout = layoutSystem(state, t);
@@ -128,8 +131,13 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
       drawStar(ctx, sp.x, sp.y, sr);
       continue;
     }
-    const light = nearestStarDir(vis, stars.map((s) => layout.get(s.id)!));
-    drawBody(ctx, state, b, vis, sp.x, sp.y, sr, light, stateColor, opts, stats, t);
+    const l0 = nearestStarDir(vis, stars.map((s) => layout.get(s.id)!));
+    // F2.1-04: the view may be rotated (body-relative follow); screen angles add cam.rot.
+    const cr = Math.cos(cam.rot);
+    const sn = Math.sin(cam.rot);
+    const light = cam.rot ? { x: cr * l0.x - sn * l0.y, y: sn * l0.x + cr * l0.y } : l0;
+    const rv = cam.rot ? { ...vis, rotation: vis.rotation + cam.rot / TAU } : vis;
+    drawBody(ctx, state, b, rv, sp.x, sp.y, sr, light, stateColor, opts, stats, t);
   }
 
   // Units (other states' units in unexplored sectors are not drawn, F2.1-06).
@@ -144,7 +152,7 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
     if (layer === 'orbit' && u.layer !== 'orbit') continue;
     if (layer === 'underground' && (u.layer === 'orbit' || u.layer === 'atmosphere')) continue;
     const worldAngle = u.layer === 'orbit' ? u.angle : u.angle + vis.rotation;
-    const { x, y } = cam.worldToScreen(unitViewPosition(b, vis, u));
+    const { x, y } = cam.worldToScreen(unitViewPosition(b, vis, u, cam.zoom));
     ctx.fillStyle = stateColor.get(u.owner) ?? '#fff';
     ctx.strokeStyle = opts.selectedUnit === u.id ? '#ffffff' : 'rgba(0,0,0,0.6)';
     ctx.lineWidth = opts.selectedUnit === u.id ? 2 : 1;
@@ -157,7 +165,7 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
       ctx.lineTo(x, y + s * 1.2);
       ctx.closePath();
     } else if (u.kind === 'ground') {
-      const a = worldAngle * TAU;
+      const a = worldAngle * TAU + cam.rot;
       ctx.moveTo(x + Math.cos(a) * s * 1.4, y + Math.sin(a) * s * 1.4);
       ctx.lineTo(x + Math.cos(a + 2.4) * s, y + Math.sin(a + 2.4) * s);
       ctx.lineTo(x + Math.cos(a - 2.4) * s, y + Math.sin(a - 2.4) * s);
@@ -206,7 +214,9 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
     const b = layout.get(f.bodyId);
     if (!b) continue;
     const a = (f.angle + b.rotation) * TAU;
-    const sp = cam.worldToScreen({ x: b.x + b.r * Math.cos(a), y: b.y + b.r * Math.sin(a) });
+    const body = state.bodies.find((x) => x.id === f.bodyId);
+    const fr = b.r * (body ? surfaceFactor(body, f.angle, 'top', reliefScale(b.r * cam.zoom)) : 1);
+    const sp = cam.worldToScreen({ x: b.x + fr * Math.cos(a), y: b.y + fr * Math.sin(a) });
     const k = (f.until - opts.now) / 1500;
     ctx.fillStyle = `rgba(255,${f.kind === 'airburst' ? 255 : 120},60,${0.8 * k})`;
     ctx.beginPath();
@@ -324,7 +334,22 @@ function drawBody(
   // rotated with the body. The sector ring at the rim is authoritative.
   const wantPx = 2 * r * (opts.pxScale ?? 1);
   const tex = opts.art && r > 2.5 ? opts.art.texture(b, state, wantPx) : null;
-  if (tex) {
+  // F2.1-03: at close zoom the silhouette follows the solid/liquid profile of the terrain query.
+  const relief = b.surfaceKind === 'rocky' && b.sectors.length > 0 && r >= PROFILE_MIN_PX ? bodyProfile(b, profileSamples(r * (opts.pxScale ?? 1)), reliefScale(r)) : null;
+  let maxTop = 1;
+  if (relief) for (let k = 0; k < relief.n; k++) maxTop = Math.max(maxTop, relief.top[k]!);
+  if (tex && relief) {
+    ctx.save();
+    profilePath(ctx, relief.top, x, y, r, vis.rotation);
+    ctx.clip();
+    drawTexture(ctx, tex, x, y, r * maxTop, vis.rotation);
+    ctx.restore();
+    stats.reliefSamples += relief.n;
+    const clouds = r > 14 ? opts.art!.clouds(b, state, wantPx) : null;
+    if (clouds) drawTexture(ctx, clouds, x, y, r, vis.rotation + (b.spin * t) / (b.rotationPeriodS * 9));
+    // The limb cross-section is drawn over the clouds so the known seabed stays legible.
+    if (r > 120 && b.climate?.liquid) drawSeabed(ctx, b, relief, x, y, r, vis.rotation, knowsFn(state, opts.viewer), b.climate.liquid);
+  } else if (tex) {
     drawTexture(ctx, tex, x, y, r, vis.rotation);
     // Clouds drift slowly relative to the surface (deterministic in sim time).
     const clouds = r > 14 ? opts.art!.clouds(b, state, wantPx) : null;
@@ -369,7 +394,7 @@ function drawBody(
     if (sec.owner === null || (sec.owner !== opts.viewer && !knows(b.id, i))) continue;
     ctx.strokeStyle = stateColor.get(sec.owner) ?? '#fff';
     ctx.beginPath();
-    ctx.arc(x, y, r + ctx.lineWidth / 2, (i / n + vis.rotation) * TAU, ((i + 1) / n + vis.rotation) * TAU);
+    ctx.arc(x, y, r * maxTop + ctx.lineWidth / 2, (i / n + vis.rotation) * TAU, ((i + 1) / n + vis.rotation) * TAU);
     ctx.stroke();
   }
   // Debug overlay: sector boundaries as short rim ticks (never centre wedges).
@@ -393,7 +418,7 @@ function drawBody(
     }
   }
   // Symbolic grouped buildings along the circumference (surface view only), zoom-aware.
-  if (layer === 'surface' && r > 25) drawBuildings(ctx, b, x, y, r, vis.rotation, stats, (i) => b.sectors[i]!.owner === opts.viewer || knows(b.id, i));
+  if (layer === 'surface' && r > 25) drawBuildings(ctx, b, x, y, r, vis.rotation, stats, (i) => b.sectors[i]!.owner === opts.viewer || knows(b.id, i), relief ? (i) => surfaceFactor(b, (i + 0.5) / n, 'top', reliefScale(r)) : () => 1);
   // Orbit ring for satellites (emphasised in the orbit view).
   if (r > 12) {
     ctx.setLineDash(layer === 'orbit' ? [] : [3, 5]);
@@ -518,17 +543,18 @@ function glyph(ctx: CanvasRenderingContext2D, type: BuildingType, s: number) {
  * medium zoom (or when glyphs would not fit), per-type glyphs with counts
  * when there is room. They rotate with their sector.
  */
-function drawBuildings(ctx: CanvasRenderingContext2D, b: Body, x: number, y: number, r: number, rotation: number, stats: RenderStats, visible: (i: number) => boolean) {
+function drawBuildings(ctx: CanvasRenderingContext2D, b: Body, x: number, y: number, r0: number, rotation: number, stats: RenderStats, visible: (i: number) => boolean, ground: (i: number) => number) {
   const n = b.sectors.length;
-  const arc = (TAU * r) / n;
-  const size = Math.max(4, Math.min(14, r / 30));
-  const detailed = r > 110 && arc > size * 1.6;
+  const arc = (TAU * r0) / n;
+  const size = Math.max(4, Math.min(14, r0 / 30));
+  const detailed = r0 > 110 && arc > size * 1.6;
   ctx.save();
   ctx.lineWidth = 1;
   ctx.strokeStyle = 'rgba(0,0,0,0.65)';
   for (let i = 0; i < n; i++) {
     const sec = b.sectors[i]!;
     if (!visible(i)) continue;
+    const r = r0 * ground(i);
     const entries = (Object.entries(sec.buildings) as [BuildingType, number][]).filter(([, c]) => c > 0);
     if (!entries.length) continue;
     const a = ((i + 0.5) / n + rotation) * TAU;
@@ -701,6 +727,76 @@ function drawCutaway(ctx: CanvasRenderingContext2D, b: Body, x: number, y: numbe
     ] as const) {
       ctx.fillText(label, x + Math.cos(m) * r * f, y + Math.sin(m) * r * f);
     }
+  }
+  ctx.restore();
+}
+
+/** Closed polygon of a profile (radius factors at k/n of the body frame), rotated into the world frame. */
+function profilePath(ctx: CanvasRenderingContext2D, f: Float32Array, x: number, y: number, r: number, rotation: number) {
+  const n = f.length;
+  ctx.beginPath();
+  for (let k = 0; k < n; k++) {
+    const a = (k / n + rotation) * TAU;
+    const rr = r * f[k]!;
+    if (k === 0) ctx.moveTo(x + rr * Math.cos(a), y + rr * Math.sin(a));
+    else ctx.lineTo(x + rr * Math.cos(a), y + rr * Math.sin(a));
+  }
+  ctx.closePath();
+}
+
+const SEA_TINT: Record<string, string> = { water: '60,140,200', ammonia: '120,150,190', methane: '170,120,70', formamide: '120,170,110' };
+
+/**
+ * Seabed cross-section at the limb (F2.1-03): translucent liquid column over
+ * the solid seabed line and a rock band beneath. Only sectors the viewer has
+ * explored are shown; elsewhere the liquid stays opaque (seabed unknown).
+ */
+function drawSeabed(ctx: CanvasRenderingContext2D, b: Body, p: Profile, x: number, y: number, r: number, rotation: number, knows: (bodyId: Id, sector: number) => boolean, liquid: string) {
+  const n = p.n;
+  const sectors = b.sectors.length;
+  const pt = (k: number, f: number) => {
+    const a = (k / n + rotation) * TAU;
+    return [x + r * f * Math.cos(a), y + r * f * Math.sin(a)] as const;
+  };
+  const shown = (k: number) => p.liquid[k % n] === 1 && knows(b.id, Math.floor(((k % n) / n) * sectors));
+  ctx.save();
+  for (let k = 0; k < n; k++) {
+    if (!shown(k) || shown(k - 1 + n)) continue;
+    let e = k;
+    while (e - k < n - 1 && shown(e + 1)) e++;
+    const tint = SEA_TINT[liquid] ?? SEA_TINT.water;
+    // Liquid column: lighter at the surface, darker towards the seabed.
+    const mid = Math.floor((k + e + 1) / 2) % n;
+    const [sx, sy] = pt(mid, p.top[mid]!);
+    const [bx, by] = pt(mid, p.solid[mid]!);
+    const g = ctx.createLinearGradient(sx, sy, bx, by);
+    g.addColorStop(0, `rgba(${tint},0.55)`);
+    g.addColorStop(1, `rgba(${tint},0.92)`);
+    ctx.beginPath();
+    for (let j = k; j <= e + 1; j++) ctx.lineTo(...pt(j, p.top[j % n]!));
+    for (let j = e + 1; j >= k; j--) ctx.lineTo(...pt(j, p.solid[j % n]!));
+    ctx.closePath();
+    ctx.fillStyle = g;
+    ctx.fill();
+    // Rock beneath the seabed line (band thickness in pixels, not in radius).
+    const band = Math.min(0.02, 18 / r);
+    ctx.beginPath();
+    for (let j = k; j <= e + 1; j++) ctx.lineTo(...pt(j, p.solid[j % n]!));
+    for (let j = e + 1; j >= k; j--) ctx.lineTo(...pt(j, p.solid[j % n]! - band));
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(58,46,38,0.95)';
+    ctx.fill();
+    ctx.beginPath();
+    for (let j = k; j <= e + 1; j++) ctx.lineTo(...pt(j, p.solid[j % n]!));
+    ctx.strokeStyle = 'rgba(170,138,104,0.95)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    // Liquid surface line.
+    ctx.beginPath();
+    for (let j = k; j <= e + 1; j++) ctx.lineTo(...pt(j, p.top[j % n]!));
+    ctx.strokeStyle = `rgba(${tint},1)`;
+    ctx.lineWidth = 1;
+    ctx.stroke();
   }
   ctx.restore();
 }

@@ -3,6 +3,7 @@
  * deliberately non-physical, compressed layout so that a whole star system and
  * individual sectors can both be shown. It reads simulation state only.
  */
+import { PROFILE_MIN_PX, reliefScale, surfaceFactor } from './relief';
 import { orbitAngleAt, rotationAt } from '../sim/orbit';
 import { AU_KM } from '../sim/worldgen';
 import type { Body, GameState, Id, Layer, Unit } from '../sim/types';
@@ -129,8 +130,16 @@ export function meteorView(state: GameState, layout: Map<Id, VisualBody>, pos: M
 }
 
 /** View position of a unit (surface units sit on the rim, others on their ring). */
-export function unitViewPosition(body: Body, vis: VisualBody, u: Pick<Unit, 'layer' | 'angle' | 'altitudeKm' | 'kind'>): { x: number; y: number } {
+export function unitViewPosition(body: Body, vis: VisualBody, u: Pick<Unit, 'layer' | 'angle' | 'altitudeKm' | 'kind'>, zoom?: number): { x: number; y: number } {
   const worldAngle = (u.layer === 'orbit' ? u.angle : u.angle + vis.rotation) * 2 * Math.PI;
-  const rr = layerVisualRadius(body, vis, u.layer, u.altitudeKm) * (u.kind === 'ground' ? 1.06 : 1);
+  // F2.1-03: surface units stand on the terrain profile (solid ground or liquid surface) at their angle.
+  const surface = u.kind === 'ground' || u.kind === 'scout';
+  const rPx = zoom === undefined ? undefined : vis.r * zoom;
+  // Same LOD as the drawn silhouette: plain disk below PROFILE_MIN_PX.
+  const onProfile = surface && (rPx === undefined || rPx >= PROFILE_MIN_PX);
+  const base = layerVisualRadius(body, vis, u.layer, u.altitudeKm);
+  // Surface units stand just above the ground: 4 % of the radius, but at most ~9 px at close zoom.
+  const lift = zoom === undefined ? 0.04 * base : Math.min(0.04 * base, 9 / zoom);
+  const rr = onProfile ? base * surfaceFactor(body, u.angle, 'top', reliefScale(rPx)) + lift : surface ? base + lift : base;
   return { x: vis.x + rr * Math.cos(worldAngle), y: vis.y + rr * Math.sin(worldAngle) };
 }

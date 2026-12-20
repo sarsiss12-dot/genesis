@@ -82,7 +82,7 @@ export async function runArt(browser, baseUrl, outDir, check) {
       const idx = g.selection.index;
       const h = window.__genesis.homeScreen();
       // Angle of the selected sector centre on screen, using the body's current rotation.
-      const turns = (idx + 0.5) / home.sectors.length + g.renderRotation(home.id);
+      const turns = (idx + 0.5) / home.sectors.length + g.renderRotation(home.id) + g.camera.rot / (Math.PI * 2);
       const a = turns * Math.PI * 2;
       g.camera.pan(-Math.cos(a) * h.r * 0.85, -Math.sin(a) * h.r * 0.85);
       g.followId = null;
@@ -205,7 +205,7 @@ async function sectorPoint(page, idx, f = 0.8) {
       const g = window.__genesis.game;
       const home = g.state.bodies.find((b) => b.id === g.state.homeBodyId);
       const h = window.__genesis.homeScreen();
-      const a = ((idx + 0.5) / home.sectors.length + g.renderRotation(home.id)) * Math.PI * 2;
+      const a = ((idx + 0.5) / home.sectors.length + g.renderRotation(home.id)) * Math.PI * 2 + g.camera.rot;
       return { x: h.x + Math.cos(a) * h.r * f, y: h.y + Math.sin(a) * h.r * f };
     },
     { idx, f },

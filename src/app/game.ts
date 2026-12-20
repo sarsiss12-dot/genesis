@@ -11,7 +11,7 @@ import type { TickEvent } from '../sim/events';
 import { strikeSpec } from '../sim/meteor';
 import { Session } from '../sim/session';
 import { RESOURCES, type GameState, type Id, type WorldConfig } from '../sim/types';
-import { Camera, CameraFlight } from './camera';
+import { angleDelta, applyLock, Camera, CameraFlight, dragZone, makeLock, rotateLock, stableAngleRadius, type FollowLock } from './camera';
 import { FixedStepClock } from './clock';
 import { GestureTracker, type GestureAction } from './gestures';
 import { PerfMonitor } from './perf';
@@ -77,8 +77,12 @@ export class Game {
   readonly perf = new PerfMonitor();
   readonly gestures: GestureTracker;
   readonly player: Id;
-  followId: Id | null;
-  private followOff = { x: 0, y: 0 };
+  /** Body-relative follow lock (F2.1-04); null = free camera. Presentation only. */
+  lock: FollowLock | null = null;
+  /** Last followed body, for the lock toggle. */
+  private lastLockId: Id | null = null;
+  /** Current one-finger drag: zone classified once at pointer-down and kept for the whole gesture. */
+  private drag: { zone: 'near' | 'far'; lastAngle: number | null } | null = null;
   selection: PickResult = null;
   selectedUnit: Id | null = null;
   lastRenderStats: RenderStats | null = null;
@@ -101,7 +105,7 @@ export class Game {
   private slowAcc = { sum: 0, n: 0 };
   private framesSeen = 0;
   /** Active smooth camera transition (F1.0-04); user input cancels it. */
-  flight: { f: CameraFlight; targetId: Id | null } | null = null;
+  flight: { f: CameraFlight; targetId: Id | null; fromRot: number } | null = null;
   static readonly FLIGHT_MS = 650;
   /** Presentation layer emphasis and on-request cutaway (F1.0-03). */
   viewLayer: ViewLayer = 'surface';
@@ -122,15 +126,16 @@ export class Game {
     this.art.quality = this.settings.quality;
     this.player = this.session.state.states[0]!.id;
     this.art.viewer = this.player;
-    this.followId = this.session.state.homeBodyId;
     this.ctx = canvas.getContext('2d', { alpha: false })!;
     this.gestures = new GestureTracker((a) => this.onGesture(a));
     this.bindInput();
     this.buildHud();
     this.layersEl = this.buildLayers();
+    if (this.lockBtn) this.layersEl.prepend(this.lockBtn);
     this.resize();
-    const vis = layoutSystem(this.session.state, 0).get(this.followId)!;
+    const vis = layoutSystem(this.session.state, 0).get(this.session.state.homeBodyId)!;
     this.camera.focus(vis, (Math.min(this.camera.width, this.camera.height) * 0.3) / vis.r);
+    this.lockOn(this.session.state.homeBodyId);
     const later = () => this.scheduleResize();
     window.addEventListener('resize', later);
     window.addEventListener('orientationchange', later);
@@ -335,36 +340,78 @@ export class Game {
     requestAnimationFrame((t) => this.frame(t));
   }
 
-  private applyFollow(): void {
-    if (this.followId === null) return;
-    const vis = layoutSystem(this.state, renderTime(this.state, this.clock.alpha)).get(this.followId);
+  /** Followed body id (or the flight target), kept for tests/e2e; setting it locks at the current view. */
+  get followId(): Id | null {
+    return this.lock?.bodyId ?? null;
+  }
+  set followId(id: Id | null) {
+    if (id === null) this.unlock();
+    else this.lockOn(id);
+  }
+
+  private visOf(bodyId: Id) {
+    return layoutSystem(this.state, renderTime(this.state, this.clock.alpha)).get(bodyId);
+  }
+
+  /** Follow a body from the current view: same centre, zoom and visible surface angle (no jump). */
+  lockOn(bodyId: Id): void {
+    const vis = this.visOf(bodyId);
     if (!vis) return;
-    this.camera.cx = vis.x + this.followOff.x;
-    this.camera.cy = vis.y + this.followOff.y;
+    this.flight = null;
+    this.lock = makeLock(this.camera, bodyId, vis);
+    this.lastLockId = bodyId;
+    this.updateLockButton();
+  }
+
+  /** Stop following; the view stays exactly where it is (rotation included). */
+  unlock(): void {
+    this.lock = null;
+    this.drag = null;
+    this.updateLockButton();
+  }
+
+  private applyFollow(): void {
+    if (!this.lock) return;
+    const vis = this.visOf(this.lock.bodyId);
+    if (!vis) {
+      this.unlock();
+      return;
+    }
+    applyLock(this.camera, this.lock, vis);
+  }
+
+  /** Re-anchor the lock after a zoom/pan that keeps following (angle preserved). */
+  private relock(): void {
+    if (!this.lock) return;
+    const vis = this.visOf(this.lock.bodyId);
+    if (vis) this.lock = makeLock(this.camera, this.lock.bodyId, vis);
   }
 
   /**
    * Fly the camera to a body (followed afterwards) or to the system centre.
+   * The system view unlocks explicitly and turns the view upright again.
    * Honours prefers-reduced-motion with an instant cut.
    */
   flyTo(targetId: Id | null, zoom: number): void {
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
     const c = this.camera;
     const toZoom = Math.min(c.maxZoom, Math.max(c.minZoom, zoom));
-    this.followId = null;
-    this.flight = { f: new CameraFlight({ cx: c.cx, cy: c.cy, zoom: c.zoom }, toZoom, performance.now(), reduce ? 0 : Game.FLIGHT_MS), targetId };
+    this.lock = null;
+    this.drag = null;
+    this.flight = { f: new CameraFlight({ cx: c.cx, cy: c.cy, zoom: c.zoom }, toZoom, performance.now(), reduce ? 0 : Game.FLIGHT_MS), targetId, fromRot: c.rot };
     this.applyFlight(performance.now());
+    this.updateLockButton();
   }
 
   /** Zoom that shows a body at 30 % of the shorter screen side. */
   bodyZoom(bodyId: Id): number {
-    const vis = layoutSystem(this.state, renderTime(this.state, this.clock.alpha)).get(bodyId)!;
+    const vis = this.visOf(bodyId)!;
     return (Math.min(this.camera.width, this.camera.height) * 0.3) / vis.r;
   }
 
   private applyFlight(now: number): void {
     const fl = this.flight!;
-    const target = fl.targetId === null ? { x: 0, y: 0 } : layoutSystem(this.state, renderTime(this.state, this.clock.alpha)).get(fl.targetId);
+    const target = fl.targetId === null ? { x: 0, y: 0 } : this.visOf(fl.targetId);
     if (!target) {
       this.flight = null;
       return;
@@ -373,25 +420,65 @@ export class Game {
     this.camera.cx = view.cx;
     this.camera.cy = view.cy;
     this.camera.zoom = view.zoom;
+    // Only the system view straightens the rotation; a body flight keeps the current angle.
+    if (fl.targetId === null) this.camera.rot = fl.fromRot * (1 - fl.f.progress(now));
     if (done) {
       this.flight = null;
-      this.followId = fl.targetId;
-      this.followOff = { x: 0, y: 0 };
+      if (fl.targetId === null) this.camera.rot = 0;
+      else this.lockOn(fl.targetId);
     }
   }
 
-  /** User input takes over: stop the flight where it is and follow its target from there. */
+  /** User input takes over: stop the flight where it is; a body flight keeps following from there. */
   private cancelFlight(): void {
     if (!this.flight) return;
-    this.followId = this.flight.targetId;
+    const id = this.flight.targetId;
     this.flight = null;
+    if (id !== null) this.lockOn(id);
   }
 
-  private syncFollowOffset(): void {
-    if (this.followId === null) return;
-    const vis = layoutSystem(this.state, renderTime(this.state, this.clock.alpha)).get(this.followId);
-    if (!vis) return;
-    this.followOff = { x: this.camera.cx - vis.x, y: this.camera.cy - vis.y };
+  /** Screen centre and radius of the followed body. */
+  private lockScreen(): { x: number; y: number; r: number } | null {
+    if (!this.lock) return null;
+    const vis = this.visOf(this.lock.bodyId);
+    if (!vis) return null;
+    const p = this.camera.worldToScreen(vis);
+    return { x: p.x, y: p.y, r: vis.r * this.camera.zoom };
+  }
+
+  private onDragStart(start: { x: number; y: number }): void {
+    this.cancelFlight();
+    const bs = this.lockScreen();
+    if (!bs) {
+      this.drag = { zone: 'far', lastAngle: null };
+      return;
+    }
+    const zone = dragZone(start, bs, bs.r);
+    const inStable = Math.hypot(start.x - bs.x, start.y - bs.y) < stableAngleRadius(bs.r);
+    this.drag = { zone, lastAngle: zone === 'near' && !inStable ? Math.atan2(start.y - bs.y, start.x - bs.x) : null };
+    // Far zone: free panning from here; the view stays where it is (no jump, no auto-zoom).
+    if (zone === 'far') this.unlock();
+  }
+
+  private onPan(dx: number, dy: number, at: { x: number; y: number }): void {
+    const drag = this.drag;
+    if (drag?.zone === 'near' && this.lock) {
+      const bs = this.lockScreen();
+      if (!bs) return;
+      if (Math.hypot(at.x - bs.x, at.y - bs.y) < stableAngleRadius(bs.r)) {
+        drag.lastAngle = null;
+        return;
+      }
+      const ang = Math.atan2(at.y - bs.y, at.x - bs.x);
+      if (drag.lastAngle !== null) {
+        rotateLock(this.lock, angleDelta(drag.lastAngle, ang));
+        this.applyFollow();
+      }
+      drag.lastAngle = ang;
+      return;
+    }
+    if (this.lock) this.unlock();
+    this.camera.pan(dx, dy);
   }
 
   private handleEvents(events: TickEvent[], now: number): void {
@@ -455,7 +542,7 @@ export class Game {
         e.preventDefault();
         this.cancelFlight();
         this.camera.zoomAt(Math.exp(-e.deltaY * 0.0015), pt(e));
-        this.syncFollowOffset();
+        this.relock();
       },
       { passive: false },
     );
@@ -476,16 +563,23 @@ export class Game {
 
   onGesture(a: GestureAction): void {
     switch (a.type) {
+      case 'dragStart':
+        this.onDragStart(a.start);
+        return;
       case 'pan':
         this.cancelFlight();
-        this.camera.pan(a.dx, a.dy);
-        this.syncFollowOffset();
+        this.onPan(a.dx, a.dy, a.at);
         return;
       case 'pinch':
+        // A second finger cancels the one-finger gesture; zoom keeps the lock and its angle.
+        this.drag = null;
         this.cancelFlight();
-        this.camera.pan(a.dx, a.dy);
-        this.camera.zoomAt(a.factor, a.center);
-        this.syncFollowOffset();
+        if (this.lock) this.camera.zoomAt(a.factor, a.center);
+        else {
+          this.camera.pan(a.dx, a.dy);
+          this.camera.zoomAt(a.factor, a.center);
+        }
+        this.relock();
         return;
       case 'longPress':
         this.openDetails(a.at);
@@ -505,10 +599,13 @@ export class Game {
       case 'doubleTap': {
         const p = this.pickAt(a.at);
         if (p && p.kind !== 'unit') {
-          this.flyTo(p.bodyId, this.bodyZoom(p.bodyId));
+          // Follow in place (no jump). A body too small to see is flown to instead.
+          const vis = this.visOf(p.bodyId);
+          if (vis && vis.r * this.camera.zoom < 6) this.flyTo(p.bodyId, this.bodyZoom(p.bodyId));
+          else this.lockOn(p.bodyId);
         } else {
           this.cancelFlight();
-          this.followId = null;
+          this.unlock();
         }
         return;
       }
@@ -820,6 +917,14 @@ export class Game {
     };
     tool('⌂', 'Ana gezegene odaklan', () => this.flyTo(this.state.homeBodyId, this.bodyZoom(this.state.homeBodyId)));
     tool('☉', 'Sistemi göster', () => this.flyTo(null, Math.min(this.camera.width, this.camera.height) / 900));
+    const lockBtn = document.createElement('button');
+    lockBtn.dataset.role = 'lock';
+    lockBtn.addEventListener('click', () => {
+      if (this.lock) this.unlock();
+      else if (this.lastLockId !== null) this.lockOn(this.lastLockId);
+    });
+    // Lives in the bottom layer bar (room on small landscape phones); see constructor.
+    this.lockBtn = lockBtn;
     tool('☄', 'Demo meteoru gönder', () => this.demoMeteor());
     tool('💾', 'Kaydet', () => this.save());
     tool('📂', 'Yükle', () => this.load());
@@ -830,6 +935,26 @@ export class Game {
     fs.setAttribute('aria-pressed', 'false');
     fs.title = 'Tam ekran';
     this.hud.appendChild(tools);
+  }
+
+  private lockBtn: HTMLButtonElement | null = null;
+
+  /** Lock icon/label: shows what is followed and toggles following. */
+  private updateLockButton(): void {
+    const b = this.lockBtn;
+    if (!b) return;
+    const id = this.lock?.bodyId ?? this.flight?.targetId ?? null;
+    const name = id === null ? '' : (this.state.bodies.find((x) => x.id === id)?.name ?? '');
+    const icon = document.createElement('span');
+    icon.textContent = this.lock ? '🔒' : '🔓';
+    const label = document.createElement('span');
+    label.className = 'lock-name';
+    label.textContent = this.lock ? ` ${name}` : '';
+    b.replaceChildren(icon, label);
+    b.classList.toggle('active', this.lock !== null);
+    b.setAttribute('aria-label', this.lock ? `Takip kilidi açık: ${name} — kilidi kaldır` : 'Takip kilitli değil — son gövdeyi takip et');
+    b.title = this.lock ? 'Takip: gezegen yakınında sürükle = döndür, uzağında sürükle = kilidi aç' : 'Bir gezegene/aya çift dokun: takip et';
+    b.disabled = !this.lock && this.lastLockId === null;
   }
 
   private updateHud(): void {

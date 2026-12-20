@@ -6,7 +6,8 @@
 import type { Point } from './camera';
 
 export type GestureAction =
-  | { type: 'pan'; dx: number; dy: number }
+  | { type: 'dragStart'; start: Point }
+  | { type: 'pan'; dx: number; dy: number; at: Point }
   | { type: 'pinch'; factor: number; center: Point; dx: number; dy: number }
   | { type: 'tap'; at: Point }
   | { type: 'doubleTap'; at: Point }
@@ -51,8 +52,12 @@ export class GestureTracker {
     const t = this.tracks.get(id);
     if (!t) return;
     if (this.tracks.size === 1) {
-      if (!this.moved && Math.hypot(p.x - t.start.x, p.y - t.start.y) > TAP_SLOP_PX) this.moved = true;
-      if (this.moved && !this.longPressFired) this.emit({ type: 'pan', dx: p.x - t.last.x, dy: p.y - t.last.y });
+      if (!this.moved && Math.hypot(p.x - t.start.x, p.y - t.start.y) > TAP_SLOP_PX) {
+        this.moved = true;
+        // The drag is classified by where the pointer went down (F2.1-04); a second finger cancels it.
+        if (!this.multi && !this.longPressFired) this.emit({ type: 'dragStart', start: t.start });
+      }
+      if (this.moved && !this.longPressFired && !this.multi) this.emit({ type: 'pan', dx: p.x - t.last.x, dy: p.y - t.last.y, at: p });
       t.last = p;
       return;
     }

@@ -1,5 +1,6 @@
 /** Screen-space picking of units, sectors and bodies (read-only). */
 import { sectorOf } from '../sim/coords';
+import { terrainAt } from '../sim/terrainQuery';
 import type { GameState, Id } from '../sim/types';
 import type { Camera, Point } from './camera';
 import { unitViewPosition, type VisualBody } from './scale';
@@ -17,7 +18,7 @@ export function pick(state: GameState, cam: Camera, layout: Map<Id, VisualBody>,
     const vis = layout.get(b.id)!;
     if (vis.r * cam.zoom < 12) continue;
     if (u.owner !== viewer && u.kind !== 'satellite' && !knows(b.id, sectorOf(u.angle, b.sectors.length))) continue;
-    const sp = cam.worldToScreen(unitViewPosition(b, vis, u));
+    const sp = cam.worldToScreen(unitViewPosition(b, vis, u, cam.zoom));
     const d = Math.hypot(sp.x - at.x, sp.y - at.y);
     if (d <= 14 && (!bestUnit || d < bestUnit.d)) bestUnit = { id: u.id, d };
   }
@@ -34,9 +35,10 @@ export function pick(state: GameState, cam: Camera, layout: Map<Id, VisualBody>,
     const score = d / Math.max(sr, 8);
     let res: PickResult = { kind: 'body', bodyId: b.id };
     if (b.kind !== 'star' && sr > 10 && b.sectors.length) {
-      let world = Math.atan2(at.y - sp.y, at.x - sp.x) / (2 * Math.PI);
+      let world = (Math.atan2(at.y - sp.y, at.x - sp.x) - cam.rot) / (2 * Math.PI);
       if (world < 0) world += 1;
-      res = { kind: 'sector', bodyId: b.id, index: sectorOf(world - vis.rotation, b.sectors.length) };
+      // F2.1-03: the same terrain query as drawing and anchoring (seam and spin handled there).
+      res = { kind: 'sector', bodyId: b.id, index: terrainAt(b, world - vis.rotation).sector };
     }
     if (!best || score < best.score) best = { res, score };
   }

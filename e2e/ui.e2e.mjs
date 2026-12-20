@@ -108,14 +108,29 @@ export async function runUi(baseUrl, outDir) {
       check('mobile: landscape viewport', vp.width > vp.height, `${vp.width}x${vp.height}`);
       check('mobile: rotate overlay hidden in landscape', (await page.locator('#rotate').evaluate((e) => getComputedStyle(e).display)) === 'none');
       const cdp = await ctx.newCDPSession(page);
-      // One-finger pan.
-      const h0 = await page.evaluate(() => window.__genesis.homeScreen());
-      await touch(cdp, 'touchStart', [[300, 200]]);
-      for (let i = 1; i <= 10; i++) await touch(cdp, 'touchMove', [[300 + i * 15, 200 + i * 5]]);
+      // F2.1-04: a locked one-finger drag that starts on the followed planet turns the view around it (lock stays on).
+      const n0 = await page.evaluate(() => ({ ...window.__genesis.homeScreen(), rot: window.__genesis.game.camera.rot, follow: window.__genesis.game.followId }));
+      const sx = n0.x + n0.r * 0.8;
+      await touch(cdp, 'touchStart', [[sx, n0.y]]);
+      for (let i = 1; i <= 10; i++) await touch(cdp, 'touchMove', [[n0.x + n0.r * 0.8 * Math.cos(i * 0.06), n0.y + n0.r * 0.8 * Math.sin(i * 0.06)]]);
       await touch(cdp, 'touchEnd', []);
       await page.waitForTimeout(50);
-      const h1 = await page.evaluate(() => window.__genesis.homeScreen());
-      check('mobile: one-finger drag pans the view', Math.abs(h1.x - h0.x - 150) < 25 && Math.abs(h1.y - h0.y - 50) < 25, `dx=${(h1.x - h0.x).toFixed(1)} dy=${(h1.y - h0.y).toFixed(1)}`);
+      const n1 = await page.evaluate(() => ({ ...window.__genesis.homeScreen(), rot: window.__genesis.game.camera.rot, follow: window.__genesis.game.followId }));
+      check(
+        'mobile: near-zone drag rotates around the locked planet (centre fixed, lock kept)',
+        n0.follow !== null && n1.follow === n0.follow && Math.hypot(n1.x - n0.x, n1.y - n0.y) < 3 && Math.abs(n1.rot - n0.rot) > 0.3,
+        JSON.stringify({ n0, n1 }),
+      );
+      // One-finger pan from the far zone unlocks and pans without a jump or auto-zoom.
+      const h0 = await page.evaluate(() => ({ ...window.__genesis.homeScreen(), zoom: window.__genesis.game.camera.zoom }));
+      await touch(cdp, 'touchStart', [[40, 40]]);
+      for (let i = 1; i <= 10; i++) await touch(cdp, 'touchMove', [[40 + i * 15, 40 + i * 5]]);
+      await touch(cdp, 'touchEnd', []);
+      await page.waitForTimeout(50);
+      const h1 = await page.evaluate(() => ({ ...window.__genesis.homeScreen(), zoom: window.__genesis.game.camera.zoom, follow: window.__genesis.game.followId }));
+      // The pan is along the drag in screen space (the view may be turned, so compare distances).
+      const moved = Math.hypot(h1.x - h0.x, h1.y - h0.y);
+      check('mobile: far-zone drag unlocks and pans the view', h1.follow === null && Math.abs(moved - Math.hypot(150, 50)) < 25 && h1.zoom === h0.zoom, `moved=${moved.toFixed(1)} follow=${h1.follow}`);
       // Two-finger pinch.
       const z0 = await page.evaluate(() => window.__genesis.game.camera.zoom);
       await touch(cdp, 'touchStart', [[400, 200], [500, 200]]);
