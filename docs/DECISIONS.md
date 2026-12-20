@@ -61,3 +61,19 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
   - F1-06/F1-12/F8-05 → ayrıntısı GEN-EXP-01..03.
 - **Çoklu yıldız:** "Tek yıldız sistemi", REQ-P03 ile uyumlu olarak tek sistem demektir; sistemde birden çok yıldız olabilir. GEN-WORLD-04 için toplam akı kullanılır (ÖNERİ).
 - **Alternatif:** main'i merge etmek. Reddedildi, çünkü kullanıcı talimatı merge'ü yasaklıyor ve main'in STATUS'u eski.
+
+## DEC-0013 · 2026-12-20 · KABUL — Tuval boyutu ölçülen kutudan; tam ekranda yalnızca gözlenen sonuç
+- Tuvalin arka belleği ve kamerası, `getBoundingClientRect()` ile ölçülen CSS kutusundan boyutlanır. `innerWidth`/`innerHeight` kullanılmaz.
+- Ölçek eksen başına ayrıdır (`pxW/cssW`, `pxH/cssH`); bu sayede yuvarlama bile anizotropi yaratmaz.
+- CSS'te `100dvh` kullanılır; desteklemeyen tarayıcılar `100vh`'a düşer.
+- Yeniden boyutlandırma olayları dinlenir: resize, orientationchange, visualViewport, fullscreenchange, ResizeObserver. Ayrıca her karede `clientWidth`/`clientHeight` karşılaştırılır.
+- DPR sınırı bir sunum ayarıdır (`genesis.view` localStorage anahtarı). Simülasyon ve kayıtla ilgisi yoktur.
+- **Tam ekran:**
+  - Yalnızca kullanıcı jestiyle istenir.
+  - Standart API kullanılır, webkit öneki yedektir.
+  - Başarı yalnızca `fullscreenElement` gerçekten değişirse bildirilir.
+  - Ret veya destek yoksa PWA kurulum rehberi gösterilir; `beforeinstallprompt` olayı varsa "Uygulamayı yükle" düğmesi eklenir.
+  - Yön kilidi (`screen.orientation.lock`) isteğe bağlı denenir; hatası yutulur ve başarı olarak bildirilmez.
+- **Alternatifler:**
+  - `visualViewport` boyutunu kullanmak: pinch-zoom'da yanlış sonuç verir.
+  - Yalnızca `resize` olayına güvenmek: bazı mobil tarayıcılar URL çubuğu hareketinde olay göndermez.

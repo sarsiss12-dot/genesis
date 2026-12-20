@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-20T12:03:31.438Z",
+  "when": "2026-12-20T12:43:35.418Z",
   "chromium": "158.0.8127.88",
   "results": [
     {
@@ -40,7 +40,7 @@
     {
       "name": "desktop: UI save/load restores the saved tick and craters",
       "ok": true,
-      "detail": "{\"savedTick\":139,\"tick\":139,\"craters\":1}"
+      "detail": "{\"savedTick\":137,\"tick\":137,\"craters\":1}"
     },
     {
       "name": "desktop: service worker registered",
@@ -104,6 +104,106 @@
     },
     {
       "name": "portrait: rotate-device overlay shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "viewport: circle stays circular — desktop 1280x720 @1",
+      "ok": true,
+      "detail": "w=120.0 h=120.0 ratio=1.000 css=1280x720 backing=1280x720"
+    },
+    {
+      "name": "viewport: compact HUD fits without overlap — desktop 1280x720 @1",
+      "ok": true,
+      "detail": "{\"count\":12,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
+    },
+    {
+      "name": "viewport: circle stays circular — desktop 1280x720 @2",
+      "ok": true,
+      "detail": "w=120.0 h=120.0 ratio=1.000 css=1280x720 backing=2560x1440"
+    },
+    {
+      "name": "viewport: compact HUD fits without overlap — desktop 1280x720 @2",
+      "ok": true,
+      "detail": "{\"count\":12,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
+    },
+    {
+      "name": "viewport: circle stays circular — Pixel 7 landscape @2.625",
+      "ok": true,
+      "detail": "w=119.6 h=119.3 ratio=1.003 css=863x360 backing=1726x720"
+    },
+    {
+      "name": "viewport: compact HUD fits without overlap — Pixel 7 landscape @2.625",
+      "ok": true,
+      "detail": "{\"count\":12,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
+    },
+    {
+      "name": "viewport: circle stays circular — Pixel 7 landscape + simulated URL bar 56 px",
+      "ok": true,
+      "detail": "w=119.6 h=119.3 ratio=1.003 css=863x360 backing=1726x720"
+    },
+    {
+      "name": "viewport: compact HUD fits without overlap — Pixel 7 landscape + simulated URL bar 56 px",
+      "ok": true,
+      "detail": "{\"count\":12,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
+    },
+    {
+      "name": "viewport: long press maps to the planet with a simulated URL bar",
+      "ok": true,
+      "detail": "Sektör 11 — kara"
+    },
+    {
+      "name": "viewport: circle stays circular — Pixel 7 portrait",
+      "ok": true,
+      "detail": "w=119.2 h=119.6 ratio=0.997 css=412x839 backing=824x1678"
+    },
+    {
+      "name": "viewport: circle stays circular — small phone 640x360 @3",
+      "ok": true,
+      "detail": "w=119.3 h=119.3 ratio=1.000 css=640x360 backing=1280x720"
+    },
+    {
+      "name": "viewport: compact HUD fits without overlap — small phone 640x360 @3",
+      "ok": true,
+      "detail": "{\"count\":12,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
+    },
+    {
+      "name": "viewport: resize/rotation keeps circles round",
+      "ok": true,
+      "detail": "[{\"w\":900,\"h\":700,\"ratio\":1,\"css\":{\"w\":900,\"h\":700},\"backing\":{\"w\":1800,\"h\":1400}},{\"w\":700,\"h\":900,\"ratio\":1,\"css\":{\"w\":700,\"h\":900},\"backing\":{\"w\":1400,\"h\":1800}},{\"w\":1280,\"h\":720,\"ratio\":1,\"css\":{\"w\":1280,\"h\":720},\"backing\":{\"w\":2560,\"h\":1440}}]"
+    },
+    {
+      "name": "viewport: resize keeps camera centre and zoom",
+      "ok": true,
+      "detail": "{\"cx\":-28.046326646330307,\"cy\":157.392641383412,\"zoom\":21.6} -> {\"cx\":-28.046326646330307,\"cy\":157.392641383412,\"zoom\":21.6}"
+    },
+    {
+      "name": "fullscreen: button enters fullscreen and shows pressed state",
+      "ok": true,
+      "detail": "{\"el\":true,\"pressed\":\"true\",\"guide\":false}"
+    },
+    {
+      "name": "fullscreen: second press exits fullscreen",
+      "ok": true,
+      "detail": "{\"el\":false,\"pressed\":\"false\"}"
+    },
+    {
+      "name": "fullscreen: denied request shows install guidance without claiming success",
+      "ok": true,
+      "detail": "✕ / Tam ekran açılamadı"
+    },
+    {
+      "name": "fullscreen: game keeps running after denied fullscreen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fullscreen: unsupported request shows install guidance without claiming success",
+      "ok": true,
+      "detail": "✕ / Tam ekran açılamadı"
+    },
+    {
+      "name": "fullscreen: game keeps running after unsupported fullscreen",
       "ok": true,
       "detail": ""
     }

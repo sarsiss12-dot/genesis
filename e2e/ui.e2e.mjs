@@ -1,6 +1,7 @@
 // UI acceptance in desktop Chromium and mobile *emulation* (not a real device; KI-0001).
 import { chromium, devices } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { runViewport } from './viewport.e2e.mjs';
 
 const results = [];
 function check(name, ok, detail = '') {
@@ -170,6 +171,9 @@ export async function runUi(baseUrl, outDir) {
       await page.screenshot({ path: `${outDir}/mobile-portrait.png` });
       await ctx.close();
     }
+
+    // ---- F1.0-01: viewport, aspect ratio, fullscreen
+    await runViewport(browser, baseUrl, outDir, check);
   } finally {
     await browser.close();
   }

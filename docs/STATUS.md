@@ -8,8 +8,8 @@ Talimat kaynakları: FOUNDATION.0 (745fd31) · F1.0 ve DESIGN_ADDENDUM_01..06 (m
 ## F1.0 paketi
 | Görev | Durum | Kanıt | Commit |
 |---|---|---|---|
-| F1.0-00 | TAMAMLANDI | MASTER_DESIGN §2.5–2.7; ROADMAP GEN tablosu; DEC-0012; TR-010; `tests/docs.test.ts` GEN kapsama denetimi | (bu commit) |
-| F1.0-01 | BEKLİYOR | — | — |
+| F1.0-00 | TAMAMLANDI | MASTER_DESIGN §2.5–2.7; ROADMAP GEN tablosu; DEC-0012; TR-010; `tests/docs.test.ts` GEN kapsama denetimi | 8711466 |
+| F1.0-01 | KISMEN | TR-011: elips mekanizması yeniden üretildi (oran 0,846) ve düzeltildi (0,997–1,003, emülasyon); tam ekran giriş/çıkış/ret/desteksiz e2e; gerçek Android doğrulaması yok | (F1.0-01 commit'i) |
 | F1.0-02 | BEKLİYOR | — | — |
 | F1.0-03 | BEKLİYOR | — | — |
 | F1.0-04 | BEKLİYOR | — | — |

@@ -18,6 +18,28 @@ import { PerfMonitor } from './perf';
 import { pick, type PickResult } from './pick';
 import { BUILDING_STYLE, render, type Flash, type RenderStats } from './render';
 import { layoutSystem, renderTime } from './scale';
+import { INSTALL_GUIDE, isFullscreen, isStandaloneDisplay, toggleFullscreen, type FsDocument, type FsElement } from './fullscreen';
+import { canvasSize, type CanvasSize } from './viewport';
+
+/** Presentation-only settings (never part of the simulation state or saves). */
+export interface ViewSettings {
+  /** Backing-store device-pixel-ratio cap (quality vs. fill rate). */
+  dprCap: number;
+}
+
+const SETTINGS_KEY = 'genesis.view';
+
+function loadSettings(): ViewSettings {
+  const d: ViewSettings = { dprCap: 2 };
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (!raw) return d;
+    const v = JSON.parse(raw) as Partial<ViewSettings>;
+    return { dprCap: typeof v.dprCap === 'number' && v.dprCap >= 1 && v.dprCap <= 3 ? v.dprCap : d.dprCap };
+  } catch {
+    return d;
+  }
+}
 
 const SPEED_LABEL: Record<Speed, string> = { 0: '⏸', 1: '1×', 2: '2×', 5: '5×', 10: '10×' };
 
@@ -37,7 +59,13 @@ export class Game {
   private ctx: CanvasRenderingContext2D;
   private last = -1;
   private hudTimer = 0;
-  private dpr = 1;
+  /** Current canvas geometry (CSS box, backing store, per-axis scale). */
+  size: CanvasSize = canvasSize(1, 1, 1, 1);
+  private rect = { left: 0, top: 0 };
+  private resizePending = false;
+  readonly settings: ViewSettings = loadSettings();
+  fullscreenState: 'off' | 'on' = 'off';
+  private installPrompt: { prompt: () => Promise<unknown> } | null = null;
   private toastTimer: number | undefined;
   readonly log: string[] = [];
 
@@ -58,20 +86,56 @@ export class Game {
     this.resize();
     const vis = layoutSystem(this.session.state, 0).get(this.followId)!;
     this.camera.focus(vis, (Math.min(this.camera.width, this.camera.height) * 0.3) / vis.r);
-    window.addEventListener('resize', () => this.resize());
+    const later = () => this.scheduleResize();
+    window.addEventListener('resize', later);
+    window.addEventListener('orientationchange', later);
+    window.visualViewport?.addEventListener('resize', later);
+    for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => this.onFullscreenChange());
+    if (typeof ResizeObserver === 'function') new ResizeObserver(later).observe(canvas);
+    window.addEventListener('beforeinstallprompt', (e: Event) => {
+      e.preventDefault();
+      this.installPrompt = e as unknown as { prompt: () => Promise<unknown> };
+    });
   }
 
   get state(): GameState {
     return this.session.state;
   }
 
+  /**
+   * Size the backing store from the canvas's measured CSS box (not from
+   * innerWidth/innerHeight, which disagree with 100vh/100dvh on mobile while
+   * the URL bar moves: KI-0014). The camera keeps its centre and zoom.
+   */
   resize(): void {
-    this.dpr = Math.min(2, devicePixelRatio || 1);
-    const w = innerWidth;
-    const h = innerHeight;
-    this.canvas.width = Math.round(w * this.dpr);
-    this.canvas.height = Math.round(h * this.dpr);
-    this.camera.resize(w, h);
+    this.resizePending = false;
+    const r = this.canvas.getBoundingClientRect();
+    const size = canvasSize(r.width, r.height, devicePixelRatio, this.settings.dprCap);
+    this.rect = { left: r.left, top: r.top };
+    if (this.canvas.width !== size.pxW) this.canvas.width = size.pxW;
+    if (this.canvas.height !== size.pxH) this.canvas.height = size.pxH;
+    this.size = size;
+    this.camera.resize(size.cssW, size.cssH);
+  }
+
+  private scheduleResize(): void {
+    if (this.resizePending) return;
+    this.resizePending = true;
+    requestAnimationFrame(() => this.resize());
+  }
+
+  setDprCap(cap: number): void {
+    this.settings.dprCap = cap;
+    this.saveSettings();
+    this.resize();
+  }
+
+  private saveSettings(): void {
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(this.settings));
+    } catch {
+      /* storage unavailable: settings stay for this session */
+    }
   }
 
   start(): void {
@@ -94,9 +158,11 @@ export class Game {
       this.perf.frame.add(dt);
       this.perf.ticksPerFrame.add(n);
     }
+    // Safety net for browsers that do not fire resize while the URL bar moves.
+    if (this.canvas.clientWidth !== Math.round(this.size.cssW) || this.canvas.clientHeight !== Math.round(this.size.cssH)) this.resize();
     this.applyFollow();
     const r0 = performance.now();
-    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.ctx.setTransform(this.size.sx, 0, 0, this.size.sy, 0, 0);
     this.lastRenderStats = render(this.ctx, this.state, this.camera, {
       alpha: this.clock.alpha,
       now,
@@ -169,7 +235,7 @@ export class Game {
   // ---------------------------------------------------------------- input
   private bindInput(): void {
     const c = this.canvas;
-    const pt = (e: PointerEvent | WheelEvent | MouseEvent) => ({ x: e.clientX, y: e.clientY });
+    const pt = (e: PointerEvent | WheelEvent | MouseEvent) => ({ x: e.clientX - this.rect.left, y: e.clientY - this.rect.top });
     c.addEventListener('pointerdown', (e) => {
       c.setPointerCapture(e.pointerId);
       this.gestures.down(e.pointerId, pt(e), performance.now());
@@ -310,6 +376,7 @@ export class Game {
         if (b.kind !== 'star') btn('Buraya meteor gönder (demo)', () => this.demoMeteor(b.id, (sec.index + 0.5) / b.sectors.length));
       }
     }
+    this.details.dataset.kind = 'details';
     this.details.classList.remove('hidden');
   }
 
@@ -340,6 +407,81 @@ export class Game {
     } catch (err) {
       this.toast(`Yükleme hatası: ${(err as Error).message}`);
     }
+  }
+
+  // ---------------------------------------------------------------- fullscreen
+  /** Toggle fullscreen from a user gesture; reports only the observed outcome. */
+  async toggleFullscreen(): Promise<void> {
+    const doc = document as unknown as FsDocument;
+    const el = document.documentElement as unknown as FsElement;
+    const waitChange = () =>
+      new Promise<void>((res) => {
+        const done = () => {
+          clearTimeout(timer);
+          document.removeEventListener('fullscreenchange', done);
+          document.removeEventListener('fullscreenerror', done);
+          res();
+        };
+        const timer = setTimeout(done, 1500);
+        document.addEventListener('fullscreenchange', done);
+        document.addEventListener('fullscreenerror', done);
+      });
+    const res = await toggleFullscreen(doc, el, waitChange);
+    this.onFullscreenChange();
+    if (res.ok) {
+      if (res.state === 'entered') {
+        // Optional; many browsers refuse orientation lock. Never reported as success.
+        const so = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
+        so.lock?.('landscape').catch(() => undefined);
+      }
+      return;
+    }
+    this.showFullscreenGuide(res.reason);
+  }
+
+  private onFullscreenChange(): void {
+    this.fullscreenState = isFullscreen(document as unknown as FsDocument) ? 'on' : 'off';
+    const b = this.hud.querySelector<HTMLButtonElement>('button[data-role="fullscreen"]');
+    if (b) {
+      b.setAttribute('aria-pressed', String(this.fullscreenState === 'on'));
+      b.classList.toggle('active', this.fullscreenState === 'on');
+      b.title = this.fullscreenState === 'on' ? 'Tam ekrandan çık' : 'Tam ekran';
+    }
+    this.scheduleResize();
+  }
+
+  showFullscreenGuide(reason: string): void {
+    this.details.replaceChildren();
+    const add = (tag: string, text: string, cls?: string) => {
+      const el = document.createElement(tag);
+      el.textContent = text;
+      if (cls) el.className = cls;
+      this.details.appendChild(el);
+      return el;
+    };
+    const close = document.createElement('button');
+    close.textContent = '✕';
+    close.className = 'close';
+    close.setAttribute('aria-label', 'Kapat');
+    close.addEventListener('click', () => this.closeDetails());
+    this.details.appendChild(close);
+    add('h3', 'Tam ekran açılamadı');
+    add('p', `Neden: ${({ unsupported: 'tarayıcı desteklemiyor', denied: 'tarayıcı isteği reddetti', timeout: 'tarayıcı yanıt vermedi' } as Record<string, string>)[reason] ?? reason}.`);
+    add('p', INSTALL_GUIDE, 'hint');
+    if (isStandaloneDisplay(window.matchMedia?.bind(window))) add('p', 'Not: Uygulama zaten yüklü modda çalışıyor.', 'hint');
+    const prompt = this.installPrompt;
+    if (prompt) {
+      const b = document.createElement('button');
+      b.textContent = 'Uygulamayı yükle';
+      b.addEventListener('click', () => {
+        this.installPrompt = null;
+        prompt.prompt().catch(() => undefined);
+        this.closeDetails();
+      });
+      this.details.appendChild(b);
+    }
+    this.details.dataset.kind = 'fullscreen-guide';
+    this.details.classList.remove('hidden');
   }
 
   // ---------------------------------------------------------------- HUD
@@ -383,6 +525,11 @@ export class Game {
     tool('💾', 'Kaydet', () => this.save());
     tool('📂', 'Yükle', () => this.load());
     tool('⏱', 'Performans panelini aç/kapat', () => this.perfEl.classList.toggle('hidden'));
+    tool('⛶', 'Tam ekran', () => void this.toggleFullscreen());
+    const fs = tools.lastElementChild as HTMLButtonElement;
+    fs.dataset.role = 'fullscreen';
+    fs.setAttribute('aria-pressed', 'false');
+    fs.title = 'Tam ekran';
     this.hud.appendChild(tools);
   }
 

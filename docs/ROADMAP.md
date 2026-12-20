@@ -93,17 +93,17 @@ Kaynak: [F1.0](prompts/F1.0.md) · Dal: `claude/inspiring-archimedes-ote1wf` (F0
 - Bağımlılık: F0
 - Durum: TAMAMLANDI
 - Kabul: DESIGN_ADDENDUM_01..06 ve F1.0 talimatı main'den merge olmadan alındı; her GEN-* kimliği bağımlılık ve BEKLİYOR durumuyla MASTER_DESIGN, ROADMAP ve STATUS'ta yer alır (otomatik testle denetlenir); tekrar ve çakışmalar açıkça çözüldü; kullanıcının Render ekran görüntüsü kanıtı TEST_REPORT ve STATUS'ta sınırlı kanıt olarak kayıtlı; F0-06/F0-09 KISMEN kalır.
-- Kanıt: MASTER_DESIGN §2.5–2.7, aşağıdaki GEN tablosu, STATUS, DEC-0012, TR-010. `tests/docs.test.ts`, eklerdeki tüm GEN kimliklerinin (aralıklar açılarak) üç belgede de bulunduğunu ve F1.0 görev durumlarının ROADMAP ile STATUS arasında eşleştiğini denetler.
+- Kanıt: MASTER_DESIGN §2.5–2.7, aşağıdaki GEN tablosu, STATUS, DEC-0012, TR-010. `tests/docs.test.ts`, eklerdeki 41 GEN kimliğinin (aralıklar açılarak) üç belgede durum ve bağımlılıkla yer aldığını ve F1.0 görev durumlarının ROADMAP ile STATUS arasında eşleştiğini denetler.
 - Kalan: —
-- Commit: (bu aşamanın commit'i STATUS'ta)
+- Commit: 8711466
 
 ### F1.0-01 — Tam ekran ve mobil görünüm
 - Bağımlılık: F0-06, F1.0-00
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: Her zaman erişilebilir kompakt tam ekran düğmesi (giriş/çıkış durumu); `requestFullscreen` yalnızca kullanıcı jestiyle; `fullscreenchange`/`fullscreenerror` işlenir; özellik tespiti; desteklenmiyorsa veya reddedilirse PWA kurulum rehberi gösterilir ve başarı iddia edilmez; dinamik viewport ve güvenli alanlar; yeniden boyutlandırma ve yön değişiminde kamera ve dokunma koordinatları korunur; tuval gerilmez; daireler her en-boy oranında ve DPR'de daire kalır; HUD kompakt, kontroller kesilmez ve çakışmaz. Masaüstü ve Android emülasyonunda test edilir (reddedilen tam ekran, yeniden boyutlandırma, çıkış, DPR).
-- Kanıt: —
-- Kalan: Tümü.
-- Commit: —
+- Kanıt: TR-011. Yeniden üretim: F0 build'inde, URL çubuğu simüle edilen Pixel 7 yatay emülasyonunda (`innerHeight` = 100vh kutusu − 56 px) 120 px'lik kalibrasyon dairesi 120×141 px (oran 0,846) çizildi; normal emülasyonda 120×120. Mekanizma: arka bellek ve kamera `innerWidth/innerHeight`'tan, CSS kutusu `100vw/100vh`'tan boyutlanıyordu. Düzeltme: `src/app/viewport.ts` (ölçülen kutudan eksen başına tam ölçek), `game.ts` (getBoundingClientRect, ResizeObserver, visualViewport, orientationchange, fullscreenchange, kare başına güvenlik denetimi; işaretçi koordinatları kutuya göre), CSS `100dvh`. `src/app/fullscreen.ts` (özellik tespiti, webkit yedeği, yalnızca gözlenen sonuç), HUD'da ⛶ (aria-pressed), reddedilen/desteklenmeyen durumda PWA kurulum rehberi ve varsa `beforeinstallprompt` ile 'Uygulamayı yükle'. Testler: `tests/viewport.test.ts` (10), `e2e/viewport.e2e.mjs` (20 kontrol: 6 viewport/DPR'de daire oranı 0,997–1,003, HUD çakışmasız ve ≤56 px, URL çubuğu simülasyonunda uzun basma doğru sektörü buluyor, yeniden boyutlandırma ve dikey/yatay geçişte daire ve kamera merkezi korunuyor, tam ekrana giriş/çıkış, reddedilen ve desteklenmeyen tam ekranda rehber ve sahte başarı yok, oyun çalışmaya devam ediyor).
+- Kalan: Gerçek Android cihazda elips düzeltmesinin ve tam ekranın doğrulanması (KI-0014, KI-0001). Kök neden gerçek cihazda doğrulanmadı; düzeltme yeniden üretilen mekanizmayı giderir. Güvenli alan (çentik) davranışı yalnızca CSS ile; cihazda görülmedi.
+- Commit: (F1.0-01 commit'i)
 
 ### F1.0-02 — Organik gezegen görselleri
 - Bağımlılık: F1.0-01

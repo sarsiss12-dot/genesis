@@ -98,3 +98,33 @@ Yorum: Varsayılan sistemde tick maliyeti ihmal edilebilir. En büyük yapıland
 - Kanıtlanmayanlar: cihaz modeli ve tarayıcı sürümü; dokunma jestleri; kaydet/yükle; meteor; 10×; çevrimdışı/PWA; ağ.
 - Durum etkisi: F0-06 ve F0-09 KISMEN kalır.
 - Görüntülerde tespit edilen kusurlar: elips gövdeler ve halkalar (KI-0014), büyük tarayıcı arayüzü (KI-0015), dilimli yüzey ve üçgen seçim (F1.0-02/03).
+
+### TR-011 · 2026-12-20 · F1.0-01 · GEÇTİ (emülasyon)
+- **Yeniden üretim (düzeltmeden önce, F0 build'i):** `e2e/aspect.mjs` bir kalibrasyon dairesi çiziyor: oyunun kendi tuval koordinatlarında, gerçek bir kareden hemen sonra, yarıçapı 60 CSS px. Ardından sayfanın gerçek ekran görüntüsünde dairenin genişliğini ve yüksekliğini ölçüyor.
+
+| Durum | Ölçülen daire (CSS px) | Oran |
+|---|---|---|
+| Masaüstü 1280×720 | 120,0 × 120,0 | 1,000 |
+| Pixel 7 yatay emülasyonu | 119,6 × 119,3 | 1,003 |
+| Pixel 7 yatay + simüle URL çubuğu (`innerHeight` = kutu − 56 px) | 119,6 × 141,4 | **0,846** |
+
+  - Simüle durumda: tuval CSS kutusu 863×360, arka bellek 1726×608, kamera 863×304.
+  - Sonuç: tuvalin CSS kutusu (`100vw×100vh`) ile arka bellek/kamera (`innerWidth×innerHeight`) farklı olduğunda içerik dikey olarak gerilir. Bu, kullanıcının ekran görüntülerindeki elips gövdelerle uyumlu bir mekanizmadır. Gerçek cihazda kök neden olduğu **doğrulanmadı** (cihaz yok).
+- **Düzeltme:**
+  - Arka bellek ve kamera artık tuvalin ölçülen CSS kutusundan boyutlanıyor, eksen başına tam ölçekle (`src/app/viewport.ts`).
+  - CSS `100dvh` kullanıyor.
+  - Yeniden boyutlandırma olayları dinleniyor; ayrıca her karede bir güvenlik denetimi yapılıyor.
+- **Komutlar:** `npm run verify` → 13 dosya / 98 test geçti. `npm run build && node e2e/run.mjs ui` → **41/41 PASS**: önceki 21 kontrol değişmeden geçti, 20 yeni kontrol eklendi.
+- **Birim testleri** (`tests/viewport.test.ts`, 10):
+  - 9 boyut × 7 DPR × 4 sınır için eksen başına eşleme tam (yarıçap farkı < 1e-9).
+  - F0 hata modu belgelendi (oran 0,844).
+  - Yeniden boyutlandırmada kamera merkezi ve zoom korunuyor.
+  - Tam ekran: destek tespiti; standart ve webkit giriş/çıkış; desteklenmiyorsa hiçbir API çağrılmıyor; ret; durum değişmezse başarı iddia edilmiyor; yüklü görüntü modu tespiti.
+- **E2E** (`e2e/viewport.e2e.mjs`, Chromium headless):
+  - Daire oranı 6 yapılandırmada 0,997–1,003: masaüstü @1 ve @2, Pixel 7 yatay @2,625, URL çubuğu simülasyonu, Pixel 7 dikey, 640×360 @3.
+  - HUD 5 yatay yapılandırmada ekranın içinde, çakışmasız, hedefler ≥ 40 px, yükseklik 48 px.
+  - URL çubuğu simülasyonunda uzun basma gezegendeki sektörü buluyor.
+  - Pencere 1280×720 → 900×700 → 700×900 → 1280×720 boyunca daire oranı 1,000; kamera merkezi ve zoom bit düzeyinde korunuyor.
+  - Tam ekran düğmesi giriyor (`document.fullscreenElement` ve aria-pressed=true) ve çıkıyor.
+  - Reddedilen (`requestFullscreen` reddediliyor) ve desteklenmeyen (standart ve webkit API'ler kapalı) durumlarda kurulum rehberi gösteriliyor; neden doğru; aria-pressed=false; oyun tick üretmeye devam ediyor.
+- **Sınır:** URL çubuğu bir JS simülasyonudur. Gerçek Android tarayıcı, gerçek tam ekran ve çentik/güvenli alanlar KOŞULMADI (KI-0001, KI-0014).

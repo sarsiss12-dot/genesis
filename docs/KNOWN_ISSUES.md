@@ -41,11 +41,12 @@ Headless, GPU'suz (SwiftShader) Chromium'da CPU 4× yavaşlatılmışken DPR 2'd
 ## KI-0013 · AÇIK · Düşük — Tarayıcı zamanlayıcı çözünürlüğü
 `performance.now()` tarayıcıda 0,1 ms'ye yuvarlanıyor. Tick süresi istatistikleri (özellikle p95) bu yüzden kuantize. Hassas tick ölçümü için Node benchmark'ı kullanılır.
 
-## KI-0014 · AÇIK · Yüksek — Gerçek Android ekranında gövdeler ve yörünge halkaları elips
+## KI-0014 · AÇIK (emülasyonda düzeltildi, cihazda doğrulanmadı) · Yüksek — Gerçek Android ekranında gövdeler ve yörünge halkaları elips
 Kaynak: kullanıcının Render ekran görüntüleri (TR-010). F1.0-01'de yeniden üretilecek ve düzeltilecek. Kök neden henüz doğrulanmadı. İncelenecek aday: tuvalin CSS boyutu `100vw×100vh`, arka belleği ve kamera ise `innerWidth×innerHeight`. Mobil tarayıcıda araç çubuğu görünürken `100vh` ≠ `innerHeight` olabilir; bu da tuvalin dikey olarak gerilmesine yol açar.
+F1.0-01 güncellemesi (TR-011): Mekanizma emülasyonda yeniden üretildi (oran 0,846) ve düzeltildi; tuval artık ölçülen kutusundan boyutlanıyor. Gerçek cihazda doğrulama bekliyor.
 
 ## KI-0015 · AÇIK · Orta — Tarayıcı arayüzü oyun alanını daraltıyor
-Ekran görüntülerinde tarayıcı adres çubuğu ve sistem çubukları yatay ekranda alanın önemli bir kısmını kaplıyor. Tam ekran düğmesi ve PWA kurulum rehberi F1.0-01'de.
+Ekran görüntülerinde tarayıcı adres çubuğu ve sistem çubukları yatay ekranda alanın önemli bir kısmını kaplıyor. F1.0-01: ⛶ tam ekran düğmesi ve tam ekran olmadığında PWA kurulum rehberi eklendi; manifest zaten `display: fullscreen`. Gerçek cihazda doğrulanmadı.
 
 ## KI-0016 · AÇIK · Orta — Sis ve oyuncu başına bilgi sınırı UI'da yok
 Tarayıcı demosu tüm gövdeleri ve sektörleri gösteriyor. GEN-EXP-01..03 ile F1-06, F1-12 ve F8-05 uygulanana kadar yeni görsel özellikler gizli veri göstermemeli; F1.0 yalnızca F0'da zaten görünen veriyi kullanır. Snapshot filtresi (F0-08) yalnızca stokları gizliyor.

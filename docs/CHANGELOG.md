@@ -7,6 +7,14 @@ Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 ### Eklendi
 - F1.0-00: DESIGN_ADDENDUM_01..06 ve F1.0 talimatı main'den dosya olarak alındı (merge yok). 41 GEN kimliği bağımlılıkları ve BEKLİYOR durumuyla MASTER_DESIGN §2.5, ROADMAP ve STATUS'a işlendi. Çakışma çözümleri MASTER_DESIGN §2.7 ve DEC-0012'de. F1.0-00..06 görev blokları eklendi. Kullanıcının F0 saha kanıtı TR-010'a yazıldı. KI-0014..0017 eklendi. Belge testi GEN kapsamasını ve F1.0 durum eşleşmesini denetliyor.
 
+### Düzeltildi
+- F1.0-01: Tuval gerilmesi (KI-0014). Arka bellek ve kamera artık tuvalin ölçülen CSS kutusundan boyutlanıyor; CSS `100dvh` kullanıyor; işaretçi koordinatları kutuya göre hesaplanıyor.
+
+### Eklendi (F1.0-01)
+- ⛶ tam ekran düğmesi: giriş/çıkış durumu ve webkit yedeği. Reddedildiğinde veya desteklenmediğinde PWA kurulum rehberi ve `beforeinstallprompt` düğmesi.
+- Kompakt tek satırlık HUD.
+- `e2e/aspect.mjs` (kalibrasyon dairesiyle en-boy ölçümü), `e2e/viewport.e2e.mjs` (20 kontrol), `tests/viewport.test.ts` (10 test).
+
 ## FOUNDATION.0
 
 ### Eklendi
