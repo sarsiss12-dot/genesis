@@ -7,7 +7,8 @@ import type { Body, BuildingType, GameState, Id } from '../sim/types';
 import type { Camera } from './camera';
 import type { ArtCanvas, PlanetArt } from './planetArt';
 import { MAX_UNDERGROUND_SLOTS, maxUndergroundSlots, SLOT_DEPTH_M } from '../sim/constants';
-import { isOcean } from '../sim/coords';
+import { isOcean, sectorOf } from '../sim/coords';
+import { isKnown } from '../sim/explore';
 
 export type ViewLayer = 'surface' | 'underground' | 'orbit';
 import { atmosphereVisualRadius, layerVisualRadius, layoutSystem, meteorView, systemDistance, unitViewPosition, type VisualBody } from './scale';
@@ -68,6 +69,17 @@ export interface RenderStats {
 
 let starfield: { x: number; y: number; a: number }[] | null = null;
 
+/**
+ * Whether the viewer knows a sector (F2.1-06): only bodies in the viewer's
+ * knowledge map are fogged; without a map everything is known.
+ */
+export function knowsFn(state: GameState, viewer: Id | null | undefined): (bodyId: Id, sector: number) => boolean {
+  const me = viewer == null ? undefined : state.states.find((x) => x.id === viewer);
+  if (!me?.known) return () => true;
+  const map = me.known;
+  return (bodyId, sector) => !(String(bodyId) in map) || isKnown(me, bodyId, sector);
+}
+
 function bodyBaseColor(b: Body): string {
   if (b.kind === 'star') return '#ffd27a';
   if (b.surfaceKind === 'gas') return '#c9a46b';
@@ -120,9 +132,11 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
     drawBody(ctx, state, b, vis, sp.x, sp.y, sr, light, stateColor, opts, stats, t);
   }
 
-  // Units.
+  // Units (other states' units in unexplored sectors are not drawn, F2.1-06).
+  const knows = knowsFn(state, opts.viewer);
   for (const u of state.units) {
     const b = state.bodies.find((x) => x.id === u.bodyId)!;
+    if (u.owner !== opts.viewer && u.kind !== 'satellite' && !knows(b.id, sectorOf(u.angle, b.sectors.length))) continue;
     const vis = layout.get(b.id)!;
     const sr = vis.r * cam.zoom;
     if (sr < 12) continue;
@@ -136,7 +150,13 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
     ctx.lineWidth = opts.selectedUnit === u.id ? 2 : 1;
     const s = Math.max(3, Math.min(7, sr / 25));
     ctx.beginPath();
-    if (u.kind === 'ground') {
+    if (u.kind === 'scout') {
+      ctx.moveTo(x + s * 1.2, y);
+      ctx.lineTo(x, y - s * 1.2);
+      ctx.lineTo(x - s * 1.2, y);
+      ctx.lineTo(x, y + s * 1.2);
+      ctx.closePath();
+    } else if (u.kind === 'ground') {
       const a = worldAngle * TAU;
       ctx.moveTo(x + Math.cos(a) * s * 1.4, y + Math.sin(a) * s * 1.4);
       ctx.lineTo(x + Math.cos(a + 2.4) * s, y + Math.sin(a + 2.4) * s);
@@ -332,11 +352,21 @@ function drawBody(
   }
 
   if (r <= 10) return;
+  const knows = knowsFn(state, opts.viewer);
+  // Unexplored sectors (F2.1-06): darkened rim band, no foreign ownership or buildings shown.
+  if (b.surfaceKind === 'rocky') {
+    ctx.fillStyle = 'rgba(6,8,14,0.55)';
+    for (let i = 0; i < n; i++) {
+      if (knows(b.id, i)) continue;
+      ringSegment(ctx, x, y, r * 0.8, r + 0.5, (i / n + vis.rotation) * TAU, ((i + 1) / n + vis.rotation) * TAU);
+      ctx.fill();
+    }
+  }
   // Ownership rim.
   ctx.lineWidth = Math.min(7, Math.max(2, r * 0.04));
   for (let i = 0; i < n; i++) {
     const sec = b.sectors[i]!;
-    if (sec.owner === null) continue;
+    if (sec.owner === null || (sec.owner !== opts.viewer && !knows(b.id, i))) continue;
     ctx.strokeStyle = stateColor.get(sec.owner) ?? '#fff';
     ctx.beginPath();
     ctx.arc(x, y, r + ctx.lineWidth / 2, (i / n + vis.rotation) * TAU, ((i + 1) / n + vis.rotation) * TAU);
@@ -363,7 +393,7 @@ function drawBody(
     }
   }
   // Symbolic grouped buildings along the circumference (surface view only), zoom-aware.
-  if (layer === 'surface' && r > 25) drawBuildings(ctx, b, x, y, r, vis.rotation, stats);
+  if (layer === 'surface' && r > 25) drawBuildings(ctx, b, x, y, r, vis.rotation, stats, (i) => b.sectors[i]!.owner === opts.viewer || knows(b.id, i));
   // Orbit ring for satellites (emphasised in the orbit view).
   if (r > 12) {
     ctx.setLineDash(layer === 'orbit' ? [] : [3, 5]);
@@ -488,7 +518,7 @@ function glyph(ctx: CanvasRenderingContext2D, type: BuildingType, s: number) {
  * medium zoom (or when glyphs would not fit), per-type glyphs with counts
  * when there is room. They rotate with their sector.
  */
-function drawBuildings(ctx: CanvasRenderingContext2D, b: Body, x: number, y: number, r: number, rotation: number, stats: RenderStats) {
+function drawBuildings(ctx: CanvasRenderingContext2D, b: Body, x: number, y: number, r: number, rotation: number, stats: RenderStats, visible: (i: number) => boolean) {
   const n = b.sectors.length;
   const arc = (TAU * r) / n;
   const size = Math.max(4, Math.min(14, r / 30));
@@ -498,6 +528,7 @@ function drawBuildings(ctx: CanvasRenderingContext2D, b: Body, x: number, y: num
   ctx.strokeStyle = 'rgba(0,0,0,0.65)';
   for (let i = 0; i < n; i++) {
     const sec = b.sectors[i]!;
+    if (!visible(i)) continue;
     const entries = (Object.entries(sec.buildings) as [BuildingType, number][]).filter(([, c]) => c > 0);
     if (!entries.length) continue;
     const a = ((i + 0.5) / n + rotation) * TAU;

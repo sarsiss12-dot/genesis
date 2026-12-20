@@ -16,7 +16,7 @@ import { FixedStepClock } from './clock';
 import { GestureTracker, type GestureAction } from './gestures';
 import { PerfMonitor } from './perf';
 import { pick, type PickResult } from './pick';
-import { BUILDING_STYLE, render, type Flash, type RenderStats, type ViewLayer } from './render';
+import { BUILDING_STYLE, knowsFn, render, type Flash, type RenderStats, type ViewLayer } from './render';
 import { layoutSystem, renderTime } from './scale';
 import { INSTALL_GUIDE, isFullscreen, isStandaloneDisplay, toggleFullscreen, type FsDocument, type FsElement } from './fullscreen';
 import { canvasSize, type CanvasSize } from './viewport';
@@ -25,6 +25,8 @@ import type { KnownEnv } from './terrain';
 import { blockedText, buildCost, canBuildIn, designOf, excavateCost } from '../sim/speciesRules';
 import { BIOCHEM_LABEL, SOLVENT_LABEL } from '../sim/species';
 import type { Climate } from '../sim/environment';
+import { lifeFlows, pumpYield } from '../sim/life';
+import { floraCap, floraFamily, FLORA_LABEL } from '../sim/biosphere';
 
 /** Presentation-only settings (never part of the simulation state or saves). */
 export interface ViewSettings {
@@ -403,6 +405,11 @@ export class Game {
         this.toast(`Komut reddedildi: ${e.reason}`);
       } else if (e.type === 'unitStalled') {
         this.note(`Birim ${e.unitId} durdu: ${blockedText(e.reason)}`);
+      } else if (e.type === 'exploreDone') {
+        const u = this.state.units.find((x) => x.id === e.unitId);
+        if (u?.owner === this.player) this.note(`Keşif bitti (birim ${e.unitId}): ${blockedText(e.reason)}`);
+      } else if (e.type === 'shortage' && e.stateId === this.player) {
+        this.toast(`Kıtlık: ${[e.food ? 'besin' : '', e.liquid ? 'yaşam sıvısı' : ''].filter(Boolean).join(' ve ')} yetmiyor — sağlık düşüyor`);
       }
     }
     this.flashes = this.flashes.filter((f) => f.until > now);
@@ -514,7 +521,7 @@ export class Game {
   }
 
   pickAt(at: { x: number; y: number }): PickResult {
-    return pick(this.state, this.camera, layoutSystem(this.state, renderTime(this.state, this.clock.alpha)), at);
+    return pick(this.state, this.camera, layoutSystem(this.state, renderTime(this.state, this.clock.alpha)), at, this.player);
   }
 
   // ---------------------------------------------------------------- details panel
@@ -538,6 +545,7 @@ export class Game {
         this.closeDetails();
       });
       this.details.appendChild(b);
+      return b;
     };
     const close = document.createElement('button');
     close.textContent = '✕';
@@ -554,6 +562,10 @@ export class Game {
       h('p', `Sahip: ${owner.name} · Katman: ${u.layer} · İrtifa: ${u.altitudeKm} km`);
       h('p', `Durum: ${u.status}${u.stallReason ? ` — ${blockedText(u.stallReason)}` : ''}`);
       if (u.owner === this.player && u.kind !== 'satellite') h('p', 'Seçildi. Hedef sektörü uzun basarak seçin ve "Seçili birimi buraya gönder" düğmesine dokunun.', 'hint');
+      if (u.owner === this.player && (u.kind === 'scout' || u.kind === 'ground') && owner.known) {
+        if (u.explore) h('p', 'Keşif sürüyor: en yakın bilinmeyen erişilebilir alana gidiyor.').dataset.role = 'exploring';
+        else btn('En yakın bilinmeyen alanı keşfet', () => this.submit({ issuer: this.player, cmd: { type: 'explore', unitId: u.id } })).dataset.role = 'explore';
+      }
     } else {
       const b = s.bodies.find((x) => x.id === p.bodyId)!;
       h('h3', `${b.name} (${b.kind})`);
@@ -562,11 +574,22 @@ export class Game {
       if (b.climate && env) h('p', climateText(b.climate, env)).dataset.role = 'climate';
       if (p.kind === 'sector') {
         const sec = b.sectors[p.index]!;
+        if (!knowsFn(s, this.player)(b.id, sec.index)) {
+          h('h4', `Sektör ${sec.index} — keşfedilmemiş`);
+          h('p', 'İçerik bilinmiyor: kaynaklar, bitki örtüsü, sıvı derinliği ve sakinler ancak bir birim buraya ulaşınca görünür.').dataset.role = 'unexplored';
+          const su = this.selectedUnit !== null ? s.units.find((u) => u.id === this.selectedUnit && u.owner === this.player && u.bodyId === b.id && u.kind !== 'satellite') : undefined;
+          if (su) btn(`Seçili birimi (#${su.id}) buraya gönder`, () => this.submit({ issuer: this.player, cmd: { type: 'moveUnit', unitId: su.id, targetAngle: (sec.index + 0.5) / b.sectors.length } }));
+          this.details.dataset.kind = 'details';
+          this.details.classList.remove('hidden');
+          return;
+        }
         const owner = s.states.find((x) => x.id === sec.owner);
         h('h4', `Sektör ${sec.index} — ${isOcean(b, sec) ? 'okyanus' : b.surfaceKind === 'gas' ? 'gaz' : 'kara'}`);
         h('p', `Sahip: ${owner?.name ?? 'yok'} · Yükselti ${sec.elevationM} m · Nüfus ${sec.population.toLocaleString('tr-TR')} · Hasar ‰${sec.damage}`);
         const blds = Object.entries(sec.buildings).map(([k, v]) => `${BUILDING_STYLE[k as keyof typeof BUILDING_STYLE].label} ×${v}`);
         h('p', `Binalar: ${blds.length ? blds.join(', ') : '—'}`);
+        const fam = floraFamily(b, sec);
+        if (fam) h('p', `Yerli bitki örtüsü: ${FLORA_LABEL[fam]} · örtü ‰${sec.flora}/${floraCap(b, sec)}`).dataset.role = 'flora';
         const surf = RESOURCES.filter((r) => sec.surface[r]).map((r) => `${r} ${sec.surface[r]} t`);
         h('p', `Yüzey yatakları: ${surf.length ? surf.join(', ') : '—'}`);
         h('p', sec.owner === this.player ? `Gömülü yatak derinliği: ${sec.undergroundDepthM} m (içerik keşif gerektirir, F3-03)` : 'Gömülü yataklar: bilinmiyor');
@@ -582,6 +605,11 @@ export class Game {
         if (sec.owner === this.player && canBuildIn(design, b, sec)) {
           btn(`Çiftlik inşa et (${costText(buildCost(design, 'farm'))})`, () => this.submit({ issuer: this.player, cmd: { type: 'build', bodyId: b.id, sector: sec.index, building: 'farm' } }));
           btn(`Konut inşa et (${costText(buildCost(design, 'housing'))})`, () => this.submit({ issuer: this.player, cmd: { type: 'build', bodyId: b.id, sector: sec.index, building: 'housing' } }));
+          if (s.states.find((x) => x.id === this.player)?.life) {
+            const y = pumpYield(design, b, sec);
+            btn(`Sıvı pompası inşa et (${costText(buildCost(design, 'pump'))}; ${y ? `+${y}/sa` : 'burada çözücü yok'})`, () => this.submit({ issuer: this.player, cmd: { type: 'build', bodyId: b.id, sector: sec.index, building: 'pump' } }));
+            btn(`Depo inşa et (${costText(buildCost(design, 'storage'))}; +2 gün kapasite)`, () => this.submit({ issuer: this.player, cmd: { type: 'build', bodyId: b.id, sector: sec.index, building: 'storage' } }));
+          }
         }
         if (sec.owner === this.player && rockyLand) {
           const avail = sec.surface.silicate ?? 0;
@@ -764,6 +792,12 @@ export class Game {
     info.id = 'hud-info';
     info.className = 'hud-info';
     this.hud.appendChild(info);
+    const life = document.createElement('div');
+    life.id = 'hud-life';
+    life.className = 'hud-info hud-life';
+    life.dataset.role = 'life';
+    life.hidden = true;
+    this.hud.appendChild(life);
     const speeds = document.createElement('div');
     speeds.className = 'hud-group';
     for (const s of SPEEDS) {
@@ -809,6 +843,18 @@ export class Game {
     const pop = home.sectors.filter((x) => x.owner === me.id).reduce((a, x) => a + x.population, 0);
     const info = document.getElementById('hud-info')!;
     info.textContent = `${me.name} · Gün ${day} ${hh}:${mm} · Tick ${s.tick} · Nüfus ${pop.toLocaleString('tr-TR')} · Silikat ${me.stock.silicate ?? 0} t · Demir ${me.stock.iron ?? 0} t · Meteor ${s.meteors.length}`;
+    const lifeEl = document.getElementById('hud-life');
+    if (lifeEl) {
+      if (me.life) {
+        const f = lifeFlows(s, me);
+        const k = (v: number) => (v >= 10000 ? `${Math.round(v / 1000)}k` : String(v));
+        const net = (p: number, u: number) => `${p - u >= 0 ? '+' : ''}${k(p - u)}/sa`;
+        lifeEl.textContent = `Besin ${k(me.life.food)}/${k(f.foodCap)} (${net(f.foodProd, f.foodUse)}) · ${SOLVENT_LABEL[designOf(s, me.id).solvent]} ${k(me.life.liquid)}/${k(f.liquidCap)} (${net(f.liquidProd, f.liquidUse)}) · Sağlık %${Math.round(me.life.health / 10)}`;
+        lifeEl.classList.toggle('warn', me.life.health < 900 || f.foodProd < f.foodUse || f.liquidProd < f.liquidUse);
+        lifeEl.title = `Besin yolu: ${f.foodPath}${f.liquidNote ? ` · Sıvı: ${f.liquidNote}` : ''} · Konut kapasitesi ${f.housing.toLocaleString('tr-TR')}`;
+        lifeEl.hidden = false;
+      } else lifeEl.hidden = true;
+    }
     for (const b of this.hud.querySelectorAll<HTMLButtonElement>('button[data-speed]')) b.classList.toggle('active', Number(b.dataset.speed) === this.clock.speed);
     const r = this.perf.report();
     this.perfEl.textContent = `FPS ${r.fps.toFixed(0)} · kare ${r.frameMs.mean.toFixed(1)}/${r.frameMs.p95.toFixed(1)} ms (ort/p95) · çizim ${r.renderMs.mean.toFixed(2)} ms · tick ${r.tickMs.mean.toFixed(3)} ms · düşen tick ${this.clock.droppedTicks}`;

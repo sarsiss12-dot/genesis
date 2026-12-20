@@ -3,16 +3,20 @@ import { sectorOf } from '../sim/coords';
 import type { GameState, Id } from '../sim/types';
 import type { Camera, Point } from './camera';
 import { unitViewPosition, type VisualBody } from './scale';
+import { knowsFn } from './render';
 
 export type PickResult = { kind: 'unit'; unitId: Id } | { kind: 'sector'; bodyId: Id; index: number } | { kind: 'body'; bodyId: Id } | null;
 
-export function pick(state: GameState, cam: Camera, layout: Map<Id, VisualBody>, at: Point): PickResult {
+/** `viewer`: other states' units in sectors the viewer has not explored cannot be picked (F2.1-06). */
+export function pick(state: GameState, cam: Camera, layout: Map<Id, VisualBody>, at: Point, viewer: Id | null = null): PickResult {
+  const knows = knowsFn(state, viewer);
   // Units first (small targets), only when their body is drawn large enough.
   let bestUnit: { id: Id; d: number } | null = null;
   for (const u of state.units) {
     const b = state.bodies.find((x) => x.id === u.bodyId)!;
     const vis = layout.get(b.id)!;
     if (vis.r * cam.zoom < 12) continue;
+    if (u.owner !== viewer && u.kind !== 'satellite' && !knows(b.id, sectorOf(u.angle, b.sectors.length))) continue;
     const sp = cam.worldToScreen(unitViewPosition(b, vis, u));
     const d = Math.hypot(sp.x - at.x, sp.y - at.y);
     if (d <= 14 && (!bestUnit || d < bestUnit.d)) bestUnit = { id: u.id, d };

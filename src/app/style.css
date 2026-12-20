@@ -79,6 +79,9 @@ button.active {
 .hud > * {
   pointer-events: auto;
 }
+.hud-life.warn {
+  color: #ffb74d;
+}
 .hud-info {
   flex: 1 1 80px;
   min-width: 0;
