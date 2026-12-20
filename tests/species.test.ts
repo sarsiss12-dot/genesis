@@ -29,6 +29,7 @@ import { validateState } from '../src/persist/validate';
 import { projectState, publicPart } from '../src/net/view';
 import { canonicalHash } from '../src/sim/canonical';
 import type { Body, GameState } from '../src/sim/types';
+import { deleteTemplate, listTemplates, loadTemplate, parseTemplate, saveTemplate, serializeTemplate, TemplateError } from '../src/persist/speciesTemplate';
 import { testConfig } from './helpers';
 
 const sp = (over: Partial<SpeciesDesign> = {}): SpeciesDesign => ({ ...structuredClone(DEFAULT_SPECIES), name: 'Test', ...over });
@@ -351,5 +352,75 @@ describe('knowledge isolation (F2.0-05, GEN-KNOW)', () => {
       expect(v1.bodies.find((b) => b.id === aiHome.id)!.climate!.life).toBe(w.species[1]!.design.biochem);
     }
     expect(canonicalHash(publicPart(v0))).toBe(canonicalHash(publicPart(v1)));
+  });
+});
+
+describe('species templates (F2.0-06)', () => {
+  class MemStore {
+    m = new Map<string, string>();
+    getItem(k: string) {
+      return this.m.get(k) ?? null;
+    }
+    setItem(k: string, v: string) {
+      this.m.set(k, v);
+    }
+    removeItem(k: string) {
+      this.m.delete(k);
+    }
+    get length() {
+      return this.m.size;
+    }
+    key(i: number) {
+      return [...this.m.keys()][i] ?? null;
+    }
+  }
+
+  it('round-trips a design (biology, anatomy, traits, appearance) byte-identically', () => {
+    const d = sp({ name: 'Kum', color: '#a0b0c0', biochem: 'boron', solvent: 'ammonia', habitat: 'amphibious', metabolism: 'chemotroph', anatomy: { body: 'segmented', locomotion: 'tentacles', manipulator: 'grasping', covering: 'scales', senses: 'echolocation' }, traits: ['frugal'] });
+    const text = serializeTemplate(d);
+    expect(parseTemplate(text)).toEqual(d);
+    expect(serializeTemplate(parseTemplate(text))).toBe(text);
+    const store = new MemStore();
+    store.setItem('genesis.save.x', 'unrelated');
+    saveTemplate(store, 'Kum', d);
+    saveTemplate(store, 'Alfa', DEFAULT_SPECIES);
+    expect(listTemplates(store)).toEqual(['Alfa', 'Kum']);
+    expect(loadTemplate(store, 'Kum')).toEqual(d);
+    deleteTemplate(store, 'Kum');
+    expect(listTemplates(store)).toEqual(['Alfa']);
+    // A loaded template starts the same world as the original design.
+    expect(canonicalHash(createWorld(testConfig({ seed: 'tpl', species: parseTemplate(text) })))).toBe(canonicalHash(createWorld(testConfig({ seed: 'tpl', species: d }))));
+  });
+
+  it('rejects corrupt, foreign, newer, invalid or tampered templates with a reason', () => {
+    const good = JSON.parse(serializeTemplate(DEFAULT_SPECIES)) as Record<string, unknown>;
+    const code = (text: string) => {
+      try {
+        parseTemplate(text);
+        return 'ok';
+      } catch (e) {
+        expect(e).toBeInstanceOf(TemplateError);
+        return (e as TemplateError).code;
+      }
+    };
+    expect(code('{not json')).toBe('parse');
+    expect(code(JSON.stringify({ ...good, format: 'genesis-save' }))).toBe('format');
+    expect(code(JSON.stringify({ ...good, version: 2 }))).toBe('version-newer');
+    expect(code(JSON.stringify({ ...good, version: 0 }))).toBe('version-invalid');
+    expect(code(JSON.stringify({ ...good, design: null }))).toBe('invalid');
+    const d = good.design as Record<string, unknown>;
+    expect(code(JSON.stringify({ ...good, design: { ...d, biochem: 'silicon', solvent: 'water' } }))).toBe('invalid');
+    expect(code(JSON.stringify({ ...good, design: { ...d, traits: ['hardy', 'nimble', 'industrious', 'adaptable'] } }))).toBe('invalid');
+    expect(code(JSON.stringify({ ...good, design: { ...d, fantasy: true } }))).toBe('invalid');
+    expect(code(JSON.stringify({ ...good, design: { ...d, evil: 1 } }))).toBe('invalid');
+    const { anatomy: _a, ...noAnatomy } = d;
+    expect(code(JSON.stringify({ ...good, design: noAnatomy }))).toBe('invalid');
+    expect(code(JSON.stringify(good))).toBe('ok');
+    expect(() => serializeTemplate(sp({ biochem: 'silicon', solvent: 'water' }))).toThrow(TemplateError);
+    const store = new MemStore();
+    store.setItem('genesis.species.bozuk', '{"format":"genesis-species","version":1,"design":{"name":""}}');
+    expect(() => loadTemplate(store, 'bozuk')).toThrow(TemplateError);
+    expect(() => loadTemplate(store, 'yok')).toThrow(/bulunamadı/);
+    expect(() => saveTemplate(store, '  ', DEFAULT_SPECIES)).toThrow(TemplateError);
   });
 });
