@@ -184,3 +184,96 @@ Yorum: Varsayılan sistemde tick maliyeti ihmal edilebilir. En büyük yapıland
   - Uçuş sırasında sürükleme uçuşu kesiyor; 900 ms sonra zoom değişmemiş (geri sıçrama yok).
   - `reducedMotion: 'reduce'` ile geçiş anlık.
 - Sınır: yalnızca Chromium headless; gerçek cihazda akıcılık ölçülmedi.
+
+### TR-015 · 2026-12-20 · F1.0-05 · ÖLÇÜLDÜ (Node + emülasyon; gerçek cihaz yok)
+Ortam: bu konteyner, Intel Xeon @ 2,30 GHz, 4 çekirdek, 16 GB; Node v22.23.5; Chromium 158.0.8127.88 headless (yazılım rasterı). Gerçek Android ve gerçek ağ ölçümü yapılmadı.
+
+**Komutlar ve sonuçlar**
+- `npm ci` → 0 güvenlik açığı.
+- `npm run verify` → lint, typecheck, 17 dosya / **126 test** geçti, build başarılı.
+- `node e2e/run.mjs ui` → **72/72 PASS**.
+- `node e2e/run.mjs perf` → 12 senaryo.
+- `npm run bench` → geçti.
+
+**Temel çizginin korunması**
+- F0'ın 86 birim testinin hepsi aynı adla var ve geçiyor. Bu, F0 worktree'si (d0946fe) ile şimdiki kodun Vitest JSON çıktıları karşılaştırılarak doğrulandı.
+- Kasıtlı değişiklik: `save.test.ts` içindeki sentetik migrasyon zinciri v2→v3→v4'e kaydırıldı, çünkü v1→v2 artık gerçek bir migrasyon.
+- F0'ın 21 UI kontrolünün hepsi aynı adla var ve geçiyor.
+- **Eski kayıtlar:** F0 koduyla üretilmiş gerçek v1 kaydı yükleniyor ve simülasyon hash'i korunuyor (TR-013).
+
+**F1.0'da eklenen kapsam (F1.0-05 listesi)**
+| Konu | Test |
+|---|---|
+| Doku ↔ sektör determinizmi | `terrain.test.ts` |
+| En-boy oranı (yatay, dikey, DPR) | `viewport.test.ts`, `viewport.e2e` |
+| Tam ekran yedeği | `viewport.test.ts`, `viewport.e2e` |
+| Kamera ve dokunma eşlemesi | `viewport.e2e` (URL çubuğu altında uzun basma), `living.test.ts`, `art.e2e/runCamera` |
+| Katman seçimi | `layers.test.ts`, `art.e2e/runLayers` |
+| Krater kalıcılığı | `living.test.ts`, `terrain.test.ts` |
+| Kaydet/yükle ve replay hash'i | `underground.test.ts` |
+| MP sahiplik ve bilgi sınırı | `underground.test.ts` |
+| Otomatik kalite | `art.e2e/runAutoQuality` (2 kontrol) |
+| Sprite önbelleği | `terrain.test.ts`, `art.e2e` |
+
+**F0 ve F1.0 build'lerinin dönüşümlü karşılaştırması** (Pixel 7 yatay emülasyonu, 1×, her biri 6 s, 3 tekrar, medyan; aralık parantez içinde)
+| Build | CPU 4× FPS | CPU 1× FPS |
+|---|---|---|
+| F0 (d0946fe) | 20,7 (11,6–22,7) | 60,0 (60–60) |
+| F1.0 yüksek kalite | 14,3 (12,5–16,1) | 56,0 (55,7–60) |
+| F1.0 düşük kalite | 18,8 (17,5–20,7) | 60,0 (60–60) |
+
+Bu ölçüm, aydınlatma sprite'ından önce yapıldı. Sprite'ın etkisi ayrı bir A/B ölçümüyle bulundu (DEC-0017): +%15–25.
+
+**Tarayıcı performansı** (`e2e/results/perf-results.json`; ısınma: dokular üretildikten sonra 2 s, otomatik kalitede 10 s; ölçüm 10 s)
+
+| Senaryo | CPU | Kalite | FPS | Kare ort/p95 ms | Çizim ms | Tick ms | Meteor / çarpma | JS heap MB | Doku MB (tahmin) |
+|---|---|---|---|---|---|---|---|---|---|
+| desktop-pause | 1× | yüksek (oto) | 60,0 | 16,7 / 16,7 | 0,82 | — | 0 / 0 | 2,9 | 2,8 |
+| desktop-1x | 1× | yüksek (oto) | 60,0 | 16,7 / 16,7 | 0,80 | 0,026 | 0 / 0 | 2,3 | 2,8 |
+| desktop-2x | 1× | yüksek (oto) | 60,0 | 16,7 / 16,7 | 0,81 | 0,023 | 0 / 0 | 2,9 | 2,8 |
+| desktop-10x-meteors | 1× | yüksek (oto) | 59,5 | 16,8 / 16,8 | 0,86 | 0,122 | 172 / 105 | 3,6 | 2,8 |
+| desktop-1x-low | 1× | düşük | 60,0 | 16,7 / 16,8 | 0,67 | 0,022 | 0 / 0 | 3,7 | 0,3 |
+| mobile-emu-pause-cpu4 | 4× | düşük (oto↓) | 27,8 | 36,0 / 50,0 | 2,29 | — | 0 / 0 | 3,2 | 3,0 |
+| mobile-emu-1x-cpu4 | 4× | düşük (oto↓) | 18,9 | 52,8 / 66,7 | 3,64 | 0,065 | 0 / 0 | 4,6 | 3,0 |
+| mobile-emu-1x-cpu4-high | 4× | yüksek | 13,8 | 72,5 / 100,0 | 3,62 | 0,078 | 0 / 0 | 4,7 | 2,8 |
+| mobile-emu-2x-cpu4 | 4× | düşük (oto↓) | 26,7 | 37,4 / 50,0 | 2,75 | 0,092 | 1 / 0 | 3,9 | 3,0 |
+| mobile-emu-10x-meteors-cpu4 | 4× | düşük (oto↓) | 14,0 | 71,6 / 183,3 | 5,47 | 0,850 | 252 / 243 | 5,9 | 3,0 |
+| mobile-emu-1x-cpu4-low | 4× | düşük | 23,1 | 43,3 / 50,1 | 2,80 | 0,072 | 0 / 0 | 2,9 | 0,3 |
+| mobile-emu-1x-cpu4-dpr1 | 4× | yüksek (oto) | 44,1 | 22,7 / 33,4 | 2,80 | 0,057 | 0 / 0 | 4,1 | 1,1 |
+
+Senaryolarla ilgili notlar:
+- "oto↓": Otomatik kalite ısınma sırasında düşük kaliteye geçti. Eski yüksek kaliteli dokular 600 kare sonra önbellekten atılır; bu yüzden doku belleği o an hâlâ ~3 MB.
+- F0 temel çizgisi (TR-008, aynı makine) şöyleydi:
+  - masaüstü 1× 60 FPS ve 10× 60 FPS;
+  - mobile-emu-1x-cpu4 25,9 FPS;
+  - mobile-emu-10x-meteors-cpu4 28,0 FPS;
+  - DPR 1 tanı senaryosu 54,9 FPS.
+- 10× meteor senaryosunun iş yükü F0'dan büyük: ısınma uzadığı için 243 çarpma oldu (F0'da 52). Doğrudan kıyaslanamaz.
+- Aynı yapılandırmanın tekrarları arasında ±%25 sapma görüldü (yukarıdaki A/B aralıkları).
+
+**Node benchmark'ı** (`bench/results.json`, medyan ms; F0 değerleri TR-008'den)
+| Ölçüm | F1.0 | F0 |
+|---|---|---|
+| tick, varsayılan sistem, 2 meteor/gün | 0,0055 | 0,0055 |
+| tick, 200 meteor/gün | 0,2036 | 0,2167 |
+| tick, en büyük sistem | 2,316 | 2,253 |
+| durum hash'i (200/gün) | 10,35 | 9,93 |
+| kaydet + yükle | 29,5 | 38,1 |
+| izleyici snapshot'ı + hash | 10,76 | 11,83 |
+| durum hash'i (en büyük sistem) | 35,5 | 36,7 |
+| arazi modeli kurma (ana gezegen) | 0,023 | yeni |
+| doku 128 px (düşük kalite üst sınırı) | 15,2 | yeni |
+| doku 256 px | 50,0 | yeni |
+| doku 1024 px (yüksek kalite üst sınırı) | 905,6 | yeni |
+| bulut katmanı 256 px | 6,0 | yeni |
+
+Benchmark'a ilişkin notlar:
+- Simülasyon maliyeti değişmedi; farklar gürültü düzeyinde. Yeraltı alanları hash ve kayıt boyutunu ölçülebilir biçimde büyütmedi.
+- Doku üretimi oyun döngüsünde değil, kare başına bütçeyle dilimli yapılır: yüksek kalitede 4 ms, düşükte 2 ms.
+
+**Bulgu (regresyon, KI-0020):**
+- CPU 4× yavaşlatılmış telefon emülasyonunda yüksek kalite F0'dan yavaş (~14 FPS'ye karşı ~21 FPS). Düşük kalite F0'a yakın.
+- 10× ve yoğun meteor altında her çarpma dokuyu yeniden üretir; kare p95 değeri 183 ms'ye çıkıyor.
+- Yavaşlatma olmadan masaüstünde ve telefon emülasyonunda 60 FPS (10× meteorlu masaüstü 59,5).
+- Otomatik kalite yavaş cihazda düşük kaliteye geçer.
+- Gerçek cihazda ölçülmedi.

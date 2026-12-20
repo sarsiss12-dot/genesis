@@ -42,6 +42,9 @@ export interface ArtStats {
   generatedPx: number;
   genMs: number;
   syncGenerations: number;
+  /** Cached composited sprites (lighting, surface+clouds) and their redraws. */
+  sprites: number;
+  spriteRedraws: number;
 }
 
 export const QUALITY: Record<Quality, { maxTex: number; clouds: boolean; budgetMs: number }> = {
@@ -60,11 +63,18 @@ export function lodSize(wantPx: number, maxTex: number): number {
 
 export class PlanetArt {
   quality: Quality = 'high';
+  /**
+   * Cache lighting (highlight + terminator) as one sprite per body. A/B
+   * measured in F1.0-05 (TR-015); baking clouds as well was measured and
+   * rejected (re-baking at 10x cost more than it saved).
+   */
+  bakeLighting = true;
   private entries = new Map<string, Entry>();
   private models = new Map<number, { cheap: string; model: TerrainModel }>();
   private jobs: Job[] = [];
   private frameNo = 0;
-  readonly stats: ArtStats = { textures: 0, pixels: 0, queued: 0, generatedPx: 0, genMs: 0, syncGenerations: 0 };
+  readonly stats: ArtStats = { textures: 0, pixels: 0, queued: 0, generatedPx: 0, genMs: 0, syncGenerations: 0, sprites: 0, spriteRedraws: 0 };
+  private sprites = new Map<string, { version: string; canvas: ArtCanvas; lastUsed: number }>();
 
   constructor(
     private readonly makeCanvas: (w: number, h: number) => ArtCanvas,
@@ -155,6 +165,27 @@ export class PlanetArt {
     return c;
   }
 
+  /**
+   * A cached offscreen drawing, redrawn only when `version` changes. Used to
+   * turn per-frame full-disk gradient passes into one unrotated blit
+   * (F1.0-05: software-raster cost on slow devices).
+   */
+  sprite(key: string, version: string, w: number, h: number, draw: (ctx: CanvasRenderingContext2D) => void): ArtCanvas {
+    let e = this.sprites.get(key);
+    if (!e || e.version !== version || e.canvas.width !== w || e.canvas.height !== h) {
+      const canvas = e && e.canvas.width === w && e.canvas.height === h ? e.canvas : this.makeCanvas(w, h);
+      const ctx = canvas.getContext('2d') as unknown as CanvasRenderingContext2D;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      draw(ctx);
+      e = { version, canvas, lastUsed: this.frameNo };
+      this.sprites.set(key, e);
+      this.stats.spriteRedraws++;
+    }
+    e.lastUsed = this.frameNo;
+    return e.canvas;
+  }
+
   /** Advance queued generation within the quality's per-frame budget. Call once per frame. */
   pump(budgetMs = QUALITY[this.quality].budgetMs): void {
     this.frameNo++;
@@ -188,6 +219,8 @@ export class PlanetArt {
   }
 
   private evict(): void {
+    for (const [k, e] of this.sprites) if (this.frameNo - e.lastUsed > 120) this.sprites.delete(k);
+    this.stats.sprites = this.sprites.size;
     let pixels = 0;
     for (const [k, e] of this.entries) {
       if (this.frameNo - e.lastUsed > 600) this.entries.delete(k);

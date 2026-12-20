@@ -183,4 +183,22 @@ describe('planet texture cache (F1.0-02)', () => {
     art.pump(1e9);
     expect(art.clouds(b, s, 2000)!.width).toBe(256);
   });
+
+  it('sprite cache redraws only when its version or size changes, and evicts unused sprites (F1.0-05)', () => {
+    const ctx2d = new Proxy({}, { get: () => () => undefined, set: () => true });
+    const art = new PlanetArt((w, h) => ({ width: w, height: h, getContext: () => ctx2d as never }), () => 0, (d, w, h) => ({ data: d, width: w, height: h }) as unknown as ImageData);
+    let draws = 0;
+    const draw = () => void draws++;
+    const a = art.sprite('light:1', '100:30', 202, 202, draw);
+    expect(art.sprite('light:1', '100:30', 202, 202, draw)).toBe(a);
+    expect(draws).toBe(1);
+    art.sprite('light:1', '100:31', 202, 202, draw); // light turned 1 degree
+    expect(draws).toBe(2);
+    const b = art.sprite('light:1', '120:31', 242, 242, draw); // zoom changed size
+    expect(draws).toBe(3);
+    expect(b.width).toBe(242);
+    for (let i = 0; i < 130; i++) art.pump(0);
+    expect(art.stats.sprites).toBe(0);
+    expect(art.stats.spriteRedraws).toBe(3);
+  });
 });

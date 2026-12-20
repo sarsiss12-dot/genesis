@@ -1,6 +1,6 @@
 {
   "env": {
-    "when": "2026-12-20T12:01:08.787Z",
+    "when": "2026-12-20T13:13:28.905Z",
     "node": "v22.23.5",
     "platform": "linux",
     "release": "6.18.44-fc-v3140",
@@ -19,9 +19,9 @@
         "impacts": 1,
         "tick": 3000
       },
-      "medianMs": 0.005467349999998987,
-      "p95Ms": 0.008351200000006428,
-      "minMs": 0.004406239999998434,
+      "medianMs": 0.005549209999999221,
+      "p95Ms": 0.007939339999993536,
+      "minMs": 0.004234939999996641,
       "iterations": 3000
     },
     {
@@ -34,9 +34,9 @@
         "impacts": 153,
         "tick": 3000
       },
-      "medianMs": 0.21666610999999647,
-      "p95Ms": 0.23732899999999973,
-      "minMs": 0.2013278799999989,
+      "medianMs": 0.2036025400000017,
+      "p95Ms": 0.2171972900000037,
+      "minMs": 0.18557394999999816,
       "iterations": 3000
     },
     {
@@ -49,9 +49,9 @@
         "impacts": 147,
         "tick": 3000
       },
-      "medianMs": 2.25339390000001,
-      "p95Ms": 2.6476940999999896,
-      "minMs": 2.1189684399999895,
+      "medianMs": 2.315964860000004,
+      "p95Ms": 3.754009440000009,
+      "minMs": 2.1345748000000095,
       "iterations": 1500
     },
     {
@@ -64,9 +64,9 @@
         "impacts": 343,
         "tick": 6300
       },
-      "medianMs": 9.933083199999965,
-      "p95Ms": 14.857142799999929,
-      "minMs": 8.73345100000006,
+      "medianMs": 10.35418580000005,
+      "p95Ms": 14.213834000000134,
+      "minMs": 9.584333800000241,
       "iterations": 100
     },
     {
@@ -79,9 +79,9 @@
         "impacts": 343,
         "tick": 6300
       },
-      "medianMs": 38.10096700000031,
-      "p95Ms": 41.01556933333328,
-      "minMs": 24.945785999999618,
+      "medianMs": 29.516247000000174,
+      "p95Ms": 40.43320933333356,
+      "minMs": 26.946930000000066,
       "iterations": 30
     },
     {
@@ -94,9 +94,9 @@
         "impacts": 343,
         "tick": 6300
       },
-      "medianMs": 11.833847000000242,
-      "p95Ms": 12.8308774000001,
-      "minMs": 11.315113199999905,
+      "medianMs": 10.759498600000006,
+      "p95Ms": 11.529565999999978,
+      "minMs": 10.474108200000046,
       "iterations": 100
     },
     {
@@ -109,10 +109,70 @@
         "impacts": 237,
         "tick": 4650
       },
-      "medianMs": 36.73810666666699,
-      "p95Ms": 48.46132066666663,
-      "minMs": 33.64525766666702,
+      "medianMs": 35.517675333333194,
+      "p95Ms": 40.38658233333323,
+      "minMs": 34.56446633333326,
       "iterations": 30
+    },
+    {
+      "name": "terrain model build (home planet)",
+      "workload": {
+        "body": "Home",
+        "sectors": 64,
+        "craters": 15
+      },
+      "medianMs": 0.023156200000084937,
+      "p95Ms": 0.0405986000001576,
+      "minMs": 0.01715760000006412,
+      "iterations": 50
+    },
+    {
+      "name": "texture rasterize 256 px (home planet)",
+      "workload": {
+        "body": "Home",
+        "sectors": 64,
+        "craters": 15
+      },
+      "medianMs": 50.009039999999914,
+      "p95Ms": 63.44354250000015,
+      "minMs": 47.723297999999886,
+      "iterations": 20
+    },
+    {
+      "name": "texture rasterize 1024 px (home planet, high quality max LOD)",
+      "workload": {
+        "body": "Home",
+        "sectors": 64,
+        "craters": 15
+      },
+      "medianMs": 905.5857260000012,
+      "p95Ms": 946.5577269999994,
+      "minMs": 898.2403459999987,
+      "iterations": 5
+    },
+    {
+      "name": "texture rasterize 128 px (low quality max LOD)",
+      "workload": {
+        "body": "Home",
+        "sectors": 64,
+        "craters": 15
+      },
+      "medianMs": 15.198702200000117,
+      "p95Ms": 16.05732579999967,
+      "minMs": 14.895995799999946,
+      "iterations": 50
+    },
+    {
+      "name": "cloud layer rasterize 256 px",
+      "workload": {
+        "body": "Home",
+        "sectors": 64,
+        "craters": 15
+      },
+      "medianMs": 6.011042999998608,
+      "p95Ms": 6.20577349999985,
+      "minMs": 5.795921000000817,
+      "iterations": 20
     }
   ]
 }

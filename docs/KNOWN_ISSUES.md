@@ -35,7 +35,7 @@ Her meteor her gövdeye karşı test ediliyor. En büyük yapılandırmada (241 
 ## KI-0011 · AÇIK · Düşük — Hash ve kayıt maliyeti
 Kanonik hash ~10 ms, kaydet+yükle ~38 ms (varsayılan sistem ve 343 çarpma kaydıyla; TR-008). Otomatik kayıt ve snapshot sıklığı buna göre sınırlanmalı. Artımlı hash F10-03'te.
 
-## KI-0012 · AÇIK · Orta — Emülasyonda yüksek DPR'de düşük FPS
+## KI-0012 · AÇIK · Orta — Emülasyonda yüksek DPR'de düşük FPS (F1.0: KI-0020 ile birlikte izleniyor)
 Headless, GPU'suz (SwiftShader) Chromium'da CPU 4× yavaşlatılmışken DPR 2'de ~25–31 FPS, DPR 1'de ~55–58 FPS (TR-008). Gerçek cihazda GPU rasterleştirmesiyle farklı olabilir. Gerçek Android ölçümü yapılana kadar karar verilmedi (DEC-0010). Olası çözümler: uyarlanabilir çözünürlük (DPR sınırı), statik katmanların önbelleğe alınması, WebGL.
 
 ## KI-0013 · AÇIK · Düşük — Tarayıcı zamanlayıcı çözünürlüğü
@@ -59,4 +59,17 @@ F1.0-03 prototipi kazı, yuva, doluluk ve çarpmada çökme davranışını sim�
 
 ## KI-0019 · AÇIK · Düşük — Protokol v2, v1 istemcilerle uyumsuz
 Yeraltı alanları ve bilgi sınırı nedeniyle `PROTOCOL_VERSION` 2'ye çıktı. Eski istemci sürüm denetiminde reddedilir. Canlı Render sürümü (F0) değiştirilmedi, bu yüzden aynı anda yalnızca bir sürüm kullanılmalı.
+
+## KI-0020 · AÇIK · Orta — Organik dokular yavaş CPU/yazılım rasterında F0'dan yavaş
+- **Ölçüm** (TR-015): CPU'su 4× yavaşlatılmış Pixel 7 emülasyonunda yüksek kalite ~14 FPS veriyor; F0'da ~21 FPS idi. Düşük kalitede ~19–23 FPS.
+- **Ağır yük:** 10× hız ve yoğun meteor altında her çarpma dokuyu yeniden üretir; kare p95 değeri 183 ms'ye çıkıyor.
+- **Neden:** Döndürülmüş doku ve bulut çizimi yazılım rasterında pahalı.
+- **Azaltma:**
+  - Otomatik kalite bir kez düşük kaliteye geçer.
+  - Aydınlatma sprite'ı kullanılıyor (DEC-0017).
+  - DPR sınırı ⚙'dan seçilebilir.
+- **Açık noktalar:**
+  - Gerçek Android cihazda (GPU tuvali) ölçülmedi.
+  - Çarpma başına doku yenilemesi yerel bir yama ile yapılmıyor; tüm doku yeniden üretiliyor.
+  - Bunlar F1.0 sonrasında ölçülecek.
 

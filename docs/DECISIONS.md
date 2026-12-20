@@ -126,3 +126,17 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - `prefers-reduced-motion: reduce` ayarı varsa geçiş anlık kesmedir.
 - Kamera simülasyona dokunmaz (REQ-A06). Görsel ölçek (`scale.ts`) ile fiziksel ölçek (km, AU) ayrı kalır.
 - Manevra planlayıcı eklenmedi (F1.0 kapsamı dışında).
+
+## DEC-0017 · 2026-12-20 · KABUL — Otomatik grafik kalitesi ve önbellekli aydınlatma
+- **Bağlam:** F1.0-05 ölçümünde, CPU'su 4× yavaşlatılmış telefon emülasyonunda (yazılım rasterı) yüksek kalite, F0'dan yaklaşık %30 daha az FPS verdi (TR-015). Döndürülmüş doku çizimi ve iki gradyan geçişi bunun ana maliyeti. Yavaşlatma olmadan fark yok (60 FPS).
+- **Karar 1: Otomatik kalite (varsayılan).**
+  - Oyun yüksek kaliteyle başlar.
+  - İlk 60 kareden sonra 120 karelik ortalama 40 ms'yi aşarsa bir kez düşük kaliteye geçilir (128 px doku, bulut yok). Oyuncu bir bildirim görür.
+  - Elle seçilen kalite asla geçersiz kılınmaz. ⚙ panelinde "Otomatik / Yüksek / Düşük" seçenekleri var.
+  - F1.0-05'ten önce kaydedilmiş ve açık bir kalite içeren ayarlar elle seçilmiş sayılır.
+- **Karar 2: Aydınlatma sprite'ı.**
+  - Vurgu ve terminatör gradyanları, orta boy gövdelerde (cihaz yarıçapı 48–512 px) gövde başına tek bir sprite'a çizilir.
+  - Sprite, ışık 1° döndüğünde veya boyut değiştiğinde yeniden çizilir. Her karede döndürülmemiş tek bir blit yapılır.
+  - A/B ölçümünde (CPU 4×, 3 tekrar) FPS'yi %15–25 artırdı.
+- **Reddedilen:** Bulutları yüzey dokusuna gömmek. 1×'te küçük kazanç sağladı, ama 10×'te her karede yeniden çizim gerektirdiği için JS çizim süresini 3 ms'den 10–16 ms'ye çıkardı.
+- **Sınır:** Gerçek Android cihazlar tuvali çoğunlukla GPU ile çizer. Emülasyondaki maliyetin cihazda ne olduğu ölçülmedi (KI-0001, KI-0020).

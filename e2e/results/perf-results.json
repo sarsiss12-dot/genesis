@@ -1,6 +1,6 @@
 {
   "env": {
-    "when": "2026-12-20T12:04:33.803Z",
+    "when": "2026-12-20T13:42:57.337Z",
     "chromium": "158.0.8127.88",
     "headless": true,
     "host": {
@@ -14,42 +14,42 @@
   },
   "runs": [
     {
-      "scenario": "desktop-1x",
+      "scenario": "desktop-pause",
       "cpuThrottle": 1,
       "seconds": 10,
       "report": {
-        "fps": 60.00300015000751,
+        "fps": 60.00279547133643,
         "frameMs": {
-          "n": 600,
-          "mean": 16.66583333333333,
-          "p50": 16.699999999999818,
+          "n": 601,
+          "mean": 16.66589018302829,
+          "p50": 16.69999999999891,
           "p95": 16.700000000000728,
-          "p99": 16.800000000000182,
-          "max": 16.80000000000109
+          "p99": 16.80000000000109,
+          "max": 16.80000000000291
         },
         "renderMs": {
-          "n": 600,
-          "mean": 0.6973333333285215,
-          "p50": 0.6999999997206032,
-          "p95": 1,
-          "p99": 1.3000000002793968,
-          "max": 1.8000000002793968
+          "n": 601,
+          "mean": 0.8191347753818142,
+          "p50": 0.7999999998137355,
+          "p95": 1.2999999998137355,
+          "p99": 1.599999999627471,
+          "max": 2.599999999627471
         },
         "tickMs": {
-          "n": 100,
-          "mean": 0.013999999999068678,
+          "n": 0,
+          "mean": 0,
           "p50": 0,
-          "p95": 0.10000000009313226,
-          "p99": 0.10000000009313226,
-          "max": 0.10000000009313226
+          "p95": 0,
+          "p99": 0,
+          "max": 0
         },
         "ticksPerFrame": {
-          "n": 600,
-          "mean": 0.16666666666666666,
+          "n": 601,
+          "mean": 0,
           "p50": 0,
-          "p95": 1,
-          "p99": 1,
-          "max": 1
+          "p95": 0,
+          "p99": 0,
+          "max": 0
         }
       },
       "workload": {
@@ -58,8 +58,8 @@
         "units": 7,
         "meteors": 0,
         "impacts": 0,
-        "tick": 123,
-        "speed": 1,
+        "tick": 0,
+        "speed": 0,
         "zoom": 21.6,
         "viewport": {
           "w": 1280,
@@ -71,15 +71,48 @@
           "sectorsDrawn": 160,
           "buildingGroups": 40,
           "unitsDrawn": 7,
-          "meteorsDrawn": 0
+          "meteorsDrawn": 0,
+          "undergroundCells": 0,
+          "undergroundUnknown": 0,
+          "cutaways": 0
+        },
+        "art": {
+          "textures": 6,
+          "pixels": 737280,
+          "queued": 0,
+          "generatedPx": 741376,
+          "genMs": 317.00000000186265,
+          "syncGenerations": 4,
+          "sprites": 4,
+          "spriteRedraws": 4
         }
       },
       "dropped": 0,
+      "quality": "high",
+      "autoQuality": true,
+      "autoDowngraded": false,
+      "renderStats": {
+        "bodiesDrawn": 4,
+        "sectorsDrawn": 160,
+        "buildingGroups": 40,
+        "unitsDrawn": 7,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0
+      },
       "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.88 Safari/537.36",
-      "cores": 4
+      "cores": 4,
+      "memory": {
+        "jsHeapUsedMB": 2.9,
+        "jsHeapTotalMB": 8.3,
+        "nodes": 91,
+        "textureMpx": 0.74,
+        "textureMBEstimate": 2.8
+      }
     },
     {
-      "scenario": "desktop-10x-meteors",
+      "scenario": "desktop-1x",
       "cpuThrottle": 1,
       "seconds": 10,
       "report": {
@@ -87,95 +120,30 @@
         "frameMs": {
           "n": 601,
           "mean": 16.666056572379368,
-          "p50": 16.699999999999818,
-          "p95": 16.799999999999272,
-          "p99": 16.800000000000182,
-          "max": 16.80000000000109
+          "p50": 16.69999999999891,
+          "p95": 16.700000000000728,
+          "p99": 16.799999999999272,
+          "max": 16.80000000000291
         },
         "renderMs": {
           "n": 601,
-          "mean": 0.8038269550618584,
-          "p50": 0.7000000001862645,
-          "p95": 1.2999999998137355,
-          "p99": 2,
-          "max": 3.8999999999068677
-        },
-        "tickMs": {
-          "n": 1002,
-          "mean": 0.08213572854969925,
-          "p50": 0.10000000009313226,
-          "p95": 0.20000000018626451,
-          "p99": 0.2999999998137355,
-          "max": 2.2000000001862645
-        },
-        "ticksPerFrame": {
-          "n": 601,
-          "mean": 1.6672212978369385,
-          "p50": 2,
-          "p95": 2,
-          "p99": 2,
-          "max": 2
-        }
-      },
-      "workload": {
-        "bodies": 18,
-        "sectors": 432,
-        "units": 7,
-        "meteors": 106,
-        "impacts": 49,
-        "tick": 1206,
-        "speed": 10,
-        "zoom": 21.6,
-        "viewport": {
-          "w": 1280,
-          "h": 720,
-          "dpr": 1
-        },
-        "render": {
-          "bodiesDrawn": 2,
-          "sectorsDrawn": 96,
-          "buildingGroups": 40,
-          "unitsDrawn": 7,
-          "meteorsDrawn": 10
-        }
-      },
-      "dropped": 0,
-      "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.88 Safari/537.36",
-      "cores": 4
-    },
-    {
-      "scenario": "mobile-emu-1x-cpu4",
-      "cpuThrottle": 4,
-      "seconds": 10,
-      "report": {
-        "fps": 25.901036041441674,
-        "frameMs": {
-          "n": 259,
-          "mean": 38.608494208494186,
-          "p50": 33.399999999999636,
-          "p95": 50.099999999999454,
-          "p99": 66.69999999999891,
-          "max": 66.70000000000073
-        },
-        "renderMs": {
-          "n": 259,
-          "mean": 2.9737451737297116,
-          "p50": 2.8000000002793968,
-          "p95": 4.699999999720603,
-          "p99": 6,
-          "max": 6.599999999627471
+          "mean": 0.8023294509433445,
+          "p50": 0.7999999998137355,
+          "p95": 1.099999999627471,
+          "p99": 1.5,
+          "max": 3.1000000005587935
         },
         "tickMs": {
           "n": 100,
-          "mean": 0.08699999999254943,
+          "mean": 0.025999999977648257,
           "p50": 0,
-          "p95": 0.6999999997206032,
-          "p99": 0.8999999999068677,
-          "max": 0.8999999999068677
+          "p95": 0.10000000055879354,
+          "p99": 0.10000000055879354,
+          "max": 0.10000000055879354
         },
         "ticksPerFrame": {
-          "n": 259,
-          "mean": 0.3861003861003861,
+          "n": 601,
+          "mean": 0.16638935108153077,
           "p50": 0,
           "p95": 1,
           "p99": 1,
@@ -188,124 +156,288 @@
         "units": 7,
         "meteors": 0,
         "impacts": 0,
-        "tick": 122,
+        "tick": 207,
         "speed": 1,
-        "zoom": 10.8,
+        "zoom": 21.6,
         "viewport": {
-          "w": 863,
-          "h": 360,
-          "dpr": 2.625
+          "w": 1280,
+          "h": 720,
+          "dpr": 1
         },
         "render": {
           "bodiesDrawn": 4,
           "sectorsDrawn": 160,
           "buildingGroups": 40,
           "unitsDrawn": 7,
-          "meteorsDrawn": 0
+          "meteorsDrawn": 0,
+          "undergroundCells": 0,
+          "undergroundUnknown": 0,
+          "cutaways": 0
+        },
+        "art": {
+          "textures": 6,
+          "pixels": 737280,
+          "queued": 0,
+          "generatedPx": 741376,
+          "genMs": 370.7000000057742,
+          "syncGenerations": 4,
+          "sprites": 4,
+          "spriteRedraws": 14
         }
       },
       "dropped": 0,
-      "ua": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.8010.12 Mobile Safari/537.36",
-      "cores": 4
+      "quality": "high",
+      "autoQuality": true,
+      "autoDowngraded": false,
+      "renderStats": {
+        "bodiesDrawn": 4,
+        "sectorsDrawn": 160,
+        "buildingGroups": 40,
+        "unitsDrawn": 7,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0
+      },
+      "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.88 Safari/537.36",
+      "cores": 4,
+      "memory": {
+        "jsHeapUsedMB": 2.3,
+        "jsHeapTotalMB": 8.6,
+        "nodes": 93,
+        "textureMpx": 0.74,
+        "textureMBEstimate": 2.8
+      }
     },
     {
-      "scenario": "mobile-emu-10x-meteors-cpu4",
-      "cpuThrottle": 4,
+      "scenario": "desktop-2x",
+      "cpuThrottle": 1,
       "seconds": 10,
       "report": {
-        "fps": 27.96131189301067,
+        "fps": 60.00219641983567,
         "frameMs": {
-          "n": 281,
-          "mean": 35.763701067615656,
-          "p50": 33.30000000000109,
-          "p95": 50.099999999999454,
-          "p99": 66.70000000000027,
-          "max": 66.70000000000073
+          "n": 601,
+          "mean": 16.666056572379368,
+          "p50": 16.69999999999891,
+          "p95": 16.700000000000728,
+          "p99": 16.80000000000109,
+          "max": 16.80000000000291
         },
         "renderMs": {
-          "n": 281,
-          "mean": 3.085409252678982,
-          "p50": 2.8999999999068677,
-          "p95": 4.7000000001862645,
-          "p99": 5.899999999906868,
-          "max": 7.5
+          "n": 601,
+          "mean": 0.8129783693775411,
+          "p50": 0.7999999998137355,
+          "p95": 1.1000000005587935,
+          "p99": 1.7999999998137355,
+          "max": 2.599999999627471
         },
         "tickMs": {
-          "n": 1005,
-          "mean": 0.2706467661719343,
-          "p50": 0.10000000009313226,
-          "p95": 1,
-          "p99": 1.8999999999068677,
-          "max": 2.6000000000931323
+          "n": 201,
+          "mean": 0.022885572123549767,
+          "p50": 0,
+          "p95": 0.10000000055879354,
+          "p99": 0.10000000055879354,
+          "max": 0.20000000018626451
         },
         "ticksPerFrame": {
-          "n": 281,
-          "mean": 3.5765124555160144,
-          "p50": 3,
-          "p95": 5,
-          "p99": 7,
-          "max": 7
+          "n": 601,
+          "mean": 0.33444259567387685,
+          "p50": 0,
+          "p95": 1,
+          "p99": 1,
+          "max": 1
         }
       },
       "workload": {
         "bodies": 18,
         "sectors": 432,
         "units": 7,
-        "meteors": 106,
-        "impacts": 51,
-        "tick": 1234,
-        "speed": 10,
-        "zoom": 10.8,
+        "meteors": 0,
+        "impacts": 0,
+        "tick": 414,
+        "speed": 2,
+        "zoom": 21.6,
         "viewport": {
-          "w": 863,
-          "h": 360,
-          "dpr": 2.625
+          "w": 1280,
+          "h": 720,
+          "dpr": 1
         },
         "render": {
-          "bodiesDrawn": 2,
-          "sectorsDrawn": 96,
+          "bodiesDrawn": 3,
+          "sectorsDrawn": 128,
           "buildingGroups": 40,
           "unitsDrawn": 7,
-          "meteorsDrawn": 13
+          "meteorsDrawn": 0,
+          "undergroundCells": 0,
+          "undergroundUnknown": 0,
+          "cutaways": 0
+        },
+        "art": {
+          "textures": 6,
+          "pixels": 737280,
+          "queued": 0,
+          "generatedPx": 741376,
+          "genMs": 333.3999999957159,
+          "syncGenerations": 4,
+          "sprites": 3,
+          "spriteRedraws": 22
         }
       },
       "dropped": 0,
-      "ua": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.8010.12 Mobile Safari/537.36",
-      "cores": 4
+      "quality": "high",
+      "autoQuality": true,
+      "autoDowngraded": false,
+      "renderStats": {
+        "bodiesDrawn": 3,
+        "sectorsDrawn": 128,
+        "buildingGroups": 40,
+        "unitsDrawn": 7,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0
+      },
+      "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.88 Safari/537.36",
+      "cores": 4,
+      "memory": {
+        "jsHeapUsedMB": 2.9,
+        "jsHeapTotalMB": 7.8,
+        "nodes": 90,
+        "textureMpx": 0.74,
+        "textureMBEstimate": 2.8
+      }
     },
     {
-      "scenario": "mobile-emu-1x-cpu4-dpr1",
-      "cpuThrottle": 4,
+      "scenario": "desktop-10x-meteors",
+      "cpuThrottle": 1,
       "seconds": 10,
       "report": {
-        "fps": 54.90274513725695,
+        "fps": 59.50301009354752,
         "frameMs": {
-          "n": 549,
-          "mean": 18.21402550091072,
-          "p50": 16.699999999999818,
-          "p95": 33.30000000000018,
-          "p99": 33.40000000000009,
-          "max": 33.5
+          "n": 596,
+          "mean": 16.805872483221474,
+          "p50": 16.69999999999891,
+          "p95": 16.799999999999272,
+          "p99": 16.80000000000291,
+          "max": 33.400000000001455
         },
         "renderMs": {
-          "n": 549,
-          "mean": 3.064845173038671,
-          "p50": 2.7999999998137355,
-          "p95": 5,
-          "p99": 6.099999999627471,
-          "max": 10.699999999720603
+          "n": 596,
+          "mean": 0.8560402684723146,
+          "p50": 0.7999999998137355,
+          "p95": 1.2999999998137355,
+          "p99": 1.7999999998137355,
+          "max": 2.5
         },
         "tickMs": {
-          "n": 100,
-          "mean": 0.08700000000651925,
-          "p50": 0,
-          "p95": 0.6000000000931323,
-          "p99": 1.1999999997206032,
-          "max": 1.1999999997206032
+          "n": 1002,
+          "mean": 0.12245508982519249,
+          "p50": 0.10000000055879354,
+          "p95": 0.20000000018626451,
+          "p99": 0.2999999998137355,
+          "max": 0.5
         },
         "ticksPerFrame": {
-          "n": 549,
-          "mean": 0.18214936247723132,
+          "n": 596,
+          "mean": 1.6812080536912752,
+          "p50": 2,
+          "p95": 2,
+          "p99": 2,
+          "max": 4
+        }
+      },
+      "workload": {
+        "bodies": 18,
+        "sectors": 432,
+        "units": 7,
+        "meteors": 172,
+        "impacts": 105,
+        "tick": 2076,
+        "speed": 10,
+        "zoom": 21.6,
+        "viewport": {
+          "w": 1280,
+          "h": 720,
+          "dpr": 1
+        },
+        "render": {
+          "bodiesDrawn": 4,
+          "sectorsDrawn": 160,
+          "buildingGroups": 40,
+          "unitsDrawn": 7,
+          "meteorsDrawn": 16,
+          "undergroundCells": 0,
+          "undergroundUnknown": 0,
+          "cutaways": 0
+        },
+        "art": {
+          "textures": 7,
+          "pixels": 738304,
+          "queued": 1,
+          "generatedPx": 6886400,
+          "genMs": 3142.700000005774,
+          "syncGenerations": 5,
+          "sprites": 4,
+          "spriteRedraws": 48
+        }
+      },
+      "dropped": 0,
+      "quality": "high",
+      "autoQuality": true,
+      "autoDowngraded": false,
+      "renderStats": {
+        "bodiesDrawn": 4,
+        "sectorsDrawn": 160,
+        "buildingGroups": 40,
+        "unitsDrawn": 7,
+        "meteorsDrawn": 16,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0
+      },
+      "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.88 Safari/537.36",
+      "cores": 4,
+      "memory": {
+        "jsHeapUsedMB": 3.6,
+        "jsHeapTotalMB": 7.8,
+        "nodes": 100,
+        "textureMpx": 0.74,
+        "textureMBEstimate": 2.8
+      }
+    },
+    {
+      "scenario": "desktop-1x-low",
+      "cpuThrottle": 1,
+      "seconds": 10,
+      "report": {
+        "fps": 60.00279547133643,
+        "frameMs": {
+          "n": 601,
+          "mean": 16.66589018302829,
+          "p50": 16.699999999999818,
+          "p95": 16.799999999999272,
+          "p99": 16.80000000000109,
+          "max": 16.80000000000109
+        },
+        "renderMs": {
+          "n": 601,
+          "mean": 0.672379367752388,
+          "p50": 0.6000000005587935,
+          "p95": 1,
+          "p99": 1.2999999998137355,
+          "max": 1.6000000005587935
+        },
+        "tickMs": {
+          "n": 101,
+          "mean": 0.02178217821044497,
+          "p50": 0,
+          "p95": 0.10000000055879354,
+          "p99": 0.10000000055879354,
+          "max": 0.10000000055879354
+        },
+        "ticksPerFrame": {
+          "n": 601,
+          "mean": 0.16805324459234608,
           "p50": 0,
           "p95": 1,
           "p99": 1,
@@ -320,6 +452,692 @@
         "impacts": 0,
         "tick": 123,
         "speed": 1,
+        "zoom": 21.6,
+        "viewport": {
+          "w": 1280,
+          "h": 720,
+          "dpr": 1
+        },
+        "render": {
+          "bodiesDrawn": 4,
+          "sectorsDrawn": 160,
+          "buildingGroups": 40,
+          "unitsDrawn": 7,
+          "meteorsDrawn": 0,
+          "undergroundCells": 0,
+          "undergroundUnknown": 0,
+          "cutaways": 0
+        },
+        "art": {
+          "textures": 4,
+          "pixels": 65536,
+          "queued": 0,
+          "generatedPx": 69632,
+          "genMs": 66.29999999795109,
+          "syncGenerations": 4,
+          "sprites": 4,
+          "spriteRedraws": 10
+        }
+      },
+      "dropped": 0,
+      "quality": "low",
+      "autoQuality": false,
+      "autoDowngraded": false,
+      "renderStats": {
+        "bodiesDrawn": 4,
+        "sectorsDrawn": 160,
+        "buildingGroups": 40,
+        "unitsDrawn": 7,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0
+      },
+      "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.88 Safari/537.36",
+      "cores": 4,
+      "memory": {
+        "jsHeapUsedMB": 3.7,
+        "jsHeapTotalMB": 8.1,
+        "nodes": 200,
+        "textureMpx": 0.07,
+        "textureMBEstimate": 0.3
+      }
+    },
+    {
+      "scenario": "mobile-emu-pause-cpu4",
+      "cpuThrottle": 4,
+      "seconds": 10,
+      "report": {
+        "fps": 27.762298996975005,
+        "frameMs": {
+          "n": 279,
+          "mean": 36.02007168458781,
+          "p50": 33.39999999999782,
+          "p95": 50,
+          "p99": 50.100000000000364,
+          "max": 66.69999999999709
+        },
+        "renderMs": {
+          "n": 279,
+          "mean": 2.2921146953638685,
+          "p50": 2.199999999254942,
+          "p95": 3.6000000005587935,
+          "p99": 4.7000000001862645,
+          "max": 5.599999999627471
+        },
+        "tickMs": {
+          "n": 0,
+          "mean": 0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        },
+        "ticksPerFrame": {
+          "n": 279,
+          "mean": 0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0
+        }
+      },
+      "workload": {
+        "bodies": 18,
+        "sectors": 432,
+        "units": 7,
+        "meteors": 0,
+        "impacts": 0,
+        "tick": 0,
+        "speed": 0,
+        "zoom": 10.8,
+        "viewport": {
+          "w": 863,
+          "h": 360,
+          "dpr": 2.625
+        },
+        "render": {
+          "bodiesDrawn": 4,
+          "sectorsDrawn": 160,
+          "buildingGroups": 20,
+          "unitsDrawn": 7,
+          "meteorsDrawn": 0,
+          "undergroundCells": 0,
+          "undergroundUnknown": 0,
+          "cutaways": 0
+        },
+        "art": {
+          "textures": 13,
+          "pixels": 790528,
+          "queued": 0,
+          "generatedPx": 790528,
+          "genMs": 1511.4999999981374,
+          "syncGenerations": 4,
+          "sprites": 4,
+          "spriteRedraws": 4
+        }
+      },
+      "dropped": 0,
+      "quality": "low",
+      "autoQuality": true,
+      "autoDowngraded": true,
+      "renderStats": {
+        "bodiesDrawn": 4,
+        "sectorsDrawn": 160,
+        "buildingGroups": 20,
+        "unitsDrawn": 7,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0
+      },
+      "ua": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.8010.12 Mobile Safari/537.36",
+      "cores": 4,
+      "memory": {
+        "jsHeapUsedMB": 3.2,
+        "jsHeapTotalMB": 8.3,
+        "nodes": 280,
+        "textureMpx": 0.79,
+        "textureMBEstimate": 3
+      }
+    },
+    {
+      "scenario": "mobile-emu-1x-cpu4",
+      "cpuThrottle": 4,
+      "seconds": 10,
+      "report": {
+        "fps": 18.942962838072386,
+        "frameMs": {
+          "n": 191,
+          "mean": 52.79005235602093,
+          "p50": 50,
+          "p95": 66.70000000000073,
+          "p99": 66.79999999999927,
+          "max": 66.80000000000109
+        },
+        "renderMs": {
+          "n": 191,
+          "mean": 3.6397905759220817,
+          "p50": 3.699999999254942,
+          "p95": 5.2999999998137355,
+          "p99": 8.900000000372529,
+          "max": 9.700000000186265
+        },
+        "tickMs": {
+          "n": 101,
+          "mean": 0.06534653463133491,
+          "p50": 0,
+          "p95": 0.40000000037252903,
+          "p99": 0.8000000007450581,
+          "max": 1
+        },
+        "ticksPerFrame": {
+          "n": 191,
+          "mean": 0.5287958115183246,
+          "p50": 1,
+          "p95": 1,
+          "p99": 1,
+          "max": 1
+        }
+      },
+      "workload": {
+        "bodies": 18,
+        "sectors": 432,
+        "units": 7,
+        "meteors": 0,
+        "impacts": 0,
+        "tick": 237,
+        "speed": 1,
+        "zoom": 10.8,
+        "viewport": {
+          "w": 863,
+          "h": 360,
+          "dpr": 2.625
+        },
+        "render": {
+          "bodiesDrawn": 4,
+          "sectorsDrawn": 160,
+          "buildingGroups": 20,
+          "unitsDrawn": 7,
+          "meteorsDrawn": 0,
+          "undergroundCells": 0,
+          "undergroundUnknown": 0,
+          "cutaways": 0
+        },
+        "art": {
+          "textures": 13,
+          "pixels": 790528,
+          "queued": 0,
+          "generatedPx": 790528,
+          "genMs": 1743.1000000024214,
+          "syncGenerations": 4,
+          "sprites": 4,
+          "spriteRedraws": 16
+        }
+      },
+      "dropped": 0,
+      "quality": "low",
+      "autoQuality": true,
+      "autoDowngraded": true,
+      "renderStats": {
+        "bodiesDrawn": 4,
+        "sectorsDrawn": 160,
+        "buildingGroups": 20,
+        "unitsDrawn": 7,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0
+      },
+      "ua": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.8010.12 Mobile Safari/537.36",
+      "cores": 4,
+      "memory": {
+        "jsHeapUsedMB": 4.6,
+        "jsHeapTotalMB": 8.3,
+        "nodes": 279,
+        "textureMpx": 0.79,
+        "textureMBEstimate": 3
+      }
+    },
+    {
+      "scenario": "mobile-emu-1x-cpu4-high",
+      "cpuThrottle": 4,
+      "seconds": 10,
+      "report": {
+        "fps": 13.793511138260245,
+        "frameMs": {
+          "n": 140,
+          "mean": 72.49785714285714,
+          "p50": 66.80000000000109,
+          "p95": 100,
+          "p99": 100,
+          "max": 100.10000000000036
+        },
+        "renderMs": {
+          "n": 140,
+          "mean": 3.617142857125561,
+          "p50": 3.7000000001862645,
+          "p95": 5.7999999998137355,
+          "p99": 8,
+          "max": 8.200000000186265
+        },
+        "tickMs": {
+          "n": 101,
+          "mean": 0.07821782181352967,
+          "p50": 0,
+          "p95": 0.7000000001862645,
+          "p99": 1.1000000005587935,
+          "max": 1.199999999254942
+        },
+        "ticksPerFrame": {
+          "n": 140,
+          "mean": 0.7214285714285714,
+          "p50": 1,
+          "p95": 1,
+          "p99": 1,
+          "max": 1
+        }
+      },
+      "workload": {
+        "bodies": 18,
+        "sectors": 432,
+        "units": 7,
+        "meteors": 0,
+        "impacts": 0,
+        "tick": 166,
+        "speed": 1,
+        "zoom": 10.8,
+        "viewport": {
+          "w": 863,
+          "h": 360,
+          "dpr": 2.625
+        },
+        "render": {
+          "bodiesDrawn": 4,
+          "sectorsDrawn": 160,
+          "buildingGroups": 20,
+          "unitsDrawn": 7,
+          "meteorsDrawn": 0,
+          "undergroundCells": 0,
+          "undergroundUnknown": 0,
+          "cutaways": 0
+        },
+        "art": {
+          "textures": 10,
+          "pixels": 741376,
+          "queued": 0,
+          "generatedPx": 741376,
+          "genMs": 1991.0999999996275,
+          "syncGenerations": 4,
+          "sprites": 4,
+          "spriteRedraws": 13
+        }
+      },
+      "dropped": 0,
+      "quality": "high",
+      "autoQuality": false,
+      "autoDowngraded": false,
+      "renderStats": {
+        "bodiesDrawn": 4,
+        "sectorsDrawn": 160,
+        "buildingGroups": 20,
+        "unitsDrawn": 7,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0
+      },
+      "ua": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.8010.12 Mobile Safari/537.36",
+      "cores": 4,
+      "memory": {
+        "jsHeapUsedMB": 4.7,
+        "jsHeapTotalMB": 8.3,
+        "nodes": 220,
+        "textureMpx": 0.74,
+        "textureMBEstimate": 2.8
+      }
+    },
+    {
+      "scenario": "mobile-emu-2x-cpu4",
+      "cpuThrottle": 4,
+      "seconds": 10,
+      "report": {
+        "fps": 26.72309312352228,
+        "frameMs": {
+          "n": 269,
+          "mean": 37.420817843866175,
+          "p50": 33.39999999999782,
+          "p95": 50,
+          "p99": 66.60000000000218,
+          "max": 66.70000000000073
+        },
+        "renderMs": {
+          "n": 269,
+          "mean": 2.7535315984860063,
+          "p50": 2.5,
+          "p95": 4.7999999998137355,
+          "p99": 6.7999999998137355,
+          "max": 11.600000000558794
+        },
+        "tickMs": {
+          "n": 202,
+          "mean": 0.09207920794661092,
+          "p50": 0,
+          "p95": 0.6000000005587935,
+          "p99": 1,
+          "max": 3.3999999994412065
+        },
+        "ticksPerFrame": {
+          "n": 269,
+          "mean": 0.7509293680297398,
+          "p50": 1,
+          "p95": 1,
+          "p99": 1,
+          "max": 2
+        }
+      },
+      "workload": {
+        "bodies": 18,
+        "sectors": 432,
+        "units": 7,
+        "meteors": 1,
+        "impacts": 0,
+        "tick": 510,
+        "speed": 2,
+        "zoom": 10.8,
+        "viewport": {
+          "w": 863,
+          "h": 360,
+          "dpr": 2.625
+        },
+        "render": {
+          "bodiesDrawn": 3,
+          "sectorsDrawn": 128,
+          "buildingGroups": 20,
+          "unitsDrawn": 7,
+          "meteorsDrawn": 0,
+          "undergroundCells": 0,
+          "undergroundUnknown": 0,
+          "cutaways": 0
+        },
+        "art": {
+          "textures": 13,
+          "pixels": 790528,
+          "queued": 0,
+          "generatedPx": 790528,
+          "genMs": 3116.0000000009313,
+          "syncGenerations": 4,
+          "sprites": 3,
+          "spriteRedraws": 25
+        }
+      },
+      "dropped": 0,
+      "quality": "low",
+      "autoQuality": true,
+      "autoDowngraded": true,
+      "renderStats": {
+        "bodiesDrawn": 3,
+        "sectorsDrawn": 128,
+        "buildingGroups": 20,
+        "unitsDrawn": 7,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0
+      },
+      "ua": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.8010.12 Mobile Safari/537.36",
+      "cores": 4,
+      "memory": {
+        "jsHeapUsedMB": 3.9,
+        "jsHeapTotalMB": 8.3,
+        "nodes": 288,
+        "textureMpx": 0.79,
+        "textureMBEstimate": 3
+      }
+    },
+    {
+      "scenario": "mobile-emu-10x-meteors-cpu4",
+      "cpuThrottle": 4,
+      "seconds": 10,
+      "report": {
+        "fps": 13.960948948473208,
+        "frameMs": {
+          "n": 141,
+          "mean": 71.62836879432624,
+          "p50": 66.59999999999854,
+          "p95": 183.29999999999563,
+          "p99": 250,
+          "max": 283.29999999999563
+        },
+        "renderMs": {
+          "n": 141,
+          "mean": 5.471631205719995,
+          "p50": 5,
+          "p95": 10.900000000372529,
+          "p99": 16,
+          "max": 19.90000000037253
+        },
+        "tickMs": {
+          "n": 1007,
+          "mean": 0.8498510427027571,
+          "p50": 0.8000000007450581,
+          "p95": 2,
+          "p99": 3.400000000372529,
+          "max": 5.7999999998137355
+        },
+        "ticksPerFrame": {
+          "n": 141,
+          "mean": 7.141843971631205,
+          "p50": 6,
+          "p95": 18,
+          "p99": 25,
+          "max": 25
+        }
+      },
+      "workload": {
+        "bodies": 18,
+        "sectors": 432,
+        "units": 7,
+        "meteors": 252,
+        "impacts": 243,
+        "tick": 4526,
+        "speed": 10,
+        "zoom": 10.8,
+        "viewport": {
+          "w": 863,
+          "h": 360,
+          "dpr": 2.625
+        },
+        "render": {
+          "bodiesDrawn": 3,
+          "sectorsDrawn": 128,
+          "buildingGroups": 20,
+          "unitsDrawn": 7,
+          "meteorsDrawn": 23,
+          "undergroundCells": 0,
+          "undergroundUnknown": 0,
+          "cutaways": 0
+        },
+        "art": {
+          "textures": 13,
+          "pixels": 790528,
+          "queued": 0,
+          "generatedPx": 4018176,
+          "genMs": 16044.999999999069,
+          "syncGenerations": 4,
+          "sprites": 4,
+          "spriteRedraws": 110
+        }
+      },
+      "dropped": 0,
+      "quality": "low",
+      "autoQuality": true,
+      "autoDowngraded": true,
+      "renderStats": {
+        "bodiesDrawn": 3,
+        "sectorsDrawn": 128,
+        "buildingGroups": 20,
+        "unitsDrawn": 7,
+        "meteorsDrawn": 23,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0
+      },
+      "ua": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.8010.12 Mobile Safari/537.36",
+      "cores": 4,
+      "memory": {
+        "jsHeapUsedMB": 5.9,
+        "jsHeapTotalMB": 13.3,
+        "nodes": 204,
+        "textureMpx": 0.79,
+        "textureMBEstimate": 3
+      }
+    },
+    {
+      "scenario": "mobile-emu-1x-cpu4-low",
+      "cpuThrottle": 4,
+      "seconds": 10,
+      "report": {
+        "fps": 23.108431106130176,
+        "frameMs": {
+          "n": 233,
+          "mean": 43.274248927038634,
+          "p50": 49.899999999999636,
+          "p95": 50.100000000000364,
+          "p99": 66.69999999999982,
+          "max": 66.70000000000073
+        },
+        "renderMs": {
+          "n": 233,
+          "mean": 2.800858369113102,
+          "p50": 2.699999999254942,
+          "p95": 4.5,
+          "p99": 6.599999999627471,
+          "max": 7.5
+        },
+        "tickMs": {
+          "n": 101,
+          "mean": 0.07227722774859112,
+          "p50": 0,
+          "p95": 0.7000000001862645,
+          "p99": 0.900000000372529,
+          "max": 1
+        },
+        "ticksPerFrame": {
+          "n": 233,
+          "mean": 0.4334763948497854,
+          "p50": 0,
+          "p95": 1,
+          "p99": 1,
+          "max": 1
+        }
+      },
+      "workload": {
+        "bodies": 18,
+        "sectors": 432,
+        "units": 7,
+        "meteors": 0,
+        "impacts": 0,
+        "tick": 128,
+        "speed": 1,
+        "zoom": 10.8,
+        "viewport": {
+          "w": 863,
+          "h": 360,
+          "dpr": 2.625
+        },
+        "render": {
+          "bodiesDrawn": 4,
+          "sectorsDrawn": 160,
+          "buildingGroups": 20,
+          "unitsDrawn": 7,
+          "meteorsDrawn": 0,
+          "undergroundCells": 0,
+          "undergroundUnknown": 0,
+          "cutaways": 0
+        },
+        "art": {
+          "textures": 8,
+          "pixels": 69632,
+          "queued": 0,
+          "generatedPx": 69632,
+          "genMs": 292.60000000242144,
+          "syncGenerations": 4,
+          "sprites": 4,
+          "spriteRedraws": 10
+        }
+      },
+      "dropped": 0,
+      "quality": "low",
+      "autoQuality": false,
+      "autoDowngraded": false,
+      "renderStats": {
+        "bodiesDrawn": 4,
+        "sectorsDrawn": 160,
+        "buildingGroups": 20,
+        "unitsDrawn": 7,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0
+      },
+      "ua": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.8010.12 Mobile Safari/537.36",
+      "cores": 4,
+      "memory": {
+        "jsHeapUsedMB": 2.9,
+        "jsHeapTotalMB": 8.6,
+        "nodes": 200,
+        "textureMpx": 0.07,
+        "textureMBEstimate": 0.3
+      }
+    },
+    {
+      "scenario": "mobile-emu-1x-cpu4-dpr1",
+      "cpuThrottle": 4,
+      "seconds": 10,
+      "report": {
+        "fps": 44.05505885636257,
+        "frameMs": {
+          "n": 442,
+          "mean": 22.69886877828054,
+          "p50": 16.700000000000728,
+          "p95": 33.399999999999636,
+          "p99": 50,
+          "max": 50
+        },
+        "renderMs": {
+          "n": 442,
+          "mean": 2.7963800904703455,
+          "p50": 2.599999999627471,
+          "p95": 4.599999999627471,
+          "p99": 6.3999999994412065,
+          "max": 7.699999999254942
+        },
+        "tickMs": {
+          "n": 101,
+          "mean": 0.05742574254475018,
+          "p50": 0,
+          "p95": 0.39999999944120646,
+          "p99": 1,
+          "max": 1
+        },
+        "ticksPerFrame": {
+          "n": 442,
+          "mean": 0.22850678733031674,
+          "p50": 0,
+          "p95": 1,
+          "p99": 1,
+          "max": 1
+        }
+      },
+      "workload": {
+        "bodies": 18,
+        "sectors": 432,
+        "units": 7,
+        "meteors": 0,
+        "impacts": 0,
+        "tick": 208,
+        "speed": 1,
         "zoom": 10.8,
         "viewport": {
           "w": 863,
@@ -329,14 +1147,47 @@
         "render": {
           "bodiesDrawn": 4,
           "sectorsDrawn": 160,
-          "buildingGroups": 40,
+          "buildingGroups": 20,
           "unitsDrawn": 7,
-          "meteorsDrawn": 0
+          "meteorsDrawn": 0,
+          "undergroundCells": 0,
+          "undergroundUnknown": 0,
+          "cutaways": 0
+        },
+        "art": {
+          "textures": 6,
+          "pixels": 282624,
+          "queued": 0,
+          "generatedPx": 286720,
+          "genMs": 477.79999999981374,
+          "syncGenerations": 4,
+          "sprites": 2,
+          "spriteRedraws": 2
         }
       },
       "dropped": 0,
+      "quality": "high",
+      "autoQuality": true,
+      "autoDowngraded": false,
+      "renderStats": {
+        "bodiesDrawn": 4,
+        "sectorsDrawn": 160,
+        "buildingGroups": 20,
+        "unitsDrawn": 7,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0
+      },
       "ua": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.8010.12 Mobile Safari/537.36",
-      "cores": 4
+      "cores": 4,
+      "memory": {
+        "jsHeapUsedMB": 4.1,
+        "jsHeapTotalMB": 8.6,
+        "nodes": 262,
+        "textureMpx": 0.28,
+        "textureMBEstimate": 1.1
+      }
     }
   ]
 }

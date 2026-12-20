@@ -92,10 +92,19 @@ export async function runArt(browser, baseUrl, outDir, check) {
     const st = await page.evaluate(() => ({ ...window.__genesis.game.art.stats }));
     check(`art (${dev.name}): textures cached and generation queue drains`, st.textures > 0 && st.queued === 0, JSON.stringify(st));
     // No per-frame generation once cached: generated pixel count stays constant while the planet rotates.
-    const g0 = await page.evaluate(() => window.__genesis.game.art.stats.generatedPx);
-    await page.waitForTimeout(1500);
-    const g1 = await page.evaluate(() => window.__genesis.game.art.stats.generatedPx);
-    check(`art (${dev.name}): no texture generation per frame when nothing changes`, g1 === g0, `${g0} -> ${g1}`);
+    const [g0, g1] = await page.evaluate(async () => {
+      const st = window.__genesis.game.art.stats;
+      const a = { px: st.generatedPx, spr: st.spriteRedraws, f: 0 };
+      let f = 0;
+      const t0 = performance.now();
+      while (performance.now() - t0 < 1500) {
+        await new Promise((r) => requestAnimationFrame(r));
+        f++;
+      }
+      return [a, { px: st.generatedPx, spr: st.spriteRedraws, f }];
+    });
+    check(`art (${dev.name}): no texture generation per frame when nothing changes`, g1.px === g0.px, `${g0.px} -> ${g1.px}`);
+    check(`art (${dev.name}): lighting sprite is not redrawn per frame`, g1.spr - g0.spr <= Math.max(2, (g1.f - g0.f) / 10), `${g1.spr - g0.spr} redraws in ${g1.f - g0.f} frames`);
     // Low quality: max texture 128 px, no clouds; switching back restores high.
     await page.getByRole('button', { name: 'Görünüm ayarları' }).click();
     await page.getByRole('button', { name: 'Grafik kalitesi düşük' }).click();
@@ -109,6 +118,34 @@ export async function runArt(browser, baseUrl, outDir, check) {
     await ctx.close();
   }
   await runCamera(browser, baseUrl, check);
+  await runAutoQuality(browser, baseUrl, check);
+}
+
+/** F1.0-05: automatic quality drops to low once on slow frames; a hand-picked quality is kept. */
+async function runAutoQuality(browser, baseUrl, check) {
+  for (const explicit of [false, true]) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    if (explicit) await ctx.addInitScript(() => localStorage.setItem('genesis.view', JSON.stringify({ dprCap: 2, quality: 'high', sectorGrid: false, autoQuality: false })));
+    const page = await ctx.newPage();
+    await boot(page, `${baseUrl}?seed=e2e&speed=1`);
+    await settle(page, 500);
+    // Make every frame slow (~55 ms) deterministically: busy-wait after drawing.
+    const r = await page.evaluate(async () => {
+      const g = window.__genesis.game;
+      const pump = g.art.pump.bind(g.art);
+      g.art.pump = (b) => {
+        const t = performance.now();
+        while (performance.now() - t < 55);
+        pump(b);
+      };
+      const t0 = performance.now();
+      while (performance.now() - t0 < 12000 && g.art.quality === 'high') await new Promise((r) => setTimeout(r, 100));
+      return { quality: g.art.quality, auto: g.settings.autoQuality, toast: document.getElementById('toast').textContent, hidden: document.getElementById('toast').classList.contains('hidden') };
+    });
+    if (!explicit) check('auto quality: slow frames switch high -> low once, with a notice', r.quality === 'low' && r.auto && /grafik kalitesi düşürüldü/.test(r.toast), JSON.stringify(r));
+    else check('auto quality: a hand-picked "high" is never overridden', r.quality === 'high' && !r.auto, JSON.stringify(r));
+    await ctx.close();
+  }
 }
 
 /** F1.0-04: smooth camera flights, input takes over, reduced motion cuts instantly. */

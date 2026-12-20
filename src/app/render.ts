@@ -237,6 +237,26 @@ function drawStar(ctx: CanvasRenderingContext2D, x: number, y: number, r: number
   ctx.fill();
 }
 
+/** Highlight toward the star and a softened terminator perpendicular to the light. */
+function shade(ctx: CanvasRenderingContext2D, light: { x: number; y: number }, x: number, y: number, r: number) {
+  const hl = ctx.createRadialGradient(x - light.x * r * 0.45, y - light.y * r * 0.45, r * 0.05, x, y, r * 1.05);
+  hl.addColorStop(0, 'rgba(255,255,255,0.16)');
+  hl.addColorStop(0.55, 'rgba(255,255,255,0.02)');
+  hl.addColorStop(1, 'rgba(0,0,0,0.3)');
+  ctx.fillStyle = hl;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, TAU);
+  ctx.fill();
+  const term = ctx.createLinearGradient(x - light.x * r, y - light.y * r, x + light.x * r, y + light.y * r);
+  term.addColorStop(0.44, 'rgba(0,2,12,0)');
+  term.addColorStop(0.56, 'rgba(0,2,12,0.62)');
+  term.addColorStop(1, 'rgba(0,2,12,0.8)');
+  ctx.fillStyle = term;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, TAU);
+  ctx.fill();
+}
+
 function drawTexture(ctx: CanvasRenderingContext2D, tex: ArtCanvas, x: number, y: number, r: number, turns: number) {
   ctx.save();
   ctx.translate(x, y);
@@ -279,11 +299,12 @@ function drawBody(
   }
   // Organic surface (F1.0-02): cached procedural texture in the surface frame,
   // rotated with the body. The sector ring at the rim is authoritative.
-  const tex = opts.art && r > 2.5 ? opts.art.texture(b, state, 2 * r * (opts.pxScale ?? 1)) : null;
+  const wantPx = 2 * r * (opts.pxScale ?? 1);
+  const tex = opts.art && r > 2.5 ? opts.art.texture(b, state, wantPx) : null;
   if (tex) {
     drawTexture(ctx, tex, x, y, r, vis.rotation);
     // Clouds drift slowly relative to the surface (deterministic in sim time).
-    const clouds = r > 14 ? opts.art!.clouds(b, state, 2 * r * (opts.pxScale ?? 1)) : null;
+    const clouds = r > 14 ? opts.art!.clouds(b, state, wantPx) : null;
     if (clouds) drawTexture(ctx, clouds, x, y, r, vis.rotation + t / (b.rotationPeriodS * 9));
   } else {
     ctx.fillStyle = bodyBaseColor(b);
@@ -292,25 +313,20 @@ function drawBody(
     ctx.fill();
   }
   if (r > 10) stats.sectorsDrawn += n;
-  // Spherical shading: highlight toward the star, terminator shadow away from it.
-  const hl = ctx.createRadialGradient(x - light.x * r * 0.45, y - light.y * r * 0.45, r * 0.05, x, y, r * 1.05);
-  hl.addColorStop(0, 'rgba(255,255,255,0.16)');
-  hl.addColorStop(0.55, 'rgba(255,255,255,0.02)');
-  hl.addColorStop(1, 'rgba(0,0,0,0.3)');
-  ctx.fillStyle = hl;
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, TAU);
-  ctx.fill();
-  const term = ctx.createLinearGradient(x - light.x * r, y - light.y * r, x + light.x * r, y + light.y * r);
-  // Day/night relative to the nearest star: the terminator is the diameter
-  // perpendicular to the light, softened (presentation only).
-  term.addColorStop(0.44, 'rgba(0,2,12,0)');
-  term.addColorStop(0.56, 'rgba(0,2,12,0.62)');
-  term.addColorStop(1, 'rgba(0,2,12,0.8)');
-  ctx.fillStyle = term;
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, TAU);
-  ctx.fill();
+  // Spherical shading and star-relative day/night. On mid-size bodies the two
+  // gradient passes are cached as one device-pixel sprite per body, redrawn
+  // when the light turns by 1 degree or the size changes (F1.0-05).
+  const px = opts.pxScale ?? 1;
+  const dev = Math.round(r * px);
+  if (opts.art?.bakeLighting && dev >= 48 && dev <= 512) {
+    const deg = Math.round((Math.atan2(light.y, light.x) * 180) / Math.PI);
+    const ql = { x: Math.cos((deg * Math.PI) / 180), y: Math.sin((deg * Math.PI) / 180) };
+    const size = 2 * dev + 2;
+    const spr = opts.art.sprite(`light:${b.id}`, `${dev}:${deg}`, size, size, (c) => shade(c, ql, size / 2, size / 2, dev));
+    ctx.drawImage(spr as unknown as CanvasImageSource, x - size / 2 / px, y - size / 2 / px, size / px, size / px);
+  } else {
+    shade(ctx, light, x, y, r);
+  }
 
   if (r <= 10) return;
   // Ownership rim.

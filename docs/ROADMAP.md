@@ -127,15 +127,15 @@ Kaynak: [F1.0](prompts/F1.0.md) · Dal: `claude/inspiring-archimedes-ote1wf` (F0
 - Kabul: Mevcut kraterler organik arazide yerel ve kalıcı geometri olarak çizilir; tekrarlı birikinti veya hasar oluşmaz; çarpışma mantığı korunur; yıldıza göre gece/gündüz, dönüş ve yörünge hareketi; yumuşak kamera geçişleri; görsel ve fiziksel ölçek ayrımı korunur; yeni manevra planlayıcı yok.
 - Kanıt: TR-014: 125 birim testi, 68/68 UI e2e; krater 1:1 çizimi (kopya/kayıp yok), yıldıza göre gece/gündüz, kamera uçuşu ve iptal, azaltılmış hareket. DEC-0016.
 - Kalan: Gerçek cihazda akıcılık ölçümü; manevra planlayıcı kapsam dışı (F5).
-- Commit: (F1.0-04 commit'i)
+- Commit: e17b4ce
 
 ### F1.0-05 — Regresyon ve performans
 - Bağımlılık: F1.0-01..04
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: `npm ci`, `verify`, `e2e`, `bench` koşulur; 86 birim ve 21 UI temel kontrolü korunur veya kasıtlı değişiklik belgelenir; yeni testler: doku↔sektör determinizmi, en-boy oranı (yatay/dikey/DPR), tam ekran yedeği, kamera/dokunma eşlemesi, katman seçimi, krater kalıcılığı, kaydet/yükle replay hash'i, MP sahiplik/bilgi sınırı; duraklatma/1×/2×/10×, meteor yükü, yüksek/düşük grafik, bellek ve kare süreleri ölçülür; gerçek ve emüle kanıt ayrı raporlanır; eski kayıtlar yüklenir.
-- Kanıt: —
-- Kalan: Tümü.
-- Commit: —
+- Kanıt: TR-015: npm ci; verify 126/126; UI e2e 72/72; perf 12 senaryo (duraklatma/1×/2×/10×, meteor yükü, yüksek/düşük, bellek, kare süreleri); bench + doku süreleri; F0'ın 86 birim ve 21 UI kontrolü aynen geçiyor; v1 kaydı yükleniyor; F0↔F1.0 build A/B karşılaştırması. DEC-0017.
+- Kalan: Regresyon: CPU 4× telefon emülasyonunda yüksek kalite F0'dan ~%30 yavaş, 10× yoğun meteor altında p95 183 ms (KI-0020); otomatik kalite ile azaltıldı ama giderilmedi. Gerçek Android ve gerçek ağ ölçümü yok (KI-0001).
+- Commit: (F1.0-05 commit'i)
 
 ### F1.0-06 — Teslimat
 - Bağımlılık: F1.0-05

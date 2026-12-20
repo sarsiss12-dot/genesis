@@ -30,12 +30,22 @@ export interface ViewSettings {
   quality: Quality;
   /** Debug overlay of sector boundaries at the rim. */
   sectorGrid: boolean;
+  /**
+   * Automatic quality: start high, drop to low once if frames stay slow
+   * (F1.0-05). Choosing a quality by hand turns it off.
+   */
+  autoQuality: boolean;
 }
+
+/** Mean frame time (ms) above which automatic quality drops to low. */
+export const AUTO_QUALITY_SLOW_MS = 40;
+/** Frames averaged for that decision (after the first 60 frames). */
+export const AUTO_QUALITY_FRAMES = 120;
 
 const SETTINGS_KEY = 'genesis.view';
 
 function loadSettings(): ViewSettings {
-  const d: ViewSettings = { dprCap: 2, quality: 'high', sectorGrid: false };
+  const d: ViewSettings = { dprCap: 2, quality: 'high', sectorGrid: false, autoQuality: true };
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) return d;
@@ -44,6 +54,8 @@ function loadSettings(): ViewSettings {
       dprCap: typeof v.dprCap === 'number' && v.dprCap >= 1 && v.dprCap <= 3 ? v.dprCap : d.dprCap,
       quality: v.quality === 'low' || v.quality === 'high' ? v.quality : d.quality,
       sectorGrid: v.sectorGrid === true,
+      // Settings saved before F1.0-05 with an explicit quality keep it.
+      autoQuality: typeof v.autoQuality === 'boolean' ? v.autoQuality : v.quality === undefined,
     };
   } catch {
     return d;
@@ -79,6 +91,9 @@ export class Game {
     (data, w, h) => new ImageData(data as Uint8ClampedArray<ArrayBuffer>, w, h),
   );
   fullscreenState: 'off' | 'on' = 'off';
+  autoDowngraded = false;
+  private slowAcc = { sum: 0, n: 0 };
+  private framesSeen = 0;
   /** Active smooth camera transition (F1.0-04); user input cancels it. */
   flight: { f: CameraFlight; targetId: Id | null } | null = null;
   static readonly FLIGHT_MS = 650;
@@ -153,10 +168,44 @@ export class Game {
     this.resize();
   }
 
-  setQuality(q: Quality): void {
+  setQuality(q: Quality, auto = false): void {
     this.settings.quality = q;
     this.art.quality = q;
+    if (!auto) this.settings.autoQuality = false;
     this.saveSettings();
+  }
+
+  setAutoQuality(): void {
+    this.settings.autoQuality = true;
+    this.autoDowngraded = false;
+    this.setQuality('high', true);
+  }
+
+  /**
+   * Automatic quality: average frame time over AUTO_QUALITY_FRAMES frames;
+   * above AUTO_QUALITY_SLOW_MS switch
+   * to low once and tell the player. Presentation only.
+   */
+  private autoQualityCheck(dt: number): void {
+    if (!this.settings.autoQuality || this.settings.quality === 'low' || this.autoDowngraded) return;
+    // Texture generation has its own per-frame budget, so frames are judged
+    // even while it runs (impacts keep re-queueing textures under meteor load);
+    // only the first frames after start-up (synchronous first sight) are skipped.
+    if (++this.framesSeen < 60 || document.visibilityState !== 'visible' || dt > 1000) {
+      this.slowAcc = { sum: 0, n: 0 };
+      return;
+    }
+    this.slowAcc.sum += dt;
+    this.slowAcc.n++;
+    if (this.slowAcc.n < AUTO_QUALITY_FRAMES) return;
+    const mean = this.slowAcc.sum / this.slowAcc.n;
+    this.slowAcc = { sum: 0, n: 0 };
+    if (mean > AUTO_QUALITY_SLOW_MS) {
+      this.autoDowngraded = true;
+      this.setQuality('low', true);
+      this.note(`Otomatik kalite: ortalama kare ${mean.toFixed(0)} ms, düşük kaliteye geçildi`);
+      this.toast(`Akıcılık için grafik kalitesi düşürüldü (ortalama kare ${mean.toFixed(0)} ms). Ayarlar ⚙'dan değiştirilebilir.`);
+    }
   }
 
   setSectorGrid(on: boolean): void {
@@ -198,8 +247,9 @@ export class Game {
     };
     const st = this.settings;
     row('Grafik kalitesi (doku çözünürlüğü, bulutlar)', [
-      ['Yüksek', 'Grafik kalitesi yüksek', st.quality === 'high', () => this.setQuality('high')],
-      ['Düşük', 'Grafik kalitesi düşük', st.quality === 'low', () => this.setQuality('low')],
+      ['Otomatik', 'Grafik kalitesi otomatik', st.autoQuality, () => this.setAutoQuality()],
+      ['Yüksek', 'Grafik kalitesi yüksek', !st.autoQuality && st.quality === 'high', () => this.setQuality('high')],
+      ['Düşük', 'Grafik kalitesi düşük', !st.autoQuality && st.quality === 'low', () => this.setQuality('low')],
     ]);
     row(`Çözünürlük sınırı (cihaz DPR ${devicePixelRatio.toFixed(2)})`, [1, 1.5, 2, 3].map((c) => [`${c}×`, `Çözünürlük sınırı ${c}`, st.dprCap === c, () => this.setDprCap(c)] as [string, string, boolean, () => void]));
     row('Sektör ızgarası (hata ayıklama)', [
@@ -247,6 +297,7 @@ export class Game {
     if (dt > 0) {
       this.perf.frame.add(dt);
       this.perf.ticksPerFrame.add(n);
+      this.autoQualityCheck(dt);
     }
     // Safety net for browsers that do not fire resize while the URL bar moves.
     if (this.canvas.clientWidth !== Math.round(this.size.cssW) || this.canvas.clientHeight !== Math.round(this.size.cssH)) this.resize();

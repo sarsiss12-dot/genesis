@@ -40,6 +40,17 @@ Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 - ⌂, ☉ ve çift dokunuş için yumuşak kamera uçuşları (650 ms). Uçuş hareketli hedefte biter, kullanıcı girdisi uçuşu keser, azaltılmış hareket tercihinde geçiş anlıktır (DEC-0016).
 - Krater, gece/gündüz ve ölçek ayrımı için `tests/living.test.ts` (6) ve 3 yeni e2e kontrolü.
 
+### Eklendi / Değişti (F1.0-05)
+- Otomatik grafik kalitesi (varsayılan): yavaş karelerde bir kez düşük kaliteye geçer ve bildirim gösterir. Elle seçilen kalite korunur. ⚙ panelinde Otomatik / Yüksek / Düşük seçenekleri var.
+- Aydınlatma gradyanları gövde başına önbellekli bir sprite'ta (DEC-0017).
+- Performans betiği:
+  - duraklatma, 2×, açık yüksek/düşük kalite senaryoları;
+  - JS heap ve doku belleği;
+  - ısınmada doku üretiminin bitmesini bekleme.
+- Node benchmark'ına doku üretim süreleri eklendi.
+- Yeni testler: 1 birim testi (sprite önbelleği), 4 e2e kontrolü (sprite, otomatik kalite).
+- Ölçüm ve regresyon raporu TR-015; bilinen sorun KI-0020.
+
 ## FOUNDATION.0
 
 ### Eklendi
