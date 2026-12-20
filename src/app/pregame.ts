@@ -118,6 +118,7 @@ export function pregameConfig(
     aiStates: number;
     population: number;
     homeworld: 'fitted' | 'random';
+    scope?: WorldConfig['populationScope'];
   },
 ): WorldConfig {
   return {
@@ -125,6 +126,7 @@ export function pregameConfig(
     seed: opts.seed,
     stateCount: 1 + opts.aiStates,
     startPopulation: opts.population,
+    populationScope: opts.scope ?? base.populationScope,
     species: structuredClone(design),
     homeworld: opts.homeworld,
     // F2.1-06: a normal new game has no demo aircraft/satellite (the URL seed/test mode keeps them).
@@ -141,6 +143,7 @@ export class Pregame {
   seed: string;
   aiStates = 1;
   population: number;
+  scope: WorldConfig['populationScope'];
   homeworld: 'fitted' | 'random' = 'fitted';
   tab: PregameTab = 'bio';
   preview: Preview = { world: null, error: null };
@@ -171,6 +174,7 @@ export class Pregame {
   ) {
     this.seed = opts.base.seed === 'genesis' ? randomSeed() : opts.base.seed;
     this.population = opts.base.startPopulation;
+    this.scope = opts.base.populationScope;
     this.root = el('div', 'pregame');
     this.root.id = 'pregame';
     this.root.setAttribute('role', 'dialog');
@@ -197,6 +201,7 @@ export class Pregame {
       seed: this.seed,
       aiStates: this.aiStates,
       population: this.population,
+      scope: this.scope,
       homeworld: this.homeworld,
     });
   }
@@ -694,10 +699,24 @@ export class Pregame {
     pop.addEventListener('change', () => {
       const v = Math.round(Number(pop.value));
       this.population = Number.isFinite(v) ? Math.max(POPULATION_MIN, Math.min(POPULATION_MAX, v)) : this.opts.base.startPopulation;
+      // F3.0-01: never change the number silently.
+      if (String(this.population) !== pop.value.trim()) this.notice = `Başlangıç nüfusu ${POPULATION_MIN.toLocaleString('tr-TR')}–${POPULATION_MAX.toLocaleString('tr-TR')} aralığında olmalı: ${this.population.toLocaleString('tr-TR')} kullanılacak.`;
       pop.value = String(this.population);
       this.refresh(false, false);
     });
     pg.appendChild(pop);
+    this.chips(
+      'Nüfus kapsamı',
+      [
+        { id: 'state', label: 'Devlet başına', on: this.scope === 'state' },
+        { id: 'planet', label: 'Gezegen toplamı', on: this.scope === 'planet' },
+      ],
+      (id) => {
+        this.scope = id as WorldConfig['populationScope'];
+        this.refresh();
+      },
+      'Devlet başına: her devlet bu sayıyla başlar. Gezegen toplamı: sayı, aynı gezegende başlayan devletler arasında bölünür; pay 3.000’in altına düşerse başlatılamaz ve neden gösterilir.',
+    );
     this.chips(
       'Ana gezegen',
       [

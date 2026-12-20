@@ -2,6 +2,51 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — F3.0 (geliştirme dalında; dağıtılmadı)
+
+### Eklendi (oynanış)
+- **F3.0-01 Nüfus defteri:**
+  - Seçilen başlangıç nüfusu (3.000–500.000) aynen kullanılıyor.
+  - Oyun öncesinde "Devlet başına / Gezegen toplamı" kapsamı seçilebiliyor. Gezegen toplamında pay 3.000'in altına düşerse oyun başlamıyor ve neden yazılıyor.
+  - Her devletin her gövdede ayrı bir kolonisi var: yerel besin ve yaşam sıvısı stoku, sağlık, refah. Stoklar gövdeler arasında ışınlanmıyor.
+- **F3.0-02 İş gücü:**
+  - Çalışabilir ve bağımlı nüfus ayrı gösteriliyor.
+  - Dört iş kategorisi var: besin/sıvı, çıkarım/üretim, inşa/bakım, hizmet/keşif. Her bina işçi istiyor ve üretim dolulukla ölçekleniyor.
+  - Dağıtım otomatik, öncelik sıralı ya da elle yapılabiliyor; dağılım saatlik ve yumuşak değişiyor.
+  - Üretim sınırlıysa neden yazılıyor: işçi eksik, çözücü yok, habitat uygunsuz, depo dolu.
+- **F3.0-03 Sağlık, refah, üreme, kriz:**
+  - Refah nedenleriyle listeleniyor ve iş verimini ve üremeyi etkiliyor.
+  - Yaşam döngüsü (yavaş / dengeli / hızlı) seçilebiliyor. Büyüme konut ve besinle sınırlı.
+  - Etçil ve hepçil türlerde seyrek bir kıtlık krizi var; varsayılan olarak önleniyor ve nötr metinle bildiriliyor.
+  - Aşırı hasatta ekoloji uyarısı veriliyor.
+- **F3.0-04 Ekoloji:**
+  - Biyom, toprak ve fauna stoku eklendi.
+  - Her sektörde hasat modu seçilebiliyor: sürdürülebilir, agresif, koruma, restorasyon.
+  - Aşırı hasat çölleşmeye yol açıyor; restorasyon iş gücüyle toprağı yavaşça geri kazandırıyor.
+  - Besin yolu metabolizmaya, beslenmeye, habitata ve çözücüye göre farklı.
+- **F3.0-05 Stratejik kimlik:** Oyun öncesi özeti, gerçek tablolardan en çok 3 güçlü ve 3 zayıf yön gösteriyor.
+- **F3.0-06 Hava:**
+  - Deterministik bölgesel hava var; atmosfersiz dünyada hava yok. Yağış gezegenin kendi sıvısından oluyor.
+  - Hava ışık, yenilenme ve iş verimini hafifçe etkiliyor.
+  - Yakın zoomda bulut, sis, toz ve yağış görülüyor. Bozulmuş toprak tonlu çiziliyor, avlanmış bölgede hayvan görünmüyor.
+- **F3.0-07 YZ ve adlar:**
+  - YZ devletleri aynı komutlarla seyrek ve bütçeli kararlar veriyor: iş, hasat, pompa/çiftlik/konut, keşif.
+  - Tür ve şablon adının yanında klavyeyi açmayan bir zar var.
+  - Ad sicili adları normalleştiriyor; YZ adları tekrarlanmıyor. Eski kayıttaki ad çakışması yeniden adlandırılmadan uyarı olarak gösteriliyor.
+- **F3.0-08 Arayüz:**
+  - HUD'daki 👥 düğmesi ya da yaşam satırı, kompakt bir "Nüfus / Yaşam" paneli açıyor. Panelde koloni seçimi, sayılar, iş dağılımı denetimleri, kriz politikası ve ekoloji özeti var.
+  - Sektör ayrıntısında biyom, toprak, fauna, hava ve hasat modu düğmeleri var.
+
+### Değişti
+- Şema 6, kayıt v6, protokol 6, tür şablonu v3.
+  - v5 kayıtlarda stoklar kolonilere toplam korunarak bölünüyor. Klasik (`life: null`) kayıtlar dönüştürülmüyor.
+- Başlangıçtaki çiftlik sayısı, sektör başına bir yerine toplam ihtiyaca göre hesaplanıyor.
+
+### Bilinen sınırlar
+- Gerçek Android testi yok (KI-0001). Denge değerleri oyun testi görmedi (KI-0029).
+- İş gücü sektör değil gövde düzeyinde (KI-0027).
+- YZ çok oyunculu devirde komut vermeye devam edebilir (KI-0026).
+
 ## [Yayınlanmamış] — F2.1 (geliştirme dalında; dağıtılmadı)
 
 ### Eklendi (oynanış)

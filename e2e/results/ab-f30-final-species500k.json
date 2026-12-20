@@ -1,0 +1,176 @@
+[
+  {
+    "build": "f21",
+    "rep": 0,
+    "ticks": [
+      344,
+      1528
+    ],
+    "impactsInWindow": 1,
+    "impactsT1T2": 1,
+    "secs": 11.85,
+    "fps": 6.8,
+    "frameP50": 150,
+    "frameP95": 183.3,
+    "frameMax": 183,
+    "renderMean": 10.43,
+    "renderP95": 20.9,
+    "genMsWindow": 445,
+    "genMpxWindow": 0,
+    "quality": "high",
+    "dropped": 0,
+    "tickMean": 0.035,
+    "tickP95": 0.1,
+    "pop": 502000,
+    "bio": {
+      "flora": 20,
+      "creatures": 9,
+      "weather": null
+    }
+  },
+  {
+    "build": "f30",
+    "rep": 0,
+    "ticks": [
+      336,
+      1518
+    ],
+    "impactsInWindow": 1,
+    "impactsT1T2": 1,
+    "secs": 11.83,
+    "fps": 8.4,
+    "frameP50": 116.7,
+    "frameP95": 150,
+    "frameMax": 183,
+    "renderMean": 7.46,
+    "renderP95": 15.3,
+    "genMsWindow": 521,
+    "genMpxWindow": 0.26,
+    "quality": "high",
+    "dropped": 0,
+    "tickMean": 0.06,
+    "tickP95": 0.2,
+    "pop": 502853,
+    "bio": {
+      "flora": 16,
+      "creatures": 9,
+      "weather": 1
+    }
+  },
+  {
+    "build": "f21",
+    "rep": 1,
+    "ticks": [
+      327,
+      1554
+    ],
+    "impactsInWindow": 1,
+    "impactsT1T2": 1,
+    "secs": 12.34,
+    "fps": 7,
+    "frameP50": 133.3,
+    "frameP95": 200,
+    "frameMax": 217,
+    "renderMean": 9.99,
+    "renderP95": 17.5,
+    "genMsWindow": 464,
+    "genMpxWindow": 0,
+    "quality": "high",
+    "dropped": 0,
+    "tickMean": 0.04,
+    "tickP95": 0.1,
+    "pop": 502000,
+    "bio": {
+      "flora": 19,
+      "creatures": 9,
+      "weather": null
+    }
+  },
+  {
+    "build": "f30",
+    "rep": 1,
+    "ticks": [
+      331,
+      1532
+    ],
+    "impactsInWindow": 1,
+    "impactsT1T2": 1,
+    "secs": 12.05,
+    "fps": 7.5,
+    "frameP50": 133.3,
+    "frameP95": 166.7,
+    "frameMax": 200,
+    "renderMean": 8.59,
+    "renderP95": 13.3,
+    "genMsWindow": 470,
+    "genMpxWindow": 0.26,
+    "quality": "high",
+    "dropped": 0,
+    "tickMean": 0.061,
+    "tickP95": 0.2,
+    "pop": 502853,
+    "bio": {
+      "flora": 19,
+      "creatures": 9,
+      "weather": 1
+    }
+  },
+  {
+    "build": "f21",
+    "rep": 2,
+    "ticks": [
+      329,
+      1521
+    ],
+    "impactsInWindow": 1,
+    "impactsT1T2": 1,
+    "secs": 11.86,
+    "fps": 6.9,
+    "frameP50": 133.3,
+    "frameP95": 200,
+    "frameMax": 217,
+    "renderMean": 10.38,
+    "renderP95": 24.6,
+    "genMsWindow": 494,
+    "genMpxWindow": 0,
+    "quality": "high",
+    "dropped": 0,
+    "tickMean": 0.033,
+    "tickP95": 0.1,
+    "pop": 502000,
+    "bio": {
+      "flora": 19,
+      "creatures": 9,
+      "weather": null
+    }
+  },
+  {
+    "build": "f30",
+    "rep": 2,
+    "ticks": [
+      336,
+      1523
+    ],
+    "impactsInWindow": 1,
+    "impactsT1T2": 1,
+    "secs": 11.9,
+    "fps": 8.6,
+    "frameP50": 116.7,
+    "frameP95": 133.4,
+    "frameMax": 133,
+    "renderMean": 6.65,
+    "renderP95": 12.4,
+    "genMsWindow": 504,
+    "genMpxWindow": 0.26,
+    "quality": "high",
+    "dropped": 0,
+    "tickMean": 0.056,
+    "tickP95": 0.2,
+    "pop": 502853,
+    "bio": {
+      "flora": 17,
+      "creatures": 9,
+      "weather": 1
+    }
+  }
+]

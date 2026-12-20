@@ -39,6 +39,8 @@ const REPRESENTATIVE: [string, SpeciesDesign][] = [
   ['silisyum-metan otçul su', sp({ name: 'Metan', biochem: 'silicon', solvent: 'methane', habitat: 'aquatic', metabolism: 'heterotroph', diet: 'herbivore', anatomy: { ...DEFAULT_SPECIES.anatomy, legs: 0, fins: 4, tail: 'fluke' } })],
   ['bor-amonyak etçil su', sp({ name: 'Amonyak', biochem: 'boron', solvent: 'ammonia', habitat: 'aquatic', metabolism: 'heterotroph', diet: 'carnivore', anatomy: { ...DEFAULT_SPECIES.anatomy, plan: 'radial', head: 'none', tail: 'none', eyes: 3, arms: 0, manipulator: 'mandibles', legs: 0, tentacles: 5 } })],
   ['hibrit-formamid fototrof', sp({ name: 'Işık', biochem: 'carbonSilicon', solvent: 'formamide', metabolism: 'phototroph', diet: null })],
+  // Amphibious colonies once started on the deep sea floor and starved (fixed in worldgen).
+  ['karbon-su amfibik yavaş', sp({ name: 'Kıyı', habitat: 'amphibious', lifecycle: 'slow', anatomy: { ...DEFAULT_SPECIES.anatomy, fins: 2 } })],
 ];
 
 describe('population ledger (F3.0-01)', () => {

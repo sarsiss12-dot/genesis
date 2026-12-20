@@ -236,3 +236,57 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Karar 3: Biyota yalnızca yakın zoomda** (r ≥ 520 px) ve yalnızca bilinen yaşam/sektör için çizilir: flora aileleri (ağaç, çalı, örtü, su altı, mantar, mineral), bölgesel fauna rolleri ve r ≥ 728 px'te nüfus silüetleri. Bilinmeyen biyosfer sızmaz.
 - **Karar 4: Ana menü.** URL'de `seed` yoksa ilk giriş menüdür; `seed` varsa oyun eskisi gibi doğrudan başlar (DEC-0022 Karar 1'in yerine). Devam Et yalnızca hızlı kayıt varsa etkin; Çok Oyunculu "henüz mevcut değil" olarak devre dışı (sahte ağ ekranı yok). Menü gezegeni oyunun kendi doku ve rölyef profilinden üretilir, fotoğraf kullanılmaz.
 - **Karar 5: Üç sütun.** Sol sekmeli kartlar (yalnızca editör kayar), orta canlı sahnesi (en geniş sütun), sağ dünya önizlemesi + kısa özet + Kaydet/Yükle, Baştan/Önceki, Başlat. Ayrıntılı iklim/dönüş/risk metni katlanır "Ayrıntı" bölümünde; karar kodları normal görünümde yok. Metin alanları blur'da değişikliği kaydeder ama editörü yeniden kurmaz (bir sonraki tıklama kaybolmasın).
+
+## DEC-0027 · 2026-12-21 · KABUL — Nüfus defteri: koloniler, iş gücü, refah, üreme ve kriz; şema 6, kayıt v6, protokol 6
+- **Bağlam:** F3.0-01..03 (KI-0022, GEN-START-01, GEN-ECO-01). F2.1'in devlet başına tek besin/sıvı/sağlık özeti, çok gövdeli devlette stokları ışınlıyordu; iş gücü, refah ve üreme yoktu.
+- **Karar 1: Tek doğruluk kaynağı.** Nüfus yalnızca `Sector.population`'da durur. Koloni = bir devletin bir gövdedeki topluluğu (`life.colonies[]`, gövde kimliğine göre sıralı): yerel besin ve yaşam sıvısı stoku, sağlık, refah, iş dağılımı, hasat modları, kriz sayaçları. Stoklar gövdeler arasında kendiliğinden taşınmaz (taşıma F4/F7). Toprak kaybedilen gövdenin kolonisi ve yerel stoğu `colonyLost` olayıyla raporlanarak düşer.
+- **Karar 2: Başlangıç sayısı aynen.** Seçilen 3.000–500.000 sayısı sessizce değişmez. 'Devlet başına': her devlet bu sayıyla başlar. 'Gezegen toplamı': sayı aynı gövdede başlayan devletler arasında bölünür (kalan ilk devlete). Tür kipinde pay 3.000'in altına düşerse dünya başlatılmaz ve neden gösterilir. Oyun öncesi alanı aralık dışı girişi düzeltirse bunu açıkça yazar. Nüfus sektörlere en büyük kalan yöntemiyle (eşitlikte sektör sırası) dağılır.
+- **Karar 3: İş gücü.** Çalışabilir pay yaşam döngüsünden gelir (yavaş 650‰, dengeli 600‰, hızlı 520‰); kalanı bağımlıdır. Dört iş: besin/sıvı, çıkarım/üretim, inşa/bakım, hizmet/keşif (araştırma F5'te eklenecek). Bina başına işçi (`BUILDING_JOBS`, F4 rezervasyon tablosu): çiftlik 300, pompa 100, maden/atölye/rampa 200, depo 50, yönetim 200, konut 25. Üretim doluluk oranıyla ölçeklenir; boş bina üretmez. Ek talepler: yabani hasat sektörü başına 100, bakım bina başına 15 × kimya bakım katsayısı × dünya zorluğu, hasarlı sektör 300, restorasyon 400. İnşa için inşa işçisi, çıkarım için üretim işçisi gerekir (`laborBlock`).
+- **Karar 4: Dağıtım modları (`setLabor`).** Otomatik: çiftlik/pompa, hizmet, inşa, üretim, en son yabani hasat; besin veya sıvı kritikse yabani hasat çiftlikten hemen sonra. Öncelik: oyuncunun sırası; kritik durumda besin yine ilk. Elle: oyuncunun payları (toplam ≤ 1000‰), her işin ihtiyacıyla sınırlı; artan kısım boşta kalır. Saatlik hesap; işler saatte en çok max(100, işgücü/20) kadar kayar (salınım yok, testli).
+- **Karar 5: Sağlık ve refah.** Sağlık: kıtlık açığıyla orantılı kayıp × (yaşam döngüsü stresi × kimya stresi), yeterli arzda +5/saat, barınaksız iklim zorlaması; tavan 800 + 2 × yaşanabilirlik. Refah (insan mutluluğu değil, işleyiş puanı) 600 tabanına neden listesiyle eklenir: stok güvencesi/kıtlığı, konut, hizmetler, aşırı iş yükü, boşta kalanlar, iklim baskısı, zor dünya; hedefe saatte ±10 yaklaşır. Etkisi: iş verimi 800 + refah/5 ‰; üreme için refah ≥ 300. `unrestRisk()` F4 siyaseti için 0–1000 risk verir (refah 450'nin altında).
+- **Karar 6: Üreme.** Günlük oran = yaşam döngüsü (yavaş 15, dengeli 30, hızlı 60 / 10.000) × kimya büyüme katsayısı × sağlık ve refah çarpanları; yalnızca besli, refah ≥ 300 ve konut boşken. Kesirler koloni başına taşınır (küçük grup yuvarlamada kaybolmaz). Konut tavanı aşılmaz. Sağlık < 700 iken günlük kayıp (en çok %5).
+- **Karar 7: Yırtıcı kıtlık krizi.** Etçil/hepçil koloni 48 saat aç kalır ve avlanma ihtiyacın yarısını bile karşılayamazsa gelir; koloni başına 5 günde en çok bir kez. Varsayılan politika 'önle': nüfus kaybı yok, refah −150. 'Doğal seyre bırak': nüfusun %2'si kaybedilir, refah −300, sağlık −30. Kriz besin kaynağı değildir. Sunum nötr metindir, görsel şiddet yoktur.
+- **Karar 8: Sürümler.** Şema 6, kayıt v6, protokol 6. Migrasyon 5 → 6: tasarıma 'dengeli' yaşam döngüsü; toprak 1000; fauna yerli ekolojiden; devletin F2.1 besin/sıvı stoku kolonilerine nüfus oranında en büyük kalanla bölünür (toplam aynen korunur), sağlık kopyalanır, iş ve refah ilk hesaptan. `life: null` (klasik) kayıtlar dönüştürülmez ve F2.1 koduyla aynı hash'le devam eder (gerçek F2.1 fikstürleriyle testli). Tür şablonu v3.
+- **Reddedilen:** Sektör başına ayrı iş gücü ve sektörler arası lojistik (F4), yaş piramidi/hane modeli, tür içi şiddetin görsel sunumu.
+
+## DEC-0028 · 2026-12-21 · KABUL — Yerli ekoloji, hasat modları, hava, stratejik kimlik, YZ yaşam döngüsü ve ad sicili
+- **Karar 1: Merkezi tablolar** (src/sim/ecology.ts):
+  - `NATIVE_ECO` yerli yaşamın bazına göre yenilenme, besin değeri, kırılganlık, hava duyarlılığı ve fauna payını verir. Karbon hızlı yenilenir ama kolay çölleşir; silisyum yavaş yenilenir ama dayanıklıdır; melez havaya az duyarlıdır ama besin değeri düşüktür; bor besleyicidir ama kırılgandır.
+  - `SPECIES_ECO` türün bazına göre büyüme, kıtlık stresi, bakım ve tarım verimini verir.
+  - `HABITAT_ECO` sıvıda/karada hasat erişimini ve havaya maruziyeti verir.
+  - Her değer bir kez uygulanır. Katlanan bonus yok.
+- **Karar 2: Biyom, flora, fauna, toprak.** Biyom sektörün zemininden, yükseltisinden ve sıvısından türetilir; kayıt alanı değildir. Flora tavanı toprak verimiyle ölçeklenir; çiftlik alanları yabani tavanı en çok %60 düşürür. Fauna florayı izler. Soyulmuş zemin (flora < tavanın ¼'ü) kırılganlık oranında toprak kaybeder (çölleşme). Restorasyon inşa işçisiyle toprağı geri kazandırır. Sağlam örtü 6 saatte +1 ile yavaş iyileşir.
+- **Karar 3: Hasat modları (`setHarvest`).**
+  - Sürdürülebilir (varsayılan): stok tavanın %60'ının altına inmez; saatte tavanın %1'i alınır.
+  - Agresif: %10'a kadar; saatte %3.
+  - Koruma: hasat yok.
+  - Restorasyon: hasat yok, iş gücü ister, yenilenmeyi ve toprak iyileşmesini artırır.
+  - Besin yolu metabolizmaya, beslenmeye, habitata ve çözücüye göre değişir: fotosentez ışıkla, kemosentez mineralle, otçul ekinle, etçil sürü/akuakültürle, hepçil karmayla.
+  - Çiftlik besini ve yabani besin ayrı sayılır (çift sayım yok). Otlatma, yabani tavanın %40'ının altına inmez (agresifte %10).
+- **Karar 4: Hava.**
+  - Deterministiktir: gövde, 4 sektörlük bölge ve 6 saatlik dönem hash'inden üretilir, RNG akışı tüketmez.
+  - Atmosfersiz gövdede hava yoktur. Sıvılı dünyalarda fırtına/yağmur/sis/bulut/açık, kuru dünyalarda toz/bulut/açık olur.
+  - Yağış gezegenin kendi sıvısıdır.
+  - Hafif gerçek etkileri vardır: ışık (fotosentez), flora yenilenmesi (yerli duyarlılıkla), dış iş verimi (habitat maruziyetiyle). Gece/gündüz sıcaklık salınımı atmosfer basıncıyla azalır.
+  - Uyduların güneş yönü yaklaşık hesaplanır (KI-0028).
+  - Görseli yalnızca yakın zoomda ve bilinen sektörlerde çizilir. Düşük kalitede yalnızca bantlar çizilir. Simülasyonu değiştirmez (e2e).
+- **Karar 5: Stratejik kimlik** (`strategicIdentity`). Oyun öncesi en çok 3 güçlü ve 3 zayıf yön gösterir. Bunlar simülasyonun kendi tablolarındaki referanstan sapmaların büyüklüğüne göre sıralanır ve kaynağı belirtilir. Kimlik hiçbir değeri değiştirmez.
+- **Karar 6: YZ.**
+  - YZ türünün devleti 6 saatte bir (ofset 30 tik) karar verir; devlet başına en çok 4 komut.
+  - Oyuncuyla aynı doğrulanmış komutları kullanır: iş modunu otomatiğe alma, hasat modu, gerektiğinde pompa/çiftlik/konut inşası, izinli keşif.
+  - Kişilik (hash ile 'cesur'/'temkinli') yalnızca kıtlıkta agresif hasada geçmeyi etkiler.
+  - Bilinmeyen bilgi, bedava kaynak ya da imkânsız habitat hareketi kullanmaz. Tam stratejik YZ F6/F9'dadır.
+- **Karar 7: Ad sicili** (src/sim/names.ts).
+  - Normalizasyon büyük/küçük harfi, Türkçe I/ı/İ'yi, aksanları ve noktalamayı yok sayar.
+  - Çakışmada ad deterministik olarak " II", " III"… ekiyle çözülür.
+  - YZ tür adları birbirini ve oyuncunun adını tekrar etmez.
+  - Şablonlar ayrı ad alanıdır. Benzer adlı şablon varsa uyarılır.
+  - Eski kayıtta çakışma varsa ad değiştirilmez; yüklemede uyumluluk uyarısı gösterilir.
+  - Oyun öncesi zarı arayüzün kendi rastgeleliğini kullanır, dünya tohumunu kullanmaz. Odak almaz, klavye açılmaz.
+  - Gelecekteki ad alanları (gezegen, koloni, araç) aynı kurala uyacak.
+- **Reddedilen:**
+  - Mevsim ve enlem iklimi.
+  - Hava cephesi simülasyonu.
+  - Tam 3D hava efektleri.
+  - YZ'nin politika/askeri kararları.
+  - Ad için çevrimiçi sözlük veya küfür filtresi.

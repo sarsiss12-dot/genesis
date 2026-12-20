@@ -6,13 +6,13 @@ import { POPULATION_MAX, POPULATION_MIN, TICK_SECONDS, GROUND_SPEED, AIRCRAFT_SP
 import { TAU, sinTurns } from './dmath';
 import { nextInt, nextRange, nextFloat, seedRng, type RngState } from './rng';
 import type { Body, GameState, Id, PoliticalState, ResourceMap, Sector, SpeciesRecord, Unit, WorldConfig } from './types';
-import { sectorCenter } from './coords';
+import { isOcean, sectorCenter } from './coords';
 import { DEFAULT_SPECIES, speciesEffects, validateSpecies, type SpeciesDesign } from './species';
 import { albedoOf, deriveClimate, equilibriumK, GREENHOUSE_MAX, GREENHOUSE_MIN, habitableSector, luminosity, oceanFractionFor, targetTempK } from './environment';
 import { aiCandidates, placeAiSpecies, StartGenerationError } from './startgen';
 import { NameRegistry } from './names';
 import { initialFlora } from './biosphere';
-import { initialFauna } from './ecology';
+import { initialFauna, SHALLOW_MAX_DEPTH_M } from './ecology';
 import { FARM_YIELD, farmFactor, initColonies, PUMP_YIELD, pumpYield } from './life';
 import { revealAround } from './explore';
 
@@ -273,7 +273,9 @@ export function createWorld(config: WorldConfig): GameState {
     const onBody = startBody.filter((b) => b === body).length;
     const span = Math.floor(n / (body === home ? config.stateCount : onBody));
     const start = (body === home ? s : sharing(s)) * span;
-    const livable = (sec: Sector) => habitableSector(design, body, sec.elevationM);
+    // F3.0: amphibious species settle on land and shallow coastal water, not the deep sea floor
+    // (their farms and housing need the coast; deep water remains reachable for units and harvest).
+    const livable = (sec: Sector) => habitableSector(design, body, sec.elevationM) && (design.habitat !== 'amphibious' || !isOcean(body, sec) || sec.elevationM >= body.seaLevelM - SHALLOW_MAX_DEPTH_M);
     const wantLand = Math.max(3, Math.floor(n / ((body === home ? config.stateCount : onBody) * 3)));
     const owned: Sector[] = [];
     let land = 0;
@@ -357,8 +359,8 @@ function agriculturalStart(design: SpeciesDesign, body: Body, land: Sector[]): v
   const e = speciesEffects(design);
   const cap = land[0]!;
   Object.assign(cap.buildings, { storage: 1, admin: 1, mine: 1, workshop: 1 });
-  // F3.0-01: farms sized to the colony's total need (115 %), placed where they
-  // yield most (largest remainder), not one per sector: every farm needs workers.
+  // F3.0-01: farms sized to the colony's total need (115 %) at each sector's own
+  // yield, split by largest remainder (not one per sector: every farm needs workers).
   let liquidUse = 0;
   const need = land.map((sec, i) => {
     const use = (sec.population * e.foodNeed) / 24_000;

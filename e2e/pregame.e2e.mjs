@@ -191,6 +191,15 @@ export async function runPregame(browser, baseUrl, outDir, check) {
     const loaded = await page.evaluate(() => window.__genesisPregame.design);
     check(`pregame (${name}): template saved, survives reload and loads; corrupt template rejected with a reason`, loaded.biochem === 'silicon' && loaded.traits.join() === 'hardy,nimble,industrious' && /bozuk/i.test(bad), `${bad} / ${JSON.stringify({ b: loaded.biochem, t: loaded.traits })}`);
 
+    // --- F3.0-01: population scope is selectable and reaches the world config.
+    await page.click('#pregame [aria-label="Nüfus kapsamı"] [data-id="planet"]');
+    await page.waitForTimeout(200);
+    const scope = await page.evaluate(() => window.__genesisPregame.config().populationScope);
+    await page.click('#pregame [aria-label="Nüfus kapsamı"] [data-id="state"]');
+    await page.waitForTimeout(200);
+    const scope2 = await page.evaluate(() => window.__genesisPregame.config().populationScope);
+    check(`pregame (${name}): population scope (per state / planet total) is selectable and used by the start config`, scope === 'planet' && scope2 === 'state', `${scope}/${scope2}`);
+
     // --- Hostile random homeworld asks for confirmation (never silently blocked).
     await page.fill('#pregame [aria-label="Tohum"]', 'pg-e2e');
     await page.press('#pregame [aria-label="Tohum"]', 'Enter');

@@ -4,6 +4,7 @@ Biçim: kimlik · durum (AÇIK / KAPALI) · etki · açıklama · ilgili görev.
 
 ## KI-0001 · AÇIK · Yüksek — Gerçek Android cihaz testi yok
 Tüm dokunmatik, yatay arayüz ve performans doğrulamaları masaüstü Chromium'un mobil emülasyonuyla yapılmaktadır. Bu, gerçek Android doğrulaması **değildir**. İlgili: F0-09, F10-04.
+- F3.0: Nüfus/Yaşam paneli, zar ve oyun öncesi eklemeleri yalnızca Pixel 7 yatay ve 640×360 emülasyonunda denendi (TR-026). Gerçek cihaz yok.
 
 ## KI-0002 · AÇIK · Yüksek — Gerçek ağ testi yok
 Çok oyunculu sınır, yalnızca süreç içi bellek taşımasıyla test edilmektedir. WebSocket/WebRTC, NAT, paket kaybı ve gerçek gecikme test edilmemiştir. İlgili: F0-08, F8.
@@ -51,16 +52,19 @@ Ekran görüntülerinde tarayıcı adres çubuğu ve sistem çubukları yatay ek
 ## KI-0016 · AÇIK · Orta — Sis ve oyuncu başına bilgi sınırı UI'da yok
 Tarayıcı demosu tüm gövdeleri ve sektörleri gösteriyor. GEN-EXP-01..03 ile F1-06, F1-12 ve F8-05 uygulanana kadar yeni görsel özellikler gizli veri göstermemeli; F1.0 yalnızca F0'da zaten görünen veriyi kullanır. Snapshot filtresi (F0-08) yalnızca stokları gizliyor. F1.0-03: yeraltı alanları (yatak, derinlik, yuvalar, yeraltı binaları) artık başka devletlere ve seyirciye gönderilmiyor; arayüz yeraltı hücrelerini yalnızca kendi sektörlerinde çiziyor. F2.0-05: diğer devletlerin türü ve bulunulmayan gövdelerdeki yerli yaşam projeksiyonda gizli; arayüz başka türün dünyasında yaşam çizmiyor. Tek oyunculu arayüz hâlâ tam durumu kullanıyor (diğer devletlerin sektörleri görünür).
 - **F2.1-06 (KISMEN):** Tür kipinde (oyun öncesinden başlayan oyun) her devletin sektör bilgisi var. Keşfedilmemiş sektörler arayüzde karartılıyor; sahip, bina, flora, kaynak ve deniz tabanı çizilmiyor ve seçimde gösterilmiyor. Projeksiyon bu alanları `null` yapıyor (protokol 5). Klasik kip (`seed=` bağlantısı, eski kayıtlar) bilinçli olarak sissiz. Diğer gövdelerin uzaktan gözlemi ve telemetri yok (F5/F7).
+- **F3.0 (protokol 6):** fauna ve toprak da sis alanlarına eklendi. Keşfedilmemiş sektörde projeksiyon bunları `null` yapıyor. Sektör ayrıntısındaki biyom, toprak, fauna, hava ve hasat satırları yalnızca bilinen sektörde gösteriliyor. Yakın zoom hava çizimi de yalnızca bilinen sektörlerde yapılıyor. Başka devletin kolonisi (stok, refah, iş) projeksiyonda gizli (testli). Klasik kip hâlâ sissiz.
 
 ## KI-0017 · AÇIK · Düşük — F0 kaynak adları GEN-ECO-03 kataloğuyla uyumsuz
 F0 kaynakları: water, silicate, carbon, iron, nickel, iridium, platinum. `silicate` bir element değil, mineral sınıfıdır; `iridium` önerilen katalogda yok. Katalog F3'te kesinleşince bir kayıt migrasyonuyla dönüştürülecek.
 
 ## KI-0018 · AÇIK · Düşük — Yeraltı binalarının oyun etkisi yok
 F1.0-03 prototipi kazı, yuva, doluluk ve çarpmada çökme davranışını simüle ediyor. Ancak yeraltı binaları üretim, nüfus veya korunma sağlamıyor; F0'da yüzey binalarının da etkisi yok. Ekonomi (F3) ve GEN-LAYER-02 ile tanımlanacak. Yeraltı birimleri ve tünel yok.
+- F3.0: Binalar artık işçi istiyor. Çiftlik, pompa, depo ve konutun gerçek etkisi var; yeraltındaki konut ve depo da sayılıyor. Maden, atölye ve rampa yalnızca işçi talebi yaratıyor; üretim zinciri yok (F4).
 
 ## KI-0019 · AÇIK · Düşük — Protokol sürümleri birbiriyle uyumsuz (v1–v5)
 Yeraltı alanları ve bilgi sınırı nedeniyle `PROTOCOL_VERSION` F1.0'da 2'ye, gövde dönüş yönü nedeniyle F2.0-01'de 3'e, türler ve iklim nedeniyle F2.0-03..05'te 4'e çıktı. Eski istemci sürüm denetiminde reddedilir. Canlı Render sürümü (F0) değiştirilmedi, bu yüzden aynı anda yalnızca bir sürüm kullanılmalı.
 - F2.1-01/06: tür modeli v2, flora, yaşam ekonomisi ve keşif bilgisi nedeniyle protokol 5. Canlı Render sürümü F2.0 adayı `5c351ca` (protokol 4); F2.1 dağıtılmadı.
+- F3.0: Koloni defteri, iş gücü, fauna, toprak ve yaşam döngüsü nedeniyle şema, kayıt ve protokol 6 oldu. v5 kayıtlar dönüştürülüyor (DEC-0027 Karar 8). Protokol 5 istemcisi reddedilir. F3.0 dağıtılmadı.
 
 ## KI-0020 · AÇIK (çarpma kısmı azaltıldı, F2.0-02) · Orta — Organik dokular yavaş CPU/yazılım rasterında F0'dan yavaş
 - **Ölçüm (TR-015, TR-017; emülasyon, CPU 4×, yüksek kalite):**
@@ -77,18 +81,28 @@ Yeraltı alanları ve bilgi sınırı nedeniyle `PROTOCOL_VERSION` F1.0'da 2'ye,
 ## KI-0021 · AÇIK · Düşük — Tür etkileri ve görünümü sınırlı
 F2.0-03 beş sınırlı etki uyguluyor (hareketlilik, dayanıklılık, inşa maliyeti, sıcaklık toleransı, besin ihtiyacı). Tür bedeninin görsel temsili yok; editör ve oyun yalnızca rengi kullanıyor. Bilinç ekseni (GEN-BIO-01) ve kültürel doktrin yok. Değerler denge testi görmedi.
 - **F2.1 (azaltıldı):** sekiz etki (yaşam sıvısı, algı ve kazı eklendi), gövde planına göre organ sayıları, habitat ↔ hareket kuralı (DEC-0023) ve kodla üretilen 2.5D canlı görseli (DEC-0026) var. Hâlâ açık: bilinç ekseni (GEN-BIO-01), kültür/doktrin, denge testi; görsel kalite kullanıcı ve gerçek cihaz değerlendirmesi görmedi (KI-0025).
+- F3.0: Yaşam döngüsü (yavaş/dengeli/hızlı) gerçek büyüme, çalışan payı ve stresle seçilebiliyor. Oyun öncesi gerçek tablolardan en çok 3 güçlü ve 3 zayıf yön gösteriyor (DEC-0028 Karar 5). Denge testi ve bilinç ekseni hâlâ yok.
 
 ## KI-0022 · AÇIK · Orta — Besin yalnızca özet düzeyinde
 Uyum özetindeki besin düzeyi ve kaynakları (ışık, jeotermal, yerli yaşam) simülasyonda kullanılmıyor; besin ihtiyacı etkisi de yalnızca risk metninde. Besin ekonomisi F3-07, besin ağı GEN-WORLD-02 ile gelecek.
 - **F2.1-06 (azaltıldı):** Tür kipinde çalışan küçük bir besin ve yaşam sıvısı döngüsü var: çiftlik/pompa üretimi, nüfusa bağlı tüketim, depo kapasitesi, kıtlıkta sağlık ve nüfus kaybı, toparlanma; heterotrof hasadı florayı azaltıyor, flora yenileniyor (DEC-0024, testli). Hâlâ açık: tarif zincirleri, ticaret, kaynak kataloğu (F4), ayrıntılı nüfus/üreme/mutluluk (F3), çölleşme ve ekosistem dönüşümü (F3). Klasik kip ve eski kayıtlarda döngü kapalı.
+- **F3.0 (büyük ölçüde azaltıldı):** gövde başına koloni ve yerel stok var; dört işte iş gücü ve otomatik/öncelik/elle dağıtım var. Refah, sağlık, üreme ve kriz eklendi. Yabani hasat ile flora/fauna stokları ve çölleşme de var (DEC-0027/0028). Hâlâ açık:
+  - tarif zincirleri, ticaret ve kaynak kataloğu (F4);
+  - gövdeler arası taşıma (F4/F7);
+  - sektör başına iş gücü (KI-0027);
+  - değerler oyun testi görmedi.
 
 ## KI-0023 · AÇIK · Düşük — İklim modeli basit
 Tek ortalama sıcaklık; mevsim, enlem, jeotermal ve gelgit ısınması yok. Ana gezegen dışındaki gövdelerin sera etkisi atmosfer kalınlığından kaba tahmin. Biyom haritası yok (deniz/kara ve renk). "Rastgele" ana gezegen su dışı çözücüler için çoğu zaman yaşanamaz; bu bilinçli (özet açıklıyor, ikinci onay isteniyor). Sıcaklık sıvı aralığı dışındaysa deniz donmuş çiziliyor.
 - F2.1-05: sektör başına yerli flora örtüsü (iklim, yükseklik ve kıyıdan türetilir) ve bölgesel fauna rolleri var. Biyom haritası, mevsim ve enlem hâlâ yok.
+- F3.0: Biyom türetimi, toprak, fauna ve deterministik bölgesel hava eklendi. Hava ışık, yenilenme, iş verimi ve barınaksız maruziyete etki ediyor. Mevsim, enlem ve gerçek atmosfer dinamiği hâlâ yok; uydu güneş yönü yaklaşık (KI-0028).
 
 ## KI-0024 · AÇIK · Orta — YZ devletleri davranışsız
 YZ türleri ve başlangıçları üretiliyor, ancak YZ ekonomisi, ordusu ve genişlemesi yok (F6). Uygun başka gövde yoksa YZ ana gezegeni oyuncuyla paylaşıyor (yedek, testli).
 - F2.1-05/06: YZ yerleşim hatası düzeltildi (aynı `assess` kuralları; yedek: oyuncunun türüyle bağımsız devlet ana gezegende, sonra açık hata). YZ devletleri oyuncuyla aynı tarımsal başlangıcı ve besin döngüsünü alıyor. Karar veren YZ (inşa, keşif, genişleme) hâlâ yok.
+- **F3.0 (azaltıldı):** YZ devletleri 6 saatte bir, devlet başına en çok 4 doğrulanmış komutla karar veriyor (iş modu, hasat, gerekli pompa/çiftlik/konut, izinli keşif; DEC-0028 Karar 6). Testli: deterministik, bütçeli, reddedilen komut yok. Hâlâ açık:
+  - genişleme, diplomasi ve ordu (F6/F9);
+  - çok oyunculu oyunda insan oyuncuya devredilen YZ devleti (KI-0026).
 
 ## KI-0025 · AÇIK · Orta — Canlı, menü ve yakın zoom görselleri kullanıcı/gerçek cihaz değerlendirmesi görmedi
 F2.1-02/05/07 görselleri yalnızca masaüstü Chromium ve emülasyon ekran görüntüleriyle kontrol edildi (docs/screenshots/F2.1). Bilinen zayıflıklar:
@@ -99,3 +113,17 @@ F2.1-02/05/07 görselleri yalnızca masaüstü Chromium ve emülasyon ekran gör
 - Tohum `e2e`'nin ana gezegeninde sağ kenarda kısa, koyu, dikdörtgen bir leke görünüyor. Aynı leke F2.0 yapısında da var (F2.1 gerilemesi değil); nedeni incelenmedi.
 
 Kullanıcı beğenisi ve gerçek Android performansı bilinmiyor (KI-0001).
+- F3.0: Yakın zoom hava (bulut/sis/toz bantları ve yağış çizgileri), bozulmuş toprak tonu ve avlanmış bölgede hayvan gösterilmemesi eklendi (DEC-0028 Karar 4). Baz/çözücüye göre flora şekli/dokusu iyileştirmesi yapılmadı. Hava bantları ince ve silik; kullanıcı değerlendirmesi yok.
+
+## KI-0026 · AÇIK · Orta — YZ türü devleti çok oyunculuda insan oyuncuya verilirse YZ komut göndermeye devam eder
+`isAiState`, tür kaydının kökenine (`origin: 'ai'`) bakar. İleride bir istemci YZ türünün devletini devralırsa YZ o devlet için de komut üretir. Şu anki çok oyunculu altyapı (bellek içi, KI-0002) tür kipinde devlet devri sunmadığı için bugün tetiklenmiyor. Çözüm: devlet başına "kontrol eden" alanı (F8).
+
+## KI-0027 · AÇIK · Düşük — İş gücü koloni (gövde) düzeyinde
+İşçiler gövde içinde serbestçe dağılır: bir sektördeki çiftliğe diğer sektörün nüfusu çalışır, yürüme/ulaşım yok. Sektör başına iş gücü ve lojistik F4'te ele alınacak. Bina işçi tablosu (`BUILDING_JOBS`) F4 rezervasyon API'sinin temeli; rezervasyon işlevi henüz yok.
+
+## KI-0028 · AÇIK · Düşük — Uyduların güneş yönü ve hava modeli yaklaşık
+`sunlight()` uydularda ebeveyn gezegenin yörünge açısını kullanır; tutulma ve gölge yok. Hava 6 saatlik dönemlerde değişen hash tabanlı bölgesel durumdur. Cephe, rüzgâr ve mevsim yok. Değerler oyun varsayımıdır.
+
+## KI-0029 · AÇIK · Düşük — Denge değerleri oyun testi görmedi
+F3.0 sayıları (iş başına işçi, büyüme, kriz eşikleri, hasat yüzdeleri, refah etkenleri) senaryo testleriyle sınırlandı: temsilî türler 30 günde sürdürülebilir, 10× hızda patlama yok. Gerçek oyuncu testi ve uzun süreli (100+ gün) denge ölçümü yapılmadı.
+
