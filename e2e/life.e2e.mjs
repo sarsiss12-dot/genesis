@@ -31,6 +31,11 @@ export async function runLife(page, name, outDir, check) {
     return {
       visible: !p.classList.contains('hidden'),
       inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5,
+      // The panel must not cover any HUD button (the HUD wraps to two rows on narrow screens).
+      overHud: [...document.querySelectorAll('#hud button')].filter((b) => {
+        const q = b.getBoundingClientRect();
+        return q.width > 0 && q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top;
+      }).length,
       share: +(r.width / innerWidth).toFixed(2),
       minBtn: Math.min(...btns.map((b) => Math.min(b.width, b.height))),
       pop: txt('lp-pop'),
@@ -42,8 +47,8 @@ export async function runLife(page, name, outDir, check) {
     };
   });
   check(
-    `life (${name}): HUD life line + toggle; panel opens inside the view (≤ 60% width), real numbers for population/work/food/health/welfare/ecology, touch targets ≥ 40 px`,
-    /Besin/.test(hud.line) && /Refah/.test(hud.line) && hud.toggle && panel.visible && panel.inside && panel.share <= 0.6 && panel.minBtn >= 40 && /kişi/.test(panel.pop) && /İşgücü \d/.test(panel.work) && /net/.test(panel.food) && /Sağlık %\d/.test(panel.health) && /refah/.test(panel.welfare) && /Ekoloji/.test(panel.eco),
+    `life (${name}): HUD life line + toggle; panel opens inside the view, over no HUD button (≤ 60% width), real numbers for population/work/food/health/welfare/ecology, touch targets ≥ 40 px`,
+    /Besin/.test(hud.line) && /Refah/.test(hud.line) && hud.toggle && panel.visible && panel.inside && panel.overHud === 0 && panel.share <= 0.6 && panel.minBtn >= 40 && /kişi/.test(panel.pop) && /İşgücü \d/.test(panel.work) && /net/.test(panel.food) && /Sağlık %\d/.test(panel.health) && /refah/.test(panel.welfare) && /Ekoloji/.test(panel.eco),
     JSON.stringify({ ...panel, line: hud.line.slice(0, 80) }),
   );
   await page.screenshot({ path: `${outDir}/life-panel-${name}.png` });

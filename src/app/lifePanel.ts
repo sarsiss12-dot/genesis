@@ -61,7 +61,12 @@ export class LifePanel {
   toggle(force?: boolean): void {
     const on = force ?? !this.open;
     this.el.classList.toggle('hidden', !on);
-    if (on) this.render();
+    if (on) {
+      // On narrow screens the HUD wraps to two rows: open below it, never over the toolbar.
+      const hud = document.getElementById('hud')?.getBoundingClientRect();
+      this.el.style.top = hud && hud.bottom > 46 ? `${Math.ceil(hud.bottom) + 6}px` : '';
+      this.render();
+    }
   }
 
   private me(): PoliticalState | undefined {
