@@ -117,7 +117,7 @@ export function pregameConfig(
     seed: string;
     aiStates: number;
     population: number;
-    homeworld: 'fitted' | 'random';
+    homeworld: 'fitted' | 'random' | 'challenge';
     scope?: WorldConfig['populationScope'];
   },
 ): WorldConfig {
@@ -144,7 +144,7 @@ export class Pregame {
   aiStates = 1;
   population: number;
   scope: WorldConfig['populationScope'];
-  homeworld: 'fitted' | 'random' = 'fitted';
+  homeworld: 'fitted' | 'random' | 'challenge' = 'fitted';
   tab: PregameTab = 'bio';
   preview: Preview = { world: null, error: null };
   private confirmHostile = false;
@@ -727,15 +727,21 @@ export class Pregame {
         },
         {
           id: 'random',
-          label: 'Rastgele (zor olabilir)',
+          label: 'Rastgele uyumlu',
           on: this.homeworld === 'random',
+        },
+        {
+          id: 'challenge',
+          label: 'Zorlu (uyumsuz olabilir)',
+          on: this.homeworld === 'challenge',
         },
       ],
       (h) => {
-        this.homeworld = h as 'fitted' | 'random';
+        this.homeworld = h as 'fitted' | 'random' | 'challenge';
+        this.confirmHostile = false;
         this.refresh();
       },
-      'Uygun: yıldız uzaklığı ve sera etkisi türünüze göre seçilir. Rastgele: koşullar uymayabilir; özet nedenini söyler.',
+      'Uygun: yıldız uzaklığı ve sera etkisi türünüze göre seçilir. Rastgele uyumlu: konum ve iklim tohumdan rastgele seçilir ama tür yaşayabilir (yaşanabilirlik ≥ %50). Zorlu: bilinçli seçim; dünya türünüze uymayabilir, özet nedenini söyler.',
     );
     this.templates();
   }
@@ -988,7 +994,8 @@ export class Pregame {
       list('Güçlü yönler', id.strengths, 'strengths', 'good');
       list('Zayıf yönler', id.weaknesses, 'weaknesses', 'bad');
       for (const b of a.blocking) p(`✖ ${b}`, 'err', 'blocking');
-      if (hostile) p('Bu dünyada türünüz yaşayamaz: nüfus en düşük düzeyde başlar. "Türüme uygun" ana gezegeni seçebilirsiniz.', 'err');
+      if (hostile && this.homeworld === 'challenge') p('Zorlu başlangıç: bu dünyada türünüz yaşayamaz, nüfus en düşük düzeyde başlar. "Türüme uygun" veya "Rastgele uyumlu" seçebilirsiniz.', 'err');
+      else if (hostile) p('Bu ana gezegen türünüzle uyumsuz: normal başlangıç engellendi. Tasarımı değiştirin ya da bilinçli olarak "Zorlu" seçin.', 'err');
       const more: HTMLElement[] = [];
       const [lo, hi] = comfortBand(this.design);
       p(`${climateText(c, knownEnv(home, w, w.states[0]!.id)!)} · rahat aralık ${lo - 273}…${hi - 273} °C`, 'small', 'climate', more);
@@ -1003,10 +1010,11 @@ export class Pregame {
     }
     for (const x of v.warnings) p(`⚠ ${x}`, 'warn', 'warning');
     this.summary.replaceChildren(...out);
-    const blocked = v.errors.length > 0 || this.preview.error !== null || !w;
+    // F4.0-01 (KI-0030): an incompatible homeworld starts only as an explicit challenge.
+    const blocked = v.errors.length > 0 || this.preview.error !== null || !w || (hostile && this.homeworld !== 'challenge');
     this.startBtn.disabled = blocked;
     this.startBtn.textContent = hostile ? (this.confirmHostile ? 'Yine de başlat ▶' : 'Başlat (uyarı)') : 'Başlat';
-    this.startBtn.title = blocked ? 'Önce özetteki hataları düzeltin' : '';
+    this.startBtn.title = blocked ? (hostile && this.homeworld !== 'challenge' ? 'Uyumsuz ana gezegen: yalnızca "Zorlu" seçeneğiyle başlar' : 'Önce özetteki hataları düzeltin') : '';
     this.hostile = hostile;
   }
 

@@ -618,10 +618,10 @@ export function distributePopulation(body: Body, owner: Id, delta: number): numb
   return delta < 0 ? -amount : amount;
 }
 
-function applyColonyHour(state: GameState, st: PoliticalState, col: Colony, events: TickEvent[], restore: Map<Sector, number>): ColonyFlows {
+function applyColonyHour(state: GameState, st: PoliticalState, col: Colony, events: TickEvent[], restore: Map<Sector, number>, hour: number): ColonyFlows {
   const body = findBody(state, col.bodyId)!;
   const d = designOf(state, st.id);
-  const f = colonyFlows(state, st, col);
+  const f = colonyFlows(state, st, col, hour);
   const lc = LIFECYCLE_RULES[d.lifecycle];
   const stress = Math.floor((lc.stress * SPECIES_ECO[d.biochem].stress) / 1000);
 
@@ -720,7 +720,7 @@ function applyColonyDay(state: GameState, st: PoliticalState, col: Colony, f: Co
 }
 
 /** Native ecology per hour on living worlds: regrowth, fauna, soil (F3.0-04). */
-function updateEcology(state: GameState, active: ReadonlySet<Id>, restore: ReadonlyMap<Sector, number>): void {
+function updateEcology(state: GameState, active: ReadonlySet<Id>, restore: ReadonlyMap<Sector, number>, hour: number): void {
   for (const body of state.bodies) {
     const life = body.climate?.life;
     if (!life) continue;
@@ -734,7 +734,7 @@ function updateEcology(state: GameState, active: ReadonlySet<Id>, restore: Reado
       }
       const d = sec.owner !== null && active.has(sec.owner) ? designOf(state, sec.owner) : null;
       const wcap = wildFloraCap(body, sec, d ? fieldsOf(d, sec) : 0);
-      const w = weatherAt(body, sec.index, state.tick);
+      const w = weatherAt(body, sec.index, hour);
       const wmod = 1000 + Math.floor(((w.regrowth - 1000) * nat.weather) / 1000);
       const restoring = restore.get(sec) ?? 0;
       let rate = Math.floor((20 * nat.regrowth * wmod) / 1_000_000);
@@ -752,31 +752,39 @@ function updateEcology(state: GameState, active: ReadonlySet<Id>, restore: Reado
       // Soil: stripped ground erodes (desertification); restoration and intact cover rebuild it slowly.
       if (sec.flora * 4 < wcap) sec.soil -= Math.ceil((3 * nat.fragility) / 1000);
       else if (restoring > 0) sec.soil += Math.max(1, Math.floor((4 * restoring) / 1000));
-      else if (sec.flora * 10 >= wcap * 6 && state.tick % 360 === 0) sec.soil += 1;
+      else if (sec.flora * 10 >= wcap * 6 && hour % 360 === 0) sec.soil += 1;
       sec.soil = clamp(sec.soil, 0, 1000);
     }
   }
 }
 
+/**
+ * Hourly life step (F4.0-01 clock): runs after the tick counter has advanced,
+ * once `state.tick` reaches `state.lifeNext` (an hour boundary). The boundary,
+ * not the current tick, defines the hour and the day, so a world loaded with a
+ * pending boundary processes it once, late by at most one tick, never twice.
+ */
 export function updateLife(state: GameState, events: TickEvent[]): void {
-  if (state.tick % LIFE_PERIOD_TICKS !== 0) return;
+  if (state.tick < state.lifeNext) return;
+  const hour = state.lifeNext;
+  state.lifeNext = hour + LIFE_PERIOD_TICKS;
   const active = new Set<Id>();
   for (const st of state.states) if (st.life) active.add(st.id);
   if (active.size === 0) return;
   const presence = new Map<Id, Set<Id>>();
   for (const id of active) presence.set(id, new Set());
   for (const body of state.bodies) for (const sec of body.sectors) if (sec.owner !== null && active.has(sec.owner)) presence.get(sec.owner)!.add(body.id);
-  const daily = state.tick % DAY_TICKS === 0;
+  const daily = hour % DAY_TICKS === 0;
   const restore = new Map<Sector, number>();
   for (const st of state.states) {
     if (!st.life) continue;
     syncColonies(state, st, presence.get(st.id)!, events);
     for (const col of st.life.colonies) {
-      const f = applyColonyHour(state, st, col, events, restore);
+      const f = applyColonyHour(state, st, col, events, restore, hour);
       if (daily) applyColonyDay(state, st, col, f);
     }
   }
-  updateEcology(state, active, restore);
+  updateEcology(state, active, restore, hour);
 }
 
 /** Political-risk hook for later packages (F4 politics): 0..1000, rises as welfare falls below 450. */

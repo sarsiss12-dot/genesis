@@ -113,7 +113,15 @@ export interface PoliticalState {
   life: LifeState | null;
   /** Explored sectors per body id (F2.1-06); null = no exploration fog (classic worlds and older saves). */
   known: KnownMap | null;
+  /**
+   * Who commands the state (F4.0-01, KI-0026): a human client or the AI. The
+   * host changes it (setController); a species designed for an AI may be
+   * played by a human and vice versa. Independent of the species' origin.
+   */
+  controller: Controller;
 }
+
+export type Controller = 'human' | 'ai';
 
 /** Labour categories (F3.0-02). Research is a future slot (F5); no science points exist. */
 export const JOBS = ['food', 'industry', 'build', 'service'] as const;
@@ -257,6 +265,7 @@ export interface ImpactRecord {
 }
 
 export type PopulationScope = 'state' | 'planet';
+export type HomeworldMode = 'fitted' | 'random' | 'challenge';
 
 export interface WorldConfig {
   seed: string;
@@ -278,15 +287,26 @@ export interface WorldConfig {
    * on the F1.0 home planet, and no AI species are generated.
    */
   species?: SpeciesDesign;
-  /** 'fitted' (default): homeworld generated to suit the species; 'random': not fitted, risks shown. */
-  homeworld?: 'fitted' | 'random';
+  /**
+   * 'fitted' (default): homeworld generated to suit the species. 'random'
+   * (F4.0-01): a random but compatible profile (slot and climate drawn within
+   * the species' comfort band, its own solvent in the seas). 'challenge':
+   * explicit opt-in, not fitted at all; may be hostile, risks shown.
+   */
+  homeworld?: HomeworldMode;
 }
 
 export interface GameState {
-  /** 2 since F1.0 (underground slots), 6 since F3.0 (colonies, fauna, soil); older saves are migrated. */
-  schema: 6;
+  /** 2 since F1.0 (underground slots), 6 since F3.0 (colonies, fauna, soil), 7 since F4.0 (local economy); older saves are migrated. */
+  schema: 7;
   config: WorldConfig;
   tick: number;
+  /**
+   * F4.0-01: the next life/economy hour boundary (a multiple of 60 ticks).
+   * The hour is processed once, after `tick` has reached it (elapsed time),
+   * never at tick 0.
+   */
+  lifeNext: number;
   nextId: Id;
   rng: RngState;
   homeBodyId: Id;

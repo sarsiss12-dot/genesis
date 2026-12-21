@@ -161,12 +161,12 @@ describe('climate and compatibility (F2.0-04)', () => {
     expect(['kolay', 'orta', 'zor', 'çok zor']).toContain(ok.difficulty);
   });
 
-  it("a 'random' homeworld is not fitted; the start is never silently blocked", () => {
+  it("a 'challenge' homeworld is not fitted (explicit opt-in, F4.0-01); the world is still created", () => {
     const d = sp({ biochem: 'silicon', solvent: 'methane' });
-    const w = createWorld(testConfig({ seed: 'rand-home', species: d, homeworld: 'random' }));
+    const w = createWorld(testConfig({ seed: 'rand-home', species: d, homeworld: 'challenge' }));
     const home = homeOf(w);
     const a = assess(d, home, home.climate);
-    // A random home for a methane species is almost surely hostile: the game starts anyway, with the minimum population, and the summary says why.
+    // An unfitted home for a methane species is almost surely hostile: the game starts anyway, with the minimum population, and the summary says why.
     expect(a.blocking.length).toBeGreaterThan(0);
     expect(w.states[0]!.id).toBeDefined();
     expect(home.sectors.some((s) => s.owner === w.states[0]!.id && s.population > 0)).toBe(true);

@@ -7,14 +7,18 @@ import { TAU, sinTurns } from './dmath';
 import { nextInt, nextRange, nextFloat, seedRng, type RngState } from './rng';
 import type { Body, GameState, Id, PoliticalState, ResourceMap, Sector, SpeciesRecord, Unit, WorldConfig } from './types';
 import { isOcean, sectorCenter } from './coords';
-import { DEFAULT_SPECIES, speciesEffects, validateSpecies, type SpeciesDesign } from './species';
-import { albedoOf, deriveClimate, equilibriumK, GREENHOUSE_MAX, GREENHOUSE_MIN, habitableSector, luminosity, oceanFractionFor, targetTempK } from './environment';
+import { comfortBand, DEFAULT_SPECIES, speciesEffects, validateSpecies, type SpeciesDesign } from './species';
+import { albedoOf, assess, deriveClimate, equilibriumK, GREENHOUSE_MAX, GREENHOUSE_MIN, habitableSector, luminosity, oceanFractionFor, targetTempK } from './environment';
+
 import { aiCandidates, placeAiSpecies, StartGenerationError } from './startgen';
 import { NameRegistry } from './names';
 import { initialFlora } from './biosphere';
 import { initialFauna, SHALLOW_MAX_DEPTH_M } from './ecology';
-import { FARM_YIELD, farmFactor, initColonies, PUMP_YIELD, pumpYield } from './life';
+import { FARM_YIELD, farmFactor, initColonies, LIFE_PERIOD_TICKS, PUMP_YIELD, pumpYield } from './life';
 import { revealAround } from './explore';
+
+/** A 'random' homeworld never assesses below this (F4.0-01); 'challenge' has no floor. */
+export const RANDOM_MIN_HABITABILITY = 50;
 
 export const AU_KM = 1.495978707e8;
 const G_KM3 = 6.674e-20; // km^3 kg^-1 s^-2
@@ -52,7 +56,7 @@ export function validateConfig(c: WorldConfig): string[] {
   if (!Number.isFinite(c.meteorsPerDay) || c.meteorsPerDay < 0 || c.meteorsPerDay > 1000) errors.push('meteorsPerDay must be in [0, 1000]');
   if (typeof c.demoAssets !== 'boolean') errors.push('demoAssets must be boolean');
   if (c.species !== undefined) errors.push(...validateSpecies(c.species).errors.map((e) => `species: ${e}`));
-  if (c.homeworld !== undefined && c.homeworld !== 'fitted' && c.homeworld !== 'random') errors.push(`homeworld must be 'fitted' or 'random'`);
+  if (c.homeworld !== undefined && c.homeworld !== 'fitted' && c.homeworld !== 'random' && c.homeworld !== 'challenge') errors.push(`homeworld must be 'fitted', 'random' or 'challenge'`);
   return errors;
 }
 
@@ -100,9 +104,31 @@ function genTerrain(rng: RngState, body: Body, count: number, oceanFraction: num
 }
 
 /** Generate a fresh, deterministic world from a validated config. */
+/** Bounded rerolls of a 'random' homeworld (F4.0-01); then the fitted rule. */
+export const RANDOM_REROLLS = 8;
+
 export function createWorld(config: WorldConfig): GameState {
   const errors = validateConfig(config);
   if (errors.length) throw new Error(`Invalid world config: ${errors.join('; ')}`);
+  if (config.species === undefined || config.homeworld !== 'random') return buildWorld(config, 0);
+  // F4.0-01 (KI-0030): a random homeworld must be compatible and must place every
+  // start. Each attempt draws from its own seed-derived stream, so the result is
+  // reproducible; after RANDOM_REROLLS failures the fitted rule is used.
+  for (let attempt = 0; attempt < RANDOM_REROLLS; attempt++) {
+    let w: GameState;
+    try {
+      w = buildWorld(config, attempt);
+    } catch {
+      continue;
+    }
+    const home = w.bodies.find((b) => b.id === w.homeBodyId)!;
+    if (assess(config.species, home, home.climate).habitability >= RANDOM_MIN_HABITABILITY) return w;
+  }
+  return buildWorld(config, -1);
+}
+
+/** attempt >= 0: the random homeworld draw of that attempt; -1: the fitted rule ('random' fallback). */
+function buildWorld(config: WorldConfig, attempt: number): GameState {
   const rng = seedRng(config.seed, 'worldgen');
   // Spin directions use their own stream so that adding them (F2.0-01) did
   // not change any other generated value.
@@ -143,9 +169,24 @@ export function createWorld(config: WorldConfig): GameState {
   // F2.0-04: a pregame species gets a homeworld whose distance and greenhouse suit it.
   const player: SpeciesDesign = config.species ?? DEFAULT_SPECIES;
   const speciesMode = config.species !== undefined;
-  const fitted = speciesMode && config.homeworld !== 'random';
-  const homeTarget = targetTempK(player);
-  if (fitted) homeIndex = fitHomeSlot(radii, homeIndex, luminosity(bodies), homeTarget);
+  const mode = config.homeworld ?? 'fitted';
+  // 'challenge' is the only unfitted start (explicit opt-in, F4.0-01 / KI-0030).
+  const fitted = speciesMode && mode !== 'challenge';
+  let homeTarget = targetTempK(player);
+  if (speciesMode && mode === 'random' && attempt >= 0) {
+    // F4.0-01: a random but compatible homeworld. Its own stream (bounded draws):
+    // a target temperature inside the comfort band, then a random slot where a
+    // greenhouse within the usual range reaches it (fallback: the fitted slot rule).
+    const hr = seedRng(config.seed, attempt === 0 ? 'homeworld-random' : `homeworld-random-${attempt}`);
+    const [lo, hi] = comfortBand(player);
+    homeTarget = Math.round(lo + 2 + nextFloat(hr) * Math.max(0, hi - lo - 4));
+    const lum = luminosity(bodies);
+    const feasible = radii.map((_, i) => i).filter((i) => {
+      const need = homeTarget - equilibriumK(lum, radii[i]! / AU_KM, 0.3);
+      return need >= GREENHOUSE_MIN && need <= GREENHOUSE_MAX;
+    });
+    homeIndex = feasible.length ? feasible[Math.min(feasible.length - 1, Math.floor(nextFloat(hr) * feasible.length))]! : fitHomeSlot(radii, homeIndex, lum, homeTarget);
+  } else if (fitted) homeIndex = fitHomeSlot(radii, homeIndex, luminosity(bodies), homeTarget);
 
   let homeBody: Body | null = null;
   for (let i = 0; i < config.planetCount; i++) {
@@ -215,7 +256,7 @@ export function createWorld(config: WorldConfig): GameState {
   // generated value unchanged); 'random' homeworlds are not fitted.
   const home = homeBody;
   const climateRng = seedRng(config.seed, 'climate');
-  const homeG = config.homeworld === 'random' && speciesMode ? Math.round(nextRange(climateRng, -20, 80)) : fittedGreenhouse(bodies, home, homeTarget);
+  const homeG = mode === 'challenge' && speciesMode ? Math.round(nextRange(climateRng, -20, 80)) : fittedGreenhouse(bodies, home, homeTarget);
   assignClimates(bodies, home, player, homeG, !speciesMode || fitted);
 
   // Species: the player's (or the neutral default), then AI species
@@ -257,7 +298,8 @@ export function createWorld(config: WorldConfig): GameState {
     // F2.1-06: species games run the food/life-liquid economy and exploration fog. No free water:
     // the life liquid is a separate supply (life.liquid), and other species do not need water.
     const stock: ResourceMap = speciesMode ? { silicate: 2000, iron: 800, carbon: 200 } : { silicate: 2000, iron: 800, water: 1000, carbon: 200 };
-    states.push({ id: id(), name: STATE_NAMES[s]!, color: STATE_COLORS[s]!, stock, speciesIndex: speciesMode ? s : 0, life: speciesMode ? { colonies: [], crisis: 'prevent' } : null, known: speciesMode ? {} : null });
+    // F4.0-01: the player's state is human-controlled, AI species' states AI-controlled (the host may change it).
+    states.push({ id: id(), name: STATE_NAMES[s]!, color: STATE_COLORS[s]!, stock, speciesIndex: speciesMode ? s : 0, life: speciesMode ? { colonies: [], crisis: 'prevent' } : null, known: speciesMode ? {} : null, controller: speciesMode && s > 0 ? 'ai' : 'human' });
   }
   const sharing = (s: number) => startBody.filter((b, k) => k <= s && b === startBody[s]).length - 1;
   // F3.0-01: the chosen start population is used exactly. 'planet' scope: the
@@ -325,9 +367,10 @@ export function createWorld(config: WorldConfig): GameState {
   for (const u of units) u.id = id();
 
   const world: GameState = {
-    schema: 6,
+    schema: 7,
     config: { ...config },
     tick: 0,
+    lifeNext: LIFE_PERIOD_TICKS,
     nextId,
     rng: seedRng(config.seed, 'runtime'),
     homeBodyId: home.id,

@@ -15,7 +15,7 @@ import type { Body, GameState, Id, PoliticalState, ResourceMap, Sector, SpeciesR
  * 6 since F3.0: schema-6 state (colony ledger, labour/harvest commands,
  * sector fauna and soil, fogged like flora).
  */
-export const PROTOCOL_VERSION = 6;
+export const PROTOCOL_VERSION = 7;
 
 export type Role = 'admin' | 'player';
 

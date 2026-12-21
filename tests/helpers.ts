@@ -11,7 +11,8 @@ export function testConfig(over: Partial<WorldConfig> = {}): WorldConfig {
  * (schema 4, F2.0-03/04), flora, life/knowledge and the explore flag
  * (schema 5, F2.1-01/06; schema-4 species designs are restored by the caller),
  * fauna, soil and the species life cycle (schema 6, F3.0; life ledgers cannot
- * be stripped back: classic worlds have life null).
+ * be stripped back: classic worlds have life null), the life clock and the
+ * state controller (schema 7, F4.0-01).
  */
 export function stripNewerFields(state: unknown, toSchema: number): Record<string, unknown> {
   const s = structuredClone(state) as { schema: number; species?: unknown; bodies: { sectors: Record<string, unknown>[] }[]; states: Record<string, unknown>[]; units: Record<string, unknown>[] } & Record<string, unknown>;
@@ -41,6 +42,10 @@ export function stripNewerFields(state: unknown, toSchema: number): Record<strin
       delete x.known;
     }
     for (const u of s.units) delete u.explore;
+  }
+  if (toSchema < 7) {
+    delete s.lifeNext;
+    for (const x of s.states) delete x.controller;
   }
   return s as unknown as Record<string, unknown>;
 }

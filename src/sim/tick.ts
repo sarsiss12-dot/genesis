@@ -12,25 +12,31 @@ import { aiCommands } from './ai';
 
 export function step(state: GameState, commands: readonly Envelope[] = []): TickEvent[] {
   const events: TickEvent[] = [];
-  // F3.0-07: AI states decide with the same commands, after the submitted ones (deterministic order).
-  const ai = aiCommands(state);
-  for (const env of ai.length ? [...commands, ...ai] : commands) {
-    // Envelopes are untrusted: validateCommand checks shape before touching state.
-    const v = validateCommand(state, env);
-    const raw = env as unknown as { issuer?: unknown; cmd?: { type?: unknown } } | null;
-    const commandType = typeof raw?.cmd?.type === 'string' ? raw.cmd.type : 'invalid';
-    const issuer = raw?.issuer === 'host' || Number.isSafeInteger(raw?.issuer) ? (raw!.issuer as number | 'host') : null;
-    if (!v.ok) {
-      events.push({ type: 'commandRejected', issuer, commandType, reason: v.reason });
-      continue;
+  const run = (list: readonly Envelope[]) => {
+    for (const env of list) {
+      // Envelopes are untrusted: validateCommand checks shape before touching state.
+      const v = validateCommand(state, env);
+      const raw = env as unknown as { issuer?: unknown; cmd?: { type?: unknown } } | null;
+      const commandType = typeof raw?.cmd?.type === 'string' ? raw.cmd.type : 'invalid';
+      const issuer = raw?.issuer === 'host' || Number.isSafeInteger(raw?.issuer) ? (raw!.issuer as number | 'host') : null;
+      if (!v.ok) {
+        events.push({ type: 'commandRejected', issuer, commandType, reason: v.reason });
+        continue;
+      }
+      applyCommand(state, env);
+      events.push({ type: 'commandApplied', issuer: env.issuer, commandType });
     }
-    applyCommand(state, env);
-    events.push({ type: 'commandApplied', issuer: env.issuer, commandType });
-  }
+  };
+  run(commands);
+  // F3.0-07 / F4.0-01: AI-controlled states decide with the same commands, after the
+  // submitted ones (a host takeover in this tick already stops them; deterministic order).
+  const ai = aiCommands(state);
+  if (ai.length) run(ai);
   updateUnits(state, events);
   spawnRandomMeteors(state, events);
   processMeteors(state, events);
-  updateLife(state, events);
   state.tick++;
+  // F4.0-01: life/economy hours are processed once the hour has elapsed (never at tick 0).
+  updateLife(state, events);
   return events;
 }

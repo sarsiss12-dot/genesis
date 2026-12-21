@@ -9,7 +9,7 @@ import { isOcean, sectorOf } from './coords';
 import { wrapTurns } from './dmath';
 import { findBody } from './orbit';
 import { nearestUnknown, retargetExplorer } from './explore';
-import { BUILDING_TYPES, HARVEST_MODES, JOBS, LABOR_MODES, RESOURCES, type BuildingType, type GameState, type HarvestMode, type Id, type Job, type JobMap, type LaborMode, type Resource, type ResourceMap } from './types';
+import { BUILDING_TYPES, HARVEST_MODES, JOBS, LABOR_MODES, RESOURCES, type BuildingType, type Controller, type GameState, type HarvestMode, type Id, type Job, type JobMap, type LaborMode, type Resource, type ResourceMap } from './types';
 import { colonyFlows, colonyOf } from './life';
 import { floraCap } from './biosphere';
 
@@ -27,7 +27,9 @@ export type Command =
   /** F3.0-04: wild-harvest policy of one of the issuer's sectors. */
   | { type: 'setHarvest'; bodyId: Id; sector: number; mode: HarvestMode }
   /** F3.0-03: predator food-crisis policy of the issuer. */
-  | { type: 'setCrisisPolicy'; policy: 'prevent' | 'allow' };
+  | { type: 'setCrisisPolicy'; policy: 'prevent' | 'allow' }
+  /** F4.0-01 (KI-0026): host only. Hands a state to a human client or to the AI. */
+  | { type: 'setController'; stateId: Id; controller: Controller };
 
 export interface Envelope {
   issuer: Issuer;
@@ -107,6 +109,10 @@ export function validateShape(env: unknown): Validation {
       return ok;
     case 'setCrisisPolicy':
       if (c.policy !== 'prevent' && c.policy !== 'allow') return fail("setCrisisPolicy.policy must be 'prevent' or 'allow'");
+      return ok;
+    case 'setController':
+      if (!isSafeInt(c.stateId)) return fail('setController.stateId must be an integer');
+      if (c.controller !== 'human' && c.controller !== 'ai') return fail("setController.controller must be 'human' or 'ai'");
       return ok;
     default:
       return fail(`unknown command type ${String(c.type)}`);
@@ -231,6 +237,11 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       if (floraCap(body, sec) === 0) return fail(`sektör ${sec.index}: yerli yaşam yok, hasat ayarı anlamsız`);
       return ok;
     }
+    case 'setController': {
+      if (issuer !== 'host') return fail('setController is a host command (control is assigned by the host)');
+      if (!stateExists(state, cmd.stateId)) return fail(`state ${cmd.stateId} does not exist`);
+      return ok;
+    }
     case 'setCrisisPolicy': {
       if (issuer === 'host') return fail('setCrisisPolicy must be issued by a state');
       if (!state.states.find((s) => s.id === issuer)!.life) return fail('bu dünyada nüfus ekonomisi yok (klasik başlangıç)');
@@ -306,6 +317,9 @@ export function applyCommand(state: GameState, env: Envelope): void {
     }
     case 'setCrisisPolicy':
       state.states.find((s) => s.id === issuer)!.life!.crisis = cmd.policy;
+      return;
+    case 'setController':
+      state.states.find((s) => s.id === cmd.stateId)!.controller = cmd.controller;
       return;
     case 'spawnMeteor': {
       const composition: ResourceMap = {};

@@ -9,13 +9,13 @@ import { validateState } from './validate';
 import { canonicalDesign, DEFAULT_SPECIES, isDesignV1, upgradeDesign, type SpeciesDesign } from '../sim/species';
 import { initialFlora } from '../sim/biosphere';
 import { initialFauna } from '../sim/ecology';
-import { colonyFlows, newColony } from '../sim/life';
+import { colonyFlows, newColony, LIFE_PERIOD_TICKS } from '../sim/life';
 import { targetTempK } from '../sim/environment';
 import { assignClimates, fittedGreenhouse } from '../sim/worldgen';
 import type { Body, Colony, PoliticalState } from '../sim/types';
 
 export const SAVE_FORMAT = 'genesis-save';
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
@@ -123,6 +123,20 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
         col.jobs = f.targetJobs;
         col.welfare = f.welfareTarget;
       }
+    return save;
+  },
+  /**
+   * v6 -> v7 (F4.0): the life clock gets an explicit next hour boundary (a
+   * boundary already reached but not yet processed is the current tick, so it
+   * runs once on the next step), and control is a state field: F3.0 AI species
+   * stay AI, everything else is human (KI-0026).
+   */
+  6: (save) => {
+    const state = save.state as unknown as GameState;
+    (state as { schema: number }).schema = 7;
+    const t = state.tick;
+    state.lifeNext = t === 0 ? LIFE_PERIOD_TICKS : Math.ceil(t / LIFE_PERIOD_TICKS) * LIFE_PERIOD_TICKS;
+    for (const x of state.states) x.controller = state.species[x.speciesIndex]?.origin === 'ai' && x.life !== null ? 'ai' : 'human';
     return save;
   },
 };

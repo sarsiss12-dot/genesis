@@ -33,8 +33,9 @@ export function personalityOf(stateId: Id): Personality {
   return hash32(stateId, 11) % 2 === 0 ? 'bold' : 'cautious';
 }
 
-export function isAiState(state: GameState, st: PoliticalState): boolean {
-  return state.species[st.speciesIndex]?.origin === 'ai' && st.life !== null;
+/** F4.0-01 (KI-0026): the state's current controller decides, not the species' origin. */
+export function isAiState(_state: GameState, st: PoliticalState): boolean {
+  return st.controller === 'ai' && st.life !== null;
 }
 
 function bestSector(state: GameState, st: PoliticalState, bodyId: Id, score: (sec: Sector) => number): Sector | null {
@@ -95,7 +96,8 @@ function decideColony(state: GameState, st: PoliticalState, f: ColonyFlows, out:
 
 /** Commands the AI states issue this tick (empty except on decision ticks). */
 export function aiCommands(state: GameState): Envelope[] {
-  if (state.tick % AI_PERIOD_TICKS !== AI_OFFSET_TICKS) return [];
+  // F4.0-01: the first round follows the first processed life hours (never before an hour has elapsed).
+  if (state.tick % AI_PERIOD_TICKS !== AI_OFFSET_TICKS || state.tick < AI_PERIOD_TICKS) return [];
   const out: Envelope[] = [];
   for (const st of state.states) {
     if (!isAiState(state, st)) continue;

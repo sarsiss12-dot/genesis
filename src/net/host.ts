@@ -36,7 +36,8 @@ export class Host {
   readonly snapshotEvery: number;
   readonly adminStateId: Id | null;
   private clients = new Map<string, ClientBinding>();
-  private pending: { address: string; clientSeq: number }[] = [];
+  /** Submitted envelopes of this tick in order; host-internal ones have address null. */
+  private pending: { address: string | null; clientSeq: number }[] = [];
   readonly rejectedLog: { address: string; reason: string }[] = [];
 
   constructor(
@@ -69,8 +70,26 @@ export class Host {
     return this.clients.get(address);
   }
 
+  /**
+   * A dropped client keeps its state under human control (no silent AI takeover);
+   * the host can hand it to the AI explicitly with handBack().
+   */
   disconnect(address: string): void {
     this.clients.delete(address);
+  }
+
+  /** Host decision: give an unbound state to the AI (F4.0-01). Refused while a client controls it. */
+  handBack(stateId: Id): boolean {
+    for (const b of this.clients.values()) if (b.stateId === stateId) return false;
+    return this.setController(stateId, 'ai');
+  }
+
+  private setController(stateId: Id, controller: 'human' | 'ai'): boolean {
+    const st = this.session.state.states.find((s) => s.id === stateId);
+    if (!st || st.controller === controller) return false;
+    this.session.submit({ issuer: 'host', cmd: { type: 'setController', stateId, controller } });
+    this.pending.push({ address: null, clientSeq: -1 });
+    return true;
   }
 
   receive(from: string, data: string): void {
@@ -122,6 +141,10 @@ export class Host {
     }
     const role: Role = msg.stateId === this.adminStateId ? 'admin' : 'player';
     this.clients.set(from, { address: from, stateId: msg.stateId, role });
+    // F4.0-01 (KI-0026): a human joining an AI-controlled state takes it over. The host
+    // issues the change as a command, so it is ordered before any AI decision of that tick
+    // and recorded in the replay log.
+    this.setController(msg.stateId, 'human');
     this.send(from, { t: 'welcome', stateId: msg.stateId, role, snapshot: this.snapshotFor(msg.stateId) });
   }
 
@@ -158,6 +181,7 @@ export class Host {
     const outcomes = events.filter((e) => e.type === 'commandApplied' || e.type === 'commandRejected');
     pending.forEach((p, i) => {
       const e = outcomes[i]!;
+      if (p.address === null) return;
       if (e.type === 'commandRejected') this.reject(p.address, p.clientSeq, `rejected at apply time: ${e.reason}`);
       else this.send(p.address, { t: 'applied', clientSeq: p.clientSeq, tick: this.session.state.tick - 1 });
     });

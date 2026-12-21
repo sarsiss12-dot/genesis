@@ -11,11 +11,13 @@ export function validateState(s: unknown): string[] {
   const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   if (!isObj(s)) return ['state is not an object'];
   const st = s as unknown as GameState;
-  if (st.schema !== 6) e.push(`unsupported state schema ${String(st.schema)}`);
+  if (st.schema !== 7) e.push(`unsupported state schema ${String(st.schema)}`);
   if (!isObj(st.config)) e.push('config missing');
   else e.push(...validateConfig(st.config).map((x) => `config: ${x}`));
   if (!isInt(st.tick)) e.push('tick must be a non-negative integer');
   if (!isInt(st.nextId, 1)) e.push('nextId must be a positive integer');
+  // F4.0-01: the next life hour is an hour boundary that has not been processed yet.
+  if (!isInt(st.lifeNext, 60) || st.lifeNext % 60 !== 0 || st.lifeNext < st.tick) e.push('lifeNext must be an unprocessed hour boundary (>= tick, multiple of 60)');
   if (!Array.isArray(st.rng) || st.rng.length !== 4 || !st.rng.every((x) => isInt(x) && x <= 0xffffffff)) e.push('rng must be four uint32 values');
   for (const key of ['bodies', 'states', 'units', 'meteors', 'impacts'] as const) {
     const arr = st[key] as unknown;
@@ -41,7 +43,10 @@ export function validateState(s: unknown): string[] {
     for (const x of validateSpecies(sp.design).errors) e.push(`species ${i}: ${x}`);
     if (!st.bodies.some((b) => b.id === sp.homeBodyId)) e.push(`species ${i}: unknown home body`);
   });
-  for (const x of st.states) if (!isInt(x.speciesIndex) || x.speciesIndex >= st.species.length) e.push(`state ${x.id}: speciesIndex out of range`);
+  for (const x of st.states) {
+    if (!isInt(x.speciesIndex) || x.speciesIndex >= st.species.length) e.push(`state ${x.id}: speciesIndex out of range`);
+    if (x.controller !== 'human' && x.controller !== 'ai') e.push(`state ${x.id}: controller must be 'human' or 'ai'`);
+  }
   const resOk = (m: unknown, where: string) => {
     if (!isObj(m)) return e.push(`${where}: not a resource map`);
     for (const [k, v] of Object.entries(m)) {
