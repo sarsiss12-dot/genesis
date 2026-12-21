@@ -932,6 +932,52 @@ export interface Preview {
   powerKw: number;
   slots: [number, number];
   effect: string;
+  /** F5.0-08: serving depot sector, surface distance (sectors) and the crew's travel hours. */
+  depot?: { sector: number; dist: number; range: number; travelH: number };
+}
+
+// ------------------------------------------------------------ F5.0-08 depots
+/**
+ * Depot service (first slice): materials and crews leave from a depot — a
+ * sector with a storage building (surface or underground) — or from the
+ * colony core (its most populous sector), which always serves, so a new
+ * colony never locks itself out. Work is allowed within the service range
+ * (surface sectors); a new depot may be placed up to twice the range, to
+ * extend the network. Crews walk to the site: one hour per sector.
+ */
+export const depotRange = (n: number) => Math.max(3, Math.floor(n / 16));
+export const DEPOT_TRAVEL_TICKS = 60;
+export function depotSectors(body: Body, owner: Id): number[] {
+  let core = -1;
+  let corePop = -1;
+  const out: number[] = [];
+  for (const s of body.sectors) {
+    if (s.owner !== owner) continue;
+    if ((s.buildings.storage ?? 0) > 0 || (s.undergroundBuildings.storage ?? 0) > 0) out.push(s.index);
+    if (s.population > corePop) {
+      core = s.index;
+      corePop = s.population;
+    }
+  }
+  if (core >= 0 && !out.includes(core)) out.push(core);
+  return out.sort((a, b) => a - b);
+}
+export function depotService(body: Body, owner: Id, sector: number): { sector: number; dist: number; range: number } | null {
+  const n = body.sectors.length;
+  let best: { sector: number; dist: number } | null = null;
+  for (const d of depotSectors(body, owner)) {
+    const dist = Math.min((d - sector + n) % n, (sector - d + n) % n);
+    if (!best || dist < best.dist) best = { sector: d, dist };
+  }
+  return best && { ...best, range: depotRange(n) };
+}
+function depotCheck(body: Body, owner: Id, sector: number, building: BuildingType | null, out: Preview): string | null {
+  const dep = depotService(body, owner, sector);
+  if (!dep) return null;
+  out.depot = { ...dep, travelH: dep.dist };
+  if (out.hours !== null) out.hours += dep.dist;
+  const reach = building === 'storage' ? dep.range * 2 : dep.range;
+  return dep.dist > reach ? `depo hizmet menzili dışında: en yakın depo s${dep.sector}, ${dep.dist} sektör (menzil ${reach}). Önce aradaki bir sektöre depo kurun.` : null;
 }
 
 function effectText(state: GameState, st: PoliticalState, body: Body, sec: Sector, b: BuildingType): string {
@@ -1025,6 +1071,8 @@ export function buildPreview(state: GameState, stId: Id, bodyId: Id, sector: num
     if (building === 'solar' && !(body.climate && body.climate.fluxPermille > 0)) return fail('yıldız ışığı yok: güneş toplayıcı çalışmaz');
   }
   if (building === 'launchpad') return fail('fırlatma rampası gerçek altyapı değil (F7); tür kipinde kurulamaz');
+  const far = depotCheck(body, stId, sector, building, out);
+  if (far) return fail(far);
   const lock = buildingLock(st, building);
   if (lock) return fail(lock);
   if (building === 'ranch' && !canRanch(d)) return fail('kapalı yetiştirme yalnız etçil/hepçil türler için (otçul ve ototroflar tarla/bahçe kullanır)');
@@ -1047,6 +1095,8 @@ export function excavatePreview(state: GameState, stId: Id, bodyId: Id, sector: 
   const out: Preview = { ok: false, reason: null, cost, work: EXCAVATE_WORK, hours, crew, powerKw: 0, slots: [sec.excavatedSlots + pending, maxSlots], effect: 'yeraltı yuvası +1 (konut/sanayi/jeotermal/batarya/depo)' };
   if (!col) return ((out.reason = 'bu gövdede koloniniz yok'), out);
   if (!canExcavate(st)) return ((out.reason = 'araştırma gerekli: Yeraltı mühendisliği'), out);
+  const far = depotCheck(body, stId, sector, null, out);
+  if (far) return ((out.reason = far), out);
   if (sec.excavatedSlots + pending >= maxSlots) return ((out.reason = `bu sektörde en fazla ${maxSlots} yuva açılabilir`), out);
   if (!has(col.stock, cost)) return ((out.reason = `malzeme yetersiz: ${missing(col.stock, cost)}`), out);
   out.ok = true;
@@ -1056,6 +1106,11 @@ export function excavatePreview(state: GameState, stId: Id, bodyId: Id, sector: 
 /** Reserve the cost and queue the order (atomic: the caller has validated). */
 export function placeOrder(state: GameState, col: Colony, o: Omit<WorkOrder, 'id' | 'done' | 'held' | 'paused'>): WorkOrder {
   const order: WorkOrder = { id: state.nextId++, ...o, done: 0, held: canonicalMats({ ...o.cost }), paused: false };
+  // F5.0-08: the crew walks from the nearest depot (reserved materials travel with it).
+  const body = findBody(state, col.bodyId);
+  const owner = body?.sectors[o.sector]?.owner ?? null;
+  const dep = body && owner !== null ? depotService(body, owner, o.sector) : null;
+  if (dep && dep.dist > 0) order.arrive = state.tick + dep.dist * DEPOT_TRAVEL_TICKS;
   for (const [m, v] of Object.entries(o.cost) as [Material, number][]) addMat(col.stock, m, -v);
   col.stock = canonicalMats(col.stock);
   col.orders.push(order);
@@ -1304,7 +1359,9 @@ function zoneAutomation(state: GameState, st: PoliticalState, col: Colony, f: Co
 /** Progress work orders with the construction crew; complete, refund rounding, emit events. */
 function progressOrders(state: GameState, st: PoliticalState, col: Colony, f: ColonyFlows, events: TickEvent[]): void {
   const body = findBody(state, col.bodyId)!;
-  const active = col.orders.filter((o) => !o.paused).slice(0, f.orderCap);
+  // F5.0-08: an order whose crew is still on the way does not take a share of the crew yet.
+  for (const o of col.orders) if (o.arrive !== undefined && o.arrive <= state.tick) delete o.arrive;
+  const active = col.orders.filter((o) => !o.paused && o.arrive === undefined).slice(0, f.orderCap);
   if (!active.length) return;
   const base = Math.floor((Math.floor(f.buildCrew / active.length) * f.efficiency) / 1000);
   const landRate = techRate(st, 'buildLand');

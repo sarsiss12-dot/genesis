@@ -344,3 +344,85 @@ describe('F5.0-07 celestial discovery', () => {
     expect(observationMilli({ ...inp, labs: inp.labs.map((l) => ({ ...l, power: 0 })) })).toBe(0);
   });
 });
+
+// ------------------------------------------------------------------ F5.0-08 depot service (first slice)
+import { buildPreview, DEPOT_TRAVEL_TICKS, depotRange, depotSectors, depotService } from '../src/sim/economy';
+
+describe('F5.0-08 depot service range and crew travel', () => {
+  it('the colony core always serves (bootstrap); far sites need a depot; a depot may extend the network; crews walk', () => {
+    const s = game(sp(), 50000);
+    const st = me(s.state);
+    const body = homeOf(s.state);
+    const col = myCol(s.state);
+    const n = body.sectors.length;
+    const R = depotRange(n);
+    const core = depotSectors(body, st.id);
+    expect(core.length).toBeGreaterThan(0);
+    const c = core[0]!;
+    // Own a sector just outside the range, and one twice as far.
+    const far = body.sectors[(c + R + 1) % n]!;
+    const far2 = body.sectors[(c + 2 * R) % n]!;
+    for (const x of [far, far2]) {
+      x.owner = st.id;
+      x.damage = 0;
+    }
+    col.stock = { ...col.stock, ...Object.fromEntries(Object.keys(col.stock).map((k) => [k, 100000])) };
+    const p = buildPreview(s.state, st.id, body.id, far.index, 'housing');
+    const dep = depotService(body, st.id, far.index)!;
+    expect(dep.dist).toBeGreaterThan(R);
+    expect(p.ok).toBe(false);
+    expect(p.reason).toContain('depo hizmet menzili');
+    // A depot (storage) may go up to twice the range.
+    const ps = buildPreview(s.state, st.id, body.id, far2.index, 'storage');
+    expect(ps.reason ?? '').not.toContain('depo hizmet menzili');
+    // With a storage there, the far sector is served.
+    far2.buildings.storage = 1;
+    const p2 = buildPreview(s.state, st.id, body.id, far.index, 'housing');
+    expect(p2.reason ?? '').not.toContain('depo hizmet menzili');
+    expect(p2.depot!.sector).toBe(far2.index);
+    // Crew travel: an order at distance d starts after d hours and takes no crew share before.
+    expect(s.submit({ issuer: st.id, cmd: { type: 'build', bodyId: body.id, sector: far.index, building: 'housing' } }).ok).toBe(true);
+    s.tick();
+    const o = col.orders.find((x) => x.sector === far.index)!;
+    expect(o).toBeDefined();
+    const d = p2.depot!.dist;
+    expect(o.arrive).toBe(s.state.tick - 1 + d * DEPOT_TRAVEL_TICKS);
+    run(s, (d * DEPOT_TRAVEL_TICKS) - 60);
+    expect(o.done).toBe(0);
+    run(s, 3 * 60);
+    expect(o.arrive).toBeUndefined();
+    expect(o.done).toBeGreaterThan(0);
+  });
+});
+
+// ------------------------------------------------------------------ F5.0-09 compatibility
+import { readFileSync } from 'node:fs';
+import { hashState } from '../src/sim/session';
+
+describe('F5.0-09 v8 save migration', () => {
+  it('a real v8 save (built at 914a3a6) loads as schema 9 with research, keeps every body known, and plays on deterministically', () => {
+    const text = readFileSync('tests/fixtures/save-v8-f41-species.json', 'utf8');
+    const a = loadSave(text);
+    expect(a.migratedFrom).toBe(8);
+    expect(a.state.schema).toBe(9);
+    for (const st of a.state.states) {
+      expect(st.research, st.name).not.toBeNull();
+      expect(st.research!.done.length).toBeGreaterThan(0);
+      for (const id of st.research!.done) expect(prereqsMet(st.research!.done, TECH.get(id)!), id).toBe(true);
+      expect(st.sky).toBeUndefined();
+      for (const b of a.state.bodies) expect(skyLevel(st, b)).toBe(4);
+      expect(st.life!.colonies.every((c) => c.orders.every((o) => o.arrive === undefined))).toBe(true);
+    }
+    const s1 = new Session(a.state, a.log);
+    const s2 = new Session(loadSave(text).state);
+    run(s1, DAY_TICKS);
+    run(s2, DAY_TICKS);
+    expect(hashState(s1.state)).toBe(hashState(s2.state));
+    // Round trip at v9 keeps the hash.
+    const back = loadSave(createSave(s1.state, s1.log));
+    expect(back.migratedFrom).toBe(9);
+    expect(hashState(back.state)).toBe(hashState(s1.state));
+    // Projection still works for every state.
+    for (const st of s1.state.states) expect(projectState(s1.state, st.id).bodies.length).toBe(s1.state.bodies.length);
+  });
+});

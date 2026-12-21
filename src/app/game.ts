@@ -59,6 +59,8 @@ export interface ViewSettings {
   hudScale: number;
   /** HUD.1-04 near focus: where the focused surface sits in the free view area (percent from its top). */
   focusY: number;
+  /** F5.0-03: optional cheap vignette over the view (CSS, no canvas cost); off by default. */
+  vignette: boolean;
 }
 export const FOCUS_YS = [50, 68] as const;
 export const HUD_ALPHAS = [700, 850, 1000] as const;
@@ -72,7 +74,7 @@ export const AUTO_QUALITY_FRAMES = 120;
 export const SETTINGS_KEY = 'genesis.view';
 
 export function loadSettings(): ViewSettings {
-  const d: ViewSettings = { dprCap: 2, quality: 'high', sectorGrid: false, autoQuality: true, devOverlay: false, hudAlpha: 1000, hudScale: 100, focusY: 68 };
+  const d: ViewSettings = { dprCap: 2, quality: 'high', sectorGrid: false, autoQuality: true, devOverlay: false, hudAlpha: 1000, hudScale: 100, focusY: 68, vignette: false };
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) return d;
@@ -87,6 +89,7 @@ export function loadSettings(): ViewSettings {
       hudAlpha: (HUD_ALPHAS as readonly unknown[]).includes(v.hudAlpha) ? v.hudAlpha! : d.hudAlpha,
       hudScale: (HUD_SCALES as readonly unknown[]).includes(v.hudScale) ? v.hudScale! : d.hudScale,
       focusY: (FOCUS_YS as readonly unknown[]).includes(v.focusY) ? v.focusY! : d.focusY,
+      vignette: v.vignette === true,
     };
   } catch {
     return d;
@@ -188,6 +191,12 @@ export class Game {
     const root = document.documentElement.style;
     root.setProperty('--hud-alpha', String(st.hudAlpha / 1000));
     root.setProperty('--hud-scale', String(st.hudScale / 100));
+    if (st.vignette && !document.getElementById('vignette')) {
+      const v = document.createElement('div');
+      v.id = 'vignette';
+      this.canvas.after(v);
+    }
+    document.body.classList.toggle('vignette', st.vignette);
   }
 
   constructor(
@@ -353,6 +362,10 @@ export class Game {
     row('Yakın odak konumu (yüzey odağı)', [
       ['Orta', 'Yakın odak orta', st.focusY === 50, () => ((st.focusY = 50), this.saveSettings())],
       ['Alt', 'Yakın odak alt (üstte gökyüzü ve binalar)', st.focusY === 68, () => ((st.focusY = 68), this.saveSettings())],
+    ]);
+    row('Kenar gölgesi (vinyet)', [
+      ['Açık', 'Vinyet açık', st.vignette, () => ((st.vignette = true), this.applyHudSettings(), this.saveSettings())],
+      ['Kapalı', 'Vinyet kapalı', !st.vignette, () => ((st.vignette = false), this.applyHudSettings(), this.saveSettings())],
     ]);
     row('Arayüz ölçeği', HUD_SCALES.map((k) => [`%${k}`, `Arayüz ölçeği ${k}`, st.hudScale === k, () => this.setHudLook(st.hudAlpha, k)] as [string, string, boolean, () => void]));
     const a = this.art.stats;

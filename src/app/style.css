@@ -27,6 +27,17 @@ body {
   height: 100dvh;
   display: block;
 }
+/* F5.0-03: optional vignette (settings): a layer right after the canvas, so every HUD layer paints above it. */
+#vignette {
+  display: none;
+}
+body.vignette #vignette {
+  display: block;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 58%, rgba(0, 0, 0, 0.42) 100%);
+}
 .hidden {
   display: none !important;
 }

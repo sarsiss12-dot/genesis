@@ -294,6 +294,8 @@ export interface WorkOrder {
   paused: boolean;
   /** Zone that created it (automation), or null. */
   zone: Id | null;
+  /** F5.0-08: tick the crew reaches the site from the nearest depot (absent: on site). */
+  arrive?: number;
 }
 
 export const ZONE_KINDS = ['housing', 'farm', 'mining', 'industry', 'energy', 'protect', 'mixed'] as const;

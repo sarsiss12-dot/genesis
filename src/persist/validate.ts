@@ -187,6 +187,7 @@ function validateEconomy(c: Record<string, unknown>, w: string, b: { sectors: un
       matOk(o.held, `${ow} held`, e);
       if (isObjV(o.cost) && isObjV(o.held)) for (const [k, v] of Object.entries(o.held)) if ((v as number) > ((o.cost[k] as number) ?? 0)) e.push(`${ow}: holds more ${k} than it costs`);
       if (typeof o.paused !== 'boolean') e.push(`${ow}: paused must be boolean`);
+      if (o.arrive !== undefined && !isIntV(o.arrive)) e.push(`${ow}: arrive must be a non-negative integer`);
       if (o.zone !== null && !isIntV(o.zone, 1)) e.push(`${ow}: bad zone`);
     }
   if (!Array.isArray(c.zones)) e.push(`${w}: zones must be an array`);
