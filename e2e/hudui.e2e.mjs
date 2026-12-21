@@ -9,7 +9,7 @@ const SIZES = [
   { name: '863x360', viewport: { width: 863, height: 360 }, deviceScaleFactor: 2, hasTouch: true, small: true },
   { name: 'pc', viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, hasTouch: false, small: false },
 ];
-const SHOTS = new URL('../docs/screenshots/F5.0/', import.meta.url).pathname;
+const SHOTS = new URL('../docs/screenshots/F5.1-F6.0/', import.meta.url).pathname;
 
 const wait = (page, ms = 320) => page.waitForTimeout(ms);
 const click = (page, loc, touch) => (touch ? loc.tap() : loc.click());
