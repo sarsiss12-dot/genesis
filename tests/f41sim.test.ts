@@ -189,7 +189,7 @@ describe('small population workforce and AI progress (F4.1-02)', () => {
 import { readFileSync } from 'node:fs';
 import { loadSave, createSave } from '../src/persist/save';
 import { FLUID_SPEC, FUEL_RECIPES, fluidLedger, PROFILE_PERMILLE, TANK_T, tankProfile, phaseAt } from '../src/sim/fluids';
-import { templatePreview, POWER_WARN_OFF, POWER_WARN_ON } from '../src/sim/economy';
+import { templatePreview, POWER_WARN_OFF, POWER_WARN_ON, POWER_WARN_QUIET_TICKS } from '../src/sim/economy';
 import { CAP_DAYS_BASE } from '../src/sim/life';
 
 describe('liquid/gas stocks and tanks (F4.1-03)', () => {
@@ -327,5 +327,16 @@ describe('zone templates and energy warnings (F4.1-04)', () => {
     const ev2 = run(s, DAY_TICKS).filter((e) => e.type === 'powerWarning' && e.stateId === me(s.state).id);
     expect(ev2.filter((e) => e.type === 'powerWarning' && !e.on).length).toBeGreaterThanOrEqual(1);
     expect(ev2.length).toBeLessThanOrEqual(4);
+    // quiet period: a shortage returning within a day of the last clear raises the alert silently
+    expect(col.powerAlert).toBeUndefined();
+    expect(POWER_WARN_QUIET_TICKS).toBe(DAY_TICKS);
+    for (const x of gens) {
+      delete x.buildings.solar;
+      delete x.buildings.geothermal;
+    }
+    const ev3 = run(s, 60).filter((e) => e.type === 'powerWarning' && e.stateId === me(s.state).id);
+    expect(col.powerAlert).toBe(true);
+    expect(ev3.filter((e) => e.type === 'powerWarning' && e.on)).toHaveLength(0);
+    expect(loadSave(createSave(s.state, s.log)).state.states[0]!.life!.colonies[0]!.powerAlertOff).toBe(col.powerAlertOff);
   });
 });

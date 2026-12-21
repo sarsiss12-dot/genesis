@@ -195,6 +195,7 @@ function validateEconomy(c: Record<string, unknown>, w: string, b: { sectors: un
   const po = c.powerOrder;
   if (!Array.isArray(po) || po.length !== POWER_USES.length || !POWER_USES.every((u) => po.includes(u))) e.push(`${w}: bad power order`);
   if (c.powerAlert !== undefined && c.powerAlert !== true) e.push(`${w}: bad power alert`);
+  if (c.powerAlertOff !== undefined && (!Number.isSafeInteger(c.powerAlertOff) || (c.powerAlertOff as number) < 0)) e.push(`${w}: bad power alert time`);
   if (c.fuelReserve !== undefined && (!isIntV(c.fuelReserve) || (c.fuelReserve as number) > 1_000_000_000)) e.push(`${w}: bad fuel reserve`);
 }
 

@@ -1,0 +1,65 @@
+{
+  "M4": {
+    "rejected": [],
+    "ordersPlaced": [
+      "farm",
+      "mine",
+      "refinery",
+      "tank",
+      "storage"
+    ],
+    "after6d": {
+      "done": [
+        "farm",
+        "mine",
+        "tank",
+        "refinery",
+        "storage"
+      ],
+      "open": 0,
+      "steel": 98,
+      "wire": 49
+    },
+    "zone10d": {
+      "zoneOrdersDone": 12,
+      "zones": [
+        {
+          "name": "Shothon",
+          "spent": 0
+        }
+      ],
+      "templates": [
+        "Karma 2"
+      ]
+    },
+    "outage": {
+      "alertBefore": true,
+      "warningsOn": 0,
+      "alertDuring": true,
+      "offAfter": 1,
+      "alertAfter": true,
+      "warningsOnWholeRun": 1,
+      "clearsWholeRun": 15,
+      "days": 17
+    },
+    "saveLoadEqual": true,
+    "continueEqual": true,
+    "final": {
+      "pop": 53054,
+      "health": 1000,
+      "built": {
+        "housing": 70,
+        "storage": 2,
+        "admin": 1,
+        "mine": 2,
+        "workshop": 1,
+        "farm": 35,
+        "tank": 4,
+        "pump": 7,
+        "pylon": 1,
+        "refinery": 1,
+        "solar": 11
+      }
+    }
+  }
+}

@@ -216,6 +216,8 @@ export interface Colony {
   powerOrder: PowerUse[];
   /** F4.1-04: an energy warning is active (hysteresis state). */
   powerAlert?: boolean;
+  /** Tick the last energy warning cleared (quiet period for a returning shortage). */
+  powerAlertOff?: number;
   /** F4.1-03: fuel share (t) reserved from the solvent's physical stock (fuel-capable solvents only). */
   fuelReserve?: number;
 }

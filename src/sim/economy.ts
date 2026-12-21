@@ -1186,7 +1186,7 @@ export function updateEconomy(state: GameState, hour: number, events: TickEvent[
       progressOrders(state, st, col, f, events);
       const plan = planHour(state, st, col, f, hour, true);
       applyPlan(state, st, col, f, plan);
-      powerAlert(st, col, plan.grid, events);
+      powerAlert(st, col, plan.grid, events, state.tick);
       if (hour % ZONE_PERIOD_TICKS === 0 && col.zones.length) zoneAutomation(state, st, col, f, events);
       if (hour % 1440 === 0) for (const z of col.zones) z.spent = 0;
     }
@@ -1201,8 +1201,11 @@ export const POWER_WARN_OFF = 980;
  * than 90 % of the demand is served or a consumer has no grid connection, and
  * off only once 98 % is served and every consumer is connected (no flapping at
  * dusk). The event lists the short components' sectors (grouped, at most 8).
+ * A shortage that comes back within a day of clearing (e.g. every night on
+ * solar without batteries) sets the alert again silently: one toast a day.
  */
-function powerAlert(st: PoliticalState, col: Colony, grid: GridResult, events: TickEvent[]): void {
+export const POWER_WARN_QUIET_TICKS = 1440;
+function powerAlert(st: PoliticalState, col: Colony, grid: GridResult, events: TickEvent[], tick: number): void {
   const demand = grid.components.reduce((a, c) => a + c.demandKw, 0);
   const served = grid.components.reduce((a, c) => a + c.servedKw, 0);
   const ratio = demand === 0 ? 1000 : Math.floor((served * 1000) / demand);
@@ -1211,10 +1214,12 @@ function powerAlert(st: PoliticalState, col: Colony, grid: GridResult, events: T
   const good = ratio >= POWER_WARN_OFF && grid.unconnected.length === 0;
   if (!on && bad) {
     col.powerAlert = true;
+    if (col.powerAlertOff !== undefined && tick - col.powerAlertOff < POWER_WARN_QUIET_TICKS) return;
     const sectors = [...new Set([...grid.components.filter((c) => c.servedKw < c.demandKw).flatMap((c) => c.nodes), ...grid.unconnected])].sort((a, b) => a - b).slice(0, 8);
     events.push({ type: 'powerWarning', stateId: st.id, bodyId: col.bodyId, on: true, deficitKw: demand - served, unconnected: grid.unconnected.length, sectors });
   } else if (on && good) {
     delete col.powerAlert;
+    col.powerAlertOff = tick;
     events.push({ type: 'powerWarning', stateId: st.id, bodyId: col.bodyId, on: false, deficitKw: 0, unconnected: 0, sectors: [] });
   }
 }

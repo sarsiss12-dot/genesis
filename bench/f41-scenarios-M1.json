@@ -1,0 +1,599 @@
+{
+  "M1": [
+    {
+      "species": "karbon-su kara hepçil",
+      "popStart": 3000,
+      "days": 30,
+      "mode": "ai",
+      "pop": [
+        3000,
+        3241
+      ],
+      "popPct": 8,
+      "minPopPct": 0,
+      "health": 1000,
+      "welfare": 840,
+      "foodNet": 12,
+      "liquidNet": 121,
+      "jobs": {
+        "food": 666,
+        "industry": 643,
+        "build": 375,
+        "service": 255
+      },
+      "workforce": 1944,
+      "idle": 5,
+      "gridKw": 747,
+      "demandKw": 220,
+      "servedKw": 220,
+      "shortages": 0,
+      "crises": 0,
+      "powerWarnings": 2,
+      "ordersDone": 4,
+      "built": {
+        "farm": 1,
+        "refinery": 1,
+        "geothermal": 2
+      },
+      "products": 700,
+      "firstOrderH": 47,
+      "firstProductionH": 147,
+      "liquid": {
+        "physical": 46480,
+        "cap": 46528,
+        "life": 3264,
+        "fuel": 0,
+        "tanks": 1,
+        "profile": "ambient"
+      },
+      "ranches": 0,
+      "farms": 3,
+      "ms": 934
+    },
+    {
+      "species": "karbon-su kara hepçil",
+      "popStart": 50000,
+      "days": 30,
+      "mode": "ai",
+      "pop": [
+        50000,
+        55194
+      ],
+      "popPct": 10.4,
+      "minPopPct": 0,
+      "health": 1000,
+      "welfare": 980,
+      "foodNet": 717,
+      "liquidNet": 487,
+      "jobs": {
+        "food": 12500,
+        "industry": 810,
+        "build": 1890,
+        "service": 2030
+      },
+      "workforce": 33116,
+      "idle": 15886,
+      "gridKw": 747,
+      "demandKw": 280,
+      "servedKw": 280,
+      "shortages": 0,
+      "crises": 0,
+      "powerWarnings": 1,
+      "ordersDone": 5,
+      "built": {
+        "refinery": 1,
+        "farm": 2,
+        "geothermal": 2
+      },
+      "products": 700,
+      "firstOrderH": 57,
+      "firstProductionH": 104,
+      "liquid": {
+        "physical": 230064,
+        "cap": 230400,
+        "life": 55200,
+        "fuel": 0,
+        "tanks": 3,
+        "profile": "ambient"
+      },
+      "ranches": 0,
+      "farms": 36,
+      "ms": 362
+    },
+    {
+      "species": "karbon-su kara hepçil",
+      "popStart": 500000,
+      "days": 30,
+      "mode": "ai",
+      "pop": [
+        500000,
+        551943
+      ],
+      "popPct": 10.4,
+      "minPopPct": 0,
+      "health": 1000,
+      "welfare": 980,
+      "foodNet": 984,
+      "liquidNet": 2100,
+      "jobs": {
+        "food": 115900,
+        "industry": 890,
+        "build": 16795,
+        "service": 16325
+      },
+      "workforce": 331165,
+      "idle": 181255,
+      "gridKw": 340,
+      "demandKw": 180,
+      "servedKw": 130,
+      "shortages": 0,
+      "crises": 0,
+      "powerWarnings": 1,
+      "ordersDone": 35,
+      "built": {
+        "housing": 13,
+        "mine": 1,
+        "farm": 19,
+        "pylon": 1,
+        "refinery": 1
+      },
+      "products": 60,
+      "firstOrderH": 53,
+      "firstProductionH": null,
+      "liquid": {
+        "physical": 2100256,
+        "cap": 2103904,
+        "life": 551952,
+        "fuel": 0,
+        "tanks": 25,
+        "profile": "ambient"
+      },
+      "ranches": 0,
+      "farms": 362,
+      "ms": 466
+    },
+    {
+      "species": "silisyum-metan sucul otçul",
+      "popStart": 3000,
+      "days": 30,
+      "mode": "ai",
+      "pop": [
+        3000,
+        3146
+      ],
+      "popPct": 4.9,
+      "minPopPct": 0,
+      "health": 950,
+      "welfare": 840,
+      "foodNet": 8,
+      "liquidNet": 186,
+      "jobs": {
+        "food": 737,
+        "industry": 542,
+        "build": 350,
+        "service": 255
+      },
+      "workforce": 1887,
+      "idle": 3,
+      "gridKw": 407,
+      "demandKw": 196,
+      "servedKw": 196,
+      "shortages": 0,
+      "crises": 0,
+      "powerWarnings": 1,
+      "ordersDone": 2,
+      "built": {
+        "geothermal": 1,
+        "refinery": 1
+      },
+      "products": 568,
+      "firstOrderH": 591,
+      "firstProductionH": 652,
+      "liquid": {
+        "physical": 44752,
+        "cap": 44752,
+        "life": 2376,
+        "fuel": 0,
+        "tanks": 1,
+        "profile": "ambient"
+      },
+      "ranches": 0,
+      "farms": 3,
+      "ms": 437
+    },
+    {
+      "species": "silisyum-metan sucul otçul",
+      "popStart": 50000,
+      "days": 30,
+      "mode": "ai",
+      "pop": [
+        50000,
+        53088
+      ],
+      "popPct": 6.2,
+      "minPopPct": 0,
+      "health": 950,
+      "welfare": 980,
+      "foodNet": 397,
+      "liquidNet": 331,
+      "jobs": {
+        "food": 13800,
+        "industry": 770,
+        "build": 1929,
+        "service": 2070
+      },
+      "workforce": 31852,
+      "idle": 13283,
+      "gridKw": 407,
+      "demandKw": 280,
+      "servedKw": 280,
+      "shortages": 0,
+      "crises": 0,
+      "powerWarnings": 1,
+      "ordersDone": 3,
+      "built": {
+        "storage": 1,
+        "geothermal": 1,
+        "refinery": 1
+      },
+      "products": 700,
+      "firstOrderH": 67,
+      "firstProductionH": 92,
+      "liquid": {
+        "physical": 159488,
+        "cap": 159632,
+        "life": 39816,
+        "fuel": 0,
+        "tanks": 2,
+        "profile": "ambient"
+      },
+      "ranches": 0,
+      "farms": 41,
+      "ms": 309
+    },
+    {
+      "species": "silisyum-metan sucul otçul",
+      "popStart": 500000,
+      "days": 30,
+      "mode": "ai",
+      "pop": [
+        500000,
+        530886
+      ],
+      "popPct": 6.2,
+      "minPopPct": 0,
+      "health": 950,
+      "welfare": 980,
+      "foodNet": 3006,
+      "liquidNet": 2132,
+      "jobs": {
+        "food": 202800,
+        "industry": 710,
+        "build": 20855,
+        "service": 16190
+      },
+      "workforce": 318531,
+      "idle": 77976,
+      "gridKw": 171,
+      "demandKw": 130,
+      "servedKw": 130,
+      "shortages": 0,
+      "crises": 0,
+      "powerWarnings": 1,
+      "ordersDone": 11,
+      "built": {
+        "housing": 10,
+        "refinery": 1
+      },
+      "products": 90,
+      "firstOrderH": 67,
+      "firstProductionH": null,
+      "liquid": {
+        "physical": 1554784,
+        "cap": 1556368,
+        "life": 398184,
+        "fuel": 0,
+        "tanks": 19,
+        "profile": "ambient"
+      },
+      "ranches": 0,
+      "farms": 657,
+      "ms": 503
+    },
+    {
+      "species": "bor-amonyak amfibik etçil",
+      "popStart": 3000,
+      "days": 30,
+      "mode": "ai",
+      "pop": [
+        3000,
+        3184
+      ],
+      "popPct": 6.1,
+      "minPopPct": 0,
+      "health": 980,
+      "welfare": 840,
+      "foodNet": 15,
+      "liquidNet": 118,
+      "jobs": {
+        "food": 720,
+        "industry": 543,
+        "build": 363,
+        "service": 280
+      },
+      "workforce": 1910,
+      "idle": 4,
+      "gridKw": 285,
+      "demandKw": 213,
+      "servedKw": 213,
+      "shortages": 0,
+      "crises": 0,
+      "powerWarnings": 0,
+      "ordersDone": 2,
+      "built": {
+        "storage": 1,
+        "refinery": 1
+      },
+      "products": 700,
+      "firstOrderH": 375,
+      "firstProductionH": 411,
+      "liquid": {
+        "physical": 47632,
+        "cap": 47680,
+        "life": 3840,
+        "fuel": 0,
+        "tanks": 1,
+        "profile": "ambient"
+      },
+      "ranches": 0,
+      "farms": 3,
+      "ms": 322
+    },
+    {
+      "species": "bor-amonyak amfibik etçil",
+      "popStart": 50000,
+      "days": 30,
+      "mode": "ai",
+      "pop": [
+        50000,
+        54050
+      ],
+      "popPct": 8.1,
+      "minPopPct": 0,
+      "health": 980,
+      "welfare": 980,
+      "foodNet": 1039,
+      "liquidNet": 481,
+      "jobs": {
+        "food": 14700,
+        "industry": 710,
+        "build": 2032,
+        "service": 2080
+      },
+      "workforce": 32430,
+      "idle": 12908,
+      "gridKw": 285,
+      "demandKw": 280,
+      "servedKw": 280,
+      "shortages": 0,
+      "crises": 0,
+      "powerWarnings": 0,
+      "ordersDone": 2,
+      "built": {
+        "storage": 1,
+        "refinery": 1
+      },
+      "products": 700,
+      "firstOrderH": 67,
+      "firstProductionH": 92,
+      "liquid": {
+        "physical": 249408,
+        "cap": 249744,
+        "life": 64872,
+        "fuel": 0,
+        "tanks": 3,
+        "profile": "ambient"
+      },
+      "ranches": 0,
+      "farms": 40,
+      "ms": 413
+    },
+    {
+      "species": "bor-amonyak amfibik etçil",
+      "popStart": 500000,
+      "days": 30,
+      "mode": "ai",
+      "pop": [
+        500000,
+        540506
+      ],
+      "popPct": 8.1,
+      "minPopPct": 0,
+      "health": 980,
+      "welfare": 980,
+      "foodNet": 6181,
+      "liquidNet": 3812,
+      "jobs": {
+        "food": 169700,
+        "industry": 710,
+        "build": 28440,
+        "service": 16390
+      },
+      "workforce": 324303,
+      "idle": 109063,
+      "gridKw": 285,
+      "demandKw": 130,
+      "servedKw": 130,
+      "shortages": 0,
+      "crises": 0,
+      "powerWarnings": 1,
+      "ordersDone": 13,
+      "built": {
+        "refinery": 1,
+        "housing": 12
+      },
+      "products": 90,
+      "firstOrderH": 67,
+      "firstProductionH": null,
+      "liquid": {
+        "physical": 2799040,
+        "cap": 2802400,
+        "life": 721200,
+        "fuel": 0,
+        "tanks": 34,
+        "profile": "ambient"
+      },
+      "ranches": 252,
+      "farms": 279,
+      "ms": 524
+    },
+    {
+      "species": "hibrit-formamid yeraltı kemotrof",
+      "popStart": 3000,
+      "days": 30,
+      "mode": "ai",
+      "pop": [
+        3000,
+        3214
+      ],
+      "popPct": 7.1,
+      "minPopPct": 0,
+      "health": 1000,
+      "welfare": 840,
+      "foodNet": 14,
+      "liquidNet": 106,
+      "jobs": {
+        "food": 726,
+        "industry": 520,
+        "build": 413,
+        "service": 264
+      },
+      "workforce": 1928,
+      "idle": 5,
+      "gridKw": 272,
+      "demandKw": 130,
+      "servedKw": 130,
+      "shortages": 0,
+      "crises": 0,
+      "powerWarnings": 0,
+      "ordersDone": 1,
+      "built": {
+        "geothermal": 1
+      },
+      "products": 60,
+      "firstOrderH": 59,
+      "firstProductionH": null,
+      "liquid": {
+        "physical": 48352,
+        "cap": 48400,
+        "life": 4200,
+        "fuel": 0,
+        "tanks": 1,
+        "profile": "ambient"
+      },
+      "ranches": 0,
+      "farms": 3,
+      "ms": 172
+    },
+    {
+      "species": "hibrit-formamid yeraltı kemotrof",
+      "popStart": 50000,
+      "days": 30,
+      "mode": "ai",
+      "pop": [
+        50000,
+        54537
+      ],
+      "popPct": 9.1,
+      "minPopPct": 0,
+      "health": 1000,
+      "welfare": 980,
+      "foodNet": 141,
+      "liquidNet": 627,
+      "jobs": {
+        "food": 12900,
+        "industry": 830,
+        "build": 2475,
+        "service": 2040
+      },
+      "workforce": 32722,
+      "idle": 14477,
+      "gridKw": 421,
+      "demandKw": 280,
+      "servedKw": 280,
+      "shortages": 0,
+      "crises": 0,
+      "powerWarnings": 0,
+      "ordersDone": 6,
+      "built": {
+        "farm": 3,
+        "geothermal": 2,
+        "refinery": 1
+      },
+      "products": 700,
+      "firstOrderH": 57,
+      "firstProductionH": 108,
+      "liquid": {
+        "physical": 301408,
+        "cap": 301840,
+        "life": 70920,
+        "fuel": 0,
+        "tanks": 4,
+        "profile": "ambient"
+      },
+      "ranches": 0,
+      "farms": 40,
+      "ms": 223
+    },
+    {
+      "species": "hibrit-formamid yeraltı kemotrof",
+      "popStart": 500000,
+      "days": 30,
+      "mode": "ai",
+      "pop": [
+        500000,
+        545379
+      ],
+      "popPct": 9.1,
+      "minPopPct": 0,
+      "health": 1000,
+      "welfare": 980,
+      "foodNet": 3531,
+      "liquidNet": 3124,
+      "jobs": {
+        "food": 119800,
+        "industry": 910,
+        "build": 21350,
+        "service": 16405
+      },
+      "workforce": 327227,
+      "idle": 168762,
+      "gridKw": 123,
+      "demandKw": 130,
+      "servedKw": 123,
+      "shortages": 0,
+      "crises": 0,
+      "powerWarnings": 1,
+      "ordersDone": 15,
+      "built": {
+        "housing": 13,
+        "mine": 1,
+        "refinery": 1
+      },
+      "products": 60,
+      "firstOrderH": 53,
+      "firstProductionH": null,
+      "liquid": {
+        "physical": 2733888,
+        "cap": 2738016,
+        "life": 709008,
+        "fuel": 0,
+        "tanks": 33,
+        "profile": "ambient"
+      },
+      "ranches": 0,
+      "farms": 372,
+      "ms": 212
+    }
+  ]
+}
