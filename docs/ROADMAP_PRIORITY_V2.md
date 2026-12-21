@@ -123,3 +123,7 @@ Gemi veya filo mevcut kararlı yörüngede motor kapalı ücretsiz bekler. Yakı
 
 ## F5.0 — uygulama promptu yayımlandı (2026-12-21)
 Kullanıcının onayıyla [prompts/F5.0.md](prompts/F5.0.md) commit `c2dd96b7779bb68866f18302f1c6925a3a3a99be` üzerinden tek kapsamlı uygulama paketi olarak yayımlandı. Uygulama dalı bilinen HEAD `914a3a6`; F5.0-00..10 öncelikli iş sırası, bağımlılık onarımı, işlevsel araştırma ve bilgi/keşif, jeoloji, sınırlı kompleks/yerel depo sistemi, AI ve HUD, verimli kabul testleri/ayrıntılı rapor. F6+ kapsamı ertelenmeye devam eder. Yayımlama, tamamlanma veya uygulama başlangıcı anlamına gelmez; rapor ve gerçek dal kanıtı beklenir.
+
+
+## F5.1 + F6.0 — uygulama paketi (2026-12-21)
+F5.0 HEAD 58f1b86, 5 tamam/6 kısmi raporlu; bağımsız inceleme [reviews/F5.0.md](reviews/F5.0.md) F5.0-02 bilgi izolasyonunu ayrıca kısmi değerlendirir. Kullanıcı yetkisiyle [prompts/F5.1-F6.0.md](prompts/F5.1-F6.0.md) tek kapsamlı paket olarak yayımlandı (bb549ae). 13 görev: F5.1-00..05 bilgi/görüş, terrain/footprint ve kompleks, depo/ekip, damar, araştırma dengesi/HUD; ardından F6.0-01..07 mekanik/organik yerel araç modeli, modüler tasarım, gerçek üretim/retrofit, hareket/keşif, yakıt/ikmal, grup/AI, test/rapor. F7 uzay, F8 kolonizasyon ve sonrası bekler. Uygulama dalına kod/rapor push, main merge/deploy yok, bitince dur. Bu kayıt plan/prompt yayınıdır, uygulama tamamlandı anlamına gelmez.
