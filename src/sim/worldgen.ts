@@ -2,6 +2,7 @@
  * Seeded world generation for the F0 technical demo. This is a minimal
  * generator for testing the foundation; the full procedural system is F1-01.
  */
+import { syncAllSites } from './sites';
 import { POPULATION_MAX, POPULATION_MIN, TICK_SECONDS, GROUND_SPEED, AIRCRAFT_SPEED } from './constants';
 import { TAU, sinTurns } from './dmath';
 import { nextInt, nextRange, nextFloat, seedRng, type RngState } from './rng';
@@ -424,6 +425,8 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
       st.sky = startSky(world, body);
     }
   }
+  // F5.1-02: every counted surface building gets its placed site.
+  syncAllSites(world);
   return world;
 }
 

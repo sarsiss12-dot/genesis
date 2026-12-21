@@ -8,6 +8,7 @@
  * (planHour, buildPreview, demolishPreview, suggestBuild), so the panel shows
  * exactly what the next hour will do. Not the final HUD (F4.x HUD package).
  */
+import { hasSite, slotCount } from '../sim/sites';
 import { colonyFlows, colonyOf, type ColonyFlows } from '../sim/life';
 import {
   buildPreview,
@@ -118,6 +119,8 @@ export class EconomyPanel {
   private sector: number | null = null;
   private layer: 'surface' | 'underground' = 'surface';
   private pick: BuildingType | 'excavate' | null = null;
+  /** F5.1-02: ghost position (capacity slot) of the chosen surface building; null = nearest free. */
+  private slot: number | null = null;
   private showLocked = false;
   private material: Material | null = null;
   private lastHour = -1;
@@ -140,6 +143,29 @@ export class EconomyPanel {
 
   get open(): boolean {
     return !this.el.classList.contains('hidden');
+  }
+
+  /** F5.1-02: the ghost building to draw (build tab, surface building chosen), or null. */
+  ghost(): { bodyId: Id; sector: number; slot: number; type: BuildingType; ok: boolean } | null {
+    if (!this.open || this.tab !== 'build' || this.layer !== 'surface' || !this.pick || this.pick === 'excavate' || !hasSite(this.pick) || this.bodyId === null || this.sector === null) return null;
+    const s = this.host.state;
+    const me = s.states.find((x) => x.id === this.host.player);
+    if (!me) return null;
+    const p = buildPreview(s, me.id, this.bodyId, this.sector, this.pick, 'surface', this.slot);
+    const slot = this.slot ?? p.slot;
+    return slot === undefined ? null : { bodyId: this.bodyId, sector: this.sector, slot, type: this.pick, ok: p.ok };
+  }
+
+  /** F5.1-02: a tap on the planet while placing: an own sector of the same body moves the ghost there. */
+  placeAt(bodyId: Id, sector: number, frac: number): boolean {
+    if (!this.ghost() || bodyId !== this.bodyId) return false;
+    const body = this.host.state.bodies.find((b) => b.id === bodyId)!;
+    const sec = body.sectors[sector]!;
+    if (sec.owner !== this.host.player) return false;
+    this.sector = sector;
+    this.slot = Math.max(0, Math.min(slotCount(body, sec) - 1, Math.floor(frac * slotCount(body, sec))));
+    this.render();
+    return true;
   }
 
   toggle(force?: boolean, tab?: EconomyTab): void {
@@ -335,7 +361,7 @@ export class EconomyPanel {
       o.value = String(i);
       o.selected = i === this.sector;
     }
-    sel.addEventListener('change', () => ((this.sector = Number(sel.value)), (this.pick = null), this.render()));
+    sel.addEventListener('change', () => ((this.sector = Number(sel.value)), (this.pick = null), (this.slot = null), this.render()));
     this.button('Yüzey', 'Yüzey katmanı', () => ((this.layer = 'surface'), (this.pick = null), this.render()), row, this.layer === 'surface');
     this.button('Yeraltı', 'Yeraltı katmanı', () => ((this.layer = 'underground'), (this.pick = null), this.render()), row, this.layer === 'underground');
     const sec = body.sectors[this.sector]!;
@@ -356,7 +382,7 @@ export class EconomyPanel {
       if (cat === 'Yaşam' && this.layer === 'underground') all.push('excavate');
       let shown = 0;
       for (const t of all) {
-        const p = t === 'excavate' ? excavatePreview(s, me.id, body.id, sec.index, maxUndergroundSlots(sec.undergroundDepthM)) : buildPreview(s, me.id, body.id, sec.index, t, this.layer);
+        const p = t === 'excavate' ? excavatePreview(s, me.id, body.id, sec.index, maxUndergroundSlots(sec.undergroundDepthM)) : buildPreview(s, me.id, body.id, sec.index, t, this.layer, t === this.pick && this.layer === 'surface' ? this.slot : null);
         if (t === this.pick) chosen = p;
         if (!p.ok && !this.showLocked && t !== this.pick) {
           hidden++;
@@ -364,7 +390,7 @@ export class EconomyPanel {
         }
         if (!shown++) this.add('span', cat, 'ep-cat', list);
         const label = t === 'excavate' ? 'Kazı (yuva)' : BUILDING_STYLE[t].label;
-        const b = this.button(`${label}${p.ok ? '' : ' ✕'}`, `${label}: ${p.ok ? 'önizle' : (p.reason ?? '')}`, () => ((this.pick = this.pick === t ? null : t), this.render()), list, t === this.pick);
+        const b = this.button(`${label}${p.ok ? '' : ' ✕'}`, `${label}: ${p.ok ? 'önizle' : (p.reason ?? '')}`, () => ((this.pick = this.pick === t ? null : t), (this.slot = null), this.render()), list, t === this.pick);
         b.dataset.building = t;
         if (!p.ok) b.classList.add('blocked');
       }
@@ -381,10 +407,33 @@ export class EconomyPanel {
       const label = t === 'excavate' ? 'Kazı' : BUILDING_STYLE[t].label;
       this.add('p', `${label} · s${sec.index} ${this.layer === 'surface' ? 'yüzey' : 'yeraltı'} · etki: ${chosen.effect}`, undefined, box);
       this.add('p', `Maliyet: ${matText(chosen.cost)} · iş ${kfmt(chosen.work)} kişi-sa · süre ${chosen.hours === null ? 'ekip yok' : `~${chosen.hours} sa`}${chosen.powerKw ? ` · güç ${chosen.powerKw} kW` : ''} · alan ${chosen.slots[0]}/${chosen.slots[1]}${chosen.depot ? ` · depo s${chosen.depot.sector}, ${chosen.depot.dist} sektör (yol ~${chosen.depot.travelH} sa)` : ''}`, undefined, box);
+      // F5.1-02: placement: the ghost on the planet shows the slot; move it with the arrows, the slider or a tap on the sector.
+      const placing = t !== 'excavate' && this.layer === 'surface' && hasSite(t);
+      if (placing) {
+        const slots = slotCount(body, sec);
+        const cur = this.slot ?? chosen.slot ?? null;
+        const prow = this.add('div', '', 'lp-row ep-place', box);
+        prow.dataset.role = 'ep-place';
+        this.add('span', `Yer ${cur === null ? '—' : cur + 1}/${slots}${chosen.complex ? ` · ${chosen.complex}` : ''}`, undefined, prow).dataset.role = 'ep-slot';
+        const move = (d: number) => ((this.slot = Math.max(0, Math.min(slots - 1, (cur ?? 0) + d))), this.render());
+        this.button('◀', 'Hayalet yapıyı bir yer geri al', () => move(-1), prow).dataset.role = 'ep-slot-prev';
+        const range = this.add('input', '', 'ep-slot-range', prow);
+        range.type = 'range';
+        range.min = '0';
+        range.max = String(slots - 1);
+        range.value = String(cur ?? 0);
+        range.setAttribute('aria-label', 'Yapının sektördeki yeri');
+        range.dataset.role = 'ep-slot-range';
+        range.addEventListener('change', () => ((this.slot = Number(range.value)), this.render()));
+        this.button('▶', 'Hayalet yapıyı bir yer ileri al', () => move(1), prow).dataset.role = 'ep-slot-next';
+        if (this.slot !== null) this.button('Otomatik', 'En yakın düz boş yere bırak', () => ((this.slot = null), this.render()), prow);
+        this.add('p', 'İpucu: gezegende bu sektöre dokunarak yeri seçebilirsiniz.', 'hint', box);
+      }
       if (!chosen.ok) this.add('p', `Yapılamaz: ${chosen.reason}`, 'warn', box).dataset.role = 'ep-preview-reason';
-      const go = this.button('Siparişi ver', `${label} siparişi ver`, () => {
+      const go = this.button(placing ? 'Yeri onayla ve sipariş ver' : 'Siparişi ver', `${label} siparişi ver`, () => {
         if (t === 'excavate') this.send({ type: 'excavate', bodyId: body.id, sector: sec.index });
-        else this.send({ type: 'build', bodyId: body.id, sector: sec.index, building: t, layer: this.layer });
+        else this.send({ type: 'build', bodyId: body.id, sector: sec.index, building: t, layer: this.layer, ...(placing && chosen!.slot !== undefined ? { slot: chosen!.slot } : {}) });
+        this.slot = null;
       }, box);
       go.disabled = !chosen.ok;
       go.dataset.role = 'ep-order';

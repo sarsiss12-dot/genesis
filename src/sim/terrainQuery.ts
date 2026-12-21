@@ -95,3 +95,18 @@ export function terrainAt(body: Body, bodyAngle: Turns): TerrainPoint {
 export function terrainAtWorld(body: Body, worldAngle: Turns, t: number): TerrainPoint {
   return terrainAt(body, worldToBodyAngle(body, worldAngle, t));
 }
+
+/**
+ * F5.1-02: ground slope (rise over run, dimensionless) of the solid ground —
+ * the seabed in liquid sectors — around a body angle, over `spanTurns`
+ * either side. 0 where there is no solid ground. Placement and the building
+ * tilt (terrain normal) use it.
+ */
+export function terrainSlope(body: Body, bodyAngle: Turns, spanTurns: number): number {
+  const a = terrainAt(body, bodyAngle - spanTurns).solidM;
+  const b = terrainAt(body, bodyAngle + spanTurns).solidM;
+  if (a === null || b === null || spanTurns <= 0) return 0;
+  const runM = 2 * spanTurns * 2 * Math.PI * body.radiusKm * 1000;
+  return (b - a) / runM;
+}
+

@@ -5,9 +5,10 @@
 import { knowsFn as simKnowsFn, mapsFn } from '../sim/knowledge';
 import { bodyPositions } from '../sim/orbit';
 import { skyFn } from '../sim/sky';
+import { slotCount } from '../sim/sites';
 import { frameSightFn } from '../sim/sight';
-import type { ArchStyle, Body, BuildingType, Colony, GameState, Id, WorkOrder } from '../sim/types';
-import { drawArchBuildingCached, drawOutage, drawWorkOrder, formSize } from './architectureArt';
+import { BUILDING_TYPES, type ArchStyle, type Body, type BuildingSite, type BuildingType, type Colony, type GameState, type Id, type WorkOrder } from '../sim/types';
+import { drawArchBuildingCached, drawArchBuilding, drawOutage, drawWorkOrder, formSize } from './architectureArt';
 import { gridTopology } from '../sim/economy';
 import { GRID_STYLE, ZONE_STYLE, type OverlayData } from './overlays';
 import type { Camera } from './camera';
@@ -80,6 +81,8 @@ export interface RenderOptions {
   weatherDetail?: 'high' | 'low';
   /** F4.1-04 map overlays (zones, grid, survey) of one body, derived by the game. */
   overlay?: OverlayData | null;
+  /** F5.1-02: ghost of a building being placed (green: valid, red: refused). */
+  ghost?: { bodyId: Id; sector: number; slot: number; type: BuildingType; ok: boolean } | null;
   /** HUD.1-04: screen rectangles covered by HUD elements (CSS px); world labels are not drawn under them. */
   hudRects?: readonly HudRect[];
 }
@@ -126,6 +129,10 @@ export interface RenderStats {
   /** F4.0-08 close-zoom architecture: forms drawn, work-order scaffolds, damaged forms. */
   archForms?: number;
   scaffolds?: number;
+  /** F5.1-02: placed-building groups drawn at their own slots. */
+  sites?: number;
+  /** F5.1-02: 1 when a placement ghost was drawn. */
+  ghost?: number;
   damaged?: number;
   outages?: number;
 }
@@ -569,8 +576,9 @@ function drawBody(
       ctx.fill();
     }
   }
-  // Ownership rim.
-  ctx.lineWidth = Math.min(7, Math.max(2, r * 0.04));
+  // Ownership rim (F5.1-02: a thin line, translucent, so it does not read as a blue band).
+  ctx.lineWidth = Math.min(3, Math.max(1, r * 0.012));
+  ctx.globalAlpha = 0.8;
   for (let i = 0; i < n; i++) {
     const sec = b.sectors[i]!;
     if (sec.owner === null || (sec.owner !== opts.viewer && !(knows(b.id, i) && sightLive(b.id, i)))) continue;
@@ -579,6 +587,7 @@ function drawBody(
     ctx.arc(x, y, r * maxTop + ctx.lineWidth / 2, (i / n + vis.rotation) * TAU, ((i + 1) / n + vis.rotation) * TAU);
     ctx.stroke();
   }
+  ctx.globalAlpha = 1;
   if (opts.overlay && opts.overlay.bodyId === b.id && r > 30) drawOverlay(ctx, opts.overlay, x, y, r, n, vis.rotation, opts.viewLayer ?? 'surface');
   // Debug overlay: sector boundaries as short rim ticks (never centre wedges).
   if (opts.sectorGrid && r > 30) drawSectorGrid(ctx, x, y, r, n, vis.rotation);
@@ -613,7 +622,8 @@ function drawBody(
     for (const o of me?.life?.colonies.find((c) => c.bodyId === b.id)?.orders ?? []) if (o.layer === 'surface') orders.set(o.sector, [...(orders.get(o.sector) ?? []), o]);
     const myCol = me?.life?.colonies.find((c) => c.bodyId === b.id);
     const outage = r > 300 && myCol && me ? outageSectors(state, b, me.id, myCol) : NO_OUTAGE;
-    drawBuildings(ctx, b, x, y, r, vis.rotation, stats, (i) => b.sectors[i]!.owner === opts.viewer || (knows(b.id, i) && sightLive(b.id, i)), relief ? (i) => surfaceFactor(b, (i + 0.5) / n, 'top', reliefScale(r)) : () => 1, styleOf, orders, outage);
+    if (opts.ghost && opts.ghost.bodyId === b.id) drawGhost(ctx, b, x, y, r, vis.rotation, opts.ghost, styleOf(opts.viewer ?? null), stats);
+    drawBuildings(ctx, b, x, y, r, vis.rotation, stats, (i) => b.sectors[i]!.owner === opts.viewer || (knows(b.id, i) && sightLive(b.id, i)), relief ? (i) => surfaceFactor(b, (i + 0.5) / n, isOcean(b, b.sectors[i]!) ? 'solid' : 'top', reliefScale(r)) : () => 1, styleOf, orders, outage, siteGround(b, r));
   }
   // Orbit ring for satellites (emphasised in the orbit view).
   if (r > 12) {
@@ -845,6 +855,33 @@ export interface BuildingMark {
   a: number;
   lod: 'far' | 'medium' | 'close';
   size: number;
+  /** F5.1-02: placed-building group (slot bucket) — its site id when it is one building, the ground point and the terrain tilt. */
+  site?: Id;
+  gx?: number;
+  gy?: number;
+  tilt?: number;
+}
+
+/** F5.1-02: ground and tilt of a body angle for buildings (the seabed in liquid sectors, never the liquid top). */
+export interface SiteGround {
+  at: (bodyAngle: number) => number;
+  tilt: (bodyAngle: number) => number;
+}
+export function siteGround(b: Body, rPx: number): SiteGround {
+  if (b.surfaceKind !== 'rocky' || rPx < PROFILE_MIN_PX) return { at: () => 1, tilt: () => 0 };
+  const sc = reliefScale(rPx);
+  const n = b.sectors.length;
+  return {
+    at: (ang) => surfaceFactor(b, ang, isOcean(b, b.sectors[Math.min(n - 1, Math.floor(ang * n))]!) ? 'solid' : 'top', sc),
+    // Visual tilt follows the drawn (exaggerated) relief.
+    tilt: (ang) => {
+      const d = 0.25 / (n * 8);
+      const k = isOcean(b, b.sectors[Math.min(n - 1, Math.floor(ang * n))]!) ? 'solid' : 'top';
+      const h0 = surfaceFactor(b, ang - d, k, sc);
+      const h1 = surfaceFactor(b, ang + d, k, sc);
+      return Math.max(-0.6, Math.min(0.6, Math.atan((h1 - h0) / (2 * d * TAU))));
+    },
+  };
 }
 
 /**
@@ -854,7 +891,7 @@ export interface BuildingMark {
  * sector falls back to the aggregate); close = procedural forms standing on
  * the local ground. Every position follows the sector's real ground radius.
  */
-export function layoutBuildings(b: Body, r0: number, rotation: number, visible: (i: number) => boolean, ground: (i: number) => number, orders: ReadonlyMap<number, readonly WorkOrder[]> = new Map()): BuildingMark[] {
+export function layoutBuildings(b: Body, r0: number, rotation: number, visible: (i: number) => boolean, ground: (i: number) => number, orders: ReadonlyMap<number, readonly WorkOrder[]> = new Map(), sg: SiteGround | null = null): BuildingMark[] {
   const n = b.sectors.length;
   const arc = (TAU * r0) / n;
   const size = Math.max(4, Math.min(14, r0 / 30));
@@ -873,6 +910,29 @@ export function layoutBuildings(b: Body, r0: number, rotation: number, visible: 
     const sa = Math.sin(a);
     // Tangent (along the surface) and outward normal.
     const at = (t: number, up: number) => ({ x: ca * (r + up) - sa * t, y: sa * (r + up) + ca * t });
+    if (close && sec.sites && sg) {
+      // F5.1-02: placed buildings stand at their own slots on their own ground (seabed in liquid sectors).
+      // Slots are bucketed so that every form is at least ~16 px wide; one building per bucket when there is room.
+      const slots = Math.max(slotCount(b, sec), ...sec.sites.map((q) => q.slot + 1));
+      const buckets = Math.max(1, Math.min(slots, Math.floor(arc / 16)));
+      const sw = Math.min(42, (arc * 0.92) / buckets);
+      const groups = new Map<number, BuildingSite[]>();
+      for (const q of sec.sites) {
+        const k = Math.min(buckets - 1, Math.floor((q.slot * buckets) / slots));
+        groups.set(k, [...(groups.get(k) ?? []), q]);
+      }
+      for (const [k, list] of groups) {
+        const counts = new Map<BuildingType, number>();
+        for (const q of list) counts.set(q.type, (counts.get(q.type) ?? 0) + 1);
+        const type = [...counts.entries()].sort((x, y) => y[1] - x[1] || BUILDING_TYPES.indexOf(x[0]) - BUILDING_TYPES.indexOf(y[0]))[0]![0];
+        const ang = (i + (k + 0.5) / buckets) / n;
+        const aa = (ang + rotation) * TAU;
+        const rr = r0 * sg.at(ang);
+        const up = formSize(type, sw).h * 0.5;
+        out.push({ sector: i, type, count: list.length, x: Math.cos(aa) * (rr + up), y: Math.sin(aa) * (rr + up), hit: Math.max(10, sw * 0.55), a: aa, lod: 'close', size: sw, ...(list.length === 1 ? { site: list[0]!.id } : {}), gx: Math.cos(aa) * rr, gy: Math.sin(aa) * rr, tilt: sg.tilt(ang) });
+      }
+      continue;
+    }
     if (close) {
       const room = Math.max(1, Math.min(ARCH_MAX_FORMS, Math.floor(arc / 16)));
       const shown = Math.min(entries.length, room - Math.min(3, room, work.length));
@@ -920,6 +980,7 @@ function drawBuildings(
   styleOf: (owner: Id | null) => ArchStyle = () => 'lattice',
   orders: ReadonlyMap<number, readonly WorkOrder[]> = new Map(),
   outage: ReadonlySet<number> = new Set(),
+  sg: SiteGround | null = null,
 ) {
   const n = b.sectors.length;
   const arc = (TAU * r0) / n;
@@ -928,9 +989,60 @@ function drawBuildings(
   ctx.lineWidth = 1;
   ctx.strokeStyle = 'rgba(0,0,0,0.65)';
   if (close) {
+    // F5.1-02: sectors with placed buildings: one form per slot group on its own ground, tilted with the terrain.
+    const siteMarks = sg ? layoutBuildings(b, r0, rotation, visible, ground, orders, sg).filter((m) => m.gx !== undefined) : [];
+    const bySector = new Set(siteMarks.map((m) => m.sector));
+    for (const mk of siteMarks) {
+      const sec = b.sectors[mk.sector]!;
+      ctx.save();
+      ctx.translate(x + mk.gx!, y + mk.gy!);
+      ctx.rotate(mk.a + Math.PI / 2 + (mk.tilt ?? 0));
+      ctx.lineWidth = Math.max(0.8, mk.size / 28);
+      drawArchBuildingCached(ctx, styleOf(sec.owner), mk.type!, mk.size, BUILDING_STYLE[mk.type!].color, sec.damage, (mk.site ?? mk.sector * 131 + Math.round(mk.a * 100)) % 9973);
+      // One small count per group, only when it is readable and off the HUD (no repeated labels).
+      if (mk.count > 1 && mk.size >= 22 && !underHud(x + mk.x, y + mk.y, hudRects, mk.size * 2)) {
+        ctx.fillStyle = '#efe7d7';
+        ctx.font = `${Math.round(Math.max(8, mk.size * 0.26))}px system-ui`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`×${mk.count}`, 0, -formSize(mk.type!, mk.size).h * 1.5 - 2);
+      }
+      ctx.restore();
+      if (sec.damage > 0) stats.damaged = (stats.damaged ?? 0) + 1;
+      stats.archForms = (stats.archForms ?? 0) + 1;
+      stats.buildingGroups++;
+      stats.sites = (stats.sites ?? 0) + 1;
+    }
     for (let i = 0; i < n; i++) {
       const sec = b.sectors[i]!;
       if (!visible(i)) continue;
+      if (bySector.has(i)) {
+        // Work in progress at its slot (scaffold), and the outage mark above the sector.
+        const work = orders.get(i) ?? [];
+        const slots = slotCount(b, sec);
+        for (const o of work.slice(0, 4)) {
+          const ang = (i + ((o.slot ?? slots - 1) + 0.5) / slots) / n;
+          const aa = (ang + rotation) * TAU;
+          const rr = r0 * sg!.at(ang);
+          const sw = Math.min(42, Math.max(10, arc / Math.max(1, Math.floor(arc / 16))));
+          ctx.save();
+          ctx.translate(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr);
+          ctx.rotate(aa + Math.PI / 2 + sg!.tilt(ang));
+          drawWorkOrder(ctx, styleOf(sec.owner), o.building, sw, o.building ? BUILDING_STYLE[o.building].color : '#9e9e9e', Math.floor((o.done * 1000) / Math.max(1, o.work)), o.kind);
+          ctx.restore();
+          stats.scaffolds = (stats.scaffolds ?? 0) + 1;
+        }
+        if (outage.has(i)) {
+          const a = ((i + 0.5) / n + rotation) * TAU;
+          const rr = r0 * ground(i) + Math.min(42, arc / 3) * 1.9;
+          ctx.save();
+          ctx.translate(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+          drawOutage(ctx, Math.max(6, Math.min(14, arc / 10)));
+          ctx.restore();
+          stats.outages = (stats.outages ?? 0) + 1;
+        }
+        continue;
+      }
       const entries = (Object.entries(sec.buildings) as [BuildingType, number][]).filter(([, c]) => c > 0);
       const work = orders.get(i) ?? [];
       if (!entries.length && !work.length) continue;
@@ -974,6 +1086,33 @@ function drawBuildings(
     stats.buildingGroups++;
   }
   ctx.restore();
+}
+
+/** F5.1-02: translucent ghost of a building at its chosen slot, on the same ground and tilt as placed buildings. */
+function drawGhost(ctx: CanvasRenderingContext2D, b: Body, x: number, y: number, r: number, rotation: number, g: NonNullable<RenderOptions['ghost']>, style: ArchStyle, stats: RenderStats) {
+  const n = b.sectors.length;
+  const sec = b.sectors[g.sector];
+  if (!sec) return;
+  const slots = slotCount(b, sec);
+  const ang = (g.sector + (g.slot + 0.5) / slots) / n;
+  const sg = siteGround(b, r);
+  const aa = (ang + rotation) * TAU;
+  const rr = r * sg.at(ang);
+  const arc = (TAU * r) / n;
+  const sw = Math.max(12, Math.min(42, arc / Math.max(1, Math.floor(arc / 16))));
+  ctx.save();
+  ctx.translate(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr);
+  ctx.rotate(aa + Math.PI / 2 + sg.tilt(ang));
+  ctx.globalAlpha = 0.55;
+  drawArchBuilding(ctx, style, g.type, sw, g.ok ? '#7fd88f' : '#e46a5a', 0, 1);
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = g.ok ? 'rgba(127,216,143,0.95)' : 'rgba(228,106,90,0.95)';
+  ctx.setLineDash([3, 3]);
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(-sw / 2, -formSize(g.type, sw).h * 1.2, sw, formSize(g.type, sw).h * 1.25);
+  ctx.setLineDash([]);
+  ctx.restore();
+  stats.ghost = 1;
 }
 
 const NO_OUTAGE: ReadonlySet<number> = new Set();
@@ -1430,9 +1569,11 @@ function drawWeather(
     };
     ctx.save();
     ctx.lineCap = 'round';
-    if (kind === 'fog') band(6 * unit, Math.max(6, 22 * unit), 'rgba(225, 230, 240, 0.22)');
-    else if (kind === 'dust') band(14 * unit, Math.max(6, 30 * unit), 'rgba(205, 165, 105, 0.26)');
-    else band(70 * unit, Math.max(5, 18 * unit), kind === 'storm' ? 'rgba(120, 125, 140, 0.42)' : 'rgba(220, 225, 235, 0.30)');
+    // F5.1-02: a soft, thin veil (the review found the old band too heavy); butt caps avoid blobs between sectors.
+    ctx.lineCap = 'butt';
+    if (kind === 'fog') band(6 * unit, Math.max(3, 12 * unit), 'rgba(225, 230, 240, 0.13)');
+    else if (kind === 'dust') band(14 * unit, Math.max(3, 16 * unit), 'rgba(205, 165, 105, 0.15)');
+    else band(70 * unit, Math.max(2.5, 10 * unit), kind === 'storm' ? 'rgba(120, 125, 140, 0.30)' : 'rgba(220, 225, 235, 0.18)');
     stats.weather = (stats.weather ?? 0) + 1;
     if ((kind === 'rain' || kind === 'storm') && detail === 'high') {
       const streaks = kind === 'storm' ? 10 : 6;

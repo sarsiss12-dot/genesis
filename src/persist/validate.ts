@@ -1,4 +1,5 @@
 /** Structural validation of a loaded GameState (untrusted save data). */
+import { sitesInSync } from '../sim/sites';
 import { FOCI, RESEARCH_PARALLEL, RESEARCH_QUEUE_MAX, TECH } from '../sim/research';
 import { SCIENCE_POOLS, RESOURCES, BUILDING_TYPES, LAYERS, JOBS, HARVEST_MODES, LABOR_MODES, MATERIALS, POWER_USES, ZONE_KINDS, ZONE_AUTO, ARCH_STYLES, type GameState } from '../sim/types';
 import { validateConfig } from '../sim/worldgen';
@@ -90,6 +91,24 @@ export function validateState(s: unknown): string[] {
       if (!isInt(sec.soil) || sec.soil > 1000) e.push(`${w}: soil must be 0..1000`);
       if (!isInt(sec.undergroundDepthM)) e.push(`${w}: undergroundDepthM must be a non-negative integer`);
       if (!isInt(sec.excavatedSlots) || sec.excavatedSlots > MAX_UNDERGROUND_SLOTS) e.push(`${w}: excavatedSlots out of range`);
+      // F5.1-02: placed sites mirror the counts; unique ids and slots; complexes referenced.
+      if (sec.sites !== undefined) {
+        const ids = new Set<number>();
+        const slots = new Set<number>();
+        const cx = isObj(sec.complexes) ? sec.complexes : {};
+        if (!Array.isArray(sec.sites) || !sec.sites.length) e.push(`${w}: sites must be a non-empty array`);
+        else {
+          for (const x of sec.sites) {
+            if (!isObj(x) || !isInt(x.id) || x.id >= st.nextId || ids.has(x.id) || !BUILDING_TYPES.includes(x.type as never) || x.type === 'pylon' || !isInt(x.slot) || slots.has(x.slot) || !(isInt(x.seed) && (x.seed as number) <= 0xffffffff) || (x.complex !== undefined && !(String(x.complex) in cx))) e.push(`${w}: bad site ${String(isObj(x) ? x.id : x)}`);
+            else {
+              ids.add(x.id);
+              slots.add(x.slot);
+            }
+          }
+          if (!sitesInSync(sec)) e.push(`${w}: sites do not match the building counts`);
+        }
+      }
+      if (sec.complexes !== undefined && (!isObj(sec.complexes) || !Object.values(sec.complexes).every((k) => ['agri', 'industry', 'energy', 'science', 'civic'].includes(k as string)))) e.push(`${w}: bad complexes`);
       if (!isObj(sec.undergroundBuildings)) e.push(`${w}: undergroundBuildings missing`);
       else {
         let used = 0;

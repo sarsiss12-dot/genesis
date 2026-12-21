@@ -26,6 +26,7 @@
  * Integer arithmetic throughout (deterministic). Values are game-scale
  * assumptions pending playtests.
  */
+import { addSite, syncAllSites, complexAt, COMPLEX_KINDS, COMPLEX_WORK_PERMILLE, freeSlot, hasSite, removeSite, slotBlock } from './sites';
 import { hash32, isLiquidSector } from './biosphere';
 import { isOcean } from './coords';
 import { weatherAt } from './ecology';
@@ -934,6 +935,9 @@ export interface Preview {
   effect: string;
   /** F5.0-08: serving depot sector, surface distance (sectors) and the crew's travel hours. */
   depot?: { sector: number; dist: number; range: number; travelH: number };
+  /** F5.1-02: ground slot of the new building and the complex it founds or extends. */
+  slot?: number;
+  complex?: string;
 }
 
 // ------------------------------------------------------------ F5.0-08 depots
@@ -1042,7 +1046,7 @@ function estimate(col: Colony | undefined, f: ColonyFlows | null, work: number):
   return { crew, hours: per > 0 ? Math.ceil(work / per) : null };
 }
 
-export function buildPreview(state: GameState, stId: Id, bodyId: Id, sector: number, building: BuildingType, layer: 'surface' | 'underground' = 'surface'): Preview {
+export function buildPreview(state: GameState, stId: Id, bodyId: Id, sector: number, building: BuildingType, layer: 'surface' | 'underground' = 'surface', slot: number | null = null): Preview {
   const st = state.states.find((s) => s.id === stId)!;
   const body = findBody(state, bodyId)!;
   const sec = body.sectors[sector]!;
@@ -1069,6 +1073,27 @@ export function buildPreview(state: GameState, stId: Id, bodyId: Id, sector: num
     out.slots = [used, cap];
     if (building !== 'pylon' && used >= cap) return fail(`sektör dolu (${used}/${cap} yer; gövde boyutu ve eğim sınırı)`);
     if (building === 'solar' && !(body.climate && body.climate.fluxPermille > 0)) return fail('yıldız ışığı yok: güneş toplayıcı çalışmaz');
+    // F5.1-02: the building's own ground slot (ghost position), free and not too steep; complexes.
+    if (hasSite(building)) {
+      const pend = col.orders.filter((o) => o.kind === 'build' && o.sector === sector && o.layer === 'surface' && o.slot !== undefined).map((o) => o.slot!);
+      if (slot !== null) {
+        const why = slotBlock(body, sec, slot, pend);
+        if (why) return fail(why);
+        out.slot = slot;
+      } else {
+        const fs = freeSlot(body, sec, pend);
+        if (fs === null) return fail('sektörde düz boş yer yok (eğim sınırı)');
+        out.slot = fs;
+      }
+      const cx = complexAt(sec, out.slot, building);
+      if (cx.kind) {
+        out.complex = `${COMPLEX_KINDS[cx.kind].label} (${cx.join !== null ? 'genişletme: iş −%15' : 'yeni'})`;
+        if (cx.join !== null) {
+          out.work = Math.floor((work * COMPLEX_WORK_PERMILLE) / 1000);
+          out.hours = estimate(col, f, out.work).hours;
+        }
+      }
+    }
   }
   if (building === 'launchpad') return fail('fırlatma rampası gerçek altyapı değil (F7); tür kipinde kurulamaz');
   const far = depotCheck(body, stId, sector, building, out);
@@ -1348,7 +1373,7 @@ function zoneAutomation(state: GameState, st: PoliticalState, col: Colony, f: Co
     if (z.spent + total(cost) > z.budget) continue;
     const p = buildPreview(state, st.id, body.id, s.sector, s.building, s.layer);
     if (!p.ok) continue;
-    placeOrder(state, col, { kind: 'build', sector: s.sector, layer: s.layer, building: s.building, work: p.work, cost: p.cost, zone: z.id });
+    placeOrder(state, col, { kind: 'build', sector: s.sector, layer: s.layer, building: s.building, work: p.work, cost: p.cost, zone: z.id, ...(p.slot !== undefined ? { slot: p.slot } : {}) });
     z.spent += total(cost);
     events.push({ type: 'commandApplied', issuer: st.id, commandType: 'zoneBuild' });
   }
@@ -1393,9 +1418,13 @@ function progressOrders(state: GameState, st: PoliticalState, col: Colony, f: Co
   for (const o of done) {
     const sec = body.sectors[o.sector]!;
     const map = o.layer === 'surface' ? sec.buildings : sec.undergroundBuildings;
-    if (o.kind === 'build' && o.building) map[o.building] = (map[o.building] ?? 0) + 1;
-    else if (o.kind === 'excavate') sec.excavatedSlots += 1;
+    if (o.kind === 'build' && o.building) {
+      map[o.building] = (map[o.building] ?? 0) + 1;
+      // F5.1-02: the building stands where it was placed.
+      if (o.layer === 'surface') addSite(state, body, sec, o.building, o.slot);
+    } else if (o.kind === 'excavate') sec.excavatedSlots += 1;
     else if (o.kind === 'demolish' && o.building && (map[o.building] ?? 0) > 0) {
+      if (o.layer === 'surface') removeSite(sec, o.building);
       const v = map[o.building]! - 1;
       if (v === 0) delete map[o.building];
       else map[o.building] = v;
@@ -1448,6 +1477,8 @@ function finishSurveys(state: GameState, hour: number, events: TickEvent[]): voi
  */
 export function updateEconomy(state: GameState, hour: number, events: TickEvent[]): void {
   finishSurveys(state, hour, events);
+  // F5.1-02: safety net: placed buildings mirror the counts (start kits, migrations, any other change).
+  syncAllSites(state);
   for (const st of state.states) {
     if (!st.life) continue;
     let observe = 0;

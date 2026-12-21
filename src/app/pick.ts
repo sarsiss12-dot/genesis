@@ -3,15 +3,16 @@ import { terrainAt } from '../sim/terrainQuery';
 import type { BuildingType, GameState, Id, WorkOrder } from '../sim/types';
 import type { Camera, Point } from './camera';
 import { unitViewPosition, type VisualBody } from './scale';
-import { knowsFn, layoutBuildings } from './render';
+import { knowsFn, layoutBuildings, siteGround } from './render';
+import { isOcean } from '../sim/coords';
 import { skyFn } from '../sim/sky';
 import { frameSightFn } from '../sim/sight';
 import { PROFILE_MIN_PX, reliefScale, surfaceFactor } from './relief';
 
 export type PickResult =
   | { kind: 'unit'; unitId: Id }
-  | { kind: 'building'; bodyId: Id; sector: number; building: BuildingType | null; owner: Id | null }
-  | { kind: 'sector'; bodyId: Id; index: number }
+  | { kind: 'building'; bodyId: Id; sector: number; building: BuildingType | null; owner: Id | null; site?: Id }
+  | { kind: 'sector'; bodyId: Id; index: number; frac?: number }
   | { kind: 'body'; bodyId: Id }
   | null;
 
@@ -53,13 +54,14 @@ export function pick(state: GameState, cam: Camera, layout: Map<Id, VisualBody>,
     const sp = cam.worldToScreen(vis);
     if (Math.hypot(at.x - sp.x, at.y - sp.y) > sr * 1.6 + 30) continue;
     const n = b.sectors.length;
-    const ground = b.surfaceKind === 'rocky' && sr >= PROFILE_MIN_PX ? (i: number) => surfaceFactor(b, (i + 0.5) / n, 'top', reliefScale(sr)) : () => 1;
+    // F5.1-02: the same ground as the renderer: the seabed in liquid sectors, per-slot placement where sites exist.
+    const ground = b.surfaceKind === 'rocky' && sr >= PROFILE_MIN_PX ? (i: number) => surfaceFactor(b, (i + 0.5) / n, isOcean(b, b.sectors[i]!) ? 'solid' : 'top', reliefScale(sr)) : () => 1;
     const orders = new Map<number, WorkOrder[]>();
     for (const o of me?.life?.colonies.find((c) => c.bodyId === b.id)?.orders ?? []) if (o.layer === 'surface') orders.set(o.sector, [...(orders.get(o.sector) ?? []), o]);
-    const marks = layoutBuildings(b, sr, vis.rotation + cam.rot / TAU, (i) => b.sectors[i]!.owner === viewer || (knows(b.id, i) && sight.live(b.id, i)), ground, orders);
+    const marks = layoutBuildings(b, sr, vis.rotation + cam.rot / TAU, (i) => b.sectors[i]!.owner === viewer || (knows(b.id, i) && sight.live(b.id, i)), ground, orders, siteGround(b, sr));
     for (const m of marks) {
       const d = Math.hypot(at.x - (sp.x + m.x), at.y - (sp.y + m.y));
-      if (d <= m.hit && (!bestB || d < bestB.d)) bestB = { res: { kind: 'building', bodyId: b.id, sector: m.sector, building: m.type, owner: b.sectors[m.sector]!.owner }, d };
+      if (d <= m.hit && (!bestB || d < bestB.d)) bestB = { res: { kind: 'building', bodyId: b.id, sector: m.sector, building: m.type, owner: b.sectors[m.sector]!.owner, ...(m.site !== undefined ? { site: m.site } : {}) }, d };
     }
   }
   if (bestB) return bestB.res;
@@ -80,7 +82,9 @@ export function pick(state: GameState, cam: Camera, layout: Map<Id, VisualBody>,
       let world = (Math.atan2(at.y - sp.y, at.x - sp.x) - cam.rot) / (2 * Math.PI);
       if (world < 0) world += 1;
       // F2.1-03: the same terrain query as drawing and anchoring (seam and spin handled there).
-      res = { kind: 'sector', bodyId: b.id, index: terrainAt(b, world - vis.rotation).sector };
+      const tq = terrainAt(b, world - vis.rotation);
+      // F5.1-02: where in the sector the tap fell (0..1), for placing a ghost building.
+      res = { kind: 'sector', bodyId: b.id, index: tq.sector, frac: Math.min(0.999999, Math.max(0, tq.bodyAngle * b.sectors.length - tq.sector)) };
     }
     if (!best || score < best.score) best = { res, score };
   }

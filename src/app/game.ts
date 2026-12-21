@@ -428,6 +428,7 @@ export class Game {
       biota: this.biota,
       weatherDetail: this.settings.quality === 'low' ? 'low' : 'high',
       overlay: this.hudUi.overlay,
+      ghost: this.economyPanel.ghost(),
       hudRects: this.hudRects,
     });
     this.perf.render.add(performance.now() - r0);
@@ -708,6 +709,8 @@ export class Game {
           this.selectedUnit = p.unitId;
           this.openDetails(a.at);
         } else if (p) {
+          // F5.1-02: while a ghost building is being placed, a tap on an own sector moves it there.
+          if (p.kind === 'sector' && p.frac !== undefined && this.economyPanel.placeAt(p.bodyId, p.index, p.frac)) return;
           this.selection = p;
         } else {
           this.closeDetails();

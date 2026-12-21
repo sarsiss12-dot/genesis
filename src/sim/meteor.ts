@@ -4,6 +4,7 @@
  * APPROXIMATIONS (DEC-0007): meteors fly in straight lines (no gravity); within
  * one tick a body's motion is treated as linear; craters scale with cbrt(E).
  */
+import { syncSites } from './sites';
 import { designOf, populationLoss } from './speciesRules';
 import { addRes } from './commands';
 import { AIRBURST_DAMAGE, AIRBURST_MAX_ENERGY_J, CRATER_K, EFFECT_RADIUS_FACTOR, METEOR_TYPES, RETAINED_PERMILLE, SECONDS_PER_DAY, METEOR_MAX_AGE_TICKS, SYSTEM_BOUNDARY_KM, TICK_SECONDS, craterDepthKm, SLOT_DEPTH_M, type MeteorType } from './constants';
@@ -211,6 +212,8 @@ export function applyImpact(state: GameState, input: ImpactInput): ImpactRecord 
             lostB[type] = (lostB[type] ?? 0) + lost;
           }
         }
+        // F5.1-02: placed buildings follow the counts.
+        if (sec.sites) syncSites(state, body, sec);
         sec.damage = Math.min(1000, sec.damage + f.severity);
         // F4.0-06: work in progress in the sector loses progress (species worlds only; classic has no orders).
         damageOrders(state, body, f.index, f.severity);

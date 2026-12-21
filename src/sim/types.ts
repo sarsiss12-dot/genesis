@@ -76,6 +76,23 @@ export interface Sector {
   fauna: number;
   /** Soil / ground condition, permille (F3.0-04; 1000 = intact). Stripped cover degrades it: desertification. */
   soil: number;
+  /**
+   * F5.1-02: placed surface buildings (one per counted building except
+   * pylons), sorted by slot; absent = none. Mirrors `buildings` (sim/sites).
+   */
+  sites?: BuildingSite[];
+  /** F5.1-02: complex kinds by complex id (members carry the id). */
+  complexes?: Record<string, ComplexKind>;
+}
+
+export type ComplexKind = 'agri' | 'industry' | 'energy' | 'science' | 'civic';
+/** F5.1-02: one placed building: capacity slot of its sector, variant seed, optional complex. */
+export interface BuildingSite {
+  id: Id;
+  type: BuildingType;
+  slot: number;
+  seed: number;
+  complex?: Id;
 }
 
 export interface Crater {
@@ -310,6 +327,8 @@ export interface WorkOrder {
   zone: Id | null;
   /** F5.0-08: tick the crew reaches the site from the nearest depot (absent: on site). */
   arrive?: number;
+  /** F5.1-02: capacity slot chosen for a surface building (absent: nearest free slot on completion). */
+  slot?: number;
 }
 
 export const ZONE_KINDS = ['housing', 'farm', 'mining', 'industry', 'energy', 'protect', 'mixed'] as const;

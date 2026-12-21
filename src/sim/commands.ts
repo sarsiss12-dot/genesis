@@ -25,7 +25,7 @@ export type Issuer = Id | 'host';
 export type Command =
   | { type: 'moveUnit'; unitId: Id; targetAngle: number }
   | { type: 'explore'; unitId: Id; survey?: boolean }
-  | { type: 'build'; bodyId: Id; sector: number; building: BuildingType; layer?: 'surface' | 'underground' }
+  | { type: 'build'; bodyId: Id; sector: number; building: BuildingType; layer?: 'surface' | 'underground'; slot?: number }
   | { type: 'excavate'; bodyId: Id; sector: number }
   | { type: 'extract'; bodyId: Id; sector: number; resource: Resource; amount: number }
   | { type: 'spawnMeteor'; x: number; y: number; vx: number; vy: number; massT: number; radiusM: number; composition: ResourceMap }
@@ -95,6 +95,7 @@ export function validateShape(env: unknown): Validation {
       if (!isSafeInt(c.bodyId) || !isSafeInt(c.sector)) return fail('build.bodyId/sector must be integers');
       if (!BUILDING_TYPES.includes(c.building as BuildingType)) return fail(`build.building must be one of ${BUILDING_TYPES.join(', ')}`);
       if ('layer' in c && c.layer !== 'surface' && c.layer !== 'underground') return fail('build.layer must be "surface" or "underground"');
+      if ('slot' in c && c.slot !== undefined && (!isSafeInt(c.slot) || (c.slot as number) < 0)) return fail('build.slot must be a non-negative integer');
       return ok;
     case 'excavate':
       if (!isSafeInt(c.bodyId) || !isSafeInt(c.sector)) return fail('excavate.bodyId/sector must be integers');
@@ -277,7 +278,7 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       if (sec.owner !== issuer) return fail(`sector ${sec.index} is not owned by state ${issuer}`);
       if (state.states.find((s) => s.id === issuer)!.life) {
         // F4.0-06: species worlds queue a work order (same check as the preview).
-        const p = buildPreview(state, issuer, body.id, sec.index, cmd.building, cmd.layer ?? 'surface');
+        const p = buildPreview(state, issuer, body.id, sec.index, cmd.building, cmd.layer ?? 'surface', cmd.slot ?? null);
         return p.ok ? ok : fail(p.reason!);
       }
       if (!CLASSIC_BUILDINGS.includes(cmd.building)) return fail(`${cmd.building} klasik kipte yok (F4.0 binaları yalnızca tür kipinde)`);
@@ -491,8 +492,8 @@ export function applyCommand(state: GameState, env: Envelope): void {
       const sec = body.sectors[cmd.sector]!;
       const st = state.states.find((s) => s.id === issuer)!;
       if (st.life) {
-        const p = buildPreview(state, st.id, body.id, sec.index, cmd.building, cmd.layer ?? 'surface');
-        placeOrder(state, colonyOf(st, body.id)!, { kind: 'build', sector: sec.index, layer: cmd.layer ?? 'surface', building: cmd.building, work: p.work, cost: p.cost, zone: null });
+        const p = buildPreview(state, st.id, body.id, sec.index, cmd.building, cmd.layer ?? 'surface', cmd.slot ?? null);
+        placeOrder(state, colonyOf(st, body.id)!, { kind: 'build', sector: sec.index, layer: cmd.layer ?? 'surface', building: cmd.building, work: p.work, cost: p.cost, zone: null, ...(p.slot !== undefined ? { slot: p.slot } : {}) });
         return;
       }
       for (const [res, cost] of Object.entries(buildCost(designOf(state, issuer as Id), cmd.building)) as [Resource, number][]) addRes(st.stock, res, -cost);
