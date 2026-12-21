@@ -1,5 +1,5 @@
 /** Structural validation of a loaded GameState (untrusted save data). */
-import { RESOURCES, BUILDING_TYPES, LAYERS, JOBS, HARVEST_MODES, LABOR_MODES, type GameState } from '../sim/types';
+import { RESOURCES, BUILDING_TYPES, LAYERS, JOBS, HARVEST_MODES, LABOR_MODES, MATERIALS, POWER_USES, ZONE_KINDS, ZONE_AUTO, ARCH_STYLES, type GameState } from '../sim/types';
 import { validateConfig } from '../sim/worldgen';
 import { MAX_UNDERGROUND_SLOTS, UNDERGROUND_BUILDINGS } from '../sim/constants';
 import { BIOCHEMS, SOLVENTS, validateSpecies } from '../sim/species';
@@ -42,6 +42,7 @@ export function validateState(s: unknown): string[] {
     if (!isObj(sp) || !['player', 'ai', 'default'].includes(sp.origin)) return e.push(`species ${i}: bad record`);
     for (const x of validateSpecies(sp.design).errors) e.push(`species ${i}: ${x}`);
     if (!st.bodies.some((b) => b.id === sp.homeBodyId)) e.push(`species ${i}: unknown home body`);
+    if (!ARCH_STYLES.includes(sp.style)) e.push(`species ${i}: unknown architectural style`);
   });
   for (const x of st.states) {
     if (!isInt(x.speciesIndex) || x.speciesIndex >= st.species.length) e.push(`state ${x.id}: speciesIndex out of range`);
@@ -100,16 +101,19 @@ export function validateState(s: unknown): string[] {
     });
   }
   for (const x of st.states) {
-    resOk(x.stock, `state ${x.id} stock`);
-    if (x.life !== null) validateLife(x.life, `state ${x.id}`, (bodyId) => st.bodies.find((b) => b.id === bodyId), e);
-    if (x.known !== null) {
-      if (!isObj(x.known)) e.push(`state ${x.id}: known must be an object or null`);
+    matOk(x.stock, `state ${x.id} stock`, e);
+    if (x.life !== null) validateLife(x.life, `state ${x.id}`, (bodyId) => st.bodies.find((b) => b.id === bodyId), e, st.nextId);
+    for (const key of ['known', 'assayed'] as const) {
+      const m = x[key];
+      if (m === null) continue;
+      if (!isObj(m)) e.push(`state ${x.id}: ${key} must be an object or null`);
       else
-        for (const [k, list] of Object.entries(x.known)) {
+        for (const [k, list] of Object.entries(m)) {
           const b = st.bodies.find((y) => String(y.id) === k);
-          if (!b || !Array.isArray(list) || !list.every((v, i) => isInt(v) && v < b.sectors.length && (i === 0 || v > list[i - 1]!))) e.push(`state ${x.id}: bad knowledge for body ${k}`);
+          if (!b || !Array.isArray(list) || !list.every((v, i) => isInt(v) && v < b.sectors.length && (i === 0 || v > list[i - 1]!))) e.push(`state ${x.id}: bad ${key} for body ${k}`);
         }
     }
+    if ((x.life === null) !== (x.assayed === null)) e.push(`state ${x.id}: assayed must exist exactly in species worlds`);
   }
   for (const u of st.units) {
     if (!stateIds.has(u.owner)) e.push(`unit ${u.id}: unknown owner`);
@@ -118,6 +122,7 @@ export function validateState(s: unknown): string[] {
     if (!isNum(u.angle) || u.angle < 0 || u.angle >= 1) e.push(`unit ${u.id}: angle must be in [0,1)`);
     if (!['ground', 'aircraft', 'satellite', 'scout'].includes(u.kind)) e.push(`unit ${u.id}: unknown kind`);
     if (typeof u.explore !== 'boolean') e.push(`unit ${u.id}: explore must be boolean`);
+    if (!isInt(u.surveyEnd, -1)) e.push(`unit ${u.id}: surveyEnd must be an integer >= -1`);
   }
   for (const m of st.meteors) {
     if (![m.x, m.y, m.vx, m.vy, m.radiusM].every(isNum) || !isInt(m.massT, 1)) e.push(`meteor ${m.id}: bad numbers`);
@@ -129,8 +134,70 @@ export function validateState(s: unknown): string[] {
 const isObjV = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isIntV = (v: unknown, min = 0) => Number.isSafeInteger(v) && (v as number) >= min;
 
+/** Material maps (F4.0): known materials, non-negative integers, at most 1e12 t (no overflow games). */
+function matOk(m: unknown, where: string, e: string[]): void {
+  if (!isObjV(m)) {
+    e.push(`${where}: not a material map`);
+    return;
+  }
+  for (const [k, v] of Object.entries(m)) {
+    if (!MATERIALS.includes(k as never)) e.push(`${where}: unknown material ${k}`);
+    if (!isIntV(v) || (v as number) > 1e12) e.push(`${where}: ${k} must be an integer 0..1e12`);
+  }
+}
+
+/** F4.0 colony economy: stock, targets, work orders, zones, battery charge, production carry, power order. */
+function validateEconomy(c: Record<string, unknown>, w: string, b: { sectors: unknown[] } | undefined, e: string[], nextId: number): void {
+  matOk(c.stock, `${w} stock`, e);
+  matOk(c.targets, `${w} targets`, e);
+  const n = b?.sectors.length ?? 0;
+  const sectorOk = (v: unknown) => isIntV(v) && (v as number) < n;
+  const ids = new Set<number>();
+  if (!Array.isArray(c.orders)) e.push(`${w}: orders must be an array`);
+  else
+    for (const o of c.orders as Record<string, unknown>[]) {
+      const ow = `${w} order ${String(o?.id)}`;
+      if (!isObjV(o) || !isIntV(o.id, 1) || (o.id as number) >= nextId || ids.has(o.id as number)) {
+        e.push(`${ow}: bad id`);
+        continue;
+      }
+      ids.add(o.id as number);
+      if (!['build', 'excavate', 'demolish'].includes(o.kind as string)) e.push(`${ow}: bad kind`);
+      if (!sectorOk(o.sector)) e.push(`${ow}: bad sector`);
+      if (o.layer !== 'surface' && o.layer !== 'underground') e.push(`${ow}: bad layer`);
+      if (o.building !== null && !BUILDING_TYPES.includes(o.building as never)) e.push(`${ow}: bad building`);
+      if ((o.kind === 'excavate') !== (o.building === null)) e.push(`${ow}: building must be set except for excavation`);
+      if (!isIntV(o.work, 1) || !isIntV(o.done) || (o.done as number) > (o.work as number)) e.push(`${ow}: bad progress`);
+      matOk(o.cost, `${ow} cost`, e);
+      matOk(o.held, `${ow} held`, e);
+      if (isObjV(o.cost) && isObjV(o.held)) for (const [k, v] of Object.entries(o.held)) if ((v as number) > ((o.cost[k] as number) ?? 0)) e.push(`${ow}: holds more ${k} than it costs`);
+      if (typeof o.paused !== 'boolean') e.push(`${ow}: paused must be boolean`);
+      if (o.zone !== null && !isIntV(o.zone, 1)) e.push(`${ow}: bad zone`);
+    }
+  if (!Array.isArray(c.zones)) e.push(`${w}: zones must be an array`);
+  else
+    for (const z of c.zones as Record<string, unknown>[]) {
+      const zw = `${w} zone ${String(z?.id)}`;
+      if (!isObjV(z) || !isIntV(z.id, 1) || (z.id as number) >= nextId || ids.has(z.id as number)) {
+        e.push(`${zw}: bad id`);
+        continue;
+      }
+      ids.add(z.id as number);
+      if (typeof z.name !== 'string' || z.name.length < 1 || z.name.length > 24) e.push(`${zw}: bad name`);
+      if (!sectorOk(z.from) || !sectorOk(z.to)) e.push(`${zw}: bad range`);
+      if (z.layer !== 'surface' && z.layer !== 'underground') e.push(`${zw}: bad layer`);
+      if (!ZONE_KINDS.includes(z.kind as never) || !ZONE_AUTO.includes(z.auto as never)) e.push(`${zw}: bad kind/automation`);
+      if (!isIntV(z.budget) || !isIntV(z.spent)) e.push(`${zw}: bad budget`);
+      if (!isObjV(z.plan) || Object.entries(z.plan).some(([k, v]) => !BUILDING_TYPES.includes(k as never) || !isIntV(v))) e.push(`${zw}: bad plan`);
+    }
+  if (!isObjV(c.charge) || Object.entries(c.charge).some(([k, v]) => !/^\d+$/.test(k) || Number(k) >= n || !isIntV(v))) e.push(`${w}: bad battery charge`);
+  if (!isObjV(c.craft) || Object.entries(c.craft).some(([k, v]) => !['refinery', 'workshop'].includes(k) || !isIntV(v) || (v as number) > 999)) e.push(`${w}: bad production carry`);
+  const po = c.powerOrder;
+  if (!Array.isArray(po) || po.length !== POWER_USES.length || !POWER_USES.every((u) => po.includes(u))) e.push(`${w}: bad power order`);
+}
+
 /** Schema-6 life ledger (F3.0-01/08): colonies with local stocks, labour policy and harvest modes. */
-function validateLife(life: unknown, where: string, body: (id: number) => { sectors: unknown[] } | undefined, e: string[]): void {
+function validateLife(life: unknown, where: string, body: (id: number) => { sectors: unknown[] } | undefined, e: string[], nextId: number): void {
   if (!isObjV(life) || !Array.isArray(life.colonies) || (life.crisis !== 'prevent' && life.crisis !== 'allow')) {
     e.push(`${where}: bad life ledger`);
     return;
@@ -157,6 +224,7 @@ function validateLife(life: unknown, where: string, body: (id: number) => { sect
       const sh = l.shares;
       if (!isObjV(sh) || !JOBS.every((j) => isIntV(sh[j]) && (sh[j] as number) <= 1000) || JOBS.reduce((a, j) => a + (sh[j] as number), 0) > 1000) e.push(`${w}: bad labour shares`);
     }
+    validateEconomy(c, w, b, e, nextId);
     if (!isObjV(c.harvest)) e.push(`${w}: harvest must be an object`);
     else
       for (const [k, v] of Object.entries(c.harvest)) {

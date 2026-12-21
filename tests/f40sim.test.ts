@@ -278,3 +278,373 @@ describe('small aquatic colony under AI management (F4.0-01, KI-0029)', () => {
     }
   }, 120_000);
 });
+
+// ---------------------------------------------------------------- F4.0-02..07
+import { buildPreview, demolishPreview, gridHour, gridTopology, MINE_RATE, planHour, sectorCapacity, siteEstimate, SURVEY_TICKS, total, BUILD_COST_V2, LINK_REACH } from '../src/sim/economy';
+import { START_STOCK } from '../src/sim/worldgen';
+import { projectState } from '../src/net/view';
+import { colonyOf } from '../src/sim/life';
+import type { Body as BodyT, Colony, Material, PoliticalState } from '../src/sim/types';
+
+const homeOf = (s: GameState) => s.bodies.find((b) => b.id === s.homeBodyId)!;
+const me = (s: GameState) => s.states[0]!;
+const myCol = (s: GameState) => colonyOf(me(s), s.homeBodyId)!;
+const capSector = (s: GameState) => homeOf(s).sectors.find((x) => x.owner === me(s).id && (x.buildings.pylon ?? 0) > 0)!;
+const env = (s: GameState, cmd: Envelope['cmd']): Envelope => ({ issuer: me(s).id, cmd });
+const sumStock = (s: GameState, m: Material) => s.states.reduce((a, st) => a + (st.stock[m] ?? 0) + (st.life?.colonies.reduce((c, col) => c + (col.stock[m] ?? 0) + col.orders.reduce((o, x) => o + (x.held[m] ?? 0), 0), 0) ?? 0), 0);
+
+describe('local resource ledger (F4.0-02)', () => {
+  it('species worlds keep materials in colony stocks; classic worlds keep the F0 global stock', () => {
+    const s = game().state;
+    for (const st of s.states) {
+      expect(st.stock).toEqual({});
+      expect(st.life!.colonies[0]!.stock).toEqual(START_STOCK);
+    }
+    const c = createWorld(testConfig({ seed: 'cl' }));
+    expect(c.states[0]!.stock).toEqual({ silicate: 2000, iron: 800, water: 1000, carbon: 200 });
+    expect(c.states[0]!.life).toBeNull();
+    expect(c.states[0]!.assayed).toBeNull();
+  });
+
+  it('v6 -> v7: the global mineral stock moves into colonies with exactly the same totals; no colony = quarantine', () => {
+    const text = readFileSync('tests/fixtures/save-v6-f30-species.json', 'utf8');
+    const exp = JSON.parse(readFileSync('tests/fixtures/save-v6-f30-species.expected.json', 'utf8')) as { totals: { id: number; stock: Record<string, number> }[] };
+    const { state } = loadSave(text);
+    for (const t of exp.totals) {
+      const st = state.states.find((x) => x.id === t.id)!;
+      expect(st.stock, `state ${t.id}`).toEqual({});
+      const got: Record<string, number> = {};
+      for (const col of st.life!.colonies) for (const [m, v] of Object.entries(col.stock)) got[m] = (got[m] ?? 0) + v;
+      expect(got, `state ${t.id}`).toEqual(t.stock);
+    }
+    // A state without any colony keeps its legacy stock (reported quarantine), nothing is deleted.
+    const raw = JSON.parse(text) as { state: { states: { life: { colonies: unknown[] } | null; stock: Record<string, number> }[] } };
+    raw.state.states[1]!.life!.colonies = [];
+    const q = MIGRATE(raw);
+    expect(q.states[1]!.stock).toEqual(raw.state.states[1]!.stock);
+  });
+
+  it('stocks never teleport: a colony on another body cannot use the home stock', () => {
+    const s = game(sp(), 50000, 'two');
+    const moon = s.state.bodies.find((b) => b.kind !== 'star' && b.id !== s.state.homeBodyId && b.surfaceKind === 'rocky')!;
+    const sec = moon.sectors[0]!;
+    sec.owner = me(s.state).id;
+    sec.population = 100;
+    run(s, 60);
+    const far = colonyOf(me(s.state), moon.id)!;
+    expect(far.stock).toEqual({});
+    expect(total(myCol(s.state).stock)).toBeGreaterThan(1000);
+    const p = buildPreview(s.state, me(s.state).id, moon.id, 0, 'storage');
+    expect(p.ok).toBe(false);
+    expect(p.reason).toMatch(/malzeme yetersiz|yaşam alanı/);
+  });
+
+  it('reservation is atomic: an order holds its materials, a second order cannot spend them, cancel returns them', () => {
+    const s = game();
+    const cap = capSector(s.state);
+    const col = myCol(s.state);
+    col.stock = { silicate: 100, steel: 30 };
+    expect(validateCommand(s.state, env(s.state, { type: 'build', bodyId: s.state.homeBodyId, sector: cap.index, building: 'mine' })).ok).toBe(true);
+    s.submit(env(s.state, { type: 'build', bodyId: s.state.homeBodyId, sector: cap.index, building: 'mine' }));
+    s.submit(env(s.state, { type: 'build', bodyId: s.state.homeBodyId, sector: cap.index, building: 'mine' }));
+    const ev = s.tick();
+    expect(ev.filter((e) => e.type === 'commandRejected')).toHaveLength(1);
+    expect(col.orders).toHaveLength(1);
+    expect(col.stock).toEqual({ silicate: 80 });
+    expect(col.orders[0]!.held).toEqual(BUILD_COST_V2.mine);
+    s.submit(env(s.state, { type: 'order', bodyId: s.state.homeBodyId, orderId: col.orders[0]!.id, op: 'cancel' }));
+    s.tick();
+    expect(col.orders).toHaveLength(0);
+    expect(col.stock).toEqual({ silicate: 100, steel: 30 });
+  });
+});
+
+describe('deposits, survey and mining (F4.0-03)', () => {
+  it('the catalogue keeps the old ids; new metals appended; rare/strategic and liquids are locked', () => {
+    const s = game().state;
+    const home = homeOf(s);
+    const found = new Set<string>();
+    for (const sec of home.sectors) for (const k of [...Object.keys(sec.surface), ...Object.keys(sec.underground)]) found.add(k);
+    expect(found.has('copper') || found.has('aluminum')).toBe(true);
+    // Starter deposits in the first sector: the basic build/energy chain is reachable.
+    const cap = capSector(s);
+    for (const r of ['silicate', 'iron', 'carbon', 'copper'] as const) expect(cap.surface[r] ?? 0).toBeGreaterThan(0);
+    expect(validateCommand(s, env(s, { type: 'setTarget', bodyId: home.id, material: 'uranium', amount: 10 })).ok).toBe(false);
+    expect(validateCommand(s, env(s, { type: 'setTarget', bodyId: home.id, material: 'copper', amount: 10 })).ok).toBe(true);
+  });
+
+  it('a mine extracts over time with workers and power from an analysed deposit; reserves deplete; extract is not instant', () => {
+    const s = game(sp(), 50000, 'mine');
+    const cap = capSector(s.state);
+    const col = myCol(s.state);
+    const before = { ...cap.surface };
+    const raw = (m: Record<string, number | undefined>) => Object.keys(before).reduce((a, k) => a + (m[k] ?? 0), 0);
+    const stock0 = raw(col.stock);
+    expect(validateCommand(s.state, env(s.state, { type: 'extract', bodyId: s.state.homeBodyId, sector: cap.index, resource: 'iron', amount: 10 })).ok).toBe(false);
+    run(s, DAY_TICKS);
+    const mined = raw(col.stock) - stock0;
+    expect(mined).toBeGreaterThan(0);
+    expect(mined).toBeLessThanOrEqual(24 * MINE_RATE * ((cap.buildings.mine ?? 0) + (cap.undergroundBuildings.mine ?? 0)));
+    const dep = Object.keys(before).reduce((a, k) => a + ((before as Record<string, number>)[k]! - ((cap.surface as Record<string, number>)[k] ?? 0)), 0);
+    expect(dep).toBe(mined);
+  });
+
+  it("depletion 'infinite' keeps reserves; unanalysed sectors are not mined and show only a site estimate", () => {
+    const s = game(sp(), 50000, 'mine', { depletion: 'infinite' });
+    const cap = capSector(s.state);
+    const before = JSON.stringify(cap.surface);
+    run(s, DAY_TICKS);
+    expect(JSON.stringify(cap.surface)).toBe(before);
+    const st = me(s.state);
+    st.assayed = {};
+    const f = colonyFlows(s.state, st, myCol(s.state));
+    const p = planHour(s.state, st, myCol(s.state), f, s.state.tick, false);
+    expect(p.mines.every((m) => m.amount === 0 && /analiz/.test(m.reason ?? ''))).toBe(true);
+    const view = projectState(s.state, st.id);
+    const vs = view.bodies.find((b) => b.id === s.state.homeBodyId)!.sectors[cap.index]!;
+    for (const v of Object.values(vs.surface!)) expect(v).toBe(siteEstimate(v as number));
+    expect(siteEstimate(3456)).toBe(1000);
+  });
+
+  it('a scout survey takes real time and analyses the sector; other units cannot', () => {
+    const s = game(sp(), 50000, 'svy');
+    const st = me(s.state);
+    const scout = s.state.units.find((u) => u.owner === st.id && u.kind === 'scout')!;
+    const ground = s.state.units.find((u) => u.owner === st.id && u.kind === 'ground')!;
+    const home = homeOf(s.state);
+    const sec = Math.floor(scout.angle * home.sectors.length);
+    st.assayed = {};
+    expect(validateCommand(s.state, env(s.state, { type: 'survey', unitId: ground.id })).ok).toBe(false);
+    s.submit(env(s.state, { type: 'survey', unitId: scout.id }));
+    run(s, SURVEY_TICKS - 60);
+    expect(st.assayed[String(home.id)] ?? []).not.toContain(sec);
+    run(s, 120);
+    expect(st.assayed[String(home.id)]).toContain(sec);
+    expect(scout.surveyEnd).toBe(-1);
+  });
+});
+
+describe('recipes (F4.0-04)', () => {
+  const withRefinery = () => {
+    const s = game(sp(), 50000, 'ref');
+    const cap = capSector(s.state);
+    cap.buildings.refinery = 1;
+    cap.buildings.geothermal = 3;
+    const col = myCol(s.state);
+    col.stock = { iron: 1000, carbon: 400, nickel: 300, copper: 600 };
+    col.targets = { silicate: 0, iron: 0, carbon: 0, copper: 0, nickel: 0, aluminum: 0, titanium: 0 };
+    return { s, col, cap };
+  };
+
+  it('a powered, staffed refinery makes steel and wire from real inputs (mass is not created)', () => {
+    const { s, col } = withRefinery();
+    const m0 = total(col.stock);
+    run(s, 6 * 60);
+    expect(col.stock.steel ?? 0).toBeGreaterThan(0);
+    expect(col.stock.wire ?? 0).toBeGreaterThan(0);
+    expect(total(col.stock)).toBeLessThan(m0);
+  });
+
+  it('inputs stay above the floor; substitution uses nickel when carbon runs low; the stop reason is stated', () => {
+    const { s, col } = withRefinery();
+    col.stock = { iron: 1000, carbon: 160, nickel: 400 };
+    col.targets = { ...col.targets, wire: 0 };
+    run(s, 6 * 60);
+    expect(col.stock.carbon).toBeGreaterThanOrEqual(150);
+    expect(col.stock.nickel ?? 0).toBeLessThan(400);
+    col.stock = { iron: 100 };
+    const st = me(s.state);
+    const p = planHour(s.state, st, col, colonyFlows(s.state, st, col), s.state.tick, false);
+    expect(p.facilities.find((x) => x.facility === 'refinery')!.reason).toMatch(/girdi yok/);
+  });
+});
+
+describe('power grid (F4.0-05)', () => {
+  const grid = (n: number, nodes: number[], consumers: number[]) => {
+    const body = { id: 99, sectors: Array.from({ length: n }, (_, i) => ({ index: i, owner: 1, buildings: nodes.includes(i) ? { pylon: 1 } : consumers.includes(i) ? { mine: 1 } : {}, undergroundBuildings: {} })) } as unknown as BodyT;
+    return gridTopology(body, 1, { orders: [] } as unknown as Colony);
+  };
+
+  it('nodes link within LINK_REACH across the 0/360 seam; distant nodes form separate grids; far consumers are unconnected', () => {
+    const a = grid(64, [63, 1], [0]);
+    expect(a.comps).toHaveLength(1);
+    expect(a.sectorComp.get(0)).toBe(0);
+    const b = grid(64, [10, 10 + LINK_REACH + 1], [30]);
+    expect(b.comps).toHaveLength(2);
+    expect(b.unconnected).toEqual([30]);
+  });
+
+  it('shortage is shed by priority (fair inside a group); the order can be changed; batteries charge and discharge', () => {
+    const s = game(sp(), 50000, 'pw');
+    const cap = capSector(s.state);
+    const st = me(s.state);
+    const col = myCol(s.state);
+    const body = homeOf(s.state);
+    Object.assign(cap.buildings, { solar: 0, geothermal: 1, mine: 1, refinery: 4 });
+    delete cap.buildings.solar;
+    const g = gridHour(s.state, body, st, col, s.state.tick, false);
+    const c = g.components[g.sectorComp.get(cap.index)!]!;
+    expect(c.demandKw).toBeGreaterThan(c.genKw);
+    expect(c.satisfaction.mine).toBe(1000);
+    expect(c.satisfaction.refinery).toBeLessThan(1000);
+    col.powerOrder = ['refinery', 'mine', 'workshop', 'launchpad'];
+    const g2 = gridHour(s.state, body, st, col, s.state.tick, false);
+    expect(g2.components[0]!.satisfaction.refinery).toBeGreaterThan(c.satisfaction.refinery);
+    // Batteries: surplus charges, a deficit discharges.
+    Object.assign(cap.buildings, { geothermal: 4, mine: 0, refinery: 0, battery: 2 });
+    gridHour(s.state, body, st, col, s.state.tick, true);
+    const charged = col.charge[String(cap.index)] ?? 0;
+    expect(charged).toBeGreaterThan(0);
+    Object.assign(cap.buildings, { geothermal: 0, mine: 3 });
+    const g3 = gridHour(s.state, body, st, col, s.state.tick, true);
+    expect(g3.components[0]!.satisfaction.mine).toBeGreaterThan(0);
+    expect(col.charge[String(cap.index)] ?? 0).toBeLessThan(charged);
+  });
+
+  it('basic life needs no grid power: food and liquid are the same with every generator removed', () => {
+    const a = game(sp(), 50000, 'nogrid');
+    const b = game(sp(), 50000, 'nogrid');
+    for (const sec of homeOf(b.state).sectors) for (const k of ['solar', 'geothermal', 'pylon'] as const) delete sec.buildings[k];
+    run(a, DAY_TICKS);
+    run(b, DAY_TICKS);
+    expect(myCol(b.state).food).toBe(myCol(a.state).food);
+    expect(myCol(b.state).liquid).toBe(myCol(a.state).liquid);
+  });
+});
+
+describe('construction queue, capacity and damage (F4.0-06)', () => {
+  it('a build is a work order: preview, reservation, labour over time, completion once; capacity follows body size', () => {
+    const s = game();
+    const cap = capSector(s.state);
+    const col = myCol(s.state);
+    const p = buildPreview(s.state, me(s.state).id, s.state.homeBodyId, cap.index, 'storage');
+    expect(p.ok).toBe(true);
+    expect(p.work).toBeGreaterThan(0);
+    const before = cap.buildings.storage ?? 0;
+    s.submit(env(s.state, { type: 'build', bodyId: s.state.homeBodyId, sector: cap.index, building: 'storage' }));
+    const ev = run(s, 3 * DAY_TICKS);
+    expect(ev.filter((e) => e.type === 'orderDone' && e.stateId === me(s.state).id)).toHaveLength(1);
+    expect(cap.buildings.storage).toBe(before + 1);
+    expect(col.orders).toHaveLength(0);
+    // Capacity: a larger body holds more per sector; a full sector refuses.
+    const home = homeOf(s.state);
+    const big = { ...home, radiusKm: home.radiusKm * 4 };
+    expect(sectorCapacity(big, cap)).toBeGreaterThanOrEqual(sectorCapacity(home, cap));
+    cap.buildings.housing = sectorCapacity(home, cap) + 5;
+    expect(buildPreview(s.state, me(s.state).id, home.id, cap.index, 'farm').reason).toMatch(/sektör dolu/);
+  });
+
+  it('meteor damage destroys progress; redoing it needs new materials; totals stay consistent', () => {
+    const s = game();
+    const cap = capSector(s.state);
+    const col = myCol(s.state);
+    for (const sec of homeOf(s.state).sectors) if (sec.owner === me(s.state).id) delete sec.buildings.mine;
+    const mineOnly = (m: Material) => (col.stock[m] ?? 0) + col.orders.reduce((a, x) => a + (x.held[m] ?? 0), 0);
+    s.submit(env(s.state, { type: 'build', bodyId: s.state.homeBodyId, sector: cap.index, building: 'housing' }));
+    run(s, 600);
+    const o = col.orders[0]!;
+    expect(o.done).toBeGreaterThan(0);
+    const silicate0 = mineOnly('silicate');
+    damageOrders(s.state, homeOf(s.state), cap.index, 500);
+    expect(o.done).toBeLessThan(o.work);
+    run(s, 3 * DAY_TICKS);
+    expect(col.orders.some((x) => x.id === o.id)).toBe(false);
+    // Lost progress cost extra silicate from the colony stock (beyond what the order held).
+    expect(mineOnly('silicate')).toBeLessThan(silicate0);
+    expect(sumStock(s.state, 'silicate')).toBeGreaterThan(0);
+  });
+});
+import { damageOrders } from '../src/sim/economy';
+
+describe('zones, automation and bulk demolition (F4.0-07)', () => {
+  it('zones: unique names, no overlap (0/360 wrap), full automation builds with real materials within budget', () => {
+    const s = game(sp(), 50000, 'zone');
+    const home = homeOf(s.state);
+    const n = home.sectors.length;
+    const mine = home.sectors.filter((x) => x.owner === me(s.state).id).map((x) => x.index);
+    const storages = mine.reduce((a, i) => a + (home.sectors[i]!.buildings.storage ?? 0), 0);
+    s.submit(env(s.state, { type: 'zone', bodyId: home.id, op: 'add', from: mine[0]!, to: mine[mine.length - 1]!, kind: 'mixed', auto: 'full', budget: 400, plan: { storage: storages + 1 } }));
+    s.tick();
+    const col = myCol(s.state);
+    expect(col.zones).toHaveLength(1);
+    expect(col.zones[0]!.name.length).toBeGreaterThan(1);
+    expect(validateCommand(s.state, env(s.state, { type: 'zone', bodyId: home.id, op: 'add', from: mine[0]!, to: mine[0]!, kind: 'farm' })).ok).toBe(false);
+    // A wrapping range (359..0) is one range: it overlaps the zone if it touches it, else it needs owned land.
+    expect(validateCommand(s.state, env(s.state, { type: 'zone', bodyId: home.id, op: 'add', from: n - 1, to: 0, kind: 'farm' })).ok).toBe(false);
+    col.stock = { ...col.stock, silicate: 5000, steel: 500, wire: 200 };
+    run(s, 2 * DAY_TICKS);
+    const z = col.zones[0]!;
+    expect(z.spent).toBeLessThanOrEqual(z.budget);
+    // The plan's extra storage was ordered by the automation (a mixed zone may add more when the depot fills).
+    expect(mine.reduce((a, i) => a + (home.sectors[i]!.buildings.storage ?? 0), 0) + col.orders.filter((o) => o.zone === z.id).length).toBeGreaterThanOrEqual(storages + 1);
+  });
+
+  it('bulk demolition: preview, critical buildings need confirmation, scrap is half the cost', () => {
+    const s = game();
+    const home = homeOf(s.state);
+    const cap = capSector(s.state);
+    const st = me(s.state);
+    const p = demolishPreview(s.state, st.id, home.id, cap.index, cap.index, 'surface', 'farm', 100);
+    const hasFarms = (cap.buildings.farm ?? 0) > 0;
+    if (hasFarms) expect(p.critical.length).toBeGreaterThan(0);
+    const cmd = { type: 'demolish', bodyId: home.id, from: cap.index, to: cap.index, layer: 'surface', building: 'workshop', count: 1, confirm: false } as const;
+    expect(validateCommand(s.state, env(s.state, cmd)).ok).toBe(true);
+    const col = myCol(s.state);
+    col.targets = { components: 0 };
+    const steel0 = col.stock.steel ?? 0;
+    s.submit(env(s.state, cmd));
+    run(s, 2 * DAY_TICKS);
+    expect(cap.buildings.workshop ?? 0).toBe(0);
+    expect((col.stock.steel ?? 0) - steel0).toBe(Math.floor((BUILD_COST_V2.workshop.steel! * 500) / 1000));
+    const all = { type: 'demolish', bodyId: home.id, from: cap.index, to: cap.index, layer: 'surface', building: null, count: 1000, confirm: false } as const;
+    expect(validateCommand(s.state, env(s.state, all)).ok).toBe(false);
+    expect(validateCommand(s.state, env(s.state, { ...all, confirm: true })).ok).toBe(true);
+  });
+});
+
+describe('save, projection and AI economy (F4.0-09/10)', () => {
+  it('save/load mid-order and mid-production continues exactly; foreign economy is hidden', () => {
+    const a = game(sp(), 50000, 'mid');
+    const cap = capSector(a.state);
+    a.submit(env(a.state, { type: 'build', bodyId: a.state.homeBodyId, sector: cap.index, building: 'refinery' }));
+    run(a, 700);
+    expect(myCol(a.state).orders.length).toBeGreaterThan(0);
+    const b = new Session(loadSave(createSave(a.state, a.log)).state);
+    run(a, 900);
+    run(b, 900);
+    expect(canonicalHash(b.state)).toBe(canonicalHash(a.state));
+    const view = projectState(a.state, a.state.states[1]!.id);
+    const other = view.states.find((x) => x.id === me(a.state).id)!;
+    expect([other.stock, other.life, other.assayed]).toEqual([null, null, null]);
+  });
+
+  it('AI states build through work orders with the same validation, never more than two waiting', () => {
+    const s = game(sp(), 50000, 'aie');
+    let maxOrders = 0;
+    for (let d = 0; d < 6; d++) {
+      run(s, DAY_TICKS);
+      for (const st of s.state.states.slice(1) as PoliticalState[]) for (const col of st.life!.colonies) maxOrders = Math.max(maxOrders, col.orders.length);
+    }
+    expect(maxOrders).toBeLessThanOrEqual(3);
+    // Something was built or queued by AI states (economy is active).
+    const built = s.state.states.slice(1).some((st) => st.life!.colonies.some((c) => c.orders.length > 0) || Object.keys(st.life!.colonies[0]!.targets).length > 0);
+    expect(built).toBe(true);
+  });
+
+  it('material accounting: orders move materials between stock and held, nothing appears or vanishes', () => {
+    const s = game();
+    const col = myCol(s.state);
+    for (const sec of homeOf(s.state).sectors) if (sec.owner === me(s.state).id) for (const b of ['mine', 'refinery', 'workshop'] as const) delete sec.buildings[b];
+    const all = () => total(col.stock) + col.orders.reduce((a, o) => a + total(o.held), 0);
+    const t0 = all();
+    const cap = capSector(s.state);
+    s.submit(env(s.state, { type: 'build', bodyId: s.state.homeBodyId, sector: cap.index, building: 'housing' }));
+    s.submit(env(s.state, { type: 'build', bodyId: s.state.homeBodyId, sector: cap.index, building: 'storage' }));
+    s.tick();
+    expect(all()).toBe(t0);
+    s.submit(env(s.state, { type: 'order', bodyId: s.state.homeBodyId, orderId: col.orders[1]!.id, op: 'cancel' }));
+    run(s, 2 * DAY_TICKS);
+    // Only the finished housing consumed materials: exactly its cost.
+    expect(t0 - all()).toBe(total(BUILD_COST_V2.housing));
+  });
+});

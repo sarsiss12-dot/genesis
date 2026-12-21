@@ -45,7 +45,12 @@ export function stripNewerFields(state: unknown, toSchema: number): Record<strin
   }
   if (toSchema < 7) {
     delete s.lifeNext;
-    for (const x of s.states) delete x.controller;
+    for (const x of s.states) {
+      delete x.controller;
+      delete x.assayed;
+    }
+    for (const u of s.units) delete u.surveyEnd;
+    for (const sp of (s.species ?? []) as Record<string, unknown>[]) delete sp.style;
   }
   return s as unknown as Record<string, unknown>;
 }

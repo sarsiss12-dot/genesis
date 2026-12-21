@@ -52,7 +52,7 @@ export const MAX_UNDERGROUND_SLOTS = 4;
 /** Sectors damaged above this (permille) are unstable and cannot be dug. */
 export const EXCAVATE_MAX_DAMAGE = 500;
 /** Building types that can occupy an underground slot (no farms/launch pads below ground). */
-export const UNDERGROUND_BUILDINGS: readonly BuildingType[] = ['housing', 'workshop', 'mine'];
+export const UNDERGROUND_BUILDINGS: readonly BuildingType[] = ['housing', 'workshop', 'mine', 'refinery', 'geothermal', 'battery', 'storage'];
 
 /** Slots that a sector's terrain allows (overburden above the buried layer). */
 export function maxUndergroundSlots(undergroundDepthM: number): number {
@@ -68,7 +68,15 @@ export const BUILD_COST: Record<BuildingType, ResourceMap> = {
   storage: { silicate: 60 },
   admin: { silicate: 100, iron: 20 },
   pump: { iron: 30, silicate: 30 },
+  // F4.0 buildings exist only in species worlds (classic build rejects them); listed for completeness.
+  refinery: { iron: 40, silicate: 60 },
+  solar: { iron: 20, silicate: 40 },
+  geothermal: { iron: 40, silicate: 40 },
+  battery: { iron: 30, silicate: 10 },
+  pylon: { iron: 10 },
 };
+/** Building types of the classic (F0..F3) compatibility mode. */
+export const CLASSIC_BUILDINGS: readonly BuildingType[] = ['farm', 'housing', 'workshop', 'mine', 'launchpad', 'storage', 'admin', 'pump'];
 
 /** Meteor composition presets in ppm (game-scale; rare-metal enrichment exaggerated, see MASTER_DESIGN 6). */
 export const METEOR_TYPES = {

@@ -57,7 +57,21 @@ export const BUILDING_JOBS: Readonly<Record<BuildingType, readonly [Job, number]
   storage: ['service', 50],
   admin: ['service', 200],
   housing: ['service', 25],
+  refinery: ['industry', 250],
+  solar: ['industry', 20],
+  geothermal: ['industry', 60],
+  battery: ['service', 10],
+  pylon: ['service', 0],
 };
+/** F4.0-06: work orders progressing at once per colony, and the crew each wants (build job). */
+export const MAX_ACTIVE_ORDERS = 3;
+export const ORDER_CREW = 200;
+/** Orders that progress this hour: the first MAX_ACTIVE_ORDERS unpaused ones. */
+export function activeOrders(col: Pick<Colony, 'orders'>): number {
+  let n = 0;
+  for (const o of col.orders ?? []) if (!o.paused && ++n >= MAX_ACTIVE_ORDERS) break;
+  return n;
+}
 /** Foragers / hunters / fishers per sector open to wild harvest. */
 export const FORAGERS_PER_SECTOR = 100;
 /** Maintenance workers per building (before the species' upkeep and the world's difficulty). */
@@ -95,7 +109,12 @@ export const DEFAULT_LABOR: Readonly<LaborPolicy> = { mode: 'auto', priority: [.
 export const zeroJobs = (): JobMap => ({ food: 0, industry: 0, build: 0, service: 0 });
 
 export function newColony(bodyId: Id): Colony {
-  return { bodyId, food: 0, liquid: 0, health: 1000, welfare: 600, jobs: zeroJobs(), carry: 0, hunger: 0, crisisTick: -1, warnTick: -1, labor: structuredClone(DEFAULT_LABOR) as LaborPolicy, harvest: {} };
+  return { bodyId, food: 0, liquid: 0, health: 1000, welfare: 600, jobs: zeroJobs(), carry: 0, hunger: 0, crisisTick: -1, warnTick: -1, labor: structuredClone(DEFAULT_LABOR) as LaborPolicy, harvest: {}, ...newEconomy() };
+}
+
+/** F4.0 colony economy fields (empty stock; default targets and power order). */
+export function newEconomy(): Pick<Colony, 'stock' | 'targets' | 'orders' | 'zones' | 'charge' | 'craft' | 'powerOrder'> {
+  return { stock: {}, targets: {}, orders: [], zones: [], charge: {}, craft: {}, powerOrder: ['mine', 'refinery', 'workshop', 'launchpad'] };
 }
 
 export function colonyOf(st: Pick<PoliticalState, 'life'>, bodyId: Id): Colony | undefined {
@@ -220,6 +239,11 @@ export interface ColonyFlows {
   idle: number;
   /** Permille of each job's demand that is staffed. */
   staffing: JobMap;
+  /** F4.0-06: build-job demand for upkeep/repair/restoration, and the workers left for construction orders. */
+  upkeep: number;
+  buildCrew: number;
+  /** Food-job workers that farms and pumps need (the rest of the food demand is wild harvest). */
+  coreFood: number;
   housing: number;
   /** Per hour. */
   foodFarm: number;
@@ -369,6 +393,9 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   demand.food += wildFood;
   // Upkeep: species chemistry and the world's difficulty (habitability) make maintenance heavier.
   demand.build += Math.ceil((buildings * MAINTENANCE_PER_BUILDING * se.upkeep * (1000 + (100 - hab) * 5)) / 1_000_000) + damaged * REPAIR_WORKERS + restoring * RESTORE_WORKERS;
+  // F4.0-06: construction crews come after upkeep inside the build job.
+  const upkeep = demand.build;
+  demand.build += activeOrders(col) * ORDER_CREW;
   const workforce = Math.floor((population * lc.work) / 1000);
   const jobs = { ...col.jobs };
   const staffing = zeroJobs();
@@ -469,7 +496,8 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
     if (staffing.service >= 900) factors.push({ label: 'hizmetler işliyor', delta: 80 });
     else if (staffing.service < 500) factors.push({ label: 'hizmet eksik', delta: -120 });
   }
-  const totalDemand = JOBS.reduce((a, j) => a + demand[j], 0);
+  // Construction crews are optional work (orders wait), not an overload of the colony.
+  const totalDemand = JOBS.reduce((a, j) => a + demand[j], 0) - (demand.build - upkeep);
   if (totalDemand > workforce) factors.push({ label: 'iş gücü yetersiz (aşırı yük)', delta: -60 });
   const idle = Math.max(0, workforce - assigned);
   if (workforce > 0 && idle * 1000 > workforce * 600) factors.push({ label: 'çok sayıda boşta birey', delta: -40 });
@@ -488,6 +516,9 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
     jobs,
     idle,
     staffing,
+    upkeep,
+    buildCrew: Math.max(0, jobs.build - upkeep),
+    coreFood,
     housing: housingCap,
     foodFarm,
     foodWild,
@@ -764,13 +795,13 @@ function updateEcology(state: GameState, active: ReadonlySet<Id>, restore: Reado
  * not the current tick, defines the hour and the day, so a world loaded with a
  * pending boundary processes it once, late by at most one tick, never twice.
  */
-export function updateLife(state: GameState, events: TickEvent[]): void {
-  if (state.tick < state.lifeNext) return;
+export function updateLife(state: GameState, events: TickEvent[]): number {
+  if (state.tick < state.lifeNext) return -1;
   const hour = state.lifeNext;
   state.lifeNext = hour + LIFE_PERIOD_TICKS;
   const active = new Set<Id>();
   for (const st of state.states) if (st.life) active.add(st.id);
-  if (active.size === 0) return;
+  if (active.size === 0) return -1;
   const presence = new Map<Id, Set<Id>>();
   for (const id of active) presence.set(id, new Set());
   for (const body of state.bodies) for (const sec of body.sectors) if (sec.owner !== null && active.has(sec.owner)) presence.get(sec.owner)!.add(body.id);
@@ -785,6 +816,7 @@ export function updateLife(state: GameState, events: TickEvent[]): void {
     }
   }
   updateEcology(state, active, restore, hour);
+  return hour;
 }
 
 /** Political-risk hook for later packages (F4 politics): 0..1000, rises as welfare falls below 450. */

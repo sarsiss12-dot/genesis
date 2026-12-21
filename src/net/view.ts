@@ -1,6 +1,7 @@
 /** Viewer-specific projection of the authoritative state (fog/security boundary). */
 import { canonicalHash } from '../sim/canonical';
-import type { GameState, Id } from '../sim/types';
+import type { GameState, Id, ResourceMap } from '../sim/types';
+import { isAssayed, siteEstimate } from '../sim/economy';
 import { FOG_SECTOR_FIELDS, HIDDEN_SECTOR_FIELDS, type SectorView, type ViewState } from './protocol';
 import { isKnown } from '../sim/explore';
 import { sectorOf } from '../sim/coords';
@@ -43,12 +44,23 @@ export function projectState(state: GameState, viewer: Id): ViewState {
         sectors: b.sectors.map((s) => {
           const v = { ...s, known: true } as SectorView;
           if (s.owner !== viewer) hideSector(v);
+          // F4.0-03: deposits that the viewer has not analysed show only a site estimate (order of magnitude).
+          if (me?.assayed && !isAssayed(me, b.id, s.index)) {
+            if (v.surface) v.surface = estimate(v.surface);
+            if (v.underground) v.underground = estimate(v.underground);
+          }
           return visible(b.id, s.index) ? v : fogSector(v, b.seaLevelM);
         }),
       };
     }),
-    states: states.map((s) => (s.id === viewer ? s : { ...s, stock: null, life: null, known: null })),
+    states: states.map((s) => (s.id === viewer ? s : { ...s, stock: null, life: null, known: null, assayed: null })),
   };
+}
+
+function estimate(m: ResourceMap): ResourceMap {
+  const out: ResourceMap = {};
+  for (const [k, v] of Object.entries(m) as [keyof ResourceMap, number][]) out[k] = siteEstimate(v);
+  return out;
 }
 
 /**
@@ -62,7 +74,7 @@ export function publicPart(view: ViewState): Omit<ViewState, 'viewer'> {
     ...rest,
     units: [],
     bodies: rest.bodies.map((b) => ({ ...b, climate: b.climate && { ...b.climate, life: null }, sectors: b.sectors.map((s) => fogSector(hideSector(s), b.seaLevelM)) })),
-    states: rest.states.map((s) => ({ ...s, stock: null, life: null, known: null })),
+    states: rest.states.map((s) => ({ ...s, stock: null, life: null, known: null, assayed: null })),
     species: rest.species.map(() => null),
   };
 }

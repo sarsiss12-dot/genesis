@@ -7,15 +7,31 @@ export type Id = number;
 /** Angle in turns; 1 turn = 360 degrees. Stored wrapped to [0, 1). */
 export type Turns = number;
 
-export const RESOURCES = ['water', 'silicate', 'carbon', 'iron', 'nickel', 'iridium', 'platinum'] as const;
+/**
+ * Raw resources (deposits, meteor composition). The F0 ids are kept in their
+ * order; F4.0-03 appends the main metals (copper, aluminum, titanium) and the
+ * rare/strategic group (tungsten, gold, lithium, uranium), which stay locked
+ * until technology (F5).
+ */
+export const RESOURCES = ['water', 'silicate', 'carbon', 'iron', 'nickel', 'iridium', 'platinum', 'copper', 'aluminum', 'titanium', 'tungsten', 'gold', 'lithium', 'uranium'] as const;
 export type Resource = (typeof RESOURCES)[number];
 /** Integer tonnes per resource. Missing key = 0. */
 export type ResourceMap = Partial<Record<Resource, number>>;
 /** Resources considered rare: only obtained when actually present in a source. */
-export const RARE_RESOURCES: readonly Resource[] = ['iridium', 'platinum'];
+export const RARE_RESOURCES: readonly Resource[] = ['iridium', 'platinum', 'tungsten', 'gold', 'lithium', 'uranium'];
+/** Refined materials and components (F4.0-04), produced by recipes only. */
+export const PRODUCTS = ['steel', 'wire', 'alloy', 'components'] as const;
+export type Product = (typeof PRODUCTS)[number];
+export type Material = Resource | Product;
+export const MATERIALS: readonly Material[] = [...RESOURCES, ...PRODUCTS];
+/** Integer tonnes per material (colony stocks, costs). Missing key = 0. */
+export type MaterialMap = Partial<Record<Material, number>>;
 
-/** 'storage', 'admin' and 'pump' (life-liquid extraction) since F2.1-06. */
-export const BUILDING_TYPES = ['farm', 'housing', 'workshop', 'mine', 'launchpad', 'storage', 'admin', 'pump'] as const;
+/**
+ * 'storage', 'admin' and 'pump' (life-liquid extraction) since F2.1-06;
+ * 'refinery' and the grid ('solar', 'geothermal', 'battery', 'pylon') since F4.0.
+ */
+export const BUILDING_TYPES = ['farm', 'housing', 'workshop', 'mine', 'launchpad', 'storage', 'admin', 'pump', 'refinery', 'solar', 'geothermal', 'battery', 'pylon'] as const;
 export type BuildingType = (typeof BUILDING_TYPES)[number];
 export type BuildingMap = Partial<Record<BuildingType, number>>;
 
@@ -106,13 +122,23 @@ export interface PoliticalState {
   id: Id;
   name: string;
   color: string;
-  stock: ResourceMap;
+  /**
+   * Classic worlds: the state's global stock (F0 rules). Species worlds since
+   * F4.0-02: materials live in colony stocks; this only holds a quarantined
+   * legacy stock that could not be assigned to a colony (reported, unused).
+   */
+  stock: MaterialMap;
   /** Index into GameState.species (schema 4). */
   speciesIndex: number;
   /** Population ledger and life economy (F2.1-06, local colonies since F3.0-01); null = off (classic worlds and saves made before F2.1). */
   life: LifeState | null;
   /** Explored sectors per body id (F2.1-06); null = no exploration fog (classic worlds and older saves). */
   known: KnownMap | null;
+  /**
+   * F4.0-03: sectors whose deposits are analysed (exact amounts, minable).
+   * Explored sectors show only a site estimate; null on classic worlds.
+   */
+  assayed: KnownMap | null;
   /**
    * Who commands the state (F4.0-01, KI-0026): a human client or the AI. The
    * host changes it (setController); a species designed for an AI may be
@@ -172,6 +198,68 @@ export interface Colony {
   labor: LaborPolicy;
   /** Sector index -> harvest mode, only for sectors not on the default (sustainable). */
   harvest: Record<string, HarvestMode>;
+  /** F4.0-02: the colony's material stock (available; reserved amounts are held by orders). */
+  stock: MaterialMap;
+  /** F4.0-02/04: minimum/target stock per material for mining and production (absent = default). */
+  targets: MaterialMap;
+  /** F4.0-06: work orders in queue order (the first MAX_ACTIVE unpaused ones progress). */
+  orders: WorkOrder[];
+  /** F4.0-07: zones of this colony. */
+  zones: Zone[];
+  /** F4.0-05: stored energy (kWh) per battery sector index. */
+  charge: Record<string, number>;
+  /** F4.0-04: fractional production batches per facility type, thousandths (no rounding loss). */
+  craft: Record<string, number>;
+  /** F4.0-05: power priority of the industrial consumers (served in this order when short). */
+  powerOrder: PowerUse[];
+}
+
+/** Power-consuming building groups (F4.0-05); basic life buildings use no grid power. */
+export const POWER_USES = ['mine', 'refinery', 'workshop', 'launchpad'] as const;
+export type PowerUse = (typeof POWER_USES)[number];
+
+export type OrderKind = 'build' | 'excavate' | 'demolish';
+/**
+ * A work order (F4.0-06). Materials are reserved atomically when the order is
+ * accepted (moved from the colony stock into `held`) and consumed as work
+ * progresses; cancel returns what is still held. Damage destroys progress
+ * (and the materials built into it); redoing it needs new materials.
+ */
+export interface WorkOrder {
+  id: Id;
+  kind: OrderKind;
+  sector: number;
+  layer: 'surface' | 'underground';
+  building: BuildingType | null;
+  /** Worker-hours needed and done. */
+  work: number;
+  done: number;
+  /** Total materials the finished work embodies, and what is reserved but not yet used. */
+  cost: MaterialMap;
+  held: MaterialMap;
+  paused: boolean;
+  /** Zone that created it (automation), or null. */
+  zone: Id | null;
+}
+
+export const ZONE_KINDS = ['housing', 'farm', 'mining', 'industry', 'energy', 'protect', 'mixed'] as const;
+export type ZoneKind = (typeof ZONE_KINDS)[number];
+export const ZONE_AUTO = ['manual', 'semi', 'full'] as const;
+export type ZoneAuto = (typeof ZONE_AUTO)[number];
+/** A zone (F4.0-07): a sector range (inclusive, may wrap past 0/360) on one layer. */
+export interface Zone {
+  id: Id;
+  name: string;
+  from: number;
+  to: number;
+  layer: 'surface' | 'underground';
+  kind: ZoneKind;
+  auto: ZoneAuto;
+  /** Material budget (tonnes) automation may commit per day, and what it committed today. */
+  budget: number;
+  spent: number;
+  /** Optional target building counts (template plan). */
+  plan: BuildingMap;
 }
 
 /** Food crisis policy for heterotroph predators (F3.0-03): prevent (default) or allow. */
@@ -196,7 +284,11 @@ export interface SpeciesRecord {
   design: SpeciesDesign;
   /** Body the species evolved on. */
   homeBodyId: Id;
+  /** F4.0-08: architectural language of its buildings (saved; AI species get a different one deterministically). */
+  style: ArchStyle;
 }
+export const ARCH_STYLES = ['shell', 'lattice', 'strata', 'fiber'] as const;
+export type ArchStyle = (typeof ARCH_STYLES)[number];
 
 /** 'scout' (F2.1-06): a habitat-appropriate local exploration unit; moves like a ground unit. */
 export type UnitKind = 'ground' | 'aircraft' | 'satellite' | 'scout';
@@ -219,6 +311,8 @@ export interface Unit {
   stallReason: string | null;
   /** Automatic "explore the nearest unknown accessible area" order (F2.1-06). */
   explore: boolean;
+  /** F4.0-03: tick at which the deposit analysis at the unit's sector completes; -1 = none. */
+  surveyEnd: number;
 }
 
 export type CompositionPpm = Partial<Record<Resource, number>>;
@@ -294,7 +388,13 @@ export interface WorldConfig {
    * explicit opt-in, not fitted at all; may be hostile, risks shown.
    */
   homeworld?: HomeworldMode;
+  /** F4.0-03: how fast mining depletes reserves (absent = 'finite'). */
+  depletion?: Depletion;
+  /** F4.0-08: the player's architectural style (absent = derived from the species). */
+  architecture?: ArchStyle;
 }
+/** finite: reserves deplete 1:1; long: 1/4 of what is mined; infinite: never (stated in the pregame). */
+export type Depletion = 'finite' | 'long' | 'infinite';
 
 export interface GameState {
   /** 2 since F1.0 (underground slots), 6 since F3.0 (colonies, fauna, soil), 7 since F4.0 (local economy); older saves are migrated. */

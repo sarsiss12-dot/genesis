@@ -30,6 +30,11 @@ export const BUILDING_STYLE: Record<BuildingType, { color: string; label: string
   storage: { color: '#ce93d8', label: 'Depo' },
   admin: { color: '#ffb300', label: 'Yönetim' },
   pump: { color: '#4dd0e1', label: 'Sıvı pompası' },
+  refinery: { color: '#ff8a65', label: 'Rafineri' },
+  solar: { color: '#fff176', label: 'Güneş toplayıcı' },
+  geothermal: { color: '#e57373', label: 'Jeotermal' },
+  battery: { color: '#81c784', label: 'Batarya' },
+  pylon: { color: '#b0bec5', label: 'Dağıtım direği' },
 };
 
 export interface Flash {

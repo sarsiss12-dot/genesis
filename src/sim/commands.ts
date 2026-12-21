@@ -4,12 +4,13 @@
  * command never mutates state.
  */
 import { blockedReason, blockedText, buildCost, canBuildIn, designOf, excavateCost } from './speciesRules';
-import { EXCAVATE_MAX_DAMAGE, maxUndergroundSlots, UNDERGROUND_BUILDINGS } from './constants';
+import { CLASSIC_BUILDINGS, EXCAVATE_MAX_DAMAGE, maxUndergroundSlots, UNDERGROUND_BUILDINGS } from './constants';
+import { buildPreview, cancelOrder, canonicalMats, demolishPreview, excavatePreview, lockedReason, placeOrder, rangeSectors, SURVEY_TICKS, zoneName, zoneOverlaps, BUILD_WORK, DEMOLISH_WORK_PERMILLE } from './economy';
 import { isOcean, sectorOf } from './coords';
 import { wrapTurns } from './dmath';
 import { findBody } from './orbit';
 import { nearestUnknown, retargetExplorer } from './explore';
-import { BUILDING_TYPES, HARVEST_MODES, JOBS, LABOR_MODES, RESOURCES, type BuildingType, type Controller, type GameState, type HarvestMode, type Id, type Job, type JobMap, type LaborMode, type Resource, type ResourceMap } from './types';
+import { BUILDING_TYPES, HARVEST_MODES, JOBS, LABOR_MODES, MATERIALS, POWER_USES, RESOURCES, ZONE_AUTO, ZONE_KINDS, type BuildingMap, type BuildingType, type Controller, type GameState, type Material, type PowerUse, type ZoneAuto, type ZoneKind, type HarvestMode, type Id, type Job, type JobMap, type LaborMode, type Resource, type ResourceMap } from './types';
 import { colonyFlows, colonyOf } from './life';
 import { floraCap } from './biosphere';
 
@@ -29,7 +30,19 @@ export type Command =
   /** F3.0-03: predator food-crisis policy of the issuer. */
   | { type: 'setCrisisPolicy'; policy: 'prevent' | 'allow' }
   /** F4.0-01 (KI-0026): host only. Hands a state to a human client or to the AI. */
-  | { type: 'setController'; stateId: Id; controller: Controller };
+  | { type: 'setController'; stateId: Id; controller: Controller }
+  /** F4.0-07: bulk demolition orders over a sector range (0/360 wrap); critical losses need confirm. */
+  | { type: 'demolish'; bodyId: Id; from: number; to: number; layer: 'surface' | 'underground'; building: BuildingType | null; count: number; confirm: boolean }
+  /** F4.0-06: work order control. */
+  | { type: 'order'; bodyId: Id; orderId: Id; op: 'pause' | 'resume' | 'cancel' | 'top' }
+  /** F4.0-03: a scout samples and analyses the deposits of its sector (takes SURVEY_TICKS). */
+  | { type: 'survey'; unitId: Id }
+  /** F4.0-03/04: target (minimum) stock of a material in a colony; null restores the default. */
+  | { type: 'setTarget'; bodyId: Id; material: Material; amount: number | null }
+  /** F4.0-05: power priority of the colony's industrial consumers. */
+  | { type: 'setPowerOrder'; bodyId: Id; order: PowerUse[] }
+  /** F4.0-07: create, change or remove a zone. */
+  | { type: 'zone'; bodyId: Id; op: 'add' | 'set' | 'remove'; zoneId?: Id; from?: number; to?: number; layer?: 'surface' | 'underground'; kind?: ZoneKind; auto?: ZoneAuto; budget?: number; name?: string; plan?: BuildingMap };
 
 export interface Envelope {
   issuer: Issuer;
@@ -114,6 +127,48 @@ export function validateShape(env: unknown): Validation {
       if (!isSafeInt(c.stateId)) return fail('setController.stateId must be an integer');
       if (c.controller !== 'human' && c.controller !== 'ai') return fail("setController.controller must be 'human' or 'ai'");
       return ok;
+    case 'demolish':
+      if (!isSafeInt(c.bodyId) || !isSafeInt(c.from) || !isSafeInt(c.to) || (c.from as number) < 0 || (c.to as number) < 0) return fail('demolish.bodyId/from/to must be non-negative integers');
+      if (c.layer !== 'surface' && c.layer !== 'underground') return fail('demolish.layer must be "surface" or "underground"');
+      if (c.building !== null && !BUILDING_TYPES.includes(c.building as BuildingType)) return fail('demolish.building must be a building type or null');
+      if (!isSafeInt(c.count) || (c.count as number) < 1 || (c.count as number) > 10000) return fail('demolish.count must be 1..10000');
+      if (typeof c.confirm !== 'boolean') return fail('demolish.confirm must be boolean');
+      return ok;
+    case 'order':
+      if (!isSafeInt(c.bodyId) || !isSafeInt(c.orderId)) return fail('order.bodyId/orderId must be integers');
+      if (!['pause', 'resume', 'cancel', 'top'].includes(c.op as string)) return fail('order.op must be pause, resume, cancel or top');
+      return ok;
+    case 'survey':
+      if (!isSafeInt(c.unitId)) return fail('survey.unitId must be an integer');
+      return ok;
+    case 'setTarget':
+      if (!isSafeInt(c.bodyId)) return fail('setTarget.bodyId must be an integer');
+      if (!MATERIALS.includes(c.material as Material)) return fail('setTarget.material unknown');
+      if (c.amount !== null && (!isSafeInt(c.amount) || (c.amount as number) < 0 || (c.amount as number) > 1_000_000)) return fail('setTarget.amount must be 0..1000000 or null');
+      return ok;
+    case 'setPowerOrder': {
+      const o = c.order;
+      if (!isSafeInt(c.bodyId)) return fail('setPowerOrder.bodyId must be an integer');
+      if (!Array.isArray(o) || o.length !== POWER_USES.length || !POWER_USES.every((u) => o.includes(u))) return fail(`setPowerOrder.order must list ${POWER_USES.join(', ')} once`);
+      return ok;
+    }
+    case 'zone': {
+      if (!isSafeInt(c.bodyId)) return fail('zone.bodyId must be an integer');
+      if (!['add', 'set', 'remove'].includes(c.op as string)) return fail('zone.op must be add, set or remove');
+      if (c.op !== 'add' && !isSafeInt(c.zoneId)) return fail('zone.zoneId must be an integer');
+      for (const k of ['from', 'to'] as const) if (c[k] !== undefined && (!isSafeInt(c[k]) || (c[k] as number) < 0)) return fail(`zone.${k} must be a non-negative integer`);
+      if (c.op === 'add' && (c.from === undefined || c.to === undefined || c.kind === undefined)) return fail('zone add needs from, to and kind');
+      if (c.layer !== undefined && c.layer !== 'surface' && c.layer !== 'underground') return fail('zone.layer must be "surface" or "underground"');
+      if (c.kind !== undefined && !ZONE_KINDS.includes(c.kind as ZoneKind)) return fail(`zone.kind must be one of ${ZONE_KINDS.join(', ')}`);
+      if (c.auto !== undefined && !ZONE_AUTO.includes(c.auto as ZoneAuto)) return fail(`zone.auto must be one of ${ZONE_AUTO.join(', ')}`);
+      if (c.budget !== undefined && (!isSafeInt(c.budget) || (c.budget as number) < 0 || (c.budget as number) > 1_000_000)) return fail('zone.budget must be 0..1000000');
+      if (c.name !== undefined && (typeof c.name !== 'string' || c.name.trim().length < 1 || c.name.length > 24)) return fail('zone.name must be 1..24 characters');
+      if (c.plan !== undefined) {
+        if (!isObj(c.plan)) return fail('zone.plan must be an object');
+        for (const [k, v] of Object.entries(c.plan)) if (!BUILDING_TYPES.includes(k as BuildingType) || !isSafeInt(v) || (v as number) < 0 || (v as number) > 1000) return fail('zone.plan: building -> count 0..1000');
+      }
+      return ok;
+    }
     default:
       return fail(`unknown command type ${String(c.type)}`);
   }
@@ -170,6 +225,12 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       const sec = body.sectors[cmd.sector];
       if (!sec) return fail(`sector ${cmd.sector} does not exist on body ${body.id}`);
       if (sec.owner !== issuer) return fail(`sector ${sec.index} is not owned by state ${issuer}`);
+      if (state.states.find((s) => s.id === issuer)!.life) {
+        // F4.0-06: species worlds queue a work order (same check as the preview).
+        const p = buildPreview(state, issuer, body.id, sec.index, cmd.building, cmd.layer ?? 'surface');
+        return p.ok ? ok : fail(p.reason!);
+      }
+      if (!CLASSIC_BUILDINGS.includes(cmd.building)) return fail(`${cmd.building} klasik kipte yok (F4.0 binaları yalnızca tür kipinde)`);
       const design = designOf(state, issuer);
       if (cmd.layer === 'underground' ? body.surfaceKind !== 'rocky' || isOcean(body, sec) : !canBuildIn(design, body, sec)) return fail(`sector ${sec.index} is not buildable land`);
       if (cmd.layer === 'underground') {
@@ -196,6 +257,10 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       if (sec.damage > EXCAVATE_MAX_DAMAGE) return fail(`sector ${sec.index} is too damaged to dig safely (${sec.damage}‰ > ${EXCAVATE_MAX_DAMAGE}‰)`);
       const max = maxUndergroundSlots(sec.undergroundDepthM);
       if (sec.excavatedSlots >= max) return fail(`sector ${sec.index} allows ${max} slot(s) above its buried layer; all are dug`);
+      if (state.states.find((s) => s.id === issuer)!.life) {
+        const p = excavatePreview(state, issuer, body.id, sec.index, max);
+        return p.ok ? ok : fail(p.reason!);
+      }
       const st = state.states.find((s) => s.id === issuer)!;
       for (const [res, cost] of Object.entries(excavateCost(designOf(state, issuer))) as [Resource, number][]) {
         if ((st.stock[res] ?? 0) < cost) return fail(`insufficient ${res}: need ${cost}, have ${st.stock[res] ?? 0}`);
@@ -209,6 +274,7 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       const sec = body.sectors[cmd.sector];
       if (!sec) return fail(`sector ${cmd.sector} does not exist on body ${body.id}`);
       if (sec.owner !== issuer) return fail(`sector ${sec.index} is not owned by state ${issuer}`);
+      if (state.states.find((s) => s.id === issuer)!.life) return fail('tür kipinde anında çıkarım yok: maden tesisi kurun (süre, işçi, enerji ve depo gerekir)');
       const have = sec.surface[cmd.resource] ?? 0;
       if (have < cmd.amount) return fail(`only ${have} t of ${cmd.resource} is surface-accessible in sector ${sec.index}`);
       const lb = laborBlock(state, issuer, body.id, 'industry', 'çıkarım');
@@ -242,6 +308,62 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       if (!stateExists(state, cmd.stateId)) return fail(`state ${cmd.stateId} does not exist`);
       return ok;
     }
+    case 'demolish': {
+      if (issuer === 'host') return fail('demolish must be issued by a state');
+      const body = findBody(state, cmd.bodyId);
+      if (!body) return fail(`body ${cmd.bodyId} does not exist`);
+      if (cmd.from >= body.sectors.length || cmd.to >= body.sectors.length) return fail('demolish range outside the body');
+      if (!state.states.find((s) => s.id === issuer)!.life) return fail('toplu yıkım yalnızca tür kipinde');
+      const p = demolishPreview(state, issuer, body.id, cmd.from, cmd.to, cmd.layer, cmd.building, cmd.count);
+      if (!p.ok) return fail(p.reason!);
+      if (p.critical.length && !cmd.confirm) return fail(`kritik bina: ${p.critical.join('; ')} (onay gerekir)`);
+      return ok;
+    }
+    case 'order': {
+      if (issuer === 'host') return fail('order must be issued by a state');
+      const col = colonyOf(state.states.find((s) => s.id === issuer)!, cmd.bodyId);
+      if (!col) return fail(`state ${issuer} has no colony on body ${cmd.bodyId}`);
+      if (!col.orders.some((o) => o.id === cmd.orderId)) return fail(`order ${cmd.orderId} does not exist`);
+      return ok;
+    }
+    case 'survey': {
+      const u = state.units.find((x) => x.id === cmd.unitId);
+      if (!u) return fail(`unit ${cmd.unitId} does not exist`);
+      if (issuer !== 'host' && u.owner !== issuer) return fail(`unit ${u.id} is not owned by state ${issuer}`);
+      if (u.kind !== 'scout') return fail('yalnızca keşif birimi numune alıp analiz edebilir');
+      const st = state.states.find((s) => s.id === u.owner)!;
+      if (!st.assayed) return fail('bu dünyada damar analizi yok (klasik kip)');
+      if (u.status === 'moving') return fail('birim hareket halinde: önce durması gerekir');
+      if (u.surveyEnd >= 0) return fail('analiz zaten sürüyor');
+      return ok;
+    }
+    case 'setTarget':
+    case 'setPowerOrder': {
+      if (issuer === 'host') return fail(`${cmd.type} must be issued by a state`);
+      const st = state.states.find((s) => s.id === issuer)!;
+      if (!colonyOf(st, cmd.bodyId)) return fail(`state ${issuer} has no colony on body ${cmd.bodyId}`);
+      if (cmd.type === 'setTarget' && cmd.amount !== null && lockedReason(cmd.material) && cmd.amount > 0) return fail(`${cmd.material}: ${lockedReason(cmd.material)}`);
+      return ok;
+    }
+    case 'zone': {
+      if (issuer === 'host') return fail('zone must be issued by a state');
+      const st = state.states.find((s) => s.id === issuer)!;
+      const col = colonyOf(st, cmd.bodyId);
+      if (!col) return fail(`state ${issuer} has no colony on body ${cmd.bodyId}`);
+      const body = findBody(state, cmd.bodyId)!;
+      const n = body.sectors.length;
+      const z = cmd.op === 'add' ? null : col.zones.find((x) => x.id === cmd.zoneId);
+      if (cmd.op !== 'add' && !z) return fail(`zone ${cmd.zoneId} does not exist`);
+      if (cmd.op === 'remove') return ok;
+      const from = cmd.from ?? z!.from;
+      const to = cmd.to ?? z!.to;
+      if (from >= n || to >= n) return fail('zone range outside the body');
+      if (!rangeSectors(from, to, n).some((i) => body.sectors[i]!.owner === issuer)) return fail('bölge sahip olunan hiçbir sektörü kapsamıyor');
+      if (zoneOverlaps(col, n, from, to, cmd.layer ?? z?.layer ?? 'surface', z?.id ?? null)) return fail('bölge başka bir bölgeyle çakışıyor');
+      if (cmd.name !== undefined && col.zones.some((x) => x.id !== z?.id && x.name.toLocaleLowerCase('tr') === cmd.name!.trim().toLocaleLowerCase('tr'))) return fail('bu bölge adı kullanılıyor');
+      if (col.zones.length >= 32 && cmd.op === 'add') return fail('en fazla 32 bölge');
+      return ok;
+    }
     case 'setCrisisPolicy': {
       if (issuer === 'host') return fail('setCrisisPolicy must be issued by a state');
       if (!state.states.find((s) => s.id === issuer)!.life) return fail('bu dünyada nüfus ekonomisi yok (klasik başlangıç)');
@@ -267,11 +389,13 @@ export function applyCommand(state: GameState, env: Envelope): void {
       u.status = 'moving';
       u.stallReason = null;
       u.explore = false;
+      u.surveyEnd = -1;
       return;
     }
     case 'explore': {
       const u = state.units.find((x) => x.id === cmd.unitId)!;
       u.explore = true;
+      u.surveyEnd = -1;
       retargetExplorer(state, u);
       return;
     }
@@ -279,6 +403,11 @@ export function applyCommand(state: GameState, env: Envelope): void {
       const body = findBody(state, cmd.bodyId)!;
       const sec = body.sectors[cmd.sector]!;
       const st = state.states.find((s) => s.id === issuer)!;
+      if (st.life) {
+        const p = buildPreview(state, st.id, body.id, sec.index, cmd.building, cmd.layer ?? 'surface');
+        placeOrder(state, colonyOf(st, body.id)!, { kind: 'build', sector: sec.index, layer: cmd.layer ?? 'surface', building: cmd.building, work: p.work, cost: p.cost, zone: null });
+        return;
+      }
       for (const [res, cost] of Object.entries(buildCost(designOf(state, issuer as Id), cmd.building)) as [Resource, number][]) addRes(st.stock, res, -cost);
       const map = cmd.layer === 'underground' ? sec.undergroundBuildings : sec.buildings;
       map[cmd.building] = (map[cmd.building] ?? 0) + 1;
@@ -288,6 +417,11 @@ export function applyCommand(state: GameState, env: Envelope): void {
       const body = findBody(state, cmd.bodyId)!;
       const sec = body.sectors[cmd.sector]!;
       const st = state.states.find((s) => s.id === issuer)!;
+      if (st.life) {
+        const p = excavatePreview(state, st.id, body.id, sec.index, maxUndergroundSlots(sec.undergroundDepthM));
+        placeOrder(state, colonyOf(st, body.id)!, { kind: 'excavate', sector: sec.index, layer: 'underground', building: null, work: p.work, cost: p.cost, zone: null });
+        return;
+      }
       for (const [res, cost] of Object.entries(excavateCost(designOf(state, issuer as Id))) as [Resource, number][]) addRes(st.stock, res, -cost);
       sec.excavatedSlots += 1;
       return;
@@ -321,6 +455,64 @@ export function applyCommand(state: GameState, env: Envelope): void {
     case 'setController':
       state.states.find((s) => s.id === cmd.stateId)!.controller = cmd.controller;
       return;
+    case 'demolish': {
+      const st = state.states.find((s) => s.id === issuer)!;
+      const col = colonyOf(st, cmd.bodyId)!;
+      const p = demolishPreview(state, st.id, cmd.bodyId, cmd.from, cmd.to, cmd.layer, cmd.building, cmd.count);
+      for (const t of p.targets) for (let k = 0; k < t.n; k++) placeOrder(state, col, { kind: 'demolish', sector: t.sector, layer: cmd.layer, building: t.building, work: Math.max(1, Math.floor((BUILD_WORK[t.building] * DEMOLISH_WORK_PERMILLE) / 1000)), cost: {}, zone: null });
+      return;
+    }
+    case 'order': {
+      const col = colonyOf(state.states.find((s) => s.id === issuer)!, cmd.bodyId)!;
+      const i = col.orders.findIndex((o) => o.id === cmd.orderId);
+      const o = col.orders[i]!;
+      if (cmd.op === 'cancel') cancelOrder(col, o.id);
+      else if (cmd.op === 'top') col.orders.unshift(...col.orders.splice(i, 1));
+      else o.paused = cmd.op === 'pause';
+      return;
+    }
+    case 'survey': {
+      const u = state.units.find((x) => x.id === cmd.unitId)!;
+      u.surveyEnd = state.tick + SURVEY_TICKS;
+      u.explore = false;
+      return;
+    }
+    case 'setTarget': {
+      const col = colonyOf(state.states.find((s) => s.id === issuer)!, cmd.bodyId)!;
+      if (cmd.amount === null) delete col.targets[cmd.material];
+      else col.targets[cmd.material] = cmd.amount;
+      col.targets = canonicalMats(col.targets);
+      return;
+    }
+    case 'setPowerOrder': {
+      colonyOf(state.states.find((s) => s.id === issuer)!, cmd.bodyId)!.powerOrder = [...cmd.order];
+      return;
+    }
+    case 'zone': {
+      const col = colonyOf(state.states.find((s) => s.id === issuer)!, cmd.bodyId)!;
+      if (cmd.op === 'remove') {
+        col.zones = col.zones.filter((z) => z.id !== cmd.zoneId);
+        for (const o of col.orders) if (o.zone === cmd.zoneId) o.zone = null;
+        return;
+      }
+      const plan: BuildingMap = {};
+      for (const b of BUILDING_TYPES) if (cmd.plan?.[b]) plan[b] = cmd.plan[b];
+      if (cmd.op === 'add') {
+        const id = state.nextId++;
+        col.zones.push({ id, name: cmd.name?.trim() || zoneName(state, col, id), from: cmd.from!, to: cmd.to!, layer: cmd.layer ?? 'surface', kind: cmd.kind!, auto: cmd.auto ?? 'manual', budget: cmd.budget ?? 500, spent: 0, plan });
+        return;
+      }
+      const z = col.zones.find((x) => x.id === cmd.zoneId)!;
+      if (cmd.from !== undefined) z.from = cmd.from;
+      if (cmd.to !== undefined) z.to = cmd.to;
+      if (cmd.layer !== undefined) z.layer = cmd.layer;
+      if (cmd.kind !== undefined) z.kind = cmd.kind;
+      if (cmd.auto !== undefined) z.auto = cmd.auto;
+      if (cmd.budget !== undefined) z.budget = cmd.budget;
+      if (cmd.name !== undefined) z.name = cmd.name.trim();
+      if (cmd.plan !== undefined) z.plan = plan;
+      return;
+    }
     case 'spawnMeteor': {
       const composition: ResourceMap = {};
       for (const r of RESOURCES) if (cmd.composition[r]) composition[r] = cmd.composition[r];

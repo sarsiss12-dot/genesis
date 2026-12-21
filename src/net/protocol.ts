@@ -4,7 +4,7 @@
  */
 import type { Envelope, Command } from '../sim/commands';
 import type { Speed } from '../sim/constants';
-import type { Body, GameState, Id, PoliticalState, ResourceMap, Sector, SpeciesRecord } from '../sim/types';
+import type { Body, GameState, Id, PoliticalState, Sector, SpeciesRecord } from '../sim/types';
 
 /**
  * 2 since F1.0: schema-2 sectors and hidden underground fields.
@@ -20,7 +20,7 @@ export const PROTOCOL_VERSION = 7;
 export type Role = 'admin' | 'player';
 
 /** A political state as seen by a viewer: other states' stocks are hidden. */
-export type StateView = Omit<PoliticalState, 'stock' | 'life' | 'known'> & { stock: ResourceMap | null; life: PoliticalState['life'] | null; known: PoliticalState['known'] | null };
+export type StateView = Omit<PoliticalState, 'stock' | 'life' | 'known' | 'assayed'> & { stock: PoliticalState['stock'] | null; life: PoliticalState['life'] | null; known: PoliticalState['known'] | null; assayed: PoliticalState['assayed'] | null };
 
 /**
  * Sector fields only the sector's owner may see (F1.0-03 knowledge boundary):

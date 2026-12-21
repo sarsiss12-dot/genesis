@@ -9,7 +9,9 @@ import { validateState } from './validate';
 import { canonicalDesign, DEFAULT_SPECIES, isDesignV1, upgradeDesign, type SpeciesDesign } from '../sim/species';
 import { initialFlora } from '../sim/biosphere';
 import { initialFauna } from '../sim/ecology';
-import { colonyFlows, newColony, LIFE_PERIOD_TICKS } from '../sim/life';
+import { colonyFlows, newColony, newEconomy, LIFE_PERIOD_TICKS } from '../sim/life';
+import { applyGeology, assay, distributeLegacyStock, grantStarterGrid, guaranteeStarter } from '../sim/economy';
+import { aiStyle, defaultStyle } from '../sim/architecture';
 import { targetTempK } from '../sim/environment';
 import { assignClimates, fittedGreenhouse } from '../sim/worldgen';
 import type { Body, Colony, PoliticalState } from '../sim/types';
@@ -137,6 +139,37 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
     const t = state.tick;
     state.lifeNext = t === 0 ? LIFE_PERIOD_TICKS : Math.ceil(t / LIFE_PERIOD_TICKS) * LIFE_PERIOD_TICKS;
     for (const x of state.states) x.controller = state.species[x.speciesIndex]?.origin === 'ai' && x.life !== null ? 'ai' : 'human';
+    // F4.0: units can survey, species have an architectural style (the player's suits its chemistry).
+    for (const u of state.units) u.surveyEnd = -1;
+    const playerStyle = defaultStyle(state.species[0]!.design);
+    state.species.forEach((sp, i) => (sp.style = sp.origin === 'ai' ? aiStyle(playerStyle, i) : defaultStyle(sp.design)));
+    const speciesWorld = state.states.some((x) => x.life !== null);
+    if (speciesWorld) applyGeology(state);
+    for (const x of state.states) {
+      x.assayed = x.life ? {} : null;
+      if (!x.life) continue;
+      // F4.0-02: the global mineral stock moves into the colonies, totals kept exactly
+      // (by population); without a colony it stays as a reported quarantine stock.
+      const cols = x.life.colonies.map((col) => {
+        Object.assign(col, newEconomy());
+        const body = state.bodies.find((b) => b.id === col.bodyId)!;
+        let pop = 0;
+        let main: Body['sectors'][number] | null = null;
+        for (const sec of body.sectors)
+          if (sec.owner === x.id) {
+            pop += sec.population;
+            assay(x, body.id, sec.index);
+            if (!main || sec.population > main.population) main = sec;
+          }
+        // Compatibility grant: the F3.0 colony gets the starter grid and starter deposits of a new F4.0 start.
+        if (main) {
+          grantStarterGrid(state.species[x.speciesIndex]!.design, body, main);
+          guaranteeStarter(main);
+        }
+        return { col, pop };
+      });
+      if (distributeLegacyStock(x.stock, cols)) x.stock = {};
+    }
     return save;
   },
 };

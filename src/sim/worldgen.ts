@@ -5,7 +5,7 @@
 import { POPULATION_MAX, POPULATION_MIN, TICK_SECONDS, GROUND_SPEED, AIRCRAFT_SPEED } from './constants';
 import { TAU, sinTurns } from './dmath';
 import { nextInt, nextRange, nextFloat, seedRng, type RngState } from './rng';
-import type { Body, GameState, Id, PoliticalState, ResourceMap, Sector, SpeciesRecord, Unit, WorldConfig } from './types';
+import { ARCH_STYLES, type Body, type GameState, type Id, type PoliticalState, type ResourceMap, type Sector, type SpeciesRecord, type Unit, type WorldConfig } from './types';
 import { isOcean, sectorCenter } from './coords';
 import { comfortBand, DEFAULT_SPECIES, speciesEffects, validateSpecies, type SpeciesDesign } from './species';
 import { albedoOf, assess, deriveClimate, equilibriumK, GREENHOUSE_MAX, GREENHOUSE_MIN, habitableSector, luminosity, oceanFractionFor, targetTempK } from './environment';
@@ -16,6 +16,8 @@ import { initialFlora } from './biosphere';
 import { initialFauna, SHALLOW_MAX_DEPTH_M } from './ecology';
 import { FARM_YIELD, farmFactor, initColonies, LIFE_PERIOD_TICKS, PUMP_YIELD, pumpYield } from './life';
 import { revealAround } from './explore';
+import { applyGeology, assay, grantStarterGrid, guaranteeStarter } from './economy';
+import { aiStyle, defaultStyle } from './architecture';
 
 /** A 'random' homeworld never assesses below this (F4.0-01); 'challenge' has no floor. */
 export const RANDOM_MIN_HABITABILITY = 50;
@@ -57,6 +59,8 @@ export function validateConfig(c: WorldConfig): string[] {
   if (typeof c.demoAssets !== 'boolean') errors.push('demoAssets must be boolean');
   if (c.species !== undefined) errors.push(...validateSpecies(c.species).errors.map((e) => `species: ${e}`));
   if (c.homeworld !== undefined && c.homeworld !== 'fitted' && c.homeworld !== 'random' && c.homeworld !== 'challenge') errors.push(`homeworld must be 'fitted', 'random' or 'challenge'`);
+  if (c.depletion !== undefined && !['finite', 'long', 'infinite'].includes(c.depletion)) errors.push(`depletion must be 'finite', 'long' or 'infinite'`);
+  if (c.architecture !== undefined && !(ARCH_STYLES as readonly string[]).includes(c.architecture)) errors.push(`architecture must be one of ${ARCH_STYLES.join(', ')}`);
   return errors;
 }
 
@@ -261,7 +265,8 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
 
   // Species: the player's (or the neutral default), then AI species
   // co-generated with their start bodies (F2.0-05, GEN-WORLD-08).
-  const species: SpeciesRecord[] = [{ origin: speciesMode ? 'player' : 'default', design: structuredClone(player), homeBodyId: home.id }];
+  const playerStyle = config.architecture ?? defaultStyle(player);
+  const species: SpeciesRecord[] = [{ origin: speciesMode ? 'player' : 'default', design: structuredClone(player), homeBodyId: home.id, style: playerStyle }];
   const startBody: Body[] = [home];
   if (speciesMode) {
     const aiRng = seedRng(config.seed, 'ai-species');
@@ -277,7 +282,7 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
         // Co-generated native biosphere of a lifeless start body; existing life is never changed.
         if (p.body.climate!.life === null) p.body.climate!.life = p.design.biochem;
       }
-      species.push({ origin: 'ai', design: p.design, homeBodyId: p.body.id });
+      species.push({ origin: 'ai', design: p.design, homeBodyId: p.body.id, style: aiStyle(playerStyle, s) });
       startBody.push(p.body);
     }
   } else {
@@ -297,9 +302,10 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
   for (let s = 0; s < config.stateCount; s++) {
     // F2.1-06: species games run the food/life-liquid economy and exploration fog. No free water:
     // the life liquid is a separate supply (life.liquid), and other species do not need water.
-    const stock: ResourceMap = speciesMode ? { silicate: 2000, iron: 800, carbon: 200 } : { silicate: 2000, iron: 800, water: 1000, carbon: 200 };
+    // F4.0-02: species worlds keep materials in colony stocks (filled below), the state stock stays empty.
+    const stock: ResourceMap = speciesMode ? {} : { silicate: 2000, iron: 800, water: 1000, carbon: 200 };
     // F4.0-01: the player's state is human-controlled, AI species' states AI-controlled (the host may change it).
-    states.push({ id: id(), name: STATE_NAMES[s]!, color: STATE_COLORS[s]!, stock, speciesIndex: speciesMode ? s : 0, life: speciesMode ? { colonies: [], crisis: 'prevent' } : null, known: speciesMode ? {} : null, controller: speciesMode && s > 0 ? 'ai' : 'human' });
+    states.push({ id: id(), name: STATE_NAMES[s]!, color: STATE_COLORS[s]!, stock, speciesIndex: speciesMode ? s : 0, life: speciesMode ? { colonies: [], crisis: 'prevent' } : null, known: speciesMode ? {} : null, assayed: speciesMode ? {} : null, controller: speciesMode && s > 0 ? 'ai' : 'human' });
   }
   const sharing = (s: number) => startBody.filter((b, k) => k <= s && b === startBody[s]).length - 1;
   // F3.0-01: the chosen start population is used exactly. 'planet' scope: the
@@ -345,23 +351,24 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
       sec.buildings = speciesMode ? { housing: Math.ceil((sec.population * 11) / 9000) } : { farm: 1 + Math.floor(sec.population / 1500), housing: 1 + Math.floor(sec.population / 800) };
     }
     if (speciesMode) agriculturalStart(design, body, landSectors);
+    if (speciesMode) grantStarterGrid(design, body, landSectors[0]!);
     const mobility = speciesEffects(design).mobility;
     const groundSpeed = mobility === 1000 ? GROUND_SPEED : (GROUND_SPEED * mobility) / 1000;
     for (let u = 0; u < 2; u++) {
       const sec = landSectors[u % landSectors.length]!;
-      units.push({ id: 0, owner: st.id, kind: 'ground', bodyId: body.id, layer: 'surface', angle: sectorCenter(sec.index, n), altitudeKm: 0, speed: groundSpeed, orbitPeriodS: 0, targetAngle: null, status: 'idle', stallReason: null, explore: false });
+      units.push({ id: 0, owner: st.id, kind: 'ground', bodyId: body.id, layer: 'surface', angle: sectorCenter(sec.index, n), altitudeKm: 0, speed: groundSpeed, orbitPeriodS: 0, targetAngle: null, status: 'idle', stallReason: null, explore: false, surveyEnd: -1 });
     }
     if (speciesMode) {
       // F2.1-06: a habitat-appropriate local exploration unit (moves under the species' rules).
       const sec = landSectors[0]!;
-      units.push({ id: 0, owner: st.id, kind: 'scout', bodyId: body.id, layer: 'surface', angle: sectorCenter(sec.index, n), altitudeKm: 0, speed: groundSpeed * 1.5, orbitPeriodS: 0, targetAngle: null, status: 'idle', stallReason: null, explore: false });
+      units.push({ id: 0, owner: st.id, kind: 'scout', bodyId: body.id, layer: 'surface', angle: sectorCenter(sec.index, n), altitudeKm: 0, speed: groundSpeed * 1.5, orbitPeriodS: 0, targetAngle: null, status: 'idle', stallReason: null, explore: false, surveyEnd: -1 });
     }
     if (config.demoAssets && body.atmosphereKm > 0) {
-      units.push({ id: 0, owner: st.id, kind: 'aircraft', bodyId: body.id, layer: 'atmosphere', angle: sectorCenter(landSectors[0]!.index, n), altitudeKm: 10, speed: AIRCRAFT_SPEED, orbitPeriodS: 0, targetAngle: null, status: 'idle', stallReason: null, explore: false });
+      units.push({ id: 0, owner: st.id, kind: 'aircraft', bodyId: body.id, layer: 'atmosphere', angle: sectorCenter(landSectors[0]!.index, n), altitudeKm: 10, speed: AIRCRAFT_SPEED, orbitPeriodS: 0, targetAngle: null, status: 'idle', stallReason: null, explore: false, surveyEnd: -1 });
     }
     if (config.demoAssets && s === 0) {
       const alt = 400;
-      units.push({ id: 0, owner: st.id, kind: 'satellite', bodyId: home.id, layer: 'orbit', angle: 0, altitudeKm: alt, speed: 0, orbitPeriodS: keplerPeriod(home.radiusKm + alt, bodyGm(home)), targetAngle: null, status: 'moving', stallReason: null, explore: false });
+      units.push({ id: 0, owner: st.id, kind: 'satellite', bodyId: home.id, layer: 'orbit', angle: 0, altitudeKm: alt, speed: 0, orbitPeriodS: keplerPeriod(home.radiusKm + alt, bodyGm(home)), targetAngle: null, status: 'moving', stallReason: null, explore: false, surveyEnd: -1 });
     }
   });
   for (const u of units) u.id = id();
@@ -383,14 +390,26 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
   };
   if (speciesMode) {
     // Start: local colonies with 3 days of food and life liquid, jobs staffed; knowledge: own land and its surroundings.
+    // F4.0-03: seeded deposits of the extended catalogue (hash based: no RNG draw changes).
+    applyGeology(world);
     for (const st of states) {
       initColonies(world, st);
       const body = startBody[states.indexOf(st)]!;
       for (const sec of body.sectors) if (sec.owner === st.id) revealAround(world, st, body, sec.index);
+      // F4.0-02/03: the start land is analysed, its first sector holds the starter deposits, and
+      // the colony gets the start materials (the former global stock plus a little refined stock).
+      const first = body.sectors.find((sec) => sec.owner === st.id && sec.population > 0)!;
+      guaranteeStarter(first);
+      for (const sec of body.sectors) if (sec.owner === st.id) assay(st, body.id, sec.index);
+      const col = st.life!.colonies.find((c) => c.bodyId === body.id)!;
+      col.stock = { ...START_STOCK };
     }
   }
   return world;
 }
+
+/** F4.0-02: start materials of a species colony (raw from the former global stock plus starter refined goods). */
+export const START_STOCK = { silicate: 2000, carbon: 200, iron: 800, copper: 100, steel: 150, wire: 60 } as const;
 
 /**
  * F2.1-06 agricultural start: food production sized to the species' food

@@ -301,6 +301,11 @@ describe('species effects in the simulation (F2.0-03)', () => {
     const s = new Session(w);
     s.submit({ issuer: me, cmd: { type: 'build', bodyId: home.id, sector: sec.index, building: 'farm' } });
     s.tick();
+    // F4.0-06: a species world queues a work order; the farm stands once the work is done.
+    const col = s.state.states[0]!.life!.colonies.find((c) => c.bodyId === home.id)!;
+    expect(col.orders).toHaveLength(1);
+    for (let i = 0; i < 5 * 1440 && col.orders.length; i++) s.tick();
+    expect(col.orders).toHaveLength(0);
     expect(s.state.bodies.find((b) => b.id === home.id)!.sectors[sec.index]!.buildings.farm).toBe(farms + 1);
   });
 

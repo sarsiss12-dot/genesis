@@ -8,6 +8,7 @@ import { processMeteors, spawnRandomMeteors } from './meteor';
 import type { GameState } from './types';
 import { updateUnits } from './units';
 import { updateLife } from './life';
+import { updateEconomy } from './economy';
 import { aiCommands } from './ai';
 
 export function step(state: GameState, commands: readonly Envelope[] = []): TickEvent[] {
@@ -37,6 +38,8 @@ export function step(state: GameState, commands: readonly Envelope[] = []): Tick
   processMeteors(state, events);
   state.tick++;
   // F4.0-01: life/economy hours are processed once the hour has elapsed (never at tick 0).
-  updateLife(state, events);
+  const hour = updateLife(state, events);
+  // F4.0-02..07: then the local economy of that hour (orders, grid, mining, recipes, zones).
+  if (hour >= 0) updateEconomy(state, hour, events);
   return events;
 }

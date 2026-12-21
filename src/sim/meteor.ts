@@ -12,6 +12,7 @@ import { TAU, atan2Turns, cbrt, cosTurns, sinTurns, turnDiff, wrapTurns } from '
 import type { TickEvent } from './events';
 import { bodyPositions, rotationAt, timeAt, type Vec2 } from './orbit';
 import { nextFloat, nextRange } from './rng';
+import { damageOrders } from './economy';
 import { BUILDING_TYPES, RESOURCES, type Body, type BuildingMap, type BuildingType, type GameState, type ImpactKind, type ImpactRecord, type Meteor, type ResourceMap, type Sector } from './types';
 
 /**
@@ -211,6 +212,8 @@ export function applyImpact(state: GameState, input: ImpactInput): ImpactRecord 
           }
         }
         sec.damage = Math.min(1000, sec.damage + f.severity);
+        // F4.0-06: work in progress in the sector loses progress (species worlds only; classic has no orders).
+        damageOrders(state, body, f.index, f.severity);
       }
       if (f.cover > 0) {
         sec.elevationM -= Math.floor((depthM * f.cover) / 1000);

@@ -10,17 +10,20 @@
  * state may: fix labour back to automatic, switch wild harvest between
  * sustainable/aggressive/restore by its personality, build one food, liquid
  * or housing building it can afford where it is useful, and send an idle
- * scout to explore. Personality is derived from the state id (no RNG draw):
+ * scout to explore. F4.0-09: building goes through the shared economic
+ * planner (suggestBuild: food, liquid, housing, energy, mining, refining,
+ * storage) as work orders; scouts analyse deposits. Personality is derived from the state id (no RNG draw):
  * 'bold' harvests aggressively in a crisis, 'cautious' protects the ground
  * and builds instead. Full strategic AI (expansion, diplomacy, war) is F6/F9.
  */
 import { hash32 } from './biosphere';
 import { validateCommand, type Envelope } from './commands';
-import { colonyFlows, farmFactor, fieldsOf, pumpYield, type ColonyFlows } from './life';
-import { canBuildIn, designOf } from './speciesRules';
+import { colonyFlows, fieldsOf, MAX_ACTIVE_ORDERS, ORDER_CREW, type ColonyFlows } from './life';
+import { designOf } from './speciesRules';
 import { wildFloraCap } from './ecology';
 import { findBody } from './orbit';
-import type { BuildingType, GameState, Id, PoliticalState, Sector } from './types';
+import { isAssayed, suggestBuild } from './economy';
+import { JOBS, type GameState, type Id, type JobMap, type PoliticalState } from './types';
 
 export const AI_PERIOD_TICKS = 360;
 /** Decisions happen 30 ticks after the life hour, so they act on fresh flows. */
@@ -38,20 +41,30 @@ export function isAiState(_state: GameState, st: PoliticalState): boolean {
   return st.controller === 'ai' && st.life !== null;
 }
 
-function bestSector(state: GameState, st: PoliticalState, bodyId: Id, score: (sec: Sector) => number): Sector | null {
-  const body = findBody(state, bodyId)!;
-  const d = designOf(state, st.id);
-  let best: Sector | null = null;
-  let bestScore = 0;
-  for (const sec of body.sectors) {
-    if (sec.owner !== st.id || !canBuildIn(d, body, sec)) continue;
-    const v = score(sec);
-    if (v > bestScore) {
-      best = sec;
-      bestScore = v;
-    }
-  }
-  return best;
+/**
+ * AI labour plan while work orders wait (F4.0-09): farms and pumps first, then
+ * upkeep plus a construction crew, then services, then wild harvest only as
+ * far as food is short, then industry; the rest forages. Permille shares of
+ * the workforce for the 'manual' policy (the same command a player uses).
+ */
+export function buildFirstShares(f: ColonyFlows, crew: number): JobMap {
+  const wf = f.workforce;
+  let left = wf;
+  const give = (want: number) => {
+    const v = Math.max(0, Math.min(left, want));
+    left -= v;
+    return v;
+  };
+  const wild = f.demand.food - f.coreFood;
+  const food0 = give(f.coreFood);
+  const build = give(f.upkeep + crew);
+  const service = give(f.demand.service);
+  const short = f.foodProd < f.foodUse ? wild : 0;
+  const food1 = give(short);
+  const industry = give(f.demand.industry);
+  const food2 = give(wild - short);
+  const pm = (v: number) => Math.floor((v * 1000) / wf);
+  return { food: pm(food0 + food1 + food2), industry: pm(industry), build: pm(build), service: pm(service) };
 }
 
 function decideColony(state: GameState, st: PoliticalState, f: ColonyFlows, out: Envelope[]): void {
@@ -63,7 +76,14 @@ function decideColony(state: GameState, st: PoliticalState, f: ColonyFlows, out:
   const push = (env: Envelope) => {
     if (out.length < AI_BUDGET && validateCommand(state, env).ok) out.push(env);
   };
-  if (col.labor.mode !== 'auto') push({ issuer, cmd: { type: 'setLabor', bodyId: f.bodyId, mode: 'auto' } });
+  // F4.0-09: with work orders waiting, construction comes right after food (small colonies
+  // otherwise never free a crew); without orders, back to automatic allocation.
+  const wantBuild = col.orders.some((o) => !o.paused);
+  if (wantBuild && f.workforce > 0) {
+    const shares = buildFirstShares(f, MAX_ACTIVE_ORDERS * ORDER_CREW);
+    const cur = col.labor.shares;
+    if (col.labor.mode !== 'manual' || JOBS.some((j) => Math.abs(cur[j] - shares[j]) > 25)) push({ issuer, cmd: { type: 'setLabor', bodyId: f.bodyId, mode: 'manual', shares } });
+  } else if (!wantBuild && col.labor.mode !== 'auto') push({ issuer, cmd: { type: 'setLabor', bodyId: f.bodyId, mode: 'auto' } });
 
   // Wild harvest policy.
   const lowFood = f.foodProd < f.foodUse && col.food < f.foodUse * 48;
@@ -78,20 +98,26 @@ function decideColony(state: GameState, st: PoliticalState, f: ColonyFlows, out:
     else if (mode === 'sustainable' && lowFood && persona === 'bold' && sec.soil >= 800 && sec.flora * 10 >= wcap * 7) push({ issuer, cmd: { type: 'setHarvest', bodyId: body.id, sector: sec.index, mode: 'aggressive' } });
   }
 
-  // One building per round, only if useful and affordable (validation checks cost and labour).
-  let want: BuildingType | null = null;
-  let site: Sector | null = null;
-  if (f.liquidProd < f.liquidUse) {
-    want = 'pump';
-    site = bestSector(state, st, f.bodyId, (sec) => pumpYield(d, body, sec));
-  } else if (f.foodProd * 100 < f.foodUse * 105) {
-    want = 'farm';
-    site = bestSector(state, st, f.bodyId, (sec) => farmFactor(d, body, sec));
-  } else if (f.population * 100 >= f.housing * 95) {
-    want = 'housing';
-    site = bestSector(state, st, f.bodyId, (sec) => 1 + sec.population);
+  // F4.0-09: one building per round through the shared planner (same preview/validation as the
+  // player's zones), never while two orders wait: food/liquid, housing, energy, raw materials, refining.
+  if (col.orders.length < 2) {
+    const sug = suggestBuild(state, st, col, f, body.sectors.filter((s) => s.owner === issuer).map((s) => s.index), 'ai');
+    if (!('none' in sug)) push({ issuer, cmd: { type: 'build', bodyId: body.id, sector: sug.sector, building: sug.building, layer: sug.layer } });
   }
-  if (want && site) push({ issuer, cmd: { type: 'build', bodyId: body.id, sector: site.index, building: want } });
+  // Strategy (deterministic per state): technical production raises refined targets once; conservation keeps raw reserves.
+  const strat = strategyOf(st.id);
+  if (Object.keys(col.targets).length === 0) {
+    if (strat === 'industry') push({ issuer, cmd: { type: 'setTarget', bodyId: body.id, material: 'components', amount: 300 } });
+    else if (strat === 'conserve') push({ issuer, cmd: { type: 'setTarget', bodyId: body.id, material: 'iron', amount: 3000 } });
+    else push({ issuer, cmd: { type: 'setTarget', bodyId: body.id, material: 'silicate', amount: 5000 } });
+  }
+  void d;
+}
+
+/** F4.0-09: limited economic personalities (fast growth / conservation / technical production). */
+export type Strategy = 'growth' | 'conserve' | 'industry';
+export function strategyOf(stateId: Id): Strategy {
+  return (['growth', 'conserve', 'industry'] as const)[hash32(stateId, 17) % 3]!;
 }
 
 /** Commands the AI states issue this tick (empty except on decision ticks). */
@@ -105,8 +131,12 @@ export function aiCommands(state: GameState): Envelope[] {
     for (const col of st.life!.colonies) decideColony(state, st, colonyFlows(state, st, col), mine);
     for (const u of state.units) {
       if (mine.length >= AI_BUDGET) break;
-      if (u.owner === st.id && u.kind === 'scout' && !u.explore && u.status !== 'moving') {
-        const env: Envelope = { issuer: st.id, cmd: { type: 'explore', unitId: u.id } };
+      if (u.owner === st.id && u.kind === 'scout' && !u.explore && u.status !== 'moving' && u.surveyEnd < 0) {
+        // F4.0-03: analyse the deposits where the scout stands if unknown, else explore further.
+        const body = findBody(state, u.bodyId)!;
+        const sec = Math.min(body.sectors.length - 1, Math.floor(u.angle * body.sectors.length));
+        const survey: Envelope = { issuer: st.id, cmd: { type: 'survey', unitId: u.id } };
+        const env: Envelope = !isAssayed(st, body.id, sec) && validateCommand(state, survey).ok ? survey : { issuer: st.id, cmd: { type: 'explore', unitId: u.id } };
         if (validateCommand(state, env).ok) mine.push(env);
       }
     }
