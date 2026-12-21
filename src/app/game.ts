@@ -4,6 +4,7 @@
  */
 import { BODY_KIND_LABEL, BUILDING_FUNCTION, bodyLabel, LAYER_LABEL, unitStateText } from './labels';
 import { roughAtmosphere, skyFn } from '../sim/sky';
+import { frameSightFn } from '../sim/sight';
 import { createSave, loadSave } from '../persist/save';
 import { readSlot, writeSlot } from '../persist/storage';
 import type { Envelope } from '../sim/commands';
@@ -831,9 +832,12 @@ export class Game {
         }
         const owner = s.states.find((x) => x.id === sec.owner);
         h('h4', `Sektör ${sec.index} — ${isOcean(b, sec) ? 'okyanus' : b.surfaceKind === 'gas' ? 'gaz' : 'kara'}`);
-        h('p', `Sahip: ${owner?.name ?? 'yok'} · Yükselti ${sec.elevationM} m · Nüfus ${sec.population.toLocaleString('tr-TR')} · Hasar ‰${sec.damage}`);
-        const blds = Object.entries(sec.buildings).map(([k, v]) => `${BUILDING_STYLE[k as keyof typeof BUILDING_STYLE].label} ×${v}`);
-        h('p', `Binalar: ${blds.length ? blds.join(', ') : '—'}`);
+        // F5.1-01: another state's occupants only in live sight; the map alone shows the terrain.
+        if (sec.owner === this.player || frameSightFn(s, this.player).live(b.id, sec.index)) {
+          h('p', `Sahip: ${owner?.name ?? 'yok'} · Yükselti ${sec.elevationM} m · Nüfus ${sec.population.toLocaleString('tr-TR')} · Hasar ‰${sec.damage}`);
+          const blds = Object.entries(sec.buildings).map(([k, v]) => `${BUILDING_STYLE[k as keyof typeof BUILDING_STYLE].label} ×${v}`);
+          h('p', `Binalar: ${blds.length ? blds.join(', ') : '—'}`);
+        } else h('p', `Yükselti ${sec.elevationM} m · Sahip, nüfus ve yapılar: görüş alanı dışında (yalnızca harita bilgisi)`).dataset.role = 'out-of-sight';
         const fam = floraFamily(b, sec);
         if (fam) h('p', `Yerli bitki örtüsü: ${FLORA_LABEL[fam]} · örtü ‰${sec.flora}/${floraCap(b, sec)}`).dataset.role = 'flora';
         // F3.0-04/06: ecology and weather of a known sector (fauna/soil are fog-projected like flora).

@@ -372,7 +372,8 @@ describe('knowledge isolation (F2.0-05, GEN-KNOW)', () => {
     const aiHome = bodyOf(w, 1);
     if (aiHome.id !== w.homeBodyId) {
       // F5.0-07: an undetected body has no climate in the projection at all (was: climate without life).
-      expect(v0.bodies.find((b) => b.id === aiHome.id)!.climate?.life ?? null).toBeNull();
+      // F5.1-01: an unexplored body is not in `bodies` at all (only a level-limited sky entry, if detected).
+      expect(v0.bodies.find((b) => b.id === aiHome.id)).toBeUndefined();
       expect(v1.bodies.find((b) => b.id === aiHome.id)!.climate!.life).toBe(w.species[1]!.design.biochem);
     }
     expect(canonicalHash(publicPart(v0))).toBe(canonicalHash(publicPart(v1)));

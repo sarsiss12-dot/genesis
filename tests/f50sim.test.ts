@@ -270,11 +270,13 @@ describe('F5.0-07 celestial discovery', () => {
     const hidden = s.state.bodies.filter((b) => skyLevel(st, b) < 2);
     expect(hidden.length).toBeGreaterThan(0);
     for (const b of hidden) {
-      const vb = v.bodies.find((x) => x.id === b.id)!;
-      expect(vb.name).toBe('');
-      expect(vb.climate).toBeNull();
-      expect(vb.sectors.every((x) => x.elevationM === null && x.owner === null && x.surface === null)).toBe(true);
+      // F5.1-01: undetected bodies are never in `bodies`; level 0 is absent everywhere, a silhouette is rough only.
+      expect(v.bodies.find((x) => x.id === b.id)).toBeUndefined();
+      const vs = v.sky.find((x) => x.id === b.id);
+      if (skyLevel(st, b) === 0) expect(vs).toBeUndefined();
+      else expect(vs && vs.name === null && vs.kind === null && vs.orbit === null && vs.mapped.length === 0).toBe(true);
     }
+    expect(JSON.stringify(v)).not.toContain(hidden.find((b) => skyLevel(st, b) === 0)!.name);
     // Other states' sky stays private.
     for (const o of v.states) if (o.id !== st.id) expect('sky' in o).toBe(false);
     // Classic worlds and older saves (no sky): everything known.
@@ -319,7 +321,11 @@ describe('F5.0-07 celestial discovery', () => {
     expect(mapped.length).toBeLessThan(body.sectors.length);
     // Mapped is geography only: still not explored, deposits unknown.
     const v = projectState(a.s.state, a.st.id);
-    expect(v.bodies.find((b) => b.id === tb)!.sectors.every((x) => x.surface === null && x.owner === null)).toBe(true);
+    const vt = v.sky.find((b) => b.id === tb)!;
+    expect(vt.level).toBe(3);
+    expect(vt.orbit).toEqual(a.s.state.bodies.find((b) => b.id === tb)!.orbit);
+    expect(vt.mapped.length).toBeGreaterThan(0);
+    expect(JSON.stringify(vt)).not.toMatch(/surface|owner|population|climate/);
     // Save/load keeps the sky (the test moved the clock by hand: realign the life hour).
     a.s.state.lifeNext = a.s.state.tick;
     const back = loadSave(createSave(a.s.state, [])).state;

@@ -149,3 +149,13 @@ export function projectedDeposits(k: DepositKnowledge): ResourceMap | null {
   for (const i of k.items) out[i.resource] = i.amount;
   return out;
 }
+
+/** Round to `digits` significant digits (sign kept; 0 stays 0): rough positions and sizes (F5.1-01). */
+export function roundSig(v: number, digits: number): number {
+  if (v === 0 || !Number.isFinite(v)) return 0;
+  const a = Math.abs(v);
+  let p = 1;
+  while (p * 10 ** digits <= a) p *= 10;
+  while (p > 1e-9 && a < p * 10 ** (digits - 1)) p /= 10;
+  return Math.sign(v) * Math.round(a / p) * p;
+}

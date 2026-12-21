@@ -5,6 +5,7 @@
 import { knowsFn as simKnowsFn, mapsFn } from '../sim/knowledge';
 import { bodyPositions } from '../sim/orbit';
 import { skyFn } from '../sim/sky';
+import { frameSightFn } from '../sim/sight';
 import type { ArchStyle, Body, BuildingType, Colony, GameState, Id, WorkOrder } from '../sim/types';
 import { drawArchBuildingCached, drawOutage, drawWorkOrder, formSize } from './architectureArt';
 import { gridTopology } from '../sim/economy';
@@ -12,7 +13,7 @@ import { GRID_STYLE, ZONE_STYLE, type OverlayData } from './overlays';
 import type { Camera } from './camera';
 import type { ArtCanvas, PlanetArt } from './planetArt';
 import { MAX_UNDERGROUND_SLOTS, maxUndergroundSlots, SLOT_DEPTH_M } from '../sim/constants';
-import { isOcean, sectorOf } from '../sim/coords';
+import { isOcean } from '../sim/coords';
 import { bodyProfile, PROFILE_MIN_PX, profileSamples, reliefScale, surfaceFactor, type Profile } from './relief';
 import type { BiotaArt } from './biota';
 import { knownEnv } from './planetArt';
@@ -116,6 +117,8 @@ export interface RenderStats {
   flora: number;
   fauna: number;
   creatures: number;
+  /** F5.1-01: 1 when the home-world edge arrow was drawn. */
+  homeMarker: number;
   /** Close-zoom weather marks drawn (F3.0-06): bands + streaks. */
   weather?: number;
   /** Degraded-soil sectors tinted (F3.0-06). */
@@ -146,7 +149,7 @@ function bodyBaseColor(b: Body): string {
 }
 
 export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Camera, opts: RenderOptions): RenderStats {
-  const stats: RenderStats = { bodiesDrawn: 0, sectorsDrawn: 0, buildingGroups: 0, unitsDrawn: 0, meteorsDrawn: 0, undergroundCells: 0, undergroundUnknown: 0, cutaways: 0, reliefSamples: 0, flora: 0, fauna: 0, creatures: 0 };
+  const stats: RenderStats = { bodiesDrawn: 0, sectorsDrawn: 0, buildingGroups: 0, unitsDrawn: 0, meteorsDrawn: 0, undergroundCells: 0, undergroundUnknown: 0, cutaways: 0, reliefSamples: 0, flora: 0, fauna: 0, creatures: 0, homeMarker: 0 };
   const layer = opts.viewLayer ?? 'surface';
   const t = (state.tick + opts.alpha) * 60;
   const layout = layoutSystem(state, t);
@@ -207,10 +210,11 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
   }
 
   // Units (other states' units in unexplored sectors are not drawn, F2.1-06).
-  const knows = knowsFn(state, opts.viewer);
+  // F5.1-01: one rule with the host projection: other states' units only in live sight (sim/sight).
+  const sight = frameSightFn(state, opts.viewer);
   for (const u of state.units) {
     const b = state.bodies.find((x) => x.id === u.bodyId)!;
-    if (u.owner !== opts.viewer && u.kind !== 'satellite' && !knows(b.id, sectorOf(u.angle, b.sectors.length))) continue;
+    if (!sight.unit(u)) continue;
     const vis = layout.get(b.id)!;
     const sr = vis.r * cam.zoom;
     if (sr < 12) continue;
@@ -264,6 +268,27 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
     }
     stats.unitsDrawn++;
   }
+  // F5.1-01: last-seen records of other states' units that are not in live sight: a hollow marker with the age.
+  const viewerSt = opts.viewer == null ? undefined : state.states.find((q) => q.id === opts.viewer);
+  if (viewerSt?.seen && layer !== 'orbit') {
+    for (const [id, rec] of Object.entries(viewerSt.seen)) {
+      const live = state.units.find((u) => u.id === Number(id));
+      if (live && sight.unit(live)) continue;
+      const b = state.bodies.find((x) => x.id === rec.bodyId);
+      const vis = b && layout.get(b.id);
+      if (!b || !vis || vis.r * cam.zoom < 12) continue;
+      const { x, y } = cam.worldToScreen(unitViewPosition(b, vis, { layer: rec.kind === 'satellite' ? 'orbit' : 'surface', angle: rec.angle, altitudeKm: 0, kind: rec.kind }, cam.zoom));
+      ctx.strokeStyle = (stateColor.get(rec.owner) ?? '#fff') + '99';
+      ctx.setLineDash([2, 3]);
+      ctx.beginPath();
+      ctx.arc(x, y, 6, 0, TAU);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(220,220,220,0.7)';
+      ctx.font = '9px system-ui';
+      ctx.fillText(`${Math.max(0, Math.floor((state.tick - rec.tick) / 60))} sa önce`, x + 8, y + 3);
+    }
+  }
 
   // Meteors.
   if (state.meteors.length) {
@@ -303,7 +328,48 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
     ctx.arc(sp.x, sp.y, 6 + 18 * (1 - k), 0, TAU);
     ctx.fill();
   }
+  // F5.1-01: when the viewer's home world is off screen, a small arrow on the screen edge points to it.
+  const me = opts.viewer == null ? undefined : state.states.find((q) => q.id === opts.viewer);
+  const homeId = (me && state.species[me.speciesIndex]?.homeBodyId) ?? state.homeBodyId;
+  const hv = homeId == null ? undefined : layout.get(homeId);
+  if (hv) {
+    const m = edgeMarker(cam.worldToScreen(hv), hv.r * cam.zoom, width, height, 26);
+    if (m) {
+      stats.homeMarker = 1;
+      ctx.save();
+      ctx.translate(m.x, m.y);
+      ctx.rotate(m.angle);
+      ctx.fillStyle = 'rgba(232,196,120,0.85)';
+      ctx.strokeStyle = 'rgba(20,14,6,0.8)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(9, 0);
+      ctx.lineTo(-6, -6);
+      ctx.lineTo(-3, 0);
+      ctx.lineTo(-6, 6);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.fill();
+      ctx.restore();
+    }
+  }
   return stats;
+}
+
+/**
+ * F5.1-01: position and direction of an edge arrow towards an off-screen
+ * point (null when the disc of radius `r` is at least partly on screen).
+ */
+export function edgeMarker(p: { x: number; y: number }, r: number, width: number, height: number, margin: number): { x: number; y: number; angle: number } | null {
+  if (p.x + r >= 0 && p.x - r <= width && p.y + r >= 0 && p.y - r <= height) return null;
+  const cx = width / 2;
+  const cy = height / 2;
+  const dx = p.x - cx;
+  const dy = p.y - cy;
+  const hw = Math.max(1, cx - margin);
+  const hh = Math.max(1, cy - margin);
+  const k = Math.min(hw / Math.max(1e-9, Math.abs(dx)), hh / Math.max(1e-9, Math.abs(dy)));
+  return { x: cx + dx * k, y: cy + dy * k, angle: Math.atan2(dy, dx) };
 }
 
 /**
@@ -489,6 +555,7 @@ function drawBody(
 
   if (r <= 10) return;
   const knows = knowsFn(state, opts.viewer);
+  const sightLive = frameSightFn(state, opts.viewer).live;
   // Unexplored sectors (F2.1-06): darkened rim band, no foreign ownership or buildings shown.
   // F5.0-02: the fog covers the whole relief band (up to the highest peak), dark enough that unknown
   // geology, coastlines and texture detail are not readable; only the coarse silhouette remains.
@@ -506,7 +573,7 @@ function drawBody(
   ctx.lineWidth = Math.min(7, Math.max(2, r * 0.04));
   for (let i = 0; i < n; i++) {
     const sec = b.sectors[i]!;
-    if (sec.owner === null || (sec.owner !== opts.viewer && !knows(b.id, i))) continue;
+    if (sec.owner === null || (sec.owner !== opts.viewer && !(knows(b.id, i) && sightLive(b.id, i)))) continue;
     ctx.strokeStyle = stateColor.get(sec.owner) ?? '#fff';
     ctx.beginPath();
     ctx.arc(x, y, r * maxTop + ctx.lineWidth / 2, (i / n + vis.rotation) * TAU, ((i + 1) / n + vis.rotation) * TAU);
@@ -546,7 +613,7 @@ function drawBody(
     for (const o of me?.life?.colonies.find((c) => c.bodyId === b.id)?.orders ?? []) if (o.layer === 'surface') orders.set(o.sector, [...(orders.get(o.sector) ?? []), o]);
     const myCol = me?.life?.colonies.find((c) => c.bodyId === b.id);
     const outage = r > 300 && myCol && me ? outageSectors(state, b, me.id, myCol) : NO_OUTAGE;
-    drawBuildings(ctx, b, x, y, r, vis.rotation, stats, (i) => b.sectors[i]!.owner === opts.viewer || knows(b.id, i), relief ? (i) => surfaceFactor(b, (i + 0.5) / n, 'top', reliefScale(r)) : () => 1, styleOf, orders, outage);
+    drawBuildings(ctx, b, x, y, r, vis.rotation, stats, (i) => b.sectors[i]!.owner === opts.viewer || (knows(b.id, i) && sightLive(b.id, i)), relief ? (i) => surfaceFactor(b, (i + 0.5) / n, 'top', reliefScale(r)) : () => 1, styleOf, orders, outage);
   }
   // Orbit ring for satellites (emphasised in the orbit view).
   if (r > 12) {
@@ -1300,7 +1367,7 @@ function drawBiota(
   if (r >= BIOTA_MIN_PX * 1.4) {
     for (let i = 0; i < n; i++) {
       const sec = b.sectors[i]!;
-      if (sec.owner === null || sec.population <= 0 || (sec.owner !== opts.viewer && !knows(b.id, i))) continue;
+      if (sec.owner === null || sec.population <= 0 || (sec.owner !== opts.viewer && !(knows(b.id, i) && frameSightFn(state, opts.viewer).live(b.id, i)))) continue;
       if (!visible(at((i + 0.5) / n, 'top'), arcPx)) continue;
       const look = biota.lookOf(designOf(state, sec.owner));
       const count = Math.min(3, 1 + Math.floor(Math.log10(1 + sec.population) / 2));

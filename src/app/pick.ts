@@ -1,11 +1,11 @@
 /** Screen-space picking of units, buildings, sectors and bodies (read-only). */
-import { sectorOf } from '../sim/coords';
 import { terrainAt } from '../sim/terrainQuery';
 import type { BuildingType, GameState, Id, WorkOrder } from '../sim/types';
 import type { Camera, Point } from './camera';
 import { unitViewPosition, type VisualBody } from './scale';
 import { knowsFn, layoutBuildings } from './render';
 import { skyFn } from '../sim/sky';
+import { frameSightFn } from '../sim/sight';
 import { PROFILE_MIN_PX, reliefScale, surfaceFactor } from './relief';
 
 export type PickResult =
@@ -27,14 +27,15 @@ export function pick(state: GameState, cam: Camera, layout: Map<Id, VisualBody>,
   const knows = knowsFn(state, viewer);
   // F5.0-07: hidden bodies cannot be picked; silhouettes and detected bodies only as a whole body.
   const sky = skyFn(state, viewer);
+  const sight = frameSightFn(state, viewer);
   // Units first (small targets), only when their body is drawn large enough.
   let bestUnit: { id: Id; d: number } | null = null;
   for (const u of state.units) {
     const b = state.bodies.find((x) => x.id === u.bodyId)!;
     const vis = layout.get(b.id)!;
     if (vis.r * cam.zoom < 12) continue;
-    if (u.owner !== viewer && sky(b) < 2) continue;
-    if (u.owner !== viewer && u.kind !== 'satellite' && !knows(b.id, sectorOf(u.angle, b.sectors.length))) continue;
+    // F5.1-01: the same rule as the renderer and the host projection (live sight, sim/sight).
+    if (!sight.unit(u)) continue;
     const sp = cam.worldToScreen(unitViewPosition(b, vis, u, cam.zoom));
     const d = Math.hypot(sp.x - at.x, sp.y - at.y);
     if (d <= 14 && (!bestUnit || d < bestUnit.d)) bestUnit = { id: u.id, d };
@@ -55,7 +56,7 @@ export function pick(state: GameState, cam: Camera, layout: Map<Id, VisualBody>,
     const ground = b.surfaceKind === 'rocky' && sr >= PROFILE_MIN_PX ? (i: number) => surfaceFactor(b, (i + 0.5) / n, 'top', reliefScale(sr)) : () => 1;
     const orders = new Map<number, WorkOrder[]>();
     for (const o of me?.life?.colonies.find((c) => c.bodyId === b.id)?.orders ?? []) if (o.layer === 'surface') orders.set(o.sector, [...(orders.get(o.sector) ?? []), o]);
-    const marks = layoutBuildings(b, sr, vis.rotation + cam.rot / TAU, (i) => b.sectors[i]!.owner === viewer || knows(b.id, i), ground, orders);
+    const marks = layoutBuildings(b, sr, vis.rotation + cam.rot / TAU, (i) => b.sectors[i]!.owner === viewer || (knows(b.id, i) && sight.live(b.id, i)), ground, orders);
     for (const m of marks) {
       const d = Math.hypot(at.x - (sp.x + m.x), at.y - (sp.y + m.y));
       if (d <= m.hit && (!bestB || d < bestB.d)) bestB = { res: { kind: 'building', bodyId: b.id, sector: m.sector, building: m.type, owner: b.sectors[m.sector]!.owner }, d };

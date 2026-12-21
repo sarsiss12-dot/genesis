@@ -2,6 +2,7 @@
  * Fixed-step simulation tick (F0-03). Pure function of (state, commands):
  * no wall clock, no ambient randomness, stable iteration order.
  */
+import { updateSeen } from './sight';
 import { applyCommand, validateCommand, type Envelope } from './commands';
 import type { TickEvent } from './events';
 import { processMeteors, spawnRandomMeteors } from './meteor';
@@ -41,5 +42,7 @@ export function step(state: GameState, commands: readonly Envelope[] = []): Tick
   const hour = updateLife(state, events);
   // F4.0-02..07: then the local economy of that hour (orders, grid, mining, recipes, zones).
   if (hour >= 0) updateEconomy(state, hour, events);
+  // F5.1-01: last-seen memory of other states' units, from live sight only.
+  if (hour >= 0) updateSeen(state);
   return events;
 }

@@ -128,6 +128,14 @@ export function validateState(s: unknown): string[] {
           if (!b || b.kind === 'star' || !isObj(v) || ![0, 1, 2, 3].includes(v.level as number) || !isInt(v.progress)) e.push(`state ${x.id}: bad sky entry for body ${k}`);
         }
     }
+    // F5.1-01: last-seen records (species worlds only; at most 64; tick never in the future).
+    if (x.seen !== undefined) {
+      if (!isObj(x.seen) || x.known === null || Object.keys(x.seen).length > 64) e.push(`state ${x.id}: seen must be a small object, only with a knowledge map`);
+      else
+        for (const [k, v] of Object.entries(x.seen)) {
+          if (!isObj(v) || !stateIds.has(v.owner as number) || v.owner === x.id || !bodyIds.has(v.bodyId as number) || !['ground', 'aircraft', 'satellite', 'scout'].includes(v.kind as string) || typeof v.angle !== 'number' || !(v.angle >= 0 && v.angle < 1) || !isInt(v.tick) || (v.tick as number) > st.tick) e.push(`state ${x.id}: bad seen record ${k}`);
+        }
+    }
   }
   for (const u of st.units) {
     if (!stateIds.has(u.owner)) e.push(`unit ${u.id}: unknown owner`);

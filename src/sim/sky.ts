@@ -12,7 +12,8 @@
  *   4 known      — the star, explored bodies, and every body in classic
  *                  worlds / older saves (`sky` absent).
  * Observation is an analytic model (DEC-0035): integer costs from the
- * distance/radius ratio, a solar glare cone, no ray casting.
+ * distance/radius ratio, a solar glare cone and (F5.1-01) occlusion by any
+ * body disc crossing the line of sight; no ray casting.
  */
 import { atan2Turns, wrapTurns } from './dmath';
 import { bodyPositions, rotationAt, timeAt } from './orbit';
@@ -64,7 +65,7 @@ interface Sight {
   /** World angle (turns) from the target towards the observer. */
   back: number;
 }
-function sightOf(pos: Map<Id, { x: number; y: number }>, from: Body, to: Body, star: Body | undefined): Sight {
+export function sightOf(pos: Map<Id, { x: number; y: number }>, from: Body, to: Body, star: Body | undefined, blockers?: readonly Body[]): Sight {
   const a = pos.get(from.id)!;
   const b = pos.get(to.id)!;
   const dx = b.x - a.x;
@@ -78,6 +79,22 @@ function sightOf(pos: Map<Id, { x: number; y: number }>, from: Body, to: Body, s
     const sd = Math.sqrt(sx * sx + sy * sy);
     // Lost in the star's glare (and the star itself blocks a body right behind it).
     if (sd > 0 && (dx * sx + dy * sy) / (dist * sd) > GLARE_COS) visible = false;
+  }
+  // F5.1-01: analytic occlusion: another body whose disc crosses the line of sight hides the target.
+  if (visible && blockers) {
+    for (const c of blockers) {
+      if (c.id === from.id || c.id === to.id) continue;
+      const p = pos.get(c.id)!;
+      const px = p.x - a.x;
+      const py = p.y - a.y;
+      const along = (px * dx + py * dy) / dist;
+      if (along <= 0 || along >= dist) continue;
+      const perp = Math.abs(px * dy - py * dx) / dist;
+      if (perp < c.radiusKm) {
+        visible = false;
+        break;
+      }
+    }
   }
   return { dist, visible, back: atan2Turns(-dy, -dx) };
 }
@@ -100,7 +117,7 @@ export function observeHour(state: GameState, st: PoliticalState, milli: number,
   for (const b of state.bodies) {
     if (b.id === home.id || b.kind === 'star') continue;
     const lv = skyLevel(st, b);
-    const sight = sightOf(pos, home, b, star);
+    const sight = sightOf(pos, home, b, star, state.bodies);
     if (lv === 3 && sight.visible) mapFacing(st, b, sight.back, state.tick);
     if (lv >= cap || !sight.visible) continue;
     const e = st.sky[String(b.id)] ?? { level: 0, progress: 0 };

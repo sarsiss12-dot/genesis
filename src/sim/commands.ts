@@ -11,8 +11,11 @@ import { buildPreview, surveyTicks, cancelOrder, canonicalMats, demolishPreview,
 import { isOcean, sectorOf } from './coords';
 import { wrapTurns } from './dmath';
 import { findBody } from './orbit';
+import { skyLevel } from './sky';
+import { sightFn } from './sight';
+import { mapsFn } from './knowledge';
 import { nearestUnknown, retargetExplorer } from './explore';
-import { BUILDING_TYPES, HARVEST_MODES, JOBS, LABOR_MODES, MATERIALS, POWER_USES, RESOURCES, ZONE_AUTO, ZONE_KINDS, type BuildingMap, type BuildingType, type Controller, type GameState, type Material, type PowerUse, type ZoneAuto, type ZoneKind, type HarvestMode, type ResearchFocus, type Id, type Job, type JobMap, type LaborMode, type Resource, type ResourceMap } from './types';
+import { BUILDING_TYPES, HARVEST_MODES, JOBS, LABOR_MODES, MATERIALS, POWER_USES, RESOURCES, ZONE_AUTO, ZONE_KINDS, type BuildingMap, type BuildingType, type Controller, type GameState, type Material, type PowerUse, type ZoneAuto, type ZoneKind, type HarvestMode, type ResearchFocus, type Id, type Job, type JobMap, type LaborMode, type Resource, type ResourceMap, type Unit } from './types';
 import { colonyFlows, colonyOf } from './life';
 import { FLUID_SPEC, type Fluid } from './fluids';
 import { floraCap } from './biosphere';
@@ -224,29 +227,41 @@ function stateExists(state: GameState, id: Id): boolean {
 }
 
 /** Full validation against the current state, including authorisation. */
+/** F5.1-01: a foreign unit the issuer cannot see answers exactly like a missing one. */
+function foreignUnit(state: GameState, issuer: Id, u: Unit): string {
+  return sightFn(state, issuer).unit(u) ? `unit ${u.id} is not owned by state ${issuer}` : `unit ${u.id} does not exist`;
+}
+
 export function validateCommand(state: GameState, env: Envelope): Validation {
   const shape = validateShape(env);
   if (!shape.ok) return shape;
   const { issuer, cmd } = env;
   if (issuer !== 'host' && !stateExists(state, issuer)) return fail(`unknown issuer state ${issuer}`);
+  // F5.1-01: a body the issuer has not explored answers exactly like a missing one (no existence leak).
+  if (issuer !== 'host' && 'bodyId' in cmd && typeof cmd.bodyId === 'number') {
+    const st = state.states.find((x) => x.id === issuer)!;
+    const b = findBody(state, cmd.bodyId);
+    if (!b || (st.sky && skyLevel(st, b) < 4)) return fail(`body ${cmd.bodyId} does not exist`);
+  }
   switch (cmd.type) {
     case 'moveUnit': {
       const u = state.units.find((x) => x.id === cmd.unitId);
       if (!u) return fail(`unit ${cmd.unitId} does not exist`);
-      if (issuer !== 'host' && u.owner !== issuer) return fail(`unit ${u.id} is not owned by state ${issuer}`);
+      if (issuer !== 'host' && u.owner !== issuer) return fail(foreignUnit(state, issuer, u));
       if (u.kind === 'satellite') return fail('satellites follow their orbit; orbital transfers are not available in F0 (F5-07)');
       if (u.kind === 'ground' || u.kind === 'scout') {
         const body = findBody(state, u.bodyId)!;
         const target = body.sectors[sectorOf(cmd.targetAngle, body.sectors.length)]!;
         const why = blockedReason(designOf(state, u.owner), body, target);
-        if (why) return fail(`hedef ${blockedText(why)}`);
+        // F5.1-01: the terrain of an unmapped target is not named (it would leak geography).
+        if (why) return fail(issuer === 'host' || mapsFn(state, issuer)(body.id, target.index) ? `hedef ${blockedText(why)}` : 'hedef bilinmeyen bölgede ve bu birim oraya ulaşamıyor');
       }
       return ok;
     }
     case 'explore': {
       const u = state.units.find((x) => x.id === cmd.unitId);
       if (!u) return fail(`unit ${cmd.unitId} does not exist`);
-      if (issuer !== 'host' && u.owner !== issuer) return fail(`unit ${u.id} is not owned by state ${issuer}`);
+      if (issuer !== 'host' && u.owner !== issuer) return fail(foreignUnit(state, issuer, u));
       if (u.kind !== 'ground' && u.kind !== 'scout') return fail('yalnızca yüzey birimleri keşfe çıkabilir');
       if (!state.states.find((s) => s.id === u.owner)!.known) return fail('bu dünyada keşif sisi yok: her yer zaten biliniyor');
       const t = nearestUnknown(state, u);
@@ -393,7 +408,7 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
     case 'survey': {
       const u = state.units.find((x) => x.id === cmd.unitId);
       if (!u) return fail(`unit ${cmd.unitId} does not exist`);
-      if (issuer !== 'host' && u.owner !== issuer) return fail(`unit ${u.id} is not owned by state ${issuer}`);
+      if (issuer !== 'host' && u.owner !== issuer) return fail(foreignUnit(state, issuer, u));
       if (u.kind !== 'scout') return fail('yalnızca keşif birimi numune alıp analiz edebilir');
       const st = state.states.find((s) => s.id === u.owner)!;
       if (!st.assayed) return fail('bu dünyada damar analizi yok (klasik kip)');

@@ -156,6 +156,11 @@ export interface PoliticalState {
    */
   sky?: Record<string, SkyEntry>;
   /**
+   * F5.1-01: last-seen records of other states' units, by unit id (see
+   * sim/sight.ts); absent = none. Only updated while the unit is in live sight.
+   */
+  seen?: Record<string, SeenUnit>;
+  /**
    * Who commands the state (F4.0-01, KI-0026): a human client or the AI. The
    * host changes it (setController); a species designed for an AI may be
    * played by a human and vice versa. Independent of the species' origin.
@@ -164,6 +169,15 @@ export interface PoliticalState {
 }
 
 export type Controller = 'human' | 'ai';
+
+/** F5.1-01: where another state's unit was last seen (tick of the sighting). */
+export interface SeenUnit {
+  owner: Id;
+  kind: UnitKind;
+  bodyId: Id;
+  angle: Turns;
+  tick: number;
+}
 
 /** The three shared science pools (F5.0-04). Integer points. */
 export const SCIENCE_POOLS = ['bio', 'tech', 'space'] as const;

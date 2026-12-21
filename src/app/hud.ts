@@ -12,6 +12,7 @@ import { colonyOf } from '../sim/life';
 import { BUILDING_TYPES, type Id } from '../sim/types';
 import { blockedText } from '../sim/speciesRules';
 import { BUILDING_STYLE, knowsFn } from './render';
+import { frameSightFn } from '../sim/sight';
 import type { Game } from './game';
 import { summary, type ResKind, type ResSummary, type Scope } from './hudData';
 import { icon, type IconName } from './icons';
@@ -688,7 +689,7 @@ export class Hud {
       head.prepend(el('strong', undefined, `${body.name} · s${sec.index}`));
       const owner = s.states.find((x) => x.id === sec.owner);
       const known = knowsFn(s, g.player)(body.id, sec.index);
-      line(sec.owner === g.player ? 'Sizin sektörünüz' : !known ? 'Keşfedilmemiş' : owner ? owner.name : 'Sahipsiz');
+      line(sec.owner === g.player ? 'Sizin sektörünüz' : !known ? 'Keşfedilmemiş' : !frameSightFn(s, g.player).live(body.id, sec.index) ? 'Görüş dışı (harita)' : owner ? owner.name : 'Sahipsiz');
       if (sec.owner === g.player) {
         const blds = BUILDING_TYPES.filter((t) => sec.buildings[t]).map((t) => `${BUILDING_STYLE[t].label} ×${sec.buildings[t]}`);
         line(blds.length ? blds.slice(0, 3).join(' · ') + (blds.length > 3 ? ` +${blds.length - 3}` : '') : 'Yapı yok');

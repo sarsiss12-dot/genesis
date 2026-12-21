@@ -17,13 +17,17 @@ import type { Body, GameState, Id, PoliticalState, Sector, SpeciesRecord } from 
  * 9 since F5.0: schema-9 state (research; other states' research hidden), one
  * knowledge contract for deposits (unanalysed deposits unknown, analysed ones
  * an estimate, exact only with measuring research).
+ * 10 since F5.1/F6.0: explicit allowlist view (DEC-0037): bodies the viewer
+ * has not explored are not in `bodies` but in `sky` with level-limited fields
+ * (hidden bodies absent); other states' occupants only in live sight; land
+ * elevation of unmapped sectors unknown; schema-10 state.
  */
-export const PROTOCOL_VERSION = 9;
+export const PROTOCOL_VERSION = 10;
 
 export type Role = 'admin' | 'player';
 
 /** A political state as seen by a viewer: other states' stocks are hidden. */
-export type StateView = Omit<PoliticalState, 'stock' | 'life' | 'known' | 'assayed' | 'research'> & { stock: PoliticalState['stock'] | null; life: PoliticalState['life'] | null; known: PoliticalState['known'] | null; assayed: PoliticalState['assayed'] | null; research: PoliticalState['research'] | null };
+export type StateView = Omit<PoliticalState, 'stock' | 'life' | 'known' | 'assayed' | 'research' | 'mapped' | 'sky' | 'seen'> & Partial<Pick<PoliticalState, 'mapped' | 'sky' | 'seen'>> & { stock: PoliticalState['stock'] | null; life: PoliticalState['life'] | null; known: PoliticalState['known'] | null; assayed: PoliticalState['assayed'] | null; research: PoliticalState['research'] | null };
 
 /**
  * Sector fields only the sector's owner may see (F1.0-03 knowledge boundary):
@@ -37,12 +41,44 @@ export type HiddenSectorField = (typeof HIDDEN_SECTOR_FIELDS)[number];
  * Fields of a sector the viewer has not explored (F2.1-06, only for states
  * with a knowledge map): its resources, flora, occupants and buildings are
  * unknown (null; fauna and soil since F3.0); the depth of an unexplored seabed is unknown too
- * (elevationM null); land elevation stays visible from orbit.
+ * (elevationM null). F5.1-01: land elevation is known only where the sector is
+ * explored or mapped (start map, tracked-body mapping); otherwise null too.
+ * Other states' owner/population/buildings/damage are visible only in live
+ * sight (sim/sight.ts), even in explored sectors.
  */
 export const FOG_SECTOR_FIELDS = ['surface', 'flora', 'fauna', 'soil', 'owner', 'population', 'buildings', 'damage'] as const;
 export type FogSectorField = (typeof FOG_SECTOR_FIELDS)[number];
 export type SectorView = Omit<Sector, HiddenSectorField | FogSectorField | 'elevationM'> & { [K in HiddenSectorField | FogSectorField]: Sector[K] | null } & { elevationM: number | null; known: boolean };
 export type BodyView = Omit<Body, 'sectors'> & { sectors: SectorView[] };
+
+/**
+ * F5.1-01: a body the viewer has not explored, as an explicit allowlist (no
+ * spread of the authoritative body). Level 0 bodies are not sent at all.
+ *   1 silhouette: rough position and size only (kind and name unknown).
+ *   2 detected:   + name, kind, rough atmosphere class; position and size
+ *                 two significant digits; parent body; no orbit elements.
+ *   3 tracked:    + measured orbit, rotation, spin, exact radius, sector count
+ *                 and the geography of mapped sectors (land/liquid, land
+ *                 elevation); never deposits, life or colonies.
+ */
+export interface SkyBodyView {
+  id: Id;
+  level: 1 | 2 | 3;
+  kind: Body['kind'] | null;
+  name: string | null;
+  /** Position (km) at the snapshot tick, rounded (2 significant digits below level 3). */
+  x: number;
+  y: number;
+  radiusKm: number;
+  parentId: Id | null;
+  atmosphere: string | null;
+  orbit: Body['orbit'];
+  rotationPeriodS: number | null;
+  rotation0: number | null;
+  spin: Body['spin'] | null;
+  sectorCount: number | null;
+  mapped: { index: number; liquid: boolean; elevationM: number | null }[];
+}
 
 /** What a client may know. The RNG state is never sent (it would reveal future events). */
 /**
@@ -51,7 +87,7 @@ export type BodyView = Omit<Body, 'sectors'> & { sectors: SectorView[] };
  * viewer has no presence. Physical climate data stays visible (KI-0016: no
  * astronomy fog yet).
  */
-export type ViewState = Omit<GameState, 'states' | 'rng' | 'bodies' | 'species'> & { bodies: BodyView[]; states: StateView[]; species: (SpeciesRecord | null)[]; viewer: Id };
+export type ViewState = Omit<GameState, 'states' | 'rng' | 'bodies' | 'species'> & { bodies: BodyView[]; sky: SkyBodyView[]; states: StateView[]; species: (SpeciesRecord | null)[]; viewer: Id };
 
 export interface Snapshot {
   tick: number;
