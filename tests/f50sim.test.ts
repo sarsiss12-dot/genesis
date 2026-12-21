@@ -247,3 +247,100 @@ describe('F5.0-06 auto exploration with survey', () => {
     expect(scout!.explore).toBeFalsy();
   });
 });
+
+// ------------------------------------------------------------------ F5.0-07 celestial discovery
+import { observationMilli, observeHour, skyLevel } from '../src/sim/sky';
+import { projectState } from '../src/net/view';
+import { createSave, loadSave } from '../src/persist/save';
+import { labInput } from '../src/sim/economy';
+
+describe('F5.0-07 celestial discovery', () => {
+  it('start: star and home known, home moons are silhouettes, everything else hidden and stripped from the view', () => {
+    const s = game(sp(), 50000);
+    const st = me(s.state);
+    const home = homeOf(s.state);
+    expect(st.sky).toBeDefined();
+    for (const b of s.state.bodies) {
+      const lv = skyLevel(st, b);
+      if (b.kind === 'star' || b.id === home.id) expect(lv).toBe(4);
+      else if (b.orbit?.parentId === home.id && b.kind !== 'asteroid') expect(lv).toBe(1);
+      else expect(lv, b.name).toBe(0);
+    }
+    const v = projectState(s.state, st.id);
+    const hidden = s.state.bodies.filter((b) => skyLevel(st, b) < 2);
+    expect(hidden.length).toBeGreaterThan(0);
+    for (const b of hidden) {
+      const vb = v.bodies.find((x) => x.id === b.id)!;
+      expect(vb.name).toBe('');
+      expect(vb.climate).toBeNull();
+      expect(vb.sectors.every((x) => x.elevationM === null && x.owner === null && x.surface === null)).toBe(true);
+    }
+    // Other states' sky stays private.
+    for (const o of v.states) if (o.id !== st.id) expect('sky' in o).toBe(false);
+    // Classic worlds and older saves (no sky): everything known.
+    expect(skyLevel({ known: null }, s.state.bodies[1]!)).toBe(4);
+  });
+
+  it('observatory hours detect a body, C_CELESTIAL tracks it and maps its facing side; deterministic and saved', () => {
+    const play = () => {
+      const s = game(sp(), 50000);
+      const st = me(s.state);
+      const ev: TickEvent[] = [];
+      const seen: number[] = [];
+      for (let h = 0; h < 400 && seen.length < 2; h++) {
+        s.state.tick += 60;
+        const id = observeHour(s.state, st, 2000, ev);
+        if (id !== null && !seen.includes(id)) seen.push(id);
+      }
+      return { s, st, ev };
+    };
+    const a = play();
+    const det = a.ev.filter((e) => e.type === 'bodyDetected');
+    expect(det.length).toBeGreaterThan(0);
+    expect(Object.values(a.st.sky!).some((e) => e.level >= 2)).toBe(true);
+    // Without C_CELESTIAL nothing goes past "detected".
+    expect(Object.values(a.st.sky!).every((e) => e.level <= 2)).toBe(true);
+    expect(JSON.stringify(play().st.sky)).toBe(JSON.stringify(a.st.sky));
+    // Tracking: the orbit gets measured, and the facing hemisphere becomes mapped geography.
+    a.st.research!.done = [...a.st.research!.done, 'C_OBSERVATION', 'C_CELESTIAL'].sort();
+    const ev: TickEvent[] = [];
+    for (let h = 0; h < 600 && !ev.some((e) => e.type === 'bodyDetected' && e.level === 3); h++) {
+      a.s.state.tick += 60;
+      observeHour(a.s.state, a.st, 2000, ev);
+    }
+    const tracked = ev.find((e) => e.type === 'bodyDetected' && e.level === 3);
+    expect(tracked).toBeDefined();
+    const tb = tracked!.type === 'bodyDetected' ? tracked!.bodyId : -1;
+    a.s.state.tick += 60;
+    observeHour(a.s.state, a.st, 2000, ev);
+    const mapped = a.st.mapped?.[String(tb)] ?? [];
+    const body = a.s.state.bodies.find((b) => b.id === tb)!;
+    expect(mapped.length).toBeGreaterThan(0);
+    expect(mapped.length).toBeLessThan(body.sectors.length);
+    // Mapped is geography only: still not explored, deposits unknown.
+    const v = projectState(a.s.state, a.st.id);
+    expect(v.bodies.find((b) => b.id === tb)!.sectors.every((x) => x.surface === null && x.owner === null)).toBe(true);
+    // Save/load keeps the sky (the test moved the clock by hand: realign the life hour).
+    a.s.state.lifeNext = a.s.state.tick;
+    const back = loadSave(createSave(a.s.state, [])).state;
+    expect(back.states[0]!.sky).toEqual(a.st.sky);
+  });
+
+  it('a real observatory delivers observation hours only when staffed and powered', () => {
+    const s = game(sp(), 50000);
+    const st = me(s.state);
+    const col = myCol(s.state);
+    const body = homeOf(s.state);
+    const sec = owned(s.state).find((x) => x.population > 0)!;
+    sec.buildings.observatory = 1;
+    run(s, 2 * 60);
+    const f = colonyFlows(s.state, st, col);
+    const g = gridHour(s.state, body, st, col, s.state.tick, false, f.staffing.industry);
+    const inp = labInput(body, st, col, g, f);
+    const obs = inp.labs.find((l) => l.building === 'observatory')!;
+    expect(obs).toBeDefined();
+    expect(observationMilli(inp)).toBe(Math.floor((obs.count * inp.staffing * obs.power * obs.condition) / 1_000_000));
+    expect(observationMilli({ ...inp, staffing: 0 })).toBe(0);
+    expect(observationMilli({ ...inp, labs: inp.labs.map((l) => ({ ...l, power: 0 })) })).toBe(0);
+  });
+});

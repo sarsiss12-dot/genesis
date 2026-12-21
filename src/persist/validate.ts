@@ -120,6 +120,14 @@ export function validateState(s: unknown): string[] {
     if ((x.life === null) !== (x.assayed === null)) e.push(`state ${x.id}: assayed must exist exactly in species worlds`);
     if ((x.life === null) !== (x.research === null)) e.push(`state ${x.id}: research must exist exactly in species worlds`);
     if (x.research) validateResearch(x.research, `state ${x.id} research`, st.bodies, e);
+    if (x.sky !== undefined) {
+      if (!isObj(x.sky) || x.life === null) e.push(`state ${x.id}: sky must be an object, only in species worlds`);
+      else
+        for (const [k, v] of Object.entries(x.sky)) {
+          const b = st.bodies.find((y) => String(y.id) === k);
+          if (!b || b.kind === 'star' || !isObj(v) || ![0, 1, 2, 3].includes(v.level as number) || !isInt(v.progress)) e.push(`state ${x.id}: bad sky entry for body ${k}`);
+        }
+    }
   }
   for (const u of st.units) {
     if (!stateIds.has(u.owner)) e.push(`unit ${u.id}: unknown owner`);

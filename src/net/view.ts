@@ -5,6 +5,18 @@ import { depositKnowledge, projectedDeposits } from '../sim/knowledge';
 import { FOG_SECTOR_FIELDS, HIDDEN_SECTOR_FIELDS, type SectorView, type ViewState } from './protocol';
 import { isKnown } from '../sim/explore';
 import { sectorOf } from '../sim/coords';
+import { skyLevel } from '../sim/sky';
+
+function skyStub(b: GameState['bodies'][number]): ViewState['bodies'][number] {
+  return {
+    ...b,
+    name: '',
+    climate: null,
+    atmosphereKm: 0,
+    craters: [],
+    sectors: b.sectors.map((s) => ({ ...fogSector(hideSector({ ...s, known: true } as SectorView), b.seaLevelM), elevationM: null }) as unknown as SectorView),
+  } as ViewState['bodies'][number];
+}
 
 function hideSector(s: SectorView): SectorView {
   for (const k of HIDDEN_SECTOR_FIELDS) (s as Record<string, unknown>)[k] = null;
@@ -24,18 +36,24 @@ export function projectState(state: GameState, viewer: Id): ViewState {
   const mine = me?.speciesIndex ?? -1;
   const ownHome = species[mine]?.homeBodyId ?? -1;
   // F2.1-06: on bodies the viewer explores, unexplored sectors are fogged and other states' units there are hidden.
-  const fogged = (bodyId: Id) => !!me?.known && String(bodyId) in me.known;
+  // F5.0-07: with celestial knowledge (new games) every body is fogged outside explored sectors.
+  const fogged = (bodyId: Id) => !!me?.known && (!!me.sky || String(bodyId) in me.known);
   const visible = (bodyId: Id, sector: number) => !me || isKnown(me, bodyId, sector) || !fogged(bodyId);
   return {
     ...rest,
     viewer,
     units: units.filter((u) => {
-      if (u.owner === viewer || u.kind === 'satellite') return true;
+      if (u.owner === viewer) return true;
       const b = bodies.find((x) => x.id === u.bodyId)!;
+      if (u.kind === 'satellite') return skyLevel(me, b) >= 2;
       return visible(b.id, sectorOf(u.angle, b.sectors.length));
     }),
     species: species.map((sp, i) => (i === mine ? sp : null)),
     bodies: bodies.map((b) => {
+      // F5.0-07: a body the viewer has not detected carries nothing but its id, kind and orbit slot;
+      // a silhouette adds only its rough size. No name, climate, terrain, owners or deposits.
+      const lv = skyLevel(me, b);
+      if (lv < 2) return skyStub(b);
       const present = b.id === ownHome || b.sectors.some((s) => s.owner === viewer);
       const climate = b.climate && !present ? { ...b.climate, life: null } : b.climate;
       return {
@@ -68,7 +86,8 @@ export function publicPart(view: ViewState): Omit<ViewState, 'viewer'> {
   return {
     ...rest,
     units: [],
-    bodies: rest.bodies.map((b) => ({ ...b, climate: b.climate && { ...b.climate, life: null }, sectors: b.sectors.map((s) => fogSector(hideSector(s), b.seaLevelM)) })),
+    // F5.0-07: names, climate and terrain depend on the viewer's celestial knowledge; only the stub is common.
+    bodies: rest.bodies.map((b) => (b.kind === 'star' ? b : skyStub(b as GameState['bodies'][number]))),
     states: rest.states.map((s) => hideState(s)),
     species: rest.species.map(() => null),
   };
@@ -79,7 +98,7 @@ export function viewHash(view: ViewState): string {
 }
 
 /** Another state's private knowledge and economy are hidden (F5.0: research and the start map too). */
-function hideState<T extends { mapped?: unknown }>(s: T): Omit<T, 'mapped'> & { stock: null; life: null; known: null; assayed: null; research: null } {
-  const { mapped: _mapped, ...rest } = s;
+function hideState<T extends { mapped?: unknown; sky?: unknown }>(s: T): Omit<T, 'mapped' | 'sky'> & { stock: null; life: null; known: null; assayed: null; research: null } {
+  const { mapped: _mapped, sky: _sky, ...rest } = s;
   return { ...rest, stock: null, life: null, known: null, assayed: null, research: null };
 }

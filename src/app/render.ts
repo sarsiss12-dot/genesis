@@ -4,6 +4,7 @@
  */
 import { knowsFn as simKnowsFn, mapsFn } from '../sim/knowledge';
 import { bodyPositions } from '../sim/orbit';
+import { skyFn } from '../sim/sky';
 import type { ArchStyle, Body, BuildingType, Colony, GameState, Id, WorkOrder } from '../sim/types';
 import { drawArchBuildingCached, drawOutage, drawWorkOrder, formSize } from './architectureArt';
 import { gridTopology } from '../sim/economy';
@@ -161,11 +162,13 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
 
   const stateColor = new Map(state.states.map((s) => [s.id, s.color]));
   const stars = state.bodies.filter((b) => b.kind === 'star');
+  // F5.0-07: what the viewer knows of each body (hidden, silhouette, detected, tracked, known).
+  const sky = skyFn(state, opts.viewer);
 
-  // Orbit lines.
+  // Orbit lines (only measured orbits are drawn).
   ctx.lineWidth = 1;
   for (const b of state.bodies) {
-    if (!b.orbit || b.kind === 'star') continue;
+    if (!b.orbit || b.kind === 'star' || sky(b) < 3) continue;
     const parent = b.orbit.parentId === null ? { x: 0, y: 0, r: 0 } : layout.get(b.orbit.parentId)!;
     const dist = b.orbit.parentId === null ? systemDistance(b.orbit.radiusKm) : Math.hypot(layout.get(b.id)!.x - parent.x, layout.get(b.id)!.y - parent.y);
     const sp = cam.worldToScreen(parent);
@@ -183,9 +186,15 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
     const sr = vis.r * cam.zoom;
     const margin = sr * 2.2 + 40;
     if (sp.x < -margin || sp.y < -margin || sp.x > width + margin || sp.y > height + margin) continue;
+    const lv = sky(b);
+    if (lv === 0) continue;
     stats.bodiesDrawn++;
     if (b.kind === 'star') {
       drawStar(ctx, sp.x, sp.y, sr);
+      continue;
+    }
+    if (lv < 3) {
+      drawSilhouette(ctx, sp.x, sp.y, sr, lv === 2 ? b.name : null);
       continue;
     }
     const l0 = nearestStarDir(vis, stars.map((s) => layout.get(s.id)!));
@@ -295,6 +304,29 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
     ctx.fill();
   }
   return stats;
+}
+
+/**
+ * F5.0-07: an undetected-surface body. A dark disc with a faint rim (unlike a
+ * night side, which keeps its terrain colours and terminator); a detected
+ * body adds its name. No terrain, colonies or atmosphere colour.
+ */
+function drawSilhouette(ctx: CanvasRenderingContext2D, x: number, y: number, sr: number, name: string | null): void {
+  const r = Math.max(3, sr);
+  ctx.fillStyle = '#07080c';
+  ctx.strokeStyle = name ? 'rgba(170,190,220,0.55)' : 'rgba(120,130,150,0.35)';
+  ctx.lineWidth = 1.2;
+  ctx.setLineDash(name ? [] : [3, 4]);
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, TAU);
+  ctx.fill();
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(190,200,220,0.75)';
+  ctx.font = '11px system-ui';
+  ctx.textAlign = 'center';
+  ctx.fillText(name ?? '?', x, y - r - 6);
+  ctx.textAlign = 'start';
 }
 
 export function nearestStarDir(vis: VisualBody, stars: VisualBody[]): { x: number; y: number } {

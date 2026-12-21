@@ -27,6 +27,7 @@ import {
 } from '../sim/research';
 import { SCIENCE_POOLS, type GameState, type Id, type PoliticalState } from '../sim/types';
 import type { Envelope } from '../sim/commands';
+import { SKY_LABEL, skyFn } from '../sim/sky';
 
 export const STATUS_LABEL: Record<TechStatus, string> = { done: 'Biliniyor', active: 'Araştırılıyor', paused: 'Duraklatıldı', queued: 'Kuyrukta', available: 'Açılabilir', locked: 'Kilitli', future: 'Gelecek paket' };
 const STATUS_MARK: Record<TechStatus, string> = { done: '✓', active: '▶', paused: '❚❚', queued: '…', available: '○', locked: '🔒', future: '◇' };
@@ -144,6 +145,23 @@ export function renderResearch(panel: HTMLElement, state: GameState, viewer: Id,
     name.classList.add('rp-name');
     name.setAttribute('aria-expanded', String(ui.open === t.id));
     if (ui.open === t.id) techDetail(row, t, s, rs, rate, cmd, btn);
+  }
+  // F5.0-07: sky knowledge (tree C): what the observatories found, and what they are doing.
+  if (ui.tree === 'C' && st.sky) {
+    const sky = panel.appendChild(el('div', 'ep-pane rp-sky'));
+    sky.dataset.role = 'sky';
+    sky.appendChild(el('h4', undefined, 'Gökyüzü'));
+    const lvOf = skyFn(state, viewer);
+    const seen = state.bodies.filter((b) => b.kind !== 'star' && lvOf(b) >= 1 && lvOf(b) <= 3);
+    for (const b of seen) {
+      const lv = lvOf(b);
+      const e = st.sky[String(b.id)];
+      const prog = e && e.progress > 0 ? ` · gözlem ${Math.floor(e.progress / 1000)} sa` : '';
+      sky.appendChild(el('p', undefined, `${lv === 1 ? 'Bilinmeyen uydu' : b.name}: ${SKY_LABEL[lv]}${prog}`)).dataset.body = String(b.id);
+    }
+    const scanning = Object.entries(st.sky).some(([k, e]) => e.level === 0 && e.progress > 0 && state.bodies.some((b) => String(b.id) === k));
+    if (scanning) sky.appendChild(el('p', 'hint', 'Gök taraması sürüyor: yeni bir sinyal izleniyor.'));
+    sky.appendChild(el('p', 'hint', rs.done.includes('C_OBSERVATION') ? 'Personelli ve enerjili gözlemevleri her saat gökyüzünü tarar; en kolay hedef önce. Yörünge ölçümü ve görünen yüzün haritası için Göksel ölçüm gerekir.' : 'Gözlem araştırması gözlemevini açar; gözlemevi gökcisimlerini tespit eder.'));
   }
 }
 

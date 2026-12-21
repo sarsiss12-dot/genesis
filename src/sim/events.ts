@@ -16,5 +16,6 @@ export type TickEvent =
   | { type: 'orderDone'; stateId: Id; bodyId: Id; orderId: Id; kind: 'build' | 'excavate' | 'demolish'; building: BuildingType | null; sector: number }
   | { type: 'powerWarning'; stateId: Id; bodyId: Id; on: boolean; deficitKw: number; unconnected: number; sectors: number[] }
   | { type: 'researchDone'; stateId: Id; tech: string }
+  | { type: 'bodyDetected'; stateId: Id; bodyId: Id; level: 1 | 2 | 3 }
   | { type: 'researchReward'; stateId: Id; bodyId: Id; sector: number; pool: SciencePool; amount: number; anomaly: boolean }
   | { type: 'impact'; meteorId: Id; bodyId: Id; sector: number; kind: 'impact' | 'airburst' | 'absorbed' | 'star' };

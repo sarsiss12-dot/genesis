@@ -40,6 +40,7 @@ import { generateName } from './names';
 import { nextFloat } from './rng';
 import { UNDERGROUND_BUILDINGS } from './constants';
 import type { TickEvent } from './events';
+import { observationMilli, observeHour } from './sky';
 import { LAB_ORDER, buildingLock, canCrossBuild, canExcavate, canMineRare, claimSite, labOutput, LAB_TYPES, LAB_RATE, recipeLock, researchHour, techRate, type LabInput } from './research';
 import {
   BUILDING_TYPES,
@@ -1392,16 +1393,21 @@ export function updateEconomy(state: GameState, hour: number, events: TickEvent[
   finishSurveys(state, hour, events);
   for (const st of state.states) {
     if (!st.life) continue;
+    let observe = 0;
     for (const col of st.life.colonies) {
       const f = colonyFlows(state, st, col, hour);
       progressOrders(state, st, col, f, events);
       const plan = planHour(state, st, col, f, hour, true);
       applyPlan(state, st, col, f, plan);
-      researchHour(st, labOutput(st, labInput(body0(state, col), st, col, plan.grid, f)), events);
+      const labs = labInput(body0(state, col), st, col, plan.grid, f);
+      researchHour(st, labOutput(st, labs), events);
+      observe += observationMilli(labs);
       powerAlert(st, col, plan.grid, events, state.tick);
       if (hour % ZONE_PERIOD_TICKS === 0 && col.zones.length) zoneAutomation(state, st, col, f, events);
       if (hour % 1440 === 0) for (const z of col.zones) z.spent = 0;
     }
+    // F5.0-07: operating observatories scan the sky (detection, orbit tracking, facing-side mapping).
+    if (st.sky && observe > 0) observeHour(state, st, observe, events);
   }
 }
 

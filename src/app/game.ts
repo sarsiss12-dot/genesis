@@ -2,7 +2,8 @@
  * Technical demo application: wires the local session, fixed-step clock,
  * renderer, camera, gestures, HUD and details panel together (F0-06).
  */
-import { BODY_KIND_LABEL, BUILDING_FUNCTION, LAYER_LABEL, unitStateText } from './labels';
+import { BODY_KIND_LABEL, BUILDING_FUNCTION, bodyLabel, LAYER_LABEL, unitStateText } from './labels';
+import { roughAtmosphere, skyFn } from '../sim/sky';
 import { createSave, loadSave } from '../persist/save';
 import { readSlot, writeSlot } from '../persist/storage';
 import type { Envelope } from '../sim/commands';
@@ -34,7 +35,7 @@ import { LifePanel } from './lifePanel';
 import { EconomyPanel } from './economyPanel';
 import { Hud } from './hud';
 import { isAssayed, surveyTicks } from '../sim/economy';
-import { depositKnowledge, depositText, mapsFn } from '../sim/knowledge';
+import { depositKnowledge, depositText, mapsFn, roughTonnes } from '../sim/knowledge';
 import { nameConflicts } from '../sim/names';
 import { floraCap, floraFamily, FLORA_LABEL } from '../sim/biosphere';
 
@@ -571,8 +572,12 @@ export class Game {
       if (e.type === 'impact') {
         const rec = this.state.impacts.find((r) => r.id === e.meteorId);
         if (rec && rec.kind !== 'star') this.flashes.push({ x: 0, y: 0, bodyId: rec.bodyId, angle: rec.angle, until: now + 1500, kind: rec.kind });
-        const body = this.state.bodies.find((b) => b.id === e.bodyId);
-        this.note(`Çarpma (${e.kind}): ${body?.name ?? e.bodyId}, sektör ${e.sector}${rec ? `, nüfus kaybı ${rec.populationLost}` : ''}`);
+        const name = bodyLabel(this.state, this.player, e.bodyId);
+        // F5.0-07: impacts on undetected bodies are not reported (no leak of their existence or name).
+        if (name !== 'bilinmeyen gövde') this.note(`Çarpma (${e.kind}): ${name}, sektör ${e.sector}${rec ? `, nüfus kaybı ${rec.populationLost}` : ''}`);
+      } else if (e.type === 'bodyDetected' && e.stateId === this.player) {
+        const b = this.state.bodies.find((x) => x.id === e.bodyId);
+        if (b) this.toast(e.level === 3 ? `Gözlemevi: ${b.name} yörüngesi ölçüldü — görünen yüzü haritalanıyor` : `Gözlemevi: yeni gökcismi tespit edildi — ${b.name} (${BODY_KIND_LABEL[b.kind]})`);
       } else if (e.type === 'commandRejected' && e.issuer === this.player) {
         this.toast(`Komut reddedildi: ${e.reason}`);
       } else if (e.type === 'unitStalled') {
@@ -782,6 +787,19 @@ export class Game {
       else h('p', 'Yabancı yapı: komut verilemez.', 'hint');
     } else {
       const b = s.bodies.find((x) => x.id === p.bodyId)!;
+      const lv = skyFn(s, this.player)(b);
+      if (lv < 3) {
+        // F5.0-07: only what an observer can know at this level.
+        const me = s.states.find((x) => x.id === this.player);
+        const e = me?.sky?.[String(b.id)];
+        h('h3', lv === 1 ? 'Bilinmeyen gökcismi (karanlık silüet)' : `${b.name} (${BODY_KIND_LABEL[b.kind]}) — tespit edildi`).dataset.role = 'sky-level';
+        if (lv === 2) h('p', `Yarıçap ≈ ${roughTonnes(b.radiusKm).toLocaleString('tr-TR')} km · ${roughAtmosphere(b)}. Yörünge ölçülmedi (Göksel ölçüm araştırması ve gözlemevi gerekir); yüzey bilinmiyor.`);
+        else h('p', 'Ana dünyanızın doğal uydusu: kaba konumu görülüyor, yüzeyi, adı ve jeolojisi bilinmiyor. Gözlemevi (Gözlem araştırması) ile tespit edilir.');
+        if (e && e.progress > 0) h('p', `Gözlem sürüyor: ${Math.floor(e.progress / 1000)} gözlemevi-saati birikti.`, 'hint');
+        this.details.dataset.kind = 'details';
+        this.details.classList.remove('hidden');
+        return;
+      }
       h('h3', `${b.name} (${BODY_KIND_LABEL[b.kind]})`);
       h('p', `Yarıçap ${b.radiusKm.toLocaleString('tr-TR')} km · Dönüş ${(b.rotationPeriodS / 3600).toFixed(1)} sa, ${spinLabel(b)} · Atmosfer ${b.atmosphereKm} km · Krater ${b.craters.length}`);
       const env = knownEnv(b, s, this.player);

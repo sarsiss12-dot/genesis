@@ -151,6 +151,11 @@ export interface PoliticalState {
    */
   mapped?: KnownMap;
   /**
+   * F5.0-07: celestial knowledge per body id (absent: classic world or older
+   * save, every body known). See sim/sky.ts for the levels.
+   */
+  sky?: Record<string, SkyEntry>;
+  /**
    * Who commands the state (F4.0-01, KI-0026): a human client or the AI. The
    * host changes it (setController); a species designed for an AI may be
    * played by a human and vice versa. Independent of the species' origin.
@@ -337,6 +342,11 @@ export interface ZoneTemplate {
 
 /** Body id -> sorted indices of explored sectors. */
 export type KnownMap = Record<string, number[]>;
+/** F5.0-07: 0 being scanned (still hidden), 1 silhouette, 2 detected, 3 tracked; progress in milli observatory-hours towards the next level. */
+export interface SkyEntry {
+  level: 0 | 1 | 2 | 3;
+  progress: number;
+}
 
 /**
  * A species in the world (schema 4, F2.0-03). `origin`: designed by the

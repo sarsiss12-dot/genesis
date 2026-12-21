@@ -5,6 +5,7 @@ import type { BuildingType, GameState, Id, WorkOrder } from '../sim/types';
 import type { Camera, Point } from './camera';
 import { unitViewPosition, type VisualBody } from './scale';
 import { knowsFn, layoutBuildings } from './render';
+import { skyFn } from '../sim/sky';
 import { PROFILE_MIN_PX, reliefScale, surfaceFactor } from './relief';
 
 export type PickResult =
@@ -24,12 +25,15 @@ const TAU = Math.PI * 2;
  */
 export function pick(state: GameState, cam: Camera, layout: Map<Id, VisualBody>, at: Point, viewer: Id | null = null): PickResult {
   const knows = knowsFn(state, viewer);
+  // F5.0-07: hidden bodies cannot be picked; silhouettes and detected bodies only as a whole body.
+  const sky = skyFn(state, viewer);
   // Units first (small targets), only when their body is drawn large enough.
   let bestUnit: { id: Id; d: number } | null = null;
   for (const u of state.units) {
     const b = state.bodies.find((x) => x.id === u.bodyId)!;
     const vis = layout.get(b.id)!;
     if (vis.r * cam.zoom < 12) continue;
+    if (u.owner !== viewer && sky(b) < 2) continue;
     if (u.owner !== viewer && u.kind !== 'satellite' && !knows(b.id, sectorOf(u.angle, b.sectors.length))) continue;
     const sp = cam.worldToScreen(unitViewPosition(b, vis, u, cam.zoom));
     const d = Math.hypot(sp.x - at.x, sp.y - at.y);
@@ -41,7 +45,7 @@ export function pick(state: GameState, cam: Camera, layout: Map<Id, VisualBody>,
   const me = viewer == null ? undefined : state.states.find((q) => q.id === viewer);
   let bestB: { res: PickResult; d: number } | null = null;
   for (const b of state.bodies) {
-    if (b.kind === 'star' || !b.sectors.length) continue;
+    if (b.kind === 'star' || !b.sectors.length || sky(b) < 3) continue;
     const vis = layout.get(b.id)!;
     const sr = vis.r * cam.zoom;
     if (sr <= 25) continue;
@@ -61,6 +65,8 @@ export function pick(state: GameState, cam: Camera, layout: Map<Id, VisualBody>,
 
   let best: { res: PickResult; score: number } | null = null;
   for (const b of state.bodies) {
+    const lv = sky(b);
+    if (lv === 0) continue;
     const vis = layout.get(b.id)!;
     const sp = cam.worldToScreen(vis);
     const sr = vis.r * cam.zoom;
@@ -69,7 +75,7 @@ export function pick(state: GameState, cam: Camera, layout: Map<Id, VisualBody>,
     if (d > reach) continue;
     const score = d / Math.max(sr, 8);
     let res: PickResult = { kind: 'body', bodyId: b.id };
-    if (b.kind !== 'star' && sr > 10 && b.sectors.length) {
+    if (b.kind !== 'star' && lv >= 3 && sr > 10 && b.sectors.length) {
       let world = (Math.atan2(at.y - sp.y, at.x - sp.x) - cam.rot) / (2 * Math.PI);
       if (world < 0) world += 1;
       // F2.1-03: the same terrain query as drawing and anchoring (seam and spin handled there).

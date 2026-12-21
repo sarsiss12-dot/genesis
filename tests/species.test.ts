@@ -371,7 +371,8 @@ describe('knowledge isolation (F2.0-05, GEN-KNOW)', () => {
     expect(v1.species[w.states[1]!.speciesIndex]).not.toBeNull();
     const aiHome = bodyOf(w, 1);
     if (aiHome.id !== w.homeBodyId) {
-      expect(v0.bodies.find((b) => b.id === aiHome.id)!.climate!.life).toBeNull();
+      // F5.0-07: an undetected body has no climate in the projection at all (was: climate without life).
+      expect(v0.bodies.find((b) => b.id === aiHome.id)!.climate?.life ?? null).toBeNull();
       expect(v1.bodies.find((b) => b.id === aiHome.id)!.climate!.life).toBe(w.species[1]!.design.biochem);
     }
     expect(canonicalHash(publicPart(v0))).toBe(canonicalHash(publicPart(v1)));

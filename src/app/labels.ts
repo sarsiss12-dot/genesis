@@ -1,5 +1,6 @@
 /** Player-facing Turkish labels for raw simulation enums (F5.0-02: no raw ids in cards). */
-import type { BodyKind, BuildingType, Layer, Unit } from '../sim/types';
+import type { BodyKind, BuildingType, GameState, Id, Layer, Unit } from '../sim/types';
+import { skyFn } from '../sim/sky';
 
 export const UNIT_STATUS_LABEL: Record<Unit['status'], string> = { idle: 'beklemede', moving: 'hareket halinde', stalled: 'takıldı' };
 export const LAYER_LABEL: Record<Layer, string> = { underground: 'yeraltı', ocean: 'sıvı', surface: 'yüzey', upper: 'üst katman', atmosphere: 'atmosfer', orbit: 'yörünge' };
@@ -32,4 +33,11 @@ export function unitStateText(u: Pick<Unit, 'status' | 'explore' | 'surveyEnd'>)
   if (u.surveyEnd >= 0) return 'numune analizi sürüyor';
   if (u.explore) return u.status === 'stalled' ? 'otomatik keşif: takıldı' : 'otomatik keşif';
   return UNIT_STATUS_LABEL[u.status];
+}
+
+/** F5.0-07: a body's player-facing name; undetected bodies stay anonymous (no leak through notes). */
+export function bodyLabel(state: GameState, viewer: Id | null, bodyId: Id): string {
+  const b = state.bodies.find((x) => x.id === bodyId);
+  if (!b) return `#${bodyId}`;
+  return skyFn(state, viewer)(b) < 2 ? 'bilinmeyen gövde' : b.name;
 }

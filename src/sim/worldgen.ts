@@ -18,6 +18,7 @@ import { canRanch, FARM_YIELD, farmFactor, initColonies, LIFE_PERIOD_TICKS, past
 import { revealAround } from './explore';
 import { PROFILE_PERMILLE, TANK_T, tankProfile, type Fluid } from './fluids';
 import { defaultFocus, newResearch, starterTechs } from './research';
+import { startSky } from './sky';
 import { applyGeology, assay, BATTERY_KWH, grantStarterGrid, guaranteeStarter, sectorCapacity } from './economy';
 import { aiStyle, defaultStyle } from './architecture';
 
@@ -419,6 +420,8 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
       // F5.0-04: species starting knowledge (own medium, starter energy source, identity bonuses).
       const sunny = body.sectors.some((sec) => sec.owner === st.id && (sec.buildings.solar ?? 0) > 0);
       st.research = newResearch(starterTechs(world, st, sunny), defaultFocus(world, st));
+      // F5.0-07: the star and the start world are known; its natural moons are dark silhouettes; nothing else.
+      st.sky = startSky(world, body);
     }
   }
   return world;
