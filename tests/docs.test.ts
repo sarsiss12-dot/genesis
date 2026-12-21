@@ -60,6 +60,10 @@ describe('tracking documents', () => {
   it('F4.0 task statuses agree between ROADMAP and STATUS', () => {
     checkTasks('F4.0-', ['F4.0-00', 'F4.0-01', 'F4.0-02', 'F4.0-03', 'F4.0-04', 'F4.0-05', 'F4.0-06', 'F4.0-07', 'F4.0-08', 'F4.0-09', 'F4.0-10', 'F4.0-11']);
   });
+  it('F4.1 and HUD.1 task statuses agree between ROADMAP and STATUS', () => {
+    checkTasks('F4.1-', ['F4.1-00', 'F4.1-01', 'F4.1-02', 'F4.1-03', 'F4.1-04', 'F4.1-05']);
+    checkTasks('HUD.1-', ['HUD.1-01', 'HUD.1-02', 'HUD.1-03', 'HUD.1-04']);
+  });
   it('every GEN-* id of DESIGN_ADDENDUM_01..14 is integrated with a status and dependencies', () => {
     const ids = addendumGenIds();
     expect(ids.length).toBe(64);

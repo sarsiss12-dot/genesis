@@ -319,3 +319,19 @@ F2.1'de durulmuştur. Bundan sonraki adımlar kullanıcıya bağlıdır:
 3. ROADMAP_PRIORITY_V2 sırası: F3 nüfus ve ekoloji (işçi ataması, üreme, mutluluk, fauna popülasyonu) → F4 ekonomi ve inşa (tarif zincirleri, kaynak kataloğu, çözücü ikmali) → F5 araştırma → F6 yerel araçlar ve YZ davranışı → F7 uzay. Yeni talimat olmadan uygulanmaz.
 
 GEN güncellemesi (F2.1): GEN-WORLD-07, GEN-ECO-01, GEN-ECO-05 ve GEN-EXP-01 BEKLİYOR'dan KISMEN'e geçti; ayrıntı raporda. GEN-ART-01..03 (mimari şablonlar ve bina varyasyonu) F2.1 canlı görseliyle karşılanmadı, BEKLİYOR kaldı.
+
+## F4.1 + HUD.1 paketi
+Kaynak: [F4.1-HUD.1](prompts/F4.1-HUD.1.md). Görevler ve kabul ölçütleri ROADMAP'in F4.1 + HUD.1 bölümünde; ayrıntılı rapor [reports/F4.1-HUD.1](reports/F4.1-HUD.1.md).
+
+| Görev | Durum | Kanıt | Commit |
+|---|---|---|---|
+| F4.1-00 | TAMAMLANDI | belgeler ve referanslar alındı; docs.test | intake commit'i |
+| F4.1-01 | BEKLİYOR | — | — |
+| F4.1-02 | BEKLİYOR | — | — |
+| F4.1-03 | BEKLİYOR | — | — |
+| F4.1-04 | BEKLİYOR | — | — |
+| F4.1-05 | BEKLİYOR | — | — |
+| HUD.1-01 | BEKLİYOR | — | — |
+| HUD.1-02 | BEKLİYOR | — | — |
+| HUD.1-03 | BEKLİYOR | — | — |
+| HUD.1-04 | BEKLİYOR | — | — |

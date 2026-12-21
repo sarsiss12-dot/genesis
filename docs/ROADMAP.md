@@ -5,7 +5,7 @@ Tarih: 2026-12-21 · Kaynaklar: [FOUNDATION.0](prompts/FOUNDATION.0.md) · [F1.0
 Durum kodları: **BEKLİYOR** · **DEVAM EDİYOR** · **KISMEN** · **TAMAMLANDI** · **BLOKE**
 Kural: Bir görev, kabul kriterlerinin tamamı test kanıtıyla karşılanmadan TAMAMLANDI olarak işaretlenemez. Kısmen karşılanan görev KISMEN olarak işaretlenir ve kalan iş yazılır. Commit referansları, görevin kanıtını içeren commit'tir.
 
-Aktif paket: yok — **F4.0 KISMEN, teslim edildi** (3/12 TAMAMLANDI, 9/12 KISMEN; bkz. F4.0 bölümü ve [reports/F4.0](reports/F4.0.md)); sıradaki iş kullanıcının HUD seçimi ve F5, kendiliğinden başlatılmadı. Önceki paketler: F3.0 KISMEN, F2.1 KISMEN, F2.0 KISMEN, F1.0 KISMEN (FOUNDATION.0 tamamlandı; F0-06/F0-09 gerçek cihaz kanıtı nedeniyle KISMEN). Paket kimlikleri (`F1.0-xx` … `F4.0-xx`) faz backlog kimliklerinden (`F1-xx` …) ayrıdır (DEC-0012). Paket dışındaki görevler yeni talimat olmadan uygulanmaz.
+Aktif paket: **F4.1 + HUD.1** (bkz. F4.1 + HUD.1 bölümü). Önceki: F4.0 KISMEN (3/12 TAMAMLANDI, 9/12 KISMEN; [reports/F4.0](reports/F4.0.md)). Önceki paketler: F3.0 KISMEN, F2.1 KISMEN, F2.0 KISMEN, F1.0 KISMEN (FOUNDATION.0 tamamlandı; F0-06/F0-09 gerçek cihaz kanıtı nedeniyle KISMEN). Paket kimlikleri (`F1.0-xx` … `F4.0-xx`) faz backlog kimliklerinden (`F1-xx` …) ayrıdır (DEC-0012). Paket dışındaki görevler yeni talimat olmadan uygulanmaz.
 
 ---
 
@@ -773,3 +773,97 @@ Kaynak: [F4.0](prompts/F4.0.md) · İnceleme: [reviews/F3.0](reviews/F3.0.md) ·
 - Kanıt: bench/scenarios (S1–S4); verify + UI e2e; ekran görüntüleri; reports/F4.0
 - Kalan: Gerçek Android ve oyuncu denemesi yok
 - Commit: 97d3624, rapor commit'i
+
+## F4.1 + HUD.1 — Besin dengesi, küçük koloni, sıvı/gaz depoları ve kalıcı HUD temeli
+
+Kaynak: [F4.1-HUD.1](prompts/F4.1-HUD.1.md) · İnceleme: [reviews/F4.0](reviews/F4.0.md) · Tasarım: [DESIGN_HUD_DIRECTION](DESIGN_HUD_DIRECTION.md), [DESIGN_HUD_FUNCTIONS](DESIGN_HUD_FUNCTIONS.md), [DESIGN_BUILDING_TEMPLATES](DESIGN_BUILDING_TEMPLATES.md) · Öncelik: [ROADMAP_PRIORITY_V2](ROADMAP_PRIORITY_V2.md) paket 4 + HUD · Rapor: [reports/F4.1-HUD.1](reports/F4.1-HUD.1.md). `F4.1-xx` ve `HUD.1-xx` paket kimlikleridir; F4.0-xx kimliklerinin yerine geçmez, onların kalanlarını sürdürür. Kapsam dışı: araştırma ağacı (F5), araç/uzay (F6/F7), gezegenler arası lojistik (F8), yüzen platform, tesviye, bölgesel işgücü, ayrıntılı ART yeniden çizimi, 3D.
+
+### F4.1-00 — Başlangıç ve eşleme
+- Bağımlılık: F4.0
+- Eşleme: DEVELOPMENT_REPORTING, reviews/F4.0
+- Durum: TAMAMLANDI
+- Kabul: Main'deki talimat, reviews/F4.0, üç tasarım belgesi ve dört referans görsel merge olmadan dosya olarak alınır; ROADMAP_PRIORITY_V2 F4.1 bölümü dal uzlaştırma tablosu korunarak eklenir; görevler F4.0/KI kimlikleriyle eşlenir.
+- Kanıt: prompts/F4.1-HUD.1, reviews/F4.0, DESIGN_HUD_*, DESIGN_BUILDING_TEMPLATES, references/hud ve references/buildings dosyaları; docs.test
+- Kalan: —
+- Commit: intake commit'i
+
+### F4.1-01 — Besin ekonomisi ve habitat
+- Bağımlılık: F4.1-00
+- Eşleme: KI-0036, F4.0-04, GEN-ECO-01, GEN-BIO
+- Durum: BEKLİYOR
+- Kabul: KI-0036 kök nedeni; yabani avcılık/otlatma, sürdürülebilir hayvancılık/su ürünleri ve tarım ayrı işlevler; hayvancılık girdili (alan, işgücü, çözücü, işletme); azalan marjinal verim ve taşıma kapasitesi; türe uygun tesis adları; 3k/50k/500k ölçekli başlangıç; f40-s 500k bor-amonyak amfibik etçil 30/120 gün başlangıç kaynaklı kitlesel ölüm yok, başka tohumlar.
+- Kanıt: —
+- Kalan: —
+- Commit: —
+
+### F4.1-02 — Küçük nüfus, işgücü ve YZ ilerlemesi
+- Bağımlılık: F4.1-01
+- Eşleme: F4.0-06, F4.0-09, KI-0029
+- Durum: BEKLİYOR
+- Kabul: 3k'da yaşam + ilk maden/rafineri/enerji/inşa rotası; sıfır sanayi çıktısının nedeni; aynı kurallar, bedava/çift sayılan işçi yok; işgücü öncelikleri, yaşam güvenliği tabanı, otomatik dağıtım ve geçici oyuncu önceliği; YZ aynı komutlarla darboğaz çözer; yapay bonus yok.
+- Kanıt: —
+- Kalan: —
+- Commit: —
+
+### F4.1-03 — Sıvı/gaz stokları ve enerji altyapısı
+- Bağımlılık: F4.1-02
+- Eşleme: KI-0034, F4.0-02, F4.0-05
+- Durum: BEKLİYOR
+- Kabul: Çözücü ve gelecekteki yakıtlar ayrı kimlik/akış/depo sınıfı; ortak fiziksel stok bir kez sayılır, yaşam + yakıt rezervi gerçek stoğu aşamaz; katı depo ile sıvı/gaz tankı ayrı kapasite ve basit basınç/ısı uyumu; üretim, rezerv, durma nedeni, taşma, tank hasarı, otomatik hedef; kW/kWh/t; F5 yakıt tarifleri için kayıt/kilit, sahte yakıt yok; gerekirse sürümlü kayıt migrasyonu, klasik mod korunur.
+- Kanıt: —
+- Kalan: —
+- Commit: —
+
+### F4.1-04 — İnşa ve şebeke kullanımını bitirme (sınırlı)
+- Bağımlılık: F4.1-03
+- Eşleme: F4.0-05, F4.0-07, F4.0-09, KI-0033
+- Durum: BEKLİYOR
+- Kabul: Bölge plan şablonları (kaydet/uygula; stok, yetki, alan kontrolü, önizleme); bölge tarama katmanı (aralık, katman, 0/360, renk + çizgi/simge, aç/kapa); şebeke bağlantı/eksiklik ve kaynak araştırma katmanları (yalnız bilinen sektörler, cevher türü renk + şekil); inşa seçeneklerinde habitat/alan/enerji durumu ve kilit nedeni; enerji uyarısı eşik/histerezis ve gruplama; mümkünse yeraltı/deniz tabanı katman bağlantı noktası.
+- Kanıt: —
+- Kalan: —
+- Commit: —
+
+### F4.1-05 — Testler, optimizasyon ve teslim
+- Bağımlılık: F4.1-01..04, HUD.1-01..04
+- Eşleme: DEVELOPMENT_REPORTING, KI-0001, KI-0020
+- Durum: BEKLİYOR
+- Kabul: Odaklı testler; senaryo matrisi (4 biyokimya × 3k/50k/500k 30 gün; 500k etçil ve 3k 120 gün; çoklu tohum; YZ/yönetimsiz; ilk üretim süresi); oynanış akışı; 640×360, 863×360, PC UI e2e; 3–5 ekran görüntüsü; F4.0'a karşı aynı emülasyonda 3 tekrar A/B; son verify ve UI e2e; rapor ve belgeler.
+- Kanıt: —
+- Kalan: —
+- Commit: —
+
+### HUD.1-01 — Seçilen tasarımın temeli
+- Bağımlılık: F4.1-00
+- Eşleme: DESIGN_HUD_DIRECTION, reviews/F4.0, KI-0025
+- Durum: BEKLİYOR
+- Kabul: Koyu antrasit, ince bronz, fildişi yazı, amber etkin durum; tek satır duyarlı üst çubuk, dar sol modül şeridi, alt katman/odak denetimleri, sağ alt bağlamsal panel; CSS tasarım belirteçleri, küçük ortak bileşenler, yerel simgeler; 640×360, 863×360, PC; 40–44 px dokunma; küçük ekranda hız açılır menüsü; FPS/tick ve meteor demosu geliştirici katmanında; kayıt/yükleme/ayarlar/geri/ana gezegen/kamera ikincil menüde; hız duraklat/1/2/5/10; UI girdi yalıtımı; opaklık/ölçek ayarı kayıtlı; dikey uyarısı.
+- Kanıt: —
+- Kalan: —
+- Commit: —
+
+### HUD.1-02 — Kaynaklar, yerel/toplam ve canlı açılır menüler
+- Bağımlılık: HUD.1-01
+- Eşleme: DESIGN_HUD_FUNCTIONS
+- Durum: BEKLİYOR
+- Kabul: Enerji/Maden/Besin/Nüfus üst çubuk düğmeleri, hemen altında açılır menü; aynı düğme, dışarı dokunma veya ESC kapatır; tek açık; ekran sınırına kenetleme; canlı veri; kapsam anahtarı; yerel = bakılan gövdenin kendi kolonisi (dürüst boş durum), toplam = kendi kolonilerinin toplamı; enerji üretim/talep/net kW, batarya kWh/kapasite, yakıtlar ayrı; madde ham/rafine/bileşen, stok + rezerv + net; besin yalnız gerçek kategoriler; nüfus sağlık/refah/işgücü; bilim yuvası araştırma gelene kadar gizli; yabancı/bilinmeyen bilgi yok.
+- Kanıt: —
+- Kalan: —
+- Commit: —
+
+### HUD.1-03 — Modüller, bağlam panelleri ve hızlı seçim
+- Bağımlılık: HUD.1-02
+- Eşleme: DESIGN_HUD_DIRECTION, F4.0-09
+- Durum: BEKLİYOR
+- Kabul: Sol menü İnşa, Ekonomi, Medeniyet/Tür, Araştırma, Birlikler, Diplomasi, Otomasyon, Harita; var olan işlevler gerçek panel, gelecektekiler dürüstçe kilitli; tek etkin panel kaydı; sağ alt seçim kartı; ekonomi sekmeleri yeniden kullanılır, 640×360'ta iç kaydırma ve sabit başlık; bölge fırçası, katman ve toplu yıkım denetimi; keşif birimleri için kararlı kimlikli hızlı seçim sabitle/kaldır, gerçek vurgulama ve ayrı odak düğmesi; favoriler yerelde, geçersiz kimlikler temizlenir.
+- Kanıt: —
+- Kalan: —
+- Commit: —
+
+### HUD.1-04 — Yakın kamera ve okunur dünya
+- Bağımlılık: HUD.1-01
+- Eşleme: reviews/F4.0, KI-0032, DESIGN_BUILDING_TEMPLATES
+- Durum: BEKLİYOR
+- Kabul: Yakın yakınlaştırmada yüzeyin ekran kenarına kayması ve etiketlerin HUD ile çakışması düzeltilir; kamera ofset/odak seçeneği; etiket LOD ve küçük ×sayı etiketleri; A/B/C kabul edilen üç aileye eşlenen stil kaydı, dördüncü stil uyumlu migrasyonla eski olarak korunur; YZ habitat uyumlu stil seçer; büyük yeniden çizim yok.
+- Kanıt: —
+- Kalan: —
+- Commit: —
