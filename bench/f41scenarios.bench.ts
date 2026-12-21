@@ -12,7 +12,7 @@ import { Session, hashState, replay } from '../src/sim/session';
 import { DEFAULT_SPECIES, type SpeciesDesign } from '../src/sim/species';
 import { DEFAULT_CONFIG } from '../src/sim/worldgen';
 import { colonyFlows } from '../src/sim/life';
-import { planHour, total } from '../src/sim/economy';
+import { planHour } from '../src/sim/economy';
 import { fluidLedger } from '../src/sim/fluids';
 import { createSave, loadSave } from '../src/persist/save';
 import { PRODUCTS, type BuildingType, type GameState, type PoliticalState } from '../src/sim/types';
