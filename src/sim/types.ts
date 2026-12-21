@@ -31,7 +31,7 @@ export type MaterialMap = Partial<Record<Material, number>>;
  * 'storage', 'admin' and 'pump' (life-liquid extraction) since F2.1-06;
  * 'refinery' and the grid ('solar', 'geothermal', 'battery', 'pylon') since F4.0.
  */
-export const BUILDING_TYPES = ['farm', 'housing', 'workshop', 'mine', 'launchpad', 'storage', 'admin', 'pump', 'refinery', 'solar', 'geothermal', 'battery', 'pylon', 'ranch'] as const;
+export const BUILDING_TYPES = ['farm', 'housing', 'workshop', 'mine', 'launchpad', 'storage', 'admin', 'pump', 'refinery', 'solar', 'geothermal', 'battery', 'pylon', 'ranch', 'tank'] as const;
 export type BuildingType = (typeof BUILDING_TYPES)[number];
 export type BuildingMap = Partial<Record<BuildingType, number>>;
 
@@ -181,7 +181,7 @@ export interface Colony {
   bodyId: Id;
   /** Food units (1 = one person's daily ration). */
   food: number;
-  /** Life-liquid units of the species' own solvent. */
+  /** Physical stock (t) of the species' own solvent (life liquid; F4.1-03: counted once, fuel reserves are shares of it). */
   liquid: number;
   /** Health, permille. */
   health: number;
@@ -214,6 +214,10 @@ export interface Colony {
   craft: Record<string, number>;
   /** F4.0-05: power priority of the industrial consumers (served in this order when short). */
   powerOrder: PowerUse[];
+  /** F4.1-04: an energy warning is active (hysteresis state). */
+  powerAlert?: boolean;
+  /** F4.1-03: fuel share (t) reserved from the solvent's physical stock (fuel-capable solvents only). */
+  fuelReserve?: number;
 }
 
 /** Power-consuming building groups (F4.0-05); basic life buildings use no grid power. */
@@ -271,6 +275,21 @@ export type CrisisPolicy = 'prevent' | 'allow';
 export interface LifeState {
   colonies: Colony[];
   crisis: CrisisPolicy;
+  /** F4.1-04: saved zone plan templates (reusable on any colony of the state). */
+  templates?: ZoneTemplate[];
+}
+
+/** F4.1-04 zone plan template: a zone's shape and plan without its place. */
+export interface ZoneTemplate {
+  id: Id;
+  name: string;
+  /** Sectors the zone spans (1..n). */
+  span: number;
+  layer: 'surface' | 'underground';
+  kind: ZoneKind;
+  auto: ZoneAuto;
+  budget: number;
+  plan: BuildingMap;
 }
 
 /** Body id -> sorted indices of explored sectors. */
@@ -400,7 +419,7 @@ export type Depletion = 'finite' | 'long' | 'infinite';
 
 export interface GameState {
   /** 2 since F1.0 (underground slots), 6 since F3.0 (colonies, fauna, soil), 7 since F4.0 (local economy); older saves are migrated. */
-  schema: 7;
+  schema: 8;
   config: WorldConfig;
   tick: number;
   /**

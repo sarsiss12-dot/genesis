@@ -30,6 +30,7 @@ import { comfortBand, speciesEffects, type Lifecycle, type SpeciesDesign } from 
 import { assess, habitableSector } from './environment';
 import { faunaCap, floraCapEff, HABITAT_ECO, NATIVE_ECO, SPECIES_ECO, weatherAt, wildFloraCap, type Weather } from './ecology';
 import { findBody } from './orbit';
+import { sectorTankNominalT, sectorTankT, tankProfile, type Fluid } from './fluids';
 import type { TickEvent } from './events';
 import { BUILDING_TYPES, JOBS, type Body, type BuildingType, type Colony, type GameState, type HarvestMode, type Id, type Job, type JobMap, type LaborPolicy, type PoliticalState, type Sector } from './types';
 
@@ -63,6 +64,7 @@ export const BUILDING_JOBS: Readonly<Record<BuildingType, readonly [Job, number]
   battery: ['service', 10],
   pylon: ['service', 0],
   ranch: ['food', 300],
+  tank: ['service', 10],
 };
 /** F4.0-06: work orders progressing at once per colony, and the crew each wants (build job). */
 export const MAX_ACTIVE_ORDERS = 3;
@@ -371,9 +373,12 @@ export function habitabilityOf(d: SpeciesDesign, body: Body): number {
 
 /**
  * Target allocation for the next hour (F3.0-02). Food work has two tiers:
- * farms/pumps (`coreFood`) and wild harvest. Automatic: core food, services,
- * upkeep, industry, then foraging with what is left; when food or liquid is
- * critical, foraging moves up right after core food. Priority mode: the
+ * farms/pumps (`coreFood`) and wild harvest. Automatic (F4.1-02): the
+ * life-safety minimum (the farm/pump workers the need takes, upkeep, half the
+ * services), a temporary player priority, one construction crew, industry, the
+ * other crews, the rest of the services, full farm staffing, then foraging;
+ * when food or liquid is critical, farms get every worker and foraging moves
+ * up right after them. Priority mode: the
  * player's order (food = both tiers), core food still first when critical.
  * Manual: the player's shares, clamped to each job's need (excess stays free).
  */
@@ -592,7 +597,15 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   const liquidUse = population === 0 ? 0 : ceilDiv(population * e.liquidNeed, 24_000) + ranches * RANCH_LIQUID;
   const days = CAP_DAYS_BASE + CAP_DAYS_PER_STORAGE * storage;
   const foodCap = foodUse * 24 * days;
-  const liquidCap = liquidUse * 24 * days;
+  // F4.1-03: solid depots no longer hold fluids; the solvent sits in cisterns (base days) and tanks.
+  const profile = tankProfile(d.solvent as Fluid, body.climate?.tempK ?? 0);
+  let tankT = 0;
+  let tankNominal = 0;
+  for (const sec of owned) {
+    tankT += sectorTankT(sec, profile);
+    tankNominal += sectorTankNominalT(sec, profile);
+  }
+  const liquidCap = liquidUse * 24 * CAP_DAYS_BASE + tankT;
   const housingCap = housing * PEOPLE_PER_HOUSING;
 
   const foodNotes: string[] = [];
@@ -606,7 +619,8 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   if (liquidProd === 0 && liquidUse > 0) liquidNote = pumps === 0 ? 'pompa yok' : reachable === 0 ? 'çözücü yok: pompalar türün çözücüsüne ulaşamıyor (ikmal F4/F7)' : 'işçi eksik: pompalar çalışmıyor';
   if (liquidNote) liquidNotes.push(liquidNote);
   else if (coreStaff < 1000 && pumps) liquidNotes.push(`işçi eksik: pompalar %${Math.floor(coreStaff / 10)} kapasitede`);
-  if (liquidProd > liquidUse && col.liquid >= liquidCap) liquidNotes.push('depo dolu: fazla sıvı saklanamıyor');
+  if (liquidProd > liquidUse && col.liquid >= liquidCap) liquidNotes.push('tanklar dolu: fazla sıvı taşıyor (tank kurun)');
+  if (tankNominal > tankT) liquidNotes.push(`tank hasarı: kapasite −${tankNominal - tankT} t`);
 
   // Exposure: outside the comfort band, people without housing suffer (subterranean species are sheltered).
   let exposure = 0;

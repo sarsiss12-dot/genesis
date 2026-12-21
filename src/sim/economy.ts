@@ -29,6 +29,7 @@
 import { hash32, isLiquidSector } from './biosphere';
 import { isOcean } from './coords';
 import { weatherAt } from './ecology';
+import { FLUID_SPEC, PROFILE_LABEL, PROFILE_PERMILLE, TANK_T, tankProfile, type Fluid } from './fluids';
 import { activeOrders, canRanch, colonyFlows, type ColonyFlows, FARM_YIELD, farmGain, foodBuildingName, pumpYield, RANCH_LIQUID, RANCH_UPKEEP, ranchGain, MAX_ACTIVE_ORDERS, ORDER_CREW, PEOPLE_PER_HOUSING } from './life';
 import { findBody } from './orbit';
 import { seedRng } from './rng';
@@ -58,6 +59,7 @@ import {
   type Sector,
   type WorkOrder,
   type Zone,
+  type ZoneTemplate,
   type ZoneKind,
 } from './types';
 
@@ -139,8 +141,9 @@ export const BUILD_COST_V2: Record<BuildingType, MaterialMap> = {
   pylon: { steel: 5, wire: 5 },
   launchpad: { silicate: 200, steel: 300, components: 20 },
   ranch: { silicate: 60, steel: 10 },
+  tank: { silicate: 20, steel: 30 },
 };
-export const BUILD_WORK: Record<BuildingType, number> = { farm: 4000, housing: 6000, storage: 4000, admin: 10000, pump: 5000, mine: 8000, workshop: 10000, refinery: 12000, solar: 5000, geothermal: 10000, battery: 5000, pylon: 1500, launchpad: 40000, ranch: 5000 };
+export const BUILD_WORK: Record<BuildingType, number> = { farm: 4000, housing: 6000, storage: 4000, admin: 10000, pump: 5000, mine: 8000, workshop: 10000, refinery: 12000, solar: 5000, geothermal: 10000, battery: 5000, pylon: 1500, launchpad: 40000, ranch: 5000, tank: 4000 };
 export const EXCAVATE_COST_V2: MaterialMap = { silicate: 40, steel: 20 };
 export const EXCAVATE_WORK = 12000;
 /** Demolition takes this share of the build work and returns this share of the materials. */
@@ -791,7 +794,11 @@ function effectText(state: GameState, st: PoliticalState, body: Body, sec: Secto
     case 'housing':
       return `konut +${PEOPLE_PER_HOUSING} kişi`;
     case 'storage':
-      return `besin/sıvı deposu + katı depo +${SOLID_PER_STORAGE} t`;
+      return `besin deposu + katı depo +${SOLID_PER_STORAGE} t (sıvı/gaz tanka girer)`;
+    case 'tank': {
+      const p = tankProfile(d.solvent as Fluid, body.climate?.tempK ?? 0);
+      return `${FLUID_SPEC[d.solvent as Fluid].label} tankı: +${Math.floor((TANK_T * PROFILE_PERMILLE[p]) / 1000)} t (${PROFILE_LABEL[p]}); hasarda kapasite düşer`;
+    }
     case 'mine':
       return isAssayed(st, body.id, sec.index) ? `en fazla ${MINE_RATE} t/sa (işçi + ${POWER_KW.mine} kW)` : 'uyarı: bu sektörün damarı analiz edilmedi';
     case 'refinery':
@@ -1055,6 +1062,8 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
   if (!hungry && allow('mining') && rawShort && !queued('mine')) add('mine', `${MATERIAL_LABEL[rawShort]} stoku düşük`, (s) => (isAssayed(st, body.id, s.index) ? (s.surface[rawShort] ?? 0) * served(s) : 0));
   if (!hungry && staffable && allow('industry') && built('refinery') > 0 && built('workshop') === 0 && !queued('workshop')) add('workshop', 'bileşen üretimi için atölye yok', served);
   if (!hungry && allow('mixed') && total(col.stock) * 100 >= est.cap * 85 && !queued('storage')) add('storage', 'depo %85 dolu', () => 1);
+  // F4.1-03 auto target: keep three days of the solvent in reach (cisterns hold two).
+  if (allow('mixed') && f.liquidUse > 0 && f.liquidFull > f.liquidUse && f.liquidCap < f.liquidUse * 72 && !queued('tank')) add('tank', 'sıvı tank kapasitesi 3 günden az', () => 1);
   for (const w of want) {
     let best: Sector | null = null;
     let bs = 0;
@@ -1176,9 +1185,36 @@ export function updateEconomy(state: GameState, hour: number, events: TickEvent[
       progressOrders(state, st, col, f, events);
       const plan = planHour(state, st, col, f, hour, true);
       applyPlan(state, st, col, f, plan);
+      powerAlert(st, col, plan.grid, events);
       if (hour % ZONE_PERIOD_TICKS === 0 && col.zones.length) zoneAutomation(state, st, col, f, events);
       if (hour % 1440 === 0) for (const z of col.zones) z.spent = 0;
     }
+  }
+}
+
+/** F4.1-04 energy warning thresholds (permille of demand served): warn below ON, clear at or above OFF. */
+export const POWER_WARN_ON = 900;
+export const POWER_WARN_OFF = 980;
+/**
+ * One grouped energy warning per colony with hysteresis: it turns on when less
+ * than 90 % of the demand is served or a consumer has no grid connection, and
+ * off only once 98 % is served and every consumer is connected (no flapping at
+ * dusk). The event lists the short components' sectors (grouped, at most 8).
+ */
+function powerAlert(st: PoliticalState, col: Colony, grid: GridResult, events: TickEvent[]): void {
+  const demand = grid.components.reduce((a, c) => a + c.demandKw, 0);
+  const served = grid.components.reduce((a, c) => a + c.servedKw, 0);
+  const ratio = demand === 0 ? 1000 : Math.floor((served * 1000) / demand);
+  const on = col.powerAlert === true;
+  const bad = ratio < POWER_WARN_ON || grid.unconnected.length > 0;
+  const good = ratio >= POWER_WARN_OFF && grid.unconnected.length === 0;
+  if (!on && bad) {
+    col.powerAlert = true;
+    const sectors = [...new Set([...grid.components.filter((c) => c.servedKw < c.demandKw).flatMap((c) => c.nodes), ...grid.unconnected])].sort((a, b) => a - b).slice(0, 8);
+    events.push({ type: 'powerWarning', stateId: st.id, bodyId: col.bodyId, on: true, deficitKw: demand - served, unconnected: grid.unconnected.length, sectors });
+  } else if (on && good) {
+    delete col.powerAlert;
+    events.push({ type: 'powerWarning', stateId: st.id, bodyId: col.bodyId, on: false, deficitKw: 0, unconnected: 0, sectors: [] });
   }
 }
 
@@ -1186,4 +1222,61 @@ export function updateEconomy(state: GameState, hour: number, events: TickEvent[
 export function zoneOverlaps(col: Colony, n: number, from: number, to: number, layer: Zone['layer'], except: Id | null): boolean {
   const mine = new Set(rangeSectors(from, to, n));
   return col.zones.some((z) => z.id !== except && z.layer === layer && rangeSectors(z.from, z.to, n).some((i) => mine.has(i)));
+}
+
+// ------------------------------------------------------------ zone templates (F4.1-04)
+
+export const MAX_TEMPLATES = 16;
+export interface TemplatePreview {
+  ok: boolean;
+  reason: string | null;
+  from: number;
+  to: number;
+  /** Owned sectors in the range, free slots there and the slots the plan still needs. */
+  owned: number;
+  freeSlots: number;
+  needSlots: number;
+  /** Materials for the buildings the plan still lacks in the range, and what the stock misses. */
+  cost: MaterialMap;
+  missing: string | null;
+}
+/** Where a template would go (span from `from`), and whether area, permission and stock allow it. */
+export function templatePreview(state: GameState, stId: Id, bodyId: Id, tpl: ZoneTemplate, from: number): TemplatePreview {
+  const st = state.states.find((s) => s.id === stId)!;
+  const body = findBody(state, bodyId);
+  const n = body?.sectors.length ?? 0;
+  const to = n ? (from + tpl.span - 1) % n : 0;
+  const out: TemplatePreview = { ok: false, reason: null, from, to, owned: 0, freeSlots: 0, needSlots: 0, cost: {}, missing: null };
+  const fail = (r: string) => ((out.reason = r), out);
+  const col = st.life?.colonies.find((c) => c.bodyId === bodyId);
+  if (!body || !col) return fail('bu gövdede koloniniz yok');
+  if (from < 0 || from >= n) return fail('başlangıç sektörü gövde dışında');
+  if (tpl.span > n) return fail('şablon bu gövdeden geniş');
+  const secs = rangeSectors(from, to, n).map((i) => body.sectors[i]!);
+  const mine = secs.filter((s) => s.owner === stId);
+  out.owned = mine.length;
+  if (!mine.length) return fail('aralıkta sahip olunan sektör yok (yetki)');
+  if (mine.length < secs.length) return fail(`aralıktaki ${secs.length - mine.length} sektör sizin değil (yetki)`);
+  if (zoneOverlaps(col, n, from, to, tpl.layer, null)) return fail('başka bir bölgeyle çakışıyor');
+  if (col.zones.length >= 32) return fail('en fazla 32 bölge');
+  const d = designOf(state, stId);
+  for (const s of mine) {
+    if (tpl.layer === 'surface') out.freeSlots += Math.max(0, sectorCapacity(body, s) - usedSlots(s.buildings) - pendingIn(col, s.index, 'surface'));
+    else out.freeSlots += Math.max(0, s.excavatedSlots - usedSlots(s.undergroundBuildings) - pendingIn(col, s.index, 'underground'));
+  }
+  for (const [b, k] of Object.entries(tpl.plan) as [BuildingType, number][]) {
+    const have = mine.reduce((a, s) => a + ((tpl.layer === 'surface' ? s.buildings : s.undergroundBuildings)[b] ?? 0), 0);
+    const lack = Math.max(0, k - have);
+    if (b !== 'pylon') out.needSlots += lack;
+    for (const [m, v] of Object.entries(buildCostV2(d, b)) as [Material, number][]) out.cost[m] = (out.cost[m] ?? 0) + v * lack;
+    if (lack && tpl.layer === 'underground' && !UNDERGROUND_BUILDINGS.includes(b)) return fail(`${b} yeraltına kurulamaz`);
+    if (lack && b === 'ranch' && !canRanch(d)) return fail('şablondaki kapalı yetiştirme bu türe uygun değil');
+  }
+  if (out.needSlots > out.freeSlots) return fail(`alan yetersiz: plan ${out.needSlots} yer istiyor, ${out.freeSlots} boş`);
+  if (!has(col.stock, out.cost)) {
+    out.missing = missing(col.stock, out.cost);
+    return fail(`malzeme yetersiz: ${out.missing}`);
+  }
+  out.ok = true;
+  return out;
 }

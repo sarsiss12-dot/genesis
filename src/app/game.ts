@@ -530,6 +530,10 @@ export class Game {
         this.toast(e.kind === 'prevented' ? 'Kıtlık krizi önlendi: düzen korundu, refah düştü. Besin üretimini artırın.' : `Kıtlık krizi: topluluk düzeni bozuldu, nüfus ${e.lost.toLocaleString('tr-TR')} azaldı. Avlanma baskısını ve besini düzeltin.`);
       } else if (e.type === 'ecologyWarning' && e.stateId === this.player) {
         this.toast(`Ekoloji uyarısı: ${e.sectors} sektörde aşırı hasat — toprak bozuluyor. Hasadı sürdürülebilir/restorasyon yapın.`);
+      } else if (e.type === 'powerWarning' && e.stateId === this.player) {
+        const body = this.state.bodies.find((b) => b.id === e.bodyId);
+        if (e.on) this.toast(`Enerji uyarısı (${body?.name ?? e.bodyId}): ${e.deficitKw > 0 ? `${e.deficitKw.toLocaleString('tr-TR')} kW açık` : ''}${e.unconnected ? `${e.deficitKw > 0 ? ', ' : ''}${e.unconnected} sektör şebekesiz` : ''} — sektörler ${e.sectors.join(', ')}`);
+        else this.note(`Enerji normale döndü: ${body?.name ?? e.bodyId} (talebin ≥%98'i karşılanıyor)`);
       } else if (e.type === 'colonyLost' && e.stateId === this.player) {
         const body = this.state.bodies.find((b) => b.id === e.bodyId);
         this.note(`Koloni kayboldu: ${body?.name ?? e.bodyId} (yerel stok kaybı: besin ${e.food}, sıvı ${e.liquid}, malzeme ${Object.values(e.materials).reduce((a, v) => a + (v ?? 0), 0)} t)`);

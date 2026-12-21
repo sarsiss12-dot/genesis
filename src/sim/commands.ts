@@ -5,13 +5,14 @@
  */
 import { blockedReason, blockedText, buildCost, canBuildIn, designOf, excavateCost } from './speciesRules';
 import { CLASSIC_BUILDINGS, EXCAVATE_MAX_DAMAGE, maxUndergroundSlots, UNDERGROUND_BUILDINGS } from './constants';
-import { buildPreview, cancelOrder, canonicalMats, demolishPreview, excavatePreview, lockedReason, placeOrder, rangeSectors, SURVEY_TICKS, zoneName, zoneOverlaps, BUILD_WORK, DEMOLISH_WORK_PERMILLE } from './economy';
+import { buildPreview, cancelOrder, canonicalMats, demolishPreview, excavatePreview, lockedReason, placeOrder, rangeSectors, SURVEY_TICKS, MAX_TEMPLATES, templatePreview, zoneName, zoneOverlaps, BUILD_WORK, DEMOLISH_WORK_PERMILLE } from './economy';
 import { isOcean, sectorOf } from './coords';
 import { wrapTurns } from './dmath';
 import { findBody } from './orbit';
 import { nearestUnknown, retargetExplorer } from './explore';
 import { BUILDING_TYPES, HARVEST_MODES, JOBS, LABOR_MODES, MATERIALS, POWER_USES, RESOURCES, ZONE_AUTO, ZONE_KINDS, type BuildingMap, type BuildingType, type Controller, type GameState, type Material, type PowerUse, type ZoneAuto, type ZoneKind, type HarvestMode, type Id, type Job, type JobMap, type LaborMode, type Resource, type ResourceMap } from './types';
 import { colonyFlows, colonyOf } from './life';
+import { FLUID_SPEC, type Fluid } from './fluids';
 import { floraCap } from './biosphere';
 
 export type Issuer = Id | 'host';
@@ -25,6 +26,10 @@ export type Command =
   | { type: 'spawnMeteor'; x: number; y: number; vx: number; vy: number; massT: number; radiusM: number; composition: ResourceMap }
   /** F3.0-02: labour mode of the issuer's colony on a body ('priority' needs every job once; 'manual' shares in permille, sum <= 1000). */
   | { type: 'setLabor'; bodyId: Id; mode: LaborMode; priority?: Job[]; shares?: JobMap }
+  /** F4.1-04: zone plan templates: save a zone's shape and plan, apply it elsewhere, delete. */
+  | { type: 'zoneTemplate'; op: 'save' | 'apply' | 'delete'; bodyId?: Id; zoneId?: Id; templateId?: Id; from?: number; name?: string }
+  /** F4.1-03: reserve a fuel share (t) of the colony's solvent stock (fuel-capable solvents only). */
+  | { type: 'setFuelReserve'; bodyId: Id; amount: number }
   /** F4.1-02: temporary labour priority for some hours (job null clears it). */
   | { type: 'boostLabor'; bodyId: Id; job: Job | null; hours: number }
   /** F3.0-04: wild-harvest policy of one of the issuer's sectors. */
@@ -105,6 +110,17 @@ export function validateShape(env: unknown): Validation {
       if (sum > 1_000_000) return fail('spawnMeteor.composition exceeds 1,000,000 ppm');
       return ok;
     }
+    case 'zoneTemplate':
+      if (!['save', 'apply', 'delete'].includes(c.op as string)) return fail('zoneTemplate.op must be save, apply or delete');
+      if (c.op === 'save' && (!isSafeInt(c.bodyId) || !isSafeInt(c.zoneId))) return fail('zoneTemplate save needs bodyId and zoneId');
+      if (c.op === 'apply' && (!isSafeInt(c.bodyId) || !isSafeInt(c.templateId) || !isSafeInt(c.from) || (c.from as number) < 0)) return fail('zoneTemplate apply needs bodyId, templateId and from');
+      if (c.op === 'delete' && !isSafeInt(c.templateId)) return fail('zoneTemplate delete needs templateId');
+      if (c.name !== undefined && (typeof c.name !== 'string' || c.name.trim().length < 1 || c.name.length > 24)) return fail('zoneTemplate.name must be 1..24 characters');
+      return ok;
+    case 'setFuelReserve':
+      if (!isSafeInt(c.bodyId)) return fail('setFuelReserve.bodyId must be an integer');
+      if (!isSafeInt(c.amount) || (c.amount as number) < 0 || (c.amount as number) > 1_000_000_000) return fail('setFuelReserve.amount must be 0..1e9 t');
+      return ok;
     case 'boostLabor':
       if (!isSafeInt(c.bodyId)) return fail('boostLabor.bodyId must be an integer');
       if (c.job !== null && !JOBS.includes(c.job as Job)) return fail(`boostLabor.job must be null or one of ${JOBS.join(', ')}`);
@@ -294,6 +310,34 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
     case 'spawnMeteor':
       if (issuer !== 'host') return fail('spawnMeteor is a host/scenario command');
       return ok;
+    case 'zoneTemplate': {
+      if (issuer === 'host') return fail('zoneTemplate must be issued by a state');
+      const st = state.states.find((s) => s.id === issuer)!;
+      if (!st.life) return fail('bu dünyada nüfus ekonomisi yok (klasik başlangıç)');
+      const tpls = st.life.templates ?? [];
+      if (cmd.op === 'save') {
+        const col = colonyOf(st, cmd.bodyId!);
+        if (!col) return fail(`state ${issuer} has no colony on body ${cmd.bodyId}`);
+        if (!col.zones.some((z) => z.id === cmd.zoneId)) return fail(`zone ${cmd.zoneId} does not exist`);
+        if (tpls.length >= MAX_TEMPLATES) return fail(`en fazla ${MAX_TEMPLATES} şablon`);
+        if (cmd.name !== undefined && tpls.some((x) => x.name.toLocaleLowerCase('tr') === cmd.name!.trim().toLocaleLowerCase('tr'))) return fail('bu şablon adı kullanılıyor');
+        return ok;
+      }
+      const tpl = tpls.find((x) => x.id === cmd.templateId);
+      if (!tpl) return fail(`template ${cmd.templateId} does not exist`);
+      if (cmd.op === 'delete') return ok;
+      const p = templatePreview(state, issuer, cmd.bodyId!, tpl, cmd.from!);
+      return p.ok ? ok : fail(p.reason!);
+    }
+    case 'setFuelReserve': {
+      if (issuer === 'host') return fail('setFuelReserve must be issued by a state');
+      const st = state.states.find((s) => s.id === issuer)!;
+      if (!st.life) return fail('bu dünyada nüfus ekonomisi yok (klasik başlangıç)');
+      if (!colonyOf(st, cmd.bodyId)) return fail(`state ${issuer} has no colony on body ${cmd.bodyId}`);
+      const solvent = designOf(state, issuer).solvent as Fluid;
+      if (!FLUID_SPEC[solvent].fuel) return fail(`${FLUID_SPEC[solvent].label} yakıt olarak kullanılamaz; rezerv ayrılamaz`);
+      return ok;
+    }
     case 'boostLabor':
     case 'setLabor': {
       if (issuer === 'host') return fail(`${cmd.type} must be issued by a state`);
@@ -450,6 +494,35 @@ export function applyCommand(state: GameState, env: Envelope): void {
       col.labor.mode = cmd.mode;
       if (cmd.priority) col.labor.priority = [...cmd.priority];
       if (cmd.shares) col.labor.shares = { food: cmd.shares.food, industry: cmd.shares.industry, build: cmd.shares.build, service: cmd.shares.service };
+      return;
+    }
+    case 'zoneTemplate': {
+      const life = state.states.find((s) => s.id === issuer)!.life!;
+      const tpls = (life.templates ??= []);
+      if (cmd.op === 'delete') {
+        life.templates = tpls.filter((x) => x.id !== cmd.templateId);
+        if (!life.templates.length) delete life.templates;
+        return;
+      }
+      if (cmd.op === 'save') {
+        const col = colonyOf(state.states.find((s) => s.id === issuer)!, cmd.bodyId!)!;
+        const z = col.zones.find((x) => x.id === cmd.zoneId)!;
+        const n = findBody(state, col.bodyId)!.sectors.length;
+        const id = state.nextId++;
+        tpls.push({ id, name: cmd.name?.trim() || `${z.name} şablonu`.slice(0, 24), span: rangeSectors(z.from, z.to, n).length, layer: z.layer, kind: z.kind, auto: z.auto, budget: z.budget, plan: { ...z.plan } });
+        return;
+      }
+      const tpl = tpls.find((x) => x.id === cmd.templateId)!;
+      const col = colonyOf(state.states.find((s) => s.id === issuer)!, cmd.bodyId!)!;
+      const n = findBody(state, cmd.bodyId!)!.sectors.length;
+      const id = state.nextId++;
+      col.zones.push({ id, name: zoneName(state, col, id), from: cmd.from!, to: (cmd.from! + tpl.span - 1) % n, layer: tpl.layer, kind: tpl.kind, auto: tpl.auto, budget: tpl.budget, spent: 0, plan: { ...tpl.plan } });
+      return;
+    }
+    case 'setFuelReserve': {
+      const col = colonyOf(state.states.find((s) => s.id === issuer)!, cmd.bodyId)!;
+      if (cmd.amount === 0) delete col.fuelReserve;
+      else col.fuelReserve = cmd.amount;
       return;
     }
     case 'boostLabor': {

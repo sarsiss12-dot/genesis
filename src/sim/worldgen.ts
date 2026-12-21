@@ -16,6 +16,7 @@ import { initialFlora } from './biosphere';
 import { HABITAT_ECO, initialFauna, SHALLOW_MAX_DEPTH_M, weatherAt } from './ecology';
 import { canRanch, FARM_YIELD, farmFactor, initColonies, LIFE_PERIOD_TICKS, pastureCapacity, PUMP_YIELD, pumpYield, RANCH_FACTOR, RANCH_LIQUID, ranchUnits } from './life';
 import { revealAround } from './explore';
+import { PROFILE_PERMILLE, TANK_T, tankProfile, type Fluid } from './fluids';
 import { applyGeology, assay, grantStarterGrid, guaranteeStarter, sectorCapacity } from './economy';
 import { aiStyle, defaultStyle } from './architecture';
 
@@ -374,7 +375,7 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
   for (const u of units) u.id = id();
 
   const world: GameState = {
-    schema: 7,
+    schema: 8,
     config: { ...config },
     tick: 0,
     lifeNext: LIFE_PERIOD_TICKS,
@@ -481,6 +482,9 @@ function agriculturalStart(design: SpeciesDesign, body: Body, land: Sector[]): v
   }
   if (!land.some((sec) => (sec.buildings.farm ?? 0) + (sec.buildings.ranch ?? 0) > 0)) cap.buildings.farm = 1;
   for (const sec of land) liquidUse += (sec.buildings.ranch ?? 0) * RANCH_LIQUID;
+  // F4.1-03: two more days of the solvent in tanks (cisterns hold two), in the first sector.
+  const perTank = Math.floor((TANK_T * PROFILE_PERMILLE[tankProfile(design.solvent as Fluid, body.climate?.tempK ?? 0)]) / 1000);
+  cap.buildings.tank = Math.max(1, Math.ceil((liquidUse * 48) / perTank));
   const best = Math.max(...land.map((sec) => pumpYield(design, body, sec)));
   const pumps = Math.max(1, Math.ceil((liquidUse * 1.2) / (best || PUMP_YIELD)));
   const sites = land.filter((sec) => best > 0 && pumpYield(design, body, sec) === best);

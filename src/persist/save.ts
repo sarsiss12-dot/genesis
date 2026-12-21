@@ -9,7 +9,8 @@ import { validateState } from './validate';
 import { canonicalDesign, DEFAULT_SPECIES, isDesignV1, upgradeDesign, type SpeciesDesign } from '../sim/species';
 import { initialFlora } from '../sim/biosphere';
 import { initialFauna } from '../sim/ecology';
-import { colonyFlows, newColony, newEconomy, LIFE_PERIOD_TICKS } from '../sim/life';
+import { CAP_DAYS_PER_STORAGE, colonyFlows, newColony, newEconomy, LIFE_PERIOD_TICKS } from '../sim/life';
+import { PROFILE_PERMILLE, TANK_T, tankProfile, type Fluid } from '../sim/fluids';
 import { applyGeology, assay, distributeLegacyStock, grantStarterGrid, guaranteeStarter } from '../sim/economy';
 import { aiStyle, defaultStyle } from '../sim/architecture';
 import { targetTempK } from '../sim/environment';
@@ -17,7 +18,7 @@ import { assignClimates, fittedGreenhouse } from '../sim/worldgen';
 import type { Body, Colony, PoliticalState } from '../sim/types';
 
 export const SAVE_FORMAT = 'genesis-save';
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
@@ -169,6 +170,38 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
         return { col, pop };
       });
       if (distributeLegacyStock(x.stock, cols)) x.stock = {};
+    }
+    return save;
+  },
+  /**
+   * v7 -> v8 (F4.1): solid depots stop holding the life liquid (KI-0034); the
+   * liquid days each storage building gave become tanks of the same capacity
+   * (rounded up) in the colony's sector with most storage, so no colony loses
+   * stored liquid. Labour boosts, fuel reserves and zone templates are optional
+   * fields (absent = none).
+   */
+  7: (save) => {
+    const state = save.state as unknown as GameState;
+    (state as { schema: number }).schema = 8;
+    for (const x of state.states) {
+      if (!x.life) continue;
+      const design = state.species[x.speciesIndex]!.design;
+      for (const col of x.life.colonies) {
+        const body = state.bodies.find((b) => b.id === col.bodyId)!;
+        let storages = 0;
+        let main: Body['sectors'][number] | null = null;
+        for (const sec of body.sectors) {
+          if (sec.owner !== x.id) continue;
+          const s = (sec.buildings.storage ?? 0) + (sec.undergroundBuildings.storage ?? 0);
+          storages += s;
+          if (s > 0 && (!main || s > (main.buildings.storage ?? 0) + (main.undergroundBuildings.storage ?? 0))) main = sec;
+        }
+        if (!storages || !main) continue;
+        const use = colonyFlows(state, x, col).liquidUse;
+        const perTank = Math.floor((TANK_T * PROFILE_PERMILLE[tankProfile(design.solvent as Fluid, body.climate?.tempK ?? 0)]) / 1000);
+        const tanks = Math.ceil((use * 24 * CAP_DAYS_PER_STORAGE * storages) / perTank);
+        if (tanks > 0) main.buildings.tank = (main.buildings.tank ?? 0) + tanks;
+      }
     }
     return save;
   },

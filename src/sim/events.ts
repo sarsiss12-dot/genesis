@@ -14,4 +14,5 @@ export type TickEvent =
   | { type: 'colonyLost'; stateId: Id; bodyId: Id; food: number; liquid: number; materials: MaterialMap }
   | { type: 'exploreDone'; unitId: Id; reason: string }
   | { type: 'orderDone'; stateId: Id; bodyId: Id; orderId: Id; kind: 'build' | 'excavate' | 'demolish'; building: BuildingType | null; sector: number }
+  | { type: 'powerWarning'; stateId: Id; bodyId: Id; on: boolean; deficitKw: number; unconnected: number; sectors: number[] }
   | { type: 'impact'; meteorId: Id; bodyId: Id; sector: number; kind: 'impact' | 'airburst' | 'absorbed' | 'star' };

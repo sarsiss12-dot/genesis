@@ -11,7 +11,7 @@ export function validateState(s: unknown): string[] {
   const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   if (!isObj(s)) return ['state is not an object'];
   const st = s as unknown as GameState;
-  if (st.schema !== 7) e.push(`unsupported state schema ${String(st.schema)}`);
+  if (st.schema !== 8) e.push(`unsupported state schema ${String(st.schema)}`);
   if (!isObj(st.config)) e.push('config missing');
   else e.push(...validateConfig(st.config).map((x) => `config: ${x}`));
   if (!isInt(st.tick)) e.push('tick must be a non-negative integer');
@@ -194,6 +194,8 @@ function validateEconomy(c: Record<string, unknown>, w: string, b: { sectors: un
   if (!isObjV(c.craft) || Object.entries(c.craft).some(([k, v]) => !['refinery', 'workshop'].includes(k) || !isIntV(v) || (v as number) > 999)) e.push(`${w}: bad production carry`);
   const po = c.powerOrder;
   if (!Array.isArray(po) || po.length !== POWER_USES.length || !POWER_USES.every((u) => po.includes(u))) e.push(`${w}: bad power order`);
+  if (c.powerAlert !== undefined && c.powerAlert !== true) e.push(`${w}: bad power alert`);
+  if (c.fuelReserve !== undefined && (!isIntV(c.fuelReserve) || (c.fuelReserve as number) > 1_000_000_000)) e.push(`${w}: bad fuel reserve`);
 }
 
 /** Schema-6 life ledger (F3.0-01/08): colonies with local stocks, labour policy and harvest modes. */
@@ -201,6 +203,15 @@ function validateLife(life: unknown, where: string, body: (id: number) => { sect
   if (!isObjV(life) || !Array.isArray(life.colonies) || (life.crisis !== 'prevent' && life.crisis !== 'allow')) {
     e.push(`${where}: bad life ledger`);
     return;
+  }
+  if (life.templates !== undefined) {
+    if (!Array.isArray(life.templates) || life.templates.length > 16) e.push(`${where}: bad zone templates`);
+    else
+      for (const x of life.templates as unknown[]) {
+        if (!isObjV(x) || !isIntV(x.id) || (x.id as number) >= nextId || typeof x.name !== 'string' || x.name.length < 1 || x.name.length > 24) e.push(`${where}: bad zone template`);
+        else if (!isIntV(x.span) || (x.span as number) < 1 || (x.layer !== 'surface' && x.layer !== 'underground') || !ZONE_KINDS.includes(x.kind as never) || !ZONE_AUTO.includes(x.auto as never) || !isIntV(x.budget)) e.push(`${where}: bad zone template ${String(x.id)}`);
+        else if (!isObjV(x.plan) || Object.entries(x.plan).some(([k, v]) => !BUILDING_TYPES.includes(k as never) || !isIntV(v))) e.push(`${where}: bad zone template plan`);
+      }
   }
   let prev = -1;
   for (const c of life.colonies as unknown[]) {

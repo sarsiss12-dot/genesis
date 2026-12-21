@@ -185,3 +185,147 @@ describe('small population workforce and AI progress (F4.1-02)', () => {
     expect(popOf(s.state, id)).toBeGreaterThan(45000);
   });
 });
+
+import { readFileSync } from 'node:fs';
+import { loadSave, createSave } from '../src/persist/save';
+import { FLUID_SPEC, FUEL_RECIPES, fluidLedger, PROFILE_PERMILLE, TANK_T, tankProfile, phaseAt } from '../src/sim/fluids';
+import { templatePreview, POWER_WARN_OFF, POWER_WARN_ON } from '../src/sim/economy';
+import { CAP_DAYS_BASE } from '../src/sim/life';
+
+describe('liquid/gas stocks and tanks (F4.1-03)', () => {
+  it('fluid registry: own ids, phases and tank profiles by temperature; fuel recipes are locked', () => {
+    expect(tankProfile('water', 300)).toBe('ambient');
+    expect(tankProfile('water', 250)).toBe('heated');
+    expect(tankProfile('ammonia', 300)).toBe('pressurized');
+    expect(tankProfile('methane', 300)).toBe('cryogenic');
+    expect(phaseAt('methane', 300)).toBe('gas');
+    expect(PROFILE_PERMILLE.cryogenic).toBeLessThan(PROFILE_PERMILLE.ambient);
+    expect(FLUID_SPEC.water.fuel).toBe(false);
+    expect(FUEL_RECIPES.length).toBeGreaterThan(0);
+    for (const r of FUEL_RECIPES) expect(r.lock).toContain('F5');
+  });
+
+  it('solid depots and tanks have separate capacities; damage shrinks tanks and overflow is reported', () => {
+    const s = game(COAST, 50000, 'f40-s');
+    const st = me(s.state);
+    const col = myCol(s.state);
+    const home = homeOf(s.state);
+    const f0 = colonyFlows(s.state, st, col);
+    const tankSec = owned(s.state).find((x) => (x.buildings.tank ?? 0) > 0)!;
+    expect(tankSec).toBeDefined();
+    const per = Math.floor((TANK_T * PROFILE_PERMILLE[tankProfile('ammonia', home.climate!.tempK)]) / 1000);
+    expect(f0.liquidCap).toBe(f0.liquidUse * 24 * CAP_DAYS_BASE + (tankSec.buildings.tank ?? 0) * per);
+    // A storage building adds food days and solid tonnes, no liquid.
+    tankSec.buildings.storage = (tankSec.buildings.storage ?? 0) + 3;
+    const f1 = colonyFlows(s.state, st, col);
+    expect(f1.liquidCap).toBe(f0.liquidCap);
+    expect(f1.foodCap).toBeGreaterThan(f0.foodCap);
+    // Damage: capacity falls, the note says so, the ledger reports the loss.
+    tankSec.damage = 500;
+    const f2 = colonyFlows(s.state, st, col);
+    expect(f2.liquidCap).toBeLessThan(f1.liquidCap);
+    expect(f2.liquidNotes.join(' ')).toContain('tank hasarı');
+    const led = fluidLedger(home, st.id, col, COAST.solvent, f2);
+    expect(led.tankLostT).toBeGreaterThan(0);
+    expect(led.phase).toBe(phaseAt('ammonia', home.climate!.tempK));
+    run(s, 2 * 60);
+    expect(col.liquid).toBeLessThanOrEqual(colonyFlows(s.state, st, col).liquidCap);
+  });
+
+  it('one physical stock: life reserve first, fuel only from the rest; never above the stock', () => {
+    const s = game(COAST, 50000, 'f40-s');
+    const st = me(s.state);
+    const col = myCol(s.state);
+    const home = homeOf(s.state);
+    const body = col.bodyId;
+    expect(validateCommand(s.state, env(s.state, { type: 'setFuelReserve', bodyId: body, amount: -1 })).ok).toBe(false);
+    s.submit(env(s.state, { type: 'setFuelReserve', bodyId: body, amount: 10_000_000 }));
+    s.tick();
+    expect(col.fuelReserve).toBe(10_000_000);
+    const led = fluidLedger(home, st.id, col, COAST.solvent, colonyFlows(s.state, st, col));
+    expect(led.reservedLife + led.reservedFuel + led.free).toBe(led.physical);
+    expect(led.reservedLife + led.reservedFuel).toBeLessThanOrEqual(led.physical);
+    expect(led.reservedFuel).toBe(led.physical - led.reservedLife);
+    // Water is no fuel: the reservation is refused.
+    const w = game(sp(), 50000);
+    expect(validateCommand(w.state, env(w.state, { type: 'setFuelReserve', bodyId: myCol(w.state).bodyId, amount: 10 })).ok).toBe(false);
+  });
+
+  it('a real F4.0 v7 save migrates: storage liquid days become tanks, no stored liquid lost, game continues', () => {
+    const text = readFileSync('tests/fixtures/save-v7-f40-species.json', 'utf8');
+    const exp = JSON.parse(readFileSync('tests/fixtures/save-v7-f40-species.expected.json', 'utf8')) as { savedTick: number; colonies: { bodyId: number; liquid: number; liquidCap: number }[] };
+    const { state, migratedFrom } = loadSave(text);
+    expect(migratedFrom).toBe(7);
+    expect(state.schema).toBe(8);
+    expect(state.tick).toBe(exp.savedTick);
+    const st = state.states[0]!;
+    for (const c of exp.colonies) {
+      const col = st.life!.colonies.find((x) => x.bodyId === c.bodyId)!;
+      expect(col.liquid).toBe(c.liquid);
+      expect(colonyFlows(state, st, col).liquidCap).toBeGreaterThanOrEqual(c.liquidCap);
+    }
+    const s = new Session(state);
+    run(s, DAY_TICKS);
+    const again = loadSave(createSave(s.state, s.log));
+    expect(again.migratedFrom).toBe(8);
+  });
+});
+
+describe('zone templates and energy warnings (F4.1-04)', () => {
+  it('save a zone as a template, preview area/permission/stock, apply elsewhere, delete', () => {
+    const s = game(sp(), 50000);
+    const st = me(s.state);
+    const col = myCol(s.state);
+    const home = homeOf(s.state);
+    const mine = owned(s.state).map((x) => x.index);
+    s.submit(env(s.state, { type: 'zone', bodyId: home.id, op: 'add', from: mine[0]!, to: mine[0]!, kind: 'mixed', plan: { storage: 1 } }));
+    s.tick();
+    const z = col.zones[0]!;
+    s.submit(env(s.state, { type: 'zoneTemplate', op: 'save', bodyId: home.id, zoneId: z.id, name: 'Depo hücresi' }));
+    s.tick();
+    const tpl = st.life!.templates![0]!;
+    expect(tpl.span).toBe(1);
+    expect(tpl.plan).toEqual({ storage: 1 });
+    // Overlap and foreign ground are refused with reasons.
+    expect(templatePreview(s.state, st.id, home.id, tpl, mine[0]!).reason).toContain('çakışıyor');
+    const foreign = home.sectors.find((x) => x.owner !== st.id)!;
+    expect(templatePreview(s.state, st.id, home.id, tpl, foreign.index).reason).toContain('yetki');
+    // Not enough materials: refused before anything is placed.
+    const saved = { ...col.stock };
+    col.stock = {};
+    expect(templatePreview(s.state, st.id, home.id, tpl, mine[1]!).reason).toContain('malzeme yetersiz');
+    col.stock = saved;
+    const p = templatePreview(s.state, st.id, home.id, tpl, mine[1]!);
+    expect(p.ok, p.reason ?? '').toBe(true);
+    expect(p.cost.silicate).toBeGreaterThan(0);
+    s.submit(env(s.state, { type: 'zoneTemplate', op: 'apply', bodyId: home.id, templateId: tpl.id, from: mine[1]! }));
+    s.tick();
+    expect(col.zones).toHaveLength(2);
+    expect(col.zones[1]!.plan).toEqual({ storage: 1 });
+    expect(validateCommand(s.state, env(s.state, { type: 'zoneTemplate', op: 'apply', bodyId: home.id, templateId: 999999, from: 0 })).ok).toBe(false);
+    s.submit(env(s.state, { type: 'zoneTemplate', op: 'delete', templateId: tpl.id }));
+    s.tick();
+    expect(st.life!.templates).toBeUndefined();
+    expect(loadSave(createSave(s.state, s.log)).state.states[0]!.life!.templates).toBeUndefined();
+  });
+
+  it('energy warning: one grouped event on, none while short, one off after recovery (hysteresis)', () => {
+    expect(POWER_WARN_ON).toBeLessThan(POWER_WARN_OFF);
+    const s = game(sp(), 50000);
+    const col = myCol(s.state);
+    const gens = owned(s.state).filter((x) => (x.buildings.solar ?? 0) + (x.buildings.geothermal ?? 0) > 0);
+    const saved = gens.map((x) => ({ ...x.buildings }));
+    for (const x of gens) {
+      delete x.buildings.solar;
+      delete x.buildings.geothermal;
+    }
+    const ev1 = run(s, 3 * 60).filter((e) => e.type === 'powerWarning' && e.stateId === me(s.state).id);
+    expect(ev1, JSON.stringify(ev1)).toHaveLength(1);
+    expect(ev1[0]!.type === 'powerWarning' && ev1[0]!.on).toBe(true);
+    expect(col.powerAlert).toBe(true);
+    gens.forEach((x, i) => Object.assign(x.buildings, saved[i]));
+    const ev2 = run(s, DAY_TICKS).filter((e) => e.type === 'powerWarning' && e.stateId === me(s.state).id);
+    expect(ev2.filter((e) => e.type === 'powerWarning' && !e.on).length).toBeGreaterThanOrEqual(1);
+    expect(ev2.length).toBeLessThanOrEqual(4);
+  });
+});
