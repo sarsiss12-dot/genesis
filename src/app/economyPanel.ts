@@ -446,9 +446,11 @@ export class EconomyPanel {
       this.add('p', 'Kuyruk boş. İnşa sekmesinden sipariş verin veya bir bölgeyi otomatiğe alın.', 'hint', pane);
       return;
     }
-    const active = col.orders.filter((o) => !o.paused && o.arrive === undefined).slice(0, f.orderCap);
-    const per = active.length ? Math.floor((Math.floor(f.buildCrew / active.length) * f.efficiency) / 1000) : 0;
-    this.add('p', `Aynı anda en çok ${f.orderCap} sipariş çalışır (nüfusla artar); ekip ${f.buildCrew} kişi, sipariş başına ~${per} kişi-sa/sa.`, 'hint', pane);
+    // F5.1-03: the hourly crew assignment (o.crew) is the truth; depots field a limited number of crews.
+    const active = col.orders.filter((o) => o.crew !== undefined);
+    const per = active.length ? Math.floor((active[0]!.crew! * f.efficiency) / 1000) : 0;
+    const booked = active.reduce((a, o) => a + (o.crew ?? 0), 0);
+    this.add('p', `Aynı anda en çok ${f.orderCap} sipariş çalışır (nüfusla artar); her depo sınırlı ekip çıkarır (çekirdek 3, depo binası başına +2). Ekip ${f.buildCrew} kişi, atanan ${booked} kişi, sipariş başına ~${per} kişi-sa/sa.`, 'hint', pane).dataset.role = 'ep-crews';
     col.orders.forEach((o, i) => {
       const row = this.add('div', '', 'lp-job ep-order', pane);
       row.dataset.order = String(o.id);
@@ -456,7 +458,7 @@ export class EconomyPanel {
       const isActive = active.includes(o);
       const what = o.building ? BUILDING_STYLE[o.building].label : 'yuva';
       const walk = o.arrive !== undefined ? Math.max(1, Math.ceil((o.arrive - this.host.state.tick) / 60)) : 0;
-      const eta = walk && !o.paused ? `ekip yolda (~${walk} sa), sonra ~${per > 0 ? Math.ceil((o.work - o.done) / per) : '?'} sa` : isActive && per > 0 ? `~${Math.ceil((o.work - o.done) / per)} sa` : o.paused ? 'duraklatıldı' : 'sırada';
+      const eta = walk && !o.paused ? `ekip yolda (~${walk} sa), sonra ~${per > 0 ? Math.ceil((o.work - o.done) / per) : '?'} sa` : isActive && per > 0 ? `${o.crew} kişi${o.depot !== undefined ? ` (depo s${o.depot})` : ''} · ~${Math.ceil((o.work - o.done) / per)} sa` : o.paused ? 'duraklatıldı' : o.wait === 'depot' ? `depo s${o.depot} ekipleri dolu` : 'sırada';
       this.add('span', `${ORDER_LABEL[o.kind]} ${what} · s${o.sector}${o.layer === 'underground' ? ' (yeraltı)' : ''} · %${pct} · ${eta}${total(o.held) ? ` · ayrılmış ${matText(o.held)}` : ''}`, undefined, row);
       const op = (x: 'pause' | 'resume' | 'cancel' | 'top') => this.send({ type: 'order', bodyId: col.bodyId, orderId: o.id, op: x });
       if (i > 0) this.button('⤒', `Sipariş ${o.id} başa al`, () => op('top'), row);

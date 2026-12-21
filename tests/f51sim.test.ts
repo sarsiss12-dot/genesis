@@ -13,7 +13,8 @@ import { validateCommand } from '../src/sim/commands';
 import { validateState } from '../src/persist/validate';
 import { loadSave } from '../src/persist/save';
 import { readFileSync } from 'node:fs';
-import { buildPreview, BUILD_WORK } from '../src/sim/economy';
+import { buildPreview, BUILD_WORK, CREW_KMH, crewPass, DEPOT_CORE_CREWS, depotCrews, depotSectors, depotService, gridTopology, hasLayerPort, staffOrders } from '../src/sim/economy';
+import { colonyFlows } from '../src/sim/life';
 import { addSite, complexAt, COMPLEX_KINDS, COMPLEX_WORK_PERMILLE, freeSlot, MAX_BUILD_SLOPE, removeSite, sitesInSync, slotBlock, slotCount, slotSlope, syncAllSites } from '../src/sim/sites';
 import { aiCommands } from '../src/sim/ai';
 import { edgeMarker } from '../src/app/render';
@@ -22,9 +23,9 @@ import type { Body, BuildingType, GameState, Unit } from '../src/sim/types';
 import { DEFAULT_SPECIES, type SpeciesDesign } from '../src/sim/species';
 import { testConfig } from './helpers';
 
-const sp = (): SpeciesDesign => {
-  const d = { ...structuredClone(DEFAULT_SPECIES), name: 'Test' };
-  d.diet = d.metabolism === 'heterotroph' ? 'omnivore' : null;
+const sp = (over: Partial<SpeciesDesign> = {}): SpeciesDesign => {
+  const d = { ...structuredClone(DEFAULT_SPECIES), name: 'Test', ...over };
+  if (!('diet' in over)) d.diet = d.metabolism === 'heterotroph' ? 'omnivore' : null;
   return d;
 };
 const game = (d: SpeciesDesign, pop: number, seed: string) => Session.fromConfig(testConfig({ seed, species: d, demoAssets: false, homeworld: 'fitted', startPopulation: pop }));
@@ -335,5 +336,96 @@ describe('F5.1-02 building sites and complexes (DEC-0038)', () => {
     expect(state.bodies.map((b) => b.sectors.map((x) => ({ ...x.buildings })))).toEqual(before);
     expect(allInSync(state)).toBe(true);
     expect(validateState(state)).toEqual([]);
+  });
+});
+
+describe('F5.1-03 depot network and crews (DEC-0039)', () => {
+  it('crews come from the construction workforce: never double-booked, depots field at most their crews', () => {
+    const s = game(sp(), 50000, 'f51-crew');
+    const st = me(s.state);
+    const col = st.life!.colonies[0]!;
+    const home = homeOf(s.state);
+    col.stock = { ...col.stock, silicate: 1e6, iron: 1e6, steel: 1e5, wire: 1e5, components: 1e5 };
+    // Queue many orders across the colony.
+    const own = home.sectors.filter((x) => x.owner === st.id && buildPreview(s.state, st.id, home.id, x.index, 'housing').ok);
+    for (const x of own.slice(0, 12)) s.submit({ issuer: st.id, cmd: { type: 'build', bodyId: home.id, sector: x.index, building: 'housing' } });
+    let staffedHours = 0;
+    for (let h = 0; h < 48; h++) {
+      run(s, 60);
+      const f = colonyFlows(s.state, st, col);
+      const crews = col.orders.filter((o) => o.crew !== undefined);
+      expect(crews.reduce((a, o) => a + o.crew!, 0)).toBeLessThanOrEqual(f.buildCrew);
+      const per = new Map<number, number>();
+      for (const o of crews) if (o.depot !== undefined) per.set(o.depot, (per.get(o.depot) ?? 0) + 1);
+      for (const [d, k] of per) expect(k).toBeLessThanOrEqual(depotCrews(home, st.id, d));
+      if (crews.length) staffedHours++;
+    }
+    expect(staffedHours).toBeGreaterThan(0);
+  });
+
+  it('a depot with no storage fields three crews; more orders wait with a reason', () => {
+    const s = game(sp(), 50000, 'f51-depot');
+    const st = me(s.state);
+    const col = st.life!.colonies[0]!;
+    const home = homeOf(s.state);
+    for (const x of home.sectors) {
+      delete x.buildings.storage;
+      delete x.undergroundBuildings.storage;
+    }
+    const core = depotSectors(home, st.id);
+    expect(core).toHaveLength(1);
+    expect(depotCrews(home, st.id, core[0]!)).toBe(DEPOT_CORE_CREWS);
+    col.orders = [];
+    for (let k = 0; k < 6; k++) col.orders.push({ id: s.state.nextId++, kind: 'build', sector: core[0]!, layer: 'surface', building: 'housing', work: 5000, done: 0, cost: {}, held: {}, paused: false, zone: null, depot: core[0]! });
+    const active = staffOrders(s.state, home, st.id, col, { buildCrew: 600, orderCap: 10 });
+    expect(active).toHaveLength(3);
+    expect(col.orders.filter((o) => o.wait === 'depot')).toHaveLength(3);
+    expect(active.every((o) => o.crew === 200)).toBe(true);
+    // A storage building adds two crews.
+    home.sectors[core[0]!]!.buildings.storage = 1;
+    expect(staffOrders(s.state, home, st.id, col, { buildCrew: 600, orderCap: 10 })).toHaveLength(5);
+  });
+
+  it('crews walk the real surface distance, only through passable ground; a crossing technology opens the way', () => {
+    const s = game(sp(), 50000, 'f51-walk');
+    const st = me(s.state);
+    const home = homeOf(s.state);
+    const n = home.sectors.length;
+    const c = depotSectors(home, st.id)[0]!;
+    const t = (c + 2) % n;
+    const site = home.sectors[t]!;
+    site.owner = st.id;
+    const pass = crewPass(s.state, st.id, home);
+    const dep = depotService(home, st.id, t, () => true)!;
+    const arcKm = (2 * Math.PI * home.radiusKm) / n;
+    expect(dep.km).toBe(Math.round(dep.dist * arcKm));
+    expect(dep.travelTicks).toBe(Math.max(1, Math.ceil(dep.km / CREW_KMH)) * 60);
+    // Flood one sector on each way round: no passable walk for a land species.
+    for (const k of [(c + 1) % n, (c + n - 3) % n]) home.sectors[k]!.elevationM = home.seaLevelM - 500;
+    for (const k of [(c + 1) % n, (c + n - 3) % n]) expect(crewPass(s.state, st.id, home)(k)).toBe(false);
+    expect(depotService(home, st.id, t, crewPass(s.state, st.id, home))).toBeNull();
+    expect(pass(t)).toBe(true);
+    st.research!.done = [...st.research!.done, 'A_AQUA_LIFE'].sort();
+    expect(depotService(home, st.id, t, crewPass(s.state, st.id, home))?.dist).toBe(2);
+  });
+
+  it('KI-0040: a seabed sector of an aquatic species carries power down its shaft only with a port there', () => {
+    const s = game(sp({ habitat: 'aquatic', anatomy: { ...DEFAULT_SPECIES.anatomy, legs: 0, fins: 4, tail: 'fluke' } } as Partial<SpeciesDesign>), 3000, 'f51-aq');
+    const st = me(s.state);
+    const col = st.life!.colonies[0]!;
+    const body = homeOf(s.state);
+    const node = body.sectors.find((x) => x.owner === st.id && (x.buildings.solar ?? 0) + (x.buildings.geothermal ?? 0) > 0)!;
+    const sec = body.sectors[(node.index + 1) % body.sectors.length]!;
+    sec.owner = st.id;
+    sec.elevationM = Math.min(sec.elevationM, body.seaLevelM - 800);
+    expect(sec.elevationM < body.seaLevelM).toBe(true);
+    delete sec.buildings.pylon;
+    delete sec.undergroundBuildings.pylon;
+    sec.excavatedSlots = Math.max(1, sec.excavatedSlots);
+    sec.undergroundBuildings.mine = 1;
+    expect(gridTopology(body, st.id, col).undergroundComp.has(sec.index)).toBe(false);
+    sec.undergroundBuildings.pylon = 1;
+    expect(hasLayerPort(sec)).toBe(true);
+    expect(gridTopology(body, st.id, col).undergroundComp.has(sec.index)).toBe(true);
   });
 });

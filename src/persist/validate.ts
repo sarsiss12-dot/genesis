@@ -215,6 +215,10 @@ function validateEconomy(c: Record<string, unknown>, w: string, b: { sectors: un
       if (isObjV(o.cost) && isObjV(o.held)) for (const [k, v] of Object.entries(o.held)) if ((v as number) > ((o.cost[k] as number) ?? 0)) e.push(`${ow}: holds more ${k} than it costs`);
       if (typeof o.paused !== 'boolean') e.push(`${ow}: paused must be boolean`);
       if (o.arrive !== undefined && !isIntV(o.arrive)) e.push(`${ow}: arrive must be a non-negative integer`);
+      if (o.slot !== undefined && !isIntV(o.slot)) e.push(`${ow}: slot must be a non-negative integer`);
+      if (o.depot !== undefined && !(isIntV(o.depot) && (o.depot as number) < n)) e.push(`${ow}: bad depot sector`);
+      if (o.crew !== undefined && !isIntV(o.crew, 1)) e.push(`${ow}: crew must be a positive integer`);
+      if (o.wait !== undefined && o.wait !== 'cap' && o.wait !== 'depot') e.push(`${ow}: bad wait reason`);
       if (o.zone !== null && !isIntV(o.zone, 1)) e.push(`${ow}: bad zone`);
     }
   if (!Array.isArray(c.zones)) e.push(`${w}: zones must be an array`);

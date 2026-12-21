@@ -329,6 +329,10 @@ export interface WorkOrder {
   arrive?: number;
   /** F5.1-02: capacity slot chosen for a surface building (absent: nearest free slot on completion). */
   slot?: number;
+  /** F5.1-03: depot sector whose crew serves the order; crew size this hour; why it waits for a crew. */
+  depot?: number;
+  crew?: number;
+  wait?: 'cap' | 'depot';
 }
 
 export const ZONE_KINDS = ['housing', 'farm', 'mining', 'industry', 'energy', 'protect', 'mixed'] as const;

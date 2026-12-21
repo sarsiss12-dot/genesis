@@ -391,7 +391,8 @@ describe('F5.0-08 depot service range and crew travel', () => {
     s.tick();
     const o = col.orders.find((x) => x.sector === far.index)!;
     expect(o).toBeDefined();
-    const d = p2.depot!.dist;
+    // F5.1-03: travel time follows the walked surface distance (km), in whole hours.
+    const d = p2.depot!.travelH;
     expect(o.arrive).toBe(s.state.tick - 1 + d * DEPOT_TRAVEL_TICKS);
     run(s, (d * DEPOT_TRAVEL_TICKS) - 60);
     expect(o.done).toBe(0);
