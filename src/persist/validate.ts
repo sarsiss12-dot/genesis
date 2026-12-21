@@ -223,6 +223,8 @@ function validateLife(life: unknown, where: string, body: (id: number) => { sect
     else {
       const sh = l.shares;
       if (!isObjV(sh) || !JOBS.every((j) => isIntV(sh[j]) && (sh[j] as number) <= 1000) || JOBS.reduce((a, j) => a + (sh[j] as number), 0) > 1000) e.push(`${w}: bad labour shares`);
+      const bo = l.boost;
+      if (bo !== undefined && (!isObjV(bo) || !JOBS.includes(bo.job as never) || !isIntV(bo.until))) e.push(`${w}: bad labour boost`);
     }
     validateEconomy(c, w, b, e, nextId);
     if (!isObjV(c.harvest)) e.push(`${w}: harvest must be an object`);

@@ -25,6 +25,8 @@ export type Command =
   | { type: 'spawnMeteor'; x: number; y: number; vx: number; vy: number; massT: number; radiusM: number; composition: ResourceMap }
   /** F3.0-02: labour mode of the issuer's colony on a body ('priority' needs every job once; 'manual' shares in permille, sum <= 1000). */
   | { type: 'setLabor'; bodyId: Id; mode: LaborMode; priority?: Job[]; shares?: JobMap }
+  /** F4.1-02: temporary labour priority for some hours (job null clears it). */
+  | { type: 'boostLabor'; bodyId: Id; job: Job | null; hours: number }
   /** F3.0-04: wild-harvest policy of one of the issuer's sectors. */
   | { type: 'setHarvest'; bodyId: Id; sector: number; mode: HarvestMode }
   /** F3.0-03: predator food-crisis policy of the issuer. */
@@ -59,6 +61,9 @@ const isFiniteNum = (v: unknown): v is number => typeof v === 'number' && Number
 const isSafeInt = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v);
 
 /** Structural validation of an untrusted envelope (no state access). */
+/** Longest temporary labour priority (one week). */
+export const BOOST_MAX_HOURS = 168;
+
 export function validateShape(env: unknown): Validation {
   if (!isObj(env)) return fail('envelope must be an object');
   const issuer = env.issuer;
@@ -100,6 +105,11 @@ export function validateShape(env: unknown): Validation {
       if (sum > 1_000_000) return fail('spawnMeteor.composition exceeds 1,000,000 ppm');
       return ok;
     }
+    case 'boostLabor':
+      if (!isSafeInt(c.bodyId)) return fail('boostLabor.bodyId must be an integer');
+      if (c.job !== null && !JOBS.includes(c.job as Job)) return fail(`boostLabor.job must be null or one of ${JOBS.join(', ')}`);
+      if (!isSafeInt(c.hours) || (c.hours as number) < 1 || (c.hours as number) > BOOST_MAX_HOURS) return fail(`boostLabor.hours must be 1..${BOOST_MAX_HOURS}`);
+      return ok;
     case 'setLabor': {
       if (!isSafeInt(c.bodyId)) return fail('setLabor.bodyId must be an integer');
       if (!LABOR_MODES.includes(c.mode as LaborMode)) return fail(`setLabor.mode must be one of ${LABOR_MODES.join(', ')}`);
@@ -284,8 +294,9 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
     case 'spawnMeteor':
       if (issuer !== 'host') return fail('spawnMeteor is a host/scenario command');
       return ok;
+    case 'boostLabor':
     case 'setLabor': {
-      if (issuer === 'host') return fail('setLabor must be issued by a state');
+      if (issuer === 'host') return fail(`${cmd.type} must be issued by a state`);
       const st = state.states.find((s) => s.id === issuer)!;
       if (!st.life) return fail('bu dünyada nüfus ekonomisi yok (klasik başlangıç)');
       if (!colonyOf(st, cmd.bodyId)) return fail(`state ${issuer} has no colony on body ${cmd.bodyId}`);
@@ -439,6 +450,12 @@ export function applyCommand(state: GameState, env: Envelope): void {
       col.labor.mode = cmd.mode;
       if (cmd.priority) col.labor.priority = [...cmd.priority];
       if (cmd.shares) col.labor.shares = { food: cmd.shares.food, industry: cmd.shares.industry, build: cmd.shares.build, service: cmd.shares.service };
+      return;
+    }
+    case 'boostLabor': {
+      const col = colonyOf(state.states.find((s) => s.id === issuer)!, cmd.bodyId)!;
+      if (cmd.job === null) delete col.labor.boost;
+      else col.labor.boost = { job: cmd.job, until: state.tick + cmd.hours * 60 };
       return;
     }
     case 'setHarvest': {

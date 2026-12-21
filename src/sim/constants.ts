@@ -74,6 +74,7 @@ export const BUILD_COST: Record<BuildingType, ResourceMap> = {
   geothermal: { iron: 40, silicate: 40 },
   battery: { iron: 30, silicate: 10 },
   pylon: { iron: 10 },
+  ranch: { iron: 10, silicate: 60 },
 };
 /** Building types of the classic (F0..F3) compatibility mode. */
 export const CLASSIC_BUILDINGS: readonly BuildingType[] = ['farm', 'housing', 'workshop', 'mine', 'launchpad', 'storage', 'admin', 'pump'];

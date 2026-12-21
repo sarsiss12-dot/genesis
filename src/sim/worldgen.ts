@@ -13,10 +13,10 @@ import { albedoOf, assess, deriveClimate, equilibriumK, GREENHOUSE_MAX, GREENHOU
 import { aiCandidates, placeAiSpecies, StartGenerationError } from './startgen';
 import { NameRegistry } from './names';
 import { initialFlora } from './biosphere';
-import { initialFauna, SHALLOW_MAX_DEPTH_M } from './ecology';
-import { FARM_YIELD, farmFactor, initColonies, LIFE_PERIOD_TICKS, PUMP_YIELD, pumpYield } from './life';
+import { HABITAT_ECO, initialFauna, SHALLOW_MAX_DEPTH_M, weatherAt } from './ecology';
+import { canRanch, FARM_YIELD, farmFactor, initColonies, LIFE_PERIOD_TICKS, pastureCapacity, PUMP_YIELD, pumpYield, RANCH_FACTOR, RANCH_LIQUID, ranchUnits } from './life';
 import { revealAround } from './explore';
-import { applyGeology, assay, grantStarterGrid, guaranteeStarter } from './economy';
+import { applyGeology, assay, grantStarterGrid, guaranteeStarter, sectorCapacity } from './economy';
 import { aiStyle, defaultStyle } from './architecture';
 
 /** A 'random' homeworld never assesses below this (F4.0-01); 'challenge' has no floor. */
@@ -408,6 +408,10 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
   return world;
 }
 
+/** F4.1-01: start food buffer (permille of need) and the start efficiency (800 + welfare 600 / 5). */
+export const START_FOOD_MARGIN = 1150;
+export const START_EFFICIENCY = 920;
+
 /** F4.0-02: start materials of a species colony (raw from the former global stock plus starter refined goods). */
 export const START_STOCK = { silicate: 2000, carbon: 200, iron: 800, copper: 100, steel: 150, wire: 60 } as const;
 
@@ -421,29 +425,62 @@ function agriculturalStart(design: SpeciesDesign, body: Body, land: Sector[]): v
   const e = speciesEffects(design);
   const cap = land[0]!;
   Object.assign(cap.buildings, { storage: 1, admin: 1, mine: 1, workshop: 1 });
-  // F3.0-01: farms sized to the colony's total need (115 %) at each sector's own
-  // yield, split by largest remainder (not one per sector: every farm needs workers).
+  // F3.0-01 / F4.1-01: food buildings sized to the colony's need with a start
+  // buffer (START_FOOD_MARGIN), at each sector's expected yield: the start
+  // efficiency (welfare 600), a day of weather (work loss by exposure and the
+  // comfort band by the sector's own temperature). Land pastures of meat eaters
+  // stop at their sustainable capacity (pastureCapacity, KI-0036); the rest of
+  // the need goes to closed husbandry/aquaculture (ranch). Counts are split by
+  // largest remainder (every building needs workers).
+  const he = HABITAT_ECO[design.habitat];
   let liquidUse = 0;
-  const need = land.map((sec, i) => {
-    const use = (sec.population * e.foodNeed) / 24_000;
+  const farmEq = (sec: Sector, b: 'farm' | 'ranch') => {
+    let sum = 0;
+    for (let h = 0; h < 6; h++) {
+      const w = weatherAt(body, sec.index, h * 240);
+      const wf = 1000 - Math.floor(((1000 - w.work) * he.exposure) / 1000);
+      const f = b === 'ranch' ? RANCH_FACTOR : Math.max(100, farmFactor(design, body, { ...sec, buildings: { ...sec.buildings, farm: 1 } }, w));
+      sum += Math.floor((f * wf) / 1000);
+    }
+    return Math.max(1, Math.floor((Math.floor(sum / 6) * START_EFFICIENCY) / 1000));
+  };
+  // The colony's food is one pooled stock, so the food buildings go where they
+  // yield most per worker (greedy by expected output), not where people live
+  // (F4.1-02: low-yield highland farms took every worker at 3k/50k).
+  let use = 0;
+  for (const sec of land) {
+    use += (sec.population * e.foodNeed) / 24_000;
     liquidUse += (sec.population * e.liquidNeed) / 24_000;
-    sec.buildings.farm = 1;
-    const factor = Math.max(100, farmFactor(design, body, sec));
-    delete sec.buildings.farm;
-    return { i, sec, x: (use * 1.15 * 1000) / (FARM_YIELD * factor) };
-  });
-  const total = Math.max(1, Math.ceil(need.reduce((a, n) => a + n.x, 0)));
-  let left = total;
-  for (const n of need) {
-    const k = Math.floor(n.x);
-    if (k) n.sec.buildings.farm = k;
-    left -= k;
   }
-  for (const n of [...need].sort((a, b) => b.x - Math.floor(b.x) - (a.x - Math.floor(a.x)) || a.i - b.i)) {
-    if (left <= 0) break;
-    n.sec.buildings.farm = (n.sec.buildings.farm ?? 0) + 1;
-    left--;
+  const want = (use * START_FOOD_MARGIN) / 1000;
+  const floorNeed = (use * 1050) / 1000;
+  const rows = land.map((sec) => ({
+    sec,
+    farm: farmEq(sec, 'farm'),
+    ranch: canRanch(design) ? farmEq(sec, 'ranch') : 0,
+    pasture: pastureCapacity(design, body, sec),
+    room: Math.floor((sectorCapacity(body, sec) * 7) / 10) - (sec.index === cap.index ? 4 : 0),
+  }));
+  let made = 0;
+  for (let guard = 0; guard < 5000; guard++) {
+    if (made >= floorNeed && made >= want - (FARM_YIELD * 500) / 1000) break;
+    let best: { r: (typeof rows)[number]; b: 'farm' | 'ranch'; out: number } | null = null;
+    for (const r of rows) {
+      const farms = r.sec.buildings.farm ?? 0;
+      const ranches = r.sec.buildings.ranch ?? 0;
+      if (farms + ranches >= Math.max(1, r.room)) continue;
+      // Past the sustainable pasture a meat eater's extra herd adds nothing (omnivore crops keep 70 %).
+      const fo = farms + 1 > r.pasture ? (design.diet === 'carnivore' ? 0 : Math.floor((r.farm * 7) / 10)) : r.farm;
+      const ro = r.ranch ? Math.floor(((ranchUnits(ranches + 1) - ranchUnits(ranches)) * r.ranch) / 1000) : 0;
+      const pick = fo >= ro ? { b: 'farm' as const, out: fo } : { b: 'ranch' as const, out: ro };
+      if (pick.out > 0 && (!best || pick.out > best.out)) best = { r, ...pick };
+    }
+    if (!best) break;
+    best.r.sec.buildings[best.b] = (best.r.sec.buildings[best.b] ?? 0) + 1;
+    made += (FARM_YIELD * best.out) / 1000;
   }
+  if (!land.some((sec) => (sec.buildings.farm ?? 0) + (sec.buildings.ranch ?? 0) > 0)) cap.buildings.farm = 1;
+  for (const sec of land) liquidUse += (sec.buildings.ranch ?? 0) * RANCH_LIQUID;
   const best = Math.max(...land.map((sec) => pumpYield(design, body, sec)));
   const pumps = Math.max(1, Math.ceil((liquidUse * 1.2) / (best || PUMP_YIELD)));
   const sites = land.filter((sec) => best > 0 && pumpYield(design, body, sec) === best);

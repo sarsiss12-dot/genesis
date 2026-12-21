@@ -27,6 +27,7 @@ export const FUNC_HEIGHT: Record<BuildingType, number> = {
   battery: 0.6,
   pylon: 1.5,
   launchpad: 1.2,
+  ranch: 0.45,
 };
 
 /** Stroke tint per style (the fill stays the function colour). */
@@ -171,6 +172,15 @@ function adorn(ctx: CanvasRenderingContext2D, type: BuildingType, w: number, h: 
       for (const f of [-0.6, -0.2, 0.2, 0.6]) {
         ctx.moveTo(f * hw * 1.6, 0);
         ctx.lineTo(f * hw * 1.6, -h * 0.5);
+      }
+      break;
+    case 'ranch':
+      // Enclosure: a low pen roof and fence posts (closed husbandry / aquaculture pen).
+      ctx.moveTo(-hw * 1.2, -h * 0.3);
+      ctx.lineTo(hw * 1.2, -h * 0.3);
+      for (const f of [-0.9, -0.3, 0.3, 0.9]) {
+        ctx.moveTo(f * hw * 1.2, 0);
+        ctx.lineTo(f * hw * 1.2, -h * 0.3);
       }
       break;
     case 'storage':

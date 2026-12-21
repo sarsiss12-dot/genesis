@@ -29,7 +29,7 @@
 import { hash32, isLiquidSector } from './biosphere';
 import { isOcean } from './coords';
 import { weatherAt } from './ecology';
-import { activeOrders, colonyFlows, type ColonyFlows, farmGain, pumpYield, MAX_ACTIVE_ORDERS, ORDER_CREW, PEOPLE_PER_HOUSING } from './life';
+import { activeOrders, canRanch, colonyFlows, type ColonyFlows, FARM_YIELD, farmGain, foodBuildingName, pumpYield, RANCH_LIQUID, RANCH_UPKEEP, ranchGain, MAX_ACTIVE_ORDERS, ORDER_CREW, PEOPLE_PER_HOUSING } from './life';
 import { findBody } from './orbit';
 import { seedRng } from './rng';
 import { scaledCost, speciesEffects, type SpeciesDesign } from './species';
@@ -138,15 +138,16 @@ export const BUILD_COST_V2: Record<BuildingType, MaterialMap> = {
   battery: { steel: 20, wire: 10 },
   pylon: { steel: 5, wire: 5 },
   launchpad: { silicate: 200, steel: 300, components: 20 },
+  ranch: { silicate: 60, steel: 10 },
 };
-export const BUILD_WORK: Record<BuildingType, number> = { farm: 4000, housing: 6000, storage: 4000, admin: 10000, pump: 5000, mine: 8000, workshop: 10000, refinery: 12000, solar: 5000, geothermal: 10000, battery: 5000, pylon: 1500, launchpad: 40000 };
+export const BUILD_WORK: Record<BuildingType, number> = { farm: 4000, housing: 6000, storage: 4000, admin: 10000, pump: 5000, mine: 8000, workshop: 10000, refinery: 12000, solar: 5000, geothermal: 10000, battery: 5000, pylon: 1500, launchpad: 40000, ranch: 5000 };
 export const EXCAVATE_COST_V2: MaterialMap = { silicate: 40, steel: 20 };
 export const EXCAVATE_WORK = 12000;
 /** Demolition takes this share of the build work and returns this share of the materials. */
 export const DEMOLISH_WORK_PERMILLE = 250;
 export const SCRAP_PERMILLE = 500;
 /** Buildings whose loss endangers the colony (bulk demolish asks for confirmation). */
-export const CRITICAL_BUILDINGS: readonly BuildingType[] = ['farm', 'pump', 'housing', 'storage', 'admin', 'solar', 'geothermal'];
+export const CRITICAL_BUILDINGS: readonly BuildingType[] = ['farm', 'ranch', 'pump', 'housing', 'storage', 'admin', 'solar', 'geothermal'];
 
 export function buildCostV2(d: SpeciesDesign, b: BuildingType): MaterialMap {
   const p = speciesEffects(d).buildCost;
@@ -778,7 +779,11 @@ function effectText(state: GameState, st: PoliticalState, body: Body, sec: Secto
   const d = designOf(state, st.id);
   switch (b) {
     case 'farm':
-      return `besin ≈ +${Math.floor((70 * farmGain(d, body, sec)) / 1000)}/sa (tam kadro)`;
+      return `${foodBuildingName(d, body, sec, 'farm')}: besin ≈ +${Math.floor((FARM_YIELD * farmGain(d, body, sec)) / 1000)}/sa (tam kadro)${farmGain(d, body, sec) === 0 && d.diet === 'carnivore' ? ' — otlak sürdürülebilir kapasitede; kapalı yetiştirme önerilir' : ''}`;
+    case 'ranch':
+      return canRanch(d)
+        ? `${foodBuildingName(d, body, sec, 'ranch')}: besin ≈ +${Math.floor((FARM_YIELD * ranchGain(d, sec)) / 1000)}/sa (tam kadro), ${RANCH_LIQUID} yaşam sıvısı/sa, ${RANCH_UPKEEP}× bakım; yabani otlaktan bağımsız`
+        : 'otçul/ototrof tür hayvan yetiştirmez';
     case 'pump': {
       const y = pumpYield(d, body, sec);
       return y ? `yaşam sıvısı ≈ +${y}/sa` : 'bu gövdede türün çözücüsü yok: pompa sıvı veremez';
@@ -853,6 +858,7 @@ export function buildPreview(state: GameState, stId: Id, bodyId: Id, sector: num
     if (building === 'solar' && !(body.climate && body.climate.fluxPermille > 0)) return fail('yıldız ışığı yok: güneş toplayıcı çalışmaz');
   }
   if (building === 'launchpad') return fail('fırlatma rampası gerçek altyapı değil (F7); tür kipinde kurulamaz');
+  if (building === 'ranch' && !canRanch(d)) return fail('kapalı yetiştirme yalnız etçil/hepçil türler için (otçul ve ototroflar tarla/bahçe kullanır)');
   if (!has(col.stock, cost)) return fail(`malzeme yetersiz: ${missing(col.stock, cost)}`);
   out.ok = true;
   return out;
@@ -1004,10 +1010,26 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
   const allow = (k: ZoneKind) => kinds === 'ai' || kinds === 'mixed' || kinds === k;
   // While food or life liquid is short, only food and liquid buildings are suggested.
   const hungry = f.foodProd < f.foodUse || f.liquidProd < f.liquidUse;
-  if (hungry && (queued('farm') || queued('pump'))) return { none: 'besin/sıvı binası inşa ediliyor; başka yatırım bekliyor' };
+  // F4.1-01: the net stock trend sets how many food orders may wait at once: one, or two when the
+  // stock lasts under 3 days at the current deficit (same commands, same preview; no bonus).
+  const foodOrders = col.orders.filter((o) => o.kind === 'build' && (o.building === 'farm' || o.building === 'ranch')).length;
+  const deficit = f.foodUse - f.foodProd;
+  const foodSlots = deficit > 0 && col.food < deficit * 72 ? 2 : 1;
+  const foodRoom = foodOrders < foodSlots;
+  if (hungry && !foodRoom && (queued('farm') || queued('ranch')) && (f.liquidProd >= f.liquidUse || queued('pump'))) return { none: 'besin/sıvı binası inşa ediliyor; başka yatırım bekliyor' };
+  if (hungry && f.foodProd >= f.foodUse && queued('pump')) return { none: 'besin/sıvı binası inşa ediliyor; başka yatırım bekliyor' };
   for (const [b, n] of Object.entries(plan) as [BuildingType, number][]) if (!hungry && inZone(b) < n && !queued(b)) add(b, `şablon hedefi ${inZone(b)}/${n}`, () => 1);
   if (allow('farm') && f.liquidProd < f.liquidUse && !queued('pump')) add('pump', 'yaşam sıvısı açığı', (s) => pumpYield(d, body, s));
-  if (allow('farm') && f.foodProd * 100 < f.foodUse * 105 && !queued('farm')) add('farm', 'besin açığı', (s) => farmGain(d, body, s));
+  if (allow('farm') && f.foodProd * 100 < f.foodUse * 105 && foodRoom) {
+    // Marginal yield decides between pasture/field and closed husbandry (diminishing returns, carrying capacity).
+    const bestOf = (g: (s: Sector) => number) => owned.reduce((m, i) => Math.max(m, g(body.sectors[i]!)), 0);
+    const fg = bestOf((s) => farmGain(d, body, s));
+    const rg = canRanch(d) ? bestOf((s) => ranchGain(d, s)) : 0;
+    const farmWhy = 'besin açığı';
+    if (rg > fg) add('ranch', `${farmWhy}: kapalı yetiştirme marjinal verimi daha yüksek`, (s) => ranchGain(d, s));
+    add('farm', farmWhy, (s) => farmGain(d, body, s));
+    if (rg > 0 && rg <= fg) add('ranch', farmWhy, (s) => ranchGain(d, s));
+  }
   if (!hungry && allow('housing') && f.population * 100 >= f.housing * 92 && !queued('housing')) add('housing', 'konut doluluğu ≥ %92', (s) => 1 + s.population);
   if (!hungry && allow('energy') && (powerShort || !anyGrid) && !queued('solar') && !queued('geothermal')) {
     const light = (body.climate?.fluxPermille ?? 0) >= 500 && !isOcean(body, body.sectors[owned[0]!]!);

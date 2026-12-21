@@ -129,7 +129,8 @@ describe('workforce (F3.0-02)', () => {
   it('automatic, priority and manual allocation', () => {
     const demand: JobMap = { food: 600, industry: 300, build: 300, service: 300 };
     const auto = targetJobs(DEFAULT_LABOR as LaborPolicy, 1000, demand, false).jobs;
-    expect(auto).toEqual({ food: 600, service: 300, build: 100, industry: 0 });
+    // F4.1-02 life-safety minimum: farms/pumps, upkeep (all of build here), then half the services.
+    expect(auto).toEqual({ food: 600, service: 100, build: 300, industry: 0 });
     const prio: LaborPolicy = { ...DEFAULT_LABOR, mode: 'priority', priority: ['industry', 'build', 'food', 'service'] };
     expect(targetJobs(prio, 1000, demand, false).jobs).toEqual({ industry: 300, build: 300, food: 400, service: 0 });
     // Critical shortage puts food first even in priority mode.

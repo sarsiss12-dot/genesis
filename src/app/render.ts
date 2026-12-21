@@ -37,6 +37,7 @@ export const BUILDING_STYLE: Record<BuildingType, { color: string; label: string
   geothermal: { color: '#e57373', label: 'Jeotermal' },
   battery: { color: '#81c784', label: 'Batarya' },
   pylon: { color: '#b0bec5', label: 'Dağıtım direği' },
+  ranch: { color: '#c5e1a5', label: 'Kapalı yetiştirme' },
 };
 
 export interface Flash {
@@ -565,6 +566,9 @@ function glyph(ctx: CanvasRenderingContext2D, type: BuildingType, s: number) {
       break;
     case 'farm':
       ctx.rect(-s / 2, -s / 2, s, s);
+      break;
+    case 'ranch':
+      ctx.rect(-s / 2, -s / 3, s, (s * 2) / 3);
       break;
     case 'workshop':
       ctx.arc(0, 0, s / 2, 0, TAU);

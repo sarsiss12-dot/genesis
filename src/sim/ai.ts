@@ -100,7 +100,9 @@ function decideColony(state: GameState, st: PoliticalState, f: ColonyFlows, out:
 
   // F4.0-09: one building per round through the shared planner (same preview/validation as the
   // player's zones), never while two orders wait: food/liquid, housing, energy, raw materials, refining.
-  if (col.orders.length < 2) {
+  // F4.1-01: a colony short of food or liquid may keep a third order waiting (food first).
+  const short = f.foodProd < f.foodUse || f.liquidProd < f.liquidUse;
+  if (col.orders.length < (short ? MAX_ACTIVE_ORDERS : 2)) {
     const sug = suggestBuild(state, st, col, f, body.sectors.filter((s) => s.owner === issuer).map((s) => s.index), 'ai');
     if (!('none' in sug)) push({ issuer, cmd: { type: 'build', bodyId: body.id, sector: sug.sector, building: sug.building, layer: sug.layer } });
   }

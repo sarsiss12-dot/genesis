@@ -62,6 +62,7 @@ export const BUILDING_JOBS: Readonly<Record<BuildingType, readonly [Job, number]
   geothermal: ['industry', 60],
   battery: ['service', 10],
   pylon: ['service', 0],
+  ranch: ['food', 300],
 };
 /** F4.0-06: work orders progressing at once per colony, and the crew each wants (build job). */
 export const MAX_ACTIVE_ORDERS = 3;
@@ -165,8 +166,75 @@ export function farmFactor(d: SpeciesDesign, body: Body, sec: Sector, w?: Pick<W
  */
 export function farmGain(d: SpeciesDesign, body: Body, sec: Sector): number {
   const k = sec.buildings.farm ?? 0;
+  // F4.1-01: past the sustainable pasture the extra herd only eats the cover down.
+  if (d.diet === 'carnivore' && k + 1 > pastureCapacity(d, body, sec)) return 0;
   const at = (n: number) => n * farmFactor(d, body, { ...sec, buildings: { ...sec.buildings, farm: n } });
   return Math.max(0, at(k + 1) - at(k));
+}
+
+/**
+ * F4.1-01 closed husbandry / aquaculture (ranch): prey animals raised on feed
+ * grown inside the enclosure, independent of the wild pasture. Real inputs:
+ * one ground slot, food-job workers (BUILDING_JOBS), life liquid per hour
+ * (RANCH_LIQUID) and heavier upkeep (RANCH_UPKEEP building-equivalents).
+ * Climate-controlled: no comfort-band penalty, but weather still slows work.
+ * Carrying capacity: the first RANCH_CARRY ranches of a sector yield fully,
+ * the next RANCH_CARRY at half, more add nothing (diminishing returns).
+ */
+export const RANCH_FACTOR = 800;
+export const RANCH_LIQUID = 12;
+export const RANCH_UPKEEP = 3;
+export const RANCH_CARRY = 24;
+/** Species that can keep closed husbandry (meat eaters). */
+export function canRanch(d: SpeciesDesign): boolean {
+  return d.metabolism === 'heterotroph' && d.diet !== 'herbivore';
+}
+/** Full-yield equivalents (permille units) of k ranches in one sector. */
+export function ranchUnits(k: number): number {
+  const full = Math.min(k, RANCH_CARRY);
+  const half = Math.min(Math.max(0, k - RANCH_CARRY), RANCH_CARRY);
+  return full * 1000 + half * 500;
+}
+/** Extra base output (factor permille) of one more ranch in a sector. */
+export function ranchGain(d: SpeciesDesign, sec: Sector): number {
+  if (!canRanch(d)) return 0;
+  const k = sec.buildings.ranch ?? 0;
+  return Math.floor(((ranchUnits(k + 1) - ranchUnits(k)) * RANCH_FACTOR) / 1000);
+}
+
+/**
+ * Pasture farms (land carnivore/omnivore husbandry) a sector feeds for good:
+ * herds graze 1 flora per 4 (carnivore) or 6 (omnivore) farms an hour, and the
+ * wild cover regrows NATIVE_ECO.regrowth-scaled toward its cap; at half cover
+ * the regrowth matches this many farms (F4.1-01, KI-0036 root cause: the start
+ * sized pastures by the untouched cover, which the herds then ate down).
+ */
+export function pastureCapacity(d: SpeciesDesign, body: Body, sec: Sector): number {
+  const life = body.climate?.life;
+  if (d.metabolism !== 'heterotroph' || d.diet === 'herbivore' || isLiquidSector(body, sec) || !life) return Number.MAX_SAFE_INTEGER;
+  const wcap = wildFloraCap(body, sec, fieldsOf(d, sec));
+  const rate = Math.floor((20 * NATIVE_ECO[life].regrowth) / 1000);
+  const regrow = Math.floor(((wcap - Math.floor(wcap / 2)) * rate) / 1000);
+  return regrow * (d.diet === 'carnivore' ? 4 : 6);
+}
+
+/** Food function of a farm/ranch in a sector, named for the species' context (F4.1-01). */
+export type FoodFunction = 'wild' | 'pasture' | 'aquaculture' | 'cultivation' | 'closedHusbandry' | 'closedAquaculture';
+export function foodFunction(d: SpeciesDesign, body: Body, sec: Sector, b: 'farm' | 'ranch'): FoodFunction {
+  const liquid = isLiquidSector(body, sec);
+  if (b === 'ranch') return liquid ? 'closedAquaculture' : 'closedHusbandry';
+  if (d.metabolism === 'heterotroph' && d.diet === 'carnivore') return liquid ? 'aquaculture' : 'pasture';
+  return 'cultivation';
+}
+export function foodBuildingName(d: SpeciesDesign, body: Body, sec: Sector, b: 'farm' | 'ranch'): string {
+  const fn = foodFunction(d, body, sec, b);
+  if (fn === 'closedAquaculture') return 'kapalı yetiştirme havuzu';
+  if (fn === 'closedHusbandry') return 'kapalı sürü ağılı';
+  if (fn === 'aquaculture') return 'açık su kafesleri';
+  if (fn === 'pasture') return 'otlak sürüsü';
+  if (d.metabolism === 'phototroph') return 'ışık bahçesi';
+  if (d.metabolism === 'chemotroph') return 'mineral havuzu';
+  return d.diet === 'herbivore' ? 'ekili tarla' : 'karma çiftlik';
 }
 
 /** Cultivated fields that take wild ground (herbivore/omnivore crops). */
@@ -304,7 +372,22 @@ export function habitabilityOf(d: SpeciesDesign, body: Body): number {
  * player's order (food = both tiers), core food still first when critical.
  * Manual: the player's shares, clamped to each job's need (excess stays free).
  */
-export function targetJobs(policy: LaborPolicy, workforce: number, demand: JobMap, critical: boolean, coreFood = demand.food): { jobs: JobMap; notes: string[] } {
+export interface JobOptions {
+  /** Farm/pump workers at full staffing (the rest of the food demand is wild harvest). */
+  coreFood?: number;
+  /** Auto mode: farm/pump workers the need takes (F4.1-02; at most coreFood). */
+  coreCap?: number;
+  /** Upkeep part of the build demand (life safety); the rest is construction crews. */
+  upkeep?: number;
+  /** Temporary player priority (F4.1-02): this job right after the life-safety minimum. */
+  boost?: Job | null;
+}
+export function targetJobs(policy: LaborPolicy, workforce: number, demand: JobMap, critical: boolean, opts: JobOptions | number = {}): { jobs: JobMap; notes: string[] } {
+  const o: JobOptions = typeof opts === 'number' ? { coreFood: opts } : opts;
+  const coreFood = Math.min(o.coreFood ?? demand.food, demand.food);
+  const coreCap = policy.mode === 'auto' && !critical ? Math.min(coreFood, o.coreCap ?? coreFood) : coreFood;
+  const upkeep = Math.min(o.upkeep ?? demand.build, demand.build);
+  const boost = o.boost ?? null;
   const jobs = zeroJobs();
   const notes: string[] = [];
   if (policy.mode === 'manual') {
@@ -317,27 +400,48 @@ export function targetJobs(policy: LaborPolicy, workforce: number, demand: JobMa
     if (critical && jobs.food < demand.food) notes.push('besin/yaşam sıvısı kritik: elle dağılım besin işini tam karşılamıyor');
     return { jobs, notes };
   }
-  type Tier = Job | 'wild';
+  type Tier = Job | 'wild' | 'upkeep' | 'serviceMin' | 'crew1';
   let order: Tier[];
   if (policy.mode === 'priority') {
     order = policy.priority.flatMap((j): Tier[] => (j === 'food' ? ['food', 'wild'] : [j]));
+    if (boost) order = [boost, ...order.filter((j) => j !== boost)];
     if (critical && order[0] !== 'food') {
       order = ['food', ...order.filter((j) => j !== 'food')];
       notes.push('besin/yaşam sıvısı kritik: çiftlik ve pompa işi öne alındı');
     }
-  } else order = critical ? ['food', 'wild', 'service', 'build', 'industry'] : ['food', 'service', 'build', 'industry', 'wild'];
-  const need: Record<Tier, number> = { ...demand, food: Math.min(coreFood, demand.food), wild: Math.max(0, demand.food - coreFood) };
-  let left = workforce;
-  for (const t of order) {
-    const give = Math.min(left, need[t]);
-    left -= give;
-    jobs[t === 'wild' ? 'food' : t] += give;
+  } else {
+    // F4.1-02 automatic allocation: the life-safety minimum (farm/pump workers the need
+    // takes, upkeep, half the services) first, then a temporary player priority, one
+    // construction crew, industry, the other crews, the rest of the services, wild harvest.
+    const safety: Tier[] = critical ? ['food', 'wild', 'upkeep', 'serviceMin'] : ['food', 'upkeep', 'serviceMin'];
+    const rest: Tier[] = ['crew1', 'industry', 'build', 'service', 'food', 'wild'];
+    order = [...safety, ...(boost ? [boost] : []), ...rest.filter((t) => t !== boost)];
+    if (boost) notes.push(`geçici öncelik: ${JOB_LABEL[boost]}`);
   }
-  for (const j of JOBS) if (jobs[j] < demand[j]) notes.push(`${JOB_LABEL[j]}: ${demand[j] - jobs[j]} işçi eksik`);
+  const need: Record<Tier, number> = {
+    ...demand,
+    food: coreCap,
+    wild: Math.max(0, demand.food - coreFood),
+    upkeep,
+    serviceMin: Math.ceil(demand.service / 2),
+    crew1: Math.min(ORDER_CREW, demand.build - upkeep),
+  };
+  let left = workforce;
+  const jobOf = (t: Tier): Job => (t === 'wild' ? 'food' : t === 'upkeep' || t === 'crew1' ? 'build' : t === 'serviceMin' ? 'service' : t);
+  let foodSeen = false;
+  for (const t of order) {
+    const j = jobOf(t);
+    // The second auto 'food' tier tops the farms/pumps up to full staffing (spare workers only).
+    const cap = t === 'food' ? (foodSeen ? coreFood : coreCap) - Math.min(jobs.food, coreFood) : t === 'wild' ? need.wild : need[t] - (t === j ? jobs[j] : 0);
+    if (t === 'food') foodSeen = true;
+    const give = Math.max(0, Math.min(left, cap, demand[j] - jobs[j]));
+    left -= give;
+    jobs[j] += give;
+  }
+  for (const j of JOBS) if (jobs[j] < demand[j] && !(j === 'food' && jobs.food >= coreCap && policy.mode === 'auto')) notes.push(`${JOB_LABEL[j]}: ${demand[j] - jobs[j]} işçi eksik`);
   return { jobs, notes };
 }
 
-/** Move the assignment toward the target by at most one step per hour; never more workers than the workforce. */
 export function smoothJobs(current: JobMap, target: JobMap, workforce: number, order: readonly Job[]): JobMap {
   const step = Math.max(100, Math.floor(workforce / 20));
   const out = zeroJobs();
@@ -378,6 +482,7 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   let restoring = 0;
   let foragingSites = 0;
   let main: Sector | null = null;
+  let ranches = 0;
   const demand = zeroJobs();
   for (const sec of body.sectors) {
     if (sec.owner !== st.id) continue;
@@ -390,7 +495,8 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
         if (!n) continue;
         const [job, w] = BUILDING_JOBS[b];
         demand[job] += n * w;
-        buildings += n;
+        buildings += b === 'ranch' ? n * RANCH_UPKEEP : n;
+        if (b === 'ranch') ranches += n;
       }
     housing += (sec.buildings.housing ?? 0) + (sec.undergroundBuildings.housing ?? 0);
     storage += (sec.buildings.storage ?? 0) + (sec.undergroundBuildings.storage ?? 0);
@@ -418,6 +524,8 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   const wildStaff = wildFood === 0 ? 0 : Math.min(1000, Math.floor((Math.max(0, jobs.food - coreFood) * 1000) / wildFood));
 
   let foodFarm = 0;
+  let foodFull = 0;
+  let liquidFull = 0;
   let foodWild = 0;
   let liquidProd = 0;
   let pumps = 0;
@@ -427,15 +535,28 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   const weather = main && body.climate ? weatherAt(body, main.index, tick) : null;
   for (const sec of owned) {
     const farms = sec.buildings.farm ?? 0;
+    const ranch = sec.buildings.ranch ?? 0;
     const p = sec.buildings.pump ?? 0;
     const mode = col.harvest[String(sec.index)] ?? 'sustainable';
     const wild = forages(d, body, sec, mode);
-    if (!farms && !p && !wild) continue;
+    if (!farms && !ranch && !p && !wild) continue;
     const w = weatherAt(body, sec.index, tick);
     const wf = 1000 - Math.floor(((1000 - w.work) * he.exposure) / 1000);
     if (farms) {
       if (!habitableSector(d, body, sec.elevationM)) farmsOffHabitat += farms;
-      else foodFarm += Math.floor((farms * FARM_YIELD * farmFactor(d, body, sec, w, mode) * coreStaff * Math.floor((efficiency * wf) / 1000)) / 1_000_000_000);
+      else {
+        const base = farms * FARM_YIELD * farmFactor(d, body, sec, w, mode) * Math.floor((efficiency * wf) / 1000);
+        foodFarm += Math.floor((base * coreStaff) / 1_000_000_000);
+        foodFull += Math.floor(base / 1_000_000);
+      }
+    }
+    if (ranch && canRanch(d)) {
+      if (!habitableSector(d, body, sec.elevationM)) farmsOffHabitat += ranch;
+      else {
+        const base = Math.floor((ranchUnits(ranch) * FARM_YIELD * RANCH_FACTOR) / 1000) * Math.floor((efficiency * wf) / 1000);
+        foodFarm += Math.floor((base * coreStaff) / 1_000_000_000);
+        foodFull += Math.floor(base / 1_000_000);
+      }
     }
     if (p) {
       pumps += p;
@@ -443,6 +564,7 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
       if (y) {
         reachable += p;
         liquidProd += Math.floor((p * y * coreStaff * efficiency) / 1_000_000);
+        liquidFull += Math.floor((p * y * efficiency) / 1000);
       }
     }
     let floraTake = 0;
@@ -462,7 +584,7 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   }
   const foodProd = foodFarm + foodWild;
   const foodUse = population === 0 ? 0 : ceilDiv(population * e.foodNeed, 24_000);
-  const liquidUse = population === 0 ? 0 : ceilDiv(population * e.liquidNeed, 24_000);
+  const liquidUse = population === 0 ? 0 : ceilDiv(population * e.liquidNeed, 24_000) + ranches * RANCH_LIQUID;
   const days = CAP_DAYS_BASE + CAP_DAYS_PER_STORAGE * storage;
   const foodCap = foodUse * 24 * days;
   const liquidCap = liquidUse * 24 * days;
@@ -516,7 +638,12 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   if (hab < 60) factors.push({ label: 'zor dünya', delta: -(60 - hab) * 2 });
   const welfareTarget = clamp(600 + factors.reduce((a, f) => a + f.delta, 0), 0, 1000);
 
-  const t = targetJobs(col.labor, workforce, demand, critical, coreFood);
+  // F4.1-02: farm/pump workers the need takes (110 % of use) while 2 days of stock remain;
+  // the rest of the workforce is free for upkeep, services, construction and industry.
+  const share = (use: number, full: number, stock: number) => (use === 0 ? 0 : stock < use * 48 || full === 0 ? 1000 : Math.min(1000, Math.ceil((use * 1100) / full)));
+  const coreCap = Math.ceil((coreFood * Math.max(share(foodUse, foodFull, col.food), share(liquidUse, liquidFull, col.liquid))) / 1000);
+  const boost = col.labor.boost && col.labor.boost.until > tick ? col.labor.boost.job : null;
+  const t = targetJobs(col.labor, workforce, demand, critical, { coreFood, coreCap, upkeep, boost });
   return {
     bodyId: col.bodyId,
     sectors: owned.length,

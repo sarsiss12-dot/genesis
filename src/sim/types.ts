@@ -31,7 +31,7 @@ export type MaterialMap = Partial<Record<Material, number>>;
  * 'storage', 'admin' and 'pump' (life-liquid extraction) since F2.1-06;
  * 'refinery' and the grid ('solar', 'geothermal', 'battery', 'pylon') since F4.0.
  */
-export const BUILDING_TYPES = ['farm', 'housing', 'workshop', 'mine', 'launchpad', 'storage', 'admin', 'pump', 'refinery', 'solar', 'geothermal', 'battery', 'pylon'] as const;
+export const BUILDING_TYPES = ['farm', 'housing', 'workshop', 'mine', 'launchpad', 'storage', 'admin', 'pump', 'refinery', 'solar', 'geothermal', 'battery', 'pylon', 'ranch'] as const;
 export type BuildingType = (typeof BUILDING_TYPES)[number];
 export type BuildingMap = Partial<Record<BuildingType, number>>;
 
@@ -167,6 +167,8 @@ export interface LaborPolicy {
   priority: Job[];
   /** 'manual' mode: target share of the workforce per job, permille (sum <= 1000; the rest is free). */
   shares: JobMap;
+  /** F4.1-02: temporary player priority until a tick (auto and priority modes). */
+  boost?: { job: Job; until: number };
 }
 
 /**

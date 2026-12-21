@@ -1,0 +1,174 @@
+// F4.1-01..04 focused tests: food functions and start sizing (KI-0036), small-colony
+// workforce and AI progress, liquid/gas tanks and fuel registry, zone templates and overlays.
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_SPECIES, type SpeciesDesign } from '../src/sim/species';
+import { Session } from '../src/sim/session';
+import { canRanch, colonyFlows, DAY_TICKS, foodBuildingName, foodFunction, pastureCapacity, RANCH_CARRY, ranchGain, ranchUnits, targetJobs, DEFAULT_LABOR } from '../src/sim/life';
+import { validateCommand, type Envelope } from '../src/sim/commands';
+import { buildPreview, suggestBuild } from '../src/sim/economy';
+import { isLiquidSector } from '../src/sim/biosphere';
+import type { GameState, JobMap, LaborPolicy, Sector } from '../src/sim/types';
+import type { TickEvent } from '../src/sim/events';
+import { testConfig } from './helpers';
+
+const sp = (over: Partial<SpeciesDesign> = {}): SpeciesDesign => {
+  const d = { ...structuredClone(DEFAULT_SPECIES), name: 'Test', ...over };
+  if (!('diet' in over)) d.diet = d.metabolism === 'heterotroph' ? 'omnivore' : null;
+  return d;
+};
+export const COAST = sp({ name: 'Kıyı', biochem: 'boron', solvent: 'ammonia', habitat: 'amphibious', metabolism: 'heterotroph', diet: 'carnivore', anatomy: { ...DEFAULT_SPECIES.anatomy, fins: 2 } });
+const HERB = sp({ name: 'Ot', diet: 'herbivore' });
+const game = (d: SpeciesDesign = sp(), pop = 50000, seed = 'f40') => Session.fromConfig(testConfig({ seed, species: d, demoAssets: false, homeworld: 'fitted', startPopulation: pop }));
+const run = (s: Session, ticks: number) => {
+  const ev: TickEvent[] = [];
+  for (let i = 0; i < ticks; i++) ev.push(...s.tick());
+  return ev;
+};
+const popOf = (s: GameState, id: number) => s.bodies.reduce((a, b) => a + b.sectors.reduce((c, x) => c + (x.owner === id ? x.population : 0), 0), 0);
+const me = (s: GameState) => s.states[0]!;
+const myCol = (s: GameState) => me(s).life!.colonies[0]!;
+const homeOf = (s: GameState) => s.bodies.find((b) => b.id === myCol(s).bodyId)!;
+const owned = (s: GameState) => homeOf(s).sectors.filter((x) => x.owner === me(s).id);
+const count = (s: GameState, b: 'farm' | 'ranch') => owned(s).reduce((a, x) => a + (x.buildings[b] ?? 0), 0);
+const env = (s: GameState, cmd: Envelope['cmd']): Envelope => ({ issuer: me(s).id, cmd });
+
+describe('food functions and closed husbandry (F4.1-01)', () => {
+  it('ranches: meat eaters only, diminishing returns past the carrying capacity, context names', () => {
+    expect(canRanch(COAST)).toBe(true);
+    expect(canRanch(HERB)).toBe(false);
+    expect(canRanch(sp({ metabolism: 'phototroph' }))).toBe(false);
+    expect(ranchUnits(RANCH_CARRY) - ranchUnits(RANCH_CARRY - 1)).toBe(1000);
+    expect(ranchUnits(RANCH_CARRY + 1) - ranchUnits(RANCH_CARRY)).toBe(500);
+    expect(ranchUnits(3 * RANCH_CARRY + 1) - ranchUnits(3 * RANCH_CARRY)).toBe(0);
+    const s = game(COAST, 500000, 'f40-s');
+    const home = homeOf(s.state);
+    const land = owned(s.state).find((x) => !isLiquidSector(home, x))!;
+    const sea = owned(s.state).find((x) => isLiquidSector(home, x));
+    expect(foodFunction(COAST, home, land, 'farm')).toBe('pasture');
+    expect(foodFunction(COAST, home, land, 'ranch')).toBe('closedHusbandry');
+    expect(foodBuildingName(COAST, home, land, 'ranch')).toBe('kapalı sürü ağılı');
+    if (sea) {
+      expect(foodFunction(COAST, home, sea, 'farm')).toBe('aquaculture');
+      expect(foodBuildingName(COAST, home, sea, 'ranch')).toBe('kapalı yetiştirme havuzu');
+    }
+    expect(foodBuildingName(sp({ metabolism: 'phototroph', diet: null }), home, land, 'farm')).toBe('ışık bahçesi');
+    // A land pasture has a finite sustainable size; a sea sector has none.
+    expect(pastureCapacity(COAST, home, land)).toBeGreaterThan(0);
+    expect(pastureCapacity(COAST, home, land)).toBeLessThan(200);
+    if (sea) expect(pastureCapacity(COAST, home, sea)).toBe(Number.MAX_SAFE_INTEGER);
+    // Herbivores are refused with the reason; meat eaters get a preview with inputs.
+    const h = game(HERB, 50000);
+    const hs = owned(h.state)[0]!;
+    const ph = buildPreview(h.state, me(h.state).id, homeOf(h.state).id, hs.index, 'ranch');
+    expect(ph.ok).toBe(false);
+    expect(ph.reason).toContain('etçil/hepçil');
+    const pc = buildPreview(s.state, me(s.state).id, home.id, land.index, 'ranch');
+    expect(pc.effect).toContain('yaşam sıvısı/sa');
+    expect(ranchGain(COAST, { ...land, buildings: {} } as Sector)).toBeGreaterThan(0);
+  });
+
+  it('ranches have real inputs: food workers, life liquid and heavier upkeep', () => {
+    const s = game(COAST, 50000, 'f40-s');
+    const col = myCol(s.state);
+    const f0 = colonyFlows(s.state, me(s.state), col);
+    const land = owned(s.state).find((x) => !isLiquidSector(homeOf(s.state), x))!;
+    land.buildings.ranch = (land.buildings.ranch ?? 0) + 2;
+    const f1 = colonyFlows(s.state, me(s.state), col);
+    expect(f1.demand.food - f0.demand.food).toBe(600);
+    expect(f1.liquidUse - f0.liquidUse).toBe(24);
+    expect(f1.upkeep).toBeGreaterThan(f0.upkeep);
+  });
+
+  it('KI-0036: 500k boron-ammonia amphibious carnivore on f40-s has no start-caused die-off (30 days, unmanaged)', () => {
+    const s = game(COAST, 500000, 'f40-s');
+    const id = me(s.state).id;
+    // Pastures stop at their sustainable size and the rest is closed husbandry.
+    const home = homeOf(s.state);
+    for (const x of owned(s.state)) if (!isLiquidSector(home, x)) expect(x.buildings.farm ?? 0).toBeLessThanOrEqual(pastureCapacity(COAST, home, { ...x, buildings: { ...x.buildings, farm: 0 } }));
+    expect(count(s.state, 'ranch')).toBeGreaterThan(0);
+    const ev = run(s, 30 * DAY_TICKS);
+    expect(ev.filter((e) => e.type === 'shortage' && e.stateId === id)).toHaveLength(0);
+    expect(popOf(s.state, id)).toBeGreaterThanOrEqual(500000);
+    const f = colonyFlows(s.state, me(s.state), myCol(s.state));
+    expect(f.foodProd).toBeGreaterThanOrEqual(f.foodUse);
+  });
+
+  it('start food buildings scale with the population (3k / 50k / 500k) and stay near the need', () => {
+    for (const [pop, d] of [[3000, COAST], [50000, COAST], [500000, COAST], [50000, sp()], [500000, HERB]] as const) {
+      const s = game(d, pop, 'f40-s');
+      const f = colonyFlows(s.state, me(s.state), myCol(s.state));
+      expect(f.foodProd, `${pop} prod`).toBeGreaterThanOrEqual(f.foodUse);
+      // At most ~1.6x the use (3k: one farm feeds ~1400 people, so whole buildings overshoot).
+      expect(f.foodProd * 1000, `${pop} overshoot`).toBeLessThan(f.foodUse * (pop <= 3000 ? 1700 : 1400));
+    }
+  });
+});
+
+describe('small population workforce and AI progress (F4.1-02)', () => {
+  it('auto allocation: life-safety minimum, then crew and industry; capped farm workers; no worker counted twice', () => {
+    const demand: JobMap = { food: 1000, industry: 460, build: 515, service: 500 };
+    const t = targetJobs(DEFAULT_LABOR as LaborPolicy, 1800, demand, false, { coreFood: 1000, coreCap: 700, upkeep: 315 });
+    expect(t.jobs.food).toBe(700);
+    expect(t.jobs.build).toBeGreaterThanOrEqual(315);
+    expect(t.jobs.service).toBeGreaterThanOrEqual(250);
+    expect(t.jobs.industry).toBeGreaterThan(0);
+    expect(t.jobs.food + t.jobs.industry + t.jobs.build + t.jobs.service).toBeLessThanOrEqual(1800);
+    // A critical shortage ignores the cap: farms and pumps get every worker they want.
+    expect(targetJobs(DEFAULT_LABOR as LaborPolicy, 1800, demand, true, { coreFood: 1000, coreCap: 700, upkeep: 315 }).jobs.food).toBe(1000);
+    // Temporary priority: industry before the construction crew and the rest of the services.
+    const b = targetJobs(DEFAULT_LABOR as LaborPolicy, 1500, demand, false, { coreFood: 1000, coreCap: 700, upkeep: 315, boost: 'industry' });
+    expect(b.jobs.industry).toBe(Math.min(460, 1500 - 700 - 315 - 250));
+    expect(b.notes.join(' ')).toContain('geçici öncelik');
+  });
+
+  it('3k colonies staff industry under the same rules (carnivore, omnivore)', () => {
+    for (const d of [COAST, sp()]) {
+      const s = game(d, 3000, 'f40-s');
+      run(s, 2 * DAY_TICKS);
+      const f = colonyFlows(s.state, me(s.state), myCol(s.state));
+      const j = myCol(s.state).jobs;
+      expect(j.food + j.industry + j.build + j.service).toBeLessThanOrEqual(f.workforce);
+      expect(j.industry, d.name).toBeGreaterThan(0);
+      expect(f.foodProd).toBeGreaterThanOrEqual(f.foodUse);
+    }
+  });
+
+  it('boostLabor: validated, applied for the given hours, then expires; saved with the colony', () => {
+    const s = game(COAST, 3000, 'f40-s');
+    const body = myCol(s.state).bodyId;
+    expect(validateCommand(s.state, env(s.state, { type: 'boostLabor', bodyId: body, job: 'industry', hours: 0 })).ok).toBe(false);
+    expect(validateCommand(s.state, env(s.state, { type: 'boostLabor', bodyId: body, job: 'industry', hours: 999 })).ok).toBe(false);
+    expect(validateCommand(s.state, { issuer: 'host', cmd: { type: 'boostLabor', bodyId: body, job: 'industry', hours: 2 } }).ok).toBe(false);
+    expect(validateCommand(s.state, env(s.state, { type: 'boostLabor', bodyId: body, job: 'mining' as never, hours: 2 })).ok).toBe(false);
+    s.submit(env(s.state, { type: 'boostLabor', bodyId: body, job: 'industry', hours: 2 }));
+    s.tick();
+    expect(myCol(s.state).labor.boost?.job).toBe('industry');
+    expect(colonyFlows(s.state, me(s.state), myCol(s.state)).laborNotes.join(' ')).toContain('geçici öncelik');
+    run(s, 2 * 60 + 1);
+    expect(colonyFlows(s.state, me(s.state), myCol(s.state)).laborNotes.join(' ')).not.toContain('geçici öncelik');
+    s.submit(env(s.state, { type: 'boostLabor', bodyId: body, job: null, hours: 1 }));
+    s.tick();
+    expect(myCol(s.state).labor.boost).toBeUndefined();
+  });
+
+  it('the AI closes a food gap with the same build commands (farm or ranch by marginal yield)', () => {
+    const s = game(COAST, 50000, 'f40-s');
+    const id = me(s.state).id;
+    s.submit({ issuer: 'host', cmd: { type: 'setController', stateId: id, controller: 'ai' } });
+    // Lose a third of the food buildings (as after a disaster).
+    for (const x of owned(s.state)) {
+      if (x.buildings.farm) x.buildings.farm = Math.floor((x.buildings.farm * 2) / 3);
+      if (x.buildings.ranch) x.buildings.ranch = Math.floor((x.buildings.ranch * 2) / 3);
+    }
+    const before = count(s.state, 'farm') + count(s.state, 'ranch');
+    const f0 = colonyFlows(s.state, me(s.state), myCol(s.state));
+    expect(f0.foodProd).toBeLessThan(f0.foodUse);
+    const sug = suggestBuild(s.state, me(s.state), myCol(s.state), f0, owned(s.state).map((x) => x.index), 'ai');
+    expect('building' in sug && ['farm', 'ranch'].includes(sug.building)).toBe(true);
+    run(s, 12 * DAY_TICKS);
+    expect(count(s.state, 'farm') + count(s.state, 'ranch')).toBeGreaterThan(before);
+    const f = colonyFlows(s.state, me(s.state), myCol(s.state));
+    expect(f.foodProd).toBeGreaterThanOrEqual(f.foodUse);
+    expect(popOf(s.state, id)).toBeGreaterThan(45000);
+  });
+});
