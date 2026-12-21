@@ -17,3 +17,6 @@ Each sheet labels Konut, Besin Tesisi, Maden Tesisi, Rafineri, Depo, Jeneratör,
 
 ## Claude handoff
 Read this document and inspect all three image references; use as visual grammar for F4.0-08 or next explicitly approved art task. Keep existing simulation and build logic; create a clear base recipe per style+function, variations on permitted sockets only. If F4.0 already running, do not automatically expand or restart it. Follow ROADMAP_PRIORITY_V2 and DEVELOPMENT_REPORTING; record actual implementation and screenshot proof, no main merge or deploy without approval.
+
+## User decision — 2026-12-21
+A, B and C are accepted as the initial three architectural art directions for GENESIS. Additional art families may be added in future; the template registry must be extensible, without rewriting existing geometry recipes, breaking stable IDs/saves, or forcing a new style onto existing civilizations. Do not add further families now merely for breadth. Acceptance of the three concept directions is not acceptance of unreviewed implementation quality. Preserve the active F4.0 scope and report actual work.
