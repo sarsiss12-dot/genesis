@@ -7,7 +7,7 @@ import { buildVeins } from './veins';
 import { POPULATION_MAX, POPULATION_MIN, TICK_SECONDS, GROUND_SPEED, AIRCRAFT_SPEED } from './constants';
 import { TAU, sinTurns } from './dmath';
 import { nextInt, nextRange, nextFloat, seedRng, type RngState } from './rng';
-import { ARCH_STYLES, type Body, type GameState, type Id, type PoliticalState, type ResourceMap, type Sector, type SpeciesRecord, type Unit, type WorldConfig } from './types';
+import { ARCH_STYLES, VEHICLE_STYLES, type Body, type GameState, type Id, type PoliticalState, type ResourceMap, type Sector, type SpeciesRecord, type Unit, type WorldConfig } from './types';
 import { isOcean, sectorCenter } from './coords';
 import { comfortBand, DEFAULT_SPECIES, speciesEffects, validateSpecies, type SpeciesDesign } from './species';
 import { albedoOf, assess, deriveClimate, equilibriumK, GREENHOUSE_MAX, GREENHOUSE_MIN, habitableSector, luminosity, oceanFractionFor, targetTempK } from './environment';
@@ -20,6 +20,7 @@ import { canRanch, FARM_YIELD, farmFactor, initColonies, LIFE_PERIOD_TICKS, past
 import { revealAround } from './explore';
 import { PROFILE_PERMILLE, TANK_T, tankProfile, type Fluid } from './fluids';
 import { defaultFocus, newResearch, starterTechs } from './research';
+import { aiVehicleStyle, newBook } from './vehicles';
 import { startSky } from './sky';
 import { applyGeology, assay, BATTERY_KWH, grantStarterGrid, guaranteeStarter, sectorCapacity } from './economy';
 import { aiStyle, defaultStyle } from './architecture';
@@ -66,6 +67,7 @@ export function validateConfig(c: WorldConfig): string[] {
   if (c.homeworld !== undefined && c.homeworld !== 'fitted' && c.homeworld !== 'random' && c.homeworld !== 'challenge') errors.push(`homeworld must be 'fitted', 'random' or 'challenge'`);
   if (c.depletion !== undefined && !['finite', 'long', 'infinite'].includes(c.depletion)) errors.push(`depletion must be 'finite', 'long' or 'infinite'`);
   if (c.architecture !== undefined && !(ARCH_STYLES as readonly string[]).includes(c.architecture)) errors.push(`architecture must be one of ${ARCH_STYLES.join(', ')}`);
+  if (c.vehicleStyle !== undefined && !(VEHICLE_STYLES as readonly string[]).includes(c.vehicleStyle)) errors.push(`vehicleStyle must be one of ${VEHICLE_STYLES.join(', ')}`);
   return errors;
 }
 
@@ -422,6 +424,8 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
       // F5.0-04: species starting knowledge (own medium, starter energy source, identity bonuses).
       const sunny = body.sectors.some((sec) => sec.owner === st.id && (sec.buildings.solar ?? 0) > 0);
       st.research = newResearch(starterTechs(world, st, sunny), defaultFocus(world, st));
+      // F6.0-03: the vehicle production style (the player's pregame choice; AI states by species).
+      st.vehicles = newBook(st.controller === 'human' ? (config.vehicleStyle ?? 'mechanical') : aiVehicleStyle(world, st));
       // F5.0-07: the star and the start world are known; its natural moons are dark silhouettes; nothing else.
       st.sky = startSky(world, body);
     }

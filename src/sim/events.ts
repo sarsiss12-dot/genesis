@@ -13,6 +13,10 @@ export type TickEvent =
   | { type: 'ecologyWarning'; stateId: Id; bodyId: Id; sectors: number }
   | { type: 'colonyLost'; stateId: Id; bodyId: Id; food: number; liquid: number; materials: MaterialMap }
   | { type: 'exploreDone'; unitId: Id; reason: string }
+  /** F6.0: a vehicle left its workshop / growth vat (or a retrofit finished). */
+  | { type: 'vehicleBuilt'; stateId: Id; unitId: Id; bp: Id; rev: number; name: string; retrofit: boolean }
+  /** F6.0: fuel/power/life/route warning of a vehicle (on: raised; off: cleared). */
+  | { type: 'vehicleWarning'; stateId: Id; unitId: Id; reason: string; on: boolean }
   | { type: 'orderDone'; stateId: Id; bodyId: Id; orderId: Id; kind: 'build' | 'excavate' | 'demolish'; building: BuildingType | null; sector: number }
   | { type: 'powerWarning'; stateId: Id; bodyId: Id; on: boolean; deficitKw: number; unconnected: number; sectors: number[] }
   | { type: 'researchDone'; stateId: Id; tech: string }

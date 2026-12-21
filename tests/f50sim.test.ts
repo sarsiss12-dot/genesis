@@ -114,7 +114,7 @@ describe('F5.0-04 research core', () => {
   it('catalog: valid, three trees, future entries closed, AND/OR prerequisites', () => {
     expect(validateCatalog()).toEqual([]);
     expect(new Set(TECHS.map((t) => t.tree))).toEqual(new Set(['A', 'B', 'C']));
-    expect(TECHS.filter((t) => t.future).map((t) => t.id).sort()).toEqual(['B_PROPELLANT', 'C_FLIGHT', 'C_LAUNCH', 'C_ORBIT']);
+    expect(TECHS.filter((t) => t.future).map((t) => t.id).sort()).toEqual(['C_LAUNCH', 'C_ORBIT']); // F6.0: B_PROPELLANT and C_FLIGHT became researchable
     const land = TECH.get('A_LAND_LIFE')!;
     expect(prereqsMet(['A_ECOLOGY'], land)).toBe(false);
     expect(prereqsMet(['A_ECOLOGY', 'B_LAND_BUILD'], land)).toBe(true);
@@ -144,7 +144,7 @@ describe('F5.0-04 research core', () => {
     const rs = st.research!;
     rs.done = ['B_LAND_BUILD', 'A_LAND_LIFE', 'A_ECOLOGY', 'B_SOLAR'].sort();
     expect(rejected(cmdResearch(s, 'host', 'start', 'B_GEOLOGY'))).toHaveLength(1);
-    expect(rejected(cmdResearch(s, st.id, 'start', 'C_FLIGHT'))[0]).toMatchObject({ reason: expect.stringContaining('gelecek') });
+    expect(rejected(cmdResearch(s, st.id, 'start', 'C_LAUNCH'))[0]).toMatchObject({ reason: expect.stringContaining('gelecek') });
     expect(rejected(cmdResearch(s, st.id, 'start', 'B_EXTRACTION'))[0]).toMatchObject({ reason: expect.stringContaining('önkoşul') });
     for (const t of ['B_GEOLOGY', 'A_HUSBANDRY', 'C_OBSERVATION']) expect(rejected(cmdResearch(s, st.id, 'start', t))).toHaveLength(0);
     expect(rs.projects.map((p) => p.tech)).toEqual(['B_GEOLOGY', 'A_HUSBANDRY', 'C_OBSERVATION']);

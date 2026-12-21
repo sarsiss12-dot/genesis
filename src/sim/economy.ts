@@ -43,6 +43,7 @@ import { nextFloat } from './rng';
 import { UNDERGROUND_BUILDINGS } from './constants';
 import type { TickEvent } from './events';
 import { observationMilli, observeHour } from './sky';
+import { vehicleHour, vehicleProductionHour } from './vehicles';
 import { LAB_ORDER, buildingLock, canCrossBuild, canExcavate, canMineRare, claimSite, labOutput, LAB_TYPES, LAB_RATE, recipeLock, researchHour, techRate, type LabInput } from './research';
 import {
   BUILDING_TYPES,
@@ -90,10 +91,12 @@ export const MATERIAL_LABEL: Record<Material, string> = {
   wire: 'Tel',
   alloy: 'Hafif alaşım',
   components: 'Bileşen',
+  fuel: 'Sentetik yakıt',
+  biomass: 'Endüstriyel biyokütle',
 };
 /** Short colour-blind-safe glyphs for deposits/materials (shape + letter, not colour alone). */
 export const MATERIAL_GLYPH: Record<Material, string> = {
-  water: '≈S', silicate: '▲Si', carbon: '●C', iron: '■Fe', nickel: '■Ni', iridium: '◆Ir', platinum: '◆Pt', copper: '■Cu', aluminum: '■Al', titanium: '■Ti', tungsten: '◆W', gold: '◆Au', lithium: '◆Li', uranium: '◆U', steel: '▣Çe', wire: '∿Te', alloy: '▣Al', components: '⚙Bi',
+  water: '≈S', silicate: '▲Si', carbon: '●C', iron: '■Fe', nickel: '■Ni', iridium: '◆Ir', platinum: '◆Pt', copper: '■Cu', aluminum: '■Al', titanium: '■Ti', tungsten: '◆W', gold: '◆Au', lithium: '◆Li', uranium: '◆U', steel: '▣Çe', wire: '∿Te', alloy: '▣Al', components: '⚙Bi', fuel: '▽Ya', biomass: '❀Bk',
 };
 
 /** Locked until technology (F5): rare/strategic resources, and liquids (pumps/tanks, not mines). */
@@ -110,7 +113,7 @@ export function minableFor(st: Pick<PoliticalState, 'research'>): readonly Resou
 }
 
 /** Default target stocks: mining and production run toward these (player-adjustable per colony). */
-export const DEFAULT_TARGETS: Readonly<MaterialMap> = { silicate: 3000, iron: 1500, carbon: 600, nickel: 200, copper: 800, aluminum: 400, titanium: 200, steel: 400, wire: 200, alloy: 100, components: 100 };
+export const DEFAULT_TARGETS: Readonly<MaterialMap> = { silicate: 3000, iron: 1500, carbon: 600, nickel: 200, copper: 800, aluminum: 400, titanium: 200, steel: 400, wire: 200, alloy: 100, components: 100, fuel: 60, biomass: 0 };
 export function targetOf(col: Colony, m: Material): number {
   return col.targets[m] ?? DEFAULT_TARGETS[m] ?? 0;
 }
@@ -131,6 +134,7 @@ export const RECIPES: readonly Recipe[] = [
   { id: 'steel', facility: 'refinery', out: 'steel', amount: 2, inputs: [{ iron: 2, carbon: 1 }, { iron: 2, nickel: 1 }], label: 'Çelik: 2 demir + 1 karbon (veya nikel) → 2' },
   { id: 'wire', facility: 'refinery', out: 'wire', amount: 2, inputs: [{ copper: 3 }, { aluminum: 4 }], label: 'Tel: 3 bakır (veya 4 alüminyum) → 2' },
   { id: 'alloy', facility: 'refinery', out: 'alloy', amount: 1, inputs: [{ aluminum: 3 }, { titanium: 2 }], label: 'Hafif alaşım: 3 alüminyum (veya 2 titanyum) → 1' },
+  { id: 'fuel', facility: 'refinery', out: 'fuel', amount: 1, inputs: [{ carbon: 3 }], label: 'Sentetik yakıt: 3 karbon (rafineri enerjisiyle) → 1' },
   { id: 'components', facility: 'workshop', out: 'components', amount: 1, inputs: [{ steel: 2, wire: 1 }, { alloy: 1, wire: 1 }], label: 'Bileşen: 2 çelik + 1 tel (veya alaşım + tel) → 1' },
 ];
 /** Batches per facility per hour at full staffing and power. */
@@ -681,7 +685,7 @@ function layerPower(g: GridResult, sec: Sector, fac: 'refinery' | 'workshop'): n
   }
   return v;
 }
-function powerAt(g: GridResult, sector: number, use: PowerUse, layer: GridLayer = 'surface'): number {
+export function powerAt(g: GridResult, sector: number, use: PowerUse, layer: GridLayer = 'surface'): number {
   const c = (layer === 'surface' ? g.sectorComp : g.undergroundComp).get(sector);
   return c === undefined ? 0 : g.components[c]!.satisfaction[use];
 }
@@ -1630,11 +1634,15 @@ export function updateEconomy(state: GameState, hour: number, events: TickEvent[
   for (const st of state.states) {
     if (!st.life) continue;
     let observe = 0;
+    const grids = new Map<Id, GridResult>();
     for (const col of st.life.colonies) {
       const f = colonyFlows(state, st, col, hour);
       progressOrders(state, st, col, f, events);
       const plan = planHour(state, st, col, f, hour, true);
       applyPlan(state, st, col, f, plan);
+      // F6.0: vehicle production (biomass, assembly/growth) with this hour's grid and staffing.
+      vehicleProductionHour(state, st, col, f, plan.grid, events);
+      grids.set(col.bodyId, plan.grid);
       const labs = labInput(body0(state, col), st, col, plan.grid, f, hour);
       researchHour(st, labOutput(st, labs), events);
       observe += observationMilli(labs);
@@ -1644,6 +1652,8 @@ export function updateEconomy(state: GameState, hour: number, events: TickEvent[
     }
     // F5.0-07: operating observatories scan the sky (detection, orbit tracking, facing-side mapping).
     if (st.sky && observe > 0) observeHour(state, st, observe, events);
+    // F6.0: vehicle upkeep, docks and tasks.
+    vehicleHour(state, st, events, grids);
   }
 }
 

@@ -781,7 +781,7 @@ export class Game {
       const u = s.units.find((x) => x.id === p.unitId)!;
       const owner = s.states.find((x) => x.id === u.owner)!;
       this.selectedUnit = u.id;
-      h('h3', `Birim #${u.id} (${({ ground: 'işçi', aircraft: 'hava', satellite: 'uydu', scout: 'kâşif' } as const)[u.kind]})`);
+      h('h3', `Birim #${u.id} (${({ ground: 'işçi', aircraft: 'hava', satellite: 'uydu', scout: 'kâşif', vehicle: 'araç' } as const)[u.kind]})`);
       h('p', `Sahip: ${owner.name} · Katman: ${LAYER_LABEL[u.layer]} · İrtifa: ${u.altitudeKm} km`);
       h('p', `Durum: ${unitStateText(u)}${u.stallReason ? ` — ${blockedText(u.stallReason)}` : ''}`);
       if (u.owner === this.player && u.kind !== 'satellite') h('p', 'Seçildi. Hedef sektörü uzun basarak seçin ve "Seçili birimi buraya gönder" düğmesine dokunun.', 'hint');

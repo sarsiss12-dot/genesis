@@ -19,6 +19,7 @@ import { BUILDING_TYPES, HARVEST_MODES, JOBS, LABOR_MODES, MATERIALS, POWER_USES
 import { colonyFlows, colonyOf } from './life';
 import { FLUID_SPEC, type Fluid } from './fluids';
 import { floraCap } from './biosphere';
+import { applyVehicle, vehicleCheck, vehicleShape, type VehicleCommand } from './vehicles';
 
 export type Issuer = Id | 'host';
 
@@ -56,6 +57,8 @@ export type Command =
   /** F4.0-07: create, change or remove a zone. */
   /** F5.0-04: research projects (start/queue/cancel/pause/resume a technology) and the priority profile. */
   | { type: 'research'; op: ResearchOp; tech?: string; focus?: ResearchFocus }
+  /** F6.0: vehicle design, production, retrofit, orders and groups (see vehicles.ts). */
+  | VehicleCommand
   | { type: 'zone'; bodyId: Id; op: 'add' | 'set' | 'remove'; zoneId?: Id; from?: number; to?: number; layer?: 'surface' | 'underground'; kind?: ZoneKind; auto?: ZoneAuto; budget?: number; name?: string; plan?: BuildingMap };
 
 export interface Envelope {
@@ -176,6 +179,10 @@ export function validateShape(env: unknown): Validation {
     case 'survey':
       if (!isSafeInt(c.unitId)) return fail('survey.unitId must be an integer');
       return ok;
+    case 'vehicle': {
+      const why = vehicleShape(c);
+      return why ? fail(why) : ok;
+    }
     case 'research':
       if (!RESEARCH_OPS.includes(c.op as ResearchOp)) return fail(`research.op must be one of ${RESEARCH_OPS.join(', ')}`);
       if (c.op === 'focus' ? !FOCI.includes(c.focus as ResearchFocus) : typeof c.tech !== 'string' || c.tech.length > 32) return fail(c.op === 'focus' ? `research.focus must be one of ${FOCI.join(', ')}` : 'research.tech must be a technology id');
@@ -250,6 +257,7 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       if (!u) return fail(`unit ${cmd.unitId} does not exist`);
       if (issuer !== 'host' && u.owner !== issuer) return fail(foreignUnit(state, issuer, u));
       if (u.kind === 'satellite') return fail('satellites follow their orbit; orbital transfers are not available in F0 (F5-07)');
+      if (u.kind === 'vehicle') return fail('araçlara araç emri verilir (Araçlar modülü)');
       if (u.kind === 'ground' || u.kind === 'scout') {
         const body = findBody(state, u.bodyId)!;
         const target = body.sectors[sectorOf(cmd.targetAngle, body.sectors.length)]!;
@@ -416,6 +424,11 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       if (u.status === 'moving') return fail('birim hareket halinde: önce durması gerekir');
       if (u.surveyEnd >= 0) return fail('analiz zaten sürüyor');
       return ok;
+    }
+    case 'vehicle': {
+      if (issuer === 'host') return fail('vehicle commands must be issued by a state');
+      const why = vehicleCheck(state, issuer, cmd);
+      return why ? fail(why) : ok;
     }
     case 'research': {
       if (issuer === 'host') return fail('research must be issued by a state');
@@ -597,6 +610,9 @@ export function applyCommand(state: GameState, env: Envelope): void {
       else o.paused = cmd.op === 'pause';
       return;
     }
+    case 'vehicle':
+      applyVehicle(state, issuer as Id, cmd);
+      return;
     case 'survey': {
       const u = state.units.find((x) => x.id === cmd.unitId)!;
       u.surveyEnd = state.tick + surveyTicks(state.states.find((x) => x.id === u.owner)!);

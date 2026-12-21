@@ -11,9 +11,9 @@
  * Persistent map, live sight and last-seen records are kept apart (sim/sight).
  */
 import { canonicalHash } from '../sim/canonical';
-import type { Body, GameState, Id, Sector } from '../sim/types';
+import type { Body, GameState, Id, Sector, Unit } from '../sim/types';
 import { depositKnowledge, mapsFn, projectedDeposits } from '../sim/knowledge';
-import { FOG_SECTOR_FIELDS, HIDDEN_SECTOR_FIELDS, type BodyView, type SectorView, type SkyBodyView, type StateView, type ViewState } from './protocol';
+import { FOG_SECTOR_FIELDS, HIDDEN_SECTOR_FIELDS, type BodyView, type SectorView, type SkyBodyView, type StateView, type UnitView, type ViewState } from './protocol';
 import { isKnown } from '../sim/explore';
 import { bodyPositions, timeAt } from '../sim/orbit';
 import { roughAtmosphere, skyLevel } from '../sim/sky';
@@ -147,7 +147,7 @@ export function projectState(state: GameState, viewer: Id): ViewState {
   return {
     ...structuredClone(rest),
     viewer,
-    units: units.filter((u) => sight.unit(u)).map((u) => ({ ...u })),
+    units: units.filter((u) => sight.unit(u)).map((u) => unitView(u, viewer)),
     species: species.map((sp, i) => (i === mine ? structuredClone(sp) : null)),
     bodies: outBodies,
     sky: outSky,
@@ -177,8 +177,22 @@ export function viewHash(view: ViewState): string {
   return canonicalHash(view);
 }
 
+/** F6.0: a foreign vehicle is projected through an allowlist: position and appearance only. */
+function unitView(u: Unit, viewer: Id): UnitView {
+  const { vehicle, ...rest } = u;
+  const out: UnitView = structuredClone(rest);
+  if (vehicle) out.vehicle = u.owner === viewer ? structuredClone(vehicle) : { look: structuredClone(vehicle.look) };
+  if (u.owner !== viewer && u.kind === 'vehicle') {
+    out.stallReason = null;
+    out.explore = false;
+    out.surveyEnd = -1;
+    out.targetAngle = null;
+  }
+  return out;
+}
+
 /** Another state's private knowledge and economy are hidden (F5.0: research and the start map; F5.1: last-seen records). */
 function hideState<T extends { mapped?: unknown; sky?: unknown; seen?: unknown }>(s: T): StateView {
-  const { mapped: _mapped, sky: _sky, seen: _seen, ...rest } = s;
+  const { mapped: _mapped, sky: _sky, seen: _seen, vehicles: _vehicles, ...rest } = s as T & { vehicles?: unknown };
   return { ...rest, stock: null, life: null, known: null, assayed: null, research: null } as unknown as StateView;
 }

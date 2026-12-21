@@ -47,7 +47,9 @@ export type TechEffect =
   | { kind: 'rate'; target: RateTarget; permille: number }
   | { kind: 'sight'; medium: 'land' | 'liquid' }
   | { kind: 'knowledge'; what: 'measured' | 'deep' | 'orbits' }
-  | { kind: 'future'; text: string };
+  | { kind: 'future'; text: string }
+  /** F6.0: unlocks vehicle parts/classes (data: sim/vehicles). */
+  | { kind: 'vehicle'; text: string };
 
 export interface TechDef {
   id: string;
@@ -74,7 +76,7 @@ export const TECHS: readonly TechDef[] = [
   T('A_SOLVENT', 'A', 'Çözücü kimyası ve tolerans', 'Yaşam sıvısının saflaştırılması: pompa verimi +%20.', { bio: 80, tech: 20 }, ['A_ECOLOGY'], [], [{ kind: 'rate', target: 'pump', permille: 200 }]),
   T('A_LAND_LIFE', 'A', 'Kara yaşam desteği', 'Kapalı kara habitatları: kendi ortamı sıvı olan tür, sahip olduğu kara sektörlerinde inşa edebilir.', { bio: 150, tech: 60 }, ['A_ECOLOGY', 'B_LAND_BUILD'], [], [{ kind: 'crossHabitat', medium: 'land' }]),
   T('A_AQUA_LIFE', 'A', 'Sucul yaşam desteği', 'Basınçlı sualtı habitatları: kara türü sahip olduğu sıvı sektörlerin tabanında inşa edebilir.', { bio: 150, tech: 60 }, ['A_ECOLOGY', 'B_SUBSEA_BUILD'], [], [{ kind: 'crossHabitat', medium: 'liquid' }]),
-  T('A_BIOMASS', 'A', 'Biyokütle prensibi', 'Organik kütlenin yönetimi: çiftlik/yetiştirme verimi ayrıca +%10 (organik araç malzemesi F6 sözleşmesi).', { bio: 160, tech: 40 }, ['A_HUSBANDRY'], [], [{ kind: 'rate', target: 'farm', permille: 100 }]),
+  T('A_BIOMASS', 'A', 'Biyokütle prensibi', 'Organik kütlenin yönetimi: çiftlik/yetiştirme verimi +%10; biyo-organik üretim tarzında endüstriyel biyokütle (besin fazlası + çözücü + karbon) ve organik araç parçaları.', { bio: 160, tech: 40 }, ['A_HUSBANDRY'], [], [{ kind: 'rate', target: 'farm', permille: 100 }, { kind: 'vehicle', text: 'biyo-organik araç parçaları ve endüstriyel biyokütle' }]),
   T('A_EXOBIO', 'A', 'Deneysel biyoloji', 'Biyoloji laboratuvarı verimi +%25.', { bio: 220 }, [], ['A_BIOMASS', 'A_SOLVENT'], [{ kind: 'rate', target: 'sci_bio', permille: 250 }]),
   // B — Matter, energy and engineering
   T('B_GEOLOGY', 'B', 'Temel jeoloji', 'Numune alma yöntemi: kâşif yatak analizi %33 daha kısa.', { tech: 40 }, [], [], [{ kind: 'rate', target: 'survey', permille: 500 }]),
@@ -93,7 +95,7 @@ export const TECHS: readonly TechDef[] = [
   T('B_PHOTOVOLTAIC', 'B', 'Fotovoltaik verim', 'Güneş toplayıcı çıkışı +%20.', { tech: 110 }, ['B_SOLAR'], [], [{ kind: 'rate', target: 'solar', permille: 200 }]),
   T('B_LOGISTICS', 'B', 'Depo ve stok düzeni', 'Katı depo kapasitesi +%25.', { tech: 90, bio: 10 }, [], [], [{ kind: 'rate', target: 'storage', permille: 250 }]),
   T('B_MATERIALS', 'B', 'Malzeme fiziği', 'Teknik laboratuvar verimi +%25.', { tech: 220 }, [], ['B_REFINING', 'B_PHOTOVOLTAIC'], [{ kind: 'rate', target: 'sci_tech', permille: 250 }]),
-  T('B_PROPELLANT', 'B', 'İtici madde hazırlama', 'Gelecek araç paketi (F6/F7): yakıt üretim zinciri.', { tech: 300, bio: 60 }, ['B_REFINING', 'A_SOLVENT'], [], [{ kind: 'future', text: 'yakıt/itici madde üretimi F6–F7 araç paketinde' }], 'F6'),
+  T('B_PROPELLANT', 'B', 'Yerel yakıt hazırlama', 'Rafineride sentetik yakıt (3 karbon → 1 t) ve sentetik yakıt motoru. Uzay itici maddesi değildir (F7).', { tech: 300, bio: 60 }, ['B_REFINING', 'A_SOLVENT'], [], [{ kind: 'recipe', recipe: 'fuel' }, { kind: 'vehicle', text: 'sentetik yakıt motoru' }]),
   // C — Space, motion and sensing
   T('C_OBSERVATION', 'C', 'Gözlem', 'Gözlemevi inşa edilebilir (Uzaysal bilim ve gök taraması).', { space: 30 }, [], [], [{ kind: 'building', building: 'observatory' }]),
   T('C_OPTICS', 'C', 'Optik algılama', 'Karadaki birimlerin görüşü +1 sektör.', { space: 80, tech: 20 }, ['C_OBSERVATION'], [], [{ kind: 'sight', medium: 'land' }]),
@@ -101,7 +103,8 @@ export const TECHS: readonly TechDef[] = [
   T('C_CELESTIAL', 'C', 'Göksel ölçüm ve takip', 'Gözlemevleri gökcisimlerini iki kat hızlı tespit eder ve yörüngelerini ölçer.', { space: 150 }, ['C_OBSERVATION'], [], [{ kind: 'rate', target: 'detect', permille: 1000 }, { kind: 'knowledge', what: 'orbits' }]),
   T('C_INSTRUMENTS', 'C', 'Bilimsel aletler', 'Tüm laboratuvar ve gözlemevi verimi +%10.', { space: 60, tech: 60 }, ['C_OBSERVATION', 'B_GEOLOGY'], [], [{ kind: 'rate', target: 'sci_bio', permille: 100 }, { kind: 'rate', target: 'sci_tech', permille: 100 }, { kind: 'rate', target: 'sci_space', permille: 100 }]),
   T('C_ASTRONOMY', 'C', 'Uzay bilimi', 'Gözlemevi verimi +%25.', { space: 220 }, ['C_CELESTIAL'], [], [{ kind: 'rate', target: 'sci_space', permille: 250 }]),
-  T('C_FLIGHT', 'C', 'Atmosferik uçuş', 'Gelecek araç paketi (F6): uçan araç ve araştırma gemisi.', { space: 200, tech: 150 }, ['C_OPTICS', 'B_MATERIALS'], [], [{ kind: 'future', text: 'uçan araç F6 araç paketinde' }], 'F6'),
+  T('C_VEHICLES', 'C', 'Yerel taşıtlar', 'Atölyede (mekanik) veya biyolaboratuvarda (biyo-organik) yerel araç üretimi: türün ortamında kara / su üstü / sualtı keşif ve taşıma araçları. Öteki ortam için yaşam desteği araştırması gerekir.', { tech: 90, space: 20 }, [], ['B_LAND_BUILD', 'B_SUBSEA_BUILD'], [{ kind: 'vehicle', text: 'yerel araç tasarımı ve üretimi' }]),
+  T('C_FLIGHT', 'C', 'Atmosferik uçuş', 'Atmosferik uçak gövdesi, pervane/kanat (yeterli atmosferde). Yörüngeye çıkmaz.', { space: 200, tech: 150 }, ['C_OPTICS', 'B_MATERIALS', 'C_VEHICLES'], [], [{ kind: 'vehicle', text: 'atmosferik uçak sınıfı' }]),
   T('C_LAUNCH', 'C', 'Basit fırlatma araştırması', 'Gelecek araç paketi (F7): mekanik/organik fırlatma.', { space: 300, tech: 200 }, ['C_FLIGHT', 'B_PROPELLANT'], [], [{ kind: 'future', text: 'fırlatma F7 paketinde' }], 'F7'),
   T('C_ORBIT', 'C', 'Yörünge prensibi', 'Gelecek araç paketi (F7): park yörüngesi, manevra ve yakıt.', { space: 400 }, ['C_LAUNCH', 'C_CELESTIAL'], [], [{ kind: 'future', text: 'yörünge ve transfer F7 paketinde' }], 'F7'),
 ];
@@ -110,7 +113,7 @@ export const TECH: ReadonlyMap<string, TechDef> = new Map(TECHS.map((t) => [t.id
 /** Gate of a building type (absent: buildable without research). */
 export const BUILDING_TECH: Partial<Record<BuildingType, string>> = { solar: 'B_SOLAR', geothermal: 'B_GEOTHERMAL', observatory: 'C_OBSERVATION' };
 /** Gate of a recipe id. */
-export const RECIPE_TECH: Record<string, string> = { alloy: 'B_ALLOYS' };
+export const RECIPE_TECH: Record<string, string> = { alloy: 'B_ALLOYS', fuel: 'B_PROPELLANT' };
 
 /** Catalogue check: unknown ids, cycles and unreachable entries (used by tests and at start-up in dev). */
 export function validateCatalog(techs: readonly TechDef[] = TECHS): string[] {

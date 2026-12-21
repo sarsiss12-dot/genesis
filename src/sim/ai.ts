@@ -25,7 +25,11 @@ import { findBody } from './orbit';
 import { isAssayed, suggestBuild } from './economy';
 import { canCrossBuild, closePrereqs, RESEARCH_PARALLEL, suggestResearch } from './research';
 import { isOcean } from './coords';
-import type { GameState, Id, PoliticalState } from './types';
+import { hasTech } from './researchState';
+import { moves } from './species';
+import { bodyBlock, designIssues, designs, exploreTarget, facilities, facilityOf, produceBlock, usableTemplate, VEHICLE_QUEUE_MAX, VEHICLE_TECH } from './vehicles';
+import type { Command } from './commands';
+import type { GameState, Id, PoliticalState, VehicleClass } from './types';
 
 export const AI_PERIOD_TICKS = 360;
 /** Decisions happen 30 ticks after the life hour, so they act on fresh flows. */
@@ -142,6 +146,8 @@ export function aiCommands(state: GameState): Envelope[] {
           break;
         }
       }
+      // F6.0: after the first week, local vehicles (their chain) once the colony feeds itself.
+      if (state.tick >= 7 * 1440 && !need.size && !hasTech(st, VEHICLE_TECH)) for (const id of closePrereqs(new Set([VEHICLE_TECH]))) need.add(id);
       const sim = structuredClone(rs);
       for (let k = rs.projects.length; k < RESEARCH_PARALLEL && mine.length < AI_BUDGET; k++) {
         const t = suggestResearch(sim, sim.focus, rate, need);
@@ -152,7 +158,64 @@ export function aiCommands(state: GameState): Envelope[] {
         sim.projects.push({ tech: t.id, paid: { bio: 0, tech: 0, space: 0 }, paused: false });
       }
     }
+    decideVehicles(state, st, mine);
     out.push(...mine);
   }
   return out;
+}
+
+/** AI fleet size per colony (scouts only in F6.0). */
+export const AI_FLEET = 2;
+/** Vehicle classes an AI tries, in order: its own medium first. */
+function aiClasses(state: GameState, st: PoliticalState): VehicleClass[] {
+  const m = moves(designOf(state, st.id));
+  return m.land && m.liquid ? ['land', 'sea', 'sub'] : m.land ? ['land', 'sea'] : ['sub', 'sea', 'land'];
+}
+/**
+ * F6.0-06: AI vehicles with the player's commands: one scout design of its
+ * medium once the technology is known, a facility if none, at most AI_FLEET
+ * scouts per colony from real materials, idle scouts sent to explore and survey.
+ */
+function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[]): void {
+  const book = st.vehicles;
+  if (!book || !st.research || !hasTech(st, VEHICLE_TECH)) return;
+  const issue = (cmd: Command): boolean => {
+    if (mine.length >= AI_BUDGET) return false;
+    const env: Envelope = { issuer: st.id, cmd };
+    if (!validateCommand(state, env).ok) return false;
+    mine.push(env);
+    return true;
+  };
+  const home = st.life!.colonies[0] ? findBody(state, st.life!.colonies[0].bodyId) : undefined;
+  const bp = designs(book).find((b) => b.role === 'scout' && (!home || !bodyBlock(home, b.cls)));
+  if (!bp) {
+    for (const cls of aiClasses(state, st)) {
+      if (home && bodyBlock(home, cls)) continue;
+      const parts = usableTemplate(state, st, cls, 'scout', book.style);
+      if (designIssues(state, st, cls, book.style, parts).length) continue;
+      const label = cls === 'land' ? 'Kara' : cls === 'sea' ? 'Deniz' : cls === 'sub' ? 'Derin' : 'Hava';
+      if (issue({ type: 'vehicle', op: 'design', name: `${label} gözcüsü`, cls, role: 'scout', parts })) return;
+    }
+    return;
+  }
+  for (const col of st.life!.colonies) {
+    const body = findBody(state, col.bodyId)!;
+    const fac = facilityOf(book.style);
+    if (!facilities(body, st.id, book.style, bp.cls).length) {
+      if (col.orders.some((o) => o.building === fac)) continue;
+      for (const sec of body.sectors) {
+        if (sec.owner !== st.id) continue;
+        if (issue({ type: 'build', bodyId: body.id, sector: sec.index, building: fac })) break;
+      }
+      continue;
+    }
+    const fleet = state.units.filter((u) => u.kind === 'vehicle' && u.owner === st.id && u.bodyId === body.id).length + (col.vehicleOrders?.filter((o) => o.kind === 'build').length ?? 0);
+    if (fleet < AI_FLEET && (col.vehicleOrders?.length ?? 0) < VEHICLE_QUEUE_MAX && !produceBlock(state, st, col, bp)) issue({ type: 'vehicle', op: 'produce', bodyId: body.id, bp: bp.id });
+  }
+  for (const u of state.units) {
+    if (u.kind !== 'vehicle' || u.owner !== st.id || !u.vehicle || u.vehicle.retrofit || u.status !== 'idle' || u.vehicle.task.kind !== 'idle' || !st.known) continue;
+    // A vehicle parked for lack of fuel waits for its stock (the dock refuels it first).
+    if (u.vehicle.warn) continue;
+    if (exploreTarget(state, u, true).sector !== null && !issue({ type: 'vehicle', op: 'order', unitIds: [u.id], task: 'explore', survey: true })) break;
+  }
 }

@@ -20,7 +20,7 @@ export type ResourceMap = Partial<Record<Resource, number>>;
 /** Resources considered rare: only obtained when actually present in a source. */
 export const RARE_RESOURCES: readonly Resource[] = ['iridium', 'platinum', 'tungsten', 'gold', 'lithium', 'uranium'];
 /** Refined materials and components (F4.0-04), produced by recipes only. */
-export const PRODUCTS = ['steel', 'wire', 'alloy', 'components'] as const;
+export const PRODUCTS = ['steel', 'wire', 'alloy', 'components', 'fuel', 'biomass'] as const;
 export type Product = (typeof PRODUCTS)[number];
 export type Material = Resource | Product;
 export const MATERIALS: readonly Material[] = [...RESOURCES, ...PRODUCTS];
@@ -183,6 +183,8 @@ export interface PoliticalState {
    * save, every body known). See sim/sky.ts for the levels.
    */
   sky?: Record<string, SkyEntry>;
+  /** F6.0: vehicle designs, groups and the production style (absent: none yet; mechanical). */
+  vehicles?: VehicleBook;
   /**
    * F5.1-01: last-seen records of other states' units, by unit id (see
    * sim/sight.ts); absent = none. Only updated while the unit is in live sight.
@@ -271,6 +273,8 @@ export interface Colony {
   food: number;
   /** Physical stock (t) of the species' own solvent (life liquid; F4.1-03: counted once, fuel reserves are shares of it). */
   liquid: number;
+  /** F6.0: vehicle production and retrofit queue (absent: empty). */
+  vehicleOrders?: VehicleOrder[];
   /** Health, permille. */
   health: number;
   /** Welfare / functioning, permille (abstract: not human happiness). */
@@ -417,7 +421,98 @@ export const ARCH_STYLES = ['shell', 'lattice', 'strata', 'fiber'] as const;
 export type ArchStyle = (typeof ARCH_STYLES)[number];
 
 /** 'scout' (F2.1-06): a habitat-appropriate local exploration unit; moves like a ground unit. */
-export type UnitKind = 'ground' | 'aircraft' | 'satellite' | 'scout';
+export type UnitKind = 'ground' | 'aircraft' | 'satellite' | 'scout' | 'vehicle';
+
+// ---------------------------------------------------------------- F6.0 local vehicles (DEC-0042..0045)
+/** Production style chosen in the pregame (independent of the species' chemistry). */
+export type VehicleStyle = 'mechanical' | 'biological';
+export const VEHICLE_STYLES: readonly VehicleStyle[] = ['mechanical', 'biological'];
+/** Local classes of F6.0; space craft share the contract later (F7) but are not producible here. */
+export type VehicleClass = 'land' | 'sea' | 'sub' | 'air';
+export const VEHICLE_CLASSES: readonly VehicleClass[] = ['land', 'sea', 'sub', 'air'];
+export type VehicleRole = 'scout' | 'transport';
+export const VEHICLE_ROLES: readonly VehicleRole[] = ['scout', 'transport'];
+/** Common functional slots (weapon slots: F10 contract, not here). */
+export const VEHICLE_SLOTS = ['hull', 'drive', 'power', 'tank', 'sensor', 'protect', 'life'] as const;
+export type VehicleSlot = (typeof VEHICLE_SLOTS)[number];
+export type VehicleParts = Partial<Record<VehicleSlot, string>>;
+/** A design revision: id + rev identify it; parts are stable catalogue ids (catalogue version 1). */
+export interface Blueprint {
+  id: Id;
+  rev: number;
+  name: string;
+  cls: VehicleClass;
+  role: VehicleRole;
+  style: VehicleStyle;
+  parts: VehicleParts;
+  /** Visual seed (fixed per design: the same look after every reload). */
+  seed: number;
+  catalog: 1;
+  tick: number;
+}
+export interface VehicleGroup {
+  id: Id;
+  name: string;
+  cls: VehicleClass;
+  members: Id[];
+}
+export interface VehicleBook {
+  style: VehicleStyle;
+  /** Every revision ever saved (older revisions stay for existing vehicles). */
+  blueprints: Blueprint[];
+  groups: VehicleGroup[];
+  nextId: Id;
+}
+/** What the renderer needs (copied from the revision at production/retrofit). */
+export interface VehicleLook {
+  cls: VehicleClass;
+  style: VehicleStyle;
+  parts: VehicleParts;
+  seed: number;
+}
+export type VehicleTask =
+  | { kind: 'idle' }
+  | { kind: 'move'; sector: number }
+  | { kind: 'patrol'; a: number; b: number; leg: 0 | 1 }
+  | { kind: 'explore'; survey: boolean }
+  | { kind: 'return' }
+  | { kind: 'refuel'; dock: number };
+export interface VehicleData {
+  bp: Id;
+  rev: number;
+  look: VehicleLook;
+  /** Propulsion reserve (kg of fuel/biomass/solvent, or kWh of a battery drive): spent only while moving. */
+  fuel: number;
+  /** Auxiliary power (kWh): sensors while active; parked = asleep. */
+  power: number;
+  /** Organic upkeep reserve (hours); mechanical vehicles have none. */
+  life: number;
+  /** Condition permille (wear by distance; repair at a dock). */
+  condition: number;
+  task: VehicleTask;
+  /** Task to continue after an automatic refuel. */
+  resume?: VehicleTask;
+  /** Kilometres driven (statistics, wear). */
+  km: number;
+  /** Retrofit in progress (docked, cannot move). */
+  retrofit?: boolean;
+  /** Last warning shown (one event per state change). */
+  warn?: string;
+}
+export interface VehicleOrder {
+  id: Id;
+  kind: 'build' | 'retrofit';
+  bp: Id;
+  rev: number;
+  /** Facility sector (workshop / growth vat). */
+  sector: number;
+  work: number;
+  done: number;
+  /** Materials taken at placement (refunded in proportion on cancel). */
+  cost: MaterialMap;
+  unitId?: Id;
+  wait?: string;
+}
 
 export interface Unit {
   id: Id;
@@ -437,6 +532,8 @@ export interface Unit {
   stallReason: string | null;
   /** Automatic "explore the nearest unknown accessible area" order (F2.1-06). */
   explore: boolean;
+  /** F6.0: local vehicle state (kind 'vehicle' only). */
+  vehicle?: VehicleData;
   /** F4.0-03: tick at which the deposit analysis at the unit's sector completes; -1 = none. */
   surveyEnd: number;
   /** F5.0-06: while exploring, a scout stops to sample and analyse every unanalysed sector it reaches (absent = off). */
@@ -527,6 +624,8 @@ export interface WorldConfig {
    * never deposits, seabed depth, underground, life or other states.
    */
   mapKnowledge?: MapKnowledge;
+  /** F6.0: the player's vehicle production style (absent = mechanical, legacy). */
+  vehicleStyle?: VehicleStyle;
 }
 export type MapKnowledge = 'region' | 'partial' | 'surface';
 export const MAP_KNOWLEDGE: readonly MapKnowledge[] = ['region', 'partial', 'surface'];

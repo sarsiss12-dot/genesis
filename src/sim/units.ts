@@ -7,6 +7,7 @@ import { findBody } from './orbit';
 import { retargetExplorer, revealAround } from './explore';
 import { isAssayed, surveyTicks } from './economy';
 import type { GameState, Unit } from './types';
+import { moveVehicle } from './vehicles';
 import type { TickEvent } from './events';
 
 /**
@@ -32,6 +33,10 @@ export function updateUnits(state: GameState, events: TickEvent[]): void {
     if (u.kind === 'satellite') {
       // Inertial orbit; analytic circular period (APPROXIMATION).
       u.angle = wrapTurns(u.angle + TICK_SECONDS / u.orbitPeriodS);
+      continue;
+    }
+    if (u.kind === 'vehicle') {
+      moveVehicle(state, u, events);
       continue;
     }
     if (u.status !== 'moving' || u.targetAngle === null) continue;

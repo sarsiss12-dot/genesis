@@ -1,8 +1,9 @@
 /** Structural validation of a loaded GameState (untrusted save data). */
 import { sitesInSync } from '../sim/sites';
 import { FOCI, RESEARCH_PARALLEL, RESEARCH_QUEUE_MAX, TECH } from '../sim/research';
-import { SCIENCE_POOLS, RESOURCES, BUILDING_TYPES, LAYERS, JOBS, HARVEST_MODES, LABOR_MODES, MATERIALS, POWER_USES, ZONE_KINDS, ZONE_AUTO, ARCH_STYLES, type GameState } from '../sim/types';
+import { SCIENCE_POOLS, RESOURCES, BUILDING_TYPES, LAYERS, JOBS, HARVEST_MODES, LABOR_MODES, MATERIALS, POWER_USES, ZONE_KINDS, ZONE_AUTO, ARCH_STYLES, VEHICLE_CLASSES, VEHICLE_SLOTS, VEHICLE_STYLES, type GameState } from '../sim/types';
 import { validateConfig } from '../sim/worldgen';
+import { PART } from '../sim/vehicles';
 import { MAX_UNDERGROUND_SLOTS, UNDERGROUND_BUILDINGS } from '../sim/constants';
 import { BIOCHEMS, SOLVENTS, validateSpecies } from '../sim/species';
 
@@ -159,6 +160,10 @@ export function validateState(s: unknown): string[] {
     if ((x.life === null) !== (x.assayed === null)) e.push(`state ${x.id}: assayed must exist exactly in species worlds`);
     if ((x.life === null) !== (x.research === null)) e.push(`state ${x.id}: research must exist exactly in species worlds`);
     if (x.research) validateResearch(x.research, `state ${x.id} research`, st.bodies, e);
+    if (x.vehicles !== undefined) {
+      if (x.life === null) e.push(`state ${x.id}: vehicles only in species worlds`);
+      validateBook(x.vehicles, `state ${x.id} vehicles`, new Set(st.units.filter((u) => u.owner === x.id && u.kind === 'vehicle').map((u) => u.id)), e);
+    }
     if (x.sky !== undefined) {
       if (!isObj(x.sky) || x.life === null) e.push(`state ${x.id}: sky must be an object, only in species worlds`);
       else
@@ -172,7 +177,7 @@ export function validateState(s: unknown): string[] {
       if (!isObj(x.seen) || x.known === null || Object.keys(x.seen).length > 64) e.push(`state ${x.id}: seen must be a small object, only with a knowledge map`);
       else
         for (const [k, v] of Object.entries(x.seen)) {
-          if (!isObj(v) || !stateIds.has(v.owner as number) || v.owner === x.id || !bodyIds.has(v.bodyId as number) || !['ground', 'aircraft', 'satellite', 'scout'].includes(v.kind as string) || typeof v.angle !== 'number' || !(v.angle >= 0 && v.angle < 1) || !isInt(v.tick) || (v.tick as number) > st.tick) e.push(`state ${x.id}: bad seen record ${k}`);
+          if (!isObj(v) || !stateIds.has(v.owner as number) || v.owner === x.id || !bodyIds.has(v.bodyId as number) || !['ground', 'aircraft', 'satellite', 'scout', 'vehicle'].includes(v.kind as string) || typeof v.angle !== 'number' || !(v.angle >= 0 && v.angle < 1) || !isInt(v.tick) || (v.tick as number) > st.tick) e.push(`state ${x.id}: bad seen record ${k}`);
         }
     }
   }
@@ -181,7 +186,9 @@ export function validateState(s: unknown): string[] {
     if (!bodyIds.has(u.bodyId)) e.push(`unit ${u.id}: unknown body`);
     if (!LAYERS.includes(u.layer)) e.push(`unit ${u.id}: unknown layer`);
     if (!isNum(u.angle) || u.angle < 0 || u.angle >= 1) e.push(`unit ${u.id}: angle must be in [0,1)`);
-    if (!['ground', 'aircraft', 'satellite', 'scout'].includes(u.kind)) e.push(`unit ${u.id}: unknown kind`);
+    if (!['ground', 'aircraft', 'satellite', 'scout', 'vehicle'].includes(u.kind)) e.push(`unit ${u.id}: unknown kind`);
+    if ((u.kind === 'vehicle') !== (u.vehicle !== undefined)) e.push(`unit ${u.id}: vehicle data exactly for vehicles`);
+    else if (u.vehicle) validateVehicleUnit(u.vehicle, `unit ${u.id}`, st.states.find((x) => x.id === u.owner)?.vehicles, st.bodies.find((b) => b.id === u.bodyId)?.sectors.length ?? 0, e);
     if (typeof u.explore !== 'boolean') e.push(`unit ${u.id}: explore must be boolean`);
     if (!isInt(u.surveyEnd, -1)) e.push(`unit ${u.id}: surveyEnd must be an integer >= -1`);
     if (u.autoSurvey !== undefined && u.autoSurvey !== true) e.push(`unit ${u.id}: autoSurvey must be true or absent`);
@@ -310,6 +317,7 @@ function validateLife(life: unknown, where: string, body: (id: number) => { sect
       if (bo !== undefined && (!isObjV(bo) || !JOBS.includes(bo.job as never) || !isIntV(bo.until))) e.push(`${w}: bad labour boost`);
     }
     validateEconomy(c, w, b, e, nextId);
+    if (c.vehicleOrders !== undefined) validateVehicleOrders(c.vehicleOrders, w, b?.sectors.length ?? 0, e);
     if (!isObjV(c.harvest)) e.push(`${w}: harvest must be an object`);
     else
       for (const [k, v] of Object.entries(c.harvest)) {
@@ -359,4 +367,89 @@ function validateResearch(r: unknown, w: string, bodies: readonly { id: number; 
   if (new Set([...done, ...queue, ...active]).size !== done.length + queue.length + active.length) e.push(`${w}: a technology is listed twice`);
   if (queue.length > RESEARCH_QUEUE_MAX) e.push(`${w}: queue too long`);
   if (!Array.isArray(r.claimed) || !r.claimed.every((k, i) => typeof k === 'string' && /^\d+:\d+$/.test(k) && bodies.some((b) => String(b.id) === k.split(':')[0] && Number(k.split(':')[1]) < b.sectors.length) && (i === 0 || k > (r.claimed as string[])[i - 1]!))) e.push(`${w}: bad claimed list`);
+}
+
+// ---------------------------------------------------------------- F6.0 vehicles
+
+const partsOk = (p: unknown, style?: unknown): boolean =>
+  isObjV(p) && Object.entries(p).every(([k, v]) => (VEHICLE_SLOTS as readonly string[]).includes(k) && typeof v === 'string' && PART.get(v)?.slot === k && (style === undefined || PART.get(v)!.style === style));
+const lookOk = (l: unknown): boolean => isObjV(l) && VEHICLE_CLASSES.includes(l.cls as never) && VEHICLE_STYLES.includes(l.style as never) && partsOk(l.parts, l.style) && isIntV(l.seed);
+function taskOk(t: unknown, n: number): boolean {
+  if (!isObjV(t)) return false;
+  const sec = (v: unknown) => isIntV(v) && (v as number) < n;
+  switch (t.kind) {
+    case 'idle':
+    case 'return':
+      return true;
+    case 'move':
+      return sec(t.sector);
+    case 'patrol':
+      return sec(t.a) && sec(t.b) && (t.leg === 0 || t.leg === 1);
+    case 'explore':
+      return typeof t.survey === 'boolean';
+    case 'refuel':
+      return sec(t.dock);
+    default:
+      return false;
+  }
+}
+/** Vehicle book: every revision is kept (unique id+rev, contiguous from 1); groups hold existing vehicles of one class. */
+function validateBook(b: unknown, w: string, vehicles: ReadonlySet<number>, e: string[]): void {
+  if (!isObjV(b) || !VEHICLE_STYLES.includes(b.style as never) || !Array.isArray(b.blueprints) || !Array.isArray(b.groups) || !isIntV(b.nextId, 1)) {
+    e.push(`${w}: bad vehicle book`);
+    return;
+  }
+  const nextId = b.nextId as number;
+  const revs = new Map<number, number>();
+  for (const x of b.blueprints as unknown[]) {
+    if (!isObjV(x) || !isIntV(x.id, 1) || (x.id as number) >= nextId || !isIntV(x.rev, 1) || typeof x.name !== 'string' || x.name.length < 1 || x.name.length > 40) {
+      e.push(`${w}: bad blueprint`);
+      continue;
+    }
+    const bw = `${w} blueprint ${String(x.id)} r${String(x.rev)}`;
+    if ((revs.get(x.id as number) ?? 0) + 1 !== x.rev) e.push(`${bw}: revisions must be unique and in order`);
+    revs.set(x.id as number, x.rev as number);
+    if (!VEHICLE_CLASSES.includes(x.cls as never) || (x.role !== 'scout' && x.role !== 'transport') || x.style !== b.style || x.catalog !== 1 || !isIntV(x.seed) || !isIntV(x.tick)) e.push(`${bw}: bad fields`);
+    if (!partsOk(x.parts, x.style)) e.push(`${bw}: unknown or misplaced parts`);
+  }
+  const seen = new Set<number>();
+  for (const g of b.groups as unknown[]) {
+    if (!isObjV(g) || !isIntV(g.id, 1) || (g.id as number) >= nextId || typeof g.name !== 'string' || g.name.length < 1 || g.name.length > 40 || !VEHICLE_CLASSES.includes(g.cls as never) || !Array.isArray(g.members) || !g.members.length) {
+      e.push(`${w}: bad vehicle group`);
+      continue;
+    }
+    for (const [i, m] of (g.members as unknown[]).entries()) {
+      if (!isIntV(m) || !vehicles.has(m as number) || seen.has(m as number) || (i > 0 && (m as number) <= ((g.members as number[])[i - 1] as number))) e.push(`${w}: group ${String(g.id)} member ${String(m)} unknown, repeated or unsorted`);
+      seen.add(m as number);
+    }
+  }
+}
+function validateVehicleUnit(v: unknown, w: string, book: { blueprints: { id: number; rev: number; cls: string }[] } | undefined, n: number, e: string[]): void {
+  if (!isObjV(v) || !isIntV(v.bp, 1) || !isIntV(v.rev, 1) || !lookOk(v.look) || !isIntV(v.km)) {
+    e.push(`${w}: bad vehicle data`);
+    return;
+  }
+  for (const k of ['fuel', 'power', 'life'] as const) if (!isIntV(v[k])) e.push(`${w}: vehicle ${k} must be an integer >= 0`);
+  if (!isIntV(v.condition) || (v.condition as number) > 1000) e.push(`${w}: vehicle condition must be 0..1000`);
+  if (!taskOk(v.task, n) || (v.resume !== undefined && !taskOk(v.resume, n))) e.push(`${w}: bad vehicle task`);
+  if (v.retrofit !== undefined && v.retrofit !== true) e.push(`${w}: retrofit must be true or absent`);
+  if (v.warn !== undefined && (typeof v.warn !== 'string' || v.warn.length > 120)) e.push(`${w}: bad warning`);
+  const bp = book?.blueprints.find((x) => x.id === v.bp && x.rev === v.rev);
+  if (!bp) e.push(`${w}: blueprint ${String(v.bp)} r${String(v.rev)} missing from the owner's book`);
+  else if (bp.cls !== (v.look as Record<string, unknown>).cls) e.push(`${w}: class differs from its blueprint`);
+}
+function validateVehicleOrders(list: unknown, w: string, n: number, e: string[]): void {
+  if (!Array.isArray(list) || list.length > 64) {
+    e.push(`${w}: bad vehicle orders`);
+    return;
+  }
+  for (const o of list as unknown[]) {
+    if (!isObjV(o) || !isIntV(o.id, 1) || (o.kind !== 'build' && o.kind !== 'retrofit') || !isIntV(o.bp, 1) || !isIntV(o.rev, 1) || !isIntV(o.sector) || (o.sector as number) >= n || !isIntV(o.work, 1) || !isIntV(o.done) || (o.done as number) > (o.work as number)) {
+      e.push(`${w}: bad vehicle order`);
+      continue;
+    }
+    matOk(o.cost, `${w} vehicle order ${String(o.id)} cost`, e);
+    if ((o.kind === 'retrofit') !== isIntV(o.unitId, 1)) e.push(`${w}: vehicle order ${String(o.id)}: unitId exactly for retrofits`);
+    if (o.wait !== undefined && (typeof o.wait !== 'string' || o.wait.length > 120)) e.push(`${w}: vehicle order ${String(o.id)}: bad wait`);
+  }
 }

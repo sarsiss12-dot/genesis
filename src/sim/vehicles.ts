@@ -1,0 +1,1127 @@
+/**
+ * F6.0 local vehicles (DEC-0042..0045): a stable part catalogue, blueprint
+ * revisions, physical production (workshop assembly or biolab growth), local
+ * navigation by class (land / sea surface / submarine / atmospheric aircraft),
+ * fuel spent only while moving, separate auxiliary power and organic upkeep,
+ * automatic refuel at the nearest reachable compatible dock, groups.
+ *
+ * Units: fuel in kg (battery drive: kWh), stocks in tonnes; a tank refills in
+ * whole tonnes only (no mass is created or lost). Speeds are km/h at the game's
+ * time compression VEHICLE_TIME_SCALE (stated in the UI and DEC-0043).
+ * Space craft share the contract (F7) but no space class is producible here.
+ */
+import { hash32 } from './biosphere';
+import { isOcean, sectorCenter, sectorOf } from './coords';
+import { turnDiff, wrapTurns } from './dmath';
+import { depotSectors, isAssayed, powerAt, surveyTicks, type GridComponent, type GridResult } from './economy';
+import { isKnown, revealAround } from './explore';
+import { colonyFlows, colonyOf, type ColonyFlows } from './life';
+import { findBody } from './orbit';
+import { canCrossBuild, hasTech } from './research';
+import { moves } from './species';
+import { designOf } from './speciesRules';
+import { FLUID_SPEC, type Fluid } from './fluids';
+import type { TickEvent } from './events';
+import {
+  VEHICLE_SLOTS,
+  type Blueprint,
+  type Body,
+  type Colony,
+  type GameState,
+  type Id,
+  type MaterialMap,
+  type PoliticalState,
+  type Unit,
+  type VehicleBook,
+  type VehicleClass,
+  type VehicleParts,
+  type VehicleRole,
+  type VehicleSlot,
+  type VehicleStyle,
+  type VehicleTask,
+} from './types';
+
+// ---------------------------------------------------------------- catalogue (version 1, stable ids)
+
+export type Carrier = 'fuel' | 'solvent' | 'battery' | 'biomass';
+export interface PartDef {
+  id: string;
+  version: 1;
+  slot: VehicleSlot;
+  style: VehicleStyle;
+  classes: readonly VehicleClass[];
+  name: string;
+  massT: number;
+  cost: MaterialMap;
+  /** Worker-hours of assembly / growth. */
+  work: number;
+  /** Drive: top speed (km/h, game scale). */
+  speedKmh?: number;
+  /** Power: what the drive burns, and how much per 100 km (kg, or kWh for a battery). */
+  carrier?: Carrier;
+  burn100?: number;
+  /** Tank: propulsion reserve added (kg / kWh); cargo (t). */
+  cap?: number;
+  cargoT?: number;
+  /** Sensor: extra sight sectors; sampler (deposit analysis); sonar (liquid only). */
+  sight?: number;
+  sampler?: boolean;
+  /** Protection: pressure (submarine) or thermal (hot/cold worlds). */
+  protect?: 'pressure' | 'thermal';
+  /** Organic upkeep reserve (hours). */
+  life?: number;
+  /** Research gate (besides the base vehicle technology). */
+  tech?: string;
+  /** Visual variants of the part (seeded, controlled). */
+  variants: number;
+}
+const P = (id: string, slot: VehicleSlot, style: VehicleStyle, classes: readonly VehicleClass[], name: string, massT: number, cost: MaterialMap, work: number, extra: Partial<PartDef> = {}): PartDef => ({ id, version: 1, slot, style, classes, name, massT, cost, work, variants: 3, ...extra });
+const ALL: readonly VehicleClass[] = ['land', 'sea', 'sub', 'air'];
+const WET: readonly VehicleClass[] = ['sea', 'sub'];
+export const PARTS: readonly PartDef[] = [
+  // Mechanical: assembled in a workshop from metal and components.
+  P('m_frame', 'hull', 'mechanical', ['land', 'sea'], 'Hafif şasi', 4, { steel: 8, components: 2 }, 300),
+  P('m_sealed', 'hull', 'mechanical', WET, 'Kapalı gövde', 7, { steel: 14, components: 3 }, 420),
+  P('m_airframe', 'hull', 'mechanical', ['air'], 'Uçak gövdesi', 2, { steel: 4, components: 4, wire: 2 }, 380, { tech: 'C_FLIGHT' }),
+  P('m_wheels', 'drive', 'mechanical', ['land'], 'Tekerlek', 1, { steel: 4, components: 1 }, 120, { speedKmh: 60 }),
+  P('m_tracks', 'drive', 'mechanical', ['land'], 'Palet', 2, { steel: 7, components: 1 }, 160, { speedKmh: 40 }),
+  P('m_screw', 'drive', 'mechanical', WET, 'Pervane (su)', 1, { steel: 4, components: 1 }, 120, { speedKmh: 35 }),
+  P('m_prop', 'drive', 'mechanical', ['air'], 'Pervane (hava)', 1, { components: 3, wire: 2 }, 160, { speedKmh: 220, tech: 'C_FLIGHT' }),
+  P('m_cells', 'power', 'mechanical', ALL, 'Batarya tahriki', 2, { wire: 4, components: 2 }, 140, { carrier: 'battery', burn100: 30 }),
+  P('m_solvent', 'power', 'mechanical', ALL, 'Çözücü yakıtlı motor', 2, { steel: 4, components: 2 }, 160, { carrier: 'solvent', burn100: 30 }),
+  P('m_engine', 'power', 'mechanical', ALL, 'Sentetik yakıt motoru', 2, { steel: 4, components: 2 }, 160, { carrier: 'fuel', burn100: 25, tech: 'B_PROPELLANT' }),
+  P('m_tank_s', 'tank', 'mechanical', ALL, 'Küçük depo / batarya', 1, { steel: 2 }, 60, { cap: 1000 }),
+  P('m_tank_l', 'tank', 'mechanical', ALL, 'Büyük depo / batarya', 2, { steel: 5, components: 1 }, 100, { cap: 3000 }),
+  P('m_cargo', 'tank', 'mechanical', ['land', 'sea', 'sub'], 'Yük bölmesi + küçük depo', 3, { steel: 6 }, 120, { cap: 1000, cargoT: 20 }),
+  P('m_camera', 'sensor', 'mechanical', ALL, 'Kamera', 0, { components: 1 }, 40, { sight: 0 }),
+  P('m_optic', 'sensor', 'mechanical', ['land', 'sea', 'air'], 'Optik algılayıcı', 0, { components: 2, wire: 1 }, 60, { sight: 1, tech: 'C_OPTICS' }),
+  P('m_sonar', 'sensor', 'mechanical', WET, 'Sonar', 0, { components: 2, wire: 1 }, 60, { sight: 1, tech: 'C_SONAR' }),
+  P('m_sampler', 'sensor', 'mechanical', ['land', 'sub'], 'Numune sondası', 1, { steel: 2, components: 2 }, 80, { sampler: true, tech: 'B_GEOLOGY' }),
+  P('m_pressure', 'protect', 'mechanical', ['sub'], 'Basınç kabuğu', 3, { steel: 10 }, 200, { protect: 'pressure' }),
+  P('m_thermal', 'protect', 'mechanical', ALL, 'Isı kalkanı', 1, { steel: 3, components: 1 }, 80, { protect: 'thermal' }),
+  // Biological: grown in a biolab from industrial biomass (a separate stock from food) with few minerals.
+  P('b_carapace', 'hull', 'biological', ['land', 'sea'], 'Kabuk gövde', 4, { biomass: 10, silicate: 2 }, 360),
+  P('b_mantle', 'hull', 'biological', WET, 'Basınca dayanıklı manto', 5, { biomass: 12, carbon: 2 }, 420, { protect: 'pressure' }),
+  P('b_glider', 'hull', 'biological', ['air'], 'Süzülen gövde', 2, { biomass: 6, carbon: 1 }, 400, { tech: 'C_FLIGHT' }),
+  P('b_legs', 'drive', 'biological', ['land'], 'Bacaklar', 1, { biomass: 4 }, 140, { speedKmh: 35 }),
+  P('b_fins', 'drive', 'biological', WET, 'Yüzgeçler', 1, { biomass: 4 }, 140, { speedKmh: 35 }),
+  P('b_wings', 'drive', 'biological', ['air'], 'Kanatlar', 1, { biomass: 5 }, 180, { speedKmh: 150, tech: 'C_FLIGHT' }),
+  P('b_metabolic', 'power', 'biological', ALL, 'Metabolik kas', 1, { biomass: 3 }, 100, { carrier: 'biomass', burn100: 25 }),
+  P('b_fat', 'tank', 'biological', ALL, 'Yağ kesesi', 1, { biomass: 3 }, 60, { cap: 1000 }),
+  P('b_crop', 'tank', 'biological', ['land', 'sea', 'sub'], 'Taşıma kesesi + yağ', 2, { biomass: 5 }, 100, { cap: 1000, cargoT: 10 }),
+  P('b_eyes', 'sensor', 'biological', ALL, 'Gözler', 0, { biomass: 1 }, 40, { sight: 0 }),
+  P('b_keen', 'sensor', 'biological', ['land', 'sea', 'air'], 'Keskin gözler', 0, { biomass: 2 }, 60, { sight: 1, tech: 'C_OPTICS' }),
+  P('b_lateral', 'sensor', 'biological', WET, 'Yan çizgi organı', 0, { biomass: 2 }, 60, { sight: 1, tech: 'C_SONAR' }),
+  P('b_probe', 'sensor', 'biological', ['land', 'sub'], 'Tat sondası', 0, { biomass: 2, silicate: 1 }, 80, { sampler: true, tech: 'B_GEOLOGY' }),
+  P('b_thick', 'protect', 'biological', ALL, 'Kalın deri', 1, { biomass: 3 }, 80, { protect: 'thermal' }),
+  P('b_gut', 'life', 'biological', ALL, 'Sindirim ve bakım organı', 1, { biomass: 2 }, 60, { life: 120 }),
+];
+export const PART: ReadonlyMap<string, PartDef> = new Map(PARTS.map((p) => [p.id, p]));
+export const CLASS_LABEL: Record<VehicleClass, string> = { land: 'Kara aracı', sea: 'Su üstü aracı', sub: 'Sualtı aracı', air: 'Atmosferik uçak' };
+export const STYLE_LABEL: Record<VehicleStyle, string> = { mechanical: 'Mekanik', biological: 'Biyo-organik' };
+export const ROLE_LABEL: Record<VehicleRole, string> = { scout: 'Keşif', transport: 'Taşıma/servis' };
+export const SLOT_LABEL: Record<VehicleSlot, string> = { hull: 'Gövde', drive: 'Hareket', power: 'Güç/itki', tank: 'Depo/kapasite', sensor: 'Algılayıcı', protect: 'Koruma', life: 'Yaşam desteği' };
+export const CARRIER_LABEL: Record<Carrier, string> = { fuel: 'sentetik yakıt', solvent: 'çözücü yakıtı', battery: 'batarya (kWh)', biomass: 'biyokütle' };
+
+/** Game time compression of vehicle movement (km/h of the catalogue x this per real hour of play). */
+export const VEHICLE_TIME_SCALE = 20;
+export const AUX_POWER_KWH = 20;
+export const AIR_MIN_MBAR = 100;
+export const THERMAL_BAND_K: readonly [number, number] = [180, 360];
+/** Assembly / growth worker-hours per facility and hour at full staffing and power. */
+export const VEHICLE_WORK_RATE = 60;
+/** Organic growth feeding per hour of progress (food units, solvent t). */
+export const GROWTH_FOOD = 2;
+export const GROWTH_LIQUID = 1;
+/** Industrial biomass: 2 food + 1 solvent t + 1 carbon t -> 1 t, two batches per biolab hour (surplus only). */
+export const BIOMASS_BATCHES = 2;
+export const SAFETY_PERMILLE = 1200;
+/** Organic upkeep: one tonne of biomass feeds 100 hours. */
+export const LIFE_HOURS_PER_T = 100;
+
+/** Base technology of all local vehicles; crossing the species' medium needs its life-support technology. */
+export const VEHICLE_TECH = 'C_VEHICLES';
+/** Longest vehicle order queue of a colony (builds and retrofits). */
+export const VEHICLE_QUEUE_MAX = 32;
+
+// ---------------------------------------------------------------- stats and rules
+
+export interface VehicleStats {
+  massT: number;
+  speedKmh: number;
+  carrier: Carrier | null;
+  burn100: number;
+  fuelCap: number;
+  rangeKm: number;
+  cargoT: number;
+  sight: number;
+  sampler: boolean;
+  pressure: boolean;
+  thermal: boolean;
+  lifeCap: number;
+  cost: MaterialMap;
+  work: number;
+}
+export function vehicleStats(parts: VehicleParts): VehicleStats {
+  const s: VehicleStats = { massT: 0, speedKmh: 0, carrier: null, burn100: 0, fuelCap: 0, rangeKm: 0, cargoT: 0, sight: 0, sampler: false, pressure: false, thermal: false, lifeCap: 0, cost: {}, work: 0 };
+  for (const slot of VEHICLE_SLOTS) {
+    const p = parts[slot] ? PART.get(parts[slot]!) : undefined;
+    if (!p) continue;
+    s.massT += p.massT;
+    s.work += p.work;
+    for (const [m, v] of Object.entries(p.cost) as [keyof MaterialMap, number][]) s.cost[m] = (s.cost[m] ?? 0) + v;
+    if (p.speedKmh) s.speedKmh = p.speedKmh;
+    if (p.carrier) {
+      s.carrier = p.carrier;
+      s.burn100 = p.burn100!;
+    }
+    s.fuelCap += p.cap ?? 0;
+    s.cargoT += p.cargoT ?? 0;
+    s.sight += p.sight ?? 0;
+    if (p.sampler) s.sampler = true;
+    if (p.protect === 'pressure') s.pressure = true;
+    if (p.protect === 'thermal') s.thermal = true;
+    s.lifeCap += p.life ?? 0;
+  }
+  // Heavier vehicles are slower (integer, deterministic).
+  s.speedKmh = Math.floor((s.speedKmh * 1000) / (1000 + Math.max(0, s.massT - 8) * 40));
+  s.rangeKm = s.burn100 > 0 ? Math.floor((s.fuelCap * 100) / s.burn100) : 0;
+  return s;
+}
+
+/** Medium of a class: where it can be (null = everywhere with an atmosphere). */
+export function classMedium(cls: VehicleClass): 'land' | 'liquid' | null {
+  return cls === 'land' ? 'land' : cls === 'air' ? null : 'liquid';
+}
+/** Whether a vehicle class may be in a sector (terrain, seas, atmosphere). */
+export function classPass(body: Body, cls: VehicleClass): (i: number) => boolean {
+  if (body.surfaceKind !== 'rocky') return () => false;
+  if (cls === 'air') {
+    const ok = (body.climate?.pressureMbar ?? 0) >= AIR_MIN_MBAR;
+    return () => ok;
+  }
+  const seas = !!body.climate?.liquid;
+  return (i) => {
+    const ocean = isOcean(body, body.sectors[i]!);
+    return cls === 'land' ? !ocean : ocean && seas;
+  };
+}
+/** Why a class cannot operate on a body at all (null: it can). */
+export function bodyBlock(body: Body, cls: VehicleClass): string | null {
+  if (body.surfaceKind !== 'rocky') return 'katı yüzey yok';
+  if (cls === 'air' && (body.climate?.pressureMbar ?? 0) < AIR_MIN_MBAR) return `atmosfer çok ince (${body.climate?.pressureMbar ?? 0} mbar < ${AIR_MIN_MBAR}): klasik uçak uçamaz`;
+  if ((cls === 'sea' || cls === 'sub') && !body.climate?.liquid) return 'sıvı deniz yok (donmuş veya yok)';
+  return null;
+}
+
+/** Problems of a design for a state (empty = producible design; reasons are player-facing). */
+export function designIssues(state: GameState, st: PoliticalState, cls: VehicleClass, style: VehicleStyle, parts: VehicleParts): string[] {
+  const out: string[] = [];
+  if (!hasTech(st, VEHICLE_TECH)) out.push('araştırma gerekli: Yerel taşıtlar');
+  if (style === 'biological' && !hasTech(st, 'A_BIOMASS')) out.push('araştırma gerekli: Biyokütle prensibi (biyo-organik parçalar)');
+  const medium = classMedium(cls);
+  const d = designOf(state, st.id);
+  const m = moves(d);
+  if (medium === 'land' && !m.land && !canCrossBuild(st, 'land')) out.push('kara aracı için Kara yaşam desteği araştırması gerekli (türünüz sucul)');
+  if (medium === 'liquid' && !m.liquid && !canCrossBuild(st, 'liquid')) out.push('su/sualtı aracı için Sucul yaşam desteği araştırması gerekli (türünüz karasal)');
+  if (cls === 'air' && !hasTech(st, 'C_FLIGHT')) out.push('araştırma gerekli: Atmosferik uçuş');
+  for (const slot of VEHICLE_SLOTS) {
+    const id = parts[slot];
+    if (!id) continue;
+    const p = PART.get(id);
+    if (!p) {
+      out.push(`${SLOT_LABEL[slot]}: bilinmeyen parça ${id}`);
+      continue;
+    }
+    if (p.slot !== slot) out.push(`${p.name}: ${SLOT_LABEL[slot]} yuvasına takılamaz`);
+    if (p.style !== style) out.push(`${p.name}: ${STYLE_LABEL[p.style]} parça, tasarım ${STYLE_LABEL[style]}`);
+    if (!p.classes.includes(cls)) out.push(`${p.name}: ${CLASS_LABEL[cls]} ile uyumsuz`);
+    if (p.tech && !hasTech(st, p.tech)) out.push(`${p.name}: araştırma gerekli (${p.tech})`);
+    if (p.carrier === 'solvent' && !FLUID_SPEC[d.solvent as Fluid]?.fuel) out.push(`${p.name}: türün çözücüsü (${d.solvent}) yakıt olarak yanmaz`);
+  }
+  for (const req of ['hull', 'drive', 'power', 'tank'] as const) if (!parts[req]) out.push(`${SLOT_LABEL[req]} yuvası boş`);
+  const s = vehicleStats(parts);
+  if (cls === 'sub' && !s.pressure) out.push('sualtı aracı basınç koruması ister (basınç kabuğu / manto)');
+  if (style === 'biological' && !parts.life) out.push('biyo-organik araç yaşam desteği organı ister');
+  if (style === 'mechanical' && parts.life) out.push('mekanik araç mürettebatsızdır: yaşam desteği yuvası boş kalır');
+  if (cls === 'air' && s.sampler) out.push('uçak numune alamaz (derin cevheri havadan analiz etmez)');
+  return out;
+}
+
+/** Ready templates (role x class x style); parts the state cannot use yet are reported, not hidden. */
+export function template(cls: VehicleClass, role: VehicleRole, style: VehicleStyle): VehicleParts {
+  if (style === 'mechanical') {
+    const hull = cls === 'air' ? 'm_airframe' : cls === 'land' ? 'm_frame' : 'm_sealed';
+    const drive = cls === 'land' ? (role === 'transport' ? 'm_tracks' : 'm_wheels') : cls === 'air' ? 'm_prop' : 'm_screw';
+    const tank = role === 'transport' && cls !== 'air' ? 'm_cargo' : cls === 'air' ? 'm_tank_l' : 'm_tank_s';
+    const sensor = role === 'scout' ? (cls === 'air' ? 'm_optic' : cls === 'sea' ? 'm_sonar' : 'm_sampler') : 'm_camera';
+    return { hull, drive, power: 'm_cells', tank, sensor, ...(cls === 'sub' ? { protect: 'm_pressure' } : {}) };
+  }
+  const hull = cls === 'air' ? 'b_glider' : cls === 'land' ? 'b_carapace' : 'b_mantle';
+  const drive = cls === 'land' ? 'b_legs' : cls === 'air' ? 'b_wings' : 'b_fins';
+  const tank = role === 'transport' && cls !== 'air' ? 'b_crop' : 'b_fat';
+  const sensor = role === 'scout' ? (cls === 'air' ? 'b_keen' : cls === 'sea' ? 'b_lateral' : 'b_probe') : 'b_eyes';
+  return { hull, drive, power: 'b_metabolic', tank, sensor, life: 'b_gut' };
+}
+/** The template with every part the state cannot use yet swapped for a usable one of the same slot (if any). */
+export function usableTemplate(state: GameState, st: PoliticalState, cls: VehicleClass, role: VehicleRole, style: VehicleStyle): VehicleParts {
+  const t = template(cls, role, style);
+  const d = designOf(state, st.id);
+  const usable = (p: PartDef) => p.style === style && p.classes.includes(cls) && (!p.tech || hasTech(st, p.tech)) && !(p.carrier === 'solvent' && !FLUID_SPEC[d.solvent as Fluid]?.fuel) && !(cls === 'air' && p.sampler);
+  for (const slot of VEHICLE_SLOTS) {
+    const id = t[slot];
+    if (!id) continue;
+    if (usable(PART.get(id)!)) continue;
+    const alt = PARTS.find((p) => p.slot === slot && usable(p) && (slot !== 'sensor' || !p.sampler || cls !== 'air'));
+    if (alt) t[slot] = alt.id;
+  }
+  return t;
+}
+
+/** Vehicle production style of a state (pregame choice; legacy and absent: mechanical). */
+export const styleOf = (st: Pick<PoliticalState, 'vehicles'>): VehicleStyle => st.vehicles?.style ?? 'mechanical';
+/** Deterministic AI style: aquatic and amphibious heterotrophs grow organic vehicles. */
+export function aiVehicleStyle(state: GameState, st: PoliticalState): VehicleStyle {
+  const d = designOf(state, st.id);
+  return d.metabolism === 'heterotroph' && (d.habitat === 'aquatic' || d.habitat === 'amphibious') ? 'biological' : 'mechanical';
+}
+export function newBook(style: VehicleStyle): VehicleBook {
+  return { style, blueprints: [], groups: [], nextId: 1 };
+}
+export function latest(book: VehicleBook, id: Id): Blueprint | undefined {
+  let b: Blueprint | undefined;
+  for (const x of book.blueprints) if (x.id === id && (!b || x.rev > b.rev)) b = x;
+  return b;
+}
+export function revision(book: VehicleBook | undefined, id: Id, rev: number): Blueprint | undefined {
+  return book?.blueprints.find((x) => x.id === id && x.rev === rev);
+}
+/** Latest revision of every design, in id order. */
+export function designs(book: VehicleBook | undefined): Blueprint[] {
+  if (!book) return [];
+  const ids = [...new Set(book.blueprints.map((b) => b.id))].sort((a, b) => a - b);
+  return ids.map((id) => latest(book, id)!);
+}
+/** Strategic preview of a production style for the pregame (honest trade-offs, no numbers invented). */
+export function styleSummary(style: VehicleStyle): string {
+  return style === 'mechanical'
+    ? 'Mekanik: atölyede çelik/bileşen/tel ile hızlı montaj; batarya, çözücü veya sentetik yakıt; çevreye dayanıklı modüller. Karşılığı: maden ve enerji bağımlılığı, onarım yedek parça ister.'
+    : 'Biyo-organik: biyolaboratuvarda endüstriyel biyokütleden (besin + çözücü + karbon) büyütülür; az mineral, limanda kendini onarır. Karşılığı: yavaş büyüme, parkta da beslenme gideri, besin fazlası gerekir.';
+}
+
+// ---------------------------------------------------------------- facilities and production
+
+export const facilityOf = (style: VehicleStyle) => (style === 'mechanical' ? 'workshop' : 'biolab');
+const countB = (body: Body, i: number, b: 'workshop' | 'biolab') => (body.sectors[i]!.buildings[b] ?? 0) + (body.sectors[i]!.undergroundBuildings[b] ?? 0);
+
+/** Where a new vehicle of a class appears for a facility sector: the sector or an adjacent one of its medium. */
+export function spawnSector(body: Body, cls: VehicleClass, sector: number): number | null {
+  const pass = classPass(body, cls);
+  const n = body.sectors.length;
+  for (const k of [0, 1, -1]) {
+    const i = (sector + k + n) % n;
+    if (pass(i)) return i;
+  }
+  return null;
+}
+/** Facility sectors of a colony able to make a class (nearest suitable first: lower index). */
+export function facilities(body: Body, owner: Id, style: VehicleStyle, cls: VehicleClass): number[] {
+  const f = facilityOf(style);
+  const out: number[] = [];
+  for (const sec of body.sectors) if (sec.owner === owner && countB(body, sec.index, f) > 0 && spawnSector(body, cls, sec.index) !== null) out.push(sec.index);
+  return out;
+}
+/** Why a design cannot be ordered now at a colony (null = it can). */
+export function produceBlock(state: GameState, st: PoliticalState, col: Colony, bp: Blueprint): string | null {
+  const body = findBody(state, col.bodyId)!;
+  const issues = designIssues(state, st, bp.cls, bp.style, bp.parts);
+  if (issues.length) return issues[0]!;
+  if (bp.style !== styleOf(st)) return `üretim tarzınız ${STYLE_LABEL[styleOf(st)]}: bu tasarım üretilemez`;
+  const bb = bodyBlock(body, bp.cls);
+  if (bb) return `${CLASS_LABEL[bp.cls]} bu gövdede çalışmaz: ${bb}`;
+  if (!facilities(body, st.id, bp.style, bp.cls).length) return bp.style === 'mechanical' ? `uygun atölye yok (${bp.cls === 'land' ? 'kara' : bp.cls === 'air' ? 'herhangi' : 'kıyı/deniz'} sektöründe atölye kurun)` : `uygun biyolaboratuvar yok (${bp.cls === 'land' ? 'kara' : bp.cls === 'air' ? 'herhangi' : 'kıyı/deniz'} sektöründe biyolaboratuvar kurun)`;
+  const s = vehicleStats(bp.parts);
+  const missing = (Object.entries(s.cost) as [keyof MaterialMap, number][]).filter(([m, v]) => (col.stock[m] ?? 0) < v).map(([m, v]) => `${m} ${col.stock[m] ?? 0}/${v}`);
+  if (missing.length) return `malzeme yetersiz: ${missing.join(', ')}`;
+  return null;
+}
+function take(col: Colony, cost: MaterialMap): void {
+  for (const [m, v] of Object.entries(cost) as [keyof MaterialMap, number][]) col.stock[m] = (col.stock[m] ?? 0) - v;
+}
+function refund(col: Colony, cost: MaterialMap, permille: number): void {
+  for (const [m, v] of Object.entries(cost) as [keyof MaterialMap, number][]) {
+    const r = Math.floor((v * permille) / 1000);
+    if (r > 0) col.stock[m] = (col.stock[m] ?? 0) + r;
+  }
+}
+/** Material and work of a retrofit: parts that change are bought new; half their work. */
+export function retrofitCost(from: VehicleParts, to: VehicleParts): { cost: MaterialMap; work: number } {
+  const cost: MaterialMap = {};
+  let work = 0;
+  for (const slot of VEHICLE_SLOTS) {
+    if (from[slot] === to[slot] || !to[slot]) continue;
+    const p = PART.get(to[slot]!)!;
+    for (const [m, v] of Object.entries(p.cost) as [keyof MaterialMap, number][]) cost[m] = (cost[m] ?? 0) + v;
+    work += Math.ceil(p.work / 2);
+  }
+  return { cost, work: Math.max(30, work) };
+}
+
+/**
+ * One economy hour of vehicle production of a colony: industrial biomass
+ * (biological style, surplus food only), then assembly/growth orders at real
+ * facilities with real staffing and power; finished vehicles appear at the
+ * facility (or the adjacent sector of their medium).
+ */
+export function vehicleProductionHour(state: GameState, st: PoliticalState, col: Colony, f: ColonyFlows, grid: GridResult, events: TickEvent[]): void {
+  const body = findBody(state, col.bodyId)!;
+  const style = styleOf(st);
+  const staffing = f.staffing.industry;
+  // Industrial biomass: surplus food (two days kept), solvent above a day's use, carbon.
+  if (style === 'biological' && hasTech(st, 'A_BIOMASS')) {
+    let labs = 0;
+    for (const sec of body.sectors) if (sec.owner === st.id) labs += countB(body, sec.index, 'biolab');
+    const want = 200 - (col.stock.biomass ?? 0);
+    let batches = Math.min(Math.max(0, want), Math.floor((labs * BIOMASS_BATCHES * staffing) / 1000));
+    while (batches > 0 && col.food - GROWTH_FOOD >= f.foodUse * 48 && col.liquid - 1 >= f.liquidUse * 24 && (col.stock.carbon ?? 0) >= 1 && f.foodProd > f.foodUse) {
+      col.food -= 2;
+      col.liquid -= 1;
+      col.stock.carbon = (col.stock.carbon ?? 0) - 1;
+      col.stock.biomass = (col.stock.biomass ?? 0) + 1;
+      batches--;
+    }
+  }
+  const orders = col.vehicleOrders;
+  if (!orders?.length) return;
+  const busy = new Map<number, number>();
+  for (const o of [...orders]) {
+    const bp = revision(st.vehicles, o.bp, o.rev);
+    if (!bp) continue;
+    const fac = facilityOf(bp.style);
+    const used = busy.get(o.sector) ?? 0;
+    if (used >= countB(body, o.sector, fac) || body.sectors[o.sector]!.owner !== st.id) {
+      o.wait = countB(body, o.sector, fac) ? 'tesis meşgul (sırada)' : 'tesis yok: yeniden kurun veya iptal edin';
+      continue;
+    }
+    busy.set(o.sector, used + 1);
+    const power = powerAt(grid, o.sector, fac === 'workshop' ? 'workshop' : 'lab');
+    if (power <= 0) {
+      o.wait = 'tesis enerjisiz';
+      continue;
+    }
+    if (bp.style === 'biological') {
+      if (col.food < GROWTH_FOOD || col.liquid < GROWTH_LIQUID + f.liquidUse) {
+        o.wait = 'büyütme beslemesi yok (besin/çözücü)';
+        continue;
+      }
+      col.food -= GROWTH_FOOD;
+      col.liquid -= GROWTH_LIQUID;
+    }
+    const step = Math.floor((VEHICLE_WORK_RATE * staffing * power) / 1_000_000);
+    if (step <= 0) {
+      o.wait = 'sanayi işçisi yok';
+      continue;
+    }
+    delete o.wait;
+    o.done = Math.min(o.work, o.done + step);
+    if (o.done < o.work) continue;
+    orders.splice(orders.indexOf(o), 1);
+    if (o.kind === 'retrofit') {
+      const u = state.units.find((x) => x.id === o.unitId && x.vehicle);
+      if (u?.vehicle) {
+        u.vehicle.bp = bp.id;
+        u.vehicle.rev = bp.rev;
+        u.vehicle.look = { cls: bp.cls, style: bp.style, parts: { ...bp.parts }, seed: bp.seed };
+        delete u.vehicle.retrofit;
+        const s = vehicleStats(bp.parts);
+        u.vehicle.fuel = Math.min(u.vehicle.fuel, s.fuelCap);
+        u.vehicle.life = Math.min(u.vehicle.life, s.lifeCap);
+        u.speed = turnsPerTick(body, s.speedKmh);
+        events.push({ type: 'vehicleBuilt', stateId: st.id, unitId: u.id, bp: bp.id, rev: bp.rev, name: bp.name, retrofit: true });
+      }
+      continue;
+    }
+    const at = spawnSector(body, bp.cls, o.sector)!;
+    const u = spawnVehicle(state, st.id, body, bp, at);
+    events.push({ type: 'vehicleBuilt', stateId: st.id, unitId: u.id, bp: bp.id, rev: bp.rev, name: bp.name, retrofit: false });
+  }
+}
+
+/** The grid component of a dock (its own sector, else the depot it serves); undefined: no grid. */
+function dockGrid(body: Body, owner: Id, cls: VehicleClass, here: number, grid: GridResult | undefined): GridComponent | undefined {
+  if (!grid) return undefined;
+  const ci = grid.sectorComp.get(here) ?? depotSectors(body, owner).filter((d) => dockSpot(body, cls, d) === here).map((d) => grid.sectorComp.get(d)).find((c) => c !== undefined);
+  return ci === undefined ? undefined : grid.components[ci];
+}
+const surplus = (c: GridComponent | undefined) => (c ? Math.max(0, c.genKw - c.servedKw) : 0);
+
+export function turnsPerTick(body: Body, speedKmh: number): number {
+  return (speedKmh * VEHICLE_TIME_SCALE) / 60 / (2 * Math.PI * body.radiusKm);
+}
+export function spawnVehicle(state: GameState, owner: Id, body: Body, bp: Blueprint, sector: number): Unit {
+  const s = vehicleStats(bp.parts);
+  const id = state.nextId++;
+  const layer = bp.cls === 'air' ? 'atmosphere' : 'surface';
+  const u: Unit = {
+    id,
+    owner,
+    kind: 'vehicle',
+    bodyId: body.id,
+    layer,
+    angle: sectorCenter(sector, body.sectors.length),
+    altitudeKm: bp.cls === 'air' ? 2 : bp.cls === 'sub' ? -0.2 : 0,
+    speed: turnsPerTick(body, s.speedKmh),
+    orbitPeriodS: 0,
+    targetAngle: null,
+    status: 'idle',
+    stallReason: null,
+    explore: false,
+    surveyEnd: -1,
+    // A new vehicle leaves the facility with empty tanks: the first dock fills it (no free fuel).
+    vehicle: { bp: bp.id, rev: bp.rev, look: { cls: bp.cls, style: bp.style, parts: { ...bp.parts }, seed: bp.seed }, fuel: 0, power: 0, life: s.lifeCap, condition: 1000, task: { kind: 'idle' }, km: 0 },
+  };
+  state.units.push(u);
+  return u;
+}
+
+// ---------------------------------------------------------------- routes, docks, range
+
+/** Sectors walked from a to b on the shorter passable way and its direction (null: no way). */
+export function route(n: number, from: number, to: number, pass: (i: number) => boolean): { dir: 1 | -1; dist: number } | null {
+  let best: { dir: 1 | -1; dist: number } | null = null;
+  for (const dir of [1, -1] as const) {
+    const d = dir > 0 ? (to - from + n) % n : (from - to + n) % n;
+    if (best && d >= best.dist) continue;
+    let ok = true;
+    for (let k = 1; k <= d && ok; k++) if (!pass((from + dir * k + n * k) % n)) ok = false;
+    if (ok) best = { dir, dist: d };
+  }
+  return best;
+}
+export const arcKm = (body: Body) => (2 * Math.PI * body.radiusKm) / body.sectors.length;
+/** Dock of a depot for a class: the depot sector or an adjacent sector of the class' medium. */
+export function dockSpot(body: Body, cls: VehicleClass, depot: number): number | null {
+  return spawnSector(body, cls, depot);
+}
+/** Docks of the owner reachable from a sector, nearest first (ties: lower sector). */
+export function docks(body: Body, owner: Id, cls: VehicleClass, from: number): { sector: number; dist: number }[] {
+  const n = body.sectors.length;
+  const pass = classPass(body, cls);
+  const out: { sector: number; dist: number }[] = [];
+  for (const d of depotSectors(body, owner)) {
+    const spot = dockSpot(body, cls, d);
+    if (spot === null || out.some((x) => x.sector === spot)) continue;
+    const r = route(n, from, spot, pass);
+    if (r) out.push({ sector: spot, dist: r.dist });
+  }
+  return out.sort((a, b) => a.dist - b.dist || a.sector - b.sector);
+}
+export const isDocked = (state: GameState, u: Unit): boolean => {
+  const body = findBody(state, u.bodyId);
+  if (!body || u.status === 'moving') return false;
+  const here = sectorOf(u.angle, body.sectors.length);
+  return docks(body, u.owner, u.vehicle!.look.cls, here).some((d) => d.sector === here);
+};
+/** Fuel (kg/kWh) needed to drive a number of sectors. */
+export const fuelFor = (body: Body, burn100: number, sectors: number) => Math.ceil((sectors * arcKm(body) * burn100) / 100);
+/** Can the vehicle go to a sector and still reach a dock from there (with the safety margin)? */
+export function rangeCheck(state: GameState, u: Unit, target: number): { ok: boolean; need: number; reason: string | null } {
+  const body = findBody(state, u.bodyId)!;
+  const v = u.vehicle!;
+  const s = vehicleStats(v.look.parts);
+  const n = body.sectors.length;
+  const here = sectorOf(u.angle, n);
+  const r = route(n, here, target, classPass(body, v.look.cls));
+  if (!r) return { ok: false, need: 0, reason: `rota yok: ${CLASS_LABEL[v.look.cls]} bu bölgeye geçemez` };
+  const back = docks(body, u.owner, v.look.cls, target)[0];
+  const need = Math.ceil((fuelFor(body, s.burn100, r.dist + (back?.dist ?? 0)) * SAFETY_PERMILLE) / 1000);
+  if (!back) return { ok: false, need, reason: 'hedeften ulaşılabilir ikmal limanı yok' };
+  return { ok: v.fuel >= need, need, reason: v.fuel >= need ? null : `yakıt/menzil yetersiz (${v.fuel}/${need})` };
+}
+
+// ---------------------------------------------------------------- per tick: movement
+
+function warn(u: Unit, reason: string | null, events: TickEvent[]): void {
+  const v = u.vehicle!;
+  if ((v.warn ?? null) === reason) return;
+  if (v.warn) events.push({ type: 'vehicleWarning', stateId: u.owner, unitId: u.id, reason: v.warn, on: false });
+  if (reason) {
+    v.warn = reason;
+    events.push({ type: 'vehicleWarning', stateId: u.owner, unitId: u.id, reason, on: true });
+  } else delete v.warn;
+}
+
+/** Move a vehicle one tick toward its target sector; fuel is spent only for the distance driven. */
+export function moveVehicle(state: GameState, u: Unit, events: TickEvent[]): void {
+  const v = u.vehicle!;
+  if (u.status !== 'moving' || u.targetAngle === null || v.retrofit) return;
+  const body = findBody(state, u.bodyId)!;
+  const n = body.sectors.length;
+  const pass = classPass(body, v.look.cls);
+  const s = vehicleStats(v.look.parts);
+  const here = sectorOf(u.angle, n);
+  const target = sectorOf(u.targetAngle, n);
+  const r = route(n, here, target, pass);
+  if (!r) {
+    u.status = 'stalled';
+    u.stallReason = 'rota kapandı';
+    warn(u, 'rota kapandı: hedefe geçilebilir yol yok', events);
+    return;
+  }
+  // Remaining turns along the chosen direction (within the target sector: to its centre).
+  let rem = r.dir > 0 ? wrapTurns(u.targetAngle - u.angle) : wrapTurns(u.angle - u.targetAngle);
+  if (rem > 0.5 && r.dist === 0) rem = Math.abs(turnDiff(u.targetAngle, u.angle));
+  // Worn vehicles are slower (down to half).
+  const step = Math.min(rem, (u.speed * (500 + v.condition / 2)) / 1000);
+  const km = step * 2 * Math.PI * body.radiusKm;
+  const burn = Math.ceil((km * s.burn100) / 100);
+  if (burn > v.fuel) {
+    u.status = 'stalled';
+    u.stallReason = 'yakıt bitti';
+    v.task = { kind: 'idle' };
+    warn(u, `yakıt bitti: ${CARRIER_LABEL[s.carrier ?? 'fuel']} yok, araç mahsur (ikmal aracı veya yakıt gerekli)`, events);
+    return;
+  }
+  v.fuel -= burn;
+  v.km += Math.round(km);
+  // Wear by distance (thermal stress without protection on hot/cold worlds).
+  const temp = body.climate?.tempK ?? 288;
+  const harsh = !s.thermal && (temp < THERMAL_BAND_K[0] || temp > THERMAL_BAND_K[1]);
+  v.condition = Math.max(0, v.condition - Math.floor(((harsh ? 3 : 1) * Math.round(km)) / 50));
+  const before = sectorOf(u.angle, n);
+  u.angle = wrapTurns(u.angle + r.dir * step);
+  const now = sectorOf(u.angle, n);
+  const st = state.states.find((x) => x.id === u.owner)!;
+  if (now !== before && st.known && v.power > 0) {
+    revealAround(state, st, body, now);
+    if (s.sight > 0) for (const k of [-1, 1]) revealAround(state, st, body, (now + k * 2 + n) % n);
+  }
+  if (step >= rem - 1e-12) {
+    u.angle = u.targetAngle;
+    u.status = 'idle';
+    u.targetAngle = null;
+    events.push({ type: 'unitArrived', unitId: u.id });
+  }
+}
+
+// ---------------------------------------------------------------- per hour: tasks, docks, upkeep
+
+function goTo(state: GameState, u: Unit, sector: number): string | null {
+  const body = findBody(state, u.bodyId)!;
+  const n = body.sectors.length;
+  if (!route(n, sectorOf(u.angle, n), sector, classPass(body, u.vehicle!.look.cls))) return 'rota yok';
+  u.targetAngle = sectorCenter(sector, n);
+  u.status = 'moving';
+  u.stallReason = null;
+  return null;
+}
+/** Send a vehicle to refuel at the nearest reachable dock, remembering its task. */
+function divertToDock(state: GameState, u: Unit, events: TickEvent[]): boolean {
+  const body = findBody(state, u.bodyId)!;
+  const v = u.vehicle!;
+  const n = body.sectors.length;
+  const here = sectorOf(u.angle, n);
+  const s = vehicleStats(v.look.parts);
+  const d = docks(body, u.owner, v.look.cls, here).find((x) => fuelFor(body, s.burn100, x.dist) <= v.fuel);
+  if (!d) {
+    // Safe park: stop where it is (parked vehicles burn nothing); warn the owner.
+    u.status = 'idle';
+    u.targetAngle = null;
+    if (v.task.kind !== 'idle' && v.task.kind !== 'refuel') v.resume = v.task;
+    v.task = { kind: 'idle' };
+    warn(u, 'yakıt yetersiz ve ulaşılabilir ikmal yok: araç güvenli parkta bekliyor', events);
+    return false;
+  }
+  if (v.task.kind !== 'refuel') v.resume = v.task;
+  v.task = { kind: 'refuel', dock: d.sector };
+  if (d.sector === here) {
+    u.status = 'idle';
+    u.targetAngle = null;
+  } else goTo(state, u, d.sector);
+  return true;
+}
+/** Next sector of an exploring vehicle: nearest unknown reachable sector it can come back from. */
+export function exploreTarget(state: GameState, u: Unit, survey?: boolean): { sector: number | null; reason: string } {
+  const body = findBody(state, u.bodyId)!;
+  const st = state.states.find((x) => x.id === u.owner)!;
+  const v = u.vehicle!;
+  const n = body.sectors.length;
+  const pass = classPass(body, v.look.cls);
+  const here = sectorOf(u.angle, n);
+  const s = vehicleStats(v.look.parts);
+  const wantSurvey = (survey ?? (v.task.kind === 'explore' && v.task.survey)) && s.sampler;
+  let best: { sector: number; dist: number } | null = null;
+  for (const dir of [1, -1]) {
+    for (let k = 1; k < n; k++) {
+      const i = (here + dir * k + n * n) % n;
+      if (!pass(i)) break;
+      const todo = !isKnown(st, body.id, i) || (wantSurvey && st.assayed && !isAssayed(st, body.id, i));
+      if (todo) {
+        if (!best || k < best.dist) best = { sector: i, dist: k };
+        break;
+      }
+    }
+  }
+  if (!best) return { sector: null, reason: 'erişilebilir keşfedilmemiş alan kalmadı' };
+  return { sector: best.sector, reason: '' };
+}
+
+/**
+ * One hour of every vehicle of a state: upkeep (organic life, self-repair),
+ * docked refuel/recharge/feed/repair from the colony's real stock (one
+ * vehicle after another: two cannot take the same tonne), then the task logic:
+ * refuel diversion with the safety margin, resume, explore + survey, patrol, return.
+ */
+export function vehicleHour(state: GameState, st: PoliticalState, events: TickEvent[], grids?: ReadonlyMap<Id, GridResult>): void {
+  for (const u of state.units) {
+    if (u.kind !== 'vehicle' || u.owner !== st.id || !u.vehicle) continue;
+    const v = u.vehicle;
+    const body = findBody(state, u.bodyId)!;
+    const col = colonyOf(st, body.id);
+    const s = vehicleStats(v.look.parts);
+    const n = body.sectors.length;
+    const here = sectorOf(u.angle, n);
+    const docked = u.status !== 'moving' && docks(body, u.owner, v.look.cls, here).some((d) => d.sector === here);
+    const active = u.status === 'moving' || u.surveyEnd >= 0;
+    // Auxiliary power: sensors while active; parked = asleep.
+    if (active && v.power > 0) v.power--;
+    // Organic upkeep: one hour of life per hour (half asleep when parked); starving wears the body.
+    if (v.look.style === 'biological') {
+      if (active || state.tick % 120 < 60) v.life = Math.max(0, v.life - 1);
+      if (v.life === 0) {
+        v.condition = Math.max(0, v.condition - 5);
+        warn(u, 'besleme bitti: organik araç zayıflıyor (limana dönmeli)', events);
+      } else if (docked && v.condition < 1000) v.condition = Math.min(1000, v.condition + 2);
+    }
+    const grid = docked ? dockGrid(body, u.owner, v.look.cls, here, grids?.get(body.id)) : undefined;
+    if (docked && col && !v.retrofit) dockService(state, col, u, s, grid);
+    if (v.retrofit) continue;
+    // Task logic (only when not travelling or between legs).
+    if (u.surveyEnd >= 0 || u.status === 'moving') {
+      // A moving vehicle checks once an hour that it can still get home from its target.
+      if (u.status === 'moving' && u.targetAngle !== null && v.task.kind !== 'refuel' && v.task.kind !== 'return') {
+        const chk = rangeCheck(state, u, sectorOf(u.targetAngle, n));
+        if (!chk.ok) divertToDock(state, u, events);
+      }
+      continue;
+    }
+    if (u.status === 'stalled') continue;
+    const t = v.task;
+    if (t.kind === 'refuel') {
+      if (here !== t.dock) {
+        if (goTo(state, u, t.dock)) divertToDock(state, u, events);
+        continue;
+      }
+      const full = (s.fuelCap - v.fuel < (s.carrier === 'battery' ? 1 : 1000) || fuelEmptyStock(col, s, grid)) && v.power >= AUX_POWER_KWH - 1;
+      if (!full) continue;
+      if (fuelEmptyStock(col, s, grid) && v.fuel < (s.fuelCap >> 1)) {
+        warn(u, `limanda ${CARRIER_LABEL[s.carrier ?? 'fuel']} stoku yok: ikmal bekleniyor`, events);
+        continue;
+      }
+      warn(u, null, events);
+      v.task = v.resume ?? { kind: 'idle' };
+      delete v.resume;
+      continue;
+    }
+    if (t.kind === 'idle') continue;
+    let target: number | null = null;
+    if (t.kind === 'move') target = t.sector === here ? null : t.sector;
+    else if (t.kind === 'return') target = docks(body, u.owner, v.look.cls, here)[0]?.sector ?? null;
+    else if (t.kind === 'patrol') {
+      const goal = t.leg === 0 ? t.a : t.b;
+      if (goal === here) t.leg = t.leg === 0 ? 1 : 0;
+      target = t.leg === 0 ? t.a : t.b;
+    } else if (t.kind === 'explore') {
+      // Sample here first if this sector still needs its analysis.
+      if (t.survey && s.sampler && st.assayed && v.power > 0 && !isAssayed(st, body.id, here) && isKnown(st, body.id, here)) {
+        u.surveyEnd = state.tick + surveyTicks(st);
+        continue;
+      }
+      const e = exploreTarget(state, u);
+      if (e.sector === null) {
+        v.task = { kind: 'return' };
+        events.push({ type: 'exploreDone', unitId: u.id, reason: e.reason });
+        target = docks(body, u.owner, v.look.cls, here)[0]?.sector ?? null;
+      } else target = e.sector;
+    }
+    if (target === null || target === here) {
+      if (t.kind === 'move' || t.kind === 'return') v.task = { kind: 'idle' };
+      continue;
+    }
+    const chk = rangeCheck(state, u, target);
+    if (!chk.ok) {
+      if (t.kind === 'return') {
+        goTo(state, u, target);
+        continue;
+      }
+      if (chk.reason?.startsWith('rota yok')) {
+        warn(u, chk.reason, events);
+        v.task = { kind: 'idle' };
+        continue;
+      }
+      divertToDock(state, u, events);
+      continue;
+    }
+    warn(u, null, events);
+    goTo(state, u, target);
+  }
+}
+function fuelEmptyStock(col: Colony | undefined, s: VehicleStats, grid: GridComponent | undefined): boolean {
+  if (!col || !s.carrier) return true;
+  if (s.carrier === 'battery') return Object.values(col.charge).reduce((a, b) => a + b, 0) <= 0 && surplus(grid) <= 0;
+  if (s.carrier === 'solvent') return col.liquid <= 0;
+  return (col.stock[s.carrier] ?? 0) <= 0;
+}
+/** Charging power of a dock from the grid's unused generation (kW per vehicle). */
+export const DOCK_CHARGE_KW = 50;
+/** Life-safety reserve of the solvent a vehicle may not take (one day of use; F4.1-03 rule). */
+const SOLVENT_KEEP_H = 24;
+/** Refuel, recharge, feed and repair a docked vehicle from the colony's physical stock. */
+export function dockService(state: GameState, col: Colony, u: Unit, s: VehicleStats, grid?: GridComponent): void {
+  const v = u.vehicle!;
+  const missing = s.fuelCap - v.fuel;
+  if (s.carrier === 'battery') {
+    let need = missing + Math.max(0, AUX_POWER_KWH - v.power);
+    for (const k of Object.keys(col.charge)) {
+      if (need <= 0) break;
+      const got = Math.min(need, Math.floor(col.charge[k]!));
+      col.charge[k] = col.charge[k]! - got;
+      need -= got;
+      const toFuel = Math.min(got, s.fuelCap - v.fuel);
+      v.fuel += toFuel;
+      v.power = Math.min(AUX_POWER_KWH, v.power + got - toFuel);
+    }
+  } else {
+    if (s.carrier && missing >= 1000) {
+      let t = Math.floor(missing / 1000);
+      if (s.carrier === 'solvent') {
+        const st = state.states.find((x) => x.id === u.owner)!;
+        const keep = colonyFlows(state, st, col).liquidUse * SOLVENT_KEEP_H;
+        t = Math.max(0, Math.min(t, col.liquid - keep));
+        col.liquid -= t;
+      } else {
+        t = Math.min(t, col.stock[s.carrier] ?? 0);
+        col.stock[s.carrier] = (col.stock[s.carrier] ?? 0) - t;
+      }
+      v.fuel += t * 1000;
+    }
+    // Auxiliary power from the colony's batteries.
+    for (const k of Object.keys(col.charge)) {
+      if (v.power >= AUX_POWER_KWH) break;
+      const got = Math.min(AUX_POWER_KWH - v.power, Math.floor(col.charge[k]!));
+      col.charge[k] = col.charge[k]! - got;
+      v.power += got;
+    }
+  }
+  // Then the dock's grid: generation not served this hour, booked as served (no kWh twice).
+  const want = (s.carrier === 'battery' ? s.fuelCap - v.fuel : 0) + Math.max(0, AUX_POWER_KWH - v.power);
+  const got = Math.min(want, DOCK_CHARGE_KW, surplus(grid));
+  if (got > 0) {
+    grid!.servedKw += got;
+    const aux = Math.min(got, Math.max(0, AUX_POWER_KWH - v.power));
+    v.power += aux;
+    if (s.carrier === 'battery') v.fuel += got - aux;
+  }
+  // Organic feed: one tonne of biomass for each 100 hours missing.
+  if (s.lifeCap > 0 && s.lifeCap - v.life >= LIFE_HOURS_PER_T) {
+    const t = Math.min(Math.floor((s.lifeCap - v.life) / LIFE_HOURS_PER_T), col.stock.biomass ?? 0);
+    col.stock.biomass = (col.stock.biomass ?? 0) - t;
+    v.life += t * LIFE_HOURS_PER_T;
+  }
+  // Mechanical repair: one component per 50 permille.
+  if (v.look.style === 'mechanical' && v.condition <= 950 && (col.stock.components ?? 0) > 0) {
+    col.stock.components = (col.stock.components ?? 0) - 1;
+    v.condition = Math.min(1000, v.condition + 50);
+  }
+}
+// ---------------------------------------------------------------- commands
+
+export type VehicleCommand =
+  | { type: 'vehicle'; op: 'design'; bp?: Id; name: string; cls: VehicleClass; role: VehicleRole; parts: VehicleParts }
+  | { type: 'vehicle'; op: 'rename'; bp: Id; name: string }
+  | { type: 'vehicle'; op: 'produce'; bodyId: Id; bp: Id; count?: number }
+  | { type: 'vehicle'; op: 'cancel'; bodyId: Id; orderId: Id }
+  | { type: 'vehicle'; op: 'retrofit'; unitId: Id }
+  | { type: 'vehicle'; op: 'order'; unitIds: Id[]; task: 'move' | 'stop' | 'return' | 'patrol' | 'explore' | 'refuel'; sector?: number; sector2?: number; survey?: boolean }
+  | { type: 'vehicle'; op: 'group'; action: 'create' | 'add' | 'remove' | 'rename' | 'disband'; groupId?: Id; unitIds?: Id[]; name?: string };
+
+const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v);
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const nameOk = (v: unknown) => typeof v === 'string' && v.trim().length > 0 && v.length <= 40;
+/** Structural validation (no state). */
+export function vehicleShape(c: Record<string, unknown>): string | null {
+  switch (c.op) {
+    case 'design':
+      if (c.bp !== undefined && !isInt(c.bp)) return 'vehicle.bp must be an integer';
+      if (!nameOk(c.name)) return 'vehicle.name must be 1-40 characters';
+      if (!['land', 'sea', 'sub', 'air'].includes(c.cls as string)) return 'vehicle.cls unknown';
+      if (!['scout', 'transport'].includes(c.role as string)) return 'vehicle.role unknown';
+      if (!isObj(c.parts) || !Object.entries(c.parts).every(([k, v]) => (VEHICLE_SLOTS as readonly string[]).includes(k) && typeof v === 'string')) return 'vehicle.parts must map slots to part ids';
+      return null;
+    case 'rename':
+      return isInt(c.bp) && nameOk(c.name) ? null : 'vehicle.rename needs bp and a 1-40 character name';
+    case 'produce':
+      if (!isInt(c.bodyId) || !isInt(c.bp)) return 'vehicle.produce needs bodyId and bp';
+      if (c.count !== undefined && (!isInt(c.count) || (c.count as number) < 1 || (c.count as number) > 10)) return 'vehicle.count must be 1-10';
+      return null;
+    case 'cancel':
+      return isInt(c.bodyId) && isInt(c.orderId) ? null : 'vehicle.cancel needs bodyId and orderId';
+    case 'retrofit':
+      return isInt(c.unitId) ? null : 'vehicle.retrofit needs unitId';
+    case 'order':
+      if (!Array.isArray(c.unitIds) || !c.unitIds.length || c.unitIds.length > 64 || !c.unitIds.every(isInt)) return 'vehicle.unitIds must list 1-64 unit ids';
+      if (!['move', 'stop', 'return', 'patrol', 'explore', 'refuel'].includes(c.task as string)) return 'vehicle.task unknown';
+      if ((c.task === 'move' || c.task === 'patrol') && !isInt(c.sector)) return 'vehicle.sector must be an integer';
+      if (c.task === 'patrol' && !isInt(c.sector2)) return 'vehicle.sector2 must be an integer';
+      if (c.survey !== undefined && typeof c.survey !== 'boolean') return 'vehicle.survey must be boolean';
+      return null;
+    case 'group':
+      if (!['create', 'add', 'remove', 'rename', 'disband'].includes(c.action as string)) return 'vehicle.group action unknown';
+      if (c.groupId !== undefined && !isInt(c.groupId)) return 'vehicle.groupId must be an integer';
+      if (c.unitIds !== undefined && (!Array.isArray(c.unitIds) || c.unitIds.length > 64 || !c.unitIds.every(isInt))) return 'vehicle.unitIds must list unit ids';
+      if (c.name !== undefined && !nameOk(c.name)) return 'vehicle.name must be 1-40 characters';
+      return null;
+    default:
+      return 'vehicle.op unknown';
+  }
+}
+
+function ownVehicle(state: GameState, issuer: Id, id: Id): Unit | string {
+  const u = state.units.find((x) => x.id === id);
+  if (!u || u.kind !== 'vehicle' || !u.vehicle) return `araç ${id} yok`;
+  if (u.owner !== issuer) return `araç ${id} sizin değil`;
+  return u;
+}
+/** State validation (the same rules the UI shows); null = valid. */
+export function vehicleCheck(state: GameState, issuer: Id, cmd: VehicleCommand): string | null {
+  const st = state.states.find((x) => x.id === issuer);
+  if (!st?.life) return 'araçlar yalnız tür dünyalarında';
+  const book = st.vehicles;
+  switch (cmd.op) {
+    case 'design': {
+      if (cmd.bp !== undefined && !latest(book ?? newBook(styleOf(st)), cmd.bp)) return `tasarım ${cmd.bp} yok`;
+      const issues = designIssues(state, st, cmd.cls, styleOf(st), cmd.parts);
+      if (issues.length) return issues[0]!;
+      const clash = designs(book).find((b) => b.name.trim().toLowerCase() === cmd.name.trim().toLowerCase() && b.id !== cmd.bp);
+      return clash ? `bu ad zaten kullanılıyor: ${clash.name}` : null;
+    }
+    case 'rename': {
+      if (!latest(book ?? newBook('mechanical'), cmd.bp)) return `tasarım ${cmd.bp} yok`;
+      const clash = designs(book).find((b) => b.name.trim().toLowerCase() === cmd.name.trim().toLowerCase() && b.id !== cmd.bp);
+      return clash ? `bu ad zaten kullanılıyor: ${clash.name}` : null;
+    }
+    case 'produce': {
+      const col = colonyOf(st, cmd.bodyId);
+      if (!col) return 'bu gövdede koloniniz yok';
+      const bp = book && latest(book, cmd.bp);
+      if (!bp) return `tasarım ${cmd.bp} yok`;
+      const block = produceBlock(state, st, col, bp);
+      if (block) return block;
+      const s = vehicleStats(bp.parts);
+      const k = cmd.count ?? 1;
+      if ((col.vehicleOrders?.length ?? 0) + k > VEHICLE_QUEUE_MAX) return `üretim kuyruğu dolu (en çok ${VEHICLE_QUEUE_MAX} emir)`;
+      const short = (Object.entries(s.cost) as [keyof MaterialMap, number][]).find(([m, v]) => (col.stock[m] ?? 0) < v * k);
+      return short ? `malzeme yetersiz (${k} araç): ${short[0]} ${col.stock[short[0]] ?? 0}/${short[1] * k}` : null;
+    }
+    case 'cancel': {
+      const col = colonyOf(st, cmd.bodyId);
+      return col?.vehicleOrders?.some((o) => o.id === cmd.orderId) ? null : `üretim emri ${cmd.orderId} yok`;
+    }
+    case 'retrofit': {
+      const u = ownVehicle(state, issuer, cmd.unitId);
+      if (typeof u === 'string') return u;
+      const v = u.vehicle!;
+      const bp = book && latest(book, v.bp);
+      if (!bp || bp.rev === v.rev) return 'güncel revizyon zaten takılı';
+      if (v.retrofit) return 'güncelleme sürüyor';
+      const body = findBody(state, u.bodyId)!;
+      const col = colonyOf(st, body.id);
+      if (!col) return 'bu gövdede koloniniz yok';
+      const here = sectorOf(u.angle, body.sectors.length);
+      if (u.status === 'moving' || !facilities(body, st.id, bp.style, bp.cls).some((f) => spawnSector(body, bp.cls, f) === here)) return `araç bir ${bp.style === 'mechanical' ? 'atölyede' : 'biyolaboratuvarda'} (veya yanındaki limanda) beklemeli`;
+      const issues = designIssues(state, st, bp.cls, bp.style, bp.parts);
+      if (issues.length) return issues[0]!;
+      const rc = retrofitCost(revision(book, v.bp, v.rev)?.parts ?? v.look.parts, bp.parts);
+      const short = (Object.entries(rc.cost) as [keyof MaterialMap, number][]).find(([m, q]) => (col.stock[m] ?? 0) < q);
+      return short ? `malzeme yetersiz: ${short[0]} ${col.stock[short[0]] ?? 0}/${short[1]}` : null;
+    }
+    case 'order': {
+      for (const id of cmd.unitIds) {
+        const u = ownVehicle(state, issuer, id);
+        if (typeof u === 'string') return u;
+        if (u.vehicle!.retrofit) return `araç ${id} güncelleniyor`;
+        const body = findBody(state, u.bodyId)!;
+        const n = body.sectors.length;
+        if ((cmd.task === 'move' || cmd.task === 'patrol') && (cmd.sector! < 0 || cmd.sector! >= n || (cmd.sector2 !== undefined && (cmd.sector2 < 0 || cmd.sector2 >= n)))) return 'hedef sektör yok';
+        const pass = classPass(body, u.vehicle!.look.cls);
+        const here = sectorOf(u.angle, n);
+        if (cmd.task === 'move' || cmd.task === 'patrol') {
+          for (const t of [cmd.sector!, ...(cmd.task === 'patrol' ? [cmd.sector2!] : [])]) if (!route(n, here, t, pass)) return `araç ${id}: ${CLASS_LABEL[u.vehicle!.look.cls]} hedefe geçemez (ortam uyumsuz)`;
+        }
+        if ((cmd.task === 'return' || cmd.task === 'refuel') && !docks(body, issuer, u.vehicle!.look.cls, here).length) return `araç ${id}: ulaşılabilir liman yok`;
+        if (cmd.task === 'explore' && !st.known) return 'bu dünyada keşif sisi yok';
+      }
+      return null;
+    }
+    case 'group': {
+      const g = cmd.groupId !== undefined ? book?.groups.find((x) => x.id === cmd.groupId) : undefined;
+      if (cmd.action !== 'create' && !g) return `grup ${cmd.groupId} yok`;
+      if (cmd.action === 'create' || cmd.action === 'add') {
+        const ids = cmd.unitIds ?? [];
+        if (!ids.length) return 'gruba eklenecek araç yok';
+        let cls: VehicleClass | null = g?.cls ?? null;
+        for (const id of ids) {
+          const u = ownVehicle(state, issuer, id);
+          if (typeof u === 'string') return u;
+          if (cls && u.vehicle!.look.cls !== cls) return `fiziksel grup tek sınıf: ${CLASS_LABEL[u.vehicle!.look.cls]} ≠ ${CLASS_LABEL[cls]}`;
+          cls = u.vehicle!.look.cls;
+        }
+      }
+      if (cmd.action === 'rename' && !cmd.name) return 'yeni ad gerekli';
+      return null;
+    }
+  }
+}
+
+/** Apply a validated vehicle command. */
+export function applyVehicle(state: GameState, issuer: Id, cmd: VehicleCommand): void {
+  const st = state.states.find((x) => x.id === issuer)!;
+  st.vehicles ??= newBook('mechanical');
+  const book = st.vehicles;
+  switch (cmd.op) {
+    case 'design': {
+      const prev = cmd.bp !== undefined ? latest(book, cmd.bp) : undefined;
+      const id = prev?.id ?? book.nextId++;
+      const parts: VehicleParts = {};
+      for (const slot of VEHICLE_SLOTS) if (cmd.parts[slot]) parts[slot] = cmd.parts[slot];
+      book.blueprints.push({ id, rev: (prev?.rev ?? 0) + 1, name: cmd.name.trim(), cls: cmd.cls, role: cmd.role, style: book.style, parts, seed: prev?.seed ?? hash32(issuer, id, state.tick) >>> 0, catalog: 1, tick: state.tick });
+      return;
+    }
+    case 'rename':
+      for (const b of book.blueprints) if (b.id === cmd.bp) b.name = cmd.name.trim();
+      return;
+    case 'produce': {
+      const col = colonyOf(st, cmd.bodyId)!;
+      const body = findBody(state, cmd.bodyId)!;
+      const bp = latest(book, cmd.bp)!;
+      const s = vehicleStats(bp.parts);
+      const fac = facilities(body, issuer, bp.style, bp.cls);
+      col.vehicleOrders ??= [];
+      for (let k = 0; k < (cmd.count ?? 1); k++) {
+        // The least loaded suitable facility (ties: lower sector).
+        const load = (i: number) => col.vehicleOrders!.filter((o) => o.sector === i).length;
+        const sector = fac.reduce((b, i) => (load(i) < load(b) ? i : b), fac[0]!);
+        take(col, s.cost);
+        col.vehicleOrders.push({ id: book.nextId++, kind: 'build', bp: bp.id, rev: bp.rev, sector, work: s.work, done: 0, cost: { ...s.cost } });
+      }
+      return;
+    }
+    case 'cancel': {
+      const col = colonyOf(st, cmd.bodyId)!;
+      const o = col.vehicleOrders!.find((x) => x.id === cmd.orderId)!;
+      refund(col, o.cost, Math.floor(((o.work - o.done) * 1000) / Math.max(1, o.work)));
+      col.vehicleOrders!.splice(col.vehicleOrders!.indexOf(o), 1);
+      if (o.kind === 'retrofit') {
+        const u = state.units.find((x) => x.id === o.unitId);
+        if (u?.vehicle) delete u.vehicle.retrofit;
+      }
+      return;
+    }
+    case 'retrofit': {
+      const u = state.units.find((x) => x.id === cmd.unitId)!;
+      const v = u.vehicle!;
+      const bp = latest(book, v.bp)!;
+      const body = findBody(state, u.bodyId)!;
+      const col = colonyOf(st, body.id)!;
+      const here = sectorOf(u.angle, body.sectors.length);
+      const sector = facilities(body, issuer, bp.style, bp.cls).find((f) => spawnSector(body, bp.cls, f) === here)!;
+      const rc = retrofitCost(revision(book, v.bp, v.rev)?.parts ?? v.look.parts, bp.parts);
+      take(col, rc.cost);
+      col.vehicleOrders ??= [];
+      col.vehicleOrders.push({ id: book.nextId++, kind: 'retrofit', bp: bp.id, rev: bp.rev, sector, work: rc.work, done: 0, cost: rc.cost, unitId: u.id });
+      v.retrofit = true;
+      u.status = 'idle';
+      u.targetAngle = null;
+      return;
+    }
+    case 'order': {
+      for (const id of cmd.unitIds) {
+        const u = state.units.find((x) => x.id === id)!;
+        const v = u.vehicle!;
+        const body = findBody(state, u.bodyId)!;
+        const here = sectorOf(u.angle, body.sectors.length);
+        delete v.resume;
+        u.surveyEnd = -1;
+        if (u.status === 'stalled' && u.stallReason !== 'yakıt bitti') u.status = 'idle';
+        let task: VehicleTask;
+        switch (cmd.task) {
+          case 'move':
+            task = { kind: 'move', sector: cmd.sector! };
+            break;
+          case 'patrol':
+            task = { kind: 'patrol', a: cmd.sector!, b: cmd.sector2!, leg: 0 };
+            break;
+          case 'explore':
+            task = { kind: 'explore', survey: cmd.survey ?? true };
+            break;
+          case 'return':
+            task = { kind: 'return' };
+            break;
+          case 'refuel':
+            task = { kind: 'refuel', dock: docks(body, issuer, v.look.cls, here)[0]!.sector };
+            break;
+          default:
+            task = { kind: 'idle' };
+        }
+        v.task = task;
+        if (task.kind === 'idle' && u.status === 'moving') {
+          // Stop: park where it is (parked vehicles burn nothing).
+          u.status = 'idle';
+          u.targetAngle = null;
+        }
+        if (task.kind === 'refuel') goTo(state, u, task.dock);
+      }
+      return;
+    }
+    case 'group': {
+      const g = cmd.groupId !== undefined ? book.groups.find((x) => x.id === cmd.groupId) : undefined;
+      const strip = (ids: readonly Id[]) => {
+        for (const x of book.groups) x.members = x.members.filter((m) => !ids.includes(m));
+      };
+      if (cmd.action === 'create') {
+        const ids = [...cmd.unitIds!].sort((a, b) => a - b);
+        strip(ids);
+        const u = state.units.find((x) => x.id === ids[0])!;
+        book.groups.push({ id: book.nextId++, name: cmd.name?.trim() || `${CLASS_LABEL[u.vehicle!.look.cls]} filosu ${book.groups.length + 1}`, cls: u.vehicle!.look.cls, members: ids });
+      } else if (cmd.action === 'add') {
+        strip(cmd.unitIds!);
+        g!.members = [...new Set([...g!.members, ...cmd.unitIds!])].sort((a, b) => a - b);
+      } else if (cmd.action === 'remove') g!.members = g!.members.filter((m) => !(cmd.unitIds ?? []).includes(m));
+      else if (cmd.action === 'rename') g!.name = cmd.name!.trim();
+      if (cmd.action === 'disband' || (g && !g.members.length)) book.groups = book.groups.filter((x) => x !== g);
+      return;
+    }
+  }
+}
+
+/** Group summary: weakest range, members short of fuel for a target (UI warnings). */
+export function groupStatus(state: GameState, members: readonly Id[]): { count: number; minRangeKm: number; lowFuel: number } {
+  let minRange = Infinity;
+  let low = 0;
+  let count = 0;
+  for (const id of members) {
+    const u = state.units.find((x) => x.id === id);
+    if (!u?.vehicle) continue;
+    count++;
+    const s = vehicleStats(u.vehicle.look.parts);
+    const r = s.burn100 ? Math.floor((u.vehicle.fuel * 100) / s.burn100) : 0;
+    minRange = Math.min(minRange, r);
+    if (u.vehicle.fuel * 4 < s.fuelCap) low++;
+  }
+  return { count, minRangeKm: count ? minRange : 0, lowFuel: low };
+}
+/** Current range (km) of a vehicle on its remaining propulsion reserve. */
+export const rangeNow = (u: Unit) => {
+  const s = vehicleStats(u.vehicle!.look.parts);
+  return s.burn100 ? Math.floor((u.vehicle!.fuel * 100) / s.burn100) : 0;
+};

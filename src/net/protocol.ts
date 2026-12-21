@@ -4,7 +4,7 @@
  */
 import type { Envelope, Command } from '../sim/commands';
 import type { Speed } from '../sim/constants';
-import type { Body, GameState, Id, PoliticalState, Sector, SpeciesRecord } from '../sim/types';
+import type { Body, GameState, Id, PoliticalState, Sector, SpeciesRecord, Unit, VehicleData, VehicleLook } from '../sim/types';
 
 /**
  * 2 since F1.0: schema-2 sectors and hidden underground fields.
@@ -87,7 +87,10 @@ export interface SkyBodyView {
  * viewer has no presence. Physical climate data stays visible (KI-0016: no
  * astronomy fog yet).
  */
-export type ViewState = Omit<GameState, 'states' | 'rng' | 'bodies' | 'species'> & { bodies: BodyView[]; sky: SkyBodyView[]; states: StateView[]; species: (SpeciesRecord | null)[]; viewer: Id };
+/** F6.0: another state's vehicle shows only its appearance (no fuel, task, condition or blueprint). */
+export type ForeignVehicleView = { look: VehicleLook };
+export type UnitView = Omit<Unit, 'vehicle'> & { vehicle?: VehicleData | ForeignVehicleView };
+export type ViewState = Omit<GameState, 'states' | 'rng' | 'bodies' | 'species' | 'units'> & { units: UnitView[]; bodies: BodyView[]; sky: SkyBodyView[]; states: StateView[]; species: (SpeciesRecord | null)[]; viewer: Id };
 
 export interface Snapshot {
   tick: number;
