@@ -1,17 +1,16 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-21
-Aktif paket: yok. Son paket: **F4.0 — KISMEN, teslim edildi** ([F4.0](prompts/F4.0.md), rapor [reports/F4.0](reports/F4.0.md)): 12 görevin 3'ü TAMAMLANDI (00, 01, 10), 9'u KISMEN (02–09, 11). Uygulanan ve test edilenler:
-- F3.0 düzeltmeleri: yaşam saati tick 0'da işlemiyor; devlet denetçisi (insan/YZ) host yetkisiyle (KI-0026 kapalı); "rastgele" ana gezegen uyumlu, uyumsuz yalnız "Zorlu" (KI-0030 kapalı); 3k bor-amonyak sucul koloni YZ yönetiminde 100+ gün;
-- tür kipinde yerel malzeme defteri (devlet + gövde), atomik rezerv, depo kapasitesi ve görünür taşma; gövdeler arası aktarım yok;
-- genişletilmiş katalog (nadirler kilitli), tohumlu yataklar, kâşifle analiz, zamana/işçiye/güce bağlı maden ve tükenme ayarı;
-- merkezi tarifler (çelik, tel, alaşım, bileşen) ve hedef stok otomasyonu;
-- güneş/jeotermal/batarya/direk şebekesi, öncelikli adil kısıntı;
-- inşa/kazı/yıkım iş emirleri, sektör kapasitesi, bölgeler ve bütçeli otomatik inşa, toplu yıkım onayı;
-- dört mimari dil ve prosedürel bina biçimleri; beş sekmeli Ekonomi paneli; YZ ekonomisi aynı komutlarla;
-- kayıt v7, şema 7, protokol 7.
+Aktif paket: yok. Son paket: **F4.1 + HUD.1 — KISMEN, teslim edildi** ([F4.1-HUD.1](prompts/F4.1-HUD.1.md), rapor [reports/F4.1-HUD.1](reports/F4.1-HUD.1.md)): 10 alt görevin 5'i TAMAMLANDI (F4.1-00, 01, 03; HUD.1-02, 04), 5'i KISMEN (F4.1-02, 04, 05; HUD.1-01, 03). Uygulanan ve test edilenler:
+- KI-0036 kapandı: mera sürdürülebilir kapasitede, açık girdili kapalı yetiştirmeyle kapanıyor; f40-s 500k etçil 30 günde +%8,1, 120 günde YZ +%19–23; ayrı besin işlevleri ve türe göre tesis adı;
+- iş gücü sırası: yaşam güvenliği tabanı → geçici öncelik (`boostLabor`) → inşaat → sanayi; 3k koloniler aynı kurallarla rafineriye ulaşıyor;
+- akışkan kaydı, tanklar (basınç/ısı profili, hasar, taşma), tek sayılan yaşam + yakıt rezervi, F5'e kilitli yakıt tarifleri; kayıt v8, şema 8, protokol 8;
+- bölge şablonları, sektör inşa durumu, harita katmanları (bölge/şebeke/kaynak), enerji uyarısı histerezisi + sessiz dönem; gece güneşi düzeltmesi (KI-0037);
+- kalıcı HUD: koyu antrasit/bronz tek satır üst çubuk, canlı kaynak açılır menüleri (yerel/toplam), modül şeridi, seçim kartı, hızlı seçim, geliştirici katmanı, yakın yüzey odağı; A/B/C stil aileleri.
 
-F4.0 eksikleri: sıvı/gaz tankı, besin tesisi ayrımı, yakıtlı üretim (KI-0034); harita katmanı, uyarı histerezisi, bölge şablonu (KI-0033); ortama özel mimari ve kamera iyileştirmesi (KI-0032); denge oyun testi (KI-0029, KI-0031); gerçek Android ve gerçek ağ kanıtı yok (KI-0001); KI-0020 açık. F4.0'da durulmuştur; HUD seçimi ve F5 kullanıcıyı bekliyor.
+F4.1 + HUD.1 eksikleri: 500k YZ 30 günde ilk ürünü çıkarmıyor (KI-0039); yeraltı/deniz tabanı katman portu (KI-0040); başlangıçta batarya yok, ilk gece açığı (KI-0038); vinyet, uzun basma, sorun listesi filtresi; denge oyun testi (KI-0031); gerçek Android ve ağ (KI-0001, KI-0002).
+
+Önceki paket: **F4.0 — KISMEN, teslim edildi** ([F4.0](prompts/F4.0.md), rapor [reports/F4.0](reports/F4.0.md)): 12 görevin 3'ü TAMAMLANDI (00, 01, 10), 9'u KISMEN (02–09, 11). Kalanların çoğu F4.1'de ele alındı (KI-0033, KI-0034, KI-0036 kapandı).
 
 Önceki paket: **F3.0 — KISMEN, teslim edildi** ([F3.0](prompts/F3.0.md), rapor [reports/F3.0](reports/F3.0.md)): 11 görevin 8'i TAMAMLANDI, 3'ü KISMEN (06, 08, 09). Uygulanan ve test edilenler:
 - nüfus defteri: seçilen başlangıç nüfusu tam (3.000–500.000, devlet veya gezegen kapsamı), devlet+gövde başına yerel koloni stokları (ışınlanma yok);
@@ -313,10 +312,10 @@ F2.0'ın KISMEN karşıladığı kimlikler (kanıt TR-019/TR-020; ayrıntı MAST
 | GEN-DIP-02 | BEKLİYOR | GEN-DIP-01, GEN-WORLD-01 |
 
 ## Sonraki görev
-F2.1'de durulmuştur. Bundan sonraki adımlar kullanıcıya bağlıdır:
-1. [reports/F2.1](reports/F2.1.md) §8'deki kabul listesi gerçek Android cihazda yürütülür; sonuç KI-0001/KI-0020/KI-0025'e işlenir.
-2. Kullanıcı açıkça onaylarsa aday dal Render'a ayrı bir önizleme olarak dağıtılır. Claude dağıtım yapmaz.
-3. ROADMAP_PRIORITY_V2 sırası: F3 nüfus ve ekoloji (işçi ataması, üreme, mutluluk, fauna popülasyonu) → F4 ekonomi ve inşa (tarif zincirleri, kaynak kataloğu, çözücü ikmali) → F5 araştırma → F6 yerel araçlar ve YZ davranışı → F7 uzay. Yeni talimat olmadan uygulanmaz.
+F4.1 + HUD.1'de durulmuştur. Bundan sonraki adımlar kullanıcıya bağlıdır:
+1. [reports/F4.1-HUD.1](reports/F4.1-HUD.1.md) §9'daki kabul listesi gerçek Android cihazda yürütülür; sonuç KI-0001/KI-0020/KI-0025'e işlenir.
+2. Kullanıcı açıkça onaylarsa dal Render'a ayrı bir önizleme olarak dağıtılır. Claude dağıtım yapmaz.
+3. ROADMAP_PRIORITY_V2 sırası: F5 araştırma (yakıt tariflerinin kilidi, bilim kaynağı, nadir metaller) → F6 yerel araçlar ve YZ davranışı → F7 uzay → F8 lojistik. Açık kalanlar: KI-0038, KI-0039, KI-0040, KI-0031. Yeni talimat olmadan uygulanmaz.
 
 GEN güncellemesi (F2.1): GEN-WORLD-07, GEN-ECO-01, GEN-ECO-05 ve GEN-EXP-01 BEKLİYOR'dan KISMEN'e geçti; ayrıntı raporda. GEN-ART-01..03 (mimari şablonlar ve bina varyasyonu) F2.1 canlı görseliyle karşılanmadı, BEKLİYOR kaldı.
 
@@ -325,13 +324,13 @@ Kaynak: [F4.1-HUD.1](prompts/F4.1-HUD.1.md). Görevler ve kabul ölçütleri ROA
 
 | Görev | Durum | Kanıt | Commit |
 |---|---|---|---|
-| F4.1-00 | TAMAMLANDI | belgeler ve referanslar alındı; docs.test | intake commit'i |
-| F4.1-01 | BEKLİYOR | — | — |
-| F4.1-02 | BEKLİYOR | — | — |
-| F4.1-03 | BEKLİYOR | — | — |
-| F4.1-04 | BEKLİYOR | — | — |
-| F4.1-05 | BEKLİYOR | — | — |
-| HUD.1-01 | BEKLİYOR | — | — |
-| HUD.1-02 | BEKLİYOR | — | — |
-| HUD.1-03 | BEKLİYOR | — | — |
-| HUD.1-04 | BEKLİYOR | — | — |
+| F4.1-00 | TAMAMLANDI | belgeler ve referanslar alındı; docs.test | 8ab4a11 |
+| F4.1-01 | TAMAMLANDI | f41sim; M1/M2/M3 (KI-0036 kapandı) | 24afc06 |
+| F4.1-02 | KISMEN | f41sim, M1/M3/M4; 500k YZ ürün gecikmesi (KI-0039) | 24afc06, fd930dc |
+| F4.1-03 | TAMAMLANDI | f41sim (defter, tank, v7 → v8), M4 | 8e85c66, a91166c |
+| F4.1-04 | KISMEN | f41sim, hud1data, hudui e2e; katman portu yok (KI-0040) | 8e85c66, a91166c, 76be3a8 |
+| F4.1-05 | KISMEN | TR-031..033; gerçek cihaz/ağ yok | 2863301, 76be3a8, rapor commit'i |
+| HUD.1-01 | KISMEN | hudui e2e (3 boyut); vinyet/uzun basma yok | a91166c, 2863301 |
+| HUD.1-02 | TAMAMLANDI | hud1data, hudui e2e | c8bc00d, a91166c |
+| HUD.1-03 | KISMEN | hudui e2e; sorun listesi filtresi yok | a91166c |
+| HUD.1-04 | TAMAMLANDI | hud1data, hudui e2e (yakın odak kayma 0) | c8bc00d, a91166c |

@@ -125,8 +125,9 @@ export async function runUi(baseUrl, outDir) {
       );
       // One-finger pan from the far zone unlocks and pans without a jump or auto-zoom.
       const h0 = await page.evaluate(() => ({ ...window.__genesis.homeScreen(), zoom: window.__genesis.game.camera.zoom }));
-      await touch(cdp, 'touchStart', [[40, 40]]);
-      for (let i = 1; i <= 10; i++) await touch(cdp, 'touchMove', [[40 + i * 15, 40 + i * 5]]);
+      // Starts on the open canvas right of the module strip and under the top bar (HUD.1 layout).
+      await touch(cdp, 'touchStart', [[70, 70]]);
+      for (let i = 1; i <= 10; i++) await touch(cdp, 'touchMove', [[70 + i * 15, 70 + i * 5]]);
       await touch(cdp, 'touchEnd', []);
       await page.waitForTimeout(50);
       const h1 = await page.evaluate(() => ({ ...window.__genesis.homeScreen(), zoom: window.__genesis.game.camera.zoom, follow: window.__genesis.game.followId }));

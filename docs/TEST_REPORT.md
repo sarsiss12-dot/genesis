@@ -522,3 +522,53 @@ Yöntem: `e2e/ab.mjs`, Pixel 7 yatay emülasyonu, CPU 4×, kalite yüksek, aynı
 - 1× ve 10× meteor `b1b10aa` çizim koduyla ölçüldü; sonraki çizim değişikliği yalnız yakın düzeyde ve bu iki senaryoda çizilmiyor.
 - F3.0'ın bu koşudaki medyanları TR-027'dekinden düşük; makine yükü değişken, karşılaştırma aynı koşu içinde.
 - Emülatör sonuçları gerçek telefon FPS'i değildir. KI-0020 açık.
+
+### TR-031 · 2026-12-21 · F4.1-01..04 · GEÇTİ (Node)
+- **Birim testleri:** `tests/f41sim.test.ts` (15 test) ve `tests/hud1data.test.ts` (7 test), yeni. Kapsam:
+  - besin işlevleri, mera kapasitesi ve sürdürülebilir başlangıç; 3k sanayi kadrosu ve 60 günde rafineri (çelik + tel); iş gücü toplamları; `boostLabor`;
+  - akışkan defteri (yaşam + yakıt ≤ fiziksel stok), tank profili/hasar/taşma, `setFuelReserve`; v7 → v8 gerçek F4.0 fikstürü;
+  - bölge şablonu (yetki, alan, stok, kayıt); enerji uyarısı histerezisi, sessiz dönem ve kayıt;
+  - stil aileleri ve eski `fiber`; HUD kaynak özetleri (yerel/toplam, boş durum, kategoriler); katman verisi yalnız bilinen sektör; gece güneşi ≥ 0; `underHud`.
+- **Senaryo matrisi:** `bench/f41scenarios.bench.ts`, sonuçlar `bench/f41-scenarios-M1..M5.json`. Bütün koşularda kıtlık 0, kriz 0, en düşük nüfus değişimi %0.
+  - M1: 4 biyokimya × 3k/50k/500k, 30 gün YZ: +%4,9 … +%10,4. 50k ilk ürün 92–108 sa. 500k'da 30 günde ürün yok (KI-0039).
+  - M2: 500k bor-amonyak etçil 120 gün, 3 tohum: yönetimsiz 558.000; YZ 596.700–612.900. f41-b YZ sıvı neti −50.
+  - M3: 3k kara hepçil ve amfibik etçil, 2 tohum, 120 gün: yönetimsiz +%27,5 … +%41,9; YZ +%27,0 … +%36,5.
+  - M4: oynanış akışı (gerçek komutlar): çiftlik → maden → rafineri → tank → depo 6 günde; çelik 98, tel 49; bölge otomasyonu 12 emir; kesinti uyarısı açılıp kapandı; kayıt/yükleme ve devam eşit.
+  - M5: 14.400 tick replay hash'i eşit.
+- **Bulgu ve düzeltmeler:**
+  - Gece güneş üretimi negatifti (KI-0037).
+  - Enerji uyarısı her gece tekrar ediyordu (17 günde 31 olay). Sessiz dönemle 1 açılış olayına indi.
+
+### TR-032 · 2026-12-21 · HUD.1-01..04, F4.1-05 · GEÇTİ (masaüstü Chromium + emülasyon; gerçek cihaz YOK)
+- **`npm run verify`:** EXIT 0. eslint ve tsc temiz; Vitest 26 dosya / **296 test**; vite build 361,7 kB JS (gzip 126,2 kB).
+- **`node e2e/run.mjs ui`:** **168/168 PASS**, 0 FAIL. Yeni `e2e/hudui.e2e.mjs` 640×360 (DPR 2, dokunma), 863×360 (DPR 2, dokunma) ve PC'de:
+  - tek satır üst çubuk ve dört açılır menü (canlı değer, üç kapatma yolu, girdi yalıtımı);
+  - kapsam, hız, menü ve geliştirici katmanı;
+  - tek etkin modül, inşa durumu, iç kaydırma, kilitli araştırma;
+  - katmanlar, hızlı seçim (sabitle/temizle/odak);
+  - kart ve yakın odak (kayma 0); ölçek; sayfa hatası yok.
+- **Ekran görüntüleri:** `docs/screenshots/F4.1-HUD.1/` (5 adet).
+- **Son koşuda bulunan ve düzeltilen:**
+  - Tür paneli 640×360'ta taşıyordu.
+  - Seçim kartı Ekonomi kuyruğu düğmesini örtüyordu.
+  - Uzak bölge sürükleme testi yeni üst çubuğun üstünden başlıyordu (test noktası taşındı).
+- **Koşulmayanlar:** gerçek Android cihaz, gerçek ağ, Safari/Firefox, `npm run bench`, `e2e/perf.e2e.mjs` tam matrisi.
+
+### TR-033 · 2026-12-21 · F4.1-05 (KI-0020) · ÖLÇÜLDÜ (emülasyon; gerçek cihaz yok)
+- **Yöntem:** `e2e/ab.mjs`, Pixel 7 yatay emülasyonu, CPU 4×, kalite yüksek, aynı tohum/tick penceresi.
+- **Karşılaştırma:** F4.0 (`97d3624`) ve F4.1 sırayla, 3 tekrar.
+- **Dosyalar:** `ab-f41-final-*` (kod `0495442`), `ab-f41b-*` (HUD DOM düzeltmesi `460b5a2`).
+
+| Senaryo | FPS medyan F4.0 / F4.1 | Kare p95 ms | Çizim ort. ms | Tick ort. ms |
+|---|---|---|---|---|
+| 1× normal (ilk) | 19,6 / 18,3 | 66,7 / 66,7 | 3,20 / 3,35 | 0,082 / 0,060 |
+| 10× meteor (ilk) | 17,4 / 16,4 | 83,3 / 83,4 | 5,53 / 5,80 | 0,341 / 0,331 |
+| 500k yakın | 6,2 / 6,3 | 200 / 216,7 | 12,39 / 11,91 | 0,163 / 0,156 |
+| 500k + 10.000 bina | 6,7 / 6,8 | 200 / 199,9 | 14,09 / 13,50 | 0,143 / 0,155 |
+| 1× normal (son) | 19,4 / 21,0 | 66,7 / 66,7 | 3,17 / 3,18 | 0,080 / 0,068 |
+| 10× meteor (son) | 20,4 / 20,0 | 66,7 / 66,7 | 4,35 / 4,63 | 0,301 / 0,292 |
+
+- Düşen tick hiçbir koşuda yok.
+- **İlk ölçümdeki düşüş:** 1×/10× meteorda %5–7. Neden: HUD zamanlayıcısının değişmeyen DOM yazıları. `460b5a2` ile giderildi.
+- **Çizim süresi:** 10× meteorda +0,28 ms kaldı (etiket çakışma denetimi olası neden, doğrulanmadı).
+- Emülatör sonuçları gerçek telefon FPS'i değildir. KI-0020 açık.

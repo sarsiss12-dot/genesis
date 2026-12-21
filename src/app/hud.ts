@@ -42,6 +42,9 @@ export const MODULES: readonly ModuleSpec[] = [
 ];
 type DropKind = ResKind | 'menu' | 'speed' | 'more';
 
+/** Horizontal room the selection card needs right of an open left panel (px). */
+const CARD_ROOM = 240;
+
 /** Write text only when it changed (no DOM mutation for identical values). */
 function setText(node: Element, text: string): void {
   if (node.textContent !== text) node.textContent = text;
@@ -600,7 +603,10 @@ export class Hud {
     const s = g.state;
     const p = g.selection;
     const detailsOpen = !document.getElementById('details')?.classList.contains('hidden');
-    const show = !!p && !detailsOpen && p.kind !== 'body';
+    // A left panel wide enough to reach the card's corner wins (narrow screens): the card would cover its buttons.
+    const panel = ['economy-panel', 'life-panel', 'module-panel'].map((id) => document.getElementById(id)).find((e) => !!e && !e.classList.contains('hidden') && !e.hidden);
+    const crowded = !!panel && panel.getBoundingClientRect().right + CARD_ROOM > innerWidth;
+    const show = !!p && !detailsOpen && !crowded && p.kind !== 'body';
     const key = show ? `${JSON.stringify(p)}:${Math.floor(s.tick / 60)}:${g.selectedUnit}` : '';
     if (key === this.cardKey) return;
     this.cardKey = key;

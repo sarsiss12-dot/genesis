@@ -785,85 +785,85 @@ Kaynak: [F4.1-HUD.1](prompts/F4.1-HUD.1.md) · İnceleme: [reviews/F4.0](reviews
 - Kabul: Main'deki talimat, reviews/F4.0, üç tasarım belgesi ve dört referans görsel merge olmadan dosya olarak alınır; ROADMAP_PRIORITY_V2 F4.1 bölümü dal uzlaştırma tablosu korunarak eklenir; görevler F4.0/KI kimlikleriyle eşlenir.
 - Kanıt: prompts/F4.1-HUD.1, reviews/F4.0, DESIGN_HUD_*, DESIGN_BUILDING_TEMPLATES, references/hud ve references/buildings dosyaları; docs.test
 - Kalan: —
-- Commit: intake commit'i
+- Commit: 8ab4a11
 
 ### F4.1-01 — Besin ekonomisi ve habitat
 - Bağımlılık: F4.1-00
 - Eşleme: KI-0036, F4.0-04, GEN-ECO-01, GEN-BIO
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
 - Kabul: KI-0036 kök nedeni; yabani avcılık/otlatma, sürdürülebilir hayvancılık/su ürünleri ve tarım ayrı işlevler; hayvancılık girdili (alan, işgücü, çözücü, işletme); azalan marjinal verim ve taşıma kapasitesi; türe uygun tesis adları; 3k/50k/500k ölçekli başlangıç; f40-s 500k bor-amonyak amfibik etçil 30/120 gün başlangıç kaynaklı kitlesel ölüm yok, başka tohumlar.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: tests/f41sim.test.ts (besin işlevleri, mera kapasitesi, başlangıç); bench/f41-scenarios-M1/M2/M3 (f40-s 500k etçil 30 g +%8,1; 120 g 3 tohum YZ +%19–23, yönetimsiz +%11,6; kıtlık/kriz 0); KI-0036 KAPALI
+- Kalan: Yamyamlık/ileri ekoloji sonraya; denge oyuncu testi (KI-0031)
+- Commit: 24afc06
 
 ### F4.1-02 — Küçük nüfus, işgücü ve YZ ilerlemesi
 - Bağımlılık: F4.1-01
 - Eşleme: F4.0-06, F4.0-09, KI-0029
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: 3k'da yaşam + ilk maden/rafineri/enerji/inşa rotası; sıfır sanayi çıktısının nedeni; aynı kurallar, bedava/çift sayılan işçi yok; işgücü öncelikleri, yaşam güvenliği tabanı, otomatik dağıtım ve geçici oyuncu önceliği; YZ aynı komutlarla darboğaz çözer; yapay bonus yok.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: f41sim (3k sanayi kadrosu, 60 gün rafineri çelik+tel, iş gücü toplamları, boostLabor); M1/M3/M4
+- Kalan: 500k YZ 30 günde ilk ürün yok, büyük boşta iş gücü (KI-0039); 3k YZ yönetimsizden biraz yavaş
+- Commit: 24afc06, fd930dc
 
 ### F4.1-03 — Sıvı/gaz stokları ve enerji altyapısı
 - Bağımlılık: F4.1-02
 - Eşleme: KI-0034, F4.0-02, F4.0-05
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
 - Kabul: Çözücü ve gelecekteki yakıtlar ayrı kimlik/akış/depo sınıfı; ortak fiziksel stok bir kez sayılır, yaşam + yakıt rezervi gerçek stoğu aşamaz; katı depo ile sıvı/gaz tankı ayrı kapasite ve basit basınç/ısı uyumu; üretim, rezerv, durma nedeni, taşma, tank hasarı, otomatik hedef; kW/kWh/t; F5 yakıt tarifleri için kayıt/kilit, sahte yakıt yok; gerekirse sürümlü kayıt migrasyonu, klasik mod korunur.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: f41sim (tek sayılan defter, tank profili/hasar/taşma, setFuelReserve, v7 → v8 gerçek fikstür); M4 tank
+- Kalan: Gerçek yakıt üretimi F5'e kilitli (bilerek)
+- Commit: 8e85c66, a91166c
 
 ### F4.1-04 — İnşa ve şebeke kullanımını bitirme (sınırlı)
 - Bağımlılık: F4.1-03
 - Eşleme: F4.0-05, F4.0-07, F4.0-09, KI-0033
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: Bölge plan şablonları (kaydet/uygula; stok, yetki, alan kontrolü, önizleme); bölge tarama katmanı (aralık, katman, 0/360, renk + çizgi/simge, aç/kapa); şebeke bağlantı/eksiklik ve kaynak araştırma katmanları (yalnız bilinen sektörler, cevher türü renk + şekil); inşa seçeneklerinde habitat/alan/enerji durumu ve kilit nedeni; enerji uyarısı eşik/histerezis ve gruplama; mümkünse yeraltı/deniz tabanı katman bağlantı noktası.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: f41sim (şablon, histerezis + sessiz dönem); hud1data (katman: yalnız bilinen sektör); hudui e2e (katmanlar, inşa durumu); M4 (uyarı 17 günde 1 açılış)
+- Kalan: Yeraltı/deniz tabanı katman portu yok (KI-0040); yüzen platform, tesviye, bölgesel iş gücü açık
+- Commit: 8e85c66, a91166c, 76be3a8
 
 ### F4.1-05 — Testler, optimizasyon ve teslim
 - Bağımlılık: F4.1-01..04, HUD.1-01..04
 - Eşleme: DEVELOPMENT_REPORTING, KI-0001, KI-0020
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: Odaklı testler; senaryo matrisi (4 biyokimya × 3k/50k/500k 30 gün; 500k etçil ve 3k 120 gün; çoklu tohum; YZ/yönetimsiz; ilk üretim süresi); oynanış akışı; 640×360, 863×360, PC UI e2e; 3–5 ekran görüntüsü; F4.0'a karşı aynı emülasyonda 3 tekrar A/B; son verify ve UI e2e; rapor ve belgeler.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: TR-031 (birim + senaryo matrisi), TR-032 (UI e2e 640×360/863×360/PC, 5 ekran görüntüsü), TR-033 (A/B 97d3624, 3 tekrar); son verify + UI e2e
+- Kalan: Gerçek Android ve ağ yok (KI-0001, KI-0002)
+- Commit: 2863301, 76be3a8, rapor commit'i
 
 ### HUD.1-01 — Seçilen tasarımın temeli
 - Bağımlılık: F4.1-00
 - Eşleme: DESIGN_HUD_DIRECTION, reviews/F4.0, KI-0025
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: Koyu antrasit, ince bronz, fildişi yazı, amber etkin durum; tek satır duyarlı üst çubuk, dar sol modül şeridi, alt katman/odak denetimleri, sağ alt bağlamsal panel; CSS tasarım belirteçleri, küçük ortak bileşenler, yerel simgeler; 640×360, 863×360, PC; 40–44 px dokunma; küçük ekranda hız açılır menüsü; FPS/tick ve meteor demosu geliştirici katmanında; kayıt/yükleme/ayarlar/geri/ana gezegen/kamera ikincil menüde; hız duraklat/1/2/5/10; UI girdi yalıtımı; opaklık/ölçek ayarı kayıtlı; dikey uyarısı.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: hudui e2e (tek satır, 48 px, dropdown yalıtımı, hız, menü, geliştirici katmanı, ölçek) 3 boyutta; docs/screenshots/F4.1-HUD.1
+- Kalan: İnce vinyet ve uzun basma yok; gerçek cihaz yok
+- Commit: a91166c, 2863301
 
 ### HUD.1-02 — Kaynaklar, yerel/toplam ve canlı açılır menüler
 - Bağımlılık: HUD.1-01
 - Eşleme: DESIGN_HUD_FUNCTIONS
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
 - Kabul: Enerji/Maden/Besin/Nüfus üst çubuk düğmeleri, hemen altında açılır menü; aynı düğme, dışarı dokunma veya ESC kapatır; tek açık; ekran sınırına kenetleme; canlı veri; kapsam anahtarı; yerel = bakılan gövdenin kendi kolonisi (dürüst boş durum), toplam = kendi kolonilerinin toplamı; enerji üretim/talep/net kW, batarya kWh/kapasite, yakıtlar ayrı; madde ham/rafine/bileşen, stok + rezerv + net; besin yalnız gerçek kategoriler; nüfus sağlık/refah/işgücü; bilim yuvası araştırma gelene kadar gizli; yabancı/bilinmeyen bilgi yok.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: hud1data (özetler, kapsam, boş durum, kategoriler, gece güneşi); hudui e2e (dört menü, canlı değer, kapama yolları, kapsam)
+- Kalan: Ekonomi paneline kısa bağlantı yok (isteğe bağlı)
+- Commit: c8bc00d, a91166c
 
 ### HUD.1-03 — Modüller, bağlam panelleri ve hızlı seçim
 - Bağımlılık: HUD.1-02
 - Eşleme: DESIGN_HUD_DIRECTION, F4.0-09
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: Sol menü İnşa, Ekonomi, Medeniyet/Tür, Araştırma, Birlikler, Diplomasi, Otomasyon, Harita; var olan işlevler gerçek panel, gelecektekiler dürüstçe kilitli; tek etkin panel kaydı; sağ alt seçim kartı; ekonomi sekmeleri yeniden kullanılır, 640×360'ta iç kaydırma ve sabit başlık; bölge fırçası, katman ve toplu yıkım denetimi; keşif birimleri için kararlı kimlikli hızlı seçim sabitle/kaldır, gerçek vurgulama ve ayrı odak düğmesi; favoriler yerelde, geçersiz kimlikler temizlenir.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: hudui e2e (tek etkin modül, iç kaydırma, kilitli araştırma, sabitle/temizle/odak, kart)
+- Kalan: Sorun listesi filtresi yok; birim komutları mevcut seçimle sınırlı
+- Commit: a91166c
 
 ### HUD.1-04 — Yakın kamera ve okunur dünya
 - Bağımlılık: HUD.1-01
 - Eşleme: reviews/F4.0, KI-0032, DESIGN_BUILDING_TEMPLATES
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
 - Kabul: Yakın yakınlaştırmada yüzeyin ekran kenarına kayması ve etiketlerin HUD ile çakışması düzeltilir; kamera ofset/odak seçeneği; etiket LOD ve küçük ×sayı etiketleri; A/B/C kabul edilen üç aileye eşlenen stil kaydı, dördüncü stil uyumlu migrasyonla eski olarak korunur; YZ habitat uyumlu stil seçer; büyük yeniden çizim yok.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: hud1data (stil aileleri, eski fiber, underHud); hudui e2e (yakın odak serbest alanda, yukarı bakar, kayma 0)
+- Kalan: Yeniden çizim ayrı ART paketi (bilerek)
+- Commit: c8bc00d, a91166c

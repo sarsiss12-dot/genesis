@@ -2,6 +2,34 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — F4.1 + HUD.1 (geliştirme dalında; dağıtılmadı)
+
+### Düzeltildi
+- **KI-0036:** 500k karasal/amfibik etçil başlangıcı artık merayı tüketmiyor. Meralar sürdürülebilir kapasitede, açık kapalı yetiştirmeyle kapanıyor. f40-s 500k: 30 günde +%8,1, 120 günde YZ +%19–23, yönetimsiz +%11,6.
+- **Gece güneşi:** `solarKw` gece negatif üretim veriyordu; artık 0'ın altına inmiyor (KI-0037).
+- **Küçük koloni sanayisi (F4.1-02):** 3k koloniler aynı kurallarla rafineriye ulaşıyor (YZ geçici öncelik komutunu kullanıyor; güç kullanıcıları şebekeye yerleşiyor).
+
+### Eklendi (oynanış)
+- **F4.1-01 Besin işlevleri:** yabani, mera, açık su kafesi, tarım ve kapalı yetiştirme (`ranch`: işçi, yaşam sıvısı, 3× bakım, taşıma kapasitesi). Türün bağlamına göre tesis adı. YZ marjinal kazançla seçiyor.
+- **F4.1-02 İş gücü:** yaşam güvenliği tabanı → geçici öncelik (`boostLabor`, en çok 168 sa) → inşaat ekibi → sanayi. Tür panelinde "Geçici öncelik".
+- **F4.1-03 Sıvılar:** akışkan kaydı (faz, erime/kaynama), tank yapısı (ortam/ısıtmalı/basınçlı/kriyojenik profil, hasar, taşma), yakıt rezervi (`setFuelReserve`), F5'e kilitli yakıt tarifleri. Tür panelinde "Sıvılar ve tanklar".
+- **F4.1-04:** bölge şablonları (kaydet/önizle/uygula/sil), bölge fırçası, sektör inşa durumu (habitat/alan/enerji), harita katmanları (bölge, şebeke, kaynak araştırması), enerji uyarısı %90/%98 histerezis ve bir günlük sessiz dönem.
+
+### Eklendi (arayüz, HUD.1)
+- Koyu antrasit / bronz / fildişi tasarım belirteçleri, yerel SVG simgeler.
+- Tek satırlık üst çubuk: kapsam (Yerel/Toplam), Enerji/Madde/Besin/Nüfus düğmeleri ve canlı açılır menüleri, saat, hız (duraklat/1/2/5/10; dar ekranda açılır), tam ekran, Menü (kaydet, yükle, ayarlar, ana gezegen, sistem, geri, geliştirici katmanı, ana menü).
+- Sol modül şeridi (İnşa, Ekonomi, Tür, Otomasyon, Harita, Birlikler; Araştırma ve Diplomasi kilitli), tek etkin panel.
+- Sağ alt seçim kartı (İnşa, Yakın odak, Ayrıntı); birim hızlı seçimi (sabitle/kaldır, odak).
+- Yakın yüzey odağı: sektör serbest alanın %68'inde (ayarla %50), yüzey yukarı bakar, gövdeye kilitli.
+- Görünüm ayarları: geliştirici katmanı (FPS/tick, meteor demosu; varsayılan kapalı), arayüz saydamlığı ve ölçeği, yakın odak konumu.
+- Etiketler HUD altına çizilmiyor; ×adet etiketleri küçük.
+- Mimari stil aileleri A kafes / B katman / C kabuk; eski `fiber` stili A'ya eşleniyor. YZ habitata uygun aile seçiyor.
+
+### Değişti
+- Kayıt v8 / şema 8 / protokol 8 (v7 depo sıvı günleri tanka dönüşür).
+- Eski bilgi satırı ve emoji düğmeleri kaldırıldı; kaydet/yükle Menü'de.
+- Yaşam sıvısı katı depoda tutulmuyor.
+
 ## [Yayınlanmamış] — F4.0 (geliştirme dalında; dağıtılmadı)
 
 ### Düzeltildi

@@ -115,6 +115,7 @@ F2.1-02/05/07 görselleri yalnızca masaüstü Chromium ve emülasyon ekran gör
 - Menü gezegeninin dokusu büyük ölçekte yumuşak, kıyılar basamaklı.
 - Biyota yalnızca yakın zoomda (r ≥ 520 px) çiziliyor.
 - Tohum `e2e`'nin ana gezegeninde sağ kenarda kısa, koyu, dikdörtgen bir leke görünüyor. Aynı leke F2.0 yapısında da var (F2.1 gerilemesi değil); nedeni incelenmedi.
+- **F4.1/HUD.1:** Kalıcı HUD (koyu antrasit/bronz, tek satır üst çubuk, açılır menüler, modül şeridi, kart) uygulandı; 640×360, 863×360 ve PC'de e2e. Gerçek cihazda ve kullanıcıyla değerlendirilmedi.
 
 Kullanıcı beğenisi ve gerçek Android performansı bilinmiyor (KI-0001).
 - F3.0: Yakın zoom hava (bulut/sis/toz bantları ve yağış çizgileri), bozulmuş toprak tonu ve avlanmış bölgede hayvan gösterilmemesi eklendi (DEC-0028 Karar 4). Baz/çözücüye göre flora şekli/dokusu iyileştirmesi yapılmadı. Hava bantları ince ve silik; kullanıcı değerlendirmesi yok.
@@ -155,18 +156,35 @@ F3.0 sayıları (iş başına işçi, büyüme, kriz eşikleri, hasat yüzdeleri
 
 ## KI-0031 · AÇIK · Orta — Ekonomi dengesi ve küçük koloni sanayisi oyun testi görmedi
 F4.0 sayıları (maden hızı 20 t/sa/bina × doluluk × güç, rafineri 4 parti/sa, atölye 2 parti/sa, iş emri ekibi 200 kişi, en çok 3 aktif emir, depo 4.000 + 6.000/depo t, güneş 150 kW × ışık, jeotermal 180 kW, batarya 1.000 kWh / 200 kW) senaryo testleriyle sınırlandı, oyuncuyla denenmedi. Küçük kolonilerde (3k) işçi yaşam işlerine gittiği için sanayi çoğu zaman boş durur; panel nedenini "personel yok" diye yazar. 10.000 bina yük testinde işçi doyduğu için üretim düşük kalır (maliyet testi, denge değil).
+- **F4.1:** 3k kolonilerde sanayi yaşam güvenliği tabanından sonra kadrolanıyor; YZ 60 günde rafineriyle çelik ve tel yapıyor, oynanış akışında maden/rafineri/tank/depo 6 günde bitti. Denge hâlâ oyuncuyla denenmedi; 500k ürün gecikmesi KI-0039.
 
 ## KI-0032 · AÇIK · Orta — Mimari görseller sade 2D silüet
 Dört mimari dil (eklemli kabuk, kıvrımlı kafes, katmanlı mineral, organik lif) biçim olarak ayrışıyor, yalnızca renk değil. İşleve göre silüet ve süs, gölge/yan yüz, inşaat iskelesi, yıkım işareti, hasar (çatlak, kararma, duman) ve şebekesiz sanayi simgesi var. Eksik: sucul ve yeraltı ortamına özel biçimler, malzeme dokusu, işletme animasyonu, yakın kamera/çerçeveleme iyileştirmesi, kullanıcı görsel değerlendirmesi. Yakın düzey yalnızca sektör yayı ≥ 36 px iken çiziliyor.
+- **F4.1:** Stil kaydı kabul edilen üç aileye eşlendi (A kafes, B katman, C kabuk; eski `fiber` A'ya eşlenen eski stil), YZ habitata uygun aile seçiyor. Yakın kamera odağı ve etiketlerin HUD altında gizlenmesi yapıldı. Çizim aynı; yeniden çizim ayrı ART paketi.
 
-## KI-0033 · AÇIK · Düşük — Ekonomi paneli ara çözüm
+## KI-0033 · KAPALI (F4.1-04, HUD.1-03) · Düşük — Ekonomi paneli ara çözüm
 Panel beş sekmeli, kalıcı HUD tasarımı değil (HUD seçimi kullanıcıda). 640×360'ta dikey kaydırma gerekiyor. Enerji/rezerv harita katmanı, uyarı eşik/histerezis ve gruplama, bina şablonu kaydet/uygula yok. Uzak gövde kolonisine geçiş panelde koloni düğmeleriyle; gövdeler arası nakliye yok ("nakliye henüz yok", F8).
+- **F4.1 kapanış:** Panel HUD modül şeridine bağlandı (İnşa → İnşa sekmesi, Otomasyon → Bölge sekmesi), 640×360'ta iç kaydırma ve sabit başlık. Bölge şablonu kaydet/önizle/uygula/sil, bölge fırçası, sektör inşa durumu; Harita modülünde bölge/şebeke/kaynak katmanları; enerji uyarısı %90/%98 histerezis, gruplu olay ve bir günlük sessiz dönem. Kalan: sorun listesi filtresi yok (rapor F4.1-HUD.1 §2).
 
-## KI-0034 · AÇIK · Düşük — Sıvı/gaz tankı, yakıtlı üretim ve besin tesisi ayrımı yok
+## KI-0034 · KAPALI (F4.1-01/03) · Düşük — Sıvı/gaz tankı, yakıtlı üretim ve besin tesisi ayrımı yok
 Sanayi deposu yalnız kuru katı. Yaşam sıvısı F3.0 yaşam defterinde kalıyor ve pompayla alınıyor, kazılmıyor. Yakıtlı jeneratör kilitli (oksitleyici modeli yok). F3.0 besin yolları (otçul ekim, etçil sürü/akuakültür) ayrı tesis türlerine bölünmedi; çiftlik binası türün besin yolunu kullanıyor.
+- **F4.1 kapanış:** `fluids.ts` akışkan kaydı (faz, erime/kaynama), tank yapısı (ortam/ısıtmalı/basınçlı/kriyojenik profil, hasar, taşma), yaşam sıvısı tankta, yakıt rezervi aynı fiziksel stoktan bir kez sayılıyor; yakıt tarifleri F5'e kilitli (gerçek yakıt üretimi yok, bilerek). Besin işlevleri ayrı: yabani, mera, açık su kafesi, tarım, kapalı yetiştirme (`ranch`). Kayıt v8.
 
 ## KI-0035 · AÇIK · Düşük — v6 kayıtlarına uyumluluk bağışı
 v6 → v7 geçişinde her koloniye, yeni oyundaki gibi, başlangıç şebekesi (1–2 güneş veya 1 jeotermal + 1 direk) ve ana sektöre asgari başlangıç yatağı veriliyor; aksi halde eski koloniler enerji ve maden yolu olmadan kalıyordu. Eski global mineral stoku toplam korunarak dağıtılıyor (fazladan malzeme yok). Bu bağış raporda ve DEC-0029'da açık.
 
-## KI-0036 · AÇIK · Orta — Büyük karasal etçil başlangıcında mera taşıma kapasitesi aşılıyor
+## KI-0036 · KAPALI (F4.1-01) · Orta — Büyük karasal etçil başlangıcında mera taşıma kapasitesi aşılıyor
 F4.0-11 senaryosunda (S1, tohum `f40-s`) 500.000 kişilik bor-amonyak amfibik etçil koloni 30 günde YZ yönetiminde −22 %, yönetimsiz −31 % nüfus kaybediyor; aynı dünya F3.0 koduyla (`30d758d`) de −31 % (F3.0'dan kalma, F4.0 gerilemesi değil). Karasal etçil çiftliği yabani floradan beslenen meradır; 10 kara sektöründe 500k etçilin mera ihtiyacı floranın yenilenmesini aşıyor ve üretim günler içinde ~20,6k/sa'e iniyor (tüketim 25k/sa). Başlangıçta sektör havasıyla boyutlama ve ek çiftlik denendi (347 → 420), yalnızca birkaç gün kazandırdığı için geri alındı. F4.0'da kalan: YZ ve önizleme çiftliği marjinal verime göre yerleştiriyor (doymuş merada kazanç 0). Çözüm yolları: başlangıçta mera kapasitesine göre daha çok sektör veya kıyı akuakültürü, sürü yemi için ayrı tesis (KI-0034), oyuncuya erken uyarı.
+- **F4.1 kapanış:** Kök neden: başlangıç meraları el değmemiş yabani örtüye göre boyutlanıyor, başlangıç verimi verimlilik/hava/konfor bandını yok sayıyordu. Meralar artık sürdürülebilir kapasitede, açık girdili kapalı yetiştirmeyle (işçi, yaşam sıvısı, 3× bakım, taşıma kapasitesi) kapanıyor; YZ marjinal kazançla seçiyor. f40-s 500k: 30 günde 540.506 (+%8,1); 120 günde üç tohumda yönetimsiz 558.000, YZ 596.700–612.900; hiçbir senaryoda başlangıçtan düşüş yok (`bench/f41-scenarios-M1/M2.json`).
+
+## KI-0037 · KAPALI (F4.1) · Orta — Gece güneş üretimi negatifti
+`solarKw` işaretli güneş değerini kullandığı için gece güneş üretimi negatif çıkıyor ve şebekeden güç düşüyordu. HUD enerji açılır menüsü "Üretim: −" gösterince bulundu; `Math.max(0, sun)` ile düzeltildi, `tests/hud1data.test.ts` testli. F4.0 enerji sayıları gece biraz kötümserdi.
+
+## KI-0038 · AÇIK · Düşük — Başlangıç şebekesinde batarya yok, ilk gece enerji açığı
+Güneşle başlayan kolonilerde gece şebeke açığı oluşuyor (M4 akışında −130 kW / 130 kW talep). Uyarı histerezis ve bir günlük sessiz dönemle bir kez çıkıyor, ama oyuncu ilk gece sanayi kısıntısı yaşıyor. Çözüm yolu: başlangıçta küçük batarya veya jeotermal tercihi; denge kararı oyuncu testinden sonra.
+
+## KI-0039 · AÇIK · Orta — 500k YZ kolonisi 30 günde ilk sanayi ürününü çıkarmıyor
+M1'de dört türün 500k kolonileri 30 günde kıtlıksız büyüyor ama YZ konut ve besin emirlerine öncelik verdiği için ilk rafine ürün yok; hesaplanan boşta iş gücü 78k–181k. Bölgesel iş gücü (KI-0027) ve YZ strateji ayarı ile birlikte ele alınmalı. 3k'da YZ yönetimsiz koloniden biraz yavaş büyüyor (%36,5 / %41,9, 120 gün).
+
+## KI-0040 · AÇIK · Düşük — Yeraltı ve deniz tabanı için şebeke katman portu yok
+F4.1-04'ün isteğe bağlı maddesi yapılmadı: şebeke yüzey sektörleri üzerinden; yeraltı/deniz tabanı tüketicileri için ayrı katman portu ve fiziksel bağlantı/kopma yok. Yüzen platform ve tesviye de açık.

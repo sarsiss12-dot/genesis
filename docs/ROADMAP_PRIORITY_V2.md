@@ -58,7 +58,7 @@ F3.0 incelemesi: ead458e, 8/11 tamam / 3/11 kısmi, gerçek mobil/ağ yok, 116 U
 F4.0 bağımsız inceleme docs/reviews/F4.0.md: 3/12 tamam, 9/12 kısmi. Sıradaki kullanıcı yetkili birleşik paket docs/prompts/F4.1-HUD.1.md: KI-0036 etçil denge, küçük koloni işgücü/AI ilerleme, fiziksel sıvı/gaz depoları, sınırlı inşa/şebeke iyileştirmeleri; kalıcı HUD temeli ve kaynak dropdown, bağlam paneli, yakın kamera. HUD tasarım yönü docs/DESIGN_HUD_DIRECTION.md; üç mimari referans korunur, detaylı ART ayrı. Bu plan, uygulamanın tamamlandığını söylemez. Ardından F5 araştırma, F6 yerel araçlar, F7 uzay, F8 kolonileşme/lojistik. Tüm önceki eksikler korunur; bağımlılık ve gerçek sonuçlara göre sıralanır. F4.1/HUD.1 sonucu gelmeden F5 başlatılmaz.
 
 ## Dal uzlaştırması (`claude/inspiring-archimedes-ote1wf`, 2026-12-21 güncellemesi)
-Bu bölüm dalın gerçek durumunu planlama paketleriyle eşler (F2.0'da eklendi; main'deki yeni bölümler F3.0-00'da dosya olarak alınırken korundu). Görev kimlikleri değişmez; durumlar STATUS ve ROADMAP'tedir.
+Bu bölüm dalın gerçek durumunu planlama paketleriyle eşler (F2.0'da eklendi; main'deki yeni bölümler F3.0-00'da dosya olarak alınırken korundu; F4.1 + HUD.1 sonunda güncellendi, rapor [reports/F4.1-HUD.1](reports/F4.1-HUD.1.md)). Sıradaki bağımlılık: F5 araştırma, F4.1'in kilitli yakıt tarifleri ve bilim yuvasını açar. Görev kimlikleri değişmez; durumlar STATUS ve ROADMAP'tedir.
 
 | Paket | Dal karşılığı | Durum (STATUS'a göre) |
 |---|---|---|
@@ -66,6 +66,6 @@ Bu bölüm dalın gerçek durumunu planlama paketleriyle eşler (F2.0'da eklendi
 | 1 Organik dünyalar | F1.0-00..06; F2.1-03/04 (arazi, deniz tabanı, kamera) | KISMEN (gerçek Android kanıtı yok) |
 | 2 Pregame/tür/dünya üretimi | F2.0-03..07; F2.1-01/02/05/07 (tür v2, canlı görseli, menü, üç sütunlu pregame) | KISMEN (görsel kabul ve gerçek cihaz yok, KI-0025) |
 | 3 Nüfus/ekoloji | F2.1-06 (ilk besin/sıvı döngüsü); F3.0-00..10 | F3.0 KISMEN (8/11 TAMAMLANDI, 3/11 KISMEN) |
-| 4 Fiziksel ekonomi/inşa | F4.0-00..11; F4.1-00..05 | F4.0 KISMEN (3/12 TAMAMLANDI); F4.1 durumu STATUS'ta |
-| HUD temeli (paketlerarası) | HUD.1-01..04 | durum STATUS'ta |
+| 4 Fiziksel ekonomi/inşa | F4.0-00..11; F4.1-00..05 | F4.0 KISMEN (3/12 TAMAMLANDI); F4.1 KISMEN (F4.1-00/01/03 TAMAMLANDI; 02/04/05 KISMEN); KI-0033/0034/0036 kapandı |
+| HUD temeli (paketlerarası) | HUD.1-01..04 | KISMEN (HUD.1-02/04 TAMAMLANDI; 01/03 KISMEN); gerçek cihaz yok |
 | 5–13 | Uygulama yok | BEKLİYOR |
