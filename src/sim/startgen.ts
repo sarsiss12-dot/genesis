@@ -13,7 +13,7 @@ import {
   COUNT_SLOTS,
   COVERINGS,
   DIETS,
-  HABITATS,
+  NEW_GAME_HABITATS,
   INCOMPATIBLE_TRAITS,
   locomotion,
   MANIPULATORS,
@@ -77,7 +77,7 @@ const SAVINGS: readonly ((a: Anatomy) => void)[] = [
 ];
 
 /** A random valid species living in `solvent` (F2.1-01: parametric body within its plan's limits). */
-export function randomSpecies(rng: RngState, solvent: Solvent, color: string, habitats: readonly Habitat[] = HABITATS): SpeciesDesign {
+export function randomSpecies(rng: RngState, solvent: Solvent, color: string, habitats: readonly Habitat[] = NEW_GAME_HABITATS): SpeciesDesign {
   const biochems = BIOCHEMS.filter((b) => BIOCHEM_SOLVENTS[b].includes(solvent));
   const biochem: Biochem = pick(rng, biochems);
   const habitat: Habitat = pick(rng, habitats);

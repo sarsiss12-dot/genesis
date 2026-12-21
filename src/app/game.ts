@@ -2,6 +2,7 @@
  * Technical demo application: wires the local session, fixed-step clock,
  * renderer, camera, gestures, HUD and details panel together (F0-06).
  */
+import { BODY_KIND_LABEL, BUILDING_FUNCTION, LAYER_LABEL, unitStateText } from './labels';
 import { createSave, loadSave } from '../persist/save';
 import { readSlot, writeSlot } from '../persist/storage';
 import type { Envelope } from '../sim/commands';
@@ -10,7 +11,7 @@ import { isOcean } from '../sim/coords';
 import type { TickEvent } from '../sim/events';
 import { strikeSpec } from '../sim/meteor';
 import { Session } from '../sim/session';
-import { RESOURCES, type GameState, type Id, type WorldConfig } from '../sim/types';
+import { BUILDING_TYPES, type GameState, type Id, type WorldConfig } from '../sim/types';
 import { angleDelta, applyLock, Camera, CameraFlight, dragZone, makeLock, rotateLock, stableAngleRadius, type FollowLock } from './camera';
 import { FixedStepClock } from './clock';
 import { GestureTracker, type GestureAction } from './gestures';
@@ -32,7 +33,8 @@ import { HARVEST_MODES } from '../sim/types';
 import { LifePanel } from './lifePanel';
 import { EconomyPanel } from './economyPanel';
 import { Hud } from './hud';
-import { isAssayed } from '../sim/economy';
+import { isAssayed, surveyTicks } from '../sim/economy';
+import { depositKnowledge, depositText, mapsFn } from '../sim/knowledge';
 import { nameConflicts } from '../sim/names';
 import { floraCap, floraFamily, FLORA_LABEL } from '../sim/biosphere';
 
@@ -147,7 +149,7 @@ export class Game {
 
   selectedSector(): { bodyId: Id; index: number } | null {
     const p = this.selection;
-    return p?.kind === 'sector' ? { bodyId: p.bodyId, index: p.index } : null;
+    return p?.kind === 'sector' ? { bodyId: p.bodyId, index: p.index } : p?.kind === 'building' ? { bodyId: p.bodyId, index: p.sector } : null;
   }
 
   /** Panels share the left column through the HUD module registry: opening one closes the others. */
@@ -757,16 +759,30 @@ export class Game {
       const owner = s.states.find((x) => x.id === u.owner)!;
       this.selectedUnit = u.id;
       h('h3', `Birim #${u.id} (${({ ground: 'işçi', aircraft: 'hava', satellite: 'uydu', scout: 'kâşif' } as const)[u.kind]})`);
-      h('p', `Sahip: ${owner.name} · Katman: ${u.layer} · İrtifa: ${u.altitudeKm} km`);
-      h('p', `Durum: ${u.status}${u.stallReason ? ` — ${blockedText(u.stallReason)}` : ''}`);
+      h('p', `Sahip: ${owner.name} · Katman: ${LAYER_LABEL[u.layer]} · İrtifa: ${u.altitudeKm} km`);
+      h('p', `Durum: ${unitStateText(u)}${u.stallReason ? ` — ${blockedText(u.stallReason)}` : ''}`);
       if (u.owner === this.player && u.kind !== 'satellite') h('p', 'Seçildi. Hedef sektörü uzun basarak seçin ve "Seçili birimi buraya gönder" düğmesine dokunun.', 'hint');
       if (u.owner === this.player && (u.kind === 'scout' || u.kind === 'ground') && owner.known) {
         if (u.explore) h('p', 'Keşif sürüyor: en yakın bilinmeyen erişilebilir alana gidiyor.').dataset.role = 'exploring';
         else btn('En yakın bilinmeyen alanı keşfet', () => this.submit({ issuer: this.player, cmd: { type: 'explore', unitId: u.id } })).dataset.role = 'explore';
       }
+    } else if (p.kind === 'building') {
+      // F5.0-02: building selection card: type, function, place and owner from the picked symbol.
+      const b = s.bodies.find((x) => x.id === p.bodyId)!;
+      const sec = b.sectors[p.sector]!;
+      const types = p.building ? [p.building] : BUILDING_TYPES.filter((t) => sec.buildings[t]);
+      h('h3', p.building ? BUILDING_STYLE[p.building].label : `Yapı grubu · s${sec.index}`);
+      for (const t of types) h('p', `${BUILDING_STYLE[t].label} ×${sec.buildings[t] ?? 0} — ${BUILDING_FUNCTION[t]}`);
+      const owner = s.states.find((x) => x.id === sec.owner);
+      h('p', `Yer: ${b.name}, sektör ${sec.index} (${isOcean(b, sec) ? 'sıvı tabanı' : 'kara'}) · Sahip: ${sec.owner === this.player ? 'siz' : (owner?.name ?? 'yok')}`).dataset.role = 'building-owner';
+      if (sec.owner === this.player) btn('İnşa kataloğu / yıkım…', () => {
+        this.selection = { kind: 'sector', bodyId: b.id, index: sec.index };
+        this.togglePanel('economy', 'build');
+      }).dataset.role = 'open-build';
+      else h('p', 'Yabancı yapı: komut verilemez.', 'hint');
     } else {
       const b = s.bodies.find((x) => x.id === p.bodyId)!;
-      h('h3', `${b.name} (${b.kind})`);
+      h('h3', `${b.name} (${BODY_KIND_LABEL[b.kind]})`);
       h('p', `Yarıçap ${b.radiusKm.toLocaleString('tr-TR')} km · Dönüş ${(b.rotationPeriodS / 3600).toFixed(1)} sa, ${spinLabel(b)} · Atmosfer ${b.atmosphereKm} km · Krater ${b.craters.length}`);
       const env = knownEnv(b, s, this.player);
       if (b.climate && env) h('p', climateText(b.climate, env)).dataset.role = 'climate';
@@ -774,6 +790,7 @@ export class Game {
         const sec = b.sectors[p.index]!;
         if (!knowsFn(s, this.player)(b.id, sec.index)) {
           h('h4', `Sektör ${sec.index} — keşfedilmemiş`);
+          if (mapsFn(s, this.player)(b.id, sec.index)) h('p', `Kaba harita: ${isOcean(b, sec) ? 'sıvı yüzeyi (derinlik bilinmiyor)' : `kara, yükselti ≈ ${Math.round(sec.elevationM / 100) * 100} m`}.`).dataset.role = 'mapped';
           h('p', 'İçerik bilinmiyor: kaynaklar, bitki örtüsü, sıvı derinliği ve sakinler ancak bir birim buraya ulaşınca görünür.').dataset.role = 'unexplored';
           const su = this.selectedUnit !== null ? s.units.find((u) => u.id === this.selectedUnit && u.owner === this.player && u.bodyId === b.id && u.kind !== 'satellite') : undefined;
           if (su) btn(`Seçili birimi (#${su.id}) buraya gönder`, () => this.submit({ issuer: this.player, cmd: { type: 'moveUnit', unitId: su.id, targetAngle: (sec.index + 0.5) / b.sectors.length } }));
@@ -796,9 +813,12 @@ export class Game {
           const w = weatherAt(b, sec.index, s.tick);
           h('p', `Hava: ${w.label} · ${Math.round(w.tempK - 273)} °C · ışık %${Math.round(w.light / 10)}`).dataset.role = 'weather';
         }
-        const surf = RESOURCES.filter((r) => sec.surface[r]).map((r) => `${r} ${sec.surface[r]} t`);
-        h('p', `Yüzey yatakları: ${surf.length ? surf.join(', ') : '—'}`);
-        h('p', sec.owner === this.player ? `Gömülü yatak derinliği: ${sec.undergroundDepthM} m (içerik keşif gerektirir, F3-03)` : 'Gömülü yataklar: bilinmiyor');
+        // F5.0-02: deposits only through the single knowledge contract (no raw tonnes before analysis).
+        const surfK = depositKnowledge(s, this.player, b, sec, 'surface');
+        const surfLabel = surfK.level === 'measured' ? 'ölçüldü' : surfK.level === 'analysed' ? 'analiz: tahmini' : 'gözlem';
+        h('p', `Yüzey yatakları (${surfLabel}): ${depositText(surfK)}`).dataset.role = 'deposits';
+        const deepK = depositKnowledge(s, this.player, b, sec, 'underground');
+        h('p', sec.owner === this.player ? `Gömülü yataklar: ${deepK.level === 'unknown' ? `bilinmiyor (derinlik ${sec.undergroundDepthM} m; araştırma: Katmanlı sondaj)` : depositText(deepK)}` : 'Gömülü yataklar: bilinmiyor').dataset.role = 'deep-deposits';
         const rockyLand = !isOcean(b, sec) && b.surfaceKind === 'rocky';
         if (sec.owner === this.player && rockyLand) {
           const ub = Object.entries(sec.undergroundBuildings).map(([k, v]) => `${BUILDING_STYLE[k as keyof typeof BUILDING_STYLE].label} ×${v}`);
@@ -812,11 +832,11 @@ export class Game {
         if (meSt.life && b.kind !== 'star') {
           // F4.0-03: deposit knowledge comes from a survey; F4.0-06: building goes through work orders with a preview.
           const known = isAssayed(meSt, b.id, sec.index);
-          h('p', known ? 'Yataklar analiz edildi (tam değerler).' : 'Yatak değerleri tahmini (10’un kuvveti); kesin değer için bir kâşifle burada "Yatak analizi" yapın.', known ? undefined : 'hint').dataset.role = 'assay';
+          h('p', known ? (surfK.level === 'measured' ? 'Yataklar ölçüldü (kesin değerler).' : 'Yataklar analiz edildi: tür ve tahmini rezerv (~); kesin ölçüm için araştırma: İleri jeoloji.') : 'Yatak türü bilinmiyor: bir kâşifle burada "Yatak analizi" yapın (numune + analiz).', known ? undefined : 'hint').dataset.role = 'assay';
           const scout = s.units.find((u) => u.owner === this.player && u.kind === 'scout' && u.bodyId === b.id && u.status !== 'moving' && Math.floor(u.angle * b.sectors.length) === sec.index);
           if (!known && scout) {
             if (scout.surveyEnd >= 0) h('p', `Analiz sürüyor (kâşif #${scout.id}).`).dataset.role = 'surveying';
-            else btn(`Yatak analizi (kâşif #${scout.id}, ~6 sa)`, () => this.submit({ issuer: this.player, cmd: { type: 'survey', unitId: scout.id } })).dataset.role = 'survey';
+            else btn(`Yatak analizi (kâşif #${scout.id}, ~${Math.round(surveyTicks(meSt) / 60)} sa)`, () => this.submit({ issuer: this.player, cmd: { type: 'survey', unitId: scout.id } })).dataset.role = 'survey';
           }
           if (sec.owner === this.player) {
             const o = btn('İnşa kataloğu / önizleme…', () => this.togglePanel('economy', 'build'));

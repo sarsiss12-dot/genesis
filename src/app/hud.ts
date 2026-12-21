@@ -5,6 +5,8 @@
  * selection card and a developer overlay. Presentation only: every action is
  * an existing game method or command; nothing here changes the simulation.
  */
+import { isOcean } from '../sim/coords';
+import { BUILDING_FUNCTION, LAYER_LABEL, unitStateText } from './labels';
 import { SPEEDS, TICK_SECONDS } from '../sim/constants';
 import { colonyOf } from '../sim/life';
 import { BUILDING_TYPES, type Id } from '../sim/types';
@@ -513,7 +515,7 @@ export class Hud {
         for (const m of o.grid.values()) c[m]++;
         lines.push(o.grid.size ? `Şebeke: ${c.node} düğüm · ${c.ok} bağlı · ${c.short} açıkta · ${c.off} şebekesiz` : 'Bu gövdede şebekeniz yok.');
       }
-      if (this.overlays.survey) lines.push(o.survey.length ? `Kaynak: ${o.survey.length} keşfedilmiş sektörde yatak (${o.survey.filter((x) => x.exact).length} analizli)` : 'Keşfedilmiş yatak yok.');
+      if (this.overlays.survey) lines.push(o.survey.length ? `Kaynak: ${o.survey.length} keşfedilmiş sektörde yatak (${o.survey.filter((x) => x.amount !== null).length} analizli, ${o.survey.filter((x) => x.exact).length} ölçülmüş)` : 'Keşfedilmiş yatak yok.');
       for (const l of lines) p.appendChild(el('p', undefined, l)).dataset.role = 'overlay-info';
     }
   }
@@ -627,8 +629,29 @@ export class Hud {
       if (!u) return void (g.selection = null);
       const body = s.bodies.find((b) => b.id === u.bodyId);
       head.prepend(el('strong', undefined, `${UNIT_LABEL[u.kind]} #${u.id}`));
-      line(`${u.status}${u.stallReason ? ` — ${blockedText(u.stallReason)}` : ''}`, u.status === 'stalled' ? 'warn' : undefined);
-      line(`${body?.name ?? ''} · ${u.layer}`);
+      const ownerSt = s.states.find((x) => x.id === u.owner);
+      line(`${unitStateText(u)}${u.stallReason ? ` — ${blockedText(u.stallReason)}` : ''}`, u.status === 'stalled' ? 'warn' : undefined);
+      line(`${body?.name ?? ''} · s${body ? Math.floor(u.angle * body.sectors.length) : '?'} · ${LAYER_LABEL[u.layer]} · ${u.owner === g.player ? 'sizin' : (ownerSt?.name ?? '?')}`);
+      if (u.owner === g.player && (u.kind === 'scout' || u.kind === 'ground') && s.states.find((x) => x.id === g.player)?.known) {
+        const ex = this.btn(u.explore ? 'Keşfi durdur' : 'Otomatik keşif', u.explore ? 'Otomatik keşfi durdur' : 'En yakın bilinmeyen alanı otomatik keşfet', () => g.submit({ issuer: g.player, cmd: u.explore ? { type: 'moveUnit', unitId: u.id, targetAngle: u.angle } : { type: 'explore', unitId: u.id } }), c);
+        ex.dataset.role = 'card-explore';
+      }
+    } else if (p.kind === 'building') {
+      const body = s.bodies.find((b) => b.id === p.bodyId)!;
+      const sec = body.sectors[p.sector]!;
+      const types = p.building ? [p.building] : BUILDING_TYPES.filter((t) => sec.buildings[t]);
+      head.prepend(el('strong', undefined, p.building ? BUILDING_STYLE[p.building].label : 'Yapı grubu'));
+      line(types.map((t) => `${BUILDING_STYLE[t].label} ×${sec.buildings[t] ?? 0}: ${BUILDING_FUNCTION[t]}`).slice(0, 3).join(' · '));
+      const ownerSt = s.states.find((x) => x.id === sec.owner);
+      line(`${body.name} · s${sec.index} · ${isOcean(body, sec) ? 'sıvı tabanı' : 'kara'} · ${sec.owner === g.player ? 'sizin' : (ownerSt?.name ?? 'sahipsiz')}`, sec.owner !== g.player ? 'warn' : undefined);
+      if (sec.owner === g.player) {
+        const b = this.btn('İnşa / yıkım', 'Bu sektörde inşa veya yıkım', () => {
+          g.selection = { kind: 'sector', bodyId: body.id, index: sec.index };
+          this.openModule('build');
+        }, c);
+        b.dataset.role = 'card-build';
+        if (p.building === 'biolab' || p.building === 'techlab' || p.building === 'observatory') this.btn('Araştırma', 'Araştırma panelini aç', () => this.openModule('research'), c).dataset.role = 'card-research';
+      } else line('Yabancı yapı: komut verilemez (yalnız gözlem).', 'hint');
     } else if (p.kind === 'sector') {
       const body = s.bodies.find((b) => b.id === p.bodyId)!;
       const sec = body.sectors[p.index]!;

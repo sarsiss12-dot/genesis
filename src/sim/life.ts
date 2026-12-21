@@ -23,6 +23,7 @@
  *   life liquid. Integers throughout (deterministic).
  * All values are game-scale assumptions pending playtests.
  */
+import { canCrossBuild, techRate } from './research';
 import { floraCap, isLiquidSector } from './biosphere';
 import { isOcean } from './coords';
 import { designOf } from './speciesRules';
@@ -65,6 +66,9 @@ export const BUILDING_JOBS: Readonly<Record<BuildingType, readonly [Job, number]
   pylon: ['service', 0],
   ranch: ['food', 300],
   tank: ['service', 10],
+  biolab: ['industry', 100],
+  techlab: ['industry', 100],
+  observatory: ['industry', 80],
 };
 /** F4.0-06: work orders progressing at once per colony, and the crew each wants (build job). */
 export const MAX_ACTIVE_ORDERS = 3;
@@ -128,7 +132,7 @@ export function newColony(bodyId: Id): Colony {
 
 /** F4.0 colony economy fields (empty stock; default targets and power order). */
 export function newEconomy(): Pick<Colony, 'stock' | 'targets' | 'orders' | 'zones' | 'charge' | 'craft' | 'powerOrder'> {
-  return { stock: {}, targets: {}, orders: [], zones: [], charge: {}, craft: {}, powerOrder: ['mine', 'refinery', 'workshop', 'launchpad'] };
+  return { stock: {}, targets: {}, orders: [], zones: [], charge: {}, craft: {}, powerOrder: ['mine', 'refinery', 'workshop', 'launchpad', 'lab'] };
 }
 
 export function colonyOf(st: Pick<PoliticalState, 'life'>, bodyId: Id): Colony | undefined {
@@ -549,6 +553,11 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   const wildStaff = wildFood === 0 ? 0 : Math.min(1000, Math.floor((Math.max(0, jobs.food - coreFood) * 1000) / wildFood));
 
   let foodFarm = 0;
+  // F5.0-04: research rates and sealed habitats in the other medium.
+  const farmRate = techRate(st, 'farm');
+  const wildRate = techRate(st, 'wild');
+  const pumpRate = techRate(st, 'pump');
+  const crossOk = (sec: Sector) => !!st.research && body.surfaceKind === 'rocky' && canCrossBuild(st, isLiquidSector(body, sec) ? 'liquid' : 'land');
   let foodFull = 0;
   let foodRanch = 0;
   let liquidFull = 0;
@@ -569,17 +578,17 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
     const w = weatherAt(body, sec.index, tick);
     const wf = 1000 - Math.floor(((1000 - w.work) * he.exposure) / 1000);
     if (farms) {
-      if (!habitableSector(d, body, sec.elevationM)) farmsOffHabitat += farms;
+      if (!habitableSector(d, body, sec.elevationM) && !crossOk(sec)) farmsOffHabitat += farms;
       else {
-        const base = farms * FARM_YIELD * farmFactor(d, body, sec, w, mode) * Math.floor((efficiency * wf) / 1000);
+        const base = Math.floor((farms * FARM_YIELD * farmFactor(d, body, sec, w, mode) * Math.floor((efficiency * wf) / 1000) * farmRate) / 1000);
         foodFarm += Math.floor((base * coreStaff) / 1_000_000_000);
         foodFull += Math.floor(base / 1_000_000);
       }
     }
     if (ranch && canRanch(d)) {
-      if (!habitableSector(d, body, sec.elevationM)) farmsOffHabitat += ranch;
+      if (!habitableSector(d, body, sec.elevationM) && !crossOk(sec)) farmsOffHabitat += ranch;
       else {
-        const base = Math.floor((ranchUnits(ranch) * FARM_YIELD * RANCH_FACTOR) / 1000) * Math.floor((efficiency * wf) / 1000);
+        const base = Math.floor((Math.floor((ranchUnits(ranch) * FARM_YIELD * RANCH_FACTOR) / 1000) * Math.floor((efficiency * wf) / 1000) * farmRate) / 1000);
         foodFarm += Math.floor((base * coreStaff) / 1_000_000_000);
         foodRanch += Math.floor((base * coreStaff) / 1_000_000_000);
         foodFull += Math.floor(base / 1_000_000);
@@ -590,8 +599,9 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
       const y = pumpYield(d, body, sec);
       if (y) {
         reachable += p;
-        liquidProd += Math.floor((p * y * coreStaff * efficiency) / 1_000_000);
-        liquidFull += Math.floor((p * y * efficiency) / 1000);
+        const yr = Math.floor((y * pumpRate) / 1000);
+        liquidProd += Math.floor((p * yr * coreStaff * efficiency) / 1_000_000);
+        liquidFull += Math.floor((p * yr * efficiency) / 1000);
       }
     }
     let floraTake = 0;
@@ -604,7 +614,7 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
       if (diet !== 'carnivore') floraTake = scale(diet === 'omnivore' ? Math.floor(wildAllowance(fcap, sec.flora, mode) / 2) : wildAllowance(fcap, sec.flora, mode));
       if (diet !== 'herbivore') faunaTake = scale(diet === 'omnivore' ? Math.floor(wildAllowance(acap, sec.fauna, mode) / 2) : wildAllowance(acap, sec.fauna, mode));
       const access = isLiquidSector(body, sec) ? he.liquidHarvest : he.landHarvest;
-      foodWild += Math.floor(((floraTake * WILD_FOOD_FLORA + faunaTake * WILD_FOOD_FAUNA) * native.yield * access * efficiency) / 1_000_000_000);
+      foodWild += Math.floor((Math.floor(((floraTake * WILD_FOOD_FLORA + faunaTake * WILD_FOOD_FAUNA) * native.yield * access * efficiency) / 1_000_000_000) * wildRate) / 1000);
     }
     const graze = grazePerHour(d, body, sec, mode);
     if (floraTake || faunaTake || graze) plan.push({ sec, floraTake, faunaTake, graze });

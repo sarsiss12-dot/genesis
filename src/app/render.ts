@@ -2,6 +2,7 @@
  * Canvas 2D renderer prototype (F0-06, DEC-0004). Reads the simulation state
  * and draws it; never mutates it.
  */
+import { knowsFn as simKnowsFn, mapsFn } from '../sim/knowledge';
 import { bodyPositions } from '../sim/orbit';
 import type { ArchStyle, Body, BuildingType, Colony, GameState, Id, WorkOrder } from '../sim/types';
 import { drawArchBuildingCached, drawOutage, drawWorkOrder, formSize } from './architectureArt';
@@ -11,7 +12,6 @@ import type { Camera } from './camera';
 import type { ArtCanvas, PlanetArt } from './planetArt';
 import { MAX_UNDERGROUND_SLOTS, maxUndergroundSlots, SLOT_DEPTH_M } from '../sim/constants';
 import { isOcean, sectorOf } from '../sim/coords';
-import { isKnown } from '../sim/explore';
 import { bodyProfile, PROFILE_MIN_PX, profileSamples, reliefScale, surfaceFactor, type Profile } from './relief';
 import type { BiotaArt } from './biota';
 import { knownEnv } from './planetArt';
@@ -40,6 +40,9 @@ export const BUILDING_STYLE: Record<BuildingType, { color: string; label: string
   pylon: { color: '#b0bec5', label: 'Dağıtım direği' },
   ranch: { color: '#c5e1a5', label: 'Kapalı yetiştirme' },
   tank: { color: '#80deea', label: 'Sıvı/gaz tankı' },
+  biolab: { color: '#66bb6a', label: 'Biyoloji laboratuvarı' },
+  techlab: { color: '#7986cb', label: 'Teknik laboratuvar' },
+  observatory: { color: '#b39ddb', label: 'Gözlemevi' },
 };
 
 export interface Flash {
@@ -130,10 +133,8 @@ let starfield: { x: number; y: number; a: number }[] | null = null;
  * knowledge map are fogged; without a map everything is known.
  */
 export function knowsFn(state: GameState, viewer: Id | null | undefined): (bodyId: Id, sector: number) => boolean {
-  const me = viewer == null ? undefined : state.states.find((x) => x.id === viewer);
-  if (!me?.known) return () => true;
-  const map = me.known;
-  return (bodyId, sector) => !(String(bodyId) in map) || isKnown(me, bodyId, sector);
+  // F5.0-02: one rule with the simulation (sim/knowledge): a body missing from the map is unknown.
+  return simKnowsFn(state, viewer);
 }
 
 function bodyBaseColor(b: Body): string {
@@ -457,11 +458,15 @@ function drawBody(
   if (r <= 10) return;
   const knows = knowsFn(state, opts.viewer);
   // Unexplored sectors (F2.1-06): darkened rim band, no foreign ownership or buildings shown.
+  // F5.0-02: the fog covers the whole relief band (up to the highest peak), dark enough that unknown
+  // geology, coastlines and texture detail are not readable; only the coarse silhouette remains.
+  // A coarsely mapped sector (start map) keeps its geography under a light veil.
   if (b.surfaceKind === 'rocky') {
-    ctx.fillStyle = 'rgba(6,8,14,0.55)';
+    const maps = mapsFn(state, opts.viewer);
     for (let i = 0; i < n; i++) {
       if (knows(b.id, i)) continue;
-      ringSegment(ctx, x, y, r * 0.8, r + 0.5, (i / n + vis.rotation) * TAU, ((i + 1) / n + vis.rotation) * TAU);
+      ctx.fillStyle = maps(b.id, i) ? 'rgba(6,8,14,0.42)' : 'rgba(6,8,14,0.86)';
+      ringSegment(ctx, x, y, r * 0.72, r * maxTop + 1, (i / n + vis.rotation) * TAU, ((i + 1) / n + vis.rotation) * TAU);
       ctx.fill();
     }
   }
@@ -630,11 +635,11 @@ function drawOverlay(ctx: CanvasRenderingContext2D, o: OverlayData, x: number, y
       const tx = x + Math.cos(m) * rr;
       const ty = y + Math.sin(m) * rr;
       if (underHud(tx, ty)) continue;
-      const label = `${s.glyph}${s.exact ? '' : '≈'}`;
+      const label = s.amount === null ? s.glyph : `${s.glyph}${s.exact ? '' : '≈'}`;
       ctx.fillStyle = 'rgba(16,19,22,0.72)';
       const w = ctx.measureText(label).width + 6;
       ctx.fillRect(tx - w / 2, ty - fs * 0.7, w, fs * 1.4);
-      ctx.fillStyle = s.exact ? '#9db7d6' : '#c9b99a';
+      ctx.fillStyle = s.amount === null ? '#8f8f8f' : s.exact ? '#9db7d6' : '#c9b99a';
       ctx.fillText(label, tx, ty);
     }
   }
@@ -727,10 +732,81 @@ function glyph(ctx: CanvasRenderingContext2D, type: BuildingType, s: number) {
   }
 }
 
+/** One placed building symbol (screen px relative to the body centre). */
+export interface BuildingMark {
+  sector: number;
+  /** null: the aggregate marker of the sector (far zoom). */
+  type: BuildingType | null;
+  count: number;
+  /** Centre of the symbol and its hit radius. */
+  x: number;
+  y: number;
+  hit: number;
+  /** Surface angle (rad, screen) of the sector and LOD level. */
+  a: number;
+  lod: 'far' | 'medium' | 'close';
+  size: number;
+}
+
 /**
- * Grouped, zoom-aware building symbols: an aggregate marker per sector at
- * medium zoom (or when glyphs would not fit), per-type glyphs with counts
- * when there is room. They rotate with their sector.
+ * Placement contract of building symbols (F5.0-02/03), shared by drawing and
+ * picking: far = one aggregate marker on the ground; medium = function glyphs
+ * side by side along the surface (no radial columns; when they do not fit the
+ * sector falls back to the aggregate); close = procedural forms standing on
+ * the local ground. Every position follows the sector's real ground radius.
+ */
+export function layoutBuildings(b: Body, r0: number, rotation: number, visible: (i: number) => boolean, ground: (i: number) => number, orders: ReadonlyMap<number, readonly WorkOrder[]> = new Map()): BuildingMark[] {
+  const n = b.sectors.length;
+  const arc = (TAU * r0) / n;
+  const size = Math.max(4, Math.min(14, r0 / 30));
+  const detailed = r0 > 110 && arc > size * 1.6;
+  const close = r0 > 300 && arc >= ARCH_MIN_ARC_PX;
+  const out: BuildingMark[] = [];
+  for (let i = 0; i < n; i++) {
+    const sec = b.sectors[i]!;
+    if (!visible(i)) continue;
+    const entries = (Object.entries(sec.buildings) as [BuildingType, number][]).filter(([, c]) => c > 0);
+    const work = orders.get(i) ?? [];
+    if (!entries.length && !(close && work.length)) continue;
+    const r = r0 * ground(i);
+    const a = ((i + 0.5) / n + rotation) * TAU;
+    const ca = Math.cos(a);
+    const sa = Math.sin(a);
+    // Tangent (along the surface) and outward normal.
+    const at = (t: number, up: number) => ({ x: ca * (r + up) - sa * t, y: sa * (r + up) + ca * t });
+    if (close) {
+      const room = Math.max(1, Math.min(ARCH_MAX_FORMS, Math.floor(arc / 16)));
+      const shown = Math.min(entries.length, room - Math.min(3, room, work.length));
+      const m = shown + Math.min(3, room, work.length);
+      const sw = Math.min(42, (arc * 0.92) / Math.max(1, m));
+      for (let k = 0; k < shown; k++) {
+        const [type, count] = entries[k]!;
+        const p = at((k - (m - 1) / 2) * sw, formSize(type, sw).h * 0.5);
+        out.push({ sector: i, type, count, x: p.x, y: p.y, hit: Math.max(10, sw * 0.55), a, lod: 'close', size: sw });
+      }
+      continue;
+    }
+    const fits = detailed && entries.length * size * 2.1 <= arc * 0.92;
+    if (!fits) {
+      const total = entries.reduce((acc, [, c]) => acc + c, 0);
+      const dom = entries.reduce((mx, e) => (e[1] > mx[1] ? e : mx))[0];
+      const s = Math.min(size, 3 + Math.log2(1 + total) * 1.2);
+      const p = at(0, 2 + s / 2);
+      out.push({ sector: i, type: entries.length === 1 ? dom : null, count: total, x: p.x, y: p.y, hit: Math.max(10, s), a, lod: 'far', size: s });
+      continue;
+    }
+    const m = entries.length;
+    entries.forEach(([type, count], k) => {
+      const p = at((k - (m - 1) / 2) * size * 2.1, 2 + size * 0.7);
+      out.push({ sector: i, type, count, x: p.x, y: p.y, hit: Math.max(10, size), a, lod: 'medium', size });
+    });
+  }
+  return out;
+}
+
+/**
+ * Grouped, zoom-aware building symbols drawn from layoutBuildings. They
+ * rotate with their sector.
  */
 function drawBuildings(
   ctx: CanvasRenderingContext2D,
@@ -748,60 +824,55 @@ function drawBuildings(
 ) {
   const n = b.sectors.length;
   const arc = (TAU * r0) / n;
-  const size = Math.max(4, Math.min(14, r0 / 30));
-  const detailed = r0 > 110 && arc > size * 1.6;
-  // F4.0-08 LOD: far = aggregate marker, medium = function glyphs, close = procedural architecture.
   const close = r0 > 300 && arc >= ARCH_MIN_ARC_PX;
   ctx.save();
   ctx.lineWidth = 1;
   ctx.strokeStyle = 'rgba(0,0,0,0.65)';
-  for (let i = 0; i < n; i++) {
-    const sec = b.sectors[i]!;
-    if (!visible(i)) continue;
-    const r = r0 * ground(i);
-    const entries = (Object.entries(sec.buildings) as [BuildingType, number][]).filter(([, c]) => c > 0);
-    const work = orders.get(i) ?? [];
-    if (!entries.length && !(close && work.length)) continue;
-    const a = ((i + 0.5) / n + rotation) * TAU;
-    const ca = Math.cos(a);
-    const sa = Math.sin(a);
-    if (close) {
-      drawSectorArchitecture(ctx, x + ca * r, y + sa * r, a, arc, styleOf(sec.owner), entries, work, sec.damage, i, stats, outage.has(i));
-      continue;
+  if (close) {
+    for (let i = 0; i < n; i++) {
+      const sec = b.sectors[i]!;
+      if (!visible(i)) continue;
+      const entries = (Object.entries(sec.buildings) as [BuildingType, number][]).filter(([, c]) => c > 0);
+      const work = orders.get(i) ?? [];
+      if (!entries.length && !work.length) continue;
+      const r = r0 * ground(i);
+      const a = ((i + 0.5) / n + rotation) * TAU;
+      drawSectorArchitecture(ctx, x + Math.cos(a) * r, y + Math.sin(a) * r, a, arc, styleOf(sec.owner), entries, work, sec.damage, i, stats, outage.has(i));
     }
-    if (!detailed) {
-      // Aggregate: one marker sized by total count, coloured by the dominant type.
-      const total = entries.reduce((acc, [, c]) => acc + c, 0);
-      const dom = entries.reduce((m, e) => (e[1] > m[1] ? e : m))[0];
-      const s = Math.min(size, 3 + Math.log2(1 + total) * 1.2);
+    ctx.restore();
+    return;
+  }
+  for (const mk of layoutBuildings(b, r0, rotation, visible, ground, orders)) {
+    const sec = b.sectors[mk.sector]!;
+    if (mk.lod === 'far') {
+      const entries = (Object.entries(sec.buildings) as [BuildingType, number][]).filter(([, c]) => c > 0);
+      const dom = mk.type ?? entries.reduce((m, e) => (e[1] > m[1] ? e : m))[0];
       ctx.fillStyle = BUILDING_STYLE[dom].color;
       ctx.beginPath();
-      ctx.arc(x + ca * (r + 4 + s), y + sa * (r + 4 + s), s / 2 + 0.5, 0, TAU);
+      ctx.arc(x + mk.x, y + mk.y, mk.size / 2 + 0.5, 0, TAU);
       ctx.fill();
       ctx.stroke();
       stats.buildingGroups++;
       continue;
     }
-    entries.forEach(([type, count], k) => {
-      const d = r + 6 + size * 0.7 + k * (size * 2.1);
-      ctx.save();
-      ctx.translate(x + ca * d, y + sa * d);
-      ctx.rotate(a);
-      ctx.fillStyle = BUILDING_STYLE[type].color;
-      glyph(ctx, type, size);
-      ctx.restore();
-      const lx = x + ca * d - sa * size * 0.75;
-      const ly = y + sa * d + ca * size * 0.75;
-      // HUD.1-04: small count labels, never under the HUD.
-      if (count > 1 && !underHud(lx, ly)) {
-        ctx.fillStyle = '#efe7d7';
-        ctx.font = `${Math.max(8, Math.round(size * 0.78))}px system-ui`;
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(`×${count}`, lx, ly);
-      }
-      stats.buildingGroups++;
-    });
+    const type = mk.type!;
+    ctx.save();
+    ctx.translate(x + mk.x, y + mk.y);
+    ctx.rotate(mk.a);
+    ctx.fillStyle = BUILDING_STYLE[type].color;
+    glyph(ctx, type, mk.size);
+    ctx.restore();
+    const lx = x + mk.x + Math.cos(mk.a) * mk.size * 0.95;
+    const ly = y + mk.y + Math.sin(mk.a) * mk.size * 0.95;
+    // HUD.1-04: small count labels above the glyph, never under the HUD.
+    if (mk.count > 1 && !underHud(lx, ly)) {
+      ctx.fillStyle = '#efe7d7';
+      ctx.font = `${Math.max(8, Math.round(mk.size * 0.7))}px system-ui`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`×${mk.count}`, lx, ly);
+    }
+    stats.buildingGroups++;
   }
   ctx.restore();
 }

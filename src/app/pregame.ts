@@ -7,7 +7,7 @@
  * asks for confirmation, a failed start generation is shown as an error.
  */
 import { defaultStyle, familyOf, OFFERED_STYLES } from '../sim/architecture';
-import { type ArchStyle, type Depletion } from '../sim/types';
+import { type ArchStyle, type Depletion, type MapKnowledge } from '../sim/types';
 import { assess } from '../sim/environment';
 import {
   BIOCHEM_LABEL,
@@ -36,7 +36,8 @@ import {
   BIOCHEMS,
   DEFAULT_SPECIES,
   HABITAT_LABEL,
-  HABITATS,
+  NEW_GAME_HABITATS,
+  newGameDesign,
   INCOMPATIBLE_TRAITS,
   MAX_TRAITS,
   METABOLISM_LABEL,
@@ -124,6 +125,7 @@ export function pregameConfig(
     /** F4.0-08: null = the species' default style. */
     architecture?: ArchStyle | null;
     depletion?: Depletion;
+    mapKnowledge?: MapKnowledge;
   },
 ): WorldConfig {
   return {
@@ -132,7 +134,8 @@ export function pregameConfig(
     stateCount: 1 + opts.aiStates,
     startPopulation: opts.population,
     populationScope: opts.scope ?? base.populationScope,
-    species: structuredClone(design),
+    species: structuredClone(newGameDesign(design).design),
+    ...(opts.mapKnowledge && opts.mapKnowledge !== 'region' ? { mapKnowledge: opts.mapKnowledge } : {}),
     homeworld: opts.homeworld,
     ...(opts.architecture ? { architecture: opts.architecture } : {}),
     ...(opts.depletion && opts.depletion !== 'finite' ? { depletion: opts.depletion } : {}),
@@ -155,6 +158,7 @@ export class Pregame {
   /** F4.0-08: chosen architecture (null: follow the species' default). */
   architecture: ArchStyle | null = null;
   depletion: Depletion = 'finite';
+  mapKnowledge: MapKnowledge = 'region';
   tab: PregameTab = 'bio';
   preview: Preview = { world: null, error: null };
   private confirmHostile = false;
@@ -215,6 +219,7 @@ export class Pregame {
       homeworld: this.homeworld,
       architecture: this.architecture,
       depletion: this.depletion,
+      mapKnowledge: this.mapKnowledge,
     });
   }
 
@@ -578,7 +583,7 @@ export class Pregame {
       );
     this.chips(
       'Yaşam alanı',
-      HABITATS.map((h) => ({
+      NEW_GAME_HABITATS.map((h) => ({
         id: h,
         label: HABITAT_LABEL[h],
         on: d.habitat === h,
@@ -593,7 +598,7 @@ export class Pregame {
           }
           repairAnatomy(x.anatomy, x.habitat);
         }),
-      'Sucul türler denizde, karasal türler karada yaşar ve inşa eder; amfibikler ikisinde de.',
+      'Sucul türler denizde, karasal türler karada yaşar ve inşa eder; amfibikler ikisinde de. Yer altı yaşamı her tür için araştırmayla açılır (Yeraltı mühendisliği).',
     );
     this.chips(
       'Yaşam döngüsü',
@@ -779,6 +784,19 @@ export class Pregame {
       },
       'Sonlu: kazılan her ton yataktan düşer (önerilen). Uzun ömürlü: yatak 4 kat yavaş tükenir. Sonsuz: yataklar hiç bitmez (rahat oyun). Nadir kaynaklar F5’e kadar kilitli.',
     );
+    this.chips(
+      'Başlangıç haritası',
+      [
+        { id: 'region', label: 'Başlangıç bölgesi (önerilen)', on: this.mapKnowledge === 'region' },
+        { id: 'partial', label: 'Kısmen haritalanmış', on: this.mapKnowledge === 'partial' },
+        { id: 'surface', label: 'Tüm kaba yüzey', on: this.mapKnowledge === 'surface' },
+      ],
+      (id) => {
+        this.mapKnowledge = id as MapKnowledge;
+        this.refresh(false, false);
+      },
+      'Harita yalnız kaba coğrafyadır (yükselti, kara/sıvı). Kaynaklar, deniz tabanı derinliği, yeraltı, yaşam ve diğer devletler ancak keşif ve analizle bilinir. Başlangıç bölgeniz her profilde keşfedilmiş ve analiz edilmiştir.',
+    );
     this.templates();
   }
 
@@ -813,8 +831,10 @@ export class Pregame {
       row.appendChild(el('span', '', t));
       const load = button('Yükle', () => {
         try {
-          this.design = loadTemplate(this.opts.store, t);
-          this.notice = `Şablon yüklendi: ${t}`;
+          const nd = newGameDesign(loadTemplate(this.opts.store, t));
+          this.design = nd.design;
+          if (nd.changed) repairAnatomy(this.design.anatomy, this.design.habitat);
+          this.notice = nd.changed ? `Şablon yüklendi: ${t}. Yer altı artık başlangıç yaşam alanı değil: karasal yapıldı (yeraltı araştırmayla açılır).` : `Şablon yüklendi: ${t}`;
         } catch (e) {
           this.notice = `Şablon bozuk, yüklenmedi: ${short((e as Error).message)}`;
         }

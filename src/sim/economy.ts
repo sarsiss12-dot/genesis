@@ -39,6 +39,7 @@ import { generateName } from './names';
 import { nextFloat } from './rng';
 import { UNDERGROUND_BUILDINGS } from './constants';
 import type { TickEvent } from './events';
+import { buildingLock, canCrossBuild, canExcavate, canMineRare, claimSite, labOutput, LAB_TYPES, LAB_RATE, recipeLock, researchHour, techRate, type LabInput } from './research';
 import {
   BUILDING_TYPES,
   MATERIALS,
@@ -91,12 +92,17 @@ export const MATERIAL_GLYPH: Record<Material, string> = {
 };
 
 /** Locked until technology (F5): rare/strategic resources, and liquids (pumps/tanks, not mines). */
-export function lockedReason(m: Material): string | null {
-  if ((RARE_RESOURCES as readonly string[]).includes(m)) return 'teknoloji gerekir (F5 araştırma)';
+export function lockedReason(m: Material, st?: Pick<PoliticalState, 'research'>): string | null {
+  if ((RARE_RESOURCES as readonly string[]).includes(m) && !(st && canMineRare(st))) return 'araştırma gerekli: Nadir element çıkarımı';
   if (m === 'water') return 'sıvılar madenle değil pompa/tankla alınır (tank F4 sonrası)';
   return null;
 }
 export const MINABLE: readonly Resource[] = RESOURCES.filter((r) => lockedReason(r) === null);
+const MINABLE_RARE: readonly Resource[] = RESOURCES.filter((r) => r !== 'water');
+/** Resources the state's mines may extract (rare ones after research, F5.0-04). */
+export function minableFor(st: Pick<PoliticalState, 'research'>): readonly Resource[] {
+  return st.research && !canMineRare(st) ? MINABLE : st.research ? MINABLE_RARE : MINABLE;
+}
 
 /** Default target stocks: mining and production run toward these (player-adjustable per colony). */
 export const DEFAULT_TARGETS: Readonly<MaterialMap> = { silicate: 3000, iron: 1500, carbon: 600, nickel: 200, copper: 800, aluminum: 400, titanium: 200, steel: 400, wire: 200, alloy: 100, components: 100 };
@@ -142,8 +148,11 @@ export const BUILD_COST_V2: Record<BuildingType, MaterialMap> = {
   launchpad: { silicate: 200, steel: 300, components: 20 },
   ranch: { silicate: 60, steel: 10 },
   tank: { silicate: 20, steel: 30 },
+  biolab: { silicate: 60, steel: 15 },
+  techlab: { silicate: 50, steel: 25 },
+  observatory: { silicate: 60, steel: 20, wire: 5 },
 };
-export const BUILD_WORK: Record<BuildingType, number> = { farm: 4000, housing: 6000, storage: 4000, admin: 10000, pump: 5000, mine: 8000, workshop: 10000, refinery: 12000, solar: 5000, geothermal: 10000, battery: 5000, pylon: 1500, launchpad: 40000, ranch: 5000, tank: 4000 };
+export const BUILD_WORK: Record<BuildingType, number> = { farm: 4000, housing: 6000, storage: 4000, admin: 10000, pump: 5000, mine: 8000, workshop: 10000, refinery: 12000, solar: 5000, geothermal: 10000, battery: 5000, pylon: 1500, launchpad: 40000, ranch: 5000, tank: 4000, biolab: 6000, techlab: 6000, observatory: 7000 };
 export const EXCAVATE_COST_V2: MaterialMap = { silicate: 40, steel: 20 };
 export const EXCAVATE_WORK = 12000;
 /** Demolition takes this share of the build work and returns this share of the materials. */
@@ -277,6 +286,10 @@ export function siteEstimate(v: number): number {
 }
 /** Survey (sample + analysis) time of a scout at its sector. */
 export const SURVEY_TICKS = 360;
+/** Survey time of a state's scouts (geology research shortens it, F5.0-04). */
+export function surveyTicks(st: Pick<PoliticalState, 'research'>): number {
+  return Math.floor((SURVEY_TICKS * 1000) / techRate(st, 'survey'));
+}
 
 /**
  * A reliable first power source for every habitat (no closed loop): solar
@@ -357,7 +370,7 @@ function pendingIn(col: Colony, sector: number, layer: 'surface' | 'underground'
 // --------------------------------------------------------------------- power
 
 /** Power draw (kW) of consumers; generators' nominal output. */
-export const POWER_KW: Record<PowerUse, number> = { mine: 50, refinery: 150, workshop: 80, launchpad: 100 };
+export const POWER_KW: Record<PowerUse, number> = { mine: 50, refinery: 150, workshop: 80, launchpad: 100, lab: 40 };
 export const SOLAR_KW = 150;
 export const GEO_KW = 180;
 export const BATTERY_KWH = 1000;
@@ -367,7 +380,7 @@ export const LINK_REACH = 2;
 export const SERVE_REACH = 1;
 
 const NODE_TYPES: readonly BuildingType[] = ['solar', 'geothermal', 'battery', 'pylon'];
-const POWER_USES_L = ['mine', 'refinery', 'workshop', 'launchpad'] as const;
+const POWER_USES_L = ['mine', 'refinery', 'workshop', 'launchpad', 'lab'] as const;
 const count = (sec: Sector, b: BuildingType) => (sec.buildings[b] ?? 0) + (sec.undergroundBuildings[b] ?? 0);
 
 /** Geothermal / hydrothermal potential of a sector, permille (seeded; vents in liquid are richer). */
@@ -420,7 +433,12 @@ export interface GridResult {
  */
 export type GridLayer = 'surface' | 'underground';
 export const hasLayerPort = (sec: Sector) => (sec.buildings.pylon ?? 0) + (sec.undergroundBuildings.pylon ?? 0) > 0;
-const layerCount = (sec: Sector, layer: GridLayer, b: BuildingType) => ((layer === 'surface' ? sec.buildings : sec.undergroundBuildings)[b] ?? 0);
+const layerMap = (sec: Sector, layer: GridLayer) => (layer === 'surface' ? sec.buildings : sec.undergroundBuildings);
+/** Count of a building type on a layer; 'lab' counts every science building (one power group, F5.0-04). */
+const layerCount = (sec: Sector, layer: GridLayer, b: BuildingType | 'lab') => {
+  const m = layerMap(sec, layer);
+  return b === 'lab' ? (m.biolab ?? 0) + (m.techlab ?? 0) + (m.observatory ?? 0) : (m[b] ?? 0);
+};
 const isLayerNode = (sec: Sector, layer: GridLayer) => NODE_TYPES.some((b) => layerCount(sec, layer, b) > 0);
 const isLayerConsumer = (sec: Sector, layer: GridLayer) => POWER_USES_L.some((b) => layerCount(sec, layer, b) > 0);
 /** Battery charge key of a grid entity (surface: sector index; underground: 'u' + index). */
@@ -543,6 +561,8 @@ export function gridTopology(body: Body, owner: Id, col: Colony) {
  */
 export function gridHour(state: GameState, body: Body, st: PoliticalState, col: Colony, hour: number, commit: boolean, staffing = 1000): GridResult {
   const topo = gridTopology(body, st.id, col);
+  const solarRate = techRate(st, 'solar');
+  const batRate = techRate(st, 'battery');
   const components: GridComponent[] = topo.comps.map((c) => {
     let gen = 0;
     let batteries = 0;
@@ -551,23 +571,23 @@ export function gridHour(state: GameState, body: Body, st: PoliticalState, col: 
       const sec = body.sectors[e.s]!;
       const ok = 1000 - sec.damage;
       const sol = e.layer === 'surface' ? (sec.buildings.solar ?? 0) : 0;
-      if (sol) gen += Math.floor((sol * solarKw(body, sec, hour) * ok) / 1000);
+      if (sol) gen += Math.floor((Math.floor((sol * solarKw(body, sec, hour) * ok) / 1000) * solarRate) / 1000);
       const geo = layerCount(sec, e.layer, 'geothermal');
       if (geo) gen += Math.floor((geo * GEO_KW * geoPotential(state, body, sec) * ok) / 1_000_000);
       const bat = layerCount(sec, e.layer, 'battery');
       batteries += bat;
-      if (bat) charge += Math.min(col.charge[chargeKey(e.s, e.layer)] ?? 0, bat * BATTERY_KWH);
+      if (bat) charge += Math.min(col.charge[chargeKey(e.s, e.layer)] ?? 0, Math.floor((bat * BATTERY_KWH * batRate) / 1000));
     }
-    const want: Record<PowerUse, number> = { mine: 0, refinery: 0, workshop: 0, launchpad: 0 };
+    const want: Record<PowerUse, number> = { mine: 0, refinery: 0, workshop: 0, launchpad: 0, lab: 0 };
     for (const e of c.servedEnt) {
       const sec = body.sectors[e.s]!;
       // An idle facility draws nothing: draw follows the industry staffing.
       for (const u of POWER_USES_L) want[u] += Math.floor((layerCount(sec, e.layer, u) * POWER_KW[u] * staffing) / 1000);
     }
-    const demand = want.mine + want.refinery + want.workshop + want.launchpad;
+    const demand = want.mine + want.refinery + want.workshop + want.launchpad + want.lab;
     const discharge = Math.min(charge, batteries * BATTERY_KW);
     let avail = gen + discharge;
-    const satisfaction: Record<PowerUse, number> = { mine: 1000, refinery: 1000, workshop: 1000, launchpad: 1000 };
+    const satisfaction: Record<PowerUse, number> = { mine: 1000, refinery: 1000, workshop: 1000, launchpad: 1000, lab: 1000 };
     // Nothing to serve: report what the grid could give (0 only if it has no supply at all).
     if (demand === 0) for (const u of POWER_USES_L) satisfaction[u] = gen + discharge > 0 ? 1000 : 0;
     let served = 0;
@@ -579,7 +599,7 @@ export function gridHour(state: GameState, body: Body, st: PoliticalState, col: 
       avail -= give;
       served += give;
     }
-    const capacity = batteries * BATTERY_KWH;
+    const capacity = Math.floor((batteries * BATTERY_KWH * batRate) / 1000);
     let next = charge;
     if (served > gen) next = charge - (served - gen);
     else next = Math.min(capacity, charge + Math.min(gen - served, batteries * BATTERY_KW));
@@ -613,6 +633,19 @@ export function gridHour(state: GameState, body: Body, st: PoliticalState, col: 
   }
   return { components, sectorComp: topo.sectorComp, undergroundComp: topo.undergroundComp, unconnected: topo.unconnected };
 }
+const body0 = (state: GameState, col: Colony) => findBody(state, col.bodyId)!;
+/** Science buildings of a colony with their power and condition (F5.0-04). */
+export function labInput(body: Body, st: PoliticalState, col: Colony, g: GridResult, f: ColonyFlows): LabInput {
+  const labs: LabInput['labs'] = [];
+  for (const sec of body.sectors) {
+    if (sec.owner !== st.id) continue;
+    for (const layer of ['surface', 'underground'] as const) {
+      const m = layerMap(sec, layer);
+      for (const b of LAB_TYPES) if (m[b]) labs.push({ building: b, count: m[b]!, power: powerAt(g, sec.index, 'lab', layer), condition: 1000 - sec.damage });
+    }
+  }
+  return { labs, staffing: f.staffing.industry, population: f.population };
+}
 /** Count x power permille x condition of a facility type over both layers of a sector. */
 function layerPower(g: GridResult, sec: Sector, fac: 'refinery' | 'workshop'): number {
   let v = 0;
@@ -633,10 +666,10 @@ export const MINE_RATE = 20;
 /** Solid storage: base buffer + per storage building (tonnes, all materials together). */
 export const SOLID_BASE = 4000;
 export const SOLID_PER_STORAGE = 6000;
-export function storageCap(body: Body, owner: Id): number {
+export function storageCap(body: Body, owner: Id, st?: Pick<PoliticalState, 'research'>): number {
   let n = 0;
   for (const sec of body.sectors) if (sec.owner === owner) n += count(sec, 'storage');
-  return SOLID_BASE + n * SOLID_PER_STORAGE;
+  return SOLID_BASE + Math.floor((n * SOLID_PER_STORAGE * (st ? techRate(st, 'storage') : 1000)) / 1000);
 }
 
 export interface MinePlan {
@@ -672,7 +705,7 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
   const body = findBody(state, col.bodyId)!;
   const grid = gridHour(state, body, st, col, hour, commitGrid, f.staffing.industry);
   const stock = { ...col.stock };
-  const cap = storageCap(body, st.id);
+  const cap = storageCap(body, st.id, st);
   const delta: MaterialMap = {};
   const reserved: MaterialMap = {};
   for (const o of col.orders) for (const [m, v] of Object.entries(o.held) as [Material, number][]) addMat(reserved, m, v);
@@ -680,6 +713,9 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
   const staff = f.staffing.industry;
   const eff = f.efficiency;
   const mines: MinePlan[] = [];
+  const minable = minableFor(st);
+  const mineRate = techRate(st, 'mine');
+  const refineRate = techRate(st, 'refine');
   for (const sec of body.sectors) {
     if (sec.owner !== st.id) continue;
     for (const layer of ['surface', 'underground'] as const) {
@@ -696,7 +732,7 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
       let best: Resource | null = null;
       let gap = 0;
       let ratio = 0;
-      for (const r of MINABLE) {
+      for (const r of minable) {
         if ((dep[r] ?? 0) <= 0) continue;
         const t = targetOf(col, r);
         const g = t - (stock[r] ?? 0);
@@ -709,7 +745,7 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
         }
       }
       if (!best) {
-        plan.reason = MINABLE.some((r) => (dep[r] ?? 0) > 0) ? 'hedef stoklar dolu' : 'rezerv tükendi (bu katmanda kazılabilir kaynak yok)';
+        plan.reason = minable.some((r) => (dep[r] ?? 0) > 0) ? 'hedef stoklar dolu' : 'rezerv tükendi (bu katmanda kazılabilir kaynak yok)';
         continue;
       }
       const power = powerAt(grid, sec.index, 'mine', layer);
@@ -725,7 +761,7 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
         plan.reason = 'tesis ağır hasarlı';
         continue;
       }
-      const rate = Math.floor((k * MINE_RATE * staff * power * eff * (1000 - sec.damage)) / 1_000_000_000_000);
+      const rate = Math.floor((Math.floor((k * MINE_RATE * staff * power * eff * (1000 - sec.damage)) / 1_000_000_000_000) * mineRate) / 1000);
       const amt = Math.min(rate, dep[best] ?? 0, gap, Math.max(0, room));
       if (amt <= 0) {
         plan.reason = room <= 0 ? 'depo dolu' : 'verim çok düşük (işçi/enerji)';
@@ -756,7 +792,7 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
     const power = Math.floor(powerSum / k);
     // Fractional batches carry over (thousandths).
     const carry = col.craft[fac] ?? 0;
-    const milli = carry + Math.floor((k * FACILITY_RATE[fac] * staff * power * eff) / 1_000_000);
+    const milli = carry + Math.floor((Math.floor((k * FACILITY_RATE[fac] * staff * power * eff) / 1_000_000) * refineRate) / 1000);
     let n = Math.floor(milli / 1000);
     if (power === 0) plan.reason = 'enerji yok veya şebeke bağlantısı yok';
     else if (staff === 0) plan.reason = 'işçi yok (çıkarım/üretim işi)';
@@ -768,6 +804,11 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
       let gap = 0;
       for (const r of RECIPES) {
         if (r.facility !== fac) continue;
+        const lock = recipeLock(st, r.id);
+        if (lock) {
+          if ((stock[r.out] ?? 0) < targetOf(col, r.out)) why.push(`${MATERIAL_LABEL[r.out]}: ${lock}`);
+          continue;
+        }
         const t = targetOf(col, r.out);
         const g = t > 0 ? Math.floor(((t - (stock[r.out] ?? 0)) * 1000) / t) : 0;
         if (g <= 0) continue;
@@ -915,6 +956,10 @@ function effectText(state: GameState, st: PoliticalState, body: Body, sec: Secto
       return 'yönetim hizmeti (refah)';
     case 'launchpad':
       return 'gösterim rampası (fırlatma F7)';
+    case 'biolab':
+    case 'techlab':
+    case 'observatory':
+      return `${b === 'biolab' ? 'Biyolojik' : b === 'techlab' ? 'Teknik' : 'Uzaysal'} bilim ≈ +${Math.floor((LAB_RATE * techRate(st, b === 'biolab' ? 'sci_bio' : b === 'techlab' ? 'sci_tech' : 'sci_space')) / 1000)}/sa (tam kadro, ${POWER_KW.lab} kW)${b === 'observatory' ? '; gök taraması ile gövde tespiti' : ''}`;
   }
 }
 
@@ -955,7 +1000,7 @@ export function buildPreview(state: GameState, stId: Id, bodyId: Id, sector: num
     out.slots = [used, sec.excavatedSlots];
     if (used >= sec.excavatedSlots) return fail(`boş kazı yuvası yok (${used}/${sec.excavatedSlots}); önce kazı emri verin`);
   } else {
-    if (!canBuildIn(d, body, sec)) return fail(`sektör ${sector}: türünüzün yaşam alanı dışında (${isOcean(body, sec) ? 'sıvı' : 'kara'})`);
+    if (!canBuildIn(d, body, sec) && !(body.surfaceKind === 'rocky' && canCrossBuild(st, isOcean(body, sec) ? 'liquid' : 'land'))) return fail(`sektör ${sector}: türünüzün yaşam alanı dışında (${isOcean(body, sec) ? 'sıvı; araştırma: Sucul yaşam desteği' : 'kara; araştırma: Kara yaşam desteği'})`);
     const used = usedSlots(sec.buildings) + pendingIn(col, sector, 'surface');
     const cap = sectorCapacity(body, sec);
     out.slots = [used, cap];
@@ -963,6 +1008,8 @@ export function buildPreview(state: GameState, stId: Id, bodyId: Id, sector: num
     if (building === 'solar' && !(body.climate && body.climate.fluxPermille > 0)) return fail('yıldız ışığı yok: güneş toplayıcı çalışmaz');
   }
   if (building === 'launchpad') return fail('fırlatma rampası gerçek altyapı değil (F7); tür kipinde kurulamaz');
+  const lock = buildingLock(st, building);
+  if (lock) return fail(lock);
   if (building === 'ranch' && !canRanch(d)) return fail('kapalı yetiştirme yalnız etçil/hepçil türler için (otçul ve ototroflar tarla/bahçe kullanır)');
   if (!has(col.stock, cost)) return fail(`malzeme yetersiz: ${missing(col.stock, cost)}`);
   out.ok = true;
@@ -982,6 +1029,7 @@ export function excavatePreview(state: GameState, stId: Id, bodyId: Id, sector: 
   const pending = col ? col.orders.filter((o) => o.kind === 'excavate' && o.sector === sector).length : 0;
   const out: Preview = { ok: false, reason: null, cost, work: EXCAVATE_WORK, hours, crew, powerKw: 0, slots: [sec.excavatedSlots + pending, maxSlots], effect: 'yeraltı yuvası +1 (konut/sanayi/jeotermal/batarya/depo)' };
   if (!col) return ((out.reason = 'bu gövdede koloniniz yok'), out);
+  if (!canExcavate(st)) return ((out.reason = 'araştırma gerekli: Yeraltı mühendisliği'), out);
   if (sec.excavatedSlots + pending >= maxSlots) return ((out.reason = `bu sektörde en fazla ${maxSlots} yuva açılabilir`), out);
   if (!has(col.stock, cost)) return ((out.reason = `malzeme yetersiz: ${missing(col.stock, cost)}`), out);
   out.ok = true;
@@ -1233,10 +1281,14 @@ function progressOrders(state: GameState, st: PoliticalState, col: Colony, f: Co
   const body = findBody(state, col.bodyId)!;
   const active = col.orders.filter((o) => !o.paused).slice(0, f.orderCap);
   if (!active.length) return;
-  const per = Math.floor((Math.floor(f.buildCrew / active.length) * f.efficiency) / 1000);
+  const base = Math.floor((Math.floor(f.buildCrew / active.length) * f.efficiency) / 1000);
+  const landRate = techRate(st, 'buildLand');
+  const liquidRate = techRate(st, 'buildLiquid');
   const done: WorkOrder[] = [];
   for (const o of active) {
-    if (per <= 0) break;
+    if (base <= 0) break;
+    // F5.0-04: construction techniques of the order's medium speed it up.
+    const per = Math.floor((base * (isOcean(body, body.sectors[o.sector]!) ? liquidRate : landRate)) / 1000);
     const step = Math.min(per, o.work - o.done);
     // Materials follow progress; what is missing (after damage) is taken from stock, else the order waits.
     const need: MaterialMap = {};
@@ -1284,7 +1336,7 @@ export function damageOrders(state: GameState, body: Body, sector: number, sever
 }
 
 /** Complete scout surveys that have reached their time (analysis of the unit's sector). */
-function finishSurveys(state: GameState, hour: number): void {
+function finishSurveys(state: GameState, hour: number, events: TickEvent[]): void {
   for (const u of state.units) {
     if (u.surveyEnd < 0 || u.surveyEnd > hour) continue;
     const st = state.states.find((s) => s.id === u.owner);
@@ -1292,7 +1344,10 @@ function finishSurveys(state: GameState, hour: number): void {
     u.surveyEnd = -1;
     if (!st || !body) continue;
     const n = body.sectors.length;
-    assay(st, body.id, Math.min(n - 1, Math.floor(u.angle * n)));
+    const sector = Math.min(n - 1, Math.floor(u.angle * n));
+    assay(st, body.id, sector);
+    // F5.0-04: one-time sample/anomaly reward (a sector pays once per state).
+    claimSite(st, geoSeed(state), body, sector, events);
   }
 }
 
@@ -1302,7 +1357,7 @@ function finishSurveys(state: GameState, hour: number): void {
  * daily zone budget reset.
  */
 export function updateEconomy(state: GameState, hour: number, events: TickEvent[]): void {
-  finishSurveys(state, hour);
+  finishSurveys(state, hour, events);
   for (const st of state.states) {
     if (!st.life) continue;
     for (const col of st.life.colonies) {
@@ -1310,6 +1365,7 @@ export function updateEconomy(state: GameState, hour: number, events: TickEvent[
       progressOrders(state, st, col, f, events);
       const plan = planHour(state, st, col, f, hour, true);
       applyPlan(state, st, col, f, plan);
+      researchHour(st, labOutput(st, labInput(body0(state, col), st, col, plan.grid, f)), events);
       powerAlert(st, col, plan.grid, events, state.tick);
       if (hour % ZONE_PERIOD_TICKS === 0 && col.zones.length) zoneAutomation(state, st, col, f, events);
       if (hour % 1440 === 0) for (const z of col.zones) z.spent = 0;

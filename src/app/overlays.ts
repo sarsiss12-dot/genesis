@@ -3,10 +3,10 @@
  * hour by the game and drawn by the renderer; only the viewer's own data and
  * sectors it knows are used (no foreign or unexplored information).
  */
+import { depositKnowledge, RESOURCE_SYMBOL, UNKNOWN_SYMBOL } from '../sim/knowledge';
 import { colonyFlows } from '../sim/life';
-import { isAssayed, MATERIAL_GLYPH, MATERIAL_LABEL, planHour, rangeSectors, siteEstimate, ZONE_LABEL } from '../sim/economy';
+import { MATERIAL_LABEL, planHour, rangeSectors, ZONE_LABEL } from '../sim/economy';
 import { RESOURCES, type GameState, type Id, type Resource, type ZoneKind } from '../sim/types';
-import { isKnown } from '../sim/explore';
 
 export interface OverlayFlags {
   zones: boolean;
@@ -43,10 +43,11 @@ export interface OverlayZone {
 }
 export interface OverlaySurvey {
   sector: number;
-  material: Resource;
+  /** null: a signal whose mineral type is not analysed yet ('?'). */
+  material: Resource | null;
   glyph: string;
-  /** Exact value after an assay, otherwise an order-of-magnitude estimate. */
-  amount: number;
+  /** Measured value, an analysed estimate (~), or null before analysis. */
+  amount: number | null;
   exact: boolean;
 }
 export interface OverlayData {
@@ -77,19 +78,17 @@ export function buildOverlay(state: GameState, viewer: Id, bodyId: Id, flags: Ov
   }
   if (flags.survey && body.surfaceKind === 'rocky') {
     for (const sec of body.sectors) {
-      // Strict: a body outside the knowledge map shows nothing (no deposit leak).
-      if (st.known && !isKnown(st, bodyId, sec.index)) continue;
-      // Largest known surface deposit (the one a mine would reach first).
-      let best: Resource | null = null;
-      let v = 0;
-      for (const r of RESOURCES)
-        if ((sec.surface[r] ?? 0) > v) {
-          best = r;
-          v = sec.surface[r]!;
-        }
-      if (!best) continue;
-      const exact = isAssayed(st, bodyId, sec.index);
-      out.survey.push({ sector: sec.index, material: best, glyph: MATERIAL_GLYPH[best], amount: exact ? v : siteEstimate(v), exact });
+      // F5.0-02: one knowledge contract. Unknown sectors show nothing; seen but unsampled ones only
+      // an anonymous '?' signal; analysed ones the official symbol of the largest deposit (estimate).
+      const k = depositKnowledge(state, viewer, body, sec, 'surface');
+      if (k.level === 'unknown') continue;
+      if (k.level === 'detected') {
+        if (k.signal > 0) out.survey.push({ sector: sec.index, material: null, glyph: UNKNOWN_SYMBOL.repeat(k.signal), amount: null, exact: false });
+        continue;
+      }
+      const top = k.items[0];
+      if (!top) continue;
+      out.survey.push({ sector: sec.index, material: top.resource, glyph: RESOURCE_SYMBOL[top.resource], amount: top.amount, exact: top.exact });
     }
   }
   return out;
@@ -100,6 +99,6 @@ export function overlayLegend(flags: OverlayFlags): string[] {
   const l: string[] = [];
   if (flags.zones) l.push(`Bölgeler: ${Object.entries(ZONE_STYLE).map(([k, v]) => `${v.mark}=${ZONE_LABEL[k as ZoneKind]}`).join(' · ')}`);
   if (flags.grid) l.push(`Şebeke: ${Object.values(GRID_STYLE).map((v) => v.label).join(' · ')} (kesikli çizgi = sorun)`);
-  if (flags.survey) l.push(`Kaynak: yalnız keşfedilmiş sektörler; ≈ değer = tahmin (analiz yok). ${RESOURCES.slice(0, 6).map((r) => `${MATERIAL_GLYPH[r]} ${MATERIAL_LABEL[r]}`).join(' · ')}`);
+  if (flags.survey) l.push(`Kaynak: yalnız keşfedilmiş sektörler; ? = analiz edilmemiş belirti (? zayıf … ??? güçlü), ≈ = analiz tahmini, sembol = en büyük yatak. ${RESOURCES.slice(0, 8).map((r) => `${RESOURCE_SYMBOL[r]} ${MATERIAL_LABEL[r]}`).join(' · ')}`);
   return l;
 }

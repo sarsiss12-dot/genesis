@@ -9,6 +9,7 @@ import { sectorCenter, sectorOf } from './coords';
 import { blockedReason, blockedText, designOf } from './speciesRules';
 import { speciesEffects } from './species';
 import { findBody } from './orbit';
+import { sightBonus } from './research';
 import type { Body, GameState, Id, PoliticalState, Unit } from './types';
 
 export function isKnown(st: Pick<PoliticalState, 'known'>, bodyId: Id, sector: number): boolean {
@@ -38,13 +39,16 @@ export function markKnown(st: PoliticalState, bodyId: Id, sectors: readonly numb
 }
 
 /** Sectors seen on each side of a unit: 1, or 2 with high perception. */
-export function sightSectors(state: GameState, owner: Id): number {
-  return speciesEffects(designOf(state, owner)).perception >= 1150 ? 2 : 1;
+export function sightSectors(state: GameState, owner: Id, medium?: 'land' | 'liquid'): number {
+  const base = speciesEffects(designOf(state, owner)).perception >= 1150 ? 2 : 1;
+  // F5.0-04: optics (land) / sonar (liquid) research adds one sector in that medium.
+  const st = medium ? state.states.find((s) => s.id === owner) : undefined;
+  return base + (st && medium ? sightBonus(st, medium) : 0);
 }
 
 export function revealAround(state: GameState, st: PoliticalState, body: Body, sector: number): void {
   const n = body.sectors.length;
-  const r = sightSectors(state, st.id);
+  const r = sightSectors(state, st.id, body.sectors[sector] && body.sectors[sector]!.elevationM < body.seaLevelM ? 'liquid' : 'land');
   const out: number[] = [];
   for (let k = -r; k <= r; k++) out.push((sector + k + n) % n);
   markKnown(st, body.id, out);

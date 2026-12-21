@@ -29,6 +29,9 @@ export const FUNC_HEIGHT: Record<BuildingType, number> = {
   launchpad: 1.2,
   ranch: 0.45,
   tank: 0.7,
+  biolab: 0.8,
+  techlab: 0.85,
+  observatory: 1.15,
 };
 
 /** Stroke tint per style (the fill stays the function colour). */

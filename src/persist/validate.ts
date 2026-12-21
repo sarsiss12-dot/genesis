@@ -1,5 +1,6 @@
 /** Structural validation of a loaded GameState (untrusted save data). */
-import { RESOURCES, BUILDING_TYPES, LAYERS, JOBS, HARVEST_MODES, LABOR_MODES, MATERIALS, POWER_USES, ZONE_KINDS, ZONE_AUTO, ARCH_STYLES, type GameState } from '../sim/types';
+import { FOCI, RESEARCH_PARALLEL, RESEARCH_QUEUE_MAX, TECH } from '../sim/research';
+import { SCIENCE_POOLS, RESOURCES, BUILDING_TYPES, LAYERS, JOBS, HARVEST_MODES, LABOR_MODES, MATERIALS, POWER_USES, ZONE_KINDS, ZONE_AUTO, ARCH_STYLES, type GameState } from '../sim/types';
 import { validateConfig } from '../sim/worldgen';
 import { MAX_UNDERGROUND_SLOTS, UNDERGROUND_BUILDINGS } from '../sim/constants';
 import { BIOCHEMS, SOLVENTS, validateSpecies } from '../sim/species';
@@ -11,7 +12,7 @@ export function validateState(s: unknown): string[] {
   const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   if (!isObj(s)) return ['state is not an object'];
   const st = s as unknown as GameState;
-  if (st.schema !== 8) e.push(`unsupported state schema ${String(st.schema)}`);
+  if (st.schema !== 9) e.push(`unsupported state schema ${String(st.schema)}`);
   if (!isObj(st.config)) e.push('config missing');
   else e.push(...validateConfig(st.config).map((x) => `config: ${x}`));
   if (!isInt(st.tick)) e.push('tick must be a non-negative integer');
@@ -103,9 +104,12 @@ export function validateState(s: unknown): string[] {
   for (const x of st.states) {
     matOk(x.stock, `state ${x.id} stock`, e);
     if (x.life !== null) validateLife(x.life, `state ${x.id}`, (bodyId) => st.bodies.find((b) => b.id === bodyId), e, st.nextId);
-    for (const key of ['known', 'assayed'] as const) {
+    for (const key of ['known', 'assayed', 'mapped'] as const) {
       const m = x[key];
-      if (m === null) continue;
+      if (m === null || m === undefined) {
+        if (m === undefined && key !== 'mapped') e.push(`state ${x.id}: ${key} missing`);
+        continue;
+      }
       if (!isObj(m)) e.push(`state ${x.id}: ${key} must be an object or null`);
       else
         for (const [k, list] of Object.entries(m)) {
@@ -114,6 +118,8 @@ export function validateState(s: unknown): string[] {
         }
     }
     if ((x.life === null) !== (x.assayed === null)) e.push(`state ${x.id}: assayed must exist exactly in species worlds`);
+    if ((x.life === null) !== (x.research === null)) e.push(`state ${x.id}: research must exist exactly in species worlds`);
+    if (x.research) validateResearch(x.research, `state ${x.id} research`, st.bodies, e);
   }
   for (const u of st.units) {
     if (!stateIds.has(u.owner)) e.push(`unit ${u.id}: unknown owner`);
@@ -250,4 +256,44 @@ function validateLife(life: unknown, where: string, body: (id: number) => { sect
         if (!HARVEST_MODES.includes(v as never) || v === 'sustainable') e.push(`${w}: bad harvest mode ${String(v)}`);
       }
   }
+}
+
+/** F5.0-04 research state: known ids, sorted unique lists, non-negative integer points, consistent projects. */
+function validateResearch(r: unknown, w: string, bodies: readonly { id: number; sectors: unknown[] }[], e: string[]): void {
+  if (!isObjV(r)) {
+    e.push(`${w}: must be an object`);
+    return;
+  }
+  const pts = (p: unknown, name: string) => {
+    if (!isObjV(p) || Object.keys(p).length !== SCIENCE_POOLS.length || !SCIENCE_POOLS.every((k) => isIntV(p[k]))) e.push(`${w}: bad ${name} points`);
+  };
+  pts(r.pool, 'pool');
+  pts(r.produced, 'produced');
+  const ids = (v: unknown, name: string): string[] => {
+    if (!Array.isArray(v) || !v.every((x) => typeof x === 'string' && TECH.has(x))) {
+      e.push(`${w}: ${name} must list known technology ids`);
+      return [];
+    }
+    return v as string[];
+  };
+  const done = ids(r.done, 'done');
+  if (!done.every((x, i) => i === 0 || x > done[i - 1]!)) e.push(`${w}: done must be sorted and unique`);
+  const queue = ids(r.queue, 'queue');
+  if (!FOCI.includes(r.focus as never)) e.push(`${w}: bad focus`);
+  if (!Array.isArray(r.projects) || r.projects.length > RESEARCH_PARALLEL) e.push(`${w}: projects must be an array of at most ${RESEARCH_PARALLEL}`);
+  else
+    for (const p of r.projects as unknown[]) {
+      if (!isObjV(p) || typeof p.tech !== 'string' || !TECH.has(p.tech) || typeof p.paused !== 'boolean') {
+        e.push(`${w}: bad project`);
+        continue;
+      }
+      pts(p.paid, `project ${p.tech} paid`);
+      const t = TECH.get(p.tech)!;
+      if (done.includes(t.id) || t.future) e.push(`${w}: project ${t.id} is done or not researchable`);
+      if (isObjV(p.paid) && SCIENCE_POOLS.some((k) => (p.paid as Record<string, number>)[k]! > (t.cost[k] ?? 0))) e.push(`${w}: project ${t.id} paid more than its cost`);
+    }
+  const active = Array.isArray(r.projects) ? (r.projects as { tech?: unknown }[]).map((p) => p.tech) : [];
+  if (new Set([...done, ...queue, ...active]).size !== done.length + queue.length + active.length) e.push(`${w}: a technology is listed twice`);
+  if (queue.length > RESEARCH_QUEUE_MAX) e.push(`${w}: queue too long`);
+  if (!Array.isArray(r.claimed) || !r.claimed.every((k, i) => typeof k === 'string' && /^\d+:\d+$/.test(k) && bodies.some((b) => String(b.id) === k.split(':')[0] && Number(k.split(':')[1]) < b.sectors.length) && (i === 0 || k > (r.claimed as string[])[i - 1]!))) e.push(`${w}: bad claimed list`);
 }

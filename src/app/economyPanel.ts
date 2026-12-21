@@ -53,7 +53,7 @@ const TABS: readonly [EconomyTab, string][] = [
   ['grid', 'Enerji'],
   ['zones', 'Bölge'],
 ];
-export const POWER_LABEL: Record<PowerUse, string> = { mine: 'Maden', refinery: 'Rafineri', workshop: 'Atölye', launchpad: 'Rampa' };
+export const POWER_LABEL: Record<PowerUse, string> = { mine: 'Maden', refinery: 'Rafineri', workshop: 'Atölye', launchpad: 'Rampa', lab: 'Araştırma' };
 const AUTO_LABEL: Record<ZoneAuto, string> = { manual: 'Elle', semi: 'Öneri', full: 'Otomatik' };
 const ORDER_LABEL = { build: 'İnşa', excavate: 'Kazı', demolish: 'Yıkım' } as const;
 const TARGET_STEP = 100;

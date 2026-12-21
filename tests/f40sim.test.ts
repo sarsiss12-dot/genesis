@@ -1,6 +1,7 @@
 // F4.0 (sim side). F4.0-01: life clock at real hour/day boundaries, controller
 // authority (KI-0026), compatible random homeworld (KI-0030), small aquatic
 // colony under AI management (KI-0029), real v6 save fixtures.
+import { depositKnowledge } from '../src/sim/knowledge';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { DEFAULT_SPECIES, type SpeciesDesign } from '../src/sim/species';
@@ -402,7 +403,10 @@ describe('deposits, survey and mining (F4.0-03)', () => {
     expect(p.mines.every((m) => m.amount === 0 && /analiz/.test(m.reason ?? ''))).toBe(true);
     const view = projectState(s.state, st.id);
     const vs = view.bodies.find((b) => b.id === s.state.homeBodyId)!.sectors[cap.index]!;
-    for (const v of Object.values(vs.surface!)) expect(v).toBe(siteEstimate(v as number));
+    // F5.0-02 (changed requirement): an unanalysed deposit is unknown in the projection (no types, no
+    // order of magnitude); the player sees only an anonymous signal through the knowledge contract.
+    expect(vs.surface).toBeNull();
+    expect(depositKnowledge(s.state, st.id, { id: s.state.homeBodyId }, cap).level).toBe('detected');
     expect(siteEstimate(3456)).toBe(1000);
   });
 

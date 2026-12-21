@@ -31,7 +31,7 @@ export type MaterialMap = Partial<Record<Material, number>>;
  * 'storage', 'admin' and 'pump' (life-liquid extraction) since F2.1-06;
  * 'refinery' and the grid ('solar', 'geothermal', 'battery', 'pylon') since F4.0.
  */
-export const BUILDING_TYPES = ['farm', 'housing', 'workshop', 'mine', 'launchpad', 'storage', 'admin', 'pump', 'refinery', 'solar', 'geothermal', 'battery', 'pylon', 'ranch', 'tank'] as const;
+export const BUILDING_TYPES = ['farm', 'housing', 'workshop', 'mine', 'launchpad', 'storage', 'admin', 'pump', 'refinery', 'solar', 'geothermal', 'battery', 'pylon', 'ranch', 'tank', 'biolab', 'techlab', 'observatory'] as const;
 export type BuildingType = (typeof BUILDING_TYPES)[number];
 export type BuildingMap = Partial<Record<BuildingType, number>>;
 
@@ -140,6 +140,17 @@ export interface PoliticalState {
    */
   assayed: KnownMap | null;
   /**
+   * Science (F5.0-04): point pools, finished technologies, active projects
+   * and queue. null = no research system (classic worlds; everything allowed).
+   */
+  research: ResearchState | null;
+  /**
+   * F5.0-02: coarsely mapped sectors per body (geography only, from the start
+   * map profile); absent = none. Exploration (`known`) is still needed for
+   * contents.
+   */
+  mapped?: KnownMap;
+  /**
    * Who commands the state (F4.0-01, KI-0026): a human client or the AI. The
    * host changes it (setController); a species designed for an AI may be
    * played by a human and vice versa. Independent of the species' origin.
@@ -148,6 +159,34 @@ export interface PoliticalState {
 }
 
 export type Controller = 'human' | 'ai';
+
+/** The three shared science pools (F5.0-04). Integer points. */
+export const SCIENCE_POOLS = ['bio', 'tech', 'space'] as const;
+export type SciencePool = (typeof SCIENCE_POOLS)[number];
+export type SciencePoints = Record<SciencePool, number>;
+export interface ResearchProject {
+  tech: string;
+  /** Points already invested (reserved) per pool; refunded in full on cancel. */
+  paid: SciencePoints;
+  paused: boolean;
+}
+export interface ResearchState {
+  /** Unspent points per pool. */
+  pool: SciencePoints;
+  /** Finished technology ids, sorted. */
+  done: string[];
+  /** Active projects (at most RESEARCH_PARALLEL), in start order. */
+  projects: ResearchProject[];
+  /** Waiting technology ids, started in order when a slot frees. */
+  queue: string[];
+  /** Site anomaly / sample rewards already claimed, as "body:sector" keys, sorted (one-time). */
+  claimed: string[];
+  /** AI priority profile (also a hint for the player's suggestion). */
+  focus: ResearchFocus;
+  /** Lifetime points produced per pool (statistics, UI rates). */
+  produced: SciencePoints;
+}
+export type ResearchFocus = 'planet' | 'space' | 'life';
 
 /** Labour categories (F3.0-02). Research is a future slot (F5); no science points exist. */
 export const JOBS = ['food', 'industry', 'build', 'service'] as const;
@@ -225,7 +264,7 @@ export interface Colony {
 }
 
 /** Power-consuming building groups (F4.0-05); basic life buildings use no grid power. */
-export const POWER_USES = ['mine', 'refinery', 'workshop', 'launchpad'] as const;
+export const POWER_USES = ['mine', 'refinery', 'workshop', 'launchpad', 'lab'] as const;
 export type PowerUse = (typeof POWER_USES)[number];
 
 export type OrderKind = 'build' | 'excavate' | 'demolish';
@@ -417,13 +456,22 @@ export interface WorldConfig {
   depletion?: Depletion;
   /** F4.0-08: the player's architectural style (absent = derived from the species). */
   architecture?: ArchStyle;
+  /**
+   * F5.0-02: what the player's map of the homeworld shows at the start
+   * (absent = 'region'): the start region only, a partly mapped belt, or the
+   * whole coarse surface. A map is geography (relief, land/liquid) only:
+   * never deposits, seabed depth, underground, life or other states.
+   */
+  mapKnowledge?: MapKnowledge;
 }
+export type MapKnowledge = 'region' | 'partial' | 'surface';
+export const MAP_KNOWLEDGE: readonly MapKnowledge[] = ['region', 'partial', 'surface'];
 /** finite: reserves deplete 1:1; long: 1/4 of what is mined; infinite: never (stated in the pregame). */
 export type Depletion = 'finite' | 'long' | 'infinite';
 
 export interface GameState {
   /** 2 since F1.0 (underground slots), 6 since F3.0 (colonies, fauna, soil), 7 since F4.0 (local economy); older saves are migrated. */
-  schema: 8;
+  schema: 9;
   config: WorldConfig;
   tick: number;
   /**

@@ -5,12 +5,13 @@
  */
 import { blockedReason, blockedText, buildCost, canBuildIn, designOf, excavateCost } from './speciesRules';
 import { CLASSIC_BUILDINGS, EXCAVATE_MAX_DAMAGE, maxUndergroundSlots, UNDERGROUND_BUILDINGS } from './constants';
-import { buildPreview, cancelOrder, canonicalMats, demolishPreview, excavatePreview, lockedReason, placeOrder, rangeSectors, SURVEY_TICKS, MAX_TEMPLATES, templatePreview, zoneName, zoneOverlaps, BUILD_WORK, DEMOLISH_WORK_PERMILLE } from './economy';
+import { applyResearch, FOCI, RESEARCH_OPS, researchBlock, type ResearchOp } from './research';
+import { buildPreview, surveyTicks, cancelOrder, canonicalMats, demolishPreview, excavatePreview, lockedReason, placeOrder, rangeSectors, MAX_TEMPLATES, templatePreview, zoneName, zoneOverlaps, BUILD_WORK, DEMOLISH_WORK_PERMILLE } from './economy';
 import { isOcean, sectorOf } from './coords';
 import { wrapTurns } from './dmath';
 import { findBody } from './orbit';
 import { nearestUnknown, retargetExplorer } from './explore';
-import { BUILDING_TYPES, HARVEST_MODES, JOBS, LABOR_MODES, MATERIALS, POWER_USES, RESOURCES, ZONE_AUTO, ZONE_KINDS, type BuildingMap, type BuildingType, type Controller, type GameState, type Material, type PowerUse, type ZoneAuto, type ZoneKind, type HarvestMode, type Id, type Job, type JobMap, type LaborMode, type Resource, type ResourceMap } from './types';
+import { BUILDING_TYPES, HARVEST_MODES, JOBS, LABOR_MODES, MATERIALS, POWER_USES, RESOURCES, ZONE_AUTO, ZONE_KINDS, type BuildingMap, type BuildingType, type Controller, type GameState, type Material, type PowerUse, type ZoneAuto, type ZoneKind, type HarvestMode, type ResearchFocus, type Id, type Job, type JobMap, type LaborMode, type Resource, type ResourceMap } from './types';
 import { colonyFlows, colonyOf } from './life';
 import { FLUID_SPEC, type Fluid } from './fluids';
 import { floraCap } from './biosphere';
@@ -49,6 +50,8 @@ export type Command =
   /** F4.0-05: power priority of the colony's industrial consumers. */
   | { type: 'setPowerOrder'; bodyId: Id; order: PowerUse[] }
   /** F4.0-07: create, change or remove a zone. */
+  /** F5.0-04: research projects (start/queue/cancel/pause/resume a technology) and the priority profile. */
+  | { type: 'research'; op: ResearchOp; tech?: string; focus?: ResearchFocus }
   | { type: 'zone'; bodyId: Id; op: 'add' | 'set' | 'remove'; zoneId?: Id; from?: number; to?: number; layer?: 'surface' | 'underground'; kind?: ZoneKind; auto?: ZoneAuto; budget?: number; name?: string; plan?: BuildingMap };
 
 export interface Envelope {
@@ -166,6 +169,10 @@ export function validateShape(env: unknown): Validation {
       return ok;
     case 'survey':
       if (!isSafeInt(c.unitId)) return fail('survey.unitId must be an integer');
+      return ok;
+    case 'research':
+      if (!RESEARCH_OPS.includes(c.op as ResearchOp)) return fail(`research.op must be one of ${RESEARCH_OPS.join(', ')}`);
+      if (c.op === 'focus' ? !FOCI.includes(c.focus as ResearchFocus) : typeof c.tech !== 'string' || c.tech.length > 32) return fail(c.op === 'focus' ? `research.focus must be one of ${FOCI.join(', ')}` : 'research.tech must be a technology id');
       return ok;
     case 'setTarget':
       if (!isSafeInt(c.bodyId)) return fail('setTarget.bodyId must be an integer');
@@ -392,12 +399,17 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       if (u.surveyEnd >= 0) return fail('analiz zaten sürüyor');
       return ok;
     }
+    case 'research': {
+      if (issuer === 'host') return fail('research must be issued by a state');
+      const why = researchBlock(state.states.find((s) => s.id === issuer)!, cmd.op, cmd.tech, cmd.focus);
+      return why ? fail(why) : ok;
+    }
     case 'setTarget':
     case 'setPowerOrder': {
       if (issuer === 'host') return fail(`${cmd.type} must be issued by a state`);
       const st = state.states.find((s) => s.id === issuer)!;
       if (!colonyOf(st, cmd.bodyId)) return fail(`state ${issuer} has no colony on body ${cmd.bodyId}`);
-      if (cmd.type === 'setTarget' && cmd.amount !== null && lockedReason(cmd.material) && cmd.amount > 0) return fail(`${cmd.material}: ${lockedReason(cmd.material)}`);
+      if (cmd.type === 'setTarget' && cmd.amount !== null && lockedReason(cmd.material, st) && cmd.amount > 0) return fail(`${cmd.material}: ${lockedReason(cmd.material, st)}`);
       return ok;
     }
     case 'zone': {
@@ -489,6 +501,9 @@ export function applyCommand(state: GameState, env: Envelope): void {
       addRes(st.stock, cmd.resource, cmd.amount);
       return;
     }
+    case 'research':
+      applyResearch(state.states.find((s) => s.id === issuer)!, cmd.op, cmd.tech, cmd.focus);
+      return;
     case 'setLabor': {
       const col = colonyOf(state.states.find((s) => s.id === issuer)!, cmd.bodyId)!;
       col.labor.mode = cmd.mode;
@@ -563,7 +578,7 @@ export function applyCommand(state: GameState, env: Envelope): void {
     }
     case 'survey': {
       const u = state.units.find((x) => x.id === cmd.unitId)!;
-      u.surveyEnd = state.tick + SURVEY_TICKS;
+      u.surveyEnd = state.tick + surveyTicks(state.states.find((x) => x.id === u.owner)!);
       u.explore = false;
       return;
     }

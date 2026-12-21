@@ -43,6 +43,13 @@ export function stripNewerFields(state: unknown, toSchema: number): Record<strin
     }
     for (const u of s.units) delete u.explore;
   }
+  if (toSchema < 9) {
+    for (const x of s.states) {
+      delete x.research;
+      const life = x.life as { colonies: { powerOrder: string[] }[] } | null | undefined;
+      for (const c of life?.colonies ?? []) c.powerOrder = c.powerOrder.filter((u) => u !== 'lab');
+    }
+  }
   if (toSchema < 7) {
     delete s.lifeNext;
     for (const x of s.states) {

@@ -27,6 +27,17 @@ export type Diet = (typeof DIETS)[number];
 export const HABITATS = ['terrestrial', 'aquatic', 'amphibious', 'subterranean'] as const;
 export type Habitat = (typeof HABITATS)[number];
 /**
+ * F5.0-02: habitats offered for a new game. 'subterranean' stays valid for old
+ * saves and templates (legacy) but is no longer a starting habitat: underground
+ * living is reached by research (Yeraltı mühendisliği) for every species.
+ */
+export const NEW_GAME_HABITATS = ['terrestrial', 'aquatic', 'amphibious'] as const satisfies readonly Habitat[];
+/** A design ready for a new game: a legacy subterranean habitat becomes terrestrial (stated to the player). */
+export function newGameDesign(d: SpeciesDesign): { design: SpeciesDesign; changed: boolean } {
+  if (d.habitat !== 'subterranean') return { design: d, changed: false };
+  return { design: { ...d, habitat: 'terrestrial', metabolism: d.metabolism }, changed: true };
+}
+/**
  * Life-cycle profile (F3.0-03): how fast the species reproduces and how much
  * of the population can work. Real effects in the life economy (growth rate,
  * working share, shortage stress); see LIFECYCLE_CHOICES.

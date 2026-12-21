@@ -11,14 +11,15 @@ import { initialFlora } from '../sim/biosphere';
 import { initialFauna } from '../sim/ecology';
 import { CAP_DAYS_PER_STORAGE, colonyFlows, newColony, newEconomy, LIFE_PERIOD_TICKS } from '../sim/life';
 import { PROFILE_PERMILLE, TANK_T, tankProfile, type Fluid } from '../sim/fluids';
-import { applyGeology, assay, distributeLegacyStock, grantStarterGrid, guaranteeStarter } from '../sim/economy';
+import { applyGeology, assay, distributeLegacyStock, grantStarterGrid, guaranteeStarter, hasLayerPort } from '../sim/economy';
+import { closePrereqs, defaultFocus, newResearch, starterTechs } from '../sim/research';
 import { aiStyle, defaultStyle } from '../sim/architecture';
 import { targetTempK } from '../sim/environment';
 import { assignClimates, fittedGreenhouse } from '../sim/worldgen';
 import type { Body, Colony, PoliticalState } from '../sim/types';
 
 export const SAVE_FORMAT = 'genesis-save';
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
@@ -202,6 +203,43 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
         const tanks = Math.ceil((use * 24 * CAP_DAYS_PER_STORAGE * storages) / perTank);
         if (tanks > 0) main.buildings.tank = (main.buildings.tank ?? 0) + tanks;
       }
+    }
+    return save;
+  },
+  /**
+   * v8 -> v9 (F5.0): states get the research system (species worlds only).
+   * Starting knowledge is the species' new-game set plus a legacy grant for
+   * every gated thing the colony already has (built solar/geothermal plants,
+   * excavated underground slots), with their prerequisites: nothing that ran
+   * before stops. The alloy recipe and rare mining are not granted (they were
+   * never gated content an F4.1 colony depended on; refineries keep making
+   * steel/wire). Colonies' power order gets the new 'lab' group last, and an
+   * underground power building without a vertical port gets a compatibility
+   * pylon in its sector (KI-0040 port rule, DEC-0051).
+   */
+  8: (save) => {
+    const state = save.state as unknown as GameState;
+    (state as { schema: number }).schema = 9;
+    for (const x of state.states) {
+      x.research = null;
+      if (!x.life) continue;
+      const grants = new Set<string>();
+      let sunny = false;
+      for (const col of x.life.colonies) {
+        if (!col.powerOrder.includes('lab')) col.powerOrder.push('lab');
+        const body = state.bodies.find((b) => b.id === col.bodyId)!;
+        for (const sec of body.sectors) {
+          if (sec.owner !== x.id) continue;
+          if (sec.buildings.solar) sunny = true;
+          if (sec.buildings.geothermal || sec.undergroundBuildings.geothermal) grants.add('B_GEOTHERMAL');
+          if (sec.excavatedSlots > 0) grants.add('B_UNDERGROUND');
+          const ub = sec.undergroundBuildings;
+          const powered = ['geothermal', 'battery', 'mine', 'refinery', 'workshop'].some((b) => (ub as Record<string, number>)[b]);
+          if (powered && !hasLayerPort(sec)) sec.buildings.pylon = (sec.buildings.pylon ?? 0) + 1;
+        }
+      }
+      const done = new Set([...starterTechs(state, x, sunny), ...grants]);
+      x.research = newResearch(closePrereqs(done), defaultFocus(state, x));
     }
     return save;
   },

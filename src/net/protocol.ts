@@ -14,13 +14,16 @@ import type { Body, GameState, Id, PoliticalState, Sector, SpeciesRecord } from 
  * exploration); sectors carry `known` and unexplored sectors are fogged.
  * 6 since F3.0: schema-6 state (colony ledger, labour/harvest commands,
  * sector fauna and soil, fogged like flora).
+ * 9 since F5.0: schema-9 state (research; other states' research hidden), one
+ * knowledge contract for deposits (unanalysed deposits unknown, analysed ones
+ * an estimate, exact only with measuring research).
  */
-export const PROTOCOL_VERSION = 8;
+export const PROTOCOL_VERSION = 9;
 
 export type Role = 'admin' | 'player';
 
 /** A political state as seen by a viewer: other states' stocks are hidden. */
-export type StateView = Omit<PoliticalState, 'stock' | 'life' | 'known' | 'assayed'> & { stock: PoliticalState['stock'] | null; life: PoliticalState['life'] | null; known: PoliticalState['known'] | null; assayed: PoliticalState['assayed'] | null };
+export type StateView = Omit<PoliticalState, 'stock' | 'life' | 'known' | 'assayed' | 'research'> & { stock: PoliticalState['stock'] | null; life: PoliticalState['life'] | null; known: PoliticalState['known'] | null; assayed: PoliticalState['assayed'] | null; research: PoliticalState['research'] | null };
 
 /**
  * Sector fields only the sector's owner may see (F1.0-03 knowledge boundary):

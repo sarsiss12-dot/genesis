@@ -1,5 +1,5 @@
 /** Transient events emitted by a tick (not part of the hashed state). */
-import type { BuildingType, Id, MaterialMap } from './types';
+import type { BuildingType, Id, MaterialMap, SciencePool } from './types';
 
 export type TickEvent =
   | { type: 'commandRejected'; issuer: Id | 'host' | null; commandType: string; reason: string }
@@ -15,4 +15,6 @@ export type TickEvent =
   | { type: 'exploreDone'; unitId: Id; reason: string }
   | { type: 'orderDone'; stateId: Id; bodyId: Id; orderId: Id; kind: 'build' | 'excavate' | 'demolish'; building: BuildingType | null; sector: number }
   | { type: 'powerWarning'; stateId: Id; bodyId: Id; on: boolean; deficitKw: number; unconnected: number; sectors: number[] }
+  | { type: 'researchDone'; stateId: Id; tech: string }
+  | { type: 'researchReward'; stateId: Id; bodyId: Id; sector: number; pool: SciencePool; amount: number; anomaly: boolean }
   | { type: 'impact'; meteorId: Id; bodyId: Id; sector: number; kind: 'impact' | 'airburst' | 'absorbed' | 'star' };

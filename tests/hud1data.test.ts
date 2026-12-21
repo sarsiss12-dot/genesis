@@ -1,4 +1,5 @@
 // HUD.1-02 resource summaries and HUD.1-04 style families (pure, no DOM).
+import { isAssayed } from '../src/sim/economy';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SPECIES, type SpeciesDesign } from '../src/sim/species';
 import { Session } from '../src/sim/session';
@@ -107,8 +108,14 @@ describe('map overlays, quick-select pins, label rule (F4.1-04, HUD.1-03/04)', (
     expect([...o.grid.values()]).toContain('node');
     expect(o.survey.length).toBeGreaterThan(0);
     for (const x of o.survey) expect(st.known ? isKnown(st, home.id, x.sector) : true).toBe(true);
-    // Unassayed deposits show a power of ten only.
-    for (const x of o.survey.filter((q) => !q.exact)) expect(String(x.amount)).toMatch(/^10*$/);
+    // F5.0-02 (changed requirement): unanalysed deposits show only an anonymous '?' signal (no type, no
+    // amount); analysed ones an estimate with two significant digits; exact only after measuring research.
+    for (const x of o.survey) {
+      const analysed = isAssayed(st, home.id, x.sector);
+      if (!analysed) expect([x.material, x.amount, /^\?+$/.test(x.glyph)]).toEqual([null, null, true]);
+      else expect(x.exact).toBe(false);
+      if (x.amount !== null) expect(String(x.amount)).toMatch(/^\d{1,2}0*$/);
+    }
     // A body the player has never seen: nothing.
     const other = s.state.bodies.find((b) => b.surfaceKind === 'rocky' && b.id !== home.id && !(String(b.id) in (st.known ?? {})));
     if (other) expect(buildOverlay(s.state, st.id, other.id, { zones: true, grid: true, survey: true }).survey).toHaveLength(0);

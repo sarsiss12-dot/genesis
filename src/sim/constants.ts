@@ -76,6 +76,9 @@ export const BUILD_COST: Record<BuildingType, ResourceMap> = {
   pylon: { iron: 10 },
   ranch: { iron: 10, silicate: 60 },
   tank: { iron: 30, silicate: 20 },
+  biolab: { iron: 20, silicate: 60 },
+  techlab: { iron: 30, silicate: 50 },
+  observatory: { iron: 30, silicate: 60 },
 };
 /** Building types of the classic (F0..F3) compatibility mode. */
 export const CLASSIC_BUILDINGS: readonly BuildingType[] = ['farm', 'housing', 'workshop', 'mine', 'launchpad', 'storage', 'admin', 'pump'];

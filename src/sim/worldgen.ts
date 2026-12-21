@@ -17,6 +17,7 @@ import { HABITAT_ECO, initialFauna, SHALLOW_MAX_DEPTH_M, weatherAt } from './eco
 import { canRanch, FARM_YIELD, farmFactor, initColonies, LIFE_PERIOD_TICKS, pastureCapacity, PUMP_YIELD, pumpYield, RANCH_FACTOR, RANCH_LIQUID, ranchUnits } from './life';
 import { revealAround } from './explore';
 import { PROFILE_PERMILLE, TANK_T, tankProfile, type Fluid } from './fluids';
+import { defaultFocus, newResearch, starterTechs } from './research';
 import { applyGeology, assay, BATTERY_KWH, grantStarterGrid, guaranteeStarter, sectorCapacity } from './economy';
 import { aiStyle, defaultStyle } from './architecture';
 
@@ -306,7 +307,7 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
     // F4.0-02: species worlds keep materials in colony stocks (filled below), the state stock stays empty.
     const stock: ResourceMap = speciesMode ? {} : { silicate: 2000, iron: 800, water: 1000, carbon: 200 };
     // F4.0-01: the player's state is human-controlled, AI species' states AI-controlled (the host may change it).
-    states.push({ id: id(), name: STATE_NAMES[s]!, color: STATE_COLORS[s]!, stock, speciesIndex: speciesMode ? s : 0, life: speciesMode ? { colonies: [], crisis: 'prevent' } : null, known: speciesMode ? {} : null, assayed: speciesMode ? {} : null, controller: speciesMode && s > 0 ? 'ai' : 'human' });
+    states.push({ id: id(), name: STATE_NAMES[s]!, color: STATE_COLORS[s]!, stock, speciesIndex: speciesMode ? s : 0, life: speciesMode ? { colonies: [], crisis: 'prevent' } : null, known: speciesMode ? {} : null, assayed: speciesMode ? {} : null, research: null, controller: speciesMode && s > 0 ? 'ai' : 'human' });
   }
   const sharing = (s: number) => startBody.filter((b, k) => k <= s && b === startBody[s]).length - 1;
   // F3.0-01: the chosen start population is used exactly. 'planet' scope: the
@@ -375,7 +376,7 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
   for (const u of units) u.id = id();
 
   const world: GameState = {
-    schema: 8,
+    schema: 9,
     config: { ...config },
     tick: 0,
     lifeNext: LIFE_PERIOD_TICKS,
@@ -397,6 +398,15 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
       initColonies(world, st);
       const body = startBody[states.indexOf(st)]!;
       for (const sec of body.sectors) if (sec.owner === st.id) revealAround(world, st, body, sec.index);
+      // F5.0-02: start map profile (geography only): a quarter belt around the start or the whole surface.
+      const profile = config.mapKnowledge ?? 'region';
+      if (profile !== 'region') {
+        const n = body.sectors.length;
+        const home = body.sectors.find((sec) => sec.owner === st.id)!.index;
+        const reach = profile === 'surface' ? n : Math.floor(n / 8);
+        const list = body.sectors.filter((sec) => Math.min((sec.index - home + n) % n, (home - sec.index + n) % n) <= reach).map((sec) => sec.index);
+        st.mapped = { [String(body.id)]: list };
+      }
       // F4.0-02/03: the start land is analysed, its first sector holds the starter deposits, and
       // the colony gets the start materials (the former global stock plus a little refined stock).
       const first = body.sectors.find((sec) => sec.owner === st.id && sec.population > 0)!;
@@ -406,6 +416,9 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
       col.stock = { ...START_STOCK };
       // F5.0-01: start batteries begin charged (KI-0038).
       for (const sec of body.sectors) if (sec.owner === st.id && sec.buildings.battery) col.charge[String(sec.index)] = sec.buildings.battery * BATTERY_KWH;
+      // F5.0-04: species starting knowledge (own medium, starter energy source, identity bonuses).
+      const sunny = body.sectors.some((sec) => sec.owner === st.id && (sec.buildings.solar ?? 0) > 0);
+      st.research = newResearch(starterTechs(world, st, sunny), defaultFocus(world, st));
     }
   }
   return world;
