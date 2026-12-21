@@ -1,0 +1,122 @@
+/**
+ * F5.1-04: deposit veins (DEC-0040).
+ *
+ * Deposits stay in the sectors' maps (the single ledger, so mass is conserved
+ * by construction). A vein links adjacent sectors that hold the same resource
+ * in the same layer into one geological body with an id: a mine in any member
+ * sector draws on the shared reserve (its own sector first, then the nearest
+ * members), and all mines on one vein together take at most VEIN_DEBIT_PER_SECTOR
+ * tonnes per member sector and hour (capped debit). Veins are derived from the
+ * deposits at world creation and on migration; meteor sediment joins the vein
+ * of a neighbouring sector or starts a new one.
+ */
+import type { Body, GameState, Resource, Vein } from './types';
+import { RESOURCES } from './types';
+export { RESOURCE_SYMBOL } from './knowledge';
+
+/** Most sectors in one vein (longer runs are split). */
+export const VEIN_MAX_SECTORS = 4;
+/** Hourly debit cap of a vein per member sector (t/h). */
+export const VEIN_DEBIT_PER_SECTOR = 40;
+
+const layerMap = (b: Body, i: number, layer: Vein['layer']) => (layer === 'surface' ? b.sectors[i]!.surface : b.sectors[i]!.underground);
+
+/** Derive veins from a body's deposits (replaces any existing list). Deterministic: by layer, resource, sector. */
+export function buildVeins(state: Pick<GameState, 'nextId'>, body: Body): void {
+  const n = body.sectors.length;
+  if (body.surfaceKind !== 'rocky' || !n) {
+    delete body.veins;
+    return;
+  }
+  const out: Vein[] = [];
+  for (const layer of ['surface', 'underground'] as const) {
+    for (const res of RESOURCES) {
+      const has = (i: number) => (layerMap(body, i, layer)[res] ?? 0) > 0;
+      // Start each run after a gap so a run across the 0/360 seam stays whole.
+      let start = -1;
+      for (let i = 0; i < n; i++) if (!has(i)) {
+        start = i;
+        break;
+      }
+      if (start < 0) {
+        // The whole ring holds it: split into chunks from 0.
+        for (let i = 0; i < n; i += VEIN_MAX_SECTORS) out.push({ id: state.nextId++, resource: res, layer, sectors: range(i, Math.min(n, i + VEIN_MAX_SECTORS)) });
+        continue;
+      }
+      let run: number[] = [];
+      const flush = () => {
+        for (let k = 0; k < run.length; k += VEIN_MAX_SECTORS) out.push({ id: state.nextId++, resource: res, layer, sectors: run.slice(k, k + VEIN_MAX_SECTORS).sort((a, b) => a - b) });
+        run = [];
+      };
+      for (let k = 1; k <= n; k++) {
+        const i = (start + k) % n;
+        if (has(i)) run.push(i);
+        else if (run.length) flush();
+      }
+      if (run.length) flush();
+    }
+  }
+  if (out.length) body.veins = out;
+  else delete body.veins;
+}
+
+const range = (a: number, b: number) => Array.from({ length: b - a }, (_, k) => a + k);
+
+/** The vein of a sector's deposit of a resource (undefined: none). */
+export function veinOf(body: Body, layer: Vein['layer'], res: Resource, sector: number): Vein | undefined {
+  if (!body.veins) return undefined;
+  for (const v of body.veins) if (v.layer === layer && v.resource === res && v.sectors.includes(sector)) return v;
+  return undefined;
+}
+
+/** Shared reserve of a vein (t): the sum of its member sectors' deposits. */
+export function veinReserve(body: Body, v: Vein): number {
+  let s = 0;
+  for (const i of v.sectors) s += layerMap(body, i, v.layer)[v.resource] ?? 0;
+  return s;
+}
+
+/** Hourly debit cap of a vein (t/h). */
+export const veinCap = (v: Vein) => VEIN_DEBIT_PER_SECTOR * v.sectors.length;
+
+/**
+ * Debit `amount` tonnes from a vein, mined at `sector`: its own sector first,
+ * then the nearest members (ties to the lower index). Returns what was taken.
+ */
+export function debitVein(body: Body, v: Vein, sector: number, amount: number): number {
+  const n = body.sectors.length;
+  const order = [...v.sectors].sort((a, b) => {
+    const da = Math.min((a - sector + n) % n, (sector - a + n) % n);
+    const db = Math.min((b - sector + n) % n, (sector - b + n) % n);
+    return da - db || a - b;
+  });
+  let left = amount;
+  for (const i of order) {
+    if (left <= 0) break;
+    const m = layerMap(body, i, v.layer);
+    const have = m[v.resource] ?? 0;
+    const take = Math.min(have, left);
+    if (take <= 0) continue;
+    if (have - take === 0) delete m[v.resource];
+    else m[v.resource] = have - take;
+    left -= take;
+  }
+  return amount - left;
+}
+
+/**
+ * Meteor sediment: a new surface deposit joins the vein of the same resource
+ * in a neighbouring sector (when it has room), else starts its own vein.
+ */
+export function attachSediment(state: Pick<GameState, 'nextId'>, body: Body, sector: number, res: Resource): void {
+  if (body.surfaceKind !== 'rocky' || veinOf(body, 'surface', res, sector)) return;
+  const n = body.sectors.length;
+  for (const nb of [(sector + n - 1) % n, (sector + 1) % n]) {
+    const v = veinOf(body, 'surface', res, nb);
+    if (v && v.sectors.length < VEIN_MAX_SECTORS) {
+      v.sectors = [...v.sectors, sector].sort((a, b) => a - b);
+      return;
+    }
+  }
+  body.veins = [...(body.veins ?? []), { id: state.nextId++, resource: res, layer: 'surface', sectors: [sector] }];
+}

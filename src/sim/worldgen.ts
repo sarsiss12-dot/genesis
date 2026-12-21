@@ -3,6 +3,7 @@
  * generator for testing the foundation; the full procedural system is F1-01.
  */
 import { syncAllSites } from './sites';
+import { buildVeins } from './veins';
 import { POPULATION_MAX, POPULATION_MIN, TICK_SECONDS, GROUND_SPEED, AIRCRAFT_SPEED } from './constants';
 import { TAU, sinTurns } from './dmath';
 import { nextInt, nextRange, nextFloat, seedRng, type RngState } from './rng';
@@ -378,7 +379,7 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
   for (const u of units) u.id = id();
 
   const world: GameState = {
-    schema: 9,
+    schema: 10,
     config: { ...config },
     tick: 0,
     lifeNext: LIFE_PERIOD_TICKS,
@@ -427,6 +428,8 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
   }
   // F5.1-02: every counted surface building gets its placed site.
   syncAllSites(world);
+  // F5.1-04: deposits are linked into veins (species worlds; classic worlds keep per-sector deposits).
+  if (world.states.some((x) => x.life)) for (const b of world.bodies) buildVeins(world, b);
   return world;
 }
 

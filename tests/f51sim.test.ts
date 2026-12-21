@@ -13,8 +13,10 @@ import { validateCommand } from '../src/sim/commands';
 import { validateState } from '../src/persist/validate';
 import { loadSave } from '../src/persist/save';
 import { readFileSync } from 'node:fs';
-import { buildPreview, BUILD_WORK, CREW_KMH, crewPass, DEPOT_CORE_CREWS, depotCrews, depotSectors, depotService, gridTopology, hasLayerPort, staffOrders } from '../src/sim/economy';
+import { assay, buildPreview, BUILD_WORK, CREW_KMH, crewPass, DEPOT_CORE_CREWS, depotCrews, depotSectors, depotService, gridTopology, hasLayerPort, staffOrders } from '../src/sim/economy';
 import { colonyFlows } from '../src/sim/life';
+import { attachSediment, buildVeins, debitVein, veinCap, veinOf, veinReserve, VEIN_DEBIT_PER_SECTOR } from '../src/sim/veins';
+import { hashState } from '../src/sim/session';
 import { addSite, complexAt, COMPLEX_KINDS, COMPLEX_WORK_PERMILLE, freeSlot, MAX_BUILD_SLOPE, removeSite, sitesInSync, slotBlock, slotCount, slotSlope, syncAllSites } from '../src/sim/sites';
 import { aiCommands } from '../src/sim/ai';
 import { edgeMarker } from '../src/app/render';
@@ -429,3 +431,111 @@ describe('F5.1-03 depot network and crews (DEC-0039)', () => {
     expect(gridTopology(body, st.id, col).undergroundComp.has(sec.index)).toBe(true);
   });
 });
+
+describe('F5.1-04 veins (DEC-0040)', () => {
+  const totals = (st: GameState) => {
+    const t: Record<string, number> = {};
+    for (const b of st.bodies) for (const x of b.sectors) for (const m of [x.surface, x.underground]) for (const [r, v] of Object.entries(m)) t[r] = (t[r] ?? 0) + (v as number);
+    return t;
+  };
+
+  it('veins link adjacent sectors of one resource (split at 4, whole across the seam) and debit their shared reserve nearest-first', () => {
+    const s = game(sp(), 3000, 'f51-vein');
+    const body = homeOf(s.state);
+    const n = body.sectors.length;
+    for (const x of body.sectors) x.surface = {};
+    for (const i of [n - 2, n - 1, 0, 1, 2, 3, 10]) body.sectors[i]!.surface = { iron: 100 };
+    buildVeins(s.state, body);
+    const iron = body.veins!.filter((v) => v.resource === 'iron' && v.layer === 'surface');
+    expect(iron.map((v) => v.sectors.length).sort()).toEqual([1, 2, 4]);
+    const a = veinOf(body, 'surface', 'iron', 0)!;
+    expect(a.sectors).toEqual([0, 1, n - 2, n - 1]);
+    expect(veinReserve(body, a)).toBe(400);
+    // Debit 150 at sector 0: its own 100 first, then the nearest member (1 before n-1 by index tie-break).
+    expect(debitVein(body, a, 0, 150)).toBe(150);
+    expect(body.sectors[0]!.surface.iron).toBeUndefined();
+    expect(body.sectors[1]!.surface.iron).toBe(50);
+    expect(veinReserve(body, a)).toBe(250);
+    // Depletion: never more than the reserve.
+    expect(debitVein(body, a, 0, 1000)).toBe(250);
+    expect(veinReserve(body, a)).toBe(0);
+    expect(veinCap(a)).toBe(4 * VEIN_DEBIT_PER_SECTOR);
+    // Sediment next to a vein joins it; elsewhere it starts its own.
+    body.sectors[11]!.surface = { iron: 5 };
+    attachSediment(s.state, body, 11, 'iron');
+    expect(veinOf(body, 'surface', 'iron', 11)).toBe(veinOf(body, 'surface', 'iron', 10));
+    body.sectors[20]!.surface = { nickel: 5 };
+    attachSediment(s.state, body, 20, 'nickel');
+    expect(veinOf(body, 'surface', 'nickel', 20)!.sectors).toEqual([20]);
+    expect(validateState(s.state).filter((x) => /vein/.test(x))).toEqual([]);
+    // The view sends a vein only with the members the viewer has analysed.
+    const st = me(s.state);
+    body.sectors[1]!.surface = { iron: 50 };
+    st.assayed![String(body.id)] = [];
+    expect(projectState(s.state, st.id).bodies.find((x) => x.id === body.id)!.veins ?? []).toEqual([]);
+    st.known![String(body.id)] = [...new Set([...(st.known![String(body.id)] ?? []), 1])].sort((x, y) => x - y);
+    assay(st, body.id, 1);
+    const vv = projectState(s.state, st.id).bodies.find((x) => x.id === body.id)!.veins!;
+    expect(vv.find((x) => x.id === a.id)!.sectors).toEqual([1]);
+  });
+
+  it('two mines on one vein share its reserve and its hourly cap; mass is conserved', () => {
+    const s = game(sp(), 50000, 'f51-mine');
+    const st = me(s.state);
+    const col = st.life!.colonies[0]!;
+    const body = homeOf(s.state);
+    const n = body.sectors.length;
+    // Two powered own sectors next to each other become one iron vein; only B holds iron.
+    const nodes = body.sectors.filter((x) => x.owner === st.id && (x.buildings.solar ?? 0) > 0);
+    const A = nodes[0]!;
+    const B = body.sectors[(A.index + 1) % n]!;
+    for (const x of body.sectors) {
+      delete x.surface.iron;
+      delete x.underground.iron;
+    }
+    A.surface.iron = 1;
+    B.surface.iron = 5000;
+    B.owner = st.id;
+    for (const x of [A, B]) {
+      x.buildings.mine = 3;
+      x.buildings.pylon = (x.buildings.pylon ?? 0) + 1;
+      assay(st, body.id, x.index);
+    }
+    syncAllSites(s.state);
+    buildVeins(s.state, body);
+    const v = veinOf(body, 'surface', 'iron', A.index)!;
+    expect(v.sectors).toContain(B.index);
+    col.targets = { ...col.targets, iron: 1_000_000 };
+    st.research!.done = [...new Set([...st.research!.done])].sort();
+    const before = totals(s.state).iron ?? 0;
+    const stock0 = col.stock.iron ?? 0;
+    run(s, 6 * 60);
+    const minedFromVein = before - (totals(s.state).iron ?? 0);
+    expect(minedFromVein).toBeGreaterThan(0);
+    // A's own tonne is gone, B paid the rest: the shared reserve.
+    expect(A.surface.iron ?? 0).toBe(0);
+    // Six hours at most at the vein's cap.
+    expect(minedFromVein).toBeLessThanOrEqual(6 * veinCap(v));
+    // Every tonne taken from the ground reached the stock or was used by industry.
+    expect((col.stock.iron ?? 0) - stock0).toBeLessThanOrEqual(minedFromVein);
+  });
+
+  it('a real v9 save (built at 58f1b86) migrates to v10: sites and veins added, not one tonne moved, play continues deterministically', () => {
+    const text = readFileSync('tests/fixtures/save-v9-f50-species.json', 'utf8');
+    const raw = JSON.parse(text) as { state: GameState };
+    const a = loadSave(text);
+    expect(a.migratedFrom).toBe(9);
+    expect(a.state.schema).toBe(10);
+    expect(totals(a.state)).toEqual(totals(raw.state));
+    expect(a.state.bodies.some((b) => (b.veins?.length ?? 0) > 0)).toBe(true);
+    expect(allSites(a.state)).toBe(true);
+    const b = loadSave(text);
+    const sa = new Session(a.state, a.log);
+    const sb = new Session(b.state, b.log);
+    run(sa, 1440);
+    run(sb, 1440);
+    expect(hashState(sa.state)).toBe(hashState(sb.state));
+    expect(validateState(sa.state)).toEqual([]);
+  });
+});
+const allSites = (st: GameState) => st.bodies.every((b) => b.sectors.every((x) => sitesInSync(x)));

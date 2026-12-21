@@ -36,7 +36,8 @@ import { LifePanel } from './lifePanel';
 import { EconomyPanel } from './economyPanel';
 import { Hud } from './hud';
 import { isAssayed, surveyTicks } from '../sim/economy';
-import { depositKnowledge, depositText, mapsFn, roughTonnes } from '../sim/knowledge';
+import { depositKnowledge, depositText, depthText, mapsFn, RESOURCE_SYMBOL, roughTonnes } from '../sim/knowledge';
+import { veinOf, veinReserve } from '../sim/veins';
 import { nameConflicts } from '../sim/names';
 import { floraCap, floraFamily, FLORA_LABEL } from '../sim/biosphere';
 
@@ -856,7 +857,16 @@ export class Game {
         const surfLabel = surfK.level === 'measured' ? 'ölçüldü' : surfK.level === 'analysed' ? 'analiz: tahmini' : 'gözlem';
         h('p', `Yüzey yatakları (${surfLabel}): ${depositText(surfK)}`).dataset.role = 'deposits';
         const deepK = depositKnowledge(s, this.player, b, sec, 'underground');
-        h('p', sec.owner === this.player ? `Gömülü yataklar: ${deepK.level === 'unknown' ? `bilinmiyor (derinlik ${sec.undergroundDepthM} m; araştırma: Katmanlı sondaj)` : depositText(deepK)}` : 'Gömülü yataklar: bilinmiyor').dataset.role = 'deep-deposits';
+        h('p', sec.owner === this.player ? `Gömülü yataklar: ${deepK.level === 'unknown' ? 'bilinmiyor (araştırma: Katmanlı sondaj)' : `${depositText(deepK)} · ${depthText(deepK.level, sec.undergroundDepthM)}`}` : 'Gömülü yataklar: bilinmiyor').dataset.role = 'deep-deposits';
+        // F5.1-04: veins through this sector the viewer has analysed: size and, when every member is analysed, the shared reserve.
+        const veinK = depositKnowledge(s, this.player, b, sec, 'surface');
+        const veinLines = veinK.items.map((it) => {
+          const v = veinOf(b, 'surface', it.resource, sec.index);
+          if (!v || v.sectors.length < 2) return null;
+          const all = v.sectors.every((i) => depositKnowledge(s, this.player, b, b.sectors[i]!, 'surface').items.length > 0);
+          return `${RESOURCE_SYMBOL[it.resource]} damarı ${v.sectors.length} sektör (s${v.sectors.join(', s')})${all ? ` · ortak rezerv ~${roughTonnes(veinReserve(b, v)).toLocaleString('tr-TR')} t` : ' · diğer kolları analiz edilmedi'}`;
+        }).filter((x): x is string => x !== null);
+        if (veinLines.length) h('p', `Damarlar: ${veinLines.join(' · ')}`).dataset.role = 'veins';
         const rockyLand = !isOcean(b, sec) && b.surfaceKind === 'rocky';
         if (sec.owner === this.player && rockyLand) {
           const ub = Object.entries(sec.undergroundBuildings).map(([k, v]) => `${BUILDING_STYLE[k as keyof typeof BUILDING_STYLE].label} ×${v}`);

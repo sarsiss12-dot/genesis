@@ -26,6 +26,7 @@
  * Integer arithmetic throughout (deterministic). Values are game-scale
  * assumptions pending playtests.
  */
+import { debitVein, veinCap, veinOf, veinReserve } from './veins';
 import { addSite, syncAllSites, complexAt, COMPLEX_KINDS, COMPLEX_WORK_PERMILLE, freeSlot, hasSite, removeSite, slotBlock } from './sites';
 import { hash32, isLiquidSector } from './biosphere';
 import { isOcean } from './coords';
@@ -696,6 +697,8 @@ export interface MinePlan {
   res: Resource | null;
   amount: number;
   reason: string | null;
+  /** F5.1-04: vein the amount is debited from (shared reserve), if any. */
+  vein?: Id;
 }
 export interface FacilityPlan {
   facility: 'refinery' | 'workshop';
@@ -734,6 +737,8 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
   const minable = minableFor(st);
   const mineRate = techRate(st, 'mine');
   const refineRate = techRate(st, 'refine');
+  // F5.1-04: what each vein has already given this hour (shared reserve, capped debit).
+  const veinUsed = new Map<Id, number>();
   for (const sec of body.sectors) {
     if (sec.owner !== st.id) continue;
     for (const layer of ['surface', 'underground'] as const) {
@@ -742,6 +747,12 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
       const plan: MinePlan = { sector: sec.index, layer, res: null, amount: 0, reason: null };
       mines.push(plan);
       const dep = layer === 'surface' ? sec.surface : sec.underground;
+      const avail = (r: Resource): number => {
+        const v = veinOf(body, layer, r, sec.index);
+        if (!v) return dep[r] ?? 0;
+        const used = veinUsed.get(v.id) ?? 0;
+        return Math.max(0, Math.min(veinReserve(body, v) - used, veinCap(v) - used));
+      };
       if (!isAssayed(st, body.id, sec.index)) {
         plan.reason = 'damar analiz edilmedi (keşif birimiyle numune alın)';
         continue;
@@ -751,7 +762,7 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
       let gap = 0;
       let ratio = 0;
       for (const r of minable) {
-        if ((dep[r] ?? 0) <= 0) continue;
+        if (avail(r) <= 0) continue;
         const t = targetOf(col, r);
         const g = t - (stock[r] ?? 0);
         // Relative gap (permille of the target): every short material gets its turn.
@@ -763,7 +774,7 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
         }
       }
       if (!best) {
-        plan.reason = minable.some((r) => (dep[r] ?? 0) > 0) ? 'hedef stoklar dolu' : 'rezerv tükendi (bu katmanda kazılabilir kaynak yok)';
+        plan.reason = minable.some((r) => (dep[r] ?? 0) > 0) ? (minable.some((r) => avail(r) > 0) ? 'hedef stoklar dolu' : 'damarın saatlik verimi bu saat doldu (ortak damar)') : 'rezerv tükendi (bu katmanda kazılabilir kaynak yok)';
         continue;
       }
       const power = powerAt(grid, sec.index, 'mine', layer);
@@ -780,13 +791,18 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
         continue;
       }
       const rate = Math.floor((Math.floor((k * MINE_RATE * staff * power * eff * (1000 - sec.damage)) / 1_000_000_000_000) * mineRate) / 1000);
-      const amt = Math.min(rate, dep[best] ?? 0, gap, Math.max(0, room));
+      const amt = Math.min(rate, avail(best), gap, Math.max(0, room));
       if (amt <= 0) {
         plan.reason = room <= 0 ? 'depo dolu' : 'verim çok düşük (işçi/enerji)';
         continue;
       }
       plan.res = best;
       plan.amount = amt;
+      const vein = veinOf(body, layer, best, sec.index);
+      if (vein) {
+        plan.vein = vein.id;
+        veinUsed.set(vein.id, (veinUsed.get(vein.id) ?? 0) + amt);
+      }
       if (power < 1000) plan.reason = `enerji kısıtı %${Math.floor(power / 10)}`;
       room -= amt;
       addMat(stock, best, amt);
@@ -882,9 +898,13 @@ function applyPlan(state: GameState, st: PoliticalState, col: Colony, f: ColonyF
     const sec = body.sectors[m.sector]!;
     const dep = m.layer === 'surface' ? sec.surface : sec.underground;
     const used = depletion === 'infinite' ? 0 : depletion === 'long' ? Math.floor((m.amount + 3) / 4) : m.amount;
-    const v = (dep[m.res] ?? 0) - Math.min(used, dep[m.res] ?? 0);
-    if (v === 0) delete dep[m.res];
-    else dep[m.res] = v;
+    const vein = m.vein !== undefined ? body.veins?.find((x) => x.id === m.vein) : undefined;
+    if (vein) debitVein(body, vein, m.sector, used);
+    else {
+      const v = (dep[m.res] ?? 0) - Math.min(used, dep[m.res] ?? 0);
+      if (v === 0) delete dep[m.res];
+      else dep[m.res] = v;
+    }
     addMat(col.stock, m.res, m.amount);
     grossAdd(col, 'mined', m.amount, state.tick);
   }

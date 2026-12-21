@@ -6,6 +6,8 @@ import { canonicalHash, canonicalize } from '../sim/canonical';
 import type { LogEntry } from '../sim/session';
 import type { GameState } from '../sim/types';
 import { validateState } from './validate';
+import { syncAllSites } from '../sim/sites';
+import { buildVeins } from '../sim/veins';
 import { canonicalDesign, DEFAULT_SPECIES, isDesignV1, upgradeDesign, type SpeciesDesign } from '../sim/species';
 import { initialFlora } from '../sim/biosphere';
 import { initialFauna } from '../sim/ecology';
@@ -19,7 +21,7 @@ import { assignClimates, fittedGreenhouse } from '../sim/worldgen';
 import type { Body, Colony, PoliticalState } from '../sim/types';
 
 export const SAVE_FORMAT = 'genesis-save';
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
@@ -240,6 +242,21 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
       }
       const done = new Set([...starterTechs(state, x, sunny), ...grants]);
       x.research = newResearch(closePrereqs(done), defaultFocus(state, x));
+    }
+    return save;
+  },
+  /**
+   * 9 -> 10 (F5.1/F6.0): species worlds get placed building sites mirroring
+   * their counts and deposit veins linking their sectors (no tonne moves:
+   * deposits stay in the sectors, so mass is conserved by construction).
+   * Vehicle records start empty (F6.0); legacy scouts stay units.
+   */
+  9: (save) => {
+    const state = save.state as unknown as GameState;
+    (state as { schema: number }).schema = 10;
+    if (state.states.some((x) => x.life)) {
+      syncAllSites(state);
+      for (const b of state.bodies) buildVeins(state, b);
     }
     return save;
   },

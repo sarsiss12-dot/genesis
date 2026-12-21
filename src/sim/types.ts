@@ -133,6 +133,17 @@ export interface Body {
   seaLevelM: number;
   sectors: Sector[];
   craters: Crater[];
+  /** F5.1-04: deposit veins linking adjacent sectors (sim/veins); absent = none. */
+  veins?: Vein[];
+}
+
+/** F5.1-04: one vein: a resource in one layer over adjacent sectors sharing their reserve. */
+export interface Vein {
+  id: Id;
+  resource: Resource;
+  layer: 'surface' | 'underground';
+  /** Member sectors, ascending (a run may cross the 0/360 seam). */
+  sectors: number[];
 }
 
 export interface PoliticalState {
@@ -522,7 +533,7 @@ export type Depletion = 'finite' | 'long' | 'infinite';
 
 export interface GameState {
   /** 2 since F1.0 (underground slots), 6 since F3.0 (colonies, fauna, soil), 7 since F4.0 (local economy); older saves are migrated. */
-  schema: 9;
+  schema: 10;
   config: WorldConfig;
   tick: number;
   /**

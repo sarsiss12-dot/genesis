@@ -159,3 +159,11 @@ export function roundSig(v: number, digits: number): number {
   while (p > 1e-9 && a < p * 10 ** (digits - 1)) p /= 10;
   return Math.sign(v) * Math.round(a / p) * p;
 }
+
+/** F5.1-04: what the viewer knows of a buried layer's depth: unknown, a 250 m band (analysed) or exact (measured). */
+export function depthText(level: DepositKnowledge['level'], depthM: number): string {
+  if (level === 'unknown' || level === 'detected') return 'derinlik bilinmiyor';
+  if (level === 'measured') return `derinlik ${depthM} m`;
+  const lo = Math.floor(depthM / 250) * 250;
+  return `derinlik ${lo}–${lo + 250} m`;
+}

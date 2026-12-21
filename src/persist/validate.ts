@@ -13,7 +13,7 @@ export function validateState(s: unknown): string[] {
   const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   if (!isObj(s)) return ['state is not an object'];
   const st = s as unknown as GameState;
-  if (st.schema !== 9) e.push(`unsupported state schema ${String(st.schema)}`);
+  if (st.schema !== 10) e.push(`unsupported state schema ${String(st.schema)}`);
   if (!isObj(st.config)) e.push('config missing');
   else e.push(...validateConfig(st.config).map((x) => `config: ${x}`));
   if (!isInt(st.tick)) e.push('tick must be a non-negative integer');
@@ -75,6 +75,26 @@ export function validateState(s: unknown): string[] {
     if (!Array.isArray(b.sectors) || !Array.isArray(b.craters)) {
       e.push(`body ${b.id}: sectors/craters missing`);
       continue;
+    }
+    // F5.1-04: veins: unique ids, valid resource/layer, ascending member sectors, a sector in at most one vein per resource and layer.
+    if (b.veins !== undefined) {
+      const seen = new Set<string>();
+      const vids = new Set<number>();
+      if (!Array.isArray(b.veins)) e.push(`body ${b.id}: veins must be an array`);
+      else
+        for (const v of b.veins) {
+          const okS = isObj(v) && Array.isArray(v.sectors) && v.sectors.length > 0 && v.sectors.length <= 4 && v.sectors.every((x: unknown, k: number) => isInt(x) && (x as number) < b.sectors.length && (k === 0 || (x as number) > (v.sectors as number[])[k - 1]!));
+          if (!okS || !isInt(v.id) || vids.has(v.id as number) || (v.id as number) >= st.nextId || !RESOURCES.includes(v.resource as never) || (v.layer !== 'surface' && v.layer !== 'underground')) {
+            e.push(`body ${b.id}: bad vein ${String(isObj(v) ? v.id : v)}`);
+            continue;
+          }
+          vids.add(v.id as number);
+          for (const x of v.sectors as number[]) {
+            const k = `${String(v.layer)}:${String(v.resource)}:${x}`;
+            if (seen.has(k)) e.push(`body ${b.id}: sector ${x} in two ${String(v.resource)} veins`);
+            seen.add(k);
+          }
+        }
     }
     b.sectors.forEach((sec, i) => {
       const w = `body ${b.id} sector ${i}`;

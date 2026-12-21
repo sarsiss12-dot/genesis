@@ -411,7 +411,7 @@ describe('F5.0-09 v8 save migration', () => {
     const text = readFileSync('tests/fixtures/save-v8-f41-species.json', 'utf8');
     const a = loadSave(text);
     expect(a.migratedFrom).toBe(8);
-    expect(a.state.schema).toBe(9);
+    expect(a.state.schema).toBe(10);
     for (const st of a.state.states) {
       expect(st.research, st.name).not.toBeNull();
       expect(st.research!.done.length).toBeGreaterThan(0);
@@ -425,9 +425,9 @@ describe('F5.0-09 v8 save migration', () => {
     run(s1, DAY_TICKS);
     run(s2, DAY_TICKS);
     expect(hashState(s1.state)).toBe(hashState(s2.state));
-    // Round trip at v9 keeps the hash.
+    // Round trip at the current version keeps the hash.
     const back = loadSave(createSave(s1.state, s1.log));
-    expect(back.migratedFrom).toBe(9);
+    expect(back.migratedFrom).toBe(10);
     expect(hashState(back.state)).toBe(hashState(s1.state));
     // Projection still works for every state.
     for (const st of s1.state.states) expect(projectState(s1.state, st.id).bodies.length).toBe(s1.state.bodies.length);

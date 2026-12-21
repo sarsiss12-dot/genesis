@@ -5,6 +5,7 @@
  * one tick a body's motion is treated as linear; craters scale with cbrt(E).
  */
 import { syncSites } from './sites';
+import { attachSediment } from './veins';
 import { designOf, populationLoss } from './speciesRules';
 import { addRes } from './commands';
 import { AIRBURST_DAMAGE, AIRBURST_MAX_ENERGY_J, CRATER_K, EFFECT_RADIUS_FACTOR, METEOR_TYPES, RETAINED_PERMILLE, SECONDS_PER_DAY, METEOR_MAX_AGE_TICKS, SYSTEM_BOUNDARY_KM, TICK_SECONDS, craterDepthKm, SLOT_DEPTH_M, type MeteorType } from './constants';
@@ -245,6 +246,8 @@ export function applyImpact(state: GameState, input: ImpactInput): ImpactRecord 
       const amt = Math.floor((retained * ppm) / 1_000_000);
       if (amt > 0) {
         addRes(target.surface, res, amt);
+        // F5.1-04: sediment joins a neighbouring vein or starts one.
+        if (body.veins || state.states.some((x) => x.life)) attachSediment(state, body, target.index, res);
         addRes(rec.deposited, res, amt);
         deposited += amt;
       }

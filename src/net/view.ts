@@ -114,9 +114,14 @@ export function projectState(state: GameState, viewer: Id): ViewState {
     }
     const present = b.id === ownHome || b.sectors.some((s) => s.owner === viewer);
     const climate = b.climate && !present ? { ...structuredClone(b.climate), life: null } : structuredClone(b.climate);
-    const { sectors, craters, orbit, ...plain } = b;
+    const { sectors, craters, orbit, veins, ...plain } = b;
+    // F5.1-04: a vein is sent only with the members whose deposits the viewer has analysed.
+    const seenVeins = (veins ?? [])
+      .map((v) => ({ ...v, sectors: v.sectors.filter((i) => known(b.id, i) && ['analysed', 'measured'].includes(depositKnowledge(state, viewer, b, b.sectors[i]!, v.layer).level)) }))
+      .filter((v) => v.sectors.length > 0);
     outBodies.push({
       ...plain,
+      ...(seenVeins.length ? { veins: seenVeins } : {}),
       orbit: orbit ? { ...orbit } : null,
       craters: craters.map((c) => ({ ...c })),
       climate,
@@ -130,6 +135,11 @@ export function projectState(state: GameState, viewer: Id): ViewState {
         }
         if (!known(b.id, s.index)) return fogSector(v, b.seaLevelM, maps(b.id, s.index));
         if (s.owner !== viewer && !sight.live(b.id, s.index)) unseenOccupants(v);
+        // F5.1-02: placed buildings travel with visible buildings only.
+        else if (s.sites) {
+          v.sites = s.sites.map((q) => ({ ...q }));
+          if (s.complexes) v.complexes = { ...s.complexes };
+        }
         return v;
       }),
     });
