@@ -18,7 +18,7 @@ import { closePrereqs, defaultFocus, newResearch, starterTechs } from '../sim/re
 import { aiStyle, defaultStyle } from '../sim/architecture';
 import { targetTempK } from '../sim/environment';
 import { assignClimates, fittedGreenhouse } from '../sim/worldgen';
-import type { Body, Colony, PoliticalState } from '../sim/types';
+import type { Body, Colony, PoliticalState, ResearchState } from '../sim/types';
 
 export const SAVE_FORMAT = 'genesis-save';
 export const SAVE_VERSION = 10;
@@ -257,6 +257,15 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
     if (state.states.some((x) => x.life)) {
       syncAllSites(state);
       for (const b of state.bodies) buildVeins(state, b);
+    }
+    // F5.1-05: starting grants counted apart from researched technologies. A v9 save did not store
+    // them: the species' starter set (same rule as world generation) intersected with what is known.
+    for (const x of state.states) {
+      const rs = x.research as (ResearchState & { granted?: string[] }) | null;
+      if (!rs || rs.granted) continue;
+      const sunny = state.bodies.some((b) => b.sectors.some((sec) => sec.owner === x.id && (sec.buildings.solar ?? 0) > 0));
+      const start = new Set(starterTechs(state, x, sunny));
+      rs.granted = rs.done.filter((id) => start.has(id));
     }
     return save;
   },

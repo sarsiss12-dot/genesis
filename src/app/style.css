@@ -1448,3 +1448,40 @@ select option {
 :root {
   color-scheme: dark;
 }
+
+/* F5.1-05 research panel: sticky head (title + close) and navigation, compact focus, filters, dependency lines. */
+.module-panel .rp-sticky {
+  position: sticky;
+  top: -10px;
+  margin: -10px -12px 0;
+  padding: 8px 12px 4px;
+  background: rgb(27 32 36 / 0.99);
+  border-bottom: 1px solid rgb(190 150 90 / 0.35);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.module-panel .rp-sticky .rp-tabs button {
+  min-height: 32px;
+  padding: 2px 6px;
+}
+.module-panel .rp-focus select {
+  max-width: 60%;
+}
+.module-panel .rp-filter button {
+  flex: 1 1 auto;
+  min-height: 30px;
+  padding: 1px 4px;
+  font-size: 0.92em;
+}
+.module-panel .rp-filter button.active {
+  outline: 2px solid #c9a46b;
+}
+.module-panel .rp-deps {
+  font-size: 0.88em;
+  padding-left: 1.4em;
+}
+.module-panel .rp-counts {
+  font-variant-numeric: tabular-nums;
+}

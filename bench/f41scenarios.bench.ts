@@ -12,7 +12,8 @@ import { Session, hashState, replay } from '../src/sim/session';
 import { DEFAULT_SPECIES, type SpeciesDesign } from '../src/sim/species';
 import { DEFAULT_CONFIG } from '../src/sim/worldgen';
 import { colonyFlows } from '../src/sim/life';
-import { planHour } from '../src/sim/economy';
+import { planHour, scienceRate } from '../src/sim/economy';
+import { RESEARCH_PARALLEL, researchedCount, suggestResearch } from '../src/sim/research';
 import { fluidLedger } from '../src/sim/fluids';
 import { createSave, loadSave } from '../src/persist/save';
 import { PRODUCTS, type BuildingType, type GameState, type PoliticalState } from '../src/sim/types';
@@ -40,10 +41,13 @@ const blds = (s: GameState, st: PoliticalState) => {
 };
 const products = (st: PoliticalState) => st.life!.colonies.reduce((a, c) => a + PRODUCTS.reduce((q, m) => q + (c.stock[m] ?? 0), 0), 0);
 
-function runCase(d: SpeciesDesign, popN: number, days: number, ai: boolean, seed?: string) {
+/** player: no controller, but the suggested research is started every hour and no laboratory is ever built (F5.1-05). */
+function runCase(d: SpeciesDesign, popN: number, days: number, ai: boolean, seed?: string, player = false) {
   const s = world(d, popN, seed);
   const st = s.state.states[0]!;
   if (ai) s.submit({ issuer: 'host', cmd: { type: 'setController', stateId: st.id, controller: 'ai' } });
+  const learnedAt: Record<string, number> = {};
+  let firstObservatoryH: number | null = null;
   const p0 = popOf(s.state, st);
   const b0 = blds(s.state, st);
   const prod0 = products(st);
@@ -57,8 +61,18 @@ function runCase(d: SpeciesDesign, popN: number, days: number, ai: boolean, seed
   const ev: TickEvent[] = [];
   const t0 = performance.now();
   for (let h = 1; h <= days * 24; h++) {
+    if (player && st.research) {
+      const rs = st.research;
+      const sug = suggestResearch(rs, rs.focus, scienceRate(s.state, st));
+      if (sug && rs.projects.length < RESEARCH_PARALLEL) s.submit({ issuer: st.id, cmd: { type: 'research', op: 'start', tech: sug.id } });
+    }
     const e = s.run(60);
-    for (const x of e) if (x.type === 'researchDone' && x.stateId === st.id) order.push(x.tech);
+    for (const x of e)
+      if (x.type === 'researchDone' && x.stateId === st.id) {
+        order.push(x.tech);
+        learnedAt[x.tech] = h;
+      }
+    if (firstObservatoryH === null && (blds(s.state, st).observatory ?? 0) > 0) firstObservatoryH = h;
     ev.push(...e.filter((x) => 'stateId' in x && x.stateId === st.id && (x.type === 'shortage' || x.type === 'orderDone' || x.type === 'lifeCrisis' || x.type === 'powerWarning')));
     if (firstOrderH === null && e.some((x) => x.type === 'orderDone' && x.stateId === st.id)) firstOrderH = h;
     if (firstProductionH === null && products(st) > prod0) firstProductionH = h;
@@ -105,7 +119,7 @@ function runCase(d: SpeciesDesign, popN: number, days: number, ai: boolean, seed
     ranches: b1.ranch ?? 0,
     farms: b1.farm ?? 0,
     // F5.0: research and sky (the state is AI-controlled in M1).
-    research: st.research ? { focus: st.research.focus, done: st.research.done.length, start: st.research.done.length - (startDone ?? 0), produced: { ...st.research.produced }, projects: st.research.projects.map((x) => x.tech), learned: order } : null,
+    research: st.research ? { focus: st.research.focus, done: st.research.done.length, granted: st.research.granted.length, researched: researchedCount(st.research), start: st.research.done.length - (startDone ?? 0), produced: { ...st.research.produced }, projects: st.research.projects.map((x) => x.tech), learned: order, learnedAt, observationH: st.research.granted.includes('C_OBSERVATION') ? 0 : (learnedAt.C_OBSERVATION ?? null), firstObservatoryH } : null,
     labs: { biolab: b1.biolab ?? 0, techlab: b1.techlab ?? 0, observatory: b1.observatory ?? 0 },
     sky: st.sky ? Object.values(st.sky).filter((e) => e.level >= 2).length : null,
     ms: Math.round(ms),
@@ -172,6 +186,17 @@ it('F4.1/HUD.1-05 scenarios', () => {
     const M1: Record<string, unknown>[] = [];
     for (const [name, d] of SPECIES) for (const p of [3000, 50000, 500000]) M1.push({ species: name, popStart: p, days: 30, mode: 'ai', ...runCase(d, p, 30, true) });
     res.M1 = M1;
+  }
+  if (!only || only === 'M6') {
+    // F5.1-05: research pacing, 3 habitats x 3k/50k/500k, 30 days: a player researching without laboratories vs the AI (labs).
+    const M6: Record<string, unknown>[] = [];
+    for (const [name, d] of SPECIES.slice(0, 3))
+      for (const p of [3000, 50000, 500000])
+        for (const mode of ['noLabs', 'ai'] as const) {
+          const r = runCase(d, p, 30, mode === 'ai', undefined, mode === 'noLabs');
+          M6.push({ species: name, popStart: p, mode, research: r.research, labs: r.labs, pop: r.pop, foodNet: r.foodNet, gross: r.gross, ms: r.ms });
+        }
+    res.M6 = M6;
   }
   if (!only || only === 'M2') {
     const M2: Record<string, unknown>[] = [];

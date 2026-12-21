@@ -339,6 +339,8 @@ function validateResearch(r: unknown, w: string, bodies: readonly { id: number; 
   };
   const done = ids(r.done, 'done');
   if (!done.every((x, i) => i === 0 || x > done[i - 1]!)) e.push(`${w}: done must be sorted and unique`);
+  const granted = ids(r.granted, 'granted');
+  if (!granted.every((x, i) => (i === 0 || x > granted[i - 1]!) && done.includes(x))) e.push(`${w}: granted must be a sorted unique subset of done`);
   const queue = ids(r.queue, 'queue');
   if (!FOCI.includes(r.focus as never)) e.push(`${w}: bad focus`);
   if (!Array.isArray(r.projects) || r.projects.length > RESEARCH_PARALLEL) e.push(`${w}: projects must be an array of at most ${RESEARCH_PARALLEL}`);

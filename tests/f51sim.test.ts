@@ -11,7 +11,7 @@ import { sightFn, updateSeen } from '../src/sim/sight';
 import { mapsFn, roundSig } from '../src/sim/knowledge';
 import { validateCommand } from '../src/sim/commands';
 import { validateState } from '../src/persist/validate';
-import { loadSave } from '../src/persist/save';
+import { createSave, loadSave } from '../src/persist/save';
 import { readFileSync } from 'node:fs';
 import { assay, buildPreview, BUILD_WORK, CREW_KMH, crewPass, DEPOT_CORE_CREWS, depotCrews, depotSectors, depotService, gridTopology, hasLayerPort, staffOrders } from '../src/sim/economy';
 import { colonyFlows } from '../src/sim/life';
@@ -403,7 +403,13 @@ describe('F5.1-03 depot network and crews (DEC-0039)', () => {
     expect(dep.km).toBe(Math.round(dep.dist * arcKm));
     expect(dep.travelTicks).toBe(Math.max(1, Math.ceil(dep.km / CREW_KMH)) * 60);
     // Flood one sector on each way round: no passable walk for a land species.
-    for (const k of [(c + 1) % n, (c + n - 3) % n]) home.sectors[k]!.elevationM = home.seaLevelM - 500;
+    for (const k of [(c + 1) % n, (c + n - 3) % n]) {
+      home.sectors[k]!.elevationM = home.seaLevelM - 500;
+      // Own waters are crossable (ferry/causeway); unowned ones are not.
+      home.sectors[k]!.owner = st.id;
+      expect(crewPass(s.state, st.id, home)(k)).toBe(true);
+      home.sectors[k]!.owner = null;
+    }
     for (const k of [(c + 1) % n, (c + n - 3) % n]) expect(crewPass(s.state, st.id, home)(k)).toBe(false);
     expect(depotService(home, st.id, t, crewPass(s.state, st.id, home))).toBeNull();
     expect(pass(t)).toBe(true);
@@ -539,3 +545,76 @@ describe('F5.1-04 veins (DEC-0040)', () => {
   });
 });
 const allSites = (st: GameState) => st.bodies.every((b) => b.sectors.every((x) => sitesInSync(x)));
+
+// ------------------------------------------------------------------ F5.1-05 research pacing
+import { ANOMALY_REWARD, LAB_RATE, labOutput, newResearch, OPEN_RATE, OPEN_SOFT_STEP, openPeriod, researchedCount, SAMPLE_REWARD, starterTechs } from '../src/sim/research';
+
+describe('F5.1-05 research pacing (DEC-0041)', () => {
+  it('open research thins out with researched technologies (grants excluded) and never stops; labs are not capped', () => {
+    const s = game(sp(), 50000, 'f51-pace');
+    const st = me(s.state);
+    const rs = st.research!;
+    expect(rs.granted).toEqual(rs.done);
+    expect(researchedCount(rs)).toBe(0);
+    expect(openPeriod(rs)).toBe(1);
+    const inp = (tick: number, labs = 0) => ({ labs: labs ? [{ building: 'techlab' as BuildingType, count: labs, power: 1000, condition: 1000 }] : [], staffing: 1000, population: 50000, tick });
+    const day = (labs = 0) => {
+      let t = 0;
+      for (let h = 0; h < 24; h++) t += labOutput(st, inp(h * 60, labs)).tech;
+      return t;
+    };
+    expect(day()).toBe(24 * OPEN_RATE);
+    // Research OPEN_SOFT_STEP technologies: open research pays every 2nd hour, then every 3rd.
+    const extra = ['B_GEOLOGY', 'B_EXTRACTION', 'B_LOGISTICS', 'B_GEO_SURVEY', 'B_REFINING', 'C_OBSERVATION'].filter((x) => !rs.done.includes(x));
+    rs.done = [...rs.done, ...extra.slice(0, OPEN_SOFT_STEP)].sort();
+    expect(researchedCount(rs)).toBe(OPEN_SOFT_STEP);
+    expect(openPeriod(rs)).toBe(2);
+    expect(day()).toBe(12 * OPEN_RATE);
+    rs.done = [...rs.done, ...extra.slice(OPEN_SOFT_STEP, 2 * OPEN_SOFT_STEP)].sort();
+    expect(day()).toBe(8 * OPEN_RATE);
+    // A granted technology does not count.
+    rs.granted = [...rs.done];
+    expect(day()).toBe(24 * OPEN_RATE);
+    rs.granted = newResearch(starterTechs(s.state, st, true), 'planet').granted.filter((x) => rs.done.includes(x));
+    // Laboratories: LAB_RATE per staffed, powered lab and hour, whatever the open period.
+    expect(day(2) - day()).toBe(24 * 2 * LAB_RATE);
+    expect(SAMPLE_REWARD).toBeGreaterThan(8);
+    expect(ANOMALY_REWARD).toBeGreaterThan(40);
+    // Below 100 people there is no open research at all (unchanged rule).
+    expect(labOutput(st, { ...inp(0), population: 50 }).tech).toBe(0);
+  });
+
+  it('granted technologies are stored, validated and counted apart; a v9 save gets them from the species starter set', () => {
+    const s = game(sp(), 3000, 'f51-grant');
+    const st = me(s.state);
+    expect(validateState(s.state)).toEqual([]);
+    st.research!.granted = [...st.research!.granted, 'C_ORBIT'].sort();
+    expect(validateState(s.state).some((e) => /granted/.test(e))).toBe(true);
+    const text = readFileSync('tests/fixtures/save-v9-f50-species.json', 'utf8');
+    const raw = JSON.parse(text) as { state: GameState };
+    expect((raw.state.states[0]!.research as { granted?: string[] }).granted).toBeUndefined();
+    const a = loadSave(text);
+    for (const x of a.state.states) {
+      if (!x.research) continue;
+      expect(x.research.granted.every((id) => x.research!.done.includes(id))).toBe(true);
+      expect(x.research.granted.length).toBeGreaterThan(0);
+      expect(x.research.granted.length).toBeLessThanOrEqual(x.research.done.length);
+    }
+    expect(validateState(a.state)).toEqual([]);
+  });
+
+  it('a researched project counts as researched, not granted; save and reload keep both lists', () => {
+    const s = game(sp(), 50000, 'f51-res');
+    const st = me(s.state);
+    const rs = st.research!;
+    const before = rs.granted.length;
+    const target = ['B_GEOLOGY', 'B_LOGISTICS', 'C_OBSERVATION', 'A_ECOLOGY'].find((x) => !rs.done.includes(x))!;
+    s.submit({ issuer: st.id, cmd: { type: 'research', op: 'start', tech: target } });
+    for (let d = 0; d < 20 && !rs.done.includes(target); d++) run(s, 1440);
+    expect(rs.done).toContain(target);
+    expect(rs.granted.length).toBe(before);
+    expect(researchedCount(rs)).toBeGreaterThanOrEqual(1);
+    const back = loadSave(createSave(s.state, s.log));
+    expect(back.state.states[0]!.research!.granted).toEqual(rs.granted);
+  });
+});

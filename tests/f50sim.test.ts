@@ -342,7 +342,7 @@ describe('F5.0-07 celestial discovery', () => {
     run(s, 2 * 60);
     const f = colonyFlows(s.state, st, col);
     const g = gridHour(s.state, body, st, col, s.state.tick, false, f.staffing.industry);
-    const inp = labInput(body, st, col, g, f);
+    const inp = labInput(body, st, col, g, f, s.state.tick);
     const obs = inp.labs.find((l) => l.building === 'observatory')!;
     expect(obs).toBeDefined();
     expect(observationMilli(inp)).toBe(Math.floor((obs.count * inp.staffing * obs.power * obs.condition) / 1_000_000));

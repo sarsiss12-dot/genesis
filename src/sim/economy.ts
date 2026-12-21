@@ -639,22 +639,29 @@ export function gridHour(state: GameState, body: Body, st: PoliticalState, col: 
   return { components, sectorComp: topo.sectorComp, undergroundComp: topo.undergroundComp, unconnected: topo.unconnected };
 }
 const body0 = (state: GameState, col: Colony) => findBody(state, col.bodyId)!;
-/** Science production per hour of a state now (all colonies; same rule as the simulation hour, no commit). */
+/**
+ * Science production per day of a state now (all colonies; the simulation
+ * hour's rule summed over the next 24 hours with today's labs, no commit).
+ * Per day because open research pays only on some hours (F5.1-05).
+ */
 export function scienceRate(state: GameState, st: PoliticalState): SciencePoints {
   const out: SciencePoints = { bio: 0, tech: 0, space: 0 };
   for (const col of st.life?.colonies ?? []) {
     const body = body0(state, col);
     const f = colonyFlows(state, st, col);
     const g = gridHour(state, body, st, col, state.tick, false, f.staffing.industry);
-    const p = labOutput(st, labInput(body, st, col, g, f));
-    out.bio += p.bio;
-    out.tech += p.tech;
-    out.space += p.space;
+    const inp = labInput(body, st, col, g, f, state.tick);
+    for (let h = 0; h < 24; h++) {
+      const p = labOutput(st, { ...inp, tick: state.tick + h * 60 });
+      out.bio += p.bio;
+      out.tech += p.tech;
+      out.space += p.space;
+    }
   }
   return out;
 }
 /** Science buildings of a colony with their power and condition (F5.0-04). */
-export function labInput(body: Body, st: PoliticalState, col: Colony, g: GridResult, f: ColonyFlows): LabInput {
+export function labInput(body: Body, st: PoliticalState, col: Colony, g: GridResult, f: ColonyFlows, tick: number): LabInput {
   const labs: LabInput['labs'] = [];
   for (const sec of body.sectors) {
     if (sec.owner !== st.id) continue;
@@ -663,7 +670,7 @@ export function labInput(body: Body, st: PoliticalState, col: Colony, g: GridRes
       for (const b of LAB_TYPES) if (m[b]) labs.push({ building: b, count: m[b]!, power: powerAt(g, sec.index, 'lab', layer), condition: 1000 - sec.damage });
     }
   }
-  return { labs, staffing: f.staffing.industry, population: f.population };
+  return { labs, staffing: f.staffing.industry, population: f.population, tick };
 }
 /** Count x power permille x condition of a facility type over both layers of a sector. */
 function layerPower(g: GridResult, sec: Sector, fac: 'refinery' | 'workshop'): number {
@@ -1016,7 +1023,9 @@ export function crewPass(state: GameState, owner: Id, body: Body): (sector: numb
   const liquid = !!st && canCrossBuild(st, 'liquid');
   return (i) => {
     const sec = body.sectors[i]!;
-    if (blockedReason(d, body, sec) === null) return true;
+    // Own territory is crossable by ferry or causeway (F5.1-03 regression fix: a land colony's own
+    // islands across its own waters stay serviceable); foreign/unowned ground of the other medium needs the crossing technology.
+    if (sec.owner === owner || blockedReason(d, body, sec) === null) return true;
     return isOcean(body, sec) ? liquid : land;
   };
 }
@@ -1440,6 +1449,24 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
   }
   if (!want.length) return { none: 'ihtiyaç yok (hedefler karşılanıyor)' };
   const first = want[0]!;
+  // F5.1-03: every sector with room is beyond depot range: a storage depot extends the crews' reach
+  // toward the nearest such sector (a real order with real materials; storage reaches twice as far).
+  if (!queued('storage')) {
+    const n = body.sectors.length;
+    const far = owned.filter((i) => (buildPreview(state, st.id, body.id, i, first.b).reason ?? '').startsWith('depo hizmet menzili dışında'));
+    let pick = -1;
+    let pd = Infinity;
+    if (far.length)
+      for (const i of owned) {
+        if (count(body.sectors[i]!, 'storage') > 0) continue;
+        const dd = Math.min(...far.map((r) => ring(r, i, n)));
+        if (dd < pd && buildPreview(state, st.id, body.id, i, 'storage').ok) {
+          pd = dd;
+          pick = i;
+        }
+      }
+    if (pick >= 0) return { building: 'storage', sector: pick, layer: 'surface', reason: `${first.why}; boş alan depo menzili dışında, depo ağı uzatılıyor` };
+  }
   const any = owned.find((i) => !buildPreview(state, st.id, body.id, i, first.b).ok);
   return { none: `${first.why}: ${any !== undefined ? (buildPreview(state, st.id, body.id, any, first.b).reason ?? 'uygun yer yok') : 'uygun yer yok'}` };
 }
@@ -1608,7 +1635,7 @@ export function updateEconomy(state: GameState, hour: number, events: TickEvent[
       progressOrders(state, st, col, f, events);
       const plan = planHour(state, st, col, f, hour, true);
       applyPlan(state, st, col, f, plan);
-      const labs = labInput(body0(state, col), st, col, plan.grid, f);
+      const labs = labInput(body0(state, col), st, col, plan.grid, f, hour);
       researchHour(st, labOutput(st, labs), events);
       observe += observationMilli(labs);
       powerAlert(st, col, plan.grid, events, state.tick);

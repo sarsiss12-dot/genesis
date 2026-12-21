@@ -145,14 +145,23 @@ export function validateCatalog(techs: readonly TechDef[] = TECHS): string[] {
 
 export const RESEARCH_PARALLEL = 3;
 export const RESEARCH_QUEUE_MAX = 8;
-/** Points per hour of one fully staffed and powered laboratory / observatory. */
-export const LAB_RATE = 6;
-/** Open research of every colony (people asking questions): points per hour per pool. */
+/** Points per hour of one fully staffed and powered laboratory / observatory (F5.1-05: 6 -> 8). */
+export const LAB_RATE = 8;
+/** Open research of every colony (people asking questions): points per pool on an open hour. */
 export const OPEN_RATE = 1;
 export const OPEN_RATE_MIN_POP = 100;
-/** One-time rewards (tonnes-independent). */
-export const SAMPLE_REWARD = 8;
-export const ANOMALY_REWARD = 40;
+/**
+ * F5.1-05 soft capacity of open research (DEC-0041): basic knowledge comes
+ * from everyday life, deeper knowledge needs laboratories. Open research pays
+ * every hour while fewer than OPEN_SOFT_STEP technologies were researched
+ * (starting grants excluded), then every 2nd hour, every 3rd hour, ... It never
+ * stops, so the starter path (laboratory, observation, observatory) is never
+ * locked; laboratories and site rewards are not limited.
+ */
+export const OPEN_SOFT_STEP = 3;
+/** One-time rewards (tonnes-independent; F5.1-05: 8/40 -> 12/60). */
+export const SAMPLE_REWARD = 12;
+export const ANOMALY_REWARD = 60;
 export const LAB_POOL: Partial<Record<BuildingType, SciencePool>> = { biolab: 'bio', techlab: 'tech', observatory: 'space' };
 export const LAB_TYPES: readonly BuildingType[] = ['biolab', 'techlab', 'observatory'];
 
@@ -291,6 +300,18 @@ export interface LabInput {
   labs: { building: BuildingType; count: number; power: number; condition: number }[];
   staffing: number;
   population: number;
+  /** Tick of the economy hour (open research pays on every openPeriod-th hour). */
+  tick: number;
+}
+/** Technologies the state researched itself (done minus starting grants). */
+export function researchedCount(rs: Pick<ResearchState, 'done' | 'granted'>): number {
+  let n = 0;
+  for (const id of rs.done) if (!rs.granted.includes(id)) n++;
+  return n;
+}
+/** Hours between two open research payouts (1 = every hour). */
+export function openPeriod(rs: Pick<ResearchState, 'done' | 'granted'> | null | undefined): number {
+  return rs ? 1 + Math.floor(researchedCount(rs) / OPEN_SOFT_STEP) : 1;
 }
 export function labOutput(st: PoliticalState, inp: LabInput): SciencePoints {
   const out = zeroPoints();
@@ -304,7 +325,7 @@ export function labOutput(st: PoliticalState, inp: LabInput): SciencePoints {
   for (const p of SCIENCE_POOLS) {
     const rate = techRate(st, `sci_${p}` as RateTarget);
     out[p] = Math.floor((milli[p] * rate) / 1_000_000);
-    if (inp.population >= OPEN_RATE_MIN_POP) out[p] += OPEN_RATE;
+    if (inp.population >= OPEN_RATE_MIN_POP && Math.floor(inp.tick / 60) % openPeriod(st.research) === 0) out[p] += OPEN_RATE;
   }
   return out;
 }
@@ -443,7 +464,7 @@ export function closePrereqs(out: Set<string>): string[] {
 }
 
 export function newResearch(done: string[], focus: ResearchFocus): ResearchState {
-  return { pool: zeroPoints(), done: [...done].sort(), projects: [], queue: [], claimed: [], focus, produced: zeroPoints() };
+  return { pool: zeroPoints(), done: [...done].sort(), granted: [...done].sort(), projects: [], queue: [], claimed: [], focus, produced: zeroPoints() };
 }
 
 /** Default AI/suggestion focus from the species (planet builders, observers, life adapters). */
@@ -480,7 +501,7 @@ export function suggestResearch(rs: ResearchState, focus: ResearchFocus, rate: S
   return best?.t ?? null;
 }
 
-/** Hours until a project completes at the given production (null: never at this rate). */
+/** Hours until a project completes at the given production per day (null: never at this rate). */
 export function etaHours(rs: ResearchState, techId: string, rate: SciencePoints): number | null {
   const t = TECH.get(techId)!;
   const p = rs.projects.find((x) => x.tech === techId);
@@ -491,7 +512,7 @@ export function etaHours(rs: ResearchState, techId: string, rate: SciencePoints)
     const left = Math.max(0, (t.cost[pool] ?? 0) - paid[pool] - (p ? 0 : rs.pool[pool]));
     if (!left) continue;
     if (rate[pool] <= 0) return null;
-    h = Math.max(h, Math.ceil((left * shares) / rate[pool]));
+    h = Math.max(h, Math.ceil((left * shares * 24) / rate[pool]));
   }
   return h;
 }

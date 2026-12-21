@@ -19,11 +19,12 @@
 import { hash32 } from './biosphere';
 import { validateCommand, type Envelope } from './commands';
 import { colonyFlows, fieldsOf, type ColonyFlows } from './life';
-import { designOf } from './speciesRules';
+import { blockedReason, designOf } from './speciesRules';
 import { wildFloraCap } from './ecology';
 import { findBody } from './orbit';
 import { isAssayed, suggestBuild } from './economy';
-import { RESEARCH_PARALLEL, suggestResearch } from './research';
+import { canCrossBuild, closePrereqs, RESEARCH_PARALLEL, suggestResearch } from './research';
+import { isOcean } from './coords';
 import type { GameState, Id, PoliticalState } from './types';
 
 export const AI_PERIOD_TICKS = 360;
@@ -129,6 +130,17 @@ export function aiCommands(state: GameState): Envelope[] {
         const f = colonyFlows(state, st, col);
         if (f.foodProd < f.foodUse) ['A_HUSBANDRY', 'A_ECOLOGY'].forEach((x) => need.add(x));
         if (f.liquidProd < f.liquidUse) need.add('A_SOLVENT');
+        // F5.1-05: own sectors outside the species' habitat wait for the crossing technology (its chain
+        // first): with slower open research a full colony core otherwise stalls (500k land colony, M1).
+        const body = findBody(state, col.bodyId)!;
+        const d = designOf(state, st.id);
+        for (const sec of body.sectors) {
+          if (sec.owner !== st.id || blockedReason(d, body, sec) === null) continue;
+          const medium = isOcean(body, sec) ? 'liquid' : 'land';
+          if (canCrossBuild(st, medium)) continue;
+          for (const id of closePrereqs(new Set([medium === 'liquid' ? 'A_AQUA_LIFE' : 'A_LAND_LIFE']))) need.add(id);
+          break;
+        }
       }
       const sim = structuredClone(rs);
       for (let k = rs.projects.length; k < RESEARCH_PARALLEL && mine.length < AI_BUDGET; k++) {

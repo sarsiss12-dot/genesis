@@ -222,6 +222,8 @@ export interface ResearchState {
   pool: SciencePoints;
   /** Finished technology ids, sorted. */
   done: string[];
+  /** F5.1-05: the subset of done that was granted at the start (species identity, legacy buildings), sorted. */
+  granted: string[];
   /** Active projects (at most RESEARCH_PARALLEL), in start order. */
   projects: ResearchProject[];
   /** Waiting technology ids, started in order when a slot frees. */

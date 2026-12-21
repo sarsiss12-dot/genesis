@@ -17,7 +17,7 @@ import type { Game } from './game';
 import { summary, type ResKind, type ResSummary, type Scope } from './hudData';
 import { icon, type IconName } from './icons';
 import { buildOverlay, NO_OVERLAYS, overlayLegend, type OverlayData, type OverlayFlags } from './overlays';
-import { renderResearch, researchSig, type ResearchUi } from './researchPanel';
+import { applyResearchJump, renderResearch, researchSig, type ResearchUi } from './researchPanel';
 import { cleanPins, loadPins, ownUnits, savePins, togglePin, UNIT_LABEL, worldKey } from './pins';
 
 const RES: readonly { kind: ResKind; label: string; icon: IconName }[] = [
@@ -472,7 +472,7 @@ export class Hud {
   }
 
   // ------------------------------------------------------------ research (F5.0-05)
-  readonly researchUi: ResearchUi = { tree: 'A', open: null };
+  readonly researchUi: ResearchUi = { tree: 'A', open: null, filter: 'all', jump: null };
   private researchKey = '';
   renderResearchPanel(force = false): void {
     if (this.module !== 'research') return;
@@ -485,6 +485,7 @@ export class Hud {
     this.panelHead('Araştırma');
     renderResearch(this.modPanel, g.state, g.player, this.researchUi, (env) => g.submit(env), () => this.renderResearchPanel(true));
     this.modPanel.scrollTop = scroll;
+    applyResearchJump(this.modPanel, this.researchUi);
   }
 
   // ------------------------------------------------------------ map overlays

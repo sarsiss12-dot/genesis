@@ -11,8 +11,13 @@ import {
   etaHours,
   FOCI,
   FOCUS_LABEL,
+  LAB_RATE,
   missingText,
+  OPEN_RATE,
+  OPEN_SOFT_STEP,
+  openPeriod,
   POOL_LABEL,
+  researchedCount,
   remaining,
   RESEARCH_PARALLEL,
   startBlock,
@@ -32,9 +37,43 @@ import { SKY_LABEL, skyFn } from '../sim/sky';
 export const STATUS_LABEL: Record<TechStatus, string> = { done: 'Biliniyor', active: 'Araştırılıyor', paused: 'Duraklatıldı', queued: 'Kuyrukta', available: 'Açılabilir', locked: 'Kilitli', future: 'Gelecek paket' };
 const STATUS_MARK: Record<TechStatus, string> = { done: '✓', active: '▶', paused: '❚❚', queued: '…', available: '○', locked: '🔒', future: '◇' };
 
+export type ResearchFilter = 'all' | 'open' | 'done' | 'locked';
 export interface ResearchUi {
   tree: TechTree;
   open: string | null;
+  /** F5.1-05: status filter of the tree list. */
+  filter: ResearchFilter;
+  /** One-shot scroll target after the next rebuild (navigation row). */
+  jump: 'projects' | 'tree' | null;
+}
+const FILTERS: readonly [ResearchFilter, string][] = [
+  ['all', 'Tümü'],
+  ['open', 'Açılabilir'],
+  ['done', 'Bilinen'],
+  ['locked', 'Kilitli'],
+];
+const FILTER_OK: Record<ResearchFilter, (s: TechStatus) => boolean> = {
+  all: () => true,
+  open: (s) => s === 'available' || s === 'active' || s === 'paused' || s === 'queued',
+  done: (s) => s === 'done',
+  locked: (s) => s === 'locked' || s === 'future',
+};
+/** Prerequisites with a known/missing mark each (AND with +, OR in parentheses). */
+export function depsText(done: readonly string[], t: TechDef): string {
+  const mark = (id: string) => `${done.includes(id) ? '✓' : '✗'} ${TECH.get(id)!.name}`;
+  const parts = t.req.map(mark);
+  if (t.anyOf.length) parts.push(`(${t.anyOf.map(mark).join(' veya ')})`);
+  return parts.join(' + ');
+}
+
+/** Scroll to the navigation target of the last tap (after the panel was rebuilt and its scroll restored). */
+export function applyResearchJump(panel: HTMLElement, ui: ResearchUi): void {
+  if (!ui.jump) return;
+  const target = panel.querySelector<HTMLElement>(ui.jump === 'projects' ? '[data-role="projects-head"]' : '[data-role="rp-tree-head"]');
+  ui.jump = null;
+  if (!target) return;
+  const sticky = panel.querySelector<HTMLElement>('.rp-sticky');
+  panel.scrollTop = Math.max(0, panel.scrollTop + target.getBoundingClientRect().top - panel.getBoundingClientRect().top - (sticky?.offsetHeight ?? 0) - 4);
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
@@ -47,7 +86,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 /** Change signature: the panel is rebuilt only when this changes (once per sim hour at most). */
 export function researchSig(state: GameState, st: PoliticalState, ui: ResearchUi): string {
   const rs = st.research;
-  return rs ? `${Math.floor(state.tick / 60)}|${ui.tree}|${ui.open}|${rs.done.length}|${rs.focus}|${rs.projects.map((p) => `${p.tech}${p.paused ? 'p' : ''}`).join(',')}|${rs.queue.join(',')}` : 'none';
+  return rs ? `${Math.floor(state.tick / 60)}|${ui.tree}|${ui.open}|${ui.filter}|${rs.done.length}|${rs.focus}|${rs.projects.map((p) => `${p.tech}${p.paused ? 'p' : ''}`).join(',')}|${rs.queue.join(',')}` : 'none';
 }
 
 export function renderResearch(panel: HTMLElement, state: GameState, viewer: Id, ui: ResearchUi, submit: (env: Envelope) => void, rerender: () => void): void {
@@ -67,19 +106,56 @@ export function renderResearch(panel: HTMLElement, state: GameState, viewer: Id,
   }
   const cmd = (op: 'start' | 'queue' | 'cancel' | 'pause' | 'resume', tech: string) => submit({ issuer: viewer, cmd: { type: 'research', op, tech } });
   const rate = scienceRate(state, st);
-  // Pools.
+  // F5.1-05: sticky block = the panel head (title + close) and the navigation (projects, three trees).
+  const head = panel.querySelector('.lp-head');
+  const sticky = el('div', 'rp-sticky');
+  sticky.dataset.role = 'rp-sticky';
+  panel.insertBefore(sticky, head);
+  if (head) sticky.appendChild(head);
+  const nav = sticky.appendChild(el('div', 'lp-row rp-tabs'));
+  nav.setAttribute('role', 'tablist');
+  const jump = (to: 'projects' | 'tree', tree?: TechTree) => {
+    if (tree) ui.tree = tree;
+    if (tree) ui.open = null;
+    ui.jump = to;
+    rerender();
+  };
+  btn(`Projeler ${rs.projects.length}/${RESEARCH_PARALLEL}`, 'Aktif projelere git', () => jump('projects'), nav).dataset.role = 'rp-go-projects';
+  for (const tr of ['A', 'B', 'C'] as const) {
+    const all = TECHS.filter((t) => t.tree === tr);
+    const count = all.filter((t) => rs.done.includes(t.id)).length;
+    const b = btn(`${tr} ${count}/${all.length}`, `${tr}: ${TREE_LABEL[tr]} ağacı (${count}/${all.length} biliniyor)`, () => jump('tree', tr), nav);
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', String(ui.tree === tr));
+    b.classList.toggle('active', ui.tree === tr);
+    b.dataset.tree = tr;
+  }
+  // Pools (per day: open research pays only on some hours, F5.1-05).
   const pools = panel.appendChild(el('div', 'rp-pools'));
   pools.dataset.role = 'pools';
-  for (const p of SCIENCE_POOLS) pools.appendChild(el('span', 'rp-pool', `${POOL_LABEL[p]}: ${rs.pool[p]} (+${rate[p]}/sa)`));
-  if (rate.bio + rate.tech + rate.space <= 3) panel.appendChild(el('p', 'hint', 'Yalnız açık araştırma (koloni başına +1/sa her havuzda). Laboratuvar ve gözlemevi kurun: personel + enerji ile saatte +6.'));
-  // Priority profile (also the AI's; for the player only the suggestion).
+  for (const p of SCIENCE_POOLS) pools.appendChild(el('span', 'rp-pool', `${POOL_LABEL[p]}: ${rs.pool[p]} (+${rate[p]}/gün)`));
+  // Knowledge counts: starting grants, researched, future-locked, still open.
+  const researched = researchedCount(rs);
+  const future = TECHS.filter((t) => t.future && !rs.done.includes(t.id)).length;
+  const counts = panel.appendChild(el('p', 'hint rp-counts', `Bilinen ${rs.done.length}/${TECHS.length}: başlangıç ${rs.granted.length} · araştırılan ${researched} · gelecek pakete kilitli ${future} · kalan ${TECHS.length - rs.done.length - future}`));
+  counts.dataset.role = 'rp-counts';
+  const period = openPeriod(rs);
+  const labs = rate.bio + rate.tech + rate.space > 3 * 24;
+  const open = panel.appendChild(el('p', 'hint', `Açık araştırma +${OPEN_RATE}/${period === 1 ? 'sa' : `${period} sa`} (her ${OPEN_SOFT_STEP} araştırmada seyrekleşir)${labs ? '' : ` · laboratuvar +${LAB_RATE}/sa, sınırsız`}`));
+  open.dataset.role = 'rp-open';
+  open.title = 'Açık araştırma temel bilgiyi besler; koloni başına her havuza. Laboratuvar ve gözlemevi personel ve enerjiyle çalışır.';
+  // Priority profile (also the AI's; for the player only the suggestion): one compact row.
   const focus = panel.appendChild(el('div', 'lp-row rp-focus'));
-  focus.appendChild(el('span', 'hint', 'Öncelik:'));
+  const lab = focus.appendChild(el('label', 'hint', 'Öncelik '));
+  const sel = lab.appendChild(el('select'));
+  sel.dataset.role = 'rp-focus';
+  sel.setAttribute('aria-label', 'Araştırma önceliği');
   for (const f of FOCI) {
-    const b = btn(FOCUS_LABEL[f], `Öncelik: ${FOCUS_LABEL[f]}`, () => submit({ issuer: viewer, cmd: { type: 'research', op: 'focus', focus: f } }), focus);
-    b.classList.toggle('active', rs.focus === f);
-    b.setAttribute('aria-pressed', String(rs.focus === f));
+    const o = sel.appendChild(el('option', undefined, FOCUS_LABEL[f]));
+    o.value = f;
+    o.selected = rs.focus === f;
   }
+  sel.addEventListener('change', () => submit({ issuer: viewer, cmd: { type: 'research', op: 'focus', focus: sel.value as (typeof FOCI)[number] } }));
   const sug = suggestResearch(rs, rs.focus, rate);
   if (sug) {
     const row = panel.appendChild(el('div', 'lp-row rp-sug'));
@@ -90,7 +166,7 @@ export function renderResearch(panel: HTMLElement, state: GameState, viewer: Id,
     btn(can ? 'Kuyruğa ekle' : 'Başlat', `${sug.name} ${can ? 'kuyruğa ekle' : 'başlat'}`, () => cmd(can ? 'queue' : 'start', sug.id), row).dataset.role = 'start-suggested';
   }
   // Active projects.
-  panel.appendChild(el('h4', undefined, `Aktif projeler (${rs.projects.length}/${RESEARCH_PARALLEL})`));
+  panel.appendChild(el('h4', undefined, `Aktif projeler (${rs.projects.length}/${RESEARCH_PARALLEL})`)).dataset.role = 'projects-head';
   const act = panel.appendChild(el('div', 'ep-pane'));
   act.dataset.role = 'projects';
   if (!rs.projects.length) act.appendChild(el('p', 'hint', 'Aktif proje yok: puanlar havuzda birikir.'));
@@ -116,24 +192,23 @@ export function renderResearch(panel: HTMLElement, state: GameState, viewer: Id,
       btn('Çıkar', `${TECH.get(id)!.name} kuyruktan çıkar`, () => cmd('cancel', id), r);
     });
   }
-  // Trees.
-  const tabs = panel.appendChild(el('div', 'lp-row rp-tabs'));
-  tabs.setAttribute('role', 'tablist');
-  for (const tr of ['A', 'B', 'C'] as const) {
-    const count = TECHS.filter((t) => t.tree === tr && rs.done.includes(t.id)).length;
-    const b = btn(`${tr}: ${TREE_LABEL[tr]} (${count}/${TECHS.filter((t) => t.tree === tr).length})`, TREE_LABEL[tr], () => {
-      ui.tree = tr;
-      ui.open = null;
+  // Tree list with a status filter and readable dependencies.
+  panel.appendChild(el('h4', 'rp-tree-head', `${ui.tree}: ${TREE_LABEL[ui.tree]}`)).dataset.role = 'rp-tree-head';
+  const filt = panel.appendChild(el('div', 'lp-row rp-filter'));
+  filt.dataset.role = 'rp-filter';
+  for (const [k, label] of FILTERS) {
+    const b = btn(label, `Filtre: ${label}`, () => {
+      ui.filter = k;
       rerender();
-    }, tabs);
-    b.setAttribute('role', 'tab');
-    b.setAttribute('aria-selected', String(ui.tree === tr));
-    b.classList.toggle('active', ui.tree === tr);
-    b.dataset.tree = tr;
+    }, filt);
+    b.classList.toggle('active', ui.filter === k);
+    b.setAttribute('aria-pressed', String(ui.filter === k));
   }
   const list = panel.appendChild(el('div', 'ep-pane rp-list'));
   list.dataset.role = 'tree';
-  for (const t of TECHS.filter((x) => x.tree === ui.tree)) {
+  const shown = TECHS.filter((x) => x.tree === ui.tree && FILTER_OK[ui.filter](techStatus(rs, x)));
+  if (!shown.length) list.appendChild(el('p', 'hint', 'Bu filtrede teknoloji yok.'));
+  for (const t of shown) {
     const s = techStatus(rs, t);
     const row = list.appendChild(el('div', `lp-job rp-tech rp-${s}`));
     row.dataset.tech = t.id;
@@ -144,6 +219,7 @@ export function renderResearch(panel: HTMLElement, state: GameState, viewer: Id,
     }, row);
     name.classList.add('rp-name');
     name.setAttribute('aria-expanded', String(ui.open === t.id));
+    if (s === 'locked' && ui.open !== t.id) row.appendChild(el('span', 'hint rp-deps', `← ${depsText(rs.done, t)}`)).dataset.role = 'deps';
     if (ui.open === t.id) techDetail(row, t, s, rs, rate, cmd, btn);
   }
   // F5.0-07: sky knowledge (tree C): what the observatories found, and what they are doing.
@@ -178,14 +254,14 @@ function techDetail(
   box.dataset.role = 'tech-detail';
   box.appendChild(el('p', undefined, t.info));
   box.appendChild(el('p', 'hint', `Maliyet: ${costText(t.cost)}`));
-  const req = [...t.req.map((r) => TECH.get(r)!.name)];
-  if (t.anyOf.length) req.push(`(${t.anyOf.map((r) => TECH.get(r)!.name).join(' veya ')})`);
-  if (req.length) box.appendChild(el('p', 'hint', `Önkoşul: ${req.join(' + ')}`));
+  if (t.req.length || t.anyOf.length) box.appendChild(el('p', 'hint', `Önkoşul: ${depsText(rs.done, t)}`)).dataset.role = 'prereq';
+  const opens = TECHS.filter((x) => x.req.includes(t.id) || x.anyOf.includes(t.id));
+  if (opens.length) box.appendChild(el('p', 'hint', `Açtığı: ${opens.map((x) => `${x.tree}·${x.name}`).join(', ')}`)).dataset.role = 'unlocks';
   if (s === 'locked') box.appendChild(el('p', 'warn', `Eksik: ${missingText(rs.done, t)}`));
   if (s === 'future') box.appendChild(el('p', 'hint', `Gelecek araç paketi (${t.future}): şimdi araştırılamaz; bağımlılık kimliği olarak listelenir.`));
   if (s === 'available' || s === 'locked') {
     const eta = s === 'available' ? etaHours(rs, t.id, rate) : null;
-    if (eta !== null) box.appendChild(el('p', 'hint', `Tahmini süre (şu anki üretimle): ≈ ${eta} sa`));
+    if (eta !== null) box.appendChild(el('p', 'hint', `Tahmini süre (bugünkü üretimle): ≈ ${eta} sa`));
     const why = startBlock(rs, t.id, false);
     const whyQ = startBlock(rs, t.id, true);
     const acts = box.appendChild(el('div', 'lp-row'));

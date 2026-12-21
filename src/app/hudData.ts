@@ -237,7 +237,7 @@ function scienceSummary(state: GameState, st: PoliticalState): ResSummary {
   const rs = st.research;
   if (!rs) return { chip: '—', warn: false, rows: [], empty: 'Bu dünyada araştırma sistemi yok (klasik kip).' };
   const rate = scienceRate(state, st);
-  const rows: Row[] = SCIENCE_POOLS.map((p) => ({ label: `${POOL_LABEL[p]} bilim`, value: `${nf(rs.pool[p])} (+${nf(rate[p])}/sa)` }));
+  const rows: Row[] = SCIENCE_POOLS.map((p) => ({ label: `${POOL_LABEL[p]} bilim`, value: `${nf(rs.pool[p])} (+${nf(rate[p])}/gün)` }));
   rows.push({ label: 'Aktif projeler', value: `${rs.projects.length}/3`, head: true });
   for (const x of rs.projects) {
     const eta = etaHours(rs, x.tech, rate);
