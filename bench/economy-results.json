@@ -1,0 +1,76 @@
+{
+  "env": {
+    "when": "2026-12-21T06:56:00.692Z",
+    "node": "v22.23.5",
+    "platform": "linux",
+    "cpus": 4,
+    "cpuModel": "Intel(R) Xeon(R) Processor @ 2.30GHz"
+  },
+  "results": [
+    {
+      "name": "tick (amortised hour): 3k colony, start buildings",
+      "workload": {
+        "states": 2,
+        "playerBuildings": 22,
+        "playerPop": 3000,
+        "orders": 0,
+        "tick": 1440
+      },
+      "medianMs": 0.0119,
+      "p95Ms": 0.0394,
+      "hours": 12
+    },
+    {
+      "name": "tick (amortised hour): 50k colony, start buildings",
+      "workload": {
+        "states": 2,
+        "playerBuildings": 140,
+        "playerPop": 50165,
+        "orders": 0,
+        "tick": 1440
+      },
+      "medianMs": 0.0124,
+      "p95Ms": 0.0169,
+      "hours": 12
+    },
+    {
+      "name": "tick (amortised hour): 500k colony, start buildings",
+      "workload": {
+        "states": 2,
+        "playerBuildings": 1245,
+        "playerPop": 501650,
+        "orders": 0,
+        "tick": 1440
+      },
+      "medianMs": 0.0106,
+      "p95Ms": 0.0224,
+      "hours": 12
+    },
+    {
+      "name": "tick (amortised hour): 500k colony + 10,000 buildings",
+      "workload": {
+        "states": 2,
+        "playerBuildings": 11245,
+        "playerPop": 500000,
+        "orders": 0,
+        "tick": 1440
+      },
+      "medianMs": 0.0146,
+      "p95Ms": 0.0244,
+      "hours": 12
+    },
+    {
+      "name": "viewer projection + hash (500k + 10,000 buildings)",
+      "workload": {
+        "states": 2,
+        "playerBuildings": 11245,
+        "playerPop": 500000,
+        "orders": 0,
+        "tick": 2160
+      },
+      "medianMs": 7.386,
+      "p95Ms": 0,
+      "hours": 0
+    }
+  ]
+}

@@ -231,6 +231,52 @@ export function drawArchBuilding(ctx: CanvasRenderingContext2D, style: ArchStyle
   if (damage > 0) damageMarks(ctx, style, w, h, damage, seed);
 }
 
+/** Bounded sprite cache for finished forms (close zoom draws the same few forms every frame). */
+const SPRITES = new Map<string, HTMLCanvasElement>();
+const SPRITE_MAX = 160;
+const SPRITE_MAX_PX = 160;
+const SPRITE_PAD = 3;
+
+/**
+ * drawArchBuilding through the sprite cache: the form is rasterised once per
+ * style/function/device-pixel size/colour/damage step/height variant and then
+ * blitted with the current rotation. Damage is quantised to 250‰ steps and the
+ * seeded height to three variants; falls back to direct drawing without a DOM.
+ */
+export function drawArchBuildingCached(ctx: CanvasRenderingContext2D, style: ArchStyle, type: BuildingType, slotW: number, color: string, damage: number, seed: number): void {
+  const t = typeof ctx.getTransform === 'function' ? ctx.getTransform() : null;
+  const scale = t ? Math.hypot(t.a, t.b) : 0;
+  const px = Math.round(slotW * scale);
+  if (!t || typeof document === 'undefined' || px < 4 || px > SPRITE_MAX_PX) {
+    drawArchBuilding(ctx, style, type, slotW, color, damage, seed);
+    return;
+  }
+  const dmg = damage <= 0 ? 0 : Math.min(4, Math.ceil(damage / 250)) * 250;
+  const variant = (seed >>> 0) % 3;
+  const lw = Math.round(ctx.lineWidth * scale * 4) / 4;
+  const key = `${style}|${type}|${px}|${color}|${dmg}|${variant}|${lw}`;
+  let c = SPRITES.get(key);
+  if (!c) {
+    c = document.createElement('canvas');
+    c.width = Math.ceil(px * 1.8) + 2 * SPRITE_PAD;
+    c.height = Math.ceil(px * 2.5) + 2 * SPRITE_PAD;
+    const g = c.getContext('2d');
+    if (!g) {
+      drawArchBuilding(ctx, style, type, slotW, color, damage, seed);
+      return;
+    }
+    g.translate(c.width / 2, c.height - SPRITE_PAD);
+    g.lineWidth = lw;
+    drawArchBuilding(g, style, type, px, color, dmg, variant);
+    if (SPRITES.size >= SPRITE_MAX) SPRITES.delete(SPRITES.keys().next().value!);
+    SPRITES.set(key, c);
+  }
+  ctx.save();
+  ctx.scale(1 / scale, 1 / scale);
+  ctx.drawImage(c, -c.width / 2, -(c.height - SPRITE_PAD));
+  ctx.restore();
+}
+
 function damageMarks(ctx: CanvasRenderingContext2D, style: ArchStyle, w: number, h: number, damage: number, seed: number): void {
   ctx.save();
   massing(ctx, style, w, h);

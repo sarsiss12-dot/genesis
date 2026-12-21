@@ -10,7 +10,7 @@ import { isOcean } from '../sim/coords';
 import type { TickEvent } from '../sim/events';
 import { strikeSpec } from '../sim/meteor';
 import { Session } from '../sim/session';
-import { RESOURCES, type GameState, type Id, type WorldConfig } from '../sim/types';
+import { RESOURCES, type GameState, type Id, type Material, type WorldConfig } from '../sim/types';
 import { angleDelta, applyLock, Camera, CameraFlight, dragZone, makeLock, rotateLock, stableAngleRadius, type FollowLock } from './camera';
 import { FixedStepClock } from './clock';
 import { GestureTracker, type GestureAction } from './gestures';
@@ -532,7 +532,7 @@ export class Game {
         this.toast(`Ekoloji uyarısı: ${e.sectors} sektörde aşırı hasat — toprak bozuluyor. Hasadı sürdürülebilir/restorasyon yapın.`);
       } else if (e.type === 'colonyLost' && e.stateId === this.player) {
         const body = this.state.bodies.find((b) => b.id === e.bodyId);
-        this.note(`Koloni kayboldu: ${body?.name ?? e.bodyId} (yerel stok kaybı: besin ${e.food}, sıvı ${e.liquid})`);
+        this.note(`Koloni kayboldu: ${body?.name ?? e.bodyId} (yerel stok kaybı: besin ${e.food}, sıvı ${e.liquid}, malzeme ${Object.values(e.materials).reduce((a, v) => a + (v ?? 0), 0)} t)`);
       }
     }
     this.flashes = this.flashes.filter((f) => f.until > now);
@@ -1046,6 +1046,12 @@ export class Game {
       ? `${s.bodies.find((b) => b.id === homeCol.bodyId)?.name ?? ''} yerel: ${(['iron', 'steel', 'wire', 'components'] as const).map((m) => `${MATERIAL_LABEL[m]} ${homeCol.stock[m] ?? 0}`).join(' · ')}`
       : `Silikat ${me.stock.silicate ?? 0} t · Demir ${me.stock.iron ?? 0} t`;
     info.textContent = `${me.name} · Gün ${day} ${hh}:${mm} · Tick ${s.tick} · Nüfus ${pop.toLocaleString('tr-TR')} · ${res} · Meteor ${s.meteors.length}`;
+    if (me.life) {
+      // Global line = sum over colonies (display only; every use draws from the local stock).
+      const sum: Partial<Record<Material, number>> = {};
+      for (const c of me.life.colonies) for (const [m, v] of Object.entries(c.stock) as [Material, number][]) sum[m] = (sum[m] ?? 0) + v;
+      info.title = `Tüm koloniler toplamı (${me.life.colonies.length} koloni; kullanım yalnız yerel stoktan, gövdeler arası nakliye henüz yok): ${(Object.entries(sum) as [Material, number][]).map(([m, v]) => `${MATERIAL_LABEL[m]} ${v}`).join(' · ') || '—'} · ayrıntı: 🏭 Ekonomi paneli`;
+    } else info.title = '';
     const lifeEl = document.getElementById('hud-life');
     if (lifeEl) {
       if (me.life) {

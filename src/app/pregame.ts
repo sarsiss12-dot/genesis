@@ -699,7 +699,7 @@ export class Pregame {
         this.aiStates = Number(n);
         this.refresh();
       },
-      'YZ türleri ve başlangıç gezegenleri tohumdan üretilir; türleri keşfedilene kadar bilinmez. YZ ekonomisi/ordusu bu sürümde yok.',
+      'YZ türleri ve başlangıç gezegenleri tohumdan üretilir; türleri keşfedilene kadar bilinmez. YZ aynı komutlarla ekonomi kurar; ordusu bu sürümde yok.',
     );
     const pg = this.group(`Başlangıç nüfusu (${POPULATION_MIN.toLocaleString('tr-TR')}–${POPULATION_MAX.toLocaleString('tr-TR')})`);
     const pop = document.createElement('input');

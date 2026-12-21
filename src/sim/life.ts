@@ -158,6 +158,17 @@ export function farmFactor(d: SpeciesDesign, body: Body, sec: Sector, w?: Pick<W
   return Math.floor((f * cultivationPermille(d, w?.tempK ?? c?.tempK ?? 0)) / 1000);
 }
 
+/**
+ * Extra base output (farm-factor permille, before staffing and weather) of one
+ * more farm in a sector. Pastures saturate: past the fodder the wild cover can
+ * give, another farm adds nothing (F4.0-11 start sizing and AI placement).
+ */
+export function farmGain(d: SpeciesDesign, body: Body, sec: Sector): number {
+  const k = sec.buildings.farm ?? 0;
+  const at = (n: number) => n * farmFactor(d, body, { ...sec, buildings: { ...sec.buildings, farm: n } });
+  return Math.max(0, at(k + 1) - at(k));
+}
+
 /** Cultivated fields that take wild ground (herbivore/omnivore crops). */
 export function fieldsOf(d: SpeciesDesign, sec: Sector): number {
   return d.metabolism === 'heterotroph' && d.diet !== 'carnivore' ? (sec.buildings.farm ?? 0) : 0;
@@ -619,7 +630,8 @@ function syncColonies(state: GameState, st: PoliticalState, presence: ReadonlySe
   const life = st.life!;
   const kept = life.colonies.filter((c) => {
     if (presence.has(c.bodyId)) return true;
-    events.push({ type: 'colonyLost', stateId: st.id, bodyId: c.bodyId, food: c.food, liquid: c.liquid });
+    // F4.0-02: the material stock stays behind (recorded loss); capture is a later feature.
+    events.push({ type: 'colonyLost', stateId: st.id, bodyId: c.bodyId, food: c.food, liquid: c.liquid, materials: { ...c.stock } });
     return false;
   });
   for (const id of presence) if (!kept.some((c) => c.bodyId === id)) kept.push(newColony(id));

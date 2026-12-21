@@ -1,0 +1,773 @@
+{
+  "S1": [
+    {
+      "species": "karbon-su kara hepçil",
+      "popStart": 3000,
+      "mode": "ai",
+      "pop": [
+        3000,
+        3276
+      ],
+      "popPct": 9.2,
+      "food": 13152,
+      "liquid": 13152,
+      "health": 1000,
+      "welfare": 920,
+      "shortages": 0,
+      "ordersDone": 1,
+      "openOrders": 0,
+      "built": {
+        "farm": 1
+      },
+      "stockRaw": 3050,
+      "stockProducts": 210,
+      "depositsUsed": 0,
+      "gridKw": 340,
+      "demandKw": 0,
+      "buildCrew": 0,
+      "reasons": [
+        "işçi yok (çıkarım/üretim işi)"
+      ],
+      "strategy": "conserve",
+      "style": "fiber",
+      "rivals": [
+        {
+          "id": 21,
+          "strategy": "industry",
+          "pop": 3234,
+          "built": 23,
+          "orders": 0,
+          "style": "shell"
+        }
+      ]
+    },
+    {
+      "species": "karbon-su kara hepçil",
+      "popStart": 50000,
+      "mode": "ai",
+      "pop": [
+        50000,
+        55194
+      ],
+      "popPct": 10.4,
+      "food": 220128,
+      "liquid": 220128,
+      "health": 1000,
+      "welfare": 980,
+      "shortages": 0,
+      "ordersDone": 7,
+      "openOrders": 1,
+      "built": {
+        "mine": 1,
+        "farm": 1,
+        "refinery": 1,
+        "geothermal": 4
+      },
+      "stockRaw": 7020,
+      "stockProducts": 700,
+      "depositsUsed": 5620,
+      "gridKw": 1154,
+      "demandKw": 326,
+      "buildCrew": 200,
+      "reasons": [
+        "hedef stoklar dolu",
+        "Hafif alaşım: girdi yok (Alüminyum veya Titanyum)"
+      ],
+      "strategy": "conserve",
+      "style": "fiber",
+      "rivals": [
+        {
+          "id": 21,
+          "strategy": "industry",
+          "pop": 54152,
+          "built": 146,
+          "orders": 1,
+          "style": "shell"
+        }
+      ]
+    },
+    {
+      "species": "karbon-su kara hepçil",
+      "popStart": 500000,
+      "mode": "ai",
+      "pop": [
+        500000,
+        551943
+      ],
+      "popPct": 10.4,
+      "food": 2200512,
+      "liquid": 2200512,
+      "health": 1000,
+      "welfare": 980,
+      "shortages": 0,
+      "ordersDone": 37,
+      "openOrders": 1,
+      "built": {
+        "housing": 13,
+        "mine": 1,
+        "farm": 18,
+        "refinery": 1,
+        "geothermal": 4
+      },
+      "stockRaw": 6760,
+      "stockProducts": 700,
+      "depositsUsed": 7280,
+      "gridKw": 1100,
+      "demandKw": 288,
+      "buildCrew": 200,
+      "reasons": [
+        "hedef stoklar dolu",
+        "Hafif alaşım: girdi yok (Alüminyum veya Titanyum)"
+      ],
+      "strategy": "conserve",
+      "style": "fiber",
+      "rivals": [
+        {
+          "id": 21,
+          "strategy": "industry",
+          "pop": 514591,
+          "built": 1045,
+          "orders": 1,
+          "style": "shell"
+        }
+      ]
+    },
+    {
+      "species": "karbon-su kara hepçil",
+      "popStart": 50000,
+      "mode": "unmanaged",
+      "pop": [
+        50000,
+        55194
+      ],
+      "popPct": 10.4,
+      "food": 220128,
+      "liquid": 220128,
+      "health": 1000,
+      "welfare": 980,
+      "shortages": 0,
+      "ordersDone": 0,
+      "openOrders": 0,
+      "built": {},
+      "stockRaw": 5900,
+      "stockProducts": 90,
+      "depositsUsed": 2800,
+      "gridKw": 340,
+      "demandKw": 130,
+      "buildCrew": 0,
+      "reasons": [
+        "hedef stoklar dolu",
+        "Bileşen: girdi yok (Çelik+Tel veya Hafif alaşım+Tel)"
+      ],
+      "strategy": "insan (yönetimsiz)",
+      "style": "fiber",
+      "rivals": [
+        {
+          "id": 21,
+          "strategy": "industry",
+          "pop": 54152,
+          "built": 146,
+          "orders": 1,
+          "style": "shell"
+        }
+      ]
+    },
+    {
+      "species": "silisyum-metan sucul otçul",
+      "popStart": 3000,
+      "mode": "ai",
+      "pop": [
+        3000,
+        3000
+      ],
+      "popPct": 0,
+      "food": 3037,
+      "liquid": 9024,
+      "health": 950,
+      "welfare": 620,
+      "shortages": 0,
+      "ordersDone": 0,
+      "openOrders": 1,
+      "built": {},
+      "stockRaw": 3050,
+      "stockProducts": 210,
+      "depositsUsed": 0,
+      "gridKw": 171,
+      "demandKw": 0,
+      "buildCrew": 0,
+      "reasons": [
+        "işçi yok (çıkarım/üretim işi)"
+      ],
+      "strategy": "growth",
+      "style": "shell",
+      "rivals": [
+        {
+          "id": 20,
+          "strategy": "conserve",
+          "pop": 883,
+          "built": 30,
+          "orders": 1,
+          "style": "lattice"
+        }
+      ]
+    },
+    {
+      "species": "silisyum-metan sucul otçul",
+      "popStart": 50000,
+      "mode": "ai",
+      "pop": [
+        50000,
+        53088
+      ],
+      "popPct": 6.2,
+      "food": 190800,
+      "liquid": 238464,
+      "health": 950,
+      "welfare": 980,
+      "shortages": 0,
+      "ordersDone": 5,
+      "openOrders": 0,
+      "built": {
+        "storage": 1,
+        "mine": 1,
+        "farm": 1,
+        "geothermal": 1,
+        "refinery": 1
+      },
+      "stockRaw": 7720,
+      "stockProducts": 700,
+      "depositsUsed": 6030,
+      "gridKw": 407,
+      "demandKw": 330,
+      "buildCrew": 0,
+      "reasons": [
+        "hedef stoklar dolu",
+        "Hafif alaşım: girdi yok (Alüminyum veya Titanyum)"
+      ],
+      "strategy": "growth",
+      "style": "shell",
+      "rivals": [
+        {
+          "id": 20,
+          "strategy": "conserve",
+          "pop": 13870,
+          "built": 383,
+          "orders": 0,
+          "style": "lattice"
+        }
+      ]
+    },
+    {
+      "species": "silisyum-metan sucul otçul",
+      "popStart": 500000,
+      "mode": "ai",
+      "pop": [
+        500000,
+        530886
+      ],
+      "popPct": 6.2,
+      "food": 1271616,
+      "liquid": 1589568,
+      "health": 950,
+      "welfare": 980,
+      "shortages": 0,
+      "ordersDone": 14,
+      "openOrders": 2,
+      "built": {
+        "housing": 10,
+        "mine": 1,
+        "farm": 2,
+        "refinery": 1
+      },
+      "stockRaw": 6840,
+      "stockProducts": 60,
+      "depositsUsed": 4890,
+      "gridKw": 171,
+      "demandKw": 89,
+      "buildCrew": 400,
+      "reasons": [
+        "hedef stoklar dolu",
+        "şebeke bağlantısı yok",
+        "enerji yok veya şebeke bağlantısı yok"
+      ],
+      "strategy": "growth",
+      "style": "shell",
+      "rivals": [
+        {
+          "id": 20,
+          "strategy": "conserve",
+          "pop": 138015,
+          "built": 3753,
+          "orders": 0,
+          "style": "lattice"
+        }
+      ]
+    },
+    {
+      "species": "silisyum-metan sucul otçul",
+      "popStart": 50000,
+      "mode": "unmanaged",
+      "pop": [
+        50000,
+        53088
+      ],
+      "popPct": 6.2,
+      "food": 127200,
+      "liquid": 158976,
+      "health": 950,
+      "welfare": 980,
+      "shortages": 0,
+      "ordersDone": 0,
+      "openOrders": 0,
+      "built": {},
+      "stockRaw": 5950,
+      "stockProducts": 90,
+      "depositsUsed": 2850,
+      "gridKw": 171,
+      "demandKw": 130,
+      "buildCrew": 0,
+      "reasons": [
+        "hedef stoklar dolu",
+        "Bileşen: girdi yok (Çelik+Tel veya Hafif alaşım+Tel)"
+      ],
+      "strategy": "insan (yönetimsiz)",
+      "style": "shell",
+      "rivals": [
+        {
+          "id": 20,
+          "strategy": "conserve",
+          "pop": 13870,
+          "built": 383,
+          "orders": 0,
+          "style": "lattice"
+        }
+      ]
+    },
+    {
+      "species": "bor-amonyak amfibik etçil",
+      "popStart": 3000,
+      "mode": "ai",
+      "pop": [
+        3000,
+        3212
+      ],
+      "popPct": 7.1,
+      "food": 15456,
+      "liquid": 15456,
+      "health": 980,
+      "welfare": 920,
+      "shortages": 0,
+      "ordersDone": 0,
+      "openOrders": 0,
+      "built": {},
+      "stockRaw": 4228,
+      "stockProducts": 90,
+      "depositsUsed": 1128,
+      "gridKw": 285,
+      "demandKw": 29,
+      "buildCrew": 0,
+      "reasons": [
+        "Bileşen: girdi yok (Çelik+Tel veya Hafif alaşım+Tel)"
+      ],
+      "strategy": "growth",
+      "style": "strata",
+      "rivals": [
+        {
+          "id": 20,
+          "strategy": "conserve",
+          "pop": 1009,
+          "built": 27,
+          "orders": 1,
+          "style": "fiber"
+        }
+      ]
+    },
+    {
+      "species": "bor-amonyak amfibik etçil",
+      "popStart": 50000,
+      "mode": "ai",
+      "pop": [
+        50000,
+        54007
+      ],
+      "popPct": 8,
+      "food": 258624,
+      "liquid": 258624,
+      "health": 980,
+      "welfare": 980,
+      "shortages": 0,
+      "ordersDone": 5,
+      "openOrders": 0,
+      "built": {
+        "refinery": 1,
+        "farm": 4
+      },
+      "stockRaw": 7666,
+      "stockProducts": 90,
+      "depositsUsed": 4836,
+      "gridKw": 285,
+      "demandKw": 130,
+      "buildCrew": 0,
+      "reasons": [
+        "hedef stoklar dolu",
+        "enerji yok veya şebeke bağlantısı yok",
+        "Bileşen: girdi yok (Çelik+Tel veya Hafif alaşım+Tel)"
+      ],
+      "strategy": "growth",
+      "style": "strata",
+      "rivals": [
+        {
+          "id": 20,
+          "strategy": "conserve",
+          "pop": 17150,
+          "built": 237,
+          "orders": 1,
+          "style": "fiber"
+        }
+      ]
+    },
+    {
+      "species": "bor-amonyak amfibik etçil",
+      "popStart": 500000,
+      "mode": "ai",
+      "pop": [
+        500000,
+        389096
+      ],
+      "popPct": -22.2,
+      "food": 32734,
+      "liquid": 1945152,
+      "health": 302,
+      "welfare": 880,
+      "shortages": 1,
+      "ordersDone": 28,
+      "openOrders": 0,
+      "built": {
+        "refinery": 1,
+        "farm": 27
+      },
+      "stockRaw": 6631,
+      "stockProducts": 90,
+      "depositsUsed": 4836,
+      "gridKw": 285,
+      "demandKw": 130,
+      "buildCrew": 0,
+      "reasons": [
+        "hedef stoklar dolu",
+        "enerji yok veya şebeke bağlantısı yok",
+        "Bileşen: girdi yok (Çelik+Tel veya Hafif alaşım+Tel)"
+      ],
+      "strategy": "growth",
+      "style": "strata",
+      "rivals": [
+        {
+          "id": 20,
+          "strategy": "conserve",
+          "pop": 168579,
+          "built": 2223,
+          "orders": 0,
+          "style": "fiber"
+        }
+      ]
+    },
+    {
+      "species": "bor-amonyak amfibik etçil",
+      "popStart": 50000,
+      "mode": "unmanaged",
+      "pop": [
+        50000,
+        54007
+      ],
+      "popPct": 8,
+      "food": 258624,
+      "liquid": 258624,
+      "health": 980,
+      "welfare": 980,
+      "shortages": 0,
+      "ordersDone": 0,
+      "openOrders": 0,
+      "built": {},
+      "stockRaw": 5900,
+      "stockProducts": 90,
+      "depositsUsed": 2800,
+      "gridKw": 285,
+      "demandKw": 130,
+      "buildCrew": 0,
+      "reasons": [
+        "hedef stoklar dolu",
+        "Bileşen: girdi yok (Çelik+Tel veya Hafif alaşım+Tel)"
+      ],
+      "strategy": "insan (yönetimsiz)",
+      "style": "strata",
+      "rivals": [
+        {
+          "id": 20,
+          "strategy": "conserve",
+          "pop": 17150,
+          "built": 237,
+          "orders": 1,
+          "style": "fiber"
+        }
+      ]
+    },
+    {
+      "species": "hibrit-formamid yeraltı kemotrof",
+      "popStart": 3000,
+      "mode": "ai",
+      "pop": [
+        3000,
+        3242
+      ],
+      "popPct": 8.1,
+      "food": 14304,
+      "liquid": 16896,
+      "health": 1000,
+      "welfare": 920,
+      "shortages": 0,
+      "ordersDone": 0,
+      "openOrders": 0,
+      "built": {},
+      "stockRaw": 3412,
+      "stockProducts": 118,
+      "depositsUsed": 312,
+      "gridKw": 123,
+      "demandKw": 18,
+      "buildCrew": 0,
+      "reasons": [
+        "üretim birikiyor (kısmi parti)"
+      ],
+      "strategy": "conserve",
+      "style": "lattice",
+      "rivals": [
+        {
+          "id": 21,
+          "strategy": "industry",
+          "pop": 3188,
+          "built": 24,
+          "orders": 1,
+          "style": "strata"
+        }
+      ]
+    },
+    {
+      "species": "hibrit-formamid yeraltı kemotrof",
+      "popStart": 50000,
+      "mode": "ai",
+      "pop": [
+        50000,
+        54537
+      ],
+      "popPct": 9.1,
+      "food": 239328,
+      "liquid": 282816,
+      "health": 1000,
+      "welfare": 980,
+      "shortages": 0,
+      "ordersDone": 4,
+      "openOrders": 0,
+      "built": {
+        "mine": 1,
+        "geothermal": 2,
+        "refinery": 1
+      },
+      "stockRaw": 7100,
+      "stockProducts": 700,
+      "depositsUsed": 5400,
+      "gridKw": 421,
+      "demandKw": 330,
+      "buildCrew": 0,
+      "reasons": [
+        "hedef stoklar dolu",
+        "Hafif alaşım: girdi yok (Alüminyum veya Titanyum)"
+      ],
+      "strategy": "conserve",
+      "style": "lattice",
+      "rivals": [
+        {
+          "id": 21,
+          "strategy": "industry",
+          "pop": 54152,
+          "built": 150,
+          "orders": 1,
+          "style": "strata"
+        }
+      ]
+    },
+    {
+      "species": "hibrit-formamid yeraltı kemotrof",
+      "popStart": 500000,
+      "mode": "ai",
+      "pop": [
+        500000,
+        545379
+      ],
+      "popPct": 9.1,
+      "food": 2392800,
+      "liquid": 2827776,
+      "health": 1000,
+      "welfare": 980,
+      "shortages": 0,
+      "ordersDone": 21,
+      "openOrders": 1,
+      "built": {
+        "housing": 13,
+        "mine": 1,
+        "farm": 4,
+        "geothermal": 2,
+        "refinery": 1
+      },
+      "stockRaw": 7100,
+      "stockProducts": 700,
+      "depositsUsed": 6720,
+      "gridKw": 421,
+      "demandKw": 311,
+      "buildCrew": 200,
+      "reasons": [
+        "hedef stoklar dolu",
+        "Hafif alaşım: girdi yok (Alüminyum veya Titanyum)"
+      ],
+      "strategy": "conserve",
+      "style": "lattice",
+      "rivals": [
+        {
+          "id": 21,
+          "strategy": "industry",
+          "pop": 516032,
+          "built": 1082,
+          "orders": 1,
+          "style": "strata"
+        }
+      ]
+    },
+    {
+      "species": "hibrit-formamid yeraltı kemotrof",
+      "popStart": 50000,
+      "mode": "unmanaged",
+      "pop": [
+        50000,
+        54537
+      ],
+      "popPct": 9.1,
+      "food": 239328,
+      "liquid": 282816,
+      "health": 1000,
+      "welfare": 980,
+      "shortages": 0,
+      "ordersDone": 0,
+      "openOrders": 0,
+      "built": {},
+      "stockRaw": 5900,
+      "stockProducts": 90,
+      "depositsUsed": 2800,
+      "gridKw": 123,
+      "demandKw": 130,
+      "buildCrew": 0,
+      "reasons": [
+        "hedef stoklar dolu",
+        "Bileşen: girdi yok (Çelik+Tel veya Hafif alaşım+Tel)"
+      ],
+      "strategy": "insan (yönetimsiz)",
+      "style": "lattice",
+      "rivals": [
+        {
+          "id": 21,
+          "strategy": "industry",
+          "pop": 54152,
+          "built": 150,
+          "orders": 1,
+          "style": "strata"
+        }
+      ]
+    }
+  ],
+  "S2": {
+    "species": "bor-amonyak sucul etçil",
+    "popStart": 3000,
+    "days": 120,
+    "pop": [
+      3000,
+      3833
+    ],
+    "popPct": 27.8,
+    "food": 18432,
+    "liquid": 18432,
+    "health": 1000,
+    "welfare": 920,
+    "shortages": 0,
+    "ordersDone": 2,
+    "openOrders": 0,
+    "built": {
+      "farm": 2
+    },
+    "stockRaw": 3000,
+    "stockProducts": 210,
+    "depositsUsed": 0,
+    "gridKw": 178,
+    "demandKw": 0,
+    "buildCrew": 0,
+    "reasons": [
+      "işçi yok (çıkarım/üretim işi)"
+    ],
+    "strategy": "conserve",
+    "style": "shell",
+    "rivals": [
+      {
+        "id": 19,
+        "strategy": "growth",
+        "pop": 3527,
+        "built": 16,
+        "orders": 0,
+        "style": "lattice"
+      }
+    ]
+  },
+  "S3": {
+    "rejected": [],
+    "ordersPlaced": [
+      "mine",
+      "refinery",
+      "storage"
+    ],
+    "reservedAfterOrder": 210,
+    "after5d": {
+      "done": [
+        "storage",
+        "mine",
+        "refinery"
+      ],
+      "open": 0,
+      "steel": 40,
+      "wire": 20,
+      "components": 40,
+      "iron": 1500
+    },
+    "zone10d": {
+      "zoneOrdersDone": 2,
+      "zones": [
+        {
+          "name": "Muki",
+          "spent": 0
+        }
+      ]
+    },
+    "outage": {
+      "components": 1,
+      "gen": 0,
+      "reasons": [
+        "hedef stoklar dolu",
+        "enerji yok veya şebeke bağlantısı yok"
+      ],
+      "foodStillPositive": true
+    },
+    "reconnected": {
+      "components": 1,
+      "gen": 391
+    },
+    "saveLoadEqual": true,
+    "continueEqual": true
+  },
+  "S4": {
+    "replayEqual": true,
+    "tick": 14400
+  }
+}

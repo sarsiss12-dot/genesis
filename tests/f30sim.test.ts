@@ -86,6 +86,8 @@ describe('population ledger (F3.0-01)', () => {
     sec.population = 0;
     const ev = run(s, 60);
     expect(ev.some((e) => e.type === 'colonyLost' && e.bodyId === other.id)).toBe(true);
+    // F4.0-02: the lost colony's material stock is reported (it stays behind, nothing teleports).
+    expect(ev.find((e) => e.type === 'colonyLost' && e.bodyId === other.id)).toHaveProperty('materials');
     expect(colonyOf(st, other.id)).toBeUndefined();
   });
 

@@ -21,6 +21,9 @@ const SC = {
   meteors10x: { query: 'seed=perf&speed=10&meteors=200', t1: 300, t2: 1500 },
   high1x: { query: 'seed=perf&speed=1&meteors=2', t1: 60, t2: 160 },
   species500k: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 1100 }, t1: 300, t2: 1500 },
+  // F4.0-10: the species500k close view plus 10,000 buildings added to the player's home sectors
+  // (same mix in every build; older builds draw them but have no production network).
+  stress10k: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 1100 }, t1: 300, t2: 1500, buildings: 10000 },
 }[scName];
 
 /** Start a species game through the pregame (menu → Yeni Oyun → seed/population → Başlat) and look at the surface closely. */
@@ -73,16 +76,30 @@ for (let rep = 0; rep < reps; rep++) {
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     await page.goto(`http://localhost:${4300 + i}/?${SC.query}`);
     if (SC.pregame) await pregameStart(page, SC.pregame);
+    if (SC.buildings)
+      await page.evaluate((count) => {
+        const g = window.__genesis.game;
+        const s = g.state;
+        const own = s.bodies.find((x) => x.id === s.homeBodyId).sectors.filter((x) => x.owner === g.player);
+        const mix = ['housing', 'farm', 'storage', 'mine', 'workshop', 'pump'];
+        for (let k = 0; k < count; k++) {
+          const sec = own[k % own.length];
+          const t = mix[k % mix.length];
+          sec.buildings[t] = (sec.buildings[t] ?? 0) + 1;
+        }
+      }, SC.buildings);
     await page.waitForFunction(() => window.__genesis?.game, null, { timeout: 60000 });
     await page.evaluate(() => { window.__frames = 0; window.__ft = []; let last = performance.now(); const f = (t) => { window.__frames++; window.__ft.push(t - last); last = t; requestAnimationFrame(f); }; requestAnimationFrame(f); });
     await page.waitForFunction((t) => window.__genesis.game.state.tick >= t, SC.t1, { timeout: 300000, polling: 50 });
     const a = await page.evaluate(() => { const g = window.__genesis.game; window.__frames = 0; window.__ft = []; g.perf.reset(); const art = g.art?.stats; return { tick: g.state.tick, impacts: g.state.impacts.length, t: performance.now(), genMs: art ? art.genMs : 0, genPx: art ? art.generatedPx : 0 }; });
     await page.waitForFunction((t) => window.__genesis.game.state.tick >= t, SC.t2, { timeout: 600000, polling: 50 });
-    const z = await page.evaluate(([T1, T2]) => { const g = window.__genesis.game; const ft = window.__ft.slice(1).sort((x, y) => x - y); const art = g.art?.stats; return { win: g.state.impacts.filter((i) => i.tick >= T1 && i.tick < T2).length, tick: g.state.tick, impacts: g.state.impacts.length, t: performance.now(), frames: window.__frames, p50: ft[Math.floor(ft.length * 0.5)], p95: ft[Math.floor(ft.length * 0.95)], max: ft[ft.length - 1], render: g.perf.report().renderMs, genMs: art ? art.genMs : 0, genPx: art ? art.generatedPx : 0, quality: g.art?.quality, dropped: g.clock.droppedTicks, tickMs: g.perf.report().tickMs, pop: g.state.bodies.reduce((p, b) => p + b.sectors.reduce((q, x) => q + (x.owner === g.player ? x.population : 0), 0), 0), bio: g.lastRenderStats ? { flora: g.lastRenderStats.flora, creatures: g.lastRenderStats.creatures, weather: g.lastRenderStats.weather ?? null } : null }; }, [SC.t1, SC.t2]);
+    const z = await page.evaluate(([T1, T2]) => { const g = window.__genesis.game; const ft = window.__ft.slice(1).sort((x, y) => x - y); const art = g.art?.stats; return { win: g.state.impacts.filter((i) => i.tick >= T1 && i.tick < T2).length, tick: g.state.tick, impacts: g.state.impacts.length, t: performance.now(), frames: window.__frames, p50: ft[Math.floor(ft.length * 0.5)], p95: ft[Math.floor(ft.length * 0.95)], max: ft[ft.length - 1], render: g.perf.report().renderMs, genMs: art ? art.genMs : 0, genPx: art ? art.generatedPx : 0, quality: g.art?.quality, dropped: g.clock.droppedTicks, tickMs: g.perf.report().tickMs, pop: g.state.bodies.reduce((p, b) => p + b.sectors.reduce((q, x) => q + (x.owner === g.player ? x.population : 0), 0), 0), bio: g.lastRenderStats ? { flora: g.lastRenderStats.flora, creatures: g.lastRenderStats.creatures, weather: g.lastRenderStats.weather ?? null, buildingGroups: g.lastRenderStats.buildingGroups, archForms: g.lastRenderStats.archForms ?? null } : null }; }, [SC.t1, SC.t2]);
     const secs = (z.t - a.t) / 1000;
     const r = { build: b.label, rep, ticks: [a.tick, z.tick], impactsInWindow: z.impacts - a.impacts, impactsT1T2: z.win, secs: +secs.toFixed(2), fps: +(z.frames / secs).toFixed(1), frameP50: +z.p50.toFixed(1), frameP95: +z.p95.toFixed(1), frameMax: +z.max.toFixed(0), renderMean: +z.render.mean.toFixed(2), renderP95: +z.render.p95.toFixed(2), genMsWindow: +(z.genMs - a.genMs).toFixed(0), genMpxWindow: +((z.genPx - a.genPx) / 1e6).toFixed(2), quality: z.quality, dropped: z.dropped, tickMean: +z.tickMs.mean.toFixed(3), tickP95: +(z.tickMs.p95 ?? 0).toFixed(3), pop: z.pop, bio: z.bio };
     console.log(JSON.stringify(r));
     out.push(r);
+    // Optional visual check of what was measured: AB_SHOT=<path prefix> saves the first repetition's last frame.
+    if (process.env.AB_SHOT && rep === 0) await page.screenshot({ path: `${process.env.AB_SHOT}-${scName}-${b.label}.png` });
     await ctx.close();
   }
 }

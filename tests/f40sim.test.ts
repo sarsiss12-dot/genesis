@@ -634,6 +634,34 @@ describe('save, projection and AI economy (F4.0-09/10)', () => {
     expect(built).toBe(true);
   });
 
+  it('host validation rejects unknown ids, overflow, foreign bodies/sectors/units and invalid layers', () => {
+    const s = game();
+    const st = s.state;
+    const home = homeOf(st);
+    const mineSec = capSector(st);
+    const foreign = home.sectors.find((x) => x.owner !== null && x.owner !== me(st).id) ?? home.sectors.find((x) => x.owner === null)!;
+    const bad: Envelope['cmd'][] = [
+      { type: 'order', bodyId: home.id, orderId: 999999, op: 'cancel' },
+      { type: 'setTarget', bodyId: home.id, material: 'iron', amount: 1e15 },
+      { type: 'setTarget', bodyId: home.id, material: 'iron', amount: -5 },
+      { type: 'setTarget', bodyId: home.id, material: 'platinum', amount: 10 },
+      { type: 'build', bodyId: home.id, sector: foreign.index, building: 'farm' },
+      { type: 'build', bodyId: 987654, sector: 0, building: 'farm' },
+      { type: 'build', bodyId: home.id, sector: mineSec.index, building: 'farm', layer: 'orbit' as 'surface' },
+      { type: 'build', bodyId: home.id, sector: home.sectors.length + 3, building: 'farm' },
+      { type: 'demolish', bodyId: home.id, from: foreign.index, to: foreign.index, layer: 'surface', building: null, count: 1, confirm: true },
+      { type: 'zone', bodyId: home.id, op: 'add', from: foreign.index, to: foreign.index, kind: 'mixed' },
+      { type: 'zone', bodyId: home.id, op: 'set', zoneId: 424242, auto: 'full' },
+      { type: 'setPowerOrder', bodyId: home.id, order: ['mine', 'mine', 'refinery', 'workshop'] },
+      { type: 'survey', unitId: 777777 },
+      { type: 'extract', bodyId: home.id, sector: mineSec.index, resource: 'iron', amount: 10 },
+    ];
+    for (const cmd of bad) expect(validateCommand(st, env(st, cmd)).ok, JSON.stringify(cmd)).toBe(false);
+    // Another state's unit cannot be surveyed by the player.
+    const theirs = st.units.find((u) => u.owner !== me(st).id && u.kind === 'scout');
+    if (theirs) expect(validateCommand(st, env(st, { type: 'survey', unitId: theirs.id })).ok).toBe(false);
+  });
+
   it('material accounting: orders move materials between stock and held, nothing appears or vanishes', () => {
     const s = game();
     const col = myCol(s.state);

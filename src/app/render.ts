@@ -3,8 +3,8 @@
  * and draws it; never mutates it.
  */
 import { bodyPositions } from '../sim/orbit';
-import type { ArchStyle, Body, BuildingType, GameState, Id, WorkOrder } from '../sim/types';
-import { drawArchBuilding, drawOutage, drawWorkOrder, formSize } from './architectureArt';
+import type { ArchStyle, Body, BuildingType, Colony, GameState, Id, WorkOrder } from '../sim/types';
+import { drawArchBuildingCached, drawOutage, drawWorkOrder, formSize } from './architectureArt';
 import { gridTopology } from '../sim/economy';
 import type { Camera } from './camera';
 import type { ArtCanvas, PlanetArt } from './planetArt';
@@ -487,7 +487,7 @@ function drawBody(
     const orders = new Map<number, WorkOrder[]>();
     for (const o of me?.life?.colonies.find((c) => c.bodyId === b.id)?.orders ?? []) if (o.layer === 'surface') orders.set(o.sector, [...(orders.get(o.sector) ?? []), o]);
     const myCol = me?.life?.colonies.find((c) => c.bodyId === b.id);
-    const outage = new Set(r > 300 && myCol && me ? gridTopology(b, me.id, myCol).unconnected : []);
+    const outage = r > 300 && myCol && me ? outageSectors(state, b, me.id, myCol) : NO_OUTAGE;
     drawBuildings(ctx, b, x, y, r, vis.rotation, stats, (i) => b.sectors[i]!.owner === opts.viewer || knows(b.id, i), relief ? (i) => surfaceFactor(b, (i + 0.5) / n, 'top', reliefScale(r)) : () => 1, styleOf, orders, outage);
   }
   // Orbit ring for satellites (emphasised in the orbit view).
@@ -685,6 +685,22 @@ function drawBuildings(
   ctx.restore();
 }
 
+const NO_OUTAGE: ReadonlySet<number> = new Set();
+/** Unconnected own sectors, recomputed once per game hour (buildings and the grid change hourly). */
+const outageCache = new WeakMap<GameState, Map<string, ReadonlySet<number>>>();
+function outageSectors(state: GameState, b: Body, owner: Id, col: Colony): ReadonlySet<number> {
+  let m = outageCache.get(state);
+  if (!m) outageCache.set(state, (m = new Map()));
+  const key = `${b.id}|${owner}|${Math.floor(state.tick / 60)}|${col.orders.length}`;
+  let v = m.get(key);
+  if (!v) {
+    if (m.size > 32) m.clear();
+    v = new Set(gridTopology(b, owner, col).unconnected);
+    m.set(key, v);
+  }
+  return v;
+}
+
 /** Sector arc (px) from which buildings are drawn as procedural architecture. */
 export const ARCH_MIN_ARC_PX = 36;
 const ARCH_MAX_FORMS = 6;
@@ -714,7 +730,7 @@ function drawSectorArchitecture(ctx: CanvasRenderingContext2D, gx: number, gy: n
       drawWorkOrder(ctx, style, o.building, sw, o.building ? BUILDING_STYLE[o.building].color : '#9e9e9e', Math.floor((o.done * 1000) / Math.max(1, o.work)), o.kind);
       stats.scaffolds = (stats.scaffolds ?? 0) + 1;
     } else {
-      drawArchBuilding(ctx, style, it.type, sw, BUILDING_STYLE[it.type].color, damage, seed * 13 + k);
+      drawArchBuildingCached(ctx, style, it.type, sw, BUILDING_STYLE[it.type].color, damage, seed * 13 + k);
       if (damage > 0) stats.damaged = (stats.damaged ?? 0) + 1;
       if (it.count > 1) {
         ctx.fillStyle = '#e8eef6';

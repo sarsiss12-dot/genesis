@@ -29,7 +29,7 @@
 import { hash32, isLiquidSector } from './biosphere';
 import { isOcean } from './coords';
 import { weatherAt } from './ecology';
-import { activeOrders, colonyFlows, type ColonyFlows, farmFactor, pumpYield, MAX_ACTIVE_ORDERS, ORDER_CREW, PEOPLE_PER_HOUSING } from './life';
+import { activeOrders, colonyFlows, type ColonyFlows, farmGain, pumpYield, MAX_ACTIVE_ORDERS, ORDER_CREW, PEOPLE_PER_HOUSING } from './life';
 import { findBody } from './orbit';
 import { seedRng } from './rng';
 import { scaledCost, speciesEffects, type SpeciesDesign } from './species';
@@ -778,7 +778,7 @@ function effectText(state: GameState, st: PoliticalState, body: Body, sec: Secto
   const d = designOf(state, st.id);
   switch (b) {
     case 'farm':
-      return `besin ≈ +${Math.floor((70 * farmFactor(d, body, sec)) / 1000)}/sa (tam kadro)`;
+      return `besin ≈ +${Math.floor((70 * farmGain(d, body, sec)) / 1000)}/sa (tam kadro)`;
     case 'pump': {
       const y = pumpYield(d, body, sec);
       return y ? `yaşam sıvısı ≈ +${y}/sa` : 'bu gövdede türün çözücüsü yok: pompa sıvı veremez';
@@ -1007,7 +1007,7 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
   if (hungry && (queued('farm') || queued('pump'))) return { none: 'besin/sıvı binası inşa ediliyor; başka yatırım bekliyor' };
   for (const [b, n] of Object.entries(plan) as [BuildingType, number][]) if (!hungry && inZone(b) < n && !queued(b)) add(b, `şablon hedefi ${inZone(b)}/${n}`, () => 1);
   if (allow('farm') && f.liquidProd < f.liquidUse && !queued('pump')) add('pump', 'yaşam sıvısı açığı', (s) => pumpYield(d, body, s));
-  if (allow('farm') && f.foodProd * 100 < f.foodUse * 105 && !queued('farm')) add('farm', 'besin açığı', (s) => farmFactor(d, body, s));
+  if (allow('farm') && f.foodProd * 100 < f.foodUse * 105 && !queued('farm')) add('farm', 'besin açığı', (s) => farmGain(d, body, s));
   if (!hungry && allow('housing') && f.population * 100 >= f.housing * 92 && !queued('housing')) add('housing', 'konut doluluğu ≥ %92', (s) => 1 + s.population);
   if (!hungry && allow('energy') && (powerShort || !anyGrid) && !queued('solar') && !queued('geothermal')) {
     const light = (body.climate?.fluxPermille ?? 0) >= 500 && !isOcean(body, body.sectors[owned[0]!]!);
