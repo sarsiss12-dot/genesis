@@ -69,10 +69,21 @@ export const BUILDING_JOBS: Readonly<Record<BuildingType, readonly [Job, number]
 /** F4.0-06: work orders progressing at once per colony, and the crew each wants (build job). */
 export const MAX_ACTIVE_ORDERS = 3;
 export const ORDER_CREW = 200;
-/** Orders that progress this hour: the first MAX_ACTIVE_ORDERS unpaused ones. */
-export function activeOrders(col: Pick<Colony, 'orders'>): number {
+/**
+ * F5.0-01 (KI-0039): work orders progressing at once grow with the colony: 3 for a small
+ * colony, one more per ORDERS_PER_POP people, at most MAX_ORDER_CAP. Each order still takes a
+ * real crew from the build job (no free workers): before F5.0 a 500k colony could use only
+ * 600 construction workers while ~180k stood idle.
+ */
+export const ORDERS_PER_POP = 50_000;
+export const MAX_ORDER_CAP = 12;
+export function orderCap(population: number): number {
+  return Math.min(MAX_ORDER_CAP, MAX_ACTIVE_ORDERS + Math.floor(Math.max(0, population) / ORDERS_PER_POP));
+}
+/** Orders that progress this hour: the first `cap` unpaused ones. */
+export function activeOrders(col: Pick<Colony, 'orders'>, cap = MAX_ACTIVE_ORDERS): number {
   let n = 0;
-  for (const o of col.orders ?? []) if (!o.paused && ++n >= MAX_ACTIVE_ORDERS) break;
+  for (const o of col.orders ?? []) if (!o.paused && ++n >= cap) break;
   return n;
 }
 /** Foragers / hunters / fishers per sector open to wild harvest. */
@@ -323,6 +334,8 @@ export interface ColonyFlows {
   /** F4.0-06: build-job demand for upkeep/repair/restoration, and the workers left for construction orders. */
   upkeep: number;
   buildCrew: number;
+  /** F5.0-01: work orders that may progress at once (grows with population). */
+  orderCap: number;
   /** Food-job workers that farms and pumps need (the rest of the food demand is wild harvest). */
   coreFood: number;
   housing: number;
@@ -524,7 +537,7 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   demand.build += Math.ceil((buildings * MAINTENANCE_PER_BUILDING * se.upkeep * (1000 + (100 - hab) * 5)) / 1_000_000) + damaged * REPAIR_WORKERS + restoring * RESTORE_WORKERS;
   // F4.0-06: construction crews come after upkeep inside the build job.
   const upkeep = demand.build;
-  demand.build += activeOrders(col) * ORDER_CREW;
+  demand.build += activeOrders(col, orderCap(population)) * ORDER_CREW;
   const workforce = Math.floor((population * lc.work) / 1000);
   const jobs = { ...col.jobs };
   const staffing = zeroJobs();
@@ -679,6 +692,7 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
     staffing,
     upkeep,
     buildCrew: Math.max(0, jobs.build - upkeep),
+    orderCap: orderCap(population),
     coreFood,
     housing: housingCap,
     foodFarm,

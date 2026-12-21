@@ -47,6 +47,7 @@ function runCase(d: SpeciesDesign, popN: number, days: number, ai: boolean, seed
   const p0 = popOf(s.state, st);
   const b0 = blds(s.state, st);
   const prod0 = products(st);
+  const t0tick = s.state.tick;
   let minPop = p0;
   let firstProductionH: number | null = null;
   let firstOrderH: number | null = null;
@@ -91,6 +92,11 @@ function runCase(d: SpeciesDesign, popN: number, days: number, ai: boolean, seed
     products: products(st),
     firstOrderH,
     firstProductionH,
+    // F5.0-01 (KI-0039): gross ledger; firstProductionH above only means the net product stock rose.
+    gross: (() => {
+      const g = st.life!.colonies[0]!.gross;
+      return g ? { mined: g.mined, made: g.made, firstMinedH: g.firstMined < 0 ? null : Math.ceil((g.firstMined - t0tick) / 60), firstMadeH: g.firstMade < 0 ? null : Math.ceil((g.firstMade - t0tick) / 60) } : null;
+    })(),
     liquid: { physical: led.physical, cap: led.cap, life: led.reservedLife, fuel: led.reservedFuel, tanks: led.tanks, profile: led.profile },
     ranches: b1.ranch ?? 0,
     farms: b1.farm ?? 0,
@@ -179,5 +185,5 @@ it('F4.1/HUD.1-05 scenarios', () => {
     const r = replay(a.state.config, a.log, a.state.tick);
     res.M5 = { replayEqual: hashState(r) === hashState(a.state), tick: a.state.tick, commands: a.log.length };
   }
-  writeFileSync(`bench/f41-scenarios-${only ?? 'all'}.json`, JSON.stringify(res, null, 2));
+  writeFileSync(`bench/${process.env.OUT ?? 'f41'}-scenarios-${only ?? 'all'}.json`, JSON.stringify(res, null, 2));
 }, 3_600_000);

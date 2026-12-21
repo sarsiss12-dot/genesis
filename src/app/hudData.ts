@@ -151,7 +151,7 @@ export function foodSummary(state: GameState, st: PoliticalState, scope: Scope, 
   let lprod = 0;
   let luse = 0;
   let tankLost = 0;
-  let profile = '';
+  const profiles = new Set<string>();
   const solvent = designOf(state, st.id).solvent as Fluid;
   for (const { col, f } of g.cols) {
     food += col.food;
@@ -167,7 +167,7 @@ export function foodSummary(state: GameState, st: PoliticalState, scope: Scope, 
     const body = state.bodies.find((b) => b.id === col.bodyId)!;
     const led = fluidLedger(body, st.id, col, solvent, f);
     tankLost += led.tankLostT;
-    profile = PROFILE_LABEL[led.profile];
+    profiles.add(PROFILE_LABEL[led.profile]);
   }
   const d = designOf(state, st.id);
   // Only the categories this species really has (F4.1-01 food functions).
@@ -180,7 +180,7 @@ export function foodSummary(state: GameState, st: PoliticalState, scope: Scope, 
   rows.push({ label: 'Net', value: `${signed(farm + ranch + wild - use)}/sa`, warn: farm + ranch + wild < use });
   rows.push({ label: `${FLUID_SPEC[solvent].label} (yaşam sıvısı)`, value: `${nf(liquid)} / ${nf(lcap)} t`, head: true });
   rows.push({ label: 'Sıvı net', value: `${signed(lprod - luse)} t/sa`, warn: lprod < luse });
-  rows.push({ label: 'Tank sınıfı', value: profile });
+  rows.push({ label: 'Tank sınıfı', value: [...profiles].join(' / ') || '—' });
   if (tankLost) rows.push({ label: 'Tank hasarı', value: `−${nf(tankLost)} t`, warn: true });
   return { chip: compact(food), warn: farm + ranch + wild < use || lprod < luse, rows, empty: null };
 }

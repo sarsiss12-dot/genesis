@@ -313,18 +313,25 @@ describe('zone templates and energy warnings (F4.1-04)', () => {
     expect(POWER_WARN_ON).toBeLessThan(POWER_WARN_OFF);
     const s = game(sp(), 50000);
     const col = myCol(s.state);
-    const gens = owned(s.state).filter((x) => (x.buildings.solar ?? 0) + (x.buildings.geothermal ?? 0) > 0);
+    // F5.0-01: the start grid has charged batteries (KI-0038); the outage removes them too.
+    const gens = owned(s.state).filter((x) => (x.buildings.solar ?? 0) + (x.buildings.geothermal ?? 0) + (x.buildings.battery ?? 0) > 0);
     const saved = gens.map((x) => ({ ...x.buildings }));
+    const charge = { ...col.charge };
     for (const x of gens) {
       delete x.buildings.solar;
       delete x.buildings.geothermal;
+      delete x.buildings.battery;
     }
+    col.charge = {};
     const ev1 = run(s, 3 * 60).filter((e) => e.type === 'powerWarning' && e.stateId === me(s.state).id);
     expect(ev1, JSON.stringify(ev1)).toHaveLength(1);
     expect(ev1[0]!.type === 'powerWarning' && ev1[0]!.on).toBe(true);
     expect(col.powerAlert).toBe(true);
     gens.forEach((x, i) => Object.assign(x.buildings, saved[i]));
-    const ev2 = run(s, DAY_TICKS).filter((e) => e.type === 'powerWarning' && e.stateId === me(s.state).id);
+    col.charge = charge;
+    // Recovery: run hour by hour until the warning clears (at most a day).
+    const ev2: TickEvent[] = [];
+    for (let h = 0; h < 24 && !ev2.some((e) => e.type === 'powerWarning' && !e.on); h++) ev2.push(...run(s, 60).filter((e) => e.type === 'powerWarning' && e.stateId === me(s.state).id));
     expect(ev2.filter((e) => e.type === 'powerWarning' && !e.on).length).toBeGreaterThanOrEqual(1);
     expect(ev2.length).toBeLessThanOrEqual(4);
     // quiet period: a shortage returning within a day of the last clear raises the alert silently
@@ -333,7 +340,9 @@ describe('zone templates and energy warnings (F4.1-04)', () => {
     for (const x of gens) {
       delete x.buildings.solar;
       delete x.buildings.geothermal;
+      delete x.buildings.battery;
     }
+    col.charge = {};
     const ev3 = run(s, 60).filter((e) => e.type === 'powerWarning' && e.stateId === me(s.state).id);
     expect(col.powerAlert).toBe(true);
     expect(ev3.filter((e) => e.type === 'powerWarning' && e.on)).toHaveLength(0);

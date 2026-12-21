@@ -190,12 +190,16 @@ function validateEconomy(c: Record<string, unknown>, w: string, b: { sectors: un
       if (!isIntV(z.budget) || !isIntV(z.spent)) e.push(`${zw}: bad budget`);
       if (!isObjV(z.plan) || Object.entries(z.plan).some(([k, v]) => !BUILDING_TYPES.includes(k as never) || !isIntV(v))) e.push(`${zw}: bad plan`);
     }
-  if (!isObjV(c.charge) || Object.entries(c.charge).some(([k, v]) => !/^\d+$/.test(k) || Number(k) >= n || !isIntV(v))) e.push(`${w}: bad battery charge`);
+  if (!isObjV(c.charge) || Object.entries(c.charge).some(([k, v]) => !/^u?\d+$/.test(k) || Number(k.replace('u', '')) >= n || !isIntV(v))) e.push(`${w}: bad battery charge`);
   if (!isObjV(c.craft) || Object.entries(c.craft).some(([k, v]) => !['refinery', 'workshop'].includes(k) || !isIntV(v) || (v as number) > 999)) e.push(`${w}: bad production carry`);
   const po = c.powerOrder;
   if (!Array.isArray(po) || po.length !== POWER_USES.length || !POWER_USES.every((u) => po.includes(u))) e.push(`${w}: bad power order`);
   if (c.powerAlert !== undefined && c.powerAlert !== true) e.push(`${w}: bad power alert`);
   if (c.powerAlertOff !== undefined && (!Number.isSafeInteger(c.powerAlertOff) || (c.powerAlertOff as number) < 0)) e.push(`${w}: bad power alert time`);
+  if (c.gross !== undefined) {
+    const g = c.gross as Record<string, unknown>;
+    if (!isObjV(g) || !['mined', 'made'].every((k) => isIntV(g[k])) || !['firstMined', 'firstMade'].every((k) => Number.isSafeInteger(g[k]) && (g[k] as number) >= -1)) e.push(`${w}: bad gross ledger`);
+  }
   if (c.fuelReserve !== undefined && (!isIntV(c.fuelReserve) || (c.fuelReserve as number) > 1_000_000_000)) e.push(`${w}: bad fuel reserve`);
 }
 

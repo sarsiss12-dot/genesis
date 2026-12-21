@@ -17,7 +17,7 @@ import { HABITAT_ECO, initialFauna, SHALLOW_MAX_DEPTH_M, weatherAt } from './eco
 import { canRanch, FARM_YIELD, farmFactor, initColonies, LIFE_PERIOD_TICKS, pastureCapacity, PUMP_YIELD, pumpYield, RANCH_FACTOR, RANCH_LIQUID, ranchUnits } from './life';
 import { revealAround } from './explore';
 import { PROFILE_PERMILLE, TANK_T, tankProfile, type Fluid } from './fluids';
-import { applyGeology, assay, grantStarterGrid, guaranteeStarter, sectorCapacity } from './economy';
+import { applyGeology, assay, BATTERY_KWH, grantStarterGrid, guaranteeStarter, sectorCapacity } from './economy';
 import { aiStyle, defaultStyle } from './architecture';
 
 /** A 'random' homeworld never assesses below this (F4.0-01); 'challenge' has no floor. */
@@ -404,6 +404,8 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
       for (const sec of body.sectors) if (sec.owner === st.id) assay(st, body.id, sec.index);
       const col = st.life!.colonies.find((c) => c.bodyId === body.id)!;
       col.stock = { ...START_STOCK };
+      // F5.0-01: start batteries begin charged (KI-0038).
+      for (const sec of body.sectors) if (sec.owner === st.id && sec.buildings.battery) col.charge[String(sec.index)] = sec.buildings.battery * BATTERY_KWH;
     }
   }
   return world;

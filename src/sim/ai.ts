@@ -18,7 +18,7 @@
  */
 import { hash32 } from './biosphere';
 import { validateCommand, type Envelope } from './commands';
-import { colonyFlows, fieldsOf, MAX_ACTIVE_ORDERS, type ColonyFlows } from './life';
+import { colonyFlows, fieldsOf, type ColonyFlows } from './life';
 import { designOf } from './speciesRules';
 import { wildFloraCap } from './ecology';
 import { findBody } from './orbit';
@@ -76,7 +76,8 @@ function decideColony(state: GameState, st: PoliticalState, f: ColonyFlows, out:
   // player's zones), never while two orders wait: food/liquid, housing, energy, raw materials, refining.
   // F4.1-01: a colony short of food or liquid may keep a third order waiting (food first).
   const short = f.foodProd < f.foodUse || f.liquidProd < f.liquidUse;
-  if (col.orders.length < (short ? MAX_ACTIVE_ORDERS : 2)) {
+  // F5.0-01: a large colony keeps as many orders waiting as it can staff (orderCap grows with population).
+  if (col.orders.length < (short ? f.orderCap : Math.max(2, f.orderCap - 1))) {
     const sug = suggestBuild(state, st, col, f, body.sectors.filter((s) => s.owner === issuer).map((s) => s.index), 'ai');
     if (!('none' in sug)) push({ issuer, cmd: { type: 'build', bodyId: body.id, sector: sug.sector, building: sug.building, layer: sug.layer } });
   }

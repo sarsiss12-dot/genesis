@@ -30,7 +30,7 @@ import { hash32, isLiquidSector } from './biosphere';
 import { isOcean } from './coords';
 import { weatherAt } from './ecology';
 import { FLUID_SPEC, PROFILE_LABEL, PROFILE_PERMILLE, TANK_T, tankProfile, type Fluid } from './fluids';
-import { activeOrders, canRanch, colonyFlows, type ColonyFlows, FARM_YIELD, farmGain, foodBuildingName, pumpYield, RANCH_LIQUID, RANCH_UPKEEP, ranchGain, MAX_ACTIVE_ORDERS, ORDER_CREW, PEOPLE_PER_HOUSING } from './life';
+import { activeOrders, canRanch, colonyFlows, type ColonyFlows, FARM_YIELD, farmGain, foodBuildingName, pumpYield, RANCH_LIQUID, RANCH_UPKEEP, ranchGain, ORDER_CREW, PEOPLE_PER_HOUSING } from './life';
 import { findBody } from './orbit';
 import { seedRng } from './rng';
 import { scaledCost, speciesEffects, type SpeciesDesign } from './species';
@@ -284,12 +284,20 @@ export const SURVEY_TICKS = 360;
  * hydrothermal vent, plus a pylon (F4.0-05). Used by the start and by the
  * v6 -> v7 migration (a stated compatibility grant, DEC-0028).
  */
-export function grantStarterGrid(d: SpeciesDesign, body: Body, sec: Sector): void {
+export function grantStarterGrid(d: SpeciesDesign, body: Body, sec: Sector, col?: Colony): void {
   const light = (body.climate?.fluxPermille ?? 0) >= 500 && !isOcean(body, sec) && d.habitat !== 'subterranean';
-  if (light) sec.buildings.solar = (sec.buildings.solar ?? 0) + 2;
-  else sec.buildings.geothermal = (sec.buildings.geothermal ?? 0) + 1;
+  if (light) {
+    // F5.0-01 (KI-0038): solar is only daytime, so a solar start gets enough collectors for the
+    // daily mean and charged batteries for the first nights (a real, finite buffer; not free power).
+    sec.buildings.solar = (sec.buildings.solar ?? 0) + START_SOLAR;
+    sec.buildings.battery = (sec.buildings.battery ?? 0) + START_BATTERIES;
+    if (col) col.charge[String(sec.index)] = (sec.buildings.battery ?? 0) * BATTERY_KWH;
+  } else sec.buildings.geothermal = (sec.buildings.geothermal ?? 0) + 1;
   sec.buildings.pylon = (sec.buildings.pylon ?? 0) + 1;
 }
+/** F5.0-01 start grid of a sunlit habitat: collectors and charged batteries (KI-0038). */
+export const START_SOLAR = 3;
+export const START_BATTERIES = 2;
 
 /**
  * Split a legacy global stock over colonies by population, exactly
@@ -361,7 +369,6 @@ export const SERVE_REACH = 1;
 const NODE_TYPES: readonly BuildingType[] = ['solar', 'geothermal', 'battery', 'pylon'];
 const POWER_USES_L = ['mine', 'refinery', 'workshop', 'launchpad'] as const;
 const count = (sec: Sector, b: BuildingType) => (sec.buildings[b] ?? 0) + (sec.undergroundBuildings[b] ?? 0);
-const isNode = (sec: Sector) => NODE_TYPES.some((b) => count(sec, b) > 0);
 
 /** Geothermal / hydrothermal potential of a sector, permille (seeded; vents in liquid are richer). */
 export function geoPotential(state: Pick<GameState, 'config'>, body: Body, sec: Sector): number {
@@ -392,76 +399,138 @@ export interface GridComponent {
 }
 export interface GridResult {
   components: GridComponent[];
-  /** Consumer sector -> component index (-1: not connected). */
+  /** Surface consumer sector -> component index (absent: not connected). */
   sectorComp: Map<number, number>;
+  /** Underground consumer sector -> component index (through its own node or a port). */
+  undergroundComp: Map<number, number>;
   /** Consumer sectors with power buildings but no node in reach. */
   unconnected: number[];
 }
 
-const topoCache = new WeakMap<Colony, { sig: string; comps: { nodes: number[]; served: number[] }[]; sectorComp: Map<number, number>; unconnected: number[] }>();
 /**
- * Grid topology of a colony: nodes linked within LINK_REACH (0/360 wrap),
- * consumers joined to the nearest node within SERVE_REACH (ties: lower
- * index). Derived data, cached per colony and recomputed only when the set of
- * node/consumer sectors changes (the authoritative data are the buildings).
+ * Layer link contract (F5.0-01, KI-0040). Grid entities are (sector, layer):
+ * surface buildings (land or sea floor: a liquid sector's surface layer is its
+ * seabed, cables run along the floor, no air transformer needed) and
+ * underground buildings. Surface nodes link within LINK_REACH; an underground
+ * node or consumer reaches the surface grid only through a vertical port: a
+ * pylon (either layer) in its own sector. Without a port the underground part
+ * of a sector is an island served only by its own underground nodes; being in
+ * the same sector gives no free power. No tunnel network between underground
+ * sectors yet (F12). A floating layer is reserved for later ('float').
+ */
+export type GridLayer = 'surface' | 'underground';
+export const hasLayerPort = (sec: Sector) => (sec.buildings.pylon ?? 0) + (sec.undergroundBuildings.pylon ?? 0) > 0;
+const layerCount = (sec: Sector, layer: GridLayer, b: BuildingType) => ((layer === 'surface' ? sec.buildings : sec.undergroundBuildings)[b] ?? 0);
+const isLayerNode = (sec: Sector, layer: GridLayer) => NODE_TYPES.some((b) => layerCount(sec, layer, b) > 0);
+const isLayerConsumer = (sec: Sector, layer: GridLayer) => POWER_USES_L.some((b) => layerCount(sec, layer, b) > 0);
+/** Battery charge key of a grid entity (surface: sector index; underground: 'u' + index). */
+export const chargeKey = (s: number, layer: GridLayer) => (layer === 'surface' ? String(s) : `u${s}`);
+const chargeOrder = (k: string) => (k.startsWith('u') ? 1_000_000 + Number(k.slice(1)) : Number(k));
+
+interface TopoEntity {
+  s: number;
+  layer: GridLayer;
+}
+interface TopoComp {
+  /** Node sectors (sorted, unique) and the consumer sectors it serves (any layer). */
+  nodes: number[];
+  served: number[];
+  ent: TopoEntity[];
+  servedEnt: TopoEntity[];
+}
+const topoCache = new WeakMap<Colony, { sig: string; comps: TopoComp[]; sectorComp: Map<number, number>; undergroundComp: Map<number, number>; unconnected: number[] }>();
+/**
+ * Grid topology of a colony: surface nodes linked within LINK_REACH (0/360
+ * wrap), underground entities through ports, consumers joined to the nearest
+ * node within SERVE_REACH (ties: lower index). Derived data, cached per colony
+ * and recomputed only when the set of node/consumer/port entities changes.
  */
 export function gridTopology(body: Body, owner: Id, col: Colony) {
   const n = body.sectors.length;
-  const nodes: number[] = [];
-  const consumers: number[] = [];
+  const ents: TopoEntity[] = [];
+  const consumers: TopoEntity[] = [];
+  const ports: number[] = [];
   for (const sec of body.sectors) {
     if (sec.owner !== owner) continue;
-    if (isNode(sec)) nodes.push(sec.index);
-    if ((['mine', 'refinery', 'workshop', 'launchpad'] as const).some((b) => count(sec, b) > 0)) consumers.push(sec.index);
+    for (const layer of ['surface', 'underground'] as const) {
+      if (isLayerNode(sec, layer)) ents.push({ s: sec.index, layer });
+      if (isLayerConsumer(sec, layer)) consumers.push({ s: sec.index, layer });
+    }
+    if (hasLayerPort(sec)) ports.push(sec.index);
   }
-  const sig = `${nodes.join(',')}|${consumers.join(',')}`;
+  const sig = `${ents.map((e) => `${e.layer[0]}${e.s}`).join(',')}|${consumers.map((e) => `${e.layer[0]}${e.s}`).join(',')}|${ports.join(',')}`;
   const hit = topoCache.get(col);
   if (hit && hit.sig === sig) return hit;
-  // Union-find over nodes (each node only checks the next LINK_REACH sectors: linear, not all pairs).
-  const parent = nodes.map((_, i) => i);
+  const parent = ents.map((_, i) => i);
   const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i]!)));
-  const pos = new Map(nodes.map((s, i) => [s, i]));
-  nodes.forEach((s, i) => {
+  const join = (i: number, j: number) => {
+    const a = find(i);
+    const b = find(j);
+    if (a !== b) parent[Math.max(a, b)] = Math.min(a, b);
+  };
+  const surfPos = new Map<number, number>();
+  const ugPos = new Map<number, number>();
+  ents.forEach((e, i) => (e.layer === 'surface' ? surfPos : ugPos).set(e.s, i));
+  const portSet = new Set(ports);
+  // Surface links (linear: each node checks the next LINK_REACH sectors).
+  ents.forEach((e, i) => {
+    if (e.layer !== 'surface') return;
     for (let k = 1; k <= LINK_REACH; k++) {
-      const j = pos.get((s + k) % n);
-      if (j !== undefined) {
-        const a = find(i);
-        const b = find(j);
-        if (a !== b) parent[Math.max(a, b)] = Math.min(a, b);
-      }
+      const j = surfPos.get((e.s + k) % n);
+      if (j !== undefined) join(i, j);
     }
   });
+  /** Nearest surface node entity within SERVE_REACH of sector s (ties: lower sector index), or -1. */
+  const nearestSurface = (s: number) => {
+    let best = -1;
+    let bestD = SERVE_REACH + 1;
+    let bestS = Infinity;
+    for (const [ns, i] of surfPos) {
+      const d = ring(ns, s, n);
+      if (d < bestD || (d === bestD && ns < bestS)) {
+        bestD = d;
+        best = i;
+        bestS = ns;
+      }
+    }
+    return best;
+  };
+  // Vertical ports: an underground node joins the surface grid through a pylon in its sector.
+  ents.forEach((e, i) => {
+    if (e.layer !== 'underground' || !portSet.has(e.s)) return;
+    const j = nearestSurface(e.s);
+    if (j >= 0) join(i, j);
+  });
   const rootIdx = new Map<number, number>();
-  const comps: { nodes: number[]; served: number[] }[] = [];
-  nodes.forEach((s, i) => {
+  const comps: TopoComp[] = [];
+  ents.forEach((e, i) => {
     const r = find(i);
     let c = rootIdx.get(r);
     if (c === undefined) {
       c = comps.length;
       rootIdx.set(r, c);
-      comps.push({ nodes: [], served: [] });
+      comps.push({ nodes: [], served: [], ent: [], servedEnt: [] });
     }
-    comps[c]!.nodes.push(s);
+    comps[c]!.ent.push(e);
+    if (!comps[c]!.nodes.includes(e.s)) comps[c]!.nodes.push(e.s);
   });
+  for (const c of comps) c.nodes.sort((a, b) => a - b);
   const sectorComp = new Map<number, number>();
+  const undergroundComp = new Map<number, number>();
   const unconnected: number[] = [];
-  for (const s of consumers) {
-    let best = -1;
-    let bestD = SERVE_REACH + 1;
-    nodes.forEach((ns, i) => {
-      const d = ring(ns, s, n);
-      if (d < bestD) {
-        bestD = d;
-        best = rootIdx.get(find(i))!;
-      }
-    });
-    if (best < 0) unconnected.push(s);
-    else {
-      sectorComp.set(s, best);
-      comps[best]!.served.push(s);
+  for (const e of consumers) {
+    const ent = e.layer === 'surface' ? nearestSurface(e.s) : (ugPos.get(e.s) ?? (portSet.has(e.s) ? nearestSurface(e.s) : -1));
+    if (ent < 0) {
+      if (!unconnected.includes(e.s)) unconnected.push(e.s);
+      continue;
     }
+    const ci = rootIdx.get(find(ent))!;
+    (e.layer === 'surface' ? sectorComp : undergroundComp).set(e.s, ci);
+    comps[ci]!.servedEnt.push(e);
+    if (!comps[ci]!.served.includes(e.s)) comps[ci]!.served.push(e.s);
   }
-  const v = { sig, comps, sectorComp, unconnected };
+  unconnected.sort((a, b) => a - b);
+  const v = { sig, comps, sectorComp, undergroundComp, unconnected };
   topoCache.set(col, v);
   return v;
 }
@@ -478,22 +547,22 @@ export function gridHour(state: GameState, body: Body, st: PoliticalState, col: 
     let gen = 0;
     let batteries = 0;
     let charge = 0;
-    for (const s of c.nodes) {
-      const sec = body.sectors[s]!;
+    for (const e of c.ent) {
+      const sec = body.sectors[e.s]!;
       const ok = 1000 - sec.damage;
-      const sol = sec.buildings.solar ?? 0;
+      const sol = e.layer === 'surface' ? (sec.buildings.solar ?? 0) : 0;
       if (sol) gen += Math.floor((sol * solarKw(body, sec, hour) * ok) / 1000);
-      const geo = count(sec, 'geothermal');
+      const geo = layerCount(sec, e.layer, 'geothermal');
       if (geo) gen += Math.floor((geo * GEO_KW * geoPotential(state, body, sec) * ok) / 1_000_000);
-      const bat = count(sec, 'battery');
+      const bat = layerCount(sec, e.layer, 'battery');
       batteries += bat;
-      if (bat) charge += Math.min(col.charge[String(s)] ?? 0, bat * BATTERY_KWH);
+      if (bat) charge += Math.min(col.charge[chargeKey(e.s, e.layer)] ?? 0, bat * BATTERY_KWH);
     }
     const want: Record<PowerUse, number> = { mine: 0, refinery: 0, workshop: 0, launchpad: 0 };
-    for (const s of c.served) {
-      const sec = body.sectors[s]!;
+    for (const e of c.servedEnt) {
+      const sec = body.sectors[e.s]!;
       // An idle facility draws nothing: draw follows the industry staffing.
-      for (const u of ['mine', 'refinery', 'workshop', 'launchpad'] as const) want[u] += Math.floor((count(sec, u) * POWER_KW[u] * staffing) / 1000);
+      for (const u of POWER_USES_L) want[u] += Math.floor((layerCount(sec, e.layer, u) * POWER_KW[u] * staffing) / 1000);
     }
     const demand = want.mine + want.refinery + want.workshop + want.launchpad;
     const discharge = Math.min(charge, batteries * BATTERY_KW);
@@ -515,33 +584,46 @@ export function gridHour(state: GameState, body: Body, st: PoliticalState, col: 
     if (served > gen) next = charge - (served - gen);
     else next = Math.min(capacity, charge + Math.min(gen - served, batteries * BATTERY_KW));
     if (commit && batteries) {
-      // Split the component's charge over its battery sectors by battery count (largest remainder, lower index first).
-      const bs = c.nodes.filter((s) => count(body.sectors[s]!, 'battery') > 0);
+      // Split the component's charge over its battery entities by battery count (largest remainder, lower key first).
+      const bs = c.ent.filter((e) => layerCount(body.sectors[e.s]!, e.layer, 'battery') > 0);
       let left = next;
-      const shares = bs.map((s) => {
-        const k = count(body.sectors[s]!, 'battery');
+      const shares = bs.map((e) => {
+        const k = layerCount(body.sectors[e.s]!, e.layer, 'battery');
         const v = Math.floor((next * k) / batteries);
         left -= v;
-        return { s, v, rem: (next * k) % batteries };
+        return { key: chargeKey(e.s, e.layer), v, rem: (next * k) % batteries };
       });
-      for (const x of [...shares].sort((a, b) => b.rem - a.rem || a.s - b.s)) {
+      for (const x of [...shares].sort((a, b) => b.rem - a.rem || chargeOrder(a.key) - chargeOrder(b.key))) {
         if (left <= 0) break;
         x.v++;
         left--;
       }
-      for (const x of shares) col.charge[String(x.s)] = x.v;
+      for (const x of shares) col.charge[x.key] = x.v;
     }
     return { nodes: c.nodes, served: c.served, genKw: gen, demandKw: demand, servedKw: served, batteries, charge: commit ? next : charge, capacity, satisfaction };
   });
   if (commit) {
-    // Drop charge entries of sectors without batteries (destroyed or demolished): that energy is lost.
-    for (const k of Object.keys(col.charge)) if (!count(body.sectors[Number(k)]!, 'battery')) delete col.charge[k];
-    col.charge = Object.fromEntries(Object.entries(col.charge).sort((a, b) => Number(a[0]) - Number(b[0])));
+    // Drop charge entries without batteries (destroyed or demolished): that energy is lost.
+    for (const k of Object.keys(col.charge)) {
+      const u = k.startsWith('u');
+      const sec = body.sectors[Number(u ? k.slice(1) : k)];
+      if (!sec || !layerCount(sec, u ? 'underground' : 'surface', 'battery')) delete col.charge[k];
+    }
+    col.charge = Object.fromEntries(Object.entries(col.charge).sort((a, b) => chargeOrder(a[0]) - chargeOrder(b[0])));
   }
-  return { components, sectorComp: topo.sectorComp, unconnected: topo.unconnected };
+  return { components, sectorComp: topo.sectorComp, undergroundComp: topo.undergroundComp, unconnected: topo.unconnected };
 }
-function powerAt(g: GridResult, sector: number, use: PowerUse): number {
-  const c = g.sectorComp.get(sector);
+/** Count x power permille x condition of a facility type over both layers of a sector. */
+function layerPower(g: GridResult, sec: Sector, fac: 'refinery' | 'workshop'): number {
+  let v = 0;
+  for (const layer of ['surface', 'underground'] as const) {
+    const c = layerCount(sec, layer, fac);
+    if (c) v += c * Math.floor((powerAt(g, sec.index, fac, layer) * (1000 - sec.damage)) / 1000);
+  }
+  return v;
+}
+function powerAt(g: GridResult, sector: number, use: PowerUse, layer: GridLayer = 'surface'): number {
+  const c = (layer === 'surface' ? g.sectorComp : g.undergroundComp).get(sector);
   return c === undefined ? 0 : g.components[c]!.satisfaction[use];
 }
 
@@ -630,9 +712,9 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
         plan.reason = MINABLE.some((r) => (dep[r] ?? 0) > 0) ? 'hedef stoklar dolu' : 'rezerv tükendi (bu katmanda kazılabilir kaynak yok)';
         continue;
       }
-      const power = powerAt(grid, sec.index, 'mine');
+      const power = powerAt(grid, sec.index, 'mine', layer);
       if (power === 0) {
-        plan.reason = grid.sectorComp.has(sec.index) ? 'enerji yetersiz' : 'şebeke bağlantısı yok';
+        plan.reason = (layer === 'surface' ? grid.sectorComp : grid.undergroundComp).has(sec.index) ? 'enerji yetersiz' : layer === 'underground' ? 'şebeke bağlantısı yok (yeraltı için sektörde direk/port gerekli)' : 'şebeke bağlantısı yok';
         continue;
       }
       if (staff === 0) {
@@ -666,7 +748,7 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
       const c = count(sec, fac);
       if (!c) continue;
       k += c;
-      powerSum += c * Math.floor((powerAt(grid, sec.index, fac) * (1000 - sec.damage)) / 1000);
+      powerSum += layerPower(grid, sec, fac);
     }
     if (!k) continue;
     const plan: FacilityPlan = { facility: fac, count: k, batches: [], reason: null };
@@ -719,6 +801,19 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
   return { grid, mines, facilities, cap, reserved: canonicalMats(reserved), delta: canonicalMats(delta), overflow };
 }
 
+/**
+ * F5.0-01 (KI-0039): gross production ledger of a colony, independent of the
+ * net stock: tonnes ever extracted and made by recipes, and the tick of the
+ * first extraction / first finished batch (-1: not yet). A stock that falls
+ * because construction uses it no longer hides real production.
+ */
+function grossAdd(col: Colony, k: 'mined' | 'made', amount: number, tick: number): void {
+  if (amount <= 0) return;
+  const g = (col.gross ??= { mined: 0, made: 0, firstMined: -1, firstMade: -1 });
+  g[k] += amount;
+  if (k === 'mined' && g.firstMined < 0) g.firstMined = tick;
+  if (k === 'made' && g.firstMade < 0) g.firstMade = tick;
+}
 /** Apply the hour's plan: extraction from deposits (with depletion), recipes, carries, overflow. */
 function applyPlan(state: GameState, st: PoliticalState, col: Colony, f: ColonyFlows, plan: EconomyPlan): void {
   const body = findBody(state, col.bodyId)!;
@@ -732,11 +827,12 @@ function applyPlan(state: GameState, st: PoliticalState, col: Colony, f: ColonyF
     if (v === 0) delete dep[m.res];
     else dep[m.res] = v;
     addMat(col.stock, m.res, m.amount);
+    grossAdd(col, 'mined', m.amount, state.tick);
   }
   for (const fp of plan.facilities) {
     const k = fp.count;
     let powerSum = 0;
-    for (const sec of body.sectors) if (sec.owner === st.id && count(sec, fp.facility)) powerSum += count(sec, fp.facility) * Math.floor((powerAt(plan.grid, sec.index, fp.facility) * (1000 - sec.damage)) / 1000);
+    for (const sec of body.sectors) if (sec.owner === st.id && count(sec, fp.facility)) powerSum += layerPower(plan.grid, sec, fp.facility);
     const power = Math.floor(powerSum / k);
     const milli = (col.craft[fp.facility] ?? 0) + Math.floor((k * FACILITY_RATE[fp.facility] * f.staffing.industry * power * f.efficiency) / 1_000_000);
     const done = fp.batches.reduce((a, b) => a + b.n, 0);
@@ -747,6 +843,7 @@ function applyPlan(state: GameState, st: PoliticalState, col: Colony, f: ColonyF
       const r = RECIPES.find((x) => x.id === b.recipe)!;
       for (const [m, v] of Object.entries(r.inputs[b.alt]!) as [Material, number][]) addMat(col.stock, m, -v * b.n);
       addMat(col.stock, r.out, r.amount * b.n);
+      grossAdd(col, 'made', r.amount * b.n, state.tick);
     }
   }
   for (const fac of Object.keys(col.craft)) if (!col.craft[fac]) delete col.craft[fac];
@@ -832,7 +929,7 @@ function effectText(state: GameState, st: PoliticalState, body: Body, sec: Secto
  */
 function estimate(col: Colony | undefined, f: ColonyFlows | null, work: number): { crew: number; hours: number | null } {
   if (!col || !f) return { crew: 0, hours: null };
-  const crew = f.buildCrew > 0 ? Math.floor(f.buildCrew / Math.min(MAX_ACTIVE_ORDERS, activeOrders(col) + 1)) : Math.min(ORDER_CREW, f.idle);
+  const crew = f.buildCrew > 0 ? Math.floor(f.buildCrew / Math.min(f.orderCap, activeOrders(col, f.orderCap) + 1)) : Math.min(ORDER_CREW, f.idle);
   const per = Math.floor((Math.min(crew, ORDER_CREW) * f.efficiency) / 1000);
   return { crew, hours: per > 0 ? Math.ceil(work / per) : null };
 }
@@ -1039,6 +1136,10 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
     add('farm', farmWhy, (s) => farmGain(d, body, s));
     if (rg > 0 && rg <= fg) add('ranch', farmWhy, (s) => ranchGain(d, s));
   }
+  // F5.0-01 (KI-0039): the first refinery comes before more housing (housing used the start steel/wire
+  // a refinery or pylon needs, and a large colony then never refined).
+  const firstRefinery = !hungry && allow('industry') && built('refinery') === 0 && !queued('refinery') && f.workforce - f.coreCap - f.upkeep - Math.ceil(f.demand.service / 2) - f.demand.industry >= 100;
+  if (firstRefinery) add('refinery', 'rafineri yok: çelik/tel üretilemiyor', (s) => (est.grid.sectorComp.has(s.index) || est.grid.components.some((c) => c.nodes.some((x) => ring(x, s.index, body.sectors.length) <= SERVE_REACH)) ? 2 : est.grid.components.length ? 0 : 1));
   if (!hungry && allow('housing') && f.population * 100 >= f.housing * 92 && !queued('housing')) add('housing', 'konut doluluğu ≥ %92', (s) => 1 + s.population);
   if (!hungry && allow('energy') && (powerShort || !anyGrid) && !queued('solar') && !queued('geothermal')) {
     const light = (body.climate?.fluxPermille ?? 0) >= 500 && !isOcean(body, body.sectors[owned[0]!]!);
@@ -1058,10 +1159,15 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
   const staffable = freeWorkers >= 100;
   const rawShort = staffable ? (['silicate', 'iron', 'copper', 'carbon'] as const).find((r) => (col.stock[r] ?? 0) < targetOf(col, r) / 3) : undefined;
   // F4.1-02: power users go where the grid already serves (an unconnected refinery cannot make the wire a pylon needs).
-  const served = (s: Sector) => (est.grid.sectorComp.has(s.index) ? 2 : 1);
-  if (!hungry && staffable && allow('industry') && built('refinery') === 0 && !queued('refinery')) add('refinery', 'rafineri yok: çelik/tel üretilemiyor', served);
+  // F5.0-01: with a grid, an unserved sector scores 0 (a refinery there deadlocks: the pylon it needs takes wire it cannot make).
+  const served = (s: Sector) => (est.grid.sectorComp.has(s.index) || est.grid.components.some((c) => c.nodes.some((x) => ring(x, s.index, body.sectors.length) <= SERVE_REACH)) ? 2 : anyGrid ? 0 : 1);
+
   if (!hungry && allow('mining') && rawShort && !queued('mine')) add('mine', `${MATERIAL_LABEL[rawShort]} stoku düşük`, (s) => (isAssayed(st, body.id, s.index) ? (s.surface[rawShort] ?? 0) * served(s) : 0));
   if (!hungry && staffable && allow('industry') && built('refinery') > 0 && built('workshop') === 0 && !queued('workshop')) add('workshop', 'bileşen üretimi için atölye yok', served);
+  // F5.0-01 (KI-0039): a large colony sizes refining to its free workforce (one refinery per ~100k
+  // people) when refined stock is short; real orders, real inputs, no bonus.
+  const refinedShort = (['steel', 'wire'] as const).some((r) => (col.stock[r] ?? 0) < targetOf(col, r) / 3);
+  if (!hungry && freeWorkers >= 1000 && allow('industry') && refinedShort && built('refinery') > 0 && built('refinery') < 1 + Math.floor(f.population / 100_000) && !queued('refinery')) add('refinery', 'rafine stok düşük ve boşta işçi var', served);
   if (!hungry && allow('mixed') && total(col.stock) * 100 >= est.cap * 85 && !queued('storage')) add('storage', 'depo %85 dolu', () => 1);
   // F4.1-03 auto target: keep three days of the solvent in reach (cisterns hold two).
   if (allow('mixed') && f.liquidUse > 0 && f.liquidFull > f.liquidUse && f.liquidCap < f.liquidUse * 72 && !queued('tank')) add('tank', 'sıvı tank kapasitesi 3 günden az', () => 1);
@@ -1077,6 +1183,24 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
       }
     }
     if (best) return { building: w.b, sector: best.index, layer: 'surface', reason: w.why };
+    // F5.0-01: no served sector has room for a power user: extend the grid with a pylon to one that has.
+    if (w.b === 'refinery' || w.b === 'mine') {
+      const nodes = est.grid.components.flatMap((c) => c.nodes);
+      const n = body.sectors.length;
+      // Sites with room for the facility; the pylon goes where it serves one, else as close as it can get.
+      const room = owned.filter((i) => buildPreview(state, st.id, body.id, i, w.b).ok);
+      let pick = -1;
+      let pd = Infinity;
+      for (const i of owned) {
+        if (queued('pylon') || !room.length || nodes.includes(i) || !nodes.some((x) => ring(x, i, n) <= LINK_REACH)) continue;
+        const d = Math.min(...room.map((r) => ring(r, i, n)));
+        if (d < pd && buildPreview(state, st.id, body.id, i, 'pylon').ok) {
+          pd = d;
+          pick = i;
+        }
+      }
+      if (pick >= 0 && !room.some((r) => nodes.some((x) => ring(x, r, n) <= SERVE_REACH))) return { building: 'pylon', sector: pick, layer: 'surface', reason: `${w.why}; şebeke boş alanlı sektöre doğru uzatılıyor` };
+    }
   }
   if (!want.length) return { none: 'ihtiyaç yok (hedefler karşılanıyor)' };
   const first = want[0]!;
@@ -1107,7 +1231,7 @@ function zoneAutomation(state: GameState, st: PoliticalState, col: Colony, f: Co
 /** Progress work orders with the construction crew; complete, refund rounding, emit events. */
 function progressOrders(state: GameState, st: PoliticalState, col: Colony, f: ColonyFlows, events: TickEvent[]): void {
   const body = findBody(state, col.bodyId)!;
-  const active = col.orders.filter((o) => !o.paused).slice(0, MAX_ACTIVE_ORDERS);
+  const active = col.orders.filter((o) => !o.paused).slice(0, f.orderCap);
   if (!active.length) return;
   const per = Math.floor((Math.floor(f.buildCrew / active.length) * f.efficiency) / 1000);
   const done: WorkOrder[] = [];

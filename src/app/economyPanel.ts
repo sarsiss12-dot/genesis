@@ -8,7 +8,7 @@
  * (planHour, buildPreview, demolishPreview, suggestBuild), so the panel shows
  * exactly what the next hour will do. Not the final HUD (F4.x HUD package).
  */
-import { colonyFlows, colonyOf, MAX_ACTIVE_ORDERS, type ColonyFlows } from '../sim/life';
+import { colonyFlows, colonyOf, type ColonyFlows } from '../sim/life';
 import {
   buildPreview,
   demolishPreview,
@@ -340,7 +340,7 @@ export class EconomyPanel {
     this.button('Yeraltı', 'Yeraltı katmanı', () => ((this.layer = 'underground'), (this.pick = null), this.render()), row, this.layer === 'underground');
     const sec = body.sectors[this.sector]!;
     const crew = f.buildCrew;
-    this.add('p', `İnşaat ekibi ${crew} kişi · aktif sipariş ${Math.min(MAX_ACTIVE_ORDERS, col.orders.filter((o) => !o.paused).length)}/${MAX_ACTIVE_ORDERS} (kuyruk ${col.orders.length}) · ${this.layer === 'underground' ? `yeraltı yuvası ${sec.excavatedSlots}/${maxUndergroundSlots(sec.undergroundDepthM)}` : `stil: ${familyOf(s.species[me.speciesIndex]?.style ?? 'lattice').name}${s.species[me.speciesIndex]?.style === 'fiber' ? ' (eski lif stili)' : ''}`}`, 'hint', pane).dataset.role = 'ep-crew';
+    this.add('p', `İnşaat ekibi ${crew} kişi · aktif sipariş ${Math.min(f.orderCap, col.orders.filter((o) => !o.paused).length)}/${f.orderCap} (kuyruk ${col.orders.length}) · ${this.layer === 'underground' ? `yeraltı yuvası ${sec.excavatedSlots}/${maxUndergroundSlots(sec.undergroundDepthM)}` : `stil: ${familyOf(s.species[me.speciesIndex]?.style ?? 'lattice').name}${s.species[me.speciesIndex]?.style === 'fiber' ? ' (eski lif stili)' : ''}`}`, 'hint', pane).dataset.role = 'ep-crew';
     const bs = sectorBuildStatus(s, me, col, sec.index);
     const st = this.add('p', `s${sec.index}: habitat ${bs.habitat ? 'uygun' : 'uygunsuz (yalnız uygun yapılar)'} · alan ${bs.slots[0]}/${bs.slots[1]} · enerji: ${POWER_STATUS[bs.power]}`, undefined, pane);
     st.dataset.role = 'ep-sector-status';
@@ -397,9 +397,9 @@ export class EconomyPanel {
       this.add('p', 'Kuyruk boş. İnşa sekmesinden sipariş verin veya bir bölgeyi otomatiğe alın.', 'hint', pane);
       return;
     }
-    const active = col.orders.filter((o) => !o.paused).slice(0, MAX_ACTIVE_ORDERS);
+    const active = col.orders.filter((o) => !o.paused).slice(0, f.orderCap);
     const per = active.length ? Math.floor((Math.floor(f.buildCrew / active.length) * f.efficiency) / 1000) : 0;
-    this.add('p', `Aynı anda en çok ${MAX_ACTIVE_ORDERS} sipariş çalışır; ekip ${f.buildCrew} kişi, sipariş başına ~${per} kişi-sa/sa.`, 'hint', pane);
+    this.add('p', `Aynı anda en çok ${f.orderCap} sipariş çalışır (nüfusla artar); ekip ${f.buildCrew} kişi, sipariş başına ~${per} kişi-sa/sa.`, 'hint', pane);
     col.orders.forEach((o, i) => {
       const row = this.add('div', '', 'lp-job ep-order', pane);
       row.dataset.order = String(o.id);
