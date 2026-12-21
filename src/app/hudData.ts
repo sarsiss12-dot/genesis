@@ -5,14 +5,16 @@
  * Only the player's own data is used (no foreign or unknown information).
  */
 import { colonyFlows, type ColonyFlows } from '../sim/life';
-import { MATERIAL_LABEL, planHour, total } from '../sim/economy';
+import { MATERIAL_LABEL, planHour, scienceRate, total } from '../sim/economy';
+import { etaHours, POOL_LABEL, TECH } from '../sim/research';
+import { SCIENCE_POOLS } from '../sim/types';
 import { FLUID_SPEC, FUEL_RECIPES, fluidLedger, PROFILE_LABEL, type Fluid } from '../sim/fluids';
 import { designOf } from '../sim/speciesRules';
 import { MINABLE } from '../sim/economy';
 import { PRODUCTS, type Colony, type GameState, type Id, type Material, type PoliticalState } from '../sim/types';
 
 export type Scope = 'local' | 'global';
-export type ResKind = 'energy' | 'materials' | 'food' | 'people';
+export type ResKind = 'energy' | 'materials' | 'food' | 'people' | 'science';
 export interface Row {
   label: string;
   value: string;
@@ -221,7 +223,27 @@ export function summary(kind: ResKind, state: GameState, st: PoliticalState, sco
   if (kind === 'energy') return energySummary(state, st, scope, bodyId);
   if (kind === 'materials') return materialsSummary(state, st, scope, bodyId);
   if (kind === 'food') return foodSummary(state, st, scope, bodyId);
+  if (kind === 'science') return scienceSummary(state, st);
   return peopleSummary(state, st, scope, bodyId);
 }
 
 export const PRODUCT_SET: ReadonlySet<Material> = new Set(PRODUCTS);
+
+/**
+ * F5.0-05 science: the three shared pools (state-wide: points are spent across
+ * colonies), their production per hour now and the active projects with ETA.
+ */
+function scienceSummary(state: GameState, st: PoliticalState): ResSummary {
+  const rs = st.research;
+  if (!rs) return { chip: '—', warn: false, rows: [], empty: 'Bu dünyada araştırma sistemi yok (klasik kip).' };
+  const rate = scienceRate(state, st);
+  const rows: Row[] = SCIENCE_POOLS.map((p) => ({ label: `${POOL_LABEL[p]} bilim`, value: `${nf(rs.pool[p])} (+${nf(rate[p])}/sa)` }));
+  rows.push({ label: 'Aktif projeler', value: `${rs.projects.length}/3`, head: true });
+  for (const x of rs.projects) {
+    const eta = etaHours(rs, x.tech, rate);
+    rows.push({ label: TECH.get(x.tech)!.name, value: x.paused ? 'duraklatıldı' : eta === null ? 'puan üretimi yok' : `≈ ${eta} sa`, warn: !x.paused && eta === null });
+  }
+  if (!rs.projects.length) rows.push({ label: 'Proje yok', value: 'Araştırma panelinden başlatın', warn: true });
+  const totalPts = rs.pool.bio + rs.pool.tech + rs.pool.space;
+  return { chip: compact(totalPts), warn: rs.projects.length === 0, rows, empty: null };
+}

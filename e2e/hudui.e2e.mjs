@@ -9,7 +9,7 @@ const SIZES = [
   { name: '863x360', viewport: { width: 863, height: 360 }, deviceScaleFactor: 2, hasTouch: true, small: true },
   { name: 'pc', viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, hasTouch: false, small: false },
 ];
-const SHOTS = new URL('../docs/screenshots/F4.1-HUD.1/', import.meta.url).pathname;
+const SHOTS = new URL('../docs/screenshots/F5.0/', import.meta.url).pathname;
 
 const wait = (page, ms = 320) => page.waitForTimeout(ms);
 const click = (page, loc, touch) => (touch ? loc.tap() : loc.click());
@@ -186,15 +186,23 @@ export async function runHudUi(browser, baseUrl, outDir, check) {
       return { inside: r.bottom <= innerHeight + 0.5 && r.right <= innerWidth + 0.5, hScroll: p.scrollWidth - p.clientWidth, paneScroll: getComputedStyle(pane).overflowY, tabsTop: Math.round(p.querySelector('[data-role="ep-tabs"]').getBoundingClientRect().top - r.top) };
     });
     check(`hud (${n}): modules keep one active panel (economy → species → build); build tab shows habitat/area/energy status; panel has fixed tabs and an inner scroll`, m1.econ && !m1.life && m2.life && !m2.econ && /Geçici öncelik/.test(lifeText) && /Sıvılar ve tanklar/.test(lifeText) && m3.econ && m3.tab === 'build' && !m3.life && /habitat/.test(m3.status) && /alan/.test(m3.status) && /enerji/.test(m3.status) && ep.inside && ep.hScroll <= 1 && ep.paneScroll === 'auto', JSON.stringify({ m1, m2, m3, ep }));
-    // Locked module: honest reason (behind "Diğer modüller" on short screens).
+    // F5.0-05 research panel (was honestly locked until F5): pools, tree tabs, start the suggestion.
     if (await page.locator('[data-module="research"]').isVisible()) await click(page, page.locator('[data-module="research"]'), t);
     else {
       await click(page, page.getByRole('button', { name: 'Diğer modüller' }), t);
-      await click(page, page.locator('#hud-drop').getByRole('button', { name: 'Araştırma (kilitli)' }), t);
+      await click(page, page.locator('#hud-drop').getByRole('button', { name: 'Araştırma', exact: true }), t);
     }
     await wait(page);
-    const locked = await page.evaluate(() => ({ text: document.getElementById('module-panel').innerText, econ: window.__genesis.game.economyPanel.open }));
-    check(`hud (${n}): research is honestly locked (reason shown, other panels closed)`, /kilitli/.test(locked.text) && /F5/.test(locked.text) && !locked.econ, locked.text.slice(0, 80));
+    const rp0 = await page.evaluate(() => ({ text: document.getElementById('module-panel').innerText, econ: window.__genesis.game.economyPanel.open, tabs: document.querySelectorAll('#module-panel [data-tree]').length, techs: document.querySelectorAll('#module-panel [data-tech]').length }));
+    await click(page, page.locator('#module-panel [data-role="start-suggested"]'), t);
+    await page.evaluate(() => window.__genesis.game.setSpeed(10));
+    await page.waitForFunction(() => window.__genesis.game.state.states.find((x) => x.id === window.__genesis.game.player).research.projects.length > 0, null, { timeout: 8000 }).catch(() => {});
+    await page.evaluate(() => window.__genesis.game.setSpeed(0));
+    await wait(page);
+    const rp1 = await page.evaluate(() => ({ projects: window.__genesis.game.state.states.find((x) => x.id === window.__genesis.game.player).research.projects.map((p) => p.tech), panel: document.querySelectorAll('#module-panel [data-role="projects"] .rp-proj').length, r: (() => { const r = document.getElementById('module-panel').getBoundingClientRect(); return { inside: r.bottom <= innerHeight + 0.5 && r.right <= innerWidth + 0.5, h: document.getElementById('module-panel').scrollWidth - document.getElementById('module-panel').clientWidth }; })() }));
+    if (n === 'pc') await page.screenshot({ path: `${SHOTS}05-research-pc.png` });
+    else await page.screenshot({ path: `${SHOTS}05-research-${n}.png` });
+    check(`hud (${n}): research panel shows pools, three tree tabs and the catalogue; the suggested project starts by command; panel fits`, /Biyolojik/.test(rp0.text) && /Teknik/.test(rp0.text) && /Uzaysal/.test(rp0.text) && rp0.tabs === 3 && rp0.techs >= 5 && !rp0.econ && rp1.projects.length === 1 && rp1.panel === 1 && rp1.r.inside && rp1.r.h <= 1, JSON.stringify({ tabs: rp0.tabs, techs: rp0.techs, rp1 }));
 
     // --- map overlays
     await click(page, page.locator('[data-module="map"]'), t);

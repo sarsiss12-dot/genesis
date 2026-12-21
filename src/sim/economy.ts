@@ -39,7 +39,7 @@ import { generateName } from './names';
 import { nextFloat } from './rng';
 import { UNDERGROUND_BUILDINGS } from './constants';
 import type { TickEvent } from './events';
-import { buildingLock, canCrossBuild, canExcavate, canMineRare, claimSite, labOutput, LAB_TYPES, LAB_RATE, recipeLock, researchHour, techRate, type LabInput } from './research';
+import { LAB_ORDER, buildingLock, canCrossBuild, canExcavate, canMineRare, claimSite, labOutput, LAB_TYPES, LAB_RATE, recipeLock, researchHour, techRate, type LabInput } from './research';
 import {
   BUILDING_TYPES,
   MATERIALS,
@@ -55,6 +55,7 @@ import {
   type MaterialMap,
   type PoliticalState,
   type PowerUse,
+  type SciencePoints,
   type Product,
   type Resource,
   type Sector,
@@ -634,6 +635,20 @@ export function gridHour(state: GameState, body: Body, st: PoliticalState, col: 
   return { components, sectorComp: topo.sectorComp, undergroundComp: topo.undergroundComp, unconnected: topo.unconnected };
 }
 const body0 = (state: GameState, col: Colony) => findBody(state, col.bodyId)!;
+/** Science production per hour of a state now (all colonies; same rule as the simulation hour, no commit). */
+export function scienceRate(state: GameState, st: PoliticalState): SciencePoints {
+  const out: SciencePoints = { bio: 0, tech: 0, space: 0 };
+  for (const col of st.life?.colonies ?? []) {
+    const body = body0(state, col);
+    const f = colonyFlows(state, st, col);
+    const g = gridHour(state, body, st, col, state.tick, false, f.staffing.industry);
+    const p = labOutput(st, labInput(body, st, col, g, f));
+    out.bio += p.bio;
+    out.tech += p.tech;
+    out.space += p.space;
+  }
+  return out;
+}
 /** Science buildings of a colony with their power and condition (F5.0-04). */
 export function labInput(body: Body, st: PoliticalState, col: Colony, g: GridResult, f: ColonyFlows): LabInput {
   const labs: LabInput['labs'] = [];
@@ -1190,7 +1205,8 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
   if (firstRefinery) add('refinery', 'rafineri yok: çelik/tel üretilemiyor', (s) => (est.grid.sectorComp.has(s.index) || est.grid.components.some((c) => c.nodes.some((x) => ring(x, s.index, body.sectors.length) <= SERVE_REACH)) ? 2 : est.grid.components.length ? 0 : 1));
   if (!hungry && allow('housing') && f.population * 100 >= f.housing * 92 && !queued('housing')) add('housing', 'konut doluluğu ≥ %92', (s) => 1 + s.population);
   if (!hungry && allow('energy') && (powerShort || !anyGrid) && !queued('solar') && !queued('geothermal')) {
-    const light = (body.climate?.fluxPermille ?? 0) >= 500 && !isOcean(body, body.sectors[owned[0]!]!);
+    // F5.0-04: only a generator the state has researched (its starter energy source is always known).
+    const light = (body.climate?.fluxPermille ?? 0) >= 500 && !isOcean(body, body.sectors[owned[0]!]!) && !buildingLock(st, 'solar') || !!buildingLock(st, 'geothermal');
     // New generators join the existing grid (within LINK_REACH of a node) where there is one.
     const nodes = est.grid.components.flatMap((c) => c.nodes);
     const near = (s: Sector) => !nodes.length || nodes.some((x) => ring(x, s.index, body.sectors.length) <= LINK_REACH);
@@ -1217,6 +1233,13 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
   const refinedShort = (['steel', 'wire'] as const).some((r) => (col.stock[r] ?? 0) < targetOf(col, r) / 3);
   if (!hungry && freeWorkers >= 1000 && allow('industry') && refinedShort && built('refinery') > 0 && built('refinery') < 1 + Math.floor(f.population / 100_000) && !queued('refinery')) add('refinery', 'rafine stok düşük ve boşta işçi var', served);
   if (!hungry && allow('mixed') && total(col.stock) * 100 >= est.cap * 85 && !queued('storage')) add('storage', 'depo %85 dolu', () => 1);
+  // F5.0-09: science buildings follow the research priority (real staff, power and materials; no bonus).
+  if (!hungry && staffable && (kinds === 'ai' || allow('industry')) && built('refinery') > 0 && !LAB_TYPES.some((b) => queued(b)) && st.research) {
+    const order = LAB_ORDER[st.research.focus];
+    const goal = (k: number) => (k === 0 ? 1 + Math.floor(f.population / 150_000) : 1);
+    const lab = order.find((b, k) => !buildingLock(st, b) && built(b) < goal(k) && (k === 0 || built(order[0]!) >= 1 || !!buildingLock(st, order[0]!)));
+    if (lab) add(lab, `araştırma önceliği: ${lab === 'biolab' ? 'Biyolojik' : lab === 'techlab' ? 'Teknik' : 'Uzaysal'} bilim`, served);
+  }
   // F4.1-03 auto target: keep three days of the solvent in reach (cisterns hold two).
   if (allow('mixed') && f.liquidUse > 0 && f.liquidFull > f.liquidUse && f.liquidCap < f.liquidUse * 72 && !queued('tank')) add('tank', 'sıvı tank kapasitesi 3 günden az', () => 1);
   for (const w of want) {

@@ -23,6 +23,7 @@ import { designOf } from './speciesRules';
 import { wildFloraCap } from './ecology';
 import { findBody } from './orbit';
 import { isAssayed, suggestBuild } from './economy';
+import { RESEARCH_PARALLEL, suggestResearch } from './research';
 import type { GameState, Id, PoliticalState } from './types';
 
 export const AI_PERIOD_TICKS = 360;
@@ -115,6 +116,28 @@ export function aiCommands(state: GameState): Envelope[] {
         const survey: Envelope = { issuer: st.id, cmd: { type: 'survey', unitId: u.id } };
         const env: Envelope = !isAssayed(st, body.id, sec) && validateCommand(state, survey).ok ? survey : { issuer: st.id, cmd: { type: 'explore', unitId: u.id } };
         if (validateCommand(state, env).ok) mine.push(env);
+      }
+    }
+    // F5.0-09: research through the same command as the player: the profile's suggestion, with
+    // situational needs (energy short, food short) first; real points only.
+    if (st.research && mine.length < AI_BUDGET) {
+      const rs = st.research;
+      const hours = Math.max(1, Math.floor(state.tick / 60));
+      const rate = { bio: Math.ceil(rs.produced.bio / hours), tech: Math.ceil(rs.produced.tech / hours), space: Math.ceil(rs.produced.space / hours) };
+      const need = new Set<string>();
+      for (const col of st.life!.colonies) {
+        const f = colonyFlows(state, st, col);
+        if (f.foodProd < f.foodUse) ['A_HUSBANDRY', 'A_ECOLOGY'].forEach((x) => need.add(x));
+        if (f.liquidProd < f.liquidUse) need.add('A_SOLVENT');
+      }
+      const sim = structuredClone(rs);
+      for (let k = rs.projects.length; k < RESEARCH_PARALLEL && mine.length < AI_BUDGET; k++) {
+        const t = suggestResearch(sim, sim.focus, rate, need);
+        if (!t) break;
+        const env: Envelope = { issuer: st.id, cmd: { type: 'research', op: 'start', tech: t.id } };
+        if (!validateCommand(state, env).ok) break;
+        mine.push(env);
+        sim.projects.push({ tech: t.id, paid: { bio: 0, tech: 0, space: 0 }, paused: false });
       }
     }
     out.push(...mine);

@@ -16,6 +16,7 @@ import type { Game } from './game';
 import { summary, type ResKind, type ResSummary, type Scope } from './hudData';
 import { icon, type IconName } from './icons';
 import { buildOverlay, NO_OVERLAYS, overlayLegend, type OverlayData, type OverlayFlags } from './overlays';
+import { renderResearch, researchSig, type ResearchUi } from './researchPanel';
 import { cleanPins, loadPins, ownUnits, savePins, togglePin, UNIT_LABEL, worldKey } from './pins';
 
 const RES: readonly { kind: ResKind; label: string; icon: IconName }[] = [
@@ -23,6 +24,7 @@ const RES: readonly { kind: ResKind; label: string; icon: IconName }[] = [
   { kind: 'materials', label: 'Maden', icon: 'materials' },
   { kind: 'food', label: 'Besin', icon: 'food' },
   { kind: 'people', label: 'Nüfus', icon: 'people' },
+  { kind: 'science', label: 'Bilim', icon: 'research' },
 ];
 export type ModuleId = 'build' | 'economy' | 'species' | 'research' | 'units' | 'diplomacy' | 'automation' | 'map';
 interface ModuleSpec {
@@ -39,10 +41,12 @@ export const MODULES: readonly ModuleSpec[] = [
   { id: 'automation', label: 'Otomasyon', icon: 'automation', locked: null },
   { id: 'map', label: 'Harita', icon: 'map', locked: null },
   { id: 'units', label: 'Birlikler', icon: 'units', locked: null },
-  { id: 'research', label: 'Araştırma', icon: 'research', locked: 'Araştırma sistemi henüz yok (F5). Bilim kaynağı da araştırma gelene kadar üst çubukta gösterilmez.' },
+  { id: 'research', label: 'Araştırma', icon: 'research', locked: null },
   { id: 'diplomacy', label: 'Diplomasi', icon: 'diplomacy', locked: 'Diplomasi henüz yok (F6+). Diğer devletlerle ilişki kurma, antlaşma ve ticaret o pakette gelir.' },
 ];
 type DropKind = ResKind | 'menu' | 'speed' | 'more';
+/** Modules folded behind "Diğer modüller" on short screens (besides locked ones). */
+const FOLDED: ReadonlySet<ModuleId> = new Set<ModuleId>(['units']);
 
 /** Horizontal room the selection card needs right of an open left panel (px). */
 const CARD_ROOM = 240;
@@ -186,6 +190,8 @@ export class Hud {
         // Still focusable/clickable: it opens the honest lock reason (label says "kilitli").
         b.classList.add('locked');
       }
+      // F5.0-05: with research open, the unit list folds too on short screens (strip height).
+      if (m.locked || FOLDED.has(m.id)) b.classList.add('fold');
       this.modBtn.set(m.id, b);
     }
     // Short screens: locked modules fold behind one button (all eight stay reachable).
@@ -270,6 +276,7 @@ export class Hud {
     this.syncModules();
     if (this.drop && (this.drop.kind !== 'menu' && this.drop.kind !== 'more')) this.renderDrop();
     if (this.module === 'units') this.renderUnits();
+    if (this.module === 'research') this.renderResearchPanel();
     this.updateOverlay();
     this.renderCard();
   }
@@ -362,12 +369,13 @@ export class Hud {
       }
     } else if (d.kind === 'more') {
       box.setAttribute('aria-label', 'Diğer modüller');
-      for (const m of MODULES.filter((x) => x.locked)) {
-        const b = this.btn(m.label, `${m.label} (kilitli)`, () => {
+      for (const m of MODULES.filter((x) => x.locked || FOLDED.has(x.id))) {
+        const b = this.btn(m.label, m.locked ? `${m.label} (kilitli)` : m.label, () => {
           this.closeDrop();
           this.openModule(m.id);
         }, box, m.icon);
-        b.classList.add('drop-item', 'locked');
+        b.classList.add('drop-item');
+        if (m.locked) b.classList.add('locked');
       }
     } else {
       const spec = RES.find((r) => r.kind === d.kind)!;
@@ -459,6 +467,23 @@ export class Hud {
     }
     if (id === 'map') return this.renderMap();
     if (id === 'units') return this.renderUnits();
+    if (id === 'research') return this.renderResearchPanel(true);
+  }
+
+  // ------------------------------------------------------------ research (F5.0-05)
+  readonly researchUi: ResearchUi = { tree: 'A', open: null };
+  private researchKey = '';
+  renderResearchPanel(force = false): void {
+    if (this.module !== 'research') return;
+    const g = this.game;
+    const st = g.state.states.find((x) => x.id === g.player)!;
+    const key = researchSig(g.state, st, this.researchUi);
+    if (!force && key === this.researchKey) return;
+    this.researchKey = key;
+    const scroll = this.modPanel.scrollTop;
+    this.panelHead('Araştırma');
+    renderResearch(this.modPanel, g.state, g.player, this.researchUi, (env) => g.submit(env), () => this.renderResearchPanel(true));
+    this.modPanel.scrollTop = scroll;
   }
 
   // ------------------------------------------------------------ map overlays

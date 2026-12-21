@@ -1242,7 +1242,7 @@ button.danger {
   display: none;
 }
 @media (max-height: 420px) {
-  .modules .locked {
+  .modules .fold {
     display: none;
   }
   .modules .mod-more {
@@ -1371,4 +1371,69 @@ button.danger {
   align-items: center;
   justify-content: center;
   gap: 4px;
+}
+
+/* F5.0-05 research panel (dark bronze; status chips carry text and a mark, not colour alone). */
+.module-panel .rp-pools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-variant-numeric: tabular-nums;
+}
+.module-panel .rp-pool {
+  background: rgba(120, 96, 60, 0.18);
+  border: 1px solid rgba(190, 150, 90, 0.35);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+.module-panel .rp-tabs button,
+.module-panel .rp-focus button {
+  flex: 1 1 auto;
+}
+.module-panel .rp-tabs button.active,
+.module-panel .rp-focus button.active {
+  outline: 2px solid #c9a46b;
+}
+.module-panel .rp-tech {
+  flex-direction: column;
+  align-items: stretch;
+}
+.module-panel .rp-name {
+  text-align: left;
+  width: 100%;
+}
+.module-panel .rp-done .rp-name {
+  color: #9fd59a;
+}
+.module-panel .rp-locked .rp-name,
+.module-panel .rp-future .rp-name {
+  color: #9a948a;
+}
+.module-panel .rp-active .rp-name,
+.module-panel .rp-paused .rp-name {
+  color: #ffd27a;
+}
+.module-panel .rp-detail {
+  border-left: 3px solid #a3804f;
+  padding: 2px 0 2px 6px;
+}
+.module-panel .rp-detail p {
+  margin: 2px 0;
+}
+
+/* F5.0-03: native selects follow the dark-bronze theme (no white system popups on Android/desktop). */
+select {
+  background: #241d16;
+  color: #efe7d7;
+  border: 1px solid #6b5536;
+  border-radius: 4px;
+  color-scheme: dark;
+}
+select option {
+  background: #241d16;
+  color: #efe7d7;
+}
+
+:root {
+  color-scheme: dark;
 }

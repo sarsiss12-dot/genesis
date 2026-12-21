@@ -157,6 +157,8 @@ export const LAB_POOL: Partial<Record<BuildingType, SciencePool>> = { biolab: 'b
 export const LAB_TYPES: readonly BuildingType[] = ['biolab', 'techlab', 'observatory'];
 
 export const zeroPoints = (): SciencePoints => ({ bio: 0, tech: 0, space: 0 });
+/** Which science building a priority profile builds first (then the others). */
+export const LAB_ORDER: Record<ResearchFocus, readonly BuildingType[]> = { planet: ['techlab', 'biolab', 'observatory'], space: ['observatory', 'techlab', 'biolab'], life: ['biolab', 'techlab', 'observatory'] };
 
 /** Permille multiplier of a rule for a state (1000 without research). */
 export function techRate(st: Pick<PoliticalState, 'research'>, target: RateTarget): number {
@@ -469,7 +471,10 @@ export function suggestResearch(rs: ResearchState, focus: ResearchFocus, rate: S
       const c = Math.max(0, (t.cost[p] ?? 0) - rs.pool[p]);
       if (c > 0) hours = Math.max(hours, rate[p] > 0 ? Math.ceil(c / rate[p]) : 10_000);
     }
-    const score = (need.has(t.id) ? 0 : 1 + tree) * 100_000 + hours;
+    // Pools already used by an active project weigh less (three pools progress side by side).
+    const main = SCIENCE_POOLS.reduce((m, p) => ((t.cost[p] ?? 0) > (t.cost[m] ?? 0) ? p : m), 'bio' as SciencePool);
+    const busy = rs.projects.some((x) => !x.paused && (TECH.get(x.tech)!.cost[main] ?? 0) > 0) ? 250_000 : 0;
+    const score = (need.has(t.id) ? 0 : 1 + tree) * 100_000 + busy + hours;
     if (!best || score < best.score) best = { t, score };
   }
   return best?.t ?? null;
