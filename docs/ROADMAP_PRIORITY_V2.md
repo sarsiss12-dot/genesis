@@ -51,6 +51,9 @@ Oyuncu ve AI için stratejik kararlar önce; simülasyon derinliği oyuncuyu tek
 ## F3.0 — Nüfus/ekoloji uygulama paketi (2026-12-21)
 F2.1 incelemesi: geliştirme dalı 406f172, 6/11 tamam / 5/11 kısmi; test kodu 6bd69b8, 211 birim ve 102 UI e2e raporlu; gerçek Android/ağ ve KI-0020 açık. Render kontrolünde F2.0 5c351ca canlı. Yeni uygulama talimatı [prompts/F3.0.md](prompts/F3.0.md). Bu planlama kaydı, geliştirme tamamlandı anlamına gelmez. F3.0: yerel yaşam stokları, seçilen başlangıç nüfusu, topluluk iş gücü ve otomasyon, sağlık/refah/üreme ve kriz, native flora/fauna/biyom/besin yolları, anlamlı baz+çözücü asimetrisi, sınırlı hava/çevre, erken AI aynı kurallarla, mobil zar/tekil ad, UI, kayıt ve performans. HUD üç aday konseptten kullanıcı seçimi bekliyor; mevcut HUD'a sadece işlevsel panel eklenebilir. Gelişmiş 3D/omurga editörü, mimari ve diğer kapsamlar sonraki bağımlı paketlerde. F3.0 sonrası F4; otomatik devam yok.
 
+## F4.0 — Fiziksel ekonomi ve inşa paketi (2026-12-21)
+F3.0 incelemesi: ead458e, 8/11 tamam / 3/11 kısmi, gerçek mobil/ağ yok, 116 UI JSON doğrulandı; [reviews/F3.0.md](reviews/F3.0.md). [prompts/F4.0.md](prompts/F4.0.md) kullanıcı talebiyle hazırlanmıştır. Önce tick0 yaşam zamanlaması, AI insan devri ve uyumsuz normal rastgele başlangıç; ardından yerel mineral/rafine stok ve rezervasyon, sınırlı gerçek katalog/maden, üretim, enerji şebekesi, gerçek inşa kuyruğu ve iş gücü, bölge otomasyonu/toplu yıkım, özgün habitat mimari şablonu, AI ve kompakt işlevsel UI; kayıt/performans/test. Yerel lojistik sınırlı soyut, gezegenler arası taşıma F8; araştırma F5. HUD seçimi bekliyor, tam HUD/3D bugün yok. Tamamlandı iddiası değil; uygulama dalı raporu esas.
+
 ## Dal uzlaştırması (`claude/inspiring-archimedes-ote1wf`, 2026-12-21 güncellemesi)
 Bu bölüm dalın gerçek durumunu planlama paketleriyle eşler (F2.0'da eklendi; main'deki yeni bölümler F3.0-00'da dosya olarak alınırken korundu). Görev kimlikleri değişmez; durumlar STATUS ve ROADMAP'tedir.
 
@@ -59,5 +62,6 @@ Bu bölüm dalın gerçek durumunu planlama paketleriyle eşler (F2.0'da eklendi
 | 0 Teknik temel | F0-01..09; F1.0-05; F2.0-01 (dönüş yönü), F2.0-02, F2.1-08 (KI-0020) | F0 KISMEN (gerçek cihaz kanıtı yok); F2.0-01 TAMAMLANDI; KI-0020 açık |
 | 1 Organik dünyalar | F1.0-00..06; F2.1-03/04 (arazi, deniz tabanı, kamera) | KISMEN (gerçek Android kanıtı yok) |
 | 2 Pregame/tür/dünya üretimi | F2.0-03..07; F2.1-01/02/05/07 (tür v2, canlı görseli, menü, üç sütunlu pregame) | KISMEN (görsel kabul ve gerçek cihaz yok, KI-0025) |
-| 3 Nüfus/ekoloji | F2.1-06 (ilk besin/sıvı döngüsü); F3.0-00..10 | F3.0 uygulanıyor; durum STATUS'ta |
-| 4–13 | Uygulama yok | BEKLİYOR |
+| 3 Nüfus/ekoloji | F2.1-06 (ilk besin/sıvı döngüsü); F3.0-00..10 | F3.0 KISMEN (8/11 TAMAMLANDI, 3/11 KISMEN) |
+| 4 Fiziksel ekonomi/inşa | F4.0-00..11 | F4.0 uygulanıyor; durum STATUS'ta |
+| 5–13 | Uygulama yok | BEKLİYOR |

@@ -661,3 +661,115 @@ Her satırın kabul kriterleri, faz başladığında ayrıntılandırılacaktır
 | F10-03 | Optimizasyon | BEKLİYOR |
 | F10-04 | Gerçek cihaz (Android) kabulü ve ölçümleri | BEKLİYOR |
 | F10-05 | İçerik | BEKLİYOR |
+
+## F4.0 — Fiziksel ekonomi, enerji şebekesi ve yaşayan yerleşim inşası
+
+Kaynak: [F4.0](prompts/F4.0.md) · İnceleme: [reviews/F3.0](reviews/F3.0.md) · Öncelik: [ROADMAP_PRIORITY_V2](ROADMAP_PRIORITY_V2.md) paket 4 · Rapor: [reports/F4.0](reports/F4.0.md). `F4.0-xx` paket kimlikleridir; eski F3-xx ekonomi ve F4-xx uygarlık backlog kimliklerinin yerine geçmez. Kapsam dışı (backlog'da kalır): tam HUD yenilemesi (kullanıcı seçimi bekleniyor), 3D/Babylon ve omurga editörü, tam araştırma (F5), araç ve fırlatma (F6/F7), gezegenler arası kargo (F8), siyasi/dini/şirket finansı, savaş, terraform, megayapı, türlerarası göç.
+
+### F4.0-00 — Başlangıç ve değişmezler
+- Bağımlılık: F3.0
+- Eşleme: DEC-0018, DEVELOPMENT_REPORTING
+- Durum: TAMAMLANDI
+- Kabul: Dal/HEAD doğrulaması; main'deki F4.0 talimatı, reviews/F3.0 ve ROADMAP_PRIORITY_V2 eki merge olmadan dosya olarak alınır; görevler F/GEN/KI ile eşlenir; v6 gerçek kayıt fixture'ları ve F3.0 performans tabanı hazırlanır; kapsam dışı işler (tam HUD, 3D, araştırma, araç/uzay, ticaret, siyaset, savaş, terraform, göç) backlog'da kalır.
+- Kanıt: main'den dosya olarak alınan prompts/F4.0, reviews/F3.0, ROADMAP_PRIORITY_V2 F4.0 bölümü; ead458e ile üretilen gerçek v6 kayıt fixture'ları (tür + klasik); F3.0 performans tabanı yapısı; docs.test
+- Kalan: —
+- Commit: F4.0-00 commit'i
+
+### F4.0-01 — F3.0 kritik regresyonları
+- Bağımlılık: F4.0-00
+- Eşleme: KI-0026, KI-0029, KI-0030, reviews/F3.0
+- Durum: BEKLİYOR
+- Kabul: Yaşam saati gerçek geçen saat/gün sınırında bir kez; 0/1, 59/60, 1439/1440 ve yarıda kayıt testleri; devlet denetçisi (insan/YZ) host yetkisiyle, devir/geri devir, insan komutunu YZ ezmez; rastgele ana gezegen uyumlu profilden, uyumsuz başlangıç yalnız açık 'zorlu' seçimiyle; 3k bor-amonyak sucul 100+ gün otomatik yönetimde.
+- Kanıt: —
+- Kalan: —
+- Commit: —
+
+### F4.0-02 — Fiziksel yerel kaynak defteri ve depolar
+- Bağımlılık: F4.0-01
+- Eşleme: F3-01, F3-02, F3-09, GEN-ECO-01
+- Durum: BEKLİYOR
+- Kabul: Tür kipinde mineral/ara ürün stoku devlet+gövde kolonisinde; rezervasyon ayrı ve atomik, iptalde kullanılmayan iade; depo kapasitesi ve görünür taşma; gövdeler arası anlık aktarım yok; v6 global stoklarının toplamı koruyarak kolonilere dağıtımı.
+- Kanıt: —
+- Kalan: —
+- Commit: —
+
+### F4.0-03 — Kaynak kataloğu, damarlar, keşif ve madencilik
+- Bağımlılık: F4.0-02
+- Eşleme: GEN-ECO-03, F3-03, F3-04, F3-05, F3-15
+- Durum: BEKLİYOR
+- Kabul: Eski kaynak kimlikleri korunur; sınırlı gerçek metal kataloğu (nadirler kilitli); tohumlu yüzey/yeraltı rezervi; başlangıçta asgari erişilebilir kaynak; keşif aşamaları (bilinmiyor → saha tespiti → analiz); maden binası zamana, işçiye, enerjiye ve depoya bağlı; tükenme ayarı.
+- Kanıt: —
+- Kalan: —
+- Commit: —
+
+### F4.0-04 — Basit gerçek üretim zincirleri
+- Bağımlılık: F4.0-03
+- Eşleme: GEN-ECO-07, F3-06, F3-07, F3-13
+- Durum: BEKLİYOR
+- Kabul: Merkezi tarif tablosu: cevher → rafine → bileşen; ikame girdi; işçi, enerji, zaman ve kapasite gerçek; serbest döngü yok; hedef stok otomasyonu ve durma nedenleri; geri dönüşüm net kayıplı.
+- Kanıt: —
+- Kalan: —
+- Commit: —
+
+### F4.0-05 — Enerji üretimi ve fiziksel şebeke
+- Bağımlılık: F4.0-02
+- Eşleme: GEN-ECO-06, F3-08
+- Durum: BEKLİYOR
+- Kabul: Üretici, dağıtıcı/hat, batarya, tüketici; aynı gövde ve sahiplikte bitişiklik grafı, 0/360 sarma, yeraltı bağlantısı; güneş/jeotermal (her habitat için erken yol), yakıtlı üretim kilitli; öncelikli adil bölüşüm, batarya, kesinti, birleşme/ayrılma; temel yaşam tesisleri enerjisiz çalışmayı sürdürür.
+- Kanıt: —
+- Kalan: —
+- Commit: —
+
+### F4.0-06 — İnşa kuyruğu, arazi kapasitesi ve iş gücü
+- Bağımlılık: F4.0-02, F4.0-05
+- Eşleme: GEN-BLD-01, GEN-BLD-04, GEN-BLD-06, GEN-WORLD-06, KI-0027, KI-0018
+- Durum: BEKLİYOR
+- Kabul: Tür kipinde inşa: önizleme, malzeme rezervasyonu, iş gücü ve zamanla ilerleyen iş emri; kuyruk/öncelik/duraklat/iptal/hasar; sektör kapasitesi gövde boyutu ve eğimle; habitat ve katman kuralları; kazı ve yıkım da iş emri; klasik kip eski semantik.
+- Kanıt: —
+- Kalan: —
+- Commit: —
+
+### F4.0-07 — Bölgeler, inşa otomasyonu, toplu yönetim
+- Bağımlılık: F4.0-06
+- Eşleme: GEN-BLD-05, GEN-BLD-07
+- Durum: BEKLİYOR
+- Kabul: Açı aralığı/katman bölgeleri (konut, tarım, maden, sanayi, enerji, koruma, karma) ve benzersiz adlar; manuel/yarı/tam otomatik inşa aynı komutlarla, bütçe ve iş üst sınırıyla; toplu yıkım önizleme ve kritik onay; bölge planı şablon olarak.
+- Kanıt: —
+- Kalan: —
+- Commit: —
+
+### F4.0-08 — Özgün habitat mimarisi ve yakın yüzey
+- Bağımlılık: F4.0-06
+- Eşleme: GEN-ART-01, GEN-ART-02, GEN-BLD-01, KI-0025
+- Durum: BEKLİYOR
+- Kabul: Pregame mimari dil seçimi (3–4 stil), YZ'ye deterministik farklı stil; bina işlevine ve habitata göre prosedürel biçim; inşaat/kesinti/hasar görseli; uzakta gruplu sayı; yakın kamera çerçevesi; kalite LOD.
+- Kanıt: —
+- Kalan: —
+- Commit: —
+
+### F4.0-09 — YZ ekonomisi ve kompakt yönetim arayüzü
+- Bağımlılık: F4.0-07
+- Eşleme: GEN-AI-01, KI-0024, KI-0026
+- Durum: BEKLİYOR
+- Kabul: YZ aynı planlayıcı ve komutlarla, bütçeli; ekonomi paneli (stok, rezerve, ±/sa, kalan süre, neden), inşa kataloğu ve önizleme, iş kuyruğu, şebeke özeti, bölge yönetimi; 640×360 ve 863×360; küçük başlangıç yönlendirmesi.
+- Kanıt: —
+- Kalan: —
+- Commit: —
+
+### F4.0-10 — Kayıt, yetki, güvenlik, optimizasyon
+- Bağımlılık: F4.0-09
+- Eşleme: F0-04, F0-08, KI-0020, KI-0001
+- Durum: BEKLİYOR
+- Kabul: Kayıt v7/şema 7/protokol 7; v1–v6 gerçek fixture; toplam koruyan geçiş; projeksiyon gizliliği; komut doğrulaması; saatlik güncelleme, topoloji önbelleği; F3.0 ile aynı iş yükünde A/B ve yoğun yapı stresi.
+- Kanıt: —
+- Kalan: —
+- Commit: —
+
+### F4.0-11 — Kabul senaryoları ve teslim
+- Bağımlılık: F4.0-10
+- Eşleme: DEVELOPMENT_REPORTING
+- Durum: BEKLİYOR
+- Kabul: Gerçek senaryo sayıları; temel oynanabilir akış; ekran görüntüleri; docs/reports/F4.0.md; izleme belgeleri; push; merge/deploy yok; F4.0 sonunda dur.
+- Kanıt: —
+- Kalan: —
+- Commit: —

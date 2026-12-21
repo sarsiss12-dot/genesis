@@ -1,7 +1,9 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-21
-Aktif paket: **F3.0 — KISMEN, teslim edildi** ([F3.0](prompts/F3.0.md), rapor [reports/F3.0](reports/F3.0.md)): 11 görevin 8'i TAMAMLANDI, 3'ü KISMEN (06, 08, 09). Uygulanan ve test edilenler:
+Aktif paket: **F4.0 — DEVAM EDİYOR** ([F4.0](prompts/F4.0.md)); görev durumları aşağıdaki tabloda.
+
+Önceki paket: **F3.0 — KISMEN, teslim edildi** ([F3.0](prompts/F3.0.md), rapor [reports/F3.0](reports/F3.0.md)): 11 görevin 8'i TAMAMLANDI, 3'ü KISMEN (06, 08, 09). Uygulanan ve test edilenler:
 - nüfus defteri: seçilen başlangıç nüfusu tam (3.000–500.000, devlet veya gezegen kapsamı), devlet+gövde başına yerel koloni stokları (ışınlanma yok);
 - iş gücü: binaların çalışan ihtiyacı, otomatik/öncelikli/elle dağılım komutu, ayrı eksiklik nedenleri;
 - sağlık, refah, yaşam döngüsü ve büyüme; etçil kıtlık krizi (engellenebilir, cooldown'lu);
@@ -25,6 +27,24 @@ Eksikler: gerçek Android ve gerçek ağ kanıtı yok (KI-0001); KI-0020 açık;
 F2.1 eksikleri: gerçek Android kanıtı ve kullanıcı görsel değerlendirmesi yok; KI-0020 açık; işçi/iş ataması yoktu (F3.0'da eklendi). Önceki paket: **F2.0 — KISMEN**. Daha önce: **F1.0 — KISMEN**, **FOUNDATION.0 — KISMEN**.
 Dal: `claude/inspiring-archimedes-ote1wf` (F0 uygulaması üzerine; main'e merge yok, force push yok). Render dağıtımı Claude tarafından yapılmadı. [reviews/F2.0](reviews/F2.0.md) kaydına göre canlı Render sürümü F2.0 adayı `5c351ca`'dır (dep-dck0s8qfngtc73fbi2kg, kullanıcı tarafında); bu oturumdan Render erişimi yok, güncel durum doğrulanamadı.
 Talimat kaynakları: FOUNDATION.0 (745fd31) · F1.0 ve DESIGN_ADDENDUM_01..06 (main @ 9f233d7; merge edilmeden dosya olarak alındı, DEC-0012) · F2.0 (kullanıcı mesajı, docs/prompts/F2.0.md) ve DESIGN_ADDENDUM_07..14 (main'den dosya olarak, DEC-0018)
+
+## F4.0 paketi
+Kaynak: [F4.0](prompts/F4.0.md). Görevler ve kabul ölçütleri ROADMAP'in F4.0 bölümünde; ayrıntılı rapor [reports/F4.0](reports/F4.0.md).
+
+| Görev | Durum | Kanıt | Commit |
+|---|---|---|---|
+| F4.0-00 | TAMAMLANDI | belgeler alındı; v6 fixture; docs.test | F4.0-00 commit'i |
+| F4.0-01 | BEKLİYOR | — | — |
+| F4.0-02 | BEKLİYOR | — | — |
+| F4.0-03 | BEKLİYOR | — | — |
+| F4.0-04 | BEKLİYOR | — | — |
+| F4.0-05 | BEKLİYOR | — | — |
+| F4.0-06 | BEKLİYOR | — | — |
+| F4.0-07 | BEKLİYOR | — | — |
+| F4.0-08 | BEKLİYOR | — | — |
+| F4.0-09 | BEKLİYOR | — | — |
+| F4.0-10 | BEKLİYOR | — | — |
+| F4.0-11 | BEKLİYOR | — | — |
 
 ## F3.0 paketi
 Kaynak: [F3.0](prompts/F3.0.md). Görevler ve kabul ölçütleri ROADMAP'in F3.0 bölümünde; ayrıntılı rapor [reports/F3.0](reports/F3.0.md).
