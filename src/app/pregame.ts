@@ -7,7 +7,9 @@
  * asks for confirmation, a failed start generation is shown as an error.
  */
 import { defaultStyle, familyOf, OFFERED_STYLES } from '../sim/architecture';
-import { type ArchStyle, type Depletion, type MapKnowledge } from '../sim/types';
+import { styleSummary } from '../sim/vehicles';
+import { FLUID_SPEC, type Fluid } from '../sim/fluids';
+import { type ArchStyle, type Depletion, type MapKnowledge, type VehicleStyle } from '../sim/types';
 import { assess } from '../sim/environment';
 import {
   BIOCHEM_LABEL,
@@ -126,6 +128,8 @@ export function pregameConfig(
     architecture?: ArchStyle | null;
     depletion?: Depletion;
     mapKnowledge?: MapKnowledge;
+    /** F6.0-01: vehicle production style (default mechanical: older configs unchanged). */
+    vehicleStyle?: VehicleStyle;
   },
 ): WorldConfig {
   return {
@@ -139,6 +143,7 @@ export function pregameConfig(
     homeworld: opts.homeworld,
     ...(opts.architecture ? { architecture: opts.architecture } : {}),
     ...(opts.depletion && opts.depletion !== 'finite' ? { depletion: opts.depletion } : {}),
+    ...(opts.vehicleStyle && opts.vehicleStyle !== 'mechanical' ? { vehicleStyle: opts.vehicleStyle } : {}),
     // F2.1-06: a normal new game has no demo aircraft/satellite (the URL seed/test mode keeps them).
     demoAssets: false,
   };
@@ -158,6 +163,8 @@ export class Pregame {
   /** F4.0-08: chosen architecture (null: follow the species' default). */
   architecture: ArchStyle | null = null;
   depletion: Depletion = 'finite';
+  /** F6.0-01: vehicle production style. */
+  vehicleStyle: VehicleStyle = 'mechanical';
   mapKnowledge: MapKnowledge = 'region';
   tab: PregameTab = 'bio';
   preview: Preview = { world: null, error: null };
@@ -220,6 +227,7 @@ export class Pregame {
       architecture: this.architecture,
       depletion: this.depletion,
       mapKnowledge: this.mapKnowledge,
+      vehicleStyle: this.vehicleStyle,
     });
   }
 
@@ -783,6 +791,20 @@ export class Pregame {
         this.refresh(false, false);
       },
       'Sonlu: kazılan her ton yataktan düşer (önerilen). Uzun ömürlü: yatak 4 kat yavaş tükenir. Sonsuz: yataklar hiç bitmez (rahat oyun). Nadir kaynaklar F5’e kadar kilitli.',
+    );
+    // F6.0-01: vehicle production style (separate from chemistry, habitat and society).
+    const fuelSolvent = !!FLUID_SPEC[this.design.solvent as Fluid]?.fuel;
+    this.chips(
+      'Araç üretimi',
+      [
+        { id: 'mechanical', label: 'Mekanik', on: this.vehicleStyle === 'mechanical' },
+        { id: 'biological', label: 'Biyo-organik', on: this.vehicleStyle === 'biological' },
+      ],
+      (id) => {
+        this.vehicleStyle = id as VehicleStyle;
+        this.refresh(false, false);
+      },
+      `${styleSummary(this.vehicleStyle)} Bu seçim kimya/yaşam alanı/toplum seçiminden bağımsızdır; araçlar "Yerel taşıtlar" araştırmasıyla açılır.${this.vehicleStyle === 'mechanical' ? (fuelSolvent ? ` Türünüzün çözücüsü (${this.design.solvent}) yakıt olarak da yanar: çözücü motoru kullanılabilir (yaşam payı ayrılır).` : ` Türünüzün çözücüsü (${this.design.solvent}) yanmaz: batarya veya sentetik yakıt gerekir.`) : ' Biyo-organik araçlar Biyokütle prensibi araştırmasını da ister.'}`,
     );
     this.chips(
       'Başlangıç haritası',

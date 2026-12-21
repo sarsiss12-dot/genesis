@@ -12,6 +12,7 @@ export const ICONS = {
   species: 'M7 3c0 6 10 6 10 12s-10 6-10 6M17 3c0 6-10 6-10 12M8 7h8M8 17h8',
   research: 'M9 3h6M10 3v6l-5 10a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-10V3M7 15h10',
   units: 'M12 3 20 12 12 21 4 12z',
+  vehicle: 'M3 15h18v-4l-3-4H9l-3 4H3zM7 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1M9 7v4h9',
   diplomacy: 'M8 12a4 4 0 1 0 0-.1M16 12a4 4 0 1 0 0-.1',
   automation: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2',
   map: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15',

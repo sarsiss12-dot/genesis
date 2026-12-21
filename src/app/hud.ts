@@ -17,6 +17,8 @@ import type { Game } from './game';
 import { summary, type ResKind, type ResSummary, type Scope } from './hudData';
 import { icon, type IconName } from './icons';
 import { buildOverlay, NO_OVERLAYS, overlayLegend, type OverlayData, type OverlayFlags } from './overlays';
+import { rangeNow } from '../sim/vehicles';
+import { newVehicleUi, renderVehicles, TASK_LABEL, vehicleSig, type VehicleUi } from './vehiclePanel';
 import { applyResearchJump, renderResearch, researchSig, type ResearchUi } from './researchPanel';
 import { cleanPins, loadPins, ownUnits, savePins, togglePin, UNIT_LABEL, worldKey } from './pins';
 
@@ -27,7 +29,7 @@ const RES: readonly { kind: ResKind; label: string; icon: IconName }[] = [
   { kind: 'people', label: 'Nüfus', icon: 'people' },
   { kind: 'science', label: 'Bilim', icon: 'research' },
 ];
-export type ModuleId = 'build' | 'economy' | 'species' | 'research' | 'units' | 'diplomacy' | 'automation' | 'map';
+export type ModuleId = 'build' | 'economy' | 'species' | 'research' | 'vehicles' | 'units' | 'diplomacy' | 'automation' | 'map';
 interface ModuleSpec {
   id: ModuleId;
   label: string;
@@ -43,6 +45,7 @@ export const MODULES: readonly ModuleSpec[] = [
   { id: 'map', label: 'Harita', icon: 'map', locked: null },
   { id: 'units', label: 'Birlikler', icon: 'units', locked: null },
   { id: 'research', label: 'Araştırma', icon: 'research', locked: null },
+  { id: 'vehicles', label: 'Araçlar', icon: 'vehicle', locked: null },
   { id: 'diplomacy', label: 'Diplomasi', icon: 'diplomacy', locked: 'Diplomasi henüz yok (F6+). Diğer devletlerle ilişki kurma, antlaşma ve ticaret o pakette gelir.' },
 ];
 type DropKind = ResKind | 'menu' | 'speed' | 'more';
@@ -278,6 +281,7 @@ export class Hud {
     if (this.drop && (this.drop.kind !== 'menu' && this.drop.kind !== 'more')) this.renderDrop();
     if (this.module === 'units') this.renderUnits();
     if (this.module === 'research') this.renderResearchPanel();
+    if (this.module === 'vehicles') this.renderVehiclePanel();
     this.updateOverlay();
     this.renderCard();
   }
@@ -441,7 +445,7 @@ export class Hud {
         b.setAttribute('aria-pressed', String(id === a));
       }
       // Species economy modules need a colony; the classic mode has none.
-      if ((id === 'build' || id === 'economy' || id === 'species' || id === 'automation') && b.hidden !== !life) b.hidden = !life;
+      if ((id === 'build' || id === 'economy' || id === 'species' || id === 'automation' || id === 'vehicles') && b.hidden !== !life) b.hidden = !life;
     }
   }
 
@@ -469,6 +473,7 @@ export class Hud {
     if (id === 'map') return this.renderMap();
     if (id === 'units') return this.renderUnits();
     if (id === 'research') return this.renderResearchPanel(true);
+    if (id === 'vehicles') return this.renderVehiclePanel(true);
   }
 
   // ------------------------------------------------------------ research (F5.0-05)
@@ -486,6 +491,41 @@ export class Hud {
     renderResearch(this.modPanel, g.state, g.player, this.researchUi, (env) => g.submit(env), () => this.renderResearchPanel(true));
     this.modPanel.scrollTop = scroll;
     applyResearchJump(this.modPanel, this.researchUi);
+  }
+
+  // ------------------------------------------------------------ vehicles (F6.0)
+  readonly vehicleUi: VehicleUi = newVehicleUi();
+  private vehicleKey = '';
+  renderVehiclePanel(force = false): void {
+    if (this.module !== 'vehicles') return;
+    const g = this.game;
+    const key = vehicleSig(g.state, g.player, this.vehicleUi) + `|${JSON.stringify(g.selection)}`;
+    if (!force && key === this.vehicleKey) return;
+    // Never rebuild under a focused form field (the player is typing or choosing).
+    const active = document.activeElement;
+    if (!force && active && this.modPanel.contains(active) && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT')) return;
+    this.vehicleKey = key;
+    const scroll = this.modPanel.scrollTop;
+    this.panelHead('Araçlar');
+    renderVehicles(this.modPanel, {
+      state: g.state,
+      viewer: g.player,
+      ui: this.vehicleUi,
+      submit: (env) => g.submit(env),
+      rerender: () => this.renderVehiclePanel(true),
+      target: () => {
+        const p = g.selection;
+        if (p?.kind === 'sector') return { bodyId: p.bodyId, sector: p.index };
+        if (p?.kind === 'building') return { bodyId: p.bodyId, sector: p.sector };
+        return null;
+      },
+      focus: (id) => this.focusUnit(id),
+      select: (id) => {
+        g.selectedUnit = id;
+        g.selection = { kind: 'unit', unitId: id };
+      },
+    });
+    this.modPanel.scrollTop = scroll;
   }
 
   // ------------------------------------------------------------ map overlays
@@ -666,6 +706,18 @@ export class Hud {
         // Return: back to the colony's most populous own sector on this body.
         const home = body?.sectors.filter((x) => x.owner === g.player).sort((a, b) => b.population - a.population)[0];
         if (home && body && Math.floor(u.angle * body.sectors.length) !== home.index) this.btn('Eve dön', `Birimi s${home.index} sektörüne geri gönder`, () => g.submit({ issuer: g.player, cmd: { type: 'moveUnit', unitId: u.id, targetAngle: (home.index + 0.5) / body.sectors.length } }), c).dataset.role = 'card-return';
+      }
+      // F6.0: an own vehicle: its three reserves in one line and the fleet panel.
+      if (u.kind === 'vehicle' && u.vehicle && 'fuel' in u.vehicle && u.owner === g.player) {
+        const v = u.vehicle;
+        line(`Görev: ${v.retrofit ? 'güncelleniyor' : (TASK_LABEL[v.task.kind] ?? v.task.kind)}`);
+        line(`Yakıt ${v.fuel} (${rangeNow(u)} km) · güç ${v.power} kWh${v.life ? ` · yaşam ${v.life} sa` : ''} · durum ‰${v.condition}`);
+        if (v.warn) line(`⚠ ${v.warn}`, 'warn');
+        this.btn('Filo', 'Araçlar panelinde bu araç', () => {
+          this.vehicleUi.tab = 'fleet';
+          this.vehicleUi.sel = [u.id];
+          this.openModule('vehicles');
+        }, c).dataset.role = 'card-fleet';
       }
     } else if (p.kind === 'building') {
       const body = s.bodies.find((b) => b.id === p.bodyId)!;

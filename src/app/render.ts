@@ -21,6 +21,7 @@ import { knownEnv } from './planetArt';
 import { floraFamily, hash32, isLiquidSector } from '../sim/biosphere';
 import { faunaCap, WEATHER_REGION, weatherKind, type WeatherKind } from '../sim/ecology';
 import { designOf } from '../sim/speciesRules';
+import { drawVehicleIcon, drawVehicleLocal } from './vehicleArt';
 
 export type ViewLayer = 'surface' | 'underground' | 'orbit';
 import { atmosphereVisualRadius, layerVisualRadius, layoutSystem, meteorView, systemDistance, unitViewPosition, type VisualBody } from './scale';
@@ -101,6 +102,8 @@ export function underHud(x: number, y: number, rects: readonly HudRect[] = hudRe
 
 /** On-screen radius from which flora/fauna and species silhouettes are drawn. */
 export const BIOTA_MIN_PX = 520;
+/** F6.0-06: vehicles show their procedural model from this body radius (px); an icon below. */
+export const VEHICLE_MODEL_PX = 360;
 let viewW = 0;
 let viewH = 0;
 
@@ -109,6 +112,8 @@ export interface RenderStats {
   sectorsDrawn: number;
   buildingGroups: number;
   unitsDrawn: number;
+  /** F6.0: vehicles drawn as procedural models (the rest as icons). */
+  vehicleModels: number;
   meteorsDrawn: number;
   /** Underground cells drawn (own sectors) and unknown sectors shown as unknown. */
   undergroundCells: number;
@@ -156,7 +161,7 @@ function bodyBaseColor(b: Body): string {
 }
 
 export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Camera, opts: RenderOptions): RenderStats {
-  const stats: RenderStats = { bodiesDrawn: 0, sectorsDrawn: 0, buildingGroups: 0, unitsDrawn: 0, meteorsDrawn: 0, undergroundCells: 0, undergroundUnknown: 0, cutaways: 0, reliefSamples: 0, flora: 0, fauna: 0, creatures: 0, homeMarker: 0 };
+  const stats: RenderStats = { bodiesDrawn: 0, sectorsDrawn: 0, buildingGroups: 0, unitsDrawn: 0, vehicleModels: 0, meteorsDrawn: 0, undergroundCells: 0, undergroundUnknown: 0, cutaways: 0, reliefSamples: 0, flora: 0, fauna: 0, creatures: 0, homeMarker: 0 };
   const layer = opts.viewLayer ?? 'surface';
   const t = (state.tick + opts.alpha) * 60;
   const layout = layoutSystem(state, t);
@@ -219,6 +224,15 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
   // Units (other states' units in unexplored sectors are not drawn, F2.1-06).
   // F5.1-01: one rule with the host projection: other states' units only in live sight (sim/sight).
   const sight = frameSightFn(state, opts.viewer);
+  // F6.0-06: vehicles in the same 1/64 turn of a body draw one representative with the real count (render only).
+  const stack = new Map<string, { first: number; count: number }>();
+  for (const u of state.units) {
+    if (u.kind !== 'vehicle' || !sight.unit(u)) continue;
+    const k = `${u.owner}:${u.bodyId}:${u.layer}:${Math.floor(u.angle * 64)}`;
+    const e = stack.get(k);
+    if (e) e.count++;
+    else stack.set(k, { first: u.id, count: 1 });
+  }
   for (const u of state.units) {
     const b = state.bodies.find((x) => x.id === u.bodyId)!;
     if (!sight.unit(u)) continue;
@@ -243,6 +257,51 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
       ctx.drawImage(img as unknown as CanvasImageSource, -h * 0.8, -h * 0.85, h * 1.6, h);
       ctx.restore();
       stats.creatures++;
+    }
+    if (u.kind === 'vehicle' && u.vehicle) {
+      const st = stack.get(`${u.owner}:${u.bodyId}:${u.layer}:${Math.floor(u.angle * 64)}`);
+      if (st && st.first !== u.id && opts.selectedUnit !== u.id) continue;
+      const a = worldAngle * TAU + cam.rot;
+      // Facing: toward the target along the surface (own vehicles; others show no target).
+      const back = u.targetAngle !== null && ((u.targetAngle - u.angle + 1.5) % 1) - 0.5 < 0;
+      const col = stateColor.get(u.owner) ?? '#fff';
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(a + Math.PI / 2);
+      if (back) ctx.scale(-1, 1);
+      if (sr >= VEHICLE_MODEL_PX) {
+        const h = Math.max(9, Math.min(32, sr / 60));
+        drawVehicleLocal(ctx, u.vehicle.look, h, { accent: col, phase: opts.now / 120 + u.id, moving: u.status === 'moving' });
+        stats.vehicleModels++;
+      } else {
+        const s = Math.max(3, Math.min(7, sr / 25));
+        ctx.fillStyle = col;
+        ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+        ctx.lineWidth = 1;
+        drawVehicleIcon(ctx, u.vehicle.look.cls, s);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+      if (opts.selectedUnit === u.id) {
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(x, y, Math.max(8, Math.min(30, sr / 45)), 0, TAU);
+        ctx.stroke();
+      }
+      if (st && st.count > 1) {
+        ctx.fillStyle = 'rgba(240,230,200,0.95)';
+        ctx.font = 'bold 10px system-ui';
+        ctx.fillText(`×${st.count}`, x + 9, y - 8);
+      }
+      if (u.status === 'stalled') {
+        ctx.fillStyle = '#ff5252';
+        ctx.font = 'bold 11px system-ui';
+        ctx.fillText('!', x - 12, y - 8);
+      }
+      stats.unitsDrawn++;
+      continue;
     }
     ctx.fillStyle = stateColor.get(u.owner) ?? '#fff';
     ctx.strokeStyle = opts.selectedUnit === u.id ? '#ffffff' : 'rgba(0,0,0,0.6)';

@@ -1,0 +1,494 @@
+/**
+ * F6.0-02/03/05/06 vehicle module ("Araçlar", DOM only; every action is the
+ * 'vehicle' command and every disabled button carries the validation reason).
+ * Three tabs: Tasarım (class, role, template, slots, stats, 2.5D preview, name
+ * dice, save as a new design or a new revision, rename, JSON export/import),
+ * Üretim (produce, queue with progress and wait reasons, cancel, retrofit) and
+ * Filo (fuel/range, power, life, condition, warnings; explore / stop / return /
+ * refuel / move / patrol orders, multi-select and single-class groups).
+ */
+import type { Envelope } from '../sim/commands';
+import { colonyOf } from '../sim/life';
+import {
+  bodyBlock,
+  CARRIER_LABEL,
+  CLASS_LABEL,
+  designIssues,
+  designs,
+  groupStatus,
+  latest,
+  PARTS,
+  produceBlock,
+  rangeNow,
+  ROLE_LABEL,
+  SLOT_LABEL,
+  STYLE_LABEL,
+  styleOf,
+  usableTemplate,
+  vehicleCheck,
+  vehicleStats,
+  AUX_POWER_KWH,
+  type VehicleCommand,
+} from '../sim/vehicles';
+import { VEHICLE_CLASSES, VEHICLE_SLOTS, type GameState, type Id, type Unit, type VehicleClass, type VehicleParts, type VehicleRole } from '../sim/types';
+import { drawVehicleLocal } from './vehicleArt';
+import { MATERIAL_LABEL } from '../sim/economy';
+
+export type VehicleTab = 'design' | 'production' | 'fleet';
+export interface VehicleUi {
+  tab: VehicleTab;
+  cls: VehicleClass;
+  role: VehicleRole;
+  parts: VehicleParts | null;
+  name: string;
+  /** Blueprint being revised (null: a new design). */
+  editing: Id | null;
+  /** Fleet multi-selection. */
+  sel: Id[];
+  /** JSON export/import box open. */
+  json: boolean;
+  msg: string | null;
+}
+export const newVehicleUi = (): VehicleUi => ({ tab: 'design', cls: 'land', role: 'scout', parts: null, name: '', editing: null, sel: [], json: false, msg: null });
+
+export interface VehicleCtx {
+  state: GameState;
+  viewer: Id;
+  ui: VehicleUi;
+  submit: (env: Envelope) => void;
+  rerender: () => void;
+  /** The map's selected sector (move/patrol target), if any. */
+  target: () => { bodyId: Id; sector: number } | null;
+  focus: (unitId: Id) => void;
+  select: (unitId: Id) => void;
+}
+
+export const TASK_LABEL: Record<string, string> = { idle: 'beklemede', move: 'hedefe gidiyor', patrol: 'devriye', explore: 'keşif + analiz', return: 'limana dönüyor', refuel: 'ikmal' };
+const NAME_A = ['Kum', 'Yıldız', 'Kaya', 'Dalga', 'Rüzgâr', 'Gölge', 'Işık', 'Çakıl', 'Mercan', 'Pusula', 'Ufuk', 'Derin'];
+const NAME_B = ['kâşifi', 'gezgini', 'izcisi', 'taşıyıcısı', 'avcısı', 'gözcüsü', 'yolcusu', 'koşucusu'];
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text) e.textContent = text;
+  return e;
+}
+const vehiclesOf = (state: GameState, viewer: Id): Unit[] => state.units.filter((u) => u.kind === 'vehicle' && u.owner === viewer && !!u.vehicle && 'fuel' in u.vehicle);
+
+/** Rebuild signature (once per sim hour at most, or on UI change). */
+export function vehicleSig(state: GameState, viewer: Id, ui: VehicleUi): string {
+  const st = state.states.find((x) => x.id === viewer);
+  const book = st?.vehicles;
+  const col = st?.life?.colonies[0];
+  return `${Math.floor(state.tick / 60)}|${JSON.stringify(ui)}|${book?.blueprints.length}|${book?.groups.length}|${col?.vehicleOrders?.length}|${vehiclesOf(state, viewer).length}|${st?.research?.done.length}`;
+}
+
+export function renderVehicles(panel: HTMLElement, c: VehicleCtx): void {
+  const { state, viewer, ui } = c;
+  const st = state.states.find((x) => x.id === viewer)!;
+  const btn = (label: string, aria: string, fn: () => void, parent: HTMLElement, block: string | null = null) => {
+    const b = el('button', undefined, label);
+    b.setAttribute('aria-label', block ? `${aria} — ${block}` : aria);
+    b.title = block ?? aria;
+    b.disabled = !!block;
+    b.addEventListener('click', fn);
+    parent.appendChild(b);
+    return b;
+  };
+  if (!st.life) {
+    panel.appendChild(el('p', 'hint', 'Araçlar yalnız tür dünyalarında (klasik kipte yok).'));
+    return;
+  }
+  const send = (cmd: VehicleCommand) => {
+    const why = vehicleCheck(state, viewer, cmd);
+    ui.msg = why;
+    if (!why) c.submit({ issuer: viewer, cmd });
+    c.rerender();
+  };
+  const style = styleOf(st);
+  const tabs = panel.appendChild(el('div', 'lp-row rp-tabs vp-tabs'));
+  tabs.setAttribute('role', 'tablist');
+  for (const [id, label] of [
+    ['design', 'Tasarım'],
+    ['production', 'Üretim'],
+    ['fleet', `Filo (${vehiclesOf(state, viewer).length})`],
+  ] as const) {
+    const b = btn(label, `${label} sekmesi`, () => {
+      ui.tab = id;
+      ui.msg = null;
+      c.rerender();
+    }, tabs);
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', String(ui.tab === id));
+    b.classList.toggle('active', ui.tab === id);
+    b.dataset.vtab = id;
+  }
+  if (ui.tab === 'design') panel.appendChild(el('p', 'hint', `Üretim tarzı: ${STYLE_LABEL[style]} (oyun başında seçildi). ${style === 'mechanical' ? 'Atölyede metal + bileşenden montaj.' : 'Biyolaboratuvarda endüstriyel biyokütleden büyütme (besin stoğundan ayrı).'}`)).dataset.role = 'vp-style';
+  if (ui.msg) {
+    const m = panel.appendChild(el('p', 'hint vp-msg', `Reddedildi: ${ui.msg}`));
+    m.dataset.role = 'vp-msg';
+    m.setAttribute('role', 'status');
+  }
+  if (ui.tab === 'design') designTab(panel, c, btn, send);
+  else if (ui.tab === 'production') productionTab(panel, c, btn, send);
+  else fleetTab(panel, c, btn, send);
+}
+
+type Btn = (label: string, aria: string, fn: () => void, parent: HTMLElement, block?: string | null) => HTMLButtonElement;
+
+function statsLine(parts: VehicleParts): string {
+  const s = vehicleStats(parts);
+  const cost = Object.entries(s.cost)
+    .map(([m, v]) => `${v} ${MATERIAL_LABEL[m as keyof typeof MATERIAL_LABEL] ?? m}`)
+    .join(', ');
+  return [
+    `Hız ${s.speedKmh} km/sa`,
+    s.carrier ? `${CARRIER_LABEL[s.carrier]}: ${s.burn100}/100 km, depo ${s.fuelCap}` : 'itki yok',
+    `menzil ${s.rangeKm} km`,
+    s.cargoT ? `yük ${s.cargoT} t` : null,
+    `görüş +${s.sight}`,
+    s.sampler ? 'numune alır' : null,
+    s.lifeCap ? `yaşam desteği ${s.lifeCap} sa` : null,
+    `kütle ${s.massT} t`,
+    `maliyet: ${cost || '—'}`,
+    `iş ${s.work}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+function preview(parent: HTMLElement, look: Parameters<typeof drawVehicleLocal>[1], accent: string): void {
+  const cv = parent.appendChild(el('canvas', 'vp-preview'));
+  cv.dataset.role = 'vp-preview';
+  const dpr = Math.min(2, globalThis.devicePixelRatio || 1);
+  cv.width = 180 * dpr;
+  cv.height = 84 * dpr;
+  cv.style.width = '180px';
+  cv.style.height = '84px';
+  cv.setAttribute('aria-label', 'Araç önizlemesi');
+  const ctx = cv.getContext('2d');
+  if (!ctx) return;
+  ctx.scale(dpr, dpr);
+  ctx.translate(90, look.cls === 'air' ? 48 : 52);
+  drawVehicleLocal(ctx, look, 30, { accent, phase: 2, moving: true });
+}
+
+function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: VehicleCommand) => void): void {
+  const { state, viewer, ui } = c;
+  const st = state.states.find((x) => x.id === viewer)!;
+  const style = styleOf(st);
+  const book = st.vehicles;
+  const home = state.bodies.find((b) => b.id === st.life!.colonies[0]?.bodyId);
+  if (!ui.parts) ui.parts = usableTemplate(state, st, ui.cls, ui.role, style);
+  const parts = ui.parts;
+  const row1 = panel.appendChild(el('div', 'lp-row vp-row'));
+  const clsSel = row1.appendChild(el('select'));
+  clsSel.dataset.role = 'vp-class';
+  clsSel.setAttribute('aria-label', 'Araç sınıfı');
+  for (const k of VEHICLE_CLASSES) {
+    const why = designIssues(state, st, k, style, usableTemplate(state, st, k, ui.role, style)).find((m) => m.startsWith('araştırma') || m.includes('Kara yaşam') || m.includes('Sucul yaşam')) ?? (home ? bodyBlock(home, k) : null);
+    const o = clsSel.appendChild(el('option', undefined, why ? `${CLASS_LABEL[k]} — ${why}` : CLASS_LABEL[k]));
+    o.value = k;
+    o.selected = k === ui.cls;
+  }
+  clsSel.addEventListener('change', () => {
+    ui.cls = clsSel.value as VehicleClass;
+    ui.parts = usableTemplate(state, st, ui.cls, ui.role, style);
+    c.rerender();
+  });
+  const roleSel = row1.appendChild(el('select'));
+  roleSel.dataset.role = 'vp-role';
+  roleSel.setAttribute('aria-label', 'Rol');
+  for (const r of ['scout', 'transport'] as const) {
+    const o = roleSel.appendChild(el('option', undefined, ROLE_LABEL[r]));
+    o.value = r;
+    o.selected = r === ui.role;
+  }
+  roleSel.addEventListener('change', () => {
+    ui.role = roleSel.value as VehicleRole;
+    ui.parts = usableTemplate(state, st, ui.cls, ui.role, style);
+    c.rerender();
+  });
+  btn('Hazır şablon', 'Bu sınıf ve rol için hazır şablonu yükle (kullanılamayan parçalar kullanılabilir olanla değişir)', () => {
+    ui.parts = usableTemplate(state, st, ui.cls, ui.role, style);
+    c.rerender();
+  }, row1).dataset.role = 'vp-template';
+  if (ui.role === 'transport') panel.appendChild(el('p', 'hint', 'Taşıma rolü: yük kapasitesi tasarıma işlenir; yük taşıma emri henüz yok (F6.0 KISMEN, F8 lojistik).'));
+  // Slots.
+  const grid = panel.appendChild(el('div', 'vp-slots'));
+  for (const slot of VEHICLE_SLOTS) {
+    const r = grid.appendChild(el('label', 'vp-slot'));
+    r.appendChild(el('span', undefined, SLOT_LABEL[slot]));
+    const sel = r.appendChild(el('select'));
+    sel.dataset.slot = slot;
+    sel.setAttribute('aria-label', `${SLOT_LABEL[slot]} yuvası`);
+    sel.appendChild(el('option', undefined, '(boş)')).value = '';
+    for (const p of PARTS.filter((q) => q.slot === slot && q.style === style && q.classes.includes(ui.cls))) {
+      const lock = p.tech && !st.research?.done.includes(p.tech) ? ` — kilitli (${p.tech})` : '';
+      const o = sel.appendChild(el('option', undefined, `${p.name}${lock}`));
+      o.value = p.id;
+      o.selected = parts[slot] === p.id;
+    }
+    if (!parts[slot]) sel.value = '';
+    sel.addEventListener('change', () => {
+      if (sel.value) parts[slot] = sel.value;
+      else delete parts[slot];
+      c.rerender();
+    });
+  }
+  const issues = designIssues(state, st, ui.cls, style, parts);
+  const prevSeed = ui.editing !== null && book ? (latest(book, ui.editing)?.seed ?? 1) : [...ui.name].reduce((h, ch) => (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0, 7);
+  const box = panel.appendChild(el('div', 'vp-design'));
+  preview(box, { cls: ui.cls, style, parts, seed: prevSeed }, st.color);
+  const info = box.appendChild(el('div', 'vp-info'));
+  info.appendChild(el('p', 'hint vp-stats', statsLine(parts))).dataset.role = 'vp-stats';
+  if (issues.length) {
+    const ul = info.appendChild(el('ul', 'vp-issues'));
+    ul.dataset.role = 'vp-issues';
+    for (const m of issues) ul.appendChild(el('li', undefined, m));
+  } else info.appendChild(el('p', 'hint', '✓ Tasarım geçerli: kaydedilebilir.')).dataset.role = 'vp-ok';
+  // Name + dice + save.
+  const row2 = panel.appendChild(el('div', 'lp-row vp-row'));
+  const name = row2.appendChild(el('input'));
+  name.type = 'text';
+  name.maxLength = 40;
+  name.value = ui.name;
+  name.placeholder = 'Tasarım adı';
+  name.dataset.role = 'vp-name';
+  name.setAttribute('aria-label', 'Tasarım adı');
+  name.addEventListener('change', () => {
+    ui.name = name.value;
+    c.rerender();
+  });
+  btn('🎲', 'Rastgele ad (benzersiz)', () => {
+    const used = new Set(designs(book).map((b) => b.name.toLowerCase()));
+    for (let k = 0; k < 40; k++) {
+      const n = `${NAME_A[Math.floor(Math.random() * NAME_A.length)]} ${NAME_B[Math.floor(Math.random() * NAME_B.length)]}`;
+      if (!used.has(n.toLowerCase())) {
+        ui.name = n;
+        break;
+      }
+    }
+    c.rerender();
+  }, row2).dataset.role = 'vp-dice';
+  const cmd: VehicleCommand = { type: 'vehicle', op: 'design', ...(ui.editing !== null ? { bp: ui.editing } : {}), name: ui.name.trim() || ' ', cls: ui.cls, role: ui.role, parts: { ...parts } };
+  const block = !ui.name.trim() ? 'önce bir ad verin' : vehicleCheck(state, viewer, cmd);
+  const cur = ui.editing !== null && book ? latest(book, ui.editing) : undefined;
+  btn(cur ? `Revizyon kaydet (r${cur.rev + 1})` : 'Yeni tasarım kaydet', cur ? `${cur.name} için yeni revizyon (eski revizyon mevcut araçlarda kalır)` : 'Tasarımı kaydet', () => {
+    send(cmd);
+    if (!ui.msg) {
+      ui.editing = null;
+      ui.name = '';
+    }
+  }, row2, block).dataset.role = 'vp-save';
+  if (cur)
+    btn('Yeni tasarım olarak', 'Düzenlemeyi bırak (yeni tasarım)', () => {
+      ui.editing = null;
+      c.rerender();
+    }, row2);
+  // Saved designs.
+  const list = designs(book);
+  panel.appendChild(el('h4', undefined, `Tasarımlar (${list.length})`));
+  const pane = panel.appendChild(el('div', 'ep-pane'));
+  pane.dataset.role = 'vp-designs';
+  if (!list.length) pane.appendChild(el('p', 'hint', 'Kayıtlı tasarım yok. Şablondan başlayıp kaydedin.'));
+  for (const b of list) {
+    const r = pane.appendChild(el('div', 'lp-job vp-bp'));
+    r.dataset.bp = String(b.id);
+    r.appendChild(el('span', undefined, `${b.name} · ${CLASS_LABEL[b.cls]} · ${ROLE_LABEL[b.role]} · r${b.rev}`));
+    btn('Düzenle', `${b.name} düzenle (yeni revizyon)`, () => {
+      ui.editing = b.id;
+      ui.cls = b.cls;
+      ui.role = b.role;
+      ui.parts = { ...b.parts };
+      ui.name = b.name;
+      c.rerender();
+    }, r).dataset.role = 'vp-edit';
+    btn('Ad', `${b.name} yeniden adlandır (şu anki ad alanındaki ad)`, () => send({ type: 'vehicle', op: 'rename', bp: b.id, name: ui.name.trim() || b.name }), r, ui.name.trim() && ui.name.trim() !== b.name ? vehicleCheck(state, viewer, { type: 'vehicle', op: 'rename', bp: b.id, name: ui.name.trim() }) : 'ad alanına yeni adı yazın').dataset.role = 'vp-rename';
+  }
+  // JSON export / import (validated; no unlocks).
+  const row3 = panel.appendChild(el('div', 'lp-row vp-row'));
+  btn(ui.json ? 'JSON kapat' : 'JSON dışa/içe aktar', 'Tasarımı JSON olarak dışa aktar veya içe aktar', () => {
+    ui.json = !ui.json;
+    c.rerender();
+  }, row3).dataset.role = 'vp-json';
+  if (ui.json) {
+    const ta = panel.appendChild(el('textarea', 'vp-jsonbox'));
+    ta.dataset.role = 'vp-jsonbox';
+    ta.value = JSON.stringify({ catalog: 1, name: ui.name, cls: ui.cls, role: ui.role, style, parts });
+    ta.setAttribute('aria-label', 'Tasarım JSON');
+    btn('İçe aktar', 'JSON tasarımını tasarımcıya yükle (doğrulanır; kilit açmaz)', () => {
+      try {
+        const j = JSON.parse(ta.value) as Record<string, unknown>;
+        if (j.catalog !== 1) throw new Error('katalog sürümü 1 değil');
+        if (j.style !== style) throw new Error(`üretim tarzı ${String(j.style)}, sizinki ${style}`);
+        if (!VEHICLE_CLASSES.includes(j.cls as VehicleClass)) throw new Error('bilinmeyen sınıf');
+        const p = j.parts as Record<string, string>;
+        if (typeof p !== 'object' || !p || Object.entries(p).some(([k, v]) => !(VEHICLE_SLOTS as readonly string[]).includes(k) || !PARTS.some((q) => q.id === v && q.slot === k))) throw new Error('bilinmeyen parça veya yuva');
+        ui.cls = j.cls as VehicleClass;
+        ui.role = j.role === 'transport' ? 'transport' : 'scout';
+        ui.parts = { ...p };
+        ui.name = typeof j.name === 'string' ? j.name.slice(0, 40) : '';
+        ui.msg = null;
+      } catch (e) {
+        ui.msg = `JSON geçersiz: ${(e as Error).message}`;
+      }
+      c.rerender();
+    }, row3).dataset.role = 'vp-import';
+  }
+}
+
+function productionTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: VehicleCommand) => void): void {
+  const { state, viewer } = c;
+  const st = state.states.find((x) => x.id === viewer)!;
+  const book = st.vehicles;
+  for (const col of st.life!.colonies) {
+    const body = state.bodies.find((b) => b.id === col.bodyId)!;
+    panel.appendChild(el('h4', undefined, `${body.name}: üretim`));
+    const list = designs(book);
+    const pane = panel.appendChild(el('div', 'ep-pane'));
+    pane.dataset.role = 'vp-produce';
+    if (!list.length) pane.appendChild(el('p', 'hint', 'Önce Tasarım sekmesinde bir tasarım kaydedin.'));
+    for (const b of list) {
+      const r = pane.appendChild(el('div', 'lp-job'));
+      r.appendChild(el('span', undefined, `${b.name} r${b.rev} · ${CLASS_LABEL[b.cls]}`));
+      const why = produceBlock(state, st, col, b);
+      for (const k of [1, 3]) {
+        const cmd: VehicleCommand = { type: 'vehicle', op: 'produce', bodyId: body.id, bp: b.id, count: k };
+        btn(`Üret ×${k}`, `${b.name} ×${k} üret`, () => send(cmd), r, why ?? vehicleCheck(state, viewer, cmd)).dataset.role = `vp-produce-${k}`;
+      }
+      if (why) r.appendChild(el('span', 'hint vp-why', why));
+    }
+    const orders = colonyOf(st, body.id)?.vehicleOrders ?? [];
+    panel.appendChild(el('h4', undefined, `Kuyruk (${orders.length})`));
+    const q = panel.appendChild(el('div', 'ep-pane'));
+    q.dataset.role = 'vp-queue';
+    if (!orders.length) q.appendChild(el('p', 'hint', 'Kuyruk boş.'));
+    for (const o of orders) {
+      const b = book?.blueprints.find((x) => x.id === o.bp && x.rev === o.rev);
+      const r = q.appendChild(el('div', 'lp-job'));
+      r.dataset.order = String(o.id);
+      const pct = Math.floor((o.done * 100) / Math.max(1, o.work));
+      r.appendChild(el('span', undefined, `${o.kind === 'retrofit' ? 'Güncelleme' : 'Üretim'}: ${b?.name ?? '?'} r${o.rev} · s${o.sector} · %${pct}${o.wait ? ` · bekliyor: ${o.wait}` : ''}`));
+      btn('İptal', `${b?.name ?? ''} emrini iptal et (bitmemiş kısmın malzemesi iade)`, () => send({ type: 'vehicle', op: 'cancel', bodyId: body.id, orderId: o.id }), r).dataset.role = 'vp-cancel';
+    }
+  }
+  // Retrofit candidates: vehicles on an older revision.
+  const old = vehiclesOf(state, viewer).filter((u) => {
+    const v = u.vehicle!;
+    const b = book && latest(book, v.bp);
+    return !!b && b.rev !== v.rev;
+  });
+  panel.appendChild(el('h4', undefined, `Güncellenebilir araçlar (${old.length})`));
+  const pane = panel.appendChild(el('div', 'ep-pane'));
+  pane.dataset.role = 'vp-retrofit';
+  if (!old.length) pane.appendChild(el('p', 'hint', 'Tüm araçlar güncel revizyonda. Yeni araştırma eldeki araçları kendiliğinden değiştirmez: tasarımı revize edip araçları tesiste güncelleyin.'));
+  for (const u of old) {
+    const v = u.vehicle!;
+    const b = latest(book!, v.bp)!;
+    const r = pane.appendChild(el('div', 'lp-job'));
+    r.appendChild(el('span', undefined, `${b.name} #${u.id}: r${v.rev} → r${b.rev}`));
+    const cmd: VehicleCommand = { type: 'vehicle', op: 'retrofit', unitId: u.id };
+    btn('Güncelle', `#${u.id} aracı r${b.rev} revizyonuna güncelle (fark malzemesi + işçilik)`, () => send(cmd), r, vehicleCheck(state, viewer, cmd)).dataset.role = 'vp-retrofit-go';
+  }
+}
+
+function gauge(parent: HTMLElement, label: string, value: number, max: number, text: string): void {
+  const g = parent.appendChild(el('span', 'vp-gauge'));
+  g.setAttribute('role', 'meter');
+  g.setAttribute('aria-label', `${label}: ${text}`);
+  g.setAttribute('aria-valuemin', '0');
+  g.setAttribute('aria-valuemax', String(max));
+  g.setAttribute('aria-valuenow', String(value));
+  g.title = `${label}: ${text}`;
+  g.appendChild(el('b', undefined, label));
+  const bar = g.appendChild(el('i'));
+  const pct = max > 0 ? Math.max(0, Math.min(100, Math.round((value * 100) / max))) : 0;
+  bar.style.setProperty('--v', `${pct}%`);
+  bar.classList.toggle('low', pct < 25);
+  g.appendChild(el('span', undefined, text));
+}
+
+function fleetTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: VehicleCommand) => void): void {
+  const { state, viewer, ui } = c;
+  const st = state.states.find((x) => x.id === viewer)!;
+  const book = st.vehicles;
+  const list = vehiclesOf(state, viewer);
+  ui.sel = ui.sel.filter((id) => list.some((u) => u.id === id));
+  const target = c.target();
+  // Orders for the selection.
+  const ids = ui.sel.length ? ui.sel : [];
+  const bar = panel.appendChild(el('div', 'lp-row vp-row vp-orders'));
+  bar.dataset.role = 'vp-orders';
+  bar.appendChild(el('span', 'hint', ids.length ? `Seçili ${ids.length} araç:` : 'Emir için araç seçin (☐).'));
+  const order = (task: 'explore' | 'stop' | 'return' | 'refuel' | 'move' | 'patrol', label: string, aria: string, extra: Partial<VehicleCommand & { op: 'order' }> = {}) => {
+    const cmd = { type: 'vehicle', op: 'order', unitIds: ids, task, ...extra } as VehicleCommand;
+    const why = !ids.length ? 'araç seçilmedi' : (task === 'move' || task === 'patrol') && !target ? 'haritada hedef sektör seçin' : vehicleCheck(state, viewer, cmd);
+    btn(label, aria, () => send(cmd), bar, why).dataset.role = `vp-order-${task}`;
+  };
+  order('explore', 'Keşif', 'Otomatik keşif + numune analizi (dönüş yakıtı güvenli)', { survey: true });
+  order('stop', 'Dur', 'Dur ve park et (parkta yakıt harcanmaz)');
+  order('return', 'Eve dön', 'En yakın ulaşılabilir limana dön');
+  order('refuel', 'İkmal', 'En yakın ulaşılabilir limanda ikmal');
+  const here = list.find((u) => ids.includes(u.id));
+  order('move', 'Hedefe', target ? `Seçili sektöre git (s${target.sector})` : 'Haritada bir sektör seçin', target ? { sector: target.sector } : {});
+  if (here && target) {
+    const body = state.bodies.find((b) => b.id === here.bodyId)!;
+    order('patrol', 'Devriye', `Buradan s${target.sector} arasında devriye`, { sector: Math.min(body.sectors.length - 1, Math.floor(here.angle * body.sectors.length)), sector2: target.sector });
+  }
+  panel.appendChild(el('h4', undefined, `Araçlar (${list.length})`));
+  const pane = panel.appendChild(el('div', 'ep-pane'));
+  pane.dataset.role = 'vp-fleet';
+  if (!list.length) pane.appendChild(el('p', 'hint', 'Aracınız yok. Üretim sekmesinden üretin (tesis + malzeme gerekir).'));
+  for (const u of list.slice(0, 40)) {
+    const v = u.vehicle!;
+    const s = vehicleStats(v.look.parts);
+    const b = book?.blueprints.find((x) => x.id === v.bp && x.rev === v.rev);
+    const body = state.bodies.find((x) => x.id === u.bodyId)!;
+    const r = pane.appendChild(el('div', 'lp-job vp-unit'));
+    r.dataset.unit = String(u.id);
+    const on = ui.sel.includes(u.id);
+    const cb = btn(on ? '☑' : '☐', `#${u.id} ${on ? 'seçimden çıkar' : 'seç'}`, () => {
+      ui.sel = on ? ui.sel.filter((x) => x !== u.id) : [...ui.sel, u.id];
+      c.rerender();
+    }, r);
+    cb.dataset.role = 'vp-check';
+    cb.setAttribute('aria-pressed', String(on));
+    const sec = Math.min(body.sectors.length - 1, Math.floor(u.angle * body.sectors.length));
+    r.appendChild(el('span', 'vp-name', `${b?.name ?? 'Araç'} r${v.rev} #${u.id} · ${CLASS_LABEL[v.look.cls]} · s${sec} · ${v.retrofit ? 'güncelleniyor' : u.status === 'stalled' ? `mahsur (${u.stallReason})` : (TASK_LABEL[v.task.kind] ?? v.task.kind)}`));
+    const gs = r.appendChild(el('span', 'vp-gauges'));
+    gauge(gs, 'Yakıt', v.fuel, s.fuelCap, `${v.fuel}/${s.fuelCap} · ${rangeNow(u)} km`);
+    gauge(gs, 'Güç', v.power, AUX_POWER_KWH, `${v.power}/${AUX_POWER_KWH} kWh`);
+    if (s.lifeCap) gauge(gs, 'Yaşam', v.life, s.lifeCap, `${v.life}/${s.lifeCap} sa`);
+    gauge(gs, 'Durum', v.condition, 1000, `‰${v.condition}`);
+    if (v.warn) r.appendChild(el('span', 'hint vp-warn', `⚠ ${v.warn}`)).dataset.role = 'vp-warn';
+    btn('', `#${u.id} odakla`, () => c.focus(u.id), r).textContent = '⌖';
+    btn('Seç', `#${u.id} haritada seç`, () => c.select(u.id), r).dataset.role = 'vp-select';
+  }
+  if (list.length > 40) pane.appendChild(el('p', 'hint', `+${list.length - 40} araç daha`));
+  // Groups.
+  const gbar = panel.appendChild(el('div', 'lp-row vp-row'));
+  const gcmd: VehicleCommand = { type: 'vehicle', op: 'group', action: 'create', unitIds: ids };
+  btn('Grup kur', 'Seçili araçlardan grup kur (tek fiziksel sınıf)', () => send(gcmd), gbar, ids.length ? vehicleCheck(state, viewer, gcmd) : 'araç seçilmedi').dataset.role = 'vp-group-create';
+  btn('Seçimi temizle', 'Seçimi temizle', () => {
+    ui.sel = [];
+    c.rerender();
+  }, gbar, ids.length ? null : 'seçim yok');
+  const groups = book?.groups ?? [];
+  if (groups.length) {
+    panel.appendChild(el('h4', undefined, `Gruplar (${groups.length})`));
+    const gp = panel.appendChild(el('div', 'ep-pane'));
+    gp.dataset.role = 'vp-groups';
+    for (const g of groups) {
+      const s = groupStatus(state, g.members);
+      const r = gp.appendChild(el('div', 'lp-job'));
+      r.dataset.group = String(g.id);
+      r.appendChild(el('span', undefined, `${g.name} · ${CLASS_LABEL[g.cls]} · ${s.count} araç · en zayıf menzil ${s.minRangeKm} km${s.lowFuel ? ` · ${s.lowFuel} araç yakıtı az` : ''}`));
+      btn('Seç', `${g.name} üyelerini seç`, () => {
+        ui.sel = [...g.members];
+        c.rerender();
+      }, r).dataset.role = 'vp-group-select';
+      btn('Dağıt', `${g.name} grubunu dağıt`, () => send({ type: 'vehicle', op: 'group', action: 'disband', groupId: g.id }), r).dataset.role = 'vp-group-disband';
+    }
+  }
+}

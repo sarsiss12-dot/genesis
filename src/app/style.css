@@ -1485,3 +1485,122 @@ select option {
 .module-panel .rp-counts {
   font-variant-numeric: tabular-nums;
 }
+
+/* ---------------------------------------------------------------- F6.0 vehicles module */
+.module-panel .vp-tabs button {
+  flex: 1 1 auto;
+}
+.module-panel .vp-tabs button.active {
+  outline: 2px solid #c9a46b;
+}
+.module-panel .vp-row {
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.module-panel .vp-row select,
+.module-panel .vp-row input[type='text'] {
+  min-width: 0;
+  flex: 1 1 120px;
+  max-width: 100%;
+}
+.module-panel .vp-slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 3px 8px;
+  margin: 4px 0;
+}
+.module-panel .vp-slot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.module-panel .vp-slot span {
+  flex: 0 0 74px;
+  color: var(--h-ivory, #efe7d7);
+  opacity: 0.8;
+}
+.module-panel .vp-slot select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.module-panel .vp-design {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.module-panel .vp-preview {
+  flex: 0 0 auto;
+  background: radial-gradient(ellipse at 50% 80%, rgba(120, 100, 70, 0.35), rgba(16, 18, 20, 0.9));
+  border: 1px solid rgba(190, 150, 90, 0.35);
+  border-radius: 6px;
+}
+.module-panel .vp-info {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.module-panel .vp-issues {
+  margin: 2px 0;
+  padding-left: 16px;
+  color: #ffb4a0;
+  font-size: 12px;
+}
+.module-panel .vp-msg {
+  color: #ffb4a0;
+}
+.module-panel .vp-warn {
+  color: #ffcf7a;
+  flex-basis: 100%;
+}
+.module-panel .vp-why {
+  flex-basis: 100%;
+  font-size: 11px;
+}
+.module-panel .vp-unit {
+  flex-wrap: wrap;
+}
+.module-panel .vp-unit .vp-name {
+  flex: 1 1 200px;
+}
+.module-panel .vp-gauges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  flex-basis: 100%;
+}
+.module-panel .vp-gauge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.module-panel .vp-gauge b {
+  font-weight: 600;
+  opacity: 0.8;
+}
+.module-panel .vp-gauge i {
+  display: inline-block;
+  width: 44px;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #8fc77a var(--v, 0%), rgba(255, 255, 255, 0.12) var(--v, 0%));
+}
+.module-panel .vp-gauge i.low {
+  background: linear-gradient(90deg, #e0745a var(--v, 0%), rgba(255, 255, 255, 0.12) var(--v, 0%));
+}
+.module-panel .vp-jsonbox {
+  width: 100%;
+  min-height: 56px;
+  font: 11px ui-monospace, monospace;
+  background: #0e1012;
+  color: inherit;
+  border: 1px solid rgba(190, 150, 90, 0.35);
+}
+.module-panel .vp-orders button,
+.module-panel .vp-unit button {
+  min-height: 32px;
+  padding: 2px 8px;
+}

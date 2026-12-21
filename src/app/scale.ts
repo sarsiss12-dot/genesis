@@ -133,7 +133,14 @@ export function meteorView(state: GameState, layout: Map<Id, VisualBody>, pos: M
 export function unitViewPosition(body: Body, vis: VisualBody, u: Pick<Unit, 'layer' | 'angle' | 'altitudeKm' | 'kind'>, zoom?: number): { x: number; y: number } {
   const worldAngle = (u.layer === 'orbit' ? u.angle : u.angle + vis.rotation) * 2 * Math.PI;
   // F2.1-03: surface units stand on the terrain profile (solid ground or liquid surface) at their angle.
-  const surface = u.kind === 'ground' || u.kind === 'scout';
+  // F6.0: land and sea vehicles too; a submarine (negative altitude) runs midway between seabed and surface.
+  const surface = u.kind === 'ground' || u.kind === 'scout' || (u.kind === 'vehicle' && u.layer === 'surface');
+  if (u.kind === 'vehicle' && u.layer === 'surface' && u.altitudeKm < 0 && (zoom === undefined || vis.r * zoom >= PROFILE_MIN_PX)) {
+    const base = layerVisualRadius(body, vis, 'surface', 0);
+    const sc = reliefScale(zoom === undefined ? undefined : vis.r * zoom);
+    const rr = (base * (surfaceFactor(body, u.angle, 'top', sc) + surfaceFactor(body, u.angle, 'solid', sc))) / 2;
+    return { x: vis.x + rr * Math.cos(worldAngle), y: vis.y + rr * Math.sin(worldAngle) };
+  }
   const rPx = zoom === undefined ? undefined : vis.r * zoom;
   // Same LOD as the drawn silhouette: plain disk below PROFILE_MIN_PX.
   const onProfile = surface && (rPx === undefined || rPx >= PROFILE_MIN_PX);
