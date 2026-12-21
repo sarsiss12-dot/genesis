@@ -595,3 +595,46 @@ Yöntem: `e2e/ab.mjs`, Pixel 7 yatay emülasyonu, CPU 4×, kalite yüksek, aynı
 - Düşen tick yok; pencere içi çarpmalar eşit.
 - Tick maliyeti 500k'da +%28/+%40 (araştırma, gözlem, depo; mutlak < 0,06 ms). Çizim değişmedi veya hızlandı.
 - Emülatör sonuçları gerçek telefon FPS'i değildir. KI-0020 açık.
+
+### TR-037 · 2026-12-21 · F5.1-01..05, F6.0-01..06 · GEÇTİ (Node)
+- `tests/f51sim.test.ts` 21 test:
+  - bilgi sınırı (7), site/kompleks (4), depo/ekip (4; KI-0040 deniz tabanı portu), damar (3; gerçek v9 fikstürü), araştırma hızı (3).
+- `tests/f60vehicles.test.ts` 15 test:
+  - katalog/şablon, kilit/uyum, revizyon/tohum;
+  - üretim/iptal/doğum yeri, engel nedenleri, biyo-organik üretim;
+  - park halinde yakıt sabit ve ikmal, stoksuz uyarı, 0/360;
+  - grup/ince atmosfer, YZ;
+  - kayıt, yabancı görünüm, oynatma, retrofit.
+- Gereksinimi değişen testler:
+  - şema 9 → 10 (`f21sim`, `f30sim`, `f41sim`, `spin`, `underground`);
+  - `species.test.ts` (keşfedilmemiş gövde `bodies` içinde yok);
+  - `f50sim` (gelecek düğümler C_LAUNCH, C_ORBIT).
+
+### TR-038 · 2026-12-21 · F5.1-05, F6.0-06 · ÖLÇÜLDÜ (Node, senaryo)
+- M1 (`bench/f60-scenarios-M1.json`): 4 biyokimya × 3k/50k/500k, 30 gün, YZ.
+  - Nüfus F5.0 ile aynı; kıtlık 0, kriz 0.
+  - Rafine üretim hibrit 3k dışında aynı ya da yüksek. Hibrit 3k: 830 → 55 t (KI-0046).
+  - C_VEHICLES 166–708. sa. Sucul YZ deniz araçları 4.320–32.400 km yol aldı; kara YZ araçları keşfedilecek alan bulamadı.
+- M6 (`-M6.json`): laboratuvarsız oyuncu 30 günde 7–9 araştırılan (bağışlar hariç); laboratuvarlı YZ 50k/500k 25–28.
+- M7 (`-M7.json`): biyo-organik YZ silisyum 50k'da 2 sualtı aracı ve 5.280 km. 3k'larda ve bor 50k'da 30 günde araç yok.
+
+### TR-039 · 2026-12-21 · F5.1/F6.0 UI · GEÇTİ (masaüstü Chromium + emülasyon; gerçek cihaz YOK)
+- `node e2e/run.mjs ui`: ilk tam koşu 183 PASS / 4 FAIL. Hepsi aynı HUD yerleşim denetimi: 640×360 ve 863×360'ta "Diğer modüller" görünüm dışındaydı. Neden yeni Araçlar düğmesi.
+- Düzeltmeden sonra tam koşu: **187 PASS / 0 FAIL** (HUD, pregame ve araç turları dahil; ada göre önek sayımı: `hud` 42, `pregame` 32, `vehicles` 19).
+- Görüntüler: `docs/screenshots/F5.1-F6.0/` (8 dosya).
+
+### TR-040 · 2026-12-21 · F6.0-07 (KI-0020) · ÖLÇÜLDÜ (emülasyon; gerçek cihaz yok)
+`node e2e/ab.mjs f50=<58f1b86> f60=<aday> -- <senaryo> 3`, Pixel 7 yatay emülasyonu, CPU 4×, 3 tekrar medyan. Ham sonuçlar: `e2e/results/ab-f60-final-*.json`.
+
+| Senaryo | FPS F5.0 / aday | Kare p95 ms | Çizim ort. ms | Tick ort. ms |
+|---|---|---|---|---|
+| 1× normal | 18,1 / 19,3 | 83,4 / 66,7 | 3,72 / 3,41 | 0,124 / 0,057 |
+| 10× meteor | 21,0 / 20,4 | 66,7 / 66,7 | 3,96 / 4,42 | 0,266 / 0,303 |
+| 500k yakın | 7,9 / 7,7 | 150 / 166,7 | 7,57 / 8,47 | 0,177 / 0,241 |
+| 500k + 10.000 bina | 7,5 / 7,1 | 166,7 / 183,2 | 10,78 / 14,11 | 0,203 / 0,280 |
+| 500k + 200 araç (yalnız aday) | — / 7,7 | — / 166,6 | — / 10,10 | — / 0,290 |
+
+- Düşen tick yok; pencere içi çarpmalar eşit.
+- İlk adayda 10k bina çizimi 20,8 ms'ydi. İki çizim hatası giderildi (O(n²) grup kopyası, dönen açıya bağlı sprite tohumu); kalan +3,3 ms tek tek site çiziminden geliyor (KI-0054).
+- 200 araç 20 saatte 554.075 km yol aldı, tekrarlar arasında aynı.
+- Emülatör sonuçları gerçek telefon FPS'i değildir.

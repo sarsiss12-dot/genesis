@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-21T17:44:27.949Z",
+  "when": "2026-12-21T22:22:51.127Z",
   "chromium": "158.0.8127.88",
   "results": [
     {
@@ -20,7 +20,7 @@
     {
       "name": "desktop: 10x speed advances ~100 ticks/s",
       "ok": true,
-      "detail": "100 ticks in ~1 s"
+      "detail": "102 ticks in ~1 s"
     },
     {
       "name": "desktop: wheel zooms in",
@@ -45,7 +45,7 @@
     {
       "name": "desktop: UI save/load restores the saved tick and craters",
       "ok": true,
-      "detail": "{\"savedTick\":161,\"tick\":161,\"craters\":1}"
+      "detail": "{\"savedTick\":165,\"tick\":165,\"craters\":1}"
     },
     {
       "name": "desktop: service worker registered",
@@ -75,7 +75,7 @@
     {
       "name": "mobile: near-zone drag rotates around the locked planet (centre fixed, lock kept)",
       "ok": true,
-      "detail": "{\"n0\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.014543043258705651,\"follow\":6},\"n1\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.6370840213827091,\"follow\":6}}"
+      "detail": "{\"n0\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.015997513390854503,\"follow\":6},\"n1\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.6385428548379883,\"follow\":6}}"
     },
     {
       "name": "mobile: far-zone drag unlocks and pans the view",
@@ -220,22 +220,22 @@
     {
       "name": "art (desktop): planet disk is textured, not flat wedges",
       "ok": true,
-      "detail": "189 distinct colours in 400 samples"
+      "detail": "190 distinct colours in 400 samples"
     },
     {
       "name": "art (desktop): textures cached and generation queue drains",
       "ok": true,
-      "detail": "{\"textures\":32,\"pixels\":1885184,\"queued\":0,\"generatedPx\":1885184,\"genMs\":837.8000000009779,\"syncGenerations\":10,\"patches\":0,\"patchedPx\":0,\"sprites\":1,\"spriteRedraws\":52}"
+      "detail": "{\"textures\":31,\"pixels\":1623040,\"queued\":0,\"generatedPx\":1623040,\"genMs\":870.2999999979511,\"syncGenerations\":10,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":52}"
     },
     {
       "name": "art (desktop): no texture generation per frame when nothing changes",
       "ok": true,
-      "detail": "1885184 -> 1885184"
+      "detail": "1623040 -> 1623040"
     },
     {
       "name": "art (desktop): lighting sprite is not redrawn per frame",
       "ok": true,
-      "detail": "0 redraws in 90 frames"
+      "detail": "0 redraws in 74 frames"
     },
     {
       "name": "art (desktop): quality setting switches and persists",
@@ -285,22 +285,22 @@
     {
       "name": "art (mobile): planet disk is textured, not flat wedges",
       "ok": true,
-      "detail": "192 distinct colours in 400 samples"
+      "detail": "180 distinct colours in 400 samples"
     },
     {
       "name": "art (mobile): textures cached and generation queue drains",
       "ok": true,
-      "detail": "{\"textures\":25,\"pixels\":1871872,\"queued\":0,\"generatedPx\":1871872,\"genMs\":1238.599999998929,\"syncGenerations\":8,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":53}"
+      "detail": "{\"textures\":26,\"pixels\":1872896,\"queued\":0,\"generatedPx\":1872896,\"genMs\":1105.199999999255,\"syncGenerations\":9,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":53}"
     },
     {
       "name": "art (mobile): no texture generation per frame when nothing changes",
       "ok": true,
-      "detail": "1871872 -> 1871872"
+      "detail": "1872896 -> 1872896"
     },
     {
       "name": "art (mobile): lighting sprite is not redrawn per frame",
       "ok": true,
-      "detail": "0 redraws in 72 frames"
+      "detail": "0 redraws in 53 frames"
     },
     {
       "name": "art (mobile): quality setting switches and persists",
@@ -350,12 +350,12 @@
     {
       "name": "camera: ⌂ flies smoothly to the home planet and then follows it",
       "ok": true,
-      "detail": "{\"frames\":40,\"ms\":676.6000000000931,\"monotonic\":true,\"first\":0.8000261716278327,\"last\":21.6,\"centre\":{\"dx\":0,\"dy\":0},\"follow\":true}"
+      "detail": "{\"frames\":40,\"ms\":677.8999999994412,\"monotonic\":true,\"first\":0.8000067443721668,\"last\":21.6,\"centre\":{\"dx\":0,\"dy\":0},\"follow\":true}"
     },
     {
       "name": "camera: dragging during a flight cancels it without snapping",
       "ok": true,
-      "detail": "{\"flight\":false,\"z0\":17.8996546873773,\"z1\":17.8996546873773}"
+      "detail": "{\"flight\":false,\"z0\":13.458160670223142,\"z1\":13.458160670223142}"
     },
     {
       "name": "camera: reduced motion cuts instantly",
@@ -365,7 +365,7 @@
     {
       "name": "auto quality: slow frames switch high -> low once, with a notice",
       "ok": true,
-      "detail": "{\"quality\":\"low\",\"auto\":true,\"toast\":\"Akıcılık için grafik kalitesi düşürüldü (ortalama kare 62 ms). Ayarlar ⚙'dan değiştirilebilir.\",\"hidden\":false}"
+      "detail": "{\"quality\":\"low\",\"auto\":true,\"toast\":\"Akıcılık için grafik kalitesi düşürüldü (ortalama kare 64 ms). Ayarlar ⚙'dan değiştirilebilir.\",\"hidden\":false}"
     },
     {
       "name": "auto quality: a hand-picked \"high\" is never overridden",
@@ -390,12 +390,12 @@
     {
       "name": "pregame (mobile): the name dice sets a new name without focusing the field (no keyboard)",
       "ok": true,
-      "detail": "{\"name0\":\"Öncüler\",\"name\":\"Veluora\",\"field\":\"Veluora\",\"focused\":\"BUTTON\"}"
+      "detail": "{\"name0\":\"Öncüler\",\"name\":\"Kotome\",\"field\":\"Kotome\",\"focused\":\"BUTTON\"}"
     },
     {
       "name": "pregame (mobile): life cycle selectable (name kept); summary shows 1–3 strengths and 1–3 weaknesses from real values",
       "ok": true,
-      "detail": "{\"lifecycle\":\"fast\",\"name\":\"Veluora\",\"plus\":[\"hızlı üreme %100\",\"hızlı yenilenen doğa %30\",\"hızlı nüfus artışı %15\"],\"minus\":[\"kolay çölleşen toprak %40\",\"kıtlık sert vurur %15\",\"denizden hasat yok\"]}"
+      "detail": "{\"lifecycle\":\"fast\",\"name\":\"Kotome\",\"plus\":[\"hızlı üreme %100\",\"hızlı yenilenen doğa %30\",\"hızlı nüfus artışı %15\"],\"minus\":[\"kolay çölleşen toprak %40\",\"kıtlık sert vurur %15\",\"denizden hasat yok\"]}"
     },
     {
       "name": "pregame (mobile): silicon disables water and switches the solvent with an explanation",
@@ -460,7 +460,7 @@
     {
       "name": "economy (mobile): HUD shows the home colony's local stock; panel opens inside the view over no HUD button, no horizontal scroll, buttons ≥ 40 px; stock table (stock/reserved/±h/time left) and the tutorial hint",
       "ok": true,
-      "detail": "{\"visible\":true,\"inside\":true,\"overHud\":0,\"hScroll\":0,\"minBtn\":40,\"text\":\"Ekonomi✕KaynakİnşaKuyrukEnerjiBölgeHome yerel deposu: 3310/10k t (rezerve 0) · üretim personeli %100İpucu: maden → rafin\",\"rows\":11,\"hud\":\"Maden\\nYerel\\nHam\\nstok · rezerv · net/sa\\nSilikat (taş)\\n2.000 t · 0 · +0\\nKarbon\\n200 t · 0 · +\"}"
+      "detail": "{\"visible\":true,\"inside\":true,\"overHud\":0,\"hScroll\":0,\"minBtn\":40,\"text\":\"Ekonomi✕KaynakİnşaKuyrukEnerjiBölgeHome yerel deposu: 3310/10k t (rezerve 0) · üretim personeli %100İpucu: maden → rafin\",\"rows\":12,\"hud\":\"Maden\\nYerel\\nHam\\nstok · rezerv · net/sa\\nSilikat (taş)\\n2.000 t · 0 · +0\\nKarbon\\n200 t · 0 · +\"}"
     },
     {
       "name": "economy (mobile): build catalogue preview (cost, work, time, slots) and \"Siparişi ver\" places a work order with reserved materials",
@@ -470,12 +470,12 @@
     {
       "name": "economy (mobile): queue pause and cancel go through commands",
       "ok": true,
-      "detail": "{\"id\":29,\"paused\":true,\"cancelled\":true}"
+      "detail": "{\"id\":2338,\"paused\":true,\"cancelled\":true}"
     },
     {
       "name": "economy (mobile): grid summary (generation/demand/priority), zone add + full automation, bulk demolition preview; still inside the view",
       "ok": true,
-      "detail": "{\"grid\":\"Şebeke 1: düğüm s0 · üretim 116 kW · talep 130 kW · karşılanan 116 kWKısıntı: Atölye %82Güç önceliği (kısıntıda önce üst\",\"zones\":[{\"id\":30,\"auto\":\"full\"}],\"demo\":\"1 yapı: Çiftlik s0×1 · hurda 22 silikat (taş)\"}"
+      "detail": "{\"grid\":\"Şebeke 1: düğüm s0 · üretim 116 kW · talep 130 kW · karşılanan 116 kWKısıntı: Atölye %82Güç önceliği (kısıntıda önce üst\",\"zones\":[{\"id\":2339,\"auto\":\"full\"}],\"demo\":\"1 yapı: Çiftlik s0×1 · hurda 22 silikat (taş)\"}"
     },
     {
       "name": "pregame (mobile): no page errors",
@@ -500,12 +500,12 @@
     {
       "name": "pregame (small-phone): the name dice sets a new name without focusing the field (no keyboard)",
       "ok": true,
-      "detail": "{\"name0\":\"Öncüler\",\"name\":\"Mulyzox\",\"field\":\"Mulyzox\",\"focused\":\"BUTTON\"}"
+      "detail": "{\"name0\":\"Öncüler\",\"name\":\"Deoroth\",\"field\":\"Deoroth\",\"focused\":\"BUTTON\"}"
     },
     {
       "name": "pregame (small-phone): life cycle selectable (name kept); summary shows 1–3 strengths and 1–3 weaknesses from real values",
       "ok": true,
-      "detail": "{\"lifecycle\":\"fast\",\"name\":\"Mulyzox\",\"plus\":[\"hızlı üreme %100\",\"hızlı yenilenen doğa %30\",\"hızlı nüfus artışı %15\"],\"minus\":[\"kolay çölleşen toprak %40\",\"kıtlık sert vurur %15\",\"denizden hasat yok\"]}"
+      "detail": "{\"lifecycle\":\"fast\",\"name\":\"Deoroth\",\"plus\":[\"hızlı üreme %100\",\"hızlı yenilenen doğa %30\",\"hızlı nüfus artışı %15\"],\"minus\":[\"kolay çölleşen toprak %40\",\"kıtlık sert vurur %15\",\"denizden hasat yok\"]}"
     },
     {
       "name": "pregame (small-phone): silicon disables water and switches the solvent with an explanation",
@@ -570,7 +570,7 @@
     {
       "name": "economy (small-phone): HUD shows the home colony's local stock; panel opens inside the view over no HUD button, no horizontal scroll, buttons ≥ 40 px; stock table (stock/reserved/±h/time left) and the tutorial hint",
       "ok": true,
-      "detail": "{\"visible\":true,\"inside\":true,\"overHud\":0,\"hScroll\":0,\"minBtn\":40,\"text\":\"Ekonomi✕KaynakİnşaKuyrukEnerjiBölgeHome yerel deposu: 3310/10k t (rezerve 0) · üretim personeli %100İpucu: maden → rafin\",\"rows\":11,\"hud\":\"Maden\\nYerel\\nHam\\nstok · rezerv · net/sa\\nSilikat (taş)\\n2.000 t · 0 · +0\\nKarbon\\n200 t · 0 · +\"}"
+      "detail": "{\"visible\":true,\"inside\":true,\"overHud\":0,\"hScroll\":0,\"minBtn\":40,\"text\":\"Ekonomi✕KaynakİnşaKuyrukEnerjiBölgeHome yerel deposu: 3310/10k t (rezerve 0) · üretim personeli %100İpucu: maden → rafin\",\"rows\":12,\"hud\":\"Maden\\nYerel\\nHam\\nstok · rezerv · net/sa\\nSilikat (taş)\\n2.000 t · 0 · +0\\nKarbon\\n200 t · 0 · +\"}"
     },
     {
       "name": "economy (small-phone): build catalogue preview (cost, work, time, slots) and \"Siparişi ver\" places a work order with reserved materials",
@@ -580,12 +580,12 @@
     {
       "name": "economy (small-phone): queue pause and cancel go through commands",
       "ok": true,
-      "detail": "{\"id\":29,\"paused\":true,\"cancelled\":true}"
+      "detail": "{\"id\":2338,\"paused\":true,\"cancelled\":true}"
     },
     {
       "name": "economy (small-phone): grid summary (generation/demand/priority), zone add + full automation, bulk demolition preview; still inside the view",
       "ok": true,
-      "detail": "{\"grid\":\"Şebeke 1: düğüm s0 · üretim 116 kW · talep 130 kW · karşılanan 116 kWKısıntı: Atölye %82Güç önceliği (kısıntıda önce üst\",\"zones\":[{\"id\":30,\"auto\":\"full\"}],\"demo\":\"1 yapı: Çiftlik s0×1 · hurda 22 silikat (taş)\"}"
+      "detail": "{\"grid\":\"Şebeke 1: düğüm s0 · üretim 116 kW · talep 130 kW · karşılanan 116 kWKısıntı: Atölye %82Güç önceliği (kısıntıda önce üst\",\"zones\":[{\"id\":2339,\"auto\":\"full\"}],\"demo\":\"1 yapı: Çiftlik s0×1 · hurda 22 silikat (taş)\"}"
     },
     {
       "name": "pregame (small-phone): no page errors",
@@ -640,7 +640,7 @@
     {
       "name": "hud (640x360): the four resource dropdowns open directly below their button, inside the view, no horizontal scroll; opening one replaces the other",
       "ok": true,
-      "detail": "{\"energy\":{\"open\":true,\"kind\":\"energy\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Enerji\\nYerel\\nÜretim\\n197 kW\\nTalep\\n130 kW\\n\"},\"materials\":{\"open\":true,\"kind\":\"materials\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Maden\\nYerel\\nHam\\nstok · rezerv · net/sa\\nS\"},\"food\":{\"open\":true,\"kind\":\"food\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Besin\\nYerel\\nBesin stoğu\\n150.048 / 200.06\"},\"people\":{\"open\":true,\"kind\":\"people\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Nüfus\\nYerel\\nNüfus\\n50.000\\nKonut kapasites\"}}"
+      "detail": "{\"energy\":{\"open\":true,\"kind\":\"energy\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Enerji\\nYerel\\nÜretim\\n321 kW\\nTalep\\n130 kW\\n\"},\"materials\":{\"open\":true,\"kind\":\"materials\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Maden\\nYerel\\nHam\\nstok · rezerv · net/sa\\nS\"},\"food\":{\"open\":true,\"kind\":\"food\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Besin\\nYerel\\nBesin stoğu\\n150.048 / 200.06\"},\"people\":{\"open\":true,\"kind\":\"people\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Nüfus\\nYerel\\nNüfus\\n50.000\\nKonut kapasites\"}}"
     },
     {
       "name": "hud (640x360): dropdown values are the live state (population chip, solid stock total), energy lists fuels separately",
@@ -665,32 +665,32 @@
     {
       "name": "hud (640x360): menu holds save/load/settings/home/system/back/dev/main menu; developer overlay (FPS/tick + demo meteor) is off by default and toggles",
       "ok": true,
-      "detail": "{\"perf0\":false,\"perf1\":\"FPS 60 · kare 16.7/16.7 ms (ort/p95) · ç\",\"perf2\":false}"
+      "detail": "{\"perf0\":false,\"perf1\":\"FPS 59 · kare 16.9/16.8 ms (ort/p95) · ç\",\"perf2\":false}"
     },
     {
       "name": "hud (640x360): modules keep one active panel (economy → species → build); build tab shows habitat/area/energy status; panel has fixed tabs and an inner scroll",
       "ok": true,
-      "detail": "{\"m1\":{\"econ\":true,\"life\":false},\"m2\":{\"econ\":false,\"life\":true},\"m3\":{\"econ\":true,\"tab\":\"build\",\"life\":false,\"status\":\"s0: habitat uygunsuz (yalnız uygun yapılar) · alan 0/0 · enerji: şebeke yok (direk/santral gerekir)\"},\"ep\":{\"inside\":true,\"hScroll\":0,\"paneScroll\":\"auto\",\"tabsTop\":55}}"
+      "detail": "{\"m1\":{\"econ\":true,\"life\":false},\"m2\":{\"econ\":false,\"life\":true},\"m3\":{\"econ\":true,\"tab\":\"build\",\"life\":false,\"status\":\"s0: habitat uygun · alan 19/125 · enerji: şebeke düğümü\"},\"ep\":{\"inside\":true,\"hScroll\":0,\"paneScroll\":\"auto\",\"tabsTop\":55}}"
     },
     {
       "name": "hud (640x360): research panel shows pools, three tree tabs and the catalogue; the suggested project starts by command; panel fits",
       "ok": true,
-      "detail": "{\"tabs\":3,\"techs\":7,\"rp1\":{\"projects\":[\"A_HUSBANDRY\"],\"panel\":1,\"r\":{\"inside\":true,\"h\":0}}}"
+      "detail": "{\"tabs\":3,\"techs\":7,\"rp1\":{\"projects\":[\"C_OBSERVATION\"],\"panel\":1,\"r\":{\"inside\":true,\"h\":0}}}"
     },
     {
       "name": "hud (640x360): map overlays (zones/grid/survey) toggle with a legend; grid marks and known deposits present",
       "ok": true,
-      "detail": "{\"grid\":1,\"survey\":20,\"text\":\"Harita katmanları\\n\\nGövde: Home (takip edilen veya seçili göv\"}"
+      "detail": "{\"grid\":1,\"survey\":25,\"text\":\"Harita katmanları\\n\\nGövde: Home (takip edilen veya seçili göv\"}"
     },
     {
       "name": "hud (640x360): quick-select pins a unit by stable id (saved locally), stale ids are dropped, focus selects and follows its body",
       "ok": true,
-      "detail": "{\"ids\":[23],\"cleaned\":[23],\"foc\":{\"sel\":23,\"follow\":5}}"
+      "detail": "{\"ids\":[24],\"cleaned\":[24],\"foc\":{\"sel\":24,\"follow\":7}}"
     },
     {
       "name": "hud (640x360): selection card bottom-right over no HUD button; near focus puts the sector surface (facing up) in the free view area and it stays there while time runs (rotation lock); Ayrıntı opens details",
       "ok": true,
-      "detail": "{\"card\":{\"vis\":true,\"inside\":true,\"over\":0,\"text\":\"Home · s0\\n\\nSizin sektörünüz\\n\\nYapı yok\\n\\nİnşa\\nYakın \"},\"near\":{\"follow\":5,\"p\":{\"x\":344.49999999999926,\"y\":224.79999999999472},\"area\":{\"x0\":49,\"y0\":48,\"x1\":640,\"y1\":308},\"inArea\":true,\"up\":true},\"drift\":0,\"det\":{\"details\":true,\"card\":false}}"
+      "detail": "{\"card\":{\"vis\":true,\"inside\":true,\"over\":0,\"text\":\"Home · s0\\n\\nSizin sektörünüz\\n\\nKonut ×7 · Atölye ×1 \"},\"near\":{\"follow\":7,\"p\":{\"x\":344.4999999999982,\"y\":224.79999999999882},\"area\":{\"x0\":49,\"y0\":48,\"x1\":640,\"y1\":308},\"inArea\":true,\"up\":true},\"drift\":0,\"det\":{\"details\":true,\"card\":false}}"
     },
     {
       "name": "hud (640x360): HUD scale setting is saved and applied; layout still fits at 115%",
@@ -710,7 +710,7 @@
     {
       "name": "hud (863x360): the four resource dropdowns open directly below their button, inside the view, no horizontal scroll; opening one replaces the other",
       "ok": true,
-      "detail": "{\"energy\":{\"open\":true,\"kind\":\"energy\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Enerji\\nYerel\\nÜretim\\n0 kW\\nTalep\\n130 kW\\nNe\"},\"materials\":{\"open\":true,\"kind\":\"materials\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Maden\\nYerel\\nHam\\nstok · rezerv · net/sa\\nS\"},\"food\":{\"open\":true,\"kind\":\"food\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Besin\\nYerel\\nBesin stoğu\\n150.048 / 200.06\"},\"people\":{\"open\":true,\"kind\":\"people\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Nüfus\\nYerel\\nNüfus\\n50.000\\nKonut kapasites\"}}"
+      "detail": "{\"energy\":{\"open\":true,\"kind\":\"energy\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Enerji\\nYerel\\nÜretim\\n190 kW\\nTalep\\n130 kW\\n\"},\"materials\":{\"open\":true,\"kind\":\"materials\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Maden\\nYerel\\nHam\\nstok · rezerv · net/sa\\nS\"},\"food\":{\"open\":true,\"kind\":\"food\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Besin\\nYerel\\nBesin stoğu\\n150.048 / 200.06\"},\"people\":{\"open\":true,\"kind\":\"people\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Nüfus\\nYerel\\nNüfus\\n50.000\\nKonut kapasites\"}}"
     },
     {
       "name": "hud (863x360): dropdown values are the live state (population chip, solid stock total), energy lists fuels separately",
@@ -735,17 +735,17 @@
     {
       "name": "hud (863x360): menu holds save/load/settings/home/system/back/dev/main menu; developer overlay (FPS/tick + demo meteor) is off by default and toggles",
       "ok": true,
-      "detail": "{\"perf0\":false,\"perf1\":\"FPS 60 · kare 16.7/16.7 ms (ort/p95) · ç\",\"perf2\":false}"
+      "detail": "{\"perf0\":false,\"perf1\":\"FPS 60 · kare 16.8/16.8 ms (ort/p95) · ç\",\"perf2\":false}"
     },
     {
       "name": "hud (863x360): modules keep one active panel (economy → species → build); build tab shows habitat/area/energy status; panel has fixed tabs and an inner scroll",
       "ok": true,
-      "detail": "{\"m1\":{\"econ\":true,\"life\":false},\"m2\":{\"econ\":false,\"life\":true},\"m3\":{\"econ\":true,\"tab\":\"build\",\"life\":false,\"status\":\"s0: habitat uygun · alan 57/125 · enerji: şebeke düğümü\"},\"ep\":{\"inside\":true,\"hScroll\":0,\"paneScroll\":\"auto\",\"tabsTop\":55}}"
+      "detail": "{\"m1\":{\"econ\":true,\"life\":false},\"m2\":{\"econ\":false,\"life\":true},\"m3\":{\"econ\":true,\"tab\":\"build\",\"life\":false,\"status\":\"s0: habitat uygun · alan 17/125 · enerji: şebeke düğümü\"},\"ep\":{\"inside\":true,\"hScroll\":0,\"paneScroll\":\"auto\",\"tabsTop\":55}}"
     },
     {
       "name": "hud (863x360): research panel shows pools, three tree tabs and the catalogue; the suggested project starts by command; panel fits",
       "ok": true,
-      "detail": "{\"tabs\":3,\"techs\":7,\"rp1\":{\"projects\":[\"B_GEOLOGY\"],\"panel\":1,\"r\":{\"inside\":true,\"h\":0}}}"
+      "detail": "{\"tabs\":3,\"techs\":7,\"rp1\":{\"projects\":[\"A_HUSBANDRY\"],\"panel\":1,\"r\":{\"inside\":true,\"h\":0}}}"
     },
     {
       "name": "hud (863x360): map overlays (zones/grid/survey) toggle with a legend; grid marks and known deposits present",
@@ -755,12 +755,12 @@
     {
       "name": "hud (863x360): quick-select pins a unit by stable id (saved locally), stale ids are dropped, focus selects and follows its body",
       "ok": true,
-      "detail": "{\"ids\":[22],\"cleaned\":[22],\"foc\":{\"sel\":22,\"follow\":7}}"
+      "detail": "{\"ids\":[23],\"cleaned\":[23],\"foc\":{\"sel\":23,\"follow\":6}}"
     },
     {
       "name": "hud (863x360): selection card bottom-right over no HUD button; near focus puts the sector surface (facing up) in the free view area and it stays there while time runs (rotation lock); Ayrıntı opens details",
       "ok": true,
-      "detail": "{\"card\":{\"vis\":true,\"inside\":true,\"over\":0,\"text\":\"Home · s0\\n\\nSizin sektörünüz\\n\\nÇiftlik ×34 · Konut ×\"},\"near\":{\"follow\":7,\"p\":{\"x\":456.00000000000176,\"y\":224.80000000000427},\"area\":{\"x0\":49,\"y0\":48,\"x1\":863,\"y1\":308},\"inArea\":true,\"up\":true},\"drift\":0,\"det\":{\"details\":true,\"card\":false}}"
+      "detail": "{\"card\":{\"vis\":true,\"inside\":true,\"over\":0,\"text\":\"Home · s0\\n\\nSizin sektörünüz\\n\\nKonut ×7 · Atölye ×1 \"},\"near\":{\"follow\":6,\"p\":{\"x\":456.0000000000015,\"y\":224.8000000000011},\"area\":{\"x0\":49,\"y0\":48,\"x1\":863,\"y1\":308},\"inArea\":true,\"up\":true},\"drift\":0,\"det\":{\"details\":true,\"card\":false}}"
     },
     {
       "name": "hud (863x360): HUD scale setting is saved and applied; layout still fits at 115%",
@@ -775,12 +775,12 @@
     {
       "name": "hud (pc): one-row top bar (≤ 56 px), every HUD/module/layer button inside the view, ≥ 40 px, no overlap, no page scroll",
       "ok": true,
-      "detail": "{\"n\":27,\"out\":[],\"small\":[],\"clash\":[],\"rows\":1,\"hudH\":48,\"hScroll\":0}"
+      "detail": "{\"n\":28,\"out\":[],\"small\":[],\"clash\":[],\"rows\":1,\"hudH\":48,\"hScroll\":0}"
     },
     {
       "name": "hud (pc): the four resource dropdowns open directly below their button, inside the view, no horizontal scroll; opening one replaces the other",
       "ok": true,
-      "detail": "{\"energy\":{\"open\":true,\"kind\":\"energy\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Enerji\\nYerel\\nÜretim\\n201 kW\\nTalep\\n130 kW\\n\"},\"materials\":{\"open\":true,\"kind\":\"materials\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Maden\\nYerel\\nHam\\nstok · rezerv · net/sa\\nS\"},\"food\":{\"open\":true,\"kind\":\"food\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Besin\\nYerel\\nBesin stoğu\\n150.048 / 200.06\"},\"people\":{\"open\":true,\"kind\":\"people\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Nüfus\\nYerel\\nNüfus\\n50.000\\nKonut kapasites\"}}"
+      "detail": "{\"energy\":{\"open\":true,\"kind\":\"energy\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Enerji\\nYerel\\nÜretim\\n243 kW\\nTalep\\n130 kW\\n\"},\"materials\":{\"open\":true,\"kind\":\"materials\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Maden\\nYerel\\nHam\\nstok · rezerv · net/sa\\nS\"},\"food\":{\"open\":true,\"kind\":\"food\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Besin\\nYerel\\nBesin stoğu\\n150.048 / 200.06\"},\"people\":{\"open\":true,\"kind\":\"people\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Nüfus\\nYerel\\nNüfus\\n50.000\\nKonut kapasites\"}}"
     },
     {
       "name": "hud (pc): dropdown values are the live state (population chip, solid stock total), energy lists fuels separately",
@@ -805,12 +805,12 @@
     {
       "name": "hud (pc): menu holds save/load/settings/home/system/back/dev/main menu; developer overlay (FPS/tick + demo meteor) is off by default and toggles",
       "ok": true,
-      "detail": "{\"perf0\":false,\"perf1\":\"FPS 60 · kare 16.7/16.8 ms (ort/p95) · ç\",\"perf2\":false}"
+      "detail": "{\"perf0\":false,\"perf1\":\"FPS 59 · kare 16.9/16.7 ms (ort/p95) · ç\",\"perf2\":false}"
     },
     {
       "name": "hud (pc): modules keep one active panel (economy → species → build); build tab shows habitat/area/energy status; panel has fixed tabs and an inner scroll",
       "ok": true,
-      "detail": "{\"m1\":{\"econ\":true,\"life\":false},\"m2\":{\"econ\":false,\"life\":true},\"m3\":{\"econ\":true,\"tab\":\"build\",\"life\":false,\"status\":\"s0: habitat uygun · alan 60/125 · enerji: şebeke düğümü\"},\"ep\":{\"inside\":true,\"hScroll\":0,\"paneScroll\":\"auto\",\"tabsTop\":55}}"
+      "detail": "{\"m1\":{\"econ\":true,\"life\":false},\"m2\":{\"econ\":false,\"life\":true},\"m3\":{\"econ\":true,\"tab\":\"build\",\"life\":false,\"status\":\"s0: habitat uygunsuz (yalnız uygun yapılar) · alan 0/0 · enerji: şebeke yok (direk/santral gerekir)\"},\"ep\":{\"inside\":true,\"hScroll\":0,\"paneScroll\":\"auto\",\"tabsTop\":55}}"
     },
     {
       "name": "hud (pc): research panel shows pools, three tree tabs and the catalogue; the suggested project starts by command; panel fits",
@@ -820,25 +820,120 @@
     {
       "name": "hud (pc): map overlays (zones/grid/survey) toggle with a legend; grid marks and known deposits present",
       "ok": true,
-      "detail": "{\"grid\":1,\"survey\":12,\"text\":\"Harita katmanları\\n\\nGövde: Home (takip edilen veya seçili göv\"}"
+      "detail": "{\"grid\":1,\"survey\":27,\"text\":\"Harita katmanları\\n\\nGövde: Home (takip edilen veya seçili göv\"}"
     },
     {
       "name": "hud (pc): quick-select pins a unit by stable id (saved locally), stale ids are dropped, focus selects and follows its body",
       "ok": true,
-      "detail": "{\"ids\":[21],\"cleaned\":[21],\"foc\":{\"sel\":21,\"follow\":6}}"
+      "detail": "{\"ids\":[21],\"cleaned\":[21],\"foc\":{\"sel\":21,\"follow\":5}}"
     },
     {
       "name": "hud (pc): selection card bottom-right over no HUD button; near focus puts the sector surface (facing up) in the free view area and it stays there while time runs (rotation lock); Ayrıntı opens details",
       "ok": true,
-      "detail": "{\"card\":{\"vis\":true,\"inside\":true,\"over\":0,\"text\":\"Home · s0\\n\\nSizin sektörünüz\\n\\nÇiftlik ×43 · Konut ×\"},\"near\":{\"follow\":6,\"p\":{\"x\":664.5000000000016,\"y\":469.6000000000049},\"area\":{\"x0\":49,\"y0\":48,\"x1\":1280,\"y1\":668},\"inArea\":true,\"up\":true},\"drift\":0,\"det\":{\"details\":true,\"card\":false}}"
+      "detail": "{\"card\":{\"vis\":true,\"inside\":true,\"over\":0,\"text\":\"Home · s0\\n\\nSizin sektörünüz\\n\\nYapı yok\\n\\nİnşa\\nYakın \"},\"near\":{\"follow\":5,\"p\":{\"x\":664.4999999999941,\"y\":469.59999999999854},\"area\":{\"x0\":49,\"y0\":48,\"x1\":1280,\"y1\":668},\"inArea\":true,\"up\":true},\"drift\":0,\"det\":{\"details\":true,\"card\":false}}"
     },
     {
       "name": "hud (pc): HUD scale setting is saved and applied; layout still fits at 115%",
       "ok": true,
-      "detail": "{\"set\":{\"saved\":115,\"css\":\"1.15\"},\"l2\":{\"n\":27,\"out\":[],\"small\":[],\"clash\":[],\"rows\":1,\"hudH\":48,\"hScroll\":0}}"
+      "detail": "{\"set\":{\"saved\":115,\"css\":\"1.15\"},\"l2\":{\"n\":28,\"out\":[],\"small\":[],\"clash\":[],\"rows\":1,\"hudH\":48,\"hScroll\":0}}"
     },
     {
       "name": "hud (pc): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "vehicles (640x360): pregame offers mechanical / bio-organic production with a summary of trade-offs; the choice goes into the world config",
+      "ok": true,
+      "detail": "{\"found\":true,\"hint\":\"Araç üretimi\\nMekanik\\nBiyo-organik\\n\\nMekanik: atölyede çelik/bileşen/tel ile hızlı montaj; batarya, çözücü veya sentetik yakıt; çevreye dayanıklı modüller. Karşıl\"}"
+    },
+    {
+      "name": "vehicles (640x360): game uses the chosen style (mechanical); without research the designer works but saving is disabled with the named technology",
+      "ok": true,
+      "detail": "{\"style\":\"mechanical\",\"locked\":{\"disabled\":true,\"title\":\"önce bir ad verin\",\"issues\":\"araştırma gerekli: Yerel taşıtlar\"}}"
+    },
+    {
+      "name": "vehicles (640x360): template + name + save create a blueprint (r1) listed in the panel with a 2.5D preview; panel fits without horizontal scroll",
+      "ok": true,
+      "detail": "{\"bp\":{\"n\":1,\"name\":\"Gözcü 640x360\",\"rows\":1,\"preview\":true},\"fitD\":{\"inside\":true,\"hScroll\":0}}"
+    },
+    {
+      "name": "vehicles (640x360): \"Üret ×1\" queues one order, takes its materials from the colony stock and shows it in the queue",
+      "ok": true,
+      "detail": "{\"orders\":1,\"taken\":16,\"queueRows\":1}"
+    },
+    {
+      "name": "vehicles (640x360): the vehicle appears (mechanical), the fleet tab shows its gauges, and the Keşif order sets explore (or a refuel first that resumes explore)",
+      "ok": true,
+      "detail": "{\"built\":[{\"id\":1960,\"cls\":\"land\",\"style\":\"mechanical\"}],\"fleet\":{\"task\":\"explore\",\"resume\":null,\"gauges\":3,\"rows\":1},\"fitF\":{\"inside\":true,\"hScroll\":0}}"
+    },
+    {
+      "name": "vehicles (640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "vehicles (863x360): pregame offers mechanical / bio-organic production with a summary of trade-offs; the choice goes into the world config",
+      "ok": true,
+      "detail": "{\"found\":true,\"hint\":\"Araç üretimi\\nMekanik\\nBiyo-organik\\n\\nMekanik: atölyede çelik/bileşen/tel ile hızlı montaj; batarya, çözücü veya sentetik yakıt; çevreye dayanıklı modüller. Karşıl\"}"
+    },
+    {
+      "name": "vehicles (863x360): game uses the chosen style (biological); without research the designer works but saving is disabled with the named technology",
+      "ok": true,
+      "detail": "{\"style\":\"biological\",\"locked\":{\"disabled\":true,\"title\":\"önce bir ad verin\",\"issues\":\"araştırma gerekli: Yerel taşıtlar\\naraştırma gerekli: Biyokütle prensibi (biyo-organik parçalar)\"}}"
+    },
+    {
+      "name": "vehicles (863x360): template + name + save create a blueprint (r1) listed in the panel with a 2.5D preview; panel fits without horizontal scroll",
+      "ok": true,
+      "detail": "{\"bp\":{\"n\":1,\"name\":\"Gözcü 863x360\",\"rows\":1,\"preview\":true},\"fitD\":{\"inside\":true,\"hScroll\":0}}"
+    },
+    {
+      "name": "vehicles (863x360): \"Üret ×1\" queues one order, takes its materials from the colony stock and shows it in the queue",
+      "ok": true,
+      "detail": "{\"orders\":1,\"taken\":24,\"queueRows\":1}"
+    },
+    {
+      "name": "vehicles (863x360): the vehicle appears (biological), the fleet tab shows its gauges, and the Keşif order sets explore (or a refuel first that resumes explore)",
+      "ok": true,
+      "detail": "{\"built\":[{\"id\":1892,\"cls\":\"land\",\"style\":\"biological\"}],\"fleet\":{\"task\":\"explore\",\"resume\":null,\"gauges\":4,\"rows\":1},\"fitF\":{\"inside\":true,\"hScroll\":0}}"
+    },
+    {
+      "name": "vehicles (863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "vehicles (pc): pregame offers mechanical / bio-organic production with a summary of trade-offs; the choice goes into the world config",
+      "ok": true,
+      "detail": "{\"found\":true,\"hint\":\"Araç üretimi\\nMekanik\\nBiyo-organik\\n\\nMekanik: atölyede çelik/bileşen/tel ile hızlı montaj; batarya, çözücü veya sentetik yakıt; çevreye dayanıklı modüller. Karşıl\"}"
+    },
+    {
+      "name": "vehicles (pc): game uses the chosen style (mechanical); without research the designer works but saving is disabled with the named technology",
+      "ok": true,
+      "detail": "{\"style\":\"mechanical\",\"locked\":{\"disabled\":true,\"title\":\"önce bir ad verin\",\"issues\":\"araştırma gerekli: Yerel taşıtlar\"}}"
+    },
+    {
+      "name": "vehicles (pc): template + name + save create a blueprint (r1) listed in the panel with a 2.5D preview; panel fits without horizontal scroll",
+      "ok": true,
+      "detail": "{\"bp\":{\"n\":1,\"name\":\"Gözcü pc\",\"rows\":1,\"preview\":true},\"fitD\":{\"inside\":true,\"hScroll\":0}}"
+    },
+    {
+      "name": "vehicles (pc): \"Üret ×1\" queues one order, takes its materials from the colony stock and shows it in the queue",
+      "ok": true,
+      "detail": "{\"orders\":1,\"taken\":16,\"queueRows\":1}"
+    },
+    {
+      "name": "vehicles (pc): the vehicle appears (mechanical), the fleet tab shows its gauges, and the Keşif order sets explore (or a refuel first that resumes explore)",
+      "ok": true,
+      "detail": "{\"built\":[{\"id\":1523,\"cls\":\"land\",\"style\":\"mechanical\"}],\"fleet\":{\"task\":\"explore\",\"resume\":null,\"gauges\":3,\"rows\":1},\"fitF\":{\"inside\":true,\"hScroll\":0}}"
+    },
+    {
+      "name": "vehicles (pc): near the surface the selected vehicle shows its card with fuel/range, power and condition",
+      "ok": true,
+      "detail": "Araç #1523\n\nbeklemede\n\nHome · s0 · yüzey · sizin\n\nGörev: keşif + analiz\n\nYakıt 49 (163 km) · güç 20 kWh · durum ‰1000\n\nF"
+    },
+    {
+      "name": "vehicles (pc): no page errors",
       "ok": true,
       "detail": ""
     }

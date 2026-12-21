@@ -192,18 +192,66 @@ M1'de dört türün 500k kolonileri 30 günde kıtlıksız büyüyor ama YZ konu
 **F5.0-01:** yeraltı tüketicisi kendi sektöründeki pilon üzerinden bağlanır (DEC-0033); eski kayıtlara uyumluluk pilonu. Yüzen platform ve tesviye hâlâ açık (F12).
 F4.1-04'ün isteğe bağlı maddesi yapılmadı: şebeke yüzey sektörleri üzerinden; yeraltı/deniz tabanı tüketicileri için ayrı katman portu ve fiziksel bağlantı/kopma yok. Yüzen platform ve tesviye de açık.
 
-## KI-0041 · AÇIK · Orta — Bağlı damar / yatak kimliği modeli yok (F5.0-06)
+## KI-0041 · KAPALI (F5.1-04) · Orta — Bağlı damar / yatak kimliği modeli yok (F5.0-06)
+**F5.1-04:** damar modeli (DEC-0040): ortak rezerv, saatlik debi sınırı, 0/360 bütünlüğü, meteor tortusu, derinlik bandı; v9 → v10 kütle korunarak (testli). Kalanlar KI-0049'da.
 Yataklar hâlâ sektör başına ayrı stok; birden çok sektöre yayılan damar, `depositId` ve ortak rezerv, çok tesisin aynı damarı paylaşması ve çift sayım/tükenme senaryosu yok. Bilgi sözleşmesi (DEC-0034) buna hazır, model yazılmadı.
 
-## KI-0042 · AÇIK · Düşük — Göksel keşif sınırları (F5.0-07)
+## KI-0042 · KAPALI (F5.1-01) · Düşük — Göksel keşif sınırları (F5.0-07)
+**F5.1-01:** gizli gövde artık hiç gönderilmiyor (kimlik/sayı dahil); düzeyli `sky` listesi; analitik gövde engeli; ana gezegen kenar oku; YZ yalnız keşfettiği gövdeleri adlandırıyor (DEC-0037, testli). Uydu başlangıcı F7'ye; kalanlar KI-0047'de.
 Gözlem engeli yalnız yıldız parlama konisi (gece/gündüz, gövde arkası yok); ana gezegen yönü için ekran kenarı işareti yok; pregame uydu başlangıcı yok; tespit edilen gövdenin kaba yüzey görüntüsü yok (yalnız harita bandı); YZ gözlemevi kuruyor ama gökyüzü bilgisini kullanmıyor. Projeksiyonda gizli gövdelerin sayısı ve kimliği görünür (ad/iklim/arazi yok).
 
-## KI-0043 · AÇIK · Orta — Kompleks/footprint ve fiziksel işçi yolu yok (F5.0-08)
+## KI-0043 · KAPALI (F5.1-02/03) · Orta — Kompleks/footprint ve fiziksel işçi yolu yok (F5.0-08)
+**F5.1-02/03:** bina site'leri ve beş kompleks türü (DEC-0038); depo ekip kapasitesi, gerçek yürüyüş mesafesi ve habitat erişimi (DEC-0039). Kalanlar KI-0048'de.
 Depo menzili ve ekip yolu (DEC-0036) var; bina kompleksleri, gerçek footprint, A/B/C kompleks varyantları, bireysel işçi ataması, menzil harita katmanı ve yük taşıma yok.
 
-## KI-0044 · AÇIK · Düşük — Açık araştırma oranı denge riski
+## KI-0044 · KAPALI (F5.1-05) · Düşük — Açık araştırma oranı denge riski
+**F5.1-05:** açık araştırmada yumuşak kapasite (DEC-0041); laboratuvarsız 3k koloni 30 günde 8–10 teknoloji araştırıyor (bağışlar hariç). Oyuncu testi hâlâ gerekli (KI-0031).
 Laboratuvarsız 3k koloni yalnız açık araştırmayla 30 günde 15–16 teknoloji açıyor (M1). Oyuncu testinden sonra açık oran veya maliyetler ayarlanmalı.
 
-## KI-0045 · AÇIK · Düşük — Bina başına arazi oturması ve harita çizgileri (F5.0-03)
+## KI-0045 · KAPALI (F5.1-02) · Düşük — Bina başına arazi oturması ve harita çizgileri (F5.0-03)
+**F5.1-02:** her site kendi yuvasında, kendi zemininde (sıvıda deniz tabanı) ve arazi eğimiyle çiziliyor ve seçiliyor; eğim sınırı; yumuşak hava pusu ve ince mülkiyet halkası.
 Binalar sektör başına zemin çarpanıyla oturuyor; bina başına `terrainAt` normal/tanjant/footprint ve eğim sınırı yok. Mülkiyet çizgisi araziyi izlemiyor; gri hava çizgisinin kaynağı incelenmedi; bulut/flora zoom uyumu yok.
 
+## KI-0046 · AÇIK · Orta — Hibrit 3k koloni 30 günde ilk rafine ürünü çıkaramıyor (F5.1-05 sonrası)
+M1'de hibrit-formamid yeraltı kemotrof 3k koloni 30 günde 55 t rafine ürün yaptı (F5.0: 830 t); ilk üretim saati yok, tamamlanan emir 1. Diğer üç 3k koloni 790–966 t. Olası neden: açık araştırma yavaşlayınca rafineri/çıkarım önkoşulları (B_EXTRACTION, B_LOGISTICS) 30 günde bitmiyor. Çözüm yolu: tür başlangıç bağışı veya YZ öncelik sırası; oyuncu testinden önce karar verilmedi.
+
+## KI-0047 · AÇIK · Düşük — Bilgi sınırı kalanları (F5.1-01)
+- Son görülen bilgisi yalnız birimler için; yabancı koloni/tesis için son görülen hafızası yok (görüş dışında hiçbir şey gösterilmiyor, sızıntı yok).
+- Yerel tek oyunculu istemci tam durumu sis ve aynı görüş kuralıyla çiziyor; gerçek ağ istemcisinin DTO'dan çizmesi bağlanmadı (KI-0002).
+- Uydu başlangıcı ve geleceğe dönük efemeris F7.
+
+## KI-0048 · AÇIK · Düşük — Yerleşim ve depo ağı kalanları (F5.1-02/03)
+- Her bina tek yuva kaplar; çok yuvalı geniş footprint yok. Yeraltı binalarının site'i yok.
+- Kapasiteyi aşan sektörlerde (eski kayıt, büyük başlangıç kiti, çarpmayla küçülen kapasite) site'ler son yuvanın ötesine istiflenir; görsel çakışma olabilir.
+- Eğim sınırı kara yuvalarının yaklaşık %1–2'sini reddeder; temel adaptasyonu yok.
+- Ekip hızı sabit (600 km/oyun-saati); depo stok kapasitesi ayrı sınır değil; bölge otomasyonu "neden kuramadı" açıklaması mevcut bekleme nedenleriyle sınırlı.
+- Orta zoomda (863×360 kaynak katmanı) mülkiyet halkası hâlâ belirgin mavi bant gibi okunuyor; sağ kenarda gri bir hava/sınır çizgisi seçilebiliyor; arazi kenarı yer yer sivri. Kullanıcı görsel değerlendirmesi yapılmadı.
+
+## KI-0049 · AÇIK · Düşük — Damar kalanları (F5.1-04)
+Malzeme hedef stoğuna göre otomatik maden yerleşimi yok; meteor tortusunun damara katılması ve YZ'nin damar hedefi seçmesi ayrı testle doğrulanmadı.
+
+## KI-0050 · AÇIK · Orta — Araç taşıma rolü yalnız veri sözleşmesi (F6.0-04)
+Taşıma tasarımı yük kapasitesi (`cargoT`) taşır ve üretilebilir, fakat yükleme/boşaltma ve ekip taşıma emri yok. Filo içi yakıt aktarımı yok (yalnız limandan ikmal).
+
+## KI-0051 · AÇIK · Düşük — Araç ortam fiziği basitleştirildi (F6.0-04/05)
+Düşük yerçekimi verim etkisi yok; uçak için ayrı acil iniş yok (güvenli park); organik bakım/yaşam desteği tek rezerv; liman şarjı şebeke talebine eklenmiyor (yalnız fazlayı kullanır). Biyolojik hareket profili yalnız hız/yakıt değerleriyle farklı.
+
+## KI-0052 · AÇIK · Düşük — Hava ve sualtı araçları e2e'de denenmedi (F6.0-07)
+Hava/sualtı sınıfları simülasyon testlerinde (sınıf geçişi, `bodyBlock`, grup) var; arayüz e2e'si ve ekran görüntüleri kara aracıyla. Kâşif birimleri araç sözleşmesine taşınmadı (ayrı tür). AI M1'de keşif kilometresi çoğu koloni için 0 (karada keşfedilmemiş sektör kalmamış).
+
+## KI-0053 · AÇIK · Düşük — Araç teknoloji ağacı tek düğüm
+C_VEHICLES tek giriş düğümü; mekanik/organik ve kara/su/sualtı ayrı alt dalları yok (parça kilitleri C_SONAR, C_FLIGHT, B_PROPELLANT gibi mevcut düğümlere bağlı). Tasarım karşılaştırma görünümü yok.
+
+
+## KI-0054 · AÇIK · Düşük — Yakın zoomda site başına çizim maliyeti (F5.1-02)
+A/B'de (Pixel 7 emülasyonu, CPU 4×, 3 tekrar medyan) yakın zoom çizimi pahalandı:
+- 500k yakın: çizim ort. 7,57 → 8,47 ms;
+- 500k + 10.000 bina: 10,78 → 14,11 ms; FPS 7,5 → 7,1.
+
+Neden: binalar artık tek tek kendi yuvalarında çiziliyor; 10k bina senaryosunda grup sayısı 109 → 192.
+
+Ölçüm sırasında bulunan iki hata giderildi ve çizim 20,7 ms'den 14,1 ms'ye indi:
+- yuva gruplarının her karede O(n²) kopyalanması;
+- dönen açıdan türeyen sprite tohumu nedeniyle önbelleğin her karede kaçması.
+
+Kalan seçenekler: yakın zoomda grup sayısı tavanı ya da sektör başına önbellekli katman. Gerçek cihazda ölçülmedi (KI-0001).

@@ -355,3 +355,156 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - Depo = depo binası olan sektör veya koloni çekirdeği (en kalabalık sektör; her zaman hizmet verir, kilitlenme yok). Menzil max(3, ⌊n/16⌋) sektör; yeni depo 2× menzile kadar.
 - İş emri rezervasyonu değişmedi; ekip en yakın depodan sektör başına 1 saat yürür (`WorkOrder.arrive`), yolda ekip payı almaz.
 - Kompleks/footprint, bireysel işçi ve yük taşıma sonraki dilim (KI-0043).
+
+## DEC-0037 · 2026-12-21 · KABUL — Açık izin listeli görünüm, canlı görüş ve son görülen (F5.1-01, KI-0042)
+- **Karar 1: İzin listesi.** Host projeksiyonu yetkili gövdeyi kopyalayıp alan silmez; her alan ayrı ayrı seçilir (`src/net/view.ts`).
+  - Bilinen gövdeler (yıldız, keşfedilen gövdeler, klasik dünyalar) `bodies` içinde, sektör sektör bilgi sözleşmesiyle gider.
+  - Tespit edilmiş ama keşfedilmemiş gövdeler (gökyüzü düzeyi 1–3) ayrı `sky` listesinde, yalnız düzeyin izin verdiği alanlarla gider:
+    - düzey 1: kaba konum ve boyut, nötr silüet;
+    - düzey 2: kaba özellikler; kesin yörünge yok;
+    - düzey 3: ölçülmüş yörünge.
+  - Gizli gövde (düzey 0) hiç gönderilmez: kimlik, yuva ve sayı dahil.
+- **Karar 2: Üç ayrı bilgi.**
+  - Kalıcı harita (`known` / `mapped`): yalnız arazi ve yatak bilgisi.
+  - Canlı görüş: kendi koloni sektörleri (yarıçap n/64), birimler (n/32) ve uydu izi (n/16) çevresi, bu saat için.
+  - Son görülen (`PoliticalState.seen`, en çok 64 kayıt): yabancı birimin son görüldüğü yer ve tick; görüş dışında güncellenmez.
+  - Görüş dışındaki keşfedilmiş sektörde başka devletin sahiplik, nüfus ve bina bilgisi gönderilmez.
+- **Karar 3: Arazi gizliliği.** Haritalanmamış karanın yüksekliği gönderilmez. Deniz tabanı derinliği hiçbir harita profilinde gönderilmez.
+- **Karar 4: Gözlem engeli.** Gözlem engeli analitiktir: bakış doğrusunu kesen gövde diski hedefi gizler. Yalnız `sqrt` ve tam sayı kullanılır, ışın izleme yok.
+- **Karar 5: Tek kural.** Render, seçim, komut doğrulama, host ve YZ aynı görüş işlevini (`sightFn`) kullanır. Hata mesajları gizli gövde veya birim adını vermez.
+- **Karar 6: Kenar işareti.** Ana gezegen ekran dışındaysa ekran kenarında yön oku gösterilir.
+- **Protokol:** 10.
+- **Reddedilen:**
+  - sahte yer tutucu gövde göndermek;
+  - son görülen koloni ve tesis hafızası (bu pakette yok; görüş dışı bilgi gösterilmez).
+
+## DEC-0038 · 2026-12-21 · KABUL — Bina yerleşimi ("site") ve kompleksler (F5.1-02, KI-0043/0045)
+- **Karar 1: Defter ve yerleşim.** Sektör başına bina sayıları (`Sector.buildings`) yetkili ekonomi defteri olarak kalır. `sites` bunun üstündeki yerleşim katmanıdır.
+  - Pilon dışındaki her yüzey binasının tam bir site kaydı vardır: kimlik, yuva (sektör kapasitesinin bir dilimi), varyant tohumu, isteğe bağlı kompleks.
+  - Değişmez: bir sektörde T tipi site sayısı = `buildings[T]`. `syncSites` bunu dünya üretimi, başlangıç kiti, meteor ve geçişten sonra yeniden kurar.
+  - Site kapasite, üretim veya maliyet eklemez; çift sayım yoktur.
+- **Karar 2: Yerleşim akışı.**
+  - Oyuncu inşa seçer, hayalet önizleme görür, yuvaya dokunup onaylar. Emir seçilen yuvayı taşır.
+  - YZ ve otomasyon aynı doğrulamayı kullanır; varsayılan, en yakın boş uygun yuvadır.
+  - Eğim sınırı yaklaşık 2° (0,035). Tipik başlangıç dünyasında kara yuvalarının en dik %1–2'si reddedilir.
+- **Karar 3: Zemin.** Sıvı sektörde site, deniz tabanındaki katı zemine oturur; su yüzeyi ayrıdır. Render ve seçim aynı yuvayı ve aynı zemini kullanır.
+- **Karar 4: Kompleksler.** Beş tür var: tarım, sanayi, enerji, araştırma, kent merkezi.
+  - Uyumlu komşu yuvalar kompleks oluşturur; en çok 8 üye.
+  - Kompleksin yanına eklenen bina %15 daha az iş ister (ortak altyapı). Bu bedava kapasite çarpanı değildir.
+- **Karar 5: Görsel.** Hava bandı yumuşak pus ve yağış çizgisi olarak, mülkiyet halkası ince çizgi olarak çizilir.
+- **Geçiş:** v9 → v10. Site'ler sayıları birebir yansıtır (testli).
+- **YAKLAŞIK:**
+  - yalnız yüzey binalarının site'i var; yeraltı ayrı derinlik ve alan olarak site almadı;
+  - her bina tek yuva kaplar (çok yuvalı geniş footprint yok).
+
+## DEC-0039 · 2026-12-21 · KABUL — Depo ağı ve ekipler (F5.1-03, KI-0043, KI-0040)
+- **Karar 1: Depo ekip kapasitesi.** Koloni çekirdeği 3 ekip, her depo binası +2 ekip; depo başına en çok 10.
+  - Ekipler inşaat iş gücünden gelir. Aynı ekip iki işe birden atanmaz.
+  - Fazla emir "ekip yok" nedeniyle bekler.
+- **Karar 2: Yürüyüş mesafesi.** Ekip gerçek yüzey yayı boyunca yürür (km; gezegen boyutuna bağlı), hızı 600 km/oyun-saati. Depo sektörü dışındaki işe yolculuk en az 1 saattir.
+- **Karar 3: Erişim.** Erişim türün habitatına göre denetlenir.
+  - Kendi toprakları geçilebilir (feribot veya geçit).
+  - Yabancı veya habitat dışı sektörde geçit araştırması yoksa hizmet verilmez.
+  - YZ, toprakları habitat dışına taşarsa önce geçiş teknolojisini araştırır.
+- **Karar 4: Depo uzatma.** Depo binası menzili uzatır. Ağı genişletmek için yeni depo 2× menzile kadar kurulabilir. `suggestBuild`, yer kalmayınca depo uzatmasını önerir.
+- **Karar 5: Ortak stok.** Ortak koloni stoğu tek fiziksel muhasebe olarak kalır. Depo binasının sökümü veya meteorla yıkımı ekip kapasitesini düşürür.
+- **KI-0040:** sucul türün deniz tabanı sektörü, gücü yalnız o sektörde port varken şaft üzerinden alır (testli).
+- **YAKLAŞIK:**
+  - ekip hızı sabit;
+  - depo stok kapasitesi ayrı bir sınır değil;
+  - bölge otomasyonu "neden kuramadı" açıklaması yalnız mevcut bekleme nedenleriyle sınırlı.
+
+## DEC-0040 · 2026-12-21 · KABUL — Maden damarları (F5.1-04, KI-0041)
+- **Karar 1: Damar yapısı.** Aynı kaynağın komşu sektörleri bir damar oluşturur (`veins`, kararlı `id`). Damar en çok 4 sektördür ve 0/360 sınırında bütündür.
+  - Yataklar sektörlerde kalır; damar yalnız bağlantıdır. Kütle yapı gereği korunur.
+- **Karar 2: Ortak rezerv ve çekim sınırı.** Damar başına saatlik debi = sektör sayısı × 40 t.
+  - Maden önce kendi sektöründen, sonra en yakın damar üyesinden çeker.
+  - Aynı damardaki iki maden aynı rezervi ve aynı debiyi paylaşır.
+- **Karar 3: Meteor tortusu.** Meteor tortusu komşu damara katılır ya da yeni damar başlatır.
+- **Karar 4: Derinlik bantları.** Yüzey, deniz tabanı ve yeraltı ayrı derinlik bantlarıdır.
+- **Karar 5: Görünüm.** Projeksiyon yalnız analiz edilmiş damar üyelerini gönderir.
+- **Geçiş:** v9 → v10, şema 10. Tek ton taşınmaz. 58f1b86'da üretilmiş gerçek bir v9 fikstürüyle testli.
+- **YAKLAŞIK:**
+  - malzeme hedef stoğuna göre otomatik maden yerleşimi yok;
+  - YZ'nin damar hedefi seçmesi ayrıca test edilmedi.
+
+## DEC-0041 · 2026-12-21 · KABUL — Araştırma hızı: açık araştırmada yumuşak kapasite (F5.1-05, KI-0044)
+- **Karar 1: Açık araştırma.** Açık araştırma her havuza +1 puan verir: yalnız her `openPeriod`'uncu saatte.
+  - `openPeriod = 1 + ⌊araştırılan / 3⌋`; başlangıç bağışları sayılmaz.
+  - Hiç durmaz. Başlangıç yolu (laboratuvar, gözlem, gözlemevi) kilitlenmez.
+- **Karar 2: Laboratuvar ve saha ödülü.**
+  - Laboratuvar 6 → 8 puan/sa, personel, enerji ve hasar oranlı.
+  - Numune ödülü 8 → 12, anomali 40 → 60.
+- **Karar 3: Ayrı sayım.** `ResearchState.granted` başlangıç bağışlarını ayrı tutar. Rapor bağışlanan, araştırılan ve gelecek düğümleri ayrı sayar.
+- **Karar 4: Gösterim.** Hız günlük olarak, ETA saat cinsinden gösterilir.
+- **Ölçüm (M1/M6, 30 gün):**
+  - laboratuvarsız 3k koloni 8–10 teknoloji araştırdı (F5.0: 15–16);
+  - laboratuvarlı 50k/500k YZ 25–28 teknoloji araştırdı (araştırılabilir 29).
+- **Reddedilen:** açık araştırmayı tamamen kaldırmak (normal habitatta kilitlenme riski).
+
+## DEC-0042 · 2026-12-21 · KABUL — Araç parça kataloğu, tasarım ve revizyon sözleşmesi (F6.0-01/02)
+- **Karar 1: Parça kataloğu v1.** Kararlı parça kimlikleri, mekanik (`m_*`) ve biyolojik (`b_*`).
+  - Yuvalar: gövde, hareket, güç, depo/yakıt, sensör, koruma, yaşam desteği.
+  - Her parça sınıf uyumu, teknoloji kilidi, maliyet, kütle, iş ve fiziksel etki taşır.
+- **Karar 2: Tasarım (blueprint) alanları.** `id` + `rev`, ad, sınıf, rol (keşif/taşıma), üretim tarzı, parçalar, görsel tohum, katalog sürümü, tick.
+  - Yeni revizyon eskisini silmez; mevcut araçlar kendi revizyonunda kalır.
+  - Yeni araştırma canlı aracı değiştirmez; yükseltme retrofit emriyle olur.
+- **Karar 3: Araç örneği.** `Unit.kind = 'vehicle'` ve `vehicle` verisi:
+  - tasarım ve revizyon, görünüş (sınıf, tarz, parçalar, tohum);
+  - yakıt, yardımcı güç, yaşam, durum, görev, km.
+- **Karar 4: Sınıflar.** Kara, deniz yüzeyi, sualtı ve atmosferik uçak.
+  - Uçak yörüngeye çıkmaz; uzay sınıfı üretilemez (F7).
+  - Atmosfer 100 mbar altındaysa uçak üretimi, emri ve grubu reddedilir (`bodyBlock`); deniz ve sualtı için sıvı deniz gerekir.
+- **Karar 5: Görsel.** Görünüş tasarımda kaydedilen parça kimlikleri ve tohumdan çizilir. Yeniden yüklemede aynı kalır.
+- **Karar 6: Ön tanımlı birimler.** Mevcut kâşif (`scout`) birimleri ayrı tür olarak kalır; araç sözleşmesine taşınmadı.
+
+## DEC-0043 · 2026-12-21 · KABUL — Araç zaman ölçeği ve LOD (F6.0-04/06)
+- **Karar 1: Zaman ölçeği.** Araç hızları km/sa'dir ve `VEHICLE_TIME_SCALE = 20` ile oyun zamanına sıkıştırılır.
+  - 1 tick = 60 s'de araç 20 dakikalık yol alır.
+  - Gerekçe: gezegen ölçeğinde gerçek hızla bir sektör geçmek günler sürerdi. Ölçek UI'de belirtilir.
+- **Karar 2: Görev adımı.** Görev mantığı saatliktir. Hareket tick başına ilerler ve yakıt yalnız alınan yola göre harcanır.
+- **Karar 3: LOD.**
+  - Model ancak ekran yarıçapı 360 px üstündeyken çizilir; boyu `clamp(r/60, 9, 32)`. Uzakta ikon çizilir.
+  - Aynı yerdeki araçlar (1/64 tur) tek model ve "×N" olarak çizilir.
+  - Kamera ve LOD durum değiştirmez.
+
+## DEC-0044 · 2026-12-21 · KABUL — Araç üretim tarzı ve tarifleri (F6.0-01/03)
+- **Karar 1: Pregame seçimi.** Oyuncu mekanik ya da biyo-organik üretim tarzını seçer; varsayılan ve eski kayıt mekaniktir.
+  - YZ tarzı tohumdan değil tür kimliğinden gelir: sucul veya amfibik heterotrof biyo-organik, diğerleri mekanik.
+  - Bu seçim Hive Mind ya da biyokimya seçimiyle aynı şey değildir.
+- **Karar 2: Mekanik üretim.** Atölyede çelik, bileşen ve tel ile montaj; personel ve enerji gerekir.
+- **Karar 3: Biyo-organik üretim.** Biyolaboratuvarda endüstriyel biyokütleden büyütme.
+  - Tarif: 2 t besin + 1 t çözücü + 1 t karbon → 1 t biyokütle; biyolaboratuvar saati başına 2 parti.
+  - Yalnız fazladan üretilir: iki günlük besin ve bir günlük çözücü korunur. Biyokütle nüfus besiniyle aynı stok değildir.
+- **Karar 4: Emir akışı.**
+  - Malzeme emirde bir kez alınır. İptalde bitmemiş pay oranında iade edilir.
+  - Kuyruk koloni başına en çok 32 emir. İş hızı 60 iş/sa × personel × enerji.
+  - Araç tesis sektöründe ya da komşu uygun sektörde (deniz/sualtı için su) boş depoyla doğar.
+- **Karar 5: Retrofit.** Aracı tesiste yeni revizyona getirir; parça farkı kadar malzeme ve iş ister.
+- **Karar 6: Bakım ve onarım.**
+  - Yıpranma yol ve sert ortamla artar.
+  - Mekanik araç limanda bileşenle onarılır. Biyo-organik araç limanda kendini yavaşça onarır.
+
+## DEC-0045 · 2026-12-21 · KABUL — Yakıt, güç, yaşam desteği ve ikmal (F6.0-05)
+- **Karar 1: İtki yakıtı.** Hareket ve aktif itki yakıt harcar. Park etmiş araç itki yakıtı harcamaz (testli: 100+ tick sabit).
+  - Taşıyıcılar:
+    - batarya (kWh);
+    - çözücü (türün çözücüsü yanıyorsa);
+    - sentetik yakıt (rafineri: 3 karbon → 1, `B_PROPELLANT`);
+    - biyokütle (metabolik).
+  - Çözücü ve itki yakıtı ayrı rezervlerdir; aynı madde iki kez sayılmaz.
+- **Karar 2: Ayrı rezervler.** Yardımcı güç (20 kWh) ve organik yaşam desteği (t başına 100 saat) itki yakıtından ayrıdır. Mekanik araç mürettebatsızdır, besin ve çözücü istemez.
+- **Karar 3: Liman (dock).** Kendi koloni ya da depo sektörü, sınıfa uygun konumda.
+  - Dolum sırası: koloni stoğu, bataryalar, şebeke fazlası (`genKw − servedKw`, en çok 50 kW, karşılanan talebe yazılır).
+  - Depo yalnız tam ton doldurulur; kütle yaratılmaz.
+- **Karar 4: Menzil ve ikmal.**
+  - Menzil denetimi güvenlik payıyla yapılır (×1,2).
+  - Yetmezse en yakın ulaşılabilir, uyumlu ve stoklu limana gidilir; dolumdan sonra önceki göreve dönülür.
+  - Stok yoksa uyarı verilir ve araç güvenli park eder; stok gelince kendiliğinden dolar.
+  - Yakıt 0 iken araç hareket etmez (mahsur uyarısı).
+- **YAKLAŞIK ve sonraki iş:**
+  - filo içi yakıt aktarımı yok;
+  - uçak için acil iniş ayrı modellenmedi (güvenli park);
+  - düşük yerçekimi etkisi yok;
+  - liman şarjı şebeke talebine eklenmez (yalnız fazla);
+  - taşıma rolü kapasite verisi taşır ama yük taşıma emri yok.

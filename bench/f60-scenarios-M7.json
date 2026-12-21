@@ -1,0 +1,96 @@
+{
+  "M7": [
+    {
+      "species": "silisyum-metan sucul otçul",
+      "popStart": 3000,
+      "mode": "ai",
+      "vehicles": {
+        "style": "biological",
+        "designs": 1,
+        "count": 0,
+        "km": 0,
+        "techH": 648
+      },
+      "research": {
+        "researched": 9
+      },
+      "gross": {
+        "mined": 6269,
+        "made": 846,
+        "firstMinedH": 1,
+        "firstMadeH": 1
+      },
+      "foodNet": 8,
+      "ms": 718
+    },
+    {
+      "species": "silisyum-metan sucul otçul",
+      "popStart": 50000,
+      "mode": "ai",
+      "vehicles": {
+        "style": "biological",
+        "designs": 1,
+        "count": 2,
+        "km": 5280,
+        "techH": 173
+      },
+      "research": {
+        "researched": 27
+      },
+      "gross": {
+        "mined": 6798,
+        "made": 956,
+        "firstMinedH": 1,
+        "firstMadeH": 1
+      },
+      "foodNet": 735,
+      "ms": 951
+    },
+    {
+      "species": "bor-amonyak amfibik etçil",
+      "popStart": 3000,
+      "mode": "ai",
+      "vehicles": {
+        "style": "biological",
+        "designs": 1,
+        "count": 0,
+        "km": 0,
+        "techH": 708
+      },
+      "research": {
+        "researched": 9
+      },
+      "gross": {
+        "mined": 6048,
+        "made": 804,
+        "firstMinedH": 1,
+        "firstMadeH": 1
+      },
+      "foodNet": 15,
+      "ms": 605
+    },
+    {
+      "species": "bor-amonyak amfibik etçil",
+      "popStart": 50000,
+      "mode": "ai",
+      "vehicles": {
+        "style": "biological",
+        "designs": 1,
+        "count": 0,
+        "km": 0,
+        "techH": 199
+      },
+      "research": {
+        "researched": 25
+      },
+      "gross": {
+        "mined": 8288,
+        "made": 1350,
+        "firstMinedH": 1,
+        "firstMadeH": 1
+      },
+      "foodNet": 1764,
+      "ms": 549
+    }
+  ]
+}

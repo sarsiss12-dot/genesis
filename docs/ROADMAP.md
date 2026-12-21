@@ -878,7 +878,7 @@ Kaynak: [prompts/F5.0](prompts/F5.0.md). Rapor: [reports/F5.0](reports/F5.0.md).
 - Durum: TAMAMLANDI · Kanıt: f50sim F5.0-01 (3 test), M1 (500k ilk rafine 1. sa) · Kalan: oyuncu dengesi (KI-0031) · Commit: 444b1ae
 
 ### F5.0-02 — Tek bilgi sözleşmesi, bina seçimi, harita profilleri
-- Durum: TAMAMLANDI · Eşleme: GEN-EXP-01, GEN-KNOW · Kanıt: f50sim (profiller, seçim), f40sim, hud1data, hudui e2e · Commit: 567831a, f3e9d71
+- Durum: KISMEN (bağımsız inceleme [reviews/F5.0](reviews/F5.0.md) ile yeniden açıldı: projeksiyon gizli gövde alanlarını ve kalıcı keşfi canlı görüş gibi kullanıyordu; açık F5.1-01'de kapatıldı) · Eşleme: GEN-EXP-01, GEN-KNOW · Kanıt: f50sim (profiller, seçim), f40sim, hud1data, hudui e2e · Commit: 567831a, f3e9d71
 
 ### F5.0-03 — Araziye oturma ve HUD saha kusurları
 - Durum: KISMEN · Kanıt: seçim testi (0/360, ters dönüş), hudui e2e, ekran görüntüleri · Kalan: bina başına footprint/normal, mülkiyet çizgisi, hava çizgisi, bulut/flora zoom (KI-0045) · Commit: 567831a, 7dcb82a
@@ -903,3 +903,46 @@ Kaynak: [prompts/F5.0](prompts/F5.0.md). Rapor: [reports/F5.0](reports/F5.0.md).
 
 ### F5.0-10 — Test, rapor ve teslim
 - Durum: KISMEN · Kanıt: TR-034..036 · Kalan: gerçek cihaz/ağ (KI-0001, KI-0002); damar senaryosu (KI-0041) · Commit: rapor commit'i
+
+## F5.1 + F6.0 — Gezegen altyapısı kapanışı ve modüler yerel araçlar
+Kaynak: [prompts/F5.1-F6.0](prompts/F5.1-F6.0.md), bağımsız inceleme [reviews/F5.0](reviews/F5.0.md). Rapor: [reports/F5.1-F6.0](reports/F5.1-F6.0.md). Taban `58f1b86`.
+
+### F5.1-00 — Bağlam, bağımlılıklar, bütçe
+- Durum: TAMAMLANDI · Kanıt: istem ve inceleme dosya olarak dalda; F5.0-02 yeniden açıldı · Commit: 853968d
+
+### F5.1-01 — P0 kesin bilgi sınırı, harita ve canlı görüş (F5.0-02/07, KI-0042)
+- Durum: TAMAMLANDI (sim + emülasyon; gerçek ağ yok) · Eşleme: GEN-EXP-01, GEN-EXP-03, KI-0042 · Kanıt: f51sim F5.1-01 (7 test: JSON'da gizli gövde yok, düzey 2'de kesin yörünge yok, engel, 3 profil, iki izleyici + yeniden bağlanma, YZ, kenar oku) · Kalan: yabancı tesis için son görülen hafızası, ağ istemcisinin DTO'dan çizmesi (KI-0047) · Commit: f989336
+
+### F5.1-02 — Gerçek arazi, bina yerleşimi, kompleks (KI-0043, KI-0045)
+- Durum: KISMEN · Kanıt: f51sim F5.1-02 (4 test), hudui e2e, ekran görüntüsü 04 · Kalan: çok yuvalı footprint, yeraltı site'leri, temel adaptasyonu, A/B/C kompleks görsel ailesi sınırlı (KI-0048) · Commit: a6bcccb, rapor commit'i (seçim vurgusu)
+
+### F5.1-03 — Depo hizmeti, iş gücü, otomasyon (KI-0043, KI-0040)
+- Durum: KISMEN · Kanıt: f51sim F5.1-03 (4 test; KI-0040 deniz tabanı portu dahil) · Kalan: depo stok kapasitesi, ekip hızı sabit, bölge otomasyonu açıklaması (KI-0048) · Commit: dd49925, 2ac12a2
+
+### F5.1-04 — Jeoloji, damarlar ve keşif (KI-0041)
+- Durum: KISMEN · Kanıt: f51sim F5.1-04 (3 test; gerçek v9 fikstürü) · Kalan: hedef stoklu maden otomasyonu; meteor tortusu ve YZ damar hedefi ayrıca testsiz (KI-0049) · Commit: 34336aa
+
+### F5.1-05 — Araştırma hızı ve araştırma arayüzü (KI-0044)
+- Durum: KISMEN · Kanıt: f51sim F5.1-05 (3 test), M1/M6 (`bench/f60-scenarios-M1.json`, `-M6.json`), hudui e2e · Kalan: hibrit 3k 30 günde rafine üretim gerilemesi (KI-0046), oyuncu dengesi (KI-0031) · Commit: 2ac12a2
+
+### F6.0-01 — Üretim tarzı ve araç kayıt modeli
+- Durum: KISMEN · Eşleme: GEN-SPACE (sözleşme), GEN-AI-01 (kısmi) · Kanıt: f60vehicles (katalog, biyolojik üretim), pregame e2e · Kalan: kâşif birimleri araç sözleşmesine taşınmadı; organik bakım tek rezerv (KI-0051, KI-0052) · Commit: aaee5bf, f25c732
+
+### F6.0-02 — Modüler tasarımcı ve prosedürel görseller
+- Durum: KISMEN · Kanıt: f60vehicles (kilitler, revizyon, tohum), vehicles e2e (19), görüntüler 07/09 · Kalan: tek araç teknoloji düğümü, karşılaştırma görünümü (KI-0053) · Commit: aaee5bf, f25c732
+
+### F6.0-03 — Fiziksel üretim, güncelleme, bakım
+- Durum: KISMEN · Kanıt: f60vehicles (stok, iptal iadesi, doğum yeri, retrofit) · Kalan: liman/hava tesisi ayrı değil (atölye/biyolaboratuvar), otomatik bütçeli retrofit politikası yok · Commit: aaee5bf
+
+### F6.0-04 — Yerel navigasyon ve keşif görevleri
+- Durum: KISMEN · Kanıt: f60vehicles (0/360, sınıf geçişi, keşif), M1/M7 km · Kalan: taşıma emri (KI-0050), düşük yerçekimi (KI-0051) · Commit: aaee5bf
+
+### F6.0-05 — Yakıt, elektrik, yaşam desteği ve ikmal
+- Durum: KISMEN · Kanıt: f60vehicles (park 100+ tick sabit, ikmal ve göreve dönüş, stoksuz uyarı) · Kalan: filo içi yakıt aktarımı, uçak acil inişi (KI-0050, KI-0051) · Commit: aaee5bf
+
+### F6.0-06 — Görev grupları, HUD, YZ
+- Durum: KISMEN · Kanıt: f60vehicles (tek sınıflı grup, YZ), vehicles e2e, M1/M7 · Kalan: grup böl/birleştir ayrı komut değil (ekle/çıkar), karma operasyon grubu yok; YZ organik üretim 3k'da 30 günde araç çıkarmıyor · Commit: aaee5bf, f25c732
+
+### F6.0-07 — Doğrulama ve teslim
+- Durum: KISMEN · Kanıt: TR-037..040 · Kalan: gerçek cihaz/ağ (KI-0001, KI-0002) · Commit: rapor commit'i
+

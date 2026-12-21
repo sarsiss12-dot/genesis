@@ -50,7 +50,7 @@ export const MODULES: readonly ModuleSpec[] = [
 ];
 type DropKind = ResKind | 'menu' | 'speed' | 'more';
 /** Modules folded behind "Diğer modüller" on short screens (besides locked ones). */
-const FOLDED: ReadonlySet<ModuleId> = new Set<ModuleId>(['units']);
+const FOLDED: ReadonlySet<ModuleId> = new Set<ModuleId>(['units', 'automation']);
 
 /** Horizontal room the selection card needs right of an open left panel (px). */
 const CARD_ROOM = 240;

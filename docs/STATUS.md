@@ -1,14 +1,28 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-21
-Aktif paket: yok. Son paket: **F5.0 — KISMEN, teslim edildi** ([F5.0](prompts/F5.0.md), rapor [reports/F5.0](reports/F5.0.md)): 11 alt görevin 5'i TAMAMLANDI (00, 01, 02, 04, 05), 6'sı KISMEN (03, 06, 07, 08, 09, 10). Uygulanan ve test edilenler:
-- araştırma çekirdeği: 3 ağaç, 3 havuz, 33 teknoloji, paralel proje/kuyruk/duraklat/iptal, laboratuvar ve gözlemevi, türe göre başlangıç bilgisi, gerçek kilit ve oran etkileri; araştırma paneli; YZ üç öncelik profiliyle;
-- tek bilgi sözleşmesi (bilinmiyor/tespit/analiz/ölçüm), bina seçimi, 3 başlangıç harita profili;
-- kâşif keşif + analiz, numune/anomali ödülü;
-- göksel keşif: gizli gövdeler, uydu silüetleri, gözlemevi taraması, yörünge ölçümü;
-- depo menzili ve ekip yolu (ilk dilim); KI-0038/0039/0040 kapandı; kayıt v9, şema 9, protokol 9.
+Aktif paket: yok. Son paket: **F5.1 + F6.0 — KISMEN, teslim edildi** ([F5.1-F6.0](prompts/F5.1-F6.0.md), rapor [reports/F5.1-F6.0](reports/F5.1-F6.0.md)). 13 alt görevin 2'si TAMAMLANDI (F5.1-00, F5.1-01), 11'i KISMEN (F5.1-02..05, F6.0-01..07). Uygulanan ve test edilenler:
+- P0 bilgi sınırı: açık izin listeli görünüm; gizli gövde gönderilmiyor; kalıcı harita, canlı görüş ve son görülen ayrı; analitik gözlem engeli; kenar oku (KI-0042 kapandı);
+- bina site'leri ve kompleksler, hayalet yerleşim, deniz tabanı zemini, eğim sınırı (KI-0045 kapandı);
+- depo ekip kapasitesi, gerçek yürüyüş mesafesi, habitat erişimi; deniz tabanı portu testli (KI-0043 kapandı, kalan KI-0048);
+- maden damarları: ortak rezerv ve debi sınırı (KI-0041 kapandı); kayıt v10, şema 10, protokol 10;
+- araştırma hızı: açık araştırmada yumuşak kapasite (KI-0044 kapandı); araştırma paneli;
+- yerel araçlar: mekanik/biyo-organik üretim, parça kataloğu, revizyon, üretim kuyruğu, retrofit, 4 sınıf, görevler, yakıt/ikmal, gruplar, Araçlar modülü, 2.5D modeller, YZ keşif araçları.
 
-F5.0 eksikleri: bağlı damar modeli (KI-0041); göksel keşif sınırları (KI-0042); kompleks/footprint (KI-0043); açık araştırma dengesi (KI-0044); bina başına arazi oturması (KI-0045); gerçek Android ve ağ (KI-0001, KI-0002).
+F5.1 + F6.0 eksikleri:
+- hibrit 3k 30 günde rafine üretim gerilemesi (KI-0046);
+- bilgi sınırı kalanları (KI-0047);
+- yerleşim ve depo kalanları (KI-0048);
+- damar kalanları (KI-0049);
+- araç taşıma emri ve filo yakıt aktarımı (KI-0050);
+- araç ortam fiziği (KI-0051);
+- hava/sualtı e2e (KI-0052);
+- araç teknoloji alt dalları (KI-0053);
+- gerçek Android ve ağ (KI-0001, KI-0002).
+
+F5.0-02, bağımsız incelemeye ([reviews/F5.0](reviews/F5.0.md)) göre KISMEN olarak yeniden açıldı; açığı F5.1-01'de kapatıldı.
+
+Önceki paket: **F5.0 — KISMEN, teslim edildi** ([F5.0](prompts/F5.0.md), rapor [reports/F5.0](reports/F5.0.md)): 11 alt görevin 4'ü TAMAMLANDI (00, 01, 04, 05), 7'si KISMEN (02 yeniden açıldı, 03, 06–10). Araştırma çekirdeği, bilgi sözleşmesi, göksel keşif, depo menzilinin ilk dilimi; kayıt v9.
 
 Önceki paket: **F4.1 + HUD.1 — KISMEN, teslim edildi** ([F4.1-HUD.1](prompts/F4.1-HUD.1.md), rapor [reports/F4.1-HUD.1](reports/F4.1-HUD.1.md)): 10 alt görevin 5'i TAMAMLANDI (F4.1-00, 01, 03; HUD.1-02, 04), 5'i KISMEN (F4.1-02, 04, 05; HUD.1-01, 03). Uygulanan ve test edilenler:
 - KI-0036 kapandı: mera sürdürülebilir kapasitede, açık girdili kapalı yetiştirmeyle kapanıyor; f40-s 500k etçil 30 günde +%8,1, 120 günde YZ +%19–23; ayrı besin işlevleri ve türe göre tesis adı;
@@ -45,6 +59,30 @@ F3.0 eksikleri: gerçek Android ve gerçek ağ kanıtı yok (KI-0001); KI-0020 a
 F2.1 eksikleri: gerçek Android kanıtı ve kullanıcı görsel değerlendirmesi yok; KI-0020 açık; işçi/iş ataması yoktu (F3.0'da eklendi). Önceki paket: **F2.0 — KISMEN**. Daha önce: **F1.0 — KISMEN**, **FOUNDATION.0 — KISMEN**.
 Dal: `claude/inspiring-archimedes-ote1wf` (F0 uygulaması üzerine; main'e merge yok, force push yok). Render dağıtımı Claude tarafından yapılmadı. [reviews/F2.0](reviews/F2.0.md) kaydına göre canlı Render sürümü F2.0 adayı `5c351ca`'dır (dep-dck0s8qfngtc73fbi2kg, kullanıcı tarafında); bu oturumdan Render erişimi yok, güncel durum doğrulanamadı.
 Talimat kaynakları: FOUNDATION.0 (745fd31) · F1.0 ve DESIGN_ADDENDUM_01..06 (main @ 9f233d7; merge edilmeden dosya olarak alındı, DEC-0012) · F2.0 (kullanıcı mesajı, docs/prompts/F2.0.md) ve DESIGN_ADDENDUM_07..14 (main'den dosya olarak, DEC-0018)
+
+## F5.1 + F6.0 paketi
+Kaynak: [F5.1-F6.0](prompts/F5.1-F6.0.md). Görevler ve kabul ölçütleri ROADMAP'in F5.1 + F6.0 bölümünde; ayrıntılı rapor [reports/F5.1-F6.0](reports/F5.1-F6.0.md).
+
+| Görev | Durum | Kanıt | Commit |
+|---|---|---|---|
+| F5.1-00 | TAMAMLANDI | istem/inceleme dalda; F5.0-02 yeniden açıldı | 853968d |
+| F5.1-01 | TAMAMLANDI (sim + emülasyon) | f51sim (7); TR-037; KI-0047 kalan | f989336 |
+| F5.1-02 | KISMEN | f51sim (4); görüntü 04; KI-0048 | a6bcccb, rapor commit'i |
+| F5.1-03 | KISMEN | f51sim (4); KI-0048 | dd49925, 2ac12a2 |
+| F5.1-04 | KISMEN | f51sim (3); v9 fikstürü; KI-0049 | 34336aa |
+| F5.1-05 | KISMEN | f51sim (3); M1/M6; KI-0046 | 2ac12a2 |
+| F6.0-01 | KISMEN | f60vehicles; pregame e2e; KI-0051/0052 | aaee5bf, f25c732 |
+| F6.0-02 | KISMEN | f60vehicles; vehicles e2e; KI-0053 | aaee5bf, f25c732 |
+| F6.0-03 | KISMEN | f60vehicles (üretim, iptal, retrofit) | aaee5bf |
+| F6.0-04 | KISMEN | f60vehicles; M1/M7; KI-0050/0051 | aaee5bf |
+| F6.0-05 | KISMEN | f60vehicles (park, ikmal, uyarı); KI-0050/0051 | aaee5bf |
+| F6.0-06 | KISMEN | f60vehicles; vehicles e2e; M1/M7 | aaee5bf, f25c732 |
+| F6.0-07 | KISMEN | TR-037..040; gerçek cihaz/ağ yok | rapor commit'i |
+
+## F5.1 + F6.0 teslimatı
+- **Dal:** `claude/inspiring-archimedes-ote1wf`; main'e merge yok, PR yok, force push yok.
+- **Dağıtım:** Claude Render'a dağıtım yapmadı; canlı sürüm bu oturumdan doğrulanamadı.
+- **Sürümler:** kayıt v10, şema 10, protokol 10. v9 → v10 gerçek fikstürle testli.
 
 ## F4.0 paketi
 Kaynak: [F4.0](prompts/F4.0.md). Görevler ve kabul ölçütleri ROADMAP'in F4.0 bölümünde; ayrıntılı rapor [reports/F4.0](reports/F4.0.md).
@@ -321,7 +359,13 @@ F2.0'ın KISMEN karşıladığı kimlikler (kanıt TR-019/TR-020; ayrıntı MAST
 | GEN-DIP-02 | BEKLİYOR | GEN-DIP-01, GEN-WORLD-01 |
 
 ## Sonraki görev
-F5.0'da durulmuştur. Bundan sonraki adımlar kullanıcıya bağlıdır:
+F5.1 + F6.0'da durulmuştur. F7'ye kendiliğinden geçilmez. Bundan sonraki adımlar kullanıcıya bağlıdır:
+1. [reports/F5.1-F6.0](reports/F5.1-F6.0.md) §10'daki kabul listesi gerçek cihazda yürütülür.
+2. Dağıtım yalnız kullanıcının açık onayıyla; Claude dağıtım yapmaz.
+3. Sıra önerisi: KI-0046 (hibrit 3k üretim), KI-0050 (taşıma emri, filo yakıt aktarımı), KI-0048 (çok yuvalı footprint) → F7 uzay (C_LAUNCH, C_ORBIT, uydu başlangıcı) → F8 lojistik. Yeni talimat olmadan uygulanmaz.
+
+### F5.0 sonrası (tarihî)
+F5.0'da durulmuştu. Bundan sonraki adımlar kullanıcıya bağlıdır:
 1. [reports/F5.0](reports/F5.0.md) §10'daki kabul listesi gerçek cihazda yürütülür.
 2. Dağıtım yalnız kullanıcının açık onayıyla; Claude dağıtım yapmaz.
 3. ROADMAP_PRIORITY_V2 sırası: F5.0 kalanları (KI-0041, KI-0043, KI-0045) → F6 yerel araçlar ve YZ davranışı → F7 uzay → F8 lojistik. Yeni talimat olmadan uygulanmaz.
@@ -341,7 +385,7 @@ Kaynak: [F5.0](prompts/F5.0.md). Görevler ROADMAP'in F5.0 bölümünde; ayrınt
 |---|---|---|---|
 | F5.0-00 | TAMAMLANDI | belgeler alındı | 943ab74 |
 | F5.0-01 | TAMAMLANDI | f50sim, M1 (KI-0038/0039/0040 kapandı) | 444b1ae |
-| F5.0-02 | TAMAMLANDI | f50sim, f40sim, hud1data, hudui e2e | 567831a, f3e9d71 |
+| F5.0-02 | KISMEN (bağımsız incelemeyle yeniden açıldı; F5.1-01'de kapatıldı) | f50sim, f40sim, hud1data, hudui e2e | 567831a, f3e9d71 |
 | F5.0-03 | KISMEN | seçim testi, hudui e2e; footprint oturması yok (KI-0045) | 567831a, 7dcb82a |
 | F5.0-04 | TAMAMLANDI | f50sim (6 test), M1 | 567831a, 8344f94 |
 | F5.0-05 | TAMAMLANDI (emülasyon) | hudui e2e 3 boyut | f3e9d71 |

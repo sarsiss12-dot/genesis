@@ -651,7 +651,7 @@ function drawBody(
   // Debug overlay: sector boundaries as short rim ticks (never centre wedges).
   if (opts.sectorGrid && r > 30) drawSectorGrid(ctx, x, y, r, n, vis.rotation);
   // Selected sector: a short arc just outside the rim plus end ticks.
-  if (opts.selectedSector && opts.selectedSector.bodyId === b.id) drawSelection(ctx, x, y, r, n, opts.selectedSector.index, vis.rotation);
+  if (opts.selectedSector && opts.selectedSector.bodyId === b.id) drawSelection(ctx, x, y, r, n, opts.selectedSector.index, vis.rotation, relief?.top);
   // Craters are part of the organic texture (persistent geometry from state).
   const layer = opts.viewLayer ?? 'surface';
   if (layer === 'underground' && b.surfaceKind === 'rocky' && n > 0 && r > 16) drawUnderground(ctx, b, x, y, r, vis.rotation, opts.viewer ?? null, stats);
@@ -696,28 +696,47 @@ function drawBody(
   }
 }
 
-function drawSelection(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, n: number, i: number, rotation: number) {
+function drawSelection(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, n: number, i: number, rotation: number, top?: Float32Array) {
   const a0 = (i / n + rotation) * TAU;
   const a1 = ((i + 1) / n + rotation) * TAU;
-  const rr = r + Math.min(10, Math.max(3, r * 0.035));
+  const lift = Math.min(10, Math.max(3, r * 0.035));
+  // F5.1-02: at close zoom the mark follows the drawn terrain profile (solid ground or liquid
+  // surface) of the sector, not the mean radius; far away it is a plain arc outside the rim.
+  const pts: [number, number][] = [];
+  if (top && top.length) {
+    const m = top.length;
+    const k0 = Math.floor((i / n) * m);
+    const k1 = Math.ceil(((i + 1) / n) * m);
+    for (let k = k0; k <= k1; k++) {
+      const t = Math.min(Math.max(k / m, i / n), (i + 1) / n);
+      const rr = r * top[((k % m) + m) % m]! + lift;
+      const a = (t + rotation) * TAU;
+      pts.push([x + rr * Math.cos(a), y + rr * Math.sin(a)]);
+    }
+  }
+  const path = () => {
+    ctx.beginPath();
+    if (pts.length) pts.forEach(([px, py], k) => (k ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+    else ctx.arc(x, y, r + lift, a0, a1);
+  };
   ctx.save();
   ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
   ctx.strokeStyle = 'rgba(0,0,0,0.55)';
   ctx.lineWidth = Math.min(7, Math.max(4, r * 0.03)) + 2;
-  ctx.beginPath();
-  ctx.arc(x, y, rr, a0, a1);
+  path();
   ctx.stroke();
   ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = Math.min(5, Math.max(2.5, r * 0.022));
-  ctx.beginPath();
-  ctx.arc(x, y, rr, a0, a1);
+  path();
   ctx.stroke();
-  // End ticks reaching slightly into the disk (local, not to the centre).
+  // End ticks reaching slightly into the ground (local, not to the centre).
   ctx.lineWidth = 1.5;
-  for (const a of [a0, a1]) {
+  for (const [a, end] of [[a0, 0], [a1, 1]] as const) {
+    const g = pts.length ? Math.hypot(pts[end ? pts.length - 1 : 0]![0] - x, pts[end ? pts.length - 1 : 0]![1] - y) - lift : r;
     ctx.beginPath();
-    ctx.moveTo(x + Math.cos(a) * (r - Math.min(16, r * 0.1)), y + Math.sin(a) * (r - Math.min(16, r * 0.1)));
-    ctx.lineTo(x + Math.cos(a) * (rr + 4), y + Math.sin(a) * (rr + 4));
+    ctx.moveTo(x + Math.cos(a) * (g - Math.min(16, r * 0.1)), y + Math.sin(a) * (g - Math.min(16, r * 0.1)));
+    ctx.lineTo(x + Math.cos(a) * (g + lift + 4), y + Math.sin(a) * (g + lift + 4));
     ctx.stroke();
   }
   ctx.restore();
@@ -916,6 +935,8 @@ export interface BuildingMark {
   size: number;
   /** F5.1-02: placed-building group (slot bucket) — its site id when it is one building, the ground point and the terrain tilt. */
   site?: Id;
+  /** Stable variant seed of the group (its first site id; never the rotating screen angle). */
+  seed?: number;
   gx?: number;
   gy?: number;
   tilt?: number;
@@ -972,13 +993,17 @@ export function layoutBuildings(b: Body, r0: number, rotation: number, visible: 
     if (close && sec.sites && sg) {
       // F5.1-02: placed buildings stand at their own slots on their own ground (seabed in liquid sectors).
       // Slots are bucketed so that every form is at least ~16 px wide; one building per bucket when there is room.
-      const slots = Math.max(slotCount(b, sec), ...sec.sites.map((q) => q.slot + 1));
+      let slots = slotCount(b, sec);
+      for (const q of sec.sites) if (q.slot + 1 > slots) slots = q.slot + 1;
       const buckets = Math.max(1, Math.min(slots, Math.floor(arc / 16)));
       const sw = Math.min(42, (arc * 0.92) / buckets);
+      // Appended in place (a crowded sector holds hundreds of sites: no per-site copying).
       const groups = new Map<number, BuildingSite[]>();
       for (const q of sec.sites) {
         const k = Math.min(buckets - 1, Math.floor((q.slot * buckets) / slots));
-        groups.set(k, [...(groups.get(k) ?? []), q]);
+        const g = groups.get(k);
+        if (g) g.push(q);
+        else groups.set(k, [q]);
       }
       for (const [k, list] of groups) {
         const counts = new Map<BuildingType, number>();
@@ -988,7 +1013,7 @@ export function layoutBuildings(b: Body, r0: number, rotation: number, visible: 
         const aa = (ang + rotation) * TAU;
         const rr = r0 * sg.at(ang);
         const up = formSize(type, sw).h * 0.5;
-        out.push({ sector: i, type, count: list.length, x: Math.cos(aa) * (rr + up), y: Math.sin(aa) * (rr + up), hit: Math.max(10, sw * 0.55), a: aa, lod: 'close', size: sw, ...(list.length === 1 ? { site: list[0]!.id } : {}), gx: Math.cos(aa) * rr, gy: Math.sin(aa) * rr, tilt: sg.tilt(ang) });
+        out.push({ sector: i, type, count: list.length, x: Math.cos(aa) * (rr + up), y: Math.sin(aa) * (rr + up), hit: Math.max(10, sw * 0.55), a: aa, lod: 'close', size: sw, ...(list.length === 1 ? { site: list[0]!.id } : {}), seed: list[0]!.id, gx: Math.cos(aa) * rr, gy: Math.sin(aa) * rr, tilt: sg.tilt(ang) });
       }
       continue;
     }
@@ -1057,7 +1082,7 @@ function drawBuildings(
       ctx.translate(x + mk.gx!, y + mk.gy!);
       ctx.rotate(mk.a + Math.PI / 2 + (mk.tilt ?? 0));
       ctx.lineWidth = Math.max(0.8, mk.size / 28);
-      drawArchBuildingCached(ctx, styleOf(sec.owner), mk.type!, mk.size, BUILDING_STYLE[mk.type!].color, sec.damage, (mk.site ?? mk.sector * 131 + Math.round(mk.a * 100)) % 9973);
+      drawArchBuildingCached(ctx, styleOf(sec.owner), mk.type!, mk.size, BUILDING_STYLE[mk.type!].color, sec.damage, (mk.site ?? mk.seed ?? mk.sector * 131) % 9973);
       // One small count per group, only when it is readable and off the HUD (no repeated labels).
       if (mk.count > 1 && mk.size >= 22 && !underHud(x + mk.x, y + mk.y, hudRects, mk.size * 2)) {
         ctx.fillStyle = '#efe7d7';

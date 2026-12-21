@@ -2,6 +2,42 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — F5.1 + F6.0 (geliştirme dalında; dağıtılmadı)
+
+### Düzeltildi
+- **Bilgi sınırı (F5.1-01, KI-0042):** gizli gövdeler artık gönderilmiyor; tespit edilen gövdeler düzeyli izin listesiyle; haritalanmamış kara yüksekliği gönderilmiyor; görüş dışındaki yabancı birim/nüfus/bina bilgisi yok; hata mesajları gizli nesneyi ele vermiyor.
+- **Bina oturması (F5.1-02, KI-0045):** her bina kendi yuvasında ve kendi zemininde (sıvıda deniz tabanı) çiziliyor ve seçiliyor; seçim vurgusu arazi profilini izliyor; hava bandı yumuşak pus; ince mülkiyet halkası.
+- **Kısa ekran modül şeridi:** Araçlar düğmesi eklenince "Diğer modüller" görünüm dışına taşıyordu; Otomasyon kısa ekranda katlanıyor.
+
+### Eklendi (oynanış)
+- **Bina yerleşimi ve kompleksler (F5.1-02):** hayalet önizleme ve yuva seçimi, eğim sınırı, beş kompleks türü ve genişletme indirimi.
+- **Depo ağı (F5.1-03):** depo başına ekip kapasitesi, gerçek yürüyüş mesafesi, habitat erişimi, kendi topraklarında feribot/geçit; YZ geçiş teknolojisi ve depo uzatma.
+- **Maden damarları (F5.1-04):** ortak rezerv, saatlik debi sınırı, 0/360 bütünlüğü, meteor tortusu, derinlik bandı.
+- **Araştırma hızı (F5.1-05):** açık araştırmada yumuşak kapasite, laboratuvar 8 puan/sa, saha ödülleri 12/60, bağışlanan/araştırılan ayrımı.
+- **Yerel araçlar (F6.0):**
+  - mekanik veya biyo-organik üretim tarzı (pregame);
+  - parça kataloğu v1 ve hazır şablonlar;
+  - tasarım revizyonları ve görsel tohum;
+  - atölye/biyolaboratuvar üretim kuyruğu, iptal iadesi, retrofit;
+  - kara, deniz, sualtı ve hava sınıfları;
+  - git, devriye, keşif + numune, eve dön, ikmal görevleri;
+  - yalnız hareketle yakıt, ayrı güç ve yaşam rezervi;
+  - en yakın uygun limanda ikmal ve göreve dönüş;
+  - tek sınıflı gruplar;
+  - YZ keşif aracı tasarlar, üretir ve keşfe gönderir.
+- **Araştırma:** C_VEHICLES eklendi; B_PROPELLANT (sentetik yakıt tarifi) ve C_FLIGHT araştırılabilir. C_LAUNCH ve C_ORBIT F7'ye kilitli.
+
+### Eklendi (arayüz)
+- **Araştırma paneli:** sabit başlık ve gezinme, kompakt öncelik seçimi, sayımlar, durum filtresi, önkoşul işaretleri.
+- **Araçlar modülü:** Tasarım, Üretim ve Filo sekmeleri; 2.5D araç önizlemesi; kilit nedenleri; ad zarı; JSON dışa ve içe aktarma.
+- **Harita:** yakında 2.5D araç modeli, uzakta ikon ve "×N"; seçim kartında görev ve üç rezerv.
+- **Ana gezegen kenar oku.**
+
+### Uyumluluk
+- Kayıt v10, şema 10, protokol 10.
+- v9 → v10 geçişi (site'ler ve damarlar; tek ton taşınmaz) gerçek v9 fikstürüyle testli. v1–v8 zinciri korunur.
+- F6.0 alanları isteğe bağlı; ek sürüm artışı yok.
+
 ## [Yayınlanmamış] — F5.0 (geliştirme dalında; dağıtılmadı)
 
 ### Düzeltildi

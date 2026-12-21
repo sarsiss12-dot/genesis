@@ -24,6 +24,10 @@ const SC = {
   // F4.0-10: the species500k close view plus 10,000 buildings added to the player's home sectors
   // (same mix in every build; older builds draw them but have no production network).
   stress10k: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 1100 }, t1: 300, t2: 1500, buildings: 10000 },
+  // F6.0-07: the species500k close view plus 200 player land vehicles patrolling between neighbouring own land sectors.
+  // Candidate-only scale scenario: builds before F6.0 have no vehicles to compare with. The injected vehicles start
+  // with full tanks (1000 kWh, the template's small battery); docks recharge them from the real colony grid.
+  vehicles200: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 1100 }, t1: 300, t2: 1500, vehicles: 200 },
 }[scName];
 
 /** Start a species game through the pregame (menu → Yeni Oyun → seed/population → Başlat) and look at the surface closely. */
@@ -88,12 +92,36 @@ for (let rep = 0; rep < reps; rep++) {
           sec.buildings[t] = (sec.buildings[t] ?? 0) + 1;
         }
       }, SC.buildings);
+    if (SC.vehicles)
+      await page.evaluate((count) => {
+        const g = window.__genesis.game;
+        const s = g.state;
+        const b = s.bodies.find((x) => x.id === s.homeBodyId);
+        const n = b.sectors.length;
+        // Patrol pairs of neighbouring own land sectors (land vehicles cannot cross the sea: sim classPass).
+        const land = (i) => b.sectors[i].elevationM >= b.seaLevelM;
+        const own = b.sectors.map((x, i) => (x.owner === g.player && land(i) && land((i + 1) % n) && b.sectors[(i + 1) % n].owner === g.player ? i : -1)).filter((i) => i >= 0);
+        // A storage depot on that land is the vehicles' dock (the range check needs a reachable dock to return to).
+        if (own.length) b.sectors[own[0]].buildings.storage = (b.sectors[own[0]].buildings.storage ?? 0) + 1;
+        const st = s.states.find((x) => x.id === g.player);
+        st.vehicles ??= { style: 'mechanical', blueprints: [], groups: [], nextId: 1 };
+        const parts = { hull: 'm_frame', drive: 'm_wheels', power: 'm_cells', tank: 'm_tank_s', sensor: 'm_camera' };
+        const bp = { id: st.vehicles.nextId++, rev: 1, name: 'Yük testi', cls: 'land', role: 'scout', style: 'mechanical', parts, seed: 12345, catalog: 1, tick: s.tick };
+        st.vehicles.blueprints.push(bp);
+        const speed = (60 * 20) / 60 / (2 * Math.PI * b.radiusKm);
+        for (let k = 0; k < count; k++) {
+          const a = own[k % own.length];
+          const z = (a + 1) % n;
+          s.units.push({ id: s.nextId++, owner: g.player, kind: 'vehicle', bodyId: b.id, layer: 'surface', angle: (a + 0.5) / n, altitudeKm: 0, speed, orbitPeriodS: 0, targetAngle: null, status: 'idle', stallReason: null, explore: false, surveyEnd: -1,
+            vehicle: { bp: bp.id, rev: 1, look: { cls: 'land', style: 'mechanical', parts: { ...parts }, seed: 12345 + k }, fuel: 1000, power: 20, life: 0, condition: 1000, task: { kind: 'patrol', a, b: z, leg: 0 }, km: 0 } });
+        }
+      }, SC.vehicles);
     await page.waitForFunction(() => window.__genesis?.game, null, { timeout: 60000 });
     await page.evaluate(() => { window.__frames = 0; window.__ft = []; let last = performance.now(); const f = (t) => { window.__frames++; window.__ft.push(t - last); last = t; requestAnimationFrame(f); }; requestAnimationFrame(f); });
     await page.waitForFunction((t) => window.__genesis.game.state.tick >= t, SC.t1, { timeout: 300000, polling: 50 });
     const a = await page.evaluate(() => { const g = window.__genesis.game; window.__frames = 0; window.__ft = []; g.perf.reset(); const art = g.art?.stats; return { tick: g.state.tick, impacts: g.state.impacts.length, t: performance.now(), genMs: art ? art.genMs : 0, genPx: art ? art.generatedPx : 0 }; });
     await page.waitForFunction((t) => window.__genesis.game.state.tick >= t, SC.t2, { timeout: 600000, polling: 50 });
-    const z = await page.evaluate(([T1, T2]) => { const g = window.__genesis.game; const ft = window.__ft.slice(1).sort((x, y) => x - y); const art = g.art?.stats; return { win: g.state.impacts.filter((i) => i.tick >= T1 && i.tick < T2).length, tick: g.state.tick, impacts: g.state.impacts.length, t: performance.now(), frames: window.__frames, p50: ft[Math.floor(ft.length * 0.5)], p95: ft[Math.floor(ft.length * 0.95)], max: ft[ft.length - 1], render: g.perf.report().renderMs, genMs: art ? art.genMs : 0, genPx: art ? art.generatedPx : 0, quality: g.art?.quality, dropped: g.clock.droppedTicks, tickMs: g.perf.report().tickMs, pop: g.state.bodies.reduce((p, b) => p + b.sectors.reduce((q, x) => q + (x.owner === g.player ? x.population : 0), 0), 0), bio: g.lastRenderStats ? { flora: g.lastRenderStats.flora, creatures: g.lastRenderStats.creatures, weather: g.lastRenderStats.weather ?? null, buildingGroups: g.lastRenderStats.buildingGroups, archForms: g.lastRenderStats.archForms ?? null } : null }; }, [SC.t1, SC.t2]);
+    const z = await page.evaluate(([T1, T2]) => { const g = window.__genesis.game; const ft = window.__ft.slice(1).sort((x, y) => x - y); const art = g.art?.stats; return { win: g.state.impacts.filter((i) => i.tick >= T1 && i.tick < T2).length, tick: g.state.tick, impacts: g.state.impacts.length, t: performance.now(), frames: window.__frames, p50: ft[Math.floor(ft.length * 0.5)], p95: ft[Math.floor(ft.length * 0.95)], max: ft[ft.length - 1], render: g.perf.report().renderMs, genMs: art ? art.genMs : 0, genPx: art ? art.generatedPx : 0, quality: g.art?.quality, dropped: g.clock.droppedTicks, tickMs: g.perf.report().tickMs, pop: g.state.bodies.reduce((p, b) => p + b.sectors.reduce((q, x) => q + (x.owner === g.player ? x.population : 0), 0), 0), bio: g.lastRenderStats ? { flora: g.lastRenderStats.flora, creatures: g.lastRenderStats.creatures, weather: g.lastRenderStats.weather ?? null, buildingGroups: g.lastRenderStats.buildingGroups, archForms: g.lastRenderStats.archForms ?? null, vehicleModels: g.lastRenderStats.vehicleModels ?? null, vehicles: g.state.units.filter((u) => u.kind === 'vehicle').length, vehKm: g.state.units.reduce((k, u) => k + (u.vehicle?.km ?? 0), 0) } : null }; }, [SC.t1, SC.t2]);
     const secs = (z.t - a.t) / 1000;
     const r = { build: b.label, rep, ticks: [a.tick, z.tick], impactsInWindow: z.impacts - a.impacts, impactsT1T2: z.win, secs: +secs.toFixed(2), fps: +(z.frames / secs).toFixed(1), frameP50: +z.p50.toFixed(1), frameP95: +z.p95.toFixed(1), frameMax: +z.max.toFixed(0), renderMean: +z.render.mean.toFixed(2), renderP95: +z.render.p95.toFixed(2), genMsWindow: +(z.genMs - a.genMs).toFixed(0), genMpxWindow: +((z.genPx - a.genPx) / 1e6).toFixed(2), quality: z.quality, dropped: z.dropped, tickMean: +z.tickMs.mean.toFixed(3), tickP95: +(z.tickMs.p95 ?? 0).toFixed(3), pop: z.pop, bio: z.bio };
     console.log(JSON.stringify(r));

@@ -1,0 +1,104 @@
+[
+  {
+    "build": "f60",
+    "rep": 0,
+    "ticks": [
+      338,
+      1537
+    ],
+    "impactsInWindow": 1,
+    "impactsT1T2": 1,
+    "secs": 11.95,
+    "fps": 7.7,
+    "frameP50": 133.2,
+    "frameP95": 166.6,
+    "frameMax": 267,
+    "renderMean": 10.1,
+    "renderP95": 18.9,
+    "genMsWindow": 487,
+    "genMpxWindow": 0.26,
+    "quality": "high",
+    "dropped": 0,
+    "tickMean": 0.297,
+    "tickP95": 0.3,
+    "pop": 501650,
+    "bio": {
+      "flora": 17,
+      "creatures": 6,
+      "weather": 1,
+      "buildingGroups": 50,
+      "archForms": 50,
+      "vehicleModels": 4,
+      "vehicles": 200,
+      "vehKm": 554075
+    }
+  },
+  {
+    "build": "f60",
+    "rep": 1,
+    "ticks": [
+      317,
+      1518
+    ],
+    "impactsInWindow": 1,
+    "impactsT1T2": 1,
+    "secs": 12.01,
+    "fps": 8.3,
+    "frameP50": 116.7,
+    "frameP95": 166.6,
+    "frameMax": 183,
+    "renderMean": 9.16,
+    "renderP95": 15.2,
+    "genMsWindow": 498,
+    "genMpxWindow": 0.26,
+    "quality": "high",
+    "dropped": 0,
+    "tickMean": 0.264,
+    "tickP95": 0.3,
+    "pop": 501650,
+    "bio": {
+      "flora": 15,
+      "creatures": 6,
+      "weather": 1,
+      "buildingGroups": 50,
+      "archForms": 50,
+      "vehicleModels": 4,
+      "vehicles": 200,
+      "vehKm": 554075
+    }
+  },
+  {
+    "build": "f60",
+    "rep": 2,
+    "ticks": [
+      332,
+      1532
+    ],
+    "impactsInWindow": 1,
+    "impactsT1T2": 1,
+    "secs": 11.97,
+    "fps": 7.4,
+    "frameP50": 133.3,
+    "frameP95": 166.7,
+    "frameMax": 200,
+    "renderMean": 10.72,
+    "renderP95": 17.1,
+    "genMsWindow": 466,
+    "genMpxWindow": 0,
+    "quality": "high",
+    "dropped": 0,
+    "tickMean": 0.29,
+    "tickP95": 0.3,
+    "pop": 501650,
+    "bio": {
+      "flora": 17,
+      "creatures": 6,
+      "weather": 1,
+      "buildingGroups": 50,
+      "archForms": 50,
+      "vehicleModels": 4,
+      "vehicles": 200,
+      "vehKm": 554075
+    }
+  }
+]

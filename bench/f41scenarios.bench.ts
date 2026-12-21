@@ -32,7 +32,8 @@ const SPECIES: [string, SpeciesDesign][] = [
   ['bor-amonyak amfibik etçil', COAST],
   ['hibrit-formamid yeraltı kemotrof', sp({ name: 'Derin', biochem: 'carbonSilicon', solvent: 'formamide', habitat: 'subterranean', metabolism: 'chemotroph', diet: null })],
 ];
-const world = (d: SpeciesDesign, pop: number, seed = 'f40-s') => Session.fromConfig({ ...DEFAULT_CONFIG, seed, species: d, demoAssets: false, homeworld: 'fitted', startPopulation: pop });
+const world = (d: SpeciesDesign, pop: number, seed = 'f40-s', vehicleStyle?: 'mechanical' | 'biological') =>
+  Session.fromConfig({ ...DEFAULT_CONFIG, seed, species: d, demoAssets: false, homeworld: 'fitted', startPopulation: pop, ...(vehicleStyle ? { vehicleStyle } : {}) });
 const popOf = (s: GameState, st: PoliticalState) => s.bodies.reduce((a, b) => a + b.sectors.reduce((c, x) => c + (x.owner === st.id ? x.population : 0), 0), 0);
 const blds = (s: GameState, st: PoliticalState) => {
   const out: Partial<Record<BuildingType, number>> = {};
@@ -42,8 +43,8 @@ const blds = (s: GameState, st: PoliticalState) => {
 const products = (st: PoliticalState) => st.life!.colonies.reduce((a, c) => a + PRODUCTS.reduce((q, m) => q + (c.stock[m] ?? 0), 0), 0);
 
 /** player: no controller, but the suggested research is started every hour and no laboratory is ever built (F5.1-05). */
-function runCase(d: SpeciesDesign, popN: number, days: number, ai: boolean, seed?: string, player = false) {
-  const s = world(d, popN, seed);
+function runCase(d: SpeciesDesign, popN: number, days: number, ai: boolean, seed?: string, player = false, vehicleStyle?: 'mechanical' | 'biological') {
+  const s = world(d, popN, seed, vehicleStyle);
   const st = s.state.states[0]!;
   if (ai) s.submit({ issuer: 'host', cmd: { type: 'setController', stateId: st.id, controller: 'ai' } });
   const learnedAt: Record<string, number> = {};
@@ -121,6 +122,14 @@ function runCase(d: SpeciesDesign, popN: number, days: number, ai: boolean, seed
     // F5.0: research and sky (the state is AI-controlled in M1).
     research: st.research ? { focus: st.research.focus, done: st.research.done.length, granted: st.research.granted.length, researched: researchedCount(st.research), start: st.research.done.length - (startDone ?? 0), produced: { ...st.research.produced }, projects: st.research.projects.map((x) => x.tech), learned: order, learnedAt, observationH: st.research.granted.includes('C_OBSERVATION') ? 0 : (learnedAt.C_OBSERVATION ?? null), firstObservatoryH } : null,
     labs: { biolab: b1.biolab ?? 0, techlab: b1.techlab ?? 0, observatory: b1.observatory ?? 0 },
+    // F6.0: the state's vehicles (designs, vehicles, km driven, explored sectors).
+    vehicles: {
+      style: st.vehicles?.style ?? null,
+      designs: st.vehicles?.blueprints.length ?? 0,
+      count: s.state.units.filter((u) => u.kind === 'vehicle' && u.owner === st.id).length,
+      km: s.state.units.filter((u) => u.kind === 'vehicle' && u.owner === st.id).reduce((a, u) => a + (u.vehicle?.km ?? 0), 0),
+      techH: learnedAt.C_VEHICLES ?? null,
+    },
     sky: st.sky ? Object.values(st.sky).filter((e) => e.level >= 2).length : null,
     ms: Math.round(ms),
   };
@@ -194,9 +203,19 @@ it('F4.1/HUD.1-05 scenarios', () => {
       for (const p of [3000, 50000, 500000])
         for (const mode of ['noLabs', 'ai'] as const) {
           const r = runCase(d, p, 30, mode === 'ai', undefined, mode === 'noLabs');
-          M6.push({ species: name, popStart: p, mode, research: r.research, labs: r.labs, pop: r.pop, foodNet: r.foodNet, gross: r.gross, ms: r.ms });
+          M6.push({ species: name, popStart: p, mode, research: r.research, labs: r.labs, vehicles: r.vehicles, pop: r.pop, foodNet: r.foodNet, gross: r.gross, ms: r.ms });
         }
     res.M6 = M6;
+  }
+  if (!only || only === 'M7') {
+    // F6.0-06: bio-organic vehicle production of the AI (aquatic and amphibious species), 3k/50k, 30 days.
+    const M7: Record<string, unknown>[] = [];
+    for (const [name, d] of [SPECIES[1]!, SPECIES[2]!])
+      for (const p of [3000, 50000]) {
+        const r = runCase(d, p, 30, true, undefined, false, 'biological');
+        M7.push({ species: name, popStart: p, mode: 'ai', vehicles: r.vehicles, research: { researched: r.research?.researched ?? null }, gross: r.gross, foodNet: r.foodNet, ms: r.ms });
+      }
+    res.M7 = M7;
   }
   if (!only || only === 'M2') {
     const M2: Record<string, unknown>[] = [];
