@@ -2,6 +2,35 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — F4.0 (geliştirme dalında; dağıtılmadı)
+
+### Düzeltildi
+- **Yaşam saati (F4.0-01):** Tick 0'da saatlik/günlük işlem çalışmıyor; her saat ve gün gerçekten geçtikten sonra bir kez işleniyor. Yarıda kayıt, hız ve duraklatma testli.
+- **KI-0026:** YZ yalnızca denetçisi YZ olan devlet için komut üretiyor; devralma ve geri devir yalnız host komutuyla.
+- **KI-0030:** "Rastgele uyumlu" ana gezegen yaşanabilir (≥ %50); uyumsuz dünya yalnız "Zorlu" seçimiyle.
+- **KI-0029:** 3.000 kişilik bor-amonyak sucul koloni YZ yönetiminde 100+ gün sürdürülebilir.
+
+### Eklendi (oynanış)
+- **F4.0-02 Yerel defter:** Malzemeler devlet + gövde kolonisinde; rezerv ayrı ve atomik; depo kapasitesi ve görünür taşma; gövdeler arası ışınlanma yok. v6 global stok toplam korunarak dağıtılıyor.
+- **F4.0-03 Kaynaklar:** Yeni metaller (bakır, alüminyum, titanyum…), nadirler kilitli. Tohumlu yüzey/yeraltı yatakları, garanti başlangıç yatağı, kâşifle yatak analizi, tahmin/sis, zamana-işçiye-güce-depoya bağlı madenler, tükenme ayarı (sonlu/uzun/sonsuz).
+- **F4.0-04 Tarifler:** Çelik, tel, hafif alaşım, bileşen; ikame girdi, hedef stok, girdi tabanı, durma nedenleri; yıkımda net kayıplı geri kazanım.
+- **F4.0-05 Enerji:** Güneş, jeotermal, batarya, dağıtım direği; 0/360 sarmalı şebeke, öncelikli adil kısıntı, batarya; temel yaşam enerjisiz çalışıyor.
+- **F4.0-06 İnşa:** İnşa/kazı/yıkım iş emri (önizleme, rezerv, süre, ekip, kuyruk, duraklat/iptal/başa al, hasar); gövde boyutu ve eğime göre sektör kapasitesi.
+- **F4.0-07 Bölgeler:** Açı aralığı bölgeleri (sarma, katman, tür, elle/öneri/otomatik, bütçe), toplu yıkım önizlemesi ve kritik onayı.
+- **F4.0-08 Mimari:** Dört mimari dil; oyun öncesi seçimi; YZ farklı dil; işleve göre prosedürel biçim, inşaat/hasar/kesinti görseli, üç düzeyli LOD.
+- **F4.0-09 Arayüz ve YZ:** Ekonomi paneli (Kaynak/İnşa/Kuyruk/Enerji/Bölge), üst satırda yerel stok, sektör ayrıntısında analiz ve katalog; YZ aynı komutlarla ekonomi kuruyor (strateji: büyüme/koruma/teknik üretim).
+- **F4.0-10:** Kayıt v7 / şema 7 / protokol 7; yabancı ekonomi projeksiyonda gizli; host komut doğrulaması testi (bilinmeyen kimlik, taşma, yabancı gövde/sektör, geçersiz katman); ekonomi ve senaryo benchmark'ları; A/B'ye 10.000 binalı stres senaryosu.
+
+### Değişti
+- Yakın zoom mimarisi sınırlı sprite önbelleğiyle çiziliyor; şebekesiz sektörler saatte bir hesaplanıyor (10k bina stresinde FPS F3.0 düzeyinde).
+- YZ ve inşa önizlemesi çiftliği marjinal verime göre yerleştiriyor.
+- Koloni kaybı olayı kaybedilen malzemeyi de kaydediyor; HUD ipucunda bütün kolonilerin toplamı ("nakliye henüz yok").
+- Pregame metni: YZ aynı komutlarla ekonomi kuruyor.
+- Şema 7, kayıt v7, protokol 7.
+
+### Bilinen
+- 500k karasal etçil başlangıcında mera tükeniyor (F3.0'dan kalma, KI-0036).
+
 ## [Yayınlanmamış] — F3.0 (geliştirme dalında; dağıtılmadı)
 
 ### Eklendi (oynanış)

@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-20T23:01:49.452Z",
+  "when": "2026-12-21T06:55:55.752Z",
   "chromium": "158.0.8127.88",
   "results": [
     {
@@ -15,12 +15,12 @@
     {
       "name": "desktop: pause stops ticks",
       "ok": true,
-      "detail": "6 -> 6"
+      "detail": "7 -> 7"
     },
     {
       "name": "desktop: 10x speed advances ~100 ticks/s",
       "ok": true,
-      "detail": "102 ticks in ~1 s"
+      "detail": "100 ticks in ~1 s"
     },
     {
       "name": "desktop: wheel zooms in",
@@ -45,7 +45,7 @@
     {
       "name": "desktop: UI save/load restores the saved tick and craters",
       "ok": true,
-      "detail": "{\"savedTick\":147,\"tick\":147,\"craters\":1}"
+      "detail": "{\"savedTick\":154,\"tick\":154,\"craters\":1}"
     },
     {
       "name": "desktop: service worker registered",
@@ -75,7 +75,7 @@
     {
       "name": "mobile: near-zone drag rotates around the locked planet (centre fixed, lock kept)",
       "ok": true,
-      "detail": "{\"n0\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.015271718221412824,\"follow\":6},\"n1\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.6370883847058387,\"follow\":6}}"
+      "detail": "{\"n0\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.01890636638869146,\"follow\":6},\"n1\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.6421803827985324,\"follow\":6}}"
     },
     {
       "name": "mobile: far-zone drag unlocks and pans the view",
@@ -220,22 +220,22 @@
     {
       "name": "art (desktop): planet disk is textured, not flat wedges",
       "ok": true,
-      "detail": "184 distinct colours in 400 samples"
+      "detail": "181 distinct colours in 400 samples"
     },
     {
       "name": "art (desktop): textures cached and generation queue drains",
       "ok": true,
-      "detail": "{\"textures\":31,\"pixels\":1623040,\"queued\":0,\"generatedPx\":1623040,\"genMs\":666.6000000028871,\"syncGenerations\":10,\"patches\":0,\"patchedPx\":0,\"sprites\":1,\"spriteRedraws\":52}"
+      "detail": "{\"textures\":32,\"pixels\":1885184,\"queued\":0,\"generatedPx\":1885184,\"genMs\":1175.0999999968335,\"syncGenerations\":10,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":52}"
     },
     {
       "name": "art (desktop): no texture generation per frame when nothing changes",
       "ok": true,
-      "detail": "1623040 -> 1623040"
+      "detail": "1885184 -> 1885184"
     },
     {
       "name": "art (desktop): lighting sprite is not redrawn per frame",
       "ok": true,
-      "detail": "0 redraws in 92 frames"
+      "detail": "0 redraws in 51 frames"
     },
     {
       "name": "art (desktop): quality setting switches and persists",
@@ -285,22 +285,22 @@
     {
       "name": "art (mobile): planet disk is textured, not flat wedges",
       "ok": true,
-      "detail": "182 distinct colours in 400 samples"
+      "detail": "189 distinct colours in 400 samples"
     },
     {
       "name": "art (mobile): textures cached and generation queue drains",
       "ok": true,
-      "detail": "{\"textures\":26,\"pixels\":1872896,\"queued\":0,\"generatedPx\":1872896,\"genMs\":851.4999999981374,\"syncGenerations\":9,\"patches\":0,\"patchedPx\":0,\"sprites\":1,\"spriteRedraws\":54}"
+      "detail": "{\"textures\":26,\"pixels\":1875968,\"queued\":0,\"generatedPx\":1875968,\"genMs\":1061.6999999955297,\"syncGenerations\":8,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":54}"
     },
     {
       "name": "art (mobile): no texture generation per frame when nothing changes",
       "ok": true,
-      "detail": "1872896 -> 1872896"
+      "detail": "1875968 -> 1875968"
     },
     {
       "name": "art (mobile): lighting sprite is not redrawn per frame",
       "ok": true,
-      "detail": "0 redraws in 74 frames"
+      "detail": "0 redraws in 54 frames"
     },
     {
       "name": "art (mobile): quality setting switches and persists",
@@ -350,12 +350,12 @@
     {
       "name": "camera: ⌂ flies smoothly to the home planet and then follows it",
       "ok": true,
-      "detail": "{\"frames\":40,\"ms\":676.3999999999069,\"monotonic\":true,\"first\":0.8000244274200068,\"last\":21.6,\"centre\":{\"dx\":0,\"dy\":0},\"follow\":true}"
+      "detail": "{\"frames\":40,\"ms\":679.9000000003725,\"monotonic\":true,\"first\":0.8000126161345575,\"last\":21.6,\"centre\":{\"dx\":0,\"dy\":0},\"follow\":true}"
     },
     {
       "name": "camera: dragging during a flight cancels it without snapping",
       "ok": true,
-      "detail": "{\"flight\":false,\"z0\":18.03282088193843,\"z1\":18.03282088193843}"
+      "detail": "{\"flight\":false,\"z0\":16.13354654719403,\"z1\":16.13354654719403}"
     },
     {
       "name": "camera: reduced motion cuts instantly",
@@ -365,7 +365,7 @@
     {
       "name": "auto quality: slow frames switch high -> low once, with a notice",
       "ok": true,
-      "detail": "{\"quality\":\"low\",\"auto\":true,\"toast\":\"Akıcılık için grafik kalitesi düşürüldü (ortalama kare 63 ms). Ayarlar ⚙'dan değiştirilebilir.\",\"hidden\":false}"
+      "detail": "{\"quality\":\"low\",\"auto\":true,\"toast\":\"Akıcılık için grafik kalitesi düşürüldü (ortalama kare 66 ms). Ayarlar ⚙'dan değiştirilebilir.\",\"hidden\":false}"
     },
     {
       "name": "auto quality: a hand-picked \"high\" is never overridden",
@@ -390,12 +390,12 @@
     {
       "name": "pregame (mobile): the name dice sets a new name without focusing the field (no keyboard)",
       "ok": true,
-      "detail": "{\"name0\":\"Öncüler\",\"name\":\"Dykryber\",\"field\":\"Dykryber\",\"focused\":\"BUTTON\"}"
+      "detail": "{\"name0\":\"Öncüler\",\"name\":\"Mekryk\",\"field\":\"Mekryk\",\"focused\":\"BUTTON\"}"
     },
     {
       "name": "pregame (mobile): life cycle selectable (name kept); summary shows 1–3 strengths and 1–3 weaknesses from real values",
       "ok": true,
-      "detail": "{\"lifecycle\":\"fast\",\"name\":\"Dykryber\",\"plus\":[\"hızlı üreme %100\",\"hızlı yenilenen doğa %30\",\"hızlı nüfus artışı %15\"],\"minus\":[\"kolay çölleşen toprak %40\",\"kıtlık sert vurur %15\",\"denizden hasat yok\"]}"
+      "detail": "{\"lifecycle\":\"fast\",\"name\":\"Mekryk\",\"plus\":[\"hızlı üreme %100\",\"hızlı yenilenen doğa %30\",\"hızlı nüfus artışı %15\"],\"minus\":[\"kolay çölleşen toprak %40\",\"kıtlık sert vurur %15\",\"denizden hasat yok\"]}"
     },
     {
       "name": "pregame (mobile): silicon disables water and switches the solvent with an explanation",
@@ -405,7 +405,7 @@
     {
       "name": "pregame (mobile): summary explains the spin direction",
       "ok": true,
-      "detail": "Dönüş: saat yönünde (24.0 sa). Gündüz/gece, sektörler, binal"
+      "detail": "Dönüş: saat yönünün tersine (24.0 sa). Gündüz/gece, sektörle"
     },
     {
       "name": "pregame (mobile): over-budget design is explained and cannot start; conflicting trait disabled",
@@ -425,7 +425,12 @@
     {
       "name": "pregame (mobile): a hostile random homeworld is explained and needs a second confirmation",
       "ok": true,
-      "detail": "blocking lines 3"
+      "detail": "blocking lines 0"
+    },
+    {
+      "name": "pregame (mobile): chosen architecture and depletion start the game; AI species use a different architecture",
+      "ok": true,
+      "detail": "{\"styles\":[\"lattice\",\"strata\"],\"depletion\":\"long\"}"
     },
     {
       "name": "pregame (mobile): \"Başlat\" starts exactly the previewed world (seed, climate, spin, species)",
@@ -435,7 +440,7 @@
     {
       "name": "life (mobile): HUD life line + toggle; panel opens inside the view, over no HUD button (≤ 60% width), real numbers for population/work/food/health/welfare/ecology, touch targets ≥ 40 px",
       "ok": true,
-      "detail": "{\"visible\":true,\"inside\":true,\"overHud\":0,\"share\":0.47,\"minBtn\":40,\"pop\":\"Home: 50.145 kişi · konut 50.145/63.000\",\"work\":\"İşgücü 26.075 · bağımlı 24.070 · boşta 10.116 · verim %96\",\"food\":\"Besin 98k/130k · net +202/sa · artıyor\",\"health\":\"Sağlık %100 (tavan %98)\",\"welfare\":\"İşleyiş/refah %79 → %78 — konut yeterli +100, hizmetler işliyor +80\",\"eco\":\"Ekoloji (10 sektör): bitki örtüsü %87 · fauna %89 · toprak %100 (hasat modu: sektör ayrıntısından)\",\"line\":\"Besin 98k/130k (+202/sa) · Metan 113k/151k (+342/sa) · Sağlık %100 · Refah %79\"}"
+      "detail": "{\"visible\":true,\"inside\":true,\"overHud\":0,\"share\":0.47,\"minBtn\":40,\"pop\":\"Home: 50.000 kişi · konut 50.000/63.000\",\"work\":\"İşgücü 26.000 · bağımlı 24.000 · boşta 9.953 · verim %96\",\"food\":\"Besin 98k/130k · net +203/sa · artıyor\",\"health\":\"Sağlık %100 (tavan %98)\",\"welfare\":\"İşleyiş/refah %78 → %98 — besin güvencesi +100, yaşam sıvısı güvencesi +100, konut yeterli +100, hizmetler işliyor +80\",\"eco\":\"Ekoloji (10 sektör): bitki örtüsü %93 · fauna %89 · toprak %100 (hasat modu: sektör ayrıntısından)\",\"line\":\"Besin 98k/130k (+203/sa) · Metan 113k/150k (+347/sa) · Sağlık %100 · Refah %78\"}"
     },
     {
       "name": "life (mobile): panel controls go through commands (manual mode, +50‰ food share, back to auto, crisis policy allow/prevent)",
@@ -445,12 +450,32 @@
     {
       "name": "life (mobile): panel closes; own sector details show biome/soil, weather and harvest mode; \"Koruma\" applies through a command",
       "ok": true,
-      "detail": "{\"sector\":0,\"picked\":0,\"ecology\":\"Biyom: Örtülü düzlük · toprak %100 · verimli örtü ‰598/680 · fauna ‰227/272\",\"weather\":\"Hava: açık · -187 °C · ışık %100\",\"harvest\":\"Yabani hasat: Sürdürülebilir (restorasyon iş gücü ister)\",\"protect\":true}"
+      "detail": "{\"sector\":0,\"picked\":0,\"ecology\":\"Biyom: Örtülü düzlük · toprak %100 · verimli örtü ‰669/680 · fauna ‰227/272\",\"weather\":\"Hava: açık · -187 °C · ışık %100\",\"harvest\":\"Yabani hasat: Sürdürülebilir (restorasyon iş gücü ister)\",\"protect\":true}"
     },
     {
       "name": "life (mobile): close-zoom weather/ecology visuals never change the simulation state; low quality draws no more weather marks than high (surface in view)",
       "ok": true,
       "detail": "{\"same\":true,\"r\":1400,\"hi\":{\"weather\":7,\"flora\":14,\"fauna\":1,\"creatures\":9,\"degraded\":0},\"lo\":{\"weather\":1,\"flora\":14}}"
+    },
+    {
+      "name": "economy (mobile): HUD shows the home colony's local stock; panel opens inside the view over no HUD button, no horizontal scroll, buttons ≥ 40 px; stock table (stock/reserved/±h/time left) and the tutorial hint",
+      "ok": true,
+      "detail": "{\"visible\":true,\"inside\":true,\"overHud\":0,\"hScroll\":0,\"minBtn\":40,\"text\":\"Ekonomi✕KaynakİnşaKuyrukEnerjiBölgeHome yerel deposu: 3310/10k t (rezerve 0) · üretim personeli %100İpucu: maden → rafin\",\"rows\":11,\"hud\":\"Aster · Gün 1 00:16 · Tick 16 · Nüfus 50.000 · Home yerel: Demir 800 · Çelik 150 · Tel 60 \"}"
+    },
+    {
+      "name": "economy (mobile): build catalogue preview (cost, work, time, slots) and \"Siparişi ver\" places a work order with reserved materials",
+      "ok": true,
+      "detail": "{\"pv\":\"Çiftlik · s0 yüzey · etki: besin ≈ +56/sa (tam kadro)Maliyet: 45 silikat (taş) · iş 4000 kişi-sa · süre ~21 sa · alan 16/125Siparişi ver\",\"before\":0,\"after\":1}"
+    },
+    {
+      "name": "economy (mobile): queue pause and cancel go through commands",
+      "ok": true,
+      "detail": "{\"id\":29,\"paused\":true,\"cancelled\":true}"
+    },
+    {
+      "name": "economy (mobile): grid summary (generation/demand/priority), zone add + full automation, bulk demolition preview; still inside the view",
+      "ok": true,
+      "detail": "{\"grid\":\"Şebeke 1: düğüm s0 · üretim 116 kW · talep 130 kW · karşılanan 116 kWKısıntı: Atölye %82Güç önceliği (kısıntıda önce üst\",\"zones\":[{\"id\":30,\"auto\":\"full\"}],\"demo\":\"1 yapı: Çiftlik s0×1 · hurda 22 silikat (taş)\"}"
     },
     {
       "name": "pregame (mobile): no page errors",
@@ -475,12 +500,12 @@
     {
       "name": "pregame (small-phone): the name dice sets a new name without focusing the field (no keyboard)",
       "ok": true,
-      "detail": "{\"name0\":\"Öncüler\",\"name\":\"Diorys\",\"field\":\"Diorys\",\"focused\":\"BUTTON\"}"
+      "detail": "{\"name0\":\"Öncüler\",\"name\":\"Daeo\",\"field\":\"Daeo\",\"focused\":\"BUTTON\"}"
     },
     {
       "name": "pregame (small-phone): life cycle selectable (name kept); summary shows 1–3 strengths and 1–3 weaknesses from real values",
       "ok": true,
-      "detail": "{\"lifecycle\":\"fast\",\"name\":\"Diorys\",\"plus\":[\"hızlı üreme %100\",\"hızlı yenilenen doğa %30\",\"hızlı nüfus artışı %15\"],\"minus\":[\"kolay çölleşen toprak %40\",\"kıtlık sert vurur %15\",\"denizden hasat yok\"]}"
+      "detail": "{\"lifecycle\":\"fast\",\"name\":\"Daeo\",\"plus\":[\"hızlı üreme %100\",\"hızlı yenilenen doğa %30\",\"hızlı nüfus artışı %15\"],\"minus\":[\"kolay çölleşen toprak %40\",\"kıtlık sert vurur %15\",\"denizden hasat yok\"]}"
     },
     {
       "name": "pregame (small-phone): silicon disables water and switches the solvent with an explanation",
@@ -510,7 +535,12 @@
     {
       "name": "pregame (small-phone): a hostile random homeworld is explained and needs a second confirmation",
       "ok": true,
-      "detail": "blocking lines 3"
+      "detail": "blocking lines 0"
+    },
+    {
+      "name": "pregame (small-phone): chosen architecture and depletion start the game; AI species use a different architecture",
+      "ok": true,
+      "detail": "{\"styles\":[\"lattice\",\"strata\"],\"depletion\":\"long\"}"
     },
     {
       "name": "pregame (small-phone): \"Başlat\" starts exactly the previewed world (seed, climate, spin, species)",
@@ -520,7 +550,7 @@
     {
       "name": "life (small-phone): HUD life line + toggle; panel opens inside the view, over no HUD button (≤ 60% width), real numbers for population/work/food/health/welfare/ecology, touch targets ≥ 40 px",
       "ok": true,
-      "detail": "{\"visible\":true,\"inside\":true,\"overHud\":0,\"share\":0.56,\"minBtn\":40,\"pop\":\"Home: 50.145 kişi · konut 50.145/63.000\",\"work\":\"İşgücü 26.075 · bağımlı 24.070 · boşta 10.116 · verim %96\",\"food\":\"Besin 98k/130k · net +202/sa · artıyor\",\"health\":\"Sağlık %100 (tavan %98)\",\"welfare\":\"İşleyiş/refah %79 → %78 — konut yeterli +100, hizmetler işliyor +80\",\"eco\":\"Ekoloji (10 sektör): bitki örtüsü %87 · fauna %89 · toprak %100 (hasat modu: sektör ayrıntısından)\",\"line\":\"Besin 98k/130k (+202/sa) · Metan 113k/151k (+342/sa) · Sağlık %100 · Refah %79\"}"
+      "detail": "{\"visible\":true,\"inside\":true,\"overHud\":0,\"share\":0.56,\"minBtn\":40,\"pop\":\"Home: 50.000 kişi · konut 50.000/63.000\",\"work\":\"İşgücü 26.000 · bağımlı 24.000 · boşta 9.953 · verim %96\",\"food\":\"Besin 98k/130k · net +203/sa · artıyor\",\"health\":\"Sağlık %100 (tavan %98)\",\"welfare\":\"İşleyiş/refah %78 → %98 — besin güvencesi +100, yaşam sıvısı güvencesi +100, konut yeterli +100, hizmetler işliyor +80\",\"eco\":\"Ekoloji (10 sektör): bitki örtüsü %93 · fauna %89 · toprak %100 (hasat modu: sektör ayrıntısından)\",\"line\":\"Besin 98k/130k (+203/sa) · Metan 113k/150k (+347/sa) · Sağlık %100 · Refah %78\"}"
     },
     {
       "name": "life (small-phone): panel controls go through commands (manual mode, +50‰ food share, back to auto, crisis policy allow/prevent)",
@@ -530,12 +560,32 @@
     {
       "name": "life (small-phone): panel closes; own sector details show biome/soil, weather and harvest mode; \"Koruma\" applies through a command",
       "ok": true,
-      "detail": "{\"sector\":0,\"picked\":0,\"ecology\":\"Biyom: Örtülü düzlük · toprak %100 · verimli örtü ‰598/680 · fauna ‰227/272\",\"weather\":\"Hava: açık · -187 °C · ışık %100\",\"harvest\":\"Yabani hasat: Sürdürülebilir (restorasyon iş gücü ister)\",\"protect\":true}"
+      "detail": "{\"sector\":0,\"picked\":0,\"ecology\":\"Biyom: Örtülü düzlük · toprak %100 · verimli örtü ‰669/680 · fauna ‰227/272\",\"weather\":\"Hava: açık · -187 °C · ışık %100\",\"harvest\":\"Yabani hasat: Sürdürülebilir (restorasyon iş gücü ister)\",\"protect\":true}"
     },
     {
       "name": "life (small-phone): close-zoom weather/ecology visuals never change the simulation state; low quality draws no more weather marks than high (surface in view)",
       "ok": true,
       "detail": "{\"same\":true,\"r\":1400,\"hi\":{\"weather\":7,\"flora\":14,\"fauna\":1,\"creatures\":9,\"degraded\":0},\"lo\":{\"weather\":1,\"flora\":14}}"
+    },
+    {
+      "name": "economy (small-phone): HUD shows the home colony's local stock; panel opens inside the view over no HUD button, no horizontal scroll, buttons ≥ 40 px; stock table (stock/reserved/±h/time left) and the tutorial hint",
+      "ok": true,
+      "detail": "{\"visible\":true,\"inside\":true,\"overHud\":0,\"hScroll\":0,\"minBtn\":40,\"text\":\"Ekonomi✕KaynakİnşaKuyrukEnerjiBölgeHome yerel deposu: 3310/10k t (rezerve 0) · üretim personeli %100İpucu: maden → rafin\",\"rows\":11,\"hud\":\"Aster · Gün 1 00:14 · Tick 14 · Nüfus 50.000 · Home yerel: Demir 800 · Çelik 150 · Tel 60 \"}"
+    },
+    {
+      "name": "economy (small-phone): build catalogue preview (cost, work, time, slots) and \"Siparişi ver\" places a work order with reserved materials",
+      "ok": true,
+      "detail": "{\"pv\":\"Çiftlik · s0 yüzey · etki: besin ≈ +56/sa (tam kadro)Maliyet: 45 silikat (taş) · iş 4000 kişi-sa · süre ~21 sa · alan 16/125Siparişi ver\",\"before\":0,\"after\":1}"
+    },
+    {
+      "name": "economy (small-phone): queue pause and cancel go through commands",
+      "ok": true,
+      "detail": "{\"id\":29,\"paused\":true,\"cancelled\":true}"
+    },
+    {
+      "name": "economy (small-phone): grid summary (generation/demand/priority), zone add + full automation, bulk demolition preview; still inside the view",
+      "ok": true,
+      "detail": "{\"grid\":\"Şebeke 1: düğüm s0 · üretim 116 kW · talep 130 kW · karşılanan 116 kWKısıntı: Atölye %82Güç önceliği (kısıntıda önce üst\",\"zones\":[{\"id\":30,\"auto\":\"full\"}],\"demo\":\"1 yapı: Çiftlik s0×1 · hurda 22 silikat (taş)\"}"
     },
     {
       "name": "pregame (small-phone): no page errors",

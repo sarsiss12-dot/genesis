@@ -488,3 +488,37 @@ Yöntem: `e2e/ab.mjs`, Pixel 7 yatay emülasyonu, CPU 4×, kalite yüksek, aynı
 - 500k'da çizimin hızlanmasının olası nedeni daha az çiftlik binası çizilmesidir; doğrulanmadı.
 - Ölçüm d243af6'da yapıldı. Sonraki değişiklikler bu iş yüklerini etkilemiyor: pregame kapsam çipi, amfibik yerleşim, panel konumu.
 - Emülatör sonuçları gerçek telefon FPS'i değildir. KI-0020 açık.
+
+### TR-028 · 2026-12-21 · F4.0-01..10 · GEÇTİ (Node; bir bulgu)
+- **Birim testleri:** `tests/f40sim.test.ts` 35 test (yeni). Kapsam: yaşam saati (0/1, 59/60, 1439/1440, yarıda kayıt, hız/duraklatma, gerçek F3.0 v6 fixture'ı); denetçi yetkisi (host komutu, aynı tick devralma, katılma/kopma/geri devir, kayıt, klasik v6 fixture'ı F3.0 hash'iyle 300 tick); rastgele/zorlu ana gezegen; 3k bor-amonyak sucul 100 gün; yerel defter ve v6 → v7 toplam koruması; ışınlanma yok; atomik rezerv; katalog/maden/tükenme/analiz; tarifler; şebeke; iş emri/kapasite/meteor hasarı; bölgeler/otomasyon/toplu yıkım; kayıt/projeksiyon/YZ ekonomisi; host komut doğrulaması; malzeme muhasebesi. `tests/f30sim.test.ts` koloni kaybında malzeme kaydını da denetliyor.
+- **Senaryolar:** `bench/scenarios.bench.ts` (depoda), sonuçlar `bench/scenarios-results.json`, kod `97d3624`:
+  - S1: 4 kimya/habitat × 3k/50k/500k, 30 gün YZ + her biri 50k yönetimsiz. 16 koşunun 15'i kıtlıksız (nüfus 0 … +10,4 %).
+  - **Bulgu:** 500k bor-amonyak amfibik etçil −22,2 % (yönetimsiz −31 %; F3.0 kodu da −31 %) → KI-0036.
+  - S2: 3k bor-amonyak sucul, 120 gün YZ: +27,8 %, sağlık %100, kıtlık 0.
+  - S3: maden → rafineri → depo (5 günde bitti), tam otomatik bölge (10 günde 2 emir), kesinti (üretim 0 kW, neden yazılı, besin sürüyor) ve yeniden bağlanma (391 kW), kayıt/yükleme + 1 gün devam: hash eşit.
+  - S4: 10 günlük YZ dünyası replay hash'i eşit.
+- **Ekonomi maliyeti:** `bench/economy.bench.ts` → `bench/economy-results.json`. Medyan ms/tick: 3k 0,0119; 50k 0,0124; 500k 0,0106; 500k + 10.000 bina 0,0146. Projeksiyon + hash (500k + 10k bina) 7,4 ms.
+
+### TR-029 · 2026-12-21 · F4.0-06..09 · GEÇTİ (masaüstü Chromium + emülasyon; gerçek cihaz YOK)
+Son kod `97d3624`'te:
+- **`npm run verify`:** EXIT 0. eslint ve tsc temiz; Vitest 24 dosya / **273 test** geçti; vite build 313,2 kB JS (gzip 110,4 kB).
+- **`node e2e/run.mjs ui`:** **126/126 PASS**, 0 FAIL. Kapsam: pregame 32 (mimari dil ve tükenme seçimi dahil), ekonomi 8 (863×360 ve 640×360: panel yerleşimi, stok/ipucu, inşa siparişi ve rezerv, kuyruk duraklat/iptal, şebeke/bölge/tam otomatik/toplu yıkım önizlemesi), yaşam 8, menü 4, viewport 14, katmanlar 14, art 12, masaüstü 12, mobil 10, tam ekran 6, kamera 3, otomatik kalite 2, dikey 1.
+- Bulunan ve düzeltilen: 640×360'ta Ekonomi paneli ekrandan taşıyordu (`box-sizing`); önizleme ekip yokken süre veremiyordu; pregame metni YZ ekonomisini "yok" diyordu.
+- **Koşulmayanlar:** gerçek Android cihaz, gerçek ağ, Safari/Firefox, `npm run bench`, `e2e/perf.e2e.mjs` tam matrisi.
+
+### TR-030 · 2026-12-21 · F4.0-10 (KI-0020) · ÖLÇÜLDÜ (emülasyon; gerçek cihaz yok)
+Yöntem: `e2e/ab.mjs`, Pixel 7 yatay emülasyonu, CPU 4×, kalite yüksek, aynı tohum/ayar/tick penceresi. F3.0 (`30d758d`) ve F4.0 sırayla, 3 tekrar. Dosyalar: `ab-f40-final-*` (ilk), `ab-f40b-*` (sprite önbelleğiyle).
+
+| Senaryo | FPS medyan F3.0 / F4.0 | Kare p95 ms | Çizim ort. ms | Tick ort. ms |
+|---|---|---|---|---|
+| 1× normal (50k) | 16,0 / 17,3 | 83,3 / 83,3 | 3,90 / 3,74 | 0,069 / 0,093 |
+| 10× yoğun meteor (60 çarpma) | 14,5 / 17,4 | 100 / 83,4 | 6,57 / 5,41 | 0,334 / 0,297 |
+| 500k tür kipi, 10×, yakın yüzey | 6,9 / 7,3 | 166,7 / 183,3 | 10,74 / 10,24 | 0,068 / 0,134 |
+| 500k + 10.000 bina (ilk) | 6,6 / 5,9 | 200 / 200,1 | 13,39 / 18,97 | 0,076 / 0,162 |
+| 500k + 10.000 bina (önbellekli) | 7,2 / 7,1 | 166,7 / 183,4 | 10,82 / 12,86 | 0,066 / 0,128 |
+
+- Düşen tick hiçbir koşuda yok.
+- İlk stres ölçümündeki gerileme (yakın mimari yol çizimi) sprite önbelleğiyle giderildi; çizim hâlâ ~2 ms fazla.
+- 1× ve 10× meteor `b1b10aa` çizim koduyla ölçüldü; sonraki çizim değişikliği yalnız yakın düzeyde ve bu iki senaryoda çizilmiyor.
+- F3.0'ın bu koşudaki medyanları TR-027'dekinden düşük; makine yükü değişken, karşılaştırma aynı koşu içinde.
+- Emülatör sonuçları gerçek telefon FPS'i değildir. KI-0020 açık.

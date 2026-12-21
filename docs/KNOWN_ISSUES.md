@@ -54,12 +54,14 @@ Tarayıcı demosu tüm gövdeleri ve sektörleri gösteriyor. GEN-EXP-01..03 ile
 - **F2.1-06 (KISMEN):** Tür kipinde (oyun öncesinden başlayan oyun) her devletin sektör bilgisi var. Keşfedilmemiş sektörler arayüzde karartılıyor; sahip, bina, flora, kaynak ve deniz tabanı çizilmiyor ve seçimde gösterilmiyor. Projeksiyon bu alanları `null` yapıyor (protokol 5). Klasik kip (`seed=` bağlantısı, eski kayıtlar) bilinçli olarak sissiz. Diğer gövdelerin uzaktan gözlemi ve telemetri yok (F5/F7).
 - **F3.0 (protokol 6):** fauna ve toprak da sis alanlarına eklendi. Keşfedilmemiş sektörde projeksiyon bunları `null` yapıyor. Sektör ayrıntısındaki biyom, toprak, fauna, hava ve hasat satırları yalnızca bilinen sektörde gösteriliyor. Yakın zoom hava çizimi de yalnızca bilinen sektörlerde yapılıyor. Başka devletin kolonisi (stok, refah, iş) projeksiyonda gizli (testli). Klasik kip hâlâ sissiz.
 
-## KI-0017 · AÇIK · Düşük — F0 kaynak adları GEN-ECO-03 kataloğuyla uyumsuz
+## KI-0017 · KAPALI (F4.0-03) · Düşük — F0 kaynak adları GEN-ECO-03 kataloğuyla uyumsuz
 F0 kaynakları: water, silicate, carbon, iron, nickel, iridium, platinum. `silicate` bir element değil, mineral sınıfıdır; `iridium` önerilen katalogda yok. Katalog F3'te kesinleşince bir kayıt migrasyonuyla dönüştürülecek.
+- **F4.0-03 kapanış:** Eski kimlikler (silicate dahil) kayıt ve meteor bileşimi uyumu için korundu; `silicate` arayüzde "Silikat (taş)" olarak, mineral grubu diye gösteriliyor. Katalog bakır, alüminyum, titanyum, tungsten, altın, lityum, uranyum ile genişletildi. Nadir/stratejik gruplar (iridyum, platin, tungsten, altın, lityum, uranyum) F5'e kadar kilitli, nedeni panelde yazıyor (DEC-0029).
 
-## KI-0018 · AÇIK · Düşük — Yeraltı binalarının oyun etkisi yok
+## KI-0018 · KAPALI (F4.0-03/05/06) · Düşük — Yeraltı binalarının oyun etkisi yok
 F1.0-03 prototipi kazı, yuva, doluluk ve çarpmada çökme davranışını simüle ediyor. Ancak yeraltı binaları üretim, nüfus veya korunma sağlamıyor; F0'da yüzey binalarının da etkisi yok. Ekonomi (F3) ve GEN-LAYER-02 ile tanımlanacak. Yeraltı birimleri ve tünel yok.
 - F3.0: Binalar artık işçi istiyor. Çiftlik, pompa, depo ve konutun gerçek etkisi var; yeraltındaki konut ve depo da sayılıyor. Maden, atölye ve rampa yalnızca işçi talebi yaratıyor; üretim zinciri yok (F4).
+- **F4.0 kapanış:** Yeraltı maden yeraltı yatağından çıkarıyor; yeraltı rafineri, jeotermal, batarya ve depo gerçek üretim/enerji/kapasite sağlıyor. Kazı ve yeraltı inşaatı iş emri (zaman, işçi, malzeme). Tünel ve yeraltı birimleri hâlâ yok (ayrı kapsam).
 
 ## KI-0019 · AÇIK · Düşük — Protokol sürümleri birbiriyle uyumsuz (v1–v5)
 Yeraltı alanları ve bilgi sınırı nedeniyle `PROTOCOL_VERSION` F1.0'da 2'ye, gövde dönüş yönü nedeniyle F2.0-01'de 3'e, türler ve iklim nedeniyle F2.0-03..05'te 4'e çıktı. Eski istemci sürüm denetiminde reddedilir. Canlı Render sürümü (F0) değiştirilmedi, bu yüzden aynı anda yalnızca bir sürüm kullanılmalı.
@@ -78,6 +80,7 @@ Yeraltı alanları ve bilgi sınırı nedeniyle `PROTOCOL_VERSION` F1.0'da 2'ye,
   - Gerçek Android cihazda (GPU tuvali) ölçüm yok (KI-0001).
 - **F2.1-08 (aynı A/B düzeneği, TR-023):** F2.1 adayı ilk ölçümde 10× yoğun meteorda çizim süresini 3,6 ms'den 17 ms'ye çıkardı. Nedeni, gövdeye göre kamera kilidi altında aydınlatma sprite'ının sürekli yeniden üretilmesiydi. Çözüm: 3° adımlı, çeyrek çözünürlüklü, eksene hizalı sprite (DEC-0025 Karar 5, a3f6eb0 → 6bd69b8). Son kodla (medyan, 3 tekrar): 1×'te 21,7 FPS (F2.0 20,7); 10× meteorda 21,9 FPS (F2.0 23,2), çizim 4,0 ms (F2.0 2,7). 10×'te küçük fark kaldı; F0 hâlâ en hızlısı (TR-023). Açık kısım (çarpmasız yazılım rasterı, gerçek cihaz) değişmedi.
 - **F3.0-09 (TR-027, aynı düzenek, F2.1 6bd69b8 ↔ F3.0 d243af6, 3 tekrar medyanı):** 1× 18,6 → 18,9 FPS; 10× meteor 18,1 → 19,4 FPS (çizim 5,3 → 4,8 ms); 500k yakın yüzey 6,9 → 8,4 FPS. Yaşam/ekoloji/hava gerileme getirmedi. Açık kısım (çarpmasız yazılım rasterı, F0 farkı, gerçek cihaz) değişmedi.
+- **F4.0-10 (TR-030, aynı düzenek, F3.0 30d758d ↔ F4.0, 3 tekrar medyanı):** 1× 16,0 → 17,3 FPS; 10× meteor 14,5 → 17,4; 500k yakın yüzey 6,9 → 7,3; 10.000 binalı stres ilk ölçümde 6,6 → 5,9 (yakın mimari çizimi), sprite önbelleğinden sonra 7,2 → 7,1. Ekonomi gerileme getirmedi; açık kısım değişmedi. Gerçek cihaz ölçümü yok.
 
 ## KI-0021 · AÇIK · Düşük — Tür etkileri ve görünümü sınırlı
 F2.0-03 beş sınırlı etki uyguluyor (hareketlilik, dayanıklılık, inşa maliyeti, sıcaklık toleransı, besin ihtiyacı). Tür bedeninin görsel temsili yok; editör ve oyun yalnızca rengi kullanıyor. Bilinç ekseni (GEN-BIO-01) ve kültürel doktrin yok. Değerler denge testi görmedi.
@@ -116,8 +119,9 @@ F2.1-02/05/07 görselleri yalnızca masaüstü Chromium ve emülasyon ekran gör
 Kullanıcı beğenisi ve gerçek Android performansı bilinmiyor (KI-0001).
 - F3.0: Yakın zoom hava (bulut/sis/toz bantları ve yağış çizgileri), bozulmuş toprak tonu ve avlanmış bölgede hayvan gösterilmemesi eklendi (DEC-0028 Karar 4). Baz/çözücüye göre flora şekli/dokusu iyileştirmesi yapılmadı. Hava bantları ince ve silik; kullanıcı değerlendirmesi yok.
 
-## KI-0026 · AÇIK · Orta — YZ türü devleti çok oyunculuda insan oyuncuya verilirse YZ komut göndermeye devam eder
+## KI-0026 · KAPALI (F4.0-01) · Orta — YZ türü devleti çok oyunculuda insan oyuncuya verilirse YZ komut göndermeye devam eder
 `isAiState`, tür kaydının kökenine (`origin: 'ai'`) bakar. İleride bir istemci YZ türünün devletini devralırsa YZ o devlet için de komut üretir. Şu anki çok oyunculu altyapı (bellek içi, KI-0002) tür kipinde devlet devri sunmadığı için bugün tetiklenmiyor. Çözüm: devlet başına "kontrol eden" alanı (F8).
+- **F4.0-01 kapanış:** Her devletin kayıtlı `controller` alanı var (`human` / `ai`). YZ yalnızca `controller === 'ai'` devletler için komut üretir. Denetçi yalnızca host komutuyla (`setController`) değişir. Bir istemci katılınca devlet insana geçer, bağlantı kopunca insan kalır, `handBack` ile YZ'ye döner. Aynı tick'te devralma YZ turundan önce uygulanır. v6 → v7: F3.0 YZ türleri YZ kalır. Testler: `tests/f40sim.test.ts` (5 test). Gerçek ağ üzerinde doğrulanmadı (KI-0002).
 
 ## KI-0027 · AÇIK · Düşük — İş gücü koloni (gövde) düzeyinde
 İşçiler gövde içinde serbestçe dağılır: bir sektördeki çiftliğe diğer sektörün nüfusu çalışır, yürüme/ulaşım yok. Sektör başına iş gücü ve lojistik F4'te ele alınacak. Bina işçi tablosu (`BUILDING_JOBS`) F4 rezervasyon API'sinin temeli; rezervasyon işlevi henüz yok.
@@ -125,7 +129,7 @@ Kullanıcı beğenisi ve gerçek Android performansı bilinmiyor (KI-0001).
 ## KI-0028 · AÇIK · Düşük — Uyduların güneş yönü ve hava modeli yaklaşık
 `sunlight()` uydularda ebeveyn gezegenin yörünge açısını kullanır; tutulma ve gölge yok. Hava 6 saatlik dönemlerde değişen hash tabanlı bölgesel durumdur. Cephe, rüzgâr ve mevsim yok. Değerler oyun varsayımıdır.
 
-## KI-0029 · AÇIK · Düşük — Denge değerleri oyun testi görmedi
+## KI-0029 · AÇIK (küçük koloni krizi giderildi, F4.0-01) · Düşük — Denge değerleri oyun testi görmedi
 F3.0 sayıları (iş başına işçi, büyüme, kriz eşikleri, hasat yüzdeleri, refah etkenleri) senaryo testleriyle sınırlandı: temsilî türler 30 günde sürdürülebilir, 10× hızda patlama yok. Gerçek oyuncu testi ve uzun süreli (100+ gün) denge ölçümü yapılmadı.
 
 - **Küçük koloni gözlemi (60 gün, 3.000 kişi, oyuncu müdahalesi yok):**
@@ -134,8 +138,9 @@ F3.0 sayıları (iş başına işçi, büyüme, kriz eşikleri, hasat yüzdeleri
   - Neden: küçük kolonide iş gücü sınırlı (besin işine 1.100–1.300 kişi; talep 2.000).
   - Düzeltme: oyuncunun çiftlik kurması veya iş önceliğini besine vermesi gerekiyor.
   - 7–30 gün sürdürülebilir başlangıç ölçütü karşılanıyor. Uzun dönem dengesi F4 inşa/ekonomiyle birlikte ayarlanmalı.
+- **F4.0-01:** 3.000 kişilik bor-amonyak sucul etçil koloni YZ denetiminde 100 günü krizsiz geçiyor (`tests/f40sim.test.ts`; 120 günlük senaryo reports/F4.0 §5). Çözüm sınırsız stok değil: YZ açken önce besin/sıvı binası öneriliyor, sanayi yalnız boşta işçi varken kuruluyor, inşa ekibi elle paylarla ayrılıyor. Yönetilmeyen (insan, müdahalesiz) küçük koloni hâlâ besin açığına girebilir; bu bir oyun kararı. Gerçek oyuncu denge testi hâlâ yok.
 
-## KI-0030 · AÇIK · Orta — Yaşanamaz "rastgele" ana gezegende başlangıç sürdürülemez
+## KI-0030 · KAPALI (F4.0-01) · Orta — Yaşanamaz "rastgele" ana gezegende başlangıç sürdürülemez
 - **Durum:** Oyun öncesinde "rastgele" ana gezegen seçilir ve gezegen türe hiç uymazsa başlangıç çöker. Bu durumda pregame "Yaşanabilirlik %0 · Risk: çok zor" ve soğuk/sıcak uyarısını gösteriyor, ama oyunu başlatmaya izin veriyor.
 - **Örnek (F3.0 senaryo S8b):**
   - Tohum `f30-u1`: karbon-su türü, 207 K amonyak dünyası.
@@ -146,3 +151,22 @@ F3.0 sayıları (iş başına işçi, büyüme, kriz eşikleri, hasat yüzdeleri
   - Varsayılan "türüme uygun" ana gezegen her zaman sürdürülebilir (S2).
 - **Eksik:** otomatik korunma (kapalı habitat, ilk yıl desteği) ya da başlatmadan önce açık onay.
 - **Öneri:** yaşanabilirlik 0 iken "Başlat" ek onay istemeli veya en yakın uygun ayarı önermeli. Kapalı yaşam alanı ise F4 inşasıyla gelecek.
+- **F4.0-01 kapanış:** "Rastgele uyumlu" ana gezegen tohumdan en çok 8 deneme yapar ve yaşanabilirliği en az %50 olan ilk dünyayı seçer; bulamazsa "türüme uygun" kuralına döner. Uyumsuz dünya yalnızca açık "Zorlu (uyumsuz olabilir)" seçimiyle başlar; normal başlangıçta "Başlat" uyumsuz dünyada kilitli ve nedeni yazıyor. Testler: her tasarım ve 12 tohumda habitability ≥ 50; challenge testi.
+
+## KI-0031 · AÇIK · Orta — Ekonomi dengesi ve küçük koloni sanayisi oyun testi görmedi
+F4.0 sayıları (maden hızı 20 t/sa/bina × doluluk × güç, rafineri 4 parti/sa, atölye 2 parti/sa, iş emri ekibi 200 kişi, en çok 3 aktif emir, depo 4.000 + 6.000/depo t, güneş 150 kW × ışık, jeotermal 180 kW, batarya 1.000 kWh / 200 kW) senaryo testleriyle sınırlandı, oyuncuyla denenmedi. Küçük kolonilerde (3k) işçi yaşam işlerine gittiği için sanayi çoğu zaman boş durur; panel nedenini "personel yok" diye yazar. 10.000 bina yük testinde işçi doyduğu için üretim düşük kalır (maliyet testi, denge değil).
+
+## KI-0032 · AÇIK · Orta — Mimari görseller sade 2D silüet
+Dört mimari dil (eklemli kabuk, kıvrımlı kafes, katmanlı mineral, organik lif) biçim olarak ayrışıyor, yalnızca renk değil. İşleve göre silüet ve süs, gölge/yan yüz, inşaat iskelesi, yıkım işareti, hasar (çatlak, kararma, duman) ve şebekesiz sanayi simgesi var. Eksik: sucul ve yeraltı ortamına özel biçimler, malzeme dokusu, işletme animasyonu, yakın kamera/çerçeveleme iyileştirmesi, kullanıcı görsel değerlendirmesi. Yakın düzey yalnızca sektör yayı ≥ 36 px iken çiziliyor.
+
+## KI-0033 · AÇIK · Düşük — Ekonomi paneli ara çözüm
+Panel beş sekmeli, kalıcı HUD tasarımı değil (HUD seçimi kullanıcıda). 640×360'ta dikey kaydırma gerekiyor. Enerji/rezerv harita katmanı, uyarı eşik/histerezis ve gruplama, bina şablonu kaydet/uygula yok. Uzak gövde kolonisine geçiş panelde koloni düğmeleriyle; gövdeler arası nakliye yok ("nakliye henüz yok", F8).
+
+## KI-0034 · AÇIK · Düşük — Sıvı/gaz tankı, yakıtlı üretim ve besin tesisi ayrımı yok
+Sanayi deposu yalnız kuru katı. Yaşam sıvısı F3.0 yaşam defterinde kalıyor ve pompayla alınıyor, kazılmıyor. Yakıtlı jeneratör kilitli (oksitleyici modeli yok). F3.0 besin yolları (otçul ekim, etçil sürü/akuakültür) ayrı tesis türlerine bölünmedi; çiftlik binası türün besin yolunu kullanıyor.
+
+## KI-0035 · AÇIK · Düşük — v6 kayıtlarına uyumluluk bağışı
+v6 → v7 geçişinde her koloniye, yeni oyundaki gibi, başlangıç şebekesi (1–2 güneş veya 1 jeotermal + 1 direk) ve ana sektöre asgari başlangıç yatağı veriliyor; aksi halde eski koloniler enerji ve maden yolu olmadan kalıyordu. Eski global mineral stoku toplam korunarak dağıtılıyor (fazladan malzeme yok). Bu bağış raporda ve DEC-0029'da açık.
+
+## KI-0036 · AÇIK · Orta — Büyük karasal etçil başlangıcında mera taşıma kapasitesi aşılıyor
+F4.0-11 senaryosunda (S1, tohum `f40-s`) 500.000 kişilik bor-amonyak amfibik etçil koloni 30 günde YZ yönetiminde −22 %, yönetimsiz −31 % nüfus kaybediyor; aynı dünya F3.0 koduyla (`30d758d`) de −31 % (F3.0'dan kalma, F4.0 gerilemesi değil). Karasal etçil çiftliği yabani floradan beslenen meradır; 10 kara sektöründe 500k etçilin mera ihtiyacı floranın yenilenmesini aşıyor ve üretim günler içinde ~20,6k/sa'e iniyor (tüketim 25k/sa). Başlangıçta sektör havasıyla boyutlama ve ek çiftlik denendi (347 → 420), yalnızca birkaç gün kazandırdığı için geri alındı. F4.0'da kalan: YZ ve önizleme çiftliği marjinal verime göre yerleştiriyor (doymuş merada kazanç 0). Çözüm yolları: başlangıçta mera kapasitesine göre daha çok sektör veya kıyı akuakültürü, sürü yemi için ayrı tesis (KI-0034), oyuncuya erken uyarı.

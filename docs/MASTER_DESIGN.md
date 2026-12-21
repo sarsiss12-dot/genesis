@@ -95,16 +95,16 @@ REQ-W01 Önce depo ve dal incelenir; mevcut çalışma korunur. REQ-W02 Yedi tak
 | GEN-WORLD-03 | 01 | Deterministik üretim ve kayıt kalıcılığı; uyumluluk, besin zinciri, başlangıç kaynağı, tohum tekrarı, koloni ikmal ihtiyacı ve YZ türü üretimi testleri | GEN-WORLD-01, GEN-WORLD-02, F0-04 | F1-01, F1-09 | KISMEN |
 | GEN-WORLD-04 | 02 | Yıldız parlaklığı, yörünge mesafesi, atmosfer, basınç, sıcaklık ve çözücü uyumu birlikte üretilir; sera ve jeotermal/gelgit ısınması basit modelde; manuel düzenleme doğrulanır; tek yıldız sistemi | F1-01 | F1-01, F1-02 | KISMEN |
 | GEN-WORLD-05 | 06 | Her gövde yaşanabilir veya zengin değil: çorak aylar, kayalık dünyalar, katı yüzeysiz gaz devleri, buz dünyaları, isteğe bağlı dağınık gaz/toz bölgeleri (gezegen değil); türe özgü doğal yaşanabilirlik; her gövdede nadir yatak garantisi yok; stratejik değer konumdan da doğabilir | GEN-WORLD-04 | F1-01, F1-02, F1-08 | BEKLİYOR |
-| GEN-WORLD-06 | 09 | Fiziksel yarıçap, kullanılabilir arazi, katman ve altyapıyla ölçeklenen büyük gezegen inşa kapasitesi; küçük dünyada daha az kapasite ama düşük fırlatma delta-v'si olabilir; görsel/fiziksel ölçek ayrımı; binlerce bina için bölgesel toplamlar ve gruplanmış simgeler | F1-02, GEN-BLD-04 | F3-12, F9-01 | BEKLİYOR |
+| GEN-WORLD-06 | 09 | Fiziksel yarıçap, kullanılabilir arazi, katman ve altyapıyla ölçeklenen büyük gezegen inşa kapasitesi; küçük dünyada daha az kapasite ama düşük fırlatma delta-v'si olabilir; görsel/fiziksel ölçek ayrımı; binlerce bina için bölgesel toplamlar ve gruplanmış simgeler | F1-02, GEN-BLD-04 | F3-12, F9-01 | KISMEN |
 | GEN-WORLD-07 | 10 | Çevre boyunca tohumlu fiziksel arazi profili: dağ, tepe, vadi, ova, kumsal, sığ deniz, derin okyanus, hendek ve uygun yerde mağara; deniz tabanı yüksekliği, sıvı yüzeyi ve derinlik ayrı; uzak LOD yaklaşık dairesel, yakın zoom gerçek rölyef; arazi verisi çarpışma, inşa, hareket ve kaynak için yetkili | F1-03, F1.0-02 | F1-03, F9-01 | BEKLİYOR |
 | GEN-WORLD-08 | 12 | YZ türü/anagezegeni oyuncuyla aynı uyumluluk kurallarıyla tohumlu birlikte üretilir (atmosfer, basınç, sıcaklık, çözücü, habitat, besin, enerji, yerçekimi, temel kaynaklar); sınırlı yeniden üretim veya uyumlu yedek, imkânsızsa açık hata; farklı stratejik güçler serbest, imkânsız başlangıç yok | GEN-WORLD-01, GEN-BIO-01 | F2-02, F6-01, F2.0-05 | KISMEN |
-| GEN-ECO-01 | 01 | Su ve diğer çözücüler, gazlar ve besinler fiziksel yerel kaynaklardır: taşıma, depolama, geri dönüşüm ve kıtlık var; kolonilere bedava ikmal yok | F3-01, GEN-ECO-03 | F3-01, F3-07, F3-09, F3-13 | BEKLİYOR |
+| GEN-ECO-01 | 01 | Su ve diğer çözücüler, gazlar ve besinler fiziksel yerel kaynaklardır: taşıma, depolama, geri dönüşüm ve kıtlık var; kolonilere bedava ikmal yok | F3-01, GEN-ECO-03 | F3-01, F3-07, F3-09, F3-13 | KISMEN |
 | GEN-ECO-02 | 01 | Bağımsız şirketler yalnızca geç oyunda (erişilebilir gezegenler arası iletişim, lojistik ve ticaretten sonra), isteğe bağlı politika ve uyumlu bilinçle; tam kovan zihinleri şirket kuramaz | GEN-ECO-01, F5-10, GEN-HIVE-01 | F3-11, F6-04 | BEKLİYOR |
-| GEN-ECO-03 | 02 | Sınırlı gerçek kaynak kataloğu (önerilen 10 metal: demir, bakır, alüminyum, titanyum, nikel, tungsten, altın, lityum, uranyum, platin; diğerleri: karbon, silisyum, bor, kükürt, fosfor, taş, kömür, petrol, su, amonyak, metan, formamid, endüstriyel gazlar, biyokütle, yiyecek); başlangıç kapsamında kurgusal element yok; aşamalı keşif, otomatik lojistik, ayrı cevher doku/damar/ikonları; meteor birikintileri gerçek malzeme | F3-01 | F3-03, F3-04, F3-05, F3-09 | BEKLİYOR |
+| GEN-ECO-03 | 02 | Sınırlı gerçek kaynak kataloğu (önerilen 10 metal: demir, bakır, alüminyum, titanyum, nikel, tungsten, altın, lityum, uranyum, platin; diğerleri: karbon, silisyum, bor, kükürt, fosfor, taş, kömür, petrol, su, amonyak, metan, formamid, endüstriyel gazlar, biyokütle, yiyecek); başlangıç kapsamında kurgusal element yok; aşamalı keşif, otomatik lojistik, ayrı cevher doku/damar/ikonları; meteor birikintileri gerçek malzeme | F3-01 | F3-03, F3-04, F3-05, F3-09 | KISMEN |
 | GEN-ECO-04 | 06 | Kolonisiz çıkarım: fiziksel atmosfer toplayıcılı yörünge istasyonları, robotik yüzey madenciliği, sonra yüzen tesisler; yoğunluk, bileşim, enerji, ekipman ve taşımaya bağlı; bedava kaynak yok; gaz devi ile dağınık bulut ayrımı | GEN-ECO-03, F5-10 | F3-14, F9-09 | BEKLİYOR |
 | GEN-ECO-05 | 10 | Su ekolojisi, yenilenebilir balıkçılık, türe uygun besin, sürdürülebilir hasat ve tükenme, deniz tabanı yatakları, açık deniz platformları, hidrotermal enerji; limanlar deniz araçları üretir; su sütunu ve taban kademeli keşfedilir, oyuncu başı bilgi | GEN-ECO-01, GEN-WORLD-07 | F3-07, F3-14, F4-08 | BEKLİYOR |
-| GEN-ECO-06 | 11 | Jeneratör, dağıtıcı, sınırlı kapsama ve kapasite, iletim hatları, depolama, acil yedekli yerel fiziksel enerji ağları; bağlantısız yerleşim yerel üretim veya bağlantı ister; basitleştirilmiş ağ grafiği, toplam yük, öncelikli kesinti, arızalar | GEN-BLD-04 | F3-08, F9-07 | BEKLİYOR |
-| GEN-ECO-07 | 11 | Önerilen basitleştirilmiş zincir: ham cevher → rafine malzeme → ileri bileşen; çok tarifli genel tesisler uzman tesislerden önce; bazı hammaddeler (taş) doğrudan kullanılır; fiziksel stok ve taşıma | GEN-ECO-03 | F3-06 | BEKLİYOR |
+| GEN-ECO-06 | 11 | Jeneratör, dağıtıcı, sınırlı kapsama ve kapasite, iletim hatları, depolama, acil yedekli yerel fiziksel enerji ağları; bağlantısız yerleşim yerel üretim veya bağlantı ister; basitleştirilmiş ağ grafiği, toplam yük, öncelikli kesinti, arızalar | GEN-BLD-04 | F3-08, F9-07 | KISMEN |
+| GEN-ECO-07 | 11 | Önerilen basitleştirilmiş zincir: ham cevher → rafine malzeme → ileri bileşen; çok tarifli genel tesisler uzman tesislerden önce; bazı hammaddeler (taş) doğrudan kullanılır; fiziksel stok ve taşıma | GEN-ECO-03 | F3-06 | KISMEN |
 | GEN-TECH-01 | 02 | Geniş modüler araştırma grafiği: dallar arası önkoşullar, biyolojiye özgü alternatif yollar, paralel araştırma, pratik açılımlar (araştırma → altyapı → faaliyet → sonuç) | F2-02, F3-06 | F4-01, F4-02 | BEKLİYOR |
 | GEN-TECH-02 | 05 | Biyolojik ve elektromanyetik fırlatıcılar için ayrı yükseltme yolları (yay, hız, yük, isabet, bekleme, verim); yalnızca kovan bilincinden keyfi bonus yok | GEN-BLD-03, GEN-TECH-01 | F4-02 | BEKLİYOR |
 | GEN-RES-01 | 01 | Alternatif araştırma yolları | GEN-TECH-01 | F4-01, F4-02 | BEKLİYOR |
@@ -115,16 +115,16 @@ REQ-W01 Önce depo ve dal incelenir; mevcut çalışma korunur. REQ-W02 Yedi tak
 | GEN-EXP-03 | 02 | Gözlemci geometrisi, görüş hattı, dönüş, aydınlanma ve sensöre göre kısmi yüzey keşfi; zaman damgalı son gözlem; bilinmeyen/eski/güncel ayrımı; gelgit kilidi uzak yüzü gizler; host yetkili oyuncu-başı bilgi; snapshot/UI/navigasyon/kayıt üzerinden sızıntı yok | GEN-EXP-02, F0-08 | F1-06, F1-12, F8-05 | BEKLİYOR |
 | GEN-UI-01 | 02 | Yakın gezegen görünümünde kenar yön göstergeleri (ana gezegen, yıldız, bilinen gövdeler, izlenen kendi araçları); mesafe yalnızca biliniyorsa; dokununca odak; filtre ve gruplama; keşfedilmemiş gövde gösterilmez | GEN-EXP-03 | F1-12, F10-02 | BEKLİYOR |
 | GEN-UI-02 | 02 | Filolar ve araç türleri için kompakt hızlı seçim; tek dokunuş kamera sıçratmadan seçer, çift dokunuş odaklar (öneri); sıralama, HUD konumu/opaklığı, oyuncu başına tercih kalıcılığı, geçersiz kayıt temizliği, MP sahiplik denetimi | F5-01, F0-06 | F5-01, F10-02 | BEKLİYOR |
-| GEN-ART-01 | 01 | Oyun öncesi mimari şablonlar | F2-01 | F3-12 | BEKLİYOR |
-| GEN-ART-02 | 01 | Deterministik, prosedürel, devlete özgü bina varyasyonu; kaliteli modüler varlıklar veya render edilmiş sprite'lar; kaba nihai sanat yok | GEN-ART-01 | F3-12, F10-05 | BEKLİYOR |
-| GEN-ART-03 | 01 | YZ devletlerinin ayırt edilebilir görünümü | GEN-ART-02 | F6-01 | BEKLİYOR |
-| GEN-BLD-01 | 01 | Habitata ve topluma özgü işlevsel binalar (yalnızca görünüm değişikliği değil) | GEN-BIO-01, GEN-ART-01 | F3-12, F9-08 | BEKLİYOR |
+| GEN-ART-01 | 01 | Oyun öncesi mimari şablonlar | F2-01 | F3-12 | KISMEN |
+| GEN-ART-02 | 01 | Deterministik, prosedürel, devlete özgü bina varyasyonu; kaliteli modüler varlıklar veya render edilmiş sprite'lar; kaba nihai sanat yok | GEN-ART-01 | F3-12, F10-05 | KISMEN |
+| GEN-ART-03 | 01 | YZ devletlerinin ayırt edilebilir görünümü | GEN-ART-02 | F6-01 | KISMEN |
+| GEN-BLD-01 | 01 | Habitata ve topluma özgü işlevsel binalar (yalnızca görünüm değişikliği değil) | GEN-BIO-01, GEN-ART-01 | F3-12, F9-08 | KISMEN |
 | GEN-BLD-02 | 04 | Coğrafi konumlu fırlatma altyapısı; sektör dönüşü ve yerel ortam fırlatma penceresini etkiler; önerilen: elektromanyetik kütle sürücü, biyolojik spor fırlatıcı (spekülatif), hidrotermal yüzey fırlatma kompleksi, yörünge transfer halkası; gerçek enerji ve maliyetler | GEN-SPACE-02, GEN-SPACE-06, F3-12 | F3-12, F5-07, F9-03 | BEKLİYOR |
 | GEN-BLD-03 | 05 | Elektromanyetik fırlatıcı: geniş ayarlanabilir yay, yüksek malzeme maliyeti; biyolojik mancınık: dar yay, düşük inşa maliyeti, biyokütle ve metabolik enerji; ayrı bakım, yenilenme, yük ve isabet; açılar ve maliyetler denge bekliyor | GEN-BLD-02 | F3-12, F9-08 | BEKLİYOR |
-| GEN-BLD-04 | 07 | Modüler gezegen bina kataloğu: sanayi, nüfus/yaşam desteği, bilim, taşıma/lojistik, kültür/mutluluk, enerji, yönetim, yeraltı altyapısı; habitat ve uygarlığa özgü işlevsel alternatifler, fiziksel maliyet ve önkoşullar, gruplanmış kenar simgeleri ve yeraltı katmanları; liste öneridir | GEN-BLD-01, F3-12 | F3-12, F9-08 | BEKLİYOR |
-| GEN-BLD-05 | 09 | Manuel, yarı otomatik ve tam otomatik gezegen inşası; bitişik yüzey/yeraltı sektörlerine tarım, madencilik, araştırma, savunma, konut, sanayi, lojistik, koruma veya karma bölge atama; bölge katmanı yalnızca yönetim modunda | GEN-BLD-04, GEN-WORLD-06 | F3-12 | BEKLİYOR |
-| GEN-BLD-06 | 10 | Araziye duyarlı yerleşim alanları, erişilebilir kıyıda liman, su altı/deniz tabanı binaları, tüneller, maliyetli kazı ve tesviye, basınç/derinlik kısıtları; su uygarlıkları deniz tabanında işlevsel şehir kurabilir | GEN-WORLD-07, GEN-BLD-05 | F3-12, F9-01 | BEKLİYOR |
-| GEN-BLD-07 | 11 | Bölge, katman, bina türü ve filtreyle toplu seçim/yıkım; sayı, hurda, maliyet ve sonuç önizlemesi, onay, korumalı yapılar ve sahiplik denetimi; yürütmeden önce iptal; bedava kaynak çoğaltma yok | GEN-BLD-05 | F3-12, F9-10 | BEKLİYOR |
+| GEN-BLD-04 | 07 | Modüler gezegen bina kataloğu: sanayi, nüfus/yaşam desteği, bilim, taşıma/lojistik, kültür/mutluluk, enerji, yönetim, yeraltı altyapısı; habitat ve uygarlığa özgü işlevsel alternatifler, fiziksel maliyet ve önkoşullar, gruplanmış kenar simgeleri ve yeraltı katmanları; liste öneridir | GEN-BLD-01, F3-12 | F3-12, F9-08 | KISMEN |
+| GEN-BLD-05 | 09 | Manuel, yarı otomatik ve tam otomatik gezegen inşası; bitişik yüzey/yeraltı sektörlerine tarım, madencilik, araştırma, savunma, konut, sanayi, lojistik, koruma veya karma bölge atama; bölge katmanı yalnızca yönetim modunda | GEN-BLD-04, GEN-WORLD-06 | F3-12 | KISMEN |
+| GEN-BLD-06 | 10 | Araziye duyarlı yerleşim alanları, erişilebilir kıyıda liman, su altı/deniz tabanı binaları, tüneller, maliyetli kazı ve tesviye, basınç/derinlik kısıtları; su uygarlıkları deniz tabanında işlevsel şehir kurabilir | GEN-WORLD-07, GEN-BLD-05 | F3-12, F9-01 | KISMEN |
+| GEN-BLD-07 | 11 | Bölge, katman, bina türü ve filtreyle toplu seçim/yıkım; sayı, hurda, maliyet ve sonuç önizlemesi, onay, korumalı yapılar ve sahiplik denetimi; yürütmeden önce iptal; bedava kaynak çoğaltma yok | GEN-BLD-05 | F3-12, F9-10 | KISMEN |
 | GEN-DEF-01 | 07 | Bölgesel yüzey duvarları, kapılar, kaleler, sığınaklar, garnizonlar, hava ve yörünge savunması, kalkanlar, biyolojik kuleler, yörünge savunma platformları; duvarlar düşman kara hareketini sektör boyunca fiziksel engeller; dost kapı erişimi, HP/zırh, onarım, gedik; enerji/mühimmat/ikmal maliyeti, kalıcı hasar | GEN-BLD-04, F7-01 | F7-05 | BEKLİYOR |
 | GEN-SPACE-01 | 01 | Habitata özgü erken uzay erişimi; hidrotermal enerjili yüzey fırlatma altyapısı; erken tek yönlü sonda/kapsül; sınırlı rota düzeltme; hareketli hedef; türe özgü yaşam desteği; doğal bacalar tek başına yörüngeye fırlatamaz | GEN-SPACE-02, GEN-BLD-02 | F5-07 (REQ-P05) | BEKLİYOR |
 | GEN-SPACE-02 | 03 | KSP esinli basitleştirilmiş yörünge mekaniği: yakıtsız süzülme, fırlatma/transfer/düzeltme/yakalama/iniş için sonlu yanmalar; araç başına kütle, yakıt, itki, delta-v, güç, yaşam desteği; hareketli hedef, transfer pencereleri, kütleçekim yardımı, atmosferik frenleme | F1-01, F5-01 | F5-06, F5-07 | BEKLİYOR |
@@ -230,6 +230,25 @@ Kaynak: [F3.0](prompts/F3.0.md). Uygulama ayrıntısı §9.7 ve DEC-0027..0028'd
 | F3.0-08 | Arayüz, kayıt ve bilgi güvenliği: kompakt Nüfus/Yaşam paneli ve sektör ekoloji ayrıntısı; kayıt v6/şema 6/protokol 6; toplamı koruyan stok dönüşümü; projeksiyon gizliliği; yetkisiz komut testleri. |
 | F3.0-09 | Performans ve kabul: F2.1↔F3.0 aynı iş yükünde 1×, 10× meteor, 500k yakın görünüm; son kodda bir kez verify + UI e2e; senaryo sayıları; ekran görüntüleri. |
 | F3.0-10 | Teslimat: docs/reports/F3.0.md, izleme belgeleri, push; merge/deploy yok; F3.0 sonunda dur. |
+
+### 2.11 F4.0 paketi gereksinimleri
+
+Kaynak: [F4.0](prompts/F4.0.md). Uygulama ayrıntısı §9.8 ve DEC-0029..0030'dadır. Görev durumları ROADMAP/STATUS'tadır.
+
+| ID | Gereksinim (özet) |
+|---|---|
+| F4.0-00 | Başlangıç: belgeler main'den dosya olarak; görevler F/GEN/KI ile eşlenir; gerçek v6 fixture'ları; tam HUD, 3D, araştırma, araç/uzay, ticaret, siyaset, savaş, terraform, göç kapsam dışı. |
+| F4.0-01 | F3.0 regresyonları: gerçek saat/gün sınırında yaşam saati; host yetkili devlet denetçisi (KI-0026); uyumlu rastgele ana gezegen, uyumsuz yalnız açık seçimle (KI-0030); 3k bor-amonyak 100+ gün (KI-0029). |
+| F4.0-02 | Yerel kaynak defteri: devlet+gövde stoku, atomik rezerv, depo kapasitesi ve görünür taşma, ışınlanma yok, toplamı koruyan v6 geçişi. |
+| F4.0-03 | Sınırlı katalog, tohumlu yataklar, asgari başlangıç kaynağı, keşif aşamaları, zamana/işçiye/güce/depoya bağlı madencilik, tükenme ayarı. |
+| F4.0-04 | Merkezi tarifler: cevher → rafine → bileşen, ikame, gerçek girdi/işçi/enerji/zaman, serbest döngü yok, hedef stok ve durma nedenleri. |
+| F4.0-05 | Fiziksel şebeke: üretici, dağıtıcı, batarya, tüketici; 0/360; öncelikli adil kısıntı; temel yaşam enerjisiz çalışır. |
+| F4.0-06 | İş emri inşası (önizleme, rezerv, süre, ekip, kuyruk, hasar); gövde boyutu/eğim kapasitesi; klasik kip ayrı. |
+| F4.0-07 | Bölgeler (sarma, katman, tür, elle/öneri/otomatik, bütçe), toplu yıkım önizlemesi ve kritik onayı; YZ ile ortak otomasyon. |
+| F4.0-08 | Mimari diller (3–4), oyun öncesi seçim, YZ farklı dil; işleve göre prosedürel biçim; inşaat/hasar görseli; LOD. |
+| F4.0-09 | YZ ekonomisi (aynı komutlar, bütçe, strateji) ve kompakt ekonomi arayüzü (stok/rezerv/±sa/kalan/neden, katalog, kuyruk, şebeke, bölge), 640×360 ve 863×360. |
+| F4.0-10 | Kayıt v7, v1..v6 gerçek fixture, projeksiyon gizliliği, komut doğrulama; F3.0'a karşı A/B (1×, 10× meteor, 500k yakın) ve 10.000 bina yük testi. |
+| F4.0-11 | Kabul senaryoları, ekran görüntüleri, rapor ve izleme belgeleri; merge/deploy yok; F4.0 sonunda dur. |
 
 ## 3. Mimari
 
@@ -435,6 +454,18 @@ Kayıt biçimi: `{ format: "genesis-save", version, state, log }`. Kayıtlar mig
   - Render yakın zoomda yalnız bilinen sektörlere bant ve yağış çizer; düşük kalitede yağış yoktur.
 - **YZ ve adlar (`ai.ts`, `names.ts`).** YZ 6 oyun saatinde bir, oyuncuyla aynı doğrulanmış komutları bütçeli verir. `NameRegistry` adları normalleştirir ve çakışmayı II/III ile çözer. Eski kayıttaki çakışma yalnız uyarıdır.
 - **Sürümler.** Şema 6, kayıt v6 (migrasyon 5: koloni defteri toplamı koruyarak, fauna/toprak türetilir, yaşam döngüsü "dengeli"), protokol 6, şablon v3.
+
+### 9.8 Fiziksel yerel ekonomi, şebeke, inşa ve mimari (F4.0, DEC-0029..0030)
+- **Saat ve denetçi.** `GameState.lifeNext` bir sonraki işlenecek saat sınırıdır; saat tamamen geçince işlenir. `PoliticalState.controller` (`human`/`ai`) YZ'nin kimin için oynadığını belirler; yalnız host değiştirir.
+- **Defter (`economy.ts`).** `Colony.stock` malzeme ve ürünler; `WorkOrder.held` rezerv. Kuru katı kapasite 4.000 + 6.000/depo t. Taşma saatte fazlanın %2'si. Klasik kip F0 global stoku ve anında inşayı korur.
+- **Katalog ve yataklar.** 14 kaynak (eski 7 + 7 metal), 4 ürün. Nadirler ve çözücüler kilitli/kazılmaz. Tohumlu jeoloji, garanti başlangıç yatağı, analiz (`assayed`, kâşif 360 tick), projeksiyonda 10'un kuvveti tahmini, tükenme ayarı.
+- **Üretim.** `planHour` saatlik saf plan (madenler, tesisler, şebeke, rezerv, delta, taşma); `applyPlan` uygular. Tarif seçimi hedefe göre göreli açık; girdi tabanı 150 t.
+- **Şebeke.** Düğüm bağı 2, hizmet 1 sektör; birleşim-bul topolojisi türetilmiş ve önbellekli; öncelik grupları maden/rafineri/atölye/rampa; batarya şarjı kayıtlı.
+- **İnşa.** İş emirleri (`build`/`excavate`/`demolish`, `order` komutu), en çok 3 aktif, 200 kişi/emir; sektör kapasitesi yay/5 ve eğim; meteor hasarı ilerlemeyi siler.
+- **Bölgeler ve YZ.** `zone` komutu; otomatik bölge 6 saatte bir, bütçeli. YZ `suggestBuild` ile aynı öneri işlevini kullanır; aç kolonide yalnız besin/sıvı, sanayi boşta işçi varken.
+- **Sunum.** Ekonomi paneli (`economyPanel.ts`), mimari biçimler (`architectureArt.ts`) ve üç düzeyli bina LOD'u (`render.ts`). Üst satır ana koloninin yerel stoku; tüm koloni toplamı ipucunda.
+- **Sürümler.** Şema 7, kayıt v7 (migrasyon 6: saat, denetçi, jeoloji, analiz, stok dağıtımı, uyumluluk bağışı), protokol 7.
+- **Önbellek ve ölçüm.** Yakın mimari biten biçimleri sınırlı sprite önbelleğinden çizer (160 giriş); şebekesiz sektör kümesi oyun saatinde bir. A/B (TR-030) ve senaryolar (TR-028, `bench/scenarios.bench.ts`) raporda. Açık denge bulgusu: büyük karasal etçil başlangıcında mera tükeniyor (KI-0036).
 
 ## 10. Performans ölçümü (F0-09)
 

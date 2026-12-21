@@ -1,7 +1,17 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-21
-Aktif paket: **F4.0 — DEVAM EDİYOR** ([F4.0](prompts/F4.0.md)); görev durumları aşağıdaki tabloda.
+Aktif paket: yok. Son paket: **F4.0 — KISMEN, teslim edildi** ([F4.0](prompts/F4.0.md), rapor [reports/F4.0](reports/F4.0.md)): 12 görevin 3'ü TAMAMLANDI (00, 01, 10), 9'u KISMEN (02–09, 11). Uygulanan ve test edilenler:
+- F3.0 düzeltmeleri: yaşam saati tick 0'da işlemiyor; devlet denetçisi (insan/YZ) host yetkisiyle (KI-0026 kapalı); "rastgele" ana gezegen uyumlu, uyumsuz yalnız "Zorlu" (KI-0030 kapalı); 3k bor-amonyak sucul koloni YZ yönetiminde 100+ gün;
+- tür kipinde yerel malzeme defteri (devlet + gövde), atomik rezerv, depo kapasitesi ve görünür taşma; gövdeler arası aktarım yok;
+- genişletilmiş katalog (nadirler kilitli), tohumlu yataklar, kâşifle analiz, zamana/işçiye/güce bağlı maden ve tükenme ayarı;
+- merkezi tarifler (çelik, tel, alaşım, bileşen) ve hedef stok otomasyonu;
+- güneş/jeotermal/batarya/direk şebekesi, öncelikli adil kısıntı;
+- inşa/kazı/yıkım iş emirleri, sektör kapasitesi, bölgeler ve bütçeli otomatik inşa, toplu yıkım onayı;
+- dört mimari dil ve prosedürel bina biçimleri; beş sekmeli Ekonomi paneli; YZ ekonomisi aynı komutlarla;
+- kayıt v7, şema 7, protokol 7.
+
+F4.0 eksikleri: sıvı/gaz tankı, besin tesisi ayrımı, yakıtlı üretim (KI-0034); harita katmanı, uyarı histerezisi, bölge şablonu (KI-0033); ortama özel mimari ve kamera iyileştirmesi (KI-0032); denge oyun testi (KI-0029, KI-0031); gerçek Android ve gerçek ağ kanıtı yok (KI-0001); KI-0020 açık. F4.0'da durulmuştur; HUD seçimi ve F5 kullanıcıyı bekliyor.
 
 Önceki paket: **F3.0 — KISMEN, teslim edildi** ([F3.0](prompts/F3.0.md), rapor [reports/F3.0](reports/F3.0.md)): 11 görevin 8'i TAMAMLANDI, 3'ü KISMEN (06, 08, 09). Uygulanan ve test edilenler:
 - nüfus defteri: seçilen başlangıç nüfusu tam (3.000–500.000, devlet veya gezegen kapsamı), devlet+gövde başına yerel koloni stokları (ışınlanma yok);
@@ -13,7 +23,7 @@ Aktif paket: **F4.0 — DEVAM EDİYOR** ([F4.0](prompts/F4.0.md)); görev duruml
 - YZ yaşam döngüsü aynı komutlarla; ad zarı ve ad sicili;
 - Nüfus/Yaşam paneli; kayıt v6, şema 6, protokol 6.
 
-Eksikler: gerçek Android ve gerçek ağ kanıtı yok (KI-0001); KI-0020 açık; baz/çözücüye göre flora şekil farkı ve kullanıcı görsel değerlendirmesi yok; denge oynanarak doğrulanmadı (KI-0029); türe hiç uymayan rastgele ana gezegende başlangıç çöküyor (KI-0030). F3.0'da durulmuştur; HUD seçimi ve F4 kullanıcıyı bekliyor.
+F3.0 eksikleri: gerçek Android ve gerçek ağ kanıtı yok (KI-0001); KI-0020 açık; baz/çözücüye göre flora şekil farkı ve kullanıcı görsel değerlendirmesi yok; denge oynanarak doğrulanmadı (KI-0029); KI-0030 F4.0'da kapandı.
 
 Önceki paket: **F2.1 — KISMEN** ([F2.1](prompts/F2.1.md), rapor [reports/F2.1](reports/F2.1.md)): 11 görevin 6'sı TAMAMLANDI, 5'i KISMEN. Uygulanan ve test edilenler:
 - tür modeli v2;
@@ -33,18 +43,26 @@ Kaynak: [F4.0](prompts/F4.0.md). Görevler ve kabul ölçütleri ROADMAP'in F4.0
 
 | Görev | Durum | Kanıt | Commit |
 |---|---|---|---|
-| F4.0-00 | TAMAMLANDI | belgeler alındı; v6 fixture; docs.test | F4.0-00 commit'i |
-| F4.0-01 | BEKLİYOR | — | — |
-| F4.0-02 | BEKLİYOR | — | — |
-| F4.0-03 | BEKLİYOR | — | — |
-| F4.0-04 | BEKLİYOR | — | — |
-| F4.0-05 | BEKLİYOR | — | — |
-| F4.0-06 | BEKLİYOR | — | — |
-| F4.0-07 | BEKLİYOR | — | — |
-| F4.0-08 | BEKLİYOR | — | — |
-| F4.0-09 | BEKLİYOR | — | — |
-| F4.0-10 | BEKLİYOR | — | — |
-| F4.0-11 | BEKLİYOR | — | — |
+| F4.0-00 | TAMAMLANDI | belgeler alındı; v6 fixture; docs.test | 2c1f4f0 |
+| F4.0-01 | TAMAMLANDI | TR-028; S2; DEC-0029 | 6ac2bb2 |
+| F4.0-02 | KISMEN | TR-028; tank yok (KI-0034) | 4183a5b, 97d3624 |
+| F4.0-03 | KISMEN | TR-028; damar simgesi yok | 4183a5b, b1b10aa |
+| F4.0-04 | KISMEN | TR-028; besin tesisi ayrımı yok (KI-0034) | 4183a5b |
+| F4.0-05 | KISMEN | TR-028; katman şebekesi ve harita katmanı yok | 4183a5b |
+| F4.0-06 | KISMEN | TR-028, TR-029; yüzen platform/tesviye yok | 4183a5b, b1b10aa |
+| F4.0-07 | KISMEN | TR-028, TR-029; şablon yok | 4183a5b, b1b10aa |
+| F4.0-08 | KISMEN | TR-029, TR-030; 2D silüet (KI-0032) | b1b10aa, 97d3624 |
+| F4.0-09 | KISMEN | TR-028, TR-029; harita katmanı/histerezis yok (KI-0033) | 4183a5b, b1b10aa |
+| F4.0-10 | TAMAMLANDI | TR-028, TR-030; gerçek cihaz/ağ yok (KI-0001) | 6ac2bb2, 4183a5b, 97d3624 |
+| F4.0-11 | KISMEN | reports/F4.0; yalnız emülasyon | 97d3624, rapor commit'i |
+
+## F4.0 teslimatı
+- **Dal:** `claude/inspiring-archimedes-ote1wf`.
+- **Merge ve dağıtım:** main'e merge yok; Claude Render'a dağıtım yapmadı. Bilinen son canlı sürüm `5c351ca` (F2.0), bu oturumdan doğrulanamadı.
+- **Sürümler:** kayıt v7, şema 7, protokol 7, şablon v3. v1–v6 kayıtları migrasyonla açılır; v6 global mineral stoku toplam korunarak kolonilere dağıtılır; klasik (life null) v6 kayıtları F3.0 ile aynı hash'le sürer.
+- **Test edilen kod:** `97d3624` üzerinde verify + UI e2e + senaryolar + son A/B (TR-028..030).
+- **Sonraki iş:** kullanıcının HUD seçimi; ardından F5 araştırma. Kendiliğinden başlatılmadı.
+- **Gerçek Android'de bekleyen kontroller:** [reports/F4.0](reports/F4.0.md) §9. Hiçbiri yapılmadı (KI-0001).
 
 ## F3.0 paketi
 Kaynak: [F3.0](prompts/F3.0.md). Görevler ve kabul ölçütleri ROADMAP'in F3.0 bölümünde; ayrıntılı rapor [reports/F3.0](reports/F3.0.md).
@@ -241,16 +259,16 @@ F2.0'ın KISMEN karşıladığı kimlikler (kanıt TR-019/TR-020; ayrıntı MAST
 | GEN-WORLD-03 | KISMEN | GEN-WORLD-01, GEN-WORLD-02, F0-04 |
 | GEN-WORLD-04 | KISMEN | F1-01 |
 | GEN-WORLD-05 | BEKLİYOR | GEN-WORLD-04 |
-| GEN-WORLD-06 | BEKLİYOR | F1-02, GEN-BLD-04 |
+| GEN-WORLD-06 | KISMEN | F1-02, GEN-BLD-04 |
 | GEN-WORLD-07 | KISMEN | F1-03, F1.0-02 |
 | GEN-WORLD-08 | KISMEN | GEN-WORLD-01, GEN-BIO-01 |
 | GEN-ECO-01 | KISMEN | F3-01, GEN-ECO-03 |
 | GEN-ECO-02 | BEKLİYOR | GEN-ECO-01, F5-10, GEN-HIVE-01 |
-| GEN-ECO-03 | BEKLİYOR | F3-01 |
+| GEN-ECO-03 | KISMEN | F3-01 |
 | GEN-ECO-04 | BEKLİYOR | GEN-ECO-03, F5-10 |
 | GEN-ECO-05 | KISMEN | GEN-ECO-01, GEN-WORLD-07 |
-| GEN-ECO-06 | BEKLİYOR | GEN-BLD-04 |
-| GEN-ECO-07 | BEKLİYOR | GEN-ECO-03 |
+| GEN-ECO-06 | KISMEN | GEN-BLD-04 |
+| GEN-ECO-07 | KISMEN | GEN-ECO-03 |
 | GEN-TECH-01 | BEKLİYOR | F2-02, F3-06 |
 | GEN-TECH-02 | BEKLİYOR | GEN-BLD-03, GEN-TECH-01 |
 | GEN-RES-01 | BEKLİYOR | GEN-TECH-01 |
@@ -261,16 +279,16 @@ F2.0'ın KISMEN karşıladığı kimlikler (kanıt TR-019/TR-020; ayrıntı MAST
 | GEN-EXP-03 | BEKLİYOR | GEN-EXP-02, F0-08 |
 | GEN-UI-01 | BEKLİYOR | GEN-EXP-03 |
 | GEN-UI-02 | BEKLİYOR | F5-01, F0-06 |
-| GEN-ART-01 | BEKLİYOR | F2-01 |
-| GEN-ART-02 | BEKLİYOR | GEN-ART-01 |
-| GEN-ART-03 | BEKLİYOR | GEN-ART-02 |
-| GEN-BLD-01 | BEKLİYOR | GEN-BIO-01, GEN-ART-01 |
+| GEN-ART-01 | KISMEN | F2-01 |
+| GEN-ART-02 | KISMEN | GEN-ART-01 |
+| GEN-ART-03 | KISMEN | GEN-ART-02 |
+| GEN-BLD-01 | KISMEN | GEN-BIO-01, GEN-ART-01 |
 | GEN-BLD-02 | BEKLİYOR | GEN-SPACE-02, GEN-SPACE-06, F3-12 |
 | GEN-BLD-03 | BEKLİYOR | GEN-BLD-02 |
-| GEN-BLD-04 | BEKLİYOR | GEN-BLD-01, F3-12 |
-| GEN-BLD-05 | BEKLİYOR | GEN-BLD-04, GEN-WORLD-06 |
-| GEN-BLD-06 | BEKLİYOR | GEN-WORLD-07, GEN-BLD-05 |
-| GEN-BLD-07 | BEKLİYOR | GEN-BLD-05 |
+| GEN-BLD-04 | KISMEN | GEN-BLD-01, F3-12 |
+| GEN-BLD-05 | KISMEN | GEN-BLD-04, GEN-WORLD-06 |
+| GEN-BLD-06 | KISMEN | GEN-WORLD-07, GEN-BLD-05 |
+| GEN-BLD-07 | KISMEN | GEN-BLD-05 |
 | GEN-DEF-01 | BEKLİYOR | GEN-BLD-04, F7-01 |
 | GEN-SPACE-01 | BEKLİYOR | GEN-SPACE-02, GEN-BLD-02 |
 | GEN-SPACE-02 | BEKLİYOR | F1-01, F5-01 |

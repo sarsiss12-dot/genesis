@@ -1,11 +1,11 @@
 # GENESIS — Yol Haritası ve Görev Listesi (ROADMAP)
 
-Tarih: 2026-12-20 · Kaynaklar: [FOUNDATION.0](prompts/FOUNDATION.0.md) · [F1.0](prompts/F1.0.md) · [DESIGN_ADDENDUM_01..14](DESIGN_ADDENDUM_01.md) · [ROADMAP_PRIORITY_V2](ROADMAP_PRIORITY_V2.md) · Tasarım: [MASTER_DESIGN](MASTER_DESIGN.md)
+Tarih: 2026-12-21 · Kaynaklar: [FOUNDATION.0](prompts/FOUNDATION.0.md) · [F1.0](prompts/F1.0.md) · [DESIGN_ADDENDUM_01..14](DESIGN_ADDENDUM_01.md) · [ROADMAP_PRIORITY_V2](ROADMAP_PRIORITY_V2.md) · Tasarım: [MASTER_DESIGN](MASTER_DESIGN.md)
 
 Durum kodları: **BEKLİYOR** · **DEVAM EDİYOR** · **KISMEN** · **TAMAMLANDI** · **BLOKE**
 Kural: Bir görev, kabul kriterlerinin tamamı test kanıtıyla karşılanmadan TAMAMLANDI olarak işaretlenemez. Kısmen karşılanan görev KISMEN olarak işaretlenir ve kalan iş yazılır. Commit referansları, görevin kanıtını içeren commit'tir.
 
-Aktif paket: **F2.0 — DEVAM EDİYOR** (bkz. F2.0 bölümü). Önceki paket: **F1.0 — KISMEN** (FOUNDATION.0 tamamlandı; F0-06/F0-09 gerçek cihaz kanıtı nedeniyle KISMEN). F1.0 paket kimlikleri (`F1.0-xx`), F1 faz backlog kimliklerinden (`F1-xx`) ayrıdır (DEC-0012). F1.0 dışındaki görevler yeni talimat olmadan uygulanmaz.
+Aktif paket: yok — **F4.0 KISMEN, teslim edildi** (3/12 TAMAMLANDI, 9/12 KISMEN; bkz. F4.0 bölümü ve [reports/F4.0](reports/F4.0.md)); sıradaki iş kullanıcının HUD seçimi ve F5, kendiliğinden başlatılmadı. Önceki paketler: F3.0 KISMEN, F2.1 KISMEN, F2.0 KISMEN, F1.0 KISMEN (FOUNDATION.0 tamamlandı; F0-06/F0-09 gerçek cihaz kanıtı nedeniyle KISMEN). Paket kimlikleri (`F1.0-xx` … `F4.0-xx`) faz backlog kimliklerinden (`F1-xx` …) ayrıdır (DEC-0012). Paket dışındaki görevler yeni talimat olmadan uygulanmaz.
 
 ---
 
@@ -451,16 +451,16 @@ Durumlar uygulama kanıtına göredir; bir paket kısmen karşıladığında KIS
 | GEN-WORLD-03 | 01 | Deterministik üretim ve kayıt kalıcılığı | GEN-WORLD-01, GEN-WORLD-02, F0-04 | F1-01, F1-09 | KISMEN |
 | GEN-WORLD-04 | 02 | Yıldız parlaklığı, yörünge mesafesi, atmosfer, basınç, sıcaklık ve çözücü uyumu birlikte üretilir | F1-01 | F1-01, F1-02 | KISMEN |
 | GEN-WORLD-05 | 06 | Her gövde yaşanabilir veya zengin değil: çorak aylar, kayalık dünyalar, katı yüzeysiz gaz devleri, buz dünyaları, isteğe bağlı dağınık gaz/toz bölgeleri (gezegen değil) | GEN-WORLD-04 | F1-01, F1-02, F1-08 | BEKLİYOR |
-| GEN-WORLD-06 | 09 | Fiziksel yarıçap, kullanılabilir arazi, katman ve altyapıyla ölçeklenen büyük gezegen inşa kapasitesi | F1-02, GEN-BLD-04 | F3-12, F9-01 | BEKLİYOR |
+| GEN-WORLD-06 | 09 | Fiziksel yarıçap, kullanılabilir arazi, katman ve altyapıyla ölçeklenen büyük gezegen inşa kapasitesi | F1-02, GEN-BLD-04 | F3-12, F9-01 | KISMEN |
 | GEN-WORLD-07 | 10 | Çevre boyunca tohumlu fiziksel arazi profili: dağ, tepe, vadi, ova, kumsal, sığ deniz, derin okyanus, hendek ve uygun yerde mağara | F1-03, F1.0-02 | F1-03, F9-01 | KISMEN |
 | GEN-WORLD-08 | 12 | YZ türü/anagezegeni oyuncuyla aynı uyumluluk kurallarıyla tohumlu birlikte üretilir (atmosfer, basınç, sıcaklık, çözücü, habitat, besin, enerji, yerçekimi, temel kaynaklar) | GEN-WORLD-01, GEN-BIO-01 | F2-02, F6-01, F2.0-05 | KISMEN |
 | GEN-ECO-01 | 01 | Su ve diğer çözücüler, gazlar ve besinler fiziksel yerel kaynaklardır: taşıma, depolama, geri dönüşüm ve kıtlık var | F3-01, GEN-ECO-03 | F3-01, F3-07, F3-09, F3-13 | KISMEN |
 | GEN-ECO-02 | 01 | Bağımsız şirketler yalnızca geç oyunda (erişilebilir gezegenler arası iletişim, lojistik ve ticaretten sonra), isteğe bağlı politika ve uyumlu bilinçle | GEN-ECO-01, F5-10, GEN-HIVE-01 | F3-11, F6-04 | BEKLİYOR |
-| GEN-ECO-03 | 02 | Sınırlı gerçek kaynak kataloğu (önerilen 10 metal: demir, bakır, alüminyum, titanyum, nikel, tungsten, altın, lityum, uranyum, platin | F3-01 | F3-03, F3-04, F3-05, F3-09 | BEKLİYOR |
+| GEN-ECO-03 | 02 | Sınırlı gerçek kaynak kataloğu (önerilen 10 metal: demir, bakır, alüminyum, titanyum, nikel, tungsten, altın, lityum, uranyum, platin | F3-01 | F3-03, F3-04, F3-05, F3-09 | KISMEN |
 | GEN-ECO-04 | 06 | Kolonisiz çıkarım: fiziksel atmosfer toplayıcılı yörünge istasyonları, robotik yüzey madenciliği, sonra yüzen tesisler | GEN-ECO-03, F5-10 | F3-14, F9-09 | BEKLİYOR |
 | GEN-ECO-05 | 10 | Su ekolojisi, yenilenebilir balıkçılık, türe uygun besin, sürdürülebilir hasat ve tükenme, deniz tabanı yatakları, açık deniz platformları, hidrotermal enerji | GEN-ECO-01, GEN-WORLD-07 | F3-07, F3-14, F4-08 | KISMEN |
-| GEN-ECO-06 | 11 | Jeneratör, dağıtıcı, sınırlı kapsama ve kapasite, iletim hatları, depolama, acil yedekli yerel fiziksel enerji ağları | GEN-BLD-04 | F3-08, F9-07 | BEKLİYOR |
-| GEN-ECO-07 | 11 | Önerilen basitleştirilmiş zincir: ham cevher → rafine malzeme → ileri bileşen | GEN-ECO-03 | F3-06 | BEKLİYOR |
+| GEN-ECO-06 | 11 | Jeneratör, dağıtıcı, sınırlı kapsama ve kapasite, iletim hatları, depolama, acil yedekli yerel fiziksel enerji ağları | GEN-BLD-04 | F3-08, F9-07 | KISMEN |
+| GEN-ECO-07 | 11 | Önerilen basitleştirilmiş zincir: ham cevher → rafine malzeme → ileri bileşen | GEN-ECO-03 | F3-06 | KISMEN |
 | GEN-TECH-01 | 02 | Geniş modüler araştırma grafiği: dallar arası önkoşullar, biyolojiye özgü alternatif yollar, paralel araştırma, pratik açılımlar (araştırma → altyapı → faaliyet → sonuç) | F2-02, F3-06 | F4-01, F4-02 | BEKLİYOR |
 | GEN-TECH-02 | 05 | Biyolojik ve elektromanyetik fırlatıcılar için ayrı yükseltme yolları (yay, hız, yük, isabet, bekleme, verim) | GEN-BLD-03, GEN-TECH-01 | F4-02 | BEKLİYOR |
 | GEN-RES-01 | 01 | Alternatif araştırma yolları | GEN-TECH-01 | F4-01, F4-02 | BEKLİYOR |
@@ -471,16 +471,16 @@ Durumlar uygulama kanıtına göredir; bir paket kısmen karşıladığında KIS
 | GEN-EXP-03 | 02 | Gözlemci geometrisi, görüş hattı, dönüş, aydınlanma ve sensöre göre kısmi yüzey keşfi | GEN-EXP-02, F0-08 | F1-06, F1-12, F8-05 | BEKLİYOR |
 | GEN-UI-01 | 02 | Yakın gezegen görünümünde kenar yön göstergeleri (ana gezegen, yıldız, bilinen gövdeler, izlenen kendi araçları) | GEN-EXP-03 | F1-12, F10-02 | BEKLİYOR |
 | GEN-UI-02 | 02 | Filolar ve araç türleri için kompakt hızlı seçim | F5-01, F0-06 | F5-01, F10-02 | BEKLİYOR |
-| GEN-ART-01 | 01 | Oyun öncesi mimari şablonlar | F2-01 | F3-12 | BEKLİYOR |
-| GEN-ART-02 | 01 | Deterministik, prosedürel, devlete özgü bina varyasyonu | GEN-ART-01 | F3-12, F10-05 | BEKLİYOR |
-| GEN-ART-03 | 01 | YZ devletlerinin ayırt edilebilir görünümü | GEN-ART-02 | F6-01 | BEKLİYOR |
-| GEN-BLD-01 | 01 | Habitata ve topluma özgü işlevsel binalar (yalnızca görünüm değişikliği değil) | GEN-BIO-01, GEN-ART-01 | F3-12, F9-08 | BEKLİYOR |
+| GEN-ART-01 | 01 | Oyun öncesi mimari şablonlar | F2-01 | F3-12 | KISMEN |
+| GEN-ART-02 | 01 | Deterministik, prosedürel, devlete özgü bina varyasyonu | GEN-ART-01 | F3-12, F10-05 | KISMEN |
+| GEN-ART-03 | 01 | YZ devletlerinin ayırt edilebilir görünümü | GEN-ART-02 | F6-01 | KISMEN |
+| GEN-BLD-01 | 01 | Habitata ve topluma özgü işlevsel binalar (yalnızca görünüm değişikliği değil) | GEN-BIO-01, GEN-ART-01 | F3-12, F9-08 | KISMEN |
 | GEN-BLD-02 | 04 | Coğrafi konumlu fırlatma altyapısı | GEN-SPACE-02, GEN-SPACE-06, F3-12 | F3-12, F5-07, F9-03 | BEKLİYOR |
 | GEN-BLD-03 | 05 | Elektromanyetik fırlatıcı: geniş ayarlanabilir yay, yüksek malzeme maliyeti | GEN-BLD-02 | F3-12, F9-08 | BEKLİYOR |
-| GEN-BLD-04 | 07 | Modüler gezegen bina kataloğu: sanayi, nüfus/yaşam desteği, bilim, taşıma/lojistik, kültür/mutluluk, enerji, yönetim, yeraltı altyapısı | GEN-BLD-01, F3-12 | F3-12, F9-08 | BEKLİYOR |
-| GEN-BLD-05 | 09 | Manuel, yarı otomatik ve tam otomatik gezegen inşası | GEN-BLD-04, GEN-WORLD-06 | F3-12 | BEKLİYOR |
-| GEN-BLD-06 | 10 | Araziye duyarlı yerleşim alanları, erişilebilir kıyıda liman, su altı/deniz tabanı binaları, tüneller, maliyetli kazı ve tesviye, basınç/derinlik kısıtları | GEN-WORLD-07, GEN-BLD-05 | F3-12, F9-01 | BEKLİYOR |
-| GEN-BLD-07 | 11 | Bölge, katman, bina türü ve filtreyle toplu seçim/yıkım | GEN-BLD-05 | F3-12, F9-10 | BEKLİYOR |
+| GEN-BLD-04 | 07 | Modüler gezegen bina kataloğu: sanayi, nüfus/yaşam desteği, bilim, taşıma/lojistik, kültür/mutluluk, enerji, yönetim, yeraltı altyapısı | GEN-BLD-01, F3-12 | F3-12, F9-08 | KISMEN |
+| GEN-BLD-05 | 09 | Manuel, yarı otomatik ve tam otomatik gezegen inşası | GEN-BLD-04, GEN-WORLD-06 | F3-12 | KISMEN |
+| GEN-BLD-06 | 10 | Araziye duyarlı yerleşim alanları, erişilebilir kıyıda liman, su altı/deniz tabanı binaları, tüneller, maliyetli kazı ve tesviye, basınç/derinlik kısıtları | GEN-WORLD-07, GEN-BLD-05 | F3-12, F9-01 | KISMEN |
+| GEN-BLD-07 | 11 | Bölge, katman, bina türü ve filtreyle toplu seçim/yıkım | GEN-BLD-05 | F3-12, F9-10 | KISMEN |
 | GEN-DEF-01 | 07 | Bölgesel yüzey duvarları, kapılar, kaleler, sığınaklar, garnizonlar, hava ve yörünge savunması, kalkanlar, biyolojik kuleler, yörünge savunma platformları | GEN-BLD-04, F7-01 | F7-05 | BEKLİYOR |
 | GEN-SPACE-01 | 01 | Habitata özgü erken uzay erişimi | GEN-SPACE-02, GEN-BLD-02 | F5-07 (REQ-P05) | BEKLİYOR |
 | GEN-SPACE-02 | 03 | KSP esinli basitleştirilmiş yörünge mekaniği: yakıtsız süzülme, fırlatma/transfer/düzeltme/yakalama/iniş için sonlu yanmalar | F1-01, F5-01 | F5-06, F5-07 | BEKLİYOR |
@@ -673,103 +673,103 @@ Kaynak: [F4.0](prompts/F4.0.md) · İnceleme: [reviews/F3.0](reviews/F3.0.md) ·
 - Kabul: Dal/HEAD doğrulaması; main'deki F4.0 talimatı, reviews/F3.0 ve ROADMAP_PRIORITY_V2 eki merge olmadan dosya olarak alınır; görevler F/GEN/KI ile eşlenir; v6 gerçek kayıt fixture'ları ve F3.0 performans tabanı hazırlanır; kapsam dışı işler (tam HUD, 3D, araştırma, araç/uzay, ticaret, siyaset, savaş, terraform, göç) backlog'da kalır.
 - Kanıt: main'den dosya olarak alınan prompts/F4.0, reviews/F3.0, ROADMAP_PRIORITY_V2 F4.0 bölümü; ead458e ile üretilen gerçek v6 kayıt fixture'ları (tür + klasik); F3.0 performans tabanı yapısı; docs.test
 - Kalan: —
-- Commit: F4.0-00 commit'i
+- Commit: 2c1f4f0
 
 ### F4.0-01 — F3.0 kritik regresyonları
 - Bağımlılık: F4.0-00
 - Eşleme: KI-0026, KI-0029, KI-0030, reviews/F3.0
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
 - Kabul: Yaşam saati gerçek geçen saat/gün sınırında bir kez; 0/1, 59/60, 1439/1440 ve yarıda kayıt testleri; devlet denetçisi (insan/YZ) host yetkisiyle, devir/geri devir, insan komutunu YZ ezmez; rastgele ana gezegen uyumlu profilden, uyumsuz başlangıç yalnız açık 'zorlu' seçimiyle; 3k bor-amonyak sucul 100+ gün otomatik yönetimde.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: f40sim 14 test (saat 0/1, 59/60, 1439/1440, yarıda kayıt, gerçek v6 fixture; denetçi devri; rastgele/zorlu; 3k bor 100 gün); senaryo S2 (120 gün); TR-028
+- Kalan: Genel denge oyun testi (KI-0029, KI-0031)
+- Commit: 6ac2bb2
 
 ### F4.0-02 — Fiziksel yerel kaynak defteri ve depolar
 - Bağımlılık: F4.0-01
 - Eşleme: F3-01, F3-02, F3-09, GEN-ECO-01
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: Tür kipinde mineral/ara ürün stoku devlet+gövde kolonisinde; rezervasyon ayrı ve atomik, iptalde kullanılmayan iade; depo kapasitesi ve görünür taşma; gövdeler arası anlık aktarım yok; v6 global stoklarının toplamı koruyarak kolonilere dağıtımı.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: f40sim (yerel stok, v6→v7 toplam korunur, ışınlanma yok, atomik rezerv, malzeme muhasebesi); S3; TR-028
+- Kalan: Sıvı/gaz tankı (KI-0034); koloni içi mesafe/erişim ağı; küresel toplam yalnız HUD ipucunda; ele geçirme
+- Commit: 4183a5b, 97d3624
 
 ### F4.0-03 — Kaynak kataloğu, damarlar, keşif ve madencilik
 - Bağımlılık: F4.0-02
 - Eşleme: GEN-ECO-03, F3-03, F3-04, F3-05, F3-15
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: Eski kaynak kimlikleri korunur; sınırlı gerçek metal kataloğu (nadirler kilitli); tohumlu yüzey/yeraltı rezervi; başlangıçta asgari erişilebilir kaynak; keşif aşamaları (bilinmiyor → saha tespiti → analiz); maden binası zamana, işçiye, enerjiye ve depoya bağlı; tükenme ayarı.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: f40sim (katalog, analizli/analizsiz sektör, maden zaman/işçi/güç, tükenme ayarı, kâşif analizi); TR-028
+- Kalan: Damar simgesi/renk körlüğü düzeni; deniz tabanı uygunluğu basit; ayrı sondaj
+- Commit: 4183a5b, b1b10aa
 
 ### F4.0-04 — Basit gerçek üretim zincirleri
 - Bağımlılık: F4.0-03
 - Eşleme: GEN-ECO-07, F3-06, F3-07, F3-13
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: Merkezi tarif tablosu: cevher → rafine → bileşen; ikame girdi; işçi, enerji, zaman ve kapasite gerçek; serbest döngü yok; hedef stok otomasyonu ve durma nedenleri; geri dönüşüm net kayıplı.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: f40sim (çelik/tel gerçek girdiyle, girdi tabanı, ikame, durma nedeni); S3; TR-028
+- Kalan: Besin tesisi ayrımı, yakıt/kimyasal hammadde ayrımı, elle tarif seçimi (KI-0034)
+- Commit: 4183a5b
 
 ### F4.0-05 — Enerji üretimi ve fiziksel şebeke
 - Bağımlılık: F4.0-02
 - Eşleme: GEN-ECO-06, F3-08
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: Üretici, dağıtıcı/hat, batarya, tüketici; aynı gövde ve sahiplikte bitişiklik grafı, 0/360 sarma, yeraltı bağlantısı; güneş/jeotermal (her habitat için erken yol), yakıtlı üretim kilitli; öncelikli adil bölüşüm, batarya, kesinti, birleşme/ayrılma; temel yaşam tesisleri enerjisiz çalışmayı sürdürür.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: f40sim (0/360 bağlantı, ayrı şebekeler, öncelik ve adil kısıntı, batarya, enerjisiz yaşam); S3 kesinti ve yeniden bağlanma; TR-028
+- Kalan: Yeraltı/deniz tabanı ayrı şebeke katmanı; harita katmanı; yakıtlı üretim kilitli
+- Commit: 4183a5b
 
 ### F4.0-06 — İnşa kuyruğu, arazi kapasitesi ve iş gücü
 - Bağımlılık: F4.0-02, F4.0-05
 - Eşleme: GEN-BLD-01, GEN-BLD-04, GEN-BLD-06, GEN-WORLD-06, KI-0027, KI-0018
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: Tür kipinde inşa: önizleme, malzeme rezervasyonu, iş gücü ve zamanla ilerleyen iş emri; kuyruk/öncelik/duraklat/iptal/hasar; sektör kapasitesi gövde boyutu ve eğimle; habitat ve katman kuralları; kazı ve yıkım da iş emri; klasik kip eski semantik.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: f40sim (iş emri, önizleme, rezerv, ekip, kapasite, meteor hasarı); economy e2e; TR-028, TR-029
+- Kalan: Yüzen platform, tesviye; iş gücü koloni düzeyinde (KI-0027)
+- Commit: 4183a5b, b1b10aa
 
 ### F4.0-07 — Bölgeler, inşa otomasyonu, toplu yönetim
 - Bağımlılık: F4.0-06
 - Eşleme: GEN-BLD-05, GEN-BLD-07
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: Açı aralığı/katman bölgeleri (konut, tarım, maden, sanayi, enerji, koruma, karma) ve benzersiz adlar; manuel/yarı/tam otomatik inşa aynı komutlarla, bütçe ve iş üst sınırıyla; toplu yıkım önizleme ve kritik onay; bölge planı şablon olarak.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: f40sim (benzersiz ad, çakışma, 0/360, bütçeli tam otomatik, toplu yıkım onayı); S3; economy e2e; TR-028, TR-029
+- Kalan: Bölge şablonu kaydet/uygula; bölge renk katmanı
+- Commit: 4183a5b, b1b10aa
 
 ### F4.0-08 — Özgün habitat mimarisi ve yakın yüzey
 - Bağımlılık: F4.0-06
 - Eşleme: GEN-ART-01, GEN-ART-02, GEN-BLD-01, KI-0025
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: Pregame mimari dil seçimi (3–4 stil), YZ'ye deterministik farklı stil; bina işlevine ve habitata göre prosedürel biçim; inşaat/kesinti/hasar görseli; uzakta gruplu sayı; yakın kamera çerçevesi; kalite LOD.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: pregame e2e (stil seçimi, YZ farklı stil); stil sayfası ve oyun içi görüntü; A/B archForms; TR-029, TR-030
+- Kalan: Ortama özel biçim, kamera/doku/flora iyileştirmesi, görsel değerlendirme (KI-0032)
+- Commit: b1b10aa, 97d3624
 
 ### F4.0-09 — YZ ekonomisi ve kompakt yönetim arayüzü
 - Bağımlılık: F4.0-07
 - Eşleme: GEN-AI-01, KI-0024, KI-0026
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: YZ aynı planlayıcı ve komutlarla, bütçeli; ekonomi paneli (stok, rezerve, ±/sa, kalan süre, neden), inşa kataloğu ve önizleme, iş kuyruğu, şebeke özeti, bölge yönetimi; 640×360 ve 863×360; küçük başlangıç yönlendirmesi.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: f40sim (YZ iş emirleri); economy e2e 640×360 ve 863×360; S1; TR-028, TR-029
+- Kalan: Harita katmanı, uyarı histerezisi, 640×360 kaydırma (KI-0033)
+- Commit: 4183a5b, b1b10aa
 
 ### F4.0-10 — Kayıt, yetki, güvenlik, optimizasyon
 - Bağımlılık: F4.0-09
 - Eşleme: F0-04, F0-08, KI-0020, KI-0001
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
 - Kabul: Kayıt v7/şema 7/protokol 7; v1–v6 gerçek fixture; toplam koruyan geçiş; projeksiyon gizliliği; komut doğrulaması; saatlik güncelleme, topoloji önbelleği; F3.0 ile aynı iş yükünde A/B ve yoğun yapı stresi.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: v1–v6 fixture testleri, v7 roundtrip, projeksiyon gizliliği, komut doğrulama testi, replay; A/B 4 senaryo ve 10k bina stresi; ekonomi bench; TR-028, TR-030
+- Kalan: Gerçek ağ ve gerçek cihaz (KI-0001); KI-0020 açık
+- Commit: 6ac2bb2, 4183a5b, 97d3624
 
 ### F4.0-11 — Kabul senaryoları ve teslim
 - Bağımlılık: F4.0-10
 - Eşleme: DEVELOPMENT_REPORTING
-- Durum: BEKLİYOR
+- Durum: KISMEN
 - Kabul: Gerçek senaryo sayıları; temel oynanabilir akış; ekran görüntüleri; docs/reports/F4.0.md; izleme belgeleri; push; merge/deploy yok; F4.0 sonunda dur.
-- Kanıt: —
-- Kalan: —
-- Commit: —
+- Kanıt: bench/scenarios (S1–S4); verify + UI e2e; ekran görüntüleri; reports/F4.0
+- Kalan: Gerçek Android ve oyuncu denemesi yok
+- Commit: 97d3624, rapor commit'i
