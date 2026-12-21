@@ -215,7 +215,7 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
    * never gated content an F4.1 colony depended on; refineries keep making
    * steel/wire). Colonies' power order gets the new 'lab' group last, and an
    * underground power building without a vertical port gets a compatibility
-   * pylon in its sector (KI-0040 port rule, DEC-0051).
+   * pylon in its sector (KI-0040 port rule, DEC-0033).
    */
   8: (save) => {
     const state = save.state as unknown as GameState;

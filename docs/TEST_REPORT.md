@@ -572,3 +572,26 @@ Yöntem: `e2e/ab.mjs`, Pixel 7 yatay emülasyonu, CPU 4×, kalite yüksek, aynı
 - **İlk ölçümdeki düşüş:** 1×/10× meteorda %5–7. Neden: HUD zamanlayıcısının değişmeyen DOM yazıları. `460b5a2` ile giderildi.
 - **Çizim süresi:** 10× meteorda +0,28 ms kaldı (etiket çakışma denetimi olası neden, doğrulanmadı).
 - Emülatör sonuçları gerçek telefon FPS'i değildir. KI-0020 açık.
+
+### TR-034 · 2026-12-21 · F5.0-01..09 · GEÇTİ (Node)
+- `npm run verify`: Vitest 27 dosya, 313/313; lint, typecheck, build temiz.
+- `tests/f50sim.test.ts` 17 test: P0 ekonomi (3), araştırma (6), otomatik keşif, göksel keşif (3), depo, v8 → v9 geçişi (914a3a6'da üretilen gerçek v8 fikstürü), harita profilleri, bina seçimi (0/360, ters dönüş).
+- Gereksinimi değişen testler: `f40sim`, `hud1data` (analizsiz yatak bilinmiyor), `species.test.ts` (bilinmeyen gövdenin iklimi yok), şema 8 → 9 beklentileri.
+- Senaryo M1 (`bench/f50-scenarios-M1.json`): 4 biyokimya × 3k/50k/500k, 30 gün, YZ; kıtlık 0, kriz 0; nüfus büyümesi F4.1 ile aynı; 500k ilk rafine 1. saatte.
+
+### TR-035 · 2026-12-21 · F5.0-05/10 · GEÇTİ (masaüstü Chromium + emülasyon; gerçek cihaz YOK)
+- `node e2e/run.mjs ui` 168 PASS; `hud` 42 PASS (640×360, 863×360, PC; araştırma paneli dahil); `pregame` 52 PASS; FAIL yok.
+- Görüntüler: `docs/screenshots/F5.0/` (HUD, araştırma paneli 3 boyut, gökyüzü başlangıç/tespit).
+
+### TR-036 · 2026-12-21 · F5.0-10 (KI-0020) · ÖLÇÜLDÜ (emülasyon; gerçek cihaz yok)
+`node e2e/ab.mjs f41=<914a3a6> f50=<F5.0> -- <senaryo> 3`, Pixel 7 yatay emülasyonu, CPU 4×, 3 tekrar medyan. Ham: `e2e/results/ab-f50-final-*.json`.
+
+| Senaryo | FPS F4.1 / F5.0 | Kare p95 ms | Çizim ort. ms | Tick ort. ms |
+|---|---|---|---|---|
+| 1× normal | 22,1 / 21,9 | 66,7 / 66,7 | 2,92 / 2,85 | 0,092 / 0,085 |
+| 500k yakın | 8,8 / 8,8 | 150 / 149,9 | 7,43 / 6,84 | 0,124 / 0,159 |
+| 500k + 10.000 bina | 8,1 / 8,1 | 150,1 / 166,7 | 11,23 / 10,06 | 0,140 / 0,196 |
+
+- Düşen tick yok; pencere içi çarpmalar eşit.
+- Tick maliyeti 500k'da +%28/+%40 (araştırma, gözlem, depo; mutlak < 0,06 ms). Çizim değişmedi veya hızlandı.
+- Emülatör sonuçları gerçek telefon FPS'i değildir. KI-0020 açık.

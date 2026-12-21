@@ -426,3 +426,71 @@ describe('F5.0-09 v8 save migration', () => {
     for (const st of s1.state.states) expect(projectState(s1.state, st.id).bodies.length).toBe(s1.state.bodies.length);
   });
 });
+
+// ------------------------------------------------------------------ F5.0-02/03 knowledge profiles and building pick
+import { Camera } from '../src/app/camera';
+import { layoutSystem } from '../src/app/scale';
+import { layoutBuildings } from '../src/app/render';
+import { pick } from '../src/app/pick';
+import { depositKnowledge, knowsFn, mapsFn } from '../src/sim/knowledge';
+import { PROFILE_MIN_PX, reliefScale, surfaceFactor } from '../src/app/relief';
+import { testConfig as cfgOf } from './helpers';
+
+describe('F5.0-02 start map profiles', () => {
+  it('region / partial / surface differ in mapped geography only; deposits and contents stay unknown', () => {
+    const counts: Record<string, number> = {};
+    for (const mk of ['region', 'partial', 'surface'] as const) {
+      const s = Session.fromConfig(cfgOf({ seed: 'f50-map', species: sp(), demoAssets: false, homeworld: 'fitted', startPopulation: 3000, mapKnowledge: mk }));
+      const st = me(s.state);
+      const body = homeOf(s.state);
+      const knows = knowsFn(s.state, st.id);
+      const maps = mapsFn(s.state, st.id);
+      counts[mk] = body.sectors.filter((x) => maps(body.id, x.index)).length;
+      const onlyMapped = body.sectors.filter((x) => maps(body.id, x.index) && !knows(body.id, x.index));
+      if (mk === 'region') expect(onlyMapped).toHaveLength(0);
+      else expect(onlyMapped.length).toBeGreaterThan(0);
+      for (const x of onlyMapped) expect(depositKnowledge(s.state, st.id, body, x, 'surface').level).toBe('unknown');
+      const v = projectState(s.state, st.id);
+      for (const x of onlyMapped) expect(v.bodies.find((b) => b.id === body.id)!.sectors[x.index]!.surface).toBeNull();
+    }
+    expect(counts.region!).toBeLessThan(counts.partial!);
+    expect(counts.partial!).toBeLessThan(counts.surface!);
+  });
+});
+
+describe('F5.0-03 building hit-test follows the drawn symbol (seam and reverse spin)', () => {
+  it('every drawn building mark picks its own sector at rotation near 0/360 and with reverse spin', () => {
+    for (const spin of [1, -1] as const) {
+      const s = game(sp(), 50000, 'f50-pick');
+      const body = homeOf(s.state);
+      body.spin = spin;
+      const st = me(s.state);
+      for (const rot0 of [0.999, 0.25]) {
+        body.rotation0 = rot0;
+        const cam = new Camera();
+        cam.resize(1280, 720);
+        const t = s.state.tick * 60;
+        let layout = layoutSystem(s.state, t);
+        const vis0 = layout.get(body.id)!;
+        cam.focus(vis0, 420 / vis0.r);
+        layout = layoutSystem(s.state, t);
+        const vis = layout.get(body.id)!;
+        const sr = vis.r * cam.zoom;
+        const sp0 = cam.worldToScreen(vis);
+        const n = body.sectors.length;
+        const ground = body.surfaceKind === 'rocky' && sr >= PROFILE_MIN_PX ? (i: number) => surfaceFactor(body, (i + 0.5) / n, 'top', reliefScale(sr)) : () => 1;
+        const marks = layoutBuildings(body, sr, vis.rotation, (i) => body.sectors[i]!.owner === st.id, ground);
+        expect(marks.length).toBeGreaterThan(0);
+        let hits = 0;
+        for (const m of marks) {
+          const p = pick(s.state, cam, layout, { x: sp0.x + m.x, y: sp0.y + m.y }, st.id);
+          // Units sit on the surface too; where a unit is closer it wins (units first).
+          if (p?.kind === 'unit') continue;
+          expect(p, `spin ${spin} rot ${rot0} sector ${m.sector}`).toMatchObject({ kind: 'building', sector: m.sector });
+          hits++;
+        }
+        expect(hits).toBeGreaterThan(0);
+      }
+    }
+  });
+});

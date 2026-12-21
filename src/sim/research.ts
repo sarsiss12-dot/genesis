@@ -391,7 +391,7 @@ export function claimSite(st: PoliticalState, seed: number, body: Body, sector: 
 // --------------------------------------------------------- start / legacy
 
 /**
- * Starting knowledge from the species identity (sandbox asymmetry, DEC-0050):
+ * Starting knowledge from the species identity (sandbox asymmetry, DEC-0032):
  * every species knows how to build in its own medium; the energy source of its
  * starter grid; chemotrophs read rocks (geology); strong perception gives
  * basic observation; a non-water solvent knows its own chemistry. Subterranean

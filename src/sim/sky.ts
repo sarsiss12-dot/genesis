@@ -11,7 +11,7 @@
  *                  world (geography only, never deposits or colonies).
  *   4 known      — the star, explored bodies, and every body in classic
  *                  worlds / older saves (`sky` absent).
- * Observation is an analytic model (DEC-0053): integer costs from the
+ * Observation is an analytic model (DEC-0035): integer costs from the
  * distance/radius ratio, a solar glare cone, no ray casting.
  */
 import { atan2Turns, wrapTurns } from './dmath';

@@ -325,3 +325,33 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Karar 6: Stil aileleri (HUD.1-04).** Kabul edilen üç aile: A kafes (`lattice`), B katman (`strata`), C kabuk (`shell`). Dördüncü stil `fiber` silinmez, A ailesine eşlenen eski stil olarak okunur. Yeni türlerde varsayılan `lattice`; YZ habitata uygun aile seçer.
 - **Karar 7: HUD (HUD.1-01..03).** Kaynak verisi tek saf katmandan (`hudData.ts`), oyuncu görüşüyle sınırlı; DOM en çok 500 ms'de veya tick değişince güncellenir. Tek etkin panel kaydı (`openModule`). Görünüm tercihleri (geliştirici katmanı, saydamlık, ölçek, yakın odak konumu) görünüm ayarlarında; hızlı seçim sabitleri `localStorage`'ta (tohum + ana gövde anahtarı, en çok 8), sim ve MP yetkisinden ayrı. Yakın odak yalnız kamerayı değiştirir.
 - **Reddedilen:** besin için alt tür stokları; sınırsız mera; yakıtı ayrı (çift) stokta tutmak; dördüncü stili silip kayıt bozmak; üst çubuğu iki satıra bölmek; kaynak menüsü için hover.
+
+## DEC-0032 · 2026-12-21 · KABUL — Başlangıç bilgisi asimetrisi ve araştırma çekirdeği (F5.0-04)
+- **Karar 1: Üç ağaç, üç ortak havuz.** A Yaşam ve Çevre, B Madde/Enerji/Mühendislik, C Uzay/Hareket/Algılama; puanlar Biyolojik/Teknik/Uzaysal havuzlarda ve ağaçlar arası harcanabilir. Çağ sistemi yok.
+- **Karar 2: Katalog veri güdümlü** (33 düğüm, kararlı `techId`, AND `req` + OR `anyOf`, doğrulayıcı). F6/F7 bağımlılıkları "gelecek araç paketi" olarak araştırılamaz; işlevsiz ama tamamlanabilir teknoloji yok.
+- **Karar 3: Proje modeli.** En çok 3 paralel proje, kuyruk 8; havuz ihtiyacı olan projeler arasında eşit bölünür (kalan önce ilkine); iptal tam iade (rezervasyon politikası) ve yetim kuyruk girdisi düşer; tamamlanma saatlik simülasyon adımında.
+- **Karar 4: Puan kaynağı.** Gerçek laboratuvar/gözlemevi: 6/sa × personel × enerji × durum (binde birlik, tam sayı); açık araştırma koloni başına her havuza +1/sa (≥100 nüfus); numune 8, anomali 40, sektör başına devlet başına bir kez.
+- **Karar 5: Başlangıç bilgisi** türün kimliğinden: kendi ortamında inşa ve yaşam desteği, başlangıç enerjisi, kemotrof → jeoloji, fototrof → güneş, su dışı çözücü → çözücü kimyası, yüksek algı → gözlem; eski yeraltı habitatı → jeoloji + yeraltı mühendisliği. Hiçbir temel türe evrensel yeraltı erişimi bedava verilmez.
+- **Karar 6: Klasik dünyalar** (`research: null`) kilitsizdir; tür dünyalarında araştırma zorunlu alan.
+- **Reddedilen:** çağlar; disiplin başına ayrı çok sayıda puan türü; YZ'ye bedava teknoloji; iptalde kısmi kayıp (oyuncuyu cezalandırıp mikro yönetim artırıyordu).
+
+## DEC-0033 · 2026-12-21 · KABUL — Katman portu ve uyumluluk pilonu (F5.0-01, KI-0040)
+- Yeraltı tüketicisi yüzey şebekesine yalnız kendi sektöründeki pilon (port) üzerinden bağlanır; aynı sektörde olmak tek başına yetmez. Kendi üreticisi olan yeraltı adası kendi içinde çalışır.
+- v8 → v9 geçişinde portsuz, güç tüketen yeraltı yapısı olan sektöre bir yeraltı pilonu verilir (oyuncu mevcut üretimini kaybetmez). Eski jeotermal/kazı kullanımı `B_GEOTHERMAL`/`B_UNDERGROUND` iznine dönüşür.
+
+## DEC-0034 · 2026-12-21 · KABUL — Tek bilgi sözleşmesi ve başlangıç harita profilleri (F5.0-02)
+- Yatak bilgisi tek işlevden (`depositKnowledge`): bilinmiyor / tespit (sinyal 0–3) / analiz (2 anlamlı basamak tahmin) / ölçüm (`B_GEO_SURVEY`). UI, overlay, projeksiyon ve YZ aynı işlevi kullanır.
+- Harita profilleri (bölge/kısmi/yüzey) yalnız coğrafya (`mapped`) verir; içerik keşif ister.
+- Yeni oyunda yeraltı başlangıç habitatı yok; eski kayıt ve şablonlar okunur.
+
+## DEC-0035 · 2026-12-21 · KABUL — Göksel keşif: analitik gözlem ve gökyüzü düzeyleri (F5.0-07)
+- Devlet başına gövde düzeyi: gizli/silüet/tespit/yörünge ölçüldü/biliniyor. `sky` alanı yoksa (klasik, eski kayıt) her gövde bilinir.
+- Gözlem: gözlemevi-saati; tek hedef/saat; maliyet 4 × bit uzunluğu(uzaklık/yarıçap); parlama konisi (cos > 0,985). Yalnız `sqrt` ve tam sayı: motor bağımsız determinizm. `C_CELESTIAL` ×2 hız ve yörünge ölçümü; ölçülen gövdede bakan yarımküre yalnız coğrafya olarak haritalanır.
+- Projeksiyon düzey < 2 gövdeden ad, iklim, arazi ve sektör verisini siler; `publicPart` gövdeleri yalnız ortak taslakla karşılaştırır.
+- **YAKLAŞIK:** gece/gündüz ve gövde engellemesi yok; yörünge ölçümü kesin yörüngenin kendisini gösterir (belirsizlik elipsi yok).
+- **Reddedilen:** ışın izleme; gövdeleri projeksiyondan tamamen çıkarmak (meteor ve uydu başvuruları bozulurdu).
+
+## DEC-0036 · 2026-12-21 · KABUL — Depo hizmeti ilk dilimi (F5.0-08)
+- Depo = depo binası olan sektör veya koloni çekirdeği (en kalabalık sektör; her zaman hizmet verir, kilitlenme yok). Menzil max(3, ⌊n/16⌋) sektör; yeni depo 2× menzile kadar.
+- İş emri rezervasyonu değişmedi; ekip en yakın depodan sektör başına 1 saat yürür (`WorkOrder.arrive`), yolda ekip payı almaz.
+- Kompleks/footprint, bireysel işçi ve yük taşıma sonraki dilim (KI-0043).

@@ -867,3 +867,39 @@ Kaynak: [F4.1-HUD.1](prompts/F4.1-HUD.1.md) · İnceleme: [reviews/F4.0](reviews
 - Kanıt: hud1data (stil aileleri, eski fiber, underHud); hudui e2e (yakın odak serbest alanda, yukarı bakar, kayma 0)
 - Kalan: Yeniden çizim ayrı ART paketi (bilerek)
 - Commit: c8bc00d, a91166c
+
+## F5.0 — Araştırma çekirdeği, bilgi sözleşmesi, keşif ve göksel gözlem
+Kaynak: [prompts/F5.0](prompts/F5.0.md). Rapor: [reports/F5.0](reports/F5.0.md). Taban `914a3a6`.
+
+### F5.0-00 — Başlangıç ve belge alımı
+- Durum: TAMAMLANDI · Kanıt: belgeler dalda · Commit: 943ab74
+
+### F5.0-01 — P0 ekonomi kapanışı (KI-0038/0039/0040)
+- Durum: TAMAMLANDI · Kanıt: f50sim F5.0-01 (3 test), M1 (500k ilk rafine 1. sa) · Kalan: oyuncu dengesi (KI-0031) · Commit: 444b1ae
+
+### F5.0-02 — Tek bilgi sözleşmesi, bina seçimi, harita profilleri
+- Durum: TAMAMLANDI · Eşleme: GEN-EXP-01, GEN-KNOW · Kanıt: f50sim (profiller, seçim), f40sim, hud1data, hudui e2e · Commit: 567831a, f3e9d71
+
+### F5.0-03 — Araziye oturma ve HUD saha kusurları
+- Durum: KISMEN · Kanıt: seçim testi (0/360, ters dönüş), hudui e2e, ekran görüntüleri · Kalan: bina başına footprint/normal, mülkiyet çizgisi, hava çizgisi, bulut/flora zoom (KI-0045) · Commit: 567831a, 7dcb82a
+
+### F5.0-04 — Araştırma çekirdeği
+- Durum: TAMAMLANDI · Eşleme: GEN-TECH-01 · Kanıt: f50sim F5.0-04 (6 test), M1 · Kalan: denge (KI-0044) · Commit: 567831a, 8344f94
+
+### F5.0-05 — Araştırma arayüzü
+- Durum: TAMAMLANDI (emülasyon) · Kanıt: hudui e2e 640×360/863×360/PC · Kalan: gerçek cihaz (KI-0001) · Commit: f3e9d71
+
+### F5.0-06 — Otomatik keşif, numune ve jeoloji bilgisi
+- Durum: KISMEN · Kanıt: f50sim F5.0-06 · Kalan: bağlı damar modeli (KI-0041) · Commit: 8344f94
+
+### F5.0-07 — İlk göksel keşif ve gözlemevi
+- Durum: KISMEN · Eşleme: GEN-EXP-03 (kısmi) · Kanıt: f50sim F5.0-07 (3 test), ekran görüntüleri 06/07 · Kalan: kenar işareti, uydu başlangıcı, engelleme modeli, YZ kullanımı (KI-0042) · Commit: 9adb050
+
+### F5.0-08 — Yerel inşaat ve depo hizmeti (ilk dilim)
+- Durum: KISMEN · Kanıt: f50sim F5.0-08 · Kalan: kompleks/footprint, işçi yolu, menzil katmanı (KI-0043) · Commit: 7dcb82a
+
+### F5.0-09 — YZ araştırması ve uyumluluk
+- Durum: KISMEN · Kanıt: M1 (3 profil), v8 fikstür geçişi · Kalan: araç üretim tarzı veri sözleşmesi (F6) · Commit: f3e9d71, 7dcb82a
+
+### F5.0-10 — Test, rapor ve teslim
+- Durum: KISMEN · Kanıt: TR-034..036 · Kalan: gerçek cihaz/ağ (KI-0001, KI-0002); damar senaryosu (KI-0041) · Commit: rapor commit'i

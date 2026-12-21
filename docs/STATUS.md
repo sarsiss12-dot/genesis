@@ -1,7 +1,16 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-21
-Aktif paket: yok. Son paket: **F4.1 + HUD.1 — KISMEN, teslim edildi** ([F4.1-HUD.1](prompts/F4.1-HUD.1.md), rapor [reports/F4.1-HUD.1](reports/F4.1-HUD.1.md)): 10 alt görevin 5'i TAMAMLANDI (F4.1-00, 01, 03; HUD.1-02, 04), 5'i KISMEN (F4.1-02, 04, 05; HUD.1-01, 03). Uygulanan ve test edilenler:
+Aktif paket: yok. Son paket: **F5.0 — KISMEN, teslim edildi** ([F5.0](prompts/F5.0.md), rapor [reports/F5.0](reports/F5.0.md)): 11 alt görevin 5'i TAMAMLANDI (00, 01, 02, 04, 05), 6'sı KISMEN (03, 06, 07, 08, 09, 10). Uygulanan ve test edilenler:
+- araştırma çekirdeği: 3 ağaç, 3 havuz, 33 teknoloji, paralel proje/kuyruk/duraklat/iptal, laboratuvar ve gözlemevi, türe göre başlangıç bilgisi, gerçek kilit ve oran etkileri; araştırma paneli; YZ üç öncelik profiliyle;
+- tek bilgi sözleşmesi (bilinmiyor/tespit/analiz/ölçüm), bina seçimi, 3 başlangıç harita profili;
+- kâşif keşif + analiz, numune/anomali ödülü;
+- göksel keşif: gizli gövdeler, uydu silüetleri, gözlemevi taraması, yörünge ölçümü;
+- depo menzili ve ekip yolu (ilk dilim); KI-0038/0039/0040 kapandı; kayıt v9, şema 9, protokol 9.
+
+F5.0 eksikleri: bağlı damar modeli (KI-0041); göksel keşif sınırları (KI-0042); kompleks/footprint (KI-0043); açık araştırma dengesi (KI-0044); bina başına arazi oturması (KI-0045); gerçek Android ve ağ (KI-0001, KI-0002).
+
+Önceki paket: **F4.1 + HUD.1 — KISMEN, teslim edildi** ([F4.1-HUD.1](prompts/F4.1-HUD.1.md), rapor [reports/F4.1-HUD.1](reports/F4.1-HUD.1.md)): 10 alt görevin 5'i TAMAMLANDI (F4.1-00, 01, 03; HUD.1-02, 04), 5'i KISMEN (F4.1-02, 04, 05; HUD.1-01, 03). Uygulanan ve test edilenler:
 - KI-0036 kapandı: mera sürdürülebilir kapasitede, açık girdili kapalı yetiştirmeyle kapanıyor; f40-s 500k etçil 30 günde +%8,1, 120 günde YZ +%19–23; ayrı besin işlevleri ve türe göre tesis adı;
 - iş gücü sırası: yaşam güvenliği tabanı → geçici öncelik (`boostLabor`) → inşaat → sanayi; 3k koloniler aynı kurallarla rafineriye ulaşıyor;
 - akışkan kaydı, tanklar (basınç/ısı profili, hasar, taşma), tek sayılan yaşam + yakıt rezervi, F5'e kilitli yakıt tarifleri; kayıt v8, şema 8, protokol 8;
@@ -312,12 +321,35 @@ F2.0'ın KISMEN karşıladığı kimlikler (kanıt TR-019/TR-020; ayrıntı MAST
 | GEN-DIP-02 | BEKLİYOR | GEN-DIP-01, GEN-WORLD-01 |
 
 ## Sonraki görev
-F4.1 + HUD.1'de durulmuştur. Bundan sonraki adımlar kullanıcıya bağlıdır:
+F5.0'da durulmuştur. Bundan sonraki adımlar kullanıcıya bağlıdır:
+1. [reports/F5.0](reports/F5.0.md) §10'daki kabul listesi gerçek cihazda yürütülür.
+2. Dağıtım yalnız kullanıcının açık onayıyla; Claude dağıtım yapmaz.
+3. ROADMAP_PRIORITY_V2 sırası: F5.0 kalanları (KI-0041, KI-0043, KI-0045) → F6 yerel araçlar ve YZ davranışı → F7 uzay → F8 lojistik. Yeni talimat olmadan uygulanmaz.
+
+### F4.1 + HUD.1 sonrası (tarihî)
+F4.1 + HUD.1'de durulmuştu. Bundan sonraki adımlar kullanıcıya bağlıdır:
 1. [reports/F4.1-HUD.1](reports/F4.1-HUD.1.md) §9'daki kabul listesi gerçek Android cihazda yürütülür; sonuç KI-0001/KI-0020/KI-0025'e işlenir.
 2. Kullanıcı açıkça onaylarsa dal Render'a ayrı bir önizleme olarak dağıtılır. Claude dağıtım yapmaz.
 3. ROADMAP_PRIORITY_V2 sırası: F5 araştırma (yakıt tariflerinin kilidi, bilim kaynağı, nadir metaller) → F6 yerel araçlar ve YZ davranışı → F7 uzay → F8 lojistik. Açık kalanlar: KI-0038, KI-0039, KI-0040, KI-0031. Yeni talimat olmadan uygulanmaz.
 
 GEN güncellemesi (F2.1): GEN-WORLD-07, GEN-ECO-01, GEN-ECO-05 ve GEN-EXP-01 BEKLİYOR'dan KISMEN'e geçti; ayrıntı raporda. GEN-ART-01..03 (mimari şablonlar ve bina varyasyonu) F2.1 canlı görseliyle karşılanmadı, BEKLİYOR kaldı.
+
+## F5.0 paketi
+Kaynak: [F5.0](prompts/F5.0.md). Görevler ROADMAP'in F5.0 bölümünde; ayrıntılı rapor [reports/F5.0](reports/F5.0.md).
+
+| Görev | Durum | Kanıt | Commit |
+|---|---|---|---|
+| F5.0-00 | TAMAMLANDI | belgeler alındı | 943ab74 |
+| F5.0-01 | TAMAMLANDI | f50sim, M1 (KI-0038/0039/0040 kapandı) | 444b1ae |
+| F5.0-02 | TAMAMLANDI | f50sim, f40sim, hud1data, hudui e2e | 567831a, f3e9d71 |
+| F5.0-03 | KISMEN | seçim testi, hudui e2e; footprint oturması yok (KI-0045) | 567831a, 7dcb82a |
+| F5.0-04 | TAMAMLANDI | f50sim (6 test), M1 | 567831a, 8344f94 |
+| F5.0-05 | TAMAMLANDI (emülasyon) | hudui e2e 3 boyut | f3e9d71 |
+| F5.0-06 | KISMEN | f50sim; damar modeli yok (KI-0041) | 8344f94 |
+| F5.0-07 | KISMEN | f50sim (3 test), görüntüler (KI-0042) | 9adb050 |
+| F5.0-08 | KISMEN | f50sim; kompleks yok (KI-0043) | 7dcb82a |
+| F5.0-09 | KISMEN | M1, v8 fikstürü | f3e9d71, 7dcb82a |
+| F5.0-10 | KISMEN | TR-034..036; gerçek cihaz yok | rapor commit'i |
 
 ## F4.1 + HUD.1 paketi
 Kaynak: [F4.1-HUD.1](prompts/F4.1-HUD.1.md). Görevler ve kabul ölçütleri ROADMAP'in F4.1 + HUD.1 bölümünde; ayrıntılı rapor [reports/F4.1-HUD.1](reports/F4.1-HUD.1.md).

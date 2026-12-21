@@ -48,6 +48,9 @@ function runCase(d: SpeciesDesign, popN: number, days: number, ai: boolean, seed
   const b0 = blds(s.state, st);
   const prod0 = products(st);
   const t0tick = s.state.tick;
+  const startList = st.research ? [...st.research.done] : null;
+  const startDone = startList?.length;
+  const order: string[] = [];
   let minPop = p0;
   let firstProductionH: number | null = null;
   let firstOrderH: number | null = null;
@@ -55,6 +58,7 @@ function runCase(d: SpeciesDesign, popN: number, days: number, ai: boolean, seed
   const t0 = performance.now();
   for (let h = 1; h <= days * 24; h++) {
     const e = s.run(60);
+    for (const x of e) if (x.type === 'researchDone' && x.stateId === st.id) order.push(x.tech);
     ev.push(...e.filter((x) => 'stateId' in x && x.stateId === st.id && (x.type === 'shortage' || x.type === 'orderDone' || x.type === 'lifeCrisis' || x.type === 'powerWarning')));
     if (firstOrderH === null && e.some((x) => x.type === 'orderDone' && x.stateId === st.id)) firstOrderH = h;
     if (firstProductionH === null && products(st) > prod0) firstProductionH = h;
@@ -100,6 +104,10 @@ function runCase(d: SpeciesDesign, popN: number, days: number, ai: boolean, seed
     liquid: { physical: led.physical, cap: led.cap, life: led.reservedLife, fuel: led.reservedFuel, tanks: led.tanks, profile: led.profile },
     ranches: b1.ranch ?? 0,
     farms: b1.farm ?? 0,
+    // F5.0: research and sky (the state is AI-controlled in M1).
+    research: st.research ? { focus: st.research.focus, done: st.research.done.length, start: st.research.done.length - (startDone ?? 0), produced: { ...st.research.produced }, projects: st.research.projects.map((x) => x.tech), learned: order } : null,
+    labs: { biolab: b1.biolab ?? 0, techlab: b1.techlab ?? 0, observatory: b1.observatory ?? 0 },
+    sky: st.sky ? Object.values(st.sky).filter((e) => e.level >= 2).length : null,
     ms: Math.round(ms),
   };
 }

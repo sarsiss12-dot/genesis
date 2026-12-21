@@ -2,6 +2,28 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — F5.0 (geliştirme dalında; dağıtılmadı)
+
+### Düzeltildi
+- **KI-0038:** başlangıçta dolu iki batarya; ilk gece enerji açığı yok.
+- **KI-0039:** brüt üretim defteri, emir kapasitesi nüfusla, YZ rafineri başlangıcı; 500k YZ ilk saatte rafine ürün.
+- **KI-0040:** yeraltı katman portu (pilon); eski kayıtlara uyumluluk pilonu.
+- **Bilgi sızıntısı:** analizsiz yatak artık tahmin göstermiyor; keşfedilmemiş gövdeler projeksiyonda sisli; bilinmeyen gövdeye çarpma bildirilmiyor.
+
+### Eklendi (oynanış)
+- **Araştırma (F5.0-04):** 3 ağaç, 3 havuz, 33 teknoloji (4 gelecek paketi), 3 paralel proje, kuyruk, duraklat/iptal (tam iade), laboratuvarlar (biyoloji, teknik, gözlemevi), türe göre başlangıç bilgisi, gerçek kilit ve oran etkileri, numune/anomali ödülü.
+- **YZ araştırması (F5.0-09):** üç öncelik profili (gezegensel gelişim, gözlem/uzay, yaşam/uyum), profile göre laboratuvar.
+- **Keşif (F5.0-06):** kâşif "Keşif + analiz", "Eve dön"; element sembolleri.
+- **Göksel keşif (F5.0-07):** gizli gövdeler, uydu silüetleri, gözlemevi taraması, yörünge ölçümü ve bakan yüz haritası.
+- **Depo hizmeti (F5.0-08):** inşa menzili, ekip yolu ("ekip yolda").
+- **Pregame (F5.0-02):** başlangıç haritası profili (bölge/kısmi/yüzey); yeni oyunda kara/sucul/amfibik.
+
+### Eklendi (arayüz)
+- Araştırma paneli ve bilim çipi; C sekmesinde Gökyüzü; bina kartı (dokunarak seçim); Türkçe birim durumu ve katman; koyu açılır listeler; kısa ekranda katlanan modül; isteğe bağlı vinyet.
+
+### Uyumluluk
+- Kayıt v9, şema 9, protokol 9; v8 → v9 geçişi (gerçek v8 fikstürüyle testli).
+
 ## [Yayınlanmamış] — F4.1 + HUD.1 (geliştirme dalında; dağıtılmadı)
 
 ### Düzeltildi
