@@ -4,6 +4,7 @@
 // (not a real device, KI-0001).
 import { devices } from 'playwright';
 import { runLife } from './life.e2e.mjs';
+import { runEconomy } from './economy.e2e.mjs';
 
 /** Layout facts of the pregame screen (all in CSS px). */
 async function layout(page) {
@@ -216,6 +217,10 @@ export async function runPregame(browser, baseUrl, outDir, check) {
     check(`pregame (${name}): a hostile random homeworld is explained and needs a second confirmation`, confirmOk, `blocking lines ${hostile}`);
     await page.click('#pregame [data-id="fitted"]');
     await page.waitForTimeout(400);
+    // F4.0-08: architecture and depletion choices reach the start config.
+    await page.click('#pregame [data-id="lattice"]');
+    await page.click('#pregame [data-id="long"]');
+    await page.waitForTimeout(200);
 
     // --- Start: the game world is the previewed world.
     const preview = await page.evaluate(() => {
@@ -228,8 +233,9 @@ export async function runPregame(browser, baseUrl, outDir, check) {
     const game = await page.evaluate(() => {
       const s = window.__genesis.game.state;
       const home = s.bodies.find((b) => b.id === s.homeBodyId);
-      return { climate: home.climate, spin: home.spin, species: s.species.map((x) => x.design.name), seed: s.config.seed, biochem: s.species[0].design.biochem, pregame: document.querySelectorAll('#pregame').length };
+      return { climate: home.climate, spin: home.spin, species: s.species.map((x) => x.design.name), seed: s.config.seed, biochem: s.species[0].design.biochem, pregame: document.querySelectorAll('#pregame').length, styles: s.species.map((x) => x.style), depletion: s.config.depletion };
     });
+    check(`pregame (${name}): chosen architecture and depletion start the game; AI species use a different architecture`, game.styles[0] === 'lattice' && game.styles.slice(1).every((x) => x !== 'lattice') && game.depletion === 'long', JSON.stringify({ styles: game.styles, depletion: game.depletion }));
     check(
       `pregame (${name}): "Başlat" starts exactly the previewed world (seed, climate, spin, species)`,
       game.pregame === 0 && game.seed === preview.seed && JSON.stringify(game.climate) === JSON.stringify(preview.climate) && game.spin === preview.spin && game.species.join() === preview.species.join() && game.biochem === 'silicon',
@@ -238,6 +244,8 @@ export async function runPregame(browser, baseUrl, outDir, check) {
     await page.screenshot({ path: `${outDir}/pregame-${name}-started.png` });
     // --- F3.0-08: population/life panel and sector ecology in the started species game.
     await runLife(page, name, outDir, check);
+    // --- F4.0-09: local economy panel.
+    await runEconomy(page, name, outDir, check);
     check(`pregame (${name}): no page errors`, errors.length === 0, errors.join(' | '));
     await ctx.close();
   }

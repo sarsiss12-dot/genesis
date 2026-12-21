@@ -900,3 +900,75 @@ button.active .pg-card-s {
   min-height: 36px;
   padding: 2px 6px;
 }
+/* Economy panel (F4.0-09): same column as the life panel; tabs keep it usable at 640x360. */
+.economy-panel {
+  width: min(420px, 60vw);
+  box-sizing: border-box;
+}
+.economy-panel .ep-tabs button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 4px 2px;
+}
+.economy-panel .ep-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.economy-panel .ep-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.economy-panel .ep-table th,
+.economy-panel .ep-table td {
+  padding: 3px 4px;
+  text-align: right;
+  white-space: nowrap;
+}
+.economy-panel .ep-table th:first-child,
+.economy-panel .ep-table td:first-child {
+  text-align: left;
+}
+.economy-panel .ep-table tbody tr {
+  cursor: pointer;
+  height: 32px;
+}
+.economy-panel .ep-table tr.sel {
+  background: rgba(120, 170, 255, 0.18);
+}
+.economy-panel .ep-table tr.warn {
+  color: #ffb74d;
+}
+.economy-panel .ep-catalog {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.economy-panel .ep-cat {
+  flex: 0 0 4.2em;
+  color: #9fb4cc;
+}
+.economy-panel .ep-catalog button.blocked {
+  opacity: 0.55;
+}
+.economy-panel .ep-detail {
+  border-left: 3px solid #4f7bbf;
+  padding: 2px 0 2px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.economy-panel select {
+  min-height: 40px;
+  max-width: 9em;
+}
+.economy-panel button.danger {
+  background: #7a2020;
+}
+@media (max-width: 700px) {
+  .economy-panel {
+    width: calc(100vw - 16px);
+    font-size: 11px;
+  }
+}

@@ -520,6 +520,9 @@ describe('construction queue, capacity and damage (F4.0-06)', () => {
     const p = buildPreview(s.state, me(s.state).id, s.state.homeBodyId, cap.index, 'storage');
     expect(p.ok).toBe(true);
     expect(p.work).toBeGreaterThan(0);
+    // With no construction crew yet the preview still estimates the time (idle workers, ORDER_CREW).
+    expect(p.hours).not.toBeNull();
+    expect(p.hours!).toBeGreaterThanOrEqual(Math.ceil(p.work / 200));
     const before = cap.buildings.storage ?? 0;
     s.submit(env(s.state, { type: 'build', bodyId: s.state.homeBodyId, sector: cap.index, building: 'storage' }));
     const ev = run(s, 3 * DAY_TICKS);

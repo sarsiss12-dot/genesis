@@ -1,0 +1,512 @@
+/**
+ * Compact economy panel (F4.0-09). One colony at a time, five tabs so it fits
+ * a 640x360 landscape phone: resources (stock, reserved, net per hour, time
+ * left, reasons, targets), build (catalogue with a full preview for the
+ * chosen sector/layer), queue (work orders), grid (energy) and zones (zones,
+ * automation, semi suggestions, bulk demolition). It only reads state and
+ * sends commands; every number comes from the sim's own planning functions
+ * (planHour, buildPreview, demolishPreview, suggestBuild), so the panel shows
+ * exactly what the next hour will do. Not the final HUD (F4.x HUD package).
+ */
+import { colonyFlows, colonyOf, MAX_ACTIVE_ORDERS, type ColonyFlows } from '../sim/life';
+import {
+  buildPreview,
+  demolishPreview,
+  excavatePreview,
+  lockedReason,
+  MATERIAL_GLYPH,
+  MATERIAL_LABEL,
+  planHour,
+  rangeSectors,
+  RECIPES,
+  storageCap,
+  suggestBuild,
+  targetOf,
+  total,
+  ZONE_LABEL,
+  type EconomyPlan,
+  type Preview,
+} from '../sim/economy';
+import { ARCH_LABEL } from '../sim/architecture';
+import { maxUndergroundSlots } from '../sim/constants';
+import { BUILDING_TYPES, MATERIALS, POWER_USES, ZONE_AUTO, ZONE_KINDS, type BuildingType, type Colony, type GameState, type Id, type Material, type MaterialMap, type PoliticalState, type PowerUse, type ZoneAuto, type ZoneKind } from '../sim/types';
+import type { Envelope } from '../sim/commands';
+import { BUILDING_STYLE } from './render';
+
+export interface EconomyPanelHost {
+  readonly state: GameState;
+  readonly player: Id;
+  submit(env: Envelope): void;
+  /** The sector the player last selected on the map (if any). */
+  selectedSector(): { bodyId: Id; index: number } | null;
+}
+
+export type EconomyTab = 'res' | 'build' | 'queue' | 'grid' | 'zones';
+const TABS: readonly [EconomyTab, string][] = [
+  ['res', 'Kaynak'],
+  ['build', 'İnşa'],
+  ['queue', 'Kuyruk'],
+  ['grid', 'Enerji'],
+  ['zones', 'Bölge'],
+];
+export const POWER_LABEL: Record<PowerUse, string> = { mine: 'Maden', refinery: 'Rafineri', workshop: 'Atölye', launchpad: 'Rampa' };
+const AUTO_LABEL: Record<ZoneAuto, string> = { manual: 'Elle', semi: 'Öneri', full: 'Otomatik' };
+const ORDER_LABEL = { build: 'İnşa', excavate: 'Kazı', demolish: 'Yıkım' } as const;
+const TARGET_STEP = 100;
+const CATALOG: readonly [string, readonly BuildingType[]][] = [
+  ['Yaşam', ['farm', 'pump', 'housing', 'storage', 'admin']],
+  ['Sanayi', ['mine', 'refinery', 'workshop']],
+  ['Enerji', ['solar', 'geothermal', 'battery', 'pylon']],
+];
+
+const kfmt = (v: number) => (Math.abs(v) >= 10000 ? `${Math.round(v / 1000)}k` : String(v));
+const signed = (v: number) => `${v > 0 ? '+' : ''}${kfmt(v)}`;
+export function matText(m: MaterialMap): string {
+  const e = (Object.entries(m) as [Material, number][]).filter(([, v]) => v > 0);
+  return e.length ? e.map(([k, v]) => `${kfmt(v)} ${MATERIAL_LABEL[k].toLowerCase()}`).join(', ') : '—';
+}
+/** Time a stock lasts at a negative hourly net ("—" when it is not shrinking). */
+export function timeLeft(stock: number, netPerHour: number): string {
+  if (netPerHour >= 0) return '—';
+  const h = Math.floor(stock / -netPerHour);
+  return h < 48 ? `${h} sa` : `${Math.floor(h / 24)} gün`;
+}
+
+/** Per-material reasons of the coming hour (mines and facilities that do not produce and why). */
+export function materialReasons(plan: EconomyPlan): { by: Map<Material, string[]>; general: string[] } {
+  const by = new Map<Material, string[]>();
+  const general: string[] = [];
+  const push = (m: Material | null, r: string) => {
+    if (m === null) {
+      if (!general.includes(r)) general.push(r);
+      return;
+    }
+    const l = by.get(m) ?? [];
+    if (!l.includes(r)) l.push(r);
+    by.set(m, l);
+  };
+  for (const mp of plan.mines) if (mp.reason) push(mp.res, `maden s${mp.sector}: ${mp.reason}`);
+  for (const fp of plan.facilities) if (fp.reason) push(null, `${fp.facility === 'refinery' ? 'rafineri' : 'atölye'}: ${fp.reason}`);
+  if (plan.overflow > 0) push(null, `depo taşıyor: saatte ${plan.overflow} kayıp`);
+  return { by, general };
+}
+
+export class EconomyPanel {
+  readonly el: HTMLElement;
+  tab: EconomyTab = 'res';
+  private bodyId: Id | null = null;
+  private sector: number | null = null;
+  private layer: 'surface' | 'underground' = 'surface';
+  private pick: BuildingType | 'excavate' | null = null;
+  private showLocked = false;
+  private material: Material | null = null;
+  private lastHour = -1;
+  private held = false;
+  private sentAt: number | null = null;
+  private zoneForm = { from: 0, to: 0, kind: 'mixed' as ZoneKind };
+  private demo = { from: 0, to: 0, building: null as BuildingType | null, count: 1, armed: false };
+
+  constructor(private host: EconomyPanelHost) {
+    this.el = document.createElement('div');
+    this.el.id = 'economy-panel';
+    this.el.className = 'details life-panel economy-panel hidden';
+    this.el.setAttribute('role', 'dialog');
+    this.el.setAttribute('aria-label', 'Ekonomi paneli');
+    this.el.dataset.role = 'economy-panel';
+    this.el.addEventListener('pointerdown', () => (this.held = true));
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) this.el.addEventListener(ev, () => (this.held = false));
+    document.body.appendChild(this.el);
+  }
+
+  get open(): boolean {
+    return !this.el.classList.contains('hidden');
+  }
+
+  toggle(force?: boolean, tab?: EconomyTab): void {
+    const on = force ?? !this.open;
+    if (tab) this.tab = tab;
+    this.el.classList.toggle('hidden', !on);
+    if (on) {
+      const hud = document.getElementById('hud')?.getBoundingClientRect();
+      this.el.style.top = hud && hud.bottom > 46 ? `${Math.ceil(hud.bottom) + 6}px` : '';
+      const sel = this.host.selectedSector();
+      if (sel) {
+        this.bodyId = sel.bodyId;
+        this.sector = sel.index;
+      }
+      this.render();
+    }
+  }
+
+  private me(): PoliticalState | undefined {
+    return this.host.state.states.find((x) => x.id === this.host.player);
+  }
+
+  update(force = false): void {
+    const me = this.me();
+    if (!me?.life) {
+      if (this.open) this.toggle(false);
+      return;
+    }
+    if (!this.open || this.held) return;
+    const s = this.host.state;
+    const hour = Math.floor(s.tick / 60);
+    const applied = this.sentAt !== null && s.tick > this.sentAt;
+    if (!force && !applied && hour === this.lastHour) return;
+    if (applied) this.sentAt = null;
+    this.render();
+  }
+
+  private send(cmd: Envelope['cmd']): void {
+    this.host.submit({ issuer: this.host.player, cmd });
+    this.sentAt = this.host.state.tick;
+  }
+
+  private add<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls?: string, parent: HTMLElement = this.el): HTMLElementTagNameMap[K] {
+    const e = document.createElement(tag);
+    if (text) e.textContent = text;
+    if (cls) e.className = cls;
+    parent.appendChild(e);
+    return e;
+  }
+
+  private button(label: string, aria: string, fn: () => void, parent: HTMLElement, active = false): HTMLButtonElement {
+    const b = this.add('button', label, active ? 'active' : undefined, parent);
+    b.setAttribute('aria-label', aria);
+    b.addEventListener('click', fn);
+    return b;
+  }
+
+  render(): void {
+    const me = this.me();
+    const s = this.host.state;
+    if (!me?.life) return;
+    this.lastHour = Math.floor(s.tick / 60);
+    const cols = me.life.colonies;
+    if (this.bodyId === null || !colonyOf(me, this.bodyId)) this.bodyId = cols[0]?.bodyId ?? null;
+    this.el.replaceChildren();
+    const head = this.add('div', '', 'lp-head');
+    this.add('h3', 'Ekonomi', undefined, head);
+    this.button('✕', 'Kapat', () => this.toggle(false), head).className = 'close';
+    if (this.bodyId === null) {
+      this.add('p', 'Koloni yok.');
+      return;
+    }
+    const tabs = this.add('div', '', 'lp-row ep-tabs');
+    tabs.dataset.role = 'ep-tabs';
+    tabs.setAttribute('role', 'tablist');
+    for (const [t, label] of TABS) {
+      const b = this.button(label, `${label} sekmesi`, () => ((this.tab = t), this.render()), tabs, t === this.tab);
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(t === this.tab));
+      b.dataset.tab = t;
+    }
+    if (cols.length > 1) {
+      const row = this.add('div', '', 'lp-row');
+      row.dataset.role = 'ep-colony';
+      for (const c of cols) {
+        const name = s.bodies.find((b) => b.id === c.bodyId)?.name ?? `#${c.bodyId}`;
+        this.button(name, `${name} kolonisi`, () => ((this.bodyId = c.bodyId), (this.sector = null), this.render()), row, c.bodyId === this.bodyId);
+      }
+    }
+    const col = colonyOf(me, this.bodyId)!;
+    const f = colonyFlows(s, me, col);
+    const plan = planHour(s, me, col, f, s.lifeNext, false);
+    const pane = this.add('div', '', 'ep-pane');
+    pane.dataset.role = `ep-${this.tab}`;
+    if (this.tab === 'res') this.resources(pane, me, col, f, plan);
+    else if (this.tab === 'build') this.build(pane, me, col, f);
+    else if (this.tab === 'queue') this.queue(pane, col, f);
+    else if (this.tab === 'grid') this.grid(pane, col, plan);
+    else this.zones(pane, me, col, f);
+  }
+
+  // ------------------------------------------------------------ resources
+  private resources(pane: HTMLElement, me: PoliticalState, col: Colony, f: ColonyFlows, plan: EconomyPlan): void {
+    const s = this.host.state;
+    const body = s.bodies.find((b) => b.id === col.bodyId)!;
+    const cap = storageCap(body, me.id);
+    const used = total(col.stock) + total(plan.reserved);
+    const capLine = this.add('p', `${body.name} yerel deposu: ${kfmt(used)}/${kfmt(cap)} t (rezerve ${kfmt(total(plan.reserved))}) · üretim personeli %${Math.floor(f.staffing.industry / 10)}`, undefined, pane);
+    capLine.dataset.role = 'ep-cap';
+    if (used >= cap) capLine.classList.add('warn');
+    const hint = this.add('p', 'İpucu: maden → rafineri → depo → inşa', 'hint', pane);
+    hint.title = 'Madenler ham madde çıkarır, rafineri çelik/tel, atölye bileşen üretir; depo kapasiteyi artırır; inşaat siparişi malzemeyi ayırır ve ekip çalıştıkça tüketir.';
+    hint.dataset.role = 'ep-hint';
+    const reasons = materialReasons(plan);
+    const table = this.add('table', '', 'ep-table', pane);
+    table.dataset.role = 'ep-stock';
+    const hr = this.add('tr', '', undefined, this.add('thead', '', undefined, table));
+    for (const h of ['Kaynak', 'Stok', 'Rez.', '±/sa', 'Kalan']) this.add('th', h, undefined, hr);
+    const tb = this.add('tbody', '', undefined, table);
+    const locked: string[] = [];
+    for (const m of MATERIALS) {
+      if (lockedReason(m)) {
+        locked.push(MATERIAL_LABEL[m].toLowerCase());
+        continue;
+      }
+      const st = col.stock[m] ?? 0;
+      const rs = plan.reserved[m] ?? 0;
+      const d = plan.delta[m] ?? 0;
+      const tgt = targetOf(col, m);
+      if (!st && !rs && !d && !tgt) continue;
+      const tr = this.add('tr', '', undefined, tb);
+      tr.dataset.material = m;
+      tr.tabIndex = 0;
+      tr.setAttribute('aria-label', `${MATERIAL_LABEL[m]} ayrıntısı`);
+      if (m === this.material) tr.classList.add('sel');
+      if (d < 0 || st < Math.min(tgt, 100)) tr.classList.add('warn');
+      this.add('td', `${MATERIAL_GLYPH[m]} ${MATERIAL_LABEL[m]}`, undefined, tr);
+      this.add('td', kfmt(st), undefined, tr);
+      this.add('td', rs ? kfmt(rs) : '', undefined, tr);
+      this.add('td', d ? signed(d) : '0', undefined, tr);
+      this.add('td', timeLeft(st, d), undefined, tr);
+      const pick = () => ((this.material = this.material === m ? null : m), this.render());
+      tr.addEventListener('click', pick);
+      tr.addEventListener('keydown', (e) => (e.key === 'Enter' ? pick() : undefined));
+    }
+    if (this.material) this.materialDetail(pane, col, this.material, reasons.by.get(this.material) ?? []);
+    if (reasons.general.length) this.add('p', `Durum: ${reasons.general.join('; ')}`, 'warn', pane).dataset.role = 'ep-reasons';
+    const mineNotes = [...reasons.by.entries()].filter(([m]) => m !== this.material).map(([m, l]) => `${MATERIAL_LABEL[m]}: ${l[0]}`);
+    if (mineNotes.length) this.add('p', mineNotes.slice(0, 3).join('; '), 'warn', pane).dataset.role = 'ep-mine-notes';
+    this.add('p', `Kilitli (F5 ve sonrası): ${locked.join(', ')}. Su/çözücü pompayla alınır, kazılmaz.`, 'hint', pane).dataset.role = 'ep-locked';
+  }
+
+  private materialDetail(pane: HTMLElement, col: Colony, m: Material, reasons: string[]): void {
+    const box = this.add('div', '', 'ep-detail', pane);
+    box.dataset.role = 'ep-material';
+    const tgt = targetOf(col, m);
+    const recipes = RECIPES.filter((r) => r.out === m || r.inputs.some((i) => m in i)).map((r) => r.label);
+    this.add('p', `${MATERIAL_LABEL[m]}: hedef stok ${tgt} t${col.targets[m] !== undefined ? ' (elle)' : ' (varsayılan)'} — madenler/fabrikalar hedefin en gerisindeki kaynağı seçer.`, undefined, box);
+    if (recipes.length) this.add('p', `Tarifler: ${recipes.join(' · ')}`, 'hint', box);
+    if (reasons.length) this.add('p', `Neden: ${reasons.join('; ')}`, 'warn', box);
+    const row = this.add('div', '', 'lp-row', box);
+    const set = (v: number | null) => this.send({ type: 'setTarget', bodyId: col.bodyId, material: m, amount: v });
+    this.button('−', `${MATERIAL_LABEL[m]} hedefini azalt`, () => set(Math.max(0, tgt - TARGET_STEP)), row).disabled = tgt <= 0;
+    this.add('span', `hedef ${tgt}`, 'lp-share', row);
+    this.button('+', `${MATERIAL_LABEL[m]} hedefini artır`, () => set(tgt + TARGET_STEP), row);
+    this.button('Varsayılan', `${MATERIAL_LABEL[m]} hedefini varsayılana döndür`, () => set(null), row).disabled = col.targets[m] === undefined;
+  }
+
+  // ------------------------------------------------------------ build
+  private ownedSectors(me: PoliticalState, col: Colony): number[] {
+    const body = this.host.state.bodies.find((b) => b.id === col.bodyId)!;
+    return body.sectors.filter((x) => x.owner === me.id).map((x) => x.index);
+  }
+
+  private build(pane: HTMLElement, me: PoliticalState, col: Colony, f: ColonyFlows): void {
+    const s = this.host.state;
+    const body = s.bodies.find((b) => b.id === col.bodyId)!;
+    const owned = this.ownedSectors(me, col);
+    if (this.sector === null || !owned.includes(this.sector)) this.sector = owned[0] ?? null;
+    if (this.sector === null) {
+      this.add('p', 'Sahip olunan sektör yok.', undefined, pane);
+      return;
+    }
+    const row = this.add('div', '', 'lp-row', pane);
+    row.dataset.role = 'ep-sector';
+    this.add('label', 'Sektör', undefined, row).htmlFor = 'ep-sector-select';
+    const sel = this.add('select', '', undefined, row);
+    sel.id = 'ep-sector-select';
+    for (const i of owned) {
+      const sec = body.sectors[i]!;
+      const nb = Object.values(sec.buildings).reduce((a, v) => a + v, 0);
+      const o = this.add('option', `s${i} · ${nb} yapı${sec.population ? ` · ${kfmt(sec.population)} kişi` : ''}`, undefined, sel);
+      o.value = String(i);
+      o.selected = i === this.sector;
+    }
+    sel.addEventListener('change', () => ((this.sector = Number(sel.value)), (this.pick = null), this.render()));
+    this.button('Yüzey', 'Yüzey katmanı', () => ((this.layer = 'surface'), (this.pick = null), this.render()), row, this.layer === 'surface');
+    this.button('Yeraltı', 'Yeraltı katmanı', () => ((this.layer = 'underground'), (this.pick = null), this.render()), row, this.layer === 'underground');
+    const sec = body.sectors[this.sector]!;
+    const crew = f.buildCrew;
+    this.add('p', `İnşaat ekibi ${crew} kişi · aktif sipariş ${Math.min(MAX_ACTIVE_ORDERS, col.orders.filter((o) => !o.paused).length)}/${MAX_ACTIVE_ORDERS} (kuyruk ${col.orders.length}) · ${this.layer === 'underground' ? `yeraltı yuvası ${sec.excavatedSlots}/${maxUndergroundSlots(sec.undergroundDepthM)}` : `stil: ${ARCH_LABEL[s.species[me.speciesIndex]?.style ?? 'fiber'].name}`}`, 'hint', pane).dataset.role = 'ep-crew';
+    let chosen: Preview | null = null;
+    let hidden = 0;
+    // Categories; by default only what can be ordered here now, the rest on request with its reason.
+    for (const [cat, types] of CATALOG) {
+      const list = this.add('div', '', 'ep-catalog', pane);
+      list.dataset.role = 'ep-catalog';
+      list.dataset.category = cat;
+      const all: (BuildingType | 'excavate')[] = [...types];
+      if (cat === 'Yaşam' && this.layer === 'underground') all.push('excavate');
+      let shown = 0;
+      for (const t of all) {
+        const p = t === 'excavate' ? excavatePreview(s, me.id, body.id, sec.index, maxUndergroundSlots(sec.undergroundDepthM)) : buildPreview(s, me.id, body.id, sec.index, t, this.layer);
+        if (t === this.pick) chosen = p;
+        if (!p.ok && !this.showLocked && t !== this.pick) {
+          hidden++;
+          continue;
+        }
+        if (!shown++) this.add('span', cat, 'ep-cat', list);
+        const label = t === 'excavate' ? 'Kazı (yuva)' : BUILDING_STYLE[t].label;
+        const b = this.button(`${label}${p.ok ? '' : ' ✕'}`, `${label}: ${p.ok ? 'önizle' : (p.reason ?? '')}`, () => ((this.pick = this.pick === t ? null : t), this.render()), list, t === this.pick);
+        b.dataset.building = t;
+        if (!p.ok) b.classList.add('blocked');
+      }
+      if (!shown) list.remove();
+    }
+    if (hidden || this.showLocked) {
+      const tg = this.button(this.showLocked ? 'Yalnız yapılabilenler' : `Yapılamayanları göster (${hidden})`, 'Yapılamayan yapıları göster/gizle', () => ((this.showLocked = !this.showLocked), this.render()), pane);
+      tg.dataset.role = 'ep-show-locked';
+    }
+    if (this.pick && chosen) {
+      const t = this.pick;
+      const box = this.add('div', '', 'ep-detail', pane);
+      box.dataset.role = 'ep-preview';
+      const label = t === 'excavate' ? 'Kazı' : BUILDING_STYLE[t].label;
+      this.add('p', `${label} · s${sec.index} ${this.layer === 'surface' ? 'yüzey' : 'yeraltı'} · etki: ${chosen.effect}`, undefined, box);
+      this.add('p', `Maliyet: ${matText(chosen.cost)} · iş ${kfmt(chosen.work)} kişi-sa · süre ${chosen.hours === null ? 'ekip yok' : `~${chosen.hours} sa`}${chosen.powerKw ? ` · güç ${chosen.powerKw} kW` : ''} · alan ${chosen.slots[0]}/${chosen.slots[1]}`, undefined, box);
+      if (!chosen.ok) this.add('p', `Yapılamaz: ${chosen.reason}`, 'warn', box).dataset.role = 'ep-preview-reason';
+      const go = this.button('Siparişi ver', `${label} siparişi ver`, () => {
+        if (t === 'excavate') this.send({ type: 'excavate', bodyId: body.id, sector: sec.index });
+        else this.send({ type: 'build', bodyId: body.id, sector: sec.index, building: t, layer: this.layer });
+      }, box);
+      go.disabled = !chosen.ok;
+      go.dataset.role = 'ep-order';
+    }
+  }
+
+  // ------------------------------------------------------------ queue
+  private queue(pane: HTMLElement, col: Colony, f: ColonyFlows): void {
+    if (!col.orders.length) {
+      this.add('p', 'Kuyruk boş. İnşa sekmesinden sipariş verin veya bir bölgeyi otomatiğe alın.', 'hint', pane);
+      return;
+    }
+    const active = col.orders.filter((o) => !o.paused).slice(0, MAX_ACTIVE_ORDERS);
+    const per = active.length ? Math.floor((Math.floor(f.buildCrew / active.length) * f.efficiency) / 1000) : 0;
+    this.add('p', `Aynı anda en çok ${MAX_ACTIVE_ORDERS} sipariş çalışır; ekip ${f.buildCrew} kişi, sipariş başına ~${per} kişi-sa/sa.`, 'hint', pane);
+    col.orders.forEach((o, i) => {
+      const row = this.add('div', '', 'lp-job ep-order', pane);
+      row.dataset.order = String(o.id);
+      const pct = Math.floor((o.done * 100) / Math.max(1, o.work));
+      const isActive = active.includes(o);
+      const what = o.building ? BUILDING_STYLE[o.building].label : 'yuva';
+      const eta = isActive && per > 0 ? `~${Math.ceil((o.work - o.done) / per)} sa` : o.paused ? 'duraklatıldı' : 'sırada';
+      this.add('span', `${ORDER_LABEL[o.kind]} ${what} · s${o.sector}${o.layer === 'underground' ? ' (yeraltı)' : ''} · %${pct} · ${eta}${total(o.held) ? ` · ayrılmış ${matText(o.held)}` : ''}`, undefined, row);
+      const op = (x: 'pause' | 'resume' | 'cancel' | 'top') => this.send({ type: 'order', bodyId: col.bodyId, orderId: o.id, op: x });
+      if (i > 0) this.button('⤒', `Sipariş ${o.id} başa al`, () => op('top'), row);
+      this.button(o.paused ? '▶' : '⏸', o.paused ? `Sipariş ${o.id} sürdür` : `Sipariş ${o.id} duraklat`, () => op(o.paused ? 'resume' : 'pause'), row);
+      this.button('✕', `Sipariş ${o.id} iptal (ayrılan malzeme geri döner)`, () => op('cancel'), row);
+    });
+  }
+
+  // ------------------------------------------------------------ grid
+  private grid(pane: HTMLElement, col: Colony, plan: EconomyPlan): void {
+    const g = plan.grid;
+    if (!g.components.length) this.add('p', 'Şebeke yok: güneş/jeotermal santrali ve direk kurun. Temel yaşam (çiftlik, pompa, konut) güç istemez.', 'warn', pane);
+    g.components.forEach((c, i) => {
+      const p = this.add('p', `Şebeke ${i + 1}: düğüm s${c.nodes.join(', s')} · üretim ${c.genKw} kW · talep ${c.demandKw} kW · karşılanan ${c.servedKw} kW${c.batteries ? ` · batarya ${c.charge}/${c.capacity} kWh` : ''}`, undefined, pane);
+      p.dataset.role = 'ep-grid-comp';
+      if (c.servedKw < c.demandKw) p.classList.add('warn');
+      const sat = POWER_USES.filter((u) => c.satisfaction[u] < 1000).map((u) => `${POWER_LABEL[u]} %${Math.floor(c.satisfaction[u] / 10)}`);
+      if (sat.length) this.add('p', `Kısıntı: ${sat.join(', ')}`, 'warn', pane);
+    });
+    if (g.unconnected.length) this.add('p', `Bağlantısız tüketici sektörleri: s${g.unconnected.join(', s')} — yakına direk (en çok 1 sektör) kurun.`, 'warn', pane).dataset.role = 'ep-unconnected';
+    this.add('h4', 'Güç önceliği (kısıntıda önce üstteki)', undefined, pane);
+    const order = col.powerOrder;
+    order.forEach((u, i) => {
+      const row = this.add('div', '', 'lp-job', pane);
+      row.dataset.power = u;
+      this.add('span', `${i + 1}. ${POWER_LABEL[u]}`, undefined, row);
+      if (i > 0)
+        this.button('↑', `${POWER_LABEL[u]} önceliğini yükselt`, () => {
+          const p = [...order];
+          [p[i - 1], p[i]] = [p[i]!, p[i - 1]!];
+          this.send({ type: 'setPowerOrder', bodyId: col.bodyId, order: p });
+        }, row);
+    });
+  }
+
+  // ------------------------------------------------------------ zones + demolition
+  private zones(pane: HTMLElement, me: PoliticalState, col: Colony, f: ColonyFlows): void {
+    const s = this.host.state;
+    const body = s.bodies.find((b) => b.id === col.bodyId)!;
+    const n = body.sectors.length;
+    const owned = this.ownedSectors(me, col);
+    for (const z of col.zones) {
+      const box = this.add('div', '', 'ep-detail', pane);
+      box.dataset.zone = String(z.id);
+      this.add('p', `${z.name} · ${ZONE_LABEL[z.kind]} · s${z.from}–s${z.to}${z.layer === 'underground' ? ' yeraltı' : ''} · bütçe ${z.spent}/${z.budget} t/gün`, undefined, box);
+      const row = this.add('div', '', 'lp-row', box);
+      for (const a of ZONE_AUTO) this.button(AUTO_LABEL[a], `${z.name}: ${AUTO_LABEL[a]}`, () => this.send({ type: 'zone', bodyId: col.bodyId, op: 'set', zoneId: z.id, auto: a }), row, z.auto === a);
+      this.button('−', `${z.name} bütçesini azalt`, () => this.send({ type: 'zone', bodyId: col.bodyId, op: 'set', zoneId: z.id, budget: Math.max(0, z.budget - 250) }), row).disabled = z.budget <= 0;
+      this.button('+', `${z.name} bütçesini artır`, () => this.send({ type: 'zone', bodyId: col.bodyId, op: 'set', zoneId: z.id, budget: z.budget + 250 }), row);
+      this.button('Sil', `${z.name} bölgesini sil`, () => this.send({ type: 'zone', bodyId: col.bodyId, op: 'remove', zoneId: z.id }), row);
+      if (z.auto === 'semi') {
+        const sg = suggestBuild(s, me, col, f, rangeSectors(z.from, z.to, n), z.kind, z.plan);
+        if ('none' in sg) this.add('p', `Öneri yok: ${sg.none}`, 'hint', box);
+        else {
+          const r = this.add('div', '', 'lp-row', box);
+          r.dataset.role = 'ep-suggest';
+          this.add('span', `Öneri: ${BUILDING_STYLE[sg.building].label} s${sg.sector} — ${sg.reason}`, undefined, r);
+          this.button('Uygula', 'Öneriyi uygula', () => this.send({ type: 'build', bodyId: col.bodyId, sector: sg.sector, building: sg.building, layer: sg.layer }), r);
+        }
+      }
+    }
+    if (!col.zones.length) this.add('p', 'Bölge yok. Bir aralık seçip türünü belirleyin; "Otomatik" bölgeler bütçe içinde kendi siparişini verir.', 'hint', pane);
+    const lo = owned[0] ?? 0;
+    if (!owned.includes(this.zoneForm.from)) this.zoneForm = { ...this.zoneForm, from: lo, to: lo };
+    const form = this.add('div', '', 'lp-row', pane);
+    form.dataset.role = 'ep-zone-form';
+    this.sectorSelect(form, owned, this.zoneForm.from, (v) => (this.zoneForm.from = v), 'Bölge başlangıcı');
+    this.sectorSelect(form, owned, this.zoneForm.to, (v) => (this.zoneForm.to = v), 'Bölge sonu');
+    const kind = this.add('select', '', undefined, form);
+    kind.setAttribute('aria-label', 'Bölge türü');
+    for (const k of ZONE_KINDS) {
+      const o = this.add('option', ZONE_LABEL[k], undefined, kind);
+      o.value = k;
+      o.selected = k === this.zoneForm.kind;
+    }
+    kind.addEventListener('change', () => (this.zoneForm.kind = kind.value as ZoneKind));
+    this.button('Bölge ekle', 'Bölge ekle', () => this.send({ type: 'zone', bodyId: col.bodyId, op: 'add', from: this.zoneForm.from, to: this.zoneForm.to, kind: this.zoneForm.kind }), form);
+
+    this.add('h4', 'Toplu yıkım', undefined, pane);
+    if (!owned.includes(this.demo.from)) this.demo = { ...this.demo, from: lo, to: lo };
+    const dr = this.add('div', '', 'lp-row', pane);
+    dr.dataset.role = 'ep-demolish';
+    const re = () => ((this.demo.armed = false), this.render());
+    this.sectorSelect(dr, owned, this.demo.from, (v) => ((this.demo.from = v), re()), 'Yıkım başlangıcı');
+    this.sectorSelect(dr, owned, this.demo.to, (v) => ((this.demo.to = v), re()), 'Yıkım sonu');
+    const bsel = this.add('select', '', undefined, dr);
+    bsel.setAttribute('aria-label', 'Yıkılacak yapı türü');
+    const all = this.add('option', 'Tüm yapılar', undefined, bsel);
+    all.value = '';
+    for (const t of BUILDING_TYPES) {
+      const o = this.add('option', BUILDING_STYLE[t].label, undefined, bsel);
+      o.value = t;
+      o.selected = t === this.demo.building;
+    }
+    bsel.addEventListener('change', () => ((this.demo.building = (bsel.value || null) as BuildingType | null), re()));
+    this.button('−', 'Yıkım adedini azalt', () => ((this.demo.count = Math.max(1, this.demo.count - 1)), re()), dr).disabled = this.demo.count <= 1;
+    this.add('span', `en çok ${this.demo.count}`, 'lp-share', dr);
+    this.button('+', 'Yıkım adedini artır', () => ((this.demo.count = Math.min(50, this.demo.count + 1)), re()), dr);
+    const pv = demolishPreview(s, me.id, body.id, this.demo.from, this.demo.to, this.layer, this.demo.building, this.demo.count);
+    const info = this.add('p', pv.count ? `${pv.count} yapı: ${pv.targets.map((t) => `${BUILDING_STYLE[t.building].label} s${t.sector}×${t.n}`).join(', ')} · hurda ${matText(pv.scrap)}${pv.housingLost ? ` · konut −${pv.housingLost}` : ''}${pv.jobsLost ? ` · iş −${pv.jobsLost}` : ''}${pv.powerLostKw ? ` · güç −${pv.powerLostKw} kW` : ''}` : (pv.reason ?? 'yıkılacak yapı yok'), undefined, pane);
+    info.dataset.role = 'ep-demolish-preview';
+    if (pv.critical.length) this.add('p', `Kritik: ${pv.critical.join('; ')}`, 'warn', pane).dataset.role = 'ep-critical';
+    const go = this.button(this.demo.armed ? 'Onayla ve yık' : 'Yıkım siparişi', 'Toplu yıkım siparişi', () => {
+      if (pv.critical.length && !this.demo.armed) {
+        this.demo.armed = true;
+        this.render();
+        return;
+      }
+      this.send({ type: 'demolish', bodyId: col.bodyId, from: this.demo.from, to: this.demo.to, layer: this.layer, building: this.demo.building, count: this.demo.count, confirm: this.demo.armed || !pv.critical.length });
+      this.demo.armed = false;
+    }, pane);
+    go.disabled = !pv.ok || !pv.count;
+    go.dataset.role = 'ep-demolish-go';
+    if (this.demo.armed) go.classList.add('danger');
+  }
+
+  private sectorSelect(parent: HTMLElement, owned: number[], value: number, set: (v: number) => void, aria: string): void {
+    const sel = this.add('select', '', undefined, parent);
+    sel.setAttribute('aria-label', aria);
+    for (const i of owned) {
+      const o = this.add('option', `s${i}`, undefined, sel);
+      o.value = String(i);
+      o.selected = i === value;
+    }
+    sel.addEventListener('change', () => set(Number(sel.value)));
+  }
+}

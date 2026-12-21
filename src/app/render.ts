@@ -3,7 +3,9 @@
  * and draws it; never mutates it.
  */
 import { bodyPositions } from '../sim/orbit';
-import type { Body, BuildingType, GameState, Id } from '../sim/types';
+import type { ArchStyle, Body, BuildingType, GameState, Id, WorkOrder } from '../sim/types';
+import { drawArchBuilding, drawOutage, drawWorkOrder, formSize } from './architectureArt';
+import { gridTopology } from '../sim/economy';
 import type { Camera } from './camera';
 import type { ArtCanvas, PlanetArt } from './planetArt';
 import { MAX_UNDERGROUND_SLOTS, maxUndergroundSlots, SLOT_DEPTH_M } from '../sim/constants';
@@ -95,6 +97,11 @@ export interface RenderStats {
   weather?: number;
   /** Degraded-soil sectors tinted (F3.0-06). */
   degraded?: number;
+  /** F4.0-08 close-zoom architecture: forms drawn, work-order scaffolds, damaged forms. */
+  archForms?: number;
+  scaffolds?: number;
+  damaged?: number;
+  outages?: number;
 }
 
 let starfield: { x: number; y: number; a: number }[] | null = null;
@@ -470,7 +477,19 @@ function drawBody(
   }
   if (layer === 'surface' && relief && opts.biota && r >= BIOTA_MIN_PX) drawBiota(ctx, state, b, relief, x, y, r, vis.rotation, knows, opts, stats);
   // Symbolic grouped buildings along the circumference (surface view only), zoom-aware.
-  if (layer === 'surface' && r > 25) drawBuildings(ctx, b, x, y, r, vis.rotation, stats, (i) => b.sectors[i]!.owner === opts.viewer || knows(b.id, i), relief ? (i) => surfaceFactor(b, (i + 0.5) / n, 'top', reliefScale(r)) : () => 1);
+  if (layer === 'surface' && r > 25) {
+    // F4.0-08: architecture of each owner's species; own work orders shown as scaffolds (other states' orders are not known).
+    const styleOf = (owner: Id | null): ArchStyle => {
+      const st = owner === null ? undefined : state.states.find((q) => q.id === owner);
+      return (st && state.species[st.speciesIndex]?.style) ?? 'fiber';
+    };
+    const me = opts.viewer == null ? undefined : state.states.find((q) => q.id === opts.viewer);
+    const orders = new Map<number, WorkOrder[]>();
+    for (const o of me?.life?.colonies.find((c) => c.bodyId === b.id)?.orders ?? []) if (o.layer === 'surface') orders.set(o.sector, [...(orders.get(o.sector) ?? []), o]);
+    const myCol = me?.life?.colonies.find((c) => c.bodyId === b.id);
+    const outage = new Set(r > 300 && myCol && me ? gridTopology(b, me.id, myCol).unconnected : []);
+    drawBuildings(ctx, b, x, y, r, vis.rotation, stats, (i) => b.sectors[i]!.owner === opts.viewer || knows(b.id, i), relief ? (i) => surfaceFactor(b, (i + 0.5) / n, 'top', reliefScale(r)) : () => 1, styleOf, orders, outage);
+  }
   // Orbit ring for satellites (emphasised in the orbit view).
   if (r > 12) {
     ctx.setLineDash(layer === 'orbit' ? [] : [3, 5]);
@@ -595,11 +614,26 @@ function glyph(ctx: CanvasRenderingContext2D, type: BuildingType, s: number) {
  * medium zoom (or when glyphs would not fit), per-type glyphs with counts
  * when there is room. They rotate with their sector.
  */
-function drawBuildings(ctx: CanvasRenderingContext2D, b: Body, x: number, y: number, r0: number, rotation: number, stats: RenderStats, visible: (i: number) => boolean, ground: (i: number) => number) {
+function drawBuildings(
+  ctx: CanvasRenderingContext2D,
+  b: Body,
+  x: number,
+  y: number,
+  r0: number,
+  rotation: number,
+  stats: RenderStats,
+  visible: (i: number) => boolean,
+  ground: (i: number) => number,
+  styleOf: (owner: Id | null) => ArchStyle = () => 'fiber',
+  orders: ReadonlyMap<number, readonly WorkOrder[]> = new Map(),
+  outage: ReadonlySet<number> = new Set(),
+) {
   const n = b.sectors.length;
   const arc = (TAU * r0) / n;
   const size = Math.max(4, Math.min(14, r0 / 30));
   const detailed = r0 > 110 && arc > size * 1.6;
+  // F4.0-08 LOD: far = aggregate marker, medium = function glyphs, close = procedural architecture.
+  const close = r0 > 300 && arc >= ARCH_MIN_ARC_PX;
   ctx.save();
   ctx.lineWidth = 1;
   ctx.strokeStyle = 'rgba(0,0,0,0.65)';
@@ -608,10 +642,15 @@ function drawBuildings(ctx: CanvasRenderingContext2D, b: Body, x: number, y: num
     if (!visible(i)) continue;
     const r = r0 * ground(i);
     const entries = (Object.entries(sec.buildings) as [BuildingType, number][]).filter(([, c]) => c > 0);
-    if (!entries.length) continue;
+    const work = orders.get(i) ?? [];
+    if (!entries.length && !(close && work.length)) continue;
     const a = ((i + 0.5) / n + rotation) * TAU;
     const ca = Math.cos(a);
     const sa = Math.sin(a);
+    if (close) {
+      drawSectorArchitecture(ctx, x + ca * r, y + sa * r, a, arc, styleOf(sec.owner), entries, work, sec.damage, i, stats, outage.has(i));
+      continue;
+    }
     if (!detailed) {
       // Aggregate: one marker sized by total count, coloured by the dominant type.
       const total = entries.reduce((acc, [, c]) => acc + c, 0);
@@ -642,6 +681,57 @@ function drawBuildings(ctx: CanvasRenderingContext2D, b: Body, x: number, y: num
       }
       stats.buildingGroups++;
     });
+  }
+  ctx.restore();
+}
+
+/** Sector arc (px) from which buildings are drawn as procedural architecture. */
+export const ARCH_MIN_ARC_PX = 36;
+const ARCH_MAX_FORMS = 6;
+
+/**
+ * Close-zoom architecture of one sector: up to ARCH_MAX_FORMS forms side by
+ * side along the surface (finished buildings by type with a count, then work
+ * orders as scaffolds), standing on the ground and rotating with the sector.
+ */
+function drawSectorArchitecture(ctx: CanvasRenderingContext2D, gx: number, gy: number, a: number, arc: number, style: ArchStyle, entries: [BuildingType, number][], work: readonly WorkOrder[], damage: number, seed: number, stats: RenderStats, noPower = false) {
+  // Work in progress always shows (up to 3 active orders); finished types fill the remaining places.
+  // LOD inside the close level: as many forms as fit at >= 16 px each.
+  const room = Math.max(1, Math.min(ARCH_MAX_FORMS, Math.floor(arc / 16)));
+  const orders = work.slice(0, Math.min(3, room));
+  const items: ({ type: BuildingType; count: number } | { order: WorkOrder })[] = [...entries.slice(0, room - orders.length).map(([type, count]) => ({ type, count })), ...orders.map((order) => ({ order }))];
+  const m = items.length;
+  const sw = Math.min(42, (arc * 0.92) / Math.max(1, m));
+  ctx.save();
+  ctx.translate(gx, gy);
+  ctx.rotate(a + Math.PI / 2);
+  ctx.lineWidth = Math.max(0.8, sw / 28);
+  items.forEach((it, k) => {
+    ctx.save();
+    ctx.translate((k - (m - 1) / 2) * sw, 0);
+    if ('order' in it) {
+      const o = it.order;
+      drawWorkOrder(ctx, style, o.building, sw, o.building ? BUILDING_STYLE[o.building].color : '#9e9e9e', Math.floor((o.done * 1000) / Math.max(1, o.work)), o.kind);
+      stats.scaffolds = (stats.scaffolds ?? 0) + 1;
+    } else {
+      drawArchBuilding(ctx, style, it.type, sw, BUILDING_STYLE[it.type].color, damage, seed * 13 + k);
+      if (damage > 0) stats.damaged = (stats.damaged ?? 0) + 1;
+      if (it.count > 1) {
+        ctx.fillStyle = '#e8eef6';
+        ctx.font = `${Math.round(Math.max(9, sw * 0.32))}px system-ui`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`×${it.count}`, 0, -formSize(it.type, sw).h * 1.5 - 2);
+      }
+    }
+    ctx.restore();
+    stats.archForms = (stats.archForms ?? 0) + 1;
+    stats.buildingGroups++;
+  });
+  if (noPower) {
+    ctx.translate(0, -sw * 1.9);
+    drawOutage(ctx, Math.max(6, sw * 0.35));
+    stats.outages = (stats.outages ?? 0) + 1;
   }
   ctx.restore();
 }

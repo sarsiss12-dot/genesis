@@ -6,6 +6,8 @@
  * an invalid design cannot start (the editor says why), a hostile homeworld
  * asks for confirmation, a failed start generation is shown as an error.
  */
+import { ARCH_LABEL, defaultStyle } from '../sim/architecture';
+import { ARCH_STYLES, type ArchStyle, type Depletion } from '../sim/types';
 import { assess } from '../sim/environment';
 import {
   BIOCHEM_LABEL,
@@ -119,6 +121,9 @@ export function pregameConfig(
     population: number;
     homeworld: 'fitted' | 'random' | 'challenge';
     scope?: WorldConfig['populationScope'];
+    /** F4.0-08: null = the species' default style. */
+    architecture?: ArchStyle | null;
+    depletion?: Depletion;
   },
 ): WorldConfig {
   return {
@@ -129,6 +134,8 @@ export function pregameConfig(
     populationScope: opts.scope ?? base.populationScope,
     species: structuredClone(design),
     homeworld: opts.homeworld,
+    ...(opts.architecture ? { architecture: opts.architecture } : {}),
+    ...(opts.depletion && opts.depletion !== 'finite' ? { depletion: opts.depletion } : {}),
     // F2.1-06: a normal new game has no demo aircraft/satellite (the URL seed/test mode keeps them).
     demoAssets: false,
   };
@@ -145,6 +152,9 @@ export class Pregame {
   population: number;
   scope: WorldConfig['populationScope'];
   homeworld: 'fitted' | 'random' | 'challenge' = 'fitted';
+  /** F4.0-08: chosen architecture (null: follow the species' default). */
+  architecture: ArchStyle | null = null;
+  depletion: Depletion = 'finite';
   tab: PregameTab = 'bio';
   preview: Preview = { world: null, error: null };
   private confirmHostile = false;
@@ -203,6 +213,8 @@ export class Pregame {
       population: this.population,
       scope: this.scope,
       homeworld: this.homeworld,
+      architecture: this.architecture,
+      depletion: this.depletion,
     });
   }
 
@@ -742,6 +754,30 @@ export class Pregame {
         this.refresh();
       },
       'Uygun: yıldız uzaklığı ve sera etkisi türünüze göre seçilir. Rastgele uyumlu: konum ve iklim tohumdan rastgele seçilir ama tür yaşayabilir (yaşanabilirlik ≥ %50). Zorlu: bilinçli seçim; dünya türünüze uymayabilir, özet nedenini söyler.',
+    );
+    // F4.0-08: architecture language (AI states get a different one) and resource depletion.
+    const style = this.architecture ?? defaultStyle(this.design);
+    this.chips(
+      'Mimari',
+      ARCH_STYLES.map((a) => ({ id: a, label: `${ARCH_LABEL[a].name}${!this.architecture && a === style ? ' (önerilen)' : ''}`, on: a === style })),
+      (id) => {
+        this.architecture = id as ArchStyle;
+        this.refresh(false, false);
+      },
+      `${ARCH_LABEL[style].name}: ${ARCH_LABEL[style].text}. Binaların biçimi ve yapım/hasar görünümü bu dile göre çizilir; YZ devletleri farklı bir mimari kullanır. Önerilen, türün kimyası/yaşam alanından gelir.`,
+    );
+    this.chips(
+      'Yatak tükenmesi',
+      [
+        { id: 'finite', label: 'Sonlu', on: this.depletion === 'finite' },
+        { id: 'long', label: 'Uzun ömürlü', on: this.depletion === 'long' },
+        { id: 'infinite', label: 'Sonsuz', on: this.depletion === 'infinite' },
+      ],
+      (id) => {
+        this.depletion = id as Depletion;
+        this.refresh(false, false);
+      },
+      'Sonlu: kazılan her ton yataktan düşer (önerilen). Uzun ömürlü: yatak 4 kat yavaş tükenir. Sonsuz: yataklar hiç bitmez (rahat oyun). Nadir kaynaklar F5’e kadar kilitli.',
     );
     this.templates();
   }

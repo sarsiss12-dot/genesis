@@ -26,10 +26,12 @@ import type { KnownEnv } from './terrain';
 import { blockedText, buildCost, canBuildIn, designOf, excavateCost } from '../sim/speciesRules';
 import { BIOCHEM_LABEL, SOLVENT_LABEL } from '../sim/species';
 import type { Climate } from '../sim/environment';
-import { colonyOf, HARVEST_LABEL, lifeFlows, lifeTotals, pumpYield } from '../sim/life';
+import { colonyOf, HARVEST_LABEL, lifeFlows, lifeTotals } from '../sim/life';
 import { BIOME_LABEL, biomeOf, faunaCap, floraCapEff, weatherAt } from '../sim/ecology';
 import { HARVEST_MODES } from '../sim/types';
 import { LifePanel } from './lifePanel';
+import { EconomyPanel } from './economyPanel';
+import { isAssayed, MATERIAL_LABEL } from '../sim/economy';
 import { nameConflicts } from '../sim/names';
 import { floraCap, floraFamily, FLORA_LABEL } from '../sim/biosphere';
 
@@ -123,6 +125,21 @@ export class Game {
   readonly log: string[] = [];
   /** F3.0-08 colony ledger panel (toggle from the HUD). */
   readonly lifePanel: LifePanel = new LifePanel(this);
+  /** F4.0-09 local economy panel (resources, build, queue, grid, zones). */
+  readonly economyPanel: EconomyPanel = new EconomyPanel(this);
+
+  selectedSector(): { bodyId: Id; index: number } | null {
+    const p = this.selection;
+    return p?.kind === 'sector' ? { bodyId: p.bodyId, index: p.index } : null;
+  }
+
+  /** Both panels share the left column: opening one closes the other. */
+  togglePanel(which: 'life' | 'economy', tab?: 'res' | 'build' | 'queue' | 'grid' | 'zones'): void {
+    const [a, b] = which === 'life' ? [this.lifePanel, this.economyPanel] : [this.economyPanel, this.lifePanel];
+    if (b.open) b.toggle(false);
+    if (which === 'economy' && tab) this.economyPanel.toggle(true, tab);
+    else a.toggle();
+  }
 
   constructor(
     private canvas: HTMLCanvasElement,
@@ -726,16 +743,25 @@ export class Game {
         const craters = b.craters.filter((c) => Math.floor((((c.angle % 1) + 1) % 1) * b.sectors.length) === sec.index);
         if (craters.length) h('p', `Kraterler: ${craters.map((c) => `r=${c.radiusKm.toFixed(2)} km, d=${c.depthM} m`).join('; ')}`);
         const design = designOf(s, this.player);
-        if (sec.owner === this.player && canBuildIn(design, b, sec)) {
+        const meSt = s.states.find((x) => x.id === this.player)!;
+        if (meSt.life && b.kind !== 'star') {
+          // F4.0-03: deposit knowledge comes from a survey; F4.0-06: building goes through work orders with a preview.
+          const known = isAssayed(meSt, b.id, sec.index);
+          h('p', known ? 'Yataklar analiz edildi (tam değerler).' : 'Yatak değerleri tahmini (10’un kuvveti); kesin değer için bir kâşifle burada "Yatak analizi" yapın.', known ? undefined : 'hint').dataset.role = 'assay';
+          const scout = s.units.find((u) => u.owner === this.player && u.kind === 'scout' && u.bodyId === b.id && u.status !== 'moving' && Math.floor(u.angle * b.sectors.length) === sec.index);
+          if (!known && scout) {
+            if (scout.surveyEnd >= 0) h('p', `Analiz sürüyor (kâşif #${scout.id}).`).dataset.role = 'surveying';
+            else btn(`Yatak analizi (kâşif #${scout.id}, ~6 sa)`, () => this.submit({ issuer: this.player, cmd: { type: 'survey', unitId: scout.id } })).dataset.role = 'survey';
+          }
+          if (sec.owner === this.player) {
+            const o = btn('İnşa kataloğu / önizleme…', () => this.togglePanel('economy', 'build'));
+            o.dataset.role = 'open-build';
+          }
+        } else if (sec.owner === this.player && canBuildIn(design, b, sec)) {
           btn(`Çiftlik inşa et (${costText(buildCost(design, 'farm'))})`, () => this.submit({ issuer: this.player, cmd: { type: 'build', bodyId: b.id, sector: sec.index, building: 'farm' } }));
           btn(`Konut inşa et (${costText(buildCost(design, 'housing'))})`, () => this.submit({ issuer: this.player, cmd: { type: 'build', bodyId: b.id, sector: sec.index, building: 'housing' } }));
-          if (s.states.find((x) => x.id === this.player)?.life) {
-            const y = pumpYield(design, b, sec);
-            btn(`Sıvı pompası inşa et (${costText(buildCost(design, 'pump'))}; ${y ? `+${y}/sa` : 'burada çözücü yok'})`, () => this.submit({ issuer: this.player, cmd: { type: 'build', bodyId: b.id, sector: sec.index, building: 'pump' } }));
-            btn(`Depo inşa et (${costText(buildCost(design, 'storage'))}; +2 gün kapasite)`, () => this.submit({ issuer: this.player, cmd: { type: 'build', bodyId: b.id, sector: sec.index, building: 'storage' } }));
-          }
         }
-        if (sec.owner === this.player && rockyLand) {
+        if (sec.owner === this.player && rockyLand && !meSt.life) {
           const avail = sec.surface.silicate ?? 0;
           if (avail > 0) btn(`Silikat çıkar (${Math.min(100, avail)} t)`, () => this.submit({ issuer: this.player, cmd: { type: 'extract', bodyId: b.id, sector: sec.index, resource: 'silicate', amount: Math.min(100, avail) } }));
           if (sec.excavatedSlots < maxUndergroundSlots(sec.undergroundDepthM))
@@ -930,7 +956,7 @@ export class Game {
     life.className = 'hud-info hud-life';
     life.dataset.role = 'life';
     life.hidden = true;
-    life.addEventListener('click', () => this.lifePanel.toggle());
+    life.addEventListener('click', () => this.togglePanel('life'));
     this.hud.appendChild(life);
     const speeds = document.createElement('div');
     speeds.className = 'hud-group';
@@ -962,10 +988,14 @@ export class Game {
     });
     // Lives in the bottom layer bar (room on small landscape phones); see constructor.
     this.lockBtn = lockBtn;
-    tool('👥', 'Nüfus/Yaşam paneli', () => this.lifePanel.toggle());
+    tool('👥', 'Nüfus/Yaşam paneli', () => this.togglePanel('life'));
     const lp = tools.lastElementChild as HTMLButtonElement;
     lp.dataset.role = 'life-toggle';
     this.lifeBtn = lp;
+    tool('🏭', 'Ekonomi paneli', () => this.togglePanel('economy'));
+    const ep = tools.lastElementChild as HTMLButtonElement;
+    ep.dataset.role = 'economy-toggle';
+    this.econBtn = ep;
     tool('☄', 'Demo meteoru gönder', () => this.demoMeteor());
     tool('💾', 'Kaydet', () => this.save());
     tool('📂', 'Yükle', () => this.load());
@@ -980,6 +1010,7 @@ export class Game {
 
   private lockBtn: HTMLButtonElement | null = null;
   private lifeBtn: HTMLButtonElement | null = null;
+  private econBtn: HTMLButtonElement | null = null;
 
   /** Lock icon/label: shows what is followed and toggles following. */
   private updateLockButton(): void {
@@ -1009,7 +1040,12 @@ export class Game {
     const home = s.bodies.find((b) => b.id === s.homeBodyId)!;
     const pop = home.sectors.filter((x) => x.owner === me.id).reduce((a, x) => a + x.population, 0);
     const info = document.getElementById('hud-info')!;
-    info.textContent = `${me.name} · Gün ${day} ${hh}:${mm} · Tick ${s.tick} · Nüfus ${pop.toLocaleString('tr-TR')} · Silikat ${me.stock.silicate ?? 0} t · Demir ${me.stock.iron ?? 0} t · Meteor ${s.meteors.length}`;
+    // F4.0-09: species worlds keep materials per colony; the top line shows the home colony's local stock.
+    const homeCol = me.life ? (colonyOf(me, s.homeBodyId) ?? me.life.colonies[0]) : undefined;
+    const res = homeCol
+      ? `${s.bodies.find((b) => b.id === homeCol.bodyId)?.name ?? ''} yerel: ${(['iron', 'steel', 'wire', 'components'] as const).map((m) => `${MATERIAL_LABEL[m]} ${homeCol.stock[m] ?? 0}`).join(' · ')}`
+      : `Silikat ${me.stock.silicate ?? 0} t · Demir ${me.stock.iron ?? 0} t`;
+    info.textContent = `${me.name} · Gün ${day} ${hh}:${mm} · Tick ${s.tick} · Nüfus ${pop.toLocaleString('tr-TR')} · ${res} · Meteor ${s.meteors.length}`;
     const lifeEl = document.getElementById('hud-life');
     if (lifeEl) {
       if (me.life) {
@@ -1029,6 +1065,11 @@ export class Game {
       this.lifeBtn.classList.toggle('active', this.lifePanel.open);
     }
     this.lifePanel.update();
+    if (this.econBtn) {
+      this.econBtn.hidden = !me.life;
+      this.econBtn.classList.toggle('active', this.economyPanel.open);
+    }
+    this.economyPanel.update();
     for (const b of this.hud.querySelectorAll<HTMLButtonElement>('button[data-speed]')) b.classList.toggle('active', Number(b.dataset.speed) === this.clock.speed);
     const r = this.perf.report();
     this.perfEl.textContent = `FPS ${r.fps.toFixed(0)} · kare ${r.frameMs.mean.toFixed(1)}/${r.frameMs.p95.toFixed(1)} ms (ort/p95) · çizim ${r.renderMs.mean.toFixed(2)} ms · tick ${r.tickMs.mean.toFixed(3)} ms · düşen tick ${this.clock.droppedTicks}`;

@@ -29,7 +29,7 @@
 import { hash32, isLiquidSector } from './biosphere';
 import { isOcean } from './coords';
 import { weatherAt } from './ecology';
-import { colonyFlows, type ColonyFlows, farmFactor, pumpYield, MAX_ACTIVE_ORDERS, PEOPLE_PER_HOUSING } from './life';
+import { activeOrders, colonyFlows, type ColonyFlows, farmFactor, pumpYield, MAX_ACTIVE_ORDERS, ORDER_CREW, PEOPLE_PER_HOUSING } from './life';
 import { findBody } from './orbit';
 import { seedRng } from './rng';
 import { scaledCost, speciesEffects, type SpeciesDesign } from './species';
@@ -812,6 +812,18 @@ function effectText(state: GameState, st: PoliticalState, body: Body, sec: Secto
  * Preview of a build order (F4.0-06): cost, work, time, crew, power and the
  * reason it cannot be placed. The authoritative command uses the same check.
  */
+/**
+ * Crew a new order can expect and its duration: the current construction crew
+ * shared with the other active orders, or, with no crew yet (labour is
+ * re-assigned at the next hour), ORDER_CREW taken from idle workers.
+ */
+function estimate(col: Colony | undefined, f: ColonyFlows | null, work: number): { crew: number; hours: number | null } {
+  if (!col || !f) return { crew: 0, hours: null };
+  const crew = f.buildCrew > 0 ? Math.floor(f.buildCrew / Math.min(MAX_ACTIVE_ORDERS, activeOrders(col) + 1)) : Math.min(ORDER_CREW, f.idle);
+  const per = Math.floor((Math.min(crew, ORDER_CREW) * f.efficiency) / 1000);
+  return { crew, hours: per > 0 ? Math.ceil(work / per) : null };
+}
+
 export function buildPreview(state: GameState, stId: Id, bodyId: Id, sector: number, building: BuildingType, layer: 'surface' | 'underground' = 'surface'): Preview {
   const st = state.states.find((s) => s.id === stId)!;
   const body = findBody(state, bodyId)!;
@@ -821,8 +833,8 @@ export function buildPreview(state: GameState, stId: Id, bodyId: Id, sector: num
   const work = BUILD_WORK[building];
   const col = st.life?.colonies.find((c) => c.bodyId === bodyId);
   const f = col ? colonyFlows(state, st, col) : null;
-  const crew = f ? f.buildCrew : 0;
-  const out: Preview = { ok: false, reason: null, cost, work, hours: crew > 0 ? Math.ceil(work / Math.max(1, Math.min(crew, 200))) : null, crew, powerKw: building in POWER_KW ? POWER_KW[building as PowerUse] : 0, slots: [0, 0], effect: effectText(state, st, body, sec, building) };
+  const { crew, hours } = estimate(col, f, work);
+  const out: Preview = { ok: false, reason: null, cost, work, hours, crew, powerKw: building in POWER_KW ? POWER_KW[building as PowerUse] : 0, slots: [0, 0], effect: effectText(state, st, body, sec, building) };
   const fail = (r: string) => ((out.reason = r), out);
   if (!col) return fail('bu gövdede koloniniz yok');
   if (sec.owner !== stId) return fail(`sektör ${sector} sizin değil`);
@@ -855,9 +867,9 @@ export function excavatePreview(state: GameState, stId: Id, bodyId: Id, sector: 
   const cost: MaterialMap = {};
   for (const [m, v] of Object.entries(EXCAVATE_COST_V2) as [Material, number][]) cost[m] = scaledCost(v, p);
   const col = st.life?.colonies.find((c) => c.bodyId === bodyId);
-  const crew = col ? colonyFlows(state, st, col).buildCrew : 0;
+  const { crew, hours } = estimate(col, col ? colonyFlows(state, st, col) : null, EXCAVATE_WORK);
   const pending = col ? col.orders.filter((o) => o.kind === 'excavate' && o.sector === sector).length : 0;
-  const out: Preview = { ok: false, reason: null, cost, work: EXCAVATE_WORK, hours: crew > 0 ? Math.ceil(EXCAVATE_WORK / Math.min(crew, 200)) : null, crew, powerKw: 0, slots: [sec.excavatedSlots + pending, maxSlots], effect: 'yeraltı yuvası +1 (konut/sanayi/jeotermal/batarya/depo)' };
+  const out: Preview = { ok: false, reason: null, cost, work: EXCAVATE_WORK, hours, crew, powerKw: 0, slots: [sec.excavatedSlots + pending, maxSlots], effect: 'yeraltı yuvası +1 (konut/sanayi/jeotermal/batarya/depo)' };
   if (!col) return ((out.reason = 'bu gövdede koloniniz yok'), out);
   if (sec.excavatedSlots + pending >= maxSlots) return ((out.reason = `bu sektörde en fazla ${maxSlots} yuva açılabilir`), out);
   if (!has(col.stock, cost)) return ((out.reason = `malzeme yetersiz: ${missing(col.stock, cost)}`), out);
