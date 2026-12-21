@@ -3,6 +3,7 @@
  * (they may arrive over a network), so every field is checked. A rejected
  * command never mutates state.
  */
+import { autoSurveyHere } from './units';
 import { blockedReason, blockedText, buildCost, canBuildIn, designOf, excavateCost } from './speciesRules';
 import { CLASSIC_BUILDINGS, EXCAVATE_MAX_DAMAGE, maxUndergroundSlots, UNDERGROUND_BUILDINGS } from './constants';
 import { applyResearch, FOCI, RESEARCH_OPS, researchBlock, type ResearchOp } from './research';
@@ -20,7 +21,7 @@ export type Issuer = Id | 'host';
 
 export type Command =
   | { type: 'moveUnit'; unitId: Id; targetAngle: number }
-  | { type: 'explore'; unitId: Id }
+  | { type: 'explore'; unitId: Id; survey?: boolean }
   | { type: 'build'; bodyId: Id; sector: number; building: BuildingType; layer?: 'surface' | 'underground' }
   | { type: 'excavate'; bodyId: Id; sector: number }
   | { type: 'extract'; bodyId: Id; sector: number; resource: Resource; amount: number }
@@ -85,6 +86,7 @@ export function validateShape(env: unknown): Validation {
       return ok;
     case 'explore':
       if (!isSafeInt(c.unitId)) return fail('explore.unitId must be an integer');
+      if (c.survey !== undefined && typeof c.survey !== 'boolean') return fail('explore.survey must be boolean');
       return ok;
     case 'build':
       if (!isSafeInt(c.bodyId) || !isSafeInt(c.sector)) return fail('build.bodyId/sector must be integers');
@@ -457,13 +459,16 @@ export function applyCommand(state: GameState, env: Envelope): void {
       u.stallReason = null;
       u.explore = false;
       u.surveyEnd = -1;
+      delete u.autoSurvey;
       return;
     }
     case 'explore': {
       const u = state.units.find((x) => x.id === cmd.unitId)!;
       u.explore = true;
       u.surveyEnd = -1;
-      retargetExplorer(state, u);
+      if (cmd.survey && u.kind === 'scout') u.autoSurvey = true;
+      else delete u.autoSurvey;
+      if (!autoSurveyHere(state, u)) retargetExplorer(state, u);
       return;
     }
     case 'build': {

@@ -658,8 +658,12 @@ export class Hud {
       line(`${unitStateText(u)}${u.stallReason ? ` — ${blockedText(u.stallReason)}` : ''}`, u.status === 'stalled' ? 'warn' : undefined);
       line(`${body?.name ?? ''} · s${body ? Math.floor(u.angle * body.sectors.length) : '?'} · ${LAYER_LABEL[u.layer]} · ${u.owner === g.player ? 'sizin' : (ownerSt?.name ?? '?')}`);
       if (u.owner === g.player && (u.kind === 'scout' || u.kind === 'ground') && s.states.find((x) => x.id === g.player)?.known) {
-        const ex = this.btn(u.explore ? 'Keşfi durdur' : 'Otomatik keşif', u.explore ? 'Otomatik keşfi durdur' : 'En yakın bilinmeyen alanı otomatik keşfet', () => g.submit({ issuer: g.player, cmd: u.explore ? { type: 'moveUnit', unitId: u.id, targetAngle: u.angle } : { type: 'explore', unitId: u.id } }), c);
+        const auto = u.kind === 'scout';
+        const ex = this.btn(u.explore ? 'Durdur' : auto ? 'Keşif + analiz' : 'Otomatik keşif', u.explore ? 'Otomatik keşfi durdur' : auto ? 'Otomatik keşif: bilinmeyen alanı gez, her yeni sektörde numune analizi yap' : 'En yakın bilinmeyen alanı otomatik keşfet', () => g.submit({ issuer: g.player, cmd: u.explore ? { type: 'moveUnit', unitId: u.id, targetAngle: u.angle } : { type: 'explore', unitId: u.id, ...(auto ? { survey: true } : {}) } }), c);
         ex.dataset.role = 'card-explore';
+        // Return: back to the colony's most populous own sector on this body.
+        const home = body?.sectors.filter((x) => x.owner === g.player).sort((a, b) => b.population - a.population)[0];
+        if (home && body && Math.floor(u.angle * body.sectors.length) !== home.index) this.btn('Eve dön', `Birimi s${home.index} sektörüne geri gönder`, () => g.submit({ issuer: g.player, cmd: { type: 'moveUnit', unitId: u.id, targetAngle: (home.index + 0.5) / body.sectors.length } }), c).dataset.role = 'card-return';
       }
     } else if (p.kind === 'building') {
       const body = s.bodies.find((b) => b.id === p.bodyId)!;

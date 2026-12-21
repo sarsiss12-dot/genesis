@@ -377,6 +377,8 @@ export interface Unit {
   explore: boolean;
   /** F4.0-03: tick at which the deposit analysis at the unit's sector completes; -1 = none. */
   surveyEnd: number;
+  /** F5.0-06: while exploring, a scout stops to sample and analyse every unanalysed sector it reaches (absent = off). */
+  autoSurvey?: boolean;
 }
 
 export type CompositionPpm = Partial<Record<Resource, number>>;

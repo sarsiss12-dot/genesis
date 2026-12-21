@@ -32,6 +32,7 @@ import { weatherAt } from './ecology';
 import { FLUID_SPEC, PROFILE_LABEL, PROFILE_PERMILLE, TANK_T, tankProfile, type Fluid } from './fluids';
 import { activeOrders, canRanch, colonyFlows, type ColonyFlows, FARM_YIELD, farmGain, foodBuildingName, pumpYield, RANCH_LIQUID, RANCH_UPKEEP, ranchGain, ORDER_CREW, PEOPLE_PER_HOUSING } from './life';
 import { findBody } from './orbit';
+import { retargetExplorer } from './explore';
 import { seedRng } from './rng';
 import { scaledCost, speciesEffects, type SpeciesDesign } from './species';
 import { canBuildIn, designOf } from './speciesRules';
@@ -1371,6 +1372,14 @@ function finishSurveys(state: GameState, hour: number, events: TickEvent[]): voi
     assay(st, body.id, sector);
     // F5.0-04: one-time sample/anomaly reward (a sector pays once per state).
     claimSite(st, geoSeed(state), body, sector, events);
+    // F5.0-06: an exploring scout continues to the next unknown area after its analysis.
+    if (u.explore) {
+      const t = retargetExplorer(state, u);
+      if (t.sector === null) {
+        u.explore = false;
+        events.push({ type: 'exploreDone', unitId: u.id, reason: t.reason });
+      }
+    }
   }
 }
 

@@ -129,6 +129,7 @@ export function validateState(s: unknown): string[] {
     if (!['ground', 'aircraft', 'satellite', 'scout'].includes(u.kind)) e.push(`unit ${u.id}: unknown kind`);
     if (typeof u.explore !== 'boolean') e.push(`unit ${u.id}: explore must be boolean`);
     if (!isInt(u.surveyEnd, -1)) e.push(`unit ${u.id}: surveyEnd must be an integer >= -1`);
+    if (u.autoSurvey !== undefined && u.autoSurvey !== true) e.push(`unit ${u.id}: autoSurvey must be true or absent`);
   }
   for (const m of st.meteors) {
     if (![m.x, m.y, m.vx, m.vy, m.radiusM].every(isNum) || !isInt(m.massT, 1)) e.push(`meteor ${m.id}: bad numbers`);

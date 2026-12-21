@@ -5,8 +5,27 @@ import { blockedReason, designOf } from './speciesRules';
 import { turnDiff, wrapTurns } from './dmath';
 import { findBody } from './orbit';
 import { retargetExplorer, revealAround } from './explore';
+import { isAssayed, surveyTicks } from './economy';
 import type { GameState, Unit } from './types';
 import type { TickEvent } from './events';
+
+/**
+ * F5.0-06 automatic survey: an exploring scout with autoSurvey starts the
+ * sample analysis where it stands when the sector is explored but not yet
+ * analysed by its state (same time as the survey command); true if it did.
+ */
+export function autoSurveyHere(state: GameState, u: Unit): boolean {
+  if (!u.autoSurvey || u.kind !== 'scout' || u.surveyEnd >= 0) return false;
+  const st = state.states.find((x) => x.id === u.owner);
+  const body = findBody(state, u.bodyId);
+  if (!st?.assayed || !body || body.surfaceKind !== 'rocky') return false;
+  const sec = Math.min(body.sectors.length - 1, Math.floor(u.angle * body.sectors.length));
+  if (isAssayed(st, body.id, sec)) return false;
+  u.status = 'idle';
+  u.targetAngle = null;
+  u.surveyEnd = state.tick + surveyTicks(st);
+  return true;
+}
 
 export function updateUnits(state: GameState, events: TickEvent[]): void {
   for (const u of state.units) {
@@ -55,7 +74,7 @@ function moveAlongSurface(state: GameState, u: Unit, events: TickEvent[]): void 
     u.status = 'idle';
     u.targetAngle = null;
     events.push({ type: 'unitArrived', unitId: u.id });
-    if (u.explore) {
+    if (u.explore && !autoSurveyHere(state, u)) {
       const t = retargetExplorer(state, u);
       if (t.sector === null) {
         u.explore = false;
