@@ -5,6 +5,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { runViewport } from './viewport.e2e.mjs';
 import { runArt } from './art.e2e.mjs';
 import { runPregame } from './pregame.e2e.mjs';
+import { runHudUi } from './hudui.e2e.mjs';
 
 const results = [];
 function check(name, ok, detail = '') {
@@ -198,6 +199,8 @@ export async function runUi(baseUrl, outDir) {
     await runArt(browser, baseUrl, outDir, check);
     // ---- F2.0-07: pregame species creator
     await runPregame(browser, baseUrl, outDir, check);
+    // ---- HUD.1: top bar, dropdowns, modules, card, overlays at 640x360 / 863x360 / PC
+    await runHudUi(browser, baseUrl, outDir, check);
   } finally {
     await browser.close();
   }

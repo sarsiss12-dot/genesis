@@ -3,6 +3,7 @@ import { startServer } from './server.mjs';
 import { runUi } from './ui.e2e.mjs';
 import { runPerf } from './perf.e2e.mjs';
 import { runPregame } from './pregame.e2e.mjs';
+import { runHudUi } from './hudui.e2e.mjs';
 import { chromium } from 'playwright';
 
 const outDir = new URL('./results/', import.meta.url).pathname;
@@ -12,6 +13,18 @@ let ok = true;
 try {
   if (which === 'all' || which === 'ui') ok = (await runUi(server.url, outDir)) && ok;
   if (which === 'all' || which === 'perf') await runPerf(server.url, outDir);
+  if (which === 'hud') {
+    // Quick run of the HUD.1 checks alone (also part of 'ui').
+    const browser = await chromium.launch();
+    try {
+      await runHudUi(browser, server.url, outDir, (name, pass, detail = '') => {
+        ok &&= !!pass;
+        console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
+      });
+    } finally {
+      await browser.close();
+    }
+  }
   if (which === 'pregame') {
     // Quick run of the pregame checks alone (the full set is part of 'ui').
     const browser = await chromium.launch();

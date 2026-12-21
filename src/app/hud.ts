@@ -171,8 +171,8 @@ export class Hud {
       if (m.id === 'economy') b.dataset.role = 'economy-toggle';
       b.appendChild(el('span', 'mod-lbl', m.label));
       if (m.locked) {
+        // Still focusable/clickable: it opens the honest lock reason (label says "kilitli").
         b.classList.add('locked');
-        b.setAttribute('aria-disabled', 'true');
       }
       this.modBtn.set(m.id, b);
     }
