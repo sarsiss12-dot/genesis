@@ -1019,8 +1019,9 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
   if (hungry && !foodRoom && (queued('farm') || queued('ranch')) && (f.liquidProd >= f.liquidUse || queued('pump'))) return { none: 'besin/sıvı binası inşa ediliyor; başka yatırım bekliyor' };
   if (hungry && f.foodProd >= f.foodUse && queued('pump')) return { none: 'besin/sıvı binası inşa ediliyor; başka yatırım bekliyor' };
   for (const [b, n] of Object.entries(plan) as [BuildingType, number][]) if (!hungry && inZone(b) < n && !queued(b)) add(b, `şablon hedefi ${inZone(b)}/${n}`, () => 1);
-  if (allow('farm') && f.liquidProd < f.liquidUse && !queued('pump')) add('pump', 'yaşam sıvısı açığı', (s) => pumpYield(d, body, s));
-  if (allow('farm') && f.foodProd * 100 < f.foodUse * 105 && foodRoom) {
+  if (allow('farm') && f.liquidFull * 100 < f.liquidUse * 105 && !queued('pump')) add('pump', 'yaşam sıvısı açığı', (s) => pumpYield(d, body, s));
+  // Capacity at full staffing decides (the auto allocation staffs farms only to ~110 % of use).
+  if (allow('farm') && f.foodFull + f.foodWild < (f.foodUse * 105) / 100 && foodRoom) {
     // Marginal yield decides between pasture/field and closed husbandry (diminishing returns, carrying capacity).
     const bestOf = (g: (s: Sector) => number) => owned.reduce((m, i) => Math.max(m, g(body.sectors[i]!)), 0);
     const fg = bestOf((s) => farmGain(d, body, s));
@@ -1043,12 +1044,16 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
     add('pylon', `sektör ${target} şebekeye bağlı değil`, (s) => (ring(s.index, target, body.sectors.length) <= SERVE_REACH ? 1000 - ring(s.index, target, body.sectors.length) : 0));
   }
   // Industry only where workers are free for it (an unstaffed mine produces nothing).
-  const freeWorkers = f.workforce - f.coreFood - f.upkeep - f.demand.service - f.demand.industry;
-  const staffable = freeWorkers >= 200;
+  // F4.1-02: workers left after the life-safety minimum and today's industry; a facility runs
+  // in proportion to its staff, so 40 % of a crew (100) is enough to start one in a small colony.
+  const freeWorkers = f.workforce - f.coreCap - f.upkeep - Math.ceil(f.demand.service / 2) - f.demand.industry;
+  const staffable = freeWorkers >= 100;
   const rawShort = staffable ? (['silicate', 'iron', 'copper', 'carbon'] as const).find((r) => (col.stock[r] ?? 0) < targetOf(col, r) / 3) : undefined;
-  if (!hungry && allow('mining') && rawShort && !queued('mine')) add('mine', `${MATERIAL_LABEL[rawShort]} stoku düşük`, (s) => (isAssayed(st, body.id, s.index) ? (s.surface[rawShort] ?? 0) : 0));
-  if (!hungry && staffable && allow('industry') && built('refinery') === 0 && !queued('refinery')) add('refinery', 'rafineri yok: çelik/tel üretilemiyor', () => 1);
-  if (!hungry && staffable && allow('industry') && built('refinery') > 0 && built('workshop') === 0 && !queued('workshop')) add('workshop', 'bileşen üretimi için atölye yok', () => 1);
+  // F4.1-02: power users go where the grid already serves (an unconnected refinery cannot make the wire a pylon needs).
+  const served = (s: Sector) => (est.grid.sectorComp.has(s.index) ? 2 : 1);
+  if (!hungry && staffable && allow('industry') && built('refinery') === 0 && !queued('refinery')) add('refinery', 'rafineri yok: çelik/tel üretilemiyor', served);
+  if (!hungry && allow('mining') && rawShort && !queued('mine')) add('mine', `${MATERIAL_LABEL[rawShort]} stoku düşük`, (s) => (isAssayed(st, body.id, s.index) ? (s.surface[rawShort] ?? 0) * served(s) : 0));
+  if (!hungry && staffable && allow('industry') && built('refinery') > 0 && built('workshop') === 0 && !queued('workshop')) add('workshop', 'bileşen üretimi için atölye yok', served);
   if (!hungry && allow('mixed') && total(col.stock) * 100 >= est.cap * 85 && !queued('storage')) add('storage', 'depo %85 dolu', () => 1);
   for (const w of want) {
     let best: Sector | null = null;

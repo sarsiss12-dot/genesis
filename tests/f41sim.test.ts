@@ -133,6 +133,19 @@ describe('small population workforce and AI progress (F4.1-02)', () => {
     }
   });
 
+  it('3k AI colonies reach real refining: refinery on the grid, steel and wire made (60 days, no bonus)', () => {
+    for (const d of [COAST, sp()]) {
+      const s = game(d, 3000, 'f40-s');
+      s.submit({ issuer: 'host', cmd: { type: 'setController', stateId: me(s.state).id, controller: 'ai' } });
+      const ev = run(s, 60 * DAY_TICKS);
+      expect(owned(s.state).reduce((a, x) => a + (x.buildings.refinery ?? 0), 0), d.name).toBeGreaterThan(0);
+      const stock = myCol(s.state).stock;
+      expect((stock.wire ?? 0) + (stock.components ?? 0), d.name).toBeGreaterThan(60 + 60);
+      expect(ev.filter((e) => e.type === 'shortage' && e.stateId === me(s.state).id)).toHaveLength(0);
+      expect(myCol(s.state).labor.mode).toBe('auto');
+    }
+  });
+
   it('boostLabor: validated, applied for the given hours, then expires; saved with the colony', () => {
     const s = game(COAST, 3000, 'f40-s');
     const body = myCol(s.state).bodyId;

@@ -18,12 +18,12 @@
  */
 import { hash32 } from './biosphere';
 import { validateCommand, type Envelope } from './commands';
-import { colonyFlows, fieldsOf, MAX_ACTIVE_ORDERS, ORDER_CREW, type ColonyFlows } from './life';
+import { colonyFlows, fieldsOf, MAX_ACTIVE_ORDERS, type ColonyFlows } from './life';
 import { designOf } from './speciesRules';
 import { wildFloraCap } from './ecology';
 import { findBody } from './orbit';
 import { isAssayed, suggestBuild } from './economy';
-import { JOBS, type GameState, type Id, type JobMap, type PoliticalState } from './types';
+import type { GameState, Id, PoliticalState } from './types';
 
 export const AI_PERIOD_TICKS = 360;
 /** Decisions happen 30 ticks after the life hour, so they act on fresh flows. */
@@ -41,32 +41,6 @@ export function isAiState(_state: GameState, st: PoliticalState): boolean {
   return st.controller === 'ai' && st.life !== null;
 }
 
-/**
- * AI labour plan while work orders wait (F4.0-09): farms and pumps first, then
- * upkeep plus a construction crew, then services, then wild harvest only as
- * far as food is short, then industry; the rest forages. Permille shares of
- * the workforce for the 'manual' policy (the same command a player uses).
- */
-export function buildFirstShares(f: ColonyFlows, crew: number): JobMap {
-  const wf = f.workforce;
-  let left = wf;
-  const give = (want: number) => {
-    const v = Math.max(0, Math.min(left, want));
-    left -= v;
-    return v;
-  };
-  const wild = f.demand.food - f.coreFood;
-  const food0 = give(f.coreFood);
-  const build = give(f.upkeep + crew);
-  const service = give(f.demand.service);
-  const short = f.foodProd < f.foodUse ? wild : 0;
-  const food1 = give(short);
-  const industry = give(f.demand.industry);
-  const food2 = give(wild - short);
-  const pm = (v: number) => Math.floor((v * 1000) / wf);
-  return { food: pm(food0 + food1 + food2), industry: pm(industry), build: pm(build), service: pm(service) };
-}
-
 function decideColony(state: GameState, st: PoliticalState, f: ColonyFlows, out: Envelope[]): void {
   const issuer = st.id;
   const body = findBody(state, f.bodyId)!;
@@ -76,14 +50,14 @@ function decideColony(state: GameState, st: PoliticalState, f: ColonyFlows, out:
   const push = (env: Envelope) => {
     if (out.length < AI_BUDGET && validateCommand(state, env).ok) out.push(env);
   };
-  // F4.0-09: with work orders waiting, construction comes right after food (small colonies
-  // otherwise never free a crew); without orders, back to automatic allocation.
-  const wantBuild = col.orders.some((o) => !o.paused);
-  if (wantBuild && f.workforce > 0) {
-    const shares = buildFirstShares(f, MAX_ACTIVE_ORDERS * ORDER_CREW);
-    const cur = col.labor.shares;
-    if (col.labor.mode !== 'manual' || JOBS.some((j) => Math.abs(cur[j] - shares[j]) > 25)) push({ issuer, cmd: { type: 'setLabor', bodyId: f.bodyId, mode: 'manual', shares } });
-  } else if (!wantBuild && col.labor.mode !== 'auto') push({ issuer, cmd: { type: 'setLabor', bodyId: f.bodyId, mode: 'auto' } });
+  // F4.1-02: the automatic allocation keeps the life-safety minimum and one crew; with more
+  // orders waiting the AI gives construction a temporary priority (the player's boostLabor
+  // command) for one decision period instead of fixed manual shares.
+  const waiting = col.orders.filter((o) => !o.paused).length;
+  if (col.labor.mode !== 'auto') push({ issuer, cmd: { type: 'setLabor', bodyId: f.bodyId, mode: 'auto' } });
+  const boosted = col.labor.boost && col.labor.boost.until > state.tick ? col.labor.boost.job : null;
+  if (waiting > 1 && boosted !== 'build') push({ issuer, cmd: { type: 'boostLabor', bodyId: f.bodyId, job: 'build', hours: AI_PERIOD_TICKS / 60 } });
+  else if (waiting <= 1 && boosted === 'build') push({ issuer, cmd: { type: 'boostLabor', bodyId: f.bodyId, job: null, hours: 1 } });
 
   // Wild harvest policy.
   const lowFood = f.foodProd < f.foodUse && col.food < f.foodUse * 48;

@@ -326,6 +326,11 @@ export interface ColonyFlows {
   housing: number;
   /** Per hour. */
   foodFarm: number;
+  /** F4.1-02: farm/ranch and pump output at full staffing (capacity, not the staffed flow). */
+  foodFull: number;
+  liquidFull: number;
+  /** F4.1-02: farm/pump workers the automatic allocation wants (life-safety minimum). */
+  coreCap: number;
   foodWild: number;
   foodProd: number;
   foodUse: number;
@@ -678,6 +683,9 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
     liquidNote,
     foodPath: foodPathText(d),
     laborNotes: t.notes,
+    foodFull,
+    liquidFull,
+    coreCap,
     targetJobs: t.jobs,
     critical,
     plan,
