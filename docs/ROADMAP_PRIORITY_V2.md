@@ -136,3 +136,6 @@ Bu bölüm dalın gerçek durumunu planlama paketleriyle eşler (F2.0'da eklendi
 | 4 Fiziksel ekonomi/inşa | F4.0-00..11; F4.1-00..05 | F4.0 KISMEN (3/12 TAMAMLANDI); F4.1 KISMEN (F4.1-00/01/03 TAMAMLANDI; 02/04/05 KISMEN); KI-0033/0034/0036 kapandı |
 | HUD temeli (paketlerarası) | HUD.1-01..04 | KISMEN (HUD.1-02/04 TAMAMLANDI; 01/03 KISMEN); gerçek cihaz yok |
 | 5–13 | Uygulama yok | BEKLİYOR |
+
+## F5.1 + F6.0 — uygulama paketi (2026-12-21)
+F5.0 HEAD 58f1b86, 5 tamam/6 kısmi raporlu; bağımsız inceleme [reviews/F5.0.md](reviews/F5.0.md) F5.0-02 bilgi izolasyonunu ayrıca kısmi değerlendirir. Kullanıcı yetkisiyle [prompts/F5.1-F6.0.md](prompts/F5.1-F6.0.md) tek kapsamlı paket olarak yayımlandı (bb549ae). 13 görev: F5.1-00..05 bilgi/görüş, terrain/footprint ve kompleks, depo/ekip, damar, araştırma dengesi/HUD; ardından F6.0-01..07 mekanik/organik yerel araç modeli, modüler tasarım, gerçek üretim/retrofit, hareket/keşif, yakıt/ikmal, grup/AI, test/rapor. F7 uzay, F8 kolonizasyon ve sonrası bekler. (Main'den dosya olarak alındı; daldaki uzlaştırma tablosu korunur, durumlar STATUS'ta.)
