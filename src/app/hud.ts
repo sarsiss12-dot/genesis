@@ -42,6 +42,11 @@ export const MODULES: readonly ModuleSpec[] = [
 ];
 type DropKind = ResKind | 'menu' | 'speed' | 'more';
 
+/** Write text only when it changed (no DOM mutation for identical values). */
+function setText(node: Element, text: string): void {
+  if (node.textContent !== text) node.textContent = text;
+}
+
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -73,6 +78,8 @@ export class Hud {
   private pinKey = '';
   private menuArmed = false;
   private cardKey = '';
+  private scopeKey = '';
+  private shownSpeed = -1;
 
   constructor(private game: Game, private bar: HTMLElement) {
     this.dropEl = document.body.appendChild(el('div', 'hud-drop hidden'));
@@ -212,39 +219,49 @@ export class Hud {
     const body = s.bodies.find((b) => b.id === this.focusBody());
     if (force) this.cache = null;
     const hasLife = !!me.life;
-    this.scopeBtn.replaceChildren(el('span', 'scope-k', this.scope === 'local' ? 'Yerel' : 'Toplam'), el('span', 'scope-n', this.scope === 'local' ? (body?.name ?? '') : `${me.life?.colonies.length ?? 0} koloni`));
-    this.scopeBtn.setAttribute('aria-label', `Kapsam: ${this.scope === 'local' ? `yerel (${body?.name ?? ''})` : 'tüm koloniler'} — değiştir`);
-    this.scopeBtn.hidden = !hasLife;
+    // DOM writes only when the shown value changed (the timer runs 4x a second).
+    const scopeN = this.scope === 'local' ? (body?.name ?? '') : `${me.life?.colonies.length ?? 0} koloni`;
+    const scopeKey = `${this.scope}:${scopeN}`;
+    if (scopeKey !== this.scopeKey) {
+      this.scopeKey = scopeKey;
+      this.scopeBtn.replaceChildren(el('span', 'scope-k', this.scope === 'local' ? 'Yerel' : 'Toplam'), el('span', 'scope-n', scopeN));
+      this.scopeBtn.setAttribute('aria-label', `Kapsam: ${this.scope === 'local' ? `yerel (${body?.name ?? ''})` : 'tüm koloniler'} — değiştir`);
+    }
+    if (this.scopeBtn.hidden !== !hasLife) this.scopeBtn.hidden = !hasLife;
     const data = hasLife ? this.summaries() : null;
     for (const r of RES) {
       const b = this.resBtn.get(r.kind)!;
-      b.hidden = !hasLife;
+      if (b.hidden !== !hasLife) b.hidden = !hasLife;
       const d = data?.get(r.kind);
       if (!d) continue;
-      b.querySelector('.val')!.textContent = d.chip;
+      setText(b.querySelector('.val')!, d.chip);
       b.classList.toggle('warn', d.warn);
       b.classList.toggle('active', this.drop?.kind === r.kind);
     }
-    this.classicEl.hidden = hasLife;
+    if (this.classicEl.hidden !== hasLife) this.classicEl.hidden = hasLife;
     if (!hasLife) {
       const home = s.bodies.find((b) => b.id === s.homeBodyId)!;
       const pop = home.sectors.reduce((a, x) => a + (x.owner === me.id ? x.population : 0), 0);
-      this.classicEl.textContent = `${me.name} · Nüfus ${pop.toLocaleString('tr-TR')} · Silikat ${me.stock.silicate ?? 0} t · Demir ${me.stock.iron ?? 0} t`;
+      setText(this.classicEl, `${me.name} · Nüfus ${pop.toLocaleString('tr-TR')} · Silikat ${me.stock.silicate ?? 0} t · Demir ${me.stock.iron ?? 0} t`);
     }
     const t = s.tick * TICK_SECONDS;
     const day = Math.floor(t / 86400) + 1;
     const hh = String(Math.floor((t % 86400) / 3600)).padStart(2, '0');
     const mm = String(Math.floor((t % 3600) / 60)).padStart(2, '0');
-    this.clockEl.textContent = `Gün ${day} · ${hh}:${mm}`;
-    this.clockEl.title = `${me.name} · tick ${s.tick} · meteor ${s.meteors.length}`;
+    setText(this.clockEl, `Gün ${day} · ${hh}:${mm}`);
+    const tip = `${me.name} · tick ${s.tick} · meteor ${s.meteors.length}`;
+    if (this.clockEl.title !== tip) this.clockEl.title = tip;
     const speed = g.clock.speed;
     if (speed) this.lastSpeed = speed;
-    for (const b of this.bar.querySelectorAll<HTMLButtonElement>('button[data-speed]')) {
-      const on = Number(b.dataset.speed) === speed;
-      b.classList.toggle('active', on);
-      b.setAttribute('aria-pressed', String(on));
+    if (speed !== this.shownSpeed) {
+      this.shownSpeed = speed;
+      for (const b of this.bar.querySelectorAll<HTMLButtonElement>('button[data-speed]')) {
+        const on = Number(b.dataset.speed) === speed;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', String(on));
+      }
+      setText(this.speedMenuBtn.querySelector('.lbl')!, speed ? `${speed}×` : `${this.lastSpeed ?? 1}×`);
     }
-    this.speedMenuBtn.querySelector('.lbl')!.textContent = speed ? `${speed}×` : `${this.lastSpeed ?? 1}×`;
     this.syncModules();
     if (this.drop && (this.drop.kind !== 'menu' && this.drop.kind !== 'more')) this.renderDrop();
     if (this.module === 'units') this.renderUnits();
@@ -405,10 +422,12 @@ export class Hud {
     const a = this.activeModule();
     const life = !!this.game.state.states.find((x) => x.id === this.game.player)?.life;
     for (const [id, b] of this.modBtn) {
-      b.classList.toggle('active', id === a);
-      b.setAttribute('aria-pressed', String(id === a));
+      if (b.classList.contains('active') !== (id === a)) {
+        b.classList.toggle('active', id === a);
+        b.setAttribute('aria-pressed', String(id === a));
+      }
       // Species economy modules need a colony; the classic mode has none.
-      if (id === 'build' || id === 'economy' || id === 'species' || id === 'automation') b.hidden = !life;
+      if ((id === 'build' || id === 'economy' || id === 'species' || id === 'automation') && b.hidden !== !life) b.hidden = !life;
     }
   }
 
