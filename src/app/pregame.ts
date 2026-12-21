@@ -6,8 +6,8 @@
  * an invalid design cannot start (the editor says why), a hostile homeworld
  * asks for confirmation, a failed start generation is shown as an error.
  */
-import { ARCH_LABEL, defaultStyle } from '../sim/architecture';
-import { ARCH_STYLES, type ArchStyle, type Depletion } from '../sim/types';
+import { defaultStyle, familyOf, OFFERED_STYLES } from '../sim/architecture';
+import { type ArchStyle, type Depletion } from '../sim/types';
 import { assess } from '../sim/environment';
 import {
   BIOCHEM_LABEL,
@@ -759,12 +759,12 @@ export class Pregame {
     const style = this.architecture ?? defaultStyle(this.design);
     this.chips(
       'Mimari',
-      ARCH_STYLES.map((a) => ({ id: a, label: `${ARCH_LABEL[a].name}${!this.architecture && a === style ? ' (önerilen)' : ''}`, on: a === style })),
+      OFFERED_STYLES.map((a) => ({ id: a, label: `${familyOf(a).name}${!this.architecture && a === style ? ' (önerilen)' : ''}`, on: a === style })),
       (id) => {
         this.architecture = id as ArchStyle;
         this.refresh(false, false);
       },
-      `${ARCH_LABEL[style].name}: ${ARCH_LABEL[style].text}. Binaların biçimi ve yapım/hasar görünümü bu dile göre çizilir; YZ devletleri farklı bir mimari kullanır. Önerilen, türün kimyası/yaşam alanından gelir.`,
+      `${familyOf(style).name}: ${familyOf(style).text}. Binaların biçimi ve yapım/hasar görünümü bu aileye göre çizilir; YZ devletleri yaşam alanlarına uygun bir aile kullanır. Önerilen, türün kimyası/yaşam alanından gelir.`,
     );
     this.chips(
       'Yatak tükenmesi',

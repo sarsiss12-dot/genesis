@@ -283,7 +283,7 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
         // Co-generated native biosphere of a lifeless start body; existing life is never changed.
         if (p.body.climate!.life === null) p.body.climate!.life = p.design.biochem;
       }
-      species.push({ origin: 'ai', design: p.design, homeBodyId: p.body.id, style: aiStyle(playerStyle, s) });
+      species.push({ origin: 'ai', design: p.design, homeBodyId: p.body.id, style: aiStyle(playerStyle, s, p.design) });
       startBody.push(p.body);
     }
   } else {

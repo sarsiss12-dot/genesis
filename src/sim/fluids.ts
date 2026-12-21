@@ -106,7 +106,7 @@ export interface FluidLedger {
 }
 
 /** Ledger of a colony's solvent (pure; flows from colonyFlows). */
-export function fluidLedger(body: Body, owner: number, col: Colony, solvent: Solvent, flows: { liquidProd: number; liquidUse: number; liquidCap: number }): FluidLedger {
+export function fluidLedger(body: Body, owner: number, col: Colony, solvent: Solvent | Fluid, flows: { liquidProd: number; liquidUse: number; liquidCap: number }): FluidLedger {
   const fluid = solvent as Fluid;
   const tempK = body.climate?.tempK ?? 0;
   const profile = tankProfile(fluid, tempK);

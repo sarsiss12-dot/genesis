@@ -330,6 +330,8 @@ export interface ColonyFlows {
   foodFarm: number;
   /** F4.1-02: farm/ranch and pump output at full staffing (capacity, not the staffed flow). */
   foodFull: number;
+  /** Part of foodFarm from closed husbandry/aquaculture (ranches). */
+  foodRanch: number;
   liquidFull: number;
   /** F4.1-02: farm/pump workers the automatic allocation wants (life-safety minimum). */
   coreCap: number;
@@ -535,6 +537,7 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
 
   let foodFarm = 0;
   let foodFull = 0;
+  let foodRanch = 0;
   let liquidFull = 0;
   let foodWild = 0;
   let liquidProd = 0;
@@ -565,6 +568,7 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
       else {
         const base = Math.floor((ranchUnits(ranch) * FARM_YIELD * RANCH_FACTOR) / 1000) * Math.floor((efficiency * wf) / 1000);
         foodFarm += Math.floor((base * coreStaff) / 1_000_000_000);
+        foodRanch += Math.floor((base * coreStaff) / 1_000_000_000);
         foodFull += Math.floor(base / 1_000_000);
       }
     }
@@ -698,6 +702,7 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
     foodPath: foodPathText(d),
     laborNotes: t.notes,
     foodFull,
+    foodRanch,
     liquidFull,
     coreCap,
     targetJobs: t.jobs,
