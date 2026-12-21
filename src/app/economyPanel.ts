@@ -17,8 +17,11 @@ import {
   MATERIAL_GLYPH,
   MATERIAL_LABEL,
   planHour,
+  gridTopology,
   rangeSectors,
   RECIPES,
+  SERVE_REACH,
+  templatePreview,
   storageCap,
   suggestBuild,
   targetOf,
@@ -27,7 +30,8 @@ import {
   type EconomyPlan,
   type Preview,
 } from '../sim/economy';
-import { ARCH_LABEL } from '../sim/architecture';
+import { familyOf } from '../sim/architecture';
+import { canBuildIn, designOf } from '../sim/speciesRules';
 import { maxUndergroundSlots } from '../sim/constants';
 import { BUILDING_TYPES, MATERIALS, POWER_USES, ZONE_AUTO, ZONE_KINDS, type BuildingType, type Colony, type GameState, type Id, type Material, type MaterialMap, type PoliticalState, type PowerUse, type ZoneAuto, type ZoneKind } from '../sim/types';
 import type { Envelope } from '../sim/commands';
@@ -90,6 +94,22 @@ export function materialReasons(plan: EconomyPlan): { by: Map<Material, string[]
   if (plan.overflow > 0) push(null, `depo taşıyor: saatte ${plan.overflow} kayıp`);
   return { by, general };
 }
+
+/**
+ * F4.1-04 status of a sector for the build catalogue: habitat fit, used/total
+ * area and energy reach (node here, a node within reach, or none).
+ */
+export function sectorBuildStatus(state: GameState, me: PoliticalState, col: Colony, sector: number): { habitat: boolean; slots: [number, number]; power: 'node' | 'reach' | 'none' } {
+  const body = state.bodies.find((b) => b.id === col.bodyId)!;
+  const sec = body.sectors[sector]!;
+  const n = body.sectors.length;
+  const nodes = gridTopology(body, me.id, col).comps.flatMap((c) => c.nodes);
+  const dist = (a: number) => Math.min((a - sector + n) % n, (sector - a + n) % n);
+  const power = nodes.includes(sector) ? 'node' : nodes.some((a) => dist(a) <= SERVE_REACH) ? 'reach' : 'none';
+  const pv = buildPreview(state, me.id, body.id, sector, 'housing', 'surface');
+  return { habitat: canBuildIn(designOf(state, me.id), body, sec), slots: pv.slots, power };
+}
+const POWER_STATUS = { node: 'şebeke düğümü', reach: 'şebeke erişiminde', none: 'şebeke yok (direk/santral gerekir)' } as const;
 
 export class EconomyPanel {
   readonly el: HTMLElement;
@@ -320,7 +340,11 @@ export class EconomyPanel {
     this.button('Yeraltı', 'Yeraltı katmanı', () => ((this.layer = 'underground'), (this.pick = null), this.render()), row, this.layer === 'underground');
     const sec = body.sectors[this.sector]!;
     const crew = f.buildCrew;
-    this.add('p', `İnşaat ekibi ${crew} kişi · aktif sipariş ${Math.min(MAX_ACTIVE_ORDERS, col.orders.filter((o) => !o.paused).length)}/${MAX_ACTIVE_ORDERS} (kuyruk ${col.orders.length}) · ${this.layer === 'underground' ? `yeraltı yuvası ${sec.excavatedSlots}/${maxUndergroundSlots(sec.undergroundDepthM)}` : `stil: ${ARCH_LABEL[s.species[me.speciesIndex]?.style ?? 'fiber'].name}`}`, 'hint', pane).dataset.role = 'ep-crew';
+    this.add('p', `İnşaat ekibi ${crew} kişi · aktif sipariş ${Math.min(MAX_ACTIVE_ORDERS, col.orders.filter((o) => !o.paused).length)}/${MAX_ACTIVE_ORDERS} (kuyruk ${col.orders.length}) · ${this.layer === 'underground' ? `yeraltı yuvası ${sec.excavatedSlots}/${maxUndergroundSlots(sec.undergroundDepthM)}` : `stil: ${familyOf(s.species[me.speciesIndex]?.style ?? 'lattice').name}${s.species[me.speciesIndex]?.style === 'fiber' ? ' (eski lif stili)' : ''}`}`, 'hint', pane).dataset.role = 'ep-crew';
+    const bs = sectorBuildStatus(s, me, col, sec.index);
+    const st = this.add('p', `s${sec.index}: habitat ${bs.habitat ? 'uygun' : 'uygunsuz (yalnız uygun yapılar)'} · alan ${bs.slots[0]}/${bs.slots[1]} · enerji: ${POWER_STATUS[bs.power]}`, undefined, pane);
+    st.dataset.role = 'ep-sector-status';
+    if (!bs.habitat || bs.slots[0] >= bs.slots[1] || bs.power === 'none') st.classList.add('warn');
     let chosen: Preview | null = null;
     let hidden = 0;
     // Categories; by default only what can be ordered here now, the rest on request with its reason.
@@ -433,6 +457,7 @@ export class EconomyPanel {
       this.button('−', `${z.name} bütçesini azalt`, () => this.send({ type: 'zone', bodyId: col.bodyId, op: 'set', zoneId: z.id, budget: Math.max(0, z.budget - 250) }), row).disabled = z.budget <= 0;
       this.button('+', `${z.name} bütçesini artır`, () => this.send({ type: 'zone', bodyId: col.bodyId, op: 'set', zoneId: z.id, budget: z.budget + 250 }), row);
       this.button('Sil', `${z.name} bölgesini sil`, () => this.send({ type: 'zone', bodyId: col.bodyId, op: 'remove', zoneId: z.id }), row);
+      this.button('Şablon', `${z.name} şablon olarak kaydet`, () => this.send({ type: 'zoneTemplate', op: 'save', bodyId: col.bodyId, zoneId: z.id }), row).dataset.role = 'ep-template-save';
       if (z.auto === 'semi') {
         const sg = suggestBuild(s, me, col, f, rangeSectors(z.from, z.to, n), z.kind, z.plan);
         if ('none' in sg) this.add('p', `Öneri yok: ${sg.none}`, 'hint', box);
@@ -460,6 +485,18 @@ export class EconomyPanel {
     }
     kind.addEventListener('change', () => (this.zoneForm.kind = kind.value as ZoneKind));
     this.button('Bölge ekle', 'Bölge ekle', () => this.send({ type: 'zone', bodyId: col.bodyId, op: 'add', from: this.zoneForm.from, to: this.zoneForm.to, kind: this.zoneForm.kind }), form);
+    // Brush: start the range at the sector selected on the map.
+    const sel = this.host.selectedSector();
+    if (sel && sel.bodyId === col.bodyId && owned.includes(sel.index)) {
+      const br = this.button(`Fırça: s${sel.index}`, 'Bölge aralığını seçili sektöre göre ayarla', () => {
+        const f = this.zoneForm;
+        if (f.from === sel.index || !owned.includes(f.from)) this.zoneForm = { ...f, from: sel.index, to: sel.index };
+        else this.zoneForm = { ...f, to: sel.index };
+        this.render();
+      }, form);
+      br.dataset.role = 'ep-brush';
+    }
+    this.templates(pane, me, col, owned);
 
     this.add('h4', 'Toplu yıkım', undefined, pane);
     if (!owned.includes(this.demo.from)) this.demo = { ...this.demo, from: lo, to: lo };
@@ -497,6 +534,32 @@ export class EconomyPanel {
     go.disabled = !pv.ok || !pv.count;
     go.dataset.role = 'ep-demolish-go';
     if (this.demo.armed) go.classList.add('danger');
+  }
+
+  private tplFrom = new Map<number, number>();
+  /** F4.1-04 zone templates: preview (stock, permission, area) before applying at a chosen start sector. */
+  private templates(pane: HTMLElement, me: PoliticalState, col: Colony, owned: number[]): void {
+    const list = me.life?.templates ?? [];
+    this.add('h4', `Bölge şablonları (${list.length})`, undefined, pane);
+    if (!list.length) {
+      this.add('p', 'Şablon yok: bir bölgenin "Şablon" düğmesiyle biçimini ve planını kaydedin.', 'hint', pane);
+      return;
+    }
+    for (const t of list) {
+      const box = this.add('div', '', 'ep-detail', pane);
+      box.dataset.template = String(t.id);
+      const from = this.tplFrom.get(t.id) ?? owned[0] ?? 0;
+      const pv = templatePreview(this.host.state, me.id, col.bodyId, t, from);
+      this.add('p', `${t.name} · ${ZONE_LABEL[t.kind]} · ${t.span} sektör${t.layer === 'underground' ? ' yeraltı' : ''} · plan ${Object.entries(t.plan).map(([b, v]) => `${BUILDING_STYLE[b as BuildingType].label} ${v}`).join(', ') || '—'}`, undefined, box);
+      const info = this.add('p', pv.ok ? `s${pv.from}–s${pv.to}: ${pv.needSlots} yuva gerekir / ${pv.freeSlots} boş · maliyet ${matText(pv.cost) || '—'}` : `Uygulanamaz: ${pv.reason}`, pv.ok ? undefined : 'warn', box);
+      info.dataset.role = 'ep-template-preview';
+      const row = this.add('div', '', 'lp-row', box);
+      this.sectorSelect(row, owned, from, (v) => (this.tplFrom.set(t.id, v), this.render()), `${t.name} başlangıç sektörü`);
+      const go = this.button('Uygula', `${t.name} şablonunu uygula`, () => this.send({ type: 'zoneTemplate', op: 'apply', bodyId: col.bodyId, templateId: t.id, from }), row);
+      go.disabled = !pv.ok;
+      go.dataset.role = 'ep-template-apply';
+      this.button('Sil', `${t.name} şablonunu sil`, () => this.send({ type: 'zoneTemplate', op: 'delete', templateId: t.id }), row);
+    }
   }
 
   private sectorSelect(parent: HTMLElement, owned: number[], value: number, set: (v: number) => void, aria: string): void {

@@ -18,6 +18,7 @@ import type { Solvent } from './species';
 export const FLUIDS = ['water', 'ammonia', 'methane', 'formamide', 'hydrogen', 'oxygen'] as const;
 export type Fluid = (typeof FLUIDS)[number];
 export type Phase = 'liquid' | 'gas';
+export const PHASE_LABEL: Record<Phase, string> = { liquid: 'sıvı', gas: 'gaz' };
 export type TankProfile = 'ambient' | 'heated' | 'pressurized' | 'cryogenic';
 
 export interface FluidSpec {

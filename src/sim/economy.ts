@@ -373,7 +373,8 @@ export function solarKw(body: Body, sec: Sector, tick: number): number {
   const c = body.climate;
   if (!c) return 0;
   const w = weatherAt(body, sec.index, tick);
-  return Math.floor((SOLAR_KW * Math.min(1500, c.fluxPermille) * w.light * w.sun) / 1_000_000_000);
+  // Night side gives nothing (sun is signed, -1000..1000); before F4.1 it gave a negative output.
+  return Math.floor((SOLAR_KW * Math.min(1500, c.fluxPermille) * w.light * Math.max(0, w.sun)) / 1_000_000_000);
 }
 
 export interface GridComponent {

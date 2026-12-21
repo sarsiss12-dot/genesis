@@ -5,6 +5,7 @@ import { Session } from '../src/sim/session';
 import { aiStyle, defaultStyle, familyOf, OFFERED_STYLES, STYLE_FAMILIES } from '../src/sim/architecture';
 import { compact, summary, type ResKind } from '../src/app/hudData';
 import { testConfig } from './helpers';
+import { isKnown } from '../src/sim/explore';
 
 const sp = (over: Partial<SpeciesDesign> = {}): SpeciesDesign => {
   const d = { ...structuredClone(DEFAULT_SPECIES), name: 'Test', ...over };
@@ -83,5 +84,80 @@ describe('resource summaries (HUD.1-02)', () => {
     expect(he.rows.some((r) => r.label.includes('yakıt rezervi'))).toBe(false);
     expect(compact(2400)).toBe('2,4k');
     expect(compact(1_250_000)).toBe('1,3M');
+  });
+});
+
+import { buildOverlay } from '../src/app/overlays';
+import { cleanPins, loadPins, savePins, togglePin, MAX_PINS } from '../src/app/pins';
+import { solarKw } from '../src/sim/economy';
+import { underHud } from '../src/app/render';
+
+describe('map overlays, quick-select pins, label rule (F4.1-04, HUD.1-03/04)', () => {
+  it('overlay: own zones and grid marks; survey only for known sectors (strict for unknown bodies), estimates until assayed', () => {
+    const s = game(COAST);
+    const st = s.state.states[0]!;
+    const col = st.life!.colonies[0]!;
+    const home = s.state.bodies.find((b) => b.id === col.bodyId)!;
+    const own = home.sectors.filter((x) => x.owner === st.id).map((x) => x.index);
+    s.submit({ issuer: st.id, cmd: { type: 'zone', bodyId: home.id, op: 'add', from: own[0]!, to: own[0]!, kind: 'mining' } });
+    s.tick();
+    const o = buildOverlay(s.state, st.id, home.id, { zones: true, grid: true, survey: true });
+    expect(o.zones).toHaveLength(1);
+    expect(o.zones[0]!.sectors).toEqual([own[0]]);
+    expect([...o.grid.values()]).toContain('node');
+    expect(o.survey.length).toBeGreaterThan(0);
+    for (const x of o.survey) expect(st.known ? isKnown(st, home.id, x.sector) : true).toBe(true);
+    // Unassayed deposits show a power of ten only.
+    for (const x of o.survey.filter((q) => !q.exact)) expect(String(x.amount)).toMatch(/^10*$/);
+    // A body the player has never seen: nothing.
+    const other = s.state.bodies.find((b) => b.surfaceKind === 'rocky' && b.id !== home.id && !(String(b.id) in (st.known ?? {})));
+    if (other) expect(buildOverlay(s.state, st.id, other.id, { zones: true, grid: true, survey: true }).survey).toHaveLength(0);
+    // Flags off: empty.
+    const none = buildOverlay(s.state, st.id, home.id, { zones: false, grid: false, survey: false });
+    expect(none.zones.length + none.grid.size + none.survey.length).toBe(0);
+  });
+
+  it('pins: per world, cleaned of foreign/missing ids, bounded', () => {
+    const mem = new Map<string, string>();
+    const store = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
+    const s = game(COAST);
+    const st = s.state.states[0]!;
+    const mine = s.state.units.filter((u) => u.owner === st.id).map((u) => u.id);
+    const foreign = s.state.units.find((u) => u.owner !== st.id)?.id ?? 99998;
+    let pins = togglePin([], mine[0]!);
+    pins = togglePin(pins, 99999);
+    pins = togglePin(pins, foreign);
+    savePins(store, 'w1', pins);
+    expect(loadPins(store, 'w1')).toEqual(pins);
+    expect(loadPins(store, 'w2')).toEqual([]);
+    expect(cleanPins(loadPins(store, 'w1'), s.state, st.id)).toEqual([mine[0]]);
+    expect(togglePin(pins, mine[0]!)).not.toContain(mine[0]);
+    let many: number[] = [];
+    for (let i = 0; i < 20; i++) many = togglePin(many, i);
+    expect(many).toHaveLength(MAX_PINS);
+    mem.set('genesis.pins.v1', '{bad');
+    expect(loadPins(store, 'w1')).toEqual([]);
+  });
+
+  it('solar gives nothing at night, never a negative output (bug found by the energy dropdown)', () => {
+    const s = game(sp());
+    const home = s.state.bodies.find((b) => b.id === s.state.homeBodyId)!;
+    let min = 0;
+    let max = 0;
+    for (let t = 0; t < 1440; t += 120)
+      for (const sec of home.sectors) {
+        const v = solarKw(home, sec, t);
+        min = Math.min(min, v);
+        max = Math.max(max, v);
+      }
+    expect(min).toBe(0);
+    expect(max).toBeGreaterThan(0);
+  });
+
+  it('world labels are not drawn under HUD rectangles', () => {
+    const rects = [{ x0: 0, y0: 0, x1: 640, y1: 48 }];
+    expect(underHud(100, 20, rects)).toBe(true);
+    expect(underHud(100, 52, rects)).toBe(true);
+    expect(underHud(100, 80, rects)).toBe(false);
   });
 });

@@ -25,7 +25,7 @@ function overlaps(a, b) {
 
 async function hudLayout(page) {
   const boxes = [];
-  for (const b of await page.locator('#hud button, #layers button').all()) {
+  for (const b of await page.locator('#hud button, #layers button, #modules button').all()) {
     if (!(await b.isVisible())) continue;
     boxes.push({ name: (await b.getAttribute('aria-label')) ?? (await b.textContent()), ...(await b.boundingBox()) });
   }

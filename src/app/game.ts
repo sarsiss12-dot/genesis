@@ -5,19 +5,19 @@
 import { createSave, loadSave } from '../persist/save';
 import { readSlot, writeSlot } from '../persist/storage';
 import type { Envelope } from '../sim/commands';
-import { maxUndergroundSlots, SPEEDS, TICK_SECONDS, UNDERGROUND_BUILDINGS, type Speed } from '../sim/constants';
+import { maxUndergroundSlots, UNDERGROUND_BUILDINGS } from '../sim/constants';
 import { isOcean } from '../sim/coords';
 import type { TickEvent } from '../sim/events';
 import { strikeSpec } from '../sim/meteor';
 import { Session } from '../sim/session';
-import { RESOURCES, type GameState, type Id, type Material, type WorldConfig } from '../sim/types';
+import { RESOURCES, type GameState, type Id, type WorldConfig } from '../sim/types';
 import { angleDelta, applyLock, Camera, CameraFlight, dragZone, makeLock, rotateLock, stableAngleRadius, type FollowLock } from './camera';
 import { FixedStepClock } from './clock';
 import { GestureTracker, type GestureAction } from './gestures';
 import { PerfMonitor } from './perf';
 import { pick, type PickResult } from './pick';
 import { BiotaArt } from './biota';
-import { BUILDING_STYLE, knowsFn, render, type Flash, type RenderStats, type ViewLayer } from './render';
+import { BUILDING_STYLE, knowsFn, render, type Flash, type HudRect, type RenderStats, type ViewLayer } from './render';
 import { layoutSystem, renderTime } from './scale';
 import { INSTALL_GUIDE, isFullscreen, isStandaloneDisplay, toggleFullscreen, type FsDocument, type FsElement } from './fullscreen';
 import { canvasSize, type CanvasSize } from './viewport';
@@ -26,12 +26,13 @@ import type { KnownEnv } from './terrain';
 import { blockedText, buildCost, canBuildIn, designOf, excavateCost } from '../sim/speciesRules';
 import { BIOCHEM_LABEL, SOLVENT_LABEL } from '../sim/species';
 import type { Climate } from '../sim/environment';
-import { colonyOf, HARVEST_LABEL, lifeFlows, lifeTotals } from '../sim/life';
+import { colonyOf, HARVEST_LABEL } from '../sim/life';
 import { BIOME_LABEL, biomeOf, faunaCap, floraCapEff, weatherAt } from '../sim/ecology';
 import { HARVEST_MODES } from '../sim/types';
 import { LifePanel } from './lifePanel';
 import { EconomyPanel } from './economyPanel';
-import { isAssayed, MATERIAL_LABEL } from '../sim/economy';
+import { Hud } from './hud';
+import { isAssayed } from '../sim/economy';
 import { nameConflicts } from '../sim/names';
 import { floraCap, floraFamily, FLORA_LABEL } from '../sim/biosphere';
 
@@ -48,7 +49,17 @@ export interface ViewSettings {
    * (F1.0-05). Choosing a quality by hand turns it off.
    */
   autoQuality: boolean;
+  /** HUD.1-01 developer overlay (FPS/tick line and the demo meteor); off by default. */
+  devOverlay: boolean;
+  /** HUD panel opacity (permille of the token alpha) and text scale (percent). */
+  hudAlpha: number;
+  hudScale: number;
+  /** HUD.1-04 near focus: where the focused surface sits in the free view area (percent from its top). */
+  focusY: number;
 }
+export const FOCUS_YS = [50, 68] as const;
+export const HUD_ALPHAS = [700, 850, 1000] as const;
+export const HUD_SCALES = [90, 100, 115] as const;
 
 /** Mean frame time (ms) above which automatic quality drops to low. */
 export const AUTO_QUALITY_SLOW_MS = 40;
@@ -58,7 +69,7 @@ export const AUTO_QUALITY_FRAMES = 120;
 export const SETTINGS_KEY = 'genesis.view';
 
 export function loadSettings(): ViewSettings {
-  const d: ViewSettings = { dprCap: 2, quality: 'high', sectorGrid: false, autoQuality: true };
+  const d: ViewSettings = { dprCap: 2, quality: 'high', sectorGrid: false, autoQuality: true, devOverlay: false, hudAlpha: 1000, hudScale: 100, focusY: 68 };
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) return d;
@@ -69,13 +80,16 @@ export function loadSettings(): ViewSettings {
       sectorGrid: v.sectorGrid === true,
       // Settings saved before F1.0-05 with an explicit quality keep it.
       autoQuality: typeof v.autoQuality === 'boolean' ? v.autoQuality : v.quality === undefined,
+      devOverlay: v.devOverlay === true,
+      hudAlpha: (HUD_ALPHAS as readonly unknown[]).includes(v.hudAlpha) ? v.hudAlpha! : d.hudAlpha,
+      hudScale: (HUD_SCALES as readonly unknown[]).includes(v.hudScale) ? v.hudScale! : d.hudScale,
+      focusY: (FOCUS_YS as readonly unknown[]).includes(v.focusY) ? v.focusY! : d.focusY,
     };
   } catch {
     return d;
   }
 }
 
-const SPEED_LABEL: Record<Speed, string> = { 0: '⏸', 1: '1×', 2: '2×', 5: '5×', 10: '10×' };
 
 export class Game {
   session: Session;
@@ -127,18 +141,50 @@ export class Game {
   readonly lifePanel: LifePanel = new LifePanel(this);
   /** F4.0-09 local economy panel (resources, build, queue, grid, zones). */
   readonly economyPanel: EconomyPanel = new EconomyPanel(this);
+  /** HUD.1 top bar, dropdowns, module strip, selection card. */
+  hudUi!: Hud;
+  private perfText!: HTMLElement;
 
   selectedSector(): { bodyId: Id; index: number } | null {
     const p = this.selection;
     return p?.kind === 'sector' ? { bodyId: p.bodyId, index: p.index } : null;
   }
 
-  /** Both panels share the left column: opening one closes the other. */
+  /** Panels share the left column through the HUD module registry: opening one closes the others. */
   togglePanel(which: 'life' | 'economy', tab?: 'res' | 'build' | 'queue' | 'grid' | 'zones'): void {
-    const [a, b] = which === 'life' ? [this.lifePanel, this.economyPanel] : [this.economyPanel, this.lifePanel];
-    if (b.open) b.toggle(false);
-    if (which === 'economy' && tab) this.economyPanel.toggle(true, tab);
-    else a.toggle();
+    if (which === 'life') return this.hudUi.openModule('species');
+    if (!tab) return this.hudUi.openModule('economy');
+    this.hudUi.openModule(tab === 'build' ? 'build' : tab === 'zones' ? 'automation' : 'economy', true);
+    if (tab !== 'build' && tab !== 'zones') this.economyPanel.toggle(true, tab);
+  }
+
+  /** "Back": closes the open dropdown, else the details panel, else the active module panel. */
+  back(): void {
+    if (this.hudUi.closeDrop()) return;
+    if (!this.details.classList.contains('hidden')) return this.closeDetails();
+    this.hudUi.openModule(null);
+  }
+
+  /** HUD.1-01 developer overlay: FPS/tick line and the demo meteor button. */
+  setDevOverlay(on: boolean): void {
+    this.settings.devOverlay = on;
+    this.saveSettings();
+    this.applyHudSettings();
+  }
+
+  setHudLook(alpha: number, scale: number): void {
+    this.settings.hudAlpha = alpha;
+    this.settings.hudScale = scale;
+    this.saveSettings();
+    this.applyHudSettings();
+  }
+
+  private applyHudSettings(): void {
+    const st = this.settings;
+    this.perfEl.classList.toggle('hidden', !st.devOverlay);
+    const root = document.documentElement.style;
+    root.setProperty('--hud-alpha', String(st.hudAlpha / 1000));
+    root.setProperty('--hud-scale', String(st.hudScale / 100));
   }
 
   constructor(
@@ -155,7 +201,9 @@ export class Game {
     this.ctx = canvas.getContext('2d', { alpha: false })!;
     this.gestures = new GestureTracker((a) => this.onGesture(a));
     this.bindInput();
-    this.buildHud();
+    this.hudUi = new Hud(this, this.hud);
+    this.buildDev();
+    this.applyHudSettings();
     this.layersEl = this.buildLayers();
     if (this.lockBtn) this.layersEl.prepend(this.lockBtn);
     this.resize();
@@ -294,11 +342,16 @@ export class Game {
       ['Açık', 'Sektör ızgarası açık', st.sectorGrid, () => this.setSectorGrid(true)],
       ['Kapalı', 'Sektör ızgarası kapalı', !st.sectorGrid, () => this.setSectorGrid(false)],
     ]);
-    const perfOn = !this.perfEl.classList.contains('hidden');
-    row('Performans paneli', [
-      ['Göster', 'Performans paneli göster', perfOn, () => this.perfEl.classList.remove('hidden')],
-      ['Gizle', 'Performans paneli gizle', !perfOn, () => this.perfEl.classList.add('hidden')],
+    row('Geliştirici katmanı (FPS/tick, demo meteoru)', [
+      ['Açık', 'Geliştirici katmanı açık', st.devOverlay, () => this.setDevOverlay(true)],
+      ['Kapalı', 'Geliştirici katmanı kapalı', !st.devOverlay, () => this.setDevOverlay(false)],
     ]);
+    row('Arayüz saydamlığı', HUD_ALPHAS.map((a) => [`%${a / 10}`, `Arayüz saydamlığı ${a / 10}`, st.hudAlpha === a, () => this.setHudLook(a, st.hudScale)] as [string, string, boolean, () => void]));
+    row('Yakın odak konumu (yüzey odağı)', [
+      ['Orta', 'Yakın odak orta', st.focusY === 50, () => ((st.focusY = 50), this.saveSettings())],
+      ['Alt', 'Yakın odak alt (üstte gökyüzü ve binalar)', st.focusY === 68, () => ((st.focusY = 68), this.saveSettings())],
+    ]);
+    row('Arayüz ölçeği', HUD_SCALES.map((k) => [`%${k}`, `Arayüz ölçeği ${k}`, st.hudScale === k, () => this.setHudLook(st.hudAlpha, k)] as [string, string, boolean, () => void]));
     const a = this.art.stats;
     const info = document.createElement('p');
     info.className = 'hint';
@@ -357,6 +410,8 @@ export class Game {
       viewer: this.player,
       biota: this.biota,
       weatherDetail: this.settings.quality === 'low' ? 'low' : 'high',
+      overlay: this.hudUi.overlay,
+      hudRects: this.hudRects,
     });
     this.perf.render.add(performance.now() - r0);
     // Texture generation runs after drawing, within its own per-frame budget.
@@ -591,13 +646,15 @@ export class Game {
       this.openDetails(pt(e));
     });
     window.addEventListener('keydown', (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement) return;
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
+      // A focused HUD button handles Space/Enter itself (no double action).
+      if (e.target instanceof HTMLButtonElement && (e.key === ' ' || e.key === 'Enter')) return;
       if (e.key === ' ') this.setSpeed(this.clock.speed === 0 ? 1 : 0);
       else if (e.key >= '1' && e.key <= '4') this.setSpeed([1, 2, 5, 10][Number(e.key) - 1]!);
       else if (e.key === 'm' || e.key === 'M') this.demoMeteor();
       else if (e.key === 's' || e.key === 'S') this.save();
       else if (e.key === 'l' || e.key === 'L') this.load();
-      else if (e.key === 'Escape') this.closeDetails();
+      else if (e.key === 'Escape') this.back();
     });
   }
 
@@ -663,7 +720,11 @@ export class Game {
 
   // ---------------------------------------------------------------- details panel
   openDetails(at: { x: number; y: number }): void {
-    const p = this.pickAt(at);
+    this.showDetails(this.pickAt(at));
+  }
+
+  /** Details of a picked unit/sector/body (also from the selection card). */
+  showDetails(p: PickResult): void {
     this.selection = p;
     if (!p) return this.closeDetails();
     this.details.replaceChildren();
@@ -936,6 +997,7 @@ export class Game {
       el.appendChild(b);
       return b;
     };
+    mk('⌂', 'Ana gezegene odaklan', () => this.flyTo(this.state.homeBodyId, this.bodyZoom(this.state.homeBodyId))).dataset.role = 'home';
     for (const [layer, label, aria] of [
       ['surface', 'Yüzey', 'Yüzey katmanı'],
       ['underground', 'Yeraltı', 'Yeraltı katmanı'],
@@ -949,72 +1011,26 @@ export class Game {
   }
 
   // ---------------------------------------------------------------- HUD
-  private buildHud(): void {
-    this.hud.innerHTML = '';
-    const info = document.createElement('div');
-    info.id = 'hud-info';
-    info.className = 'hud-info';
-    this.hud.appendChild(info);
-    const life = document.createElement('div');
-    life.id = 'hud-life';
-    life.className = 'hud-info hud-life';
-    life.dataset.role = 'life';
-    life.hidden = true;
-    life.addEventListener('click', () => this.togglePanel('life'));
-    this.hud.appendChild(life);
-    const speeds = document.createElement('div');
-    speeds.className = 'hud-group';
-    for (const s of SPEEDS) {
-      const b = document.createElement('button');
-      b.textContent = SPEED_LABEL[s];
-      b.dataset.speed = String(s);
-      b.setAttribute('aria-label', s === 0 ? 'Duraklat' : `Hız ${s}x`);
-      b.addEventListener('click', () => this.setSpeed(s));
-      speeds.appendChild(b);
-    }
-    this.hud.appendChild(speeds);
-    const tools = document.createElement('div');
-    tools.className = 'hud-group';
-    const tool = (label: string, aria: string, fn: () => void) => {
-      const b = document.createElement('button');
-      b.textContent = label;
-      b.setAttribute('aria-label', aria);
-      b.addEventListener('click', fn);
-      tools.appendChild(b);
-    };
-    tool('⌂', 'Ana gezegene odaklan', () => this.flyTo(this.state.homeBodyId, this.bodyZoom(this.state.homeBodyId)));
-    tool('☉', 'Sistemi göster', () => this.flyTo(null, Math.min(this.camera.width, this.camera.height) / 900));
+  /** Developer overlay (HUD.1-01): perf line + demo meteor; the lock button lives in the layer bar. */
+  private buildDev(): void {
+    this.perfEl.replaceChildren();
+    this.perfText = this.perfEl.appendChild(document.createElement('span'));
+    this.perfText.dataset.role = 'perf-text';
+    const m = document.createElement('button');
+    m.textContent = '☄ Demo meteoru';
+    m.setAttribute('aria-label', 'Demo meteoru gönder');
+    m.addEventListener('click', () => this.demoMeteor());
+    this.perfEl.appendChild(m);
     const lockBtn = document.createElement('button');
     lockBtn.dataset.role = 'lock';
     lockBtn.addEventListener('click', () => {
       if (this.lock) this.unlock();
       else if (this.lastLockId !== null) this.lockOn(this.lastLockId);
     });
-    // Lives in the bottom layer bar (room on small landscape phones); see constructor.
     this.lockBtn = lockBtn;
-    tool('👥', 'Nüfus/Yaşam paneli', () => this.togglePanel('life'));
-    const lp = tools.lastElementChild as HTMLButtonElement;
-    lp.dataset.role = 'life-toggle';
-    this.lifeBtn = lp;
-    tool('🏭', 'Ekonomi paneli', () => this.togglePanel('economy'));
-    const ep = tools.lastElementChild as HTMLButtonElement;
-    ep.dataset.role = 'economy-toggle';
-    this.econBtn = ep;
-    tool('☄', 'Demo meteoru gönder', () => this.demoMeteor());
-    tool('💾', 'Kaydet', () => this.save());
-    tool('📂', 'Yükle', () => this.load());
-    tool('⚙', 'Görünüm ayarları', () => this.openSettings());
-    tool('⛶', 'Tam ekran', () => void this.toggleFullscreen());
-    const fs = tools.lastElementChild as HTMLButtonElement;
-    fs.dataset.role = 'fullscreen';
-    fs.setAttribute('aria-pressed', 'false');
-    fs.title = 'Tam ekran';
-    this.hud.appendChild(tools);
   }
 
   private lockBtn: HTMLButtonElement | null = null;
-  private lifeBtn: HTMLButtonElement | null = null;
-  private econBtn: HTMLButtonElement | null = null;
 
   /** Lock icon/label: shows what is followed and toggles following. */
   private updateLockButton(): void {
@@ -1034,55 +1050,67 @@ export class Game {
     b.disabled = !this.lock && this.lastLockId === null;
   }
 
+  /** Screen rectangles covered by HUD elements (labels are not drawn under them). */
+  private hudRects: HudRect[] = [];
+  /** Free view area between the HUD elements (CSS px). */
+  freeArea(): HudRect {
+    const r = (id: string) => {
+      const e = document.getElementById(id);
+      return e && !e.classList.contains('hidden') ? e.getBoundingClientRect() : null;
+    };
+    const top = r('hud')?.bottom ?? 0;
+    let left = r('modules')?.right ?? 0;
+    // An open left panel narrows the free area while enough room is left beside it.
+    const panel = Math.max(0, ...['life-panel', 'economy-panel', 'module-panel'].map((id) => r(id)?.right ?? 0));
+    if (this.size.cssW - panel >= 240) left = Math.max(left, panel);
+    const bottom = r('layers')?.top ?? this.size.cssH;
+    return { x0: left, y0: top, x1: this.size.cssW, y1: Math.max(top + 40, bottom) };
+  }
+
+  /**
+   * HUD.1-04 near surface focus: turn and place the view so the sector's
+   * surface faces up at the configured point of the free view area, then
+   * follow the body (rotation keeps it there). Presentation only.
+   */
+  focusSurface(bodyId: Id, sector: number): void {
+    const vis = this.visOf(bodyId);
+    const body = this.state.bodies.find((b) => b.id === bodyId);
+    if (!vis || !body || !body.sectors.length) return;
+    this.cancelFlight();
+    const cam = this.camera;
+    const n = body.sectors.length;
+    const area = this.freeArea();
+    const w = area.x1 - area.x0;
+    // A sector spans about a third of the free width (clamped by the camera's zoom range).
+    cam.zoom = Math.min(cam.maxZoom, Math.max(cam.minZoom, w / 3 / ((2 * Math.PI * vis.r) / n)));
+    const turns = (sector + 0.5) / n + vis.rotation;
+    cam.rot = -Math.PI / 2 - turns * 2 * Math.PI;
+    const p = { x: vis.x + vis.r * Math.cos(turns * 2 * Math.PI), y: vis.y + vis.r * Math.sin(turns * 2 * Math.PI) };
+    const sx = (area.x0 + area.x1) / 2 - cam.width / 2;
+    const sy = area.y0 + ((area.y1 - area.y0) * this.settings.focusY) / 100 - cam.height / 2;
+    const c = Math.cos(cam.rot);
+    const s = Math.sin(cam.rot);
+    cam.cx = p.x - (c * sx + s * sy) / cam.zoom;
+    cam.cy = p.y - (-s * sx + c * sy) / cam.zoom;
+    this.lock = makeLock(cam, bodyId, vis);
+    this.lastLockId = bodyId;
+    this.updateLockButton();
+  }
+
   private updateHud(): void {
-    const s = this.state;
-    const t = s.tick * TICK_SECONDS;
-    const day = Math.floor(t / 86400) + 1;
-    const hh = String(Math.floor((t % 86400) / 3600)).padStart(2, '0');
-    const mm = String(Math.floor((t % 3600) / 60)).padStart(2, '0');
-    const me = s.states.find((x) => x.id === this.player)!;
-    const home = s.bodies.find((b) => b.id === s.homeBodyId)!;
-    const pop = home.sectors.filter((x) => x.owner === me.id).reduce((a, x) => a + x.population, 0);
-    const info = document.getElementById('hud-info')!;
-    // F4.0-09: species worlds keep materials per colony; the top line shows the home colony's local stock.
-    const homeCol = me.life ? (colonyOf(me, s.homeBodyId) ?? me.life.colonies[0]) : undefined;
-    const res = homeCol
-      ? `${s.bodies.find((b) => b.id === homeCol.bodyId)?.name ?? ''} yerel: ${(['iron', 'steel', 'wire', 'components'] as const).map((m) => `${MATERIAL_LABEL[m]} ${homeCol.stock[m] ?? 0}`).join(' · ')}`
-      : `Silikat ${me.stock.silicate ?? 0} t · Demir ${me.stock.iron ?? 0} t`;
-    info.textContent = `${me.name} · Gün ${day} ${hh}:${mm} · Tick ${s.tick} · Nüfus ${pop.toLocaleString('tr-TR')} · ${res} · Meteor ${s.meteors.length}`;
-    if (me.life) {
-      // Global line = sum over colonies (display only; every use draws from the local stock).
-      const sum: Partial<Record<Material, number>> = {};
-      for (const c of me.life.colonies) for (const [m, v] of Object.entries(c.stock) as [Material, number][]) sum[m] = (sum[m] ?? 0) + v;
-      info.title = `Tüm koloniler toplamı (${me.life.colonies.length} koloni; kullanım yalnız yerel stoktan, gövdeler arası nakliye henüz yok): ${(Object.entries(sum) as [Material, number][]).map(([m, v]) => `${MATERIAL_LABEL[m]} ${v}`).join(' · ') || '—'} · ayrıntı: 🏭 Ekonomi paneli`;
-    } else info.title = '';
-    const lifeEl = document.getElementById('hud-life');
-    if (lifeEl) {
-      if (me.life) {
-        // Summed over colonies for the one-line summary; the stocks themselves stay local (panel).
-        const f = lifeFlows(s, me);
-        const t = lifeTotals(me);
-        const k = (v: number) => (Math.abs(v) >= 10000 ? `${Math.round(v / 1000)}k` : String(v));
-        const net = (p: number, u: number) => `${p - u >= 0 ? '+' : ''}${k(p - u)}/sa`;
-        lifeEl.textContent = `Besin ${k(t.food)}/${k(f.foodCap)} (${net(f.foodProd, f.foodUse)}) · ${SOLVENT_LABEL[designOf(s, me.id).solvent]} ${k(t.liquid)}/${k(f.liquidCap)} (${net(f.liquidProd, f.liquidUse)}) · Sağlık %${Math.round(t.health / 10)} · Refah %${Math.round(t.welfare / 10)}`;
-        lifeEl.classList.toggle('warn', t.health < 900 || t.welfare < 400 || f.foodProd < f.foodUse || f.liquidProd < f.liquidUse);
-        lifeEl.title = `Besin yolu: ${f.foodPath}${f.liquidNote ? ` · Sıvı: ${f.liquidNote}` : ''} · Konut kapasitesi ${f.housing.toLocaleString('tr-TR')} · ayrıntı için dokunun`;
-        lifeEl.hidden = false;
-      } else lifeEl.hidden = true;
-    }
-    if (this.lifeBtn) {
-      this.lifeBtn.hidden = !me.life;
-      this.lifeBtn.classList.toggle('active', this.lifePanel.open);
-    }
+    this.hudRects = ['hud', 'modules', 'layers', 'card', 'hud-drop', 'details', 'life-panel', 'economy-panel', 'module-panel', 'perf']
+      .map((id) => document.getElementById(id))
+      .filter((e): e is HTMLElement => !!e && !e.classList.contains('hidden') && !e.hidden)
+      .map((e) => e.getBoundingClientRect())
+      .filter((q) => q.width > 0)
+      .map((q) => ({ x0: q.left, y0: q.top, x1: q.right, y1: q.bottom }));
+    this.hudUi.refresh();
     this.lifePanel.update();
-    if (this.econBtn) {
-      this.econBtn.hidden = !me.life;
-      this.econBtn.classList.toggle('active', this.economyPanel.open);
-    }
     this.economyPanel.update();
-    for (const b of this.hud.querySelectorAll<HTMLButtonElement>('button[data-speed]')) b.classList.toggle('active', Number(b.dataset.speed) === this.clock.speed);
-    const r = this.perf.report();
-    this.perfEl.textContent = `FPS ${r.fps.toFixed(0)} · kare ${r.frameMs.mean.toFixed(1)}/${r.frameMs.p95.toFixed(1)} ms (ort/p95) · çizim ${r.renderMs.mean.toFixed(2)} ms · tick ${r.tickMs.mean.toFixed(3)} ms · düşen tick ${this.clock.droppedTicks}`;
+    if (this.settings.devOverlay) {
+      const r = this.perf.report();
+      this.perfText.textContent = `FPS ${r.fps.toFixed(0)} · kare ${r.frameMs.mean.toFixed(1)}/${r.frameMs.p95.toFixed(1)} ms (ort/p95) · çizim ${r.renderMs.mean.toFixed(2)} ms · tick ${r.tickMs.mean.toFixed(3)} ms · düşen tick ${this.clock.droppedTicks} · tick ${this.state.tick}`;
+    }
   }
 }
 

@@ -1,0 +1,639 @@
+/**
+ * HUD.1 dark-bronze HUD (docs/DESIGN_HUD_DIRECTION.md, DESIGN_HUD_FUNCTIONS.md):
+ * one-row top bar with scope + resource dropdowns + clock + speed + menu, a
+ * narrow left module strip with one active panel at a time, a bottom-right
+ * selection card and a developer overlay. Presentation only: every action is
+ * an existing game method or command; nothing here changes the simulation.
+ */
+import { SPEEDS, TICK_SECONDS } from '../sim/constants';
+import { colonyOf } from '../sim/life';
+import { BUILDING_TYPES, type Id } from '../sim/types';
+import { blockedText } from '../sim/speciesRules';
+import { BUILDING_STYLE, knowsFn } from './render';
+import type { Game } from './game';
+import { summary, type ResKind, type ResSummary, type Scope } from './hudData';
+import { icon, type IconName } from './icons';
+import { buildOverlay, NO_OVERLAYS, overlayLegend, type OverlayData, type OverlayFlags } from './overlays';
+import { cleanPins, loadPins, ownUnits, savePins, togglePin, UNIT_LABEL, worldKey } from './pins';
+
+const RES: readonly { kind: ResKind; label: string; icon: IconName }[] = [
+  { kind: 'energy', label: 'Enerji', icon: 'energy' },
+  { kind: 'materials', label: 'Maden', icon: 'materials' },
+  { kind: 'food', label: 'Besin', icon: 'food' },
+  { kind: 'people', label: 'Nüfus', icon: 'people' },
+];
+export type ModuleId = 'build' | 'economy' | 'species' | 'research' | 'units' | 'diplomacy' | 'automation' | 'map';
+interface ModuleSpec {
+  id: ModuleId;
+  label: string;
+  icon: IconName;
+  /** Honest lock reason; null = a real panel. */
+  locked: string | null;
+}
+export const MODULES: readonly ModuleSpec[] = [
+  { id: 'build', label: 'İnşa', icon: 'build', locked: null },
+  { id: 'economy', label: 'Ekonomi', icon: 'economy', locked: null },
+  { id: 'species', label: 'Tür', icon: 'species', locked: null },
+  { id: 'automation', label: 'Otomasyon', icon: 'automation', locked: null },
+  { id: 'map', label: 'Harita', icon: 'map', locked: null },
+  { id: 'units', label: 'Birlikler', icon: 'units', locked: null },
+  { id: 'research', label: 'Araştırma', icon: 'research', locked: 'Araştırma sistemi henüz yok (F5). Bilim kaynağı da araştırma gelene kadar üst çubukta gösterilmez.' },
+  { id: 'diplomacy', label: 'Diplomasi', icon: 'diplomacy', locked: 'Diplomasi henüz yok (F6+). Diğer devletlerle ilişki kurma, antlaşma ve ticaret o pakette gelir.' },
+];
+type DropKind = ResKind | 'menu' | 'speed' | 'more';
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text) e.textContent = text;
+  return e;
+}
+
+export class Hud {
+  scope: Scope = 'local';
+  overlays: OverlayFlags = { ...NO_OVERLAYS };
+  /** Overlay data, derived once per sim hour (or when toggled / the focus body changes). */
+  overlay: OverlayData | null = null;
+  private overlayKey = '';
+  /** Module panel shown in the generic side panel (units, map, locked info). */
+  module: ModuleId | null = null;
+  private drop: { kind: DropKind; anchor: HTMLElement } | null = null;
+  private readonly dropEl: HTMLElement;
+  private readonly modEl: HTMLElement;
+  private readonly modPanel: HTMLElement;
+  private readonly cardEl: HTMLElement;
+  private readonly resBtn = new Map<ResKind, HTMLButtonElement>();
+  private readonly modBtn = new Map<ModuleId, HTMLButtonElement>();
+  private scopeBtn!: HTMLButtonElement;
+  private clockEl!: HTMLElement;
+  private classicEl!: HTMLElement;
+  private speedMenuBtn!: HTMLButtonElement;
+  private cache: { tick: number; at: number; scope: Scope; body: Id; data: Map<ResKind, ResSummary> } | null = null;
+  private pins: Id[] = [];
+  private pinKey = '';
+  private menuArmed = false;
+  private cardKey = '';
+
+  constructor(private game: Game, private bar: HTMLElement) {
+    this.dropEl = document.body.appendChild(el('div', 'hud-drop hidden'));
+    this.dropEl.id = 'hud-drop';
+    this.dropEl.setAttribute('role', 'dialog');
+    this.modEl = document.body.appendChild(el('nav', 'modules'));
+    this.modEl.id = 'modules';
+    this.modEl.setAttribute('aria-label', 'Modüller');
+    this.modPanel = document.body.appendChild(el('div', 'details life-panel module-panel hidden'));
+    this.modPanel.id = 'module-panel';
+    this.modPanel.setAttribute('role', 'dialog');
+    this.cardEl = document.body.appendChild(el('div', 'card hidden'));
+    this.cardEl.id = 'card';
+    this.cardEl.dataset.role = 'card';
+    this.buildBar();
+    this.buildModules();
+    // Outside tap closes the dropdown; a tap on the world that closes it does nothing else (input isolation).
+    window.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (!this.drop) return;
+        const t = e.target as Node;
+        if (this.dropEl.contains(t) || this.drop.anchor.contains(t)) return;
+        this.closeDrop();
+        if (t === document.getElementById('view')) e.stopPropagation();
+      },
+      true,
+    );
+  }
+
+  // ------------------------------------------------------------ top bar
+  private btn(label: string, aria: string, fn: () => void, parent: HTMLElement, ic?: IconName): HTMLButtonElement {
+    const b = el('button');
+    if (ic) b.appendChild(icon(ic));
+    if (label) b.appendChild(el('span', 'lbl', label));
+    b.setAttribute('aria-label', aria);
+    b.title = aria;
+    b.addEventListener('click', fn);
+    parent.appendChild(b);
+    return b;
+  }
+
+  private buildBar(): void {
+    const g = this.game;
+    this.bar.replaceChildren();
+    this.bar.classList.add('topbar');
+    this.scopeBtn = this.btn('', 'Kapsam', () => {
+      this.scope = this.scope === 'local' ? 'global' : 'local';
+      this.cache = null;
+      this.refresh(true);
+    }, this.bar);
+    this.scopeBtn.dataset.role = 'scope';
+    this.scopeBtn.classList.add('scope');
+    const res = el('div', 'res-group');
+    for (const r of RES) {
+      const b = this.btn('', `${r.label} ayrıntısı`, () => this.toggleDrop(r.kind, b), res, r.icon);
+      b.dataset.role = `res-${r.kind}`;
+      b.classList.add('res', `res-${r.kind}`);
+      b.appendChild(el('span', 'val', '—'));
+      b.appendChild(el('span', 'caret', '▾'));
+      b.setAttribute('aria-expanded', 'false');
+      this.resBtn.set(r.kind, b);
+    }
+    this.bar.appendChild(res);
+    // Classic mode (no species economy): one honest info line instead of the resource buttons.
+    this.classicEl = this.bar.appendChild(el('span', 'classic'));
+    this.classicEl.dataset.role = 'classic-info';
+    this.clockEl = this.bar.appendChild(el('span', 'clock'));
+    this.clockEl.dataset.role = 'clock';
+    const sp = el('div', 'speed');
+    for (const s of SPEEDS) {
+      const b = s === 0 ? this.btn('', 'Duraklat', () => g.setSpeed(g.clock.speed === 0 ? (this.lastSpeed ?? 1) : 0), sp, 'pause') : this.btn(`${s}×`, `Hız ${s}x`, () => g.setSpeed(s), sp);
+      b.dataset.speed = String(s);
+      if (s !== 0) b.classList.add('speed-wide');
+    }
+    // Small screens: one speed button with a dropdown (the pause button stays visible).
+    this.speedMenuBtn = this.btn('1×', 'Hız seçimi', () => this.toggleDrop('speed', this.speedMenuBtn), sp);
+    this.speedMenuBtn.classList.add('speed-menu');
+    this.speedMenuBtn.dataset.role = 'speed-menu';
+    this.bar.appendChild(sp);
+    const fs = this.btn('', 'Tam ekran', () => void g.toggleFullscreen(), this.bar, 'fullscreen');
+    fs.dataset.role = 'fullscreen';
+    fs.setAttribute('aria-pressed', 'false');
+    const menu = this.btn('', 'Menü', () => this.toggleDrop('menu', menu), this.bar, 'menu');
+    menu.dataset.role = 'menu';
+  }
+  private lastSpeed: number | null = null;
+
+  private buildModules(): void {
+    this.modEl.replaceChildren();
+    for (const m of MODULES) {
+      const b = this.btn('', m.locked ? `${m.label} (kilitli)` : m.label, () => this.openModule(m.id), this.modEl, m.icon);
+      b.dataset.module = m.id;
+      // Kept data roles of the F3.0/F4.0 toggles (tests and muscle memory).
+      if (m.id === 'species') b.dataset.role = 'life-toggle';
+      if (m.id === 'economy') b.dataset.role = 'economy-toggle';
+      b.appendChild(el('span', 'mod-lbl', m.label));
+      if (m.locked) {
+        b.classList.add('locked');
+        b.setAttribute('aria-disabled', 'true');
+      }
+      this.modBtn.set(m.id, b);
+    }
+    // Short screens: locked modules fold behind one button (all eight stay reachable).
+    const more = this.btn('', 'Diğer modüller', () => this.toggleDrop('more', more), this.modEl, 'more');
+    more.classList.add('mod-more');
+  }
+
+  /** The body the local scope and overlays refer to: followed body, else selection, else home. */
+  focusBody(): Id {
+    const g = this.game;
+    const p = g.selection;
+    const sel = !p ? undefined : p.kind === 'unit' ? g.state.units.find((u) => u.id === p.unitId)?.bodyId : p.bodyId;
+    return g.lock?.bodyId ?? sel ?? g.state.homeBodyId;
+  }
+
+  private summaries(): Map<ResKind, ResSummary> {
+    const g = this.game;
+    const s = g.state;
+    const body = this.focusBody();
+    const now = performance.now();
+    const c = this.cache;
+    // Live, but at most ~2x per second and only when the sim moved (planHour is not free at 500k).
+    if (c && c.scope === this.scope && c.body === body && (c.tick === s.tick || now - c.at < 500)) return c.data;
+    const me = s.states.find((x) => x.id === g.player)!;
+    const data = new Map<ResKind, ResSummary>();
+    for (const r of RES) data.set(r.kind, summary(r.kind, s, me, this.scope, body));
+    this.cache = { tick: s.tick, at: now, scope: this.scope, body, data };
+    return data;
+  }
+
+  /** Called from the game's HUD timer (4 Hz). */
+  refresh(force = false): void {
+    const g = this.game;
+    const s = g.state;
+    const me = s.states.find((x) => x.id === g.player)!;
+    const body = s.bodies.find((b) => b.id === this.focusBody());
+    if (force) this.cache = null;
+    const hasLife = !!me.life;
+    this.scopeBtn.replaceChildren(el('span', 'scope-k', this.scope === 'local' ? 'Yerel' : 'Toplam'), el('span', 'scope-n', this.scope === 'local' ? (body?.name ?? '') : `${me.life?.colonies.length ?? 0} koloni`));
+    this.scopeBtn.setAttribute('aria-label', `Kapsam: ${this.scope === 'local' ? `yerel (${body?.name ?? ''})` : 'tüm koloniler'} — değiştir`);
+    this.scopeBtn.hidden = !hasLife;
+    const data = hasLife ? this.summaries() : null;
+    for (const r of RES) {
+      const b = this.resBtn.get(r.kind)!;
+      b.hidden = !hasLife;
+      const d = data?.get(r.kind);
+      if (!d) continue;
+      b.querySelector('.val')!.textContent = d.chip;
+      b.classList.toggle('warn', d.warn);
+      b.classList.toggle('active', this.drop?.kind === r.kind);
+    }
+    this.classicEl.hidden = hasLife;
+    if (!hasLife) {
+      const home = s.bodies.find((b) => b.id === s.homeBodyId)!;
+      const pop = home.sectors.reduce((a, x) => a + (x.owner === me.id ? x.population : 0), 0);
+      this.classicEl.textContent = `${me.name} · Nüfus ${pop.toLocaleString('tr-TR')} · Silikat ${me.stock.silicate ?? 0} t · Demir ${me.stock.iron ?? 0} t`;
+    }
+    const t = s.tick * TICK_SECONDS;
+    const day = Math.floor(t / 86400) + 1;
+    const hh = String(Math.floor((t % 86400) / 3600)).padStart(2, '0');
+    const mm = String(Math.floor((t % 3600) / 60)).padStart(2, '0');
+    this.clockEl.textContent = `Gün ${day} · ${hh}:${mm}`;
+    this.clockEl.title = `${me.name} · tick ${s.tick} · meteor ${s.meteors.length}`;
+    const speed = g.clock.speed;
+    if (speed) this.lastSpeed = speed;
+    for (const b of this.bar.querySelectorAll<HTMLButtonElement>('button[data-speed]')) {
+      const on = Number(b.dataset.speed) === speed;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    }
+    this.speedMenuBtn.querySelector('.lbl')!.textContent = speed ? `${speed}×` : `${this.lastSpeed ?? 1}×`;
+    this.syncModules();
+    if (this.drop && (this.drop.kind !== 'menu' && this.drop.kind !== 'more')) this.renderDrop();
+    if (this.module === 'units') this.renderUnits();
+    this.updateOverlay();
+    this.renderCard();
+  }
+
+  // ------------------------------------------------------------ dropdowns
+  toggleDrop(kind: DropKind, anchor: HTMLElement): void {
+    if (this.drop?.kind === kind) {
+      this.closeDrop();
+      return;
+    }
+    this.closeDrop();
+    this.drop = { kind, anchor };
+    this.menuArmed = false;
+    anchor.setAttribute('aria-expanded', 'true');
+    anchor.classList.add('open');
+    this.dropEl.classList.remove('hidden');
+    this.renderDrop();
+  }
+
+  closeDrop(): boolean {
+    if (!this.drop) return false;
+    this.drop.anchor.setAttribute('aria-expanded', 'false');
+    this.drop.anchor.classList.remove('open');
+    this.drop = null;
+    this.dropEl.classList.add('hidden');
+    return true;
+  }
+
+  get dropKind(): DropKind | null {
+    return this.drop?.kind ?? null;
+  }
+
+  private place(): void {
+    const a = this.drop!.anchor.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const side = this.drop!.kind === 'more';
+    const w = Math.min(this.dropEl.offsetWidth || 260, vw - 8);
+    // Directly below the button (beside it for the module strip), clamped into the viewport.
+    const left = side ? a.right + 4 : Math.max(4, Math.min(a.left, vw - w - 4));
+    const top = side ? Math.max(4, Math.min(a.top, vh - this.dropEl.offsetHeight - 4)) : a.bottom + 4;
+    this.dropEl.style.left = `${Math.round(left)}px`;
+    this.dropEl.style.top = `${Math.round(top)}px`;
+    this.dropEl.style.maxHeight = `${Math.max(80, Math.floor(vh - top - 6))}px`;
+  }
+
+  private renderDrop(): void {
+    const d = this.drop;
+    if (!d) return;
+    const box = this.dropEl;
+    box.replaceChildren();
+    box.dataset.kind = d.kind;
+    const g = this.game;
+    if (d.kind === 'menu') {
+      box.setAttribute('aria-label', 'Menü');
+      const item = (label: string, aria: string, fn: () => void, ic?: IconName) => {
+        const b = this.btn(label, aria, () => {
+          fn();
+          this.closeDrop();
+        }, box, ic);
+        b.classList.add('drop-item');
+        return b;
+      };
+      item('Kaydet', 'Kaydet', () => g.save());
+      item('Yükle', 'Yükle', () => g.load());
+      item('Görünüm ayarları', 'Görünüm ayarları', () => g.openSettings());
+      item('Ana gezegen', 'Ana gezegene odaklan', () => g.flyTo(g.state.homeBodyId, g.bodyZoom(g.state.homeBodyId)), 'home');
+      item('Sistemi göster', 'Sistemi göster', () => g.flyTo(null, Math.min(g.camera.width, g.camera.height) / 900));
+      item('Geri', 'Geri (açık paneli kapat)', () => g.back());
+      const dev = item(`Geliştirici katmanı: ${g.settings.devOverlay ? 'açık' : 'kapalı'}`, 'Geliştirici katmanı', () => g.setDevOverlay(!g.settings.devOverlay));
+      dev.setAttribute('aria-pressed', String(g.settings.devOverlay));
+      const home = this.btn(this.menuArmed ? 'Emin misiniz? Ana menüye dön' : 'Ana menü', 'Ana menü (kaydedilmemiş ilerleme kaybolur)', () => {
+        if (!this.menuArmed) {
+          this.menuArmed = true;
+          return this.renderDrop();
+        }
+        location.href = location.pathname;
+      }, box);
+      home.classList.add('drop-item');
+      if (this.menuArmed) home.classList.add('danger');
+    } else if (d.kind === 'speed') {
+      box.setAttribute('aria-label', 'Hız seçimi');
+      for (const s of SPEEDS.filter((x) => x > 0)) {
+        const b = this.btn(`${s}×`, `Hız ${s}x`, () => {
+          g.setSpeed(s);
+          this.closeDrop();
+        }, box);
+        b.classList.add('drop-item');
+        b.classList.toggle('active', g.clock.speed === s);
+      }
+    } else if (d.kind === 'more') {
+      box.setAttribute('aria-label', 'Diğer modüller');
+      for (const m of MODULES.filter((x) => x.locked)) {
+        const b = this.btn(m.label, `${m.label} (kilitli)`, () => {
+          this.closeDrop();
+          this.openModule(m.id);
+        }, box, m.icon);
+        b.classList.add('drop-item', 'locked');
+      }
+    } else {
+      const spec = RES.find((r) => r.kind === d.kind)!;
+      box.setAttribute('aria-label', `${spec.label} ayrıntısı`);
+      const sum = this.summaries().get(spec.kind)!;
+      const head = box.appendChild(el('div', 'drop-head'));
+      head.appendChild(el('strong', undefined, spec.label));
+      const sc = this.btn(this.scope === 'local' ? 'Yerel' : 'Toplam', 'Kapsam değiştir', () => {
+        this.scope = this.scope === 'local' ? 'global' : 'local';
+        this.cache = null;
+        this.refresh(true);
+      }, head);
+      sc.classList.add('drop-scope');
+      if (sum.empty) box.appendChild(el('p', 'drop-empty', sum.empty)).dataset.role = 'drop-empty';
+      const table = box.appendChild(el('div', 'drop-rows'));
+      for (const r of sum.rows) {
+        const row = table.appendChild(el('div', r.head ? 'drop-row head' : 'drop-row'));
+        if (r.warn) row.classList.add('warn');
+        row.appendChild(el('span', 'k', r.label));
+        row.appendChild(el('span', 'v', r.value));
+      }
+    }
+    this.place();
+  }
+
+  // ------------------------------------------------------------ modules
+  /** Single active panel registry: opening one module closes every other panel. */
+  openModule(id: ModuleId | null, force = false): void {
+    const g = this.game;
+    this.closeDrop();
+    const was = force ? null : this.activeModule();
+    g.closeDetails();
+    if (g.lifePanel.open) g.lifePanel.toggle(false);
+    if (g.economyPanel.open) g.economyPanel.toggle(false);
+    this.modPanel.classList.add('hidden');
+    this.module = null;
+    if (id === null || id === was) return this.syncModules();
+    if (id === 'build') g.economyPanel.toggle(true, 'build');
+    else if (id === 'economy') g.economyPanel.toggle(true, g.economyPanel.tab === 'build' || g.economyPanel.tab === 'zones' ? 'res' : g.economyPanel.tab);
+    else if (id === 'automation') g.economyPanel.toggle(true, 'zones');
+    else if (id === 'species') g.lifePanel.toggle(true);
+    else {
+      this.module = id;
+      this.renderModule();
+    }
+    this.syncModules();
+  }
+
+  activeModule(): ModuleId | null {
+    const g = this.game;
+    if (g.economyPanel.open) return g.economyPanel.tab === 'build' ? 'build' : g.economyPanel.tab === 'zones' ? 'automation' : 'economy';
+    if (g.lifePanel.open) return 'species';
+    return this.module;
+  }
+
+  syncModules(): void {
+    const a = this.activeModule();
+    const life = !!this.game.state.states.find((x) => x.id === this.game.player)?.life;
+    for (const [id, b] of this.modBtn) {
+      b.classList.toggle('active', id === a);
+      b.setAttribute('aria-pressed', String(id === a));
+      // Species economy modules need a colony; the classic mode has none.
+      if (id === 'build' || id === 'economy' || id === 'species' || id === 'automation') b.hidden = !life;
+    }
+  }
+
+  private panelHead(title: string): void {
+    const p = this.modPanel;
+    p.replaceChildren();
+    const head = p.appendChild(el('div', 'lp-head'));
+    head.appendChild(el('h3', undefined, title));
+    const c = this.btn('', 'Kapat', () => this.openModule(null), head, 'close');
+    c.classList.add('close');
+  }
+
+  private renderModule(): void {
+    const id = this.module;
+    if (!id) return;
+    const spec = MODULES.find((m) => m.id === id)!;
+    this.modPanel.dataset.module = id;
+    this.modPanel.setAttribute('aria-label', `${spec.label} paneli`);
+    this.modPanel.classList.remove('hidden');
+    if (spec.locked) {
+      this.panelHead(`${spec.label} — kilitli`);
+      this.modPanel.appendChild(el('p', 'hint', spec.locked)).dataset.role = 'locked-reason';
+      return;
+    }
+    if (id === 'map') return this.renderMap();
+    if (id === 'units') return this.renderUnits();
+  }
+
+  // ------------------------------------------------------------ map overlays
+  setOverlay(k: keyof OverlayFlags, on: boolean): void {
+    this.overlays = { ...this.overlays, [k]: on };
+    this.overlayKey = '';
+    this.updateOverlay();
+    if (this.module === 'map') this.renderMap();
+  }
+
+  private updateOverlay(): void {
+    const f = this.overlays;
+    if (!f.zones && !f.grid && !f.survey) {
+      this.overlay = null;
+      return;
+    }
+    const g = this.game;
+    const body = this.focusBody();
+    const key = `${body}:${Math.floor(g.state.tick / 60)}:${f.zones}${f.grid}${f.survey}`;
+    if (key === this.overlayKey) return;
+    this.overlayKey = key;
+    this.overlay = buildOverlay(g.state, g.player, body, f);
+  }
+
+  private renderMap(): void {
+    const g = this.game;
+    this.panelHead('Harita katmanları');
+    const p = this.modPanel;
+    const body = g.state.bodies.find((b) => b.id === this.focusBody());
+    p.appendChild(el('p', 'hint', `Gövde: ${body?.name ?? '—'} (takip edilen veya seçili gövde). Katmanlar yalnız görünümü değiştirir.`));
+    const row = p.appendChild(el('div', 'lp-row'));
+    const t = (k: keyof OverlayFlags, label: string) => {
+      const b = this.btn(label, `${label} katmanı`, () => this.setOverlay(k, !this.overlays[k]), row);
+      b.dataset.overlay = k;
+      b.classList.toggle('active', this.overlays[k]);
+      b.setAttribute('aria-pressed', String(this.overlays[k]));
+    };
+    t('zones', 'Bölge');
+    t('grid', 'Şebeke');
+    t('survey', 'Kaynak');
+    const grid = this.btn('Sektör ızgarası', 'Sektör ızgarası', () => {
+      g.setSectorGrid(!g.settings.sectorGrid);
+      this.renderMap();
+    }, row);
+    grid.classList.toggle('active', g.settings.sectorGrid);
+    grid.setAttribute('aria-pressed', String(g.settings.sectorGrid));
+    for (const l of overlayLegend(this.overlays)) p.appendChild(el('p', 'hint', l)).dataset.role = 'legend';
+    const o = this.overlay;
+    if (o) {
+      const lines: string[] = [];
+      if (this.overlays.zones) lines.push(o.zones.length ? o.zones.map((z) => `${z.label}: s${z.sectors[0]}–s${z.sectors[z.sectors.length - 1]}${z.layer === 'underground' ? ' (yeraltı)' : ''}`).join(' · ') : 'Bu gövdede bölgeniz yok.');
+      if (this.overlays.grid) {
+        const c = { node: 0, ok: 0, short: 0, off: 0 };
+        for (const m of o.grid.values()) c[m]++;
+        lines.push(o.grid.size ? `Şebeke: ${c.node} düğüm · ${c.ok} bağlı · ${c.short} açıkta · ${c.off} şebekesiz` : 'Bu gövdede şebekeniz yok.');
+      }
+      if (this.overlays.survey) lines.push(o.survey.length ? `Kaynak: ${o.survey.length} keşfedilmiş sektörde yatak (${o.survey.filter((x) => x.exact).length} analizli)` : 'Keşfedilmiş yatak yok.');
+      for (const l of lines) p.appendChild(el('p', undefined, l)).dataset.role = 'overlay-info';
+    }
+  }
+
+  // ------------------------------------------------------------ units quick-select
+  private loadPinsOnce(): void {
+    const k = worldKey(this.game.state);
+    if (k === this.pinKey) return;
+    this.pinKey = k;
+    this.pins = loadPins(localStorage, k);
+  }
+
+  pinned(): Id[] {
+    this.loadPinsOnce();
+    const clean = cleanPins(this.pins, this.game.state, this.game.player);
+    if (clean.length !== this.pins.length) {
+      this.pins = clean;
+      savePins(localStorage, this.pinKey, clean);
+    }
+    return clean;
+  }
+
+  pin(id: Id): void {
+    this.loadPinsOnce();
+    this.pins = togglePin(this.pins, id);
+    savePins(localStorage, this.pinKey, this.pins);
+    this.renderUnits();
+  }
+
+  focusUnit(id: Id): void {
+    const g = this.game;
+    const u = g.state.units.find((x) => x.id === id);
+    if (!u) return;
+    g.selectedUnit = id;
+    g.selection = { kind: 'unit', unitId: id };
+    g.flyTo(u.bodyId, g.bodyZoom(u.bodyId));
+  }
+
+  private unitsSig = '';
+  private renderUnits(): void {
+    if (this.module !== 'units') return;
+    const g = this.game;
+    const s = g.state;
+    const pins = this.pinned();
+    const list = ownUnits(s, g.player);
+    const sig = `${pins.join(',')}|${g.selectedUnit}|${list.map((u) => `${u.id}:${u.status}:${u.bodyId}:${Math.floor(u.angle * 64)}`).join(',')}`;
+    if (sig === this.unitsSig && !this.modPanel.classList.contains('hidden') && this.modPanel.dataset.module === 'units') return;
+    this.unitsSig = sig;
+    this.panelHead('Birlikler');
+    const p = this.modPanel;
+    p.appendChild(el('p', 'hint', 'Hızlı seçim: ★ ile sabitleyin (bu cihazda saklanır). "Seç" birimi vurgular, ⌖ kamerayı birimin gövdesine götürür.'));
+    const row = (u: (typeof list)[number], parent: HTMLElement) => {
+      const r = parent.appendChild(el('div', 'lp-job unit-row'));
+      r.dataset.unit = String(u.id);
+      if (u.id === g.selectedUnit) r.classList.add('sel');
+      const body = s.bodies.find((b) => b.id === u.bodyId);
+      const sec = body ? Math.floor(u.angle * body.sectors.length) : 0;
+      r.appendChild(el('span', undefined, `${UNIT_LABEL[u.kind]} #${u.id} · ${body?.name ?? ''} s${sec} · ${u.status}${u.stallReason ? ` (${blockedText(u.stallReason)})` : ''}`));
+      const on = pins.includes(u.id);
+      const pb = this.btn(on ? '★' : '☆', `${UNIT_LABEL[u.kind]} #${u.id} ${on ? 'sabitlemeyi kaldır' : 'sabitle'}`, () => this.pin(u.id), r);
+      pb.dataset.role = 'pin';
+      pb.setAttribute('aria-pressed', String(on));
+      this.btn('Seç', `${UNIT_LABEL[u.kind]} #${u.id} seç`, () => {
+        g.selectedUnit = u.id;
+        g.selection = { kind: 'unit', unitId: u.id };
+        this.unitsSig = '';
+        this.renderUnits();
+      }, r).dataset.role = 'select-unit';
+      this.btn('', `${UNIT_LABEL[u.kind]} #${u.id} odakla`, () => this.focusUnit(u.id), r, 'focus').dataset.role = 'focus-unit';
+    };
+    if (pins.length) {
+      p.appendChild(el('h4', undefined, 'Sabitlenenler'));
+      const box = p.appendChild(el('div', 'ep-pane'));
+      box.dataset.role = 'pins';
+      for (const id of pins) row(list.find((u) => u.id === id)!, box);
+    }
+    p.appendChild(el('h4', undefined, `Tüm birimler (${list.length})`));
+    const box = p.appendChild(el('div', 'ep-pane'));
+    if (!list.length) box.appendChild(el('p', 'hint', 'Biriminiz yok.'));
+    for (const u of list.slice(0, 40)) row(u, box);
+    if (list.length > 40) box.appendChild(el('p', 'hint', `+${list.length - 40} birim daha`));
+  }
+
+  // ------------------------------------------------------------ selection card
+  private renderCard(): void {
+    const g = this.game;
+    const s = g.state;
+    const p = g.selection;
+    const detailsOpen = !document.getElementById('details')?.classList.contains('hidden');
+    const show = !!p && !detailsOpen && p.kind !== 'body';
+    const key = show ? `${JSON.stringify(p)}:${Math.floor(s.tick / 60)}:${g.selectedUnit}` : '';
+    if (key === this.cardKey) return;
+    this.cardKey = key;
+    this.cardEl.classList.toggle('hidden', !show);
+    if (!show || !p) return;
+    const c = this.cardEl;
+    c.replaceChildren();
+    const head = c.appendChild(el('div', 'card-head'));
+    const close = this.btn('', 'Seçimi kapat', () => {
+      g.selection = null;
+      g.selectedUnit = null;
+      this.renderCard();
+    }, head, 'close');
+    close.classList.add('close');
+    const line = (t: string, cls?: string) => c.appendChild(el('p', cls, t));
+    if (p.kind === 'unit') {
+      const u = s.units.find((x) => x.id === p.unitId);
+      if (!u) return void (g.selection = null);
+      const body = s.bodies.find((b) => b.id === u.bodyId);
+      head.prepend(el('strong', undefined, `${UNIT_LABEL[u.kind]} #${u.id}`));
+      line(`${u.status}${u.stallReason ? ` — ${blockedText(u.stallReason)}` : ''}`, u.status === 'stalled' ? 'warn' : undefined);
+      line(`${body?.name ?? ''} · ${u.layer}`);
+    } else if (p.kind === 'sector') {
+      const body = s.bodies.find((b) => b.id === p.bodyId)!;
+      const sec = body.sectors[p.index]!;
+      const me = s.states.find((x) => x.id === g.player)!;
+      head.prepend(el('strong', undefined, `${body.name} · s${sec.index}`));
+      const owner = s.states.find((x) => x.id === sec.owner);
+      const known = knowsFn(s, g.player)(body.id, sec.index);
+      line(sec.owner === g.player ? 'Sizin sektörünüz' : !known ? 'Keşfedilmemiş' : owner ? owner.name : 'Sahipsiz');
+      if (sec.owner === g.player) {
+        const blds = BUILDING_TYPES.filter((t) => sec.buildings[t]).map((t) => `${BUILDING_STYLE[t].label} ×${sec.buildings[t]}`);
+        line(blds.length ? blds.slice(0, 3).join(' · ') + (blds.length > 3 ? ` +${blds.length - 3}` : '') : 'Yapı yok');
+        const col = colonyOf(me, body.id);
+        if (col && this.overlay?.bodyId === body.id && this.overlay.grid.has(sec.index)) {
+          const m = this.overlay.grid.get(sec.index)!;
+          line(`Enerji: ${({ node: 'şebeke düğümü', ok: 'bağlı', short: 'güç açığı', off: 'şebekesiz' } as const)[m]}`, m === 'short' || m === 'off' ? 'warn' : undefined);
+        }
+        if (col) {
+          const b = this.btn('İnşa', 'Bu sektörde inşa', () => this.openModule('build'), c);
+          b.dataset.role = 'card-build';
+        }
+      } else if (known) line(`Nüfus ${sec.population.toLocaleString('tr-TR')}`);
+      if (known) {
+        const f = this.btn('Yakın odak', 'Sektöre yakın odak', () => g.focusSurface(body.id, sec.index), c, 'focus');
+        f.dataset.role = 'card-focus';
+      }
+    }
+    const more = this.btn('Ayrıntı', 'Ayrıntı', () => g.showDetails(p), c);
+    more.dataset.role = 'card-details';
+    // Actions in one row at the bottom of the card.
+    const acts = c.appendChild(el('div', 'card-acts'));
+    for (const b of [...c.querySelectorAll<HTMLButtonElement>(':scope > button')]) acts.appendChild(b);
+  }
+}

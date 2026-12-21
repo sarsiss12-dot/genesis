@@ -1,3 +1,4 @@
+import { resDrop } from './hud.mjs';
 // F4.0-09: the compact economy panel in a species game started from the pregame
 // (mobile *emulation*, not a real device; KI-0001). Every action goes through a command.
 
@@ -37,14 +38,14 @@ const layout = (page) =>
 
 export async function runEconomy(page, name, outDir, check) {
   await page.evaluate(() => window.__genesis.game.setSpeed(0));
-  const hud = await page.evaluate(() => ({ line: document.getElementById('hud-info')?.textContent ?? '', toggle: !!document.querySelector('[data-role="economy-toggle"]:not([hidden])') }));
+  const hud = { line: await resDrop(page, 'materials', true), toggle: await page.evaluate(() => !!document.querySelector('[data-role="economy-toggle"]:not([hidden])')) };
   await page.locator('[data-role="economy-toggle"]').tap();
   await page.waitForTimeout(200);
   const res = await layout(page);
   const rows = await page.locator('#economy-panel [data-role="ep-stock"] tbody tr').count();
   check(
     `economy (${name}): HUD shows the home colony's local stock; panel opens inside the view over no HUD button, no horizontal scroll, buttons ≥ 40 px; stock table (stock/reserved/±h/time left) and the tutorial hint`,
-    hud.toggle && /yerel: /.test(hud.line) && res.visible && res.inside && res.overHud === 0 && res.hScroll <= 1 && res.minBtn >= 40 && rows >= 4 && /maden → rafineri → depo → inşa/.test(res.text) && /Kilitli/.test(res.text),
+    hud.toggle && /Yerel/.test(hud.line) && /Ham/.test(hud.line) && /Katı depo/.test(hud.line) && res.visible && res.inside && res.overHud === 0 && res.hScroll <= 1 && res.minBtn >= 40 && rows >= 4 && /maden → rafineri → depo → inşa/.test(res.text) && /Kilitli/.test(res.text),
     JSON.stringify({ ...res, text: res.text.slice(0, 120), rows, hud: hud.line.slice(0, 90) }),
   );
   await page.screenshot({ path: `${outDir}/economy-res-${name}.png` });

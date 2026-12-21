@@ -1,3 +1,4 @@
+import { resDrop } from './hud.mjs';
 // F3.0-08: the compact "Nüfus/Yaşam" panel and sector ecology in a species
 // game started from the pregame (mobile *emulation*, not a real device; KI-0001).
 
@@ -20,7 +21,8 @@ export async function runLife(page, name, outDir, check) {
     });
   await page.evaluate(() => window.__genesis.game.setSpeed(0));
   // HUD: the one-line summary and the toggle; the panel opens and closes.
-  const hud = await page.evaluate(() => ({ line: document.querySelector('[data-role="life"]')?.textContent ?? '', toggle: !!document.querySelector('[data-role="life-toggle"]:not([hidden])') }));
+  // HUD.1: food and people dropdowns of the top bar replace the old one-line summary.
+  const hud = { line: `${await resDrop(page, 'food', true)} ${await resDrop(page, 'people', true)}`, toggle: await page.evaluate(() => !!document.querySelector('[data-role="life-toggle"]:not([hidden])')) };
   await page.locator('[data-role="life-toggle"]').tap();
   await page.waitForTimeout(200);
   const panel = await page.evaluate(() => {
@@ -48,7 +50,7 @@ export async function runLife(page, name, outDir, check) {
   });
   check(
     `life (${name}): HUD life line + toggle; panel opens inside the view, over no HUD button (≤ 60% width), real numbers for population/work/food/health/welfare/ecology, touch targets ≥ 40 px`,
-    /Besin/.test(hud.line) && /Refah/.test(hud.line) && hud.toggle && panel.visible && panel.inside && panel.overHud === 0 && panel.share <= 0.6 && panel.minBtn >= 40 && /kişi/.test(panel.pop) && /İşgücü \d/.test(panel.work) && /net/.test(panel.food) && /Sağlık %\d/.test(panel.health) && /refah/.test(panel.welfare) && /Ekoloji/.test(panel.eco),
+    /Besin stoğu/.test(hud.line) && /Refah/.test(hud.line) && hud.toggle && panel.visible && panel.inside && panel.overHud === 0 && panel.share <= 0.6 && panel.minBtn >= 40 && /kişi/.test(panel.pop) && /İşgücü \d/.test(panel.work) && /net/.test(panel.food) && /Sağlık %\d/.test(panel.health) && /refah/.test(panel.welfare) && /Ekoloji/.test(panel.eco),
     JSON.stringify({ ...panel, line: hud.line.slice(0, 80) }),
   );
   await page.screenshot({ path: `${outDir}/life-panel-${name}.png` });

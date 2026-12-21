@@ -12,7 +12,8 @@ import { ARID_SOIL, faunaCap, floraCapEff } from '../sim/ecology';
 import { designOf } from '../sim/speciesRules';
 import { SOLVENT_LABEL } from '../sim/species';
 import { JOBS, HARVEST_MODES, type Colony, type GameState, type Id, type Job, type JobMap, type PoliticalState } from '../sim/types';
-import type { Envelope } from '../sim/commands';
+import { FLUID_SPEC, FUEL_RECIPES, fluidLedger, PHASE_LABEL, PROFILE_LABEL } from '../sim/fluids';
+import { BOOST_MAX_HOURS, type Envelope } from '../sim/commands';
 
 const SHARE_STEP = 50;
 
@@ -159,6 +160,8 @@ export class LifePanel {
     welfare.dataset.role = 'lp-welfare';
     if (col.welfare < 400) welfare.classList.add('warn');
     this.jobs(add, button, col, f);
+    this.boost(add, button, col);
+    this.fluids(add, button, me, col, f);
     this.crisis(add, button, me);
     this.ecology(add, me, col);
   }
@@ -209,6 +212,51 @@ export class LifePanel {
       }
     });
     if (f.laborNotes.length) add('p', f.laborNotes.join('; '), 'warn').dataset.role = 'lp-labor-notes';
+  }
+
+  /** F4.1-02 temporary player priority: one job first for some hours, above the auto order (the life-safety minimum stays). */
+  private boost(
+    add: <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, cls?: string, parent?: HTMLElement) => HTMLElementTagNameMap[K],
+    button: (label: string, aria: string, fn: () => void, parent: HTMLElement, active?: boolean) => HTMLButtonElement,
+    col: Colony,
+  ): void {
+    const s = this.host.state;
+    const b = col.labor.boost && col.labor.boost.until > s.tick ? col.labor.boost : null;
+    const row = add('div', '', 'lp-row');
+    row.dataset.role = 'labor-boost';
+    add('span', b ? `Geçici öncelik: ${JOB_LABEL[b.job]} (${Math.ceil((b.until - s.tick) / 60)} sa kaldı)` : 'Geçici öncelik (24 sa):', undefined, row);
+    for (const j of JOBS) button(JOB_LABEL[j], `${JOB_LABEL[j]} işine 24 saat öncelik ver`, () => this.send({ type: 'boostLabor', bodyId: col.bodyId, job: j, hours: Math.min(24, BOOST_MAX_HOURS) }), row, b?.job === j);
+    if (b) button('Kaldır', 'Geçici önceliği kaldır', () => this.send({ type: 'boostLabor', bodyId: col.bodyId, job: null, hours: 1 }), row);
+  }
+
+  /** F4.1-03 one physical stock of the life liquid: tanks, class, life/fuel reservations. */
+  private fluids(
+    add: <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, cls?: string, parent?: HTMLElement) => HTMLElementTagNameMap[K],
+    button: (label: string, aria: string, fn: () => void, parent: HTMLElement, active?: boolean) => HTMLButtonElement,
+    me: PoliticalState,
+    col: Colony,
+    f: ColonyFlows,
+  ): void {
+    const s = this.host.state;
+    const body = s.bodies.find((b) => b.id === col.bodyId)!;
+    const solvent = designOf(s, me.id).solvent;
+    const led = fluidLedger(body, me.id, col, solvent, f);
+    const spec = FLUID_SPEC[led.fluid];
+    add('h4', `Sıvılar ve tanklar — ${spec.label}`);
+    const p = add('p', `Fiziksel stok ${kfmt(led.physical)}/${kfmt(led.cap)} t (${PHASE_LABEL[led.phase]}) · ${led.tanks} tank, ${PROFILE_LABEL[led.profile]} ${kfmt(led.tankT)} t${led.tankLostT ? ` · hasar −${kfmt(led.tankLostT)} t` : ''}`);
+    p.dataset.role = 'lp-tanks';
+    if (led.tankLostT || led.stop) p.classList.add('warn');
+    add('p', `Ayrılan: yaşam ${kfmt(led.reservedLife)} t (1 gün)${spec.fuel ? ` · yakıt ${kfmt(led.reservedFuel)} t` : ''} · serbest ${kfmt(led.free)} t${led.stop ? ` — ${led.stop}` : ''}`).dataset.role = 'lp-fluid-reserve';
+    if (spec.fuel) {
+      const row = add('div', '', 'lp-row');
+      row.dataset.role = 'fuel-reserve';
+      const cur = col.fuelReserve ?? 0;
+      const step = Math.max(100, Math.round(f.liquidUse * 24));
+      add('span', `Yakıt rezervi hedefi ${kfmt(cur)} t`, undefined, row);
+      button('−', 'Yakıt rezervini azalt', () => this.send({ type: 'setFuelReserve', bodyId: col.bodyId, amount: Math.max(0, cur - step) }), row).disabled = cur <= 0;
+      button('+', 'Yakıt rezervini artır', () => this.send({ type: 'setFuelReserve', bodyId: col.bodyId, amount: cur + step }), row);
+    }
+    add('p', `Yakıt üretimi (${FUEL_RECIPES.map((r) => r.label).join(', ')}): kilitli — ${FUEL_RECIPES[0]!.lock}.`, 'hint').dataset.role = 'lp-fuel-lock';
   }
 
   private crisis(

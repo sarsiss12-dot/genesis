@@ -2,6 +2,7 @@
 // quality levels and screenshots at system, planet and close zoom
 // (desktop Chromium and mobile emulation; not a real device, KI-0001).
 import { devices } from 'playwright';
+import { menuItem } from './hud.mjs';
 
 async function boot(page, url) {
   await page.goto(url);
@@ -36,7 +37,7 @@ export async function runArt(browser, baseUrl, outDir, check) {
     page.on('pageerror', (e) => errors.push(String(e)));
     await boot(page, `${baseUrl}?seed=e2e&speed=1`);
     // System zoom.
-    await page.getByRole('button', { name: 'Sistemi göster' }).click();
+    await menuItem(page, 'Sistemi göster');
     await settle(page);
     await page.screenshot({ path: `${outDir}/art-${dev.name}-system.png` });
     // Planet zoom and close zoom.
@@ -106,7 +107,7 @@ export async function runArt(browser, baseUrl, outDir, check) {
     check(`art (${dev.name}): no texture generation per frame when nothing changes`, g1.px === g0.px, `${g0.px} -> ${g1.px}`);
     check(`art (${dev.name}): lighting sprite is not redrawn per frame`, g1.spr - g0.spr <= Math.max(2, (g1.f - g0.f) / 10), `${g1.spr - g0.spr} redraws in ${g1.f - g0.f} frames`);
     // Low quality: max texture 128 px, no clouds; switching back restores high.
-    await page.getByRole('button', { name: 'Görünüm ayarları' }).click();
+    await menuItem(page, 'Görünüm ayarları');
     await page.getByRole('button', { name: 'Grafik kalitesi düşük' }).click();
     await settle(page, 600);
     await page.screenshot({ path: `${outDir}/art-${dev.name}-close-low.png` });
@@ -153,7 +154,7 @@ async function runCamera(browser, baseUrl, check) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   const page = await ctx.newPage();
   await boot(page, `${baseUrl}?seed=e2e&speed=1`);
-  await page.getByRole('button', { name: 'Sistemi göster' }).click();
+  await menuItem(page, 'Sistemi göster');
   await page.waitForFunction(() => !window.__genesis.game.flight);
   const trace = await page.evaluate(async () => {
     const g = window.__genesis.game;
@@ -174,7 +175,7 @@ async function runCamera(browser, baseUrl, check) {
     JSON.stringify(trace),
   );
   // Input during a flight takes over where the camera is (no snap back).
-  await page.getByRole('button', { name: 'Sistemi göster' }).click();
+  await menuItem(page, 'Sistemi göster');
   await page.waitForTimeout(150);
   await page.mouse.move(640, 360);
   await page.mouse.down();
@@ -192,7 +193,7 @@ async function runCamera(browser, baseUrl, check) {
   const rctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' });
   const rp = await rctx.newPage();
   await boot(rp, `${baseUrl}?seed=e2e&speed=1`);
-  await rp.getByRole('button', { name: 'Sistemi göster' }).click();
+  await menuItem(rp, 'Sistemi göster');
   const instant = await rp.evaluate(() => ({ flight: window.__genesis.game.flight !== null, followId: window.__genesis.game.followId }));
   check('camera: reduced motion cuts instantly', !instant.flight && instant.followId === null, JSON.stringify(instant));
   await rctx.close();

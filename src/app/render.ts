@@ -6,6 +6,7 @@ import { bodyPositions } from '../sim/orbit';
 import type { ArchStyle, Body, BuildingType, Colony, GameState, Id, WorkOrder } from '../sim/types';
 import { drawArchBuildingCached, drawOutage, drawWorkOrder, formSize } from './architectureArt';
 import { gridTopology } from '../sim/economy';
+import { GRID_STYLE, ZONE_STYLE, type OverlayData } from './overlays';
 import type { Camera } from './camera';
 import type { ArtCanvas, PlanetArt } from './planetArt';
 import { MAX_UNDERGROUND_SLOTS, maxUndergroundSlots, SLOT_DEPTH_M } from '../sim/constants';
@@ -72,6 +73,22 @@ export interface RenderOptions {
   biota?: BiotaArt | null;
   /** Close-zoom weather detail (F3.0-06): 'high' adds precipitation streaks, 'low' only haze bands. */
   weatherDetail?: 'high' | 'low';
+  /** F4.1-04 map overlays (zones, grid, survey) of one body, derived by the game. */
+  overlay?: OverlayData | null;
+  /** HUD.1-04: screen rectangles covered by HUD elements (CSS px); world labels are not drawn under them. */
+  hudRects?: readonly HudRect[];
+}
+export interface HudRect {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+let hudRects: readonly HudRect[] = [];
+/** A world label at (x, y) would sit under a HUD element (label LOD/overlap rule, HUD.1-04). */
+export function underHud(x: number, y: number, rects: readonly HudRect[] = hudRects, pad = 6): boolean {
+  for (const r of rects) if (x >= r.x0 - pad && x <= r.x1 + pad && y >= r.y0 - pad && y <= r.y1 + pad) return true;
+  return false;
 }
 
 /** On-screen radius from which flora/fauna and species silhouettes are drawn. */
@@ -134,6 +151,7 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
   const { width, height } = cam;
   viewW = width;
   viewH = height;
+  hudRects = opts.hudRects ?? [];
 
   // The caller sets the device-pixel-ratio transform; everything here is in CSS pixels.
   ctx.fillStyle = '#05070d';
@@ -457,6 +475,7 @@ function drawBody(
     ctx.arc(x, y, r * maxTop + ctx.lineWidth / 2, (i / n + vis.rotation) * TAU, ((i + 1) / n + vis.rotation) * TAU);
     ctx.stroke();
   }
+  if (opts.overlay && opts.overlay.bodyId === b.id && r > 30) drawOverlay(ctx, opts.overlay, x, y, r, n, vis.rotation, opts.viewLayer ?? 'surface');
   // Debug overlay: sector boundaries as short rim ticks (never centre wedges).
   if (opts.sectorGrid && r > 30) drawSectorGrid(ctx, x, y, r, n, vis.rotation);
   // Selected sector: a short arc just outside the rim plus end ticks.
@@ -483,7 +502,7 @@ function drawBody(
     // F4.0-08: architecture of each owner's species; own work orders shown as scaffolds (other states' orders are not known).
     const styleOf = (owner: Id | null): ArchStyle => {
       const st = owner === null ? undefined : state.states.find((q) => q.id === owner);
-      return (st && state.species[st.speciesIndex]?.style) ?? 'fiber';
+      return (st && state.species[st.speciesIndex]?.style) ?? 'lattice';
     };
     const me = opts.viewer == null ? undefined : state.states.find((q) => q.id === opts.viewer);
     const orders = new Map<number, WorkOrder[]>();
@@ -527,6 +546,97 @@ function drawSelection(ctx: CanvasRenderingContext2D, x: number, y: number, r: n
     ctx.moveTo(x + Math.cos(a) * (r - Math.min(16, r * 0.1)), y + Math.sin(a) * (r - Math.min(16, r * 0.1)));
     ctx.lineTo(x + Math.cos(a) * (rr + 4), y + Math.sin(a) * (rr + 4));
     ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/**
+ * F4.1-04 overlays: zones as hatched rim bands (colour + dash + letter), grid
+ * status as an outer ring (colour + dash), deposits of known sectors as
+ * shape+letter glyphs. Each sector is drawn on its own, so 0/360 wraps.
+ */
+function drawOverlay(ctx: CanvasRenderingContext2D, o: OverlayData, x: number, y: number, r: number, n: number, rotation: number, layer: ViewLayer) {
+  ctx.save();
+  const a = (i: number) => (i / n + rotation) * TAU;
+  const band = Math.min(28, Math.max(6, r * 0.09));
+  for (const z of o.zones) {
+    if ((z.layer === 'underground') !== (layer === 'underground')) continue;
+    const st = ZONE_STYLE[z.kind];
+    for (const i of z.sectors) {
+      ctx.save();
+      ringSegment(ctx, x, y, r - band, r, a(i), a(i + 1));
+      ctx.clip();
+      ctx.fillStyle = `${st.color}22`;
+      ctx.fill();
+      // Diagonal hatching across the segment's bounding box.
+      const cx = x + Math.cos(a(i + 0.5)) * (r - band / 2);
+      const cy = y + Math.sin(a(i + 0.5)) * (r - band / 2);
+      const span = Math.max(band, (TAU * r) / n) * 1.5;
+      ctx.strokeStyle = st.color;
+      ctx.globalAlpha = 0.7;
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash(st.dash);
+      ctx.beginPath();
+      for (let d = -span; d <= span; d += 6) {
+        ctx.moveTo(cx + d - span, cy - span);
+        ctx.lineTo(cx + d + span, cy + span);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (r > 60 && z.sectors.length) {
+      const mid = z.sectors[Math.floor(z.sectors.length / 2)]!;
+      const m = a(mid + 0.5);
+      ctx.font = `bold ${Math.max(9, Math.min(13, band * 0.6))}px system-ui`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#101316';
+      ctx.fillText(st.mark, x + Math.cos(m) * (r - band / 2) + 1, y + Math.sin(m) * (r - band / 2) + 1);
+      ctx.fillStyle = st.color;
+      ctx.fillText(st.mark, x + Math.cos(m) * (r - band / 2), y + Math.sin(m) * (r - band / 2));
+    }
+  }
+  if (o.grid.size) {
+    const rr = r + Math.min(14, Math.max(5, r * 0.05));
+    ctx.lineWidth = Math.min(4, Math.max(2, r * 0.015));
+    for (const [i, mark] of o.grid) {
+      const st = GRID_STYLE[mark];
+      ctx.strokeStyle = st.color;
+      ctx.setLineDash(st.dash);
+      ctx.beginPath();
+      ctx.arc(x, y, rr, a(i) + 0.01, a(i + 1) - 0.01);
+      ctx.stroke();
+      if (mark === 'node' && r > 60) {
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.arc(x + Math.cos(a(i + 0.5)) * rr, y + Math.sin(a(i + 0.5)) * rr, ctx.lineWidth * 1.6, 0, TAU);
+        ctx.fillStyle = st.color;
+        ctx.fill();
+      }
+    }
+    ctx.setLineDash([]);
+  }
+  if (o.survey.length && r > 60) {
+    const fs = Math.max(9, Math.min(12, r / 18));
+    ctx.font = `${fs}px system-ui`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    // Label LOD: at most one label per ~3 font heights of rim.
+    const step = Math.max(1, Math.ceil((fs * 3 * n) / (TAU * r)));
+    for (const s of o.survey) {
+      if (s.sector % step) continue;
+      const m = a(s.sector + 0.5);
+      const rr = r - band - fs;
+      const tx = x + Math.cos(m) * rr;
+      const ty = y + Math.sin(m) * rr;
+      if (underHud(tx, ty)) continue;
+      const label = `${s.glyph}${s.exact ? '' : '≈'}`;
+      ctx.fillStyle = 'rgba(16,19,22,0.72)';
+      const w = ctx.measureText(label).width + 6;
+      ctx.fillRect(tx - w / 2, ty - fs * 0.7, w, fs * 1.4);
+      ctx.fillStyle = s.exact ? '#9db7d6' : '#c9b99a';
+      ctx.fillText(label, tx, ty);
+    }
   }
   ctx.restore();
 }
@@ -632,7 +742,7 @@ function drawBuildings(
   stats: RenderStats,
   visible: (i: number) => boolean,
   ground: (i: number) => number,
-  styleOf: (owner: Id | null) => ArchStyle = () => 'fiber',
+  styleOf: (owner: Id | null) => ArchStyle = () => 'lattice',
   orders: ReadonlyMap<number, readonly WorkOrder[]> = new Map(),
   outage: ReadonlySet<number> = new Set(),
 ) {
@@ -680,12 +790,15 @@ function drawBuildings(
       ctx.fillStyle = BUILDING_STYLE[type].color;
       glyph(ctx, type, size);
       ctx.restore();
-      if (count > 1) {
-        ctx.fillStyle = '#e8eef6';
-        ctx.font = `${Math.round(size * 0.95)}px system-ui`;
+      const lx = x + ca * d - sa * size * 0.75;
+      const ly = y + sa * d + ca * size * 0.75;
+      // HUD.1-04: small count labels, never under the HUD.
+      if (count > 1 && !underHud(lx, ly)) {
+        ctx.fillStyle = '#efe7d7';
+        ctx.font = `${Math.max(8, Math.round(size * 0.78))}px system-ui`;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText(`×${count}`, x + ca * d - sa * size * 0.75, y + sa * d + ca * size * 0.75);
+        ctx.fillText(`×${count}`, lx, ly);
       }
       stats.buildingGroups++;
     });
@@ -726,6 +839,8 @@ function drawSectorArchitecture(ctx: CanvasRenderingContext2D, gx: number, gy: n
   const items: ({ type: BuildingType; count: number } | { order: WorkOrder })[] = [...entries.slice(0, room - orders.length).map(([type, count]) => ({ type, count })), ...orders.map((order) => ({ order }))];
   const m = items.length;
   const sw = Math.min(42, (arc * 0.92) / Math.max(1, m));
+  // Label LOD: count labels only on forms wide enough to read and not under the HUD.
+  const labels = sw >= 18 && !underHud(gx, gy, hudRects, sw * 2);
   ctx.save();
   ctx.translate(gx, gy);
   ctx.rotate(a + Math.PI / 2);
@@ -740,9 +855,9 @@ function drawSectorArchitecture(ctx: CanvasRenderingContext2D, gx: number, gy: n
     } else {
       drawArchBuildingCached(ctx, style, it.type, sw, BUILDING_STYLE[it.type].color, damage, seed * 13 + k);
       if (damage > 0) stats.damaged = (stats.damaged ?? 0) + 1;
-      if (it.count > 1) {
-        ctx.fillStyle = '#e8eef6';
-        ctx.font = `${Math.round(Math.max(9, sw * 0.32))}px system-ui`;
+      if (it.count > 1 && labels) {
+        ctx.fillStyle = '#efe7d7';
+        ctx.font = `${Math.round(Math.max(8, sw * 0.26))}px system-ui`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
         ctx.fillText(`×${it.count}`, 0, -formSize(it.type, sw).h * 1.5 - 2);

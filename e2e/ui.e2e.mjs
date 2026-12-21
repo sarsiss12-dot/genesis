@@ -1,5 +1,6 @@
 // UI acceptance in desktop Chromium and mobile *emulation* (not a real device; KI-0001).
 import { chromium, devices } from 'playwright';
+import { devMeteor, menuItem } from './hud.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { runViewport } from './viewport.e2e.mjs';
 import { runArt } from './art.e2e.mjs';
@@ -57,17 +58,17 @@ export async function runUi(baseUrl, outDir) {
       check('desktop: details show the spin direction (F2.0-01)', detailsText.includes(homeSpin === 1 ? 'saat yönünde' : 'saat yönünün tersine'), `spin ${homeSpin}`);
       await page.screenshot({ path: `${outDir}/desktop.png` });
       // Demo meteor -> impact recorded.
-      await page.getByRole('button', { name: 'Demo meteoru gönder' }).click();
+      await devMeteor(page);
       await page.getByRole('button', { name: 'Hız 5x' }).click();
       await page.waitForFunction(() => window.__genesis.game.state.impacts.length > 0, null, { timeout: 15000 }).catch(() => {});
       const impacts = await page.evaluate(() => window.__genesis.game.state.impacts.map((r) => r.kind));
       check('desktop: demo meteor impacts the planet', impacts.includes('impact'), JSON.stringify(impacts));
       // Save / load via UI.
-      await page.getByRole('button', { name: 'Kaydet' }).click();
+      await menuItem(page, 'Kaydet');
       const savedTick = await page.evaluate(() => JSON.parse(localStorage.getItem('genesis.save.quick')).tick);
       await page.waitForTimeout(500);
       await page.getByRole('button', { name: 'Duraklat' }).click();
-      await page.getByRole('button', { name: 'Yükle' }).click();
+      await menuItem(page, 'Yükle');
       const loaded = await page.evaluate(() => ({ tick: window.__genesis.game.state.tick, craters: window.__genesis.game.state.bodies.reduce((a, b) => a + b.craters.length, 0) }));
       check('desktop: UI save/load restores the saved tick and craters', loaded.tick === savedTick && loaded.craters >= 1, JSON.stringify({ savedTick, ...loaded }));
       // Service worker and offline reload.
