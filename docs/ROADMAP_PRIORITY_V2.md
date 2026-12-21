@@ -53,3 +53,7 @@ F2.1 incelemesi: geliştirme dalı 406f172, 6/11 tamam / 5/11 kısmi; test kodu 
 
 ## F4.0 — Fiziksel ekonomi ve inşa paketi (2026-12-21)
 F3.0 incelemesi: ead458e, 8/11 tamam / 3/11 kısmi, gerçek mobil/ağ yok, 116 UI JSON doğrulandı; [reviews/F3.0.md](reviews/F3.0.md). [prompts/F4.0.md](prompts/F4.0.md) kullanıcı talebiyle hazırlanmıştır. Önce tick0 yaşam zamanlaması, AI insan devri ve uyumsuz normal rastgele başlangıç; ardından yerel mineral/rafine stok ve rezervasyon, sınırlı gerçek katalog/maden, üretim, enerji şebekesi, gerçek inşa kuyruğu ve iş gücü, bölge otomasyonu/toplu yıkım, özgün habitat mimari şablonu, AI ve kompakt işlevsel UI; kayıt/performans/test. Yerel lojistik sınırlı soyut, gezegenler arası taşıma F8; araştırma F5. HUD seçimi bekliyor, tam HUD/3D bugün yok. Tamamlandı iddiası değil; uygulama dalı raporu esas.
+
+
+## F4.1 + HUD.1 — 2026-12-21 planlama kararı
+F4.0 bağımsız inceleme docs/reviews/F4.0.md: 3/12 tamam, 9/12 kısmi. Sıradaki kullanıcı yetkili birleşik paket docs/prompts/F4.1-HUD.1.md: KI-0036 etçil denge, küçük koloni işgücü/AI ilerleme, fiziksel sıvı/gaz depoları, sınırlı inşa/şebeke iyileştirmeleri; kalıcı HUD temeli ve kaynak dropdown, bağlam paneli, yakın kamera. HUD tasarım yönü docs/DESIGN_HUD_DIRECTION.md; üç mimari referans korunur, detaylı ART ayrı. Bu plan, uygulamanın tamamlandığını söylemez. Ardından F5 araştırma, F6 yerel araçlar, F7 uzay, F8 kolonileşme/lojistik. Tüm önceki eksikler korunur; bağımlılık ve gerçek sonuçlara göre sıralanır. F4.1/HUD.1 sonucu gelmeden F5 başlatılmaz.
