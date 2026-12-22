@@ -6,6 +6,7 @@ import { runPregame } from './pregame.e2e.mjs';
 import { runHudUi } from './hudui.e2e.mjs';
 import { runVehicles } from './vehicles.e2e.mjs';
 import { runAndroid } from './android.e2e.mjs';
+import { runAirSub } from './airsub.e2e.mjs';
 import { chromium } from 'playwright';
 
 const outDir = new URL('./results/', import.meta.url).pathname;
@@ -32,6 +33,10 @@ try {
     const browser = await chromium.launch();
     try {
       await runVehicles(browser, server.url, outDir, (name, pass, detail = '') => {
+        ok &&= !!pass;
+        console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
+      });
+      await runAirSub(browser, server.url, outDir, (name, pass, detail = '') => {
         ok &&= !!pass;
         console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
       });

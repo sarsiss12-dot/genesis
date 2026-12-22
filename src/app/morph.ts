@@ -29,7 +29,23 @@ function morphNode(live: Node, fresh: Node): void {
   for (const a of Array.from(fresh.attributes)) if (live.getAttribute(a.name) !== a.value) live.setAttribute(a.name, a.value);
   const lh = live as unknown as Record<string, unknown>;
   const fh = fresh as unknown as Record<string, unknown>;
-  for (const h of HANDLERS) if (lh[h] !== fh[h]) lh[h] = fh[h];
+  const form = live instanceof HTMLInputElement || live instanceof HTMLSelectElement || live instanceof HTMLTextAreaElement;
+  for (const h of HANDLERS) {
+    const fn = fh[h] as ((this: Element, ev: Event) => unknown) | null;
+    if (!form || typeof fn !== 'function') {
+      if (lh[h] !== fn) lh[h] = fn;
+      continue;
+    }
+    // Panel handlers close over the freshly built element (`name.value`): before one runs, the
+    // live element's value is copied to it, so the handler reads what the player typed/chose.
+    const src = live as HTMLInputElement;
+    const dst = fresh as HTMLInputElement;
+    lh[h] = function (this: Element, ev: Event) {
+      dst.value = src.value;
+      if (src instanceof HTMLInputElement) dst.checked = src.checked;
+      return fn.call(this, ev);
+    };
+  }
   const focused = live.ownerDocument.activeElement === live;
   if (live instanceof HTMLInputElement && fresh instanceof HTMLInputElement) {
     // The player's own typing wins while the field has focus.

@@ -8,6 +8,7 @@ import { runPregame } from './pregame.e2e.mjs';
 import { runHudUi } from './hudui.e2e.mjs';
 import { runVehicles } from './vehicles.e2e.mjs';
 import { runAndroid } from './android.e2e.mjs';
+import { runAirSub } from './airsub.e2e.mjs';
 
 const results = [];
 function check(name, ok, detail = '') {
@@ -206,6 +207,7 @@ export async function runUi(baseUrl, outDir) {
     await runHudUi(browser, baseUrl, outDir, check);
     // ---- F6.0: vehicle style, design, production, fleet at 640x360 / 863x360 / PC
     await runVehicles(browser, baseUrl, outDir, check);
+    await runAirSub(browser, baseUrl, outDir, check);
     await runAndroid(browser, baseUrl, outDir, check);
   } finally {
     await browser.close();

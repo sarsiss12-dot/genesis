@@ -376,13 +376,15 @@ export function retrofitCost(from: VehicleParts, to: VehicleParts): { cost: Mate
 export function vehicleProductionHour(state: GameState, st: PoliticalState, col: Colony, f: ColonyFlows, grid: GridResult, events: TickEvent[]): void {
   const body = findBody(state, col.bodyId)!;
   const style = styleOf(st);
+  // F6.1-02: a workshop runs on industry workers, a biolab (biomass, growth) on science workers.
   const staffing = f.staffing.industry;
+  const labStaff = f.staffing.science;
   // Industrial biomass: surplus food (two days kept), solvent above a day's use, carbon.
   if (style === 'biological' && hasTech(st, 'A_BIOMASS')) {
     let labs = 0;
     for (const sec of body.sectors) if (sec.owner === st.id) labs += countB(body, sec.index, 'biolab');
     const want = 200 - (col.stock.biomass ?? 0);
-    let batches = Math.min(Math.max(0, want), Math.floor((labs * BIOMASS_BATCHES * staffing) / 1000));
+    let batches = Math.min(Math.max(0, want), Math.floor((labs * BIOMASS_BATCHES * labStaff) / 1000));
     while (batches > 0 && col.food - GROWTH_FOOD >= f.foodUse * 48 && col.liquid - 1 >= f.liquidUse * 24 && (col.stock.carbon ?? 0) >= 1 && f.foodProd > f.foodUse) {
       col.food -= 2;
       col.liquid -= 1;
@@ -417,9 +419,9 @@ export function vehicleProductionHour(state: GameState, st: PoliticalState, col:
       col.food -= GROWTH_FOOD;
       col.liquid -= GROWTH_LIQUID;
     }
-    const step = Math.floor((VEHICLE_WORK_RATE * staffing * power) / 1_000_000);
+    const step = Math.floor((VEHICLE_WORK_RATE * (fac === 'workshop' ? staffing : labStaff) * power) / 1_000_000);
     if (step <= 0) {
-      o.wait = 'sanayi işçisi yok';
+      o.wait = fac === 'workshop' ? 'sanayi işçisi yok' : 'bilim (laboratuvar) işçisi yok';
       continue;
     }
     delete o.wait;
@@ -569,7 +571,10 @@ export function moveVehicle(state: GameState, u: Unit, events: TickEvent[]): voi
     return;
   }
   // Remaining turns along the chosen direction (within the target sector: to its centre).
-  let rem = r.dir > 0 ? wrapTurns(u.targetAngle - u.angle) : wrapTurns(u.angle - u.targetAngle);
+  // F6.1-05: inside the target sector the way to its centre decides the direction (a vehicle that
+  // entered from the far side used to step away from the centre and oscillate across the border).
+  const dir = r.dist === 0 ? (turnDiff(u.targetAngle, u.angle) >= 0 ? 1 : -1) : r.dir;
+  let rem = dir > 0 ? wrapTurns(u.targetAngle - u.angle) : wrapTurns(u.angle - u.targetAngle);
   if (rem > 0.5 && r.dist === 0) rem = Math.abs(turnDiff(u.targetAngle, u.angle));
   // Worn vehicles are slower (down to half).
   const step = Math.min(rem, (u.speed * (500 + v.condition / 2)) / 1000);
@@ -594,12 +599,21 @@ export function moveVehicle(state: GameState, u: Unit, events: TickEvent[]): voi
   const harsh = !s.thermal && (temp < THERMAL_BAND_K[0] || temp > THERMAL_BAND_K[1]);
   v.condition = Math.max(0, v.condition - Math.floor(((harsh ? 3 : 1) * Math.round(km)) / 50));
   const before = sectorOf(u.angle, n);
-  u.angle = wrapTurns(u.angle + r.dir * step);
+  u.angle = wrapTurns(u.angle + dir * step);
   const now = sectorOf(u.angle, n);
   const st = state.states.find((x) => x.id === u.owner)!;
   if (now !== before && st.known && v.power > 0) {
     revealAround(state, st, body, now);
     if (s.sight > 0) for (const k of [-1, 1]) revealAround(state, st, body, (now + k * 2 + n) % n);
+  }
+  // F6.1-05: a fast vehicle (an aircraft crosses several sectors an hour) checks its way home at
+  // every sector boundary: when what is left only just reaches the nearest dock, it turns back now.
+  if (now !== before && v.task.kind !== 'refuel' && s.burn100 > 0) {
+    const home = docks(body, u.owner, v.look.cls, now)[0];
+    if (home && v.fuel < Math.ceil((fuelFor(body, s.burn100, home.dist + 1) * SAFETY_PERMILLE) / 1000)) {
+      divertToDock(state, u, events);
+      return;
+    }
   }
   if (step >= rem - 1e-12) {
     u.angle = u.targetAngle;
@@ -652,7 +666,8 @@ function divertToDock(state: GameState, u: Unit, events: TickEvent[]): boolean {
   if (!d) {
     // F6.1-05: an aircraft lands on the nearest land it still reaches (a safe parking place); over
     // open liquid with no land in reach it makes a forced landing. No free hovering, no task resume.
-    if (v.look.cls === 'air') {
+    // (Only when airborne: an aircraft standing at a dock or on the ground just waits, like any vehicle.)
+    if (v.look.cls === 'air' && u.status === 'moving') {
       const land = nearestLand(body, here, Math.floor((v.fuel * 100) / Math.max(1, s.burn100) / Math.max(1, arcKm(body))));
       delete v.resume;
       if (land === here) {
@@ -804,7 +819,9 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
     const chk = rangeCheck(state, u, target);
     if (!chk.ok) {
       if (t.kind === 'return') {
-        goTo(state, u, target);
+        // F6.1-05: an aircraft that cannot make it home picks a reachable dock or lands first.
+        if (v.look.cls === 'air') divertToDock(state, u, events);
+        else goTo(state, u, target);
         continue;
       }
       if (chk.reason?.startsWith('rota yok')) {

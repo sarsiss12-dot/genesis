@@ -3,8 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { Session } from '../src/sim/session';
 import { syncAllSites } from '../src/sim/sites';
-import { isOcean, sectorCenter } from '../src/sim/coords';
-import { classPass, designIssues, EMERGENCY_DAMAGE, route, spawnVehicle, template, VEHICLE_TECH } from '../src/sim/vehicles';
+import { isOcean, sectorCenter, sectorOf } from '../src/sim/coords';
+import { classPass, designIssues, EMERGENCY_DAMAGE, moveVehicle, route, spawnVehicle, template, VEHICLE_TECH } from '../src/sim/vehicles';
 import type { Blueprint, VehicleClass, VehicleStyle } from '../src/sim/types';
 import { DEFAULT_SPECIES } from '../src/sim/species';
 import { testConfig } from './helpers';
@@ -59,6 +59,24 @@ describe('F6.1-05 propulsion, parking and forced landing', () => {
     expect(u.vehicle!.task.kind).toBe('idle');
     expect(u.vehicle!.resume).toBeUndefined();
     expect(u.vehicle!.condition).toBeLessThanOrEqual(1000 - EMERGENCY_DAMAGE);
+  });
+
+  it('a vehicle entering its target sector from the far side stops at the centre (no border oscillation)', () => {
+    const x = world();
+    const n = x.body.sectors.length;
+    const u = spawnVehicle(x.s.state, x.st.id, x.body, bpOf('air', 'mechanical'), 0);
+    u.angle = sectorCenter(0, n);
+    u.vehicle!.fuel = 3000;
+    u.targetAngle = sectorCenter(n - 3, n); // across the 0/360 seam, entered from the + side
+    u.status = 'moving';
+    let ticks = 0;
+    while (u.status === 'moving' && ticks < 200) {
+      moveVehicle(x.s.state, u, []);
+      ticks++;
+    }
+    expect(u.status).toBe('idle');
+    expect(sectorOf(u.angle, n)).toBe(n - 3);
+    expect(ticks).toBeLessThan(60);
   });
 
   it('submarines and ships stay in liquid sectors, land vehicles on land; air passes both', () => {
