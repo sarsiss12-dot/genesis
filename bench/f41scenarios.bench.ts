@@ -114,7 +114,7 @@ function runCase(d: SpeciesDesign, popN: number, days: number, ai: boolean, seed
     // F5.0-01 (KI-0039): gross ledger; firstProductionH above only means the net product stock rose.
     gross: (() => {
       const g = st.life!.colonies[0]!.gross;
-      return g ? { mined: g.mined, made: g.made, firstMinedH: g.firstMined < 0 ? null : Math.ceil((g.firstMined - t0tick) / 60), firstMadeH: g.firstMade < 0 ? null : Math.ceil((g.firstMade - t0tick) / 60) } : null;
+      return g ? { mined: g.mined, made: g.made, firstMinedH: g.firstMined < 0 ? null : Math.ceil((g.firstMined - t0tick) / 60), firstMadeH: g.firstMade < 0 ? null : Math.ceil((g.firstMade - t0tick) / 60), refined: g.refined ?? 0, firstRefinedH: g.firstRefined === undefined ? null : Math.ceil((g.firstRefined - t0tick) / 60) } : null;
     })(),
     liquid: { physical: led.physical, cap: led.cap, life: led.reservedLife, fuel: led.reservedFuel, tanks: led.tanks, profile: led.profile },
     ranches: b1.ranch ?? 0,

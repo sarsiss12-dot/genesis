@@ -1,0 +1,104 @@
+{
+  "M7": [
+    {
+      "species": "silisyum-metan sucul otçul",
+      "popStart": 3000,
+      "mode": "ai",
+      "vehicles": {
+        "style": "biological",
+        "designs": 1,
+        "count": 0,
+        "km": 0,
+        "techH": 648
+      },
+      "research": {
+        "researched": 9
+      },
+      "gross": {
+        "mined": 6263,
+        "made": 846,
+        "firstMinedH": 1,
+        "firstMadeH": 2,
+        "refined": 746,
+        "firstRefinedH": 62
+      },
+      "foodNet": 8,
+      "ms": 1011
+    },
+    {
+      "species": "silisyum-metan sucul otçul",
+      "popStart": 50000,
+      "mode": "ai",
+      "vehicles": {
+        "style": "biological",
+        "designs": 1,
+        "count": 2,
+        "km": 5280,
+        "techH": 181
+      },
+      "research": {
+        "researched": 27
+      },
+      "gross": {
+        "mined": 6798,
+        "made": 956,
+        "firstMinedH": 1,
+        "firstMadeH": 1,
+        "refined": 856,
+        "firstRefinedH": 59
+      },
+      "foodNet": 735,
+      "ms": 1106
+    },
+    {
+      "species": "bor-amonyak amfibik etçil",
+      "popStart": 3000,
+      "mode": "ai",
+      "vehicles": {
+        "style": "biological",
+        "designs": 1,
+        "count": 0,
+        "km": 0,
+        "techH": 708
+      },
+      "research": {
+        "researched": 9
+      },
+      "gross": {
+        "mined": 6054,
+        "made": 804,
+        "firstMinedH": 1,
+        "firstMadeH": 2,
+        "refined": 704,
+        "firstRefinedH": 69
+      },
+      "foodNet": 15,
+      "ms": 492
+    },
+    {
+      "species": "bor-amonyak amfibik etçil",
+      "popStart": 50000,
+      "mode": "ai",
+      "vehicles": {
+        "style": "biological",
+        "designs": 1,
+        "count": 2,
+        "km": 0,
+        "techH": 199
+      },
+      "research": {
+        "researched": 25
+      },
+      "gross": {
+        "mined": 6390,
+        "made": 948,
+        "firstMinedH": 1,
+        "firstMadeH": 1,
+        "refined": 848,
+        "firstRefinedH": 61
+      },
+      "foodNet": 1764,
+      "ms": 481
+    }
+  ]
+}

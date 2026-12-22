@@ -321,7 +321,7 @@ export interface Colony {
   /** Tick the last energy warning cleared (quiet period for a returning shortage). */
   powerAlertOff?: number;
   /** F5.0-01: gross production (t extracted / made by recipes) and first-event ticks (-1: not yet). */
-  gross?: { mined: number; made: number; firstMined: number; firstMade: number };
+  gross?: { mined: number; made: number; firstMined: number; firstMade: number; refined?: number; firstRefined?: number };
   /** F4.1-03: fuel share (t) reserved from the solvent's physical stock (fuel-capable solvents only). */
   fuelReserve?: number;
 }

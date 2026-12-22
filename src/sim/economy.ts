@@ -141,6 +141,8 @@ export const RECIPES: readonly Recipe[] = [
 export const FACILITY_RATE: Record<'refinery' | 'workshop', number> = { refinery: 4, workshop: 2 };
 
 /** Species-world building costs (tonnes) and work (worker-hours). */
+/** F6.1-03: steel/wire a workshop leaves while the colony has no refinery (a pylon + a generator + spare). */
+export const WORKSHOP_KEEP: Partial<Record<Material, number>> = { steel: 60, wire: 30 };
 export const BUILD_COST_V2: Record<BuildingType, MaterialMap> = {
   farm: { silicate: 50 },
   housing: { silicate: 80 },
@@ -825,6 +827,10 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
     }
   }
   const facilities: FacilityPlan[] = [];
+  // F6.1-03 (KI-0046): while the colony has no refinery its steel and wire cannot be replaced: the
+  // workshop leaves a construction reserve (a pylon, a generator, the first refinery's grid).
+  const refineryHere = body.sectors.some((x) => x.owner === st.id && count(x, 'refinery') > 0);
+  const keep = (fac: string, m: Material) => (fac === 'workshop' && !refineryHere ? (WORKSHOP_KEEP[m] ?? 0) : 0);
   for (const fac of ['refinery', 'workshop'] as const) {
     let k = 0;
     let powerSum = 0;
@@ -861,7 +867,7 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
         const t = targetOf(col, r.out);
         const g = t > 0 ? Math.floor(((t - (stock[r.out] ?? 0)) * 1000) / t) : 0;
         if (g <= 0) continue;
-        const alt = r.inputs.findIndex((inp) => (Object.entries(inp) as [Material, number][]).every(([m, v]) => (stock[m] ?? 0) - v >= ((RESOURCES as readonly string[]).includes(m) ? INPUT_FLOOR : 0)));
+        const alt = r.inputs.findIndex((inp) => (Object.entries(inp) as [Material, number][]).every(([m, v]) => (stock[m] ?? 0) - v >= ((RESOURCES as readonly string[]).includes(m) ? INPUT_FLOOR : keep(fac, m))));
         if (alt < 0) {
           why.push(`${MATERIAL_LABEL[r.out]}: girdi yok (${r.inputs.map((inp) => Object.keys(inp).map((m) => MATERIAL_LABEL[m as Material]).join('+')).join(' veya ')})`);
           continue;
@@ -938,6 +944,13 @@ function applyPlan(state: GameState, st: PoliticalState, col: Colony, f: ColonyF
       for (const [m, v] of Object.entries(r.inputs[b.alt]!) as [Material, number][]) addMat(col.stock, m, -v * b.n);
       addMat(col.stock, r.out, r.amount * b.n);
       grossAdd(col, 'made', r.amount * b.n, state.tick);
+      // F6.1-03 (KI-0046): refinery output on its own: a workshop turning start steel into
+      // components is production, but not the first refined product of the colony.
+      if (fp.facility === 'refinery') {
+        const g = col.gross!;
+        g.refined = (g.refined ?? 0) + r.amount * b.n;
+        g.firstRefined ??= state.tick;
+      }
     }
   }
   for (const fac of Object.keys(col.craft)) if (!col.craft[fac]) delete col.craft[fac];
@@ -1383,7 +1396,9 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
   }
   // F5.0-01 (KI-0039): the first refinery comes before more housing (housing used the start steel/wire
   // a refinery or pylon needs, and a large colony then never refined).
-  const firstRefinery = !hungry && allow('industry') && built('refinery') === 0 && !queued('refinery') && f.workforce - f.coreCap - f.upkeep - Math.ceil(f.demand.service / 2) - f.demand.mining - f.demand.industry - f.demand.science >= 100;
+  // F6.1-03 (KI-0046): only the life-safety minimum binds the first refinery: the base of every chain
+  // takes its crew from optional industry (a workshop without steel idles anyway), not the reverse.
+  const firstRefinery = !hungry && allow('industry') && built('refinery') === 0 && !queued('refinery') && f.workforce - f.coreCap - f.upkeep - Math.ceil(f.demand.service / 2) >= ORDER_CREW;
   if (firstRefinery) add('refinery', 'rafineri yok: çelik/tel üretilemiyor', (s) => (est.grid.sectorComp.has(s.index) || est.grid.components.some((c) => c.nodes.some((x) => ring(x, s.index, body.sectors.length) <= SERVE_REACH)) ? 2 : est.grid.components.length ? 0 : 1));
   if (!hungry && allow('housing') && f.population * 100 >= f.housing * 92 && !queued('housing')) add('housing', 'konut doluluğu ≥ %92', (s) => 1 + s.population);
   if (!hungry && allow('energy') && (powerShort || !anyGrid) && !queued('solar') && !queued('geothermal')) {
@@ -1418,8 +1433,11 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
   // F5.0-09: science buildings follow the research priority (real staff, power and materials; no bonus).
   if (!hungry && staffable && (kinds === 'ai' || allow('industry')) && built('refinery') > 0 && !LAB_TYPES.some((b) => queued(b)) && st.research) {
     const order = LAB_ORDER[st.research.focus];
-    const goal = (k: number) => (k === 0 ? 1 + Math.floor(f.population / 150_000) : 1);
-    const lab = order.find((b, k) => !buildingLock(st, b) && built(b) < goal(k) && (k === 0 || built(order[0]!) >= 1 || !!buildingLock(st, order[0]!)));
+    // F6.1-03: one laboratory per open pool first (focus pool first), then the extra focus labs of a
+    // large colony: a 500k space focus no longer starves the biological and technical pools.
+    const open = order.filter((b) => !buildingLock(st, b));
+    const focusGoal = 1 + Math.floor(f.population / 150_000);
+    const lab = open.find((b) => built(b) < 1) ?? (open[0] === order[0] && built(order[0]!) < focusGoal ? order[0] : undefined);
     if (lab) add(lab, `araştırma önceliği: ${lab === 'biolab' ? 'Biyolojik' : lab === 'techlab' ? 'Teknik' : 'Uzaysal'} bilim`, served);
   }
   // F4.1-03 auto target: keep three days of the solvent in reach (cisterns hold two).
@@ -1453,6 +1471,13 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
         }
       }
       if (pick >= 0 && !room.some((r) => nodes.some((x) => ring(x, r, n) <= SERVE_REACH))) return { building: 'pylon', sector: pick, layer: 'surface', reason: `${w.why}; şebeke boş alanlı sektöre doğru uzatılıyor` };
+      // F6.1-03: no pylon can reach (full or uninhabitable sectors between): a generator on the free
+      // site itself starts a local grid there (a real order with its own cost, work and output).
+      if (pick < 0 && room.length && !queued('solar') && !queued('geothermal')) {
+        for (const r of room)
+          for (const g of ['solar', 'geothermal'] as const)
+            if (!buildingLock(st, g) && buildPreview(state, st.id, body.id, r, g).ok) return { building: g, sector: r, layer: 'surface', reason: `${w.why}; boş alana şebeke ulaşmıyor, yerel üretici kuruluyor` };
+      }
     }
   }
   if (!want.length) return { none: 'ihtiyaç yok (hedefler karşılanıyor)' };

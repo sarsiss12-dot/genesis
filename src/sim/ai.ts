@@ -24,10 +24,10 @@ import { wildFloraCap } from './ecology';
 import { findBody } from './orbit';
 import { isAssayed, suggestBuild } from './economy';
 import { canCrossBuild, closePrereqs, RESEARCH_PARALLEL, suggestResearch } from './research';
-import { isOcean } from './coords';
+import { isOcean, sectorOf } from './coords';
 import { hasTech } from './researchState';
 import { moves } from './species';
-import { bodyBlock, designIssues, designs, exploreTarget, facilities, facilityOf, produceBlock, usableTemplate, VEHICLE_QUEUE_MAX, VEHICLE_TECH } from './vehicles';
+import { bodyBlock, designIssues, designs, exploreTarget, facilities, facilityOf, latest, produceBlock, spawnSector, usableTemplate, vehicleStats, VEHICLE_QUEUE_MAX, VEHICLE_TECH } from './vehicles';
 import type { Command } from './commands';
 import type { GameState, Id, PoliticalState, VehicleClass } from './types';
 
@@ -147,7 +147,8 @@ export function aiCommands(state: GameState): Envelope[] {
         }
       }
       // F6.0: after the first week, local vehicles (their chain) once the colony feeds itself.
-      if (state.tick >= 7 * 1440 && !need.size && !hasTech(st, VEHICLE_TECH)) for (const id of closePrereqs(new Set([VEHICLE_TECH]))) need.add(id);
+      // F6.1-03: with geology, so the first scouts carry a sample probe (deposit analysis after the map is known).
+      if (state.tick >= 7 * 1440 && !need.size && (!hasTech(st, VEHICLE_TECH) || !hasTech(st, 'B_GEOLOGY'))) for (const id of closePrereqs(new Set([VEHICLE_TECH, 'B_GEOLOGY']))) if (!hasTech(st, id)) need.add(id);
       const sim = structuredClone(rs);
       for (let k = rs.projects.length; k < RESEARCH_PARALLEL && mine.length < AI_BUDGET; k++) {
         const t = suggestResearch(sim, sim.focus, rate, need);
@@ -187,9 +188,14 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[]):
     return true;
   };
   const home = st.life!.colonies[0] ? findBody(state, st.life!.colonies[0].bodyId) : undefined;
-  const bp = designs(book).find((b) => b.role === 'scout' && (!home || !bodyBlock(home, b.cls)));
+  // F6.1-03: a class whose facility already stands comes first (an amphibious colony with a
+  // coastal biolab builds a sea scout there instead of waiting for a land biolab forever).
+  const ready = (cls: VehicleClass) => !!home && facilities(home, st.id, book.style, cls).length > 0;
+  const scouts = designs(book).filter((b) => b.role === 'scout' && (!home || !bodyBlock(home, b.cls)));
+  const readyCls = aiClasses(state, st).find((c) => ready(c) && (!home || !bodyBlock(home, c)) && !designIssues(state, st, c, book.style, usableTemplate(state, st, c, 'scout', book.style)).length);
+  const bp = scouts.find((b) => ready(b.cls)) ?? (readyCls ? undefined : scouts[0]);
   if (!bp) {
-    for (const cls of aiClasses(state, st)) {
+    for (const cls of readyCls ? [readyCls] : aiClasses(state, st)) {
       if (home && bodyBlock(home, cls)) continue;
       const parts = usableTemplate(state, st, cls, 'scout', book.style);
       if (designIssues(state, st, cls, book.style, parts).length) continue;
@@ -198,13 +204,21 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[]):
     }
     return;
   }
+  // F6.1-03: once the sample probe is known, the scout design gets it (a new revision through the
+  // player's design command); scouts then retrofit at their facility and survey deposits.
+  const tpl = usableTemplate(state, st, bp.cls, 'scout', book.style);
+  if (!vehicleStats(bp.parts).sampler && vehicleStats(tpl).sampler && !designIssues(state, st, bp.cls, book.style, tpl).length) {
+    issue({ type: 'vehicle', op: 'design', bp: bp.id, name: bp.name, cls: bp.cls, role: 'scout', parts: tpl });
+    return;
+  }
   for (const col of st.life!.colonies) {
     const body = findBody(state, col.bodyId)!;
     const fac = facilityOf(book.style);
     if (!facilities(body, st.id, book.style, bp.cls).length) {
       if (col.orders.some((o) => o.building === fac)) continue;
       for (const sec of body.sectors) {
-        if (sec.owner !== st.id) continue;
+        // F6.1-03: only where the facility can launch this class (a land biolab on land, a sea one at the coast).
+        if (sec.owner !== st.id || spawnSector(body, bp.cls, sec.index) === null) continue;
         if (issue({ type: 'build', bodyId: body.id, sector: sec.index, building: fac })) break;
       }
       continue;
@@ -216,6 +230,18 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[]):
     if (u.kind !== 'vehicle' || u.owner !== st.id || !u.vehicle || u.vehicle.retrofit || u.status !== 'idle' || u.vehicle.task.kind !== 'idle' || !st.known) continue;
     // A vehicle parked for lack of fuel waits for its stock (the dock refuels it first).
     if (u.vehicle.warn) continue;
+    const lastRev = latest(book, u.vehicle.bp)?.rev ?? u.vehicle.rev;
+    // F6.1-03: an outdated scout (no probe) retrofits at its facility, or goes back to it first.
+    if (lastRev !== u.vehicle.rev) {
+      if (issue({ type: 'vehicle', op: 'retrofit', unitId: u.id })) continue;
+      const body = findBody(state, u.bodyId)!;
+      const cls = u.vehicle.look.cls;
+      const here = sectorOf(u.angle, body.sectors.length);
+      const spots = facilities(body, st.id, book.style, cls).map((f) => spawnSector(body, cls, f)).filter((x): x is number => x !== null);
+      // Not at a facility yet: drive there (once it is there, a failed retrofit just waits for materials).
+      if (spots.length && !spots.includes(here)) issue({ type: 'vehicle', op: 'order', unitIds: [u.id], task: 'move', sector: spots[0]! });
+      continue;
+    }
     if (exploreTarget(state, u, true).sector !== null && !issue({ type: 'vehicle', op: 'order', unitIds: [u.id], task: 'explore', survey: true })) break;
   }
 }

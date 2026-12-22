@@ -579,6 +579,11 @@ export function moveVehicle(state: GameState, u: Unit, events: TickEvent[]): voi
     u.status = 'stalled';
     u.stallReason = 'yakıt bitti';
     v.task = { kind: 'idle' };
+    // F6.1-05: an aircraft cannot hang in the air: it comes down where it is (forced landing).
+    if (v.look.cls === 'air') {
+      emergencyLanding(body, u, events);
+      return;
+    }
     warn(u, `yakıt bitti: ${CARRIER_LABEL[s.carrier ?? 'fuel']} yok, araç mahsur (ikmal aracı veya yakıt gerekli)`, events);
     return;
   }
@@ -615,6 +620,27 @@ function goTo(state: GameState, u: Unit, sector: number): string | null {
   u.stallReason = null;
   return null;
 }
+/** F6.1-05: nearest land sector (ring distance within maxSectors), or null. */
+function nearestLand(body: Body, here: number, maxSectors: number): number | null {
+  const n = body.sectors.length;
+  for (let k = 0; k <= Math.min(maxSectors, n >> 1); k++)
+    for (const i of k === 0 ? [here] : [(here + k) % n, (here - k + n) % n]) if (!isOcean(body, body.sectors[i]!)) return i;
+  return null;
+}
+/** F6.1-05: forced landing of an aircraft out of fuel: down where it is, damaged, its task dropped. */
+function emergencyLanding(body: Body, u: Unit, events: TickEvent[]): void {
+  const v = u.vehicle!;
+  const sea = isOcean(body, body.sectors[sectorOf(u.angle, body.sectors.length)]!);
+  u.status = 'stalled';
+  u.stallReason = sea ? 'acil iniş (sıvı yüzeye)' : 'acil iniş';
+  u.targetAngle = null;
+  v.task = { kind: 'idle' };
+  delete v.resume;
+  v.condition = Math.max(0, v.condition - (sea ? EMERGENCY_DAMAGE * 2 : EMERGENCY_DAMAGE));
+  warn(u, `acil iniş: yakıt bitti${sea ? ', sıvı yüzeye indi (kurtarma gerekir)' : ''}; araç hasarlı, görev iptal`, events);
+}
+/** F6.1-05: condition (permille) lost in a forced landing (double on a liquid surface). */
+export const EMERGENCY_DAMAGE = 250;
 /** Send a vehicle to refuel at the nearest reachable dock, remembering its task. */
 function divertToDock(state: GameState, u: Unit, events: TickEvent[]): boolean {
   const body = findBody(state, u.bodyId)!;
@@ -624,6 +650,27 @@ function divertToDock(state: GameState, u: Unit, events: TickEvent[]): boolean {
   const s = vehicleStats(v.look.parts);
   const d = docks(body, u.owner, v.look.cls, here).find((x) => fuelFor(body, s.burn100, x.dist) <= v.fuel);
   if (!d) {
+    // F6.1-05: an aircraft lands on the nearest land it still reaches (a safe parking place); over
+    // open liquid with no land in reach it makes a forced landing. No free hovering, no task resume.
+    if (v.look.cls === 'air') {
+      const land = nearestLand(body, here, Math.floor((v.fuel * 100) / Math.max(1, s.burn100) / Math.max(1, arcKm(body))));
+      delete v.resume;
+      if (land === here) {
+        u.status = 'idle';
+        u.targetAngle = null;
+        v.task = { kind: 'idle' };
+        warn(u, 'yakıt yetersiz ve ulaşılabilir ikmal yok: uçak bulunduğu karaya indi, parkta bekliyor', events);
+        return false;
+      }
+      if (land !== null) {
+        v.task = { kind: 'move', sector: land };
+        goTo(state, u, land);
+        warn(u, `yakıt yetersiz ve ulaşılabilir ikmal yok: uçak en yakın kara sektörüne (${land}) iniyor`, events);
+        return false;
+      }
+      emergencyLanding(body, u, events);
+      return false;
+    }
     // Safe park: stop where it is (parked vehicles burn nothing); warn the owner.
     u.status = 'idle';
     u.targetAngle = null;
@@ -651,18 +698,24 @@ export function exploreTarget(state: GameState, u: Unit, survey?: boolean): { se
   const s = vehicleStats(v.look.parts);
   const wantSurvey = (survey ?? (v.task.kind === 'explore' && v.task.survey)) && s.sampler;
   let best: { sector: number; dist: number } | null = null;
+  let outOfRange = false;
   for (const dir of [1, -1]) {
     for (let k = 1; k < n; k++) {
       const i = (here + dir * k + n * n) % n;
       if (!pass(i)) break;
       const todo = !isKnown(st, body.id, i) || (wantSurvey && st.assayed && !isAssayed(st, body.id, i));
-      if (todo) {
+      if (!todo) continue;
+      // F6.1-03: only a target a full tank reaches and comes back from (a dock near it); a farther
+      // one would loop refuel → explore → refuel at the dock forever.
+      const back = docks(body, u.owner, v.look.cls, i)[0];
+      if (back && Math.ceil((fuelFor(body, s.burn100, k + back.dist) * SAFETY_PERMILLE) / 1000) <= s.fuelCap) {
         if (!best || k < best.dist) best = { sector: i, dist: k };
         break;
       }
+      outOfRange = true;
     }
   }
-  if (!best) return { sector: null, reason: 'erişilebilir keşfedilmemiş alan kalmadı' };
+  if (!best) return { sector: null, reason: outOfRange ? 'menzil içinde keşfedilecek alan kalmadı (daha uzun menzilli tasarım veya ileri depo gerekir)' : 'erişilebilir keşfedilmemiş alan kalmadı' };
   return { sector: best.sector, reason: '' };
 }
 

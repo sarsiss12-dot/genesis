@@ -272,7 +272,7 @@ function validateEconomy(c: Record<string, unknown>, w: string, b: { sectors: un
   if (c.powerAlertOff !== undefined && (!Number.isSafeInteger(c.powerAlertOff) || (c.powerAlertOff as number) < 0)) e.push(`${w}: bad power alert time`);
   if (c.gross !== undefined) {
     const g = c.gross as Record<string, unknown>;
-    if (!isObjV(g) || !['mined', 'made'].every((k) => isIntV(g[k])) || !['firstMined', 'firstMade'].every((k) => Number.isSafeInteger(g[k]) && (g[k] as number) >= -1)) e.push(`${w}: bad gross ledger`);
+    if (!isObjV(g) || !['mined', 'made'].every((k) => isIntV(g[k])) || !['firstMined', 'firstMade'].every((k) => Number.isSafeInteger(g[k]) && (g[k] as number) >= -1) || (g.refined !== undefined && !isIntV(g.refined)) || (g.firstRefined !== undefined && !(Number.isSafeInteger(g.firstRefined) && (g.firstRefined as number) >= 0))) e.push(`${w}: bad gross ledger`);
   }
   if (c.fuelReserve !== undefined && (!isIntV(c.fuelReserve) || (c.fuelReserve as number) > 1_000_000_000)) e.push(`${w}: bad fuel reserve`);
 }

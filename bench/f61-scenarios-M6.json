@@ -1,0 +1,1470 @@
+{
+  "M6": [
+    {
+      "species": "karbon-su kara hepçil",
+      "popStart": 3000,
+      "mode": "noLabs",
+      "research": {
+        "focus": "space",
+        "done": 11,
+        "granted": 4,
+        "researched": 7,
+        "start": 7,
+        "produced": {
+          "bio": 334,
+          "tech": 334,
+          "space": 334
+        },
+        "projects": [
+          "C_CELESTIAL",
+          "C_INSTRUMENTS",
+          "A_BIOMASS"
+        ],
+        "learned": [
+          "C_OBSERVATION",
+          "A_HUSBANDRY",
+          "C_VEHICLES",
+          "C_SONAR",
+          "C_OPTICS",
+          "A_SOLVENT",
+          "B_GEOLOGY"
+        ],
+        "learnedAt": {
+          "C_OBSERVATION": 30,
+          "A_HUSBANDRY": 80,
+          "C_VEHICLES": 90,
+          "C_SONAR": 130,
+          "C_OPTICS": 290,
+          "A_SOLVENT": 290,
+          "B_GEOLOGY": 291
+        },
+        "observationH": 30,
+        "firstObservatoryH": null
+      },
+      "labs": {
+        "biolab": 0,
+        "techlab": 0,
+        "observatory": 0
+      },
+      "vehicles": {
+        "style": "mechanical",
+        "designs": 0,
+        "count": 0,
+        "km": 0,
+        "techH": 90
+      },
+      "pop": [
+        3000,
+        3245
+      ],
+      "foodNet": 13,
+      "gross": {
+        "mined": 2800,
+        "made": 30,
+        "firstMinedH": 1,
+        "firstMadeH": 1,
+        "refined": 0,
+        "firstRefinedH": null
+      },
+      "ms": 964
+    },
+    {
+      "species": "karbon-su kara hepçil",
+      "popStart": 3000,
+      "mode": "ai",
+      "research": {
+        "focus": "space",
+        "done": 14,
+        "granted": 4,
+        "researched": 10,
+        "start": 10,
+        "produced": {
+          "bio": 340,
+          "tech": 352,
+          "space": 340
+        },
+        "projects": [
+          "C_INSTRUMENTS"
+        ],
+        "learned": [
+          "C_OBSERVATION",
+          "B_SUBSEA_BUILD",
+          "A_HUSBANDRY",
+          "C_SONAR",
+          "C_VEHICLES",
+          "C_OPTICS",
+          "B_GEOLOGY",
+          "A_AQUA_LIFE",
+          "C_CELESTIAL",
+          "A_SOLVENT"
+        ],
+        "learnedAt": {
+          "C_OBSERVATION": 30,
+          "B_SUBSEA_BUILD": 48,
+          "A_HUSBANDRY": 80,
+          "C_SONAR": 140,
+          "C_VEHICLES": 196,
+          "C_OPTICS": 356,
+          "B_GEOLOGY": 474,
+          "A_AQUA_LIFE": 480,
+          "C_CELESTIAL": 720,
+          "A_SOLVENT": 720
+        },
+        "observationH": 30,
+        "firstObservatoryH": null
+      },
+      "labs": {
+        "biolab": 0,
+        "techlab": 0,
+        "observatory": 0
+      },
+      "vehicles": {
+        "style": "mechanical",
+        "designs": 2,
+        "count": 2,
+        "km": 0,
+        "techH": 196
+      },
+      "pop": [
+        3000,
+        3241
+      ],
+      "foodNet": 12,
+      "gross": {
+        "mined": 5834,
+        "made": 944,
+        "firstMinedH": 1,
+        "firstMadeH": 1,
+        "refined": 828,
+        "firstRefinedH": 65
+      },
+      "ms": 627
+    },
+    {
+      "species": "karbon-su kara hepçil",
+      "popStart": 50000,
+      "mode": "noLabs",
+      "research": {
+        "focus": "space",
+        "done": 11,
+        "granted": 4,
+        "researched": 7,
+        "start": 7,
+        "produced": {
+          "bio": 334,
+          "tech": 334,
+          "space": 334
+        },
+        "projects": [
+          "C_CELESTIAL",
+          "C_INSTRUMENTS",
+          "A_BIOMASS"
+        ],
+        "learned": [
+          "C_OBSERVATION",
+          "A_HUSBANDRY",
+          "C_VEHICLES",
+          "C_SONAR",
+          "C_OPTICS",
+          "A_SOLVENT",
+          "B_GEOLOGY"
+        ],
+        "learnedAt": {
+          "C_OBSERVATION": 30,
+          "A_HUSBANDRY": 80,
+          "C_VEHICLES": 90,
+          "C_SONAR": 130,
+          "C_OPTICS": 290,
+          "A_SOLVENT": 290,
+          "B_GEOLOGY": 291
+        },
+        "observationH": 30,
+        "firstObservatoryH": null
+      },
+      "labs": {
+        "biolab": 0,
+        "techlab": 0,
+        "observatory": 0
+      },
+      "vehicles": {
+        "style": "mechanical",
+        "designs": 0,
+        "count": 0,
+        "km": 0,
+        "techH": 90
+      },
+      "pop": [
+        50000,
+        55194
+      ],
+      "foodNet": 865,
+      "gross": {
+        "mined": 2800,
+        "made": 30,
+        "firstMinedH": 1,
+        "firstMadeH": 1,
+        "refined": 0,
+        "firstRefinedH": null
+      },
+      "ms": 763
+    },
+    {
+      "species": "karbon-su kara hepçil",
+      "popStart": 50000,
+      "mode": "ai",
+      "research": {
+        "focus": "space",
+        "done": 32,
+        "granted": 4,
+        "researched": 28,
+        "start": 28,
+        "produced": {
+          "bio": 4967,
+          "tech": 4881,
+          "space": 5378
+        },
+        "projects": [],
+        "learned": [
+          "C_OBSERVATION",
+          "B_SUBSEA_BUILD",
+          "A_HUSBANDRY",
+          "C_SONAR",
+          "C_VEHICLES",
+          "C_CELESTIAL",
+          "C_OPTICS",
+          "B_GEOLOGY",
+          "A_AQUA_LIFE",
+          "C_INSTRUMENTS",
+          "B_EXTRACTION",
+          "C_ASTRONOMY",
+          "A_SOLVENT",
+          "B_GEOTHERMAL",
+          "B_STORAGE",
+          "A_BIOMASS",
+          "B_LOGISTICS",
+          "A_EXOBIO",
+          "B_PHOTOVOLTAIC",
+          "B_REFINING",
+          "B_GEO_SURVEY",
+          "B_UNDERGROUND",
+          "B_ALLOYS",
+          "B_MATERIALS",
+          "B_DEEP_SURVEY",
+          "B_RARE",
+          "C_FLIGHT",
+          "B_PROPELLANT"
+        ],
+        "learnedAt": {
+          "C_OBSERVATION": 30,
+          "B_SUBSEA_BUILD": 48,
+          "A_HUSBANDRY": 80,
+          "C_SONAR": 140,
+          "C_VEHICLES": 142,
+          "C_CELESTIAL": 145,
+          "C_OPTICS": 149,
+          "B_GEOLOGY": 163,
+          "A_AQUA_LIFE": 194,
+          "C_INSTRUMENTS": 209,
+          "B_EXTRACTION": 211,
+          "C_ASTRONOMY": 212,
+          "A_SOLVENT": 216,
+          "B_GEOTHERMAL": 238,
+          "B_STORAGE": 247,
+          "A_BIOMASS": 257,
+          "B_LOGISTICS": 285,
+          "A_EXOBIO": 293,
+          "B_PHOTOVOLTAIC": 297,
+          "B_REFINING": 318,
+          "B_GEO_SURVEY": 349,
+          "B_UNDERGROUND": 359,
+          "B_ALLOYS": 375,
+          "B_MATERIALS": 428,
+          "B_DEEP_SURVEY": 430,
+          "B_RARE": 462,
+          "C_FLIGHT": 473,
+          "B_PROPELLANT": 489
+        },
+        "observationH": 30,
+        "firstObservatoryH": 97
+      },
+      "labs": {
+        "biolab": 1,
+        "techlab": 1,
+        "observatory": 1
+      },
+      "vehicles": {
+        "style": "mechanical",
+        "designs": 2,
+        "count": 2,
+        "km": 0,
+        "techH": 142
+      },
+      "pop": [
+        50000,
+        55194
+      ],
+      "foodNet": 1126,
+      "gross": {
+        "mined": 6493,
+        "made": 1210,
+        "firstMinedH": 1,
+        "firstMadeH": 1,
+        "refined": 1094,
+        "firstRefinedH": 59
+      },
+      "ms": 540
+    },
+    {
+      "species": "karbon-su kara hepçil",
+      "popStart": 500000,
+      "mode": "noLabs",
+      "research": {
+        "focus": "space",
+        "done": 11,
+        "granted": 4,
+        "researched": 7,
+        "start": 7,
+        "produced": {
+          "bio": 334,
+          "tech": 334,
+          "space": 334
+        },
+        "projects": [
+          "C_CELESTIAL",
+          "C_INSTRUMENTS",
+          "A_BIOMASS"
+        ],
+        "learned": [
+          "C_OBSERVATION",
+          "A_HUSBANDRY",
+          "C_VEHICLES",
+          "C_SONAR",
+          "C_OPTICS",
+          "A_SOLVENT",
+          "B_GEOLOGY"
+        ],
+        "learnedAt": {
+          "C_OBSERVATION": 30,
+          "A_HUSBANDRY": 80,
+          "C_VEHICLES": 90,
+          "C_SONAR": 130,
+          "C_OPTICS": 290,
+          "A_SOLVENT": 290,
+          "B_GEOLOGY": 291
+        },
+        "observationH": 30,
+        "firstObservatoryH": null
+      },
+      "labs": {
+        "biolab": 0,
+        "techlab": 0,
+        "observatory": 0
+      },
+      "vehicles": {
+        "style": "mechanical",
+        "designs": 0,
+        "count": 0,
+        "km": 0,
+        "techH": 90
+      },
+      "pop": [
+        500000,
+        551943
+      ],
+      "foodNet": 1870,
+      "gross": {
+        "mined": 2800,
+        "made": 30,
+        "firstMinedH": 1,
+        "firstMadeH": 1,
+        "refined": 0,
+        "firstRefinedH": null
+      },
+      "ms": 489
+    },
+    {
+      "species": "karbon-su kara hepçil",
+      "popStart": 500000,
+      "mode": "ai",
+      "research": {
+        "focus": "space",
+        "done": 32,
+        "granted": 4,
+        "researched": 28,
+        "start": 28,
+        "produced": {
+          "bio": 4086,
+          "tech": 3935,
+          "space": 16717
+        },
+        "projects": [],
+        "learned": [
+          "C_OBSERVATION",
+          "B_SUBSEA_BUILD",
+          "A_HUSBANDRY",
+          "C_SONAR",
+          "C_VEHICLES",
+          "C_OPTICS",
+          "C_CELESTIAL",
+          "B_GEOLOGY",
+          "A_AQUA_LIFE",
+          "C_INSTRUMENTS",
+          "C_ASTRONOMY",
+          "B_GEOTHERMAL",
+          "A_SOLVENT",
+          "B_STORAGE",
+          "B_LOGISTICS",
+          "A_BIOMASS",
+          "B_EXTRACTION",
+          "A_EXOBIO",
+          "B_PHOTOVOLTAIC",
+          "B_REFINING",
+          "B_GEO_SURVEY",
+          "B_UNDERGROUND",
+          "B_ALLOYS",
+          "B_MATERIALS",
+          "B_DEEP_SURVEY",
+          "B_RARE",
+          "C_FLIGHT",
+          "B_PROPELLANT"
+        ],
+        "learnedAt": {
+          "C_OBSERVATION": 30,
+          "B_SUBSEA_BUILD": 48,
+          "A_HUSBANDRY": 80,
+          "C_SONAR": 140,
+          "C_VEHICLES": 186,
+          "C_OPTICS": 189,
+          "C_CELESTIAL": 189,
+          "B_GEOLOGY": 212,
+          "A_AQUA_LIFE": 237,
+          "C_INSTRUMENTS": 240,
+          "C_ASTRONOMY": 256,
+          "B_GEOTHERMAL": 257,
+          "A_SOLVENT": 262,
+          "B_STORAGE": 311,
+          "B_LOGISTICS": 312,
+          "A_BIOMASS": 354,
+          "B_EXTRACTION": 355,
+          "A_EXOBIO": 376,
+          "B_PHOTOVOLTAIC": 381,
+          "B_REFINING": 418,
+          "B_GEO_SURVEY": 436,
+          "B_UNDERGROUND": 457,
+          "B_ALLOYS": 475,
+          "B_MATERIALS": 514,
+          "B_DEEP_SURVEY": 526,
+          "B_RARE": 562,
+          "C_FLIGHT": 563,
+          "B_PROPELLANT": 582
+        },
+        "observationH": 30,
+        "firstObservatoryH": 141
+      },
+      "labs": {
+        "biolab": 1,
+        "techlab": 1,
+        "observatory": 4
+      },
+      "vehicles": {
+        "style": "mechanical",
+        "designs": 2,
+        "count": 2,
+        "km": 0,
+        "techH": 186
+      },
+      "pop": [
+        500000,
+        551943
+      ],
+      "foodNet": 4641,
+      "gross": {
+        "mined": 8719,
+        "made": 1334,
+        "firstMinedH": 1,
+        "firstMadeH": 1,
+        "refined": 1218,
+        "firstRefinedH": 107
+      },
+      "ms": 493
+    },
+    {
+      "species": "silisyum-metan sucul otçul",
+      "popStart": 3000,
+      "mode": "noLabs",
+      "research": {
+        "focus": "life",
+        "done": 13,
+        "granted": 5,
+        "researched": 8,
+        "start": 8,
+        "produced": {
+          "bio": 340,
+          "tech": 340,
+          "space": 340
+        },
+        "projects": [
+          "A_LAND_LIFE",
+          "A_EXOBIO",
+          "C_ASTRONOMY"
+        ],
+        "learned": [
+          "C_OBSERVATION",
+          "B_GEOLOGY",
+          "A_HUSBANDRY",
+          "B_LAND_BUILD",
+          "C_SONAR",
+          "C_OPTICS",
+          "A_BIOMASS",
+          "C_CELESTIAL"
+        ],
+        "learnedAt": {
+          "C_OBSERVATION": 30,
+          "B_GEOLOGY": 40,
+          "A_HUSBANDRY": 80,
+          "B_LAND_BUILD": 120,
+          "C_SONAR": 140,
+          "C_OPTICS": 360,
+          "A_BIOMASS": 510,
+          "C_CELESTIAL": 660
+        },
+        "observationH": 30,
+        "firstObservatoryH": null
+      },
+      "labs": {
+        "biolab": 0,
+        "techlab": 0,
+        "observatory": 0
+      },
+      "vehicles": {
+        "style": "mechanical",
+        "designs": 0,
+        "count": 0,
+        "km": 0,
+        "techH": null
+      },
+      "pop": [
+        3000,
+        3151
+      ],
+      "foodNet": 8,
+      "gross": {
+        "mined": 2850,
+        "made": 30,
+        "firstMinedH": 1,
+        "firstMadeH": 2,
+        "refined": 0,
+        "firstRefinedH": null
+      },
+      "ms": 274
+    },
+    {
+      "species": "silisyum-metan sucul otçul",
+      "popStart": 3000,
+      "mode": "ai",
+      "research": {
+        "focus": "life",
+        "done": 14,
+        "granted": 5,
+        "researched": 9,
+        "start": 9,
+        "produced": {
+          "bio": 306,
+          "tech": 318,
+          "space": 306
+        },
+        "projects": [
+          "A_LAND_LIFE",
+          "A_EXOBIO",
+          "C_CELESTIAL"
+        ],
+        "learned": [
+          "C_OBSERVATION",
+          "B_GEOLOGY",
+          "B_SOLAR",
+          "A_HUSBANDRY",
+          "C_SONAR",
+          "B_LAND_BUILD",
+          "C_OPTICS",
+          "A_BIOMASS",
+          "C_VEHICLES"
+        ],
+        "learnedAt": {
+          "C_OBSERVATION": 30,
+          "B_GEOLOGY": 31,
+          "B_SOLAR": 78,
+          "A_HUSBANDRY": 82,
+          "C_SONAR": 142,
+          "B_LAND_BUILD": 198,
+          "C_OPTICS": 378,
+          "A_BIOMASS": 594,
+          "C_VEHICLES": 648
+        },
+        "observationH": 30,
+        "firstObservatoryH": null
+      },
+      "labs": {
+        "biolab": 0,
+        "techlab": 0,
+        "observatory": 0
+      },
+      "vehicles": {
+        "style": "mechanical",
+        "designs": 1,
+        "count": 2,
+        "km": 2160,
+        "techH": 648
+      },
+      "pop": [
+        3000,
+        3146
+      ],
+      "foodNet": 8,
+      "gross": {
+        "mined": 6325,
+        "made": 966,
+        "firstMinedH": 1,
+        "firstMadeH": 2,
+        "refined": 850,
+        "firstRefinedH": 62
+      },
+      "ms": 259
+    },
+    {
+      "species": "silisyum-metan sucul otçul",
+      "popStart": 50000,
+      "mode": "noLabs",
+      "research": {
+        "focus": "life",
+        "done": 13,
+        "granted": 5,
+        "researched": 8,
+        "start": 8,
+        "produced": {
+          "bio": 340,
+          "tech": 340,
+          "space": 340
+        },
+        "projects": [
+          "A_LAND_LIFE",
+          "A_EXOBIO",
+          "C_ASTRONOMY"
+        ],
+        "learned": [
+          "C_OBSERVATION",
+          "B_GEOLOGY",
+          "A_HUSBANDRY",
+          "B_LAND_BUILD",
+          "C_SONAR",
+          "C_OPTICS",
+          "A_BIOMASS",
+          "C_CELESTIAL"
+        ],
+        "learnedAt": {
+          "C_OBSERVATION": 30,
+          "B_GEOLOGY": 40,
+          "A_HUSBANDRY": 80,
+          "B_LAND_BUILD": 120,
+          "C_SONAR": 140,
+          "C_OPTICS": 360,
+          "A_BIOMASS": 510,
+          "C_CELESTIAL": 660
+        },
+        "observationH": 30,
+        "firstObservatoryH": null
+      },
+      "labs": {
+        "biolab": 0,
+        "techlab": 0,
+        "observatory": 0
+      },
+      "vehicles": {
+        "style": "mechanical",
+        "designs": 0,
+        "count": 0,
+        "km": 0,
+        "techH": null
+      },
+      "pop": [
+        50000,
+        53088
+      ],
+      "foodNet": 735,
+      "gross": {
+        "mined": 2850,
+        "made": 30,
+        "firstMinedH": 1,
+        "firstMadeH": 1,
+        "refined": 0,
+        "firstRefinedH": null
+      },
+      "ms": 491
+    },
+    {
+      "species": "silisyum-metan sucul otçul",
+      "popStart": 50000,
+      "mode": "ai",
+      "research": {
+        "focus": "life",
+        "done": 32,
+        "granted": 5,
+        "researched": 27,
+        "start": 27,
+        "produced": {
+          "bio": 6201,
+          "tech": 5811,
+          "space": 5713
+        },
+        "projects": [],
+        "learned": [
+          "C_OBSERVATION",
+          "B_GEOLOGY",
+          "B_SOLAR",
+          "A_HUSBANDRY",
+          "C_SONAR",
+          "B_LAND_BUILD",
+          "A_BIOMASS",
+          "A_LAND_LIFE",
+          "C_OPTICS",
+          "B_GEO_SURVEY",
+          "A_EXOBIO",
+          "C_VEHICLES",
+          "B_STORAGE",
+          "C_CELESTIAL",
+          "B_LOGISTICS",
+          "B_EXTRACTION",
+          "C_ASTRONOMY",
+          "B_PHOTOVOLTAIC",
+          "B_REFINING",
+          "B_UNDERGROUND",
+          "B_MATERIALS",
+          "B_ALLOYS",
+          "B_DEEP_SURVEY",
+          "C_FLIGHT",
+          "C_INSTRUMENTS",
+          "B_RARE",
+          "B_PROPELLANT"
+        ],
+        "learnedAt": {
+          "C_OBSERVATION": 30,
+          "B_GEOLOGY": 31,
+          "B_SOLAR": 78,
+          "A_HUSBANDRY": 82,
+          "C_SONAR": 110,
+          "B_LAND_BUILD": 134,
+          "A_BIOMASS": 134,
+          "A_LAND_LIFE": 161,
+          "C_OPTICS": 163,
+          "B_GEO_SURVEY": 163,
+          "A_EXOBIO": 171,
+          "C_VEHICLES": 181,
+          "B_STORAGE": 182,
+          "C_CELESTIAL": 187,
+          "B_LOGISTICS": 195,
+          "B_EXTRACTION": 207,
+          "C_ASTRONOMY": 211,
+          "B_PHOTOVOLTAIC": 224,
+          "B_REFINING": 247,
+          "B_UNDERGROUND": 268,
+          "B_MATERIALS": 304,
+          "B_ALLOYS": 305,
+          "B_DEEP_SURVEY": 334,
+          "C_FLIGHT": 349,
+          "C_INSTRUMENTS": 374,
+          "B_RARE": 378,
+          "B_PROPELLANT": 394
+        },
+        "observationH": 30,
+        "firstObservatoryH": 157
+      },
+      "labs": {
+        "biolab": 1,
+        "techlab": 1,
+        "observatory": 1
+      },
+      "vehicles": {
+        "style": "mechanical",
+        "designs": 1,
+        "count": 2,
+        "km": 9180,
+        "techH": 181
+      },
+      "pop": [
+        50000,
+        53088
+      ],
+      "foodNet": 735,
+      "gross": {
+        "mined": 6714,
+        "made": 1092,
+        "firstMinedH": 1,
+        "firstMadeH": 1,
+        "refined": 976,
+        "firstRefinedH": 59
+      },
+      "ms": 475
+    },
+    {
+      "species": "silisyum-metan sucul otçul",
+      "popStart": 500000,
+      "mode": "noLabs",
+      "research": {
+        "focus": "life",
+        "done": 13,
+        "granted": 5,
+        "researched": 8,
+        "start": 8,
+        "produced": {
+          "bio": 340,
+          "tech": 340,
+          "space": 340
+        },
+        "projects": [
+          "A_LAND_LIFE",
+          "A_EXOBIO",
+          "C_ASTRONOMY"
+        ],
+        "learned": [
+          "C_OBSERVATION",
+          "B_GEOLOGY",
+          "A_HUSBANDRY",
+          "B_LAND_BUILD",
+          "C_SONAR",
+          "C_OPTICS",
+          "A_BIOMASS",
+          "C_CELESTIAL"
+        ],
+        "learnedAt": {
+          "C_OBSERVATION": 30,
+          "B_GEOLOGY": 40,
+          "A_HUSBANDRY": 80,
+          "B_LAND_BUILD": 120,
+          "C_SONAR": 140,
+          "C_OPTICS": 360,
+          "A_BIOMASS": 510,
+          "C_CELESTIAL": 660
+        },
+        "observationH": 30,
+        "firstObservatoryH": null
+      },
+      "labs": {
+        "biolab": 0,
+        "techlab": 0,
+        "observatory": 0
+      },
+      "vehicles": {
+        "style": "mechanical",
+        "designs": 0,
+        "count": 0,
+        "km": 0,
+        "techH": null
+      },
+      "pop": [
+        500000,
+        530886
+      ],
+      "foodNet": 6255,
+      "gross": {
+        "mined": 2850,
+        "made": 30,
+        "firstMinedH": 1,
+        "firstMadeH": 1,
+        "refined": 0,
+        "firstRefinedH": null
+      },
+      "ms": 497
+    },
+    {
+      "species": "silisyum-metan sucul otçul",
+      "popStart": 500000,
+      "mode": "ai",
+      "research": {
+        "focus": "life",
+        "done": 32,
+        "granted": 5,
+        "researched": 27,
+        "start": 27,
+        "produced": {
+          "bio": 20546,
+          "tech": 5302,
+          "space": 5456
+        },
+        "projects": [],
+        "learned": [
+          "C_OBSERVATION",
+          "B_GEOLOGY",
+          "B_SOLAR",
+          "A_HUSBANDRY",
+          "C_SONAR",
+          "B_LAND_BUILD",
+          "A_BIOMASS",
+          "C_OPTICS",
+          "C_VEHICLES",
+          "A_LAND_LIFE",
+          "B_STORAGE",
+          "C_CELESTIAL",
+          "B_LOGISTICS",
+          "A_EXOBIO",
+          "C_ASTRONOMY",
+          "B_EXTRACTION",
+          "B_PHOTOVOLTAIC",
+          "B_GEO_SURVEY",
+          "B_REFINING",
+          "B_UNDERGROUND",
+          "B_ALLOYS",
+          "B_MATERIALS",
+          "B_DEEP_SURVEY",
+          "B_RARE",
+          "C_FLIGHT",
+          "C_INSTRUMENTS",
+          "B_PROPELLANT"
+        ],
+        "learnedAt": {
+          "C_OBSERVATION": 30,
+          "B_GEOLOGY": 31,
+          "B_SOLAR": 78,
+          "A_HUSBANDRY": 82,
+          "C_SONAR": 118,
+          "B_LAND_BUILD": 170,
+          "A_BIOMASS": 174,
+          "C_OPTICS": 185,
+          "C_VEHICLES": 192,
+          "A_LAND_LIFE": 196,
+          "B_STORAGE": 202,
+          "C_CELESTIAL": 203,
+          "B_LOGISTICS": 214,
+          "A_EXOBIO": 216,
+          "C_ASTRONOMY": 233,
+          "B_EXTRACTION": 241,
+          "B_PHOTOVOLTAIC": 248,
+          "B_GEO_SURVEY": 284,
+          "B_REFINING": 287,
+          "B_UNDERGROUND": 314,
+          "B_ALLOYS": 336,
+          "B_MATERIALS": 368,
+          "B_DEEP_SURVEY": 383,
+          "B_RARE": 417,
+          "C_FLIGHT": 419,
+          "C_INSTRUMENTS": 432,
+          "B_PROPELLANT": 444
+        },
+        "observationH": 30,
+        "firstObservatoryH": 178
+      },
+      "labs": {
+        "biolab": 4,
+        "techlab": 1,
+        "observatory": 1
+      },
+      "vehicles": {
+        "style": "mechanical",
+        "designs": 1,
+        "count": 2,
+        "km": 95040,
+        "techH": 192
+      },
+      "pop": [
+        500000,
+        530886
+      ],
+      "foodNet": 6255,
+      "gross": {
+        "mined": 8235,
+        "made": 1226,
+        "firstMinedH": 1,
+        "firstMadeH": 1,
+        "refined": 1110,
+        "firstRefinedH": 74
+      },
+      "ms": 581
+    },
+    {
+      "species": "bor-amonyak amfibik etçil",
+      "popStart": 3000,
+      "mode": "noLabs",
+      "research": {
+        "focus": "life",
+        "done": 16,
+        "granted": 7,
+        "researched": 9,
+        "start": 9,
+        "produced": {
+          "bio": 323,
+          "tech": 323,
+          "space": 323
+        },
+        "projects": [
+          "A_EXOBIO",
+          "B_STORAGE",
+          "C_ASTRONOMY"
+        ],
+        "learned": [
+          "C_OBSERVATION",
+          "B_GEOLOGY",
+          "A_HUSBANDRY",
+          "B_SOLAR",
+          "C_SONAR",
+          "C_OPTICS",
+          "A_BIOMASS",
+          "B_EXTRACTION",
+          "C_CELESTIAL"
+        ],
+        "learnedAt": {
+          "C_OBSERVATION": 30,
+          "B_GEOLOGY": 40,
+          "A_HUSBANDRY": 80,
+          "B_SOLAR": 100,
+          "C_SONAR": 140,
+          "C_OPTICS": 260,
+          "A_BIOMASS": 558,
+          "B_EXTRACTION": 559,
+          "C_CELESTIAL": 708
+        },
+        "observationH": 30,
+        "firstObservatoryH": null
+      },
+      "labs": {
+        "biolab": 0,
+        "techlab": 0,
+        "observatory": 0
+      },
+      "vehicles": {
+        "style": "mechanical",
+        "designs": 0,
+        "count": 0,
+        "km": 0,
+        "techH": null
+      },
+      "pop": [
+        3000,
+        3191
+      ],
+      "foodNet": 20,
+      "gross": {
+        "mined": 2800,
+        "made": 30,
+        "firstMinedH": 1,
+        "firstMadeH": 2,
+        "refined": 0,
+        "firstRefinedH": null
+      },
+      "ms": 319
+    },
+    {
+      "species": "bor-amonyak amfibik etçil",
+      "popStart": 3000,
+      "mode": "ai",
+      "research": {
+        "focus": "life",
+        "done": 16,
+        "granted": 7,
+        "researched": 9,
+        "start": 9,
+        "produced": {
+          "bio": 321,
+          "tech": 333,
+          "space": 321
+        },
+        "projects": [
+          "A_EXOBIO",
+          "B_LOGISTICS",
+          "C_CELESTIAL"
+        ],
+        "learned": [
+          "C_OBSERVATION",
+          "B_GEOLOGY",
+          "B_SOLAR",
+          "A_HUSBANDRY",
+          "C_SONAR",
+          "B_STORAGE",
+          "C_OPTICS",
+          "A_BIOMASS",
+          "C_VEHICLES"
+        ],
+        "learnedAt": {
+          "C_OBSERVATION": 30,
+          "B_GEOLOGY": 31,
+          "B_SOLAR": 78,
+          "A_HUSBANDRY": 82,
+          "C_SONAR": 142,
+          "B_STORAGE": 258,
+          "C_OPTICS": 438,
+          "A_BIOMASS": 564,
+          "C_VEHICLES": 708
+        },
+        "observationH": 30,
+        "firstObservatoryH": null
+      },
+      "labs": {
+        "biolab": 0,
+        "techlab": 0,
+        "observatory": 0
+      },
+      "vehicles": {
+        "style": "mechanical",
+        "designs": 1,
+        "count": 0,
+        "km": 0,
+        "techH": 708
+      },
+      "pop": [
+        3000,
+        3184
+      ],
+      "foodNet": 15,
+      "gross": {
+        "mined": 6023,
+        "made": 839,
+        "firstMinedH": 1,
+        "firstMadeH": 2,
+        "refined": 732,
+        "firstRefinedH": 69
+      },
+      "ms": 255
+    },
+    {
+      "species": "bor-amonyak amfibik etçil",
+      "popStart": 50000,
+      "mode": "noLabs",
+      "research": {
+        "focus": "life",
+        "done": 16,
+        "granted": 7,
+        "researched": 9,
+        "start": 9,
+        "produced": {
+          "bio": 323,
+          "tech": 323,
+          "space": 323
+        },
+        "projects": [
+          "A_EXOBIO",
+          "B_STORAGE",
+          "C_ASTRONOMY"
+        ],
+        "learned": [
+          "C_OBSERVATION",
+          "B_GEOLOGY",
+          "A_HUSBANDRY",
+          "B_SOLAR",
+          "C_SONAR",
+          "C_OPTICS",
+          "A_BIOMASS",
+          "B_EXTRACTION",
+          "C_CELESTIAL"
+        ],
+        "learnedAt": {
+          "C_OBSERVATION": 30,
+          "B_GEOLOGY": 40,
+          "A_HUSBANDRY": 80,
+          "B_SOLAR": 100,
+          "C_SONAR": 140,
+          "C_OPTICS": 260,
+          "A_BIOMASS": 558,
+          "B_EXTRACTION": 559,
+          "C_CELESTIAL": 708
+        },
+        "observationH": 30,
+        "firstObservatoryH": null
+      },
+      "labs": {
+        "biolab": 0,
+        "techlab": 0,
+        "observatory": 0
+      },
+      "vehicles": {
+        "style": "mechanical",
+        "designs": 0,
+        "count": 0,
+        "km": 0,
+        "techH": null
+      },
+      "pop": [
+        50000,
+        54050
+      ],
+      "foodNet": 1764,
+      "gross": {
+        "mined": 2800,
+        "made": 30,
+        "firstMinedH": 1,
+        "firstMadeH": 1,
+        "refined": 0,
+        "firstRefinedH": null
+      },
+      "ms": 310
+    },
+    {
+      "species": "bor-amonyak amfibik etçil",
+      "popStart": 50000,
+      "mode": "ai",
+      "research": {
+        "focus": "life",
+        "done": 32,
+        "granted": 7,
+        "researched": 25,
+        "start": 25,
+        "produced": {
+          "bio": 5995,
+          "tech": 5689,
+          "space": 5647
+        },
+        "projects": [],
+        "learned": [
+          "C_OBSERVATION",
+          "B_GEOLOGY",
+          "B_SOLAR",
+          "A_HUSBANDRY",
+          "C_SONAR",
+          "B_STORAGE",
+          "A_BIOMASS",
+          "B_LOGISTICS",
+          "C_OPTICS",
+          "B_EXTRACTION",
+          "A_EXOBIO",
+          "C_VEHICLES",
+          "B_PHOTOVOLTAIC",
+          "C_CELESTIAL",
+          "B_REFINING",
+          "C_ASTRONOMY",
+          "B_GEO_SURVEY",
+          "B_ALLOYS",
+          "B_UNDERGROUND",
+          "B_MATERIALS",
+          "B_RARE",
+          "B_DEEP_SURVEY",
+          "C_FLIGHT",
+          "C_INSTRUMENTS",
+          "B_PROPELLANT"
+        ],
+        "learnedAt": {
+          "C_OBSERVATION": 30,
+          "B_GEOLOGY": 31,
+          "B_SOLAR": 78,
+          "A_HUSBANDRY": 82,
+          "C_SONAR": 118,
+          "B_STORAGE": 150,
+          "A_BIOMASS": 150,
+          "B_LOGISTICS": 161,
+          "C_OPTICS": 171,
+          "B_EXTRACTION": 172,
+          "A_EXOBIO": 178,
+          "C_VEHICLES": 199,
+          "B_PHOTOVOLTAIC": 204,
+          "C_CELESTIAL": 205,
+          "B_REFINING": 218,
+          "C_ASTRONOMY": 218,
+          "B_GEO_SURVEY": 239,
+          "B_ALLOYS": 271,
+          "B_UNDERGROUND": 278,
+          "B_MATERIALS": 319,
+          "B_RARE": 350,
+          "B_DEEP_SURVEY": 353,
+          "C_FLIGHT": 365,
+          "C_INSTRUMENTS": 371,
+          "B_PROPELLANT": 394
+        },
+        "observationH": 30,
+        "firstObservatoryH": 165
+      },
+      "labs": {
+        "biolab": 1,
+        "techlab": 1,
+        "observatory": 1
+      },
+      "vehicles": {
+        "style": "mechanical",
+        "designs": 1,
+        "count": 2,
+        "km": 0,
+        "techH": 199
+      },
+      "pop": [
+        50000,
+        54050
+      ],
+      "foodNet": 1764,
+      "gross": {
+        "mined": 6479,
+        "made": 1044,
+        "firstMinedH": 1,
+        "firstMadeH": 1,
+        "refined": 930,
+        "firstRefinedH": 61
+      },
+      "ms": 340
+    },
+    {
+      "species": "bor-amonyak amfibik etçil",
+      "popStart": 500000,
+      "mode": "noLabs",
+      "research": {
+        "focus": "life",
+        "done": 16,
+        "granted": 7,
+        "researched": 9,
+        "start": 9,
+        "produced": {
+          "bio": 323,
+          "tech": 323,
+          "space": 323
+        },
+        "projects": [
+          "A_EXOBIO",
+          "B_STORAGE",
+          "C_ASTRONOMY"
+        ],
+        "learned": [
+          "C_OBSERVATION",
+          "B_GEOLOGY",
+          "A_HUSBANDRY",
+          "B_SOLAR",
+          "C_SONAR",
+          "C_OPTICS",
+          "A_BIOMASS",
+          "B_EXTRACTION",
+          "C_CELESTIAL"
+        ],
+        "learnedAt": {
+          "C_OBSERVATION": 30,
+          "B_GEOLOGY": 40,
+          "A_HUSBANDRY": 80,
+          "B_SOLAR": 100,
+          "C_SONAR": 140,
+          "C_OPTICS": 260,
+          "A_BIOMASS": 558,
+          "B_EXTRACTION": 559,
+          "C_CELESTIAL": 708
+        },
+        "observationH": 30,
+        "firstObservatoryH": null
+      },
+      "labs": {
+        "biolab": 0,
+        "techlab": 0,
+        "observatory": 0
+      },
+      "vehicles": {
+        "style": "mechanical",
+        "designs": 0,
+        "count": 0,
+        "km": 0,
+        "techH": null
+      },
+      "pop": [
+        500000,
+        540506
+      ],
+      "foodNet": 12800,
+      "gross": {
+        "mined": 2800,
+        "made": 30,
+        "firstMinedH": 1,
+        "firstMadeH": 1,
+        "refined": 0,
+        "firstRefinedH": null
+      },
+      "ms": 549
+    },
+    {
+      "species": "bor-amonyak amfibik etçil",
+      "popStart": 500000,
+      "mode": "ai",
+      "research": {
+        "focus": "life",
+        "done": 32,
+        "granted": 7,
+        "researched": 25,
+        "start": 25,
+        "produced": {
+          "bio": 21210,
+          "tech": 5468,
+          "space": 5480
+        },
+        "projects": [],
+        "learned": [
+          "C_OBSERVATION",
+          "B_GEOLOGY",
+          "B_SOLAR",
+          "A_HUSBANDRY",
+          "C_SONAR",
+          "B_STORAGE",
+          "A_BIOMASS",
+          "B_LOGISTICS",
+          "C_OPTICS",
+          "C_VEHICLES",
+          "A_EXOBIO",
+          "B_EXTRACTION",
+          "C_CELESTIAL",
+          "B_PHOTOVOLTAIC",
+          "B_REFINING",
+          "C_ASTRONOMY",
+          "B_GEO_SURVEY",
+          "B_ALLOYS",
+          "B_UNDERGROUND",
+          "B_MATERIALS",
+          "B_RARE",
+          "B_DEEP_SURVEY",
+          "C_FLIGHT",
+          "C_INSTRUMENTS",
+          "B_PROPELLANT"
+        ],
+        "learnedAt": {
+          "C_OBSERVATION": 30,
+          "B_GEOLOGY": 31,
+          "B_SOLAR": 78,
+          "A_HUSBANDRY": 82,
+          "C_SONAR": 126,
+          "B_STORAGE": 158,
+          "A_BIOMASS": 161,
+          "B_LOGISTICS": 169,
+          "C_OPTICS": 181,
+          "C_VEHICLES": 183,
+          "A_EXOBIO": 195,
+          "B_EXTRACTION": 199,
+          "C_CELESTIAL": 205,
+          "B_PHOTOVOLTAIC": 225,
+          "B_REFINING": 233,
+          "C_ASTRONOMY": 234,
+          "B_GEO_SURVEY": 271,
+          "B_ALLOYS": 282,
+          "B_UNDERGROUND": 296,
+          "B_MATERIALS": 350,
+          "B_RARE": 365,
+          "B_DEEP_SURVEY": 374,
+          "C_FLIGHT": 395,
+          "C_INSTRUMENTS": 397,
+          "B_PROPELLANT": 416
+        },
+        "observationH": 30,
+        "firstObservatoryH": 171
+      },
+      "labs": {
+        "biolab": 4,
+        "techlab": 1,
+        "observatory": 1
+      },
+      "vehicles": {
+        "style": "mechanical",
+        "designs": 1,
+        "count": 2,
+        "km": 0,
+        "techH": 183
+      },
+      "pop": [
+        500000,
+        540506
+      ],
+      "foodNet": 12800,
+      "gross": {
+        "mined": 7854,
+        "made": 1122,
+        "firstMinedH": 1,
+        "firstMadeH": 1,
+        "refined": 1008,
+        "firstRefinedH": 61
+      },
+      "ms": 573
+    }
+  ]
+}
