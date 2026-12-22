@@ -17,7 +17,7 @@ export async function runLife(page, name, outDir, check) {
       const g = window.__genesis.game;
       const me = g.state.states.find((s) => s.id === g.player);
       const c = me.life.colonies[0];
-      return { mode: c.labor.mode, shares: c.labor.shares, crisis: me.life.crisis, harvest: c.harvest };
+      return { mode: c.labor.mode, shares: c.labor.shares, levels: c.labor.levels ?? null, crisis: me.life.crisis, harvest: c.harvest };
     });
   await page.evaluate(() => window.__genesis.game.setSpeed(0));
   // HUD: the one-line summary and the toggle; the panel opens and closes.
@@ -54,6 +54,22 @@ export async function runLife(page, name, outDir, check) {
     JSON.stringify({ ...panel, line: hud.line.slice(0, 80) }),
   );
   await page.screenshot({ path: `${outDir}/life-panel-${name}.png` });
+  // F6.1-02: compact workforce ledger + six categories with a high/normal/low selector (host command).
+  const ledger = await page.evaluate(() => ({
+    line: document.querySelector('#life-panel [data-role="lp-workforce"]')?.textContent ?? '',
+    jobs: [...document.querySelectorAll('#life-panel .lp-job')].map((r) => r.dataset.job),
+  }));
+  await page.locator('#life-panel [data-job="science"] button[aria-label="Bilim önceliği: yüksek"]').tap();
+  await settle(page);
+  const lv1 = await colony();
+  await page.locator('#life-panel [data-job="science"] button[aria-label="Bilim önceliği: normal"]').tap();
+  await settle(page);
+  const lv2 = await colony();
+  check(
+    `life (${name}): F6.1-02 workforce line (population/workable/assigned/idle/positions) and six job categories; science high → normal through the laborLevel command`,
+    /Nüfus [\d.]+ · çalışabilir [\d.]+ · atanmış [\d.]+ · boşta [\d.]+ · iş pozisyonu/.test(ledger.line) && ledger.jobs.join(',') === 'food,service,mining,industry,build,science' && lv1.levels?.science === 'high' && lv2.levels === null,
+    JSON.stringify({ line: ledger.line, jobs: ledger.jobs, lv1: lv1.levels, lv2: lv2.levels }),
+  );
   // Labour: manual mode, a share step, back to automatic; crisis policy both ways.
   await page.locator('#life-panel [data-role="labor-mode"] button', { hasText: 'Elle' }).tap();
   await settle(page);

@@ -53,22 +53,22 @@ export const PEOPLE_PER_HOUSING = 900;
 export const BUILDING_JOBS: Readonly<Record<BuildingType, readonly [Job, number]>> = {
   farm: ['food', 300],
   pump: ['food', 100],
-  mine: ['industry', 200],
+  mine: ['mining', 200],
   workshop: ['industry', 200],
   launchpad: ['industry', 200],
   storage: ['service', 50],
   admin: ['service', 200],
   housing: ['service', 25],
   refinery: ['industry', 250],
-  solar: ['industry', 20],
-  geothermal: ['industry', 60],
+  solar: ['service', 20],
+  geothermal: ['service', 60],
   battery: ['service', 10],
   pylon: ['service', 0],
   ranch: ['food', 300],
   tank: ['service', 10],
-  biolab: ['industry', 100],
-  techlab: ['industry', 100],
-  observatory: ['industry', 80],
+  biolab: ['science', 100],
+  techlab: ['science', 100],
+  observatory: ['science', 80],
 };
 /** F4.0-06: work orders progressing at once per colony, and the crew each wants (build job). */
 export const MAX_ACTIVE_ORDERS = 3;
@@ -117,14 +117,16 @@ export const LIFECYCLE_RULES: Readonly<Record<Lifecycle, { work: number; growth1
   fast: { work: 520, growth10k: 60, stress: 1150 },
 };
 
-export const JOB_LABEL: Record<Job, string> = { food: 'Besin ve yaşam sıvısı', industry: 'Çıkarım ve üretim', build: 'İnşa ve bakım', service: 'Hizmet ve keşif' };
+export const JOB_LABEL: Record<Job, string> = { food: 'Besin ve yaşam sıvısı', service: 'Enerji ve hizmet', mining: 'Maden', industry: 'Sanayi ve üretim', build: 'İnşa ve bakım', science: 'Bilim' };
+/** F6.1-02: power plants: their staff belongs to the life-safety minimum (safe energy). */
+export const ENERGY_BUILDINGS: ReadonlySet<BuildingType> = new Set<BuildingType>(['solar', 'geothermal']);
 export const HARVEST_LABEL: Record<HarvestMode, string> = { sustainable: 'Sürdürülebilir', aggressive: 'Agresif', protect: 'Koruma', restore: 'Restorasyon' };
 
 /** Automatic order: food first, then the services that keep the colony functioning, then upkeep, then industry. */
-export const AUTO_ORDER: readonly Job[] = ['food', 'service', 'build', 'industry'];
-export const DEFAULT_LABOR: Readonly<LaborPolicy> = { mode: 'auto', priority: [...AUTO_ORDER], shares: { food: 500, industry: 150, build: 150, service: 150 } };
+export const AUTO_ORDER: readonly Job[] = ['food', 'service', 'build', 'mining', 'industry', 'science'];
+export const DEFAULT_LABOR: Readonly<LaborPolicy> = { mode: 'auto', priority: [...AUTO_ORDER], shares: { food: 500, service: 150, mining: 70, industry: 80, build: 150, science: 0 } };
 
-export const zeroJobs = (): JobMap => ({ food: 0, industry: 0, build: 0, service: 0 });
+export const zeroJobs = (): JobMap => ({ food: 0, service: 0, mining: 0, industry: 0, build: 0, science: 0 });
 
 export function newColony(bodyId: Id): Colony {
   return { bodyId, food: 0, liquid: 0, health: 1000, welfare: 600, jobs: zeroJobs(), carry: 0, hunger: 0, crisisTick: -1, warnTick: -1, labor: structuredClone(DEFAULT_LABOR) as LaborPolicy, harvest: {}, ...newEconomy() };
@@ -410,6 +412,8 @@ export interface JobOptions {
   upkeep?: number;
   /** Temporary player priority (F4.1-02): this job right after the life-safety minimum. */
   boost?: Job | null;
+  /** F6.1-02: power-plant workers inside the service demand (life-safety minimum: safe energy). */
+  energy?: number;
 }
 export function targetJobs(policy: LaborPolicy, workforce: number, demand: JobMap, critical: boolean, opts: JobOptions | number = {}): { jobs: JobMap; notes: string[] } {
   const o: JobOptions = typeof opts === 'number' ? { coreFood: opts } : opts;
@@ -443,8 +447,16 @@ export function targetJobs(policy: LaborPolicy, workforce: number, demand: JobMa
     // takes, upkeep, half the services) first, then a temporary player priority, one
     // construction crew, industry, the other crews, the rest of the services, wild harvest.
     const safety: Tier[] = critical ? ['food', 'wild', 'upkeep', 'serviceMin'] : ['food', 'upkeep', 'serviceMin'];
-    const rest: Tier[] = ['crew1', 'industry', 'build', 'service', 'food', 'wild'];
-    order = [...safety, ...(boost ? [boost] : []), ...rest.filter((t) => t !== boost)];
+    const rest: Tier[] = ['crew1', 'mining', 'industry', 'science', 'build', 'service', 'food', 'wild'];
+    // F6.1-02: the player's high/normal/low levels reorder the categories after the safety
+    // minimum (stable inside each level); a temporary boost still comes first.
+    const lv = policy.levels ?? {};
+    const levelOf = (t: Tier): number => {
+      const j = t === 'wild' ? 'food' : t === 'crew1' ? 'build' : (t as Job);
+      return lv[j] === 'high' ? 0 : lv[j] === 'low' ? 2 : 1;
+    };
+    const ranked = rest.filter((t) => t !== boost).map((t, i) => ({ t, i, l: levelOf(t) })).sort((a, b) => a.l - b.l || a.i - b.i).map((x) => x.t);
+    order = [...safety, ...(boost ? [boost] : []), ...ranked];
     if (boost) notes.push(`geçici öncelik: ${JOB_LABEL[boost]}`);
   }
   const need: Record<Tier, number> = {
@@ -452,7 +464,8 @@ export function targetJobs(policy: LaborPolicy, workforce: number, demand: JobMa
     food: coreCap,
     wild: Math.max(0, demand.food - coreFood),
     upkeep,
-    serviceMin: Math.ceil(demand.service / 2),
+    // F6.1-02: the safety minimum keeps every power-plant position staffed plus half of the other services.
+    serviceMin: Math.min(demand.service, (o.energy ?? 0) + Math.ceil((demand.service - (o.energy ?? 0)) / 2)),
     crew1: Math.min(ORDER_CREW, demand.build - upkeep),
   };
   let left = workforce;
@@ -471,13 +484,15 @@ export function targetJobs(policy: LaborPolicy, workforce: number, demand: JobMa
   return { jobs, notes };
 }
 
-export function smoothJobs(current: JobMap, target: JobMap, workforce: number, order: readonly Job[]): JobMap {
+export function smoothJobs(current: JobMap, target: JobMap, workforce: number, order: readonly Job[], demand?: JobMap): JobMap {
   const step = Math.max(100, Math.floor(workforce / 20));
   const out = zeroJobs();
   for (const j of JOBS) {
-    const c = current[j];
+    const c = current[j] ?? 0;
     const t = target[j];
     out[j] = c < t ? Math.min(t, c + step) : Math.max(t, c - step);
+    // F6.1-02: a closed, demolished or damaged workplace holds no workers: they are free at once.
+    if (demand) out[j] = Math.min(out[j], demand[j]);
   }
   let excess = JOBS.reduce((a, j) => a + out[j], 0) - workforce;
   for (let k = order.length - 1; k >= 0 && excess > 0; k--) {
@@ -513,6 +528,7 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   let main: Sector | null = null;
   let ranches = 0;
   const demand = zeroJobs();
+  let energy = 0;
   for (const sec of body.sectors) {
     if (sec.owner !== st.id) continue;
     owned.push(sec);
@@ -524,6 +540,7 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
         if (!n) continue;
         const [job, w] = BUILDING_JOBS[b];
         demand[job] += n * w;
+        if (ENERGY_BUILDINGS.has(b)) energy += n * w;
         buildings += b === 'ranch' ? n * RANCH_UPKEEP : n;
         if (b === 'ranch') ranches += n;
       }
@@ -689,7 +706,7 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   const share = (use: number, full: number, stock: number) => (use === 0 ? 0 : stock < use * 48 || full === 0 ? 1000 : Math.min(1000, Math.ceil((use * 1100) / full)));
   const coreCap = Math.ceil((coreFood * Math.max(share(foodUse, foodFull, col.food), share(liquidUse, liquidFull, col.liquid))) / 1000);
   const boost = col.labor.boost && col.labor.boost.until > tick ? col.labor.boost.job : null;
-  const t = targetJobs(col.labor, workforce, demand, critical, { coreFood, coreCap, upkeep, boost });
+  const t = targetJobs(col.labor, workforce, demand, critical, { coreFood, coreCap, upkeep, boost, energy });
   return {
     bodyId: col.bodyId,
     sectors: owned.length,
@@ -909,7 +926,7 @@ function applyColonyHour(state: GameState, st: PoliticalState, col: Colony, even
     }
   }
   const order = col.labor.mode === 'priority' ? col.labor.priority : AUTO_ORDER;
-  col.jobs = smoothJobs(col.jobs, f.targetJobs, f.workforce, order);
+  col.jobs = smoothJobs(col.jobs, f.targetJobs, f.workforce, order, f.demand);
   return f;
 }
 

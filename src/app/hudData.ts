@@ -196,7 +196,7 @@ export function peopleSummary(state: GameState, st: PoliticalState, scope: Scope
   let housing = 0;
   let health = 0;
   let welfare = 0;
-  const jobs = { food: 0, industry: 0, build: 0, service: 0 };
+  const jobs = { food: 0, service: 0, mining: 0, industry: 0, build: 0, science: 0 };
   for (const { col, f } of g.cols) {
     pop += f.population;
     wf += f.workforce;
@@ -213,7 +213,7 @@ export function peopleSummary(state: GameState, st: PoliticalState, scope: Scope
     { label: 'Sağlık', value: `%${avg(health)}`, warn: avg(health) < 90 },
     { label: 'Refah', value: `%${avg(welfare)}`, warn: avg(welfare) < 40 },
     { label: 'İş gücü', value: nf(wf) },
-    { label: 'Besin · sanayi · inşa · hizmet', value: `${compact(jobs.food)} · ${compact(jobs.industry)} · ${compact(jobs.build)} · ${compact(jobs.service)}` },
+    { label: 'Besin · enerji/hizmet · maden · sanayi · inşa · bilim', value: `${compact(jobs.food)} · ${compact(jobs.service)} · ${compact(jobs.mining)} · ${compact(jobs.industry)} · ${compact(jobs.build)} · ${compact(jobs.science)}` },
     { label: 'Boşta', value: nf(idle) },
   ];
   return { chip: pop.toLocaleString('tr-TR'), warn: avg(health) < 90 || avg(welfare) < 40, rows, empty: null };

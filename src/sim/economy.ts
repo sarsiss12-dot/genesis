@@ -54,7 +54,7 @@ import {
   type BuildingMap,
   type BuildingType,
   type Colony,
-  type GameState,
+  type GameState, type JobMap,
   type Id,
   type Material,
   type MaterialMap,
@@ -568,7 +568,9 @@ export function gridTopology(body: Body, owner: Id, col: Colony) {
  * same share everywhere (fair, deterministic). Surplus charges batteries.
  * commit=false computes the same result without changing stored charge.
  */
-export function gridHour(state: GameState, body: Body, st: PoliticalState, col: Colony, hour: number, commit: boolean, staffing = 1000): GridResult {
+export function gridHour(state: GameState, body: Body, st: PoliticalState, col: Colony, hour: number, commit: boolean, staffing: number | JobMap = 1000): GridResult {
+  // F6.1-02: each consumer draws by the staffing of its own job (mines: mining, labs: science, the rest: industry).
+  const staffOf = (u: PowerUse): number => (typeof staffing === 'number' ? staffing : u === 'mine' ? staffing.mining : u === 'lab' ? staffing.science : staffing.industry);
   const topo = gridTopology(body, st.id, col);
   const solarRate = techRate(st, 'solar');
   const batRate = techRate(st, 'battery');
@@ -590,8 +592,8 @@ export function gridHour(state: GameState, body: Body, st: PoliticalState, col: 
     const want: Record<PowerUse, number> = { mine: 0, refinery: 0, workshop: 0, launchpad: 0, lab: 0 };
     for (const e of c.servedEnt) {
       const sec = body.sectors[e.s]!;
-      // An idle facility draws nothing: draw follows the industry staffing.
-      for (const u of POWER_USES_L) want[u] += Math.floor((layerCount(sec, e.layer, u) * POWER_KW[u] * staffing) / 1000);
+      // An idle facility draws nothing: draw follows the staffing of its job.
+      for (const u of POWER_USES_L) want[u] += Math.floor((layerCount(sec, e.layer, u) * POWER_KW[u] * staffOf(u)) / 1000);
     }
     const demand = want.mine + want.refinery + want.workshop + want.launchpad + want.lab;
     const discharge = Math.min(charge, batteries * BATTERY_KW);
@@ -653,7 +655,7 @@ export function scienceRate(state: GameState, st: PoliticalState): SciencePoints
   for (const col of st.life?.colonies ?? []) {
     const body = body0(state, col);
     const f = colonyFlows(state, st, col);
-    const g = gridHour(state, body, st, col, state.tick, false, f.staffing.industry);
+    const g = gridHour(state, body, st, col, state.tick, false, f.staffing);
     const inp = labInput(body, st, col, g, f, state.tick);
     for (let h = 0; h < 24; h++) {
       const p = labOutput(st, { ...inp, tick: state.tick + h * 60 });
@@ -674,7 +676,7 @@ export function labInput(body: Body, st: PoliticalState, col: Colony, g: GridRes
       for (const b of LAB_TYPES) if (m[b]) labs.push({ building: b, count: m[b]!, power: powerAt(g, sec.index, 'lab', layer), condition: 1000 - sec.damage });
     }
   }
-  return { labs, staffing: f.staffing.industry, population: f.population, tick };
+  return { labs, staffing: f.staffing.science, population: f.population, tick };
 }
 /** Count x power permille x condition of a facility type over both layers of a sector. */
 function layerPower(g: GridResult, sec: Sector, fac: 'refinery' | 'workshop'): number {
@@ -735,13 +737,15 @@ export interface EconomyPlan {
  */
 export function planHour(state: GameState, st: PoliticalState, col: Colony, f: ColonyFlows, hour: number, commitGrid: boolean): EconomyPlan {
   const body = findBody(state, col.bodyId)!;
-  const grid = gridHour(state, body, st, col, hour, commitGrid, f.staffing.industry);
+  const grid = gridHour(state, body, st, col, hour, commitGrid, f.staffing);
   const stock = { ...col.stock };
   const cap = storageCap(body, st.id, st);
   const delta: MaterialMap = {};
   const reserved: MaterialMap = {};
   for (const o of col.orders) for (const [m, v] of Object.entries(o.held) as [Material, number][]) addMat(reserved, m, v);
   let room = cap - total(stock) - total(reserved);
+  // F6.1-02: mines run on the mining workers, refineries/workshops on the industry workers.
+  const mineStaff = f.staffing.mining;
   const staff = f.staffing.industry;
   const eff = f.efficiency;
   const mines: MinePlan[] = [];
@@ -793,15 +797,15 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
         plan.reason = (layer === 'surface' ? grid.sectorComp : grid.undergroundComp).has(sec.index) ? 'enerji yetersiz' : layer === 'underground' ? 'şebeke bağlantısı yok (yeraltı için sektörde direk/port gerekli)' : 'şebeke bağlantısı yok';
         continue;
       }
-      if (staff === 0) {
-        plan.reason = 'işçi yok (çıkarım/üretim işi)';
+      if (mineStaff === 0) {
+        plan.reason = 'işçi yok (maden işi)';
         continue;
       }
       if (sec.damage >= 900) {
         plan.reason = 'tesis ağır hasarlı';
         continue;
       }
-      const rate = Math.floor((Math.floor((k * MINE_RATE * staff * power * eff * (1000 - sec.damage)) / 1_000_000_000_000) * mineRate) / 1000);
+      const rate = Math.floor((Math.floor((k * MINE_RATE * mineStaff * power * eff * (1000 - sec.damage)) / 1_000_000_000_000) * mineRate) / 1000);
       const amt = Math.min(rate, avail(best), gap, Math.max(0, room));
       if (amt <= 0) {
         plan.reason = room <= 0 ? 'depo dolu' : 'verim çok düşük (işçi/enerji)';
@@ -840,7 +844,7 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
     const milli = carry + Math.floor((Math.floor((k * FACILITY_RATE[fac] * staff * power * eff) / 1_000_000) * refineRate) / 1000);
     let n = Math.floor(milli / 1000);
     if (power === 0) plan.reason = 'enerji yok veya şebeke bağlantısı yok';
-    else if (staff === 0) plan.reason = 'işçi yok (çıkarım/üretim işi)';
+    else if (staff === 0) plan.reason = 'işçi yok (sanayi işi)';
     let made = 0;
     const why: string[] = [];
     while (n > 0) {
@@ -1379,7 +1383,7 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
   }
   // F5.0-01 (KI-0039): the first refinery comes before more housing (housing used the start steel/wire
   // a refinery or pylon needs, and a large colony then never refined).
-  const firstRefinery = !hungry && allow('industry') && built('refinery') === 0 && !queued('refinery') && f.workforce - f.coreCap - f.upkeep - Math.ceil(f.demand.service / 2) - f.demand.industry >= 100;
+  const firstRefinery = !hungry && allow('industry') && built('refinery') === 0 && !queued('refinery') && f.workforce - f.coreCap - f.upkeep - Math.ceil(f.demand.service / 2) - f.demand.mining - f.demand.industry - f.demand.science >= 100;
   if (firstRefinery) add('refinery', 'rafineri yok: çelik/tel üretilemiyor', (s) => (est.grid.sectorComp.has(s.index) || est.grid.components.some((c) => c.nodes.some((x) => ring(x, s.index, body.sectors.length) <= SERVE_REACH)) ? 2 : est.grid.components.length ? 0 : 1));
   if (!hungry && allow('housing') && f.population * 100 >= f.housing * 92 && !queued('housing')) add('housing', 'konut doluluğu ≥ %92', (s) => 1 + s.population);
   if (!hungry && allow('energy') && (powerShort || !anyGrid) && !queued('solar') && !queued('geothermal')) {
@@ -1397,7 +1401,7 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
   // Industry only where workers are free for it (an unstaffed mine produces nothing).
   // F4.1-02: workers left after the life-safety minimum and today's industry; a facility runs
   // in proportion to its staff, so 40 % of a crew (100) is enough to start one in a small colony.
-  const freeWorkers = f.workforce - f.coreCap - f.upkeep - Math.ceil(f.demand.service / 2) - f.demand.industry;
+  const freeWorkers = f.workforce - f.coreCap - f.upkeep - Math.ceil(f.demand.service / 2) - f.demand.mining - f.demand.industry - f.demand.science;
   const staffable = freeWorkers >= 100;
   const rawShort = staffable ? (['silicate', 'iron', 'copper', 'carbon'] as const).find((r) => (col.stock[r] ?? 0) < targetOf(col, r) / 3) : undefined;
   // F4.1-02: power users go where the grid already serves (an unconnected refinery cannot make the wire a pylon needs).

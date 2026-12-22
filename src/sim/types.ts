@@ -240,7 +240,15 @@ export interface ResearchState {
 export type ResearchFocus = 'planet' | 'space' | 'life';
 
 /** Labour categories (F3.0-02). Research is a future slot (F5); no science points exist. */
-export const JOBS = ['food', 'industry', 'build', 'service'] as const;
+/**
+ * F6.1-02: the six job categories (V3 workforce decision): life support (food, life liquid),
+ * energy and services, mining, industry, construction and upkeep, science. Every active
+ * building opens positions in one of them (BUILDING_JOBS); housing capacity is not jobs.
+ */
+export const JOBS = ['food', 'service', 'mining', 'industry', 'build', 'science'] as const;
+/** F6.1-02: the player's priority level per job category (absent = normal). */
+export const JOB_LEVELS = ['high', 'normal', 'low'] as const;
+export type JobLevel = (typeof JOB_LEVELS)[number];
 export type Job = (typeof JOBS)[number];
 export type JobMap = Record<Job, number>;
 
@@ -259,6 +267,8 @@ export interface LaborPolicy {
   shares: JobMap;
   /** F4.1-02: temporary player priority until a tick (auto and priority modes). */
   boost?: { job: Job; until: number };
+  /** F6.1-02: per-category level in the automatic allocation; only high/low are stored. */
+  levels?: Partial<Record<Job, 'high' | 'low'>>;
 }
 
 /**
@@ -634,7 +644,7 @@ export type Depletion = 'finite' | 'long' | 'infinite';
 
 export interface GameState {
   /** 2 since F1.0 (underground slots), 6 since F3.0 (colonies, fauna, soil), 7 since F4.0 (local economy); older saves are migrated. */
-  schema: 10;
+  schema: 11;
   config: WorldConfig;
   tick: number;
   /**

@@ -1,0 +1,18 @@
+{
+ "builtAt": "b1b2ba2",
+ "savedTick": 5100,
+ "jobs": {
+  "food": 16662,
+  "industry": 460,
+  "build": 3615,
+  "service": 2060
+ },
+ "demand": {
+  "food": 16700,
+  "industry": 460,
+  "build": 3615,
+  "service": 2060
+ },
+ "workforce": 30297,
+ "hashAfter1440AtF60": "59c9dad9cbf749e4e10e2043e8b64b1dcd6e587009149b5d97f9959f2e0855c4"
+}

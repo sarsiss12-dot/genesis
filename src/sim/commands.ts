@@ -15,7 +15,7 @@ import { skyLevel } from './sky';
 import { sightFn } from './sight';
 import { mapsFn } from './knowledge';
 import { nearestUnknown, retargetExplorer } from './explore';
-import { BUILDING_TYPES, HARVEST_MODES, JOBS, LABOR_MODES, MATERIALS, POWER_USES, RESOURCES, ZONE_AUTO, ZONE_KINDS, type BuildingMap, type BuildingType, type Controller, type GameState, type Material, type PowerUse, type ZoneAuto, type ZoneKind, type HarvestMode, type ResearchFocus, type Id, type Job, type JobMap, type LaborMode, type Resource, type ResourceMap, type Unit } from './types';
+import { BUILDING_TYPES, HARVEST_MODES, JOBS, JOB_LEVELS, LABOR_MODES, MATERIALS, POWER_USES, RESOURCES, ZONE_AUTO, ZONE_KINDS, type BuildingMap, type BuildingType, type Controller, type GameState, type Material, type PowerUse, type ZoneAuto, type ZoneKind, type HarvestMode, type ResearchFocus, type Id, type Job, type JobLevel, type JobMap, type LaborMode, type Resource, type ResourceMap, type Unit } from './types';
 import { colonyFlows, colonyOf } from './life';
 import { FLUID_SPEC, type Fluid } from './fluids';
 import { floraCap } from './biosphere';
@@ -38,6 +38,8 @@ export type Command =
   | { type: 'setFuelReserve'; bodyId: Id; amount: number }
   /** F4.1-02: temporary labour priority for some hours (job null clears it). */
   | { type: 'boostLabor'; bodyId: Id; job: Job | null; hours: number }
+  /** F6.1-02: high/normal/low level of one job category in the automatic allocation. */
+  | { type: 'laborLevel'; bodyId: Id; job: Job; level: JobLevel }
   /** F3.0-04: wild-harvest policy of one of the issuer's sectors. */
   | { type: 'setHarvest'; bodyId: Id; sector: number; mode: HarvestMode }
   /** F3.0-03: predator food-crisis policy of the issuer. */
@@ -132,6 +134,11 @@ export function validateShape(env: unknown): Validation {
     case 'setFuelReserve':
       if (!isSafeInt(c.bodyId)) return fail('setFuelReserve.bodyId must be an integer');
       if (!isSafeInt(c.amount) || (c.amount as number) < 0 || (c.amount as number) > 1_000_000_000) return fail('setFuelReserve.amount must be 0..1e9 t');
+      return ok;
+    case 'laborLevel':
+      if (!isSafeInt(c.bodyId)) return fail('laborLevel.bodyId must be an integer');
+      if (!JOBS.includes(c.job as Job)) return fail(`laborLevel.job must be one of ${JOBS.join(', ')}`);
+      if (!JOB_LEVELS.includes(c.level as JobLevel)) return fail(`laborLevel.level must be one of ${JOB_LEVELS.join(', ')}`);
       return ok;
     case 'boostLabor':
       if (!isSafeInt(c.bodyId)) return fail('boostLabor.bodyId must be an integer');
@@ -336,7 +343,7 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       if (state.states.find((s) => s.id === issuer)!.life) return fail('tür kipinde anında çıkarım yok: maden tesisi kurun (süre, işçi, enerji ve depo gerekir)');
       const have = sec.surface[cmd.resource] ?? 0;
       if (have < cmd.amount) return fail(`only ${have} t of ${cmd.resource} is surface-accessible in sector ${sec.index}`);
-      const lb = laborBlock(state, issuer, body.id, 'industry', 'çıkarım');
+      const lb = laborBlock(state, issuer, body.id, 'mining', 'çıkarım');
       if (lb) return fail(lb);
       return ok;
     }
@@ -372,6 +379,7 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       return ok;
     }
     case 'boostLabor':
+    case 'laborLevel':
     case 'setLabor': {
       if (issuer === 'host') return fail(`${cmd.type} must be issued by a state`);
       const st = state.states.find((s) => s.id === issuer)!;
@@ -542,7 +550,16 @@ export function applyCommand(state: GameState, env: Envelope): void {
       const col = colonyOf(state.states.find((s) => s.id === issuer)!, cmd.bodyId)!;
       col.labor.mode = cmd.mode;
       if (cmd.priority) col.labor.priority = [...cmd.priority];
-      if (cmd.shares) col.labor.shares = { food: cmd.shares.food, industry: cmd.shares.industry, build: cmd.shares.build, service: cmd.shares.service };
+      if (cmd.shares) col.labor.shares = { food: cmd.shares.food, service: cmd.shares.service, mining: cmd.shares.mining, industry: cmd.shares.industry, build: cmd.shares.build, science: cmd.shares.science };
+      return;
+    }
+    case 'laborLevel': {
+      const col = colonyOf(state.states.find((s) => s.id === issuer)!, cmd.bodyId)!;
+      const lv = { ...(col.labor.levels ?? {}) };
+      if (cmd.level === 'normal') delete lv[cmd.job];
+      else lv[cmd.job] = cmd.level;
+      if (Object.keys(lv).length) col.labor.levels = lv;
+      else delete col.labor.levels;
       return;
     }
     case 'zoneTemplate': {

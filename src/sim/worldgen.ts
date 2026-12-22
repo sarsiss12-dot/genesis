@@ -381,7 +381,7 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
   for (const u of units) u.id = id();
 
   const world: GameState = {
-    schema: 10,
+    schema: 11,
     config: { ...config },
     tick: 0,
     lifeNext: LIFE_PERIOD_TICKS,

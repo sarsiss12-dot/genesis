@@ -39,7 +39,7 @@ describe('F5.0-01 economy closure', () => {
         run(s, 60);
         const st = me(s.state);
         const f = colonyFlows(s.state, st, col);
-        const g = gridHour(s.state, homeOf(s.state), st, col, s.state.tick, false, f.staffing.industry);
+        const g = gridHour(s.state, homeOf(s.state), st, col, s.state.tick, false, f.staffing);
         for (const c of g.components) {
           if (c.genKw < c.demandKw) night++;
           if (c.servedKw < c.demandKw) short++;
@@ -251,7 +251,7 @@ describe('F5.0-06 auto exploration with survey', () => {
 // ------------------------------------------------------------------ F5.0-07 celestial discovery
 import { observationMilli, observeHour, skyLevel } from '../src/sim/sky';
 import { projectState } from '../src/net/view';
-import { createSave, loadSave } from '../src/persist/save';
+import { createSave, loadSave, SAVE_VERSION } from '../src/persist/save';
 import { labInput } from '../src/sim/economy';
 
 describe('F5.0-07 celestial discovery', () => {
@@ -411,7 +411,7 @@ describe('F5.0-09 v8 save migration', () => {
     const text = readFileSync('tests/fixtures/save-v8-f41-species.json', 'utf8');
     const a = loadSave(text);
     expect(a.migratedFrom).toBe(8);
-    expect(a.state.schema).toBe(10);
+    expect(a.state.schema).toBe(11);
     for (const st of a.state.states) {
       expect(st.research, st.name).not.toBeNull();
       expect(st.research!.done.length).toBeGreaterThan(0);
@@ -427,7 +427,7 @@ describe('F5.0-09 v8 save migration', () => {
     expect(hashState(s1.state)).toBe(hashState(s2.state));
     // Round trip at the current version keeps the hash.
     const back = loadSave(createSave(s1.state, s1.log));
-    expect(back.migratedFrom).toBe(10);
+    expect(back.migratedFrom).toBe(SAVE_VERSION);
     expect(hashState(back.state)).toBe(hashState(s1.state));
     // Projection still works for every state.
     for (const st of s1.state.states) expect(projectState(s1.state, st.id).bodies.length).toBe(s1.state.bodies.length);

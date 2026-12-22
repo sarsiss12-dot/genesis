@@ -12,6 +12,7 @@ import { canonicalDesign, DEFAULT_SPECIES, isDesignV1, upgradeDesign, type Speci
 import { initialFlora } from '../sim/biosphere';
 import { initialFauna } from '../sim/ecology';
 import { CAP_DAYS_PER_STORAGE, colonyFlows, newColony, newEconomy, LIFE_PERIOD_TICKS } from '../sim/life';
+import { BUILDING_TYPES } from '../sim/types';
 import { PROFILE_PERMILLE, TANK_T, tankProfile, type Fluid } from '../sim/fluids';
 import { applyGeology, assay, distributeLegacyStock, grantStarterGrid, guaranteeStarter, hasLayerPort } from '../sim/economy';
 import { closePrereqs, defaultFocus, newResearch, starterTechs } from '../sim/research';
@@ -21,7 +22,7 @@ import { assignClimates, fittedGreenhouse } from '../sim/worldgen';
 import type { Body, Colony, PoliticalState, ResearchState } from '../sim/types';
 
 export const SAVE_FORMAT = 'genesis-save';
-export const SAVE_VERSION = 10;
+export const SAVE_VERSION = 11;
 
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
@@ -266,6 +267,70 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
       const sunny = state.bodies.some((b) => b.sectors.some((sec) => sec.owner === x.id && (sec.buildings.solar ?? 0) > 0));
       const start = new Set(starterTechs(state, x, sunny));
       rs.granted = rs.done.filter((id) => start.has(id));
+    }
+    return save;
+  },
+  /**
+   * 10 -> 11 (F6.1-02): six job categories. The old 'industry' workers are split by the
+   * positions their buildings open now (mines → mining, power plants → service, labs and
+   * observatories → science, refineries/workshops/launch pads stay industry; largest
+   * remainder): every person keeps exactly one job, none is created. Priority lists put the
+   * new categories where 'industry' stood; manual shares split the same way. Logged labour
+   * commands are rewritten alike, so a replay validates.
+   */
+  10: (save) => {
+    const state = save.state as unknown as GameState;
+    (state as { schema: number }).schema = 11;
+    type Old = { food: number; industry: number; build: number; service: number };
+    const parts = ['mining', 'industry', 'service', 'science'] as const;
+    const groupOf: Partial<Record<string, (typeof parts)[number]>> = { mine: 'mining', refinery: 'industry', workshop: 'industry', launchpad: 'industry', solar: 'service', geothermal: 'service', biolab: 'science', techlab: 'science', observatory: 'science' };
+    const W: Record<string, number> = { mine: 200, refinery: 250, workshop: 200, launchpad: 200, solar: 20, geothermal: 60, biolab: 100, techlab: 100, observatory: 80 };
+    const split = (n: number, w: Record<(typeof parts)[number], number>): Record<(typeof parts)[number], number> => {
+      const tot = parts.reduce((a, k) => a + w[k], 0);
+      const out = { mining: 0, industry: 0, service: 0, science: 0 };
+      if (tot === 0) return { ...out, industry: n };
+      let left = n;
+      for (const k of parts) left -= out[k] = Math.floor((n * w[k]) / tot);
+      const rem = [...parts].sort((a, b) => ((n * w[b]) % tot) - ((n * w[a]) % tot) || parts.indexOf(a) - parts.indexOf(b));
+      for (let i = 0; left > 0; i = (i + 1) % rem.length, left--) out[rem[i]!]++;
+      return out;
+    };
+    // Colonies made by an older migration with today's newColony already have six jobs: left as they are.
+    const newPriority = (p: string[]) => (p.includes('mining') ? p : p.flatMap((j) => (j === 'industry' ? ['mining', 'industry', 'science'] : [j])));
+    const weights = new Map<string, Record<(typeof parts)[number], number>>();
+    for (const x of state.states) {
+      if (!x.life) continue;
+      for (const col of x.life.colonies) {
+        const body = state.bodies.find((b) => b.id === col.bodyId)!;
+        const w = { mining: 0, industry: 0, service: 0, science: 0 };
+        for (const sec of body.sectors) {
+          if (sec.owner !== x.id) continue;
+          for (const map of [sec.buildings, sec.undergroundBuildings])
+            for (const b of BUILDING_TYPES) {
+              const g = groupOf[b];
+              if (g) w[g] += (map[b] ?? 0) * W[b]!;
+            }
+        }
+        weights.set(`${x.id}:${col.bodyId}`, w);
+        col.labor.priority = newPriority(col.labor.priority as string[]) as never;
+        if ('mining' in col.jobs) continue;
+        const o = col.jobs as unknown as Old;
+        const sp = split(o.industry, w);
+        col.jobs = { food: o.food, service: o.service + sp.service, mining: sp.mining, industry: sp.industry, build: o.build, science: sp.science };
+        const sh = col.labor.shares as unknown as Old;
+        const ss = split(sh.industry, w);
+        col.labor.shares = { food: sh.food, service: sh.service + ss.service, mining: ss.mining, industry: ss.industry, build: sh.build, science: ss.science };
+      }
+    }
+    for (const e of (save.log as { env: { issuer: unknown; cmd: Record<string, unknown> } }[]) ?? []) {
+      const c = e.env.cmd;
+      if (c.type !== 'setLabor') continue;
+      if (Array.isArray(c.priority)) c.priority = newPriority(c.priority as string[]);
+      if (c.shares && !('mining' in (c.shares as object))) {
+        const sh = c.shares as Old;
+        const ss = split(sh.industry, weights.get(`${String(e.env.issuer)}:${String(c.bodyId)}`) ?? { mining: 0, industry: 0, service: 0, science: 0 });
+        c.shares = { food: sh.food, service: sh.service + ss.service, mining: ss.mining, industry: ss.industry, build: sh.build, science: ss.science };
+      }
     }
     return save;
   },

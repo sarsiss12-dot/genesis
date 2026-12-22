@@ -190,6 +190,10 @@ export class LifePanel {
     f: ColonyFlows,
   ): void {
     add('h4', 'İşgücü dağılımı');
+    // F6.1-02: one compact line of the ledger: people, workers, assigned, idle and positions.
+    const assigned = JOBS.reduce((a, k) => a + f.jobs[k], 0);
+    const positions = JOBS.reduce((a, k) => a + f.demand[k], 0);
+    add('p', `Nüfus ${fmt(f.population)} · çalışabilir ${fmt(f.workforce)} · atanmış ${fmt(assigned)} · boşta ${fmt(f.idle)} · iş pozisyonu ${fmt(positions)} (boş ${fmt(Math.max(0, positions - assigned))}) · verim %${Math.floor(f.efficiency / 10)}`, 'hint').dataset.role = 'lp-workforce';
     const modes = add('div', '', 'lp-row');
     modes.dataset.role = 'labor-mode';
     const policy = col.labor;
@@ -202,6 +206,12 @@ export class LifePanel {
       row.dataset.job = j;
       const staffed = f.demand[j] ? `%${Math.floor(f.staffing[j] / 10)}` : '—';
       add('span', `${JOB_LABEL[j]}: ${fmt(f.jobs[j])}/${fmt(f.demand[j])} (${staffed})`, undefined, row);
+      if (policy.mode === 'auto') {
+        // F6.1-02: high/normal/low level of this category in the automatic allocation (host command).
+        const cur = policy.levels?.[j] ?? 'normal';
+        for (const [lv, txt, aria] of [['high', '▲', 'yüksek'], ['normal', '●', 'normal'], ['low', '▼', 'düşük']] as const)
+          button(txt, `${JOB_LABEL[j]} önceliği: ${aria}`, () => this.send({ type: 'laborLevel', bodyId: col.bodyId, job: j, level: lv }), row, cur === lv);
+      }
       if (policy.mode === 'priority' && i > 0) {
         button('↑', `${JOB_LABEL[j]} önceliğini yükselt`, () => {
           const p = [...policy.priority];

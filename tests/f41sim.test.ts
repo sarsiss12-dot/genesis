@@ -106,7 +106,7 @@ describe('food functions and closed husbandry (F4.1-01)', () => {
 
 describe('small population workforce and AI progress (F4.1-02)', () => {
   it('auto allocation: life-safety minimum, then crew and industry; capped farm workers; no worker counted twice', () => {
-    const demand: JobMap = { food: 1000, industry: 460, build: 515, service: 500 };
+    const demand: JobMap = { food: 1000, service: 500, mining: 200, industry: 260, build: 515, science: 0 };
     const t = targetJobs(DEFAULT_LABOR as LaborPolicy, 1800, demand, false, { coreFood: 1000, coreCap: 700, upkeep: 315 });
     expect(t.jobs.food).toBe(700);
     expect(t.jobs.build).toBeGreaterThanOrEqual(315);
@@ -152,7 +152,7 @@ describe('small population workforce and AI progress (F4.1-02)', () => {
     expect(validateCommand(s.state, env(s.state, { type: 'boostLabor', bodyId: body, job: 'industry', hours: 0 })).ok).toBe(false);
     expect(validateCommand(s.state, env(s.state, { type: 'boostLabor', bodyId: body, job: 'industry', hours: 999 })).ok).toBe(false);
     expect(validateCommand(s.state, { issuer: 'host', cmd: { type: 'boostLabor', bodyId: body, job: 'industry', hours: 2 } }).ok).toBe(false);
-    expect(validateCommand(s.state, env(s.state, { type: 'boostLabor', bodyId: body, job: 'mining' as never, hours: 2 })).ok).toBe(false);
+    expect(validateCommand(s.state, env(s.state, { type: 'boostLabor', bodyId: body, job: 'mining2' as never, hours: 2 })).ok).toBe(false);
     s.submit(env(s.state, { type: 'boostLabor', bodyId: body, job: 'industry', hours: 2 }));
     s.tick();
     expect(myCol(s.state).labor.boost?.job).toBe('industry');
@@ -187,7 +187,7 @@ describe('small population workforce and AI progress (F4.1-02)', () => {
 });
 
 import { readFileSync } from 'node:fs';
-import { loadSave, createSave } from '../src/persist/save';
+import { loadSave, createSave, SAVE_VERSION } from '../src/persist/save';
 import { FLUID_SPEC, FUEL_RECIPES, fluidLedger, PROFILE_PERMILLE, TANK_T, tankProfile, phaseAt } from '../src/sim/fluids';
 import { templatePreview, POWER_WARN_OFF, POWER_WARN_ON, POWER_WARN_QUIET_TICKS } from '../src/sim/economy';
 import { CAP_DAYS_BASE } from '../src/sim/life';
@@ -256,7 +256,7 @@ describe('liquid/gas stocks and tanks (F4.1-03)', () => {
     const exp = JSON.parse(readFileSync('tests/fixtures/save-v7-f40-species.expected.json', 'utf8')) as { savedTick: number; colonies: { bodyId: number; liquid: number; liquidCap: number }[] };
     const { state, migratedFrom } = loadSave(text);
     expect(migratedFrom).toBe(7);
-    expect(state.schema).toBe(10);
+    expect(state.schema).toBe(11);
     expect(state.tick).toBe(exp.savedTick);
     const st = state.states[0]!;
     for (const c of exp.colonies) {
@@ -267,7 +267,7 @@ describe('liquid/gas stocks and tanks (F4.1-03)', () => {
     const s = new Session(state);
     run(s, DAY_TICKS);
     const again = loadSave(createSave(s.state, s.log));
-    expect(again.migratedFrom).toBe(10);
+    expect(again.migratedFrom).toBe(SAVE_VERSION);
   });
 });
 

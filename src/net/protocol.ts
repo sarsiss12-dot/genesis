@@ -22,7 +22,7 @@ import type { Body, GameState, Id, PoliticalState, Sector, SpeciesRecord, Unit, 
  * (hidden bodies absent); other states' occupants only in live sight; land
  * elevation of unmapped sectors unknown; schema-10 state.
  */
-export const PROTOCOL_VERSION = 10;
+export const PROTOCOL_VERSION = 11;
 
 export type Role = 'admin' | 'player';
 

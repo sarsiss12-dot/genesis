@@ -347,7 +347,7 @@ describe('saves v3/v4 -> v5 (F2.1-01/06, real F2.0 fixtures)', () => {
     const text = readFileSync('tests/fixtures/save-v3-f20.json', 'utf8');
     const exp = JSON.parse(readFileSync('tests/fixtures/save-v3-f20.expected.json', 'utf8')) as { hashAfter300: string };
     const { state, log, migratedFrom } = loadSave(text);
-    expect([migratedFrom, state.schema]).toEqual([3, 10]);
+    expect([migratedFrom, state.schema]).toEqual([3, 11]);
     expect(state.states.every((x) => x.life === null && x.known === null)).toBe(true);
     const s = new Session(state, log);
     for (let i = 0; i < 300; i++) s.tick();
@@ -359,7 +359,7 @@ describe('saves v3/v4 -> v5 (F2.1-01/06, real F2.0 fixtures)', () => {
     const exp = JSON.parse(readFileSync('tests/fixtures/save-v4-f20.expected.json', 'utf8')) as { hashAfter300: string };
     const original = JSON.parse(text) as { state: GameState };
     const { state, log, migratedFrom } = loadSave(text);
-    expect([migratedFrom, state.schema]).toEqual([4, 10]);
+    expect([migratedFrom, state.schema]).toEqual([4, 11]);
     expect(state.species[0]!.design.anatomy.plan).toBe('bilateralHorizontal');
     expect(state.species[0]!.design.anatomy.tentacles).toBe(4);
     // No free resources and no reset: stocks and population are exactly as saved.

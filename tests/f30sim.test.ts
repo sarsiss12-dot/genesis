@@ -127,22 +127,22 @@ describe('workforce (F3.0-02)', () => {
   });
 
   it('automatic, priority and manual allocation', () => {
-    const demand: JobMap = { food: 600, industry: 300, build: 300, service: 300 };
+    const demand: JobMap = { food: 600, service: 300, mining: 0, industry: 300, build: 300, science: 0 };
     const auto = targetJobs(DEFAULT_LABOR as LaborPolicy, 1000, demand, false).jobs;
     // F4.1-02 life-safety minimum: farms/pumps, upkeep (all of build here), then half the services.
-    expect(auto).toEqual({ food: 600, service: 100, build: 300, industry: 0 });
-    const prio: LaborPolicy = { ...DEFAULT_LABOR, mode: 'priority', priority: ['industry', 'build', 'food', 'service'] };
-    expect(targetJobs(prio, 1000, demand, false).jobs).toEqual({ industry: 300, build: 300, food: 400, service: 0 });
+    expect(auto).toEqual({ food: 600, service: 100, mining: 0, build: 300, industry: 0, science: 0 });
+    const prio: LaborPolicy = { ...DEFAULT_LABOR, mode: 'priority', priority: ['industry', 'mining', 'science', 'build', 'food', 'service'] };
+    expect(targetJobs(prio, 1000, demand, false).jobs).toEqual({ industry: 300, mining: 0, science: 0, build: 300, food: 400, service: 0 });
     // Critical shortage puts food first even in priority mode.
     expect(targetJobs(prio, 1000, demand, true).jobs.food).toBe(600);
-    const manual: LaborPolicy = { ...DEFAULT_LABOR, mode: 'manual', shares: { food: 200, industry: 500, build: 100, service: 0 } };
+    const manual: LaborPolicy = { ...DEFAULT_LABOR, mode: 'manual', shares: { food: 200, service: 0, mining: 0, industry: 500, build: 100, science: 0 } };
     const m = targetJobs(manual, 1000, demand, false).jobs;
-    expect(m).toEqual({ food: 200, industry: 300, build: 100, service: 0 }); // clamped to need; the rest stays free
+    expect(m).toEqual({ food: 200, service: 0, mining: 0, industry: 300, build: 100, science: 0 }); // clamped to need; the rest stays free
   });
 
   it('moves gradually toward the target without oscillating', () => {
     let cur = zeroJobs();
-    const target: JobMap = { food: 30000, industry: 5000, build: 2000, service: 8000 };
+    const target: JobMap = { food: 30000, service: 8000, mining: 3000, industry: 2000, build: 2000, science: 0 };
     const dist = (a: JobMap) => Object.keys(target).reduce((x, k) => x + Math.abs(a[k as keyof JobMap] - target[k as keyof JobMap]), 0);
     let last = dist(cur);
     for (let i = 0; i < 60 && last > 0; i++) {
@@ -161,9 +161,9 @@ describe('workforce (F3.0-02)', () => {
     const [me, ai] = s.state.states as [PoliticalState, PoliticalState];
     const hb = s.state.homeBodyId;
     const ok = (env: Envelope) => validateShape(env).ok && validateCommand(s.state, env).ok;
-    expect(ok({ issuer: me.id, cmd: { type: 'setLabor', bodyId: hb, mode: 'manual', shares: { food: 600, industry: 100, build: 100, service: 100 } } })).toBe(true);
+    expect(ok({ issuer: me.id, cmd: { type: 'setLabor', bodyId: hb, mode: 'manual', shares: { food: 600, service: 100, mining: 50, industry: 50, build: 100, science: 0 } } })).toBe(true);
     // Malformed: shares over 1000 in total, missing order, unknown mode.
-    expect(validateShape({ issuer: me.id, cmd: { type: 'setLabor', bodyId: hb, mode: 'manual', shares: { food: 900, industry: 100, build: 100, service: 0 } } }).ok).toBe(false);
+    expect(validateShape({ issuer: me.id, cmd: { type: 'setLabor', bodyId: hb, mode: 'manual', shares: { food: 900, service: 0, mining: 50, industry: 50, build: 100, science: 0 } } }).ok).toBe(false);
     expect(validateShape({ issuer: me.id, cmd: { type: 'setLabor', bodyId: hb, mode: 'priority' } }).ok).toBe(false);
     expect(validateShape({ issuer: me.id, cmd: { type: 'setLabor', bodyId: hb, mode: 'chaos' } } as unknown as Envelope).ok).toBe(false);
     // Unauthorized: the host, a body without my colony, another state's sector.
@@ -180,7 +180,7 @@ describe('workforce (F3.0-02)', () => {
     expect(validateCommand(classic.state, { issuer: classic.state.states[0]!.id, cmd: { type: 'setCrisisPolicy', policy: 'allow' } }).ok).toBe(false);
     // Applied through a tick.
     s.submit({ issuer: me.id, cmd: { type: 'setHarvest', bodyId: hb, sector: mine.index, mode: 'protect' } });
-    s.submit({ issuer: me.id, cmd: { type: 'setLabor', bodyId: hb, mode: 'priority', priority: ['service', 'food', 'build', 'industry'] } });
+    s.submit({ issuer: me.id, cmd: { type: 'setLabor', bodyId: hb, mode: 'priority', priority: ['service', 'food', 'build', 'mining', 'industry', 'science'] } });
     s.tick();
     expect(colonyOf(me, hb)!.harvest[String(mine.index)]).toBe('protect');
     expect(colonyOf(me, hb)!.labor.mode).toBe('priority');
@@ -455,7 +455,7 @@ describe('save v6 and projection (F3.0-08)', () => {
     const text = readFileSync('tests/fixtures/save-v5-f21-species.json', 'utf8');
     const exp = JSON.parse(readFileSync('tests/fixtures/save-v5-f21-species.expected.json', 'utf8')) as { totals: { id: number; life: { food: number; liquid: number; health: number }; pop: number }[] };
     const { state, log, migratedFrom } = loadSave(text);
-    expect([migratedFrom, state.schema]).toEqual([5, 10]);
+    expect([migratedFrom, state.schema]).toEqual([5, 11]);
     for (const t of exp.totals) {
       const st = state.states.find((x) => x.id === t.id)!;
       const cols = st.life!.colonies;
@@ -480,7 +480,7 @@ describe('save v6 and projection (F3.0-08)', () => {
     const text = readFileSync('tests/fixtures/save-v5-f21-classic.json', 'utf8');
     const exp = JSON.parse(readFileSync('tests/fixtures/save-v5-f21-classic.expected.json', 'utf8')) as { hashAfter300: string };
     const { state, log, migratedFrom } = loadSave(text);
-    expect([migratedFrom, state.schema]).toEqual([5, 10]);
+    expect([migratedFrom, state.schema]).toEqual([5, 11]);
     expect(state.states.every((x) => x.life === null)).toBe(true);
     const s = new Session(state, log);
     run(s, 300);
@@ -493,7 +493,7 @@ describe('save v6 and projection (F3.0-08)', () => {
     save.state.states[0]!.life!.colonies[0]!.food = -5;
     expect(() => loadSave(JSON.stringify(save))).toThrow();
     const save2 = JSON.parse(createSave(s.state, s.log)) as { state: GameState };
-    save2.state.states[0]!.life!.colonies[0]!.labor.shares = { food: 900, industry: 900, build: 0, service: 0 };
+    save2.state.states[0]!.life!.colonies[0]!.labor.shares = { food: 900, service: 0, mining: 0, industry: 900, build: 0, science: 0 };
     expect(() => loadSave(JSON.stringify(save2))).toThrow();
   });
 
