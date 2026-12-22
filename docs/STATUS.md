@@ -1,7 +1,9 @@
 # GENESIS — STATUS
 
-Tarih: 2026-12-21
-Aktif paket: yok. Son paket: **F5.1 + F6.0 — KISMEN, teslim edildi** ([F5.1-F6.0](prompts/F5.1-F6.0.md), rapor [reports/F5.1-F6.0](reports/F5.1-F6.0.md)). 13 alt görevin 2'si TAMAMLANDI (F5.1-00, F5.1-01), 11'i KISMEN (F5.1-02..05, F6.0-01..07). Uygulanan ve test edilenler:
+Tarih: 2026-12-22
+Aktif paket: **F6.1 — sürüyor** ([F6.1](prompts/F6.1.md); 9 görev F6.1-00..08, hepsi BEKLİYOR). Taban `b1b2ba2`; öncelik [ROADMAP_PRIORITY_V3](ROADMAP_PRIORITY_V3.md), [inceleme](reviews/F5.1-F6.0.md).
+
+Son paket: **F5.1 + F6.0 — KISMEN, teslim edildi** ([F5.1-F6.0](prompts/F5.1-F6.0.md), rapor [reports/F5.1-F6.0](reports/F5.1-F6.0.md)). 13 alt görevin 2'si TAMAMLANDI (F5.1-00, F5.1-01), 11'i KISMEN (F5.1-02..05, F6.0-01..07). Uygulanan ve test edilenler:
 - P0 bilgi sınırı: açık izin listeli görünüm; gizli gövde gönderilmiyor; kalıcı harita, canlı görüş ve son görülen ayrı; analitik gözlem engeli; kenar oku (KI-0042 kapandı);
 - bina site'leri ve kompleksler, hayalet yerleşim, deniz tabanı zemini, eğim sınırı (KI-0045 kapandı);
 - depo ekip kapasitesi, gerçek yürüyüş mesafesi, habitat erişimi; deniz tabanı portu testli (KI-0043 kapandı, kalan KI-0048);

@@ -946,3 +946,25 @@ Kaynak: [prompts/F5.1-F6.0](prompts/F5.1-F6.0.md), bağımsız inceleme [reviews
 ### F6.0-07 — Doğrulama ve teslim
 - Durum: KISMEN · Kanıt: TR-037..040 · Kalan: gerçek cihaz/ağ (KI-0001, KI-0002) · Commit: rapor commit'i
 
+
+## F6.1 — Gezegen oynanabilirlik kapısı: Android, iş gücü, ekonomi ve yerel operasyonlar
+Prompt: [prompts/F6.1.md](prompts/F6.1.md) (main `88833b3`'ten dosya olarak alındı). Taban `b1b2ba2`. Öncelik [ROADMAP_PRIORITY_V3](ROADMAP_PRIORITY_V3.md) ve [inceleme](reviews/F5.1-F6.0.md). Main merge/deploy yok; F6.2/F7 başlatılmaz.
+
+### F6.1-00 — Başlangıç, kabul tabanı (P0)
+- Durum: BEKLİYOR
+### F6.1-01 — Android: HUD ölçeği %70–120, canlı listelerde konum, kilitte pinch+pan (P0; KI-0014/0015)
+- Durum: BEKLİYOR
+### F6.1-02 — İstihdam slotları ve öncelik (P0; KI-0027)
+- Durum: BEKLİYOR
+### F6.1-03 — Sanayi, bilim ve YZ darboğazları (P0; KI-0046, KI-0031, KI-0024, KI-0052)
+- Durum: BEKLİYOR
+### F6.1-04 — Fiziksel yerleşim, depo hizmeti, damar (P1; KI-0048, KI-0049)
+- Durum: BEKLİYOR
+### F6.1-05 — Yerel araç görev ve ikmal kabulü (P1; KI-0050..0053)
+- Durum: BEKLİYOR
+### F6.1-06 — Bilgi yetkisi, kayıt, determinizm (P0 çapraz)
+- Durum: BEKLİYOR
+### F6.1-07 — Performans (P1; KI-0054, KI-0020, KI-0012)
+- Durum: BEKLİYOR
+### F6.1-08 — Kabul, test, rapor (P0)
+- Durum: BEKLİYOR
