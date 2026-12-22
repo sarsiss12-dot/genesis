@@ -977,3 +977,25 @@ Prompt: [prompts/F6.1.md](prompts/F6.1.md) (main `88833b3`'ten dosya olarak alı
 ### F6.1-08 — Kabul, test, rapor (P0)
 - Durum: TAMAMLANDI
 - Kanıt: verify, ui e2e, bench M1/M6/M7, görüntüler, rapor, belgeler · Commit: rapor commit'i
+
+## F6.2 — Gezegen döngüsünün kapanışı, görsel araştırma ağacı ve karakteristik varlıklar
+Prompt: [prompts/F6.2.md](prompts/F6.2.md) (main `61a5f28`'ten dosya olarak alındı). Taban `ecdf641`. Öncelik [ROADMAP_PRIORITY_V3](ROADMAP_PRIORITY_V3.md), [F6.1 incelemesi](reviews/F6.1.md), [görsel yön](design/F6.2_VISUAL_DIRECTION.md), [araştırma ağacı](design/RESEARCH_TREE_UI.md). Main merge/deploy yok; F7 başlatılmaz.
+
+### F6.2-00 — Bağlam ve çalışma bütçesi (P0)
+- Durum: BEKLİYOR
+### F6.2-01 — Enerji ve istihdam muhasebesi (P0; F6.1-02/06 yeniden açıldı, KI-0027/0058)
+- Durum: BEKLİYOR
+### F6.2-02 — Geniş kompleksler, yerleşim, depo ve maden otomasyonu (P1; F6.1-04, KI-0048/0049)
+- Durum: BEKLİYOR
+### F6.2-03 — Keşif/ikmal yaşam döngüsü ve araç erişimi (P1; KI-0055/0057/0058/0050)
+- Durum: BEKLİYOR
+### F6.2-04 — Görsel teknoloji ağacı ve bağımsız habitat yolları (P1)
+- Durum: BEKLİYOR
+### F6.2-05 — Görsel inşa kartları, iş gücü bölümü, araç/filo okunabilirliği (P1)
+- Durum: BEKLİYOR
+### F6.2-06 — Ortak prosedürel varlık ve materyal (P1 temel, P2 genişleme)
+- Durum: BEKLİYOR
+### F6.2-07 — Gezegen, flora, derinlik/filtre, görünürlük (P2)
+- Durum: BEKLİYOR
+### F6.2-08 — Test, performans, kayıt ve rapor (P0)
+- Durum: BEKLİYOR

@@ -1,7 +1,7 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-22
-Aktif paket: yok — **F6.1 teslim edildi (KISMEN)**; F6.2/F7 başlatılmadı.
+Aktif paket: **F6.2 — sürüyor** ([F6.2](prompts/F6.2.md); 9 görev F6.2-00..08). Taban `ecdf641`; [F6.1 incelemesi](reviews/F6.1.md) F6.1-02 enerji/işçi alt kabulünü yeniden açtı (F6.2-01).
 
 Son paket: **F6.1 — KISMEN, teslim edildi** ([F6.1](prompts/F6.1.md), rapor [reports/F6.1](reports/F6.1.md)). 9 görevin 4'ü TAMAMLANDI (F6.1-00, 02, 06, 08), 4'ü KISMEN (F6.1-01, 03, 05, 07), 1'i BEKLİYOR (F6.1-04). Öne çıkanlar:
 - Android HUD ölçeği %70–120, canlı listelerde konum korunuyor, kilitte pinch+pan (yalnız emülasyon);
