@@ -61,7 +61,7 @@ export type Command =
   /** F4.0-03: a scout samples and analyses the deposits of its sector (takes SURVEY_TICKS). */
   | { type: 'survey'; unitId: Id }
   /** F4.0-03/04: target (minimum) stock of a material in a colony; null restores the default. */
-  | { type: 'setTarget'; bodyId: Id; material: Material; amount: number | null }
+  | { type: 'setTarget'; bodyId: Id; material: Material; amount: number | null; reserve?: number | null }
   /** F4.0-05: power priority of the colony's industrial consumers. */
   | { type: 'setPowerOrder'; bodyId: Id; order: PowerUse[] }
   /** F4.0-07: create, change or remove a zone. */
@@ -226,6 +226,7 @@ export function validateShape(env: unknown): Validation {
       if (!isSafeInt(c.bodyId)) return fail('setTarget.bodyId must be an integer');
       if (!MATERIALS.includes(c.material as Material)) return fail('setTarget.material unknown');
       if (c.amount !== null && (!isSafeInt(c.amount) || (c.amount as number) < 0 || (c.amount as number) > 1_000_000)) return fail('setTarget.amount must be 0..1000000 or null');
+      if (c.reserve !== undefined && c.reserve !== null && (!isSafeInt(c.reserve) || (c.reserve as number) < 0 || (c.reserve as number) > 1_000_000)) return fail('setTarget.reserve must be 0..1000000 or null');
       return ok;
     case 'setPowerOrder': {
       const o = c.order;
@@ -733,6 +734,14 @@ export function applyCommand(state: GameState, env: Envelope): void {
       if (cmd.amount === null) delete col.targets[cmd.material];
       else col.targets[cmd.material] = cmd.amount;
       col.targets = canonicalMats(col.targets);
+      // F6.3-CLOSE-03: optional minimum reserve (absent: unchanged; null: cleared).
+      if (cmd.reserve !== undefined) {
+        const r = { ...(col.reserves ?? {}) };
+        if (cmd.reserve === null || cmd.reserve === 0) delete r[cmd.material];
+        else r[cmd.material] = cmd.reserve;
+        if (Object.keys(r).length) col.reserves = canonicalMats(r);
+        else delete col.reserves;
+      }
       return;
     }
     case 'setPowerOrder': {

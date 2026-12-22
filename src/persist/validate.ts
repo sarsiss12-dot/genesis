@@ -222,6 +222,8 @@ function matOk(m: unknown, where: string, e: string[]): void {
 function validateEconomy(c: Record<string, unknown>, w: string, b: { sectors: unknown[] } | undefined, e: string[], nextId: number): void {
   matOk(c.stock, `${w} stock`, e);
   matOk(c.targets, `${w} targets`, e);
+  if (c.reserves !== undefined) matOk(c.reserves, `${w} reserves`, e);
+  if (c.industryAt !== undefined && !isIntV(c.industryAt)) e.push(`${w} industryAt must be a non-negative integer`);
   const n = b?.sectors.length ?? 0;
   const sectorOk = (v: unknown) => isIntV(v) && (v as number) < n;
   const ids = new Set<number>();

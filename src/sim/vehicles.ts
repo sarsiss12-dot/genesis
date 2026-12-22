@@ -970,7 +970,12 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
         }
       }
       const full = (s.fuelCap - v.fuel < (s.carrier === 'battery' ? 1 : 1000) || fuelEmptyStock(col, s, grid)) && v.power >= AUX_POWER_KWH - 1;
-      if (!full) continue;
+      if (!full) {
+        // F6.3-CLOSE-03: supply is flowing again: an old "no stock" warning no longer holds (a vehicle
+        // charging from the grid surplus is waiting for a full tank, not stuck).
+        if (v.warn?.startsWith('limanda') && !fuelEmptyStock(col, s, grid)) warn(u, null, events);
+        continue;
+      }
       if (fuelEmptyStock(col, s, grid) && v.fuel < (s.fuelCap >> 1)) {
         warn(u, `limanda ${CARRIER_LABEL[s.carrier ?? 'fuel']} stoku yok: ikmal bekleniyor`, events);
         continue;

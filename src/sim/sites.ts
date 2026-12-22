@@ -37,7 +37,14 @@ export const COMPLEX_TEMPLATES = {
   habitat: { label: 'Yaşam kompleksi', kind: 'civic', members: ['housing', 'housing', 'housing'] },
   campus: { label: 'Bilim kompleksi', kind: 'science', members: ['biolab', 'techlab', 'observatory'] },
   works: { label: 'Maden ve sanayi kompleksi', kind: 'industry', members: ['mine', 'refinery', 'storage'] },
-} as const satisfies Record<string, { label: string; kind: ComplexKind; members: readonly BuildingType[] }>;
+  // F6.3-CLOSE-03: seabed templates V1 (life and research first). Placed only in a liquid sector, on its
+  // seabed slots; each member keeps the ordinary building rules (habitat or crossing research, energy,
+  // workforce, materials), so a non-aquatic species needs the aquatic life-support research.
+  reefHabitat: { label: 'Sualtı yaşam kompleksi', kind: 'civic', members: ['housing', 'housing', 'storage'], medium: 'liquid' },
+  reefLab: { label: 'Sualtı araştırma kompleksi', kind: 'science', members: ['biolab', 'biolab', 'techlab'], medium: 'liquid' },
+} as const satisfies Record<string, { label: string; kind: ComplexKind; members: readonly BuildingType[]; medium?: 'liquid' }>;
+/** F6.3-CLOSE-03: the medium a template is restricted to (undefined: any sector the members allow). */
+export const templateMedium = (t: ComplexTemplate): 'liquid' | undefined => (COMPLEX_TEMPLATES[t] as { medium?: 'liquid' }).medium;
 export type ComplexTemplate = keyof typeof COMPLEX_TEMPLATES;
 export const COMPLEX_TEMPLATE_IDS = Object.keys(COMPLEX_TEMPLATES) as ComplexTemplate[];
 

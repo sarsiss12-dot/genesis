@@ -10,7 +10,7 @@ import { morphChildren } from './morph';
  * exactly what the next hour will do. Not the final HUD (F4.x HUD package).
  */
 import { hudZoom } from './hud';
-import { COMPLEX_TEMPLATE_IDS, COMPLEX_TEMPLATES, hasSite, slotCount, type ComplexTemplate } from '../sim/sites';
+import { COMPLEX_TEMPLATE_IDS, COMPLEX_TEMPLATES, hasSite, slotCount, templateMedium, type ComplexTemplate } from '../sim/sites';
 import { buildingIcon } from './architectureArt';
 import { BUILDING_JOBS, colonyFlows, colonyOf, JOB_LABEL, type ColonyFlows } from '../sim/life';
 import {
@@ -378,6 +378,14 @@ export class EconomyPanel {
     this.add('span', `hedef ${tgt}`, 'lp-share', row);
     this.button('+', `${MATERIAL_LABEL[m]} hedefini artır`, () => set(tgt + TARGET_STEP), row);
     this.button('Varsayılan', `${MATERIAL_LABEL[m]} hedefini varsayılana döndür`, () => set(null), row).disabled = col.targets[m] === undefined;
+    // F6.3-CLOSE-03: minimum reserve (refining never draws below it; mining automation keeps above it).
+    const rsv = col.reserves?.[m] ?? 0;
+    const rrow = this.add('div', '', 'lp-row', box);
+    rrow.dataset.role = 'ep-reserve';
+    const setR = (v: number) => this.send({ type: 'setTarget', bodyId: col.bodyId, material: m, amount: col.targets[m] ?? null, reserve: v > 0 ? v : null });
+    this.button('−', `${MATERIAL_LABEL[m]} asgari rezervini azalt`, () => setR(Math.max(0, rsv - TARGET_STEP)), rrow).disabled = rsv <= 0;
+    this.add('span', `asgari rezerv ${rsv}`, 'lp-share', rrow);
+    this.button('+', `${MATERIAL_LABEL[m]} asgari rezervini artır`, () => setR(rsv + TARGET_STEP), rrow);
   }
 
   // ------------------------------------------------------------ build
@@ -475,6 +483,8 @@ export class EconomyPanel {
       cx.dataset.role = 'ep-complexes';
       this.add('span', 'Kompleksler', 'ep-cat', cx);
       for (const id of COMPLEX_TEMPLATE_IDS) {
+        // F6.3-CLOSE-03: seabed templates are offered only on a liquid sector (and land ones stay listed).
+        if (templateMedium(id) === 'liquid' && !isOcean(body, sec)) continue;
         const tp = COMPLEX_TEMPLATES[id];
         const cp = complexPreview(s, me.id, body.id, sec.index, id, null);
         const card = this.add('div', '', `ep-card ep-complex${cp.ok ? '' : ' blocked'}`, cx);
@@ -644,6 +654,11 @@ export class EconomyPanel {
       this.button('+', `${z.name} bütçesini artır`, () => this.send({ type: 'zone', bodyId: col.bodyId, op: 'set', zoneId: z.id, budget: z.budget + 250 }), row);
       this.button('Sil', `${z.name} bölgesini sil`, () => this.send({ type: 'zone', bodyId: col.bodyId, op: 'remove', zoneId: z.id }), row);
       this.button('Şablon', `${z.name} şablon olarak kaydet`, () => this.send({ type: 'zoneTemplate', op: 'save', bodyId: col.bodyId, zoneId: z.id }), row).dataset.role = 'ep-template-save';
+      if (z.auto === 'full') {
+        // F6.3-CLOSE-03: a full-auto zone states what it would order next, or why it holds.
+        const sg = suggestBuild(s, me, col, f, rangeSectors(z.from, z.to, n), z.kind, z.plan);
+        this.add('p', 'none' in sg ? `Otomatik bekliyor: ${sg.none}` : `Sıradaki: ${BUILDING_STYLE[sg.building].label} s${sg.sector} — ${sg.reason}`, 'none' in sg ? 'hint' : undefined, box).dataset.role = 'ep-zone-status';
+      }
       if (z.auto === 'semi') {
         const sg = suggestBuild(s, me, col, f, rangeSectors(z.from, z.to, n), z.kind, z.plan);
         if ('none' in sg) this.add('p', `Öneri yok: ${sg.none}`, 'hint', box);

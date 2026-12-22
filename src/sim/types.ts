@@ -326,6 +326,13 @@ export interface Colony {
   stock: MaterialMap;
   /** F4.0-02/04: minimum/target stock per material for mining and production (absent = default). */
   targets: MaterialMap;
+  /**
+   * F6.3-CLOSE-03: minimum reserve per material (t): refining never draws an input below it and
+   * mining automation treats a stock under it as a shortage. Absent: the built-in floor only.
+   */
+  reserves?: MaterialMap;
+  /** F6.3-CLOSE-03: tick of the last mine/refinery order placed (AI cooldown). Absent: none yet. */
+  industryAt?: number;
   /** F4.0-06: work orders in queue order (the first MAX_ACTIVE unpaused ones progress). */
   orders: WorkOrder[];
   /** F4.0-07: zones of this colony. */

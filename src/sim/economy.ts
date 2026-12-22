@@ -27,7 +27,7 @@
  * assumptions pending playtests.
  */
 import { debitVein, veinCap, veinOf, veinReserve } from './veins';
-import { addSite, siteArt, syncAllSites, complexAt, COMPLEX_KINDS, COMPLEX_TEMPLATES, COMPLEX_WORK_PERMILLE, freeFootprint, freeSlot, hasSite, mergeFootprint, removeSite, slotBlock, slotCount, type ComplexTemplate } from './sites';
+import { addSite, siteArt, syncAllSites, complexAt, COMPLEX_KINDS, COMPLEX_TEMPLATES, COMPLEX_WORK_PERMILLE, freeFootprint, freeSlot, hasSite, mergeFootprint, removeSite, slotBlock, slotCount, templateMedium, type ComplexTemplate } from './sites';
 import { hash32, isLiquidSector } from './biosphere';
 import { isOcean } from './coords';
 import { weatherAt } from './ecology';
@@ -44,7 +44,7 @@ import { nextFloat } from './rng';
 import { UNDERGROUND_BUILDINGS } from './constants';
 import type { TickEvent } from './events';
 import { observationMilli, observeHour } from './sky';
-import { vehicleHour, vehicleProductionHour } from './vehicles';
+import { DOCK_CHARGE_KW, vehicleHour, vehicleProductionHour, vehicleStats } from './vehicles';
 import { LAB_ORDER, buildingLock, canCrossBuild, canExcavate, canMineRare, claimSite, labOutput, LAB_TYPES, LAB_RATE, recipeLock, researchHour, techRate, type LabInput } from './research';
 import {
   BUILDING_TYPES,
@@ -121,6 +121,8 @@ export function targetOf(col: Colony, m: Material): number {
 }
 /** Raw inputs are never refined below this (critical construction material stays available). */
 export const INPUT_FLOOR = 150;
+/** F6.3-CLOSE-03: the stock under which mining automation sees a shortage: a third of the target, or the reserve. */
+export const lowMark = (col: Colony, m: Material): number => Math.max(Math.floor(targetOf(col, m) / 3), col.reserves?.[m] ?? 0);
 
 export interface Recipe {
   id: string;
@@ -1041,7 +1043,7 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
         const t = targetOf(col, r.out);
         const g = t > 0 ? Math.floor(((t - (stock[r.out] ?? 0)) * 1000) / t) : 0;
         if (g <= 0) continue;
-        const alt = r.inputs.findIndex((inp) => (Object.entries(inp) as [Material, number][]).every(([m, v]) => (stock[m] ?? 0) - v >= ((RESOURCES as readonly string[]).includes(m) ? INPUT_FLOOR : keep(fac, m))));
+        const alt = r.inputs.findIndex((inp) => (Object.entries(inp) as [Material, number][]).every(([m, v]) => (stock[m] ?? 0) - v >= Math.max(col.reserves?.[m] ?? 0, (RESOURCES as readonly string[]).includes(m) ? INPUT_FLOOR : keep(fac, m))));
         if (alt < 0) {
           why.push(`${MATERIAL_LABEL[r.out]}: girdi yok (${r.inputs.map((inp) => Object.keys(inp).map((m) => MATERIAL_LABEL[m as Material]).join('+')).join(' veya ')})`);
           continue;
@@ -1483,6 +1485,7 @@ export function complexPreview(state: GameState, stId: Id, bodyId: Id, sector: n
   const sec = body?.sectors[sector];
   const col = st.life?.colonies.find((c) => c.bodyId === bodyId);
   if (!body || !sec || !col) return fail('bu gövdede koloniniz yok');
+  if (templateMedium(template) === 'liquid' && !isOcean(body, sec)) return fail('sualtı kompleksi yalnız sıvı sektörüne (deniz tabanı) kurulur');
   const pend = col.orders.filter((o) => o.kind === 'build' && o.sector === sector && o.layer === 'surface' && o.slot !== undefined).map((o) => o.slot!);
   const used = usedSlots(sec.buildings) + pendingIn(col, sector, 'surface');
   if (used + w > sectorCapacity(body, sec)) return fail(`sektörde ${w} yer gerekli (${used}/${sectorCapacity(body, sec)} dolu)`);
@@ -1553,6 +1556,7 @@ export function excavatePreview(state: GameState, stId: Id, bodyId: Id, sector: 
 /** Reserve the cost and queue the order (atomic: the caller has validated). */
 export function placeOrder(state: GameState, col: Colony, o: Omit<WorkOrder, 'id' | 'done' | 'held' | 'paused'>): WorkOrder {
   const order: WorkOrder = { id: state.nextId++, ...o, done: 0, held: canonicalMats({ ...o.cost }), paused: false };
+  if (o.kind === 'build' && (o.building === 'mine' || o.building === 'refinery')) col.industryAt = state.tick;
   // F5.0-08: the crew walks from the nearest depot (reserved materials travel with it).
   const body = findBody(state, col.bodyId);
   const owner = body?.sectors[o.sector]?.owner ?? null;
@@ -1715,6 +1719,50 @@ export interface Suggestion {
   reason: string;
 }
 
+/** F6.3-CLOSE-03: automation sizes industry to this horizon: current flow reaching the target sooner is enough. */
+export const INDUSTRY_HORIZON_H = 48;
+/** F6.3-CLOSE-03: hours between two AI mine/refinery orders (on top of the shared limits). */
+export const AI_INDUSTRY_COOLDOWN_H = 24;
+export interface IndustryLimit {
+  building: 'mine' | 'refinery';
+  material: Material;
+  /** True: automation may order one more; false: it stops, `reason` says why. */
+  go: boolean;
+  reason: string;
+}
+/**
+ * F6.3-CLOSE-03: whether mining/refining automation (zones and AI alike) may order one more mine or
+ * refinery for a material: pending orders, target/reserve demand, storage, known reserve, free
+ * workforce, energy, refinery inputs and the current flow toward the target decide, in that order.
+ * Manual building is not limited by this (only by buildPreview).
+ */
+export function industryLimit(state: GameState, st: PoliticalState, col: Colony, f: ColonyFlows, est: EconomyPlan, building: 'mine' | 'refinery', m: Material, ai = false): IndustryLimit {
+  const body = findBody(state, col.bodyId)!;
+  const out = (go: boolean, reason: string): IndustryLimit => ({ building, material: m, go, reason });
+  const label = MATERIAL_LABEL[m];
+  const stock = col.stock[m] ?? 0;
+  const target = targetOf(col, m);
+  if (col.orders.some((o) => o.kind === 'build' && o.building === building)) return out(false, `${building === 'mine' ? 'maden' : 'rafineri'} siparişi zaten bekliyor`);
+  if (stock >= lowMark(col, m)) return out(false, `${label} stoku yeterli (${stock}/${target} t${col.reserves?.[m] ? `, rezerv ${col.reserves[m]}` : ''})`);
+  const reserved = Object.values(est.reserved).reduce((a, v) => a + (v ?? 0), 0);
+  if ((total(col.stock) + reserved) * 100 >= est.cap * 95) return out(false, `depo dolu (${total(col.stock) + reserved}/${est.cap} t): tampon dolarken yeni tesis yok`);
+  const free = f.workforce - f.coreCap - f.upkeep - Math.ceil(f.demand.service / 2) - f.demand.mining - f.demand.industry - f.demand.science;
+  if (free < (building === 'mine' ? 100 : 1000)) return out(false, `boşta işgücü yok (${Math.max(0, free)} kişi)`);
+  if (est.grid.components.some((c) => c.servedKw < c.demandKw)) return out(false, `enerji açığı: yeni ${building === 'mine' ? 'maden' : 'rafineri'} çalışamaz (${POWER_KW[building]} kW)`);
+  if (building === 'mine') {
+    const known = body.sectors.some((s) => s.owner === st.id && isAssayed(st, body.id, s.index) && (s.surface[m as Resource] ?? 0) > 0);
+    if (!known) return out(false, `${label}: bilinen rezerv yok (analiz edilmiş damar yok veya tükendi)`);
+  } else {
+    const per = FACILITY_RATE.refinery * 24;
+    const fed = RECIPES.filter((r) => r.out === m).some((r) => r.inputs.some((inp) => (Object.entries(inp) as [Material, number][]).every(([k, v]) => (col.stock[k] ?? 0) - Math.max(INPUT_FLOOR, col.reserves?.[k] ?? 0) >= v * per)));
+    if (!fed) return out(false, `rafineri girdisi yetersiz: ${label} için bir günlük girdi yok`);
+  }
+  const flow = est.delta[m] ?? 0;
+  if (flow > 0 && Math.ceil((target - stock) / flow) <= INDUSTRY_HORIZON_H) return out(false, `mevcut ${building === 'mine' ? 'maden' : 'rafineri'} kapasitesi yeterli (${label} hedefe ~${Math.ceil((target - stock) / flow)} sa)`);
+  if (ai && col.industryAt !== undefined && state.tick - col.industryAt < AI_INDUSTRY_COOLDOWN_H * 60) return out(false, `bekleme süresi (son sanayi siparişinden ${Math.floor((state.tick - col.industryAt) / 60)} sa)`);
+  return out(true, `${label} stoku ${stock}/${target} t, akış ${flow} t/sa`);
+}
+
 /**
  * The next useful building for a set of sectors (shared by zone automation,
  * semi-automatic suggestions and the AI): food and life liquid first, then
@@ -1765,13 +1813,32 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
   const firstRefinery = !hungry && allow('industry') && built('refinery') === 0 && !queued('refinery') && f.workforce - f.coreCap - f.upkeep - Math.ceil(f.demand.service / 2) >= ORDER_CREW;
   if (firstRefinery) add('refinery', 'rafineri yok: çelik/tel üretilemiyor', (s) => (est.grid.sectorComp.has(s.index) || est.grid.components.some((c) => c.nodes.some((x) => ring(x, s.index, body.sectors.length) <= SERVE_REACH)) ? 2 : est.grid.components.length ? 0 : 1));
   if (!hungry && allow('housing') && f.population * 100 >= f.housing * 92 && !queued('housing')) add('housing', 'konut doluluğu ≥ %92', (s) => 1 + s.population);
-  if (!hungry && allow('energy') && (powerShort || !anyGrid) && !queued('solar') && !queued('geothermal')) {
+  // F6.3-CLOSE-03: battery vehicles waiting at a dock for a charge the grid surplus cannot give are a
+  // real energy demand too (sizing industry down no longer leaves the deficit that built the generator).
+  // The fleet's dock charging power (DOCK_CHARGE_KW per battery vehicle) counts against the spare
+  // generation, so the generator comes with the fleet, not after it has waited. Only on a grid without
+  // solar: one hour's spare of a solar grid is 0 every night, and would ask for generators forever
+  // (solar grids answer the waiting vehicles below).
+  const chargeKw = state.units.reduce((a, u) => a + (u.kind === 'vehicle' && u.owner === st.id && u.vehicle && vehicleStats(u.vehicle.look.parts).carrier === 'battery' ? DOCK_CHARGE_KW : 0), 0);
+  const spareKw = est.grid.components.reduce((a, c) => Math.max(a, c.spareKw), 0);
+  const solarGrid = body.sectors.some((q) => q.owner === st.id && (q.buildings.solar ?? 0) > 0);
+  const chargeWait = anyGrid && !solarGrid && chargeKw > 0 && spareKw < chargeKw || state.units.some((u) => u.kind === 'vehicle' && u.owner === st.id && u.vehicle?.task.kind === 'refuel' && (u.vehicle.warn ?? '').startsWith('limanda batarya'));
+  if (!hungry && allow('energy') && (powerShort || !anyGrid || chargeWait) && !queued('solar') && !queued('geothermal')) {
     // F5.0-04: only a generator the state has researched (its starter energy source is always known).
     const light = (body.climate?.fluxPermille ?? 0) >= 500 && !isOcean(body, body.sectors[owned[0]!]!) && !buildingLock(st, 'solar') || !!buildingLock(st, 'geothermal');
     // New generators join the existing grid (within LINK_REACH of a node) where there is one.
     const nodes = est.grid.components.flatMap((c) => c.nodes);
     const near = (s: Sector) => !nodes.length || nodes.some((x) => ring(x, s.index, body.sectors.length) <= LINK_REACH);
-    add(light ? 'solar' : 'geothermal', anyGrid ? 'enerji açığı veya bağlantısız tüketici' : 'şebeke yok', (s) => (!near(s) ? 0 : light ? 1 + (isOcean(body, s) ? 0 : 1) : geoPotential(state, body, s)));
+    add(light ? 'solar' : 'geothermal', !powerShort && anyGrid && chargeWait ? 'araç şarjı için şebeke fazlası yok' : anyGrid ? 'enerji açığı veya bağlantısız tüketici' : 'şebeke yok', (s) => (!near(s) ? 0 : light ? 1 + (isOcean(body, s) ? 0 : 1) : geoPotential(state, body, s)));
+  }
+  // F6.3-CLOSE-03: a dock where battery vehicles wait off every grid gets a pylon chain toward it
+  // (each link within reach of the grid; the depot's service reach then covers the dock).
+  const waitDocks = state.units.flatMap((u) => (u.kind === 'vehicle' && u.owner === st.id && u.vehicle?.task.kind === 'refuel' && (u.vehicle.warn ?? '').startsWith('limanda') ? [u.vehicle.task.dock] : []));
+  const allNodes = est.grid.components.flatMap((c) => c.nodes);
+  const offDock = waitDocks.find((k) => !est.grid.sectorComp.has(k) && !allNodes.some((x) => ring(x, k, body.sectors.length) <= SERVE_REACH));
+  if (!hungry && allow('energy') && offDock !== undefined && allNodes.length && !queued('pylon')) {
+    const n = body.sectors.length;
+    add('pylon', `s${offDock} limanı şebekede değil: pil araçları şarj olamıyor`, (s) => (allNodes.some((x) => ring(x, s.index, n) <= LINK_REACH) && !allNodes.includes(s.index) ? 1000 - ring(s.index, offDock, n) : 0));
   }
   if (!hungry && allow('energy') && est.grid.unconnected.length && !queued('pylon')) {
     const target = est.grid.unconnected[0]!;
@@ -1782,7 +1849,14 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
   // in proportion to its staff, so 40 % of a crew (100) is enough to start one in a small colony.
   const freeWorkers = f.workforce - f.coreCap - f.upkeep - Math.ceil(f.demand.service / 2) - f.demand.mining - f.demand.industry - f.demand.science;
   const staffable = freeWorkers >= 100;
-  const rawShort = staffable ? (['silicate', 'iron', 'copper', 'carbon'] as const).find((r) => (col.stock[r] ?? 0) < targetOf(col, r) / 3) : undefined;
+  // F6.3-CLOSE-03: one more mine only past the shared industry limits (the first short material that passes).
+  const held: string[] = [];
+  const gate = (b: 'mine' | 'refinery', m: Material) => {
+    const g = industryLimit(state, st, col, f, est, b, m, kinds === 'ai');
+    if (!g.go && (col.stock[m] ?? 0) < lowMark(col, m)) held.push(g.reason);
+    return g.go;
+  };
+  const rawShort = staffable && allow('mining') && !hungry ? (['silicate', 'iron', 'copper', 'carbon'] as const).find((r) => (col.stock[r] ?? 0) < lowMark(col, r) && gate('mine', r)) : undefined;
   // F4.1-02: power users go where the grid already serves (an unconnected refinery cannot make the wire a pylon needs).
   // F5.0-01: with a grid, an unserved sector scores 0 (a refinery there deadlocks: the pylon it needs takes wire it cannot make).
   const served = (s: Sector) => (est.grid.sectorComp.has(s.index) || est.grid.components.some((c) => c.nodes.some((x) => ring(x, s.index, body.sectors.length) <= SERVE_REACH)) ? 2 : anyGrid ? 0 : 1);
@@ -1791,8 +1865,8 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
   if (!hungry && staffable && allow('industry') && built('refinery') > 0 && built('workshop') === 0 && !queued('workshop')) add('workshop', 'bileşen üretimi için atölye yok', served);
   // F5.0-01 (KI-0039): a large colony sizes refining to its free workforce (one refinery per ~100k
   // people) when refined stock is short; real orders, real inputs, no bonus.
-  const refinedShort = (['steel', 'wire'] as const).some((r) => (col.stock[r] ?? 0) < targetOf(col, r) / 3);
-  if (!hungry && freeWorkers >= 1000 && allow('industry') && refinedShort && built('refinery') > 0 && built('refinery') < 1 + Math.floor(f.population / 100_000) && !queued('refinery')) add('refinery', 'rafine stok düşük ve boşta işçi var', served);
+  const refinedShort = !hungry && allow('industry') && built('refinery') > 0 && built('refinery') < 1 + Math.floor(f.population / 100_000) ? (['steel', 'wire'] as const).find((r) => (col.stock[r] ?? 0) < lowMark(col, r) && gate('refinery', r)) : undefined;
+  if (refinedShort) add('refinery', `${MATERIAL_LABEL[refinedShort]} stoku düşük; girdi, enerji ve boşta işçi var`, served);
   if (!hungry && allow('mixed') && total(col.stock) * 100 >= est.cap * 85 && !queued('storage')) add('storage', 'depo %85 dolu', () => 1);
   // F5.0-09: science buildings follow the research priority (real staff, power and materials; no bonus).
   if (!hungry && staffable && (kinds === 'ai' || allow('industry')) && built('refinery') > 0 && !LAB_TYPES.some((b) => queued(b)) && st.research) {
@@ -1844,7 +1918,7 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
       }
     }
   }
-  if (!want.length) return { none: 'ihtiyaç yok (hedefler karşılanıyor)' };
+  if (!want.length) return { none: held.length ? `sanayi otomasyonu durdu: ${held[0]}` : 'ihtiyaç yok (hedefler karşılanıyor)' };
   const first = want[0]!;
   // F5.1-03: every sector with room is beyond depot range: a storage depot extends the crews' reach
   // toward the nearest such sector (a real order with real materials; storage reaches twice as far).
