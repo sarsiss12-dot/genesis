@@ -35,6 +35,7 @@ import { FLUID_SPEC, PROFILE_LABEL, PROFILE_PERMILLE, TANK_T, tankProfile, type 
 import { activeOrders, canRanch, colonyFlows, type ColonyFlows, FARM_YIELD, farmGain, foodBuildingName, pumpYield, RANCH_LIQUID, RANCH_UPKEEP, ranchGain, ORDER_CREW, PEOPLE_PER_HOUSING } from './life';
 import { findBody } from './orbit';
 import { retargetExplorer } from './explore';
+import { trainingHour } from './teams';
 import { seedRng } from './rng';
 import { scaledCost, speciesEffects, type SpeciesDesign } from './species';
 import { blockedReason, canBuildIn, designOf } from './speciesRules';
@@ -2015,6 +2016,7 @@ export function updateEconomy(state: GameState, hour: number, events: TickEvent[
     for (const col of st.life.colonies) {
       const f = colonyFlows(state, st, col, hour);
       progressOrders(state, st, col, f, events);
+      trainingHour(state, st, col, events);
       const plan = planHour(state, st, col, f, hour, true);
       applyPlan(state, st, col, f, plan);
       // F6.0: vehicle production (biomass, assembly/growth) with this hour's grid and staffing.

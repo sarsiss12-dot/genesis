@@ -11,6 +11,7 @@ import { BUILDING_FUNCTION, LAYER_LABEL, unitStateText } from './labels';
 import { SPEEDS, TICK_SECONDS } from '../sim/constants';
 import { colonyOf } from '../sim/life';
 import { gridAccess } from '../sim/economy';
+import { SCOUT_TEAM_DEFAULT, SCOUT_TRAIN_H, teamCheck, teamCost } from '../sim/teams';
 import { BUILDING_TYPES, type Id } from '../sim/types';
 import { blockedText } from '../sim/speciesRules';
 import { BUILDING_STYLE, knowsFn } from './render';
@@ -732,6 +733,15 @@ export class Hud {
       const ownerSt = s.states.find((x) => x.id === u.owner);
       line(`${unitStateText(u)}${u.stallReason ? ` — ${blockedText(u.stallReason)}` : ''}`, u.status === 'stalled' ? 'warn' : undefined);
       line(`${body?.name ?? ''} · s${body ? Math.floor(u.angle * body.sectors.length) : '?'} · ${LAYER_LABEL[u.layer]} · ${u.owner === g.player ? 'sizin' : (ownerSt?.name ?? '?')}`);
+      // F6.3-03: a scout team's crew and disbanding at home (people return to the workforce).
+      if (u.owner === g.player && u.kind === 'scout' && u.crew) {
+        line(`Keşif ekibi: ${u.crew} kişi (iş gücünden ayrılmış)`);
+        const cmd = { type: 'scoutTeam' as const, op: 'disband' as const, unitId: u.id };
+        const why = teamCheck(s, g.player, cmd);
+        const d = this.btn('Ekibi dağıt', why ? `Dağıtılamaz: ${why}` : `${u.crew} kişi iş gücüne döner`, () => g.submit({ issuer: g.player, cmd }), c);
+        d.disabled = !!why;
+        d.dataset.role = 'card-team-disband';
+      }
       if (u.owner === g.player && (u.kind === 'scout' || u.kind === 'ground') && s.states.find((x) => x.id === g.player)?.known) {
         const auto = u.kind === 'scout';
         const ex = this.btn(u.explore ? 'Durdur' : auto ? 'Keşif + analiz' : 'Otomatik keşif', u.explore ? 'Otomatik keşfi durdur' : auto ? 'Otomatik keşif: bilinmeyen alanı gez, her yeni sektörde numune analizi yap' : 'En yakın bilinmeyen alanı otomatik keşfet', () => g.submit({ issuer: g.player, cmd: u.explore ? { type: 'moveUnit', unitId: u.id, targetAngle: u.angle } : { type: 'explore', unitId: u.id, ...(auto ? { survey: true } : {}) } }), c);
@@ -794,6 +804,22 @@ export class Hud {
         if (col) {
           const b = this.btn('İnşa', 'Bu sektörde inşa', () => this.openModule('build'), c);
           b.dataset.role = 'card-build';
+          // F6.3-03: train a normal scout team here (no vehicle technology; people reserved, real cost).
+          if (sec.population > 0) {
+            const cmd = { type: 'scoutTeam' as const, op: 'train' as const, bodyId: body.id, sector: sec.index };
+            const why = teamCheck(s, g.player, cmd);
+            const cost = teamCost(SCOUT_TEAM_DEFAULT);
+            const t = this.btn('Keşif ekibi hazırla', why ? `Hazırlanamaz: ${why}` : `${SCOUT_TEAM_DEFAULT} kişi · ${SCOUT_TRAIN_H} sa eğitim · ${cost.food} tayın + ${cost.liquid} t yaşam sıvısı`, () => g.submit({ issuer: g.player, cmd }), c);
+            t.disabled = !!why;
+            t.dataset.role = 'card-team-train';
+          }
+          for (const tr of col.training ?? []) {
+            const left = Math.max(0, Math.ceil((tr.done - s.tick) / 60));
+            const row = c.appendChild(el('div', 'lp-row'));
+            row.dataset.role = 'card-team-training';
+            row.appendChild(el('small', undefined, `Eğitimde: ${tr.people} kişi (s${tr.sector}) · ~${left} sa`));
+            this.btn('İptal', 'Eğitimi iptal et (maliyet iade, kişiler işe döner)', () => g.submit({ issuer: g.player, cmd: { type: 'scoutTeam', op: 'cancel', bodyId: body.id, id: tr.id } }), row).dataset.role = 'card-team-cancel';
+          }
         }
       } else if (known) line(`Nüfus ${sec.population.toLocaleString('tr-TR')}`);
       if (known) {

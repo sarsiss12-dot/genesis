@@ -22,7 +22,8 @@ import { PROFILE_PERMILLE, TANK_T, tankProfile, type Fluid } from './fluids';
 import { defaultFocus, newResearch, starterTechs } from './research';
 import { aiVehicleStyle, newBook } from './vehicles';
 import { startSky } from './sky';
-import { applyGeology, assay, BATTERY_KWH, grantStarterGrid, guaranteeStarter, sectorCapacity, starterGridCover } from './economy';
+import { applyGeology, assay, BATTERY_KWH, grantStarterGrid, guaranteeStarter, sectorCapacity, starterGridCover, STARTER_PLANT_MIN_POP } from './economy';
+import { START_SCOUT_CREW } from './teams';
 import { aiStyle, defaultStyle } from './architecture';
 
 /** A 'random' homeworld never assesses below this (F4.0-01); 'challenge' has no floor. */
@@ -373,7 +374,10 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
     if (speciesMode) {
       // F2.1-06: a habitat-appropriate local exploration unit (moves under the species' rules).
       const sec = landSectors[0]!;
-      units.push({ id: 0, owner: st.id, kind: 'scout', bodyId: body.id, layer: 'surface', angle: sectorCenter(sec.index, n), altitudeKm: 0, speed: groundSpeed * 1.5, orbitPeriodS: 0, targetAngle: null, status: 'idle', stallReason: null, explore: false, surveyEnd: -1 });
+      // F6.3-03: its crew is registered once in the personnel ledger (reserved from the workforce);
+      // a small start (< 20k) keeps its scout outside the ledger: every worker is needed for life safety.
+      const crew = perStatePop[s]! >= STARTER_PLANT_MIN_POP ? { crew: START_SCOUT_CREW } : {};
+      units.push({ id: 0, owner: st.id, kind: 'scout', bodyId: body.id, layer: 'surface', angle: sectorCenter(sec.index, n), altitudeKm: 0, speed: groundSpeed * 1.5, orbitPeriodS: 0, targetAngle: null, status: 'idle', stallReason: null, explore: false, surveyEnd: -1, ...crew });
     }
     if (config.demoAssets && body.atmosphereKm > 0) {
       units.push({ id: 0, owner: st.id, kind: 'aircraft', bodyId: body.id, layer: 'atmosphere', angle: sectorCenter(landSectors[0]!.index, n), altitudeKm: 10, speed: AIRCRAFT_SPEED, orbitPeriodS: 0, targetAngle: null, status: 'idle', stallReason: null, explore: false, surveyEnd: -1 });

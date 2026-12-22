@@ -298,6 +298,8 @@ export interface Colony {
   liquid: number;
   /** F6.0: vehicle production and retrofit queue (absent: empty). */
   vehicleOrders?: VehicleOrder[];
+  /** F6.3-03: scout teams in training (people reserved; cost refunded on cancel). */
+  training?: { id: Id; people: number; sector: number; done: number; food: number; liquid: number }[];
   /** Health, permille. */
   health: number;
   /** Welfare / functioning, permille (abstract: not human happiness). */
@@ -572,6 +574,8 @@ export interface Unit {
   surveyEnd: number;
   /** F5.0-06: while exploring, a scout stops to sample and analyse every unanalysed sector it reaches (absent = off). */
   autoSurvey?: boolean;
+  /** F6.3-03: people of the colony serving in this scout team (reserved from its workforce; absent: legacy unit). */
+  crew?: number;
 }
 
 export type CompositionPpm = Partial<Record<Resource, number>>;

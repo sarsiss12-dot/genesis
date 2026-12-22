@@ -45,7 +45,8 @@ export function togglePin(ids: readonly Id[], id: Id): Id[] {
 
 /** Own units for the quick-select list: scouts first, then by id (stable). */
 export const UNIT_ORDER: Record<UnitKind, number> = { scout: 0, vehicle: 1, ground: 2, aircraft: 3, satellite: 4 };
-export const UNIT_LABEL: Record<UnitKind, string> = { scout: 'Kâşif', vehicle: 'Araç', ground: 'İşçi', aircraft: 'Hava', satellite: 'Uydu' };
+// F6.3-03: 'Yer birimi' (a movable land unit) is labelled apart from the automatic construction crews (work orders).
+export const UNIT_LABEL: Record<UnitKind, string> = { scout: 'Kâşif', vehicle: 'Araç', ground: 'Yer birimi', aircraft: 'Hava', satellite: 'Uydu' };
 export function ownUnits(state: GameState, player: Id) {
   return state.units.filter((u) => u.owner === player).sort((a, b) => UNIT_ORDER[a.kind] - UNIT_ORDER[b.kind] || a.id - b.id);
 }

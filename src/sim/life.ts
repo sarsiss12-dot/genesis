@@ -525,6 +525,13 @@ export function smoothJobs(current: JobMap, target: JobMap, workforce: number, o
  * Everything the colony produces and needs this hour, with reasons (F3.0-01..04).
  * Pure: reads the state, changes nothing.
  */
+/** F6.3-03: people of a colony reserved by scout teams in training or in service on its body. */
+export function reservedCrew(state: GameState, st: PoliticalState, col: Colony): number {
+  let n = 0;
+  for (const t of col.training ?? []) n += t.people;
+  for (const u of state.units) if (u.owner === st.id && u.bodyId === col.bodyId && u.crew) n += u.crew;
+  return n;
+}
 export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, tick = state.tick): ColonyFlows {
   const body = findBody(state, col.bodyId)!;
   const d = designOf(state, st.id);
@@ -578,7 +585,8 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   // F4.0-06: construction crews come after upkeep inside the build job.
   const upkeep = demand.build;
   demand.build += activeOrders(col, orderCap(population)) * ORDER_CREW;
-  const workforce = Math.floor((population * lc.work) / 1000);
+  // F6.3-03: people serving in scout teams stay in the population but leave the assignable workforce.
+  const workforce = Math.max(0, Math.floor((population * lc.work) / 1000) - reservedCrew(state, st, col));
   const jobs = { ...col.jobs };
   const staffing = zeroJobs();
   for (const j of JOBS) staffing[j] = demand[j] === 0 ? 1000 : Math.min(1000, Math.floor((jobs[j] * 1000) / demand[j]));

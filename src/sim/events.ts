@@ -13,6 +13,8 @@ export type TickEvent =
   | { type: 'ecologyWarning'; stateId: Id; bodyId: Id; sectors: number }
   | { type: 'colonyLost'; stateId: Id; bodyId: Id; food: number; liquid: number; materials: MaterialMap }
   | { type: 'exploreDone'; unitId: Id; reason: string }
+  /** F6.3-03: scout team trained / ready / cancelled / disbanded (people reserved or returned). */
+  | { type: 'scoutTeam'; stateId: Id; op: 'train' | 'ready' | 'cancel' | 'disband'; people: number; unitId?: Id }
   /** F6.0: a vehicle left its workshop / growth vat (or a retrofit finished). */
   | { type: 'vehicleBuilt'; stateId: Id; unitId: Id; bp: Id; rev: number; name: string; retrofit: boolean }
   /** F6.0: fuel/power/life/route warning of a vehicle (on: raised; off: cleared). */

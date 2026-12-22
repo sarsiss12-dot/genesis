@@ -7,7 +7,8 @@ import { bodyPositions } from '../sim/orbit';
 import { skyFn } from '../sim/sky';
 import { slotCount } from '../sim/sites';
 import { frameSightFn } from '../sim/sight';
-import { BUILDING_TYPES, type ArchStyle, type Body, type BuildingSite, type BuildingType, type Colony, type GameState, type Id, type SiteArt, type WorkOrder } from '../sim/types';
+import { BUILDING_TYPES, type ArchStyle, type Body, type BuildingSite, type BuildingType, type Colony, type GameState, type Id, type SiteArt, type Unit, type WorkOrder } from '../sim/types';
+import { drawProgress, orderProgress, unitProgress, type ProgressMemo } from './progress';
 import { drawArchBuildingCached, drawArchBuilding, drawOutage, drawWorkOrder, formSize, type ArtOpts } from './architectureArt';
 import { drawComplexLink, type ArtBase } from './baseArt';
 import { gridTopology } from '../sim/economy';
@@ -61,6 +62,8 @@ export interface Flash {
 
 export interface RenderOptions {
   alpha: number;
+  /** F6.3-03: near-zoom progress bars (default on). */
+  progress?: boolean;
   now: number;
   selectedUnit: Id | null;
   selectedSector: { bodyId: Id; index: number } | null;
@@ -132,6 +135,8 @@ export interface RenderStats {
   weather?: number;
   /** Degraded-soil sectors tinted (F3.0-06). */
   degraded?: number;
+  /** F6.3-03: progress bars drawn (own work orders and units at near zoom). */
+  progressBars?: number;
   /** F4.0-08 close-zoom architecture: forms drawn, work-order scaffolds, damaged forms. */
   archForms?: number;
   scaffolds?: number;
@@ -303,6 +308,7 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
         ctx.font = 'bold 11px system-ui';
         ctx.fillText('!', x - 12, y - 8);
       }
+      unitBar(ctx, state, u, x, y, sr, opts, stats);
       stats.unitsDrawn++;
       continue;
     }
@@ -335,6 +341,7 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
       ctx.font = 'bold 11px system-ui';
       ctx.fillText('!', x + s + 2, y - s);
     }
+    unitBar(ctx, state, u, x, y, sr, opts, stats);
     stats.unitsDrawn++;
   }
   // F5.1-01: last-seen records of other states' units that are not in live sight: a hollow marker with the age.
@@ -429,6 +436,16 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
  * F5.1-01: position and direction of an edge arrow towards an off-screen
  * point (null when the disc of radius `r` is at least partly on screen).
  */
+/** F6.3-03: near zoom, own units only: a thin progress bar above the unit (travel / work / wait). */
+const progressMemo: ProgressMemo = new Map();
+export const PROGRESS_MIN_PX = VEHICLE_MODEL_PX;
+function unitBar(ctx: CanvasRenderingContext2D, state: GameState, u: Unit, x: number, y: number, sr: number, opts: RenderOptions, stats: RenderStats): void {
+  if (opts.progress === false || u.owner !== opts.viewer || sr < PROGRESS_MIN_PX || underHud(x, y, hudRects, 12)) return;
+  const p = unitProgress(state, u, progressMemo);
+  if (!p) return;
+  drawProgress(ctx, x, y - Math.max(14, Math.min(34, sr / 50)), 26, p);
+  stats.progressBars = (stats.progressBars ?? 0) + 1;
+}
 export function edgeMarker(p: { x: number; y: number }, r: number, width: number, height: number, margin: number): { x: number; y: number; angle: number } | null {
   if (p.x + r >= 0 && p.x - r <= width && p.y + r >= 0 && p.y - r <= height) return null;
   const cx = width / 2;
@@ -690,7 +707,7 @@ function drawBody(
     const myCol = me?.life?.colonies.find((c) => c.bodyId === b.id);
     const outage = r > 300 && myCol && me ? outageSectors(state, b, me.id, myCol) : NO_OUTAGE;
     if (opts.ghost && opts.ghost.bodyId === b.id) drawGhost(ctx, b, x, y, r, vis.rotation, opts.ghost, styleOf(opts.viewer ?? null), stats, baseOf(opts.viewer ?? null));
-    drawBuildings(ctx, b, x, y, r, vis.rotation, stats, (i) => b.sectors[i]!.owner === opts.viewer || (knows(b.id, i) && sightLive(b.id, i)), relief ? (i) => surfaceFactor(b, (i + 0.5) / n, isOcean(b, b.sectors[i]!) ? 'solid' : 'top', reliefScale(r)) : () => 1, styleOf, orders, outage, siteGround(b, r), baseOf);
+    drawBuildings(ctx, b, x, y, r, vis.rotation, stats, (i) => b.sectors[i]!.owner === opts.viewer || (knows(b.id, i) && sightLive(b.id, i)), relief ? (i) => surfaceFactor(b, (i + 0.5) / n, isOcean(b, b.sectors[i]!) ? 'solid' : 'top', reliefScale(r)) : () => 1, styleOf, orders, outage, siteGround(b, r), baseOf, opts.progress === false ? null : { tick: state.tick, now: opts.now });
   }
   // Orbit ring for satellites (emphasised in the orbit view).
   if (r > 12) {
@@ -864,6 +881,29 @@ function drawSectorGrid(ctx: CanvasRenderingContext2D, x: number, y: number, r: 
 }
 
 /** Building glyphs facing outward from the rim (local frame: +x = outward). */
+/** F6.3-03: a tiny side-profile worker (one figure = one crew, not one person), swinging a tool. */
+function drawWorker(ctx: CanvasRenderingContext2D, x: number, y: number, h: number, phase: number) {
+  const sw = Math.sin(phase) * 0.5;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = '#2a241c';
+  ctx.fillStyle = '#e8d2a6';
+  ctx.lineWidth = Math.max(0.8, h / 6);
+  ctx.beginPath();
+  ctx.arc(0, -h * 0.85, h * 0.16, 0, TAU);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(0, -h * 0.68);
+  ctx.lineTo(0, -h * 0.3);
+  ctx.moveTo(0, -h * 0.3);
+  ctx.lineTo(-h * 0.18, 0);
+  ctx.moveTo(0, -h * 0.3);
+  ctx.lineTo(h * 0.18, 0);
+  ctx.moveTo(0, -h * 0.6);
+  ctx.lineTo(Math.cos(-0.6 + sw) * h * 0.45, -h * 0.6 + Math.sin(-0.6 + sw) * h * 0.45);
+  ctx.stroke();
+  ctx.restore();
+}
 function glyph(ctx: CanvasRenderingContext2D, type: BuildingType, s: number) {
   ctx.beginPath();
   switch (type) {
@@ -1078,6 +1118,7 @@ function drawBuildings(
   outage: ReadonlySet<number> = new Set(),
   sg: SiteGround | null = null,
   baseOf: (owner: Id | null) => ArtBase = () => 'carbon',
+  prog: { tick: number; now: number } | null = null,
 ) {
   const n = b.sectors.length;
   const arc = (TAU * r0) / n;
@@ -1146,6 +1187,13 @@ function drawBuildings(
           ctx.translate(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr);
           ctx.rotate(aa + Math.PI / 2 + sg!.tilt(ang));
           drawWorkOrder(ctx, styleOf(sec.owner), o.building, sw, o.building ? BUILDING_STYLE[o.building].color : '#9e9e9e', Math.floor((o.done * 1000) / Math.max(1, o.work)), o.kind);
+          // F6.3-03: the order's progress bar and, while the crew works, a small worker figure.
+          if (prog) {
+            const pr = orderProgress(o, prog.tick, progressMemo);
+            drawProgress(ctx, 0, -sw * 1.25, Math.max(16, Math.min(34, sw * 0.8)), pr);
+            if (pr.state === 'work') drawWorker(ctx, sw * 0.55, -sw * 0.05, Math.max(4, Math.min(9, sw / 7)), prog.now / 160 + o.id);
+            stats.progressBars = (stats.progressBars ?? 0) + 1;
+          }
           ctx.restore();
           stats.scaffolds = (stats.scaffolds ?? 0) + 1;
         }

@@ -193,6 +193,7 @@ export function validateState(s: unknown): string[] {
     if (typeof u.explore !== 'boolean') e.push(`unit ${u.id}: explore must be boolean`);
     if (!isInt(u.surveyEnd, -1)) e.push(`unit ${u.id}: surveyEnd must be an integer >= -1`);
     if (u.autoSurvey !== undefined && u.autoSurvey !== true) e.push(`unit ${u.id}: autoSurvey must be true or absent`);
+    if (u.crew !== undefined && (!Number.isSafeInteger(u.crew) || u.crew < 1 || u.crew > 1000 || u.kind !== 'scout')) e.push(`unit ${u.id}: crew must be a positive integer on a scout team`);
   }
   for (const m of st.meteors) {
     if (![m.x, m.y, m.vx, m.vy, m.radiusM].every(isNum) || !isInt(m.massT, 1)) e.push(`meteor ${m.id}: bad numbers`);
@@ -324,6 +325,11 @@ function validateLife(life: unknown, where: string, body: (id: number) => { sect
     }
     validateEconomy(c, w, b, e, nextId);
     if (c.vehicleOrders !== undefined) validateVehicleOrders(c.vehicleOrders, w, b?.sectors.length ?? 0, e);
+    if (c.training !== undefined) {
+      const tr = c.training as unknown;
+      if (!Array.isArray(tr) || !tr.length || tr.length > 4) e.push(`${w}: bad training list`);
+      else for (const t of tr as Record<string, unknown>[]) if (!isObjV(t) || !(['id', 'people', 'sector', 'done', 'food', 'liquid'] as const).every((k) => isIntV(t[k])) || (t.sector as number) >= (b?.sectors.length ?? 0) || (t.people as number) < 1) e.push(`${w}: bad training entry`);
+    }
     if (!isObjV(c.harvest)) e.push(`${w}: harvest must be an object`);
     else
       for (const [k, v] of Object.entries(c.harvest)) {

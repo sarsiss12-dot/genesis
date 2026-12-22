@@ -71,7 +71,17 @@ export function nearestUnknown(state: GameState, u: Unit): ExploreTarget {
   const d = designOf(state, u.owner);
   const start = sectorOf(u.angle, n);
   const why: string[] = [];
+  // F6.3-03: sectors another exploring team of the owner is already heading to (or analysing) are reserved.
+  const taken = new Set<number>();
+  for (const o of state.units)
+    if (o !== u && o.owner === u.owner && o.bodyId === u.bodyId && o.explore && (o.kind === 'scout' || o.kind === 'ground')) {
+      if (o.status === 'moving' && o.targetAngle !== null) taken.add(sectorOf(o.targetAngle, n));
+      if (o.surveyEnd >= 0) taken.add(sectorOf(o.angle, n));
+    }
+  // A team with automatic analysis also goes to known sectors not yet analysed (after the unknown ones).
+  const survey = !!u.autoSurvey && !!st.assayed && body.surfaceKind === 'rocky';
   let best: { sector: number; dist: number } | null = null;
+  let sample: { sector: number; dist: number } | null = null;
   for (const dir of [1, -1]) {
     for (let k = 1; k < n; k++) {
       const i = (start + dir * k + n * n) % n;
@@ -80,14 +90,17 @@ export function nearestUnknown(state: GameState, u: Unit): ExploreTarget {
         why.push(`${dir > 0 ? 'doğu' : 'batı'} yönü kapalı (${blockedText(block)})`);
         break;
       }
+      if (taken.has(i)) continue;
       if (!isKnown(st, body.id, i)) {
         if (!best || k < best.dist) best = { sector: i, dist: k };
         break;
       }
+      if (survey && !st.assayed![String(body.id)]?.includes(i) && (!sample || k < sample.dist)) sample = { sector: i, dist: k };
       if (k === n - 1) why.push(`${dir > 0 ? 'doğu' : 'batı'} yönünde bilinmeyen alan kalmadı`);
     }
   }
-  return best ? { sector: best.sector, reason: '' } : { sector: null, reason: why.length ? why.join('; ') : 'erişilebilir bilinmeyen alan yok' };
+  const pick = best ?? sample;
+  return pick ? { sector: pick.sector, reason: '' } : { sector: null, reason: why.length ? why.join('; ') : taken.size ? 'kalan hedeflere diğer ekipler gidiyor' : 'erişilebilir bilinmeyen alan yok' };
 }
 
 /** Point an exploring unit at its next target; false when exploration has to stop. */

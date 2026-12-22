@@ -21,6 +21,7 @@ import { colonyFlows, colonyOf } from './life';
 import { FLUID_SPEC, type Fluid } from './fluids';
 import { floraCap } from './biosphere';
 import { applyVehicle, vehicleCheck, vehicleShape, type VehicleCommand } from './vehicles';
+import { applyTeam, teamCheck, teamShape, type TeamCommand } from './teams';
 
 export type Issuer = Id | 'host';
 
@@ -65,6 +66,7 @@ export type Command =
   | { type: 'research'; op: ResearchOp; tech?: string; focus?: ResearchFocus }
   /** F6.0: vehicle design, production, retrofit, orders and groups (see vehicles.ts). */
   | VehicleCommand
+  | TeamCommand
   | { type: 'zone'; bodyId: Id; op: 'add' | 'set' | 'remove'; zoneId?: Id; from?: number; to?: number; layer?: 'surface' | 'underground'; kind?: ZoneKind; auto?: ZoneAuto; budget?: number; name?: string; plan?: BuildingMap };
 
 export interface Envelope {
@@ -200,6 +202,10 @@ export function validateShape(env: unknown): Validation {
       return ok;
     case 'vehicle': {
       const why = vehicleShape(c);
+      return why ? fail(why) : ok;
+    }
+    case 'scoutTeam': {
+      const why = teamShape(c);
       return why ? fail(why) : ok;
     }
     case 'research':
@@ -456,6 +462,10 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       if (u.surveyEnd >= 0) return fail('analiz zaten sürüyor');
       return ok;
     }
+    case 'scoutTeam': {
+      const why = teamCheck(state, issuer, cmd);
+      return why ? fail(why) : ok;
+    }
     case 'vehicle': {
       if (issuer === 'host') return fail('vehicle commands must be issued by a state');
       const why = vehicleCheck(state, issuer, cmd);
@@ -673,6 +683,9 @@ export function applyCommand(state: GameState, env: Envelope): void {
     }
     case 'vehicle':
       applyVehicle(state, issuer as Id, cmd);
+      return;
+    case 'scoutTeam':
+      applyTeam(state, issuer as Id, cmd, []);
       return;
     case 'survey': {
       const u = state.units.find((x) => x.id === cmd.unitId)!;
