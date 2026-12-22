@@ -1,0 +1,182 @@
+{
+  "M7": [
+    {
+      "species": "silisyum-metan sucul otçul",
+      "popStart": 3000,
+      "mode": "ai",
+      "vehicles": {
+        "style": "biological",
+        "designs": 1,
+        "count": 0,
+        "km": 0,
+        "techH": 648,
+        "explored": 35,
+        "assayed": 1,
+        "refuels": 0,
+        "stuckH": 0,
+        "units": [],
+        "noVehicle": "malzeme yetersiz: biomass 2/26",
+        "storages": 2
+      },
+      "research": {
+        "researched": 9
+      },
+      "gross": {
+        "mined": 6601,
+        "made": 846,
+        "firstMinedH": 2,
+        "firstMadeH": 5,
+        "refined": 746,
+        "firstRefinedH": 62
+      },
+      "foodNet": 8,
+      "ms": 849
+    },
+    {
+      "species": "silisyum-metan sucul otçul",
+      "popStart": 50000,
+      "mode": "ai",
+      "vehicles": {
+        "style": "biological",
+        "designs": 1,
+        "count": 2,
+        "km": 6254,
+        "techH": 193,
+        "explored": 35,
+        "assayed": 3,
+        "refuels": 2,
+        "stuckH": 0,
+        "units": [
+          {
+            "id": 1770,
+            "cls": "sub",
+            "km": 5003,
+            "task": "idle",
+            "status": "idle",
+            "mapped": 0,
+            "assayed": 2,
+            "trips": 2,
+            "stuckH": 0,
+            "why": "s61 için sahip olunan ara sektör yok; daha büyük depolu tasarım gerekir (en az 1127 kapasite)"
+          },
+          {
+            "id": 1771,
+            "cls": "sub",
+            "km": 1251,
+            "task": "idle",
+            "status": "idle",
+            "mapped": 0,
+            "assayed": 0,
+            "trips": 0,
+            "stuckH": 0,
+            "why": "s61 için sahip olunan ara sektör yok; daha büyük depolu tasarım gerekir (en az 1127 kapasite)"
+          }
+        ],
+        "noVehicle": null,
+        "storages": 3
+      },
+      "research": {
+        "researched": 27
+      },
+      "gross": {
+        "mined": 7910,
+        "made": 1056,
+        "firstMinedH": 1,
+        "firstMadeH": 1,
+        "refined": 956,
+        "firstRefinedH": 59
+      },
+      "foodNet": 784,
+      "ms": 999
+    },
+    {
+      "species": "bor-amonyak amfibik etçil",
+      "popStart": 3000,
+      "mode": "ai",
+      "vehicles": {
+        "style": "biological",
+        "designs": 1,
+        "count": 0,
+        "km": 0,
+        "techH": 708,
+        "explored": 43,
+        "assayed": 1,
+        "refuels": 0,
+        "stuckH": 0,
+        "units": [],
+        "noVehicle": "tesis yok (land için atölye/biyolab) · kuyrukta 2 sipariş",
+        "storages": 2
+      },
+      "research": {
+        "researched": 9
+      },
+      "gross": {
+        "mined": 6027,
+        "made": 804,
+        "firstMinedH": 3,
+        "firstMadeH": 11,
+        "refined": 704,
+        "firstRefinedH": 68
+      },
+      "foodNet": 15,
+      "ms": 551
+    },
+    {
+      "species": "bor-amonyak amfibik etçil",
+      "popStart": 50000,
+      "mode": "ai",
+      "vehicles": {
+        "style": "biological",
+        "designs": 1,
+        "count": 2,
+        "km": 11257,
+        "techH": 193,
+        "explored": 43,
+        "assayed": 2,
+        "refuels": 1,
+        "stuckH": 0,
+        "units": [
+          {
+            "id": 1782,
+            "cls": "sub",
+            "km": 6254,
+            "task": "idle",
+            "status": "idle",
+            "mapped": 0,
+            "assayed": 1,
+            "trips": 1,
+            "stuckH": 0,
+            "why": "s61 için sahip olunan ara sektör yok; daha büyük depolu tasarım gerekir (en az 1127 kapasite)"
+          },
+          {
+            "id": 1788,
+            "cls": "sub",
+            "km": 5003,
+            "task": "idle",
+            "status": "idle",
+            "mapped": 0,
+            "assayed": 0,
+            "trips": 0,
+            "stuckH": 0,
+            "why": "s61 için sahip olunan ara sektör yok; daha büyük depolu tasarım gerekir (en az 1127 kapasite)"
+          }
+        ],
+        "noVehicle": null,
+        "storages": 7
+      },
+      "research": {
+        "researched": 25
+      },
+      "gross": {
+        "mined": 7699,
+        "made": 996,
+        "firstMinedH": 1,
+        "firstMadeH": 1,
+        "refined": 896,
+        "firstRefinedH": 59
+      },
+      "foodNet": 1967,
+      "ms": 682
+    }
+  ]
+}

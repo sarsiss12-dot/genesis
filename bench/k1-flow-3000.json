@@ -1,0 +1,324 @@
+[
+  {
+    "kind": "land",
+    "pop": 3000,
+    "tiles": 32,
+    "lived": 10,
+    "rows": [
+      {
+        "day": 0,
+        "people": 3000,
+        "food": [
+          139,
+          125
+        ],
+        "complexes": 9,
+        "widths": [
+          0,
+          9,
+          0,
+          0
+        ],
+        "modules": 15,
+        "overLimit": 0,
+        "outOfSync": 0,
+        "freeSlots": 87,
+        "orders": 0,
+        "stock": {
+          "silicate": 2000,
+          "carbon": 200,
+          "iron": 800,
+          "copper": 100,
+          "steel": 150,
+          "wire": 60,
+          "aluminum": 18
+        }
+      },
+      {
+        "day": 10,
+        "people": 3077,
+        "food": [
+          141,
+          129
+        ],
+        "complexes": 11,
+        "widths": [
+          0,
+          11,
+          0,
+          0
+        ],
+        "modules": 17,
+        "overLimit": 0,
+        "outOfSync": 0,
+        "freeSlots": 85,
+        "orders": 1,
+        "stock": {
+          "silicate": 2479,
+          "carbon": 507,
+          "iron": 1242,
+          "copper": 663,
+          "aluminum": 340,
+          "steel": 144,
+          "wire": 73,
+          "components": 29
+        }
+      },
+      {
+        "day": 20,
+        "people": 3158,
+        "food": [
+          145,
+          132
+        ],
+        "complexes": 11,
+        "widths": [
+          0,
+          11,
+          0,
+          0
+        ],
+        "modules": 18,
+        "overLimit": 0,
+        "outOfSync": 0,
+        "freeSlots": 85,
+        "orders": 0,
+        "stock": {
+          "silicate": 2999,
+          "carbon": 599,
+          "iron": 1498,
+          "copper": 800,
+          "aluminum": 400,
+          "steel": 210,
+          "wire": 104,
+          "components": 100
+        }
+      },
+      {
+        "day": 30,
+        "people": 3241,
+        "food": [
+          147,
+          136
+        ],
+        "complexes": 11,
+        "widths": [
+          0,
+          11,
+          0,
+          0
+        ],
+        "modules": 19,
+        "overLimit": 0,
+        "outOfSync": 0,
+        "freeSlots": 85,
+        "orders": 0,
+        "stock": {
+          "silicate": 3000,
+          "carbon": 600,
+          "iron": 1500,
+          "copper": 800,
+          "aluminum": 400,
+          "steel": 400,
+          "wire": 200,
+          "components": 100
+        }
+      },
+      {
+        "day": 40,
+        "people": 3326,
+        "food": [
+          152,
+          139
+        ],
+        "complexes": 11,
+        "widths": [
+          0,
+          11,
+          0,
+          0
+        ],
+        "modules": 20,
+        "overLimit": 0,
+        "outOfSync": 0,
+        "freeSlots": 85,
+        "orders": 0,
+        "stock": {
+          "silicate": 2998,
+          "carbon": 600,
+          "iron": 1500,
+          "copper": 800,
+          "aluminum": 400,
+          "steel": 400,
+          "wire": 200,
+          "components": 100
+        }
+      }
+    ],
+    "events": {
+      "orderDone": 11
+    },
+    "invalid": [],
+    "hash": "4e564147205d0c51ed32233c04b003116d105a5d30789301ed88112cd7cc01d1",
+    "ticksPerSecond": 36564
+  },
+  {
+    "kind": "aquatic",
+    "pop": 3000,
+    "tiles": 13,
+    "lived": 10,
+    "rows": [
+      {
+        "day": 0,
+        "people": 3000,
+        "food": [
+          101,
+          82
+        ],
+        "complexes": 8,
+        "widths": [
+          0,
+          8,
+          0,
+          0
+        ],
+        "modules": 12,
+        "overLimit": 0,
+        "outOfSync": 0,
+        "freeSlots": 31,
+        "orders": 0,
+        "stock": {
+          "silicate": 2000,
+          "carbon": 200,
+          "iron": 800,
+          "copper": 118,
+          "steel": 148,
+          "wire": 59,
+          "components": 1
+        }
+      },
+      {
+        "day": 10,
+        "people": 3047,
+        "food": [
+          99,
+          83
+        ],
+        "complexes": 8,
+        "widths": [
+          0,
+          8,
+          0,
+          0
+        ],
+        "modules": 13,
+        "overLimit": 0,
+        "outOfSync": 0,
+        "freeSlots": 31,
+        "orders": 0,
+        "stock": {
+          "silicate": 3000,
+          "carbon": 600,
+          "iron": 1500,
+          "copper": 800,
+          "steel": 400,
+          "wire": 200,
+          "components": 100
+        }
+      },
+      {
+        "day": 20,
+        "people": 3096,
+        "food": [
+          93,
+          84
+        ],
+        "complexes": 8,
+        "widths": [
+          0,
+          8,
+          0,
+          0
+        ],
+        "modules": 14,
+        "overLimit": 0,
+        "outOfSync": 0,
+        "freeSlots": 31,
+        "orders": 0,
+        "stock": {
+          "silicate": 2998,
+          "carbon": 600,
+          "iron": 1500,
+          "copper": 800,
+          "steel": 400,
+          "wire": 200,
+          "components": 100
+        }
+      },
+      {
+        "day": 30,
+        "people": 3146,
+        "food": [
+          94,
+          86
+        ],
+        "complexes": 8,
+        "widths": [
+          0,
+          8,
+          0,
+          0
+        ],
+        "modules": 14,
+        "overLimit": 0,
+        "outOfSync": 0,
+        "freeSlots": 31,
+        "orders": 0,
+        "stock": {
+          "silicate": 2998,
+          "carbon": 600,
+          "iron": 1500,
+          "copper": 800,
+          "steel": 400,
+          "wire": 200,
+          "components": 100
+        }
+      },
+      {
+        "day": 40,
+        "people": 3197,
+        "food": [
+          95,
+          87
+        ],
+        "complexes": 8,
+        "widths": [
+          0,
+          8,
+          0,
+          0
+        ],
+        "modules": 14,
+        "overLimit": 0,
+        "outOfSync": 0,
+        "freeSlots": 31,
+        "orders": 0,
+        "stock": {
+          "silicate": 2998,
+          "carbon": 600,
+          "iron": 1500,
+          "copper": 800,
+          "steel": 400,
+          "wire": 200,
+          "components": 100
+        }
+      }
+    ],
+    "events": {
+      "orderDone": 2
+    },
+    "invalid": [],
+    "hash": "fbe470afe5f9a0ba7f88cc4defaf3bd3e7f83b5682bc91404f8241c4bcfb8ebf",
+    "ticksPerSecond": 69689
+  }
+]
