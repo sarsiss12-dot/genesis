@@ -224,6 +224,15 @@ function validateEconomy(c: Record<string, unknown>, w: string, b: { sectors: un
   matOk(c.targets, `${w} targets`, e);
   if (c.reserves !== undefined) matOk(c.reserves, `${w} reserves`, e);
   if (c.industryAt !== undefined && !isIntV(c.industryAt)) e.push(`${w} industryAt must be a non-negative integer`);
+  // F6.3-CLOSE-02: opened tonnes of a dock carrier, in kg (always below one tonne).
+  if (c.looseFuel !== undefined) {
+    if (!isObjV(c.looseFuel)) e.push(`${w} looseFuel: not a map`);
+    else
+      for (const [k, v] of Object.entries(c.looseFuel)) {
+        if (k !== 'solvent' && !MATERIALS.includes(k as never)) e.push(`${w} looseFuel: unknown carrier ${k}`);
+        if (!isIntV(v) || (v as number) >= 1000) e.push(`${w} looseFuel: ${k} must be an integer 0..999 kg`);
+      }
+  }
   const n = b?.sectors.length ?? 0;
   const sectorOk = (v: unknown) => isIntV(v) && (v as number) < n;
   const ids = new Set<number>();
