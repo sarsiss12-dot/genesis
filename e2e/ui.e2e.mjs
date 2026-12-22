@@ -26,7 +26,7 @@ async function touch(cdp, type, points) {
 export async function runUi(baseUrl, outDir) {
   await mkdir(outDir, { recursive: true });
   const browser = await chromium.launch();
-  try {
+  const core = async () => {
     // ---- Desktop landscape
     {
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
@@ -204,22 +204,33 @@ export async function runUi(baseUrl, outDir) {
     await runViewport(browser, baseUrl, outDir, check);
     // ---- F1.0-02/03: organic planets, layers
     await runArt(browser, baseUrl, outDir, check);
-    // ---- F2.0-07: pregame species creator
-    await runPregame(browser, baseUrl, outDir, check);
-    // ---- HUD.1: top bar, dropdowns, modules, card, overlays at 640x360 / 863x360 / PC
-    await runHudUi(browser, baseUrl, outDir, check);
-    // ---- F6.0: vehicle style, design, production, fleet at 640x360 / 863x360 / PC
-    await runVehicles(browser, baseUrl, outDir, check);
-    await runAirSub(browser, baseUrl, outDir, check);
-    await runAndroid(browser, baseUrl, outDir, check);
-    await runF63(browser, baseUrl, outDir, check);
-    await runClose(browser, baseUrl, outDir, check);
+  };
+  // Independent parts (each opens its own pages). UI_PART=core,k1 runs some of them, so several processes can share
+  // the work; `node e2e/uiMerge.mjs` then joins the parts and refuses a missing or mixed set.
+  const parts = {
+    core,
+    // F2.0-07: pregame species creator
+    pregame: () => runPregame(browser, baseUrl, outDir, check),
+    // HUD.1: top bar, dropdowns, modules, card, overlays at 640x360 / 863x360 / PC
+    hud: () => runHudUi(browser, baseUrl, outDir, check),
+    // F6.0: vehicle style, design, production, fleet at 640x360 / 863x360 / PC
+    vehicles: async () => {
+      await runVehicles(browser, baseUrl, outDir, check);
+      await runAirSub(browser, baseUrl, outDir, check);
+    },
+    android: () => runAndroid(browser, baseUrl, outDir, check),
+    f63: () => runF63(browser, baseUrl, outDir, check),
+    close: () => runClose(browser, baseUrl, outDir, check),
     // KOMPLEKS-1: macro slots, complexes and modules.
-    await runK1(browser, baseUrl, outDir, check);
+    k1: () => runK1(browser, baseUrl, outDir, check),
+  };
+  const only = process.env.UI_PART?.split(',');
+  try {
+    for (const [name, run] of Object.entries(parts)) if (!only || only.includes(name)) await run();
   } finally {
     await browser.close();
   }
-  const out = { when: new Date().toISOString(), chromium: browser.version(), results };
-  await writeFile(`${outDir}/ui-results.json`, JSON.stringify(out, null, 2));
+  const out = { when: new Date().toISOString(), commit: process.env.UI_COMMIT, parts: only ?? Object.keys(parts), chromium: browser.version(), results };
+  await writeFile(`${outDir}/ui-${only ? `part-${only.join('-')}` : 'results'}.json`, JSON.stringify(out, null, 2));
   return results.every((r) => r.ok);
 }
