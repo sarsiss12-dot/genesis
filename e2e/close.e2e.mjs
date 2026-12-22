@@ -1,6 +1,7 @@
 // F6.3-CLOSE e2e checks. Chromium emulation of an Android landscape phone (touch, DPR 2): a real Android
 // device is NOT run here (KI-0063 / K1 stay open until a physical-device pass).
 import { mkdir } from 'node:fs/promises';
+import { menuItem } from './hud.mjs';
 
 const SHOTS = new URL('../docs/screenshots/F6.3-CLOSE/', import.meta.url).pathname;
 const wait = (page, ms = 300) => page.waitForTimeout(ms);
@@ -174,6 +175,7 @@ export async function runClose(browser, baseUrl, outDir, check) {
   }
   await runClose04(browser, baseUrl, check);
   await runClose05(browser, baseUrl, check);
+  await runClose06(browser, baseUrl, check);
 }
 
 // ------------------------------------------------------------ CLOSE-04 (640x360 touch emulation)
@@ -843,5 +845,116 @@ export async function runClose05(browser, baseUrl, check) {
   const on = await marks();
   check('close-05: "Simgeler" off removes the discs (plain markers), the choice is saved with the view settings; on brings them back', off.marks.length === 0 && saved === false && on.marks.length > 0, JSON.stringify({ off: off.marks.length, saved, on: on.marks.length }));
   check('close-05: no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
+  await ctx.close();
+}
+
+// F6.3-CLOSE-06: UI save in the middle of a vehicle move, a build order, a scout-team training and a vehicle
+// production order, then UI load; paused time does not tick. Stated setup: the vehicle world above (research,
+// workshop, stock) plus a move order / build order / team training / one more Üret through the same commands
+// the HUD sends.
+export async function runClose06(browser, baseUrl, check) {
+  const ctx = await browser.newContext({ viewport: { width: 640, height: 360 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  const born = await vehicleWorld(page, baseUrl, 'c4c');
+  if (!born) {
+    check('close-06: the produced vehicle exists (setup)', false, 'no vehicle');
+    await ctx.close();
+    return;
+  }
+  const setup = await page.evaluate((id) => {
+    const g = window.__genesis.game;
+    const s = g.session;
+    const st = s.state.states.find((x) => x.id === g.player);
+    const col = st.life.colonies[0];
+    const b = s.state.bodies.find((x) => x.id === col.bodyId);
+    const n = b.sectors.length;
+    const u = s.state.units.find((x) => x.id === id);
+    const here = Math.floor(u.angle * n) % n;
+    const own = b.sectors.filter((x) => x.owner === st.id && x.elevationM >= b.seaLevelM).sort((p, q) => q.population - p.population);
+    const r = [];
+    // A direct move beyond the tank's round trip: the vehicle stops with the reason (it used to alternate
+    // move/refuel at the dock every hour without a word). Then the nearest sector it can reach.
+    s.submit({ issuer: st.id, cmd: { type: 'vehicle', op: 'order', unitIds: [id], task: 'move', sector: (here + 6) % n } });
+    for (let k = 0; k < 130; k++) s.tick();
+    const far = { task: u.vehicle.task.kind, status: u.status, warn: u.vehicle.warn ?? null };
+    let near = null;
+    for (const d of [3, -3, 2, -2, 1, -1]) {
+      const sector = (here + d + n) % n;
+      if (!s.submit({ issuer: st.id, cmd: { type: 'vehicle', op: 'order', unitIds: [id], task: 'move', sector } }).ok) continue;
+      for (let k = 0; k < 61 && u.status !== 'moving'; k++) s.tick();
+      if (u.status === 'moving') {
+        near = sector;
+        break;
+      }
+    }
+    r.push(near !== null);
+    r.push(s.submit({ issuer: st.id, cmd: { type: 'build', bodyId: b.id, sector: own[0].index, building: 'housing' } }).ok);
+    r.push(s.submit({ issuer: st.id, cmd: { type: 'scoutTeam', op: 'train', bodyId: b.id, sector: own[0].index } }).ok);
+    for (let k = 0; k < 240 && !(u.status === 'moving' && col.orders.some((o) => o.done > 0)); k++) s.tick();
+    return { ok: r, status: u.status, warn: u.vehicle.warn ?? null, why: u.vehicle.why ?? null, task: u.vehicle.task, here, n, far, near, orders: col.orders.length, training: (col.training ?? []).length };
+  }, born.id);
+  check(
+    'close-06: a direct move beyond the range stops at the dock with the reason (no hourly move/refuel ping-pong); a reachable move departs',
+    setup.far.task === 'idle' && /menzil/.test(setup.far.warn ?? '') && setup.near !== null,
+    JSON.stringify(setup),
+  );
+  await page.evaluate(() => window.__genesis.game.setSpeed(0));
+  const snap = () =>
+    page.evaluate((id) => {
+      const s = window.__genesis.game.session.state;
+      const st = s.states.find((x) => x.id === window.__genesis.game.player);
+      const col = st.life.colonies[0];
+      const u = s.units.find((x) => x.id === id);
+      const b = s.bodies.find((x) => x.id === col.bodyId);
+      // Key order is not state (the save writes canonical JSON): compare sorted keys.
+      const canon = (o) => (o && typeof o === 'object' ? JSON.stringify(Object.fromEntries(Object.entries(o).sort(([p], [q]) => (p < q ? -1 : 1)))) : JSON.stringify(o ?? null));
+      return {
+        tick: s.tick,
+        v: u ? { task: u.vehicle.task.kind, status: u.status, angle: u.angle, target: u.targetAngle, km: u.vehicle.km, fuel: u.vehicle.fuel } : null,
+        orders: col.orders.map((o) => `${o.id}:${o.kind}:${o.building}:${o.done}`),
+        training: (col.training ?? []).map((t) => `${t.id}:${t.people}:${t.done}`),
+        vorders: (col.vehicleOrders ?? []).map((o) => `${o.id}:${o.done}`),
+        stock: canon(col.stock),
+        loose: canon(col.looseFuel),
+        art: b.sectors.flatMap((x) => (x.sites ?? []).map((q) => `${q.id}:${canon(q.art)}`)).sort().join('|'),
+        units: s.units.length,
+      };
+    }, born.id);
+  const t0 = await snap();
+  await wait(page, 1500);
+  const t1 = await snap();
+  check('close-06: paused (speed 0) game does not tick in 1.5 s of real time', t1.tick === t0.tick, JSON.stringify({ t0: t0.tick, t1: t1.tick }));
+  await menuItem(page, 'Kaydet');
+  const saved = await snap();
+  await page.evaluate(() => {
+    const s = window.__genesis.game.session;
+    for (let k = 0; k < 360; k++) s.tick();
+  });
+  await menuItem(page, 'Yükle');
+  await wait(page, 300);
+  const loaded = await snap();
+  await wait(page, 1500);
+  const loadedLater = await snap();
+  const same = ['tick', 'orders', 'training', 'vorders', 'stock', 'loose', 'art', 'units', 'v'].every((k) => JSON.stringify(loaded[k]) === JSON.stringify(saved[k]));
+  const active = saved.v?.status === 'moving' && saved.orders.length > 0 && saved.training.length > 0;
+  check(
+    'close-06: UI save mid-task (vehicle moving, build order in progress, team in training) → UI load restores tick, vehicle phase/position/km/fuel, orders, training, stock, loose fuel and site art exactly (no grant, no duplicate, no re-rolled art)',
+    active && same,
+    JSON.stringify({ active, diff: ['tick', 'orders', 'training', 'vorders', 'stock', 'loose', 'art', 'units', 'v'].filter((k) => JSON.stringify(loaded[k]) !== JSON.stringify(saved[k])).map((k) => [k, saved[k], loaded[k]]) }).slice(0, 1500),
+  );
+  check('close-06: after the load the game stays paused (no tick in 1.5 s)', loadedLater.tick === loaded.tick, JSON.stringify({ a: loaded.tick, b: loadedLater.tick }));
+  const after = await page.evaluate((id) => {
+    const s = window.__genesis.game.session;
+    for (let k = 0; k < 120; k++) s.tick();
+    const st = s.state.states.find((x) => x.id === window.__genesis.game.player);
+    const col = st.life.colonies[0];
+    const u = s.state.units.find((x) => x.id === id);
+    return { km: u.vehicle.km, status: u.status, done: col.orders.reduce((n, o) => n + o.done, 0), training: (col.training ?? []).reduce((n, t) => n + t.done, 0) };
+  }, born.id);
+  const doneBefore = saved.orders.reduce((n, o) => n + Number(o.split(':')[3]), 0);
+  check('close-06: the loaded game continues: vehicle km grows and the build order progresses', after.km > saved.v.km && after.done !== doneBefore, JSON.stringify({ after, km0: saved.v.km, doneBefore }));
+  check('close-06: no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }

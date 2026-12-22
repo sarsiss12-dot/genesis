@@ -1026,6 +1026,14 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
         v.task = { kind: 'idle' };
         continue;
       }
+      // F6.3-CLOSE-06: already docked with a full tank, refuelling cannot help: a direct move beyond the
+      // range used to alternate move/refuel every hour without a word. Stop with the reason instead.
+      if (docked && s.fuelCap - v.fuel < (s.carrier === 'battery' ? 1 : 1000) && t.kind !== 'explore') {
+        warn(u, `hedef menzil dışında: ${chk.reason ?? 'yakıt/menzil yetersiz'}`, events);
+        v.why = rangeAdvice(state, u)?.text ?? chk.reason ?? 'menzil yetersiz';
+        v.task = { kind: 'idle' };
+        continue;
+      }
       divertToDock(state, u, events);
       continue;
     }

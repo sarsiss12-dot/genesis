@@ -6,7 +6,7 @@ import { validateState } from '../src/persist/validate';
 import { DEFAULT_SPECIES } from '../src/sim/species';
 import { DEFAULT_CONFIG } from '../src/sim/worldgen';
 import { sectorOf } from '../src/sim/coords';
-import { docks, dockService, hungry, LIFE_HOURS_PER_T, spawnVehicle, template, vehicleStats, VEHICLE_TECH } from '../src/sim/vehicles';
+import { docks, dockService, hungry, LIFE_HOURS_PER_T, rangeCheck, spawnVehicle, template, vehicleStats, VEHICLE_TECH } from '../src/sim/vehicles';
 import { classWork } from '../src/sim/ai';
 import type { Blueprint, Colony, Unit } from '../src/sim/types';
 import { testConfig } from './helpers';
@@ -176,4 +176,37 @@ describe('F6.3-CLOSE-02 AI replanning (natural play, bench seed, no edits)', () 
     expect(classWork(s.state, st, body, vs[0]!.vehicle!.look.cls, 'biological')).toBeTypeOf('boolean');
     expect(validateState(s.state)).toEqual([]);
   }, 60000);
+});
+
+describe('F6.3-CLOSE-06 direct move beyond the range', () => {
+  it('a docked vehicle with a full tank stops with the reason instead of alternating move/refuel; a reachable move departs', () => {
+    const x = world('mechanical', 'c4c');
+    const u = spawnVehicle(x.s.state, x.st.id, x.body, x.bp, x.dock);
+    const s = vehicleStats(x.bp.parts);
+    u.vehicle!.fuel = s.fuelCap;
+    x.col.stock.fuel = 20;
+    // A sector the land class can drive to but the tank cannot make the round trip to.
+    const far = [...Array(x.n).keys()].find((i) => {
+      const c = rangeCheck(x.s.state, u, i);
+      return !c.ok && !c.reason?.startsWith('rota yok') && c.need > 0;
+    });
+    expect(far).toBeDefined();
+    x.s.submit({ issuer: x.st.id, cmd: { type: 'vehicle', op: 'order', unitIds: [u.id], task: 'move', sector: far! } });
+    x.s.tick();
+    expect(u.vehicle!.task.kind).toBe('move');
+    const kinds = new Set<string>();
+    for (let k = 0; k < 4 * 60; k++) {
+      x.s.tick();
+      kinds.add(u.vehicle!.task.kind);
+    }
+    expect(u.status).not.toBe('moving');
+    expect(u.vehicle!.task.kind).toBe('idle');
+    expect(kinds.has('refuel')).toBe(false);
+    expect(u.vehicle!.warn ?? '').toMatch(/menzil/);
+    const near = [...Array(x.n).keys()].find((i) => i !== x.dock && rangeCheck(x.s.state, u, i).ok);
+    expect(near).toBeDefined();
+    x.s.submit({ issuer: x.st.id, cmd: { type: 'vehicle', op: 'order', unitIds: [u.id], task: 'move', sector: near! } });
+    for (let k = 0; k < 61 && u.status !== 'moving'; k++) x.s.tick();
+    expect(u.status).toBe('moving');
+  });
 });
