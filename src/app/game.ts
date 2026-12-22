@@ -20,6 +20,7 @@ import { FixedStepClock } from './clock';
 import { GestureTracker, type GestureAction } from './gestures';
 import { PerfMonitor } from './perf';
 import { pick, type PickResult } from './pick';
+import { drawnSymbols, hitSymbol, symbolUnit, type SymbolMark } from './mapSymbols';
 import { BiotaArt } from './biota';
 import { BUILDING_STYLE, knowsFn, render, type Flash, type HudRect, type RenderStats, type ViewLayer } from './render';
 import { layoutSystem, renderTime } from './scale';
@@ -68,6 +69,8 @@ export interface ViewSettings {
   grade: boolean;
   /** F6.3-04: "Faaliyet" tile activity labels (device preference, off by default). */
   activity: boolean;
+  /** F6.3-CLOSE-05: "Simgeler" role pictograms at far/mid zoom (device preference, on by default). */
+  symbols: boolean;
 }
 export const FOCUS_YS = [50, 68] as const;
 export const HUD_ALPHAS = [700, 850, 1000] as const;
@@ -82,7 +85,7 @@ export const AUTO_QUALITY_FRAMES = 120;
 export const SETTINGS_KEY = 'genesis.view';
 
 export function loadSettings(): ViewSettings {
-  const d: ViewSettings = { dprCap: 2, quality: 'high', sectorGrid: false, autoQuality: true, devOverlay: false, hudAlpha: 1000, hudScale: 100, focusY: 68, vignette: false, grade: false, activity: false };
+  const d: ViewSettings = { dprCap: 2, quality: 'high', sectorGrid: false, autoQuality: true, devOverlay: false, hudAlpha: 1000, hudScale: 100, focusY: 68, vignette: false, grade: false, activity: false, symbols: true };
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) return d;
@@ -100,6 +103,7 @@ export function loadSettings(): ViewSettings {
       vignette: v.vignette === true,
       grade: v.grade === true,
       activity: v.activity === true,
+      symbols: v.symbols !== false,
     };
   } catch {
     return d;
@@ -524,6 +528,7 @@ export class Game {
       pxScale: this.size.sx,
       sectorGrid: this.settings.sectorGrid,
       activity: this.settings.activity,
+      symbols: this.settings.symbols,
       viewLayer: this.viewLayer,
       cutaway: this.cutaway,
       viewer: this.player,
@@ -865,9 +870,19 @@ export class Game {
         return;
       case 'tap': {
         const p = this.pickAt(a.at);
+        // F6.3-CLOSE-05: while targeting, a tap on a unit (or its disc) targets the tile it stands on.
+        if (p?.kind === 'unit' && this.targeting) {
+          const u = this.state.units.find((x) => x.id === p.unitId);
+          const ub = u && this.state.bodies.find((b) => b.id === u.bodyId);
+          if (u && ub && ub.sectors.length) {
+            this.targetAt(ub.id, Math.floor((((u.angle % 1) + 1) % 1) * ub.sectors.length));
+            return;
+          }
+        }
         if (p?.kind === 'unit') {
           this.selectedUnit = p.unitId;
-          this.openDetails(a.at);
+          // The picked unit itself (a second pick could walk a disc's group to the next member).
+          this.showDetails(p);
         } else if (p) {
           // F6.3-05: targeting mode: the tapped tile is the order's target (no selection change).
           if (this.targeting && (p.kind === 'sector' || p.kind === 'building')) {
@@ -903,7 +918,19 @@ export class Game {
     return layoutSystem(this.state, renderTime(this.state, this.clock.alpha)).get(bodyId)?.rotation ?? 0;
   }
 
+  /** F6.3-CLOSE-05: pictogram discs of the last drawn frame (read-only; e2e and screenshots). */
+  get symbolMarks(): readonly SymbolMark[] {
+    return drawnSymbols();
+  }
+
   pickAt(at: { x: number; y: number }): PickResult {
+    // F6.3-CLOSE-05: a pictogram disc as drawn in the last frame; a second tap walks the group's ids.
+    const m = this.settings.symbols ? hitSymbol(drawnSymbols(), at.x, at.y) : null;
+    if (m) {
+      const id = symbolUnit(m, this.selectedUnit);
+      if (id !== null) return { kind: 'unit', unitId: id };
+      if (m.sector !== null) return { kind: 'sector', bodyId: m.bodyId, index: m.sector };
+    }
     return pick(this.state, this.camera, layoutSystem(this.state, renderTime(this.state, this.clock.alpha)), at, this.player);
   }
 
@@ -1247,6 +1274,16 @@ export class Game {
     act.dataset.role = 'activity';
     act.classList.toggle('active', this.settings.activity);
     act.setAttribute('aria-pressed', String(this.settings.activity));
+    // F6.3-CLOSE-05: role pictograms on/off (saved with the view settings; fog rules unchanged).
+    const sym = mk('Simgeler', 'Harita simgeleri (birim sınıfı piktogramları)', () => {
+      this.settings.symbols = !this.settings.symbols;
+      this.saveSettings();
+      sym.classList.toggle('active', this.settings.symbols);
+      sym.setAttribute('aria-pressed', String(this.settings.symbols));
+    });
+    sym.dataset.role = 'symbols';
+    sym.classList.toggle('active', this.settings.symbols);
+    sym.setAttribute('aria-pressed', String(this.settings.symbols));
     this.layersEl = el;
     this.syncLayers();
     return el;

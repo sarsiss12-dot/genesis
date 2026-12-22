@@ -25,6 +25,7 @@ import { floraFamily, hash32, isLiquidSector } from '../sim/biosphere';
 import { faunaCap, WEATHER_REGION, weatherKind, type WeatherKind } from '../sim/ecology';
 import { designOf } from '../sim/speciesRules';
 import { drawVehicleIcon, drawVehicleLocal } from './vehicleArt';
+import { drawSymbols, layoutSymbols, setDrawnSymbols, symbolCache, type Box, type RoleIcon, type SymbolMark } from './mapSymbols';
 
 export type ViewLayer = 'surface' | 'underground' | 'orbit';
 import { atmosphereVisualRadius, layerVisualRadius, layoutSystem, meteorView, systemDistance, unitViewPosition, type VisualBody } from './scale';
@@ -67,6 +68,8 @@ export interface RenderOptions {
   activity?: boolean;
   /** F6.3-03: near-zoom progress bars (default on). */
   progress?: boolean;
+  /** F6.3-CLOSE-05: role pictograms at far/mid zoom ("Simgeler", default on). */
+  symbols?: boolean;
   now: number;
   selectedUnit: Id | null;
   selectedSector: { bodyId: Id; index: number } | null;
@@ -102,6 +105,9 @@ export interface HudRect {
 }
 let hudRects: readonly HudRect[] = [];
 /** A world label at (x, y) would sit under a HUD element (label LOD/overlap rule, HUD.1-04). */
+/** F6.3-CLOSE-05: boxes of this frame's activity labels (pictograms keep clear of them). */
+let labelBoxes: Box[] = [];
+
 export function underHud(x: number, y: number, rects: readonly HudRect[] = hudRects, pad = 6): boolean {
   for (const r of rects) if (x >= r.x0 - pad && x <= r.x1 + pad && y >= r.y0 - pad && y <= r.y1 + pad) return true;
   return false;
@@ -144,6 +150,10 @@ export interface RenderStats {
   activityLabels?: number;
   /** F6.3-04: activity labels hidden this frame, by reason (screen edge, overlap, HUD). */
   activityHidden?: Record<string, number>;
+  /** F6.3-CLOSE-05: pictogram discs drawn, groups hidden for lack of room, sprite cache size. */
+  symbols?: number;
+  symbolsHidden?: number;
+  symbolSprites?: number;
   /** F6.3-03: progress bars drawn (own work orders and units at near zoom). */
   progressBars?: number;
   /** F4.0-08 close-zoom architecture: forms drawn, work-order scaffolds, damaged forms. */
@@ -186,6 +196,7 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
   viewW = width;
   viewH = height;
   hudRects = opts.hudRects ?? [];
+  labelBoxes = [];
 
   // The caller sets the device-pixel-ratio transform; everything here is in CSS pixels.
   ctx.fillStyle = '#05070d';
@@ -250,9 +261,23 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
     if (e) e.count++;
     else stack.set(k, { first: u.id, count: 1 });
   }
+  // F6.3-CLOSE-05: far/mid zoom role pictograms on the outward projection of the real position.
+  // Near zoom per class: scouts their species silhouette (with biota), vehicles their model.
+  let marks: SymbolMark[] = [];
+  const symIds = new Set<Id>();
+  if (opts.symbols !== false) {
+    const nearPx = (role: RoleIcon) => (role === 'scout' || role === 'worker' ? (opts.biota ? BIOTA_MIN_PX : Infinity) : VEHICLE_MODEL_PX);
+    const out = layoutSymbols({ state, cam, layout, viewer: opts.viewer ?? null, layer, selectedUnit: opts.selectedUnit, visible: (u) => sight.unit(u), nearPx, workerArcPx: ARCH_MIN_ARC_PX, rects: opts.hudRects ?? hudRects, obstacles: labelBoxes, width, height });
+    marks = out.marks;
+    stats.symbols = marks.length;
+    stats.symbolsHidden = out.hidden;
+    // Members of a drawn disc are the disc; a hidden group (no room) keeps its plain marker.
+    for (const m of marks) for (const id of m.ids) symIds.add(id);
+  }
   for (const u of state.units) {
     const b = state.bodies.find((x) => x.id === u.bodyId)!;
     if (!sight.unit(u)) continue;
+    if (symIds.has(u.id)) continue;
     const vis = layout.get(b.id)!;
     const sr = vis.r * cam.zoom;
     if (sr < 12) continue;
@@ -355,6 +380,23 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
     unitBar(ctx, state, u, x, y, sr, opts, stats);
     stats.unitsDrawn++;
   }
+  if (marks.length) {
+    const prog = (m: SymbolMark): number | null => {
+      if (m.owner !== opts.viewer || opts.progress === false) return null;
+      if (m.role === 'worker') {
+        const col = state.states.find((q) => q.id === m.owner)?.life?.colonies.find((c) => c.bodyId === m.bodyId);
+        const o = col?.orders.find((q) => q.sector === m.sector && q.layer === 'surface');
+        return o ? Math.floor((o.done * 1000) / Math.max(1, o.work)) : null;
+      }
+      if (m.count !== 1) return null;
+      const u = state.units.find((q) => q.id === m.ids[0]);
+      const p = u ? unitProgress(state, u, progressMemo) : null;
+      return p && p.state !== 'wait' ? p.permille : null;
+    };
+    drawSymbols(ctx, marks, (o) => stateColor.get(o) ?? '#fff', prog);
+    stats.symbolSprites = symbolCache.size();
+  }
+  setDrawnSymbols(marks);
   // F5.1-01: last-seen records of other states' units that are not in live sight: a hollow marker with the age.
   const viewerSt = opts.viewer == null ? undefined : state.states.find((q) => q.id === opts.viewer);
   if (viewerSt?.seen && layer !== 'orbit') {
@@ -525,6 +567,7 @@ function drawActivity(ctx: CanvasRenderingContext2D, items: readonly ActivityIte
     }
     const { ax, ay, ex, ey, box } = fit;
     placed.push(box);
+    labelBoxes.push(box);
     ctx.strokeStyle = it.own ? 'rgba(201,160,90,0.85)' : 'rgba(200,200,200,0.5)';
     ctx.lineWidth = 1;
     ctx.beginPath();

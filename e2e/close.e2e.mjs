@@ -173,6 +173,7 @@ export async function runClose(browser, baseUrl, outDir, check) {
     await ctx.close();
   }
   await runClose04(browser, baseUrl, check);
+  await runClose05(browser, baseUrl, check);
 }
 
 // ------------------------------------------------------------ CLOSE-04 (640x360 touch emulation)
@@ -180,13 +181,12 @@ export async function runClose(browser, baseUrl, outDir, check) {
 // session state (reaching them takes in-game days); the design and production then go through the
 // real UI and the vehicle is born by ticking the real session. For the drawer scroll test 11 more
 // vehicles are added as copies of the produced one (state edit, stated in the check text).
-const hasRefOk = (r) => r.hasRef && r.task0 === 'refuel' && r.fuel > r.f0 && r.km > 0;
-
-export async function runClose04(browser, baseUrl, check, seed = 'c4c') {
-  const ctx = await browser.newContext({ viewport: { width: 640, height: 360 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
-  const page = await ctx.newPage();
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(String(e)));
+/**
+ * CLOSE-04/05 shared setup on a fixed world: vehicle research, a workshop + generator and stock are granted
+ * through the session state (stated); the design and the production go through the real Araçlar UI and the
+ * vehicle is born by ticking the real session. Returns the produced vehicle (or null).
+ */
+async function vehicleWorld(page, baseUrl, seed) {
   const tap = (loc) => loc.tap();
   // A fixed world (the pregame "Tohum" field) so the tile/vehicle layout is reproducible.
   await page.goto(baseUrl);
@@ -242,6 +242,18 @@ export async function runClose04(browser, baseUrl, check, seed = 'c4c') {
   });
   await page.evaluate(() => window.__genesis.game.hudUi.openModule(null));
   await wait(page, 200);
+  return born;
+}
+
+const hasRefOk = (r) => r.hasRef && r.task0 === 'refuel' && r.fuel > r.f0 && r.km > 0;
+
+export async function runClose04(browser, baseUrl, check, seed = 'c4c') {
+  const ctx = await browser.newContext({ viewport: { width: 640, height: 360 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  const tap = (loc) => loc.tap();
+  const born = await vehicleWorld(page, baseUrl, seed);
   if (!born) {
     check('close-04: the ordered vehicle is born (setup)', false, 'no vehicle');
     await ctx.close();
@@ -596,5 +608,240 @@ export async function runClose04(browser, baseUrl, check, seed = 'c4c') {
   check('close-04: touchcancel mid-gesture commits the shown zoom (no stuck gesture state)', vCancel.zoom >= 500 && vCancel.zoom <= 1600 && vCancel.cam === v0.cam, JSON.stringify(vCancel));
   await page.screenshot({ path: `${SHOTS}04-research-pan-640x360.png` });
   check('close-04: no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
+  await ctx.close();
+}
+
+// ------------------------------------------------------------ CLOSE-05 map role pictograms
+// Fixture (stated): one land vehicle is produced through the real UI (vehicleWorld); copies of it are added by
+// state edit: two more land vehicles beside it (a group of 3), one changed to the air class (atmosphere layer)
+// and one to the submarine class on the nearest liquid sector. A build order is placed through the real 'build'
+// command so a worker crew works on a site. Everything else (drawing, grouping, picking) is the real build.
+export async function runClose05(browser, baseUrl, check) {
+  const ctx = await browser.newContext({ viewport: { width: 863, height: 360 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  const born = await vehicleWorld(page, baseUrl, 'c4c');
+  if (!born) {
+    check('close-05: the produced vehicle exists (setup)', false, 'no vehicle');
+    await ctx.close();
+    return;
+  }
+  const fx = await page.evaluate((id) => {
+    const g = window.__genesis.game;
+    const s = g.session.state;
+    const u = s.units.find((x) => x.id === id);
+    const b = s.bodies.find((x) => x.id === u.bodyId);
+    const n = b.sectors.length;
+    const clone = (over) => {
+      const c = structuredClone(u);
+      c.id = s.nextId++;
+      c.vehicle.task = { kind: 'idle' };
+      c.targetAngle = null;
+      c.status = 'idle';
+      Object.assign(c, over);
+      s.units.push(c);
+      return c;
+    };
+    const land = [u.id, clone({ angle: u.angle + 0.0008 }).id, clone({ angle: u.angle - 0.0008 }).id];
+    const air = clone({ angle: (u.angle + 2.5 / n) % 1, layer: 'atmosphere', altitudeKm: 2 });
+    air.vehicle.look = { ...air.vehicle.look, cls: 'air' };
+    const here = Math.floor(u.angle * n);
+    let sea = null;
+    for (let k = 1; k < n / 2 && sea === null; k++) for (const i of [(here + k) % n, (here - k + n) % n]) if (sea === null && b.sectors[i].elevationM < b.seaLevelM) sea = i;
+    let sub = null;
+    if (sea !== null) {
+      const c = clone({ angle: (sea + 0.5) / n, layer: 'surface', altitudeKm: -0.2 });
+      c.vehicle.look = { ...c.vehicle.look, cls: 'sub' };
+      sub = c.id;
+    }
+    // A real build order: the colony's most populated own land sector.
+    const st = s.states.find((x) => x.id === g.player);
+    const col = st.life.colonies[0];
+    const site = b.sectors.filter((x) => x.owner === st.id && x.elevationM >= b.seaLevelM).sort((p, q) => q.population - p.population)[0];
+    g.submit({ issuer: st.id, cmd: { type: 'build', bodyId: b.id, sector: site.index, building: 'housing' } });
+    let k = 0;
+    for (; k < 720 && !col.orders.some((o) => o.layer === 'surface' && o.crew && !o.wait && !o.paused && !(o.arrive > s.tick)); k++) g.session.tick();
+    const work = col.orders.find((o) => o.layer === 'surface' && o.crew && !o.wait && !o.paused);
+    return { land, air: air.id, sub, sea, worker: work ? work.sector : null, ticks: k };
+  }, born.id);
+  const marks = () =>
+    page.evaluate(() => {
+      const G = window.__genesis;
+      const g = G.game;
+      const h = G.homeScreen();
+      return { h, rects: g.hudRects, marks: g.symbolMarks.map((m) => ({ ...m })), stats: { ...g.lastRenderStats }, sel: g.selectedUnit, zoom: g.camera.zoom };
+    });
+  const geomOk = (o) => {
+    const bad = [];
+    for (const m of o.marks) {
+      const ax = m.ax - o.h.x;
+      const ay = m.ay - o.h.y;
+      const dx = m.x - o.h.x;
+      const dy = m.y - o.h.y;
+      const sin = Math.abs(ax * dy - ay * dx) / (Math.hypot(ax, ay) * Math.hypot(dx, dy));
+      // On the outward ray of the real position, or moved aside by at most two disc steps along the ring (room).
+      if (sin > Math.sin(Math.min(Math.PI / 2, (m.r * 2.3 * 2 + m.r) / Math.hypot(dx, dy) + Math.asin(Math.min(1, (m.r * 2.4) / Math.hypot(ax, ay))))) + 1e-6 || Math.hypot(dx, dy) <= Math.hypot(ax, ay)) bad.push(['ray', m.role, +sin.toFixed(4)]);
+      for (const q of o.rects) if (m.x + m.r > q.x0 && m.x - m.r < q.x1 && m.y + m.r > q.y0 && m.y - m.r < q.y1) bad.push(['hud', m.role]);
+    }
+    for (let i = 0; i < o.marks.length; i++) for (let j = i + 1; j < o.marks.length; j++) if (Math.hypot(o.marks[i].x - o.marks[j].x, o.marks[i].y - o.marks[j].y) < o.marks[i].r + o.marks[j].r) bad.push(['overlap', o.marks[i].role, o.marks[j].role]);
+    return bad;
+  };
+  const roleSet = (o) => Object.fromEntries(o.marks.map((m) => [m.role, m.count]));
+  const focusMid = async (k) => {
+    await page.evaluate((k) => {
+      const g = window.__genesis.game;
+      g.flyTo(g.state.homeBodyId, g.bodyZoom(g.state.homeBodyId) * k);
+    }, k);
+    await wait(page, 1300);
+  };
+  // ---- matrix: 640/863 × HUD 70/120 % × 1x/10x at mid zoom.
+  for (const vp of PHONES) {
+    await page.setViewportSize(vp.viewport);
+    for (const hud of [70, 120]) {
+      await page.evaluate((hud) => window.__genesis.game.setHudLook(1000, hud), hud);
+      await focusMid(0.9);
+      for (const speed of [1, 10]) {
+        await page.evaluate((v) => window.__genesis.game.setSpeed(v), speed);
+        await wait(page, 1200);
+        const o = await marks();
+        await page.evaluate(() => window.__genesis.game.setSpeed(0));
+        const roles = roleSet(o);
+        const bad = geomOk(o);
+        const want = ['land', 'air', 'scout', ...(fx.sub ? ['sub'] : []), ...(fx.worker !== null ? ['worker'] : [])];
+        const drawn = want.filter((r) => roles[r]);
+        check(
+          `close-05 (${vp.name}, HUD ${hud}%, ${speed}x): discs for ${want.join('/')} — ${drawn.length} drawn, ${o.stats.symbolsHidden ?? 0} hidden for room; land group ×${roles.land ?? 0}; every disc on its unit's outward ray, outside the surface, off the HUD, no overlap`,
+          bad.length === 0 && drawn.length + (o.stats.symbolsHidden ?? 0) >= want.length && drawn.length >= want.length - 1 && (roles.land ?? 3) >= 3,
+          JSON.stringify({ roles, hidden: o.stats.symbolsHidden, bad: bad.slice(0, 4), fx }),
+        );
+      }
+    }
+  }
+  await page.evaluate(() => window.__genesis.game.setHudLook(1000, 100));
+  await page.setViewportSize({ width: 863, height: 360 });
+  await focusMid(0.6);
+  await page.screenshot({ path: `${SHOTS}05-symbols-far-863x360.png` });
+  await focusMid(1.3);
+  await page.screenshot({ path: `${SHOTS}05-symbols-mid-863x360.png` });
+  // ---- tap: the land disc selects its representative, a second tap the next real id; the same unit details open.
+  let o = await marks();
+  const landM = o.marks.find((m) => m.role === 'land');
+  if (landM) {
+    await page.touchscreen.tap(landM.x, landM.y);
+    await wait(page, 250);
+    const s1 = await page.evaluate(() => ({ sel: window.__genesis.game.selectedUnit, det: document.getElementById('details')?.innerText.slice(0, 80) ?? '' }));
+    // The unit details cover that side on a phone: the player closes them, then taps the disc again
+    // (past the double-tap window, so it is a tap of its own); the selection stays meanwhile.
+    if (await page.locator('#details:not(.hidden) .close').count()) await page.locator('#details:not(.hidden) .close').first().tap();
+    await wait(page, 500);
+    const o2 = await marks();
+    const l2 = o2.marks.find((m) => m.role === 'land') ?? { x: -99, y: -99, selected: false };
+    await page.touchscreen.tap(l2.x, l2.y);
+    await wait(page, 250);
+    const s2 = await page.evaluate(() => ({ sel: window.__genesis.game.selectedUnit, det: document.getElementById('details')?.innerText.slice(0, 80) ?? '' }));
+    check(
+      `close-05: tap on the land disc (×${landM.count}) selects its representative #${landM.ids[0]} and opens its details; a second tap selects the next real member`,
+      s1.sel === landM.ids[0] && s1.det.includes(`${landM.ids[0]}`) && s2.sel === landM.ids[1] && s2.det.includes(`${landM.ids[1]}`) && l2.selected,
+      JSON.stringify({ ids: landM.ids, s1, s2, l2: { x: l2.x, y: l2.y, sel: l2.selected }, rects: o2.rects.length }),
+    );
+    if (await page.locator('#details:not(.hidden) .close').count()) await page.locator('#details:not(.hidden) .close').first().tap();
+    await page.evaluate(() => {
+      const g = window.__genesis.game;
+      g.selectedUnit = null;
+      g.selection = null;
+      g.closeDetails();
+    });
+    await wait(page, 300);
+  } else check('close-05: a land disc is drawn for the tap test', false, JSON.stringify(roleSet(o)));
+  // ---- targeting priority: while aiming, a tap on a disc targets the tile under that unit (no selection change).
+  o = await marks();
+  // The air vehicle flies over land the land vehicle can reach (a sub's sea tile would be refused by the check).
+  const tgtM = o.marks.find((m) => m.role === 'air');
+  if (tgtM) {
+    const sel0 = await page.evaluate((id) => {
+      const g = window.__genesis.game;
+      g.startTargeting([id], 'move');
+      return g.selectedUnit;
+    }, fx.land[1]);
+    await wait(page, 150);
+    await page.touchscreen.tap(tgtM.x, tgtM.y);
+    await wait(page, 200);
+    const t = await page.evaluate(
+      ({ mover, target }) => {
+        const g = window.__genesis.game;
+        g.session.tick();
+        const u = g.state.units.find((x) => x.id === mover);
+        const v = g.state.units.find((x) => x.id === target);
+        const n = g.state.bodies.find((b) => b.id === u.bodyId).sectors.length;
+        return { targeting: g.targeting, sel: g.selectedUnit, task: u.vehicle.task, tgt: u.targetAngle === null ? null : Math.floor(u.targetAngle * n), targetSector: Math.floor(v.angle * n) };
+      },
+      { mover: fx.land[1], target: tgtM.ids[0] },
+    );
+    check(
+      `close-05: while targeting, a tap on the ${tgtM.role} disc targets the tile under that unit (order issued, selection unchanged)`,
+      t.targeting === null && t.sel === sel0 && (t.task.kind === 'move' ? t.task.sector === t.targetSector : t.tgt === t.targetSector),
+      JSON.stringify({ t, sel0 }),
+    );
+    await page.evaluate((id) => window.__genesis.game.submit({ issuer: window.__genesis.game.player, cmd: { type: 'vehicle', op: 'order', unitIds: [id], task: 'stop' } }), fx.land[1]);
+  } else check('close-05: an air disc is drawn for the targeting test', false, JSON.stringify(roleSet(o)));
+  // ---- pan and view rotation: discs follow the planet (paused).
+  await page.evaluate(() => {
+    const g = window.__genesis.game;
+    g.setSpeed(0);
+    g.selectedUnit = null;
+    g.selection = null;
+  });
+  await wait(page, 200);
+  const p0 = await marks();
+  await page.evaluate(() => {
+    const g = window.__genesis.game;
+    g.unlock();
+    g.camera.pan(-30, 12);
+  });
+  await wait(page, 200);
+  const p1 = await marks();
+  await page.evaluate(() => (window.__genesis.game.camera.rot += 0.5));
+  await wait(page, 200);
+  const p2 = await marks();
+  const same = (a, b) => a.marks.find((m) => m.role === 'land' && b.marks.some((q) => q.role === 'land'));
+  const l0 = same(p0, p1);
+  const l1 = p1.marks.find((m) => m.role === 'land');
+  const l2 = p2.marks.find((m) => m.role === 'land');
+  const dAng = l0 && l2 ? Math.atan2(l2.y - p2.h.y, l2.x - p2.h.x) - Math.atan2(l1.y - p1.h.y, l1.x - p1.h.x) : NaN;
+  check(
+    'close-05: panning moves the discs with the planet; turning the view turns them about the planet centre (no snapping)',
+    !!l0 && !!l1 && Math.abs(l1.x - l0.x - (p1.h.x - p0.h.x)) <= 2 && Math.abs(l1.y - l0.y - (p1.h.y - p0.h.y)) <= 2 && Math.cos(dAng - 0.5) > 0.995 && geomOk(p2).length === 0,
+    JSON.stringify({ l0, l1, l2, h: [p0.h, p1.h, p2.h], dAng }),
+  );
+  // ---- near zoom: the real vehicle models replace the land/air/sub discs.
+  // The surface focus the player gets from a tile/unit ("Odaklan"): the vehicles' sector fills the view.
+  await page.evaluate((id) => {
+    const g = window.__genesis.game;
+    const u = g.state.units.find((x) => x.id === id);
+    const n = g.state.bodies.find((b) => b.id === u.bodyId).sectors.length;
+    g.focusSurface(u.bodyId, Math.floor(u.angle * n));
+  }, born.id);
+  await wait(page, 800);
+  const near = await marks();
+  check(
+    'close-05: near zoom draws the real vehicle models (no vehicle discs)',
+    near.h.r >= 360 && !near.marks.some((m) => m.role === 'land' || m.role === 'air' || m.role === 'sub') && (near.stats.vehicleModels ?? 0) > 0,
+    JSON.stringify({ r: near.h.r, roles: roleSet(near), models: near.stats.vehicleModels }),
+  );
+  await page.screenshot({ path: `${SHOTS}05-symbols-near-863x360.png` });
+  await page.evaluate(() => window.__genesis.game.lockOn(window.__genesis.game.state.homeBodyId));
+  // ---- "Simgeler" off/on: persistent view setting; off draws the plain markers.
+  await focusMid(0.9);
+  await page.locator('[data-role="symbols"]').tap();
+  await wait(page, 300);
+  const off = await marks();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('genesis.view') ?? '{}').symbols);
+  await page.screenshot({ path: `${SHOTS}05-symbols-off-863x360.png` });
+  await page.locator('[data-role="symbols"]').tap();
+  await wait(page, 300);
+  const on = await marks();
+  check('close-05: "Simgeler" off removes the discs (plain markers), the choice is saved with the view settings; on brings them back', off.marks.length === 0 && saved === false && on.marks.length > 0, JSON.stringify({ off: off.marks.length, saved, on: on.marks.length }));
+  check('close-05: no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }
