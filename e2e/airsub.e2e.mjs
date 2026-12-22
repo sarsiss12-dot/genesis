@@ -2,6 +2,8 @@
 // (stated): the vehicle technologies, a coastal workshop with a generator and a depot (and its coastal sector if the colony
 // owns none) and stock are granted through the
 // session state; every step after that is the real Araçlar UI and the 'vehicle' command.
+import { menuItem } from './hud.mjs';
+
 const wait = (page, ms = 250) => page.waitForTimeout(ms);
 const SEED = process.env.AIRSUB_SEED ?? 'f61-b';
 
@@ -52,7 +54,8 @@ export async function runAirSub(browser, baseUrl, outDir, check) {
   });
   for (const cls of ['air', 'sub']) {
     if (cls === 'sub' && (!setup.coast || !setup.seas)) {
-      check(`air/sub (${cls}): no coast on this start body, tour skipped`, true, JSON.stringify(setup));
+      // F6.2-03: a skipped tour is not a pass (the fixed seed must give a coast).
+      check(`air/sub (${cls}): tour ran (no coast on this start body: SKIPPED, counted as FAIL)`, false, JSON.stringify(setup));
       continue;
     }
     if (!(await page.locator('#module-panel [data-vtab="design"]').count())) await page.locator('[data-module="vehicles"]').first().click();
@@ -130,25 +133,79 @@ export async function runAirSub(browser, baseUrl, outDir, check) {
     await page.locator(`#module-panel [data-unit="${made.id}"] [data-role="vp-check"]`).click().catch(() => {});
     await wait(page, 100);
     await page.locator('#module-panel [data-role="vp-order-explore"]').click();
-    const moved = await page.evaluate((id) => {
-      const s = window.__genesis.game.session;
-      const u = s.state.units.find((x) => x.id === id);
-      const f0 = u.vehicle.fuel;
-      const tasks = new Set();
-      const log = [];
-      let last = '';
-      for (let k = 0; k < 72 * 60; k++) {
-        s.tick();
-        tasks.add(u.vehicle.task.kind);
-        const b0 = s.state.bodies.find((x) => x.id === u.bodyId);
-        const line = `${u.vehicle.task.kind}/${u.status}/${Math.floor(u.angle * b0.sectors.length) % b0.sectors.length}`;
-        if (line !== last && log.length < 16) log.push(`${k}:${line}:${u.vehicle.fuel}`);
-        last = line;
-      }
-      const b = s.state.bodies.find((x) => x.id === u.bodyId);
-      const sec = b.sectors[Math.floor(u.angle * b.sectors.length) % b.sectors.length];
-      return { log, km: u.vehicle.km, fuel0: f0, fuel: u.vehicle.fuel, tasks: [...tasks], ocean: sec.elevationM < b.seaLevelM, warn: u.vehicle.warn ?? null, status: u.status };
+    // F6.2-03: 24 h of exploring, then the tank is drained to 40 % while it is away (stated setup) so the vehicle must
+    // divert to a dock, refuel from real stock and resume its exploration; every tick checks the layer.
+    const runH = (id, hours, drain) =>
+      page.evaluate(({ id, hours, drain }) => {
+        const s = window.__genesis.game.session;
+        const u = s.state.units.find((x) => x.id === id);
+        const b = s.state.bodies.find((x) => x.id === u.bodyId);
+        const n = b.sectors.length;
+        // The drain fires once, while the vehicle is moving at least 2 sectors from where the leg began.
+        const start = Math.floor(u.angle * n) % n;
+        let drained = !drain;
+        let drainedAt = null;
+        const tasks = [];
+        const after = [];
+        const log = [];
+        let last = '';
+        let badLayer = 0;
+        let maxFuelUp = 0;
+        let prevFuel = u.vehicle.fuel;
+        for (let k = 0; k < hours * 60; k++) {
+          s.tick();
+          if (!drained) {
+            const here = Math.floor(u.angle * n) % n;
+            const away = Math.min((here - start + n) % n, (start - here + n) % n);
+            if (u.status === 'moving' && away >= 2) {
+              u.vehicle.fuel = Math.floor(u.vehicle.fuel * 0.4);
+              drained = true;
+              drainedAt = `${k}:s${here}:${u.vehicle.fuel}`;
+              prevFuel = u.vehicle.fuel;
+              after.length = 0;
+            }
+          }
+          const sec = b.sectors[Math.floor(u.angle * n) % n];
+          const wet = sec.elevationM < b.seaLevelM;
+          if (u.vehicle.look.cls === 'sub' && (!wet || u.layer === 'atmosphere')) badLayer++;
+          if (u.vehicle.look.cls === 'air' && u.status === 'moving' && u.layer !== 'atmosphere') badLayer++;
+          if (drained && u.vehicle.fuel > prevFuel) maxFuelUp = Math.max(maxFuelUp, u.vehicle.fuel - prevFuel);
+          prevFuel = u.vehicle.fuel;
+          const kind = u.vehicle.task.kind;
+          if (tasks[tasks.length - 1] !== kind) tasks.push(kind);
+          if (drainedAt !== null && after[after.length - 1] !== kind) after.push(kind);
+          const line = `${kind}/${u.status}/${Math.floor(u.angle * n) % n}`;
+          if (line !== last && log.length < 16) log.push(`${k}:${line}:${u.vehicle.fuel}`);
+          last = line;
+        }
+        return { drainedAt, after, log, km: u.vehicle.km, fuel: u.vehicle.fuel, tasks, badLayer, refuelled: maxFuelUp > 0, warn: u.vehicle.warn ?? null, status: u.status, tick: s.state.tick };
+      }, { id, hours, drain });
+    const leg1 = await runH(made.id, 24, true);
+    const leg2 = await runH(made.id, 48, false);
+    // The low tank happens on the first outbound trip; the return/refuel/resume may finish in the next leg.
+    // A vehicle that never got two sectors out (short legs) shows the same cycle on its own: a refuel
+    // started while away (moving back), real stock taken, then exploring again.
+    const afterAll = leg1.drainedAt !== null ? [...leg1.after, ...leg2.tasks] : [...leg1.tasks, ...leg2.tasks];
+    const awayRefuel = [...leg1.log, ...leg2.log].some((l) => /:refuel\/moving\//.test(l));
+    const refuelTrip = (leg1.drainedAt !== null || awayRefuel) && afterAll.includes('refuel') && (leg1.refuelled || leg2.refuelled) && afterAll.lastIndexOf('explore') > afterAll.indexOf('refuel');
+    // UI save in the middle of the activity, a few more hours, then UI load: the vehicle, its task and fuel come back.
+    await page.evaluate(() => window.__genesis.game.setSpeed(0));
+    await menuItem(page, 'Kaydet');
+    const saved = await page.evaluate((id) => {
+      const j = JSON.parse(localStorage.getItem('genesis.save.quick'));
+      const u = window.__genesis.game.session.state.units.find((x) => x.id === id);
+      return { tick: j.tick, task: u.vehicle.task.kind, fuel: u.vehicle.fuel, km: u.vehicle.km };
     }, made.id);
+    await runH(made.id, 6, false);
+    await menuItem(page, 'Yükle');
+    const loaded = await page.evaluate((id) => {
+      const s = window.__genesis.game.session.state;
+      const u = s.units.find((x) => x.id === id);
+      return u ? { tick: s.tick, task: u.vehicle.task.kind, fuel: u.vehicle.fuel, km: u.vehicle.km } : null;
+    }, made.id);
+    const leg3 = await runH(made.id, 24, false);
+    const reload = !!loaded && loaded.tick === saved.tick && loaded.task === saved.task && loaded.fuel === saved.fuel && loaded.km === saved.km && leg3.km >= saved.km;
+    const moved = { leg1, leg2: { ...leg2, log: leg2.log.slice(0, 10) }, leg3: { km: leg3.km, tasks: leg3.tasks, badLayer: leg3.badLayer }, saved, loaded };
     if (cls === 'air') await page.screenshot({ path: `${outDir}/airsub-air-fleet-pc.png` });
     check(
       `air/sub (${cls}): class + template + save through the UI → valid design; Üret ×1 takes real stock; the vehicle is born (${cls === 'air' ? 'atmosphere' : 'surface/seabed'}) at the coastal workshop`,
@@ -156,10 +213,12 @@ export async function runAirSub(browser, baseUrl, outDir, check) {
       JSON.stringify({ valid, made, setup }),
     );
     check(
-      `air/sub (${cls}): Keşif order from the fleet tab (3 game days): the ${cls === 'air' ? 'aircraft' : 'submarine'} refuels from the stock and moves (km > 0); ${cls === 'sub' ? 'it never leaves the liquid' : 'it may cross land and sea'}`,
-      moved.km > 0 && moved.tasks.includes('explore') && (cls === 'sub' ? moved.ocean : true),
+      `air/sub (${cls}): Keşif order from the fleet tab (3 game days): the ${cls === 'air' ? 'aircraft' : 'submarine'} moves (km > 0); layer valid on every tick (${cls === 'sub' ? 'never leaves the liquid' : 'airborne while moving'})`,
+      leg1.km > 0 && leg1.tasks.includes('explore') && leg1.badLayer + leg2.badLayer + leg3.badLayer === 0,
       JSON.stringify(moved),
     );
+    check(`air/sub (${cls}): low tank → diverts to a dock, refuels from real stock, resumes exploring (F6.2-03)`, refuelTrip, JSON.stringify({ drainedAt: leg1.drainedAt, awayRefuel, after: leg1.after.slice(0, 8), leg2: leg2.tasks.slice(0, 8), refuelled: [leg1.refuelled, leg2.refuelled], log: leg1.log.slice(-6) }));
+    check(`air/sub (${cls}): UI save in mid-activity → UI load restores tick, task, fuel and km; it keeps going (F6.2-03)`, reload, JSON.stringify({ saved, loaded, km3: leg3.km }));
   }
   check('air/sub: no page errors', errors.length === 0, errors.join(' | '));
   await ctx.close();

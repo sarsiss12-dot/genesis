@@ -70,12 +70,17 @@ export async function runVehicles(browser, baseUrl, outDir, check) {
       const g = window.__genesis.game;
       const s = g.session.state;
       const st = s.states.find((x) => x.id === g.player);
-      st.research.done = [...new Set([...st.research.done, 'C_VEHICLES', 'B_PROPELLANT', 'A_BIOMASS', 'B_GEOLOGY'])].sort();
+      st.research.done = [...new Set([...st.research.done, 'C_VEHICLES', 'B_PROPELLANT', 'A_BIOMASS', 'B_GEOLOGY', 'B_GEOTHERMAL'])].sort();
       const col = st.life.colonies[0];
       const body = s.bodies.find((b) => b.id === col.bodyId);
-      const land = body.sectors.filter((x) => x.owner === st.id && x.elevationM >= body.seaLevelM);
+      // Stated setup: the facility goes where a generator stands (else the most populous land sector), so a
+      // random start never puts it off the grid ('tesis enerjisiz').
+      const gen = (x) => (x.buildings.solar ?? 0) + (x.buildings.geothermal ?? 0) > 0;
+      const land = body.sectors.filter((x) => x.owner === st.id && x.elevationM >= body.seaLevelM).sort((a, b) => Number(gen(b)) - Number(gen(a)) || b.population - a.population);
       const fac = st.vehicles.style === 'mechanical' ? 'workshop' : 'biolab';
       land[0].buildings[fac] = (land[0].buildings[fac] ?? 0) + 1;
+      // F6.2-08 (KI-0059): a random start's grid can give labs a zero share; like the air/sub tour, a generator stands beside the facility.
+      land[0].buildings.geothermal = (land[0].buildings.geothermal ?? 0) + 1;
       Object.assign(col.stock, { steel: 400, components: 200, wire: 200, silicate: 400, carbon: 400, biomass: 300, fuel: 50 });
       g.hudUi.renderVehiclePanel(true);
     });
