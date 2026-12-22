@@ -1,7 +1,7 @@
 # KOMPLEKS-1 — Kompleks çekirdeği · Sonuç raporu
 
 Tarih: 2026-12-22 · Dal `claude/inspiring-archimedes-ote1wf` · Taban `267b85e` (F6.3-CLOSE teslimi).
-**Test edilen kod: `a24fb1a`** (verify, UI e2e, görüntüler ve A/B adayı bu commit'ten derlendi). M1/M7 ve doğal akış `bb5eaf6` üzerinde koştu; ondan `a24fb1a`'e kadar `src/` altında yalnız çizim kodu (kompleks sprite önbelleği, ekran dışı eleme) ve yorumlardaki karar numarası değişti; simülasyon kodu aynı. **Rapor commit'i** bu dosyayı ekler, kodu değiştirmez.
+**Test edilen kod: `41b494e`** (verify, UI e2e ve görüntüler). A/B adayı `a24fb1a`. M1/M7 ve doğal akış `bb5eaf6` üzerinde koştu; ondan `41b494e`'e kadar `src/` altında yalnız çizim kodu (kompleks sprite önbelleği, ekran dışı eleme), HUD yerleşimi ve yorumlardaki karar numarası değişti; simülasyon kodu aynı. **Rapor commit'i** bu dosyayı ekler, kodu değiştirmez.
 İstem: [prompts/KOMPLEKS-1.md](../prompts/KOMPLEKS-1.md) · Tasarım: [COMPLEX_ECONOMY_V1](../design/COMPLEX_ECONOMY_V1.md) · İnceleme: [reviews/F6.3-CLOSE](../reviews/F6.3-CLOSE.md) · Karar: DEC-0060.
 Main merge, PR, deploy, Render değişikliği ve ücretli işlem **yok**. **KOMPLEKS-2, BİLİM-1 ve F7 başlatılmadı.** Android yalnız Chromium emülasyonu; **gerçek cihaz KOŞULMADI**.
 
@@ -13,7 +13,7 @@ Main merge, PR, deploy, Render değişikliği ve ücretli işlem **yok**. **KOMP
 | B1 yuva, kompleks, modül | TAMAMLANDI | 3 makro yuva; 1/2/3 bitişik yuva, 5/10/15 modül; kur, ekle, sök, büyüt, iptal, kapat; tek defter ve tek emir yolu | `5d73057` |
 | B2 göç, başlangıç, otomasyon | TAMAMLANDI | kayıt v12, legal başlangıç kiti, bölge ve YZ aynı kurallarla. Doğal koşuda otomasyon 2–3 yuvaya büyütmedi (KI-0065) | `5d73057`, `bb5eaf6` |
 | B3 karo paneli, görseller | TAMAMLANDI | 3 yuvalı kart, gerçek dokunuşla yerleştirme, geniş ırka özgü siluetler | `45ba0d2`, `bb5eaf6` |
-| B4 doğrulama, rapor | KISMEN | verify 547/547, UI 400/0, M1/M7, doğal akış, A/B, görüntüler. **Gerçek Android yok** | `942395e`, `d817c3a`, `a24fb1a`, rapor |
+| B4 doğrulama, rapor | KISMEN | verify 547/547, UI 400/0, M1/M7, doğal akış, A/B, görüntüler. **Gerçek Android yok** | `942395e`, `d817c3a`, `a24fb1a`, `41b494e`, rapor |
 
 ## 2. Ne yapıldı
 
@@ -96,6 +96,7 @@ Geliştirme sırasında testlerin bulduğu ve düzeltilen hatalar:
 - Dağınık karadaki başlangıçta bazı karolar hiçbir depodan erişilemiyordu.
 - İnşaat paneli dolu ya da yaşanmaz karoyu varsayılan seçiyordu.
 - Elektrik direği Mega yapının önünde duruyordu.
+- HUD %120 ve 640×360'ta karo kartı üst çubuğu örtüyor, üst çubuk değerleri taşıyordu. Test yakalamamıştı, görüntüden görüldü; düzeltildi ve kontrol teste eklendi.
 - A/B ölçümü, 100'den fazla kompleks görünürken her karede hepsinin yeniden çizildiğini gösterdi (aşağıda).
 
 ### M1 (12 koloni, 30 gün, aynı tohumlar)
@@ -134,12 +135,23 @@ Silisyum-metan 50k: 2.501 → 6.254 km, ikinci araç artık hareket ediyor. Bor 
 Her örnekte sınır aşımı 0, defter uyuşmazlığı 0, geçersiz durum 0. Komplekslerin hepsi Normal boyda kaldı (KI-0065). Kara 500k'da besin fazlası 40. günde %1,5'e iniyordu; aynı tohum tabanla 90 gün karşılaştırıldı, ikisi de aynı dengeye geliyor (594.900 ve 594.000 nüfus).
 
 ### Çizim ve hız A/B
-**Kesin ölçüm sürüyor; tablo sonraki commit'te.** Ara bulgu: `c51440f` stress10k sahnesinde çizimi 11,7 ms'den 85 ms'ye çıkarıyordu (72 girişlik sprite önbelleği 108 kompleksi her karede yeniden çiziyordu). `a24fb1a`'da düzeltildi; tek tekrarlık ilk ölçüm 9,55 ms, aynı koşuda taban 13,0 ms.
+`node e2e/ab.mjs`, taban `267b85e` ↔ aday `a24fb1a`, SwiftShader emülasyonu, 3 tekrarın medyanı. Ham: `bench/k1-ab/`. Test edilen `41b494e`'nin farkı yalnız HUD yerleşimi (CSS ve bir sınıf adı).
+
+| Sahne | Çizim (ms) | Çizim p95 (ms) | FPS | Sim tick (ms) |
+|---|---|---|---|---|
+| high1x (uzak) | 4,12 → 3,83 | 6,8 → 6,8 | 20,9 → 21,7 | 0,079 → 0,082 |
+| near2400 (yakın) | 13,35 → 9,74 | 27,7 → 22,1 | 6,0 → 7,3 | 0,317 → 0,153 |
+| vehicles200 | 10,55 → 9,45 | 18,1 → 16,5 | 8,2 → 8,8 | 0,344 → 0,286 |
+| stress10k | 14,70 → 10,44 | 25,5 → 19,5 | 7,4 → 7,8 | 0,308 → 0,189 |
+
+- Düşen tick yok. **Tekrarlar arası oynama büyük** (near2400 tabanı 11,5–20,2 ms); makine bu koşuda önceki ölçümlerden yavaştı ve A/B sürerken kısa tip denetimleri de koştu. Güvenle söylenebilen: dört sahnede de gerileme görülmedi. Yüzde kazanç iddia edilmiyor.
+- stress10k aynı iş değildir: eski sürüm binaları tek tek, yenisi üç yuvaya sığmayanları `legacy` komplekslerde çizer.
+- **Ölçümün bulduğu hata:** ilk aday `c51440f` stress10k'da çizimi 11,7 ms'den 85 ms'ye çıkardı. 72 girişlik sprite önbelleği 108 kompleksi her karede yeniden çiziyordu; dolu bir gezegende de yaşanırdı. `a24fb1a` önbelleği piksel bütçesiyle sınırlıyor ve ekran dışını çizmiyor (`tests/k1art.test.ts`; ham `ab-stress10k-c51440f-before-cache-fix.json`).
 
 ## 5. Görüntüler
-`docs/screenshots/KOMPLEKS-1/`, `a24fb1a` derlemesinden. Aynı tohum, tick, karo ve yakınlıkta önce/sonra:
+`docs/screenshots/KOMPLEKS-1/`, `41b494e` derlemesinden. Aynı tohum, tick, karo ve yakınlıkta önce/sonra:
 
-| Önce (`267b85e`) | Sonra (`a24fb1a`) |
+| Önce (`267b85e`) | Sonra (`41b494e`) |
 |---|---|
 | [kara](../screenshots/KOMPLEKS-1/00-before-land-863x360.png) | [kara](../screenshots/KOMPLEKS-1/00-after-land-863x360.png) |
 | [deniz altı](../screenshots/KOMPLEKS-1/00-before-subsea-863x360.png) | [deniz altı](../screenshots/KOMPLEKS-1/00-after-subsea-863x360.png) |
@@ -151,10 +163,9 @@ Her örnekte sınır aşımı 0, defter uyuşmazlığı 0, geçersiz durum 0. Ko
 - **Yeni arayüz:** `src/app/tilePanel.ts`, `src/app/complexArt.ts`.
 - **Uyarlanan sim ve kayıt:** `economy`, `commands`, `ai`, `life`, `meteor`, `veins`, `worldgen`, `events`, `types`, `sites` (yalnız eski kayıt göçü kaldı), `save`, `validate`, `net/view`.
 - **Uyarlanan arayüz:** `render`, `game`, `hud`, `economyPanel`, `pick`, `activity`, `baseArt`, `main`, `style.css`.
-- **Test ve ölçüm:** `tests/k1*.test.ts`, `e2e/k1.e2e.mjs`, `e2e/uiMerge.mjs`, `bench/k1b0.bench.ts`, `bench/k1flow.bench.ts`.
+- **Test ve ölçüm:** `tests/k1*.test.ts`, `bench/k1-ab/`, `e2e/k1.e2e.mjs`, `e2e/uiMerge.mjs`, `bench/k1b0.bench.ts`, `bench/k1flow.bench.ts`.
 
 ## 7. Açık kalanlar
-0. **Ara durum:** `a24fb1a` sonrasında yazılan HUD %120 düzeltmesi (karo kartı üst çubuğu örtüyordu, üst çubuk değerleri taşıyordu) henüz derlenip test edilmedi.
 1. **Gerçek Android KOŞULMADI** (KI-0001, KI-0063).
 2. Otomasyon doğal akışta 2–3 yuvalık kompleks kurmuyor (KI-0065).
 3. Karo devri/fetih olmadığı için komplekslerin el değiştirmesi denenmedi (KI-0066).

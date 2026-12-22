@@ -1041,7 +1041,7 @@ Prompt: [prompts/F6.3-CONTINUE.md](prompts/F6.3-CONTINUE.md) (bağlayıcı; önc
 - verify 430/430, UI e2e (bkz. rapor), M1/M6/M7, gerçek v11 kayıt fikstürü (F6.2 kodundan), A/B 6 senaryo × 3, 12 oyun görüntüsü, rapor. Gerçek Android cihaz KOŞULMADI (K1 kapısı kullanıcıda).
 
 ## KOMPLEKS-1 — Kompleks çekirdeği (P0)
-Prompt: [prompts/KOMPLEKS-1.md](prompts/KOMPLEKS-1.md); tasarım [design/COMPLEX_ECONOMY_V1.md](design/COMPLEX_ECONOMY_V1.md); inceleme [reviews/F6.3-CLOSE.md](reviews/F6.3-CLOSE.md). Taban `267b85e`; test edilen kod `a24fb1a`; rapor [reports/KOMPLEKS-1](reports/KOMPLEKS-1.md). Main merge/deploy yok; KOMPLEKS-2, BİLİM-1 ve F7 başlatılmadı. Eski kimlikler korunur.
+Prompt: [prompts/KOMPLEKS-1.md](prompts/KOMPLEKS-1.md); tasarım [design/COMPLEX_ECONOMY_V1.md](design/COMPLEX_ECONOMY_V1.md); inceleme [reviews/F6.3-CLOSE.md](reviews/F6.3-CLOSE.md). Taban `267b85e`; test edilen kod `41b494e`; rapor [reports/KOMPLEKS-1](reports/KOMPLEKS-1.md). Main merge/deploy yok; KOMPLEKS-2, BİLİM-1 ve F7 başlatılmadı. Eski kimlikler korunur.
 ### KOMPLEKS-1-B0 — Denetim, taban ölçümü, damar yetkisi P0
 - Durum: TAMAMLANDI · `79ebc54`. Belgeler, başlangıç kiti tabanı, kayıp 344 UI ham çıktısı, yetkisiz damar üretiminin kapatılması.
 ### KOMPLEKS-1-B1 — Makro yuva, kompleks, modül, tek emir yolu

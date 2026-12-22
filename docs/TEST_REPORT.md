@@ -699,3 +699,9 @@ Yöntem: `e2e/ab.mjs`, Pixel 7 yatay emülasyonu, CPU 4×, kalite yüksek, aynı
 - Bench (30 gün, aynı tohumlar, doğal; ham `bench/close-scenarios-M1.json`, `bench/close-scenarios-M7.json`; taban `bench/f63-scenarios-*`): M1 12/12 rafine, kriz/kıtlık 0, 19/19 araç hareket (önce 2 araç 0 km), km 203.219 → 219.187, araç analizi 55 → 55, mahsur 2 → 10 sa, rafine 11.536 → 11.356 (otomasyon sınırları). M7 bor 50k: 0+0 → 7.504+6.254 km, 3 ikmal; Si 50k ikinci araç 0 km (nedeni kayıtlı). `69c45ae` menzil düzeltmesi M1/M7 sonuçlarını değiştirmedi (yalnız süre alanları farklı).
 - A/B (`3cd959d` ↔ `9bac353`, SwiftShader, 3 tekrar medyanı; ham `bench/close-ab/`): near2400 çizim 13,02 → 9,66 ms (−%26), p95 27 → 19,8; stress10k 14,10 → 11,19 (−%21); vehicles200 iki koşu 6 tekrar 9,96 → 10,02 (değişim yok, KI-0064); high1x 3,02 → 3,30. Düşen kare 0. Gerçek cihaz KOŞULMADI.
 
+### TR-050 · 2026-12-22 · KOMPLEKS-1 · GEÇTİ (masaüstü Chromium + emülasyon; gerçek cihaz KOŞULMADI)
+- Kod `41b494e`. `npm run verify`: **55 dosya, 547/547**. Yeni: k1core, k1save, k1start, k1vein, k1art (58 test). `f51sim`'den eski yerleşim modeline ait 2 test kaldırıldı; F6.2/F6.3 kompleks ve kayıt testleri v12 modeline uyarlandı.
+- UI e2e, sekiz bağımsız grup: **400 PASS / 0 FAIL**. Ham `e2e/results/ui-results.json`. F6.3-CLOSE'un kayıp 344'lük ham çıktısı `e2e/results/raw/F6.3-CLOSE-69c45ae-ui-stdout.txt`.
+- Bench: `bench/k1-scenarios-M1/M7.json` (M1 12/12 rafine, kriz/kıtlık 0, 19/20 araç hareket, mahsur 10 → 25 sa), `bench/k1-flow-*.json` (40 gün doğal; sınır aşımı ve geçersiz durum 0).
+- A/B (`267b85e` ↔ `a24fb1a`, SwiftShader, 3 tekrar medyanı, `bench/k1-ab/`): çizim high1x 4,12 → 3,83, near2400 13,35 → 9,74, vehicles200 10,55 → 9,45, stress10k 14,70 → 10,44 ms. Oynama büyük; sonuç "gerileme yok". Ara aday `c51440f` stress10k 85 ms (önbellek hatası, düzeltildi).
+- Düzeltme (TR-049): M1 ikmal toplamı 63'tür; rapordaki 64 yanlıştı.

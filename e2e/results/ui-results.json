@@ -1,61 +1,61 @@
 {
-  "when": "2026-12-22T20:39:46.289Z",
-  "commit": "a24fb1a",
+  "when": "2026-12-22T20:56:30.235Z",
+  "commit": "41b494e",
   "runs": [
     {
       "parts": [
         "core"
       ],
-      "when": "2026-12-22T20:37:15.824Z",
+      "when": "2026-12-22T20:53:52.667Z",
       "checks": 74
     },
     {
       "parts": [
         "pregame"
       ],
-      "when": "2026-12-22T20:39:20.997Z",
+      "when": "2026-12-22T20:55:53.298Z",
       "checks": 56
     },
     {
       "parts": [
         "hud"
       ],
-      "when": "2026-12-22T20:37:02.217Z",
+      "when": "2026-12-22T20:53:35.524Z",
       "checks": 45
     },
     {
       "parts": [
         "vehicles"
       ],
-      "when": "2026-12-22T20:36:15.396Z",
+      "when": "2026-12-22T20:52:45.397Z",
       "checks": 28
     },
     {
       "parts": [
         "android"
       ],
-      "when": "2026-12-22T20:36:52.477Z",
+      "when": "2026-12-22T20:53:24.434Z",
       "checks": 42
     },
     {
       "parts": [
         "f63"
       ],
-      "when": "2026-12-22T20:37:40.632Z",
+      "when": "2026-12-22T20:54:17.254Z",
       "checks": 50
     },
     {
       "parts": [
         "close"
       ],
-      "when": "2026-12-22T20:38:21.396Z",
+      "when": "2026-12-22T20:54:50.824Z",
       "checks": 49
     },
     {
       "parts": [
         "k1"
       ],
-      "when": "2026-12-22T20:39:46.289Z",
+      "when": "2026-12-22T20:56:30.235Z",
       "checks": 56
     }
   ],
@@ -104,7 +104,7 @@
     {
       "name": "desktop: UI save/load restores the saved tick and craters",
       "ok": true,
-      "detail": "{\"savedTick\":173,\"tick\":173,\"craters\":1}"
+      "detail": "{\"savedTick\":181,\"tick\":181,\"craters\":1}"
     },
     {
       "name": "desktop: service worker registered",
@@ -134,7 +134,7 @@
     {
       "name": "mobile: near-zone drag rotates around the locked planet (centre fixed, lock kept)",
       "ok": true,
-      "detail": "{\"n0\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.01963800841112697,\"follow\":6},\"n1\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.6407216366097154,\"follow\":6}}"
+      "detail": "{\"n0\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.02036380358056935,\"follow\":6},\"n1\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.6458151182322732,\"follow\":6}}"
     },
     {
       "name": "mobile: far-zone drag unlocks and pans the view",
@@ -279,12 +279,12 @@
     {
       "name": "art (desktop): planet disk is textured, not flat wedges",
       "ok": true,
-      "detail": "188 distinct colours in 400 samples"
+      "detail": "187 distinct colours in 400 samples"
     },
     {
       "name": "art (desktop): textures cached and generation queue drains",
       "ok": true,
-      "detail": "{\"textures\":32,\"pixels\":1885184,\"queued\":0,\"generatedPx\":1885184,\"genMs\":1638.300000009127,\"syncGenerations\":10,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":53}"
+      "detail": "{\"textures\":32,\"pixels\":1885184,\"queued\":0,\"generatedPx\":1885184,\"genMs\":1398.6000000005588,\"syncGenerations\":10,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":53}"
     },
     {
       "name": "art (desktop): no texture generation per frame when nothing changes",
@@ -294,7 +294,7 @@
     {
       "name": "art (desktop): lighting sprite is not redrawn per frame",
       "ok": true,
-      "detail": "0 redraws in 76 frames"
+      "detail": "0 redraws in 63 frames"
     },
     {
       "name": "art (desktop): quality setting switches and persists",
@@ -344,12 +344,12 @@
     {
       "name": "art (mobile): planet disk is textured, not flat wedges",
       "ok": true,
-      "detail": "192 distinct colours in 400 samples"
+      "detail": "190 distinct colours in 400 samples"
     },
     {
       "name": "art (mobile): textures cached and generation queue drains",
       "ok": true,
-      "detail": "{\"textures\":25,\"pixels\":1871872,\"queued\":0,\"generatedPx\":1871872,\"genMs\":1749.1999999899417,\"syncGenerations\":8,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":54}"
+      "detail": "{\"textures\":25,\"pixels\":1871872,\"queued\":0,\"generatedPx\":1871872,\"genMs\":1501.4000000050291,\"syncGenerations\":8,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":54}"
     },
     {
       "name": "art (mobile): no texture generation per frame when nothing changes",
@@ -359,7 +359,7 @@
     {
       "name": "art (mobile): lighting sprite is not redrawn per frame",
       "ok": true,
-      "detail": "0 redraws in 58 frames"
+      "detail": "0 redraws in 47 frames"
     },
     {
       "name": "art (mobile): quality setting switches and persists",
@@ -409,12 +409,12 @@
     {
       "name": "camera: ⌂ flies smoothly to the home planet and then follows it",
       "ok": true,
-      "detail": "{\"frames\":40,\"ms\":678.9000000003725,\"monotonic\":true,\"first\":0.800006744372166,\"last\":21.6,\"centre\":{\"dx\":0,\"dy\":0},\"follow\":true}"
+      "detail": "{\"frames\":40,\"ms\":680.4000000003725,\"monotonic\":true,\"first\":0.8000096028439284,\"last\":21.6,\"centre\":{\"dx\":0,\"dy\":0},\"follow\":true}"
     },
     {
       "name": "camera: dragging during a flight cancels it without snapping",
       "ok": true,
-      "detail": "{\"flight\":false,\"z0\":17.15371163077842,\"z1\":17.15371163077842}"
+      "detail": "{\"flight\":false,\"z0\":14.55873854892507,\"z1\":14.55873854892507}"
     },
     {
       "name": "camera: reduced motion cuts instantly",
@@ -449,12 +449,12 @@
     {
       "name": "pregame (mobile): the name dice sets a new name without focusing the field (no keyboard)",
       "ok": true,
-      "detail": "{\"name0\":\"Öncüler\",\"name\":\"Kiazae\",\"field\":\"Kiazae\",\"focused\":\"BUTTON\"}"
+      "detail": "{\"name0\":\"Öncüler\",\"name\":\"Kukrial\",\"field\":\"Kukrial\",\"focused\":\"BUTTON\"}"
     },
     {
       "name": "pregame (mobile): life cycle selectable (name kept); summary shows 1–3 strengths and 1–3 weaknesses from real values",
       "ok": true,
-      "detail": "{\"lifecycle\":\"fast\",\"name\":\"Kiazae\",\"plus\":[\"hızlı üreme %100\",\"hızlı yenilenen doğa %30\",\"hızlı nüfus artışı %15\"],\"minus\":[\"kolay çölleşen toprak %40\",\"kıtlık sert vurur %15\",\"denizden hasat yok\"]}"
+      "detail": "{\"lifecycle\":\"fast\",\"name\":\"Kukrial\",\"plus\":[\"hızlı üreme %100\",\"hızlı yenilenen doğa %30\",\"hızlı nüfus artışı %15\"],\"minus\":[\"kolay çölleşen toprak %40\",\"kıtlık sert vurur %15\",\"denizden hasat yok\"]}"
     },
     {
       "name": "pregame (mobile): silicon disables water and switches the solvent with an explanation",
@@ -464,7 +464,7 @@
     {
       "name": "pregame (mobile): summary explains the spin direction",
       "ok": true,
-      "detail": "Dönüş: saat yönünde (24.0 sa). Gündüz/gece, sektörler, binal"
+      "detail": "Dönüş: saat yönünün tersine (24.0 sa). Gündüz/gece, sektörle"
     },
     {
       "name": "pregame (mobile): over-budget design is explained and cannot start; conflicting trait disabled",
@@ -569,12 +569,12 @@
     {
       "name": "pregame (small-phone): the name dice sets a new name without focusing the field (no keyboard)",
       "ok": true,
-      "detail": "{\"name0\":\"Öncüler\",\"name\":\"Krokivelil\",\"field\":\"Krokivelil\",\"focused\":\"BUTTON\"}"
+      "detail": "{\"name0\":\"Öncüler\",\"name\":\"Krykiath\",\"field\":\"Krykiath\",\"focused\":\"BUTTON\"}"
     },
     {
       "name": "pregame (small-phone): life cycle selectable (name kept); summary shows 1–3 strengths and 1–3 weaknesses from real values",
       "ok": true,
-      "detail": "{\"lifecycle\":\"fast\",\"name\":\"Krokivelil\",\"plus\":[\"hızlı üreme %100\",\"hızlı yenilenen doğa %30\",\"hızlı nüfus artışı %15\"],\"minus\":[\"kolay çölleşen toprak %40\",\"kıtlık sert vurur %15\",\"denizden hasat yok\"]}"
+      "detail": "{\"lifecycle\":\"fast\",\"name\":\"Krykiath\",\"plus\":[\"hızlı üreme %100\",\"hızlı yenilenen doğa %30\",\"hızlı nüfus artışı %15\"],\"minus\":[\"kolay çölleşen toprak %40\",\"kıtlık sert vurur %15\",\"denizden hasat yok\"]}"
     },
     {
       "name": "pregame (small-phone): silicon disables water and switches the solvent with an explanation",
@@ -719,7 +719,7 @@
     {
       "name": "hud (640x360): the four resource dropdowns open directly below their button, inside the view, no horizontal scroll; opening one replaces the other",
       "ok": true,
-      "detail": "{\"energy\":{\"open\":true,\"kind\":\"energy\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Enerji\\nYerel\\nÜretim\\n270 kW\\nTalep\\n130 kW\\n\"},\"materials\":{\"open\":true,\"kind\":\"materials\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Maden\\nYerel\\nHam\\nstok · rezerv · net/sa\\nS\"},\"food\":{\"open\":true,\"kind\":\"food\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Besin\\nYerel\\nBesin stoğu\\n150.048 / 300.09\"},\"people\":{\"open\":true,\"kind\":\"people\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Nüfus\\nYerel\\nNüfus\\n50.000\\nKonut kapasites\"}}"
+      "detail": "{\"energy\":{\"open\":true,\"kind\":\"energy\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Enerji\\nYerel\\nÜretim\\n236 kW\\nTalep\\n130 kW\\n\"},\"materials\":{\"open\":true,\"kind\":\"materials\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Maden\\nYerel\\nHam\\nstok · rezerv · net/sa\\nS\"},\"food\":{\"open\":true,\"kind\":\"food\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Besin\\nYerel\\nBesin stoğu\\n150.048 / 300.09\"},\"people\":{\"open\":true,\"kind\":\"people\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Nüfus\\nYerel\\nNüfus\\n50.000\\nKonut kapasites\"}}"
     },
     {
       "name": "hud (640x360): dropdown values are the live state (population chip, solid stock total), energy lists fuels separately",
@@ -744,12 +744,12 @@
     {
       "name": "hud (640x360): menu holds save/load/settings/home/system/back/dev/main menu; developer overlay (FPS/tick + demo meteor) is off by default and toggles",
       "ok": true,
-      "detail": "{\"perf0\":false,\"perf1\":\"FPS 59 · kare 16.9/16.7 ms (ort/p95) · ç\",\"perf2\":false}"
+      "detail": "{\"perf0\":false,\"perf1\":\"FPS 59 · kare 17.0/16.8 ms (ort/p95) · ç\",\"perf2\":false}"
     },
     {
       "name": "hud (640x360): modules keep one active panel (economy → species → build); build tab shows habitat/area/energy status; panel has fixed tabs and an inner scroll",
       "ok": true,
-      "detail": "{\"m1\":{\"econ\":true,\"life\":false},\"m2\":{\"econ\":false,\"life\":true},\"m3\":{\"econ\":true,\"tab\":\"build\",\"life\":false,\"status\":\"s3: habitat uygun · modül yeri 4/15 · enerji: şebeke erişiminde\"},\"ep\":{\"inside\":true,\"hScroll\":0,\"paneScroll\":\"auto\",\"tabsTop\":55}}"
+      "detail": "{\"m1\":{\"econ\":true,\"life\":false},\"m2\":{\"econ\":false,\"life\":true},\"m3\":{\"econ\":true,\"tab\":\"build\",\"life\":false,\"status\":\"s3: habitat uygun · modül yeri 1/15 · enerji: şebeke erişiminde\"},\"ep\":{\"inside\":true,\"hScroll\":0,\"paneScroll\":\"auto\",\"tabsTop\":55}}"
     },
     {
       "name": "hud (640x360): research dependency graph — nodes with status, AND/OR edges, lanes; a node opens its detail; zoom in; pans inside its box (F6.2-04)",
@@ -759,27 +759,27 @@
     {
       "name": "hud (640x360): research panel shows pools, three tree tabs and the catalogue; the suggested project starts by command; panel fits",
       "ok": true,
-      "detail": "{\"tabs\":3,\"techs\":14,\"rp1\":{\"projects\":[\"C_OBSERVATION\"],\"panel\":1,\"r\":{\"inside\":true,\"h\":0}}}"
+      "detail": "{\"tabs\":3,\"techs\":14,\"rp1\":{\"projects\":[\"B_GEOLOGY\"],\"panel\":1,\"r\":{\"inside\":true,\"h\":0}}}"
     },
     {
       "name": "hud (640x360): map overlays (zones/grid/survey) toggle with a legend; grid marks and known deposits present",
       "ok": true,
-      "detail": "{\"grid\":7,\"survey\":13,\"text\":\"Harita katmanları\\n\\nGövde: Home (takip edilen veya seçili göv\"}"
+      "detail": "{\"grid\":6,\"survey\":12,\"text\":\"Harita katmanları\\n\\nGövde: Home (takip edilen veya seçili göv\"}"
     },
     {
       "name": "hud (640x360): quick-select pins a unit by stable id (saved locally), stale ids are dropped, focus selects and follows its body",
       "ok": true,
-      "detail": "{\"ids\":[21],\"cleaned\":[21],\"foc\":{\"sel\":21,\"follow\":4}}"
+      "detail": "{\"ids\":[22],\"cleaned\":[22],\"foc\":{\"sel\":22,\"follow\":6}}"
     },
     {
       "name": "hud (640x360): selection card bottom-right over no HUD button; near focus puts the sector surface (facing up) in the free view area and it stays there while time runs (rotation lock); Ayrıntı opens details",
       "ok": true,
-      "detail": "{\"card\":{\"vis\":true,\"inside\":true,\"over\":0,\"text\":\"Home · s0\\n\\nSizin sektörünüz\\n\\nEnerji\\n2/5\\nLojistik\\n2\"},\"near\":{\"follow\":4,\"p\":{\"x\":187.50000000000017,\"y\":224.79999999999967},\"area\":{\"x0\":49,\"y0\":48,\"x1\":326,\"y1\":308},\"inArea\":true,\"up\":true},\"drift\":0,\"det\":{\"details\":true,\"card\":false}}"
+      "detail": "{\"card\":{\"vis\":true,\"inside\":true,\"over\":0,\"text\":\"Home · s0\\n\\nSizin sektörünüz\\n\\nEnerji\\n5/5\\nLojistik\\n2\"},\"near\":{\"follow\":6,\"p\":{\"x\":187.49999999999906,\"y\":224.79999999999905},\"area\":{\"x0\":49,\"y0\":48,\"x1\":326,\"y1\":308},\"inArea\":true,\"up\":true},\"drift\":0,\"det\":{\"details\":true,\"card\":false}}"
     },
     {
       "name": "hud (640x360): HUD scale setting is saved and applied (F6.1: steps 70–120, CSS zoom); layout still fits at 120%",
       "ok": true,
-      "detail": "{\"set\":{\"saved\":120,\"css\":\"1.2\"},\"l2\":{\"n\":23,\"out\":[],\"small\":[],\"clash\":[],\"rows\":1,\"hudH\":58,\"hScroll\":0}}"
+      "detail": "{\"set\":{\"saved\":120,\"css\":\"1.2\"},\"l2\":{\"n\":23,\"out\":[],\"small\":[\"Bilim ayrıntısı\"],\"clash\":[],\"rows\":1,\"hudH\":58,\"hScroll\":0}}"
     },
     {
       "name": "hud (640x360): no page errors",
@@ -794,7 +794,7 @@
     {
       "name": "hud (863x360): the four resource dropdowns open directly below their button, inside the view, no horizontal scroll; opening one replaces the other",
       "ok": true,
-      "detail": "{\"energy\":{\"open\":true,\"kind\":\"energy\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Enerji\\nYerel\\nÜretim\\n293 kW\\nTalep\\n130 kW\\n\"},\"materials\":{\"open\":true,\"kind\":\"materials\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Maden\\nYerel\\nHam\\nstok · rezerv · net/sa\\nS\"},\"food\":{\"open\":true,\"kind\":\"food\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Besin\\nYerel\\nBesin stoğu\\n150.048 / 300.09\"},\"people\":{\"open\":true,\"kind\":\"people\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Nüfus\\nYerel\\nNüfus\\n50.000\\nKonut kapasites\"}}"
+      "detail": "{\"energy\":{\"open\":true,\"kind\":\"energy\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Enerji\\nYerel\\nÜretim\\n100 kW\\nTalep\\n130 kW\\n\"},\"materials\":{\"open\":true,\"kind\":\"materials\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Maden\\nYerel\\nHam\\nstok · rezerv · net/sa\\nS\"},\"food\":{\"open\":true,\"kind\":\"food\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Besin\\nYerel\\nBesin stoğu\\n150.048 / 300.09\"},\"people\":{\"open\":true,\"kind\":\"people\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Nüfus\\nYerel\\nNüfus\\n50.000\\nKonut kapasites\"}}"
     },
     {
       "name": "hud (863x360): dropdown values are the live state (population chip, solid stock total), energy lists fuels separately",
@@ -819,12 +819,12 @@
     {
       "name": "hud (863x360): menu holds save/load/settings/home/system/back/dev/main menu; developer overlay (FPS/tick + demo meteor) is off by default and toggles",
       "ok": true,
-      "detail": "{\"perf0\":false,\"perf1\":\"FPS 59 · kare 16.9/16.8 ms (ort/p95) · ç\",\"perf2\":false}"
+      "detail": "{\"perf0\":false,\"perf1\":\"FPS 58 · kare 17.2/16.8 ms (ort/p95) · ç\",\"perf2\":false}"
     },
     {
       "name": "hud (863x360): modules keep one active panel (economy → species → build); build tab shows habitat/area/energy status; panel has fixed tabs and an inner scroll",
       "ok": true,
-      "detail": "{\"m1\":{\"econ\":true,\"life\":false},\"m2\":{\"econ\":false,\"life\":true},\"m3\":{\"econ\":true,\"tab\":\"build\",\"life\":false,\"status\":\"s17: habitat uygun · modül yeri 6/15 · enerji: şebeke düğümü\"},\"ep\":{\"inside\":true,\"hScroll\":0,\"paneScroll\":\"auto\",\"tabsTop\":55}}"
+      "detail": "{\"m1\":{\"econ\":true,\"life\":false},\"m2\":{\"econ\":false,\"life\":true},\"m3\":{\"econ\":true,\"tab\":\"build\",\"life\":false,\"status\":\"s12: habitat uygun · modül yeri 2/15 · enerji: şebeke erişiminde\"},\"ep\":{\"inside\":true,\"hScroll\":0,\"paneScroll\":\"auto\",\"tabsTop\":55}}"
     },
     {
       "name": "hud (863x360): research dependency graph — nodes with status, AND/OR edges, lanes; a node opens its detail; zoom in; pans inside its box (F6.2-04)",
@@ -834,22 +834,22 @@
     {
       "name": "hud (863x360): research panel shows pools, three tree tabs and the catalogue; the suggested project starts by command; panel fits",
       "ok": true,
-      "detail": "{\"tabs\":3,\"techs\":14,\"rp1\":{\"projects\":[\"B_GEOLOGY\"],\"panel\":1,\"r\":{\"inside\":true,\"h\":0}}}"
+      "detail": "{\"tabs\":3,\"techs\":14,\"rp1\":{\"projects\":[\"C_OBSERVATION\"],\"panel\":1,\"r\":{\"inside\":true,\"h\":0}}}"
     },
     {
       "name": "hud (863x360): map overlays (zones/grid/survey) toggle with a legend; grid marks and known deposits present",
       "ok": true,
-      "detail": "{\"grid\":6,\"survey\":27,\"text\":\"Harita katmanları\\n\\nGövde: Home (takip edilen veya seçili göv\"}"
+      "detail": "{\"grid\":6,\"survey\":21,\"text\":\"Harita katmanları\\n\\nGövde: Home (takip edilen veya seçili göv\"}"
     },
     {
       "name": "hud (863x360): quick-select pins a unit by stable id (saved locally), stale ids are dropped, focus selects and follows its body",
       "ok": true,
-      "detail": "{\"ids\":[22],\"cleaned\":[22],\"foc\":{\"sel\":22,\"follow\":7}}"
+      "detail": "{\"ids\":[24],\"cleaned\":[24],\"foc\":{\"sel\":24,\"follow\":6}}"
     },
     {
       "name": "hud (863x360): selection card bottom-right over no HUD button; near focus puts the sector surface (facing up) in the free view area and it stays there while time runs (rotation lock); Ayrıntı opens details",
       "ok": true,
-      "detail": "{\"card\":{\"vis\":true,\"inside\":true,\"over\":0,\"text\":\"Home · s0\\n\\nSizin sektörünüz\\n\\nİnşa\\nyuva 1 boş\\nİnşa\\n\"},\"near\":{\"follow\":7,\"p\":{\"x\":298.99999999999926,\"y\":224.80000000000047},\"area\":{\"x0\":49,\"y0\":48,\"x1\":549,\"y1\":308},\"inArea\":true,\"up\":true},\"drift\":0,\"det\":{\"details\":true,\"card\":false}}"
+      "detail": "{\"card\":{\"vis\":true,\"inside\":true,\"over\":0,\"text\":\"Home · s0\\n\\nSizin sektörünüz\\n\\nİnşa\\nyuva 1 boş\\nİnşa\\n\"},\"near\":{\"follow\":6,\"p\":{\"x\":299,\"y\":224.79999999999902},\"area\":{\"x0\":49,\"y0\":48,\"x1\":549,\"y1\":308},\"inArea\":true,\"up\":true},\"drift\":0,\"det\":{\"details\":true,\"card\":false}}"
     },
     {
       "name": "hud (863x360): HUD scale setting is saved and applied (F6.1: steps 70–120, CSS zoom); layout still fits at 120%",
@@ -869,7 +869,7 @@
     {
       "name": "hud (pc): the four resource dropdowns open directly below their button, inside the view, no horizontal scroll; opening one replaces the other",
       "ok": true,
-      "detail": "{\"energy\":{\"open\":true,\"kind\":\"energy\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Enerji\\nYerel\\nÜretim\\n284 kW\\nTalep\\n130 kW\\n\"},\"materials\":{\"open\":true,\"kind\":\"materials\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Maden\\nYerel\\nHam\\nstok · rezerv · net/sa\\nS\"},\"food\":{\"open\":true,\"kind\":\"food\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Besin\\nYerel\\nBesin stoğu\\n150.048 / 300.09\"},\"people\":{\"open\":true,\"kind\":\"people\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Nüfus\\nYerel\\nNüfus\\n50.000\\nKonut kapasites\"}}"
+      "detail": "{\"energy\":{\"open\":true,\"kind\":\"energy\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Enerji\\nYerel\\nÜretim\\n148 kW\\nTalep\\n130 kW\\n\"},\"materials\":{\"open\":true,\"kind\":\"materials\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Maden\\nYerel\\nHam\\nstok · rezerv · net/sa\\nS\"},\"food\":{\"open\":true,\"kind\":\"food\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Besin\\nYerel\\nBesin stoğu\\n150.048 / 300.09\"},\"people\":{\"open\":true,\"kind\":\"people\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Nüfus\\nYerel\\nNüfus\\n50.000\\nKonut kapasites\"}}"
     },
     {
       "name": "hud (pc): dropdown values are the live state (population chip, solid stock total), energy lists fuels separately",
@@ -894,12 +894,12 @@
     {
       "name": "hud (pc): menu holds save/load/settings/home/system/back/dev/main menu; developer overlay (FPS/tick + demo meteor) is off by default and toggles",
       "ok": true,
-      "detail": "{\"perf0\":false,\"perf1\":\"FPS 59 · kare 16.9/16.8 ms (ort/p95) · ç\",\"perf2\":false}"
+      "detail": "{\"perf0\":false,\"perf1\":\"FPS 59 · kare 16.9/16.7 ms (ort/p95) · ç\",\"perf2\":false}"
     },
     {
       "name": "hud (pc): modules keep one active panel (economy → species → build); build tab shows habitat/area/energy status; panel has fixed tabs and an inner scroll",
       "ok": true,
-      "detail": "{\"m1\":{\"econ\":true,\"life\":false},\"m2\":{\"econ\":false,\"life\":true},\"m3\":{\"econ\":true,\"tab\":\"build\",\"life\":false,\"status\":\"s6: habitat uygun · modül yeri 3/15 · enerji: şebeke erişiminde\"},\"ep\":{\"inside\":true,\"hScroll\":0,\"paneScroll\":\"auto\",\"tabsTop\":55}}"
+      "detail": "{\"m1\":{\"econ\":true,\"life\":false},\"m2\":{\"econ\":false,\"life\":true},\"m3\":{\"econ\":true,\"tab\":\"build\",\"life\":false,\"status\":\"s3: habitat uygun · modül yeri 2/15 · enerji: şebeke erişiminde\"},\"ep\":{\"inside\":true,\"hScroll\":0,\"paneScroll\":\"auto\",\"tabsTop\":55}}"
     },
     {
       "name": "hud (pc): research dependency graph — nodes with status, AND/OR edges, lanes; a node opens its detail; zoom in; pans inside its box (F6.2-04)",
@@ -909,22 +909,22 @@
     {
       "name": "hud (pc): research panel shows pools, three tree tabs and the catalogue; the suggested project starts by command; panel fits",
       "ok": true,
-      "detail": "{\"tabs\":3,\"techs\":14,\"rp1\":{\"projects\":[\"C_OBSERVATION\"],\"panel\":1,\"r\":{\"inside\":true,\"h\":0}}}"
+      "detail": "{\"tabs\":3,\"techs\":14,\"rp1\":{\"projects\":[\"B_GEOLOGY\"],\"panel\":1,\"r\":{\"inside\":true,\"h\":0}}}"
     },
     {
       "name": "hud (pc): map overlays (zones/grid/survey) toggle with a legend; grid marks and known deposits present",
       "ok": true,
-      "detail": "{\"grid\":9,\"survey\":20,\"text\":\"Harita katmanları\\n\\nGövde: Home (takip edilen veya seçili göv\"}"
+      "detail": "{\"grid\":6,\"survey\":12,\"text\":\"Harita katmanları\\n\\nGövde: Home (takip edilen veya seçili göv\"}"
     },
     {
       "name": "hud (pc): quick-select pins a unit by stable id (saved locally), stale ids are dropped, focus selects and follows its body",
       "ok": true,
-      "detail": "{\"ids\":[24],\"cleaned\":[24],\"foc\":{\"sel\":24,\"follow\":6}}"
+      "detail": "{\"ids\":[22],\"cleaned\":[22],\"foc\":{\"sel\":22,\"follow\":7}}"
     },
     {
       "name": "hud (pc): selection card bottom-right over no HUD button; near focus puts the sector surface (facing up) in the free view area and it stays there while time runs (rotation lock); Ayrıntı opens details",
       "ok": true,
-      "detail": "{\"card\":{\"vis\":true,\"inside\":true,\"over\":0,\"text\":\"Home · s0\\n\\nSizin sektörünüz\\n\\nİnşa\\nyuva 1 boş\\nİnşa\\n\"},\"near\":{\"follow\":6,\"p\":{\"x\":507.49999999999807,\"y\":469.59999999999786},\"area\":{\"x0\":49,\"y0\":48,\"x1\":966,\"y1\":668},\"inArea\":true,\"up\":true},\"drift\":0,\"det\":{\"details\":true,\"card\":false}}"
+      "detail": "{\"card\":{\"vis\":true,\"inside\":true,\"over\":0,\"text\":\"Home · s0\\n\\nSizin sektörünüz\\n\\nEnerji\\n5/5\\nLojistik\\n2\"},\"near\":{\"follow\":7,\"p\":{\"x\":507.49999999999864,\"y\":469.6000000000037},\"area\":{\"x0\":49,\"y0\":48,\"x1\":966,\"y1\":668},\"inArea\":true,\"up\":true},\"drift\":0,\"det\":{\"details\":true,\"card\":false}}"
     },
     {
       "name": "hud (pc): HUD scale setting is saved and applied (F6.1: steps 70–120, CSS zoom); layout still fits at 120%",
@@ -959,7 +959,7 @@
     {
       "name": "vehicles (640x360): the vehicle appears (mechanical), the fleet tab shows its gauges, and the Keşif order sets explore (or a refuel first that resumes explore)",
       "ok": true,
-      "detail": "{\"built\":[{\"id\":1748,\"cls\":\"land\",\"style\":\"mechanical\"}],\"fleet\":{\"task\":\"explore\",\"resume\":null,\"gauges\":3,\"rows\":1},\"fitF\":{\"inside\":true,\"hScroll\":0}}"
+      "detail": "{\"built\":[{\"id\":1393,\"cls\":\"land\",\"style\":\"mechanical\"}],\"fleet\":{\"task\":\"explore\",\"resume\":null,\"gauges\":3,\"rows\":1},\"fitF\":{\"inside\":true,\"hScroll\":0}}"
     },
     {
       "name": "vehicles (640x360): no page errors",
@@ -989,7 +989,7 @@
     {
       "name": "vehicles (863x360): the vehicle appears (biological), the fleet tab shows its gauges, and the Keşif order sets explore (or a refuel first that resumes explore)",
       "ok": true,
-      "detail": "{\"built\":[{\"id\":1238,\"cls\":\"land\",\"style\":\"biological\"}],\"fleet\":{\"task\":\"explore\",\"resume\":null,\"gauges\":4,\"rows\":1},\"fitF\":{\"inside\":true,\"hScroll\":0}}"
+      "detail": "{\"built\":[{\"id\":1409,\"cls\":\"land\",\"style\":\"biological\"}],\"fleet\":{\"task\":\"explore\",\"resume\":null,\"gauges\":4,\"rows\":1},\"fitF\":{\"inside\":true,\"hScroll\":0}}"
     },
     {
       "name": "vehicles (863x360): no page errors",
@@ -1019,12 +1019,12 @@
     {
       "name": "vehicles (pc): the vehicle appears (mechanical), the fleet tab shows its gauges, and the Keşif order sets explore (or a refuel first that resumes explore)",
       "ok": true,
-      "detail": "{\"built\":[{\"id\":1523,\"cls\":\"land\",\"style\":\"mechanical\"}],\"fleet\":{\"task\":\"explore\",\"resume\":null,\"gauges\":3,\"rows\":1},\"fitF\":{\"inside\":true,\"hScroll\":0}}"
+      "detail": "{\"built\":[{\"id\":940,\"cls\":\"land\",\"style\":\"mechanical\"}],\"fleet\":{\"task\":\"explore\",\"resume\":null,\"gauges\":3,\"rows\":1},\"fitF\":{\"inside\":true,\"hScroll\":0}}"
     },
     {
       "name": "vehicles (pc): near the surface the selected vehicle shows its card with fuel/range, power and condition",
       "ok": true,
-      "detail": "Araç #1523\n\nbeklemede\n\nHome · s3 · yüzey · sizin\n\nGörev: keşif + analiz\n\nYakıt 130 (433 km) · güç 20 kWh · durum ‰1000\n\n"
+      "detail": "Araç #940\n\nbeklemede\n\nHome · s7 · yüzey · sizin\n\nGörev: keşif + analiz\n\nYakıt 1000 (3333 km) · güç 20 kWh · durum ‰1000\n"
     },
     {
       "name": "vehicles (pc): no page errors",
@@ -1089,7 +1089,7 @@
     {
       "name": "android (640x360): smallest HUD button box measured per scale (exception below 36 px reported)",
       "ok": true,
-      "detail": "[\"70%: 28x28\",\"100%: 40x40\",\"120%: 48x48\"]"
+      "detail": "[\"70%: 28x28\",\"100%: 40x40\",\"120%: 39x48\"]"
     },
     {
       "name": "android (640x360): the settings dialog and its close button stay reachable at 70/100/120",
@@ -1109,12 +1109,12 @@
     {
       "name": "android (640x360): the list still updates live (hourly crew/order line changed after the command)",
       "ok": true,
-      "detail": "{\"before\":\"İnşaat ekibi 0 kişi · aktif sipariş 0/4 (kuyruk 0) · stil: A — Organik Kafes\",\"after\":\"İnşaat ekibi 200 kişi · aktif sipariş 2/4 (kuyruk 2) · stil: A — Organik Kafes\",\"orders\":2}"
+      "detail": "{\"before\":\"İnşaat ekibi 0 kişi · aktif sipariş 0/4 (kuyruk 0) · stil: A — Organik Kafes\",\"after\":\"İnşaat ekibi 200 kişi · aktif sipariş 1/4 (kuyruk 1) · stil: A — Organik Kafes\",\"orders\":1}"
     },
     {
       "name": "android (640x360): a tap on a list item after live refreshes selects that item",
       "ok": true,
-      "detail": "Sıvı pompası110 Si · 20 Çe · 100 işçi → Sıvı pompası · s23 yüzey · etki: yaşam sıvısı ≈ +200/saMaliy"
+      "detail": "Sıvı pompası110 Si · 20 Çe · 100 işçi → Sıvı pompası · s14 yüzey · etki: yaşam sıvısı ≈ +200/saMaliy"
     },
     {
       "name": "android (640x360): a 150 px touch drag on the list at 10x scrolls it (not interrupted by refreshes)",
@@ -1129,7 +1129,7 @@
     {
       "name": "android (640x360): locked, planet fills the screen: two fingers moved 120 px together pan the view 120 px, zoom unchanged, lock kept",
       "ok": true,
-      "detail": "{\"moved\":120,\"zoom\":[\"102.4000\",\"102.4000\"],\"follow\":[7,7]}"
+      "detail": "{\"moved\":120,\"zoom\":[\"102.4000\",\"102.4000\"],\"follow\":[5,5]}"
     },
     {
       "name": "android (640x360): zoom-only pinch zooms around the finger midpoint (no drift), lock kept",
@@ -1144,7 +1144,7 @@
     {
       "name": "android (640x360): with the sim running the lock follows the moving planet and keeps the two-finger offset (centre distance kept within 3 %)",
       "ok": true,
-      "detail": "{\"d0\":136,\"d1\":136,\"ticks\":152}"
+      "detail": "{\"d0\":136,\"d1\":136,\"ticks\":153}"
     },
     {
       "name": "android (640x360): no jump after release (paused, two frames apart)",
@@ -1189,12 +1189,12 @@
     {
       "name": "android (863x360): the list still updates live (hourly crew/order line changed after the command)",
       "ok": true,
-      "detail": "{\"before\":\"İnşaat ekibi 0 kişi · aktif sipariş 0/4 (kuyruk 0) · stil: A — Organik Kafes\",\"after\":\"İnşaat ekibi 200 kişi · aktif sipariş 1/4 (kuyruk 1) · stil: A — Organik Kafes\",\"orders\":1}"
+      "detail": "{\"before\":\"İnşaat ekibi 0 kişi · aktif sipariş 0/4 (kuyruk 0) · stil: A — Organik Kafes\",\"after\":\"İnşaat ekibi 200 kişi · aktif sipariş 2/4 (kuyruk 2) · stil: A — Organik Kafes\",\"orders\":2}"
     },
     {
       "name": "android (863x360): a tap on a list item after live refreshes selects that item",
       "ok": true,
-      "detail": "Sıvı pompası110 Si · 20 Çe · 100 işçi → Sıvı pompası · s9 yüzey · etki: yaşam sıvısı ≈ +200/saMaliye"
+      "detail": "Sıvı pompası110 Si · 20 Çe · 100 işçi → Sıvı pompası · s2 yüzey · etki: yaşam sıvısı ≈ +200/saMaliye"
     },
     {
       "name": "android (863x360): a 150 px touch drag on the list at 10x scrolls it (not interrupted by refreshes)",
@@ -1224,7 +1224,7 @@
     {
       "name": "android (863x360): with the sim running the lock follows the moving planet and keeps the two-finger offset (centre distance kept within 3 %)",
       "ok": true,
-      "detail": "{\"d0\":136,\"d1\":136,\"ticks\":152}"
+      "detail": "{\"d0\":136,\"d1\":136,\"ticks\":153}"
     },
     {
       "name": "android (863x360): no jump after release (paused, two frames apart)",
@@ -1274,7 +1274,7 @@
     {
       "name": "android (pc): a tap on a list item after live refreshes selects that item",
       "ok": true,
-      "detail": "Sıvı pompası110 Si · 20 Çe · 100 işçi → Sıvı pompası · s17 yüzey · etki: yaşam sıvısı ≈ +200/saMaliy"
+      "detail": "Sıvı pompası110 Si · 20 Çe · 100 işçi → Sıvı pompası · s9 yüzey · etki: yaşam sıvısı ≈ +200/saMaliye"
     },
     {
       "name": "android (pc): research panel keeps its scroll through ~2 s at 10x",
@@ -1289,12 +1289,12 @@
     {
       "name": "f63 (640x360): \"Faaliyet\" is off by default, the layer-bar toggle draws labels at near zoom and is saved as a device preference",
       "ok": true,
-      "detail": "{\"off\":0,\"on\":2,\"hidden\":{\"edge\":4,\"hud\":3},\"stored\":true}"
+      "detail": "{\"off\":0,\"on\":3,\"hidden\":{\"overlap\":1,\"hud\":1,\"edge\":14},\"stored\":true}"
     },
     {
       "name": "f63 (640x360): the selected tile's card lists the same activity (title, state and real figures/reasons)",
       "ok": true,
-      "detail": "{\"card\":[\"Faaliyet: Yaşam kompleksi +2 — çalışıyor (plan/tahmini)\"],\"truth\":{\"buildings\":4,\"mine\":1}}"
+      "detail": "{\"card\":[\"Faaliyet: Yaşam kompleksi +1 — çalışıyor (plan/tahmini)\"],\"truth\":{\"buildings\":3,\"mine\":1}}"
     },
     {
       "name": "f63 (640x360): far zoom keeps at most the selected tile's label (no clutter)",
@@ -1314,7 +1314,7 @@
     {
       "name": "f63 (640x360): the complex card reads cost, slots, work and wait/ETA, and shows the placement verdict + a large preview",
       "ok": true,
-      "detail": "{\"sub\":\"2 Konut · 560 silikat (taş) · iş 42k kişi-sa (~223 sa) · yuva 3 · depo s21 (~5 sa)\",\"at\":\"Konum: yuva 3 uygun\"}"
+      "detail": "{\"sub\":\"2 Konut · 560 silikat (taş) · iş 42k kişi-sa (~220 sa) · yuva 3 · depo s0 (~2 sa)\",\"at\":\"Konum: yuva 3 uygun\"}"
     },
     {
       "name": "f63 (640x360): placing draws the complex ghost on the map from the same preview (every member)",
@@ -1324,7 +1324,7 @@
     {
       "name": "f63 (640x360): the \"Üniteler\" tab opens one right drawer (home body open, unit rows, filters) inside the view",
       "ok": true,
-      "detail": "{\"open\":true,\"inside\":true,\"rows\":3,\"heads\":[\"true\"],\"text\":\"ÜnitelerTümüBoştaGörevdeİkmal▾ Home (3/3)Keşif ekipleri · 1Ekip #21 (20) · s21 · boştaYer birimleri · 2Hepsi: Hareket etHepsi: KeşfetYer birimi #19 · s21 · boşt\"}"
+      "detail": "{\"open\":true,\"inside\":true,\"rows\":3,\"heads\":[\"true\"],\"text\":\"ÜnitelerTümüBoştaGörevdeİkmal▾ Home (3/3)Keşif ekipleri · 1Ekip #21 (20) · s0 · boştaYer birimleri · 2Hepsi: Hareket etHepsi: KeşfetYer birimi #19 · s0 · boştaY\"}"
     },
     {
       "name": "f63 (640x360): drawer survives 10x refreshes (same panel, scroll, open detail)",
@@ -1339,7 +1339,7 @@
     {
       "name": "f63 (640x360): \"Keşfet\" enters a visible targeting mode; a tile sets a validated order (unit moves or the reason is shown) and the mode ends",
       "ok": true,
-      "detail": "{\"bar\":\"Keşif hedefi: haritada bir karoya dokunun (1 birim)İptal\",\"aside\":{\"open\":false,\"drawerVisible\":false},\"tgt\":{\"sector\":23,\"bodyId\":4},\"before\":{\"status\":\"idle\",\"target\":null,\"task\":null},\"after\":{\"status\":\"moving\",\"target\":0.3671875,\"task\":null,\"bar\":false,\"drawerBack\":true},\"toastText\":\"Keşif s23: #21 (~1 sa) yola çıktı\"}"
+      "detail": "{\"bar\":\"Keşif hedefi: haritada bir karoya dokunun (1 birim)İptal\",\"aside\":{\"open\":false,\"drawerVisible\":false},\"tgt\":{\"sector\":2,\"bodyId\":4},\"before\":{\"status\":\"idle\",\"target\":null,\"task\":null},\"after\":{\"status\":\"moving\",\"target\":0.0390625,\"task\":null,\"bar\":false,\"drawerBack\":true},\"toastText\":\"Keşif s2: #21 (~1 sa) yola çıktı\"}"
     },
     {
       "name": "f63 (640x360): the tile card offers \"Keşfe gönder\" (and \"Analiz et\" on a known tile) with the chosen unit + ETA or the reason, below the top HUD",
@@ -1379,7 +1379,7 @@
     {
       "name": "f63 (863x360): the selected tile's card lists the same activity (title, state and real figures/reasons)",
       "ok": true,
-      "detail": "{\"card\":[\"Faaliyet: Yaşam kompleksi +2 — çalışıyor (plan/tahmini)\"],\"truth\":{\"buildings\":4,\"mine\":1}}"
+      "detail": "{\"card\":[\"Faaliyet: Yaşam kompleksi +2 — çalışıyor (plan/tahmini)\"],\"truth\":{\"buildings\":5,\"mine\":1}}"
     },
     {
       "name": "f63 (863x360): far zoom keeps at most the selected tile's label (no clutter)",
@@ -1394,12 +1394,12 @@
     {
       "name": "f63 (863x360): complex section keeps its scroll and anchor through > 3 s at 10x, a live command (same scrollTop, anchor within 2 px), then the card expanding and the panel narrowing for placement (anchor kept within 2 px)",
       "ok": true,
-      "detail": "{\"mark\":{\"scroll\":634,\"off\":11.5625,\"hour\":0},\"mid\":{\"same\":true,\"scroll\":634,\"off\":11.5625},\"after\":{\"same\":true,\"scroll\":829,\"off\":11.53125,\"hour\":5,\"at\":\"Konum: yuva 3 uygun\",\"preview\":true}}"
+      "detail": "{\"mark\":{\"scroll\":634,\"off\":11.5625,\"hour\":0},\"mid\":{\"same\":true,\"scroll\":634,\"off\":11.5625},\"after\":{\"same\":true,\"scroll\":829,\"off\":11.53125,\"hour\":5,\"at\":\"Konum: yuva 2 uygun\",\"preview\":true}}"
     },
     {
       "name": "f63 (863x360): the complex card reads cost, slots, work and wait/ETA, and shows the placement verdict + a large preview",
       "ok": true,
-      "detail": "{\"sub\":\"2 Konut · 560 silikat (taş) · iş 42k kişi-sa (~221 sa) · yuva 3 · depo s19 (~3 sa)\",\"at\":\"Konum: yuva 3 uygun\"}"
+      "detail": "{\"sub\":\"2 Konut · 560 silikat (taş) · iş 42k kişi-sa (~221 sa) · yuva 2 · depo s0 (~3 sa)\",\"at\":\"Konum: yuva 2 uygun\"}"
     },
     {
       "name": "f63 (863x360): placing draws the complex ghost on the map from the same preview (every member)",
@@ -1409,7 +1409,7 @@
     {
       "name": "f63 (863x360): the \"Üniteler\" tab opens one right drawer (home body open, unit rows, filters) inside the view",
       "ok": true,
-      "detail": "{\"open\":true,\"inside\":true,\"rows\":3,\"heads\":[\"true\"],\"text\":\"ÜnitelerTümüBoştaGörevdeİkmal▾ Home (3/3)Keşif ekipleri · 1Ekip #21 (20) · s19 · boştaYer birimleri · 2Hepsi: Hareket etHepsi: KeşfetYer birimi #19 · s19 · boşt\"}"
+      "detail": "{\"open\":true,\"inside\":true,\"rows\":3,\"heads\":[\"true\"],\"text\":\"ÜnitelerTümüBoştaGörevdeİkmal▾ Home (3/3)Keşif ekipleri · 1Ekip #19 (20) · s0 · boştaYer birimleri · 2Hepsi: Hareket etHepsi: KeşfetYer birimi #17 · s0 · boştaY\"}"
     },
     {
       "name": "f63 (863x360): drawer survives 10x refreshes (same panel, scroll, open detail)",
@@ -1424,12 +1424,12 @@
     {
       "name": "f63 (863x360): \"Keşfet\" enters a visible targeting mode; a tile sets a validated order (unit moves or the reason is shown) and the mode ends",
       "ok": true,
-      "detail": "{\"bar\":\"Keşif hedefi: haritada bir karoya dokunun (1 birim)İptal\",\"aside\":{\"open\":false,\"drawerVisible\":false},\"tgt\":{\"sector\":21,\"bodyId\":6},\"before\":{\"status\":\"idle\",\"target\":null,\"task\":null},\"after\":{\"status\":\"moving\",\"target\":0.3359375,\"task\":null,\"bar\":false,\"drawerBack\":true},\"toastText\":\"Keşif s21: #21 (~1 sa) yola çıktı\"}"
+      "detail": "{\"bar\":\"Keşif hedefi: haritada bir karoya dokunun (1 birim)İptal\",\"aside\":{\"open\":false,\"drawerVisible\":false},\"tgt\":{\"sector\":2,\"bodyId\":5},\"before\":{\"status\":\"idle\",\"target\":null,\"task\":null},\"after\":{\"status\":\"moving\",\"target\":0.0390625,\"task\":null,\"bar\":false,\"drawerBack\":true},\"toastText\":\"Keşif s2: #19 (~1 sa) yola çıktı\"}"
     },
     {
       "name": "f63 (863x360): the tile card offers \"Keşfe gönder\" (and \"Analiz et\" on a known tile) with the chosen unit + ETA or the reason, below the top HUD",
       "ok": true,
-      "detail": "{\"tile\":6,\"tc\":{\"explore\":\"Keşfe gönder: uygun birim yok: ekip 21: görevde\",\"survey\":\"Analiz et: bu karo zaten analiz edildi\",\"best\":\"Keşif: uygun birim yok: ekip 21: görevde · Analiz: bu karo zaten analiz edildi\",\"underHud\":true}}"
+      "detail": "{\"tile\":6,\"tc\":{\"explore\":\"Keşfe gönder: uygun birim yok: ekip 19: görevde\",\"survey\":\"Analiz et: bu karo zaten analiz edildi\",\"best\":\"Keşif: uygun birim yok: ekip 19: görevde · Analiz: bu karo zaten analiz edildi\",\"underHud\":true}}"
     },
     {
       "name": "f63 (863x360): research graph two-finger pinch zooms the graph itself (committed on release, map camera untouched)",
@@ -1484,7 +1484,7 @@
     {
       "name": "f63 (pc): the complex card reads cost, slots, work and wait/ETA, and shows the placement verdict + a large preview",
       "ok": true,
-      "detail": "{\"sub\":\"2 Konut · 560 silikat (taş) · iş 42k kişi-sa (~221 sa) · yuva 3 · depo s0 (~3 sa)\",\"at\":\"Konum: yuva 3 uygun\"}"
+      "detail": "{\"sub\":\"2 Konut · 560 silikat (taş) · iş 42k kişi-sa (~222 sa) · yuva 3 · depo s1 (~4 sa)\",\"at\":\"Konum: yuva 3 uygun\"}"
     },
     {
       "name": "f63 (pc): placing draws the complex ghost on the map from the same preview (every member)",
@@ -1494,12 +1494,12 @@
     {
       "name": "f63 (pc): a placed complex is ordered at the ghost's footprint, built, and the card's two-step \"tümünü yık\" queues one demolition order over the whole complex",
       "ok": true,
-      "detail": "{\"done\":{\"sector\":2,\"complex\":1535,\"modules\":[\"housing\",\"housing\"],\"bodyId\":5,\"left\":0},\"info\":\"Yaşam kompleksi: 2 modül yıkılır · iade 280 silikat (taş)\",\"q\":{\"n\":1,\"whole\":true}}"
+      "detail": "{\"done\":{\"sector\":4,\"complex\":1412,\"modules\":[\"housing\",\"housing\"],\"bodyId\":5,\"left\":0},\"info\":\"Yaşam kompleksi: 2 modül yıkılır · iade 280 silikat (taş)\",\"q\":{\"n\":1,\"whole\":true}}"
     },
     {
       "name": "f63 (pc): the \"Üniteler\" tab opens one right drawer (home body open, unit rows, filters) inside the view",
       "ok": true,
-      "detail": "{\"open\":true,\"inside\":true,\"rows\":3,\"heads\":[\"true\"],\"text\":\"ÜnitelerTümüBoştaGörevdeİkmal▾ Home (3/3)Keşif ekipleri · 1Ekip #22 (20) · s0 · boştaYer birimleri · 2Hepsi: Hareket etHepsi: KeşfetYer birimi #20 · s0 · boştaY\"}"
+      "detail": "{\"open\":true,\"inside\":true,\"rows\":3,\"heads\":[\"true\"],\"text\":\"ÜnitelerTümüBoştaGörevdeİkmal▾ Home (3/3)Keşif ekipleri · 1Ekip #21 (20) · s1 · boştaYer birimleri · 2Hepsi: Hareket etHepsi: KeşfetYer birimi #19 · s1 · boştaY\"}"
     },
     {
       "name": "f63 (pc): drawer survives 10x refreshes (same panel, scroll, open detail)",
@@ -1514,12 +1514,12 @@
     {
       "name": "f63 (pc): \"Keşfet\" enters a visible targeting mode; a tile sets a validated order (unit moves or the reason is shown) and the mode ends",
       "ok": true,
-      "detail": "{\"bar\":\"Keşif hedefi: haritada bir karoya dokunun (1 birim)İptal\",\"aside\":{\"open\":false,\"drawerVisible\":false},\"tgt\":{\"sector\":2,\"bodyId\":5},\"before\":{\"status\":\"idle\",\"target\":null,\"task\":null},\"after\":{\"status\":\"moving\",\"target\":0.0390625,\"task\":null,\"bar\":false,\"drawerBack\":true},\"toastText\":\"Keşif s2: #22 (~1 sa) yola çıktı\"}"
+      "detail": "{\"bar\":\"Keşif hedefi: haritada bir karoya dokunun (1 birim)İptal\",\"aside\":{\"open\":false,\"drawerVisible\":false},\"tgt\":{\"sector\":3,\"bodyId\":5},\"before\":{\"status\":\"idle\",\"target\":null,\"task\":null},\"after\":{\"status\":\"moving\",\"target\":0.0546875,\"task\":null,\"bar\":false,\"drawerBack\":true},\"toastText\":\"Keşif s3: #21 (~1 sa) yola çıktı\"}"
     },
     {
       "name": "f63 (pc): the tile card offers \"Keşfe gönder\" (and \"Analiz et\" on a known tile) with the chosen unit + ETA or the reason, below the top HUD",
       "ok": true,
-      "detail": "{\"tile\":6,\"tc\":{\"explore\":\"Keşfe gönder: uygun birim yok: ekip 22: görevde\",\"survey\":\"Analiz et: bu karo zaten analiz edildi\",\"best\":\"Keşif: uygun birim yok: ekip 22: görevde · Analiz: bu karo zaten analiz edildi\",\"underHud\":true}}"
+      "detail": "{\"tile\":6,\"tc\":{\"explore\":\"Keşfe gönder: uygun birim yok: ekip 21: görevde\",\"survey\":\"Analiz et: bu karo zaten analiz edildi\",\"best\":\"Keşif: uygun birim yok: ekip 21: görevde · Analiz: bu karo zaten analiz edildi\",\"underHud\":true}}"
     },
     {
       "name": "f63 (pc): near zoom draws the ground strata under a smoothed silhouette (no page errors)",
@@ -1537,39 +1537,39 @@
       "detail": ""
     },
     {
-      "name": "close-01 KI-0063 (640x360, HUD 70%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 39 still selects it (emulation; real Android NOT run)",
+      "name": "close-01 KI-0063 (640x360, HUD 70%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 28 still selects it (emulation; real Android NOT run)",
       "ok": true,
-      "detail": "{\"before\":[[0,36,35,268],[640,360]],\"after\":[[0,36,35,268],[640,360]],\"tap\":[39,39],\"resumes\":2,\"remeasure\":2}"
+      "detail": "{\"before\":[[0,36,35,268],[640,360]],\"after\":[[0,36,35,268],[640,360]],\"tap\":[28,28],\"resumes\":2,\"remeasure\":2}"
     },
     {
-      "name": "close-01 KI-0063 (640x360, HUD 80%): fs:on→off → bg 30s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 39 still selects it (emulation; real Android NOT run)",
+      "name": "close-01 KI-0063 (640x360, HUD 80%): fs:on→off → bg 30s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 28 still selects it (emulation; real Android NOT run)",
       "ok": true,
-      "detail": "{\"before\":[[0,42,39,306],[640,360]],\"after\":[[0,42,39,306],[640,360]],\"tap\":[39,39],\"resumes\":2,\"remeasure\":2}"
+      "detail": "{\"before\":[[0,42,39,306],[640,360]],\"after\":[[0,42,39,306],[640,360]],\"tap\":[28,28],\"resumes\":2,\"remeasure\":2}"
     },
     {
-      "name": "close-01 KI-0063 (640x360, HUD 100%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 39 still selects it (emulation; real Android NOT run)",
+      "name": "close-01 KI-0063 (640x360, HUD 100%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 28 still selects it (emulation; real Android NOT run)",
       "ok": true,
-      "detail": "{\"before\":[[0,52,49,298],[640,360]],\"after\":[[0,52,49,298],[640,360]],\"tap\":[39,39],\"resumes\":2,\"remeasure\":2}"
+      "detail": "{\"before\":[[0,52,49,298],[640,360]],\"after\":[[0,52,49,298],[640,360]],\"tap\":[28,28],\"resumes\":2,\"remeasure\":2}"
     },
     {
-      "name": "close-01 KI-0063 (640x360, HUD 120%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 39 still selects it (emulation; real Android NOT run)",
+      "name": "close-01 KI-0063 (640x360, HUD 120%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 28 still selects it (emulation; real Android NOT run)",
       "ok": true,
-      "detail": "{\"before\":[[0,62,59,256],[640,360]],\"after\":[[0,62,59,256],[640,360]],\"tap\":[39,39],\"resumes\":2,\"remeasure\":2}"
+      "detail": "{\"before\":[[0,62,59,256],[640,360]],\"after\":[[0,62,59,256],[640,360]],\"tap\":[28,28],\"resumes\":2,\"remeasure\":2}"
     },
     {
       "name": "close-01 KI-0063 (640x360, HUD 70%): safe-area inset measured (CDP override, 32 px left notch): module strip shifts by the inset (not by inset × HUD scale) and returns, measured insetL 32→0, taps stay aligned",
       "ok": true,
-      "detail": "{\"base\":[0,36,35,268],\"inset\":[32,36,35,268],\"back\":[0,36,35,268],\"shift\":32,\"insetL\":[32,0],\"tap2\":39}"
+      "detail": "{\"base\":[0,36,35,268],\"inset\":[32,36,35,268],\"back\":[0,36,35,268],\"shift\":32,\"insetL\":[32,0],\"tap2\":28}"
     },
     {
       "name": "close-01 KI-0063 (640x360, HUD 100%): safe-area inset measured (CDP override, 32 px left notch): module strip shifts by the inset (not by inset × HUD scale) and returns, measured insetL 32→0, taps stay aligned",
       "ok": true,
-      "detail": "{\"base\":[0,52,49,298],\"inset\":[32,52,49,298],\"back\":[0,52,49,298],\"shift\":32,\"insetL\":[32,0],\"tap2\":39}"
+      "detail": "{\"base\":[0,52,49,298],\"inset\":[32,52,49,298],\"back\":[0,52,49,298],\"shift\":32,\"insetL\":[32,0],\"tap2\":28}"
     },
     {
       "name": "close-01 KI-0063 (640x360, HUD 120%): safe-area inset measured (CDP override, 32 px left notch): module strip shifts by the inset (not by inset × HUD scale) and returns, measured insetL 32→0, taps stay aligned",
       "ok": true,
-      "detail": "{\"base\":[0,62,59,256],\"inset\":[32,62,59,256],\"back\":[0,62,59,256],\"shift\":32,\"insetL\":[32,0],\"tap2\":39}"
+      "detail": "{\"base\":[0,62,59,256],\"inset\":[32,62,59,256],\"back\":[0,62,59,256],\"shift\":32,\"insetL\":[32,0],\"tap2\":28}"
     },
     {
       "name": "close-01 KI-0063 (640x360): no page errors",
@@ -1577,39 +1577,39 @@
       "detail": ""
     },
     {
-      "name": "close-01 KI-0063 (863x360, HUD 70%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 16 still selects it (emulation; real Android NOT run)",
+      "name": "close-01 KI-0063 (863x360, HUD 70%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 63 still selects it (emulation; real Android NOT run)",
       "ok": true,
-      "detail": "{\"before\":[[0,36,35,268],[863,360]],\"after\":[[0,36,35,268],[863,360]],\"tap\":[16,16],\"resumes\":2,\"remeasure\":2}"
+      "detail": "{\"before\":[[0,36,35,268],[863,360]],\"after\":[[0,36,35,268],[863,360]],\"tap\":[63,63],\"resumes\":2,\"remeasure\":2}"
     },
     {
-      "name": "close-01 KI-0063 (863x360, HUD 80%): fs:on→off → bg 30s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 16 still selects it (emulation; real Android NOT run)",
+      "name": "close-01 KI-0063 (863x360, HUD 80%): fs:on→off → bg 30s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 63 still selects it (emulation; real Android NOT run)",
       "ok": true,
-      "detail": "{\"before\":[[0,42,39,306],[863,360]],\"after\":[[0,42,39,306],[863,360]],\"tap\":[16,16],\"resumes\":2,\"remeasure\":2}"
+      "detail": "{\"before\":[[0,42,39,306],[863,360]],\"after\":[[0,42,39,306],[863,360]],\"tap\":[63,63],\"resumes\":2,\"remeasure\":2}"
     },
     {
-      "name": "close-01 KI-0063 (863x360, HUD 100%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 16 still selects it (emulation; real Android NOT run)",
+      "name": "close-01 KI-0063 (863x360, HUD 100%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 63 still selects it (emulation; real Android NOT run)",
       "ok": true,
-      "detail": "{\"before\":[[0,52,49,298],[863,360]],\"after\":[[0,52,49,298],[863,360]],\"tap\":[16,16],\"resumes\":2,\"remeasure\":2}"
+      "detail": "{\"before\":[[0,52,49,298],[863,360]],\"after\":[[0,52,49,298],[863,360]],\"tap\":[63,63],\"resumes\":2,\"remeasure\":2}"
     },
     {
-      "name": "close-01 KI-0063 (863x360, HUD 120%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 16 still selects it (emulation; real Android NOT run)",
+      "name": "close-01 KI-0063 (863x360, HUD 120%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 63 still selects it (emulation; real Android NOT run)",
       "ok": true,
-      "detail": "{\"before\":[[0,62,59,256],[863,360]],\"after\":[[0,62,59,256],[863,360]],\"tap\":[16,16],\"resumes\":2,\"remeasure\":2}"
+      "detail": "{\"before\":[[0,62,59,256],[863,360]],\"after\":[[0,62,59,256],[863,360]],\"tap\":[63,63],\"resumes\":2,\"remeasure\":2}"
     },
     {
       "name": "close-01 KI-0063 (863x360, HUD 70%): safe-area inset measured (CDP override, 32 px left notch): module strip shifts by the inset (not by inset × HUD scale) and returns, measured insetL 32→0, taps stay aligned",
       "ok": true,
-      "detail": "{\"base\":[0,36,35,268],\"inset\":[32,36,35,268],\"back\":[0,36,35,268],\"shift\":32,\"insetL\":[32,0],\"tap2\":16}"
+      "detail": "{\"base\":[0,36,35,268],\"inset\":[32,36,35,268],\"back\":[0,36,35,268],\"shift\":32,\"insetL\":[32,0],\"tap2\":63}"
     },
     {
       "name": "close-01 KI-0063 (863x360, HUD 100%): safe-area inset measured (CDP override, 32 px left notch): module strip shifts by the inset (not by inset × HUD scale) and returns, measured insetL 32→0, taps stay aligned",
       "ok": true,
-      "detail": "{\"base\":[0,52,49,298],\"inset\":[32,52,49,298],\"back\":[0,52,49,298],\"shift\":32,\"insetL\":[32,0],\"tap2\":16}"
+      "detail": "{\"base\":[0,52,49,298],\"inset\":[32,52,49,298],\"back\":[0,52,49,298],\"shift\":32,\"insetL\":[32,0],\"tap2\":63}"
     },
     {
       "name": "close-01 KI-0063 (863x360, HUD 120%): safe-area inset measured (CDP override, 32 px left notch): module strip shifts by the inset (not by inset × HUD scale) and returns, measured insetL 32→0, taps stay aligned",
       "ok": true,
-      "detail": "{\"base\":[0,62,59,256],\"inset\":[32,62,59,256],\"back\":[0,62,59,256],\"shift\":32,\"insetL\":[32,0],\"tap2\":16}"
+      "detail": "{\"base\":[0,62,59,256],\"inset\":[32,62,59,256],\"back\":[0,62,59,256],\"shift\":32,\"insetL\":[32,0],\"tap2\":63}"
     },
     {
       "name": "close-01 KI-0063 (863x360): no page errors",
@@ -1624,7 +1624,7 @@
     {
       "name": "close-04: selecting a unit in the drawer opens its detail without moving the camera",
       "ok": true,
-      "detail": "{\"cam0\":{\"cx\":-29.41242448102729,\"cy\":-157.14308539082418,\"z\":10.8,\"rot\":0.7853981633974483},\"cam1\":{\"cx\":-29.41242448102729,\"cy\":-157.14308539082418,\"z\":10.8,\"rot\":0.7853981633974483}}"
+      "detail": "{\"cam0\":{\"cx\":-29.412112113747273,\"cy\":-157.1431438561936,\"z\":10.8,\"rot\":0.7846738517578707},\"cam1\":{\"cx\":-29.412112113747273,\"cy\":-157.1431438561936,\"z\":10.8,\"rot\":0.7846738517578707}}"
     },
     {
       "name": "close-04: the drawer steps aside for targeting and comes back after \"İptal\"",
@@ -1634,12 +1634,12 @@
     {
       "name": "close-04: 12 vehicles (11 added by state edit) list as one group with Move/Explore/Refuel/Cancel group commands and the group's most limiting range",
       "ok": true,
-      "detail": "{\"rows\":15,\"acts\":[\"ud-group-move\",\"ud-group-explore\",\"ud-group-refuel\",\"ud-group-stop\",\"ud-group-move\",\"ud-group-explore\"],\"range\":\"Grup menzili: 3333 km (en kısa: #1672)\",\"canScroll\":809}"
+      "detail": "{\"rows\":15,\"acts\":[\"ud-group-move\",\"ud-group-explore\",\"ud-group-refuel\",\"ud-group-stop\",\"ud-group-move\",\"ud-group-explore\"],\"range\":\"Grup menzili: 3333 km (en kısa: #1672)\",\"canScroll\":797}"
     },
     {
       "name": "close-04: drawer with 12 units: scrolled (dScroll > 0), a unit expanded; 10x refreshes keep the same panel, scroll and selection; a group targeting round trip keeps scroll, expansion and selection",
       "ok": true,
-      "detail": "{\"s0\":404,\"st0\":404,\"sel0\":1677,\"live\":{\"same\":true,\"scroll\":404,\"sel\":1677,\"detail\":1,\"tick\":1410},\"after\":{\"scroll\":164,\"sel\":1677,\"open\":true,\"before\":164}}"
+      "detail": "{\"s0\":398,\"st0\":398,\"sel0\":1677,\"live\":{\"same\":true,\"scroll\":398,\"sel\":1677,\"detail\":1,\"tick\":1410},\"after\":{\"scroll\":158,\"sel\":1677,\"open\":true,\"before\":158}}"
     },
     {
       "name": "close-04: group \"Hepsi: İkmal\" orders every vehicle of the group through the vehicle command (refuel task or already full and idle)",
@@ -1724,7 +1724,7 @@
     {
       "name": "close-05: tap on the land disc (×3) selects its representative #1672 and opens its details; a second tap selects the next real member",
       "ok": true,
-      "detail": "{\"ids\":[1672,1674,1673],\"s1\":{\"sel\":1672,\"det\":\"✕\\nBirim #1672 (araç)\\n\\nSahip: Aster · Katman: yüzey · İrtifa: 0 km\\n\\nDurum: beklem\"},\"s2\":{\"sel\":1674,\"det\":\"✕\\nBirim #1674 (araç)\\n\\nSahip: Aster · Katman: yüzey · İrtifa: 0 km\\n\\nDurum: beklem\"},\"l2\":{\"x\":586.6034484714132,\"y\":97.58947771785861,\"sel\":true},\"rects\":4}"
+      "detail": "{\"ids\":[1672,1674,1673],\"s1\":{\"sel\":1672,\"det\":\"✕\\nBirim #1672 (araç)\\n\\nSahip: Aster · Katman: yüzey · İrtifa: 0 km\\n\\nDurum: beklem\"},\"s2\":{\"sel\":1674,\"det\":\"✕\\nBirim #1674 (araç)\\n\\nSahip: Aster · Katman: yüzey · İrtifa: 0 km\\n\\nDurum: beklem\"},\"l2\":{\"x\":586.603448471413,\"y\":97.58947771785863,\"sel\":true},\"rects\":4}"
     },
     {
       "name": "close-05: while targeting, a tap on the air disc targets the tile under that unit (order issued, selection unchanged)",
@@ -1734,7 +1734,7 @@
     {
       "name": "close-05: panning moves the discs with the planet; turning the view turns them about the planet centre (no snapping)",
       "ok": true,
-      "detail": "{\"l0\":{\"role\":\"land\",\"owner\":19,\"bodyId\":8,\"ids\":[1672,1674,1673],\"sector\":null,\"count\":3,\"ax\":560.9570152302673,\"ay\":111.21609903999132,\"x\":584.837272778662,\"y\":98.52789309621448,\"r\":11,\"selected\":false},\"l1\":{\"role\":\"land\",\"owner\":19,\"bodyId\":8,\"ids\":[1672,1674,1673],\"sector\":null,\"count\":3,\"ax\":530.9570152302673,\"ay\":123.2160990399915,\"x\":554.837272778662,\"y\":110.52789309621468,\"r\":11,\"selected\":false},\"l2\":{\"role\":\"land\",\"owner\":19,\"bodyId\":8,\"ids\":[1672,1674,1673],\"sector\":null,\"count\":3,\"ax\":546.0053945255476,\"ay\":177.84967181612387,\"x\":573.0453420919861,\"y\":178.16352887533782,\"r\":11,\"selected\":false},\"h\":[{\"x\":431.5,\"y\":180,\"r\":140.4},{\"x\":401.49999999999994,\"y\":192.00000000000017,\"r\":140.4},{\"x\":399.41941668003824,\"y\":176.1482245845585,\"r\":140.4}],\"dAng\":0.5000000000000001}"
+      "detail": "{\"l0\":{\"role\":\"land\",\"owner\":19,\"bodyId\":8,\"ids\":[1672,1674,1673],\"sector\":null,\"count\":3,\"ax\":560.9570152302672,\"ay\":111.2160990399915,\"x\":584.8372727786622,\"y\":98.5278930962146,\"r\":11,\"selected\":false},\"l1\":{\"role\":\"land\",\"owner\":19,\"bodyId\":8,\"ids\":[1672,1674,1673],\"sector\":null,\"count\":3,\"ax\":530.9570152302672,\"ay\":123.21609903999142,\"x\":554.8372727786622,\"y\":110.5278930962145,\"r\":11,\"selected\":false},\"l2\":{\"role\":\"land\",\"owner\":19,\"bodyId\":8,\"ids\":[1672,1674,1673],\"sector\":null,\"count\":3,\"ax\":546.0053945255476,\"ay\":177.84967181612376,\"x\":573.0453420919862,\"y\":178.16352887533768,\"r\":11,\"selected\":false},\"h\":[{\"x\":431.5,\"y\":180,\"r\":140.4},{\"x\":401.5,\"y\":191.99999999999991,\"r\":140.4},{\"x\":399.41941668003847,\"y\":176.1482245845583,\"r\":140.4}],\"dAng\":0.5}"
     },
     {
       "name": "close-05: near zoom draws the real vehicle models (no vehicle discs)",
@@ -1784,7 +1784,7 @@
     {
       "name": "k1 (land 863x360): a tap on the ground opens the tile card with its three macro slots (free ones offer İnşa, a standing complex shows its modules); the card stays on screen without side scroll",
       "ok": true,
-      "detail": "{\"sel\":{\"kind\":\"sector\",\"bodyId\":8,\"index\":9,\"frac\":0.5},\"slots\":[{\"w\":85,\"text\":\"Lojistik 1/5\",\"slot\":0,\"full\":true,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 2 boş\",\"slot\":1,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 3 boş\",\"slot\":2,\"full\":false,\"locked\":false}],\"box\":[549,66,829,308]}"
+      "detail": "{\"sel\":{\"kind\":\"sector\",\"bodyId\":8,\"index\":9,\"frac\":0.5000000000000018},\"slots\":[{\"w\":85,\"text\":\"Lojistik 1/5\",\"slot\":0,\"full\":true,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 2 boş\",\"slot\":1,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 3 boş\",\"slot\":2,\"full\":false,\"locked\":false}],\"box\":[549,54,829,308]}"
     },
     {
       "name": "k1 (land 863x360): İnşa draws the ghost over the real footprint; a real tap on the map moves the place to the tapped tile and slot and back",
@@ -1837,9 +1837,9 @@
       "detail": "{\"tile\":8,\"free\":3,\"can\":true,\"plan\":\"iş 40k kişi-sa · ~204 sa · kadro +50 · modül 1/15 · depo s9 (yol ~2 sa)\",\"why\":\"\",\"mega\":{\"id\":1804,\"family\":\"logistics\",\"slot\":0,\"width\":3,\"mods\":[\"storage\"]}}"
     },
     {
-      "name": "k1 (land 863x360): at HUD 70/100/120 % the placer stays on screen without side scroll, Onayla/Vazgeç are reachable, a finger drag scrolls the card (not the map) and 10x play keeps the place",
+      "name": "k1 (land 863x360): at HUD 70/100/120 % the placer stays on screen below the top bar without side scroll, resource values stay in their buttons, Onayla/Vazgeç are reachable, a finger drag scrolls the card (not the map) and 10x play keeps the place",
       "ok": true,
-      "detail": "{\"70\":{\"z\":\"0.7\",\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":92.85714721679688,\"max\":299,\"keep\":92.85714721679688,\"sameCam\":true,\"open\":true},\"100\":{\"z\":\"1\",\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":65,\"max\":312,\"keep\":65,\"sameCam\":true,\"open\":true},\"120\":{\"z\":\"1.2\",\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":54.166664123535156,\"max\":322,\"keep\":54.166664123535156,\"sameCam\":true,\"open\":true}}"
+      "detail": "{\"70\":{\"z\":\"0.7\",\"under\":4,\"spill\":[],\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":92.85714721679688,\"max\":150,\"keep\":92.85714721679688,\"sameCam\":true,\"open\":true},\"100\":{\"z\":\"1\",\"under\":6,\"spill\":[],\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":65,\"max\":300,\"keep\":65,\"sameCam\":true,\"open\":true},\"120\":{\"z\":\"1.2\",\"under\":7,\"spill\":[],\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":54.166664123535156,\"max\":359,\"keep\":54.166664123535156,\"sameCam\":true,\"open\":true}}"
     },
     {
       "name": "k1 (land 863x360): the queue tab lists the colony's complexes; a row opens that complex in the tile card",
@@ -1854,7 +1854,7 @@
     {
       "name": "k1 (land 640x360): a tap on the ground opens the tile card with its three macro slots (free ones offer İnşa, a standing complex shows its modules); the card stays on screen without side scroll",
       "ok": true,
-      "detail": "{\"sel\":{\"kind\":\"sector\",\"bodyId\":6,\"index\":27,\"frac\":0.5000000000000071},\"slots\":[{\"w\":85,\"text\":\"Yaşam 1/5\",\"slot\":0,\"full\":true,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 2 boş\",\"slot\":1,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 3 boş\",\"slot\":2,\"full\":false,\"locked\":false}],\"box\":[326,66,606,308]}"
+      "detail": "{\"sel\":{\"kind\":\"sector\",\"bodyId\":6,\"index\":27,\"frac\":0.5000000000000071},\"slots\":[{\"w\":85,\"text\":\"Yaşam 1/5\",\"slot\":0,\"full\":true,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 2 boş\",\"slot\":1,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 3 boş\",\"slot\":2,\"full\":false,\"locked\":false}],\"box\":[326,54,606,308]}"
     },
     {
       "name": "k1 (land 640x360): İnşa draws the ghost over the real footprint; a real tap on the map moves the place to the tapped tile and slot and back",
@@ -1907,9 +1907,9 @@
       "detail": "{\"tile\":28,\"free\":3,\"can\":true,\"plan\":\"iş 40k kişi-sa · ~205 sa · kadro +50 · modül 1/15 · depo s26 (yol ~3 sa)\",\"why\":\"\",\"mega\":{\"id\":1495,\"family\":\"logistics\",\"slot\":0,\"width\":3,\"mods\":[\"storage\"]}}"
     },
     {
-      "name": "k1 (land 640x360): at HUD 70/100/120 % the placer stays on screen without side scroll, Onayla/Vazgeç are reachable, a finger drag scrolls the card (not the map) and 10x play keeps the place",
+      "name": "k1 (land 640x360): at HUD 70/100/120 % the placer stays on screen below the top bar without side scroll, resource values stay in their buttons, Onayla/Vazgeç are reachable, a finger drag scrolls the card (not the map) and 10x play keeps the place",
       "ok": true,
-      "detail": "{\"70\":{\"z\":\"0.7\",\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":92.85714721679688,\"max\":299,\"keep\":92.85714721679688,\"sameCam\":true,\"open\":true},\"100\":{\"z\":\"1\",\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":65,\"max\":312,\"keep\":65,\"sameCam\":true,\"open\":true},\"120\":{\"z\":\"1.2\",\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":54.166664123535156,\"max\":377,\"keep\":54.166664123535156,\"sameCam\":true,\"open\":true}}"
+      "detail": "{\"70\":{\"z\":\"0.7\",\"under\":4,\"spill\":[],\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":92.85714721679688,\"max\":150,\"keep\":92.85714721679688,\"sameCam\":true,\"open\":true},\"100\":{\"z\":\"1\",\"under\":6,\"spill\":[],\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":65,\"max\":300,\"keep\":65,\"sameCam\":true,\"open\":true},\"120\":{\"z\":\"1.2\",\"under\":7,\"spill\":[],\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":54.166664123535156,\"max\":414,\"keep\":54.166664123535156,\"sameCam\":true,\"open\":true}}"
     },
     {
       "name": "k1 (land 640x360): the queue tab lists the colony's complexes; a row opens that complex in the tile card",
@@ -1924,7 +1924,7 @@
     {
       "name": "k1 (subsea 863x360): a tap on the ground opens the tile card with its three macro slots (free ones offer İnşa, a standing complex shows its modules); the card stays on screen without side scroll",
       "ok": true,
-      "detail": "{\"sel\":{\"kind\":\"sector\",\"bodyId\":6,\"index\":8,\"frac\":0.5000000000000142},\"slots\":[{\"w\":85,\"text\":\"İnşa yuva 1 boş\",\"slot\":0,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 2 boş\",\"slot\":1,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 3 boş\",\"slot\":2,\"full\":false,\"locked\":false}],\"box\":[549,66,829,308]}"
+      "detail": "{\"sel\":{\"kind\":\"sector\",\"bodyId\":6,\"index\":8,\"frac\":0.5000000000000142},\"slots\":[{\"w\":85,\"text\":\"İnşa yuva 1 boş\",\"slot\":0,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 2 boş\",\"slot\":1,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 3 boş\",\"slot\":2,\"full\":false,\"locked\":false}],\"box\":[549,54,829,308]}"
     },
     {
       "name": "k1 (subsea 863x360): İnşa draws the ghost over the real footprint; a real tap on the map moves the place to the tapped tile and slot and back",
@@ -1977,9 +1977,9 @@
       "detail": "{\"tile\":8,\"free\":3,\"can\":true,\"plan\":\"iş 40k kişi-sa · ~204 sa · kadro +50 · modül 1/15 · depo s9 (yol ~2 sa)\",\"why\":\"\",\"mega\":{\"id\":1683,\"family\":\"logistics\",\"slot\":0,\"width\":3,\"mods\":[\"storage\"]}}"
     },
     {
-      "name": "k1 (subsea 863x360): at HUD 70/100/120 % the placer stays on screen without side scroll, Onayla/Vazgeç are reachable, a finger drag scrolls the card (not the map) and 10x play keeps the place",
+      "name": "k1 (subsea 863x360): at HUD 70/100/120 % the placer stays on screen below the top bar without side scroll, resource values stay in their buttons, Onayla/Vazgeç are reachable, a finger drag scrolls the card (not the map) and 10x play keeps the place",
       "ok": true,
-      "detail": "{\"70\":{\"z\":\"0.7\",\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":92.85714721679688,\"max\":299,\"keep\":92.85714721679688,\"sameCam\":true,\"open\":true},\"100\":{\"z\":\"1\",\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":65,\"max\":312,\"keep\":65,\"sameCam\":true,\"open\":true},\"120\":{\"z\":\"1.2\",\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":54.166664123535156,\"max\":322,\"keep\":54.166664123535156,\"sameCam\":true,\"open\":true}}"
+      "detail": "{\"70\":{\"z\":\"0.7\",\"under\":4,\"spill\":[],\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":92.85714721679688,\"max\":150,\"keep\":92.85714721679688,\"sameCam\":true,\"open\":true},\"100\":{\"z\":\"1\",\"under\":6,\"spill\":[],\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":65,\"max\":300,\"keep\":65,\"sameCam\":true,\"open\":true},\"120\":{\"z\":\"1.2\",\"under\":7,\"spill\":[],\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":54.166664123535156,\"max\":359,\"keep\":54.166664123535156,\"sameCam\":true,\"open\":true}}"
     },
     {
       "name": "k1 (subsea 863x360): the queue tab lists the colony's complexes; a row opens that complex in the tile card",
@@ -1994,7 +1994,7 @@
     {
       "name": "k1 (subsea 640x360): a tap on the ground opens the tile card with its three macro slots (free ones offer İnşa, a standing complex shows its modules); the card stays on screen without side scroll",
       "ok": true,
-      "detail": "{\"sel\":{\"kind\":\"sector\",\"bodyId\":6,\"index\":8,\"frac\":0.5},\"slots\":[{\"w\":85,\"text\":\"İnşa yuva 1 boş\",\"slot\":0,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 2 boş\",\"slot\":1,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 3 boş\",\"slot\":2,\"full\":false,\"locked\":false}],\"box\":[326,66,606,308]}"
+      "detail": "{\"sel\":{\"kind\":\"sector\",\"bodyId\":6,\"index\":8,\"frac\":0.4999999999999787},\"slots\":[{\"w\":85,\"text\":\"İnşa yuva 1 boş\",\"slot\":0,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 2 boş\",\"slot\":1,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 3 boş\",\"slot\":2,\"full\":false,\"locked\":false}],\"box\":[326,54,606,308]}"
     },
     {
       "name": "k1 (subsea 640x360): İnşa draws the ghost over the real footprint; a real tap on the map moves the place to the tapped tile and slot and back",
@@ -2047,9 +2047,9 @@
       "detail": "{\"tile\":8,\"free\":3,\"can\":true,\"plan\":\"iş 40k kişi-sa · ~204 sa · kadro +50 · modül 1/15 · depo s9 (yol ~2 sa)\",\"why\":\"\",\"mega\":{\"id\":1683,\"family\":\"logistics\",\"slot\":0,\"width\":3,\"mods\":[\"storage\"]}}"
     },
     {
-      "name": "k1 (subsea 640x360): at HUD 70/100/120 % the placer stays on screen without side scroll, Onayla/Vazgeç are reachable, a finger drag scrolls the card (not the map) and 10x play keeps the place",
+      "name": "k1 (subsea 640x360): at HUD 70/100/120 % the placer stays on screen below the top bar without side scroll, resource values stay in their buttons, Onayla/Vazgeç are reachable, a finger drag scrolls the card (not the map) and 10x play keeps the place",
       "ok": true,
-      "detail": "{\"70\":{\"z\":\"0.7\",\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":92.85714721679688,\"max\":299,\"keep\":92.85714721679688,\"sameCam\":true,\"open\":true},\"100\":{\"z\":\"1\",\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":65,\"max\":312,\"keep\":65,\"sameCam\":true,\"open\":true},\"120\":{\"z\":\"1.2\",\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":54.166664123535156,\"max\":377,\"keep\":54.166664123535156,\"sameCam\":true,\"open\":true}}"
+      "detail": "{\"70\":{\"z\":\"0.7\",\"under\":4,\"spill\":[],\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":92.85714721679688,\"max\":150,\"keep\":92.85714721679688,\"sameCam\":true,\"open\":true},\"100\":{\"z\":\"1\",\"under\":6,\"spill\":[],\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":65,\"max\":300,\"keep\":65,\"sameCam\":true,\"open\":true},\"120\":{\"z\":\"1.2\",\"under\":7,\"spill\":[],\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":54.166664123535156,\"max\":414,\"keep\":54.166664123535156,\"sameCam\":true,\"open\":true}}"
     },
     {
       "name": "k1 (subsea 640x360): the queue tab lists the colony's complexes; a row opens that complex in the tile card",

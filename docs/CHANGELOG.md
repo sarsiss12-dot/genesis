@@ -16,6 +16,7 @@ Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 ### Düzeltildi
 - **Yetkisiz maden çıkarımı (P0):** yabancı, sahipsiz veya analizsiz damar karolarından üretim yapılmıyor.
 - Dağınık karada bazı başlangıç karoları hiçbir depodan erişilemiyordu.
+- HUD %120'de dar ekranda seçim kartı üst çubuğu örtmüyor; kaynak değerleri düğmelerinden taşmıyor.
 
 ## [Yayınlanmamış] — F6.3-CLOSE (geliştirme dalında; dağıtılmadı)
 
