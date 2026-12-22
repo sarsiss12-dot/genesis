@@ -7,6 +7,7 @@ import { runHudUi } from './hudui.e2e.mjs';
 import { runVehicles } from './vehicles.e2e.mjs';
 import { runAndroid } from './android.e2e.mjs';
 import { runAirSub } from './airsub.e2e.mjs';
+import { runF63 } from './f63.e2e.mjs';
 import { chromium } from 'playwright';
 
 const outDir = new URL('./results/', import.meta.url).pathname;
@@ -49,6 +50,18 @@ try {
     const browser = await chromium.launch();
     try {
       await runAndroid(browser, server.url, outDir, (name, pass, detail = '') => {
+        ok &&= !!pass;
+        console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
+      });
+    } finally {
+      await browser.close();
+    }
+  }
+  if (which === 'f63') {
+    // Quick run of the F6.3 checks alone (also part of 'ui').
+    const browser = await chromium.launch();
+    try {
+      await runF63(browser, server.url, outDir, (name, pass, detail = '') => {
         ok &&= !!pass;
         console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
       });

@@ -10,7 +10,7 @@ import { morphChildren } from './morph';
  * exactly what the next hour will do. Not the final HUD (F4.x HUD package).
  */
 import { hudZoom } from './hud';
-import { COMPLEX_TEMPLATE_IDS, COMPLEX_TEMPLATES, hasSite, slotCount } from '../sim/sites';
+import { COMPLEX_TEMPLATE_IDS, COMPLEX_TEMPLATES, hasSite, slotCount, type ComplexTemplate } from '../sim/sites';
 import { buildingIcon } from './architectureArt';
 import { BUILDING_JOBS, colonyFlows, colonyOf, JOB_LABEL, type ColonyFlows } from '../sim/life';
 import {
@@ -43,7 +43,8 @@ import { canBuildIn, designOf } from '../sim/speciesRules';
 import { maxUndergroundSlots } from '../sim/constants';
 import { BUILDING_TYPES, MATERIALS, POWER_USES, ZONE_AUTO, ZONE_KINDS, type BuildingType, type Colony, type GameState, type Id, type Material, type MaterialMap, type PoliticalState, type PowerUse, type ZoneAuto, type ZoneKind } from '../sim/types';
 import type { Envelope } from '../sim/commands';
-import { BUILDING_STYLE } from './render';
+import { BUILDING_STYLE, cardPreview } from './render';
+import { isOcean } from '../sim/coords';
 
 export interface EconomyPanelHost {
   readonly state: GameState;
@@ -51,6 +52,8 @@ export interface EconomyPanelHost {
   submit(env: Envelope): void;
   /** The sector the player last selected on the map (if any). */
   selectedSector(): { bodyId: Id; index: number } | null;
+  /** F6.3-04: bring a sector's surface into the free view (placement on the map). */
+  focusSurface?(bodyId: Id, sector: number): void;
 }
 
 export type EconomyTab = 'res' | 'build' | 'queue' | 'grid' | 'zones';
@@ -154,8 +157,18 @@ export class EconomyPanel {
     return !this.el.classList.contains('hidden');
   }
 
+  /** F6.3-04: complex chosen for placement on the map (ghost of every member over its footprint). */
+  private complexPick: ComplexTemplate | null = null;
   /** F5.1-02: the ghost building to draw (build tab, surface building chosen), or null. */
-  ghost(): { bodyId: Id; sector: number; slot: number; type: BuildingType; ok: boolean } | null {
+  ghost(): { bodyId: Id; sector: number; slot: number; type: BuildingType; ok: boolean; members?: readonly BuildingType[]; reason?: string | null } | null {
+    if (this.open && this.tab === 'build' && this.layer === 'surface' && this.complexPick && this.bodyId !== null && this.sector !== null) {
+      const me = this.host.state.states.find((x) => x.id === this.host.player);
+      if (!me) return null;
+      const cp = complexPreview(this.host.state, me.id, this.bodyId, this.sector, this.complexPick, this.slot);
+      const members = COMPLEX_TEMPLATES[this.complexPick].members;
+      const slot = cp.foot?.[0] ?? this.slot;
+      return slot === null || slot === undefined ? null : { bodyId: this.bodyId, sector: this.sector, slot, type: members[0]!, ok: cp.ok, members, reason: cp.reason };
+    }
     if (!this.open || this.tab !== 'build' || this.layer !== 'surface' || !this.pick || this.pick === 'excavate' || !hasSite(this.pick) || this.bodyId === null || this.sector === null) return null;
     const s = this.host.state;
     const me = s.states.find((x) => x.id === this.host.player);
@@ -181,6 +194,10 @@ export class EconomyPanel {
     const on = force ?? !this.open;
     if (tab) this.tab = tab;
     this.el.classList.toggle('hidden', !on);
+    if (!on) {
+      this.complexPick = null;
+      this.el.classList.remove('placing');
+    }
     if (on) {
       const hud = document.getElementById('hud')?.getBoundingClientRect();
       this.el.style.top = hud && hud.bottom > 50 * hudZoom() ? `${Math.ceil(hud.bottom / hudZoom()) + 6}px` : '';
@@ -289,6 +306,11 @@ export class EconomyPanel {
     else if (this.tab === 'queue') this.queue(pane, col, f);
     else if (this.tab === 'grid') this.grid(pane, col, plan);
     else this.zones(pane, me, col, f);
+    // F6.3-04: stable anchors: every pane section with a unique role is matched by key, so a line that
+    // appears/disappears above (reason, grid plan, placement) does not re-create what follows it.
+    const seen = new Map<string, number>();
+    for (const c of Array.from(pane.children) as HTMLElement[]) if (c.dataset.role) seen.set(c.dataset.role, (seen.get(c.dataset.role) ?? 0) + 1);
+    for (const c of Array.from(pane.children) as HTMLElement[]) if (c.dataset.role && !c.dataset.key && seen.get(c.dataset.role) === 1) c.dataset.key = `r:${c.dataset.role}`;
   }
 
   // ------------------------------------------------------------ resources
@@ -457,6 +479,7 @@ export class EconomyPanel {
         const cp = complexPreview(s, me.id, body.id, sec.index, id, null);
         const card = this.add('div', '', `ep-card ep-complex${cp.ok ? '' : ' blocked'}`, cx);
         card.dataset.template = id;
+        card.dataset.key = `cx:${id}`;
         const pics = this.add('span', '', 'ep-card-pics', card);
         for (const m of tp.members) {
           const url = buildingIcon(style, m, BUILDING_STYLE[m].color, 0, art);
@@ -472,8 +495,33 @@ export class EconomyPanel {
         if (cp.gridPlan) this.add('small', `+ şebeke hattı ${cp.gridPlan.pylons.length} düğüm · ${matText(cp.gridPlan.cost)}`, 'ep-card-sub', card).dataset.role = 'ep-complex-grid';
         else if (cp.grid && cp.grid.kind !== 'connected') this.add('small', `Şebeke: ${cp.grid.text}`, 'ep-card-why', card).dataset.role = 'ep-complex-grid';
         if (!cp.ok) this.add('small', cp.reason ?? '', 'ep-card-why', card).dataset.role = 'ep-complex-why';
-        const go = this.button('Kompleksi sipariş ver', `${tp.label} siparişi ver`, () => this.send({ type: 'buildComplex', bodyId: body.id, sector: sec.index, template: id }), card);
-        go.disabled = !cp.ok;
+        const placing = this.complexPick === id;
+        // F6.3-04: place on the map first (green/red ghost of every member from the same preview), then order there.
+        const pl = this.button(placing ? 'Yerleştirmeyi bitir' : 'Haritada yerleştir', placing ? 'Kompleks yerleştirmeyi kapat' : `${tp.label}: haritada ayak izini göster; sektöre dokunarak taşıyın`, () => {
+          this.complexPick = placing ? null : id;
+          this.pick = null;
+          if (!placing) this.slot = null;
+          // The panel shrinks to a side column while placing, so the ghost on the map is seen; the card
+          // keeps its place on screen through the reflow (anchor by its stable key).
+          const anchor = () => this.el.querySelector<HTMLElement>(`[data-key="cx:${id}"]`);
+          const top0 = anchor()?.getBoundingClientRect().top;
+          this.el.classList.toggle('placing', !placing);
+          this.render();
+          const paneEl = this.el.querySelector<HTMLElement>('.ep-pane');
+          const top1 = anchor()?.getBoundingClientRect().top;
+          if (paneEl && top0 !== undefined && top1 !== undefined) paneEl.scrollTop += top1 - top0;
+          if (!placing) this.host.focusSurface?.(body.id, sec.index);
+        }, card, placing);
+        pl.dataset.role = 'ep-complex-place';
+        const cpAt = placing ? complexPreview(s, me.id, body.id, sec.index, id, this.slot) : cp;
+        if (placing) card.appendChild(cardPreview(s, me.id, tp.members, { sealed: isOcean(body, sec), ghost: cpAt.ok }));
+        if (placing) this.add('small', cpAt.ok ? `Konum: yer ${cpAt.foot![0]}–${cpAt.foot![0] + cpAt.foot![1] - 1} uygun` : `Konum uygun değil: ${cpAt.reason ?? ''}`, cpAt.ok ? 'ep-card-sub' : 'ep-card-why', card).dataset.role = 'ep-complex-at';
+        const go = this.button('Kompleksi sipariş ver', `${tp.label} siparişi ver`, () => {
+          this.send({ type: 'buildComplex', bodyId: body.id, sector: sec.index, template: id, ...(placing && cpAt.foot ? { slot: cpAt.foot[0] } : {}) });
+          this.complexPick = null;
+          this.el.classList.remove('placing');
+        }, card);
+        go.disabled = !cpAt.ok;
         go.dataset.role = 'ep-complex-order';
       }
     }

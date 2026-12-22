@@ -1593,6 +1593,41 @@ function cancelLinks(col: Colony, owner: Id): void {
   }
 }
 
+/** F6.3-04: whole-complex demolition: every member site of one complex, its scrap and what is endangered. */
+export interface ComplexDemolishPreview {
+  ok: boolean;
+  reason: string | null;
+  label: string;
+  members: { site: Id; building: BuildingType }[];
+  scrap: MaterialMap;
+  critical: string[];
+}
+export function complexDemolishPreview(state: GameState, stId: Id, bodyId: Id, sector: number, complex: Id): ComplexDemolishPreview {
+  const out: ComplexDemolishPreview = { ok: false, reason: null, label: 'Kompleks', members: [], scrap: {}, critical: [] };
+  const st = state.states.find((s) => s.id === stId);
+  const body = findBody(state, bodyId);
+  const sec = body?.sectors[sector];
+  const col = st?.life?.colonies.find((c) => c.bodyId === bodyId);
+  if (!st || !body || !sec || !col) return ((out.reason = 'bu gövdede koloniniz yok'), out);
+  if (sec.owner !== stId) return ((out.reason = 'sektör sizin değil'), out);
+  const members = (sec.sites ?? []).filter((x) => x.complex === complex);
+  if (members.length < 2) return ((out.reason = 'kompleks bulunamadı'), out);
+  if (col.orders.some((o) => o.kind === 'demolish' && o.sector === sector && o.site !== undefined && members.some((m) => m.id === o.site))) return ((out.reason = 'bu kompleks zaten yıkım sırasında'), out);
+  const kind = sec.complexes?.[String(complex)];
+  out.label = Object.values(COMPLEX_TEMPLATES).find((t) => t.kind === kind && t.members.length === members.length)?.label ?? 'Kompleks';
+  out.members = members.map((m) => ({ site: m.id, building: m.type }));
+  const byType = new Map<BuildingType, number>();
+  for (const m of members) byType.set(m.type, (byType.get(m.type) ?? 0) + 1);
+  for (const [t, k] of byType) {
+    const p = demolishPreview(state, stId, bodyId, sector, sector, 'surface', t, k);
+    if (!p.ok) return ((out.reason = p.reason), out);
+    for (const [m, v] of Object.entries(p.scrap) as [Material, number][]) addMat(out.scrap, m, v);
+    out.critical.push(...p.critical);
+  }
+  out.scrap = canonicalMats(out.scrap);
+  out.ok = true;
+  return out;
+}
 export interface DemolishPreview {
   ok: boolean;
   reason: string | null;
@@ -1950,7 +1985,7 @@ function progressOrders(state: GameState, st: PoliticalState, col: Colony, f: Co
       }
     } else if (o.kind === 'excavate') sec.excavatedSlots += 1;
     else if (o.kind === 'demolish' && o.building && (map[o.building] ?? 0) > 0) {
-      if (o.layer === 'surface') removeSite(sec, o.building);
+      if (o.layer === 'surface') removeSite(sec, o.building, o.site);
       const v = map[o.building]! - 1;
       if (v === 0) delete map[o.building];
       else map[o.building] = v;

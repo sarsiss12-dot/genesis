@@ -9,6 +9,7 @@ import { slotCount } from '../sim/sites';
 import { frameSightFn } from '../sim/sight';
 import { BUILDING_TYPES, type ArchStyle, type Body, type BuildingSite, type BuildingType, type Colony, type GameState, type Id, type SiteArt, type Unit, type WorkOrder } from '../sim/types';
 import { drawProgress, orderProgress, unitProgress, type ProgressMemo } from './progress';
+import { bodyActivity, type ActivityItem } from './activity';
 import { drawArchBuildingCached, drawArchBuilding, drawOutage, drawWorkOrder, formSize, type ArtOpts } from './architectureArt';
 import { drawComplexLink, type ArtBase } from './baseArt';
 import { gridTopology } from '../sim/economy';
@@ -62,6 +63,8 @@ export interface Flash {
 
 export interface RenderOptions {
   alpha: number;
+  /** F6.3-04: tile activity labels ("Faaliyet" layer). */
+  activity?: boolean;
   /** F6.3-03: near-zoom progress bars (default on). */
   progress?: boolean;
   now: number;
@@ -87,7 +90,7 @@ export interface RenderOptions {
   /** F4.1-04 map overlays (zones, grid, survey) of one body, derived by the game. */
   overlay?: OverlayData | null;
   /** F5.1-02: ghost of a building being placed (green: valid, red: refused). */
-  ghost?: { bodyId: Id; sector: number; slot: number; type: BuildingType; ok: boolean } | null;
+  ghost?: { bodyId: Id; sector: number; slot: number; type: BuildingType; ok: boolean; members?: readonly BuildingType[]; reason?: string | null } | null;
   /** HUD.1-04: screen rectangles covered by HUD elements (CSS px); world labels are not drawn under them. */
   hudRects?: readonly HudRect[];
 }
@@ -135,6 +138,10 @@ export interface RenderStats {
   weather?: number;
   /** Degraded-soil sectors tinted (F3.0-06). */
   degraded?: number;
+  /** F6.3-04: activity labels drawn. */
+  activityLabels?: number;
+  /** F6.3-04: activity labels hidden this frame, by reason (screen edge, overlap, HUD). */
+  activityHidden?: Record<string, number>;
   /** F6.3-03: progress bars drawn (own work orders and units at near zoom). */
   progressBars?: number;
   /** F4.0-08 close-zoom architecture: forms drawn, work-order scaffolds, damaged forms. */
@@ -446,6 +453,94 @@ function unitBar(ctx: CanvasRenderingContext2D, state: GameState, u: Unit, x: nu
   drawProgress(ctx, x, y - Math.max(14, Math.min(34, sr / 50)), 26, p);
   stats.progressBars = (stats.progressBars ?? 0) + 1;
 }
+/**
+ * F6.3-04 activity labels: a thin leader along the tile's outward direction and a short
+ * horizontal (never rotated) label on the space side. Priority selected > own > other; a label
+ * that would overlap another or the HUD is skipped (its leader too). Far zoom: only the selected tile.
+ */
+export const ACTIVITY_NEAR_ARC_PX = 22;
+export const ACTIVITY_LABEL_MAX_PX = 230;
+function fitText(ctx: CanvasRenderingContext2D, t: string, max: number): string {
+  if (ctx.measureText(t).width <= max) return t;
+  let k = t.length;
+  while (k > 1 && ctx.measureText(`${t.slice(0, k)}…`).width > max) k--;
+  return `${t.slice(0, k)}…`;
+}
+function drawActivity(ctx: CanvasRenderingContext2D, items: readonly ActivityItem[], b: Body, x: number, y: number, r: number, rotation: number, ground: (i: number) => number, selected: number | null, stats: RenderStats, rects: readonly HudRect[]) {
+  const n = b.sectors.length;
+  const arc = (TAU * r) / n;
+  const near = arc >= ACTIVITY_NEAR_ARC_PX;
+  const list = items.filter((it) => near || it.sector === selected).sort((p, q) => Number(q.sector === selected) - Number(p.sector === selected) || Number(q.own) - Number(p.own) || p.sector - q.sector);
+  const placed: { x0: number; y0: number; x1: number; y1: number }[] = [];
+  const W = ctx.canvas.clientWidth || ctx.canvas.width;
+  const H = ctx.canvas.clientHeight || ctx.canvas.height;
+  ctx.save();
+  ctx.font = '10px system-ui';
+  ctx.textBaseline = 'middle';
+  for (const it of list.slice(0, 40)) {
+    const a = ((it.sector + 0.5) / n + rotation) * TAU;
+    const g0 = r * ground(it.sector);
+    // Short: as many figures as fit the label width (the card lists them all); never past the box.
+    let line2 = '';
+    for (const part of it.parts.slice(0, it.sector === selected ? 3 : 2)) {
+      const next = line2 ? `${line2} · ${part}` : part;
+      if (ctx.measureText(next).width > ACTIVITY_LABEL_MAX_PX - 12) {
+        if (!line2) line2 = fitText(ctx, part, ACTIVITY_LABEL_MAX_PX - 12);
+        break;
+      }
+      line2 = next;
+    }
+    const title = fitText(ctx, it.title, ACTIVITY_LABEL_MAX_PX - 14);
+    const w = Math.min(ACTIVITY_LABEL_MAX_PX, Math.max(ctx.measureText(title).width + 14, ctx.measureText(line2).width + 12));
+    const h = line2 ? 28 : 16;
+    const right = Math.cos(a) >= 0;
+    // Longest leader first (outer side first, then the other side); it shortens (down to a stub) when the label would leave the screen or touch the HUD.
+    const lift0 = Math.min(60, arc * 0.5);
+    const len0 = Math.max(26, Math.min(70, arc * 0.6)) + (it.sector % 3) * 10;
+    let fit: { ax: number; ay: number; ex: number; ey: number; box: { x0: number; y0: number; x1: number; y1: number } } | null = null;
+    let why: string | null = null;
+    for (const [lift, len, side] of [[lift0, len0, right], [lift0, len0, !right], [lift0 * 0.4, len0 * 0.5, right], [lift0 * 0.4, len0 * 0.5, !right], [4, 14, right], [4, 14, !right]] as const) {
+      const ax = x + Math.cos(a) * (g0 + lift);
+      const ay = y + Math.sin(a) * (g0 + lift);
+      const ex = x + Math.cos(a) * (g0 + lift + len);
+      const ey = y + Math.sin(a) * (g0 + lift + len);
+      const bx = side ? ex + 3 : ex - 3 - w;
+      const box = { x0: bx, y0: ey - h / 2, x1: bx + w, y1: ey + h / 2 };
+      why = box.x0 < 2 || box.y0 < 2 || box.x1 > W - 2 || box.y1 > H - 2 ? 'edge' : placed.some((p) => p.x0 < box.x1 && box.x0 < p.x1 && p.y0 < box.y1 && box.y0 < p.y1) ? 'overlap' : rects.some((q) => q.x0 < box.x1 + 4 && box.x0 - 4 < q.x1 && q.y0 < box.y1 + 4 && box.y0 - 4 < q.y1) ? 'hud' : null;
+      if (!why) {
+        fit = { ax, ay, ex, ey, box };
+        break;
+      }
+    }
+    if (!fit) {
+      const h2 = (stats.activityHidden ??= {});
+      h2[why!] = (h2[why!] ?? 0) + 1;
+      continue;
+    }
+    const { ax, ay, ex, ey, box } = fit;
+    placed.push(box);
+    ctx.strokeStyle = it.own ? 'rgba(201,160,90,0.85)' : 'rgba(200,200,200,0.5)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(ex, ey);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(14,12,10,0.8)';
+    ctx.fillRect(box.x0, box.y0, w, h);
+    ctx.strokeRect(box.x0 + 0.5, box.y0 + 0.5, w - 1, h - 1);
+    ctx.fillStyle = it.state === 'active' ? '#9fd39a' : it.state === 'wait' ? '#e3b866' : '#bdb6a8';
+    ctx.fillRect(box.x0 + 3, box.y0 + 5, 3, 3);
+    ctx.fillStyle = '#efe7d7';
+    ctx.textAlign = 'left';
+    ctx.fillText(title, box.x0 + 9, box.y0 + 8);
+    if (line2) {
+      ctx.fillStyle = '#d9cbb0';
+      ctx.fillText(line2, box.x0 + 5, box.y0 + 21);
+    }
+    stats.activityLabels = (stats.activityLabels ?? 0) + 1;
+  }
+  ctx.restore();
+}
 export function edgeMarker(p: { x: number; y: number }, r: number, width: number, height: number, margin: number): { x: number; y: number; angle: number } | null {
   if (p.x + r >= 0 && p.x - r <= width && p.y + r >= 0 && p.y - r <= height) return null;
   const cx = width / 2;
@@ -708,6 +803,12 @@ function drawBody(
     const outage = r > 300 && myCol && me ? outageSectors(state, b, me.id, myCol) : NO_OUTAGE;
     if (opts.ghost && opts.ghost.bodyId === b.id) drawGhost(ctx, b, x, y, r, vis.rotation, opts.ghost, styleOf(opts.viewer ?? null), stats, baseOf(opts.viewer ?? null));
     drawBuildings(ctx, b, x, y, r, vis.rotation, stats, (i) => b.sectors[i]!.owner === opts.viewer || (knows(b.id, i) && sightLive(b.id, i)), relief ? (i) => surfaceFactor(b, (i + 0.5) / n, isOcean(b, b.sectors[i]!) ? 'solid' : 'top', reliefScale(r)) : () => 1, styleOf, orders, outage, siteGround(b, r), baseOf, opts.progress === false ? null : { tick: state.tick, now: opts.now });
+    // F6.3-04: "Faaliyet" labels on the space side of each tile (own figures, visible foreign names).
+    if (opts.activity) {
+      const vis2 = (i: number) => knows(b.id, i) && sightLive(b.id, i);
+      const sel = opts.selectedSector?.bodyId === b.id ? opts.selectedSector.index : null;
+      drawActivity(ctx, bodyActivity(state, opts.viewer, b.id, vis2), b, x, y, r, vis.rotation, relief ? (i) => surfaceFactor(b, (i + 0.5) / n, isOcean(b, b.sectors[i]!) ? 'solid' : 'top', reliefScale(r)) : () => 1, sel, stats, opts.hudRects ?? hudRects);
+    }
   }
   // Orbit ring for satellites (emphasised in the orbit view).
   if (r > 12) {
@@ -1134,8 +1235,11 @@ function drawBuildings(
       const sec = b.sectors[mk.sector]!;
       ctx.save();
       ctx.translate(x + mk.gx!, y + mk.gy!);
-      ctx.rotate(mk.a + Math.PI / 2 + (mk.tilt ?? 0));
+      // F6.3-04 (KI-0061): on a slope the building stands upright on a stepped plinth down to the real ground.
+      const lean = foundationLean(mk.tilt ?? 0);
+      ctx.rotate(mk.a + Math.PI / 2 + lean);
       ctx.lineWidth = Math.max(0.8, mk.size / 28);
+      drawFoundation(ctx, formSize(mk.type!, mk.size).w, (mk.tilt ?? 0) - lean, isOcean(b, sec));
       const art = { base: mk.art?.base ?? baseOf(sec.owner), sealed: isOcean(b, sec) };
       const style = mk.art?.style ?? styleOf(sec.owner);
       drawArchBuildingCached(ctx, style, mk.type!, mk.size, BUILDING_STYLE[mk.type!].color, sec.damage, (mk.site ?? mk.seed ?? mk.sector * 131) % 9973, art);
@@ -1164,7 +1268,7 @@ function drawBuildings(
       if (gap > p1.size * 1.6 || Math.abs(Math.hypot(p1.gx!, p1.gy!) - Math.hypot(p0.gx!, p0.gy!)) > p1.size * 0.12 || Math.abs((p0.tilt ?? 0) - (p1.tilt ?? 0)) > 0.12) continue;
       ctx.save();
       ctx.translate(x + (p0.gx! + p1.gx!) / 2, y + (p0.gy! + p1.gy!) / 2);
-      ctx.rotate((p0.a + p1.a) / 2 + Math.PI / 2 + ((p0.tilt ?? 0) + (p1.tilt ?? 0)) / 2);
+      ctx.rotate((p0.a + p1.a) / 2 + Math.PI / 2 + (foundationLean(p0.tilt ?? 0) + foundationLean(p1.tilt ?? 0)) / 2);
       ctx.lineWidth = Math.max(0.8, p1.size / 28);
       const h = Math.min(formSize(p0.type!, p0.size).h, formSize(p1.type!, p1.size).h) * 0.72;
       drawComplexLink(ctx, p1.art?.style ?? styleOf(sec.owner), p1.art?.base ?? baseOf(sec.owner), gap * 0.32, h, BUILDING_STYLE[p1.type!].color, isOcean(b, sec), p1.size >= 28);
@@ -1253,12 +1357,56 @@ function drawBuildings(
   ctx.restore();
 }
 
+/**
+ * F6.3-04 (KI-0061): foundations. A building keeps a small lean (up to 0.08 rad) with the ground
+ * and stands upright beyond that; the rest of the slope is taken by a plinth whose lower edge
+ * follows the ground line, so the downhill side never floats. Liquid sectors: piles to the bed.
+ */
+export const FOUNDATION_LEAN_MAX = 0.08;
+export function foundationLean(tilt: number): number {
+  return Math.max(-FOUNDATION_LEAN_MAX, Math.min(FOUNDATION_LEAN_MAX, tilt));
+}
+function drawFoundation(ctx: CanvasRenderingContext2D, w: number, rest: number, sealed: boolean) {
+  const t = Math.tan(rest);
+  const half = w / 2 + 1;
+  const dl = Math.max(0, -t * half) + 1;
+  const dr = Math.max(0, t * half) + 1;
+  if (dl < 1.6 && dr < 1.6 && !sealed) return;
+  ctx.save();
+  ctx.fillStyle = sealed ? 'rgba(70,82,88,0.95)' : 'rgba(78,68,56,0.95)';
+  ctx.beginPath();
+  ctx.moveTo(-half, -0.5);
+  ctx.lineTo(half, -0.5);
+  ctx.lineTo(half, dr);
+  ctx.lineTo(-half, dl);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  if (sealed) {
+    // Bed anchors: short piles below the plinth.
+    ctx.beginPath();
+    for (const fx of [-0.7, 0, 0.7]) {
+      ctx.moveTo(fx * half, Math.max(dl, dr));
+      ctx.lineTo(fx * half, Math.max(dl, dr) + Math.max(2, w * 0.08));
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 /** F5.1-02: translucent ghost of a building at its chosen slot, on the same ground and tilt as placed buildings. */
 function drawGhost(ctx: CanvasRenderingContext2D, b: Body, x: number, y: number, r: number, rotation: number, g: NonNullable<RenderOptions['ghost']>, style: ArchStyle, stats: RenderStats, base: ArtBase = 'carbon') {
   const n = b.sectors.length;
   const sec = b.sectors[g.sector];
   if (!sec) return;
   const slots = slotCount(b, sec);
+  // F6.3-04: a complex ghost draws every member over its footprint (same colour = same verdict).
+  if (g.members && g.members.length > 1) {
+    g.members.forEach((m, k) => {
+      if (g.slot + k < slots) drawGhost(ctx, b, x, y, r, rotation, { ...g, members: [], type: m, slot: g.slot + k }, style, stats, base);
+    });
+    return;
+  }
   const ang = (g.sector + (g.slot + 0.5) / slots) / n;
   const sg = siteGround(b, r);
   const aa = (ang + rotation) * TAU;
@@ -1267,8 +1415,10 @@ function drawGhost(ctx: CanvasRenderingContext2D, b: Body, x: number, y: number,
   const sw = Math.max(12, Math.min(SITE_MAX_PX, arc / Math.max(1, Math.floor(arc / 16))));
   ctx.save();
   ctx.translate(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr);
-  ctx.rotate(aa + Math.PI / 2 + sg.tilt(ang));
+  const lean = foundationLean(sg.tilt(ang));
+  ctx.rotate(aa + Math.PI / 2 + lean);
   ctx.globalAlpha = 0.55;
+  drawFoundation(ctx, formSize(g.type, sw).w, sg.tilt(ang) - lean, isOcean(b, sec));
   drawArchBuilding(ctx, style, g.type, sw, g.ok ? '#7fd88f' : '#e46a5a', 0, 1, { base, sealed: isOcean(b, b.sectors[g.sector]!) });
   ctx.globalAlpha = 1;
   ctx.strokeStyle = g.ok ? 'rgba(127,216,143,0.95)' : 'rgba(228,106,90,0.95)';
@@ -1767,4 +1917,49 @@ function drawWeather(
     }
     ctx.restore();
   }
+}
+
+/**
+ * F6.3-04 (KI-0061): a large preview of a building or a complex in a card, from the same art
+ * renderer as the map (style/base of the site's stored art, else the owner's). DOM canvas
+ * drawn once per card render; the map LOD is not changed.
+ */
+export const CARD_PREVIEW_W = 168;
+export const CARD_PREVIEW_H = 92;
+export function cardPreview(state: GameState, owner: Id | null, types: readonly BuildingType[], opts: { sealed?: boolean; art?: { style?: ArchStyle; base?: ArtBase }; ghost?: boolean | null } = {}): HTMLCanvasElement {
+  const cv = document.createElement('canvas');
+  const dpr = Math.min(2, globalThis.devicePixelRatio || 1);
+  cv.width = CARD_PREVIEW_W * dpr;
+  cv.height = CARD_PREVIEW_H * dpr;
+  cv.style.width = `${CARD_PREVIEW_W}px`;
+  cv.style.height = `${CARD_PREVIEW_H}px`;
+  cv.className = 'card-preview';
+  cv.dataset.role = 'card-preview';
+  const ctx = cv.getContext('2d');
+  if (!ctx) return cv;
+  ctx.scale(dpr, dpr);
+  const st = owner === null ? undefined : state.states.find((q) => q.id === owner);
+  const sp = st ? state.species[st.speciesIndex] : undefined;
+  const style = opts.art?.style ?? sp?.style ?? 'lattice';
+  const base = opts.art?.base ?? sp?.design.biochem ?? 'carbon';
+  ctx.fillStyle = opts.sealed ? '#13232b' : '#1a1612';
+  ctx.fillRect(0, 0, CARD_PREVIEW_W, CARD_PREVIEW_H);
+  const ground = CARD_PREVIEW_H - 14;
+  ctx.fillStyle = opts.sealed ? '#2c3e44' : '#3a3026';
+  ctx.fillRect(0, ground, CARD_PREVIEW_W, CARD_PREVIEW_H - ground);
+  const k = Math.max(1, types.length);
+  const slotW = Math.min(64, (CARD_PREVIEW_W - 16) / k);
+  const hMax = Math.max(...types.map((t) => formSize(t, slotW).h * 1.5), 1);
+  const scale = Math.min(1, (ground - 6) / hMax);
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(0,0,0,0.65)';
+  types.forEach((t, i) => {
+    ctx.save();
+    ctx.translate(8 + slotW * (i + 0.5), ground);
+    ctx.scale(scale, scale);
+    if (opts.ghost != null) ctx.globalAlpha = 0.7;
+    drawArchBuilding(ctx, style, t, slotW, opts.ghost == null ? BUILDING_STYLE[t].color : opts.ghost ? '#7fd88f' : '#e46a5a', 0, 17 + i * 31, { base, sealed: !!opts.sealed });
+    ctx.restore();
+  });
+  return cv;
 }

@@ -380,6 +380,8 @@ export interface WorkOrder {
   foot?: [number, number];
   /** F6.3-01: automatic grid link order queued for this consumer order or complex group id. */
   gridFor?: Id;
+  /** F6.3-04: the placed site a demolition removes (whole-complex demolition); absent: the newest of its type. */
+  site?: Id;
 }
 
 export const ZONE_KINDS = ['housing', 'farm', 'mining', 'industry', 'energy', 'protect', 'mixed'] as const;

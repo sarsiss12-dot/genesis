@@ -10,11 +10,12 @@ import { isOcean } from '../sim/coords';
 import { BUILDING_FUNCTION, LAYER_LABEL, unitStateText } from './labels';
 import { SPEEDS, TICK_SECONDS } from '../sim/constants';
 import { colonyOf } from '../sim/life';
-import { gridAccess } from '../sim/economy';
+import { complexDemolishPreview, gridAccess } from '../sim/economy';
+import { bodyActivity } from './activity';
 import { SCOUT_TEAM_DEFAULT, SCOUT_TRAIN_H, teamCheck, teamCost } from '../sim/teams';
 import { BUILDING_TYPES, type Id } from '../sim/types';
 import { blockedText } from '../sim/speciesRules';
-import { BUILDING_STYLE, knowsFn } from './render';
+import { BUILDING_STYLE, cardPreview, knowsFn } from './render';
 import { frameSightFn } from '../sim/sight';
 import type { Game } from './game';
 import { summary, type ResKind, type ResSummary, type Scope } from './hudData';
@@ -83,6 +84,8 @@ export class Hud {
   /** Overlay data, derived once per sim hour (or when toggled / the focus body changes). */
   overlay: OverlayData | null = null;
   private overlayKey = '';
+  /** F6.3-04: armed whole-complex demolition (body:sector:complex) awaiting the second tap. */
+  private demoArm: string | null = null;
   /** Module panel shown in the generic side panel (units, map, locked info). */
   module: ModuleId | null = null;
   private drop: { kind: DropKind; anchor: HTMLElement } | null = null;
@@ -701,6 +704,29 @@ export class Hud {
   }
 
   // ------------------------------------------------------------ selection card
+  private complexDemolishButton(c: HTMLElement, bodyId: Id, sector: number, cxId: Id): void {
+    const g = this.game;
+    const s = g.state;
+    const dp = complexDemolishPreview(s, g.player, bodyId, sector, cxId);
+    const armed = this.demoArm === `${bodyId}:${sector}:${cxId}`;
+    const scrap = Object.entries(dp.scrap).map(([m, v]) => `${v} ${m}`).join(', ') || 'hurda yok';
+    const tip = dp.ok ? `${dp.label}: ${dp.members.length} bina yıkılır · iade ${scrap}${dp.critical.length ? ` · UYARI: ${dp.critical.join('; ')}` : ''}` : `Yıkılamaz: ${dp.reason}`;
+    const d = this.btn(armed ? 'Onayla: kompleks yıkılsın' : 'Kompleksi yık', tip, () => {
+      if (!armed) {
+        this.demoArm = `${bodyId}:${sector}:${cxId}`;
+        this.cardKey = '';
+        this.renderCard();
+        return;
+      }
+      this.demoArm = null;
+      g.submit({ issuer: g.player, cmd: { type: 'demolishComplex', bodyId, sector, complex: cxId, confirm: true } });
+    }, c);
+    d.disabled = !dp.ok;
+    d.dataset.role = armed ? 'card-complex-demolish-confirm' : 'card-complex-demolish';
+    const info = c.appendChild(el('p', dp.critical.length && armed ? 'warn' : 'hint', armed ? tip : `${dp.label} · ${dp.members.length} üye`));
+    info.dataset.role = armed ? 'card-complex-demolish-info' : 'card-complex';
+  }
+
   private renderCard(): void {
     const g = this.game;
     const s = g.state;
@@ -710,7 +736,7 @@ export class Hud {
     const panel = ['economy-panel', 'life-panel', 'module-panel'].map((id) => document.getElementById(id)).find((e) => !!e && !e.classList.contains('hidden') && !e.hidden);
     const crowded = !!panel && panel.getBoundingClientRect().right + CARD_ROOM > innerWidth;
     const show = !!p && !detailsOpen && !crowded && p.kind !== 'body';
-    const key = show ? `${JSON.stringify(p)}:${Math.floor(s.tick / 60)}:${g.selectedUnit}` : '';
+    const key = show ? `${JSON.stringify(p)}:${Math.floor(s.tick / 60)}:${g.selectedUnit}:${this.demoArm}` : '';
     if (key === this.cardKey) return;
     this.cardKey = key;
     this.cardEl.classList.toggle('hidden', !show);
@@ -771,6 +797,14 @@ export class Hud {
       head.prepend(el('strong', undefined, p.building ? BUILDING_STYLE[p.building].label : 'Yapı grubu'));
       line(types.map((t) => `${BUILDING_STYLE[t].label} ×${sec.buildings[t] ?? 0}: ${BUILDING_FUNCTION[t]}`).slice(0, 3).join(' · '));
       const ownerSt = s.states.find((x) => x.id === sec.owner);
+      // F6.3-04 (KI-0061): the selected building (or its whole complex) large, from the map's art renderer.
+      if (p.building) {
+        const site = p.site !== undefined ? sec.sites?.find((x) => x.id === p.site) : sec.sites?.find((x) => x.type === p.building);
+        const cx = site?.complex !== undefined ? (sec.sites ?? []).filter((x) => x.complex === site.complex).sort((a2, b2) => a2.slot - b2.slot).map((x) => x.type) : [p.building];
+        c.appendChild(cardPreview(s, sec.owner, cx, { sealed: isOcean(body, sec), ...(site?.art ? { art: site.art } : {}) }));
+        // F6.3-04: the whole complex of this building: one two-step demolition (one order group; members can still go one by one).
+        if (sec.owner === g.player && site?.complex !== undefined) this.complexDemolishButton(c, body.id, sec.index, site.complex);
+      }
       line(`${body.name} · s${sec.index} · ${isOcean(body, sec) ? 'sıvı tabanı' : 'kara'} · ${sec.owner === g.player ? 'sizin' : (ownerSt?.name ?? 'sahipsiz')}`, sec.owner !== g.player ? 'warn' : undefined);
       if (sec.owner === g.player) {
         const b = this.btn('İnşa / yıkım', 'Bu sektörde inşa veya yıkım', () => {
@@ -795,6 +829,11 @@ export class Hud {
         if (col && this.overlay?.bodyId === body.id && this.overlay.grid.has(sec.index)) {
           const m = this.overlay.grid.get(sec.index)!;
           line(`Enerji: ${({ node: 'şebeke düğümü', ok: 'bağlı', short: 'güç açığı', off: 'şebekesiz' } as const)[m]}`, m === 'short' || m === 'off' ? 'warn' : undefined);
+        }
+        // F6.3-04: the tile's full activity list (same data as the "Faaliyet" labels).
+        for (const it of bodyActivity(s, g.player, body.id, () => false).filter((x) => x.sector === sec.index)) {
+          line(`Faaliyet: ${it.title} — ${it.state === 'active' ? 'çalışıyor' : it.state === 'wait' ? 'bekliyor' : 'boşta'}`).dataset.role = 'card-activity';
+          for (const part of it.parts) line(`· ${part}`, 'hint');
         }
         // F6.3-01: separated grid access, also for an empty sector (no consumer yet).
         if (col) {

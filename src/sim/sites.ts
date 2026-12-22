@@ -19,7 +19,7 @@
 import { hash32 } from './biosphere';
 import { sectorCapacity } from './economy';
 import { terrainSlope } from './terrainQuery';
-import type { Body, BuildingSite, BuildingType, ComplexKind, GameState, Sector, SiteArt } from './types';
+import type { Body, BuildingSite, BuildingType, ComplexKind, GameState, Id, Sector, SiteArt } from './types';
 
 export const COMPLEX_KINDS: Record<ComplexKind, { label: string; members: readonly BuildingType[] }> = {
   agri: { label: 'Tarım yerleşkesi', members: ['farm', 'ranch', 'pump', 'tank', 'storage'] },
@@ -196,10 +196,10 @@ function freeSlotAny(body: Body, sec: Sector, prefer?: number): number | null {
 }
 
 /** Remove the most recent site of a type; complexes that drop below two members dissolve. */
-export function removeSite(sec: Sector, type: BuildingType): void {
+export function removeSite(sec: Sector, type: BuildingType, siteId?: Id): void {
   const list = sec.sites ?? [];
-  let idx = -1;
-  for (let i = 0; i < list.length; i++) if (list[i]!.type === type && (idx < 0 || list[i]!.id > list[idx]!.id)) idx = i;
+  let idx = siteId === undefined ? -1 : list.findIndex((x) => x.id === siteId && x.type === type);
+  if (idx < 0) for (let i = 0; i < list.length; i++) if (list[i]!.type === type && (idx < 0 || list[i]!.id > list[idx]!.id)) idx = i;
   if (idx < 0) return;
   const [gone] = list.splice(idx, 1);
   if (gone!.complex !== undefined) {

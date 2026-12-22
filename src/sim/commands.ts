@@ -7,7 +7,7 @@ import { autoSurveyHere } from './units';
 import { blockedReason, blockedText, buildCost, canBuildIn, designOf, excavateCost } from './speciesRules';
 import { CLASSIC_BUILDINGS, EXCAVATE_MAX_DAMAGE, maxUndergroundSlots, UNDERGROUND_BUILDINGS } from './constants';
 import { applyResearch, FOCI, RESEARCH_OPS, researchBlock, type ResearchOp } from './research';
-import { buildPreview, complexPreview, surveyTicks, cancelOrder, canonicalMats, demolishPreview, excavatePreview, lockedReason, placeOrder, queueGridPlan, rangeSectors, MAX_TEMPLATES, templatePreview, zoneName, zoneOverlaps, BUILD_WORK, DEMOLISH_WORK_PERMILLE } from './economy';
+import { buildPreview, complexDemolishPreview, complexPreview, surveyTicks, cancelOrder, canonicalMats, demolishPreview, excavatePreview, lockedReason, placeOrder, queueGridPlan, rangeSectors, MAX_TEMPLATES, templatePreview, zoneName, zoneOverlaps, BUILD_WORK, DEMOLISH_WORK_PERMILLE } from './economy';
 import { COMPLEX_TEMPLATE_IDS, type ComplexTemplate } from './sites';
 import { isOcean, sectorOf } from './coords';
 import { wrapTurns } from './dmath';
@@ -53,6 +53,7 @@ export type Command =
   | { type: 'setController'; stateId: Id; controller: Controller }
   /** F4.0-07: bulk demolition orders over a sector range (0/360 wrap); critical losses need confirm. */
   | { type: 'demolish'; bodyId: Id; from: number; to: number; layer: 'surface' | 'underground'; building: BuildingType | null; count: number; confirm: boolean }
+  | { type: 'demolishComplex'; bodyId: Id; sector: number; complex: Id; confirm: boolean }
   /** F4.0-06: work order control. */
   | { type: 'order'; bodyId: Id; orderId: Id; op: 'pause' | 'resume' | 'cancel' | 'top' }
   /** F4.0-03: a scout samples and analyses the deposits of its sector (takes SURVEY_TICKS). */
@@ -185,6 +186,9 @@ export function validateShape(env: unknown): Validation {
     case 'setController':
       if (!isSafeInt(c.stateId)) return fail('setController.stateId must be an integer');
       if (c.controller !== 'human' && c.controller !== 'ai') return fail("setController.controller must be 'human' or 'ai'");
+      return ok;
+    case 'demolishComplex':
+      if (!isSafeInt(c.bodyId) || !isSafeInt(c.sector) || !isSafeInt(c.complex) || typeof c.confirm !== 'boolean') return fail('demolishComplex needs bodyId, sector, complex and confirm');
       return ok;
     case 'demolish':
       if (!isSafeInt(c.bodyId) || !isSafeInt(c.from) || !isSafeInt(c.to) || (c.from as number) < 0 || (c.to as number) < 0) return fail('demolish.bodyId/from/to must be non-negative integers');
@@ -433,6 +437,13 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       if (!stateExists(state, cmd.stateId)) return fail(`state ${cmd.stateId} does not exist`);
       return ok;
     }
+    case 'demolishComplex': {
+      if (issuer === 'host') return fail('demolishComplex must be issued by a state');
+      const p = complexDemolishPreview(state, issuer, cmd.bodyId, cmd.sector, cmd.complex);
+      if (!p.ok) return fail(p.reason!);
+      if (p.critical.length && !cmd.confirm) return fail(`kritik bina: ${p.critical.join('; ')} (onay gerekir)`);
+      return ok;
+    }
     case 'demolish': {
       if (issuer === 'host') return fail('demolish must be issued by a state');
       const body = findBody(state, cmd.bodyId);
@@ -665,6 +676,15 @@ export function applyCommand(state: GameState, env: Envelope): void {
     case 'setController':
       state.states.find((s) => s.id === cmd.stateId)!.controller = cmd.controller;
       return;
+    case 'demolishComplex': {
+      // F6.3-04: one demolition per member site, as one order group (cancel one = cancel all).
+      const st = state.states.find((s) => s.id === issuer)!;
+      const col = colonyOf(st, cmd.bodyId)!;
+      const p = complexDemolishPreview(state, st.id, cmd.bodyId, cmd.sector, cmd.complex);
+      const group = state.nextId++;
+      for (const m of p.members) placeOrder(state, col, { kind: 'demolish', sector: cmd.sector, layer: 'surface', building: m.building, work: Math.max(1, Math.floor((BUILD_WORK[m.building] * DEMOLISH_WORK_PERMILLE) / 1000)), cost: {}, zone: null, site: m.site, group });
+      return;
+    }
     case 'demolish': {
       const st = state.states.find((s) => s.id === issuer)!;
       const col = colonyOf(st, cmd.bodyId)!;

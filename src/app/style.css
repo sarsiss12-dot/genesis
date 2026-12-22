@@ -1670,3 +1670,16 @@ select option {
 .life-panel .lp-job-work button { grid-row: 1 / span 2; min-width: 34px; padding: 2px; }
 .life-panel .lp-job-work .lp-bar { height: 13px; }
 .life-panel .lp-job-work .lp-bar::after { content: attr(data-pct); position: absolute; inset: 0; font-size: 10px; line-height: 13px; text-align: center; color: #f3e6c8; text-shadow: 0 0 2px #000; }
+
+/* F6.3-04 (KI-0061): large building/complex preview in cards (same art renderer as the map). */
+canvas.card-preview {
+  display: block;
+  margin: 4px 0;
+  border: 1px solid rgba(201, 160, 90, 0.35);
+  border-radius: 3px;
+  max-width: 100%;
+}
+/* F6.3-04: while a complex is being placed the panel narrows to a side column (the map ghost stays visible). */
+.economy-panel.placing {
+  width: min(300px, calc(46vw / var(--hud-z)));
+}

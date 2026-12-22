@@ -9,6 +9,7 @@ import { runHudUi } from './hudui.e2e.mjs';
 import { runVehicles } from './vehicles.e2e.mjs';
 import { runAndroid } from './android.e2e.mjs';
 import { runAirSub } from './airsub.e2e.mjs';
+import { runF63 } from './f63.e2e.mjs';
 
 const results = [];
 function check(name, ok, detail = '') {
@@ -209,6 +210,7 @@ export async function runUi(baseUrl, outDir) {
     await runVehicles(browser, baseUrl, outDir, check);
     await runAirSub(browser, baseUrl, outDir, check);
     await runAndroid(browser, baseUrl, outDir, check);
+    await runF63(browser, baseUrl, outDir, check);
   } finally {
     await browser.close();
   }

@@ -63,6 +63,8 @@ export interface ViewSettings {
   focusY: number;
   /** F5.0-03: optional cheap vignette over the view (CSS, no canvas cost); off by default. */
   vignette: boolean;
+  /** F6.3-04: "Faaliyet" tile activity labels (device preference, off by default). */
+  activity: boolean;
 }
 export const FOCUS_YS = [50, 68] as const;
 export const HUD_ALPHAS = [700, 850, 1000] as const;
@@ -77,7 +79,7 @@ export const AUTO_QUALITY_FRAMES = 120;
 export const SETTINGS_KEY = 'genesis.view';
 
 export function loadSettings(): ViewSettings {
-  const d: ViewSettings = { dprCap: 2, quality: 'high', sectorGrid: false, autoQuality: true, devOverlay: false, hudAlpha: 1000, hudScale: 100, focusY: 68, vignette: false };
+  const d: ViewSettings = { dprCap: 2, quality: 'high', sectorGrid: false, autoQuality: true, devOverlay: false, hudAlpha: 1000, hudScale: 100, focusY: 68, vignette: false, activity: false };
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) return d;
@@ -93,6 +95,7 @@ export function loadSettings(): ViewSettings {
       hudScale: v.hudScale === undefined ? d.hudScale : normalizeHudScale(v.hudScale),
       focusY: (FOCUS_YS as readonly unknown[]).includes(v.focusY) ? v.focusY! : d.focusY,
       vignette: v.vignette === true,
+      activity: v.activity === true,
     };
   } catch {
     return d;
@@ -446,6 +449,7 @@ export class Game {
       art: this.art,
       pxScale: this.size.sx,
       sectorGrid: this.settings.sectorGrid,
+      activity: this.settings.activity,
       viewLayer: this.viewLayer,
       cutaway: this.cutaway,
       viewer: this.player,
@@ -1095,6 +1099,16 @@ export class Game {
     ] as const)
       mk(label, aria, () => this.setViewLayer(layer)).dataset.layer = layer;
     mk('✂ Kesit', 'Kesit görünümü', () => this.setCutaway(!this.cutaway)).dataset.role = 'cutaway';
+    // F6.3-04: tile activity labels on/off (saved with the view settings).
+    const act = mk('Faaliyet', 'Faaliyet etiketleri (karo üretim/tüketim)', () => {
+      this.settings.activity = !this.settings.activity;
+      this.saveSettings();
+      act.classList.toggle('active', this.settings.activity);
+      act.setAttribute('aria-pressed', String(this.settings.activity));
+    });
+    act.dataset.role = 'activity';
+    act.classList.toggle('active', this.settings.activity);
+    act.setAttribute('aria-pressed', String(this.settings.activity));
     this.layersEl = el;
     this.syncLayers();
     return el;
