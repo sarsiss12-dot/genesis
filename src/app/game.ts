@@ -225,6 +225,7 @@ export class Game {
     c.toggle('hud-tiny', window.innerHeight / z < HUD_TINY_PX);
     c.toggle('hud-n900', window.innerWidth / z <= 900);
     c.toggle('hud-n700', window.innerWidth / z <= 700);
+    c.toggle('hud-n560', window.innerWidth / z <= 560);
   }
 
   constructor(

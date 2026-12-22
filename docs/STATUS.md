@@ -1,7 +1,17 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-22
-Son paket: **F6.3-CLOSE — teslim edildi (4 TAMAMLANDI / 4 KISMEN)** ([F6.3-CLOSE](prompts/F6.3-CLOSE.md); rapor [reports/F6.3-CLOSE](reports/F6.3-CLOSE.md)). Test edilen kod `69c45ae`; verify 491/491, UI e2e 344/0. Öne çıkanlar: near2400 çizim −%26, stress10k −%21 (vehicles200 değişmedi, KI-0064); M1'de 19/19 araç hareket, M7 bor 50k biyo deniz araçları 0 → 13.758 km; sualtı kompleks şablonu + sınırlı maden/rafineri otomasyonu; gerçek dokunuşlu karo görevi e2e, çekmece grup komutları, graf iki parmak pan; harita rol piktogramları; görev ortası UI kayıt/yükleme. Gerçek Android KOŞULMADI (K1/KI-0063 bekliyor); main merge/deploy yok; F7 başlatılmadı.
+Son paket: **KOMPLEKS-1 — teslim edildi (4 TAMAMLANDI / 1 KISMEN)** ([KOMPLEKS-1](prompts/KOMPLEKS-1.md); rapor [reports/KOMPLEKS-1](reports/KOMPLEKS-1.md)). Test edilen kod `a24fb1a`; verify 547/547, UI e2e 400/0. Karoda 3 makro yuva; 1/2/3 yuvalık 5/10/15 modüllü kompleksler tek yapı defteri; gerçek maliyet, iş, kadro ve enerji; karo panelinden kurma, modül, büyütme, iptal, yıkım; geniş yatay ırka özgü siluetler; kayıt v12; yetkisiz damar üretimi kapatıldı. Gerçek Android KOŞULMADI; main merge/deploy yok; KOMPLEKS-2, BİLİM-1 ve F7 başlatılmadı.
+
+| KOMPLEKS-1 | Durum | Commit |
+|---|---|---|
+| B0 denetim, damar P0 | TAMAMLANDI | `79ebc54` |
+| B1 yuva, kompleks, modül | TAMAMLANDI | `5d73057` |
+| B2 göç, başlangıç, otomasyon | TAMAMLANDI | `5d73057`, `bb5eaf6` |
+| B3 karo paneli, görseller | TAMAMLANDI | `45ba0d2`, `bb5eaf6` |
+| B4 doğrulama, rapor | KISMEN (gerçek Android yok) | `942395e`, `a24fb1a`, rapor commit'i |
+
+Önceki paket: **F6.3-CLOSE — teslim edildi (4 TAMAMLANDI / 4 KISMEN)** ([F6.3-CLOSE](prompts/F6.3-CLOSE.md); rapor [reports/F6.3-CLOSE](reports/F6.3-CLOSE.md)). Test edilen kod `69c45ae`; verify 491/491, UI e2e 344/0. Öne çıkanlar: near2400 çizim −%26, stress10k −%21 (vehicles200 değişmedi, KI-0064); M1'de 19/19 araç hareket, M7 bor 50k biyo deniz araçları 0 → 13.758 km; sualtı kompleks şablonu + sınırlı maden/rafineri otomasyonu; gerçek dokunuşlu karo görevi e2e, çekmece grup komutları, graf iki parmak pan; harita rol piktogramları; görev ortası UI kayıt/yükleme. Gerçek Android KOŞULMADI (K1/KI-0063 bekliyor); main merge/deploy yok; F7 başlatılmadı.
 
 Önceki paket: **F6.3 (CONTINUE) — teslim edildi (3 TAMAMLANDI / 6 KISMEN)** ([F6.3-CONTINUE](prompts/F6.3-CONTINUE.md); rapor [reports/F6.3](reports/F6.3.md)). Test edilen kod `3cd959d`; verify 430/430. Gerçek Android KOŞULMADI; main merge/deploy yok; F7 başlatılmadı.
 

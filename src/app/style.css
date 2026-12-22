@@ -1155,6 +1155,22 @@ button.danger {
 :root.hud-n700 .topbar .scope {
   min-width: 44px;
 }
+/* KOMPLEKS-1: a 640 px phone at 120 %: icon above value, so the numbers stay inside their buttons. */
+:root.hud-n560 .topbar .res {
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0;
+  padding: 0 2px;
+  line-height: 1.1;
+}
+:root.hud-n560 .topbar .res .val {
+  font-size: 0.75em;
+}
+:root.hud-n560 .topbar .res .ic {
+  width: 18px;
+  height: 18px;
+}
 /* --- dropdown under a top-bar button ----------------------------------- */
 .hud-drop {
   position: fixed;
@@ -1314,7 +1330,8 @@ button.danger {
   gap: 2px;
   font-size: calc(12px * var(--hud-scale));
   /* F6.3-05: never under the top HUD bar; long cards scroll inside. */
-  max-height: calc(100dvh - 52px - 56px * var(--hud-z) - 10px - env(safe-area-inset-bottom, 0px) - env(safe-area-inset-top, 0px));
+  /* KOMPLEKS-1: lengths in here are zoomed, so the viewport is divided by the scale (at 120 % the card covered the bar). */
+  max-height: calc((100dvh - env(safe-area-inset-bottom, 0px) - env(safe-area-inset-top, 0px)) / var(--hud-z) - 52px - var(--h-top) - 6px);
   overflow-y: auto;
 }
 .card p {

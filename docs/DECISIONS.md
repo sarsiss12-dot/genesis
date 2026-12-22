@@ -589,3 +589,12 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Karar 2:** Aynı sahip ve aynı rol komşuları gerçek adetle tek disk olur; farklı rol ve sahip birleşmez. Yerleşim HUD dikdörtgenlerinden, faaliyet etiketlerinden ve diğer disklerden kaçar (seçili > kendi > büyük grup), sığmayan gizlenir; seçili disk etiketleri örtebilir, HUD'u asla.
 - **Karar 3:** Yakın zoomda gerçek modeller/siluetler çizilir. "Simgeler" görünüm ayarıdır (varsayılan açık); sim durumuna girmez.
 
+## DEC-0060 · 2026-12-22 · KABUL — Makro yuva, kompleks ve iç modül tek yapı defteridir (KOMPLEKS-1)
+- **Karar 1 (otorite):** Tür dünyalarında yüzey yapısının tek gerçek kaydı `Sector.macro` (kompleks → modül → eşdeğer birim). `Sector.buildings` direkler dışında bunun izdüşümüdür; yaşam, şebeke, tarif, depo ve araç kuralları aynı sayıları okumayı sürdürür. Klasik dünyalar kompleks almaz. Yeraltı binaları kazılmış kendi yuvalarında kalır.
+- **Karar 2 (alan):** Karoda 3 makro yuva; yay (≥30/20/5 km → 3/2/1), komşuya sarp yamaç (>2.500 m) ve eğim (örneklerin ≥%62,5'i `MAX_BUILD_SLOPE` altında) yuvayı nedeniyle kilitler. Kompleks 1/2/3 **bitişik** yuva, 5/10/15 modül. Karo sınırı aşılmaz.
+- **Karar 3 (katalog):** Modülün maliyeti, işi, kadrosu, gücü ve çıktısı eşdeğer birimle doğru orantılıdır; büyüklük çarpanı yoktur. Standart/büyük: konut 3/15, tarla ve ahır 2/20, pompa 1/10, tank, güneş ve batarya 1/5; diğerleri 1. Konut 3 taslaktan alındı; tarla taslakta 4 iken 2 seçildi, çünkü 3k koloninin gerçek ihtiyacı 2 tarladır (`bench/k1b0-267b85e.json`). "Büyük" modül taslakta yoktu; 500k başlangıç yüzlerce konut ve tarlayı 15 modüllük sınıra sığdıramadığı için eklendi.
+- **Karar 4 (gövde):** Yuva başına gövde bedeli 80 / 170 / 280 t ve 6.000 / 12.000 / 18.000 kişi-dk; gövde üretmez. 2 yuva B_LOGISTICS, 3 yuva B_MATERIALS ister (mevcut teknolojiler; yeni ağaç yok).
+- **Karar 5 (tek yol):** Oyuncu paneli, eski `build`, hazır planlar, bölge ve YZ aynı `plan* → applyPlan` yolunu kullanır. Yer sırası: uygun kompleksteki boş modül → büyütme → yeni kompleks. Direk karo başına en çok 3.
+- **Karar 6 (kayıt):** v12 / şema 12. 11 → 12 göçü sayıları, stokları, şarjı, kimliği, sanat profilini ve süren emirlerin iş ve malzemesini bire bir korur; sığmayan eski yapı görünür `legacy` kompleks olur ve sınıra inene dek yeni modül almaz.
+- **Karar 7 (damar P0):** Ortak damarda yalnız sahip olunan **ve** analiz edilmiş üye sayılır ve tüketilir; kilitli kaynak çıkarılmaz. Global saatlik kota ve hedef seçimi KOMPLEKS-2'dedir.
+

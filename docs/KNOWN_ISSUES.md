@@ -236,10 +236,12 @@ M1'de hibrit-formamid yeraltı kemotrof 3k koloni 30 günde 55 t rafine ürün y
 - **F6.2-02:** üç kompleks şablonu (yaşam, bilim, maden/sanayi) bitişik 3 yuvayı tek emirle ayırıyor: sınır aşımı, çakışma, bekleyen emir ve eğim reddediliyor; grup iptali bütün iadeyi yapıyor. En yakın depo meşgulse menzildeki sıradaki ulaşılabilir deponun ekibi geliyor. Kalan: kompleksin toplu yıkımı yok (üyeler tek tek yıkılıyor); şablonlar sabit üç örnek; deniz tabanı/sualtı şablonu için ayrı test yok; şablon önizlemesi gezegende hayalet olarak çizilmiyor (kartta yuva aralığı yazıyor).
 - **F6.3-04:** kompleksin tamamı tek komutla yıkılabiliyor (`demolishComplex`: üye başına bir yıkım emri, tek grup, birini iptal etmek hepsini iptal eder, kritik bina onayı, hurda iadesi; f63complex). Kompleks yerleştirme hayaleti haritada (yeşil/kırmızı + neden). Eğimde bina en fazla küçük bir eğimle durur, büyük eğimde kaide; sıvı tabanda kazık. Kalan: çok yuvalı geniş footprint; şablonlar hâlâ sabit üç örnek; 863×360'ta hayalet küçük.
 - **F6.3-CLOSE-03 (`d238248`):** sualtı kompleks şablonları (yaşam: 2 konut + depo; araştırma: 2 biyolab + teknolab; yalnız sıvı sektörde, her üye normal kurallarla) ve maden/rafineri otomasyon sınırları (`industryLimit`: bekleyen sipariş, hedef/en az rezerv, depo tamponu, iş gücü, enerji, bilinen rezerv, girdi, debi, YZ için 24 sa bekleme; her duruşta neden). Çok yuvalı footprint ve yeraltı site'i hâlâ yok.
+- **KOMPLEKS-1 (DEC-0060):** çok yuvalı geniş footprint geldi (3 makro yuva, 1/2/3 yuvalık kompleks); üst üste istifleme kalktı, sığmayan eski yapı görünür `legacy` kompleks. Hayalet gerçek footprint üstünde; hazır planlar düzenlenebilir. Dağınık karadaki başlangıç karoları depo menzili dışında kalmıyor. Kalan: yeraltı site'i yok; ekip hızı sabit.
 
 ## KI-0049 · AÇIK · Düşük — Damar kalanları (F5.1-04)
 Malzeme hedef stoğuna göre otomatik maden yerleşimi yok; meteor tortusunun damara katılması ve YZ'nin damar hedefi seçmesi ayrı testle doğrulanmadı.
 - **F6.1-04:** yeni kod yok; otomatik maden yerleşimi ve YZ damar hedefi açık.
+- **KOMPLEKS-1 P0:** yabancı, sahipsiz ve analizsiz damar üyelerinden çıkarım kapatıldı (`tests/k1vein.test.ts`). Kalan (KOMPLEKS-2): global saatlik damar kotası, maden hedefi seçimi, erişim maskesi.
 
 ## KI-0050 · AÇIK · Orta — Araç taşıma rolü yalnız veri sözleşmesi (F6.0-04)
 Taşıma tasarımı yük kapasitesi (`cargoT`) taşır ve üretilebilir, fakat yükleme/boşaltma ve ekip taşıma emri yok. Filo içi yakıt aktarımı yok (yalnız limandan ikmal).
@@ -300,6 +302,7 @@ Yeni bench ölçümleri (M1, 30 gün): 12 koloninin 9'unda YZ'nin 2 aracı var a
 Sektör başına ~125 slot olduğundan en yakın yakınlaştırmada (2400) bile salon 1280×720'de ~30–40 CSS px, 640×360'ta daha küçük. Çatı/taşıyıcı farkı seçilebiliyor; referanstaki pencere/eklem ayrıntısı yalnız kart ve karşılaştırma paftası ölçeğinde görülüyor. Seçili bina için büyük ayrıntı görünümü yok. Gerçek cihazda okunabilirlik denenmedi. İlgili: F6.3-06, KI-0001.
 - **F6.3-04:** seçili bina/kompleks ve yerleştirilen kompleks için büyük önizleme kartı; bina eğimde kaide üstünde. Haritadaki ölçek değişmedi (maxZoom 2400, SITE_MAX_PX 96 korundu). Gerçek cihaz yok.
 - **F6.3-CLOSE-05 (`e108dc9`):** uzak/orta zoomda birimler rol piktogramlı disklerle okunuyor; bina ölçeği değişmedi.
+- **KOMPLEKS-1:** kompleks, ayrılan yuvanın %76'sı genişlikte tek yatay siluettir (2 ve 3 yuvada aynı oranla geniş). Haritada artık okunuyor; modül doluluğunun görünüşü ve ileri katalog KOMPLEKS-3'te. Gerçek cihaz yok.
 
 ## KI-0062 · KAPALI (F6.3-06) · Düşük — Eski binalarda kayıtlı sanat profili yok (F6.3-06)
 F6.3 öncesi kayıtlardaki binalarda `art` alanı yok; bunlar sahibin güncel profiliyle çizilir. Sektör el değiştirince bu eski binaların görünümü yeni sahibe göre değişir (yeni binalarda değişmez). Göç bilinçli yapılmadı: v11 şeması korunsun diye. İlgili: DEC-0053.
@@ -311,3 +314,10 @@ Kullanıcının cihazında uygulama arka plandan/tam ekrandan dönünce HUD ve h
 
 ## KI-0064 · AÇIK · Düşük — 200 araçlı sahnede çizim kazancı yok (F6.3-CLOSE-01)
 CLOSE-01 hedefi vehicles200 için F6.3'e göre ≥%10 düşüştü. İki ayrı final A/B koşusunun 6 tekrarı birlikte (medyan): çizim 9,96 → 10,02 ms (değişim yok), çizim p95 15,8 → 18,5 ms, FPS 9,0 → 8,2, sim tick 0,317 → 0,350 ms. Simgeler kapalı ayrı build'de 10,31 ms: piktogramlar maliyeti açıklamıyor. Araç gövdesi için statik geometri+materyal önbelleği yapılmadı (prompt madde 01.2); tick artışı CLOSE-02/03 saatlik araç/otomasyon kontrollerinden. Tekrarlar arası oynama büyük (aynı build 9,8–16,4 ms). SwiftShader; gerçek cihaz yok.
+
+## KI-0065 · AÇIK · Düşük — Otomasyon doğal akışta geniş kompleks kurmuyor (KOMPLEKS-1)
+40 günlük doğal koşularda (3k/50k/500k × kara/sucul, `bench/k1-flow-*.json`) otomasyon hiçbir kompleksi 2 veya 3 yuvaya büyütmedi: önce boş modülü dolduruyor ve başlangıç komplekslerinde yer bol. Büyütme yolu birim testinde (planAuto) ve oyuncu panelinde (gerçek dokunuş) doğrulandı; doğal otomasyonda görülmedi.
+
+## KI-0066 · AÇIK · Düşük — Fetih/karo devri hâlâ yok; komplekslerin el değiştirmesi denenmedi (KOMPLEKS-1)
+Simülasyonda karo sahipliği yalnız dünya üretiminde atanıyor. Modülün sanat profili inşa eden türe bağlı saklanıyor, fakat gerçek bir devir olmadığı için yabancı kompleksin yönetimi yalnız yetki reddi testiyle kanıtlı. Kapsamı: KOMPLEKS-2 karakolları ve sonrası.
+

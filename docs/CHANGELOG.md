@@ -2,6 +2,21 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — KOMPLEKS-1 (geliştirme dalında; dağıtılmadı)
+
+### Eklendi
+- **Makro yuva, kompleks ve modüller (DEC-0060):** karoda 3 yuva; Normal/Gelişmiş/Mega (1/2/3 bitişik yuva, 5/10/15 modül); 7 aile; maliyetli ve süreli kurma, modül ekleme/sökme/kapatma, büyütme, iptal ve yıkım.
+- **Karo paneli:** yuva kartları (2/3 yuva tek kart), hayaletle gerçek dokunarak yerleştirme, maliyet/iş/ETA/depo ve ret nedeni, Onayla/Vazgeç. Sol panelde kompleks listesi.
+- **Geniş, ırka özgü kompleks siluetleri:** tek gövde, tek dokunma alanı; deniz tabanında kazıklı temel.
+
+### Değişti
+- Kayıt ve şema 12 (v11'den kayıpsız göç). Başlangıç kiti, bölge otomasyonu, YZ ve eski inşa komutu aynı kompleks kurallarına uyuyor. Direk karo başına en çok 3.
+- "Odakla" artık çizilen zemine ve açık kartın yanındaki boş alana gidiyor.
+
+### Düzeltildi
+- **Yetkisiz maden çıkarımı (P0):** yabancı, sahipsiz veya analizsiz damar karolarından üretim yapılmıyor.
+- Dağınık karada bazı başlangıç karoları hiçbir depodan erişilemiyordu.
+
 ## [Yayınlanmamış] — F6.3-CLOSE (geliştirme dalında; dağıtılmadı)
 
 ### Eklendi

@@ -366,6 +366,13 @@ async function one(page, baseUrl, c, n, check) {
     await wait(page, 300);
     const a = await card(page);
     const z = await page.evaluate(() => document.documentElement.style.getPropertyValue('--hud-z'));
+    // The card stays below the top bar, and every resource value stays inside its own button.
+    const bar = await page.evaluate(() => {
+      const r = (e) => e.getBoundingClientRect();
+      const under = r(document.getElementById('card')).top - r(document.querySelector('.topbar')).bottom;
+      const spill = [...document.querySelectorAll('.topbar .res')].filter((b) => [...b.children].some((c) => r(c).width && (r(c).left < r(b).left - 0.5 || r(c).right > r(b).right + 0.5))).map((b) => b.textContent);
+      return { under: Math.round(under), spill };
+    });
     const box = await page.locator('#card').boundingBox();
     const cam = await page.evaluate(() => window.__genesis.game.camera.zoom);
     // Drag the list inside the card with a finger: the card scrolls, the map does not move.
@@ -385,14 +392,14 @@ async function one(page, baseUrl, c, n, check) {
     await wait(page, 700);
     await page.evaluate(() => window.__genesis.game.setSpeed(0));
     const s2 = await page.evaluate(() => document.getElementById('card').scrollTop);
-    scales[k] = { z, inside: a.inside, h: a.hScroll, confirm: a.confirm, cancel: a.cancel, scrolled: s.top, max: s.max, keep: s2, sameCam: s.cam === cam, open: s.open };
+    scales[k] = { z, ...bar, inside: a.inside, h: a.hScroll, confirm: a.confirm, cancel: a.cancel, scrolled: s.top, max: s.max, keep: s2, sameCam: s.cam === cam, open: s.open };
     if (k !== 100) await shot(`07-hud${k}`);
     await T('tp-cancel').tap();
     await wait(page, 150);
   }
   check(
-    `k1 (${n}): at HUD 70/100/120 % the placer stays on screen without side scroll, Onayla/Vazgeç are reachable, a finger drag scrolls the card (not the map) and 10x play keeps the place`,
-    [70, 100, 120].every((k) => scales[k].z === String(k / 100) && scales[k].inside && scales[k].h <= 1 && scales[k].confirm && scales[k].cancel && (scales[k].max < 4 || scales[k].scrolled > 20) && Math.abs(scales[k].keep - scales[k].scrolled) <= 2 && scales[k].sameCam && scales[k].open),
+    `k1 (${n}): at HUD 70/100/120 % the placer stays on screen below the top bar without side scroll, resource values stay in their buttons, Onayla/Vazgeç are reachable, a finger drag scrolls the card (not the map) and 10x play keeps the place`,
+    [70, 100, 120].every((k) => scales[k].z === String(k / 100) && scales[k].inside && scales[k].under >= 0 && !scales[k].spill.length && scales[k].h <= 1 && scales[k].confirm && scales[k].cancel && (scales[k].max < 4 || scales[k].scrolled > 20) && Math.abs(scales[k].keep - scales[k].scrolled) <= 2 && scales[k].sameCam && scales[k].open),
     JSON.stringify(scales),
   );
   // The general list of every complex opens one in the tile card.

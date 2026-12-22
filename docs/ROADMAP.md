@@ -1040,6 +1040,21 @@ Prompt: [prompts/F6.3-CONTINUE.md](prompts/F6.3-CONTINUE.md) (bağlayıcı; önc
 - Durum: KISMEN
 - verify 430/430, UI e2e (bkz. rapor), M1/M6/M7, gerçek v11 kayıt fikstürü (F6.2 kodundan), A/B 6 senaryo × 3, 12 oyun görüntüsü, rapor. Gerçek Android cihaz KOŞULMADI (K1 kapısı kullanıcıda).
 
+## KOMPLEKS-1 — Kompleks çekirdeği (P0)
+Prompt: [prompts/KOMPLEKS-1.md](prompts/KOMPLEKS-1.md); tasarım [design/COMPLEX_ECONOMY_V1.md](design/COMPLEX_ECONOMY_V1.md); inceleme [reviews/F6.3-CLOSE.md](reviews/F6.3-CLOSE.md). Taban `267b85e`; test edilen kod `a24fb1a`; rapor [reports/KOMPLEKS-1](reports/KOMPLEKS-1.md). Main merge/deploy yok; KOMPLEKS-2, BİLİM-1 ve F7 başlatılmadı. Eski kimlikler korunur.
+### KOMPLEKS-1-B0 — Denetim, taban ölçümü, damar yetkisi P0
+- Durum: TAMAMLANDI · `79ebc54`. Belgeler, başlangıç kiti tabanı, kayıp 344 UI ham çıktısı, yetkisiz damar üretiminin kapatılması.
+### KOMPLEKS-1-B1 — Makro yuva, kompleks, modül, tek emir yolu
+- Durum: TAMAMLANDI · `5d73057`. 3 yuva, 5/10/15 modül, kur/ekle/sök/büyüt/iptal/kapat; DEC-0060.
+### KOMPLEKS-1-B2 — Kayıt göçü, başlangıç kiti, otomasyon
+- Durum: TAMAMLANDI · `5d73057`, `bb5eaf6`. v11 → v12, 3k/50k/500k başlangıç, bölge ve YZ aynı yoldan. Doğal otomasyonda 2–3 yuvaya büyüme görülmedi (KI-0065).
+### KOMPLEKS-1-B3 — Karo paneli ve geniş kompleks siluetleri
+- Durum: TAMAMLANDI · `45ba0d2`, `bb5eaf6`. İleri görsel katalog KOMPLEKS-3'te.
+### KOMPLEKS-1-B4 — Doğrulama, kabul, rapor
+- Durum: KISMEN. verify 547/547, UI e2e 400/0, M1/M7, doğal akış, A/B, görüntüler, rapor. Gerçek Android KOŞULMADI.
+### Sıradaki (başlatılmadı)
+- KOMPLEKS-2 (karakol/komşu genişleme, gerçek maden sahası ve hedefi, global damar kotası) → KOMPLEKS-3 (ileri görsel, yönetim paneli) → BİLİM-1 → K1 kabul → F7. Her biri ayrı talimat bekler.
+
 ## F6.3-CLOSE — Gezegen oynanışının kapanışı (K1 öncesi dar kapanış)
 Prompt: [prompts/F6.3-CLOSE.md](prompts/F6.3-CLOSE.md); inceleme [reviews/F6.3-CONTINUE.md](reviews/F6.3-CONTINUE.md). Taban `3c532ed`. Rapor [reports/F6.3-CLOSE](reports/F6.3-CLOSE.md). Test edilen kod `69c45ae`. Main merge/deploy yok; F7 başlatılmadı. Yukarıdaki F6.3-00..08 kimlikleri ve durumları korunur; aşağıdaki CLOSE kimlikleri onların kalanlarını işler.
 ### F6.3-CLOSE-00 — Bağlam, sınır ve bütçe (F6.3-00)
