@@ -2,7 +2,10 @@ import { DEFAULT_CONFIG } from '../sim/worldgen';
 import type { WorldConfig } from '../sim/types';
 import { Game } from './game';
 import { siteGround } from './render';
-import { layoutSystem, renderTime } from './scale';
+import { layoutSystem, renderTime, unitAnchor } from './scale';
+import { reliefScale, surfaceFactor } from './relief';
+import { complexAtSlot, macroSlots, nearestFoot } from '../sim/macro';
+import { planFound } from '../sim/complexes';
 import { Pregame } from './pregame';
 import { MainMenu } from './menu';
 import { readSlot } from '../persist/storage';
@@ -54,6 +57,30 @@ function startGame(config: WorldConfig, loadQuick = false): void {
         const r = vis.r * siteGround(body, vis.r * game.camera.zoom).at(ang) + up / game.camera.zoom;
         const a = (ang + vis.rotation) * Math.PI * 2;
         return game.camera.worldToScreen({ x: vis.x + Math.cos(a) * r, y: vis.y + Math.sin(a) * r });
+      },
+      /** A unit's drawn anchor on the screen, with the radii (px) of the ground and the visible top under it. */
+      unitScreen: (id: number) => {
+        const u = game.state.units.find((q) => q.id === id)!;
+        const body = game.state.bodies.find((b) => b.id === u.bodyId)!;
+        const vis = layoutSystem(game.state, renderTime(game.state, game.clock.alpha)).get(body.id)!;
+        const z = game.camera.zoom;
+        const w = unitAnchor(game.state, body, vis, u, z);
+        const sc = reliefScale(vis.r * z);
+        return { ...game.camera.worldToScreen(w), r: Math.hypot(w.x - vis.x, w.y - vis.y) * z, solid: vis.r * z * surfaceFactor(body, u.angle, 'solid', sc), top: vis.r * z * surfaceFactor(body, u.angle, 'top', sc) };
+      },
+      /** The own place nearest to the core where `width` slots can be founded (the panel's own rule). */
+      freePlace: (width: number) => {
+        const me = game.player;
+        const body = game.state.bodies.find((b) => b.id === game.state.homeBodyId)!;
+        const core = body.sectors.filter((q) => q.owner === me).sort((a, b) => b.population - a.population || a.index - b.index)[0]!;
+        const at = nearestFoot(body, me, core.index, width, (q) => planFound(game.state, me!, body.id, q.index, null, width, [{ type: 'housing', n: 1 }], 'life').ok);
+        return at && { bodyId: body.id, ...at };
+      },
+      /** Free slots of a tile that can carry a complex. */
+      freeSlots: (bodyId: number, sector: number) => {
+        const body = game.state.bodies.find((b) => b.id === bodyId)!;
+        const sec = body.sectors[sector]!;
+        return macroSlots(body, sec).filter((q, k) => q.usable && !complexAtSlot(sec, k)).length;
       },
       workload: () => ({
         bodies: game.state.bodies.length,

@@ -31,7 +31,7 @@ export const selectFreeTile = (page) =>
     const g = window.__genesis.game;
     const body = g.state.bodies.find((b) => b.id === g.state.homeBodyId);
     const used = (s) => (s.macro ?? []).reduce((a, c) => a + Math.max(1, c.width), 0);
-    const own = body.sectors.filter((s) => s.owner === g.player && s.elevationM >= body.seaLevelM && used(s) < 3);
+    const own = body.sectors.filter((s) => s.owner === g.player && s.elevationM >= body.seaLevelM && window.__genesis.freeSlots(body.id, s.index) > 0);
     // Nearest to a store first, then the emptier one.
     const n = body.sectors.length;
     const depots = body.sectors.filter((s) => s.owner === g.player && s.buildings.storage).map((s) => s.index);

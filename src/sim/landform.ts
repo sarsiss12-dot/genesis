@@ -132,15 +132,14 @@ function detail(body: Body, sector: number, form: Landform, liquid: boolean, a: 
   const n = body.sectors.length;
   const id = body.id;
   if (form === FORM.mountain) {
-    // Ridges: a hashed summit in every quarter of the sector with a deep saddle between.
-    const q = a * n * 4;
-    const i = Math.floor(q);
-    const f = q - i;
-    const top = 0.6 + (hash32(id, i, 31) % 400) / 1000;
-    const tri = 1 - Math.abs(2 * f - 1);
-    const peak = top * tri * (0.75 + 0.25 * tri);
-    // Under liquid the crests stay at the level (never near the surface) and the ground drops between them.
-    return liquid ? -950 * peak + 90 * ring(id, a, n * 11, 32) : 1500 * peak + 190 * ring(id, a, n * 11, 32);
+    // One massif a sector: a hashed summit off the middle, concave flanks, and broken ridges on them.
+    const h = hash32(id, sector, 31);
+    const c = 0.36 + (h % 280) / 1000;
+    const f = Math.max(0, 1 - (x < c ? c - x : x - c) / (x < c ? c : 1 - c));
+    const massif = f * (0.55 + 0.45 * f);
+    // Under liquid the crest stays at the level (never near the surface) and the ground drops to its feet.
+    if (liquid) return -950 * (1 - massif) + 130 * ring(id, a, n * 5, 32) + 55 * ring(id, a, n * 13, 39);
+    return (1150 + ((h >>> 12) % 800)) * massif + 210 * ring(id, a, n * 5, 32) + 85 * ring(id, a, n * 13, 39);
   }
   if (form === FORM.hill) return 185 * ring(id, a, n * 2, 33) + 45 * ring(id, a, n * 5, 34);
   let h = 24 * ring(id, a, n * 2, 35) + 9 * ring(id, a, n * 5, 36);

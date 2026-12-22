@@ -216,7 +216,7 @@ export class TilePanel {
     // TERRAIN-1: ground nothing can be built on names its landform and the nearest place that will do.
     if (!this.place && states.some((q) => !q.usable) && freeFoot(body, sec, 1) === null) {
       const form = landformText(body, sec);
-      el(box, 'p', 'hint', `${form ? `Arazi: ${form}. ` : ''}Bu karoda kurulabilecek boş yuva yok.`, 'tp-ground');
+      el(box, 'p', 'hint', `${form ? `Arazi: ${form}. ` : ''}Kurulabilecek boş yuva yok: ${states.find((q) => !q.usable)!.reason!.replace(/^[^:]*: (?=zemin)/, '')}.`, 'tp-ground');
       this.suggest(box, body, sec.index, 1, 'life');
     }
   }

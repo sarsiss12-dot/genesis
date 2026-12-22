@@ -896,6 +896,8 @@ export class Game {
           if (at && (this.hudUi.tile.placeAt(at.bodyId, at.index, at.frac ?? 0) || this.economyPanel.placeAt(at.bodyId, at.index, at.frac ?? 0))) return;
           // A tap elsewhere ends the placing (nothing was ordered yet).
           this.hudUi.tile.cancelPlacing();
+          // The pane of a unit opened before must not cover the card of this tile (the unit stays selected).
+          this.details.classList.add('hidden');
           this.selection = p;
         } else {
           this.closeDetails();

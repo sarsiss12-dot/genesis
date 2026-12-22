@@ -55,7 +55,7 @@ export function pick(state: GameState, cam: Camera, layout: Map<Id, VisualBody>,
     if (Math.hypot(at.x - sp.x, at.y - sp.y) > sr * 1.6 + 30) continue;
     const n = b.sectors.length;
     // F5.1-02: the same ground as the renderer: the seabed in liquid sectors.
-    const ground = b.surfaceKind === 'rocky' && sr >= PROFILE_MIN_PX ? (i: number) => surfaceFactor(b, (i + 0.5) / n, isOcean(b, b.sectors[i]!) ? 'solid' : 'top', reliefScale(sr)) : () => 1;
+    const ground = b.surfaceKind === 'rocky' && sr >= PROFILE_MIN_PX ? (i: number, f = 0.5) => surfaceFactor(b, (i + f) / n, isOcean(b, b.sectors[i]!) ? 'solid' : 'top', reliefScale(sr)) : () => 1;
     const orders = new Map<number, WorkOrder[]>();
     for (const o of me?.life?.colonies.find((c) => c.bodyId === b.id)?.orders ?? []) if (o.layer === 'surface') orders.set(o.sector, [...(orders.get(o.sector) ?? []), o]);
     const seen = (i: number) => b.sectors[i]!.owner === viewer || (knows(b.id, i) && sight.live(b.id, i));

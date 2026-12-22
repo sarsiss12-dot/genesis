@@ -529,7 +529,7 @@ function fitText(ctx: CanvasRenderingContext2D, t: string, max: number): string 
   while (k > 1 && ctx.measureText(`${t.slice(0, k)}…`).width > max) k--;
   return `${t.slice(0, k)}…`;
 }
-function drawActivity(ctx: CanvasRenderingContext2D, items: readonly ActivityItem[], b: Body, x: number, y: number, r: number, rotation: number, ground: (i: number) => number, selected: number | null, stats: RenderStats, rects: readonly HudRect[]) {
+function drawActivity(ctx: CanvasRenderingContext2D, items: readonly ActivityItem[], b: Body, x: number, y: number, r: number, rotation: number, ground: (i: number, f?: number) => number, selected: number | null, stats: RenderStats, rects: readonly HudRect[]) {
   const n = b.sectors.length;
   const arc = (TAU * r) / n;
   const near = arc >= ACTIVITY_NEAR_ARC_PX;
@@ -874,12 +874,12 @@ function drawBody(
     const myCol = me?.life?.colonies.find((c) => c.bodyId === b.id);
     const outage = r > 300 && myCol && me ? outageSectors(state, b, me.id, myCol) : NO_OUTAGE;
     if (opts.ghost && opts.ghost.bodyId === b.id) drawGhost(ctx, b, x, y, r, vis.rotation, opts.ghost, styleOf(opts.viewer ?? null), stats, baseOf(opts.viewer ?? null));
-    drawBuildings(ctx, b, x, y, r, vis.rotation, stats, (i) => b.sectors[i]!.owner === opts.viewer || (knows(b.id, i) && sightLive(b.id, i)), relief ? (i) => surfaceFactor(b, (i + 0.5) / n, isOcean(b, b.sectors[i]!) ? 'solid' : 'top', reliefScale(r)) : () => 1, styleOf, orders, outage, siteGround(b, r), baseOf, opts.progress === false ? null : { tick: state.tick, now: opts.now });
+    drawBuildings(ctx, b, x, y, r, vis.rotation, stats, (i) => b.sectors[i]!.owner === opts.viewer || (knows(b.id, i) && sightLive(b.id, i)), relief ? (i, f = 0.5) => surfaceFactor(b, (i + f) / n, isOcean(b, b.sectors[i]!) ? 'solid' : 'top', reliefScale(r)) : () => 1, styleOf, orders, outage, siteGround(b, r), baseOf, opts.progress === false ? null : { tick: state.tick, now: opts.now });
     // F6.3-04: "Faaliyet" labels on the space side of each tile (own figures, visible foreign names).
     if (opts.activity) {
       const vis2 = (i: number) => knows(b.id, i) && sightLive(b.id, i);
       const sel = opts.selectedSector?.bodyId === b.id ? opts.selectedSector.index : null;
-      drawActivity(ctx, bodyActivity(state, opts.viewer, b.id, vis2), b, x, y, r, vis.rotation, relief ? (i) => surfaceFactor(b, (i + 0.5) / n, isOcean(b, b.sectors[i]!) ? 'solid' : 'top', reliefScale(r)) : () => 1, sel, stats, opts.hudRects ?? hudRects);
+      drawActivity(ctx, bodyActivity(state, opts.viewer, b.id, vis2), b, x, y, r, vis.rotation, relief ? (i, f = 0.5) => surfaceFactor(b, (i + f) / n, isOcean(b, b.sectors[i]!) ? 'solid' : 'top', reliefScale(r)) : () => 1, sel, stats, opts.hudRects ?? hudRects);
     }
   }
   // Orbit ring for satellites (emphasised in the orbit view).
@@ -914,7 +914,14 @@ function drawSelection(ctx: CanvasRenderingContext2D, x: number, y: number, r: n
   }
   const path = () => {
     ctx.beginPath();
-    if (pts.length) pts.forEach(([px, py], k) => (k ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+    // Through the midpoints, as the terrain itself is drawn.
+    if (pts.length)
+      pts.forEach(([px, py], k) => {
+        const q = pts[k + 1];
+        if (k === 0) ctx.moveTo(px, py);
+        else if (q) ctx.quadraticCurveTo(px, py, (px + q[0]) / 2, (py + q[1]) / 2);
+        else ctx.lineTo(px, py);
+      });
     else ctx.arc(x, y, r + lift, a0, a1);
   };
   ctx.save();
@@ -1260,7 +1267,7 @@ export function mainType(c: Pick<MacroComplex, 'modules' | 'family'>): BuildingT
  * sector falls back to the aggregate); close = procedural forms standing on
  * the local ground. Every position follows the sector's real ground radius.
  */
-export function layoutBuildings(b: Body, r0: number, rotation: number, visible: (i: number) => boolean, ground: (i: number) => number, orders: ReadonlyMap<number, readonly WorkOrder[]> = new Map()): BuildingMark[] {
+export function layoutBuildings(b: Body, r0: number, rotation: number, visible: (i: number) => boolean, ground: (i: number, f?: number) => number, orders: ReadonlyMap<number, readonly WorkOrder[]> = new Map()): BuildingMark[] {
   const n = b.sectors.length;
   const arc = (TAU * r0) / n;
   const size = Math.max(4, Math.min(14, r0 / 30));
@@ -1286,8 +1293,8 @@ export function layoutBuildings(b: Body, r0: number, rotation: number, visible: 
       const spots = pylonSpots(sec);
       for (let k = 0; k < Math.min(pylons, MACRO_SLOTS); k++) {
         const pa = ((i + spots[k]!) / n + rotation) * TAU;
-        const up = formSize('pylon', sw).h * 0.5;
-        out.push({ sector: i, type: 'pylon', count: 1, x: Math.cos(pa) * (r + up), y: Math.sin(pa) * (r + up), hit: Math.max(8, sw * 0.4), a: pa, lod: 'close', size: sw });
+        const pr = r0 * ground(i, spots[k]!) + formSize('pylon', sw).h * 0.5;
+        out.push({ sector: i, type: 'pylon', count: 1, x: Math.cos(pa) * pr, y: Math.sin(pa) * pr, hit: Math.max(8, sw * 0.4), a: pa, lod: 'close', size: sw });
       }
       continue;
     }
@@ -1310,8 +1317,10 @@ export function layoutBuildings(b: Body, r0: number, rotation: number, visible: 
         const type = mainType(c);
         if (!width || !type) continue;
         const gs = Math.min(size, (arc / MACRO_SLOTS) * (0.55 + 0.15 * width));
-        const p = at(((slot + width / 2) / MACRO_SLOTS - 0.5) * arc, 2 + gs * 0.7);
-        out.push({ sector: i, type, count: 1, x: p.x, y: p.y, hit: Math.max(8, gs), a, lod: 'medium', size: gs, complex: c.id });
+        const f = (slot + width / 2) / MACRO_SLOTS;
+        const ga = ((i + f) / n + rotation) * TAU;
+        const gr = r0 * ground(i, f) + 2 + gs * 0.7;
+        out.push({ sector: i, type, count: 1, x: Math.cos(ga) * gr, y: Math.sin(ga) * gr, hit: Math.max(8, gs), a: ga, lod: 'medium', size: gs, complex: c.id });
       }
       continue;
     }
@@ -1346,7 +1355,7 @@ function drawBuildings(
   rotation: number,
   stats: RenderStats,
   visible: (i: number) => boolean,
-  ground: (i: number) => number,
+  ground: (i: number, f?: number) => number,
   styleOf: (owner: Id | null) => ArchStyle = () => 'lattice',
   orders: ReadonlyMap<number, readonly WorkOrder[]> = new Map(),
   outage: ReadonlySet<number> = new Set(),

@@ -5,7 +5,7 @@ import { DEFAULT_SPECIES, type SpeciesDesign } from '../src/sim/species';
 import { createWorld, DEFAULT_CONFIG } from '../src/sim/worldgen';
 import { terrainAt } from '../src/sim/terrainQuery';
 import { FORM } from '../src/sim/landform';
-import { complexAtSlot, footBlock, footGround, freeFoot, MACRO_SLOTS, macroSlots, nearestFoot } from '../src/sim/macro';
+import { complexAtSlot, footBlock, footGround, freeFoot, macroSlots, nearestFoot } from '../src/sim/macro';
 import { planFound } from '../src/sim/complexes';
 import { isOcean } from '../src/sim/coords';
 import { canonicalHash } from '../src/sim/canonical';

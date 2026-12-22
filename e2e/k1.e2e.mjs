@@ -116,7 +116,7 @@ async function one(page, baseUrl, c, n, check) {
     const body = g.state.bodies.find((b) => b.id === g.state.homeBodyId);
     const used = (s) => (s.macro ?? []).reduce((a, q) => a + q.width, 0);
     const wet = (s) => s.elevationM < body.seaLevelM;
-    const ok = (s) => s && s.owner === g.player && wet(s) === !!sea && used(s) <= 1;
+    const ok = (s) => s && s.owner === g.player && wet(s) === !!sea && used(s) + window.__genesis.freeSlots(body.id, s.index) === 3 && used(s) <= 1;
     const depots = body.sectors.filter((s) => s.owner === g.player && s.buildings.storage).map((s) => s.index);
     const n = body.sectors.length;
     const near = (i) => Math.min(...depots.map((d) => Math.min(Math.abs(d - i), n - Math.abs(d - i))));

@@ -34,7 +34,7 @@ export async function runF63(browser, baseUrl, outDir, check) {
     const ctx = await browser.newContext({ viewport: sz.viewport, deviceScaleFactor: sz.deviceScaleFactor, hasTouch: sz.hasTouch });
     const page = await ctx.newPage();
     const errors = [];
-    page.on('pageerror', (e) => errors.push(String(e)));
+    page.on('pageerror', (e) => errors.push(String(e.stack ?? e).slice(0, 500)));
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     const n = sz.name;
     const tap = (loc) => (sz.hasTouch ? loc.tap() : loc.click());
@@ -89,10 +89,9 @@ export async function runF63(browser, baseUrl, outDir, check) {
     // KOMPLEKS-1: a tile with a free macro slot in depot reach (the first tiles are full from the start).
     await page.evaluate((s) => {
       const g = window.__genesis.game;
-      const secs = g.state.bodies.find((b) => b.id === s.bodyId).sectors;
-      const used = (x) => (x.macro ?? []).reduce((a, c) => a + c.width, 0);
-      const pick = secs.filter((x) => x.owner === g.player && x.elevationM >= g.state.bodies.find((b) => b.id === s.bodyId).seaLevelM && used(x) > 0 && used(x) < 3)[0];
-      if (pick) g.selection = { kind: 'sector', bodyId: s.bodyId, index: pick.index };
+      // TERRAIN-1: "free" includes the ground (a mountain slot is not a place).
+      const pick = window.__genesis.freePlace(1);
+      if (pick) g.selection = { kind: 'sector', bodyId: s.bodyId, index: pick.sector };
     }, sel);
     await tap(page.locator('[data-role="economy-toggle"]'));
     await page.waitForSelector('#economy-panel [data-role="ep-tabs"]');

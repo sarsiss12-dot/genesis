@@ -62,5 +62,5 @@ it(`natural flow ${pop}`, () => {
     const ms = performance.now() - t0;
     out.push({ kind, pop, tiles: own().length, lived: lived.length, rows, events: seen, invalid: validateState(s.state), hash: hashState(s.state), ticksPerSecond: Math.round((DAYS * 1440 * 1000) / ms) });
   }
-  writeFileSync(`bench/k1-flow-${pop}.json`, JSON.stringify(out, null, 2));
+  writeFileSync(`bench/${process.env.OUT ?? 'k1'}-flow-${pop}.json`, JSON.stringify(out, null, 2));
 }, 1e9);
