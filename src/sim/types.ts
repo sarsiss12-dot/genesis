@@ -578,6 +578,8 @@ export interface Unit {
   autoSurvey?: boolean;
   /** F6.3-03: people of the colony serving in this scout team (reserved from its workforce; absent: legacy unit). */
   crew?: number;
+  /** F6.3-05: tile whose deposit analysis this unit starts on arrival (assigned from the map). */
+  surveyAt?: number;
 }
 
 export type CompositionPpm = Partial<Record<Resource, number>>;

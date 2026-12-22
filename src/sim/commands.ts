@@ -4,6 +4,7 @@
  * command never mutates state.
  */
 import { autoSurveyHere } from './units';
+import { applyAssign, assignCheck, assignShape, type AssignCommand } from './assign';
 import { blockedReason, blockedText, buildCost, canBuildIn, designOf, excavateCost } from './speciesRules';
 import { CLASSIC_BUILDINGS, EXCAVATE_MAX_DAMAGE, maxUndergroundSlots, UNDERGROUND_BUILDINGS } from './constants';
 import { applyResearch, FOCI, RESEARCH_OPS, researchBlock, type ResearchOp } from './research';
@@ -54,6 +55,7 @@ export type Command =
   /** F4.0-07: bulk demolition orders over a sector range (0/360 wrap); critical losses need confirm. */
   | { type: 'demolish'; bodyId: Id; from: number; to: number; layer: 'surface' | 'underground'; building: BuildingType | null; count: number; confirm: boolean }
   | { type: 'demolishComplex'; bodyId: Id; sector: number; complex: Id; confirm: boolean }
+  | AssignCommand
   /** F4.0-06: work order control. */
   | { type: 'order'; bodyId: Id; orderId: Id; op: 'pause' | 'resume' | 'cancel' | 'top' }
   /** F4.0-03: a scout samples and analyses the deposits of its sector (takes SURVEY_TICKS). */
@@ -187,6 +189,10 @@ export function validateShape(env: unknown): Validation {
       if (!isSafeInt(c.stateId)) return fail('setController.stateId must be an integer');
       if (c.controller !== 'human' && c.controller !== 'ai') return fail("setController.controller must be 'human' or 'ai'");
       return ok;
+    case 'assign': {
+      const why = assignShape(c);
+      return why ? fail(why) : ok;
+    }
     case 'demolishComplex':
       if (!isSafeInt(c.bodyId) || !isSafeInt(c.sector) || !isSafeInt(c.complex) || typeof c.confirm !== 'boolean') return fail('demolishComplex needs bodyId, sector, complex and confirm');
       return ok;
@@ -437,6 +443,10 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       if (!stateExists(state, cmd.stateId)) return fail(`state ${cmd.stateId} does not exist`);
       return ok;
     }
+    case 'assign': {
+      const why = assignCheck(state, issuer, cmd);
+      return why ? fail(why) : ok;
+    }
     case 'demolishComplex': {
       if (issuer === 'host') return fail('demolishComplex must be issued by a state');
       const p = complexDemolishPreview(state, issuer, cmd.bodyId, cmd.sector, cmd.complex);
@@ -538,6 +548,7 @@ export function applyCommand(state: GameState, env: Envelope): void {
   switch (cmd.type) {
     case 'moveUnit': {
       const u = state.units.find((x) => x.id === cmd.unitId)!;
+      delete u.surveyAt;
       u.targetAngle = wrapTurns(cmd.targetAngle);
       u.status = 'moving';
       u.stallReason = null;
@@ -550,6 +561,7 @@ export function applyCommand(state: GameState, env: Envelope): void {
       const u = state.units.find((x) => x.id === cmd.unitId)!;
       u.explore = true;
       u.surveyEnd = -1;
+      delete u.surveyAt;
       if (cmd.survey && u.kind === 'scout') u.autoSurvey = true;
       else delete u.autoSurvey;
       if (!autoSurveyHere(state, u)) retargetExplorer(state, u);
@@ -675,6 +687,9 @@ export function applyCommand(state: GameState, env: Envelope): void {
     }
     case 'setController':
       state.states.find((s) => s.id === cmd.stateId)!.controller = cmd.controller;
+      return;
+    case 'assign':
+      applyAssign(state, issuer as Id, cmd);
       return;
     case 'demolishComplex': {
       // F6.3-04: one demolition per member site, as one order group (cancel one = cancel all).

@@ -578,6 +578,22 @@ function warn(u: Unit, reason: string | null, events: TickEvent[]): void {
   } else delete v.warn;
 }
 
+/** F6.3-05: on arrival at its pending analysis tile a unit starts the analysis (same time as the survey command). */
+export function arriveSurvey(state: GameState, u: Unit): boolean {
+  if (u.surveyAt === undefined) return false;
+  const body = findBody(state, u.bodyId);
+  if (!body) return false;
+  const here = sectorOf(u.angle, body.sectors.length);
+  if (here !== u.surveyAt || u.surveyEnd >= 0) return false;
+  const st = state.states.find((x) => x.id === u.owner)!;
+  delete u.surveyAt;
+  if (isAssayed(st, body.id, here)) return false;
+  u.status = 'idle';
+  u.targetAngle = null;
+  u.surveyEnd = state.tick + surveyTicks(st);
+  return true;
+}
+
 /** Move a vehicle one tick toward its target sector; fuel is spent only for the distance driven. */
 export function moveVehicle(state: GameState, u: Unit, events: TickEvent[]): void {
   const v = u.vehicle!;
@@ -962,6 +978,8 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
     }
     if (target === null || target === here) {
       if (t.kind === 'move' || t.kind === 'return') v.task = { kind: 'idle' };
+      // F6.3-05: a tile analysis assigned from the map starts on arrival.
+      if (t.kind === 'move' && v.power > 0) arriveSurvey(state, u);
       continue;
     }
     const chk = rangeCheck(state, u, target);
@@ -1329,6 +1347,7 @@ export function applyVehicle(state: GameState, issuer: Id, cmd: VehicleCommand):
         const body = findBody(state, u.bodyId)!;
         const here = sectorOf(u.angle, body.sectors.length);
         delete v.resume;
+        delete u.surveyAt;
         u.surveyEnd = -1;
         if (u.status === 'stalled' && u.stallReason !== 'yakıt bitti') u.status = 'idle';
         let task: VehicleTask;

@@ -109,6 +109,73 @@ const svgEl = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<strin
   return e;
 };
 /** F6.2-04: the dependency graph of the open tree (AND edges solid, OR edges dashed; cross-tree prerequisites as a tag). */
+/**
+ * F6.3-05: two-finger pinch zooms the graph about the fingers' midpoint (which also pans it);
+ * one finger keeps the native scroll; ctrl/⌘ + wheel zooms on desktop. The live gesture only
+ * resizes the SVG and moves the scroll (no rebuild); the zoom is committed on release, so the
+ * hourly refresh keeps it. Events stay inside the graph (no map/HUD leak).
+ */
+export const GRAPH_ZOOM_MIN = 500;
+export const GRAPH_ZOOM_MAX = 1600;
+export function pinchZoom(start: number, d0: number, d1: number): number {
+  return Math.round(Math.max(GRAPH_ZOOM_MIN, Math.min(GRAPH_ZOOM_MAX, (start * d1) / Math.max(1, d0))));
+}
+/** Gesture state per panel UI (survives the hourly rebuild that swaps the handlers mid-gesture). */
+const PINCH = new WeakMap<ResearchUi, { z0: number; d0: number; z: number }>();
+function attachGraphGestures(view: HTMLElement, svg: SVGSVGElement, W: number, H: number, ui: ResearchUi, rerender: () => void): void {
+  const apply = (z: number, cx: number, cy: number) => {
+    // Keep the content point under (cx, cy) (view-relative) in place.
+    const live = (view.isConnected ? view : document.querySelector<HTMLElement>('[data-role="rp-graph-view"]')) ?? view;
+    const sv = live.querySelector('svg') ?? svg;
+    const old = Number(sv.getAttribute('width')) / W;
+    const k = z / 1000 / Math.max(0.01, old);
+    const px = live.scrollLeft + cx;
+    const py = live.scrollTop + cy;
+    sv.setAttribute('width', String(Math.round((W * z) / 1000)));
+    sv.setAttribute('height', String(Math.round((H * z) / 1000)));
+    live.scrollLeft = px * k - cx;
+    live.scrollTop = py * k - cy;
+  };
+  const mid = (e: TouchEvent) => {
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const a = e.touches[0]!;
+    const b = e.touches[1]!;
+    return { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), x: (a.clientX + b.clientX) / 2 - r.left, y: (a.clientY + b.clientY) / 2 - r.top };
+  };
+  view.ontouchstart = (e: TouchEvent) => {
+    e.stopPropagation();
+    if (e.touches.length === 2) PINCH.set(ui, { z0: Math.max(GRAPH_ZOOM_MIN, Math.min(GRAPH_ZOOM_MAX, ui.zoom ?? 1000)), d0: mid(e).d, z: ui.zoom ?? 1000 });
+  };
+  view.ontouchmove = (e: TouchEvent) => {
+    e.stopPropagation();
+    const pinch = PINCH.get(ui);
+    if (!pinch || e.touches.length !== 2) return;
+    e.preventDefault();
+    const m = mid(e);
+    pinch.z = pinchZoom(pinch.z0, pinch.d0, m.d);
+    apply(pinch.z, m.x, m.y);
+  };
+  view.ontouchend = (e: TouchEvent) => {
+    e.stopPropagation();
+    const pinch = PINCH.get(ui);
+    if (pinch && e.touches.length < 2) {
+      ui.zoom = pinch.z;
+      PINCH.delete(ui);
+      rerender();
+    }
+  };
+  view.onwheel = (e: WheelEvent) => {
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const r = view.getBoundingClientRect();
+    const z = pinchZoom(ui.zoom ?? 1000, 1000, e.deltaY < 0 ? 1100 : 910);
+    apply(z, e.clientX - r.left, e.clientY - r.top);
+    ui.zoom = z;
+    rerender();
+  };
+}
+
 function renderGraph(parent: HTMLElement, rs: NonNullable<PoliticalState['research']>, ui: ResearchUi, rerender: () => void): void {
   const NW = 150;
   const NH = 40;
@@ -121,7 +188,7 @@ function renderGraph(parent: HTMLElement, rs: NonNullable<PoliticalState['resear
   const rows = Math.max(...lay.map((x) => x.row)) + 1;
   const W = LW + cols * (NW + GX);
   const H = rows * (NH + GY) + GY;
-  const zoom = Math.max(500, Math.min(1600, ui.zoom ?? 1000));
+  const zoom = Math.max(GRAPH_ZOOM_MIN, Math.min(GRAPH_ZOOM_MAX, ui.zoom ?? 1000));
   const wrap = parent.appendChild(el('div', 'rp-graph-wrap'));
   wrap.dataset.role = 'rp-graph';
   const bar = wrap.appendChild(el('div', 'lp-row rp-graph-bar'));
@@ -138,11 +205,12 @@ function renderGraph(parent: HTMLElement, rs: NonNullable<PoliticalState['resear
   zb('−', 'Grafiği uzaklaştır', zoom - 200);
   zb('+', 'Grafiği yakınlaştır', zoom + 200);
   zb('1:1', 'Grafik ölçeğini sıfırla', 1000);
-  bar.appendChild(el('span', 'hint', 'Düz çizgi: gerekli (VE) · kesikli: biri yeter (VEYA) · kaydırarak gezin'));
+  bar.appendChild(el('span', 'hint', 'Düz çizgi: gerekli (VE) · kesikli: biri yeter (VEYA) · kaydırarak gezin, iki parmakla yakınlaştırın'));
   const view = wrap.appendChild(el('div', 'rp-graph'));
   view.dataset.role = 'rp-graph-view';
   const svg = svgEl('svg', { width: Math.round((W * zoom) / 1000), height: Math.round((H * zoom) / 1000), viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${ui.tree} araştırma ağacı bağımlılık grafiği` });
   view.appendChild(svg);
+  attachGraphGestures(view, svg, W, H, ui, rerender);
   // Lane bands.
   let laneStart = -1;
   let lane: TechLane | null = null;

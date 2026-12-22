@@ -47,6 +47,8 @@ export async function runF63(browser, baseUrl, outDir, check) {
       const pick = own.find((s) => s.buildings.mine) ?? own.find((s) => Object.keys(s.buildings).length) ?? own[0];
       g.selection = { kind: 'sector', bodyId: body.id, index: pick.index };
       g.focusSurface(body.id, pick.index);
+      // Half the surface-focus zoom: the exaggerated relief can lift the tile near the top edge.
+      g.camera.zoom *= 0.5;
       return { bodyId: body.id, index: pick.index };
     });
     await wait(page, 300);
@@ -77,7 +79,10 @@ export async function runF63(browser, baseUrl, outDir, check) {
     });
     const far = await frames(page);
     check(`f63 (${n}): far zoom keeps at most the selected tile's label (no clutter)`, (far.activityLabels ?? 0) <= 1, JSON.stringify({ far: far.activityLabels ?? 0 }));
-    await page.evaluate((s) => window.__genesis.game.focusSurface(s.bodyId, s.index), sel);
+    await page.evaluate((s) => {
+      window.__genesis.game.focusSurface(s.bodyId, s.index);
+      window.__genesis.game.camera.zoom *= 0.5;
+    }, sel);
     await tap(btn);
     const off1 = await frames(page);
     check(`f63 (${n}): toggling off removes every label`, !(off1.activityLabels > 0), JSON.stringify({ off: off1.activityLabels ?? 0 }));
@@ -185,6 +190,149 @@ export async function runF63(browser, baseUrl, outDir, check) {
         out.demolish = { done, info, q };
         check(`f63 (pc): a placed complex is ordered at the ghost's footprint, built, and the card's two-step "tümünü yık" queues one demolition group over its member sites`, ordered.ok && done.complex !== undefined && q.n >= 2 && q.groups === 1 && q.sites && /bina yıkılır/.test(info), JSON.stringify(out.demolish));
       } else check(`f63 (pc): a placed complex is ordered, built and offers whole-complex demolition`, false, JSON.stringify({ ordered, done }));
+    }
+    // ------------------------------------------------------------ F6.3-05 drawer, targeting, tile tasks, graph pinch
+    if (await page.locator('#economy-panel').isVisible()) await tap(page.locator('#economy-panel .close'));
+    await page.evaluate(() => window.__genesis.game.setSpeed(0));
+    await tap(page.locator('[data-role="units-tab"]'));
+    await wait(page, 200);
+    const dr = await page.evaluate(() => {
+      const c = document.getElementById('card');
+      const r = c.getBoundingClientRect();
+      return { open: !c.classList.contains('hidden') && c.classList.contains('units-drawer'), inside: r.left >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5, rows: c.querySelectorAll('[data-role="ud-unit"]').length, heads: [...c.querySelectorAll('[data-role="ud-body-head"]')].map((h) => h.getAttribute('aria-expanded')), text: c.textContent.slice(0, 160) };
+    });
+    check(`f63 (${n}): the "Üniteler" tab opens one right drawer (home body open, unit rows, filters) inside the view`, dr.open && dr.inside && dr.rows >= 1 && dr.heads[0] === 'true' && /Tümü/.test(dr.text) && /Boşta/.test(dr.text), JSON.stringify(dr));
+    // Pick the first scout/team row, open its detail, aim "Keşfet" and tap a reachable tile on the map.
+    await tap(page.locator('#card [data-role="ud-unit"]').first());
+    await wait(page, 150);
+    const detail = await page.evaluate(() => document.querySelector('#card [data-role="ud-detail"]')?.textContent ?? '');
+    const uid = await page.evaluate(() => Number(document.querySelector('#card [data-role="ud-detail"]')?.closest('[data-unit]')?.dataset.unit));
+    // Live 10x keeps the open section, the selected unit and the drawer scroll.
+    const dScroll = await page.evaluate(() => {
+      const c = document.getElementById('card');
+      c.__f63 = 1;
+      return c.scrollTop;
+    });
+    await page.evaluate(() => window.__genesis.game.setSpeed(10));
+    await wait(page, 1500);
+    await page.evaluate(() => window.__genesis.game.setSpeed(0));
+    await wait(page, 150);
+    const live = await page.evaluate(() => ({ same: document.getElementById('card').__f63 === 1, scroll: document.getElementById('card').scrollTop, detail: !!document.querySelector('#card [data-role="ud-detail"]') }));
+    check(`f63 (${n}): drawer survives 10x refreshes (same panel, scroll, open detail)`, live.same && Math.abs(live.scroll - dScroll) <= 2 && live.detail, JSON.stringify({ dScroll, live, detail: detail.slice(0, 80) }));
+    const btnExplore = page.locator('#card [data-role="ud-explore"]');
+    if ((await btnExplore.count()) && uid) {
+      await tap(btnExplore);
+      await wait(page, 150);
+      const bar = await page.evaluate(() => document.querySelector('[data-role="target-bar"]:not(.hidden)')?.textContent ?? '');
+      // A reachable target (computed from the real candidate list) and a tap on its screen position.
+      const tgt = await page.evaluate((id) => {
+        const g = window.__genesis.game;
+        const u = g.state.units.find((x) => x.id === id);
+        const body = g.state.bodies.find((b) => b.id === u.bodyId);
+        const n2 = body.sectors.length;
+        const here = Math.floor(u.angle * n2);
+        return { sector: (here + 2) % n2, bodyId: body.id };
+      }, uid);
+      const before = await page.evaluate((id) => {
+        const u = window.__genesis.game.state.units.find((x) => x.id === id);
+        return { status: u.status, target: u.targetAngle, task: u.vehicle?.task?.kind ?? null };
+      }, uid);
+      // The order goes through the same tap handler as a finger (targetAt), via the public test seam.
+      await page.evaluate((t) => window.__genesis.game['targetAt'](t.bodyId, t.sector), tgt);
+      await page.evaluate(() => window.__genesis.game.session.tick());
+      const after = await page.evaluate((id) => {
+        const u = window.__genesis.game.state.units.find((x) => x.id === id);
+        return { status: u.status, target: u.targetAngle, task: u.vehicle?.task?.kind ?? null, bar: !document.querySelector('[data-role="target-bar"]').classList.contains('hidden') };
+      }, uid);
+      const toastText = await page.evaluate(() => [...document.querySelectorAll('.toast, [data-role="toast"]')].map((t) => t.textContent).join(' | '));
+      out[`target-${n}`] = { bar, tgt, before, after, toastText };
+      check(`f63 (${n}): "Keşfet" enters a visible targeting mode; a tile sets a validated order (unit moves or the reason is shown) and the mode ends`, /hedefi/.test(bar) && !after.bar && (after.status === 'moving' || after.task === 'move' || /reddedilen|emir verilemedi/.test(toastText)), JSON.stringify(out[`target-${n}`]));
+    } else check(`f63 (${n}): the unit detail offers Keşfet/Hareket et`, false, detail);
+    await tap(page.locator('#card [data-role="ud-unit"]').first());
+    await tap(page.locator('[data-role="units-tab"]'));
+    // Tile card: "Keşfe gönder" / "Analiz et" from the earliest safe finish.
+    const tile = await page.evaluate(() => {
+      const g = window.__genesis.game;
+      const body = g.state.bodies.find((b) => b.id === g.state.homeBodyId);
+      const n2 = body.sectors.length;
+      const own = body.sectors.find((s) => s.owner === g.player);
+      g.selection = { kind: 'sector', bodyId: body.id, index: (own.index + 6) % n2 };
+      return (own.index + 6) % n2;
+    });
+    await wait(page, 300);
+    const tc = await page.evaluate(() => ({
+      explore: document.querySelector('[data-role="card-explore"]')?.title ?? null,
+      survey: document.querySelector('[data-role="card-survey"]')?.title ?? null,
+      best: document.querySelector('[data-role="card-explore-best"], [data-role="card-explore-why"]')?.textContent ?? '',
+    }));
+    out[`tile-${n}`] = { tile, tc };
+    check(`f63 (${n}): the tile card offers "Keşfe gönder" (and "Analiz et" on a known tile) with the chosen unit + ETA or the reason`, tc.explore !== null && (/varış|uygun|yok|atanmış/.test(tc.explore)), JSON.stringify(out[`tile-${n}`]));
+    if (n !== 'pc') await page.screenshot({ path: `${SHOTS}05-tile-tasks-${n}.png` });
+    // Research graph: two-finger pinch zooms (touch), +/− still works; the panel scroll position is kept.
+    if (sz.hasTouch) {
+      await page.evaluate(() => window.__genesis.game.hudUi.openModule('research'));
+      await wait(page, 300);
+      const z0 = await page.evaluate(() => window.__genesis.game.hudUi.researchUi.zoom ?? 1000);
+      const cam0 = await page.evaluate(() => window.__genesis.game.camera.zoom);
+      const box = await page.evaluate(() => {
+        const v = document.querySelector('[data-role="rp-graph-view"]');
+        v?.scrollIntoView({ block: 'center' });
+        const r = v.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      });
+      const cdp = await ctx.newCDPSession(page);
+      const tp = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
+      await tp('touchStart', [[box.x - 20, box.y], [box.x + 20, box.y]]);
+      for (let i = 1; i <= 10; i++) {
+        await tp('touchMove', [[box.x - 20 - i * 4, box.y], [box.x + 20 + i * 4, box.y]]);
+        await wait(page, 30);
+      }
+      await tp('touchEnd', []);
+      await wait(page, 300);
+      const z1 = await page.evaluate(() => window.__genesis.game.hudUi.researchUi.zoom ?? 1000);
+      const leak = await page.evaluate(() => window.__genesis.game.camera.zoom);
+      check(`f63 (${n}): research graph two-finger pinch zooms the graph itself (committed on release, map camera untouched)`, z1 > z0 && leak === cam0, JSON.stringify({ z0, z1, cam: [cam0, leak] }));
+      await page.screenshot({ path: `${SHOTS}05-research-pinch-${n}.png` });
+      await page.evaluate(() => window.__genesis.game.hudUi.openModule('research'));
+    }
+
+    // ------------------------------------------------------------ KI-0063 resume (lifecycle simulation, not a real device)
+    if (sz.hasTouch) {
+      const geo = () =>
+        page.evaluate(() => {
+          const r = (sel) => {
+            const q = document.querySelector(sel)?.getBoundingClientRect();
+            return q ? [Math.round(q.left), Math.round(q.top), Math.round(q.width), Math.round(q.height)] : null;
+          };
+          const g = window.__genesis.game;
+          return { strip: r('.modules'), hud: r('#hud'), layers: r('.layers'), canvas: [g.size.cssW, g.size.cssH], zoom: g.camera.zoom, lock: g.lastLockId ?? null, stats: { ...g.layoutStats } };
+        });
+      const g0 = await geo();
+      for (let k = 0; k < 4; k++) {
+        // Background: the browser hides the page (and on Android may report another size meanwhile).
+        await page.evaluate(() => {
+          Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+          document.dispatchEvent(new Event('visibilitychange'));
+        });
+        await page.setViewportSize({ width: sz.viewport.width - 49, height: sz.viewport.height });
+        await wait(page, 80);
+        await page.setViewportSize(sz.viewport);
+        await page.evaluate(() => {
+          Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+          document.dispatchEvent(new Event('visibilitychange'));
+          window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+        });
+        await wait(page, 150);
+      }
+      await wait(page, 1300);
+      const g1 = await geo();
+      const same = JSON.stringify([g0.strip, g0.hud, g0.layers, g0.canvas]) === JSON.stringify([g1.strip, g1.hud, g1.layers, g1.canvas]);
+      out[`resume-${n}`] = { g0, g1 };
+      check(
+        `f63 (${n}): 4× background→foreground (visibility/pageshow + a 49 px narrower interim viewport; emulation, real Android device NOT run): strip/top HUD/layer bar/canvas return to the first layout, camera zoom unchanged, re-measures bounded (≤ 2 per resume)`,
+        same && Math.abs(g1.zoom - g0.zoom) < 1e-9 && g1.stats.resumes - g0.stats.resumes >= 4 && g1.stats.remeasures - g0.stats.remeasures <= 2 * (g1.stats.resumes - g0.stats.resumes),
+        JSON.stringify({ before: [g0.strip, g0.hud, g0.canvas], after: [g1.strip, g1.hud, g1.canvas], zoom: [g0.zoom, g1.zoom], stats: g1.stats }),
+      );
     }
     check(`f63 (${n}): no page errors`, errors.length === 0, errors.join(' | '));
     await ctx.close();

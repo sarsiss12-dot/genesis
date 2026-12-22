@@ -193,6 +193,7 @@ export function validateState(s: unknown): string[] {
     if (typeof u.explore !== 'boolean') e.push(`unit ${u.id}: explore must be boolean`);
     if (!isInt(u.surveyEnd, -1)) e.push(`unit ${u.id}: surveyEnd must be an integer >= -1`);
     if (u.autoSurvey !== undefined && u.autoSurvey !== true) e.push(`unit ${u.id}: autoSurvey must be true or absent`);
+    if (u.surveyAt !== undefined && (!Number.isSafeInteger(u.surveyAt) || u.surveyAt < 0 || (u.kind !== 'scout' && u.kind !== 'vehicle'))) e.push(`unit ${u.id}: surveyAt must be a sector index on a scout or vehicle`);
     if (u.crew !== undefined && (!Number.isSafeInteger(u.crew) || u.crew < 1 || u.crew > 1000 || u.kind !== 'scout')) e.push(`unit ${u.id}: crew must be a positive integer on a scout team`);
   }
   for (const m of st.meteors) {

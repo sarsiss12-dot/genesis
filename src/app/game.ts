@@ -7,7 +7,8 @@ import { roughAtmosphere, skyFn } from '../sim/sky';
 import { frameSightFn } from '../sim/sight';
 import { createSave, loadSave } from '../persist/save';
 import { readSlot, writeSlot } from '../persist/storage';
-import type { Envelope } from '../sim/commands';
+import { validateCommand, type Command, type Envelope } from '../sim/commands';
+import { assignCandidates } from '../sim/assign';
 import { maxUndergroundSlots, UNDERGROUND_BUILDINGS } from '../sim/constants';
 import { isOcean } from '../sim/coords';
 import type { TickEvent } from '../sim/events';
@@ -241,13 +242,17 @@ export class Game {
     const vis = layoutSystem(this.session.state, 0).get(this.session.state.homeBodyId)!;
     this.camera.focus(vis, (Math.min(this.camera.width, this.camera.height) * 0.3) / vis.r);
     this.lockOn(this.session.state.homeBodyId);
-    const later = () => {
-      this.applyHudShort();
-      this.scheduleResize();
-    };
+    // F6.3-05 (KI-0063): one coalesced layout sync for every viewport event, including the
+    // lifecycle ones of a backgrounded app (visibility, pageshow, visual viewport scroll).
+    const later = () => this.syncLayout('resize');
     window.addEventListener('resize', later);
     window.addEventListener('orientationchange', later);
     window.visualViewport?.addEventListener('resize', later);
+    window.visualViewport?.addEventListener('scroll', later);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') this.syncLayout('resume');
+    });
+    window.addEventListener('pageshow', () => this.syncLayout('resume'));
     for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => this.onFullscreenChange());
     if (typeof ResizeObserver === 'function') new ResizeObserver(later).observe(canvas);
     window.addEventListener('beforeinstallprompt', (e: Event) => {
@@ -274,6 +279,66 @@ export class Game {
     if (this.canvas.height !== size.pxH) this.canvas.height = size.pxH;
     this.size = size;
     this.camera.resize(size.cssW, size.cssH);
+  }
+
+  /** F6.3-05 (KI-0063): layout sync counters and the last measured insets (diagnostics, e2e). */
+  layoutStats = { syncs: 0, resumes: 0, remeasures: 0, reason: '', insetL: 0, insetT: 0, vvLeft: 0, vvTop: 0, vvW: 0, vvH: 0, canvasW: 0, canvasH: 0 };
+  private layoutPending: string | null = null;
+  private remeasureTimer: ReturnType<typeof setTimeout> | null = null;
+  private insetProbe: HTMLElement | null = null;
+
+  /**
+   * F6.3-05 (KI-0063): coalesced layout sync (one per frame whatever fired): HUD short mode,
+   * canvas/camera size, and a measurement of the real safe-area insets. After a resume (app
+   * back from the background) Android may settle its insets late, so a resume re-measures at
+   * most twice more (one timer, replaced, never stacked). The camera centre, zoom and lock,
+   * open panels and their scroll are untouched (only the size changes).
+   */
+  syncLayout(reason: string): void {
+    if (reason === 'resume') {
+      this.layoutStats.resumes++;
+      if (this.remeasureTimer) clearTimeout(this.remeasureTimer);
+      let left = 2;
+      const again = () => {
+        this.remeasureTimer = null;
+        this.layoutStats.remeasures++;
+        this.syncLayout('settle');
+        if (--left > 0) this.remeasureTimer = setTimeout(again, 700);
+      };
+      this.remeasureTimer = setTimeout(again, 300);
+    }
+    if (this.layoutPending) return;
+    this.layoutPending = reason;
+    requestAnimationFrame(() => {
+      const why = this.layoutPending ?? reason;
+      this.layoutPending = null;
+      this.applyHudShort();
+      // Re-resolve the safe-area env() values (a style recalculation of the root).
+      document.documentElement.classList.toggle('layout-sync');
+      this.resize();
+      const st = this.layoutStats;
+      if (!this.insetProbe) {
+        const pr = document.createElement('div');
+        pr.setAttribute('aria-hidden', 'true');
+        pr.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-left:env(safe-area-inset-left,0px);padding-top:env(safe-area-inset-top,0px)';
+        document.body.appendChild(pr);
+        this.insetProbe = pr;
+      }
+      const cs = getComputedStyle(this.insetProbe);
+      const vv = window.visualViewport;
+      Object.assign(st, {
+        syncs: st.syncs + 1,
+        reason: why,
+        insetL: parseFloat(cs.paddingLeft) || 0,
+        insetT: parseFloat(cs.paddingTop) || 0,
+        vvLeft: vv?.offsetLeft ?? 0,
+        vvTop: vv?.offsetTop ?? 0,
+        vvW: vv?.width ?? innerWidth,
+        vvH: vv?.height ?? innerHeight,
+        canvasW: this.size.cssW,
+        canvasH: this.size.cssH,
+      });
+    });
   }
 
   private scheduleResize(): void {
@@ -661,6 +726,53 @@ export class Game {
     this.toastTimer = window.setTimeout(() => el.classList.add('hidden'), 3500);
   }
 
+  /** F6.3-05: map targeting for unit orders (client-only, not saved; the order itself is a command). */
+  targeting: { unitIds: Id[]; task: 'move' | 'explore' } | null = null;
+  startTargeting(unitIds: Id[], task: 'move' | 'explore'): void {
+    const same = this.targeting && this.targeting.task === task && unitIds.length && unitIds.every((id) => this.targeting!.unitIds.includes(id));
+    this.targeting = unitIds.length && !same ? { unitIds: [...unitIds], task } : null;
+    this.hudUi.renderTargetBar();
+  }
+
+  /**
+   * F6.3-05: a tap on a tile while targeting: one command per unit, each validated by the
+   * simulation first (the same check the server/session applies); rejected members are named.
+   */
+  private targetAt(bodyId: Id, sector: number): void {
+    const t = this.targeting!;
+    const body = this.state.bodies.find((b) => b.id === bodyId);
+    if (!body) return;
+    const n = body.sectors.length;
+    const okIds: string[] = [];
+    const bad: string[] = [];
+    for (const id of t.unitIds) {
+      const u = this.state.units.find((x) => x.id === id);
+      if (!u) continue;
+      if (u.bodyId !== bodyId) {
+        bad.push(`#${id}: başka gövdede`);
+        continue;
+      }
+      const cmd: Command =
+        t.task === 'explore'
+          ? { type: 'assign', bodyId, sector, task: 'explore', unitId: id }
+          : u.kind === 'vehicle'
+            ? { type: 'vehicle', op: 'order', unitIds: [id], task: 'move', sector }
+            : { type: 'moveUnit', unitId: id, targetAngle: (sector + 0.5) / n };
+      const env = { issuer: this.player, cmd };
+      const v = validateCommand(this.session.state, env);
+      if (!v.ok) {
+        bad.push(`#${id}: ${v.reason}`);
+        continue;
+      }
+      const eta = t.task === 'explore' ? assignCandidates(this.state, this.player, bodyId, sector, 'explore').candidates.find((c) => c.unitId === id) : undefined;
+      this.session.submit(env);
+      okIds.push(`#${id}${eta ? ` (~${eta.travelH} sa)` : ''}`);
+    }
+    this.targeting = null;
+    this.hudUi.renderTargetBar();
+    this.toast(`${t.task === 'move' ? 'Hareket' : 'Keşif'} s${sector}: ${okIds.length ? `${okIds.join(', ')} yola çıktı` : 'emir verilemedi'}${bad.length ? ` · reddedilen: ${bad.join('; ')}` : ''}`);
+  }
+
   submit(env: Envelope): void {
     const v = this.session.submit(env);
     if (!v.ok) this.toast(`Komut reddedildi: ${v.reason}`);
@@ -736,6 +848,11 @@ export class Game {
           this.selectedUnit = p.unitId;
           this.openDetails(a.at);
         } else if (p) {
+          // F6.3-05: targeting mode: the tapped tile is the order's target (no selection change).
+          if (this.targeting && (p.kind === 'sector' || p.kind === 'building')) {
+            this.targetAt(p.bodyId, p.kind === 'sector' ? p.index : p.sector);
+            return;
+          }
           // F5.1-02: while a ghost building is being placed, a tap on an own sector moves it there.
           if (p.kind === 'sector' && p.frac !== undefined && this.economyPanel.placeAt(p.bodyId, p.index, p.frac)) return;
           this.selection = p;
@@ -1016,7 +1133,7 @@ export class Game {
       b.classList.toggle('active', this.fullscreenState === 'on');
       b.title = this.fullscreenState === 'on' ? 'Tam ekrandan çık' : 'Tam ekran';
     }
-    this.scheduleResize();
+    this.syncLayout('fullscreen');
   }
 
   showFullscreenGuide(reason: string): void {

@@ -7,7 +7,7 @@ import { findBody } from './orbit';
 import { retargetExplorer, revealAround } from './explore';
 import { isAssayed, surveyTicks } from './economy';
 import type { GameState, Unit } from './types';
-import { moveVehicle } from './vehicles';
+import { arriveSurvey, moveVehicle } from './vehicles';
 import type { TickEvent } from './events';
 
 /**
@@ -78,6 +78,8 @@ function moveAlongSurface(state: GameState, u: Unit, events: TickEvent[]): void 
   if (next.arrived) {
     u.status = 'idle';
     u.targetAngle = null;
+    // F6.3-05: a tile analysis assigned from the map starts on arrival.
+    if (u.kind === 'scout') arriveSurvey(state, u);
     events.push({ type: 'unitArrived', unitId: u.id });
     if (u.explore && !autoSurveyHere(state, u)) {
       const t = retargetExplorer(state, u);

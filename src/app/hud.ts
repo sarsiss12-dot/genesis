@@ -25,6 +25,9 @@ import { rangeNow } from '../sim/vehicles';
 import { newVehicleUi, renderVehicles, TASK_LABEL, vehicleSig, type VehicleUi } from './vehiclePanel';
 import { applyResearchJump, renderResearch, researchSig, type ResearchUi } from './researchPanel';
 import { cleanPins, loadPins, ownUnits, savePins, togglePin, UNIT_LABEL, worldKey } from './pins';
+import type { Envelope } from '../sim/commands';
+import { assignCandidates } from '../sim/assign';
+import { newUnitsUi, renderUnitsDrawer, unitsSig, type UnitsUi } from './unitsDrawer';
 
 const RES: readonly { kind: ResKind; label: string; icon: IconName }[] = [
   { kind: 'energy', label: 'Enerji', icon: 'energy' },
@@ -93,6 +96,10 @@ export class Hud {
   private readonly modEl: HTMLElement;
   private modPanel: HTMLElement;
   private readonly cardEl: HTMLElement;
+  /** F6.3-05: the right "Üniteler" drawer state, its tab and the map targeting bar. */
+  readonly unitsUi: UnitsUi = newUnitsUi();
+  private unitsTab!: HTMLElement;
+  private targetBar!: HTMLElement;
   private readonly resBtn = new Map<ResKind, HTMLButtonElement>();
   private readonly modBtn = new Map<ModuleId, HTMLButtonElement>();
   private scopeBtn!: HTMLButtonElement;
@@ -120,6 +127,15 @@ export class Hud {
     this.cardEl = document.body.appendChild(el('div', 'card hidden'));
     this.cardEl.id = 'card';
     this.cardEl.dataset.role = 'card';
+    // F6.3-05: narrow right-edge tab of the "Üniteler" drawer (shares the card's panel) and the targeting bar.
+    const tab = document.body.appendChild(el('button', 'units-tab', 'Üniteler'));
+    tab.dataset.role = 'units-tab';
+    tab.setAttribute('aria-label', 'Üniteler panelini aç/kapat');
+    tab.title = 'Üniteler';
+    tab.onclick = () => this.toggleUnitsDrawer();
+    this.unitsTab = tab;
+    this.targetBar = document.body.appendChild(el('div', 'target-bar hidden'));
+    this.targetBar.dataset.role = 'target-bar';
     this.buildBar();
     this.buildModules();
     // Outside tap closes the dropdown; a tap on the world that closes it does nothing else (input isolation).
@@ -727,6 +743,27 @@ export class Hud {
     info.dataset.role = armed ? 'card-complex-demolish-info' : 'card-complex';
   }
 
+  toggleUnitsDrawer(force?: boolean): void {
+    this.unitsUi.open = force ?? !this.unitsUi.open;
+    this.unitsTab.classList.toggle('active', this.unitsUi.open);
+    this.unitsTab.setAttribute('aria-pressed', String(this.unitsUi.open));
+    this.cardKey = '';
+    this.renderCard();
+  }
+
+  /** F6.3-05: visible targeting mode (what is being aimed and an easy cancel). */
+  renderTargetBar(): void {
+    const t = this.game.targeting;
+    this.targetBar.classList.toggle('hidden', !t);
+    this.targetBar.replaceChildren();
+    if (!t) return;
+    this.targetBar.appendChild(el('span', undefined, `${t.task === 'move' ? 'Hareket' : 'Keşif'} hedefi: haritada bir karoya dokunun (${t.unitIds.length} birim)`));
+    const c = this.btn('İptal', 'Hedeflemeyi iptal et', () => this.game.startTargeting([], t.task), this.targetBar);
+    c.dataset.role = 'target-cancel';
+    this.cardKey = '';
+    this.renderCard();
+  }
+
   private renderCard(): void {
     const g = this.game;
     const s = g.state;
@@ -735,6 +772,19 @@ export class Hud {
     // A left panel wide enough to reach the card's corner wins (narrow screens): the card would cover its buttons.
     const panel = ['economy-panel', 'life-panel', 'module-panel'].map((id) => document.getElementById(id)).find((e) => !!e && !e.classList.contains('hidden') && !e.hidden);
     const crowded = !!panel && panel.getBoundingClientRect().right + CARD_ROOM > innerWidth;
+    // F6.3-05: the drawer and the selection card are one right panel; the drawer wins while open.
+    if (this.unitsUi.open) {
+      const host = { state: s, player: g.player, submit: (env: Envelope) => g.submit(env), focusUnit: (id: Id) => this.focusUnit(id), startTargeting: (ids: Id[], task: 'move' | 'explore') => g.startTargeting(ids, task), targeting: g.targeting };
+      const key = `U:${unitsSig(s, g.player, this.unitsUi, g.targeting)}:${detailsOpen}:${crowded}`;
+      if (key === this.cardKey) return;
+      if (!this.cardKey.startsWith('U:')) this.cardEl.replaceChildren();
+      this.cardKey = key;
+      this.cardEl.classList.toggle('hidden', detailsOpen || crowded);
+      this.cardEl.classList.add('units-drawer');
+      renderUnitsDrawer(this.cardEl, host, this.unitsUi, () => ((this.cardKey = ''), this.renderCard()), () => this.toggleUnitsDrawer(false));
+      return;
+    }
+    this.cardEl.classList.remove('units-drawer');
     const show = !!p && !detailsOpen && !crowded && p.kind !== 'body';
     const key = show ? `${JSON.stringify(p)}:${Math.floor(s.tick / 60)}:${g.selectedUnit}:${this.demoArm}` : '';
     if (key === this.cardKey) return;
@@ -822,6 +872,23 @@ export class Hud {
       const owner = s.states.find((x) => x.id === sec.owner);
       const known = knowsFn(s, g.player)(body.id, sec.index);
       line(sec.owner === g.player ? 'Sizin sektörünüz' : !known ? 'Keşfedilmemiş' : !frameSightFn(s, g.player).live(body.id, sec.index) ? 'Görüş dışı (harita)' : owner ? owner.name : 'Sahipsiz');
+      // F6.3-05: tile tasks: the earliest safe finish among idle teams/vehicles (or a chosen one).
+      if (s.units.some((u) => u.owner === g.player && u.bodyId === body.id && (u.kind === 'scout' || u.kind === 'vehicle'))) {
+        const row = c.appendChild(el('div', 'lp-row'));
+        row.dataset.role = 'card-tasks';
+        for (const [task, label] of [['explore', 'Keşfe gönder'], ['survey', 'Analiz et']] as const) {
+          if (task === 'survey' && !known) continue;
+          const r = assignCandidates(s, g.player, body.id, sec.index, task);
+          const best = r.candidates[0];
+          const who = (x: { kind: string; unitId: Id }) => `${x.kind === 'vehicle' ? 'Araç' : 'Ekip'} #${x.unitId}`;
+          const b = this.btn(label, best ? `${label}: ${who(best)} · varış ~${best.travelH} sa · bitiş ~${best.finishH} sa (${best.note})` : `${label}: ${r.reason ?? 'uygun birim yok'}`, () => g.submit({ issuer: g.player, cmd: { type: 'assign', bodyId: body.id, sector: sec.index, task } }), row);
+          b.disabled = !best;
+          b.dataset.role = `card-${task}`;
+          if (best) line(`${label}: ${who(best)} · ~${best.finishH} sa${r.candidates.length > 1 ? ` (+${r.candidates.length - 1} aday)` : ''}`, 'hint').dataset.role = `card-${task}-best`;
+          else line(`${label}: ${r.reason ?? 'uygun birim yok'}`, 'hint').dataset.role = `card-${task}-why`;
+          for (const alt of r.candidates.slice(1, 3)) this.btn(`${who(alt)} ~${alt.finishH} sa`, `${label}: bunun yerine ${who(alt)}`, () => g.submit({ issuer: g.player, cmd: { type: 'assign', bodyId: body.id, sector: sec.index, task, unitId: alt.unitId } }), row).dataset.role = `card-${task}-alt`;
+        }
+      }
       if (sec.owner === g.player) {
         const blds = BUILDING_TYPES.filter((t) => sec.buildings[t]).map((t) => `${BUILDING_STYLE[t].label} ×${sec.buildings[t]}`);
         line(blds.length ? blds.slice(0, 3).join(' · ') + (blds.length > 3 ? ` +${blds.length - 3}` : '') : 'Yapı yok');
