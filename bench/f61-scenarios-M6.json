@@ -66,7 +66,7 @@
         "refined": 0,
         "firstRefinedH": null
       },
-      "ms": 964
+      "ms": 503
     },
     {
       "species": "karbon-su kara hepçil",
@@ -138,7 +138,7 @@
         "refined": 828,
         "firstRefinedH": 65
       },
-      "ms": 627
+      "ms": 390
     },
     {
       "species": "karbon-su kara hepçil",
@@ -206,7 +206,7 @@
         "refined": 0,
         "firstRefinedH": null
       },
-      "ms": 763
+      "ms": 450
     },
     {
       "species": "karbon-su kara hepçil",
@@ -312,7 +312,7 @@
         "refined": 1094,
         "firstRefinedH": 59
       },
-      "ms": 540
+      "ms": 434
     },
     {
       "species": "karbon-su kara hepçil",
@@ -380,7 +380,7 @@
         "refined": 0,
         "firstRefinedH": null
       },
-      "ms": 489
+      "ms": 493
     },
     {
       "species": "karbon-su kara hepçil",
@@ -486,7 +486,7 @@
         "refined": 1218,
         "firstRefinedH": 107
       },
-      "ms": 493
+      "ms": 527
     },
     {
       "species": "silisyum-metan sucul otçul",
@@ -556,7 +556,7 @@
         "refined": 0,
         "firstRefinedH": null
       },
-      "ms": 274
+      "ms": 401
     },
     {
       "species": "silisyum-metan sucul otçul",
@@ -570,7 +570,7 @@
         "start": 9,
         "produced": {
           "bio": 306,
-          "tech": 318,
+          "tech": 342,
           "space": 306
         },
         "projects": [
@@ -612,7 +612,7 @@
         "style": "mechanical",
         "designs": 1,
         "count": 2,
-        "km": 2160,
+        "km": 2501,
         "techH": 648
       },
       "pop": [
@@ -628,7 +628,7 @@
         "refined": 850,
         "firstRefinedH": 62
       },
-      "ms": 259
+      "ms": 312
     },
     {
       "species": "silisyum-metan sucul otçul",
@@ -698,7 +698,7 @@
         "refined": 0,
         "firstRefinedH": null
       },
-      "ms": 491
+      "ms": 569
     },
     {
       "species": "silisyum-metan sucul otçul",
@@ -786,7 +786,7 @@
         "style": "mechanical",
         "designs": 1,
         "count": 2,
-        "km": 9180,
+        "km": 8820,
         "techH": 181
       },
       "pop": [
@@ -802,7 +802,7 @@
         "refined": 976,
         "firstRefinedH": 59
       },
-      "ms": 475
+      "ms": 568
     },
     {
       "species": "silisyum-metan sucul otçul",
@@ -872,7 +872,7 @@
         "refined": 0,
         "firstRefinedH": null
       },
-      "ms": 497
+      "ms": 573
     },
     {
       "species": "silisyum-metan sucul otçul",
@@ -885,8 +885,8 @@
         "researched": 27,
         "start": 27,
         "produced": {
-          "bio": 20546,
-          "tech": 5302,
+          "bio": 20561,
+          "tech": 5334,
           "space": 5456
         },
         "projects": [],
@@ -914,8 +914,8 @@
           "B_ALLOYS",
           "B_MATERIALS",
           "B_DEEP_SURVEY",
-          "B_RARE",
           "C_FLIGHT",
+          "B_RARE",
           "C_INSTRUMENTS",
           "B_PROPELLANT"
         ],
@@ -938,15 +938,15 @@
           "B_EXTRACTION": 241,
           "B_PHOTOVOLTAIC": 248,
           "B_GEO_SURVEY": 284,
-          "B_REFINING": 287,
-          "B_UNDERGROUND": 314,
+          "B_REFINING": 286,
+          "B_UNDERGROUND": 308,
           "B_ALLOYS": 336,
-          "B_MATERIALS": 368,
-          "B_DEEP_SURVEY": 383,
-          "B_RARE": 417,
-          "C_FLIGHT": 419,
-          "C_INSTRUMENTS": 432,
-          "B_PROPELLANT": 444
+          "B_MATERIALS": 364,
+          "B_DEEP_SURVEY": 380,
+          "C_FLIGHT": 412,
+          "B_RARE": 415,
+          "C_INSTRUMENTS": 427,
+          "B_PROPELLANT": 441
         },
         "observationH": 30,
         "firstObservatoryH": 178
@@ -960,7 +960,7 @@
         "style": "mechanical",
         "designs": 1,
         "count": 2,
-        "km": 95040,
+        "km": 5002,
         "techH": 192
       },
       "pop": [
@@ -976,7 +976,7 @@
         "refined": 1110,
         "firstRefinedH": 74
       },
-      "ms": 581
+      "ms": 681
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -1048,7 +1048,7 @@
         "refined": 0,
         "firstRefinedH": null
       },
-      "ms": 319
+      "ms": 330
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -1120,7 +1120,7 @@
         "refined": 732,
         "firstRefinedH": 69
       },
-      "ms": 255
+      "ms": 319
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -1192,7 +1192,7 @@
         "refined": 0,
         "firstRefinedH": null
       },
-      "ms": 310
+      "ms": 403
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -1292,7 +1292,7 @@
         "refined": 930,
         "firstRefinedH": 61
       },
-      "ms": 340
+      "ms": 404
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -1364,7 +1364,7 @@
         "refined": 0,
         "firstRefinedH": null
       },
-      "ms": 549
+      "ms": 581
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -1464,7 +1464,7 @@
         "refined": 1008,
         "firstRefinedH": 61
       },
-      "ms": 573
+      "ms": 542
     }
   ]
 }

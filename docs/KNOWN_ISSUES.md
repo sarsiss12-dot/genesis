@@ -45,9 +45,11 @@ Headless, GPU'suz (SwiftShader) Chromium'da CPU 4× yavaşlatılmışken DPR 2'd
 ## KI-0014 · AÇIK (emülasyonda düzeltildi, cihazda doğrulanmadı) · Yüksek — Gerçek Android ekranında gövdeler ve yörünge halkaları elips
 Kaynak: kullanıcının Render ekran görüntüleri (TR-010). F1.0-01'de yeniden üretilecek ve düzeltilecek. Kök neden henüz doğrulanmadı. İncelenecek aday: tuvalin CSS boyutu `100vw×100vh`, arka belleği ve kamera ise `innerWidth×innerHeight`. Mobil tarayıcıda araç çubuğu görünürken `100vh` ≠ `innerHeight` olabilir; bu da tuvalin dikey olarak gerilmesine yol açar.
 F1.0-01 güncellemesi (TR-011): Mekanizma emülasyonda yeniden üretildi (oran 0,846) ve düzeltildi; tuval artık ölçülen kutusundan boyutlanıyor. Gerçek cihazda doğrulama bekliyor.
+- **F6.1-01:** HUD ölçeği %70–120 (`--hud-z`), kısa ekran sınıfları, kilitte pinch+pan; Pixel 7 emülasyonunda (640×360, 863×360) android e2e 42/42. Gerçek cihazda doğrulama hâlâ yok; durum değişmedi.
 
 ## KI-0015 · AÇIK · Orta — Tarayıcı arayüzü oyun alanını daraltıyor
 Ekran görüntülerinde tarayıcı adres çubuğu ve sistem çubukları yatay ekranda alanın önemli bir kısmını kaplıyor. F1.0-01: ⛶ tam ekran düğmesi ve tam ekran olmadığında PWA kurulum rehberi eklendi; manifest zaten `display: fullscreen`. Gerçek cihazda doğrulanmadı.
+- **F6.1-01:** %70 ölçekte üst çubuk 33,6 px; oyun alanı payı arttı (emülasyon). Gerçek cihaz/PWA doğrulaması yok.
 
 ## KI-0016 · AÇIK · Orta — Sis ve oyuncu başına bilgi sınırı UI'da yok
 Tarayıcı demosu tüm gövdeleri ve sektörleri gösteriyor. GEN-EXP-01..03 ile F1-06, F1-12 ve F8-05 uygulanana kadar yeni görsel özellikler gizli veri göstermemeli; F1.0 yalnızca F0'da zaten görünen veriyi kullanır. Snapshot filtresi (F0-08) yalnızca stokları gizliyor. F1.0-03: yeraltı alanları (yatak, derinlik, yuvalar, yeraltı binaları) artık başka devletlere ve seyirciye gönderilmiyor; arayüz yeraltı hücrelerini yalnızca kendi sektörlerinde çiziyor. F2.0-05: diğer devletlerin türü ve bulunulmayan gövdelerdeki yerli yaşam projeksiyonda gizli; arayüz başka türün dünyasında yaşam çizmiyor. Tek oyunculu arayüz hâlâ tam durumu kullanıyor (diğer devletlerin sektörleri görünür).
@@ -107,6 +109,7 @@ YZ türleri ve başlangıçları üretiliyor, ancak YZ ekonomisi, ordusu ve geni
 - **F3.0 (azaltıldı):** YZ devletleri 6 saatte bir, devlet başına en çok 4 doğrulanmış komutla karar veriyor (iş modu, hasat, gerekli pompa/çiftlik/konut, izinli keşif; DEC-0028 Karar 6). Testli: deterministik, bütçeli, reddedilen komut yok. Hâlâ açık:
   - genişleme, diplomasi ve ordu (F6/F9);
   - çok oyunculu oyunda insan oyuncuya devredilen YZ devleti (KI-0026).
+- **F6.1-03:** YZ laboratuvar dengesi (henüz kurulmamış havuz önce; odak havuzu 150k nüfus başına ek), boş alan şebeke dışındaysa yerel üretici, hazır sınıfa göre araç tasarımı/revizyon, biyolab yalnız doğum sektörü uygunsa. 500k karbon: araştırma 11 → 28. İleri depo kurma ve genişleme hâlâ yok (KI-0055).
 
 ## KI-0025 · AÇIK · Orta — Canlı, menü ve yakın zoom görselleri kullanıcı/gerçek cihaz değerlendirmesi görmedi
 F2.1-02/05/07 görselleri yalnızca masaüstü Chromium ve emülasyon ekran görüntüleriyle kontrol edildi (docs/screenshots/F2.1). Bilinen zayıflıklar:
@@ -124,8 +127,9 @@ Kullanıcı beğenisi ve gerçek Android performansı bilinmiyor (KI-0001).
 `isAiState`, tür kaydının kökenine (`origin: 'ai'`) bakar. İleride bir istemci YZ türünün devletini devralırsa YZ o devlet için de komut üretir. Şu anki çok oyunculu altyapı (bellek içi, KI-0002) tür kipinde devlet devri sunmadığı için bugün tetiklenmiyor. Çözüm: devlet başına "kontrol eden" alanı (F8).
 - **F4.0-01 kapanış:** Her devletin kayıtlı `controller` alanı var (`human` / `ai`). YZ yalnızca `controller === 'ai'` devletler için komut üretir. Denetçi yalnızca host komutuyla (`setController`) değişir. Bir istemci katılınca devlet insana geçer, bağlantı kopunca insan kalır, `handBack` ile YZ'ye döner. Aynı tick'te devralma YZ turundan önce uygulanır. v6 → v7: F3.0 YZ türleri YZ kalır. Testler: `tests/f40sim.test.ts` (5 test). Gerçek ağ üzerinde doğrulanmadı (KI-0002).
 
-## KI-0027 · AÇIK · Düşük — İş gücü koloni (gövde) düzeyinde
+## KI-0027 · AÇIK (F6.1-02 ile azaltıldı) · Düşük — İş gücü koloni (gövde) düzeyinde
 İşçiler gövde içinde serbestçe dağılır: bir sektördeki çiftliğe diğer sektörün nüfusu çalışır, yürüme/ulaşım yok. Sektör başına iş gücü ve lojistik F4'te ele alınacak. Bina işçi tablosu (`BUILDING_JOBS`) F4 rezervasyon API'sinin temeli; rezervasyon işlevi henüz yok.
+- **F6.1-02 (azaltıldı):** 6 iş kategorisi (besin ve yaşam sıvısı, enerji ve hizmet, maden, sanayi ve üretim, inşa ve bakım, bilim), kategori başına yüksek/normal/düşük öncelik (`laborLevel` komutu), güvenlik tabanı (besin/enerji önce), kapanan binada fazla işçinin aynı saatte serbest kalması; kayıt v11 göçü (eski sanayi işi bina ağırlığıyla bölünür). 50k/500k tablolarında tüm kategoriler tam kadrolu (f61labor, 8 test). Kalan: işçiler hâlâ gövde içinde serbest dolaşıyor (sektör/yürüme yok), bina başına slot rezervasyonu yok.
 
 ## KI-0028 · AÇIK · Düşük — Uyduların güneş yönü ve hava modeli yaklaşık
 `sunlight()` uydularda ebeveyn gezegenin yörünge açısını kullanır; tutulma ve gölge yok. Hava 6 saatlik dönemlerde değişen hash tabanlı bölgesel durumdur. Cephe, rüzgâr ve mevsim yok. Değerler oyun varsayımıdır.
@@ -157,6 +161,7 @@ F3.0 sayıları (iş başına işçi, büyüme, kriz eşikleri, hasat yüzdeleri
 ## KI-0031 · AÇIK · Orta — Ekonomi dengesi ve küçük koloni sanayisi oyun testi görmedi
 F4.0 sayıları (maden hızı 20 t/sa/bina × doluluk × güç, rafineri 4 parti/sa, atölye 2 parti/sa, iş emri ekibi 200 kişi, en çok 3 aktif emir, depo 4.000 + 6.000/depo t, güneş 150 kW × ışık, jeotermal 180 kW, batarya 1.000 kWh / 200 kW) senaryo testleriyle sınırlandı, oyuncuyla denenmedi. Küçük kolonilerde (3k) işçi yaşam işlerine gittiği için sanayi çoğu zaman boş durur; panel nedenini "personel yok" diye yazar. 10.000 bina yük testinde işçi doyduğu için üretim düşük kalır (maliyet testi, denge değil).
 - **F4.1:** 3k kolonilerde sanayi yaşam güvenliği tabanından sonra kadrolanıyor; YZ 60 günde rafineriyle çelik ve tel yapıyor, oynanış akışında maden/rafineri/tank/depo 6 günde bitti. Denge hâlâ oyuncuyla denenmedi; 500k ürün gecikmesi KI-0039.
+- **F6.1-03:** atölye rafineri yokken çelik 60 / tel 30 t yedek tutuyor; ilk rafineri kapısı hizmet payını da sayıyor; M1/M6/M7 senaryolarında kıtlık/kriz 0. Oyuncuyla denge testi hâlâ yok. M6 laboratuvarsız 30 günde "made" 60 → 30 (yedek nedeniyle; bilinçli).
 
 ## KI-0032 · AÇIK · Orta — Mimari görseller sade 2D silüet
 Dört mimari dil (eklemli kabuk, kıvrımlı kafes, katmanlı mineral, organik lif) biçim olarak ayrışıyor, yalnızca renk değil. İşleve göre silüet ve süs, gölge/yan yüz, inşaat iskelesi, yıkım işareti, hasar (çatlak, kararma, duman) ve şebekesiz sanayi simgesi var. Eksik: sucul ve yeraltı ortamına özel biçimler, malzeme dokusu, işletme animasyonu, yakın kamera/çerçeveleme iyileştirmesi, kullanıcı görsel değerlendirmesi. Yakın düzey yalnızca sektör yayı ≥ 36 px iken çiziliyor.
@@ -212,8 +217,9 @@ Laboratuvarsız 3k koloni yalnız açık araştırmayla 30 günde 15–16 teknol
 **F5.1-02:** her site kendi yuvasında, kendi zemininde (sıvıda deniz tabanı) ve arazi eğimiyle çiziliyor ve seçiliyor; eğim sınırı; yumuşak hava pusu ve ince mülkiyet halkası.
 Binalar sektör başına zemin çarpanıyla oturuyor; bina başına `terrainAt` normal/tanjant/footprint ve eğim sınırı yok. Mülkiyet çizgisi araziyi izlemiyor; gri hava çizgisinin kaynağı incelenmedi; bulut/flora zoom uyumu yok.
 
-## KI-0046 · AÇIK · Orta — Hibrit 3k koloni 30 günde ilk rafine ürünü çıkaramıyor (F5.1-05 sonrası)
+## KI-0046 · KAPALI (F6.1-03) · Orta — Hibrit 3k koloni 30 günde ilk rafine ürünü çıkaramıyor (F5.1-05 sonrası)
 M1'de hibrit-formamid yeraltı kemotrof 3k koloni 30 günde 55 t rafine ürün yaptı (F5.0: 830 t); ilk üretim saati yok, tamamlanan emir 1. Diğer üç 3k koloni 790–966 t. Olası neden: açık araştırma yavaşlayınca rafineri/çıkarım önkoşulları (B_EXTRACTION, B_LOGISTICS) 30 günde bitmiyor. Çözüm yolu: tür başlangıç bağışı veya YZ öncelik sırası; oyuncu testinden önce karar verilmedi.
+- **F6.1-03 (kapandı):** kök neden boştaki atölyenin işçi talebinin ilk rafineri kapısında sayılması ve atölyenin başlangıç çelik/telini pilon ve üreticiye bırakmadan tüketmesiydi. Düzeltme sonrası M1 hibrit 3k: 730 t rafine ürün, ilk üretim 62. saatte (bench/f61-scenarios-M1.json; f61industry testleri).
 
 ## KI-0047 · AÇIK · Düşük — Bilgi sınırı kalanları (F5.1-01)
 - Son görülen bilgisi yalnız birimler için; yabancı koloni/tesis için son görülen hafızası yok (görüş dışında hiçbir şey gösterilmiyor, sızıntı yok).
@@ -226,18 +232,23 @@ M1'de hibrit-formamid yeraltı kemotrof 3k koloni 30 günde 55 t rafine ürün y
 - Eğim sınırı kara yuvalarının yaklaşık %1–2'sini reddeder; temel adaptasyonu yok.
 - Ekip hızı sabit (600 km/oyun-saati); depo stok kapasitesi ayrı sınır değil; bölge otomasyonu "neden kuramadı" açıklaması mevcut bekleme nedenleriyle sınırlı.
 - Orta zoomda (863×360 kaynak katmanı) mülkiyet halkası hâlâ belirgin mavi bant gibi okunuyor; sağ kenarda gri bir hava/sınır çizgisi seçilebiliyor; arazi kenarı yer yer sivri. Kullanıcı görsel değerlendirmesi yapılmadı.
+- **F6.1-04:** bu pakette yeni kod yok (bütçe P0'a ayrıldı). Mevcut: kompleks site'leri (F5.1-02), ekip ETA'sı (`order.arrive`), deniz tabanı portu testi. Çok yuvalı footprint ve en yakın ulaşılabilir depo seçimi F6.2'ye.
 
 ## KI-0049 · AÇIK · Düşük — Damar kalanları (F5.1-04)
 Malzeme hedef stoğuna göre otomatik maden yerleşimi yok; meteor tortusunun damara katılması ve YZ'nin damar hedefi seçmesi ayrı testle doğrulanmadı.
+- **F6.1-04:** yeni kod yok; otomatik maden yerleşimi ve YZ damar hedefi açık.
 
 ## KI-0050 · AÇIK · Orta — Araç taşıma rolü yalnız veri sözleşmesi (F6.0-04)
 Taşıma tasarımı yük kapasitesi (`cargoT`) taşır ve üretilebilir, fakat yükleme/boşaltma ve ekip taşıma emri yok. Filo içi yakıt aktarımı yok (yalnız limandan ikmal).
+- **F6.1-05:** taşıma emri ve grup özeti bu pakette yapılmadı; F8'e (lojistik) ertelendi.
 
 ## KI-0051 · AÇIK · Düşük — Araç ortam fiziği basitleştirildi (F6.0-04/05)
 Düşük yerçekimi verim etkisi yok; uçak için ayrı acil iniş yok (güvenli park); organik bakım/yaşam desteği tek rezerv; liman şarjı şebeke talebine eklenmiyor (yalnız fazlayı kullanır). Biyolojik hareket profili yalnız hız/yakıt değerleriyle farklı.
+- **F6.1-05:** hava aracı için acil iniş eklendi (yakıt biterse en yakın karaya iniş, yoksa hasarlı acil iniş, sıvıda çift hasar); hızlı araç her sektör sınırında eve dönüş payını kontrol ediyor; park hâlinde yakıt harcanmıyor (testli). Düşük yerçekimi ve organik yaşam desteği hâlâ basit.
 
-## KI-0052 · AÇIK · Düşük — Hava ve sualtı araçları e2e'de denenmedi (F6.0-07)
+## KI-0052 · KAPALI (F6.1-05) · Düşük — Hava ve sualtı araçları e2e'de denenmedi (F6.0-07)
 Hava/sualtı sınıfları simülasyon testlerinde (sınıf geçişi, `bodyBlock`, grup) var; arayüz e2e'si ve ekran görüntüleri kara aracıyla. Kâşif birimleri araç sözleşmesine taşınmadı (ayrı tür). AI M1'de keşif kilometresi çoğu koloni için 0 (karada keşfedilmemiş sektör kalmamış).
+- **F6.1-05 (kapandı):** `e2e/airsub.e2e.mjs` (sabit tohum, PC): sınıf seçimi, şablon, ad, kaydet, Üret ×1, doğum, filo sekmesinden Keşif, ikmal ve hareket — hava ve sualtı için 5/5 PASS. Kurulum beyan edilmiştir (teknolojiler, kıyı sektörü, atölye + jeotermal + depo, 3 sektör bilinmez yapılır). Bu tur sırasında bulunan sınır salınımı hatası düzeltildi.
 
 ## KI-0053 · AÇIK · Düşük — Araç teknoloji ağacı tek düğüm
 C_VEHICLES tek giriş düğümü; mekanik/organik ve kara/su/sualtı ayrı alt dalları yok (parça kilitleri C_SONAR, C_FLIGHT, B_PROPELLANT gibi mevcut düğümlere bağlı). Tasarım karşılaştırma görünümü yok.
@@ -255,3 +266,16 @@ Neden: binalar artık tek tek kendi yuvalarında çiziliyor; 10k bina senaryosun
 - dönen açıdan türeyen sprite tohumu nedeniyle önbelleğin her karede kaçması.
 
 Kalan seçenekler: yakın zoomda grup sayısı tavanı ya da sektör başına önbellekli katman. Gerçek cihazda ölçülmedi (KI-0001).
+
+## KI-0055 · AÇIK · Orta — Keşif araçları tam depo menzilinin ötesindeki hedeflere gidemiyor (F6.1-03/05)
+Kalan keşif hedefleri tek depolu gidiş-dönüş menzilinin ötesinde olduğunda araç artık döngüye girmiyor, açık neden gösteriyor ("menzil içinde keşfedilecek alan kalmadı"). Ancak ne oyuncu ne YZ ileri depo/ikmal noktası kuruyor; M1/M7 senaryolarında birçok YZ aracı 30 günde 0 km. Çözüm: YZ'nin ileri depo kurması ve daha uzun menzilli tasarım seçmesi (F6.2/F8).
+- F6.1 bench: silisyum-metan YZ keşif kilometresi düştü (500k 32.400 → 5.002 km). Bir kısmı F6.0'daki sınır salınımının sahte kilometresi; keşfedilen sektör sayısı ölçülmediği için kalanın erken dönüşten mi geldiği doğrulanmadı.
+
+## KI-0056 · AÇIK · Düşük — %70 HUD ölçeğinde en küçük dokunma hedefi 28 px (F6.1-01)
+%70'te en küçük düğme 28×28 ekran pikseli; 36 px tavsiyesinin altında. Kilit düğmesi geçişini koruyor, kaydırma ⌂ ile sıfırlanıyor. Kullanıcı %80+ seçebilir; gerçek cihazda dokunma doğruluğu ölçülmedi.
+
+## KI-0057 · AÇIK · Düşük — 3k Si/B biyo-organik koloniler aracı geç alıyor (F6.1-03)
+M1'de 3k silisyum/bor biyo-organik koloniler C_VEHICLES'i ~27–30. günde açıyor; araç sırası ilerliyor, kilitlenme yok, ancak 30 günde araç doğmayabilir. 50k bor biyo-organik (M7) 2 araç yapıyor.
+
+## KI-0058 · AÇIK · Düşük — Denizaltı batarya ikmali yalnız şebeke fazlasından (F6.1-05)
+Limanda batarya stoğu yalnız şebeke fazlasıyla doluyor; fazla düşükse sualtı aracı uzun süre "ikmal bekleniyor" durumunda kalıyor (e2e'de bu yüzden 3 oyun günü). İkmal önceliği/şebeke talebine ekleme yok.

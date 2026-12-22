@@ -508,3 +508,26 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
   - düşük yerçekimi etkisi yok;
   - liman şarjı şebeke talebine eklenmez (yalnız fazla);
   - taşıma rolü kapasite verisi taşır ama yük taşıma emri yok.
+
+## DEC-0046 · 2026-12-22 · KABUL — HUD ölçeği, yerinde DOM yamalama ve kilitli pinch+pan (F6.1-01)
+- **Karar 1: HUD ölçeği.** Ayarlarda %70–120 (5'lik adım), tek CSS değişkeni `--hud-z` ile; kısa ekranlarda (`hud-short`, `hud-tiny`, `n900`, `n700`) katlanan modül şeridi. Ölçülen: %70'te üst çubuk 33,6 px, en küçük düğme 28×28 (KI-0056); %120'de 57,6 px ve 48×48.
+- **Karar 2: Yerinde yamalama (`morph`).** Canlı paneller (ekonomi, yaşam, araştırma, araç) her yenilemede yeniden kurulmak yerine yeni ağaçla yerinde eşlenir; kaydırma ve odak korunur. `on*` işleyicileri kopyalanır; form denetimlerinde işleyici çalışmadan önce canlı değer, işleyicinin kapattığı yeni öğeye aktarılır (bu yapılmayınca araç tasarım adı kayboluyordu, F6.1-05'te bulundu ve düzeltildi).
+- **Karar 3: Kilitli kamera.** Kilit açıkken de pinch hem yakınlaştırır hem kaydırır; kilit yeniden uygulanır, kaydırma ⌂ ile sıfırlanır.
+
+## DEC-0047 · 2026-12-22 · KABUL — Altı iş kategorisi, öncelik düzeyleri ve kayıt v11 (F6.1-02)
+- **Karar 1: Kategoriler.** `food`, `service`, `mining`, `industry`, `build`, `science`. Maden → maden; güneş/jeotermal → hizmet; biyolab/teknolab/gözlemevi → bilim. Atölye araç üretimi sanayi, biyolab araç büyütmesi bilim işçisiyle çalışır.
+- **Karar 2: Öncelik.** Otomatik modda kategori başına yüksek/normal/düşük (`laborLevel`; normal anahtarı siler). Sıra: ekip ilk dilimi → düzeye göre (kararlı) → yaban; güvenlik tabanı (besin, enerji üreticisi işçileri + hizmetin yarısı) her zaman önce.
+- **Karar 3: Anında üst sınır.** Bir kategorinin talebi düşünce fazla işçi aynı saatte serbest kalır; artış kademeli kalır.
+- **Karar 4: Göç.** Kayıt v11, şema 11, protokol 11. v10'daki `industry` işi ve payı o anki bina ağırlıklarıyla maden/sanayi/hizmet/bilim'e en büyük kalanla bölünür; öncelik listesinde `industry` → `mining, industry, science`; kayıt günlüğündeki `setLabor` komutları da yeniden yazılır. Fikstür: `tests/fixtures/save-v10-f60-species.json`.
+
+## DEC-0048 · 2026-12-22 · KABUL — İlk rafineri, atölye yedeği ve YZ bilim dengesi (F6.1-03)
+- **Karar 1:** İlk rafineri kapısı `işgücü − çekirdek − bakım − ⌈hizmet/2⌉ ≥ iş emri ekibi`; boştaki atölyenin talebi sayılmaz.
+- **Karar 2:** Gövdede rafineri yokken atölye çelik 60 t / tel 30 t yedek bırakır (pilon ve üretici için).
+- **Karar 3:** YZ laboratuvar seçimi: henüz hiç kurulmamış açık havuz önce; odak havuzunda 150k nüfus başına ek laboratuvar. Boş alana şebeke ulaşmıyorsa yerel güneş/jeotermal önerilir.
+- **Karar 4:** YZ araç tasarımı tesisi hazır olan sınıfı seçer; tesis yalnız o sınıfın doğabileceği sektöre kurulur; eski tasarımlı boştaki araç retrofit edilir.
+
+## DEC-0049 · 2026-12-22 · KABUL — Hava aracı acil inişi ve sektör sınırında dönüş denetimi (F6.1-05)
+- **Karar 1:** Uçarken yakıtı biten hava aracı kalan menzilde en yakın karaya iner; yoksa acil iniş: araç durur, kondisyon −250 (sıvıda −500), görev iptal. Yerde/limanda duran araç acil iniş yapmaz, ikmal bekler.
+- **Karar 2:** Hareket eden araç her sektör sınırında en yakın limana güvenlik paylı (×1,2) yakıtı kontrol eder; yetmiyorsa hemen limana döner (saatlik denetim hızlı araç için kabaydı). Dönüş görevindeki hava aracı eve yetmiyorsa ulaşılabilir limana/karaya sapar.
+- **Karar 3:** Keşif hedefi yalnız tam depo gidiş-dönüş menzilindeki sektörlerden seçilir; kalmamışsa açık neden gösterilir (KI-0055).
+- **Karar 4:** Hedef sektörün içindeyken yön merkeze göre seçilir (uzak kenardan giren araç sınırda salınıyordu).

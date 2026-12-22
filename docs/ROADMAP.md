@@ -951,20 +951,29 @@ Kaynak: [prompts/F5.1-F6.0](prompts/F5.1-F6.0.md), bağımsız inceleme [reviews
 Prompt: [prompts/F6.1.md](prompts/F6.1.md) (main `88833b3`'ten dosya olarak alındı). Taban `b1b2ba2`. Öncelik [ROADMAP_PRIORITY_V3](ROADMAP_PRIORITY_V3.md) ve [inceleme](reviews/F5.1-F6.0.md). Main merge/deploy yok; F6.2/F7 başlatılmaz.
 
 ### F6.1-00 — Başlangıç, kabul tabanı (P0)
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
+- Kanıt: istem/V3/inceleme dosya olarak alındı, görev blokları · Commit: 74b35a0
 ### F6.1-01 — Android: HUD ölçeği %70–120, canlı listelerde konum, kilitte pinch+pan (P0; KI-0014/0015)
-- Durum: BEKLİYOR
+- Durum: KISMEN
+- Kanıt: android e2e 42/42 (640×360, 863×360, PC), f61android (3), hud e2e %120 · Kalan: gerçek cihaz (KI-0001/0014/0015); %70'te 28 px dokunma hedefi (KI-0056) · Commit: 87128e5, fa4b9b5
 ### F6.1-02 — İstihdam slotları ve öncelik (P0; KI-0027)
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
+- Kanıt: f61labor (8), life e2e F6.1-02, v10 fikstür göçü, 50k/500k tabloları · Kalan: sektör düzeyi iş gücü (KI-0027 azaltıldı) · Commit: 706d622
 ### F6.1-03 — Sanayi, bilim ve YZ darboğazları (P0; KI-0046, KI-0031, KI-0024, KI-0052)
-- Durum: BEKLİYOR
+- Durum: KISMEN
+- Kanıt: f61industry (5), bench/f61-scenarios-M1|M6|M7.json; KI-0046 kapandı · Kalan: menzil dışı keşif/ileri depo (KI-0055), 3k Si/B geç araç (KI-0057) · Commit: bdc3fa2
 ### F6.1-04 — Fiziksel yerleşim, depo hizmeti, damar (P1; KI-0048, KI-0049)
 - Durum: BEKLİYOR
+- Bu pakette yeni kod yok (bütçe P0'a); mevcut F5.1 site/ekip ETA/damar davranışı f51sim ile geçiyor · Kalan: KI-0048, KI-0049 → F6.2
 ### F6.1-05 — Yerel araç görev ve ikmal kabulü (P1; KI-0050..0053)
-- Durum: BEKLİYOR
+- Durum: KISMEN
+- Kanıt: airsub e2e 5/5, vehicles e2e, f61vehicles (5) · Kalan: grup özeti ve kargo (KI-0050 → F8), denizaltı ikmal önceliği (KI-0058) · Commit: bdc3fa2, fa4b9b5
 ### F6.1-06 — Bilgi yetkisi, kayıt, determinizm (P0 çapraz)
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
+- Kanıt: laborLevel yetki testleri, v10→v11 fikstürü, v9 fikstürleri, determinizm/replay ve nüfus korunumu (f61labor), tam Vitest · Commit: 706d622
 ### F6.1-07 — Performans (P1; KI-0054, KI-0020, KI-0012)
-- Durum: BEKLİYOR
+- Durum: KISMEN
+- Kanıt: TR-042 (A/B 5 senaryo × 3; 10k bina çizimi 13,21 → 11,85 ms, 14,11 hedefinin altında; Node 30 gün süreleri) · Kalan: profil/hotspot analizi ve ayrı optimizasyon yok, ideal 10,78 ms'ye ulaşılmadı (KI-0054); gerçek cihaz FPS yok · Commit: rapor commit'i
 ### F6.1-08 — Kabul, test, rapor (P0)
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
+- Kanıt: verify, ui e2e, bench M1/M6/M7, görüntüler, rapor, belgeler · Commit: rapor commit'i

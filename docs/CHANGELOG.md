@@ -2,6 +2,27 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — F6.1 (geliştirme dalında; dağıtılmadı)
+
+### Düzeltildi
+- **İlk rafine ürün (F6.1-03, KI-0046 kapandı):** hibrit 3k koloni artık ilk rafine ürünü yapıyor (M1: 730 t, ilk 62. saat). Boştaki atölyenin işçi talebi ilk rafineri kapısını tıkamıyor; atölye rafineri yokken çelik/tel yedeği bırakıyor.
+- **500k karbon bilim (F6.1-03):** YZ tek havuza kilitlenmiyor; araştırma 11 → 28, laboratuvarlar o4/t1/b1.
+- **Biyo-organik YZ araçları (F6.1-03):** biyolab yalnız aracın doğabileceği sektöre kuruluyor; B50k M7: 0 → 2 araç.
+- **Araç sınır salınımı (F6.1-05):** hedef sektöre uzak kenardan giren araç sınırda gidip gelip yakıt yakıyordu; artık merkezde duruyor.
+- **Hızlı araç menzili (F6.1-05):** uçak saatte birkaç sektör geçtiği için saatlik dönüş denetimi kabaydı; artık her sektör sınırında. Yakıtı biten uçak karaya iniyor ya da hasarlı acil iniş yapıyor; yerde duran uçak acil iniş yapmıyor.
+- **Canlı panel formları (F6.1-05):** yerinde yamalama sonrası araç tasarım adı/sınıfı kayboluyordu ("önce bir ad verin"); düzeltildi.
+- **Biyolab araç büyütmesi** bilim işçisiyle çalışıyor (6 kategori ayrımı sonrası sanayi işçisi bekliyordu).
+
+### Eklendi (oynanış)
+- **Android HUD ölçeği (F6.1-01):** %70–120, kısa ekran katlama, canlı listelerde kaydırma/odak korunuyor, kilitli kamerada pinch+pan.
+- **İstihdam (F6.1-02, KI-0027 azaltıldı):** 6 iş kategorisi, yüksek/normal/düşük öncelik (Yaşam paneli ▲●▼), güvenlik tabanı, kapanan binada anında serbest kalma, iş gücü özeti satırı.
+- **Keşif menzili (F6.1-05):** tam depo gidiş-dönüş menzilinin ötesindeki hedefler seçilmiyor; açık neden mesajı.
+
+### Teknik
+- Kayıt v11, şema 11, protokol 11; v10 → v11 göçü (iş bölme, öncelik, günlük komutları) ve v10 fikstürü.
+- Yeni testler: f61android (3), f61labor (8), f61industry (5), f61vehicles (5); yeni e2e: android (42 denetim), airsub (5 denetim).
+- Bench: `bench/f61-scenarios-M1|M6|M7.json`.
+
 ## [Yayınlanmamış] — F5.1 + F6.0 (geliştirme dalında; dağıtılmadı)
 
 ### Düzeltildi

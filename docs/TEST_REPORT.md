@@ -638,3 +638,28 @@ Yöntem: `e2e/ab.mjs`, Pixel 7 yatay emülasyonu, CPU 4×, kalite yüksek, aynı
 - İlk adayda 10k bina çizimi 20,8 ms'ydi. İki çizim hatası giderildi (O(n²) grup kopyası, dönen açıya bağlı sprite tohumu); kalan +3,3 ms tek tek site çiziminden geliyor (KI-0054).
 - 200 araç 20 saatte 554.075 km yol aldı, tekrarlar arasında aynı.
 - Emülatör sonuçları gerçek telefon FPS'i değildir.
+
+### TR-041 · 2026-12-22 · F6.1 sim/kayıt · GEÇTİ (Node; gerçek ağ YOK)
+- `npm run verify`: lint, typecheck, build geçti; Vitest **33 dosya / 371 test / 0 hata**.
+- Yeni: f61android (3), f61labor (8: 6 kategori, 3k/50k/500k/1,25M defter değişmezleri, O(bina) süresi, düzey/boost, `laborLevel` yetkisi + kayıt, kapanan çiftlikte anında üst sınır, v10 → v11 fikstür göçü, determinizm + round trip + nüfus korunumu), f61industry (5), f61vehicles (5: park yakıtı, denizde acil iniş, sınıf geçişi, şablonlar, sınır salınımı regresyonu).
+- 50k/500k slot tabloları ve bench M1/M6/M7: [reports/F6.1](reports/F6.1.md) §2.2 ve §4 (`bench/f61-scenarios-*.json`). M1'de 12/12 koloni rafine ürün yapıyor; kıtlık/kriz 0.
+
+### TR-042 · 2026-12-22 · F6.1-07 (KI-0054) · ÖLÇÜLDÜ (emülasyon; gerçek cihaz yok)
+`node e2e/ab.mjs f60=<b1b2ba2> f61=<fa4b9b5> -- <senaryo> 3`, Pixel 7 yatay, CPU 4×, 3 tekrar medyan. Ham: `e2e/results/ab-f61-final-*.json`.
+
+| Senaryo | FPS F6.0 / F6.1 | Kare p95 ms | Çizim ort. ms | Tick ort. ms |
+|---|---|---|---|---|
+| 1× normal | 21,9 / 23,3 | 66,7 / 50,1 | 2,93 / 2,82 | 0,099 / 0,084 |
+| 10× meteor | 22,2 / 22,1 | 50,1 / 66,6 | 4,24 / 4,05 | 0,291 / 0,282 |
+| 500k yakın | 8,5 / 8,5 | 150 / 150,1 | 7,86 / 8,12 | 0,219 / 0,233 |
+| 500k + 10.000 bina | 7,2 / 8,0 | 183,4 / 166,7 | 13,21 / 11,85 | 0,289 / 0,273 |
+| 500k + 200 araç | 8,1 / 9,0 | 166,6 / 150 | 10,05 / 8,79 | 0,308 / 0,313 |
+
+- Düşen tick yok. İlk species500k koşusu pregame zaman aşımıyla düştü (altyapı); yeniden koşuldu, 3/3 tekrar.
+- 10k bina çizimi 14,11 ms hedefinin altında; ideal 10,78 ms'ye ulaşılmadı. Ayrı çizim optimizasyonu yapılmadı.
+- 200 araç: 20 saatte 554.075 → 416.420 km (sınır salınımı düzeltmesi), tekrarlar arasında aynı.
+
+### TR-043 · 2026-12-22 · F6.1 UI · GEÇTİ (masaüstü Chromium + emülasyon; gerçek cihaz YOK)
+- `node e2e/run.mjs ui`: **236 PASS / 0 FAIL** (`hud` 42, `pregame` 32, `vehicles` 19, `air/sub` 5, `android` 42, `life` 10).
+- Ara koşularda düzeltilen başarısızlıklar: araç tasarım adı kayboluyordu (`morph` form işleyicisi); uçak yakıt bitiriyordu (sektör sınırı denetimi); hedef sektör sınırında salınım; biyolab büyütmesi bilim işçisi bekliyordu; airsub kurulumunda kıyı/üretici/depo ve rastgele tohum.
+- Görüntüler: `docs/screenshots/F6.1/` (6 dosya).

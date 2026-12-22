@@ -15,7 +15,7 @@
         "researched": 9
       },
       "gross": {
-        "mined": 6263,
+        "mined": 6228,
         "made": 846,
         "firstMinedH": 1,
         "firstMadeH": 2,
@@ -23,7 +23,7 @@
         "firstRefinedH": 62
       },
       "foodNet": 8,
-      "ms": 1011
+      "ms": 473
     },
     {
       "species": "silisyum-metan sucul otçul",
@@ -33,7 +33,7 @@
         "style": "biological",
         "designs": 1,
         "count": 2,
-        "km": 5280,
+        "km": 2501,
         "techH": 181
       },
       "research": {
@@ -48,7 +48,7 @@
         "firstRefinedH": 59
       },
       "foodNet": 735,
-      "ms": 1106
+      "ms": 1001
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -73,7 +73,7 @@
         "firstRefinedH": 69
       },
       "foodNet": 15,
-      "ms": 492
+      "ms": 552
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -98,7 +98,7 @@
         "firstRefinedH": 61
       },
       "foodNet": 1764,
-      "ms": 481
+      "ms": 366
     }
   ]
 }

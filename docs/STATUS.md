@@ -1,9 +1,16 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-22
-Aktif paket: **F6.1 — sürüyor** ([F6.1](prompts/F6.1.md); 9 görev F6.1-00..08, hepsi BEKLİYOR). Taban `b1b2ba2`; öncelik [ROADMAP_PRIORITY_V3](ROADMAP_PRIORITY_V3.md), [inceleme](reviews/F5.1-F6.0.md).
+Aktif paket: yok — **F6.1 teslim edildi (KISMEN)**; F6.2/F7 başlatılmadı.
 
-Son paket: **F5.1 + F6.0 — KISMEN, teslim edildi** ([F5.1-F6.0](prompts/F5.1-F6.0.md), rapor [reports/F5.1-F6.0](reports/F5.1-F6.0.md)). 13 alt görevin 2'si TAMAMLANDI (F5.1-00, F5.1-01), 11'i KISMEN (F5.1-02..05, F6.0-01..07). Uygulanan ve test edilenler:
+Son paket: **F6.1 — KISMEN, teslim edildi** ([F6.1](prompts/F6.1.md), rapor [reports/F6.1](reports/F6.1.md)). 9 görevin 4'ü TAMAMLANDI (F6.1-00, 02, 06, 08), 4'ü KISMEN (F6.1-01, 03, 05, 07), 1'i BEKLİYOR (F6.1-04). Öne çıkanlar:
+- Android HUD ölçeği %70–120, canlı listelerde konum korunuyor, kilitte pinch+pan (yalnız emülasyon);
+- 6 iş kategorisi + öncelik düzeyleri, kayıt v11/şema 11/protokol 11 ve v10 göçü;
+- hibrit 3k ilk rafine ürün (KI-0046 kapandı), 500k karbon bilim 11 → 28, B50k biyo-organik YZ 2 araç;
+- hava/sualtı UI turu (KI-0052 kapandı), uçak acil inişi, sektör sınırında dönüş denetimi, sınır salınımı düzeltmesi;
+- açık: çok yuvalı footprint/depo seçimi (F6.1-04), kargo/grup özeti (KI-0050), menzil dışı keşif (KI-0055), 10k bina çizim maliyeti (KI-0054), gerçek cihaz.
+
+Önceki paket: **F5.1 + F6.0 — KISMEN, teslim edildi** ([F5.1-F6.0](prompts/F5.1-F6.0.md), rapor [reports/F5.1-F6.0](reports/F5.1-F6.0.md)). 13 alt görevin 2'si TAMAMLANDI (F5.1-00, F5.1-01), 11'i KISMEN (F5.1-02..05, F6.0-01..07). Uygulanan ve test edilenler:
 - P0 bilgi sınırı: açık izin listeli görünüm; gizli gövde gönderilmiyor; kalıcı harita, canlı görüş ve son görülen ayrı; analitik gözlem engeli; kenar oku (KI-0042 kapandı);
 - bina site'leri ve kompleksler, hayalet yerleşim, deniz tabanı zemini, eğim sınırı (KI-0045 kapandı);
 - depo ekip kapasitesi, gerçek yürüyüş mesafesi, habitat erişimi; deniz tabanı portu testli (KI-0043 kapandı, kalan KI-0048);
@@ -61,6 +68,21 @@ F3.0 eksikleri: gerçek Android ve gerçek ağ kanıtı yok (KI-0001); KI-0020 a
 F2.1 eksikleri: gerçek Android kanıtı ve kullanıcı görsel değerlendirmesi yok; KI-0020 açık; işçi/iş ataması yoktu (F3.0'da eklendi). Önceki paket: **F2.0 — KISMEN**. Daha önce: **F1.0 — KISMEN**, **FOUNDATION.0 — KISMEN**.
 Dal: `claude/inspiring-archimedes-ote1wf` (F0 uygulaması üzerine; main'e merge yok, force push yok). Render dağıtımı Claude tarafından yapılmadı. [reviews/F2.0](reviews/F2.0.md) kaydına göre canlı Render sürümü F2.0 adayı `5c351ca`'dır (dep-dck0s8qfngtc73fbi2kg, kullanıcı tarafında); bu oturumdan Render erişimi yok, güncel durum doğrulanamadı.
 Talimat kaynakları: FOUNDATION.0 (745fd31) · F1.0 ve DESIGN_ADDENDUM_01..06 (main @ 9f233d7; merge edilmeden dosya olarak alındı, DEC-0012) · F2.0 (kullanıcı mesajı, docs/prompts/F2.0.md) ve DESIGN_ADDENDUM_07..14 (main'den dosya olarak, DEC-0018)
+
+## F6.1 paketi
+Kaynak: [F6.1](prompts/F6.1.md). Görevler ve kabul ölçütleri ROADMAP'in F6.1 bölümünde; ayrıntılı rapor [reports/F6.1](reports/F6.1.md).
+
+| Görev | Durum | Kanıt | Commit |
+|---|---|---|---|
+| F6.1-00 | TAMAMLANDI | istem/V3/inceleme dalda | 74b35a0 |
+| F6.1-01 | KISMEN | android e2e 42/42; f61android (3); KI-0056; gerçek cihaz yok | 87128e5, fa4b9b5 |
+| F6.1-02 | TAMAMLANDI | f61labor (8); life e2e; v10 fikstürü; KI-0027 azaltıldı | 706d622 |
+| F6.1-03 | KISMEN | f61industry (5); M1/M6/M7; KI-0046 kapandı; KI-0055/0057 | bdc3fa2 |
+| F6.1-04 | BEKLİYOR | yeni kod yok; KI-0048/0049 → F6.2 | — |
+| F6.1-05 | KISMEN | airsub e2e 5/5; f61vehicles (5); KI-0052 kapandı; KI-0050/0058 | bdc3fa2, fa4b9b5 |
+| F6.1-06 | TAMAMLANDI | yetki, göç, replay, korunum testleri | 706d622 |
+| F6.1-07 | KISMEN | TR-042; KI-0054 açık | rapor commit'i |
+| F6.1-08 | TAMAMLANDI | TR-041..043; rapor | rapor commit'i |
 
 ## F5.1 + F6.0 paketi
 Kaynak: [F5.1-F6.0](prompts/F5.1-F6.0.md). Görevler ve kabul ölçütleri ROADMAP'in F5.1 + F6.0 bölümünde; ayrıntılı rapor [reports/F5.1-F6.0](reports/F5.1-F6.0.md).
