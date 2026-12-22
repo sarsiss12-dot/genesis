@@ -1668,3 +1668,5 @@ select option {
 .life-panel .lp-job-work span:first-child { grid-column: 1; grid-row: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; }
 .life-panel .lp-job-work .lp-bar { grid-column: 1; grid-row: 2; width: auto; margin: 0; }
 .life-panel .lp-job-work button { grid-row: 1 / span 2; min-width: 34px; padding: 2px; }
+.life-panel .lp-job-work .lp-bar { height: 13px; }
+.life-panel .lp-job-work .lp-bar::after { content: attr(data-pct); position: absolute; inset: 0; font-size: 10px; line-height: 13px; text-align: center; color: #f3e6c8; text-shadow: 0 0 2px #000; }

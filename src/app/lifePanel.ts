@@ -27,6 +27,8 @@ export interface LifePanelHost {
 
 const fmt = (v: number) => v.toLocaleString('tr-TR');
 const kfmt = (v: number) => (Math.abs(v) >= 10000 ? `${Math.round(v / 1000)}k` : String(v));
+/** F6.2-05: short category names for the workforce grid (the full name is the row's tooltip). */
+const JOB_SHORT: Record<Job, string> = { food: 'Besin', service: 'Hizmet', mining: 'Maden', industry: 'Sanayi', build: 'İnşa', science: 'Bilim' };
 const signed = (v: number) => `${v >= 0 ? '+' : ''}${kfmt(v)}`;
 
 /** Days a stock lasts at the current net flow (null when it is not shrinking). */
@@ -229,13 +231,14 @@ export class LifePanel {
       const row = add('div', '', this.tab === 'work' ? 'lp-job lp-job-work' : 'lp-job', grid);
       row.dataset.job = j;
       const staffed = f.demand[j] ? `%${Math.floor(f.staffing[j] / 10)}` : '—';
-      add('span', this.tab === 'work' ? `${JOB_LABEL[j]} ${fmt(f.jobs[j])}/${fmt(f.demand[j])}` : `${JOB_LABEL[j]}: ${fmt(f.jobs[j])}/${fmt(f.demand[j])} (${staffed})`, undefined, row).title = `${JOB_LABEL[j]}: ${fmt(f.jobs[j])}/${fmt(f.demand[j])} (${staffed})`;
+      add('span', this.tab === 'work' ? JOB_SHORT[j] : `${JOB_LABEL[j]}: ${fmt(f.jobs[j])}/${fmt(f.demand[j])} (${staffed})`, undefined, row).title = `${JOB_LABEL[j]}: ${fmt(f.jobs[j])}/${fmt(f.demand[j])} (${staffed})`;
       if (this.tab === 'work') {
         // F6.2-05: assigned / positions bar (a shortage shows red).
         const bar = add('span', '', 'lp-bar', row);
         bar.dataset.role = 'lp-bar';
         const pct = f.demand[j] ? Math.min(100, Math.round((f.jobs[j] * 100) / f.demand[j])) : 0;
         bar.style.setProperty('--v', `${pct}%`);
+        bar.dataset.pct = f.demand[j] ? `%${pct}` : '—';
         bar.classList.toggle('short', !!f.demand[j] && f.jobs[j] < f.demand[j]);
         bar.title = `${JOB_LABEL[j]}: ${fmt(f.jobs[j])} atanmış / ${fmt(f.demand[j])} pozisyon`;
       }

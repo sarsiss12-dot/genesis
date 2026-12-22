@@ -426,7 +426,7 @@ export class EconomyPanel {
           }
           const [job, n] = BUILDING_JOBS[t] ?? [null, 0];
           const top = Object.entries(p.cost).sort((x, y) => (y[1] as number) - (x[1] as number)).slice(0, 2).map(([m, v]) => `${v} ${MATERIAL_GLYPH[m as Material].slice(1)}`).join(' · ');
-          this.add('small', `${top || 'bedelsiz'}${job ? ` · ${n} ${JOB_LABEL[job].toLowerCase()}` : ''}`, 'ep-card-sub', b);
+          this.add('small', `${top || 'bedelsiz'}${job ? ` · ${n} işçi` : ''}`, 'ep-card-sub', b).title = job ? `${n} işçi: ${JOB_LABEL[job]}` : '';
           if (!p.ok && p.reason) this.add('small', p.reason.length > 60 ? `${p.reason.slice(0, 58)}…` : p.reason, 'ep-card-why', b);
         }
       }
