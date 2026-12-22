@@ -1722,3 +1722,6 @@ canvas.card-preview {
   color: #efe7d7;
   max-width: 90vw;
 }
+
+/* F6.3-07: optional light colour grade on the world canvas only (the HUD is outside the canvas). */
+canvas.grade { filter: contrast(1.07) saturate(1.12) brightness(0.98); }

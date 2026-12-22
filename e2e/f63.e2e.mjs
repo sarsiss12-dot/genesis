@@ -334,6 +334,34 @@ export async function runF63(browser, baseUrl, outDir, check) {
         JSON.stringify({ before: [g0.strip, g0.hud, g0.canvas], after: [g1.strip, g1.hud, g1.canvas], zoom: [g0.zoom, g1.zoom], stats: g1.stats }),
       );
     }
+    // ------------------------------------------------------------ F6.3-06/07 near ground strata, colour grade, vehicle material
+    {
+      await page.evaluate((s) => {
+        const g = window.__genesis.game;
+        g.selection = null;
+        g.focusSurface(s.bodyId, s.index);
+      }, sel);
+      await wait(page, 400);
+      const near = await frames(page);
+      check(`f63 (${n}): near zoom draws the ground strata under a smoothed silhouette (no page errors)`, (near.strata ?? 0) > 0, JSON.stringify({ strata: near.strata, relief: near.reliefSamples }));
+      if (n === 'pc') await page.screenshot({ path: `${SHOTS}07-near-strata-${n}.png` });
+      const gr = await page.evaluate(() => {
+        const g = window.__genesis.game;
+        g.settings.grade = true;
+        g.applyHudSettings();
+        g.saveSettings();
+        const cv = document.querySelector('canvas');
+        const hud = document.querySelector('.hud, #hud, [data-role="strip"]') ?? document.body;
+        return { canvas: getComputedStyle(cv).filter, hud: getComputedStyle(hud).filter, stored: JSON.parse(localStorage.getItem('genesis.view') ?? '{}').grade };
+      });
+      check(`f63 (${n}): "Renk derecelendirme" filters only the world canvas (HUD unfiltered) and is saved as a device preference`, /contrast/.test(gr.canvas) && (gr.hud === 'none' || gr.hud === '') && gr.stored === true, JSON.stringify(gr));
+      await page.evaluate(() => {
+        const g = window.__genesis.game;
+        g.settings.grade = false;
+        g.applyHudSettings();
+        g.saveSettings();
+      });
+    }
     check(`f63 (${n}): no page errors`, errors.length === 0, errors.join(' | '));
     await ctx.close();
   }

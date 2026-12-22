@@ -134,6 +134,8 @@ export interface RenderStats {
   creatures: number;
   /** F5.1-01: 1 when the home-world edge arrow was drawn. */
   homeMarker: number;
+  /** F6.3-07: ground strata runs drawn at near zoom. */
+  strata?: number;
   /** Close-zoom weather marks drawn (F3.0-06): bands + streaks. */
   weather?: number;
   /** Degraded-soil sectors tinted (F3.0-06). */
@@ -286,7 +288,9 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
       if (back) ctx.scale(-1, 1);
       if (sr >= VEHICLE_MODEL_PX) {
         const h = Math.max(9, Math.min(32, sr / 60));
-        drawVehicleLocal(ctx, u.vehicle.look, h, { accent: col, phase: opts.now / 120 + u.id, moving: u.status === 'moving' });
+        const ost = state.states.find((q) => q.id === u.owner);
+        const vbase = ost ? state.species[ost.speciesIndex]?.design.biochem : undefined;
+        drawVehicleLocal(ctx, u.vehicle.look, h, { accent: col, phase: opts.now / 120 + u.id, moving: u.status === 'moving', ...(vbase ? { base: vbase } : {}) });
         stats.vehicleModels++;
       } else {
         const s = Math.max(3, Math.min(7, sr / 25));
@@ -695,6 +699,9 @@ function drawBody(
     profilePath(ctx, relief.top, x, y, r, vis.rotation);
     ctx.clip();
     drawTexture(ctx, tex, x, y, r * maxTop, vis.rotation);
+    // F6.3-07: near zoom ground strata under the solid surface (generic soil/rock bands that follow
+    // the same smoothed profile; no resource information).
+    if (r >= STRATA_MIN_PX) drawStrata(ctx, relief, x, y, r, vis.rotation, stats);
     ctx.restore();
     stats.reliefSamples += relief.n;
     const clouds = r > 14 ? opts.art!.clouds(b, state, wantPx) : null;
@@ -1240,8 +1247,10 @@ function drawBuildings(
       ctx.rotate(mk.a + Math.PI / 2 + lean);
       ctx.lineWidth = Math.max(0.8, mk.size / 28);
       drawFoundation(ctx, formSize(mk.type!, mk.size).w, (mk.tilt ?? 0) - lean, isOcean(b, sec));
-      const art = { base: mk.art?.base ?? baseOf(sec.owner), sealed: isOcean(b, sec) };
-      const style = mk.art?.style ?? styleOf(sec.owner);
+      // KI-0062: a site with no stored profile (unowned legacy ruin) draws neutral, never a later owner's look.
+      const legacy = !mk.art && mk.site !== undefined;
+      const art = { base: mk.art?.base ?? (legacy ? 'carbon' : baseOf(sec.owner)), sealed: isOcean(b, sec) };
+      const style = mk.art?.style ?? (legacy ? 'lattice' : styleOf(sec.owner));
       drawArchBuildingCached(ctx, style, mk.type!, mk.size, BUILDING_STYLE[mk.type!].color, sec.damage, (mk.site ?? mk.seed ?? mk.sector * 131) % 9973, art);
       // One small count per group, only when it is readable and off the HUD (no repeated labels).
       if (mk.count > 1 && mk.size >= 22 && !underHud(x + mk.x, y + mk.y, hudRects, mk.size * 2)) {
@@ -1638,17 +1647,126 @@ function drawCutaway(ctx: CanvasRenderingContext2D, b: Body, x: number, y: numbe
   ctx.restore();
 }
 
+/**
+ * F6.3-07: smallest on-screen spacing (px) between profile samples above which the silhouette is
+ * drawn as a quadratic curve through the sample midpoints instead of a polyline (no saw-tooth at
+ * near zoom). The curve uses the same samples (deterministic); at a sample it sits at
+ * (s[k-1] + 6 s[k] + s[k+1]) / 8, i.e. within an eighth of the local second difference of the
+ * terrain query that anchors buildings, units and ghosts.
+ */
+export const PROFILE_SMOOTH_PX = 4;
+type Pt = readonly [number, number];
+/** Continue the current path through `pts` (smooth: quadratic through midpoints, ends exact). */
+function runTo(ctx: CanvasRenderingContext2D, pts: Pt[], smooth: boolean, move: boolean): void {
+  if (!pts.length) return;
+  if (move) ctx.moveTo(pts[0]![0], pts[0]![1]);
+  else ctx.lineTo(pts[0]![0], pts[0]![1]);
+  if (!smooth || pts.length < 3) {
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i]![0], pts[i]![1]);
+    return;
+  }
+  for (let i = 1; i < pts.length - 1; i++) {
+    const p = pts[i]!;
+    const q = pts[i + 1]!;
+    ctx.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2);
+  }
+  const last = pts[pts.length - 1]!;
+  ctx.lineTo(last[0], last[1]);
+}
+/** Smoothed value of a closed profile at sample k (what the curve passes through). */
+export function smoothedAt(f: ArrayLike<number>, k: number): number {
+  const n = f.length;
+  return (f[(k - 1 + n) % n]! + 6 * f[k]! + f[(k + 1) % n]!) / 8;
+}
+
 /** Closed polygon of a profile (radius factors at k/n of the body frame), rotated into the world frame. */
 function profilePath(ctx: CanvasRenderingContext2D, f: Float32Array, x: number, y: number, r: number, rotation: number) {
   const n = f.length;
   ctx.beginPath();
+  const smooth = (r * TAU) / n > PROFILE_SMOOTH_PX;
+  if (!smooth) {
+    for (let k = 0; k < n; k++) {
+      const a = (k / n + rotation) * TAU;
+      const rr = r * f[k]!;
+      if (k === 0) ctx.moveTo(x + rr * Math.cos(a), y + rr * Math.sin(a));
+      else ctx.lineTo(x + rr * Math.cos(a), y + rr * Math.sin(a));
+    }
+    ctx.closePath();
+    return;
+  }
+  // Closed smooth loop: start at the midpoint between the last and first samples.
+  const pt = (k: number): Pt => {
+    const a = (((k % n) + n) % n) / n;
+    const rr = r * f[((k % n) + n) % n]!;
+    return [x + rr * Math.cos((a + rotation) * TAU), y + rr * Math.sin((a + rotation) * TAU)];
+  };
+  const m0 = pt(-1);
+  const p0 = pt(0);
+  ctx.moveTo((m0[0] + p0[0]) / 2, (m0[1] + p0[1]) / 2);
   for (let k = 0; k < n; k++) {
-    const a = (k / n + rotation) * TAU;
-    const rr = r * f[k]!;
-    if (k === 0) ctx.moveTo(x + rr * Math.cos(a), y + rr * Math.sin(a));
-    else ctx.lineTo(x + rr * Math.cos(a), y + rr * Math.sin(a));
+    const p = pt(k);
+    const q = pt(k + 1);
+    ctx.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2);
   }
   ctx.closePath();
+}
+
+/** F6.3-07: on-screen radius from which the ground shows soil and rock strata. */
+export const STRATA_MIN_PX = 1200;
+const STRATA: readonly [number, string, string][] = [
+  // [depth px, fill, edge line]
+  [9, 'rgba(92,74,52,0.55)', 'rgba(150,122,86,0.55)'],
+  [26, 'rgba(70,58,46,0.62)', 'rgba(118,98,76,0.5)'],
+  [58, 'rgba(52,46,42,0.7)', 'rgba(96,84,72,0.45)'],
+  [120, 'rgba(34,31,30,0.8)', 'rgba(70,62,56,0.4)'],
+];
+function drawStrata(ctx: CanvasRenderingContext2D, p: Profile, x: number, y: number, r: number, rotation: number, stats: RenderStats): void {
+  const n = p.n;
+  const smooth = (r * TAU) / n > PROFILE_SMOOTH_PX;
+  // Only the arc near the screen: samples within the canvas' diagonal of the view.
+  const cw = ctx.canvas.width;
+  const ch = ctx.canvas.height;
+  const pt = (k: number, f: number): Pt => {
+    const a = (k / n + rotation) * TAU;
+    return [x + r * f * Math.cos(a), y + r * f * Math.sin(a)];
+  };
+  const runs: [number, number][] = [];
+  let k0 = -1;
+  for (let k = 0; k <= n; k++) {
+    const q = pt(k % n, p.solid[k % n]!);
+    const on = k < n && q[0] > -cw && q[0] < 2 * cw && q[1] > -ch && q[1] < 2 * ch && p.liquid[k % n] === 0;
+    if (on && k0 < 0) k0 = k;
+    if (!on && k0 >= 0) {
+      runs.push([k0, k - 1]);
+      k0 = -1;
+    }
+  }
+  for (const [a0, a1] of runs) {
+    let prev = 0;
+    for (const [d, fill, edge] of STRATA) {
+      const fwd: Pt[] = [];
+      const back: Pt[] = [];
+      for (let k = Math.max(0, a0 - 1); k <= Math.min(n, a1 + 1); k++) {
+        // Bands thicken and thin a little along the ground (deterministic in the sample index).
+        const wob = 1 + 0.25 * Math.sin(k * 0.37 + d) * Math.sin(k * 0.11);
+        fwd.push(pt(k, p.solid[k % n]! - (prev * wob) / r));
+        back.push(pt(k, p.solid[k % n]! - (d * wob) / r));
+      }
+      ctx.beginPath();
+      runTo(ctx, fwd, smooth, true);
+      runTo(ctx, back.reverse(), smooth, false);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.beginPath();
+      runTo(ctx, back.reverse(), smooth, true);
+      ctx.strokeStyle = edge;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      prev = d;
+    }
+    stats.strata = (stats.strata ?? 0) + 1;
+  }
 }
 
 const SEA_TINT: Record<string, string> = { water: '60,140,200', ammonia: '120,150,190', methane: '170,120,70', formamide: '120,170,110' };
@@ -1665,11 +1783,12 @@ const SEABED_MIN_VISIBLE_PX = 3;
 function drawSeabed(ctx: CanvasRenderingContext2D, b: Body, p: Profile, x: number, y: number, r: number, rotation: number, knows: (bodyId: Id, sector: number) => boolean, liquid: string) {
   const n = p.n;
   const sectors = b.sectors.length;
-  const pt = (k: number, f: number) => {
+  const pt = (k: number, f: number): Pt => {
     const a = (k / n + rotation) * TAU;
     return [x + r * f * Math.cos(a), y + r * f * Math.sin(a)] as const;
   };
   const shown = (k: number) => p.liquid[k % n] === 1 && knows(b.id, Math.floor(((k % n) / n) * sectors));
+  const smooth = (r * TAU) / n > PROFILE_SMOOTH_PX;
   ctx.save();
   for (let k = 0; k < n; k++) {
     if (!shown(k) || shown(k - 1 + n)) continue;
@@ -1683,28 +1802,33 @@ function drawSeabed(ctx: CanvasRenderingContext2D, b: Body, p: Profile, x: numbe
     const g = ctx.createLinearGradient(sx, sy, bx, by);
     g.addColorStop(0, `rgba(${tint},0.55)`);
     g.addColorStop(1, `rgba(${tint},0.92)`);
+    const run = (f: Float32Array, d = 0, back = false): Pt[] => {
+      const out: Pt[] = [];
+      for (let j = k; j <= e + 1; j++) out.push(pt(j, f[j % n]! - d));
+      return back ? out.reverse() : out;
+    };
     ctx.beginPath();
-    for (let j = k; j <= e + 1; j++) ctx.lineTo(...pt(j, p.top[j % n]!));
-    for (let j = e + 1; j >= k; j--) ctx.lineTo(...pt(j, p.solid[j % n]!));
+    runTo(ctx, run(p.top), smooth, true);
+    runTo(ctx, run(p.solid, 0, true), smooth, false);
     ctx.closePath();
     ctx.fillStyle = g;
     ctx.fill();
     // Rock beneath the seabed line (band thickness in pixels, not in radius).
     const band = Math.min(0.02, 18 / r);
     ctx.beginPath();
-    for (let j = k; j <= e + 1; j++) ctx.lineTo(...pt(j, p.solid[j % n]!));
-    for (let j = e + 1; j >= k; j--) ctx.lineTo(...pt(j, p.solid[j % n]! - band));
+    runTo(ctx, run(p.solid), smooth, true);
+    runTo(ctx, run(p.solid, band, true), smooth, false);
     ctx.closePath();
     ctx.fillStyle = 'rgba(58,46,38,0.95)';
     ctx.fill();
     ctx.beginPath();
-    for (let j = k; j <= e + 1; j++) ctx.lineTo(...pt(j, p.solid[j % n]!));
+    runTo(ctx, run(p.solid), smooth, true);
     ctx.strokeStyle = 'rgba(170,138,104,0.95)';
     ctx.lineWidth = 1.5;
     ctx.stroke();
     // Liquid surface line.
     ctx.beginPath();
-    for (let j = k; j <= e + 1; j++) ctx.lineTo(...pt(j, p.top[j % n]!));
+    runTo(ctx, run(p.top), smooth, true);
     ctx.strokeStyle = `rgba(${tint},1)`;
     ctx.lineWidth = 1;
     ctx.stroke();

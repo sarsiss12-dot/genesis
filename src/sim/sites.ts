@@ -243,6 +243,29 @@ export function siteArt(state: Pick<GameState, 'states' | 'species'>, owner: num
   return sp ? { style: sp.style, base: sp.design.biochem } : undefined;
 }
 
+/**
+ * F6.3-06 (KI-0062): pin the art profile of sites saved before F6.3 (no `art`). Sectors never
+ * change owner in the simulation so far (only world generation assigns them), so the owner at
+ * load time is the builder: its species' family/base is the real identity. Sites in unowned
+ * sectors keep no profile and draw with the fixed neutral profile (never a later owner's).
+ * Returns the number of sites stamped. Load-time normalisation; no schema change.
+ */
+export function stampLegacyArt(state: GameState): number {
+  let n = 0;
+  for (const b of state.bodies)
+    for (const sec of b.sectors) {
+      if (!sec.sites?.length || sec.owner === null) continue;
+      const art = siteArt(state, sec.owner);
+      if (!art) continue;
+      for (const site of sec.sites)
+        if (!site.art) {
+          site.art = { style: art.style, base: art.base };
+          n++;
+        }
+    }
+  return n;
+}
+
 /** Sync every sector of every body (worldgen, load/migration, hourly safety net). Species worlds only. */
 export function syncAllSites(state: GameState): void {
   if (!state.states.some((s) => s.life)) return;

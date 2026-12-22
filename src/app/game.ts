@@ -64,6 +64,8 @@ export interface ViewSettings {
   focusY: number;
   /** F5.0-03: optional cheap vignette over the view (CSS, no canvas cost); off by default. */
   vignette: boolean;
+  /** F6.3-07: light colour grade on the world canvas only (CSS filter; HUD untouched; off on low quality). */
+  grade: boolean;
   /** F6.3-04: "Faaliyet" tile activity labels (device preference, off by default). */
   activity: boolean;
 }
@@ -80,7 +82,7 @@ export const AUTO_QUALITY_FRAMES = 120;
 export const SETTINGS_KEY = 'genesis.view';
 
 export function loadSettings(): ViewSettings {
-  const d: ViewSettings = { dprCap: 2, quality: 'high', sectorGrid: false, autoQuality: true, devOverlay: false, hudAlpha: 1000, hudScale: 100, focusY: 68, vignette: false, activity: false };
+  const d: ViewSettings = { dprCap: 2, quality: 'high', sectorGrid: false, autoQuality: true, devOverlay: false, hudAlpha: 1000, hudScale: 100, focusY: 68, vignette: false, grade: false, activity: false };
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) return d;
@@ -96,6 +98,7 @@ export function loadSettings(): ViewSettings {
       hudScale: v.hudScale === undefined ? d.hudScale : normalizeHudScale(v.hudScale),
       focusY: (FOCUS_YS as readonly unknown[]).includes(v.focusY) ? v.focusY! : d.focusY,
       vignette: v.vignette === true,
+      grade: v.grade === true,
       activity: v.activity === true,
     };
   } catch {
@@ -207,6 +210,7 @@ export class Game {
       this.canvas.after(v);
     }
     document.body.classList.toggle('vignette', st.vignette);
+    this.canvas.classList.toggle('grade', st.grade && st.quality !== 'low');
   }
 
   /** Folding follows the effective (zoomed) HUD height, not the raw viewport height. */
@@ -356,6 +360,7 @@ export class Game {
   setQuality(q: Quality, auto = false): void {
     this.settings.quality = q;
     this.art.quality = q;
+    this.canvas.classList.toggle('grade', this.settings.grade && q !== 'low');
     if (!auto) this.settings.autoQuality = false;
     this.saveSettings();
   }
@@ -455,6 +460,10 @@ export class Game {
     row('Kenar gölgesi (vinyet)', [
       ['Açık', 'Vinyet açık', st.vignette, () => ((st.vignette = true), this.applyHudSettings(), this.saveSettings())],
       ['Kapalı', 'Vinyet kapalı', !st.vignette, () => ((st.vignette = false), this.applyHudSettings(), this.saveSettings())],
+    ]);
+    row('Renk derecelendirme (yalnız dünya)', [
+      ['Açık', 'Renk derecelendirme açık', st.grade, () => ((st.grade = true), this.applyHudSettings(), this.saveSettings())],
+      ['Kapalı', 'Renk derecelendirme kapalı', !st.grade, () => ((st.grade = false), this.applyHudSettings(), this.saveSettings())],
     ]);
     row('Arayüz ölçeği', [
       ...HUD_SCALES.map((k) => [`%${k}`, `Arayüz ölçeği ${k}`, st.hudScale === k, () => (this.setHudLook(st.hudAlpha, k))] as [string, string, boolean, () => void]),

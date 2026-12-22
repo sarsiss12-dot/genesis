@@ -6,7 +6,7 @@ import { canonicalHash, canonicalize } from '../sim/canonical';
 import type { LogEntry } from '../sim/session';
 import type { GameState } from '../sim/types';
 import { validateState } from './validate';
-import { syncAllSites } from '../sim/sites';
+import { stampLegacyArt, syncAllSites } from '../sim/sites';
 import { buildVeins } from '../sim/veins';
 import { canonicalDesign, DEFAULT_SPECIES, isDesignV1, upgradeDesign, type SpeciesDesign } from '../sim/species';
 import { initialFlora } from '../sim/biosphere';
@@ -433,6 +433,8 @@ export function loadSave(text: string, opts: LoadOptions = {}): { state: GameSta
     save.version = v + 1;
   }
 
+  // F6.3-06 (KI-0062): pin the builder's art profile on pre-F6.3 sites (no-op for newer saves).
+  stampLegacyArt(save.state as GameState);
   if (opts.validate !== false) {
     const errors = validateState(save.state);
     if (errors.length) throw new SaveError('invalid-state', `invalid state: ${errors.slice(0, 5).join('; ')}`);

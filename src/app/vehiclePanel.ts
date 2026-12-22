@@ -33,7 +33,7 @@ import {
   type VehicleCommand,
 } from '../sim/vehicles';
 import { VEHICLE_CLASSES, VEHICLE_SLOTS, type GameState, type Id, type Unit, type VehicleClass, type VehicleParts, type VehicleRole } from '../sim/types';
-import { drawVehicleLocal } from './vehicleArt';
+import { drawVehicleLocal, type VehicleArtOpts } from './vehicleArt';
 import { MATERIAL_LABEL } from '../sim/economy';
 
 export type VehicleTab = 'design' | 'production' | 'fleet';
@@ -159,7 +159,7 @@ function statsLine(parts: VehicleParts): string {
     .join(' · ');
 }
 
-function preview(parent: HTMLElement, look: Parameters<typeof drawVehicleLocal>[1], accent: string): void {
+function preview(parent: HTMLElement, look: Parameters<typeof drawVehicleLocal>[1], accent: string, base?: VehicleArtOpts['base']): void {
   const cv = parent.appendChild(el('canvas', 'vp-preview'));
   cv.dataset.role = 'vp-preview';
   const dpr = Math.min(2, globalThis.devicePixelRatio || 1);
@@ -172,7 +172,7 @@ function preview(parent: HTMLElement, look: Parameters<typeof drawVehicleLocal>[
   if (!ctx) return;
   ctx.scale(dpr, dpr);
   ctx.translate(90, look.cls === 'air' ? 48 : 52);
-  drawVehicleLocal(ctx, look, 30, { accent, phase: 2, moving: true });
+  drawVehicleLocal(ctx, look, 30, { accent, phase: 2, moving: true, ...(base ? { base } : {}) });
 }
 
 function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: VehicleCommand) => void): void {
@@ -241,7 +241,7 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
   const issues = designIssues(state, st, ui.cls, style, parts);
   const prevSeed = ui.editing !== null && book ? (latest(book, ui.editing)?.seed ?? 1) : [...ui.name].reduce((h, ch) => (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0, 7);
   const box = panel.appendChild(el('div', 'vp-design'));
-  preview(box, { cls: ui.cls, style, parts, seed: prevSeed }, st.color);
+  preview(box, { cls: ui.cls, style, parts, seed: prevSeed }, st.color, state.species[st.speciesIndex]?.design.biochem);
   const info = box.appendChild(el('div', 'vp-info'));
   info.appendChild(el('p', 'hint vp-stats', statsLine(parts))).dataset.role = 'vp-stats';
   if (issues.length) {

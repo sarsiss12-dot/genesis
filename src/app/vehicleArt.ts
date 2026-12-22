@@ -23,6 +23,26 @@ export interface VehicleArtOpts {
   /** Animation phase (0.. any; e.g. ms / 120); moving = true animates the drive. */
   phase: number;
   moving: boolean;
+  /**
+   * F6.3-06: base element of the builder's species. Sets the material family (carbon: dark
+   * steel / soft organic; silicon: pale glassy ceramic / crystalline chitin; boron: fibrous
+   * tan ceramic; carbon-silicon: mixed). Absent: carbon (older callers).
+   */
+  base?: 'carbon' | 'silicon' | 'boron' | 'carbonSilicon';
+}
+
+/** F6.3-06: material palette (light, dark, rim, detail) by production style and base element. */
+export function vehicleMaterial(bio: boolean, base: VehicleArtOpts['base'], hue: number): { light: string; dark: string; rim: string; detail: string; gloss: number } {
+  const b = base ?? 'carbon';
+  if (!bio) {
+    if (b === 'silicon') return { light: `hsl(${200 + (hue % 20)} 26% 82%)`, dark: `hsl(${205 + (hue % 20)} 24% 36%)`, rim: 'rgba(225,245,255,0.85)', detail: 'rgba(40,70,95,0.55)', gloss: 0.55 };
+    if (b === 'boron') return { light: `hsl(${34 + (hue % 12)} 24% 70%)`, dark: `hsl(${28 + (hue % 12)} 26% 30%)`, rim: 'rgba(255,236,200,0.7)', detail: 'rgba(70,50,30,0.55)', gloss: 0.3 };
+    if (b === 'carbonSilicon') return { light: `hsl(${hue} 16% 76%)`, dark: `hsl(${hue + 10} 20% 32%)`, rim: 'rgba(220,240,255,0.75)', detail: 'rgba(20,30,40,0.55)', gloss: 0.45 };
+    return { light: `hsl(${hue} 12% 72%)`, dark: `hsl(${hue} 18% 30%)`, rim: 'rgba(235,240,245,0.7)', detail: 'rgba(15,18,22,0.55)', gloss: 0.4 };
+  }
+  if (b === 'silicon') return { light: `hsl(${190 + (hue % 40)} 30% 70%)`, dark: `hsl(${200 + (hue % 40)} 34% 30%)`, rim: 'rgba(210,250,255,0.85)', detail: 'rgba(230,250,255,0.45)', gloss: 0.6 };
+  if (b === 'boron') return { light: `hsl(${30 + (hue % 30)} 30% 62%)`, dark: `hsl(${24 + (hue % 30)} 34% 28%)`, rim: 'rgba(255,230,190,0.6)', detail: 'rgba(80,50,25,0.5)', gloss: 0.35 };
+  return { light: `hsl(${hue} 45% 58%)`, dark: `hsl(${hue} 50% 26%)`, rim: 'rgba(255,245,225,0.55)', detail: `hsla(${hue + 330} 60% 30% / 0.55)`, gloss: b === 'carbonSilicon' ? 0.5 : 0.35 };
 }
 
 function shade(ctx: CanvasRenderingContext2D, x0: number, y0: number, y1: number, light: string, dark: string): CanvasGradient {
@@ -55,8 +75,9 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
   const t = o.moving ? o.phase : 0;
   const bio = look.style === 'biological';
   const hue = bio ? Math.floor(20 + rnd(sd, 4) * 140) : Math.floor(190 + rnd(sd, 4) * 40);
-  const light = bio ? `hsl(${hue} 45% 58%)` : `hsl(${hue} 12% 72%)`;
-  const dark = bio ? `hsl(${hue} 50% 26%)` : `hsl(${hue} 18% 30%)`;
+  const mat = vehicleMaterial(bio, o.base, hue);
+  const light = mat.light;
+  const dark = mat.dark;
   const line = 'rgba(10,12,14,0.75)';
   ctx.lineWidth = Math.max(0.8, h / 22);
   ctx.lineJoin = 'round';
@@ -101,23 +122,77 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
       ctx.stroke();
     }
   } else if (drive === 'b_legs') {
+    // F6.3-06: articulated legs (hip - knee - foot) in an alternating tripod gait: a lifted leg
+    // swings forward, a planted one pushes back; joints carry knuckles, feet a small pad.
     const pairs = 3;
-    ctx.strokeStyle = dark;
-    ctx.lineWidth = Math.max(1, h / 9);
-    for (let i = 0; i < pairs; i++) {
-      const x = -L * 0.3 + (i * L * 0.6) / (pairs - 1);
-      const step = Math.sin(t * 1.4 + i * 2.1) * H * 0.25;
-      ctx.beginPath();
-      ctx.moveTo(x, baseY);
-      ctx.lineTo(x + step + H * 0.15, baseY + H * 0.35);
-      ctx.lineTo(x + step, baseY + H * 0.75);
-      ctx.stroke();
+    const thick = Math.max(1, h / 9);
+    for (const side of [1, 0]) {
+      ctx.strokeStyle = side ? dark : mat.dark;
+      ctx.globalAlpha = side ? 1 : 0.55;
+      for (let i = 0; i < pairs; i++) {
+        const x = -L * 0.3 + (i * L * 0.6) / (pairs - 1) + (side ? 0 : L * 0.05);
+        const ph = t * 1.4 + (i + side) * Math.PI;
+        const swing = Math.sin(ph) * H * 0.28;
+        const lift = Math.max(0, Math.cos(ph)) * H * 0.18;
+        const knee = { x: x + swing * 0.5 + H * 0.22, y: baseY + H * 0.22 - lift * 0.6 };
+        const foot = { x: x + swing, y: baseY + H * 0.78 - lift };
+        ctx.lineWidth = thick * 1.15;
+        ctx.beginPath();
+        ctx.moveTo(x, baseY - H * 0.05);
+        ctx.lineTo(knee.x, knee.y);
+        ctx.stroke();
+        ctx.lineWidth = thick * 0.8;
+        ctx.beginPath();
+        ctx.moveTo(knee.x, knee.y);
+        ctx.lineTo(foot.x, foot.y);
+        ctx.stroke();
+        ctx.fillStyle = side ? light : dark;
+        ctx.beginPath();
+        ctx.arc(knee.x, knee.y, thick * 0.75, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(foot.x + thick * 0.4, foot.y, thick * 0.9, thick * 0.45, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
+    ctx.globalAlpha = 1;
     ctx.lineWidth = Math.max(0.8, h / 22);
+  }
+  if (drive === 'm_tracks' || drive === 'm_wheels') {
+    // Suspension arms / mudguard over the running gear (mechanical land vehicles).
+    ctx.strokeStyle = mat.detail;
+    ctx.beginPath();
+    ctx.moveTo(-L * 0.46, baseY + H * 0.02);
+    ctx.quadraticCurveTo(0, baseY - H * 0.06, L * 0.46, baseY + H * 0.02);
+    ctx.stroke();
+    ctx.strokeStyle = line;
   }
 
   // ---- hull
   const hull = p.hull ?? '';
+  if (cls === 'sea' && hull === 'm_sealed') {
+    // F6.3-06: displacement keel and a bow wave while under way (surface vessel silhouette).
+    ctx.fillStyle = dark;
+    ctx.beginPath();
+    ctx.moveTo(L * 0.52, baseY - H * 0.3);
+    ctx.quadraticCurveTo(L * 0.3, baseY + H * 0.3, -L * 0.42, baseY + H * 0.12);
+    ctx.lineTo(-L * 0.5, baseY - H * 0.2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    if (o.moving) {
+      ctx.strokeStyle = 'rgba(235,245,255,0.75)';
+      for (let k = 0; k < 2; k++) {
+        const w = (t * 0.6 + k * 0.5) % 1;
+        ctx.beginPath();
+        ctx.moveTo(L * (0.5 + w * 0.08), baseY + H * 0.05);
+        ctx.quadraticCurveTo(L * (0.38 - w * 0.3), baseY + H * (0.2 + w * 0.1), L * (0.1 - w * 0.5), baseY + H * 0.12);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = line;
+    }
+  }
+
   const top = baseY - H;
   if (hull === 'm_frame') {
     ctx.fillStyle = shade(ctx, 0, top, baseY + H * 0.1, light, dark);
@@ -183,6 +258,127 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
     ctx.strokeStyle = line;
   }
 
+  // ---- F6.3-06 material layer: seams, fasteners, vents, rim light and a controlled specular (mechanical);
+  // veins, chitin highlights, crystal facets or fibre striations (biological). Small, aligned details only.
+  ctx.save();
+  ctx.lineWidth = Math.max(0.6, h / 30);
+  // Every detail is clipped to the hull's own outline (no stray lines past the silhouette).
+  const shell: { cx: number; cy: number; rx: number; ry: number } | null =
+    hull === 'm_sealed' || hull === 'm_airframe'
+      ? { cx: 0, cy: baseY - (hull === 'm_airframe' ? H * 0.55 : H * 0.8) * 0.3, rx: L * 0.5, ry: (hull === 'm_airframe' ? H * 0.55 : H * 0.8) / 2 }
+      : hull === 'b_carapace' || hull === 'b_glider'
+        ? { cx: 0, cy: baseY - H * 0.45, rx: L * 0.52, ry: H * 0.55 * (hull === 'b_glider' ? 0.5 : 1) }
+        : hull === 'b_mantle'
+          ? { cx: 0, cy: baseY - H * 0.32, rx: L * 0.48, ry: H * 0.5 }
+          : null;
+  ctx.beginPath();
+  if (shell) ctx.ellipse(shell.cx, shell.cy, shell.rx, shell.ry, 0, 0, Math.PI * 2);
+  else rr(ctx, -L * 0.5, top + H * 0.35, L, H * 0.75, H * 0.12);
+  ctx.clip();
+  if (shell && (hull === 'b_carapace' || hull === 'b_glider')) {
+    // Segmented domes are upper halves only.
+    ctx.beginPath();
+    ctx.rect(-L, shell.cy - shell.ry * 1.1, L * 2, shell.ry * 1.1);
+    ctx.clip();
+  }
+  const bodyTop = shell ? shell.cy - shell.ry : top + H * 0.35;
+  if (!bio) {
+    ctx.strokeStyle = mat.detail;
+    const seams = 2 + variant;
+    for (let k = 1; k <= seams; k++) {
+      const x = -L * 0.42 + (k * L * 0.72) / (seams + 1);
+      ctx.beginPath();
+      ctx.moveTo(x, bodyTop + H * 0.12);
+      ctx.lineTo(x, baseY + (hull === 'm_frame' ? H * 0.05 : -H * 0.05));
+      ctx.stroke();
+    }
+    ctx.fillStyle = mat.detail;
+    for (let k = 0; k < 6; k++) {
+      ctx.beginPath();
+      ctx.arc(-L * 0.4 + k * L * 0.13, bodyTop + H * 0.17, Math.max(0.5, h / 34), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Vent grille.
+    for (let k = 0; k < 3; k++) {
+      ctx.beginPath();
+      ctx.moveTo(-L * 0.3, bodyTop + H * (0.32 + k * 0.08));
+      ctx.lineTo(-L * 0.16, bodyTop + H * (0.32 + k * 0.08));
+      ctx.stroke();
+    }
+    if (hull === 'm_frame') {
+      // Hatch.
+      ctx.strokeRect(-L * 0.08, top + H * 0.5, L * 0.12, H * 0.42);
+    }
+    if (o.base === 'silicon' || o.base === 'carbonSilicon') {
+      // Faux translucency: an inner glow band under the glassy shell.
+      ctx.fillStyle = 'rgba(170,225,255,0.22)';
+      rr(ctx, -L * 0.36, bodyTop + H * 0.28, L * 0.6, H * 0.18, H * 0.08);
+      ctx.fill();
+    }
+    if (o.base === 'boron') {
+      ctx.strokeStyle = 'rgba(90,60,30,0.35)';
+      for (let k = 0; k < 5; k++) {
+        ctx.beginPath();
+        ctx.moveTo(-L * 0.45, bodyTop + H * (0.25 + k * 0.1));
+        ctx.lineTo(L * 0.45, bodyTop + H * (0.22 + k * 0.1));
+        ctx.stroke();
+      }
+    }
+  } else {
+    const segs = hull === 'b_carapace' || hull === 'b_glider' ? 3 + variant : 1;
+    for (let i = 0; i < segs; i++) {
+      const x = segs > 1 ? -L * 0.35 + (i * L * 0.6) / Math.max(1, segs - 1) : 0;
+      const w = segs > 1 ? (L / segs) * 0.6 : L * 0.35;
+      if (o.base === 'silicon' || o.base === 'carbonSilicon') {
+        // Crystalline facets catching the light.
+        ctx.fillStyle = mat.detail;
+        ctx.beginPath();
+        ctx.moveTo(x - w * 0.3, bodyTop + H * 0.3);
+        ctx.lineTo(x, bodyTop + H * 0.08);
+        ctx.lineTo(x + w * 0.25, bodyTop + H * 0.3);
+        ctx.closePath();
+        ctx.fill();
+      } else if (o.base === 'boron') {
+        ctx.strokeStyle = mat.detail;
+        for (let k = -1; k <= 1; k++) {
+          ctx.beginPath();
+          ctx.moveTo(x + k * w * 0.3, bodyTop + H * 0.15);
+          ctx.lineTo(x + k * w * 0.4, baseY - H * 0.1);
+          ctx.stroke();
+        }
+      } else {
+        // Veins.
+        ctx.strokeStyle = mat.detail;
+        ctx.beginPath();
+        ctx.moveTo(x - w * 0.5, baseY - H * 0.25);
+        ctx.quadraticCurveTo(x - w * 0.1, bodyTop + H * 0.3, x + w * 0.4, bodyTop + H * 0.25);
+        ctx.stroke();
+      }
+      // Chitin highlight arc per segment.
+      ctx.strokeStyle = mat.rim;
+      ctx.beginPath();
+      ctx.ellipse(x, baseY - H * 0.45, w * 0.8, H * 0.42 * (hull === 'b_glider' ? 0.5 : 1), 0, Math.PI * 1.15, Math.PI * 1.55);
+      ctx.stroke();
+    }
+  }
+  // Rim light along the upper edge and a specular streak (light from the upper front).
+  ctx.strokeStyle = mat.rim;
+  ctx.lineWidth = Math.max(0.7, h / 26);
+  ctx.beginPath();
+  if (shell) ctx.ellipse(shell.cx, shell.cy + H * 0.03, shell.rx * 0.94, shell.ry * 0.9, 0, Math.PI * 1.12, Math.PI * 1.85);
+  else {
+    ctx.moveTo(-L * 0.46, bodyTop + H * 0.06);
+    ctx.lineTo(L * 0.46, bodyTop + H * 0.06);
+  }
+  ctx.stroke();
+  ctx.fillStyle = `rgba(255,255,255,${(0.12 + mat.gloss * 0.25).toFixed(2)})`;
+  ctx.beginPath();
+  ctx.ellipse(L * 0.12, bodyTop + H * 0.16, L * 0.16, H * 0.05, -0.05, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = line;
+  ctx.lineWidth = Math.max(0.8, h / 22);
+
   // ---- accent stripe (owner)
   ctx.strokeStyle = o.accent;
   ctx.lineWidth = Math.max(1, h / 12);
@@ -246,22 +442,101 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
     ctx.lineWidth = Math.max(0.8, h / 22);
     ctx.strokeStyle = line;
   }
-  if (drive === 'm_prop' || drive === 'b_wings') {
-    // Wings: fixed for the plane, beating for the organic flier.
-    const beat = drive === 'b_wings' ? Math.sin(t * 2.2) * H * 0.6 : 0;
-    ctx.fillStyle = drive === 'b_wings' ? 'rgba(230,220,200,0.75)' : shade(ctx, 0, -H, 0, light, dark);
+  if (drive === 'm_prop') {
+    // F6.3-06: side-on wing pair (far wing raised, near wing lowered, swept) and a fin.
+    ctx.fillStyle = shade(ctx, 0, -H, 0, light, dark);
+    for (const [dy, alpha] of [[-1, 0.7], [1, 1]] as const) {
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.moveTo(L * 0.16, baseY - H * 0.34);
+      ctx.lineTo(-L * 0.18, baseY - H * 0.34 + dy * H * 0.62);
+      ctx.lineTo(-L * 0.3, baseY - H * 0.34 + dy * H * 0.58);
+      ctx.lineTo(-L * 0.08, baseY - H * 0.3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
     ctx.beginPath();
-    ctx.moveTo(L * 0.1, baseY - H * 0.35);
-    ctx.lineTo(-L * 0.25, baseY - H * 0.35 - H * 0.9 - beat);
-    ctx.lineTo(-L * 0.3, baseY - H * 0.35);
+    ctx.moveTo(-L * 0.38, baseY - H * 0.45);
+    ctx.lineTo(-L * 0.52, baseY - H * 1.0);
+    ctx.lineTo(-L * 0.58, baseY - H * 0.98);
+    ctx.lineTo(-L * 0.5, baseY - H * 0.4);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    // Tail.
+  }
+  if (drive === 'b_wings') {
+    // F6.3-06: beating membrane wing on a leading-edge bone with ribs and a scalloped trailing edge.
+    const beat = Math.sin(t * 2.2) * H * 0.6;
+    const sh = { x: L * 0.12, y: baseY - H * 0.38 };
+    const tip = { x: -L * 0.14, y: baseY - H * 1.35 - beat };
+    const root = { x: -L * 0.34, y: baseY - H * 0.36 };
+    const scal = [0.3, 0.6, 0.85].map((f) => ({ x: tip.x + (root.x - tip.x) * f - L * 0.04, y: tip.y + (root.y - tip.y) * f + H * 0.05 }));
+    ctx.fillStyle = `${mat.light.replace('hsl(', 'hsla(').replace(')', ' / 0.72)')}`;
     ctx.beginPath();
-    ctx.moveTo(-L * 0.42, baseY - H * 0.4);
-    ctx.lineTo(-L * 0.55, baseY - H * 0.95);
-    ctx.lineTo(-L * 0.5, baseY - H * 0.4);
+    ctx.moveTo(sh.x, sh.y);
+    ctx.quadraticCurveTo((sh.x + tip.x) / 2 + L * 0.06, (sh.y + tip.y) / 2 - H * 0.2, tip.x, tip.y);
+    let prev = tip;
+    for (const q of [...scal, root]) {
+      ctx.quadraticCurveTo((prev.x + q.x) / 2 + L * 0.02, (prev.y + q.y) / 2 + H * 0.02, q.x, q.y);
+      prev = q;
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = dark;
+    for (const q of scal) {
+      ctx.beginPath();
+      ctx.moveTo(sh.x - L * 0.04, sh.y - H * 0.05);
+      ctx.lineTo(q.x, q.y);
+      ctx.stroke();
+    }
+    ctx.lineWidth = Math.max(1, h / 12);
+    ctx.beginPath();
+    ctx.moveTo(sh.x, sh.y);
+    ctx.quadraticCurveTo((sh.x + tip.x) / 2 + L * 0.06, (sh.y + tip.y) / 2 - H * 0.2, tip.x, tip.y);
+    ctx.stroke();
+    ctx.lineWidth = Math.max(0.8, h / 22);
+    ctx.strokeStyle = line;
+    // Tail fan.
+    ctx.fillStyle = dark;
+    ctx.beginPath();
+    ctx.moveTo(-L * 0.44, baseY - H * 0.42);
+    ctx.lineTo(-L * 0.62, baseY - H * 0.62);
+    ctx.lineTo(-L * 0.58, baseY - H * 0.4);
+    ctx.lineTo(-L * 0.62, baseY - H * 0.22);
+    ctx.closePath();
+    ctx.fill();
+  }
+  if (drive === 'm_prop' && cls === 'air') {
+    // F6.3-06: engine nacelle under the wing and a horizontal tailplane (aircraft silhouette).
+    ctx.fillStyle = shade(ctx, 0, baseY - H * 0.5, baseY, light, dark);
+    rr(ctx, -L * 0.12, baseY - H * 0.25, L * 0.22, H * 0.18, H * 0.09);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-L * 0.4, baseY - H * 0.42);
+    ctx.lineTo(-L * 0.62, baseY - H * 0.5);
+    ctx.lineTo(-L * 0.6, baseY - H * 0.36);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+  if (cls === 'sub' && hull === 'm_sealed') {
+    // Dive planes on the sail and a cruciform tail.
+    ctx.fillStyle = dark;
+    ctx.beginPath();
+    ctx.moveTo(-L * 0.02, baseY - H * 0.7);
+    ctx.lineTo(L * 0.14, baseY - H * 0.68);
+    ctx.lineTo(L * 0.1, baseY - H * 0.62);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-L * 0.42, baseY - H * 0.28);
+    ctx.lineTo(-L * 0.56, baseY - H * 0.62);
+    ctx.lineTo(-L * 0.5, baseY - H * 0.28);
+    ctx.lineTo(-L * 0.56, baseY + H * 0.06);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
