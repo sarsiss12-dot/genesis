@@ -2128,6 +2128,7 @@ export function updateEconomy(state: GameState, hour: number, events: TickEvent[
       trainingHour(state, st, col, events);
       const plan = planHour(state, st, col, f, hour, true);
       applyPlan(state, st, col, f, plan);
+      lastSteps.set(col, { tick: state.tick, plan, powerStaff: f.powerStaff });
       // F6.0: vehicle production (biomass, assembly/growth) with this hour's grid and staffing.
       vehicleProductionHour(state, st, col, f, plan.grid, events);
       grids.set(col.bodyId, plan.grid);
@@ -2144,6 +2145,13 @@ export function updateEconomy(state: GameState, hour: number, events: TickEvent[
     vehicleHour(state, st, events, grids);
   }
 }
+
+/**
+ * F6.3-CLOSE-04: the plan each colony really applied in its last completed economy hour (memo for the
+ * activity layer: never saved, never read by the simulation; absent after a load until the next hour).
+ */
+const lastSteps = new WeakMap<Colony, { tick: number; plan: EconomyPlan; powerStaff: number }>();
+export const lastStep = (col: Colony): { tick: number; plan: EconomyPlan; powerStaff: number } | undefined => lastSteps.get(col);
 
 /** F4.1-04 energy warning thresholds (permille of demand served): warn below ON, clear at or above OFF. */
 export const POWER_WARN_ON = 900;

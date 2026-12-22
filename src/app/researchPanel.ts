@@ -110,7 +110,8 @@ const svgEl = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<strin
 };
 /** F6.2-04: the dependency graph of the open tree (AND edges solid, OR edges dashed; cross-tree prerequisites as a tag). */
 /**
- * F6.3-05: two-finger pinch zooms the graph about the fingers' midpoint (which also pans it);
+ * F6.3-05: two-finger pinch zooms the graph about the fingers' midpoint; F6.3-CLOSE-04: moving the
+ * midpoint pans it (pinchScroll);
  * one finger keeps the native scroll; ctrl/⌘ + wheel zooms on desktop. The live gesture only
  * resizes the SVG and moves the scroll (no rebuild); the zoom is committed on release, so the
  * hourly refresh keeps it. Events stay inside the graph (no map/HUD leak).
@@ -120,49 +121,82 @@ export const GRAPH_ZOOM_MAX = 1600;
 export function pinchZoom(start: number, d0: number, d1: number): number {
   return Math.round(Math.max(GRAPH_ZOOM_MIN, Math.min(GRAPH_ZOOM_MAX, (start * d1) / Math.max(1, d0))));
 }
+/**
+ * F6.3-CLOSE-04: scroll position of a two-finger gesture: the graph point that was under the fingers'
+ * midpoint at the start (`ux`, `uy`, unscaled graph units) is kept under the current midpoint (`mx`,
+ * `my`, view-relative) at zoom `z`: moving both fingers pans, spreading them zooms about that point.
+ */
+export function pinchScroll(ux: number, uy: number, z: number, mx: number, my: number): { left: number; top: number } {
+  return { left: Math.max(0, (ux * z) / 1000 - mx), top: Math.max(0, (uy * z) / 1000 - my) };
+}
 /** Gesture state per panel UI (survives the hourly rebuild that swaps the handlers mid-gesture). */
-const PINCH = new WeakMap<ResearchUi, { z0: number; d0: number; z: number }>();
+const PINCH = new WeakMap<ResearchUi, { z0: number; d0: number; z: number; ux: number; uy: number }>();
 function attachGraphGestures(view: HTMLElement, svg: SVGSVGElement, W: number, H: number, ui: ResearchUi, rerender: () => void): void {
-  const apply = (z: number, cx: number, cy: number) => {
-    // Keep the content point under (cx, cy) (view-relative) in place.
-    const live = (view.isConnected ? view : document.querySelector<HTMLElement>('[data-role="rp-graph-view"]')) ?? view;
-    const sv = live.querySelector('svg') ?? svg;
-    const old = Number(sv.getAttribute('width')) / W;
-    const k = z / 1000 / Math.max(0.01, old);
-    const px = live.scrollLeft + cx;
-    const py = live.scrollTop + cy;
+  const live = () => (view.isConnected ? view : document.querySelector<HTMLElement>('[data-role="rp-graph-view"]')) ?? view;
+  const size = (z: number) => {
+    const sv = live().querySelector('svg') ?? svg;
     sv.setAttribute('width', String(Math.round((W * z) / 1000)));
     sv.setAttribute('height', String(Math.round((H * z) / 1000)));
-    live.scrollLeft = px * k - cx;
-    live.scrollTop = py * k - cy;
+  };
+  const apply = (z: number, cx: number, cy: number) => {
+    // Keep the content point under (cx, cy) (view-relative) in place (wheel zoom).
+    const v = live();
+    const sv = v.querySelector('svg') ?? svg;
+    const old = Number(sv.getAttribute('width')) / W;
+    const k = z / 1000 / Math.max(0.01, old);
+    const px = v.scrollLeft + cx;
+    const py = v.scrollTop + cy;
+    size(z);
+    v.scrollLeft = px * k - cx;
+    v.scrollTop = py * k - cy;
   };
   const mid = (e: TouchEvent) => {
-    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const r = live().getBoundingClientRect();
     const a = e.touches[0]!;
     const b = e.touches[1]!;
     return { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), x: (a.clientX + b.clientX) / 2 - r.left, y: (a.clientY + b.clientY) / 2 - r.top };
   };
+  const begin = (e: TouchEvent) => {
+    const m = mid(e);
+    const v = live();
+    const z0 = Math.max(GRAPH_ZOOM_MIN, Math.min(GRAPH_ZOOM_MAX, PINCH.get(ui)?.z ?? ui.zoom ?? 1000));
+    PINCH.set(ui, { z0, d0: m.d, z: z0, ux: ((v.scrollLeft + m.x) * 1000) / z0, uy: ((v.scrollTop + m.y) * 1000) / z0 });
+  };
+  const end = () => {
+    const pinch = PINCH.get(ui);
+    if (!pinch) return;
+    ui.zoom = pinch.z;
+    PINCH.delete(ui);
+    rerender();
+  };
   view.ontouchstart = (e: TouchEvent) => {
     e.stopPropagation();
-    if (e.touches.length === 2) PINCH.set(ui, { z0: Math.max(GRAPH_ZOOM_MIN, Math.min(GRAPH_ZOOM_MAX, ui.zoom ?? 1000)), d0: mid(e).d, z: ui.zoom ?? 1000 });
+    // 1 → 2 fingers starts a gesture; a third finger restarts it about the first two.
+    if (e.touches.length >= 2) begin(e);
   };
   view.ontouchmove = (e: TouchEvent) => {
     e.stopPropagation();
     const pinch = PINCH.get(ui);
-    if (!pinch || e.touches.length !== 2) return;
+    if (!pinch || e.touches.length < 2) return;
     e.preventDefault();
     const m = mid(e);
     pinch.z = pinchZoom(pinch.z0, pinch.d0, m.d);
-    apply(pinch.z, m.x, m.y);
+    size(pinch.z);
+    const v = live();
+    const p = pinchScroll(pinch.ux, pinch.uy, pinch.z, m.x, m.y);
+    v.scrollLeft = p.left;
+    v.scrollTop = p.top;
   };
   view.ontouchend = (e: TouchEvent) => {
     e.stopPropagation();
-    const pinch = PINCH.get(ui);
-    if (pinch && e.touches.length < 2) {
-      ui.zoom = pinch.z;
-      PINCH.delete(ui);
-      rerender();
-    }
+    // 2 → 1 finger commits the zoom (the last finger then scrolls natively); 3 → 2 re-anchors.
+    if (e.touches.length >= 2) begin(e);
+    else end();
+  };
+  // A cancelled gesture (system swipe, incoming call) commits what was shown instead of hanging.
+  view.ontouchcancel = (e: TouchEvent) => {
+    e.stopPropagation();
+    end();
   };
   view.onwheel = (e: WheelEvent) => {
     if (!e.ctrlKey && !e.metaKey) return;

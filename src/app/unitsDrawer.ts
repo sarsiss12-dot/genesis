@@ -9,7 +9,7 @@
  * Space ships / orbit fleets are not listed (F7/F8).
  */
 import { sectorOf } from '../sim/coords';
-import { groupStatus, vehicleStats } from '../sim/vehicles';
+import { groupStatus, rangeNow, vehicleStats } from '../sim/vehicles';
 import { morphInto } from './morph';
 import { UNIT_LABEL } from './pins';
 import { TASK_LABEL } from './vehiclePanel';
@@ -23,6 +23,8 @@ export interface UnitsUi {
   /** Bodies whose section is open (absent entry: the home body is open). */
   bodies: Record<string, boolean>;
   sel: Id | null;
+  /** F6.3-CLOSE-04: the drawer's scroll position while it is closed (restored on reopen). */
+  scroll?: number;
 }
 export interface UnitsHost {
   readonly state: GameState;
@@ -133,6 +135,7 @@ function compose(root: HTMLElement, host: UnitsHost, ui: UnitsUi, rerender: () =
       const grp = mk('div', sec, undefined, 'ud-group');
       grp.dataset.key = `g:${bid}:${g}`;
       mk('small', grp, `${GROUP_LABEL[g]} · ${us.length}`, 'ud-group-head');
+      if (us.length >= 2) groupActions(grp, g, us);
       // Real vehicle groups of this class (members + shortest range), no invented fleets.
       if (g !== 'team' && g !== 'ground')
         for (const vg of me?.vehicles?.groups ?? []) {
@@ -151,6 +154,43 @@ function compose(root: HTMLElement, host: UnitsHost, ui: UnitsUi, rerender: () =
         pick.dataset.bucket = unitBucket(u);
         if (ui.sel === u.id) detail(row, u);
       }
+    }
+  }
+  /**
+   * F6.3-CLOSE-04: commands for every listed unit of a group, only through the existing authorised
+   * commands (map targeting validates each member; a refused member is named in the toast), and the
+   * group's most limiting range (its shortest-range member) or why it cannot move.
+   */
+  function groupActions(grp: HTMLElement, g: Group, us: Unit[]): void {
+    const ids = us.map((u) => u.id);
+    const vehicles = us.filter((u) => u.kind === 'vehicle' && u.vehicle && 'fuel' in u.vehicle);
+    if (vehicles.length) {
+      let worst: Unit | null = null;
+      let km = Infinity;
+      for (const u of vehicles) {
+        const r = rangeNow(u);
+        if (r < km) {
+          km = r;
+          worst = u;
+        }
+      }
+      const why = km <= 0 && worst ? (worst.vehicle!.warn ?? 'yakıt yok: önce ikmal') : null;
+      mk('small', grp, why ? `Grup hareket edemez: #${worst!.id} ${why}` : `Grup menzili: ${km} km (en kısa: #${worst!.id})`, why ? 'warn' : 'hint').dataset.role = 'ud-group-range';
+    }
+    const acts = mk('div', grp, undefined, 'lp-row ud-group-acts');
+    acts.dataset.role = 'ud-group-acts';
+    const tgt = host.targeting;
+    const aimAll = (task: 'move' | 'explore', label: string) => {
+      const on = !!tgt && tgt.task === task && ids.every((id) => tgt.unitIds.includes(id));
+      const b = btn(on ? `${label}: hedef seçin…` : `Hepsi: ${label}`, `${GROUP_LABEL[g]} (${ids.length}): ${label} — haritada hedef karoyu seçin`, () => host.startTargeting(ids, task), acts, on);
+      b.dataset.role = `ud-group-${task}`;
+    };
+    aimAll('move', 'Hareket et');
+    aimAll('explore', 'Keşfet');
+    if (vehicles.length) {
+      const vIds = vehicles.map((u) => u.id);
+      btn('Hepsi: İkmal', `${GROUP_LABEL[g]}: en yakın limana ikmale gönder`, () => host.submit({ issuer: host.player, cmd: { type: 'vehicle', op: 'order', unitIds: vIds, task: 'refuel' } }), acts).dataset.role = 'ud-group-refuel';
+      btn('Hepsi: İptal', `${GROUP_LABEL[g]}: görevleri iptal et (yerinde dur)`, () => host.submit({ issuer: host.player, cmd: { type: 'vehicle', op: 'order', unitIds: vIds, task: 'stop' } }), acts).dataset.role = 'ud-group-stop';
     }
   }
   function detail(row: HTMLElement, u: Unit): void {
@@ -182,6 +222,8 @@ function compose(root: HTMLElement, host: UnitsHost, ui: UnitsUi, rerender: () =
       }
     }, acts);
     ret.dataset.role = 'ud-return';
+    // F6.3-CLOSE-04: refuel at the nearest reachable dock (the same vehicle order as the group button).
+    if (u.kind === 'vehicle') btn('İkmal', 'En yakın limana ikmale gönder', () => host.submit({ issuer: host.player, cmd: { type: 'vehicle', op: 'order', unitIds: [u.id], task: 'refuel' } }), acts).dataset.role = 'ud-refuel';
     btn('Odaklan', 'Kamerayı birime götür', () => host.focusUnit(u.id), acts).dataset.role = 'ud-focus';
   }
 }

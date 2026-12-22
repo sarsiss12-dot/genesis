@@ -744,11 +744,15 @@ export class Hud {
   }
 
   toggleUnitsDrawer(force?: boolean): void {
+    const was = this.unitsUi.open;
+    // F6.3-CLOSE-04: the drawer's scroll survives stepping aside (targeting) and coming back.
+    if (was) this.unitsUi.scroll = this.cardEl.scrollTop;
     this.unitsUi.open = force ?? !this.unitsUi.open;
     this.unitsTab.classList.toggle('active', this.unitsUi.open);
     this.unitsTab.setAttribute('aria-pressed', String(this.unitsUi.open));
     this.cardKey = '!'; // never equal to a real key ("" is the hidden card)
     this.renderCard();
+    if (!was && this.unitsUi.open && this.unitsUi.scroll) this.cardEl.scrollTop = this.unitsUi.scroll;
   }
 
   /** F6.3-05: visible targeting mode (what is being aimed and an easy cancel). */
@@ -901,8 +905,10 @@ export class Hud {
         }
         // F6.3-04: the tile's full activity list (same data as the "Faaliyet" labels).
         for (const it of bodyActivity(s, g.player, body.id, () => false).filter((x) => x.sector === sec.index)) {
-          line(`Faaliyet: ${it.title} — ${it.state === 'active' ? 'çalışıyor' : it.state === 'wait' ? 'bekliyor' : 'boşta'}`).dataset.role = 'card-activity';
+          line(`Faaliyet: ${it.title} — ${it.state === 'active' ? 'çalışıyor' : it.state === 'wait' ? 'bekliyor' : 'boşta'}${it.basis === 'done' ? ' (son saat, gerçekleşen)' : it.basis === 'plan' ? ' (plan/tahmini)' : ''}`).dataset.role = 'card-activity';
           for (const part of it.parts) line(`· ${part}`, 'hint');
+          // F6.3-CLOSE-04: the current hour's plan, only where it differs from what was done.
+          if (it.plan.length) line(`Bu saat planı (tahmini): ${it.plan.join(' · ')}`, 'hint').dataset.role = 'card-activity-plan';
         }
         // F6.3-01: separated grid access, also for an empty sector (no consumer yet).
         if (col) {

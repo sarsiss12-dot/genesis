@@ -494,6 +494,8 @@ function drawActivity(ctx: CanvasRenderingContext2D, items: readonly ActivityIte
       }
       line2 = next;
     }
+    // F6.3-CLOSE-04: a plan-only figure (no completed hour yet) is marked as an estimate.
+    if (line2 && it.basis === 'plan') line2 = fitText(ctx, `≈ ${line2}`, ACTIVITY_LABEL_MAX_PX - 12);
     const title = fitText(ctx, it.title, ACTIVITY_LABEL_MAX_PX - 14);
     const w = Math.min(ACTIVITY_LABEL_MAX_PX, Math.max(ctx.measureText(title).width + 14, ctx.measureText(line2).width + 12));
     const h = line2 ? 28 : 16;
