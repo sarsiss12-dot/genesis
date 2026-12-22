@@ -897,7 +897,8 @@ export class Game {
           // A tap elsewhere ends the placing (nothing was ordered yet).
           this.hudUi.tile.cancelPlacing();
           // The pane of a unit opened before must not cover the card of this tile (the unit stays selected).
-          this.details.classList.add('hidden');
+          // Only a unit's: a right click also ends as a tap, and has just opened the pane of the tile itself.
+          if (this.details.dataset.kind === 'details' && this.details.dataset.subject === 'unit') this.details.classList.add('hidden');
           this.selection = p;
         } else {
           this.closeDetails();
@@ -956,6 +957,7 @@ export class Game {
   showDetails(p: PickResult): void {
     this.selection = p;
     if (!p) return this.closeDetails();
+    this.details.dataset.subject = p.kind;
     this.details.replaceChildren();
     const h = (tag: string, text: string, cls?: string) => {
       const el = document.createElement(tag);

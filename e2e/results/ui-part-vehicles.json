@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-22T22:31:02.156Z",
-  "commit": "392f1b6",
+  "when": "2026-12-22T22:37:57.171Z",
+  "commit": "546f753",
   "parts": [
     "vehicles"
   ],
@@ -29,7 +29,7 @@
     {
       "name": "vehicles (640x360): the vehicle appears (mechanical), the fleet tab shows its gauges, and the Keşif order sets explore (or a refuel first that resumes explore)",
       "ok": true,
-      "detail": "{\"built\":[{\"id\":1629,\"cls\":\"land\",\"style\":\"mechanical\"}],\"fleet\":{\"task\":\"explore\",\"resume\":null,\"gauges\":3,\"rows\":1},\"fitF\":{\"inside\":true,\"hScroll\":0}}"
+      "detail": "{\"built\":[{\"id\":1385,\"cls\":\"land\",\"style\":\"mechanical\"}],\"fleet\":{\"task\":\"explore\",\"resume\":null,\"gauges\":3,\"rows\":1},\"fitF\":{\"inside\":true,\"hScroll\":0}}"
     },
     {
       "name": "vehicles (640x360): no page errors",
@@ -59,7 +59,7 @@
     {
       "name": "vehicles (863x360): the vehicle appears (biological), the fleet tab shows its gauges, and the Keşif order sets explore (or a refuel first that resumes explore)",
       "ok": true,
-      "detail": "{\"built\":[{\"id\":1924,\"cls\":\"land\",\"style\":\"biological\"}],\"fleet\":{\"task\":\"explore\",\"resume\":null,\"gauges\":4,\"rows\":1},\"fitF\":{\"inside\":true,\"hScroll\":0}}"
+      "detail": "{\"built\":[{\"id\":1653,\"cls\":\"land\",\"style\":\"biological\"}],\"fleet\":{\"task\":\"explore\",\"resume\":null,\"gauges\":4,\"rows\":1},\"fitF\":{\"inside\":true,\"hScroll\":0}}"
     },
     {
       "name": "vehicles (863x360): no page errors",
@@ -89,12 +89,12 @@
     {
       "name": "vehicles (pc): the vehicle appears (mechanical), the fleet tab shows its gauges, and the Keşif order sets explore (or a refuel first that resumes explore)",
       "ok": true,
-      "detail": "{\"built\":[{\"id\":1371,\"cls\":\"land\",\"style\":\"mechanical\"}],\"fleet\":{\"task\":\"explore\",\"resume\":null,\"gauges\":3,\"rows\":1},\"fitF\":{\"inside\":true,\"hScroll\":0}}"
+      "detail": "{\"built\":[{\"id\":1888,\"cls\":\"land\",\"style\":\"mechanical\"}],\"fleet\":{\"task\":\"explore\",\"resume\":null,\"gauges\":3,\"rows\":1},\"fitF\":{\"inside\":true,\"hScroll\":0}}"
     },
     {
       "name": "vehicles (pc): near the surface the selected vehicle shows its card with fuel/range, power and condition",
       "ok": true,
-      "detail": "Araç #1371\n\nbeklemede\n\nHome · s2 · yüzey · sizin\n\nGörev: keşif + analiz\n\nYakıt 1000 (3333 km) · güç 20 kWh · durum ‰1000"
+      "detail": "Araç #1888\n\nbeklemede\n\nHome · s0 · yüzey · sizin\n\nGörev: keşif + analiz\n\nYakıt 1000 (3333 km) · güç 20 kWh · durum ‰1000"
     },
     {
       "name": "vehicles (pc): no page errors",

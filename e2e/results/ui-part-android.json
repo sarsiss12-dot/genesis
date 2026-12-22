@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-22T22:31:38.622Z",
-  "commit": "392f1b6",
+  "when": "2026-12-22T22:38:33.587Z",
+  "commit": "546f753",
   "parts": [
     "android"
   ],
@@ -19,7 +19,7 @@
     {
       "name": "android (640x360): smallest HUD button box measured per scale (exception below 36 px reported)",
       "ok": true,
-      "detail": "[\"70%: 28x28\",\"100%: 40x40\",\"120%: 39x48\"]"
+      "detail": "[\"70%: 28x28\",\"100%: 40x40\",\"120%: 37.5x48\"]"
     },
     {
       "name": "android (640x360): the settings dialog and its close button stay reachable at 70/100/120",
@@ -44,7 +44,7 @@
     {
       "name": "android (640x360): a tap on a list item after live refreshes selects that item",
       "ok": true,
-      "detail": "Sıvı pompası110 Si · 20 Çe · 100 işçi → Sıvı pompası · s22 yüzey · etki: yaşam sıvısı ≈ +200/saMaliy"
+      "detail": "Sıvı pompası110 Si · 20 Çe · 100 işçi → Sıvı pompası · s28 yüzey · etki: yaşam sıvısı ≈ +200/saMaliy"
     },
     {
       "name": "android (640x360): a 150 px touch drag on the list at 10x scrolls it (not interrupted by refreshes)",
@@ -59,7 +59,7 @@
     {
       "name": "android (640x360): locked, planet fills the screen: two fingers moved 120 px together pan the view 120 px, zoom unchanged, lock kept",
       "ok": true,
-      "detail": "{\"moved\":120,\"zoom\":[\"102.4000\",\"102.4000\"],\"follow\":[6,6]}"
+      "detail": "{\"moved\":120,\"zoom\":[\"102.4000\",\"102.4000\"],\"follow\":[7,7]}"
     },
     {
       "name": "android (640x360): zoom-only pinch zooms around the finger midpoint (no drift), lock kept",
@@ -74,7 +74,7 @@
     {
       "name": "android (640x360): with the sim running the lock follows the moving planet and keeps the two-finger offset (centre distance kept within 3 %)",
       "ok": true,
-      "detail": "{\"d0\":136,\"d1\":136,\"ticks\":153}"
+      "detail": "{\"d0\":136,\"d1\":136,\"ticks\":152}"
     },
     {
       "name": "android (640x360): no jump after release (paused, two frames apart)",
@@ -119,12 +119,12 @@
     {
       "name": "android (863x360): the list still updates live (hourly crew/order line changed after the command)",
       "ok": true,
-      "detail": "{\"before\":\"İnşaat ekibi 0 kişi · aktif sipariş 0/4 (kuyruk 0) · stil: A — Organik Kafes\",\"after\":\"İnşaat ekibi 200 kişi · aktif sipariş 2/4 (kuyruk 2) · stil: A — Organik Kafes\",\"orders\":2}"
+      "detail": "{\"before\":\"İnşaat ekibi 0 kişi · aktif sipariş 0/4 (kuyruk 0) · stil: A — Organik Kafes\",\"after\":\"İnşaat ekibi 200 kişi · aktif sipariş 1/4 (kuyruk 1) · stil: A — Organik Kafes\",\"orders\":1}"
     },
     {
       "name": "android (863x360): a tap on a list item after live refreshes selects that item",
       "ok": true,
-      "detail": "Sıvı pompası110 Si · 20 Çe · 100 işçi → Sıvı pompası · s12 yüzey · etki: yaşam sıvısı ≈ +200/saMaliy"
+      "detail": "Sıvı pompası110 Si · 20 Çe · 100 işçi → Sıvı pompası · s24 yüzey · etki: yaşam sıvısı ≈ +200/saMaliy"
     },
     {
       "name": "android (863x360): a 150 px touch drag on the list at 10x scrolls it (not interrupted by refreshes)",
@@ -139,7 +139,7 @@
     {
       "name": "android (863x360): locked, planet fills the screen: two fingers moved 120 px together pan the view 120 px, zoom unchanged, lock kept",
       "ok": true,
-      "detail": "{\"moved\":120,\"zoom\":[\"138.0800\",\"138.0800\"],\"follow\":[4,4]}"
+      "detail": "{\"moved\":120,\"zoom\":[\"138.0800\",\"138.0800\"],\"follow\":[5,5]}"
     },
     {
       "name": "android (863x360): zoom-only pinch zooms around the finger midpoint (no drift), lock kept",
@@ -154,7 +154,7 @@
     {
       "name": "android (863x360): with the sim running the lock follows the moving planet and keeps the two-finger offset (centre distance kept within 3 %)",
       "ok": true,
-      "detail": "{\"d0\":136,\"d1\":136,\"ticks\":151}"
+      "detail": "{\"d0\":136,\"d1\":136,\"ticks\":153}"
     },
     {
       "name": "android (863x360): no jump after release (paused, two frames apart)",
@@ -199,12 +199,12 @@
     {
       "name": "android (pc): the list still updates live (hourly crew/order line changed after the command)",
       "ok": true,
-      "detail": "{\"before\":\"İnşaat ekibi 0 kişi · aktif sipariş 0/4 (kuyruk 0) · stil: A — Organik Kafes\",\"after\":\"İnşaat ekibi 200 kişi · aktif sipariş 1/4 (kuyruk 1) · stil: A — Organik Kafes\",\"orders\":1}"
+      "detail": "{\"before\":\"İnşaat ekibi 0 kişi · aktif sipariş 0/4 (kuyruk 0) · stil: A — Organik Kafes\",\"after\":\"İnşaat ekibi 200 kişi · aktif sipariş 2/4 (kuyruk 2) · stil: A — Organik Kafes\",\"orders\":2}"
     },
     {
       "name": "android (pc): a tap on a list item after live refreshes selects that item",
       "ok": true,
-      "detail": "Sıvı pompası110 Si · 20 Çe · 100 işçi → Sıvı pompası · s11 yüzey · etki: yaşam sıvısı ≈ +200/saMaliy"
+      "detail": "Sıvı pompası110 Si · 20 Çe · 100 işçi → Sıvı pompası · s22 yüzey · etki: yaşam sıvısı ≈ +200/saMaliy"
     },
     {
       "name": "android (pc): research panel keeps its scroll through ~2 s at 10x",

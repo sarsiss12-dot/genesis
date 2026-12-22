@@ -60,7 +60,7 @@ export async function runUi(baseUrl, outDir) {
       const home = await page.evaluate(() => window.__genesis.homeScreen());
       await page.mouse.click(home.x + home.r * 0.7, home.y, { button: 'right' });
       // The pane fills on a drawn frame; a loaded machine may need more than one short wait.
-      await page.waitForFunction(() => /Sektör/.test(document.getElementById('details')?.innerText ?? ''), null, { timeout: 3000 }).catch(() => {});
+      await page.waitForFunction(() => { const d = document.getElementById('details'); return !!d && !d.classList.contains('hidden') && /Sektör/.test(d.innerText); }, null, { timeout: 3000 }).catch(() => {});
       const detailsText = await page.locator('#details').innerText();
       check('desktop: right-click opens sector details', (await page.locator('#details').isVisible()) && /Sektör/.test(detailsText), detailsText.replace(/\n+/g, ' ').slice(0, 90));
       const homeSpin = await page.evaluate(() => window.__genesis.game.state.bodies.find((b) => b.id === window.__genesis.game.state.homeBodyId).spin);
