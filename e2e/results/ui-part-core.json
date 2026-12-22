@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-22T22:14:06.146Z",
-  "commit": "48f5f5e",
+  "when": "2026-12-22T22:32:01.125Z",
+  "commit": "392f1b6",
   "parts": [
     "core"
   ],
@@ -33,7 +33,7 @@
     },
     {
       "name": "desktop: right-click opens sector details",
-      "ok": true,
+      "ok": false,
       "detail": ""
     },
     {
@@ -49,7 +49,7 @@
     {
       "name": "desktop: UI save/load restores the saved tick and craters",
       "ok": true,
-      "detail": "{\"savedTick\":164,\"tick\":164,\"craters\":1}"
+      "detail": "{\"savedTick\":168,\"tick\":168,\"craters\":1}"
     },
     {
       "name": "desktop: service worker registered",
@@ -79,7 +79,7 @@
     {
       "name": "mobile: near-zone drag rotates around the locked planet (centre fixed, lock kept)",
       "ok": true,
-      "detail": "{\"n0\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.01673055167669274,\"follow\":6},\"n1\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.6392715298006962,\"follow\":6}}"
+      "detail": "{\"n0\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.018182054749113254,\"follow\":6},\"n1\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.6407230328731174,\"follow\":6}}"
     },
     {
       "name": "mobile: far-zone drag unlocks and pans the view",
@@ -224,12 +224,12 @@
     {
       "name": "art (desktop): planet disk is textured, not flat wedges",
       "ok": true,
-      "detail": "187 distinct colours in 400 samples"
+      "detail": "184 distinct colours in 400 samples"
     },
     {
       "name": "art (desktop): textures cached and generation queue drains",
       "ok": true,
-      "detail": "{\"textures\":32,\"pixels\":1885184,\"queued\":0,\"generatedPx\":1885184,\"genMs\":1693.3999999992084,\"syncGenerations\":10,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":52}"
+      "detail": "{\"textures\":32,\"pixels\":1885184,\"queued\":0,\"generatedPx\":1885184,\"genMs\":1083,\"syncGenerations\":10,\"patches\":0,\"patchedPx\":0,\"sprites\":1,\"spriteRedraws\":54}"
     },
     {
       "name": "art (desktop): no texture generation per frame when nothing changes",
@@ -239,7 +239,7 @@
     {
       "name": "art (desktop): lighting sprite is not redrawn per frame",
       "ok": true,
-      "detail": "0 redraws in 85 frames"
+      "detail": "0 redraws in 74 frames"
     },
     {
       "name": "art (desktop): quality setting switches and persists",
@@ -294,7 +294,7 @@
     {
       "name": "art (mobile): textures cached and generation queue drains",
       "ok": true,
-      "detail": "{\"textures\":26,\"pixels\":1875968,\"queued\":0,\"generatedPx\":1875968,\"genMs\":1684.700000000652,\"syncGenerations\":8,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":53}"
+      "detail": "{\"textures\":26,\"pixels\":1875968,\"queued\":0,\"generatedPx\":1875968,\"genMs\":1068.099999997532,\"syncGenerations\":8,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":54}"
     },
     {
       "name": "art (mobile): no texture generation per frame when nothing changes",
@@ -304,7 +304,7 @@
     {
       "name": "art (mobile): lighting sprite is not redrawn per frame",
       "ok": true,
-      "detail": "0 redraws in 52 frames"
+      "detail": "0 redraws in 62 frames"
     },
     {
       "name": "art (mobile): quality setting switches and persists",
@@ -354,12 +354,12 @@
     {
       "name": "camera: ⌂ flies smoothly to the home planet and then follows it",
       "ok": true,
-      "detail": "{\"frames\":40,\"ms\":683.8999999999069,\"monotonic\":true,\"first\":0.8000168585791196,\"last\":21.6,\"centre\":{\"dx\":0,\"dy\":0},\"follow\":true}"
+      "detail": "{\"frames\":40,\"ms\":678.1000000000931,\"monotonic\":true,\"first\":0.8000074931017539,\"last\":21.6,\"centre\":{\"dx\":0,\"dy\":0},\"follow\":true}"
     },
     {
       "name": "camera: dragging during a flight cancels it without snapping",
       "ok": true,
-      "detail": "{\"flight\":false,\"z0\":14.643947830265107,\"z1\":14.643947830265107}"
+      "detail": "{\"flight\":false,\"z0\":15.930748208540498,\"z1\":15.930748208540498}"
     },
     {
       "name": "camera: reduced motion cuts instantly",
