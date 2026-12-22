@@ -129,11 +129,14 @@ describe('F6.2-01 one hour energy ledger', () => {
     u.vehicle!.fuel = 0;
     u.vehicle!.power = 0;
     const f = colonyFlows(x.s.state, x.st, x.col);
-    const sum = () => Object.values(x.col.charge).reduce((a, b) => a + b, 0);
-    const before = sum();
+    const charge0 = { ...x.col.charge };
     const g = gridHour(x.s.state, x.body, x.st, x.col, x.s.state.tick, true, f.staffing, f.powerStaff);
     const comp = g.components.find((c) => c.chargeKeys.includes(String(home.index)))!;
     expect(comp).toBeDefined();
+    // The ledger of this grid only (another grid of the start charges its own batteries).
+    const sumOf = (m: Record<string, number>) => comp.chargeKeys.reduce((a, k) => a + (m[k] ?? 0), 0);
+    const sum = () => sumOf(x.col.charge);
+    const before = sumOf(charge0);
     const gen = comp.genKw;
     expect(gen).toBeGreaterThan(0);
     expect(comp.servedKw).toBe(0);
@@ -151,7 +154,7 @@ describe('F6.2-01 one hour energy ledger', () => {
     const gained2 = u2.vehicle!.fuel + u2.vehicle!.power;
     expect(gained + gained2 + sum()).toBeLessThanOrEqual(before + gen);
     expect(comp.dischargeLeftKw).toBeGreaterThanOrEqual(0);
-    expect(comp.dischargeLeftKw).toBeLessThanOrEqual(2 * BATTERY_KW);
+    expect(comp.dischargeLeftKw).toBeLessThanOrEqual(comp.batteries * BATTERY_KW);
   });
 
   it('a dock without a grid draws no stored energy; a preview hour changes nothing', () => {

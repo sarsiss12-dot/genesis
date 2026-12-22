@@ -22,7 +22,7 @@ import { colonyFlows, colonyOf, fieldsOf, type ColonyFlows } from './life';
 import { blockedReason, designOf } from './speciesRules';
 import { wildFloraCap } from './ecology';
 import { findBody } from './orbit';
-import { isAssayed, suggestBuild } from './economy';
+import { buildPreview, isAssayed, suggestBuild } from './economy';
 import { canCrossBuild, closePrereqs, RESEARCH_PARALLEL, suggestResearch } from './research';
 import { isOcean, sectorOf } from './coords';
 import { isKnown } from './explore';
@@ -31,7 +31,7 @@ import { moves } from './species';
 import { complexAtSlot, macroSlots } from './macro';
 import { bodyBlock, classPass, designIssues, docks, fuelFor, route, SAFETY_PERMILLE, designs, exploreTarget, facilities, PART, rangeAdvice, facilityOf, latest, produceBlock, spawnSector, usableTemplate, vehicleStats, VEHICLE_QUEUE_MAX, VEHICLE_TECH } from './vehicles';
 import type { Command } from './commands';
-import type { Blueprint, Body, GameState, Id, PoliticalState, Sector, Unit, VehicleClass, VehicleParts, VehicleStyle } from './types';
+import type { Blueprint, Body, BuildingType, GameState, Id, PoliticalState, Sector, Unit, VehicleClass, VehicleParts, VehicleStyle } from './types';
 
 export const AI_PERIOD_TICKS = 360;
 /** Decisions happen 30 ticks after the life hour, so they act on fresh flows. */
@@ -230,6 +230,13 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[]):
     issue({ type: 'vehicle', op: 'design', bp: bp.id, name: bp.name, cls: bp.cls, role: 'scout', parts: tpl });
     return;
   }
+  // F6.1-03: only where the facility can launch the class (a land biolab on land, a sea one at the coast).
+  const openWorks = (body: Body, fac: BuildingType, cls: VehicleClass, rank: (q: Sector) => number, worst: number) => {
+    for (const sec of [...body.sectors].sort((a, b) => rank(a) - rank(b) || a.index - b.index)) {
+      if (sec.owner !== st.id || rank(sec) > worst || spawnSector(body, cls, sec.index) === null) continue;
+      if (issue({ type: 'build', bodyId: body.id, sector: sec.index, building: fac })) break;
+    }
+  };
   for (const col of st.life!.colonies) {
     const body = findBody(state, col.bodyId)!;
     const fac = facilityOf(book.style);
@@ -244,11 +251,7 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[]):
       // there), else where a slot stays free for one beside it.
       const slots = (q: Sector) => macroSlots(body, q).filter((v, k) => v.usable && !complexAtSlot(q, k)).length;
       const rank = (q: Sector) => (stored(q) ? 0 : slots(q) >= 2 ? 1 : 2);
-      for (const sec of [...body.sectors].sort((a, b) => rank(a) - rank(b) || a.index - b.index)) {
-        // F6.1-03: only where the facility can launch this class (a land biolab on land, a sea one at the coast).
-        if (sec.owner !== st.id || spawnSector(body, bp.cls, sec.index) === null) continue;
-        if (issue({ type: 'build', bodyId: body.id, sector: sec.index, building: fac })) break;
-      }
+      openWorks(body, fac, bp.cls, rank, 2);
       continue;
     }
     // F6.3-CLOSE-02: the fleet cap counts the scouts of this design's class (a second class opened
@@ -257,7 +260,9 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[]):
     const works = facilities(body, st.id, book.style, bp.cls);
     if (works.every((w) => !docks(body, st.id, bp.cls, spawnSector(body, bp.cls, w)!).some((q) => q.dist === 0))) {
       if (!col.orders.some((o) => o.building === 'storage')) {
-        for (const w of works) if (issue({ type: 'build', bodyId: body.id, sector: w, building: 'storage' })) break;
+        const beside = works.some((w) => issue({ type: 'build', bodyId: body.id, sector: w, building: 'storage' }));
+        // TERRAIN-1: the tiles of the works are full (a laboratory took the last place): a second facility at a standing depot.
+        if (!beside && !works.some((w) => buildPreview(state, st.id, body.id, w, 'storage').reason?.startsWith('malzeme')) && !col.orders.some((o) => o.building === fac)) openWorks(body, fac, bp.cls, (q) => (stored(q) ? 0 : 1), 0);
       }
       continue;
     }

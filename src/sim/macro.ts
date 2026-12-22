@@ -18,7 +18,9 @@
 import { hash32 } from './biosphere';
 import { hasTech, TECH } from './research';
 import { MAX_BUILD_SLOPE } from './sites';
-import { terrainSlope } from './terrainQuery';
+import { FORM, FORM_LABEL } from './landform';
+import { isOcean } from './coords';
+import { terrainAt, terrainSlope } from './terrainQuery';
 import { BUILDING_TYPES, type Body, type BuildingMap, type BuildingType, type Colony, type ComplexFamily, type GameState, type Id, type MacroComplex, type MacroModule, type MaterialMap, type ModuleTier, type PoliticalState, type Sector, type SiteArt } from './types';
 
 export const MACRO_SLOTS = 3;
@@ -93,6 +95,45 @@ const slotCache = new WeakMap<Sector, { key: string; v: SlotState[] }>();
 const SLOPE_SAMPLES = 8;
 const FLAT_PERMILLE = 625;
 /**
+ * TERRAIN-1: the most ground relief (highest minus lowest point, m) a hull of 1, 2 or 3 slots levels with its
+ * own small base, and its steepest mean grade. Physical metres of the terrain query: never a matter of zoom,
+ * rotation or drawing. On the ~200 km slots of a homeworld the height decides, on small bodies the grade.
+ */
+export const PAD_RELIEF_M: readonly number[] = [0, 160, 220, 280];
+export const PAD_GRADE = 0.035;
+/** Ground samples per slot of a footprint. */
+const PAD_SAMPLES = 9;
+export interface FootGround {
+  /** Lowest and highest solid ground under the footprint (m, body datum). */
+  lowM: number;
+  highM: number;
+  reliefM: number;
+  limitM: number;
+  ok: boolean;
+}
+/** The ground under a whole footprint of adjacent slots (the seabed under liquid). */
+export function footGround(body: Body, sec: Pick<Sector, 'index'>, slot: number, width: number): FootGround {
+  const n = body.sectors.length;
+  let lowM = Infinity;
+  let highM = -Infinity;
+  const steps = PAD_SAMPLES * width;
+  for (let q = 0; q <= steps; q++) {
+    // Just inside the outer edges: a coast or scarp of the next slot is not this footprint's ground.
+    const f = Math.min(0.999, Math.max(0.001, q / steps));
+    const m = terrainAt(body, (sec.index + (slot + f * width) / MACRO_SLOTS) / n).solidM ?? 0;
+    lowM = Math.min(lowM, m);
+    highM = Math.max(highM, m);
+  }
+  const spanM = (width * 2 * Math.PI * body.radiusKm * 1000) / (n * MACRO_SLOTS);
+  const limitM = Math.round(Math.min(PAD_RELIEF_M[width]!, PAD_GRADE * spanM));
+  return { lowM, highM, reliefM: highM - lowM, limitM, ok: highM - lowM <= limitM };
+}
+const groundReason = (body: Body, sec: Sector, g: FootGround): string => {
+  const sea = isOcean(body, sec);
+  const kind = sec.form === FORM.mountain || sec.form === FORM.canyon ? `${FORM_LABEL[sec.form][sea ? 1 : 0]}: ` : '';
+  return `${kind}zemin fazla engebeli (${g.reliefM} m fark, en çok ${g.limitM} m)`;
+};
+/**
  * The three macro slots of a sector and why one cannot be built on: the arc of a
  * small body (a slot needs ~10 km), a cliff toward a neighbour sector, or ground
  * steeper than MAX_BUILD_SLOPE over too much of the slot (the seabed under liquid).
@@ -113,7 +154,10 @@ export function macroSlots(body: Body, sec: Sector): SlotState[] {
     const inFit = fit === 1 ? k === 1 : k < fit;
     const cliff = k === 0 ? Math.abs(left.elevationM - sec.elevationM) : k === 2 ? Math.abs(right.elevationM - sec.elevationM) : Math.max(Math.abs(left.elevationM - sec.elevationM), Math.abs(right.elevationM - sec.elevationM)) - 2500;
     if (!inFit) reason = body.surfaceKind !== 'rocky' ? 'katı yüzey yok' : `gövde küçük: sektör yayı ~${Math.round(arcKm)} km`;
-    else if (cliff > 2500) reason = 'komşu sektöre sarp yamaç';
+    else if (body.relief === 2) {
+      const g = footGround(body, sec, k, 1);
+      if (!g.ok) reason = groundReason(body, sec, g);
+    } else if (cliff > 2500) reason = 'komşu sektöre sarp yamaç';
     else {
       let flat = 0;
       const span = 1 / (n * MACRO_SLOTS * SLOPE_SAMPLES);
@@ -144,11 +188,27 @@ export function footBlock(body: Body, sec: Sector, slot: number, width: number, 
     if (c && c.id !== own) return `yuva ${k + 1} dolu (${complexLabel(c)})`;
     if (!c && !sl[k]!.usable) return `yuva ${k + 1} kilitli: ${sl[k]!.reason}`;
   }
+  // TERRAIN-1: a wide hull stands on one common level; slots that pass alone may still lie at different heights.
+  if (width > 1 && body.relief === 2) {
+    const g = footGround(body, sec, slot, width);
+    if (!g.ok) return `yuva ${slot + 1}–${slot + width}: ${groundReason(body, sec, g)}`;
+  }
   return null;
 }
 /** First free footprint of adjacent slots (null: none; two separate empty slots are not one place). */
 export function freeFoot(body: Body, sec: Sector, width: number): number | null {
   for (let s = 0; s + width <= MACRO_SLOTS; s++) if (footBlock(body, sec, s, width) === null) return s;
+  return null;
+}
+/** The nearest tile of an owner (by ring distance, then index) with free ground for `width` slots: where to build instead. */
+export function nearestFoot(body: Body, owner: Id | null, from: number, width: number, ok: (sec: Sector) => boolean = () => true): { sector: number; slot: number } | null {
+  const n = body.sectors.length;
+  for (let d = 0; d <= n >> 1; d++)
+    for (const i of d === 0 || d * 2 === n ? [from + d] : [from + d, from - d + n]) {
+      const sec = body.sectors[i % n]!;
+      const slot = sec.owner === owner && ok(sec) ? freeFoot(body, sec, width) : null;
+      if (slot !== null) return { sector: sec.index, slot };
+    }
   return null;
 }
 /** Footprint after enlarging a complex by one slot (right first, then left), or the reason it cannot. */

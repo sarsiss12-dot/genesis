@@ -52,10 +52,15 @@ export interface Orbit {
   phase0: Turns;
 }
 
+/** TERRAIN-1: landform of a sector on a relief-2 body: 0 plain, 1 canyon, 2 hills, 3 mountains (landform.ts). */
+export type Landform = 0 | 1 | 2 | 3;
+
 export interface Sector {
   index: number;
   /** Integer metres relative to the body's datum; below seaLevelM means ocean. */
   elevationM: number;
+  /** TERRAIN-1: only on bodies with `relief: 2`. */
+  form?: Landform;
   owner: Id | null;
   population: number;
   buildings: BuildingMap;
@@ -182,6 +187,8 @@ export interface Body {
   seaLevelM: number;
   sectors: Sector[];
   craters: Crater[];
+  /** TERRAIN-1: relief version. Absent: the profile of worlds made before schema 13 (never changed for them). */
+  relief?: 2;
   /** F5.1-04: deposit veins linking adjacent sectors (sim/veins); absent = none. */
   veins?: Vein[];
 }
@@ -736,7 +743,7 @@ export type Depletion = 'finite' | 'long' | 'infinite';
 
 export interface GameState {
   /** 2 since F1.0 (underground slots), 6 since F3.0 (colonies, fauna, soil), 7 since F4.0 (local economy); older saves are migrated. */
-  schema: 12;
+  schema: 13;
   config: WorldConfig;
   tick: number;
   /**

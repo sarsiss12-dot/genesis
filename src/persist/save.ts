@@ -23,7 +23,7 @@ import { assignClimates, fittedGreenhouse } from '../sim/worldgen';
 import type { Body, Colony, PoliticalState, ResearchState } from '../sim/types';
 
 export const SAVE_FORMAT = 'genesis-save';
-export const SAVE_VERSION = 12;
+export const SAVE_VERSION = 13;
 
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
@@ -340,6 +340,14 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
     const state = save.state as unknown as GameState;
     (state as { schema: number }).schema = 12;
     migrateMacro(state);
+    return save;
+  },
+  /**
+   * 12 -> 13 (TERRAIN-1): new worlds carry a relief version and landforms. An existing world gets neither:
+   * its bodies stay on the old profile, so ground, coast, craters, veins and buildings are where they were.
+   */
+  12: (save) => {
+    (save.state as { schema: number }).schema = 13;
     return save;
   },
 };

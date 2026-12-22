@@ -11,6 +11,7 @@ import { assess } from '../src/sim/environment';
 import { colonyFlows, DAY_TICKS, LIFE_PERIOD_TICKS } from '../src/sim/life';
 import { aiCommands, AI_OFFSET_TICKS, AI_PERIOD_TICKS, isAiState } from '../src/sim/ai';
 import { validateCommand, type Envelope } from '../src/sim/commands';
+import { freeFoot } from '../src/sim/macro';
 import { createSave, loadSave } from '../src/persist/save';
 import { canonicalHash } from '../src/sim/canonical';
 import { Host } from '../src/net/host';
@@ -332,14 +333,15 @@ describe('local resource ledger (F4.0-02)', () => {
   it('stocks never teleport: a colony on another body cannot use the home stock', () => {
     const s = game(sp(), 50000, 'two');
     const moon = s.state.bodies.find((b) => b.kind !== 'star' && b.id !== s.state.homeBodyId && b.surfaceKind === 'rocky')!;
-    const sec = moon.sectors[0]!;
+    // TERRAIN-1: a tile of the moon with building ground (sector 0 may be a mountain).
+    const sec = moon.sectors.find((q) => freeFoot(moon, q, 1) !== null)!;
     sec.owner = me(s.state).id;
     sec.population = 100;
     run(s, 60);
     const far = colonyOf(me(s.state), moon.id)!;
     expect(far.stock).toEqual({});
     expect(total(myCol(s.state).stock)).toBeGreaterThan(1000);
-    const p = buildPreview(s.state, me(s.state).id, moon.id, 0, 'storage');
+    const p = buildPreview(s.state, me(s.state).id, moon.id, sec.index, 'storage');
     expect(p.ok).toBe(false);
     expect(p.reason).toMatch(/malzeme yetersiz|yaşam alanı/);
   });

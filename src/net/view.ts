@@ -25,6 +25,7 @@ function sectorView(s: Sector): SectorView {
   return {
     index: s.index,
     elevationM: s.elevationM,
+    ...(s.form !== undefined ? { form: s.form } : {}),
     owner: s.owner,
     population: s.population,
     buildings: { ...s.buildings },
@@ -50,6 +51,8 @@ function hideSector(s: SectorView): SectorView {
 function fogSector(s: SectorView, seaLevelM: number, mapped: boolean): SectorView {
   for (const k of FOG_SECTOR_FIELDS) (s as Record<string, unknown>)[k] = null;
   if (s.elevationM !== null && (!mapped || s.elevationM < seaLevelM)) s.elevationM = null;
+  // TERRAIN-1: a landform is as unknown as the height it belongs to.
+  if (s.elevationM === null) delete s.form;
   s.known = false;
   return s;
 }

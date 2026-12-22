@@ -6,8 +6,9 @@
  * spin directions and save/load behave the same everywhere.
  *
  * The solid profile interpolates the authoritative sector elevations
- * (smoothstep between sector centres), adds deterministic micro-relief
- * (mountain ridges, valleys) and carves the persistent craters. It is clamped
+ * and carves the persistent craters. New species worlds (`relief: 2`) use the
+ * landforms of landform.ts; older ones smoothstep between sector centres plus
+ * micro-relief. It is clamped
  * so that it never contradicts the simulation rule: a liquid sector's ground
  * stays below the liquid surface and a land sector's above it (coasts become
  * cliffs or shelves at the sector edge). Gas giants and stars have no solid
@@ -15,6 +16,7 @@
  */
 import { hash32 } from './biosphere';
 import { sectorOf } from './coords';
+import { landHeight } from './landform';
 import { turnDiff, wrapTurns } from './dmath';
 import { rotationAt } from './orbit';
 import type { Body, Turns } from './types';
@@ -60,22 +62,27 @@ function noise1(body: Body, x: number, cells: number): number {
   return a + (b - a) * smoothstep(f);
 }
 
-export function terrainAt(body: Body, bodyAngle: Turns): TerrainPoint {
-  const a = wrapTurns(bodyAngle);
-  const n = body.sectors.length;
-  if (body.surfaceKind !== 'rocky' || n === 0) return { bodyAngle: a, sector: n ? sectorOf(a, n) : 0, solidM: null, liquidTopM: null, depthM: 0, liquid: false };
-  const sector = sectorOf(a, n);
+/** Profile of worlds made before TERRAIN-1 (kept as it was: saved ground never changes). */
+function reliefV1(body: Body, a: number, n: number): number {
   const p = a * n - 0.5;
   const i0 = Math.floor(p);
   const f = p - i0;
   const e0 = body.sectors[((i0 % n) + n) % n]!.elevationM;
   const e1 = body.sectors[(((i0 + 1) % n) + n) % n]!.elevationM;
-  let solid = e0 + (e1 - e0) * smoothstep(f);
+  const solid = e0 + (e1 - e0) * smoothstep(f);
   // Micro-relief: two octaves, stronger on high ground (ridges) than in lowlands.
   const cells = n * RELIEF_CELLS;
   const height = solid - (hasSea(body) ? body.seaLevelM : 0);
   const amp = height > 2500 ? RUGGED_M : RELIEF_M;
-  solid += amp * noise1(body, a * cells, cells) + amp * 0.45 * noise1(body, a * cells * 3, cells * 3);
+  return solid + amp * noise1(body, a * cells, cells) + amp * 0.45 * noise1(body, a * cells * 3, cells * 3);
+}
+
+export function terrainAt(body: Body, bodyAngle: Turns): TerrainPoint {
+  const a = wrapTurns(bodyAngle);
+  const n = body.sectors.length;
+  if (body.surfaceKind !== 'rocky' || n === 0) return { bodyAngle: a, sector: n ? sectorOf(a, n) : 0, solidM: null, liquidTopM: null, depthM: 0, liquid: false };
+  const sector = sectorOf(a, n);
+  let solid = body.relief === 2 ? landHeight(body, a, sector, a * n - sector, SHORE_M) : reliefV1(body, a, n);
   // Persistent craters (bowl profile).
   for (const c of body.craters) {
     const dKm = Math.abs(turnDiff(a, c.angle)) * 2 * Math.PI * body.radiusKm;

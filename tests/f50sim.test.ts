@@ -414,7 +414,7 @@ describe('F5.0-09 v8 save migration', () => {
     const text = readFileSync('tests/fixtures/save-v8-f41-species.json', 'utf8');
     const a = loadSave(text);
     expect(a.migratedFrom).toBe(8);
-    expect(a.state.schema).toBe(12);
+    expect(a.state.schema).toBe(13);
     for (const st of a.state.states) {
       expect(st.research, st.name).not.toBeNull();
       expect(st.research!.done.length).toBeGreaterThan(0);

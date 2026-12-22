@@ -136,7 +136,9 @@ describe('F6.3-01 grid access and automatic link plan', () => {
     const livable = x.body.sectors.filter((q) => q.owner === x.st.id && q.population > 0);
     const main = livable.find((q) => (q.buildings.geothermal ?? 0) + (q.buildings.solar ?? 0) > 0)!;
     // Farthest from the start plant among sectors the depot crews reach (F5.0-08 range).
-    const t = [...livable].filter((q) => buildPreview(x.s.state, x.st.id, x.body.id, q.index, 'housing').ok).sort((a, b) => ring(b.index, main.index, n) - ring(a.index, main.index, n))[0]!;
+    // TERRAIN-1: with dry ground all the way (a start may reach round a bay, where a land species sets no pylon).
+    const dry = (q: Sector) => Array.from({ length: n }, (_, k) => k).every((k) => ring(k, q.index, n) + ring(k, main.index, n) > ring(q.index, main.index, n) || x.body.sectors[k]!.elevationM >= x.body.seaLevelM);
+    const t = [...livable].filter((q) => dry(q) && buildPreview(x.s.state, x.st.id, x.body.id, q.index, 'housing').ok).sort((a, b) => ring(b.index, main.index, n) - ring(a.index, main.index, n))[0]!;
     for (const q of x.body.sectors) if (q !== main && ring(q.index, t.index, n) <= 3) delete q.buildings.pylon;
     return t;
   }

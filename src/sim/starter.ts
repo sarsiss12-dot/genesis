@@ -52,7 +52,8 @@ export function layStarter(ids: Ids, state: Pick<GameState, 'config'>, design: S
   cap.buildings.pylon = kit.buildings.pylon ?? 0;
   if (!put(cap, 'storage')) return 'storage';
   // The vehicle works stand at the depot: a new vehicle leaves it with an empty tank and fills up there.
-  if (!put(cap, 'workshop')) return 'workshop';
+  // On broken ground whose three slots the power and the stores fill, the works go to the next tile.
+  if (!put(cap, 'workshop') && (body.relief !== 2 || !anywhere('workshop'))) return 'workshop';
   if (!anywhere('admin')) return 'admin';
   // The mine opens the starter deposits (guaranteed in its sector by world generation).
   if (!anywhere('mine')) return 'mine';

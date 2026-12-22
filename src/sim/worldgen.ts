@@ -18,6 +18,7 @@ import { aiCandidates, placeAiSpecies, StartGenerationError } from './startgen';
 import { NameRegistry } from './names';
 import { initialFlora } from './biosphere';
 import { initialFauna, SHALLOW_MAX_DEPTH_M } from './ecology';
+import { shapeRelief } from './landform';
 import { initColonies, LIFE_PERIOD_TICKS } from './life';
 import { complexAtSlot, macroSlots } from './macro';
 import { revealAround } from './explore';
@@ -123,6 +124,8 @@ function genTerrain(rng: RngState, body: Body, count: number, oceanFraction: num
 /** Generate a fresh, deterministic world from a validated config. */
 /** Bounded rerolls of a 'random' homeworld (F4.0-01); then the fitted rule. */
 export const RANDOM_REROLLS = 8;
+/** TERRAIN-1: building tiles a start leaves free for each species that settles on the same body after it. */
+const HEIR_TILES = 10;
 
 export function createWorld(config: WorldConfig): GameState {
   const errors = validateConfig(config);
@@ -268,6 +271,9 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
     genTerrain(rng, ast, 8, 0);
   }
 
+  // TERRAIN-1: natural landforms (own random streams). Classic worlds keep the relief they always had.
+  if (speciesMode) for (const b of bodies) shapeRelief(b, config.seed, b === homeBody);
+
   // Climates (F2.0-04): from physical data. The home planet's greenhouse is
   // chosen to suit its species (its own random stream keeps every other
   // generated value unchanged); 'random' homeworlds are not fitted.
@@ -338,13 +344,42 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
     const start = (body === home ? s : sharing(s)) * span;
     // F3.0: amphibious species settle on land and shallow coastal water, not the deep sea floor
     // (their farms and housing need the coast; deep water remains reachable for units and harvest).
-    const livable = (sec: Sector) => habitableSector(design, body, sec.elevationM) && (design.habitat !== 'amphibious' || !isOcean(body, sec) || sec.elevationM >= body.seaLevelM - SHALLOW_MAX_DEPTH_M);
+    // TERRAIN-1: people settle where something can be built; a mountain tile inside the land stays empty ground.
+    const usable = (sec: Sector) => macroSlots(body, sec).filter((q) => q.usable).length;
+    const habitable = (sec: Sector) => habitableSector(design, body, sec.elevationM) && (design.habitat !== 'amphibious' || !isOcean(body, sec) || sec.elevationM >= body.seaLevelM - SHALLOW_MAX_DEPTH_M);
+    // A body too small for any slot (or without free ground) falls back to its habitable tiles, as before.
+    const strict = body.relief === 2 && body.sectors.some((sec) => sec.owner === null && usable(sec) > 0 && habitable(sec));
+    const livable = (sec: Sector) => (!strict || usable(sec) > 0) && habitable(sec);
     const wantLand = Math.max(3, Math.floor(n / ((body === home ? config.stateCount : onBody) * 3)));
     const owned: Sector[] = [];
     let land = 0;
-    for (let k = 0; k < span && land < wantLand; k++) {
+    // TERRAIN-1: the settlers choose the place in their span with the most building ground (same rule for every state).
+    let shift = 0;
+    if (body.relief === 2) {
+      let best = -1;
+      for (let o = 0; o <= span >> 1; o++) {
+        let got = 0;
+        let sum = 0;
+        for (let k = o; k < span && got < wantLand; k++) {
+          const sec = body.sectors[(start + k) % n]!;
+          if (sec.owner !== null || !livable(sec)) continue;
+          got++;
+          sum += usable(sec);
+        }
+        if (sum > best) {
+          best = sum;
+          shift = o;
+        }
+      }
+    }
+    // TERRAIN-1: ground is scarcer than tiles now, so a state never takes the last building land another
+    // species needs that settles on this body after it and has none in its own span.
+    const heirs = body.relief === 2 ? states.map((_, k) => k).filter((k) => k > s && startBody[k] === body).map((k) => species[k]!.design) : [];
+const heirGround = (d: SpeciesDesign, sec: Sector) => sec.owner === null && usable(sec) > 0 && habitableSector(d, body, sec.elevationM);
+    const spares = (claim: readonly number[]) => heirs.every((d) => !claim.some((i) => heirGround(d, body.sectors[i]!)) || body.sectors.filter((q) => heirGround(d, q) && !claim.includes(q.index)).length >= HEIR_TILES);
+    for (let k = shift; k < span && land < wantLand; k++) {
       const sec = body.sectors[(start + k) % n]!;
-      if (sec.owner !== null) continue;
+      if (sec.owner !== null || !spares([sec.index])) continue;
       sec.owner = st.id;
       owned.push(sec);
       if (livable(sec)) land++;
@@ -356,6 +391,11 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
       if (!cand) throw new Error('createWorld: no livable sector available for state');
       cand.owner = st.id;
       landSectors = [cand];
+    }
+    // The first depot, its power and the works stand on a tile with all three slots, where there is one.
+    if (body.relief === 2) {
+      const core = landSectors.find((sec) => usable(sec) === 3);
+      if (core) landSectors = [core, ...landSectors.filter((sec) => sec !== core)];
     }
     const total = perStatePop[s]!;
     const settle = () => {
@@ -387,7 +427,10 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
         const room = landSectors.reduce((a, sec) => a + macroSlots(body, sec).filter((q, k) => q.usable && !complexAtSlot(sec, k)).length, 0);
         if (lack === null && room >= START_FREE_SLOTS) break;
         const free = body.sectors.filter((sec) => sec.owner === null && livable(sec));
-        const next = free.length <= later.length ? undefined : free.filter((sec) => macroSlots(body, sec).some((q) => q.usable) && !path(sec.index).some(promised)).sort((a, b) => dist(a.index) - dist(b.index) || a.index - b.index)[0];
+        const near = (open: (sec: Sector) => boolean) => free.filter((sec) => macroSlots(body, sec).some((q) => q.usable) && open(sec)).sort((a, b) => dist(a.index) - dist(b.index) || a.index - b.index)[0];
+        // On relief-2 ground a large start may need more tiles (free slots included) than its span holds: then it may also take
+        // land of a later span, as long as that species keeps its building tiles.
+        const next = free.length <= later.length ? undefined : (near((sec) => !path(sec.index).some(promised) && spares(path(sec.index))) ?? (body.relief === 2 ? near((sec) => spares(path(sec.index))) : undefined));
         if (!next && lack === null) break;
         if (!next) {
           // A tiny habitat (few livable sectors on the whole body) cannot hold the population within the
@@ -426,7 +469,7 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
   for (const u of units) u.id = id();
 
   const world: GameState = {
-    schema: 12,
+    schema: 13,
     config: { ...config },
     tick: 0,
     lifeNext: LIFE_PERIOD_TICKS,

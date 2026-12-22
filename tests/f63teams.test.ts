@@ -139,7 +139,9 @@ describe('F6.3-03 progress data', () => {
     expect(unitProgress(x.s.state, u, memo)).toBeNull();
     send(x, { type: 'explore', unitId: u.id });
     let last = -1;
-    for (let i = 0; i < 120 && u.status === 'moving'; i++) {
+    // One leg only: arrival starts the next one from zero.
+    const goal = u.targetAngle;
+    for (let i = 0; i < 120 && u.status === 'moving' && u.targetAngle === goal; i++) {
       const p = unitProgress(x.s.state, u, memo)!;
       expect(p.state).toBe('travel');
       expect(p.permille).toBeGreaterThanOrEqual(last);

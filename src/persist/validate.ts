@@ -52,7 +52,7 @@ export function validateState(s: unknown): string[] {
   const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   if (!isObj(s)) return ['state is not an object'];
   const st = s as unknown as GameState;
-  if (st.schema !== 12) e.push(`unsupported state schema ${String(st.schema)}`);
+  if (st.schema !== 13) e.push(`unsupported state schema ${String(st.schema)}`);
   if (!isObj(st.config)) e.push('config missing');
   else e.push(...validateConfig(st.config).map((x) => `config: ${x}`));
   if (!isInt(st.tick)) e.push('tick must be a non-negative integer');
@@ -117,6 +117,7 @@ export function validateState(s: unknown): string[] {
       continue;
     }
     // F5.1-04: veins: unique ids, valid resource/layer, ascending member sectors, a sector in at most one vein per resource and layer.
+    if (b.relief !== undefined && (b.relief !== 2 || b.surfaceKind !== 'rocky')) e.push(`body ${b.id}: unknown relief version ${String(b.relief)}`);
     if (b.veins !== undefined) {
       const seen = new Set<string>();
       const vids = new Set<number>();
@@ -143,6 +144,7 @@ export function validateState(s: unknown): string[] {
       if (!isInt(sec.damage) || sec.damage > 1000) e.push(`${w}: damage out of range`);
       if (sec.owner !== null && !stateIds.has(sec.owner)) e.push(`${w}: unknown owner ${sec.owner}`);
       if (!Number.isSafeInteger(sec.elevationM)) e.push(`${w}: elevation must be an integer`);
+      if (b.relief === 2 ? ![0, 1, 2, 3].includes(sec.form as number) : sec.form !== undefined) e.push(`${w}: landform does not match the relief version`);
       for (const [k, v] of Object.entries(sec.buildings ?? {})) if (!BUILDING_TYPES.includes(k as never) || !isInt(v)) e.push(`${w}: bad building entry ${k}`);
       resOk(sec.surface, `${w} surface`);
       resOk(sec.underground, `${w} underground`);
