@@ -129,3 +129,7 @@ F6.2 uygulaması devam ederken gelen kullanıcı notu; çalışan paketin prompt
 
 ## Kullanıcı görsel geri bildirimi — 2026-12-22
 F6.3 paftasının gezegen/flora görünümü olumlu; binalar baz elemente göre daha belirgin ama abartısız farklılaşmalı. [Aynı araştırma kompleksinin dört malzeme/yapısal yorum örneği ve uygulama notu](design/BASE_ELEMENT_ARCHITECTURE.md). A/B/C pregame şablonlarını koruyarak baz elemente bağlı çatı/taşıyıcı/birleşim ve kaplama formu, renk bağımsız. Ciddi mühendislik estetiği, aynı işlev/footprint, deterministik küçük varyant, habitat adapter; F6.3-06'nın mevcut görsel hedefini somutlaştırır, bütçe/kapsama yeni görev eklemez. Aktif prompt değiştirilmedi; uygulanmadıysa sonraki görsel iterasyonda değerlendir.
+
+
+## F6.3-ART — kullanıcı onayı ve görsel uygulama eki (2026-12-22)
+Kullanıcı [yeni dört baz element mimarisi paftasını](design/base-element-architecture.png) daha iyi buldu. [Uygulama eki](prompts/F6.3-ART.md) F6.3-06'nın görsel hedefini somutlaştırır; dört aynı renk+aynı aile araştırma kompleksi karşılaştırması, çatı/taşıyıcı/kaplama geometrisi farklı, aynı işlev/footprint; ikinci bina fonksiyonunda ortak tarif, A/B/C ve habitat bağımsız; mevcut F6.3 öncelik/bütçe/diğer görevler korunur. Aktif ana prompt değiştirilmedi, bu ek mevcut çalışan pakete bağlanır; ayrı paralel görev değil. F6.3 bittiğinde yalnız eksik görsel işi yapılır; F7/merge/deploy yok. Henüz uygulama/test değildir.
