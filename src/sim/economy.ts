@@ -420,6 +420,14 @@ export interface GridComponent {
   capacity: number;
   /** Permille of demand met, per consumer group. */
   satisfaction: Record<PowerUse, number>;
+  /**
+   * F6.2-01 hour ledger: generation neither served nor stored this hour (kW; the only
+   * part a dock may still take), the battery discharge power left this hour, and the
+   * charge keys of this component's batteries (a dock draws only from its own grid).
+   */
+  spareKw: number;
+  dischargeLeftKw: number;
+  chargeKeys: string[];
 }
 export interface GridResult {
   components: GridComponent[];
@@ -570,7 +578,7 @@ export function gridTopology(body: Body, owner: Id, col: Colony) {
  * same share everywhere (fair, deterministic). Surplus charges batteries.
  * commit=false computes the same result without changing stored charge.
  */
-export function gridHour(state: GameState, body: Body, st: PoliticalState, col: Colony, hour: number, commit: boolean, staffing: number | JobMap = 1000): GridResult {
+export function gridHour(state: GameState, body: Body, st: PoliticalState, col: Colony, hour: number, commit: boolean, staffing: number | JobMap = 1000, powerStaff = 1000): GridResult {
   // F6.1-02: each consumer draws by the staffing of its own job (mines: mining, labs: science, the rest: industry).
   const staffOf = (u: PowerUse): number => (typeof staffing === 'number' ? staffing : u === 'mine' ? staffing.mining : u === 'lab' ? staffing.science : staffing.industry);
   const topo = gridTopology(body, st.id, col);
@@ -583,10 +591,11 @@ export function gridHour(state: GameState, body: Body, st: PoliticalState, col: 
     for (const e of c.ent) {
       const sec = body.sectors[e.s]!;
       const ok = 1000 - sec.damage;
+      // F6.2-01: a staffed power plant generates by the staffing of its workers (energy job, 0 workers = 0 kW).
       const sol = e.layer === 'surface' ? (sec.buildings.solar ?? 0) : 0;
-      if (sol) gen += Math.floor((Math.floor((sol * solarKw(body, sec, hour) * ok) / 1000) * solarRate) / 1000);
+      if (sol) gen += Math.floor((Math.floor((Math.floor((sol * solarKw(body, sec, hour) * ok) / 1000) * solarRate) / 1000) * powerStaff) / 1000);
       const geo = layerCount(sec, e.layer, 'geothermal');
-      if (geo) gen += Math.floor((geo * GEO_KW * geoPotential(state, body, sec) * ok) / 1_000_000);
+      if (geo) gen += Math.floor((Math.floor((geo * GEO_KW * geoPotential(state, body, sec) * ok) / 1_000_000) * powerStaff) / 1000);
       const bat = layerCount(sec, e.layer, 'battery');
       batteries += bat;
       if (bat) charge += Math.min(col.charge[chargeKey(e.s, e.layer)] ?? 0, Math.floor((bat * BATTERY_KWH * batRate) / 1000));
@@ -633,7 +642,12 @@ export function gridHour(state: GameState, body: Body, st: PoliticalState, col: 
       }
       for (const x of shares) col.charge[x.key] = x.v;
     }
-    return { nodes: c.nodes, served: c.served, genKw: gen, demandKw: demand, servedKw: served, batteries, charge: commit ? next : charge, capacity, satisfaction };
+    // F6.2-01: one hour ledger. charge + gen = served + (next - charge stored) + spare (+ curtailed when full).
+    const stored = Math.max(0, next - charge);
+    const spare = Math.max(0, gen - served - stored);
+    const dischargeLeft = Math.max(0, batteries * BATTERY_KW - Math.max(0, charge - next));
+    const chargeKeys = c.ent.filter((e) => layerCount(body.sectors[e.s]!, e.layer, 'battery') > 0).map((e) => chargeKey(e.s, e.layer));
+    return { nodes: c.nodes, served: c.served, genKw: gen, demandKw: demand, servedKw: served, batteries, charge: commit ? next : charge, capacity, satisfaction, spareKw: spare, dischargeLeftKw: dischargeLeft, chargeKeys };
   });
   if (commit) {
     // Drop charge entries without batteries (destroyed or demolished): that energy is lost.
@@ -657,7 +671,7 @@ export function scienceRate(state: GameState, st: PoliticalState): SciencePoints
   for (const col of st.life?.colonies ?? []) {
     const body = body0(state, col);
     const f = colonyFlows(state, st, col);
-    const g = gridHour(state, body, st, col, state.tick, false, f.staffing);
+    const g = gridHour(state, body, st, col, state.tick, false, f.staffing, f.powerStaff);
     const inp = labInput(body, st, col, g, f, state.tick);
     for (let h = 0; h < 24; h++) {
       const p = labOutput(st, { ...inp, tick: state.tick + h * 60 });
@@ -739,7 +753,7 @@ export interface EconomyPlan {
  */
 export function planHour(state: GameState, st: PoliticalState, col: Colony, f: ColonyFlows, hour: number, commitGrid: boolean): EconomyPlan {
   const body = findBody(state, col.bodyId)!;
-  const grid = gridHour(state, body, st, col, hour, commitGrid, f.staffing);
+  const grid = gridHour(state, body, st, col, hour, commitGrid, f.staffing, f.powerStaff);
   const stock = { ...col.stock };
   const cap = storageCap(body, st.id, st);
   const delta: MaterialMap = {};

@@ -337,6 +337,10 @@ export interface ColonyFlows {
   idle: number;
   /** Permille of each job's demand that is staffed. */
   staffing: JobMap;
+  /** F6.2-01: permille of power-plant positions staffed (service workers, plants first). */
+  powerStaff: number;
+  /** F6.2-01: power-plant positions inside the service demand. */
+  energyJobs: number;
   /** F4.0-06: build-job demand for upkeep/repair/restoration, and the workers left for construction orders. */
   upkeep: number;
   buildCrew: number;
@@ -431,6 +435,7 @@ export function targetJobs(policy: LaborPolicy, workforce: number, demand: JobMa
       else if (want < demand[j]) notes.push(`${JOB_LABEL[j]}: ${demand[j] - want} işçi eksik (elle hedef)`);
     }
     if (critical && jobs.food < demand.food) notes.push('besin/yaşam sıvısı kritik: elle dağılım besin işini tam karşılamıyor');
+    if ((o.energy ?? 0) > jobs.service) notes.push(`enerji santralleri: ${(o.energy ?? 0) - jobs.service} işçi eksik, üretim düşer (elle dağılım)`);
     return { jobs, notes };
   }
   type Tier = Job | 'wild' | 'upkeep' | 'serviceMin' | 'crew1';
@@ -481,9 +486,21 @@ export function targetJobs(policy: LaborPolicy, workforce: number, demand: JobMa
     jobs[j] += give;
   }
   for (const j of JOBS) if (jobs[j] < demand[j] && !(j === 'food' && jobs.food >= coreCap && policy.mode === 'auto')) notes.push(`${JOB_LABEL[j]}: ${demand[j] - jobs[j]} işçi eksik`);
+  // F6.2-01: under-staffed power plants generate less (explicit risk of a player's order).
+  if ((o.energy ?? 0) > jobs.service) notes.push(`enerji santralleri: ${(o.energy ?? 0) - jobs.service} işçi eksik, üretim düşer`);
   return { jobs, notes };
 }
 
+/**
+ * F6.2-01: the order in which surplus workers are cut (last first): the player's list in
+ * priority mode; in auto mode the life-safety jobs, then the high/normal/low levels (stable).
+ */
+export function laborOrder(policy: LaborPolicy): readonly Job[] {
+  if (policy.mode === 'priority') return policy.priority;
+  const lv = policy.levels ?? {};
+  const rank = (j: Job) => (j === 'food' || j === 'service' ? -1 : lv[j] === 'high' ? 0 : lv[j] === 'low' ? 2 : 1);
+  return AUTO_ORDER.map((j, i) => ({ j, i, r: rank(j) })).sort((a, b) => a.r - b.r || a.i - b.i).map((x) => x.j);
+}
 export function smoothJobs(current: JobMap, target: JobMap, workforce: number, order: readonly Job[], demand?: JobMap): JobMap {
   const step = Math.max(100, Math.floor(workforce / 20));
   const out = zeroJobs();
@@ -539,8 +556,10 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
         const n = map[b] ?? 0;
         if (!n) continue;
         const [job, w] = BUILDING_JOBS[b];
-        demand[job] += n * w;
-        if (ENERGY_BUILDINGS.has(b)) energy += n * w;
+        // F6.2-01: a damaged sector offers the positions of its working capacity only.
+        const pos = sec.damage > 0 ? Math.ceil((n * w * (1000 - sec.damage)) / 1000) : n * w;
+        demand[job] += pos;
+        if (ENERGY_BUILDINGS.has(b)) energy += pos;
         buildings += b === 'ranch' ? n * RANCH_UPKEEP : n;
         if (b === 'ranch') ranches += n;
       }
@@ -563,6 +582,12 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   const jobs = { ...col.jobs };
   const staffing = zeroJobs();
   for (const j of JOBS) staffing[j] = demand[j] === 0 ? 1000 : Math.min(1000, Math.floor((jobs[j] * 1000) / demand[j]));
+  // F6.2-01: service workers staff the power plants first (one worker counted once): the plants
+  // run by powerStaff, the other services by what is left over their own positions.
+  const energyStaffed = Math.min(jobs.service, energy);
+  const powerStaff = energy === 0 ? 1000 : Math.floor((energyStaffed * 1000) / energy);
+  const otherService = demand.service - energy;
+  staffing.service = otherService <= 0 ? 1000 : Math.min(1000, Math.floor(((jobs.service - energyStaffed) * 1000) / otherService));
   const assigned = JOBS.reduce((a, j) => a + jobs[j], 0);
   const efficiency = 800 + Math.floor(col.welfare / 5);
   // Food workers staff farms and pumps first; the rest forage, hunt and fish.
@@ -717,6 +742,8 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
     jobs,
     idle,
     staffing,
+    powerStaff,
+    energyJobs: energy,
     upkeep,
     buildCrew: Math.max(0, jobs.build - upkeep),
     orderCap: orderCap(population),
@@ -925,7 +952,7 @@ function applyColonyHour(state: GameState, st: PoliticalState, col: Colony, even
       events.push({ type: 'ecologyWarning', stateId: st.id, bodyId: col.bodyId, sectors: stripped });
     }
   }
-  const order = col.labor.mode === 'priority' ? col.labor.priority : AUTO_ORDER;
+  const order = laborOrder(col.labor);
   col.jobs = smoothJobs(col.jobs, f.targetJobs, f.workforce, order, f.demand);
   return f;
 }

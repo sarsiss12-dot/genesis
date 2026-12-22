@@ -455,7 +455,27 @@ function dockGrid(body: Body, owner: Id, cls: VehicleClass, here: number, grid: 
   const ci = grid.sectorComp.get(here) ?? depotSectors(body, owner).filter((d) => dockSpot(body, cls, d) === here).map((d) => grid.sectorComp.get(d)).find((c) => c !== undefined);
   return ci === undefined ? undefined : grid.components[ci];
 }
-const surplus = (c: GridComponent | undefined) => (c ? Math.max(0, c.genKw - c.servedKw) : 0);
+// F6.2-01: only generation the grid neither served nor stored this hour (no kWh twice).
+const surplus = (c: GridComponent | undefined) => (c ? Math.max(0, c.spareKw) : 0);
+/** Stored kWh a dock may draw this hour: its own grid's batteries, within their discharge power. */
+const dockCharge = (col: Colony, c: GridComponent | undefined) =>
+  c ? Math.min(c.dischargeLeftKw, c.chargeKeys.reduce((a, k) => a + Math.max(0, Math.floor(col.charge[k] ?? 0)), 0)) : 0;
+/** Take up to `want` kWh from the dock grid's batteries (in key order); returns what was taken. */
+function drawCharge(col: Colony, c: GridComponent | undefined, want: number): number {
+  if (!c || want <= 0) return 0;
+  let left = Math.min(want, c.dischargeLeftKw);
+  let got = 0;
+  for (const k of c.chargeKeys) {
+    if (left <= 0) break;
+    const take = Math.min(left, Math.max(0, Math.floor(col.charge[k] ?? 0)));
+    col.charge[k] = (col.charge[k] ?? 0) - take;
+    left -= take;
+    got += take;
+  }
+  c.dischargeLeftKw -= got;
+  c.charge -= got;
+  return got;
+}
 
 export function turnsPerTick(body: Body, speedKmh: number): number {
   return (speedKmh * VEHICLE_TIME_SCALE) / 60 / (2 * Math.PI * body.radiusKm);
@@ -838,7 +858,7 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
 }
 function fuelEmptyStock(col: Colony | undefined, s: VehicleStats, grid: GridComponent | undefined): boolean {
   if (!col || !s.carrier) return true;
-  if (s.carrier === 'battery') return Object.values(col.charge).reduce((a, b) => a + b, 0) <= 0 && surplus(grid) <= 0;
+  if (s.carrier === 'battery') return dockCharge(col, grid) <= 0 && surplus(grid) <= 0;
   if (s.carrier === 'solvent') return col.liquid <= 0;
   return (col.stock[s.carrier] ?? 0) <= 0;
 }
@@ -851,16 +871,10 @@ export function dockService(state: GameState, col: Colony, u: Unit, s: VehicleSt
   const v = u.vehicle!;
   const missing = s.fuelCap - v.fuel;
   if (s.carrier === 'battery') {
-    let need = missing + Math.max(0, AUX_POWER_KWH - v.power);
-    for (const k of Object.keys(col.charge)) {
-      if (need <= 0) break;
-      const got = Math.min(need, Math.floor(col.charge[k]!));
-      col.charge[k] = col.charge[k]! - got;
-      need -= got;
-      const toFuel = Math.min(got, s.fuelCap - v.fuel);
-      v.fuel += toFuel;
-      v.power = Math.min(AUX_POWER_KWH, v.power + got - toFuel);
-    }
+    const got = drawCharge(col, grid, missing + Math.max(0, AUX_POWER_KWH - v.power));
+    const toFuel = Math.min(got, s.fuelCap - v.fuel);
+    v.fuel += toFuel;
+    v.power = Math.min(AUX_POWER_KWH, v.power + got - toFuel);
   } else {
     if (s.carrier && missing >= 1000) {
       let t = Math.floor(missing / 1000);
@@ -875,19 +889,15 @@ export function dockService(state: GameState, col: Colony, u: Unit, s: VehicleSt
       }
       v.fuel += t * 1000;
     }
-    // Auxiliary power from the colony's batteries.
-    for (const k of Object.keys(col.charge)) {
-      if (v.power >= AUX_POWER_KWH) break;
-      const got = Math.min(AUX_POWER_KWH - v.power, Math.floor(col.charge[k]!));
-      col.charge[k] = col.charge[k]! - got;
-      v.power += got;
-    }
+    // Auxiliary power from the dock grid's batteries.
+    v.power += drawCharge(col, grid, AUX_POWER_KWH - v.power);
   }
   // Then the dock's grid: generation not served this hour, booked as served (no kWh twice).
   const want = (s.carrier === 'battery' ? s.fuelCap - v.fuel : 0) + Math.max(0, AUX_POWER_KWH - v.power);
   const got = Math.min(want, DOCK_CHARGE_KW, surplus(grid));
   if (got > 0) {
     grid!.servedKw += got;
+    grid!.spareKw -= got;
     const aux = Math.min(got, Math.max(0, AUX_POWER_KWH - v.power));
     v.power += aux;
     if (s.carrier === 'battery') v.fuel += got - aux;
