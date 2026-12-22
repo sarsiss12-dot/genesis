@@ -26,7 +26,7 @@
  * Integer arithmetic throughout (deterministic). Values are game-scale
  * assumptions pending playtests.
  */
-import { debitVein, veinCap, veinOf, veinReserve } from './veins';
+import { debitVein, veinCap, veinOf, veinReserve, type VeinAccess } from './veins';
 import { addSite, siteArt, syncAllSites, complexAt, COMPLEX_KINDS, COMPLEX_TEMPLATES, COMPLEX_WORK_PERMILLE, freeFootprint, freeSlot, hasSite, mergeFootprint, removeSite, slotBlock, slotCount, templateMedium, type ComplexTemplate } from './sites';
 import { hash32, isLiquidSector } from './biosphere';
 import { isOcean } from './coords';
@@ -909,6 +909,11 @@ export interface EconomyPlan {
   overflow: number;
 }
 
+/** KOMPLEKS-1 (P0): the vein members a state's mines may draw on: its own, analysed sectors. */
+export function veinAccess(st: Pick<PoliticalState, 'id' | 'assayed'>, body: Body): VeinAccess {
+  return (i) => body.sectors[i]?.owner === st.id && isAssayed(st, body.id, i);
+}
+
 /**
  * Everything the colony's industry would do this hour (pure planning on a
  * copy of the stock); economyHour applies exactly this plan.
@@ -932,6 +937,7 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
   const refineRate = techRate(st, 'refine');
   // F5.1-04: what each vein has already given this hour (shared reserve, capped debit).
   const veinUsed = new Map<Id, number>();
+  const access = veinAccess(st, body);
   for (const sec of body.sectors) {
     if (sec.owner !== st.id) continue;
     for (const layer of ['surface', 'underground'] as const) {
@@ -944,7 +950,7 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
         const v = veinOf(body, layer, r, sec.index);
         if (!v) return dep[r] ?? 0;
         const used = veinUsed.get(v.id) ?? 0;
-        return Math.max(0, Math.min(veinReserve(body, v) - used, veinCap(v) - used));
+        return Math.max(0, Math.min(veinReserve(body, v, access) - used, veinCap(v, access) - used));
       };
       if (!isAssayed(st, body.id, sec.index)) {
         plan.reason = 'damar analiz edilmedi (keşif birimiyle numune alın)';
@@ -1096,7 +1102,7 @@ function applyPlan(state: GameState, st: PoliticalState, col: Colony, f: ColonyF
     const dep = m.layer === 'surface' ? sec.surface : sec.underground;
     const used = depletion === 'infinite' ? 0 : depletion === 'long' ? Math.floor((m.amount + 3) / 4) : m.amount;
     const vein = m.vein !== undefined ? body.veins?.find((x) => x.id === m.vein) : undefined;
-    if (vein) debitVein(body, vein, m.sector, used);
+    if (vein) debitVein(body, vein, m.sector, used, veinAccess(st, body));
     else {
       const v = (dep[m.res] ?? 0) - Math.min(used, dep[m.res] ?? 0);
       if (v === 0) delete dep[m.res];

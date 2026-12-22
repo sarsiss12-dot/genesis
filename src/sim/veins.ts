@@ -5,7 +5,7 @@
  * by construction). A vein links adjacent sectors that hold the same resource
  * in the same layer into one geological body with an id: a mine in any member
  * sector draws on the shared reserve (its own sector first, then the nearest
- * members), and all mines on one vein together take at most VEIN_DEBIT_PER_SECTOR
+ * members its state owns and has analysed, KOMPLEKS-1), and all mines on one vein together take at most VEIN_DEBIT_PER_SECTOR
  * tonnes per member sector and hour (capped debit). Veins are derived from the
  * deposits at world creation and on migration; meteor sediment joins the vein
  * of a neighbouring sector or starts a new one.
@@ -69,23 +69,34 @@ export function veinOf(body: Body, layer: Vein['layer'], res: Resource, sector: 
   return undefined;
 }
 
-/** Shared reserve of a vein (t): the sum of its member sectors' deposits. */
-export function veinReserve(body: Body, v: Vein): number {
+/**
+ * KOMPLEKS-1 (P0): which member sectors of a vein a miner may draw on. A mine only takes from
+ * sectors its state owns and has analysed: foreign, unowned and unanalysed members neither count
+ * toward the reserve nor lose a tonne. Without a filter every member counts (geology only).
+ */
+export type VeinAccess = (sector: number) => boolean;
+const anyMember: VeinAccess = () => true;
+
+/** Shared reserve of a vein (t): the sum of its accessible member sectors' deposits. */
+export function veinReserve(body: Body, v: Vein, access: VeinAccess = anyMember): number {
   let s = 0;
-  for (const i of v.sectors) s += layerMap(body, i, v.layer)[v.resource] ?? 0;
+  for (const i of v.sectors) if (access(i)) s += layerMap(body, i, v.layer)[v.resource] ?? 0;
   return s;
 }
 
-/** Hourly debit cap of a vein (t/h). */
-export const veinCap = (v: Vein) => VEIN_DEBIT_PER_SECTOR * v.sectors.length;
+/**
+ * Hourly debit cap of a vein (t/h): per accessible member sector, so states sharing one vein
+ * can never take more than the whole vein's cap together (every sector has one owner).
+ */
+export const veinCap = (v: Vein, access: VeinAccess = anyMember) => VEIN_DEBIT_PER_SECTOR * v.sectors.filter(access).length;
 
 /**
  * Debit `amount` tonnes from a vein, mined at `sector`: its own sector first,
- * then the nearest members (ties to the lower index). Returns what was taken.
+ * then the nearest accessible members (ties to the lower index). Returns what was taken.
  */
-export function debitVein(body: Body, v: Vein, sector: number, amount: number): number {
+export function debitVein(body: Body, v: Vein, sector: number, amount: number, access: VeinAccess = anyMember): number {
   const n = body.sectors.length;
-  const order = [...v.sectors].sort((a, b) => {
+  const order = v.sectors.filter(access).sort((a, b) => {
     const da = Math.min((a - sector + n) % n, (sector - a + n) % n);
     const db = Math.min((b - sector + n) % n, (sector - b + n) % n);
     return da - db || a - b;
