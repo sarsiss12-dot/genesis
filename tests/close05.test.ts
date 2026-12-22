@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { Camera } from '../src/app/camera';
 import { hitSymbol, layoutSymbols, SYMBOL_MIN_PX, symbolUnit, unitRole, type SymbolInput } from '../src/app/mapSymbols';
-import { layoutSystem, unitViewPosition } from '../src/app/scale';
+import { layoutSystem, unitAnchor } from '../src/app/scale';
 import { createWorld } from '../src/sim/worldgen';
 import type { GameState, Id, Unit, VehicleClass } from '../src/sim/types';
 import { DEFAULT_SPECIES } from '../src/sim/species';
@@ -66,7 +66,7 @@ describe('F6.3-CLOSE-05 projection', () => {
     const { inp, cam, c, sr } = input(s, me);
     const m = layoutSymbols(inp).marks[0]!;
     const vis = inp.layout.get(s.homeBodyId)!;
-    const real = cam.worldToScreen(unitViewPosition(s.bodies.find((b) => b.id === s.homeBodyId)!, vis, u, cam.zoom));
+    const real = cam.worldToScreen(unitAnchor(s, s.bodies.find((b) => b.id === s.homeBodyId)!, vis, u, cam.zoom));
     expect(m.ax).toBeCloseTo(real.x, 6);
     expect(m.ay).toBeCloseTo(real.y, 6);
     // Collinear with the body centre, outside the surface.

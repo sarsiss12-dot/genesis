@@ -4,7 +4,7 @@
  * cancelling and taking down. Every verdict, cost and duration comes from the shared plans
  * (sim/complexes), the same ones the commands are checked with.
  */
-import { complexAtSlot, capacityOf, complexLabel, FAMILY, footOf, macroSlots, MACRO_SLOTS, MODULE_UNITS, MODULES_PER_SLOT, pendingModules, project, TOGGLE_TYPES, unitsOf, WIDTH_LABEL, widthLock } from '../sim/macro';
+import { complexAtSlot, capacityOf, complexLabel, FAMILY, footOf, freeFoot, landformText, macroSlots, MACRO_SLOTS, MODULE_UNITS, MODULES_PER_SLOT, nearestFoot, pendingModules, project, TOGGLE_TYPES, unitsOf, WIDTH_LABEL, widthLock } from '../sim/macro';
 import { COMPLEX_TEMPLATE_IDS, COMPLEX_TEMPLATES, demolishComplexPreview, functionBlock, planFound, planGrow, planModules, planRaise, templateMedium, type ComplexPlan, type ModulePick } from '../sim/complexes';
 import { effectText, lastStep, planHour, POWER_KW, isPowerConsumer } from '../sim/economy';
 import { BUILDING_JOBS, colonyFlows, colonyOf, JOB_LABEL } from '../sim/life';
@@ -213,6 +213,35 @@ export class TilePanel {
       el(b, 'strong', '', q.usable ? 'İnşa' : 'Kilitli');
       el(b, 'small', '', q.usable ? `yuva ${k + 1} boş` : (q.reason ?? ''));
     }
+    // TERRAIN-1: ground nothing can be built on names its landform and the nearest place that will do.
+    if (!this.place && states.some((q) => !q.usable) && freeFoot(body, sec, 1) === null) {
+      const form = landformText(body, sec);
+      el(box, 'p', 'hint', `${form ? `Arazi: ${form}. ` : ''}Bu karoda kurulabilecek boş yuva yok.`, 'tp-ground');
+      this.suggest(box, body, sec.index, 1, 'life');
+    }
+  }
+
+  /** The nearest own place where `width` slots of a family can really stand (ground, habitat, depot reach), as a button. */
+  private suggest(box: HTMLElement, body: Body, from: number, width: number, family: ComplexFamily): void {
+    const s = this.host.state;
+    const me = this.host.player;
+    const st = s.states.find((x) => x.id === me);
+    if (me === null || !st) return;
+    const at = nearestFoot(body, me, from, width, (q) => {
+      const t = FAMILY[family].members.find((x) => functionBlock(st, designOf(s, me), body, q, x) === null);
+      if (!t) return false;
+      const p = planFound(s, me, body.id, q.index, null, width, [{ type: t, n: 1 }], family);
+      // Missing material is not a matter of the place; no depot crew in reach is.
+      return p.foot !== null && !/depo/.test(p.reason ?? '');
+    });
+    if (!at) {
+      el(box, 'p', 'hint', width > 1 ? `Topraklarınızda ${width} bitişik uygun yuva yok; daha küçük boy seçin.` : 'Topraklarınızda uygun boş yuva yok.', 'tp-nowhere');
+      return;
+    }
+    this.btn(box, `En yakın uygun yer: sektör ${at.sector}, yuva ${at.slot + 1}${width > 1 ? `–${at.slot + width}` : ''}`, `Kompleksi sektör ${at.sector} üzerinde kur`, 'tp-suggest', () => {
+      this.startFound(body.id, at.sector, at.slot);
+      this.host.focusTile(body.id, at.sector);
+    });
   }
 
   startFound(bodyId: Id, sector: number, slot: number): void {
@@ -329,6 +358,7 @@ export class TilePanel {
     const plan = this.plan()!;
     if (p.op !== 'module' && p.family) pane.appendChild(cardPreview(s, me.id, { family: p.family, width: Math.max(1, plan.foot?.[1] ?? p.width), modules: [...(c?.modules ?? []), ...plan.modules], seed: c?.seed ?? 1 }, { sealed: isOcean(body, sec), ghost: plan.ok }));
     this.summary(pane, plan);
+    if (p.op === 'found' && !plan.ok && plan.foot === null && !(widthLock(me, p.width))) this.suggest(pane, body, sec.index, p.width, p.family);
     // Confirm and cancel stay in reach under a long list.
     const act = el(pane, 'div', 'tp-confirm');
     const ok = this.btn(act, 'Onayla', plan.ok ? `${plan.label}: siparişi ver` : `Yapılamaz: ${plan.reason}`, 'tp-confirm', () => {

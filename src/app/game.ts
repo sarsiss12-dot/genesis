@@ -11,6 +11,7 @@ import { validateCommand, type Command, type Envelope } from '../sim/commands';
 import { assignCandidates } from '../sim/assign';
 import { maxUndergroundSlots, UNDERGROUND_BUILDINGS } from '../sim/constants';
 import { isOcean } from '../sim/coords';
+import { landformText } from '../sim/macro';
 import type { TickEvent } from '../sim/events';
 import { strikeSpec } from '../sim/meteor';
 import { Session } from '../sim/session';
@@ -1039,10 +1040,10 @@ export class Game {
         h('h4', `Sektör ${sec.index} — ${isOcean(b, sec) ? 'okyanus' : b.surfaceKind === 'gas' ? 'gaz' : 'kara'}`);
         // F5.1-01: another state's occupants only in live sight; the map alone shows the terrain.
         if (sec.owner === this.player || frameSightFn(s, this.player).live(b.id, sec.index)) {
-          h('p', `Sahip: ${owner?.name ?? 'yok'} · Yükselti ${sec.elevationM} m · Nüfus ${sec.population.toLocaleString('tr-TR')} · Hasar ‰${sec.damage}`);
+          h('p', `Sahip: ${owner?.name ?? 'yok'} · ${landformText(b, sec) ? `Arazi: ${landformText(b, sec)} · ` : ''}Yükselti ${sec.elevationM} m · Nüfus ${sec.population.toLocaleString('tr-TR')} · Hasar ‰${sec.damage}`);
           const blds = Object.entries(sec.buildings).map(([k, v]) => `${BUILDING_STYLE[k as keyof typeof BUILDING_STYLE].label} ×${v}`);
           h('p', `Binalar: ${blds.length ? blds.join(', ') : '—'}`);
-        } else h('p', `Yükselti ${sec.elevationM} m · Sahip, nüfus ve yapılar: görüş alanı dışında (yalnızca harita bilgisi)`).dataset.role = 'out-of-sight';
+        } else h('p', `${landformText(b, sec) ? `Arazi: ${landformText(b, sec)} · ` : ''}Yükselti ${sec.elevationM} m · Sahip, nüfus ve yapılar: görüş alanı dışında (yalnızca harita bilgisi)`).dataset.role = 'out-of-sight';
         const fam = floraFamily(b, sec);
         if (fam) h('p', `Yerli bitki örtüsü: ${FLORA_LABEL[fam]} · örtü ‰${sec.flora}/${floraCap(b, sec)}`).dataset.role = 'flora';
         // F3.0-04/06: ecology and weather of a known sector (fauna/soil are fog-projected like flora).

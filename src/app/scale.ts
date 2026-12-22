@@ -8,6 +8,8 @@ import { orbitAngleAt, rotationAt } from '../sim/orbit';
 import { AU_KM } from '../sim/worldgen';
 import type { Body, GameState, Id, Layer, Unit } from '../sim/types';
 import { TICK_SECONDS } from '../sim/constants';
+import { moves, type SpeciesDesign } from '../sim/species';
+import { designOf } from '../sim/speciesRules';
 
 export interface VisualBody {
   id: Id;
@@ -129,8 +131,41 @@ export function meteorView(state: GameState, layout: Map<Id, VisualBody>, pos: M
   return { x: vis.x + (dx / dKm) * vd, y: vis.y + (dy / dKm) * vd };
 }
 
-/** View position of a unit (surface units sit on the rim, others on their ring). */
-export function unitViewPosition(body: Body, vis: VisualBody, u: Pick<Unit, 'layer' | 'angle' | 'altitudeKm' | 'kind'>, zoom?: number): { x: number; y: number } {
+/**
+ * TERRAIN-1: whether a crew or scout is in the liquid itself, by its species: an aquatic one always, an
+ * amphibious one as a swimmer. Land and flying species cross on the surface; ships, submarines and
+ * aircraft keep the place of their class.
+ */
+export function unitSwims(state: GameState, u: Pick<Unit, 'kind' | 'owner'>): boolean {
+  return (u.kind === 'ground' || u.kind === 'scout') && speciesSwims(designOf(state, u.owner));
+}
+const swimMemo = new WeakMap<SpeciesDesign, boolean>();
+export function speciesSwims(d: SpeciesDesign): boolean {
+  let v = swimMemo.get(d);
+  if (v === undefined) swimMemo.set(d, (v = d.habitat === 'aquatic' || moves(d).liquid));
+  return v;
+}
+
+/** The place of a unit on the screen's world plane: the one anchor of drawing, picking, symbols and bars. */
+export function unitAnchor(state: GameState, body: Body, vis: VisualBody, u: Pick<Unit, 'layer' | 'angle' | 'altitudeKm' | 'kind' | 'owner'>, zoom?: number): { x: number; y: number; depthPx: number; floorPx: number } {
+  const onProfile = zoom === undefined || vis.r * zoom >= PROFILE_MIN_PX;
+  if (onProfile && unitSwims(state, u)) {
+    const base = layerVisualRadius(body, vis, 'surface', 0);
+    const sc = reliefScale(zoom === undefined ? undefined : vis.r * zoom);
+    const floor = base * surfaceFactor(body, u.angle, 'solid', sc);
+    const depth = base * surfaceFactor(body, u.angle, 'top', sc) - floor;
+    if (depth > 0) {
+      // Crews work near the bed, scouts swim in mid-water.
+      const up = u.kind === 'ground' ? Math.min(depth * 0.4, 16 / (zoom ?? 1)) : depth * 0.5;
+      const a = (u.angle + vis.rotation) * 2 * Math.PI;
+      return { x: vis.x + (floor + up) * Math.cos(a), y: vis.y + (floor + up) * Math.sin(a), depthPx: depth * (zoom ?? 1), floorPx: up * (zoom ?? 1) };
+    }
+  }
+  return { ...unitViewPosition(body, vis, u, zoom), depthPx: 0, floorPx: 0 };
+}
+
+/** View position of a unit by its class alone (surface units sit on the rim, others on their ring). */
+function unitViewPosition(body: Body, vis: VisualBody, u: Pick<Unit, 'layer' | 'angle' | 'altitudeKm' | 'kind'>, zoom?: number): { x: number; y: number } {
   const worldAngle = (u.layer === 'orbit' ? u.angle : u.angle + vis.rotation) * 2 * Math.PI;
   // F2.1-03: surface units stand on the terrain profile (solid ground or liquid surface) at their angle.
   // F6.0: land and sea vehicles too; a submarine (negative altitude) runs midway between seabed and surface.

@@ -2,7 +2,7 @@
 import { terrainAt } from '../sim/terrainQuery';
 import type { BuildingType, GameState, Id, WorkOrder } from '../sim/types';
 import type { Camera, Point } from './camera';
-import { unitViewPosition, type VisualBody } from './scale';
+import { unitAnchor, type VisualBody } from './scale';
 import { knowsFn, layoutBuildings, layoutComplexes, mainType, onComplex, siteGround } from './render';
 import { isOcean } from '../sim/coords';
 import { skyFn } from '../sim/sky';
@@ -37,7 +37,7 @@ export function pick(state: GameState, cam: Camera, layout: Map<Id, VisualBody>,
     if (vis.r * cam.zoom < 12) continue;
     // F5.1-01: the same rule as the renderer and the host projection (live sight, sim/sight).
     if (!sight.unit(u)) continue;
-    const sp = cam.worldToScreen(unitViewPosition(b, vis, u, cam.zoom));
+    const sp = cam.worldToScreen(unitAnchor(state, b, vis, u, cam.zoom));
     const d = Math.hypot(sp.x - at.x, sp.y - at.y);
     if (d <= 14 && (!bestUnit || d < bestUnit.d)) bestUnit = { id: u.id, d };
   }

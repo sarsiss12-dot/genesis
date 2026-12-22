@@ -9,7 +9,7 @@ import { demolishComplexPreview } from '../src/sim/complexes';
 import { colonyFlows } from '../src/sim/life';
 import { DEFAULT_SPECIES } from '../src/sim/species';
 import { computeActivity } from '../src/app/activity';
-import { FOUNDATION_LEAN_MAX, placeFoot } from '../src/app/render';
+import { placeFoot } from '../src/app/render';
 import { testConfig } from './helpers';
 
 const world = (seed = 'f63c') => {
@@ -112,7 +112,7 @@ describe('F6.3-04 activity layer data', () => {
     expect(computeActivity(x.s.state, other.id, x.body.id, () => false).filter((i) => x.body.sectors[i.sector]!.owner === x.st.id)).toEqual([]);
   });
 
-  it('foundations: a complex leans a little with its ground, stands on its highest point and never floats', () => {
+  it('foundations: a complex stands upright on its highest ground with a small cut, never on stilts', () => {
     const x = world();
     const r0 = 2400;
     const n = x.body.sectors.length;
@@ -120,15 +120,18 @@ describe('F6.3-04 activity layer data', () => {
     const mid = (3 + 0.5) / n;
     const on = (slope: number) => placeFoot(x.body, r0, 0, 3, 0, 3, { at: (a) => 1 + slope * (a - mid) * Math.PI * 2 });
     const flat = mid * Math.PI * 2 + Math.PI / 2;
-    // Rising towards +x turns the building the same way (-y is up): a smaller angle on the screen.
-    expect(on(0.5).rot).toBeCloseTo(flat - FOUNDATION_LEAN_MAX);
-    expect(on(-0.5).rot).toBeCloseTo(flat + FOUNDATION_LEAN_MAX);
-    for (const slope of [0, 0.03, 0.25, -0.25]) {
+    for (const slope of [0, 0.03, 0.15, -0.15]) {
       const m = on(slope);
-      expect(Math.abs(m.rot - flat)).toBeLessThanOrEqual(FOUNDATION_LEAN_MAX + 1e-9);
-      // The floor (y = 0) is at or above every ground point, and touches the highest one.
-      expect(Math.min(...m.ground.map((q) => q[1]))).toBeCloseTo(0, 6);
+      // The local normal, whatever the slope (KOMPLEKS-1.1).
+      expect(m.rot).toBeCloseTo(flat, 9);
+      const under = m.ground.slice(1, -1).map((q) => q[1]);
+      // The floor (y = 0) cuts at most 5 % of a slot into the high side.
+      expect(Math.min(...under)).toBeLessThanOrEqual(1e-6);
+      expect(Math.min(...under)).toBeGreaterThanOrEqual(-m.u * 0.05 - 1e-6);
       expect(m.hw * 2).toBeCloseTo(m.u * 3 * 0.76, 6);
     }
+    // The broken ground of an older world: cut in, the floor never more than a quarter slot above the middle.
+    const steep = on(0.6);
+    expect(Math.hypot(steep.x, steep.y)).toBeCloseTo(r0 + steep.u * 0.25, 6);
   });
 });

@@ -133,6 +133,8 @@ const groundReason = (body: Body, sec: Sector, g: FootGround): string => {
   const kind = sec.form === FORM.mountain || sec.form === FORM.canyon ? `${FORM_LABEL[sec.form][sea ? 1 : 0]}: ` : '';
   return `${kind}zemin fazla engebeli (${g.reliefM} m fark, en çok ${g.limitM} m)`;
 };
+/** The landform of a tile in words; null in worlds without landforms. */
+export const landformText = (body: Body, sec: Sector): string | null => (sec.form === undefined ? null : FORM_LABEL[sec.form][isOcean(body, sec) ? 1 : 0]);
 /**
  * The three macro slots of a sector and why one cannot be built on: the arc of a
  * small body (a slot needs ~10 km), a cliff toward a neighbour sector, or ground

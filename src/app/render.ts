@@ -29,7 +29,7 @@ import { drawVehicleIcon, drawVehicleLocal } from './vehicleArt';
 import { drawSymbols, layoutSymbols, setDrawnSymbols, symbolCache, type Box, type RoleIcon, type SymbolMark } from './mapSymbols';
 
 export type ViewLayer = 'surface' | 'underground' | 'orbit';
-import { atmosphereVisualRadius, layerVisualRadius, layoutSystem, meteorView, systemDistance, unitViewPosition, type VisualBody } from './scale';
+import { atmosphereVisualRadius, layerVisualRadius, layoutSystem, meteorView, systemDistance, speciesSwims, unitAnchor, type VisualBody } from './scale';
 
 const TAU = Math.PI * 2;
 
@@ -151,6 +151,8 @@ export interface RenderStats {
   flora: number;
   fauna: number;
   creatures: number;
+  /** TERRAIN-1: creatures of `creatures` drawn inside the liquid. */
+  swimmers?: number;
   /** F5.1-01: 1 when the home-world edge arrow was drawn. */
   homeMarker: number;
   /** F6.3-07: ground strata runs drawn at near zoom. */
@@ -296,20 +298,24 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
     if (layer === 'orbit' && u.layer !== 'orbit') continue;
     if (layer === 'underground' && (u.layer === 'orbit' || u.layer === 'atmosphere')) continue;
     const worldAngle = u.layer === 'orbit' ? u.angle : u.angle + vis.rotation;
-    const { x, y } = cam.worldToScreen(unitViewPosition(b, vis, u, cam.zoom));
+    const at = unitAnchor(state, b, vis, u, cam.zoom);
+    const { x, y } = cam.worldToScreen(at);
     // F2.1-02: at close zoom a surface unit shows its species' silhouette (the marker stays for selection).
     if (opts.biota && sr >= BIOTA_MIN_PX && layer === 'surface' && (u.kind === 'ground' || u.kind === 'scout')) {
       const look = opts.biota.lookOf(designOf(state, u.owner));
       const a = worldAngle * TAU + cam.rot;
-      const h = Math.max(12, Math.min(30, sr / 70)) * look.sizeK;
-      const motion = u.status === 'moving' ? (look.motions.includes('walk') ? 'walk' : look.motions[look.motions.length - 1]!) : 'idle';
+      // TERRAIN-1: a swimmer is drawn round its anchor and fits between the bed and the surface.
+      const wet = at.depthPx > 0;
+      const h = Math.min(Math.max(12, Math.min(30, sr / 70)) * look.sizeK, wet ? Math.max(4, 1.8 * Math.min(at.floorPx, at.depthPx - at.floorPx)) : Infinity);
+      const motion = wet && look.motions.includes('swim') && (u.status === 'moving' || u.kind === 'scout') ? 'swim' : u.status === 'moving' ? (look.motions.includes('walk') ? 'walk' : look.motions[look.motions.length - 1]!) : 'idle';
       const img = opts.biota.creature(look, motion, Math.floor(opts.now / 110) + u.id, h, Math.min(2, opts.pxScale ?? 1));
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(a + Math.PI / 2);
-      ctx.drawImage(img as unknown as CanvasImageSource, -h * 0.8, -h * 0.85, h * 1.6, h);
+      ctx.drawImage(img as unknown as CanvasImageSource, -h * 0.8, -h * (wet ? 0.5 : 0.85), h * 1.6, h);
       ctx.restore();
       stats.creatures++;
+      if (wet) stats.swimmers = (stats.swimmers ?? 0) + 1;
     }
     if (u.kind === 'vehicle' && u.vehicle) {
       const st = stack.get(`${u.owner}:${u.bodyId}:${u.layer}:${Math.floor(u.angle * 64)}`);
@@ -417,7 +423,7 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
       const b = state.bodies.find((x) => x.id === rec.bodyId);
       const vis = b && layout.get(b.id);
       if (!b || !vis || vis.r * cam.zoom < 12) continue;
-      const { x, y } = cam.worldToScreen(unitViewPosition(b, vis, { layer: rec.kind === 'satellite' ? 'orbit' : 'surface', angle: rec.angle, altitudeKm: 0, kind: rec.kind }, cam.zoom));
+      const { x, y } = cam.worldToScreen(unitAnchor(state, b, vis, { layer: rec.kind === 'satellite' ? 'orbit' : 'surface', angle: rec.angle, altitudeKm: 0, kind: rec.kind, owner: rec.owner }, cam.zoom));
       ctx.strokeStyle = (stateColor.get(rec.owner) ?? '#fff') + '99';
       ctx.setLineDash([2, 3]);
       ctx.beginPath();
@@ -1179,33 +1185,37 @@ export interface ComplexMark {
   /** Ground line in the local frame (left to right). */
   ground: [number, number][];
 }
-/** Most a building turns with the slope (rad); the rest is taken by its plinth. */
-export const FOUNDATION_LEAN_MAX = 0.08;
-/** The local frame of a footprint: seated on its highest ground point, so nothing floats and nothing is buried. */
+/** TERRAIN-1: how far the levelled ground reaches past the walls (share of a slot), and the deepest cut into its high side. */
+const PAD_BERM = 0.1;
+const PAD_CUT = 0.05;
+/**
+ * The local frame of a footprint. The building stands upright on the planet's local normal (never leaning with
+ * the slope), its floor a little under the highest ground: a small cut on the high side, a small fill below.
+ * How uneven the ground may be is decided in metres by the simulation (macro.footGround), not here.
+ */
 export function placeFoot(b: Body, r0: number, rotation: number, sector: number, slot: number, width: number, sg: SiteGround): Omit<ComplexMark, 'id'> {
   const n = b.sectors.length;
   const u = (TAU * r0) / n / MACRO_SLOTS;
   const half = (width * COMPLEX_FILL) / 2 / MACRO_SLOTS / n;
+  const berm = PAD_BERM / MACRO_SLOTS / n;
   const mid = (sector + (slot + width / 2) / MACRO_SLOTS) / n;
   const rr = r0 * sg.at(mid);
-  const samples = u >= 30 ? 4 * width + 5 : 3;
+  const steps = u >= 30 ? 4 * width + 4 : 2;
   const raw: [number, number][] = [];
-  for (let k = 0; k < samples; k++) {
-    const d = half * 1.04 * ((2 * k) / (samples - 1) - 1);
+  const at = (d: number): [number, number] => {
     const rho = r0 * sg.at(mid + d);
-    raw.push([rho * Math.sin(d * TAU), rr - rho * Math.cos(d * TAU)]);
-  }
-  const first = raw[0]!;
-  const last = raw[raw.length - 1]!;
-  const lean = Math.max(-FOUNDATION_LEAN_MAX, Math.min(FOUNDATION_LEAN_MAX, Math.atan2(last[1] - first[1], last[0] - first[0])));
-  const c = Math.cos(lean);
-  const s = Math.sin(lean);
-  const pts = raw.map(([px, py]): [number, number] => [px * c + py * s, -px * s + py * c]);
-  // Lift onto the highest point (bounded: a cliff edge is cut in rather than stood on stilts).
-  const lift = Math.max(-u * 0.25, Math.min(...pts.map((q) => q[1])));
+    return [rho * Math.sin(d * TAU), rr - rho * Math.cos(d * TAU)];
+  };
+  raw.push(at(-half - berm));
+  for (let k = 0; k <= steps; k++) raw.push(at(half * ((2 * k) / steps - 1)));
+  raw.push(at(half + berm));
+  const under = raw.slice(1, -1).map((q) => q[1]);
+  const high = Math.min(...under);
+  // Bounded: on the broken ground of an older world a cliff edge is cut in rather than stood on stilts.
+  const lift = Math.max(-u * 0.25, high + Math.min(u * PAD_CUT, (Math.max(...under) - high) * 0.4));
   const a = (mid + rotation) * TAU;
-  const rot = a + Math.PI / 2 + lean;
-  return { sector, slot, width, u, hw: (u * width * COMPLEX_FILL) / 2, x: Math.cos(a) * rr - Math.sin(rot) * lift, y: Math.sin(a) * rr + Math.cos(rot) * lift, rot, ground: pts.map(([px, py]) => [px, py - lift]) };
+  const rot = a + Math.PI / 2;
+  return { sector, slot, width, u, hw: (u * width * COMPLEX_FILL) / 2, x: Math.cos(a) * (rr - lift), y: Math.sin(a) * (rr - lift), rot, ground: raw.map(([px, py]) => [px, py - lift]) };
 }
 /** Complexes of the visible sectors at close zoom; drawing and picking share it. A hull under construction covers its reserved slots. */
 export function layoutComplexes(b: Body, r0: number, rotation: number, visible: (i: number) => boolean, sg: SiteGround): ComplexMark[] {
@@ -1220,7 +1230,7 @@ export function layoutComplexes(b: Body, r0: number, rotation: number, visible: 
   }
   return out;
 }
-/** Whether a screen offset from the body centre falls on a complex (its building or its plinth). */
+/** Whether a screen offset from the body centre falls on a complex (its building or its levelled ground). */
 export function onComplex(m: ComplexMark, dx: number, dy: number): boolean {
   const px = dx - m.x;
   const py = dy - m.y;
@@ -1444,26 +1454,36 @@ function drawBuildings(
   ctx.restore();
 }
 
-/** The plinth of a complex from its floor down to the real ground line; piles below it on the seabed. */
-function drawPlinth(ctx: CanvasRenderingContext2D, mk: Pick<ComplexMark, 'ground' | 'hw' | 'u'>, sealed: boolean) {
-  const deep = Math.max(...mk.ground.map((q) => q[1]));
-  if (deep < 1.2 && !sealed) return;
-  const half = mk.hw * 1.03;
-  ctx.fillStyle = sealed ? 'rgba(70,82,88,0.95)' : 'rgba(78,68,56,0.95)';
+/**
+ * TERRAIN-1: the levelled ground of a complex: earth (seabed sediment under liquid) in the colours of the
+ * strata, filled from the floor to the real ground line and running out in a soft shoulder on both sides.
+ * It is a drawn base over the unchanged ground of the terrain query, not an excavation.
+ */
+function drawPad(ctx: CanvasRenderingContext2D, mk: Pick<ComplexMark, 'ground' | 'hw' | 'u'>, sealed: boolean) {
+  const g = mk.ground;
+  if (Math.max(...g.map((q) => q[1])) < 0.8) return;
+  const half = mk.hw * 1.02;
+  const [l, r] = [g[0]!, g[g.length - 1]!];
+  const top = () => {
+    ctx.moveTo(l[0], l[1]);
+    ctx.quadraticCurveTo(-half - (-half - l[0]) * 0.35, 0, -half, 0);
+    ctx.lineTo(half, 0);
+    ctx.quadraticCurveTo(half + (r[0] - half) * 0.35, 0, r[0], r[1]);
+  };
+  ctx.fillStyle = sealed ? 'rgb(74,60,48)' : 'rgb(92,77,56)';
   ctx.beginPath();
-  ctx.moveTo(-half, -1);
-  ctx.lineTo(half, -1);
-  for (let k = mk.ground.length - 1; k >= 0; k--) ctx.lineTo(Math.max(-half, Math.min(half, mk.ground[k]![0])), Math.max(0, mk.ground[k]![1]) + 1);
+  top();
+  // A pixel into the ground, so no seam of sky shows along the joint.
+  for (let k = g.length - 2; k > 0; k--) ctx.lineTo(g[k]![0], Math.max(0, g[k]![1]) + 1.5);
   ctx.closePath();
   ctx.fill();
-  ctx.stroke();
-  if (!sealed || mk.u < 16) return;
+  ctx.save();
   ctx.beginPath();
-  for (const [px, py] of mk.ground) {
-    ctx.moveTo(px * 0.94, Math.max(0, py));
-    ctx.lineTo(px * 0.94, Math.max(0, py) + Math.max(2, mk.u * 0.05));
-  }
+  top();
+  ctx.strokeStyle = sealed ? 'rgba(170,138,104,0.9)' : 'rgba(150,122,86,0.8)';
+  ctx.lineWidth = 1.2;
   ctx.stroke();
+  ctx.restore();
 }
 /** F6.3-03: an order's progress bar and, while its crew works, a small worker figure. */
 function drawOrderBar(ctx: CanvasRenderingContext2D, o: WorkOrder, up: number, w: number, sw: number, prog: { tick: number; now: number } | null, stats: RenderStats) {
@@ -1481,7 +1501,7 @@ function offCanvas(ctx: CanvasRenderingContext2D, t: DOMMatrix, x: number, y: nu
   return sx + sr < 0 || sy + sr < 0 || sx - sr > ctx.canvas.width || sy - sr > ctx.canvas.height;
 }
 
-/** KOMPLEKS-1: one complex: plinth, building (or its scaffold), work on its modules, its next slot, demolition. */
+/** KOMPLEKS-1: one complex: its levelled ground, building (or its scaffold), work on its modules, its next slot, demolition. */
 function drawMacroComplex(ctx: CanvasRenderingContext2D, x: number, y: number, mk: ComplexMark, c: MacroComplex, damage: number, sealed: boolean, style: ArchStyle, base: ArtBase, work: readonly WorkOrder[], b: Body, r0: number, rotation: number, sg: SiteGround, prog: { tick: number; now: number } | null, stats: RenderStats) {
   // KI-0062: the look is the builder's (stored), never a later owner's.
   const art: ComplexArt = { style: c.art?.style ?? style, base: c.art?.base ?? base, family: c.family, width: mk.width, modules: c.modules, seed: c.seed, sealed, damage, color: (t) => BUILDING_STYLE[t].color };
@@ -1498,7 +1518,7 @@ function drawMacroComplex(ctx: CanvasRenderingContext2D, x: number, y: number, m
   frame(mk, () => {
     ctx.strokeStyle = 'rgba(0,0,0,0.65)';
     ctx.lineWidth = Math.max(0.8, mk.u / 90);
-    drawPlinth(ctx, mk, sealed);
+    drawPad(ctx, mk, sealed);
     if (c.width === 0) {
       drawHullWork(ctx, art, mk.u, share(hull));
       stats.scaffolds = (stats.scaffolds ?? 0) + 1;
@@ -1530,7 +1550,7 @@ function drawMacroComplex(ctx: CanvasRenderingContext2D, x: number, y: number, m
       frame(nk, () => {
         ctx.strokeStyle = 'rgba(0,0,0,0.65)';
         ctx.lineWidth = Math.max(0.8, mk.u / 90);
-        drawPlinth(ctx, nk, sealed);
+        drawPad(ctx, nk, sealed);
         drawHullWork(ctx, { ...art, width: 1 }, mk.u, share(hull));
       });
       stats.scaffolds = (stats.scaffolds ?? 0) + 1;
@@ -1574,7 +1594,7 @@ function drawGhost(ctx: CanvasRenderingContext2D, b: Body, x: number, y: number,
   ctx.globalAlpha = 0.6;
   ctx.strokeStyle = 'rgba(0,0,0,0.65)';
   ctx.lineWidth = Math.max(0.8, m.u / 90);
-  drawPlinth(ctx, m, sealed);
+  drawPad(ctx, m, sealed);
   drawComplexCached(ctx, { style, base, family: g.family, width: g.foot[1], modules: g.modules.map((type) => ({ type })), seed: 1, sealed, damage: 0, color: () => tint, tint }, m.u);
   ctx.globalAlpha = 1;
   ctx.strokeStyle = tint;
@@ -2189,22 +2209,32 @@ function drawBiota(
     }
   }
   if (b.atmosphereKm > 0) drawWeather(ctx, state, b, at, x, y, visible, arcPx, unit, knows, env?.liquid ?? null, opts, stats);
-  // Population: a few silhouettes of the owning species in known, populated land sectors.
+  // Population: a few silhouettes of the owning species in known, populated sectors (swimmers in the water itself).
   if (r >= BIOTA_MIN_PX * 1.4) {
     for (let i = 0; i < n; i++) {
       const sec = b.sectors[i]!;
       if (sec.owner === null || sec.population <= 0 || (sec.owner !== opts.viewer && !(knows(b.id, i) && frameSightFn(state, opts.viewer).live(b.id, i)))) continue;
       if (!visible(at((i + 0.5) / n, 'top'), arcPx)) continue;
-      const look = biota.lookOf(designOf(state, sec.owner));
+      const design = designOf(state, sec.owner);
+      const look = biota.lookOf(design);
+      const swims = speciesSwims(design);
       const count = Math.min(3, 1 + Math.floor(Math.log10(1 + sec.population) / 2));
       for (let j = 0; j < count; j++) {
         const hsh = hash32(b.id, i * 8 + j, 21);
         const roam = Math.sin(opts.now / 3000 + (hsh % 628) / 100) * 0.3;
-        const q = at((i + (j + 0.5) / count + roam / count) / n, 'top');
-        if (!visible(q) || q.liquid !== (look.habitat === 'aquatic')) continue;
-        const h = Math.max(9, 26 * unit) * (look.sizeK);
-        const img = biota.creature(look, look.motions.includes('walk') ? 'walk' : look.motions[look.motions.length - 1]!, frame + (hsh & 7), h, dpr);
-        put(img, q, h * 1.6, h);
+        const turns = (i + (j + 0.5) / count + roam / count) / n;
+        const top = at(turns, 'top');
+        const wet = top.liquid && swims;
+        const q = wet ? at(turns, 'solid') : top;
+        if (!visible(q) || (top.liquid ? !swims : look.habitat === 'aquatic')) continue;
+        // TERRAIN-1: swimmers keep inside the water column, each at its own depth.
+        const full = Math.max(9, 26 * unit) * look.sizeK;
+        const h = wet ? Math.min(full, q.depthPx * 0.7) : full;
+        if (h < 4) continue;
+        const lift = wet ? (q.depthPx - h) * (0.15 + ((hsh >>> 12) % 100) / 150 + Math.sin(opts.now / 900 + (hsh % 77)) * 0.04) : 0;
+        if (wet) stats.swimmers = (stats.swimmers ?? 0) + 1;
+        const img = biota.creature(look, wet && look.motions.includes('swim') ? 'swim' : look.motions.includes('walk') ? 'walk' : look.motions[look.motions.length - 1]!, frame + (hsh & 7), h, dpr);
+        put(img, wet ? { ...q, a: q.up } : q, h * 1.6, h, lift);
         stats.creatures++;
       }
     }

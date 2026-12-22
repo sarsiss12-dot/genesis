@@ -13,9 +13,11 @@
  * rule (the same one the units obey), so fog is unchanged.
  */
 import type { Body, GameState, Id, Unit, WorkOrder } from '../sim/types';
+import { isOcean } from '../sim/coords';
 import type { Camera } from './camera';
+import { PROFILE_MIN_PX, reliefScale, surfaceFactor } from './relief';
 import type { VisualBody } from './scale';
-import { unitViewPosition } from './scale';
+import { unitAnchor } from './scale';
 
 export type RoleIcon = 'scout' | 'land' | 'air' | 'sub' | 'worker';
 export const ROLE_LABEL: Record<RoleIcon, string> = { scout: 'Keşif', land: 'Kara', air: 'Hava', sub: 'Sucul', worker: 'İşçi' };
@@ -131,7 +133,7 @@ export function layoutSymbols(inp: SymbolInput): { marks: SymbolMark[]; hidden: 
     if (sr < SYMBOL_MIN_PX || sr >= inp.nearPx(role)) continue;
     if (!inp.visible(u)) continue;
     const c = cam.worldToScreen(vis);
-    const p = cam.worldToScreen(unitViewPosition(b, vis, u, cam.zoom));
+    const p = cam.worldToScreen(unitAnchor(state, b, vis, u, cam.zoom));
     add(b, { role, owner: u.owner, id: u.id, sector: null, ax: p.x, ay: p.y, th: Math.atan2(p.y - c.y, p.x - c.x), dist: Math.hypot(p.x - c.x, p.y - c.y), selected: inp.selectedUnit === u.id });
   }
   // Worker crews: the viewer's own active orders (others' orders are not known to the viewer).
@@ -147,7 +149,9 @@ export function layoutSymbols(inp: SymbolInput): { marks: SymbolMark[]; hidden: 
     for (const o of col.orders) {
       if (!working(o, state.tick)) continue;
       const th = ((o.sector + 0.5) / n + vis.rotation) * TAU + cam.rot;
-      add(b, { role: 'worker', owner: me!.id, id: null, sector: o.sector, ax: c.x + Math.cos(th) * sr, ay: c.y + Math.sin(th) * sr, th: Math.atan2(Math.sin(th), Math.cos(th)), dist: sr, selected: false });
+      // The work itself: on the ground, or on the seabed under liquid.
+      const gr = sr < PROFILE_MIN_PX ? sr : sr * surfaceFactor(b, (o.sector + 0.5) / n, isOcean(b, b.sectors[o.sector]!) ? 'solid' : 'top', reliefScale(sr));
+      add(b, { role: 'worker', owner: me!.id, id: null, sector: o.sector, ax: c.x + Math.cos(th) * gr, ay: c.y + Math.sin(th) * gr, th: Math.atan2(Math.sin(th), Math.cos(th)), dist: gr, selected: false });
     }
   }
   const marks: SymbolMark[] = [];
