@@ -531,3 +531,22 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Karar 2:** Hareket eden araç her sektör sınırında en yakın limana güvenlik paylı (×1,2) yakıtı kontrol eder; yetmiyorsa hemen limana döner (saatlik denetim hızlı araç için kabaydı). Dönüş görevindeki hava aracı eve yetmiyorsa ulaşılabilir limana/karaya sapar.
 - **Karar 3:** Keşif hedefi yalnız tam depo gidiş-dönüş menzilindeki sektörlerden seçilir; kalmamışsa açık neden gösterilir (KI-0055).
 - **Karar 4:** Hedef sektörün içindeyken yön merkeze göre seçilir (uzak kenardan giren araç sınırda salınıyordu).
+
+## DEC-0050 · 2026-12-22 · KABUL — Santral kadrosu ve enerji defteri (F6.2-01)
+- **Karar 1:** Güneş ve jeotermal üretimi `powerStaff/1000` ile ölçeklenir. Hizmet işçileri önce santral pozisyonlarına gider ve bir kez sayılır; kalan hizmet işçileri diğer hizmet binalarını doldurur. Hasarlı sektör yalnız çalışan pozisyonlarını sunar.
+- **Karar 2:** Otomatik dağılım `laborOrder` ile besin ve hizmeti (santraller dahil) önce tutar; elle dağılımda santral açığı uyarı olarak gösterilir.
+- **Karar 3:** Saatlik enerji defteri: `stored = max(0, next − charge)`, `spare = max(0, üretim − hizmet − depolanan)`, `dischargeLeft` batarya deşarj sınırı. Araçlar yalnız aynı bileşenin fazlasından ve kendi bileşeninin bataryalarından (deşarj sınırı içinde) çeker; şebekesiz limana enerji yok. Aynı kWh iki kez harcanamaz.
+- **Karar 4:** İş gücü yumuşatması saatte işgücünün %5'i (en az 100). F6.1 raporundaki "%20" yanlıştı.
+
+## DEC-0051 · 2026-12-22 · KABUL — Kompleks şablonu tek emir grubu (F6.2-02)
+- **Karar 1:** Üç şablon: yaşam (3 konut, sivil), bilim (biyolab + teknoloji lab + gözlemevi), maden/sanayi (maden + rafineri + depo). Bina sayıları ekonominin otoritesi kalır; şablon ek kapasite veya üretim vermez.
+- **Karar 2:** Ayak izi tek sektörde bitişik yuvalar; sektör sınırını asla aşmaz (açık kural). Her yuva boş, bekleyen emirsiz ve eğim sınırının altında olmalı; her üye kendi `buildPreview` denetiminden geçer.
+- **Karar 3:** İlk üye tam iş, diğerleri mevcut kompleks kuralıyla iş −%15. Üye emirleri `group` ve `foot` taşır (isteğe bağlı alanlar; kayıt v11 değişmedi). Bir üyenin iptali grubun tamamını iptal eder ve tutulan bütün malzemeyi iade eder. Tamamlanan üyeler ayak izinde tek kompleks olur.
+- **Karar 4:** En yakın depo ekibi meşgulse menzildeki sıradaki ulaşılabilir deponun boş ekibi yürüyerek gelir (varış ETA'sı `arrive`).
+
+## DEC-0052 · 2026-12-22 · KABUL — Araştırma grafiği ve iş gücü sekmesi (F6.2-04/05)
+- **Karar 1:** Grafik `TECHS`'ten türetilir: sütun = ağaç içi en uzun önkoşul zinciri, şerit = Kara/Sucul/Yeraltı/Ortak (yalnız UI gruplaması; teknoloji verisinde şerit alanı yok). VE kenarı düz, VEYA kesikli; ağaçlar arası önkoşul düğümde etiket.
+- **Karar 2:** Düğüm ayrıntısı mevcut `research` komutlarıyla (başlat/kuyruk/duraklat/iptal). Yakınlaştırma düğmelerle; gezinme grafiğin kendi kutusunda kaydırma/dokunma sürüklemesiyle. İki parmak yakınlaştırma yok.
+- **Karar 3:** Nüfus panelinde Genel / İşgücü sekmeleri; İşgücü sekmesi 6 kategoriyi çubuk ve ▲●▼ ile ilk görünümde gösterir.
+- **Karar 4:** Limanda yakıt bitip duran araç, sektöründe yarım depo ikmal alınca devam görevine döner.
+

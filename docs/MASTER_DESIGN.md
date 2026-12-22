@@ -440,6 +440,7 @@ Kayıt biçimi: `{ format: "genesis-save", version, state, log }`. Kayıtlar mig
   - Bina çalışan ihtiyacı `BUILDING_JOBS`'tadır; dolmayan bina oranında üretir.
   - Mod otomatik, öncelikli veya elledir (`setLabor` komutu). Saatlik hedefe %20 adımla yaklaşılır.
   - **F6.1-02 (DEC-0047):** kategoriler altıya ayrıldı: besin ve yaşam sıvısı, enerji ve hizmet, maden, sanayi ve üretim, inşa ve bakım, bilim. Otomatik modda kategori başına yüksek/normal/düşük öncelik (`laborLevel`). Güvenlik tabanı (besin + enerji üreticisi işçileri + hizmetin yarısı) önce gelir; talep düşünce fazla işçi aynı saatte serbest kalır. Kayıt v11 / şema 11 / protokol 11.
+  - **F6.2-01 (DEC-0050):** santral üretimi hizmet işçisi kadrosuyla ölçeklenir (önce santraller, bir kez sayılır); araç şarjı saatlik enerji defterinden ve bileşenin kendi bataryalarından. Yumuşatma saatte %5. **F6.2-02 (DEC-0051):** kompleks şablonu bitişik yuvalarda tek emir grubu; bina sayıları otorite kalır.
 - **Sağlık, refah, büyüme ve kriz.** Refah 600 tabanı ve etkenlerdir; verim = 800 + refah/5.
   - Büyüme besin ve konutla sınırlıdır; günlük oran yaşam döngüsünden gelir (15/30/60 ‱).
   - Etçil/hepçil kıtlık krizi: 48 saat açlık ve yabani besin ihtiyacın yarısından az olduğunda tetiklenir; 5 gün bekleme süresi vardır. Politika "engelle" (varsayılan) veya "izin ver"dir (`setCrisisPolicy`).

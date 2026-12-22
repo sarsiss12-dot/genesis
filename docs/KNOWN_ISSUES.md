@@ -233,6 +233,7 @@ M1'de hibrit-formamid yeraltı kemotrof 3k koloni 30 günde 55 t rafine ürün y
 - Ekip hızı sabit (600 km/oyun-saati); depo stok kapasitesi ayrı sınır değil; bölge otomasyonu "neden kuramadı" açıklaması mevcut bekleme nedenleriyle sınırlı.
 - Orta zoomda (863×360 kaynak katmanı) mülkiyet halkası hâlâ belirgin mavi bant gibi okunuyor; sağ kenarda gri bir hava/sınır çizgisi seçilebiliyor; arazi kenarı yer yer sivri. Kullanıcı görsel değerlendirmesi yapılmadı.
 - **F6.1-04:** bu pakette yeni kod yok (bütçe P0'a ayrıldı). Mevcut: kompleks site'leri (F5.1-02), ekip ETA'sı (`order.arrive`), deniz tabanı portu testi. Çok yuvalı footprint ve en yakın ulaşılabilir depo seçimi F6.2'ye.
+- **F6.2-02:** üç kompleks şablonu (yaşam, bilim, maden/sanayi) bitişik 3 yuvayı tek emirle ayırıyor: sınır aşımı, çakışma, bekleyen emir ve eğim reddediliyor; grup iptali bütün iadeyi yapıyor. En yakın depo meşgulse menzildeki sıradaki ulaşılabilir deponun ekibi geliyor. Kalan: kompleksin toplu yıkımı yok (üyeler tek tek yıkılıyor); şablonlar sabit üç örnek; deniz tabanı/sualtı şablonu için ayrı test yok; şablon önizlemesi gezegende hayalet olarak çizilmiyor (kartta yuva aralığı yazıyor).
 
 ## KI-0049 · AÇIK · Düşük — Damar kalanları (F5.1-04)
 Malzeme hedef stoğuna göre otomatik maden yerleşimi yok; meteor tortusunun damara katılması ve YZ'nin damar hedefi seçmesi ayrı testle doğrulanmadı.
@@ -269,6 +270,7 @@ Kalan seçenekler: yakın zoomda grup sayısı tavanı ya da sektör başına ö
 
 ## KI-0055 · AÇIK · Orta — Keşif araçları tam depo menzilinin ötesindeki hedeflere gidemiyor (F6.1-03/05)
 Kalan keşif hedefleri tek depolu gidiş-dönüş menzilinin ötesinde olduğunda araç artık döngüye girmiyor, açık neden gösteriyor ("menzil içinde keşfedilecek alan kalmadı"). Ancak ne oyuncu ne YZ ileri depo/ikmal noktası kuruyor; M1/M7 senaryolarında birçok YZ aracı 30 günde 0 km. Çözüm: YZ'nin ileri depo kurması ve daha uzun menzilli tasarım seçmesi (F6.2/F8).
+- **F6.2-03:** bench artık keşfedilen/ölçülen sektör, ikmal seferi ve mahsur araç-saatini ölçüyor (bkz. KI-0060). Oyuncu ve YZ için ileri depo planı hâlâ yok; e2e'de uçağın 11+ sektör ötedeki hedefe çıkmadığı doğrulandı (tek depo menzili dışında).
 - F6.1 bench: silisyum-metan YZ keşif kilometresi düştü (500k 32.400 → 5.002 km). Bir kısmı F6.0'daki sınır salınımının sahte kilometresi; keşfedilen sektör sayısı ölçülmediği için kalanın erken dönüşten mi geldiği doğrulanmadı.
 
 ## KI-0056 · AÇIK · Düşük — %70 HUD ölçeğinde en küçük dokunma hedefi 28 px (F6.1-01)
@@ -279,3 +281,10 @@ M1'de 3k silisyum/bor biyo-organik koloniler C_VEHICLES'i ~27–30. günde açı
 
 ## KI-0058 · AÇIK · Düşük — Denizaltı batarya ikmali yalnız şebeke fazlasından (F6.1-05)
 Limanda batarya stoğu yalnız şebeke fazlasıyla doluyor; fazla düşükse sualtı aracı uzun süre "ikmal bekleniyor" durumunda kalıyor (e2e'de bu yüzden 3 oyun günü). İkmal önceliği/şebeke talebine ekleme yok.
+
+## KI-0059 · AÇIK · Düşük — Rastgele başlangıçta laboratuvar şebeke payı sıfır olabiliyor (F6.2-08)
+Rastgele dünya ile koşan araç e2e'sinde (863×360, biyolojik) biyolab siparişi 68 oyun saati boyunca "tesis enerjisiz" bekledi: şebeke açığında laboratuvarlar önceliğin en altında kaldığı için pay 0 oldu. F6.2-01 nedeni değil (6 tohumda başlangıç kolonilerinin santral kadrosu ‰1000). Test kurulumu tesisin yanına jeotermal ekliyor (beyan edilen kurulum). Oyunda: şebeke açığında laboratuvar/araç tesisi için açık uyarı ya da öneri yok.
+
+## KI-0060 · AÇIK · Orta — YZ araçları çoğu kolonide yol almıyor; bir araç 839 saat mahsur (F6.2-03)
+Yeni bench ölçümleri (M1, 30 gün): 12 koloninin 9'unda YZ'nin 2 aracı var ama toplam 0 km; keşfedilen 32–43 sektör eski gözcü birimlerinden geliyor. Silisyum-metan 50k'da 16 ikmal seferi ve 839 mahsur araç-saati var (bir araç ~35 gün mahsur). Neden: yakın bilinmeyen sektör kalmayınca hedefler tek depo menzili dışında (KI-0055) ve mahsur aracın kurtarılması yok. F6.2-03'te limanda mahsur kalan araç ikmal sonrası göreve dönüyor; liman dışında mahsur araç için çekici/ikmal aracı yok.
+

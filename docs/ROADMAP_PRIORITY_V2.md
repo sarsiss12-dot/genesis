@@ -139,7 +139,7 @@ Bu bölüm dalın gerçek durumunu planlama paketleriyle eşler (F2.0'da eklendi
 | 4 Fiziksel ekonomi/inşa | F4.0-00..11; F4.1-00..05 | F4.0 KISMEN (3/12 TAMAMLANDI); F4.1 KISMEN (F4.1-00/01/03 TAMAMLANDI; 02/04/05 KISMEN); KI-0033/0034/0036 kapandı |
 | HUD temeli (paketlerarası) | HUD.1-01..04 | KISMEN (HUD.1-02/04 TAMAMLANDI; 01/03 KISMEN); gerçek cihaz yok |
 | 5 Araştırma/keşif | F5.0-00..10; F5.1-00..05 | F5.0 KISMEN (4/11); F5.1 KISMEN (2/6) |
-| 6 Yerel araçlar | F6.0-01..07; F6.1-00..08; F6.2-00..08 | F6.0 KISMEN (0/7); F6.1 KISMEN (4/9); F6.2 sürüyor |
+| 6 Yerel araçlar | F6.0-01..07; F6.1-00..08; F6.2-00..08 | F6.0 KISMEN (0/7); F6.1 KISMEN (4/9); F6.2 KISMEN (3/9) |
 | 7–13 | Uygulama yok | BEKLİYOR |
 
 ## F5.1 + F6.0 — uygulama paketi (2026-12-21)

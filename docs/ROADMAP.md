@@ -982,20 +982,29 @@ Prompt: [prompts/F6.1.md](prompts/F6.1.md) (main `88833b3`'ten dosya olarak alı
 Prompt: [prompts/F6.2.md](prompts/F6.2.md) (main `61a5f28`'ten dosya olarak alındı). Taban `ecdf641`. Öncelik [ROADMAP_PRIORITY_V3](ROADMAP_PRIORITY_V3.md), [F6.1 incelemesi](reviews/F6.1.md), [görsel yön](design/F6.2_VISUAL_DIRECTION.md), [araştırma ağacı](design/RESEARCH_TREE_UI.md). Main merge/deploy yok; F7 başlatılmaz.
 
 ### F6.2-00 — Bağlam ve çalışma bütçesi (P0)
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
+- istem, F6.1 incelemesi, görsel yön ve V3 main `61a5f28`'ten dosya olarak alındı (348e9d8).
 ### F6.2-01 — Enerji ve istihdam muhasebesi (P0; F6.1-02/06 yeniden açıldı, KI-0027/0058)
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
+- santral kadrosu, saatlik enerji defteri, `laborOrder`; f62energy (10); bench değişmedi; yumuşatma %5 (F6.1 raporu düzeltildi). DEC-0050.
 ### F6.2-02 — Geniş kompleksler, yerleşim, depo ve maden otomasyonu (P1; F6.1-04, KI-0048/0049)
-- Durum: BEKLİYOR
+- Durum: KISMEN
+- üç kompleks şablonu, bitişik ayak izi, grup iptali/iade, yedek depo ekibi, element simgeleri; f62complex (5). Kalan: toplu yıkım, gezegende şablon hayaleti, deniz tabanı şablon testi (KI-0048). DEC-0051.
 ### F6.2-03 — Keşif/ikmal yaşam döngüsü ve araç erişimi (P1; KI-0055/0057/0058/0050)
-- Durum: BEKLİYOR
+- Durum: KISMEN
+- bench keşif ölçümleri, limanda mahsur kurtarma, airsub e2e 9/9. Kalan: ileri depo (KI-0055), filo grup kartı; YZ araçları çoğu kolonide 0 km (KI-0060).
 ### F6.2-04 — Görsel teknoloji ağacı ve bağımsız habitat yolları (P1)
-- Durum: BEKLİYOR
+- Durum: KISMEN
+- TECHS grafiği: şeritler, VE/VEYA, durumlar, ayrıntı + komutlar, yakınlaştırma; hud e2e 3/3. Kalan: iki parmak yakınlaştırma, veri düzeyinde bağımsız habitat yolları.
 ### F6.2-05 — Görsel inşa kartları, iş gücü bölümü, araç/filo okunabilirliği (P1)
-- Durum: BEKLİYOR
+- Durum: KISMEN
+- görsel inşa kartları, kompleks kartları, İşgücü sekmesi (life e2e 2/2). Kalan: araç tasarım/filo okunabilirliği.
 ### F6.2-06 — Ortak prosedürel varlık ve materyal (P1 temel, P2 genişleme)
 - Durum: BEKLİYOR
+- yapılmadı (bütçe P0/P1); kartlar mevcut mimari çizim kaydını kullanıyor.
 ### F6.2-07 — Gezegen, flora, derinlik/filtre, görünürlük (P2)
 - Durum: BEKLİYOR
+- yapılmadı.
 ### F6.2-08 — Test, performans, kayıt ve rapor (P0)
-- Durum: BEKLİYOR
+- Durum: TAMAMLANDI
+- verify 387/387; UI e2e 245/0; M1/M6/M7; A/B; görüntüler; rapor [reports/F6.2](reports/F6.2.md).

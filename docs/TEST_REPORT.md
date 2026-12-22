@@ -663,3 +663,18 @@ Yöntem: `e2e/ab.mjs`, Pixel 7 yatay emülasyonu, CPU 4×, kalite yüksek, aynı
 - `node e2e/run.mjs ui`: **236 PASS / 0 FAIL** (`hud` 42, `pregame` 32, `vehicles` 19, `air/sub` 5, `android` 42, `life` 10).
 - Ara koşularda düzeltilen başarısızlıklar: araç tasarım adı kayboluyordu (`morph` form işleyicisi); uçak yakıt bitiriyordu (sektör sınırı denetimi); hedef sektör sınırında salınım; biyolab büyütmesi bilim işçisi bekliyordu; airsub kurulumunda kıyı/üretici/depo ve rastgele tohum.
 - Görüntüler: `docs/screenshots/F6.1/` (6 dosya).
+
+### TR-044 · 2026-12-22 · F6.2 sim/kayıt · GEÇTİ (Node; gerçek ağ YOK)
+- `npm run verify` (`dfbd5e7` + rapor belgeleri): lint, typecheck, build geçti; Vitest **35 dosya / 388 test / 0 hata** (F6.2 durum eşleşme testi dahil; `627248b` üzerinde 387/387).
+- Yeni: f62energy (10: 0/yarım/tam santral kadrosu, hizmet bölüşümü, otomatik/elle, `laborOrder` ve %5 adım, madencilik önceliği → üretim + çekirdek besin, iki araçlı enerji defteri, şebekesiz liman, sıfır kadro/dolu batarya, kayıt/yükleme hash, `laborLevel` doğrulaması), f62complex (5: ayak izi + tek kompleks, sınır/çakışma/bilinmeyen şablon/host reddi, grup iptali + iade, inşa ortasında kayıt, depo sıralaması), f61vehicles +1 (limanda mahsur kurtarma).
+- Bench M1/M6/M7 (`bench/f62-scenarios-*.json`): F6.1 ile aynı (karbon 50k ürün 1210 → 1200 t); 12/12 M1 rafine; kıtlık/kriz 0. Yeni keşif ölçümleri: KI-0060.
+
+### TR-045 · 2026-12-22 · F6.2-08 performans · ÖLÇÜLDÜ (emülasyon; gerçek cihaz yok)
+- `node e2e/ab.mjs` `ecdf641` ↔ `627248b`, 3 tekrar medyan (ham `e2e/results/ab-f62-final-*.json`): FPS high1x 24.5→24.7, meteors10x 23.7→23.7, species500k 9.6→9.5, stress10k 8.6→8.9 (çizim 10.96→10.98 ms), vehicles200 9.7→9.4; düşen kare 0; hepsi F6.1 tabanlarının üstünde. stress10k p95 150→167 ms (izleniyor). 200 araç yol 416 420→411 420 km.
+- SwiftShader yazılımsal render; gerçek cihaz değil.
+
+### TR-046 · 2026-12-22 · F6.2 UI · GEÇTİ (masaüstü Chromium + emülasyon; gerçek cihaz YOK)
+- `node e2e/run.mjs ui`: `627248b` üzerinde **245 PASS / 0 FAIL**; `dfbd5e7` üzerinde de **245 PASS / 0 FAIL** (`hud` 45, `pregame` 32, `vehicles` 19, `air/sub` 9, `android` 42, `life` 12, diğer 86). Ham: `e2e/results/ui-results.json`.
+- Ara koşular: 240/5 ve 243/2 (grafik düğümü ayrıntı açmıyordu: morph dinleyicileri taşımıyor; iş gücü sekmesi telefon ilk görünümüne sığmıyordu). Araç e2e ara koşularında bulunan: limanda mahsur kalan araç (düzeltildi), rastgele dünyada laboratuvar enerjisi 0 (KI-0059, kurulum beyanlı), uçağın tek depo menzili dışındaki hedefe çıkmaması (KI-0055).
+- Görüntüler: `docs/screenshots/F6.2/`.
+

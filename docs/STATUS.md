@@ -1,7 +1,7 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-22
-Aktif paket: **F6.2 — sürüyor** ([F6.2](prompts/F6.2.md); 9 görev F6.2-00..08). Taban `ecdf641`; [F6.1 incelemesi](reviews/F6.1.md) F6.1-02 enerji/işçi alt kabulünü yeniden açtı (F6.2-01).
+Son paket: **F6.2 — teslim edildi (3 TAMAMLANDI / 4 KISMEN / 2 BEKLİYOR)** ([F6.2](prompts/F6.2.md); rapor [reports/F6.2](reports/F6.2.md)). Taban `ecdf641`; test edilen kod `dfbd5e7`. Main merge/deploy yok; gerçek Android kabulü bekliyor.
 
 Son paket: **F6.1 — KISMEN, teslim edildi** ([F6.1](prompts/F6.1.md), rapor [reports/F6.1](reports/F6.1.md)). 9 görevin 4'ü TAMAMLANDI (F6.1-00, 02, 06, 08), 4'ü KISMEN (F6.1-01, 03, 05, 07), 1'i BEKLİYOR (F6.1-04). Öne çıkanlar:
 - Android HUD ölçeği %70–120, canlı listelerde konum korunuyor, kilitte pinch+pan (yalnız emülasyon);
@@ -68,6 +68,21 @@ F3.0 eksikleri: gerçek Android ve gerçek ağ kanıtı yok (KI-0001); KI-0020 a
 F2.1 eksikleri: gerçek Android kanıtı ve kullanıcı görsel değerlendirmesi yok; KI-0020 açık; işçi/iş ataması yoktu (F3.0'da eklendi). Önceki paket: **F2.0 — KISMEN**. Daha önce: **F1.0 — KISMEN**, **FOUNDATION.0 — KISMEN**.
 Dal: `claude/inspiring-archimedes-ote1wf` (F0 uygulaması üzerine; main'e merge yok, force push yok). Render dağıtımı Claude tarafından yapılmadı. [reviews/F2.0](reviews/F2.0.md) kaydına göre canlı Render sürümü F2.0 adayı `5c351ca`'dır (dep-dck0s8qfngtc73fbi2kg, kullanıcı tarafında); bu oturumdan Render erişimi yok, güncel durum doğrulanamadı.
 Talimat kaynakları: FOUNDATION.0 (745fd31) · F1.0 ve DESIGN_ADDENDUM_01..06 (main @ 9f233d7; merge edilmeden dosya olarak alındı, DEC-0012) · F2.0 (kullanıcı mesajı, docs/prompts/F2.0.md) ve DESIGN_ADDENDUM_07..14 (main'den dosya olarak, DEC-0018)
+
+## F6.2 paketi
+Kaynak: [F6.2](prompts/F6.2.md). Görevler ve kabul ölçütleri ROADMAP'in F6.2 bölümünde; ayrıntılı rapor [reports/F6.2](reports/F6.2.md).
+
+| Görev | Durum | Kanıt | Commit |
+|---|---|---|---|
+| F6.2-00 | TAMAMLANDI | istem/inceleme/görsel yön dalda | 348e9d8 |
+| F6.2-01 | TAMAMLANDI | f62energy (10); bench aynı; DEC-0050 | 626703b |
+| F6.2-02 | KISMEN | f62complex (5); KI-0048 kalanı | c6feae4, b3d4d9b |
+| F6.2-03 | KISMEN | bench keşif ölçümleri; airsub 9/9; KI-0055/0060 | b3d4d9b, ea5f047 |
+| F6.2-04 | KISMEN | hud e2e grafik 3/3; iki parmak yakınlaştırma yok | b3d4d9b, 627248b |
+| F6.2-05 | KISMEN | inşa/kompleks kartları; life e2e 2/2; filo okunabilirliği yok | b3d4d9b, 627248b, dfbd5e7 |
+| F6.2-06 | BEKLİYOR | yapılmadı | — |
+| F6.2-07 | BEKLİYOR | yapılmadı | — |
+| F6.2-08 | TAMAMLANDI | TR-044..046; rapor | rapor commit'i |
 
 ## F6.1 paketi
 Kaynak: [F6.1](prompts/F6.1.md). Görevler ve kabul ölçütleri ROADMAP'in F6.1 bölümünde; ayrıntılı rapor [reports/F6.1](reports/F6.1.md).

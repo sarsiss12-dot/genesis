@@ -2,6 +2,27 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — F6.2 (geliştirme dalında; dağıtılmadı)
+
+### Düzeltildi
+- **Santraller işçisiz çalışıyordu (F6.2-01):** güneş/jeotermal üretimi artık hizmet işçisi kadrosuyla ölçekleniyor; hizmet işçisi bir kez sayılıyor, önce santraller dolduruluyor. Elle dağılımda santral açığı uyarısı.
+- **Aynı kWh iki kez (F6.2-01):** araç şarjı saatlik defterden (fazla, depolanan, deşarj sınırı) ve yalnız kendi bileşeninin bataryalarından; şebekesiz liman enerji vermiyor.
+- **Limanda mahsur kalan araç (F6.2-03):** yakıtı liman sektöründe biten araç ikmal sonrası göreve dönüyor (önceden ikmal alıp sonsuza dek "mahsur" kalıyordu).
+- **F6.1 raporu düzeltmesi:** iş gücü yumuşatması saatte %5'tir (%20 yazılmıştı).
+
+### Eklendi (oynanış)
+- **Kompleks şablonları (F6.2-02):** yaşam (3 konut), bilim (biyolab + teknoloji lab + gözlemevi), maden/sanayi (maden + rafineri + depo); bitişik 3 yuva, sınır/çakışma/eğim denetimi, grup iptali ve tam iade; tamamlanınca tek kompleks.
+- **Yedek depo ekibi (F6.2-02):** en yakın depo meşgulse menzildeki sıradaki ulaşılabilir deponun ekibi yürüyerek geliyor.
+
+### Eklendi (arayüz)
+- **Araştırma grafiği (F6.2-04):** üç ağaç, Kara/Sucul/Yeraltı/Ortak şeritleri, VE/VEYA kenarları, düğüm durumları, düğümden ayrıntı ve komutlar, yakınlaştırma.
+- **İnşa kartları (F6.2-05):** prosedürel yapı resmi, element simgeli maliyet (Fe, Cu…), işçi ve kilit nedeni; kompleks kartları.
+- **İşgücü sekmesi (F6.2-05):** 6 kategori çubuk ve ▲●▼ ile ilk görünümde; kısa kategori adı, doluluk yüzdesi çubuğun içinde. İnşa kartında "N işçi".
+
+### Teknik
+- Bench: keşfedilen/ölçülen sektör, ikmal seferi, mahsur araç-saati. airsub e2e: her tick katman denetimi, ikmal seferi, faaliyet ortasında UI kaydet/yükle; atlanan tur PASS sayılmıyor.
+- Komut `buildComplex`; iş emrine isteğe bağlı `group`/`foot` (kayıt v11 değişmedi).
+
 ## [Yayınlanmamış] — F6.1 (geliştirme dalında; dağıtılmadı)
 
 ### Düzeltildi

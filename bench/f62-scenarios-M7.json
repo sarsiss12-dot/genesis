@@ -1,0 +1,120 @@
+{
+  "M7": [
+    {
+      "species": "silisyum-metan sucul otçul",
+      "popStart": 3000,
+      "mode": "ai",
+      "vehicles": {
+        "style": "biological",
+        "designs": 1,
+        "count": 0,
+        "km": 0,
+        "techH": 648,
+        "explored": 35,
+        "assayed": 1,
+        "refuels": 0,
+        "stuckH": 0
+      },
+      "research": {
+        "researched": 9
+      },
+      "gross": {
+        "mined": 6228,
+        "made": 846,
+        "firstMinedH": 1,
+        "firstMadeH": 2,
+        "refined": 746,
+        "firstRefinedH": 62
+      },
+      "foodNet": 8,
+      "ms": 536
+    },
+    {
+      "species": "silisyum-metan sucul otçul",
+      "popStart": 50000,
+      "mode": "ai",
+      "vehicles": {
+        "style": "biological",
+        "designs": 1,
+        "count": 2,
+        "km": 2501,
+        "techH": 181,
+        "explored": 35,
+        "assayed": 3,
+        "refuels": 1,
+        "stuckH": 0
+      },
+      "research": {
+        "researched": 27
+      },
+      "gross": {
+        "mined": 6798,
+        "made": 956,
+        "firstMinedH": 1,
+        "firstMadeH": 1,
+        "refined": 856,
+        "firstRefinedH": 59
+      },
+      "foodNet": 735,
+      "ms": 748
+    },
+    {
+      "species": "bor-amonyak amfibik etçil",
+      "popStart": 3000,
+      "mode": "ai",
+      "vehicles": {
+        "style": "biological",
+        "designs": 1,
+        "count": 0,
+        "km": 0,
+        "techH": 708,
+        "explored": 43,
+        "assayed": 1,
+        "refuels": 0,
+        "stuckH": 0
+      },
+      "research": {
+        "researched": 9
+      },
+      "gross": {
+        "mined": 6054,
+        "made": 804,
+        "firstMinedH": 1,
+        "firstMadeH": 2,
+        "refined": 704,
+        "firstRefinedH": 69
+      },
+      "foodNet": 15,
+      "ms": 341
+    },
+    {
+      "species": "bor-amonyak amfibik etçil",
+      "popStart": 50000,
+      "mode": "ai",
+      "vehicles": {
+        "style": "biological",
+        "designs": 1,
+        "count": 2,
+        "km": 0,
+        "techH": 199,
+        "explored": 43,
+        "assayed": 1,
+        "refuels": 0,
+        "stuckH": 0
+      },
+      "research": {
+        "researched": 25
+      },
+      "gross": {
+        "mined": 6390,
+        "made": 948,
+        "firstMinedH": 1,
+        "firstMadeH": 1,
+        "refined": 848,
+        "firstRefinedH": 61
+      },
+      "foodNet": 1764,
+      "ms": 337
+    }
+  ]
+}
