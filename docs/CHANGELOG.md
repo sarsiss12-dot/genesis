@@ -2,6 +2,22 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — KOMPLEKS-1.1 / TERRAIN-1 (geliştirme dalında; dağıtılmadı)
+
+### Eklendi
+- **Doğal yer şekilleri (DEC-0061):** yeni tür dünyalarında ova, tepe, dağ ve kanyon; deniz altında sahanlık, engebe, sırt ve hendek. Dağ ve sarp yamaç inşaatı engelliyor.
+- Karo kartında arazi türü, metre cinsinden ret nedeni ve en yakın uygun yer önerisi.
+
+### Değişti
+- Binalar yerel dikeye göre duruyor; kama temeller yerine arazi renginde küçük dolgu. 1/2/3 yuvalık yer bir bütün olarak ölçülüyor.
+- Kayıt ve şema 13. Eski kayıtlar arazilerini ve yapılarını aynen koruyor.
+
+### Düzeltildi
+- Yüzen canlılar ve birimler su yüzeyinin üstünde değil, içinde çiziliyor; dokunma ve simge aynı noktada.
+- Açık birim paneli, sonra dokunulan karonun kartını örtmüyor.
+- Yamaçtaki direkler zemine oturuyor; seçim çizgisi araziyi izliyor.
+- YZ, tesis karoları dolunca depo yeri bulamadığı için araç üretemeden kalmıyor.
+
 ## [Yayınlanmamış] — KOMPLEKS-1 (geliştirme dalında; dağıtılmadı)
 
 ### Eklendi

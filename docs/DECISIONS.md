@@ -598,3 +598,11 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Karar 6 (kayıt):** v12 / şema 12. 11 → 12 göçü sayıları, stokları, şarjı, kimliği, sanat profilini ve süren emirlerin iş ve malzemesini bire bir korur; sığmayan eski yapı görünür `legacy` kompleks olur ve sınıra inene dek yeni modül almaz.
 - **Karar 7 (damar P0):** Ortak damarda yalnız sahip olunan **ve** analiz edilmiş üye sayılır ve tüketilir; kilitli kaynak çıkarılmaz. Global saatlik kota ve hedef seçimi KOMPLEKS-2'dedir.
 
+## DEC-0061 · 2026-12-22 · KABUL — Yer şekilleri, metre cinsinden ayak izi ve su içi çapa (TERRAIN-1)
+- **Bağlam:** her karodaki 380 m'lik küçük girinti, abartılı dikey ölçekte testere dişine, yatık binalara ve kama temellere yol açıyordu ([KOMPLEKS-1.1-TERRAIN-1](prompts/KOMPLEKS-1.1-TERRAIN-1.md)).
+- **Karar 1 (arazi):** yeni tür dünyalarında karolar yer şekillerine ayrılır (`Sector.form`: ova, kanyon, tepe, dağ; `Body.relief = 2`). Ayrı RNG akışı; kara/deniz, deniz seviyesi ve diğer çekilişler değişmez. Karo içi zemin (`landHeight`) saf işlevdir, nokta saklanmaz. Klasik dünyalar ve eski kayıtlar eski profili korur.
+- **Karar 2 (ayak izi):** 1/2/3 yuvanın tamamı birlikte ölçülür; yükseklik farkı en çok 160/220/280 m ve genişliğin %3,5'i. Tek denetim `footBlock`; oyuncu, plan, bölge ve YZ ortak. Ekran ölçeği karara girmez.
+- **Karar 3 (temel):** bina yerel dikeye göre durur; altında arazi renginde sınırlı bir dolgu çizilir. Simülasyondaki arazi değişmez, ücret alınmaz. Gerçek kazı/tesviye ayrı bir karardır.
+- **Karar 4 (çapa):** birimin çizim, dokunma ve simge noktası tek işlevdir (`unitAnchor`). Yüzen türler su sütununda; hareket ve habitat kuralları değişmez.
+- **Karar 5 (başlangıç):** koloni en az 9 boş yuva kalana dek komşu karolara yayılır. YZ, tesis karolarında depo yeri kalmayınca deposu olan karoda ikinci tesisi açar.
+- **Karar 6 (kayıt):** v13 / şema 13. 12 → 13 göçü araziye, yapılara ve emirlere dokunmaz; yer şekli olmayan `relief = 2` reddedilir.

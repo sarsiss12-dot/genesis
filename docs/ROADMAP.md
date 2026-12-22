@@ -1040,6 +1040,14 @@ Prompt: [prompts/F6.3-CONTINUE.md](prompts/F6.3-CONTINUE.md) (bağlayıcı; önc
 - Durum: KISMEN
 - verify 430/430, UI e2e (bkz. rapor), M1/M6/M7, gerçek v11 kayıt fikstürü (F6.2 kodundan), A/B 6 senaryo × 3, 12 oyun görüntüsü, rapor. Gerçek Android cihaz KOŞULMADI (K1 kapısı kullanıcıda).
 
+## KOMPLEKS-1.1 / TERRAIN-1 — Yerleşilebilir doğal arazi (P0)
+Prompt: [prompts/KOMPLEKS-1.1-TERRAIN-1.md](prompts/KOMPLEKS-1.1-TERRAIN-1.md). Taban `1c391c3`; test edilen kod `8cb8073`; rapor [reports/KOMPLEKS-1.1-TERRAIN-1](reports/KOMPLEKS-1.1-TERRAIN-1.md). Main merge/deploy yok; KOMPLEKS-2 başlatılmadı.
+- **T0 taban ve kök neden:** TAMAMLANDI · `8962cc9`.
+- **T1 doğal relief:** TAMAMLANDI · `8962cc9`, `72a6ce0`. DEC-0061.
+- **T2 ayak izi ve temel:** TAMAMLANDI · `48f5f5e`, `72a6ce0`. Dolgu görseldir (KI-0067).
+- **T3 sucul çapa:** TAMAMLANDI · `48f5f5e`.
+- **T4 kabul:** KISMEN · `392f1b6`, `8cb8073`. verify 566/566, UI e2e 432/0, M1/M7, doğal akış, A/B, kareler. Gerçek Android KOŞULMADI.
+
 ## KOMPLEKS-1 — Kompleks çekirdeği (P0)
 Prompt: [prompts/KOMPLEKS-1.md](prompts/KOMPLEKS-1.md); tasarım [design/COMPLEX_ECONOMY_V1.md](design/COMPLEX_ECONOMY_V1.md); inceleme [reviews/F6.3-CLOSE.md](reviews/F6.3-CLOSE.md). Taban `267b85e`; test edilen kod `41b494e`; rapor [reports/KOMPLEKS-1](reports/KOMPLEKS-1.md). Main merge/deploy yok; KOMPLEKS-2, BİLİM-1 ve F7 başlatılmadı. Eski kimlikler korunur.
 ### KOMPLEKS-1-B0 — Denetim, taban ölçümü, damar yetkisi P0

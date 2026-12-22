@@ -315,9 +315,15 @@ Kullanıcının cihazında uygulama arka plandan/tam ekrandan dönünce HUD ve h
 ## KI-0064 · AÇIK · Düşük — 200 araçlı sahnede çizim kazancı yok (F6.3-CLOSE-01)
 CLOSE-01 hedefi vehicles200 için F6.3'e göre ≥%10 düşüştü. İki ayrı final A/B koşusunun 6 tekrarı birlikte (medyan): çizim 9,96 → 10,02 ms (değişim yok), çizim p95 15,8 → 18,5 ms, FPS 9,0 → 8,2, sim tick 0,317 → 0,350 ms. Simgeler kapalı ayrı build'de 10,31 ms: piktogramlar maliyeti açıklamıyor. Araç gövdesi için statik geometri+materyal önbelleği yapılmadı (prompt madde 01.2); tick artışı CLOSE-02/03 saatlik araç/otomasyon kontrollerinden. Tekrarlar arası oynama büyük (aynı build 9,8–16,4 ms). SwiftShader; gerçek cihaz yok.
 
+- **TERRAIN-1:** aynı sahnede çizim 9,16 → 10,07 ms (3/3 tekrar daha yavaş; `bench/t1-ab/`). Profilde arazi ve çapa hesabı ihmal edilebilir; neden ayrıştırılmadı.
+
 ## KI-0065 · AÇIK · Düşük — Otomasyon doğal akışta geniş kompleks kurmuyor (KOMPLEKS-1)
 40 günlük doğal koşularda (3k/50k/500k × kara/sucul, `bench/k1-flow-*.json`) otomasyon hiçbir kompleksi 2 veya 3 yuvaya büyütmedi: önce boş modülü dolduruyor ve başlangıç komplekslerinde yer bol. Büyütme yolu birim testinde (planAuto) ve oyuncu panelinde (gerçek dokunuş) doğrulandı; doğal otomasyonda görülmedi.
+
+- **TERRAIN-1:** yeni arazide de değişmedi (`bench/t1-flow-*.json`): 40 günde bütün kompleksler tek yuvalık.
 
 ## KI-0066 · AÇIK · Düşük — Fetih/karo devri hâlâ yok; komplekslerin el değiştirmesi denenmedi (KOMPLEKS-1)
 Simülasyonda karo sahipliği yalnız dünya üretiminde atanıyor. Modülün sanat profili inşa eden türe bağlı saklanıyor, fakat gerçek bir devir olmadığı için yabancı kompleksin yönetimi yalnız yetki reddi testiyle kanıtlı. Kapsamı: KOMPLEKS-2 karakolları ve sonrası.
 
+## KI-0067 · AÇIK · Düşük — Arazi platformu görsel; bazı kolonilerde Mega yeri yok (TERRAIN-1)
+Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi değişimi yok. 60 oyuncu başlangıcının 8'inde koloninin kendi toprağında bitişik üç boş ve düz yuva bulunmuyor (tabanla aynı sayı; `bench/t1-start.json`). Çok küçük uydularda YZ başlangıçlarının 6/60'ı `legacy` kompleksle başlıyor (taban aynı). Komşu karo edinimi KOMPLEKS-2'de. Eski kayıtlar eski, testere dişli araziyi korur.

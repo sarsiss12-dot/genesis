@@ -705,3 +705,9 @@ Yöntem: `e2e/ab.mjs`, Pixel 7 yatay emülasyonu, CPU 4×, kalite yüksek, aynı
 - Bench: `bench/k1-scenarios-M1/M7.json` (M1 12/12 rafine, kriz/kıtlık 0, 19/20 araç hareket, mahsur 10 → 25 sa), `bench/k1-flow-*.json` (40 gün doğal; sınır aşımı ve geçersiz durum 0).
 - A/B (`267b85e` ↔ `a24fb1a`, SwiftShader, 3 tekrar medyanı, `bench/k1-ab/`): çizim high1x 4,12 → 3,83, near2400 13,35 → 9,74, vehicles200 10,55 → 9,45, stress10k 14,70 → 10,44 ms. Oynama büyük; sonuç "gerileme yok". Ara aday `c51440f` stress10k 85 ms (önbellek hatası, düzeltildi).
 - Düzeltme (TR-049): M1 ikmal toplamı 63'tür; rapordaki 64 yanlıştı.
+
+### TR-051 · 2026-12-22 · KOMPLEKS-1.1 / TERRAIN-1 · GEÇTİ (masaüstü Chromium + emülasyon; gerçek cihaz KOŞULMADI)
+- Kod `8cb8073`. `npm run verify`: **56 dosya, 566/566**. Yeni: `terrain11` (19 test) ve gerçek K1 v12 kayıt fikstürü.
+- UI e2e, dokuz bağımsız grup: **432 PASS / 0 FAIL**; ham `e2e/results/ui-results.json`. Ara koşularda `core` sağ tık kontrolü iki kez kaldı: gerçek gerilemeydi (`8cb8073` ile düzeltildi).
+- Bench (`72a6ce0`): `bench/t1-scenarios-M1/M7.json` (M1 12/12 rafine, kriz/kıtlık 0, 19/20 araç hareket, mahsur 25 sa), `bench/t1-flow-*.json` (6 doğal akış, sınır aşımı ve geçersiz durum 0), `bench/t1-start.json` (60 oyuncu + 60 YZ başlangıcı).
+- A/B (`1c391c3` ↔ `8cb8073`, `bench/t1-ab/`), çizim ms: high1x (uzak) 4,40 → 4,34; near2400 (yakın) 10,41 → 10,90; vehicles200 9,16 → 10,07; stress10k 8,78 → 9,15. vehicles200 artışı KI-0064'te.

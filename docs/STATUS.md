@@ -1,7 +1,17 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-22
-Son paket: **KOMPLEKS-1 — teslim edildi (4 TAMAMLANDI / 1 KISMEN)** ([KOMPLEKS-1](prompts/KOMPLEKS-1.md); rapor [reports/KOMPLEKS-1](reports/KOMPLEKS-1.md)). Test edilen kod `41b494e`; verify 547/547, UI e2e 400/0. Karoda 3 makro yuva; 1/2/3 yuvalık 5/10/15 modüllü kompleksler tek yapı defteri; gerçek maliyet, iş, kadro ve enerji; karo panelinden kurma, modül, büyütme, iptal, yıkım; geniş yatay ırka özgü siluetler; kayıt v12; yetkisiz damar üretimi kapatıldı. Gerçek Android KOŞULMADI; main merge/deploy yok; KOMPLEKS-2, BİLİM-1 ve F7 başlatılmadı.
+Son paket: **KOMPLEKS-1.1 / TERRAIN-1 — teslim edildi (4 TAMAMLANDI / 1 KISMEN)** ([KOMPLEKS-1.1-TERRAIN-1](prompts/KOMPLEKS-1.1-TERRAIN-1.md); rapor [reports/KOMPLEKS-1.1-TERRAIN-1](reports/KOMPLEKS-1.1-TERRAIN-1.md)). Test edilen kod `8cb8073`; verify 566/566, UI e2e 432/0. Yeni dünyalarda geniş ovalar, tepeler, kanyonlar ve inşaatı engelleyen dağlar; dik binalar ve küçük doğal dolgu; sucul canlı ve birimler su içinde; kayıt v13. Eski kayıtlar eski araziyi korur. Gerçek Android KOŞULMADI; main merge/deploy yok; KOMPLEKS-2 başlatılmadı.
+
+| TERRAIN-1 | Durum | Commit |
+|---|---|---|
+| T0 taban, kök neden | TAMAMLANDI | `8962cc9` |
+| T1 doğal relief | TAMAMLANDI | `8962cc9`, `72a6ce0` |
+| T2 ayak izi, temel | TAMAMLANDI | `48f5f5e`, `72a6ce0` |
+| T3 sucul çapa | TAMAMLANDI | `48f5f5e` |
+| T4 kabul, rapor | KISMEN (gerçek Android yok) | `392f1b6`, `8cb8073`, rapor commit'i |
+
+Önceki paket: **KOMPLEKS-1 — teslim edildi (4 TAMAMLANDI / 1 KISMEN)** ([KOMPLEKS-1](prompts/KOMPLEKS-1.md); rapor [reports/KOMPLEKS-1](reports/KOMPLEKS-1.md)). Test edilen kod `41b494e`; verify 547/547, UI e2e 400/0. Karoda 3 makro yuva; 1/2/3 yuvalık 5/10/15 modüllü kompleksler tek yapı defteri; gerçek maliyet, iş, kadro ve enerji; karo panelinden kurma, modül, büyütme, iptal, yıkım; geniş yatay ırka özgü siluetler; kayıt v12; yetkisiz damar üretimi kapatıldı. Gerçek Android KOŞULMADI; main merge/deploy yok; KOMPLEKS-2, BİLİM-1 ve F7 başlatılmadı.
 
 | KOMPLEKS-1 | Durum | Commit |
 |---|---|---|
