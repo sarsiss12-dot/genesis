@@ -309,7 +309,7 @@ async function one(page, baseUrl, c, n, check) {
     const n = body.sectors.length;
     const depots = body.sectors.filter((s) => s.owner === g.player && s.buildings.storage).map((s) => s.index);
     const near = (i) => Math.min(...depots.map((d) => Math.min(Math.abs(d - i), n - Math.abs(d - i))));
-    const s = body.sectors.filter((s) => s.owner === g.player && !s.macro?.length && s.elevationM < body.seaLevelM === !!sea).sort((a, b) => near(a.index) - near(b.index))[0];
+    const s = body.sectors.filter((s) => s.owner === g.player && !s.macro?.length && window.__genesis.freeSlots(body.id, s.index) === 3 && s.elevationM < body.seaLevelM === !!sea).sort((a, b) => near(a.index) - near(b.index))[0];
     if (!s) return null;
     g.selection = { kind: 'sector', bodyId: body.id, index: s.index };
     g.focusSurface(body.id, s.index);
@@ -318,7 +318,7 @@ async function one(page, baseUrl, c, n, check) {
   if (empty !== null) {
     await wait(page, 300);
     const free = await T('tp-build').count();
-    await T('tp-build').first().tap();
+    await page.locator('#card [data-role="tp-build"]:not([disabled])').first().tap();
     await wait(page, 200);
     await T('tp-family').filter({ hasText: 'Lojistik' }).tap();
     await T('tp-width').nth(2).tap();
@@ -349,8 +349,7 @@ async function one(page, baseUrl, c, n, check) {
   await page.evaluate((p) => {
     const g = window.__genesis.game;
     const secs = g.state.bodies.find((b) => b.id === p.bodyId).sectors;
-    const used = (s) => (s.macro ?? []).reduce((a, q) => a + Math.max(1, q.width), 0);
-    g.selection = { kind: 'sector', bodyId: p.bodyId, index: used(secs[p.i]) < 3 ? p.i : p.j };
+    g.selection = { kind: 'sector', bodyId: p.bodyId, index: window.__genesis.freeSlots(p.bodyId, secs[p.i].index) > 0 ? p.i : p.j };
   }, pick);
   await wait(page, 300);
   const cdp = await page.context().newCDPSession(page);
@@ -362,7 +361,7 @@ async function one(page, baseUrl, c, n, check) {
       g.applyHudSettings();
     }, k);
     await wait(page, 350);
-    await T('tp-build').first().tap();
+    await page.locator('#card [data-role="tp-build"]:not([disabled])').first().tap();
     await wait(page, 300);
     const a = await card(page);
     const z = await page.evaluate(() => document.documentElement.style.getPropertyValue('--hud-z'));

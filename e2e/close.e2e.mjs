@@ -726,6 +726,16 @@ export async function runClose05(browser, baseUrl, check) {
   await page.screenshot({ path: `${SHOTS}05-symbols-far-863x360.png` });
   await focusMid(1.3);
   await page.screenshot({ path: `${SHOTS}05-symbols-mid-863x360.png` });
+  // Where the group stands on the disc of the planet depends on the world: turn the view so that it is on the free
+  // left side (not beside the bars or under the details pane), as the player's two-finger turn would.
+  await page.evaluate((id) => {
+    const G = window.__genesis;
+    G.game.unlock();
+    const h = G.homeScreen();
+    const p = G.unitScreen(id);
+    G.game.camera.rot += Math.PI - Math.atan2(p.y - h.y, p.x - h.x);
+  }, fx.land[0]);
+  await wait(page, 250);
   // ---- tap: the land disc selects its representative, a second tap the next real id; the same unit details open.
   let o = await marks();
   const landM = o.marks.find((m) => m.role === 'land');
