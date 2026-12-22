@@ -10,12 +10,12 @@ import { morphChildren } from './morph';
  * exactly what the next hour will do. Not the final HUD (F4.x HUD package).
  */
 import { hudZoom } from './hud';
-import { COMPLEX_TEMPLATE_IDS, COMPLEX_TEMPLATES, hasSite, slotCount, templateMedium, type ComplexTemplate } from '../sim/sites';
+import { COMPLEX_TEMPLATE_IDS, COMPLEX_TEMPLATES, planTemplate, templateMedium, type ComplexPlan, type ComplexTemplate } from '../sim/complexes';
+import { capacityOf, complexLabel, MACRO_SLOTS, MODULE_UNITS, pendingModules } from '../sim/macro';
 import { buildingIcon } from './architectureArt';
 import { BUILDING_JOBS, colonyFlows, colonyOf, JOB_LABEL, type ColonyFlows } from '../sim/life';
 import {
   buildPreview,
-  complexPreview,
   demolishPreview,
   excavatePreview,
   lockedReason,
@@ -41,9 +41,10 @@ import {
 import { familyOf } from '../sim/architecture';
 import { canBuildIn, designOf } from '../sim/speciesRules';
 import { maxUndergroundSlots } from '../sim/constants';
-import { BUILDING_TYPES, MATERIALS, POWER_USES, ZONE_AUTO, ZONE_KINDS, type BuildingType, type Colony, type GameState, type Id, type Material, type MaterialMap, type PoliticalState, type PowerUse, type ZoneAuto, type ZoneKind } from '../sim/types';
+import { BUILDING_TYPES, MATERIALS, POWER_USES, ZONE_AUTO, ZONE_KINDS, type Body, type BuildingType, type ModuleTier, type Colony, type GameState, type Id, type Material, type MaterialMap, type PoliticalState, type PowerUse, type ZoneAuto, type ZoneKind } from '../sim/types';
 import type { Envelope } from '../sim/commands';
-import { BUILDING_STYLE, cardPreview } from './render';
+import { BUILDING_STYLE, cardPreview, type Ghost } from './render';
+import { orderEta } from './tilePanel';
 import { isOcean } from '../sim/coords';
 
 export interface EconomyPanelHost {
@@ -54,6 +55,8 @@ export interface EconomyPanelHost {
   selectedSector(): { bodyId: Id; index: number } | null;
   /** F6.3-04: bring a sector's surface into the free view (placement on the map). */
   focusSurface?(bodyId: Id, sector: number): void;
+  /** KOMPLEKS-1: open a complex in the tile panel. */
+  openComplex(bodyId: Id, sector: number, complex: Id): void;
 }
 
 export type EconomyTab = 'res' | 'build' | 'queue' | 'grid' | 'zones';
@@ -66,7 +69,7 @@ const TABS: readonly [EconomyTab, string][] = [
 ];
 export const POWER_LABEL: Record<PowerUse, string> = { mine: 'Maden', refinery: 'Rafineri', workshop: 'Atölye', launchpad: 'Rampa', lab: 'Araştırma' };
 const AUTO_LABEL: Record<ZoneAuto, string> = { manual: 'Elle', semi: 'Öneri', full: 'Otomatik' };
-const ORDER_LABEL = { build: 'İnşa', excavate: 'Kazı', demolish: 'Yıkım' } as const;
+export const ORDER_LABEL = { build: 'İnşa', excavate: 'Kazı', demolish: 'Yıkım', hull: 'Gövde' } as const;
 const TARGET_STEP = 100;
 const CATALOG: readonly [string, readonly BuildingType[]][] = [
   ['Yaşam', ['farm', 'pump', 'housing', 'storage', 'admin']],
@@ -131,8 +134,11 @@ export class EconomyPanel {
   private sector: number | null = null;
   private layer: 'surface' | 'underground' = 'surface';
   private pick: BuildingType | 'excavate' | null = null;
-  /** F5.1-02: ghost position (capacity slot) of the chosen surface building; null = nearest free. */
+  /** KOMPLEKS-1: macro slot (0-2) chosen for the surface building; null = the first that fits. */
   private slot: number | null = null;
+  /** KOMPLEKS-1: module size of the chosen building. */
+  private tier: ModuleTier = 's';
+  private ghostMemo: { key: string; g: Ghost | null } | null = null;
   private showLocked = false;
   private material: Material | null = null;
   private lastHour = -1;
@@ -157,35 +163,39 @@ export class EconomyPanel {
     return !this.el.classList.contains('hidden');
   }
 
-  /** F6.3-04: complex chosen for placement on the map (ghost of every member over its footprint). */
+  /** F6.3-04: ready plan chosen for placement on the map (its ghost stands over the real footprint). */
   private complexPick: ComplexTemplate | null = null;
-  /** F5.1-02: the ghost building to draw (build tab, surface building chosen), or null. */
-  ghost(): { bodyId: Id; sector: number; slot: number; type: BuildingType; ok: boolean; members?: readonly BuildingType[]; reason?: string | null } | null {
-    if (this.open && this.tab === 'build' && this.layer === 'surface' && this.complexPick && this.bodyId !== null && this.sector !== null) {
-      const me = this.host.state.states.find((x) => x.id === this.host.player);
-      if (!me) return null;
-      const cp = complexPreview(this.host.state, me.id, this.bodyId, this.sector, this.complexPick, this.slot);
-      const members = COMPLEX_TEMPLATES[this.complexPick].members;
-      const slot = cp.foot?.[0] ?? this.slot;
-      return slot === null || slot === undefined ? null : { bodyId: this.bodyId, sector: this.sector, slot, type: members[0]!, ok: cp.ok, members, reason: cp.reason };
-    }
-    if (!this.open || this.tab !== 'build' || this.layer !== 'surface' || !this.pick || this.pick === 'excavate' || !hasSite(this.pick) || this.bodyId === null || this.sector === null) return null;
-    const s = this.host.state;
-    const me = s.states.find((x) => x.id === this.host.player);
-    if (!me) return null;
-    const p = buildPreview(s, me.id, this.bodyId, this.sector, this.pick, 'surface', this.slot);
-    const slot = this.slot ?? p.slot;
-    return slot === undefined ? null : { bodyId: this.bodyId, sector: this.sector, slot, type: this.pick, ok: p.ok };
+  /** The plan of what is being placed (build tab, surface layer), or null. */
+  private placed(): ComplexPlan | null {
+    const me = this.me();
+    if (!me || !this.open || this.tab !== 'build' || this.layer !== 'surface' || this.bodyId === null || this.sector === null) return null;
+    if (this.complexPick) return planTemplate(this.host.state, me.id, this.bodyId, this.sector, this.complexPick, this.slot);
+    if (!this.pick || this.pick === 'excavate' || this.pick === 'pylon') return null;
+    return buildPreview(this.host.state, me.id, this.bodyId, this.sector, this.pick, 'surface', this.slot, { tier: this.tierOf(this.pick) }).plan ?? null;
+  }
+  private tierOf(t: BuildingType): ModuleTier {
+    return MODULE_UNITS[t].l === undefined ? 's' : this.tier;
+  }
+  /** F5.1-02: the ghost to draw (recomputed at most every ten game minutes), or null. */
+  ghost(): Ghost | null {
+    if (!this.open || this.tab !== 'build' || this.layer !== 'surface' || (!this.complexPick && !this.pick)) return null;
+    const key = `${this.bodyId}|${this.sector}|${this.slot}|${this.tier}|${this.complexPick ?? this.pick}|${Math.floor(this.host.state.tick / 10)}`;
+    if (this.ghostMemo?.key === key) return this.ghostMemo.g;
+    const p = this.placed();
+    const c = p?.complex == null ? undefined : this.host.state.bodies.find((b) => b.id === p.bodyId)?.sectors[p.sector]?.macro?.find((x) => x.id === p.complex);
+    // A module that joins a standing complex changes no footprint: only the slots are marked.
+    const g: Ghost | null = p && { bodyId: p.bodyId, sector: p.sector, foot: p.op === 'module' ? null : (p.foot ?? (this.slot === null ? null : [this.slot, 1])), family: p.family, modules: [...(c?.modules.map((m) => m.type) ?? []), ...p.modules.map((m) => m.type)], ok: p.ok, reason: p.reason };
+    this.ghostMemo = { key, g };
+    return g;
   }
 
-  /** F5.1-02: a tap on the planet while placing: an own sector of the same body moves the ghost there. */
+  /** F5.1-02: a tap on the planet while placing: an own sector of the same body moves the place there. */
   placeAt(bodyId: Id, sector: number, frac: number): boolean {
     if (!this.ghost() || bodyId !== this.bodyId) return false;
-    const body = this.host.state.bodies.find((b) => b.id === bodyId)!;
-    const sec = body.sectors[sector]!;
+    const sec = this.host.state.bodies.find((b) => b.id === bodyId)!.sectors[sector]!;
     if (sec.owner !== this.host.player) return false;
     this.sector = sector;
-    this.slot = Math.max(0, Math.min(slotCount(body, sec) - 1, Math.floor(frac * slotCount(body, sec))));
+    this.slot = Math.max(0, Math.min(MACRO_SLOTS - 1, Math.floor(frac * MACRO_SLOTS)));
     this.render();
     return true;
   }
@@ -303,7 +313,7 @@ export class EconomyPanel {
     pane.dataset.role = `ep-${this.tab}`;
     if (this.tab === 'res') this.resources(pane, me, col, f, plan);
     else if (this.tab === 'build') this.build(pane, me, col, f);
-    else if (this.tab === 'queue') this.queue(pane, col, f);
+    else if (this.tab === 'queue') this.queue(pane, me, col, f);
     else if (this.tab === 'grid') this.grid(pane, col, plan);
     else this.zones(pane, me, col, f);
     // F6.3-04: stable anchors: every pane section with a unique role is matched by key, so a line that
@@ -422,7 +432,7 @@ export class EconomyPanel {
     const crew = f.buildCrew;
     this.add('p', `İnşaat ekibi ${crew} kişi · aktif sipariş ${Math.min(f.orderCap, col.orders.filter((o) => !o.paused).length)}/${f.orderCap} (kuyruk ${col.orders.length}) · ${this.layer === 'underground' ? `yeraltı yuvası ${sec.excavatedSlots}/${maxUndergroundSlots(sec.undergroundDepthM)}` : `stil: ${familyOf(s.species[me.speciesIndex]?.style ?? 'lattice').name}${s.species[me.speciesIndex]?.style === 'fiber' ? ' (eski lif stili)' : ''}`}`, 'hint', pane).dataset.role = 'ep-crew';
     const bs = sectorBuildStatus(s, me, col, sec.index);
-    const st = this.add('p', `s${sec.index}: habitat ${bs.habitat ? 'uygun' : 'uygunsuz (yalnız uygun yapılar)'} · alan ${bs.slots[0]}/${bs.slots[1]} · enerji: ${POWER_STATUS[bs.power]}`, undefined, pane);
+    const st = this.add('p', `s${sec.index}: habitat ${bs.habitat ? 'uygun' : 'uygunsuz (yalnız uygun yapılar)'} · modül yeri ${bs.slots[0]}/${bs.slots[1]} · enerji: ${POWER_STATUS[bs.power]}`, undefined, pane);
     st.dataset.role = 'ep-sector-status';
     if (!bs.habitat || bs.slots[0] >= bs.slots[1] || bs.power === 'none') st.classList.add('warn');
     // F6.3-01: grid access of the sector and the automatic link preference (saved with the state).
@@ -447,7 +457,7 @@ export class EconomyPanel {
       if (cat === 'Yaşam' && this.layer === 'underground') all.push('excavate');
       let shown = 0;
       for (const t of all) {
-        const p = t === 'excavate' ? excavatePreview(s, me.id, body.id, sec.index, maxUndergroundSlots(sec.undergroundDepthM)) : buildPreview(s, me.id, body.id, sec.index, t, this.layer, t === this.pick && this.layer === 'surface' ? this.slot : null);
+        const p = t === 'excavate' ? excavatePreview(s, me.id, body.id, sec.index, maxUndergroundSlots(sec.undergroundDepthM)) : buildPreview(s, me.id, body.id, sec.index, t, this.layer, t === this.pick && this.layer === 'surface' ? this.slot : null, this.layer === 'surface' ? { tier: this.tierOf(t), f } : { f });
         if (t === this.pick) chosen = p;
         if (!p.ok && !this.showLocked && t !== this.pick) {
           hidden++;
@@ -477,36 +487,27 @@ export class EconomyPanel {
       }
       if (!shown) list.remove();
     }
-    // F6.2-02/05: complex templates: one order over several adjacent slots of this sector.
+    // F6.2-02/05: ready plans: one order group founds a complex with its modules on a macro slot.
     if (this.layer === 'surface') {
       const cx = this.add('div', '', 'ep-catalog ep-complexes', pane);
       cx.dataset.role = 'ep-complexes';
-      this.add('span', 'Kompleksler', 'ep-cat', cx);
+      this.add('span', 'Hazır kompleksler', 'ep-cat', cx);
       for (const id of COMPLEX_TEMPLATE_IDS) {
         // F6.3-CLOSE-03: seabed templates are offered only on a liquid sector (and land ones stay listed).
         if (templateMedium(id) === 'liquid' && !isOcean(body, sec)) continue;
         const tp = COMPLEX_TEMPLATES[id];
-        const cp = complexPreview(s, me.id, body.id, sec.index, id, null);
+        const cp = planTemplate(s, me.id, body.id, sec.index, id, null);
         const card = this.add('div', '', `ep-card ep-complex${cp.ok ? '' : ' blocked'}`, cx);
         card.dataset.template = id;
         card.dataset.key = `cx:${id}`;
-        const pics = this.add('span', '', 'ep-card-pics', card);
-        for (const m of tp.members) {
-          const url = buildingIcon(style, m, BUILDING_STYLE[m].color, 0, art);
-          if (!url) continue;
-          const img = document.createElement('img');
-          img.src = url;
-          img.alt = '';
-          img.className = 'ep-card-img';
-          pics.appendChild(img);
-        }
-        this.add('strong', `${tp.label} (${tp.members.length} yer)`, undefined, card);
-        this.add('small', `${tp.members.map((m) => BUILDING_STYLE[m].label).join(' + ')} · ${matText(cp.cost)} · iş ${kfmt(cp.work)} kişi-sa${cp.hours !== null ? ` (~${cp.hours} sa)` : ''}${cp.foot ? ` · yer ${cp.foot[0]}–${cp.foot[0] + cp.foot[1] - 1}` : ''}${cp.depot ? ` · depo s${cp.depot.sector} (~${cp.depot.travelH} sa)` : ''}`, 'ep-card-sub', card);
+        const mods = tp.picks.flatMap((q) => Array.from({ length: q.n }, () => ({ type: q.type as BuildingType })));
+        this.add('strong', `${tp.label} (${mods.length} modül)`, undefined, card);
+        this.add('small', `${tp.picks.map((q) => `${q.n} ${BUILDING_STYLE[q.type].label}`).join(' + ')} · ${matText(cp.cost)} · iş ${kfmt(cp.work)} kişi-sa${cp.hours !== null ? ` (~${cp.hours} sa)` : ''}${cp.foot ? ` · yuva ${cp.foot[0] + 1}` : ''}${cp.depot ? ` · depo s${cp.depot.sector} (~${cp.depot.travelH} sa)` : ''}`, 'ep-card-sub', card);
         if (cp.gridPlan) this.add('small', `+ şebeke hattı ${cp.gridPlan.pylons.length} düğüm · ${matText(cp.gridPlan.cost)}`, 'ep-card-sub', card).dataset.role = 'ep-complex-grid';
         else if (cp.grid && cp.grid.kind !== 'connected') this.add('small', `Şebeke: ${cp.grid.text}`, 'ep-card-why', card).dataset.role = 'ep-complex-grid';
         if (!cp.ok) this.add('small', cp.reason ?? '', 'ep-card-why', card).dataset.role = 'ep-complex-why';
         const placing = this.complexPick === id;
-        // F6.3-04: place on the map first (green/red ghost of every member from the same preview), then order there.
+        // F6.3-04: place on the map first (green/red ghost over the real footprint from the same plan), then order there.
         const pl = this.button(placing ? 'Yerleştirmeyi bitir' : 'Haritada yerleştir', placing ? 'Kompleks yerleştirmeyi kapat' : `${tp.label}: haritada ayak izini göster; sektöre dokunarak taşıyın`, () => {
           this.complexPick = placing ? null : id;
           this.pick = null;
@@ -523,9 +524,9 @@ export class EconomyPanel {
           if (!placing) this.host.focusSurface?.(body.id, sec.index);
         }, card, placing);
         pl.dataset.role = 'ep-complex-place';
-        const cpAt = placing ? complexPreview(s, me.id, body.id, sec.index, id, this.slot) : cp;
-        if (placing) card.appendChild(cardPreview(s, me.id, tp.members, { sealed: isOcean(body, sec), ghost: cpAt.ok }));
-        if (placing) this.add('small', cpAt.ok ? `Konum: yer ${cpAt.foot![0]}–${cpAt.foot![0] + cpAt.foot![1] - 1} uygun` : `Konum uygun değil: ${cpAt.reason ?? ''}`, cpAt.ok ? 'ep-card-sub' : 'ep-card-why', card).dataset.role = 'ep-complex-at';
+        const cpAt = placing ? planTemplate(s, me.id, body.id, sec.index, id, this.slot) : cp;
+        card.insertBefore(cardPreview(s, me.id, { family: tp.family, width: 1, modules: mods }, { sealed: isOcean(body, sec), ...(placing ? { ghost: cpAt.ok } : {}) }), card.firstChild);
+        if (placing) this.add('small', cpAt.ok ? `Konum: yuva ${cpAt.foot![0] + 1} uygun` : `Konum uygun değil: ${cpAt.reason ?? ''}`, cpAt.ok ? 'ep-card-sub' : 'ep-card-why', card).dataset.role = 'ep-complex-at';
         const go = this.button('Kompleksi sipariş ver', `${tp.label} siparişi ver`, () => {
           this.send({ type: 'buildComplex', bodyId: body.id, sector: sec.index, template: id, ...(placing && cpAt.foot ? { slot: cpAt.foot[0] } : {}) });
           this.complexPick = null;
@@ -545,38 +546,31 @@ export class EconomyPanel {
       box.dataset.role = 'ep-preview';
       const label = t === 'excavate' ? 'Kazı' : BUILDING_STYLE[t].label;
       this.add('p', `${label} · s${sec.index} ${this.layer === 'surface' ? 'yüzey' : 'yeraltı'} · etki: ${chosen.effect}`, undefined, box);
-      this.add('p', `Maliyet: ${matText(chosen.cost)} · iş ${kfmt(chosen.work)} kişi-sa · süre ${chosen.hours === null ? 'ekip yok' : `~${chosen.hours} sa`}${chosen.powerKw ? ` · güç ${chosen.powerKw} kW` : ''} · alan ${chosen.slots[0]}/${chosen.slots[1]}${chosen.depot ? ` · depo s${chosen.depot.sector}, ${chosen.depot.dist} sektör (yol ~${chosen.depot.travelH} sa)` : ''}`, undefined, box);
+      this.add('p', `Maliyet: ${matText(chosen.cost)} · iş ${kfmt(chosen.work)} kişi-sa · süre ${chosen.hours === null ? 'ekip yok' : `~${chosen.hours} sa`}${chosen.powerKw ? ` · güç ${chosen.powerKw} kW` : ''} · ${this.layer === 'surface' ? 'modül yeri' : 'alan'} ${chosen.slots[0]}/${chosen.slots[1]}${chosen.depot ? ` · depo s${chosen.depot.sector}, ${chosen.depot.dist} sektör (yol ~${chosen.depot.travelH} sa)` : ''}`, undefined, box);
       if (chosen.grid) {
         const gp = chosen.gridPlan;
         const line = this.add('p', gp ? `Şebeke hattı birlikte sipariş edilir: ${gp.pylons.length} düğüm (sektör ${gp.pylons.map((x) => x.sector).join(', ')}) · ${matText(gp.cost)} · iş ${kfmt(gp.work)} kişi-sa` : `Şebeke: ${chosen.grid.text}`, chosen.grid.kind === 'connected' || gp ? 'hint' : 'warn', box);
         line.dataset.role = 'ep-grid-plan';
       }
-      // F5.1-02: placement: the ghost on the planet shows the slot; move it with the arrows, the slider or a tap on the sector.
-      const placing = t !== 'excavate' && this.layer === 'surface' && hasSite(t);
+      // KOMPLEKS-1: a surface building is a module: its size, and where it goes (a free place, a larger complex or a new one).
+      const placing = t !== 'excavate' && t !== 'pylon' && this.layer === 'surface';
       if (placing) {
-        const slots = slotCount(body, sec);
-        const cur = this.slot ?? chosen.slot ?? null;
+        if (MODULE_UNITS[t].l !== undefined) {
+          const tr = this.add('div', '', 'lp-row', box);
+          tr.dataset.role = 'ep-tier';
+          for (const q of ['s', 'l'] as const) this.button(`${q === 's' ? 'Normal' : 'Geniş'} modül (${MODULE_UNITS[t][q]} yapı)`, `${label} modülünün boyu; maliyet ve iş aynı oranda`, () => ((this.tier = q), this.render()), tr, this.tier === q).dataset.tier = q;
+        }
         const prow = this.add('div', '', 'lp-row ep-place', box);
         prow.dataset.role = 'ep-place';
-        this.add('span', `Yer ${cur === null ? '—' : cur + 1}/${slots}${chosen.complex ? ` · ${chosen.complex}` : ''}`, undefined, prow).dataset.role = 'ep-slot';
-        const move = (d: number) => ((this.slot = Math.max(0, Math.min(slots - 1, (cur ?? 0) + d))), this.render());
-        this.button('◀', 'Hayalet yapıyı bir yer geri al', () => move(-1), prow).dataset.role = 'ep-slot-prev';
-        const range = this.add('input', '', 'ep-slot-range', prow);
-        range.type = 'range';
-        range.min = '0';
-        range.max = String(slots - 1);
-        range.value = String(cur ?? 0);
-        range.setAttribute('aria-label', 'Yapının sektördeki yeri');
-        range.dataset.role = 'ep-slot-range';
-        range.onchange = () => ((this.slot = Number(range.value)), this.render());
-        this.button('▶', 'Hayalet yapıyı bir yer ileri al', () => move(1), prow).dataset.role = 'ep-slot-next';
-        if (this.slot !== null) this.button('Otomatik', 'En yakın düz boş yere bırak', () => ((this.slot = null), this.render()), prow);
-        this.add('p', 'İpucu: gezegende bu sektöre dokunarak yeri seçebilirsiniz.', 'hint', box);
+        this.add('span', `Yer: ${chosen.complex ? `${chosen.complex} · yuva ${chosen.slot! + 1}` : '—'}`, undefined, prow).dataset.role = 'ep-slot';
+        for (let k = 0; k < MACRO_SLOTS; k++) this.button(String(k + 1), `Yuva ${k + 1}`, () => ((this.slot = k), this.render()), prow, this.slot === k).dataset.slot = String(k);
+        this.button('Otomatik', 'Önce boş modül yeri, sonra büyütme, sonra yeni kompleks', () => ((this.slot = null), this.render()), prow, this.slot === null).dataset.role = 'ep-slot-auto';
+        this.add('p', 'İpucu: gezegende bir karoya dokunarak yeri seçebilirsiniz; ayrıntılı kuruluş sağdaki karo panelinde.', 'hint', box);
       }
       if (!chosen.ok) this.add('p', `Yapılamaz: ${chosen.reason}`, 'warn', box).dataset.role = 'ep-preview-reason';
-      const go = this.button(placing ? 'Yeri onayla ve sipariş ver' : 'Siparişi ver', `${label} siparişi ver`, () => {
+      const go = this.button('Siparişi ver', `${label} siparişi ver`, () => {
         if (t === 'excavate') this.send({ type: 'excavate', bodyId: body.id, sector: sec.index });
-        else this.send({ type: 'build', bodyId: body.id, sector: sec.index, building: t, layer: this.layer, ...(placing && chosen!.slot !== undefined ? { slot: chosen!.slot } : {}) });
+        else this.send({ type: 'build', bodyId: body.id, sector: sec.index, building: t, layer: this.layer, ...(placing && this.slot !== null ? { slot: this.slot } : {}), ...(placing && this.tierOf(t) === 'l' ? { tier: 'l' as const } : {}) });
         this.slot = null;
       }, box);
       go.disabled = !chosen.ok;
@@ -585,7 +579,10 @@ export class EconomyPanel {
   }
 
   // ------------------------------------------------------------ queue
-  private queue(pane: HTMLElement, col: Colony, f: ColonyFlows): void {
+  private queue(pane: HTMLElement, me: PoliticalState, col: Colony, f: ColonyFlows): void {
+    const body = this.host.state.bodies.find((b) => b.id === col.bodyId)!;
+    this.complexes(pane, me, col, body);
+    this.add('h4', 'İnşaat kuyruğu', undefined, pane);
     if (!col.orders.length) {
       this.add('p', 'Kuyruk boş. İnşa sekmesinden sipariş verin veya bir bölgeyi otomatiğe alın.', 'hint', pane);
       return;
@@ -598,17 +595,30 @@ export class EconomyPanel {
     col.orders.forEach((o, i) => {
       const row = this.add('div', '', 'lp-job ep-order', pane);
       row.dataset.order = String(o.id);
-      const pct = Math.floor((o.done * 100) / Math.max(1, o.work));
-      const isActive = active.includes(o);
-      const what = o.building ? BUILDING_STYLE[o.building].label : 'yuva';
-      const walk = o.arrive !== undefined ? Math.max(1, Math.ceil((o.arrive - this.host.state.tick) / 60)) : 0;
-      const eta = walk && !o.paused ? `ekip yolda (~${walk} sa), sonra ~${per > 0 ? Math.ceil((o.work - o.done) / per) : '?'} sa` : isActive && per > 0 ? `${o.crew} kişi${o.depot !== undefined ? ` (depo s${o.depot})` : ''} · ~${Math.ceil((o.work - o.done) / per)} sa` : o.paused ? 'duraklatıldı' : o.wait === 'depot' ? `depo s${o.depot} ekipleri dolu` : 'sırada';
-      this.add('span', `${ORDER_LABEL[o.kind]} ${what} · s${o.sector}${o.layer === 'underground' ? ' (yeraltı)' : ''} · %${pct} · ${eta}${total(o.held) ? ` · ayrılmış ${matText(o.held)}` : ''}`, undefined, row);
+      const cx = body.sectors[o.sector]?.macro?.find((c) => c.id === o.complex);
+      const units = (o.units ?? 1) > 1 ? ` ×${o.units}` : '';
+      const what = o.building ? `${BUILDING_STYLE[o.building].label}${units}` : o.kind === 'excavate' ? 'yuva' : cx ? complexLabel(cx) : 'kompleks';
+      this.add('span', `${o.kind === 'hull' && cx?.width ? 'Büyütme' : ORDER_LABEL[o.kind]} ${what} · s${o.sector}${o.layer === 'underground' ? ' (yeraltı)' : ''}${o.building && cx ? ` · ${complexLabel(cx)}` : ''} · ${orderEta(o, this.host.state.tick, f.efficiency)}${o.depot !== undefined && o.crew ? ` (depo s${o.depot})` : ''}${total(o.held) ? ` · ayrılmış ${matText(o.held)}` : ''}`, undefined, row);
       const op = (x: 'pause' | 'resume' | 'cancel' | 'top') => this.send({ type: 'order', bodyId: col.bodyId, orderId: o.id, op: x });
       if (i > 0) this.button('⤒', `Sipariş ${o.id} başa al`, () => op('top'), row);
       this.button(o.paused ? '▶' : '⏸', o.paused ? `Sipariş ${o.id} sürdür` : `Sipariş ${o.id} duraklat`, () => op(o.paused ? 'resume' : 'pause'), row);
       this.button('✕', `Sipariş ${o.id} iptal (ayrılan malzeme geri döner)`, () => op('cancel'), row);
     });
+  }
+
+  /** KOMPLEKS-1: every complex of the colony in one list; a row opens it in the tile panel. */
+  private complexes(pane: HTMLElement, me: PoliticalState, col: Colony, body: Body): void {
+    const rows = body.sectors.filter((q) => q.owner === me.id).flatMap((q) => (q.macro ?? []).map((c) => ({ q, c })));
+    const used = rows.reduce((a, r) => a + r.c.modules.length, 0);
+    this.add('h4', `Kompleksler (${rows.length}) · modül ${used}/${rows.reduce((a, r) => a + capacityOf(r.c), 0)}`, undefined, pane);
+    const box = this.add('div', '', 'ep-cxlist', pane);
+    box.dataset.role = 'ep-cxlist';
+    for (const { q, c } of rows) {
+      const pend = pendingModules(col, c.id, true);
+      const b = this.button(`s${q.index} · ${complexLabel(c)} · ${c.width === 0 ? 'kuruluyor' : `${c.modules.length}${pend ? `+${pend}` : ''}/${capacityOf(c)}`}${c.want && c.width ? ' · büyüyor' : ''}${c.legacy ? ' · eski düzen' : ''}`, `${complexLabel(c)}: karo panelinde aç`, () => this.host.openComplex(body.id, q.index, c.id), box);
+      b.dataset.complex = String(c.id);
+    }
+    if (!rows.length) this.add('p', 'Henüz kompleks yok: gezegende bir karonuza dokunup boş yuvada İnşa seçin.', 'hint', pane);
   }
 
   // ------------------------------------------------------------ grid

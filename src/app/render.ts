@@ -5,13 +5,14 @@
 import { knowsFn as simKnowsFn, mapsFn } from '../sim/knowledge';
 import { bodyPositions } from '../sim/orbit';
 import { skyFn } from '../sim/sky';
-import { slotCount } from '../sim/sites';
+import { complexAtSlot, footOf, MACRO_SLOTS, macroSlots } from '../sim/macro';
 import { frameSightFn } from '../sim/sight';
-import { BUILDING_TYPES, type ArchStyle, type Body, type BuildingSite, type BuildingType, type Colony, type GameState, type Id, type SiteArt, type Unit, type WorkOrder } from '../sim/types';
+import { BUILDING_TYPES, type ArchStyle, type Body, type BuildingType, type Colony, type ComplexFamily, type GameState, type Id, type MacroComplex, type Unit, type WorkOrder } from '../sim/types';
 import { drawProgress, orderProgress, unitProgress, type ProgressMemo } from './progress';
 import { bodyActivity, type ActivityItem } from './activity';
-import { drawArchBuildingCached, drawArchBuilding, drawOutage, drawWorkOrder, formSize, type ArtOpts } from './architectureArt';
-import { drawComplexLink, type ArtBase } from './baseArt';
+import { drawArchBuildingCached, drawOutage, drawWorkOrder, formSize, type ArtOpts } from './architectureArt';
+import type { ArtBase } from './baseArt';
+import { bayX, COMPLEX_FILL, COMPLEX_TOP, drawBayWork, drawComplexCached, drawHullWork, drawRazing, type ComplexArt } from './complexArt';
 import { gridTopology } from '../sim/economy';
 import { GRID_STYLE, ZONE_STYLE, type OverlayData } from './overlays';
 import type { Camera } from './camera';
@@ -62,6 +63,18 @@ export interface Flash {
   kind: string;
 }
 
+/** A complex being placed: footprint in macro slots, its modules and the verdict of the shared plan. */
+export interface Ghost {
+  bodyId: Id;
+  sector: number;
+  /** First slot and width; null: nothing fits, only the slot marks are drawn. */
+  foot: [number, number] | null;
+  family: ComplexFamily;
+  modules: readonly BuildingType[];
+  ok: boolean;
+  reason?: string | null;
+}
+
 export interface RenderOptions {
   alpha: number;
   /** F6.3-04: tile activity labels ("Faaliyet" layer). */
@@ -92,8 +105,8 @@ export interface RenderOptions {
   weatherDetail?: 'high' | 'low';
   /** F4.1-04 map overlays (zones, grid, survey) of one body, derived by the game. */
   overlay?: OverlayData | null;
-  /** F5.1-02: ghost of a building being placed (green: valid, red: refused). */
-  ghost?: { bodyId: Id; sector: number; slot: number; type: BuildingType; ok: boolean; members?: readonly BuildingType[]; reason?: string | null } | null;
+  /** KOMPLEKS-1: ghost of a complex being placed over its real footprint (green: valid, red: refused). */
+  ghost?: Ghost | null;
   /** HUD.1-04: screen rectangles covered by HUD elements (CSS px); world labels are not drawn under them. */
   hudRects?: readonly HudRect[];
 }
@@ -159,10 +172,8 @@ export interface RenderStats {
   /** F4.0-08 close-zoom architecture: forms drawn, work-order scaffolds, damaged forms. */
   archForms?: number;
   scaffolds?: number;
-  /** F5.1-02: placed-building groups drawn at their own slots. */
-  sites?: number;
-  /** F6.3-06: complex connector modules drawn (close zoom). */
-  complexLinks?: number;
+  /** KOMPLEKS-1: macro complexes drawn as one building each (close zoom). */
+  complexes?: number;
   /** F5.1-02: 1 when a placement ghost was drawn. */
   ghost?: number;
   damaged?: number;
@@ -1137,38 +1148,96 @@ export interface BuildingMark {
   a: number;
   lod: 'far' | 'medium' | 'close';
   size: number;
-  /** F5.1-02: placed-building group (slot bucket) — its site id when it is one building, the ground point and the terrain tilt. */
-  site?: Id;
-  /** Stable variant seed of the group (its first site id; never the rotating screen angle). */
-  seed?: number;
-  gx?: number;
-  gy?: number;
-  tilt?: number;
-  /** F6.3-06: complex of a single-site group (joined to its neighbour) and the stored art profile. */
+  /** KOMPLEKS-1: the complex this mark stands for (medium zoom: its glyph). */
   complex?: Id;
-  art?: SiteArt;
 }
 
-/** F5.1-02: ground and tilt of a body angle for buildings (the seabed in liquid sectors, never the liquid top). */
+/** F5.1-02: ground of a body angle for buildings (the seabed in liquid sectors, never the liquid top). */
 export interface SiteGround {
   at: (bodyAngle: number) => number;
-  tilt: (bodyAngle: number) => number;
 }
 export function siteGround(b: Body, rPx: number): SiteGround {
-  if (b.surfaceKind !== 'rocky' || rPx < PROFILE_MIN_PX) return { at: () => 1, tilt: () => 0 };
+  if (b.surfaceKind !== 'rocky' || rPx < PROFILE_MIN_PX) return { at: () => 1 };
   const sc = reliefScale(rPx);
   const n = b.sectors.length;
-  return {
-    at: (ang) => surfaceFactor(b, ang, isOcean(b, b.sectors[Math.min(n - 1, Math.floor(ang * n))]!) ? 'solid' : 'top', sc),
-    // Visual tilt follows the drawn (exaggerated) relief.
-    tilt: (ang) => {
-      const d = 0.25 / (n * 8);
-      const k = isOcean(b, b.sectors[Math.min(n - 1, Math.floor(ang * n))]!) ? 'solid' : 'top';
-      const h0 = surfaceFactor(b, ang - d, k, sc);
-      const h1 = surfaceFactor(b, ang + d, k, sc);
-      return Math.max(-0.6, Math.min(0.6, Math.atan((h1 - h0) / (2 * d * TAU))));
-    },
-  };
+  return { at: (ang) => surfaceFactor(b, ang, isOcean(b, b.sectors[Math.min(n - 1, Math.floor(ang * n))]!) ? 'solid' : 'top', sc) };
+}
+
+/** KOMPLEKS-1: one complex on the ground: its footprint, the local frame of its building and the ground line under it. */
+export interface ComplexMark {
+  sector: number;
+  id: Id;
+  slot: number;
+  width: number;
+  /** One slot (px) and half of the drawn width. */
+  u: number;
+  hw: number;
+  /** Origin (relative to the body centre) and rotation of the local frame (+x along the surface, -y up). */
+  x: number;
+  y: number;
+  rot: number;
+  /** Ground line in the local frame (left to right). */
+  ground: [number, number][];
+}
+/** Most a building turns with the slope (rad); the rest is taken by its plinth. */
+export const FOUNDATION_LEAN_MAX = 0.08;
+/** The local frame of a footprint: seated on its highest ground point, so nothing floats and nothing is buried. */
+export function placeFoot(b: Body, r0: number, rotation: number, sector: number, slot: number, width: number, sg: SiteGround): Omit<ComplexMark, 'id'> {
+  const n = b.sectors.length;
+  const u = (TAU * r0) / n / MACRO_SLOTS;
+  const half = (width * COMPLEX_FILL) / 2 / MACRO_SLOTS / n;
+  const mid = (sector + (slot + width / 2) / MACRO_SLOTS) / n;
+  const rr = r0 * sg.at(mid);
+  const samples = u >= 30 ? 4 * width + 5 : 3;
+  const raw: [number, number][] = [];
+  for (let k = 0; k < samples; k++) {
+    const d = half * 1.04 * ((2 * k) / (samples - 1) - 1);
+    const rho = r0 * sg.at(mid + d);
+    raw.push([rho * Math.sin(d * TAU), rr - rho * Math.cos(d * TAU)]);
+  }
+  const first = raw[0]!;
+  const last = raw[raw.length - 1]!;
+  const lean = Math.max(-FOUNDATION_LEAN_MAX, Math.min(FOUNDATION_LEAN_MAX, Math.atan2(last[1] - first[1], last[0] - first[0])));
+  const c = Math.cos(lean);
+  const s = Math.sin(lean);
+  const pts = raw.map(([px, py]): [number, number] => [px * c + py * s, -px * s + py * c]);
+  // Lift onto the highest point (bounded: a cliff edge is cut in rather than stood on stilts).
+  const lift = Math.max(-u * 0.25, Math.min(...pts.map((q) => q[1])));
+  const a = (mid + rotation) * TAU;
+  const rot = a + Math.PI / 2 + lean;
+  return { sector, slot, width, u, hw: (u * width * COMPLEX_FILL) / 2, x: Math.cos(a) * rr - Math.sin(rot) * lift, y: Math.sin(a) * rr + Math.cos(rot) * lift, rot, ground: pts.map(([px, py]) => [px, py - lift]) };
+}
+/** Complexes of the visible sectors at close zoom; drawing and picking share it. A hull under construction covers its reserved slots. */
+export function layoutComplexes(b: Body, r0: number, rotation: number, visible: (i: number) => boolean, sg: SiteGround): ComplexMark[] {
+  const out: ComplexMark[] = [];
+  if (!closeUp(b, r0)) return out;
+  for (const sec of b.sectors) {
+    if (!sec.macro?.length || !visible(sec.index)) continue;
+    for (const c of sec.macro) {
+      const [slot, width] = c.width > 0 ? [c.slot, c.width] : footOf(c);
+      if (width > 0) out.push({ id: c.id, ...placeFoot(b, r0, rotation, sec.index, slot, width, sg) });
+    }
+  }
+  return out;
+}
+/** Whether a screen offset from the body centre falls on a complex (its building or its plinth). */
+export function onComplex(m: ComplexMark, dx: number, dy: number): boolean {
+  const px = dx - m.x;
+  const py = dy - m.y;
+  const lx = px * Math.cos(m.rot) + py * Math.sin(m.rot);
+  const ly = -px * Math.sin(m.rot) + py * Math.cos(m.rot);
+  const pad = Math.max(0, 14 - m.u * 0.38);
+  return Math.abs(lx) <= m.hw + pad && ly <= 10 && ly >= -Math.max(20, m.u * COMPLEX_TOP);
+}
+const closeUp = (b: Body, r0: number) => r0 > 300 && (TAU * r0) / b.sectors.length >= ARCH_MIN_ARC_PX;
+/** Pylons are external infrastructure: they stand in the gaps between the slots. */
+const PYLON_AT = [0.335, 0.667, 0.985] as const;
+
+/** The function a complex is known by: most units, in catalogue order on a tie. */
+export function mainType(c: Pick<MacroComplex, 'modules' | 'family'>): BuildingType | null {
+  const n = new Map<BuildingType, number>();
+  for (const m of c.modules) n.set(m.type, (n.get(m.type) ?? 0) + 1);
+  return [...n].sort((x, y) => y[1] - x[1] || BUILDING_TYPES.indexOf(x[0]) - BUILDING_TYPES.indexOf(y[0]))[0]?.[0] ?? null;
 }
 
 /**
@@ -1178,12 +1247,12 @@ export function siteGround(b: Body, rPx: number): SiteGround {
  * sector falls back to the aggregate); close = procedural forms standing on
  * the local ground. Every position follows the sector's real ground radius.
  */
-export function layoutBuildings(b: Body, r0: number, rotation: number, visible: (i: number) => boolean, ground: (i: number) => number, orders: ReadonlyMap<number, readonly WorkOrder[]> = new Map(), sg: SiteGround | null = null): BuildingMark[] {
+export function layoutBuildings(b: Body, r0: number, rotation: number, visible: (i: number) => boolean, ground: (i: number) => number, orders: ReadonlyMap<number, readonly WorkOrder[]> = new Map()): BuildingMark[] {
   const n = b.sectors.length;
   const arc = (TAU * r0) / n;
   const size = Math.max(4, Math.min(14, r0 / 30));
   const detailed = r0 > 110 && arc > size * 1.6;
-  const close = r0 > 300 && arc >= ARCH_MIN_ARC_PX;
+  const close = closeUp(b, r0);
   const out: BuildingMark[] = [];
   for (let i = 0; i < n; i++) {
     const sec = b.sectors[i]!;
@@ -1197,31 +1266,14 @@ export function layoutBuildings(b: Body, r0: number, rotation: number, visible: 
     const sa = Math.sin(a);
     // Tangent (along the surface) and outward normal.
     const at = (t: number, up: number) => ({ x: ca * (r + up) - sa * t, y: sa * (r + up) + ca * t });
-    if (close && sec.sites && sg) {
-      // F5.1-02: placed buildings stand at their own slots on their own ground (seabed in liquid sectors).
-      // Slots are bucketed so that every form is at least ~16 px wide; one building per bucket when there is room.
-      let slots = slotCount(b, sec);
-      for (const q of sec.sites) if (q.slot + 1 > slots) slots = q.slot + 1;
-      const buckets = Math.max(1, Math.min(slots, Math.floor(arc / 16)));
-      const sw = Math.min(SITE_MAX_PX, (arc * 0.92) / buckets);
-      // Appended in place (a crowded sector holds hundreds of sites: no per-site copying).
-      const groups = new Map<number, BuildingSite[]>();
-      for (const q of sec.sites) {
-        const k = Math.min(buckets - 1, Math.floor((q.slot * buckets) / slots));
-        const g = groups.get(k);
-        if (g) g.push(q);
-        else groups.set(k, [q]);
-      }
-      for (const [k, list] of groups) {
-        const counts = new Map<BuildingType, number>();
-        for (const q of list) counts.set(q.type, (counts.get(q.type) ?? 0) + 1);
-        const type = [...counts.entries()].sort((x, y) => y[1] - x[1] || BUILDING_TYPES.indexOf(x[0]) - BUILDING_TYPES.indexOf(y[0]))[0]![0];
-        const ang = (i + (k + 0.5) / buckets) / n;
-        const aa = (ang + rotation) * TAU;
-        const rr = r0 * sg.at(ang);
-        const up = formSize(type, sw).h * 0.5;
-        const first = list[0]!;
-        out.push({ sector: i, type, count: list.length, x: Math.cos(aa) * (rr + up), y: Math.sin(aa) * (rr + up), hit: Math.max(10, sw * 0.55), a: aa, lod: 'close', size: sw, ...(list.length === 1 ? { site: first.id } : {}), ...(list.length === 1 && first.complex !== undefined ? { complex: first.complex } : {}), ...(first.art ? { art: first.art } : {}), seed: first.id, gx: Math.cos(aa) * rr, gy: Math.sin(aa) * rr, tilt: sg.tilt(ang) });
+    const pylons = sec.buildings.pylon ?? 0;
+    if (close && (sec.macro || pylons)) {
+      // KOMPLEKS-1: complexes have their own layout (layoutComplexes); only the pylons stand here.
+      const sw = Math.min(42, (arc / MACRO_SLOTS) * 0.5);
+      for (let k = 0; k < Math.min(pylons, PYLON_AT.length); k++) {
+        const pa = ((i + PYLON_AT[k]!) / n + rotation) * TAU;
+        const up = formSize('pylon', sw).h * 0.5;
+        out.push({ sector: i, type: 'pylon', count: 1, x: Math.cos(pa) * (r + up), y: Math.sin(pa) * (r + up), hit: Math.max(8, sw * 0.4), a: pa, lod: 'close', size: sw });
       }
       continue;
     }
@@ -1234,6 +1286,18 @@ export function layoutBuildings(b: Body, r0: number, rotation: number, visible: 
         const [type, count] = entries[k]!;
         const p = at((k - (m - 1) / 2) * sw, formSize(type, sw).h * 0.5);
         out.push({ sector: i, type, count, x: p.x, y: p.y, hit: Math.max(10, sw * 0.55), a, lod: 'close', size: sw });
+      }
+      continue;
+    }
+    // KOMPLEKS-1: medium zoom shows one glyph per complex over its slots (its main function), never a pile of xN.
+    if (detailed && sec.macro?.length && arc / MACRO_SLOTS >= 7) {
+      for (const c of sec.macro) {
+        const [slot, width] = c.width > 0 ? [c.slot, c.width] : footOf(c);
+        const type = mainType(c);
+        if (!width || !type) continue;
+        const gs = Math.min(size, (arc / MACRO_SLOTS) * (0.55 + 0.15 * width));
+        const p = at(((slot + width / 2) / MACRO_SLOTS - 0.5) * arc, 2 + gs * 0.7);
+        out.push({ sector: i, type, count: 1, x: p.x, y: p.y, hit: Math.max(8, gs), a, lod: 'medium', size: gs, complex: c.id });
       }
       continue;
     }
@@ -1283,84 +1347,44 @@ function drawBuildings(
   ctx.lineWidth = 1;
   ctx.strokeStyle = 'rgba(0,0,0,0.65)';
   if (close) {
-    // F5.1-02: sectors with placed buildings: one form per slot group on its own ground, tilted with the terrain.
-    const siteMarks = sg ? layoutBuildings(b, r0, rotation, visible, ground, orders, sg).filter((m) => m.gx !== undefined) : [];
-    const bySector = new Set(siteMarks.map((m) => m.sector));
-    for (const mk of siteMarks) {
+    const marks = sg ? layoutComplexes(b, r0, rotation, visible, sg) : [];
+    for (const mk of marks) {
       const sec = b.sectors[mk.sector]!;
-      ctx.save();
-      ctx.translate(x + mk.gx!, y + mk.gy!);
-      // F6.3-04 (KI-0061): on a slope the building stands upright on a stepped plinth down to the real ground.
-      const lean = foundationLean(mk.tilt ?? 0);
-      ctx.rotate(mk.a + Math.PI / 2 + lean);
-      ctx.lineWidth = Math.max(0.8, mk.size / 28);
-      drawFoundation(ctx, formSize(mk.type!, mk.size).w, (mk.tilt ?? 0) - lean, isOcean(b, sec));
-      // KI-0062: a site with no stored profile (unowned legacy ruin) draws neutral, never a later owner's look.
-      const legacy = !mk.art && mk.site !== undefined;
-      const art = { base: mk.art?.base ?? (legacy ? 'carbon' : baseOf(sec.owner)), sealed: isOcean(b, sec) };
-      const style = mk.art?.style ?? (legacy ? 'lattice' : styleOf(sec.owner));
-      drawArchBuildingCached(ctx, style, mk.type!, mk.size, BUILDING_STYLE[mk.type!].color, sec.damage, (mk.site ?? mk.seed ?? mk.sector * 131) % 9973, art);
-      // One small count per group, only when it is readable and off the HUD (no repeated labels).
-      if (mk.count > 1 && mk.size >= 22 && !underHud(x + mk.x, y + mk.y, hudRects, mk.size * 2)) {
-        ctx.fillStyle = '#efe7d7';
-        ctx.font = `${Math.round(Math.max(8, mk.size * 0.26))}px system-ui`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'bottom';
-        ctx.fillText(`×${mk.count}`, 0, -formSize(mk.type!, mk.size).h * 1.5 - 2);
-      }
-      ctx.restore();
-      if (sec.damage > 0) stats.damaged = (stats.damaged ?? 0) + 1;
-      stats.archForms = (stats.archForms ?? 0) + 1;
-      stats.buildingGroups++;
-      stats.sites = (stats.sites ?? 0) + 1;
+      drawMacroComplex(ctx, x, y, mk, sec.macro!.find((q) => q.id === mk.id)!, sec.damage, isOcean(b, sec), styleOf(sec.owner), baseOf(sec.owner), orders.get(mk.sector) ?? [], b, r0, rotation, sg!, prog, stats);
     }
-    // F6.3-06: neighbouring members of one complex are joined by the shared entrance module.
-    for (let k = 1; k < siteMarks.length; k++) {
-      const p0 = siteMarks[k - 1]!;
-      const p1 = siteMarks[k]!;
-      if (p0.complex === undefined || p0.complex !== p1.complex || p0.sector !== p1.sector) continue;
-      const sec = b.sectors[p1.sector]!;
-      const gap = Math.hypot(p1.gx! - p0.gx!, p1.gy! - p0.gy!);
-      // No floating corridor: only between members on nearly level, adjacent ground.
-      if (gap > p1.size * 1.6 || Math.abs(Math.hypot(p1.gx!, p1.gy!) - Math.hypot(p0.gx!, p0.gy!)) > p1.size * 0.12 || Math.abs((p0.tilt ?? 0) - (p1.tilt ?? 0)) > 0.12) continue;
+    for (const mk of layoutBuildings(b, r0, rotation, visible, ground, orders)) {
+      if (mk.type !== 'pylon' || mk.lod !== 'close') continue;
+      const sec = b.sectors[mk.sector]!;
+      const up = formSize('pylon', mk.size).h * 0.5;
       ctx.save();
-      ctx.translate(x + (p0.gx! + p1.gx!) / 2, y + (p0.gy! + p1.gy!) / 2);
-      ctx.rotate((p0.a + p1.a) / 2 + Math.PI / 2 + (foundationLean(p0.tilt ?? 0) + foundationLean(p1.tilt ?? 0)) / 2);
-      ctx.lineWidth = Math.max(0.8, p1.size / 28);
-      const h = Math.min(formSize(p0.type!, p0.size).h, formSize(p1.type!, p1.size).h) * 0.72;
-      drawComplexLink(ctx, p1.art?.style ?? styleOf(sec.owner), p1.art?.base ?? baseOf(sec.owner), gap * 0.32, h, BUILDING_STYLE[p1.type!].color, isOcean(b, sec), p1.size >= 28);
+      ctx.translate(x + mk.x - Math.cos(mk.a) * up, y + mk.y - Math.sin(mk.a) * up);
+      ctx.rotate(mk.a + Math.PI / 2);
+      ctx.lineWidth = Math.max(0.8, mk.size / 28);
+      drawArchBuildingCached(ctx, styleOf(sec.owner), 'pylon', mk.size, BUILDING_STYLE.pylon.color, sec.damage, mk.sector, { base: baseOf(sec.owner), sealed: isOcean(b, sec) });
       ctx.restore();
-      stats.complexLinks = (stats.complexLinks ?? 0) + 1;
     }
     for (let i = 0; i < n; i++) {
       const sec = b.sectors[i]!;
       if (!visible(i)) continue;
-      if (bySector.has(i)) {
-        // Work in progress at its slot (scaffold), and the outage mark above the sector.
-        const work = orders.get(i) ?? [];
-        const slots = slotCount(b, sec);
-        for (const o of work.slice(0, 4)) {
-          const ang = (i + ((o.slot ?? slots - 1) + 0.5) / slots) / n;
+      if (sg && (sec.macro || sec.buildings.pylon)) {
+        // Work outside the complexes (pylons, digging) at the edge of the sector, and the outage mark above it.
+        const work = (orders.get(i) ?? []).filter((o) => o.complex === undefined);
+        for (const o of work.slice(0, 2)) {
+          const ang = (i + (o.building === 'pylon' ? PYLON_AT[Math.min(2, sec.buildings.pylon ?? 0)]! : 0.02)) / n;
           const aa = (ang + rotation) * TAU;
-          const rr = r0 * sg!.at(ang);
-          const sw = Math.min(SITE_MAX_PX, Math.max(10, arc / Math.max(1, Math.floor(arc / 16))));
+          const rr = r0 * sg.at(ang);
+          const sw = Math.min(42, Math.max(10, (arc / MACRO_SLOTS) * 0.5));
           ctx.save();
           ctx.translate(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr);
-          ctx.rotate(aa + Math.PI / 2 + sg!.tilt(ang));
-          drawWorkOrder(ctx, styleOf(sec.owner), o.building, sw, o.building ? BUILDING_STYLE[o.building].color : '#9e9e9e', Math.floor((o.done * 1000) / Math.max(1, o.work)), o.kind);
-          // F6.3-03: the order's progress bar and, while the crew works, a small worker figure.
-          if (prog) {
-            const pr = orderProgress(o, prog.tick, progressMemo);
-            drawProgress(ctx, 0, -sw * 1.25, Math.max(16, Math.min(34, sw * 0.8)), pr);
-            if (pr.state === 'work') drawWorker(ctx, sw * 0.55, -sw * 0.05, Math.max(4, Math.min(9, sw / 7)), prog.now / 160 + o.id);
-            stats.progressBars = (stats.progressBars ?? 0) + 1;
-          }
+          ctx.rotate(aa + Math.PI / 2);
+          drawWorkOrder(ctx, styleOf(sec.owner), o.building, sw, o.building ? BUILDING_STYLE[o.building].color : '#9e9e9e', Math.floor((o.done * 1000) / Math.max(1, o.work)), o.kind === 'hull' ? 'build' : o.kind);
+          drawOrderBar(ctx, o, sw * 1.25, Math.max(16, Math.min(34, sw * 0.8)), sw, prog, stats);
           ctx.restore();
           stats.scaffolds = (stats.scaffolds ?? 0) + 1;
         }
         if (outage.has(i)) {
           const a = ((i + 0.5) / n + rotation) * TAU;
-          const rr = r0 * ground(i) + Math.min(42, arc / 3) * 1.9;
+          const rr = r0 * ground(i) + (arc / MACRO_SLOTS) * COMPLEX_TOP + 14;
           ctx.save();
           ctx.translate(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
           drawOutage(ctx, Math.max(6, Math.min(14, arc / 10)));
@@ -1414,77 +1438,137 @@ function drawBuildings(
   ctx.restore();
 }
 
-/**
- * F6.3-04 (KI-0061): foundations. A building keeps a small lean (up to 0.08 rad) with the ground
- * and stands upright beyond that; the rest of the slope is taken by a plinth whose lower edge
- * follows the ground line, so the downhill side never floats. Liquid sectors: piles to the bed.
- */
-export const FOUNDATION_LEAN_MAX = 0.08;
-export function foundationLean(tilt: number): number {
-  return Math.max(-FOUNDATION_LEAN_MAX, Math.min(FOUNDATION_LEAN_MAX, tilt));
-}
-function drawFoundation(ctx: CanvasRenderingContext2D, w: number, rest: number, sealed: boolean) {
-  const t = Math.tan(rest);
-  const half = w / 2 + 1;
-  const dl = Math.max(0, -t * half) + 1;
-  const dr = Math.max(0, t * half) + 1;
-  if (dl < 1.6 && dr < 1.6 && !sealed) return;
-  ctx.save();
+/** The plinth of a complex from its floor down to the real ground line; piles below it on the seabed. */
+function drawPlinth(ctx: CanvasRenderingContext2D, mk: Pick<ComplexMark, 'ground' | 'hw' | 'u'>, sealed: boolean) {
+  const deep = Math.max(...mk.ground.map((q) => q[1]));
+  if (deep < 1.2 && !sealed) return;
+  const half = mk.hw * 1.03;
   ctx.fillStyle = sealed ? 'rgba(70,82,88,0.95)' : 'rgba(78,68,56,0.95)';
   ctx.beginPath();
-  ctx.moveTo(-half, -0.5);
-  ctx.lineTo(half, -0.5);
-  ctx.lineTo(half, dr);
-  ctx.lineTo(-half, dl);
+  ctx.moveTo(-half, -1);
+  ctx.lineTo(half, -1);
+  for (let k = mk.ground.length - 1; k >= 0; k--) ctx.lineTo(Math.max(-half, Math.min(half, mk.ground[k]![0])), Math.max(0, mk.ground[k]![1]) + 1);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  if (sealed) {
-    // Bed anchors: short piles below the plinth.
-    ctx.beginPath();
-    for (const fx of [-0.7, 0, 0.7]) {
-      ctx.moveTo(fx * half, Math.max(dl, dr));
-      ctx.lineTo(fx * half, Math.max(dl, dr) + Math.max(2, w * 0.08));
-    }
-    ctx.stroke();
+  if (!sealed || mk.u < 16) return;
+  ctx.beginPath();
+  for (const [px, py] of mk.ground) {
+    ctx.moveTo(px * 0.94, Math.max(0, py));
+    ctx.lineTo(px * 0.94, Math.max(0, py) + Math.max(2, mk.u * 0.05));
   }
-  ctx.restore();
+  ctx.stroke();
+}
+/** F6.3-03: an order's progress bar and, while its crew works, a small worker figure. */
+function drawOrderBar(ctx: CanvasRenderingContext2D, o: WorkOrder, up: number, w: number, sw: number, prog: { tick: number; now: number } | null, stats: RenderStats) {
+  if (!prog) return;
+  const pr = orderProgress(o, prog.tick, progressMemo);
+  drawProgress(ctx, 0, -up, w, pr);
+  if (pr.state === 'work') drawWorker(ctx, sw * 0.55, -sw * 0.05, Math.max(4, Math.min(9, sw / 7)), prog.now / 160 + o.id);
+  stats.progressBars = (stats.progressBars ?? 0) + 1;
+}
+/** KOMPLEKS-1: one complex: plinth, building (or its scaffold), work on its modules, its next slot, demolition. */
+function drawMacroComplex(ctx: CanvasRenderingContext2D, x: number, y: number, mk: ComplexMark, c: MacroComplex, damage: number, sealed: boolean, style: ArchStyle, base: ArtBase, work: readonly WorkOrder[], b: Body, r0: number, rotation: number, sg: SiteGround, prog: { tick: number; now: number } | null, stats: RenderStats) {
+  // KI-0062: the look is the builder's (stored), never a later owner's.
+  const art: ComplexArt = { style: c.art?.style ?? style, base: c.art?.base ?? base, family: c.family, width: mk.width, modules: c.modules, seed: c.seed, sealed, damage, color: (t) => BUILDING_STYLE[t].color };
+  const mine = work.filter((o) => o.complex === c.id);
+  const share = (o: WorkOrder | undefined) => (o ? Math.floor((o.done * 1000) / Math.max(1, o.work)) : 0);
+  const hull = mine.find((o) => o.kind === 'hull');
+  const frame = (m: Pick<ComplexMark, 'x' | 'y' | 'rot'>, f: () => void) => {
+    ctx.save();
+    ctx.translate(x + m.x, y + m.y);
+    ctx.rotate(m.rot);
+    f();
+    ctx.restore();
+  };
+  frame(mk, () => {
+    ctx.strokeStyle = 'rgba(0,0,0,0.65)';
+    ctx.lineWidth = Math.max(0.8, mk.u / 90);
+    drawPlinth(ctx, mk, sealed);
+    if (c.width === 0) {
+      drawHullWork(ctx, art, mk.u, share(hull));
+      stats.scaffolds = (stats.scaffolds ?? 0) + 1;
+    } else {
+      drawComplexCached(ctx, art, mk.u);
+      const jobs = mine.filter((o) => o.kind === 'build' && o.after === undefined);
+      let at = c.modules.length;
+      for (const o of jobs) {
+        const k = o.module === undefined ? at++ : c.modules.findIndex((m) => m.id === o.module);
+        if (k >= 0 && k < mk.width * 5 && mk.u >= 20) drawBayWork(ctx, art, mk.u, k, share(o));
+        stats.scaffolds = (stats.scaffolds ?? 0) + 1;
+      }
+      const raze = mine.find((o) => o.kind === 'demolish' && o.building === null);
+      if (raze) drawRazing(ctx, mk.width, mk.u, share(raze));
+    }
+    const first = mine.find((o) => o.crew) ?? mine[0];
+    if (first) {
+      const k = first.kind === 'build' && first.after === undefined && first.module === undefined ? c.modules.length : -1;
+      ctx.translate(k >= 0 && k < mk.width * 5 && mk.u > 60 ? bayX(mk.width, mk.u, k) : 0, 0);
+      drawOrderBar(ctx, first, mk.u * COMPLEX_TOP, Math.max(18, Math.min(46, mk.u * 0.5)), Math.min(60, mk.u * 0.7), prog, stats);
+    }
+  });
+  if (c.width > 0 && c.want) {
+    // Enlarging: the scaffold stands only on the slots being added.
+    const [s0, w0] = c.want;
+    for (let k = s0; k < s0 + w0; k++) {
+      if (k >= c.slot && k < c.slot + c.width) continue;
+      const nk = placeFoot(b, r0, rotation, mk.sector, k, 1, sg);
+      frame(nk, () => {
+        ctx.strokeStyle = 'rgba(0,0,0,0.65)';
+        ctx.lineWidth = Math.max(0.8, mk.u / 90);
+        drawPlinth(ctx, nk, sealed);
+        drawHullWork(ctx, { ...art, width: 1 }, mk.u, share(hull));
+      });
+      stats.scaffolds = (stats.scaffolds ?? 0) + 1;
+    }
+  }
+  if (damage > 0) stats.damaged = (stats.damaged ?? 0) + 1;
+  stats.archForms = (stats.archForms ?? 0) + 1;
+  stats.buildingGroups++;
+  stats.complexes = (stats.complexes ?? 0) + 1;
 }
 
-/** F5.1-02: translucent ghost of a building at its chosen slot, on the same ground and tilt as placed buildings. */
-function drawGhost(ctx: CanvasRenderingContext2D, b: Body, x: number, y: number, r: number, rotation: number, g: NonNullable<RenderOptions['ghost']>, style: ArchStyle, stats: RenderStats, base: ArtBase = 'carbon') {
-  const n = b.sectors.length;
+/** KOMPLEKS-1: the complex being placed over its real footprint, and the three slots of its sector (free, taken, locked). */
+function drawGhost(ctx: CanvasRenderingContext2D, b: Body, x: number, y: number, r: number, rotation: number, g: Ghost, style: ArchStyle, stats: RenderStats, base: ArtBase = 'carbon') {
   const sec = b.sectors[g.sector];
   if (!sec) return;
-  const slots = slotCount(b, sec);
-  // F6.3-04: a complex ghost draws every member over its footprint (same colour = same verdict).
-  if (g.members && g.members.length > 1) {
-    g.members.forEach((m, k) => {
-      if (g.slot + k < slots) drawGhost(ctx, b, x, y, r, rotation, { ...g, members: [], type: m, slot: g.slot + k }, style, stats, base);
-    });
-    return;
-  }
-  const ang = (g.sector + (g.slot + 0.5) / slots) / n;
   const sg = siteGround(b, r);
-  const aa = (ang + rotation) * TAU;
-  const rr = r * sg.at(ang);
-  const arc = (TAU * r) / n;
-  const sw = Math.max(12, Math.min(SITE_MAX_PX, arc / Math.max(1, Math.floor(arc / 16))));
+  const sealed = isOcean(b, sec);
+  macroSlots(b, sec).forEach((q, k) => {
+    const m = placeFoot(b, r, rotation, g.sector, k, 1, sg);
+    ctx.save();
+    ctx.translate(x + m.x, y + m.y);
+    ctx.rotate(m.rot);
+    const w = m.u * 0.46;
+    ctx.fillStyle = complexAtSlot(sec, k) ? 'rgba(200,170,110,0.85)' : q.usable ? 'rgba(127,216,143,0.85)' : 'rgba(150,80,70,0.85)';
+    ctx.fillRect(-w, 3, 2 * w, Math.max(3, m.u * 0.045));
+    if (m.u >= 26) {
+      ctx.font = `600 ${Math.round(Math.max(9, Math.min(16, m.u * 0.16)))}px system-ui`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(String(k + 1), 0, 5 + Math.max(3, m.u * 0.045));
+    }
+    ctx.restore();
+  });
+  stats.ghost = 1;
+  if (!g.foot) return;
+  const m = placeFoot(b, r, rotation, g.sector, g.foot[0], g.foot[1], sg);
+  const tint = g.ok ? '#7fd88f' : '#e46a5a';
   ctx.save();
-  ctx.translate(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr);
-  const lean = foundationLean(sg.tilt(ang));
-  ctx.rotate(aa + Math.PI / 2 + lean);
-  ctx.globalAlpha = 0.55;
-  drawFoundation(ctx, formSize(g.type, sw).w, sg.tilt(ang) - lean, isOcean(b, sec));
-  drawArchBuilding(ctx, style, g.type, sw, g.ok ? '#7fd88f' : '#e46a5a', 0, 1, { base, sealed: isOcean(b, b.sectors[g.sector]!) });
+  ctx.translate(x + m.x, y + m.y);
+  ctx.rotate(m.rot);
+  ctx.globalAlpha = 0.6;
+  ctx.strokeStyle = 'rgba(0,0,0,0.65)';
+  ctx.lineWidth = Math.max(0.8, m.u / 90);
+  drawPlinth(ctx, m, sealed);
+  drawComplexCached(ctx, { style, base, family: g.family, width: g.foot[1], modules: g.modules.map((type) => ({ type })), seed: 1, sealed, damage: 0, color: () => tint, tint }, m.u);
   ctx.globalAlpha = 1;
-  ctx.strokeStyle = g.ok ? 'rgba(127,216,143,0.95)' : 'rgba(228,106,90,0.95)';
-  ctx.setLineDash([3, 3]);
+  ctx.strokeStyle = tint;
+  ctx.setLineDash([4, 3]);
   ctx.lineWidth = 1.5;
-  ctx.strokeRect(-sw / 2, -formSize(g.type, sw).h * 1.2, sw, formSize(g.type, sw).h * 1.25);
+  ctx.strokeRect(-m.hw, -m.u * 0.52, m.hw * 2, m.u * 0.54);
   ctx.setLineDash([]);
   ctx.restore();
-  stats.ghost = 1;
 }
 
 const NO_OUTAGE: ReadonlySet<number> = new Set();
@@ -1503,8 +1587,6 @@ function outageSectors(state: GameState, b: Body, owner: Id, col: Colony): Reado
   return v;
 }
 
-/** F6.3-06: widest drawn site slot (px) at the closest zoom, so the near architecture is readable. */
-export const SITE_MAX_PX = 96;
 /** Sector arc (px) from which buildings are drawn as procedural architecture. */
 export const ARCH_MIN_ARC_PX = 36;
 const ARCH_MAX_FORMS = 6;
@@ -1533,7 +1615,7 @@ function drawSectorArchitecture(ctx: CanvasRenderingContext2D, gx: number, gy: n
     ctx.translate((k - (m - 1) / 2) * sw, 0);
     if ('order' in it) {
       const o = it.order;
-      drawWorkOrder(ctx, style, o.building, sw, o.building ? BUILDING_STYLE[o.building].color : '#9e9e9e', Math.floor((o.done * 1000) / Math.max(1, o.work)), o.kind);
+      drawWorkOrder(ctx, style, o.building, sw, o.building ? BUILDING_STYLE[o.building].color : '#9e9e9e', Math.floor((o.done * 1000) / Math.max(1, o.work)), o.kind === 'hull' ? 'build' : o.kind);
       stats.scaffolds = (stats.scaffolds ?? 0) + 1;
     } else {
       drawArchBuildingCached(ctx, style, it.type, sw, BUILDING_STYLE[it.type].color, damage, seed * 13 + k, art);
@@ -2210,19 +2292,17 @@ function drawWeather(
 }
 
 /**
- * F6.3-04 (KI-0061): a large preview of a building or a complex in a card, from the same art
- * renderer as the map (style/base of the site's stored art, else the owner's). DOM canvas
+ * F6.3-04 (KI-0061): a large preview of a complex in a card, from the same art
+ * renderer as the map (its stored art, else the owner's). DOM canvas
  * drawn once per card render; the map LOD is not changed.
  */
-export const CARD_PREVIEW_W = 168;
-export const CARD_PREVIEW_H = 92;
-export function cardPreview(state: GameState, owner: Id | null, types: readonly BuildingType[], opts: { sealed?: boolean; art?: { style?: ArchStyle; base?: ArtBase }; ghost?: boolean | null } = {}): HTMLCanvasElement {
+export const CARD_PREVIEW_W = 210;
+export const CARD_PREVIEW_H = 70;
+export function cardPreview(state: GameState, owner: Id | null, c: Pick<ComplexArt, 'family' | 'width' | 'modules'> & { seed?: number }, opts: { sealed?: boolean; art?: { style?: ArchStyle; base?: ArtBase }; ghost?: boolean | null; damage?: number } = {}): HTMLCanvasElement {
   const cv = document.createElement('canvas');
   const dpr = Math.min(2, globalThis.devicePixelRatio || 1);
   cv.width = CARD_PREVIEW_W * dpr;
   cv.height = CARD_PREVIEW_H * dpr;
-  cv.style.width = `${CARD_PREVIEW_W}px`;
-  cv.style.height = `${CARD_PREVIEW_H}px`;
   cv.className = 'card-preview';
   cv.dataset.role = 'card-preview';
   const ctx = cv.getContext('2d');
@@ -2230,26 +2310,15 @@ export function cardPreview(state: GameState, owner: Id | null, types: readonly 
   ctx.scale(dpr, dpr);
   const st = owner === null ? undefined : state.states.find((q) => q.id === owner);
   const sp = st ? state.species[st.speciesIndex] : undefined;
-  const style = opts.art?.style ?? sp?.style ?? 'lattice';
-  const base = opts.art?.base ?? sp?.design.biochem ?? 'carbon';
   ctx.fillStyle = opts.sealed ? '#13232b' : '#1a1612';
   ctx.fillRect(0, 0, CARD_PREVIEW_W, CARD_PREVIEW_H);
-  const ground = CARD_PREVIEW_H - 14;
+  const ground = CARD_PREVIEW_H - 8;
   ctx.fillStyle = opts.sealed ? '#2c3e44' : '#3a3026';
   ctx.fillRect(0, ground, CARD_PREVIEW_W, CARD_PREVIEW_H - ground);
-  const k = Math.max(1, types.length);
-  const slotW = Math.min(64, (CARD_PREVIEW_W - 16) / k);
-  const hMax = Math.max(...types.map((t) => formSize(t, slotW).h * 1.5), 1);
-  const scale = Math.min(1, (ground - 6) / hMax);
-  ctx.lineWidth = 1;
-  ctx.strokeStyle = 'rgba(0,0,0,0.65)';
-  types.forEach((t, i) => {
-    ctx.save();
-    ctx.translate(8 + slotW * (i + 0.5), ground);
-    ctx.scale(scale, scale);
-    if (opts.ghost != null) ctx.globalAlpha = 0.7;
-    drawArchBuilding(ctx, style, t, slotW, opts.ghost == null ? BUILDING_STYLE[t].color : opts.ghost ? '#7fd88f' : '#e46a5a', 0, 17 + i * 31, { base, sealed: !!opts.sealed });
-    ctx.restore();
-  });
+  // The largest size that shows the whole building.
+  const u = Math.min((CARD_PREVIEW_W - 12) / (c.width * COMPLEX_FILL), (ground - 4) / COMPLEX_TOP);
+  const tint = opts.ghost == null ? undefined : opts.ghost ? '#7fd88f' : '#e46a5a';
+  ctx.translate(CARD_PREVIEW_W / 2, ground);
+  drawComplexCached(ctx, { style: opts.art?.style ?? sp?.style ?? 'lattice', base: opts.art?.base ?? sp?.design.biochem ?? 'carbon', family: c.family, width: c.width, modules: c.modules, seed: c.seed ?? 1, sealed: !!opts.sealed, damage: opts.damage ?? 0, color: (t) => BUILDING_STYLE[t].color, ...(tint ? { tint } : {}) }, u);
   return cv;
 }

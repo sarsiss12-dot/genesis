@@ -41,20 +41,20 @@ function rgb(hex: string): [number, number, number] {
   const n = parseInt(f, 16);
   return Number.isFinite(n) ? [(n >> 16) & 255, (n >> 8) & 255, n & 255] : [128, 128, 128];
 }
-const css = (c: readonly number[], a = 1) => `rgba(${clamp255(c[0]!)},${clamp255(c[1]!)},${clamp255(c[2]!)},${a})`;
+export const css = (c: readonly number[], a = 1) => `rgba(${clamp255(c[0]!)},${clamp255(c[1]!)},${clamp255(c[2]!)},${a})`;
 /** Mix of two hex colours (t = share of b). */
 export function mix(a: string, b: string, t: number): [number, number, number] {
   const x = rgb(a);
   const y = rgb(b);
   return [x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t, x[2] + (y[2] - x[2]) * t];
 }
-const shade = (c: readonly number[], k: number): [number, number, number] => [c[0]! * k, c[1]! * k, c[2]! * k];
+export const shade = (c: readonly number[], k: number): [number, number, number] => [c[0]! * k, c[1]! * k, c[2]! * k];
 
 /** Deterministic small variation in [0, 1) from the seed and a channel. */
-const vary = (seed: number, ch: number) => ((((seed >>> 0) ^ (ch * 0x9e3779b1)) * 2654435761) >>> 0) / 4294967296;
+export const vary = (seed: number, ch: number) => ((((seed >>> 0) ^ (ch * 0x9e3779b1)) * 2654435761) >>> 0) / 4294967296;
 
 type Family = 'A' | 'B' | 'C';
-const FAMILY: Record<ArchStyle, Family> = { lattice: 'A', fiber: 'A', strata: 'B', shell: 'C' };
+export const ART_FAMILY: Record<ArchStyle, Family> = { lattice: 'A', fiber: 'A', strata: 'B', shell: 'C' };
 
 /** Geometry shared by the passes of one hall. */
 interface Hall {
@@ -553,7 +553,7 @@ function feet(ctx: CanvasRenderingContext2D, g: Hall, frame: string, ink: string
  * slotPx: the drawn slot width in device pixels (detail LOD), color: accent.
  */
 export function drawHall(ctx: CanvasRenderingContext2D, style: ArchStyle, base: ArtBase, type: BuildingType, w: number, h: number, color: string, seed: number, sealed: boolean, slotPx: number): void {
-  const fam = FAMILY[style];
+  const fam = ART_FAMILY[style];
   const hFam = fam === 'B' ? 0.9 : 1;
   const top = -h * hFam;
   const g: Hall = {
@@ -598,7 +598,7 @@ export function drawHall(ctx: CanvasRenderingContext2D, style: ArchStyle, base: 
 
 /** Outline only (damage overlay and scaffold fill share the silhouette). */
 export function hallOutline(ctx: CanvasRenderingContext2D, style: ArchStyle, base: ArtBase, w: number, h: number): void {
-  const fam = FAMILY[style];
+  const fam = ART_FAMILY[style];
   outline(ctx, { hw: w / 2, h, foot: h * 0.1, wallTop: -h * (fam === 'B' ? 0.6 : fam === 'C' ? 0.5 : 0.52), top: -h * (fam === 'B' ? 0.9 : 1), fam, base, detail: false });
 }
 
@@ -608,7 +608,7 @@ export function hallOutline(ctx: CanvasRenderingContext2D, style: ArchStyle, bas
  * bridge, h: the members' wall height scale.
  */
 export function drawComplexLink(ctx: CanvasRenderingContext2D, style: ArchStyle, base: ArtBase, len: number, h: number, color: string, sealed: boolean, detail = true): void {
-  const fam = FAMILY[style];
+  const fam = ART_FAMILY[style];
   const g: Hall = { hw: len / 2, h, foot: h * 0.1, wallTop: -h * 0.5, top: -h * 0.6, fam, base, detail: true };
   const tone = mix(BASE_TONE[base], color, 0.3);
   const frame = css(mix(BASE_TONE[base], '#d8d2c2', 0.35));

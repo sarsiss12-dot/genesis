@@ -19,10 +19,10 @@ import { angleDelta, applyLock, Camera, CameraFlight, dragZone, makeLock, rotate
 import { FixedStepClock } from './clock';
 import { GestureTracker, type GestureAction } from './gestures';
 import { PerfMonitor } from './perf';
-import { pick, type PickResult } from './pick';
+import { pick, pickGround, type PickResult } from './pick';
 import { drawnSymbols, hitSymbol, symbolUnit, type SymbolMark } from './mapSymbols';
 import { BiotaArt } from './biota';
-import { BUILDING_STYLE, knowsFn, render, type Flash, type HudRect, type RenderStats, type ViewLayer } from './render';
+import { BUILDING_STYLE, knowsFn, render, siteGround, type Flash, type HudRect, type RenderStats, type ViewLayer } from './render';
 import { layoutSystem, renderTime } from './scale';
 import { INSTALL_GUIDE, isFullscreen, isStandaloneDisplay, toggleFullscreen, type FsDocument, type FsElement } from './fullscreen';
 import { canvasSize, type CanvasSize } from './viewport';
@@ -535,7 +535,7 @@ export class Game {
       biota: this.biota,
       weatherDetail: this.settings.quality === 'low' ? 'low' : 'high',
       overlay: this.hudUi.overlay,
-      ghost: this.economyPanel.ghost(),
+      ghost: this.hudUi.tile.ghost() ?? this.economyPanel.ghost(),
       hudRects: this.hudRects,
     });
     this.perf.render.add(performance.now() - r0);
@@ -889,8 +889,11 @@ export class Game {
             this.targetAt(p.bodyId, p.kind === 'sector' ? p.index : p.sector);
             return;
           }
-          // F5.1-02: while a ghost building is being placed, a tap on an own sector moves it there.
-          if (p.kind === 'sector' && p.frac !== undefined && this.economyPanel.placeAt(p.bodyId, p.index, p.frac)) return;
+          // F5.1-02 / KOMPLEKS-1: while a complex is being placed, a tap on an own tile (also on a building there) moves it.
+          const at = this.hudUi.tile.placing || this.economyPanel.ghost() ? this.tileAt(a.at) : null;
+          if (at && (this.hudUi.tile.placeAt(at.bodyId, at.index, at.frac ?? 0) || this.economyPanel.placeAt(at.bodyId, at.index, at.frac ?? 0))) return;
+          // A tap elsewhere ends the placing (nothing was ordered yet).
+          this.hudUi.tile.cancelPlacing();
           this.selection = p;
         } else {
           this.closeDetails();
@@ -921,6 +924,12 @@ export class Game {
   /** F6.3-CLOSE-05: pictogram discs of the last drawn frame (read-only; e2e and screenshots). */
   get symbolMarks(): readonly SymbolMark[] {
     return drawnSymbols();
+  }
+
+  /** The surface tile under a point, whatever stands on it (placing a complex). */
+  tileAt(at: { x: number; y: number }): { bodyId: Id; index: number; frac?: number } | null {
+    const p = pickGround(this.state, this.camera, layoutSystem(this.state, renderTime(this.state, this.clock.alpha)), at, this.player);
+    return p?.kind === 'sector' ? p : null;
   }
 
   pickAt(at: { x: number; y: number }): PickResult {
@@ -1343,7 +1352,17 @@ export class Game {
     const panel = Math.max(0, ...['life-panel', 'economy-panel', 'module-panel'].map((id) => r(id)?.right ?? 0));
     if (this.size.cssW - panel >= 240) left = Math.max(left, panel);
     const bottom = r('layers')?.top ?? this.size.cssH;
-    return { x0: left, y0: top, x1: this.size.cssW, y1: Math.max(top + 40, bottom) };
+    // KOMPLEKS-1: the tile card covers the right side while a complex is being placed.
+    const card = this.hudUi.tile.placing ? r('card') : undefined;
+    const right = card && card.width > 0 && card.left - left >= 160 ? card.left : this.size.cssW;
+    return { x0: left, y0: top, x1: right, y1: Math.max(top + 40, bottom) };
+  }
+
+  /** KOMPLEKS-1: open a complex in the tile panel and bring its tile into view. */
+  openComplex(bodyId: Id, sector: number, complex: Id): void {
+    this.hudUi.openModule(null);
+    this.selection = { kind: 'building', bodyId, sector, building: null, owner: this.player, complex };
+    this.focusSurface(bodyId, sector);
   }
 
   /**
@@ -1351,7 +1370,7 @@ export class Game {
    * surface faces up at the configured point of the free view area, then
    * follow the body (rotation keeps it there). Presentation only.
    */
-  focusSurface(bodyId: Id, sector: number): void {
+  focusSurface(bodyId: Id, sector: number, share = 1 / 3): void {
     const vis = this.visOf(bodyId);
     const body = this.state.bodies.find((b) => b.id === bodyId);
     if (!vis || !body || !body.sectors.length) return;
@@ -1360,11 +1379,13 @@ export class Game {
     const n = body.sectors.length;
     const area = this.freeArea();
     const w = area.x1 - area.x0;
-    // A sector spans about a third of the free width (clamped by the camera's zoom range).
-    cam.zoom = Math.min(cam.maxZoom, Math.max(cam.minZoom, w / 3 / ((2 * Math.PI * vis.r) / n)));
+    // A sector spans about a third of the free width (`share`; clamped by the camera's zoom range).
+    cam.zoom = Math.min(cam.maxZoom, Math.max(cam.minZoom, (w * share) / ((2 * Math.PI * vis.r) / n)));
     const turns = (sector + 0.5) / n + vis.rotation;
     cam.rot = -Math.PI / 2 - turns * 2 * Math.PI;
-    const p = { x: vis.x + vis.r * Math.cos(turns * 2 * Math.PI), y: vis.y + vis.r * Math.sin(turns * 2 * Math.PI) };
+    // KOMPLEKS-1: aim at the drawn ground (seabed or land), not the mean radius: high relief put the tile off screen.
+    const g = vis.r * siteGround(body, vis.r * cam.zoom).at((sector + 0.5) / n);
+    const p = { x: vis.x + g * Math.cos(turns * 2 * Math.PI), y: vis.y + g * Math.sin(turns * 2 * Math.PI) };
     const sx = (area.x0 + area.x1) / 2 - cam.width / 2;
     const sy = area.y0 + ((area.y1 - area.y0) * this.settings.focusY) / 100 - cam.height / 2;
     const c = Math.cos(cam.rot);

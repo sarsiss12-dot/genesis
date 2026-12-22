@@ -8,7 +8,7 @@
  */
 import { colonyFlows, colonyOf } from '../sim/life';
 import { GEO_KW, geoPotential, lastStep, MATERIAL_LABEL, planHour, POWER_KW, powerAt, SOLAR_KW, type EconomyPlan } from '../sim/economy';
-import { COMPLEX_TEMPLATES } from '../sim/sites';
+import { complexLabel } from '../sim/macro';
 import { BUILDING_STYLE } from './render';
 import type { Body, BuildingType, GameState, Id, Material, Sector } from '../sim/types';
 
@@ -67,10 +67,9 @@ export function computeActivity(state: GameState, viewer: Id | null | undefined,
     if (!types.length) continue;
     const own = !!st && sec.owner === st.id;
     if (!own && !visible(sec.index)) continue;
-    // A complex name only when the tile holds nothing but that template's functions.
-    const cx = sec.sites?.find((x) => x.complex !== undefined);
-    const tpl = cx ? Object.values(COMPLEX_TEMPLATES).find((t) => t.members.every((mm) => (sec.buildings[mm] ?? 0) > 0) && types.every((ty) => (t.members as readonly BuildingType[]).includes(ty))) : undefined;
-    const title = tpl ? tpl.label : `${BUILDING_STYLE[types[0]!].label}${types.length > 1 ? ` +${types.length - 1} işlev` : ''}`;
+    // KOMPLEKS-1: a tile with one complex carries its name; several are counted.
+    const cxs = (sec.macro ?? []).filter((c) => c.width > 0);
+    const title = cxs.length === 1 ? complexLabel(cxs[0]!) : cxs.length > 1 ? `${complexLabel(cxs[0]!)} +${cxs.length - 1}` : `${BUILDING_STYLE[types[0]!].label}${types.length > 1 ? ` +${types.length - 1} işlev` : ''}`;
     if (!own || !plan) {
       out.push({ sector: sec.index, title, parts: [], state: 'idle', own: false, basis: 'none', plan: [] });
       continue;

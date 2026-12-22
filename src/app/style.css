@@ -1680,6 +1680,8 @@ select option {
 /* F6.3-04 (KI-0061): large building/complex preview in cards (same art renderer as the map). */
 canvas.card-preview {
   display: block;
+  width: 100%;
+  height: auto;
   margin: 4px 0;
   border: 1px solid rgba(201, 160, 90, 0.35);
   border-radius: 3px;
@@ -1730,3 +1732,37 @@ canvas.card-preview {
 
 /* F6.3-07: optional light colour grade on the world canvas only (the HUD is outside the canvas). */
 canvas.grade { filter: contrast(1.07) saturate(1.12) brightness(0.98); }
+
+/* KOMPLEKS-1: the tile's macro slots in the right card. */
+.card.tile { width: min(280px, calc(44vw / var(--hud-z))); }
+.card.tile button { min-height: 32px; }
+.tp-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 3px 0; }
+.tp-slot { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; min-height: 46px; padding: 3px 5px; text-align: left; overflow: hidden; position: relative; }
+.tp-slot strong { font-size: 1em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tp-slot small { opacity: 0.85; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tp-slot:not(.tp-full):not(.locked) { border-style: dashed; }
+.tp-slot.locked { opacity: 0.55; }
+.tp-slot.legacy { border-color: var(--h-danger); }
+.tp-slot.active { border-color: var(--h-amber); box-shadow: inset 0 0 0 1px var(--h-amber); }
+.tp-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(0, 0, 0, 0.5); }
+.tp-bar i { display: block; height: 100%; background: var(--h-amber); }
+.tp-detail, .tp-placer { display: flex; flex-direction: column; gap: 3px; border-top: 1px solid var(--h-line); padding-top: 3px; }
+.tp-head { color: var(--h-amber); }
+.tp-chips { display: flex; flex-wrap: wrap; gap: 3px; }
+.tp-chips button { flex: 1 1 auto; padding: 2px 6px; }
+.tp-chips button.active { border-color: var(--h-amber); color: var(--h-amber); }
+.tp-mods { display: flex; flex-direction: column; gap: 2px; }
+.tp-mod, .tp-order { display: flex; align-items: center; gap: 4px; }
+.tp-mod > span, .tp-order > span { flex: 1 1 auto; min-width: 0; }
+.tp-mod > small { flex: 1 1 55%; font-size: 0.85em; }
+.tp-mod.off > span, .tp-mod.locked > span { opacity: 0.6; }
+.tp-mod button, .tp-order button { flex: 0 0 auto; min-width: 32px; padding: 2px 6px; }
+.tp-count { min-width: 1.4em; text-align: center; }
+.tp-acts { display: flex; gap: 4px; }
+.tp-acts button { flex: 1 1 0; padding: 2px 4px; }
+/* Confirm and cancel stay in reach while the list above scrolls. */
+.tp-confirm { position: sticky; bottom: -6px; display: flex; gap: 4px; padding: 4px 0; background: var(--h-panel); }
+.tp-confirm button { flex: 1 1 0; }
+.tp-confirm button.go:not(:disabled) { border-color: var(--h-amber); color: var(--h-amber); }
+.economy-panel .ep-cxlist { display: flex; flex-direction: column; gap: 3px; }
+.economy-panel .ep-cxlist button { text-align: left; }

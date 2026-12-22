@@ -10,7 +10,9 @@ import { isOcean } from '../sim/coords';
 import { BUILDING_FUNCTION, LAYER_LABEL, unitStateText } from './labels';
 import { SPEEDS, TICK_SECONDS } from '../sim/constants';
 import { colonyOf } from '../sim/life';
-import { complexDemolishPreview, gridAccess } from '../sim/economy';
+import { gridAccess } from '../sim/economy';
+import { complexLabel } from '../sim/macro';
+import { TilePanel } from './tilePanel';
 import { bodyActivity } from './activity';
 import { SCOUT_TEAM_DEFAULT, SCOUT_TRAIN_H, teamCheck, teamCost } from '../sim/teams';
 import { BUILDING_TYPES, type Id } from '../sim/types';
@@ -87,8 +89,12 @@ export class Hud {
   /** Overlay data, derived once per sim hour (or when toggled / the focus body changes). */
   overlay: OverlayData | null = null;
   private overlayKey = '';
-  /** F6.3-04: armed whole-complex demolition (body:sector:complex) awaiting the second tap. */
-  private demoArm: string | null = null;
+  /** KOMPLEKS-1: the three macro slots of the selected own tile (right card). */
+  readonly tile: TilePanel;
+  /** Selection the tile panel last followed. */
+  private tileKey = '';
+  /** A finger is down in the card: it is not rebuilt under it. */
+  private cardHeld = false;
   /** Module panel shown in the generic side panel (units, map, locked info). */
   module: ModuleId | null = null;
   private drop: { kind: DropKind; anchor: HTMLElement } | null = null;
@@ -127,6 +133,25 @@ export class Hud {
     this.cardEl = document.body.appendChild(el('div', 'card hidden'));
     this.cardEl.id = 'card';
     this.cardEl.dataset.role = 'card';
+    this.cardEl.addEventListener('pointerdown', () => (this.cardHeld = true));
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) this.cardEl.addEventListener(ev, () => (this.cardHeld = false));
+    const host = this.game;
+    this.tile = new TilePanel({
+      get state() {
+        return host.state;
+      },
+      get player() {
+        return host.player;
+      },
+      submit: (env) => host.submit(env),
+      focusTile: (b, i) => host.focusSurface(b, i, 0.6),
+      refresh: (top) => {
+        this.cardHeld = false;
+        this.cardKey = '!';
+        if (top) this.cardEl.scrollTop = 0;
+        this.renderCard();
+      },
+    });
     // F6.3-05: narrow right-edge tab of the "Üniteler" drawer (shares the card's panel) and the targeting bar.
     const tab = document.body.appendChild(el('button', 'units-tab', 'Üniteler'));
     tab.dataset.role = 'units-tab';
@@ -720,29 +745,6 @@ export class Hud {
   }
 
   // ------------------------------------------------------------ selection card
-  private complexDemolishButton(c: HTMLElement, bodyId: Id, sector: number, cxId: Id): void {
-    const g = this.game;
-    const s = g.state;
-    const dp = complexDemolishPreview(s, g.player, bodyId, sector, cxId);
-    const armed = this.demoArm === `${bodyId}:${sector}:${cxId}`;
-    const scrap = Object.entries(dp.scrap).map(([m, v]) => `${v} ${m}`).join(', ') || 'hurda yok';
-    const tip = dp.ok ? `${dp.label}: ${dp.members.length} bina yıkılır · iade ${scrap}${dp.critical.length ? ` · UYARI: ${dp.critical.join('; ')}` : ''}` : `Yıkılamaz: ${dp.reason}`;
-    const d = this.btn(armed ? 'Onayla: kompleks yıkılsın' : 'Kompleksi yık', tip, () => {
-      if (!armed) {
-        this.demoArm = `${bodyId}:${sector}:${cxId}`;
-        this.cardKey = '!';
-        this.renderCard();
-        return;
-      }
-      this.demoArm = null;
-      g.submit({ issuer: g.player, cmd: { type: 'demolishComplex', bodyId, sector, complex: cxId, confirm: true } });
-    }, c);
-    d.disabled = !dp.ok;
-    d.dataset.role = armed ? 'card-complex-demolish-confirm' : 'card-complex-demolish';
-    const info = c.appendChild(el('p', dp.critical.length && armed ? 'warn' : 'hint', armed ? tip : `${dp.label} · ${dp.members.length} üye`));
-    info.dataset.role = armed ? 'card-complex-demolish-info' : 'card-complex';
-  }
-
   toggleUnitsDrawer(force?: boolean): void {
     const was = this.unitsUi.open;
     // F6.3-CLOSE-04: the drawer's scroll survives stepping aside (targeting) and coming back.
@@ -771,7 +773,9 @@ export class Hud {
   private renderCard(): void {
     const g = this.game;
     const s = g.state;
-    const p = g.selection;
+    // KOMPLEKS-1: while a complex is being placed the card follows the place, not the selection.
+    const pt = this.tile.placeTile;
+    const p: Game['selection'] = pt ? { kind: 'sector', ...pt } : g.selection;
     const detailsOpen = !document.getElementById('details')?.classList.contains('hidden');
     // A left panel wide enough to reach the card's corner wins (narrow screens): the card would cover its buttons.
     const panel = ['economy-panel', 'life-panel', 'module-panel'].map((id) => document.getElementById(id)).find((e) => !!e && !e.classList.contains('hidden') && !e.hidden);
@@ -790,9 +794,23 @@ export class Hud {
     }
     this.cardEl.classList.remove('units-drawer');
     const show = !!p && !detailsOpen && !crowded && p.kind !== 'body';
-    const key = show ? `${JSON.stringify(p)}:${Math.floor(s.tick / 60)}:${g.selectedUnit}:${this.demoArm}` : '';
-    if (key === this.cardKey) return;
+    // The own tile under the selection (a complex or a group on it counts as its tile).
+    const meSt = s.states.find((x) => x.id === g.player);
+    const at = !p || p.kind === 'unit' || p.kind === 'body' ? null : { bodyId: p.bodyId, index: p.kind === 'sector' ? p.index : p.sector };
+    const own = at && meSt?.life && s.bodies.find((b) => b.id === at.bodyId)?.sectors[at.index]?.owner === g.player ? at : null;
+    if (!pt) {
+      const tk = p ? JSON.stringify(p) : '';
+      if (tk !== this.tileKey) {
+        this.tileKey = tk;
+        const next = p?.kind === 'building' ? (p.complex ?? null) : null;
+        if (next !== this.tile.open || next === null) this.tile.select(next);
+      }
+    }
+    const key = show ? `${JSON.stringify(p)}:${Math.floor(s.tick / 60)}:${g.selectedUnit}:${own ? this.tile.key(own.bodyId, own.index) : ''}` : '';
+    if (key === this.cardKey || (this.cardHeld && show && this.cardKey !== '!')) return;
+    const scroll = this.cardEl.scrollTop;
     this.cardKey = key;
+    this.cardEl.classList.toggle('tile', !!own);
     this.cardEl.classList.toggle('hidden', !show);
     if (!show || !p) return;
     const c = this.cardEl;
@@ -844,20 +862,18 @@ export class Hud {
           this.openModule('vehicles');
         }, c).dataset.role = 'card-fleet';
       }
-    } else if (p.kind === 'building') {
+    } else if (p.kind === 'building' && !own) {
       const body = s.bodies.find((b) => b.id === p.bodyId)!;
       const sec = body.sectors[p.sector]!;
       const types = p.building ? [p.building] : BUILDING_TYPES.filter((t) => sec.buildings[t]);
       head.prepend(el('strong', undefined, p.building ? BUILDING_STYLE[p.building].label : 'Yapı grubu'));
       line(types.map((t) => `${BUILDING_STYLE[t].label} ×${sec.buildings[t] ?? 0}: ${BUILDING_FUNCTION[t]}`).slice(0, 3).join(' · '));
       const ownerSt = s.states.find((x) => x.id === sec.owner);
-      // F6.3-04 (KI-0061): the selected building (or its whole complex) large, from the map's art renderer.
-      if (p.building) {
-        const site = p.site !== undefined ? sec.sites?.find((x) => x.id === p.site) : sec.sites?.find((x) => x.type === p.building);
-        const cx = site?.complex !== undefined ? (sec.sites ?? []).filter((x) => x.complex === site.complex).sort((a2, b2) => a2.slot - b2.slot).map((x) => x.type) : [p.building];
-        c.appendChild(cardPreview(s, sec.owner, cx, { sealed: isOcean(body, sec), ...(site?.art ? { art: site.art } : {}) }));
-        // F6.3-04: the whole complex of this building: one two-step demolition (one order group; members can still go one by one).
-        if (sec.owner === g.player && site?.complex !== undefined) this.complexDemolishButton(c, body.id, sec.index, site.complex);
+      // F6.3-04 (KI-0061): the selected complex large, from the map's art renderer.
+      const cx = sec.macro?.find((x) => x.id === p.complex);
+      if (cx) {
+        head.querySelector('strong')!.textContent = complexLabel(cx);
+        c.appendChild(cardPreview(s, sec.owner, { family: cx.family, width: Math.max(1, cx.width), modules: cx.modules, seed: cx.seed }, { sealed: isOcean(body, sec), ...(cx.art ? { art: cx.art } : {}) }));
       }
       line(`${body.name} · s${sec.index} · ${isOcean(body, sec) ? 'sıvı tabanı' : 'kara'} · ${sec.owner === g.player ? 'sizin' : (ownerSt?.name ?? 'sahipsiz')}`, sec.owner !== g.player ? 'warn' : undefined);
       if (sec.owner === g.player) {
@@ -868,14 +884,20 @@ export class Hud {
         b.dataset.role = 'card-build';
         if (p.building === 'biolab' || p.building === 'techlab' || p.building === 'observatory') this.btn('Araştırma', 'Araştırma panelini aç', () => this.openModule('research'), c).dataset.role = 'card-research';
       } else line('Yabancı yapı: komut verilemez (yalnız gözlem).', 'hint');
-    } else if (p.kind === 'sector') {
-      const body = s.bodies.find((b) => b.id === p.bodyId)!;
-      const sec = body.sectors[p.index]!;
+    } else if (at) {
+      const body = s.bodies.find((b) => b.id === at.bodyId)!;
+      const sec = body.sectors[at.index]!;
       const me = s.states.find((x) => x.id === g.player)!;
       head.prepend(el('strong', undefined, `${body.name} · s${sec.index}`));
       const owner = s.states.find((x) => x.id === sec.owner);
       const known = knowsFn(s, g.player)(body.id, sec.index);
       line(sec.owner === g.player ? 'Sizin sektörünüz' : !known ? 'Keşfedilmemiş' : !frameSightFn(s, g.player).live(body.id, sec.index) ? 'Görüş dışı (harita)' : owner ? owner.name : 'Sahipsiz');
+      // KOMPLEKS-1: the tile's macro slots first; while placing, nothing else is in the way.
+      if (own) this.tile.render(c, me, body, sec);
+      if (this.tile.placing) {
+        this.cardEl.scrollTop = scroll;
+        return;
+      }
       // F6.3-05: tile tasks: the earliest safe finish among idle teams/vehicles (or a chosen one).
       if (s.units.some((u) => u.owner === g.player && u.bodyId === body.id && (u.kind === 'scout' || u.kind === 'vehicle'))) {
         const row = c.appendChild(el('div', 'lp-row'));
@@ -916,8 +938,12 @@ export class Hud {
           line(`Şebeke: ${ga.text}`, ga.kind === 'connected' ? undefined : 'warn').dataset.role = 'card-grid';
         }
         if (col) {
-          const b = this.btn('İnşa', 'Bu sektörde inşa', () => this.openModule('build'), c);
+          const b = this.btn('Katalog', 'İnşa kataloğu ve yeraltı', () => {
+            g.selection = { kind: 'sector', bodyId: body.id, index: sec.index };
+            this.openModule('build');
+          }, c);
           b.dataset.role = 'card-build';
+          if (sec.buildings.biolab || sec.buildings.techlab || sec.buildings.observatory) this.btn('Araştırma', 'Araştırma panelini aç', () => this.openModule('research'), c).dataset.role = 'card-research';
           // F6.3-03: train a normal scout team here (no vehicle technology; people reserved, real cost).
           if (sec.population > 0) {
             const cmd = { type: 'scoutTeam' as const, op: 'train' as const, bodyId: body.id, sector: sec.index };
@@ -941,10 +967,11 @@ export class Hud {
         f.dataset.role = 'card-focus';
       }
     }
-    const more = this.btn('Ayrıntı', 'Ayrıntı', () => g.showDetails(p), c);
+    const more = this.btn('Ayrıntı', 'Ayrıntı', () => g.showDetails(own ? { kind: 'sector', bodyId: own.bodyId, index: own.index } : p), c);
     more.dataset.role = 'card-details';
     // Actions in one row at the bottom of the card.
     const acts = c.appendChild(el('div', 'card-acts'));
     for (const b of [...c.querySelectorAll<HTMLButtonElement>(':scope > button')]) acts.appendChild(b);
+    this.cardEl.scrollTop = scroll;
   }
 }
