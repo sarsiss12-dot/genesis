@@ -1,4 +1,6 @@
 # GENESIS — Maden sahaları, stratejik kompleks yuvaları ve genişleme
+> **Güncel tasarım standardı:** [COMPLEX_ECONOMY_V1.md](COMPLEX_ECONOMY_V1.md). Aşağıdaki tarihsel öneri ve kod incelemesi korunmuştur; kompleks, modül, yerleşim ve maden kurallarında V1 önceliklidir.
+
 Tarih: 2026-12-22. Durum: kullanıcı talebinden türetilen tasarım önerisi; sayı/verim dengeleri taslak, uygulama ve kabul değil. Aktif F6.3-CLOSE ve faz sırası değiştirilmez. Kök sözleşmeler ilk yörünge F7 öncesinde değerlendirilmeli; ayrıntılı genişleme sonraki gerçek içerikle.
 
 ## 1. Mevcut durum (kod incelemesi)
