@@ -114,7 +114,7 @@ button.active {
   right: calc(8px + env(safe-area-inset-right, 0));
   top: calc(52px + env(safe-area-inset-top, 0));
   bottom: calc(54px + env(safe-area-inset-bottom, 0));
-  width: min(360px, 42vw);
+  width: min(360px, calc(42vw / var(--hud-z)));
   overflow-y: auto;
   background: rgba(10, 16, 28, 0.94);
   border: 1px solid rgba(140, 170, 220, 0.35);
@@ -134,12 +134,16 @@ button.active {
 }
 .details .close {
   align-self: flex-end;
+  /* F6.1-01a: the close button stays reachable while a long dialog is scrolled (any HUD scale). */
+  position: sticky;
+  top: 0;
+  z-index: 2;
 }
 /* Population / life panel (F3.0-08): left side, compact; touch targets >= 40 px. */
 .life-panel {
   right: auto;
   left: calc(8px + env(safe-area-inset-left, 0));
-  width: min(380px, 52vw);
+  width: min(380px, calc(52vw / var(--hud-z)));
   font-size: 12px;
   gap: 4px;
 }
@@ -187,7 +191,7 @@ button.active {
   left: 50%;
   bottom: calc(56px + env(safe-area-inset-bottom, 0));
   transform: translateX(-50%);
-  max-width: 70vw;
+  max-width: calc(70vw / var(--hud-z));
   background: rgba(40, 20, 20, 0.92);
   border: 1px solid #a55;
   border-radius: 8px;
@@ -913,7 +917,7 @@ button.active .pg-card-s {
 }
 /* Economy panel (F4.0-09): same column as the life panel; tabs keep it usable at 640x360. */
 .economy-panel {
-  width: min(420px, 60vw);
+  width: min(420px, calc(60vw / var(--hud-z)));
   box-sizing: border-box;
 }
 .economy-panel .ep-tabs button {
@@ -977,11 +981,10 @@ button.active .pg-card-s {
 .economy-panel button.danger {
   background: #7a2020;
 }
-@media (max-width: 700px) {
-  .economy-panel {
-    width: calc(100vw - 16px);
-    font-size: 11px;
-  }
+/* F6.1-01a: by effective (zoomed) HUD width, set in game.ts */
+:root.hud-n700 .economy-panel {
+  width: calc(100vw / var(--hud-z) - 16px);
+  font-size: 11px;
 }
 
 /* ===================================================================
@@ -1001,6 +1004,7 @@ button.active .pg-card-s {
   --h-danger: #e57f6b;
   --hud-alpha: 1;
   --hud-scale: 1;
+  --hud-z: 1;
   --h-panel: rgb(27 32 36 / calc(0.94 * var(--hud-alpha)));
   --h-bar: rgb(16 19 22 / calc(0.9 * var(--hud-alpha)));
   --h-line: rgb(120 96 68 / 0.55);
@@ -1123,42 +1127,40 @@ button.danger {
 .topbar .speed-menu {
   display: none;
 }
-@media (max-width: 900px) {
-  .topbar .speed-wide {
-    display: none;
-  }
-  .topbar .speed-menu {
-    display: inline-flex;
-  }
-  .topbar .res .caret,
-  .topbar .scope-n {
-    display: none;
-  }
-  .topbar button {
-    padding: 0 6px;
-  }
-  .topbar .res {
-    gap: 2px;
-  }
+/* F6.1-01a: by effective (zoomed) HUD width, set in game.ts */
+:root.hud-n900 .topbar .speed-wide {
+  display: none;
 }
-@media (max-width: 700px) {
-  .topbar .clock {
-    font-size: 0.85em;
-    max-width: 5.2em;
-    white-space: normal;
-    line-height: 1.1;
-    text-align: center;
-  }
-  .topbar .scope {
-    min-width: 44px;
-  }
+:root.hud-n900 .topbar .speed-menu {
+  display: inline-flex;
+}
+:root.hud-n900 .topbar .res .caret,
+:root.hud-n900 .topbar .scope-n {
+  display: none;
+}
+:root.hud-n900 .topbar button {
+  padding: 0 6px;
+}
+:root.hud-n900 .topbar .res {
+  gap: 2px;
+}
+/* F6.1-01a: by effective (zoomed) HUD width, set in game.ts */
+:root.hud-n700 .topbar .clock {
+  font-size: 0.85em;
+  max-width: 5.2em;
+  white-space: normal;
+  line-height: 1.1;
+  text-align: center;
+}
+:root.hud-n700 .topbar .scope {
+  min-width: 44px;
 }
 /* --- dropdown under a top-bar button ----------------------------------- */
 .hud-drop {
   position: fixed;
   z-index: 30;
   min-width: 220px;
-  max-width: min(340px, calc(100vw - 8px));
+  max-width: min(340px, calc(100vw / var(--hud-z) - 8px));
   box-sizing: border-box;
   overflow-y: auto;
   background: var(--h-panel);
@@ -1252,13 +1254,14 @@ button.danger {
 .modules .mod-more {
   display: none;
 }
-@media (max-height: 420px) {
-  .modules .fold {
-    display: none;
-  }
-  .modules .mod-more {
-    display: flex;
-  }
+:root.hud-short .modules .fold {
+  display: none;
+}
+:root.hud-short .modules .mod-more {
+  display: flex;
+}
+:root.hud-tiny .modules .fold2 {
+  display: none;
 }
 /* --- panels share the column right of the strip ------------------------ */
 .details {
@@ -1289,18 +1292,17 @@ button.danger {
   min-height: 0;
   flex: 1 1 auto;
 }
-@media (max-width: 700px) {
-  /* The economy tables need the width; the life panel keeps the planet visible. */
-  .economy-panel {
-    width: calc(100vw - var(--h-strip) - 14px);
-  }
+/* F6.1-01a: by effective (zoomed) HUD width, set in game.ts */
+/* The economy tables need the width; the life panel keeps the planet visible. */
+:root.hud-n700 .economy-panel {
+  width: calc(100vw / var(--hud-z) - var(--h-strip) - 14px);
 }
 /* --- selection card (bottom right) -------------------------------------- */
 .card {
   position: fixed;
   right: calc(8px + env(safe-area-inset-right, 0));
   bottom: calc(52px + env(safe-area-inset-bottom, 0));
-  width: min(230px, 38vw);
+  width: min(230px, calc(38vw / var(--hud-z)));
   box-sizing: border-box;
   background: var(--h-panel);
   border: 1px solid var(--h-bronze);
@@ -1361,6 +1363,18 @@ button.danger {
 }
 [hidden] {
   display: none !important;
+}
+/* F6.1-01a: one real HUD scale (70–120 %). CSS zoom scales the layout, boxes and hit areas of
+   every HUD root together; viewport units inside are divided by --hud-z above. */
+#hud,
+.details,
+.layers,
+.hud-drop,
+.modules,
+.card,
+.toast,
+.perf {
+  zoom: var(--hud-z);
 }
 .topbar .classic {
   flex: 1 1 auto;

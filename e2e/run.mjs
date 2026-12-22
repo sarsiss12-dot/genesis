@@ -5,6 +5,7 @@ import { runPerf } from './perf.e2e.mjs';
 import { runPregame } from './pregame.e2e.mjs';
 import { runHudUi } from './hudui.e2e.mjs';
 import { runVehicles } from './vehicles.e2e.mjs';
+import { runAndroid } from './android.e2e.mjs';
 import { chromium } from 'playwright';
 
 const outDir = new URL('./results/', import.meta.url).pathname;
@@ -31,6 +32,18 @@ try {
     const browser = await chromium.launch();
     try {
       await runVehicles(browser, server.url, outDir, (name, pass, detail = '') => {
+        ok &&= !!pass;
+        console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
+      });
+    } finally {
+      await browser.close();
+    }
+  }
+  if (which === 'android') {
+    // Quick run of the F6.1-01 Android checks alone (also part of 'ui').
+    const browser = await chromium.launch();
+    try {
+      await runAndroid(browser, server.url, outDir, (name, pass, detail = '') => {
         ok &&= !!pass;
         console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
       });

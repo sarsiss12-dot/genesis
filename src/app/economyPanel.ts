@@ -1,3 +1,4 @@
+import { morphChildren } from './morph';
 /**
  * Compact economy panel (F4.0-09). One colony at a time, five tabs so it fits
  * a 640x360 landscape phone: resources (stock, reserved, net per hour, time
@@ -8,6 +9,7 @@
  * (planHour, buildPreview, demolishPreview, suggestBuild), so the panel shows
  * exactly what the next hour will do. Not the final HUD (F4.x HUD package).
  */
+import { hudZoom } from './hud';
 import { hasSite, slotCount } from '../sim/sites';
 import { colonyFlows, colonyOf, type ColonyFlows } from '../sim/life';
 import {
@@ -174,7 +176,7 @@ export class EconomyPanel {
     this.el.classList.toggle('hidden', !on);
     if (on) {
       const hud = document.getElementById('hud')?.getBoundingClientRect();
-      this.el.style.top = hud && hud.bottom > 46 ? `${Math.ceil(hud.bottom) + 6}px` : '';
+      this.el.style.top = hud && hud.bottom > 50 * hudZoom() ? `${Math.ceil(hud.bottom / hudZoom()) + 6}px` : '';
       const sel = this.host.selectedSector();
       if (sel) {
         this.bodyId = sel.bodyId;
@@ -208,7 +210,7 @@ export class EconomyPanel {
     this.sentAt = this.host.state.tick;
   }
 
-  private add<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls?: string, parent: HTMLElement = this.el): HTMLElementTagNameMap[K] {
+  private add<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls?: string, parent: HTMLElement = this.root): HTMLElementTagNameMap[K] {
     const e = document.createElement(tag);
     if (text) e.textContent = text;
     if (cls) e.className = cls;
@@ -219,18 +221,31 @@ export class EconomyPanel {
   private button(label: string, aria: string, fn: () => void, parent: HTMLElement, active = false): HTMLButtonElement {
     const b = this.add('button', label, active ? 'active' : undefined, parent);
     b.setAttribute('aria-label', aria);
-    b.addEventListener('click', fn);
+    b.onclick = fn;
     return b;
   }
 
+  /** Where `add` builds by default: the detached shell during a render (F6.1-01b). */
+  private root: HTMLElement = document.createElement('div');
+
+  /** Rebuild into a detached shell, then patch the live panel in place (scroll, focus and touch survive). */
   render(): void {
+    this.root = this.el.cloneNode(false) as HTMLElement;
+    try {
+      this.compose();
+    } finally {
+      morphChildren(this.el, this.root);
+      this.root = this.el;
+    }
+  }
+
+  private compose(): void {
     const me = this.me();
     const s = this.host.state;
     if (!me?.life) return;
     this.lastHour = Math.floor(s.tick / 60);
     const cols = me.life.colonies;
     if (this.bodyId === null || !colonyOf(me, this.bodyId)) this.bodyId = cols[0]?.bodyId ?? null;
-    this.el.replaceChildren();
     const head = this.add('div', '', 'lp-head');
     this.add('h3', 'Ekonomi', undefined, head);
     this.button('✕', 'Kapat', () => this.toggle(false), head).className = 'close';
@@ -259,6 +274,8 @@ export class EconomyPanel {
     const f = colonyFlows(s, me, col);
     const plan = planHour(s, me, col, f, s.lifeNext, false);
     const pane = this.add('div', '', 'ep-pane');
+    // A new tab or colony starts at the top; the same one keeps its scroll (F6.1-01b).
+    pane.dataset.key = `${this.tab}:${this.bodyId}`;
     pane.dataset.role = `ep-${this.tab}`;
     if (this.tab === 'res') this.resources(pane, me, col, f, plan);
     else if (this.tab === 'build') this.build(pane, me, col, f);
@@ -308,8 +325,8 @@ export class EconomyPanel {
       this.add('td', d ? signed(d) : '0', undefined, tr);
       this.add('td', timeLeft(st, d), undefined, tr);
       const pick = () => ((this.material = this.material === m ? null : m), this.render());
-      tr.addEventListener('click', pick);
-      tr.addEventListener('keydown', (e) => (e.key === 'Enter' ? pick() : undefined));
+      tr.onclick = pick;
+      tr.onkeydown = (e) => (e.key === 'Enter' ? pick() : undefined);
     }
     if (this.material) this.materialDetail(pane, col, this.material, reasons.by.get(this.material) ?? []);
     if (reasons.general.length) this.add('p', `Durum: ${reasons.general.join('; ')}`, 'warn', pane).dataset.role = 'ep-reasons';
@@ -361,7 +378,7 @@ export class EconomyPanel {
       o.value = String(i);
       o.selected = i === this.sector;
     }
-    sel.addEventListener('change', () => ((this.sector = Number(sel.value)), (this.pick = null), (this.slot = null), this.render()));
+    sel.onchange = () => ((this.sector = Number(sel.value)), (this.pick = null), (this.slot = null), this.render());
     this.button('Yüzey', 'Yüzey katmanı', () => ((this.layer = 'surface'), (this.pick = null), this.render()), row, this.layer === 'surface');
     this.button('Yeraltı', 'Yeraltı katmanı', () => ((this.layer = 'underground'), (this.pick = null), this.render()), row, this.layer === 'underground');
     const sec = body.sectors[this.sector]!;
@@ -424,7 +441,7 @@ export class EconomyPanel {
         range.value = String(cur ?? 0);
         range.setAttribute('aria-label', 'Yapının sektördeki yeri');
         range.dataset.role = 'ep-slot-range';
-        range.addEventListener('change', () => ((this.slot = Number(range.value)), this.render()));
+        range.onchange = () => ((this.slot = Number(range.value)), this.render());
         this.button('▶', 'Hayalet yapıyı bir yer ileri al', () => move(1), prow).dataset.role = 'ep-slot-next';
         if (this.slot !== null) this.button('Otomatik', 'En yakın düz boş yere bırak', () => ((this.slot = null), this.render()), prow);
         this.add('p', 'İpucu: gezegende bu sektöre dokunarak yeri seçebilirsiniz.', 'hint', box);
@@ -535,7 +552,7 @@ export class EconomyPanel {
       o.value = k;
       o.selected = k === this.zoneForm.kind;
     }
-    kind.addEventListener('change', () => (this.zoneForm.kind = kind.value as ZoneKind));
+    kind.onchange = () => (this.zoneForm.kind = kind.value as ZoneKind);
     this.button('Bölge ekle', 'Bölge ekle', () => this.send({ type: 'zone', bodyId: col.bodyId, op: 'add', from: this.zoneForm.from, to: this.zoneForm.to, kind: this.zoneForm.kind }), form);
     // Brush: start the range at the sector selected on the map.
     const sel = this.host.selectedSector();
@@ -566,7 +583,7 @@ export class EconomyPanel {
       o.value = t;
       o.selected = t === this.demo.building;
     }
-    bsel.addEventListener('change', () => ((this.demo.building = (bsel.value || null) as BuildingType | null), re()));
+    bsel.onchange = () => ((this.demo.building = (bsel.value || null) as BuildingType | null), re());
     this.button('−', 'Yıkım adedini azalt', () => ((this.demo.count = Math.max(1, this.demo.count - 1)), re()), dr).disabled = this.demo.count <= 1;
     this.add('span', `en çok ${this.demo.count}`, 'lp-share', dr);
     this.button('+', 'Yıkım adedini artır', () => ((this.demo.count = Math.min(50, this.demo.count + 1)), re()), dr);
@@ -622,6 +639,6 @@ export class EconomyPanel {
       o.value = String(i);
       o.selected = i === value;
     }
-    sel.addEventListener('change', () => set(Number(sel.value)));
+    sel.onchange = () => set(Number(sel.value));
   }
 }

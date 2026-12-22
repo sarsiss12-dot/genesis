@@ -1,3 +1,4 @@
+import { morphChildren } from './morph';
 /**
  * Compact "Nüfus / Yaşam" panel (F3.0-08). Small, toggleable, in the existing
  * details-panel style; one colony at a time (colony selector when a state
@@ -7,6 +8,7 @@
  * policy and an ecology summary. Every change goes through a command; the
  * panel only reads state. Not the final HUD design (out of F3.0 scope).
  */
+import { hudZoom } from './hud';
 import { colonyFlows, colonyOf, HARVEST_LABEL, JOB_LABEL, unrestRisk, type ColonyFlows } from '../sim/life';
 import { ARID_SOIL, faunaCap, floraCapEff } from '../sim/ecology';
 import { designOf } from '../sim/speciesRules';
@@ -65,7 +67,7 @@ export class LifePanel {
     if (on) {
       // On narrow screens the HUD wraps to two rows: open below it, never over the toolbar.
       const hud = document.getElementById('hud')?.getBoundingClientRect();
-      this.el.style.top = hud && hud.bottom > 46 ? `${Math.ceil(hud.bottom) + 6}px` : '';
+      this.el.style.top = hud && hud.bottom > 50 * hudZoom() ? `${Math.ceil(hud.bottom / hudZoom()) + 6}px` : '';
       this.render();
     }
   }
@@ -103,15 +105,23 @@ export class LifePanel {
     this.sentAt = this.host.state.tick;
   }
 
+  /** F6.1-01b: rebuild into a detached shell, then patch the live panel in place. */
   render(): void {
+    const shell = this.el.cloneNode(false) as HTMLElement;
+    try {
+      this.build(shell);
+    } finally {
+      morphChildren(this.el, shell);
+    }
+  }
+
+  private build(root: HTMLElement): void {
     const me = this.me();
     const s = this.host.state;
     if (!me?.life) return;
     this.lastHour = Math.floor(s.tick / 60);
     const cols = me.life.colonies;
     if (this.bodyId === null || !colonyOf(me, this.bodyId)) this.bodyId = cols[0]?.bodyId ?? null;
-    const root = this.el;
-    root.replaceChildren();
     const add = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls?: string, parent: HTMLElement = root) => {
       const e = document.createElement(tag);
       if (text) e.textContent = text;
@@ -122,7 +132,7 @@ export class LifePanel {
     const button = (label: string, aria: string, fn: () => void, parent: HTMLElement, active = false) => {
       const b = add('button', label, active ? 'active' : undefined, parent);
       b.setAttribute('aria-label', aria);
-      b.addEventListener('click', fn);
+      b.onclick = fn;
       return b;
     };
     const head = add('div', '', 'lp-head');

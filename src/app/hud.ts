@@ -1,3 +1,4 @@
+import { morphChildren } from './morph';
 /**
  * HUD.1 dark-bronze HUD (docs/DESIGN_HUD_DIRECTION.md, DESIGN_HUD_FUNCTIONS.md):
  * one-row top bar with scope + resource dropdowns + clock + speed + menu, a
@@ -50,7 +51,14 @@ export const MODULES: readonly ModuleSpec[] = [
 ];
 type DropKind = ResKind | 'menu' | 'speed' | 'more';
 /** Modules folded behind "Diğer modüller" on short screens (besides locked ones). */
+/** F6.1-01a: the HUD zoom factor (CSS --hud-z), 1 when unset. */
+export function hudZoom(): number {
+  const z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hud-z'));
+  return Number.isFinite(z) && z > 0 ? z : 1;
+}
 const FOLDED: ReadonlySet<ModuleId> = new Set<ModuleId>(['units', 'automation']);
+/** Second tier, only when the effective HUD height is below HUD_TINY_PX (see game.ts). */
+const FOLDED_TINY: ReadonlySet<ModuleId> = new Set<ModuleId>(['map', 'vehicles']);
 
 /** Horizontal room the selection card needs right of an open left panel (px). */
 const CARD_ROOM = 240;
@@ -78,7 +86,7 @@ export class Hud {
   private drop: { kind: DropKind; anchor: HTMLElement } | null = null;
   private readonly dropEl: HTMLElement;
   private readonly modEl: HTMLElement;
-  private readonly modPanel: HTMLElement;
+  private modPanel: HTMLElement;
   private readonly cardEl: HTMLElement;
   private readonly resBtn = new Map<ResKind, HTMLButtonElement>();
   private readonly modBtn = new Map<ModuleId, HTMLButtonElement>();
@@ -130,7 +138,7 @@ export class Hud {
     if (label) b.appendChild(el('span', 'lbl', label));
     b.setAttribute('aria-label', aria);
     b.title = aria;
-    b.addEventListener('click', fn);
+    b.onclick = fn;
     parent.appendChild(b);
     return b;
   }
@@ -196,6 +204,8 @@ export class Hud {
       }
       // F5.0-05: with research open, the unit list folds too on short screens (strip height).
       if (m.locked || FOLDED.has(m.id)) b.classList.add('fold');
+      // F6.1-01a: very short effective height (120 % HUD on a 360 px screen) folds a second tier.
+      else if (FOLDED_TINY.has(m.id)) b.classList.add('fold2');
       this.modBtn.set(m.id, b);
     }
     // Short screens: locked modules fold behind one button (all eight stay reachable).
@@ -319,13 +329,16 @@ export class Hud {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const side = this.drop!.kind === 'more';
-    const w = Math.min(this.dropEl.offsetWidth || 260, vw - 8);
+    // F6.1-01a: the box is zoomed with the HUD. Work in screen px, write its own (unzoomed) CSS px.
+    const z = hudZoom();
+    const box = this.dropEl.getBoundingClientRect();
+    const w = Math.min(box.width || 260 * z, vw - 8);
     // Directly below the button (beside it for the module strip), clamped into the viewport.
     const left = side ? a.right + 4 : Math.max(4, Math.min(a.left, vw - w - 4));
-    const top = side ? Math.max(4, Math.min(a.top, vh - this.dropEl.offsetHeight - 4)) : a.bottom + 4;
-    this.dropEl.style.left = `${Math.round(left)}px`;
-    this.dropEl.style.top = `${Math.round(top)}px`;
-    this.dropEl.style.maxHeight = `${Math.max(80, Math.floor(vh - top - 6))}px`;
+    const top = side ? Math.max(4, Math.min(a.top, vh - box.height - 4)) : a.bottom + 4;
+    this.dropEl.style.left = `${Math.round(left / z)}px`;
+    this.dropEl.style.top = `${Math.round(top / z)}px`;
+    this.dropEl.style.maxHeight = `${Math.max(80, Math.floor((vh - top - 6) / z))}px`;
   }
 
   private renderDrop(): void {
@@ -374,7 +387,8 @@ export class Hud {
       }
     } else if (d.kind === 'more') {
       box.setAttribute('aria-label', 'Diğer modüller');
-      for (const m of MODULES.filter((x) => x.locked || FOLDED.has(x.id))) {
+      const tiny = document.documentElement.classList.contains('hud-tiny');
+      for (const m of MODULES.filter((x) => x.locked || FOLDED.has(x.id) || (tiny && FOLDED_TINY.has(x.id)))) {
         const b = this.btn(m.label, m.locked ? `${m.label} (kilitli)` : m.label, () => {
           this.closeDrop();
           this.openModule(m.id);
@@ -458,6 +472,22 @@ export class Hud {
     c.classList.add('close');
   }
 
+  /**
+   * F6.1-01b: rebuild the module panel into a detached shell, then patch the live one in place,
+   * so its scroll position, focused field and a touch in progress survive the hourly refresh.
+   */
+  private inPlace(build: () => void): void {
+    const live = this.modPanel;
+    const shell = live.cloneNode(false) as HTMLElement;
+    this.modPanel = shell;
+    try {
+      build();
+    } finally {
+      this.modPanel = live;
+      morphChildren(live, shell);
+    }
+  }
+
   private renderModule(): void {
     const id = this.module;
     if (!id) return;
@@ -486,10 +516,10 @@ export class Hud {
     const key = researchSig(g.state, st, this.researchUi);
     if (!force && key === this.researchKey) return;
     this.researchKey = key;
-    const scroll = this.modPanel.scrollTop;
-    this.panelHead('Araştırma');
-    renderResearch(this.modPanel, g.state, g.player, this.researchUi, (env) => g.submit(env), () => this.renderResearchPanel(true));
-    this.modPanel.scrollTop = scroll;
+    this.inPlace(() => {
+      this.panelHead('Araştırma');
+      renderResearch(this.modPanel, g.state, g.player, this.researchUi, (env) => g.submit(env), () => this.renderResearchPanel(true));
+    });
     applyResearchJump(this.modPanel, this.researchUi);
   }
 
@@ -505,7 +535,7 @@ export class Hud {
     const active = document.activeElement;
     if (!force && active && this.modPanel.contains(active) && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT')) return;
     this.vehicleKey = key;
-    const scroll = this.modPanel.scrollTop;
+    this.inPlace(() => {
     this.panelHead('Araçlar');
     renderVehicles(this.modPanel, {
       state: g.state,
@@ -525,7 +555,7 @@ export class Hud {
         g.selection = { kind: 'unit', unitId: id };
       },
     });
-    this.modPanel.scrollTop = scroll;
+    });
   }
 
   // ------------------------------------------------------------ map overlays
@@ -631,6 +661,7 @@ export class Hud {
     const sig = `${pins.join(',')}|${g.selectedUnit}|${list.map((u) => `${u.id}:${u.status}:${u.bodyId}:${Math.floor(u.angle * 64)}`).join(',')}`;
     if (sig === this.unitsSig && !this.modPanel.classList.contains('hidden') && this.modPanel.dataset.module === 'units') return;
     this.unitsSig = sig;
+    this.inPlace(() => {
     this.panelHead('Birlikler');
     const p = this.modPanel;
     p.appendChild(el('p', 'hint', 'Hızlı seçim: ★ ile sabitleyin (bu cihazda saklanır). "Seç" birimi vurgular, ⌖ kamerayı birimin gövdesine götürür.'));
@@ -664,6 +695,7 @@ export class Hud {
     if (!list.length) box.appendChild(el('p', 'hint', 'Biriminiz yok.'));
     for (const u of list.slice(0, 40)) row(u, box);
     if (list.length > 40) box.appendChild(el('p', 'hint', `+${list.length - 40} birim daha`));
+    });
   }
 
   // ------------------------------------------------------------ selection card

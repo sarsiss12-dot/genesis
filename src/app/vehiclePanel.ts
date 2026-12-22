@@ -91,7 +91,7 @@ export function renderVehicles(panel: HTMLElement, c: VehicleCtx): void {
     b.setAttribute('aria-label', block ? `${aria} — ${block}` : aria);
     b.title = block ?? aria;
     b.disabled = !!block;
-    b.addEventListener('click', fn);
+    b.onclick = fn;
     parent.appendChild(b);
     return b;
   };
@@ -191,11 +191,11 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
     o.value = k;
     o.selected = k === ui.cls;
   }
-  clsSel.addEventListener('change', () => {
+  clsSel.onchange = () => {
     ui.cls = clsSel.value as VehicleClass;
     ui.parts = usableTemplate(state, st, ui.cls, ui.role, style);
     c.rerender();
-  });
+  };
   const roleSel = row1.appendChild(el('select'));
   roleSel.dataset.role = 'vp-role';
   roleSel.setAttribute('aria-label', 'Rol');
@@ -204,11 +204,11 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
     o.value = r;
     o.selected = r === ui.role;
   }
-  roleSel.addEventListener('change', () => {
+  roleSel.onchange = () => {
     ui.role = roleSel.value as VehicleRole;
     ui.parts = usableTemplate(state, st, ui.cls, ui.role, style);
     c.rerender();
-  });
+  };
   btn('Hazır şablon', 'Bu sınıf ve rol için hazır şablonu yükle (kullanılamayan parçalar kullanılabilir olanla değişir)', () => {
     ui.parts = usableTemplate(state, st, ui.cls, ui.role, style);
     c.rerender();
@@ -230,11 +230,11 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
       o.selected = parts[slot] === p.id;
     }
     if (!parts[slot]) sel.value = '';
-    sel.addEventListener('change', () => {
+    sel.onchange = () => {
       if (sel.value) parts[slot] = sel.value;
       else delete parts[slot];
       c.rerender();
-    });
+    };
   }
   const issues = designIssues(state, st, ui.cls, style, parts);
   const prevSeed = ui.editing !== null && book ? (latest(book, ui.editing)?.seed ?? 1) : [...ui.name].reduce((h, ch) => (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0, 7);
@@ -256,10 +256,10 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
   name.placeholder = 'Tasarım adı';
   name.dataset.role = 'vp-name';
   name.setAttribute('aria-label', 'Tasarım adı');
-  name.addEventListener('change', () => {
+  name.onchange = () => {
     ui.name = name.value;
     c.rerender();
-  });
+  };
   btn('🎲', 'Rastgele ad (benzersiz)', () => {
     const used = new Set(designs(book).map((b) => b.name.toLowerCase()));
     for (let k = 0; k < 40; k++) {

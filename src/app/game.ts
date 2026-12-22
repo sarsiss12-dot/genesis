@@ -66,7 +66,8 @@ export interface ViewSettings {
 }
 export const FOCUS_YS = [50, 68] as const;
 export const HUD_ALPHAS = [700, 850, 1000] as const;
-export const HUD_SCALES = [90, 100, 115] as const;
+export { HUD_SCALES, HUD_SHORT_PX, HUD_TINY_PX, normalizeHudScale } from './hudScale';
+import { HUD_SCALES, HUD_SHORT_PX, HUD_TINY_PX, normalizeHudScale } from './hudScale';
 
 /** Mean frame time (ms) above which automatic quality drops to low. */
 export const AUTO_QUALITY_SLOW_MS = 40;
@@ -89,7 +90,7 @@ export function loadSettings(): ViewSettings {
       autoQuality: typeof v.autoQuality === 'boolean' ? v.autoQuality : v.quality === undefined,
       devOverlay: v.devOverlay === true,
       hudAlpha: (HUD_ALPHAS as readonly unknown[]).includes(v.hudAlpha) ? v.hudAlpha! : d.hudAlpha,
-      hudScale: (HUD_SCALES as readonly unknown[]).includes(v.hudScale) ? v.hudScale! : d.hudScale,
+      hudScale: v.hudScale === undefined ? d.hudScale : normalizeHudScale(v.hudScale),
       focusY: (FOCUS_YS as readonly unknown[]).includes(v.focusY) ? v.focusY! : d.focusY,
       vignette: v.vignette === true,
     };
@@ -192,13 +193,26 @@ export class Game {
     this.perfEl.classList.toggle('hidden', !st.devOverlay);
     const root = document.documentElement.style;
     root.setProperty('--hud-alpha', String(st.hudAlpha / 1000));
-    root.setProperty('--hud-scale', String(st.hudScale / 100));
+    // F6.1-01a: real HUD scale. CSS zoom on the HUD roots scales layout, boxes and hit areas together
+    // (no transform: hit-testing and layout stay in step); the world canvas and its zoom are untouched.
+    root.setProperty('--hud-z', String(st.hudScale / 100));
+    this.applyHudShort();
     if (st.vignette && !document.getElementById('vignette')) {
       const v = document.createElement('div');
       v.id = 'vignette';
       this.canvas.after(v);
     }
     document.body.classList.toggle('vignette', st.vignette);
+  }
+
+  /** Folding follows the effective (zoomed) HUD height, not the raw viewport height. */
+  private applyHudShort(): void {
+    const z = this.settings.hudScale / 100;
+    const c = document.documentElement.classList;
+    c.toggle('hud-short', window.innerHeight / z < HUD_SHORT_PX);
+    c.toggle('hud-tiny', window.innerHeight / z < HUD_TINY_PX);
+    c.toggle('hud-n900', window.innerWidth / z <= 900);
+    c.toggle('hud-n700', window.innerWidth / z <= 700);
   }
 
   constructor(
@@ -224,7 +238,10 @@ export class Game {
     const vis = layoutSystem(this.session.state, 0).get(this.session.state.homeBodyId)!;
     this.camera.focus(vis, (Math.min(this.camera.width, this.camera.height) * 0.3) / vis.r);
     this.lockOn(this.session.state.homeBodyId);
-    const later = () => this.scheduleResize();
+    const later = () => {
+      this.applyHudShort();
+      this.scheduleResize();
+    };
     window.addEventListener('resize', later);
     window.addEventListener('orientationchange', later);
     window.visualViewport?.addEventListener('resize', later);
@@ -315,6 +332,8 @@ export class Game {
 
   /** Presentation settings panel (quality, resolution cap, debug overlay, perf panel). */
   openSettings(): void {
+    // F6.1-01b: re-rendering after a choice keeps the dialog's scroll position (same dialog, same place).
+    const keep = this.details.dataset.kind === 'settings' && !this.details.classList.contains('hidden') ? this.details.scrollTop : 0;
     this.details.replaceChildren();
     const close = document.createElement('button');
     close.textContent = '✕';
@@ -369,7 +388,10 @@ export class Game {
       ['Açık', 'Vinyet açık', st.vignette, () => ((st.vignette = true), this.applyHudSettings(), this.saveSettings())],
       ['Kapalı', 'Vinyet kapalı', !st.vignette, () => ((st.vignette = false), this.applyHudSettings(), this.saveSettings())],
     ]);
-    row('Arayüz ölçeği', HUD_SCALES.map((k) => [`%${k}`, `Arayüz ölçeği ${k}`, st.hudScale === k, () => this.setHudLook(st.hudAlpha, k)] as [string, string, boolean, () => void]));
+    row('Arayüz ölçeği', [
+      ...HUD_SCALES.map((k) => [`%${k}`, `Arayüz ölçeği ${k}`, st.hudScale === k, () => (this.setHudLook(st.hudAlpha, k))] as [string, string, boolean, () => void]),
+      ['Sıfırla', 'Arayüz ölçeğini sıfırla (%100)', false, () => this.setHudLook(st.hudAlpha, 100)],
+    ]);
     const a = this.art.stats;
     const info = document.createElement('p');
     info.className = 'hint';
@@ -377,6 +399,7 @@ export class Game {
     this.details.appendChild(info);
     this.details.dataset.kind = 'settings';
     this.details.classList.remove('hidden');
+    this.details.scrollTop = keep;
   }
 
   private saveSettings(): void {
@@ -691,14 +714,13 @@ export class Game {
         this.onPan(a.dx, a.dy, a.at);
         return;
       case 'pinch':
-        // A second finger cancels the one-finger gesture; zoom keeps the lock and its angle.
+        // A second finger cancels the one-finger gesture. F6.1-01c: the finger midpoint pans and the
+        // spread zooms around it at the same time, also while following: the lock keeps the new
+        // offset in the body's frame (relock), so it moves and turns with the body from then on.
         this.drag = null;
         this.cancelFlight();
-        if (this.lock) this.camera.zoomAt(a.factor, a.center);
-        else {
-          this.camera.pan(a.dx, a.dy);
-          this.camera.zoomAt(a.factor, a.center);
-        }
+        this.camera.pan(a.dx, a.dy);
+        this.camera.zoomAt(a.factor, a.center);
         this.relock();
         return;
       case 'longPress':

@@ -306,11 +306,11 @@ export async function runHudUi(browser, baseUrl, outDir, check) {
 
     // --- settings: HUD opacity/scale saved
     await page.evaluate(() => window.__genesis.game.openSettings());
-    await click(page, page.getByRole('button', { name: 'Arayüz ölçeği 115' }), t);
-    const set = await page.evaluate(() => ({ saved: JSON.parse(localStorage.getItem('genesis.view')).hudScale, css: document.documentElement.style.getPropertyValue('--hud-scale') }));
+    await click(page, page.getByRole('button', { name: 'Arayüz ölçeği 120', exact: true }), t);
+    const set = await page.evaluate(() => ({ saved: JSON.parse(localStorage.getItem('genesis.view')).hudScale, css: document.documentElement.style.getPropertyValue('--hud-z') }));
     const l2 = await layout(page);
-    await click(page, page.getByRole('button', { name: 'Arayüz ölçeği 100' }), t);
-    check(`hud (${n}): HUD scale setting is saved and applied; layout still fits at 115%`, set.saved === 115 && set.css === '1.15' && !l2.out.length && !l2.clash.length && l2.rows === 1, JSON.stringify({ set, l2 }));
+    await click(page, page.getByRole('button', { name: 'Arayüz ölçeği 100', exact: true }), t);
+    check(`hud (${n}): HUD scale setting is saved and applied (F6.1: steps 70–120, CSS zoom); layout still fits at 120%`, set.saved === 120 && set.css === '1.2' && !l2.out.length && !l2.clash.length && l2.rows === 1, JSON.stringify({ set, l2 }));
     await page.keyboard.press('Escape');
     check(`hud (${n}): no page errors`, errors.length === 0, errors.join(' | '));
     await ctx.close();

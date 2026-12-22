@@ -96,7 +96,7 @@ export function renderResearch(panel: HTMLElement, state: GameState, viewer: Id,
     const b = el('button', undefined, label);
     b.setAttribute('aria-label', aria);
     b.title = aria;
-    b.addEventListener('click', fn);
+    b.onclick = fn;
     parent.appendChild(b);
     return b;
   };
@@ -155,7 +155,7 @@ export function renderResearch(panel: HTMLElement, state: GameState, viewer: Id,
     o.value = f;
     o.selected = rs.focus === f;
   }
-  sel.addEventListener('change', () => submit({ issuer: viewer, cmd: { type: 'research', op: 'focus', focus: sel.value as (typeof FOCI)[number] } }));
+  sel.onchange = () => submit({ issuer: viewer, cmd: { type: 'research', op: 'focus', focus: sel.value as (typeof FOCI)[number] } });
   const sug = suggestResearch(rs, rs.focus, rate);
   if (sug) {
     const row = panel.appendChild(el('div', 'lp-row rp-sug'));
