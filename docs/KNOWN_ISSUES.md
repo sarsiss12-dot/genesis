@@ -234,6 +234,7 @@ M1'de hibrit-formamid yeraltı kemotrof 3k koloni 30 günde 55 t rafine ürün y
 - Orta zoomda (863×360 kaynak katmanı) mülkiyet halkası hâlâ belirgin mavi bant gibi okunuyor; sağ kenarda gri bir hava/sınır çizgisi seçilebiliyor; arazi kenarı yer yer sivri. Kullanıcı görsel değerlendirmesi yapılmadı.
 - **F6.1-04:** bu pakette yeni kod yok (bütçe P0'a ayrıldı). Mevcut: kompleks site'leri (F5.1-02), ekip ETA'sı (`order.arrive`), deniz tabanı portu testi. Çok yuvalı footprint ve en yakın ulaşılabilir depo seçimi F6.2'ye.
 - **F6.2-02:** üç kompleks şablonu (yaşam, bilim, maden/sanayi) bitişik 3 yuvayı tek emirle ayırıyor: sınır aşımı, çakışma, bekleyen emir ve eğim reddediliyor; grup iptali bütün iadeyi yapıyor. En yakın depo meşgulse menzildeki sıradaki ulaşılabilir deponun ekibi geliyor. Kalan: kompleksin toplu yıkımı yok (üyeler tek tek yıkılıyor); şablonlar sabit üç örnek; deniz tabanı/sualtı şablonu için ayrı test yok; şablon önizlemesi gezegende hayalet olarak çizilmiyor (kartta yuva aralığı yazıyor).
+- **F6.3-04:** kompleksin tamamı tek komutla yıkılabiliyor (`demolishComplex`: üye başına bir yıkım emri, tek grup, birini iptal etmek hepsini iptal eder, kritik bina onayı, hurda iadesi; f63complex). Kompleks yerleştirme hayaleti haritada (yeşil/kırmızı + neden). Eğimde bina en fazla küçük bir eğimle durur, büyük eğimde kaide; sıvı tabanda kazık. Kalan: çok yuvalı geniş footprint; şablonlar hâlâ sabit üç örnek; 863×360'ta hayalet küçük.
 
 ## KI-0049 · AÇIK · Düşük — Damar kalanları (F5.1-04)
 Malzeme hedef stoğuna göre otomatik maden yerleşimi yok; meteor tortusunun damara katılması ve YZ'nin damar hedefi seçmesi ayrı testle doğrulanmadı.
@@ -267,11 +268,13 @@ Neden: binalar artık tek tek kendi yuvalarında çiziliyor; 10k bina senaryosun
 - dönen açıdan türeyen sprite tohumu nedeniyle önbelleğin her karede kaçması.
 
 Kalan seçenekler: yakın zoomda grup sayısı tavanı ya da sektör başına önbellekli katman. Gerçek cihazda ölçülmedi (KI-0001).
+- **F6.3-08:** `near2400` A/B senaryosu eklendi (aynı 500k dünya, ekrandaki ev yarıçapı 2400 px). F6.2 → F6.3: çizim 9,63 → 13,49 ms (+%40), FPS 8,2 → 7,4, p95 150 → 166,7 ms. Neden: zemin katmanları (4 bant, her karede yol), yumuşatılmış siluet/deniz tabanı, başlangıç şebekesi direkleri (+11 grup). Olası düzeltme: katman yollarını kamera açısı değişmedikçe önbelleklemek, düşük kalitede katmanları kapatmak. SwiftShader; gerçek cihaz yok.
 
-## KI-0055 · AÇIK · Orta — Keşif araçları tam depo menzilinin ötesindeki hedeflere gidemiyor (F6.1-03/05)
+## KI-0055 · AÇIK · Düşük — Keşif araçları tam depo menzilinin ötesindeki hedeflere gidemiyor (F6.1-03/05)
 Kalan keşif hedefleri tek depolu gidiş-dönüş menzilinin ötesinde olduğunda araç artık döngüye girmiyor, açık neden gösteriyor ("menzil içinde keşfedilecek alan kalmadı"). Ancak ne oyuncu ne YZ ileri depo/ikmal noktası kuruyor; M1/M7 senaryolarında birçok YZ aracı 30 günde 0 km. Çözüm: YZ'nin ileri depo kurması ve daha uzun menzilli tasarım seçmesi (F6.2/F8).
 - **F6.2-03:** bench artık keşfedilen/ölçülen sektör, ikmal seferi ve mahsur araç-saatini ölçüyor (bkz. KI-0060). Oyuncu ve YZ için ileri depo planı hâlâ yok; e2e'de uçağın 11+ sektör ötedeki hedefe çıkmadığı doğrulandı (tek depo menzili dışında).
 - F6.1 bench: silisyum-metan YZ keşif kilometresi düştü (500k 32.400 → 5.002 km). Bir kısmı F6.0'daki sınır salınımının sahte kilometresi; keşfedilen sektör sayısı ölçülmediği için kalanın erken dönüşten mi geldiği doğrulanmadı.
+- **F6.3-02:** hedef rezervasyonu, menzil dışı hedef için ileri depo önerisi ("İleri depo kur"), YZ'nin daha uzun menzilli revizyon ve ileri depo (direk zinciriyle) kurması, menzil içinde stoktan gerçek yakıtla kurtarma. M1 (30 gün): araçlı olup 0 km olan koloni 7/12 → 0/12; toplam km 16.323 → 203.219; ölçülen sektör 16 → 67. Kalan: bazı araçlar 30. günde "daha büyük depolu tasarım gerekir" / "ileri depo kurun" nedeniyle boşta; M7 bor biyo 50k'da 2 deniz aracı 0 km ("besleme bitti"). Önem Orta → Düşük.
 
 ## KI-0056 · AÇIK · Düşük — %70 HUD ölçeğinde en küçük dokunma hedefi 28 px (F6.1-01)
 %70'te en küçük düğme 28×28 ekran pikseli; 36 px tavsiyesinin altında. Kilit düğmesi geçişini koruyor, kaydırma ⌂ ile sıfırlanıyor. Kullanıcı %80+ seçebilir; gerçek cihazda dokunma doğruluğu ölçülmedi.
@@ -284,13 +287,20 @@ Limanda batarya stoğu yalnız şebeke fazlasıyla doluyor; fazla düşükse sua
 
 ## KI-0059 · AÇIK · Düşük — Rastgele başlangıçta laboratuvar şebeke payı sıfır olabiliyor (F6.2-08)
 Rastgele dünya ile koşan araç e2e'sinde (863×360, biyolojik) biyolab siparişi 68 oyun saati boyunca "tesis enerjisiz" bekledi: şebeke açığında laboratuvarlar önceliğin en altında kaldığı için pay 0 oldu. F6.2-01 nedeni değil (6 tohumda başlangıç kolonilerinin santral kadrosu ‰1000). Test kurulumu tesisin yanına jeotermal ekliyor (beyan edilen kurulum). Oyunda: şebeke açığında laboratuvar/araç tesisi için açık uyarı ya da öneri yok.
+- **F6.3-01:** başlangıç şebekesi artık bütün yaşanabilir başlangıç sektörlerini kapsıyor ve 20k+ başlangıçta %20 yedekle boyutlanıyor (DEC-0054); M1 12/12 koloni 30 gün boyunca talep = karşılanan, açık 0. Rastgele dünyada laboratuvar önceliği ve "tesis enerjisiz" uyarısı değişmedi: tekrar üretilmedi, açık kalıyor.
 
-## KI-0060 · AÇIK · Orta — YZ araçları çoğu kolonide yol almıyor; bir araç 839 saat mahsur (F6.2-03)
+## KI-0060 · KAPALI (F6.3-02) · Orta — YZ araçları çoğu kolonide yol almıyor; bir araç 839 saat mahsur (F6.2-03)
 Yeni bench ölçümleri (M1, 30 gün): 12 koloninin 9'unda YZ'nin 2 aracı var ama toplam 0 km; keşfedilen 32–43 sektör eski gözcü birimlerinden geliyor. Silisyum-metan 50k'da 16 ikmal seferi ve 839 mahsur araç-saati var (bir araç ~35 gün mahsur). Neden: yakın bilinmeyen sektör kalmayınca hedefler tek depo menzili dışında (KI-0055) ve mahsur aracın kurtarılması yok. F6.2-03'te limanda mahsur kalan araç ikmal sonrası göreve dönüyor; liman dışında mahsur araç için çekici/ikmal aracı yok.
-
+- **F6.3-02 (kapandı):** M1 30 gün, aynı tohumlar: araçlı olup 0 km 7/12 → 0/12; mahsur araç-saati 839 → toplam 2; ikmal seferi 22 → 65; ölçülen sektör 16 → 67. Kalan 2 kolonide araç yok ve nedeni kayıtlı (bor 3k: üretimde 1 sipariş; hibrit 3k: C_VEHICLES araştırılmadı). Haritalama (keşfedilen sektör) değişmedi: başlangıç haritası gözcülerden geliyor, araçların harita payı 0; araç katkısı ölçüm (numune) ve ikmal. Silisyum 3k'da km 2.501 → 1.250 (tek denizaltı; ikinci tasarım yok). Kalan kısım KI-0055'te.
 
 ## KI-0061 · AÇIK · Orta — Baz element binaları oyun içinde küçük okunuyor (F6.3-06)
 Sektör başına ~125 slot olduğundan en yakın yakınlaştırmada (2400) bile salon 1280×720'de ~30–40 CSS px, 640×360'ta daha küçük. Çatı/taşıyıcı farkı seçilebiliyor; referanstaki pencere/eklem ayrıntısı yalnız kart ve karşılaştırma paftası ölçeğinde görülüyor. Seçili bina için büyük ayrıntı görünümü yok. Gerçek cihazda okunabilirlik denenmedi. İlgili: F6.3-06, KI-0001.
+- **F6.3-04:** seçili bina/kompleks ve yerleştirilen kompleks için büyük önizleme kartı; bina eğimde kaide üstünde. Haritadaki ölçek değişmedi (maxZoom 2400, SITE_MAX_PX 96 korundu). Gerçek cihaz yok.
 
-## KI-0062 · AÇIK · Düşük — Eski binalarda kayıtlı sanat profili yok (F6.3-06)
+## KI-0062 · KAPALI (F6.3-06) · Düşük — Eski binalarda kayıtlı sanat profili yok (F6.3-06)
 F6.3 öncesi kayıtlardaki binalarda `art` alanı yok; bunlar sahibin güncel profiliyle çizilir. Sektör el değiştirince bu eski binaların görünümü yeni sahibe göre değişir (yeni binalarda değişmez). Göç bilinçli yapılmadı: v11 şeması korunsun diye. İlgili: DEC-0053.
+- **F6.3-06 (kapandı):** yüklemede `stampLegacyArt` sahipli art'sız siteye kurucunun profilini yazar (DEC-0056); sonraki sahip değişimi görünümü değiştirmez. Gerçek F6.2 v11 kaydıyla test edildi (tests/f63save, fikstür `save-v11-f62-species.json`).
+
+## KI-0063 · AÇIK · Orta — Android'de arka plandan dönüşte HUD/kanvas yerleşimi (F6.3-05, saha bildirimi)
+Kullanıcının cihazında uygulama arka plandan/tam ekrandan dönünce HUD ve harita ölçüsünün kaydığı bildirildi. Kök neden hipotezi: dönüşte `resize`/`visualViewport` olayları ölçüler oturmadan gelir veya hiç gelmez; tek seferlik ölçüm eski değeri tutar. Yapılan: `syncLayout` — resize, orientation, visualViewport resize/scroll, visibilitychange, pageshow, fullscreenchange tek birleştirilmiş eşitlemeye bağlandı; dönüşten sonra tek zamanlayıcıyla sınırlı yeniden ölçüm; güvenli alan ölçümü istatistikte. Yalnız Chromium emülasyonunda (görünürlük/pageshow/boyut olayları) doğrulandı; **gerçek cihaz KOŞULMADI**. Kapatma: gerçek Android'de K1 kontrol listesinin 6. adımı.
+

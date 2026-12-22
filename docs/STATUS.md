@@ -1,7 +1,9 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-22
-Son iş: **F6.3-ART — onaylı baz element mimarisi, F6.3-06 bina dilimi olarak KISMEN** ([F6.3-ART](prompts/F6.3-ART.md); rapor [reports/F6.3-ART](reports/F6.3-ART.md)). Test edilen kod `75a0501`; verify 394/394, UI e2e 245/0. F6.3'ün 01–05 ve 07 blokları başlatılmadı. Main merge/deploy yok.
+Son paket: **F6.3 (CONTINUE) — teslim edildi (3 TAMAMLANDI / 6 KISMEN)** ([F6.3-CONTINUE](prompts/F6.3-CONTINUE.md); rapor [reports/F6.3](reports/F6.3.md)). Test edilen kod `3cd959d`; verify 430/430. Gerçek Android KOŞULMADI; main merge/deploy yok; F7 başlatılmadı.
+
+Önceki iş: **F6.3-ART — onaylı baz element mimarisi, F6.3-06 bina dilimi olarak KISMEN** ([F6.3-ART](prompts/F6.3-ART.md); rapor [reports/F6.3-ART](reports/F6.3-ART.md)). Test edilen kod `75a0501`; verify 394/394, UI e2e 245/0. F6.3'ün 01–05 ve 07 blokları başlatılmadı. Main merge/deploy yok.
 
 Son paket: **F6.2 — teslim edildi (3 TAMAMLANDI / 4 KISMEN / 2 BEKLİYOR)** ([F6.2](prompts/F6.2.md); rapor [reports/F6.2](reports/F6.2.md)). Taban `ecdf641`; test edilen kod `dfbd5e7`. Main merge/deploy yok; gerçek Android kabulü bekliyor.
 
@@ -71,20 +73,20 @@ F2.1 eksikleri: gerçek Android kanıtı ve kullanıcı görsel değerlendirmesi
 Dal: `claude/inspiring-archimedes-ote1wf` (F0 uygulaması üzerine; main'e merge yok, force push yok). Render dağıtımı Claude tarafından yapılmadı. [reviews/F2.0](reviews/F2.0.md) kaydına göre canlı Render sürümü F2.0 adayı `5c351ca`'dır (dep-dck0s8qfngtc73fbi2kg, kullanıcı tarafında); bu oturumdan Render erişimi yok, güncel durum doğrulanamadı.
 Talimat kaynakları: FOUNDATION.0 (745fd31) · F1.0 ve DESIGN_ADDENDUM_01..06 (main @ 9f233d7; merge edilmeden dosya olarak alındı, DEC-0012) · F2.0 (kullanıcı mesajı, docs/prompts/F2.0.md) ve DESIGN_ADDENDUM_07..14 (main'den dosya olarak, DEC-0018)
 
-## F6.3 paketi (yalnız F6.3-ART eki)
-Kaynak: [F6.3](prompts/F6.3.md), ek [F6.3-ART](prompts/F6.3-ART.md). Görevler ROADMAP'in F6.3 bölümünde; rapor [reports/F6.3-ART](reports/F6.3-ART.md). Tam F6.3 paketi bu oturumda yapılmadı.
+## F6.3 paketi (F6.3-CONTINUE)
+Kaynak: [F6.3-CONTINUE](prompts/F6.3-CONTINUE.md) (önceki [F6.3](prompts/F6.3.md), [F6.3-ART](prompts/F6.3-ART.md)). Görevler ROADMAP'in F6.3 bölümünde; rapor [reports/F6.3](reports/F6.3.md). Test edilen kod `3cd959d`.
 
 | Görev | Durum | Kanıt | Commit |
 |---|---|---|---|
-| F6.3-00 | KISMEN | istemler ve tasarım dosyaları dalda | 75a0501 |
-| F6.3-01 | BEKLİYOR | başlatılmadı | — |
-| F6.3-02 | BEKLİYOR | başlatılmadı | — |
-| F6.3-03 | BEKLİYOR | başlatılmadı | — |
-| F6.3-04 | BEKLİYOR | başlatılmadı | — |
-| F6.3-05 | BEKLİYOR | başlatılmadı | — |
-| F6.3-06 | KISMEN | f63art (5); 4 baz + deniz tabanı oyun içi görüntüleri; DEC-0053 | 75a0501 |
-| F6.3-07 | BEKLİYOR | başlatılmadı | — |
-| F6.3-08 | KISMEN | TR-047; yalnız ART dilimi | rapor commit'i |
+| F6.3-00 | TAMAMLANDI | istem/tasarım dosyaları; bütçe planı | f8ade93 |
+| F6.3-01 | TAMAMLANDI | f63grid (10); DEC-0054; M1 12/12 başlangıç sektörleri bağlı | f8ade93 |
+| F6.3-02 | KISMEN | f63explore (5); M1 araçlı 0 km 7/12 → 0/12; KI-0060 kapandı, KI-0055 açık | 654b096 |
+| F6.3-03 | TAMAMLANDI | f63teams (7); ilerleme çubukları e2e | 029bb5b |
+| F6.3-04 | KISMEN | f63complex (4); f63 e2e hayalet/etiket/kaydırma | 2acd470 |
+| F6.3-05 | KISMEN | f63tech (3), f63assign (2); çekmece/hedefleme/pinch e2e; KI-0063 emülasyon | 1826cad, 6c1826b, a58195f |
+| F6.3-06 | KISMEN | f63visual (4); DEC-0056; araç malzeme görüntüleri | 28cd957 |
+| F6.3-07 | KISMEN | f63visual; katman/derecelendirme e2e | 28cd957, 8ec14bb |
+| F6.3-08 | KISMEN | TR-048; gerçek cihaz KOŞULMADI | 3cd959d + rapor commit'i |
 
 ## F6.2 paketi
 Kaynak: [F6.2](prompts/F6.2.md). Görevler ve kabul ölçütleri ROADMAP'in F6.2 bölümünde; ayrıntılı rapor [reports/F6.2](reports/F6.2.md).

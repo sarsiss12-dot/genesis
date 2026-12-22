@@ -2,6 +2,22 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — F6.3 CONTINUE (geliştirme dalında; dağıtılmadı)
+
+### Eklendi
+- **Başlangıç şebekesi (F6.3-01, DEC-0054):** bütün yaşanabilir başlangıç sektörleri t=0'da şebekede; 20k+ başlangıçta %20 yedek santral; şebeke erişim durumu (bağlı/kısa/hasarlı/altyapı gerekli/uzak); otomatik şebeke uzatma (kayıtlı tercih, gerçek maliyet, iptalde iade).
+- **Keşif ve ikmal (F6.3-02):** hedef rezervasyonu, menzil dışı hedef için ileri depo önerisi, YZ ileri depo ve uzun menzil revizyonu, stoktan gerçek yakıtla kurtarma, araç başına telemetri ve boşta nedeni.
+- **Keşif ekipleri (F6.3-03):** "Keşif ekibi hazırla" (20–50 kişi, 8 sa, besin/sıvı maliyeti), iptal/dağıtma; yakın zoomda iş ve ünite ilerleme çubukları.
+- **Kompleks (F6.3-04):** haritada yerleştirme hayaleti, bütün kompleksi yıkma, "Faaliyet" karo etiketleri, eğimde kaide, büyük önizleme.
+- **Üniteler (F6.3-05, DEC-0055):** sağ çekmece (gövde akordiyonu, gruplar, filtreler), haritadan hedefleme çubuğu, karodan en erken güvenli bitişle atama; araştırma grafiğinde iki parmak yakınlaştırma.
+- **Görsel (F6.3-06/07):** araç malzemesi türün baz elementine göre; eklemli bacak, zar kanat, kanat/nacelle, omurga, dalış dümeni; yakın zeminde yumuşatılmış siluet ve katmanlar; "Renk derecelendirme" ayarı (varsayılan kapalı).
+
+### Düzeltildi
+- **YZ araçları yol almıyordu (KI-0060):** M1'de araçlı 0 km koloni 7/12 → 0/12, mahsur araç-saati 839 → 2.
+- **Eski binaların görünümü sahiple değişiyordu (KI-0062, DEC-0056).**
+- **Seçim kartı üst HUD'un altına taşıyordu (640×360)**; kart ve çekmece üst çubuğun altında kalıp içeride kayıyor.
+- **Arka plandan dönüşte yerleşim (KI-0063):** tek birleştirilmiş yerleşim eşitlemesi (yalnız emülasyonda doğrulandı).
+
 ## [Yayınlanmamış] — F6.3-ART (geliştirme dalında; dağıtılmadı)
 
 ### Eklendi

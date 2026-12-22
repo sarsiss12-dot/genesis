@@ -558,3 +558,19 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Karar 3:** Sanat yalnız sunumdur: sim RNG'si kullanılmaz; çizim seed'i site kimliğinden gelir. `art` silinse de sim durumu aynıdır (f63art testi). Maliyet, slot, ayak izi, seçim ve doluluk değişmedi.
 - **Karar 4:** Kart (ekonomi paneli), hayalet ve harita aynı `drawArchBuilding` yolunu kullanır. Önbellek anahtarı stil+tip+renk+hasar+seed+baz+mühür+`ART_VERSION`. Yakın ayrıntı slot ≥ 18 px; altında yalnız siluet. Önbellek 160 girdi ve 160 px ile sınırlı.
 - **Karar 5:** Yakın yüzey görünümü için kamera üst sınırı 400 → 2400, site çizim üst sınırı 42 → 96 px. Bir kompleksin ardışık üyeleri düz zeminde alçak koridorla bağlanır; eğimde veya aralıkta koridor çizilmez.
+
+## DEC-0054 · 2026-12-22 · KABUL — Başlangıç şebekesi kapsaması ve boyutu (F6.3-01)
+- **Bağlam:** F6.2'de `grantStarterGrid` yalnız ilk kara sektörünü şebekeye bağlıyordu; başlangıç bölgesinin geri kalanında kurulan tüketici "şebekesiz" kalıyordu ([F6.3-CONTINUE](prompts/F6.3-CONTINUE.md) 01).
+- **Karar 1:** t=0'da devletin kendi yaşanabilir başlangıç sektörlerinin hepsi şebekeye bağlanır: ana sektörden halka mesafesine göre, yalnız kendi sektörleri üzerinden (0/n sarması dahil) direk zinciri (`gridPath`); kıyı/sucul için deniz tabanı kablo düğümü. Yol yoksa (kendi adacığı) o sektöre küçük yerel jeotermal + direk. Yeraltı bağlantısı bedava değildir (port/teknoloji gerekir).
+- **Karar 2:** Başlangıç santrali ilk planlı yükü karşılar; nüfus ≥ 20.000 (`STARTER_PLANT_MIN_POP`) ise %20 yedek (`STARTER_SPARE_PERMILLE` = 200) eklenir. 3k başlangıç ek santral almaz (iş gücü önce).
+- **Karar 3:** Şebeke erişimi kapasiteden ayrı bir durum olarak gösterilir: bağlı / kısa / hasarlı / altyapı gerekli / uzak (`gridAccess`). Otomatik şebeke uzatma varsayılan açık, devlet başına kayıtlı tercih (`setAutoGrid`): şebeke dışındaki tüketici gerçek maliyetli direk siparişlerini sıraya koyar; tüketici iptal edilince başlamamış bağlantılar iade edilir.
+- **Karar 4:** Grant yalnız yeni dünyada (worldgen) yapılır; mevcut kayıtlar yüklemede bedava yeniden grant almaz. Kayıt v11 değişmedi.
+
+## DEC-0055 · 2026-12-22 · KABUL — Karodan görev atama: en erken güvenli bitiş ve hedef rezervasyonu (F6.3-02/05)
+- **Karar 1:** Keşif hedefleri sahibin başka aracının yöneldiği veya numune aldığı sektörü atlar (rezervasyon; varışta/iptalde serbest). Menzil dışı hedefte ileri depo (kendi sektörü, depo hizmet menzili, şebeke bağı) veya gereken depo kapasitesi önerilir; bedava yakıt yoktur.
+- **Karar 2:** "Keşfe gönder"/"Analiz et" (`assign`) yalnız bu işi gerçekten yapabilen boşta birimleri aday sayar: ortama uygun geçilebilir rota, gidiş + en yakın limana dönüş için güvenlik paylı yakıt, analiz için numune alıcı. Sıralama en erken güvenli bitiş (yol + iş), eşitlikte kimlik. Meşgul birim asla alınmaz; zaten hedeflenmiş karo reddedilir. Analiz varışta başlar (`Unit.surveyAt`, başka her emirle silinir, kayıtlı ve doğrulanır).
+- **Karar 3:** Haritadan hedefleme her birim için ayrı, doğrulanmış komut gönderir (`validateCommand`); reddedilenler adıyla bildirilir. Seçim değişmez; Üniteler çekmecesi hedefleme sırasında kenara çekilir ve sonra geri gelir.
+
+## DEC-0056 · 2026-12-22 · KABUL — Eski binaların sanat profili yüklemede sabitlenir (F6.3-06, KI-0062)
+- **Bağlam:** DEC-0053'ten önceki kayıtlarda `BuildingSite.art` yok; sektör el değiştirirse eski bina yeni sahibin görünümünü alıyordu.
+- **Karar:** `loadSave` göçlerden sonra, doğrulamadan önce `stampLegacyArt` çalıştırır: sahipli sektördeki art'sız siteye sahibin profili yazılır. Simülasyonda sektör sahipliğini yalnız worldgen belirler; bu yüzden yükleme anındaki sahip kurucudur. Sahipsiz art'sız site sabit nötr profille çizilir (sonraki sahibin değil). Yeni sürüm/şema yok; yeni dünyada yükleme hash'i değiştirmez (test).

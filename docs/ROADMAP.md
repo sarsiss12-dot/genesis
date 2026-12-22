@@ -1010,32 +1010,32 @@ Prompt: [prompts/F6.2.md](prompts/F6.2.md) (main `61a5f28`'ten dosya olarak alı
 - verify 387/387; UI e2e 245/0; M1/M6/M7; A/B; görüntüler; rapor [reports/F6.2](reports/F6.2.md).
 
 ## F6.3 — Gezegen oynanışının kapanışı ve görsel kimlik
-Prompt: [prompts/F6.3.md](prompts/F6.3.md) ve ek [prompts/F6.3-ART.md](prompts/F6.3-ART.md) (main'den dosya olarak alındı). Taban `f8ccbef`. Bu oturumda yalnız F6.3-ART eki uygulandı: kullanıcı onaylı [baz element mimarisi](design/base-element-architecture.png), F6.3-06 görsel diliminin bina kısmı olarak. F6.3'ün mekanik blokları (01–05) ve 07 başlatılmadı. Rapor [reports/F6.3-ART](reports/F6.3-ART.md). Main merge/deploy yok; F7 başlatılmaz.
+Prompt: [prompts/F6.3-CONTINUE.md](prompts/F6.3-CONTINUE.md) (bağlayıcı; önceki [F6.3](prompts/F6.3.md) ve [F6.3-ART](prompts/F6.3-ART.md) eki tarihçe). Taban `2474398` (ART raporu). Rapor [reports/F6.3](reports/F6.3.md); ART dilimi [reports/F6.3-ART](reports/F6.3-ART.md). Test edilen kod `3cd959d`. Main merge/deploy yok; F7 başlatılmadı.
 
 ### F6.3-00 — Başlangıç, bağımlılık, bütçe
-- Durum: KISMEN
-- F6.3, F6.3-ART, V3, F6.2 incelemesi ve tasarım dosyaları main'den dosya olarak alındı. Tam paket bütçe planı yapılmadı; bu oturum yalnız ART ekini kapsadı.
+- Durum: TAMAMLANDI
+- CONTINUE istemi, ART incelemesi, komut UI referansı ve V3 main'den dosya olarak alındı; sıra 00→08 ve bütçe (≈%40 mekanik, %20 UI/teknik, %20–25 görsel, %15–20 test/rapor) uygulandı.
 ### F6.3-01 — P0 başlangıç şebekesi: gerçek kapsama, maliyet, üretim
-- Durum: BEKLİYOR
-- başlatılmadı.
+- Durum: TAMAMLANDI
+- t=0'da bütün yaşanabilir başlangıç sektörleri kendi sektörleri üzerinden direk zinciriyle (kıyıda deniz tabanı kablo düğümü, adacıkta yerel düğüm) şebekede; 20k+ başlangıçta %20 yedek; `gridAccess` 5 durum; otomatik şebeke uzatma (gerçek maliyet, iade). M1 12 dünyada 10/10 bağlı. DEC-0054; f63grid (10). `f8ade93`.
 ### F6.3-02 — P1 keşif, ileri ikmal ve AI ilerleme (KI-0055, KI-0060)
-- Durum: BEKLİYOR
-- başlatılmadı.
+- Durum: KISMEN
+- hedef rezervasyonu, ileri depo önerisi/YZ ileri depo + uzun menzil revizyonu, stoktan gerçek yakıtla kurtarma, araç telemetrisi. M1: araçlı 0 km 7/12 → 0/12, mahsur saat 839 → 2, ölçülen sektör 16 → 67. Kalan: bazı araçlar "daha büyük depo / ileri depo" nedeniyle boşta; M7 bor biyo 50k deniz araçları 0 km. KI-0060 kapandı, KI-0055 açık. `654b096`.
 ### F6.3-03 — P1 normal kâşif ekipleri, otomatik işçiler, haritada görev durumu
-- Durum: BEKLİYOR
-- başlatılmadı.
+- Durum: TAMAMLANDI
+- "Keşif ekibi hazırla" (20–50 kişi, 8 sa, gerçek besin/sıvı, iptal iadesi, evde dağıtma), ekip kişileri nüfusta kalıp atanabilir iş gücünden düşer (tek sayım), başlangıç gözcüsü defterde; ekip hedef rezervasyonu; yakın zoomda iş emri/ünite ilerleme çubukları ve işçi figürü. f63teams (7). `029bb5b`.
 ### F6.3-04 — P1 kompleks/deniz tabanı ve canlı inşa listesi
-- Durum: BEKLİYOR
-- başlatılmadı (kompleks üyeleri arası görsel bağlantı koridoru F6.3-06 kapsamında eklendi; kompleks mekaniği değişmedi).
+- Durum: KISMEN
+- kompleks yerleştirme hayaleti (aynı önizleme, yeşil/kırmızı + neden), bütün kompleksi yıkma (`demolishComplex`), "Faaliyet" karo etiketleri, eğimde kaide/sıvı tabanda kazık, büyük önizleme, kararlı inşa listesi. Kalan: maden/rafineri otomasyon sınırları ve sualtı şablon kuralı ayrıca ele alınmadı; 863×360'ta hayalet küçük. f63complex (4). `2acd470`.
 ### F6.3-05 — P1 araştırma bağımlılığı, dokunma, araç/filo tasarım kartı
-- Durum: BEKLİYOR
-- başlatılmadı.
+- Durum: KISMEN
+- habitat araştırma yolları DAG testiyle doğrulandı (katalog değişmedi), graf iki parmak/ctrl+tekerlek, sağ "Üniteler" çekmecesi, haritadan hedefleme, karodan en erken güvenli bitişle atama (DEC-0055), arka plandan dönüş yerleşim eşitlemesi (KI-0063, yalnız emülasyon). Kalan: araç tasarım şablon kartları mevcut şablon düğmesiyle sınırlı. f63tech (3), f63assign (2). `1826cad`, `6c1826b`, `a58195f`.
 ### F6.3-06 — P2 ZORUNLU küçük görsel dikey dilim (F6.2-06)
 - Durum: KISMEN
-- binalar: baz element yapısal grameri (karbon/silisyum/bor/C-Si) × A/B/C aile, kayıtlı `BuildingSite.art` profili, kompleks bağlantısı, yakın/uzak LOD, kart+harita aynı çizici; f63art (5); `75a0501`. Kalan: araç siluetleri, tür derisi/materyali. DEC-0053.
+- araçlar türün baz malzemesini paylaşıyor (4 malzeme ailesi × mekanik/biyo), eklemli bacak, zar kanat, kanat/nacelle, omurga/dalış dümeni; KI-0062 yüklemede sabitleme (DEC-0056). Binalar ART dilimiyle (`75a0501`) aynı. Kalan: tür derisi için ayrı renk/materyal seçimi yok. f63visual (4). `28cd957`.
 ### F6.3-07 — P2 dünyanın okunabilirliği ve ekoloji/grafik (F6.2-07)
-- Durum: BEKLİYOR
-- başlatılmadı.
+- Durum: KISMEN
+- yakın zoomda yumuşatılmış siluet ve deniz tabanı (sapma ≤ ikinci farkın 1/8'i), genel toprak/kaya katmanları (kaynak bilgisi yok, 0 dikişi düzeltildi), isteğe bağlı renk derecelendirme (yalnız dünya kanvası, cihaz ayarı, varsayılan kapalı). Kalan: flora/fauna siluetleri F6.2'deki gibi (yeni çeşit yok); kıyıda katman bandı dik kesiliyor. `28cd957`, `8ec14bb`.
 ### F6.3-08 — Kabul, performans, kayıt, rapor ve teslim
 - Durum: KISMEN
-- yalnız ART dilimi için: verify, UI e2e, kayıt/yükleme determinizmi, gerçek oyun görüntüleri, rapor. M1/M7 matrisi ve tam A/B koşulmadı.
+- verify 430/430, UI e2e (bkz. rapor), M1/M6/M7, gerçek v11 kayıt fikstürü (F6.2 kodundan), A/B 6 senaryo × 3, 12 oyun görüntüsü, rapor. Gerçek Android cihaz KOŞULMADI (K1 kapısı kullanıcıda).
