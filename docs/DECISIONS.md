@@ -550,3 +550,11 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Karar 3:** Nüfus panelinde Genel / İşgücü sekmeleri; İşgücü sekmesi 6 kategoriyi çubuk ve ▲●▼ ile ilk görünümde gösterir.
 - **Karar 4:** Limanda yakıt bitip duran araç, sektöründe yarım depo ikmal alınca devam görevine döner.
 
+
+## DEC-0053 · 2026-12-22 · KABUL — Baz element bina grameri ve kayıtlı yapı sanatı profili (F6.3-06/ART)
+- **Bağlam:** Kullanıcı [dört araştırma kompleksi referansını](design/base-element-architecture.png) onayladı ([F6.3-ART](prompts/F6.3-ART.md)). Aynı işlev, aynı aile, aynı renk; baz element yapısal yorumu farklı olmalı. Element aileye kilitlenmemeli.
+- **Karar 1:** `src/app/baseArt.ts` tek salon tarifidir: aile (A=lattice/fiber, B=strata, C=shell) gövde planını; baz (karbon, silisyum, bor, C-Si) çatı profili, taşıyıcı, yüzey ve ton farkını verir. Giriş, laboratuvar sensörü ve işlev parçaları sabit soketlerdir. 12 ayrı model yok.
+- **Karar 2:** `BuildingSite.art = { style, base }` bina tamamlanınca sahibin türünden yazılır (`siteArt`). Sahip değişince korunur (yeniden inşa yok). İsteğe bağlı alan: kayıt v11/şema 11/protokol 11 değişmedi; doğrulayıcı geçersiz değeri reddeder. Alan yoksa sahibin güncel profili kullanılır.
+- **Karar 3:** Sanat yalnız sunumdur: sim RNG'si kullanılmaz; çizim seed'i site kimliğinden gelir. `art` silinse de sim durumu aynıdır (f63art testi). Maliyet, slot, ayak izi, seçim ve doluluk değişmedi.
+- **Karar 4:** Kart (ekonomi paneli), hayalet ve harita aynı `drawArchBuilding` yolunu kullanır. Önbellek anahtarı stil+tip+renk+hasar+seed+baz+mühür+`ART_VERSION`. Yakın ayrıntı slot ≥ 18 px; altında yalnız siluet. Önbellek 160 girdi ve 160 px ile sınırlı.
+- **Karar 5:** Yakın yüzey görünümü için kamera üst sınırı 400 → 2400, site çizim üst sınırı 42 → 96 px. Bir kompleksin ardışık üyeleri düz zeminde alçak koridorla bağlanır; eğimde veya aralıkta koridor çizilmez.

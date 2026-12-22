@@ -678,3 +678,10 @@ Yöntem: `e2e/ab.mjs`, Pixel 7 yatay emülasyonu, CPU 4×, kalite yüksek, aynı
 - Ara koşular: 240/5 ve 243/2 (grafik düğümü ayrıntı açmıyordu: morph dinleyicileri taşımıyor; iş gücü sekmesi telefon ilk görünümüne sığmıyordu). Araç e2e ara koşularında bulunan: limanda mahsur kalan araç (düzeltildi), rastgele dünyada laboratuvar enerjisi 0 (KI-0059, kurulum beyanlı), uçağın tek depo menzili dışındaki hedefe çıkmaması (KI-0055).
 - Görüntüler: `docs/screenshots/F6.2/`.
 
+
+### TR-047 · 2026-12-22 · F6.3-ART · GEÇTİ (masaüstü Chromium + emülasyon; gerçek cihaz YOK)
+- Kod `75a0501`. `npm run verify`: **36 dosya, 394/394 PASS** (F6.2 388 + f63art 5 + docs F6.3 eşleşmesi 1). tsc ve eslint temiz.
+- `node e2e/run.mjs ui`: **245 PASS / 0 FAIL** (`hud` 45, `android` 42, `pregame` 32, `vehicles` 19, `air/sub` 9, `life` 12, `art` 12, diğer 74). Ham: `e2e/results/ui-results.json`. Kamera üst sınırı ve site çizim sınırı değişikliği hiçbir mevcut testi bozmadı.
+- `tests/f63art.test.ts` (5): kayıtlı profil + doğrulama + kayıt/yükleme hash'i; sahip değişiminde korunma; sunum-yalnız (1440 tick, profilsiz koşu aynı); 4 baz farklı yapı yolu + deterministik; salon dışı tipler ve uzak LOD.
+- Oyun içi görüntüler (Vite dev, Chromium; 1280×720 DSF 4, 640×360 ve 863×360 DSF 3): `docs/screenshots/F6.3-ART/`. Kurulum: araştırma önkoşulu ve stok script ile; kompleks siparişi gerçek UI düğmesiyle.
+- Performans: `node e2e/ab.mjs f62=<dist 627248b> f63=<dist 75a0501> -- <sc> 3`, aynı makine, SwiftShader emülasyonu, 3 tekrar medyanı (uzak kamera; yakın görünüm ölçülmedi): **high1x** FPS 24.1 → 24.6, p95 50.1 → 50.1 ms, render 2.76 → 2.66 ms; **stress10k** FPS 8.8 → 8.9, p95 133.4 → 133.4 ms, render 10.76 → 11.54 ms (+%7), düşen kare 0. Ham satırlar: reports/F6.3-ART Ek A. meteors10x, species500k, vehicles200 ve gerçek cihaz **KOŞULMADI**.

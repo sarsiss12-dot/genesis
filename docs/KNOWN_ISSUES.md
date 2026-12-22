@@ -288,3 +288,9 @@ Rastgele dünya ile koşan araç e2e'sinde (863×360, biyolojik) biyolab sipari�
 ## KI-0060 · AÇIK · Orta — YZ araçları çoğu kolonide yol almıyor; bir araç 839 saat mahsur (F6.2-03)
 Yeni bench ölçümleri (M1, 30 gün): 12 koloninin 9'unda YZ'nin 2 aracı var ama toplam 0 km; keşfedilen 32–43 sektör eski gözcü birimlerinden geliyor. Silisyum-metan 50k'da 16 ikmal seferi ve 839 mahsur araç-saati var (bir araç ~35 gün mahsur). Neden: yakın bilinmeyen sektör kalmayınca hedefler tek depo menzili dışında (KI-0055) ve mahsur aracın kurtarılması yok. F6.2-03'te limanda mahsur kalan araç ikmal sonrası göreve dönüyor; liman dışında mahsur araç için çekici/ikmal aracı yok.
 
+
+## KI-0061 · AÇIK · Orta — Baz element binaları oyun içinde küçük okunuyor (F6.3-06)
+Sektör başına ~125 slot olduğundan en yakın yakınlaştırmada (2400) bile salon 1280×720'de ~30–40 CSS px, 640×360'ta daha küçük. Çatı/taşıyıcı farkı seçilebiliyor; referanstaki pencere/eklem ayrıntısı yalnız kart ve karşılaştırma paftası ölçeğinde görülüyor. Seçili bina için büyük ayrıntı görünümü yok. Gerçek cihazda okunabilirlik denenmedi. İlgili: F6.3-06, KI-0001.
+
+## KI-0062 · AÇIK · Düşük — Eski binalarda kayıtlı sanat profili yok (F6.3-06)
+F6.3 öncesi kayıtlardaki binalarda `art` alanı yok; bunlar sahibin güncel profiliyle çizilir. Sektör el değiştirince bu eski binaların görünümü yeni sahibe göre değişir (yeni binalarda değişmez). Göç bilinçli yapılmadı: v11 şeması korunsun diye. İlgili: DEC-0053.

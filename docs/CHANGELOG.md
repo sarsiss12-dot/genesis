@@ -2,6 +2,16 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — F6.3-ART (geliştirme dalında; dağıtılmadı)
+
+### Eklendi
+- **Baz element bina grameri (F6.3-06, DEC-0053):** salon tipi binalar tek parametrik tariften çiziliyor. A/B/C aile gövde planını, baz element (karbon, silisyum, bor, C-Si) çatı, taşıyıcı ve panel dilini veriyor. Deniz tabanında mühürlü kabuk ve kapak. Kart, hayalet ve harita aynı çizici.
+- **Kayıtlı yapı sanatı profili:** `BuildingSite.art` inşa anında yazılıyor, sahip değişince korunuyor. Kayıt v11 değişmedi.
+- **Kompleks koridoru:** aynı kompleksin bitişik üyeleri düz zeminde alçak koridorla bağlanıyor.
+
+### Değişti
+- Kamera en yakın yakınlaştırma 400 → 2400; bina çizim üst sınırı 42 → 96 px.
+
 ## [Yayınlanmamış] — F6.2 (geliştirme dalında; dağıtılmadı)
 
 ### Düzeltildi

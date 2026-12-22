@@ -1,6 +1,8 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-22
+Son iş: **F6.3-ART — onaylı baz element mimarisi, F6.3-06 bina dilimi olarak KISMEN** ([F6.3-ART](prompts/F6.3-ART.md); rapor [reports/F6.3-ART](reports/F6.3-ART.md)). Test edilen kod `75a0501`; verify 394/394, UI e2e 245/0. F6.3'ün 01–05 ve 07 blokları başlatılmadı. Main merge/deploy yok.
+
 Son paket: **F6.2 — teslim edildi (3 TAMAMLANDI / 4 KISMEN / 2 BEKLİYOR)** ([F6.2](prompts/F6.2.md); rapor [reports/F6.2](reports/F6.2.md)). Taban `ecdf641`; test edilen kod `dfbd5e7`. Main merge/deploy yok; gerçek Android kabulü bekliyor.
 
 Son paket: **F6.1 — KISMEN, teslim edildi** ([F6.1](prompts/F6.1.md), rapor [reports/F6.1](reports/F6.1.md)). 9 görevin 4'ü TAMAMLANDI (F6.1-00, 02, 06, 08), 4'ü KISMEN (F6.1-01, 03, 05, 07), 1'i BEKLİYOR (F6.1-04). Öne çıkanlar:
@@ -74,13 +76,13 @@ Kaynak: [F6.3](prompts/F6.3.md), ek [F6.3-ART](prompts/F6.3-ART.md). Görevler R
 
 | Görev | Durum | Kanıt | Commit |
 |---|---|---|---|
-| F6.3-00 | KISMEN | istemler ve tasarım dosyaları dalda | ART kod commit'i |
+| F6.3-00 | KISMEN | istemler ve tasarım dosyaları dalda | 75a0501 |
 | F6.3-01 | BEKLİYOR | başlatılmadı | — |
 | F6.3-02 | BEKLİYOR | başlatılmadı | — |
 | F6.3-03 | BEKLİYOR | başlatılmadı | — |
 | F6.3-04 | BEKLİYOR | başlatılmadı | — |
 | F6.3-05 | BEKLİYOR | başlatılmadı | — |
-| F6.3-06 | KISMEN | f63art (5); 4 baz + deniz tabanı oyun içi görüntüleri; DEC-0053 | ART kod commit'i |
+| F6.3-06 | KISMEN | f63art (5); 4 baz + deniz tabanı oyun içi görüntüleri; DEC-0053 | 75a0501 |
 | F6.3-07 | BEKLİYOR | başlatılmadı | — |
 | F6.3-08 | KISMEN | TR-047; yalnız ART dilimi | rapor commit'i |
 

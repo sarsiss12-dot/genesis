@@ -1032,7 +1032,7 @@ Prompt: [prompts/F6.3.md](prompts/F6.3.md) ve ek [prompts/F6.3-ART.md](prompts/F
 - başlatılmadı.
 ### F6.3-06 — P2 ZORUNLU küçük görsel dikey dilim (F6.2-06)
 - Durum: KISMEN
-- binalar: baz element yapısal grameri (karbon/silisyum/bor/C-Si) × A/B/C aile, kayıtlı `BuildingSite.art` profili, kompleks bağlantısı, yakın/uzak LOD, kart+harita aynı çizici; f63art (5). Kalan: araç siluetleri, tür derisi/materyali. DEC-0053.
+- binalar: baz element yapısal grameri (karbon/silisyum/bor/C-Si) × A/B/C aile, kayıtlı `BuildingSite.art` profili, kompleks bağlantısı, yakın/uzak LOD, kart+harita aynı çizici; f63art (5); `75a0501`. Kalan: araç siluetleri, tür derisi/materyali. DEC-0053.
 ### F6.3-07 — P2 dünyanın okunabilirliği ve ekoloji/grafik (F6.2-07)
 - Durum: BEKLİYOR
 - başlatılmadı.
