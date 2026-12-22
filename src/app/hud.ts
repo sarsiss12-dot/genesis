@@ -10,6 +10,7 @@ import { isOcean } from '../sim/coords';
 import { BUILDING_FUNCTION, LAYER_LABEL, unitStateText } from './labels';
 import { SPEEDS, TICK_SECONDS } from '../sim/constants';
 import { colonyOf } from '../sim/life';
+import { gridAccess } from '../sim/economy';
 import { BUILDING_TYPES, type Id } from '../sim/types';
 import { blockedText } from '../sim/speciesRules';
 import { BUILDING_STYLE, knowsFn } from './render';
@@ -782,6 +783,11 @@ export class Hud {
         if (col && this.overlay?.bodyId === body.id && this.overlay.grid.has(sec.index)) {
           const m = this.overlay.grid.get(sec.index)!;
           line(`Enerji: ${({ node: 'şebeke düğümü', ok: 'bağlı', short: 'güç açığı', off: 'şebekesiz' } as const)[m]}`, m === 'short' || m === 'off' ? 'warn' : undefined);
+        }
+        // F6.3-01: separated grid access, also for an empty sector (no consumer yet).
+        if (col) {
+          const ga = gridAccess(body, me.id, col, sec.index);
+          line(`Şebeke: ${ga.text}`, ga.kind === 'connected' ? undefined : 'warn').dataset.role = 'card-grid';
         }
         if (col) {
           const b = this.btn('İnşa', 'Bu sektörde inşa', () => this.openModule('build'), c);

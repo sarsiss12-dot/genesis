@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_SPECIES, type SpeciesDesign } from '../src/sim/species';
 import { Session } from '../src/sim/session';
 import { colonyFlows, DAY_TICKS } from '../src/sim/life';
-import { BATTERY_KWH, gridHour, gridTopology, hasLayerPort, START_BATTERIES } from '../src/sim/economy';
+import { BATTERY_KWH, gridHour, gridTopology, hasLayerPort, START_BATTERIES, STARTER_PLANT_MIN_POP } from '../src/sim/economy';
 import type { GameState, Sector } from '../src/sim/types';
 import type { TickEvent } from '../src/sim/events';
 import { testConfig } from './helpers';
@@ -45,7 +45,9 @@ describe('F5.0-01 economy closure', () => {
           if (c.servedKw < c.demandKw) short++;
         }
       }
-      expect(night, `pop ${pop}: hours with generation below demand`).toBeGreaterThan(0);
+      // F6.3-01: a 20k+ start gets plants for its first planned load (DEC-0054), so its nights may
+      // need no battery; the small start still runs on the charged batteries at night.
+      if (pop < STARTER_PLANT_MIN_POP) expect(night, `pop ${pop}: hours with generation below demand`).toBeGreaterThan(0);
       expect(short, `pop ${pop}: hours with unserved demand`).toBe(0);
     }
   });

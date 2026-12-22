@@ -7,7 +7,7 @@ import { autoSurveyHere } from './units';
 import { blockedReason, blockedText, buildCost, canBuildIn, designOf, excavateCost } from './speciesRules';
 import { CLASSIC_BUILDINGS, EXCAVATE_MAX_DAMAGE, maxUndergroundSlots, UNDERGROUND_BUILDINGS } from './constants';
 import { applyResearch, FOCI, RESEARCH_OPS, researchBlock, type ResearchOp } from './research';
-import { buildPreview, complexPreview, surveyTicks, cancelOrder, canonicalMats, demolishPreview, excavatePreview, lockedReason, placeOrder, rangeSectors, MAX_TEMPLATES, templatePreview, zoneName, zoneOverlaps, BUILD_WORK, DEMOLISH_WORK_PERMILLE } from './economy';
+import { buildPreview, complexPreview, surveyTicks, cancelOrder, canonicalMats, demolishPreview, excavatePreview, lockedReason, placeOrder, queueGridPlan, rangeSectors, MAX_TEMPLATES, templatePreview, zoneName, zoneOverlaps, BUILD_WORK, DEMOLISH_WORK_PERMILLE } from './economy';
 import { COMPLEX_TEMPLATE_IDS, type ComplexTemplate } from './sites';
 import { isOcean, sectorOf } from './coords';
 import { wrapTurns } from './dmath';
@@ -47,6 +47,7 @@ export type Command =
   | { type: 'setHarvest'; bodyId: Id; sector: number; mode: HarvestMode }
   /** F3.0-03: predator food-crisis policy of the issuer. */
   | { type: 'setCrisisPolicy'; policy: 'prevent' | 'allow' }
+  | { type: 'setAutoGrid'; on: boolean }
   /** F4.0-01 (KI-0026): host only. Hands a state to a human client or to the AI. */
   | { type: 'setController'; stateId: Id; controller: Controller }
   /** F4.0-07: bulk demolition orders over a sector range (0/360 wrap); critical losses need confirm. */
@@ -175,6 +176,9 @@ export function validateShape(env: unknown): Validation {
       return ok;
     case 'setCrisisPolicy':
       if (c.policy !== 'prevent' && c.policy !== 'allow') return fail("setCrisisPolicy.policy must be 'prevent' or 'allow'");
+      return ok;
+    case 'setAutoGrid':
+      if (typeof c.on !== 'boolean') return fail('setAutoGrid.on must be a boolean');
       return ok;
     case 'setController':
       if (!isSafeInt(c.stateId)) return fail('setController.stateId must be an integer');
@@ -489,6 +493,9 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       if (col.zones.length >= 32 && cmd.op === 'add') return fail('en fazla 32 bölge');
       return ok;
     }
+    case 'setAutoGrid':
+      if (issuer === 'host') return fail('setAutoGrid must be issued by a state');
+      return ok;
     case 'setCrisisPolicy': {
       if (issuer === 'host') return fail('setCrisisPolicy must be issued by a state');
       if (!state.states.find((s) => s.id === issuer)!.life) return fail('bu dünyada nüfus ekonomisi yok (klasik başlangıç)');
@@ -533,7 +540,9 @@ export function applyCommand(state: GameState, env: Envelope): void {
       const st = state.states.find((s) => s.id === issuer)!;
       if (st.life) {
         const p = buildPreview(state, st.id, body.id, sec.index, cmd.building, cmd.layer ?? 'surface', cmd.slot ?? null);
-        placeOrder(state, colonyOf(st, body.id)!, { kind: 'build', sector: sec.index, layer: cmd.layer ?? 'surface', building: cmd.building, work: p.work, cost: p.cost, zone: null, ...(p.slot !== undefined ? { slot: p.slot } : {}) });
+        const links = p.gridPlan ? queueGridPlan(state, colonyOf(st, body.id)!, p.gridPlan) : [];
+        const o = placeOrder(state, colonyOf(st, body.id)!, { kind: 'build', sector: sec.index, layer: cmd.layer ?? 'surface', building: cmd.building, work: p.work, cost: p.cost, zone: null, ...(p.slot !== undefined ? { slot: p.slot } : {}) });
+        for (const l of links) l.gridFor = o.id;
         return;
       }
       for (const [res, cost] of Object.entries(buildCost(designOf(state, issuer as Id), cmd.building)) as [Resource, number][]) addRes(st.stock, res, -cost);
@@ -545,7 +554,9 @@ export function applyCommand(state: GameState, env: Envelope): void {
       const st = state.states.find((s) => s.id === issuer)!;
       const col = colonyOf(st, cmd.bodyId)!;
       const p = complexPreview(state, st.id, cmd.bodyId, cmd.sector, cmd.template, cmd.slot ?? null);
+      const links = p.gridPlan ? queueGridPlan(state, col, p.gridPlan) : [];
       const group = state.nextId++;
+      for (const l of links) l.gridFor = group;
       for (const m of p.members) placeOrder(state, col, { kind: 'build', sector: cmd.sector, layer: 'surface', building: m.building, work: m.work, cost: m.cost, zone: null, slot: m.slot, group, foot: p.foot! });
       return;
     }
@@ -635,6 +646,12 @@ export function applyCommand(state: GameState, env: Envelope): void {
     case 'setCrisisPolicy':
       state.states.find((s) => s.id === issuer)!.life!.crisis = cmd.policy;
       return;
+    case 'setAutoGrid': {
+      const st = state.states.find((s) => s.id === issuer)!;
+      if (cmd.on) delete st.autoGrid;
+      else st.autoGrid = false;
+      return;
+    }
     case 'setController':
       state.states.find((s) => s.id === cmd.stateId)!.controller = cmd.controller;
       return;

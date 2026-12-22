@@ -50,6 +50,7 @@ export function validateState(s: unknown): string[] {
   for (const x of st.states) {
     if (!isInt(x.speciesIndex) || x.speciesIndex >= st.species.length) e.push(`state ${x.id}: speciesIndex out of range`);
     if (x.controller !== 'human' && x.controller !== 'ai') e.push(`state ${x.id}: controller must be 'human' or 'ai'`);
+    if (x.autoGrid !== undefined && x.autoGrid !== false) e.push(`state ${x.id}: autoGrid must be absent or false`);
   }
   const resOk = (m: unknown, where: string) => {
     if (!isObj(m)) return e.push(`${where}: not a resource map`);
@@ -244,6 +245,7 @@ function validateEconomy(c: Record<string, unknown>, w: string, b: { sectors: un
       if (o.arrive !== undefined && !isIntV(o.arrive)) e.push(`${ow}: arrive must be a non-negative integer`);
       if (o.slot !== undefined && !isIntV(o.slot)) e.push(`${ow}: slot must be a non-negative integer`);
       if (o.group !== undefined && !isIntV(o.group)) e.push(`${ow}: group must be a non-negative integer`);
+      if (o.gridFor !== undefined && !isIntV(o.gridFor)) e.push(`${ow}: gridFor must be a non-negative integer`);
       if (o.foot !== undefined && !(Array.isArray(o.foot) && o.foot.length === 2 && isIntV(o.foot[0]) && isIntV(o.foot[1]) && (o.foot[1] as number) >= 2)) e.push(`${ow}: foot must be [slot, width ≥ 2]`);
       if (o.depot !== undefined && !(isIntV(o.depot) && (o.depot as number) < n)) e.push(`${ow}: bad depot sector`);
       if (o.crew !== undefined && !isIntV(o.crew, 1)) e.push(`${ow}: crew must be a positive integer`);

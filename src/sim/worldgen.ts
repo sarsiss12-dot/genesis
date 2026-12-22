@@ -22,7 +22,7 @@ import { PROFILE_PERMILLE, TANK_T, tankProfile, type Fluid } from './fluids';
 import { defaultFocus, newResearch, starterTechs } from './research';
 import { aiVehicleStyle, newBook } from './vehicles';
 import { startSky } from './sky';
-import { applyGeology, assay, BATTERY_KWH, grantStarterGrid, guaranteeStarter, sectorCapacity } from './economy';
+import { applyGeology, assay, BATTERY_KWH, grantStarterGrid, guaranteeStarter, sectorCapacity, starterGridCover } from './economy';
 import { aiStyle, defaultStyle } from './architecture';
 
 /** A 'random' homeworld never assesses below this (F4.0-01); 'challenge' has no floor. */
@@ -358,7 +358,12 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
       sec.buildings = speciesMode ? { housing: Math.ceil((sec.population * 11) / 9000) } : { farm: 1 + Math.floor(sec.population / 1500), housing: 1 + Math.floor(sec.population / 800) };
     }
     if (speciesMode) agriculturalStart(design, body, landSectors);
-    if (speciesMode) grantStarterGrid(design, body, landSectors[0]!);
+    if (speciesMode) {
+      grantStarterGrid(design, body, landSectors[0]!);
+      // F6.3-01: every livable start sector on the grid (pylon chain or local node), plants sized
+      // for the first planned load (DEC-0054).
+      starterGridCover({ config }, body, st.id, landSectors, perStatePop[s]!);
+    }
     const mobility = speciesEffects(design).mobility;
     const groundSpeed = mobility === 1000 ? GROUND_SPEED : (GROUND_SPEED * mobility) / 1000;
     for (let u = 0; u < 2; u++) {

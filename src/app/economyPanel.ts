@@ -23,6 +23,9 @@ import {
   MATERIAL_LABEL,
   planHour,
   gridTopology,
+  gridAccess,
+  autoGridOn,
+  type GridAccess,
   rangeSectors,
   RECIPES,
   SERVE_REACH,
@@ -104,7 +107,7 @@ export function materialReasons(plan: EconomyPlan): { by: Map<Material, string[]
  * F4.1-04 status of a sector for the build catalogue: habitat fit, used/total
  * area and energy reach (node here, a node within reach, or none).
  */
-export function sectorBuildStatus(state: GameState, me: PoliticalState, col: Colony, sector: number): { habitat: boolean; slots: [number, number]; power: 'node' | 'reach' | 'none' } {
+export function sectorBuildStatus(state: GameState, me: PoliticalState, col: Colony, sector: number): { habitat: boolean; slots: [number, number]; power: 'node' | 'reach' | 'none'; grid: GridAccess } {
   const body = state.bodies.find((b) => b.id === col.bodyId)!;
   const sec = body.sectors[sector]!;
   const n = body.sectors.length;
@@ -112,7 +115,9 @@ export function sectorBuildStatus(state: GameState, me: PoliticalState, col: Col
   const dist = (a: number) => Math.min((a - sector + n) % n, (sector - a + n) % n);
   const power = nodes.includes(sector) ? 'node' : nodes.some((a) => dist(a) <= SERVE_REACH) ? 'reach' : 'none';
   const pv = buildPreview(state, me.id, body.id, sector, 'housing', 'surface');
-  return { habitat: canBuildIn(designOf(state, me.id), body, sec), slots: pv.slots, power };
+  // F6.3-01: separated grid access (connected / short / damaged / needs infrastructure / remote).
+  const grid = gridAccess(body, me.id, col, sector, planHour(state, me, col, colonyFlows(state, me, col), state.tick, false).grid);
+  return { habitat: canBuildIn(designOf(state, me.id), body, sec), slots: pv.slots, power, grid };
 }
 const POWER_STATUS = { node: 'şebeke düğümü', reach: 'şebeke erişiminde', none: 'şebeke yok (direk/santral gerekir)' } as const;
 
@@ -390,6 +395,14 @@ export class EconomyPanel {
     const st = this.add('p', `s${sec.index}: habitat ${bs.habitat ? 'uygun' : 'uygunsuz (yalnız uygun yapılar)'} · alan ${bs.slots[0]}/${bs.slots[1]} · enerji: ${POWER_STATUS[bs.power]}`, undefined, pane);
     st.dataset.role = 'ep-sector-status';
     if (!bs.habitat || bs.slots[0] >= bs.slots[1] || bs.power === 'none') st.classList.add('warn');
+    // F6.3-01: grid access of the sector and the automatic link preference (saved with the state).
+    const gr = this.add('div', '', 'lp-row', pane);
+    const gt = this.add('small', `Şebeke: ${bs.grid.text}`, bs.grid.kind === 'connected' ? undefined : 'warn', gr);
+    gt.dataset.role = 'ep-grid-access';
+    gt.dataset.kind = bs.grid.kind;
+    const auto = autoGridOn(me);
+    const ag = this.button(`Otomatik şebeke: ${auto ? 'açık' : 'kapalı'}`, 'Yeni tüketici yapısıyla birlikte gerekli düğüm hattını sipariş et', () => this.send({ type: 'setAutoGrid', on: !auto }), gr, auto);
+    ag.dataset.role = 'ep-autogrid';
     let chosen: Preview | null = null;
     let hidden = 0;
     const style = s.species[me.speciesIndex]?.style ?? 'lattice';
@@ -456,6 +469,8 @@ export class EconomyPanel {
         }
         this.add('strong', `${tp.label} (${tp.members.length} yer)`, undefined, card);
         this.add('small', `${tp.members.map((m) => BUILDING_STYLE[m].label).join(' + ')} · ${matText(cp.cost)} · iş ${kfmt(cp.work)} kişi-sa${cp.hours !== null ? ` (~${cp.hours} sa)` : ''}${cp.foot ? ` · yer ${cp.foot[0]}–${cp.foot[0] + cp.foot[1] - 1}` : ''}${cp.depot ? ` · depo s${cp.depot.sector} (~${cp.depot.travelH} sa)` : ''}`, 'ep-card-sub', card);
+        if (cp.gridPlan) this.add('small', `+ şebeke hattı ${cp.gridPlan.pylons.length} düğüm · ${matText(cp.gridPlan.cost)}`, 'ep-card-sub', card).dataset.role = 'ep-complex-grid';
+        else if (cp.grid && cp.grid.kind !== 'connected') this.add('small', `Şebeke: ${cp.grid.text}`, 'ep-card-why', card).dataset.role = 'ep-complex-grid';
         if (!cp.ok) this.add('small', cp.reason ?? '', 'ep-card-why', card).dataset.role = 'ep-complex-why';
         const go = this.button('Kompleksi sipariş ver', `${tp.label} siparişi ver`, () => this.send({ type: 'buildComplex', bodyId: body.id, sector: sec.index, template: id }), card);
         go.disabled = !cp.ok;
@@ -473,6 +488,11 @@ export class EconomyPanel {
       const label = t === 'excavate' ? 'Kazı' : BUILDING_STYLE[t].label;
       this.add('p', `${label} · s${sec.index} ${this.layer === 'surface' ? 'yüzey' : 'yeraltı'} · etki: ${chosen.effect}`, undefined, box);
       this.add('p', `Maliyet: ${matText(chosen.cost)} · iş ${kfmt(chosen.work)} kişi-sa · süre ${chosen.hours === null ? 'ekip yok' : `~${chosen.hours} sa`}${chosen.powerKw ? ` · güç ${chosen.powerKw} kW` : ''} · alan ${chosen.slots[0]}/${chosen.slots[1]}${chosen.depot ? ` · depo s${chosen.depot.sector}, ${chosen.depot.dist} sektör (yol ~${chosen.depot.travelH} sa)` : ''}`, undefined, box);
+      if (chosen.grid) {
+        const gp = chosen.gridPlan;
+        const line = this.add('p', gp ? `Şebeke hattı birlikte sipariş edilir: ${gp.pylons.length} düğüm (sektör ${gp.pylons.map((x) => x.sector).join(', ')}) · ${matText(gp.cost)} · iş ${kfmt(gp.work)} kişi-sa` : `Şebeke: ${chosen.grid.text}`, chosen.grid.kind === 'connected' || gp ? 'hint' : 'warn', box);
+        line.dataset.role = 'ep-grid-plan';
+      }
       // F5.1-02: placement: the ghost on the planet shows the slot; move it with the arrows, the slider or a tap on the sector.
       const placing = t !== 'excavate' && this.layer === 'surface' && hasSite(t);
       if (placing) {

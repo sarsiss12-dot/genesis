@@ -207,6 +207,8 @@ export interface PoliticalState {
    * played by a human and vice versa. Independent of the species' origin.
    */
   controller: Controller;
+  /** F6.3-01: automatic grid extension for new consumer sites (absent: on; false: off). */
+  autoGrid?: boolean;
 }
 
 export type Controller = 'human' | 'ai';
@@ -374,6 +376,8 @@ export interface WorkOrder {
   /** F6.2-02: complex template order group (one id for every member order) and its footprint [first slot, width]. */
   group?: Id;
   foot?: [number, number];
+  /** F6.3-01: automatic grid link order queued for this consumer order or complex group id. */
+  gridFor?: Id;
 }
 
 export const ZONE_KINDS = ['housing', 'farm', 'mining', 'industry', 'energy', 'protect', 'mixed'] as const;

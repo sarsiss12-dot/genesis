@@ -319,6 +319,164 @@ export function grantStarterGrid(d: SpeciesDesign, body: Body, sec: Sector, col?
   } else sec.buildings.geothermal = (sec.buildings.geothermal ?? 0) + 1;
   sec.buildings.pylon = (sec.buildings.pylon ?? 0) + 1;
 }
+/**
+ * F6.3-01 first planned load of a new colony (kW): its start power consumers plus a
+ * small lab, and a refinery for a large start (100k+). Not a promise of free power:
+ * the start plants are sized so this package keeps STARTER_SPARE_PERMILLE spare.
+ */
+export function starterPlannedKw(owned: readonly Sector[], pop: number): number {
+  let kw = 0;
+  for (const sec of owned) for (const u of POWER_USES_L) kw += (layerCount(sec, 'surface', u) + layerCount(sec, 'underground', u)) * POWER_KW[u];
+  return kw + POWER_KW.lab + (pop >= 100_000 ? POWER_KW.refinery : 0);
+}
+export const STARTER_SPARE_PERMILLE = 200;
+/** At most this many extra start plants (a 3k colony must not be staffed out by plants). */
+export const STARTER_EXTRA_PLANTS = 2;
+/** Below this start population no extra plant is added (workforce first). */
+export const STARTER_PLANT_MIN_POP = 20_000;
+/** Mean output (kW) of a sector's start plants over the first day (solar sampled hourly). */
+export function starterMeanKw(state: Pick<GameState, 'config'>, body: Body, secs: readonly Sector[]): number {
+  let kw = 0;
+  for (const sec of secs) {
+    const geo = sec.buildings.geothermal ?? 0;
+    if (geo) kw += Math.floor((geo * GEO_KW * geoPotential(state, body, sec)) / 1000);
+    const sol = sec.buildings.solar ?? 0;
+    if (sol) {
+      let sum = 0;
+      for (let h = 0; h < 24; h++) sum += solarKw(body, sec, h * 60);
+      kw += Math.floor((sol * sum) / 24);
+    }
+  }
+  return kw;
+}
+/**
+ * F6.3-01: the shortest pylon chain from the given node sectors to a sector: new pylon
+ * sectors (owned by the state, hops of at most LINK_REACH, wrapping at 0/n, lowest index
+ * first on ties), [] when the sector is already within SERVE_REACH of a node, null when no
+ * chain over owned sectors reaches it.
+ */
+export function gridPath(body: Body, ownerId: Id, nodes: readonly number[], target: number): number[] | null {
+  const n = body.sectors.length;
+  if (nodes.some((x) => ring(x, target, n) <= SERVE_REACH)) return [];
+  if (!nodes.length) return null;
+  const prev = new Map<number, number>();
+  const queue = [...new Set(nodes)].sort((a, b) => a - b);
+  for (const x of queue) prev.set(x, -1);
+  for (let qi = 0; qi < queue.length; qi++) {
+    const c = queue[qi]!;
+    const next: number[] = [];
+    for (let k = -LINK_REACH; k <= LINK_REACH; k++) if (k) next.push((c + k + n) % n);
+    next.sort((a, b) => ring(a, target, n) - ring(b, target, n) || a - b);
+    for (const m of next) {
+      if (prev.has(m) || body.sectors[m]!.owner !== ownerId) continue;
+      prev.set(m, c);
+      if (ring(m, target, n) <= SERVE_REACH) {
+        const path: number[] = [];
+        for (let x = m; prev.get(x) !== -1; x = prev.get(x)!) path.push(x);
+        return path.sort((a, b) => a - b);
+      }
+      queue.push(m);
+    }
+  }
+  return null;
+}
+/** F6.3-01 grid access of a sector, as the player sees it (own, authorised grid only). */
+export type GridAccessKind = 'connected' | 'short' | 'damaged' | 'needsInfra' | 'remote';
+export interface GridAccess {
+  kind: GridAccessKind;
+  text: string;
+  /** Serving node sector (connected/short/damaged). */
+  node?: number;
+  /** New pylon sectors a link needs (needsInfra), pending pylon orders counted as nodes. */
+  path: number[];
+  /** Serving component: generation, demand and served power this hour (kW). */
+  genKw?: number;
+  demandKw?: number;
+  servedKw?: number;
+}
+/** Surface node sectors of a colony, plus the sectors of its pending pylon orders when asked. */
+export function gridNodes(body: Body, ownerId: Id, col: Colony, withPending: boolean): number[] {
+  const out = body.sectors.filter((q) => q.owner === ownerId && isLayerNode(q, 'surface')).map((q) => q.index);
+  if (withPending) for (const o of col.orders) if (o.kind === 'build' && o.building === 'pylon' && o.layer === 'surface' && !out.includes(o.sector)) out.push(o.sector);
+  return out.sort((a, b) => a - b);
+}
+/**
+ * F6.3-01: grid access of one sector, separated: connected (a node within SERVE_REACH, even
+ * with no consumer there yet), short (connected, the grid serves less than its demand),
+ * damaged (the serving node's sector is heavily damaged), needsInfra (an owned pylon chain
+ * reaches it) and remote (no owned chain). `grid` is the colony's hour result if known.
+ */
+export function gridAccess(body: Body, ownerId: Id, col: Colony, sector: number, grid?: GridResult): GridAccess {
+  const n = body.sectors.length;
+  const nodes = gridNodes(body, ownerId, col, false);
+  let node = -1;
+  for (const x of nodes) if (ring(x, sector, n) <= SERVE_REACH && (node < 0 || ring(x, sector, n) < ring(node, sector, n))) node = x;
+  if (node >= 0) {
+    const comp = grid?.components.find((c) => c.nodes.includes(node));
+    const base = { node, path: [] as number[], ...(comp ? { genKw: comp.genKw, demandKw: comp.demandKw, servedKw: comp.servedKw } : {}) };
+    if (body.sectors[node]!.damage > 500) return { ...base, kind: 'damaged', text: `şebeke altyapısı hasarlı: düğüm sektör ${node} (‰${body.sectors[node]!.damage}); önce onarım` };
+    if (comp && comp.servedKw < comp.demandKw) return { ...base, kind: 'short', text: `şebekeye bağlı ama kapasite yetersiz: ${comp.servedKw}/${comp.demandKw} kW karşılanıyor` };
+    return { ...base, kind: 'connected', text: comp ? `şebeke erişimi var: düğüm sektör ${node} · üretim ${comp.genKw} kW, talep ${comp.demandKw} kW` : `şebeke erişimi var: düğüm sektör ${node}` };
+  }
+  const path = gridPath(body, ownerId, gridNodes(body, ownerId, col, true), sector);
+  if (path === null) return { kind: 'remote', path: [], text: nodes.length ? 'şebekeye uzak: sahip olunan sektörler üzerinden bağlantı yolu yok' : 'şebeke yok: önce bir santral kurun' };
+  if (!path.length) return { kind: 'needsInfra', path, text: 'bağlantı hattı sırada: bekleyen düğüm siparişi tamamlanınca bağlanır' };
+  return { kind: 'needsInfra', path, text: `bağlantı için altyapı gerekiyor: ${path.length} düğüm (sektör ${path.join(', ')})` };
+}
+export interface StarterCover {
+  /** Sectors that received a start pylon (cable node on land or sea floor). */
+  pylons: number[];
+  /** Livable sectors with no owned link path: own small local node (geothermal + pylon). */
+  local: number[];
+  /** Extra start plants added for the first planned load. */
+  extraPlants: number;
+  plannedKw: number;
+  meanKw: number;
+}
+/**
+ * F6.3-01: connect every livable sector of a new colony's first settlement area to the
+ * grid at t=0 (worldgen only; loading a save never grants anything). Pylons go only on the
+ * state's own sectors, along the shortest chain of LINK_REACH hops from an existing node,
+ * wrapping at 0/n; liquid sectors carry a sea-floor cable node (not a settlement). A
+ * livable island with no owned path gets its own small local node. Underground layers
+ * are not linked: they still need a port (a pylon in their sector, KI-0040 contract).
+ * Then the start plants are sized for the first planned load with 20 % spare.
+ */
+export function starterGridCover(state: Pick<GameState, 'config'>, body: Body, ownerId: Id, livable: readonly Sector[], pop: number): StarterCover {
+  const n = body.sectors.length;
+  const owned = body.sectors.filter((q) => q.owner === ownerId);
+  const out: StarterCover = { pylons: [], local: [], extraPlants: 0, plannedKw: 0, meanKw: 0 };
+  const nodes = () => owned.filter((q) => isLayerNode(q, 'surface')).map((q) => q.index);
+  const main = livable[0]!;
+  const order = [...livable].sort((a, b) => ring(a.index, main.index, n) - ring(b.index, main.index, n) || a.index - b.index);
+  for (const t of order) {
+    const ns = nodes();
+    const path = gridPath(body, ownerId, ns, t.index);
+    if (path === null) {
+      t.buildings.geothermal = (t.buildings.geothermal ?? 0) + 1;
+      t.buildings.pylon = (t.buildings.pylon ?? 0) + 1;
+      out.local.push(t.index);
+      continue;
+    }
+    for (const c of path) {
+      const sec = body.sectors[c]!;
+      sec.buildings.pylon = (sec.buildings.pylon ?? 0) + 1;
+      out.pylons.push(c);
+    }
+  }
+  out.pylons.sort((a, b) => a - b);
+  out.plannedKw = starterPlannedKw(owned, pop);
+  const need = Math.ceil((out.plannedKw * 1000) / (1000 - STARTER_SPARE_PERMILLE));
+  out.meanKw = starterMeanKw(state, body, owned);
+  // A small colony gets no extra plant: its few service workers would be taken from mining (F6.1-02).
+  while (pop >= STARTER_PLANT_MIN_POP && out.meanKw < need && out.extraPlants < STARTER_EXTRA_PLANTS) {
+    main.buildings.geothermal = (main.buildings.geothermal ?? 0) + 1;
+    out.extraPlants++;
+    out.meanKw = starterMeanKw(state, body, owned);
+  }
+  return out;
+}
+
 /** F5.0-01 start grid of a sunlit habitat: collectors and charged batteries (KI-0038). */
 export const START_SOLAR = 3;
 export const START_BATTERIES = 2;
@@ -1000,6 +1158,47 @@ export interface Preview {
   /** F5.1-02: ground slot of the new building and the complex it founds or extends. */
   slot?: number;
   complex?: string;
+  /** F6.3-01: grid access of the sector for a power consumer, and the automatic link plan. */
+  grid?: GridAccess;
+  gridPlan?: GridPlan;
+}
+/** F6.3-01 automatic grid extension: pylon orders queued with a consumer (real cost and work). */
+export interface GridPlan {
+  pylons: { sector: number; slot?: number; work: number; cost: MaterialMap }[];
+  cost: MaterialMap;
+  work: number;
+}
+/** Building types that draw grid power (labs share the 'lab' group). */
+export const isPowerConsumer = (b: BuildingType) => (POWER_USES_L as readonly string[]).includes(b) || b === 'biolab' || b === 'techlab' || b === 'observatory';
+/** Automatic grid extension is on unless the state turned it off (F6.3-01, saved preference). */
+export const autoGridOn = (st: Pick<PoliticalState, 'autoGrid'>) => st.autoGrid !== false;
+/**
+ * F6.3-01: grid access of a consumer site and, with automatic extension on, the pylon chain
+ * to queue with it: each pylon is checked like a normal build order (owner, slot, depot
+ * range, research lock); a failing link refuses the plan with its reason. No free power:
+ * the pylons cost steel and wire and take crew work.
+ */
+export function gridPlanFor(state: GameState, st: PoliticalState, col: Colony, body: Body, sector: number): { access: GridAccess; plan?: GridPlan; reason?: string } {
+  const access = gridAccess(body, st.id, col, sector);
+  if (access.kind !== 'needsInfra' || !access.path.length || !autoGridOn(st)) return { access };
+  const plan: GridPlan = { pylons: [], cost: {}, work: 0 };
+  for (const x of access.path) {
+    const p = buildPreview(state, st.id, body.id, x, 'pylon');
+    if (!p.ok && !p.reason?.startsWith('malzeme yetersiz')) return { access, reason: `şebeke hattı sektör ${x}: ${p.reason}` };
+    plan.pylons.push({ sector: x, ...(p.slot !== undefined ? { slot: p.slot } : {}), work: p.work, cost: p.cost });
+    for (const [m, v] of Object.entries(p.cost) as [Material, number][]) addMat(plan.cost, m, v);
+    plan.work += p.work;
+  }
+  plan.cost = canonicalMats(plan.cost);
+  return { access, plan };
+}
+/**
+ * Queue the pylon orders of a grid plan (before the consumer, so the link is built first);
+ * `gridFor` is set by the caller to the consumer order or complex group: cancelling that
+ * also cancels the link orders not started yet (their reserve is refunded).
+ */
+export function queueGridPlan(state: GameState, col: Colony, plan: GridPlan): WorkOrder[] {
+  return plan.pylons.map((p) => placeOrder(state, col, { kind: 'build', sector: p.sector, layer: 'surface', building: 'pylon', work: p.work, cost: p.cost, zone: null, ...(p.slot !== undefined ? { slot: p.slot } : {}) }));
 }
 
 // ------------------------------------------------------------ F5.0-08 depots
@@ -1240,6 +1439,17 @@ export function buildPreview(state: GameState, stId: Id, bodyId: Id, sector: num
   const lock = buildingLock(st, building);
   if (lock) return fail(lock);
   if (building === 'ranch' && !canRanch(d)) return fail('kapalı yetiştirme yalnız etçil/hepçil türler için (otçul ve ototroflar tarla/bahçe kullanır)');
+  if (layer === 'surface' && isPowerConsumer(building)) {
+    const g = gridPlanFor(state, st, col, body, sector);
+    out.grid = g.access;
+    if (g.reason) return fail(g.reason);
+    if (g.plan) {
+      out.gridPlan = g.plan;
+      const all = { ...cost };
+      for (const [m, v] of Object.entries(g.plan.cost) as [Material, number][]) addMat(all, m, v);
+      if (!has(col.stock, all)) return fail(`malzeme yetersiz (şebeke hattı dahil): ${missing(col.stock, all)}`);
+    }
+  }
   if (!has(col.stock, cost)) return fail(`malzeme yetersiz: ${missing(col.stock, cost)}`);
   out.ok = true;
   return out;
@@ -1253,6 +1463,9 @@ export interface ComplexPreview {
   foot: [number, number] | null;
   members: { building: BuildingType; slot: number; work: number; cost: MaterialMap }[];
   cost: MaterialMap;
+  /** F6.3-01: grid access and automatic link plan of the footprint's sector (one plan for all members). */
+  grid?: GridAccess;
+  gridPlan?: GridPlan;
   work: number;
   hours: number | null;
   depot?: Preview['depot'];
@@ -1297,6 +1510,17 @@ export function complexPreview(state: GameState, stId: Id, bodyId: Id, sector: n
   }
   out.cost = canonicalMats(cost);
   out.hours = estimate(col, colonyFlows(state, st, col), out.work).hours;
+  if (t.members.some(isPowerConsumer)) {
+    const g = gridPlanFor(state, st, col, body, sector);
+    out.grid = g.access;
+    if (g.reason) return fail(g.reason);
+    if (g.plan) {
+      out.gridPlan = g.plan;
+      const all = { ...out.cost };
+      for (const [m, v] of Object.entries(g.plan.cost) as [Material, number][]) addMat(all, m, v);
+      if (!has(col.stock, all)) return fail(`malzeme yetersiz (şebeke hattı dahil): ${missing(col.stock, all)}`);
+    }
+  }
   if (!has(col.stock, out.cost)) return fail(`malzeme yetersiz: ${missing(col.stock, out.cost)}`);
   out.ok = true;
   return out;
@@ -1350,11 +1574,21 @@ export function cancelOrder(col: Colony, id: Id): void {
       delete x.group;
       cancelOrder(col, x.id);
     }
-    return cancelOrder(col, id);
+    cancelOrder(col, id);
+    cancelLinks(col, g);
+    return;
   }
   for (const [m, v] of Object.entries(o.held) as [Material, number][]) addMat(col.stock, m, v);
   col.stock = canonicalMats(col.stock);
   col.orders.splice(i, 1);
+  cancelLinks(col, id);
+}
+/** F6.3-01: link (pylon) orders queued for a cancelled consumer: unstarted ones go, started ones stay. */
+function cancelLinks(col: Colony, owner: Id): void {
+  for (const x of col.orders.filter((y) => y.gridFor === owner)) {
+    if (x.done === 0) cancelOrder(col, x.id);
+    else delete x.gridFor;
+  }
 }
 
 export interface DemolishPreview {
