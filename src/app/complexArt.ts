@@ -403,11 +403,19 @@ export function drawBayWork(ctx: CanvasRenderingContext2D, a: Pick<ComplexArt, '
 // ---------------------------------------------------------------- sprites
 
 const SPRITES = new Map<string, HTMLCanvasElement>();
-const SPRITE_MAX = 72;
+/**
+ * Bounds of the cache. A built-up home world shows 100+ complexes at once: a smaller count limit would redraw every
+ * one of them each frame (the oldest entry is always the next one needed), so the memory is bounded by pixels instead.
+ */
+const SPRITE_MAX = 512;
+const SPRITE_PIXELS = 16e6;
+let spritePixels = 0;
+let spriteDraws = 0;
 const SPRITE_PX = 420;
 /** Drawn slot sizes: steps of 12 %, so a sprite is scaled by at most ~6 % either way. */
 const stepOf = (px: number) => Math.min(SPRITE_PX, Math.max(6, Math.round(Math.exp(Math.round(Math.log(px) / 0.113) * 0.113))));
-export const complexSpriteCount = () => SPRITES.size;
+/** Entries, pixels held and forms rasterised so far (diagnostics and tests). */
+export const complexSpriteStats = () => ({ count: SPRITES.size, pixels: spritePixels, draws: spriteDraws });
 
 /** Damage over the drawn form only (offscreen): darkening, cracks and, when heavy, smoke. */
 function damageForm(g: CanvasRenderingContext2D, a: ComplexArt, u: number): void {
@@ -448,7 +456,8 @@ export function drawComplexCached(ctx: CanvasRenderingContext2D, a: ComplexArt, 
   }
   const px = stepOf(u * scale);
   const dmg = a.damage <= 0 ? 0 : Math.min(4, Math.ceil(a.damage / 250)) * 250;
-  const sig = a.modules.map((m) => `${m.type.slice(0, 3)}${m.off ? '-' : ''}`).join('');
+  // Only what the form shows: its crowns and its bays (a legacy complex may hold hundreds of modules).
+  const sig = `${crownTypes(a.width, a.modules, a.family).map((q) => q.slice(0, 3)).join('')}:${a.modules.slice(0, a.width * BAYS).map((m) => `${m.type.slice(0, 3)}${m.off ? '-' : ''}`).join('')}`;
   const key = `${a.style}|${a.base}|${a.family}|${a.width}|${px}|${sig}|${dmg}|${a.sealed ? 1 : 0}|${a.seed % 5}|${a.tint ?? ''}|${ART_VERSION}`;
   let c = SPRITES.get(key);
   if (c) {
@@ -466,7 +475,13 @@ export function drawComplexCached(ctx: CanvasRenderingContext2D, a: ComplexArt, 
     g.lineWidth = Math.max(0.8, px / 90);
     drawComplexForm(g, art, px);
     if (dmg) damageForm(g, art, px);
-    if (SPRITES.size >= SPRITE_MAX) SPRITES.delete(SPRITES.keys().next().value!);
+    spriteDraws++;
+    spritePixels += c.width * c.height;
+    for (const [k, old] of SPRITES) {
+      if (SPRITES.size < SPRITE_MAX && spritePixels <= SPRITE_PIXELS) break;
+      SPRITES.delete(k);
+      spritePixels -= old.width * old.height;
+    }
     SPRITES.set(key, c);
   }
   const k = u / px;

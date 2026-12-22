@@ -1352,7 +1352,9 @@ function drawBuildings(
   ctx.strokeStyle = 'rgba(0,0,0,0.65)';
   if (close) {
     const marks = sg ? layoutComplexes(b, r0, rotation, visible, sg) : [];
+    const t = typeof ctx.getTransform === 'function' ? ctx.getTransform() : null;
     for (const mk of marks) {
+      if (t && offCanvas(ctx, t, x + mk.x, y + mk.y, mk.hw + mk.u * 2)) continue;
       const sec = b.sectors[mk.sector]!;
       drawMacroComplex(ctx, x, y, mk, sec.macro!.find((q) => q.id === mk.id)!, sec.damage, isOcean(b, sec), styleOf(sec.owner), baseOf(sec.owner), orders.get(mk.sector) ?? [], b, r0, rotation, sg!, prog, stats);
     }
@@ -1471,6 +1473,14 @@ function drawOrderBar(ctx: CanvasRenderingContext2D, o: WorkOrder, up: number, w
   if (pr.state === 'work') drawWorker(ctx, sw * 0.55, -sw * 0.05, Math.max(4, Math.min(9, sw / 7)), prog.now / 160 + o.id);
   stats.progressBars = (stats.progressBars ?? 0) + 1;
 }
+/** Whether a circle (current units) lies wholly outside the canvas. */
+function offCanvas(ctx: CanvasRenderingContext2D, t: DOMMatrix, x: number, y: number, r: number): boolean {
+  const sx = t.a * x + t.c * y + t.e;
+  const sy = t.b * x + t.d * y + t.f;
+  const sr = r * Math.hypot(t.a, t.b);
+  return sx + sr < 0 || sy + sr < 0 || sx - sr > ctx.canvas.width || sy - sr > ctx.canvas.height;
+}
+
 /** KOMPLEKS-1: one complex: plinth, building (or its scaffold), work on its modules, its next slot, demolition. */
 function drawMacroComplex(ctx: CanvasRenderingContext2D, x: number, y: number, mk: ComplexMark, c: MacroComplex, damage: number, sealed: boolean, style: ArchStyle, base: ArtBase, work: readonly WorkOrder[], b: Body, r0: number, rotation: number, sg: SiteGround, prog: { tick: number; now: number } | null, stats: RenderStats) {
   // KI-0062: the look is the builder's (stored), never a later owner's.
