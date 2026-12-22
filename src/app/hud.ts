@@ -730,7 +730,7 @@ export class Hud {
     const d = this.btn(armed ? 'Onayla: kompleks yıkılsın' : 'Kompleksi yık', tip, () => {
       if (!armed) {
         this.demoArm = `${bodyId}:${sector}:${cxId}`;
-        this.cardKey = '';
+        this.cardKey = '!';
         this.renderCard();
         return;
       }
@@ -747,7 +747,7 @@ export class Hud {
     this.unitsUi.open = force ?? !this.unitsUi.open;
     this.unitsTab.classList.toggle('active', this.unitsUi.open);
     this.unitsTab.setAttribute('aria-pressed', String(this.unitsUi.open));
-    this.cardKey = '';
+    this.cardKey = '!'; // never equal to a real key ("" is the hidden card)
     this.renderCard();
   }
 
@@ -760,7 +760,7 @@ export class Hud {
     this.targetBar.appendChild(el('span', undefined, `${t.task === 'move' ? 'Hareket' : 'Keşif'} hedefi: haritada bir karoya dokunun (${t.unitIds.length} birim)`));
     const c = this.btn('İptal', 'Hedeflemeyi iptal et', () => this.game.startTargeting([], t.task), this.targetBar);
     c.dataset.role = 'target-cancel';
-    this.cardKey = '';
+    this.cardKey = '!';
     this.renderCard();
   }
 
@@ -781,7 +781,7 @@ export class Hud {
       this.cardKey = key;
       this.cardEl.classList.toggle('hidden', detailsOpen || crowded);
       this.cardEl.classList.add('units-drawer');
-      renderUnitsDrawer(this.cardEl, host, this.unitsUi, () => ((this.cardKey = ''), this.renderCard()), () => this.toggleUnitsDrawer(false));
+      renderUnitsDrawer(this.cardEl, host, this.unitsUi, () => ((this.cardKey = '!'), this.renderCard()), () => this.toggleUnitsDrawer(false));
       return;
     }
     this.cardEl.classList.remove('units-drawer');

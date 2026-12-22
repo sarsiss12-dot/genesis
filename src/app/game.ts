@@ -740,7 +740,18 @@ export class Game {
   startTargeting(unitIds: Id[], task: 'move' | 'explore'): void {
     const same = this.targeting && this.targeting.task === task && unitIds.length && unitIds.every((id) => this.targeting!.unitIds.includes(id));
     this.targeting = unitIds.length && !same ? { unitIds: [...unitIds], task } : null;
+    // The drawer steps aside while a tile is being picked (free map, no overlap with the bar) and comes back after.
+    if (this.targeting && this.hudUi.unitsUi.open) {
+      this.reopenDrawer = true;
+      this.hudUi.toggleUnitsDrawer(false);
+    } else if (!this.targeting) this.restoreDrawer();
     this.hudUi.renderTargetBar();
+  }
+  private reopenDrawer = false;
+  private restoreDrawer(): void {
+    if (!this.reopenDrawer) return;
+    this.reopenDrawer = false;
+    this.hudUi.toggleUnitsDrawer(true);
   }
 
   /**
@@ -778,6 +789,7 @@ export class Game {
       okIds.push(`#${id}${eta ? ` (~${eta.travelH} sa)` : ''}`);
     }
     this.targeting = null;
+    this.restoreDrawer();
     this.hudUi.renderTargetBar();
     this.toast(`${t.task === 'move' ? 'Hareket' : 'Keşif'} s${sector}: ${okIds.length ? `${okIds.join(', ')} yola çıktı` : 'emir verilemedi'}${bad.length ? ` · reddedilen: ${bad.join('; ')}` : ''}`);
   }

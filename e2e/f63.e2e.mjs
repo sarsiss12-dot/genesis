@@ -224,6 +224,8 @@ export async function runF63(browser, baseUrl, outDir, check) {
       await tap(btnExplore);
       await wait(page, 150);
       const bar = await page.evaluate(() => document.querySelector('[data-role="target-bar"]:not(.hidden)')?.textContent ?? '');
+      // The drawer steps aside while a tile is picked (free map, no overlap with the bar).
+      const aside = await page.evaluate(() => ({ open: window.__genesis.game.hudUi.unitsUi.open, drawerVisible: !!document.querySelector('#card.units-drawer:not(.hidden)') }));
       // A reachable target (computed from the real candidate list) and a tap on its screen position.
       const tgt = await page.evaluate((id) => {
         const g = window.__genesis.game;
@@ -242,10 +244,11 @@ export async function runF63(browser, baseUrl, outDir, check) {
       await page.evaluate(() => window.__genesis.game.session.tick());
       const after = await page.evaluate((id) => {
         const u = window.__genesis.game.state.units.find((x) => x.id === id);
-        return { status: u.status, target: u.targetAngle, task: u.vehicle?.task?.kind ?? null, bar: !document.querySelector('[data-role="target-bar"]').classList.contains('hidden') };
+        return { status: u.status, target: u.targetAngle, task: u.vehicle?.task?.kind ?? null, bar: !document.querySelector('[data-role="target-bar"]').classList.contains('hidden'), drawerBack: window.__genesis.game.hudUi.unitsUi.open };
       }, uid);
       const toastText = await page.evaluate(() => [...document.querySelectorAll('.toast, [data-role="toast"]')].map((t) => t.textContent).join(' | '));
-      out[`target-${n}`] = { bar, tgt, before, after, toastText };
+      out[`target-${n}`] = { bar, aside, tgt, before, after, toastText };
+      check(`f63 (${n}): the drawer steps aside during targeting and comes back after the tile is picked`, !aside.open && !aside.drawerVisible && after.drawerBack, JSON.stringify({ aside, back: after.drawerBack }));
       check(`f63 (${n}): "Keşfet" enters a visible targeting mode; a tile sets a validated order (unit moves or the reason is shown) and the mode ends`, /hedefi/.test(bar) && !after.bar && (after.status === 'moving' || after.task === 'move' || /reddedilen|emir verilemedi/.test(toastText)), JSON.stringify(out[`target-${n}`]));
     } else check(`f63 (${n}): the unit detail offers Keşfet/Hareket et`, false, detail);
     await tap(page.locator('#card [data-role="ud-unit"]').first());
