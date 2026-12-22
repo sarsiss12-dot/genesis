@@ -9,11 +9,13 @@ import { runAndroid } from './android.e2e.mjs';
 import { runAirSub } from './airsub.e2e.mjs';
 import { runF63 } from './f63.e2e.mjs';
 import { runClose } from './close.e2e.mjs';
+import { runK1 } from './k1.e2e.mjs';
 import { chromium } from 'playwright';
 
 const outDir = new URL('./results/', import.meta.url).pathname;
 const which = process.argv[2] ?? 'all';
-const server = await startServer();
+// E2E_URL: use a preview that already runs (several groups side by side share one server).
+const server = process.env.E2E_URL ? { url: process.env.E2E_URL, stop() {} } : await startServer();
 let ok = true;
 try {
   if (which === 'all' || which === 'ui') ok = (await runUi(server.url, outDir)) && ok;
@@ -63,6 +65,18 @@ try {
     const browser = await chromium.launch();
     try {
       await runF63(browser, server.url, outDir, (name, pass, detail = '') => {
+        ok &&= !!pass;
+        console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
+      });
+    } finally {
+      await browser.close();
+    }
+  }
+  if (which === 'k1') {
+    // Quick run of the KOMPLEKS-1 checks alone (also part of 'ui').
+    const browser = await chromium.launch();
+    try {
+      await runK1(browser, server.url, outDir, (name, pass, detail = '') => {
         ok &&= !!pass;
         console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
       });

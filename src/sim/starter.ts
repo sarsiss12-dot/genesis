@@ -8,7 +8,7 @@
  * did not fit and world generation claims one more sector; with `overflow` (no livable sector is left on
  * the body) the rest is placed in visible `legacy` complexes.
  */
-import { grantStarterGrid, starterGridCover } from './economy';
+import { depotRange, grantStarterGrid, starterGridCover } from './economy';
 import { weatherAt, HABITAT_ECO } from './ecology';
 import { PROFILE_PERMILLE, TANK_T, tankProfile, type Fluid } from './fluids';
 import { canRanch, FARM_YIELD, farmFactor, pastureCapacity, PEOPLE_PER_HOUSING, PUMP_YIELD, pumpYield, RANCH_FACTOR, RANCH_LIQUID, ranchUnits } from './life';
@@ -154,5 +154,12 @@ export function layStarter(ids: Ids, state: Pick<GameState, 'config'>, design: S
   // F4.1-03: two more days of the solvent in tanks (cisterns hold two).
   const perTank = Math.floor((TANK_T * PROFILE_PERMILLE[tankProfile(design.solvent as Fluid, body.climate?.tempK ?? 0)]) / 1000);
   if (!spread('tank', Math.max(1, Math.ceil(((liquid + ranches * RANCH_LIQUID) * 48) / perTank)), [cap, ...land.slice(1).sort((a, b) => Number(foodRoom(b)) - Number(foodRoom(a)))])) return 'tank';
+  // Lived-in tiles too far from the first depot even for a new store (twice the range; scattered livable land)
+  // get a store of their own: the player could build nothing at all there. Nearer ones stay the player's own
+  // next step. Best effort: a full tile is served by its neighbour.
+  const n = body.sectors.length;
+  const ring = (a: number, b: number) => Math.min(Math.abs(a - b), n - Math.abs(a - b));
+  const served = (q: Sector) => q === cap || land.some((d) => (d === cap || (d.buildings.storage ?? 0) > 0) && ring(d.index, q.index) <= 2 * depotRange(n));
+  for (const sec of land) if (!served(sec) && !put(sec, 'storage')) land.some((d) => ring(d.index, sec.index) <= 2 * depotRange(n) && put(d, 'storage'));
   return null;
 }

@@ -1,5 +1,6 @@
 import { DEFAULT_CONFIG } from '../src/sim/worldgen';
-import type { WorldConfig } from '../src/sim/types';
+import { coreSector, reconcileAll } from '../src/sim/economy';
+import type { Body, GameState, Id, WorldConfig } from '../src/sim/types';
 
 export function testConfig(over: Partial<WorldConfig> = {}): WorldConfig {
   return { ...DEFAULT_CONFIG, seed: 'test-seed', ...over };
@@ -60,4 +61,15 @@ export function stripNewerFields(state: unknown, toSchema: number): Record<strin
     for (const sp of (s.species ?? []) as Record<string, unknown>[]) delete sp.style;
   }
   return s as unknown as Record<string, unknown>;
+}
+
+/** Declared test setup: only the first depot is left (scattered starts get a store in their far part). */
+export function onlyCoreDepot(state: GameState, body: Body, owner: Id): void {
+  const core = coreSector(body, owner);
+  for (const q of body.sectors) {
+    if (q.owner !== owner || q.index === core || !q.buildings.storage) continue;
+    delete q.buildings.storage;
+    for (const c of q.macro ?? []) c.modules = c.modules.filter((m) => m.type !== 'storage');
+  }
+  reconcileAll(state);
 }

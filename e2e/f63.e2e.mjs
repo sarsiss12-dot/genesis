@@ -47,8 +47,6 @@ export async function runF63(browser, baseUrl, outDir, check) {
       const pick = own.find((s) => s.buildings.mine) ?? own.find((s) => Object.keys(s.buildings).length) ?? own[0];
       g.selection = { kind: 'sector', bodyId: body.id, index: pick.index };
       g.focusSurface(body.id, pick.index);
-      // Half the surface-focus zoom: the exaggerated relief can lift the tile near the top edge.
-      g.camera.zoom *= 0.5;
       return { bodyId: body.id, index: pick.index };
     });
     await wait(page, 300);
@@ -81,7 +79,6 @@ export async function runF63(browser, baseUrl, outDir, check) {
     check(`f63 (${n}): far zoom keeps at most the selected tile's label (no clutter)`, (far.activityLabels ?? 0) <= 1, JSON.stringify({ far: far.activityLabels ?? 0 }));
     await page.evaluate((s) => {
       window.__genesis.game.focusSurface(s.bodyId, s.index);
-      window.__genesis.game.camera.zoom *= 0.5;
     }, sel);
     await tap(btn);
     const off1 = await frames(page);
@@ -89,6 +86,14 @@ export async function runF63(browser, baseUrl, outDir, check) {
 
     // ------------------------------------------------------------ complex placement (ghost) + scroll anchor
     if (await page.locator('#economy-panel').isVisible()) await tap(page.locator('#economy-panel .close'));
+    // KOMPLEKS-1: a tile with a free macro slot in depot reach (the first tiles are full from the start).
+    await page.evaluate((s) => {
+      const g = window.__genesis.game;
+      const secs = g.state.bodies.find((b) => b.id === s.bodyId).sectors;
+      const used = (x) => (x.macro ?? []).reduce((a, c) => a + c.width, 0);
+      const pick = secs.filter((x) => x.owner === g.player && x.elevationM >= g.state.bodies.find((b) => b.id === s.bodyId).seaLevelM && used(x) > 0 && used(x) < 3)[0];
+      if (pick) g.selection = { kind: 'sector', bodyId: s.bodyId, index: pick.index };
+    }, sel);
     await tap(page.locator('[data-role="economy-toggle"]'));
     await page.waitForSelector('#economy-panel [data-role="ep-tabs"]');
     await tap(page.locator('#economy-panel [data-tab="build"]'));
@@ -140,7 +145,7 @@ export async function runF63(browser, baseUrl, outDir, check) {
       mid.same && Math.abs(mid.scroll - mark.scroll) <= 2 && Math.abs(mid.off - mark.off) <= 2 && after.same && Math.abs(after.off - mark.off) <= 2 && after.hour > mark.hour,
       JSON.stringify({ mark, mid, after: { ...after, sub: undefined } }),
     );
-    check(`f63 (${n}): the complex card reads cost, slots, work and wait/ETA, and shows the placement verdict + a large preview`, /iş /.test(after.sub) && /yer/.test(after.sub) && /Konum/.test(after.at) && after.preview, JSON.stringify({ sub: after.sub.slice(0, 120), at: after.at }));
+    check(`f63 (${n}): the complex card reads cost, slots, work and wait/ETA, and shows the placement verdict + a large preview`, /iş /.test(after.sub) && /yuva \d/.test(after.sub) && /Konum/.test(after.at) && after.preview, JSON.stringify({ sub: after.sub.slice(0, 120), at: after.at }));
     const gh = await frames(page);
     check(`f63 (${n}): placing draws the complex ghost on the map from the same preview (every member)`, gh.ghost === 1, JSON.stringify({ ghost: gh.ghost }));
     if (n !== 'pc') await page.screenshot({ path: `${SHOTS}04-complex-ghost-${n}.png` });
@@ -158,19 +163,17 @@ export async function runF63(browser, baseUrl, outDir, check) {
         const s = g.session;
         const col = s.state.states.find((x) => x.id === g.player).life.colonies[0];
         s.tick();
-        const group = col.orders.find((o) => o.group !== undefined && o.foot)?.group;
-        for (let k = 0; k < 40 * 1440 && col.orders.some((o) => o.group === group); k++) s.tick();
+        const hull = col.orders.find((o) => o.kind === 'hull');
+        if (!hull) return { left: -1 };
+        for (let k = 0; k < 40 * 1440 && col.orders.some((o) => o.complex === hull.complex); k++) s.tick();
         const body = s.state.bodies.find((b) => b.id === col.bodyId);
-        for (const sec of body.sectors) {
-          const site = (sec.sites ?? []).find((q) => q.complex !== undefined && sec.owner === g.player && sec.complexes?.[String(q.complex)] === 'civic' && q.type === 'housing' && (sec.sites ?? []).filter((z) => z.complex === q.complex).length === 3);
-          if (site) return { group, sector: sec.index, complex: site.complex, site: site.id, bodyId: body.id, left: col.orders.filter((o) => o.group === group).length };
-        }
-        return { group, left: col.orders.filter((o) => o.group === group).length };
+        const c = body.sectors[hull.sector].macro?.find((q) => q.id === hull.complex);
+        return { sector: hull.sector, complex: c?.width === 1 ? c.id : undefined, modules: c?.modules.map((m) => m.type), bodyId: body.id, left: col.orders.filter((o) => o.complex === hull.complex).length };
       });
       if (await page.locator('#economy-panel').isVisible()) await tap(page.locator('#economy-panel .close'));
       await page.evaluate((d) => {
         const g = window.__genesis.game;
-        g.selection = { kind: 'building', bodyId: d.bodyId, sector: d.sector, building: 'housing', owner: g.player, site: d.site };
+        g.selection = { kind: 'building', bodyId: d.bodyId, sector: d.sector, building: 'housing', owner: g.player, complex: d.complex };
       }, done);
       await wait(page, 300);
       const dem = page.locator('[data-role="card-complex-demolish"]').first();
@@ -185,10 +188,10 @@ export async function runF63(browser, baseUrl, outDir, check) {
           const g = window.__genesis.game;
           const col = g.state.states.find((x) => x.id === g.player).life.colonies[0];
           const o = col.orders.filter((x) => x.kind === 'demolish' && x.sector === d.sector);
-          return { n: o.length, groups: new Set(o.map((x) => x.group)).size, sites: o.every((x) => x.site !== undefined) };
+          return { n: o.length, whole: o.every((x) => x.complex === d.complex && x.building === null) };
         }, done);
         out.demolish = { done, info, q };
-        check(`f63 (pc): a placed complex is ordered at the ghost's footprint, built, and the card's two-step "tümünü yık" queues one demolition group over its member sites`, ordered.ok && done.complex !== undefined && q.n >= 2 && q.groups === 1 && q.sites && /bina yıkılır/.test(info), JSON.stringify(out.demolish));
+        check(`f63 (pc): a placed complex is ordered at the ghost's footprint, built, and the card's two-step "tümünü yık" queues one demolition order over the whole complex`, ordered.ok && done.complex !== undefined && done.modules.length === 2 && q.n === 1 && q.whole && /2 modül yıkılır/.test(info), JSON.stringify(out.demolish));
       } else check(`f63 (pc): a placed complex is ordered, built and offers whole-complex demolition`, false, JSON.stringify({ ordered, done }));
     }
     // ------------------------------------------------------------ F6.3-05 drawer, targeting, tile tasks, graph pinch

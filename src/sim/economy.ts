@@ -1244,7 +1244,7 @@ export const DEPOT_CORE_CREWS = 3;
 export const DEPOT_CREWS_PER_STORAGE = 2;
 export const DEPOT_MAX_CREWS = 10;
 
-function coreSector(body: Body, owner: Id): number {
+export function coreSector(body: Body, owner: Id): number {
   let core = -1;
   let corePop = -1;
   for (const s of body.sectors) if (s.owner === owner && s.population > corePop) [core, corePop] = [s.index, s.population];

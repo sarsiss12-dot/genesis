@@ -4,7 +4,7 @@ import { Session } from '../src/sim/session';
 import { validateState } from '../src/persist/validate';
 import { capacityOf, complexAtSlot, inSync, macroSlots, PYLON_QUOTA } from '../src/sim/macro';
 import { colonyFlows } from '../src/sim/life';
-import { gridHour, suggestBuild } from '../src/sim/economy';
+import { depotRange, depotSectors, gridHour, suggestBuild } from '../src/sim/economy';
 import { BIOCHEM_SOLVENTS, DEFAULT_SPECIES, type SpeciesDesign } from '../src/sim/species';
 import { testConfig } from './helpers';
 
@@ -50,3 +50,21 @@ for (const [k, design] of Object.entries(kinds))
         expect(validateState(s.state)).toEqual([]);
       });
     });
+
+describe('KOMPLEKS-1 start on scattered land', () => {
+  it('every lived-in tile of any start has a depot, or can be given a store, in range (nothing is unbuildable)', () => {
+    let far = 0;
+    for (let k = 0; k < 24; k++) {
+      const s = Session.fromConfig(testConfig({ seed: `k1-far-${k}`, species: { ...kinds.land!(), name: 'T' }, demoAssets: false, homeworld: 'fitted', startPopulation: 50000 }));
+      const st = s.state.states[0]!;
+      const body = s.state.bodies.find((b) => b.id === st.life!.colonies[0]!.bodyId)!;
+      const n = body.sectors.length;
+      const lived = body.sectors.filter((q) => q.owner === st.id && q.population > 0);
+      const depots = depotSectors(body, st.id);
+      if (depots.length > 1) far++;
+      for (const q of lived) expect(Math.min(...depots.map((d) => Math.min(Math.abs(d - q.index), n - Math.abs(d - q.index)))), `seed ${k} s${q.index}`).toBeLessThanOrEqual(2 * depotRange(n));
+    }
+    // The seeds do contain scattered starts.
+    expect(far).toBeGreaterThan(0);
+  });
+});

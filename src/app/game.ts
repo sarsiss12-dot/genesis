@@ -1352,8 +1352,8 @@ export class Game {
     const panel = Math.max(0, ...['life-panel', 'economy-panel', 'module-panel'].map((id) => r(id)?.right ?? 0));
     if (this.size.cssW - panel >= 240) left = Math.max(left, panel);
     const bottom = r('layers')?.top ?? this.size.cssH;
-    // KOMPLEKS-1: the tile card covers the right side while a complex is being placed.
-    const card = this.hudUi.tile.placing ? r('card') : undefined;
+    // KOMPLEKS-1: an open tile card covers the right side; the focus stays beside it while enough room is left.
+    const card = r('card');
     const right = card && card.width > 0 && card.left - left >= 160 ? card.left : this.size.cssW;
     return { x0: left, y0: top, x1: right, y1: Math.max(top + 40, bottom) };
   }
@@ -1377,6 +1377,8 @@ export class Game {
     this.cancelFlight();
     const cam = this.camera;
     const n = body.sectors.length;
+    // The card of the selected tile is part of the layout the focus works around.
+    this.hudUi.renderCard();
     const area = this.freeArea();
     const w = area.x1 - area.x0;
     // A sector spans about a third of the free width (`share`; clamped by the camera's zoom range).

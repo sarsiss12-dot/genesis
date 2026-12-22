@@ -11,6 +11,7 @@ import { runAndroid } from './android.e2e.mjs';
 import { runAirSub } from './airsub.e2e.mjs';
 import { runF63 } from './f63.e2e.mjs';
 import { runClose } from './close.e2e.mjs';
+import { runK1 } from './k1.e2e.mjs';
 
 const results = [];
 function check(name, ok, detail = '') {
@@ -213,6 +214,8 @@ export async function runUi(baseUrl, outDir) {
     await runAndroid(browser, baseUrl, outDir, check);
     await runF63(browser, baseUrl, outDir, check);
     await runClose(browser, baseUrl, outDir, check);
+    // KOMPLEKS-1: macro slots, complexes and modules.
+    await runK1(browser, baseUrl, outDir, check);
   } finally {
     await browser.close();
   }

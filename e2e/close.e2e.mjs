@@ -890,7 +890,11 @@ export async function runClose06(browser, baseUrl, check) {
       }
     }
     r.push(near !== null);
-    r.push(s.submit({ issuer: st.id, cmd: { type: 'build', bodyId: b.id, sector: own[0].index, building: 'housing' } }).ok);
+    // KOMPLEKS-1: the first tiles are full from the start; take a tile with a free macro slot next to a store.
+    const depots = b.sectors.filter((x) => x.owner === st.id && x.buildings.storage).map((x) => x.index);
+    const reach = (i) => Math.min(...depots.map((d) => Math.min(Math.abs(d - i), n - Math.abs(d - i))));
+    const free = own.filter((x) => (x.macro ?? []).reduce((a, c) => a + Math.max(1, c.width), 0) < 3).sort((p, q) => reach(p.index) - reach(q.index))[0];
+    r.push(s.submit({ issuer: st.id, cmd: { type: 'build', bodyId: b.id, sector: free.index, building: 'housing' } }).ok);
     r.push(s.submit({ issuer: st.id, cmd: { type: 'scoutTeam', op: 'train', bodyId: b.id, sector: own[0].index } }).ok);
     for (let k = 0; k < 240 && !(u.status === 'moving' && col.orders.some((o) => o.done > 0)); k++) s.tick();
     return { ok: r, status: u.status, warn: u.vehicle.warn ?? null, why: u.vehicle.why ?? null, task: u.vehicle.task, here, n, far, near, orders: col.orders.length, training: (col.training ?? []).length };
@@ -918,7 +922,7 @@ export async function runClose06(browser, baseUrl, check) {
         vorders: (col.vehicleOrders ?? []).map((o) => `${o.id}:${o.done}`),
         stock: canon(col.stock),
         loose: canon(col.looseFuel),
-        art: b.sectors.flatMap((x) => (x.sites ?? []).map((q) => `${q.id}:${canon(q.art)}`)).sort().join('|'),
+        art: b.sectors.flatMap((x) => (x.macro ?? []).map((q) => `${q.id}:${q.slot}:${q.width}:${q.seed}:${canon(q.art)}:${q.modules.length}`)).sort().join('|'),
         units: s.units.length,
       };
     }, born.id);

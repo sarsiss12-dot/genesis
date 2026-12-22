@@ -770,7 +770,7 @@ export class Hud {
     this.renderCard();
   }
 
-  private renderCard(): void {
+  renderCard(): void {
     const g = this.game;
     const s = g.state;
     // KOMPLEKS-1: while a complex is being placed the card follows the place, not the selection.

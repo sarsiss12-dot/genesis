@@ -23,7 +23,7 @@ import { edgeMarker } from '../src/app/render';
 import { sectorCenter } from '../src/sim/coords';
 import type { Body, BuildingType, GameState, Unit } from '../src/sim/types';
 import { DEFAULT_SPECIES, type SpeciesDesign } from '../src/sim/species';
-import { testConfig } from './helpers';
+import { onlyCoreDepot, testConfig } from './helpers';
 
 const sp = (over: Partial<SpeciesDesign> = {}): SpeciesDesign => {
   const d = { ...structuredClone(DEFAULT_SPECIES), name: 'Test', ...over };
@@ -306,6 +306,7 @@ describe('F5.1-03 depot network and crews (DEC-0039)', () => {
     const st = me(s.state);
     const home = homeOf(s.state);
     const n = home.sectors.length;
+    onlyCoreDepot(s.state, home, st.id);
     const c = depotSectors(home, st.id)[0]!;
     const t = (c + 2) % n;
     const site = home.sectors[t]!;

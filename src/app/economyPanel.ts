@@ -11,7 +11,7 @@ import { morphChildren } from './morph';
  */
 import { hudZoom } from './hud';
 import { COMPLEX_TEMPLATE_IDS, COMPLEX_TEMPLATES, planTemplate, templateMedium, type ComplexPlan, type ComplexTemplate } from '../sim/complexes';
-import { capacityOf, complexLabel, MACRO_SLOTS, MODULE_UNITS, pendingModules } from '../sim/macro';
+import { capacityOf, complexAtSlot, complexLabel, MACRO_SLOTS, macroSlots, MODULE_UNITS, pendingModules } from '../sim/macro';
 import { buildingIcon } from './architectureArt';
 import { BUILDING_JOBS, colonyFlows, colonyOf, JOB_LABEL, type ColonyFlows } from '../sim/life';
 import {
@@ -408,7 +408,11 @@ export class EconomyPanel {
     const s = this.host.state;
     const body = s.bodies.find((b) => b.id === col.bodyId)!;
     const owned = this.ownedSectors(me, col);
-    if (this.sector === null || !owned.includes(this.sector)) this.sector = owned[0] ?? null;
+    // KOMPLEKS-1: without a chosen tile, start on a lived-in one with a free slot (the first tiles are full from the start).
+    if (this.sector === null || !owned.includes(this.sector)) {
+      const free = owned.filter((i) => macroSlots(body, body.sectors[i]!).some((q, k) => q.usable && !complexAtSlot(body.sectors[i]!, k)));
+      this.sector = free.find((i) => body.sectors[i]!.population > 0) ?? free.find((i) => body.sectors[i]!.macro?.length) ?? free[0] ?? owned[0] ?? null;
+    }
     if (this.sector === null) {
       this.add('p', 'Sahip olunan sektör yok.', undefined, pane);
       return;
@@ -450,6 +454,8 @@ export class EconomyPanel {
     const art = { base: s.species[me.speciesIndex]?.design.biochem ?? 'carbon' } as const;
     // Categories; by default only what can be ordered here now, the rest on request with its reason.
     for (const [cat, types] of CATALOG) {
+      // KOMPLEKS-1: a full tile hides most entries; say why instead of showing a short list.
+      if (this.layer === 'surface' && !macroSlots(body, sec).some((q, k) => q.usable && !complexAtSlot(sec, k))) this.add('p', 'Bu karoda boş yuva yok: yalnız var olan komplekslere modül eklenebilir. Yeni yapı için başka karo seçin.', 'hint', pane).dataset.role = 'ep-full';
       const list = this.add('div', '', 'ep-catalog', pane);
       list.dataset.role = 'ep-catalog';
       list.dataset.category = cat;
@@ -525,7 +531,7 @@ export class EconomyPanel {
         }, card, placing);
         pl.dataset.role = 'ep-complex-place';
         const cpAt = placing ? planTemplate(s, me.id, body.id, sec.index, id, this.slot) : cp;
-        card.insertBefore(cardPreview(s, me.id, { family: tp.family, width: 1, modules: mods }, { sealed: isOcean(body, sec), ...(placing ? { ghost: cpAt.ok } : {}) }), card.firstChild);
+        if (placing) card.appendChild(cardPreview(s, me.id, { family: tp.family, width: 1, modules: mods }, { sealed: isOcean(body, sec), ghost: cpAt.ok }));
         if (placing) this.add('small', cpAt.ok ? `Konum: yuva ${cpAt.foot![0] + 1} uygun` : `Konum uygun değil: ${cpAt.reason ?? ''}`, cpAt.ok ? 'ep-card-sub' : 'ep-card-why', card).dataset.role = 'ep-complex-at';
         const go = this.button('Kompleksi sipariş ver', `${tp.label} siparişi ver`, () => {
           this.send({ type: 'buildComplex', bodyId: body.id, sector: sec.index, template: id, ...(placing && cpAt.foot ? { slot: cpAt.foot[0] } : {}) });

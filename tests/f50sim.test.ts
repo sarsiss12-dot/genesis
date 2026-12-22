@@ -7,7 +7,7 @@ import { colonyFlows, DAY_TICKS } from '../src/sim/life';
 import { BATTERY_KWH, gridHour, gridTopology, hasLayerPort, START_BATTERIES, STARTER_PLANT_MIN_POP } from '../src/sim/economy';
 import type { GameState, Sector } from '../src/sim/types';
 import type { TickEvent } from '../src/sim/events';
-import { testConfig } from './helpers';
+import { onlyCoreDepot, testConfig } from './helpers';
 
 export const sp = (over: Partial<SpeciesDesign> = {}): SpeciesDesign => {
   const d = { ...structuredClone(DEFAULT_SPECIES), name: 'Test', ...over };
@@ -364,6 +364,7 @@ describe('F5.0-08 depot service range and crew travel', () => {
     const col = myCol(s.state);
     const n = body.sectors.length;
     const R = depotRange(n);
+    onlyCoreDepot(s.state, body, st.id);
     const core = depotSectors(body, st.id);
     expect(core.length).toBeGreaterThan(0);
     const c = core[0]!;

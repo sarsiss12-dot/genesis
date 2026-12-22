@@ -1,6 +1,7 @@
 import { DEFAULT_CONFIG } from '../sim/worldgen';
 import type { WorldConfig } from '../sim/types';
 import { Game } from './game';
+import { siteGround } from './render';
 import { layoutSystem, renderTime } from './scale';
 import { Pregame } from './pregame';
 import { MainMenu } from './menu';
@@ -44,6 +45,15 @@ function startGame(config: WorldConfig, loadQuick = false): void {
           ...game.camera.worldToScreen(vis),
           r: vis.r * game.camera.zoom,
         };
+      },
+      /** Screen point of the drawn ground of a tile at `frac` of its width, `up` px above it. */
+      groundScreen: (bodyId: number, sector: number, frac = 0.5, up = 0) => {
+        const vis = layoutSystem(game.state, renderTime(game.state, game.clock.alpha)).get(bodyId)!;
+        const body = game.state.bodies.find((b) => b.id === bodyId)!;
+        const ang = (sector + frac) / body.sectors.length;
+        const r = vis.r * siteGround(body, vis.r * game.camera.zoom).at(ang) + up / game.camera.zoom;
+        const a = (ang + vis.rotation) * Math.PI * 2;
+        return game.camera.worldToScreen({ x: vis.x + Math.cos(a) * r, y: vis.y + Math.sin(a) * r });
       },
       workload: () => ({
         bodies: game.state.bodies.length,

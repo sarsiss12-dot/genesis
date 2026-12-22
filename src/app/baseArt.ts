@@ -601,37 +601,3 @@ export function hallOutline(ctx: CanvasRenderingContext2D, style: ArchStyle, bas
   const fam = ART_FAMILY[style];
   outline(ctx, { hw: w / 2, h, foot: h * 0.1, wallTop: -h * (fam === 'B' ? 0.6 : fam === 'C' ? 0.5 : 0.52), top: -h * (fam === 'B' ? 0.9 : 1), fam, base, detail: false });
 }
-
-/**
- * The connector of two neighbouring members of one complex: a low corridor
- * with the shared entrance module (as in the approved reference). len: gap to
- * bridge, h: the members' wall height scale.
- */
-export function drawComplexLink(ctx: CanvasRenderingContext2D, style: ArchStyle, base: ArtBase, len: number, h: number, color: string, sealed: boolean, detail = true): void {
-  const fam = ART_FAMILY[style];
-  const g: Hall = { hw: len / 2, h, foot: h * 0.1, wallTop: -h * 0.5, top: -h * 0.6, fam, base, detail: true };
-  const tone = mix(BASE_TONE[base], color, 0.3);
-  const frame = css(mix(BASE_TONE[base], '#d8d2c2', 0.35));
-  ctx.save();
-  ctx.fillStyle = css(shade(tone, 0.9));
-  ctx.strokeStyle = 'rgba(12,12,12,0.85)';
-  ctx.beginPath();
-  if (base === 'silicon') {
-    ctx.moveTo(-g.hw, -g.foot);
-    ctx.lineTo(-g.hw, g.top * 0.9);
-    ctx.lineTo(g.hw, g.top * 0.9);
-    ctx.lineTo(g.hw, -g.foot);
-  } else {
-    ctx.moveTo(-g.hw, -g.foot);
-    ctx.lineTo(-g.hw, g.top * 0.8);
-    ctx.quadraticCurveTo(0, g.top * 1.05, g.hw, g.top * 0.8);
-    ctx.lineTo(g.hw, -g.foot);
-  }
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  ctx.lineWidth = Math.max(0.6, ctx.lineWidth);
-  // The shared entrance only where it can be read; a plain corridor otherwise.
-  if (detail) entrance(ctx, { ...g, wallTop: g.top * 0.95 }, 0, sealed, color, frame);
-  ctx.restore();
-}

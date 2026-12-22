@@ -186,7 +186,7 @@ export async function runHudUi(browser, baseUrl, outDir, check) {
       const pane = p.querySelector('.ep-pane');
       return { inside: r.bottom <= innerHeight + 0.5 && r.right <= innerWidth + 0.5, hScroll: p.scrollWidth - p.clientWidth, paneScroll: getComputedStyle(pane).overflowY, tabsTop: Math.round(p.querySelector('[data-role="ep-tabs"]').getBoundingClientRect().top - r.top) };
     });
-    check(`hud (${n}): modules keep one active panel (economy → species → build); build tab shows habitat/area/energy status; panel has fixed tabs and an inner scroll`, m1.econ && !m1.life && m2.life && !m2.econ && /Geçici öncelik/.test(lifeText) && /Sıvılar ve tanklar/.test(lifeText) && m3.econ && m3.tab === 'build' && !m3.life && /habitat/.test(m3.status) && /alan/.test(m3.status) && /enerji/.test(m3.status) && ep.inside && ep.hScroll <= 1 && ep.paneScroll === 'auto', JSON.stringify({ m1, m2, m3, ep }));
+    check(`hud (${n}): modules keep one active panel (economy → species → build); build tab shows habitat/area/energy status; panel has fixed tabs and an inner scroll`, m1.econ && !m1.life && m2.life && !m2.econ && /Geçici öncelik/.test(lifeText) && /Sıvılar ve tanklar/.test(lifeText) && m3.econ && m3.tab === 'build' && !m3.life && /habitat/.test(m3.status) && /modül yeri/.test(m3.status) && /enerji/.test(m3.status) && ep.inside && ep.hScroll <= 1 && ep.paneScroll === 'auto', JSON.stringify({ m1, m2, m3, ep }));
     // F5.0-05 research panel (was honestly locked until F5): pools, tree tabs, start the suggestion.
     if (await page.locator('[data-module="research"]').isVisible()) await click(page, page.locator('[data-module="research"]'), t);
     else {
@@ -295,11 +295,10 @@ export async function runHudUi(browser, baseUrl, outDir, check) {
       const b = g.state.bodies.find((x) => x.id === g.state.homeBodyId);
       const i = g.selection.index;
       const area = g.freeArea();
-      const lay = window.__genesis.homeScreen();
-      // Screen point of the sector's surface (body centre + radius along the sector's screen angle).
       const turns = (i + 0.5) / b.sectors.length + g.renderRotation(b.id);
       const a = turns * 2 * Math.PI + g.camera.rot;
-      const p = { x: lay.x + lay.r * Math.cos(a), y: lay.y + lay.r * Math.sin(a) };
+      // KOMPLEKS-1: the drawn ground (relief included), not the mean radius.
+      const p = window.__genesis.groundScreen(b.id, i);
       return { follow: g.followId, p, area, inArea: p.x >= area.x0 && p.x <= area.x1 && p.y >= area.y0 && p.y <= area.y1, up: Math.abs(Math.sin(a) + 1) < 0.02 };
     });
     if (n === 'pc') await page.screenshot({ path: `${SHOTS}04-near-surface-pc.png` });
@@ -308,9 +307,7 @@ export async function runHudUi(browser, baseUrl, outDir, check) {
     const near2 = await page.evaluate(() => {
       const g = window.__genesis.game;
       const b = g.state.bodies.find((x) => x.id === g.state.homeBodyId);
-      const lay = window.__genesis.homeScreen();
-      const a = ((g.selection.index + 0.5) / b.sectors.length + g.renderRotation(b.id)) * 2 * Math.PI + g.camera.rot;
-      return { x: lay.x + lay.r * Math.cos(a), y: lay.y + lay.r * Math.sin(a) };
+      return window.__genesis.groundScreen(b.id, g.selection.index);
     });
     await page.evaluate(() => window.__genesis.game.setSpeed(0));
     const drift = Math.hypot(near2.x - near.p.x, near2.y - near.p.y);

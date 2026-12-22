@@ -7,7 +7,7 @@ import { bodyPositions } from '../sim/orbit';
 import { skyFn } from '../sim/sky';
 import { complexAtSlot, footOf, MACRO_SLOTS, macroSlots } from '../sim/macro';
 import { frameSightFn } from '../sim/sight';
-import { BUILDING_TYPES, type ArchStyle, type Body, type BuildingType, type Colony, type ComplexFamily, type GameState, type Id, type MacroComplex, type Unit, type WorkOrder } from '../sim/types';
+import { BUILDING_TYPES, type ArchStyle, type Body, type BuildingType, type Colony, type ComplexFamily, type GameState, type Id, type MacroComplex, type Sector, type Unit, type WorkOrder } from '../sim/types';
 import { drawProgress, orderProgress, unitProgress, type ProgressMemo } from './progress';
 import { bodyActivity, type ActivityItem } from './activity';
 import { drawArchBuildingCached, drawOutage, drawWorkOrder, formSize, type ArtOpts } from './architectureArt';
@@ -1230,8 +1230,11 @@ export function onComplex(m: ComplexMark, dx: number, dy: number): boolean {
   return Math.abs(lx) <= m.hw + pad && ly <= 10 && ly >= -Math.max(20, m.u * COMPLEX_TOP);
 }
 const closeUp = (b: Body, r0: number) => r0 > 300 && (TAU * r0) / b.sectors.length >= ARCH_MIN_ARC_PX;
-/** Pylons are external infrastructure: they stand in the gaps between the slots. */
-const PYLON_AT = [0.335, 0.667, 0.985] as const;
+/** Pylons are external infrastructure: they stand in the gaps between complexes, never in front of a wide one. */
+export function pylonSpots(sec: Pick<Sector, 'macro'>): number[] {
+  const open = [1, 2].filter((k) => !(sec.macro ?? []).some((c) => [c.width > 0 ? [c.slot, c.width] : footOf(c), c.want ?? [0, 0]].some(([s, w]) => s! < k && k < s! + w!)));
+  return [...open.map((k) => k / MACRO_SLOTS), 0.985, 0.015, 0.955].slice(0, MACRO_SLOTS);
+}
 
 /** The function a complex is known by: most units, in catalogue order on a tie. */
 export function mainType(c: Pick<MacroComplex, 'modules' | 'family'>): BuildingType | null {
@@ -1270,8 +1273,9 @@ export function layoutBuildings(b: Body, r0: number, rotation: number, visible: 
     if (close && (sec.macro || pylons)) {
       // KOMPLEKS-1: complexes have their own layout (layoutComplexes); only the pylons stand here.
       const sw = Math.min(42, (arc / MACRO_SLOTS) * 0.5);
-      for (let k = 0; k < Math.min(pylons, PYLON_AT.length); k++) {
-        const pa = ((i + PYLON_AT[k]!) / n + rotation) * TAU;
+      const spots = pylonSpots(sec);
+      for (let k = 0; k < Math.min(pylons, MACRO_SLOTS); k++) {
+        const pa = ((i + spots[k]!) / n + rotation) * TAU;
         const up = formSize('pylon', sw).h * 0.5;
         out.push({ sector: i, type: 'pylon', count: 1, x: Math.cos(pa) * (r + up), y: Math.sin(pa) * (r + up), hit: Math.max(8, sw * 0.4), a: pa, lod: 'close', size: sw });
       }
@@ -1370,7 +1374,7 @@ function drawBuildings(
         // Work outside the complexes (pylons, digging) at the edge of the sector, and the outage mark above it.
         const work = (orders.get(i) ?? []).filter((o) => o.complex === undefined);
         for (const o of work.slice(0, 2)) {
-          const ang = (i + (o.building === 'pylon' ? PYLON_AT[Math.min(2, sec.buildings.pylon ?? 0)]! : 0.02)) / n;
+          const ang = (i + (o.building === 'pylon' ? pylonSpots(sec)[Math.min(MACRO_SLOTS - 1, sec.buildings.pylon ?? 0)]! : 0.02)) / n;
           const aa = (ang + rotation) * TAU;
           const rr = r0 * sg.at(ang);
           const sw = Math.min(42, Math.max(10, (arc / MACRO_SLOTS) * 0.5));

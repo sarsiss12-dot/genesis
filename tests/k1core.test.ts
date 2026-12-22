@@ -12,7 +12,7 @@ import { designOf } from '../src/sim/speciesRules';
 import { projectState } from '../src/net/view';
 import { DEFAULT_SPECIES } from '../src/sim/species';
 import type { MacroComplex, MaterialMap } from '../src/sim/types';
-import { testConfig } from './helpers';
+import { onlyCoreDepot, testConfig } from './helpers';
 
 const TECHS = ['B_GEOLOGY', 'B_EXTRACTION', 'B_LOGISTICS', 'B_MATERIALS', 'A_ECOLOGY', 'C_OPTICS', 'C_OBSERVATION'];
 const world = (o: { seed?: string; techs?: string[] } = {}) => {
@@ -255,9 +255,7 @@ describe('KOMPLEKS-1 cost, building, growth, cancel', () => {
     expect(c.modules.map((m) => m.type)).toEqual(['biolab']);
     expect(x.sec.buildings.techlab ?? 0).toBe(0);
     expect(p.scrap).toEqual(Object.fromEntries(Object.entries(buildCostV2(designOf(x.s.state, x.st.id), 'techlab')).map(([m, v]) => [m, Math.floor(v! / 2)]).filter(([, v]) => (v as number) > 0)));
-    const near = x.body.sectors[x.sec.index - 1]!;
-    delete near.buildings.storage; // declared: only the start depot is left, so it is critical
-    reconcileAll(x.s.state);
+    onlyCoreDepot(x.s.state, x.body, x.st.id); // declared: only the start depot is left, so it is critical
     const cap = x.body.sectors.find((q) => q.owner === x.st.id && (q.buildings.storage ?? 0) > 0 && q !== x.sec)!;
     const store = cap.macro!.find((q) => q.modules.some((m) => m.type === 'storage'))!;
     const cmd = { type: 'complex' as const, bodyId: x.body.id, sector: cap.index, op: 'remove' as const, complex: store.id, module: store.modules.find((m) => m.type === 'storage')!.id };

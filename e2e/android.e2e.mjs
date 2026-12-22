@@ -2,6 +2,7 @@
 // 01a real HUD scale 70–120 % (sizes, hit areas, reachability, persistence, legacy value),
 // 01b live lists keep their position under 10x play (economy build list, research panel),
 // 01c two-finger pan + zoom while the camera follows a body (lock kept, offset kept, no jump).
+import { selectFreeTile } from './hud.mjs';
 import { mkdir } from 'node:fs/promises';
 
 const SIZES = [
@@ -139,13 +140,7 @@ export async function runAndroid(browser, baseUrl, outDir, check) {
 
     // ---------------------------------------------------------------- 01b live list keeps its place
     // An own land sector is selected (the build list is long there; sea sectors list only what is allowed).
-    const landSec = await page.evaluate(() => {
-      const g = window.__genesis.game;
-      const body = g.state.bodies.find((b) => b.id === g.state.homeBodyId);
-      const sec = body.sectors.find((s) => s.owner === g.player && s.elevationM >= body.seaLevelM);
-      g.selection = { kind: 'sector', bodyId: body.id, index: sec.index };
-      return { bodyId: body.id, index: sec.index };
-    });
+    const landSec = await selectFreeTile(page);
     if (await page.locator('#economy-panel').isVisible()) await tapOrClick(page.locator('#economy-panel .close'));
     await tapOrClick(page.locator('[data-role="economy-toggle"]'));
     await page.waitForSelector('#economy-panel [data-role="ep-tabs"]');
@@ -199,13 +194,13 @@ export async function runAndroid(browser, baseUrl, outDir, check) {
       // Another entry than the one already previewed, so the tap must change the selection.
       const b = [...list.querySelectorAll('button')].find((x) => !/✕/.test(x.textContent) && !x.classList.contains('active') && x.getBoundingClientRect().height > 0);
       b.scrollIntoView({ block: 'center' });
-      return b.textContent;
+      return { text: b.textContent, name: (b.getAttribute('aria-label') ?? b.textContent).split(':')[0] };
     });
-    const tapped = page.locator('#economy-panel [data-role="ep-catalog"] button', { hasText: pickName }).first();
+    const tapped = page.locator('#economy-panel [data-role="ep-catalog"] button', { hasText: pickName.text }).first();
     await tapOrClick(tapped);
     await wait(page, 200);
     const preview = await page.evaluate(() => document.querySelector('#economy-panel [data-role="ep-preview"]')?.textContent ?? '');
-    check(`android (${n}): a tap on a list item after live refreshes selects that item`, preview.includes(pickName.replace(/ ✕$/, '').slice(0, 8)), `${pickName} → ${preview.slice(0, 60)}`);
+    check(`android (${n}): a tap on a list item after live refreshes selects that item`, preview.startsWith(pickName.name.replace(/ ✕$/, '')), `${pickName.text} → ${preview.slice(0, 60)}`);
     // A touch drag on the list is not cut by the hourly refresh at 10x.
     if (t) {
       const cdp = await ctx.newCDPSession(page);

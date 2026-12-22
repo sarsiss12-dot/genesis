@@ -1,105 +1,35 @@
 /**
- * F5.1-02: building instances ("sites") and complexes (DEC-0038).
- *
- * The per-sector counts (`Sector.buildings`) stay the authoritative economy
- * ledger. Sites are the placement layer on top of them: every surface
- * building except pylons (masts, no ground slot) has exactly one site with an
- * id, a slot (one capacity slot of the sector, so footprints never overlap),
- * a variant seed and optionally a complex. The invariant
- *   sites of type T in a sector === buildings[T] (T != pylon)
- * is restored by `syncSites` after anything that changes counts (worldgen,
- * start kits, meteors, migration); build orders place their site exactly
- * where the player put the ghost (order.slot). No double counting: a site
- * never adds capacity, production or cost of its own.
- *
- * Complexes: adjacent sites (neighbour slots) of compatible types form a
- * complex; a new building placed next to a complex that accepts its type
- * joins it (expansion) and needs 15 % less work (shared infrastructure).
+ * Placed sites of saves before version 12 (F5.1-02, DEC-0038). KOMPLEKS-1 replaced them with macro
+ * complexes (sim/macro): what is left here is the frozen 9 -> 10 migration step (`syncAllSites`, one site per
+ * building of the old counts), the art stamp of old sites and the slope helpers. Nothing in the running
+ * simulation reads or writes sites.
  */
 import { hash32 } from './biosphere';
 import { sectorCapacity } from './economy';
 import { terrainSlope } from './terrainQuery';
 import type { Body, BuildingSite, BuildingType, ComplexKind, GameState, Id, Sector, SiteArt } from './types';
 
-export const COMPLEX_KINDS: Record<ComplexKind, { label: string; members: readonly BuildingType[] }> = {
+const COMPLEX_KINDS: Record<ComplexKind, { label: string; members: readonly BuildingType[] }> = {
   agri: { label: 'Tarım yerleşkesi', members: ['farm', 'ranch', 'pump', 'tank', 'storage'] },
   industry: { label: 'Sanayi yerleşkesi', members: ['mine', 'refinery', 'workshop', 'storage'] },
   energy: { label: 'Enerji parkı', members: ['solar', 'geothermal', 'battery'] },
   science: { label: 'Araştırma kampüsü', members: ['biolab', 'techlab', 'observatory'] },
   civic: { label: 'Kent merkezi', members: ['housing', 'admin', 'storage'] },
 };
-/**
- * F6.2-02: complex templates — one order group over several adjacent slots of one sector.
- * The member building counts stay the economy authority (no extra capacity or output);
- * the template reserves the whole footprint at once and the members form one complex.
- */
-export const COMPLEX_TEMPLATES = {
-  habitat: { label: 'Yaşam kompleksi', kind: 'civic', members: ['housing', 'housing', 'housing'] },
-  campus: { label: 'Bilim kompleksi', kind: 'science', members: ['biolab', 'techlab', 'observatory'] },
-  works: { label: 'Maden ve sanayi kompleksi', kind: 'industry', members: ['mine', 'refinery', 'storage'] },
-  // F6.3-CLOSE-03: seabed templates V1 (life and research first). Placed only in a liquid sector, on its
-  // seabed slots; each member keeps the ordinary building rules (habitat or crossing research, energy,
-  // workforce, materials), so a non-aquatic species needs the aquatic life-support research.
-  reefHabitat: { label: 'Sualtı yaşam kompleksi', kind: 'civic', members: ['housing', 'housing', 'storage'], medium: 'liquid' },
-  reefLab: { label: 'Sualtı araştırma kompleksi', kind: 'science', members: ['biolab', 'biolab', 'techlab'], medium: 'liquid' },
-} as const satisfies Record<string, { label: string; kind: ComplexKind; members: readonly BuildingType[]; medium?: 'liquid' }>;
-/** F6.3-CLOSE-03: the medium a template is restricted to (undefined: any sector the members allow). */
-export const templateMedium = (t: ComplexTemplate): 'liquid' | undefined => (COMPLEX_TEMPLATES[t] as { medium?: 'liquid' }).medium;
-export type ComplexTemplate = keyof typeof COMPLEX_TEMPLATES;
-export const COMPLEX_TEMPLATE_IDS = Object.keys(COMPLEX_TEMPLATES) as ComplexTemplate[];
-
-/**
- * First slot of a free, flat footprint of `width` adjacent slots (nearest the preferred start, else
- * the sector centre); null when none. A footprint never crosses the sector border (explicit rule).
- */
-export function freeFootprint(body: Body, sec: Sector, width: number, pending: readonly number[] = [], prefer?: number): number | null {
-  const slots = slotCount(body, sec);
-  const c = prefer ?? Math.max(0, Math.floor((slots - width) / 2));
-  for (let d = 0; d < slots; d++)
-    for (const s of d === 0 ? [c] : [c - d, c + d]) {
-      if (s < 0 || s + width > slots) continue;
-      let ok = true;
-      for (let i = 0; i < width && ok; i++) if (slotBlock(body, sec, s + i, pending)) ok = false;
-      if (ok) return s;
-    }
-  return null;
-}
-
-/** After a member of a template group stands: every standing member in the footprint shares one complex. */
-export function mergeFootprint(state: Pick<GameState, 'nextId'>, sec: Sector, foot: readonly [number, number], kind: ComplexKind): void {
-  const inFoot = (sec.sites ?? []).filter((x) => x.slot >= foot[0] && x.slot < foot[0] + foot[1] && COMPLEX_KINDS[kind].members.includes(x.type));
-  if (inFoot.length < 2) return;
-  const have = inFoot.map((x) => x.complex).filter((c): c is number => c !== undefined && sec.complexes?.[String(c)] === kind);
-  const cid = have.length ? Math.min(...have) : state.nextId++;
-  const old = new Set(inFoot.map((x) => x.complex).filter((c): c is number => c !== undefined && c !== cid));
-  for (const x of inFoot) x.complex = cid;
-  sec.complexes = { ...(sec.complexes ?? {}), [String(cid)]: kind };
-  // A complex left with fewer than two members dissolves.
-  for (const o of old) {
-    const left = (sec.sites ?? []).filter((x) => x.complex === o);
-    if (left.length < 2) {
-      for (const x of left) delete x.complex;
-      delete sec.complexes[String(o)];
-    }
-  }
-}
-
 const KIND_ORDER: readonly ComplexKind[] = ['science', 'energy', 'industry', 'agri', 'civic'];
 /** Most members of one complex. */
-export const COMPLEX_MAX = 8;
-/** Work of a building that joins an existing complex (permille of the normal work). */
-export const COMPLEX_WORK_PERMILLE = 850;
+const COMPLEX_MAX = 8;
 /** Steepest ground (rise over run, about 2°) a building can stand on: the steepest 1–2 % of land slots on a typical start world. */
 export const MAX_BUILD_SLOPE = 0.035;
 
 /** Whether a type has a site (pylons are masts without a ground slot). */
-export const hasSite = (t: BuildingType) => t !== 'pylon';
+const hasSite = (t: BuildingType) => t !== 'pylon';
 
 /** Slots of a sector for sites (one per capacity slot). */
 export const slotCount = (body: Body, sec: Sector) => sectorCapacity(body, sec);
 
 /** Body angle (turns) of a slot centre. */
-export function slotAngle(body: Body, sector: number, slot: number, slots: number): number {
+function slotAngle(body: Body, sector: number, slot: number, slots: number): number {
   return (sector + (slot + 0.5) / slots) / body.sectors.length;
 }
 
@@ -117,24 +47,11 @@ function occupied(sec: Sector, pending: readonly number[]): Set<number> {
 }
 
 /**
- * Why a slot cannot take a new building (null: it can): out of range, taken
- * (by a site or a queued order) or too steep.
- */
-export function slotBlock(body: Body, sec: Sector, slot: number, pending: readonly number[] = []): string | null {
-  const slots = slotCount(body, sec);
-  if (!Number.isInteger(slot) || slot < 0 || slot >= slots) return `yer ${slot} bu sektörde yok (0–${slots - 1})`;
-  if (occupied(sec, pending).has(slot)) return `yer ${slot} dolu`;
-  const sl = Math.abs(slotSlope(body, sec, slot, slots));
-  if (sl > MAX_BUILD_SLOPE) return `zemin çok eğimli (%${Math.round(sl * 100)} > %${Math.round(MAX_BUILD_SLOPE * 100)})`;
-  return null;
-}
-
-/**
  * Free slot for a building: the given slot if valid, else the free slot
  * nearest the preferred one (sector centre by default) that is not too steep;
  * ties to the lower slot. null when none.
  */
-export function freeSlot(body: Body, sec: Sector, pending: readonly number[] = [], prefer?: number): number | null {
+function freeSlot(body: Body, sec: Sector, pending: readonly number[] = [], prefer?: number): number | null {
   const slots = slotCount(body, sec);
   const taken = occupied(sec, pending);
   const c = prefer ?? Math.floor(slots / 2);
@@ -149,7 +66,7 @@ export function freeSlot(body: Body, sec: Sector, pending: readonly number[] = [
 }
 
 /** Complex a new building of `type` at `slot` would join (or found with a neighbour). */
-export function complexAt(sec: Sector, slot: number, type: BuildingType): { join: number | null; kind: ComplexKind | null } {
+function complexAt(sec: Sector, slot: number, type: BuildingType): { join: number | null; kind: ComplexKind | null } {
   const sites = sec.sites ?? [];
   const nb = sites.filter((x) => x.slot === slot - 1 || x.slot === slot + 1).sort((a, b) => a.id - b.id);
   for (const x of nb) {
@@ -167,7 +84,7 @@ export function complexAt(sec: Sector, slot: number, type: BuildingType): { join
 }
 
 /** Add a site (slot given, or the nearest free one). Returns it, or null when the sector has no room. */
-export function addSite(state: Pick<GameState, 'nextId'>, body: Body, sec: Sector, type: BuildingType, slot?: number | null, art?: SiteArt): BuildingSite | null {
+function addSite(state: Pick<GameState, 'nextId'>, body: Body, sec: Sector, type: BuildingType, slot?: number | null, art?: SiteArt): BuildingSite | null {
   if (!hasSite(type)) return null;
   // A slot chosen for an order is honoured if still free (the slope was checked when it was ordered).
   const s = slot != null && Number.isInteger(slot) && slot >= 0 && slot < slotCount(body, sec) && !occupied(sec, []).has(slot) ? slot : freeSlotAny(body, sec, slot ?? undefined);
@@ -203,7 +120,7 @@ function freeSlotAny(body: Body, sec: Sector, prefer?: number): number | null {
 }
 
 /** Remove the most recent site of a type; complexes that drop below two members dissolve. */
-export function removeSite(sec: Sector, type: BuildingType, siteId?: Id): void {
+function removeSite(sec: Sector, type: BuildingType, siteId?: Id): void {
   const list = sec.sites ?? [];
   let idx = siteId === undefined ? -1 : list.findIndex((x) => x.id === siteId && x.type === type);
   if (idx < 0) for (let i = 0; i < list.length; i++) if (list[i]!.type === type && (idx < 0 || list[i]!.id > list[idx]!.id)) idx = i;
@@ -222,7 +139,7 @@ export function removeSite(sec: Sector, type: BuildingType, siteId?: Id): void {
 }
 
 /** Restore the invariant sites(T) === buildings[T] for one sector (deterministic, by type order). */
-export function syncSites(state: Pick<GameState, 'nextId'>, body: Body, sec: Sector, art?: SiteArt): void {
+function syncSites(state: Pick<GameState, 'nextId'>, body: Body, sec: Sector, art?: SiteArt): void {
   const have = new Map<BuildingType, number>();
   for (const x of sec.sites ?? []) have.set(x.type, (have.get(x.type) ?? 0) + 1);
   for (const [t, c] of have) {
@@ -235,7 +152,7 @@ export function syncSites(state: Pick<GameState, 'nextId'>, body: Body, sec: Sec
 }
 
 /** Whether a sector's sites mirror its counts. */
-export function sitesInSync(sec: Sector): boolean {
+function sitesInSync(sec: Sector): boolean {
   const have: Partial<Record<BuildingType, number>> = {};
   for (const x of sec.sites ?? []) have[x.type] = (have[x.type] ?? 0) + 1;
   for (const [t, c] of Object.entries(sec.buildings) as [BuildingType, number][]) if (hasSite(t) && (have[t] ?? 0) !== c) return false;
@@ -273,7 +190,7 @@ export function stampLegacyArt(state: GameState): number {
   return n;
 }
 
-/** Sync every sector of every body (worldgen, load/migration, hourly safety net). Species worlds only. */
+/** Migration 9 -> 10: sync every sector of every body. Species worlds only. */
 export function syncAllSites(state: GameState): void {
   if (!state.states.some((s) => s.life)) return;
   for (const b of state.bodies) {
