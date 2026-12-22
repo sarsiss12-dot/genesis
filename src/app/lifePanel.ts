@@ -140,6 +140,19 @@ export class LifePanel {
     const head = add('div', '', 'lp-head');
     add('h3', 'Nüfus / Yaşam', undefined, head);
     button('✕', 'Kapat', () => this.toggle(false), head).className = 'close';
+    const tabs = add('span', '', 'lp-tabs', head);
+    tabs.dataset.role = 'lp-tabs';
+    tabs.setAttribute('role', 'tablist');
+    for (const [k, label] of [['overview', 'Genel'], ['work', 'İşgücü']] as const) {
+      const b = button(label, `${label} sekmesi`, () => {
+        this.tab = k;
+        this.render();
+        this.el.scrollTop = 0;
+      }, tabs, this.tab === k);
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(this.tab === k));
+      b.dataset.role = `lp-tab-${k}`;
+    }
     if (this.bodyId === null) {
       add('p', 'Koloni yok.');
       return;
@@ -151,15 +164,6 @@ export class LifePanel {
         const name = s.bodies.find((b) => b.id === c.bodyId)?.name ?? `#${c.bodyId}`;
         button(name, `${name} kolonisi`, () => ((this.bodyId = c.bodyId), this.render()), row, c.bodyId === this.bodyId);
       }
-    }
-    const tabs = add('div', '', 'lp-row lp-tabs');
-    tabs.dataset.role = 'lp-tabs';
-    tabs.setAttribute('role', 'tablist');
-    for (const [k, label] of [['overview', 'Genel'], ['work', 'İşgücü']] as const) {
-      const b = button(label, `${label} sekmesi`, () => ((this.tab = k), this.render()), tabs, this.tab === k);
-      b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', String(this.tab === k));
-      b.dataset.role = `lp-tab-${k}`;
     }
     const col = colonyOf(me, this.bodyId)!;
     const f = colonyFlows(s, me, col);
@@ -205,11 +209,12 @@ export class LifePanel {
     col: Colony,
     f: ColonyFlows,
   ): void {
-    add('h4', 'İşgücü dağılımı');
+    const h4 = add('h4', 'İşgücü dağılımı');
     // F6.1-02: one compact line of the ledger: people, workers, assigned, idle and positions.
     const assigned = JOBS.reduce((a, k) => a + f.jobs[k], 0);
     const positions = JOBS.reduce((a, k) => a + f.demand[k], 0);
-    add('p', `Nüfus ${fmt(f.population)} · çalışabilir ${fmt(f.workforce)} · atanmış ${fmt(assigned)} · boşta ${fmt(f.idle)} · iş pozisyonu ${fmt(positions)} (boş ${fmt(Math.max(0, positions - assigned))}) · verim %${Math.floor(f.efficiency / 10)}`, 'hint').dataset.role = 'lp-workforce';
+    const ledger = add('p', `Nüfus ${fmt(f.population)} · çalışabilir ${fmt(f.workforce)} · atanmış ${fmt(assigned)} · boşta ${fmt(f.idle)} · iş pozisyonu ${fmt(positions)} (boş ${fmt(Math.max(0, positions - assigned))}) · verim %${Math.floor(f.efficiency / 10)}`, 'hint');
+    ledger.dataset.role = 'lp-workforce';
     const modes = add('div', '', 'lp-row');
     modes.dataset.role = 'labor-mode';
     const policy = col.labor;
@@ -217,11 +222,14 @@ export class LifePanel {
     button('Öncelik', 'İş dağılımı: öncelik sırası', () => this.send({ type: 'setLabor', bodyId: col.bodyId, mode: 'priority', priority: [...policy.priority] }), modes, policy.mode === 'priority');
     button('Elle', 'İş dağılımı: elle paylar', () => this.send({ type: 'setLabor', bodyId: col.bodyId, mode: 'manual', shares: { ...policy.shares } }), modes, policy.mode === 'manual');
     const order: readonly Job[] = policy.mode === 'priority' ? policy.priority : JOBS;
+    // F6.2-05: the workforce tab lays the six categories out as a 2-column grid (first viewport on phones).
+    const grid = this.tab === 'work' ? add('div', '', 'lp-work-grid') : undefined;
+    if (grid) grid.dataset.role = 'lp-work-grid';
     order.forEach((j, i) => {
-      const row = add('div', '', 'lp-job');
+      const row = add('div', '', this.tab === 'work' ? 'lp-job lp-job-work' : 'lp-job', grid);
       row.dataset.job = j;
       const staffed = f.demand[j] ? `%${Math.floor(f.staffing[j] / 10)}` : '—';
-      add('span', `${JOB_LABEL[j]}: ${fmt(f.jobs[j])}/${fmt(f.demand[j])} (${staffed})`, undefined, row);
+      add('span', this.tab === 'work' ? `${JOB_LABEL[j]} ${fmt(f.jobs[j])}/${fmt(f.demand[j])}` : `${JOB_LABEL[j]}: ${fmt(f.jobs[j])}/${fmt(f.demand[j])} (${staffed})`, undefined, row).title = `${JOB_LABEL[j]}: ${fmt(f.jobs[j])}/${fmt(f.demand[j])} (${staffed})`;
       if (this.tab === 'work') {
         // F6.2-05: assigned / positions bar (a shortage shows red).
         const bar = add('span', '', 'lp-bar', row);
@@ -256,6 +264,12 @@ export class LifePanel {
         button('+', `${JOB_LABEL[j]} payını artır`, () => set(shares[j] + SHARE_STEP), row).disabled = total + SHARE_STEP > 1000;
       }
     });
+    // F6.2-05: in the workforce tab the six rows come first (first viewport); ledger and modes follow.
+    if (this.tab === 'work') {
+      h4.remove();
+      ledger.parentElement?.appendChild(ledger);
+      modes.parentElement?.appendChild(modes);
+    }
     if (f.laborNotes.length) add('p', f.laborNotes.join('; '), 'warn').dataset.role = 'lp-labor-notes';
   }
 

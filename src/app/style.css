@@ -1661,3 +1661,10 @@ select option {
 .ep-complex { display: flex; flex-direction: column; gap: 2px; padding: 6px; border: 1px solid rgba(201, 162, 92, 0.4); border-radius: 6px; max-width: 260px; }
 .ep-complex.blocked { opacity: 0.75; }
 .ep-card-pics { display: flex; gap: 2px; }
+.life-panel .lp-head .lp-tabs { order: 1; margin-left: auto; display: inline-flex; gap: 4px; }
+.life-panel .lp-head .close { order: 2; margin-left: 6px; }
+.life-panel .lp-work-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 8px; }
+.life-panel .lp-job.lp-job-work { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 34px); grid-template-rows: auto auto; column-gap: 2px; align-items: center; }
+.life-panel .lp-job-work span:first-child { grid-column: 1; grid-row: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; }
+.life-panel .lp-job-work .lp-bar { grid-column: 1; grid-row: 2; width: auto; margin: 0; }
+.life-panel .lp-job-work button { grid-row: 1 / span 2; min-width: 34px; padding: 2px; }

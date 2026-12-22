@@ -203,10 +203,11 @@ function renderGraph(parent: HTMLElement, rs: NonNullable<PoliticalState['resear
       ui.open = ui.open === t.id ? null : t.id;
       rerender();
     };
-    g.addEventListener('click', open);
-    g.addEventListener('keydown', (e) => {
+    // Handler properties (not listeners): the HUD's DOM patcher carries them over.
+    g.onclick = open;
+    g.onkeydown = (e) => {
       if (e.key === 'Enter' || e.key === ' ') open();
-    });
+    };
     svg.appendChild(g);
   }
 }
