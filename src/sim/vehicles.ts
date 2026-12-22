@@ -38,6 +38,7 @@ import {
   type VehicleRole,
   type VehicleSlot,
   type VehicleStyle,
+  type VehicleData,
   type VehicleTask,
 } from './types';
 
@@ -703,6 +704,8 @@ function emergencyLanding(body: Body, u: Unit, events: TickEvent[]): void {
 /** F6.1-05: condition (permille) lost in a forced landing (double on a liquid surface). */
 export const EMERGENCY_DAMAGE = 250;
 /** Send a vehicle to refuel at the nearest reachable dock, remembering its task. */
+/** F6.3-CLOSE-02: organic life reserve under a quarter: time to feed at a dock. */
+export const hungry = (v: VehicleData, s: VehicleStats): boolean => v.look.style === 'biological' && s.lifeCap > 0 && v.life * 4 < s.lifeCap;
 function divertToDock(state: GameState, u: Unit, events: TickEvent[]): boolean {
   const body = findBody(state, u.bodyId)!;
   const v = u.vehicle!;
@@ -843,6 +846,7 @@ export function rangeAdvice(state: GameState, u: Unit, survey = true): RangeAdvi
   let gridPath: number[] = [];
   const col = state.states.find((x) => x.id === u.owner)?.life?.colonies.find((c) => c.bodyId === body.id);
   if (!col) return null;
+  const homeDock = docks(body, u.owner, v.look.cls, here)[0];
   for (let k = e.beyond.dist - 1; k >= 1; k--) {
     const i = (here + e.beyond.dir * k + n * n) % n;
     const sec = body.sectors[i]!;
@@ -859,7 +863,10 @@ export function rangeAdvice(state: GameState, u: Unit, survey = true): RangeAdvi
       depot = i;
       gridPath = ga.kind === 'needsInfra' ? ga.path : [];
     }
-    if (ok && step === null) {
+    // F6.3-CLOSE-02: the next link of a chain is the farthest such sector one tank still reaches one
+    // way from the vehicle's dock (a link out of reach could never be used).
+    const link = Math.ceil((fuelFor(body, s.burn100, k + (homeDock?.dist ?? 0)) * SAFETY_PERMILLE) / 1000) <= s.fuelCap;
+    if (ok && link && step === null) {
       step = i;
       if (depot === null) gridPath = ga.kind === 'needsInfra' ? ga.path : [];
     }
@@ -903,6 +910,19 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
     if (docked && col && !v.retrofit) dockService(state, col, u, s, grid);
     // F6.3-02 telemetry: hours stuck (stalled, or a task held by a warning while not moving).
     if (u.status === 'stalled' || (v.task.kind !== 'idle' && u.status !== 'moving' && v.warn)) vlog(v).stuckH++;
+    // F6.3-CLOSE-02: a vehicle standing away from every dock without the fuel to reach the nearest one
+    // (a new vehicle leaves its facility with empty tanks while its class' dock may be a sector away; a
+    // parked vehicle after a diversion) is stranded: it calls the same depot rescue as one that ran dry
+    // on the road (fuel from the colony's real stock, crew walk time). It used to wait idle for good.
+    if (!docked && !v.retrofit && u.status === 'idle' && u.surveyEnd < 0 && s.carrier) {
+      const d0 = docks(body, u.owner, v.look.cls, here)[0];
+      if (d0 && fuelFor(body, s.burn100, d0.dist) > v.fuel) {
+        u.status = 'stalled';
+        u.stallReason = 'yakıt bitti';
+        if (v.task.kind !== 'idle' && v.task.kind !== 'refuel') v.resume ??= v.task;
+        v.task = { kind: 'idle' };
+      }
+    }
     if (col && rescueHour(state, st, col, u, s, docked, grids?.get(body.id), events)) continue;
     if (v.retrofit) continue;
     // Task logic (only when not travelling or between legs).
@@ -910,7 +930,7 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
       // A moving vehicle checks once an hour that it can still get home from its target.
       if (u.status === 'moving' && u.targetAngle !== null && v.task.kind !== 'refuel' && v.task.kind !== 'return') {
         const chk = rangeCheck(state, u, sectorOf(u.targetAngle, n));
-        if (!chk.ok) divertToDock(state, u, events);
+        if (!chk.ok || hungry(v, s)) divertToDock(state, u, events);
       }
       continue;
     }
@@ -923,6 +943,12 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
       delete v.resume;
     }
     if (u.status === 'stalled') continue;
+    // F6.3-CLOSE-02: an organic vehicle low on life reserve goes to a dock to feed (biomass from the
+    // colony stock; separate from its propulsion fuel) before it starves and wears its body.
+    if (!docked && hungry(v, s) && v.task.kind !== 'refuel') {
+      divertToDock(state, u, events);
+      continue;
+    }
     const t = v.task;
     if (t.kind === 'refuel') {
       if (here !== t.dock) {
@@ -1092,18 +1118,31 @@ export function dockService(state: GameState, col: Colony, u: Unit, s: VehicleSt
     v.fuel += toFuel;
     v.power = Math.min(AUX_POWER_KWH, v.power + got - toFuel);
   } else {
-    if (s.carrier && missing >= 1000) {
-      let t = Math.floor(missing / 1000);
-      if (s.carrier === 'solvent') {
-        const st = state.states.find((x) => x.id === u.owner)!;
-        const keep = colonyFlows(state, st, col).liquidUse * SOLVENT_KEEP_H;
-        t = Math.max(0, Math.min(t, col.liquid - keep));
-        col.liquid -= t;
-      } else {
-        t = Math.min(t, col.stock[s.carrier] ?? 0);
-        col.stock[s.carrier] = (col.stock[s.carrier] ?? 0) - t;
+    // F6.3-CLOSE-02: a partial top-up opens a whole tonne of the stock; the rest of it stays in the
+    // colony's loose buffer for the next vehicle (a tank short of less than a tonne used to stay short
+    // for good: a 1 t tank at 829 kg never left for a 5-sector hop).
+    if (s.carrier && missing > 0) {
+      const loose = (col.looseFuel ??= {});
+      let have = loose[s.carrier] ?? 0;
+      if (have < missing) {
+        let t = Math.ceil((missing - have) / 1000);
+        if (s.carrier === 'solvent') {
+          const st = state.states.find((x) => x.id === u.owner)!;
+          const keep = colonyFlows(state, st, col).liquidUse * SOLVENT_KEEP_H;
+          t = Math.max(0, Math.min(t, col.liquid - keep));
+          col.liquid -= t;
+        } else {
+          t = Math.min(t, col.stock[s.carrier] ?? 0);
+          col.stock[s.carrier] = (col.stock[s.carrier] ?? 0) - t;
+        }
+        have += t * 1000;
       }
-      v.fuel += t * 1000;
+      const pour = Math.min(missing, have);
+      v.fuel += pour;
+      have -= pour;
+      if (have > 0) loose[s.carrier] = have;
+      else delete loose[s.carrier];
+      if (!Object.keys(loose).length) delete col.looseFuel;
     }
     // Auxiliary power from the dock grid's batteries.
     v.power += drawCharge(col, grid, AUX_POWER_KWH - v.power);

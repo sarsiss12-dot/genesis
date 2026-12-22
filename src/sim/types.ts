@@ -298,6 +298,11 @@ export interface Colony {
   liquid: number;
   /** F6.0: vehicle production and retrofit queue (absent: empty). */
   vehicleOrders?: VehicleOrder[];
+  /**
+   * F6.3-CLOSE-02: kg left of a tonne opened at a dock for a partial top-up, per carrier (stock is in
+   * whole tonnes; the rest of an opened tonne waits here for the next vehicle). Absent: none.
+   */
+  looseFuel?: Partial<Record<string, number>>;
   /** F6.3-03: scout teams in training (people reserved; cost refunded on cancel). */
   training?: { id: Id; people: number; sector: number; done: number; food: number; liquid: number }[];
   /** Health, permille. */

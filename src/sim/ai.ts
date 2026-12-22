@@ -25,11 +25,12 @@ import { findBody } from './orbit';
 import { isAssayed, suggestBuild } from './economy';
 import { canCrossBuild, closePrereqs, RESEARCH_PARALLEL, suggestResearch } from './research';
 import { isOcean, sectorOf } from './coords';
+import { isKnown } from './explore';
 import { hasTech } from './researchState';
 import { moves } from './species';
-import { bodyBlock, designIssues, designs, exploreTarget, facilities, PART, rangeAdvice, facilityOf, latest, produceBlock, spawnSector, usableTemplate, vehicleStats, VEHICLE_QUEUE_MAX, VEHICLE_TECH } from './vehicles';
+import { bodyBlock, classPass, designIssues, docks, fuelFor, route, SAFETY_PERMILLE, designs, exploreTarget, facilities, PART, rangeAdvice, facilityOf, latest, produceBlock, spawnSector, usableTemplate, vehicleStats, VEHICLE_QUEUE_MAX, VEHICLE_TECH } from './vehicles';
 import type { Command } from './commands';
-import type { Blueprint, GameState, Id, PoliticalState, VehicleClass, VehicleParts } from './types';
+import type { Blueprint, Body, GameState, Id, PoliticalState, Unit, VehicleClass, VehicleParts, VehicleStyle } from './types';
 
 export const AI_PERIOD_TICKS = 360;
 /** Decisions happen 30 ticks after the life hour, so they act on fresh flows. */
@@ -192,8 +193,23 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[]):
   // coastal biolab builds a sea scout there instead of waiting for a land biolab forever).
   const ready = (cls: VehicleClass) => !!home && facilities(home, st.id, book.style, cls).length > 0;
   const scouts = designs(book).filter((b) => b.role === 'scout' && (!home || !bodyBlock(home, b.cls)));
-  const readyCls = aiClasses(state, st).find((c) => ready(c) && (!home || !bodyBlock(home, c)) && !designIssues(state, st, c, book.style, usableTemplate(state, st, c, 'scout', book.style)).length);
-  const bp = scouts.find((b) => ready(b.cls)) ?? (readyCls ? undefined : scouts[0]);
+  // F6.3-CLOSE-02: bounded replanning by work left. A class whose medium holds nothing to explore or
+  // assay any more (e.g. a sea scout on a fully mapped sea: surface ships carry no sampler) yields to a
+  // class that still has work, through the same design / facility / production commands.
+  const hasWork = (cls: VehicleClass) => !home || classWork(state, st, home, cls, book.style);
+  const usable = (c: VehicleClass) => (!home || !bodyBlock(home, c)) && !designIssues(state, st, c, book.style, usableTemplate(state, st, c, 'scout', book.style)).length;
+  const readyCls = aiClasses(state, st).find((c) => ready(c) && usable(c) && hasWork(c)) ?? aiClasses(state, st).find((c) => ready(c) && usable(c));
+  const working = scouts.filter((b) => hasWork(b.cls));
+  if (scouts.length && !working.length) {
+    const alt = aiClasses(state, st).find((c) => hasWork(c) && usable(c));
+    if (alt) {
+      const parts = usableTemplate(state, st, alt, 'scout', book.style);
+      const label = alt === 'land' ? 'Kara' : alt === 'sea' ? 'Deniz' : alt === 'sub' ? 'Derin' : 'Hava';
+      if (issue({ type: 'vehicle', op: 'design', name: `${label} gözcüsü`, cls: alt, role: 'scout', parts })) return;
+    }
+  }
+  const pool = working.length ? working : scouts;
+  const bp = pool.find((b) => ready(b.cls)) ?? (readyCls && hasWork(readyCls) && !pool.some((b) => b.cls === readyCls) ? undefined : pool[0]);
   if (!bp) {
     for (const cls of readyCls ? [readyCls] : aiClasses(state, st)) {
       if (home && bodyBlock(home, cls)) continue;
@@ -223,7 +239,10 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[]):
       }
       continue;
     }
-    const fleet = state.units.filter((u) => u.kind === 'vehicle' && u.owner === st.id && u.bodyId === body.id).length + (col.vehicleOrders?.filter((o) => o.kind === 'build').length ?? 0);
+    // F6.3-CLOSE-02: the fleet cap counts the scouts of this design's class (a second class opened
+    // by the replanning above gets its own AI_FLEET; bounded by the classes of the medium).
+    const sameCls = (id: Id) => designs(book).find((d) => d.id === id)?.cls === bp.cls;
+    const fleet = state.units.filter((u) => u.kind === 'vehicle' && u.owner === st.id && u.bodyId === body.id && u.vehicle?.look.cls === bp.cls).length + (col.vehicleOrders?.filter((o) => o.kind === 'build' && sameCls(o.bp)).length ?? 0);
     if (fleet < AI_FLEET && (col.vehicleOrders?.length ?? 0) < VEHICLE_QUEUE_MAX && !produceBlock(state, st, col, bp)) issue({ type: 'vehicle', op: 'produce', bodyId: body.id, bp: bp.id });
   }
   for (const u of state.units) {
@@ -252,6 +271,10 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[]):
     // grows one depot at a time). Cooldown: one storage order at a time, at most AI_FORWARD_DEPOTS.
     const adv = rangeAdvice(state, u);
     if (!adv) continue;
+    // F6.3-CLOSE-02: the cheapest real step first: an existing dock of the class from which the target
+    // is in range, reachable with the fuel on board now (the vehicle refuels there and explores on).
+    const hop = forwardDock(state, u, adv.target) ?? forwardDock(state, u, adv.target, false);
+    if (hop !== null && issue({ type: 'vehicle', op: 'order', unitIds: [u.id], task: 'move', sector: hop })) continue;
     const bpNow = latest(book, u.vehicle.bp);
     const bigger = bpNow ? biggerTank(state, st, bpNow) : null;
     if (bpNow && bigger && adv.depot === null && issue({ type: 'vehicle', op: 'design', bp: bpNow.id, name: bpNow.name, cls: bpNow.cls, role: bpNow.role, parts: bigger })) continue;
@@ -259,12 +282,58 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[]):
     const col = colonyOf(st, body.id);
     const at = adv.depot ?? adv.step;
     if (!col || at === null || col.orders.some((o) => o.building === 'storage')) continue;
-    const stores = body.sectors.reduce((a, q) => a + (q.owner === st.id ? (q.buildings.storage ?? 0) : 0), 0);
+    // F6.3-CLOSE-02: the cap counts forward depots (sectors holding only storage and grid nodes), not
+    // the colony's ordinary stores (a starter colony with 4 stores never built a single forward depot).
+    const stores = body.sectors.reduce((a, q) => a + (q.owner === st.id && (q.buildings.storage ?? 0) > 0 && Object.entries(q.buildings).every(([k, x]) => !x || k === 'storage' || k === 'pylon') ? 1 : 0), 0);
     if (stores >= AI_FORWARD_DEPOTS) continue;
     // The depot's dock needs the grid: queue the pylon chain first (real orders, each validated).
     for (const x of adv.gridPath) if (!col.orders.some((o) => o.building === 'pylon' && o.sector === x)) issue({ type: 'build', bodyId: body.id, sector: x, building: 'pylon' });
     issue({ type: 'build', bodyId: body.id, sector: at, building: 'storage' });
   }
+}
+/**
+ * F6.3-CLOSE-02: does a vehicle class still have scouting work on a body for this state: a sector of
+ * its medium not yet known, or (when its scout template carries a sampler and assays are known) not
+ * yet assayed. Reachability and range are left to the per-vehicle target search.
+ */
+export function classWork(state: GameState, st: PoliticalState, body: Body, cls: VehicleClass, style: VehicleStyle): boolean {
+  const pass = classPass(body, cls);
+  const sampler = !!st.assayed && vehicleStats(usableTemplate(state, st, cls, 'scout', style)).sampler;
+  for (let i = 0; i < body.sectors.length; i++) {
+    if (!pass(i)) continue;
+    if (!isKnown(st, body.id, i) || (sampler && !isAssayed(st, body.id, i))) return true;
+  }
+  return false;
+}
+/**
+ * F6.3-CLOSE-02: a dock (other than where the vehicle stands) from which `target` is within a full
+ * tank there and back to a dock, and which the vehicle reaches with its fuel now (safety margin kept).
+ * Nearest such dock to the target; null: none. With `inRange` false: the reachable dock nearest the
+ * target that is nearer to it than the vehicle (the next link of a depot chain to stand on).
+ */
+export function forwardDock(state: GameState, u: Unit, target: number, inRange = true): number | null {
+  const body = findBody(state, u.bodyId)!;
+  const v = u.vehicle!;
+  const n = body.sectors.length;
+  const s = vehicleStats(v.look.parts);
+  const here = sectorOf(u.angle, n);
+  const pass = classPass(body, v.look.cls);
+  let best: { sector: number; dist: number } | null = null;
+  for (const d of docks(body, u.owner, v.look.cls, here)) {
+    if (d.sector === here || Math.ceil((fuelFor(body, s.burn100, d.dist) * SAFETY_PERMILLE) / 1000) > v.fuel) continue;
+    const r = route(n, d.sector, target, pass);
+    if (!r) continue;
+    if (inRange) {
+      const back = docks(body, u.owner, v.look.cls, target)[0];
+      if (!back || Math.ceil((fuelFor(body, s.burn100, r.dist + back.dist) * SAFETY_PERMILLE) / 1000) > s.fuelCap) continue;
+    } else {
+      // Otherwise only a dock strictly nearer the target than the vehicle is (a chain moves forward).
+      const fromHere = route(n, here, target, pass);
+      if (!fromHere || r.dist >= fromHere.dist) continue;
+    }
+    if (!best || r.dist < best.dist) best = { sector: d.sector, dist: r.dist };
+  }
+  return best?.sector ?? null;
 }
 /** F6.3-02: forward depots (storage buildings) an AI colony builds for its scouts at most. */
 export const AI_FORWARD_DEPOTS = 4;
