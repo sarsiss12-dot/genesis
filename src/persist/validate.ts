@@ -440,6 +440,9 @@ function validateVehicleUnit(v: unknown, w: string, book: { blueprints: { id: nu
   if (!taskOk(v.task, n) || (v.resume !== undefined && !taskOk(v.resume, n))) e.push(`${w}: bad vehicle task`);
   if (v.retrofit !== undefined && v.retrofit !== true) e.push(`${w}: retrofit must be true or absent`);
   if (v.warn !== undefined && (typeof v.warn !== 'string' || v.warn.length > 120)) e.push(`${w}: bad warning`);
+  if (v.why !== undefined && (typeof v.why !== 'string' || v.why.length > 160)) e.push(`${w}: bad idle reason`);
+  if (v.log !== undefined && (!isObjV(v.log) || !(['mapped', 'assayed', 'trips', 'stuckH'] as const).every((k) => isIntV((v.log as Record<string, unknown>)[k])))) e.push(`${w}: bad vehicle log`);
+  if (v.rescue !== undefined && (!isObjV(v.rescue) || !isIntV(v.rescue.at) || !isIntV(v.rescue.fuel))) e.push(`${w}: bad rescue`);
   const bp = book?.blueprints.find((x) => x.id === v.bp && x.rev === v.rev);
   if (!bp) e.push(`${w}: blueprint ${String(v.bp)} r${String(v.rev)} missing from the owner's book`);
   else if (bp.cls !== (v.look as Record<string, unknown>).cls) e.push(`${w}: class differs from its blueprint`);

@@ -15,6 +15,8 @@ import {
   CLASS_LABEL,
   designIssues,
   designs,
+  exploreTarget,
+  rangeAdvice,
   groupStatus,
   latest,
   PARTS,
@@ -462,6 +464,21 @@ function fleetTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehic
     if (s.lifeCap) gauge(gs, 'Yaşam', v.life, s.lifeCap, `${v.life}/${s.lifeCap} sa`);
     gauge(gs, 'Durum', v.condition, 1000, `‰${v.condition}`);
     if (v.warn) r.appendChild(el('span', 'hint vp-warn', `⚠ ${v.warn}`)).dataset.role = 'vp-warn';
+    // F6.3-02: telemetry and, for a parked vehicle, why it waits and what would open new targets.
+    if (v.log) r.appendChild(el('span', 'hint vp-log', `${v.km.toLocaleString('tr-TR')} km · haritalanan ${v.log.mapped} · ölçülen ${v.log.assayed} · ikmal seferi ${v.log.trips}${v.log.stuckH ? ` · mahsur ${v.log.stuckH} sa` : ''}`)).dataset.role = 'vp-log';
+    if (v.task.kind === 'idle' && u.status !== 'moving' && !v.retrofit) {
+      const adv = rangeAdvice(state, u);
+      const why = adv?.text ?? v.why ?? (exploreTarget(state, u, true).reason || null);
+      if (why) r.appendChild(el('span', 'hint vp-why', `Neden bekliyor: ${why}`)).dataset.role = 'vp-why';
+      const at = adv ? (adv.depot ?? adv.step) : null;
+      if (adv && at !== null) {
+        const cmds = [...adv.gridPath.map((x) => ({ type: 'build' as const, bodyId: body.id, sector: x, building: 'pylon' as const })), { type: 'build' as const, bodyId: body.id, sector: at, building: 'storage' as const }];
+        btn('İleri depo kur', `s${at} sektörüne depo${adv.gridPath.length ? ` (+${adv.gridPath.length} şebeke düğümü)` : ''} siparişi ver`, () => {
+          for (const cmd of cmds) c.submit({ issuer: viewer, cmd });
+          c.rerender();
+        }, r).dataset.role = 'vp-forward-depot';
+      }
+    }
     btn('', `#${u.id} odakla`, () => c.focus(u.id), r).textContent = '⌖';
     btn('Seç', `#${u.id} haritada seç`, () => c.select(u.id), r).dataset.role = 'vp-select';
   }

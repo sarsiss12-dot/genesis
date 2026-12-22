@@ -13,7 +13,7 @@
 import { hash32 } from './biosphere';
 import { isOcean, sectorCenter, sectorOf } from './coords';
 import { turnDiff, wrapTurns } from './dmath';
-import { depotSectors, isAssayed, powerAt, surveyTicks, type GridComponent, type GridResult } from './economy';
+import { buildPreview, crewPass, depotOptions, depotSectors, gridAccess, isAssayed, SERVE_REACH, powerAt, surveyTicks, vlog, type GridComponent, type GridResult } from './economy';
 import { isKnown, revealAround } from './explore';
 import { colonyFlows, colonyOf, type ColonyFlows } from './life';
 import { findBody } from './orbit';
@@ -452,8 +452,13 @@ export function vehicleProductionHour(state: GameState, st: PoliticalState, col:
 /** The grid component of a dock (its own sector, else the depot it serves); undefined: no grid. */
 function dockGrid(body: Body, owner: Id, cls: VehicleClass, here: number, grid: GridResult | undefined): GridComponent | undefined {
   if (!grid) return undefined;
-  const ci = grid.sectorComp.get(here) ?? depotSectors(body, owner).filter((d) => dockSpot(body, cls, d) === here).map((d) => grid.sectorComp.get(d)).find((c) => c !== undefined);
-  return ci === undefined ? undefined : grid.components[ci];
+  const deps = depotSectors(body, owner).filter((d) => d === here || dockSpot(body, cls, d) === here);
+  const ci = grid.sectorComp.get(here) ?? deps.map((d) => grid.sectorComp.get(d)).find((c) => c !== undefined);
+  if (ci !== undefined) return grid.components[ci];
+  // F6.3-02: a depot inside a node's service reach is on that grid too (a forward depot next to a pylon).
+  const n = body.sectors.length;
+  const near = (a: number, b: number) => Math.min((a - b + n) % n, (b - a + n) % n) <= SERVE_REACH;
+  return grid.components.find((c) => c.nodes.some((x) => near(x, here) || deps.some((d) => near(x, d))));
 }
 // F6.2-01: only generation the grid neither served nor stored this hour (no kWh twice).
 const surplus = (c: GridComponent | undefined) => (c ? Math.max(0, c.spareKw) : 0);
@@ -625,8 +630,12 @@ export function moveVehicle(state: GameState, u: Unit, events: TickEvent[]): voi
   const now = sectorOf(u.angle, n);
   const st = state.states.find((x) => x.id === u.owner)!;
   if (now !== before && st.known && v.power > 0) {
+    const k0 = st.known[String(body.id)]?.length ?? 0;
     revealAround(state, st, body, now);
     if (s.sight > 0) for (const k of [-1, 1]) revealAround(state, st, body, (now + k * 2 + n) % n);
+    // F6.3-02 telemetry: sectors this vehicle put on the map.
+    const k1 = st.known[String(body.id)]?.length ?? 0;
+    if (k1 > k0) vlog(v).mapped += k1 - k0;
   }
   // F6.1-05: a fast vehicle (an aircraft crosses several sectors an hour) checks its way home at
   // every sector boundary: when what is left only just reaches the nearest dock, it turns back now.
@@ -716,7 +725,10 @@ function divertToDock(state: GameState, u: Unit, events: TickEvent[]): boolean {
     warn(u, 'yakıt yetersiz ve ulaşılabilir ikmal yok: araç güvenli parkta bekliyor', events);
     return false;
   }
-  if (v.task.kind !== 'refuel') v.resume = v.task;
+  if (v.task.kind !== 'refuel') {
+    v.resume = v.task;
+    if (d.sector !== here) vlog(v).trips++;
+  }
   v.task = { kind: 'refuel', dock: d.sector };
   if (d.sector === here) {
     u.status = 'idle';
@@ -724,8 +736,26 @@ function divertToDock(state: GameState, u: Unit, events: TickEvent[]): boolean {
   } else goTo(state, u, d.sector);
   return true;
 }
-/** Next sector of an exploring vehicle: nearest unknown reachable sector it can come back from. */
-export function exploreTarget(state: GameState, u: Unit, survey?: boolean): { sector: number | null; reason: string } {
+/**
+ * F6.3-02: sectors other vehicles of the owner are already heading to (or sampling) on a body:
+ * a small target reservation, released by arrival, cancel, refuel or return.
+ */
+function reservedTargets(state: GameState, u: Unit, n: number): Set<number> {
+  const out = new Set<number>();
+  for (const o of state.units) {
+    if (o === u || o.owner !== u.owner || o.bodyId !== u.bodyId || o.kind !== 'vehicle' || !o.vehicle || o.vehicle.task.kind !== 'explore') continue;
+    if (o.status === 'moving' && o.targetAngle !== null) out.add(sectorOf(o.targetAngle, n));
+    if (o.surveyEnd >= 0) out.add(sectorOf(o.angle, n));
+  }
+  return out;
+}
+/**
+ * Next sector of an exploring vehicle: the nearest reachable sector still to map (unknown) or,
+ * with a sampler, still to analyse, that it can come back from; sectors another vehicle of the
+ * owner is already going to are skipped (F6.3-02). `beyond` is the nearest such sector a full
+ * tank does not reach (for the forward depot / range advice).
+ */
+export function exploreTarget(state: GameState, u: Unit, survey?: boolean): { sector: number | null; reason: string; beyond?: { sector: number; dist: number; dir: 1 | -1 } } {
   const body = findBody(state, u.bodyId)!;
   const st = state.states.find((x) => x.id === u.owner)!;
   const v = u.vehicle!;
@@ -734,14 +764,20 @@ export function exploreTarget(state: GameState, u: Unit, survey?: boolean): { se
   const here = sectorOf(u.angle, n);
   const s = vehicleStats(v.look.parts);
   const wantSurvey = (survey ?? (v.task.kind === 'explore' && v.task.survey)) && s.sampler;
+  const taken = reservedTargets(state, u, n);
   let best: { sector: number; dist: number } | null = null;
-  let outOfRange = false;
-  for (const dir of [1, -1]) {
+  let beyond: { sector: number; dist: number; dir: 1 | -1 } | undefined;
+  let busy = false;
+  for (const dir of [1, -1] as const) {
     for (let k = 1; k < n; k++) {
       const i = (here + dir * k + n * n) % n;
       if (!pass(i)) break;
       const todo = !isKnown(st, body.id, i) || (wantSurvey && st.assayed && !isAssayed(st, body.id, i));
       if (!todo) continue;
+      if (taken.has(i)) {
+        busy = true;
+        continue;
+      }
       // F6.1-03: only a target a full tank reaches and comes back from (a dock near it); a farther
       // one would loop refuel → explore → refuel at the dock forever.
       const back = docks(body, u.owner, v.look.cls, i)[0];
@@ -749,11 +785,75 @@ export function exploreTarget(state: GameState, u: Unit, survey?: boolean): { se
         if (!best || k < best.dist) best = { sector: i, dist: k };
         break;
       }
-      outOfRange = true;
+      if (!beyond || k < beyond.dist) beyond = { sector: i, dist: k, dir };
     }
   }
-  if (!best) return { sector: null, reason: outOfRange ? 'menzil içinde keşfedilecek alan kalmadı (daha uzun menzilli tasarım veya ileri depo gerekir)' : 'erişilebilir keşfedilmemiş alan kalmadı' };
+  if (!best)
+    return {
+      sector: null,
+      reason: beyond ? `menzil içinde keşfedilecek alan kalmadı: en yakın hedef s${beyond.sector} (${beyond.dist} sektör); ileri depo veya daha uzun menzilli tasarım gerekir` : busy ? 'kalan hedeflere diğer araçlar gidiyor' : 'erişilebilir keşfedilmemiş alan kalmadı',
+      ...(beyond ? { beyond } : {}),
+    };
   return { sector: best.sector, reason: '' };
+}
+
+/** F6.3-02: what would open an out-of-range target: a forward depot (storage) or a longer-range revision. */
+export interface RangeAdvice {
+  target: number;
+  /** Own sector toward the target where a depot (storage) brings it into a full tank's reach, if buildable now. */
+  depot: number | null;
+  /** Nearest own sector toward the target where a storage order is allowed now (a step of a depot chain). */
+  step: number | null;
+  /** Fuel capacity the target needs from the current docks. */
+  needCap: number;
+  /** Pylons the chosen depot sector needs to join the grid (its dock charges batteries and sensors from it). */
+  gridPath: number[];
+  text: string;
+}
+export function rangeAdvice(state: GameState, u: Unit, survey = true): RangeAdvice | null {
+  const e = exploreTarget(state, u, survey);
+  if (!e.beyond) return null;
+  const body = findBody(state, u.bodyId)!;
+  const v = u.vehicle!;
+  const n = body.sectors.length;
+  const s = vehicleStats(v.look.parts);
+  const here = sectorOf(u.angle, n);
+  const t = e.beyond.sector;
+  const back = docks(body, u.owner, v.look.cls, t)[0];
+  const needCap = Math.ceil((fuelFor(body, s.burn100, e.beyond.dist + (back?.dist ?? e.beyond.dist)) * SAFETY_PERMILLE) / 1000);
+  // Candidate depot sectors: own sectors between the vehicle and the target, nearest to the target first.
+  let depot: number | null = null;
+  let step: number | null = null;
+  let gridPath: number[] = [];
+  const col = state.states.find((x) => x.id === u.owner)?.life?.colonies.find((c) => c.bodyId === body.id);
+  if (!col) return null;
+  for (let k = e.beyond.dist - 1; k >= 1; k--) {
+    const i = (here + e.beyond.dir * k + n * n) % n;
+    const sec = body.sectors[i]!;
+    if (sec.owner !== u.owner || depotSectors(body, u.owner).includes(i)) continue;
+    const spot = dockSpot(body, v.look.cls, i);
+    if (spot === null) continue;
+    const r = route(n, spot, t, classPass(body, v.look.cls));
+    const reach = !!r && Math.ceil((fuelFor(body, s.burn100, 2 * r.dist) * SAFETY_PERMILLE) / 1000) <= s.fuelCap;
+    // A dock needs the grid (sensor power, battery charge): connected now, or a pylon chain to queue.
+    const ga = gridAccess(body, u.owner, col, i);
+    const linkable = ga.kind === 'connected' || ga.kind === 'short' || (ga.kind === 'needsInfra' && ga.path.length > 0);
+    const ok = linkable && buildPreview(state, u.owner, body.id, i, 'storage').ok;
+    if (reach && ok && depot === null) {
+      depot = i;
+      gridPath = ga.kind === 'needsInfra' ? ga.path : [];
+    }
+    if (ok && step === null) {
+      step = i;
+      if (depot === null) gridPath = ga.kind === 'needsInfra' ? ga.path : [];
+    }
+  }
+  if (depot !== null && step !== null && step !== depot) {
+    const ga = gridAccess(body, u.owner, col, depot);
+    gridPath = ga.kind === 'needsInfra' ? ga.path : [];
+  }
+  const text = depot !== null ? `s${t} için s${depot} sektörüne ileri depo (depolama) kurun` : step !== null ? `s${t} için depo zinciri: önce s${step} sektörüne depo kurun` : `s${t} için sahip olunan ara sektör yok; daha büyük depolu tasarım gerekir (en az ${needCap} kapasite)`;
+  return { target: t, depot, step, needCap, gridPath, text: gridPath.length ? `${text} (+${gridPath.length} şebeke düğümü)` : text };
 }
 
 /**
@@ -785,6 +885,9 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
     }
     const grid = docked ? dockGrid(body, u.owner, v.look.cls, here, grids?.get(body.id)) : undefined;
     if (docked && col && !v.retrofit) dockService(state, col, u, s, grid);
+    // F6.3-02 telemetry: hours stuck (stalled, or a task held by a warning while not moving).
+    if (u.status === 'stalled' || (v.task.kind !== 'idle' && u.status !== 'moving' && v.warn)) vlog(v).stuckH++;
+    if (col && rescueHour(state, st, col, u, s, docked, grids?.get(body.id), events)) continue;
     if (v.retrofit) continue;
     // Task logic (only when not travelling or between legs).
     if (u.surveyEnd >= 0 || u.status === 'moving') {
@@ -809,6 +912,20 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
       if (here !== t.dock) {
         if (goTo(state, u, t.dock)) divertToDock(state, u, events);
         continue;
+      }
+      // F6.3-02: a dock off the grid can neither charge nor power sensors: use a served dock instead.
+      if (!grid && grids) {
+        const g = grids.get(body.id);
+        const alt = docks(body, u.owner, v.look.cls, here).find((d) => d.sector !== here && dockGrid(body, u.owner, v.look.cls, d.sector, g) && fuelFor(body, s.burn100, d.dist) <= v.fuel);
+        if (alt) {
+          v.task = { kind: 'refuel', dock: alt.sector };
+          goTo(state, u, alt.sector);
+          continue;
+        }
+        if (s.fuelCap - v.fuel >= (s.carrier === 'battery' ? 1 : 1000) || v.power < AUX_POWER_KWH - 1) {
+          warn(u, 'limanda şebeke yok ve şebekeli liman menzil dışında: araç bekliyor', events);
+          continue;
+        }
       }
       const full = (s.fuelCap - v.fuel < (s.carrier === 'battery' ? 1 : 1000) || fuelEmptyStock(col, s, grid)) && v.power >= AUX_POWER_KWH - 1;
       if (!full) continue;
@@ -838,6 +955,7 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
       const e = exploreTarget(state, u);
       if (e.sector === null) {
         v.task = { kind: 'return' };
+        v.why = (e.beyond ? rangeAdvice(state, u)?.text : null) ?? e.reason;
         events.push({ type: 'exploreDone', unitId: u.id, reason: e.reason });
         target = docks(body, u.owner, v.look.cls, here)[0]?.sector ?? null;
       } else target = e.sector;
@@ -863,9 +981,79 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
       continue;
     }
     warn(u, null, events);
+    delete v.why;
     goTo(state, u, target);
   }
 }
+
+/** F6.3-02: crews walk at most this many depot ranges to a stranded vehicle (the depot service range). */
+export const RESCUE_RANGE_FACTOR = 1;
+/**
+ * F6.3-02 stranded-vehicle rescue: a vehicle out of fuel away from a dock calls the nearest depot;
+ * if a crew can walk there within the depot's service range, it sets out with fuel reserved
+ * from the colony's real stock (battery: charge from the depot grid's batteries), enough to reach
+ * the nearest dock with the safety margin; on arrival the vehicle is refuelled and heads to the dock.
+ * No teleport, no free fuel: out of range or without stock the vehicle keeps waiting with an explicit call.
+ * Returns true when the vehicle is busy with a rescue this hour.
+ */
+function rescueHour(state: GameState, st: PoliticalState, col: Colony, u: Unit, s: VehicleStats, docked: boolean, grid: GridResult | undefined, events: TickEvent[]): boolean {
+  const v = u.vehicle!;
+  const body = findBody(state, u.bodyId)!;
+  const n = body.sectors.length;
+  const here = sectorOf(u.angle, n);
+  if (v.rescue) {
+    if (state.tick < v.rescue.at) return true;
+    v.fuel = Math.min(s.fuelCap, v.fuel + v.rescue.fuel);
+    delete v.rescue;
+    u.status = 'idle';
+    u.stallReason = null;
+    const d = docks(body, u.owner, v.look.cls, here)[0];
+    if (d && d.sector !== here) {
+      if (v.task.kind !== 'refuel' && v.task.kind !== 'idle') v.resume = v.task;
+      v.task = { kind: 'refuel', dock: d.sector };
+      vlog(v).trips++;
+      goTo(state, u, d.sector);
+    }
+    warn(u, null, events);
+    return true;
+  }
+  if (docked || u.status !== 'stalled' || u.stallReason !== 'yakıt bitti' || !s.carrier) return false;
+  const d = docks(body, u.owner, v.look.cls, here)[0];
+  const svc = depotOptions(body, u.owner, here, crewPass(state, u.owner, body))[0];
+  if (!d || !svc || svc.dist > svc.range * RESCUE_RANGE_FACTOR) {
+    warn(u, 'kurtarma çağrısı: araç depo hizmet menzili dışında mahsur (yakına ileri depo veya ikmal aracı gerekir)', events);
+    return false;
+  }
+  const need = Math.min(s.fuelCap, Math.max(1, Math.ceil((fuelFor(body, s.burn100, d.dist + 1) * SAFETY_PERMILLE) / 1000)) - v.fuel);
+  if (need <= 0) return false;
+  let got = 0;
+  if (s.carrier === 'battery') {
+    const c = dockGrid(body, u.owner, v.look.cls, svc.sector, grid);
+    const avail = c ? Math.min(c.dischargeLeftKw, c.chargeKeys.reduce((a, k) => a + Math.max(0, Math.floor(col.charge[k] ?? 0)), 0)) : 0;
+    if (avail >= need) got = drawCharge(col, c, need);
+  }
+  else {
+    const t = Math.ceil(need / 1000);
+    if (s.carrier === 'solvent') {
+      const keep = colonyFlows(state, st, col).liquidUse * SOLVENT_KEEP_H;
+      if (col.liquid - keep >= t) {
+        col.liquid -= t;
+        got = t * 1000;
+      }
+    } else if ((col.stock[s.carrier] ?? 0) >= t) {
+      col.stock[s.carrier] = (col.stock[s.carrier] ?? 0) - t;
+      got = t * 1000;
+    }
+  }
+  if (got < need) {
+    warn(u, `kurtarma çağrısı: depo s${svc.sector} stokunda yeterli ${CARRIER_LABEL[s.carrier]} yok`, events);
+    return false;
+  }
+  v.rescue = { at: state.tick + Math.max(DEPOT_TRAVEL_TICKS_V, svc.travelTicks), fuel: got };
+  warn(u, `kurtarma ekibi yolda: depo s${svc.sector} (~${Math.ceil(Math.max(DEPOT_TRAVEL_TICKS_V, svc.travelTicks) / 60)} sa)`, events);
+  return true;
+}
+const DEPOT_TRAVEL_TICKS_V = 60;
 function fuelEmptyStock(col: Colony | undefined, s: VehicleStats, grid: GridComponent | undefined): boolean {
   if (!col || !s.carrier) return true;
   if (s.carrier === 'battery') return dockCharge(col, grid) <= 0 && surplus(grid) <= 0;

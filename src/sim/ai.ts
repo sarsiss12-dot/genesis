@@ -18,7 +18,7 @@
  */
 import { hash32 } from './biosphere';
 import { validateCommand, type Envelope } from './commands';
-import { colonyFlows, fieldsOf, type ColonyFlows } from './life';
+import { colonyFlows, colonyOf, fieldsOf, type ColonyFlows } from './life';
 import { blockedReason, designOf } from './speciesRules';
 import { wildFloraCap } from './ecology';
 import { findBody } from './orbit';
@@ -27,9 +27,9 @@ import { canCrossBuild, closePrereqs, RESEARCH_PARALLEL, suggestResearch } from 
 import { isOcean, sectorOf } from './coords';
 import { hasTech } from './researchState';
 import { moves } from './species';
-import { bodyBlock, designIssues, designs, exploreTarget, facilities, facilityOf, latest, produceBlock, spawnSector, usableTemplate, vehicleStats, VEHICLE_QUEUE_MAX, VEHICLE_TECH } from './vehicles';
+import { bodyBlock, designIssues, designs, exploreTarget, facilities, PART, rangeAdvice, facilityOf, latest, produceBlock, spawnSector, usableTemplate, vehicleStats, VEHICLE_QUEUE_MAX, VEHICLE_TECH } from './vehicles';
 import type { Command } from './commands';
-import type { GameState, Id, PoliticalState, VehicleClass } from './types';
+import type { Blueprint, GameState, Id, PoliticalState, VehicleClass, VehicleParts } from './types';
 
 export const AI_PERIOD_TICKS = 360;
 /** Decisions happen 30 ticks after the life hour, so they act on fresh flows. */
@@ -242,6 +242,41 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[]):
       if (spots.length && !spots.includes(here)) issue({ type: 'vehicle', op: 'order', unitIds: [u.id], task: 'move', sector: spots[0]! });
       continue;
     }
-    if (exploreTarget(state, u, true).sector !== null && !issue({ type: 'vehicle', op: 'order', unitIds: [u.id], task: 'explore', survey: true })) break;
+    if (exploreTarget(state, u, true).sector !== null) {
+      if (!issue({ type: 'vehicle', op: 'order', unitIds: [u.id], task: 'explore', survey: true })) break;
+      continue;
+    }
+    // F6.3-02 (KI-0055/0060): nothing left in range. Open the way with the player's own commands:
+    // a longer-range revision (real part, retrofit at the facility) and/or a forward depot (a
+    // storage order on an own sector toward the target, inside the depot service range: a chain
+    // grows one depot at a time). Cooldown: one storage order at a time, at most AI_FORWARD_DEPOTS.
+    const adv = rangeAdvice(state, u);
+    if (!adv) continue;
+    const bpNow = latest(book, u.vehicle.bp);
+    const bigger = bpNow ? biggerTank(state, st, bpNow) : null;
+    if (bpNow && bigger && adv.depot === null && issue({ type: 'vehicle', op: 'design', bp: bpNow.id, name: bpNow.name, cls: bpNow.cls, role: bpNow.role, parts: bigger })) continue;
+    const body = findBody(state, u.bodyId)!;
+    const col = colonyOf(st, body.id);
+    const at = adv.depot ?? adv.step;
+    if (!col || at === null || col.orders.some((o) => o.building === 'storage')) continue;
+    const stores = body.sectors.reduce((a, q) => a + (q.owner === st.id ? (q.buildings.storage ?? 0) : 0), 0);
+    if (stores >= AI_FORWARD_DEPOTS) continue;
+    // The depot's dock needs the grid: queue the pylon chain first (real orders, each validated).
+    for (const x of adv.gridPath) if (!col.orders.some((o) => o.building === 'pylon' && o.sector === x)) issue({ type: 'build', bodyId: body.id, sector: x, building: 'pylon' });
+    issue({ type: 'build', bodyId: body.id, sector: at, building: 'storage' });
   }
+}
+/** F6.3-02: forward depots (storage buildings) an AI colony builds for its scouts at most. */
+export const AI_FORWARD_DEPOTS = 4;
+/** A valid revision of a design with the largest usable tank of its style and class (null: none bigger). */
+function biggerTank(state: GameState, st: PoliticalState, bp: Blueprint): VehicleParts | null {
+  const cur = PART.get(bp.parts.tank ?? '')?.cap ?? 0;
+  let best: { id: string; cap: number } | null = null;
+  for (const p of PART.values()) {
+    if (p.slot !== 'tank' || p.style !== bp.style || !p.classes.includes(bp.cls) || (p.cargoT ?? 0) > 0 || (p.cap ?? 0) <= cur) continue;
+    if (!best || (p.cap ?? 0) > best.cap) best = { id: p.id, cap: p.cap ?? 0 };
+  }
+  if (!best) return null;
+  const parts = { ...bp.parts, tank: best.id };
+  return designIssues(state, st, bp.cls, bp.style, parts).length ? null : parts;
 }

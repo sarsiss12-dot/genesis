@@ -526,6 +526,12 @@ export interface VehicleData {
   retrofit?: boolean;
   /** Last warning shown (one event per state change). */
   warn?: string;
+  /** F6.3-02 telemetry: sectors mapped and assayed by this vehicle, service trips, stuck hours. */
+  log?: { mapped: number; assayed: number; trips: number; stuckH: number };
+  /** F6.3-02: why the vehicle is parked without a task (zero-km reason), for the player and the AI. */
+  why?: string;
+  /** F6.3-02: rescue crew from a depot on its way with reserved fuel (arrives at tick `at`). */
+  rescue?: { at: number; fuel: number };
 }
 export interface VehicleOrder {
   id: Id;

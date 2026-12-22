@@ -194,17 +194,23 @@ export async function runAirSub(browser, baseUrl, outDir, check) {
     const saved = await page.evaluate((id) => {
       const j = JSON.parse(localStorage.getItem('genesis.save.quick'));
       const u = window.__genesis.game.session.state.units.find((x) => x.id === id);
-      return { tick: j.tick, task: u.vehicle.task.kind, fuel: u.vehicle.fuel, km: u.vehicle.km };
+      return { tick: j.tick, task: u.vehicle.task.kind, fuel: u.vehicle.fuel, km: u.vehicle.km, status: u.status, angle: u.angle, target: u.targetAngle, surveyEnd: u.surveyEnd };
     }, made.id);
     await runH(made.id, 6, false);
     await menuItem(page, 'Yükle');
     const loaded = await page.evaluate((id) => {
       const s = window.__genesis.game.session.state;
       const u = s.units.find((x) => x.id === id);
-      return u ? { tick: s.tick, task: u.vehicle.task.kind, fuel: u.vehicle.fuel, km: u.vehicle.km } : null;
+      return u ? { tick: s.tick, task: u.vehicle.task.kind, fuel: u.vehicle.fuel, km: u.vehicle.km, status: u.status, angle: u.angle, target: u.targetAngle, surveyEnd: u.surveyEnd } : null;
     }, made.id);
     const leg3 = await runH(made.id, 24, false);
-    const reload = !!loaded && loaded.tick === saved.tick && loaded.task === saved.task && loaded.fuel === saved.fuel && loaded.km === saved.km && leg3.km >= saved.km;
+    // F6.3-02: the save must be taken mid-activity (moving, sampling or an active task), the load must
+    // restore position/target/phase exactly, and afterwards the vehicle must really go on: more km, or
+    // a real phase change (task sequence moves on). A parked vehicle with equal km no longer passes.
+    const active = saved.status === 'moving' || saved.surveyEnd >= 0 || (saved.task !== 'idle' && saved.task !== 'return');
+    const same = !!loaded && loaded.tick === saved.tick && loaded.task === saved.task && loaded.fuel === saved.fuel && loaded.km === saved.km && loaded.status === saved.status && loaded.angle === saved.angle && loaded.target === saved.target && loaded.surveyEnd === saved.surveyEnd;
+    const progressed = leg3.km > saved.km || leg3.tasks.some((t) => t !== saved.task);
+    const reload = active && same && progressed;
     const moved = { leg1, leg2: { ...leg2, log: leg2.log.slice(0, 10) }, leg3: { km: leg3.km, tasks: leg3.tasks, badLayer: leg3.badLayer }, saved, loaded };
     if (cls === 'air') await page.screenshot({ path: `${outDir}/airsub-air-fleet-pc.png` });
     check(
@@ -218,7 +224,7 @@ export async function runAirSub(browser, baseUrl, outDir, check) {
       JSON.stringify(moved),
     );
     check(`air/sub (${cls}): low tank → diverts to a dock, refuels from real stock, resumes exploring (F6.2-03)`, refuelTrip, JSON.stringify({ drainedAt: leg1.drainedAt, awayRefuel, after: leg1.after.slice(0, 8), leg2: leg2.tasks.slice(0, 8), refuelled: [leg1.refuelled, leg2.refuelled], log: leg1.log.slice(-6) }));
-    check(`air/sub (${cls}): UI save in mid-activity → UI load restores tick, task, fuel and km; it keeps going (F6.2-03)`, reload, JSON.stringify({ saved, loaded, km3: leg3.km }));
+    check(`air/sub (${cls}): UI save mid-activity (asserted active) → UI load restores tick, task, fuel, km, position, target, phase; then km delta > 0 or a real phase change (F6.3-02)`, reload, JSON.stringify({ saved, loaded, km3: leg3.km }));
   }
   check('air/sub: no page errors', errors.length === 0, errors.join(' | '));
   await ctx.close();

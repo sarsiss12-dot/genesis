@@ -64,6 +64,7 @@ import {
   type Product,
   type Resource,
   type Sector,
+  type Unit,
   type WorkOrder,
   type Zone,
   type ZoneTemplate,
@@ -1970,6 +1971,8 @@ export function damageOrders(state: GameState, body: Body, sector: number, sever
   for (const o of col.orders) if (o.sector === sector && o.kind !== 'demolish') o.done -= Math.floor((o.done * Math.min(1000, severity)) / 1000);
 }
 
+/** F6.3-02: a vehicle's telemetry record (created on first use). */
+export const vlog = (v: NonNullable<Unit['vehicle']>) => (v.log ??= { mapped: 0, assayed: 0, trips: 0, stuckH: 0 });
 /** Complete scout surveys that have reached their time (analysis of the unit's sector). */
 function finishSurveys(state: GameState, hour: number, events: TickEvent[]): void {
   for (const u of state.units) {
@@ -1980,6 +1983,8 @@ function finishSurveys(state: GameState, hour: number, events: TickEvent[]): voi
     if (!st || !body) continue;
     const n = body.sectors.length;
     const sector = Math.min(n - 1, Math.floor(u.angle * n));
+    // F6.3-02 telemetry: a vehicle's own analysis count.
+    if (u.vehicle && !isAssayed(st, body.id, sector)) vlog(u.vehicle).assayed++;
     assay(st, body.id, sector);
     // F5.0-04: one-time sample/anomaly reward (a sector pays once per state).
     claimSite(st, geoSeed(state), body, sector, events);

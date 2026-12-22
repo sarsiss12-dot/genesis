@@ -18,6 +18,21 @@ import { fluidLedger } from '../src/sim/fluids';
 import { createSave, loadSave } from '../src/persist/save';
 import { PRODUCTS, type BuildingType, type GameState, type PoliticalState } from '../src/sim/types';
 import type { TickEvent } from '../src/sim/events';
+import { designs, exploreTarget, facilities, produceBlock, rangeAdvice, VEHICLE_TECH } from '../src/sim/vehicles';
+import { hasTech } from '../src/sim/research';
+
+/** F6.3-02: why a state ended without vehicles (first blocking step). */
+function noVehicleWhy(s: GameState, st: PoliticalState): string {
+  if (!st.vehicles || !st.research) return 'araç defteri yok';
+  if (!hasTech(st, VEHICLE_TECH)) return `teknoloji yok (${VEHICLE_TECH} araştırılmadı)`;
+  const bp = designs(st.vehicles).find((b) => b.role === 'scout');
+  if (!bp) return 'geçerli keşif taslağı yok';
+  const col = st.life!.colonies[0]!;
+  const body = s.bodies.find((b) => b.id === col.bodyId)!;
+  if (!facilities(body, st.id, st.vehicles.style, bp.cls).length) return `tesis yok (${bp.cls} için atölye/biyolab)${col.orders.length ? ` · kuyrukta ${col.orders.length} sipariş` : ''}`;
+  if (col.vehicleOrders?.length) return `üretimde (${col.vehicleOrders.length} sipariş)`;
+  return produceBlock(s, st, col, bp) ?? 'üretim emri verilmedi';
+}
 
 const DAY = 1440;
 const sp = (over: Partial<SpeciesDesign>): SpeciesDesign => {
@@ -149,6 +164,13 @@ function runCase(d: SpeciesDesign, popN: number, days: number, ai: boolean, seed
       assayed: assayOf() - assay0,
       refuels,
       stuckH,
+      // F6.3-02: per vehicle telemetry (mapped/assayed/service trips/stuck hours) and why a vehicle is parked.
+      units: s.state.units
+        .filter((u) => u.kind === 'vehicle' && u.owner === st.id && u.vehicle)
+        .map((u) => ({ id: u.id, cls: u.vehicle!.look.cls, km: u.vehicle!.km, task: u.vehicle!.task.kind, status: u.status, ...(u.vehicle!.log ?? { mapped: 0, assayed: 0, trips: 0, stuckH: 0 }), why: u.vehicle!.km === 0 || u.vehicle!.task.kind === 'idle' ? (u.vehicle!.why ?? u.vehicle!.warn ?? rangeAdvice(s.state, u)?.text ?? (exploreTarget(s.state, u, true).reason || null)) : null })),
+      // Why the state has no vehicle (tech, facility, design or material), when it has none.
+      noVehicle: s.state.units.some((u) => u.kind === 'vehicle' && u.owner === st.id) ? null : noVehicleWhy(s.state, st),
+      storages: blds(s.state, st).storage ?? 0,
     },
     sky: st.sky ? Object.values(st.sky).filter((e) => e.level >= 2).length : null,
     ms: Math.round(ms),

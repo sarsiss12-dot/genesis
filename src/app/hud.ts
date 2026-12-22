@@ -746,6 +746,8 @@ export class Hud {
         line(`Görev: ${v.retrofit ? 'güncelleniyor' : (TASK_LABEL[v.task.kind] ?? v.task.kind)}`);
         line(`Yakıt ${v.fuel} (${rangeNow(u)} km) · güç ${v.power} kWh${v.life ? ` · yaşam ${v.life} sa` : ''} · durum ‰${v.condition}`);
         if (v.warn) line(`⚠ ${v.warn}`, 'warn');
+        // F6.3-02: why a parked vehicle waits (range advice, no target, service).
+        if (v.why && v.task.kind === 'idle') line(`Bekliyor: ${v.why}`, 'hint');
         this.btn('Filo', 'Araçlar panelinde bu araç', () => {
           this.vehicleUi.tab = 'fleet';
           this.vehicleUi.sel = [u.id];
