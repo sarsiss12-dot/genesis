@@ -89,7 +89,7 @@ export async function runUi(baseUrl, outDir) {
         await page.reload();
         await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 8000 }).catch(() => {});
         await ctx.setOffline(true);
-        let offlineOk = false;
+        let offlineOk;
         try {
           await page.reload();
           await page.waitForFunction(() => window.__genesis?.game?.state.tick > 2, null, { timeout: 8000 });

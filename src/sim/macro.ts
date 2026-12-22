@@ -1,5 +1,5 @@
 /**
- * KOMPLEKS-1: macro slots, complexes and modules (DEC-0056).
+ * KOMPLEKS-1: macro slots, complexes and modules (DEC-0060).
  *
  * A rocky surface sector has three macro slots (thirds of its arc). A complex
  * covers 1, 2 or 3 adjacent slots and holds 5, 10 or 15 inner modules of its

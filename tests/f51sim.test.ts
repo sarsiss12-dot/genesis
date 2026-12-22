@@ -228,7 +228,7 @@ describe('F5.1-01 knowledge allowlist (DEC-0037)', () => {
   });
 });
 
-describe('F5.1-02 placed buildings (DEC-0038; since KOMPLEKS-1 modules of macro complexes, DEC-0056)', () => {
+describe('F5.1-02 placed buildings (DEC-0038; since KOMPLEKS-1 modules of macro complexes, DEC-0060)', () => {
   const allInSync = (st: GameState) => st.bodies.every((b) => b.sectors.every((x) => inSync(x)));
 
   it('every counted surface building stands in exactly one module, from the start and while the colony builds (no double counting)', () => {

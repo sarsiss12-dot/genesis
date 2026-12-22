@@ -1,5 +1,5 @@
 /**
- * KOMPLEKS-1: the one plan / validate / apply path of complexes (DEC-0056).
+ * KOMPLEKS-1: the one plan / validate / apply path of complexes (DEC-0060).
  *
  * The player's tile panel, the old single-building command, ready plans, zones
  * and AI states all go through the plans below: a plan checks authority, slots,

@@ -1,5 +1,5 @@
 /**
- * KOMPLEKS-1 save migration 11 -> 12 (DEC-0056): placed sites become modules of macro complexes.
+ * KOMPLEKS-1 save migration 11 -> 12 (DEC-0060): placed sites become modules of macro complexes.
  *
  * Deterministic and lossless: the building counts of every sector (so capacity, jobs, output,
  * population and stocks), charge, research and running work with its reserved material are exactly
