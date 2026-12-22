@@ -2,6 +2,24 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — F6.3-CLOSE (geliştirme dalında; dağıtılmadı)
+
+### Eklendi
+- **Harita rol piktogramları (CLOSE-05, DEC-0059):** uzak/orta zoomda kâşif ekibi, kara/hava/sualtı aracı ve işçi ekibi siyah/altın disklerle; dış radyal izdüşüm, lider çizgi, gerçek adetli gruplar, dokununca aynı birim kartı, "Simgeler" aç/kapa.
+- **Sualtı kompleks şablonları ve sınırlı maden/rafineri otomasyonu (CLOSE-03, DEC-0057):** sıvı sektörde yaşam/araştırma şablonu; otomasyon duruş nedenleri; kaynak başına en az rezerv.
+- **Üniteler çekmecesi grup komutları (CLOSE-04):** Hepsi: Hareket et / Keşfet / İkmal / İptal ve grubun sınırlayan menzili; tek araç "İkmal".
+- **Araştırma grafiği iki parmak kaydırma (CLOSE-04):** parmak merkezine bağlı pinch + pan, 1↔2 parmak geçişi, touchcancel.
+- **Faaliyet "gerçekleşen" (CLOSE-04, DEC-0058):** son tamamlanmış saat; yalnız plan varsa "plan/tahmini".
+
+### Değişti
+- **Yakın görünüm çizim maliyeti (CLOSE-01):** near2400 çizim −%26, stress10k −%21 (SwiftShader A/B); flora zemine gerçek eğri ve normalle oturuyor; ince hava perdesi.
+
+### Düzeltildi
+- **Yeni araç tesisten boş çıkınca bekliyordu; organik araçlar beslenmiyordu (CLOSE-02):** kurtarma çağrısı, besleme sapması, gevşek yakıt tamponu (`Colony.looseFuel`); M7 bor 50k araçları 0 km → 13.758 km.
+- **Menzil dışı doğrudan hareket emri saatte bir hareket/ikmal arasında gidip geliyordu (CLOSE-06):** artık nedeniyle duruyor.
+- **%70–90 HUD'da güvenli alan şeridi çentik altına kayıyordu (CLOSE-01, KI-0063 emülasyon).**
+- **Kayıt yüklemede `looseFuel` doğrulanmıyordu (CLOSE-06).**
+
 ## [Yayınlanmamış] — F6.3 CONTINUE (geliştirme dalında; dağıtılmadı)
 
 ### Eklendi

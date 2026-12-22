@@ -574,3 +574,18 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 ## DEC-0056 · 2026-12-22 · KABUL — Eski binaların sanat profili yüklemede sabitlenir (F6.3-06, KI-0062)
 - **Bağlam:** DEC-0053'ten önceki kayıtlarda `BuildingSite.art` yok; sektör el değiştirirse eski bina yeni sahibin görünümünü alıyordu.
 - **Karar:** `loadSave` göçlerden sonra, doğrulamadan önce `stampLegacyArt` çalıştırır: sahipli sektördeki art'sız siteye sahibin profili yazılır. Simülasyonda sektör sahipliğini yalnız worldgen belirler; bu yüzden yükleme anındaki sahip kurucudur. Sahipsiz art'sız site sabit nötr profille çizilir (sonraki sahibin değil). Yeni sürüm/şema yok; yeni dünyada yükleme hash'i değiştirmez (test).
+
+## DEC-0057 · 2026-12-22 · KABUL — Sınırlı maden/rafineri otomasyonu ve kaynak başına en az rezerv (F6.3-CLOSE-03)
+- **Bağlam:** bölge otomasyonu ve YZ, talep karşılanmış ya da beslenemiyor olsa bile maden/rafineri dikebiliyordu ([F6.3-CLOSE](prompts/F6.3-CLOSE.md) 03).
+- **Karar 1:** Otomasyonun ve YZ'nin bir maden/rafineri daha kurması `industryLimit` ile sınırlıdır: bekleyen aynı tip sipariş, hedef stok ve en az rezerv, depo tamponu, boşta iş gücü, enerji, bilinen analizli rezerv, rafineri için bir günlük girdi ve 48 saatlik ufukta mevcut akışın hedefe yetip yetmediği. Her duruş bir neden metniyle gösterilir. YZ ek olarak 24 saat bekler (`Colony.industryAt`, isteğe bağlı).
+- **Karar 2:** `setTarget` kaynak başına isteğe bağlı en az rezerv alır (`Colony.reserves`); rafine etme bu rezervin altına inmez, maden otomasyonu rezerv altındaki stoku açık sayar.
+- **Karar 3:** Oyuncunun elle inşası bu sınırlardan muaftır (yer/teknoloji/maliyet kuralları geçerli). Kayıt v11 değişmedi; yeni alanlar isteğe bağlı ve doğrulanır.
+
+## DEC-0058 · 2026-12-22 · KABUL — Faaliyet etiketi gerçekleşen son saati gösterir, kaydedilmez (F6.3-CLOSE-04)
+- **Karar:** Karo faaliyeti, son tamamlanmış ekonomi saatinin gerçekleşen akışını (`lastStep`, koloni başına bellek içi WeakMap) "son saat, gerçekleşen" olarak gösterir. Bu değer kayda girmez; yüklemeden sonra ilk saat tamamlanana kadar plan "plan/tahmini" ve haritada "≈" önekiyle gösterilir. Enerji açığında laboratuvar "kısmi (%N enerji)" yazar; başka devletin sektörü gösterilmez.
+
+## DEC-0059 · 2026-12-22 · KABUL — Harita rol piktogramları dış radyal izdüşümle (F6.3-CLOSE-05)
+- **Karar 1:** Uzak/orta zoomda birim yerine siyah/altın disk içinde rol piktogramı çizilir (dürbün kâşif ekibi, paletli kara aracı, kanat, denizaltı, kazma işçi ekibi). Diskin merkezi birimin gerçek konumundan gezegenin dışına giden radyal doğru üzerindedir; kısa lider gerçek konumu gösterir. Sektöre yapıştırma yok, fizik değişmez.
+- **Karar 2:** Aynı sahip ve aynı rol komşuları gerçek adetle tek disk olur; farklı rol ve sahip birleşmez. Yerleşim HUD dikdörtgenlerinden, faaliyet etiketlerinden ve diğer disklerden kaçar (seçili > kendi > büyük grup), sığmayan gizlenir; seçili disk etiketleri örtebilir, HUD'u asla.
+- **Karar 3:** Yakın zoomda gerçek modeller/siluetler çizilir. "Simgeler" görünüm ayarıdır (varsayılan açık); sim durumuna girmez.
+
