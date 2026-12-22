@@ -39,6 +39,8 @@ export class LifePanel {
   readonly el: HTMLElement;
   private bodyId: Id | null = null;
   private lastHour = -1;
+  /** F6.2-05: overview or the workforce tab (6 categories with bars and the ▲●▼ levels in the first viewport). */
+  tab: 'overview' | 'work' = 'overview';
   private held = false;
   private sentAt: number | null = null;
   /** Population at the start of the current and previous game day, per body (display only). */
@@ -150,8 +152,22 @@ export class LifePanel {
         button(name, `${name} kolonisi`, () => ((this.bodyId = c.bodyId), this.render()), row, c.bodyId === this.bodyId);
       }
     }
+    const tabs = add('div', '', 'lp-row lp-tabs');
+    tabs.dataset.role = 'lp-tabs';
+    tabs.setAttribute('role', 'tablist');
+    for (const [k, label] of [['overview', 'Genel'], ['work', 'İşgücü']] as const) {
+      const b = button(label, `${label} sekmesi`, () => ((this.tab = k), this.render()), tabs, this.tab === k);
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(this.tab === k));
+      b.dataset.role = `lp-tab-${k}`;
+    }
     const col = colonyOf(me, this.bodyId)!;
     const f = colonyFlows(s, me, col);
+    if (this.tab === 'work') {
+      this.jobs(add, button, col, f);
+      this.boost(add, button, col);
+      return;
+    }
     const body = s.bodies.find((b) => b.id === col.bodyId)!;
     const d = designOf(s, me.id);
     const delta = this.dayPop.get(col.bodyId)?.delta;
@@ -206,6 +222,15 @@ export class LifePanel {
       row.dataset.job = j;
       const staffed = f.demand[j] ? `%${Math.floor(f.staffing[j] / 10)}` : '—';
       add('span', `${JOB_LABEL[j]}: ${fmt(f.jobs[j])}/${fmt(f.demand[j])} (${staffed})`, undefined, row);
+      if (this.tab === 'work') {
+        // F6.2-05: assigned / positions bar (a shortage shows red).
+        const bar = add('span', '', 'lp-bar', row);
+        bar.dataset.role = 'lp-bar';
+        const pct = f.demand[j] ? Math.min(100, Math.round((f.jobs[j] * 100) / f.demand[j])) : 0;
+        bar.style.setProperty('--v', `${pct}%`);
+        bar.classList.toggle('short', !!f.demand[j] && f.jobs[j] < f.demand[j]);
+        bar.title = `${JOB_LABEL[j]}: ${fmt(f.jobs[j])} atanmış / ${fmt(f.demand[j])} pozisyon`;
+      }
       if (policy.mode === 'auto') {
         // F6.1-02: high/normal/low level of this category in the automatic allocation (host command).
         const cur = policy.levels?.[j] ?? 'normal';

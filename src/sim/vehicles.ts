@@ -603,6 +603,8 @@ export function moveVehicle(state: GameState, u: Unit, events: TickEvent[]): voi
   if (burn > v.fuel) {
     u.status = 'stalled';
     u.stallReason = 'yakıt bitti';
+    // F6.2-03: the task to resume is kept (a vehicle stalled at a dock resumes once refuelled).
+    if (v.task.kind !== 'refuel' && v.task.kind !== 'idle') v.resume = v.task;
     v.task = { kind: 'idle' };
     // F6.1-05: an aircraft cannot hang in the air: it comes down where it is (forced landing).
     if (v.look.cls === 'air') {
@@ -792,6 +794,14 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
         if (!chk.ok) divertToDock(state, u, events);
       }
       continue;
+    }
+    // F6.2-03: stalled for fuel inside a dock sector and refuelled there: back in service, old task resumed.
+    if (u.status === 'stalled' && u.stallReason === 'yakıt bitti' && docked && v.fuel >= Math.ceil(s.fuelCap / 2)) {
+      u.status = 'idle';
+      u.stallReason = null;
+      delete v.warn;
+      v.task = v.resume ?? { kind: 'idle' };
+      delete v.resume;
     }
     if (u.status === 'stalled') continue;
     const t = v.task;

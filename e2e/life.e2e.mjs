@@ -70,6 +70,24 @@ export async function runLife(page, name, outDir, check) {
     /Nüfus [\d.]+ · çalışabilir [\d.]+ · atanmış [\d.]+ · boşta [\d.]+ · iş pozisyonu/.test(ledger.line) && ledger.jobs.join(',') === 'food,service,mining,industry,build,science' && lv1.levels?.science === 'high' && lv2.levels === null,
     JSON.stringify({ line: ledger.line, jobs: ledger.jobs, lv1: lv1.levels, lv2: lv2.levels }),
   );
+  // F6.2-05: the workforce tab puts the six categories with bars and the ▲●▼ selectors in the first viewport.
+  await page.locator('#life-panel [data-role="lp-tab-work"]').tap();
+  await settle(page);
+  const work = await page.evaluate(() => {
+    const p = document.getElementById('life-panel');
+    const pr = p.getBoundingClientRect();
+    const rows = [...p.querySelectorAll('.lp-job')];
+    const lv = [...p.querySelectorAll('.lp-job button[aria-label$="önceliği: yüksek"], .lp-job button[aria-label$="önceliği: düşük"]')];
+    const vis = (e) => {
+      const r = e.getBoundingClientRect();
+      return r.bottom <= Math.min(innerHeight, pr.bottom) + 0.5 && r.top >= pr.top - 0.5;
+    };
+    return { rows: rows.map((r) => r.dataset.job), bars: p.querySelectorAll('[data-role="lp-bar"]').length, levels: lv.length, levelsVisible: lv.filter(vis).length, stockGone: !p.querySelector('[data-role="lp-food"]') };
+  });
+  if (name !== 'pc') await page.screenshot({ path: `${outDir}/life-work-${name}.png` });
+  await page.locator('#life-panel [data-role="lp-tab-overview"]').tap();
+  await settle(page);
+  check(`life (${name}): F6.2-05 workforce tab — six categories with bars and ▲/▼ levels inside the first viewport (no scrolling)`, work.rows.join(',') === 'food,service,mining,industry,build,science' && work.bars === 6 && work.levels === 12 && work.levelsVisible === 12 && work.stockGone, JSON.stringify(work));
   // Labour: manual mode, a share step, back to automatic; crisis policy both ways.
   await page.locator('#life-panel [data-role="labor-mode"] button', { hasText: 'Elle' }).tap();
   await settle(page);

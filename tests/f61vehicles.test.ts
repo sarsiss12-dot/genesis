@@ -102,3 +102,31 @@ describe('F6.1-05 propulsion, parking and forced landing', () => {
     }
   });
 });
+
+describe('F6.2-03 stalled at a dock', () => {
+  it('a land vehicle out of fuel inside its dock sector is refuelled there and resumes its task', () => {
+    const x = world();
+    const n = x.body.sectors.length;
+    const home = x.body.sectors.filter((q) => q.owner === x.st.id && !isOcean(x.body, q)).sort((a, b) => b.population - a.population)[0]!;
+    x.col.stock.fuel = 5000;
+    const u = spawnVehicle(x.s.state, x.st.id, x.body, bpOf('land', 'mechanical'), home.index);
+    u.angle = sectorCenter(home.index, n) + 0.3 / n;
+    u.status = 'stalled';
+    u.stallReason = 'yakıt bitti';
+    u.vehicle!.fuel = 0;
+    u.vehicle!.task = { kind: 'idle' };
+    u.vehicle!.resume = { kind: 'patrol', a: home.index, b: (home.index + 1) % n } as never;
+    expect(sectorOf(u.angle, n)).toBe(home.index);
+    const seen = new Set<string>();
+    for (let h = 0; h < 6; h++) {
+      x.s.run(60);
+      seen.add(u.vehicle!.task.kind);
+    }
+    expect(u.status).not.toBe('stalled');
+    expect(u.vehicle!.fuel).toBeGreaterThan(0);
+    // Back on patrol (it may divert to refuel again later: then patrol is its resume task).
+    expect(seen.has('patrol')).toBe(true);
+    const v = u.vehicle as { task: { kind: string }; resume?: { kind: string } };
+    expect(v.task.kind === 'patrol' || v.resume?.kind === 'patrol').toBe(true);
+  });
+});

@@ -200,6 +200,25 @@ export async function runHudUi(browser, baseUrl, outDir, check) {
     await page.evaluate(() => window.__genesis.game.setSpeed(0));
     await wait(page);
     const rp1 = await page.evaluate(() => ({ projects: window.__genesis.game.state.states.find((x) => x.id === window.__genesis.game.player).research.projects.map((p) => p.tech), panel: document.querySelectorAll('#module-panel [data-role="projects"] .rp-proj').length, r: (() => { const r = document.getElementById('module-panel').getBoundingClientRect(); return { inside: r.bottom <= innerHeight + 0.5 && r.right <= innerWidth + 0.5, h: document.getElementById('module-panel').scrollWidth - document.getElementById('module-panel').clientWidth }; })() }));
+    // F6.2-04: dependency graph: nodes of the open tree with status, AND/OR edges, lanes; tapping a
+    // node opens its detail (start/queue); zoom; the graph pans inside its own box (no page overflow).
+    const g0 = await page.evaluate(() => {
+      const p = document.getElementById('module-panel');
+      const v = p.querySelector('[data-role="rp-graph-view"]');
+      return { nodes: p.querySelectorAll('.rp-node').length, edges: p.querySelectorAll('.rp-edge').length, or: p.querySelectorAll('.rp-edge-or').length, lanes: p.querySelectorAll('.rp-lane').length, w: v ? v.querySelector('svg').getAttribute('width') : null, boxW: v?.clientWidth ?? 0 };
+    });
+    await page.evaluate(() => document.querySelector('#module-panel [data-role="rp-tree-head"]')?.scrollIntoView());
+    for (const tr of ['B']) await click(page, page.locator(`#module-panel [data-tree="${tr}"]`), t);
+    await wait(page, 150);
+    const gB = await page.evaluate(() => ({ w: document.querySelector('#module-panel [data-role="rp-graph-view"] svg')?.getAttribute('width') ?? null, nodes: document.querySelectorAll('#module-panel .rp-node').length, ids: [...document.querySelectorAll('#module-panel .rp-node')].map((x) => x.dataset.tech) }));
+    const nodeId = gB.ids.find((x) => x === 'B_GEOLOGY') ?? gB.ids[0];
+    await page.evaluate((id) => document.querySelector(`#module-panel .rp-node[data-tech="${id}"]`).dispatchEvent(new MouseEvent('click', { bubbles: true })), nodeId);
+    await wait(page, 150);
+    const gD = await page.evaluate(() => ({ detail: !!document.querySelector('#module-panel [data-role="rp-graph-detail"] [data-role="tech-detail"]'), open: document.querySelector('#module-panel .rp-node-open')?.dataset.tech ?? null }));
+    await click(page, page.locator('#module-panel [data-role="rp-zoom-in"]'), t);
+    await wait(page, 120);
+    const gZ = await page.evaluate(() => ({ w: document.querySelector('#module-panel [data-role="rp-graph-view"] svg')?.getAttribute('width') ?? null, h: document.getElementById('module-panel').scrollWidth - document.getElementById('module-panel').clientWidth }));
+    check(`hud (${n}): research dependency graph — nodes with status, AND/OR edges, lanes; a node opens its detail; zoom in; pans inside its box (F6.2-04)`, g0.nodes >= 5 && g0.edges >= 3 && g0.lanes >= 1 && gB.nodes >= 10 && gD.detail && gD.open === nodeId && Number(gZ.w) > Number(gB.w) && gZ.h <= 1, JSON.stringify({ g0, gBn: gB.nodes, gBw: gB.w, gD, gZ }));
     if (n === 'pc') await page.screenshot({ path: `${SHOTS}05-research-pc.png` });
     else await page.screenshot({ path: `${SHOTS}05-research-${n}.png` });
     check(`hud (${n}): research panel shows pools, three tree tabs and the catalogue; the suggested project starts by command; panel fits`, /Biyolojik/.test(rp0.text) && /Teknik/.test(rp0.text) && /Uzaysal/.test(rp0.text) && rp0.tabs === 3 && rp0.techs >= 5 && !rp0.econ && rp1.projects.length === 1 && rp1.panel === 1 && rp1.r.inside && rp1.r.h <= 1, JSON.stringify({ tabs: rp0.tabs, techs: rp0.techs, rp1 }));

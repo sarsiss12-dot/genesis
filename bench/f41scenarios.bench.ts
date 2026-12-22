@@ -60,6 +60,15 @@ function runCase(d: SpeciesDesign, popN: number, days: number, ai: boolean, seed
   let firstProductionH: number | null = null;
   let firstOrderH: number | null = null;
   const ev: TickEvent[] = [];
+  // F6.2-03: exploration/supply metrics (known and assayed sectors of the home body, refuel trips, stuck vehicle-hours).
+  const homeId = st.life!.colonies[0]!.bodyId;
+  const knownOf = () => st.known?.[String(homeId)]?.length ?? 0;
+  const assayOf = () => st.assayed?.[String(homeId)]?.length ?? 0;
+  const known0 = knownOf();
+  const assay0 = assayOf();
+  let refuels = 0;
+  let stuckH = 0;
+  const lastTask = new Map<number, string>();
   const t0 = performance.now();
   for (let h = 1; h <= days * 24; h++) {
     if (player && st.research) {
@@ -78,6 +87,13 @@ function runCase(d: SpeciesDesign, popN: number, days: number, ai: boolean, seed
     if (firstOrderH === null && e.some((x) => x.type === 'orderDone' && x.stateId === st.id)) firstOrderH = h;
     if (firstProductionH === null && products(st) > prod0) firstProductionH = h;
     if (h % 24 === 0) minPop = Math.min(minPop, popOf(s.state, st));
+    for (const u of s.state.units) {
+      if (u.kind !== 'vehicle' || u.owner !== st.id || !u.vehicle) continue;
+      const k = u.vehicle.task.kind;
+      if (k === 'refuel' && lastTask.get(u.id) !== 'refuel') refuels++;
+      lastTask.set(u.id, k);
+      if (u.status === 'stalled' || (k !== 'idle' && u.status !== 'moving' && u.vehicle.warn)) stuckH++;
+    }
   }
   const ms = performance.now() - t0;
   const col = st.life!.colonies[0]!;
@@ -129,6 +145,10 @@ function runCase(d: SpeciesDesign, popN: number, days: number, ai: boolean, seed
       count: s.state.units.filter((u) => u.kind === 'vehicle' && u.owner === st.id).length,
       km: s.state.units.filter((u) => u.kind === 'vehicle' && u.owner === st.id).reduce((a, u) => a + (u.vehicle?.km ?? 0), 0),
       techH: learnedAt.C_VEHICLES ?? null,
+      explored: knownOf() - known0,
+      assayed: assayOf() - assay0,
+      refuels,
+      stuckH,
     },
     sky: st.sky ? Object.values(st.sky).filter((e) => e.level >= 2).length : null,
     ms: Math.round(ms),

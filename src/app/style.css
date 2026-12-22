@@ -1618,3 +1618,46 @@ select option {
   min-height: 32px;
   padding: 2px 8px;
 }
+
+/* F6.2-04: research dependency graph (pans by scrolling / touch drag inside its own box). */
+.rp-graph-wrap { margin: 4px 0; }
+.rp-graph { overflow: auto; max-width: 100%; max-height: 52vh; touch-action: pan-x pan-y; border: 1px solid rgba(201, 162, 92, 0.35); border-radius: 6px; background: rgba(10, 8, 6, 0.55); }
+.rp-graph svg { display: block; }
+.rp-lane { fill: rgba(255, 255, 255, 0.025); stroke: rgba(201, 162, 92, 0.18); }
+.rp-lane-aquatic { fill: rgba(80, 150, 200, 0.07); }
+.rp-lane-underground { fill: rgba(150, 110, 70, 0.08); }
+.rp-lane-terrestrial { fill: rgba(110, 160, 90, 0.07); }
+.rp-lane-label { fill: #a99372; font-size: 10px; }
+.rp-edge { fill: none; stroke: #6f6050; stroke-width: 1.6; }
+.rp-edge-or { stroke-dasharray: 5 4; }
+.rp-edge-met { stroke: #c9a25c; }
+.rp-node { cursor: pointer; }
+.rp-node rect { fill: #221c15; stroke: #5a4a36; stroke-width: 1.4; }
+.rp-node-done rect { fill: #2c3a24; stroke: #8fb36a; }
+.rp-node-active rect, .rp-node-paused rect { fill: #3a2f17; stroke: #e2b85c; }
+.rp-node-queued rect { stroke: #c9a25c; stroke-dasharray: 4 3; }
+.rp-node-available rect { stroke: #c9a25c; }
+.rp-node-locked { opacity: 0.62; }
+.rp-node-future { opacity: 0.4; }
+.rp-node-open rect { stroke: #ffe3a3; stroke-width: 2.6; }
+.rp-node:focus { outline: none; }
+.rp-node:focus rect { stroke: #ffe3a3; }
+.rp-node-name { fill: #f0e2c4; font-size: 11px; }
+.rp-node-sub { fill: #a99372; font-size: 9.5px; }
+.rp-graph-bar button { min-width: 34px; }
+
+/* F6.2-05: workforce tab bars. */
+.life-panel .lp-tabs button.active { border-color: #e2b85c; }
+.life-panel .lp-bar { position: relative; display: inline-block; flex: 0 0 64px; width: 64px; height: 8px; margin: 0 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.life-panel .lp-bar::before { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--v, 0%); background: #8fb36a; }
+.life-panel .lp-bar.short::before { background: #d06a4a; }
+
+/* F6.2-05: visual build cards and complex templates. */
+.ep-catalog button.ep-card { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 112px; max-width: 168px; text-align: left; vertical-align: top; }
+.ep-card-img { width: 32px; height: 32px; image-rendering: auto; }
+.ep-card-sub { display: block; font-size: 10.5px; color: #c8b48e; }
+.ep-card-why { display: block; font-size: 10px; color: #e09070; }
+.ep-complexes { display: flex; flex-wrap: wrap; gap: 6px; }
+.ep-complex { display: flex; flex-direction: column; gap: 2px; padding: 6px; border: 1px solid rgba(201, 162, 92, 0.4); border-radius: 6px; max-width: 260px; }
+.ep-complex.blocked { opacity: 0.75; }
+.ep-card-pics { display: flex; gap: 2px; }

@@ -1516,7 +1516,7 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
   // F5.0-01: with a grid, an unserved sector scores 0 (a refinery there deadlocks: the pylon it needs takes wire it cannot make).
   const served = (s: Sector) => (est.grid.sectorComp.has(s.index) || est.grid.components.some((c) => c.nodes.some((x) => ring(x, s.index, body.sectors.length) <= SERVE_REACH)) ? 2 : anyGrid ? 0 : 1);
 
-  if (!hungry && allow('mining') && rawShort && !queued('mine')) add('mine', `${MATERIAL_LABEL[rawShort]} stoku düşük`, (s) => (isAssayed(st, body.id, s.index) ? (s.surface[rawShort] ?? 0) * served(s) : 0));
+  if (!hungry && allow('mining') && rawShort && !queued('mine')) add('mine', `${MATERIAL_LABEL[rawShort]} (${MATERIAL_GLYPH[rawShort].slice(1)}) stoku hedefin altında`, (s) => (isAssayed(st, body.id, s.index) ? (s.surface[rawShort] ?? 0) * served(s) : 0));
   if (!hungry && staffable && allow('industry') && built('refinery') > 0 && built('workshop') === 0 && !queued('workshop')) add('workshop', 'bileşen üretimi için atölye yok', served);
   // F5.0-01 (KI-0039): a large colony sizes refining to its free workforce (one refinery per ~100k
   // people) when refined stock is short; real orders, real inputs, no bonus.

@@ -45,6 +45,170 @@ export interface ResearchUi {
   filter: ResearchFilter;
   /** One-shot scroll target after the next rebuild (navigation row). */
   jump: 'projects' | 'tree' | null;
+  /** F6.2-04: zoom of the dependency graph (permille; the graph pans by scrolling / touch drag). */
+  zoom?: number;
+}
+
+/** F6.2-04: lanes of the dependency graph (UI grouping only; the tech data has no lane field). */
+export type TechLane = 'terrestrial' | 'aquatic' | 'underground' | 'common';
+export const LANE_LABEL: Record<TechLane, string> = { terrestrial: 'Kara', aquatic: 'Sucul', underground: 'Yeraltı', common: 'Ortak' };
+const LANES: readonly TechLane[] = ['terrestrial', 'aquatic', 'underground', 'common'];
+const LANE_OF: Record<string, TechLane> = {
+  A_LAND_LIFE: 'terrestrial',
+  B_LAND_BUILD: 'terrestrial',
+  A_AQUA_LIFE: 'aquatic',
+  B_SUBSEA_BUILD: 'aquatic',
+  C_SONAR: 'aquatic',
+  B_GEOLOGY: 'underground',
+  B_GEO_SURVEY: 'underground',
+  B_UNDERGROUND: 'underground',
+  B_DEEP_SURVEY: 'underground',
+  B_EXTRACTION: 'underground',
+  B_RARE: 'underground',
+  B_GEOTHERMAL: 'underground',
+};
+export const techLane = (id: string): TechLane => LANE_OF[id] ?? 'common';
+/** Depth of a tech in its tree: longest chain of same-tree prerequisites (AND and OR). */
+export function techDepth(t: TechDef, memo = new Map<string, number>()): number {
+  const m = memo.get(t.id);
+  if (m !== undefined) return m;
+  let d = 0;
+  for (const r of [...t.req, ...t.anyOf]) {
+    const p = TECH.get(r);
+    if (p && p.tree === t.tree) d = Math.max(d, techDepth(p, memo) + 1);
+  }
+  memo.set(t.id, d);
+  return d;
+}
+/** Graph layout of one tree: columns by depth, rows grouped by lane. */
+export function treeLayout(tree: TechTree): { id: string; col: number; row: number; lane: TechLane }[] {
+  const memo = new Map<string, number>();
+  const techs = TECHS.filter((t) => t.tree === tree);
+  const out: { id: string; col: number; row: number; lane: TechLane }[] = [];
+  let row = 0;
+  for (const lane of LANES) {
+    const inLane = techs.filter((t) => techLane(t.id) === lane);
+    if (!inLane.length) continue;
+    const perCol = new Map<number, number>();
+    let rows = 1;
+    for (const t of inLane) {
+      const c = techDepth(t, memo);
+      const k = perCol.get(c) ?? 0;
+      perCol.set(c, k + 1);
+      rows = Math.max(rows, k + 1);
+      out.push({ id: t.id, col: c, row: row + k, lane });
+    }
+    row += rows;
+  }
+  return out;
+}
+const SVG = 'http://www.w3.org/2000/svg';
+const svgEl = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>): SVGElementTagNameMap[K] => {
+  const e = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+  return e;
+};
+/** F6.2-04: the dependency graph of the open tree (AND edges solid, OR edges dashed; cross-tree prerequisites as a tag). */
+function renderGraph(parent: HTMLElement, rs: NonNullable<PoliticalState['research']>, ui: ResearchUi, rerender: () => void): void {
+  const NW = 150;
+  const NH = 40;
+  const GX = 40;
+  const GY = 14;
+  const LW = 56;
+  const lay = treeLayout(ui.tree);
+  const at = new Map(lay.map((x) => [x.id, x]));
+  const cols = Math.max(...lay.map((x) => x.col)) + 1;
+  const rows = Math.max(...lay.map((x) => x.row)) + 1;
+  const W = LW + cols * (NW + GX);
+  const H = rows * (NH + GY) + GY;
+  const zoom = Math.max(500, Math.min(1600, ui.zoom ?? 1000));
+  const wrap = parent.appendChild(el('div', 'rp-graph-wrap'));
+  wrap.dataset.role = 'rp-graph';
+  const bar = wrap.appendChild(el('div', 'lp-row rp-graph-bar'));
+  const zb = (label: string, aria: string, z: number) => {
+    const b = bar.appendChild(el('button', undefined, label));
+    b.setAttribute('aria-label', aria);
+    b.title = aria;
+    b.dataset.role = `rp-zoom-${label === '+' ? 'in' : label === '−' ? 'out' : 'fit'}`;
+    b.onclick = () => {
+      ui.zoom = z;
+      rerender();
+    };
+  };
+  zb('−', 'Grafiği uzaklaştır', zoom - 200);
+  zb('+', 'Grafiği yakınlaştır', zoom + 200);
+  zb('1:1', 'Grafik ölçeğini sıfırla', 1000);
+  bar.appendChild(el('span', 'hint', 'Düz çizgi: gerekli (VE) · kesikli: biri yeter (VEYA) · kaydırarak gezin'));
+  const view = wrap.appendChild(el('div', 'rp-graph'));
+  view.dataset.role = 'rp-graph-view';
+  const svg = svgEl('svg', { width: Math.round((W * zoom) / 1000), height: Math.round((H * zoom) / 1000), viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${ui.tree} araştırma ağacı bağımlılık grafiği` });
+  view.appendChild(svg);
+  // Lane bands.
+  let laneStart = -1;
+  let lane: TechLane | null = null;
+  const band = (from: number, to: number, l: TechLane) => {
+    svg.appendChild(svgEl('rect', { x: 0, y: from * (NH + GY) + GY / 2, width: W, height: (to - from) * (NH + GY), class: `rp-lane rp-lane-${l}` }));
+    const tx = svgEl('text', { x: 4, y: from * (NH + GY) + GY + 14, class: 'rp-lane-label' });
+    tx.textContent = LANE_LABEL[l];
+    svg.appendChild(tx);
+  };
+  const byRow = [...lay].sort((a, b) => a.row - b.row);
+  for (const x of byRow) {
+    if (x.lane !== lane) {
+      if (lane !== null) band(laneStart, x.row, lane);
+      lane = x.lane;
+      laneStart = x.row;
+    }
+  }
+  if (lane !== null) band(laneStart, rows, lane);
+  const pos = (x: { col: number; row: number }) => ({ x: LW + x.col * (NW + GX), y: x.row * (NH + GY) + GY });
+  // Edges first (under the nodes).
+  for (const x of lay) {
+    const t = TECH.get(x.id)!;
+    const p = pos(x);
+    for (const [ids, or] of [[t.req, false], [t.anyOf, true]] as const)
+      for (const r of ids) {
+        const from = at.get(r);
+        if (!from) continue;
+        const q = pos(from);
+        const x1 = q.x + NW;
+        const y1 = q.y + NH / 2;
+        const x2 = p.x;
+        const y2 = p.y + NH / 2;
+        const path = svgEl('path', { d: `M${x1},${y1} C${x1 + GX / 2},${y1} ${x2 - GX / 2},${y2} ${x2},${y2}`, class: `rp-edge${or ? ' rp-edge-or' : ''}${rs.done.includes(r) ? ' rp-edge-met' : ''}` });
+        path.dataset.from = r;
+        path.dataset.to = t.id;
+        svg.appendChild(path);
+      }
+  }
+  for (const x of lay) {
+    const t = TECH.get(x.id)!;
+    const s = techStatus(rs, t);
+    const p = pos(x);
+    const g = svgEl('g', { transform: `translate(${p.x},${p.y})`, class: `rp-node rp-node-${s}${ui.open === t.id ? ' rp-node-open' : ''}`, tabindex: 0, role: 'button', 'aria-label': `${t.name}: ${STATUS_LABEL[s]}` });
+    g.dataset.tech = t.id;
+    g.dataset.status = s;
+    g.appendChild(svgEl('rect', { width: NW, height: NH, rx: 6 }));
+    const name = svgEl('text', { x: 8, y: 16, class: 'rp-node-name' });
+    name.textContent = `${STATUS_MARK[s]} ${t.name.length > 20 ? `${t.name.slice(0, 19)}…` : t.name}`;
+    g.appendChild(name);
+    const cross = [...t.req, ...t.anyOf].filter((r) => TECH.get(r)?.tree !== t.tree);
+    const sub = svgEl('text', { x: 8, y: 32, class: 'rp-node-sub' });
+    sub.textContent = `${costText(t.cost)}${cross.length ? ` · ← ${cross.map((r) => TECH.get(r)!.tree).join('')}` : ''}`;
+    g.appendChild(sub);
+    const title = svgEl('title', {});
+    title.textContent = `${t.name} — ${STATUS_LABEL[s]}${t.req.length || t.anyOf.length ? ` · önkoşul: ${depsText(rs.done, t)}` : ''}`;
+    g.appendChild(title);
+    const open = () => {
+      ui.open = ui.open === t.id ? null : t.id;
+      rerender();
+    };
+    g.addEventListener('click', open);
+    g.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') open();
+    });
+    svg.appendChild(g);
+  }
 }
 const FILTERS: readonly [ResearchFilter, string][] = [
   ['all', 'Tümü'],
@@ -86,7 +250,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 /** Change signature: the panel is rebuilt only when this changes (once per sim hour at most). */
 export function researchSig(state: GameState, st: PoliticalState, ui: ResearchUi): string {
   const rs = st.research;
-  return rs ? `${Math.floor(state.tick / 60)}|${ui.tree}|${ui.open}|${ui.filter}|${rs.done.length}|${rs.focus}|${rs.projects.map((p) => `${p.tech}${p.paused ? 'p' : ''}`).join(',')}|${rs.queue.join(',')}` : 'none';
+  return rs ? `${Math.floor(state.tick / 60)}|${ui.tree}|${ui.open}|${ui.filter}|${ui.zoom ?? 1000}|${rs.done.length}|${rs.focus}|${rs.projects.map((p) => `${p.tech}${p.paused ? 'p' : ''}`).join(',')}|${rs.queue.join(',')}` : 'none';
 }
 
 export function renderResearch(panel: HTMLElement, state: GameState, viewer: Id, ui: ResearchUi, submit: (env: Envelope) => void, rerender: () => void): void {
@@ -204,8 +368,25 @@ export function renderResearch(panel: HTMLElement, state: GameState, viewer: Id,
     b.classList.toggle('active', ui.filter === k);
     b.setAttribute('aria-pressed', String(ui.filter === k));
   }
+  // F6.2-04: the dependency graph of the tree; the selected node's detail opens right below it.
+  renderGraph(panel, rs, ui, rerender);
+  const openT = ui.open ? TECH.get(ui.open) : undefined;
+  if (openT && openT.tree === ui.tree) {
+    const dp = panel.appendChild(el('div', 'ep-pane rp-graph-detail'));
+    dp.dataset.role = 'rp-graph-detail';
+    const s0 = techStatus(rs, openT);
+    dp.appendChild(el('h4', undefined, `${STATUS_MARK[s0]} ${openT.name} — ${STATUS_LABEL[s0]}`));
+    techDetail(dp, openT, s0, rs, rate, cmd, btn);
+    if (s0 === 'active' || s0 === 'paused') {
+      const acts = dp.appendChild(el('div', 'lp-row'));
+      btn(s0 === 'paused' ? 'Sürdür' : 'Duraklat', `${openT.name} ${s0 === 'paused' ? 'sürdür' : 'duraklat'}`, () => cmd(s0 === 'paused' ? 'resume' : 'pause', openT.id), acts).dataset.role = 'pause';
+      btn('İptal', `${openT.name} iptal`, () => cmd('cancel', openT.id), acts).dataset.role = 'cancel';
+    }
+    if (s0 === 'queued') btn('Kuyruktan çıkar', `${openT.name} kuyruktan çıkar`, () => cmd('cancel', openT.id), dp).dataset.role = 'cancel';
+  }
   const list = panel.appendChild(el('div', 'ep-pane rp-list'));
   list.dataset.role = 'tree';
+  list.appendChild(el('p', 'hint', 'Liste görünümü (filtreli):'));
   const shown = TECHS.filter((x) => x.tree === ui.tree && FILTER_OK[ui.filter](techStatus(rs, x)));
   if (!shown.length) list.appendChild(el('p', 'hint', 'Bu filtrede teknoloji yok.'));
   for (const t of shown) {
@@ -220,7 +401,7 @@ export function renderResearch(panel: HTMLElement, state: GameState, viewer: Id,
     name.classList.add('rp-name');
     name.setAttribute('aria-expanded', String(ui.open === t.id));
     if (s === 'locked' && ui.open !== t.id) row.appendChild(el('span', 'hint rp-deps', `← ${depsText(rs.done, t)}`)).dataset.role = 'deps';
-    if (ui.open === t.id) techDetail(row, t, s, rs, rate, cmd, btn);
+    // F6.2-04: the detail of the selected tech is shown once, under the graph.
   }
   // F5.0-07: sky knowledge (tree C): what the observatories found, and what they are doing.
   if (ui.tree === 'C' && st.sky) {

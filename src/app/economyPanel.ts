@@ -10,10 +10,12 @@ import { morphChildren } from './morph';
  * exactly what the next hour will do. Not the final HUD (F4.x HUD package).
  */
 import { hudZoom } from './hud';
-import { hasSite, slotCount } from '../sim/sites';
-import { colonyFlows, colonyOf, type ColonyFlows } from '../sim/life';
+import { COMPLEX_TEMPLATE_IDS, COMPLEX_TEMPLATES, hasSite, slotCount } from '../sim/sites';
+import { buildingIcon } from './architectureArt';
+import { BUILDING_JOBS, colonyFlows, colonyOf, JOB_LABEL, type ColonyFlows } from '../sim/life';
 import {
   buildPreview,
+  complexPreview,
   demolishPreview,
   excavatePreview,
   lockedReason,
@@ -390,6 +392,7 @@ export class EconomyPanel {
     if (!bs.habitat || bs.slots[0] >= bs.slots[1] || bs.power === 'none') st.classList.add('warn');
     let chosen: Preview | null = null;
     let hidden = 0;
+    const style = s.species[me.speciesIndex]?.style ?? 'lattice';
     // Categories; by default only what can be ordered here now, the rest on request with its reason.
     for (const [cat, types] of CATALOG) {
       const list = this.add('div', '', 'ep-catalog', pane);
@@ -410,8 +413,52 @@ export class EconomyPanel {
         const b = this.button(`${label}${p.ok ? '' : ' ✕'}`, `${label}: ${p.ok ? 'önizle' : (p.reason ?? '')}`, () => ((this.pick = this.pick === t ? null : t), (this.slot = null), this.render()), list, t === this.pick);
         b.dataset.building = t;
         if (!p.ok) b.classList.add('blocked');
+        // F6.2-05: visual build card: procedural picture, cost, staff and the lock reason.
+        b.classList.add('ep-card');
+        if (t !== 'excavate') {
+          const url = buildingIcon(style, t, BUILDING_STYLE[t].color);
+          if (url) {
+            const img = document.createElement('img');
+            img.src = url;
+            img.alt = '';
+            img.className = 'ep-card-img';
+            b.prepend(img);
+          }
+          const [job, n] = BUILDING_JOBS[t] ?? [null, 0];
+          const top = Object.entries(p.cost).sort((x, y) => (y[1] as number) - (x[1] as number)).slice(0, 2).map(([m, v]) => `${v} ${MATERIAL_GLYPH[m as Material].slice(1)}`).join(' · ');
+          this.add('small', `${top || 'bedelsiz'}${job ? ` · ${n} ${JOB_LABEL[job].toLowerCase()}` : ''}`, 'ep-card-sub', b);
+          if (!p.ok && p.reason) this.add('small', p.reason.length > 60 ? `${p.reason.slice(0, 58)}…` : p.reason, 'ep-card-why', b);
+        }
       }
       if (!shown) list.remove();
+    }
+    // F6.2-02/05: complex templates: one order over several adjacent slots of this sector.
+    if (this.layer === 'surface') {
+      const cx = this.add('div', '', 'ep-catalog ep-complexes', pane);
+      cx.dataset.role = 'ep-complexes';
+      this.add('span', 'Kompleksler', 'ep-cat', cx);
+      for (const id of COMPLEX_TEMPLATE_IDS) {
+        const tp = COMPLEX_TEMPLATES[id];
+        const cp = complexPreview(s, me.id, body.id, sec.index, id, null);
+        const card = this.add('div', '', `ep-card ep-complex${cp.ok ? '' : ' blocked'}`, cx);
+        card.dataset.template = id;
+        const pics = this.add('span', '', 'ep-card-pics', card);
+        for (const m of tp.members) {
+          const url = buildingIcon(style, m, BUILDING_STYLE[m].color);
+          if (!url) continue;
+          const img = document.createElement('img');
+          img.src = url;
+          img.alt = '';
+          img.className = 'ep-card-img';
+          pics.appendChild(img);
+        }
+        this.add('strong', `${tp.label} (${tp.members.length} yer)`, undefined, card);
+        this.add('small', `${tp.members.map((m) => BUILDING_STYLE[m].label).join(' + ')} · ${matText(cp.cost)} · iş ${kfmt(cp.work)} kişi-sa${cp.hours !== null ? ` (~${cp.hours} sa)` : ''}${cp.foot ? ` · yer ${cp.foot[0]}–${cp.foot[0] + cp.foot[1] - 1}` : ''}${cp.depot ? ` · depo s${cp.depot.sector} (~${cp.depot.travelH} sa)` : ''}`, 'ep-card-sub', card);
+        if (!cp.ok) this.add('small', cp.reason ?? '', 'ep-card-why', card).dataset.role = 'ep-complex-why';
+        const go = this.button('Kompleksi sipariş ver', `${tp.label} siparişi ver`, () => this.send({ type: 'buildComplex', bodyId: body.id, sector: sec.index, template: id }), card);
+        go.disabled = !cp.ok;
+        go.dataset.role = 'ep-complex-order';
+      }
     }
     if (hidden || this.showLocked) {
       const tg = this.button(this.showLocked ? 'Yalnız yapılabilenler' : `Yapılamayanları göster (${hidden})`, 'Yapılamayan yapıları göster/gizle', () => ((this.showLocked = !this.showLocked), this.render()), pane);

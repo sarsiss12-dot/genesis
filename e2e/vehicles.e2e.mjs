@@ -125,6 +125,17 @@ export async function runVehicles(browser, baseUrl, outDir, check) {
       for (let k = 0; k < 120; k++) s.tick();
       return s.state.units.filter((u) => u.kind === 'vehicle').map((u) => ({ id: u.id, cls: u.vehicle.look.cls, style: u.vehicle.look.style }));
     });
+    if (!built.length) {
+      // F6.2-08: a vehicle that is never born is a FAIL with its reason, not a crash of the whole run.
+      const why = await page.evaluate(() => {
+        const g = window.__genesis.game;
+        const col = g.state.states.find((x) => x.id === g.player).life.colonies[0];
+        return { orders: col.vehicleOrders?.map((o) => ({ wait: o.wait ?? null, done: o.done, work: o.work })) ?? [], tick: g.state.tick };
+      });
+      check(`vehicles (${n}): the ordered vehicle is born within ~68 game hours`, false, JSON.stringify(why));
+      await ctx.close();
+      continue;
+    }
     await click(page, page.locator('#module-panel [data-vtab="fleet"]'), t);
     await wait(page, 200);
     await click(page, page.locator('#module-panel [data-role="vp-check"]').first(), t);

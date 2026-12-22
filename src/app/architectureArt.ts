@@ -398,3 +398,30 @@ export function drawOutage(ctx: CanvasRenderingContext2D, size: number): void {
   ctx.stroke();
   ctx.restore();
 }
+
+/** F6.2-05: a small picture of one building for the build cards (data URL, cached per style/type/colour). */
+const ICONS = new Map<string, string>();
+export function buildingIcon(style: ArchStyle, type: BuildingType, color: string, seed = 0): string {
+  const key = `${style}|${type}|${color}|${seed % 3}`;
+  const hit = ICONS.get(key);
+  if (hit !== undefined) return hit;
+  let url = '';
+  if (typeof document !== 'undefined') {
+    const c = document.createElement('canvas');
+    c.width = 48;
+    c.height = 48;
+    const g = c.getContext('2d');
+    if (g) {
+      g.translate(24, 44);
+      g.lineWidth = 1.2;
+      drawArchBuilding(g, style, type, 26, color, 0, seed % 3);
+      try {
+        url = c.toDataURL('image/png');
+      } catch {
+        url = '';
+      }
+    }
+  }
+  ICONS.set(key, url);
+  return url;
+}
