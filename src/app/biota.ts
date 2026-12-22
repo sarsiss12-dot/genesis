@@ -48,10 +48,12 @@ export class BiotaArt {
   private looks = new WeakMap<SpeciesDesign, CreatureLook>();
   private faunaLooks = new Map<string, { look: CreatureLook; profiles: FaunaProfile[] }>();
   readonly stats: BiotaStats = { flora: 0, fauna: 0, creatures: 0 };
+  /** F6.3-CLOSE-01: flora sprite cache hits and rasterised misses (perf telemetry). */
+  readonly floraCache = { hits: 0, misses: 0 };
 
   constructor(
     private makeCanvas: (w: number, h: number) => HTMLCanvasElement,
-    readonly maxFlora = 160,
+    readonly maxFlora = 256,
   ) {
     this.creatures = new CreatureSprites(makeCanvas, 128);
   }
@@ -91,15 +93,20 @@ export class BiotaArt {
 
   /** Flora sprite (base at the bottom centre, up = -y), `variant` 0..7, 4 sway frames. */
   floraSprite(family: FloraFamily, life: Biochem, liquid: Solvent | null, variant: number, hPx: number, frame: number, dpr: number): HTMLCanvasElement {
-    const h = Math.max(6, Math.round(hPx / 3) * 3);
+    // F6.3-CLOSE-01: heights in quarter-octave steps (the caller draws at its exact size), so a near
+    // view's mix of plant sizes (8 variants x 4 sway frames of animated families) fits the bounded cache
+    // instead of re-rasterising every few frames.
+    const h = Math.max(6, Math.round(6 * 2 ** (Math.round(4 * Math.log2(Math.max(6, hPx) / 6)) / 4)));
     const f = family === 'underwater' || family === 'tree' ? frame & 3 : 0;
     const key = `${family}:${life}:${liquid}:${variant & 7}:${h}:${f}:${dpr}`;
     const hit = this.flora.get(key);
     if (hit) {
+      this.floraCache.hits++;
       this.flora.delete(key);
       this.flora.set(key, hit);
       return hit;
     }
+    this.floraCache.misses++;
     const W = Math.ceil(h * 1.2 * dpr);
     const H = Math.ceil(h * dpr);
     const c = this.makeCanvas(W, H);

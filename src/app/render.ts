@@ -701,7 +701,10 @@ function drawBody(
     drawTexture(ctx, tex, x, y, r * maxTop, vis.rotation);
     // F6.3-07: near zoom ground strata under the solid surface (generic soil/rock bands that follow
     // the same smoothed profile; no resource information).
-    if (r >= STRATA_MIN_PX) drawStrata(ctx, relief, x, y, r, vis.rotation, stats);
+    if (r >= STRATA_MIN_PX) {
+      const kn = knowsFn(state, opts.viewer);
+      drawStrata(ctx, relief, x, y, r, vis.rotation, stats, (k) => kn(b.id, Math.floor((k / relief.n) * n)), opts.weatherDetail === 'low');
+    }
     ctx.restore();
     stats.reliefSamples += relief.n;
     const clouds = r > 14 ? opts.art!.clouds(b, state, wantPx) : null;
@@ -1679,7 +1682,74 @@ export function smoothedAt(f: ArrayLike<number>, k: number): number {
   return (f[(k - 1 + n) % n]! + 6 * f[k]! + f[(k + 1) % n]!) / 8;
 }
 
-/** Closed polygon of a profile (radius factors at k/n of the body frame), rotated into the world frame. */
+/**
+ * F6.3-CLOSE-01: samples of a closed profile that can reach the view. The viewport (plus `margin`) seen
+ * from the body centre spans an angular interval (its corners bound it); samples outside it are off screen
+ * whatever their radius. Null when the centre itself is inside the view (every sample may be visible).
+ */
+export function nearWindow(n: number, x: number, y: number, rotation: number, w: number, h: number, margin: number): ((k: number) => boolean) | null {
+  if (x > -margin && x < w + margin && y > -margin && y < h + margin) return null;
+  const c0 = Math.atan2(h / 2 - y, w / 2 - x);
+  const wrap = (a: number) => a - TAU * Math.round(a / TAU);
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (const [cx, cy] of [[-margin, -margin], [w + margin, -margin], [-margin, h + margin], [w + margin, h + margin]] as const) {
+    const d = wrap(Math.atan2(cy - y, cx - x) - c0);
+    lo = Math.min(lo, d);
+    hi = Math.max(hi, d);
+  }
+  const step = TAU / n;
+  lo -= step;
+  hi += step;
+  return (k: number) => {
+    const d = wrap((k / n + rotation) * TAU - c0);
+    return d >= lo && d <= hi;
+  };
+}
+/**
+ * F6.3-CLOSE-01: a point of the drawn (smoothed) outline and its outward normal. The outline is a chain
+ * of quadratics from midpoint to midpoint, each controlled by one sample, so this evaluates that exact
+ * curve: flora, fauna and figures stand on the line the player sees (not on the raw sample, which sits
+ * off the curve at every peak and trough), tilted to the local slope. `a` is the normal's screen angle.
+ */
+export function surfacePoint(p: Profile, turns: number, kind: 'top' | 'solid', x: number, y: number, r: number, rotation: number): { x: number; y: number; a: number; up: number; depthPx: number; liquid: boolean } {
+  const n = p.n;
+  const f = kind === 'top' ? p.top : p.solid;
+  const u = turns * n;
+  const k0 = Math.round(u);
+  const t = u - k0 + 0.5;
+  const pt = (k: number): Pt => {
+    const i = ((k % n) + n) % n;
+    const a = (k / n + rotation) * TAU;
+    return [x + r * f[i]! * Math.cos(a), y + r * f[i]! * Math.sin(a)];
+  };
+  const pm = pt(k0 - 1);
+  const pk = pt(k0);
+  const pn = pt(k0 + 1);
+  const m0x = (pm[0] + pk[0]) / 2;
+  const m0y = (pm[1] + pk[1]) / 2;
+  const m1x = (pk[0] + pn[0]) / 2;
+  const m1y = (pk[1] + pn[1]) / 2;
+  const s = 1 - t;
+  const bx = s * s * m0x + 2 * s * t * pk[0] + t * t * m1x;
+  const by = s * s * m0y + 2 * s * t * pk[1] + t * t * m1y;
+  // Tangent (increasing angle); the outward normal is the tangent turned a quarter clockwise on screen.
+  const tx = 2 * s * (pk[0] - m0x) + 2 * t * (m1x - pk[0]);
+  const ty = 2 * s * (pk[1] - m0y) + 2 * t * (m1y - pk[1]);
+  const i = ((k0 % n) + n) % n;
+  const radial = (turns + rotation) * TAU;
+  const a = tx === 0 && ty === 0 ? radial : Math.atan2(-tx, ty);
+  return { x: bx, y: by, a, up: radial, depthPx: r * (smoothedAt(p.top, i) - smoothedAt(p.solid, i)), liquid: p.liquid[i] === 1 };
+}
+
+/** Off-screen samples of a smooth outline are joined by straight chords every COARSE_STRIDE samples. */
+const COARSE_STRIDE = 8;
+
+/**
+ * Closed outline of a profile (radius factors at k/n of the body frame), rotated into the world frame.
+ * Smooth (quadratic through the midpoints) where the samples can be seen; F6.3-CLOSE-01: off screen it is
+ * a coarse polygon, so a near view clips with a few dozen curves instead of the whole body's.
+ */
 function profilePath(ctx: CanvasRenderingContext2D, f: Float32Array, x: number, y: number, r: number, rotation: number) {
   const n = f.length;
   ctx.beginPath();
@@ -1694,19 +1764,38 @@ function profilePath(ctx: CanvasRenderingContext2D, f: Float32Array, x: number, 
     ctx.closePath();
     return;
   }
-  // Closed smooth loop: start at the midpoint between the last and first samples.
+  const near = nearWindow(n, x, y, rotation, viewW, viewH, 64) ?? (() => true);
   const pt = (k: number): Pt => {
-    const a = (((k % n) + n) % n) / n;
-    const rr = r * f[((k % n) + n) % n]!;
-    return [x + rr * Math.cos((a + rotation) * TAU), y + rr * Math.sin((a + rotation) * TAU)];
+    const i = ((k % n) + n) % n;
+    const rr = r * f[i]!;
+    const a = (i / n + rotation) * TAU;
+    return [x + rr * Math.cos(a), y + rr * Math.sin(a)];
   };
-  const m0 = pt(-1);
-  const p0 = pt(0);
-  ctx.moveTo((m0[0] + p0[0]) / 2, (m0[1] + p0[1]) / 2);
-  for (let k = 0; k < n; k++) {
+  const mid = (k: number): Pt => {
     const p = pt(k);
     const q = pt(k + 1);
-    ctx.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2);
+    return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  };
+  let open = false;
+  let smoothPrev = false;
+  for (let k = 0; k < n; k++) {
+    if (near(k)) {
+      // A quadratic from the midpoint before sample k to the one after it, controlled by sample k.
+      const m0 = mid(k - 1);
+      if (!open) ctx.moveTo(m0[0], m0[1]);
+      else if (!smoothPrev) ctx.lineTo(m0[0], m0[1]);
+      const p = pt(k);
+      const m1 = mid(k);
+      ctx.quadraticCurveTo(p[0], p[1], m1[0], m1[1]);
+      open = true;
+      smoothPrev = true;
+    } else if (k % COARSE_STRIDE === 0 || near(k + 1) || smoothPrev || k === n - 1) {
+      const p = pt(k);
+      if (!open) ctx.moveTo(p[0], p[1]);
+      else ctx.lineTo(p[0], p[1]);
+      open = true;
+      smoothPrev = false;
+    }
   }
   ctx.closePath();
 }
@@ -1720,21 +1809,21 @@ const STRATA: readonly [number, string, string][] = [
   [58, 'rgba(52,46,42,0.7)', 'rgba(96,84,72,0.45)'],
   [120, 'rgba(34,31,30,0.8)', 'rgba(70,62,56,0.4)'],
 ];
-function drawStrata(ctx: CanvasRenderingContext2D, p: Profile, x: number, y: number, r: number, rotation: number, stats: RenderStats): void {
+/** Samples over which a strata run thins to nothing at its ends (no vertical cut at a coast or the fog). */
+const STRATA_TAPER = 6;
+function drawStrata(ctx: CanvasRenderingContext2D, p: Profile, x: number, y: number, r: number, rotation: number, stats: RenderStats, seabedKnown: (k: number) => boolean, low = false): void {
   const n = p.n;
   const smooth = (r * TAU) / n > PROFILE_SMOOTH_PX;
-  // Only the arc near the screen: samples within the canvas' diagonal of the view.
-  const cw = ctx.canvas.width;
-  const ch = ctx.canvas.height;
   const pt = (k: number, f: number): Pt => {
     const a = (k / n + rotation) * TAU;
     return [x + r * f * Math.cos(a), y + r * f * Math.sin(a)];
   };
+  // F6.3-CLOSE-01: only the arc that can reach the view (bands reach 120 px under the ground line).
+  const near = nearWindow(n, x, y, rotation, viewW, viewH, 140);
   // Runs of visible land samples around the closed profile (a run may cross sample 0: unwrapped indices).
-  const on = (k: number) => {
-    const q = pt(k % n, p.solid[k % n]!);
-    return q[0] > -cw && q[0] < 2 * cw && q[1] > -ch && q[1] < 2 * ch && p.liquid[k % n] === 0;
-  };
+  // F6.3-CLOSE-01: the ground continues under a sea whose seabed the viewer knows (the same condition as
+  // the seabed cross-section, so an unexplored sea floor is not revealed by the bands).
+  const on = (k: number) => (p.liquid[k % n] === 0 || seabedKnown(k % n)) && (!near || near(k % n));
   const runs: [number, number][] = [];
   let s0 = -1;
   for (let k = 0; k < n && s0 < 0; k++) if (!on(k)) s0 = k;
@@ -1752,13 +1841,17 @@ function drawStrata(ctx: CanvasRenderingContext2D, p: Profile, x: number, y: num
   }
   for (const [a0, a1] of runs) {
     let prev = 0;
-    for (const [d, fill, edge] of STRATA) {
+    // Low quality: the two upper bands only, without edge lines.
+    for (const [d, fill, edge] of low ? STRATA.slice(0, 2) : STRATA) {
       const fwd: Pt[] = [];
       const back: Pt[] = [];
+      const whole = a1 - a0 >= n - 1;
       for (let k = a0 - 1; k <= a1 + 1; k++) {
         const kk = ((k % n) + n) % n;
-        // Bands thicken and thin a little along the ground (deterministic, periodic around the body).
-        const wob = 1 + 0.25 * Math.sin((TAU * 37 * kk) / n + d) * Math.sin((TAU * 11 * kk) / n);
+        // Bands thicken and thin a little along the ground (deterministic, periodic around the body),
+        // and thin out to the ground line over the last samples of a run.
+        const end = whole ? 1 : Math.max(0, Math.min(1, (k - a0 + 1) / STRATA_TAPER, (a1 + 1 - k) / STRATA_TAPER));
+        const wob = end * (1 + 0.25 * Math.sin((TAU * 37 * kk) / n + d) * Math.sin((TAU * 11 * kk) / n));
         fwd.push(pt(k, p.solid[kk]! - (prev * wob) / r));
         back.push(pt(k, p.solid[kk]! - (d * wob) / r));
       }
@@ -1768,12 +1861,13 @@ function drawStrata(ctx: CanvasRenderingContext2D, p: Profile, x: number, y: num
       ctx.closePath();
       ctx.fillStyle = fill;
       ctx.fill();
+      prev = d;
+      if (low) continue;
       ctx.beginPath();
       runTo(ctx, back.reverse(), smooth, true);
       ctx.strokeStyle = edge;
       ctx.lineWidth = 1;
       ctx.stroke();
-      prev = d;
     }
     stats.strata = (stats.strata ?? 0) + 1;
   }
@@ -1797,7 +1891,9 @@ function drawSeabed(ctx: CanvasRenderingContext2D, b: Body, p: Profile, x: numbe
     const a = (k / n + rotation) * TAU;
     return [x + r * f * Math.cos(a), y + r * f * Math.sin(a)] as const;
   };
-  const shown = (k: number) => p.liquid[k % n] === 1 && knows(b.id, Math.floor(((k % n) / n) * sectors));
+  // F6.3-CLOSE-01: only runs that can reach the view.
+  const near = nearWindow(n, x, y, rotation, viewW, viewH, 64);
+  const shown = (k: number) => p.liquid[k % n] === 1 && (!near || near(k % n)) && knows(b.id, Math.floor(((k % n) / n) * sectors));
   const smooth = (r * TAU) / n > PROFILE_SMOOTH_PX;
   ctx.save();
   for (let k = 0; k < n; k++) {
@@ -1871,12 +1967,7 @@ function drawBiota(
   const dpr = Math.min(2, opts.pxScale ?? 1);
   const frame = Math.floor(opts.now / 140);
   const unit = Math.min(1, r / 2400);
-  const at = (turns: number, kind: 'top' | 'solid') => {
-    const k = ((Math.round(turns * p.n) % p.n) + p.n) % p.n;
-    const f = kind === 'top' ? p.top[k]! : p.solid[k]!;
-    const a = (turns + rotation) * TAU;
-    return { x: x + r * f * Math.cos(a), y: y + r * f * Math.sin(a), a, depthPx: r * (p.top[k]! - p.solid[k]!), liquid: p.liquid[k] === 1 };
-  };
+  const at = (turns: number, kind: 'top' | 'solid') => surfacePoint(p, turns, kind, x, y, r, rotation);
   const visible = (q: { x: number; y: number }, m = 60) => q.x > -m && q.y > -m && q.x < viewW + m && q.y < viewH + m;
   const put = (img: HTMLCanvasElement, q: { x: number; y: number; a: number }, w: number, h: number, lift = 0) => {
     ctx.save();
@@ -1906,7 +1997,11 @@ function drawBiota(
         let h = Math.max(7, 34 * unit) * famK * (0.75 + ((hsh >>> 10) % 100) / 200);
         if (fam === 'underwater') h = Math.min(h * 1.3, q.depthPx * 0.85);
         const img = biota.floraSprite(fam, env.life, env.liquid, hsh, h, frame + (hsh & 3), dpr);
-        put(img, q, h * 1.2, h);
+        // F6.3-CLOSE-01: plants grow mostly upward (a third of the slope's tilt), rooted on the drawn line:
+        // the base is sunk by what the tilt difference lifts off the downhill side.
+        const slope = Math.atan2(Math.sin(q.a - q.up), Math.cos(q.a - q.up));
+        const lean = q.up + slope * 0.35;
+        put(img, { x: q.x, y: q.y, a: lean }, h * 1.2, h, -(h * 0.6 * Math.abs(Math.sin(slope - slope * 0.35)) + 1));
         stats.flora++;
       }
     }
@@ -1952,7 +2047,7 @@ function drawBiota(
       stats.fauna++;
     }
   }
-  if (b.atmosphereKm > 0) drawWeather(ctx, state, b, at, visible, arcPx, unit, knows, env?.liquid ?? null, opts, stats);
+  if (b.atmosphereKm > 0) drawWeather(ctx, state, b, at, x, y, visible, arcPx, unit, knows, env?.liquid ?? null, opts, stats);
   // Population: a few silhouettes of the owning species in known, populated land sectors.
   if (r >= BIOTA_MIN_PX * 1.4) {
     for (let i = 0; i < n; i++) {
@@ -1987,7 +2082,9 @@ function drawWeather(
   ctx: CanvasRenderingContext2D,
   state: GameState,
   b: Body,
-  at: (turns: number, kind: 'top' | 'solid') => { x: number; y: number; a: number },
+  at: (turns: number, kind: 'top' | 'solid') => { x: number; y: number; a: number; up: number },
+  cx: number,
+  cy: number,
   visible: (q: { x: number; y: number }, m?: number) => boolean,
   arcPx: number,
   unit: number,
@@ -2005,14 +2102,27 @@ function drawWeather(
     if (kind === 'none' || kind === 'clear' || !knows(b.id, i)) continue;
     const mid = at((i + 0.5) / n, 'top');
     if (!visible(mid, arcPx)) continue;
-    const band = (alt: number, width: number, color: string) => {
+    // F6.3-CLOSE-01: the veil follows the drawn (smoothed) ground at a fixed height, sampled every
+    // ~24 px so it reads as a soft curve instead of a thick polyline across the scene.
+    const steps = Math.max(4, Math.min(48, Math.ceil(arcPx / 24)));
+    // The base height is a running mean of the ground (a wider window for high cloud), so a veil does
+    // not copy every bump of the terrain below it.
+    const band = (alt: number, width: number, color: string, win: number) => {
+      const qs: { x: number; y: number; up: number; d: number }[] = [];
+      for (let k = -win; k <= steps + win; k++) {
+        const q = at((i + k / steps) / n, 'top');
+        qs.push({ x: q.x, y: q.y, up: q.up, d: Math.cos(q.up) * (q.x - cx) + Math.sin(q.up) * (q.y - cy) });
+      }
       ctx.strokeStyle = color;
       ctx.lineWidth = width;
       ctx.beginPath();
-      for (let k = 0; k <= 4; k++) {
-        const q = at((i + k / 4) / n, 'top');
-        const px = q.x + Math.cos(q.a) * alt;
-        const py = q.y + Math.sin(q.a) * alt;
+      for (let k = 0; k <= steps; k++) {
+        let sum = 0;
+        for (let j = 0; j <= 2 * win; j++) sum += qs[k + j]!.d;
+        const q = qs[k + win]!;
+        const lift = alt + sum / (2 * win + 1) - q.d;
+        const px = q.x + Math.cos(q.up) * lift;
+        const py = q.y + Math.sin(q.up) * lift;
         if (k === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
       }
@@ -2022,9 +2132,10 @@ function drawWeather(
     ctx.lineCap = 'round';
     // F5.1-02: a soft, thin veil (the review found the old band too heavy); butt caps avoid blobs between sectors.
     ctx.lineCap = 'butt';
-    if (kind === 'fog') band(6 * unit, Math.max(3, 12 * unit), 'rgba(225, 230, 240, 0.13)');
-    else if (kind === 'dust') band(14 * unit, Math.max(3, 16 * unit), 'rgba(205, 165, 105, 0.15)');
-    else band(70 * unit, Math.max(2.5, 10 * unit), kind === 'storm' ? 'rgba(120, 125, 140, 0.30)' : 'rgba(220, 225, 235, 0.18)');
+    // Thin layers (the near view's 10 px grey cloud band cut across the scene: CLOSE review).
+    if (kind === 'fog') band(6 * unit, Math.max(2, 7 * unit), 'rgba(225, 230, 240, 0.12)', 1);
+    else if (kind === 'dust') band(14 * unit, Math.max(2, 8 * unit), 'rgba(205, 165, 105, 0.14)', 2);
+    else band(70 * unit, Math.max(1.5, 3.5 * unit), kind === 'storm' ? 'rgba(120, 125, 140, 0.32)' : 'rgba(220, 225, 235, 0.2)', Math.min(steps, 12));
     stats.weather = (stats.weather ?? 0) + 1;
     if ((kind === 'rain' || kind === 'storm') && detail === 'high') {
       const streaks = kind === 'storm' ? 10 : 6;
@@ -2039,12 +2150,12 @@ function drawWeather(
         const phase = ((opts.now / (kind === 'storm' ? 420 : 650) + (hsh % 1000) / 1000) % 1 + 1) % 1;
         const alt = 64 * unit * (1 - phase);
         const slant = kind === 'storm' ? 0.5 : 0.25;
-        const tx = -Math.sin(q.a);
-        const ty = Math.cos(q.a);
-        const x0 = q.x + Math.cos(q.a) * alt;
-        const y0 = q.y + Math.sin(q.a) * alt;
+        const tx = -Math.sin(q.up);
+        const ty = Math.cos(q.up);
+        const x0 = q.x + Math.cos(q.up) * alt;
+        const y0 = q.y + Math.sin(q.up) * alt;
         ctx.moveTo(x0, y0);
-        ctx.lineTo(x0 - Math.cos(q.a) * len + tx * len * slant, y0 - Math.sin(q.a) * len + ty * len * slant);
+        ctx.lineTo(x0 - Math.cos(q.up) * len + tx * len * slant, y0 - Math.sin(q.up) * len + ty * len * slant);
       }
       ctx.stroke();
       stats.weather = (stats.weather ?? 0) + streaks;
