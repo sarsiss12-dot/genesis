@@ -116,7 +116,8 @@ export async function runHudUi(browser, baseUrl, outDir, check) {
     const sel0 = await page.evaluate(() => JSON.stringify(window.__genesis.game.selection));
     const vp = sz.viewport;
     // An empty spot of the world, clear of the dropdown and the HUD.
-    const spot = { x: vp.width - 30, y: Math.round(vp.height / 2) };
+    // F6.3-05: the right edge (last 34 px) now holds the "Üniteler" tab, so the spot moved inwards.
+    const spot = { x: vp.width - 60, y: Math.round(vp.height / 2) };
     if (t) await page.touchscreen.tap(spot.x, spot.y);
     else await page.mouse.click(spot.x, spot.y);
     await wait(page, 200);

@@ -876,6 +876,7 @@ export class Hud {
       if (s.units.some((u) => u.owner === g.player && u.bodyId === body.id && (u.kind === 'scout' || u.kind === 'vehicle'))) {
         const row = c.appendChild(el('div', 'lp-row'));
         row.dataset.role = 'card-tasks';
+        const info: string[] = [];
         for (const [task, label] of [['explore', 'Keşfe gönder'], ['survey', 'Analiz et']] as const) {
           if (task === 'survey' && !known) continue;
           const r = assignCandidates(s, g.player, body.id, sec.index, task);
@@ -884,10 +885,11 @@ export class Hud {
           const b = this.btn(label, best ? `${label}: ${who(best)} · varış ~${best.travelH} sa · bitiş ~${best.finishH} sa (${best.note})` : `${label}: ${r.reason ?? 'uygun birim yok'}`, () => g.submit({ issuer: g.player, cmd: { type: 'assign', bodyId: body.id, sector: sec.index, task } }), row);
           b.disabled = !best;
           b.dataset.role = `card-${task}`;
-          if (best) line(`${label}: ${who(best)} · ~${best.finishH} sa${r.candidates.length > 1 ? ` (+${r.candidates.length - 1} aday)` : ''}`, 'hint').dataset.role = `card-${task}-best`;
-          else line(`${label}: ${r.reason ?? 'uygun birim yok'}`, 'hint').dataset.role = `card-${task}-why`;
+          info.push(best ? `${task === 'explore' ? 'Keşif' : 'Analiz'}: ${who(best)} ~${best.finishH} sa${r.candidates.length > 1 ? ` (+${r.candidates.length - 1})` : ''}` : `${task === 'explore' ? 'Keşif' : 'Analiz'}: ${r.reason ?? 'uygun birim yok'}`);
           for (const alt of r.candidates.slice(1, 3)) this.btn(`${who(alt)} ~${alt.finishH} sa`, `${label}: bunun yerine ${who(alt)}`, () => g.submit({ issuer: g.player, cmd: { type: 'assign', bodyId: body.id, sector: sec.index, task, unitId: alt.unitId } }), row).dataset.role = `card-${task}-alt`;
         }
+        // One compact line for both tasks (chosen unit + finish, or the reason).
+        line(info.join(' · '), 'hint').dataset.role = 'card-tasks-info';
       }
       if (sec.owner === g.player) {
         const blds = BUILDING_TYPES.filter((t) => sec.buildings[t]).map((t) => `${BUILDING_STYLE[t].label} ×${sec.buildings[t]}`);

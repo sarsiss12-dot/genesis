@@ -27,6 +27,9 @@ const SC = {
   // F6.0-07: the species500k close view plus 200 player land vehicles patrolling between neighbouring own land sectors.
   // Candidate-only scale scenario: builds before F6.0 have no vehicles to compare with. The injected vehicles start
   // with full tanks (1000 kWh, the template's small battery); docks recharge them from the real colony grid.
+  // F6.3-08: the true near view (on-screen home radius 2400 px: smoothed silhouette, ground strata, near
+  // building/vehicle art, activity layer off). Same camera/workload in every build.
+  near2400: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 2400 }, t1: 300, t2: 1500 },
   vehicles200: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 1100 }, t1: 300, t2: 1500, vehicles: 200 },
 }[scName];
 

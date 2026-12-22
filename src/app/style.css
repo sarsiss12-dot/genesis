@@ -1313,6 +1313,9 @@ button.danger {
   flex-direction: column;
   gap: 2px;
   font-size: calc(12px * var(--hud-scale));
+  /* F6.3-05: never under the top HUD bar; long cards scroll inside. */
+  max-height: calc(100dvh - 52px - 56px * var(--hud-z) - 10px - env(safe-area-inset-bottom, 0px) - env(safe-area-inset-top, 0px));
+  overflow-y: auto;
 }
 .card p {
   margin: 0;
@@ -1700,7 +1703,7 @@ canvas.card-preview {
   border-radius: 6px 0 0 6px;
 }
 .units-tab.active { border-color: rgba(201, 160, 90, 0.9); }
-.card.units-drawer { max-height: calc(100dvh - 90px); overflow-y: auto; }
+.card.units-drawer { overflow-y: auto; }
 .card.units-drawer .ud-filters button { flex: 1 1 0; min-width: 0; }
 .card.units-drawer .ud-body > button { width: 100%; text-align: left; }
 .card.units-drawer .ud-group-head { display: block; margin: 4px 0 2px; opacity: 0.85; }

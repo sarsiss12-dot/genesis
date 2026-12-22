@@ -199,7 +199,7 @@ export async function runF63(browser, baseUrl, outDir, check) {
     const dr = await page.evaluate(() => {
       const c = document.getElementById('card');
       const r = c.getBoundingClientRect();
-      return { open: !c.classList.contains('hidden') && c.classList.contains('units-drawer'), inside: r.left >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5, rows: c.querySelectorAll('[data-role="ud-unit"]').length, heads: [...c.querySelectorAll('[data-role="ud-body-head"]')].map((h) => h.getAttribute('aria-expanded')), text: c.textContent.slice(0, 160) };
+      return { open: !c.classList.contains('hidden') && c.classList.contains('units-drawer'), inside: r.left >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5 && r.top >= document.getElementById('hud').getBoundingClientRect().bottom - 0.5, rows: c.querySelectorAll('[data-role="ud-unit"]').length, heads: [...c.querySelectorAll('[data-role="ud-body-head"]')].map((h) => h.getAttribute('aria-expanded')), text: c.textContent.slice(0, 160) };
     });
     check(`f63 (${n}): the "Üniteler" tab opens one right drawer (home body open, unit rows, filters) inside the view`, dr.open && dr.inside && dr.rows >= 1 && dr.heads[0] === 'true' && /Tümü/.test(dr.text) && /Boşta/.test(dr.text), JSON.stringify(dr));
     // Pick the first scout/team row, open its detail, aim "Keşfet" and tap a reachable tile on the map.
@@ -263,10 +263,11 @@ export async function runF63(browser, baseUrl, outDir, check) {
     const tc = await page.evaluate(() => ({
       explore: document.querySelector('[data-role="card-explore"]')?.title ?? null,
       survey: document.querySelector('[data-role="card-survey"]')?.title ?? null,
-      best: document.querySelector('[data-role="card-explore-best"], [data-role="card-explore-why"]')?.textContent ?? '',
+      best: document.querySelector('[data-role="card-tasks-info"]')?.textContent ?? '',
+      underHud: document.getElementById('card').getBoundingClientRect().top >= document.getElementById('hud').getBoundingClientRect().bottom - 0.5,
     }));
     out[`tile-${n}`] = { tile, tc };
-    check(`f63 (${n}): the tile card offers "Keşfe gönder" (and "Analiz et" on a known tile) with the chosen unit + ETA or the reason`, tc.explore !== null && (/varış|uygun|yok|atanmış/.test(tc.explore)), JSON.stringify(out[`tile-${n}`]));
+    check(`f63 (${n}): the tile card offers "Keşfe gönder" (and "Analiz et" on a known tile) with the chosen unit + ETA or the reason, below the top HUD`, tc.explore !== null && tc.underHud && (/varış|uygun|yok|atanmış/.test(tc.explore)), JSON.stringify(out[`tile-${n}`]));
     if (n !== 'pc') await page.screenshot({ path: `${SHOTS}05-tile-tasks-${n}.png` });
     // Research graph: two-finger pinch zooms (touch), +/− still works; the panel scroll position is kept.
     if (sz.hasTouch) {
