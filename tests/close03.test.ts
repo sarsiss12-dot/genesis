@@ -4,11 +4,13 @@ import { Session } from '../src/sim/session';
 import { createSave, loadSave } from '../src/persist/save';
 import { validateState } from '../src/persist/validate';
 import { validateCommand, type Command } from '../src/sim/commands';
-import { buildPreview, complexPreview, industryLimit, lowMark, planHour, suggestBuild, total, type EconomyPlan } from '../src/sim/economy';
+import { buildPreview, industryLimit, lowMark, planHour, suggestBuild, total, type EconomyPlan } from '../src/sim/economy';
 import { colonyFlows } from '../src/sim/life';
 import { isOcean } from '../src/sim/coords';
 import { isAssayed } from '../src/sim/economy';
-import { COMPLEX_TEMPLATES } from '../src/sim/sites';
+import { COMPLEX_TEMPLATES, hullOf, planTemplate } from '../src/sim/complexes';
+import { freeFoot } from '../src/sim/macro';
+import { designOf } from '../src/sim/speciesRules';
 import { DEFAULT_SPECIES, type SpeciesDesign } from '../src/sim/species';
 import { testConfig } from './helpers';
 
@@ -35,35 +37,35 @@ const minable = (x: W) => (['silicate', 'iron', 'copper', 'carbon'] as const).fi
 describe('F6.3-CLOSE-03 seabed complex templates', () => {
   it('an aquatic species builds the seabed life and research complexes in its liquid sectors; a land sector is refused with the reason', () => {
     const x = world('aquatic');
-    const sea = x.body.sectors.find((q) => q.owner === x.st.id && isOcean(x.body, q))!;
+    const sea = x.body.sectors.find((q) => q.owner === x.st.id && isOcean(x.body, q) && freeFoot(x.body, q, 1) !== null)!;
     const land = x.body.sectors.find((q) => q.owner === x.st.id && !isOcean(x.body, q));
     for (const t of ['reefHabitat', 'reefLab'] as const) {
-      const p = complexPreview(x.s.state, x.st.id, x.body.id, sea.index, t);
+      const p = planTemplate(x.s.state, x.st.id, x.body.id, sea.index, t, null);
       expect(p.ok, p.reason ?? '').toBe(true);
-      expect(p.members.map((m) => m.building)).toEqual([...COMPLEX_TEMPLATES[t].members]);
-      // One cost: the sum of the members' own costs (nothing added, nothing counted twice).
+      expect(p.modules.map((m) => m.type)).toEqual(COMPLEX_TEMPLATES[t].picks.flatMap((q) => Array.from({ length: q.n }, () => q.type)));
+      // One cost: the hull and the modules' own costs (nothing added, nothing counted twice).
       const sum: Record<string, number> = {};
-      for (const m of p.members) for (const [k, v] of Object.entries(m.cost)) sum[k] = (sum[k] ?? 0) + (v ?? 0);
+      for (const m of [hullOf(designOf(x.s.state, x.st.id), 0, 1), ...p.modules]) for (const [k, v] of Object.entries(m.cost)) sum[k] = (sum[k] ?? 0) + (v ?? 0);
       expect(p.cost).toEqual(sum);
-      if (land) expect(complexPreview(x.s.state, x.st.id, x.body.id, land.index, t).reason).toMatch(/sıvı sektörüne/);
+      if (land) expect(planTemplate(x.s.state, x.st.id, x.body.id, land.index, t, null).reason).toMatch(/sıvı sektörüne/);
     }
   });
 
   it('one command queues one group; the stock pays the previewed cost once; save/load keeps the group', () => {
     const x = world('aquatic');
     Object.assign(x.col.stock, { silicate: 5000, steel: 2000, wire: 2000, components: 500 });
-    const sea = x.body.sectors.find((q) => q.owner === x.st.id && isOcean(x.body, q))!;
-    const p = complexPreview(x.s.state, x.st.id, x.body.id, sea.index, 'reefHabitat');
+    const sea = x.body.sectors.find((q) => q.owner === x.st.id && isOcean(x.body, q) && freeFoot(x.body, q, 1) !== null)!;
+    const p = planTemplate(x.s.state, x.st.id, x.body.id, sea.index, 'reefHabitat', null);
     const before = total(x.col.stock);
     expect(x.s.submit(env(x, { type: 'buildComplex', bodyId: x.body.id, sector: sea.index, template: 'reefHabitat' }))).toEqual({ ok: true });
     x.s.tick();
-    const g = x.col.orders.filter((o) => o.group !== undefined);
-    expect(g.length).toBe(3);
-    expect(new Set(g.map((o) => o.group)).size).toBe(1);
+    const g = x.col.orders.filter((o) => o.complex !== undefined);
+    expect(g.map((o) => o.kind)).toEqual(['hull', 'build', 'build']);
+    expect(new Set(g.map((o) => o.complex)).size).toBe(1);
     expect(before - total(x.col.stock)).toBe(total(p.cost));
     const back = loadSave(createSave(x.s.state, x.s.log));
     expect(validateState(back.state)).toEqual([]);
-    expect(back.state.states[0]!.life!.colonies[0]!.orders.filter((o) => o.group !== undefined).length).toBe(3);
+    expect(back.state.states[0]!.life!.colonies[0]!.orders.filter((o) => o.complex !== undefined).length).toBe(3);
   });
 
   it('a non-aquatic species is refused in a liquid sector without the aquatic life-support research, and passes that check with it', () => {
@@ -71,11 +73,11 @@ describe('F6.3-CLOSE-03 seabed complex templates', () => {
     const sea = x.body.sectors.find((q) => isOcean(x.body, q))!;
     // Test setup (declared): the sector is given to the state so only the habitat rule is under test.
     sea.owner = x.st.id;
-    const without = complexPreview(x.s.state, x.st.id, x.body.id, sea.index, 'reefLab');
+    const without = planTemplate(x.s.state, x.st.id, x.body.id, sea.index, 'reefLab', null);
     expect(without.ok).toBe(false);
     expect(without.reason).toMatch(/yaşam alanı dışında.*Sucul yaşam desteği/);
     x.st.research!.done = [...new Set([...x.st.research!.done, 'A_AQUA_LIFE'])].sort();
-    const withTech = complexPreview(x.s.state, x.st.id, x.body.id, sea.index, 'reefLab');
+    const withTech = planTemplate(x.s.state, x.st.id, x.body.id, sea.index, 'reefLab', null);
     expect(withTech.reason ?? '').not.toMatch(/yaşam alanı dışında/);
   });
 });

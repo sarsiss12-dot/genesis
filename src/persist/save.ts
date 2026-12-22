@@ -6,7 +6,8 @@ import { canonicalHash, canonicalize } from '../sim/canonical';
 import type { LogEntry } from '../sim/session';
 import type { GameState } from '../sim/types';
 import { validateState } from './validate';
-import { stampLegacyArt, syncAllSites } from '../sim/sites';
+import { syncAllSites } from '../sim/sites';
+import { migrateMacro } from './macroMigration';
 import { buildVeins } from '../sim/veins';
 import { canonicalDesign, DEFAULT_SPECIES, isDesignV1, upgradeDesign, type SpeciesDesign } from '../sim/species';
 import { initialFlora } from '../sim/biosphere';
@@ -22,7 +23,7 @@ import { assignClimates, fittedGreenhouse } from '../sim/worldgen';
 import type { Body, Colony, PoliticalState, ResearchState } from '../sim/types';
 
 export const SAVE_FORMAT = 'genesis-save';
-export const SAVE_VERSION = 11;
+export const SAVE_VERSION = 12;
 
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
@@ -334,6 +335,13 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
     }
     return save;
   },
+  /** 11 -> 12 (KOMPLEKS-1): placed sites become modules of macro complexes, counts unchanged (macroMigration.ts). */
+  11: (save) => {
+    const state = save.state as unknown as GameState;
+    (state as { schema: number }).schema = 12;
+    migrateMacro(state);
+    return save;
+  },
 };
 
 /** Split an F2.1 global life stock into per-body colonies, keeping the totals exactly (largest remainder by population). */
@@ -433,8 +441,6 @@ export function loadSave(text: string, opts: LoadOptions = {}): { state: GameSta
     save.version = v + 1;
   }
 
-  // F6.3-06 (KI-0062): pin the builder's art profile on pre-F6.3 sites (no-op for newer saves).
-  stampLegacyArt(save.state as GameState);
   if (opts.validate !== false) {
     const errors = validateState(save.state);
     if (errors.length) throw new SaveError('invalid-state', `invalid state: ${errors.slice(0, 5).join('; ')}`);

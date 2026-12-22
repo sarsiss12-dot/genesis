@@ -2,7 +2,9 @@
  * Seeded world generation for the F0 technical demo. This is a minimal
  * generator for testing the foundation; the full procedural system is F1-01.
  */
-import { syncAllSites } from './sites';
+import { siteArt } from './sites';
+import { layStarter } from './starter';
+import { hash32 } from './biosphere';
 import { buildVeins } from './veins';
 import { POPULATION_MAX, POPULATION_MIN, TICK_SECONDS, GROUND_SPEED, AIRCRAFT_SPEED } from './constants';
 import { TAU, sinTurns } from './dmath';
@@ -15,16 +17,19 @@ import { albedoOf, assess, deriveClimate, equilibriumK, GREENHOUSE_MAX, GREENHOU
 import { aiCandidates, placeAiSpecies, StartGenerationError } from './startgen';
 import { NameRegistry } from './names';
 import { initialFlora } from './biosphere';
-import { HABITAT_ECO, initialFauna, SHALLOW_MAX_DEPTH_M, weatherAt } from './ecology';
-import { canRanch, FARM_YIELD, farmFactor, initColonies, LIFE_PERIOD_TICKS, pastureCapacity, PUMP_YIELD, pumpYield, RANCH_FACTOR, RANCH_LIQUID, ranchUnits } from './life';
+import { initialFauna, SHALLOW_MAX_DEPTH_M } from './ecology';
+import { initColonies, LIFE_PERIOD_TICKS } from './life';
+import { complexAtSlot, macroSlots } from './macro';
 import { revealAround } from './explore';
-import { PROFILE_PERMILLE, TANK_T, tankProfile, type Fluid } from './fluids';
 import { defaultFocus, newResearch, starterTechs } from './research';
 import { aiVehicleStyle, newBook } from './vehicles';
 import { startSky } from './sky';
-import { applyGeology, assay, BATTERY_KWH, grantStarterGrid, guaranteeStarter, sectorCapacity, starterGridCover, STARTER_PLANT_MIN_POP } from './economy';
+import { applyGeology, assay, BATTERY_KWH, guaranteeStarter, STARTER_PLANT_MIN_POP } from './economy';
 import { START_SCOUT_CREW } from './teams';
 import { aiStyle, defaultStyle } from './architecture';
+
+/** KOMPLEKS-1: free macro slots a start colony keeps for growth where the body has the land (land is only assigned here). */
+export const START_FREE_SLOTS = 9;
 
 /** A 'random' homeworld never assesses below this (F4.0-01); 'challenge' has no floor. */
 export const RANDOM_MIN_HABITABILITY = 50;
@@ -322,6 +327,8 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
   // the chosen number. A share below the minimum is an explicit error.
   const perStatePop = startPopulations(config, startBody, speciesMode);
   const units: Unit[] = [];
+  // Ids of the start modules while they are laid out (final ids follow once the world stands).
+  const startIds = { nextId: 1 };
   states.forEach((st, s) => {
     const body = startBody[s]!;
     const design = species[st.speciesIndex]!.design;
@@ -351,19 +358,48 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
       landSectors = [cand];
     }
     const total = perStatePop[s]!;
-    const each = Math.floor(total / landSectors.length);
-    let rem = total - each * landSectors.length;
-    for (const sec of landSectors) {
-      sec.population = each + (rem > 0 ? 1 : 0);
-      if (rem > 0) rem--;
-      sec.buildings = speciesMode ? { housing: Math.ceil((sec.population * 11) / 9000) } : { farm: 1 + Math.floor(sec.population / 1500), housing: 1 + Math.floor(sec.population / 800) };
-    }
-    if (speciesMode) agriculturalStart(design, body, landSectors);
+    const settle = () => {
+      const each = Math.floor(total / landSectors.length);
+      let rem = total - each * landSectors.length;
+      for (const sec of landSectors) {
+        sec.population = each + (rem > 0 ? 1 : 0);
+        if (rem > 0) rem--;
+        if (!speciesMode) sec.buildings = { farm: 1 + Math.floor(sec.population / 1500), housing: 1 + Math.floor(sec.population / 800) };
+      }
+    };
+    settle();
     if (speciesMode) {
-      grantStarterGrid(design, body, landSectors[0]!);
-      // F6.3-01: every livable start sector on the grid (pylon chain or local node), plants sized
-      // for the first planned load (DEC-0054).
-      starterGridCover({ config }, body, st.id, landSectors, perStatePop[s]!);
+      // KOMPLEKS-1: the start settlement stands in legal complexes; a population its land cannot hold
+      // claims the nearest free livable sectors (no overfull slot is ever granted). The spans of states
+      // settled later on this body, and one livable sector for each of them, are left alone.
+      const later = states.map((_, k) => k).filter((k) => k > s && startBody[k] === body);
+      const promised = (i: number) => later.some((k) => (i - (body === home ? k : sharing(k)) * span + n) % n < span);
+      const at = landSectors[0]!.index;
+      const dist = (i: number) => Math.min((i - at + n) % n, (at - i + n) % n);
+      const path = (i: number): number[] => {
+        const dir = (i - at + n) % n <= n / 2 ? 1 : -1;
+        const out: number[] = [];
+        for (let k = at; k !== i; ) out.push((k = (k + dir + n) % n));
+        return out;
+      };
+      for (;;) {
+        const lack = layStarter(startIds, { config }, design, body, st.id, landSectors, total);
+        const room = landSectors.reduce((a, sec) => a + macroSlots(body, sec).filter((q, k) => q.usable && !complexAtSlot(sec, k)).length, 0);
+        if (lack === null && room >= START_FREE_SLOTS) break;
+        const free = body.sectors.filter((sec) => sec.owner === null && livable(sec));
+        const next = free.length <= later.length ? undefined : free.filter((sec) => macroSlots(body, sec).some((q) => q.usable) && !path(sec.index).some(promised)).sort((a, b) => dist(a.index) - dist(b.index) || a.index - b.index)[0];
+        if (!next && lack === null) break;
+        if (!next) {
+          // A tiny habitat (few livable sectors on the whole body) cannot hold the population within the
+          // limits: the rest stands as visible `legacy` complexes, which take nothing new until reduced.
+          layStarter(startIds, { config }, design, body, st.id, landSectors, total, true);
+          break;
+        }
+        // The ground up to the new sector is claimed too, so the grid can reach it.
+        for (const k of path(next.index)) if (body.sectors[k]!.owner === null) body.sectors[k]!.owner = st.id;
+        landSectors = [...landSectors, next];
+        settle();
+      }
     }
     const mobility = speciesEffects(design).mobility;
     const groundSpeed = mobility === 1000 ? GROUND_SPEED : (GROUND_SPEED * mobility) / 1000;
@@ -390,7 +426,7 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
   for (const u of units) u.id = id();
 
   const world: GameState = {
-    schema: 11,
+    schema: 12,
     config: { ...config },
     tick: 0,
     lifeNext: LIFE_PERIOD_TICKS,
@@ -423,7 +459,7 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
       }
       // F4.0-02/03: the start land is analysed, its first sector holds the starter deposits, and
       // the colony gets the start materials (the former global stock plus a little refined stock).
-      const first = body.sectors.find((sec) => sec.owner === st.id && sec.population > 0)!;
+      const first = body.sectors.find((sec) => sec.owner === st.id && (sec.buildings.mine ?? 0) > 0)!;
       guaranteeStarter(first);
       for (const sec of body.sectors) if (sec.owner === st.id) assay(st, body.id, sec.index);
       const col = st.life!.colonies.find((c) => c.bodyId === body.id)!;
@@ -439,98 +475,24 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
       st.sky = startSky(world, body);
     }
   }
-  // F5.1-02: every counted surface building gets its placed site.
-  syncAllSites(world);
+  // KOMPLEKS-1: final ids, seeds and the builders' art of the start complexes.
+  for (const b of world.bodies)
+    for (const sec of b.sectors) {
+      const art = sec.macro ? siteArt(world, sec.owner) : undefined;
+      for (const c of sec.macro ?? [])
+        for (const x of [c, ...c.modules]) {
+          x.id = world.nextId++;
+          x.seed = hash32(b.id, sec.index, x.id);
+          if (art) x.art = { ...art };
+        }
+    }
   // F5.1-04: deposits are linked into veins (species worlds; classic worlds keep per-sector deposits).
   if (world.states.some((x) => x.life)) for (const b of world.bodies) buildVeins(world, b);
   return world;
 }
 
-/** F4.1-01: start food buffer (permille of need) and the start efficiency (800 + welfare 600 / 5). */
-export const START_FOOD_MARGIN = 1150;
-export const START_EFFICIENCY = 920;
-
 /** F4.0-02: start materials of a species colony (raw from the former global stock plus starter refined goods). */
 export const START_STOCK = { silicate: 2000, carbon: 200, iron: 800, copper: 100, steel: 150, wire: 60 } as const;
-
-/**
- * F2.1-06 agricultural start: food production sized to the species' food
- * path (115 % of consumption at the start's yield factor), life-liquid pumps
- * where the species' solvent can be reached, plus storage, administration,
- * a mine and a workshop in the first livable sector. AI states get the same.
- */
-function agriculturalStart(design: SpeciesDesign, body: Body, land: Sector[]): void {
-  const e = speciesEffects(design);
-  const cap = land[0]!;
-  Object.assign(cap.buildings, { storage: 1, admin: 1, mine: 1, workshop: 1 });
-  // F3.0-01 / F4.1-01: food buildings sized to the colony's need with a start
-  // buffer (START_FOOD_MARGIN), at each sector's expected yield: the start
-  // efficiency (welfare 600), a day of weather (work loss by exposure and the
-  // comfort band by the sector's own temperature). Land pastures of meat eaters
-  // stop at their sustainable capacity (pastureCapacity, KI-0036); the rest of
-  // the need goes to closed husbandry/aquaculture (ranch). Counts are split by
-  // largest remainder (every building needs workers).
-  const he = HABITAT_ECO[design.habitat];
-  let liquidUse = 0;
-  const farmEq = (sec: Sector, b: 'farm' | 'ranch') => {
-    let sum = 0;
-    for (let h = 0; h < 6; h++) {
-      const w = weatherAt(body, sec.index, h * 240);
-      const wf = 1000 - Math.floor(((1000 - w.work) * he.exposure) / 1000);
-      const f = b === 'ranch' ? RANCH_FACTOR : Math.max(100, farmFactor(design, body, { ...sec, buildings: { ...sec.buildings, farm: 1 } }, w));
-      sum += Math.floor((f * wf) / 1000);
-    }
-    return Math.max(1, Math.floor((Math.floor(sum / 6) * START_EFFICIENCY) / 1000));
-  };
-  // The colony's food is one pooled stock, so the food buildings go where they
-  // yield most per worker (greedy by expected output), not where people live
-  // (F4.1-02: low-yield highland farms took every worker at 3k/50k).
-  let use = 0;
-  for (const sec of land) {
-    use += (sec.population * e.foodNeed) / 24_000;
-    liquidUse += (sec.population * e.liquidNeed) / 24_000;
-  }
-  const want = (use * START_FOOD_MARGIN) / 1000;
-  const floorNeed = (use * 1050) / 1000;
-  const rows = land.map((sec) => ({
-    sec,
-    farm: farmEq(sec, 'farm'),
-    ranch: canRanch(design) ? farmEq(sec, 'ranch') : 0,
-    pasture: pastureCapacity(design, body, sec),
-    room: Math.floor((sectorCapacity(body, sec) * 7) / 10) - (sec.index === cap.index ? 4 : 0),
-  }));
-  let made = 0;
-  for (let guard = 0; guard < 5000; guard++) {
-    if (made >= floorNeed && made >= want - (FARM_YIELD * 500) / 1000) break;
-    let best: { r: (typeof rows)[number]; b: 'farm' | 'ranch'; out: number } | null = null;
-    for (const r of rows) {
-      const farms = r.sec.buildings.farm ?? 0;
-      const ranches = r.sec.buildings.ranch ?? 0;
-      if (farms + ranches >= Math.max(1, r.room)) continue;
-      // Past the sustainable pasture a meat eater's extra herd adds nothing (omnivore crops keep 70 %).
-      const fo = farms + 1 > r.pasture ? (design.diet === 'carnivore' ? 0 : Math.floor((r.farm * 7) / 10)) : r.farm;
-      const ro = r.ranch ? Math.floor(((ranchUnits(ranches + 1) - ranchUnits(ranches)) * r.ranch) / 1000) : 0;
-      const pick = fo >= ro ? { b: 'farm' as const, out: fo } : { b: 'ranch' as const, out: ro };
-      if (pick.out > 0 && (!best || pick.out > best.out)) best = { r, ...pick };
-    }
-    if (!best) break;
-    best.r.sec.buildings[best.b] = (best.r.sec.buildings[best.b] ?? 0) + 1;
-    made += (FARM_YIELD * best.out) / 1000;
-  }
-  if (!land.some((sec) => (sec.buildings.farm ?? 0) + (sec.buildings.ranch ?? 0) > 0)) cap.buildings.farm = 1;
-  for (const sec of land) liquidUse += (sec.buildings.ranch ?? 0) * RANCH_LIQUID;
-  // F4.1-03: two more days of the solvent in tanks (cisterns hold two), in the first sector.
-  const perTank = Math.floor((TANK_T * PROFILE_PERMILLE[tankProfile(design.solvent as Fluid, body.climate?.tempK ?? 0)]) / 1000);
-  cap.buildings.tank = Math.max(1, Math.ceil((liquidUse * 48) / perTank));
-  const best = Math.max(...land.map((sec) => pumpYield(design, body, sec)));
-  const pumps = Math.max(1, Math.ceil((liquidUse * 1.2) / (best || PUMP_YIELD)));
-  const sites = land.filter((sec) => best > 0 && pumpYield(design, body, sec) === best);
-  const at = sites.length ? sites : [cap];
-  for (let k = 0; k < pumps; k++) {
-    const sec = at[k % at.length]!;
-    sec.buildings.pump = (sec.buildings.pump ?? 0) + 1;
-  }
-}
 
 /**
  * Start population of every state (F3.0-01). 'state' scope: each state gets

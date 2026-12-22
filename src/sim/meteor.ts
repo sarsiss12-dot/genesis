@@ -4,7 +4,7 @@
  * APPROXIMATIONS (DEC-0007): meteors fly in straight lines (no gravity); within
  * one tick a body's motion is treated as linear; craters scale with cbrt(E).
  */
-import { siteArt, syncSites } from './sites';
+import { project, removeUnits, unitsIn } from './macro';
 import { attachSediment } from './veins';
 import { designOf, populationLoss } from './speciesRules';
 import { addRes } from './commands';
@@ -205,16 +205,22 @@ export function applyImpact(state: GameState, input: ImpactInput): ImpactRecord 
         const pl = populationLoss(sec.population, f.severity, designOf(state, sec.owner));
         sec.population -= pl;
         rec.populationLost += pl;
-        for (const [type, count] of Object.entries(sec.buildings) as [BuildingType, number][]) {
+        // KOMPLEKS-1: losses hit the modules (switched-off ones too); the counts follow them.
+        const types = sec.macro ? BUILDING_TYPES.filter((t) => t === 'pylon' ? sec.buildings.pylon : unitsIn(sec, t)) : (Object.keys(sec.buildings) as BuildingType[]);
+        for (const type of types) {
+          const inMods = sec.macro !== undefined && type !== 'pylon';
+          const count = inMods ? unitsIn(sec, type) : sec.buildings[type]!;
           const lost = Math.floor((count * f.severity) / 1000);
           if (lost > 0) {
-            sec.buildings[type] = count - lost;
-            if (sec.buildings[type] === 0) delete sec.buildings[type];
+            if (inMods) removeUnits(sec, type, lost);
+            else {
+              sec.buildings[type] = count - lost;
+              if (sec.buildings[type] === 0) delete sec.buildings[type];
+            }
             lostB[type] = (lostB[type] ?? 0) + lost;
           }
         }
-        // F5.1-02: placed buildings follow the counts.
-        if (sec.sites) syncSites(state, body, sec, siteArt(state, sec.owner));
+        if (sec.macro) project(sec);
         sec.damage = Math.min(1000, sec.damage + f.severity);
         // F4.0-06: work in progress in the sector loses progress (species worlds only; classic has no orders).
         damageOrders(state, body, f.index, f.severity);

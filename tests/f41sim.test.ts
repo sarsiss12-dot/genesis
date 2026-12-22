@@ -29,7 +29,7 @@ const me = (s: GameState) => s.states[0]!;
 const myCol = (s: GameState) => me(s).life!.colonies[0]!;
 const homeOf = (s: GameState) => s.bodies.find((b) => b.id === myCol(s).bodyId)!;
 const owned = (s: GameState) => homeOf(s).sectors.filter((x) => x.owner === me(s).id);
-const count = (s: GameState, b: 'farm' | 'ranch') => owned(s).reduce((a, x) => a + (x.buildings[b] ?? 0), 0);
+const count = (s: GameState, b: 'farm' | 'ranch' | 'tank') => owned(s).reduce((a, x) => a + (x.buildings[b] ?? 0), 0);
 const env = (s: GameState, cmd: Envelope['cmd']): Envelope => ({ issuer: me(s).id, cmd });
 
 describe('food functions and closed husbandry (F4.1-01)', () => {
@@ -85,7 +85,8 @@ describe('food functions and closed husbandry (F4.1-01)', () => {
     // Pastures stop at their sustainable size and the rest is closed husbandry.
     const home = homeOf(s.state);
     for (const x of owned(s.state)) if (!isLiquidSector(home, x)) expect(x.buildings.farm ?? 0).toBeLessThanOrEqual(pastureCapacity(COAST, home, { ...x, buildings: { ...x.buildings, farm: 0 } }));
-    expect(count(s.state, 'ranch')).toBeGreaterThan(0);
+    // KOMPLEKS-1: the start claims land instead of overfilling it, so pastures alone may do.
+    expect(count(s.state, 'farm') + count(s.state, 'ranch')).toBeGreaterThan(0);
     const ev = run(s, 30 * DAY_TICKS);
     expect(ev.filter((e) => e.type === 'shortage' && e.stateId === id)).toHaveLength(0);
     expect(popOf(s.state, id)).toBeGreaterThanOrEqual(500000);
@@ -98,8 +99,8 @@ describe('food functions and closed husbandry (F4.1-01)', () => {
       const s = game(d, pop, 'f40-s');
       const f = colonyFlows(s.state, me(s.state), myCol(s.state));
       expect(f.foodProd, `${pop} prod`).toBeGreaterThanOrEqual(f.foodUse);
-      // At most ~1.6x the use (3k: one farm feeds ~1400 people, so whole buildings overshoot).
-      expect(f.foodProd * 1000, `${pop} overshoot`).toBeLessThan(f.foodUse * (pop <= 3000 ? 1700 : 1400));
+      // At most ~1.5x the use (KOMPLEKS-1: whole modules). 3k: one farm feeds ~1400 people and KOMPLEKS-1 builds them two to a module (up to ~2x).
+      expect(f.foodProd * 1000, `${pop} overshoot`).toBeLessThan(f.foodUse * (pop <= 3000 ? 2100 : 1500));
     }
   });
 });
@@ -214,7 +215,7 @@ describe('liquid/gas stocks and tanks (F4.1-03)', () => {
     const tankSec = owned(s.state).find((x) => (x.buildings.tank ?? 0) > 0)!;
     expect(tankSec).toBeDefined();
     const per = Math.floor((TANK_T * PROFILE_PERMILLE[tankProfile('ammonia', home.climate!.tempK)]) / 1000);
-    expect(f0.liquidCap).toBe(f0.liquidUse * 24 * CAP_DAYS_BASE + (tankSec.buildings.tank ?? 0) * per);
+    expect(f0.liquidCap).toBe(f0.liquidUse * 24 * CAP_DAYS_BASE + count(s.state, 'tank') * per);
     // A storage building adds food days and solid tonnes, no liquid.
     tankSec.buildings.storage = (tankSec.buildings.storage ?? 0) + 3;
     const f1 = colonyFlows(s.state, st, col);
@@ -256,7 +257,7 @@ describe('liquid/gas stocks and tanks (F4.1-03)', () => {
     const exp = JSON.parse(readFileSync('tests/fixtures/save-v7-f40-species.expected.json', 'utf8')) as { savedTick: number; colonies: { bodyId: number; liquid: number; liquidCap: number }[] };
     const { state, migratedFrom } = loadSave(text);
     expect(migratedFrom).toBe(7);
-    expect(state.schema).toBe(11);
+    expect(state.schema).toBe(12);
     expect(state.tick).toBe(exp.savedTick);
     const st = state.states[0]!;
     for (const c of exp.colonies) {

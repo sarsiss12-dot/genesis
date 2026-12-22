@@ -1,11 +1,49 @@
 /** Structural validation of a loaded GameState (untrusted save data). */
-import { sitesInSync } from '../sim/sites';
+import { capacityOf, FAMILY, footOf, inSync, MACRO_SLOTS, TOGGLE_TYPES, unitsOf } from '../sim/macro';
 import { FOCI, RESEARCH_PARALLEL, RESEARCH_QUEUE_MAX, TECH } from '../sim/research';
-import { SCIENCE_POOLS, RESOURCES, BUILDING_TYPES, LAYERS, JOBS, HARVEST_MODES, LABOR_MODES, MATERIALS, POWER_USES, ZONE_KINDS, ZONE_AUTO, ARCH_STYLES, VEHICLE_CLASSES, VEHICLE_SLOTS, VEHICLE_STYLES, type GameState } from '../sim/types';
+import { SCIENCE_POOLS, RESOURCES, BUILDING_TYPES, COMPLEX_FAMILIES, LAYERS, JOBS, HARVEST_MODES, LABOR_MODES, MATERIALS, POWER_USES, ZONE_KINDS, ZONE_AUTO, ARCH_STYLES, VEHICLE_CLASSES, VEHICLE_SLOTS, VEHICLE_STYLES, type GameState, type MacroComplex } from '../sim/types';
 import { validateConfig } from '../sim/worldgen';
 import { PART } from '../sim/vehicles';
 import { MAX_UNDERGROUND_SLOTS, UNDERGROUND_BUILDINGS } from '../sim/constants';
 import { BIOCHEMS, SOLVENTS, validateSpecies } from '../sim/species';
+
+/** Structure of a sector's complexes. */
+function macroErrors(v: unknown, nextId: number): string[] {
+  const e: string[] = [];
+  const int = (x: unknown, min = 0, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(x) && (x as number) >= min && (x as number) <= max;
+  const art = (a: unknown) => a === undefined || (typeof a === 'object' && a !== null && (ARCH_STYLES as readonly unknown[]).includes((a as { style?: unknown }).style) && (BIOCHEMS as readonly unknown[]).includes((a as { base?: unknown }).base));
+  if (!Array.isArray(v) || !v.length || v.length > MACRO_SLOTS) return ['macro must be a list of 1-3 complexes'];
+  const ids = new Set<number>();
+  const taken = new Set<number>();
+  for (const c of v as MacroComplex[]) {
+    const w = `complex ${String(c?.id)}`;
+    if (typeof c !== 'object' || c === null || !int(c.id, 1, nextId - 1) || ids.has(c.id) || !COMPLEX_FAMILIES.includes(c.family) || !int(c.slot, 0, MACRO_SLOTS - 1) || !int(c.width, 0, MACRO_SLOTS) || !int(c.seed, 0, 0xffffffff) || !art(c.art) || !Array.isArray(c.modules) || (c.legacy !== undefined && c.legacy !== true)) {
+      e.push(`bad ${w}`);
+      continue;
+    }
+    ids.add(c.id);
+    if (c.want !== undefined && !(Array.isArray(c.want) && c.want.length === 2 && int(c.want[0], 0, MACRO_SLOTS - 1) && int(c.want[1], 1, MACRO_SLOTS))) {
+      e.push(`${w}: bad reserved footprint`);
+      continue;
+    }
+    if (c.width === 0 && !c.want) e.push(`${w}: no footprint`);
+    if (c.width === 0 && c.modules.length) e.push(`${w}: modules without a hull`);
+    const [s, n] = footOf(c);
+    if (c.want && c.width > 0 && !(s <= c.slot && s + n >= c.slot + c.width)) e.push(`${w}: reserved footprint leaves the standing one`);
+    if (s + n > MACRO_SLOTS) e.push(`${w}: footprint outside the sector`);
+    for (let k = s; k < s + n; k++) {
+      if (taken.has(k)) e.push(`${w}: overlaps another complex`);
+      taken.add(k);
+    }
+    for (const m of c.modules) {
+      if (typeof m !== 'object' || m === null || !int(m.id, 1, nextId - 1) || ids.has(m.id) || !BUILDING_TYPES.includes(m.type) || m.type === 'pylon' || (m.tier !== 's' && m.tier !== 'l') || !int(m.units, 1, unitsOf(m.type, m.tier)) || !int(m.seed, 0, 0xffffffff) || !art(m.art) || (m.off !== undefined && !(m.off === true && TOGGLE_TYPES.includes(m.type)))) e.push(`${w}: bad module ${String(m?.id)}`);
+      else ids.add(m.id);
+    }
+    const over = c.modules.length > capacityOf({ width: Math.max(c.width, c.want?.[1] ?? 0) }) || c.modules.some((m) => !FAMILY[c.family].members.includes(m.type));
+    if (over !== (c.legacy === true)) e.push(`${w}: ${over ? 'above its limits without the legacy mark' : 'legacy mark without cause'}`);
+  }
+  return e;
+}
 
 export function validateState(s: unknown): string[] {
   const e: string[] = [];
@@ -14,7 +52,7 @@ export function validateState(s: unknown): string[] {
   const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   if (!isObj(s)) return ['state is not an object'];
   const st = s as unknown as GameState;
-  if (st.schema !== 11) e.push(`unsupported state schema ${String(st.schema)}`);
+  if (st.schema !== 12) e.push(`unsupported state schema ${String(st.schema)}`);
   if (!isObj(st.config)) e.push('config missing');
   else e.push(...validateConfig(st.config).map((x) => `config: ${x}`));
   if (!isInt(st.tick)) e.push('tick must be a non-negative integer');
@@ -113,24 +151,12 @@ export function validateState(s: unknown): string[] {
       if (!isInt(sec.soil) || sec.soil > 1000) e.push(`${w}: soil must be 0..1000`);
       if (!isInt(sec.undergroundDepthM)) e.push(`${w}: undergroundDepthM must be a non-negative integer`);
       if (!isInt(sec.excavatedSlots) || sec.excavatedSlots > MAX_UNDERGROUND_SLOTS) e.push(`${w}: excavatedSlots out of range`);
-      // F5.1-02: placed sites mirror the counts; unique ids and slots; complexes referenced.
-      if (sec.sites !== undefined) {
-        const ids = new Set<number>();
-        const slots = new Set<number>();
-        const cx = isObj(sec.complexes) ? sec.complexes : {};
-        if (!Array.isArray(sec.sites) || !sec.sites.length) e.push(`${w}: sites must be a non-empty array`);
-        else {
-          for (const x of sec.sites) {
-            if (!isObj(x) || !isInt(x.id) || x.id >= st.nextId || ids.has(x.id) || !BUILDING_TYPES.includes(x.type as never) || x.type === 'pylon' || !isInt(x.slot) || slots.has(x.slot) || !(isInt(x.seed) && (x.seed as number) <= 0xffffffff) || (x.complex !== undefined && !(String(x.complex) in cx)) || (x.art !== undefined && !(isObj(x.art) && (ARCH_STYLES as readonly unknown[]).includes(x.art.style) && (BIOCHEMS as readonly unknown[]).includes(x.art.base)))) e.push(`${w}: bad site ${String(isObj(x) ? x.id : x)}`);
-            else {
-              ids.add(x.id);
-              slots.add(x.slot);
-            }
-          }
-          if (!sitesInSync(sec)) e.push(`${w}: sites do not match the building counts`);
-        }
+      // KOMPLEKS-1: complexes hold the counts; unique ids, footprints inside the sector and apart, limits kept.
+      if ('sites' in sec || 'complexes' in sec) e.push(`${w}: placed sites belong to saves before version 12`);
+      if (sec.macro !== undefined) e.push(...macroErrors(sec.macro, st.nextId).map((x) => `${w}: ${x}`));
+      if (sec.macro !== undefined || st.states?.some?.((x) => x.life)) {
+        if (b.surfaceKind === 'rocky' && !e.length && !inSync(sec)) e.push(`${w}: modules do not match the building counts`);
       }
-      if (sec.complexes !== undefined && (!isObj(sec.complexes) || !Object.values(sec.complexes).every((k) => ['agri', 'industry', 'energy', 'science', 'civic'].includes(k as string)))) e.push(`${w}: bad complexes`);
       if (!isObj(sec.undergroundBuildings)) e.push(`${w}: undergroundBuildings missing`);
       else {
         let used = 0;
@@ -245,25 +271,33 @@ function validateEconomy(c: Record<string, unknown>, w: string, b: { sectors: un
         continue;
       }
       ids.add(o.id as number);
-      if (!['build', 'excavate', 'demolish'].includes(o.kind as string)) e.push(`${ow}: bad kind`);
+      if (!['build', 'excavate', 'demolish', 'hull'].includes(o.kind as string)) e.push(`${ow}: bad kind`);
       if (!sectorOk(o.sector)) e.push(`${ow}: bad sector`);
       if (o.layer !== 'surface' && o.layer !== 'underground') e.push(`${ow}: bad layer`);
       if (o.building !== null && !BUILDING_TYPES.includes(o.building as never)) e.push(`${ow}: bad building`);
-      if ((o.kind === 'excavate') !== (o.building === null)) e.push(`${ow}: building must be set except for excavation`);
+      const whole = o.kind === 'excavate' || o.kind === 'hull' || (o.kind === 'demolish' && o.complex !== undefined && o.module === undefined);
+      if (whole !== (o.building === null)) e.push(`${ow}: building must be set except for excavation, hulls and whole complexes`);
+      // KOMPLEKS-1: orders of a complex name an existing one; surface buildings but pylons always do.
+      const cx = o.complex === undefined ? undefined : ((b?.sectors[o.sector as number] as { macro?: MacroComplex[] } | undefined)?.macro ?? []).find((x) => x.id === o.complex);
+      if (o.complex !== undefined && (!cx || o.layer !== 'surface')) e.push(`${ow}: unknown complex`);
+      if (o.complex === undefined && (o.kind === 'hull' || (o.layer === 'surface' && o.building !== null && o.building !== 'pylon'))) e.push(`${ow}: surface work needs a complex`);
+      if (cx && o.kind === 'hull' && !cx.want) e.push(`${ow}: hull without a reserved footprint`);
+      if (o.module !== undefined && (!isIntV(o.module, 1) || !cx)) e.push(`${ow}: bad module`);
+      if (cx && o.building !== null && !isIntV(o.units, 1)) e.push(`${ow}: units must be positive`);
+      if (o.tier !== undefined && o.tier !== 's' && o.tier !== 'l') e.push(`${ow}: bad tier`);
+      if (o.after !== undefined && !(c.orders as Record<string, unknown>[]).some((x) => x.id === o.after && x.kind === 'hull' && x.complex === o.complex)) e.push(`${ow}: waits for a missing hull`);
+      if ('slot' in o || 'foot' in o || 'site' in o) e.push(`${ow}: slot fields belong to saves before version 12`);
       if (!isIntV(o.work, 1) || !isIntV(o.done) || (o.done as number) > (o.work as number)) e.push(`${ow}: bad progress`);
       matOk(o.cost, `${ow} cost`, e);
       matOk(o.held, `${ow} held`, e);
       if (isObjV(o.cost) && isObjV(o.held)) for (const [k, v] of Object.entries(o.held)) if ((v as number) > ((o.cost[k] as number) ?? 0)) e.push(`${ow}: holds more ${k} than it costs`);
       if (typeof o.paused !== 'boolean') e.push(`${ow}: paused must be boolean`);
       if (o.arrive !== undefined && !isIntV(o.arrive)) e.push(`${ow}: arrive must be a non-negative integer`);
-      if (o.slot !== undefined && !isIntV(o.slot)) e.push(`${ow}: slot must be a non-negative integer`);
       if (o.group !== undefined && !isIntV(o.group)) e.push(`${ow}: group must be a non-negative integer`);
       if (o.gridFor !== undefined && !isIntV(o.gridFor)) e.push(`${ow}: gridFor must be a non-negative integer`);
-      if (o.site !== undefined && (!isIntV(o.site) || o.kind !== 'demolish')) e.push(`${ow}: site only on a demolition`);
-      if (o.foot !== undefined && !(Array.isArray(o.foot) && o.foot.length === 2 && isIntV(o.foot[0]) && isIntV(o.foot[1]) && (o.foot[1] as number) >= 2)) e.push(`${ow}: foot must be [slot, width ≥ 2]`);
       if (o.depot !== undefined && !(isIntV(o.depot) && (o.depot as number) < n)) e.push(`${ow}: bad depot sector`);
       if (o.crew !== undefined && !isIntV(o.crew, 1)) e.push(`${ow}: crew must be a positive integer`);
-      if (o.wait !== undefined && o.wait !== 'cap' && o.wait !== 'depot') e.push(`${ow}: bad wait reason`);
+      if (o.wait !== undefined && o.wait !== 'cap' && o.wait !== 'depot' && o.wait !== 'hull') e.push(`${ow}: bad wait reason`);
       if (o.zone !== null && !isIntV(o.zone, 1)) e.push(`${ow}: bad zone`);
     }
   if (!Array.isArray(c.zones)) e.push(`${w}: zones must be an array`);

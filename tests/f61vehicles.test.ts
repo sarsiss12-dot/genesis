@@ -2,7 +2,7 @@
 // medium limits of sub/sea/land, mechanical vs organic templates of the same role.
 import { describe, expect, it } from 'vitest';
 import { Session } from '../src/sim/session';
-import { syncAllSites } from '../src/sim/sites';
+import { reconcileAll } from '../src/sim/economy';
 import { isOcean, sectorCenter, sectorOf } from '../src/sim/coords';
 import { classPass, designIssues, EMERGENCY_DAMAGE, moveVehicle, route, spawnVehicle, template, VEHICLE_TECH } from '../src/sim/vehicles';
 import type { Blueprint, VehicleClass, VehicleStyle } from '../src/sim/types';
@@ -15,7 +15,7 @@ function world(style: VehicleStyle = 'mechanical') {
   st.research!.done = [...new Set([...st.research!.done, VEHICLE_TECH, 'B_PROPELLANT', 'A_BIOMASS', 'B_GEOLOGY', 'A_AQUA_LIFE', 'B_SUBSEA_BUILD'])].sort();
   const col = st.life!.colonies[0]!;
   const body = s.state.bodies.find((b) => b.id === col.bodyId)!;
-  syncAllSites(s.state);
+  reconcileAll(s.state);
   return { s, st, body, col };
 }
 const bpOf = (cls: VehicleClass, style: VehicleStyle, id = 900): Blueprint => ({ id, rev: 1, name: cls, cls, role: 'scout', style, parts: template(cls, 'scout', style), seed: 1 }) as Blueprint;

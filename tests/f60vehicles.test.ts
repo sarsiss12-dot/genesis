@@ -5,7 +5,7 @@ import { validateCommand, type Command } from '../src/sim/commands';
 import { validateState } from '../src/persist/validate';
 import { createSave, loadSave } from '../src/persist/save';
 import { projectState } from '../src/net/view';
-import { syncAllSites } from '../src/sim/sites';
+import { reconcileAll } from '../src/sim/economy';
 import { sectorCenter, sectorOf } from '../src/sim/coords';
 import { aiCommands } from '../src/sim/ai';
 import { bodyBlock, classPass, designIssues, docks, facilities, latest, PARTS, route, spawnVehicle, template, vehicleStats, VEHICLE_TECH } from '../src/sim/vehicles';
@@ -43,7 +43,7 @@ function setup(seed = 'f60', style: VehicleStyle = 'mechanical', techs = TECHS):
   const own = body.sectors.filter((x) => x.owner === st.id && pass(x.index));
   const ws = own[0]!.index;
   body.sectors[ws]!.buildings[style === 'mechanical' ? 'workshop' : 'biolab'] = 1;
-  syncAllSites(s.state);
+  reconcileAll(s.state);
   Object.assign(col.stock, { steel: 400, components: 200, wire: 200, silicate: 400, carbon: 400, biomass: 300, fuel: 50 });
   return { s, st, body, col, ws };
 }
@@ -244,7 +244,7 @@ describe('F6.0-05 fuel, range and docks', () => {
     const outpost = x.body.sectors[0]!;
     outpost.owner = x.st.id;
     outpost.buildings = { ...outpost.buildings, storage: 1 };
-    syncAllSites(x.s.state);
+    reconcileAll(x.s.state);
     const fuel0 = u.vehicle!.fuel;
     u.vehicle!.task = { kind: 'move', sector: 1 };
     run(x.s, 240);

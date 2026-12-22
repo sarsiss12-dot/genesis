@@ -27,7 +27,9 @@
  * assumptions pending playtests.
  */
 import { debitVein, veinCap, veinOf, veinReserve, type VeinAccess } from './veins';
-import { addSite, siteArt, syncAllSites, complexAt, COMPLEX_KINDS, COMPLEX_TEMPLATES, COMPLEX_WORK_PERMILLE, freeFootprint, freeSlot, hasSite, mergeFootprint, removeSite, slotBlock, slotCount, templateMedium, type ComplexTemplate } from './sites';
+import { siteArt } from './sites';
+import { findComplex, freeModules, inSync, newModule, project, PYLON_QUOTA, reconcile, sectorModules, tidy, unitsOf } from './macro';
+import { hullOf, moduleScrap, planAuto, type ComplexPlan, applyPlan as applyComplexPlan } from './complexes';
 import { hash32, isLiquidSector } from './biosphere';
 import { isOcean } from './coords';
 import { weatherAt } from './ecology';
@@ -59,6 +61,7 @@ import {
   type Id,
   type Material,
   type MaterialMap,
+  type ModuleTier,
   type PoliticalState,
   type PowerUse,
   type SciencePoints,
@@ -199,7 +202,7 @@ export function has(stock: MaterialMap, cost: MaterialMap, times = 1): boolean {
   for (const [m, v] of Object.entries(cost) as [Material, number][]) if ((stock[m] ?? 0) < v * times) return false;
   return true;
 }
-function missing(stock: MaterialMap, cost: MaterialMap): string {
+export function missing(stock: MaterialMap, cost: MaterialMap): string {
   return (Object.entries(cost) as [Material, number][])
     .filter(([m, v]) => (stock[m] ?? 0) < v)
     .map(([m, v]) => `${MATERIAL_LABEL[m]} ${stock[m] ?? 0}/${v}`)
@@ -437,6 +440,11 @@ export interface StarterCover {
   plannedKw: number;
   meanKw: number;
 }
+/** Default start plant: one more geothermal in the counts (the world generator places a module instead). */
+const countPlant = (sec: Sector): boolean => {
+  sec.buildings.geothermal = (sec.buildings.geothermal ?? 0) + 1;
+  return true;
+};
 /**
  * F6.3-01: connect every livable sector of a new colony's first settlement area to the
  * grid at t=0 (worldgen only; loading a save never grants anything). Pylons go only on the
@@ -446,7 +454,7 @@ export interface StarterCover {
  * are not linked: they still need a port (a pylon in their sector, KI-0040 contract).
  * Then the start plants are sized for the first planned load with 20 % spare.
  */
-export function starterGridCover(state: Pick<GameState, 'config'>, body: Body, ownerId: Id, livable: readonly Sector[], pop: number): StarterCover {
+export function starterGridCover(state: Pick<GameState, 'config'>, body: Body, ownerId: Id, livable: readonly Sector[], pop: number, plant: (sec: Sector) => boolean = countPlant): StarterCover {
   const n = body.sectors.length;
   const owned = body.sectors.filter((q) => q.owner === ownerId);
   const out: StarterCover = { pylons: [], local: [], extraPlants: 0, plannedKw: 0, meanKw: 0 };
@@ -457,7 +465,7 @@ export function starterGridCover(state: Pick<GameState, 'config'>, body: Body, o
     const ns = nodes();
     const path = gridPath(body, ownerId, ns, t.index);
     if (path === null) {
-      t.buildings.geothermal = (t.buildings.geothermal ?? 0) + 1;
+      plant(t);
       t.buildings.pylon = (t.buildings.pylon ?? 0) + 1;
       out.local.push(t.index);
       continue;
@@ -474,7 +482,7 @@ export function starterGridCover(state: Pick<GameState, 'config'>, body: Body, o
   out.meanKw = starterMeanKw(state, body, owned);
   // A small colony gets no extra plant: its few service workers would be taken from mining (F6.1-02).
   while (pop >= STARTER_PLANT_MIN_POP && out.meanKw < need && out.extraPlants < STARTER_EXTRA_PLANTS) {
-    main.buildings.geothermal = (main.buildings.geothermal ?? 0) + 1;
+    if (!plant(main)) break;
     out.extraPlants++;
     out.meanKw = starterMeanKw(state, body, owned);
   }
@@ -1165,9 +1173,11 @@ export interface Preview {
   effect: string;
   /** F5.0-08: serving depot sector, surface distance (sectors) and the crew's travel hours. */
   depot?: { sector: number; dist: number; range: number; travelH: number; km: number };
-  /** F5.1-02: ground slot of the new building and the complex it founds or extends. */
+  /** F5.1-02: macro slot of the new module and the complex it founds, enlarges or joins. */
   slot?: number;
   complex?: string;
+  /** KOMPLEKS-1: the complex plan behind a surface building (hull, modules, footprint). */
+  plan?: ComplexPlan;
   /** F6.3-01: grid access of the sector for a power consumer, and the automatic link plan. */
   grid?: GridAccess;
   gridPlan?: GridPlan;
@@ -1321,7 +1331,7 @@ export function depotService(body: Body, owner: Id, sector: number, pass: (i: nu
   const km = Math.round(best.dist * arcKm);
   return { ...best, km, range: depotRange(n), travelTicks: best.dist === 0 ? 0 : Math.max(1, Math.ceil(km / CREW_KMH)) * DEPOT_TRAVEL_TICKS };
 }
-function depotCheck(state: GameState, body: Body, owner: Id, sector: number, building: BuildingType | null, out: Preview): string | null {
+export function depotCheck(state: GameState, body: Body, owner: Id, sector: number, building: BuildingType | null, out: Preview): string | null {
   const pass = crewPass(state, owner, body);
   const dep = depotService(body, owner, sector, pass);
   if (!dep) return depotSectors(body, owner).length ? 'hiçbir depodan bu sektöre yürünebilir yol yok (tür yaşam alanı dışı bölgeler; araştırma: Kara/Sucul yaşam desteği)' : null;
@@ -1332,7 +1342,7 @@ function depotCheck(state: GameState, body: Body, owner: Id, sector: number, bui
   return dep.dist > reach ? `depo hizmet menzili dışında: en yakın depo s${dep.sector}, ${dep.dist} sektör (menzil ${reach}). Önce aradaki bir sektöre depo kurun.` : null;
 }
 
-function effectText(state: GameState, st: PoliticalState, body: Body, sec: Sector, b: BuildingType): string {
+export function effectText(state: GameState, st: PoliticalState, body: Body, sec: Sector, b: BuildingType): string {
   const d = designOf(state, st.id);
   switch (b) {
     case 'farm':
@@ -1358,7 +1368,7 @@ function effectText(state: GameState, st: PoliticalState, body: Body, sec: Secto
     case 'refinery':
       return `saatte ${FACILITY_RATE.refinery} parti çelik/tel/alaşım (${POWER_KW.refinery} kW)`;
     case 'workshop':
-      return `saatte ${FACILITY_RATE.workshop} parti bileşen (${POWER_KW.workshop} kW)`;
+      return `saatte ${FACILITY_RATE.workshop} parti bileşen (${POWER_KW.workshop} kW)${(sec.buildings.storage ?? 0) + (sec.undergroundBuildings.storage ?? 0) > 0 ? '' : ' · araç boş tankla çıkar: yakıt için bu sektöre depo da kurun'}`;
     case 'solar':
       return `güneş ≈ ${Math.floor((SOLAR_KW * Math.min(1500, body.climate?.fluxPermille ?? 0)) / 1000)} kW tepe (gece 0, bulut azaltır)`;
     case 'geothermal':
@@ -1387,22 +1397,42 @@ function effectText(state: GameState, st: PoliticalState, body: Body, sec: Secto
  * shared with the other active orders, or, with no crew yet (labour is
  * re-assigned at the next hour), ORDER_CREW taken from idle workers.
  */
-function estimate(col: Colony | undefined, f: ColonyFlows | null, work: number): { crew: number; hours: number | null } {
+export function estimate(col: Colony | undefined, f: ColonyFlows | null, work: number): { crew: number; hours: number | null } {
   if (!col || !f) return { crew: 0, hours: null };
   const crew = f.buildCrew > 0 ? Math.floor(f.buildCrew / Math.min(f.orderCap, activeOrders(col, f.orderCap) + 1)) : Math.min(ORDER_CREW, f.idle);
   const per = Math.floor((Math.min(crew, ORDER_CREW) * f.efficiency) / 1000);
   return { crew, hours: per > 0 ? Math.ceil(work / per) : null };
 }
 
-export function buildPreview(state: GameState, stId: Id, bodyId: Id, sector: number, building: BuildingType, layer: 'surface' | 'underground' = 'surface', slot: number | null = null): Preview {
+/** KOMPLEKS-1: options of a build preview: module size, and this hour's flows when the caller has them. */
+export interface BuildOpts {
+  tier?: ModuleTier;
+  f?: ColonyFlows;
+}
+/**
+ * On the surface of a species world a build order is one module of a complex: the preview is the
+ * shared complex plan (free place in a compatible complex, else enlarging one, else a new complex;
+ * `slot` is the macro slot to use, 0-2). Pylons are external infrastructure with a quota per sector,
+ * underground buildings take an excavated slot.
+ */
+export function buildPreview(state: GameState, stId: Id, bodyId: Id, sector: number, building: BuildingType, layer: 'surface' | 'underground' = 'surface', slot: number | null = null, opts: BuildOpts = {}): Preview {
   const st = state.states.find((s) => s.id === stId)!;
   const body = findBody(state, bodyId)!;
   const sec = body.sectors[sector]!;
   const d = designOf(state, stId);
+  const col = st.life?.colonies.find((c) => c.bodyId === bodyId);
+  if (layer === 'surface' && building !== 'pylon') {
+    const p = planAuto(state, stId, bodyId, sector, building, opts.tier ?? 's', slot, opts.f ? { f: opts.f } : {});
+    const room = sectorModules(body, sec, col);
+    return {
+      ok: p.ok, reason: p.reason, cost: p.cost, work: p.work, hours: p.hours, crew: p.crew, powerKw: p.powerKw, slots: [room.used, room.cap], effect: p.modules[0]?.effect ?? effectText(state, st, body, sec, building), plan: p,
+      ...(p.foot ? { slot: p.foot[0], complex: `${p.label} (${p.op === 'module' ? `modül ${p.places[0]}/${p.places[1]}` : p.op === 'grow' ? 'büyütme' : 'yeni'})` } : {}),
+      ...(p.depot ? { depot: p.depot } : {}), ...(p.grid ? { grid: p.grid } : {}), ...(p.gridPlan ? { gridPlan: p.gridPlan } : {}),
+    };
+  }
   const cost = buildCostV2(d, building);
   const work = BUILD_WORK[building];
-  const col = st.life?.colonies.find((c) => c.bodyId === bodyId);
-  const f = col ? colonyFlows(state, st, col) : null;
+  const f = col ? (opts.f ?? colonyFlows(state, st, col)) : null;
   const { crew, hours } = estimate(col, f, work);
   const out: Preview = { ok: false, reason: null, cost, work, hours, crew, powerKw: building in POWER_KW ? POWER_KW[building as PowerUse] : 0, slots: [0, 0], effect: effectText(state, st, body, sec, building) };
   const fail = (r: string) => ((out.reason = r), out);
@@ -1416,123 +1446,15 @@ export function buildPreview(state: GameState, stId: Id, bodyId: Id, sector: num
     if (used >= sec.excavatedSlots) return fail(`boş kazı yuvası yok (${used}/${sec.excavatedSlots}); önce kazı emri verin`);
   } else {
     if (!canBuildIn(d, body, sec) && !(body.surfaceKind === 'rocky' && canCrossBuild(st, isOcean(body, sec) ? 'liquid' : 'land'))) return fail(`sektör ${sector}: türünüzün yaşam alanı dışında (${isOcean(body, sec) ? 'sıvı; araştırma: Sucul yaşam desteği' : 'kara; araştırma: Kara yaşam desteği'})`);
-    const used = usedSlots(sec.buildings) + pendingIn(col, sector, 'surface');
-    const cap = sectorCapacity(body, sec);
-    out.slots = [used, cap];
-    if (building !== 'pylon' && used >= cap) return fail(`sektör dolu (${used}/${cap} yer; gövde boyutu ve eğim sınırı)`);
-    if (building === 'solar' && !(body.climate && body.climate.fluxPermille > 0)) return fail('yıldız ışığı yok: güneş toplayıcı çalışmaz');
-    // F5.1-02: the building's own ground slot (ghost position), free and not too steep; complexes.
-    if (hasSite(building)) {
-      const pend = col.orders.filter((o) => o.kind === 'build' && o.sector === sector && o.layer === 'surface' && o.slot !== undefined).map((o) => o.slot!);
-      if (slot !== null) {
-        const why = slotBlock(body, sec, slot, pend);
-        if (why) return fail(why);
-        out.slot = slot;
-      } else {
-        const fs = freeSlot(body, sec, pend);
-        if (fs === null) return fail('sektörde düz boş yer yok (eğim sınırı)');
-        out.slot = fs;
-      }
-      const cx = complexAt(sec, out.slot, building);
-      if (cx.kind) {
-        out.complex = `${COMPLEX_KINDS[cx.kind].label} (${cx.join !== null ? 'genişletme: iş −%15' : 'yeni'})`;
-        if (cx.join !== null) {
-          out.work = Math.floor((work * COMPLEX_WORK_PERMILLE) / 1000);
-          out.hours = estimate(col, f, out.work).hours;
-        }
-      }
-    }
+    const have = (sec.buildings.pylon ?? 0) + col.orders.filter((o) => o.kind === 'build' && o.building === 'pylon' && o.sector === sector && o.layer === 'surface').length;
+    out.slots = [have, PYLON_QUOTA];
+    if (have >= PYLON_QUOTA) return fail(`dış altyapı kotası dolu: sektörde ${have}/${PYLON_QUOTA} direk`);
   }
-  if (building === 'launchpad') return fail('fırlatma rampası gerçek altyapı değil (F7); tür kipinde kurulamaz');
   const far = depotCheck(state, body, stId, sector, building, out);
   if (far) return fail(far);
   const lock = buildingLock(st, building);
   if (lock) return fail(lock);
-  if (building === 'ranch' && !canRanch(d)) return fail('kapalı yetiştirme yalnız etçil/hepçil türler için (otçul ve ototroflar tarla/bahçe kullanır)');
-  if (layer === 'surface' && isPowerConsumer(building)) {
-    const g = gridPlanFor(state, st, col, body, sector);
-    out.grid = g.access;
-    if (g.reason) return fail(g.reason);
-    if (g.plan) {
-      out.gridPlan = g.plan;
-      const all = { ...cost };
-      for (const [m, v] of Object.entries(g.plan.cost) as [Material, number][]) addMat(all, m, v);
-      if (!has(col.stock, all)) return fail(`malzeme yetersiz (şebeke hattı dahil): ${missing(col.stock, all)}`);
-    }
-  }
   if (!has(col.stock, cost)) return fail(`malzeme yetersiz: ${missing(col.stock, cost)}`);
-  out.ok = true;
-  return out;
-}
-/** F6.2-02: preview of a complex template (all members over adjacent slots of one sector). */
-export interface ComplexPreview {
-  ok: boolean;
-  reason: string | null;
-  template: ComplexTemplate;
-  /** First slot and width of the footprint (null: no room). */
-  foot: [number, number] | null;
-  members: { building: BuildingType; slot: number; work: number; cost: MaterialMap }[];
-  cost: MaterialMap;
-  /** F6.3-01: grid access and automatic link plan of the footprint's sector (one plan for all members). */
-  grid?: GridAccess;
-  gridPlan?: GridPlan;
-  work: number;
-  hours: number | null;
-  depot?: Preview['depot'];
-  label: string;
-}
-export function complexPreview(state: GameState, stId: Id, bodyId: Id, sector: number, template: ComplexTemplate, slot: number | null = null): ComplexPreview {
-  const t = COMPLEX_TEMPLATES[template];
-  const w = t.members.length;
-  const out: ComplexPreview = { ok: false, reason: null, template, foot: null, members: [], cost: {}, work: 0, hours: null, label: t.label };
-  const fail = (r: string) => ((out.reason = r), out);
-  const st = state.states.find((s) => s.id === stId)!;
-  const body = findBody(state, bodyId);
-  const sec = body?.sectors[sector];
-  const col = st.life?.colonies.find((c) => c.bodyId === bodyId);
-  if (!body || !sec || !col) return fail('bu gövdede koloniniz yok');
-  if (templateMedium(template) === 'liquid' && !isOcean(body, sec)) return fail('sualtı kompleksi yalnız sıvı sektörüne (deniz tabanı) kurulur');
-  const pend = col.orders.filter((o) => o.kind === 'build' && o.sector === sector && o.layer === 'surface' && o.slot !== undefined).map((o) => o.slot!);
-  const used = usedSlots(sec.buildings) + pendingIn(col, sector, 'surface');
-  if (used + w > sectorCapacity(body, sec)) return fail(`sektörde ${w} yer gerekli (${used}/${sectorCapacity(body, sec)} dolu)`);
-  let start = slot;
-  if (start !== null) {
-    if (start < 0 || start + w > slotCount(body, sec)) return fail(`kompleks ${w} yer kaplar; sektör sınırını aşamaz (yer ${start}–${start + w - 1})`);
-    for (let i = 0; i < w; i++) {
-      const why = slotBlock(body, sec, start + i, pend);
-      if (why) return fail(`yer ${start + i}: ${why}`);
-    }
-  } else {
-    start = freeFootprint(body, sec, w, pend);
-    if (start === null) return fail(`sektörde ${w} bitişik düz boş yer yok`);
-  }
-  out.foot = [start, w];
-  const cost: MaterialMap = {};
-  for (let i = 0; i < w; i++) {
-    const b = t.members[i]!;
-    const p = buildPreview(state, stId, bodyId, sector, b, 'surface', start + i);
-    if (!p.ok && !p.reason?.startsWith('malzeme yetersiz') && !p.reason?.startsWith('sektör dolu')) return fail(`${b}: ${p.reason}`);
-    if (i === 0 && p.depot) out.depot = p.depot;
-    // Members after the first join the complex of the first: shared infrastructure (the same −15 % rule).
-    const work = i === 0 ? p.work : Math.floor((BUILD_WORK[b] * COMPLEX_WORK_PERMILLE) / 1000);
-    out.members.push({ building: b, slot: start + i, work, cost: p.cost });
-    for (const [m, v] of Object.entries(p.cost) as [Material, number][]) addMat(cost, m, v);
-    out.work += work;
-  }
-  out.cost = canonicalMats(cost);
-  out.hours = estimate(col, colonyFlows(state, st, col), out.work).hours;
-  if (t.members.some(isPowerConsumer)) {
-    const g = gridPlanFor(state, st, col, body, sector);
-    out.grid = g.access;
-    if (g.reason) return fail(g.reason);
-    if (g.plan) {
-      out.gridPlan = g.plan;
-      const all = { ...out.cost };
-      for (const [m, v] of Object.entries(g.plan.cost) as [Material, number][]) addMat(all, m, v);
-      if (!has(col.stock, all)) return fail(`malzeme yetersiz (şebeke hattı dahil): ${missing(col.stock, all)}`);
-    }
-  }
-  if (!has(col.stock, out.cost)) return fail(`malzeme yetersiz: ${missing(col.stock, out.cost)}`);
   out.ok = true;
   return out;
 }
@@ -1574,8 +1496,12 @@ export function placeOrder(state: GameState, col: Colony, o: Omit<WorkOrder, 'id
   col.orders.push(order);
   return order;
 }
-/** Cancel: return what is still held (materials already built in are not refundable). A complex group cancels together. */
-export function cancelOrder(col: Colony, id: Id): void {
+/**
+ * Cancel: return what is still held (materials already built in are not refundable). An order group
+ * (migrated complex templates) cancels together; cancelling a hull also cancels the modules waiting for
+ * it, releases the reserved slots and removes a complex that was never built. Finished modules stay.
+ */
+export function cancelOrder(state: GameState, col: Colony, id: Id): void {
   const i = col.orders.findIndex((o) => o.id === id);
   if (i < 0) return;
   const o = col.orders[i]!;
@@ -1584,64 +1510,43 @@ export function cancelOrder(col: Colony, id: Id): void {
     delete o.group;
     for (const x of col.orders.filter((y) => y.group === g && y.id !== id)) {
       delete x.group;
-      cancelOrder(col, x.id);
+      cancelOrder(state, col, x.id);
     }
-    cancelOrder(col, id);
-    cancelLinks(col, g);
+    cancelOrder(state, col, id);
+    cancelLinks(state, col, g);
     return;
   }
   for (const [m, v] of Object.entries(o.held) as [Material, number][]) addMat(col.stock, m, v);
   col.stock = canonicalMats(col.stock);
   col.orders.splice(i, 1);
-  cancelLinks(col, id);
+  for (const x of col.orders.filter((y) => y.after === id)) cancelOrder(state, col, x.id);
+  releaseSlots(state, col, o);
+  cancelLinks(state, col, id);
+}
+/** After an order of a complex ended: drop reservations and never-built complexes without any order left. */
+function releaseSlots(state: GameState, col: Colony, o: Pick<WorkOrder, 'complex' | 'sector'>): void {
+  const sec = findBody(state, col.bodyId)?.sectors[o.sector];
+  const c = findComplex(sec, o.complex);
+  if (!sec || !c) return;
+  const mine = col.orders.filter((x) => x.complex === c.id);
+  if (c.width > 0) {
+    if (c.want && !mine.some((x) => x.kind === 'hull')) delete c.want;
+  } else if (!mine.length) sec.macro = sec.macro!.filter((x) => x.id !== c.id);
+  tidy(sec);
 }
 /** F6.3-01: link (pylon) orders queued for a cancelled consumer: unstarted ones go, started ones stay. */
-function cancelLinks(col: Colony, owner: Id): void {
+function cancelLinks(state: GameState, col: Colony, owner: Id): void {
   for (const x of col.orders.filter((y) => y.gridFor === owner)) {
-    if (x.done === 0) cancelOrder(col, x.id);
+    if (x.done === 0) cancelOrder(state, col, x.id);
     else delete x.gridFor;
   }
 }
 
-/** F6.3-04: whole-complex demolition: every member site of one complex, its scrap and what is endangered. */
-export interface ComplexDemolishPreview {
-  ok: boolean;
-  reason: string | null;
-  label: string;
-  members: { site: Id; building: BuildingType }[];
-  scrap: MaterialMap;
-  critical: string[];
-}
-export function complexDemolishPreview(state: GameState, stId: Id, bodyId: Id, sector: number, complex: Id): ComplexDemolishPreview {
-  const out: ComplexDemolishPreview = { ok: false, reason: null, label: 'Kompleks', members: [], scrap: {}, critical: [] };
-  const st = state.states.find((s) => s.id === stId);
-  const body = findBody(state, bodyId);
-  const sec = body?.sectors[sector];
-  const col = st?.life?.colonies.find((c) => c.bodyId === bodyId);
-  if (!st || !body || !sec || !col) return ((out.reason = 'bu gövdede koloniniz yok'), out);
-  if (sec.owner !== stId) return ((out.reason = 'sektör sizin değil'), out);
-  const members = (sec.sites ?? []).filter((x) => x.complex === complex);
-  if (members.length < 2) return ((out.reason = 'kompleks bulunamadı'), out);
-  if (col.orders.some((o) => o.kind === 'demolish' && o.sector === sector && o.site !== undefined && members.some((m) => m.id === o.site))) return ((out.reason = 'bu kompleks zaten yıkım sırasında'), out);
-  const kind = sec.complexes?.[String(complex)];
-  out.label = Object.values(COMPLEX_TEMPLATES).find((t) => t.kind === kind && t.members.length === members.length)?.label ?? 'Kompleks';
-  out.members = members.map((m) => ({ site: m.id, building: m.type }));
-  const byType = new Map<BuildingType, number>();
-  for (const m of members) byType.set(m.type, (byType.get(m.type) ?? 0) + 1);
-  for (const [t, k] of byType) {
-    const p = demolishPreview(state, stId, bodyId, sector, sector, 'surface', t, k);
-    if (!p.ok) return ((out.reason = p.reason), out);
-    for (const [m, v] of Object.entries(p.scrap) as [Material, number][]) addMat(out.scrap, m, v);
-    out.critical.push(...p.critical);
-  }
-  out.scrap = canonicalMats(out.scrap);
-  out.ok = true;
-  return out;
-}
 export interface DemolishPreview {
   ok: boolean;
   reason: string | null;
-  targets: { sector: number; building: BuildingType; n: number }[];
+  /** Surface targets are whole modules (`modules`: complex and module ids), else single buildings. */
+  targets: { sector: number; building: BuildingType; n: number; modules?: { complex: Id; module: Id; units: number }[] }[];
   count: number;
   scrap: MaterialMap;
   housingLost: number;
@@ -1649,6 +1554,22 @@ export interface DemolishPreview {
   powerLostKw: number;
   storageLost: number;
   critical: string[];
+}
+/** What a loss of buildings endangers: it starves, unhouses or cuts the colony's last of a kind. */
+export function criticalLoss(state: GameState, st: PoliticalState, col: Colony, lostType: BuildingMap): string[] {
+  const out: string[] = [];
+  const body = findBody(state, col.bodyId)!;
+  const f = colonyFlows(state, st, col);
+  const have = (b: BuildingType) => body.sectors.reduce((a, s) => a + (s.owner === st.id ? count(s, b) : 0), 0);
+  for (const b of CRITICAL_BUILDINGS) {
+    const k = lostType[b] ?? 0;
+    if (!k) continue;
+    if (b === 'housing' && f.population > (f.housing - k * PEOPLE_PER_HOUSING)) out.push(`konut: ${k * PEOPLE_PER_HOUSING} kişilik yer gider, nüfus ${f.population} > kapasite`);
+    else if ((b === 'farm' || b === 'pump') && have(b) - k <= 0) out.push(`son ${b === 'farm' ? 'çiftlik' : 'pompa'} gider: besin/yaşam sıvısı üretimi durur`);
+    else if (b === 'farm' && f.foodProd * (have('farm') - k) < f.foodUse * have('farm')) out.push('besin üretimi tüketimin altına düşer');
+    else if (b !== 'housing' && b !== 'farm' && b !== 'pump' && have(b) - k <= 0) out.push(`son ${b} gider`);
+  }
+  return out;
 }
 /** Bulk demolition preview (F4.0-07): what would go, what it returns and what is endangered. */
 export function demolishPreview(state: GameState, stId: Id, bodyId: Id, from: number, to: number, layer: 'surface' | 'underground', building: BuildingType | null, max: number): DemolishPreview {
@@ -1660,7 +1581,7 @@ export function demolishPreview(state: GameState, stId: Id, bodyId: Id, from: nu
   if (!col) return ((out.reason = 'bu gövdede koloniniz yok'), out);
   const n = body.sectors.length;
   const pendingDemo = new Map<string, number>();
-  for (const o of col.orders) if (o.kind === 'demolish') pendingDemo.set(`${o.sector}:${o.layer}:${o.building}`, (pendingDemo.get(`${o.sector}:${o.layer}:${o.building}`) ?? 0) + 1);
+  for (const o of col.orders) if (o.kind === 'demolish' && o.module === undefined) pendingDemo.set(`${o.sector}:${o.layer}:${o.building}`, (pendingDemo.get(`${o.sector}:${o.layer}:${o.building}`) ?? 0) + 1);
   let left = max;
   const lostType: BuildingMap = {};
   for (const i of rangeSectors(from, to, n)) {
@@ -1670,6 +1591,23 @@ export function demolishPreview(state: GameState, stId: Id, bodyId: Id, from: nu
     for (const b of BUILDING_TYPES) {
       if (left <= 0) break;
       if (building && b !== building) continue;
+      if (layer === 'surface' && b !== 'pylon') {
+        // KOMPLEKS-1: whole modules, newest first; not those with running work or in a complex being razed.
+        const mods = (sec.macro ?? [])
+          .filter((c) => !col.orders.some((o) => o.kind === 'demolish' && o.complex === c.id && o.building === null))
+          .flatMap((c) => c.modules.filter((m) => m.type === b && !col.orders.some((o) => o.module === m.id)).map((m) => ({ complex: c.id, module: m.id, units: m.units, off: !!m.off })))
+          .sort((x, y) => y.module - x.module)
+          .slice(0, left);
+        if (!mods.length) continue;
+        out.targets.push({ sector: i, building: b, n: mods.length, modules: mods.map(({ complex, module, units }) => ({ complex, module, units })) });
+        left -= mods.length;
+        out.count += mods.length;
+        for (const m of mods) {
+          if (!m.off) lostType[b] = (lostType[b] ?? 0) + m.units;
+          for (const [x, v] of Object.entries(buildCostV2(d, b)) as [Material, number][]) addMat(out.scrap, x, Math.floor((v * m.units * SCRAP_PERMILLE) / 1000));
+        }
+        continue;
+      }
       const avail = (map[b] ?? 0) - (pendingDemo.get(`${i}:${layer}:${b}`) ?? 0);
       const k = Math.min(avail, left);
       if (k <= 0) continue;
@@ -1685,17 +1623,7 @@ export function demolishPreview(state: GameState, stId: Id, bodyId: Id, from: nu
   out.housingLost = (lostType.housing ?? 0) * PEOPLE_PER_HOUSING;
   out.storageLost = (lostType.storage ?? 0) * SOLID_PER_STORAGE;
   out.powerLostKw = (lostType.geothermal ?? 0) * GEO_KW + (lostType.solar ?? 0) * SOLAR_KW;
-  // Critical: losing it starves, unhouses or cuts the colony's last of a kind.
-  const f = colonyFlows(state, st, col);
-  const have = (b: BuildingType) => body.sectors.reduce((a, s) => a + (s.owner === stId ? count(s, b) : 0), 0);
-  for (const b of CRITICAL_BUILDINGS) {
-    const k = lostType[b] ?? 0;
-    if (!k) continue;
-    if (b === 'housing' && f.population > (f.housing - k * PEOPLE_PER_HOUSING)) out.critical.push(`konut: ${out.housingLost} kişilik yer gider, nüfus ${f.population} > kapasite`);
-    else if ((b === 'farm' || b === 'pump') && have(b) - k <= 0) out.critical.push(`son ${b === 'farm' ? 'çiftlik' : 'pompa'} gider: besin/yaşam sıvısı üretimi durur`);
-    else if (b === 'farm' && f.foodProd * (have('farm') - k) < f.foodUse * have('farm')) out.critical.push('besin üretimi tüketimin altına düşer');
-    else if (b !== 'housing' && b !== 'farm' && b !== 'pump' && have(b) - k <= 0) out.critical.push(`son ${b} gider`);
-  }
+  out.critical = criticalLoss(state, st, col, lostType);
   for (const [b, k] of Object.entries(lostType) as [BuildingType, number][]) out.jobsLost += k * (['farm', 'pump'].includes(b) ? 0 : 1);
   out.ok = true;
   return out;
@@ -1723,7 +1651,14 @@ export interface Suggestion {
   sector: number;
   layer: 'surface' | 'underground';
   reason: string;
+  /** KOMPLEKS-1: large modules for a large colony (same cost per unit, fewer module places). */
+  tier?: ModuleTier;
 }
+/** From this population automation orders large modules of the bulk functions, where it can pay for them. */
+export const LARGE_MODULE_POP = 100_000;
+const BULK_TYPES: readonly BuildingType[] = ['housing', 'farm', 'ranch', 'pump', 'tank'];
+/** Automation takes a free place in a standing complex over a new site unless the site yields this much more (permille). */
+const REUSE_PERMILLE = 600;
 
 /** F6.3-CLOSE-03: automation sizes industry to this horizon: current flow reaching the target sooner is enough. */
 export const INDUSTRY_HORIZON_H = 48;
@@ -1868,7 +1803,7 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
   const served = (s: Sector) => (est.grid.sectorComp.has(s.index) || est.grid.components.some((c) => c.nodes.some((x) => ring(x, s.index, body.sectors.length) <= SERVE_REACH)) ? 2 : anyGrid ? 0 : 1);
 
   if (!hungry && allow('mining') && rawShort && !queued('mine')) add('mine', `${MATERIAL_LABEL[rawShort]} (${MATERIAL_GLYPH[rawShort].slice(1)}) stoku hedefin altında`, (s) => (isAssayed(st, body.id, s.index) ? (s.surface[rawShort] ?? 0) * served(s) : 0));
-  if (!hungry && staffable && allow('industry') && built('refinery') > 0 && built('workshop') === 0 && !queued('workshop')) add('workshop', 'bileşen üretimi için atölye yok', served);
+  if (!hungry && staffable && allow('industry') && built('refinery') > 0 && built('workshop') === 0 && !queued('workshop')) add('workshop', 'bileşen üretimi için atölye yok', (s) => served(s) * ((s.buildings.storage ?? 0) > 0 ? 2 : 1));
   // F5.0-01 (KI-0039): a large colony sizes refining to its free workforce (one refinery per ~100k
   // people) when refined stock is short; real orders, real inputs, no bonus.
   const refinedShort = !hungry && allow('industry') && built('refinery') > 0 && built('refinery') < 1 + Math.floor(f.population / 100_000) ? (['steel', 'wire'] as const).find((r) => (col.stock[r] ?? 0) < lowMark(col, r) && gate('refinery', r)) : undefined;
@@ -1886,30 +1821,36 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
   }
   // F4.1-03 auto target: keep three days of the solvent in reach (cisterns hold two).
   if (allow('mixed') && f.liquidUse > 0 && f.liquidFull > f.liquidUse && f.liquidCap < f.liquidUse * 72 && !queued('tank')) add('tank', 'sıvı tank kapasitesi 3 günden az', () => 1);
+  const pv = (i: number, b: BuildingType, tier: ModuleTier = 's') => buildPreview(state, st.id, body.id, i, b, 'surface', null, { tier, f });
+  const OPS = { module: 0, raise: 0, grow: 1, found: 2 } as const;
   for (const w of want) {
-    let best: Sector | null = null;
-    let bs = 0;
-    for (const i of owned) {
-      const s = body.sectors[i]!;
-      const v = w.score(s);
-      if (v > bs && buildPreview(state, st.id, body.id, i, w.b).ok) {
-        best = s;
-        bs = v;
+    // KOMPLEKS-1: sites by yield; among those close to the best one a free module place comes first,
+    // then enlarging a complex, then a new complex (no new facility while an existing one has room).
+    const sites = owned.map((i) => ({ i, v: w.score(body.sectors[i]!) })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v || a.i - b.i);
+    for (const tier of (f.population >= LARGE_MODULE_POP && BULK_TYPES.includes(w.b) ? ['l', 's'] : ['s']) as ModuleTier[]) {
+      let best: { i: number; v: number; op: number } | null = null;
+      for (const x of sites) {
+        if (best && (best.op === 0 || x.v * 1000 < best.v * REUSE_PERMILLE)) break;
+        const p = pv(x.i, w.b, tier);
+        if (!p.ok) continue;
+        const op = p.plan ? OPS[p.plan.op] : 0;
+        if (!best) best = { ...x, op };
+        else if (op < best.op) best = { i: x.i, v: best.v, op };
       }
+      if (best) return { building: w.b, sector: best.i, layer: 'surface', reason: w.why, ...(tier === 'l' ? { tier } : {}) };
     }
-    if (best) return { building: w.b, sector: best.index, layer: 'surface', reason: w.why };
     // F5.0-01: no served sector has room for a power user: extend the grid with a pylon to one that has.
     if (w.b === 'refinery' || w.b === 'mine') {
       const nodes = est.grid.components.flatMap((c) => c.nodes);
       const n = body.sectors.length;
       // Sites with room for the facility; the pylon goes where it serves one, else as close as it can get.
-      const room = owned.filter((i) => buildPreview(state, st.id, body.id, i, w.b).ok);
+      const room = owned.filter((i) => pv(i, w.b).ok);
       let pick = -1;
       let pd = Infinity;
       for (const i of owned) {
         if (queued('pylon') || !room.length || nodes.includes(i) || !nodes.some((x) => ring(x, i, n) <= LINK_REACH)) continue;
         const d = Math.min(...room.map((r) => ring(r, i, n)));
-        if (d < pd && buildPreview(state, st.id, body.id, i, 'pylon').ok) {
+        if (d < pd && pv(i, 'pylon').ok) {
           pd = d;
           pick = i;
         }
@@ -1920,7 +1861,7 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
       if (pick < 0 && room.length && !queued('solar') && !queued('geothermal')) {
         for (const r of room)
           for (const g of ['solar', 'geothermal'] as const)
-            if (!buildingLock(st, g) && buildPreview(state, st.id, body.id, r, g).ok) return { building: g, sector: r, layer: 'surface', reason: `${w.why}; boş alana şebeke ulaşmıyor, yerel üretici kuruluyor` };
+            if (!buildingLock(st, g) && pv(r, g).ok) return { building: g, sector: r, layer: 'surface', reason: `${w.why}; boş alana şebeke ulaşmıyor, yerel üretici kuruluyor` };
       }
     }
   }
@@ -1930,38 +1871,38 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
   // toward the nearest such sector (a real order with real materials; storage reaches twice as far).
   if (!queued('storage')) {
     const n = body.sectors.length;
-    const far = owned.filter((i) => (buildPreview(state, st.id, body.id, i, first.b).reason ?? '').startsWith('depo hizmet menzili dışında'));
+    const far = owned.filter((i) => (pv(i, first.b).reason ?? '').startsWith('depo hizmet menzili dışında'));
     let pick = -1;
     let pd = Infinity;
     if (far.length)
       for (const i of owned) {
         if (count(body.sectors[i]!, 'storage') > 0) continue;
         const dd = Math.min(...far.map((r) => ring(r, i, n)));
-        if (dd < pd && buildPreview(state, st.id, body.id, i, 'storage').ok) {
+        if (dd < pd && pv(i, 'storage').ok) {
           pd = dd;
           pick = i;
         }
       }
     if (pick >= 0) return { building: 'storage', sector: pick, layer: 'surface', reason: `${first.why}; boş alan depo menzili dışında, depo ağı uzatılıyor` };
   }
-  const any = owned.find((i) => !buildPreview(state, st.id, body.id, i, first.b).ok);
-  return { none: `${first.why}: ${any !== undefined ? (buildPreview(state, st.id, body.id, any, first.b).reason ?? 'uygun yer yok') : 'uygun yer yok'}` };
+  const any = owned.find((i) => !pv(i, first.b).ok);
+  return { none: `${first.why}: ${any !== undefined ? (pv(any, first.b).reason ?? 'uygun yer yok') : 'uygun yer yok'}` };
 }
 
 function zoneAutomation(state: GameState, st: PoliticalState, col: Colony, f: ColonyFlows, events: TickEvent[]): void {
   const body = findBody(state, col.bodyId)!;
-  const d = designOf(state, st.id);
   for (const z of col.zones) {
     if (z.auto !== 'full' || z.kind === 'protect') continue;
-    if (col.orders.filter((o) => o.zone === z.id).length >= ZONE_MAX_OPEN) continue;
+    if (col.orders.filter((o) => o.zone === z.id && o.after === undefined).length >= ZONE_MAX_OPEN) continue;
     const s = suggestBuild(state, st, col, f, rangeSectors(z.from, z.to, body.sectors.length), z.kind, z.plan);
     if ('none' in s) continue;
-    const cost = buildCostV2(d, s.building);
-    if (z.spent + total(cost) > z.budget) continue;
-    const p = buildPreview(state, st.id, body.id, s.sector, s.building, s.layer);
-    if (!p.ok) continue;
-    placeOrder(state, col, { kind: 'build', sector: s.sector, layer: s.layer, building: s.building, work: p.work, cost: p.cost, zone: z.id, ...(p.slot !== undefined ? { slot: p.slot } : {}) });
-    z.spent += total(cost);
+    const p = buildPreview(state, st.id, body.id, s.sector, s.building, s.layer, null, { tier: s.tier ?? 's', f });
+    // KOMPLEKS-1: the budget pays the whole group (hull, module and grid link), as the stock does.
+    const price = total(p.cost) + total(p.gridPlan?.cost ?? {});
+    if (!p.ok || z.spent + price > z.budget) continue;
+    if (p.plan) applyComplexPlan(state, st, col, p.plan, z.id);
+    else placeOrder(state, col, { kind: 'build', sector: s.sector, layer: s.layer, building: s.building, work: p.work, cost: p.cost, zone: z.id });
+    z.spent += price;
     events.push({ type: 'commandApplied', issuer: st.id, commandType: 'zoneBuild' });
   }
 }
@@ -1983,6 +1924,11 @@ export function staffOrders(state: GameState, body: Body, owner: Id, col: Colony
   for (const o of col.orders) {
     delete o.crew;
     delete o.wait;
+    // KOMPLEKS-1: a module waits for the hull it stands in (no crew slot taken).
+    if (o.after !== undefined) {
+      if (!o.paused) o.wait = 'hull';
+      continue;
+    }
     if (o.paused || o.arrive !== undefined) continue;
     if (active.length >= f.orderCap) {
       o.wait = 'cap';
@@ -2054,18 +2000,10 @@ function progressOrders(state: GameState, st: PoliticalState, col: Colony, f: Co
   for (const o of done) {
     const sec = body.sectors[o.sector]!;
     const map = o.layer === 'surface' ? sec.buildings : sec.undergroundBuildings;
-    if (o.kind === 'build' && o.building) {
-      map[o.building] = (map[o.building] ?? 0) + 1;
-      // F5.1-02: the building stands where it was placed.
-      if (o.layer === 'surface') addSite(state, body, sec, o.building, o.slot, siteArt(state, sec.owner));
-      // F6.2-02: the members of a complex template order form one complex over their footprint.
-      if (o.layer === 'surface' && o.foot) {
-        const kind = Object.values(COMPLEX_TEMPLATES).find((t) => (t.members as readonly BuildingType[]).includes(o.building!) && t.members.length === o.foot![1])?.kind;
-        if (kind) mergeFootprint(state, sec, o.foot, kind);
-      }
-    } else if (o.kind === 'excavate') sec.excavatedSlots += 1;
+    if (o.complex !== undefined) finishComplexOrder(state, st, col, body, sec, o);
+    else if (o.kind === 'build' && o.building) map[o.building] = (map[o.building] ?? 0) + 1;
+    else if (o.kind === 'excavate') sec.excavatedSlots += 1;
     else if (o.kind === 'demolish' && o.building && (map[o.building] ?? 0) > 0) {
-      if (o.layer === 'surface') removeSite(sec, o.building, o.site);
       const v = map[o.building]! - 1;
       if (v === 0) delete map[o.building];
       else map[o.building] = v;
@@ -2073,9 +2011,56 @@ function progressOrders(state: GameState, st: PoliticalState, col: Colony, f: Co
     }
     for (const [m, v] of Object.entries(o.held) as [Material, number][]) addMat(col.stock, m, v);
     col.orders.splice(col.orders.indexOf(o), 1);
+    for (const x of col.orders) if (x.after === o.id) delete x.after;
+    if (o.complex !== undefined) releaseSlots(state, col, o);
     events.push({ type: 'orderDone', stateId: st.id, bodyId: body.id, orderId: o.id, kind: o.kind, building: o.building, sector: o.sector });
   }
   col.stock = canonicalMats(col.stock);
+}
+
+/** KOMPLEKS-1: a finished order of a complex: hull stands, module stands or is filled up, module or complex is gone. */
+function finishComplexOrder(state: GameState, st: PoliticalState, col: Colony, body: Body, sec: Sector, o: WorkOrder): void {
+  const c = findComplex(sec, o.complex);
+  if (!c) return;
+  const art = siteArt(state, st.id);
+  const raiseHull = () => {
+    if (c.want) [c.slot, c.width] = c.want;
+    delete c.want;
+  };
+  if (o.kind === 'hull') raiseHull();
+  else if (o.kind === 'build' && o.building) {
+    // An order taken over from an older save founds its one-slot complex together with the building.
+    if (c.width === 0) raiseHull();
+    const m = o.module === undefined ? undefined : c.modules.find((q) => q.id === o.module);
+    const units = o.units ?? 1;
+    if (m) {
+      m.units += units;
+      if (o.tier) m.tier = o.tier;
+      m.units = Math.min(m.units, unitsOf(m.type, m.tier));
+    } else if (o.module !== undefined && freeModules(col, c) <= 0) {
+      // The module it was to fill up is gone (meteor) and its place is taken: the material comes back as scrap.
+      for (const [x, v] of Object.entries(o.cost) as [Material, number][]) addMat(col.stock, x, Math.floor((v * SCRAP_PERMILLE) / 1000));
+    } else c.modules.push(newModule(body, sec, o.id, o.building, o.tier ?? 's', units, art));
+  } else if (o.kind === 'demolish') {
+    const d = designOf(state, st.id);
+    const scrap = (cost: MaterialMap) => {
+      for (const [m, v] of Object.entries(cost) as [Material, number][]) addMat(col.stock, m, Math.floor((v * SCRAP_PERMILLE) / 1000));
+    };
+    const gone = o.building === null ? c.modules : c.modules.filter((m) => m.id === o.module);
+    for (const m of gone) {
+      // What a meteor took while the work ran is not paid back; a migrated order removes one unit.
+      const k = Math.min(m.units, o.building === null ? m.units : (o.units ?? m.units));
+      for (const [x, v] of Object.entries(moduleScrap(d, { type: m.type, units: k })) as [Material, number][]) addMat(col.stock, x, v);
+      m.units -= k;
+    }
+    c.modules = c.modules.filter((m) => m.units > 0);
+    if (o.building === null) {
+      scrap(hullOf(d, 0, c.width).cost);
+      sec.macro = sec.macro!.filter((x) => x.id !== c.id);
+    }
+  }
+  tidy(sec);
+  project(sec);
 }
 
 /** Meteor damage to work in progress (severity permille): progress and the materials built into it are lost. */
@@ -2085,6 +2070,15 @@ export function damageOrders(state: GameState, body: Body, sector: number, sever
   const col = state.states.find((s) => s.id === owner)?.life?.colonies.find((c) => c.bodyId === body.id);
   if (!col) return;
   for (const o of col.orders) if (o.sector === sector && o.kind !== 'demolish') o.done -= Math.floor((o.done * Math.min(1000, severity)) / 1000);
+}
+
+/** KOMPLEKS-1: restore counts === modules wherever something changed the counts directly. Species worlds only. */
+export function reconcileAll(state: GameState): void {
+  if (!state.states.some((s) => s.life)) return;
+  for (const b of state.bodies) {
+    if (b.surfaceKind !== 'rocky') continue;
+    for (const sec of b.sectors) if (!inSync(sec)) reconcile(state, b, sec, state.states.find((q) => q.id === sec.owner)?.life?.colonies.find((c) => c.bodyId === b.id), siteArt(state, sec.owner));
+  }
 }
 
 /** F6.3-02: a vehicle's telemetry record (created on first use). */
@@ -2122,8 +2116,8 @@ function finishSurveys(state: GameState, hour: number, events: TickEvent[]): voi
  */
 export function updateEconomy(state: GameState, hour: number, events: TickEvent[]): void {
   finishSurveys(state, hour, events);
-  // F5.1-02: safety net: placed buildings mirror the counts (start kits, migrations, any other change).
-  syncAllSites(state);
+  // F5.1-02: safety net: complexes mirror the counts (start kits, migrations, any other change).
+  reconcileAll(state);
   for (const st of state.states) {
     if (!st.life) continue;
     let observe = 0;
@@ -2233,14 +2227,17 @@ export function templatePreview(state: GameState, stId: Id, bodyId: Id, tpl: Zon
   if (col.zones.length >= 32) return fail('en fazla 32 bölge');
   const d = designOf(state, stId);
   for (const s of mine) {
-    if (tpl.layer === 'surface') out.freeSlots += Math.max(0, sectorCapacity(body, s) - usedSlots(s.buildings) - pendingIn(col, s.index, 'surface'));
-    else out.freeSlots += Math.max(0, s.excavatedSlots - usedSlots(s.undergroundBuildings) - pendingIn(col, s.index, 'underground'));
+    if (tpl.layer === 'surface') {
+      // KOMPLEKS-1: free module places (standing complexes and empty macro slots).
+      const q = sectorModules(body, s, col);
+      out.freeSlots += Math.max(0, q.cap - q.used);
+    } else out.freeSlots += Math.max(0, s.excavatedSlots - usedSlots(s.undergroundBuildings) - pendingIn(col, s.index, 'underground'));
   }
   for (const [b, k] of Object.entries(tpl.plan) as [BuildingType, number][]) {
     const have = mine.reduce((a, s) => a + ((tpl.layer === 'surface' ? s.buildings : s.undergroundBuildings)[b] ?? 0), 0);
     const lack = Math.max(0, k - have);
-    if (b !== 'pylon') out.needSlots += lack;
-    for (const [m, v] of Object.entries(buildCostV2(d, b)) as [Material, number][]) out.cost[m] = (out.cost[m] ?? 0) + v * lack;
+    if (b !== 'pylon') out.needSlots += tpl.layer === 'surface' ? Math.ceil(lack / unitsOf(b, 's')) : lack;
+    for (const [m, v] of Object.entries(buildCostV2(d, b)) as [Material, number][]) out.cost[m] = (out.cost[m] ?? 0) + v * (b !== 'pylon' && tpl.layer === 'surface' ? Math.ceil(lack / unitsOf(b, 's')) * unitsOf(b, 's') : lack);
     if (lack && tpl.layer === 'underground' && !UNDERGROUND_BUILDINGS.includes(b)) return fail(`${b} yeraltına kurulamaz`);
     if (lack && b === 'ranch' && !canRanch(d)) return fail('şablondaki kapalı yetiştirme bu türe uygun değil');
   }

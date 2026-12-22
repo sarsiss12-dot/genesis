@@ -11,19 +11,19 @@ const exp = JSON.parse(readFileSync('tests/fixtures/save-v11-f62-species.expecte
 const popOf = (s: GameState) => s.bodies.reduce((a, b) => a + b.sectors.reduce((c, x) => c + (x.owner === s.states[0]!.id ? x.population : 0), 0), 0);
 
 describe('F6.3-08 save v11 (real F6.2 save) → F6.3', () => {
-  it('loads as v11 (no migration step): same tick, people, jobs, units and orders; valid; every owned site gets the owner profile once', () => {
+  it('migrates to v12: same tick, people, jobs, units and orders; valid; every owned module gets the owner profile once', () => {
     const raw = JSON.parse(text) as { state: GameState };
     expect(raw.state.bodies.flatMap((b) => b.sectors.flatMap((q) => q.sites ?? [])).some((x) => x.art)).toBe(false);
     const a = loadSave(text);
-    expect(a.migratedFrom).toBe(11); // same version: no step ran (the loader reports the file's version)
-    expect(a.state.schema).toBe(11);
+    expect(a.migratedFrom).toBe(11);
+    expect(a.state.schema).toBe(12);
     expect(a.state.tick).toBe(exp.savedTick);
     expect(popOf(a.state)).toBe(exp.pop);
     expect(a.state.states[0]!.life!.colonies[0]!.jobs).toEqual(exp.jobs);
     expect(a.state.units).toHaveLength(exp.units);
     expect(a.state.states[0]!.life!.colonies[0]!.orders).toHaveLength(exp.orders);
     expect(validateState(a.state)).toEqual([]);
-    const owned = a.state.bodies.flatMap((b) => b.sectors.filter((q) => q.owner !== null).flatMap((q) => q.sites ?? []));
+    const owned = a.state.bodies.flatMap((b) => b.sectors.filter((q) => q.owner !== null).flatMap((q) => (q.macro ?? []).flatMap((c) => c.modules)));
     expect(owned.length).toBeGreaterThan(10);
     expect(owned.every((x) => x.art)).toBe(true);
   });

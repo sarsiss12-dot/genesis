@@ -135,10 +135,10 @@ export function projectState(state: GameState, viewer: Id): ViewState {
         }
         if (!known(b.id, s.index)) return fogSector(v, b.seaLevelM, maps(b.id, s.index));
         if (s.owner !== viewer && !sight.live(b.id, s.index)) unseenOccupants(v);
-        // F5.1-02: placed buildings travel with visible buildings only.
-        else if (s.sites) {
-          v.sites = s.sites.map((q) => ({ ...q }));
-          if (s.complexes) v.complexes = { ...s.complexes };
+        // KOMPLEKS-1: complexes travel with visible buildings only; what a foreign state switched off is its own business.
+        else if (s.macro) {
+          v.macro = structuredClone(s.macro);
+          if (s.owner !== viewer) for (const c of v.macro) for (const m of c.modules) delete m.off;
         }
         return v;
       }),

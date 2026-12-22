@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { Session, hashState } from '../src/sim/session';
 import { createSave, loadSave } from '../src/persist/save';
-import { stampLegacyArt } from '../src/sim/sites';
+import { readFileSync } from 'node:fs';
+import type { GameState } from '../src/sim/types';
 import { DEFAULT_SPECIES } from '../src/sim/species';
 import { testConfig } from './helpers';
 import { vehicleMaterial } from '../src/app/vehicleArt';
@@ -12,43 +13,36 @@ import { bodyProfile, profileSamples, reliefScale } from '../src/app/relief';
 const world = (seed = 'f63a') => Session.fromConfig(testConfig({ seed, species: { ...structuredClone(DEFAULT_SPECIES), name: 'T' }, demoAssets: false, homeworld: 'fitted', startPopulation: 50000 }));
 
 describe('F6.3-06 KI-0062 legacy site art', () => {
-  it('fresh worlds store the builder profile on every owned site; a load is a no-op for them', () => {
+  const modules = (st: GameState) => st.bodies.flatMap((b) => b.sectors.filter((q) => q.owner !== null).flatMap((q) => (q.macro ?? []).flatMap((c) => c.modules)));
+  it('fresh worlds store the builder profile on every owned module; a load is a no-op for them', () => {
     const s = world();
-    const owned = s.state.bodies.flatMap((b) => b.sectors.filter((q) => q.owner !== null).flatMap((q) => q.sites ?? []));
+    const owned = modules(s.state);
     expect(owned.length).toBeGreaterThan(0);
     expect(owned.every((x) => x.art)).toBe(true);
     const h = hashState(s.state);
     const back = loadSave(createSave(s.state, s.log)).state;
     expect(hashState(back)).toBe(h);
   });
-  it('pre-F6.3 sites (no art) get the owner = builder profile at load, so a later owner change keeps their look', () => {
-    const s = world('f63a2');
-    const ref = new Map<number, string>();
-    for (const b of s.state.bodies)
-      for (const q of b.sectors)
-        for (const x of q.sites ?? []) {
-          if (q.owner !== null) ref.set(x.id, JSON.stringify(x.art));
-          delete x.art;
-        }
-    const back = loadSave(createSave(s.state, s.log)).state;
-    let n = 0;
+  it('pre-F6.3 sites (no art, real F6.2 save) get the owner = builder profile at load, so a later owner change keeps their look', () => {
+    const text = readFileSync('tests/fixtures/save-v11-f62-species.json', 'utf8');
+    const back = loadSave(text).state;
     for (const b of back.bodies)
-      for (const q of b.sectors)
-        for (const x of q.sites ?? [])
-          if (ref.has(x.id)) {
-            expect(JSON.stringify(x.art)).toBe(ref.get(x.id));
-            n++;
-          }
-    expect(n).toBe(ref.size);
+      for (const q of b.sectors) {
+        const st = back.states.find((x) => x.id === q.owner);
+        if (!st) continue;
+        const rec = back.species[st.speciesIndex]!;
+        for (const m of (q.macro ?? []).flatMap((c) => c.modules)) expect(m.art).toEqual({ style: rec.style, base: rec.design.biochem });
+      }
+    const own = modules(back);
+    expect(own.length).toBeGreaterThan(10);
     // Simulated later capture: the stored profile is what the renderer draws, not the new owner's.
-    const body = back.bodies.find((b) => b.sectors.some((q) => q.owner !== null && q.sites?.length))!;
-    const sec = body.sectors.find((q) => q.owner !== null && q.sites?.length)!;
-    const before = JSON.stringify(sec.sites!.map((x) => x.art));
+    const sec = back.bodies.flatMap((b) => b.sectors).find((q) => q.owner !== null && q.macro?.length)!;
+    const looks = (q: typeof sec) => (q.macro ?? []).map((c) => [c.id, c.art?.style, c.art?.base]);
+    const before = looks(sec);
     sec.owner = null;
-    expect(stampLegacyArt(back)).toBe(0);
-    expect(JSON.stringify(sec.sites!.map((x) => x.art))).toBe(before);
+    const again = loadSave(createSave(back, [])).state.bodies.flatMap((b) => b.sectors).map(looks);
+    expect(again).toContainEqual(before);
     // Determinism: two loads of the same legacy save hash the same.
-    const text = createSave(s.state, s.log);
     expect(hashState(loadSave(text).state)).toBe(hashState(loadSave(text).state));
   });
 });

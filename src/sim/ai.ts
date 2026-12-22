@@ -28,9 +28,10 @@ import { isOcean, sectorOf } from './coords';
 import { isKnown } from './explore';
 import { hasTech } from './researchState';
 import { moves } from './species';
+import { complexAtSlot, macroSlots } from './macro';
 import { bodyBlock, classPass, designIssues, docks, fuelFor, route, SAFETY_PERMILLE, designs, exploreTarget, facilities, PART, rangeAdvice, facilityOf, latest, produceBlock, spawnSector, usableTemplate, vehicleStats, VEHICLE_QUEUE_MAX, VEHICLE_TECH } from './vehicles';
 import type { Command } from './commands';
-import type { Blueprint, Body, GameState, Id, PoliticalState, Unit, VehicleClass, VehicleParts, VehicleStyle } from './types';
+import type { Blueprint, Body, GameState, Id, PoliticalState, Sector, Unit, VehicleClass, VehicleParts, VehicleStyle } from './types';
 
 export const AI_PERIOD_TICKS = 360;
 /** Decisions happen 30 ticks after the life hour, so they act on fresh flows. */
@@ -60,7 +61,7 @@ function decideColony(state: GameState, st: PoliticalState, f: ColonyFlows, out:
   // F4.1-02: the automatic allocation keeps the life-safety minimum and one crew; with more
   // orders waiting the AI gives construction a temporary priority (the player's boostLabor
   // command) for one decision period instead of fixed manual shares.
-  const waiting = col.orders.filter((o) => !o.paused).length;
+  const waiting = col.orders.filter((o) => !o.paused && o.after === undefined).length;
   if (col.labor.mode !== 'auto') push({ issuer, cmd: { type: 'setLabor', bodyId: f.bodyId, mode: 'auto' } });
   const boosted = col.labor.boost && col.labor.boost.until > state.tick ? col.labor.boost.job : null;
   if (waiting > 1 && boosted !== 'build') push({ issuer, cmd: { type: 'boostLabor', bodyId: f.bodyId, job: 'build', hours: AI_PERIOD_TICKS / 60 } });
@@ -84,9 +85,9 @@ function decideColony(state: GameState, st: PoliticalState, f: ColonyFlows, out:
   // F4.1-01: a colony short of food or liquid may keep a third order waiting (food first).
   const short = f.foodProd < f.foodUse || f.liquidProd < f.liquidUse;
   // F5.0-01: a large colony keeps as many orders waiting as it can staff (orderCap grows with population).
-  if (col.orders.length < (short ? f.orderCap : Math.max(2, f.orderCap - 1))) {
+  if (waiting < (short ? f.orderCap : Math.max(2, f.orderCap - 1))) {
     const sug = suggestBuild(state, st, col, f, body.sectors.filter((s) => s.owner === issuer).map((s) => s.index), 'ai');
-    if (!('none' in sug)) push({ issuer, cmd: { type: 'build', bodyId: body.id, sector: sug.sector, building: sug.building, layer: sug.layer } });
+    if (!('none' in sug)) push({ issuer, cmd: { type: 'build', bodyId: body.id, sector: sug.sector, building: sug.building, layer: sug.layer, ...(sug.tier ? { tier: sug.tier } : {}) } });
   }
   // Strategy (deterministic per state): technical production raises refined targets once; conservation keeps raw reserves.
   const strat = strategyOf(st.id);
@@ -173,6 +174,8 @@ function aiClasses(state: GameState, st: PoliticalState): VehicleClass[] {
   const m = moves(designOf(state, st.id));
   return m.land && m.liquid ? ['land', 'sea', 'sub'] : m.land ? ['land', 'sea'] : ['sub', 'sea', 'land'];
 }
+/** A sector with a depot (surface or underground). */
+const stored = (q: Sector) => (q.buildings.storage ?? 0) + (q.undergroundBuildings.storage ?? 0) > 0;
 /**
  * F6.0-06: AI vehicles with the player's commands: one scout design of its
  * medium once the technology is known, a facility if none, at most AI_FLEET
@@ -231,8 +234,17 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[]):
     const body = findBody(state, col.bodyId)!;
     const fac = facilityOf(book.style);
     if (!facilities(body, st.id, book.style, bp.cls).length) {
-      if (col.orders.some((o) => o.building === fac)) continue;
-      for (const sec of body.sectors) {
+      const coming = col.orders.find((o) => o.building === fac && o.kind === 'build');
+      if (coming) {
+        // Its depot is reserved with it, before other work takes the free slot beside it.
+        if (coming.layer === 'surface' && !stored(body.sectors[coming.sector]!) && !col.orders.some((o) => o.building === 'storage')) issue({ type: 'build', bodyId: body.id, sector: coming.sector, building: 'storage' });
+        continue;
+      }
+      // KOMPLEKS-1: at a depot first (a new vehicle leaves the works with an empty tank and fills up
+      // there), else where a slot stays free for one beside it.
+      const slots = (q: Sector) => macroSlots(body, q).filter((v, k) => v.usable && !complexAtSlot(q, k)).length;
+      const rank = (q: Sector) => (stored(q) ? 0 : slots(q) >= 2 ? 1 : 2);
+      for (const sec of [...body.sectors].sort((a, b) => rank(a) - rank(b) || a.index - b.index)) {
         // F6.1-03: only where the facility can launch this class (a land biolab on land, a sea one at the coast).
         if (sec.owner !== st.id || spawnSector(body, bp.cls, sec.index) === null) continue;
         if (issue({ type: 'build', bodyId: body.id, sector: sec.index, building: fac })) break;
@@ -241,6 +253,14 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[]):
     }
     // F6.3-CLOSE-02: the fleet cap counts the scouts of this design's class (a second class opened
     // by the replanning above gets its own AI_FLEET; bounded by the classes of the medium).
+    // Works without a dock beside them would strand every new vehicle: the depot comes first.
+    const works = facilities(body, st.id, book.style, bp.cls);
+    if (works.every((w) => !docks(body, st.id, bp.cls, spawnSector(body, bp.cls, w)!).some((q) => q.dist === 0))) {
+      if (!col.orders.some((o) => o.building === 'storage')) {
+        for (const w of works) if (issue({ type: 'build', bodyId: body.id, sector: w, building: 'storage' })) break;
+      }
+      continue;
+    }
     const sameCls = (id: Id) => designs(book).find((d) => d.id === id)?.cls === bp.cls;
     const fleet = state.units.filter((u) => u.kind === 'vehicle' && u.owner === st.id && u.bodyId === body.id && u.vehicle?.look.cls === bp.cls).length + (col.vehicleOrders?.filter((o) => o.kind === 'build' && sameCls(o.bp)).length ?? 0);
     if (fleet < AI_FLEET && (col.vehicleOrders?.length ?? 0) < VEHICLE_QUEUE_MAX && !produceBlock(state, st, col, bp)) issue({ type: 'vehicle', op: 'produce', bodyId: body.id, bp: bp.id });
@@ -270,7 +290,14 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[]):
     // storage order on an own sector toward the target, inside the depot service range: a chain
     // grows one depot at a time). Cooldown: one storage order at a time, at most AI_FORWARD_DEPOTS.
     const adv = rangeAdvice(state, u);
-    if (!adv) continue;
+    // Nothing to do from here: one explore order makes the vehicle state its reason (no silent idling).
+    const report = () => {
+      if (!u.vehicle!.why) issue({ type: 'vehicle', op: 'order', unitIds: [u.id], task: 'explore', survey: true });
+    };
+    if (!adv) {
+      report();
+      continue;
+    }
     // F6.3-CLOSE-02: the cheapest real step first: an existing dock of the class from which the target
     // is in range, reachable with the fuel on board now (the vehicle refuels there and explores on).
     const hop = forwardDock(state, u, adv.target) ?? forwardDock(state, u, adv.target, false);
@@ -281,11 +308,15 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[]):
     const body = findBody(state, u.bodyId)!;
     const col = colonyOf(st, body.id);
     const at = adv.depot ?? adv.step;
+    if (at === null) report();
     if (!col || at === null || col.orders.some((o) => o.building === 'storage')) continue;
     // F6.3-CLOSE-02: the cap counts forward depots (sectors holding only storage and grid nodes), not
     // the colony's ordinary stores (a starter colony with 4 stores never built a single forward depot).
     const stores = body.sectors.reduce((a, q) => a + (q.owner === st.id && (q.buildings.storage ?? 0) > 0 && Object.entries(q.buildings).every(([k, x]) => !x || k === 'storage' || k === 'pylon') ? 1 : 0), 0);
-    if (stores >= AI_FORWARD_DEPOTS) continue;
+    if (stores >= AI_FORWARD_DEPOTS) {
+      report();
+      continue;
+    }
     // The depot's dock needs the grid: queue the pylon chain first (real orders, each validated).
     for (const x of adv.gridPath) if (!col.orders.some((o) => o.building === 'pylon' && o.sector === x)) issue({ type: 'build', bodyId: body.id, sector: x, building: 'pylon' });
     issue({ type: 'build', bodyId: body.id, sector: at, building: 'storage' });

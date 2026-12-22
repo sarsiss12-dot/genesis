@@ -84,10 +84,10 @@ export const MAX_ORDER_CAP = 12;
 export function orderCap(population: number): number {
   return Math.min(MAX_ORDER_CAP, MAX_ACTIVE_ORDERS + Math.floor(Math.max(0, population) / ORDERS_PER_POP));
 }
-/** Orders that progress this hour: the first `cap` unpaused ones. */
+/** Orders that progress this hour: the first `cap` unpaused ones (modules waiting for their hull take none). */
 export function activeOrders(col: Pick<Colony, 'orders'>, cap = MAX_ACTIVE_ORDERS): number {
   let n = 0;
-  for (const o of col.orders ?? []) if (!o.paused && ++n >= cap) break;
+  for (const o of col.orders ?? []) if (!o.paused && o.after === undefined && ++n >= cap) break;
   return n;
 }
 /** Foragers / hunters / fishers per sector open to wild harvest. */

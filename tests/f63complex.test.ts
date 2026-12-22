@@ -4,12 +4,12 @@ import { Session, hashState } from '../src/sim/session';
 import { createSave, loadSave } from '../src/persist/save';
 import { validateState } from '../src/persist/validate';
 import { validateCommand, type Command } from '../src/sim/commands';
-import { complexDemolishPreview, planHour } from '../src/sim/economy';
+import { planHour, reconcileAll } from '../src/sim/economy';
+import { demolishComplexPreview } from '../src/sim/complexes';
 import { colonyFlows } from '../src/sim/life';
-import { syncAllSites } from '../src/sim/sites';
 import { DEFAULT_SPECIES } from '../src/sim/species';
 import { computeActivity } from '../src/app/activity';
-import { foundationLean, FOUNDATION_LEAN_MAX } from '../src/app/render';
+import { FOUNDATION_LEAN_MAX, placeFoot } from '../src/app/render';
 import { testConfig } from './helpers';
 
 const world = (seed = 'f63c') => {
@@ -21,7 +21,8 @@ const world = (seed = 'f63c') => {
   Object.assign(col.stock, { steel: 5000, wire: 5000, components: 5000, silicate: 5000, carbon: 5000, iron: 5000, copper: 5000 });
   const sec = body.sectors.filter((q) => q.owner === st.id).sort((a, b) => b.population - a.population)[0]!;
   for (const b of Object.keys(sec.buildings)) if (b !== 'housing') delete sec.buildings[b as keyof typeof sec.buildings];
-  syncAllSites(s.state);
+  delete sec.macro;
+  reconcileAll(s.state);
   return { s, st, col, body, sec };
 };
 const env = (x: ReturnType<typeof world>, cmd: Command) => ({ issuer: x.st.id, cmd });
@@ -31,41 +32,42 @@ const run = (s: Session, n: number) => {
 const buildCampus = (x: ReturnType<typeof world>) => {
   expect(x.s.submit(env(x, { type: 'buildComplex', bodyId: x.body.id, sector: x.sec.index, template: 'campus' }))).toEqual({ ok: true });
   x.s.tick();
-  for (let k = 0; k < 30 * 1440 && x.col.orders.some((o) => o.group !== undefined); k += 60) run(x.s, 60);
-  const cx = (x.sec.sites ?? []).find((q) => q.complex !== undefined && q.type === 'techlab')!.complex!;
+  for (let k = 0; k < 30 * 1440 && x.col.orders.some((o) => o.complex !== undefined); k += 60) run(x.s, 60);
+  const cx = x.sec.macro!.find((c) => c.modules.some((m) => m.type === 'techlab'))!.id;
   return cx;
 };
 
 describe('F6.3-04 whole-complex demolition', () => {
-  it('one command queues one demolition per member site as one group; done removes exactly those sites and refunds scrap', () => {
+  it('one command queues one order for the whole complex; done removes exactly its modules, frees the slot and refunds scrap', () => {
     const x = world();
     const cx = buildCampus(x);
-    const members = (x.sec.sites ?? []).filter((q) => q.complex === cx).map((q) => q.id);
+    const c = x.sec.macro!.find((q) => q.id === cx)!;
+    const members = c.modules.map((q) => q.id);
     expect(members.length).toBe(3);
     const housing = x.sec.buildings.housing ?? 0;
-    const p = complexDemolishPreview(x.s.state, x.st.id, x.body.id, x.sec.index, cx);
+    const p = demolishComplexPreview(x.s.state, x.st.id, x.body.id, x.sec.index, cx);
     expect(p.ok, p.reason ?? '').toBe(true);
-    expect(p.label).toBe('Bilim kompleksi');
-    expect(p.members.map((m) => m.site).sort()).toEqual([...members].sort());
+    expect(p.label).toBe('Araştırma kompleksi');
+    expect(p.members.map((m) => m.module).sort()).toEqual([...members].sort());
     expect(Object.keys(p.scrap).length).toBeGreaterThan(0);
     expect(x.s.submit(env(x, { type: 'demolishComplex', bodyId: x.body.id, sector: x.sec.index, complex: cx, confirm: true }))).toEqual({ ok: true });
     x.s.tick();
     const g = x.col.orders.filter((o) => o.kind === 'demolish');
-    expect(g.length).toBe(3);
-    expect(new Set(g.map((o) => o.group)).size).toBe(1);
-    expect(g.map((o) => o.site).sort()).toEqual([...members].sort());
+    expect(g.length).toBe(1);
+    expect([g[0]!.complex, g[0]!.building]).toEqual([cx, null]);
+    // The complex works until it is down.
+    expect(x.sec.buildings.techlab).toBe(1);
     // A second command for the same complex is refused while queued (no double count).
     expect(validateCommand(x.s.state, env(x, { type: 'demolishComplex', bodyId: x.body.id, sector: x.sec.index, complex: cx, confirm: true })).ok).toBe(false);
     for (let k = 0; k < 20 * 1440 && x.col.orders.some((o) => o.kind === 'demolish'); k += 60) run(x.s, 60);
     expect(x.col.orders.some((o) => o.kind === 'demolish')).toBe(false);
-    expect((x.sec.sites ?? []).some((q) => members.includes(q.id))).toBe(false);
+    expect((x.sec.macro ?? []).some((q) => q.id === cx)).toBe(false);
     expect(x.sec.buildings.techlab ?? 0).toBe(0);
     expect(x.sec.buildings.housing ?? 0).toBe(housing);
-    expect(x.sec.complexes?.[String(cx)]).toBeUndefined();
     expect(validateState(x.s.state)).toEqual([]);
   });
 
-  it('cancelling one member cancels the whole demolition group; save/load keeps site ids; host and foreign refused', () => {
+  it('a cancelled demolition leaves the complex whole; save/load keeps it; host and foreign refused', () => {
     const x = world('f63c2');
     const cx = buildCampus(x);
     x.s.submit(env(x, { type: 'demolishComplex', bodyId: x.body.id, sector: x.sec.index, complex: cx, confirm: true }));
@@ -77,7 +79,7 @@ describe('F6.3-04 whole-complex demolition', () => {
     x.s.submit(env(x, { type: 'order', bodyId: x.body.id, orderId: g[0]!.id, op: 'cancel' }));
     x.s.tick();
     expect(x.col.orders.some((o) => o.kind === 'demolish')).toBe(false);
-    expect((x.sec.sites ?? []).filter((q) => q.complex === cx).length).toBe(3);
+    expect(x.sec.macro!.find((q) => q.id === cx)!.modules.length).toBe(3);
     expect(validateCommand(x.s.state, { issuer: 'host', cmd: { type: 'demolishComplex', bodyId: x.body.id, sector: x.sec.index, complex: cx, confirm: true } }).ok).toBe(false);
     const other = x.s.state.states[1]!;
     expect(validateCommand(x.s.state, { issuer: other.id, cmd: { type: 'demolishComplex', bodyId: x.body.id, sector: x.sec.index, complex: cx, confirm: true } }).ok).toBe(false);
@@ -110,9 +112,23 @@ describe('F6.3-04 activity layer data', () => {
     expect(computeActivity(x.s.state, other.id, x.body.id, () => false).filter((i) => x.body.sectors[i.sector]!.owner === x.st.id)).toEqual([]);
   });
 
-  it('foundations: small lean kept, larger slopes stand upright on a plinth', () => {
-    expect(foundationLean(0.03)).toBeCloseTo(0.03);
-    expect(foundationLean(0.5)).toBe(FOUNDATION_LEAN_MAX);
-    expect(foundationLean(-0.5)).toBe(-FOUNDATION_LEAN_MAX);
+  it('foundations: a complex leans a little with its ground, stands on its highest point and never floats', () => {
+    const x = world();
+    const r0 = 2400;
+    const n = x.body.sectors.length;
+    // Ground rising / falling by `slope` along the footprint (body angle in turns).
+    const mid = (3 + 0.5) / n;
+    const on = (slope: number) => placeFoot(x.body, r0, 0, 3, 0, 3, { at: (a) => 1 + slope * (a - mid) * Math.PI * 2 });
+    const flat = mid * Math.PI * 2 + Math.PI / 2;
+    // Rising towards +x turns the building the same way (-y is up): a smaller angle on the screen.
+    expect(on(0.5).rot).toBeCloseTo(flat - FOUNDATION_LEAN_MAX);
+    expect(on(-0.5).rot).toBeCloseTo(flat + FOUNDATION_LEAN_MAX);
+    for (const slope of [0, 0.03, 0.25, -0.25]) {
+      const m = on(slope);
+      expect(Math.abs(m.rot - flat)).toBeLessThanOrEqual(FOUNDATION_LEAN_MAX + 1e-9);
+      // The floor (y = 0) is at or above every ground point, and touches the highest one.
+      expect(Math.min(...m.ground.map((q) => q[1]))).toBeCloseTo(0, 6);
+      expect(m.hw * 2).toBeCloseTo(m.u * 3 * 0.76, 6);
+    }
   });
 });

@@ -290,6 +290,10 @@ import type { Body as BodyT, Colony, Material, PoliticalState } from '../src/sim
 const homeOf = (s: GameState) => s.bodies.find((b) => b.id === s.homeBodyId)!;
 const me = (s: GameState) => s.states[0]!;
 const myCol = (s: GameState) => colonyOf(me(s), s.homeBodyId)!;
+/** KOMPLEKS-1: the start mine stands beside the depot sector (its slots hold power, stores and works). */
+const mineSector = (s: GameState) => homeOf(s).sectors.find((x) => x.owner === me(s).id && (x.buildings.mine ?? 0) > 0)!;
+/** KOMPLEKS-1: own sector where one more housing module joins a standing life complex. */
+const housingSite = (s: GameState) => homeOf(s).sectors.find((x) => x.owner === me(s).id && buildPreview(s, me(s).id, homeOf(s).id, x.index, 'housing').plan?.op === 'module')!;
 const capSector = (s: GameState) => homeOf(s).sectors.find((x) => x.owner === me(s).id && (x.buildings.pylon ?? 0) > 0)!;
 const env = (s: GameState, cmd: Envelope['cmd']): Envelope => ({ issuer: me(s).id, cmd });
 const sumStock = (s: GameState, m: Material) => s.states.reduce((a, st) => a + (st.stock[m] ?? 0) + (st.life?.colonies.reduce((c, col) => c + (col.stock[m] ?? 0) + col.orders.reduce((o, x) => o + (x.held[m] ?? 0), 0), 0) ?? 0), 0);
@@ -342,7 +346,7 @@ describe('local resource ledger (F4.0-02)', () => {
 
   it('reservation is atomic: an order holds its materials, a second order cannot spend them, cancel returns them', () => {
     const s = game();
-    const cap = capSector(s.state);
+    const cap = mineSector(s.state);
     const col = myCol(s.state);
     col.stock = { silicate: 100, steel: 30 };
     expect(validateCommand(s.state, env(s.state, { type: 'build', bodyId: s.state.homeBodyId, sector: cap.index, building: 'mine' })).ok).toBe(true);
@@ -368,7 +372,7 @@ describe('deposits, survey and mining (F4.0-03)', () => {
     for (const sec of home.sectors) for (const k of [...Object.keys(sec.surface), ...Object.keys(sec.underground)]) found.add(k);
     expect(found.has('copper') || found.has('aluminum')).toBe(true);
     // Starter deposits in the first sector: the basic build/energy chain is reachable.
-    const cap = capSector(s);
+    const cap = mineSector(s);
     for (const r of ['silicate', 'iron', 'carbon', 'copper'] as const) expect(cap.surface[r] ?? 0).toBeGreaterThan(0);
     expect(validateCommand(s, env(s, { type: 'setTarget', bodyId: home.id, material: 'uranium', amount: 10 })).ok).toBe(false);
     expect(validateCommand(s, env(s, { type: 'setTarget', bodyId: home.id, material: 'copper', amount: 10 })).ok).toBe(true);
@@ -376,7 +380,7 @@ describe('deposits, survey and mining (F4.0-03)', () => {
 
   it('a mine extracts over time with workers and power from an analysed deposit; reserves deplete; extract is not instant', () => {
     const s = game(sp(), 50000, 'mine');
-    const cap = capSector(s.state);
+    const cap = mineSector(s.state);
     const col = myCol(s.state);
     const before = { ...cap.surface };
     const raw = (m: Record<string, number | undefined>) => Object.keys(before).reduce((a, k) => a + (m[k] ?? 0), 0);
@@ -484,6 +488,7 @@ describe('power grid (F4.0-05)', () => {
     const st = me(s.state);
     const col = myCol(s.state);
     const body = homeOf(s.state);
+    for (const x of body.sectors) if (x.owner === st.id) delete x.buildings.mine;
     Object.assign(cap.buildings, { solar: 0, geothermal: 1, mine: 1, refinery: 4 });
     delete cap.buildings.solar;
     const g = gridHour(s.state, body, st, col, s.state.tick, false);
@@ -543,7 +548,8 @@ describe('construction queue, capacity and damage (F4.0-06)', () => {
 
   it('meteor damage destroys progress; redoing it needs new materials; totals stay consistent', () => {
     const s = game();
-    const cap = capSector(s.state);
+    // KOMPLEKS-1: a sector whose life complex has a free module place.
+    const cap = housingSite(s.state);
     const col = myCol(s.state);
     for (const sec of homeOf(s.state).sectors) if (sec.owner === me(s.state).id) delete sec.buildings.mine;
     const mineOnly = (m: Material) => (col.stock[m] ?? 0) + col.orders.reduce((a, x) => a + (x.held[m] ?? 0), 0);
@@ -554,7 +560,7 @@ describe('construction queue, capacity and damage (F4.0-06)', () => {
     const silicate0 = mineOnly('silicate');
     damageOrders(s.state, homeOf(s.state), cap.index, 500);
     expect(o.done).toBeLessThan(o.work);
-    run(s, 3 * DAY_TICKS);
+    run(s, 10 * DAY_TICKS); // a housing module is three homes of work
     expect(col.orders.some((x) => x.id === o.id)).toBe(false);
     // Lost progress cost extra silicate from the colony stock (beyond what the order held).
     expect(mineOnly('silicate')).toBeLessThan(silicate0);
@@ -672,14 +678,14 @@ describe('save, projection and AI economy (F4.0-09/10)', () => {
     for (const sec of homeOf(s.state).sectors) if (sec.owner === me(s.state).id) for (const b of ['mine', 'refinery', 'workshop'] as const) delete sec.buildings[b];
     const all = () => total(col.stock) + col.orders.reduce((a, o) => a + total(o.held), 0);
     const t0 = all();
-    const cap = capSector(s.state);
-    s.submit(env(s.state, { type: 'build', bodyId: s.state.homeBodyId, sector: cap.index, building: 'housing' }));
-    s.submit(env(s.state, { type: 'build', bodyId: s.state.homeBodyId, sector: cap.index, building: 'storage' }));
+    s.submit(env(s.state, { type: 'build', bodyId: s.state.homeBodyId, sector: housingSite(s.state).index, building: 'housing' }));
+    s.submit(env(s.state, { type: 'build', bodyId: s.state.homeBodyId, sector: capSector(s.state).index, building: 'storage' }));
     s.tick();
     expect(all()).toBe(t0);
+    expect(col.orders.map((o) => o.building)).toEqual(['housing', 'storage']);
     s.submit(env(s.state, { type: 'order', bodyId: s.state.homeBodyId, orderId: col.orders[1]!.id, op: 'cancel' }));
-    run(s, 2 * DAY_TICKS);
-    // Only the finished housing consumed materials: exactly its cost.
-    expect(t0 - all()).toBe(total(BUILD_COST_V2.housing));
+    run(s, 8 * DAY_TICKS);
+    // Only the finished housing module (3 homes) consumed materials: exactly its cost.
+    expect(t0 - all()).toBe(3 * total(BUILD_COST_V2.housing));
   });
 });

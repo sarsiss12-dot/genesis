@@ -8,7 +8,8 @@ import { describe, expect, it } from 'vitest';
 import { Session, hashState } from '../src/sim/session';
 import { createSave, loadSave } from '../src/persist/save';
 import { validateState } from '../src/persist/validate';
-import { siteArt, syncAllSites } from '../src/sim/sites';
+import { siteArt } from '../src/sim/sites';
+import { reconcileAll } from '../src/sim/economy';
 import { BIOCHEM_SOLVENTS, DEFAULT_SPECIES } from '../src/sim/species';
 import { drawArchBuilding } from '../src/app/architectureArt';
 import { ART_BASES, drawHall, HALL_TYPES } from '../src/app/baseArt';
@@ -25,15 +26,16 @@ const world = (biochem: 'carbon' | 'silicon' | 'boron' | 'carbonSilicon' = 'sili
   Object.assign(col.stock, { steel: 5000, wire: 5000, components: 5000, silicate: 5000, carbon: 5000, iron: 5000, copper: 5000 });
   const sec = body.sectors.filter((q) => q.owner === st.id).sort((a, b) => b.population - a.population)[0]!;
   for (const b of Object.keys(sec.buildings)) if (b !== 'housing') delete sec.buildings[b as keyof typeof sec.buildings];
-  syncAllSites(s.state);
+  delete sec.macro;
+  reconcileAll(s.state);
   return { s, st, col, body, sec };
 };
 const buildCampus = (x: ReturnType<typeof world>) => {
   expect(x.s.submit({ issuer: x.st.id, cmd: { type: 'buildComplex', bodyId: x.body.id, sector: x.sec.index, template: 'campus' } })).toEqual({ ok: true });
   x.s.tick();
-  expect(x.col.orders.filter((o) => o.group !== undefined)).toHaveLength(3);
-  for (let k = 0; k < 20 * 1440 && x.col.orders.some((o) => o.group !== undefined); k += 60) for (let i = 0; i < 60; i++) x.s.tick();
-  const labs = (x.sec.sites ?? []).filter((q) => q.type === 'biolab' || q.type === 'techlab' || q.type === 'observatory');
+  expect(x.col.orders.filter((o) => o.after !== undefined)).toHaveLength(3);
+  for (let k = 0; k < 20 * 1440 && x.col.orders.some((o) => o.complex !== undefined); k += 60) for (let i = 0; i < 60; i++) x.s.tick();
+  const labs = (x.sec.macro ?? []).flatMap((c) => c.modules).filter((q) => q.type === 'biolab' || q.type === 'techlab' || q.type === 'observatory');
   expect(labs).toHaveLength(3);
   return labs;
 };
@@ -77,11 +79,11 @@ describe('F6.3-ART base-element architecture', () => {
     const back = loadSave(createSave(x.s.state, x.s.log));
     expect(hashState(back.state)).toBe(hashState(x.s.state));
     const sec = back.state.bodies.find((b) => b.id === x.body.id)!.sectors[x.sec.index]!;
-    expect(sec.sites!.filter((q) => q.type === 'techlab')[0]!.art).toEqual({ style: labs[0]!.art!.style, base: 'silicon' });
+    expect(sec.macro!.flatMap((c) => c.modules).find((q) => q.type === 'techlab')!.art).toEqual({ style: labs[0]!.art!.style, base: 'silicon' });
     // A bad profile is rejected by the validator.
     const bad = structuredClone(x.s.state);
-    bad.bodies.find((b) => b.id === x.body.id)!.sectors[x.sec.index]!.sites!.find((q) => q.type === 'techlab')!.art = { style: 'lattice', base: 'iron' as never };
-    expect(validateState(bad).some((e) => e.includes('bad site'))).toBe(true);
+    bad.bodies.find((b) => b.id === x.body.id)!.sectors[x.sec.index]!.macro!.flatMap((c) => c.modules).find((q) => q.type === 'techlab')!.art = { style: 'lattice', base: 'iron' as never };
+    expect(validateState(bad).some((e) => e.includes('bad module'))).toBe(true);
   });
 
   it('a change of owner does not rebuild the look; a new building takes the new owner profile', () => {
@@ -101,7 +103,7 @@ describe('F6.3-ART base-element architecture', () => {
     buildCampus(a);
     buildCampus(b);
     // Strip every stored profile from b, then run both a further day.
-    for (const body of b.s.state.bodies) for (const sec of body.sectors) for (const q of sec.sites ?? []) delete q.art;
+    for (const body of b.s.state.bodies) for (const sec of body.sectors) for (const c of sec.macro ?? []) for (const q of [c, ...c.modules]) delete q.art;
     for (let i = 0; i < 1440; i++) {
       a.s.tick();
       b.s.tick();

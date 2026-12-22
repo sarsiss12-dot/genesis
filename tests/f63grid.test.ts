@@ -171,20 +171,22 @@ describe('F6.3-01 grid access and automatic link plan', () => {
     expect(x.s.submit(env(x, { type: 'build', bodyId: x.body.id, sector: t.index, building: 'mine' }))).toEqual({ ok: true });
     x.s.tick();
     const consumer = x.col.orders.find((o) => o.building === 'mine' && o.sector === t.index)!;
-    const links = x.col.orders.filter((o) => o.gridFor === consumer.id);
+    // KOMPLEKS-1: the links belong to the hull the mine module stands in.
+    const head = consumer.after ?? consumer.id;
+    const links = x.col.orders.filter((o) => o.gridFor === head);
     expect(links.map((o) => o.sector).sort((a, b) => a - b)).toEqual(p.gridPlan!.pylons.map((q) => q.sector));
     // A second consumer there needs no new link (pending pylons count as nodes).
     const p2 = buildPreview(x.s.state, x.st.id, x.body.id, t.index, 'workshop');
     expect(p2.gridPlan).toBeUndefined();
-    expect(x.s.submit(env(x, { type: 'order', bodyId: x.body.id, orderId: consumer.id, op: 'cancel' }))).toEqual({ ok: true });
+    expect(x.s.submit(env(x, { type: 'order', bodyId: x.body.id, orderId: head, op: 'cancel' }))).toEqual({ ok: true });
     x.s.tick();
-    expect(x.col.orders.some((o) => o.gridFor === consumer.id)).toBe(false);
+    expect(x.col.orders.some((o) => o.gridFor === head || o.id === consumer.id)).toBe(false);
     for (const [m, v] of Object.entries(JSON.parse(before) as Record<string, number>)) expect(x.col.stock[m as keyof typeof x.col.stock] ?? 0, m).toBeGreaterThanOrEqual(v - 1);
   });
 
   it('a connected sector needs no link; automatic extension off is a saved preference; save/load and replay hold', () => {
     const x = world('land', 50000);
-    const near = x.body.sectors.find((q) => q.owner === x.st.id && q.population > 0)!;
+    const near = x.body.sectors.find((q) => q.owner === x.st.id && q.population > 0 && buildPreview(x.s.state, x.st.id, x.body.id, q.index, 'mine').ok)!;
     const pn = buildPreview(x.s.state, x.st.id, x.body.id, near.index, 'mine');
     expect(pn.gridPlan).toBeUndefined();
     expect(pn.grid?.kind).toBe('connected');

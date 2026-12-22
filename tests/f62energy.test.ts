@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { Session, hashState } from '../src/sim/session';
 import { createSave, loadSave } from '../src/persist/save';
 import { validateCommand } from '../src/sim/commands';
-import { syncAllSites } from '../src/sim/sites';
+import { reconcileAll } from '../src/sim/economy';
 import { gridHour, BATTERY_KW } from '../src/sim/economy';
 import { colonyFlows, laborOrder, smoothJobs, targetJobs, zeroJobs } from '../src/sim/life';
 import { dockService, spawnVehicle, template, vehicleStats, VEHICLE_TECH } from '../src/sim/vehicles';
@@ -31,7 +31,7 @@ function controlled(x: { st: PoliticalState; col: Colony; body: Body; s: Session
     }
   home.buildings.geothermal = (home.buildings.geothermal ?? 0) + 1;
   home.buildings.battery = 2;
-  syncAllSites(x.s.state);
+  reconcileAll(x.s.state);
   for (const k of Object.keys(x.col.charge)) x.col.charge[k] = 0;
   return home;
 }
@@ -99,7 +99,7 @@ describe('F6.2-01 power-plant staffing', () => {
       own[0]!.buildings.mine = (own[0]!.buildings.mine ?? 0) + 30;
       own[0]!.buildings.geothermal = (own[0]!.buildings.geothermal ?? 0) + 20;
       own[1 % own.length]!.buildings.techlab = (own[1 % own.length]!.buildings.techlab ?? 0) + 60;
-      syncAllSites(x.s.state);
+      reconcileAll(x.s.state);
       x.col.labor.levels = lv === 'high' ? { mining: 'high' } : { mining: 'low' };
       run(x.s, 12 * 60);
       const f = colonyFlows(x.s.state, x.st, x.col);

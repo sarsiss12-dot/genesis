@@ -1,3 +1,4 @@
+import { buildPreview } from '../src/sim/economy';
 // F2.0-03..05: species model, species <-> homeworld compatibility, seeded AI
 // species and their start bodies, gameplay effects, save/protocol isolation.
 import { describe, expect, it } from 'vitest';
@@ -289,7 +290,7 @@ describe('species effects in the simulation (F2.0-03)', () => {
     const mine = home.sectors.filter((s) => s.owner === me && s.population > 0);
     expect(mine.length).toBeGreaterThan(0);
     for (const s of mine) expect(s.elevationM).toBeLessThan(home.seaLevelM);
-    const sec = mine[0]!;
+    const sec = mine.find((q) => buildPreview(w, me, home.id, q.index, 'farm').plan?.op === 'module')!;
     expect(validateCommand(w, { issuer: me, cmd: { type: 'build', bodyId: home.id, sector: sec.index, building: 'farm' } })).toEqual({ ok: true });
     const landOwned = home.sectors.find((s) => s.owner === me && s.elevationM >= home.seaLevelM);
     if (landOwned) expect(validateCommand(w, { issuer: me, cmd: { type: 'build', bodyId: home.id, sector: landOwned.index, building: 'farm' } }).ok).toBe(false);
@@ -306,7 +307,7 @@ describe('species effects in the simulation (F2.0-03)', () => {
     expect(col.orders).toHaveLength(1);
     for (let i = 0; i < 5 * 1440 && col.orders.length; i++) s.tick();
     expect(col.orders).toHaveLength(0);
-    expect(s.state.bodies.find((b) => b.id === home.id)!.sectors[sec.index]!.buildings.farm).toBe(farms + 1);
+    expect(s.state.bodies.find((b) => b.id === home.id)!.sectors[sec.index]!.buildings.farm).toBe(farms + 2); // one standard module (KOMPLEKS-1)
   });
 
   it('build cost, excavation cost, impact losses and unit speed follow the species', () => {

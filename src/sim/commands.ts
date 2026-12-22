@@ -8,8 +8,9 @@ import { applyAssign, assignCheck, assignShape, type AssignCommand } from './ass
 import { blockedReason, blockedText, buildCost, canBuildIn, designOf, excavateCost } from './speciesRules';
 import { CLASSIC_BUILDINGS, EXCAVATE_MAX_DAMAGE, maxUndergroundSlots, UNDERGROUND_BUILDINGS } from './constants';
 import { applyResearch, FOCI, RESEARCH_OPS, researchBlock, type ResearchOp } from './research';
-import { buildPreview, complexDemolishPreview, complexPreview, surveyTicks, cancelOrder, canonicalMats, demolishPreview, excavatePreview, lockedReason, placeOrder, queueGridPlan, rangeSectors, MAX_TEMPLATES, templatePreview, zoneName, zoneOverlaps, BUILD_WORK, DEMOLISH_WORK_PERMILLE } from './economy';
-import { COMPLEX_TEMPLATE_IDS, type ComplexTemplate } from './sites';
+import { buildPreview, surveyTicks, cancelOrder, canonicalMats, demolishPreview, excavatePreview, lockedReason, placeOrder, rangeSectors, MAX_TEMPLATES, templatePreview, zoneName, zoneOverlaps, BUILD_WORK, DEMOLISH_WORK_PERMILLE } from './economy';
+import { applyDemolish, applyPlan, applyToggle, COMPLEX_TEMPLATE_IDS, demolishComplexPreview, planFound, planGrow, planModules, planRaise, planTemplate, toggleBlock, type ComplexPlan, type ComplexTemplate, type ModulePick } from './complexes';
+import { MACRO_SLOTS, MODULES_PER_SLOT } from './macro';
 import { isOcean, sectorOf } from './coords';
 import { wrapTurns } from './dmath';
 import { findBody } from './orbit';
@@ -17,7 +18,7 @@ import { skyLevel } from './sky';
 import { sightFn } from './sight';
 import { mapsFn } from './knowledge';
 import { nearestUnknown, retargetExplorer } from './explore';
-import { BUILDING_TYPES, HARVEST_MODES, JOBS, JOB_LEVELS, LABOR_MODES, MATERIALS, POWER_USES, RESOURCES, ZONE_AUTO, ZONE_KINDS, type BuildingMap, type BuildingType, type Controller, type GameState, type Material, type PowerUse, type ZoneAuto, type ZoneKind, type HarvestMode, type ResearchFocus, type Id, type Job, type JobLevel, type JobMap, type LaborMode, type Resource, type ResourceMap, type Unit } from './types';
+import { BUILDING_TYPES, COMPLEX_FAMILIES, HARVEST_MODES, JOBS, JOB_LEVELS, LABOR_MODES, MATERIALS, POWER_USES, RESOURCES, ZONE_AUTO, ZONE_KINDS, type BuildingMap, type BuildingType, type ComplexFamily, type Controller, type GameState, type Material, type PowerUse, type ZoneAuto, type ZoneKind, type HarvestMode, type ResearchFocus, type Id, type Job, type JobLevel, type JobMap, type LaborMode, type ModuleTier, type Resource, type ResourceMap, type Unit } from './types';
 import { colonyFlows, colonyOf } from './life';
 import { FLUID_SPEC, type Fluid } from './fluids';
 import { floraCap } from './biosphere';
@@ -26,11 +27,25 @@ import { applyTeam, teamCheck, teamShape, type TeamCommand } from './teams';
 
 export type Issuer = Id | 'host';
 
+/**
+ * KOMPLEKS-1: complexes of one sector. found: 1-3 adjacent macro slots with the first modules; module:
+ * more modules in free places; grow: one more adjacent slot (modules given wait for it); raise: fill an
+ * incomplete module up or rebuild it large; remove: take one module down; toggle: switch one off or on.
+ */
+export type ComplexCommand = { type: 'complex'; bodyId: Id; sector: number } & (
+  | { op: 'found'; slot: number; width: number; family: ComplexFamily; modules: ModulePick[] }
+  | { op: 'module'; complex: Id; modules: ModulePick[] }
+  | { op: 'grow'; complex: Id; modules?: ModulePick[] }
+  | { op: 'raise'; complex: Id; module: Id; tier?: ModuleTier }
+  | { op: 'remove'; complex: Id; module: Id; confirm: boolean }
+  | { op: 'toggle'; complex: Id; module: Id; on: boolean }
+);
+
 export type Command =
   | { type: 'moveUnit'; unitId: Id; targetAngle: number }
   | { type: 'explore'; unitId: Id; survey?: boolean }
-  | { type: 'build'; bodyId: Id; sector: number; building: BuildingType; layer?: 'surface' | 'underground'; slot?: number }
-  /** F6.2-02: a complex template over adjacent slots (first slot given, or the nearest free footprint). */
+  | { type: 'build'; bodyId: Id; sector: number; building: BuildingType; layer?: 'surface' | 'underground'; slot?: number; tier?: ModuleTier }
+  /** F6.2-02 / KOMPLEKS-1: a ready plan: found a complex with its modules (macro slot given, or the first that fits). */
   | { type: 'buildComplex'; bodyId: Id; sector: number; template: ComplexTemplate; slot?: number }
   | { type: 'excavate'; bodyId: Id; sector: number }
   | { type: 'extract'; bodyId: Id; sector: number; resource: Resource; amount: number }
@@ -55,6 +70,7 @@ export type Command =
   /** F4.0-07: bulk demolition orders over a sector range (0/360 wrap); critical losses need confirm. */
   | { type: 'demolish'; bodyId: Id; from: number; to: number; layer: 'surface' | 'underground'; building: BuildingType | null; count: number; confirm: boolean }
   | { type: 'demolishComplex'; bodyId: Id; sector: number; complex: Id; confirm: boolean }
+  | ComplexCommand
   | AssignCommand
   /** F4.0-06: work order control. */
   | { type: 'order'; bodyId: Id; orderId: Id; op: 'pause' | 'resume' | 'cancel' | 'top' }
@@ -110,12 +126,27 @@ export function validateShape(env: unknown): Validation {
       if (!BUILDING_TYPES.includes(c.building as BuildingType)) return fail(`build.building must be one of ${BUILDING_TYPES.join(', ')}`);
       if ('layer' in c && c.layer !== 'surface' && c.layer !== 'underground') return fail('build.layer must be "surface" or "underground"');
       if ('slot' in c && c.slot !== undefined && (!isSafeInt(c.slot) || (c.slot as number) < 0)) return fail('build.slot must be a non-negative integer');
+      if (c.tier !== undefined && c.tier !== 's' && c.tier !== 'l') return fail('build.tier must be "s" or "l"');
       return ok;
     case 'buildComplex':
       if (!isSafeInt(c.bodyId) || !isSafeInt(c.sector)) return fail('buildComplex.bodyId/sector must be integers');
       if (!COMPLEX_TEMPLATE_IDS.includes(c.template as ComplexTemplate)) return fail(`buildComplex.template must be one of ${COMPLEX_TEMPLATE_IDS.join(', ')}`);
       if ('slot' in c && c.slot !== undefined && (!isSafeInt(c.slot) || (c.slot as number) < 0)) return fail('buildComplex.slot must be a non-negative integer');
       return ok;
+    case 'complex': {
+      if (!isSafeInt(c.bodyId) || !isSafeInt(c.sector)) return fail('complex.bodyId/sector must be integers');
+      const picks = (v: unknown, min: number): boolean =>
+        Array.isArray(v) && v.length >= min && v.length <= MACRO_SLOTS * MODULES_PER_SLOT && v.every((p) => isObj(p) && BUILDING_TYPES.includes(p.type as BuildingType) && (p.tier === undefined || p.tier === 's' || p.tier === 'l') && isSafeInt(p.n) && (p.n as number) >= 1 && (p.n as number) <= MACRO_SLOTS * MODULES_PER_SLOT);
+      if (c.op === 'found') return isSafeInt(c.slot) && isSafeInt(c.width) && COMPLEX_FAMILIES.includes(c.family as ComplexFamily) && picks(c.modules, 1) ? ok : fail('complex found needs slot, width, family and modules');
+      if (!isSafeInt(c.complex)) return fail('complex.complex must be an integer');
+      if (c.op === 'module') return picks(c.modules, 1) ? ok : fail('complex module needs modules');
+      if (c.op === 'grow') return c.modules === undefined || picks(c.modules, 0) ? ok : fail('complex grow: bad modules');
+      if (!isSafeInt(c.module)) return fail('complex.module must be an integer');
+      if (c.op === 'raise') return c.tier === undefined || c.tier === 's' || c.tier === 'l' ? ok : fail('complex raise: bad tier');
+      if (c.op === 'remove') return typeof c.confirm === 'boolean' ? ok : fail('complex remove needs confirm');
+      if (c.op === 'toggle') return typeof c.on === 'boolean' ? ok : fail('complex toggle needs on');
+      return fail('complex.op must be found, module, grow, raise, remove or toggle');
+    }
     case 'excavate':
       if (!isSafeInt(c.bodyId) || !isSafeInt(c.sector)) return fail('excavate.bodyId/sector must be integers');
       return ok;
@@ -270,6 +301,14 @@ function stateExists(state: GameState, id: Id): boolean {
   return state.states.some((s) => s.id === id);
 }
 
+/** KOMPLEKS-1: the plan behind a building complex command (preview, validation and application share it). */
+export function complexPlan(state: GameState, stId: Id, cmd: Extract<ComplexCommand, { op: 'found' | 'module' | 'grow' | 'raise' }>): ComplexPlan {
+  if (cmd.op === 'found') return planFound(state, stId, cmd.bodyId, cmd.sector, cmd.slot, cmd.width, cmd.modules, cmd.family);
+  if (cmd.op === 'module') return planModules(state, stId, cmd.bodyId, cmd.sector, cmd.complex, cmd.modules);
+  if (cmd.op === 'grow') return planGrow(state, stId, cmd.bodyId, cmd.sector, cmd.complex, cmd.modules ?? []);
+  return planRaise(state, stId, cmd.bodyId, cmd.sector, cmd.complex, cmd.module, cmd.tier);
+}
+
 /** Full validation against the current state, including authorisation. */
 /** F5.1-01: a foreign unit the issuer cannot see answers exactly like a missing one. */
 function foreignUnit(state: GameState, issuer: Id, u: Unit): string {
@@ -322,7 +361,7 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       if (sec.owner !== issuer) return fail(`sector ${sec.index} is not owned by state ${issuer}`);
       if (state.states.find((s) => s.id === issuer)!.life) {
         // F4.0-06: species worlds queue a work order (same check as the preview).
-        const p = buildPreview(state, issuer, body.id, sec.index, cmd.building, cmd.layer ?? 'surface', cmd.slot ?? null);
+        const p = buildPreview(state, issuer, body.id, sec.index, cmd.building, cmd.layer ?? 'surface', cmd.slot ?? null, { tier: cmd.tier ?? 's' });
         return p.ok ? ok : fail(p.reason!);
       }
       if (!CLASSIC_BUILDINGS.includes(cmd.building)) return fail(`${cmd.building} klasik kipte yok (F4.0 binaları yalnızca tür kipinde)`);
@@ -349,7 +388,7 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       if (!sec) return fail(`sector ${cmd.sector} does not exist on body ${body.id}`);
       if (sec.owner !== issuer) return fail(`sector ${sec.index} is not owned by state ${issuer}`);
       if (!state.states.find((s) => s.id === issuer)!.life) return fail('kompleks şablonu yalnız tür kipinde');
-      const p = complexPreview(state, issuer, body.id, sec.index, cmd.template, cmd.slot ?? null);
+      const p = planTemplate(state, issuer, body.id, sec.index, cmd.template, cmd.slot ?? null);
       return p.ok ? ok : fail(p.reason!);
     }
     case 'excavate': {
@@ -448,9 +487,24 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       const why = assignCheck(state, issuer, cmd);
       return why ? fail(why) : ok;
     }
+    case 'complex': {
+      if (issuer === 'host') return fail('complex must be issued by a state');
+      if (cmd.op === 'toggle') {
+        const why = toggleBlock(state, issuer, cmd.bodyId, cmd.sector, cmd.complex, cmd.module, cmd.on);
+        return why ? fail(why) : ok;
+      }
+      if (cmd.op === 'remove') {
+        const p = demolishComplexPreview(state, issuer, cmd.bodyId, cmd.sector, cmd.complex, cmd.module);
+        if (!p.ok) return fail(p.reason!);
+        if (p.critical.length && !cmd.confirm) return fail(`kritik bina: ${p.critical.join('; ')} (onay gerekir)`);
+        return ok;
+      }
+      const p = complexPlan(state, issuer, cmd);
+      return p.ok ? ok : fail(p.reason!);
+    }
     case 'demolishComplex': {
       if (issuer === 'host') return fail('demolishComplex must be issued by a state');
-      const p = complexDemolishPreview(state, issuer, cmd.bodyId, cmd.sector, cmd.complex);
+      const p = demolishComplexPreview(state, issuer, cmd.bodyId, cmd.sector, cmd.complex);
       if (!p.ok) return fail(p.reason!);
       if (p.critical.length && !cmd.confirm) return fail(`kritik bina: ${p.critical.join('; ')} (onay gerekir)`);
       return ok;
@@ -573,10 +627,11 @@ export function applyCommand(state: GameState, env: Envelope): void {
       const sec = body.sectors[cmd.sector]!;
       const st = state.states.find((s) => s.id === issuer)!;
       if (st.life) {
-        const p = buildPreview(state, st.id, body.id, sec.index, cmd.building, cmd.layer ?? 'surface', cmd.slot ?? null);
-        const links = p.gridPlan ? queueGridPlan(state, colonyOf(st, body.id)!, p.gridPlan) : [];
-        const o = placeOrder(state, colonyOf(st, body.id)!, { kind: 'build', sector: sec.index, layer: cmd.layer ?? 'surface', building: cmd.building, work: p.work, cost: p.cost, zone: null, ...(p.slot !== undefined ? { slot: p.slot } : {}) });
-        for (const l of links) l.gridFor = o.id;
+        const p = buildPreview(state, st.id, body.id, sec.index, cmd.building, cmd.layer ?? 'surface', cmd.slot ?? null, { tier: cmd.tier ?? 's' });
+        const col = colonyOf(st, body.id)!;
+        // KOMPLEKS-1: a surface building is a module of a complex; pylons and underground buildings stay single orders.
+        if (p.plan) applyPlan(state, st, col, p.plan);
+        else placeOrder(state, col, { kind: 'build', sector: sec.index, layer: cmd.layer ?? 'surface', building: cmd.building, work: p.work, cost: p.cost, zone: null });
         return;
       }
       for (const [res, cost] of Object.entries(buildCost(designOf(state, issuer as Id), cmd.building)) as [Resource, number][]) addRes(st.stock, res, -cost);
@@ -587,11 +642,7 @@ export function applyCommand(state: GameState, env: Envelope): void {
     case 'buildComplex': {
       const st = state.states.find((s) => s.id === issuer)!;
       const col = colonyOf(st, cmd.bodyId)!;
-      const p = complexPreview(state, st.id, cmd.bodyId, cmd.sector, cmd.template, cmd.slot ?? null);
-      const links = p.gridPlan ? queueGridPlan(state, col, p.gridPlan) : [];
-      const group = state.nextId++;
-      for (const l of links) l.gridFor = group;
-      for (const m of p.members) placeOrder(state, col, { kind: 'build', sector: cmd.sector, layer: 'surface', building: m.building, work: m.work, cost: m.cost, zone: null, slot: m.slot, group, foot: p.foot! });
+      applyPlan(state, st, col, planTemplate(state, st.id, cmd.bodyId, cmd.sector, cmd.template, cmd.slot ?? null));
       return;
     }
     case 'excavate': {
@@ -692,27 +743,36 @@ export function applyCommand(state: GameState, env: Envelope): void {
     case 'assign':
       applyAssign(state, issuer as Id, cmd);
       return;
-    case 'demolishComplex': {
-      // F6.3-04: one demolition per member site, as one order group (cancel one = cancel all).
+    case 'complex': {
       const st = state.states.find((s) => s.id === issuer)!;
       const col = colonyOf(st, cmd.bodyId)!;
-      const p = complexDemolishPreview(state, st.id, cmd.bodyId, cmd.sector, cmd.complex);
-      const group = state.nextId++;
-      for (const m of p.members) placeOrder(state, col, { kind: 'demolish', sector: cmd.sector, layer: 'surface', building: m.building, work: Math.max(1, Math.floor((BUILD_WORK[m.building] * DEMOLISH_WORK_PERMILLE) / 1000)), cost: {}, zone: null, site: m.site, group });
+      if (cmd.op === 'toggle') applyToggle(state, cmd.bodyId, cmd.sector, cmd.complex, cmd.module, cmd.on);
+      else if (cmd.op === 'remove') applyDemolish(state, col, cmd.sector, cmd.complex, demolishComplexPreview(state, st.id, cmd.bodyId, cmd.sector, cmd.complex, cmd.module), cmd.module);
+      else applyPlan(state, st, col, complexPlan(state, st.id, cmd));
+      return;
+    }
+    case 'demolishComplex': {
+      // KOMPLEKS-1: one order takes the complex with its modules down when it is finished (they work until then).
+      const st = state.states.find((s) => s.id === issuer)!;
+      const col = colonyOf(st, cmd.bodyId)!;
+      applyDemolish(state, col, cmd.sector, cmd.complex, demolishComplexPreview(state, st.id, cmd.bodyId, cmd.sector, cmd.complex));
       return;
     }
     case 'demolish': {
       const st = state.states.find((s) => s.id === issuer)!;
       const col = colonyOf(st, cmd.bodyId)!;
       const p = demolishPreview(state, st.id, cmd.bodyId, cmd.from, cmd.to, cmd.layer, cmd.building, cmd.count);
-      for (const t of p.targets) for (let k = 0; k < t.n; k++) placeOrder(state, col, { kind: 'demolish', sector: t.sector, layer: cmd.layer, building: t.building, work: Math.max(1, Math.floor((BUILD_WORK[t.building] * DEMOLISH_WORK_PERMILLE) / 1000)), cost: {}, zone: null });
+      const work = (b: BuildingType, units: number) => Math.max(1, Math.floor((BUILD_WORK[b] * units * DEMOLISH_WORK_PERMILLE) / 1000));
+      for (const t of p.targets)
+        if (t.modules) for (const m of t.modules) placeOrder(state, col, { kind: 'demolish', sector: t.sector, layer: cmd.layer, building: t.building, work: work(t.building, m.units), cost: {}, zone: null, complex: m.complex, module: m.module, units: m.units });
+        else for (let k = 0; k < t.n; k++) placeOrder(state, col, { kind: 'demolish', sector: t.sector, layer: cmd.layer, building: t.building, work: Math.max(1, Math.floor((BUILD_WORK[t.building] * DEMOLISH_WORK_PERMILLE) / 1000)), cost: {}, zone: null });
       return;
     }
     case 'order': {
       const col = colonyOf(state.states.find((s) => s.id === issuer)!, cmd.bodyId)!;
       const i = col.orders.findIndex((o) => o.id === cmd.orderId);
       const o = col.orders[i]!;
-      if (cmd.op === 'cancel') cancelOrder(col, o.id);
+      if (cmd.op === 'cancel') cancelOrder(state, col, o.id);
       else if (cmd.op === 'top') col.orders.unshift(...col.orders.splice(i, 1));
       else o.paused = cmd.op === 'pause';
       return;

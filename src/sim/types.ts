@@ -83,6 +83,44 @@ export interface Sector {
   sites?: BuildingSite[];
   /** F5.1-02: complex kinds by complex id (members carry the id). */
   complexes?: Record<string, ComplexKind>;
+  /**
+   * KOMPLEKS-1 (schema 12): complexes on the sector's three macro slots, sorted by slot; absent = none.
+   * In species worlds the modules are the building ledger of the surface: `buildings` (all but pylons)
+   * is their projection (sim/macro). `sites`/`complexes` above exist only in saves before schema 12.
+   */
+  macro?: MacroComplex[];
+}
+
+export const COMPLEX_FAMILIES = ['life', 'food', 'energy', 'mine', 'industry', 'science', 'logistics'] as const;
+export type ComplexFamily = (typeof COMPLEX_FAMILIES)[number];
+/** Module size: standard, or the large variant (a fixed multiple at the same cost per unit). */
+export type ModuleTier = 's' | 'l';
+/** One inner module of a complex: `units` old building equivalents of one function. */
+export interface MacroModule {
+  id: Id;
+  type: BuildingType;
+  tier: ModuleTier;
+  /** Working units; below the catalogue size after damage or for a migrated remainder. */
+  units: number;
+  /** Switched off by the player (keeps its place; no output, staff or power). */
+  off?: true;
+  seed: number;
+  art?: SiteArt;
+}
+/** A complex: 1-3 adjacent macro slots of a sector with 5 module places each. */
+export interface MacroComplex {
+  id: Id;
+  family: ComplexFamily;
+  /** Finished footprint; width 0 while the first hull is under construction. */
+  slot: number;
+  width: number;
+  /** Footprint reserved by a running founding or enlargement order [slot, width]. */
+  want?: [number, number];
+  modules: MacroModule[];
+  seed: number;
+  art?: SiteArt;
+  /** Migrated complex above today's limits: works as before, takes no new module until within them. */
+  legacy?: true;
 }
 
 export type ComplexKind = 'agri' | 'industry' | 'energy' | 'science' | 'civic';
@@ -357,7 +395,7 @@ export interface Colony {
 export const POWER_USES = ['mine', 'refinery', 'workshop', 'launchpad', 'lab'] as const;
 export type PowerUse = (typeof POWER_USES)[number];
 
-export type OrderKind = 'build' | 'excavate' | 'demolish';
+export type OrderKind = 'build' | 'excavate' | 'demolish' | 'hull';
 /**
  * A work order (F4.0-06). Materials are reserved atomically when the order is
  * accepted (moved from the colony stock into `held`) and consumed as work
@@ -386,7 +424,7 @@ export interface WorkOrder {
   /** F5.1-03: depot sector whose crew serves the order; crew size this hour; why it waits for a crew. */
   depot?: number;
   crew?: number;
-  wait?: 'cap' | 'depot';
+  wait?: 'cap' | 'depot' | 'hull';
   /** F6.2-02: complex template order group (one id for every member order) and its footprint [first slot, width]. */
   group?: Id;
   foot?: [number, number];
@@ -394,6 +432,16 @@ export interface WorkOrder {
   gridFor?: Id;
   /** F6.3-04: the placed site a demolition removes (whole-complex demolition); absent: the newest of its type. */
   site?: Id;
+  /**
+   * KOMPLEKS-1: the complex the order belongs to. 'hull' founds or enlarges it, 'build' adds a module
+   * (or fills up `module`), 'demolish' takes `module` down, or with no building the whole complex.
+   */
+  complex?: Id;
+  module?: Id;
+  units?: number;
+  tier?: ModuleTier;
+  /** Hull order this one waits for (cleared when the hull stands; cancelled with it). */
+  after?: Id;
 }
 
 export const ZONE_KINDS = ['housing', 'farm', 'mining', 'industry', 'energy', 'protect', 'mixed'] as const;
@@ -688,7 +736,7 @@ export type Depletion = 'finite' | 'long' | 'infinite';
 
 export interface GameState {
   /** 2 since F1.0 (underground slots), 6 since F3.0 (colonies, fauna, soil), 7 since F4.0 (local economy); older saves are migrated. */
-  schema: 11;
+  schema: 12;
   config: WorldConfig;
   tick: number;
   /**

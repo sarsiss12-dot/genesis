@@ -13,11 +13,11 @@ import { validateCommand } from '../src/sim/commands';
 import { validateState } from '../src/persist/validate';
 import { createSave, loadSave } from '../src/persist/save';
 import { readFileSync } from 'node:fs';
-import { assay, buildPreview, BUILD_WORK, CREW_KMH, crewPass, DEPOT_CORE_CREWS, depotCrews, depotSectors, depotService, gridTopology, hasLayerPort, staffOrders } from '../src/sim/economy';
+import { reconcileAll, assay, buildPreview, CREW_KMH, crewPass, DEPOT_CORE_CREWS, depotCrews, depotSectors, depotService, gridTopology, hasLayerPort, staffOrders } from '../src/sim/economy';
 import { colonyFlows } from '../src/sim/life';
 import { attachSediment, buildVeins, debitVein, veinCap, veinOf, veinReserve, VEIN_DEBIT_PER_SECTOR } from '../src/sim/veins';
 import { hashState } from '../src/sim/session';
-import { addSite, complexAt, COMPLEX_KINDS, COMPLEX_WORK_PERMILLE, freeSlot, MAX_BUILD_SLOPE, removeSite, sitesInSync, slotBlock, slotCount, slotSlope, syncAllSites } from '../src/sim/sites';
+import { inSync, unitsIn } from '../src/sim/macro';
 import { aiCommands } from '../src/sim/ai';
 import { edgeMarker } from '../src/app/render';
 import { sectorCenter } from '../src/sim/coords';
@@ -228,114 +228,27 @@ describe('F5.1-01 knowledge allowlist (DEC-0037)', () => {
   });
 });
 
-describe('F5.1-02 building sites and complexes (DEC-0038)', () => {
-  const allInSync = (st: GameState) => st.bodies.every((b) => b.sectors.every((x) => sitesInSync(x) && new Set((x.sites ?? []).map((q) => q.slot)).size === (x.sites ?? []).length));
+describe('F5.1-02 placed buildings (DEC-0038; since KOMPLEKS-1 modules of macro complexes, DEC-0056)', () => {
+  const allInSync = (st: GameState) => st.bodies.every((b) => b.sectors.every((x) => inSync(x)));
 
-  it('every counted surface building has exactly one placed site, from the start and while the colony builds (no double counting)', () => {
+  it('every counted surface building stands in exactly one module, from the start and while the colony builds (no double counting)', () => {
     const s = game(sp(), 50000, 'f51-sites');
     expect(allInSync(s.state)).toBe(true);
     const home = homeOf(s.state);
     const total = home.sectors.reduce((a, x) => a + Object.entries(x.buildings).reduce((q, [t, c]) => q + (t === 'pylon' ? 0 : c), 0), 0);
-    expect(home.sectors.reduce((a, x) => a + (x.sites?.length ?? 0), 0)).toBe(total);
+    expect(home.sectors.reduce((a, x) => a + (x.macro ?? []).flatMap((c) => c.modules).reduce((q, m) => q + m.units, 0), 0)).toBe(total);
     run(s, 3 * 1440);
     expect(allInSync(s.state)).toBe(true);
     expect(validateState(s.state)).toEqual([]);
   });
 
-  it('a build order goes to the chosen slot; taken, out-of-range and too-steep slots are refused with a reason', () => {
-    const s = game(sp(), 50000, 'f51-slot');
-    const st = me(s.state);
-    const home = homeOf(s.state);
-    const col = st.life!.colonies[0]!;
-    col.stock = { ...col.stock, silicate: 1e6, iron: 1e6, steel: 1e5, wire: 1e5, components: 1e5 };
-    const sec = home.sectors.find((x) => x.owner === st.id && (x.sites?.length ?? 0) > 0 && buildPreview(s.state, st.id, home.id, x.index, 'storage').ok)!;
-    expect(sec).toBeDefined();
-    const taken = sec.sites![0]!.slot;
-    expect(buildPreview(s.state, st.id, home.id, sec.index, 'storage', 'surface', taken).reason).toMatch(/dolu/);
-    expect(buildPreview(s.state, st.id, home.id, sec.index, 'storage', 'surface', 99999).reason).toMatch(/yok/);
-    const free = freeSlot(home, sec)!;
-    const p = buildPreview(s.state, st.id, home.id, sec.index, 'storage', 'surface', free);
-    expect(p.ok).toBe(true);
-    expect(p.slot).toBe(free);
-    s.submit({ issuer: st.id, cmd: { type: 'build', bodyId: home.id, sector: sec.index, building: 'storage', slot: free } });
-    run(s, 1);
-    const order = col.orders.find((o) => o.kind === 'build' && o.sector === sec.index && o.slot === free)!;
-    expect(order).toBeDefined();
-    // A queued order reserves its slot.
-    expect(buildPreview(s.state, st.id, home.id, sec.index, 'storage', 'surface', free).reason).toMatch(/dolu/);
-    for (let h = 0; h < 24 * 20 && col.orders.includes(order); h++) run(s, 60);
-    expect(col.orders.includes(order)).toBe(false);
-    expect(sec.sites!.find((x) => x.slot === free)?.type).toBe('storage');
-    expect(sitesInSync(sec)).toBe(true);
-    // A cliff towards the next sector is too steep to build on.
-    const n = home.sectors.length;
-    home.sectors[(sec.index + 1) % n]!.elevationM = sec.elevationM + 200_000;
-    const slots = slotCount(home, sec);
-    const empty = [...Array(slots).keys()].reverse().find((k) => !(sec.sites ?? []).some((x) => x.slot === k))!;
-    expect(Math.abs(slotSlope(home, sec, empty))).toBeGreaterThan(MAX_BUILD_SLOPE);
-    expect(slotBlock(home, sec, empty)).toMatch(/eğimli/);
-    expect(freeSlot(home, sec, [], empty)).not.toBe(empty);
-  });
-
-  it('complexes: five kinds form from compatible neighbours, grow by expansion with less work, dissolve when emptied', () => {
-    const s = game(sp(), 50000, 'f51-cx');
-    const home = homeOf(s.state);
-    const sec = structuredClone(home.sectors.find((x) => x.owner === me(s.state).id)!);
-    delete sec.sites;
-    delete sec.complexes;
-    sec.buildings = {};
-    const ids = { nextId: 1_000_000 };
-    const pairs: [BuildingType, BuildingType, string][] = [
-      ['biolab', 'techlab', 'science'],
-      ['solar', 'battery', 'energy'],
-      ['mine', 'refinery', 'industry'],
-      ['farm', 'ranch', 'agri'],
-      ['housing', 'admin', 'civic'],
-    ];
-    let slot = 0;
-    for (const [a, b, kind] of pairs) {
-      addSite(ids, home, sec, a, slot);
-      expect(complexAt(sec, slot + 1, b).kind).toBe(kind);
-      addSite(ids, home, sec, b, slot + 1);
-      const cid = sec.sites!.find((x) => x.slot === slot + 1)!.complex!;
-      expect(sec.complexes![String(cid)]).toBe(kind);
-      slot += 3; // a gap keeps complexes apart
-    }
-    expect(new Set(Object.values(sec.complexes!)).size).toBe(5);
-    // Expansion: a third energy building next to the park joins it.
-    expect(complexAt(sec, 5, 'geothermal').join).not.toBeNull();
-    // Removing members dissolves a two-member complex.
-    removeSite(sec, 'techlab');
-    expect(Object.values(sec.complexes!)).not.toContain('science');
-    expect(sec.sites!.find((x) => x.type === 'biolab')!.complex).toBeUndefined();
-    // The economy sees the expansion as cheaper work.
-    const s2 = game(sp(), 50000, 'f51-cx2');
-    const st2 = me(s2.state);
-    const h2 = homeOf(s2.state);
-    const col2 = st2.life!.colonies[0]!;
-    col2.stock = { ...col2.stock, silicate: 1e6, iron: 1e6, steel: 1e5, wire: 1e5, components: 1e5 };
-    let found = false;
-    for (const x of h2.sectors.filter((q) => q.owner === st2.id)) {
-      for (const site of x.sites ?? []) {
-        if (site.complex === undefined) continue;
-        for (const k of [site.slot - 1, site.slot + 1]) {
-          const t = COMPLEX_KINDS[x.complexes![String(site.complex)]!].members[0]!;
-          const p = buildPreview(s2.state, st2.id, h2.id, x.index, t, 'surface', k);
-          if (p.ok && p.complex?.includes('genişletme')) {
-            expect(p.work).toBe(Math.floor((BUILD_WORK[t] * COMPLEX_WORK_PERMILLE) / 1000));
-            found = true;
-          }
-        }
-      }
-    }
-    expect(found).toBe(true);
-  });
-
-  it('a v8 save migrates to sites that mirror its counts exactly', () => {
-    const { state } = loadSave(readFileSync('tests/fixtures/save-v8-f41-species.json', 'utf8'));
-    const before = state.bodies.map((b) => b.sectors.map((x) => ({ ...x.buildings })));
-    syncAllSites(state);
-    expect(state.bodies.map((b) => b.sectors.map((x) => ({ ...x.buildings })))).toEqual(before);
+  it('a v8 save migrates to modules that mirror its counts exactly', () => {
+    const text = readFileSync('tests/fixtures/save-v8-f41-species.json', 'utf8');
+    const raw = JSON.parse(text) as { state: GameState };
+    const { state } = loadSave(text);
+    const solid = (m: Record<string, number>) => Object.fromEntries(Object.entries(m).filter(([k, v]) => k !== 'pylon' && v > 0).sort());
+    expect(state.bodies.map((b) => b.sectors.map((x) => solid(x.buildings)))).toEqual(raw.state.bodies.map((b) => b.sectors.map((x) => solid(x.buildings))));
+    expect(state.bodies.some((b) => b.sectors.some((x) => unitsIn(x, 'farm') > 0))).toBe(true);
     expect(allInSync(state)).toBe(true);
     expect(validateState(state)).toEqual([]);
   });
@@ -507,7 +420,7 @@ describe('F5.1-04 veins (DEC-0040)', () => {
       x.buildings.pylon = (x.buildings.pylon ?? 0) + 1;
       assay(st, body.id, x.index);
     }
-    syncAllSites(s.state);
+    reconcileAll(s.state);
     buildVeins(s.state, body);
     const v = veinOf(body, 'surface', 'iron', A.index)!;
     expect(v.sectors).toContain(B.index);
@@ -531,7 +444,7 @@ describe('F5.1-04 veins (DEC-0040)', () => {
     const raw = JSON.parse(text) as { state: GameState };
     const a = loadSave(text);
     expect(a.migratedFrom).toBe(9);
-    expect(a.state.schema).toBe(11);
+    expect(a.state.schema).toBe(12);
     expect(totals(a.state)).toEqual(totals(raw.state));
     expect(a.state.bodies.some((b) => (b.veins?.length ?? 0) > 0)).toBe(true);
     expect(allSites(a.state)).toBe(true);
@@ -544,7 +457,7 @@ describe('F5.1-04 veins (DEC-0040)', () => {
     expect(validateState(sa.state)).toEqual([]);
   });
 });
-const allSites = (st: GameState) => st.bodies.every((b) => b.sectors.every((x) => sitesInSync(x)));
+const allSites = (st: GameState) => st.bodies.every((b) => b.sectors.every((x) => inSync(x)));
 
 // ------------------------------------------------------------------ F5.1-05 research pacing
 import { ANOMALY_REWARD, LAB_RATE, labOutput, newResearch, OPEN_RATE, OPEN_SOFT_STEP, openPeriod, researchedCount, SAMPLE_REWARD, starterTechs } from '../src/sim/research';
