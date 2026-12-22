@@ -11,6 +11,16 @@
  * Local frame: origin at the ground centre, +x along the surface, -y up.
  */
 import type { ArchStyle, BuildingType } from '../sim/types';
+import { ART_VERSION, BASE_TONE, drawHall, hallOutline, HALL_TYPES, mix, type ArtBase } from './baseArt';
+
+/** F6.3-06: the art profile of one drawn building (base element of its builder, seabed shell). */
+export interface ArtOpts {
+  base: ArtBase;
+  sealed?: boolean;
+}
+/** Hall proportion: halls are wider and lower than the F4.0 massing (same slot, same anchor). */
+const HALL_W = 1.0;
+const HALL_H = 0.72;
 
 /** Height of a function relative to the slot width (silhouette). */
 export const FUNC_HEIGHT: Record<BuildingType, number> = {
@@ -224,11 +234,24 @@ export function formSize(type: BuildingType, w: number): { w: number; h: number 
  * A finished building. damage (permille, the sector's) darkens the form, adds
  * cracks and, above 500, smoke; seed varies crack placement (deterministic).
  */
-export function drawArchBuilding(ctx: CanvasRenderingContext2D, style: ArchStyle, type: BuildingType, slotW: number, color: string, damage: number, seed: number): void {
+export function drawArchBuilding(ctx: CanvasRenderingContext2D, style: ArchStyle, type: BuildingType, slotW: number, color: string, damage: number, seed: number, art?: ArtOpts, slotPx = slotW): void {
   const size = formSize(type, slotW);
   const w = size.w;
   // Seeded proportion variety (±10 %), so neighbouring copies of one function are not clones.
   const h = (size.h * (90 + (((seed >>> 0) * 2654435761) >>> 0) % 21)) / 100;
+  if (art && HALL_TYPES.has(type)) {
+    // F6.3-06: base-element grammar (roof, supports, panels, material light) on the family's hall.
+    const hw = w * HALL_W;
+    const hh = h * HALL_H;
+    drawHall(ctx, style, art.base, type, hw, hh, color, seed, art.sealed === true, slotPx);
+    if (damage > 0) hallDamage(ctx, style, art.base, hw, hh, damage, seed);
+    return;
+  }
+  if (art) {
+    // Other functions keep their F4.0 form with the base material under the accent colour.
+    const m = mix(BASE_TONE[art.base], color, 0.6);
+    color = `rgb(${Math.round(m[0])},${Math.round(m[1])},${Math.round(m[2])})`;
+  }
   // 2.5D: an offset side/shadow face under the front face.
   ctx.save();
   ctx.translate(w * 0.12, -h * 0.04);
@@ -264,18 +287,18 @@ const SPRITE_PAD = 3;
  * blitted with the current rotation. Damage is quantised to 250‰ steps and the
  * seeded height to three variants; falls back to direct drawing without a DOM.
  */
-export function drawArchBuildingCached(ctx: CanvasRenderingContext2D, style: ArchStyle, type: BuildingType, slotW: number, color: string, damage: number, seed: number): void {
+export function drawArchBuildingCached(ctx: CanvasRenderingContext2D, style: ArchStyle, type: BuildingType, slotW: number, color: string, damage: number, seed: number, art?: ArtOpts): void {
   const t = typeof ctx.getTransform === 'function' ? ctx.getTransform() : null;
   const scale = t ? Math.hypot(t.a, t.b) : 0;
   const px = Math.round(slotW * scale);
   if (!t || typeof document === 'undefined' || px < 4 || px > SPRITE_MAX_PX) {
-    drawArchBuilding(ctx, style, type, slotW, color, damage, seed);
+    drawArchBuilding(ctx, style, type, slotW, color, damage, seed, art, px || slotW);
     return;
   }
   const dmg = damage <= 0 ? 0 : Math.min(4, Math.ceil(damage / 250)) * 250;
   const variant = (seed >>> 0) % 3;
   const lw = Math.round(ctx.lineWidth * scale * 4) / 4;
-  const key = `${style}|${type}|${px}|${color}|${dmg}|${variant}|${lw}`;
+  const key = `${style}|${type}|${px}|${color}|${dmg}|${variant}|${lw}|${art ? `${art.base}|${art.sealed ? 1 : 0}|${ART_VERSION}` : '-'}`;
   let c = SPRITES.get(key);
   if (!c) {
     c = document.createElement('canvas');
@@ -283,18 +306,38 @@ export function drawArchBuildingCached(ctx: CanvasRenderingContext2D, style: Arc
     c.height = Math.ceil(px * 2.5) + 2 * SPRITE_PAD;
     const g = c.getContext('2d');
     if (!g) {
-      drawArchBuilding(ctx, style, type, slotW, color, damage, seed);
+      drawArchBuilding(ctx, style, type, slotW, color, damage, seed, art, px);
       return;
     }
     g.translate(c.width / 2, c.height - SPRITE_PAD);
     g.lineWidth = lw;
-    drawArchBuilding(g, style, type, px, color, dmg, variant);
+    drawArchBuilding(g, style, type, px, color, dmg, variant, art, px);
     if (SPRITES.size >= SPRITE_MAX) SPRITES.delete(SPRITES.keys().next().value!);
     SPRITES.set(key, c);
   }
   ctx.save();
   ctx.scale(1 / scale, 1 / scale);
   ctx.drawImage(c, -c.width / 2, -(c.height - SPRITE_PAD));
+  ctx.restore();
+}
+
+/** Damage on a hall: darkening over its own silhouette and cracks (same seed, no reroll). */
+function hallDamage(ctx: CanvasRenderingContext2D, style: ArchStyle, base: ArtBase, w: number, h: number, damage: number, seed: number): void {
+  ctx.save();
+  hallOutline(ctx, style, base, w, h);
+  ctx.fillStyle = `rgba(0,0,0,${Math.min(0.55, damage / 1500).toFixed(2)})`;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(15,10,5,0.95)';
+  ctx.beginPath();
+  const cracks = Math.min(4, Math.ceil(damage / 250));
+  for (let k = 0; k < cracks; k++) {
+    const r = ((seed * 7919 + k * 104729) >>> 0) % 1000;
+    const x0 = (r / 1000 - 0.5) * w * 0.7;
+    ctx.moveTo(x0, -h * 0.15);
+    ctx.lineTo(x0 + w * 0.08, -h * 0.45);
+    ctx.lineTo(x0 - w * 0.04, -h * 0.7);
+  }
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -401,8 +444,8 @@ export function drawOutage(ctx: CanvasRenderingContext2D, size: number): void {
 
 /** F6.2-05: a small picture of one building for the build cards (data URL, cached per style/type/colour). */
 const ICONS = new Map<string, string>();
-export function buildingIcon(style: ArchStyle, type: BuildingType, color: string, seed = 0): string {
-  const key = `${style}|${type}|${color}|${seed % 3}`;
+export function buildingIcon(style: ArchStyle, type: BuildingType, color: string, seed = 0, art?: ArtOpts): string {
+  const key = `${style}|${type}|${color}|${seed % 3}|${art ? `${art.base}|${art.sealed ? 1 : 0}|${ART_VERSION}` : '-'}`;
   const hit = ICONS.get(key);
   if (hit !== undefined) return hit;
   let url = '';
@@ -414,7 +457,7 @@ export function buildingIcon(style: ArchStyle, type: BuildingType, color: string
     if (g) {
       g.translate(24, 44);
       g.lineWidth = 1.2;
-      drawArchBuilding(g, style, type, 26, color, 0, seed % 3);
+      drawArchBuilding(g, style, type, 26, color, 0, seed % 3, art, 26);
       try {
         url = c.toDataURL('image/png');
       } catch {

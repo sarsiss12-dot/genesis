@@ -1008,3 +1008,34 @@ Prompt: [prompts/F6.2.md](prompts/F6.2.md) (main `61a5f28`'ten dosya olarak alı
 ### F6.2-08 — Test, performans, kayıt ve rapor (P0)
 - Durum: TAMAMLANDI
 - verify 387/387; UI e2e 245/0; M1/M6/M7; A/B; görüntüler; rapor [reports/F6.2](reports/F6.2.md).
+
+## F6.3 — Gezegen oynanışının kapanışı ve görsel kimlik
+Prompt: [prompts/F6.3.md](prompts/F6.3.md) ve ek [prompts/F6.3-ART.md](prompts/F6.3-ART.md) (main'den dosya olarak alındı). Taban `f8ccbef`. Bu oturumda yalnız F6.3-ART eki uygulandı: kullanıcı onaylı [baz element mimarisi](design/base-element-architecture.png), F6.3-06 görsel diliminin bina kısmı olarak. F6.3'ün mekanik blokları (01–05) ve 07 başlatılmadı. Rapor [reports/F6.3-ART](reports/F6.3-ART.md). Main merge/deploy yok; F7 başlatılmaz.
+
+### F6.3-00 — Başlangıç, bağımlılık, bütçe
+- Durum: KISMEN
+- F6.3, F6.3-ART, V3, F6.2 incelemesi ve tasarım dosyaları main'den dosya olarak alındı. Tam paket bütçe planı yapılmadı; bu oturum yalnız ART ekini kapsadı.
+### F6.3-01 — P0 başlangıç şebekesi: gerçek kapsama, maliyet, üretim
+- Durum: BEKLİYOR
+- başlatılmadı.
+### F6.3-02 — P1 keşif, ileri ikmal ve AI ilerleme (KI-0055, KI-0060)
+- Durum: BEKLİYOR
+- başlatılmadı.
+### F6.3-03 — P1 normal kâşif ekipleri, otomatik işçiler, haritada görev durumu
+- Durum: BEKLİYOR
+- başlatılmadı.
+### F6.3-04 — P1 kompleks/deniz tabanı ve canlı inşa listesi
+- Durum: BEKLİYOR
+- başlatılmadı (kompleks üyeleri arası görsel bağlantı koridoru F6.3-06 kapsamında eklendi; kompleks mekaniği değişmedi).
+### F6.3-05 — P1 araştırma bağımlılığı, dokunma, araç/filo tasarım kartı
+- Durum: BEKLİYOR
+- başlatılmadı.
+### F6.3-06 — P2 ZORUNLU küçük görsel dikey dilim (F6.2-06)
+- Durum: KISMEN
+- binalar: baz element yapısal grameri (karbon/silisyum/bor/C-Si) × A/B/C aile, kayıtlı `BuildingSite.art` profili, kompleks bağlantısı, yakın/uzak LOD, kart+harita aynı çizici; f63art (5). Kalan: araç siluetleri, tür derisi/materyali. DEC-0053.
+### F6.3-07 — P2 dünyanın okunabilirliği ve ekoloji/grafik (F6.2-07)
+- Durum: BEKLİYOR
+- başlatılmadı.
+### F6.3-08 — Kabul, performans, kayıt, rapor ve teslim
+- Durum: KISMEN
+- yalnız ART dilimi için: verify, UI e2e, kayıt/yükleme determinizmi, gerçek oyun görüntüleri, rapor. M1/M7 matrisi ve tam A/B koşulmadı.

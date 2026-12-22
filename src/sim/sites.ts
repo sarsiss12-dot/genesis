@@ -19,7 +19,7 @@
 import { hash32 } from './biosphere';
 import { sectorCapacity } from './economy';
 import { terrainSlope } from './terrainQuery';
-import type { Body, BuildingSite, BuildingType, ComplexKind, GameState, Sector } from './types';
+import type { Body, BuildingSite, BuildingType, ComplexKind, GameState, Sector, SiteArt } from './types';
 
 export const COMPLEX_KINDS: Record<ComplexKind, { label: string; members: readonly BuildingType[] }> = {
   agri: { label: 'Tarım yerleşkesi', members: ['farm', 'ranch', 'pump', 'tank', 'storage'] },
@@ -160,13 +160,14 @@ export function complexAt(sec: Sector, slot: number, type: BuildingType): { join
 }
 
 /** Add a site (slot given, or the nearest free one). Returns it, or null when the sector has no room. */
-export function addSite(state: Pick<GameState, 'nextId'>, body: Body, sec: Sector, type: BuildingType, slot?: number | null): BuildingSite | null {
+export function addSite(state: Pick<GameState, 'nextId'>, body: Body, sec: Sector, type: BuildingType, slot?: number | null, art?: SiteArt): BuildingSite | null {
   if (!hasSite(type)) return null;
   // A slot chosen for an order is honoured if still free (the slope was checked when it was ordered).
   const s = slot != null && Number.isInteger(slot) && slot >= 0 && slot < slotCount(body, sec) && !occupied(sec, []).has(slot) ? slot : freeSlotAny(body, sec, slot ?? undefined);
   if (s === null) return null;
   const id = state.nextId++;
   const site: BuildingSite = { id, type, slot: s, seed: hash32(body.id, sec.index, id) };
+  if (art) site.art = { style: art.style, base: art.base };
   const cx = complexAt(sec, s, type);
   if (cx.join !== null) site.complex = cx.join;
   else if (cx.kind) {
@@ -214,7 +215,7 @@ export function removeSite(sec: Sector, type: BuildingType): void {
 }
 
 /** Restore the invariant sites(T) === buildings[T] for one sector (deterministic, by type order). */
-export function syncSites(state: Pick<GameState, 'nextId'>, body: Body, sec: Sector): void {
+export function syncSites(state: Pick<GameState, 'nextId'>, body: Body, sec: Sector, art?: SiteArt): void {
   const have = new Map<BuildingType, number>();
   for (const x of sec.sites ?? []) have.set(x.type, (have.get(x.type) ?? 0) + 1);
   for (const [t, c] of have) {
@@ -222,7 +223,7 @@ export function syncSites(state: Pick<GameState, 'nextId'>, body: Body, sec: Sec
   }
   for (const [t, c] of Object.entries(sec.buildings) as [BuildingType, number][]) {
     if (!hasSite(t)) continue;
-    for (let k = have.get(t) ?? 0; k < c; k++) addSite(state, body, sec, t);
+    for (let k = have.get(t) ?? 0; k < c; k++) addSite(state, body, sec, t, null, art);
   }
 }
 
@@ -235,11 +236,18 @@ export function sitesInSync(sec: Sector): boolean {
   return true;
 }
 
+/** F6.3-06: art profile of an owner (its species' architecture family and base element). */
+export function siteArt(state: Pick<GameState, 'states' | 'species'>, owner: number | null): SiteArt | undefined {
+  const st = owner === null ? undefined : state.states.find((q) => q.id === owner);
+  const sp = st ? state.species[st.speciesIndex] : undefined;
+  return sp ? { style: sp.style, base: sp.design.biochem } : undefined;
+}
+
 /** Sync every sector of every body (worldgen, load/migration, hourly safety net). Species worlds only. */
 export function syncAllSites(state: GameState): void {
   if (!state.states.some((s) => s.life)) return;
   for (const b of state.bodies) {
     if (b.surfaceKind !== 'rocky') continue;
-    for (const s of b.sectors) if ((s.sites || Object.keys(s.buildings).length) && !sitesInSync(s)) syncSites(state, b, s);
+    for (const s of b.sectors) if ((s.sites || Object.keys(s.buildings).length) && !sitesInSync(s)) syncSites(state, b, s, siteArt(state, s.owner));
   }
 }

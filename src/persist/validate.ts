@@ -120,7 +120,7 @@ export function validateState(s: unknown): string[] {
         if (!Array.isArray(sec.sites) || !sec.sites.length) e.push(`${w}: sites must be a non-empty array`);
         else {
           for (const x of sec.sites) {
-            if (!isObj(x) || !isInt(x.id) || x.id >= st.nextId || ids.has(x.id) || !BUILDING_TYPES.includes(x.type as never) || x.type === 'pylon' || !isInt(x.slot) || slots.has(x.slot) || !(isInt(x.seed) && (x.seed as number) <= 0xffffffff) || (x.complex !== undefined && !(String(x.complex) in cx))) e.push(`${w}: bad site ${String(isObj(x) ? x.id : x)}`);
+            if (!isObj(x) || !isInt(x.id) || x.id >= st.nextId || ids.has(x.id) || !BUILDING_TYPES.includes(x.type as never) || x.type === 'pylon' || !isInt(x.slot) || slots.has(x.slot) || !(isInt(x.seed) && (x.seed as number) <= 0xffffffff) || (x.complex !== undefined && !(String(x.complex) in cx)) || (x.art !== undefined && !(isObj(x.art) && (ARCH_STYLES as readonly unknown[]).includes(x.art.style) && (BIOCHEMS as readonly unknown[]).includes(x.art.base)))) e.push(`${w}: bad site ${String(isObj(x) ? x.id : x)}`);
             else {
               ids.add(x.id);
               slots.add(x.slot);

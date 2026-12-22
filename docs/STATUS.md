@@ -69,6 +69,21 @@ F2.1 eksikleri: gerçek Android kanıtı ve kullanıcı görsel değerlendirmesi
 Dal: `claude/inspiring-archimedes-ote1wf` (F0 uygulaması üzerine; main'e merge yok, force push yok). Render dağıtımı Claude tarafından yapılmadı. [reviews/F2.0](reviews/F2.0.md) kaydına göre canlı Render sürümü F2.0 adayı `5c351ca`'dır (dep-dck0s8qfngtc73fbi2kg, kullanıcı tarafında); bu oturumdan Render erişimi yok, güncel durum doğrulanamadı.
 Talimat kaynakları: FOUNDATION.0 (745fd31) · F1.0 ve DESIGN_ADDENDUM_01..06 (main @ 9f233d7; merge edilmeden dosya olarak alındı, DEC-0012) · F2.0 (kullanıcı mesajı, docs/prompts/F2.0.md) ve DESIGN_ADDENDUM_07..14 (main'den dosya olarak, DEC-0018)
 
+## F6.3 paketi (yalnız F6.3-ART eki)
+Kaynak: [F6.3](prompts/F6.3.md), ek [F6.3-ART](prompts/F6.3-ART.md). Görevler ROADMAP'in F6.3 bölümünde; rapor [reports/F6.3-ART](reports/F6.3-ART.md). Tam F6.3 paketi bu oturumda yapılmadı.
+
+| Görev | Durum | Kanıt | Commit |
+|---|---|---|---|
+| F6.3-00 | KISMEN | istemler ve tasarım dosyaları dalda | ART kod commit'i |
+| F6.3-01 | BEKLİYOR | başlatılmadı | — |
+| F6.3-02 | BEKLİYOR | başlatılmadı | — |
+| F6.3-03 | BEKLİYOR | başlatılmadı | — |
+| F6.3-04 | BEKLİYOR | başlatılmadı | — |
+| F6.3-05 | BEKLİYOR | başlatılmadı | — |
+| F6.3-06 | KISMEN | f63art (5); 4 baz + deniz tabanı oyun içi görüntüleri; DEC-0053 | ART kod commit'i |
+| F6.3-07 | BEKLİYOR | başlatılmadı | — |
+| F6.3-08 | KISMEN | TR-047; yalnız ART dilimi | rapor commit'i |
+
 ## F6.2 paketi
 Kaynak: [F6.2](prompts/F6.2.md). Görevler ve kabul ölçütleri ROADMAP'in F6.2 bölümünde; ayrıntılı rapor [reports/F6.2](reports/F6.2.md).
 

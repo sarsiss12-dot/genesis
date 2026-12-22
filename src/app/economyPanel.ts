@@ -393,6 +393,8 @@ export class EconomyPanel {
     let chosen: Preview | null = null;
     let hidden = 0;
     const style = s.species[me.speciesIndex]?.style ?? 'lattice';
+    // F6.3-06: cards use the same art profile as the map (own species' base element).
+    const art = { base: s.species[me.speciesIndex]?.design.biochem ?? 'carbon' } as const;
     // Categories; by default only what can be ordered here now, the rest on request with its reason.
     for (const [cat, types] of CATALOG) {
       const list = this.add('div', '', 'ep-catalog', pane);
@@ -416,7 +418,7 @@ export class EconomyPanel {
         // F6.2-05: visual build card: procedural picture, cost, staff and the lock reason.
         b.classList.add('ep-card');
         if (t !== 'excavate') {
-          const url = buildingIcon(style, t, BUILDING_STYLE[t].color);
+          const url = buildingIcon(style, t, BUILDING_STYLE[t].color, 0, art);
           if (url) {
             const img = document.createElement('img');
             img.src = url;
@@ -444,7 +446,7 @@ export class EconomyPanel {
         card.dataset.template = id;
         const pics = this.add('span', '', 'ep-card-pics', card);
         for (const m of tp.members) {
-          const url = buildingIcon(style, m, BUILDING_STYLE[m].color);
+          const url = buildingIcon(style, m, BUILDING_STYLE[m].color, 0, art);
           if (!url) continue;
           const img = document.createElement('img');
           img.src = url;

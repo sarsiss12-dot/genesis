@@ -7,8 +7,9 @@ import { bodyPositions } from '../sim/orbit';
 import { skyFn } from '../sim/sky';
 import { slotCount } from '../sim/sites';
 import { frameSightFn } from '../sim/sight';
-import { BUILDING_TYPES, type ArchStyle, type Body, type BuildingSite, type BuildingType, type Colony, type GameState, type Id, type WorkOrder } from '../sim/types';
-import { drawArchBuildingCached, drawArchBuilding, drawOutage, drawWorkOrder, formSize } from './architectureArt';
+import { BUILDING_TYPES, type ArchStyle, type Body, type BuildingSite, type BuildingType, type Colony, type GameState, type Id, type SiteArt, type WorkOrder } from '../sim/types';
+import { drawArchBuildingCached, drawArchBuilding, drawOutage, drawWorkOrder, formSize, type ArtOpts } from './architectureArt';
+import { drawComplexLink, type ArtBase } from './baseArt';
 import { gridTopology } from '../sim/economy';
 import { GRID_STYLE, ZONE_STYLE, type OverlayData } from './overlays';
 import type { Camera } from './camera';
@@ -136,6 +137,8 @@ export interface RenderStats {
   scaffolds?: number;
   /** F5.1-02: placed-building groups drawn at their own slots. */
   sites?: number;
+  /** F6.3-06: complex connector modules drawn (close zoom). */
+  complexLinks?: number;
   /** F5.1-02: 1 when a placement ghost was drawn. */
   ghost?: number;
   damaged?: number;
@@ -676,13 +679,18 @@ function drawBody(
       const st = owner === null ? undefined : state.states.find((q) => q.id === owner);
       return (st && state.species[st.speciesIndex]?.style) ?? 'lattice';
     };
+    // F6.3-06: base element of an owner (the client knows its own species; others come from the site's stored art).
+    const baseOf = (owner: Id | null): ArtBase => {
+      const st = owner === null ? undefined : state.states.find((q) => q.id === owner);
+      return (st && state.species[st.speciesIndex]?.design.biochem) ?? 'carbon';
+    };
     const me = opts.viewer == null ? undefined : state.states.find((q) => q.id === opts.viewer);
     const orders = new Map<number, WorkOrder[]>();
     for (const o of me?.life?.colonies.find((c) => c.bodyId === b.id)?.orders ?? []) if (o.layer === 'surface') orders.set(o.sector, [...(orders.get(o.sector) ?? []), o]);
     const myCol = me?.life?.colonies.find((c) => c.bodyId === b.id);
     const outage = r > 300 && myCol && me ? outageSectors(state, b, me.id, myCol) : NO_OUTAGE;
-    if (opts.ghost && opts.ghost.bodyId === b.id) drawGhost(ctx, b, x, y, r, vis.rotation, opts.ghost, styleOf(opts.viewer ?? null), stats);
-    drawBuildings(ctx, b, x, y, r, vis.rotation, stats, (i) => b.sectors[i]!.owner === opts.viewer || (knows(b.id, i) && sightLive(b.id, i)), relief ? (i) => surfaceFactor(b, (i + 0.5) / n, isOcean(b, b.sectors[i]!) ? 'solid' : 'top', reliefScale(r)) : () => 1, styleOf, orders, outage, siteGround(b, r));
+    if (opts.ghost && opts.ghost.bodyId === b.id) drawGhost(ctx, b, x, y, r, vis.rotation, opts.ghost, styleOf(opts.viewer ?? null), stats, baseOf(opts.viewer ?? null));
+    drawBuildings(ctx, b, x, y, r, vis.rotation, stats, (i) => b.sectors[i]!.owner === opts.viewer || (knows(b.id, i) && sightLive(b.id, i)), relief ? (i) => surfaceFactor(b, (i + 0.5) / n, isOcean(b, b.sectors[i]!) ? 'solid' : 'top', reliefScale(r)) : () => 1, styleOf, orders, outage, siteGround(b, r), baseOf);
   }
   // Orbit ring for satellites (emphasised in the orbit view).
   if (r > 12) {
@@ -940,6 +948,9 @@ export interface BuildingMark {
   gx?: number;
   gy?: number;
   tilt?: number;
+  /** F6.3-06: complex of a single-site group (joined to its neighbour) and the stored art profile. */
+  complex?: Id;
+  art?: SiteArt;
 }
 
 /** F5.1-02: ground and tilt of a body angle for buildings (the seabed in liquid sectors, never the liquid top). */
@@ -996,7 +1007,7 @@ export function layoutBuildings(b: Body, r0: number, rotation: number, visible: 
       let slots = slotCount(b, sec);
       for (const q of sec.sites) if (q.slot + 1 > slots) slots = q.slot + 1;
       const buckets = Math.max(1, Math.min(slots, Math.floor(arc / 16)));
-      const sw = Math.min(42, (arc * 0.92) / buckets);
+      const sw = Math.min(SITE_MAX_PX, (arc * 0.92) / buckets);
       // Appended in place (a crowded sector holds hundreds of sites: no per-site copying).
       const groups = new Map<number, BuildingSite[]>();
       for (const q of sec.sites) {
@@ -1013,7 +1024,8 @@ export function layoutBuildings(b: Body, r0: number, rotation: number, visible: 
         const aa = (ang + rotation) * TAU;
         const rr = r0 * sg.at(ang);
         const up = formSize(type, sw).h * 0.5;
-        out.push({ sector: i, type, count: list.length, x: Math.cos(aa) * (rr + up), y: Math.sin(aa) * (rr + up), hit: Math.max(10, sw * 0.55), a: aa, lod: 'close', size: sw, ...(list.length === 1 ? { site: list[0]!.id } : {}), seed: list[0]!.id, gx: Math.cos(aa) * rr, gy: Math.sin(aa) * rr, tilt: sg.tilt(ang) });
+        const first = list[0]!;
+        out.push({ sector: i, type, count: list.length, x: Math.cos(aa) * (rr + up), y: Math.sin(aa) * (rr + up), hit: Math.max(10, sw * 0.55), a: aa, lod: 'close', size: sw, ...(list.length === 1 ? { site: first.id } : {}), ...(list.length === 1 && first.complex !== undefined ? { complex: first.complex } : {}), ...(first.art ? { art: first.art } : {}), seed: first.id, gx: Math.cos(aa) * rr, gy: Math.sin(aa) * rr, tilt: sg.tilt(ang) });
       }
       continue;
     }
@@ -1065,6 +1077,7 @@ function drawBuildings(
   orders: ReadonlyMap<number, readonly WorkOrder[]> = new Map(),
   outage: ReadonlySet<number> = new Set(),
   sg: SiteGround | null = null,
+  baseOf: (owner: Id | null) => ArtBase = () => 'carbon',
 ) {
   const n = b.sectors.length;
   const arc = (TAU * r0) / n;
@@ -1082,7 +1095,9 @@ function drawBuildings(
       ctx.translate(x + mk.gx!, y + mk.gy!);
       ctx.rotate(mk.a + Math.PI / 2 + (mk.tilt ?? 0));
       ctx.lineWidth = Math.max(0.8, mk.size / 28);
-      drawArchBuildingCached(ctx, styleOf(sec.owner), mk.type!, mk.size, BUILDING_STYLE[mk.type!].color, sec.damage, (mk.site ?? mk.seed ?? mk.sector * 131) % 9973);
+      const art = { base: mk.art?.base ?? baseOf(sec.owner), sealed: isOcean(b, sec) };
+      const style = mk.art?.style ?? styleOf(sec.owner);
+      drawArchBuildingCached(ctx, style, mk.type!, mk.size, BUILDING_STYLE[mk.type!].color, sec.damage, (mk.site ?? mk.seed ?? mk.sector * 131) % 9973, art);
       // One small count per group, only when it is readable and off the HUD (no repeated labels).
       if (mk.count > 1 && mk.size >= 22 && !underHud(x + mk.x, y + mk.y, hudRects, mk.size * 2)) {
         ctx.fillStyle = '#efe7d7';
@@ -1097,6 +1112,24 @@ function drawBuildings(
       stats.buildingGroups++;
       stats.sites = (stats.sites ?? 0) + 1;
     }
+    // F6.3-06: neighbouring members of one complex are joined by the shared entrance module.
+    for (let k = 1; k < siteMarks.length; k++) {
+      const p0 = siteMarks[k - 1]!;
+      const p1 = siteMarks[k]!;
+      if (p0.complex === undefined || p0.complex !== p1.complex || p0.sector !== p1.sector) continue;
+      const sec = b.sectors[p1.sector]!;
+      const gap = Math.hypot(p1.gx! - p0.gx!, p1.gy! - p0.gy!);
+      // No floating corridor: only between members on nearly level, adjacent ground.
+      if (gap > p1.size * 1.6 || Math.abs(Math.hypot(p1.gx!, p1.gy!) - Math.hypot(p0.gx!, p0.gy!)) > p1.size * 0.12 || Math.abs((p0.tilt ?? 0) - (p1.tilt ?? 0)) > 0.12) continue;
+      ctx.save();
+      ctx.translate(x + (p0.gx! + p1.gx!) / 2, y + (p0.gy! + p1.gy!) / 2);
+      ctx.rotate((p0.a + p1.a) / 2 + Math.PI / 2 + ((p0.tilt ?? 0) + (p1.tilt ?? 0)) / 2);
+      ctx.lineWidth = Math.max(0.8, p1.size / 28);
+      const h = Math.min(formSize(p0.type!, p0.size).h, formSize(p1.type!, p1.size).h) * 0.72;
+      drawComplexLink(ctx, p1.art?.style ?? styleOf(sec.owner), p1.art?.base ?? baseOf(sec.owner), gap * 0.32, h, BUILDING_STYLE[p1.type!].color, isOcean(b, sec), p1.size >= 28);
+      ctx.restore();
+      stats.complexLinks = (stats.complexLinks ?? 0) + 1;
+    }
     for (let i = 0; i < n; i++) {
       const sec = b.sectors[i]!;
       if (!visible(i)) continue;
@@ -1108,7 +1141,7 @@ function drawBuildings(
           const ang = (i + ((o.slot ?? slots - 1) + 0.5) / slots) / n;
           const aa = (ang + rotation) * TAU;
           const rr = r0 * sg!.at(ang);
-          const sw = Math.min(42, Math.max(10, arc / Math.max(1, Math.floor(arc / 16))));
+          const sw = Math.min(SITE_MAX_PX, Math.max(10, arc / Math.max(1, Math.floor(arc / 16))));
           ctx.save();
           ctx.translate(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr);
           ctx.rotate(aa + Math.PI / 2 + sg!.tilt(ang));
@@ -1132,7 +1165,7 @@ function drawBuildings(
       if (!entries.length && !work.length) continue;
       const r = r0 * ground(i);
       const a = ((i + 0.5) / n + rotation) * TAU;
-      drawSectorArchitecture(ctx, x + Math.cos(a) * r, y + Math.sin(a) * r, a, arc, styleOf(sec.owner), entries, work, sec.damage, i, stats, outage.has(i));
+      drawSectorArchitecture(ctx, x + Math.cos(a) * r, y + Math.sin(a) * r, a, arc, styleOf(sec.owner), entries, work, sec.damage, i, stats, outage.has(i), { base: baseOf(sec.owner), sealed: isOcean(b, sec) });
     }
     ctx.restore();
     return;
@@ -1173,7 +1206,7 @@ function drawBuildings(
 }
 
 /** F5.1-02: translucent ghost of a building at its chosen slot, on the same ground and tilt as placed buildings. */
-function drawGhost(ctx: CanvasRenderingContext2D, b: Body, x: number, y: number, r: number, rotation: number, g: NonNullable<RenderOptions['ghost']>, style: ArchStyle, stats: RenderStats) {
+function drawGhost(ctx: CanvasRenderingContext2D, b: Body, x: number, y: number, r: number, rotation: number, g: NonNullable<RenderOptions['ghost']>, style: ArchStyle, stats: RenderStats, base: ArtBase = 'carbon') {
   const n = b.sectors.length;
   const sec = b.sectors[g.sector];
   if (!sec) return;
@@ -1183,12 +1216,12 @@ function drawGhost(ctx: CanvasRenderingContext2D, b: Body, x: number, y: number,
   const aa = (ang + rotation) * TAU;
   const rr = r * sg.at(ang);
   const arc = (TAU * r) / n;
-  const sw = Math.max(12, Math.min(42, arc / Math.max(1, Math.floor(arc / 16))));
+  const sw = Math.max(12, Math.min(SITE_MAX_PX, arc / Math.max(1, Math.floor(arc / 16))));
   ctx.save();
   ctx.translate(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr);
   ctx.rotate(aa + Math.PI / 2 + sg.tilt(ang));
   ctx.globalAlpha = 0.55;
-  drawArchBuilding(ctx, style, g.type, sw, g.ok ? '#7fd88f' : '#e46a5a', 0, 1);
+  drawArchBuilding(ctx, style, g.type, sw, g.ok ? '#7fd88f' : '#e46a5a', 0, 1, { base, sealed: isOcean(b, b.sectors[g.sector]!) });
   ctx.globalAlpha = 1;
   ctx.strokeStyle = g.ok ? 'rgba(127,216,143,0.95)' : 'rgba(228,106,90,0.95)';
   ctx.setLineDash([3, 3]);
@@ -1215,6 +1248,8 @@ function outageSectors(state: GameState, b: Body, owner: Id, col: Colony): Reado
   return v;
 }
 
+/** F6.3-06: widest drawn site slot (px) at the closest zoom, so the near architecture is readable. */
+export const SITE_MAX_PX = 96;
 /** Sector arc (px) from which buildings are drawn as procedural architecture. */
 export const ARCH_MIN_ARC_PX = 36;
 const ARCH_MAX_FORMS = 6;
@@ -1224,7 +1259,7 @@ const ARCH_MAX_FORMS = 6;
  * side along the surface (finished buildings by type with a count, then work
  * orders as scaffolds), standing on the ground and rotating with the sector.
  */
-function drawSectorArchitecture(ctx: CanvasRenderingContext2D, gx: number, gy: number, a: number, arc: number, style: ArchStyle, entries: [BuildingType, number][], work: readonly WorkOrder[], damage: number, seed: number, stats: RenderStats, noPower = false) {
+function drawSectorArchitecture(ctx: CanvasRenderingContext2D, gx: number, gy: number, a: number, arc: number, style: ArchStyle, entries: [BuildingType, number][], work: readonly WorkOrder[], damage: number, seed: number, stats: RenderStats, noPower = false, art?: ArtOpts) {
   // Work in progress always shows (up to 3 active orders); finished types fill the remaining places.
   // LOD inside the close level: as many forms as fit at >= 16 px each.
   const room = Math.max(1, Math.min(ARCH_MAX_FORMS, Math.floor(arc / 16)));
@@ -1246,7 +1281,7 @@ function drawSectorArchitecture(ctx: CanvasRenderingContext2D, gx: number, gy: n
       drawWorkOrder(ctx, style, o.building, sw, o.building ? BUILDING_STYLE[o.building].color : '#9e9e9e', Math.floor((o.done * 1000) / Math.max(1, o.work)), o.kind);
       stats.scaffolds = (stats.scaffolds ?? 0) + 1;
     } else {
-      drawArchBuildingCached(ctx, style, it.type, sw, BUILDING_STYLE[it.type].color, damage, seed * 13 + k);
+      drawArchBuildingCached(ctx, style, it.type, sw, BUILDING_STYLE[it.type].color, damage, seed * 13 + k, art);
       if (damage > 0) stats.damaged = (stats.damaged ?? 0) + 1;
       if (it.count > 1 && labels) {
         ctx.fillStyle = '#efe7d7';

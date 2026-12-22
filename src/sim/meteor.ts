@@ -4,7 +4,7 @@
  * APPROXIMATIONS (DEC-0007): meteors fly in straight lines (no gravity); within
  * one tick a body's motion is treated as linear; craters scale with cbrt(E).
  */
-import { syncSites } from './sites';
+import { siteArt, syncSites } from './sites';
 import { attachSediment } from './veins';
 import { designOf, populationLoss } from './speciesRules';
 import { addRes } from './commands';
@@ -214,7 +214,7 @@ export function applyImpact(state: GameState, input: ImpactInput): ImpactRecord 
           }
         }
         // F5.1-02: placed buildings follow the counts.
-        if (sec.sites) syncSites(state, body, sec);
+        if (sec.sites) syncSites(state, body, sec, siteArt(state, sec.owner));
         sec.damage = Math.min(1000, sec.damage + f.severity);
         // F4.0-06: work in progress in the sector loses progress (species worlds only; classic has no orders).
         damageOrders(state, body, f.index, f.severity);

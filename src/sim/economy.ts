@@ -27,7 +27,7 @@
  * assumptions pending playtests.
  */
 import { debitVein, veinCap, veinOf, veinReserve } from './veins';
-import { addSite, syncAllSites, complexAt, COMPLEX_KINDS, COMPLEX_TEMPLATES, COMPLEX_WORK_PERMILLE, freeFootprint, freeSlot, hasSite, mergeFootprint, removeSite, slotBlock, slotCount, type ComplexTemplate } from './sites';
+import { addSite, siteArt, syncAllSites, complexAt, COMPLEX_KINDS, COMPLEX_TEMPLATES, COMPLEX_WORK_PERMILLE, freeFootprint, freeSlot, hasSite, mergeFootprint, removeSite, slotBlock, slotCount, type ComplexTemplate } from './sites';
 import { hash32, isLiquidSector } from './biosphere';
 import { isOcean } from './coords';
 import { weatherAt } from './ecology';
@@ -1706,7 +1706,7 @@ function progressOrders(state: GameState, st: PoliticalState, col: Colony, f: Co
     if (o.kind === 'build' && o.building) {
       map[o.building] = (map[o.building] ?? 0) + 1;
       // F5.1-02: the building stands where it was placed.
-      if (o.layer === 'surface') addSite(state, body, sec, o.building, o.slot);
+      if (o.layer === 'surface') addSite(state, body, sec, o.building, o.slot, siteArt(state, sec.owner));
       // F6.2-02: the members of a complex template order form one complex over their footprint.
       if (o.layer === 'surface' && o.foot) {
         const kind = Object.values(COMPLEX_TEMPLATES).find((t) => (t.members as readonly BuildingType[]).includes(o.building!) && t.members.length === o.foot![1])?.kind;

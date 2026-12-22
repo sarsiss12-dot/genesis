@@ -1,7 +1,7 @@
 /** Simulation state types. Everything here is plain JSON data. */
 import type { RngState } from './rng';
 import type { Climate } from './environment';
-import type { SpeciesDesign } from './species';
+import type { Biochem, SpeciesDesign } from './species';
 
 export type Id = number;
 /** Angle in turns; 1 turn = 360 degrees. Stored wrapped to [0, 1). */
@@ -93,6 +93,17 @@ export interface BuildingSite {
   slot: number;
   seed: number;
   complex?: Id;
+  /**
+   * F6.3-06 (DEC-0053): art profile of the builder at completion (architecture
+   * family + base element). Presentation only; kept when the sector changes
+   * hands, so a captured building is not visibly rebuilt.
+   */
+  art?: SiteArt;
+}
+/** F6.3-06: the builder's architecture family and base element (presentation only). */
+export interface SiteArt {
+  style: ArchStyle;
+  base: Biochem;
 }
 
 export interface Crater {

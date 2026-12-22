@@ -25,7 +25,7 @@ export class Camera {
 
   constructor(
     readonly minZoom = 0.05,
-    readonly maxZoom = 400,
+    readonly maxZoom = 2400,
   ) {}
 
   resize(width: number, height: number): void {
