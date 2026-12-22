@@ -125,3 +125,7 @@ F6.2 uygulaması devam ederken gelen kullanıcı notu; çalışan paketin prompt
 
 ## F6.3 — uygulama promptu yayımlandı (2026-12-22)
 [Tek kapsamlı F6.3-00..08 promptu](prompts/F6.3.md), aday `f8ccbef952cb3e66406b8f8adec7f0977e641c28`. [F6.2 incelemesi](reviews/F6.2.md), [F6.3 görsel karşılaştırma ve uygulama sınırları](design/F6.3_VISUAL_DIRECTION.md). P0 başlangıç altyapısı ve gerçek enerji; P1 AI keşif/ikmal, normal kâşif/personel/harici ilerleme, kompleks ghost/yıkım/deniz tabanı/scroll, gerçek habitat bağımlılıkları ve pinch, araç/filo; P2 ayrı %20–25 uygulama bütçesinde ortak materyal, küçük karakteristik bina/araç/ırk ve terrain/flora/filtre. Son %15–20 final test ve rapor, kullanıcı gerçek cihaz kabulü ayrı. F7/F7.1/F8 başlatılmaz. Bu yayın uygulama ve kabul değildir, önceki işleri kapatmış saymaz. Kod merge/deploy yok.
+
+
+## Kullanıcı görsel geri bildirimi — 2026-12-22
+F6.3 paftasının gezegen/flora görünümü olumlu; binalar baz elemente göre daha belirgin ama abartısız farklılaşmalı. [Aynı araştırma kompleksinin dört malzeme/yapısal yorum örneği ve uygulama notu](design/BASE_ELEMENT_ARCHITECTURE.md). A/B/C pregame şablonlarını koruyarak baz elemente bağlı çatı/taşıyıcı/birleşim ve kaplama formu, renk bağımsız. Ciddi mühendislik estetiği, aynı işlev/footprint, deterministik küçük varyant, habitat adapter; F6.3-06'nın mevcut görsel hedefini somutlaştırır, bütçe/kapsama yeni görev eklemez. Aktif prompt değiştirilmedi; uygulanmadıysa sonraki görsel iterasyonda değerlendir.
