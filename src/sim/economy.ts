@@ -27,7 +27,7 @@
  * assumptions pending playtests.
  */
 import { debitVein, veinCap, veinOf, veinReserve } from './veins';
-import { addSite, syncAllSites, complexAt, COMPLEX_KINDS, COMPLEX_WORK_PERMILLE, freeSlot, hasSite, removeSite, slotBlock } from './sites';
+import { addSite, syncAllSites, complexAt, COMPLEX_KINDS, COMPLEX_TEMPLATES, COMPLEX_WORK_PERMILLE, freeFootprint, freeSlot, hasSite, mergeFootprint, removeSite, slotBlock, slotCount, type ComplexTemplate } from './sites';
 import { hash32, isLiquidSector } from './biosphere';
 import { isOcean } from './coords';
 import { weatherAt } from './ecology';
@@ -1086,6 +1086,19 @@ function walk(n: number, from: number, to: number, pass: (i: number) => boolean)
   return best;
 }
 /** Nearest depot (by walked distance) serving a sector; ties to the lower depot sector. */
+/** F6.2-02: every depot that can reach a site, nearest walk first (ties: lower sector). */
+export function depotOptions(body: Body, owner: Id, sector: number, pass: (i: number) => boolean = () => true): DepotService[] {
+  const n = body.sectors.length;
+  const arcKm = (2 * Math.PI * body.radiusKm) / n;
+  const out: DepotService[] = [];
+  for (const d of depotSectors(body, owner)) {
+    const dist = walk(n, d, sector, pass);
+    if (dist === null) continue;
+    const km = Math.round(dist * arcKm);
+    out.push({ sector: d, dist, km, range: depotRange(n), travelTicks: dist === 0 ? 0 : Math.max(1, Math.ceil(km / CREW_KMH)) * DEPOT_TRAVEL_TICKS });
+  }
+  return out.sort((a, b) => a.dist - b.dist || a.sector - b.sector);
+}
 export function depotService(body: Body, owner: Id, sector: number, pass: (i: number) => boolean = () => true): DepotService | null {
   const n = body.sectors.length;
   const arcKm = (2 * Math.PI * body.radiusKm) / n;
@@ -1231,6 +1244,63 @@ export function buildPreview(state: GameState, stId: Id, bodyId: Id, sector: num
   out.ok = true;
   return out;
 }
+/** F6.2-02: preview of a complex template (all members over adjacent slots of one sector). */
+export interface ComplexPreview {
+  ok: boolean;
+  reason: string | null;
+  template: ComplexTemplate;
+  /** First slot and width of the footprint (null: no room). */
+  foot: [number, number] | null;
+  members: { building: BuildingType; slot: number; work: number; cost: MaterialMap }[];
+  cost: MaterialMap;
+  work: number;
+  hours: number | null;
+  depot?: Preview['depot'];
+  label: string;
+}
+export function complexPreview(state: GameState, stId: Id, bodyId: Id, sector: number, template: ComplexTemplate, slot: number | null = null): ComplexPreview {
+  const t = COMPLEX_TEMPLATES[template];
+  const w = t.members.length;
+  const out: ComplexPreview = { ok: false, reason: null, template, foot: null, members: [], cost: {}, work: 0, hours: null, label: t.label };
+  const fail = (r: string) => ((out.reason = r), out);
+  const st = state.states.find((s) => s.id === stId)!;
+  const body = findBody(state, bodyId);
+  const sec = body?.sectors[sector];
+  const col = st.life?.colonies.find((c) => c.bodyId === bodyId);
+  if (!body || !sec || !col) return fail('bu gövdede koloniniz yok');
+  const pend = col.orders.filter((o) => o.kind === 'build' && o.sector === sector && o.layer === 'surface' && o.slot !== undefined).map((o) => o.slot!);
+  const used = usedSlots(sec.buildings) + pendingIn(col, sector, 'surface');
+  if (used + w > sectorCapacity(body, sec)) return fail(`sektörde ${w} yer gerekli (${used}/${sectorCapacity(body, sec)} dolu)`);
+  let start = slot;
+  if (start !== null) {
+    if (start < 0 || start + w > slotCount(body, sec)) return fail(`kompleks ${w} yer kaplar; sektör sınırını aşamaz (yer ${start}–${start + w - 1})`);
+    for (let i = 0; i < w; i++) {
+      const why = slotBlock(body, sec, start + i, pend);
+      if (why) return fail(`yer ${start + i}: ${why}`);
+    }
+  } else {
+    start = freeFootprint(body, sec, w, pend);
+    if (start === null) return fail(`sektörde ${w} bitişik düz boş yer yok`);
+  }
+  out.foot = [start, w];
+  const cost: MaterialMap = {};
+  for (let i = 0; i < w; i++) {
+    const b = t.members[i]!;
+    const p = buildPreview(state, stId, bodyId, sector, b, 'surface', start + i);
+    if (!p.ok && !p.reason?.startsWith('malzeme yetersiz') && !p.reason?.startsWith('sektör dolu')) return fail(`${b}: ${p.reason}`);
+    if (i === 0 && p.depot) out.depot = p.depot;
+    // Members after the first join the complex of the first: shared infrastructure (the same −15 % rule).
+    const work = i === 0 ? p.work : Math.floor((BUILD_WORK[b] * COMPLEX_WORK_PERMILLE) / 1000);
+    out.members.push({ building: b, slot: start + i, work, cost: p.cost });
+    for (const [m, v] of Object.entries(p.cost) as [Material, number][]) addMat(cost, m, v);
+    out.work += work;
+  }
+  out.cost = canonicalMats(cost);
+  out.hours = estimate(col, colonyFlows(state, st, col), out.work).hours;
+  if (!has(col.stock, out.cost)) return fail(`malzeme yetersiz: ${missing(col.stock, out.cost)}`);
+  out.ok = true;
+  return out;
+}
 export function excavatePreview(state: GameState, stId: Id, bodyId: Id, sector: number, maxSlots: number): Preview {
   const st = state.states.find((s) => s.id === stId)!;
   const body = findBody(state, bodyId)!;
@@ -1268,11 +1338,20 @@ export function placeOrder(state: GameState, col: Colony, o: Omit<WorkOrder, 'id
   col.orders.push(order);
   return order;
 }
-/** Cancel: return what is still held (materials already built in are not refundable). */
+/** Cancel: return what is still held (materials already built in are not refundable). A complex group cancels together. */
 export function cancelOrder(col: Colony, id: Id): void {
   const i = col.orders.findIndex((o) => o.id === id);
   if (i < 0) return;
   const o = col.orders[i]!;
+  if (o.group !== undefined) {
+    const g = o.group;
+    delete o.group;
+    for (const x of col.orders.filter((y) => y.group === g && y.id !== id)) {
+      delete x.group;
+      cancelOrder(col, x.id);
+    }
+    return cancelOrder(col, id);
+  }
   for (const [m, v] of Object.entries(o.held) as [Material, number][]) addMat(col.stock, m, v);
   col.stock = canonicalMats(col.stock);
   col.orders.splice(i, 1);
@@ -1563,10 +1642,21 @@ export function staffOrders(state: GameState, body: Body, owner: Id, col: Colony
       if (dep) o.depot = dep.sector;
       else delete o.depot;
     }
-    const d = o.depot;
+    let d = o.depot;
     if (d !== undefined && (used.get(d) ?? 0) >= depotCrews(body, owner, d)) {
-      o.wait = 'depot';
-      continue;
+      // F6.2-02: the nearest depot is busy: a free crew of the next reachable depot in range walks over.
+      const alt = depotOptions(body, owner, o.sector, pass).find((x) => x.sector !== d && x.dist <= x.range && (used.get(x.sector) ?? 0) < depotCrews(body, owner, x.sector));
+      if (!alt) {
+        o.wait = 'depot';
+        continue;
+      }
+      o.depot = alt.sector;
+      d = alt.sector;
+      if (alt.travelTicks > 0) {
+        o.arrive = state.tick + alt.travelTicks;
+        used.set(d, (used.get(d) ?? 0) + 1);
+        continue;
+      }
     }
     if (d !== undefined) used.set(d, (used.get(d) ?? 0) + 1);
     active.push(o);
@@ -1617,6 +1707,11 @@ function progressOrders(state: GameState, st: PoliticalState, col: Colony, f: Co
       map[o.building] = (map[o.building] ?? 0) + 1;
       // F5.1-02: the building stands where it was placed.
       if (o.layer === 'surface') addSite(state, body, sec, o.building, o.slot);
+      // F6.2-02: the members of a complex template order form one complex over their footprint.
+      if (o.layer === 'surface' && o.foot) {
+        const kind = Object.values(COMPLEX_TEMPLATES).find((t) => (t.members as readonly BuildingType[]).includes(o.building!) && t.members.length === o.foot![1])?.kind;
+        if (kind) mergeFootprint(state, sec, o.foot, kind);
+      }
     } else if (o.kind === 'excavate') sec.excavatedSlots += 1;
     else if (o.kind === 'demolish' && o.building && (map[o.building] ?? 0) > 0) {
       if (o.layer === 'surface') removeSite(sec, o.building);

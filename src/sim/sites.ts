@@ -28,6 +28,55 @@ export const COMPLEX_KINDS: Record<ComplexKind, { label: string; members: readon
   science: { label: 'Araştırma kampüsü', members: ['biolab', 'techlab', 'observatory'] },
   civic: { label: 'Kent merkezi', members: ['housing', 'admin', 'storage'] },
 };
+/**
+ * F6.2-02: complex templates — one order group over several adjacent slots of one sector.
+ * The member building counts stay the economy authority (no extra capacity or output);
+ * the template reserves the whole footprint at once and the members form one complex.
+ */
+export const COMPLEX_TEMPLATES = {
+  habitat: { label: 'Yaşam kompleksi', kind: 'civic', members: ['housing', 'housing', 'housing'] },
+  campus: { label: 'Bilim kompleksi', kind: 'science', members: ['biolab', 'techlab', 'observatory'] },
+  works: { label: 'Maden ve sanayi kompleksi', kind: 'industry', members: ['mine', 'refinery', 'storage'] },
+} as const satisfies Record<string, { label: string; kind: ComplexKind; members: readonly BuildingType[] }>;
+export type ComplexTemplate = keyof typeof COMPLEX_TEMPLATES;
+export const COMPLEX_TEMPLATE_IDS = Object.keys(COMPLEX_TEMPLATES) as ComplexTemplate[];
+
+/**
+ * First slot of a free, flat footprint of `width` adjacent slots (nearest the preferred start, else
+ * the sector centre); null when none. A footprint never crosses the sector border (explicit rule).
+ */
+export function freeFootprint(body: Body, sec: Sector, width: number, pending: readonly number[] = [], prefer?: number): number | null {
+  const slots = slotCount(body, sec);
+  const c = prefer ?? Math.max(0, Math.floor((slots - width) / 2));
+  for (let d = 0; d < slots; d++)
+    for (const s of d === 0 ? [c] : [c - d, c + d]) {
+      if (s < 0 || s + width > slots) continue;
+      let ok = true;
+      for (let i = 0; i < width && ok; i++) if (slotBlock(body, sec, s + i, pending)) ok = false;
+      if (ok) return s;
+    }
+  return null;
+}
+
+/** After a member of a template group stands: every standing member in the footprint shares one complex. */
+export function mergeFootprint(state: Pick<GameState, 'nextId'>, sec: Sector, foot: readonly [number, number], kind: ComplexKind): void {
+  const inFoot = (sec.sites ?? []).filter((x) => x.slot >= foot[0] && x.slot < foot[0] + foot[1] && COMPLEX_KINDS[kind].members.includes(x.type));
+  if (inFoot.length < 2) return;
+  const have = inFoot.map((x) => x.complex).filter((c): c is number => c !== undefined && sec.complexes?.[String(c)] === kind);
+  const cid = have.length ? Math.min(...have) : state.nextId++;
+  const old = new Set(inFoot.map((x) => x.complex).filter((c): c is number => c !== undefined && c !== cid));
+  for (const x of inFoot) x.complex = cid;
+  sec.complexes = { ...(sec.complexes ?? {}), [String(cid)]: kind };
+  // A complex left with fewer than two members dissolves.
+  for (const o of old) {
+    const left = (sec.sites ?? []).filter((x) => x.complex === o);
+    if (left.length < 2) {
+      for (const x of left) delete x.complex;
+      delete sec.complexes[String(o)];
+    }
+  }
+}
+
 const KIND_ORDER: readonly ComplexKind[] = ['science', 'energy', 'industry', 'agri', 'civic'];
 /** Most members of one complex. */
 export const COMPLEX_MAX = 8;

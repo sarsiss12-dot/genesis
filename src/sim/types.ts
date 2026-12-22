@@ -360,6 +360,9 @@ export interface WorkOrder {
   depot?: number;
   crew?: number;
   wait?: 'cap' | 'depot';
+  /** F6.2-02: complex template order group (one id for every member order) and its footprint [first slot, width]. */
+  group?: Id;
+  foot?: [number, number];
 }
 
 export const ZONE_KINDS = ['housing', 'farm', 'mining', 'industry', 'energy', 'protect', 'mixed'] as const;

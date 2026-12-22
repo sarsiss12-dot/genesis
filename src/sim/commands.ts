@@ -7,7 +7,8 @@ import { autoSurveyHere } from './units';
 import { blockedReason, blockedText, buildCost, canBuildIn, designOf, excavateCost } from './speciesRules';
 import { CLASSIC_BUILDINGS, EXCAVATE_MAX_DAMAGE, maxUndergroundSlots, UNDERGROUND_BUILDINGS } from './constants';
 import { applyResearch, FOCI, RESEARCH_OPS, researchBlock, type ResearchOp } from './research';
-import { buildPreview, surveyTicks, cancelOrder, canonicalMats, demolishPreview, excavatePreview, lockedReason, placeOrder, rangeSectors, MAX_TEMPLATES, templatePreview, zoneName, zoneOverlaps, BUILD_WORK, DEMOLISH_WORK_PERMILLE } from './economy';
+import { buildPreview, complexPreview, surveyTicks, cancelOrder, canonicalMats, demolishPreview, excavatePreview, lockedReason, placeOrder, rangeSectors, MAX_TEMPLATES, templatePreview, zoneName, zoneOverlaps, BUILD_WORK, DEMOLISH_WORK_PERMILLE } from './economy';
+import { COMPLEX_TEMPLATE_IDS, type ComplexTemplate } from './sites';
 import { isOcean, sectorOf } from './coords';
 import { wrapTurns } from './dmath';
 import { findBody } from './orbit';
@@ -27,6 +28,8 @@ export type Command =
   | { type: 'moveUnit'; unitId: Id; targetAngle: number }
   | { type: 'explore'; unitId: Id; survey?: boolean }
   | { type: 'build'; bodyId: Id; sector: number; building: BuildingType; layer?: 'surface' | 'underground'; slot?: number }
+  /** F6.2-02: a complex template over adjacent slots (first slot given, or the nearest free footprint). */
+  | { type: 'buildComplex'; bodyId: Id; sector: number; template: ComplexTemplate; slot?: number }
   | { type: 'excavate'; bodyId: Id; sector: number }
   | { type: 'extract'; bodyId: Id; sector: number; resource: Resource; amount: number }
   | { type: 'spawnMeteor'; x: number; y: number; vx: number; vy: number; massT: number; radiusM: number; composition: ResourceMap }
@@ -101,6 +104,11 @@ export function validateShape(env: unknown): Validation {
       if (!BUILDING_TYPES.includes(c.building as BuildingType)) return fail(`build.building must be one of ${BUILDING_TYPES.join(', ')}`);
       if ('layer' in c && c.layer !== 'surface' && c.layer !== 'underground') return fail('build.layer must be "surface" or "underground"');
       if ('slot' in c && c.slot !== undefined && (!isSafeInt(c.slot) || (c.slot as number) < 0)) return fail('build.slot must be a non-negative integer');
+      return ok;
+    case 'buildComplex':
+      if (!isSafeInt(c.bodyId) || !isSafeInt(c.sector)) return fail('buildComplex.bodyId/sector must be integers');
+      if (!COMPLEX_TEMPLATE_IDS.includes(c.template as ComplexTemplate)) return fail(`buildComplex.template must be one of ${COMPLEX_TEMPLATE_IDS.join(', ')}`);
+      if ('slot' in c && c.slot !== undefined && (!isSafeInt(c.slot) || (c.slot as number) < 0)) return fail('buildComplex.slot must be a non-negative integer');
       return ok;
     case 'excavate':
       if (!isSafeInt(c.bodyId) || !isSafeInt(c.sector)) return fail('excavate.bodyId/sector must be integers');
@@ -312,6 +320,17 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       if (lb) return fail(lb);
       return ok;
     }
+    case 'buildComplex': {
+      if (issuer === 'host') return fail('buildComplex must be issued by a state');
+      const body = findBody(state, cmd.bodyId);
+      if (!body) return fail(`body ${cmd.bodyId} does not exist`);
+      const sec = body.sectors[cmd.sector];
+      if (!sec) return fail(`sector ${cmd.sector} does not exist on body ${body.id}`);
+      if (sec.owner !== issuer) return fail(`sector ${sec.index} is not owned by state ${issuer}`);
+      if (!state.states.find((s) => s.id === issuer)!.life) return fail('kompleks şablonu yalnız tür kipinde');
+      const p = complexPreview(state, issuer, body.id, sec.index, cmd.template, cmd.slot ?? null);
+      return p.ok ? ok : fail(p.reason!);
+    }
     case 'excavate': {
       if (issuer === 'host') return fail('excavate must be issued by a state');
       const body = findBody(state, cmd.bodyId);
@@ -520,6 +539,14 @@ export function applyCommand(state: GameState, env: Envelope): void {
       for (const [res, cost] of Object.entries(buildCost(designOf(state, issuer as Id), cmd.building)) as [Resource, number][]) addRes(st.stock, res, -cost);
       const map = cmd.layer === 'underground' ? sec.undergroundBuildings : sec.buildings;
       map[cmd.building] = (map[cmd.building] ?? 0) + 1;
+      return;
+    }
+    case 'buildComplex': {
+      const st = state.states.find((s) => s.id === issuer)!;
+      const col = colonyOf(st, cmd.bodyId)!;
+      const p = complexPreview(state, st.id, cmd.bodyId, cmd.sector, cmd.template, cmd.slot ?? null);
+      const group = state.nextId++;
+      for (const m of p.members) placeOrder(state, col, { kind: 'build', sector: cmd.sector, layer: 'surface', building: m.building, work: m.work, cost: m.cost, zone: null, slot: m.slot, group, foot: p.foot! });
       return;
     }
     case 'excavate': {
