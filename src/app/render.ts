@@ -1730,15 +1730,24 @@ function drawStrata(ctx: CanvasRenderingContext2D, p: Profile, x: number, y: num
     const a = (k / n + rotation) * TAU;
     return [x + r * f * Math.cos(a), y + r * f * Math.sin(a)];
   };
-  const runs: [number, number][] = [];
-  let k0 = -1;
-  for (let k = 0; k <= n; k++) {
+  // Runs of visible land samples around the closed profile (a run may cross sample 0: unwrapped indices).
+  const on = (k: number) => {
     const q = pt(k % n, p.solid[k % n]!);
-    const on = k < n && q[0] > -cw && q[0] < 2 * cw && q[1] > -ch && q[1] < 2 * ch && p.liquid[k % n] === 0;
-    if (on && k0 < 0) k0 = k;
-    if (!on && k0 >= 0) {
-      runs.push([k0, k - 1]);
-      k0 = -1;
+    return q[0] > -cw && q[0] < 2 * cw && q[1] > -ch && q[1] < 2 * ch && p.liquid[k % n] === 0;
+  };
+  const runs: [number, number][] = [];
+  let s0 = -1;
+  for (let k = 0; k < n && s0 < 0; k++) if (!on(k)) s0 = k;
+  if (s0 < 0) runs.push([0, n]);
+  else {
+    let k0 = -1;
+    for (let k = s0 + 1; k <= s0 + n; k++) {
+      const v = k < s0 + n && on(k);
+      if (v && k0 < 0) k0 = k;
+      if (!v && k0 >= 0) {
+        runs.push([k0, k - 1]);
+        k0 = -1;
+      }
     }
   }
   for (const [a0, a1] of runs) {
@@ -1746,11 +1755,12 @@ function drawStrata(ctx: CanvasRenderingContext2D, p: Profile, x: number, y: num
     for (const [d, fill, edge] of STRATA) {
       const fwd: Pt[] = [];
       const back: Pt[] = [];
-      for (let k = Math.max(0, a0 - 1); k <= Math.min(n, a1 + 1); k++) {
-        // Bands thicken and thin a little along the ground (deterministic in the sample index).
-        const wob = 1 + 0.25 * Math.sin(k * 0.37 + d) * Math.sin(k * 0.11);
-        fwd.push(pt(k, p.solid[k % n]! - (prev * wob) / r));
-        back.push(pt(k, p.solid[k % n]! - (d * wob) / r));
+      for (let k = a0 - 1; k <= a1 + 1; k++) {
+        const kk = ((k % n) + n) % n;
+        // Bands thicken and thin a little along the ground (deterministic, periodic around the body).
+        const wob = 1 + 0.25 * Math.sin((TAU * 37 * kk) / n + d) * Math.sin((TAU * 11 * kk) / n);
+        fwd.push(pt(k, p.solid[kk]! - (prev * wob) / r));
+        back.push(pt(k, p.solid[kk]! - (d * wob) / r));
       }
       ctx.beginPath();
       runTo(ctx, fwd, smooth, true);
