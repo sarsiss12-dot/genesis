@@ -190,6 +190,24 @@ export async function runAirSub(browser, baseUrl, outDir, check) {
     const refuelTrip = (leg1.drainedAt !== null || awayRefuel) && afterAll.includes('refuel') && (leg1.refuelled || leg2.refuelled) && afterAll.lastIndexOf('explore') > afterAll.indexOf('refuel');
     // UI save in the middle of the activity, a few more hours, then UI load: the vehicle, its task and fuel come back.
     await page.evaluate(() => window.__genesis.game.setSpeed(0));
+    // F6.3-08: after 72 h the vehicle has usually finished every target in range and parks (natural). So that
+    // the save really is mid-activity, it first gets a normal move order (the same command as the fleet
+    // panel / map targeting) three sectors away and the save waits until it is under way (stated setup).
+    const ordered = await page.evaluate((id) => {
+      const g = window.__genesis.game;
+      const s = g.session;
+      const u = s.state.units.find((x) => x.id === id);
+      if (u.status === 'moving' || u.surveyEnd >= 0 || (u.vehicle.task.kind !== 'idle' && u.vehicle.task.kind !== 'return')) return { already: u.vehicle.task.kind };
+      const b = s.state.bodies.find((x) => x.id === u.bodyId);
+      const n = b.sectors.length;
+      const here = Math.floor(u.angle * n) % n;
+      const sector = (here + 3) % n;
+      const v = s.submit({ issuer: g.player, cmd: { type: 'vehicle', op: 'order', unitIds: [id], task: 'move', sector } });
+      let k = 0;
+      for (; k < 120 && u.status !== 'moving'; k++) s.tick();
+      return { sector, ok: v.ok, reason: v.ok ? null : v.reason, minutes: k, status: u.status };
+    }, made.id);
+    console.log(`airsub ${cls} pre-save order: ${JSON.stringify(ordered)}`);
     await menuItem(page, 'Kaydet');
     const saved = await page.evaluate((id) => {
       const j = JSON.parse(localStorage.getItem('genesis.save.quick'));
