@@ -1039,3 +1039,23 @@ Prompt: [prompts/F6.3-CONTINUE.md](prompts/F6.3-CONTINUE.md) (bağlayıcı; önc
 ### F6.3-08 — Kabul, performans, kayıt, rapor ve teslim
 - Durum: KISMEN
 - verify 430/430, UI e2e (bkz. rapor), M1/M6/M7, gerçek v11 kayıt fikstürü (F6.2 kodundan), A/B 6 senaryo × 3, 12 oyun görüntüsü, rapor. Gerçek Android cihaz KOŞULMADI (K1 kapısı kullanıcıda).
+
+## F6.3-CLOSE — Gezegen oynanışının kapanışı (K1 öncesi dar kapanış)
+Prompt: [prompts/F6.3-CLOSE.md](prompts/F6.3-CLOSE.md); inceleme [reviews/F6.3-CONTINUE.md](reviews/F6.3-CONTINUE.md). Taban `3c532ed`. Rapor [reports/F6.3-CLOSE](reports/F6.3-CLOSE.md). Test edilen kod `69c45ae`. Main merge/deploy yok; F7 başlatılmadı. Yukarıdaki F6.3-00..08 kimlikleri ve durumları korunur; aşağıdaki CLOSE kimlikleri onların kalanlarını işler.
+### F6.3-CLOSE-00 — Bağlam, sınır ve bütçe (F6.3-00)
+- Durum: TAMAMLANDI · `3c532ed`.
+### F6.3-CLOSE-01 — Yakın kamera çizimi, zemin, mobil yerleşim (F6.3-07/08; KI-0054, KI-0061, KI-0063)
+- Durum: KISMEN · `57f802e`. near2400 çizim 13,02 → 9,66 ms (−%26), stress10k −%21; flora/fauna `surfacePoint` ile eğri+normal; ince hava perdesi; güvenli alan `--hud-z`; KI-0063 emülasyon matrisi PASS. Kalan: araç gövde önbelleği (vehicles200 değişmedi, KI-0064), gerçek cihaz.
+### F6.3-CLOSE-02 — Doğal keşif, biyo besleme ve ikmal (F6.3-02; KI-0055)
+- Durum: KISMEN · `fb49678`, `69c45ae`. Mahsur başlangıç kurtarması, organik besleme, gevşek yakıt tamponu, YZ sınıf değişimi; M1 19/19 araç hareket, M7 bor 50k 0 → 13.758 km. Kalan: YZ büyük depolu tasarım önerisini uygulamıyor; Si 50k ikinci araç 0 km.
+### F6.3-CLOSE-03 — Sualtı kompleks ve sınırlı endüstri otomasyonu (F6.3-04; KI-0048)
+- Durum: KISMEN · `d238248`. Sualtı yaşam/araştırma şablonu, `industryLimit` nedenleri, en az rezerv (DEC-0057). Kalan: sualtı şablonu için gerçek dokunuşlu UI e2e.
+### F6.3-CLOSE-04 — Komuta, arayüz, faaliyet doğruluğu (F6.3-05, F6.3-04 faaliyet)
+- Durum: TAMAMLANDI · `1e80563`. Gerçek dokunuşla Analiz et → sürüş → analiz → İkmal; çekmece grup komutları ve scroll; graf iki parmak pan; faaliyet gerçekleşen/plan (DEC-0058).
+### F6.3-CLOSE-05 — Harita rol piktogramları ve görsel LOD (F6.3-06)
+- Durum: TAMAMLANDI · `e108dc9`. Dış radyal izdüşüm, gruplar, dokunma döngüsü, hedefleme önceliği, yakın modeller, aç/kapa (DEC-0059).
+### F6.3-CLOSE-06 — Kapsam freni ve kayıt uyumu (F6.3-06/08)
+- Durum: TAMAMLANDI · `9bac353`, `69c45ae`. v11 değişmedi; isteğe bağlı alanlar doğrulamada; v9/v10/v11 fikstürleri; görev ortası UI kayıt/yükleme ve duraklatma e2e; menzil gidip-gelme hatası düzeltildi. İsteğe bağlı tasarım kartları yapılmadı.
+### F6.3-CLOSE-07 — Doğrulama, kabul, rapor (F6.3-08)
+- Durum: KISMEN. verify 491/491, UI e2e 344/0, M1/M7 final ham JSON, A/B 4 senaryo × 3, görüntüler, rapor. Gerçek Android K1 KOŞULMADI.
+

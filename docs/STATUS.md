@@ -1,7 +1,9 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-22
-Son paket: **F6.3 (CONTINUE) — teslim edildi (3 TAMAMLANDI / 6 KISMEN)** ([F6.3-CONTINUE](prompts/F6.3-CONTINUE.md); rapor [reports/F6.3](reports/F6.3.md)). Test edilen kod `3cd959d`; verify 430/430. Gerçek Android KOŞULMADI; main merge/deploy yok; F7 başlatılmadı.
+Son paket: **F6.3-CLOSE — teslim edildi (4 TAMAMLANDI / 4 KISMEN)** ([F6.3-CLOSE](prompts/F6.3-CLOSE.md); rapor [reports/F6.3-CLOSE](reports/F6.3-CLOSE.md)). Test edilen kod `69c45ae`; verify 491/491, UI e2e 344/0. Öne çıkanlar: near2400 çizim −%26, stress10k −%21 (vehicles200 değişmedi, KI-0064); M1'de 19/19 araç hareket, M7 bor 50k biyo deniz araçları 0 → 13.758 km; sualtı kompleks şablonu + sınırlı maden/rafineri otomasyonu; gerçek dokunuşlu karo görevi e2e, çekmece grup komutları, graf iki parmak pan; harita rol piktogramları; görev ortası UI kayıt/yükleme. Gerçek Android KOŞULMADI (K1/KI-0063 bekliyor); main merge/deploy yok; F7 başlatılmadı.
+
+Önceki paket: **F6.3 (CONTINUE) — teslim edildi (3 TAMAMLANDI / 6 KISMEN)** ([F6.3-CONTINUE](prompts/F6.3-CONTINUE.md); rapor [reports/F6.3](reports/F6.3.md)). Test edilen kod `3cd959d`; verify 430/430. Gerçek Android KOŞULMADI; main merge/deploy yok; F7 başlatılmadı.
 
 Önceki iş: **F6.3-ART — onaylı baz element mimarisi, F6.3-06 bina dilimi olarak KISMEN** ([F6.3-ART](prompts/F6.3-ART.md); rapor [reports/F6.3-ART](reports/F6.3-ART.md)). Test edilen kod `75a0501`; verify 394/394, UI e2e 245/0. F6.3'ün 01–05 ve 07 blokları başlatılmadı. Main merge/deploy yok.
 

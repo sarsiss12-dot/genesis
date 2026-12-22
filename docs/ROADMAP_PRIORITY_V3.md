@@ -172,3 +172,7 @@ Kullanıcı kare/üçgen şeklinde yürüyen mevcut harita üniteleri yerine, ka
 
 ## F6.3-CLOSE — kapanış promptu yayımlandı (2026-12-22)
 [Uygulama promptu](prompts/F6.3-CLOSE.md) · aday `dfb7a49`, [inceleme](reviews/F6.3-CONTINUE.md). CLOSE-00 bağlam, -01 performans/çapa/Android, -02 biyo ve ileri ikmal, -03 sualtı kompleks+stok/debi otomasyon koruması, -04 pozitif komuta/scroll/pinch/net faaliyet, -05 radyal rol piktogramları ([referans](design/unit-map-symbols.png)), -06 kayıt ve kapsam freni, -07 verimli doğrulama/rapor. Öncelikler son kullanıcı isteğine değil darboğaza göre. Önceki başarılı işi tekrar yaptırma; art genişletmesi/anatomik imza/omurga editörü backlog'da. K1 gerçek cihaz olmadan kapanmaz. F7, merge/deploy/Render başlamaz. Bu belge uygulama ya da kabul değildir.
+
+## F6.3-CLOSE — teslim durumu (geliştirme dalı, 2026-12-22)
+Rapor [reports/F6.3-CLOSE](reports/F6.3-CLOSE.md); test edilen kod `69c45ae`. Yukarıdaki kullanıcı notları, eski kimlikler ve ileri backlog (biyo anatomik imza, omurga editörü, tam deri editörü, geniş flora) değiştirilmedi ve başlatılmadı. CLOSE-00/04/05/06 TAMAMLANDI; 01/02/03/07 KISMEN. Kalan dar işler: araç gövde önbelleği (KI-0064), YZ'nin büyük depolu tasarım önerisini uygulaması (KI-0055), sualtı şablonu dokunuş e2e'si. Gerçek Android cihaz KOŞULMADI: K1 kapısı rapordaki listeyle kullanıcıda. Sıradaki aday F7 (gerçek kalkış/park yörüngesi/transfer/ilk sonda) — inceleme ve kullanıcı onayı olmadan başlamaz.
+
