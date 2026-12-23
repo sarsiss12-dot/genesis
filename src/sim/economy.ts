@@ -1045,7 +1045,11 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
   // F6.1-03 (KI-0046): while the colony has no refinery its steel and wire cannot be replaced: the
   // workshop leaves a construction reserve (a pylon, a generator, the first refinery's grid).
   const refineryHere = body.sectors.some((x) => x.owner === st.id && count(x, 'refinery') > 0);
-  const keep = (fac: string, m: Material) => (fac === 'workshop' && !refineryHere ? (WORKSHOP_KEEP[m] ?? 0) : 0);
+  const spare = (m: Material, v: number, floor: number) => (stock[m] ?? 0) - v >= Math.max(col.reserves?.[m] ?? 0, floor);
+  // ENDÜSTRİ-1: a refinery without ore refills nothing either. Then too the workshop leaves the steel and wire that a
+  // new mine and its line take; before, it turned the last of them into components and the colony stood still for good.
+  const refills = (m: Material) => refineryHere && RECIPES.some((r) => r.out === m && !recipeLock(st, r.id) && r.inputs.some((inp) => (Object.entries(inp) as [Material, number][]).every(([k, v]) => spare(k, v, INPUT_FLOOR))));
+  const keep = (fac: string, m: Material) => (fac === 'workshop' && WORKSHOP_KEEP[m] && !refills(m) ? WORKSHOP_KEEP[m]! : 0);
   for (const fac of ['refinery', 'workshop'] as const) {
     let k = 0;
     let powerSum = 0;
@@ -1082,7 +1086,10 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
         const t = targetOf(col, r.out);
         const g = t > 0 ? Math.floor(((t - (stock[r.out] ?? 0)) * 1000) / t) : 0;
         if (g <= 0) continue;
-        const alt = r.inputs.findIndex((inp) => (Object.entries(inp) as [Material, number][]).every(([m, v]) => (stock[m] ?? 0) - v >= Math.max(col.reserves?.[m] ?? 0, (RESOURCES as readonly string[]).includes(m) ? INPUT_FLOOR : keep(fac, m))));
+        const from = (floor: number) => r.inputs.findIndex((inp) => (Object.entries(inp) as [Material, number][]).every(([m, v]) => spare(m, v, (RESOURCES as readonly string[]).includes(m) ? floor : keep(fac, m))));
+        let alt = from(INPUT_FLOOR);
+        // Below that building reserve, with no other way, the refinery uses up the raw floor too: 150 t of carbon help nobody without steel.
+        if (alt < 0 && (stock[r.out] ?? 0) < (WORKSHOP_KEEP[r.out] ?? 0)) alt = from(0);
         if (alt < 0) {
           why.push(`${MATERIAL_LABEL[r.out]}: girdi yok (${r.inputs.map((inp) => Object.keys(inp).map((m) => MATERIAL_LABEL[m as Material]).join('+')).join(' veya ')})`);
           continue;

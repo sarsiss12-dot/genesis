@@ -269,3 +269,33 @@ describe('E1 knowledge, views, saves', () => {
     expect(RESOURCES.every((r) => usualGrade(r) > 0 && (isFamily(r) || r in KEPT))).toBe(true);
   });
 });
+
+describe('E1 scarcity', () => {
+  /** A colony with a refinery and a workshop at work, given only the stock the test names. */
+  const plant = (stock: Partial<Record<Material, number>>) => {
+    const w = mineWorld([]);
+    w.sec.buildings.refinery = 2;
+    w.sec.buildings.workshop = 2;
+    w.sec.buildings.geothermal = 3;
+    w.sec.buildings.pylon = 1;
+    w.sec.surface = {};
+    w.b.veins = [];
+    reconcileAll(w.s.state);
+    w.col.stock = { silicate: 5000, ...stock };
+    return () => planHour(w.s.state, w.st, w.col, colonyFlows(w.s.state, w.st, w.col), w.s.state.tick, false);
+  };
+  const sum = (p: ReturnType<ReturnType<typeof plant>>, fac: string) => p.facilities.find((f) => f.facility === fac)!.batches.reduce((a, x) => a + x.n, 0);
+
+  it('a workshop leaves the steel and wire of a new mine while the refinery has no ore, and uses them while it has', () => {
+    // 62 t steel, 31 t wire: one batch of components (2 + 1) is left above the reserve of 60 + 30.
+    const dry = plant({ steel: 62, wire: 31 })();
+    expect(sum(dry, 'workshop')).toBe(1);
+    expect(sum(plant({ steel: 62, wire: 31, iron: 5000, carbon: 5000, copper: 5000 })(), 'workshop')).toBeGreaterThan(1);
+  });
+
+  it('below that reserve the refinery uses up the raw floor; above it the floor holds', () => {
+    const raw = { iron: 150, carbon: 150, copper: 150 };
+    expect(plant({ ...raw, steel: 3, wire: 3 })().facilities[0]!.batches.length).toBeGreaterThan(0);
+    expect(sum(plant({ ...raw, steel: 60, wire: 30 })(), 'refinery')).toBe(0);
+  });
+});

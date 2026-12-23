@@ -2,6 +2,7 @@
  * ENDÜSTRİ-1: a natural long game on poor ground (nothing injected): one AI colony, DAYS days. Reserve of the start
  * body by resource at the start and the end, by-products, first days of the technologies, hours without a basic
  * stock, crises, negative or non-finite numbers, save round trip.
+ * SCARCE=<permille> (CONTROLLED, not a natural game): every deposit of the start body is cut to that share first.
  * Usage: KIND=land POP=500000 SEED=t1-b ABUNDANCE=50 DAYS=365 OUT=x.json npx vitest run --config bench/vitest.config.ts bench/e1long.bench.ts
  */
 import { it } from 'vitest';
@@ -31,7 +32,10 @@ it('long', () => {
   s.submit({ issuer: 'host', cmd: { type: 'setController', stateId: st.id, controller: 'ai' } });
   const col = st.life!.colonies[0]!;
   const b = findBody(s.state, col.bodyId)!;
+  const scarce = Number(e.SCARCE ?? 1000);
+  if (scarce !== 1000) for (const q of b.sectors) for (const m of [q.surface, q.underground]) for (const r of RESOURCES) if (r !== 'water' && m[r]) m[r] = Math.max(1, Math.round((m[r]! * scarce) / 1000));
   const start = ground(b);
+  const spent: Record<string, number> = {};
   const first: Record<string, number> = {};
   const side: Record<string, number> = {};
   const empty: Record<string, number> = {};
@@ -50,11 +54,12 @@ it('long', () => {
     for (const m of plan?.mines ?? []) for (const [r, t] of m.by ?? []) { side[r] = (side[r] ?? 0) + t; first.byproduct ??= Math.floor(h / 24); }
     for (const r of ['silicate', 'iron', 'carbon', 'copper', 'steel', 'wire'] as const) if (!(col.stock[r] ?? 0)) empty[r] = (empty[r] ?? 0) + 1;
     for (const v of Object.values(col.stock)) if (!Number.isFinite(v) || v! < 0) bad++;
+    if (h % 24 === 0) for (const r of ['silicate', 'iron', 'carbon', 'copper'] as const) if (spent[r] === undefined && !b.sectors.some((q) => q.owner === st.id && (q.surface[r] ?? 0) > 0)) spent[r] = h / 24;
     if (h % (24 * 30) === 0) rows.push({ day: h / 24, people: b.sectors.reduce((a, q) => a + (q.owner === st.id ? q.population : 0), 0), tiles: b.sectors.filter((q) => q.owner === st.id).length, mined: col.gross?.mined ?? 0, refined: col.gross?.refined ?? 0, assayed: st.assayed![String(b.id)]!.length, techs: st.research!.done.length, workers: colonyFlows(s.state, st, col).staffing });
   }
   const ms = performance.now() - t0;
   const end = ground(b);
   const again = loadSave(createSave(s.state, [])).state;
-  const out = { kind: e.KIND ?? 'land', pop: Number(e.POP ?? 50000), seed: e.SEED ?? 't1-b', abundance: Number(e.ABUNDANCE ?? 50), days, first, side, empty, crises, bad, impacts, hoursMining: mines, stock: col.stock, start, end, dug: Object.fromEntries(Object.keys(start).map((r) => [r, start[r]! - (end[r] ?? 0)]).filter(([, v]) => v)), mined: col.gross?.mined, rows, errors: validateState(s.state), sameAfterLoad: hashState(again) === hashState(s.state), msPerTick: ms / (days * 1440) };
+  const out = { kind: e.KIND ?? 'land', pop: Number(e.POP ?? 50000), seed: e.SEED ?? 't1-b', abundance: Number(e.ABUNDANCE ?? 50), days, ...(scarce !== 1000 ? { controlled: true, scarcePermille: scarce } : {}), first, spentOwnSurface: spent, deepMines: b.sectors.reduce((a, q) => a + (q.owner === st.id ? (q.undergroundBuildings.mine ?? 0) : 0), 0), side, empty, crises, bad, impacts, hoursMining: mines, stock: col.stock, start, end, dug: Object.fromEntries(Object.keys(start).map((r) => [r, start[r]! - (end[r] ?? 0)]).filter(([, v]) => v)), mined: col.gross?.mined, rows, errors: validateState(s.state), sameAfterLoad: hashState(again) === hashState(s.state), msPerTick: ms / (days * 1440) };
   writeFileSync(e.OUT!, JSON.stringify(out, null, 1));
 }, 1e9);
