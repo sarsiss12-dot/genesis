@@ -372,14 +372,16 @@ export function researchHour(st: PoliticalState, produced: SciencePoints, events
 function finishProjects(st: PoliticalState, events: TickEvent[]): void {
   const rs = st.research!;
   const finished = rs.projects.filter((x) => SCIENCE_POOLS.every((p) => remaining(TECH.get(x.tech)!, x.paid)[p] === 0));
-  if (!finished.length) return;
   for (const x of finished) {
     rs.done.push(x.tech);
     events.push({ type: 'researchDone', stateId: st.id, tech: x.tech });
   }
-  rs.done.sort();
-  rs.projects = rs.projects.filter((x) => !finished.includes(x));
-  // Start queued projects whose prerequisites are now met.
+  if (finished.length) {
+    rs.done.sort();
+    rs.projects = rs.projects.filter((x) => !finished.includes(x));
+  }
+  // Start queued projects whose prerequisites are met. ENDÜSTRİ-2.1: also with nothing just finished; before, a technology
+  // queued while no project ran waited for good.
   while (rs.projects.length < RESEARCH_PARALLEL) {
     const i = rs.queue.findIndex((id) => prereqsMet(rs.done, TECH.get(id)!));
     if (i < 0) break;

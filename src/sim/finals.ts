@@ -283,6 +283,11 @@ export function finalView(state: GameState, st: PoliticalState, col: Colony, o: 
     const busy = (t: string) => rs.projects.some((p) => p.tech === t) || rs.queue.includes(t);
     out.gaps.push({ id: 'tech', text: `araştırma gerekli: ${techs.map((t) => TECH.get(t)!.name).join(' → ')}`, act: { kind: 'research', techs: techs.filter((t) => !busy(t)), running: techs.some(busy) } });
   }
+  // More power is the one thing that helps a plant without any; which plant of the grid suits the tile is the build rules' say.
+  const morePower = (): GapAct => {
+    const own = placeFor(state, st, col, 'geothermal');
+    return own.kind === 'build' && own.ok ? own : placeFor(state, st, col, 'solar');
+  };
   const plantGap = (b: BuildingType, why: string, id: Gap['id'], fits?: (i: number) => boolean) => {
     const queued = col.orders.find((q) => q.kind === 'build' && q.building === b);
     if (queued) out.gaps.push({ id, text: `${why}: kuruluyor (s${queued.sector})` });
@@ -290,7 +295,7 @@ export function finalView(state: GameState, st: PoliticalState, col: Colony, o: 
   };
   if (d) {
     const fac = facilityOf(styleOf(st));
-    if (!facilities(body, st.id, styleOf(st), d.cls).length) plantGap(fac, fac === 'workshop' ? 'atölye yok' : 'biyolaboratuvar yok', 'plant', (i) => spawnSector(body, d.cls, i) !== null);
+    if (!facilities(body, st.id, styleOf(st), d.cls).length) plantGap(fac, fac === 'workshop' ? 'bu araca uygun atölye yok' : 'bu araca uygun biyolaboratuvar yok', 'plant', (i) => spawnSector(body, d.cls, i) !== null);
   }
   // The chain below the order: what is short, and why it is not made.
   const left = o.count - o.made;
@@ -346,7 +351,7 @@ export function finalView(state: GameState, st: PoliticalState, col: Colony, o: 
   }
   // Plants without power or crew.
   for (const q of plan?.facilities ?? []) if (work[q.facility] && q.reason && /enerji|işçi/.test(q.reason)) {
-    out.gaps.push({ id: /enerji/.test(q.reason) ? 'power' : 'crew', text: `${q.facility === 'refinery' ? 'rafineri' : 'atölye'}: ${q.reason}` });
+    out.gaps.push({ id: /enerji/.test(q.reason) ? 'power' : 'crew', text: `${q.facility === 'refinery' ? 'rafineri' : 'atölye'}: ${q.reason}`, ...(/enerji/.test(q.reason) ? { act: morePower() } : {}) });
     stuck = true;
   }
   if (d && styleOf(st) === 'biological' && f.staffing.science === 0 && has(body, st.id, 'biolab')) {
@@ -354,7 +359,10 @@ export function finalView(state: GameState, st: PoliticalState, col: Colony, o: 
     stuck = true;
   }
   if (out.gaps.some((g) => g.id === 'tech' || g.id === 'plant' || g.id === 'refinery')) stuck = true;
-  if (stuck && !running) return out;
+  // What is being built can stand still too: its own reason, not an expected time.
+  const halted = running ? (col.vehicleOrders ?? []).filter((q) => q.final === o.id && q.wait && !q.wait.startsWith('tesis meşgul')).map((q) => q.wait!)[0] : undefined;
+  if (halted) out.gaps.push({ id: /enerji/.test(halted) ? 'power' : /işçi/.test(halted) ? 'crew' : 'plant', text: `montaj: ${halted}`, ...(/enerji/.test(halted) ? { act: morePower() } : {}) });
+  if ((stuck && !running) || (halted && !halted.includes('yolda'))) return out;
   const rate = (fac: 'refinery' | 'workshop') => {
     const got = plan?.facilities.find((q) => q.facility === fac);
     return Math.max(1, got && got.rate > 0 ? got.rate : Math.floor(FACILITY_RATE[fac] * f.staffing.industry * 0.5));

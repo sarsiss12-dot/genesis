@@ -42,7 +42,7 @@ import { DiscoveryNotice, type Find } from './discovery';
 import { Hud } from './hud';
 import { hitMark, MARK_HIT } from './veins';
 import { deepDepth } from './labels';
-import { deepScanLock, digBlock, isAssayed, surveyTicks } from '../sim/economy';
+import { deepScanLock, digBlock, isAssayed, MATERIAL_LABEL, surveyTicks } from '../sim/economy';
 import { depositKnowledge, depositText, mapsFn, RESOURCE_SYMBOL, roughTonnes } from '../sim/knowledge';
 import { veinOf, veinReserve } from '../sim/veins';
 import { nameConflicts } from '../sim/names';
@@ -179,7 +179,7 @@ export class Game {
   }
 
   /** Panels share the left column through the HUD module registry: opening one closes the others. */
-  togglePanel(which: 'life' | 'economy', tab?: 'res' | 'build' | 'queue' | 'grid' | 'zones'): void {
+  togglePanel(which: 'life' | 'economy', tab?: 'make' | 'res' | 'build' | 'queue' | 'grid' | 'zones'): void {
     if (which === 'life') return this.hudUi.openModule('species');
     if (!tab) return this.hudUi.openModule('economy');
     this.hudUi.openModule(tab === 'build' ? 'build' : tab === 'zones' ? 'automation' : 'economy', true);
@@ -717,6 +717,8 @@ export class Game {
         if (b) this.toast(e.level === 3 ? `Gözlemevi: ${b.name} yörüngesi ölçüldü — görünen yüzü haritalanıyor` : `Gözlemevi: yeni gökcismi tespit edildi — ${b.name} (${BODY_KIND_LABEL[b.kind]})`);
       } else if (e.type === 'commandRejected' && e.issuer === this.player) {
         this.toast(`Komut reddedildi: ${e.reason}`);
+      } else if (e.type === 'finalDone' && e.stateId === this.player) {
+        this.toast(`Nihai emir tamam: ${e.count}${e.material ? ` t ${MATERIAL_LABEL[e.material].toLocaleLowerCase('tr')}` : ' araç'}`);
       } else if (e.type === 'unitStalled') {
         this.note(`Birim ${e.unitId} durdu: ${blockedText(e.reason)}`);
       } else if (e.type === 'exploreDone') {

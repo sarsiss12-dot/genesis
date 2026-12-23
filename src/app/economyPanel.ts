@@ -11,6 +11,7 @@ import { morphChildren } from './morph';
  */
 import { recipeCard } from './recipeCard';
 import { flowPanel, tailingsPanel } from './heapCard';
+import { newProduceUi, producePanel } from './producePanel';
 import { hudZoom } from './hud';
 import { COMPLEX_TEMPLATE_IDS, COMPLEX_TEMPLATES, planTemplate, templateMedium, type ComplexPlan, type ComplexTemplate } from '../sim/complexes';
 import { capacityOf, complexAtSlot, complexLabel, MACRO_SLOTS, macroSlots, MODULE_UNITS, pendingModules, unitsOf } from '../sim/macro';
@@ -63,8 +64,9 @@ export interface EconomyPanelHost {
   openComplex(bodyId: Id, sector: number, complex: Id): void;
 }
 
-export type EconomyTab = 'res' | 'build' | 'queue' | 'grid' | 'zones';
+export type EconomyTab = 'make' | 'res' | 'build' | 'queue' | 'grid' | 'zones';
 const TABS: readonly [EconomyTab, string][] = [
+  ['make', 'Üretim'],
   ['res', 'Kaynak'],
   ['build', 'İnşa'],
   ['queue', 'Kuyruk'],
@@ -75,6 +77,8 @@ export const POWER_LABEL: Record<PowerUse, string> = { mine: 'Maden', refinery: 
 const AUTO_LABEL: Record<ZoneAuto, string> = { manual: 'Elle', semi: 'Öneri', full: 'Otomatik' };
 export const ORDER_LABEL = { build: 'İnşa', excavate: 'Kazı', demolish: 'Yıkım', hull: 'Gövde', claim: 'Karakol' } as const;
 const TARGET_STEP = 100;
+/** Classes every colony builds with: never hidden, least of all when they run out. */
+const BASIC: ReadonlySet<Material> = new Set<Material>(['silicate', 'iron', 'carbon', 'copper', 'steel', 'wire', 'components']);
 const CATALOG: readonly [string, readonly BuildingType[]][] = [
   ['Yaşam', ['farm', 'pump', 'housing', 'storage', 'admin']],
   ['Sanayi', ['mine', 'collector', 'refinery', 'workshop']],
@@ -133,7 +137,9 @@ const POWER_STATUS = { node: 'şebeke düğümü', reach: 'şebeke erişiminde',
 
 export class EconomyPanel {
   readonly el: HTMLElement;
-  tab: EconomyTab = 'res';
+  tab: EconomyTab = 'make';
+  /** ENDÜSTRİ-2.1: the production tab's own choices. */
+  readonly make = newProduceUi();
   private bodyId: Id | null = null;
   private sector: number | null = null;
   private layer: 'surface' | 'underground' = 'surface';
@@ -147,7 +153,7 @@ export class EconomyPanel {
   private material: Material | null = null;
   private flowOpen = false;
   /** ENDÜSTRİ-2: which materials the stock table lists. */
-  private shown: 'all' | 'raw' | 'made' | 'short' = 'all';
+  private shown: 'used' | 'raw' | 'made' | 'short' | 'all' = 'used';
   private lastHour = -1;
   private held = false;
   private sentAt: number | null = null;
@@ -340,7 +346,8 @@ export class EconomyPanel {
     // A new tab or colony starts at the top; the same one keeps its scroll (F6.1-01b).
     pane.dataset.key = `${this.tab}:${this.bodyId}`;
     pane.dataset.role = `ep-${this.tab}`;
-    if (this.tab === 'res') this.resources(pane, me, col, f, plan);
+    if (this.tab === 'make') producePanel(pane, s, me, col, f, plan, this.make, (cmd) => this.send(cmd), () => this.render());
+    else if (this.tab === 'res') this.resources(pane, me, col, f, plan);
     else if (this.tab === 'build') this.build(pane, me, col, f);
     else if (this.tab === 'queue') this.queue(pane, me, col, f);
     else if (this.tab === 'grid') this.grid(pane, col, plan);
@@ -366,7 +373,7 @@ export class EconomyPanel {
     hint.dataset.role = 'ep-hint';
     const fr = this.add('div', '', 'lp-row', pane);
     fr.dataset.role = 'ep-filter';
-    for (const [k, text] of [['all', 'Tümü'], ['raw', 'Ham'], ['made', 'İşlenmiş'], ['short', 'Eksik']] as const) this.button(text, `Kaynak listesi: ${text.toLocaleLowerCase('tr')}`, () => ((this.shown = k), this.render()), fr, this.shown === k).dataset.filter = k;
+    for (const [k, text] of [['used', 'Kullanılan'], ['raw', 'Ham'], ['made', 'İşlenmiş'], ['short', 'Eksik'], ['all', 'Katalog']] as const) this.button(text, `Kaynak listesi: ${text.toLocaleLowerCase('tr')}`, () => ((this.shown = k), this.render()), fr, this.shown === k).dataset.filter = k;
     const reasons = materialReasons(plan);
     const table = this.add('table', '', 'ep-table', pane);
     table.dataset.role = 'ep-stock';
@@ -379,12 +386,24 @@ export class EconomyPanel {
       // Locked for this state, not for good: once researched (or held) a material has its line.
       if (lockedReason(m, me)) {
         locked.push(MATERIAL_LABEL[m].toLowerCase());
-        if (!st || m === 'water') continue;
+        if (m === 'water') continue;
+        if (!st) {
+          // ENDÜSTRİ-2.1: what cannot be had yet is in the catalogue with its reason, not among what the colony works with.
+          if (this.shown === 'all') {
+            const tr = this.add('tr', '', 'locked', tb);
+            tr.dataset.material = m;
+            this.add('td', `${MATERIAL_GLYPH[m]} ${MATERIAL_LABEL[m]}`, undefined, tr);
+            this.add('td', lockedReason(m, me)!, undefined, tr).colSpan = 4;
+          }
+          continue;
+        }
       }
       const rs = plan.reserved[m] ?? 0;
       const d = plan.delta[m] ?? 0;
       const tgt = targetOf(col, m);
-      if (!st && !rs && !d && !tgt) continue;
+      // Nothing there, nothing coming and nothing waiting for it: only the catalogue lists it. A basic class at zero always shows.
+      const idle = !st && !rs && !d && !(col.need?.[m] ?? 0) && col.targets[m] === undefined && !BASIC.has(m);
+      if (this.shown === 'all' ? false : this.shown === 'used' ? idle : !st && !rs && !d && !tgt) continue;
       const raw = (RESOURCES as readonly string[]).includes(m);
       if (this.shown === 'raw' ? !raw : this.shown === 'made' ? raw : this.shown === 'short' ? !tgt || st >= tgt : false) continue;
       const tr = this.add('tr', '', undefined, tb);
@@ -418,8 +437,9 @@ export class EconomyPanel {
   private materialDetail(pane: HTMLElement, me: PoliticalState, body: Body, col: Colony, m: Material, reasons: string[]): void {
     const box = this.add('div', '', 'ep-detail', pane);
     box.dataset.role = 'ep-material';
-    const tgt = targetOf(col, m);
-    this.add('p', `${MATERIAL_LABEL[m]}: hedef stok ${tgt} t${col.targets[m] !== undefined ? ' (elle)' : ' (varsayılan, nüfusa göre)'} — madenler/fabrikalar hedefin en gerisindeki kaynağı seçer.`, undefined, box);
+    const tgt = targetOf(col, m, true);
+    const wanted = targetOf(col, m);
+    this.add('p', `${MATERIAL_LABEL[m]}: hedef stok ${tgt} t${col.targets[m] !== undefined ? (tgt ? ' (elle)' : ' (elle: üretim kapalı)') : ' (varsayılan, nüfusa göre)'}${wanted > tgt ? `, nihai emirler için ${wanted} t` : ''} — madenler/fabrikalar hedefin en gerisindeki kaynağı seçer.`, undefined, box);
     if (reasons.length) this.add('p', `Neden: ${reasons.join('; ')}`, 'warn', box);
     const row = this.add('div', '', 'lp-row', box);
     const set = (v: number | null) => this.send({ type: 'setTarget', bodyId: col.bodyId, material: m, amount: v });

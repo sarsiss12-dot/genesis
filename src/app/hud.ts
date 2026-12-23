@@ -490,7 +490,7 @@ export class Hud {
     this.module = null;
     if (id === null || id === was) return this.syncModules();
     if (id === 'build') g.economyPanel.toggle(true, 'build');
-    else if (id === 'economy') g.economyPanel.toggle(true, g.economyPanel.tab === 'build' || g.economyPanel.tab === 'zones' ? 'res' : g.economyPanel.tab);
+    else if (id === 'economy') g.economyPanel.toggle(true, g.economyPanel.tab === 'build' || g.economyPanel.tab === 'zones' ? 'make' : g.economyPanel.tab);
     else if (id === 'automation') g.economyPanel.toggle(true, 'zones');
     else if (id === 'species') g.lifePanel.toggle(true);
     else {

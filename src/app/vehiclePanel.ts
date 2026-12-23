@@ -8,7 +8,9 @@
  * refuel / move / patrol orders, multi-select and single-class groups).
  */
 import type { Envelope } from '../sim/commands';
-import { colonyOf } from '../sim/life';
+import { colonyFlows, colonyOf } from '../sim/life';
+import { finalCheck, type FinalCommand } from '../sim/finals';
+import { finalList, products } from './producePanel';
 import {
   bodyBlock,
   CARRIER_LABEL,
@@ -35,7 +37,7 @@ import {
 import { VEHICLE_CLASSES, VEHICLE_SLOTS, type GameState, type Id, type Unit, type VehicleClass, type VehicleParts, type VehicleRole } from '../sim/types';
 import { CLASS_PACE } from '../sim/pace';
 import { drawVehicleLocal, type VehicleArtOpts } from './vehicleArt';
-import { MATERIAL_LABEL } from '../sim/economy';
+import { MATERIAL_LABEL, planHour } from '../sim/economy';
 
 export type VehicleTab = 'design' | 'production' | 'fleet';
 export interface VehicleUi {
@@ -345,6 +347,7 @@ function productionTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: 
   const { state, viewer } = c;
   const st = state.states.find((x) => x.id === viewer)!;
   const book = st.vehicles;
+  const orderBtn = (aria: string, parent: HTMLElement, cmd: FinalCommand, label = 'Nihai emir') => (btn(label, aria, () => (c.submit({ issuer: viewer, cmd }), c.rerender()), parent, finalCheck(state, viewer, cmd)).dataset.role = 'vp-final');
   for (const col of st.life!.colonies) {
     const body = state.bodies.find((b) => b.id === col.bodyId)!;
     panel.appendChild(el('h4', undefined, `${body.name}: üretim`));
@@ -361,6 +364,17 @@ function productionTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: 
         btn(`Üret ×${k}`, `${b.name} ×${k} üret`, () => send(cmd), r, why ?? vehicleCheck(state, viewer, cmd)).dataset.role = `vp-produce-${k}`;
       }
       if (why) r.appendChild(el('span', 'hint vp-why', why));
+      // ENDÜSTRİ-2.1: what cannot be paid at once is ordered all the same; the colony makes what it lacks.
+      orderBtn(`${b.name} için nihai emir (eksikler kendiliğinden üretilir)`, r, { type: 'final', op: 'add', bodyId: body.id, bp: b.id, count: 1 });
+    }
+    // Ready vehicles need no design, no material and not even the technology yet: the order says what it waits for.
+    const ready = panel.appendChild(el('div', 'lp-row'));
+    ready.dataset.role = 'vp-ready';
+    ready.appendChild(el('span', undefined, 'Hazır araç:'));
+    for (const p of products(state, st, col)) if (p.key.startsWith('r:')) orderBtn(`${p.label} için nihai emir`, ready, { ...p.cmd, count: 1 }, p.label);
+    if (col.finals?.length) {
+      const f = colonyFlows(state, st, col);
+      finalList(panel, state, st, col, f, planHour(state, st, col, f, state.lifeNext, false), (cmd) => (c.submit({ issuer: viewer, cmd }), c.rerender()));
     }
     const orders = colonyOf(st, body.id)?.vehicleOrders ?? [];
     panel.appendChild(el('h4', undefined, `Kuyruk (${orders.length})`));

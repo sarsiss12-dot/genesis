@@ -1004,6 +1004,16 @@ button.active .pg-card-s {
 .economy-panel button.danger {
   background: #7a2020;
 }
+/* ENDÜSTRİ-2.1: production summary */
+.economy-panel .ep-table tr.locked { opacity: 0.6; cursor: default; }
+.economy-panel .ep-table tr.locked td { white-space: normal; }
+.ep-final { border-left: 3px solid #b98a4a; padding: 2px 0 2px 6px; margin: 2px 0; }
+.ep-final p { margin: 0; }
+.ep-final .ep-final-name, .economy-panel .ep-gap .warn, .ep-gap .warn { flex: 1 1 8em; min-width: 0; }
+.ep-final .ep-eta { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.economy-panel [data-role='ep-order'] select { flex: 1 1 9em; max-width: 14em; }
+.economy-panel button.primary { background: #8a5a22; }
+.economy-panel button.primary:disabled { opacity: 0.5; }
 /* F6.1-01a: by effective (zoomed) HUD width, set in game.ts */
 :root.hud-n700 .economy-panel {
   width: calc(100vw / var(--hud-z) - 16px);

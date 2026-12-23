@@ -12,7 +12,10 @@ import { createWorld, DEFAULT_CONFIG } from '../src/sim/worldgen';
 import { createSave, loadSave } from '../src/persist/save';
 import { validateState } from '../src/persist/validate';
 import { projectState } from '../src/net/view';
-import { newBook, usableTemplate, vehicleStats } from '../src/sim/vehicles';
+import { Host } from '../src/net/host';
+import { Client } from '../src/net/client';
+import { LoopbackNetwork } from '../src/net/transport';
+import { newBook, spawnSector, usableTemplate, vehicleStats } from '../src/sim/vehicles';
 import type { TickEvent } from '../src/sim/events';
 import type { Body, FinalOrder, GameState, Material, MaterialMap, WorldConfig } from '../src/sim/types';
 
@@ -175,6 +178,88 @@ describe('E2.1 one order from raw matter to vehicles', () => {
   });
 });
 
+describe('E2.1 two complexes and the way between them', () => {
+  /** A second workshop on an own tile away from every depot. */
+  const second = () => {
+    const w = works({ stock: { silicate: 5000, iron: 3000, carbon: 1000, copper: 1000, steel: 400, wire: 200, components: 100 } });
+    const n = w.b.sectors.length;
+    const depot = w.b.sectors.filter((q) => q.owner === w.st.id && ((q.buildings.storage ?? 0) > 0 || (q.buildings.admin ?? 0) > 0)).map((q) => q.index);
+    const far = w.b.sectors.filter((q) => q.owner === w.st.id && !depot.includes(q.index) && spawnSector(w.b, 'land', q.index) !== null).sort((a, b) => Math.min(...depot.map((d) => Math.min((b.index - d + n) % n, (d - b.index + n) % n))) - Math.min(...depot.map((d) => Math.min((a.index - d + n) % n, (d - a.index + n) % n))))[0]!;
+    for (const q of w.b.sectors) if (q.owner === w.st.id && q.index !== far.index) {
+      if (q.index !== w.sec.index) {
+        delete q.buildings.workshop;
+        for (const c of q.macro ?? []) c.modules = c.modules.filter((m) => m.type !== 'workshop');
+      }
+    }
+    w.sec.buildings.workshop = 1;
+    far.buildings.workshop = 1;
+    far.buildings.geothermal = 5;
+    far.buildings.pylon = 1;
+    reconcileAll(w.s.state);
+    return { ...w, far };
+  };
+
+  it('units go to both workshops; the one away from the depot waits for its material to arrive', () => {
+    const w = second();
+    w.scout(4);
+    w.s.run(60);
+    const q = w.col.vehicleOrders!;
+    expect(new Set(q.map((o) => o.sector))).toEqual(new Set([w.sec.index, w.far.index]));
+    const here = q.find((o) => o.sector === w.sec.index)!;
+    const there = q.find((o) => o.sector === w.far.index)!;
+    expect(here.arrive).toBeUndefined();
+    expect(there.arrive).toBeGreaterThan(w.s.state.tick);
+    expect([there.done, there.wait]).toEqual([0, 'malzeme depodan yolda']);
+    expect(w.runTo(24 * 12, () => !w.col.finals)).toBe(true);
+    expect(w.vehicles()).toBe(4);
+  });
+
+  it('what is on the way comes back when the order is cancelled, exactly once', () => {
+    const w = second();
+    const sumOf = () => sum(w.col.stock) + (w.col.vehicleOrders ?? []).reduce((a, o) => a + sum(o.cost), 0);
+    w.col.finals = [{ id: 900, kind: 'vehicle', cls: 'land', role: 'scout', count: 4, made: 0, prio: 1, tick: 0 }];
+    const before = sumOf();
+    hourOf(w);
+    expect(w.col.vehicleOrders!.length).toBe(4);
+    expect(sumOf()).toBe(before);
+    w.send({ type: 'final', op: 'cancel', bodyId: w.b.id, orderId: 900 });
+    expect([w.col.vehicleOrders ?? [], sum(w.col.stock)]).toEqual([[], before]);
+  });
+});
+
+describe('E2.1 over the network', () => {
+  it('a client orders through the host; the host refuses what is not its own, and two runs end the same', () => {
+    const run = () => {
+      const session = new Session(createWorld(cfg({ stateCount: 2 })));
+      const [a, b] = session.state.states;
+      const net = new LoopbackNetwork(20, 0, 'e21-net');
+      const host = new Host(session, net, { adminStateId: a!.id, snapshotEvery: 30 });
+      const [ca, cb] = [new Client('A', net), new Client('B', net)];
+      ca.join(a!.id);
+      cb.join(b!.id);
+      net.advance(2000);
+      const col = b!.life!.colonies[0]!;
+      cb.command({ type: 'final', op: 'add', bodyId: col.bodyId, material: 'components', count: 40 });
+      cb.command({ type: 'final', op: 'cancel', bodyId: col.bodyId, orderId: 99999 });
+      cb.command({ type: 'final', op: 'add', bodyId: col.bodyId, material: 'components', count: 40, made: 39 });
+      for (let k = 0; k < 600; k++) {
+        net.advance(50);
+        host.tick();
+      }
+      net.advance(5000);
+      const foreign = JSON.stringify(ca.view!.states.find((q) => q.id === b!.id));
+      return { hash: hashState(session.state), finals: structuredClone(col.finals), other: a!.life!.colonies[0]!.finals, own: cb.view!.states.find((q) => q.id === b!.id)!.life!.colonies[0]!.finals, foreign };
+    };
+    const x = run();
+    // The second one claimed 39 of 40 as made: the host counts itself, the claim is not even read.
+    expect(x.finals).toMatchObject([{ material: 'components', count: 40 }, { material: 'components', count: 40, made: 0 }]);
+    expect(x.other).toBeUndefined();
+    expect(x.own).toBeDefined();
+    expect(x.foreign).not.toContain('finals');
+    expect(run().hash).toBe(x.hash);
+  });
+});
+
 describe('E2.1 what is missing is said, not built', () => {
   it('names technologies and plants with a proposal the build command accepts, and builds nothing by itself', () => {
     const w = works({ bio: true, buildings: { biolab: 0 } });
@@ -205,6 +290,15 @@ describe('E2.1 what is missing is said, not built', () => {
     expect(w.send({ type: 'zone', bodyId: w.b.id, op: 'add', from: own[0]!, to: own[own.length - 1]!, kind: 'industry', auto: 'full', budget: 5000 }).ok).toBe(true);
     w.scout();
     expect(w.runTo(24 * 5, () => w.col.orders.some((q) => q.building === 'biolab') || w.b.sectors.some((q) => (q.buildings.biolab ?? 0) > 0))).toBe(true);
+  });
+
+  it('a technology queued while nothing is researched starts by itself (before, it waited for good)', () => {
+    const w = works();
+    w.st.research!.projects = [];
+    w.st.research!.queue = [];
+    expect(w.send({ type: 'research', op: 'queue', tech: 'A_BIOMASS' }).ok || w.send({ type: 'research', op: 'queue', tech: 'B_GEOLOGY' }).ok).toBe(true);
+    w.s.run(120);
+    expect([w.st.research!.projects.length, w.st.research!.queue.length]).toEqual([1, 0]);
   });
 
   it('research paths come with every prerequisite before what needs it', () => {

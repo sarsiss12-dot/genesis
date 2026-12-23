@@ -41,6 +41,8 @@ export async function runEconomy(page, name, outDir, check) {
   const ft = await selectFreeTile(page);
   const hud = { line: await resDrop(page, 'materials', true), toggle: await page.evaluate(() => !!document.querySelector('[data-role="economy-toggle"]:not([hidden])')) };
   await page.locator('[data-role="economy-toggle"]').tap();
+  // ENDÜSTRİ-2.1: the module opens on the production summary; the stock table is the tab beside it.
+  await page.locator('#economy-panel [data-tab="res"]').tap();
   await page.waitForTimeout(200);
   const res = await layout(page);
   const rows = await page.locator('#economy-panel [data-role="ep-stock"] tbody tr').count();

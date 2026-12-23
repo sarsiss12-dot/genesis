@@ -140,6 +140,8 @@ async function one(page, baseUrl, c, n, check) {
     g.selection = null;
     g.hudUi.openModule('economy');
   });
+  // ENDÜSTRİ-2.1: the module opens on the production summary; the stock list is the tab beside it.
+  await page.locator('#economy-panel [data-tab="res"]').tap();
   await page.waitForSelector('[data-role="ep-filter"]');
   const rows = async (k) => { await page.locator(`[data-filter="${k}"]`).tap(); await wait(page, 120); return page.evaluate(() => [...document.querySelectorAll('[data-role="ep-stock"] tbody tr')].map((r) => r.dataset.material)); };
   const [raw, made, short, all] = [await rows('raw'), await rows('made'), await rows('short'), await rows('all')];
