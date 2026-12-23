@@ -281,9 +281,17 @@ export function project(sec: Sector): void {
   }
   sec.buildings = out;
 }
+/** Scratch counts of inSync (checked for every tile every hour: no allocation). */
+const tally: Record<BuildingType, number> = Object.fromEntries(BUILDING_TYPES.map((t) => [t, 0])) as Record<BuildingType, number>;
 export function inSync(sec: Sector): boolean {
-  const p = projection(sec);
-  for (const t of BUILDING_TYPES) if (t !== 'pylon' && (p[t] ?? 0) !== (sec.buildings[t] ?? 0)) return false;
+  const b = sec.buildings;
+  if (!sec.macro?.length) {
+    for (const t in b) if (t !== 'pylon' && b[t as BuildingType]) return false;
+    return true;
+  }
+  for (const t of BUILDING_TYPES) tally[t] = 0;
+  for (const c of sec.macro) for (const m of c.modules) if (!m.off) tally[m.type] += m.units;
+  for (const t of BUILDING_TYPES) if (t !== 'pylon' && tally[t] !== (b[t] ?? 0)) return false;
   return true;
 }
 /** Keep the canonical shape: complexes by slot, empty list absent, legacy flag only while above the limits. */

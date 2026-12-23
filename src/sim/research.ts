@@ -175,10 +175,19 @@ export const LAB_ORDER: Record<ResearchFocus, readonly BuildingType[]> = { plane
 /** Permille multiplier of a rule for a state (1000 without research). */
 export function techRate(st: Pick<PoliticalState, 'research'>, target: RateTarget): number {
   if (!st.research) return 1000;
-  let v = 1000;
-  for (const id of st.research.done) for (const e of TECH.get(id)?.effects ?? []) if (e.kind === 'rate' && e.target === target) v += e.permille;
+  const done = st.research.done;
+  let hit = rateCache.get(done);
+  if (!hit || hit.n !== done.length || hit.last !== done[done.length - 1]) rateCache.set(done, (hit = { n: done.length, last: done[done.length - 1], v: new Map() }));
+  let v = hit.v.get(target);
+  if (v === undefined) {
+    v = 1000;
+    for (const id of done) for (const e of TECH.get(id)?.effects ?? []) if (e.kind === 'rate' && e.target === target) v += e.permille;
+    hit.v.set(target, v);
+  }
   return v;
 }
+/** Derived from the list of known technologies, which only ever grows (or is replaced as a whole). */
+const rateCache = new WeakMap<readonly string[], { n: number; last: string | undefined; v: Map<RateTarget, number> }>();
 export function hasEffect(st: Pick<PoliticalState, 'research'>, pred: (e: TechEffect) => boolean): boolean {
   if (!st.research) return true;
   return st.research.done.some((id) => TECH.get(id)?.effects.some(pred));

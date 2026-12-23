@@ -489,7 +489,22 @@ export function pointsUsed(d: SpeciesDesign): number {
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 /** Effects of a (valid) design. The neutral default gives NEUTRAL_EFFECTS exactly. */
-export function speciesEffects(d: SpeciesDesign): Effects {
+export function speciesEffects(d: SpeciesDesign): Readonly<Effects> {
+  const hit = effectCache.get(d);
+  if (hit && sameDesign(hit.of, d)) return hit.e;
+  const e = Object.freeze(computeEffects(d));
+  effectCache.set(d, { of: { ...d, anatomy: { ...d.anatomy }, traits: [...d.traits] }, e });
+  return e;
+}
+/** Asked for in nearly every rule of the hour; the editor changes designs in place, so the inputs are compared. */
+const effectCache = new WeakMap<SpeciesDesign, { of: SpeciesDesign; e: Readonly<Effects> }>();
+function sameDesign(a: SpeciesDesign, b: SpeciesDesign): boolean {
+  if (a.biochem !== b.biochem || a.solvent !== b.solvent || a.metabolism !== b.metabolism || a.diet !== b.diet || a.traits.length !== b.traits.length) return false;
+  for (const k in b.anatomy) if (a.anatomy[k as keyof Anatomy] !== b.anatomy[k as keyof Anatomy]) return false;
+  for (let i = 0; i < b.traits.length; i++) if (a.traits[i] !== b.traits[i]) return false;
+  return true;
+}
+function computeEffects(d: SpeciesDesign): Effects {
   const e: Effects = { ...NEUTRAL_EFFECTS };
   for (const s of effectSources(d)) for (const k of Object.keys(s.effects) as (keyof Effects)[]) e[k] += s.effects[k]!;
   for (const k of Object.keys(EFFECT_RANGE) as (keyof Effects)[]) e[k] = clamp(e[k], EFFECT_RANGE[k][0], EFFECT_RANGE[k][1]);

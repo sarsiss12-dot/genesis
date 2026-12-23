@@ -146,7 +146,10 @@ export function aiCommands(state: GameState): Envelope[] {
   for (const st of state.states) {
     if (!isAiState(state, st)) continue;
     const mine: Envelope[] = [];
-    for (const col of st.life!.colonies) decideColony(state, st, colonyFlows(state, st, col), mine);
+    // Nothing changes while the commands of a round are chosen: one reading of the hour per colony.
+    const read = new Map<Id, ColonyFlows>();
+    const flowsOf = (col: Colony) => read.get(col.bodyId) ?? read.set(col.bodyId, colonyFlows(state, st, col)).get(col.bodyId)!;
+    for (const col of st.life!.colonies) decideColony(state, st, flowsOf(col), mine);
     const sent = new Set(mine.flatMap((e) => (e.cmd.type === 'assign' && e.cmd.unitId !== undefined ? [e.cmd.unitId] : [])));
     for (const u of state.units) {
       if (mine.length >= AI_BUDGET) break;
@@ -173,7 +176,7 @@ export function aiCommands(state: GameState): Envelope[] {
       const rate = { bio: Math.ceil(rs.produced.bio / hours), tech: Math.ceil(rs.produced.tech / hours), space: Math.ceil(rs.produced.space / hours) };
       const need = new Set<string>();
       for (const col of st.life!.colonies) {
-        const f = colonyFlows(state, st, col);
+        const f = flowsOf(col);
         if (f.foodProd < f.foodUse) ['A_HUSBANDRY', 'A_ECOLOGY'].forEach((x) => need.add(x));
         if (f.liquidProd < f.liquidUse) need.add('A_SOLVENT');
         // F5.1-05: own sectors outside the species' habitat wait for the crossing technology (its chain
@@ -197,7 +200,7 @@ export function aiCommands(state: GameState): Envelope[] {
       if (bench && !need.size)
         for (const col of st.life!.colonies) {
           const thin = thinOre(state, st, col);
-          const deep = thin.length && !surfaceWay(state, st, col, thin) ? deepStep(state, st, col, colonyFlows(state, st, col), thin)?.tech : undefined;
+          const deep = thin.length && !surfaceWay(state, st, col, thin, flowsOf(col)) ? deepStep(state, st, col, flowsOf(col), thin)?.tech : undefined;
           if (deep) for (const id of closePrereqs(new Set([deep]))) if (!hasTech(st, id)) need.add(id);
         }
       // F6.0: after the first week, local vehicles (their chain) once the colony feeds itself.

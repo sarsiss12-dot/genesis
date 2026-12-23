@@ -79,7 +79,7 @@ export const freePlaces = (body: Body, owner: Id): number => body.sectors.reduce
 
 /** What the state knows of a resource at the surface of its own ground (t). */
 const ownReserve = (state: GameState, st: PoliticalState, body: Body, r: Resource): number =>
-  body.sectors.reduce((a, q) => a + (q.owner === st.id ? (depositKnowledge(state, st.id, body, q, 'surface').items.find((x) => x.resource === r)?.amount ?? 0) : 0), 0);
+  body.sectors.reduce((a, q) => a + (q.owner === st.id && (q.surface[r] ?? 0) > 0 ? (depositKnowledge(state, st.id, body, q, 'surface').items.find((x) => x.resource === r)?.amount ?? 0) : 0), 0);
 
 /** KOMPLEKS-2.1: every colony lives on these; how far (tiles) an AI follows a known deposit of one. */
 const BASIC_ORE: readonly Resource[] = ['silicate', 'iron', 'copper', 'carbon'];
@@ -169,7 +169,7 @@ export function routeDepot(state: GameState, st: PoliticalState, col: Colony, f:
   return null;
 }
 /** Whether a known surface deposit of one of these is still within the colony's way (for the choice of technologies). */
-export function surfaceWay(state: GameState, st: PoliticalState, col: Colony, short: readonly Resource[]): boolean {
+export function surfaceWay(state: GameState, st: PoliticalState, col: Colony, short: readonly Resource[], f: ColonyFlows): boolean {
   const ahead = oreAhead(state, st, col, short);
-  return ahead !== null && routeDepot(state, st, col, colonyFlows(state, st, col), ahead) !== null;
+  return ahead !== null && routeDepot(state, st, col, f, ahead) !== null;
 }
