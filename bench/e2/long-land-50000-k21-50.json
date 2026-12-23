@@ -23,13 +23,13 @@
  "crises": 0,
  "bad": 0,
  "impacts": 0,
- "hoursMining": 2078,
+ "hoursMining": 2081,
  "stock": {
   "silicate": 7067,
   "carbon": 1542,
   "iron": 2158,
   "copper": 1020,
-  "aluminum": 114,
+  "aluminum": 147,
   "silicon": 767,
   "steel": 1029,
   "wire": 514,
@@ -330,5 +330,5 @@
  ],
  "errors": [],
  "sameAfterLoad": true,
- "msPerTick": 0.026932107595129373
+ "msPerTick": 0.03850172851407915
 }

@@ -2,8 +2,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BRINE, brineLeft, envGrade } from '../src/sim/environs';
-import { buildCostV2, reconcileAll } from '../src/sim/economy';
+import { buildCostV2, planHour, reconcileAll, suggestBuild } from '../src/sim/economy';
 import { FILL_COST, gangueOf, haulRate, HEAP_FREE_T, HEAP_SLOW_MAX, heapAdd, heapFill, heapMine, heapRate, heapView } from '../src/sim/tailings';
+import { colonyFlows } from '../src/sim/life';
 import { PROCESSES } from '../src/sim/processes';
 import { designOf } from '../src/sim/speciesRules';
 import { comesWith } from '../src/sim/ores';
@@ -268,6 +269,34 @@ describe('E2B dissolved salts', () => {
   it('lithium is never an easy endless source: a tile gives at most 120 kg a day in the long run', () => {
     expect((BRINE.brineLi!.cap * BRINE.brineLi!.renew) / 1000).toBe(120);
     expect(BRINE.brineLi!.tech).toBe('B_RARE');
+  });
+});
+
+describe('E2B power automation (DEC-0092)', () => {
+  it('a solar grid short only at night is given storage, not one more panel; short by day it still gets panels', () => {
+    const { s, st, col, b, sec } = pit([], ORE, 1);
+    st.research!.done = [...new Set([...st.research!.done, 'B_STORAGE', 'B_SOLAR'])].sort();
+    const ask = (solar: number, battery: number) => {
+      // Set-up: this tile's panels and batteries are the colony's only power.
+      for (const q of b.sectors) if (q.owner === st.id) {
+        for (const c of q.macro ?? []) c.modules = c.modules.filter((m) => !['solar', 'geothermal', 'battery'].includes(m.type));
+        for (const t of ['solar', 'geothermal', 'battery'] as const) delete q.buildings[t];
+      }
+      Object.assign(sec.buildings, { solar, battery });
+      reconcileAll(s.state);
+      col.charge = {};
+      col.orders = [];
+      col.stock = { silicate: 900, iron: 900, copper: 900, carbon: 900, steel: 900, wire: 900, components: 900, cell: 900, block: 900 };
+      const f = colonyFlows(s.state, st, col);
+      // The hour of the night at which the grid serves nothing.
+      for (let h = 0; h < 48 && planHour(s.state, st, col, f, s.state.tick, false).grid.components.every((c) => c.genKw > 0); h++) s.state.tick += 60;
+      const r = suggestBuild(s.state, st, col, { ...f, foodProd: f.foodUse + 9, liquidProd: f.liquidUse + 9, foodFull: 1e6, liquidFull: 1e6 }, b.sectors.filter((q) => q.owner === st.id).map((q) => q.index), 'energy');
+      return 'building' in r ? r.building : r.none;
+    };
+    expect(b.climate!.fluxPermille).toBeGreaterThanOrEqual(500);
+    expect(ask(1, 0)).toBe('solar');
+    expect(ask(60, 0)).toBe('battery');
+    expect(ask(60, 40)).not.toBe('solar');
   });
 });
 

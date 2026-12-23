@@ -663,6 +663,19 @@ export function solarKw(body: Body, sec: Sector, tick: number): number {
   return Math.floor((SOLAR_KW * Math.min(1500, c.fluxPermille) * w.light * Math.max(0, w.sun)) / 1_000_000_000);
 }
 
+/** What a solar grid lacks: null: generation; 'battery': storage for the night; 'enough': neither. */
+function nightPlan(state: GameState, st: PoliticalState, body: Body, col: Colony, grid: GridResult): 'battery' | 'enough' | null {
+  const n = (b: 'solar' | 'geothermal' | 'battery') => body.sectors.reduce((a, s) => a + (s.owner === st.id ? layerCount(s, 'surface', b) : 0), 0);
+  // Geothermal power runs day and night: only the rest is up to the panels and the batteries.
+  const steady = body.sectors.reduce((a, s) => a + (s.owner === st.id && s.buildings.geothermal ? (s.buildings.geothermal * GEO_KW * geoPotential(state, body, s)) / 1000 : 0), 0);
+  const demand = Math.max(0, grid.components.reduce((a, c) => a + c.demandKw, 0) - steady);
+  // Mean over a turn of the body: the sun is up for half of it and gives 1/π of its height; a fifth is lost to weather.
+  const panel = (((SOLAR_KW * Math.min(1500, body.climate?.fluxPermille ?? 0)) / 1000) * 255 * techRate(st, 'solar') * kitRate(col, 'solar')) / 1e9;
+  if (panel * n('solar') < demand * 1.3) return null;
+  const hours = Math.min(48, Math.ceil(body.rotationPeriodS / 7200) + 2);
+  return !buildingLock(st, 'battery') && n('battery') * BATTERY_KWH < demand * hours ? 'battery' : 'enough';
+}
+
 export interface GridComponent {
   /** Node sectors (sorted) and the consumer sectors it serves. */
   nodes: number[];
@@ -1987,10 +2000,15 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
   if (!hungry && allow('energy') && (powerShort || !anyGrid || chargeWait) && !queued('solar') && !queued('geothermal')) {
     // F5.0-04: only a generator the state has researched (its starter energy source is always known).
     const light = (body.climate?.fluxPermille ?? 0) >= 500 && !isOcean(body, body.sectors[owned[0]!]!) && !buildingLock(st, 'solar') || !!buildingLock(st, 'geothermal');
+    // ENDÜSTRİ-2 (DEC-0092): no panel ends a night. Where the panels give the day's demand and what the batteries take in,
+    // the shortage is one of storage; before, every short night asked for another panel until the land was full.
+    const night = light && est.grid.unconnected.length === 0 ? nightPlan(state, st, body, col, est.grid) : null;
     // New generators join the existing grid (within LINK_REACH of a node) where there is one.
     const nodes = est.grid.components.flatMap((c) => c.nodes);
     const near = (s: Sector) => !nodes.length || nodes.some((x) => ring(x, s.index, body.sectors.length) <= LINK_REACH);
-    add(light ? 'solar' : 'geothermal', !powerShort && anyGrid && chargeWait ? 'araç şarjı için şebeke fazlası yok' : anyGrid ? 'enerji açığı veya bağlantısız tüketici' : 'şebeke yok', (s) => (!near(s) ? 0 : light ? 1 + (isOcean(body, s) ? 0 : 1) : geoPotential(state, body, s)));
+    if (night) {
+      if (night === 'battery' && !queued('battery')) add('battery', 'gece açığı: güneş yeterli, depolama az', (s) => (near(s) ? 1 : 0));
+    } else add(light ? 'solar' : 'geothermal', !powerShort && anyGrid && chargeWait ? 'araç şarjı için şebeke fazlası yok' : anyGrid ? 'enerji açığı veya bağlantısız tüketici' : 'şebeke yok', (s) => (!near(s) ? 0 : light ? 1 + (isOcean(body, s) ? 0 : 1) : geoPotential(state, body, s)));
   }
   // F6.3-CLOSE-03: a dock where battery vehicles wait off every grid gets a pylon chain toward it
   // (each link within reach of the grid; the depot's service reach then covers the dock).

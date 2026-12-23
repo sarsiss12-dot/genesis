@@ -775,3 +775,8 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Karar 3:** toplayan yapı yeni bir bina değil, çevre toplayıcıdır; aynı işçi, enerji ve karo başına 3 toplayıcı sınırı geçerlidir.
 - **Karar 4:** `METHODS` tablosunda sıvı ve biyolojik yöntem açıldı. Lityum, "nadirler tükenmez değildir" kuralının (DEC-0088) tek ayrımı olarak yenilenebilirdir; sonsuz değildir.
 - **Varsayım:** ton sayıları oyun dengesidir, gerçek deniz suyu ölçümü değildir.
+
+## DEC-0092 · 2026-12-23 · KABUL — Güneş şebekesinde gece açığı bataryayla kapanır (ENDÜSTRİ-2 kabul düzeltmesi)
+- **Sorun:** otomatik inşa, enerji açığını saatlik ölçüyordu. Güneş şebekesi her gece açık verdiği için her seferinde yeni panel istiyordu. ENDÜSTRİ-2'de sanayi daha çok çalışınca bu hızlandı: `k1-flow` dünyasında (%100) 2. YZ devleti arazisini panelle doldurdu ve 120 günde nüfusu 100.905 yerine 90.545'te kaldı.
+- **Karar:** panellerin gün ortalaması (jeotermal düşüldükten sonra) talebin 1,3 katını karşılıyorsa yeni panel istenmez. Eksik gece deposuysa ve teknoloji biliniyorsa batarya istenir. Bağlantısız tüketici varsa eski kural sürer.
+- **Etki:** YZ ve otomatik bölgeler. Oyuncunun elle verdiği emirler, enerji üretimi ve tüketimi değişmez.

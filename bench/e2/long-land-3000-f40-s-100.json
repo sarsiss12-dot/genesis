@@ -17,7 +17,7 @@
  "crises": 0,
  "bad": 0,
  "impacts": 0,
- "hoursMining": 983,
+ "hoursMining": 986,
  "stock": {
   "silicate": 2995,
   "carbon": 598,
@@ -321,5 +321,5 @@
  ],
  "errors": [],
  "sameAfterLoad": true,
- "msPerTick": 0.01486965164954338
+ "msPerTick": 0.02637326720129376
 }
