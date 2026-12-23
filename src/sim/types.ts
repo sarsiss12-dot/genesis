@@ -154,10 +154,16 @@ export interface BuildingSite {
    */
   art?: SiteArt;
 }
-/** F6.3-06: the builder's architecture family and base element (presentation only). */
+/** KOMPLEKS-3: built of machines or grown (its own geometry, the same function and numbers). */
+export type ArchCraft = 'mechanical' | 'organic';
+/** F6.3-06: the builder's architecture family and base element (presentation only). KOMPLEKS-3: + craft and race mark. */
 export interface SiteArt {
   style: ArchStyle;
   base: Biochem;
+  /** Absent: mechanical. */
+  craft?: 'organic';
+  /** The builders' race mark (raceMark.ts); absent only on buildings nobody's species is known for. */
+  mark?: number;
 }
 
 export interface Crater {
@@ -804,7 +810,7 @@ export type Depletion = 'finite' | 'long' | 'infinite';
 
 export interface GameState {
   /** 2 since F1.0 (underground slots), 6 since F3.0 (colonies, fauna, soil), 7 since F4.0 (local economy); older saves are migrated. */
-  schema: 15;
+  schema: 16;
   config: WorldConfig;
   tick: number;
   /**

@@ -5,6 +5,7 @@
  * simulation reads or writes sites.
  */
 import { hash32 } from './biosphere';
+import { craftOf, raceMark } from './raceMark';
 import { sectorCapacity } from './economy';
 import { terrainSlope } from './terrainQuery';
 import type { Body, BuildingSite, BuildingType, ComplexKind, GameState, Id, Sector, SiteArt } from './types';
@@ -91,7 +92,7 @@ function addSite(state: Pick<GameState, 'nextId'>, body: Body, sec: Sector, type
   if (s === null) return null;
   const id = state.nextId++;
   const site: BuildingSite = { id, type, slot: s, seed: hash32(body.id, sec.index, id) };
-  if (art) site.art = { style: art.style, base: art.base };
+  if (art) site.art = { ...art };
   const cx = complexAt(sec, s, type);
   if (cx.join !== null) site.complex = cx.join;
   else if (cx.kind) {
@@ -164,7 +165,8 @@ function sitesInSync(sec: Sector): boolean {
 export function siteArt(state: Pick<GameState, 'states' | 'species'>, owner: number | null): SiteArt | undefined {
   const st = owner === null ? undefined : state.states.find((q) => q.id === owner);
   const sp = st ? state.species[st.speciesIndex] : undefined;
-  return sp ? { style: sp.style, base: sp.design.biochem } : undefined;
+  if (!st || !sp) return undefined;
+  return { style: sp.style, base: sp.design.biochem, ...(craftOf(st) === 'organic' ? { craft: 'organic' as const } : {}), mark: raceMark(sp.design, sp.homeBodyId) };
 }
 
 /**
@@ -184,6 +186,24 @@ export function stampLegacyArt(state: GameState): number {
       for (const site of sec.sites)
         if (!site.art) {
           site.art = { style: art.style, base: art.base };
+          n++;
+        }
+    }
+  return n;
+}
+
+/** Migration 15 -> 16 (KOMPLEKS-3): craft and race mark of standing complexes and modules, from the owner (the builder so far). */
+export function stampIdentity(state: GameState): number {
+  let n = 0;
+  for (const b of state.bodies)
+    for (const sec of b.sectors) {
+      const art = sec.macro?.length ? siteArt(state, sec.owner) : undefined;
+      if (!art) continue;
+      for (const c of sec.macro!)
+        for (const x of [c, ...c.modules]) {
+          // A look of another chemistry is not this owner's: it keeps what it has.
+          if (x.art && (x.art.mark !== undefined || x.art.base !== art.base)) continue;
+          x.art = { ...art, ...(x.art ? { style: x.art.style } : {}) };
           n++;
         }
     }

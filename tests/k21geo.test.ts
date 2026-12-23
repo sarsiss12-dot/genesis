@@ -175,15 +175,17 @@ describe('K21-1 saves and views', () => {
     const exp = JSON.parse(readFileSync(new URL('./fixtures/save-v14-k2-species.expected.json', import.meta.url), 'utf8')) as Record<string, unknown> & { tile: number; complex: number; savedTick: number };
     const old = (JSON.parse(text) as { state: GameState }).state;
     const a = loadSave(text);
-    expect([a.migratedFrom, a.state.schema, a.state.tick]).toEqual([14, 15, exp.savedTick]);
+    expect([a.migratedFrom, a.state.schema, a.state.tick]).toEqual([14, 16, exp.savedTick]);
     expect(a.state.bodies.map((b) => [ground(b), b.veins])).toEqual(old.bodies.map((b) => [ground(b), b.veins]));
     expect(a.state.bodies.every((b) => b.geology === undefined)).toBe(true);
     const st = a.state.states[0]!;
     expect([st.known, st.assayed, st.deep, st.deepest, st.found, st.life!.colonies[0]!.stock]).toEqual([exp.known, exp.assayed, exp.deep, undefined, exp.found, exp.stock]);
     expect(home(a.state).sectors[exp.tile]!.macro!.find((c) => c.id === exp.complex)!.target).toEqual(exp.target);
     expect(validateState(a.state)).toEqual([]);
-    // Only the schema number differs from the old state.
-    expect({ ...a.state, schema: 14 }).toEqual(old);
+    // Only the schema number and the builders' identity (KOMPLEKS-3) differ from the old state.
+    const plain = structuredClone(a.state);
+    for (const b of plain.bodies) for (const sec of b.sectors) for (const c of sec.macro ?? []) for (const m of [c, ...c.modules]) { delete m.art?.mark; delete m.art?.craft; }
+    expect({ ...plain, schema: 14 }).toEqual(old);
     const run = () => {
       const s = new Session(loadSave(text).state);
       for (let k = 0; k < 1440; k++) s.tick();

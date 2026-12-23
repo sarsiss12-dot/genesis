@@ -1,5 +1,6 @@
 /** Structural validation of a loaded GameState (untrusted save data). */
 import { capacityOf, FAMILY, footOf, inSync, MACRO_SLOTS, TOGGLE_TYPES, unitsOf } from '../sim/macro';
+import { MARK_MAX } from '../sim/raceMark';
 import { FOCI, RESEARCH_PARALLEL, RESEARCH_QUEUE_MAX, TECH } from '../sim/research';
 import { SCIENCE_POOLS, RESOURCES, VEIN_KINDS, BUILDING_TYPES, COMPLEX_FAMILIES, LAYERS, JOBS, HARVEST_MODES, LABOR_MODES, MATERIALS, POWER_USES, ZONE_KINDS, ZONE_AUTO, ARCH_STYLES, VEHICLE_CLASSES, VEHICLE_SLOTS, VEHICLE_STYLES, type GameState, type MacroComplex } from '../sim/types';
 import { validateConfig } from '../sim/worldgen';
@@ -13,7 +14,7 @@ const targetOk = (t: unknown): boolean => typeof t === 'object' && t !== null &&
 function macroErrors(v: unknown, nextId: number): string[] {
   const e: string[] = [];
   const int = (x: unknown, min = 0, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(x) && (x as number) >= min && (x as number) <= max;
-  const art = (a: unknown) => a === undefined || (typeof a === 'object' && a !== null && (ARCH_STYLES as readonly unknown[]).includes((a as { style?: unknown }).style) && (BIOCHEMS as readonly unknown[]).includes((a as { base?: unknown }).base));
+  const art = (a: unknown) => a === undefined || (typeof a === 'object' && a !== null && (ARCH_STYLES as readonly unknown[]).includes((a as { style?: unknown }).style) && (BIOCHEMS as readonly unknown[]).includes((a as { base?: unknown }).base) && [undefined, 'organic'].includes((a as { craft?: 'organic' }).craft) && ((a as { mark?: unknown }).mark === undefined || int((a as { mark?: unknown }).mark, 0, MARK_MAX)));
   if (!Array.isArray(v) || !v.length || v.length > MACRO_SLOTS) return ['macro must be a list of 1-3 complexes'];
   const ids = new Set<number>();
   const taken = new Set<number>();
@@ -55,7 +56,7 @@ export function validateState(s: unknown): string[] {
   const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   if (!isObj(s)) return ['state is not an object'];
   const st = s as unknown as GameState;
-  if (st.schema !== 15) e.push(`unsupported state schema ${String(st.schema)}`);
+  if (st.schema !== 16) e.push(`unsupported state schema ${String(st.schema)}`);
   if (!isObj(st.config)) e.push('config missing');
   else e.push(...validateConfig(st.config).map((x) => `config: ${x}`));
   if (!isInt(st.tick)) e.push('tick must be a non-negative integer');

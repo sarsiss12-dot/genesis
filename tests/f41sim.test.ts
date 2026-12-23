@@ -257,7 +257,7 @@ describe('liquid/gas stocks and tanks (F4.1-03)', () => {
     const exp = JSON.parse(readFileSync('tests/fixtures/save-v7-f40-species.expected.json', 'utf8')) as { savedTick: number; colonies: { bodyId: number; liquid: number; liquidCap: number }[] };
     const { state, migratedFrom } = loadSave(text);
     expect(migratedFrom).toBe(7);
-    expect(state.schema).toBe(15);
+    expect(state.schema).toBe(16);
     expect(state.tick).toBe(exp.savedTick);
     const st = state.states[0]!;
     for (const c of exp.colonies) {

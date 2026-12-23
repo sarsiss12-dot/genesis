@@ -31,7 +31,7 @@ describe('F6.3-06 KI-0062 legacy site art', () => {
         const st = back.states.find((x) => x.id === q.owner);
         if (!st) continue;
         const rec = back.species[st.speciesIndex]!;
-        for (const m of (q.macro ?? []).flatMap((c) => c.modules)) expect(m.art).toEqual({ style: rec.style, base: rec.design.biochem });
+        for (const m of (q.macro ?? []).flatMap((c) => c.modules)) expect(m.art).toEqual({ style: rec.style, base: rec.design.biochem, mark: expect.any(Number) });
       }
     const own = modules(back);
     expect(own.length).toBeGreaterThan(10);

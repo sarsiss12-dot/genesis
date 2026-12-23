@@ -74,12 +74,12 @@ describe('F6.3-ART base-element architecture', () => {
     const x = world('silicon');
     const labs = buildCampus(x);
     expect(labs).toHaveLength(3);
-    for (const q of labs) expect(q.art).toEqual({ style: x.s.state.species[x.st.speciesIndex]!.style, base: 'silicon' });
+    for (const q of labs) expect(q.art).toEqual({ mark: expect.any(Number), style: x.s.state.species[x.st.speciesIndex]!.style, base: 'silicon' });
     expect(validateState(x.s.state)).toEqual([]);
     const back = loadSave(createSave(x.s.state, x.s.log));
     expect(hashState(back.state)).toBe(hashState(x.s.state));
     const sec = back.state.bodies.find((b) => b.id === x.body.id)!.sectors[x.sec.index]!;
-    expect(sec.macro!.flatMap((c) => c.modules).find((q) => q.type === 'techlab')!.art).toEqual({ style: labs[0]!.art!.style, base: 'silicon' });
+    expect(sec.macro!.flatMap((c) => c.modules).find((q) => q.type === 'techlab')!.art).toEqual(labs[0]!.art);
     // A bad profile is rejected by the validator.
     const bad = structuredClone(x.s.state);
     bad.bodies.find((b) => b.id === x.body.id)!.sectors[x.sec.index]!.macro!.flatMap((c) => c.modules).find((q) => q.type === 'techlab')!.art = { style: 'lattice', base: 'iron' as never };
@@ -94,7 +94,7 @@ describe('F6.3-ART base-element architecture', () => {
     x.sec.owner = other.id;
     for (let i = 0; i < 120; i++) x.s.tick();
     expect(labs.map((q) => q.art)).toEqual(before);
-    expect(siteArt(x.s.state, other.id)).toEqual({ style: x.s.state.species[other.speciesIndex]!.style, base: x.s.state.species[other.speciesIndex]!.design.biochem });
+    expect(siteArt(x.s.state, other.id)).toEqual({ style: x.s.state.species[other.speciesIndex]!.style, base: x.s.state.species[other.speciesIndex]!.design.biochem, mark: expect.any(Number) });
   });
 
   it('art is presentation only: the same run without stored profiles has the same economy, footprint and population', () => {
