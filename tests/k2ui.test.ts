@@ -14,6 +14,8 @@ const F = { ...NO_OVERLAYS, survey: true };
 describe('K2-1 discovery card and journal', () => {
   it('start knowledge is silent; one tick is one card; a repeat, a load and another player show nothing', () => {
     const s = world();
+    for (let k = 0; k < 100; k++) s.tick();
+    const now = s.state.tick;
     const [st, other] = s.state.states;
     const body = s.state.bodies.find((b) => b.id === s.state.homeBodyId)!;
     st!.found = { iron: { tick: -1, bodyId: body.id, sector: 0, layer: 'surface' } };
@@ -23,14 +25,14 @@ describe('K2-1 discovery card and journal', () => {
     const sec = body.sectors[5]!;
     sec.surface = { gold: 100, titanium: 900 };
     assay(st!, body.id, 5);
-    noteFound(st!, body, 5, 'surface', 100);
+    noteFound(st!, body, 5, 'surface', now);
     const g = t.take(s.state, st!.id);
     expect(g.map((x) => x.map((f) => f.res).sort())).toEqual([['gold', 'titanium']]);
     expect(t.take(s.state, st!.id)).toEqual([]);
-    noteFound(st!, body, 5, 'surface', 100);
+    noteFound(st!, body, 5, 'surface', now);
     expect(t.take(s.state, st!.id)).toEqual([]);
     // The other player's registry never reaches this one's card or journal.
-    other!.found = { uranium: { tick: 100, bodyId: body.id, sector: 9, layer: 'surface' } };
+    other!.found = { uranium: { tick: now, bodyId: body.id, sector: 9, layer: 'surface' } };
     expect(t.take(s.state, st!.id)).toEqual([]);
     expect(journal(s.state, st!.id).map((f) => f.res).sort()).toEqual(['gold', 'titanium']);
     // A loaded game: history in the journal, no second celebration.
