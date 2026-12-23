@@ -1,5 +1,8 @@
 /** Player-facing Turkish labels for raw simulation enums (F5.0-02: no raw ids in cards). */
-import type { BodyKind, BuildingType, GameState, Id, Layer, Unit } from '../sim/types';
+import type { Body, BodyKind, BuildingType, GameState, Id, Layer, Sector, Unit } from '../sim/types';
+import { depthText, RESOURCE_SYMBOL, type DepositKnowledge } from '../sim/knowledge';
+import { DEEPEST_M, depthBand, SHALLOW_M } from '../sim/geology';
+import { veinOf } from '../sim/veins';
 import { skyFn } from '../sim/sky';
 
 export const UNIT_STATUS_LABEL: Record<Unit['status'], string> = { idle: 'beklemede', moving: 'hareket halinde', stalled: 'takıldı' };
@@ -62,4 +65,18 @@ export function bodyLabel(state: GameState, viewer: Id | null, bodyId: Id): stri
   const b = state.bodies.find((x) => x.id === bodyId);
   if (!b) return `#${bodyId}`;
   return skyFn(state, viewer)(b) < 2 ? 'bilinmeyen gövde' : b.name;
+}
+
+/** KOMPLEKS-2.1: how deep the read deposits of a tile lie: each by its own vein, else the tile's one layer depth (old worlds). */
+export function deepDepth(b: Body, sec: Sector, k: DepositKnowledge): string {
+  if (b.geology !== 2) return depthText(k.level, sec.undergroundDepthM);
+  if (!k.items.length) return `${(k.below ? SHALLOW_M : DEEPEST_M).toLocaleString('tr-TR')} m derinliğe kadar okundu`;
+  return k.items
+    .map((it) => {
+      const f = veinOf(b, 'underground', it.resource, sec.index)?.form;
+      const d = f && (k.level === 'measured' ? f : depthBand(f));
+      return d ? `${RESOURCE_SYMBOL[it.resource]} ${d.d0}–${d.d1} m` : '';
+    })
+    .filter(Boolean)
+    .join(', ');
 }

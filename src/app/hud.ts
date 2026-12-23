@@ -90,7 +90,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 
 export class Hud {
   scope: Scope = 'local';
-  overlays: OverlayFlags = { ...NO_OVERLAYS, survey: true };
+  overlays: OverlayFlags = { ...NO_OVERLAYS };
   /** K2-1: only this resource's seams are drawn (null: all). */
   element: Resource | null = null;
   /** Overlay data, derived once per sim hour (or when toggled / the focus body changes). */
@@ -643,16 +643,14 @@ export class Hud {
 
   private updateOverlay(): void {
     const f = this.overlays;
-    if (!f.zones && !f.grid && !f.survey) {
-      this.overlay = null;
-      return;
-    }
     const g = this.game;
     const body = this.focusBody();
-    const key = `${body}:${Math.floor(g.state.tick / 60)}:${f.zones}${f.grid}${f.survey}:${this.element}`;
+    const key = `${body}:${Math.floor(g.state.tick / 60)}:${f.zones}${f.grid}${f.survey}:${g.viewLayer === 'underground'}:${this.element}`;
     if (key === this.overlayKey) return;
     this.overlayKey = key;
-    this.overlay = buildOverlay(g.state, g.player, body, f, this.element);
+    // KOMPLEKS-2.1: outcrops belong to the normal scene, so the deposits are always derived; the mineral layer
+    // (`minerals`) decides whether bodies, signals and symbols are shown at the surface.
+    this.overlay = { ...buildOverlay(g.state, g.player, body, { ...f, survey: true }, f.survey || g.viewLayer === 'underground' ? this.element : null), minerals: f.survey };
   }
 
   private renderMap(): void {
@@ -670,7 +668,7 @@ export class Hud {
     };
     t('zones', 'Bölge');
     t('grid', 'Şebeke');
-    t('survey', 'Kaynak');
+    t('survey', 'Maden');
     const grid = this.btn('Sektör ızgarası', 'Sektör ızgarası', () => {
       g.setSectorGrid(!g.settings.sectorGrid);
       this.renderMap();
@@ -680,7 +678,7 @@ export class Hud {
     for (const l of overlayLegend(this.overlays)) p.appendChild(el('p', 'hint', l)).dataset.role = 'legend';
     // K2-1: element filter over what the player has identified, and the permanent discovery journal.
     const finds = findsOf(g.state, g.player);
-    if (this.overlays.survey && finds.length) {
+    if ((this.overlays.survey || g.viewLayer === 'underground') && finds.length) {
       const fr = p.appendChild(el('div', 'lp-row el-filter'));
       fr.dataset.role = 'element-filter';
       const pickEl = (r: Resource | null) => () => {
@@ -721,7 +719,7 @@ export class Hud {
         for (const m of o.grid.values()) c[m]++;
         lines.push(o.grid.size ? `Şebeke: ${c.node} düğüm · ${c.ok} bağlı · ${c.short} açıkta · ${c.off} şebekesiz` : 'Bu gövdede şebekeniz yok.');
       }
-      if (this.overlays.survey) lines.push(o.survey.length ? `Kaynak: ${o.survey.length} keşfedilmiş sektörde yatak (${o.survey.filter((x) => x.amount !== null).length} analizli, ${o.survey.filter((x) => x.exact).length} ölçülmüş)` : 'Keşfedilmiş yatak yok.');
+      if (this.overlays.survey) lines.push(o.survey.length ? `Maden: ${o.survey.length} karoda yatak veya belirti (${o.survey.filter((x) => x.amount !== null).length} analizli, ${o.survey.filter((x) => x.exact).length} ölçülmüş)` : 'Keşfedilmiş yatak yok.');
       for (const l of lines) p.appendChild(el('p', undefined, l)).dataset.role = 'overlay-info';
     }
   }

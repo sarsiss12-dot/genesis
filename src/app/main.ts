@@ -9,6 +9,7 @@ import { planFound } from '../sim/complexes';
 import { Pregame } from './pregame';
 import { MainMenu } from './menu';
 import { readSlot } from '../persist/storage';
+import { veinMarks } from './veins';
 
 const params = new URLSearchParams(location.search);
 const num = (k: string, d: number) => (params.has(k) ? Number(params.get(k)) : d);
@@ -76,6 +77,8 @@ function startGame(config: WorldConfig, loadQuick = false): void {
         const at = nearestFoot(body, me, core.index, width, (q) => planFound(game.state, me!, body.id, q.index, null, width, [{ type: 'housing', n: 1 }], 'life').ok);
         return at && { bodyId: body.id, ...at };
       },
+      /** Deposit symbols of the last drawn frame (KOMPLEKS-2.1). */
+      veinMarks: () => [...veinMarks()],
       /** Free slots of a tile that can carry a complex. */
       freeSlots: (bodyId: number, sector: number) => {
         const body = game.state.bodies.find((b) => b.id === bodyId)!;

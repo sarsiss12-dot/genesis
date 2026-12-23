@@ -207,7 +207,7 @@ describe('K21-1 saves and views', () => {
           expect(x.sectors.every((i) => read.includes(i))).toBe(true);
           expect(x.form!.s).toHaveLength(x.sectors.length);
           const whole = real.veins!.find((y) => y.id === x.id)!;
-          if (!hasTech(viewer, 'B_GEO_SURVEY')) expect([x.form!.d0 % 250, x.form!.d1 % 250, x.form!.d1 > whole.form!.d0]).toEqual([0, 0, true]);
+          if (!hasTech(viewer, 'B_GEO_SURVEY')) expect([x.form!.d0 % 100, x.form!.d1 % 100, x.form!.d1 > whole.form!.d0]).toEqual([0, 0, true]);
         }
       }
     }

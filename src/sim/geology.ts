@@ -34,8 +34,8 @@ export const DEEPEST_M = 3000;
 /** Whether a buried vein lies below the reach of a normal deep scan. Veins without a form (old worlds) never do. */
 export const isDeepVein = (v: Pick<Vein, 'form'> | undefined): boolean => (v?.form?.d0 ?? 0) >= SHALLOW_M;
 
-/** A depth range as an estimate: whole 250 m bands. */
-export const depthBand = (f: Pick<VeinForm, 'd0' | 'd1'>) => ({ d0: Math.floor(f.d0 / 250) * 250, d1: Math.max(Math.floor(f.d0 / 250) * 250 + 250, Math.ceil(f.d1 / 250) * 250) });
+/** A depth range as an estimate: whole 100 m, never narrower than it is. */
+export const depthBand = (f: Pick<VeinForm, 'd0' | 'd1'>) => ({ d0: Math.floor(f.d0 / 100) * 100, d1: Math.ceil(f.d1 / 100) * 100 });
 
 type Province = 'mafic' | 'hydrothermal' | 'weathered' | 'basin';
 const PROVINCES: readonly Province[] = ['mafic', 'hydrothermal', 'weathered', 'basin'];

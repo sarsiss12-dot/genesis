@@ -2,7 +2,8 @@
  * Canvas 2D renderer prototype (F0-06, DEC-0004). Reads the simulation state
  * and draws it; never mutates it.
  */
-import { clearVeinMarks, drawVeins } from './veins';
+import { DEEPEST_M } from '../sim/geology';
+import { clearVeinMarks, drawScanned, drawVeins } from './veins';
 import { knowsFn as simKnowsFn, mapsFn } from '../sim/knowledge';
 import { bodyPositions } from '../sim/orbit';
 import { skyFn } from '../sim/sky';
@@ -844,7 +845,7 @@ function drawBody(
   if (opts.selectedSector && opts.selectedSector.bodyId === b.id) drawSelection(ctx, x, y, r, n, opts.selectedSector.index, vis.rotation, relief?.top);
   // Craters are part of the organic texture (persistent geometry from state).
   const layer = opts.viewLayer ?? 'surface';
-  if (layer === 'underground' && b.surfaceKind === 'rocky' && n > 0 && r > 16) drawUnderground(ctx, b, x, y, r, vis.rotation, opts.viewer ?? null, stats);
+  if (layer === 'underground' && b.surfaceKind === 'rocky' && n > 0 && r > 16) drawUnderground(ctx, b, x, y, r, vis.rotation, opts.viewer ?? null, stats, opts.overlay?.bodyId === b.id ? opts.overlay : null);
   // K2-1: known deposits of the shown layer, on the drawn ground (the seabed under liquid).
   if (opts.overlay?.survey.length && opts.overlay.bodyId === b.id && layer !== 'orbit') {
     const px = opts.pxScale ?? 1;
@@ -857,6 +858,7 @@ function drawBody(
       hidden: underHud,
       px,
       shape: [b.id, solid],
+      ...(opts.selectedSector?.bodyId === b.id ? { selected: opts.selectedSector.index } : {}),
     }, layer === 'underground' ? 'underground' : 'surface');
   }
   if (layer === 'orbit') {
@@ -1692,7 +1694,9 @@ function drawSectorArchitecture(ctx: CanvasRenderingContext2D, gx: number, gy: n
 
 /** Radius (fraction of r) of a depth below the surface in the underground band. */
 function depthRadius(depthM: number): number {
-  return 0.985 - 0.26 * Math.min(1, depthM / (MAX_UNDERGROUND_SLOTS * SLOT_DEPTH_M));
+  const dug = MAX_UNDERGROUND_SLOTS * SLOT_DEPTH_M;
+  // KOMPLEKS-2.1: below the diggable slots the scale is tighter, down to the deepest veins.
+  return 0.985 - 0.26 * Math.min(1, depthM / dug) - 0.22 * Math.min(1, Math.max(0, depthM - dug) / (DEEPEST_M - dug));
 }
 
 function ringSegment(ctx: CanvasRenderingContext2D, x: number, y: number, r0: number, r1: number, a0: number, a1: number) {
@@ -1708,17 +1712,15 @@ function ringSegment(ctx: CanvasRenderingContext2D, x: number, y: number, r0: nu
  * occupied) and diggable slots (faint); scanned deposits are drawn by app/veins. Other
  * sectors are shown as unknown (knowledge boundary).
  */
-function drawUnderground(ctx: CanvasRenderingContext2D, b: Body, x: number, y: number, r: number, rotation: number, viewer: Id | null, stats: RenderStats) {
+function drawUnderground(ctx: CanvasRenderingContext2D, b: Body, x: number, y: number, r: number, rotation: number, viewer: Id | null, stats: RenderStats, overlay: OverlayData | null = null) {
   const n = b.sectors.length;
   ctx.save();
-  ctx.fillStyle = 'rgba(0,0,6,0.55)';
+  // Ground nobody scanned is dark, whoever owns it; only the read rock shows.
+  ctx.fillStyle = '#0a0c11';
   ctx.beginPath();
-  ctx.arc(x, y, r, 0, TAU);
+  ctx.arc(x, y, r * 0.985, 0, TAU);
   ctx.fill();
-  const rIn = r * depthRadius(MAX_UNDERGROUND_SLOTS * SLOT_DEPTH_M + 40);
-  ringSegment(ctx, x, y, rIn, r * 0.985, 0, TAU);
-  ctx.fillStyle = 'rgba(92,70,52,0.92)';
-  ctx.fill();
+  if (overlay) drawScanned(ctx, overlay, { x, y, r, n, rotation }, depthRadius);
   for (let i = 0; i < n; i++) {
     const sec = b.sectors[i]!;
     const a0 = (i / n + rotation) * TAU;
@@ -1726,9 +1728,6 @@ function drawUnderground(ctx: CanvasRenderingContext2D, b: Body, x: number, y: n
     const pad = (a1 - a0) * 0.12;
     const ocean = isOcean(b, sec);
     if (sec.owner === null || sec.owner !== viewer) {
-      ringSegment(ctx, x, y, rIn, r * 0.985, a0 + pad, a1 - pad);
-      ctx.fillStyle = 'rgba(24,22,30,0.75)';
-      ctx.fill();
       stats.undergroundUnknown++;
       continue;
     }

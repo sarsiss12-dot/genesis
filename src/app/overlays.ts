@@ -6,7 +6,11 @@
 import { depositKnowledge, RESOURCE_SYMBOL, UNKNOWN_SYMBOL } from '../sim/knowledge';
 import { colonyFlows } from '../sim/life';
 import { planHour, rangeSectors, ZONE_LABEL } from '../sim/economy';
-import { type GameState, type Id, type Resource, type ZoneKind } from '../sim/types';
+import { DEEPEST_M, depthBand, kindFor, pieceSeed, SHALLOW_M } from '../sim/geology';
+import { buriedRead, veinOf } from '../sim/veins';
+import { hasTech } from '../sim/researchState';
+import { hash32 } from '../sim/biosphere';
+import { type GameState, type Id, type Resource, type Sector, type Vein, type VeinKind, type ZoneKind } from '../sim/types';
 
 export interface OverlayFlags {
   zones: boolean;
@@ -45,9 +49,27 @@ export interface OverlayZone {
 export interface SeamItem {
   res: Resource;
   amount: number;
-  /** The neighbour tile's analysis shows the same resource (never says anything about unknown ground). */
+  /** The neighbour tile's analysis shows the same deposit (never says anything about unknown ground). */
   left: boolean;
   right: boolean;
+  /** KOMPLEKS-2.1: shape of the deposit in this tile, and the numbers of the known neighbours it runs into. */
+  kind: VeinKind;
+  seed: number;
+  joinL: number | null;
+  joinR: number | null;
+  /** Depth range (m) as finely as the viewer knows it. */
+  d0: number;
+  d1: number;
+  /** Key of the deposit among the viewer's known ones: one label each. */
+  vein: string;
+  /** Known tonnes of the whole known part (thickness; same for all its tiles). */
+  bulk: number;
+  /** Several open deposits in one tile stand side by side: from which share of the tile to which. */
+  lane?: [number, number];
+  /** First found here: its label comes first. */
+  first?: true;
+  /** Mined out: an empty bed. */
+  spent?: true;
 }
 export interface OverlaySurvey {
   sector: number;
@@ -62,28 +84,32 @@ export interface OverlaySurvey {
   signal: 0 | 1 | 2 | 3;
   /** Known deposits, largest first (empty before analysis). */
   items: SeamItem[];
-  /** Underground only: depth of the scanned layer (m). */
-  depthM?: number;
+  /** Underground only: something below the reach of the scan answered (class 1-3, anonymous). */
+  below?: 1 | 2 | 3;
 }
-/** K2-1: colour of an identified resource on the map and its square label (always with its symbol). */
+/** K2-1: colour of an identified resource on the map and its square label (always with its symbol). Matt mineral tones. */
 export const RESOURCE_COLOR: Readonly<Record<Resource, string>> = {
-  water: '#6fb7d6',
-  silicate: '#c8b68d',
-  carbon: '#6d6a72',
-  iron: '#c0644a',
-  nickel: '#9fb08c',
-  iridium: '#d7d3e6',
-  platinum: '#cfd9e0',
-  copper: '#d9843b',
-  aluminum: '#a9bccb',
-  titanium: '#7f95c9',
-  tungsten: '#7d8b7a',
-  gold: '#ecc14f',
-  lithium: '#d38fb0',
-  uranium: '#93c74d',
+  water: '#6c9fb5',
+  silicate: '#b3a27c',
+  carbon: '#625e66',
+  iron: '#a85f48',
+  nickel: '#8d9b78',
+  iridium: '#b9b5c9',
+  platinum: '#b4bcc2',
+  copper: '#5f9784',
+  aluminum: '#94a5b1',
+  titanium: '#7288ae',
+  tungsten: '#74806f',
+  gold: '#c9a24a',
+  lithium: '#b37e99',
+  uranium: '#8aa653',
 };
 export interface OverlayData {
   bodyId: Id;
+  /** Mineral layer on: bodies, hatched signals and symbols. Off: only what lies open on the ground. */
+  minerals: boolean;
+  /** Depth (m) down to which the viewer scanned the underground, by tile (absent: dark). */
+  reach: Map<number, number>;
   zones: OverlayZone[];
   grid: Map<number, GridMark>;
   survey: OverlaySurvey[];
@@ -91,7 +117,7 @@ export interface OverlayData {
 
 /** Overlay data of one body for the viewer (empty lists when a flag is off or nothing is known). */
 export function buildOverlay(state: GameState, viewer: Id, bodyId: Id, flags: OverlayFlags, filter: Resource | null = null): OverlayData {
-  const out: OverlayData = { bodyId, zones: [], grid: new Map(), survey: [] };
+  const out: OverlayData = { bodyId, minerals: flags.survey, reach: new Map(), zones: [], grid: new Map(), survey: [] };
   const st = state.states.find((s) => s.id === viewer);
   const body = state.bodies.find((b) => b.id === bodyId);
   if (!st || !body) return out;
@@ -111,38 +137,59 @@ export function buildOverlay(state: GameState, viewer: Id, bodyId: Id, flags: Ov
   if (flags.survey && body.surfaceKind === 'rocky') {
     // F5.0-02 / K2-1: one knowledge contract, per layer. Unknown ground shows nothing; seen but
     // unsampled ground only an anonymous '?' signal; analysed ground its resources.
+    const fine = !st.assayed || hasTech(st, 'B_GEO_SURVEY');
     for (const layer of ['surface', 'underground'] as const) {
       const ks = body.sectors.map((sec) => depositKnowledge(state, viewer, body, sec, layer));
-      const has = (i: number, r: Resource) => ks[(i + n) % n]!.items.some((x) => x.resource === r);
+      const read = (i: number) => ks[i]!.level === 'analysed' || ks[i]!.level === 'measured';
+      const amount = (i: number, r: Resource) => ks[i]!.items.find((x) => x.resource === r)?.amount ?? 0;
+      const seeds = (v: Vein | undefined, r: Resource, i: number) => pieceSeed(bodyId, v, r, i);
       ks.forEach((k, i) => {
         if (k.level === 'unknown') return;
-        const depth = layer === 'underground' ? { depthM: body.sectors[i]!.undergroundDepthM } : {};
+        if (layer === 'underground' && (st.assayed || body.sectors[i]!.owner === viewer)) out.reach.set(i, body.geology === 2 && st.assayed && !st.deepest?.[String(bodyId)]?.includes(i) ? SHALLOW_M : DEEPEST_M);
         if (k.level === 'detected') {
-          if (k.signal > 0) out.survey.push({ sector: i, layer, material: null, glyph: UNKNOWN_SYMBOL, amount: null, exact: false, signal: k.signal, items: [], ...depth });
+          if (k.signal > 0) out.survey.push({ sector: i, layer, material: null, glyph: UNKNOWN_SYMBOL, amount: null, exact: false, signal: k.signal, items: [] });
           return;
         }
         const list = filter ? k.items.filter((x) => x.resource === filter) : k.items;
-        const top = list[0];
-        if (!top) return;
-        // Four names per tile: the largest, but an element first found right here always keeps its place.
-        const firstHere = (r: Resource) => {
-          const rec = st.found?.[r];
-          return !!rec && rec.bodyId === bodyId && rec.sector === i && rec.layer === layer && rec.tick > 0;
+        const item = (res: Resource, t: number, v: Vein | undefined, rank: number): SeamItem => {
+          const next = (d: number) => (i + d + n) % n;
+          const goes = (d: number) => read(next(d)) && amount(next(d), res) > 0 && t > 0 && (v ? v.sectors.includes(next(d)) : !veinOf(body, layer, res, next(d)));
+          const [left, right] = [goes(-1), goes(1)];
+          const known = v ? v.sectors.filter((x) => read(x) && amount(x, res) > 0) : [i];
+          // Old ground has no shapes: they follow from tile and resource, stacked around its one layer depth.
+          const top = Math.min(body.sectors[i]!.undergroundDepthM, DEEPEST_M - 900) * 0.6 + 60 + rank * 130;
+          const own = v?.form ?? (layer === 'surface' ? { d0: 0, d1: 40 + (hash32(i, rank, 7) % 60) } : { d0: Math.floor(top), d1: Math.floor(top) + 190 });
+          const { d0, d1 } = fine ? own : depthBand(own);
+          const rec = st.found?.[res];
+          return {
+            res, amount: t, left, right, kind: kindFor(v, res), seed: seeds(v, res, i), joinL: left ? seeds(v, res, next(-1)) : null, joinR: right ? seeds(v, res, next(1)) : null,
+            d0, d1, vein: v ? `v${v.id}` : `${res}:${i}`, bulk: v ? known.reduce((a, x) => a + amount(x, res), 0) / Math.max(1, known.length) : t,
+            ...(rec && rec.bodyId === bodyId && rec.sector === i && rec.layer === layer && rec.tick > 0 ? { first: true as const } : {}), ...(t > 0 ? {} : { spent: true as const }),
+          };
         };
-        const four = [...list.filter((x) => firstHere(x.resource)), ...list.filter((x) => !firstHere(x.resource))].slice(0, 4);
-        const items = list.filter((x) => four.includes(x)).map((x) => ({ res: x.resource, amount: x.amount, left: has(i - 1, x.resource), right: has(i + 1, x.resource) }));
-        out.survey.push({ sector: i, layer, material: top.resource, glyph: RESOURCE_SYMBOL[top.resource], amount: top.amount, exact: top.exact, signal: 0, items, ...depth });
+        const items = list.map((x, rank) => item(x.resource, x.amount, veinOf(body, layer, x.resource, i), rank));
+        // A worked-out part of a deposit this viewer has read stays visible as an empty bed.
+        for (const v of body.veins ?? []) if (v.layer === layer && v.sectors.includes(i) && (!filter || v.resource === filter) && (map(body.sectors[i]!, layer)[v.resource] ?? 0) <= 0 && (layer === 'surface' || buriedRead(st, body, i, v.resource))) items.push(item(v.resource, 0, v, items.length));
+        // Side by side at the surface: what runs in from the left first, what goes on to the right last.
+        if (layer === 'surface') {
+          const all = k.items.map((x) => item(x.resource, x.amount, veinOf(body, layer, x.resource, i), 0)).sort((a, b) => Number(b.left) - Number(a.left) || Number(a.right) - Number(b.right) || a.seed - b.seed);
+          if (all.length > 1) for (const it of items) { const at = all.findIndex((x) => x.res === it.res); if (at >= 0) it.lane = [at / all.length, (at + 1) / all.length]; }
+        }
+        const top = list[0];
+        if (!items.length && !k.below) return;
+        out.survey.push({ sector: i, layer, material: top?.resource ?? null, glyph: top ? RESOURCE_SYMBOL[top.resource] : k.below ? UNKNOWN_SYMBOL : '', amount: top?.amount ?? null, exact: top?.exact ?? false, signal: 0, items, ...(k.below ? { below: k.below } : {}) });
       });
     }
   }
   return out;
 }
+const map = (sec: Sector, layer: Vein['layer']) => (layer === 'surface' ? sec.surface : sec.underground);
 
 /** Legend lines for the map panel. */
 export function overlayLegend(flags: OverlayFlags): string[] {
   const l: string[] = [];
   if (flags.zones) l.push(`Bölgeler: ${Object.entries(ZONE_STYLE).map(([k, v]) => `${v.mark}=${ZONE_LABEL[k as ZoneKind]}`).join(' · ')}`);
   if (flags.grid) l.push(`Şebeke: ${Object.values(GRID_STYLE).map((v) => v.label).join(' · ')} (kesikli çizgi = sorun)`);
-  if (flags.survey) l.push(`Kaynak: taralı ? = belirti, tür için analiz gerekir · renk + kare simge = tanımlandı · ≈ tahmini, ≈ yoksa ölçülmüş. Yeraltı ayrı taranır (Yeraltı görünümü).`);
+  if (flags.survey) l.push(`Maden: taralı ? = belirti, tür için analiz gerekir · renk + simge = tanımlanmış damar (dokununca ayrıntı) · soluk boş hat = tükendi. Yeraltı ayrı taranır; karanlık = taranmadı.`);
   return l;
 }

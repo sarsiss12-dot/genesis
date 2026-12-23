@@ -39,8 +39,10 @@ import { LifePanel } from './lifePanel';
 import { EconomyPanel } from './economyPanel';
 import { DiscoveryNotice, type Find } from './discovery';
 import { Hud } from './hud';
+import { hitMark, MARK_HIT } from './veins';
+import { deepDepth } from './labels';
 import { deepScanLock, isAssayed, surveyTicks } from '../sim/economy';
-import { depositKnowledge, depositText, depthText, mapsFn, RESOURCE_SYMBOL, roughTonnes } from '../sim/knowledge';
+import { depositKnowledge, depositText, mapsFn, RESOURCE_SYMBOL, roughTonnes } from '../sim/knowledge';
 import { veinOf, veinReserve } from '../sim/veins';
 import { nameConflicts } from '../sim/names';
 import { floraCap, floraFamily, FLORA_LABEL } from '../sim/biosphere';
@@ -958,7 +960,15 @@ export class Game {
       if (id !== null) return { kind: 'unit', unitId: id };
       if (m.sector !== null) return { kind: 'sector', bodyId: m.bodyId, index: m.sector };
     }
-    return pick(this.state, this.camera, layoutSystem(this.state, renderTime(this.state, this.clock.alpha)), at, this.player);
+    // KOMPLEKS-2.1: a deposit's small symbol has a finger-sized target; what stands on the ground goes first around it.
+    const ore = (reach: number): PickResult => {
+      const v = this.hudUi.overlay ? hitMark(at.x, at.y, reach) : null;
+      return v ? { kind: 'sector', bodyId: this.hudUi.overlay!.bodyId, index: v.sector } : null;
+    };
+    const on = ore(MARK_HIT.on);
+    if (on) return on;
+    const p = pick(this.state, this.camera, layoutSystem(this.state, renderTime(this.state, this.clock.alpha)), at, this.player);
+    return p?.kind === 'unit' || p?.kind === 'building' ? p : (ore(MARK_HIT.near) ?? p);
   }
 
   // ---------------------------------------------------------------- details panel
@@ -1076,7 +1086,7 @@ export class Game {
         const surfLabel = surfK.level === 'measured' ? 'ölçüldü' : surfK.level === 'analysed' ? 'analiz: tahmini' : 'gözlem';
         h('p', `Yüzey yatakları (${surfLabel}): ${depositText(surfK)}`).dataset.role = 'deposits';
         const deepK = depositKnowledge(s, this.player, b, sec, 'underground');
-        h('p', `Gömülü yataklar: ${deepK.level === 'unknown' ? (deepScanLock(s.states.find((x) => x.id === this.player)!) ?? 'karanlık (ayrı derin tarama gerekir)') : `${depositText(deepK)} · ${depthText(deepK.level, sec.undergroundDepthM)}`}`).dataset.role = 'deep-deposits';
+        h('p', `Gömülü yataklar: ${deepK.level === 'unknown' ? (deepScanLock(s.states.find((x) => x.id === this.player)!) ?? 'karanlık (ayrı derin tarama gerekir)') : `${depositText(deepK)} · ${deepDepth(b, sec, deepK)}`}`).dataset.role = 'deep-deposits';
         // F5.1-04: veins through this sector the viewer has analysed: size and, when every member is analysed, the shared reserve.
         const veinK = depositKnowledge(s, this.player, b, sec, 'surface');
         const veinLines = veinK.items.map((it) => {
@@ -1379,6 +1389,8 @@ export class Game {
 
   /** K2-1: look at a discovered deposit (only on the player's tap). */
   goTo(f: Find): void {
+    // The mineral layer names what was found (the normal scene shows only the open rocks).
+    if (f.layer === 'surface') this.hudUi.setOverlay('survey', true);
     this.setViewLayer(f.layer);
     this.selection = { kind: 'sector', bodyId: f.bodyId, index: f.sector };
     // The ground near the top of the view: what was found lies below it.
