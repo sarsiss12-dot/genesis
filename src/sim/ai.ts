@@ -24,6 +24,7 @@ import { wildFloraCap } from './ecology';
 import { findBody } from './orbit';
 import { aiClaim, oreAhead, thinOre } from './claim';
 import { buildPreview, isAssayed, lowMark, minableFor, suggestBuild } from './economy';
+import { deepStep } from './aiDeep';
 import { canCrossBuild, closePrereqs, RESEARCH_PARALLEL, suggestResearch } from './research';
 import { isOcean, sectorOf } from './coords';
 import { isKnown } from './explore';
@@ -96,8 +97,14 @@ function decideColony(state: GameState, st: PoliticalState, f: ColonyFlows, out:
     // KOMPLEKS-2.1: deposits run out and the next one is seldom next door: follow a known one before the stock is gone.
     const thin = thinOre(state, st, col);
     const need = [...new Set([...lack, ...thin])];
-    const grow = aiClaim(state, st, col, f, need, oreAhead(state, st, col, thin));
+    const ahead = oreAhead(state, st, col, thin);
+    const grow = aiClaim(state, st, col, f, need, ahead);
     if (grow) push({ issuer, cmd: { type: 'claim', bodyId: body.id, sector: grow.sector } });
+    // KOMPLEKS-3: no known surface deposit left to walk to: the underground of the own land.
+    if (!grow && ahead === null) {
+      const deep = deepStep(state, st, col, f, thin);
+      if (deep?.cmd) push({ issuer, cmd: deep.cmd });
+    }
     if (!('none' in sug)) push({ issuer, cmd: { type: 'build', bodyId: body.id, sector: sug.sector, building: sug.building, layer: sug.layer, ...(sug.tier ? { tier: sug.tier } : {}) } });
   }
   // Strategy (deterministic per state): technical production raises refined targets once; conservation keeps raw reserves.
@@ -125,8 +132,10 @@ export function aiCommands(state: GameState): Envelope[] {
     if (!isAiState(state, st)) continue;
     const mine: Envelope[] = [];
     for (const col of st.life!.colonies) decideColony(state, st, colonyFlows(state, st, col), mine);
+    const sent = new Set(mine.flatMap((e) => (e.cmd.type === 'assign' && e.cmd.unitId !== undefined ? [e.cmd.unitId] : [])));
     for (const u of state.units) {
       if (mine.length >= AI_BUDGET) break;
+      if (sent.has(u.id)) continue;
       if (u.owner === st.id && u.kind === 'scout' && !u.explore && u.status !== 'moving' && u.surveyEnd < 0) {
         // F4.0-03: analyse the deposits where the scout stands if unknown, else explore further.
         const body = findBody(state, u.bodyId)!;
@@ -147,6 +156,10 @@ export function aiCommands(state: GameState): Envelope[] {
         const f = colonyFlows(state, st, col);
         if (f.foodProd < f.foodUse) ['A_HUSBANDRY', 'A_ECOLOGY'].forEach((x) => need.add(x));
         if (f.liquidProd < f.liquidUse) need.add('A_SOLVENT');
+        // KOMPLEKS-3: the known surface runs thin and no deposit lies ahead: the way underground.
+        const thin = thinOre(state, st, col);
+        const deep = thin.length && oreAhead(state, st, col, thin) === null ? deepStep(state, st, col, f, thin)?.tech : undefined;
+        if (deep) for (const id of closePrereqs(new Set([deep]))) if (!hasTech(st, id)) need.add(id);
         // F5.1-05: own sectors outside the species' habitat wait for the crossing technology (its chain
         // first): with slower open research a full colony core otherwise stalls (500k land colony, M1).
         const body = findBody(state, col.bodyId)!;
@@ -172,7 +185,7 @@ export function aiCommands(state: GameState): Envelope[] {
         sim.projects.push({ tech: t.id, paid: { bio: 0, tech: 0, space: 0 }, paused: false });
       }
     }
-    decideVehicles(state, st, mine);
+    decideVehicles(state, st, mine, sent);
     out.push(...mine);
   }
   return out;
@@ -193,7 +206,7 @@ const stored = (q: Sector) => (q.buildings.storage ?? 0) + (q.undergroundBuildin
  * medium once the technology is known, a facility if none, at most AI_FLEET
  * scouts per colony from real materials, idle scouts sent to explore and survey.
  */
-function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[]): void {
+function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[], sent: ReadonlySet<Id>): void {
   const book = st.vehicles;
   if (!book || !st.research || !hasTech(st, VEHICLE_TECH)) return;
   const issue = (cmd: Command): boolean => {
@@ -284,6 +297,7 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[]):
   }
   for (const u of state.units) {
     if (u.kind !== 'vehicle' || u.owner !== st.id || !u.vehicle || u.vehicle.retrofit || u.status !== 'idle' || u.vehicle.task.kind !== 'idle' || !st.known) continue;
+    if (sent.has(u.id)) continue;
     // A vehicle parked for lack of fuel waits for its stock (the dock refuels it first).
     if (u.vehicle.warn) continue;
     const lastRev = latest(book, u.vehicle.bp)?.rev ?? u.vehicle.rev;
@@ -327,7 +341,7 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[]):
     const at = adv.depot ?? adv.step;
     if (at === null) {
       // K2-2: no own ground further out: one outpost toward the target, a depot can follow there.
-      const grow = col && waitingFor(col) < 2 ? aiClaim(state, st, col, colonyFlows(state, st, col), [], adv.target) : null;
+      const grow = col && waitingFor(col) < 2 && !mine.some((e) => e.cmd.type === 'claim') ? aiClaim(state, st, col, colonyFlows(state, st, col), [], adv.target) : null;
       if (grow && issue({ type: 'claim', bodyId: body.id, sector: grow.sector })) continue;
       report();
     }

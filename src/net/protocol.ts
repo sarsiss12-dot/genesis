@@ -21,8 +21,9 @@ import type { Body, GameState, Id, PoliticalState, Sector, SpeciesRecord, Unit, 
  * has not explored are not in `bodies` but in `sky` with level-limited fields
  * (hidden bodies absent); other states' occupants only in live sight; land
  * elevation of unmapped sectors unknown; schema-10 state.
+ * 13 since KOMPLEKS-3: sectors carry the viewer's anonymous ore signals (`signal`), units the side they face.
  */
-export const PROTOCOL_VERSION = 12;
+export const PROTOCOL_VERSION = 13;
 
 export type Role = 'admin' | 'player';
 
@@ -48,7 +49,16 @@ export type HiddenSectorField = (typeof HIDDEN_SECTOR_FIELDS)[number];
  */
 export const FOG_SECTOR_FIELDS = ['surface', 'flora', 'fauna', 'soil', 'owner', 'population', 'buildings', 'damage'] as const;
 export type FogSectorField = (typeof FOG_SECTOR_FIELDS)[number];
-export type SectorView = Omit<Sector, HiddenSectorField | FogSectorField | 'elevationM'> & { [K in HiddenSectorField | FogSectorField]: Sector[K] | null } & { elevationM: number | null; known: boolean };
+/**
+ * KOMPLEKS-3 (KI-0069): what the viewer's own look or scan answered without naming it: the class (1 trace, 2 moderate,
+ * 3 strong) of an unsampled surface, and of what lies below the reach of the viewer's own deep scan. Never a type,
+ * an amount, a depth or a neighbour's scan; absent where there is no such signal.
+ */
+export interface OreSignal {
+  surface?: 1 | 2 | 3;
+  below?: 1 | 2 | 3;
+}
+export type SectorView = { signal?: OreSignal } & Omit<Sector, HiddenSectorField | FogSectorField | 'elevationM'> & { [K in HiddenSectorField | FogSectorField]: Sector[K] | null } & { elevationM: number | null; known: boolean };
 export type BodyView = Omit<Body, 'sectors'> & { sectors: SectorView[] };
 
 /**

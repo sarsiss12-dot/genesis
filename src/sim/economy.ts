@@ -1719,22 +1719,23 @@ export interface IndustryLimit {
  * refinery for a material: pending orders, target/reserve demand, storage, known reserve, free
  * workforce, energy, refinery inputs and the current flow toward the target decide, in that order.
  * Manual building is not limited by this (only by buildPreview).
+ * KOMPLEKS-3: an underground mine is asked for when the known surface runs thin, so it may come before the stock is low.
  */
-export function industryLimit(state: GameState, st: PoliticalState, col: Colony, f: ColonyFlows, est: EconomyPlan, building: 'mine' | 'refinery', m: Material, ai = false): IndustryLimit {
+export function industryLimit(state: GameState, st: PoliticalState, col: Colony, f: ColonyFlows, est: EconomyPlan, building: 'mine' | 'refinery', m: Material, ai = false, layer: 'surface' | 'underground' = 'surface'): IndustryLimit {
   const body = findBody(state, col.bodyId)!;
   const out = (go: boolean, reason: string): IndustryLimit => ({ building, material: m, go, reason });
   const label = MATERIAL_LABEL[m];
   const stock = col.stock[m] ?? 0;
   const target = targetOf(col, m);
   if (col.orders.some((o) => o.kind === 'build' && o.building === building)) return out(false, `${building === 'mine' ? 'maden' : 'rafineri'} siparişi zaten bekliyor`);
-  if (stock >= lowMark(col, m)) return out(false, `${label} stoku yeterli (${stock}/${target} t${col.reserves?.[m] ? `, rezerv ${col.reserves[m]}` : ''})`);
+  if (stock >= (layer === 'underground' ? target : lowMark(col, m))) return out(false, `${label} stoku yeterli (${stock}/${target} t${col.reserves?.[m] ? `, rezerv ${col.reserves[m]}` : ''})`);
   const reserved = Object.values(est.reserved).reduce((a, v) => a + (v ?? 0), 0);
   if ((total(col.stock) + reserved) * 100 >= est.cap * 95) return out(false, `depo dolu (${total(col.stock) + reserved}/${est.cap} t): tampon dolarken yeni tesis yok`);
   const free = f.workforce - f.coreCap - f.upkeep - Math.ceil(f.demand.service / 2) - f.demand.mining - f.demand.industry - f.demand.science;
   if (free < (building === 'mine' ? 100 : 1000)) return out(false, `boşta işgücü yok (${Math.max(0, free)} kişi)`);
   if (est.grid.components.some((c) => c.servedKw < c.demandKw)) return out(false, `enerji açığı: yeni ${building === 'mine' ? 'maden' : 'rafineri'} çalışamaz (${POWER_KW[building]} kW)`);
   if (building === 'mine') {
-    const known = body.sectors.some((s) => s.owner === st.id && isAssayed(st, body.id, s.index) && (s.surface[m as Resource] ?? 0) > 0);
+    const known = layer === 'underground' || body.sectors.some((s) => s.owner === st.id && isAssayed(st, body.id, s.index) && (s.surface[m as Resource] ?? 0) > 0);
     if (!known) return out(false, `${label}: bilinen rezerv yok (analiz edilmiş damar yok veya tükendi)`);
   } else {
     const per = FACILITY_RATE.refinery * 24;

@@ -33,6 +33,13 @@ it('ai', () => {
       mineTiles: mines.length,
       minesWithOre: mines.filter(({ b, q }) => mineOptions(s.state, st, b, q.index, 'surface').some((o) => !o.lock)).length,
       analysed: Object.values(st.assayed ?? {}).reduce((a, l) => a + l.length, 0),
+      // KOMPLEKS-3: the way underground (scanned tiles, galleries, mines), technologies, stock, complexes by width.
+      deep: Object.values(st.deep ?? {}).reduce((a, l) => a + l.length, 0),
+      galleries: s.state.bodies.reduce((a, b) => a + b.sectors.reduce((x, q) => x + (q.owner === st.id ? q.excavatedSlots : 0), 0), 0),
+      deepMines: s.state.bodies.reduce((a, b) => a + b.sectors.reduce((x, q) => x + (q.owner === st.id ? (q.undergroundBuildings.mine ?? 0) : 0), 0), 0),
+      techs: ['B_UNDERGROUND', 'B_DEEP_SURVEY', 'C_INSTRUMENTS'].filter((t) => st.research?.done.includes(t)),
+      stock: Object.fromEntries((['silicate', 'iron', 'copper', 'carbon'] as const).map((r) => [r, cols.reduce((a, c) => a + (c.stock[r] ?? 0), 0)])),
+      widths: [1, 2, 3].map((w) => s.state.bodies.reduce((a, b) => a + b.sectors.reduce((x, q) => x + (q.owner === st.id ? (q.macro ?? []).filter((c) => c.width === w).length : 0), 0), 0)),
       negative: cols.reduce((a, c) => a + RESOURCES.filter((r) => (c.stock[r] ?? 0) < 0).length, 0),
     };
   });

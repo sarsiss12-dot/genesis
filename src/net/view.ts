@@ -55,6 +55,7 @@ function hideSector(s: SectorView): SectorView {
 function fogSector(s: SectorView, seaLevelM: number, mapped: boolean): SectorView {
   for (const k of FOG_SECTOR_FIELDS) (s as Record<string, unknown>)[k] = null;
   delete s.outpost;
+  delete s.signal;
   if (s.elevationM !== null && (!mapped || s.elevationM < seaLevelM)) s.elevationM = null;
   // TERRAIN-1: a landform is as unknown as the height it belongs to.
   if (s.elevationM === null) delete s.form;
@@ -149,11 +150,14 @@ export function projectState(state: GameState, viewer: Id): ViewState {
         else if (s.deepTarget) v.deepTarget = { ...s.deepTarget };
         // F5.0-02: deposits follow the single knowledge contract (unanalysed: unknown; analysed: estimate; measured: exact).
         if (me?.assayed) {
-          v.surface = projectedDeposits(depositKnowledge(state, viewer, b, s, 'surface'));
+          const top = depositKnowledge(state, viewer, b, s, 'surface');
+          v.surface = projectedDeposits(top);
           // K2-1: the scanned underground is the scanner's own knowledge, whoever owns the ground.
           const deep = depositKnowledge(state, viewer, b, s, 'underground');
           v.underground = projectedDeposits(deep);
           if (v.underground) v.undergroundDepthM = s.undergroundDepthM;
+          // KOMPLEKS-3: the anonymous answers travel as classes only (the contract gives them, not the ground).
+          if (top.signal || deep.below) v.signal = { ...(top.signal ? { surface: top.signal } : {}), ...(deep.below ? { below: deep.below } : {}) };
         }
         if (!known(b.id, s.index)) return fogSector(v, b.seaLevelM, maps(b.id, s.index));
         if (s.owner !== viewer && !sight.live(b.id, s.index)) unseenOccupants(v);
