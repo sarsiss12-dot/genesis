@@ -606,3 +606,33 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Karar 4 (çapa):** birimin çizim, dokunma ve simge noktası tek işlevdir (`unitAnchor`). Yüzen türler su sütununda; hareket ve habitat kuralları değişmez.
 - **Karar 5 (başlangıç):** koloni en az 9 boş yuva kalana dek komşu karolara yayılır. YZ, tesis karolarında depo yeri kalmayınca deposu olan karoda ikinci tesisi açar.
 - **Karar 6 (kayıt):** v13 / şema 13. 12 → 13 göçü araziye, yapılara ve emirlere dokunmaz; yer şekli olmayan `relief = 2` reddedilir.
+
+## DEC-0062 · 2026-12-23 · KABUL — Hareket temposu km / oyun saati olarak tek yerde (KOMPLEKS-2, K2-0)
+- **Bağlam:** gezegen turu fazla hızlıydı; birim hızı açısaldı, araçlarda ayrıca 20 kat zaman ölçeği vardı ([KOMPLEKS-2](prompts/KOMPLEKS-2.md)).
+- **Karar 1:** hız `src/sim/pace.ts` içinde km/oyun saatidir ve gövdenin gerçek çevresine bölünür. Dünya ölçeğinde tam tur: yaya ekip 6–10 gün, kara/deniz aracı 3–6, uçak 1–2. 1×/10× yalnız saniyedeki tick sayısını değiştirir.
+- **Karar 2:** depo ekipleri ayrı hizmet hızını (`CREW_KMH`) korur; inşaat yavaşlamaz. Klasik dünyalar eski açısal hızda kalır.
+- **Karar 3:** yakıt, km ve aşınma kat edilen kesin mesafeden hesaplanır; duran araç yakmaz. Sensör bataryası azalan araç kör sürmek yerine limana döner.
+- **Karar 4 (kayıt):** v14 / şema 14. 13 → 14 göçü konumu, hedefi, görevi, tasarımı ve yakıtı korur; yalnız hızı yeni tempoya çevirir.
+
+## DEC-0063 · 2026-12-23 · KABUL — Yüzey ve yeraltı ayrı bilgidir; element keşfi bir kez kaydedilir (KOMPLEKS-2, K2-1)
+- **Karar 1:** yüzey analizi yeraltı hakkında hiçbir şey söylemez. Yeraltı için `B_DEEP_SURVEY`, sondalı uygun birim ve ayrı bir "derin tarama" gerekir; çıkarım için ayrıca yeraltı madeni gerekir. Yüzey madeni yeraltına ulaşmaz.
+- **Karar 2:** keşfedilmiş ama analizsiz yatak anonimdir: taralı alan ve "?". Analizden sonra element rengi ve kare sembolü (Fe, Cu, SiOₓ), yaklaşık rezerv; kesin ton yalnız ölçümle.
+- **Karar 3:** devletin ilk kez tanımladığı element simülasyonda `found` kaydına bir kez yazılır. Bildirim ve günlük yalnız buradan beslenir; başlangıç bilgisi, tekrar analiz ve kayıt yükleme bildirim üretmez. Başka oyuncuya gönderilmez.
+- **Karar 4:** otomatik keşif, hedefe en erken varan boştaki birimi seçer; hedef rezervedir, ikinci ekip gönderilmez.
+- **Karar 5 (göç):** eski kayıtta sahibinin yeraltında haklı olarak görebildiği veya kazdığı karolar bilinir kalır; yeni gizli bilgi eklenmez.
+
+## DEC-0064 · 2026-12-23 · KABUL — Karakol ile barışçıl genişleme (KOMPLEKS-2, K2-2)
+- **Karar 1:** yalnız keşfedilmiş, sahipsiz, kendi toprağına komşu ve türün erişebildiği karo alınabilir. Karakol sıradan bir iş emridir: malzeme ayrılır, depodan ekip yürür, duraklatma/iptal/iade aynıdır.
+- **Karar 2:** mülkiyet yalnız iş bitince ve karo hâlâ sahipsizse geçer. Aynı karoya iki talepte ilk bitiren alır; aynı saatte bitenlerde düşük devlet sırası öncelidir. Diğer emrin kullanılmamış malzemesi iade edilir.
+- **Karar 3:** karakol depo, şebeke düğümü veya yapı yeri değildir. Dağ alınabilir, üstüne kompleks kurulmaz.
+- **Karar 4:** YZ aynı komutu yalnız nedenle kullanır: yer azlığı, eksik maden veya yol. Aynı anda tek talep ve 3 gün ara.
+
+## DEC-0065 · 2026-12-23 · KABUL — Maden hedefi, erişim ve ortak saatlik zemin defteri (KOMPLEKS-2, K2-3)
+- **Karar 1:** bir maden kompleksinin tek hedefi vardır: Otomatik (varsayılan) veya seçilen kaynak. Seçilen hedef tükenir ya da stok üst sınırına varırsa maden durur; ancak oyuncu izin verdiyse otomatiğe geçer.
+- **Karar 2 (erişim):** zemin modeli karo çözünürlüğündedir. Maden kendi karosuna tam verimle, iki yanındaki karoya %70 verimle ulaşır; hepsi kendi toprağı ve o katmanda analizli olmalı. Dağdaki damar yandaki düzlükten işlenir.
+- **Karar 3 (defter):** bir damarın saatlik kotası yetkili üye karo başına 40 t'dur (toplam, en yakın karodan başlayarak düşülür); bütün devlet, koloni ve modüller aynı saat defterini kullanır. Zeminden eksilen, stoka giren tona eşittir. Önizleme kendi defterinde çalışır, durumu değiştirmez.
+
+## DEC-0066 · 2026-12-23 · KABUL — Sağ panelde görsel ve kısa sayı, ayrıntı açılır bölümde (KOMPLEKS-2, K2-4)
+- **Karar 1:** kart; kompleks görseli, 2–4 sayısal etki, kısa durum ve gerekli eylemlerle açılır. Modül, kompleks, plan ve karo ayrıntıları kapalı bölümlerdedir; durduran neden her zaman görünür.
+- **Karar 2:** etkiler tek kaynaktan gelir (`effectFacts`): önizleme, kart ve katalog aynı sayıyı gösterir. Tesis kapasitesi "(tam kadro)" diye belirtilir; maden kartı son saatin gerçek tonunu ayrıca verir.
+- **Karar 3:** bildirim ve keşif kartı açık karo kartının veya onay düğmesinin üstüne binmez.

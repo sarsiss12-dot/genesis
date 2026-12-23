@@ -855,6 +855,8 @@ function drawBody(
       ground: (t) => (solid ? r * solid[((Math.round(t * m) % m) + m) % m]! : r),
       depth: (d) => r * depthRadius(d),
       hidden: underHud,
+      px,
+      shape: [b.id, solid],
     }, layer === 'underground' ? 'underground' : 'surface');
   }
   if (layer === 'orbit') {

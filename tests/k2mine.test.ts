@@ -177,6 +177,26 @@ describe('K2-3 one ledger of the ground', () => {
     expect([...ledger.values()].reduce((a, b) => a + b, 0)).toBe(VEIN_DEBIT_PER_SECTOR);
   });
 
+  it('no power, no workers or a full depot: nothing is dug, nothing is debited, and the card gets that reason', () => {
+    const w = setup((i) => ({ [i]: { titanium: 90000 } }));
+    const f = colonyFlows(w.s.state, w.st, w.col);
+    f.staffing.mining = 1000;
+    const grid = planHour(w.s.state, w.st, w.col, f, w.s.state.tick, false).grid;
+    for (const c of grid.components) c.satisfaction.mine = 1000;
+    const run = (room = 1e6) => {
+      const ledger: DigLedger = new Map();
+      const m = planMines(w.s.state, w.st, w.body, w.col, f, { stock: {}, room, grid, ledger }).find((q) => q.complex === w.cx.id)!;
+      return { amount: m.amount, reason: m.reason, debit: [...ledger.values()].reduce((a, b) => a + b, 0) };
+    };
+    expect(run().amount).toBeGreaterThan(0);
+    expect(run(0)).toEqual({ amount: 0, reason: 'depo dolu', debit: 0 });
+    f.staffing.mining = 0;
+    expect(run()).toEqual({ amount: 0, reason: 'işçi yok (maden işi)', debit: 0 });
+    f.staffing.mining = 1000;
+    for (const c of grid.components) c.satisfaction.mine = 0;
+    expect(run()).toMatchObject({ amount: 0, debit: 0, reason: expect.stringMatching(/enerji|şebeke/) });
+  });
+
   it('every tonne in the stock left the ground (finite world), tile by tile, until it is empty; a preview changes nothing', () => {
     const w = setup((i, n) => ({ [i]: { titanium: 60, iron: 40 }, [(i + 1) % n]: { titanium: 50 } }));
     assay(w.st, w.body.id, (w.sec.index + 1) % w.n);

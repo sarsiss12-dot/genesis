@@ -1040,6 +1040,15 @@ Prompt: [prompts/F6.3-CONTINUE.md](prompts/F6.3-CONTINUE.md) (bağlayıcı; önc
 - Durum: KISMEN
 - verify 430/430, UI e2e (bkz. rapor), M1/M6/M7, gerçek v11 kayıt fikstürü (F6.2 kodundan), A/B 6 senaryo × 3, 12 oyun görüntüsü, rapor. Gerçek Android cihaz KOŞULMADI (K1 kapısı kullanıcıda).
 
+## KOMPLEKS-2 — Keşif, genişleme ve gerçek madencilik (P0)
+Prompt: [prompts/KOMPLEKS-2.md](prompts/KOMPLEKS-2.md). Taban `e99b912`; test edilen kod `61980e4`; rapor [reports/KOMPLEKS-2](reports/KOMPLEKS-2.md). Main merge/deploy yok; KOMPLEKS-3 ve F7 başlatılmadı.
+- **K2-0 denetim ve tempo:** TAMAMLANDI · `e342c0e`. DEC-0062, kayıt v14.
+- **K2-1 bilgi, keşif, ilk element:** TAMAMLANDI · `6c4cf4d`, `b075f3c`, `266f85b`, `f4fc480`. DEC-0063.
+- **K2-2 karakolla genişleme:** TAMAMLANDI · `f8d88c7`. DEC-0064.
+- **K2-3 maden hedefi ve ortak kota:** TAMAMLANDI · `fc15a1c`. DEC-0065.
+- **K2-4 sade sağ panel:** TAMAMLANDI · `a18570d`, `61980e4`. DEC-0066.
+- **K2-5 kabul:** KISMEN · `61980e4`. verify @VERIFY@, UI e2e 500/0, 6 doğal akış, M1/M7, 120 başlangıç, A/B, kareler. Gerçek Android KOŞULMADI. Kalanlar KI-0055, KI-0064, KI-0065, KI-0068.
+
 ## KOMPLEKS-1.1 / TERRAIN-1 — Yerleşilebilir doğal arazi (P0)
 Prompt: [prompts/KOMPLEKS-1.1-TERRAIN-1.md](prompts/KOMPLEKS-1.1-TERRAIN-1.md). Taban `1c391c3`; test edilen kod `8cb8073`; rapor [reports/KOMPLEKS-1.1-TERRAIN-1](reports/KOMPLEKS-1.1-TERRAIN-1.md). Main merge/deploy yok; KOMPLEKS-2 başlatılmadı.
 - **T0 taban ve kök neden:** TAMAMLANDI · `8962cc9`.

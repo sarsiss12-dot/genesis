@@ -2,6 +2,24 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — KOMPLEKS-2 (geliştirme dalında; dağıtılmadı)
+
+### Eklendi
+- **Otomatik keşif:** tek dokunuşla uygun boş ekip bilinmeyen karolara gider, haritalar ve numune alır.
+- **Element keşfi (DEC-0063):** analizsiz yataklar taralı "?"; analizden sonra renkli damar ve kare sembol. İlk bulunan element için görsel bildirim ve günlük.
+- **Derin tarama:** yeraltı ayrı bilgi; teknoloji, sonda ve yeraltı madeni ister.
+- **Karakol (DEC-0064):** komşu boş karo ücretli ve süreli iş emriyle alınır.
+- **Maden hedefi (DEC-0065):** kompleks başına otomatik ya da seçilen element; yandaki karoya erişim; ortak saatlik kota.
+
+### Değişti
+- **Birim hızları (DEC-0062):** km/oyun saati; yaya ekip Dünya boyunda gezegeni 6–10 günde turlar. Varış süresi gösterilir.
+- **Sağ panel (DEC-0066):** görsel ve 2–4 sayı önde; ayrıntılar açılır bölümlerde.
+- Kayıt ve şema 14; eski kayıtlarda konum, görev ve emirler korunur.
+
+### Düzeltildi
+- Bildirimler açık karo kartını ve Onayla düğmesini örtmüyor.
+- Dağ karosunda "sektör dolu" yerine gerçek arazi nedeni yazıyor.
+
 ## [Yayınlanmamış] — KOMPLEKS-1.1 / TERRAIN-1 (geliştirme dalında; dağıtılmadı)
 
 ### Eklendi

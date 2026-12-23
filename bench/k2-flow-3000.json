@@ -102,7 +102,7 @@
   "events": {},
   "invalid": [],
   "hash": "eb78adcaf82a7bb98b1126d255a32f9d1f1b842ef1ceff43b2927684dabfe2d1",
-  "ticksPerSecond": 16678
+  "ticksPerSecond": 19183
  },
  {
   "kind": "aquatic",
@@ -207,6 +207,6 @@
   "events": {},
   "invalid": [],
   "hash": "9b4f0cb1f8d0dcdd6e049d6145432c7f58da9ad81750251878b1d222a3d1e3f9",
-  "ticksPerSecond": 46829
+  "ticksPerSecond": 50146
  }
 ]

@@ -1,7 +1,18 @@
 # GENESIS — STATUS
 
-Tarih: 2026-12-22
-Son paket: **KOMPLEKS-1.1 / TERRAIN-1 — teslim edildi (4 TAMAMLANDI / 1 KISMEN)** ([KOMPLEKS-1.1-TERRAIN-1](prompts/KOMPLEKS-1.1-TERRAIN-1.md); rapor [reports/KOMPLEKS-1.1-TERRAIN-1](reports/KOMPLEKS-1.1-TERRAIN-1.md)). Test edilen kod `8cb8073`; verify 566/566, UI e2e 432/0. Yeni dünyalarda geniş ovalar, tepeler, kanyonlar ve inşaatı engelleyen dağlar; dik binalar ve küçük doğal dolgu; sucul canlı ve birimler su içinde; kayıt v13. Eski kayıtlar eski araziyi korur. Gerçek Android KOŞULMADI; main merge/deploy yok; KOMPLEKS-2 başlatılmadı.
+Tarih: 2026-12-23
+Son paket: **KOMPLEKS-2 — teslim edildi (5 TAMAMLANDI / 1 KISMEN)** ([KOMPLEKS-2](prompts/KOMPLEKS-2.md); rapor [reports/KOMPLEKS-2](reports/KOMPLEKS-2.md)). Test edilen kod `61980e4`; verify @VERIFY@, UI e2e 500/0. Birim hızı km/oyun saati; otomatik keşif; ayrı yüzey ve yeraltı bilgisi; taralı "?" damarlar, element rengi ve sembolü, ilk keşif bildirimi; karakolla komşu karo alma; hedefli madencilik ve ortak saatlik kota; sade sağ panel. Kayıt v14. Gerçek Android KOŞULMADI; main merge/deploy yok; KOMPLEKS-3 ve F7 başlatılmadı.
+
+| KOMPLEKS-2 | Durum | Commit |
+|---|---|---|
+| K2-0 denetim, tempo | TAMAMLANDI | `e342c0e` |
+| K2-1 bilgi, keşif | TAMAMLANDI | `6c4cf4d`, `b075f3c`, `266f85b`, `f4fc480` |
+| K2-2 karakol | TAMAMLANDI | `f8d88c7` |
+| K2-3 madencilik | TAMAMLANDI | `fc15a1c` |
+| K2-4 sağ panel | TAMAMLANDI | `a18570d`, `61980e4` |
+| K2-5 kabul, rapor | KISMEN (gerçek Android yok) | `61980e4`, rapor commit'i |
+
+Önceki paket: **KOMPLEKS-1.1 / TERRAIN-1 — teslim edildi (4 TAMAMLANDI / 1 KISMEN)** ([KOMPLEKS-1.1-TERRAIN-1](prompts/KOMPLEKS-1.1-TERRAIN-1.md); rapor [reports/KOMPLEKS-1.1-TERRAIN-1](reports/KOMPLEKS-1.1-TERRAIN-1.md)). Test edilen kod `8cb8073`; verify 566/566, UI e2e 432/0. Yeni dünyalarda geniş ovalar, tepeler, kanyonlar ve inşaatı engelleyen dağlar; dik binalar ve küçük doğal dolgu; sucul canlı ve birimler su içinde; kayıt v13. Eski kayıtlar eski araziyi korur. Gerçek Android KOŞULMADI; main merge/deploy yok; KOMPLEKS-2 başlatılmadı.
 
 | TERRAIN-1 | Durum | Commit |
 |---|---|---|

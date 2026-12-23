@@ -280,6 +280,7 @@ Kalan keşif hedefleri tek depolu gidiş-dönüş menzilinin ötesinde olduğund
 - F6.1 bench: silisyum-metan YZ keşif kilometresi düştü (500k 32.400 → 5.002 km). Bir kısmı F6.0'daki sınır salınımının sahte kilometresi; keşfedilen sektör sayısı ölçülmediği için kalanın erken dönüşten mi geldiği doğrulanmadı.
 - **F6.3-02:** hedef rezervasyonu, menzil dışı hedef için ileri depo önerisi ("İleri depo kur"), YZ'nin daha uzun menzilli revizyon ve ileri depo (direk zinciriyle) kurması, menzil içinde stoktan gerçek yakıtla kurtarma. M1 (30 gün): araçlı olup 0 km olan koloni 7/12 → 0/12; toplam km 16.323 → 203.219; ölçülen sektör 16 → 67. Kalan: bazı araçlar 30. günde "daha büyük depolu tasarım gerekir" / "ileri depo kurun" nedeniyle boşta; M7 bor biyo 50k'da 2 deniz aracı 0 km ("besleme bitti"). Önem Orta → Düşük.
 - **F6.3-CLOSE-02 (`fb49678`):** liman dışında yakıtsız duran araç (yeni araç tesisten boş çıkar) kurtarma çağırıyor; organik araç yaşam rezervi çeyreğin altına inince limana besleniyor; liman açılan tonu koloni başına gevşek tampona alıyor (`Colony.looseFuel`, toplam korunur); YZ ortamında işi bitmiş sınıfı işi olan sınıfa çeviriyor, hedefe yakın ileri limana taşınıyor. M1 final (30 gün, aynı tohumlar): 12/12 rafine, kriz 0, **19/19 araç hareket etti** (F6.3: 2 araç 0 km), toplam km 203.219 → 219.187, mahsur 2 → 10 sa (karbon 50k 8 sa). M7 bor 50k: 2 deniz aracı 0+0 → 7.504+6.254 km, 3 ikmal, 1 ölçüm. Kalan: Si 50k ikinci denizaltı 0 km; 30. günde M7 araçlarının nedeni "s61 için ara sektör yok; daha büyük depolu tasarım gerekir (en az 1127 kapasite)" ve YZ bu öneriyi henüz uygulamıyor. Araç haritalama payı 0 (harita gözcülerden açık). **F6.3-CLOSE-06 (`69c45ae`):** limanda dolu tankla menzil dışına verilen doğrudan hareket emri saatte bir hareket/ikmal arasında sessizce gidip geliyordu; artık nedeniyle duruyor.
+- **KOMPLEKS-2:** yeni tempoda M1 yolu 330.648 → 287.042 km, ikmal 79 → 60. Boş kalan araçların çoğunun nedeni aynı: hedefe giden yolda sahip olunan ara karo yok, daha büyük depo gerekir. M7'nin 3k kolonilerinde ve M1'in hibrit 3k kolonisinde araç yok.
 
 ## KI-0056 · AÇIK · Düşük — %70 HUD ölçeğinde en küçük dokunma hedefi 28 px (F6.1-01)
 %70'te en küçük düğme 28×28 ekran pikseli; 36 px tavsiyesinin altında. Kilit düğmesi geçişini koruyor, kaydırma ⌂ ile sıfırlanıyor. Kullanıcı %80+ seçebilir; gerçek cihazda dokunma doğruluğu ölçülmedi.
@@ -321,9 +322,18 @@ CLOSE-01 hedefi vehicles200 için F6.3'e göre ≥%10 düşüştü. İki ayrı f
 40 günlük doğal koşularda (3k/50k/500k × kara/sucul, `bench/k1-flow-*.json`) otomasyon hiçbir kompleksi 2 veya 3 yuvaya büyütmedi: önce boş modülü dolduruyor ve başlangıç komplekslerinde yer bol. Büyütme yolu birim testinde (planAuto) ve oyuncu panelinde (gerçek dokunuş) doğrulandı; doğal otomasyonda görülmedi.
 
 - **TERRAIN-1:** yeni arazide de değişmedi (`bench/t1-flow-*.json`): 40 günde bütün kompleksler tek yuvalık.
+- **KOMPLEKS-2:** değiştirilmedi, kapsam dışıydı.
 
 ## KI-0066 · AÇIK · Düşük — Fetih/karo devri hâlâ yok; komplekslerin el değiştirmesi denenmedi (KOMPLEKS-1)
 Simülasyonda karo sahipliği yalnız dünya üretiminde atanıyor. Modülün sanat profili inşa eden türe bağlı saklanıyor, fakat gerçek bir devir olmadığı için yabancı kompleksin yönetimi yalnız yetki reddi testiyle kanıtlı. Kapsamı: KOMPLEKS-2 karakolları ve sonrası.
+- **KOMPLEKS-2:** sahipsiz komşu karo karakolla alınabiliyor (DEC-0064). Dolu karonun devri ve fetih hâlâ yok; açık kalıyor.
 
 ## KI-0067 · AÇIK · Düşük — Arazi platformu görsel; bazı kolonilerde Mega yeri yok (TERRAIN-1)
-Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi değişimi yok. 60 oyuncu başlangıcının 8'inde koloninin kendi toprağında bitişik üç boş ve düz yuva bulunmuyor (tabanla aynı sayı; `bench/t1-start.json`). Çok küçük uydularda YZ başlangıçlarının 6/60'ı `legacy` kompleksle başlıyor (taban aynı). Komşu karo edinimi KOMPLEKS-2'de. Eski kayıtlar eski, testere dişli araziyi korur.
+Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi değişimi yok. 60 oyuncu başlangıcının 8'inde koloninin kendi toprağında bitişik üç boş ve düz yuva bulunmuyor (tabanla aynı sayı; `bench/t1-start.json`). Çok küçük uydularda YZ başlangıçlarının 6/60'ı `legacy` kompleksle başlıyor (taban aynı). Komşu karo edinimi KOMPLEKS-2'de geldi (karakol); başlangıçtaki yer eksikliği aynı. Eski kayıtlar eski, testere dişli araziyi korur.
+
+## KI-0068 · AÇIK · Düşük — Keşif ve genişleme kalanları (KOMPLEKS-2)
+- M1'de bekleyen araç-saati 25 → 108; yolda mahsur 0 (`bench/k2-scenarios-M1.json`, `strandedH`). İncelenen silisyum-metan 500k kolonisinde (54 saat) neden limanda batarya (kWh) şarjı; kalan saatler tek tek incelenmedi.
+- 80 başlangıcın 4'ünde gözcünün ulaşabileceği keşif hedefi yok (iki yanı su); nedeni kartta yazıyor.
+- YZ yeraltını taramıyor ve yeraltı madeni kurmuyor.
+- Derin tarama ve analiz tek adım. Maden erişimi karo çözünürlüğünde: kendi karosu ve yanındaki iki karo (%70 verim).
+- Aynı saatte biten iki karakolda düşük devlet sırası öncelikli.
