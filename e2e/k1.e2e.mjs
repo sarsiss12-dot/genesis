@@ -73,14 +73,15 @@ const card = (page) =>
       const hit = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
       return q.bottom <= innerHeight + 0.5 && q.right <= innerWidth + 0.5 && !!hit && (hit === e || e.contains(hit));
     };
-    const txt = (role) => c.querySelector(`[data-role="${role}"]`)?.textContent ?? '';
+    const txt = (role) => (c.querySelector(`[data-role="${role}"]`)?.innerText ?? '').replace(/\s+/g, ' ');
     return { box: [r.left, r.top, r.right, r.bottom].map(Math.round), inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5, hScroll: c.scrollWidth - c.clientWidth, slots, confirm: vis('button[data-role="tp-confirm"]'), cancel: vis('[data-role="tp-cancel"]'), cost: txt('tp-cost'), plan: txt('tp-plan'), why: txt('tp-why'), title: txt('tp-title'), head: txt('tp-head') };
   });
 const rstats = (page) => page.evaluate(() => ({ ...window.__genesis.game.lastRenderStats }));
 
 export async function runK1(browser, baseUrl, outDir, check) {
   await mkdir(SHOTS, { recursive: true });
-  for (const c of CASES) {
+  // E2E_CASE=land-863 runs part of the cases (quick checks while working).
+  for (const c of CASES.filter((q) => q.id.includes(process.env.E2E_CASE ?? ''))) {
     const ctx = await browser.newContext({ viewport: c.viewport, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
     const page = await ctx.newPage();
     page.setDefaultTimeout(10000);
@@ -169,8 +170,8 @@ async function one(page, baseUrl, c, n, check) {
   const widths = await page.evaluate(() => [...document.querySelectorAll('#card [data-role="tp-width"]')].map((b) => ({ w: b.dataset.width, off: b.disabled })));
   const lock = await page.evaluate(() => document.querySelector('#card [data-role="tp-width-why"]')?.textContent ?? '');
   check(
-    `k1 (${n}): one slot takes five modules and not a sixth; wider sizes are locked with the research they need; cost, work, crew time and depot are listed`,
-    counts.at(-1) === '5' && !(await plus.isEnabled()) && widths[0].off === false && widths[1].off && widths[2].off && /araştırma gerekli/.test(lock) && /\d/.test(c5.cost) && /iş .*kişi-sa/.test(c5.plan) && /modül 5\/5/.test(c5.plan),
+    `k1 (${n}): one slot takes five modules and not a sixth; wider sizes are locked with the research they need; cost, time, workers and places are listed`,
+    counts.at(-1) === '5' && !(await plus.isEnabled()) && widths[0].off === false && widths[1].off && widths[2].off && /araştırma gerekli/.test(lock) && /\d/.test(c5.cost) && /\d sa.*süre/.test(c5.plan) && /5\/5 modül/.test(c5.plan),
     JSON.stringify({ counts, widths, lock, cost: c5.cost, plan: c5.plan, why: c5.why }),
   );
   await shot('01-ghost');
@@ -231,7 +232,7 @@ async function one(page, baseUrl, c, n, check) {
   await tapGround(pick.bodyId, pick.i, (built.slot + 0.5) / 3, 10);
   const sb = await page.evaluate(() => window.__genesis.game.selection);
   const cb = await card(page);
-  check(`k1 (${n}): a tap on the drawn complex opens exactly that complex in the card (modules, staff, actions)`, sb?.kind === 'building' && sb.complex === built.id && /modül 1\/5/.test(cb.head), JSON.stringify({ sb, head: cb.head }));
+  check(`k1 (${n}): a tap on the drawn complex opens exactly that complex in the card (modules, staff, actions)`, sb?.kind === 'building' && sb.complex === built.id && /Lojistik/.test(cb.head) && cb.slots.some((q) => q.full && /1\/5/.test(q.text)), JSON.stringify({ sb, head: cb.head }));
   // Declared: technologies for the wider sizes and material for the rest of the run.
   await page.evaluate(() => {
     const g = window.__genesis.game;
@@ -281,6 +282,8 @@ async function one(page, baseUrl, c, n, check) {
   await shot('04-complex');
 
   // ------------------------------------------------------------ module and complex demolition: two steps
+  await T('fold-modules').tap();
+  await wait(page, 150);
   await T('tp-remove').first().tap();
   await wait(page, 150);
   await T('tp-remove-confirm').first().tap();

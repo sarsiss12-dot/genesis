@@ -1365,6 +1365,60 @@ export function effectText(state: GameState, st: PoliticalState, body: Body, sec
 }
 
 /**
+ * K2-4: the same effect as numbers, for `n` buildings: what it gives (`out`), what it uses (`use`, power and
+ * liquid) or a capacity (`cap`). One source for the build list, the module picker and the complex card.
+ */
+export interface EffectFact {
+  kind: 'food' | 'liquid' | 'people' | 'solid' | 'fluid' | 'mine' | 'batch' | 'power' | 'charge' | 'bio' | 'tech' | 'space' | 'reach' | 'service';
+  role: 'out' | 'use' | 'cap';
+  value: number;
+  unit: string;
+}
+export function effectFacts(state: GameState, st: PoliticalState, body: Body, sec: Sector, b: BuildingType, n = 1): EffectFact[] {
+  const d = designOf(state, st.id);
+  const f = (kind: EffectFact['kind'], role: EffectFact['role'], value: number, unit: string): EffectFact => ({ kind, role, value: value * n, unit });
+  const draw = (use: PowerUse): EffectFact => f('power', 'use', POWER_KW[use], 'kW');
+  switch (b) {
+    case 'farm':
+      return [f('food', 'out', Math.floor((FARM_YIELD * farmGain(d, body, sec)) / 1000), 'besin/sa')];
+    case 'ranch':
+      return canRanch(d) ? [f('food', 'out', Math.floor((FARM_YIELD * ranchGain(d, sec)) / 1000), 'besin/sa'), f('liquid', 'use', RANCH_LIQUID, 'sıvı/sa')] : [];
+    case 'pump':
+      return [f('liquid', 'out', pumpYield(d, body, sec), 'sıvı/sa')];
+    case 'housing':
+      return [f('people', 'cap', PEOPLE_PER_HOUSING, 'kişi konut')];
+    case 'storage':
+      return [f('solid', 'cap', SOLID_PER_STORAGE, 't depo')];
+    case 'tank':
+      return [f('fluid', 'cap', Math.floor((TANK_T * PROFILE_PERMILLE[tankProfile(d.solvent as Fluid, body.climate?.tempK ?? 0)]) / 1000), 't sıvı deposu')];
+    case 'mine':
+      return [f('mine', 'out', MINE_RATE, 't/sa maden'), draw('mine')];
+    case 'refinery':
+      return [f('batch', 'out', FACILITY_RATE.refinery, 'parti/sa metal'), draw('refinery')];
+    case 'workshop':
+      return [f('batch', 'out', FACILITY_RATE.workshop, 'parti/sa bileşen'), draw('workshop')];
+    case 'solar':
+      return [f('power', 'out', Math.floor((SOLAR_KW * Math.min(1500, body.climate?.fluxPermille ?? 0)) / 1000), 'kW gündüz')];
+    case 'geothermal':
+      return [f('power', 'out', Math.floor((GEO_KW * geoPotential(state, body, sec)) / 1000), 'kW sürekli')];
+    case 'battery':
+      return [f('charge', 'cap', BATTERY_KWH, 'kWh depo'), { kind: 'power', role: 'out', value: 0, unit: 'kW üretim' }];
+    case 'pylon':
+      return [{ kind: 'reach', role: 'cap', value: SERVE_REACH, unit: 'sektöre dağıtır' }];
+    case 'admin':
+      return [{ kind: 'service', role: 'cap', value: n, unit: 'yönetim hizmeti' }];
+    case 'launchpad':
+      return [draw('launchpad')];
+    case 'biolab':
+    case 'techlab':
+    case 'observatory': {
+      const k = b === 'biolab' ? 'bio' : b === 'techlab' ? 'tech' : 'space';
+      return [f(k, 'out', Math.floor((LAB_RATE * techRate(st, `sci_${k}`)) / 1000), `${{ bio: 'biyolojik', tech: 'teknik', space: 'uzaysal' }[k]} bilim/sa`), draw('lab')];
+    }
+  }
+}
+
+/**
  * Preview of a build order (F4.0-06): cost, work, time, crew, power and the
  * reason it cannot be placed. The authoritative command uses the same check.
  */

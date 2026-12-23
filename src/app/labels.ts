@@ -28,6 +28,28 @@ export const BUILDING_FUNCTION: Record<BuildingType, string> = {
   observatory: 'Uzaysal bilim ve gök taraması',
 };
 
+/** K2-4: what a building is for, in one short plain sentence (card and module picker). */
+export const BUILDING_WHAT: Record<BuildingType, string> = {
+  farm: 'Halkı besler',
+  housing: 'Halka barınak ve büyüme yeri',
+  workshop: 'Metali bileşene ve araca çevirir',
+  mine: 'Yataktan element çıkarır',
+  launchpad: 'Gösterim rampası; fırlatma daha sonra',
+  storage: 'Katı stoku saklar; inşa ekipleri buradan çıkar',
+  admin: 'Yönetim hizmeti: refahı artırır',
+  pump: 'Yaşam sıvısını çeker',
+  refinery: 'Cevheri çelik, tel ve alaşıma çevirir',
+  solar: 'Gündüz elektrik üretir',
+  geothermal: 'Gece gündüz elektrik üretir',
+  battery: 'Elektriği saklar, kendisi üretmez',
+  pylon: 'Elektriği komşu karolara dağıtır',
+  ranch: 'Kapalı yetiştirme: besin üretir',
+  tank: 'Sıvı ve gaz saklar',
+  biolab: 'Biyolojik bilim üretir',
+  techlab: 'Teknik bilim üretir',
+  observatory: 'Uzaysal bilim üretir, gökyüzünü tarar',
+};
+
 /** A unit's state in words: moving/idle/stalled plus exploring or surveying. */
 export function unitStateText(u: Pick<Unit, 'status' | 'explore' | 'surveyEnd'>): string {
   if (u.surveyEnd >= 0) return 'numune analizi sürüyor';

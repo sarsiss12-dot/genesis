@@ -25,6 +25,11 @@ export const ICONS = {
   focus: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v4M12 18v4M2 12h4M18 12h4',
   close: 'M6 6l12 12M18 6 6 18',
   lock: 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4',
+  clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
+  drop: 'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z',
+  mine: 'M4 20 14 10M8 5c5-2 9 0 11 6M8 5l3 3M19 11l-3-1',
+  charge: 'M4 8h14v8H4zM18 11h2v2h-2M8 10v4M12 10v4',
+  grid: 'M12 3v18M7 21 12 8l5 13M6 8h12',
 } as const;
 export type IconName = keyof typeof ICONS;
 

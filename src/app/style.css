@@ -1382,6 +1382,15 @@ button.danger {
   border-color: var(--h-danger);
   z-index: 40;
 }
+/* K2-4: with a card open a message keeps to the free area beside it (it covered the card's own buttons). */
+body:has(.card:not(.hidden)) .toast {
+  left: calc(var(--h-strip) + 8px + calc(env(safe-area-inset-left, 0px) / var(--hud-z)));
+  right: calc(min(280px, calc(44vw / var(--hud-z))) + 44px + calc(env(safe-area-inset-right, 0px) / var(--hud-z)));
+  transform: none;
+  width: fit-content;
+  max-width: none;
+  margin: 0 auto;
+}
 [hidden] {
   display: none !important;
 }
@@ -1679,6 +1688,7 @@ select option {
 .ep-catalog button.ep-card { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 112px; max-width: 168px; text-align: left; vertical-align: top; }
 .ep-card-img { width: 32px; height: 32px; image-rendering: auto; }
 .ep-card-sub { display: block; font-size: 10.5px; color: #c8b48e; }
+.ep-card-gain { display: block; font-size: 10.5px; color: var(--h-amber); }
 .ep-card-why { display: block; font-size: 10px; color: #e09070; }
 .ep-complexes { display: flex; flex-wrap: wrap; gap: 6px; }
 .ep-complex { display: flex; flex-direction: column; gap: 2px; padding: 6px; border: 1px solid rgba(201, 162, 92, 0.4); border-radius: 6px; max-width: 260px; }
@@ -1750,6 +1760,49 @@ canvas.card-preview {
 /* F6.3-07: optional light colour grade on the world canvas only (the HUD is outside the canvas). */
 canvas.grade { filter: contrast(1.07) saturate(1.12) brightness(0.98); }
 
+/* K2-4: numeric effects (icon, number, unit), folded sections, module picker rows, the mining target. */
+.fx { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 3px; }
+.fx-tile { display: grid; grid-template-columns: 16px 1fr; align-items: center; column-gap: 4px; padding: 2px 5px; border: 1px solid var(--h-line); border-radius: 4px; background: rgba(0, 0, 0, 0.18); min-width: 0; }
+.fx-tile .ic { color: var(--h-amber); grid-row: 1 / span 2; }
+.fx-tile b { font-size: 1.08em; line-height: 1.15; overflow-wrap: anywhere; }
+.fx-tile small { font-size: 0.86em; line-height: 1.15; opacity: 0.85; }
+.fx-tile.fx-warn { border-color: var(--h-danger); }
+.fx-tile.fx-warn b { color: var(--h-danger); }
+.tp-hero { display: flex; gap: 4px; align-items: stretch; }
+.tp-hero canvas.card-preview { flex: 0 0 44%; width: 44%; height: 86px; min-width: 0; margin: 0; object-fit: cover; box-sizing: border-box; }
+.tp-hero .fx { flex: 1 1 0; min-width: 0; grid-template-columns: 1fr; align-content: center; }
+.tp-hero.wide { flex-direction: column; }
+.tp-hero.wide canvas.card-preview { flex: 0 0 auto; width: 100%; height: 64px; object-fit: contain; background: #1a1612; }
+.tp-hero.wide .fx { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
+.tp-slots.slim .tp-slot { min-height: 32px; padding: 1px 5px; }
+.tp-slots.slim .tp-slot small { display: none; }
+.card button:disabled { opacity: 0.5; }
+.card .lp-row { gap: 4px; }
+.card .tp-fold { width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--h-line); border-radius: 0; padding: 2px 0; color: var(--h-dim); }
+.tp-fold-body, .tp-tile { display: flex; flex-direction: column; gap: 3px; }
+.tp-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.tp-chip { flex: 0 0 auto; padding: 0 6px; border: 1px solid currentColor; border-radius: 9px; font-size: 0.88em; color: #9fce8d; }
+.tp-chip.wait { color: var(--h-danger); }
+.tp-chip.off { color: var(--h-dim); }
+.tp-sub { color: var(--h-dim); font-size: 0.9em; }
+.tp-img { width: 46px; height: 40px; flex: 0 0 auto; object-fit: cover; border-radius: 3px; }
+.tp-pick { border: 1px solid var(--h-line); border-radius: 4px; padding: 2px 4px 2px 2px; }
+.tp-pick.on { border-color: var(--h-amber); }
+.tp-pick-text { display: flex; flex-direction: column; line-height: 1.2; }
+.tp-pick-text small { font-size: 0.86em; }
+.tp-gain { color: var(--h-amber); }
+.mine-card { display: flex; flex-direction: column; gap: 3px; padding: 4px 5px; border: 1px solid var(--h-line); border-radius: 4px; background: rgba(0, 0, 0, 0.18); }
+.mine-top { display: flex; align-items: center; gap: 6px; }
+.mine-name { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.mine-out { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; }
+.mine-out b { color: var(--h-amber); font-size: 1.1em; }
+.mine-card small { font-size: 0.86em; opacity: 0.85; }
+.mine-list { display: flex; flex-wrap: wrap; gap: 3px; }
+.mine-list button { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 4px; min-width: 46px; }
+.mine-list button.active { border-color: var(--h-amber); box-shadow: inset 0 0 0 1px var(--h-amber); }
+.mine-list button:disabled { opacity: 0.5; }
+.mine-a { --el: #b9ab8c; }
+
 /* KOMPLEKS-1: the tile's macro slots in the right card. */
 .card.tile { width: min(280px, calc(44vw / var(--hud-z))); }
 .card.tile button { min-height: 32px; }
@@ -1764,7 +1817,7 @@ canvas.grade { filter: contrast(1.07) saturate(1.12) brightness(0.98); }
 .tp-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(0, 0, 0, 0.5); }
 .tp-bar i { display: block; height: 100%; background: var(--h-amber); }
 .tp-detail, .tp-placer { display: flex; flex-direction: column; gap: 3px; border-top: 1px solid var(--h-line); padding-top: 3px; }
-.tp-head { color: var(--h-amber); }
+.tp-head strong { color: var(--h-amber); }
 .tp-chips { display: flex; flex-wrap: wrap; gap: 3px; }
 .tp-chips button { flex: 1 1 auto; padding: 2px 6px; }
 .tp-chips button.active { border-color: var(--h-amber); color: var(--h-amber); }

@@ -4,9 +4,10 @@
  * cancelling and taking down. Every verdict, cost and duration comes from the shared plans
  * (sim/complexes), the same ones the commands are checked with.
  */
-import { complexAtSlot, capacityOf, complexLabel, FAMILY, footOf, freeFoot, landformText, macroSlots, MACRO_SLOTS, MODULE_UNITS, MODULES_PER_SLOT, nearestFoot, pendingModules, project, TOGGLE_TYPES, unitsOf, WIDTH_LABEL, widthLock } from '../sim/macro';
+import { complexAtSlot, capacityOf, complexLabel, FAMILY, familyOf, footOf, freeFoot, landformText, macroSlots, MACRO_SLOTS, MODULE_UNITS, MODULES_PER_SLOT, nearestFoot, pendingModules, project, TOGGLE_TYPES, unitsOf, WIDTH_LABEL, widthLock } from '../sim/macro';
 import { COMPLEX_TEMPLATE_IDS, COMPLEX_TEMPLATES, demolishComplexPreview, functionBlock, planFound, planGrow, planModules, planRaise, templateMedium, type ComplexPlan, type ModulePick } from '../sim/complexes';
-import { effectText, lastStep, planHour, POWER_KW, isPowerConsumer } from '../sim/economy';
+import { effectFacts, effectText, lastStep, planHour, POWER_KW, powerAt, isPowerConsumer, type EffectFact } from '../sim/economy';
+import { LAB_TYPES, labOutput } from '../sim/research';
 import { BUILDING_JOBS, colonyFlows, colonyOf, JOB_LABEL } from '../sim/life';
 import { designOf } from '../sim/speciesRules';
 import { isOcean } from '../sim/coords';
@@ -15,6 +16,9 @@ import type { Envelope } from '../sim/commands';
 import { BUILDING_STYLE, cardPreview, type Ghost } from './render';
 import { figures } from './activity';
 import { matText, ORDER_LABEL } from './economyPanel';
+import { addFacts, factLine, factTile, num, tiles, type Tile } from './effects';
+import { BUILDING_WHAT } from './labels';
+import { mineCard } from './mineCard';
 
 export interface TileHost {
   state: GameState;
@@ -65,6 +69,8 @@ export class TilePanel {
   private armed: string | null = null;
   /** Module size being edited per function. */
   private tiers: Partial<Record<BuildingType, ModuleTier>> = {};
+  /** Sections the player opened; they stay as they are through every refresh. */
+  private folds = new Set<string>();
   private ghostMemo: { key: string; g: Ghost | null } | null = null;
   version = 0;
 
@@ -79,7 +85,7 @@ export class TilePanel {
     const st = s.states.find((x) => x.id === this.host.player);
     const col = st && colonyOf(st, bodyId);
     const sec = s.bodies.find((b) => b.id === bodyId)?.sectors[sector];
-    return `${this.version}:${(sec?.macro ?? []).map((c) => `${c.id}w${c.width}${c.want ?? ''}m${c.modules.map((m) => m.units + (m.off ? '-' : '')).join('.')}`).join()}:${(col?.orders ?? []).filter((o) => o.sector === sector).map((o) => `${o.id}.${Math.floor((o.done * 20) / Math.max(1, o.work))}${o.paused ? 'p' : ''}`).join()}`;
+    return `${this.version}:${sec?.deepTarget ? `${sec.deepTarget.res}${sec.deepTarget.fallback ? '+' : ''}` : ''}:${(sec?.macro ?? []).map((c) => `${c.id}w${c.width}t${c.target ? `${c.target.res}${c.target.fallback ? '+' : ''}` : ''}${c.want ?? ''}m${c.modules.map((m) => m.units + (m.off ? '-' : '')).join('.')}`).join()}:${(col?.orders ?? []).filter((o) => o.sector === sector).map((o) => `${o.id}.${Math.floor((o.done * 20) / Math.max(1, o.work))}${o.paused ? 'p' : ''}`).join()}`;
   }
   private bump(top = false): void {
     this.version++;
@@ -161,6 +167,33 @@ export class TilePanel {
     return b;
   }
 
+  /** A section that opens only by the player's own tap; its content is always there (and up to date). */
+  fold(box: HTMLElement, key: string, title: string): HTMLElement {
+    const open = this.folds.has(key);
+    const b = this.btn(box, `${open ? '▾' : '▸'} ${title}`, `${title}: ${open ? 'kapat' : 'aç'}`, `fold-${key}`, () => {
+      if (!this.folds.delete(key)) this.folds.add(key);
+      this.bump();
+    });
+    b.className = 'tp-fold';
+    b.setAttribute('aria-expanded', String(open));
+    const body = el(box, 'div', 'tp-fold-body', '', `fold-${key}-body`);
+    body.hidden = !open;
+    return body;
+  }
+  /** The mines under the tile: their own target (they belong to no complex). */
+  deepMine(box: HTMLElement, me: PoliticalState, col: Colony, body: Body, sec: Sector): void {
+    if (!(sec.undergroundBuildings.mine ?? 0)) return;
+    el(box, 'strong', 'tp-sub', 'Yeraltı madeni');
+    mineCard(box, this.host.state, me, col, body, sec, null, colonyFlows(this.host.state, me, col), (cmd) => this.send(cmd));
+  }
+  private thumb(box: HTMLElement, me: PoliticalState, body: Body, sec: Sector, t: BuildingType): void {
+    // The same art as on the map: a complex of this function with one module.
+    const cv = cardPreview(this.host.state, me.id, { family: familyOf(t), width: 1, modules: [{ type: t }] }, { sealed: isOcean(body, sec) });
+    cv.className = 'tp-img';
+    cv.dataset.role = 'tp-img';
+    box.appendChild(cv);
+  }
+
   render(box: HTMLElement, me: PoliticalState, body: Body, sec: Sector): void {
     const col = colonyOf(me, body.id);
     if (!col) return;
@@ -174,7 +207,7 @@ export class TilePanel {
 
   /** The three slots; a complex over two or three of them is one merged card. */
   private slots(box: HTMLElement, col: Colony, body: Body, sec: Sector): void {
-    const grid = el(box, 'div', 'tp-slots', '', 'tp-slots');
+    const grid = el(box, 'div', `tp-slots${this.place ? ' slim' : ''}`, '', 'tp-slots');
     const states = macroSlots(body, sec);
     for (let k = 0; k < MACRO_SLOTS; k++) {
       const c = complexAtSlot(sec, k);
@@ -274,7 +307,7 @@ export class TilePanel {
     const d = designOf(s, me.id);
     const pane = el(box, 'div', 'tp-placer', '', 'tp-placer');
     const c = p.complex === null ? undefined : sec.macro?.find((x) => x.id === p.complex);
-    el(pane, 'p', 'hint', p.op === 'found' ? `Yeni kompleks · yuva ${p.slot + 1}${p.width > 1 ? `–${p.slot + p.width}` : ''} (haritada bir karoya dokunarak taşıyın)` : p.op === 'grow' ? `Büyüt: ${c ? complexLabel(c) : ''} → ${WIDTH_LABEL[Math.min(3, (c?.width ?? 0) + 1)]}` : `Modül ekle: ${c ? complexLabel(c) : ''}`, 'tp-title');
+    el(pane, 'p', 'hint', p.op === 'found' ? `Yeni kompleks · yuva ${p.slot + 1}${p.width > 1 ? `–${p.slot + p.width}` : ''} ` : p.op === 'grow' ? `Büyüt: ${c ? complexLabel(c) : ''} → ${WIDTH_LABEL[Math.min(3, (c?.width ?? 0) + 1)]}` : `Modül ekle: ${c ? complexLabel(c) : ''}`, 'tp-title');
     if (p.op === 'found') {
       const fam = el(pane, 'div', 'tp-chips', '', 'tp-families');
       for (const f of COMPLEX_FAMILIES) {
@@ -288,6 +321,53 @@ export class TilePanel {
         b.classList.toggle('active', p.family === f);
         b.disabled = why.every((x) => x !== null);
       }
+    }
+    // Modules: size and count per function of the family.
+    const rows = el(pane, 'div', 'tp-mods', '', 'tp-mods');
+    const taken = c ? c.modules.length + pendingModules(col, c.id, true) : 0;
+    const cap = (p.op === 'found' ? p.width : (c?.width ?? 0) + (p.op === 'grow' ? 1 : 0)) * MODULES_PER_SLOT;
+    const chosen = Object.values(p.picks).reduce((a, v) => a + v, 0);
+    // What can be built first, locked functions after it.
+    const members = FAMILY[p.family].members.map((t) => ({ t, why: functionBlock(me, d, body, sec, t) })).sort((x, y) => Number(!!x.why) - Number(!!y.why));
+    for (const { t, why } of members) {
+      const tier = this.tier(t);
+      const k = `${t}|${tier}`;
+      const n = p.picks[k] ?? 0;
+      const other = p.picks[`${t}|${tier === 's' ? 'l' : 's'}`] ?? 0;
+      const r = el(rows, 'div', `tp-mod tp-pick${why ? ' locked' : ''}${n || other ? ' on' : ''}`);
+      r.dataset.building = t;
+      this.thumb(r, me, body, sec, t);
+      const u = unitsOf(t, tier);
+      const text = el(r, 'span', 'tp-pick-text');
+      el(text, 'strong', '', `${label(t)}${u > 1 ? ` ×${u}` : ''}${other ? ` (+${other} ${tier === 's' ? 'geniş' : 'normal'})` : ''}`);
+      if (why) {
+        el(text, 'small', 'warn', why);
+        continue;
+      }
+      // What it is for, and what one module really brings here.
+      el(text, 'small', '', BUILDING_WHAT[t]);
+      el(text, 'small', 'tp-gain', factLine(effectFacts(s, me, body, sec, t, u)), 'tp-gain');
+      if (MODULE_UNITS[t].l !== undefined) {
+        this.btn(r, tier === 'l' ? 'Geniş' : 'Normal', `${label(t)} modül boyu: normal ${unitsOf(t, 's')}, geniş ${unitsOf(t, 'l')} yapı (maliyet ve iş aynı oranda)`, 'tp-tier', () => {
+          const to: ModuleTier = tier === 'l' ? 's' : 'l';
+          this.tiers[t] = to;
+          // The chosen modules change size with the switch.
+          const v = (p.picks[k] ?? 0) + (p.picks[`${t}|${to}`] ?? 0);
+          delete p.picks[k];
+          if (v) p.picks[`${t}|${to}`] = v;
+          this.bump();
+        });
+      }
+      const set = (v: number) => {
+        if (v > 0) p.picks[k] = v;
+        else delete p.picks[k];
+        this.bump();
+      };
+      this.btn(r, '−', `${label(t)} azalt`, 'tp-minus', () => set(n - 1)).disabled = n <= 0;
+      el(r, 'b', '', String(n), 'tp-count');
+      this.btn(r, '+', `${label(t)} artır`, 'tp-plus', () => set(n + 1)).disabled = taken + chosen >= cap;
+    }
+    if (p.op === 'found') {
       const wr = el(pane, 'div', 'tp-chips', '', 'tp-widths');
       for (let w = 1; w <= MACRO_SLOTS; w++) {
         const lock = widthLock(me, w);
@@ -316,49 +396,11 @@ export class TilePanel {
         }
       }
     }
-    // Modules: size and count per function of the family.
-    const rows = el(pane, 'div', 'tp-mods', '', 'tp-mods');
-    const taken = c ? c.modules.length + pendingModules(col, c.id, true) : 0;
-    const cap = (p.op === 'found' ? p.width : (c?.width ?? 0) + (p.op === 'grow' ? 1 : 0)) * MODULES_PER_SLOT;
-    const chosen = Object.values(p.picks).reduce((a, v) => a + v, 0);
-    for (const t of FAMILY[p.family].members) {
-      const why = functionBlock(me, d, body, sec, t);
-      const tier = this.tier(t);
-      const k = `${t}|${tier}`;
-      const n = p.picks[k] ?? 0;
-      const other = p.picks[`${t}|${tier === 's' ? 'l' : 's'}`] ?? 0;
-      const r = el(rows, 'div', `tp-mod${why ? ' locked' : ''}`);
-      r.dataset.building = t;
-      const name = el(r, 'span', '', `${label(t)}${unitsOf(t, tier) > 1 ? ` ×${unitsOf(t, tier)}` : ''}${other ? ` (+${other} ${tier === 's' ? 'geniş' : 'normal'})` : ''}`);
-      name.title = why ?? effectText(s, me, body, sec, t);
-      if (why) {
-        el(r, 'small', 'warn', why);
-        continue;
-      }
-      if (MODULE_UNITS[t].l !== undefined) {
-        this.btn(r, tier === 'l' ? 'Geniş' : 'Normal', `${label(t)} modül boyu: normal ${unitsOf(t, 's')}, geniş ${unitsOf(t, 'l')} yapı (maliyet ve iş aynı oranda)`, 'tp-tier', () => {
-          const to: ModuleTier = tier === 'l' ? 's' : 'l';
-          this.tiers[t] = to;
-          // The chosen modules change size with the switch.
-          const v = (p.picks[k] ?? 0) + (p.picks[`${t}|${to}`] ?? 0);
-          delete p.picks[k];
-          if (v) p.picks[`${t}|${to}`] = v;
-          this.bump();
-        });
-      }
-      const set = (v: number) => {
-        if (v > 0) p.picks[k] = v;
-        else delete p.picks[k];
-        this.bump();
-      };
-      this.btn(r, '−', `${label(t)} azalt`, 'tp-minus', () => set(n - 1)).disabled = n <= 0;
-      el(r, 'b', '', String(n), 'tp-count');
-      this.btn(r, '+', `${label(t)} artır`, 'tp-plus', () => set(n + 1)).disabled = taken + chosen >= cap;
-    }
     const plan = this.plan()!;
     if (p.op !== 'module' && p.family) pane.appendChild(cardPreview(s, me.id, { family: p.family, width: Math.max(1, plan.foot?.[1] ?? p.width), modules: [...(c?.modules ?? []), ...plan.modules], seed: c?.seed ?? 1 }, { sealed: isOcean(body, sec), ghost: plan.ok }));
-    this.summary(pane, plan);
+    this.summary(pane, plan, addFacts(plan.modules.flatMap((m) => effectFacts(s, me, body, sec, m.type, m.units))));
     if (p.op === 'found' && !plan.ok && plan.foot === null && !(widthLock(me, p.width))) this.suggest(pane, body, sec.index, p.width, p.family);
+    if (p.op === 'found') el(pane, 'p', 'hint', 'Yeri değiştirmek için haritada bir karoya dokunun.', 'tp-move');
     // Confirm and cancel stay in reach under a long list.
     const act = el(pane, 'div', 'tp-confirm');
     const ok = this.btn(act, 'Onayla', plan.ok ? `${plan.label}: siparişi ver` : `Yapılamaz: ${plan.reason}`, 'tp-confirm', () => {
@@ -375,12 +417,23 @@ export class TilePanel {
     this.btn(act, 'Vazgeç', 'Yerleştirmeden vazgeç', 'tp-cancel', () => this.cancelPlacing());
   }
 
-  private summary(pane: HTMLElement, p: ComplexPlan): void {
-    el(pane, 'p', '', `${matText(p.cost)}`, 'tp-cost');
-    el(pane, 'p', 'hint', `iş ${nf(p.work)} kişi-sa · ${p.hours === null ? 'ekip yok' : `~${p.hours} sa`}${p.jobs ? ` · kadro +${p.jobs}` : ''}${p.powerKw ? ` · güç ${p.powerKw} kW` : ''} · modül ${p.places[0]}/${p.places[1]}${p.depot ? ` · depo s${p.depot.sector} (yol ~${p.depot.travelH} sa)` : ''}`, 'tp-plan');
-    if (p.gridPlan) el(pane, 'p', 'hint', `+ şebeke hattı ${p.gridPlan.pylons.length} direk · ${matText(p.gridPlan.cost)}`, 'tp-grid');
-    else if (p.grid && p.grid.kind !== 'connected') el(pane, 'p', 'warn', `Şebeke: ${p.grid.text}`, 'tp-grid');
+  /** What the order brings, costs and needs, in numbers; the rest under "Ayrıntılar". */
+  private summary(pane: HTMLElement, p: ComplexPlan, gain: EffectFact[]): void {
+    if (gain.length) {
+      el(pane, 'small', 'tp-sub', 'Eklenecek etki');
+      tiles(pane, gain.map(factTile), 'tp-total');
+    }
+    el(pane, 'p', '', `Maliyet: ${matText(p.cost)}`, 'tp-cost');
+    const need: Tile[] = [{ icon: 'clock', value: p.hours === null ? 'ekip yok' : `~${p.hours} sa`, label: 'süre', warn: p.hours === null }];
+    if (p.jobs) need.push({ icon: 'people', value: num(p.jobs), label: 'işçi ister' });
+    if (p.powerKw) need.push({ icon: 'energy', value: num(p.powerKw), label: 'kW ister' });
+    need.push({ icon: 'build', value: `${p.places[0]}/${p.places[1]}`, label: 'modül' });
+    tiles(pane, need, 'tp-plan');
     if (!p.ok && p.reason) el(pane, 'p', 'warn', p.reason, 'tp-why');
+    if (p.grid && !p.gridPlan && p.grid.kind !== 'connected') el(pane, 'p', 'warn', `Şebeke: ${p.grid.text}`, 'tp-grid');
+    const more = this.fold(pane, 'plan', 'Ayrıntılar');
+    el(more, 'p', 'hint', `iş ${nf(p.work)} kişi-sa${p.depot ? ` · ekip deposu s${p.depot.sector} (yol ~${p.depot.travelH} sa)` : ''}`, 'tp-work');
+    if (p.gridPlan) el(more, 'p', 'hint', `+ şebeke hattı ${p.gridPlan.pylons.length} direk · ${matText(p.gridPlan.cost)}`, 'tp-grid');
   }
 
   /** One standing complex: what it does, its modules, running work and what can be done with it. */
@@ -389,11 +442,19 @@ export class TilePanel {
     const d = el(box, 'div', 'tp-detail', '', 'tp-detail');
     d.dataset.complex = String(c.id);
     const [s0, w] = footOf(c);
-    el(d, 'p', '', `${complexLabel(c)} · yuva ${s0 + 1}${w > 1 ? `–${s0 + w}` : ''} · modül ${c.modules.length}/${capacityOf(c)}`, 'tp-head');
-    d.appendChild(cardPreview(s, me.id, { family: c.family, width: Math.max(1, c.width || w), modules: c.modules, seed: c.seed }, { sealed: isOcean(body, sec), damage: sec.damage, ...(c.art ? { art: c.art } : {}) }));
-    if (c.legacy) el(d, 'p', 'warn', c.modules.length > capacityOf(c) ? `Eski düzen: ${c.modules.length}/${capacityOf(c)} modül, sınırın üstünde. Çalışır ama yeni modül almaz; büyütün veya modül sökün.` : 'Eski karma düzen: çalışır ama yeni modül almaz; başka tür modülleri sökün.', 'tp-legacy');
     const f = colonyFlows(s, me, col);
-    if (c.modules.length) this.facts(d, me, col, body, sec, c, f);
+    const now = this.facts(me, col, body, sec, c, f);
+    const head = el(d, 'div', 'tp-head', '', 'tp-head');
+    el(head, 'strong', '', complexLabel(c));
+    el(head, 'span', `tp-chip ${now.state}`, now.word, 'tp-state');
+    // One slot: the picture beside its numbers; wider complexes keep the full width.
+    const hero = el(d, 'div', `tp-hero${w > 1 ? ' wide' : ''}`);
+    hero.appendChild(cardPreview(s, me.id, { family: c.family, width: Math.max(1, c.width || w), modules: c.modules, seed: c.seed }, { sealed: isOcean(body, sec), damage: sec.damage, ...(c.art ? { art: c.art } : {}) }));
+    if (now.tiles.length) tiles(hero, now.tiles, 'tp-fx');
+    if (now.what) el(d, 'p', 'hint', now.what, 'tp-what');
+    if (now.why) el(d, 'p', 'warn', now.why, 'tp-state-why');
+    if (c.legacy) el(d, 'p', 'warn', c.modules.length > capacityOf(c) ? `Eski düzen (${c.modules.length}/${capacityOf(c)}): çalışır, yeni modül almaz.` : 'Eski karma düzen: çalışır, yeni modül almaz.', 'tp-legacy');
+    if (c.modules.some((m) => m.type === 'mine')) mineCard(d, s, me, col, body, sec, c, f, (cmd) => this.send(cmd));
     // Running and waiting work of this complex.
     for (const o of col.orders.filter((x) => x.complex === c.id)) {
       const r = el(d, 'div', 'tp-order', '', 'tp-order');
@@ -401,7 +462,6 @@ export class TilePanel {
       el(r, 'span', '', `${o.kind === 'hull' ? (c.width ? 'Büyütme' : 'Gövde') : `${ORDER_LABEL[o.kind]} ${o.building ? label(o.building) : 'kompleks'}`} · ${orderEta(o, s.tick, f.efficiency)}`);
       this.btn(r, '✕', `${o.kind === 'hull' ? 'Gövde işini ve bekleyen modüllerini' : 'Bu işi'} iptal et (kalan malzeme döner)`, 'tp-order-cancel', () => this.send({ type: 'order', bodyId: body.id, orderId: o.id, op: 'cancel' }));
     }
-    if (c.width > 0) this.modules(d, me, col, body, sec, c);
     const at = { bodyId: body.id, sector: sec.index, complex: c.id };
     const act = el(d, 'div', 'tp-acts');
     const start = (op: 'module' | 'grow') => () => {
@@ -431,33 +491,65 @@ export class TilePanel {
     });
     x.disabled = !dp.ok;
     if (armed) el(d, 'p', dp.critical.length ? 'warn' : 'hint', `${dp.label}: ${dp.members.length} modül yıkılır · iade ${matText(dp.scrap)}${dp.critical.length ? ` · UYARI: ${dp.critical.join('; ')}` : ''}`, 'card-complex-demolish-info');
-    if (full && add.reason && !c.legacy) el(d, 'p', 'hint', add.reason, 'tp-full-why');
-    if (noGrow && c.width > 0 && c.width < MACRO_SLOTS) el(d, 'p', 'hint', `Büyütme: ${gp.reason}`, 'tp-grow-why');
+    // One short line why a button rests (touch has no tooltips).
+    const rest = [full && add.reason && !c.legacy ? add.reason : '', noGrow && c.width > 0 && c.width < MACRO_SLOTS ? `Büyütme: ${gp.reason}` : ''].filter((q) => q);
+    if (rest.length) el(d, 'p', 'hint', rest.join(' · '), 'tp-full-why');
+    if (c.width > 0 && c.modules.length) this.modules(this.fold(d, 'modules', `Modüller (${c.modules.length})`), me, col, body, sec, c);
+    const more = this.fold(d, 'complex', 'Ayrıntılar');
+    el(more, 'p', 'hint', `Yuva ${s0 + 1}${w > 1 ? `–${s0 + w}` : ''} · modül ${c.modules.length}/${capacityOf(c)}`, 'tp-places');
+    for (const t of now.details) el(more, 'p', 'hint', t);
+    if (c.legacy) el(more, 'p', 'hint', c.modules.length > capacityOf(c) ? 'Yeni modül için kompleksi büyütün veya modül sökün.' : 'Yeni modül için başka türden modülleri sökün.');
   }
 
-  /** Output, staff and power of the complex this hour (the simulation's own hour plan). */
-  private facts(d: HTMLElement, me: PoliticalState, col: Colony, body: Body, sec: Sector, c: MacroComplex, f: ReturnType<typeof colonyFlows>): void {
+  /** The complex in a few real numbers: what the last hour (or this hour's plan) gave, its workers and power. */
+  private facts(me: PoliticalState, col: Colony, body: Body, sec: Sector, c: MacroComplex, f: ReturnType<typeof colonyFlows>): { state: 'ok' | 'wait' | 'off'; word: string; what: string; why: string | null; tiles: Tile[]; details: string[] } {
     const s = this.host.state;
+    const work = c.modules.length ? c.modules : [];
+    const main = [...work].sort((a, b) => b.units - a.units)[0]?.type ?? FAMILY[c.family].members[0]!;
+    const kinds = [...new Set(work.map((m) => m.type))];
+    const what = kinds.length > 1 ? kinds.slice(0, 3).map((t) => BUILDING_WHAT[t]).join('. ') + '.' : `${BUILDING_WHAT[main]}.`;
+    if (c.width === 0 || !work.length) return { state: 'off', word: c.width === 0 ? 'Kuruluyor' : 'Boş', what, why: null, tiles: [], details: [] };
     // The complex alone, seen as a tile with only its own working buildings.
     const own: Sector = { ...sec, buildings: {}, undergroundBuildings: {}, macro: [c] };
     project(own);
+    const list = Object.entries(own.buildings) as [BuildingType, number][];
+    if (!list.length) return { state: 'off', word: 'Kapalı', what, why: null, tiles: [], details: ['Bütün modüller kapalı.'] };
     const ls = lastStep(col);
     const done = ls && s.tick - ls.tick <= 60 ? ls : null;
-    const fig = figures(s, body, own, done ? done.plan : planHour(s, me, col, f, s.tick, false), done ? done.powerStaff : f.powerStaff);
-    const works = fig.parts.length > 0;
-    if (works) el(d, 'p', fig.state === 'wait' ? 'warn' : '', `${fig.state === 'active' ? 'Çalışıyor' : fig.state === 'wait' ? 'Bekliyor' : 'Kapasite'}${done ? '' : ' (plan)'}: ${fig.parts.join(' · ')}`, 'tp-state');
+    const plan = done ? done.plan : planHour(s, me, col, f, s.tick, false);
+    const fig = figures(s, body, own, plan, done ? done.powerStaff : f.powerStaff);
+    const when = done ? 'son saat' : 'plan';
     const jobs = new Map<Job, number>();
     let kw = 0;
-    const cap: string[] = [];
-    for (const [t, n] of Object.entries(own.buildings) as [BuildingType, number][]) {
+    let served = 0;
+    const out: EffectFact[] = [];
+    for (const [t, n] of list) {
       const [job, k] = BUILDING_JOBS[t];
       if (k) jobs.set(job, (jobs.get(job) ?? 0) + k * n);
-      if (isPowerConsumer(t)) kw += POWER_KW[t in POWER_KW ? (t as PowerUse) : 'lab'] * n;
-      cap.push(`${label(t)} ×${n}${works && (isPowerConsumer(t) || t === 'geothermal') ? '' : ` (biri: ${effectText(s, me, body, sec, t).replace(/^[^:]*: /, '')})`}`);
+      const use: PowerUse | null = isPowerConsumer(t) ? (t in POWER_KW ? (t as PowerUse) : 'lab') : null;
+      if (use) {
+        kw += POWER_KW[use] * n;
+        served += (POWER_KW[use] * n * powerAt(plan.grid, sec.index, use)) / 1000;
+      }
+      out.push(...effectFacts(s, me, body, sec, t, n).filter((q) => q.kind !== 'power' || q.role !== 'use'));
     }
-    el(d, 'p', 'hint', cap.join(' · ') || 'Bütün modüller kapalı', 'tp-capacity');
-    const staff = [...jobs].map(([j, n]) => `${nf(n)} ${JOB_LABEL[j].toLowerCase()} (%${Math.min(100, Math.floor(f.staffing[j] / 10))} dolu)`).join(' · ');
-    if (staff || kw) el(d, 'p', 'hint', `${staff ? `Kadro: ${staff}` : ''}${kw ? `${staff ? ' · ' : ''}güç ihtiyacı ${kw} kW` : ''}`, 'tp-staff');
+    // Labs: the points of this complex with today's workers and power. Mines have their own card.
+    const labs = labOutput(me, { labs: list.filter(([t]) => LAB_TYPES.includes(t)).map(([building, count]) => ({ building, count, power: powerAt(plan.grid, sec.index, 'lab'), condition: 1000 - sec.damage })), staffing: f.staffing.science, population: 0, tick: s.tick });
+    const real: Record<string, number> = labs;
+    const show: Tile[] = addFacts(out)
+      .filter((q) => q.kind !== 'mine')
+      .map((q) => (q.kind in real ? { ...factTile({ ...q, value: real[q.kind]! }) } : { ...factTile(q), label: q.unit + (q.role === 'out' && q.value && (q.kind === 'food' || q.kind === 'liquid' || q.kind === 'batch') ? ' (tam kadro)' : '') }));
+    const need = [...jobs.values()].reduce((a, n) => a + n, 0);
+    const there = [...jobs].reduce((a, [j, n]) => a + Math.floor((n * Math.min(1000, f.staffing[j])) / 1000), 0);
+    if (need) show.push({ icon: 'people', value: `${num(there)}/${num(need)}`, label: 'işçi', warn: there * 2 < need });
+    if (kw) show.push({ icon: 'energy', value: `${num(Math.round(served))}/${num(kw)}`, label: 'kW alıyor', warn: served < kw * 0.9 });
+    const waits = fig.state === 'wait';
+    const details = [
+      ...(fig.parts.length ? [`${when === 'plan' ? 'Bu saat (plan)' : 'Son saat'}: ${fig.parts.join(' · ')}`] : []),
+      ...list.map(([t, n]) => `${label(t)} ×${n} — biri: ${effectText(s, me, body, sec, t).replace(/^[^:]*: /, '')}`),
+      ...[...jobs].map(([j, n]) => `Kadro: ${num(n)} ${JOB_LABEL[j].toLowerCase()} (%${Math.min(100, Math.floor(f.staffing[j] / 10))} dolu)`),
+    ];
+    return { state: waits ? 'wait' : 'ok', word: waits ? 'Bekliyor' : fig.parts.length ? 'Çalışıyor' : 'Faal', what, why: waits && !kinds.includes('mine') ? fig.why : null, tiles: show.slice(0, 4), details };
   }
 
   /** Module rows, equal modules together; an action applies to the newest of its row. */
@@ -476,6 +568,7 @@ export class TilePanel {
       const r = el(box, 'div', `tp-mod${m.off ? ' off' : ''}`);
       r.dataset.building = m.type;
       r.dataset.module = String(m.id);
+      this.thumb(r, me, body, sec, m.type);
       el(r, 'span', '', `${list.length > 1 ? `${list.length}× ` : ''}${label(m.type)}${full > 1 ? ` ×${m.units}${m.units < full ? `/${full}` : ''}` : ''}${m.off ? ' · kapalı' : ''}`);
       const busy = col.orders.some((o) => o.module === m.id);
       if (busy) {

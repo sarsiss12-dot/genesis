@@ -11,10 +11,11 @@ import { morphChildren } from './morph';
  */
 import { hudZoom } from './hud';
 import { COMPLEX_TEMPLATE_IDS, COMPLEX_TEMPLATES, planTemplate, templateMedium, type ComplexPlan, type ComplexTemplate } from '../sim/complexes';
-import { capacityOf, complexAtSlot, complexLabel, MACRO_SLOTS, macroSlots, MODULE_UNITS, pendingModules } from '../sim/macro';
+import { capacityOf, complexAtSlot, complexLabel, MACRO_SLOTS, macroSlots, MODULE_UNITS, pendingModules, unitsOf } from '../sim/macro';
 import { buildingIcon } from './architectureArt';
 import { BUILDING_JOBS, colonyFlows, colonyOf, JOB_LABEL, type ColonyFlows } from '../sim/life';
 import {
+  effectFacts,
   buildPreview,
   demolishPreview,
   excavatePreview,
@@ -45,6 +46,8 @@ import { BUILDING_TYPES, MATERIALS, POWER_USES, ZONE_AUTO, ZONE_KINDS, type Body
 import type { Envelope } from '../sim/commands';
 import { BUILDING_STYLE, cardPreview, type Ghost } from './render';
 import { orderEta } from './tilePanel';
+import { BUILDING_WHAT } from './labels';
+import { factLine } from './effects';
 import { isOcean } from '../sim/coords';
 
 export interface EconomyPanelHost {
@@ -485,6 +488,9 @@ export class EconomyPanel {
             img.className = 'ep-card-img';
             b.prepend(img);
           }
+          // K2-4: what it is for and what one module really brings here, before the price.
+          this.add('small', BUILDING_WHAT[t], 'ep-card-sub', b);
+          this.add('small', factLine(effectFacts(s, me, body, sec, t, this.layer === 'surface' ? unitsOf(t, this.tierOf(t)) : 1)), 'ep-card-gain', b).dataset.role = 'ep-gain';
           const [job, n] = BUILDING_JOBS[t] ?? [null, 0];
           const top = Object.entries(p.cost).sort((x, y) => (y[1] as number) - (x[1] as number)).slice(0, 2).map(([m, v]) => `${v} ${MATERIAL_GLYPH[m as Material].slice(1)}`).join(' · ');
           this.add('small', `${top || 'bedelsiz'}${job ? ` · ${n} işçi` : ''}`, 'ep-card-sub', b).title = job ? `${n} işçi: ${JOB_LABEL[job]}` : '';

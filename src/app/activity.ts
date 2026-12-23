@@ -10,7 +10,7 @@ import { colonyFlows, colonyOf } from '../sim/life';
 import { GEO_KW, geoPotential, lastStep, MATERIAL_LABEL, planHour, POWER_KW, powerAt, SOLAR_KW, type EconomyPlan } from '../sim/economy';
 import { complexLabel } from '../sim/macro';
 import { BUILDING_STYLE } from './render';
-import type { Body, BuildingType, GameState, Id, Material, Sector } from '../sim/types';
+import type { Body, BuildingType, GameState, Id, Resource, Sector } from '../sim/types';
 
 export interface ActivityItem {
   sector: number;
@@ -88,20 +88,25 @@ export function computeActivity(state: GameState, viewer: Id | null | undefined,
 const names = (sec: Sector, types: BuildingType[]) => types.map((t) => `${BUILDING_STYLE[t].label} ×${(sec.buildings[t] ?? 0) + (sec.undergroundBuildings[t] ?? 0)}`).slice(0, 2).join(' · ');
 
 /** Net figures of one own sector under one economy hour (applied or planned). */
-export function figures(state: GameState, body: Body, sec: Sector, plan: EconomyPlan, powerStaff: number): { parts: string[]; state: ActivityItem['state'] } {
+export function figures(state: GameState, body: Body, sec: Sector, plan: EconomyPlan, powerStaff: number): { parts: string[]; state: ActivityItem['state']; why: string | null } {
   const parts: string[] = [];
   let active = false;
   let waiting = false;
+  /** K2-4: the first reason something waits, for the one visible line. */
+  let why: string | null = null;
   // Mines: output of the hour (t/h by resource), else its reason (the amount already reflects power and staff).
-  for (const mp of plan.mines.filter((x) => x.sector === sec.index)) {
-    if (mp.amount > 0 && mp.res) {
-      parts.push(`${MATERIAL_LABEL[mp.res as Material] ?? mp.res} +${mp.amount} t/sa`);
-      active = true;
-    } else if (mp.reason) {
-      parts.push(`maden: ${mp.reason}`);
-      waiting = true;
-    }
+  // K2-3: several complexes dig on their own targets; equal resources are summed, an equal reason is told once.
+  const dug = new Map<Resource, number>();
+  const idle = new Set<string>();
+  for (const mp of plan.mines.filter((x) => x.sector === sec.index && (x.complex === undefined ? x.layer === 'surface' || !!sec.undergroundBuildings.mine : !sec.macro || sec.macro.some((c) => c.id === x.complex)))) {
+    if (mp.amount > 0 && mp.res) dug.set(mp.res, (dug.get(mp.res) ?? 0) + mp.amount);
+    else if (mp.reason) idle.add(mp.reason);
   }
+  for (const [r, t] of dug) parts.push(`${MATERIAL_LABEL[r]} +${t} t/sa`);
+  for (const r of idle) parts.push(`maden: ${r}`);
+  active ||= dug.size > 0;
+  waiting ||= idle.size > 0;
+  why ??= [...idle][0] ?? null;
   // Plants: geothermal with the plant staffing share; solar as capacity only (no sunlight claim).
   const geo = sec.buildings.geothermal ?? 0;
   if (geo) {
@@ -126,6 +131,7 @@ export function figures(state: GameState, body: Body, sec: Sector, plan: Economy
       active = true;
     } else {
       parts.push(`${BUILDING_STYLE[fac].label}: ${fp?.reason ?? 'boşta'}`);
+      why ??= fp?.reason ?? null;
       waiting = true;
     }
   }
@@ -135,6 +141,7 @@ export function figures(state: GameState, body: Body, sec: Sector, plan: Economy
     parts.push(`${BUILDING_STYLE[lab].label}: ${sat <= 0 ? 'enerjisiz' : sat < 1000 ? `kısmi (%${Math.floor(sat / 10)} enerji)` : 'çalışıyor'}`);
     if (sat > 0) active = true;
     if (sat < 1000) waiting = true;
+    if (sat < 1000) why ??= sat <= 0 ? 'enerji yok' : `enerji yalnız %${Math.floor(sat / 10)}`;
   }
-  return { parts, state: active ? 'active' : waiting ? 'wait' : 'idle' };
+  return { parts, state: active ? 'active' : waiting ? 'wait' : 'idle', why };
 }

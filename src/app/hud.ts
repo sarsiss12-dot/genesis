@@ -30,6 +30,7 @@ import { buildOverlay, NO_OVERLAYS, overlayLegend, type OverlayData, type Overla
 import { rangeNow } from '../sim/vehicles';
 import { newVehicleUi, renderVehicles, TASK_LABEL, vehicleSig, type VehicleUi } from './vehiclePanel';
 import { applyResearchJump, renderResearch, researchSig, type ResearchUi } from './researchPanel';
+import { layerAssayed } from '../sim/economy';
 import { cleanPins, loadPins, ownUnits, savePins, togglePin, UNIT_LABEL, worldKey } from './pins';
 import type { Envelope } from '../sim/commands';
 import { assignCandidates } from '../sim/assign';
@@ -953,84 +954,106 @@ export class Hud {
       head.prepend(el('strong', undefined, `${body.name} · s${sec.index}`));
       const owner = s.states.find((x) => x.id === sec.owner);
       const known = knowsFn(s, g.player)(body.id, sec.index);
-      line(sec.owner === g.player ? 'Sizin sektörünüz' : !known ? 'Keşfedilmemiş' : !frameSightFn(s, g.player).live(body.id, sec.index) ? 'Görüş dışı (harita)' : owner ? owner.name : 'Sahipsiz');
+      if (sec.owner !== g.player) line(!known ? 'Keşfedilmemiş' : !frameSightFn(s, g.player).live(body.id, sec.index) ? 'Görüş dışı (harita)' : owner ? owner.name : 'Sahipsiz');
       // KOMPLEKS-1: the tile's macro slots first; while placing, nothing else is in the way.
       if (own) this.tile.render(c, me, body, sec);
       if (this.tile.placing) {
         this.cardEl.scrollTop = scroll;
         return;
       }
+      // K2-4: with a complex open the tile's own matters (tasks, grid, teams) wait in their own section.
+      const area = own && this.tile.open !== null ? this.tile.fold(c, 'tile', `Karo s${sec.index}`) : c.appendChild(el('div', 'tp-tile'));
+      const say = (t: string, cls?: string, to: HTMLElement = area) => to.appendChild(el('p', cls, t));
+      /** Everything long: activity, grid path, other candidates. */
+      const long: ((to: HTMLElement) => void)[] = [];
+      const later = (t: string, cls?: string, role?: string) =>
+        long.push((to) => {
+          const e = say(t, cls, to);
+          if (role) e.dataset.role = role;
+        });
       // F6.3-05: tile tasks: the earliest safe finish among idle teams/vehicles (or a chosen one).
       if (s.units.some((u) => u.owner === g.player && u.bodyId === body.id && (u.kind === 'scout' || u.kind === 'vehicle'))) {
-        const row = c.appendChild(el('div', 'lp-row'));
+        const row = area.appendChild(el('div', 'lp-row'));
         row.dataset.role = 'card-tasks';
         const info: string[] = [];
+        const deepLock = deepScanLock(me);
         for (const [task, label] of [['explore', 'Keşfe gönder'], ['survey', 'Analiz et'], ['deep', 'Derin tara']] as const) {
           if (task !== 'explore' && !known) continue;
+          // Work that is finished on this tile needs no button and no sentence.
+          if (task !== 'explore' && me.assayed && layerAssayed(me, body.id, sec.index, task === 'deep' ? 'underground' : 'surface')) continue;
           // K2-1: the underground is a separate scan; before its technology the card only names the lock.
-          if (task === 'deep' && deepScanLock(me)) {
-            info.push(`Yeraltı: ${deepScanLock(me)}`);
+          if (task === 'deep' && deepLock) {
+            later(`Yeraltı: ${deepLock}`, 'hint');
             continue;
           }
           const word = { explore: 'Keşif', survey: 'Analiz', deep: 'Derin tarama' }[task];
-          const r = assignCandidates(s, g.player, body.id, sec.index, task);
-          const best = r.candidates[0];
+          const res = assignCandidates(s, g.player, body.id, sec.index, task);
+          const best = res.candidates[0];
           const who = (x: { kind: string; unitId: Id }) => `${x.kind === 'vehicle' ? 'Araç' : 'Ekip'} #${x.unitId}`;
-          const b = this.btn(label, best ? `${label}: ${who(best)} · varış ~${best.travelH} sa · bitiş ~${best.finishH} sa (${best.note})` : `${label}: ${r.reason ?? 'uygun birim yok'}`, () => g.submit({ issuer: g.player, cmd: { type: 'assign', bodyId: body.id, sector: sec.index, task } }), row);
+          const b = this.btn(label, best ? `${label}: ${who(best)} · varış ~${best.travelH} sa · bitiş ~${best.finishH} sa (${best.note})` : `${label}: ${res.reason ?? 'uygun birim yok'}`, () => g.submit({ issuer: g.player, cmd: { type: 'assign', bodyId: body.id, sector: sec.index, task } }), row);
           b.disabled = !best;
           b.dataset.role = `card-${task}`;
-          info.push(best ? `${word}: ${who(best)} ~${best.finishH} sa${r.candidates.length > 1 ? ` (+${r.candidates.length - 1})` : ''}` : `${word}: ${r.reason ?? 'uygun birim yok'}`);
-          for (const alt of r.candidates.slice(1, 3)) this.btn(`${who(alt)} ~${alt.finishH} sa`, `${label}: bunun yerine ${who(alt)}`, () => g.submit({ issuer: g.player, cmd: { type: 'assign', bodyId: body.id, sector: sec.index, task, unitId: alt.unitId } }), row).dataset.role = `card-${task}-alt`;
+          info.push(best ? `${word}: ${who(best)} ~${best.finishH} sa` : `${word}: ${res.reason ?? 'uygun birim yok'}`);
+          for (const alt of res.candidates.slice(1, 3)) long.push((to) => (this.btn(`${word}: ${who(alt)} ~${alt.finishH} sa`, `${label}: bunun yerine ${who(alt)}`, () => g.submit({ issuer: g.player, cmd: { type: 'assign', bodyId: body.id, sector: sec.index, task, unitId: alt.unitId } }), to).dataset.role = `card-${task}-alt`));
         }
-        // One compact line for both tasks (chosen unit + finish, or the reason).
-        line(info.join(' · '), 'hint').dataset.role = 'card-tasks-info';
+        // One compact line: the chosen unit and its finish, or the reason (the same reason once).
+        const seen = new Set<string>();
+        const brief = info.filter((t) => {
+          const why = t.replace(/^[^:]*: /, '');
+          return seen.has(why) ? false : (seen.add(why), true);
+        });
+        if (brief.length) say(brief.join(' · '), 'hint').dataset.role = 'card-tasks-info';
       }
-      if (sec.owner !== g.player) this.claimRow(c, body, sec.index);
+      if (sec.owner !== g.player) this.claimRow(area, body, sec.index);
       if (sec.owner === g.player) {
-        const blds = BUILDING_TYPES.filter((t) => sec.buildings[t]).map((t) => `${BUILDING_STYLE[t].label} ×${sec.buildings[t]}`);
-        line(blds.length ? blds.slice(0, 3).join(' · ') + (blds.length > 3 ? ` +${blds.length - 3}` : '') : 'Yapı yok');
         const col = colonyOf(me, body.id);
-        if (col && this.overlay?.bodyId === body.id && this.overlay.grid.has(sec.index)) {
-          const m = this.overlay.grid.get(sec.index)!;
-          line(`Enerji: ${({ node: 'şebeke düğümü', ok: 'bağlı', short: 'güç açığı', off: 'şebekesiz' } as const)[m]}`, m === 'short' || m === 'off' ? 'warn' : undefined);
-        }
-        // F6.3-04: the tile's full activity list (same data as the "Faaliyet" labels).
+        if (col) this.tile.deepMine(area, me, col, body, sec);
+        // F6.3-04: the tile's full activity list (same data as the "Faaliyet" labels), in the long section.
         for (const it of bodyActivity(s, g.player, body.id, () => false).filter((x) => x.sector === sec.index)) {
-          line(`Faaliyet: ${it.title} — ${it.state === 'active' ? 'çalışıyor' : it.state === 'wait' ? 'bekliyor' : 'boşta'}${it.basis === 'done' ? ' (son saat, gerçekleşen)' : it.basis === 'plan' ? ' (plan/tahmini)' : ''}`).dataset.role = 'card-activity';
-          for (const part of it.parts) line(`· ${part}`, 'hint');
+          later(`Faaliyet: ${it.title} — ${it.state === 'active' ? 'çalışıyor' : it.state === 'wait' ? 'bekliyor' : 'boşta'}${it.basis === 'done' ? ' (son saat, gerçekleşen)' : it.basis === 'plan' ? ' (plan/tahmini)' : ''}`, undefined, 'card-activity');
+          for (const part of it.parts) later(`· ${part}`, 'hint');
           // F6.3-CLOSE-04: the current hour's plan, only where it differs from what was done.
-          if (it.plan.length) line(`Bu saat planı (tahmini): ${it.plan.join(' · ')}`, 'hint').dataset.role = 'card-activity-plan';
+          if (it.plan.length) later(`Bu saat planı (tahmini): ${it.plan.join(' · ')}`, 'hint', 'card-activity-plan');
         }
-        // F6.3-01: separated grid access, also for an empty sector (no consumer yet).
+        // F6.3-01: grid access: said openly only when something is wrong.
         if (col) {
           const ga = gridAccess(body, me.id, col, sec.index);
-          line(`Şebeke: ${ga.text}`, ga.kind === 'connected' ? undefined : 'warn').dataset.role = 'card-grid';
+          const short = this.overlay?.bodyId === body.id && this.overlay.grid.get(sec.index) === 'short';
+          if (short) say('Enerji: güç açığı', 'warn').dataset.role = 'card-power';
+          if (ga.kind === 'connected') later(`Şebeke: ${ga.text}`, 'hint', 'card-grid');
+          else say(`Şebeke: ${ga.text}`, 'warn').dataset.role = 'card-grid';
         }
         if (col) {
+          const tools = area.appendChild(el('div', 'card-acts'));
           const b = this.btn('Katalog', 'İnşa kataloğu ve yeraltı', () => {
             g.selection = { kind: 'sector', bodyId: body.id, index: sec.index };
             this.openModule('build');
-          }, c);
+          }, tools);
           b.dataset.role = 'card-build';
-          if (sec.buildings.biolab || sec.buildings.techlab || sec.buildings.observatory) this.btn('Araştırma', 'Araştırma panelini aç', () => this.openModule('research'), c).dataset.role = 'card-research';
+          if (sec.buildings.biolab || sec.buildings.techlab || sec.buildings.observatory) this.btn('Araştırma', 'Araştırma panelini aç', () => this.openModule('research'), tools).dataset.role = 'card-research';
           // F6.3-03: train a normal scout team here (no vehicle technology; people reserved, real cost).
           if (sec.population > 0) {
             const cmd = { type: 'scoutTeam' as const, op: 'train' as const, bodyId: body.id, sector: sec.index };
             const why = teamCheck(s, g.player, cmd);
             const cost = teamCost(SCOUT_TEAM_DEFAULT);
-            const t = this.btn('Keşif ekibi hazırla', why ? `Hazırlanamaz: ${why}` : `${SCOUT_TEAM_DEFAULT} kişi · ${SCOUT_TRAIN_H} sa eğitim · ${cost.food} tayın + ${cost.liquid} t yaşam sıvısı`, () => g.submit({ issuer: g.player, cmd }), c);
+            const t = this.btn('Keşif ekibi', why ? `Hazırlanamaz: ${why}` : `${SCOUT_TEAM_DEFAULT} kişi · ${SCOUT_TRAIN_H} sa eğitim · ${cost.food} tayın + ${cost.liquid} t yaşam sıvısı`, () => g.submit({ issuer: g.player, cmd }), tools);
             t.disabled = !!why;
             t.dataset.role = 'card-team-train';
+            later(why ? `Keşif ekibi: ${why}` : `Keşif ekibi: ${SCOUT_TEAM_DEFAULT} kişi · ${SCOUT_TRAIN_H} sa eğitim · ${cost.food} tayın + ${cost.liquid} t yaşam sıvısı`, 'hint');
           }
           for (const tr of col.training ?? []) {
             const left = Math.max(0, Math.ceil((tr.done - s.tick) / 60));
-            const row = c.appendChild(el('div', 'lp-row'));
+            const row = area.appendChild(el('div', 'lp-row'));
             row.dataset.role = 'card-team-training';
             row.appendChild(el('small', undefined, `Eğitimde: ${tr.people} kişi (s${tr.sector}) · ~${left} sa`));
             this.btn('İptal', 'Eğitimi iptal et (maliyet iade, kişiler işe döner)', () => g.submit({ issuer: g.player, cmd: { type: 'scoutTeam', op: 'cancel', bodyId: body.id, id: tr.id } }), row).dataset.role = 'card-team-cancel';
           }
         }
-      } else if (known) line(`Nüfus ${sec.population.toLocaleString('tr-TR')}`);
+      } else if (known && sec.population > 0) say(`Nüfus ${sec.population.toLocaleString('tr-TR')}`);
+      if (long.length) {
+        const more = this.tile.fold(area, 'tile-more', 'Karo ayrıntıları');
+        for (const add of long) add(more);
+      }
       if (known) {
         const f = this.btn('Yakın odak', 'Sektöre yakın odak', () => g.focusSurface(body.id, sec.index), c, 'focus');
         f.dataset.role = 'card-focus';
@@ -1040,7 +1063,7 @@ export class Hud {
     more.dataset.role = 'card-details';
     // Actions in one row at the bottom of the card.
     const acts = c.appendChild(el('div', 'card-acts'));
-    for (const b of [...c.querySelectorAll<HTMLButtonElement>(':scope > button')]) acts.appendChild(b);
+    for (const b of [...c.querySelectorAll<HTMLButtonElement>(':scope > button:not(.tp-fold)')]) acts.appendChild(b);
     this.cardEl.scrollTop = scroll;
   }
 }
