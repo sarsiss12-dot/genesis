@@ -962,9 +962,22 @@ function applyColonyHour(state: GameState, st: PoliticalState, col: Colony, even
   }
   const order = laborOrder(col.labor);
   col.jobs = smoothJobs(col.jobs, f.targetJobs, f.workforce, order, f.demand);
+  const scale = goalScale(f.population);
+  if (scale > 1000) col.scale = scale;
+  else delete col.scale;
   return f;
 }
 
+/**
+ * KOMPLEKS-3 (DEC-0077): a colony keeps stock for its own size. The default targets hold up to 25,000 people and
+ * then grow with the square root of the population (50k ×1.4, 500k ×4.5), so automation of a large colony goes on
+ * finding work instead of stopping at the stock of a village. A target set by hand is never scaled.
+ */
+export function goalScale(population: number): number {
+  let r = Math.floor(Math.sqrt(population * 40));
+  while (r * r > population * 40) r--;
+  return Math.max(1000, r);
+}
 /** Daily births and deaths of a colony. */
 function applyColonyDay(state: GameState, st: PoliticalState, col: Colony, f: ColonyFlows): void {
   const body = findBody(state, col.bodyId)!;

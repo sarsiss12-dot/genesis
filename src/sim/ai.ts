@@ -25,15 +25,16 @@ import { findBody } from './orbit';
 import { aiClaim, oreAhead, thinOre } from './claim';
 import { buildPreview, isAssayed, lowMark, minableFor, suggestBuild } from './economy';
 import { deepStep } from './aiDeep';
-import { canCrossBuild, closePrereqs, RESEARCH_PARALLEL, suggestResearch } from './research';
+import { canCrossBuild, closePrereqs, LAB_TYPES, RESEARCH_PARALLEL, suggestResearch } from './research';
 import { isOcean, sectorOf } from './coords';
 import { isKnown } from './explore';
 import { hasTech } from './researchState';
+import { widthNeed } from './complexes';
 import { moves } from './species';
-import { complexAtSlot, macroSlots } from './macro';
-import { bodyBlock, classPass, designIssues, docks, fuelFor, route, SAFETY_PERMILLE, designs, exploreTarget, facilities, PART, rangeAdvice, facilityOf, latest, produceBlock, spawnSector, usableTemplate, vehicleStats, VEHICLE_QUEUE_MAX, VEHICLE_TECH } from './vehicles';
+import { complexAtSlot, freeFoot, macroSlots } from './macro';
+import { bodyBlock, classPass, designIssues, docks, fuelFor, route, SAFETY_PERMILLE, designs, exploreTarget, facilities, PART, rangeAdvice, facilityOf, latest, produceBlock, spawnSector, styleOf, usableTemplate, vehicleStats, VEHICLE_QUEUE_MAX, VEHICLE_TECH } from './vehicles';
 import type { Command } from './commands';
-import type { Blueprint, Body, BuildingType, GameState, Id, PoliticalState, Sector, Unit, VehicleClass, VehicleParts, VehicleStyle } from './types';
+import type { Blueprint, Body, BuildingType, Colony, GameState, Id, PoliticalState, Sector, Unit, VehicleClass, VehicleParts, VehicleStyle } from './types';
 
 export const AI_PERIOD_TICKS = 360;
 /** Decisions happen 30 ticks after the life hour, so they act on fresh flows. */
@@ -54,6 +55,11 @@ export function isAiState(_state: GameState, st: PoliticalState): boolean {
 /** The state a single player leads: the one no AI runs (a save holds no other mark of its player). */
 export const soloPlayer = (state: Pick<GameState, 'states'>): Id => (state.states.find((s) => s.controller !== 'ai') ?? state.states[0]!).id;
 
+/** A bio-organic colony with a biological laboratory whose vehicles are not all grown (or in work) yet. */
+function growsFleet(state: GameState, st: PoliticalState, col: Colony, body: Body): boolean {
+  if (styleOf(st) !== 'biological' || !body.sectors.some((q) => q.owner === st.id && (q.buildings.biolab ?? 0) > 0)) return false;
+  return !!col.vehicleOrders?.length || state.units.filter((u) => u.kind === 'vehicle' && u.owner === st.id && u.bodyId === body.id).length < AI_FLEET;
+}
 function decideColony(state: GameState, st: PoliticalState, f: ColonyFlows, out: Envelope[]): void {
   const issuer = st.id;
   const body = findBody(state, f.bodyId)!;
@@ -70,7 +76,11 @@ function decideColony(state: GameState, st: PoliticalState, f: ColonyFlows, out:
   if (col.labor.mode !== 'auto') push({ issuer, cmd: { type: 'setLabor', bodyId: f.bodyId, mode: 'auto' } });
   const boosted = col.labor.boost && col.labor.boost.until > state.tick ? col.labor.boost.job : null;
   if (waiting > 1 && boosted !== 'build') push({ issuer, cmd: { type: 'boostLabor', bodyId: f.bodyId, job: 'build', hours: AI_PERIOD_TICKS / 60 } });
-  else if (waiting <= 1 && boosted === 'build') push({ issuer, cmd: { type: 'boostLabor', bodyId: f.bodyId, job: null, hours: 1 } });
+  // KOMPLEKS-3 (KI-0057): a small bio-organic colony has no hands left for its laboratory once the plants are manned, idle
+  // or not; without them there is no biomass, no bio science and no vehicle. The laboratory goes first until the fleet stands.
+  else if (waiting <= 1 && growsFleet(state, st, col, body) && f.staffing.science < 900 && f.foodProd >= f.foodUse && f.liquidProd >= f.liquidUse) {
+    if (boosted !== 'science') push({ issuer, cmd: { type: 'boostLabor', bodyId: f.bodyId, job: 'science', hours: AI_PERIOD_TICKS / 60 } });
+  } else if (waiting <= 1 && boosted === 'build') push({ issuer, cmd: { type: 'boostLabor', bodyId: f.bodyId, job: null, hours: 1 } });
 
   // Wild harvest policy.
   const lowFood = f.foodProd < f.foodUse && col.food < f.foodUse * 48;
@@ -109,10 +119,11 @@ function decideColony(state: GameState, st: PoliticalState, f: ColonyFlows, out:
   }
   // Strategy (deterministic per state): technical production raises refined targets once; conservation keeps raw reserves.
   const strat = strategyOf(st.id);
+  const at = (t: number) => Math.floor((t * (col.scale ?? 1000)) / 1000);
   if (Object.keys(col.targets).length === 0) {
-    if (strat === 'industry') push({ issuer, cmd: { type: 'setTarget', bodyId: body.id, material: 'components', amount: 300 } });
-    else if (strat === 'conserve') push({ issuer, cmd: { type: 'setTarget', bodyId: body.id, material: 'iron', amount: 3000 } });
-    else push({ issuer, cmd: { type: 'setTarget', bodyId: body.id, material: 'silicate', amount: 5000 } });
+    if (strat === 'industry') push({ issuer, cmd: { type: 'setTarget', bodyId: body.id, material: 'components', amount: at(300) } });
+    else if (strat === 'conserve') push({ issuer, cmd: { type: 'setTarget', bodyId: body.id, material: 'iron', amount: at(3000) } });
+    else push({ issuer, cmd: { type: 'setTarget', bodyId: body.id, material: 'silicate', amount: at(5000) } });
   }
   void d;
 }
@@ -164,7 +175,10 @@ export function aiCommands(state: GameState): Envelope[] {
         // first): with slower open research a full colony core otherwise stalls (500k land colony, M1).
         const body = findBody(state, col.bodyId)!;
         const d = designOf(state, st.id);
-        for (const sec of body.sectors) {
+        // KOMPLEKS-3: only once the own habitat has no free slot left; before, the crossing chain of a small colony
+        // with plenty of room came before its vehicles for weeks (KI-0057).
+        const room = body.sectors.some((q) => q.owner === st.id && blockedReason(d, body, q) === null && freeFoot(body, q, 1) !== null);
+        for (const sec of room ? [] : body.sectors) {
           if (sec.owner !== st.id || blockedReason(d, body, sec) === null) continue;
           const medium = isOcean(body, sec) ? 'liquid' : 'land';
           if (canCrossBuild(st, medium)) continue;
@@ -174,7 +188,14 @@ export function aiCommands(state: GameState): Envelope[] {
       }
       // F6.0: after the first week, local vehicles (their chain) once the colony feeds itself.
       // F6.1-03: with geology, so the first scouts carry a sample probe (deposit analysis after the map is known).
-      if (state.tick >= 7 * 1440 && !need.size && (!hasTech(st, VEHICLE_TECH) || !hasTech(st, 'B_GEOLOGY'))) for (const id of closePrereqs(new Set([VEHICLE_TECH, 'B_GEOLOGY']))) if (!hasTech(st, id)) need.add(id);
+      // KOMPLEKS-3: grown vehicles are made of biomass: without its principle the vehicle technology alone gives nothing.
+      const fleet = styleOf(st) === 'biological' && (!hasTech(st, VEHICLE_TECH) || !hasTech(st, 'A_BIOMASS')) ? [VEHICLE_TECH, 'A_BIOMASS'] : [VEHICLE_TECH, 'B_GEOLOGY'];
+      // A colony without laboratories lives on open research, which slows with every technology learnt: it starts on
+      // the first day, before side subjects make the same points last weeks longer.
+      const bench = state.bodies.some((b) => b.sectors.some((q) => q.owner === st.id && LAB_TYPES.some((t) => (q.buildings[t] ?? 0) > 0)));
+      if (state.tick >= (bench ? 7 : 1) * 1440 && !need.size && fleet.some((id) => !hasTech(st, id))) for (const id of closePrereqs(new Set(fleet))) if (!hasTech(st, id)) need.add(id);
+      // KOMPLEKS-3: a full complex with free ground beside it waits only for the wider hull.
+      if (!need.size) for (const id of closePrereqs(new Set(widthNeed(state, st)))) if (!hasTech(st, id)) need.add(id);
       const sim = structuredClone(rs);
       for (let k = rs.projects.length; k < RESEARCH_PARALLEL && mine.length < AI_BUDGET; k++) {
         const t = suggestResearch(sim, sim.focus, rate, need);
@@ -208,14 +229,27 @@ const stored = (q: Sector) => (q.buildings.storage ?? 0) + (q.undergroundBuildin
  */
 function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[], sent: ReadonlySet<Id>): void {
   const book = st.vehicles;
-  if (!book || !st.research || !hasTech(st, VEHICLE_TECH)) return;
+  if (!book || !st.research) return;
   const issue = (cmd: Command): boolean => {
     if (mine.length >= AI_BUDGET) return false;
+    // The planner of this round may already take the last slot of that tile.
+    if (cmd.type === 'build' && mine.some((e) => e.cmd.type === 'build' && e.cmd.bodyId === cmd.bodyId && e.cmd.sector === cmd.sector)) return false;
     const env: Envelope = { issuer: st.id, cmd };
     if (!validateCommand(state, env).ok) return false;
     mine.push(env);
     return true;
   };
+  if (!hasTech(st, VEHICLE_TECH) || (book.style === 'biological' && !hasTech(st, 'A_BIOMASS'))) {
+    // KOMPLEKS-3 (KI-0057): a mechanical colony starts with its vehicle works, a bio-organic one has to build the
+    // laboratory: once steel is made it comes first, at a depot, and its science shortens the way to the vehicles.
+    const col = st.life!.colonies[0];
+    const b = col && findBody(state, col.bodyId);
+    if (book.style !== 'biological' || !b || col.orders.length) return;
+    const own = b.sectors.filter((q) => q.owner === st.id);
+    if (!own.some((q) => (q.buildings.refinery ?? 0) > 0) || own.some((q) => (q.buildings.biolab ?? 0) > 0)) return;
+    for (const sec of [...own].sort((x, y) => Number(stored(y)) - Number(stored(x)) || x.index - y.index)) if (issue({ type: 'build', bodyId: b.id, sector: sec.index, building: 'biolab' })) return;
+    return;
+  }
   const home = st.life!.colonies[0] ? findBody(state, st.life!.colonies[0].bodyId) : undefined;
   // F6.1-03: a class whose facility already stands comes first (an amphibious colony with a
   // coastal biolab builds a sea scout there instead of waiting for a land biolab forever).

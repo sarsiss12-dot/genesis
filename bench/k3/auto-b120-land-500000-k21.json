@@ -1,0 +1,244 @@
+{
+ "pop": 500000,
+ "kind": "land",
+ "days": 120,
+ "events": {
+  "commandRejected": 1560
+ },
+ "techDay": {
+  "0:B_LOGISTICS": 22,
+  "0:B_MATERIALS": 23,
+  "1:C_VEHICLES": 30,
+  "0:C_VEHICLES": 31,
+  "1:B_LOGISTICS": 31,
+  "1:B_MATERIALS": 39
+ },
+ "invalid": [],
+ "rows": [
+  [
+   {
+    "i": 0,
+    "tiles": 45,
+    "people": 631800,
+    "widths": [
+     0,
+     57,
+     0,
+     0
+    ],
+    "families": {
+     "life": "5/5 0/5 5/5 3/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5",
+     "food": "5/5 5/5 5/5 5/5 5/5 4/5 4/5 5/5 2/5 4/5 4/5 3/5 3/5 5/5 3/5 3/5 5/5 5/5",
+     "energy": "2/5 1/5 5/5 4/5 1/5",
+     "mine": "2/5",
+     "industry": "3/5",
+     "science": "2/5 5/5",
+     "logistics": "1/5 2/5 1/5 1/5 1/5 1/5 1/5"
+    },
+    "freeSlots": 42,
+    "food": [
+     30881,
+     26325
+    ],
+    "workforce": 379060,
+    "jobs": [
+     400,
+     700,
+     680
+    ],
+    "build": {
+     "housing": 702,
+     "storage": 7,
+     "solar": 8,
+     "geothermal": 3,
+     "pylon": 23,
+     "biolab": 5,
+     "observatory": 1,
+     "mine": 2,
+     "admin": 1,
+     "workshop": 1,
+     "refinery": 2,
+     "battery": 2,
+     "tank": 30,
+     "pump": 87,
+     "ranch": 322,
+     "techlab": 1,
+     "farm": 130
+    },
+    "stock": {
+     "silicate": 3000,
+     "carbon": 600,
+     "iron": 1500,
+     "copper": 800,
+     "steel": 400,
+     "wire": 201,
+     "components": 100,
+     "fuel": 60
+    },
+    "log": {
+     "build:refinery": 2,
+     "FOUND:science": 2,
+     "build:biolab": 5,
+     "build:housing": 7,
+     "build:techlab": 1,
+     "FOUND:energy": 3,
+     "build:solar": 5,
+     "build:mine": 1,
+     "FOUND:logistics": 1,
+     "build:storage": 1,
+     "build:geothermal": 1,
+     "FOUND:life": 2,
+     "build:observatory": 1
+    }
+   }
+  ],
+  [
+   {
+    "i": 1,
+    "tiles": 32,
+    "people": 642098,
+    "widths": [
+     0,
+     19,
+     2,
+     1
+    ],
+    "families": {
+     "life": "5/5 22/5 1/5 5/5 5/5 16/5 10/5 9/5",
+     "food": "1/5 8/5",
+     "energy": "5/5 10/10 15/15 10/10 5/5 4/5 5/5",
+     "mine": "",
+     "industry": "2/5 5/5",
+     "science": "2/5 5/5",
+     "logistics": "6/5"
+    },
+    "freeSlots": 46,
+    "food": [
+     24582,
+     21404
+    ],
+    "workforce": 333870,
+    "jobs": [
+     200,
+     700,
+     680
+    ],
+    "build": {
+     "housing": 717,
+     "pump": 64,
+     "solar": 49,
+     "biolab": 5,
+     "refinery": 2,
+     "techlab": 1,
+     "observatory": 1,
+     "mine": 1,
+     "storage": 2,
+     "admin": 1,
+     "pylon": 7,
+     "tank": 25,
+     "farm": 356,
+     "workshop": 1,
+     "geothermal": 2
+    },
+    "stock": {
+     "silicate": 1288,
+     "carbon": 600,
+     "iron": 3000,
+     "copper": 800,
+     "aluminum": 400,
+     "steel": 401,
+     "wire": 201,
+     "alloy": 100,
+     "components": 100,
+     "fuel": 60,
+     "biomass": 200
+    },
+    "log": {
+     "build:housing": 8,
+     "FOUND:industry": 1,
+     "build:refinery": 2,
+     "FOUND:life": 2,
+     "FOUND:food": 1,
+     "build:pump": 1,
+     "FOUND:science": 2,
+     "build:biolab": 5,
+     "build:techlab": 1,
+     "build:observatory": 1,
+     "FOUND:energy": 6,
+     "build:solar": 50,
+     "GROW:energy": 4
+    }
+   }
+  ]
+ ],
+ "hulls": [
+  "d3 0 found science s12 | ",
+  "d6 0 found energy s14 | s8:5/5:bitişik boş yuva yok: yuva 2 dolu (Lojistik kompleksi) ; s9:2/5:bitişik boş yuva yok: yuva 2 dolu (Yaşam kompleksi)",
+  "d13 0 found logistics s0 | s8:2/5:bitişik boş yuva yok: yuva 1 dolu (Enerji kompleksi) ; s17:1/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s18:1/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s21:1/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s22:1/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s31:1/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi)",
+  "d13 0 found energy s3 | s8:5/5:bitişik boş yuva yok: yuva 2 dolu (Lojistik kompleksi) ; s9:4/5:bitişik boş yuva yok: yuva 2 dolu (Yaşam kompleksi) ; s14:1/5:Gelişmiş kompleks (2 yuva) için araştırma gerekli: Depo ve stok düzeni",
+  "d16 0 found energy s0 | s3:1/5:Gelişmiş kompleks (2 yuva) için araştırma gerekli: Depo ve stok düzeni ; s8:5/5:bitişik boş yuva yok: yuva 2 dolu (Lojistik kompleksi) ; s9:4/5:bitişik boş yuva yok: yuva 2 dolu (Yaşam kompleksi) ; s14:1/5:Gelişmiş kompleks (2 yuva) için araştırma gerekli: Depo ve stok düzeni",
+  "d21 0 found life s0 | s7:5/5:bitişik boş yuva yok: yuva 1 kilitli: zemin fazla engebeli (342 m fark, en çok 160 m) ; s9:3/5:bitişik boş yuva yok: yuva 1 dolu (Enerji kompleksi) ; s12:2/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s13:2/5:Gelişmiş kompleks (2 yuva) için araştırma gerekli: Depo ve stok düzeni ; s14:2/5:bitişik boş yuva yok: yuva 2 dolu (Enerji kompleksi) ; s15:2/5:Gelişmiş kompleks (2 yuva) için araştırma gerekli: Depo ve stok düzeni ; s17:2/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s18:2/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s19:2/5:bitişik boş yuva yok: yuva 1 kilitli: zemin fazla engebeli (519 m fark, en çok 160 m) ; s20:2/5:bitişik boş yuva yok: yuva 1 kilitli: zemin fazla engebeli (214 m fark, en çok 160 m) ; s21:2/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s22:2/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s25:2/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s26:2/5:bitişik boş yuva yok: yuva 1 kilitli: zemin fazla engebeli (322 m fark, en çok 160 m) ; s27:2/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s28:2/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s29:2/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s30:2/5:bitişik boş yuva yok: yuva 1 kilitli: zemin fazla engebeli (301 m fark, en çok 160 m) ; s31:2/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s32:2/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s52:2/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi)",
+  "d22 1 found industry s6 | s17:5/5:bitişik boş yuva yok: yuva 2 dolu (Lojistik kompleksi)",
+  "d22 1 found life s4 | s7:22/5:bitişik boş yuva yok: yuva 1 kilitli: zemin fazla engebeli (529 m fark, en çok 160 m) ; s18:5/5:bitişik boş yuva yok: yuva 2 dolu (Yaşam kompleksi) ; s18:5/5:bitişik boş yuva yok: yuva 1 dolu (Yaşam kompleksi) ; s19:16/5:bitişik boş yuva yok: yuva 1 kilitli: zemin fazla engebeli (240 m fark, en çok 160 m) ; s20:10/5:bitişik boş yuva yok: yuva 2 dolu (Yaşam kompleksi) ; s20:9/5:bitişik boş yuva yok: yuva 1 dolu (Yaşam kompleksi)",
+  "d23 1 found food s5 | s18:8/5:bitişik boş yuva yok: yuva 2 dolu (Yaşam kompleksi)",
+  "d25 0 found science s3 | s12:5/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi)",
+  "d25 1 found science s6 | ",
+  "d31 1 found energy s5 | s17:5/5:bitişik boş yuva yok: yuva 2 dolu (Lojistik kompleksi)",
+  "d33 1 found science s5 | s6:5/5:bitişik boş yuva yok: yuva 1 dolu (Endüstri kompleksi)",
+  "d39 1 found energy s8 | s5:5/5:bitişik boş yuva yok: yuva 1 dolu (Besin ve sıvı kompleksi) ; s17:5/5:bitişik boş yuva yok: yuva 2 dolu (Lojistik kompleksi)",
+  "d46 1 grow energy s8 w1",
+  "d56 1 found energy s9 | s5:5/5:bitişik boş yuva yok: yuva 1 dolu (Besin ve sıvı kompleksi) ; s8:10/10:bitişik boş yuva yok: yuva 1 kilitli: zemin fazla engebeli (277 m fark, en çok 160 m) ; s17:5/5:bitişik boş yuva yok: yuva 2 dolu (Lojistik kompleksi)",
+  "d65 1 grow energy s9 w1",
+  "d74 1 grow energy s9 w2",
+  "d85 1 found energy s10 | s5:5/5:bitişik boş yuva yok: yuva 1 dolu (Besin ve sıvı kompleksi) ; s8:10/10:bitişik boş yuva yok: yuva 1 kilitli: zemin fazla engebeli (277 m fark, en çok 160 m) ; s9:15/15:kompleks en büyük boyutta (mega) ; s17:5/5:bitişik boş yuva yok: yuva 2 dolu (Lojistik kompleksi)",
+  "d94 1 grow energy s10 w1",
+  "d102 1 found life s10 | s4:5/5:bitişik boş yuva yok: yuva 1 kilitli: zemin fazla engebeli (3061 m fark, en çok 160 m) ; s7:22/5:bitişik boş yuva yok: yuva 1 kilitli: zemin fazla engebeli (529 m fark, en çok 160 m) ; s18:5/5:bitişik boş yuva yok: yuva 2 dolu (Yaşam kompleksi) ; s18:5/5:bitişik boş yuva yok: yuva 1 dolu (Yaşam kompleksi) ; s19:16/5:bitişik boş yuva yok: yuva 1 kilitli: zemin fazla engebeli (240 m fark, en çok 160 m) ; s20:10/5:bitişik boş yuva yok: yuva 2 dolu (Yaşam kompleksi) ; s20:9/5:bitişik boş yuva yok: yuva 1 dolu (Yaşam kompleksi)",
+  "d103 1 found energy s14 | s5:5/5:bitişik boş yuva yok: yuva 1 dolu (Besin ve sıvı kompleksi) ; s8:10/10:bitişik boş yuva yok: yuva 1 kilitli: zemin fazla engebeli (277 m fark, en çok 160 m) ; s9:15/15:kompleks en büyük boyutta (mega) ; s10:10/10:bitişik boş yuva yok: yuva 3 dolu (Yaşam kompleksi) ; s17:5/5:bitişik boş yuva yok: yuva 2 dolu (Lojistik kompleksi)",
+  "d105 0 found life s3 | s0:5/5:bitişik boş yuva yok: yuva 2 dolu (Enerji kompleksi) ; s7:5/5:bitişik boş yuva yok: yuva 1 kilitli: zemin fazla engebeli (342 m fark, en çok 160 m) ; s9:3/5:bitişik boş yuva yok: yuva 1 dolu (Enerji kompleksi) ; s12:2/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s13:2/5:OK ; s14:2/5:bitişik boş yuva yok: yuva 2 dolu (Enerji kompleksi) ; s15:2/5:OK ; s17:2/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s18:2/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s19:2/5:bitişik boş yuva yok: yuva 1 kilitli: zemin fazla engebeli (519 m fark, en çok 160 m) ; s20:2/5:bitişik boş yuva yok: yuva 1 kilitli: zemin fazla engebeli (214 m fark, en çok 160 m) ; s21:2/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s22:2/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s25:2/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s26:2/5:bitişik boş yuva yok: yuva 1 kilitli: zemin fazla engebeli (322 m fark, en çok 160 m) ; s27:2/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s28:2/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s29:2/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s30:2/5:bitişik boş yuva yok: yuva 1 kilitli: zemin fazla engebeli (301 m fark, en çok 160 m) ; s31:2/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s32:2/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s52:2/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi)",
+  "d112 1 found energy s15 | s5:5/5:bitişik boş yuva yok: yuva 1 dolu (Besin ve sıvı kompleksi) ; s8:10/10:bitişik boş yuva yok: yuva 1 kilitli: zemin fazla engebeli (277 m fark, en çok 160 m) ; s9:15/15:kompleks en büyük boyutta (mega) ; s10:10/10:bitişik boş yuva yok: yuva 3 dolu (Yaşam kompleksi) ; s14:5/5:bitişik boş yuva yok: yuva 1 kilitli: zemin fazla engebeli (234 m fark, en çok 160 m) ; s17:5/5:bitişik boş yuva yok: yuva 2 dolu (Lojistik kompleksi)"
+ ],
+ "says": [
+  [
+   "d1 free 132858:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d3 free 131552:- sanayi otomasyonu durdu: rafineri siparişi zaten bekliyor",
+   "d5 free 134762:+ mine s7 Silikat (taş) (Si) stoku hedefin altında",
+   "d6 free 147169:- ihtiyaç yok (hedefler karşılanıyor)"
+  ],
+  [
+   "d1 free 126124:- rafineri yok: çelik/tel üretilemiyor: sektör 0: türünüzün yaşam alanı dışında (kara; araştırma: Kara yaşam desteği)",
+   "d3 free 129052:+ housing s18 konut doluluğu ≥ %92",
+   "d4 free 128817:- rafineri yok: çelik/tel üretilemiyor: sektör 0: türünüzün yaşam alanı dışında (kara; araştırma: Kara yaşam desteği)",
+   "d22 free 149611:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d25 free 150196:- sanayi otomasyonu durdu: rafineri siparişi zaten bekliyor",
+   "d27 free 149927:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d30 free 165096:+ solar s5 enerji açığı veya bağlantısız tüketici",
+   "d31 free 166228:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d35 free 164995:+ solar s5 enerji açığı veya bağlantısız tüketici",
+   "d36 free 164649:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d52 free 169537:+ solar s8 enerji açığı veya bağlantısız tüketici",
+   "d53 free 164443:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d55 free 170920:+ solar s9 enerji açığı veya bağlantısız tüketici",
+   "d56 free 171111:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d58 free 172818:+ solar s9 enerji açığı veya bağlantısız tüketici",
+   "d59 free 172705:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d69 free 173773:+ solar s9 enerji açığı veya bağlantısız tüketici",
+   "d70 free 170943:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d73 free 175851:+ biolab s5 araştırma önceliği: Biyolojik bilim",
+   "d74 free 174339:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d78 free 177133:+ solar s9 enerji açığı veya bağlantısız tüketici",
+   "d79 free 176454:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d81 free 176847:+ solar s9 enerji açığı veya bağlantısız tüketici",
+   "d82 free 176395:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d84 free 173619:+ solar s10 enerji açığı veya bağlantısız tüketici",
+   "d85 free 176336:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d98 free 181650:+ solar s10 enerji açığı veya bağlantısız tüketici",
+   "d99 free 180291:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d101 free 181138:+ solar s10 enerji açığı veya bağlantısız tüketici",
+   "d102 free 181012:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d107 free 184647:+ solar s14 enerji açığı veya bağlantısız tüketici",
+   "d108 free 184420:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d118 free 186351:+ solar s15 enerji açığı veya bağlantısız tüketici",
+   "d119 free 186111:- ihtiyaç yok (hedefler karşılanıyor)"
+  ]
+ ]
+}

@@ -1,0 +1,172 @@
+{
+ "pop": 500000,
+ "kind": "aquatic",
+ "days": 120,
+ "events": {},
+ "techDay": {
+  "0:B_LOGISTICS": 22,
+  "0:B_MATERIALS": 23,
+  "0:C_VEHICLES": 31
+ },
+ "invalid": [],
+ "rows": [
+  [
+   {
+    "i": 0,
+    "tiles": 25,
+    "people": 631800,
+    "widths": [
+     0,
+     47,
+     0,
+     0
+    ],
+    "families": {
+     "life": "2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 5/5 5/5 4/5 3/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5",
+     "food": "5/5 5/5 5/5 5/5 3/5 4/5 4/5 4/5 4/5 4/5 4/5 4/5 1/5 3/5 3/5",
+     "energy": "1/5 1/5 4/5",
+     "mine": "5/5",
+     "industry": "4/5",
+     "science": "2/5 5/5",
+     "logistics": "1/5 1/5 2/5 1/5"
+    },
+    "freeSlots": 12,
+    "food": [
+     20802,
+     17112
+    ],
+    "workforce": 379060,
+    "jobs": [
+     1000,
+     950,
+     680
+    ],
+    "build": {
+     "housing": 702,
+     "pump": 59,
+     "pylon": 13,
+     "ranch": 308,
+     "geothermal": 6,
+     "biolab": 5,
+     "observatory": 1,
+     "techlab": 1,
+     "storage": 4,
+     "workshop": 1,
+     "refinery": 3,
+     "tank": 24,
+     "mine": 5,
+     "admin": 1
+    },
+    "stock": {
+     "silicate": 7450,
+     "carbon": 266,
+     "iron": 2418,
+     "copper": 1122,
+     "steel": 2008,
+     "wire": 1005,
+     "components": 502,
+     "fuel": 301,
+     "biomass": 200
+    },
+    "log": {
+     "build:refinery": 3,
+     "build:mine": 4,
+     "FOUND:science": 2,
+     "build:biolab": 5,
+     "build:techlab": 1,
+     "build:geothermal": 4,
+     "build:housing": 7,
+     "FOUND:energy": 2,
+     "build:observatory": 1
+    }
+   }
+  ],
+  [
+   {
+    "i": 1,
+    "tiles": 32,
+    "people": 1483,
+    "widths": [
+     0,
+     14,
+     0,
+     0
+    ],
+    "families": {
+     "life": "10/5 9/5 30/5 14/5 13/5 5/5 2/5 14/5 13/5",
+     "food": "20/5",
+     "energy": "10/5",
+     "mine": "10/5",
+     "industry": "9/5",
+     "science": "",
+     "logistics": "11/5"
+    },
+    "freeSlots": 58,
+    "food": [
+     32,
+     59
+    ],
+    "workforce": 751,
+    "jobs": [
+     200,
+     200,
+     0
+    ],
+    "build": {
+     "farm": 2000,
+     "housing": 612,
+     "workshop": 1,
+     "storage": 2,
+     "pump": 75,
+     "geothermal": 3,
+     "pylon": 4,
+     "tank": 30,
+     "mine": 1,
+     "admin": 1
+    },
+    "stock": {
+     "silicate": 2000,
+     "carbon": 200,
+     "iron": 800,
+     "copper": 100,
+     "steel": 150,
+     "wire": 60
+    },
+    "log": {}
+   }
+  ]
+ ],
+ "hulls": [
+  "d3 0 found science s8 | ",
+  "d11 0 found energy s9 | s13:4/5:bitişik boş yuva yok: yuva 2 dolu (Endüstri kompleksi)",
+  "d14 0 found energy s5 | s9:1/5:bitişik boş yuva yok: yuva 1 dolu (Yaşam kompleksi) ; s13:4/5:bitişik boş yuva yok: yuva 2 dolu (Endüstri kompleksi)",
+  "d25 0 found science s6 | s8:5/5:bitişik boş yuva yok: yuva 1 dolu (Yaşam kompleksi)"
+ ],
+ "says": [
+  [
+   "d1 free 181597:- sanayi otomasyonu durdu: maden siparişi zaten bekliyor",
+   "d5 free 191639:- Silikat (taş) (Si) stoku hedefin altında: sektör dolu: boş uygun yuva yok (3 yuva)",
+   "d6 free 191344:- sanayi otomasyonu durdu: enerji açığı: yeni maden çalışamaz (50 kW)",
+   "d9 free 196815:- sanayi otomasyonu durdu: maden siparişi zaten bekliyor",
+   "d11 free 197415:- Silikat (taş) (Si) stoku hedefin altında: sektör dolu: boş uygun yuva yok (3 yuva)",
+   "d12 free 197469:- sanayi otomasyonu durdu: enerji açığı: yeni maden çalışamaz (50 kW)",
+   "d14 free 198655:- Silikat (taş) (Si) stoku hedefin altında: sektör dolu: boş uygun yuva yok (3 yuva)",
+   "d17 free 200073:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d24 free 203159:- sanayi otomasyonu durdu: Karbon: bilinen rezerv yok (analiz edilmiş damar yok veya tükendi)",
+   "d55 free 218745:- sanayi otomasyonu durdu: Bakır: bilinen rezerv yok (analiz edilmiş damar yok veya tükendi)",
+   "d101 free 242512:- sanayi otomasyonu durdu: Demir: bilinen rezerv yok (analiz edilmiş damar yok veya tükendi)"
+  ],
+  [
+   "d1 free -402626:- besin açığı: sektör dolu: boş uygun yuva yok (3 yuva)",
+   "d4 free -402626:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d5 free -402626:- besin açığı: sektör dolu: boş uygun yuva yok (3 yuva)",
+   "d6 free -402626:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d7 free -408970:- besin açığı: sektör dolu: boş uygun yuva yok (3 yuva)",
+   "d8 free -421653:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d12 free -466352:- besin açığı: sektör dolu: boş uygun yuva yok (3 yuva)",
+   "d13 free -476166:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d14 free -485489:- besin açığı: sektör dolu: boş uygun yuva yok (3 yuva)",
+   "d15 free -494346:- ihtiyaç yok (hedefler karşılanıyor)"
+  ]
+ ]
+}

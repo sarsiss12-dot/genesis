@@ -382,7 +382,7 @@ export class EconomyPanel {
     box.dataset.role = 'ep-material';
     const tgt = targetOf(col, m);
     const recipes = RECIPES.filter((r) => r.out === m || r.inputs.some((i) => m in i)).map((r) => r.label);
-    this.add('p', `${MATERIAL_LABEL[m]}: hedef stok ${tgt} t${col.targets[m] !== undefined ? ' (elle)' : ' (varsayılan)'} — madenler/fabrikalar hedefin en gerisindeki kaynağı seçer.`, undefined, box);
+    this.add('p', `${MATERIAL_LABEL[m]}: hedef stok ${tgt} t${col.targets[m] !== undefined ? ' (elle)' : ' (varsayılan, nüfusa göre)'} — madenler/fabrikalar hedefin en gerisindeki kaynağı seçer.`, undefined, box);
     if (recipes.length) this.add('p', `Tarifler: ${recipes.join(' · ')}`, 'hint', box);
     if (reasons.length) this.add('p', `Neden: ${reasons.join('; ')}`, 'warn', box);
     const row = this.add('div', '', 'lp-row', box);

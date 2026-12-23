@@ -35,12 +35,14 @@ describe('K3-1 AI underground mining', () => {
     const seen: string[] = [];
     let dug = 0;
     for (let d = 0; d < 60 && !dug; d++) {
-      for (let k = 0; k < 1440; k++)
-        for (const e of s.tick()) {
+      for (let k = 0; k < 1440; k++) {
+        const events = s.tick();
+        if (!seen.includes('tech') && hasTech(st, 'B_DEEP_SURVEY')) seen.push('tech');
+        for (const e of events) {
           if (e.type === 'commandRejected' && e.issuer === st.id) seen.push(`REJECTED ${e.commandType}: ${e.reason}`);
           if (e.type === 'surveyDone' && e.stateId === st.id && e.layer === 'underground') seen.push('scan');
         }
-      if (hasTech(st, 'B_DEEP_SURVEY') && !seen.includes('tech')) seen.push('tech');
+      }
       dug = b.sectors.reduce((a, q) => a + (q.owner === st.id ? (q.undergroundBuildings.mine ?? 0) : 0), 0);
     }
     expect(seen.filter((x) => x.startsWith('REJECTED'))).toEqual([]);

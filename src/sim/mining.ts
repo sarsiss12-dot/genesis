@@ -14,7 +14,7 @@
  */
 import { isOcean } from './coords';
 import { depositKnowledge } from './knowledge';
-import { DEFAULT_TARGETS, layerAssayed, lockedReason, MATERIAL_LABEL, minableFor, MINE_RATE, powerAt, targetOf, type GridResult, type MinePlan } from './economy';
+import { layerAssayed, lockedReason, MATERIAL_LABEL, minableFor, MINE_RATE, powerAt, targetOf, type GridResult, type MinePlan } from './economy';
 import { canCrossBuild, techRate } from './research';
 import { blockedReason, designOf } from './speciesRules';
 import { buriedRead, VEIN_DEBIT_PER_SECTOR, veinOf } from './veins';
@@ -99,7 +99,7 @@ export function mineGroups(sec: Sector): MineGroup[] {
 }
 
 /** Stock at which a target counts as full: the stock target; for a chosen resource without one, MANUAL_STOCK. */
-export const stockLimit = (col: Colony, r: Resource, manual: boolean): number => (manual && col.targets[r] === undefined ? Math.max(DEFAULT_TARGETS[r] ?? 0, MANUAL_STOCK) : targetOf(col, r));
+export const stockLimit = (col: Colony, r: Resource, manual: boolean): number => (manual && col.targets[r] === undefined ? Math.max(targetOf(col, r), MANUAL_STOCK) : targetOf(col, r));
 
 interface HourInput {
   /** Working copy of the stock (raised by what is dug). */

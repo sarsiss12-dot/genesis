@@ -202,6 +202,22 @@ export function freeFoot(body: Body, sec: Sector, width: number): number | null 
   for (let s = 0; s + width <= MACRO_SLOTS; s++) if (footBlock(body, sec, s, width) === null) return s;
   return null;
 }
+/** Whether a complex that could still be enlarged loses its last adjacent slot to this footprint. */
+export function crowds(body: Body, sec: Sector, foot: readonly [number, number]): boolean {
+  const [s, w] = foot;
+  return (sec.macro ?? []).some((c) => {
+    if (c.want || c.width === 0 || c.width >= MACRO_SLOTS || (c.slot + c.width !== s && s + w !== c.slot)) return false;
+    const ways = [c.slot, c.slot - 1].filter((q) => footBlock(body, sec, q, c.width + 1, c.id) === null).map((q) => (q === c.slot ? c.slot + c.width : c.slot - 1));
+    return ways.length > 0 && ways.every((k) => k >= s && k < s + w);
+  });
+}
+/** KOMPLEKS-3: the free footprint that leaves the standing complexes room to grow; else the first free one. */
+export function roomyFoot(body: Body, sec: Sector, width: number): number | null {
+  const all = [];
+  for (let s = 0; s + width <= MACRO_SLOTS; s++) if (footBlock(body, sec, s, width) === null) all.push(s);
+  const beside = (s: number) => Number(s > 0 && !!complexAtSlot(sec, s - 1)) + Number(s + width < MACRO_SLOTS && !!complexAtSlot(sec, s + width));
+  return all.sort((a, b) => Number(crowds(body, sec, [a, width])) - Number(crowds(body, sec, [b, width])) || beside(a) - beside(b) || a - b)[0] ?? null;
+}
 /** The nearest tile of an owner (by ring distance, then index) with free ground for `width` slots: where to build instead. */
 export function nearestFoot(body: Body, owner: Id | null, from: number, width: number, ok: (sec: Sector) => boolean = () => true): { sector: number; slot: number } | null {
   const n = body.sectors.length;
@@ -305,7 +321,7 @@ export function placeLegal(state: Ids, body: Body, sec: Sector, m: MacroModule, 
     c.modules.push(m);
     return true;
   }
-  const s = freeFoot(body, sec, 1);
+  const s = roomyFoot(body, sec, 1);
   if (s === null) return false;
   newComplex(state, body, sec, familyOf(m.type), [s, 1], true, art).modules.push(m);
   return true;

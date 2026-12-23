@@ -30,6 +30,7 @@ import {
   type TechStatus,
   type TechTree,
 } from '../sim/research';
+import { widthNeed } from '../sim/complexes';
 import { SCIENCE_POOLS, type GameState, type Id, type PoliticalState } from '../sim/types';
 import type { Envelope } from '../sim/commands';
 import { SKY_LABEL, skyFn } from '../sim/sky';
@@ -423,12 +424,14 @@ export function renderResearch(panel: HTMLElement, state: GameState, viewer: Id,
     o.selected = rs.focus === f;
   }
   sel.onchange = () => submit({ issuer: viewer, cmd: { type: 'research', op: 'focus', focus: sel.value as (typeof FOCI)[number] } });
-  const sug = suggestResearch(rs, rs.focus, rate);
+  // KOMPLEKS-3: a full complex that only the width technology keeps from growing makes it the suggestion.
+  const wide = widthNeed(state, st);
+  const sug = suggestResearch(rs, rs.focus, rate, new Set(wide));
   if (sug) {
     const row = panel.appendChild(el('div', 'lp-row rp-sug'));
     row.dataset.role = 'suggestion';
     const eta = etaHours(rs, sug.id, rate);
-    row.appendChild(el('span', undefined, `Önerilen: ${sug.name} (${costText(sug.cost)}${eta !== null ? `, ≈ ${eta} sa` : ''})`));
+    row.appendChild(el('span', undefined, `Önerilen: ${sug.name} (${costText(sug.cost)}${eta !== null ? `, ≈ ${eta} sa` : ''})${wide.includes(sug.id) ? ' — dolu kompleks genişleyebilsin' : ''}`));
     const can = startBlock(rs, sug.id, false);
     btn(can ? 'Kuyruğa ekle' : 'Başlat', `${sug.name} ${can ? 'kuyruğa ekle' : 'başlat'}`, () => cmd(can ? 'queue' : 'start', sug.id), row).dataset.role = 'start-suggested';
   }

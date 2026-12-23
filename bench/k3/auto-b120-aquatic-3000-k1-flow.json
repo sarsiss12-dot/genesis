@@ -1,0 +1,147 @@
+{
+ "pop": 3000,
+ "kind": "aquatic",
+ "days": 120,
+ "events": {},
+ "techDay": {
+  "0:B_LOGISTICS": 73
+ },
+ "invalid": [],
+ "rows": [
+  [
+   {
+    "i": 0,
+    "tiles": 11,
+    "people": 3633,
+    "widths": [
+     0,
+     9,
+     0,
+     0
+    ],
+    "families": {
+     "life": "2/5 1/5",
+     "food": "3/5",
+     "energy": "2/5",
+     "mine": "1/5",
+     "industry": "2/5",
+     "science": "1/5",
+     "logistics": "2/5 1/5"
+    },
+    "freeSlots": 18,
+    "food": [
+     109,
+     99
+    ],
+    "workforce": 2179,
+    "jobs": [
+     200,
+     450,
+     100
+    ],
+    "build": {
+     "workshop": 1,
+     "storage": 2,
+     "refinery": 1,
+     "geothermal": 2,
+     "pylon": 6,
+     "tank": 1,
+     "housing": 6,
+     "mine": 1,
+     "admin": 1,
+     "pump": 2,
+     "ranch": 2,
+     "biolab": 1
+    },
+    "stock": {
+     "silicate": 2998,
+     "carbon": 600,
+     "iron": 1500,
+     "copper": 800,
+     "steel": 401,
+     "wire": 200,
+     "components": 100,
+     "biomass": 200
+    },
+    "log": {
+     "build:refinery": 1,
+     "build:geothermal": 1,
+     "FOUND:science": 1,
+     "build:biolab": 1
+    }
+   }
+  ],
+  [
+   {
+    "i": 1,
+    "tiles": 32,
+    "people": 9,
+    "widths": [
+     0,
+     9,
+     0,
+     0
+    ],
+    "families": {
+     "life": "2/5 1/5",
+     "food": "5/5 2/5",
+     "energy": "1/5",
+     "mine": "1/5",
+     "industry": "1/5",
+     "science": "",
+     "logistics": "2/5 1/5"
+    },
+    "freeSlots": 63,
+    "food": [
+     0,
+     1
+    ],
+    "workforce": 4,
+    "jobs": [
+     200,
+     200,
+     0
+    ],
+    "build": {
+     "workshop": 1,
+     "storage": 2,
+     "geothermal": 1,
+     "pylon": 4,
+     "tank": 1,
+     "farm": 12,
+     "housing": 6,
+     "mine": 1,
+     "admin": 1,
+     "pump": 1
+    },
+    "stock": {
+     "silicate": 1788,
+     "carbon": 200,
+     "iron": 800,
+     "copper": 100,
+     "steel": 150,
+     "wire": 60
+    },
+    "log": {
+     "build:farm": 2
+    }
+   }
+  ]
+ ],
+ "hulls": [
+  "d97 0 found science s15 | "
+ ],
+ "says": [
+  [
+   "d1 free 77:- ihtiyaç yok (hedefler karşılanıyor)"
+  ],
+  [
+   "d1 free -3313:- besin/sıvı binası inşa ediliyor; başka yatırım bekliyor",
+   "d82 free -4840:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d84 free -4843:- besin/sıvı binası inşa ediliyor; başka yatırım bekliyor",
+   "d86 free -4846:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d92 free -4853:- besin/sıvı binası inşa ediliyor; başka yatırım bekliyor",
+   "d95 free -4856:- ihtiyaç yok (hedefler karşılanıyor)"
+  ]
+ ]
+}

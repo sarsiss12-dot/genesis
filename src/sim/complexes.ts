@@ -12,7 +12,7 @@ import { addMat, buildCostV2, BUILD_WORK, canonicalMats, criticalLoss, DEMOLISH_
 import { isOcean } from './coords';
 import { barrenReach } from './mining';
 import { BUILDING_JOBS, canRanch, colonyFlows, type ColonyFlows } from './life';
-import { capacityOf, complexLabel, FAMILY, familyOf, findComplex, footBlock, footOf, freeFoot, freeModules, growFoot, HULL_COST, HULL_WORK, MACRO_SLOTS, MODULE_UNITS, MODULES_PER_SLOT, newComplex, pendingModules, project, TOGGLE_TYPES, unitsOf, widthLock, WIDTH_LABEL, macroSlots } from './macro';
+import { capacityOf, complexLabel, FAMILY, familyOf, findComplex, footBlock, footOf, freeModules, growFoot, HULL_COST, HULL_WORK, MACRO_SLOTS, MODULE_UNITS, MODULES_PER_SLOT, newComplex, pendingModules, project, roomyFoot, TOGGLE_TYPES, unitsOf, widthLock, WIDTH_LABEL, WIDTH_TECH, macroSlots } from './macro';
 import { findBody } from './orbit';
 import { buildingLock, canCrossBuild } from './research';
 import { scaledCost, speciesEffects, type SpeciesDesign } from './species';
@@ -196,7 +196,7 @@ export function planFound(state: GameState, stId: Id, bodyId: Id, sector: number
   if (n < 1) return fail('kuruluş için en az bir modül seçin');
   const why = addPicks(state, c, out, picks);
   if (why) return fail(why);
-  const s = slot ?? freeFoot(c.body, c.sec, width);
+  const s = slot ?? roomyFoot(c.body, c.sec, width);
   // Ground nothing can stand on names the ground, not a full tile.
   const ground = s === null ? macroSlots(c.body, c.sec) : [];
   if (s === null && ground.every((q) => !q.usable)) return fail(`burada yapı yeri yok: ${ground[0]!.reason}`);
@@ -317,6 +317,20 @@ export function planAuto(state: GameState, stId: Id, bodyId: Id, sector: number,
   return f;
 }
 
+/**
+ * KOMPLEKS-3: technologies that stand between a full complex and its next slot: a complex of the state's own land has no
+ * free place left, the ground beside it is free, only the width is locked. Order: the narrower width first.
+ */
+export function widthNeed(state: GameState, st: PoliticalState): string[] {
+  for (const col of st.life?.colonies ?? []) {
+    const body = findBody(state, col.bodyId)!;
+    for (const sec of body.sectors) {
+      if (sec.owner !== st.id) continue;
+      for (const x of sec.macro ?? []) if (x.width > 0 && x.width < MACRO_SLOTS && !x.legacy && freeModules(col, x) === 0 && widthLock(st, x.width + 1) && !('reason' in growFoot(body, sec, x))) return x.width === 1 ? [WIDTH_TECH[2]!] : [WIDTH_TECH[2]!, WIDTH_TECH[3]!];
+    }
+  }
+  return [];
+}
 /** Queue a valid plan: link pylons, hull, modules. Returns the first order (hull or module). */
 export function applyPlan(state: GameState, st: PoliticalState, col: Colony, p: ComplexPlan, zone: Id | null = null): WorkOrder {
   const body = findBody(state, p.bodyId)!;

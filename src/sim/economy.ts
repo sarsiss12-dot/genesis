@@ -29,7 +29,7 @@
 import { mineOptions, planMines, type DigLedger } from './mining';
 import { buriedRead } from './veins';
 import { siteArt } from './sites';
-import { findComplex, freeModules, inSync, newModule, project, PYLON_QUOTA, reconcile, sectorModules, tidy, unitsOf } from './macro';
+import { crowds, findComplex, freeModules, inSync, newModule, project, PYLON_QUOTA, reconcile, sectorModules, tidy, unitsOf } from './macro';
 import { hullOf, moduleScrap, planAuto, type ComplexPlan, applyPlan as applyComplexPlan } from './complexes';
 import { hash32, isLiquidSector } from './biosphere';
 import { isOcean } from './coords';
@@ -122,7 +122,7 @@ export function minableFor(st: Pick<PoliticalState, 'research'>): readonly Resou
 /** Default target stocks: mining and production run toward these (player-adjustable per colony). */
 export const DEFAULT_TARGETS: Readonly<MaterialMap> = { silicate: 3000, iron: 1500, carbon: 600, nickel: 200, copper: 800, aluminum: 400, titanium: 200, steel: 400, wire: 200, alloy: 100, components: 100, fuel: 60, biomass: 0 };
 export function targetOf(col: Colony, m: Material): number {
-  return col.targets[m] ?? DEFAULT_TARGETS[m] ?? 0;
+  return col.targets[m] ?? Math.floor(((DEFAULT_TARGETS[m] ?? 0) * (col.scale ?? 1000)) / 1000);
 }
 /** Raw inputs are never refined below this (critical construction material stays available). */
 export const INPUT_FLOOR = 150;
@@ -1870,7 +1870,8 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
   // F4.1-03 auto target: keep three days of the solvent in reach (cisterns hold two).
   if (allow('mixed') && f.liquidUse > 0 && f.liquidFull > f.liquidUse && f.liquidCap < f.liquidUse * 72 && !queued('tank')) add('tank', 'sıvı tank kapasitesi 3 günden az', () => 1);
   const pv = (i: number, b: BuildingType, tier: ModuleTier = 's') => buildPreview(state, st.id, body.id, i, b, 'surface', null, { tier, f });
-  const OPS = { module: 0, raise: 0, grow: 1, found: 2 } as const;
+  // KOMPLEKS-3: a new complex on the last slot beside a standing one comes last (it would keep that one narrow for good).
+  const rankOf = (i: number, p: Preview) => (!p.plan ? 0 : p.plan.op === 'found' ? (p.plan.foot && crowds(body, body.sectors[i]!, p.plan.foot) ? 3 : 2) : p.plan.op === 'grow' ? 1 : 0);
   for (const w of want) {
     // KOMPLEKS-1: sites by yield; among those close to the best one a free module place comes first,
     // then enlarging a complex, then a new complex (no new facility while an existing one has room).
@@ -1881,7 +1882,7 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
         if (best && (best.op === 0 || x.v * 1000 < best.v * REUSE_PERMILLE)) break;
         const p = pv(x.i, w.b, tier);
         if (!p.ok) continue;
-        const op = p.plan ? OPS[p.plan.op] : 0;
+        const op = rankOf(x.i, p);
         if (!best) best = { ...x, op };
         else if (op < best.op) best = { i: x.i, v: best.v, op };
       }
@@ -1913,6 +1914,15 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
       }
     }
   }
+  // KOMPLEKS-3: no place on the grid for a power user: free ground the grid can be brought to (the order carries its own
+  // pylons). Before, a colony whose served tiles were full never built its laboratories.
+  for (const w of want) {
+    if (!isPowerConsumer(w.b) || w.b === 'mine') continue;
+    const nodes = est.grid.components.flatMap((c) => c.nodes);
+    const n = body.sectors.length;
+    const dist = (i: number) => nodes.reduce((a, x) => Math.min(a, ring(x, i, n)), n);
+    for (const i of owned.filter((q) => w.score(body.sectors[q]!) <= 0).sort((a, b) => dist(a) - dist(b) || a - b)) if (pv(i, w.b).ok) return { building: w.b, sector: i, layer: 'surface', reason: `${w.why}; şebeke hattı birlikte çekiliyor` };
+  }
   if (!want.length) return { none: held.length ? `sanayi otomasyonu durdu: ${held[0]}` : 'ihtiyaç yok (hedefler karşılanıyor)' };
   const first = want[0]!;
   // F5.1-03: every sector with room is beyond depot range: a storage depot extends the crews' reach
@@ -1933,25 +1943,55 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
       }
     if (pick >= 0) return { building: 'storage', sector: pick, layer: 'surface', reason: `${first.why}; boş alan depo menzili dışında, depo ağı uzatılıyor` };
   }
-  const any = owned.find((i) => !pv(i, first.b).ok);
+  // The reason of the tile people live on tells more than that of the first (often uninhabitable) one.
+  const any = [...owned].sort((x, y) => body.sectors[y]!.population - body.sectors[x]!.population || x - y).find((i) => !pv(i, first.b).ok);
   return { none: `${first.why}: ${any !== undefined ? (pv(any, first.b).reason ?? 'uygun yer yok') : 'uygun yer yok'}` };
 }
 
+/**
+ * Full automation of the colony's zones. KOMPLEKS-3 (DEC-0077): a need of the colony is met anywhere in its automated
+ * land, not only inside the zone whose turn it is: zones of one kind (and mixed ones) look at their tiles together, so a
+ * module takes the free place next door and a full complex is enlarged there, instead of every zone founding its own
+ * small one. The zone the work lies in pays from its budget and counts it; a zone with a template plans for itself, and
+ * land outside full-automation zones is never touched.
+ */
 function zoneAutomation(state: GameState, st: PoliticalState, col: Colony, f: ColonyFlows, events: TickEvent[]): void {
   const body = findBody(state, col.bodyId)!;
-  for (const z of col.zones) {
-    if (z.auto !== 'full' || z.kind === 'protect') continue;
-    if (col.orders.filter((o) => o.zone === z.id && o.after === undefined).length >= ZONE_MAX_OPEN) continue;
-    const s = suggestBuild(state, st, col, f, rangeSectors(z.from, z.to, body.sectors.length), z.kind, z.plan);
-    if ('none' in s) continue;
+  const n = body.sectors.length;
+  const live = col.zones.filter((z) => z.auto === 'full' && z.kind !== 'protect');
+  const open = (z: Zone) => col.orders.filter((o) => o.zone === z.id && o.after === undefined).length < ZONE_MAX_OPEN;
+  const tilesOf = (z: Zone) => rangeSectors(z.from, z.to, n);
+  /** Order the suggestion on the account of the first zone it lies in that has a free crew and the budget. */
+  const order = (s: Suggestion, payers: readonly Zone[]): boolean => {
     const p = buildPreview(state, st.id, body.id, s.sector, s.building, s.layer, null, { tier: s.tier ?? 's', f });
     // KOMPLEKS-1: the budget pays the whole group (hull, module and grid link), as the stock does.
     const price = total(p.cost) + total(p.gridPlan?.cost ?? {});
-    if (!p.ok || z.spent + price > z.budget) continue;
+    const z = payers.find((q) => open(q) && tilesOf(q).includes(s.sector) && q.spent + price <= q.budget);
+    if (!p.ok || !z) return false;
     if (p.plan) applyComplexPlan(state, st, col, p.plan, z.id);
     else placeOrder(state, col, { kind: 'build', sector: s.sector, layer: s.layer, building: s.building, work: p.work, cost: p.cost, zone: z.id });
     z.spent += price;
     events.push({ type: 'commandApplied', issuer: st.id, commandType: 'zoneBuild' });
+    return true;
+  };
+  /** Kinds whose shared land has nothing to do until an order changes that (the same question once per round). */
+  const idle = new Set<ZoneKind>();
+  for (const z of live) {
+    if (!open(z)) continue;
+    const planned = Object.keys(z.plan ?? {}).length > 0;
+    const shared = planned ? [z] : live.filter((q) => (q === z || q.kind === z.kind || q.kind === 'mixed') && !Object.keys(q.plan ?? {}).length);
+    if (shared.length > 1 && !idle.has(z.kind)) {
+      const s = suggestBuild(state, st, col, f, [...new Set(shared.flatMap(tilesOf))].sort((a, b) => a - b), z.kind);
+      if (!('none' in s) && order(s, shared)) {
+        idle.clear();
+        continue;
+      }
+      idle.add(z.kind);
+      if ('none' in s) continue;
+    }
+    // Alone, or the shared choice cannot be paid where it lies: this zone's own tiles.
+    const own = suggestBuild(state, st, col, f, tilesOf(z), z.kind, z.plan);
+    if (!('none' in own) && order(own, [z])) idle.clear();
   }
 }
 

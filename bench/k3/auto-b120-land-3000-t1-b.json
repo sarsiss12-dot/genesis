@@ -1,0 +1,159 @@
+{
+ "pop": 3000,
+ "kind": "land",
+ "days": 120,
+ "events": {},
+ "techDay": {
+  "1:C_VEHICLES": 9,
+  "1:B_LOGISTICS": 72,
+  "0:B_LOGISTICS": 82
+ },
+ "invalid": [],
+ "rows": [
+  [
+   {
+    "i": 0,
+    "tiles": 14,
+    "people": 4094,
+    "widths": [
+     0,
+     12,
+     0,
+     0
+    ],
+    "families": {
+     "life": "2/5 1/5",
+     "food": "1/5 2/5",
+     "energy": "5/5 5/5 5/5",
+     "mine": "1/5",
+     "industry": "2/5",
+     "science": "1/5",
+     "logistics": "2/5 1/5"
+    },
+    "freeSlots": 21,
+    "food": [
+     187,
+     171
+    ],
+    "workforce": 2456,
+    "jobs": [
+     200,
+     450,
+     100
+    ],
+    "build": {
+     "workshop": 1,
+     "storage": 2,
+     "refinery": 1,
+     "solar": 13,
+     "battery": 2,
+     "pylon": 7,
+     "tank": 1,
+     "housing": 6,
+     "mine": 1,
+     "admin": 1,
+     "farm": 4,
+     "biolab": 1,
+     "pump": 1
+    },
+    "stock": {
+     "silicate": 2998,
+     "carbon": 600,
+     "iron": 1500,
+     "copper": 800,
+     "steel": 401,
+     "wire": 200,
+     "components": 100,
+     "biomass": 2
+    },
+    "log": {
+     "build:refinery": 1,
+     "FOUND:energy": 2,
+     "build:solar": 10,
+     "FOUND:food": 1,
+     "build:farm": 1,
+     "FOUND:science": 1,
+     "build:biolab": 1
+    }
+   }
+  ],
+  [
+   {
+    "i": 1,
+    "tiles": 20,
+    "people": 3951,
+    "widths": [
+     0,
+     12,
+     0,
+     0
+    ],
+    "families": {
+     "life": "2/5 1/5",
+     "food": "1/5 1/5",
+     "energy": "5/5 5/5 3/5",
+     "mine": "1/5",
+     "industry": "2/5",
+     "science": "",
+     "logistics": "2/5 1/5 1/5"
+    },
+    "freeSlots": 30,
+    "food": [
+     199,
+     182
+    ],
+    "workforce": 2370,
+    "jobs": [
+     200,
+     450,
+     0
+    ],
+    "build": {
+     "workshop": 1,
+     "storage": 3,
+     "refinery": 1,
+     "solar": 11,
+     "battery": 2,
+     "pylon": 10,
+     "tank": 1,
+     "housing": 6,
+     "mine": 1,
+     "admin": 1,
+     "pump": 1,
+     "farm": 2
+    },
+    "stock": {
+     "silicate": 3000,
+     "carbon": 600,
+     "iron": 3000,
+     "copper": 800,
+     "aluminum": 400,
+     "steel": 400,
+     "wire": 200,
+     "components": 100
+    },
+    "log": {
+     "build:refinery": 1,
+     "FOUND:energy": 2,
+     "build:solar": 8
+    }
+   }
+  ]
+ ],
+ "hulls": [
+  "d4 0 found energy s2 | s1:5/5:bitişik boş yuva yok: yuva 2 dolu (Lojistik kompleksi)",
+  "d7 0 found food s3 | s6:2/5:Gelişmiş kompleks (2 yuva) için araştırma gerekli: Depo ve stok düzeni",
+  "d11 1 found energy s11 | s10:5/5:bitişik boş yuva yok: yuva 2 dolu (Lojistik kompleksi)",
+  "d29 0 found energy s4 | s1:5/5:bitişik boş yuva yok: yuva 2 dolu (Lojistik kompleksi) ; s2:5/5:bitişik boş yuva yok: yuva 2 dolu (Maden kompleksi)",
+  "d91 1 found energy s12 | s10:5/5:bitişik boş yuva yok: yuva 2 dolu (Lojistik kompleksi) ; s11:5/5:bitişik boş yuva yok: yuva 2 dolu (Maden kompleksi)",
+  "d117 0 found science s4 | "
+ ],
+ "says": [
+  [
+   "d1 free 63:- ihtiyaç yok (hedefler karşılanıyor)"
+  ],
+  [
+   "d1 free -72:- ihtiyaç yok (hedefler karşılanıyor)"
+  ]
+ ]
+}

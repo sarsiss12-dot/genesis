@@ -1,0 +1,214 @@
+{
+ "pop": 500000,
+ "kind": "land",
+ "days": 40,
+ "events": {},
+ "techDay": {
+  "0:B_LOGISTICS": 4,
+  "0:C_VEHICLES": 7,
+  "0:B_MATERIALS": 24,
+  "1:C_VEHICLES": 39
+ },
+ "invalid": [],
+ "rows": [
+  [
+   {
+    "i": 0,
+    "tiles": 23,
+    "people": 570430,
+    "widths": [
+     0,
+     50,
+     0,
+     0
+    ],
+    "families": {
+     "life": "4/5 5/5 1/5 3/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5",
+     "food": "5/5 5/5 5/5 5/5 1/5 5/5 3/5 2/5 5/5 5/5 3/5 1/5 5/5 4/5 5/5 4/5 5/5 4/5 5/5",
+     "energy": "5/5 2/5 2/5",
+     "mine": "5/5",
+     "industry": "3/5",
+     "science": "5/5 1/5",
+     "logistics": "2/5 1/5 1/5"
+    },
+    "freeSlots": 7,
+    "food": [
+     29371,
+     23768
+    ],
+    "workforce": 342238,
+    "jobs": [
+     1000,
+     700,
+     520
+    ],
+    "build": {
+     "housing": 642,
+     "workshop": 1,
+     "storage": 3,
+     "refinery": 2,
+     "geothermal": 9,
+     "pylon": 11,
+     "tank": 25,
+     "mine": 5,
+     "admin": 1,
+     "pump": 125,
+     "ranch": 24,
+     "biolab": 1,
+     "techlab": 1,
+     "observatory": 4,
+     "farm": 430
+    },
+    "stock": {
+     "silicate": 10770,
+     "carbon": 428,
+     "iron": 2292,
+     "copper": 1215,
+     "steel": 1906,
+     "wire": 954,
+     "components": 476,
+     "fuel": 286
+    },
+    "log": {
+     "build:refinery": 2,
+     "build:mine": 4,
+     "build:ranch": 3,
+     "FOUND:science": 2,
+     "build:techlab": 1,
+     "build:geothermal": 6,
+     "build:housing": 3,
+     "build:observatory": 4,
+     "build:biolab": 1,
+     "FOUND:food": 1,
+     "FOUND:energy": 2
+    }
+   }
+  ],
+  [
+   {
+    "i": 1,
+    "tiles": 32,
+    "people": 570430,
+    "widths": [
+     0,
+     22,
+     0,
+     0
+    ],
+    "families": {
+     "life": "0/5 21/5 5/5 5/5 5/5 5/5 8/5 8/5",
+     "food": "8/5 8/5",
+     "energy": "2/5 6/5",
+     "mine": "5/5 1/5",
+     "industry": "3/5 5/5",
+     "science": "4/5",
+     "logistics": "1/5 1/5 1/5 1/5 6/5"
+    },
+    "freeSlots": 47,
+    "food": [
+     23239,
+     17826
+    ],
+    "workforce": 342238,
+    "jobs": [
+     1400,
+     950,
+     360
+    ],
+    "build": {
+     "storage": 5,
+     "geothermal": 5,
+     "refinery": 3,
+     "mine": 7,
+     "pylon": 3,
+     "biolab": 1,
+     "techlab": 1,
+     "observatory": 2,
+     "housing": 642,
+     "admin": 1,
+     "pump": 63,
+     "tank": 25,
+     "farm": 370,
+     "workshop": 1
+    },
+    "stock": {
+     "silicate": 8617,
+     "carbon": 2382,
+     "iron": 2688,
+     "copper": 458,
+     "steel": 1902,
+     "wire": 951,
+     "components": 399,
+     "biomass": 45
+    },
+    "log": {
+     "build:housing": 3,
+     "build:pylon": 1,
+     "FOUND:energy": 1,
+     "build:geothermal": 2,
+     "FOUND:industry": 1,
+     "build:refinery": 3,
+     "FOUND:logistics": 4,
+     "build:storage": 4,
+     "FOUND:mine": 2,
+     "build:mine": 6,
+     "FOUND:science": 1,
+     "build:observatory": 3,
+     "build:techlab": 1,
+     "FOUND:life": 1,
+     "build:biolab": 1
+    }
+   }
+  ]
+ ],
+ "hulls": [
+  "d3 0 found science s18 | ",
+  "d9 0 found food s19 | s15:5/5:bitişik boş yuva yok: yuva 1 dolu (Yaşam kompleksi) ; s15:5/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s17:5/5:bitişik boş yuva yok: yuva 1 dolu (Yaşam kompleksi) ; s18:5/5:bitişik boş yuva yok: yuva 2 dolu (Araştırma kompleksi) ; s25:5/5:malzeme yetersiz: Çelik 38/40 ; s26:3/5:malzeme yetersiz: Çelik 38/40 ; s27:2/5:bitişik boş yuva yok: yuva 1 dolu (Yaşam kompleksi) ; s27:5/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s28:5/5:bitişik boş yuva yok: yuva 2 kilitli: kanyon: zemin fazla engebeli (1561 m fark, en çok 160 m) ; s29:3/5:malzeme yetersiz: Çelik 38/40 ; s30:1/5:bitişik boş yuva yok: yuva 1 dolu (Yaşam kompleksi) ; s30:5/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s32:4/5:bitişik boş yuva yok: yuva 1 dolu (Yaşam kompleksi) ; s32:5/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s33:4/5:bitişik boş yuva yok: yuva 1 dolu (Yaşam kompleksi) ; s33:5/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s34:4/5:bitişik boş yuva yok: yuva 1 dolu (Yaşam kompleksi) ; s34:5/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi)",
+  "d9 0 found energy s20 | s13:5/5:bitişik boş yuva yok: yuva 2 dolu (Endüstri kompleksi)",
+  "d13 0 found science s20 | s18:5/5:bitişik boş yuva yok: yuva 1 dolu (Yaşam kompleksi)",
+  "d17 0 found energy s21 | s13:5/5:bitişik boş yuva yok: yuva 2 dolu (Endüstri kompleksi) ; s20:2/5:bitişik boş yuva yok: yuva 2 dolu (Araştırma kompleksi)",
+  "d25 1 found energy s24 | s28:6/5:bitişik boş yuva yok: yuva 2 dolu (Endüstri kompleksi)",
+  "d25 1 found industry s25 | s28:5/5:bitişik boş yuva yok: yuva 1 dolu (Enerji kompleksi)",
+  "d25 1 found logistics s1 | s28:6/5:bitişik boş yuva yok: yuva 2 dolu (Endüstri kompleksi)",
+  "d28 1 found mine s26 | ",
+  "d28 1 found logistics s5 | s1:1/5:Gelişmiş kompleks (2 yuva) için araştırma gerekli: Depo ve stok düzeni ; s28:6/5:bitişik boş yuva yok: yuva 2 dolu (Endüstri kompleksi)",
+  "d31 1 found logistics s9 | s1:1/5:Gelişmiş kompleks (2 yuva) için araştırma gerekli: Depo ve stok düzeni ; s5:1/5:Gelişmiş kompleks (2 yuva) için araştırma gerekli: Depo ve stok düzeni ; s28:6/5:bitişik boş yuva yok: yuva 2 dolu (Endüstri kompleksi)",
+  "d33 1 found logistics s14 | s1:1/5:Gelişmiş kompleks (2 yuva) için araştırma gerekli: Depo ve stok düzeni ; s5:1/5:Gelişmiş kompleks (2 yuva) için araştırma gerekli: Depo ve stok düzeni ; s9:1/5:Gelişmiş kompleks (2 yuva) için araştırma gerekli: Depo ve stok düzeni ; s28:6/5:bitişik boş yuva yok: yuva 2 dolu (Endüstri kompleksi)",
+  "d33 1 found science s26 | ",
+  "d37 1 found life s3 | s27:21/5:bitişik boş yuva yok: yuva 1 kilitli: zemin fazla engebeli (1033 m fark, en çok 160 m) ; s29:5/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s29:5/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s30:5/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s30:5/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s31:8/5:bitişik boş yuva yok: yuva 1 kilitli: zemin fazla engebeli (255 m fark, en çok 160 m) ; s31:8/5:bitişik boş yuva yok: yuva 2 dolu (Yaşam kompleksi)",
+  "d38 1 found mine s26 | s26:5/5:bitişik boş yuva yok: yuva 2 dolu (Maden kompleksi)"
+ ],
+ "says": [
+  [
+   "d1 free 143604:- sanayi otomasyonu durdu: maden siparişi zaten bekliyor",
+   "d3 free 134359:- enerji açığı veya bağlantısız tüketici: sektör dolu: boş uygun yuva yok (3 yuva)",
+   "d4 free 135144:- sanayi otomasyonu durdu: enerji açığı: yeni maden çalışamaz (50 kW)",
+   "d8 free 137381:- besin/sıvı binası inşa ediliyor; başka yatırım bekliyor",
+   "d9 free 138183:- sanayi otomasyonu durdu: enerji açığı: yeni maden çalışamaz (50 kW)",
+   "d15 free 143807:- sanayi otomasyonu durdu: maden siparişi zaten bekliyor",
+   "d16 free 144632:- Silikat (taş) (Si) stoku hedefin altında: sektör dolu: boş uygun yuva yok (3 yuva)",
+   "d19 free 147678:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d20 free 148275:- Silikat (taş) (Si) stoku hedefin altında: sektör dolu: boş uygun yuva yok (3 yuva)",
+   "d21 free 149332:- besin/sıvı binası inşa ediliyor; başka yatırım bekliyor",
+   "d22 free 150348:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d28 free 158809:- sanayi otomasyonu durdu: Karbon: bilinen rezerv yok (analiz edilmiş damar yok veya tükendi)",
+   "d30 free 171839:- sanayi otomasyonu durdu: Demir: bilinen rezerv yok (analiz edilmiş damar yok veya tükendi)"
+  ],
+  [
+   "d1 free 166159:- rafineri yok: çelik/tel üretilemiyor: burada yapı yeri yok: deniz sırtı: zemin fazla engebeli (1175 m fark, en çok 160 m)",
+   "d5 free 168744:+ housing s29 konut doluluğu ≥ %92",
+   "d6 free 169399:- rafineri yok: çelik/tel üretilemiyor: burada yapı yeri yok: deniz sırtı: zemin fazla engebeli (1175 m fark, en çok 160 m)",
+   "d24 free 180957:+ geothermal s24 rafineri yok: çelik/tel üretilemiyor; boş alana şebeke ulaşmıyor, yerel üretici kuruluyor",
+   "d25 free 181659:- sanayi otomasyonu durdu: depo dolu (10000/10000 t): tampon dolarken yeni tesis yok",
+   "d27 free 182901:+ mine s26 Silikat (taş) (Si) stoku hedefin altında",
+   "d28 free 183599:- araştırma önceliği: Uzaysal bilim: burada yapı yeri yok: deniz sırtı: zemin fazla engebeli (1175 m fark, en çok 160 m)",
+   "d30 free 185514:+ storage s9 araştırma önceliği: Uzaysal bilim; boş alan depo menzili dışında, depo ağı uzatılıyor",
+   "d31 free 186122:- araştırma önceliği: Uzaysal bilim: burada yapı yeri yok: deniz sırtı: zemin fazla engebeli (1175 m fark, en çok 160 m)",
+   "d33 free 187792:+ mine s26 Silikat (taş) (Si) stoku hedefin altında",
+   "d34 free 188895:- sanayi otomasyonu durdu: maden siparişi zaten bekliyor",
+   "d37 free 191086:+ biolab s26 araştırma önceliği: Biyolojik bilim",
+   "d38 free 204356:- sanayi otomasyonu durdu: maden siparişi zaten bekliyor",
+   "d40 free 209339:+ storage s18 Bakır (Cu) stoku hedefin altında; boş alan depo menzili dışında, depo ağı uzatılıyor"
+  ]
+ ]
+}

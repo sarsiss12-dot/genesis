@@ -1,0 +1,257 @@
+{
+ "pop": 500000,
+ "kind": "land",
+ "days": 120,
+ "events": {
+  "commandRejected": 1560
+ },
+ "techDay": {
+  "0:B_LOGISTICS": 4,
+  "0:B_MATERIALS": 25,
+  "0:C_VEHICLES": 32,
+  "1:C_VEHICLES": 60,
+  "1:B_LOGISTICS": 61,
+  "1:B_MATERIALS": 65
+ },
+ "invalid": [],
+ "rows": [
+  [
+   {
+    "i": 0,
+    "tiles": 45,
+    "people": 631800,
+    "widths": [
+     0,
+     52,
+     1,
+     0
+    ],
+    "families": {
+     "life": "5/5 5/5 5/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5 2/5",
+     "food": "5/5 5/5 5/5 5/5 5/5 4/5 4/5 2/5 5/5 4/5 4/5 3/5 3/5 5/5 3/5 3/5 5/5 5/5",
+     "energy": "3/5 5/5 5/5 3/5",
+     "mine": "1/5 5/5",
+     "industry": "5/5",
+     "science": "7/10",
+     "logistics": "2/5 1/5 1/5 1/5 1/5 1/5"
+    },
+    "freeSlots": 45,
+    "food": [
+     30881,
+     26325
+    ],
+    "workforce": 379060,
+    "jobs": [
+     1200,
+     1200,
+     680
+    ],
+    "build": {
+     "pylon": 23,
+     "geothermal": 5,
+     "mine": 6,
+     "housing": 702,
+     "admin": 1,
+     "workshop": 1,
+     "storage": 6,
+     "refinery": 4,
+     "solar": 9,
+     "battery": 2,
+     "tank": 30,
+     "pump": 87,
+     "ranch": 322,
+     "biolab": 5,
+     "techlab": 1,
+     "observatory": 1,
+     "farm": 130
+    },
+    "stock": {
+     "silicate": 7050,
+     "carbon": 451,
+     "iron": 2348,
+     "copper": 1017,
+     "steel": 2008,
+     "wire": 1005,
+     "components": 502,
+     "fuel": 301
+    },
+    "log": {
+     "build:refinery": 4,
+     "build:mine": 5,
+     "FOUND:science": 1,
+     "build:biolab": 5,
+     "build:housing": 7,
+     "build:techlab": 1,
+     "build:solar": 6,
+     "FOUND:energy": 2,
+     "FOUND:mine": 1,
+     "build:geothermal": 3,
+     "GROW:science": 1,
+     "build:observatory": 1
+    }
+   }
+  ],
+  [
+   {
+    "i": 1,
+    "tiles": 32,
+    "people": 618300,
+    "widths": [
+     0,
+     17,
+     0,
+     2
+    ],
+    "families": {
+     "life": "4/5 22/5 5/5 5/5 16/5 10/5 9/5",
+     "food": "8/5",
+     "energy": "13/15 15/15 5/5",
+     "mine": "5/5 1/5",
+     "industry": "4/5 5/5",
+     "science": "5/5 2/5",
+     "logistics": "3/5 6/5"
+    },
+    "freeSlots": 49,
+    "food": [
+     24582,
+     20610
+    ],
+    "workforce": 321496,
+    "jobs": [
+     1400,
+     1200,
+     680
+    ],
+    "build": {
+     "storage": 5,
+     "housing": 687,
+     "solar": 25,
+     "mine": 7,
+     "refinery": 4,
+     "admin": 1,
+     "pump": 63,
+     "pylon": 7,
+     "tank": 25,
+     "biolab": 5,
+     "techlab": 1,
+     "observatory": 1,
+     "geothermal": 5,
+     "farm": 356,
+     "workshop": 1
+    },
+    "stock": {
+     "silicate": 4773,
+     "carbon": 144,
+     "iron": 13416,
+     "copper": 570,
+     "aluminum": 1989,
+     "steel": 1800,
+     "wire": 995,
+     "alloy": 497,
+     "components": 497,
+     "fuel": 293,
+     "biomass": 200
+    },
+    "log": {
+     "build:housing": 6,
+     "FOUND:industry": 1,
+     "build:refinery": 4,
+     "FOUND:life": 1,
+     "FOUND:logistics": 1,
+     "build:storage": 3,
+     "FOUND:science": 2,
+     "build:biolab": 5,
+     "build:techlab": 1,
+     "build:observatory": 1,
+     "FOUND:energy": 2,
+     "build:geothermal": 3,
+     "FOUND:mine": 2,
+     "build:mine": 6,
+     "build:solar": 26,
+     "GROW:energy": 4
+    }
+   }
+  ]
+ ],
+ "hulls": [
+  "d3 0 found science s13 | ",
+  "d8 0 found energy s12 | s8:5/5:bitişik boş yuva yok: yuva 2 dolu (Endüstri kompleksi) ; s9:3/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi)",
+  "d14 0 found mine s6 | s7:5/5:bitişik boş yuva yok: yuva 2 dolu (Yaşam kompleksi)",
+  "d15 0 found energy s4 | s8:5/5:bitişik boş yuva yok: yuva 2 dolu (Endüstri kompleksi) ; s9:5/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s12:3/5:bitişik boş yuva yok: yuva 1 dolu (Yaşam kompleksi)",
+  "d28 0 grow science s13 w1",
+  "d45 1 found industry s6 | s17:5/5:bitişik boş yuva yok: yuva 1 dolu (Enerji kompleksi)",
+  "d45 1 found life s4 | s7:22/5:bitişik boş yuva yok: yuva 1 kilitli: zemin fazla engebeli (529 m fark, en çok 160 m) ; s18:5/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s18:5/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi) ; s19:16/5:bitişik boş yuva yok: yuva 1 kilitli: zemin fazla engebeli (240 m fark, en çok 160 m) ; s20:10/5:bitişik boş yuva yok: yuva 2 dolu (Yaşam kompleksi) ; s20:9/5:bitişik boş yuva yok: yuva 1 dolu (Yaşam kompleksi)",
+  "d46 1 found logistics s1 | s17:6/5:bitişik boş yuva yok: yuva 2 dolu (Endüstri kompleksi)",
+  "d48 1 found science s8 | ",
+  "d53 1 found energy s15 | s17:5/5:bitişik boş yuva yok: yuva 2 dolu (Endüstri kompleksi)",
+  "d56 1 found science s9 | s8:5/5:Gelişmiş kompleks (2 yuva) için araştırma gerekli: Depo ve stok düzeni",
+  "d61 1 found mine s6 | ",
+  "d71 1 found mine s8 | s6:5/5:bitişik boş yuva yok: yuva 1 dolu (Endüstri kompleksi)",
+  "d72 1 grow energy s15 w1",
+  "d81 1 grow energy s15 w2",
+  "d92 1 found energy s5 | s15:15/15:kompleks en büyük boyutta (mega) ; s17:5/5:bitişik boş yuva yok: yuva 2 dolu (Endüstri kompleksi)",
+  "d102 1 grow energy s5 w1",
+  "d112 1 grow energy s5 w2"
+ ],
+ "says": [
+  [
+   "d1 free 132858:- sanayi otomasyonu durdu: maden siparişi zaten bekliyor",
+   "d7 free 137390:- sanayi otomasyonu durdu: enerji açığı: yeni maden çalışamaz (50 kW)",
+   "d14 free 160581:- sanayi otomasyonu durdu: maden siparişi zaten bekliyor",
+   "d17 free 162306:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d20 free 161616:- sanayi otomasyonu durdu: Bakır: bilinen rezerv yok (analiz edilmiş damar yok veya tükendi)",
+   "d75 free 186756:- sanayi otomasyonu durdu: Demir: bilinen rezerv yok (analiz edilmiş damar yok veya tükendi)"
+  ],
+  [
+   "d1 free 126124:- rafineri yok: çelik/tel üretilemiyor: sektör dolu: boş uygun yuva yok (3 yuva)",
+   "d3 free 129052:+ housing s18 konut doluluğu ≥ %92",
+   "d4 free 128817:- rafineri yok: çelik/tel üretilemiyor: sektör dolu: boş uygun yuva yok (3 yuva)",
+   "d45 free 153073:+ storage s1 depo %85 dolu",
+   "d46 free 161668:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d48 free 157961:- sanayi otomasyonu durdu: rafineri siparişi zaten bekliyor",
+   "d50 free 159841:+ refinery s6 Çelik stoku düşük; girdi, enerji ve boşta işçi var",
+   "d51 free 158816:- sanayi otomasyonu durdu: rafineri siparişi zaten bekliyor",
+   "d53 free 160930:+ biolab s8 araştırma önceliği: Biyolojik bilim",
+   "d54 free 164549:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d55 free 163708:- sanayi otomasyonu durdu: enerji açığı: yeni maden çalışamaz (50 kW)",
+   "d58 free 162804:+ geothermal s15 enerji açığı veya bağlantısız tüketici",
+   "d59 free 162578:- sanayi otomasyonu durdu: enerji açığı: yeni maden çalışamaz (50 kW)",
+   "d61 free 161397:- sanayi otomasyonu durdu: maden siparişi zaten bekliyor",
+   "d68 free 165816:+ solar s15 enerji açığı veya bağlantısız tüketici",
+   "d69 free 167060:- sanayi otomasyonu durdu: enerji açığı: yeni maden çalışamaz (50 kW)",
+   "d70 free 165786:+ storage s1 depo %85 dolu",
+   "d71 free 165719:- sanayi otomasyonu durdu: maden siparişi zaten bekliyor",
+   "d74 free 164707:- sanayi otomasyonu durdu: Bakır: bilinen rezerv yok (analiz edilmiş damar yok veya tükendi)",
+   "d75 free 166262:- sanayi otomasyonu durdu: enerji açığı: yeni maden çalışamaz (50 kW)",
+   "d76 free 165170:+ solar s15 enerji açığı veya bağlantısız tüketici",
+   "d77 free 166075:- sanayi otomasyonu durdu: Bakır: bilinen rezerv yok (analiz edilmiş damar yok veya tükendi)",
+   "d78 free 167347:- sanayi otomasyonu durdu: enerji açığı: yeni maden çalışamaz (50 kW)",
+   "d79 free 167734:+ solar s15 enerji açığı veya bağlantısız tüketici",
+   "d80 free 170122:- sanayi otomasyonu durdu: Bakır: bilinen rezerv yok (analiz edilmiş damar yok veya tükendi)",
+   "d81 free 169698:- sanayi otomasyonu durdu: enerji açığı: yeni maden çalışamaz (50 kW)",
+   "d82 free 169246:- sanayi otomasyonu durdu: Bakır: bilinen rezerv yok (analiz edilmiş damar yok veya tükendi)",
+   "d84 free 168228:- sanayi otomasyonu durdu: enerji açığı: yeni maden çalışamaz (50 kW)",
+   "d85 free 169216:- sanayi otomasyonu durdu: Bakır: bilinen rezerv yok (analiz edilmiş damar yok veya tükendi)",
+   "d87 free 167943:- sanayi otomasyonu durdu: enerji açığı: yeni maden çalışamaz (50 kW)",
+   "d88 free 169157:- sanayi otomasyonu durdu: Bakır: bilinen rezerv yok (analiz edilmiş damar yok veya tükendi)",
+   "d90 free 169128:- sanayi otomasyonu durdu: enerji açığı: yeni maden çalışamaz (50 kW)",
+   "d91 free 169098:- sanayi otomasyonu durdu: Bakır: bilinen rezerv yok (analiz edilmiş damar yok veya tükendi)",
+   "d93 free 169098:- sanayi otomasyonu durdu: enerji açığı: yeni maden çalışamaz (50 kW)",
+   "d94 free 169299:- sanayi otomasyonu durdu: Bakır: bilinen rezerv yok (analiz edilmiş damar yok veya tükendi)",
+   "d95 free 172845:- sanayi otomasyonu durdu: enerji açığı: yeni maden çalışamaz (50 kW)",
+   "d96 free 172484:+ biolab s9 araştırma önceliği: Biyolojik bilim",
+   "d97 free 173657:- sanayi otomasyonu durdu: Bakır: bilinen rezerv yok (analiz edilmiş damar yok veya tükendi)",
+   "d98 free 174413:+ solar s5 enerji açığı veya bağlantısız tüketici",
+   "d99 free 173056:- sanayi otomasyonu durdu: Bakır: bilinen rezerv yok (analiz edilmiş damar yok veya tükendi)",
+   "d101 free 173901:+ solar s5 enerji açığı veya bağlantısız tüketici",
+   "d102 free 172997:- sanayi otomasyonu durdu: Bakır: bilinen rezerv yok (analiz edilmiş damar yok veya tükendi)",
+   "d104 free 173675:- sanayi otomasyonu durdu: enerji açığı: yeni maden çalışamaz (50 kW)",
+   "d105 free 172967:- sanayi otomasyonu durdu: Bakır: bilinen rezerv yok (analiz edilmiş damar yok veya tükendi)",
+   "d107 free 173164:+ solar s5 enerji açığı veya bağlantısız tüketici",
+   "d108 free 172938:- sanayi otomasyonu durdu: Bakır: bilinen rezerv yok (analiz edilmiş damar yok veya tükendi)",
+   "d112 free 177406:- sanayi otomasyonu durdu: Silikat (taş): bilinen rezerv yok (analiz edilmiş damar yok veya tükendi)",
+   "d118 free 178312:- sanayi otomasyonu durdu: enerji açığı: yeni maden çalışamaz (50 kW)",
+   "d119 free 176924:- sanayi otomasyonu durdu: Silikat (taş): bilinen rezerv yok (analiz edilmiş damar yok veya tükendi)"
+  ]
+ ]
+}

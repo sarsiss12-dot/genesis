@@ -1,0 +1,208 @@
+{
+ "pop": 50000,
+ "kind": "aquatic",
+ "days": 120,
+ "events": {},
+ "techDay": {
+  "1:B_LOGISTICS": 3,
+  "1:C_VEHICLES": 8,
+  "1:B_MATERIALS": 19,
+  "0:B_LOGISTICS": 21,
+  "0:B_MATERIALS": 22,
+  "0:C_VEHICLES": 30
+ },
+ "invalid": [],
+ "rows": [
+  [
+   {
+    "i": 0,
+    "tiles": 23,
+    "people": 63547,
+    "widths": [
+     0,
+     16,
+     0,
+     0
+    ],
+    "families": {
+     "life": "5/5 3/5 1/5 1/5 1/5",
+     "food": "5/5 1/5 5/5 4/5",
+     "energy": "2/5 1/5",
+     "mine": "3/5",
+     "industry": "2/5",
+     "science": "3/5",
+     "logistics": "2/5 1/5"
+    },
+    "freeSlots": 40,
+    "food": [
+     2218,
+     1722
+    ],
+    "workforce": 38108,
+    "jobs": [
+     600,
+     450,
+     280
+    ],
+    "build": {
+     "workshop": 1,
+     "storage": 2,
+     "refinery": 1,
+     "geothermal": 3,
+     "pylon": 6,
+     "tank": 3,
+     "housing": 78,
+     "mine": 3,
+     "admin": 1,
+     "pump": 7,
+     "ranch": 30,
+     "biolab": 1,
+     "techlab": 1,
+     "observatory": 1
+    },
+    "stock": {
+     "silicate": 4773,
+     "carbon": 955,
+     "iron": 2386,
+     "copper": 1272,
+     "steel": 636,
+     "wire": 318,
+     "components": 159,
+     "fuel": 95
+    },
+    "log": {
+     "build:refinery": 1,
+     "build:mine": 2,
+     "FOUND:energy": 1,
+     "build:geothermal": 1,
+     "FOUND:science": 1,
+     "build:biolab": 1,
+     "build:techlab": 1,
+     "build:housing": 5,
+     "build:observatory": 1
+    }
+   }
+  ],
+  [
+   {
+    "i": 1,
+    "tiles": 22,
+    "people": 70775,
+    "widths": [
+     0,
+     20,
+     0,
+     0
+    ],
+    "families": {
+     "life": "5/5 5/5 2/5 1/5 1/5",
+     "food": "4/5 5/5 5/5 5/5",
+     "energy": "5/5 5/5 5/5 3/5",
+     "mine": "4/5",
+     "industry": "2/5",
+     "science": "3/5",
+     "logistics": "2/5 1/5 1/5 1/5"
+    },
+    "freeSlots": 28,
+    "food": [
+     4417,
+     3244
+    ],
+    "workforce": 42445,
+    "jobs": [
+     800,
+     450,
+     280
+    ],
+    "build": {
+     "workshop": 1,
+     "storage": 4,
+     "refinery": 1,
+     "solar": 15,
+     "battery": 2,
+     "pylon": 10,
+     "tank": 4,
+     "housing": 87,
+     "mine": 4,
+     "admin": 1,
+     "geothermal": 1,
+     "farm": 32,
+     "biolab": 1,
+     "techlab": 1,
+     "observatory": 1,
+     "pump": 9
+    },
+    "stock": {
+     "silicate": 5040,
+     "carbon": 1007,
+     "iron": 4236,
+     "copper": 1344,
+     "aluminum": 672,
+     "steel": 671,
+     "wire": 335,
+     "alloy": 168,
+     "components": 168,
+     "fuel": 100
+    },
+    "log": {
+     "build:refinery": 1,
+     "build:mine": 3,
+     "FOUND:science": 1,
+     "build:observatory": 1,
+     "build:farm": 3,
+     "build:techlab": 1,
+     "build:solar": 12,
+     "build:biolab": 1,
+     "FOUND:logistics": 1,
+     "build:storage": 1,
+     "claim:-": 2,
+     "FOUND:energy": 2,
+     "build:housing": 8
+    }
+   }
+  ]
+ ],
+ "hulls": [
+  "d3 0 found energy s22 | s12:2/5:bitişik boş yuva yok: yuva 2 dolu (Endüstri kompleksi)",
+  "d3 1 found science s14 | ",
+  "d3 0 found science s17 | ",
+  "d10 1 found logistics s16 | s10:2/5:bitişik boş yuva yok: yuva 2 dolu (Endüstri kompleksi) ; s17:1/5:OK ; s29:1/5:OK",
+  "d11 1 found energy s12 | s10:5/5:bitişik boş yuva yok: yuva 2 dolu (Endüstri kompleksi) ; s11:5/5:bitişik boş yuva yok: yuva 1 dolu (Yaşam kompleksi)",
+  "d19 1 found energy s30 | s10:5/5:bitişik boş yuva yok: yuva 2 dolu (Endüstri kompleksi) ; s11:5/5:bitişik boş yuva yok: yuva 1 dolu (Yaşam kompleksi) ; s12:5/5:bitişik boş yuva yok: yuva 1 dolu (Yaşam kompleksi)"
+ ],
+ "says": [
+  [
+   "d1 free 17291:- sanayi otomasyonu durdu: maden siparişi zaten bekliyor",
+   "d3 free 16717:- ihtiyaç yok (hedefler karşılanıyor)"
+  ],
+  [
+   "d1 free 18153:- sanayi otomasyonu durdu: bekleme süresi (son sanayi siparişinden 17 sa)",
+   "d2 free 18614:- sanayi otomasyonu durdu: maden siparişi zaten bekliyor",
+   "d3 free 16885:+ farm s12 besin açığı",
+   "d4 free 18243:- sanayi otomasyonu durdu: maden siparişi zaten bekliyor",
+   "d5 free 18670:+ techlab s14 araştırma önceliği: Teknik bilim",
+   "d6 free 18192:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d8 free 18248:+ solar s11 enerji açığı veya bağlantısız tüketici",
+   "d9 free 18575:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d15 free 18850:+ housing s11 konut doluluğu ≥ %92",
+   "d16 free 18892:+ solar s12 enerji açığı veya bağlantısız tüketici",
+   "d17 free 18946:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d24 free 19271:+ solar s30 enerji açığı veya bağlantısız tüketici",
+   "d25 free 19314:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d31 free 19759:+ housing s11 konut doluluğu ≥ %92",
+   "d32 free 19836:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d47 free 20876:+ housing s11 konut doluluğu ≥ %92",
+   "d48 free 20958:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d61 free 21890:+ housing s12 konut doluluğu ≥ %92",
+   "d62 free 20757:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d75 free 22950:+ housing s12 konut doluluğu ≥ %92",
+   "d76 free 23030:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d89 free 24056:+ housing s12 konut doluluğu ≥ %92",
+   "d90 free 24150:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d102 free 24523:+ housing s12 konut doluluğu ≥ %92",
+   "d103 free 24610:- ihtiyaç yok (hedefler karşılanıyor)",
+   "d114 free 24897:+ housing s14 konut doluluğu ≥ %92",
+   "d115 free 24986:- ihtiyaç yok (hedefler karşılanıyor)"
+  ]
+ ]
+}

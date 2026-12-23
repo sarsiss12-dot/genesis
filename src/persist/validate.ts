@@ -273,6 +273,7 @@ function validateEconomy(c: Record<string, unknown>, w: string, b: { sectors: un
   matOk(c.targets, `${w} targets`, e);
   if (c.reserves !== undefined) matOk(c.reserves, `${w} reserves`, e);
   if (c.claimAt !== undefined && !isIntV(c.claimAt)) e.push(`${w} claimAt must be a non-negative integer`);
+  if (c.scale !== undefined && (!isIntV(c.scale) || Number(c.scale) <= 1000)) e.push(`${w} scale must be an integer above 1000`);
   if (c.industryAt !== undefined && !isIntV(c.industryAt)) e.push(`${w} industryAt must be a non-negative integer`);
   // F6.3-CLOSE-02: opened tonnes of a dock carrier, in kg (always below one tonne).
   if (c.looseFuel !== undefined) {

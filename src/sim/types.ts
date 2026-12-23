@@ -424,6 +424,8 @@ export interface Colony {
   stock: MaterialMap;
   /** F4.0-02/04: minimum/target stock per material for mining and production (absent = default). */
   targets: MaterialMap;
+  /** KOMPLEKS-3: size of the default targets (permille, from the population each hour). Absent: 1000. */
+  scale?: number;
   /**
    * F6.3-CLOSE-03: minimum reserve per material (t): refining never draws an input below it and
    * mining automation treats a stock under it as a shortage. Absent: the built-in floor only.
