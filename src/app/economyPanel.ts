@@ -69,7 +69,7 @@ const TABS: readonly [EconomyTab, string][] = [
 ];
 export const POWER_LABEL: Record<PowerUse, string> = { mine: 'Maden', refinery: 'Rafineri', workshop: 'Atölye', launchpad: 'Rampa', lab: 'Araştırma' };
 const AUTO_LABEL: Record<ZoneAuto, string> = { manual: 'Elle', semi: 'Öneri', full: 'Otomatik' };
-export const ORDER_LABEL = { build: 'İnşa', excavate: 'Kazı', demolish: 'Yıkım', hull: 'Gövde' } as const;
+export const ORDER_LABEL = { build: 'İnşa', excavate: 'Kazı', demolish: 'Yıkım', hull: 'Gövde', claim: 'Karakol' } as const;
 const TARGET_STEP = 100;
 const CATALOG: readonly [string, readonly BuildingType[]][] = [
   ['Yaşam', ['farm', 'pump', 'housing', 'storage', 'admin']],
@@ -603,7 +603,7 @@ export class EconomyPanel {
       row.dataset.order = String(o.id);
       const cx = body.sectors[o.sector]?.macro?.find((c) => c.id === o.complex);
       const units = (o.units ?? 1) > 1 ? ` ×${o.units}` : '';
-      const what = o.building ? `${BUILDING_STYLE[o.building].label}${units}` : o.kind === 'excavate' ? 'yuva' : cx ? complexLabel(cx) : 'kompleks';
+      const what = o.building ? `${BUILDING_STYLE[o.building].label}${units}` : o.kind === 'excavate' ? 'yuva' : o.kind === 'claim' ? '(toprak)' : cx ? complexLabel(cx) : 'kompleks';
       this.add('span', `${o.kind === 'hull' && cx?.width ? 'Büyütme' : ORDER_LABEL[o.kind]} ${what} · s${o.sector}${o.layer === 'underground' ? ' (yeraltı)' : ''}${o.building && cx ? ` · ${complexLabel(cx)}` : ''} · ${orderEta(o, this.host.state.tick, f.efficiency)}${o.depot !== undefined && o.crew ? ` (depo s${o.depot})` : ''}${total(o.held) ? ` · ayrılmış ${matText(o.held)}` : ''}`, undefined, row);
       const op = (x: 'pause' | 'resume' | 'cancel' | 'top') => this.send({ type: 'order', bodyId: col.bodyId, orderId: o.id, op: x });
       if (i > 0) this.button('⤒', `Sipariş ${o.id} başa al`, () => op('top'), row);

@@ -5,6 +5,7 @@
  */
 import { autoSurveyHere } from './units';
 import { applyAssign, assignCheck, assignShape, type AssignCommand } from './assign';
+import { claimPreview, placeClaim } from './claim';
 import { blockedReason, blockedText, buildCost, canBuildIn, designOf, excavateCost } from './speciesRules';
 import { CLASSIC_BUILDINGS, EXCAVATE_MAX_DAMAGE, maxUndergroundSlots, UNDERGROUND_BUILDINGS } from './constants';
 import { applyResearch, FOCI, RESEARCH_OPS, researchBlock, type ResearchOp } from './research';
@@ -48,6 +49,8 @@ export type Command =
   /** F6.2-02 / KOMPLEKS-1: a ready plan: found a complex with its modules (macro slot given, or the first that fits). */
   | { type: 'buildComplex'; bodyId: Id; sector: number; template: ComplexTemplate; slot?: number }
   | { type: 'excavate'; bodyId: Id; sector: number }
+  /** K2-2: build an outpost on a neighbouring free tile (owned when the work is done). */
+  | { type: 'claim'; bodyId: Id; sector: number }
   | { type: 'extract'; bodyId: Id; sector: number; resource: Resource; amount: number }
   | { type: 'spawnMeteor'; x: number; y: number; vx: number; vy: number; massT: number; radiusM: number; composition: ResourceMap }
   /** F3.0-02: labour mode of the issuer's colony on a body ('priority' needs every job once; 'manual' shares in permille, sum <= 1000). */
@@ -148,7 +151,8 @@ export function validateShape(env: unknown): Validation {
       return fail('complex.op must be found, module, grow, raise, remove or toggle');
     }
     case 'excavate':
-      if (!isSafeInt(c.bodyId) || !isSafeInt(c.sector)) return fail('excavate.bodyId/sector must be integers');
+    case 'claim':
+      if (!isSafeInt(c.bodyId) || !isSafeInt(c.sector)) return fail(`${c.type}.bodyId/sector must be integers`);
       return ok;
     case 'extract':
       if (!isSafeInt(c.bodyId) || !isSafeInt(c.sector)) return fail('extract.bodyId/sector must be integers');
@@ -389,6 +393,15 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       if (sec.owner !== issuer) return fail(`sector ${sec.index} is not owned by state ${issuer}`);
       if (!state.states.find((s) => s.id === issuer)!.life) return fail('kompleks şablonu yalnız tür kipinde');
       const p = planTemplate(state, issuer, body.id, sec.index, cmd.template, cmd.slot ?? null);
+      return p.ok ? ok : fail(p.reason!);
+    }
+    case 'claim': {
+      if (issuer === 'host') return fail('claim must be issued by a state');
+      const body = findBody(state, cmd.bodyId);
+      if (!body?.sectors[cmd.sector]) return fail(`sector ${cmd.sector} does not exist on body ${cmd.bodyId}`);
+      const me = state.states.find((s) => s.id === issuer)!;
+      if (!me.life || !me.known) return fail('karakol yalnız tür kipinde');
+      const p = claimPreview(state, issuer, body.id, cmd.sector);
       return p.ok ? ok : fail(p.reason!);
     }
     case 'excavate': {
@@ -651,6 +664,9 @@ export function applyCommand(state: GameState, env: Envelope): void {
       applyPlan(state, st, col, planTemplate(state, st.id, cmd.bodyId, cmd.sector, cmd.template, cmd.slot ?? null));
       return;
     }
+    case 'claim':
+      placeClaim(state, state.states.find((s) => s.id === issuer)!, cmd.bodyId, cmd.sector);
+      return;
     case 'excavate': {
       const body = findBody(state, cmd.bodyId)!;
       const sec = body.sectors[cmd.sector]!;

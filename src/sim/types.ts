@@ -62,6 +62,8 @@ export interface Sector {
   /** TERRAIN-1: only on bodies with `relief: 2`. */
   form?: Landform;
   owner: Id | null;
+  /** K2-2: the tile was claimed by an outpost of its owner (a mark, not a facility). */
+  outpost?: true;
   population: number;
   buildings: BuildingMap;
   /** 0..1000 permille of accumulated damage. */
@@ -396,6 +398,8 @@ export interface Colony {
   reserves?: MaterialMap;
   /** F6.3-CLOSE-03: tick of the last mine/refinery order placed (AI cooldown). Absent: none yet. */
   industryAt?: number;
+  /** K2-2: tick of the last outpost order placed (AI pause between claims). Absent: none yet. */
+  claimAt?: number;
   /** F4.0-06: work orders in queue order (the first MAX_ACTIVE unpaused ones progress). */
   orders: WorkOrder[];
   /** F4.0-07: zones of this colony. */
@@ -420,7 +424,8 @@ export interface Colony {
 export const POWER_USES = ['mine', 'refinery', 'workshop', 'launchpad', 'lab'] as const;
 export type PowerUse = (typeof POWER_USES)[number];
 
-export type OrderKind = 'build' | 'excavate' | 'demolish' | 'hull';
+/** K2-2 'claim': an outpost on a neighbouring free tile; the tile is owned when the work is done. */
+export type OrderKind = 'build' | 'excavate' | 'demolish' | 'hull' | 'claim';
 /**
  * A work order (F4.0-06). Materials are reserved atomically when the order is
  * accepted (moved from the colony stock into `held`) and consumed as work

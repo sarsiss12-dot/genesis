@@ -718,6 +718,10 @@ export class Game {
         // A repeated find stays small: the first ones get their own card (app/discovery).
         const k = this.state.bodies.find((b) => b.id === e.bodyId);
         if (k) this.note(`${e.layer === 'underground' ? 'Derin tarama' : 'Analiz'} bitti: ${k.name} s${e.sector} — ${depositText(depositKnowledge(this.state, this.player, k, k.sectors[e.sector]!, e.layer))}`);
+      } else if (e.type === 'claim' && e.stateId === this.player) {
+        const k = this.state.bodies.find((b) => b.id === e.bodyId);
+        if (e.won) this.toast(`Karakol kuruldu: ${k?.name ?? e.bodyId} s${e.sector} artık sizin`);
+        else this.toast(`Karakol durdu: s${e.sector} başka bir devletin oldu; kullanılmayan malzeme döndü`);
       } else if (e.type === 'shortage' && e.stateId === this.player) {
         this.toast(`Kıtlık: ${[e.food ? 'besin' : '', e.liquid ? 'yaşam sıvısı' : ''].filter(Boolean).join(' ve ')} yetmiyor — sağlık düşüyor`);
       } else if (e.type === 'lifeCrisis' && e.stateId === this.player) {

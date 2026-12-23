@@ -468,3 +468,36 @@ export function buildingIcon(style: ArchStyle, type: BuildingType, color: string
   ICONS.set(key, url);
   return url;
 }
+
+/** K2-2: the outpost of a claimed tile: a small tent and a boundary pole with a pennant (a lamp under water). */
+export function drawOutpost(ctx: CanvasRenderingContext2D, h: number, sealed: boolean): void {
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = Math.max(0.8, h / 16);
+  ctx.strokeStyle = 'rgba(20,16,11,0.9)';
+  ctx.fillStyle = '#6d5a41';
+  ctx.beginPath();
+  if (sealed) ctx.arc(-h * 0.34, 0, h * 0.26, Math.PI, 0);
+  else {
+    ctx.moveTo(-h * 0.66, 0);
+    ctx.lineTo(-h * 0.34, -h * 0.42);
+    ctx.lineTo(-h * 0.02, 0);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#b9b0a0';
+  ctx.fillRect(h * 0.14, -h, Math.max(1, h * 0.07), h);
+  ctx.fillStyle = '#d3a35d';
+  ctx.beginPath();
+  if (sealed) ctx.arc(h * 0.18, -h, h * 0.12, 0, Math.PI * 2);
+  else {
+    ctx.moveTo(h * 0.2, -h);
+    ctx.lineTo(h * 0.62, -h * 0.84);
+    ctx.lineTo(h * 0.2, -h * 0.68);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}

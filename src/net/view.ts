@@ -27,6 +27,7 @@ function sectorView(s: Sector): SectorView {
     elevationM: s.elevationM,
     ...(s.form !== undefined ? { form: s.form } : {}),
     owner: s.owner,
+    ...(s.outpost ? { outpost: true as const } : {}),
     population: s.population,
     buildings: { ...s.buildings },
     damage: s.damage,
@@ -50,6 +51,7 @@ function hideSector(s: SectorView): SectorView {
 /** Unexplored sector: contents unknown; relief only if mapped (land) — never the seabed depth. */
 function fogSector(s: SectorView, seaLevelM: number, mapped: boolean): SectorView {
   for (const k of FOG_SECTOR_FIELDS) (s as Record<string, unknown>)[k] = null;
+  delete s.outpost;
   if (s.elevationM !== null && (!mapped || s.elevationM < seaLevelM)) s.elevationM = null;
   // TERRAIN-1: a landform is as unknown as the height it belongs to.
   if (s.elevationM === null) delete s.form;
@@ -60,6 +62,7 @@ function fogSector(s: SectorView, seaLevelM: number, mapped: boolean): SectorVie
 /** Explored sector out of live sight: terrain stays, other states' occupants are unknown. */
 function unseenOccupants(s: SectorView): void {
   s.owner = null;
+  delete s.outpost;
   s.population = null;
   s.buildings = null;
   s.damage = null;

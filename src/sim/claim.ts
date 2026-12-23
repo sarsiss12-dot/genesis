@@ -1,0 +1,109 @@
+/**
+ * KOMPLEKS-2 K2-2: peaceful growth by one neighbouring tile. An outpost crew walks from the nearest depot
+ * of the own land and works off an ordinary work order (reserved material, same crews, pause/cancel/refund);
+ * the tile changes hands only when that work is finished and it is still nobody's. The outpost is a boundary
+ * mark: it is no depot, no grid node and takes no building place. Two states may work on the same tile: the
+ * first to finish gets it, the other order ends with its unused material returned.
+ */
+import { depotCheck, has, missing, buildCostV2, canonicalMats, estimate, placeOrder, type Preview } from './economy';
+import { colonyFlows, colonyOf, type ColonyFlows } from './life';
+import { complexAtSlot, landformText, macroSlots } from './macro';
+import { depositKnowledge } from './knowledge';
+import { findBody } from './orbit';
+import { isKnown } from './explore';
+import { blockedReason, blockedText, designOf } from './speciesRules';
+import { canCrossBuild } from './research';
+import { isOcean } from './coords';
+import type { Body, Colony, GameState, Id, MaterialMap, PoliticalState, Resource, Sector } from './types';
+
+/** An outpost is a storage-sized camp with its own tools. */
+export const CLAIM_WORK = 6000;
+export const CLAIM_EXTRA: MaterialMap = { silicate: 60, steel: 20 };
+/** AI: ticks between two claims of one colony, and the free building places it wants to keep at hand. */
+export const AI_CLAIM_COOLDOWN = 3 * 1440;
+export const AI_FREE_PLACES = 3;
+
+export function claimCost(state: GameState, stId: Id): MaterialMap {
+  const cost: MaterialMap = { ...buildCostV2(designOf(state, stId), 'storage') };
+  for (const [m, v] of Object.entries(CLAIM_EXTRA) as [Resource, number][]) cost[m] = (cost[m] ?? 0) + v;
+  return canonicalMats(cost);
+}
+
+/** The own claim under way on a tile. */
+export const claimOn = (col: Pick<Colony, 'orders'> | undefined, sector: number) => col?.orders.find((o) => o.kind === 'claim' && o.sector === sector);
+
+/** What the state would get: shown before the order, from what it knows (never the raw ground). */
+function gain(state: GameState, stId: Id, body: Body, sec: Sector): string {
+  const places = macroSlots(body, sec).filter((s) => s.usable).length;
+  const k = depositKnowledge(state, stId, body, sec, 'surface');
+  return [places ? `${places} yapı yeri` : `yapı yeri yok (${landformText(body, sec) ?? 'engebeli'})`, k.level === 'detected' && k.signal > 0 ? 'maden belirtisi' : k.items.length ? 'tanımlı yatak' : ''].filter(Boolean).join(' · ');
+}
+
+export function claimPreview(state: GameState, stId: Id, bodyId: Id, sector: number, flows?: ColonyFlows): Preview {
+  const st = state.states.find((s) => s.id === stId)!;
+  const body = findBody(state, bodyId)!;
+  const sec = body.sectors[sector]!;
+  const n = body.sectors.length;
+  const col = colonyOf(st, bodyId);
+  const cost = claimCost(state, stId);
+  const known = isKnown(st, bodyId, sector);
+  const f = col ? (flows ?? colonyFlows(state, st, col)) : null;
+  const out: Preview = { ok: false, reason: null, cost, work: CLAIM_WORK, ...estimate(col, f, CLAIM_WORK), powerKw: 0, slots: [0, 0], effect: known ? gain(state, stId, body, sec) : '' };
+  const fail = (r: string) => ((out.reason = r), out);
+  if (!col) return fail('bu gövdede koloniniz yok');
+  if (body.surfaceKind !== 'rocky') return fail('katı yüzey yok');
+  if (sec.owner === stId) return fail('karo zaten sizin');
+  if (!known) return fail('önce keşfedilmeli');
+  // Neighbours of own land are always in live sight, so this tells nothing the map does not show.
+  if (![1, n - 1].some((k) => body.sectors[(sector + k) % n]!.owner === stId)) return fail('toprağınıza komşu değil');
+  if (sec.owner !== null) return fail('başka bir devletin toprağı');
+  if (claimOn(col, sector)) return fail('karakol zaten kuruluyor');
+  const blocked = blockedReason(designOf(state, stId), body, sec);
+  if (blocked !== null && !canCrossBuild(st, isOcean(body, sec) ? 'liquid' : 'land')) return fail(blockedText(blocked));
+  const far = depotCheck(state, body, stId, sector, null, out);
+  if (far) return fail(far);
+  if (!has(col.stock, cost)) return fail(`malzeme yetersiz: ${missing(col.stock, cost)}`);
+  out.ok = true;
+  return out;
+}
+
+export function placeClaim(state: GameState, st: PoliticalState, bodyId: Id, sector: number): void {
+  const col = colonyOf(st, bodyId)!;
+  const p = claimPreview(state, st.id, bodyId, sector);
+  placeOrder(state, col, { kind: 'claim', sector, layer: 'surface', building: null, work: p.work, cost: p.cost, zone: null });
+  col.claimAt = state.tick;
+}
+
+/** Free building places left on the own land of a body. */
+export const freePlaces = (body: Body, owner: Id): number => body.sectors.reduce((a, q) => a + (q.owner === owner ? macroSlots(body, q).filter((s, k) => s.usable && !complexAtSlot(q, k)).length : 0), 0);
+
+/**
+ * The tile an AI claims next, or null. Only for a reason: building places run out, an analysed
+ * neighbouring deposit holds a material the colony lacks and has nowhere on its own ground, or the way
+ * to unexplored ground needs a depot further out (`toward`). One claim at a time, with a pause between.
+ */
+export function aiClaim(state: GameState, st: PoliticalState, col: Colony, f: ColonyFlows, short: readonly Resource[], toward: number | null = null): { sector: number; why: 'place' | 'deposit' | 'route' } | null {
+  if (!st.known || col.orders.some((o) => o.kind === 'claim')) return null;
+  if (col.claimAt !== undefined && state.tick - col.claimAt < AI_CLAIM_COOLDOWN) return null;
+  const body = findBody(state, col.bodyId)!;
+  const n = body.sectors.length;
+  const ring = (a: number, b: number) => Math.min((a - b + n) % n, (b - a + n) % n);
+  const edge = body.sectors.filter((q) => q.owner === null && [1, n - 1].some((k) => body.sectors[(q.index + k) % n]!.owner === st.id) && isKnown(st, body.id, q.index));
+  if (!edge.length) return null;
+  const items = (q: Sector) => depositKnowledge(state, st.id, body, q, 'surface').items;
+  const own = new Set(body.sectors.filter((q) => q.owner === st.id).flatMap((q) => items(q).map((x) => x.resource)));
+  const lack = short.filter((r) => !own.has(r));
+  const crowded = freePlaces(body, st.id) < AI_FREE_PLACES;
+  let best: { sector: number; why: 'place' | 'deposit' | 'route'; score: number } | null = null;
+  for (const q of edge) {
+    const places = macroSlots(body, q).filter((s) => s.usable).length;
+    const hits = items(q).filter((x) => lack.includes(x.resource)).length;
+    const nearer = toward !== null && body.sectors.every((o) => o.owner !== st.id || ring(o.index, toward) > ring(q.index, toward));
+    const why = hits ? 'deposit' : crowded && places ? 'place' : nearer ? 'route' : null;
+    if (!why) continue;
+    const score = hits * 100 + (crowded ? places * 10 : 0) + (nearer ? 5 : 0);
+    if (best && score <= best.score) continue;
+    if (claimPreview(state, st.id, body.id, q.index, f).ok) best = { sector: q.index, why, score };
+  }
+  return best && { sector: best.sector, why: best.why };
+}

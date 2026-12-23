@@ -9,13 +9,16 @@ import { morphChildren } from './morph';
 import { isOcean } from '../sim/coords';
 import { BUILDING_FUNCTION, LAYER_LABEL, unitStateText } from './labels';
 import { SPEEDS, TICK_SECONDS } from '../sim/constants';
-import { colonyOf } from '../sim/life';
+import { claimOn, claimPreview } from '../sim/claim';
+import { isKnown } from '../sim/explore';
+import { colonyFlows, colonyOf } from '../sim/life';
 import { deepScanLock, gridAccess, MATERIAL_LABEL } from '../sim/economy';
 import { complexLabel } from '../sim/macro';
-import { TilePanel } from './tilePanel';
+import { orderEta, TilePanel } from './tilePanel';
+import { matText } from './economyPanel';
 import { bodyActivity } from './activity';
 import { SCOUT_TEAM_DEFAULT, SCOUT_TRAIN_H, teamCheck, teamCost } from '../sim/teams';
-import { BUILDING_TYPES, type Id, type Resource } from '../sim/types';
+import { BUILDING_TYPES, type Body, type Id, type Resource } from '../sim/types';
 import { blockedText } from '../sim/speciesRules';
 import { BUILDING_STYLE, cardPreview, knowsFn } from './render';
 import { frameSightFn } from '../sim/sight';
@@ -607,6 +610,27 @@ export class Hud {
     });
   }
 
+  /** K2-2: an outpost on a neighbouring free tile: price and time before the tap, progress and cancel after it. */
+  private claimRow(c: HTMLElement, body: Body, sector: number): void {
+    const g = this.game;
+    const me = g.state.states.find((x) => x.id === g.player);
+    const col = me && colonyOf(me, body.id);
+    if (!me || !col || !me.known || !isKnown(me, body.id, sector)) return;
+    const job = claimOn(col, sector);
+    const row = c.appendChild(el('div', 'lp-row'));
+    row.dataset.role = 'card-claim';
+    if (job) {
+      const f = colonyFlows(g.state, me, col);
+      row.appendChild(el('span', undefined, `Karakol: ${orderEta(job, g.state.tick, f.efficiency)}`));
+      this.btn('İptal', 'Karakolu iptal et (kullanılmayan malzeme döner)', () => g.submit({ issuer: g.player, cmd: { type: 'order', bodyId: body.id, orderId: job.id, op: 'cancel' } }), row).dataset.role = 'claim-cancel';
+      return;
+    }
+    const p = claimPreview(g.state, me.id, body.id, sector);
+    const b = this.btn('Karakol kur', p.ok ? 'Bu komşu karoyu karakolla toprağınıza katın' : `Kurulamaz: ${p.reason}`, () => g.submit({ issuer: g.player, cmd: { type: 'claim', bodyId: body.id, sector } }), row);
+    b.dataset.role = 'claim-go';
+    b.disabled = !p.ok;
+    row.appendChild(el('small', undefined, p.ok ? `${matText(p.cost)} · ~${p.hours ?? '?'} sa · ${p.effect}` : p.reason!)).dataset.role = 'claim-info';
+  }
   private journalOpen = false;
   // ------------------------------------------------------------ map overlays
   setOverlay(k: keyof OverlayFlags, on: boolean): void {
@@ -961,6 +985,7 @@ export class Hud {
         // One compact line for both tasks (chosen unit + finish, or the reason).
         line(info.join(' · '), 'hint').dataset.role = 'card-tasks-info';
       }
+      if (sec.owner !== g.player) this.claimRow(c, body, sec.index);
       if (sec.owner === g.player) {
         const blds = BUILDING_TYPES.filter((t) => sec.buildings[t]).map((t) => `${BUILDING_STYLE[t].label} ×${sec.buildings[t]}`);
         line(blds.length ? blds.slice(0, 3).join(' · ') + (blds.length > 3 ? ` +${blds.length - 3}` : '') : 'Yapı yok');

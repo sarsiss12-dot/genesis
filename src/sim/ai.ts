@@ -22,7 +22,8 @@ import { colonyFlows, colonyOf, fieldsOf, type ColonyFlows } from './life';
 import { blockedReason, designOf } from './speciesRules';
 import { wildFloraCap } from './ecology';
 import { findBody } from './orbit';
-import { buildPreview, isAssayed, suggestBuild } from './economy';
+import { aiClaim } from './claim';
+import { buildPreview, isAssayed, lowMark, minableFor, suggestBuild } from './economy';
 import { canCrossBuild, closePrereqs, RESEARCH_PARALLEL, suggestResearch } from './research';
 import { isOcean, sectorOf } from './coords';
 import { isKnown } from './explore';
@@ -87,6 +88,10 @@ function decideColony(state: GameState, st: PoliticalState, f: ColonyFlows, out:
   // F5.0-01: a large colony keeps as many orders waiting as it can staff (orderCap grows with population).
   if (waiting < (short ? f.orderCap : Math.max(2, f.orderCap - 1))) {
     const sug = suggestBuild(state, st, col, f, body.sectors.filter((s) => s.owner === issuer).map((s) => s.index), 'ai');
+    // K2-2: a neighbouring tile only for a reason (building places, a missing raw material), beside the regular order.
+    const lack = minableFor(st).filter((r) => (col.stock[r] ?? 0) < lowMark(col, r));
+    const grow = aiClaim(state, st, col, f, lack);
+    if (grow) push({ issuer, cmd: { type: 'claim', bodyId: body.id, sector: grow.sector } });
     if (!('none' in sug)) push({ issuer, cmd: { type: 'build', bodyId: body.id, sector: sug.sector, building: sug.building, layer: sug.layer, ...(sug.tier ? { tier: sug.tier } : {}) } });
   }
   // Strategy (deterministic per state): technical production raises refined targets once; conservation keeps raw reserves.
@@ -167,6 +172,7 @@ export function aiCommands(state: GameState): Envelope[] {
   return out;
 }
 
+const waitingFor = (col: { orders: readonly { paused: boolean; after?: Id }[] }) => col.orders.filter((o) => !o.paused && o.after === undefined).length;
 /** AI fleet size per colony (scouts only in F6.0). */
 export const AI_FLEET = 2;
 /** Vehicle classes an AI tries, in order: its own medium first. */
@@ -313,7 +319,12 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[]):
     const body = findBody(state, u.bodyId)!;
     const col = colonyOf(st, body.id);
     const at = adv.depot ?? adv.step;
-    if (at === null) report();
+    if (at === null) {
+      // K2-2: no own ground further out: one outpost toward the target, a depot can follow there.
+      const grow = col && waitingFor(col) < 2 ? aiClaim(state, st, col, colonyFlows(state, st, col), [], adv.target) : null;
+      if (grow && issue({ type: 'claim', bodyId: body.id, sector: grow.sector })) continue;
+      report();
+    }
     if (!col || at === null || col.orders.some((o) => o.building === 'storage')) continue;
     // F6.3-CLOSE-02: the cap counts forward depots (sectors holding only storage and grid nodes), not
     // the colony's ordinary stores (a starter colony with 4 stores never built a single forward depot).

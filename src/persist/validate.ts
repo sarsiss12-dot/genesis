@@ -143,6 +143,7 @@ export function validateState(s: unknown): string[] {
       if (!isInt(sec.population)) e.push(`${w}: population must be a non-negative integer`);
       if (!isInt(sec.damage) || sec.damage > 1000) e.push(`${w}: damage out of range`);
       if (sec.owner !== null && !stateIds.has(sec.owner)) e.push(`${w}: unknown owner ${sec.owner}`);
+      if (sec.outpost !== undefined && (sec.outpost !== true || sec.owner === null)) e.push(`${w}: an outpost needs an owner`);
       if (!Number.isSafeInteger(sec.elevationM)) e.push(`${w}: elevation must be an integer`);
       if (b.relief === 2 ? ![0, 1, 2, 3].includes(sec.form as number) : sec.form !== undefined) e.push(`${w}: landform does not match the relief version`);
       for (const [k, v] of Object.entries(sec.buildings ?? {})) if (!BUILDING_TYPES.includes(k as never) || !isInt(v)) e.push(`${w}: bad building entry ${k}`);
@@ -262,6 +263,7 @@ function validateEconomy(c: Record<string, unknown>, w: string, b: { sectors: un
   matOk(c.stock, `${w} stock`, e);
   matOk(c.targets, `${w} targets`, e);
   if (c.reserves !== undefined) matOk(c.reserves, `${w} reserves`, e);
+  if (c.claimAt !== undefined && !isIntV(c.claimAt)) e.push(`${w} claimAt must be a non-negative integer`);
   if (c.industryAt !== undefined && !isIntV(c.industryAt)) e.push(`${w} industryAt must be a non-negative integer`);
   // F6.3-CLOSE-02: opened tonnes of a dock carrier, in kg (always below one tonne).
   if (c.looseFuel !== undefined) {
@@ -284,12 +286,12 @@ function validateEconomy(c: Record<string, unknown>, w: string, b: { sectors: un
         continue;
       }
       ids.add(o.id as number);
-      if (!['build', 'excavate', 'demolish', 'hull'].includes(o.kind as string)) e.push(`${ow}: bad kind`);
+      if (!['build', 'excavate', 'demolish', 'hull', 'claim'].includes(o.kind as string)) e.push(`${ow}: bad kind`);
       if (!sectorOk(o.sector)) e.push(`${ow}: bad sector`);
       if (o.layer !== 'surface' && o.layer !== 'underground') e.push(`${ow}: bad layer`);
       if (o.building !== null && !BUILDING_TYPES.includes(o.building as never)) e.push(`${ow}: bad building`);
-      const whole = o.kind === 'excavate' || o.kind === 'hull' || (o.kind === 'demolish' && o.complex !== undefined && o.module === undefined);
-      if (whole !== (o.building === null)) e.push(`${ow}: building must be set except for excavation, hulls and whole complexes`);
+      const whole = o.kind === 'excavate' || o.kind === 'claim' || o.kind === 'hull' || (o.kind === 'demolish' && o.complex !== undefined && o.module === undefined);
+      if (whole !== (o.building === null)) e.push(`${ow}: building must be set except for excavation, outposts, hulls and whole complexes`);
       // KOMPLEKS-1: orders of a complex name an existing one; surface buildings but pylons always do.
       const cx = o.complex === undefined ? undefined : ((b?.sectors[o.sector as number] as { macro?: MacroComplex[] } | undefined)?.macro ?? []).find((x) => x.id === o.complex);
       if (o.complex !== undefined && (!cx || o.layer !== 'surface')) e.push(`${ow}: unknown complex`);

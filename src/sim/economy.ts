@@ -1534,7 +1534,8 @@ export function placeOrder(state: GameState, col: Colony, o: Omit<WorkOrder, 'id
   if (o.kind === 'build' && (o.building === 'mine' || o.building === 'refinery')) col.industryAt = state.tick;
   // F5.0-08: the crew walks from the nearest depot (reserved materials travel with it).
   const body = findBody(state, col.bodyId);
-  const owner = body?.sectors[o.sector]?.owner ?? null;
+  // The crew is the colony's own, also for an outpost on ground nobody owns yet.
+  const owner = state.states.find((s) => s.life?.colonies.includes(col))?.id ?? null;
   const dep = body && owner !== null ? depotService(body, owner, o.sector, crewPass(state, owner, body)) : null;
   if (dep) order.depot = dep.sector;
   if (dep && dep.travelTicks > 0) order.arrive = state.tick + dep.travelTicks;
@@ -2010,10 +2011,17 @@ export function staffOrders(state: GameState, body: Body, owner: Id, col: Colony
   return active;
 }
 
+function loseClaim(state: GameState, st: PoliticalState, col: Colony, o: WorkOrder, events: TickEvent[]): void {
+  cancelOrder(state, col, o.id);
+  events.push({ type: 'claim', stateId: st.id, bodyId: col.bodyId, sector: o.sector, won: false });
+}
+
 function progressOrders(state: GameState, st: PoliticalState, col: Colony, f: ColonyFlows, events: TickEvent[]): void {
   const body = findBody(state, col.bodyId)!;
   // F5.0-08: an order whose crew is still on the way does not take a share of the crew yet.
   for (const o of col.orders) if (o.arrive !== undefined && o.arrive <= state.tick) delete o.arrive;
+  // K2-2: a tile that meanwhile belongs to someone cannot be claimed: the order ends, what is unused comes back.
+  for (const o of col.orders.filter((x) => x.kind === 'claim' && body.sectors[x.sector]!.owner !== null)) loseClaim(state, st, col, o, events);
   // F5.1-03: every active order is staffed by one crew of a depot; a depot fields at most depotCrews crews.
   const active = staffOrders(state, body, st.id, col, f);
   if (!active.length) return;
@@ -2046,6 +2054,11 @@ function progressOrders(state: GameState, st: PoliticalState, col: Colony, f: Co
   }
   for (const o of done) {
     const sec = body.sectors[o.sector]!;
+    if (o.kind === 'claim') {
+      sec.owner = st.id;
+      sec.outpost = true;
+      events.push({ type: 'claim', stateId: st.id, bodyId: body.id, sector: o.sector, won: true });
+    }
     const map = o.layer === 'surface' ? sec.buildings : sec.undergroundBuildings;
     if (o.complex !== undefined) finishComplexOrder(state, st, col, body, sec, o);
     else if (o.kind === 'build' && o.building) map[o.building] = (map[o.building] ?? 0) + 1;

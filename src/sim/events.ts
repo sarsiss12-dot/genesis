@@ -21,6 +21,8 @@ export type TickEvent =
   | { type: 'vehicleBuilt'; stateId: Id; unitId: Id; bp: Id; rev: number; name: string; retrofit: boolean }
   /** F6.0: fuel/power/life/route warning of a vehicle (on: raised; off: cleared). */
   | { type: 'vehicleWarning'; stateId: Id; unitId: Id; reason: string; on: boolean }
+  /** K2-2: an outpost stands (the tile is owned now), or someone else owns the tile and the order ended. */
+  | { type: 'claim'; stateId: Id; bodyId: Id; sector: number; won: boolean }
   | { type: 'orderDone'; stateId: Id; bodyId: Id; orderId: Id; kind: OrderKind; building: BuildingType | null; sector: number }
   | { type: 'powerWarning'; stateId: Id; bodyId: Id; on: boolean; deficitKw: number; unconnected: number; sectors: number[] }
   | { type: 'researchDone'; stateId: Id; tech: string }

@@ -11,7 +11,7 @@ import { frameSightFn } from '../sim/sight';
 import { BUILDING_TYPES, type ArchStyle, type Body, type BuildingType, type Colony, type ComplexFamily, type GameState, type Id, type MacroComplex, type Sector, type Unit, type WorkOrder } from '../sim/types';
 import { drawProgress, orderProgress, unitProgress, type ProgressMemo } from './progress';
 import { bodyActivity, type ActivityItem } from './activity';
-import { drawArchBuildingCached, drawOutage, drawWorkOrder, formSize, type ArtOpts } from './architectureArt';
+import { drawArchBuildingCached, drawOutage, drawOutpost, drawWorkOrder, formSize, type ArtOpts } from './architectureArt';
 import type { ArtBase } from './baseArt';
 import { bayX, COMPLEX_FILL, COMPLEX_TOP, drawBayWork, drawComplexCached, drawHullWork, drawRazing, type ComplexArt } from './complexArt';
 import { gridTopology } from '../sim/economy';
@@ -180,6 +180,7 @@ export interface RenderStats {
   /** F5.1-02: 1 when a placement ghost was drawn. */
   ghost?: number;
   damaged?: number;
+  outposts?: number;
   outages?: number;
 }
 
@@ -1383,6 +1384,18 @@ function drawBuildings(
     for (let i = 0; i < n; i++) {
       const sec = b.sectors[i]!;
       if (!visible(i)) continue;
+      // K2-2: the boundary mark of a claimed tile, at its edge (no building place).
+      if (sec.outpost) {
+        const f = 0.97;
+        const oa = ((i + f) / n + rotation) * TAU;
+        const or = r0 * ground(i, f);
+        ctx.save();
+        ctx.translate(x + Math.cos(oa) * or, y + Math.sin(oa) * or);
+        ctx.rotate(oa + Math.PI / 2);
+        drawOutpost(ctx, Math.max(9, Math.min(26, arc * 0.09)), isOcean(b, sec));
+        ctx.restore();
+        stats.outposts = (stats.outposts ?? 0) + 1;
+      }
       if (sg && (sec.macro || sec.buildings.pylon)) {
         // Work outside the complexes (pylons, digging) at the edge of the sector, and the outage mark above it.
         const work = (orders.get(i) ?? []).filter((o) => o.complex === undefined);
@@ -1394,7 +1407,7 @@ function drawBuildings(
           ctx.save();
           ctx.translate(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr);
           ctx.rotate(aa + Math.PI / 2);
-          drawWorkOrder(ctx, styleOf(sec.owner), o.building, sw, o.building ? BUILDING_STYLE[o.building].color : '#9e9e9e', Math.floor((o.done * 1000) / Math.max(1, o.work)), o.kind === 'hull' ? 'build' : o.kind);
+          drawWorkOrder(ctx, styleOf(sec.owner), o.building, sw, o.building ? BUILDING_STYLE[o.building].color : '#9e9e9e', Math.floor((o.done * 1000) / Math.max(1, o.work)), o.kind === 'hull' || o.kind === 'claim' ? 'build' : o.kind);
           drawOrderBar(ctx, o, sw * 1.25, Math.max(16, Math.min(34, sw * 0.8)), sw, prog, stats);
           ctx.restore();
           stats.scaffolds = (stats.scaffolds ?? 0) + 1;
@@ -1650,7 +1663,7 @@ function drawSectorArchitecture(ctx: CanvasRenderingContext2D, gx: number, gy: n
     ctx.translate((k - (m - 1) / 2) * sw, 0);
     if ('order' in it) {
       const o = it.order;
-      drawWorkOrder(ctx, style, o.building, sw, o.building ? BUILDING_STYLE[o.building].color : '#9e9e9e', Math.floor((o.done * 1000) / Math.max(1, o.work)), o.kind === 'hull' ? 'build' : o.kind);
+      drawWorkOrder(ctx, style, o.building, sw, o.building ? BUILDING_STYLE[o.building].color : '#9e9e9e', Math.floor((o.done * 1000) / Math.max(1, o.work)), o.kind === 'hull' || o.kind === 'claim' ? 'build' : o.kind);
       stats.scaffolds = (stats.scaffolds ?? 0) + 1;
     } else {
       drawArchBuildingCached(ctx, style, it.type, sw, BUILDING_STYLE[it.type].color, damage, seed * 13 + k, art);

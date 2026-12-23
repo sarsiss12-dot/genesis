@@ -40,7 +40,7 @@ export function orderProgress(o: WorkOrder, tick: number, memo: ProgressMemo): P
   }
   if (o.paused) return { state: 'wait', permille: done, label: `duraklatıldı %${Math.floor(done / 10)}` };
   if (o.wait || !o.crew) return { state: 'wait', permille: done, label: o.wait === 'depot' ? `depo ekibi bekleniyor %${Math.floor(done / 10)}` : `sırada %${Math.floor(done / 10)}` };
-  return { state: 'work', permille: done, label: `${o.kind === 'demolish' ? 'yıkım' : o.kind === 'excavate' ? 'kazı' : 'inşa'} %${Math.floor(done / 10)}` };
+  return { state: 'work', permille: done, label: `${o.kind === 'demolish' ? 'yıkım' : o.kind === 'excavate' ? 'kazı' : o.kind === 'claim' ? 'karakol' : 'inşa'} %${Math.floor(done / 10)}` };
 }
 
 export function unitProgress(state: GameState, u: Unit, memo: ProgressMemo): Progress | null {
