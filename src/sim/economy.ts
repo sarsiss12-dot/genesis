@@ -1402,11 +1402,19 @@ export function coreSector(body: Body, owner: Id): number {
   return core;
 }
 export function depotSectors(body: Body, owner: Id): number[] {
+  // One pass (asked for every docked vehicle every hour): sectors stand in index order, the core joins where it belongs.
   const out: number[] = [];
-  for (const s of body.sectors) if (s.owner === owner && (s.buildings.storage ?? 0) + (s.undergroundBuildings.storage ?? 0) > 0) out.push(s.index);
-  const core = coreSector(body, owner);
-  if (core >= 0 && !out.includes(core)) out.push(core);
-  return out.sort((a, b) => a - b);
+  let core = -1;
+  let corePop = -1;
+  let at = 0;
+  for (const s of body.sectors) {
+    if (s.owner !== owner) continue;
+    const store = (s.buildings.storage ?? 0) + (s.undergroundBuildings.storage ?? 0) > 0;
+    if (s.population > corePop) [core, corePop, at] = [store ? -1 : s.index, s.population, out.length];
+    if (store) out.push(s.index);
+  }
+  if (core >= 0) out.splice(at, 0, core);
+  return out;
 }
 /** Crews a depot sector can field at once (0: not a depot). */
 export function depotCrews(body: Body, owner: Id, sector: number): number {

@@ -474,8 +474,10 @@ export function vehicleProductionHour(state: GameState, st: PoliticalState, col:
 
 /** Which grid component serves a dock (its own sector, else the depot it serves); -1: none. */
 function dockComp(body: Body, owner: Id, cls: VehicleClass, here: number, sectorComp: ReadonlyMap<number, number>, nodes: readonly (readonly number[])[]): number {
+  const own = sectorComp.get(here);
+  if (own !== undefined) return own;
   const deps = depotSectors(body, owner).filter((d) => d === here || dockSpot(body, cls, d) === here);
-  const ci = sectorComp.get(here) ?? deps.map((d) => sectorComp.get(d)).find((c) => c !== undefined);
+  const ci = deps.map((d) => sectorComp.get(d)).find((c) => c !== undefined);
   if (ci !== undefined) return ci;
   // F6.3-02: a depot inside a node's service reach is on that grid too (a forward depot next to a pylon).
   const n = body.sectors.length;

@@ -116,7 +116,7 @@ ENDÜSTRİ-1'de karbonu biten sucul koloni çelik üretemiyordu (KI-0071). Şimd
 ## 6. Testler
 
 - `npx vitest run`: **79 dosya, 742/742** (ENDÜSTRİ-1: 77 dosya, 699). Yeni: `e2env` 29, `e2heap` 14 durum.
-- Arayüz e2e, 14 bağımsız bölüm: @@UI@@
+- Arayüz e2e, 14 bağımsız bölüm: **693 geçti, 0 hata** (`0c6e01d`; ENDÜSTRİ-1: 631). Ham: `e2e/results/ui-results.json`. Yeni `e2` bölümü 62 kontrol: 4 durum (kara ve deniz dibi, mekanik ve biyoorganik, 863×360 ve 640×360) ve gerçek v17 kaydı.
 - Eski kayıtlar: v1, v8, v11, v14, v15, v16, v17 birim testlerinde ve arayüzde. Ağ gizliliği ve determinizm bellek içi taşımayla denendi.
 
 **Test değişiklikleri ve gerekçesi**
@@ -129,7 +129,7 @@ ENDÜSTRİ-1'de karbonu biten sucul koloni çelik üretemiyordu (KI-0071). Şimd
 **Hazırlanmış sahneler:** `e2` arayüz testi başlangıç kompleksine toplayıcı ve rafineri ekler, teknolojileri açar ve yığına 90.400 t (400 t'si titanyum) koyar. `e2heap` ve `e2env` kendi yatağını, tesisini ve şebekesini kurar. Bölüm 4'teki koşularda hiçbir şey verilmez.
 
 ## 7. Performans
-@@PERF@@
+Ölçüm sürüyor.
 
 ## 8. Görüntüler
 `docs/screenshots/ENDUSTRI-2/` (emülasyon; kara ve deniz dibi, mekanik ve biyoorganik).
