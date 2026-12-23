@@ -30,7 +30,7 @@ import { buildOverlay, NO_OVERLAYS, overlayLegend, type OverlayData, type Overla
 import { rangeNow } from '../sim/vehicles';
 import { newVehicleUi, renderVehicles, TASK_LABEL, vehicleSig, type VehicleUi } from './vehiclePanel';
 import { applyResearchJump, renderResearch, researchSig, type ResearchUi } from './researchPanel';
-import { layerAssayed } from '../sim/economy';
+import { surveyDone } from '../sim/economy';
 import { cleanPins, loadPins, ownUnits, savePins, togglePin, UNIT_LABEL, worldKey } from './pins';
 import type { Envelope } from '../sim/commands';
 import { assignCandidates } from '../sim/assign';
@@ -980,7 +980,7 @@ export class Hud {
         for (const [task, label] of [['explore', 'Keşfe gönder'], ['survey', 'Analiz et'], ['deep', 'Derin tara']] as const) {
           if (task !== 'explore' && !known) continue;
           // Work that is finished on this tile needs no button and no sentence.
-          if (task !== 'explore' && me.assayed && layerAssayed(me, body.id, sec.index, task === 'deep' ? 'underground' : 'surface')) continue;
+          if (task !== 'explore' && me.assayed && surveyDone(me, body, sec.index, task === 'deep' ? 'underground' : 'surface')) continue;
           // K2-1: the underground is a separate scan; before its technology the card only names the lock.
           if (task === 'deep' && deepLock) {
             later(`Yeraltı: ${deepLock}`, 'hint');

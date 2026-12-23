@@ -10,8 +10,9 @@
  * deposits at world creation and on migration; meteor sediment joins the vein
  * of a neighbouring sector or starts a new one.
  */
-import type { Body, GameState, Resource, Vein } from './types';
+import type { Body, GameState, PoliticalState, Resource, Vein } from './types';
 import { RESOURCES } from './types';
+import { isDeepVein, kindFor, pieceSeed } from './geology';
 export { RESOURCE_SYMBOL } from './knowledge';
 
 /** Most sectors in one vein (longer runs are split). */
@@ -21,9 +22,13 @@ export const VEIN_DEBIT_PER_SECTOR = 40;
 
 const layerMap = (b: Body, i: number, layer: Vein['layer']) => (layer === 'surface' ? b.sectors[i]!.surface : b.sectors[i]!.underground);
 
-/** Derive veins from a body's deposits (replaces any existing list). Deterministic: by layer, resource, sector. */
+/**
+ * Derive veins from a body's deposits (replaces any existing list). Deterministic: by layer, resource, sector.
+ * The rule of worlds before KOMPLEKS-2.1 (migrations): such veins have no shape, so the body counts as old ground.
+ */
 export function buildVeins(state: Pick<GameState, 'nextId'>, body: Body): void {
   const n = body.sectors.length;
+  delete body.geology;
   if (body.surfaceKind !== 'rocky' || !n) {
     delete body.veins;
     return;
@@ -67,6 +72,17 @@ export function veinOf(body: Body, layer: Vein['layer'], res: Resource, sector: 
   if (!body.veins) return undefined;
   for (const v of body.veins) if (v.layer === layer && v.resource === res && v.sectors.includes(sector)) return v;
   return undefined;
+}
+
+/**
+ * KOMPLEKS-2.1: whether the state has read this buried deposit. Its tile needs its own deep scan; a vein below
+ * the normal reach also needs that scan to have been made with instruments for the full depth (`deepest`).
+ */
+export function buriedRead(st: Pick<PoliticalState, 'assayed' | 'deep' | 'deepest'>, body: Body, sector: number, res: Resource): boolean {
+  if (!st.assayed) return true;
+  const k = String(body.id);
+  if (!st.deep?.[k]?.includes(sector)) return false;
+  return body.geology !== 2 || !!st.deepest?.[k]?.includes(sector) || !isDeepVein(veinOf(body, 'underground', res, sector));
 }
 
 /**
@@ -125,9 +141,11 @@ export function attachSediment(state: Pick<GameState, 'nextId'>, body: Body, sec
   for (const nb of [(sector + n - 1) % n, (sector + 1) % n]) {
     const v = veinOf(body, 'surface', res, nb);
     if (v && v.sectors.length < VEIN_MAX_SECTORS) {
-      v.sectors = [...v.sectors, sector].sort((a, b) => a - b);
+      const sectors = [...v.sectors, sector].sort((a, b) => a - b);
+      if (v.form) v.form.s = sectors.map((i) => (i === sector ? pieceSeed(body.id, undefined, res, i) : v.form!.s[v.sectors.indexOf(i)]!));
+      v.sectors = sectors;
       return;
     }
   }
-  body.veins = [...(body.veins ?? []), { id: state.nextId++, resource: res, layer: 'surface', sectors: [sector] }];
+  body.veins = [...(body.veins ?? []), { id: state.nextId++, resource: res, layer: 'surface', sectors: [sector], ...(body.geology === 2 ? { form: { kind: kindFor(undefined, res), d0: 0, d1: 40, s: [pieceSeed(body.id, undefined, res, sector)] } } : {}) }];
 }

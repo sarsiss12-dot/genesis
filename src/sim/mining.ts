@@ -17,7 +17,7 @@ import { depositKnowledge } from './knowledge';
 import { DEFAULT_TARGETS, layerAssayed, lockedReason, MATERIAL_LABEL, minableFor, MINE_RATE, powerAt, targetOf, type GridResult, type MinePlan } from './economy';
 import { canCrossBuild, techRate } from './research';
 import { blockedReason, designOf } from './speciesRules';
-import { VEIN_DEBIT_PER_SECTOR, veinOf } from './veins';
+import { buriedRead, VEIN_DEBIT_PER_SECTOR, veinOf } from './veins';
 import { findComplex } from './macro';
 import { findBody } from './orbit';
 import { RESOURCES, type Body, type Colony, type GameState, type Id, type MineTarget, type PoliticalState, type Resource, type Sector } from './types';
@@ -63,12 +63,14 @@ export function digsOf(state: GameState, st: PoliticalState, body: Body, sector:
       if (d > 0 && blockedReason(designOf(state, st.id), body, q) !== null && !canCrossBuild(st, isOcean(body, q) ? 'liquid' : 'land')) continue;
       const map = raw(body, i, layer);
       for (const res of RESOURCES) {
+        // KOMPLEKS-2.1: a vein below the reach of the tile's scan is not known, so nobody can work on it.
+        if (layer === 'underground' && !buriedRead(st, body, i, res)) continue;
         const v = veinOf(body, layer, res, i);
         if (!((map[res] ?? 0) > 0) && !v) continue;
         const id = v ? `v${v.id}` : `${res}:${i}`;
         if (seen.has(id)) continue;
         seen.add(id);
-        out.push({ res, sector: i, dist: d, yield: d ? NEIGHBOUR_YIELD : 1000, ...(v ? { vein: v.id } : {}), members: near(v ? v.sectors.filter(mine) : [i]) });
+        out.push({ res, sector: i, dist: d, yield: d ? NEIGHBOUR_YIELD : 1000, ...(v ? { vein: v.id } : {}), members: near(v ? v.sectors.filter((x) => mine(x) && (layer === 'surface' || buriedRead(st, body, x, res))) : [i]) });
       }
     }
   }

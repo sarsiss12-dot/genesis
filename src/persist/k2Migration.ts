@@ -16,7 +16,7 @@ import { vehicleStats } from '../sim/vehicles';
 import type { GameState } from '../sim/types';
 
 export function migrateK2(state: GameState): void {
-  state.schema = 14;
+  state.schema = 14 as never;
   for (const st of state.states) {
     if (!st.assayed) continue;
     for (const body of state.bodies) {

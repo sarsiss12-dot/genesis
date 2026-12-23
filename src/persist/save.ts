@@ -24,7 +24,7 @@ import { assignClimates, fittedGreenhouse } from '../sim/worldgen';
 import type { Body, Colony, PoliticalState, ResearchState } from '../sim/types';
 
 export const SAVE_FORMAT = 'genesis-save';
-export const SAVE_VERSION = 14;
+export const SAVE_VERSION = 15;
 
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
@@ -354,6 +354,14 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
   /** 13 -> 14 (KOMPLEKS-2): see persist/k2Migration. */
   13: (save) => {
     migrateK2(save.state as GameState);
+    return save;
+  },
+  /**
+   * 14 -> 15 (KOMPLEKS-2.1): new worlds carry a geology version, vein shapes and an abundance setting. An existing
+   * world gets none of them: every tonne, vein, scan, discovery and order is exactly where it was.
+   */
+  14: (save) => {
+    (save.state as { schema: number }).schema = 15;
     return save;
   },
 };

@@ -27,6 +27,7 @@
  * assumptions pending playtests.
  */
 import { mineOptions, planMines, type DigLedger } from './mining';
+import { buriedRead } from './veins';
 import { siteArt } from './sites';
 import { findComplex, freeModules, inSync, newModule, project, PYLON_QUOTA, reconcile, sectorModules, tidy, unitsOf } from './macro';
 import { hullOf, moduleScrap, planAuto, type ComplexPlan, applyPlan as applyComplexPlan } from './complexes';
@@ -302,12 +303,23 @@ export function isDeepAssayed(st: Pick<PoliticalState, 'assayed' | 'deep'>, body
   return st.deep?.[String(bodyId)]?.includes(sector) ?? false;
 }
 export const layerAssayed = (st: Pick<PoliticalState, 'assayed' | 'deep'>, bodyId: Id, sector: number, layer: 'surface' | 'underground') => (layer === 'surface' ? isAssayed(st, bodyId, sector) : isDeepAssayed(st, bodyId, sector));
-export function assayDeep(st: PoliticalState, bodyId: Id, sector: number): void {
+/** Record a deep scan; `full`: made with instruments that reach the deepest veins (KOMPLEKS-2.1). */
+export function assayDeep(st: PoliticalState, bodyId: Id, sector: number, full = false): void {
   if (!st.assayed) return;
   const k = String(bodyId);
-  const list = st.deep?.[k] ?? [];
-  if (list.includes(sector)) return;
-  st.deep = Object.fromEntries(Object.entries({ ...st.deep, [k]: [...list, sector].sort((a, b) => a - b) }).sort((a, b) => Number(a[0]) - Number(b[0])));
+  for (const key of full ? (['deep', 'deepest'] as const) : (['deep'] as const)) {
+    const list = st[key]?.[k] ?? [];
+    if (list.includes(sector)) continue;
+    st[key] = Object.fromEntries(Object.entries({ ...st[key], [k]: [...list, sector].sort((a, b) => a - b) }).sort((a, b) => Number(a[0]) - Number(b[0])));
+  }
+}
+/** Whether the state's instruments reach below SHALLOW_M today. It opens no scanned tile by itself: that takes a new scan. */
+export const fullDepth = (st: Pick<PoliticalState, 'research'>): boolean => hasTech(st, 'C_INSTRUMENTS');
+/** Nothing more to learn from another analysis of this layer today (a deeper signal the instruments now reach is work left). */
+export function surveyDone(st: PoliticalState, body: Body, sector: number, layer: 'surface' | 'underground'): boolean {
+  if (!layerAssayed(st, body.id, sector, layer)) return false;
+  if (layer === 'surface' || body.geology !== 2 || !fullDepth(st)) return true;
+  return RESOURCES.every((r) => !(body.sectors[sector]!.underground[r] ?? 0) || buriedRead(st, body, sector, r));
 }
 /**
  * K2-1 discovery registry: every resource an analysis of this layer identifies for the first time is
@@ -316,7 +328,7 @@ export function assayDeep(st: PoliticalState, bodyId: Id, sector: number): void 
 export function noteFound(st: PoliticalState, body: Body, sector: number, layer: 'surface' | 'underground', tick: number): Resource[] {
   const sec = body.sectors[sector]!;
   const map = layer === 'surface' ? sec.surface : sec.underground;
-  const fresh = RESOURCES.filter((r) => (map[r] ?? 0) > 0 && !st.found?.[r]);
+  const fresh = RESOURCES.filter((r) => (map[r] ?? 0) > 0 && !st.found?.[r] && (layer === 'surface' || buriedRead(st, body, sector, r)));
   for (const r of fresh) (st.found ??= {})[r] = { tick, bodyId: body.id, sector, layer };
   if (fresh.length) st.found = canonicalRes(st.found! as Partial<Record<Resource, never>>);
   return fresh;
@@ -2143,8 +2155,8 @@ function finishSurveys(state: GameState, hour: number, events: TickEvent[]): voi
     const layer = u.surveyDeep ? 'underground' : 'surface';
     delete u.surveyDeep;
     // F6.3-02 telemetry: a vehicle's own analysis count.
-    if (u.vehicle && !layerAssayed(st, body.id, sector, layer)) vlog(u.vehicle).assayed++;
-    if (layer === 'underground') assayDeep(st, body.id, sector);
+    if (u.vehicle && !surveyDone(st, body, sector, layer)) vlog(u.vehicle).assayed++;
+    if (layer === 'underground') assayDeep(st, body.id, sector, fullDepth(st));
     else {
       assay(st, body.id, sector);
       // F5.0-04: one-time sample/anomaly reward (a sector pays once per state).

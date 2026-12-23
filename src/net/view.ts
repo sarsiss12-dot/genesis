@@ -12,6 +12,9 @@
  */
 import { canonicalHash } from '../sim/canonical';
 import type { Body, GameState, Id, Sector, Unit } from '../sim/types';
+import { depthBand } from '../sim/geology';
+import { hasTech } from '../sim/researchState';
+import { buriedRead } from '../sim/veins';
 import { depositKnowledge, mapsFn, projectedDeposits } from '../sim/knowledge';
 import { FOG_SECTOR_FIELDS, HIDDEN_SECTOR_FIELDS, type BodyView, type SectorView, type SkyBodyView, type StateView, type UnitView, type ViewState } from './protocol';
 import { isKnown } from '../sim/explore';
@@ -123,7 +126,16 @@ export function projectState(state: GameState, viewer: Id): ViewState {
     const { sectors, craters, orbit, veins, ...plain } = b;
     // F5.1-04: a vein is sent only with the members whose deposits the viewer has analysed.
     const seenVeins = (veins ?? [])
-      .map((v) => ({ ...v, sectors: v.sectors.filter((i) => known(b.id, i) && ['analysed', 'measured'].includes(depositKnowledge(state, viewer, b, b.sectors[i]!, v.layer).level)) }))
+      .map((v) => {
+        const seen = v.sectors.map((i) => {
+          const k = known(b.id, i) ? depositKnowledge(state, viewer, b, b.sectors[i]!, v.layer) : null;
+          return !!k && ['analysed', 'measured'].includes(k.level) && (v.layer === 'surface' || !me || buriedRead(me, b, i, v.resource));
+        });
+        // KOMPLEKS-2.1: the shape too only of those members; its depth as finely as the viewer's knowledge allows.
+        const fine = !me?.assayed || hasTech(me, 'B_GEO_SURVEY');
+        const form = v.form && { ...v.form, ...(fine ? {} : depthBand(v.form)), s: v.form.s.filter((_, k) => seen[k]) };
+        return { ...v, sectors: v.sectors.filter((_, k) => seen[k]), ...(form ? { form } : {}) };
+      })
       .filter((v) => v.sectors.length > 0);
     outBodies.push({
       ...plain,
@@ -161,6 +173,8 @@ export function projectState(state: GameState, viewer: Id): ViewState {
   }
   return {
     ...structuredClone(rest),
+    // KOMPLEKS-2.1: whoever knows the seed can grow the same world and read its deposits: it stays with the host.
+    config: { ...structuredClone(rest.config), seed: '' },
     viewer,
     units: units.filter((u) => sight.unit(u)).map((u) => unitView(u, viewer)),
     species: species.map((sp, i) => (i === mine ? structuredClone(sp) : null)),
@@ -214,6 +228,6 @@ function unitView(u: Unit, viewer: Id): UnitView {
 
 /** Another state's private knowledge and economy are hidden (F5.0: research and the start map; F5.1: last-seen records). */
 function hideState<T extends { mapped?: unknown; sky?: unknown; seen?: unknown }>(s: T): StateView {
-  const { mapped: _mapped, sky: _sky, seen: _seen, vehicles: _vehicles, deep: _deep, found: _found, ...rest } = s as T & { vehicles?: unknown; deep?: unknown; found?: unknown };
+  const { mapped: _mapped, sky: _sky, seen: _seen, vehicles: _vehicles, deep: _deep, deepest: _deepest, found: _found, ...rest } = s as T & { vehicles?: unknown; deep?: unknown; deepest?: unknown; found?: unknown };
   return { ...rest, stock: null, life: null, known: null, assayed: null, research: null } as unknown as StateView;
 }

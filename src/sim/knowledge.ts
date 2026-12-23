@@ -15,11 +15,14 @@
  *
  * K2-1: the two layers are separate knowledge. The surface sample (`assayed`) says nothing about the
  * underground; that layer is dark until its own scan (`deep`, technology B_DEEP_SURVEY + a probe).
+ * KOMPLEKS-2.1: that scan reads down to SHALLOW_M; what lies deeper only gives an anonymous signal (`below`)
+ * until the tile is scanned again with better instruments (C_INSTRUMENTS, `deepest`).
  *
  * Classic worlds (`known`/`assayed` null) keep their fog-free behaviour.
  */
 import { isKnown } from './explore';
 import { hasTech } from './researchState';
+import { buriedRead } from './veins';
 import { RESOURCES, type Body, type GameState, type Id, type PoliticalState, type Resource, type ResourceMap, type Sector } from './types';
 
 export type DepositLevel = 'unknown' | 'detected' | 'analysed' | 'measured';
@@ -36,6 +39,8 @@ export interface DepositKnowledge {
   signal: 0 | 1 | 2 | 3;
   /** Analysed/measured only, largest first (ties: catalogue order). */
   items: DepositItem[];
+  /** Scanned underground only: anonymous signal of what lies below the reach of the scan (absent: none). */
+  below?: 1 | 2 | 3;
 }
 
 /** Official chemical symbols (molecules as formulas; silicate rock mix as a labelled symbol). */
@@ -114,11 +119,11 @@ function analysed(st: PoliticalState, bodyId: Id, sector: number): boolean {
 }
 
 /** What the viewer knows about one sector's deposits on a layer. */
-export function depositKnowledge(state: Pick<GameState, 'states'>, viewer: Id | null | undefined, body: Pick<Body, 'id'>, sec: Pick<Sector, 'index' | 'surface' | 'underground' | 'owner'>, layer: 'surface' | 'underground' = 'surface'): DepositKnowledge {
+export function depositKnowledge(state: Pick<GameState, 'states'>, viewer: Id | null | undefined, body: Body, sec: Pick<Sector, 'index' | 'surface' | 'underground' | 'owner'>, layer: 'surface' | 'underground' = 'surface'): DepositKnowledge {
   const me = stateOf(state, viewer);
   const map = layer === 'surface' ? sec.surface : sec.underground;
   const all = (exact: boolean): DepositItem[] =>
-    RESOURCES.filter((r) => (map[r] ?? 0) > 0)
+    RESOURCES.filter((r) => (map[r] ?? 0) > 0 && (layer === 'surface' || buriedRead(me!, body, sec.index, r)))
       .map((r) => ({ resource: r, amount: exact ? map[r]! : roughTonnes(map[r]!), exact }))
       .sort((a, b) => b.amount - a.amount || RESOURCES.indexOf(a.resource) - RESOURCES.indexOf(b.resource));
   if (!me) return { level: 'unknown', signal: 0, items: [] };
@@ -129,15 +134,21 @@ export function depositKnowledge(state: Pick<GameState, 'states'>, viewer: Id | 
     if (!me.deep?.[String(body.id)]?.includes(sec.index)) return { level: 'unknown', signal: 0, items: [] };
   } else if (!analysed(me, body.id, sec.index)) return { level: 'detected', signal: signalOf(map), items: [] };
   const precise = hasTech(me, 'B_GEO_SURVEY');
-  return { level: precise ? 'measured' : 'analysed', signal: 0, items: all(precise) };
+  const items = all(precise);
+  if (layer === 'underground') {
+    const below = signalOf(Object.fromEntries(RESOURCES.filter((r) => !items.some((i) => i.resource === r)).map((r) => [r, map[r] ?? 0])));
+    if (below > 0) return { level: precise ? 'measured' : 'analysed', signal: 0, items, below: below as 1 | 2 | 3 };
+  }
+  return { level: precise ? 'measured' : 'analysed', signal: 0, items };
 }
 
 /** Player-facing text of a deposit reading. */
 export function depositText(k: DepositKnowledge): string {
   if (k.level === 'unknown') return 'bilinmiyor';
   if (k.level === 'detected') return ['yüzeyde belirti yok', '? zayıf belirti', '? orta belirti', '? güçlü belirti'][k.signal]! + ' (tür için numune analizi gerekir)';
-  if (!k.items.length) return '—';
-  return k.items.map((i) => `${RESOURCE_SYMBOL[i.resource]} ${i.exact ? '' : '~'}${i.amount.toLocaleString('tr-TR')} t`).join(', ');
+  const below = k.below ? `daha derinde ${['', 'zayıf', 'orta', 'güçlü'][k.below]} sinyal (?)` : '';
+  if (!k.items.length) return below || 'boş';
+  return k.items.map((i) => `${RESOURCE_SYMBOL[i.resource]} ${i.exact ? '' : '~'}${i.amount.toLocaleString('tr-TR')} t`).join(', ') + (below ? ` · ${below}` : '');
 }
 
 /** The value the viewer may use for a resource in planning (0 when not analysed). */

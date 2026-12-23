@@ -1,7 +1,7 @@
 /** Structural validation of a loaded GameState (untrusted save data). */
 import { capacityOf, FAMILY, footOf, inSync, MACRO_SLOTS, TOGGLE_TYPES, unitsOf } from '../sim/macro';
 import { FOCI, RESEARCH_PARALLEL, RESEARCH_QUEUE_MAX, TECH } from '../sim/research';
-import { SCIENCE_POOLS, RESOURCES, BUILDING_TYPES, COMPLEX_FAMILIES, LAYERS, JOBS, HARVEST_MODES, LABOR_MODES, MATERIALS, POWER_USES, ZONE_KINDS, ZONE_AUTO, ARCH_STYLES, VEHICLE_CLASSES, VEHICLE_SLOTS, VEHICLE_STYLES, type GameState, type MacroComplex } from '../sim/types';
+import { SCIENCE_POOLS, RESOURCES, VEIN_KINDS, BUILDING_TYPES, COMPLEX_FAMILIES, LAYERS, JOBS, HARVEST_MODES, LABOR_MODES, MATERIALS, POWER_USES, ZONE_KINDS, ZONE_AUTO, ARCH_STYLES, VEHICLE_CLASSES, VEHICLE_SLOTS, VEHICLE_STYLES, type GameState, type MacroComplex } from '../sim/types';
 import { validateConfig } from '../sim/worldgen';
 import { PART } from '../sim/vehicles';
 import { MAX_UNDERGROUND_SLOTS, UNDERGROUND_BUILDINGS } from '../sim/constants';
@@ -55,7 +55,7 @@ export function validateState(s: unknown): string[] {
   const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   if (!isObj(s)) return ['state is not an object'];
   const st = s as unknown as GameState;
-  if (st.schema !== 14) e.push(`unsupported state schema ${String(st.schema)}`);
+  if (st.schema !== 15) e.push(`unsupported state schema ${String(st.schema)}`);
   if (!isObj(st.config)) e.push('config missing');
   else e.push(...validateConfig(st.config).map((x) => `config: ${x}`));
   if (!isInt(st.tick)) e.push('tick must be a non-negative integer');
@@ -121,6 +121,7 @@ export function validateState(s: unknown): string[] {
     }
     // F5.1-04: veins: unique ids, valid resource/layer, ascending member sectors, a sector in at most one vein per resource and layer.
     if (b.relief !== undefined && (b.relief !== 2 || b.surfaceKind !== 'rocky')) e.push(`body ${b.id}: unknown relief version ${String(b.relief)}`);
+    if (b.geology !== undefined && (b.geology !== 2 || b.surfaceKind !== 'rocky')) e.push(`body ${b.id}: unknown geology version ${String(b.geology)}`);
     if (b.veins !== undefined) {
       const seen = new Set<string>();
       const vids = new Set<number>();
@@ -132,6 +133,8 @@ export function validateState(s: unknown): string[] {
             e.push(`body ${b.id}: bad vein ${String(isObj(v) ? v.id : v)}`);
             continue;
           }
+          const f = v.form;
+          if (b.geology === 2 ? !isObj(f) || !VEIN_KINDS.includes(f.kind as never) || !isInt(f.d0) || !isInt(f.d1) || (f.d1 as number) <= (f.d0 as number) || !Array.isArray(f.s) || f.s.length !== (v.sectors as number[]).length || !f.s.every((x: unknown) => isInt(x)) : f !== undefined) e.push(`body ${b.id}: vein ${String(v.id)} has a bad shape`);
           vids.add(v.id as number);
           for (const x of v.sectors as number[]) {
             const k = `${String(v.layer)}:${String(v.resource)}:${x}`;
@@ -178,10 +181,10 @@ export function validateState(s: unknown): string[] {
   for (const x of st.states) {
     matOk(x.stock, `state ${x.id} stock`, e);
     if (x.life !== null) validateLife(x.life, `state ${x.id}`, (bodyId) => st.bodies.find((b) => b.id === bodyId), e, st.nextId);
-    for (const key of ['known', 'assayed', 'mapped', 'deep'] as const) {
+    for (const key of ['known', 'assayed', 'mapped', 'deep', 'deepest'] as const) {
       const m = x[key];
       if (m === null || m === undefined) {
-        if (m === undefined && key !== 'mapped' && key !== 'deep') e.push(`state ${x.id}: ${key} missing`);
+        if (m === undefined && key !== 'mapped' && key !== 'deep' && key !== 'deepest') e.push(`state ${x.id}: ${key} missing`);
         continue;
       }
       if (!isObj(m)) e.push(`state ${x.id}: ${key} must be an object or null`);
@@ -191,7 +194,7 @@ export function validateState(s: unknown): string[] {
           if (!b || !Array.isArray(list) || !list.every((v, i) => isInt(v) && v < b.sectors.length && (i === 0 || v > list[i - 1]!))) e.push(`state ${x.id}: bad ${key} for body ${k}`);
         }
     }
-    if (x.deep !== undefined && x.assayed === null) e.push(`state ${x.id}: deep knowledge only in species worlds`);
+    if ((x.deep !== undefined || x.deepest !== undefined) && x.assayed === null) e.push(`state ${x.id}: deep knowledge only in species worlds`);
     // K2-1: discovery registry (known resources, existing places, never in the future).
     if (x.found !== undefined) {
       if (!isObj(x.found) || x.life === null) e.push(`state ${x.id}: found must be an object, only in species worlds`);

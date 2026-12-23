@@ -1,0 +1,622 @@
+[
+ {
+  "seed": "k1-flow",
+  "n": 64,
+  "emptySurface": 0,
+  "perTileSurf": 4.046875,
+  "perTileDeep": 6.546875,
+  "veins": 268,
+  "surface": {
+   "water": [
+    0,
+    0
+   ],
+   "silicate": [
+    64,
+    119860
+   ],
+   "carbon": [
+    43,
+    9473
+   ],
+   "iron": [
+    64,
+    9440
+   ],
+   "nickel": [
+    0,
+    0
+   ],
+   "iridium": [
+    0,
+    0
+   ],
+   "platinum": [
+    0,
+    0
+   ],
+   "copper": [
+    29,
+    8224
+   ],
+   "aluminum": [
+    37,
+    11060
+   ],
+   "titanium": [
+    12,
+    1044
+   ],
+   "tungsten": [
+    0,
+    0
+   ],
+   "gold": [
+    3,
+    22
+   ],
+   "lithium": [
+    7,
+    335
+   ],
+   "uranium": [
+    0,
+    0
+   ]
+  },
+  "deep": {
+   "water": [
+    64,
+    61814
+   ],
+   "silicate": [
+    64,
+    361421
+   ],
+   "carbon": [
+    64,
+    38875
+   ],
+   "iron": [
+    64,
+    144414
+   ],
+   "nickel": [
+    64,
+    17188
+   ],
+   "iridium": [
+    3,
+    46
+   ],
+   "platinum": [
+    3,
+    49
+   ],
+   "copper": [
+    28,
+    38476
+   ],
+   "aluminum": [
+    37,
+    61112
+   ],
+   "titanium": [
+    12,
+    6470
+   ],
+   "tungsten": [
+    3,
+    346
+   ],
+   "gold": [
+    3,
+    124
+   ],
+   "lithium": [
+    7,
+    1676
+   ],
+   "uranium": [
+    3,
+    249
+   ]
+  }
+ },
+ {
+  "seed": "f40-s",
+  "n": 64,
+  "emptySurface": 0,
+  "perTileSurf": 3.75,
+  "perTileDeep": 6.359375,
+  "veins": 224,
+  "surface": {
+   "water": [
+    0,
+    0
+   ],
+   "silicate": [
+    64,
+    118171
+   ],
+   "carbon": [
+    40,
+    20561
+   ],
+   "iron": [
+    64,
+    11172
+   ],
+   "nickel": [
+    0,
+    0
+   ],
+   "iridium": [
+    0,
+    0
+   ],
+   "platinum": [
+    0,
+    0
+   ],
+   "copper": [
+    26,
+    18696
+   ],
+   "aluminum": [
+    33,
+    28356
+   ],
+   "titanium": [
+    8,
+    2392
+   ],
+   "tungsten": [
+    0,
+    0
+   ],
+   "gold": [
+    3,
+    75
+   ],
+   "lithium": [
+    2,
+    146
+   ],
+   "uranium": [
+    0,
+    0
+   ]
+  },
+  "deep": {
+   "water": [
+    64,
+    73253
+   ],
+   "silicate": [
+    64,
+    357685
+   ],
+   "carbon": [
+    63,
+    58012
+   ],
+   "iron": [
+    64,
+    163082
+   ],
+   "nickel": [
+    64,
+    15987
+   ],
+   "iridium": [
+    4,
+    36
+   ],
+   "platinum": [
+    6,
+    68
+   ],
+   "copper": [
+    25,
+    83065
+   ],
+   "aluminum": [
+    33,
+    142559
+   ],
+   "titanium": [
+    8,
+    8402
+   ],
+   "tungsten": [
+    3,
+    1515
+   ],
+   "gold": [
+    3,
+    319
+   ],
+   "lithium": [
+    2,
+    1510
+   ],
+   "uranium": [
+    3,
+    617
+   ]
+  }
+ },
+ {
+  "seed": "t1-a",
+  "n": 64,
+  "emptySurface": 0,
+  "perTileSurf": 3.71875,
+  "perTileDeep": 6.46875,
+  "veins": 251,
+  "surface": {
+   "water": [
+    0,
+    0
+   ],
+   "silicate": [
+    64,
+    108443
+   ],
+   "carbon": [
+    38,
+    8850
+   ],
+   "iron": [
+    64,
+    8705
+   ],
+   "nickel": [
+    0,
+    0
+   ],
+   "iridium": [
+    0,
+    0
+   ],
+   "platinum": [
+    0,
+    0
+   ],
+   "copper": [
+    25,
+    8036
+   ],
+   "aluminum": [
+    25,
+    8542
+   ],
+   "titanium": [
+    9,
+    1049
+   ],
+   "tungsten": [
+    0,
+    0
+   ],
+   "gold": [
+    3,
+    47
+   ],
+   "lithium": [
+    10,
+    625
+   ],
+   "uranium": [
+    0,
+    0
+   ]
+  },
+  "deep": {
+   "water": [
+    64,
+    67079
+   ],
+   "silicate": [
+    64,
+    336016
+   ],
+   "carbon": [
+    64,
+    37899
+   ],
+   "iron": [
+    64,
+    153989
+   ],
+   "nickel": [
+    64,
+    17591
+   ],
+   "iridium": [
+    4,
+    50
+   ],
+   "platinum": [
+    4,
+    52
+   ],
+   "copper": [
+    24,
+    36897
+   ],
+   "aluminum": [
+    25,
+    47497
+   ],
+   "titanium": [
+    9,
+    4991
+   ],
+   "tungsten": [
+    7,
+    1177
+   ],
+   "gold": [
+    3,
+    120
+   ],
+   "lithium": [
+    10,
+    2248
+   ],
+   "uranium": [
+    8,
+    862
+   ]
+  }
+ },
+ {
+  "seed": "t1-b",
+  "n": 64,
+  "emptySurface": 0,
+  "perTileSurf": 3.828125,
+  "perTileDeep": 6.53125,
+  "veins": 250,
+  "surface": {
+   "water": [
+    0,
+    0
+   ],
+   "silicate": [
+    64,
+    108316
+   ],
+   "carbon": [
+    41,
+    12233
+   ],
+   "iron": [
+    64,
+    9095
+   ],
+   "nickel": [
+    0,
+    0
+   ],
+   "iridium": [
+    0,
+    0
+   ],
+   "platinum": [
+    0,
+    0
+   ],
+   "copper": [
+    30,
+    14096
+   ],
+   "aluminum": [
+    21,
+    10035
+   ],
+   "titanium": [
+    14,
+    2011
+   ],
+   "tungsten": [
+    0,
+    0
+   ],
+   "gold": [
+    5,
+    100
+   ],
+   "lithium": [
+    6,
+    591
+   ],
+   "uranium": [
+    0,
+    0
+   ]
+  },
+  "deep": {
+   "water": [
+    64,
+    69949
+   ],
+   "silicate": [
+    64,
+    346974
+   ],
+   "carbon": [
+    64,
+    46787
+   ],
+   "iron": [
+    64,
+    180764
+   ],
+   "nickel": [
+    64,
+    14823
+   ],
+   "iridium": [
+    6,
+    49
+   ],
+   "platinum": [
+    2,
+    33
+   ],
+   "copper": [
+    30,
+    54158
+   ],
+   "aluminum": [
+    21,
+    58292
+   ],
+   "titanium": [
+    14,
+    13897
+   ],
+   "tungsten": [
+    9,
+    2205
+   ],
+   "gold": [
+    5,
+    233
+   ],
+   "lithium": [
+    6,
+    2287
+   ],
+   "uranium": [
+    5,
+    813
+   ]
+  }
+ },
+ {
+  "seed": "t1-c",
+  "n": 64,
+  "emptySurface": 0,
+  "perTileSurf": 3.921875,
+  "perTileDeep": 6.53125,
+  "veins": 245,
+  "surface": {
+   "water": [
+    0,
+    0
+   ],
+   "silicate": [
+    64,
+    120093
+   ],
+   "carbon": [
+    41,
+    17869
+   ],
+   "iron": [
+    63,
+    8839
+   ],
+   "nickel": [
+    0,
+    0
+   ],
+   "iridium": [
+    0,
+    0
+   ],
+   "platinum": [
+    0,
+    0
+   ],
+   "copper": [
+    36,
+    19584
+   ],
+   "aluminum": [
+    23,
+    15162
+   ],
+   "titanium": [
+    9,
+    2136
+   ],
+   "tungsten": [
+    0,
+    0
+   ],
+   "gold": [
+    4,
+    87
+   ],
+   "lithium": [
+    10,
+    1015
+   ],
+   "uranium": [
+    0,
+    0
+   ]
+  },
+  "deep": {
+   "water": [
+    64,
+    62546
+   ],
+   "silicate": [
+    64,
+    356144
+   ],
+   "carbon": [
+    64,
+    50883
+   ],
+   "iron": [
+    64,
+    176306
+   ],
+   "nickel": [
+    64,
+    17388
+   ],
+   "iridium": [
+    2,
+    17
+   ],
+   "platinum": [
+    4,
+    53
+   ],
+   "copper": [
+    36,
+    107174
+   ],
+   "aluminum": [
+    23,
+    89435
+   ],
+   "titanium": [
+    9,
+    10794
+   ],
+   "tungsten": [
+    7,
+    1894
+   ],
+   "gold": [
+    4,
+    359
+   ],
+   "lithium": [
+    10,
+    3337
+   ],
+   "uranium": [
+    3,
+    362
+   ]
+  }
+ }
+]

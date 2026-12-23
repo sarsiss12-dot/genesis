@@ -682,6 +682,28 @@ button.primary {
 .pregame .hint {
   color: var(--g-dim);
 }
+.pg-row.pg-scale {
+  align-items: center;
+  flex-wrap: nowrap;
+}
+.pg-row.pg-scale button {
+  flex: 0 0 44px;
+  min-width: 44px;
+}
+.pg-row.pg-scale input[type='range'] {
+  flex: 1 1 auto;
+  max-width: 260px;
+  padding: 0;
+  border: 0;
+  background: none;
+  accent-color: #d3a35d;
+  touch-action: pan-y;
+}
+.pg-scale-v {
+  flex: 0 0 auto;
+  min-width: 92px;
+  font-variant-numeric: tabular-nums;
+}
 .pg-row.cards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

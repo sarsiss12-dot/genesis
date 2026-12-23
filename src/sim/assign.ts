@@ -9,7 +9,7 @@
  */
 import { sectorOf } from './coords';
 import { wrapTurns } from './dmath';
-import { deepScanLock, deepSurveyTicks, layerAssayed, surveyTicks, unitSurveyTicks } from './economy';
+import { deepScanLock, deepSurveyTicks, surveyDone, surveyTicks, unitSurveyTicks } from './economy';
 import { nearestUnknown } from './explore';
 import { findBody } from './orbit';
 import { effectiveSpeed, etaTicks } from './pace';
@@ -100,7 +100,7 @@ export function assignCandidates(state: GameState, stId: Id, bodyId: Id, sector:
     if (body.surfaceKind !== 'rocky') return ((out.reason = 'burada katı zemin yok'), out);
     const lock = task === 'deep' ? deepScanLock(st) : null;
     if (lock) return ((out.reason = lock), out);
-    if (layerAssayed(st, bodyId, sector, task === 'deep' ? 'underground' : 'surface')) return ((out.reason = task === 'deep' ? 'bu karonun yeraltı zaten tarandı' : 'bu karo zaten analiz edildi'), out);
+    if (surveyDone(st, body, sector, task === 'deep' ? 'underground' : 'surface')) return ((out.reason = task === 'deep' ? 'bu karonun yeraltı zaten tarandı' : 'bu karo zaten analiz edildi'), out);
   }
   const own = state.units.filter((u) => u.owner === stId && u.bodyId === bodyId);
   const busy = own.find((u) => targetOf(state, u) === sector || (u.surveyEnd >= 0 && sectorOf(u.angle, n) === sector));

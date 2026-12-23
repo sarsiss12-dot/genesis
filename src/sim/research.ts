@@ -46,7 +46,7 @@ export type TechEffect =
   | { kind: 'crossHabitat'; medium: 'land' | 'liquid' }
   | { kind: 'rate'; target: RateTarget; permille: number }
   | { kind: 'sight'; medium: 'land' | 'liquid' }
-  | { kind: 'knowledge'; what: 'measured' | 'deep' | 'orbits' }
+  | { kind: 'knowledge'; what: 'measured' | 'deep' | 'deepest' | 'orbits' }
   | { kind: 'future'; text: string }
   /** F6.0: unlocks vehicle parts/classes (data: sim/vehicles). */
   | { kind: 'vehicle'; text: string };
@@ -101,7 +101,7 @@ export const TECHS: readonly TechDef[] = [
   T('C_OPTICS', 'C', 'Optik algılama', 'Karadaki birimlerin görüşü +1 sektör.', { space: 80, tech: 20 }, ['C_OBSERVATION'], [], [{ kind: 'sight', medium: 'land' }]),
   T('C_SONAR', 'C', 'Akustik algılama (sonar)', 'Sıvıdaki birimlerin algılaması +1 sektör.', { space: 60, bio: 30 }, [], ['C_OBSERVATION', 'A_ECOLOGY'], [{ kind: 'sight', medium: 'liquid' }]),
   T('C_CELESTIAL', 'C', 'Göksel ölçüm ve takip', 'Gözlemevleri gökcisimlerini iki kat hızlı tespit eder ve yörüngelerini ölçer.', { space: 150 }, ['C_OBSERVATION'], [], [{ kind: 'rate', target: 'detect', permille: 1000 }, { kind: 'knowledge', what: 'orbits' }]),
-  T('C_INSTRUMENTS', 'C', 'Bilimsel aletler', 'Tüm laboratuvar ve gözlemevi verimi +%10.', { space: 60, tech: 60 }, ['C_OBSERVATION', 'B_GEOLOGY'], [], [{ kind: 'rate', target: 'sci_bio', permille: 100 }, { kind: 'rate', target: 'sci_tech', permille: 100 }, { kind: 'rate', target: 'sci_space', permille: 100 }]),
+  T('C_INSTRUMENTS', 'C', 'Bilimsel aletler', 'Tüm laboratuvar ve gözlemevi verimi +%10. Derin tarama 1.200 m altındaki sinyalleri de ayırt edebilir (karo yeniden taranır).', { space: 60, tech: 60 }, ['C_OBSERVATION', 'B_GEOLOGY'], [], [{ kind: 'rate', target: 'sci_bio', permille: 100 }, { kind: 'rate', target: 'sci_tech', permille: 100 }, { kind: 'rate', target: 'sci_space', permille: 100 }, { kind: 'knowledge', what: 'deepest' }]),
   T('C_ASTRONOMY', 'C', 'Uzay bilimi', 'Gözlemevi verimi +%25.', { space: 220 }, ['C_CELESTIAL'], [], [{ kind: 'rate', target: 'sci_space', permille: 250 }]),
   T('C_VEHICLES', 'C', 'Yerel taşıtlar', 'Atölyede (mekanik) veya biyolaboratuvarda (biyo-organik) yerel araç üretimi: türün ortamında kara / su üstü / sualtı keşif ve taşıma araçları. Öteki ortam için yaşam desteği araştırması gerekir.', { tech: 90, space: 20 }, [], ['B_LAND_BUILD', 'B_SUBSEA_BUILD'], [{ kind: 'vehicle', text: 'yerel araç tasarımı ve üretimi' }]),
   T('C_FLIGHT', 'C', 'Atmosferik uçuş', 'Atmosferik uçak gövdesi, pervane/kanat (yeterli atmosferde). Yörüngeye çıkmaz.', { space: 200, tech: 150 }, ['C_OPTICS', 'B_MATERIALS', 'C_VEHICLES'], [], [{ kind: 'vehicle', text: 'atmosferik uçak sınıfı' }]),

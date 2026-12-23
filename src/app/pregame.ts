@@ -66,6 +66,7 @@ import { createWorld, validateConfig } from '../sim/worldgen';
 import { POPULATION_MAX, POPULATION_MIN } from '../sim/constants';
 import { deleteTemplate, listTemplates, loadTemplate, saveTemplate, type KeyValueStore } from '../persist/speciesTemplate';
 import { knownEnv } from './planetArt';
+import { ABUNDANCE_MAX, ABUNDANCE_MIN, ABUNDANCE_STEP } from '../sim/geology';
 import { rasterize, starDistanceAu, terrainModel } from './terrain';
 import { climateText, spinLabel } from './game';
 import { creatureLook, defaultMotion, drawCreature, fitScale, type CreatureLook, type Motion } from './creature';
@@ -127,6 +128,8 @@ export function pregameConfig(
     /** F4.0-08: null = the species' default style. */
     architecture?: ArchStyle | null;
     depletion?: Depletion;
+    /** KOMPLEKS-2.1: extractable reserve of the start body, percent (default 100: older configs unchanged). */
+    mineralAbundance?: number;
     mapKnowledge?: MapKnowledge;
     /** F6.0-01: vehicle production style (default mechanical: older configs unchanged). */
     vehicleStyle?: VehicleStyle;
@@ -143,6 +146,7 @@ export function pregameConfig(
     homeworld: opts.homeworld,
     ...(opts.architecture ? { architecture: opts.architecture } : {}),
     ...(opts.depletion && opts.depletion !== 'finite' ? { depletion: opts.depletion } : {}),
+    ...(opts.mineralAbundance && opts.mineralAbundance !== 100 ? { mineralAbundance: opts.mineralAbundance } : {}),
     ...(opts.vehicleStyle && opts.vehicleStyle !== 'mechanical' ? { vehicleStyle: opts.vehicleStyle } : {}),
     // F2.1-06: a normal new game has no demo aircraft/satellite (the URL seed/test mode keeps them).
     demoAssets: false,
@@ -163,6 +167,8 @@ export class Pregame {
   /** F4.0-08: chosen architecture (null: follow the species' default). */
   architecture: ArchStyle | null = null;
   depletion: Depletion = 'finite';
+  /** KOMPLEKS-2.1: "Maden bolluğu" of the start body (percent). */
+  mineralAbundance = 100;
   /** F6.0-01: vehicle production style. */
   vehicleStyle: VehicleStyle = 'mechanical';
   mapKnowledge: MapKnowledge = 'region';
@@ -226,6 +232,7 @@ export class Pregame {
       homeworld: this.homeworld,
       architecture: this.architecture,
       depletion: this.depletion,
+      mineralAbundance: this.mineralAbundance,
       mapKnowledge: this.mapKnowledge,
       vehicleStyle: this.vehicleStyle,
     });
@@ -779,6 +786,7 @@ export class Pregame {
       },
       `${familyOf(style).name}: ${familyOf(style).text}. Binaların biçimi ve yapım/hasar görünümü bu aileye göre çizilir; YZ devletleri yaşam alanlarına uygun bir aile kullanır. Önerilen, türün kimyası/yaşam alanından gelir.`,
     );
+    this.abundance();
     this.chips(
       'Yatak tükenmesi',
       [
@@ -820,6 +828,42 @@ export class Pregame {
       'Harita yalnız kaba coğrafyadır (yükselti, kara/sıvı). Kaynaklar, deniz tabanı derinliği, yeraltı, yaşam ve diğer devletler ancak keşif ve analizle bilinir. Başlangıç bölgeniz her profilde keşfedilmiş ve analiz edilmiştir.',
     );
     this.templates();
+  }
+
+  /** KOMPLEKS-2.1: a stepped scale; it says what the setting does, never what lies in the ground. */
+  private abundance(): void {
+    const row = this.group('Gezegen · Maden bolluğu');
+    row.classList.add('pg-scale');
+    row.dataset.role = 'abundance';
+    const out = el('output', 'pg-scale-v');
+    const input = document.createElement('input');
+    input.type = 'range';
+    input.min = String(ABUNDANCE_MIN);
+    input.max = String(ABUNDANCE_MAX);
+    input.step = String(ABUNDANCE_STEP);
+    input.setAttribute('aria-label', 'Maden bolluğu (yüzde)');
+    const less = button('−', () => put(this.mineralAbundance - ABUNDANCE_STEP));
+    const more = button('+', () => put(this.mineralAbundance + ABUNDANCE_STEP));
+    less.setAttribute('aria-label', 'Maden bolluğunu azalt');
+    more.setAttribute('aria-label', 'Maden bolluğunu artır');
+    const show = () => {
+      const a = this.mineralAbundance;
+      const word = a < 75 ? 'kıt' : a < 100 ? 'az' : a === 100 ? 'normal' : a < 175 ? 'bol' : 'çok bol';
+      input.value = String(a);
+      input.setAttribute('aria-valuetext', `%${a}, ${word}`);
+      out.textContent = `%${a} · ${word}`;
+      less.disabled = a <= ABUNDANCE_MIN;
+      more.disabled = a >= ABUNDANCE_MAX;
+    };
+    const put = (v: number) => {
+      this.mineralAbundance = Math.max(ABUNDANCE_MIN, Math.min(ABUNDANCE_MAX, v));
+      show();
+      this.refresh(false, false);
+    };
+    input.addEventListener('input', () => put(Number(input.value)));
+    show();
+    row.append(less, input, more, out);
+    row.parentElement!.appendChild(el('p', 'hint', 'Yalnız başlangıç gezegeninizdeki toplam çıkarılabilir rezervi değiştirir: yatakların boyu ve biraz da sayısı. Yüzeyin maden kaplı oranı, üretim hızı veya tükenme hızı değildir. En düşük ayarda da ilk üretim zinciri vardır.'));
   }
 
   private tplName: string | null = null;

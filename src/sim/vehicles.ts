@@ -13,7 +13,7 @@
 import { hash32 } from './biosphere';
 import { isOcean, sectorCenter, sectorOf } from './coords';
 import { turnDiff, wrapTurns } from './dmath';
-import { buildPreview, crewPass, depotOptions, depotSectors, gridAccess, isAssayed, layerAssayed, SERVE_REACH, powerAt, surveyTicks, unitSurveyTicks, vlog, type GridComponent, type GridResult } from './economy';
+import { buildPreview, crewPass, depotOptions, depotSectors, gridAccess, isAssayed, surveyDone, SERVE_REACH, powerAt, surveyTicks, unitSurveyTicks, vlog, type GridComponent, type GridResult } from './economy';
 import { isKnown, reservedSectors, revealAround } from './explore';
 import { colonyFlows, colonyOf, type ColonyFlows } from './life';
 import { findBody } from './orbit';
@@ -589,7 +589,7 @@ export function arriveSurvey(state: GameState, u: Unit): boolean {
   if (here !== u.surveyAt || u.surveyEnd >= 0) return false;
   const st = state.states.find((x) => x.id === u.owner)!;
   delete u.surveyAt;
-  if (layerAssayed(st, body.id, here, u.surveyDeep ? 'underground' : 'surface')) {
+  if (surveyDone(st, body, here, u.surveyDeep ? 'underground' : 'surface')) {
     delete u.surveyDeep;
     return false;
   }

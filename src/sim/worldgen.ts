@@ -5,7 +5,6 @@
 import { siteArt } from './sites';
 import { layStarter } from './starter';
 import { hash32 } from './biosphere';
-import { buildVeins } from './veins';
 import { teamSpeed } from './pace';
 import { POPULATION_MAX, POPULATION_MIN, TICK_SECONDS, GROUND_SPEED, AIRCRAFT_SPEED } from './constants';
 import { TAU, sinTurns } from './dmath';
@@ -26,7 +25,10 @@ import { revealAround } from './explore';
 import { defaultFocus, newResearch, starterTechs } from './research';
 import { aiVehicleStyle, newBook } from './vehicles';
 import { startSky } from './sky';
-import { startFound, startSampled, applyGeology, assay, BATTERY_KWH, guaranteeStarter, STARTER_PLANT_MIN_POP } from './economy';
+import { ABUNDANCE_STEPS, layGeology, layStarter2 } from './geology';
+import { MINE_REACH } from './mining';
+import { blockedReason } from './speciesRules';
+import { startFound, startSampled, assay, BATTERY_KWH, STARTER_PLANT_MIN_POP } from './economy';
 import { START_SCOUT_CREW } from './teams';
 import { aiStyle, defaultStyle } from './architecture';
 
@@ -74,6 +76,7 @@ export function validateConfig(c: WorldConfig): string[] {
   if (c.species !== undefined) errors.push(...validateSpecies(c.species).errors.map((e) => `species: ${e}`));
   if (c.homeworld !== undefined && c.homeworld !== 'fitted' && c.homeworld !== 'random' && c.homeworld !== 'challenge') errors.push(`homeworld must be 'fitted', 'random' or 'challenge'`);
   if (c.depletion !== undefined && !['finite', 'long', 'infinite'].includes(c.depletion)) errors.push(`depletion must be 'finite', 'long' or 'infinite'`);
+  if (c.mineralAbundance !== undefined && !ABUNDANCE_STEPS.includes(c.mineralAbundance)) errors.push(`mineralAbundance must be one of ${ABUNDANCE_STEPS.join(', ')} (percent)`);
   if (c.architecture !== undefined && !(ARCH_STYLES as readonly string[]).includes(c.architecture)) errors.push(`architecture must be one of ${ARCH_STYLES.join(', ')}`);
   if (c.vehicleStyle !== undefined && !(VEHICLE_STYLES as readonly string[]).includes(c.vehicleStyle)) errors.push(`vehicleStyle must be one of ${VEHICLE_STYLES.join(', ')}`);
   return errors;
@@ -471,7 +474,7 @@ const heirGround = (d: SpeciesDesign, sec: Sector) => sec.owner === null && usab
   for (const u of units) u.id = id();
 
   const world: GameState = {
-    schema: 14,
+    schema: 15,
     config: { ...config },
     tick: 0,
     lifeNext: LIFE_PERIOD_TICKS,
@@ -487,8 +490,8 @@ const heirGround = (d: SpeciesDesign, sec: Sector) => sec.owner === null && usab
   };
   if (speciesMode) {
     // Start: local colonies with 3 days of food and life liquid, jobs staffed; knowledge: own land and its surroundings.
-    // F4.0-03: seeded deposits of the extended catalogue (hash based: no RNG draw changes).
-    applyGeology(world);
+    // KOMPLEKS-2.1: sparse, clustered deposits instead of a little of everything in every tile (no RNG draws).
+    layGeology(world);
     for (const st of states) {
       initColonies(world, st);
       const body = startBody[states.indexOf(st)]!;
@@ -505,10 +508,11 @@ const heirGround = (d: SpeciesDesign, sec: Sector) => sec.owner === null && usab
       // F4.0-02/03: the start land is analysed, its first sector holds the starter deposits, and
       // the colony gets the start materials (the former global stock plus a little refined stock).
       const first = body.sectors.find((sec) => sec.owner === st.id && (sec.buildings.mine ?? 0) > 0)!;
-      guaranteeStarter(first);
+      const near = startSampled(body, st.id);
+      const reach = near.filter((i) => Math.min((i - first.index + body.sectors.length) % body.sectors.length, (first.index - i + body.sectors.length) % body.sectors.length) <= MINE_REACH && blockedReason(species[st.speciesIndex]!.design, body, body.sectors[i]!) === null);
+      layStarter2(world, body, first.index, reach);
       // K2-1: the settlers sampled the ground of their mines and next to it; the rest of the start land
       // only shows signals until a team analyses it (the first real discoveries lie close to home).
-      const near = startSampled(body, st.id);
       for (const i of near) assay(st, body.id, i);
       const col = st.life!.colonies.find((c) => c.bodyId === body.id)!;
       col.stock = { ...START_STOCK };
@@ -535,8 +539,6 @@ const heirGround = (d: SpeciesDesign, sec: Sector) => sec.owner === null && usab
           if (art) x.art = { ...art };
         }
     }
-  // F5.1-04: deposits are linked into veins (species worlds; classic worlds keep per-sector deposits).
-  if (world.states.some((x) => x.life)) for (const b of world.bodies) buildVeins(world, b);
   return world;
 }
 

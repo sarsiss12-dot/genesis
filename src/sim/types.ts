@@ -200,6 +200,8 @@ export interface Body {
   craters: Crater[];
   /** TERRAIN-1: relief version. Absent: the profile of worlds made before schema 13 (never changed for them). */
   relief?: 2;
+  /** KOMPLEKS-2.1: geology version. Absent: the ground of worlds made before schema 15 (never changed for them). */
+  geology?: 2;
   /** F5.1-04: deposit veins linking adjacent sectors (sim/veins); absent = none. */
   veins?: Vein[];
 }
@@ -211,6 +213,17 @@ export interface Vein {
   layer: 'surface' | 'underground';
   /** Member sectors, ascending (a run may cross the 0/360 seam). */
   sectors: number[];
+  /** KOMPLEKS-2.1: shape and depth (geology 2 only). */
+  form?: VeinForm;
+}
+export const VEIN_KINDS = ['lens', 'seam', 'dyke', 'branch', 'cluster'] as const;
+export type VeinKind = (typeof VEIN_KINDS)[number];
+/** Shape of a deposit: how it lies, from which to which depth (m), and one shape number per member sector. */
+export interface VeinForm {
+  kind: VeinKind;
+  d0: number;
+  d1: number;
+  s: number[];
 }
 
 /** K2-1: where and when a resource was first identified by an analysis. */
@@ -247,6 +260,11 @@ export interface PoliticalState {
    * (surface): neither a surface sample nor a technology opens it. Absent = none.
    */
   deep?: KnownMap;
+  /**
+   * KOMPLEKS-2.1: sectors of `deep` that were scanned with instruments reaching the full depth. Elsewhere veins
+   * below the normal reach are only a signal. Like `deep` it records work done: a technology alone adds nothing.
+   */
+  deepest?: KnownMap;
   /**
    * K2-1: discovery registry: the first identification of each resource by this state. `tick` -1:
    * known from the start (or before the registry existed), never announced. Private to the state.
@@ -769,6 +787,11 @@ export interface WorldConfig {
    * never deposits, seabed depth, underground, life or other states.
    */
   mapKnowledge?: MapKnowledge;
+  /**
+   * KOMPLEKS-2.1: extractable reserve of the start body in percent of normal (50-200 in steps of 25; absent = 100).
+   * Not a cover of the surface, a production bonus or a depletion speed; other bodies are always natural.
+   */
+  mineralAbundance?: number;
   /** F6.0: the player's vehicle production style (absent = mechanical, legacy). */
   vehicleStyle?: VehicleStyle;
 }
@@ -779,7 +802,7 @@ export type Depletion = 'finite' | 'long' | 'infinite';
 
 export interface GameState {
   /** 2 since F1.0 (underground slots), 6 since F3.0 (colonies, fauna, soil), 7 since F4.0 (local economy); older saves are migrated. */
-  schema: 14;
+  schema: 15;
   config: WorldConfig;
   tick: number;
   /**

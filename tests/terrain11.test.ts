@@ -240,7 +240,7 @@ describe('TERRAIN-1 old saves', () => {
 
   it('a real v12 save keeps its ground, complexes and orders to the metre and id', () => {
     const { state } = loadSave(text);
-    expect(state.schema).toBe(14);
+    expect(state.schema).toBe(15);
     expect(state.tick).toBe(exp.savedTick);
     expect(state.bodies.every((b) => b.relief === undefined)).toBe(true);
     expect(state.bodies.filter((b) => b.surfaceKind === 'rocky').map((b) => [b.id, canonicalHash(heights(b))])).toEqual(exp.terrain);

@@ -1,6 +1,7 @@
 // F4.0 (sim side). F4.0-01: life clock at real hour/day boundaries, controller
 // authority (KI-0026), compatible random homeworld (KI-0030), small aquatic
 // colony under AI management (KI-0029), real v6 save fixtures.
+import { mineOptions } from '../src/sim/mining';
 import { depositKnowledge } from '../src/sim/knowledge';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -373,9 +374,10 @@ describe('deposits, survey and mining (F4.0-03)', () => {
     const found = new Set<string>();
     for (const sec of home.sectors) for (const k of [...Object.keys(sec.surface), ...Object.keys(sec.underground)]) found.add(k);
     expect(found.has('copper') || found.has('aluminum')).toBe(true);
-    // Starter deposits in the first sector: the basic build/energy chain is reachable.
+    // Starter deposits in reach of the first mine: the basic build/energy chain (KOMPLEKS-2.1: under it and beside it).
     const cap = mineSector(s);
-    for (const r of ['silicate', 'iron', 'carbon', 'copper'] as const) expect(cap.surface[r] ?? 0).toBeGreaterThan(0);
+    const near = mineOptions(s, me(s), home, cap.index, 'surface').map((o) => o.res);
+    expect(near).toEqual(expect.arrayContaining(['silicate', 'iron', 'carbon', 'copper']));
     expect(validateCommand(s, env(s, { type: 'setTarget', bodyId: home.id, material: 'uranium', amount: 10 })).ok).toBe(false);
     expect(validateCommand(s, env(s, { type: 'setTarget', bodyId: home.id, material: 'copper', amount: 10 })).ok).toBe(true);
   });
@@ -412,7 +414,7 @@ describe('deposits, survey and mining (F4.0-03)', () => {
     // F5.0-02 (changed requirement): an unanalysed deposit is unknown in the projection (no types, no
     // order of magnitude); the player sees only an anonymous signal through the knowledge contract.
     expect(vs.surface).toBeNull();
-    expect(depositKnowledge(s.state, st.id, { id: s.state.homeBodyId }, cap).level).toBe('detected');
+    expect(depositKnowledge(s.state, st.id, s.state.bodies.find((b) => b.id === s.state.homeBodyId)!, cap).level).toBe('detected');
     expect(siteEstimate(3456)).toBe(1000);
   });
 

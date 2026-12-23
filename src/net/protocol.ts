@@ -22,12 +22,12 @@ import type { Body, GameState, Id, PoliticalState, Sector, SpeciesRecord, Unit, 
  * (hidden bodies absent); other states' occupants only in live sight; land
  * elevation of unmapped sectors unknown; schema-10 state.
  */
-export const PROTOCOL_VERSION = 11;
+export const PROTOCOL_VERSION = 12;
 
 export type Role = 'admin' | 'player';
 
 /** A political state as seen by a viewer: other states' stocks are hidden. */
-export type StateView = Omit<PoliticalState, 'stock' | 'life' | 'known' | 'assayed' | 'research' | 'mapped' | 'sky' | 'seen' | 'deep' | 'found'> & Partial<Pick<PoliticalState, 'mapped' | 'sky' | 'seen' | 'deep' | 'found'>> & { stock: PoliticalState['stock'] | null; life: PoliticalState['life'] | null; known: PoliticalState['known'] | null; assayed: PoliticalState['assayed'] | null; research: PoliticalState['research'] | null };
+export type StateView = Omit<PoliticalState, 'stock' | 'life' | 'known' | 'assayed' | 'research' | 'mapped' | 'sky' | 'seen' | 'deep' | 'deepest' | 'found'> & Partial<Pick<PoliticalState, 'mapped' | 'sky' | 'seen' | 'deep' | 'deepest' | 'found'>> & { stock: PoliticalState['stock'] | null; life: PoliticalState['life'] | null; known: PoliticalState['known'] | null; assayed: PoliticalState['assayed'] | null; research: PoliticalState['research'] | null };
 
 /**
  * Sector fields only the sector's owner may see (F1.0-03 knowledge boundary):
