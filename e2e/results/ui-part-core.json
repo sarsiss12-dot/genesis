@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-23T08:30:35.650Z",
-  "commit": "f842b74",
+  "when": "2026-12-23T08:43:53.684Z",
+  "commit": "081cae8",
   "parts": [
     "core"
   ],
@@ -24,7 +24,7 @@
     {
       "name": "desktop: 10x speed advances ~100 ticks/s",
       "ok": true,
-      "detail": "104 ticks in ~1 s"
+      "detail": "113 ticks in ~1 s"
     },
     {
       "name": "desktop: wheel zooms in",
@@ -49,7 +49,7 @@
     {
       "name": "desktop: UI save/load restores the saved tick and craters",
       "ok": true,
-      "detail": "{\"savedTick\":180,\"tick\":180,\"craters\":1}"
+      "detail": "{\"savedTick\":200,\"tick\":200,\"craters\":1}"
     },
     {
       "name": "desktop: service worker registered",
@@ -79,7 +79,7 @@
     {
       "name": "mobile: near-zone drag rotates around the locked planet (centre fixed, lock kept)",
       "ok": true,
-      "detail": "{\"n0\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.01963364508799731,\"follow\":6},\"n1\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.6421789865351312,\"follow\":6}}"
+      "detail": "{\"n0\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.020360923787303156,\"follow\":6},\"n1\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.642906265234437,\"follow\":6}}"
     },
     {
       "name": "mobile: far-zone drag unlocks and pans the view",
@@ -224,22 +224,22 @@
     {
       "name": "art (desktop): planet disk is textured, not flat wedges",
       "ok": true,
-      "detail": "190 distinct colours in 400 samples"
+      "detail": "185 distinct colours in 400 samples"
     },
     {
       "name": "art (desktop): textures cached and generation queue drains",
       "ok": true,
-      "detail": "{\"textures\":31,\"pixels\":1623040,\"queued\":0,\"generatedPx\":1623040,\"genMs\":960.9999999990687,\"syncGenerations\":10,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":53}"
+      "detail": "{\"textures\":32,\"pixels\":1885184,\"queued\":0,\"generatedPx\":1885184,\"genMs\":1391.2000000057742,\"syncGenerations\":10,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":52}"
     },
     {
       "name": "art (desktop): no texture generation per frame when nothing changes",
       "ok": true,
-      "detail": "1623040 -> 1623040"
+      "detail": "1885184 -> 1885184"
     },
     {
       "name": "art (desktop): lighting sprite is not redrawn per frame",
       "ok": true,
-      "detail": "0 redraws in 52 frames"
+      "detail": "0 redraws in 58 frames"
     },
     {
       "name": "art (desktop): quality setting switches and persists",
@@ -294,17 +294,17 @@
     {
       "name": "art (mobile): textures cached and generation queue drains",
       "ok": true,
-      "detail": "{\"textures\":26,\"pixels\":1872896,\"queued\":0,\"generatedPx\":1872896,\"genMs\":1398.3999999980442,\"syncGenerations\":9,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":52}"
+      "detail": "{\"textures\":26,\"pixels\":1875968,\"queued\":0,\"generatedPx\":1875968,\"genMs\":1358.0000000037253,\"syncGenerations\":8,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":54}"
     },
     {
       "name": "art (mobile): no texture generation per frame when nothing changes",
       "ok": true,
-      "detail": "1872896 -> 1872896"
+      "detail": "1875968 -> 1875968"
     },
     {
       "name": "art (mobile): lighting sprite is not redrawn per frame",
       "ok": true,
-      "detail": "0 redraws in 71 frames"
+      "detail": "0 redraws in 67 frames"
     },
     {
       "name": "art (mobile): quality setting switches and persists",
@@ -354,12 +354,12 @@
     {
       "name": "camera: ⌂ flies smoothly to the home planet and then follows it",
       "ok": true,
-      "detail": "{\"frames\":39,\"ms\":679,\"monotonic\":true,\"first\":0.8000042471781745,\"last\":21.6,\"centre\":{\"dx\":0,\"dy\":0},\"follow\":true}"
+      "detail": "{\"frames\":40,\"ms\":686.2999999998137,\"monotonic\":true,\"first\":0.8000110410510811,\"last\":21.6,\"centre\":{\"dx\":0,\"dy\":0},\"follow\":true}"
     },
     {
       "name": "camera: dragging during a flight cancels it without snapping",
       "ok": true,
-      "detail": "{\"flight\":false,\"z0\":15.748746163153113,\"z1\":15.748746163153113}"
+      "detail": "{\"flight\":false,\"z0\":11.787332232007195,\"z1\":11.787332232007195}"
     },
     {
       "name": "camera: reduced motion cuts instantly",

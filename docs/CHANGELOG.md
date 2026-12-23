@@ -7,7 +7,7 @@ Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 ### Eklendi
 - **Maden bolluğu (DEC-0068):** pregame'de başlangıç gezegeninin toplam rezervi %50–200.
 - **İki tarama derinliği (DEC-0069):** 1.200 m ve "Bilimsel aletler" ile 3.000 m; daha derini adsız belirti.
-- Karo kartında dokunulan damarın tonu ve derinliği.
+- Karo kartında dokunulan damarın tonu ve derinliği; maden kurarken erişilecek elementler.
 
 ### Değişti
 - **Jeoloji (DEC-0067):** yeni dünyalarda seyrek, kümeli, doğal biçimli damarlar ve boş karolar. Eski kayıtların zemini aynı.
@@ -17,6 +17,8 @@ Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
 ### Düzeltildi
 - "Devam Et", gövde sayısı farklı dünyaların kaydında çöküyor veya yanlış devleti veriyordu (DEC-0072).
+- Analizle boş olduğu bilinen zemine maden kurulamıyor; neden yazıyor.
+- Haritaya tek dokunuş, yavaş cihazda açılan kartın düğmesine de basmıyor.
 - Kayıt yüklenince haritada önceki dünyanın damarları kalabiliyordu.
 
 ## [Yayınlanmamış] — KOMPLEKS-2 (geliştirme dalında; dağıtılmadı)

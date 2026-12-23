@@ -1,14 +1,14 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-23
-Son paket: **KOMPLEKS-2.1 — teslim edildi (3 TAMAMLANDI / 1 KISMEN)** ([KOMPLEKS-2.1](prompts/KOMPLEKS-2.1.md); rapor [reports/KOMPLEKS-2.1](reports/KOMPLEKS-2.1.md)). Test edilen kod `f842b74`; verify @@V@@, UI e2e @@U@@. Yeni dünyalarda seyrek ve kümeli damarlar, gerçek boş karolar; pregame maden bolluğu %50–200; başlangıç rezervi tabanı; derinliğe bağlı yeraltı bilgisi; etiketsiz normal görünüm ve küçük sembollü maden katmanı; YZ bilinen madene karakolla ilerler; "Devam Et" çökmesi düzeltildi. Kayıt v15. Gerçek Android KOŞULMADI; main merge/deploy yok; KOMPLEKS-3 ve F7 başlatılmadı.
+Son paket: **KOMPLEKS-2.1 — teslim edildi (3 TAMAMLANDI / 1 KISMEN)** ([KOMPLEKS-2.1](prompts/KOMPLEKS-2.1.md); rapor [reports/KOMPLEKS-2.1](reports/KOMPLEKS-2.1.md)). Test edilen kod `081cae8`; verify @@V@@, UI e2e @@U@@. Yeni dünyalarda seyrek ve kümeli damarlar, gerçek boş karolar; pregame maden bolluğu %50–200; başlangıç rezervi tabanı; derinliğe bağlı yeraltı bilgisi; etiketsiz normal görünüm ve küçük sembollü maden katmanı; YZ bilinen madene karakolla ilerler; "Devam Et" çökmesi düzeltildi. Kayıt v15. Gerçek Android KOŞULMADI; main merge/deploy yok; KOMPLEKS-3 ve F7 başlatılmadı.
 
 | KOMPLEKS-2.1 | Durum | Commit |
 |---|---|---|
 | K21-0 denetim, taban | TAMAMLANDI | `37141bb` |
 | K21-1 jeoloji, pregame, başlangıç rezervi | TAMAMLANDI | `37141bb`, `b14d17e` |
 | K21-2 derinlik bilgisi, görsel | TAMAMLANDI | `0f643ec` |
-| K21-3 kabul, rapor | KISMEN (gerçek Android yok) | `633282a`, `b14d17e`, `263a468`, `f842b74`, rapor commit'i |
+| K21-3 kabul, rapor | KISMEN (gerçek Android yok) | `633282a`, `b14d17e`, `263a468`, `f842b74`, `081cae8`, rapor commit'i |
 
 Önceki paket: **KOMPLEKS-2 — teslim edildi (5 TAMAMLANDI / 1 KISMEN)** ([KOMPLEKS-2](prompts/KOMPLEKS-2.md); rapor [reports/KOMPLEKS-2](reports/KOMPLEKS-2.md)). Test edilen kod `3de3410`; verify 600/600, UI e2e 500/0. Birim hızı km/oyun saati; otomatik keşif; ayrı yüzey ve yeraltı bilgisi; taralı "?" damarlar, element rengi ve sembolü, ilk keşif bildirimi; karakolla komşu karo alma; hedefli madencilik ve ortak saatlik kota; sade sağ panel. Kayıt v14. Gerçek Android KOŞULMADI; main merge/deploy yok; KOMPLEKS-3 ve F7 başlatılmadı.
 

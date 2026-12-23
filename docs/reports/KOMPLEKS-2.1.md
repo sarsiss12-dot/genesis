@@ -1,8 +1,8 @@
 # KOMPLEKS-2.1 — Doğal jeoloji, görsel maden katmanı ve maden bolluğu · Sonuç raporu
 
 Tarih: 2026-12-23 · Dal `claude/inspiring-archimedes-ote1wf` · Taban `4dffe84` (KOMPLEKS-2 teslimi, test kodu `3de3410`).
-**Test edilen kod: `f842b74`.** Doğal akışlar, M1/M7, YZ ve jeoloji ölçümleri `b14d17e` ile aynı simülasyon kodunda koştu; sonrasında yalnız kayıt yüklerken oyuncuyu bulan yardımcı ve çizim değişti. **Rapor commit'i** kodu değiştirmez.
-İstem: [prompts/KOMPLEKS-2.1.md](../prompts/KOMPLEKS-2.1.md) · Tasarım: [DEPOSIT_GEOMETRY_AND_MINERAL_VISUALS](../design/DEPOSIT_GEOMETRY_AND_MINERAL_VISUALS.md) · Kararlar: DEC-0067 – DEC-0072.
+**Test edilen kod: `081cae8`** (verify, UI e2e). Doğal akışlar, M1/M7 ve 120 günlük YZ koşuları bu kodda yinelendi: 47 sonuç dosyası önceki koşuyla birebir aynı. 30 günlük YZ ve jeoloji ölçümleri `b14d17e` kodundan. **Rapor commit'i** kodu değiştirmez.
+İstem: [prompts/KOMPLEKS-2.1.md](../prompts/KOMPLEKS-2.1.md) · Tasarım: [DEPOSIT_GEOMETRY_AND_MINERAL_VISUALS](../design/DEPOSIT_GEOMETRY_AND_MINERAL_VISUALS.md) · Kararlar: DEC-0067 – DEC-0073.
 Main merge, PR, deploy, Render değişikliği ve ücretli işlem **yok**. **KOMPLEKS-3 ve F7 başlatılmadı.** Android yalnız Chromium emülasyonu; **gerçek cihaz KOŞULMADI**.
 
 ## 1. Görev tablosu
@@ -12,7 +12,7 @@ Main merge, PR, deploy, Render değişikliği ve ücretli işlem **yok**. **KOMP
 | K21-0 denetim, taban | TAMAMLANDI | `37141bb` | eski dünyalarda boş karo yoktu; taban ölçüldü |
 | K21-1 jeoloji, pregame, başlangıç rezervi | TAMAMLANDI | `37141bb`, `b14d17e` | seyrek damarlar, %50–200 ayarı, başlangıç tabanı, kayıt v15 |
 | K21-2 derinlik bilgisi, görsel | TAMAMLANDI | `0f643ec` | etiketsiz normal görünüm, maden katmanı, karanlık yeraltı, 16–17 px semboller |
-| K21-3 kabul | KISMEN | `633282a`, `b14d17e`, `263a468`, `f842b74`, rapor commit'i | otomatik kabul testleri geçti. **Gerçek Android yok** |
+| K21-3 kabul | KISMEN | `633282a`, `b14d17e`, `263a468`, `f842b74`, `081cae8`, rapor commit'i | otomatik kabul testleri geçti. **Gerçek Android yok** |
 
 ## 2. Ne değişti
 
@@ -71,6 +71,10 @@ Pregame → Gezegen → "Maden bolluğu": **%50–200, %25 adım, varsayılan %1
 - Dokunma hedefi 44 px; en yakın sembol seçilir. Ton ve derinlik haritada değil, karo kartında yazar.
 - Yeraltı taranmamışsa karanlıktır. Tükenen damar kesik çizgili boş yatak olarak kalır.
 
+### Maden kurarken
+- Çoğu karo artık boş olduğu için kurulum kartı, madenin erişeceği elementleri ve tonlarını yazar. Bilinen yatak yoksa uyarır.
+- Karo ve iki komşusu analiz edilmiş ve boşsa maden kurulamaz; neden yazılır. Analizsiz zemin hakkında ipucu verilmez.
+
 ### Yapay zekâ
 Damarlar seyrekleşince iki sorun çıktı: YZ rezerv bitmeden yenisini aramıyor, komşusu boşsa uzaktaki bilinen damara yönelmiyordu. Artık temel madenlerden biri bir tam stoktan az kalınca, en çok 10 karo ötedeki **analiz edilmiş** en yakın damara karakol karakol ilerler. Bilmediği veya başkasına ait zemine yönelmez.
 
@@ -91,6 +95,7 @@ Gövde sayısı menünün varsayılan dünyasından farklı olan kayıtlar "Deva
 | M1 / M7 | GEÇTİ | `bench/k21-scenarios-*.json` |
 | YZ: üretim, erişim, yer seçimi | GEÇTİ, §4'teki çekinceyle | `bench/k21/ai-*.json`, `ai120-*.json` |
 | Bilgi, katman, teknoloji, sahiplik | GEÇTİ | `k21view`, `k21geo`, `k21` |
+| Boş zemine maden reddi, analizsiz zeminde ipucu yok | GEÇTİ | `k21view` |
 | Aynı damara iki kompleks, tükenene kadar kütle korunumu | GEÇTİ | `k21view` |
 | Semboller: boyut, çakışma, dokunma, filtre; HUD %70/100/120 | GEÇTİ (emülasyon) | `k21` |
 | Hız karşılaştırması, near2400 ve stress10k dahil | GEÇTİ (emülasyon): kalıcı gerileme görülmedi | §4, `bench/k21-ab/` |
@@ -108,6 +113,10 @@ Testlerin bulduğu ve düzeltilen hatalar:
 - Aynı oyun saatindeki başka bir kayıt yüklenince haritada önceki dünyanın damarları kalabiliyordu.
 - "Devam Et" çökmesi (§2).
 - Uzak görünümde kare hızı düşüşü (aşağıda).
+- Panel, erişiminde hiç maden olmayan karoya maden kurduruyor ve "+20 t/sa" yazıyordu (`k2` testi buldu).
+- **Bu fazdan önce de var olan dokunma hatası:** yavaşlayan cihazda dar ekranda (640) haritaya tek dokunuş, açılan kartın parmağın altına gelen düğmesine de basıyor, bazen "Ekonomi" panelini açıyordu. Tam arayüz koşusu `081cae8` bunu bir kez yakaladı (`k1`, 2 FAIL); neden olay kaydıyla bulundu, düzeltildi ve yavaş cihaz taklidiyle kalıcı kontrol eklendi. Kontrol düzeltmesiz sürümde FAIL, düzeltmeyle PASS veriyor.
+
+`k2` testi yeni zemine uyarlandı: maden yerini kartta yazan elementlere göre seçiyor ve stoku dolu olan elementi hedeflemiyor.
 
 ### Doğal akışlar (40 gün, yalnız oyuncu komutları)
 Kara ve sucul × 3k/50k/500k, ayrıca bor ve derin deniz 50k; her biri %50, %100 ve %200 ile. **24 akışın hepsinde** kriz, geçersiz durum, negatif stok ve defter uyuşmazlığı 0; başlatılan bütün karakollar tamamlandı.
@@ -171,7 +180,7 @@ Nüfus 12 kolonide de aynı. Maden M1'de %4, M7'de %8 az.
 | maden katmanı açık, yakın | 3 | 15,76 → 15,47 | 37,1 → 38,7 | 5,4 → 5,9 | 0,230 → 0,233 |
 | maden katmanı açık, uzak | 3 | 8,84 → 8,07 | 15,1 → 13,0 | 8,8 → 9,4 | 0,213 → 0,209 |
 
-- **Bulunan ve düzeltilen gerileme:** ilk ölçümde high1x'te FPS iki ayrı koşuda düşüktü (21,6 → 15,3 ve 18,3 → 14,5; ham `first-*.json`). Uzaktan görünmeyen küçük cevher izleri bütün gezegen halkası boyunca dolduruluyordu. Artık uzakta çizilmiyor. high1x satırı düzeltilmiş `f842b74` koduyla, diğer satırlar bir önceki `263a468` ile ölçüldü; değişiklik yalnız uzak görünümü etkiler.
+- **Bulunan ve düzeltilen gerileme:** ilk ölçümde high1x'te FPS iki ayrı koşuda düşüktü (21,6 → 15,3 ve 18,3 → 14,5; ham `first-*.json`). Uzaktan görünmeyen küçük cevher izleri bütün gezegen halkası boyunca dolduruluyordu. Artık uzakta çizilmiyor. high1x satırı düzeltilmiş `f842b74` koduyla, diğer satırlar `263a468` ile ölçüldü. Sonraki değişiklikler yalnız uzak görünümü ve maden kurulum kartını etkiler; A/B son commit'te yinelenmedi.
 - **Makine gürültülü:** aynı derleme stress10k'da 8,3 ile 14,2 ms arasında oynadı. Beş tekrarında da aynı yönü gösteren tek sahne high1x; diğerlerinden kazanç veya kayıp çıkarılamaz.
 - vehicles200 iki koşuda ters yöne gitti (KI-0064). Düşen tick yok.
 
@@ -206,8 +215,8 @@ Eski v14 kaydı yeni sürümde: [normal](../screenshots/KOMPLEKS-2.1/20-legacy-v
 
 ## 6. Değişen dosyalar
 - **Yeni:** `src/sim/geology.ts`, `src/app/veinShape.ts`; `tests/k21geo.test.ts`, `tests/k21view.test.ts`, gerçek v14 kayıt fikstürü; `e2e/k21.e2e.mjs`; `bench/k21geo.bench.ts`, `bench/k21ai.bench.ts`.
-- **Simülasyon ve kayıt:** dünya üretimi, bilgi, keşif, `claim`, `ai`, tür tanımları, kayıt göçü ve doğrulaması, ağ görünümü.
-- **Arayüz:** `veins` (yeniden yazıldı), `overlays`, `render`, `hud`, `game`, `labels`, `pregame`, `style.css`.
+- **Simülasyon ve kayıt:** dünya üretimi, bilgi, keşif, `claim`, `ai`, `mining`, `complexes`, tür tanımları, kayıt göçü ve doğrulaması, ağ görünümü.
+- **Arayüz:** `veins` (yeniden yazıldı), `tilePanel`, `overlays`, `render`, `hud`, `game`, `labels`, `pregame`, `style.css`.
 - **Ham sonuçlar:** `bench/k21-*.json`, `bench/k21/`, `bench/k21-ab/`.
 
 ## 7. Açık kalanlar

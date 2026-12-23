@@ -842,6 +842,17 @@ export class Game {
     c.addEventListener('pointermove', (e) => this.gestures.move(e.pointerId, pt(e), performance.now()));
     c.addEventListener('pointerup', (e) => this.gestures.up(e.pointerId, performance.now()));
     c.addEventListener('pointercancel', (e) => this.gestures.cancel(e.pointerId));
+    // KOMPLEKS-2.1: a tap on the map is handled above and may open a card under the finger. On a busy device the
+    // browser's own click comes after that card is drawn and would press whatever button now lies there.
+    c.addEventListener(
+      'touchend',
+      (e) => {
+        if (e.cancelable) e.preventDefault();
+        // The click also took the focus off an open field.
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      },
+      { passive: false },
+    );
     c.addEventListener(
       'wheel',
       (e) => {

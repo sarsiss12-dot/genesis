@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-23T08:32:45.220Z",
-  "commit": "f842b74",
+  "when": "2026-12-23T08:46:01.408Z",
+  "commit": "081cae8",
   "parts": [
     "t11"
   ],
@@ -9,7 +9,7 @@
     {
       "name": "t11 (land 863x360): the scout of a land species stands on the ground, nobody is drawn as a swimmer",
       "ok": true,
-      "detail": "{\"w0\":{\"x\":456.0000000000007,\"y\":215.80000000000172,\"r\":5299.172874898137,\"solid\":5290.172874898141,\"top\":5290.172874898141},\"swimmers\":0}"
+      "detail": "{\"w0\":{\"x\":455.9999999999999,\"y\":215.79999999998566,\"r\":5299.172874898149,\"solid\":5290.172874898141,\"top\":5290.172874898141},\"swimmers\":0}"
     },
     {
       "name": "t11 (land 863x360): a real tap on the drawn scout selects a unit there",
@@ -49,7 +49,7 @@
     {
       "name": "t11 (land 640x360): the scout of a land species stands on the ground, nobody is drawn as a swimmer",
       "ok": true,
-      "detail": "{\"w0\":{\"x\":344.50000000000273,\"y\":215.79999999999524,\"r\":3849.899470595579,\"solid\":3840.8994705955793,\"top\":3840.8994705955793},\"swimmers\":0}"
+      "detail": "{\"w0\":{\"x\":344.5,\"y\":215.7999999999957,\"r\":3849.899470595578,\"solid\":3840.8994705955793,\"top\":3840.8994705955793},\"swimmers\":0}"
     },
     {
       "name": "t11 (land 640x360): a real tap on the drawn scout selects a unit there",
@@ -89,7 +89,7 @@
     {
       "name": "t11 (subsea 863x360): the scout and the people are drawn inside the water, between the seabed and the surface",
       "ok": true,
-      "detail": "{\"w0\":{\"x\":456.0000000000044,\"y\":142.57819008303287,\"r\":4892.579739272261,\"solid\":4810.357929355293,\"top\":4974.801549189227},\"swimmers\":7}"
+      "detail": "{\"w0\":{\"x\":456.0000000000025,\"y\":142.57819008303642,\"r\":4892.57973927226,\"solid\":4810.357929355293,\"top\":4974.801549189227},\"swimmers\":7}"
     },
     {
       "name": "t11 (subsea 863x360): a real tap on the drawn scout selects a unit there",

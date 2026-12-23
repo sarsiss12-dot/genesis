@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-23T08:30:21.642Z",
-  "commit": "f842b74",
+  "when": "2026-12-23T08:43:32.327Z",
+  "commit": "081cae8",
   "parts": [
     "k21"
   ],
@@ -104,12 +104,12 @@
     {
       "name": "k21 (land 640x360): a tap 10 px off the middle of the 16px symbol opens its tile; tonnes stand in the card, not on the map",
       "ok": true,
-      "detail": "{\"goal\":{\"sector\":15,\"layer\":\"surface\",\"symbol\":\"Cu\",\"x\":132.33565889436218,\"y\":244.07562819484724,\"size\":16,\"vein\":\"v180\"},\"sel\":15,\"card\":\"Home · s15 Yüzey: Fe ~5.800 t, Cu ~2.700 t Enerji 5/5 Lojistik 2/5 Endüstri 1/5 Keşfe gönder Keşif: uygun birim yok: ekip 21: görevde Katalog Keşif ekibi ▸ Karo ayrıntıları Yakın odak Ayrıntı\"}"
+      "detail": "{\"goal\":{\"sector\":15,\"layer\":\"surface\",\"symbol\":\"Cu\",\"x\":132.33565889436193,\"y\":244.07562819484815,\"size\":16,\"vein\":\"v180\"},\"sel\":15,\"card\":\"Home · s15 Yüzey: Fe ~5.800 t, Cu ~2.700 t Enerji 5/5 Lojistik 2/5 Endüstri 1/5 Keşfe gönder Keşif: uygun birim yok: ekip 21: görevde Katalog Keşif ekibi ▸ Karo ayrıntıları Yakın odak Ayrıntı\"}"
     },
     {
       "name": "k21 (land 640x360): the filter leaves only the chosen element (and unanalysed \"?\")",
       "ok": true,
-      "detail": "[\"Fe\"]"
+      "detail": "[\"Fe\",\"Fe\",\"Fe\"]"
     },
     {
       "name": "k21 (land 640x360): symbols keep their size and stay apart at HUD 70, 100 and 120 %",
@@ -159,7 +159,7 @@
     {
       "name": "k21 (subsea 863x360): a tap 10 px off the middle of the 17px symbol opens its tile; tonnes stand in the card, not on the map",
       "ok": true,
-      "detail": "{\"goal\":{\"sector\":2,\"layer\":\"surface\",\"symbol\":\"Cu\",\"x\":226.29690810497036,\"y\":239.37743526805798,\"size\":17,\"vein\":\"v229\"},\"sel\":2,\"card\":\"Home · s2 Yüzey: Cu ~2.700 t Enerji 2/5 Lojistik 2/5 Endüstri 1/5 Keşfe gönder Keşif: uygun birim yok: ekip 24: görevde Katalog Keşif ekibi ▸ Karo ayrıntıları Yakın odak Ayrıntı\"}"
+      "detail": "{\"goal\":{\"sector\":2,\"layer\":\"surface\",\"symbol\":\"Cu\",\"x\":226.29690810496987,\"y\":239.3774352680589,\"size\":17,\"vein\":\"v229\"},\"sel\":2,\"card\":\"Home · s2 Yüzey: Cu ~2.700 t Enerji 2/5 Lojistik 2/5 Endüstri 1/5 Keşfe gönder Keşif: uygun birim yok: ekip 24: görevde Katalog Keşif ekibi ▸ Karo ayrıntıları Yakın odak Ayrıntı\"}"
     },
     {
       "name": "k21 (subsea 863x360): the filter leaves only the chosen element (and unanalysed \"?\")",
@@ -214,7 +214,7 @@
     {
       "name": "k21 (subsea 640x360): a tap 10 px off the middle of the 16px symbol opens its tile; tonnes stand in the card, not on the map",
       "ok": true,
-      "detail": "{\"goal\":{\"sector\":2,\"layer\":\"surface\",\"symbol\":\"Cu\",\"x\":175.69979577607862,\"y\":231.5834096975084,\"size\":16,\"vein\":\"v229\"},\"sel\":2,\"card\":\"Home · s2 Yüzey: Cu ~2.700 t Enerji 2/5 Lojistik 2/5 Endüstri 1/5 Keşfe gönder Keşif: uygun birim yok: ekip 24: görevde Katalog Keşif ekibi ▸ Karo ayrıntıları Yakın odak Ayrıntı\"}"
+      "detail": "{\"goal\":{\"sector\":2,\"layer\":\"surface\",\"symbol\":\"Cu\",\"x\":175.6997957760784,\"y\":231.58340969750657,\"size\":16,\"vein\":\"v229\"},\"sel\":2,\"card\":\"Home · s2 Yüzey: Cu ~2.700 t Enerji 2/5 Lojistik 2/5 Endüstri 1/5 Keşfe gönder Keşif: uygun birim yok: ekip 24: görevde Katalog Keşif ekibi ▸ Karo ayrıntıları Yakın odak Ayrıntı\"}"
     },
     {
       "name": "k21 (subsea 640x360): the filter leaves only the chosen element (and unanalysed \"?\")",

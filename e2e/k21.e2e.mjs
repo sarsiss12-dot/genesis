@@ -94,6 +94,52 @@ async function one(page, baseUrl, c, n, check) {
   await page.waitForFunction(() => window.__genesis?.game?.state.tick > 2);
   await page.evaluate(() => window.__genesis.game.setSpeed(0));
   await wait(page, 300);
+
+  // ------------------------------------------------------------ one tap on the map is one tap
+  // Set-up: a busy device, imitated by drawing the card and then holding the page for 60 ms at the end of each touch.
+  // The browser's own click then finds the new card under the finger.
+  await page.evaluate(() => {
+    window.__stray = [];
+    window.__busy = () => {
+      window.__genesis.game.hudUi.renderCard();
+      for (const t = performance.now(); performance.now() - t < 60; );
+    };
+    window.__click = (e) => window.__stray.push(e.target.dataset?.role || e.target.id || e.target.tagName);
+    addEventListener('touchend', window.__busy, true);
+    addEventListener('click', window.__click, true);
+  });
+  const taps = { cards: 0, panels: 0, under: 0, n: 0 };
+  const ownTiles = await page.evaluate(() => window.__genesis.game.state.bodies.find((q) => q.id === window.__genesis.game.state.homeBodyId).sectors.filter((q) => q.owner === window.__genesis.game.player).map((q) => q.index).slice(0, 6));
+  for (const i of ownTiles) {
+    await page.evaluate((i) => {
+      const g = window.__genesis.game;
+      g.hudUi.openModule(null);
+      g.selection = null;
+      g.focusSurface(g.state.homeBodyId, i);
+    }, i);
+    await wait(page, 300);
+    const p = await page.evaluate((i) => window.__genesis.groundScreen(window.__genesis.game.state.homeBodyId, i, 0.5, -14), i);
+    await page.touchscreen.tap(p.x, p.y);
+    await wait(page, 350);
+    const r = await page.evaluate(([x, y]) => {
+      const q = document.getElementById('card').getBoundingClientRect();
+      return { card: q.width > 0, under: q.left < x && q.right > x && q.top < y && q.bottom > y, panel: window.__genesis.game.economyPanel.open };
+    }, [p.x, p.y]);
+    taps.n++;
+    taps.cards += r.card;
+    taps.panels += r.panel;
+    taps.under += r.under;
+  }
+  const stray = await page.evaluate(() => {
+    removeEventListener('touchend', window.__busy, true);
+    removeEventListener('click', window.__click, true);
+    const g = window.__genesis.game;
+    g.hudUi.openModule(null);
+    g.selection = null;
+    return window.__stray;
+  });
+  check(`k21 (${n}): one tap on the map only opens the tile card, also on a busy device: no second click on what the card puts under the finger`, taps.n > 0 && taps.cards === taps.n && taps.panels === 0 && stray.length === 0, JSON.stringify({ ...taps, stray }));
+
   // The team explores and samples by itself for five days.
   const mine = await page.evaluate(() => {
     const g = window.__genesis.game;

@@ -663,3 +663,7 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 ## DEC-0072 · 2026-12-23 · KABUL — Yüklenen dünya kendi oyuncusunu getirir (KOMPLEKS-2.1)
 - **Karar:** tek oyunculu kayıtta oyuncu, YZ'nin yönetmediği devlettir; kayıt bunu belirtmiyorsa ilk devlet. Başka bir dünya yüklenince seçim sıfırlanır, kamera ana gezegene gider.
 - **Gerekçe:** kimlikler gövde sayısına bağlı; menünün varsayılan dünyasının oyuncu kimliği kullanılınca "Devam Et" çöküyor veya YZ devletini veriyordu.
+
+## DEC-0073 · 2026-12-23 · KABUL — Boş olduğu bilinen yere maden kurulmaz (KOMPLEKS-2.1, K21-3)
+- **Karar:** karo ve erişimdeki iki komşusu oyuncu tarafından analiz edilmiş ve boşsa maden modülü nedeniyle reddedilir. Biri bile analizsizse kurulabilir; kart yalnız "analizli maden yok" uyarısı verir, gizli yatak hakkında bilgi sızmaz.
+- **Gerekçe:** seyrek jeolojide böyle bir tesis malzeme ve işçi harcayıp hiç çalışmaz.
