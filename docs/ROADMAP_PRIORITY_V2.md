@@ -216,4 +216,4 @@ Rapor [reports/KOMPLEKS-3.1-ENDUSTRI-1](reports/KOMPLEKS-3.1-ENDUSTRI-1.md). Mev
 | AST-03 | Sondaj, kargo, gemide ayrıştırma (`METHODS` satırı) | AST-02, IND2-05 | ÖNERİ |
 | AST-04 | Otomatik görev, kalıcı üs, ileride yörünge değiştirme | AST-03 | ÖNERİ |
 
-**Önerilen sıra:** gerçek Android ve ağ kabulü → IND2-01, IND2-02 (davranış aynı) → IND2-03, IND2-04 → VDES-01, VDES-02.
+**Önerilen sıra:** gerçek Android ve ağ kabulü → VDES-01, VDES-02 → IND2-08 kalanı; IND2-10 araştırma ağacıyla, IND2-12 asteroitlerle birlikte.

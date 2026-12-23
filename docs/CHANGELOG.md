@@ -2,6 +2,23 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — ENDÜSTRİ-2 (geliştirme dalında; dağıtılmadı)
+
+### Eklendi
+- **Çevresel kaynaklar (DEC-0088):** damar bulmadan da taş, kum, kil, organik çökel ve biyokütle toplanır; yataktan pahalıdır. Haritada ∞, ↻ ve ◆ işaretleri.
+- **Sekiz yeni malzeme sınıfı ve 40 tarif (DEC-0089):** tarif karşılaştırma, "ucuz / hafif / dayanıklı" tercihi, isteğe bağlı reaktör.
+- **Artık yığını ve geri kazanım (DEC-0090):** ayrılmamış bileşen sonradan alınabilir; üç atık yolu.
+- **Deniz tuzundan magnezyum ve çok az lityum (DEC-0091).**
+- Ekonomi panelinde son saatin üretim akışı.
+
+### Değişti
+- Kayıt ve şema 18, ağ protokolü 15. Eski dünyaların yatakları aynı kalır.
+- Yakıt sudan, metandan ve amonyaktan da yapılır; geri verdiğinden çok elektrik ister.
+
+### Düzeltildi
+- Karbonu biten koloni artık yapısal malzemesiz kalmıyor; yerli karbon veya alüminyum kullanıyor.
+- Güneş şebekesinde otomatik inşa her gece yeni panel istemiyor; gündüz yetiyorsa batarya kuruyor (DEC-0092).
+
 ## [Yayınlanmamış] — KOMPLEKS-3.1 + ENDÜSTRİ-1 (geliştirme dalında; dağıtılmadı)
 
 ### Eklendi

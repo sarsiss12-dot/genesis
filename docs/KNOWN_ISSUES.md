@@ -375,3 +375,13 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 - Bakır yatağı eskisinden seyrek (karo başına ~1.230 → 558 t). 365 günlük koşularda stok sıfırlanmadı.
 - Eski dünyalar yeni aileleri içermez; oradaki gövdeler yeniden kurulmaz.
 - Maden kartının okunurluğu yalnız emülasyonda denendi; gerçek Android KOŞULMADI (KI-0001).
+- **ENDÜSTRİ-2 (`0c6e01d`):** silisyum, magnezyum, bor ve nadir toprağın kullanım alanı var. Ayrılmamış bileşen artık yığınından geri kazanılıyor. Karbonsuz kalan sucul 500k koloni çelik üretmeye devam ediyor (kontrollü kıtlıkta nüfus 658.800 → 854.880). Fosfat ve gerçek cihaz maddesi sürüyor.
+
+## KI-0072 · AÇIK · Düşük — ENDÜSTRİ-2 kalanları
+- Gerçek Android ve gerçek ağ KOŞULMADI (KI-0001, KI-0002). Yeni kartların okunurluğu yalnız emülasyonda görüldü.
+- Fosfatın kullanım alanı yok.
+- Doğal 365 günde çevre toplayıcı yalnız 500k kolonilerde kuruldu. Deniz tuzundan magnezyum ve lityum doğal koşuda hiç kullanılmadı; yalnız birim ve arayüz testinde çalıştı.
+- Artık yığını haritada çizilmiyor. Tesis cürufundaki bileşenler geri kazanılamaz.
+- Biyoorganik kolonide malzeme adları ortak (IND2-08 KISMEN).
+- Kara 500k başlangıcında 40 günde nüfus %0,6 az; %200 bollukta çıkarılan maden %15 az (36.187 → 30.583 t), rafine ürün fazla.
+- Kontrollü kıtlıkta bor 50k kolonisinde çelik 10 saat, tel 2 saat sıfıra indi.
