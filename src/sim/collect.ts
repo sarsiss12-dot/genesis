@@ -74,6 +74,7 @@ function groupsOf(sec: Sector): { complex?: Id; units: number; pick?: EnvId }[] 
 export function planCollect(state: GameState, st: PoliticalState, body: Body, col: Colony, f: ColonyFlows, hour: CollectHour): { plans: CollectPlan[]; carry: Record<string, number> } {
   const plans: CollectPlan[] = [];
   const carry: Record<string, number> = {};
+  if (!body.sectors.some((s) => s.buildings.collector && s.owner === st.id)) return { plans, carry };
   const kit = kitRate(col, 'mine');
   const dug = new Set(hour.mines.flatMap((m) => (m.res && m.amount > 0 ? [m.res as string] : [])));
   for (const sec of body.sectors) {

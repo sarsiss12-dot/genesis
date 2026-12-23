@@ -1004,6 +1004,7 @@ export function storageCap(body: Body, owner: Id, st?: Pick<PoliticalState, 'res
 
 const RAW: ReadonlySet<string> = new Set(RESOURCES);
 /** The lines of a plant: basic classes, further classes. */
+const TOUCHED: ReadonlyMap<Process, readonly Line[]> = new Map(LINES.flatMap((x) => x.ways).map((p) => [p, LINES.filter((l) => p.list.some(([m]) => m === l.out) || l.out === p.out || l.ways.some((w) => w.list.some(([m]) => m === p.out)))]));
 const LINES_OF = Object.fromEntries((['refinery', 'workshop'] as const).map((f) => [f, [false, true].map((x) => LINES.filter((l) => l.facility === f && l.extra === x))])) as unknown as Record<'refinery' | 'workshop', readonly [readonly Line[], readonly Line[]]>;
 export interface MinePlan {
   sector: number;
@@ -1149,6 +1150,8 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
       const seen = open.filter((p) => !p.stopgap && (!p.fluid || p.fluid.kind === solvent));
       return `${MATERIAL_LABEL[out]}: girdi yok (${(col.prefer?.[out] && PROCESS.get(col.prefer[out]!) ? [PROCESS.get(col.prefer[out]!)!] : seen).map((p) => p.list.map(([m]) => MATERIAL_LABEL[m]).join('+')).join(' veya ')})`;
     };
+    /** Classes that cannot be made now; a batch opens only those whose inputs or product it moved again. */
+    const shut = new Set<Line>();
     while (left >= 1000) {
       // The product most below its target with inputs available above the floor; the further classes only when no basic one can be made.
       let pick: Process | null = null;
@@ -1160,16 +1163,17 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
           // Raw matter made in a plant (charcoal) only fills a real gap.
           const t = out === 'nuclearFuel' && reactors && col.targets[out] === undefined ? 10 : targetOf(col, out);
           const g = t > 0 ? Math.floor(((t - (stock[out] ?? 0)) * 1000) / t) : 0;
-          if (g <= 0 || g <= gap || (RAW.has(out) && (stock[out] ?? 0) >= lowMark(col, out))) continue;
+          if (g <= 0 || g <= gap || shut.has(line) || (RAW.has(out) && (stock[out] ?? 0) >= lowMark(col, out))) continue;
           const way = wayFor(line, t);
           if (typeof way === 'string') why.push(way);
-          else if (way) {
+          if (way && typeof way !== 'string') {
             gap = g;
             pick = way;
-          }
+          } else shut.add(line);
         }
       }
       if (!pick) break;
+      if (shut.size) for (const line of TOUCHED.get(pick)!) shut.delete(line);
       for (const [m, v] of pick.list) {
         addMat(stock, m, -v);
         addMat(delta, m, -v);
@@ -2026,7 +2030,8 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
   // ENDÜSTRİ-2: no known ore for what everything else waits for: gather it thinly. A deposit found later is dug first again.
   const collectors = built('collector');
   if (!hungry && staffable && allow('mining') && !queued('collector') && !queued('mine') && !powerShort && collectors < 1 + Math.floor(f.population / 25_000)) {
-    const id = collectNeed(st, col, body, est.delta, (m) => owned.some((i) => mineOptions(state, st, body, i, 'surface').some((x) => x.res === m)));
+    let seen: Set<string> | null = null;
+    const id = collectNeed(st, col, body, est.delta, (m) => (seen ??= new Set(owned.flatMap((i) => mineOptions(state, st, body, i, 'surface').map((x) => x.res as string)))).has(m));
     if (id) add('collector', `${MATERIAL_LABEL[ENV[id].res]} için bilinen yatak yok: ${ENV[id].name.toLocaleLowerCase('tr')} toplanacak`, (s) => ((s.buildings.collector ?? 0) < COLLECT_PER_TILE ? envGrade(body, s, id) * served(s) : 0));
   }
   if (!hungry && staffable && allow('industry') && built('refinery') > 0 && built('workshop') === 0 && !queued('workshop')) add('workshop', 'bileşen üretimi için atölye yok', (s) => served(s) * ((s.buildings.storage ?? 0) > 0 ? 2 : 1));
