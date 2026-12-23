@@ -12,6 +12,7 @@
  */
 import { hash32 } from '../sim/biosphere';
 import { RESOURCES, type Resource } from '../sim/types';
+import { REGIME_GLYPH } from '../sim/environs';
 import { SHALLOW_M } from '../sim/geology';
 import { RESOURCE_COLOR, type OverlayData, type OverlaySurvey, type SeamItem } from './overlays';
 import { RESOURCE_SYMBOL } from '../sim/knowledge';
@@ -397,6 +398,54 @@ export function drawVeins(ctx: CanvasRenderingContext2D, o: OverlayData, v: Vein
       stampTile(ctx, x, y, size, symbol, l.it ? RESOURCE_COLOR[l.it.res] : '#cdbf9f', !l.it, l.s.sector === v.selected, v.px);
       marks.push({ sector: l.s.sector, layer, symbol, x, y, size, ...(l.it ? { vein: l.it.vein } : {}) });
       break;
+    }
+  }
+  ctx.restore();
+}
+
+/** ENDÜSTRİ-2: marks of the surroundings drawn in the last frame (e2e). */
+let envDrawn: { sector: number; id: string; text: string; x: number; y: number }[] = [];
+export const envMarks = (): typeof envDrawn => envDrawn;
+export const clearEnvMarks = (): void => void (envDrawn = []);
+/**
+ * Sources of the surroundings above the ground: round marks (a deposit's is square), with ∞ or ↻ before the symbol.
+ * All of the selected tile's in a row; of the others only what a collector works on.
+ */
+export function drawEnv(ctx: CanvasRenderingContext2D, o: OverlayData, v: VeinView): void {
+  if (!o.minerals || v.r < 40) return;
+  const cell = (TAU * v.r) / v.n;
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '600 11px system-ui';
+  for (const e of o.env) {
+    const own = e.sector === v.selected;
+    if (!own && cell < 24) continue;
+    // One mark per matter: its richest source here, and whatever is worked.
+    const items = e.items.filter((x, k) => x.work || (own && e.items.findIndex((y) => y.res === x.res) === k));
+    const t = (e.sector + 0.5) / v.n;
+    const a = (t + v.rotation) * TAU;
+    let row = 0;
+    for (const it of items) {
+      const text = `${REGIME_GLYPH[it.regime]} ${it.res === 'biomass' ? 'Bio' : RESOURCE_SYMBOL[it.res]}`;
+      const w = 14 + text.length * 6.6;
+      // Pairs one above the other, clear of the tile's buildings and plants.
+      const rad = v.ground(t) + 58 + (row >> 1) * 21;
+      const side = items.length === 1 ? 0 : (row % 2 ? 1 : -1) * 28;
+      const x = v.x + Math.cos(a) * rad - Math.sin(a) * side;
+      const y = v.y + Math.sin(a) * rad + Math.cos(a) * side;
+      row++;
+      if (x < w / 2 || y < 10 || x > v.width - w / 2 || y > v.height - 10 || v.hidden(x, y)) continue;
+      ctx.beginPath();
+      ctx.roundRect(x - w / 2, y - 9, w, 18, 9);
+      ctx.fillStyle = it.work ? 'rgba(66,52,26,0.94)' : 'rgba(18,17,16,0.82)';
+      ctx.fill();
+      ctx.strokeStyle = it.regime === 'renewable' ? '#8fbf6a' : it.work ? '#f0dcae' : '#a89a78';
+      ctx.lineWidth = it.work ? 1.6 : 1;
+      ctx.stroke();
+      ctx.fillStyle = '#efe6d3';
+      ctx.fillText(text, x, y + 0.5);
+      envDrawn.push({ sector: e.sector, id: it.id, text, x, y });
     }
   }
   ctx.restore();

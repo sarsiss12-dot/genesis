@@ -69,22 +69,6 @@ export function sectorTankNominalT(sec: Sector, profile: TankProfile): number {
   return Math.floor((n * TANK_T * PROFILE_PERMILLE[profile]) / 1000);
 }
 
-/** Locked fuel recipes (F5 research). Listed so the UI and saves can refer to them; none runs. */
-export interface FuelRecipe {
-  id: string;
-  fuel: Fluid;
-  label: string;
-  lock: string;
-}
-export const FUEL_RECIPES: readonly FuelRecipe[] = [
-  { id: 'electrolysis', fuel: 'hydrogen', label: 'Elektroliz: su + enerji → hidrojen + oksijen', lock: 'F5 araştırması (yakıt kimyası)' },
-  { id: 'methaneFuel', fuel: 'methane', label: 'Metan yakıtı: arıtma + sıvılaştırma', lock: 'F5 araştırması (yakıt kimyası)' },
-  { id: 'ammoniaFuel', fuel: 'ammonia', label: 'Amonyak yakıtı: arıtma + basınçlı depolama', lock: 'F5 araştırması (yakıt kimyası)' },
-];
-export function fuelRecipeLock(id: string): string {
-  return FUEL_RECIPES.find((r) => r.id === id)?.lock ?? 'bilinmeyen tarif';
-}
-
 export interface FluidLedger {
   fluid: Fluid;
   phase: Phase;

@@ -1,6 +1,6 @@
 # ENDÜSTRİ-2 sözleşmesi — işlenmiş malzemeler
 
-**Durum: yalnız sözleşme. Hiçbiri kodlanmadı.** Dayanak: [ORE_CATALOGUE](ORE_CATALOGUE.md), DEC-0085. İş kimlikleri: IND2-01 – IND2-10 ([ROADMAP_PRIORITY_V2](../ROADMAP_PRIORITY_V2.md)).
+**Durum: 1–4. adımlar kodlandı (ENDÜSTRİ-2A, DEC-0088, DEC-0089); 5. adım 2B, 6. adım sonraki paket.** Gerçek tarifler ve sayılar koddan üretilir: [bench/e2/processes.md](../../bench/e2/processes.md); çevresel kaynaklar: [bench/e2/surroundings.md](../../bench/e2/surroundings.md). Aşağıdaki sınıf tablosu ilk öneridir; koddan ayrıldığı yerde kod geçerlidir. Dayanak: [ORE_CATALOGUE](ORE_CATALOGUE.md), DEC-0085. İş kimlikleri: IND2-01 – IND2-10 ([ROADMAP_PRIORITY_V2](../ROADMAP_PRIORITY_V2.md)).
 
 ## Kurallar
 
@@ -50,6 +50,8 @@ interface Process {            // tarifin yerine geçer
 - Stok anahtarı sınıftır. `quality`, stok partilerinin ağırlıklı ortalaması olarak sınıf başına tek kayıtta tutulur; parti listesi tutulmaz.
 - Bir ürün veya bina "sınıf X, en az dayanım Y" ister; tarif adı istemez.
 - Otomasyon önce yereldeki girdiyle çalışan en ucuz tarifi seçer. Oyuncu sınıf başına "ucuz / hafif / dayanıklı" önceliği verebilir.
+
+**Koddaki fark:** `energyKwh` ve `work` saklanmaz; tek `time` alanından hesaplanır (DEC-0089). `fluid` (kolonin çözücüsünden çekilen ton), `carbonLife` ve `stopgap` (yalnız darlıkta) alanları eklendi. Araç tasarımı için okuma arayüzü `specOf(koloni, sınıf)`: yoğunluk, dayanım, ısı sınırı, kayıp.
 
 ## Geri dönüşüm, lojistik
 

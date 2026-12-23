@@ -21,6 +21,7 @@ import { matText, ORDER_LABEL } from './economyPanel';
 import { addFacts, factLine, factTile, num, tiles, type Tile } from './effects';
 import { BUILDING_WHAT } from './labels';
 import { mineCard } from './mineCard';
+import { collectCard, collectLine } from './collectCard';
 
 export interface TileHost {
   state: GameState;
@@ -347,6 +348,7 @@ export class TilePanel {
         continue;
       }
       if (t === 'mine') this.oreLine(text, me, body, sec);
+      if (t === 'collector') el(text, 'small', 'tp-ore', collectLine(body, sec), 'tp-env');
       // What it is for, and what one module really brings here.
       el(text, 'small', '', BUILDING_WHAT[t]);
       el(text, 'small', 'tp-gain', factLine(effectFacts(s, me, body, sec, t, u)), 'tp-gain');
@@ -467,6 +469,7 @@ export class TilePanel {
     if (now.why) el(d, 'p', 'warn', now.why, 'tp-state-why');
     if (c.legacy) el(d, 'p', 'warn', c.modules.length > capacityOf(c) ? `Eski düzen (${c.modules.length}/${capacityOf(c)}): çalışır, yeni modül almaz.` : 'Eski karma düzen: çalışır, yeni modül almaz.', 'tp-legacy');
     if (c.modules.some((m) => m.type === 'mine')) mineCard(d, s, me, col, body, sec, c, f, (cmd) => this.send(cmd));
+    if (c.modules.some((m) => m.type === 'collector')) collectCard(d, s, me, col, body, sec, c, f, (cmd) => this.send(cmd));
     // Running and waiting work of this complex.
     for (const o of col.orders.filter((x) => x.complex === c.id)) {
       const r = el(d, 'div', 'tp-order', '', 'tp-order');

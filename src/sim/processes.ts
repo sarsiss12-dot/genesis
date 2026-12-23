@@ -176,6 +176,28 @@ export const qualityOf = (col: Pick<Colony, 'quality'>, m: Material): Quality =>
   const q = col.quality?.[m as Product];
   return q ? { mass: q[0], strength: q[1], heat: q[2], loss: q[3] } : BASE_QUALITY;
 };
+/**
+ * Data interface for designs (vehicle design comes in a later package, DEC-0086): what a tonne of a class is like, in
+ * absolute game figures of its base process. A design asks for a class and a least strength, never for a process.
+ */
+export interface MaterialSpec {
+  densityKgM3: number;
+  strengthMpa: number;
+  heatC: number;
+  /** Losses against the base process (permille): conductors, cells, chips, optics. */
+  loss: number;
+}
+const SPEC: Partial<Record<Material, readonly [number, number, number]>> = {
+  block: [2300, 40, 600], steel: [7800, 400, 550], alloy: [2700, 280, 200], highAlloy: [7600, 1100, 650], refractory: [2600, 120, 1700], wire: [8900, 200, 200],
+  semiconductor: [2300, 100, 150], ceramic: [2500, 70, 800], composite: [1600, 900, 250], cell: [2400, 20, 60], biomass: [700, 30, 120], nuclearFuel: [10500, 100, 1200], components: [5000, 250, 150],
+};
+/** The spec of what a colony has in stock now (null: no class a design can be built of). */
+export function specOf(col: Pick<Colony, 'quality'>, m: Material): MaterialSpec | null {
+  const s = SPEC[m];
+  if (!s) return null;
+  const q = qualityOf(col, m);
+  return { densityKgM3: Math.round((s[0] * q.mass) / 1000), strengthMpa: Math.round((s[1] * q.strength) / 1000), heatC: Math.round((s[2] * q.heat) / 1000), loss: q.loss };
+}
 /** `t` tonnes of a quality join the stock (call before adding them): the weighted mean, which never leaves the range of its parts. */
 export function mixQuality(col: Pick<Colony, 'quality' | 'stock'>, m: Material, t: number, q: Quality): void {
   if (t <= 0) return;

@@ -741,3 +741,21 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - Tek yıldız sisteminde prosedürel kuşak, bağımsız asteroit ve kuyruklu yıldız. Süs taşları ile seçilebilir gerçek cisimler ayrılır.
 - Akış önerisi: tarama → yörünge ve delta-v → iniş/sabitlenme → sondaj → kargo veya gemide ayrıştırma → otomatik görev → kalıcı üs → ileride yörünge değiştirme.
 - Kaynak kataloğu ve `METHODS` tablosu aynen kullanılır. Sayısal ayarlar kullanıcı onayı bekliyor.
+
+## DEC-0088 · 2026-12-23 · KABUL — Üç kaynak rejimi: çevresel ∞, yenilenebilir ↻, sonlu yatak ◆ (ENDÜSTRİ-2A)
+- **Karar 1:** çevresel kaynak damar değildir. Uygunluk ve verim yalnız gövdenin kendi verisinden (jeoloji özellikleri, iklim, hava, sıvı, yerli yaşam, karo) hesaplanır (`src/sim/environs.ts`). Keşif istemez, damar veya derin rezerv bilgisi vermez, bolluk ayarından etkilenmez. Irkın baz elementi gezegenin zeminini belirlemez.
+- **Karar 2:** yedi çevresel ve bir yenilenebilir kaynak var. Bakır ve nadirler çevresel değildir. Taş ile silisli kum ayrı kaynaktır; bir toplayıcı aynı saatte yalnız birini alır.
+- **Karar 3:** toplayıcı, madenin işçisi ve enerjisiyle çalışır ama verimi zayıftır (taşta madenin 2,5–5 katı, karbon ve borda 20 katından çok maliyet). Karo başına en çok 3 toplayıcı çalışır. Otomasyon yalnız bilinen yatak yoksa toplayıcı kurar.
+- **Karar 4:** çevreden gelen kütle açık akış olarak ayrı yazılır (`gross.env`); yatak defterine girmez. Yabani biyokütle karo örtüsünden düşülür, örtünün %60'ı korunur, besin açığında durur.
+- **Karar 5:** su, metan ve amonyaktan yakıt ile hava karbonundan yakıt, geri verdiğinden (1.200 kWh/t) çok elektrik ister. Oyunda yakıtı veya biyokütleyi elektriğe çeviren yapı yoktur.
+- **Karar 6:** arayüz gövdeye bağlıdır; asteroitlerde aynen kullanılabilir. Havasız gövdede hava, sıvısız gövdede sıvı kaynağı kendiliğinden 0'dır.
+- **Karar 7:** kayıt ve şema 18, protokol 15. Eski tür dünyaları jeoloji özelliklerini tohumdan alır; yatakları değişmez.
+
+## DEC-0089 · 2026-12-23 · KABUL — On iki işlenmiş sınıf; yeni sınıflar yardım eder, şart olmaz (ENDÜSTRİ-2A)
+- **Karar 1:** eski altı ürün kimliği aynı kalır; `block, highAlloy, refractory, semiconductor, ceramic, composite, cell, nuclearFuel` eklendi. Hiçbir bina yeni sınıf istemez.
+- **Karar 2:** bir tarifin tek bedeli tesis süresidir; enerji ve işçilik ondan çıkar, bu yüzden kolonide gerçekten harcananla ayrışamaz.
+- **Karar 3:** kalite sınıf başına ağırlıklı ortalamadır. İade, söküm ve araçtan dönen malzeme temel nitelikten ve stoktan iyi sayılmaz.
+- **Karar 4:** yeni sınıflar günlük donatımla (inşaat, maden, rafineri, laboratuvar, güneş, batarya) %8–20 katkı verir, araç parçalarında ve reaktörde kullanılır. Yalnız kıt olmayan girdiden ve temel sınıflardan sonra üretilir.
+- **Karar 5:** otomatik seçim, kimseyi darda bırakmayan ilk tarifi alır; güç veya işçi azsa en hızlısını. Oyuncu "ucuz / hafif / dayanıklı" veya tek tarif seçebilir. Seçili tarifin girdisi biterse yalnız o sınıf durur.
+- **Karar 6:** demir-nikel ve alüminyum taşıyıcı "çelik" diye adlandırılmaz. Biyolif, biyoorganik karşılıklar ve yaşam kimyaları kurgudur; sayılar oyun dengesidir.
+- **Karar 7:** nano, süperiletken, meta ve akıllı malzeme açılmadı (IND2-10).

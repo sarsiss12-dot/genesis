@@ -1,10 +1,10 @@
 /** ENDÜSTRİ-2A: ambient, renewable and finite sources; processes, quality, kits, reactor; saves and views. */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { airOf, COLLECT_PER_TILE, COLLECT_T, ENV, ENV_IDS, envGrade, envOffers, floraSpare, GASES, REGIME_GLYPH, type EnvId } from '../src/sim/environs';
+import { AIR_CARBON_MAX, airOf, COLLECT_PER_TILE, COLLECT_T, ENV, ENV_IDS, envGrade, envOffers, floraSpare, GASES, REGIME_GLYPH, type EnvId } from '../src/sim/environs';
 import { collectBlock, collectNeed } from '../src/sim/collect';
 import { BATTERY_KWH, buildPreview, DEFAULT_TARGETS, gridHour, lastStep, lowMark, MATERIAL_GLYPH, MATERIAL_LABEL, MINE_RATE, planHour, POWER_KW, REACTOR_HOURS_PER_T, REACTOR_KW, reconcileAll, suggestBuild, targetOf } from '../src/sim/economy';
-import { chooseWay, costOf, energyKwh, EXTRA, FUEL_WORK_KWH, giveBack, labourH, LINES, mixQuality, preferOk, PROCESS, PROCESSES, qualityOf, waysOf, workOf } from '../src/sim/processes';
+import { chooseWay, costOf, energyKwh, EXTRA, FUEL_WORK_KWH, giveBack, labourH, LINES, mixQuality, preferOk, PROCESS, PROCESSES, qualityOf, specOf, waysOf, workOf } from '../src/sim/processes';
 import { KITS, kitDay, kitGain, kitNeed } from '../src/sim/kits';
 import { colonyFlows } from '../src/sim/life';
 import { validateCommand } from '../src/sim/commands';
@@ -82,6 +82,7 @@ describe('E2A surroundings', () => {
     const bare = s.bodies.find((b) => b.surfaceKind === 'rocky' && b.sectors.length && !b.climate?.life && !(b.climate?.pressureMbar ?? 0));
     expect(bare).toBeDefined();
     expect(airOf(bare!)).toEqual({});
+    for (const b of s.bodies) for (const q of b.sectors) expect(envGrade(b, q, 'air')).toBeLessThanOrEqual(AIR_CARBON_MAX);
     for (const q of bare!.sectors) for (const id of ['air', 'flora'] as const) expect(envGrade(bare!, q, id)).toBe(0);
     expect(envGrade({ ...bare!, traits: undefined } as never, bare!.sectors[0]!, 'stone')).toBe(0);
     const h = home(s);
@@ -246,6 +247,9 @@ describe('E2A processes', () => {
     const fluid = PROCESSES.filter((p) => p.fluid);
     expect(fluid.map((p) => p.fluid!.kind).sort()).toEqual(['ammonia', 'methane', 'water']);
     for (const p of fluid) expect(energyKwh(p, POWER_KW.refinery) / 1.25 / 1.1 / p.amount).toBeGreaterThan(FUEL_WORK_KWH);
+    // The same holds for fuel from the carbon of the air: collectors alone cost more (all collecting technology, best kit).
+    const carbon = PROCESS.get('fuel')!.inputs.carbon!;
+    expect((carbon * POWER_KW.mine * 1000) / (COLLECT_T * AIR_CARBON_MAX * 1.5 * 1.2)).toBeGreaterThan(FUEL_WORK_KWH);
     // Nothing turns fuel or biomass into electricity.
     for (const p of PROCESSES) for (const [m] of p.list) expect(m).not.toBe('fuel');
   });
@@ -358,6 +362,12 @@ describe('E2A quality', () => {
     const weak = { stock: { steel: 10 }, quality: { steel: [600, 700, 500, 1000] } } as never;
     giveBack(weak, { steel: 1000 }, 500);
     expect(qualityOf(weak, 'steel').strength).toBe(700);
+  });
+
+  it('a design can read every class: density, strength, heat of the stock as it is', () => {
+    for (const m of PRODUCTS) if (m !== 'fuel') expect(specOf({}, m), m).not.toBeNull();
+    expect(specOf({}, 'iron')).toBeNull();
+    expect(specOf({ quality: { steel: [600, 700, 500, 1000] } }, 'steel')).toEqual({ densityKgM3: 4680, strengthMpa: 280, heatC: 275, loss: 1000 });
   });
 
   it('a weaker structural alloy costs building work, a better conductor saves some', () => {

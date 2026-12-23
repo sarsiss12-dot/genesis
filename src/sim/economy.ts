@@ -1474,7 +1474,7 @@ export function effectText(state: GameState, st: PoliticalState, body: Body, sec
     case 'reactor':
       return `${REACTOR_KW} kW sürekli; ${REACTOR_HOURS_PER_T} saatte 1 t nükleer yakıt yakar, yakıtsız durur`;
     case 'refinery':
-      return `saatte ${FACILITY_RATE.refinery} parti çelik/tel/alaşım (${POWER_KW.refinery} kW)`;
+      return `saatte ${FACILITY_RATE.refinery} parti çelik/tel/alaşım ve işlenmiş malzeme (${POWER_KW.refinery} kW)`;
     case 'workshop':
       return `saatte ${FACILITY_RATE.workshop} parti bileşen (${POWER_KW.workshop} kW)${(sec.buildings.storage ?? 0) + (sec.undergroundBuildings.storage ?? 0) > 0 ? '' : ' · araç boş tankla çıkar: yakıt için bu sektöre depo da kurun'}`;
     case 'solar':

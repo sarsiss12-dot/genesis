@@ -5,7 +5,8 @@
  */
 import { depositKnowledge, oreKnowledge, RESOURCE_SYMBOL, UNKNOWN_SYMBOL } from '../sim/knowledge';
 import { colonyFlows } from '../sim/life';
-import { planHour, rangeSectors, ZONE_LABEL } from '../sim/economy';
+import { envOffers, type EnvId, type EnvMatter, type Regime } from '../sim/environs';
+import { lastStep, planHour, rangeSectors, ZONE_LABEL } from '../sim/economy';
 import { DEEPEST_M, depthBand, kindFor, pieceSeed, SHALLOW_M } from '../sim/geology';
 import { buriedRead, veinOf } from '../sim/veins';
 import { hasTech } from '../sim/researchState';
@@ -118,11 +119,17 @@ export interface OverlayData {
   zones: OverlayZone[];
   grid: Map<number, GridMark>;
   survey: OverlaySurvey[];
+  /** ENDÜSTRİ-2: sources of the surroundings on the viewer's own tiles, richest first; `work`: a collector is on it. */
+  env: OverlayEnv[];
+}
+export interface OverlayEnv {
+  sector: number;
+  items: { id: EnvId; res: EnvMatter; regime: Regime; grade: number; work: boolean }[];
 }
 
 /** Overlay data of one body for the viewer (empty lists when a flag is off or nothing is known). */
 export function buildOverlay(state: GameState, viewer: Id, bodyId: Id, flags: OverlayFlags, filter: Resource | null = null): OverlayData {
-  const out: OverlayData = { bodyId, minerals: flags.survey, reach: new Map(), zones: [], grid: new Map(), survey: [] };
+  const out: OverlayData = { bodyId, minerals: flags.survey, reach: new Map(), zones: [], grid: new Map(), survey: [], env: [] };
   const st = state.states.find((s) => s.id === viewer);
   const body = state.bodies.find((b) => b.id === bodyId);
   if (!st || !body) return out;
@@ -140,6 +147,14 @@ export function buildOverlay(state: GameState, viewer: Id, bodyId: Id, flags: Ov
     for (const s of g.unconnected) out.grid.set(s, 'off');
   }
   if (flags.survey && body.surfaceKind === 'rocky') {
+    // Surroundings need no survey: they follow from the world itself, which who lives there sees.
+    const step = col ? lastStep(col) : undefined;
+    for (const sec of body.sectors) {
+      if (sec.owner !== viewer) continue;
+      const busy = new Set<EnvId>([...(sec.macro ?? []).flatMap((c) => (c.collect && c.modules.some((m) => m.type === 'collector') ? [c.collect] : [])), ...(step?.plan.collect ?? []).flatMap((c) => (c.sector === sec.index && c.src && c.milli > 0 ? [c.src] : []))]);
+      const items = envOffers(body, sec).filter((x) => !filter || x.src.res === filter).map((x) => ({ id: x.src.id, res: x.src.res, regime: x.src.regime, grade: x.grade, work: busy.has(x.src.id) }));
+      if (items.length) out.env.push({ sector: sec.index, items });
+    }
     // F5.0-02 / K2-1: one knowledge contract, per layer. Unknown ground shows nothing; seen but
     // unsampled ground only an anonymous '?' signal; analysed ground its resources.
     const fine = !st.assayed || hasTech(st, 'B_GEO_SURVEY');
@@ -208,6 +223,6 @@ export function overlayLegend(flags: OverlayFlags): string[] {
   const l: string[] = [];
   if (flags.zones) l.push(`Bölgeler: ${Object.entries(ZONE_STYLE).map(([k, v]) => `${v.mark}=${ZONE_LABEL[k as ZoneKind]}`).join(' · ')}`);
   if (flags.grid) l.push(`Şebeke: ${Object.values(GRID_STYLE).map((v) => v.label).join(' · ')} (kesikli çizgi = sorun)`);
-  if (flags.survey) l.push(`Maden: taralı ? = belirti, tür için analiz gerekir · renk + simge = tanımlanmış damar (dokununca ayrıntı) · soluk boş hat = tükendi. Yeraltı ayrı taranır; karanlık = taranmadı.`);
+  if (flags.survey) l.push(`Maden: taralı ? = belirti, tür için analiz gerekir · renk + simge = tanımlanmış damar (dokununca ayrıntı) · ◆ sonlu yatak; ∞ çevresel, ↻ yenilenebilir kaynak (seçili karoda ve çalışan toplayıcıda) · soluk boş hat = tükendi. Yeraltı ayrı taranır; karanlık = taranmadı.`);
   return l;
 }

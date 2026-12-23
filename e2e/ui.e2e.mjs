@@ -16,6 +16,7 @@ import { runK2 } from './k2.e2e.mjs';
 import { runK21 } from './k21.e2e.mjs';
 import { runK3 } from './k3.e2e.mjs';
 import { runE1 } from './e1.e2e.mjs';
+import { runE2 } from './e2.e2e.mjs';
 import { runT11 } from './t11.e2e.mjs';
 
 const results = [];
@@ -238,6 +239,7 @@ export async function runUi(baseUrl, outDir) {
     k3: () => runK3(browser, baseUrl, outDir, check),
     // ENDÜSTRİ-1: ore cards, components, by-products, filter.
     e1: () => runE1(browser, baseUrl, outDir, check),
+    e2: () => runE2(browser, baseUrl, outDir, check),
   };
   const only = process.env.UI_PART?.split(',');
   try {

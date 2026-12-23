@@ -88,6 +88,13 @@ export const COLLECT_PER_TILE = 3;
 /** Tonnes of raw biomass in one permille of a tile's flora. */
 export const FLORA_T = 1;
 
+/**
+ * Best grade of carbon from air. Whatever is burnt was already burnt once (carbon dioxide) or lacks its oxygen (methane):
+ * at this grade the collectors alone spend more electricity on the carbon of a tonne of fuel than the fuel gives back
+ * (processes.FUEL_WORK_KWH), with every technology.
+ */
+export const AIR_CARBON_MAX = 3;
+
 const scaled = (base: number, trait: number, from: number) => (trait < from ? 0 : (base * trait) / 500);
 const suit2 = (a: number, b: number) => Math.min(a, b);
 
@@ -117,7 +124,7 @@ export function envGrade(body: Body, sec: Sector, id: EnvId): number {
     case 'air': {
       const a = airOf(body);
       const gas = Math.round((a.co2 ?? 0) * 0.27 + (a.methane ?? 0) * 0.75);
-      return gas < 4 ? 0 : Math.floor((Math.min(70, 10 + gas / 2) * Math.min(1200, c!.pressureMbar)) / 1000);
+      return gas < 4 ? 0 : Math.min(AIR_CARBON_MAX, Math.floor((4 + gas / 8) * Math.min(1200, c!.pressureMbar) / 1000 / 2));
     }
     case 'flora': {
       const cap = floraCap(body, sec);

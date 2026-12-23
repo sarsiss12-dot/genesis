@@ -9,7 +9,7 @@ import { morphChildren } from './morph';
  * (planHour, buildPreview, demolishPreview, suggestBuild), so the panel shows
  * exactly what the next hour will do. Not the final HUD (F4.x HUD package).
  */
-import { PROCESSES, type Process } from '../sim/processes';
+import { recipeCard } from './recipeCard';
 import { hudZoom } from './hud';
 import { COMPLEX_TEMPLATE_IDS, COMPLEX_TEMPLATES, planTemplate, templateMedium, type ComplexPlan, type ComplexTemplate } from '../sim/complexes';
 import { capacityOf, complexAtSlot, complexLabel, MACRO_SLOTS, macroSlots, MODULE_UNITS, pendingModules, unitsOf } from '../sim/macro';
@@ -42,7 +42,7 @@ import {
 import { familyOf } from '../sim/architecture';
 import { canBuildIn, designOf } from '../sim/speciesRules';
 import { maxUndergroundSlots } from '../sim/constants';
-import { BUILDING_TYPES, MATERIALS, POWER_USES, ZONE_AUTO, ZONE_KINDS, type Body, type BuildingType, type ModuleTier, type Colony, type GameState, type Id, type Material, type MaterialMap, type PoliticalState, type PowerUse, type ZoneAuto, type ZoneKind } from '../sim/types';
+import { BUILDING_TYPES, MATERIALS, POWER_USES, RESOURCES, ZONE_AUTO, ZONE_KINDS, type Body, type BuildingType, type ModuleTier, type Colony, type GameState, type Id, type Material, type MaterialMap, type PoliticalState, type PowerUse, type ZoneAuto, type ZoneKind } from '../sim/types';
 import type { Envelope } from '../sim/commands';
 import { BUILDING_STYLE, cardPreview, type Ghost } from './render';
 import { orderEta } from './tilePanel';
@@ -144,6 +144,8 @@ export class EconomyPanel {
   private ghostMemo: { key: string; g: Ghost | null } | null = null;
   private showLocked = false;
   private material: Material | null = null;
+  /** ENDÜSTRİ-2: which materials the stock table lists. */
+  private shown: 'all' | 'raw' | 'made' | 'short' = 'all';
   private lastHour = -1;
   private held = false;
   private sentAt: number | null = null;
@@ -360,6 +362,9 @@ export class EconomyPanel {
     const hint = this.add('p', 'İpucu: maden → rafineri → depo → inşa', 'hint', pane);
     hint.title = 'Madenler ham madde çıkarır, rafineri çelik/tel, atölye bileşen üretir; depo kapasiteyi artırır; inşaat siparişi malzemeyi ayırır ve ekip çalıştıkça tüketir.';
     hint.dataset.role = 'ep-hint';
+    const fr = this.add('div', '', 'lp-row', pane);
+    fr.dataset.role = 'ep-filter';
+    for (const [k, text] of [['all', 'Tümü'], ['raw', 'Ham'], ['made', 'İşlenmiş'], ['short', 'Eksik']] as const) this.button(text, `Kaynak listesi: ${text.toLocaleLowerCase('tr')}`, () => ((this.shown = k), this.render()), fr, this.shown === k).dataset.filter = k;
     const reasons = materialReasons(plan);
     const table = this.add('table', '', 'ep-table', pane);
     table.dataset.role = 'ep-stock';
@@ -378,6 +383,8 @@ export class EconomyPanel {
       const d = plan.delta[m] ?? 0;
       const tgt = targetOf(col, m);
       if (!st && !rs && !d && !tgt) continue;
+      const raw = (RESOURCES as readonly string[]).includes(m);
+      if (this.shown === 'raw' ? !raw : this.shown === 'made' ? raw : this.shown === 'short' ? !tgt || st >= tgt : false) continue;
       const tr = this.add('tr', '', undefined, tb);
       tr.dataset.material = m;
       tr.tabIndex = 0;
@@ -393,24 +400,18 @@ export class EconomyPanel {
       tr.onclick = pick;
       tr.onkeydown = (e) => (e.key === 'Enter' ? pick() : undefined);
     }
-    if (this.material) this.materialDetail(pane, col, this.material, reasons.by.get(this.material) ?? []);
+    if (this.material) this.materialDetail(pane, me, body, col, this.material, reasons.by.get(this.material) ?? []);
     if (reasons.general.length) this.add('p', `Durum: ${reasons.general.join('; ')}`, 'warn', pane).dataset.role = 'ep-reasons';
     const mineNotes = [...reasons.by.entries()].filter(([m]) => m !== this.material).map(([m, l]) => `${MATERIAL_LABEL[m]}: ${l[0]}`);
     if (mineNotes.length) this.add('p', mineNotes.slice(0, 3).join('; '), 'warn', pane).dataset.role = 'ep-mine-notes';
     this.add('p', `${locked.length > 1 ? `Kilitli (Nadir element çıkarımı): ${locked.filter((x) => x !== 'su').join(', ')}. ` : ''}Su/çözücü pompayla alınır, kazılmaz.`, 'hint', pane).dataset.role = 'ep-locked';
   }
 
-  private static processText(p: Process): string {
-    return `${p.name}: ${p.list.map(([m, v]) => `${v} ${MATERIAL_LABEL[m].toLocaleLowerCase('tr')}`).join(' + ')} → ${p.amount}`;
-  }
-
-  private materialDetail(pane: HTMLElement, col: Colony, m: Material, reasons: string[]): void {
+  private materialDetail(pane: HTMLElement, me: PoliticalState, body: Body, col: Colony, m: Material, reasons: string[]): void {
     const box = this.add('div', '', 'ep-detail', pane);
     box.dataset.role = 'ep-material';
     const tgt = targetOf(col, m);
-    const recipes = PROCESSES.filter((p) => p.out === m || m in p.inputs).map(EconomyPanel.processText);
     this.add('p', `${MATERIAL_LABEL[m]}: hedef stok ${tgt} t${col.targets[m] !== undefined ? ' (elle)' : ' (varsayılan, nüfusa göre)'} — madenler/fabrikalar hedefin en gerisindeki kaynağı seçer.`, undefined, box);
-    if (recipes.length) this.add('p', `Tarifler: ${recipes.join(' · ')}`, 'hint', box);
     if (reasons.length) this.add('p', `Neden: ${reasons.join('; ')}`, 'warn', box);
     const row = this.add('div', '', 'lp-row', box);
     const set = (v: number | null) => this.send({ type: 'setTarget', bodyId: col.bodyId, material: m, amount: v });
@@ -426,6 +427,7 @@ export class EconomyPanel {
     this.button('−', `${MATERIAL_LABEL[m]} asgari rezervini azalt`, () => setR(Math.max(0, rsv - TARGET_STEP)), rrow).disabled = rsv <= 0;
     this.add('span', `asgari rezerv ${rsv}`, 'lp-share', rrow);
     this.button('+', `${MATERIAL_LABEL[m]} asgari rezervini artır`, () => setR(rsv + TARGET_STEP), rrow);
+    recipeCard(box, this.host.state, me, col, body, m, (cmd) => this.send(cmd));
   }
 
   // ------------------------------------------------------------ build

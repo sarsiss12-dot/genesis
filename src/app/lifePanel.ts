@@ -14,7 +14,8 @@ import { ARID_SOIL, faunaCap, floraCapEff } from '../sim/ecology';
 import { designOf } from '../sim/speciesRules';
 import { SOLVENT_LABEL } from '../sim/species';
 import { JOBS, HARVEST_MODES, type Colony, type GameState, type Id, type Job, type JobMap, type PoliticalState } from '../sim/types';
-import { FLUID_SPEC, FUEL_RECIPES, fluidLedger, PHASE_LABEL, PROFILE_LABEL } from '../sim/fluids';
+import { fuelWays } from './recipeCard';
+import { FLUID_SPEC, fluidLedger, PHASE_LABEL, PROFILE_LABEL } from '../sim/fluids';
 import { scienceTip } from '../sim/advice';
 import { BOOST_MAX_HOURS, type Envelope } from '../sim/commands';
 
@@ -329,7 +330,7 @@ export class LifePanel {
       button('−', 'Yakıt rezervini azalt', () => this.send({ type: 'setFuelReserve', bodyId: col.bodyId, amount: Math.max(0, cur - step) }), row).disabled = cur <= 0;
       button('+', 'Yakıt rezervini artır', () => this.send({ type: 'setFuelReserve', bodyId: col.bodyId, amount: cur + step }), row);
     }
-    add('p', `Yakıt üretimi (${FUEL_RECIPES.map((r) => r.label).join(', ')}): kilitli — ${FUEL_RECIPES[0]!.lock}.`, 'hint').dataset.role = 'lp-fuel-lock';
+    add('p', `Yakıt üretimi: ${fuelWays(me, designOf(this.host.state, me.id).solvent)}.`, 'hint').dataset.role = 'lp-fuel-lock';
   }
 
   private crisis(

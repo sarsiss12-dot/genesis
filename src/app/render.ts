@@ -3,7 +3,7 @@
  * and draws it; never mutates it.
  */
 import { DEEPEST_M } from '../sim/geology';
-import { clearVeinMarks, drawScanned, drawVeins } from './veins';
+import { clearEnvMarks, clearVeinMarks, drawEnv, drawScanned, drawVeins, type VeinView } from './veins';
 import { knowsFn as simKnowsFn, mapsFn } from '../sim/knowledge';
 import { bodyPositions } from '../sim/orbit';
 import { skyFn } from '../sim/sky';
@@ -219,6 +219,7 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
   hudRects = opts.hudRects ?? [];
   labelBoxes = [];
   clearVeinMarks();
+  clearEnvMarks();
 
   // The caller sets the device-pixel-ratio transform; everything here is in CSS pixels.
   ctx.fillStyle = '#05070d';
@@ -854,11 +855,11 @@ function drawBody(
   const digs = (q: Sector) => (me?.life ? digBlock(me, designOf(state, me.id), b, q) === null : !isOcean(b, q));
   if (layer === 'underground' && b.surfaceKind === 'rocky' && n > 0 && r > 16) drawUnderground(ctx, b, x, y, r, vis.rotation, opts.viewer ?? null, stats, opts.overlay?.bodyId === b.id ? opts.overlay : null, digs);
   // K2-1: known deposits of the shown layer, on the drawn ground (the seabed under liquid).
-  if (opts.overlay?.survey.length && opts.overlay.bodyId === b.id && layer !== 'orbit') {
+  if (opts.overlay && (opts.overlay.survey.length || opts.overlay.env.length) && opts.overlay.bodyId === b.id && layer !== 'orbit') {
     const px = opts.pxScale ?? 1;
     const solid = relief?.solid;
     const m = solid?.length ?? 0;
-    drawVeins(ctx, opts.overlay, {
+    const view: VeinView = {
       x, y, r, n, rotation: vis.rotation, width: ctx.canvas.width / px, height: ctx.canvas.height / px,
       ground: (t) => (solid ? r * solid[((Math.round(t * m) % m) + m) % m]! : r),
       depth: (d) => r * depthRadius(d),
@@ -866,7 +867,9 @@ function drawBody(
       px,
       shape: [b.id, solid],
       ...(opts.selectedSector?.bodyId === b.id ? { selected: opts.selectedSector.index } : {}),
-    }, layer === 'underground' ? 'underground' : 'surface');
+    };
+    drawVeins(ctx, opts.overlay, view, layer === 'underground' ? 'underground' : 'surface');
+    if (layer === 'surface') drawEnv(ctx, opts.overlay, view);
   }
   if (layer === 'orbit') {
     ctx.fillStyle = 'rgba(0,0,8,0.45)';

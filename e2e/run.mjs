@@ -14,6 +14,7 @@ import { runK2 } from './k2.e2e.mjs';
 import { runK21 } from './k21.e2e.mjs';
 import { runK3 } from './k3.e2e.mjs';
 import { runE1 } from './e1.e2e.mjs';
+import { runE2 } from './e2.e2e.mjs';
 import { runT11 } from './t11.e2e.mjs';
 import { chromium } from 'playwright';
 
@@ -130,6 +131,18 @@ try {
     const browser = await chromium.launch();
     try {
       await runE1(browser, server.url, outDir, (name, pass, detail = '') => {
+        ok &&= !!pass;
+        console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
+      });
+    } finally {
+      await browser.close();
+    }
+  }
+  if (which === 'e2') {
+    // Quick run of the ENDÜSTRİ-2 checks alone (also part of 'ui').
+    const browser = await chromium.launch();
+    try {
+      await runE2(browser, server.url, outDir, (name, pass, detail = '') => {
         ok &&= !!pass;
         console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
       });

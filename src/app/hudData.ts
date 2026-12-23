@@ -8,7 +8,8 @@ import { colonyFlows, type ColonyFlows } from '../sim/life';
 import { MATERIAL_LABEL, planHour, scienceRate, total } from '../sim/economy';
 import { etaHours, POOL_LABEL, TECH } from '../sim/research';
 import { SCIENCE_POOLS } from '../sim/types';
-import { FLUID_SPEC, FUEL_RECIPES, fluidLedger, PROFILE_LABEL, type Fluid } from '../sim/fluids';
+import { fuelWays } from './recipeCard';
+import { FLUID_SPEC, fluidLedger, PROFILE_LABEL, type Fluid } from '../sim/fluids';
 import { designOf } from '../sim/speciesRules';
 import { MINABLE } from '../sim/economy';
 import { PRODUCTS, type Colony, type GameState, type Id, type Material, type PoliticalState } from '../sim/types';
@@ -106,7 +107,7 @@ export function energySummary(state: GameState, st: PoliticalState, scope: Scope
     }
     rows.push({ label: `${FLUID_SPEC[solvent].label} (yakıt rezervi)`, value: `${nf(reserved)} t` });
   }
-  rows.push({ label: 'Yakıt üretimi', value: `kilitli (${FUEL_RECIPES[0]!.lock})` });
+  rows.push({ label: 'Yakıt üretimi', value: fuelWays(st, solvent) });
   return { chip: `${signed(gen - demand)} kW`, warn: served < demand || unconnected > 0, rows, empty: null };
 }
 

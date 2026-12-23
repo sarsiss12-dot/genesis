@@ -189,7 +189,8 @@ describe('small population workforce and AI progress (F4.1-02)', () => {
 
 import { readFileSync } from 'node:fs';
 import { loadSave, createSave, SAVE_VERSION } from '../src/persist/save';
-import { FLUID_SPEC, FUEL_RECIPES, fluidLedger, PROFILE_PERMILLE, TANK_T, tankProfile, phaseAt } from '../src/sim/fluids';
+import { waysOf } from '../src/sim/processes';
+import { FLUID_SPEC, fluidLedger, PROFILE_PERMILLE, TANK_T, tankProfile, phaseAt } from '../src/sim/fluids';
 import { templatePreview, POWER_WARN_OFF, POWER_WARN_ON, POWER_WARN_QUIET_TICKS } from '../src/sim/economy';
 import { CAP_DAYS_BASE } from '../src/sim/life';
 
@@ -202,8 +203,9 @@ describe('liquid/gas stocks and tanks (F4.1-03)', () => {
     expect(phaseAt('methane', 300)).toBe('gas');
     expect(PROFILE_PERMILLE.cryogenic).toBeLessThan(PROFILE_PERMILLE.ambient);
     expect(FLUID_SPEC.water.fuel).toBe(false);
-    expect(FUEL_RECIPES.length).toBeGreaterThan(0);
-    for (const r of FUEL_RECIPES) expect(r.lock).toContain('F5');
+    // ENDÜSTRİ-2: the registry of planned fuel recipes became real processes; all of them still wait for the fuel technology.
+    expect(waysOf('fuel').length).toBeGreaterThan(0);
+    for (const p of waysOf('fuel')) expect(p.tech).toBe('B_PROPELLANT');
   });
 
   it('solid depots and tanks have separate capacities; damage shrinks tanks and overflow is reported', () => {

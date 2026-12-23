@@ -863,7 +863,7 @@ export class Pregame {
     input.addEventListener('input', () => put(Number(input.value)));
     show();
     row.append(less, input, more, out);
-    row.parentElement!.appendChild(el('p', 'hint', 'Yalnız başlangıç gezegeninizdeki toplam çıkarılabilir rezervi değiştirir: yatakların boyu ve biraz da sayısı. Yüzeyin maden kaplı oranı, üretim hızı veya tükenme hızı değildir. En düşük ayarda da ilk üretim zinciri vardır.'));
+    row.parentElement!.appendChild(el('p', 'hint', 'Yalnız başlangıç gezegeninizdeki toplam çıkarılabilir rezervi değiştirir: yatakların boyu ve biraz da sayısı. Yüzeyin maden kaplı oranı, üretim hızı veya tükenme hızı değildir. Yalnız ◆ sonlu yatakları etkiler; ∞ çevresel ve ↻ yenilenebilir kaynaklar gezegenin kendisinden gelir ve değişmez. En düşük ayarda da ilk üretim zinciri vardır.'));
   }
 
   private tplName: string | null = null;
