@@ -472,6 +472,14 @@ export interface Colony {
   quality?: Partial<Record<Product, [number, number, number, number]>>;
   /** ENDÜSTRİ-2: how a class is made: 'cheap' | 'light' | 'strong', or the id of one process. Absent: automatic. */
   prefer?: Partial<Record<Material, string>>;
+  /** ENDÜSTRİ-2.1: who decides how things are made (absent: automatic), and the wish for the whole colony in semi-automatic mode. */
+  mode?: 'semi' | 'manual';
+  wish?: string;
+  /** ENDÜSTRİ-2.1: final orders of the player, and the tonnes per class they ask the stock to reach (sim/finals). Absent: none. */
+  finals?: FinalOrder[];
+  need?: MaterialMap;
+  /** ENDÜSTRİ-2.1: the process that ran last per class with a choice, and since when (steadies the automatic choice). */
+  ways?: Partial<Record<Material, [string, number]>>;
   /** ENDÜSTRİ-2: advantage of the material kits supplied today (permille, sim/kits). */
   kits?: Partial<Record<Product, number>>;
   /** F4.0-05: power priority of the industrial consumers (served in this order when short). */
@@ -697,6 +705,23 @@ export interface VehicleData {
   /** F6.3-02: rescue crew from a depot on its way with reserved fuel (arrives at tick `at`). */
   rescue?: { at: number; fuel: number };
 }
+/**
+ * ENDÜSTRİ-2.1: one end product the player wants: vehicles of a design (`bp`) or of the ready template of a class and
+ * role, or tonnes of a processed class. `made`: units paid into production, tonnes made since. Holds no materials itself.
+ */
+export interface FinalOrder {
+  id: Id;
+  kind: 'vehicle' | 'stock';
+  bp?: Id;
+  cls?: VehicleClass;
+  role?: VehicleRole;
+  material?: Material;
+  count: number;
+  made: number;
+  /** 0 low (only from what is not short), 1 normal, 2 high. */
+  prio: 0 | 1 | 2;
+  tick: number;
+}
 export interface VehicleOrder {
   id: Id;
   kind: 'build' | 'retrofit';
@@ -710,6 +735,9 @@ export interface VehicleOrder {
   cost: MaterialMap;
   unitId?: Id;
   wait?: string;
+  /** ENDÜSTRİ-2.1: the final order it belongs to, and the tick its materials reach a plant that is not at a depot. */
+  final?: Id;
+  arrive?: number;
 }
 
 export interface Unit {
@@ -845,7 +873,7 @@ export type Depletion = 'finite' | 'long' | 'infinite';
 
 export interface GameState {
   /** 2 since F1.0 (underground slots), 6 since F3.0 (colonies, fauna, soil), 7 since F4.0 (local economy); older saves are migrated. */
-  schema: 18;
+  schema: 19;
   config: WorldConfig;
   tick: number;
   /**

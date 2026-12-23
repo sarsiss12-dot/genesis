@@ -47,11 +47,12 @@ import { nextFloat } from './rng';
 import { maxUndergroundSlots, UNDERGROUND_BUILDINGS } from './constants';
 import type { TickEvent } from './events';
 import { observationMilli, observeHour } from './sky';
-import { dockDemand, DOCK_CHARGE_KW, vehicleHour, vehicleProductionHour, vehicleStats } from './vehicles';
+import { dockDemand, DOCK_CHARGE_KW, spawnSector, vehicleHour, vehicleProductionHour, vehicleStats } from './vehicles';
 import { hasTech } from './researchState';
 import { collectNeed, planCollect, type CollectPlan } from './collect';
 import { BRINE, brineDay, brineDraw, COLLECT_PER_TILE, COLLECT_T, ENV, envGrade, envOffers } from './environs';
-import { chooseWay, FACILITY_RATE, giveBack, LINES, mixQuality, PROCESS, processLock, tidyQuality, waysOf, type Line, type Process } from './processes';
+import { chooseWay, FACILITY_RATE, giveBack, LINES, mixQuality, modeOf, PROCESS, processLock, tidyQuality, WAY_HOLD_H, waysOf, wishOf, type Line, type Process } from './processes';
+import { finalsHour, plantWanted, RECOVERY } from './finals';
 import { kitDay, kitRate } from './kits';
 import { applyRework, FILL_T, filling, heapAdd, heapFill, heapMine, planRework, REWORK, type Rework } from './tailings';
 import { LAB_ORDER, buildingLock, canCrossBuild, canExcavate, canMineRare, canSeparate, claimSite, labOutput, LAB_TYPES, LAB_RATE, researchHour, techRate, type LabInput } from './research';
@@ -142,8 +143,11 @@ export const DEFAULT_TARGETS: Readonly<MaterialMap> = { silicate: 3000, iron: 15
 export const SIDE_RAW: ReadonlySet<Material> = new Set<Material>(['silicon', 'magnesium', 'boron', 'phosphate']);
 const BASIC_RAW = ['silicate', 'iron', 'carbon', 'copper'] as const;
 export const basicShort = (col: Colony, stock: Record<string, number>): boolean => BASIC_RAW.some((m) => (stock[m] ?? 0) < lowMark(col, m));
-export function targetOf(col: Colony, m: Material): number {
-  return col.targets[m] ?? Math.floor(((DEFAULT_TARGETS[m] ?? 0) * (col.scale ?? 1000)) / 1000);
+/** The stock a colony works toward: the player's own target or the default, raised by what final orders ask for (`own`: without them). */
+export function targetOf(col: Colony, m: Material, own = false): number {
+  const base = col.targets[m] ?? Math.floor(((DEFAULT_TARGETS[m] ?? 0) * (col.scale ?? 1000)) / 1000);
+  // ENDÜSTRİ-2.1: a target of 0 the player set is a lock no order opens.
+  return own || !col.need || col.targets[m] === 0 ? base : Math.max(base, col.need[m] ?? 0);
 }
 /** ENDÜSTRİ-2: silicon is looked for once a colony can use it: for chips, or in place of the carbon it lacks. No target of its own before. */
 export function wantOf(st: Pick<PoliticalState, 'research'>, col: Colony, m: Material): number {
@@ -153,7 +157,7 @@ export function wantOf(st: Pick<PoliticalState, 'research'>, col: Colony, m: Mat
 /** Raw inputs are never refined below this (critical construction material stays available). */
 export const INPUT_FLOOR = 150;
 /** F6.3-CLOSE-03: the stock under which mining automation sees a shortage: a third of the target, or the reserve. */
-export const lowMark = (col: Colony, m: Material): number => Math.max(Math.floor(targetOf(col, m) / 3), col.reserves?.[m] ?? 0);
+export const lowMark = (col: Colony, m: Material): number => Math.max(Math.floor(targetOf(col, m, true) / 3), col.reserves?.[m] ?? 0, col.need && col.targets[m] !== 0 ? (col.need[m] ?? 0) : 0);
 
 /** ENDÜSTRİ-1: refinery work (thousandths of a batch) per tonne of by-product, and the most it may take of an hour. */
 export const SEPARATE_WORK = 250;
@@ -647,7 +651,7 @@ export const SERVE_REACH = 1;
 
 const NODE_TYPES: readonly BuildingType[] = ['solar', 'geothermal', 'battery', 'pylon', 'reactor'];
 const POWER_USES_L = ['mine', 'refinery', 'workshop', 'launchpad', 'lab'] as const;
-const count = (sec: Sector, b: BuildingType) => (sec.buildings[b] ?? 0) + (sec.undergroundBuildings[b] ?? 0);
+export const count = (sec: Sector, b: BuildingType) => (sec.buildings[b] ?? 0) + (sec.undergroundBuildings[b] ?? 0);
 
 /** Geothermal / hydrothermal potential of a sector, permille (seeded; vents in liquid are richer). */
 export function geoPotential(state: Pick<GameState, 'config'>, body: Body, sec: Sector): number {
@@ -1016,6 +1020,8 @@ export function storageCap(body: Body, owner: Id, st?: Pick<PoliticalState, 'res
 }
 
 const RAW: ReadonlySet<string> = new Set(RESOURCES);
+/** Works a colony lives without for a while (automation puts them behind a final order). */
+const CAN_WAIT: ReadonlySet<BuildingType> = new Set(['admin', 'techlab', 'observatory', 'launchpad', 'reactor']);
 /** The lines of a plant: basic classes, further classes. */
 const TOUCHED: ReadonlyMap<Process, readonly Line[]> = new Map(LINES.flatMap((x) => x.ways).map((p) => [p, LINES.filter((l) => p.list.some(([m]) => m === l.out) || l.out === p.out || l.ways.some((w) => w.list.some(([m]) => m === p.out)))]));
 const LINES_OF = Object.fromEntries((['refinery', 'workshop'] as const).map((f) => [f, [false, true].map((x) => LINES.filter((l) => l.facility === f && l.extra === x))])) as unknown as Record<'refinery' | 'workshop', readonly [readonly Line[], readonly Line[]]>;
@@ -1045,6 +1051,8 @@ export interface FacilityPlan {
   batches: { process: string; n: number }[];
   /** Thousandths of a batch the plant has for this hour, with what it carried over (negative: it still works off a long batch). */
   milli: number;
+  /** Thousandths of a batch it does per hour with these workers, power and technology. */
+  rate: number;
   reason: string | null;
 }
 export interface EconomyPlan {
@@ -1104,7 +1112,8 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
   const known = new Map<Line, Process[]>();
   const openOf = (line: Line): Process[] => {
     let l = known.get(line);
-    if (!l) known.set(line, (l = line.ways.filter((p) => !p.tech || hasTech(st, p.tech))));
+    // Manual mode: the process the player locked, else the base one; nothing is chosen for them.
+    if (!l) known.set(line, (l = line.ways.filter((p, k) => (!p.tech || hasTech(st, p.tech)) && (modeOf(col) !== 'manual' || !k || col.prefer?.[line.out] !== undefined))));
     return l;
   };
   // F6.1-03 (KI-0046): while the colony has no refinery its steel and wire cannot be replaced: the
@@ -1119,6 +1128,10 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
   const carbonLife = body.climate?.life === 'carbon' || body.climate?.life === 'carbonSilicon';
   let fluid = col.liquid - (col.fuelReserve ?? 0);
   const reactors = body.sectors.reduce((a, x) => a + (x.owner === st.id ? count(x, 'reactor') : 0), 0);
+  // ENDÜSTRİ-2.1: classes final orders wait for come before the filling of the store, ahead of everything for an urgent one.
+  const lift = col.need ? 500 * (1 + Math.max(0, ...(col.finals ?? []).map((o) => o.prio))) : 0;
+  const wanted = (m: Material) => lift > 0 && (stock[m] ?? 0) < (col.need![m] ?? 0) && col.targets[m] !== 0;
+  const manual = modeOf(col) === 'manual';
   for (const fac of ['refinery', 'workshop'] as const) {
     let k = 0;
     let powerSum = 0;
@@ -1130,12 +1143,13 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
       powerSum += layerPower(grid, sec, fac);
     }
     if (!k) continue;
-    const plan: FacilityPlan = { facility: fac, count: k, batches: [], milli: 0, reason: null };
+    const plan: FacilityPlan = { facility: fac, count: k, batches: [], milli: 0, rate: 0, reason: null };
     facilities.push(plan);
     const power = Math.floor(powerSum / k);
     // Fractional batches carry over (thousandths).
     const carry = col.craft[fac] ?? 0;
-    const milli = carry + Math.floor((Math.floor((k * FACILITY_RATE[fac] * staff * power * eff) / 1_000_000) * refineRate) / 1000);
+    plan.rate = Math.floor((Math.floor((k * FACILITY_RATE[fac] * staff * power * eff) / 1_000_000) * refineRate) / 1000);
+    const milli = carry + plan.rate;
     let left = milli - (fac === 'refinery' ? sep * SEPARATE_WORK : 0);
     plan.milli = left;
     const hurry = power < 700 || staff < 600;
@@ -1148,20 +1162,29 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
       const { out } = line;
       const have = stock[out] ?? 0;
       const open = openOf(line);
+      const wish = wishOf(col, out);
       // The reasons are read only when the plant makes nothing at all.
       if (!open.length) return made ? null : `${MATERIAL_LABEL[out]}: ${processLock(st, line.ways[0]!)}`;
-      const fits = (p: Process) => (!p.stopgap || have < Math.floor(t / 3) || col.prefer?.[out] === p.id) && (!p.carbonLife || carbonLife) && (!p.fluid || (p.fluid.kind === solvent && fluid - p.fluid.t >= f.liquidUse * 72));
-      const from = (floor: number) => (p: Process) => fits(p) && p.list.every(([m, v]) => spare(m, v, RAW.has(m) ? floor : keep(fac, m)));
+      const fits = (p: Process) => (!p.stopgap || have < Math.floor(t / 3) || wish === p.id) && (!p.carbonLife || carbonLife) && (!p.fluid || (p.fluid.kind === solvent && fluid - p.fluid.t >= f.liquidUse * 72));
+      // ENDÜSTRİ-2.1: what the orders wait for is not used up for the store; for a class they wait for, its inputs are there
+      // down to what the orders take of the input itself (and the pylon's worth a colony starts again with).
+      const runs = wanted(out) ? (p: Process) => Math.ceil(((col.need![out] ?? 0) - have) / p.amount) : null;
+      const from = (floor: number) => (p: Process) => fits(p) && p.list.every(([m, v]) => spare(m, v, RAW.has(m) ? floor : !lift ? keep(fac, m) : runs ? Math.max(Math.min(keep(fac, m), RECOVERY[m] ?? 0), (col.need![m] ?? 0) - v * runs(p)) : Math.max(keep(fac, m), col.need![m] ?? 0)));
       // Nothing it takes is short afterwards: what building, basic classes and vehicles count on stays.
       const easy = (p: Process) => p.list.every(([m, v]) => spare(m, v, Math.max(lowMark(col, m), WORKSHOP_KEEP[m] ?? 0)));
       const can = from(INPUT_FLOOR);
-      if (line.extra) return chooseWay({ ways: open }, col.prefer?.[out], (p) => can(p) && easy(p), easy, hurry) ?? null;
-      let way = chooseWay({ ways: open }, col.prefer?.[out], can, easy, hurry);
+      const inStock = (m: Material) => stock[m] ?? 0;
+      // ENDÜSTRİ-2.1: the last choice stays for a day while it hurts nobody; before, two inputs near their marks could swap the process every hour.
+      const ran = !manual && (wish === undefined || wish === 'local') ? col.ways?.[out] : undefined;
+      const same = ran && hour - ran[1] < WAY_HOLD_H * 60 ? open.find((p) => p.id === ran[0]) : undefined;
+      if (same && can(same) && easy(same)) return same;
+      if (line.extra && !wanted(out)) return chooseWay({ ways: open }, wish, (p) => can(p) && easy(p), easy, hurry, inStock) ?? null;
+      let way = chooseWay({ ways: open }, wish, can, easy, hurry, inStock);
       // Below that building reserve, with no other way, the refinery uses up the raw floor too: 150 t of carbon help nobody without steel.
-      if (!way && have < (WORKSHOP_KEEP[out] ?? 0)) way = chooseWay({ ways: open }, col.prefer?.[out], from(0), easy, hurry);
+      if (!way && (have < (WORKSHOP_KEEP[out] ?? 0) || runs)) way = chooseWay({ ways: open }, wish, from(0), easy, hurry, inStock);
       if (way || made) return way ?? null;
       const seen = open.filter((p) => !p.stopgap && (!p.fluid || p.fluid.kind === solvent));
-      return `${MATERIAL_LABEL[out]}: girdi yok (${(col.prefer?.[out] && PROCESS.get(col.prefer[out]!) ? [PROCESS.get(col.prefer[out]!)!] : seen).map((p) => p.list.map(([m]) => MATERIAL_LABEL[m]).join('+')).join(' veya ')})`;
+      return `${MATERIAL_LABEL[out]}: girdi yok (${(wish && PROCESS.get(wish) ? [PROCESS.get(wish)!] : seen).map((p) => p.list.map(([m]) => MATERIAL_LABEL[m]).join('+')).join(' veya ')})`;
     };
     /** Classes that cannot be made now; a batch opens only those whose inputs or product it moved again. */
     const shut = new Set<Line>();
@@ -1171,11 +1194,12 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
       let gap = 0;
       for (const extra of [false, true]) {
         if (pick) break;
-        for (const line of LINES_OF[fac][extra ? 1 : 0]) {
+        for (const line of extra || !lift ? LINES_OF[fac][extra ? 1 : 0] : [...LINES_OF[fac][0], ...LINES_OF[fac][1].filter((l) => wanted(l.out))]) {
           const { out } = line;
           // Raw matter made in a plant (charcoal) only fills a real gap.
           const t = out === 'nuclearFuel' && reactors && col.targets[out] === undefined ? 10 : targetOf(col, out);
-          const g = t > 0 ? Math.floor(((t - (stock[out] ?? 0)) * 1000) / t) : 0;
+          const base = t > 0 ? Math.floor(((t - (stock[out] ?? 0)) * 1000) / t) : 0;
+          const g = base > 0 && wanted(out) ? base + lift : base;
           if (g <= 0 || g <= gap || shut.has(line) || (RAW.has(out) && (stock[out] ?? 0) >= lowMark(col, out))) continue;
           const way = wayFor(line, t);
           if (typeof way === 'string') why.push(way);
@@ -1221,7 +1245,7 @@ function grossAdd(col: Colony, k: 'mined' | 'made', amount: number, tick: number
   if (k === 'made' && g.firstMade < 0) g.firstMade = tick;
 }
 /** Apply the hour's plan: extraction from deposits (with depletion), recipes, carries, overflow. */
-function applyPlan(state: GameState, st: PoliticalState, col: Colony, f: ColonyFlows, plan: EconomyPlan): void {
+function applyPlan(state: GameState, st: PoliticalState, col: Colony, f: ColonyFlows, plan: EconomyPlan, hour: number): void {
   const body = findBody(state, col.bodyId)!;
   const depletion = state.config.depletion ?? 'finite';
   for (const m of plan.mines) {
@@ -1279,6 +1303,8 @@ function applyPlan(state: GameState, st: PoliticalState, col: Colony, f: ColonyF
       if (r.fluid) col.liquid = Math.max(0, col.liquid - r.fluid.t * b.n);
       // The slag lies where the plant stands (the first tile that has one); what a fluid leaves is gas.
       else if (r.waste) heapAdd(body.sectors.find((x) => x.owner === st.id && count(x, fp.facility) > 0)!, r.waste * b.n);
+      if (waysOf(r.out).length > 1 && col.ways?.[r.out]?.[0] !== r.id) (col.ways ??= {})[r.out] = [r.id, hour];
+      else if (col.ways?.[r.out] && hour - col.ways[r.out]![1] >= WAY_HOLD_H * 60) col.ways[r.out] = [r.id, hour];
       mixQuality(col, r.out, r.amount * b.n, r.quality);
       addMat(col.stock, r.out, r.amount * b.n);
       grossAdd(col, 'made', r.amount * b.n, state.tick);
@@ -2061,6 +2087,9 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
     if (id) add('collector', `${MATERIAL_LABEL[ENV[id].res]} için bilinen yatak yok: ${ENV[id].name.toLocaleLowerCase('tr')} toplanacak`, (s) => ((s.buildings.collector ?? 0) < COLLECT_PER_TILE ? envGrade(body, s, id) * served(s) : 0));
   }
   if (!hungry && staffable && allow('industry') && built('refinery') > 0 && built('workshop') === 0 && !queued('workshop')) add('workshop', 'bileşen üretimi için atölye yok', (s) => served(s) * ((s.buildings.storage ?? 0) > 0 ? 2 : 1));
+  // ENDÜSTRİ-2.1: the plant a final order waits for, inside the zones and the budget the player gave.
+  const wantPlant = !hungry && allow('industry') && col.finals ? plantWanted(state, st, col) : null;
+  if (wantPlant && !queued(wantPlant.building)) add(wantPlant.building, `üretim emri bekliyor: ${wantPlant.name}`, (s) => (spawnSector(body, wantPlant.cls, s.index) === null ? 0 : served(s) * ((s.buildings.storage ?? 0) > 0 ? 2 : 1)));
   // F5.0-01 (KI-0039): a large colony sizes refining to its free workforce (one refinery per ~100k
   // people) when refined stock is short; real orders, real inputs, no bonus.
   const refinedShort = !hungry && allow('industry') && built('refinery') > 0 && built('refinery') < 1 + Math.floor(f.population / 100_000) ? (['steel', 'wire'] as const).find((r) => (col.stock[r] ?? 0) < lowMark(col, r) && gate('refinery', r)) : undefined;
@@ -2177,6 +2206,8 @@ function zoneAutomation(state: GameState, st: PoliticalState, col: Colony, f: Co
     const price = total(p.cost) + total(p.gridPlan?.cost ?? {});
     const z = payers.find((q) => open(q) && tilesOf(q).includes(s.sector) && q.spent + price <= q.budget);
     if (!p.ok || !z) return false;
+    // ENDÜSTRİ-2.1: what can wait does not take the materials a final order is saving for.
+    if (col.need && CAN_WAIT.has(s.building) && (Object.entries(p.cost) as [Material, number][]).some(([m, v]) => !RAW.has(m) && (col.stock[m] ?? 0) - v < Math.min(col.need![m] ?? 0, col.stock[m] ?? 0))) return false;
     if (p.plan) applyComplexPlan(state, st, col, p.plan, z.id);
     else placeOrder(state, col, { kind: 'build', sector: s.sector, layer: s.layer, building: s.building, work: p.work, cost: p.cost, zone: z.id });
     z.spent += price;
@@ -2450,7 +2481,9 @@ export function updateEconomy(state: GameState, hour: number, events: TickEvent[
       progressOrders(state, st, col, f, events);
       trainingHour(state, st, col, events);
       const plan = planHour(state, st, col, f, hour, true, ledger);
-      applyPlan(state, st, col, f, plan);
+      applyPlan(state, st, col, f, plan, hour);
+      // ENDÜSTRİ-2.1: final orders: pay what can be paid, state what is still wanted.
+      if (col.finals || col.need) finalsHour(state, st, col, plan, events);
       lastSteps.set(col, { tick: state.tick, plan, powerStaff: f.powerStaff });
       // F6.0: vehicle production (biomass, assembly/growth) with this hour's grid and staffing.
       vehicleProductionHour(state, st, col, f, plan.grid, events);

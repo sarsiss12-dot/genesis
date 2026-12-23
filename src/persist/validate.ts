@@ -8,7 +8,8 @@ import { PART } from '../sim/vehicles';
 import { BRINE, ENV_IDS, type EnvId } from '../sim/environs';
 import { TAILINGS } from '../sim/tailings';
 import { KITS } from '../sim/kits';
-import { preferOk } from '../sim/processes';
+import { PREFER, preferOk, PROCESS } from '../sim/processes';
+import { FINALS_MAX, finalShape, prioOk } from '../sim/finals';
 import { REACTOR_HOURS_PER_T } from '../sim/economy';
 import { MAX_UNDERGROUND_SLOTS, UNDERGROUND_BUILDINGS } from '../sim/constants';
 import { BIOCHEMS, SOLVENTS, validateSpecies } from '../sim/species';
@@ -82,7 +83,7 @@ export function validateState(s: unknown): string[] {
   const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   if (!isObj(s)) return ['state is not an object'];
   const st = s as unknown as GameState;
-  if (st.schema !== 18) e.push(`unsupported state schema ${String(st.schema)}`);
+  if (st.schema !== 19) e.push(`unsupported state schema ${String(st.schema)}`);
   if (!isObj(st.config)) e.push('config missing');
   else e.push(...validateConfig(st.config).map((x) => `config: ${x}`));
   if (!isInt(st.tick)) e.push('tick must be a non-negative integer');
@@ -379,6 +380,18 @@ function validateEconomy(c: Record<string, unknown>, w: string, b: { sectors: un
   if (!isObjV(c.charge) || Object.entries(c.charge).some(([k, v]) => !/^u?\d+$/.test(k) || Number(k.replace('u', '')) >= n || !isIntV(v))) e.push(`${w}: bad battery charge`);
   if (!isObjV(c.craft) || Object.entries(c.craft).some(([k, v]) => !craftOk(k, v))) e.push(`${w}: bad production carry`);
   if (c.quality !== undefined && (!isObjV(c.quality) || !Object.keys(c.quality).length || Object.entries(c.quality).some(([k, q]) => !PRODUCTS.includes(k as never) || !Array.isArray(q) || q.length !== 4 || !q.every((v) => isIntV(v, 1) && (v as number) <= 5000)))) e.push(`${w}: bad material quality`);
+  if (c.mode !== undefined && c.mode !== 'semi' && c.mode !== 'manual') e.push(`${w}: bad mode`);
+  if (c.wish !== undefined && !(PREFER as readonly unknown[]).includes(c.wish)) e.push(`${w}: bad wish`);
+  if (c.need !== undefined) matOk(c.need, `${w} need`, e);
+  if (c.ways !== undefined && (!isObjV(c.ways) || !Object.keys(c.ways).length || Object.entries(c.ways).some(([k, v]) => !Array.isArray(v) || v.length !== 2 || PROCESS.get(v[0] as string)?.out !== k || !isIntV(v[1])))) e.push(`${w}: bad process memory`);
+  if (c.finals !== undefined) {
+    const fs = c.finals as Record<string, unknown>[];
+    if (!Array.isArray(fs) || !fs.length || fs.length > FINALS_MAX) e.push(`${w}: bad final orders`);
+    else for (const o of fs) {
+      const add = isObjV(o) && { op: 'add', bodyId: 1, count: o.count, prio: o.prio, ...(o.bp !== undefined ? { bp: o.bp } : {}), ...(o.cls !== undefined ? { cls: o.cls } : {}), ...(o.role !== undefined ? { role: o.role } : {}), ...(o.material !== undefined ? { material: o.material } : {}) };
+      if (!add || !isIntV(o.id, 1) || (o.id as number) >= nextId || !prioOk(o.prio) || finalShape(add) || o.kind !== (o.material !== undefined ? 'stock' : 'vehicle') || !isIntV(o.made) || (o.made as number) > (o.count as number) || !isIntV(o.tick)) e.push(`${w}: bad final order ${String(o?.id)}`);
+    }
+  }
   if (c.prefer !== undefined && (!isObjV(c.prefer) || !Object.keys(c.prefer).length || Object.entries(c.prefer).some(([k, v]) => !preferOk(k as never, v)))) e.push(`${w}: bad recipe preference`);
   if (c.kits !== undefined && (!isObjV(c.kits) || Object.entries(c.kits).some(([k, v]) => !KITS.some((x) => x.m === k) || !isIntV(v) || (v as number) > 1000))) e.push(`${w}: bad material kits`);
   const po = c.powerOrder;
@@ -577,6 +590,7 @@ function validateVehicleOrders(list: unknown, w: string, n: number, e: string[])
     }
     matOk(o.cost, `${w} vehicle order ${String(o.id)} cost`, e);
     if ((o.kind === 'retrofit') !== isIntV(o.unitId, 1)) e.push(`${w}: vehicle order ${String(o.id)}: unitId exactly for retrofits`);
+    if ((o.final !== undefined && !isIntV(o.final, 1)) || (o.arrive !== undefined && !isIntV(o.arrive))) e.push(`${w}: vehicle order ${String(o.id)}: bad final order or arrival`);
     if (o.wait !== undefined && (typeof o.wait !== 'string' || o.wait.length > 120)) e.push(`${w}: vehicle order ${String(o.id)}: bad wait`);
   }
 }

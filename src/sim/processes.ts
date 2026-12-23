@@ -145,23 +145,34 @@ const VALUE: Record<Material, number> = { water: 1, silicate: 1, iron: 2, carbon
 /** Points per tonne made: inputs, and two for a standard batch of plant, crew and power. */
 export const costOf = (p: Pick<Process, 'list' | 'time' | 'amount'>): number => Math.round((p.list.reduce((a, [m, v]) => a + VALUE[m] * v, 0) * 10 + (p.time * 20) / 1000) / p.amount) / 10;
 
-export const PREFER = ['cheap', 'light', 'strong'] as const;
-export const PREFER_LABEL: Record<(typeof PREFER)[number], string> = { cheap: 'Ucuz', light: 'Hafif', strong: 'Dayanıklı' };
+export const PREFER = ['cheap', 'light', 'strong', 'saving', 'local'] as const;
+export const PREFER_LABEL: Record<(typeof PREFER)[number], string> = { cheap: 'Ucuz', light: 'Hafif', strong: 'Dayanıklı', saving: 'Enerji tasarruflu', local: 'Yerel kaynak' };
+/** ENDÜSTRİ-2.1: full: everything follows from the orders; semi: by the colony's wish; manual: only what the player set. */
+export const MODES = ['full', 'semi', 'manual'] as const;
+export type Mode = (typeof MODES)[number];
+export const MODE_LABEL: Record<Mode, string> = { full: 'Tam otomatik', semi: 'Yarı otomatik', manual: 'Elle' };
+export const modeOf = (col: Pick<Colony, 'mode'>): Mode => col.mode ?? 'full';
+/** The wish or locked process of a class: the player's own for the class first, then the colony's (semi-automatic mode). */
+export const wishOf = (col: Pick<Colony, 'mode' | 'wish' | 'prefer'>, m: Material): string | undefined => col.prefer?.[m] ?? (col.mode === 'semi' ? col.wish : undefined);
+/** Hours an automatic choice of process stays while it still runs without hurting anybody. */
+export const WAY_HOLD_H = 24;
 /** Whether a stored preference fits a class (a process of that class or a general wish). */
 export const preferOk = (m: Material, v: unknown): boolean => typeof v === 'string' && waysOf(m).length > 0 && ((PREFER as readonly string[]).includes(v) || PROCESS.get(v)?.out === m);
 
 /**
  * The process a class is made by now. `can`: inputs are there; `easy`: and none of them is short. By itself the plant
  * takes the first in catalogue order that hurts nobody, and the quickest one while workers or power are short.
+ * Energy and labour follow from the time of the plant, so 'saving' is the quickest per tonne; 'local' is the process whose
+ * scarcest input lies there most plentifully (`have`: tonnes in stock).
  */
-export function chooseWay(line: Pick<Line, 'ways'>, prefer: string | undefined, can: (p: Process) => boolean, easy: (p: Process) => boolean, hurry: boolean): Process | undefined {
+export function chooseWay(line: Pick<Line, 'ways'>, prefer: string | undefined, can: (p: Process) => boolean, easy: (p: Process) => boolean, hurry: boolean, have: (m: Material) => number = () => 0): Process | undefined {
   const picked = prefer !== undefined ? PROCESS.get(prefer) : undefined;
   if (picked) return can(picked) ? picked : undefined;
   let best: Process | undefined;
   let score = Infinity;
   for (const p of line.ways) {
     if (!can(p)) continue;
-    const v = prefer === 'light' ? p.quality.mass : prefer === 'strong' ? -p.quality.strength : prefer === 'cheap' ? costOf(p) : (easy(p) ? 0 : 1_000_000) + (hurry ? p.time / p.amount : 0);
+    const v = prefer === 'light' ? p.quality.mass : prefer === 'strong' ? -p.quality.strength : prefer === 'cheap' ? costOf(p) : prefer === 'saving' ? p.time / p.amount : prefer === 'local' ? -Math.min(1000, ...p.list.map(([m, q]) => have(m) / q)) : (easy(p) ? 0 : 1_000_000) + (hurry ? p.time / p.amount : 0);
     if (v < score) {
       score = v;
       best = p;

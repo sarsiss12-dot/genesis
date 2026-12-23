@@ -25,8 +25,9 @@ import type { Body, GameState, Id, PoliticalState, Sector, SpeciesRecord, Unit, 
  * 14 since ENDÜSTRİ-1: five more resource ids; veins carry their ore as finely as the viewer has read it.
  * 15 since ENDÜSTRİ-2: new building and material ids, recipe and collector commands; geological traits of a body only for
  * viewers who live on it; what a foreign collector works on stays hidden.
+ * 16 since ENDÜSTRİ-2.1: final orders and automation modes (part of the colony, so only its owner sees them).
  */
-export const PROTOCOL_VERSION = 15;
+export const PROTOCOL_VERSION = 16;
 
 export type Role = 'admin' | 'player';
 

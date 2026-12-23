@@ -409,6 +409,8 @@ export function habitabilityOf(d: SpeciesDesign, body: Body): number {
  * player's order (food = both tiers), core food still first when critical.
  * Manual: the player's shares, clamped to each job's need (excess stays free).
  */
+/** Workers of one biolab. */
+const LAB_CREW = 100;
 export interface JobOptions {
   /** Farm/pump workers at full staffing (the rest of the food demand is wild harvest). */
   coreFood?: number;
@@ -420,6 +422,8 @@ export interface JobOptions {
   boost?: Job | null;
   /** F6.1-02: power-plant workers inside the service demand (life-safety minimum: safe energy). */
   energy?: number;
+  /** ENDÜSTRİ-2.1: automatic allocation: science workers a waiting final order needs in the biolab, ahead of the store's industry. */
+  lab?: number;
 }
 export function targetJobs(policy: LaborPolicy, workforce: number, demand: JobMap, critical: boolean, opts: JobOptions | number = {}): { jobs: JobMap; notes: string[] } {
   const o: JobOptions = typeof opts === 'number' ? { coreFood: opts } : opts;
@@ -440,7 +444,7 @@ export function targetJobs(policy: LaborPolicy, workforce: number, demand: JobMa
     if ((o.energy ?? 0) > jobs.service) notes.push(`enerji santralleri: ${(o.energy ?? 0) - jobs.service} işçi eksik, üretim düşer (elle dağılım)`);
     return { jobs, notes };
   }
-  type Tier = Job | 'wild' | 'upkeep' | 'serviceMin' | 'crew1';
+  type Tier = Job | 'wild' | 'upkeep' | 'serviceMin' | 'crew1' | 'lab1';
   let order: Tier[];
   if (policy.mode === 'priority') {
     order = policy.priority.flatMap((j): Tier[] => (j === 'food' ? ['food', 'wild'] : [j]));
@@ -454,12 +458,12 @@ export function targetJobs(policy: LaborPolicy, workforce: number, demand: JobMa
     // takes, upkeep, half the services) first, then a temporary player priority, one
     // construction crew, industry, the other crews, the rest of the services, wild harvest.
     const safety: Tier[] = critical ? ['food', 'wild', 'upkeep', 'serviceMin'] : ['food', 'upkeep', 'serviceMin'];
-    const rest: Tier[] = ['crew1', 'mining', 'industry', 'science', 'build', 'service', 'food', 'wild'];
+    const rest: Tier[] = ['crew1', ...(o.lab ? (['lab1'] as const) : []), 'mining', 'industry', 'science', 'build', 'service', 'food', 'wild'];
     // F6.1-02: the player's high/normal/low levels reorder the categories after the safety
     // minimum (stable inside each level); a temporary boost still comes first.
     const lv = policy.levels ?? {};
     const levelOf = (t: Tier): number => {
-      const j = t === 'wild' ? 'food' : t === 'crew1' ? 'build' : (t as Job);
+      const j = t === 'wild' ? 'food' : t === 'crew1' ? 'build' : t === 'lab1' ? 'science' : (t as Job);
       return lv[j] === 'high' ? 0 : lv[j] === 'low' ? 2 : 1;
     };
     const ranked = rest.filter((t) => t !== boost).map((t, i) => ({ t, i, l: levelOf(t) })).sort((a, b) => a.l - b.l || a.i - b.i).map((x) => x.t);
@@ -474,9 +478,10 @@ export function targetJobs(policy: LaborPolicy, workforce: number, demand: JobMa
     // F6.1-02: the safety minimum keeps every power-plant position staffed plus half of the other services.
     serviceMin: Math.min(demand.service, (o.energy ?? 0) + Math.ceil((demand.service - (o.energy ?? 0)) / 2)),
     crew1: Math.min(ORDER_CREW, demand.build - upkeep),
+    lab1: Math.min(o.lab ?? 0, demand.science),
   };
   let left = workforce;
-  const jobOf = (t: Tier): Job => (t === 'wild' ? 'food' : t === 'upkeep' || t === 'crew1' ? 'build' : t === 'serviceMin' ? 'service' : t);
+  const jobOf = (t: Tier): Job => (t === 'wild' ? 'food' : t === 'upkeep' || t === 'crew1' ? 'build' : t === 'serviceMin' ? 'service' : t === 'lab1' ? 'science' : t);
   let foodSeen = false;
   for (const t of order) {
     const j = jobOf(t);
@@ -741,7 +746,7 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   const share = (use: number, full: number, stock: number) => (use === 0 ? 0 : stock < use * 48 || full === 0 ? 1000 : Math.min(1000, Math.ceil((use * 1100) / full)));
   const coreCap = Math.ceil((coreFood * Math.max(share(foodUse, foodFull, col.food), share(liquidUse, liquidFull, col.liquid))) / 1000);
   const boost = col.labor.boost && col.labor.boost.until > tick ? col.labor.boost.job : null;
-  const t = targetJobs(col.labor, workforce, demand, critical, { coreFood, coreCap, upkeep, boost, energy });
+  const t = targetJobs(col.labor, workforce, demand, critical, { coreFood, coreCap, upkeep, boost, energy, lab: LAB_CREW * Number(st.vehicles?.style === 'biological' && col.mode !== 'manual' && !!col.finals?.some((o) => o.kind === 'vehicle')) });
   return {
     bodyId: col.bodyId,
     sectors: owned.length,

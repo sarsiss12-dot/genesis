@@ -377,6 +377,20 @@ function take(col: Colony, cost: MaterialMap): void {
 function refund(col: Colony, cost: MaterialMap, permille: number): void {
   giveBack(col, cost, permille);
 }
+/**
+ * One vehicle into the queue of the least loaded suitable plant (ties: lower sector); its materials leave the stock in one
+ * step. ENDÜSTRİ-2.1: a plant away from the depots waits until they have come from the nearest one (the crews' way and pace).
+ */
+export function placeVehicle(state: GameState, st: PoliticalState, col: Colony, body: Body, bp: Blueprint, final?: Id): void {
+  const s = vehicleStats(bp.parts);
+  const queue = (col.vehicleOrders ??= []);
+  const load = (i: number) => queue.filter((o) => o.sector === i).length;
+  const fac = facilities(body, st.id, bp.style, bp.cls);
+  const sector = fac.reduce((b, i) => (load(i) < load(b) ? i : b), fac[0]!);
+  const far = depotOptions(body, st.id, sector, crewPass(state, st.id, body))[0]?.travelTicks ?? 0;
+  take(col, s.cost);
+  queue.push({ id: st.vehicles!.nextId++, kind: 'build', bp: bp.id, rev: bp.rev, sector, work: s.work, done: 0, cost: { ...s.cost }, ...(final !== undefined ? { final } : {}), ...(far > 0 ? { arrive: state.tick + far } : {}) });
+}
 /** Material and work of a retrofit: parts that change are bought new; half their work. */
 export function retrofitCost(from: VehicleParts, to: VehicleParts): { cost: MaterialMap; work: number } {
   const cost: MaterialMap = {};
@@ -406,7 +420,7 @@ export function vehicleProductionHour(state: GameState, st: PoliticalState, col:
   if (style === 'biological' && hasTech(st, 'A_BIOMASS')) {
     let labs = 0;
     for (const sec of body.sectors) if (sec.owner === st.id) labs += countB(body, sec.index, 'biolab');
-    const want = 200 - (col.stock.biomass ?? 0);
+    const want = Math.max(200, col.need?.biomass ?? 0) - (col.stock.biomass ?? 0);
     let batches = Math.min(Math.max(0, want), Math.floor((labs * BIOMASS_BATCHES * labStaff) / 1000));
     while (batches > 0 && col.food - GROWTH_FOOD >= f.foodUse * 48 && col.liquid - 1 >= f.liquidUse * 24 && (col.stock.carbon ?? 0) >= 1 && f.foodProd > f.foodUse) {
       col.food -= 2;
@@ -427,6 +441,13 @@ export function vehicleProductionHour(state: GameState, st: PoliticalState, col:
     if (used >= countB(body, o.sector, fac) || body.sectors[o.sector]!.owner !== st.id) {
       o.wait = countB(body, o.sector, fac) ? 'tesis meşgul (sırada)' : 'tesis yok: yeniden kurun veya iptal edin';
       continue;
+    }
+    if (o.arrive !== undefined) {
+      if (state.tick < o.arrive) {
+        o.wait = 'malzeme depodan yolda';
+        continue;
+      }
+      delete o.arrive;
     }
     busy.set(o.sector, used + 1);
     const power = powerAt(grid, o.sector, fac === 'workshop' ? 'workshop' : 'lab');
@@ -1416,16 +1437,7 @@ export function applyVehicle(state: GameState, issuer: Id, cmd: VehicleCommand):
       const col = colonyOf(st, cmd.bodyId)!;
       const body = findBody(state, cmd.bodyId)!;
       const bp = latest(book, cmd.bp)!;
-      const s = vehicleStats(bp.parts);
-      const fac = facilities(body, issuer, bp.style, bp.cls);
-      col.vehicleOrders ??= [];
-      for (let k = 0; k < (cmd.count ?? 1); k++) {
-        // The least loaded suitable facility (ties: lower sector).
-        const load = (i: number) => col.vehicleOrders!.filter((o) => o.sector === i).length;
-        const sector = fac.reduce((b, i) => (load(i) < load(b) ? i : b), fac[0]!);
-        take(col, s.cost);
-        col.vehicleOrders.push({ id: book.nextId++, kind: 'build', bp: bp.id, rev: bp.rev, sector, work: s.work, done: 0, cost: { ...s.cost } });
-      }
+      for (let k = 0; k < (cmd.count ?? 1); k++) placeVehicle(state, st, col, body, bp);
       return;
     }
     case 'cancel': {

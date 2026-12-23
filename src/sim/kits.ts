@@ -47,7 +47,8 @@ export function kitDay(body: Body, owner: Id, col: Colony): void {
   const kits: Partial<Record<Product, number>> = {};
   let used = false;
   for (const k of KITS) {
-    const have = (col.stock[k.m] ?? 0) - (col.reserves?.[k.m] ?? 0);
+    // ENDÜSTRİ-2.1: what a final order waits for is not fitted away.
+    const have = (col.stock[k.m] ?? 0) - Math.max(col.reserves?.[k.m] ?? 0, col.need?.[k.m] ?? 0);
     if (have <= 0) continue;
     const need = kitNeed(body, owner, col, k);
     if (!need || have < need) continue;

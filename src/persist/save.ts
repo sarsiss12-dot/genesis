@@ -27,7 +27,7 @@ import { assignClimates, fittedGreenhouse } from '../sim/worldgen';
 import type { Body, Colony, PoliticalState, ResearchState } from '../sim/types';
 
 export const SAVE_FORMAT = 'genesis-save';
-export const SAVE_VERSION = 18;
+export const SAVE_VERSION = 19;
 
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
@@ -397,6 +397,14 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
     const state = save.state as GameState;
     (state as { schema: number }).schema = 18;
     if (state.states.some((s) => s.life)) layTraits(state);
+    return save;
+  },
+  /**
+   * 18 -> 19 (ENDÜSTRİ-2.1): final orders and automation modes. An older colony has none: it stays automatic, and every
+   * target, reserve, locked process, wish and queued vehicle is exactly where it was.
+   */
+  18: (save) => {
+    (save.state as { schema: number }).schema = 19;
     return save;
   },
 };

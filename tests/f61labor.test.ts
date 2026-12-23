@@ -161,7 +161,7 @@ describe('F6.1-02 save v10 -> v11 (real F6.0 save built at b1b2ba2)', () => {
     const raw = JSON.parse(text) as { state: GameState };
     const a = loadSave(text);
     expect(a.migratedFrom).toBe(10);
-    expect(a.state.schema).toBe(18);
+    expect(a.state.schema).toBe(19);
     expect(a.state.tick).toBe(exp.savedTick);
     for (const [i, x] of raw.state.states.entries()) {
       if (!x.life) continue;

@@ -1,5 +1,5 @@
 /** Transient events emitted by a tick (not part of the hashed state). */
-import type { BuildingType, Id, MaterialMap, OrderKind, Resource, SciencePool } from './types';
+import type { BuildingType, Id, Material, MaterialMap, OrderKind, Resource, SciencePool } from './types';
 
 export type TickEvent =
   | { type: 'commandRejected'; issuer: Id | 'host' | null; commandType: string; reason: string }
@@ -19,6 +19,8 @@ export type TickEvent =
   | { type: 'scoutTeam'; stateId: Id; op: 'train' | 'ready' | 'cancel' | 'disband'; people: number; unitId?: Id }
   /** F6.0: a vehicle left its workshop / growth vat (or a retrofit finished). */
   | { type: 'vehicleBuilt'; stateId: Id; unitId: Id; bp: Id; rev: number; name: string; retrofit: boolean }
+  /** ENDÜSTRİ-2.1: every unit (or tonne) of a final order is done. */
+  | { type: 'finalDone'; stateId: Id; bodyId: Id; orderId: Id; kind: 'vehicle' | 'stock'; count: number; material?: Material }
   /** F6.0: fuel/power/life/route warning of a vehicle (on: raised; off: cleared). */
   | { type: 'vehicleWarning'; stateId: Id; unitId: Id; reason: string; on: boolean }
   /** K2-2: an outpost stands (the tile is owned now), or someone else owns the tile and the order ended. */

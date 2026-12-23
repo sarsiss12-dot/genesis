@@ -6,7 +6,8 @@
 import { applyCollect, collectBlock } from './collect';
 import { ENV_IDS, type EnvId } from './environs';
 import { TAILINGS, type Tailings } from './tailings';
-import { preferOk } from './processes';
+import { MODES, PREFER, preferOk, type Mode } from './processes';
+import { applyFinal, finalCheck, finalShape, type FinalCommand } from './finals';
 import { autoSurveyHere } from './units';
 import { applyAssign, assignCheck, assignShape, type AssignCommand } from './assign';
 import { claimPreview, placeClaim } from './claim';
@@ -79,6 +80,9 @@ export type Command =
   | { type: 'setAutoGrid'; on: boolean }
   /** ENDÜSTRİ-2: how a processed class is made: a general wish, one process, or null (automatic). */
   | { type: 'setRecipe'; bodyId: Id; material: Material; way: string | null }
+  /** ENDÜSTRİ-2.1: who decides how things are made; `wish`: the colony's own in semi-automatic mode (null: none). */
+  | { type: 'setMode'; bodyId: Id; mode: Mode; wish?: string | null }
+  | FinalCommand
   | { type: 'setTailings'; bodyId: Id; mode: Tailings | null }
   /** F4.0-01 (KI-0026): host only. Hands a state to a human client or to the AI. */
   | { type: 'setController'; stateId: Id; controller: Controller }
@@ -277,6 +281,14 @@ export function validateShape(env: unknown): Validation {
       if (c.amount !== null && (!isSafeInt(c.amount) || (c.amount as number) < 0 || (c.amount as number) > 1_000_000)) return fail('setTarget.amount must be 0..1000000 or null');
       if (c.reserve !== undefined && c.reserve !== null && (!isSafeInt(c.reserve) || (c.reserve as number) < 0 || (c.reserve as number) > 1_000_000)) return fail('setTarget.reserve must be 0..1000000 or null');
       return ok;
+    case 'final': {
+      const why = finalShape(c);
+      return why ? fail(why) : ok;
+    }
+    case 'setMode':
+      if (!isSafeInt(c.bodyId)) return fail('setMode.bodyId must be an integer');
+      if (!MODES.includes(c.mode as Mode)) return fail(`setMode.mode must be one of ${MODES.join(', ')}`);
+      return c.wish === undefined || c.wish === null || (PREFER as readonly string[]).includes(c.wish as string) ? ok : fail(`setMode.wish must be null or one of ${PREFER.join(', ')}`);
     case 'setTailings':
       if (!isSafeInt(c.bodyId)) return fail('setTailings.bodyId must be an integer');
       return c.mode === null || TAILINGS.includes(c.mode as Tailings) ? ok : fail(`setTailings.mode must be null or one of ${TAILINGS.join(', ')}`);
@@ -600,6 +612,12 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       const why = researchBlock(state.states.find((s) => s.id === issuer)!, cmd.op, cmd.tech, cmd.focus);
       return why ? fail(why) : ok;
     }
+    case 'final': {
+      if (issuer === 'host') return fail('final must be issued by a state');
+      const why = finalCheck(state, issuer, cmd);
+      return why ? fail(why) : ok;
+    }
+    case 'setMode':
     case 'setTailings':
     case 'setRecipe':
     case 'setTarget':
@@ -848,6 +866,18 @@ export function applyCommand(state: GameState, env: Envelope): void {
       u.explore = false;
       return;
     }
+    case 'final':
+      applyFinal(state, issuer as Id, cmd);
+      return;
+    case 'setMode': {
+      const st = state.states.find((s) => s.id === issuer)!;
+      const col = colonyOf(st, cmd.bodyId)!;
+      if (cmd.mode === 'full') delete col.mode;
+      else col.mode = cmd.mode;
+      if (cmd.wish === null) delete col.wish;
+      else if (cmd.wish !== undefined) col.wish = cmd.wish;
+      return;
+    }
     case 'setTailings': {
       const col = colonyOf(state.states.find((s) => s.id === issuer)!, cmd.bodyId)!;
       if (cmd.mode) col.tailings = cmd.mode;
@@ -867,7 +897,8 @@ export function applyCommand(state: GameState, env: Envelope): void {
       const col = colonyOf(state.states.find((s) => s.id === issuer)!, cmd.bodyId)!;
       if (cmd.amount === null) delete col.targets[cmd.material];
       else col.targets[cmd.material] = cmd.amount;
-      col.targets = canonicalMats(col.targets);
+      // ENDÜSTRİ-2.1: a target of 0 is kept (it stops a class); before, it was dropped and the default came back.
+      col.targets = Object.fromEntries(MATERIALS.filter((m) => col.targets[m] !== undefined).map((m) => [m, col.targets[m]!]));
       // F6.3-CLOSE-03: optional minimum reserve (absent: unchanged; null: cleared).
       if (cmd.reserve !== undefined) {
         const r = { ...(col.reserves ?? {}) };
