@@ -40,13 +40,13 @@ export async function runVehicles(browser, baseUrl, outDir, check) {
     // --- pregame: production style chips with the strategic summary
     await click(page, page.locator('#pregame [data-tab="world"]'), t);
     await wait(page, 200);
-    const group = page.getByRole('group', { name: 'Araç üretimi' });
+    const group = page.getByRole('group', { name: 'Üretim ve mimari' });
     const label = sz.style === 'biological' ? 'Biyo-organik' : 'Mekanik';
     await group.scrollIntoViewIfNeeded();
     await click(page, group.getByRole('button', { name: label, exact: true }), t);
     await wait(page, 200);
     const pg = await page.evaluate(() => {
-      const g = [...document.querySelectorAll('#pregame [role="group"]')].find((x) => x.getAttribute('aria-label') === 'Araç üretimi');
+      const g = [...document.querySelectorAll('#pregame [role="group"]')].find((x) => x.getAttribute('aria-label') === 'Üretim ve mimari');
       const hint = g?.parentElement?.innerText ?? '';
       return { found: !!g, hint, cfg: window.__genesisPregame?.config?.().vehicleStyle ?? 'mechanical' };
     });

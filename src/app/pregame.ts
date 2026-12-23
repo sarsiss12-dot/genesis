@@ -803,7 +803,7 @@ export class Pregame {
     // F6.0-01: vehicle production style (separate from chemistry, habitat and society).
     const fuelSolvent = !!FLUID_SPEC[this.design.solvent as Fluid]?.fuel;
     this.chips(
-      'Araç üretimi',
+      'Üretim ve mimari',
       [
         { id: 'mechanical', label: 'Mekanik', on: this.vehicleStyle === 'mechanical' },
         { id: 'biological', label: 'Biyo-organik', on: this.vehicleStyle === 'biological' },
@@ -812,7 +812,7 @@ export class Pregame {
         this.vehicleStyle = id as VehicleStyle;
         this.refresh(false, false);
       },
-      `${styleSummary(this.vehicleStyle)} Bu seçim kimya/yaşam alanı/toplum seçiminden bağımsızdır; araçlar "Yerel taşıtlar" araştırmasıyla açılır.${this.vehicleStyle === 'mechanical' ? (fuelSolvent ? ` Türünüzün çözücüsü (${this.design.solvent}) yakıt olarak da yanar: çözücü motoru kullanılabilir (yaşam payı ayrılır).` : ` Türünüzün çözücüsü (${this.design.solvent}) yanmaz: batarya veya sentetik yakıt gerekir.`) : ' Biyo-organik araçlar Biyokütle prensibi araştırmasını da ister.'}`,
+      `${this.vehicleStyle === 'mechanical' ? 'Yapılar makine gibi kurulur: panel, kafes, sondaj kulesi, reaktör.' : 'Yapılar büyütülür: kabuk, zar, damar, kök sondajı, enerji kesesi.'} Yapı işlevleri ve ekonomi iki seçimde aynıdır. Araçlar — ${styleSummary(this.vehicleStyle)} Bu seçim kimya/yaşam alanı/toplum seçiminden bağımsızdır; araçlar "Yerel taşıtlar" araştırmasıyla açılır.${this.vehicleStyle === 'mechanical' ? (fuelSolvent ? ` Türünüzün çözücüsü (${this.design.solvent}) yakıt olarak da yanar: çözücü motoru kullanılabilir (yaşam payı ayrılır).` : ` Türünüzün çözücüsü (${this.design.solvent}) yanmaz: batarya veya sentetik yakıt gerekir.`) : ' Biyo-organik araçlar Biyokütle prensibi araştırmasını da ister.'}`,
     );
     this.chips(
       'Başlangıç haritası',

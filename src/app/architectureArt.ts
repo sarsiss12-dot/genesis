@@ -10,6 +10,7 @@
  * demolition marks and damage (cracks, darkening, smoke) are layered on top.
  * Local frame: origin at the ground centre, +x along the surface, -y up.
  */
+import { drawStalk } from './moduleArt';
 import type { ArchStyle, BuildingType } from '../sim/types';
 import { ART_VERSION, BASE_TONE, drawHall, hallOutline, HALL_TYPES, mix, type ArtBase } from './baseArt';
 
@@ -17,6 +18,8 @@ import { ART_VERSION, BASE_TONE, drawHall, hallOutline, HALL_TYPES, mix, type Ar
 export interface ArtOpts {
   base: ArtBase;
   sealed?: boolean;
+  /** KOMPLEKS-3: a grown colony has stalks instead of lattice pylons. */
+  craft?: 'organic' | undefined;
 }
 /** Hall proportion: halls are wider and lower than the F4.0 massing (same slot, same anchor). */
 const HALL_W = 1.0;
@@ -239,6 +242,10 @@ export function drawArchBuilding(ctx: CanvasRenderingContext2D, style: ArchStyle
   const w = size.w;
   // Seeded proportion variety (±10 %), so neighbouring copies of one function are not clones.
   const h = (size.h * (90 + (((seed >>> 0) * 2654435761) >>> 0) % 21)) / 100;
+  if (type === 'pylon' && art?.craft === 'organic') {
+    drawStalk(ctx, w, h, color);
+    return;
+  }
   if (art && HALL_TYPES.has(type)) {
     // F6.3-06: base-element grammar (roof, supports, panels, material light) on the family's hall.
     const hw = w * HALL_W;
@@ -298,7 +305,7 @@ export function drawArchBuildingCached(ctx: CanvasRenderingContext2D, style: Arc
   const dmg = damage <= 0 ? 0 : Math.min(4, Math.ceil(damage / 250)) * 250;
   const variant = (seed >>> 0) % 3;
   const lw = Math.round(ctx.lineWidth * scale * 4) / 4;
-  const key = `${style}|${type}|${px}|${color}|${dmg}|${variant}|${lw}|${art ? `${art.base}|${art.sealed ? 1 : 0}|${ART_VERSION}` : '-'}`;
+  const key = `${style}|${type}|${px}|${color}|${dmg}|${variant}|${lw}|${art ? `${art.base}|${art.sealed ? 1 : 0}|${art.craft ?? ''}|${ART_VERSION}` : '-'}`;
   let c = SPRITES.get(key);
   if (!c) {
     c = document.createElement('canvas');

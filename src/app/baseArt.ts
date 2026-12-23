@@ -21,7 +21,7 @@ import type { ArchStyle, BuildingType } from '../sim/types';
 export type ArtBase = Biochem;
 export const ART_BASES: readonly ArtBase[] = ['carbon', 'silicon', 'boron', 'carbonSilicon'];
 /** Bumped when the drawing of a stored profile changes (cache key). */
-export const ART_VERSION = 2;
+export const ART_VERSION = 3;
 
 /** Functions drawn as halls with the base grammar; the rest keep their F4.0 forms (with the material tone). */
 export const HALL_TYPES: ReadonlySet<BuildingType> = new Set<BuildingType>(['housing', 'admin', 'biolab', 'techlab', 'observatory', 'mine', 'refinery', 'workshop', 'storage', 'ranch']);
@@ -552,7 +552,7 @@ function feet(ctx: CanvasRenderingContext2D, g: Hall, frame: string, ink: string
  * A hall building with the base grammar. w/h: massing width/height (formSize),
  * slotPx: the drawn slot width in device pixels (detail LOD), color: accent.
  */
-export function drawHall(ctx: CanvasRenderingContext2D, style: ArchStyle, base: ArtBase, type: BuildingType, w: number, h: number, color: string, seed: number, sealed: boolean, slotPx: number): void {
+export function drawHall(ctx: CanvasRenderingContext2D, style: ArchStyle, base: ArtBase, type: BuildingType, w: number, h: number, color: string, seed: number, sealed: boolean, slotPx: number, roof = true): void {
   const fam = ART_FAMILY[style];
   const hFam = fam === 'B' ? 0.9 : 1;
   const top = -h * hFam;
@@ -593,7 +593,8 @@ export function drawHall(ctx: CanvasRenderingContext2D, style: ArchStyle, base: 
   glazing(ctx, g, type, sealed, color);
   supports(ctx, g, ink, light, seed);
   if (g.detail || slotPx >= 12) entrance(ctx, g, fam === 'C' ? 0 : -g.hw * 0.62 + (vary(seed, 4) - 0.5) * g.hw * 0.08, sealed, color, frame, 0.72);
-  functionParts(ctx, g, type, sealed, color, frame, ink);
+  // A complex brings its function's parts as one volume per module instead (KOMPLEKS-3).
+  if (roof) functionParts(ctx, g, type, sealed, color, frame, ink);
 }
 
 /** Outline only (damage overlay and scaffold fill share the silhouette). */

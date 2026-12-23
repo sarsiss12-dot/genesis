@@ -9,7 +9,8 @@ import { bodyPositions } from '../sim/orbit';
 import { skyFn } from '../sim/sky';
 import { complexAtSlot, footOf, MACRO_SLOTS, macroSlots } from '../sim/macro';
 import { frameSightFn } from '../sim/sight';
-import { BUILDING_TYPES, type ArchStyle, type Body, type BuildingType, type Colony, type ComplexFamily, type GameState, type Id, type MacroComplex, type Sector, type Unit, type WorkOrder } from '../sim/types';
+import { BUILDING_TYPES, type ArchStyle, type Body, type BuildingType, type Colony, type ComplexFamily, type GameState, type Id, type MacroComplex, type Sector, type SiteArt, type Unit, type WorkOrder } from '../sim/types';
+import type { Biochem } from '../sim/species';
 import { drawProgress, orderProgress, unitProgress, type ProgressMemo } from './progress';
 import { bodyActivity, type ActivityItem } from './activity';
 import { drawArchBuildingCached, drawOutage, drawOutpost, drawWorkOrder, formSize, type ArtOpts } from './architectureArt';
@@ -25,6 +26,7 @@ import { bodyProfile, PROFILE_MIN_PX, profileSamples, reliefScale, surfaceFactor
 import type { BiotaArt } from './biota';
 import { knownEnv } from './planetArt';
 import { ecologyOf, HABITS, plantsOf, PLANTS_PER_SECTOR } from './flora';
+import { siteArt } from '../sim/sites';
 import { floraFamily, hash32, isLiquidSector } from '../sim/biosphere';
 import { faunaCap, WEATHER_REGION, weatherKind, type WeatherKind } from '../sim/ecology';
 import { designOf } from '../sim/speciesRules';
@@ -878,6 +880,13 @@ function drawBody(
   // Symbolic grouped buildings along the circumference (surface view only), zoom-aware.
   if (layer === 'surface' && r > 25) {
     // F4.0-08: architecture of each owner's species; own work orders shown as scaffolds (other states' orders are not known).
+    // KOMPLEKS-3: the whole look of an owner's buildings, asked for once per frame (stored art comes first).
+    const looks = new Map<Id | null, SiteArt>();
+    const lookOf = (owner: Id | null): SiteArt => {
+      let l = looks.get(owner);
+      if (!l) looks.set(owner, (l = siteArt(state, owner) ?? NO_LOOK));
+      return l;
+    };
     const styleOf = (owner: Id | null): ArchStyle => {
       const st = owner === null ? undefined : state.states.find((q) => q.id === owner);
       return (st && state.species[st.speciesIndex]?.style) ?? 'lattice';
@@ -892,8 +901,8 @@ function drawBody(
     for (const o of me?.life?.colonies.find((c) => c.bodyId === b.id)?.orders ?? []) if (o.layer === 'surface') orders.set(o.sector, [...(orders.get(o.sector) ?? []), o]);
     const myCol = me?.life?.colonies.find((c) => c.bodyId === b.id);
     const outage = r > 300 && myCol && me ? outageSectors(state, b, me.id, myCol) : NO_OUTAGE;
-    if (opts.ghost && opts.ghost.bodyId === b.id) drawGhost(ctx, b, x, y, r, vis.rotation, opts.ghost, styleOf(opts.viewer ?? null), stats, baseOf(opts.viewer ?? null));
-    drawBuildings(ctx, b, x, y, r, vis.rotation, stats, (i) => b.sectors[i]!.owner === opts.viewer || (knows(b.id, i) && sightLive(b.id, i)), relief ? (i, f = 0.5) => surfaceFactor(b, (i + f) / n, isOcean(b, b.sectors[i]!) ? 'solid' : 'top', reliefScale(r)) : () => 1, styleOf, orders, outage, siteGround(b, r), baseOf, opts.progress === false ? null : { tick: state.tick, now: opts.now });
+    if (opts.ghost && opts.ghost.bodyId === b.id) drawGhost(ctx, b, x, y, r, vis.rotation, opts.ghost, stats, lookOf(opts.viewer ?? null));
+    drawBuildings(ctx, b, x, y, r, vis.rotation, stats, (i) => b.sectors[i]!.owner === opts.viewer || (knows(b.id, i) && sightLive(b.id, i)), relief ? (i, f = 0.5) => surfaceFactor(b, (i + f) / n, isOcean(b, b.sectors[i]!) ? 'solid' : 'top', reliefScale(r)) : () => 1, styleOf, orders, outage, siteGround(b, r), baseOf, opts.progress === false ? null : { tick: state.tick, now: opts.now }, lookOf, knownEnv(b, state, opts.viewer ?? null)?.life ?? null);
     // F6.3-04: "Faaliyet" labels on the space side of each tile (own figures, visible foreign names).
     if (opts.activity) {
       const vis2 = (i: number) => knows(b.id, i) && sightLive(b.id, i);
@@ -1359,6 +1368,9 @@ function drawBuildings(
   sg: SiteGround | null = null,
   baseOf: (owner: Id | null) => ArtBase = () => 'carbon',
   prog: { tick: number; now: number } | null = null,
+  lookOf: (owner: Id | null) => SiteArt = () => NO_LOOK,
+  /** The world's own chemistry of life, as far as the viewer knows it. */
+  native: Biochem | null = null,
 ) {
   const n = b.sectors.length;
   const arc = (TAU * r0) / n;
@@ -1372,7 +1384,7 @@ function drawBuildings(
     for (const mk of marks) {
       if (t && offCanvas(ctx, t, x + mk.x, y + mk.y, mk.hw + mk.u * 2)) continue;
       const sec = b.sectors[mk.sector]!;
-      drawMacroComplex(ctx, x, y, mk, sec.macro!.find((q) => q.id === mk.id)!, sec.damage, isOcean(b, sec), styleOf(sec.owner), baseOf(sec.owner), orders.get(mk.sector) ?? [], b, r0, rotation, sg!, prog, stats);
+      drawMacroComplex(ctx, x, y, mk, sec.macro!.find((q) => q.id === mk.id)!, sec.damage, isOcean(b, sec), lookOf(sec.owner), native, orders.get(mk.sector) ?? [], b, r0, rotation, sg!, prog, stats);
     }
     for (const mk of layoutBuildings(b, r0, rotation, visible, ground, orders)) {
       if (mk.type !== 'pylon' || mk.lod !== 'close') continue;
@@ -1382,7 +1394,7 @@ function drawBuildings(
       ctx.translate(x + mk.x - Math.cos(mk.a) * up, y + mk.y - Math.sin(mk.a) * up);
       ctx.rotate(mk.a + Math.PI / 2);
       ctx.lineWidth = Math.max(0.8, mk.size / 28);
-      drawArchBuildingCached(ctx, styleOf(sec.owner), 'pylon', mk.size, BUILDING_STYLE.pylon.color, sec.damage, mk.sector, { base: baseOf(sec.owner), sealed: isOcean(b, sec) });
+      drawArchBuildingCached(ctx, styleOf(sec.owner), 'pylon', mk.size, BUILDING_STYLE.pylon.color, sec.damage, mk.sector, { base: baseOf(sec.owner), sealed: isOcean(b, sec), craft: lookOf(sec.owner).craft });
       ctx.restore();
     }
     for (let i = 0; i < n; i++) {
@@ -1520,9 +1532,10 @@ function offCanvas(ctx: CanvasRenderingContext2D, t: DOMMatrix, x: number, y: nu
 }
 
 /** KOMPLEKS-1: one complex: its levelled ground, building (or its scaffold), work on its modules, its next slot, demolition. */
-function drawMacroComplex(ctx: CanvasRenderingContext2D, x: number, y: number, mk: ComplexMark, c: MacroComplex, damage: number, sealed: boolean, style: ArchStyle, base: ArtBase, work: readonly WorkOrder[], b: Body, r0: number, rotation: number, sg: SiteGround, prog: { tick: number; now: number } | null, stats: RenderStats) {
+function drawMacroComplex(ctx: CanvasRenderingContext2D, x: number, y: number, mk: ComplexMark, c: MacroComplex, damage: number, sealed: boolean, look: SiteArt, native: Biochem | null, work: readonly WorkOrder[], b: Body, r0: number, rotation: number, sg: SiteGround, prog: { tick: number; now: number } | null, stats: RenderStats) {
   // KI-0062: the look is the builder's (stored), never a later owner's.
-  const art: ComplexArt = { style: c.art?.style ?? style, base: c.art?.base ?? base, family: c.family, width: mk.width, modules: c.modules, seed: c.seed, sealed, damage, color: (t) => BUILDING_STYLE[t].color };
+  const own = c.art ?? look;
+  const art: ComplexArt = { style: own.style, base: own.base, craft: own.craft, mark: own.mark ?? look.mark, foreign: native !== null && native !== own.base, family: c.family, width: mk.width, modules: c.modules, seed: c.seed, sealed, damage, color: (t) => BUILDING_STYLE[t].color };
   const mine = work.filter((o) => o.complex === c.id);
   const share = (o: WorkOrder | undefined) => (o ? Math.floor((o.done * 1000) / Math.max(1, o.work)) : 0);
   const hull = mine.find((o) => o.kind === 'hull');
@@ -1581,7 +1594,7 @@ function drawMacroComplex(ctx: CanvasRenderingContext2D, x: number, y: number, m
 }
 
 /** KOMPLEKS-1: the complex being placed over its real footprint, and the three slots of its sector (free, taken, locked). */
-function drawGhost(ctx: CanvasRenderingContext2D, b: Body, x: number, y: number, r: number, rotation: number, g: Ghost, style: ArchStyle, stats: RenderStats, base: ArtBase = 'carbon') {
+function drawGhost(ctx: CanvasRenderingContext2D, b: Body, x: number, y: number, r: number, rotation: number, g: Ghost, stats: RenderStats, look: SiteArt) {
   const sec = b.sectors[g.sector];
   if (!sec) return;
   const sg = siteGround(b, r);
@@ -1613,7 +1626,7 @@ function drawGhost(ctx: CanvasRenderingContext2D, b: Body, x: number, y: number,
   ctx.strokeStyle = 'rgba(0,0,0,0.65)';
   ctx.lineWidth = Math.max(0.8, m.u / 90);
   drawPad(ctx, m, sealed);
-  drawComplexCached(ctx, { style, base, family: g.family, width: g.foot[1], modules: g.modules.map((type) => ({ type })), seed: 1, sealed, damage: 0, color: () => tint, tint }, m.u);
+  drawComplexCached(ctx, { ...look, family: g.family, width: g.foot[1], modules: g.modules.map((type) => ({ type })), seed: 1, sealed, damage: 0, color: () => tint, tint }, m.u);
   ctx.globalAlpha = 1;
   ctx.strokeStyle = tint;
   ctx.setLineDash([4, 3]);
@@ -1623,6 +1636,8 @@ function drawGhost(ctx: CanvasRenderingContext2D, b: Body, x: number, y: number,
   ctx.restore();
 }
 
+/** Buildings nobody's species is known for. */
+const NO_LOOK: SiteArt = { style: 'lattice', base: 'carbon' };
 const NO_OUTAGE: ReadonlySet<number> = new Set();
 /** Unconnected own sectors, recomputed once per game hour (buildings and the grid change hourly). */
 const outageCache = new WeakMap<GameState, Map<string, ReadonlySet<number>>>();
@@ -2361,7 +2376,7 @@ function drawWeather(
  */
 export const CARD_PREVIEW_W = 210;
 export const CARD_PREVIEW_H = 70;
-export function cardPreview(state: GameState, owner: Id | null, c: Pick<ComplexArt, 'family' | 'width' | 'modules'> & { seed?: number }, opts: { sealed?: boolean; art?: { style?: ArchStyle; base?: ArtBase }; ghost?: boolean | null; damage?: number } = {}): HTMLCanvasElement {
+export function cardPreview(state: GameState, owner: Id | null, c: Pick<ComplexArt, 'family' | 'width' | 'modules'> & { seed?: number }, opts: { sealed?: boolean; art?: SiteArt; ghost?: boolean | null; damage?: number } = {}): HTMLCanvasElement {
   const cv = document.createElement('canvas');
   const dpr = Math.min(2, globalThis.devicePixelRatio || 1);
   cv.width = CARD_PREVIEW_W * dpr;
@@ -2371,8 +2386,6 @@ export function cardPreview(state: GameState, owner: Id | null, c: Pick<ComplexA
   const ctx = cv.getContext('2d');
   if (!ctx) return cv;
   ctx.scale(dpr, dpr);
-  const st = owner === null ? undefined : state.states.find((q) => q.id === owner);
-  const sp = st ? state.species[st.speciesIndex] : undefined;
   ctx.fillStyle = opts.sealed ? '#13232b' : '#1a1612';
   ctx.fillRect(0, 0, CARD_PREVIEW_W, CARD_PREVIEW_H);
   const ground = CARD_PREVIEW_H - 8;
@@ -2382,6 +2395,6 @@ export function cardPreview(state: GameState, owner: Id | null, c: Pick<ComplexA
   const u = Math.min((CARD_PREVIEW_W - 12) / (c.width * COMPLEX_FILL), (ground - 4) / COMPLEX_TOP);
   const tint = opts.ghost == null ? undefined : opts.ghost ? '#7fd88f' : '#e46a5a';
   ctx.translate(CARD_PREVIEW_W / 2, ground);
-  drawComplexCached(ctx, { style: opts.art?.style ?? sp?.style ?? 'lattice', base: opts.art?.base ?? sp?.design.biochem ?? 'carbon', family: c.family, width: c.width, modules: c.modules, seed: c.seed ?? 1, sealed: !!opts.sealed, damage: opts.damage ?? 0, color: (t) => BUILDING_STYLE[t].color, ...(tint ? { tint } : {}) }, u);
+  drawComplexCached(ctx, { ...(opts.art ?? siteArt(state, owner) ?? NO_LOOK), family: c.family, width: c.width, modules: c.modules, seed: c.seed ?? 1, sealed: !!opts.sealed, damage: opts.damage ?? 0, color: (t) => BUILDING_STYLE[t].color, ...(tint ? { tint } : {}) }, u);
   return cv;
 }
