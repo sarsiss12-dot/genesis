@@ -26,7 +26,7 @@ import { revealAround } from './explore';
 import { defaultFocus, newResearch, starterTechs } from './research';
 import { aiVehicleStyle, newBook } from './vehicles';
 import { startSky } from './sky';
-import { startFound, applyGeology, assay, BATTERY_KWH, guaranteeStarter, STARTER_PLANT_MIN_POP } from './economy';
+import { startFound, startSampled, applyGeology, assay, BATTERY_KWH, guaranteeStarter, STARTER_PLANT_MIN_POP } from './economy';
 import { START_SCOUT_CREW } from './teams';
 import { aiStyle, defaultStyle } from './architecture';
 
@@ -506,10 +506,13 @@ const heirGround = (d: SpeciesDesign, sec: Sector) => sec.owner === null && usab
       // the colony gets the start materials (the former global stock plus a little refined stock).
       const first = body.sectors.find((sec) => sec.owner === st.id && (sec.buildings.mine ?? 0) > 0)!;
       guaranteeStarter(first);
-      for (const sec of body.sectors) if (sec.owner === st.id) assay(st, body.id, sec.index);
+      // K2-1: the settlers sampled the ground of their mines and next to it; the rest of the start land
+      // only shows signals until a team analyses it (the first real discoveries lie close to home).
+      const near = startSampled(body, st.id);
+      for (const i of near) assay(st, body.id, i);
       const col = st.life!.colonies.find((c) => c.bodyId === body.id)!;
       col.stock = { ...START_STOCK };
-      startFound(st, body, body.sectors.filter((sec) => sec.owner === st.id).map((sec) => sec.index), START_STOCK);
+      startFound(st, body, near, START_STOCK);
       // F5.0-01: start batteries begin charged (KI-0038).
       for (const sec of body.sectors) if (sec.owner === st.id && sec.buildings.battery) col.charge[String(sec.index)] = sec.buildings.battery * BATTERY_KWH;
       // F5.0-04: species starting knowledge (own medium, starter energy source, identity bonuses).

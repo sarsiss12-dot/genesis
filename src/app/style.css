@@ -1783,3 +1783,42 @@ canvas.grade { filter: contrast(1.07) saturate(1.12) brightness(0.98); }
 .tp-confirm button.go:not(:disabled) { border-color: var(--h-amber); color: var(--h-amber); }
 .economy-panel .ep-cxlist { display: flex; flex-direction: column; gap: 3px; }
 .economy-panel .ep-cxlist button { text-align: left; }
+/* K2-1: square element tiles and the first-discovery card. */
+.el-tile { --el: #c9a35d; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; min-width: 26px; height: 26px; padding: 0 3px; box-sizing: border-box; font-weight: 600; font-size: 0.9em; color: #fff6e2; border: 1.5px solid var(--el); background: color-mix(in srgb, var(--el) 30%, #14110c); }
+.el-tile.big { min-width: 56px; height: 56px; font-size: 26px; padding: 0 4px; border-width: 2px; }
+.el-filter { flex-wrap: wrap; }
+.el-filter button { min-width: 34px; min-height: 34px; padding: 3px; }
+.discovery {
+  position: fixed;
+  z-index: 45;
+  zoom: var(--hud-z);
+  top: calc(var(--h-top) + 10px + calc(env(safe-area-inset-top, 0px) / var(--hud-z)));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(78vw / var(--hud-z));
+  box-sizing: border-box;
+  padding: 10px 14px;
+  color: var(--h-ivory);
+  background: linear-gradient(180deg, rgb(38 30 20 / 0.95), rgb(20 17 13 / 0.95));
+  border: 1px solid #b98d4f;
+  box-shadow: 0 0 0 3px rgb(20 16 11 / 0.7), 0 0 26px rgb(211 163 93 / 0.35);
+  pointer-events: none;
+  overflow: hidden;
+  animation: dc-in 3s ease both;
+}
+.discovery button { pointer-events: auto; min-height: 36px; white-space: nowrap; border-color: #b98d4f; }
+.dc-tiles { display: flex; gap: 6px; }
+.dc-text { display: flex; flex-direction: column; min-width: 0; }
+.dc-text small { color: var(--h-amber); letter-spacing: 0.08em; }
+.dc-text strong { font-size: 1.25em; overflow-wrap: anywhere; }
+.dc-text span { color: var(--h-dim); font-size: 0.9em; }
+.discovery .big { animation: dc-tile 0.7s ease-out both; }
+.discovery::after { content: ''; position: absolute; inset: 0 auto 0 -30%; width: 26%; transform: skewX(-18deg); background: linear-gradient(90deg, transparent, rgb(255 226 170 / 0.34), transparent); animation: dc-scan 1.3s 0.25s ease-in-out both; pointer-events: none; }
+@keyframes dc-in { 0% { opacity: 0; } 9% { opacity: 1; } 84% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes dc-tile { from { transform: scale(0.5); box-shadow: 0 0 28px var(--el); } to { transform: none; box-shadow: 0 0 9px var(--el); } }
+@keyframes dc-scan { to { left: 115%; } }
+@media (prefers-reduced-motion: reduce) { .discovery, .discovery .big, .discovery::after { animation: none; } .discovery::after { display: none; } }
+@media (max-width: 700px) { .discovery { gap: 8px; padding: 7px 9px; } .el-tile.big { min-width: 42px; height: 42px; font-size: 20px; } }

@@ -321,6 +321,12 @@ export function noteFound(st: PoliticalState, body: Body, sector: number, layer:
   if (fresh.length) st.found = canonicalRes(st.found! as Partial<Record<Resource, never>>);
   return fresh;
 }
+/** K2-1: own start sectors whose surface is analysed from the beginning: every mine's and its neighbours'. */
+export function startSampled(body: Body, owner: Id): number[] {
+  const n = body.sectors.length;
+  const mines = body.sectors.filter((s) => s.owner === owner && (s.buildings.mine ?? 0) > 0).map((s) => s.index);
+  return body.sectors.filter((s) => s.owner === owner && mines.some((m) => ring(m, s.index, n) <= 1)).map((s) => s.index);
+}
 /** Starting knowledge: what the start stock and the analysed start land hold is no discovery. */
 export function startFound(st: PoliticalState, body: Body, sectors: readonly number[], stock: MaterialMap): void {
   for (const i of sectors) noteFound(st, body, i, 'surface', -1);

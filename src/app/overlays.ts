@@ -5,8 +5,8 @@
  */
 import { depositKnowledge, RESOURCE_SYMBOL, UNKNOWN_SYMBOL } from '../sim/knowledge';
 import { colonyFlows } from '../sim/life';
-import { MATERIAL_LABEL, planHour, rangeSectors, ZONE_LABEL } from '../sim/economy';
-import { RESOURCES, type GameState, type Id, type Resource, type ZoneKind } from '../sim/types';
+import { planHour, rangeSectors, ZONE_LABEL } from '../sim/economy';
+import { type GameState, type Id, type Resource, type ZoneKind } from '../sim/types';
 
 export interface OverlayFlags {
   zones: boolean;
@@ -41,15 +41,47 @@ export interface OverlayZone {
   sectors: number[];
   label: string;
 }
+/** One known deposit of a tile and layer, with where the viewer knows it goes on. */
+export interface SeamItem {
+  res: Resource;
+  amount: number;
+  /** The neighbour tile's analysis shows the same resource (never says anything about unknown ground). */
+  left: boolean;
+  right: boolean;
+}
 export interface OverlaySurvey {
   sector: number;
+  layer: 'surface' | 'underground';
   /** null: a signal whose mineral type is not analysed yet ('?'). */
   material: Resource | null;
   glyph: string;
   /** Measured value, an analysed estimate (~), or null before analysis. */
   amount: number | null;
   exact: boolean;
+  /** Signal class 1-3 before analysis (hatching), 0 afterwards. */
+  signal: 0 | 1 | 2 | 3;
+  /** Known deposits, largest first (empty before analysis). */
+  items: SeamItem[];
+  /** Underground only: depth of the scanned layer (m). */
+  depthM?: number;
 }
+/** K2-1: colour of an identified resource on the map and its square label (always with its symbol). */
+export const RESOURCE_COLOR: Readonly<Record<Resource, string>> = {
+  water: '#6fb7d6',
+  silicate: '#c8b68d',
+  carbon: '#6d6a72',
+  iron: '#c0644a',
+  nickel: '#9fb08c',
+  iridium: '#d7d3e6',
+  platinum: '#cfd9e0',
+  copper: '#d9843b',
+  aluminum: '#a9bccb',
+  titanium: '#7f95c9',
+  tungsten: '#7d8b7a',
+  gold: '#ecc14f',
+  lithium: '#d38fb0',
+  uranium: '#93c74d',
+};
 export interface OverlayData {
   bodyId: Id;
   zones: OverlayZone[];
@@ -58,7 +90,7 @@ export interface OverlayData {
 }
 
 /** Overlay data of one body for the viewer (empty lists when a flag is off or nothing is known). */
-export function buildOverlay(state: GameState, viewer: Id, bodyId: Id, flags: OverlayFlags): OverlayData {
+export function buildOverlay(state: GameState, viewer: Id, bodyId: Id, flags: OverlayFlags, filter: Resource | null = null): OverlayData {
   const out: OverlayData = { bodyId, zones: [], grid: new Map(), survey: [] };
   const st = state.states.find((s) => s.id === viewer);
   const body = state.bodies.find((b) => b.id === bodyId);
@@ -77,18 +109,24 @@ export function buildOverlay(state: GameState, viewer: Id, bodyId: Id, flags: Ov
     for (const s of g.unconnected) out.grid.set(s, 'off');
   }
   if (flags.survey && body.surfaceKind === 'rocky') {
-    for (const sec of body.sectors) {
-      // F5.0-02: one knowledge contract. Unknown sectors show nothing; seen but unsampled ones only
-      // an anonymous '?' signal; analysed ones the official symbol of the largest deposit (estimate).
-      const k = depositKnowledge(state, viewer, body, sec, 'surface');
-      if (k.level === 'unknown') continue;
-      if (k.level === 'detected') {
-        if (k.signal > 0) out.survey.push({ sector: sec.index, material: null, glyph: UNKNOWN_SYMBOL.repeat(k.signal), amount: null, exact: false });
-        continue;
-      }
-      const top = k.items[0];
-      if (!top) continue;
-      out.survey.push({ sector: sec.index, material: top.resource, glyph: RESOURCE_SYMBOL[top.resource], amount: top.amount, exact: top.exact });
+    // F5.0-02 / K2-1: one knowledge contract, per layer. Unknown ground shows nothing; seen but
+    // unsampled ground only an anonymous '?' signal; analysed ground its resources.
+    for (const layer of ['surface', 'underground'] as const) {
+      const ks = body.sectors.map((sec) => depositKnowledge(state, viewer, body, sec, layer));
+      const has = (i: number, r: Resource) => ks[(i + n) % n]!.items.some((x) => x.resource === r);
+      ks.forEach((k, i) => {
+        if (k.level === 'unknown') return;
+        const depth = layer === 'underground' ? { depthM: body.sectors[i]!.undergroundDepthM } : {};
+        if (k.level === 'detected') {
+          if (k.signal > 0) out.survey.push({ sector: i, layer, material: null, glyph: UNKNOWN_SYMBOL, amount: null, exact: false, signal: k.signal, items: [], ...depth });
+          return;
+        }
+        const list = filter ? k.items.filter((x) => x.resource === filter) : k.items;
+        const top = list[0];
+        if (!top) return;
+        const items = list.slice(0, 4).map((x) => ({ res: x.resource, amount: x.amount, left: has(i - 1, x.resource), right: has(i + 1, x.resource) }));
+        out.survey.push({ sector: i, layer, material: top.resource, glyph: RESOURCE_SYMBOL[top.resource], amount: top.amount, exact: top.exact, signal: 0, items, ...depth });
+      });
     }
   }
   return out;
@@ -99,6 +137,6 @@ export function overlayLegend(flags: OverlayFlags): string[] {
   const l: string[] = [];
   if (flags.zones) l.push(`Bölgeler: ${Object.entries(ZONE_STYLE).map(([k, v]) => `${v.mark}=${ZONE_LABEL[k as ZoneKind]}`).join(' · ')}`);
   if (flags.grid) l.push(`Şebeke: ${Object.values(GRID_STYLE).map((v) => v.label).join(' · ')} (kesikli çizgi = sorun)`);
-  if (flags.survey) l.push(`Kaynak: yalnız keşfedilmiş sektörler; ? = analiz edilmemiş belirti (? zayıf … ??? güçlü), ≈ = analiz tahmini, sembol = en büyük yatak. ${RESOURCES.slice(0, 8).map((r) => `${RESOURCE_SYMBOL[r]} ${MATERIAL_LABEL[r]}`).join(' · ')}`);
+  if (flags.survey) l.push(`Kaynak: taralı ? = belirti, tür için analiz gerekir · renk + kare simge = tanımlandı · ≈ tahmini, ≈ yoksa ölçülmüş. Yeraltı ayrı taranır (Yeraltı görünümü).`);
   return l;
 }

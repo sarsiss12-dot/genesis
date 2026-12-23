@@ -121,7 +121,7 @@ export function aiCommands(state: GameState): Envelope[] {
         const body = findBody(state, u.bodyId)!;
         const sec = Math.min(body.sectors.length - 1, Math.floor(u.angle * body.sectors.length));
         const survey: Envelope = { issuer: st.id, cmd: { type: 'survey', unitId: u.id } };
-        const env: Envelope = !isAssayed(st, body.id, sec) && validateCommand(state, survey).ok ? survey : { issuer: st.id, cmd: { type: 'explore', unitId: u.id } };
+        const env: Envelope = !isAssayed(st, body.id, sec) && validateCommand(state, survey).ok ? survey : { issuer: st.id, cmd: { type: 'explore', unitId: u.id, survey: true } };
         if (validateCommand(state, env).ok) mine.push(env);
       }
     }

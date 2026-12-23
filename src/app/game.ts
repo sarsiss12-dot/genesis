@@ -37,8 +37,9 @@ import { BIOME_LABEL, biomeOf, faunaCap, floraCapEff, weatherAt } from '../sim/e
 import { HARVEST_MODES } from '../sim/types';
 import { LifePanel } from './lifePanel';
 import { EconomyPanel } from './economyPanel';
+import { DiscoveryNotice, type Find } from './discovery';
 import { Hud } from './hud';
-import { isAssayed, surveyTicks } from '../sim/economy';
+import { deepScanLock, isAssayed, surveyTicks } from '../sim/economy';
 import { depositKnowledge, depositText, depthText, mapsFn, RESOURCE_SYMBOL, roughTonnes } from '../sim/knowledge';
 import { veinOf, veinReserve } from '../sim/veins';
 import { nameConflicts } from '../sim/names';
@@ -152,6 +153,8 @@ export class Game {
   flight: { f: CameraFlight; targetId: Id | null; fromRot: number } | null = null;
   static readonly FLIGHT_MS = 650;
   /** Presentation layer emphasis and on-request cutaway (F1.0-03). */
+  /** K2-1: "new element" cards, from the player's own discovery registry. */
+  readonly discovery: DiscoveryNotice;
   viewLayer: ViewLayer = 'surface';
   cutaway = false;
   private layersEl: HTMLElement;
@@ -244,6 +247,7 @@ export class Game {
     this.gestures = new GestureTracker((a) => this.onGesture(a));
     this.bindInput();
     this.hudUi = new Hud(this, this.hud);
+    this.discovery = new DiscoveryNotice(this);
     this.buildDev();
     this.applyHudSettings();
     this.layersEl = this.buildLayers();
@@ -541,6 +545,7 @@ export class Game {
       hudRects: this.hudRects,
     });
     this.perf.render.add(performance.now() - r0);
+    this.discovery.update(now);
     // Texture generation runs after drawing, within its own per-frame budget.
     this.art.pump();
     if (now - this.hudTimer > 250) {
@@ -709,6 +714,10 @@ export class Game {
       } else if (e.type === 'exploreDone') {
         const u = this.state.units.find((x) => x.id === e.unitId);
         if (u?.owner === this.player) this.note(`Keşif bitti (birim ${e.unitId}): ${blockedText(e.reason)}`);
+      } else if (e.type === 'surveyDone' && e.stateId === this.player && !e.fresh.length) {
+        // A repeated find stays small: the first ones get their own card (app/discovery).
+        const k = this.state.bodies.find((b) => b.id === e.bodyId);
+        if (k) this.note(`${e.layer === 'underground' ? 'Derin tarama' : 'Analiz'} bitti: ${k.name} s${e.sector} — ${depositText(depositKnowledge(this.state, this.player, k, k.sectors[e.sector]!, e.layer))}`);
       } else if (e.type === 'shortage' && e.stateId === this.player) {
         this.toast(`Kıtlık: ${[e.food ? 'besin' : '', e.liquid ? 'yaşam sıvısı' : ''].filter(Boolean).join(' ve ')} yetmiyor — sağlık düşüyor`);
       } else if (e.type === 'lifeCrisis' && e.stateId === this.player) {
@@ -1063,7 +1072,7 @@ export class Game {
         const surfLabel = surfK.level === 'measured' ? 'ölçüldü' : surfK.level === 'analysed' ? 'analiz: tahmini' : 'gözlem';
         h('p', `Yüzey yatakları (${surfLabel}): ${depositText(surfK)}`).dataset.role = 'deposits';
         const deepK = depositKnowledge(s, this.player, b, sec, 'underground');
-        h('p', sec.owner === this.player ? `Gömülü yataklar: ${deepK.level === 'unknown' ? 'bilinmiyor (araştırma: Katmanlı sondaj)' : `${depositText(deepK)} · ${depthText(deepK.level, sec.undergroundDepthM)}`}` : 'Gömülü yataklar: bilinmiyor').dataset.role = 'deep-deposits';
+        h('p', `Gömülü yataklar: ${deepK.level === 'unknown' ? (deepScanLock(s.states.find((x) => x.id === this.player)!) ?? 'karanlık (ayrı derin tarama gerekir)') : `${depositText(deepK)} · ${depthText(deepK.level, sec.undergroundDepthM)}`}`).dataset.role = 'deep-deposits';
         // F5.1-04: veins through this sector the viewer has analysed: size and, when every member is analysed, the shared reserve.
         const veinK = depositKnowledge(s, this.player, b, sec, 'surface');
         const veinLines = veinK.items.map((it) => {
@@ -1362,6 +1371,13 @@ export class Game {
     const card = r('card');
     const right = card && card.width > 0 && card.left - left >= 160 ? card.left : this.size.cssW;
     return { x0: left, y0: top, x1: right, y1: Math.max(top + 40, bottom) };
+  }
+
+  /** K2-1: look at a discovered deposit (only on the player's tap). */
+  goTo(f: Find): void {
+    this.setViewLayer(f.layer);
+    this.selection = { kind: 'sector', bodyId: f.bodyId, index: f.sector };
+    this.focusSurface(f.bodyId, f.sector);
   }
 
   /** KOMPLEKS-1: open a complex in the tile panel and bring its tile into view. */

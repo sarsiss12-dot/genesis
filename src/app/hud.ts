@@ -10,18 +10,19 @@ import { isOcean } from '../sim/coords';
 import { BUILDING_FUNCTION, LAYER_LABEL, unitStateText } from './labels';
 import { SPEEDS, TICK_SECONDS } from '../sim/constants';
 import { colonyOf } from '../sim/life';
-import { gridAccess } from '../sim/economy';
+import { deepScanLock, gridAccess, MATERIAL_LABEL } from '../sim/economy';
 import { complexLabel } from '../sim/macro';
 import { TilePanel } from './tilePanel';
 import { bodyActivity } from './activity';
 import { SCOUT_TEAM_DEFAULT, SCOUT_TRAIN_H, teamCheck, teamCost } from '../sim/teams';
-import { BUILDING_TYPES, type Id } from '../sim/types';
+import { BUILDING_TYPES, type Id, type Resource } from '../sim/types';
 import { blockedText } from '../sim/speciesRules';
 import { BUILDING_STYLE, cardPreview, knowsFn } from './render';
 import { frameSightFn } from '../sim/sight';
 import type { Game } from './game';
 import { summary, type ResKind, type ResSummary, type Scope } from './hudData';
 import { icon, type IconName } from './icons';
+import { dayText, elementTile, findsOf, journal, placeText } from './discovery';
 import { buildOverlay, NO_OVERLAYS, overlayLegend, type OverlayData, type OverlayFlags } from './overlays';
 import { rangeNow } from '../sim/vehicles';
 import { newVehicleUi, renderVehicles, TASK_LABEL, vehicleSig, type VehicleUi } from './vehiclePanel';
@@ -85,7 +86,9 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 
 export class Hud {
   scope: Scope = 'local';
-  overlays: OverlayFlags = { ...NO_OVERLAYS };
+  overlays: OverlayFlags = { ...NO_OVERLAYS, survey: true };
+  /** K2-1: only this resource's seams are drawn (null: all). */
+  element: Resource | null = null;
   /** Overlay data, derived once per sim hour (or when toggled / the focus body changes). */
   overlay: OverlayData | null = null;
   private overlayKey = '';
@@ -604,6 +607,7 @@ export class Hud {
     });
   }
 
+  private journalOpen = false;
   // ------------------------------------------------------------ map overlays
   setOverlay(k: keyof OverlayFlags, on: boolean): void {
     this.overlays = { ...this.overlays, [k]: on };
@@ -620,10 +624,10 @@ export class Hud {
     }
     const g = this.game;
     const body = this.focusBody();
-    const key = `${body}:${Math.floor(g.state.tick / 60)}:${f.zones}${f.grid}${f.survey}`;
+    const key = `${body}:${Math.floor(g.state.tick / 60)}:${f.zones}${f.grid}${f.survey}:${this.element}`;
     if (key === this.overlayKey) return;
     this.overlayKey = key;
-    this.overlay = buildOverlay(g.state, g.player, body, f);
+    this.overlay = buildOverlay(g.state, g.player, body, f, this.element);
   }
 
   private renderMap(): void {
@@ -649,6 +653,40 @@ export class Hud {
     grid.classList.toggle('active', g.settings.sectorGrid);
     grid.setAttribute('aria-pressed', String(g.settings.sectorGrid));
     for (const l of overlayLegend(this.overlays)) p.appendChild(el('p', 'hint', l)).dataset.role = 'legend';
+    // K2-1: element filter over what the player has identified, and the permanent discovery journal.
+    const finds = findsOf(g.state, g.player);
+    if (this.overlays.survey && finds.length) {
+      const fr = p.appendChild(el('div', 'lp-row el-filter'));
+      fr.dataset.role = 'element-filter';
+      const pickEl = (r: Resource | null) => () => {
+        this.element = this.element === r ? null : r;
+        this.overlayKey = '';
+        this.updateOverlay();
+        this.renderMap();
+      };
+      const all = this.btn('Hepsi', 'Bütün elementleri göster', pickEl(null), fr);
+      all.classList.toggle('active', this.element === null);
+      for (const f of finds) {
+        const b = this.btn('', `Yalnız ${MATERIAL_LABEL[f.res]} yatakları`, pickEl(f.res), fr);
+        b.dataset.element = f.res;
+        b.classList.toggle('active', this.element === f.res);
+        b.setAttribute('aria-pressed', String(this.element === f.res));
+        b.appendChild(elementTile(f.res));
+      }
+    }
+    const log = journal(g.state, g.player);
+    const jr = p.appendChild(el('details'));
+    jr.dataset.role = 'journal';
+    jr.open = this.journalOpen;
+    jr.ontoggle = () => (this.journalOpen = jr.open);
+    jr.appendChild(el('summary', undefined, `Keşif günlüğü (${log.length})`));
+    if (!log.length) jr.appendChild(el('p', 'hint', 'Henüz yeni bir element tanımlanmadı. Analiz edilen yataklar burada kalıcı olarak listelenir.'));
+    for (const f of log) {
+      const r = jr.appendChild(el('div', 'lp-row'));
+      r.appendChild(elementTile(f.res));
+      r.appendChild(el('span', undefined, `${MATERIAL_LABEL[f.res]} · ${dayText(f.tick)} · ${placeText(g.state, f)}`));
+      this.btn('Git', `${MATERIAL_LABEL[f.res]} yatağına git`, () => g.goTo(f), r).dataset.role = 'journal-go';
+    }
     const o = this.overlay;
     if (o) {
       const lines: string[] = [];
@@ -903,15 +941,21 @@ export class Hud {
         const row = c.appendChild(el('div', 'lp-row'));
         row.dataset.role = 'card-tasks';
         const info: string[] = [];
-        for (const [task, label] of [['explore', 'Keşfe gönder'], ['survey', 'Analiz et']] as const) {
-          if (task === 'survey' && !known) continue;
+        for (const [task, label] of [['explore', 'Keşfe gönder'], ['survey', 'Analiz et'], ['deep', 'Derin tara']] as const) {
+          if (task !== 'explore' && !known) continue;
+          // K2-1: the underground is a separate scan; before its technology the card only names the lock.
+          if (task === 'deep' && deepScanLock(me)) {
+            info.push(`Yeraltı: ${deepScanLock(me)}`);
+            continue;
+          }
+          const word = { explore: 'Keşif', survey: 'Analiz', deep: 'Derin tarama' }[task];
           const r = assignCandidates(s, g.player, body.id, sec.index, task);
           const best = r.candidates[0];
           const who = (x: { kind: string; unitId: Id }) => `${x.kind === 'vehicle' ? 'Araç' : 'Ekip'} #${x.unitId}`;
           const b = this.btn(label, best ? `${label}: ${who(best)} · varış ~${best.travelH} sa · bitiş ~${best.finishH} sa (${best.note})` : `${label}: ${r.reason ?? 'uygun birim yok'}`, () => g.submit({ issuer: g.player, cmd: { type: 'assign', bodyId: body.id, sector: sec.index, task } }), row);
           b.disabled = !best;
           b.dataset.role = `card-${task}`;
-          info.push(best ? `${task === 'explore' ? 'Keşif' : 'Analiz'}: ${who(best)} ~${best.finishH} sa${r.candidates.length > 1 ? ` (+${r.candidates.length - 1})` : ''}` : `${task === 'explore' ? 'Keşif' : 'Analiz'}: ${r.reason ?? 'uygun birim yok'}`);
+          info.push(best ? `${word}: ${who(best)} ~${best.finishH} sa${r.candidates.length > 1 ? ` (+${r.candidates.length - 1})` : ''}` : `${word}: ${r.reason ?? 'uygun birim yok'}`);
           for (const alt of r.candidates.slice(1, 3)) this.btn(`${who(alt)} ~${alt.finishH} sa`, `${label}: bunun yerine ${who(alt)}`, () => g.submit({ issuer: g.player, cmd: { type: 'assign', bodyId: body.id, sector: sec.index, task, unitId: alt.unitId } }), row).dataset.role = `card-${task}-alt`;
         }
         // One compact line for both tasks (chosen unit + finish, or the reason).

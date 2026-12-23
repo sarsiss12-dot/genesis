@@ -190,6 +190,9 @@ export function autoExplore(state: GameState, stId: Id, bodyId: Id): { pick: Aut
   return { pick, busy, reason: pick ? null : why.length ? why.slice(0, 2).join('; ') : busy ? `${busy} birim zaten görevde` : 'boşta ekip veya araç yok' };
 }
 
+/** The ordinary order that starts it (mapping, sampling on the way; vehicles refuel and come back by themselves). */
+export const autoExploreCommand = (p: AutoExplorePick) => (p.kind === 'scout' ? { type: 'explore' as const, unitId: p.unitId, survey: true } : { type: 'vehicle' as const, op: 'order' as const, unitIds: [p.unitId], task: 'explore' as const, survey: true });
+
 export function assignShape(c: Record<string, unknown>): string | null {
   const int = (v: unknown) => typeof v === 'number' && Number.isSafeInteger(v);
   if (!int(c.bodyId) || !int(c.sector)) return 'assign.bodyId/sector must be integers';

@@ -4,7 +4,7 @@ import { sectorOf, stepToward } from './coords';
 import { blockedReason, designOf } from './speciesRules';
 import { turnDiff, wrapTurns } from './dmath';
 import { findBody } from './orbit';
-import { retargetExplorer, revealAround } from './explore';
+import { reservedSectors, retargetExplorer, revealAround } from './explore';
 import { isAssayed, surveyTicks } from './economy';
 import type { GameState, Unit } from './types';
 import { arriveSurvey, moveVehicle } from './vehicles';
@@ -22,6 +22,8 @@ export function autoSurveyHere(state: GameState, u: Unit): boolean {
   if (!st?.assayed || !body || body.surfaceKind !== 'rocky') return false;
   const sec = Math.min(body.sectors.length - 1, Math.floor(u.angle * body.sectors.length));
   if (isAssayed(st, body.id, sec)) return false;
+  // K2-1: one team per sample: a second one moves on instead of repeating the same analysis.
+  if (reservedSectors(state, u, body.sectors.length).has(sec)) return false;
   u.status = 'idle';
   u.targetAngle = null;
   delete u.surveyDeep;

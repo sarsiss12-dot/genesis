@@ -38,8 +38,11 @@ const reach = (state: GameState, me: number, body: number, at: number, n: number
 describe('K2-1 layered knowledge', () => {
   it('start: own surface analysed, the whole underground dark; a surface sample or the technology alone opens nothing', () => {
     const { s, st, body } = setup();
-    const own = body.sectors.find((x) => x.owner === st.id)!;
+    const own = body.sectors.find((x) => x.owner === st.id && x.buildings.mine)!;
     own.underground = { titanium: 5000 };
+    // Only the ground at the start mines is sampled; the rest of the start land shows signals.
+    const levels = new Set(body.sectors.filter((x) => x.owner === st.id).map((x) => depositKnowledge(s.state, st.id, body, x, 'surface').level));
+    expect([...levels].sort()).toEqual(['analysed', 'detected']);
     const deep = () => depositKnowledge(s.state, st.id, body, own, 'underground');
     expect(depositKnowledge(s.state, st.id, body, own, 'surface').level).toBe('analysed');
     expect(deep()).toEqual({ level: 'unknown', signal: 0, items: [] });
@@ -139,9 +142,11 @@ describe('K2-1 layered knowledge', () => {
     expect(autoExplore(s.state, st.id, body.id)).toMatchObject({ pick: null, busy: 2 });
     const before = st.known![String(body.id)]!.length;
     const assayedBefore = st.assayed![String(body.id)]!.length;
-    hours(s, 96);
-    expect(st.known![String(body.id)]!.length).toBeGreaterThan(before);
+    // Own unanalysed ground comes first, then the map grows.
+    hours(s, 72);
     expect(st.assayed![String(body.id)]!.length).toBeGreaterThan(assayedBefore);
+    hours(s, 240);
+    expect(st.known![String(body.id)]!.length).toBeGreaterThan(before);
   });
 
   it('projection: neither the registry, the scanned layer nor a planned scan reaches another player', () => {

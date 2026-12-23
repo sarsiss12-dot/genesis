@@ -94,6 +94,8 @@ export function nearestUnknown(state: GameState, u: Unit): ExploreTarget {
   const survey = !!u.autoSurvey && !!st.assayed && body.surfaceKind === 'rocky';
   let best: { sector: number; dist: number } | null = null;
   let sample: { sector: number; dist: number } | null = null;
+  // K2-1: unanalysed ground of the own land on the way comes before the next unknown tile.
+  let own: { sector: number; dist: number } | null = null;
   for (const dir of [1, -1]) {
     for (let k = 1; k < n; k++) {
       const i = (start + dir * k + n * n) % n;
@@ -108,10 +110,11 @@ export function nearestUnknown(state: GameState, u: Unit): ExploreTarget {
         break;
       }
       if (survey && !st.assayed![String(body.id)]?.includes(i) && (!sample || k < sample.dist)) sample = { sector: i, dist: k };
+      if (survey && body.sectors[i]!.owner === st.id && !st.assayed![String(body.id)]?.includes(i) && (!own || k < own.dist)) own = { sector: i, dist: k };
       if (k === n - 1) why.push(`${dir > 0 ? 'doğu' : 'batı'} yönünde bilinmeyen alan kalmadı`);
     }
   }
-  const pick = best ?? sample;
+  const pick = own && (!best || own.dist <= best.dist) ? own : (best ?? sample);
   return pick ? { sector: pick.sector, reason: '' } : { sector: null, reason: why.length ? why.join('; ') : taken.size ? 'kalan hedeflere diğer ekipler gidiyor' : 'erişilebilir bilinmeyen alan yok' };
 }
 

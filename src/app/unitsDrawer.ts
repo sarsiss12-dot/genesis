@@ -9,7 +9,7 @@
  * Space ships / orbit fleets are not listed (F7/F8).
  */
 import { sectorOf } from '../sim/coords';
-import { unitEtaH } from '../sim/assign';
+import { autoExplore, autoExploreCommand, unitEtaH } from '../sim/assign';
 import { effectiveSpeed, paceText } from '../sim/pace';
 import { groupStatus, rangeNow, vehicleStats } from '../sim/vehicles';
 import { morphInto } from './morph';
@@ -71,7 +71,7 @@ function statusText(state: GameState, u: Unit): string {
   const body = state.bodies.find((b) => b.id === u.bodyId);
   const n = body?.sectors.length ?? 1;
   const here = `s${sectorOf(u.angle, n)}`;
-  if (u.surveyEnd >= 0) return `${here} · analiz (~${Math.max(0, Math.ceil((u.surveyEnd - state.tick) / 60))} sa)`;
+  if (u.surveyEnd >= 0) return `${here} · ${u.surveyDeep ? 'derin tarama' : 'analiz'} (~${Math.max(0, Math.ceil((u.surveyEnd - state.tick) / 60))} sa)`;
   if (u.kind === 'vehicle' && u.vehicle && 'task' in u.vehicle) {
     const t = u.vehicle.task;
     return `${here} · ${TASK_LABEL[t.kind] ?? t.kind}${t.kind === 'move' ? ` → s${t.sector}` : ''}${u.surveyAt !== undefined ? ` (analiz s${u.surveyAt})` : ''}${etaText(state, u)}`;
@@ -136,6 +136,12 @@ function compose(root: HTMLElement, host: UnitsHost, ui: UnitsUi, rerender: () =
     h.dataset.role = 'ud-body-head';
     h.setAttribute('aria-expanded', String(open));
     if (!open) continue;
+    // K2-1: one tap sends the idle unit that gets to new ground first; it maps, samples and refuels by itself.
+    const ax = autoExplore(s, host.player, bid);
+    const go = btn(ax.pick ? `Otomatik keşif · ${ax.pick.kind === 'vehicle' ? 'araç' : 'ekip'} #${ax.pick.unitId} → s${ax.pick.target} ~${ax.pick.travelH} sa` : `Otomatik keşif: ${ax.busy ? `${ax.busy} birim görevde` : 'birim yok'}`, ax.pick ? 'En yakın bilinmeyen alana otomatik keşif ve yüzey analizi' : `Başlatılamaz: ${ax.reason}`, () => ax.pick && host.submit({ issuer: host.player, cmd: autoExploreCommand(ax.pick) }), sec);
+    go.dataset.role = 'ud-auto';
+    go.disabled = !ax.pick;
+    if (!ax.pick && ax.reason) mk('small', sec, ax.reason, 'hint').dataset.role = 'ud-auto-why';
     for (const g of Object.keys(GROUP_LABEL) as Group[]) {
       const us = shown.filter((u) => unitGroup(u) === g).sort((a, b) => a.id - b.id);
       if (!us.length) continue;

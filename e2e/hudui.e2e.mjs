@@ -227,7 +227,8 @@ export async function runHudUi(browser, baseUrl, outDir, check) {
     // --- map overlays
     await click(page, page.locator('[data-module="map"]'), t);
     await wait(page, 150);
-    for (const k of ['zones', 'grid', 'survey']) await click(page, page.locator(`#module-panel [data-overlay="${k}"]`), t);
+    // K2-1: the resource layer is already on in species worlds; a second tap would turn it off.
+    for (const k of ['zones', 'grid', 'survey']) if (!(await page.evaluate((k) => window.__genesis.game.hudUi.overlays[k], k))) await click(page, page.locator(`#module-panel [data-overlay="${k}"]`), t);
     await wait(page, 400);
     const ov = await page.evaluate(() => {
       const o = window.__genesis.game.hudUi.overlay;
