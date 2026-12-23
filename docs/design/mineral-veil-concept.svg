@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="670" viewBox="0 0 1200 670">
+<title>GENESIS — doğal maden damarları, bilgi katmanları (tasarım şeması)</title>
+<desc>Aynı yüzeyin normal görünümü ve maden araştırma katmanı. Yüzeyde birkaç küçük doğal belirti, alt katmanda seyrek ve düzensiz biçimli bakır, demir, titanyum damarları; karanlık taranmamış derinlik. Temsili, gerçek oyun ekranı değildir.</desc>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#080b11"/><stop offset="1" stop-color="#203a51"/></linearGradient>
+ <linearGradient id="earth" x2="0" y2="1"><stop stop-color="#675645"/><stop offset="1" stop-color="#2b2728"/></linearGradient>
+ <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2,8 8,-2 M2,10 10,2" stroke="#b3a585" opacity=".48" stroke-width="1"/></pattern>
+ <clipPath id="a"><rect x="24" y="78" width="1152" height="232" rx="8"/></clipPath>
+ <clipPath id="b"><rect x="24" y="366" width="1152" height="264" rx="8"/></clipPath>
+ <g id="terrain"><rect width="1152" height="264" fill="url(#sky)"/><g fill="#b1b9c3" opacity=".5"><circle cx="95" cy="16" r="1"/><circle cx="220" cy="25" r=".7"/><circle cx="325" cy="10" r=".8"/><circle cx="820" cy="12" r=".7"/><circle cx="1025" cy="28" r="1"/></g>
+ <path d="M0 99 Q122 65 241 58 Q351 48 446 55 L490 41 530 55 Q660 56 755 75 Q862 83 934 93 Q1048 110 1152 135 V264 H0Z" fill="url(#earth)"/>
+ <path d="M0 126 Q170 93 291 96 T550 101 Q690 99 790 114 T1152 157" stroke="#917965" stroke-width="12" opacity=".35" fill="none"/>
+ <path d="M0 175 Q150 143 280 144 Q375 146 500 154 T760 171 T1152 216" stroke="#302c2e" stroke-width="25" fill="none" opacity=".9"/>
+ <path d="M0 99 Q122 65 241 58 Q351 48 446 55 L490 41 530 55 Q660 56 755 75 Q862 83 934 93 Q1048 110 1152 135" stroke="#9a8667" stroke-width="2" fill="none"/>
+ <g fill="#bdba97" stroke="#252b26" stroke-width="1.2"><path d="M152 68v-12q5-14 17-14h38q13 0 18 10v10z"/><ellipse cx="187" cy="49" rx="10" ry="4" fill="#717d77"/><path d="M237 58v-13q6-11 15-11h31q13 0 17 9v13z" fill="#98a6a0"/><path d="M322 55v-12l13-10h23l14 10v11z" fill="#b8a77e"/></g>
+ <g fill="#c5aa7b" opacity=".8"><path d="M110 78l8-5 7 1 4 4-6 3z"/><path d="M119 83l7-2 5 3-4 3z"/><path d="M680 67l9-4 8 6-9 2z" fill="#8aac96"/></g><g stroke="#75896e" stroke-width="2" opacity=".8"><path d="M390 55v-7m0 5-5-4m0 0-2-4M574 58v-7m8 8v-9m-8 4 5-5M961 97v-8m0 5 4-6"/></g></g>
+</defs>
+<rect width="1200" height="670" fill="#101418"/>
+<g font-family="system-ui,Segoe UI,sans-serif" fill="#ddd6c5">
+<text x="26" y="29" font-size="20" letter-spacing="4">G E N E S I S</text><text x="1174" y="28" font-size="13" text-anchor="end" fill="#a69f90">TASARIM ŞEMASI · GERÇEK OYUN EKRANI DEĞİL</text>
+<text x="26" y="64" font-weight="600" font-size="17">Normal yüzey</text><text x="1174" y="64" font-size="13" text-anchor="end" fill="#a8aaa5">Yalnızca yüzeye çıkmış doğal belirtiler</text>
+<g clip-path="url(#a)"><use href="#terrain" x="24" y="78"/><path d="M24 204 Q194 171 315 174 T574 179 Q714 177 814 192 T1176 235 V310 H24Z" fill="#17191b" opacity=".75"/></g><rect x="24" y="78" width="1152" height="232" rx="8" stroke="#494741" fill="none"/>
+<text x="26" y="352" font-size="17" font-weight="600">Maden / yeraltı araştırma katmanı</text><text x="1174" y="352" font-size="13" text-anchor="end" fill="#a8aaa5">Taranmış derinlikler görünür, bilinmeyen kısım karanlık</text>
+<g clip-path="url(#b)"><use href="#terrain" x="24" y="366"/>
+<path d="M24 565 C170 549 228 596 345 576 S549 539 665 577 S810 581 925 574 S1074 631 1176 593 V630 H24Z" fill="#0b0e12"/>
+<path d="M32 515q105-21 168-14l21 4-10 8-36-1-25 8-35 0-23 11-38-1z" fill="#9e8770" opacity=".72"/>
+<path d="M185 485l17-7 22 5 17-5 22 10-11 5-29 2-17 9-17-5-19-3z" fill="#8e5e48" stroke="#bd8b69" stroke-width=".7"/>
+<path d="M224 497l12 5 13 13 28 2 13 9-4 7-24-7-17-11-15-2z" fill="#8e5e48" stroke="#bd8b69" stroke-width=".7"/>
+<path d="M616 483l15-8 19 9 11-3 9 8-15 7-22-5-16 2z M667 494l11-2 8 10-19 5-8-5z" fill="#668d7b" stroke="#97b3a3" stroke-width=".7"/>
+<path d="M485 555l13-8 24 1 11 7 25-3 23 14-16 8-26-2-19 10-22-4-18-10z" fill="#71879a" stroke="#a9b8c5" stroke-width=".8"/>
+<path d="M924 527l10-10 28-6 18 8 23-1 18 14-11 9-12-3-20 9-24-6-24 1z" fill="url(#hatch)" stroke="#a79978" stroke-dasharray="4 3" stroke-width="1.2"/>
+<g font-size="11" font-weight="600" text-anchor="middle">
+ <rect x="218" y="479" width="19" height="19" rx="2" fill="#1b1a1b" stroke="#ba8d72"/><text x="227.5" y="492" fill="#ddbc9f">Fe</text>
+ <rect x="646" y="468" width="19" height="19" rx="2" fill="#1b1a1b" stroke="#91b5a0"/><text x="655.5" y="481" fill="#b3d8c3">Cu</text>
+ <rect x="523" y="547" width="19" height="19" rx="2" fill="#1b1a1b" stroke="#a0b7cc"/><text x="532.5" y="560" fill="#d1dbea">Ti</text>
+ <rect x="962" y="519" width="18" height="18" rx="2" fill="#1b1a1b" stroke="#b8aa85" stroke-dasharray="3 2"/><text x="971" y="532" fill="#d9c9a8">?</text>
+</g><text x="804" y="616" font-size="13" fill="#666968">Taranmamış derinlik</text>
+</g><rect x="24" y="366" width="1152" height="264" rx="8" stroke="#494741" fill="none"/>
+<text x="26" y="654" font-size="12" fill="#a6a094">Seyrek, düzensiz yataklar · Küçük sabit etiket · Boş karolar · Sembol sadece bilinen yatağa · Ölçekler temsili</text>
+</g></svg>
