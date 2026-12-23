@@ -368,11 +368,12 @@ export class EconomyPanel {
     const tb = this.add('tbody', '', undefined, table);
     const locked: string[] = [];
     for (const m of MATERIALS) {
-      if (lockedReason(m)) {
-        locked.push(MATERIAL_LABEL[m].toLowerCase());
-        continue;
-      }
       const st = col.stock[m] ?? 0;
+      // Locked for this state, not for good: once researched (or held) a material has its line.
+      if (lockedReason(m, me)) {
+        locked.push(MATERIAL_LABEL[m].toLowerCase());
+        if (!st || m === 'water') continue;
+      }
       const rs = plan.reserved[m] ?? 0;
       const d = plan.delta[m] ?? 0;
       const tgt = targetOf(col, m);
@@ -396,7 +397,7 @@ export class EconomyPanel {
     if (reasons.general.length) this.add('p', `Durum: ${reasons.general.join('; ')}`, 'warn', pane).dataset.role = 'ep-reasons';
     const mineNotes = [...reasons.by.entries()].filter(([m]) => m !== this.material).map(([m, l]) => `${MATERIAL_LABEL[m]}: ${l[0]}`);
     if (mineNotes.length) this.add('p', mineNotes.slice(0, 3).join('; '), 'warn', pane).dataset.role = 'ep-mine-notes';
-    this.add('p', `Kilitli (F5 ve sonrası): ${locked.join(', ')}. Su/çözücü pompayla alınır, kazılmaz.`, 'hint', pane).dataset.role = 'ep-locked';
+    this.add('p', `${locked.length > 1 ? `Kilitli (Nadir element çıkarımı): ${locked.filter((x) => x !== 'su').join(', ')}. ` : ''}Su/çözücü pompayla alınır, kazılmaz.`, 'hint', pane).dataset.role = 'ep-locked';
   }
 
   private materialDetail(pane: HTMLElement, col: Colony, m: Material, reasons: string[]): void {

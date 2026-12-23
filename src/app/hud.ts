@@ -8,7 +8,9 @@ import { morphChildren } from './morph';
  */
 import { isOcean } from '../sim/coords';
 import { BUILDING_FUNCTION, deepDepth, LAYER_LABEL, unitStateText } from './labels';
-import { depositKnowledge, depositText } from '../sim/knowledge';
+import { depositKnowledge, depositText, oreKnowledge } from '../sim/knowledge';
+import { veinOf } from '../sim/veins';
+import { oreShort } from './oreCard';
 import { SPEEDS, TICK_SECONDS } from '../sim/constants';
 import { claimOn, claimPreview } from '../sim/claim';
 import { isKnown } from '../sim/explore';
@@ -19,7 +21,7 @@ import { orderEta, TilePanel } from './tilePanel';
 import { matText } from './economyPanel';
 import { bodyActivity } from './activity';
 import { SCOUT_TEAM_DEFAULT, SCOUT_TRAIN_H, teamCheck, teamCost } from '../sim/teams';
-import { type GameState, BUILDING_TYPES, type Body, type Id, type Resource } from '../sim/types';
+import { type GameState, BUILDING_TYPES, type Body, type Id, RESOURCES, type Resource } from '../sim/types';
 import { blockedText } from '../sim/speciesRules';
 import { BUILDING_STYLE, cardPreview, knowsFn } from './render';
 import { frameSightFn } from '../sim/sight';
@@ -27,7 +29,7 @@ import type { Game } from './game';
 import { summary, type ResKind, type ResSummary, type Scope } from './hudData';
 import { icon, type IconName } from './icons';
 import { dayText, elementTile, findsOf, journal, placeText } from './discovery';
-import { buildOverlay, NO_OVERLAYS, overlayLegend, type OverlayData, type OverlayFlags } from './overlays';
+import { buildOverlay, knownParts, NO_OVERLAYS, overlayLegend, type OverlayData, type OverlayFlags } from './overlays';
 import { rangeNow } from '../sim/vehicles';
 import { newVehicleUi, renderVehicles, TASK_LABEL, vehicleSig, type VehicleUi } from './vehiclePanel';
 import { applyResearchJump, renderResearch, researchSig, type ResearchUi } from './researchPanel';
@@ -693,8 +695,9 @@ export class Hud {
       };
       const all = this.btn('Hepsi', 'Bütün elementleri göster', pickEl(null), fr);
       all.classList.toggle('active', this.element === null);
-      for (const f of finds) {
-        const b = this.btn('', `Yalnız ${MATERIAL_LABEL[f.res]} yatakları`, pickEl(f.res), fr);
+      const parts = g.player === null ? new Set<Resource>() : knownParts(g.state, g.player, this.focusBody());
+      for (const f of RESOURCES.filter((r) => parts.has(r) || finds.some((x) => x.res === r)).map((res) => ({ res }))) {
+        const b = this.btn('', `Yalnız ${MATERIAL_LABEL[f.res]} yatakları ve onu içeren cevherler`, pickEl(f.res), fr);
         b.dataset.element = f.res;
         b.classList.toggle('active', this.element === f.res);
         b.setAttribute('aria-pressed', String(this.element === f.res));
@@ -963,6 +966,12 @@ export class Hud {
         const k = depositKnowledge(s, g.player, body, sec, under ? 'underground' : 'surface');
         if (k.level !== 'unknown') line(`${under ? 'Yeraltı' : 'Yüzey'}: ${depositText(k)}${under && k.items.length ? ` · ${deepDepth(body, sec, k)}` : ''}`).dataset.role = 'card-ore';
         else if (under) line('Yeraltı: karanlık, taranmadı', 'hint').dataset.role = 'card-ore';
+        // ENDÜSTRİ-1: grade and components of what was read, one short line per deposit.
+        for (const it of k.items) {
+          const v = it.resource === 'water' ? undefined : veinOf(body, under ? 'underground' : 'surface', it.resource, sec.index);
+          const o = v && oreKnowledge(s, g.player, body, v);
+          if (o) line(oreShort(it.resource, o), 'hint').dataset.role = 'card-grade';
+        }
       }
       // KOMPLEKS-1: the tile's macro slots first; while placing, nothing else is in the way.
       if (own) this.tile.render(c, me, body, sec);

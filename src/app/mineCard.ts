@@ -10,6 +10,7 @@ import type { Envelope } from '../sim/commands';
 import type { Body, Colony, GameState, MacroComplex, PoliticalState, Resource, Sector } from '../sim/types';
 import { elementTile } from './discovery';
 import { num } from './effects';
+import { oreCard } from './oreCard';
 
 const short = (t: number) => (t >= 10_000 ? `${Math.floor(t / 1000)}k` : String(t));
 const reserve = (o: MineOption) => `${o.exact ? '' : '~'}${num(o.tonnes)} t kalan (${o.exact ? 'ölçülmüş' : 'tahmini'})`;
@@ -49,7 +50,10 @@ export function mineCard(box: HTMLElement, s: GameState, me: PoliticalState, col
   const out = el(top, 'span', 'mine-out', '', 'mine-real');
   el(out, 'b', '', `${real ? real.amount : 0} t/sa`);
   el(out, 'small', '', real && real.res !== res ? `son saat ${MATERIAL_LABEL[real.res!]}` : done ? 'son saat' : 'henüz saat dolmadı');
-  if (o) el(d, 'p', 'hint', `${reserve(o)} · en çok ${rate} t/sa${o.yield < 1000 ? ` · komşu karodan, verim %${o.yield / 10}` : ''}`, 'mine-info');
+  if (o) el(d, 'p', 'hint', `${reserve(o)} · en çok ${rate} t/sa${o.dist > 0 ? ' · komşu karodan' : ''}${o.yield !== 1000 ? ` · verim %${Math.round(o.yield / 10)}` : ''}`, 'mine-info');
+  // ENDÜSTRİ-1: what the rock holds, and what a refinery won from it in the last hour.
+  if (o && res !== 'water') oreCard(d, me, o);
+  if (real?.by?.length) el(d, 'p', 'hint', `Yan ürün (son saat): ${real.by.map(([r, t]) => `${MATERIAL_LABEL[r]} +${t} t`).join(', ')}`, 'mine-by');
   if (now?.res && now.res !== res) el(d, 'p', 'hint', `Bu saat sıra: ${MATERIAL_LABEL[now.res]}`, 'mine-next');
   if (now?.reason) el(d, 'p', now.amount > 0 ? 'hint' : 'warn', now.reason, 'mine-why');
   if (!list.length) {

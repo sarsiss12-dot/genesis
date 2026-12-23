@@ -99,6 +99,7 @@ export function figures(state: GameState, body: Body, sec: Sector, plan: Economy
   const dug = new Map<Resource, number>();
   const idle = new Set<string>();
   for (const mp of plan.mines.filter((x) => x.sector === sec.index && (x.complex === undefined ? x.layer === 'surface' || !!sec.undergroundBuildings.mine : !sec.macro || sec.macro.some((c) => c.id === x.complex)))) {
+    for (const [r, t] of mp.by ?? []) dug.set(r, (dug.get(r) ?? 0) + t);
     if (mp.amount > 0 && mp.res) dug.set(mp.res, (dug.get(mp.res) ?? 0) + mp.amount);
     else if (mp.reason) idle.add(mp.reason);
   }

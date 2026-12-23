@@ -13,7 +13,7 @@ export interface Find extends FoundRecord {
   res: Resource;
 }
 /** Compounds are resources, not elements: they get an honest title. */
-const COMPOUND: readonly Resource[] = ['water', 'silicate'];
+const COMPOUND: readonly Resource[] = ['water', 'silicate', 'phosphate'];
 export const NOTICE_MS = 3000;
 
 export function findsOf(state: Pick<GameState, 'states'>, player: Id | null): Find[] {

@@ -3,7 +3,7 @@
  * hour by the game and drawn by the renderer; only the viewer's own data and
  * sectors it knows are used (no foreign or unexplored information).
  */
-import { depositKnowledge, RESOURCE_SYMBOL, UNKNOWN_SYMBOL } from '../sim/knowledge';
+import { depositKnowledge, oreKnowledge, RESOURCE_SYMBOL, UNKNOWN_SYMBOL } from '../sim/knowledge';
 import { colonyFlows } from '../sim/life';
 import { planHour, rangeSectors, ZONE_LABEL } from '../sim/economy';
 import { DEEPEST_M, depthBand, kindFor, pieceSeed, SHALLOW_M } from '../sim/geology';
@@ -155,7 +155,13 @@ export function buildOverlay(state: GameState, viewer: Id, bodyId: Id, flags: Ov
           if (k.signal > 0) out.survey.push({ sector: i, layer, material: null, glyph: UNKNOWN_SYMBOL, amount: null, exact: false, signal: k.signal, items: [] });
           return;
         }
-        const list = filter ? k.items.filter((x) => x.resource === filter) : k.items;
+        // ENDÜSTRİ-1: the filter also keeps ores the viewer knows to hold the chosen one as a component.
+        const holds = (r: Resource) => {
+          if (!filter || r === filter) return true;
+          const v = veinOf(body, layer, r, i);
+          return !!v && !!oreKnowledge(state, viewer, body, v)?.parts?.some((p) => p.resource === filter);
+        };
+        const list = filter ? k.items.filter((x) => holds(x.resource)) : k.items;
         const item = (res: Resource, t: number, v: Vein | undefined, rank: number): SeamItem => {
           const next = (d: number) => (i + d + n) % n;
           const goes = (d: number) => read(next(d)) && amount(next(d), res) > 0 && t > 0 && (v ? v.sectors.includes(next(d)) : !veinOf(body, layer, res, next(d)));
@@ -174,7 +180,7 @@ export function buildOverlay(state: GameState, viewer: Id, bodyId: Id, flags: Ov
         };
         const items = list.map((x, rank) => item(x.resource, x.amount, veinOf(body, layer, x.resource, i), rank));
         // A worked-out part of a deposit this viewer has read stays visible as an empty bed.
-        for (const v of body.veins ?? []) if (v.layer === layer && v.sectors.includes(i) && (!filter || v.resource === filter) && (map(body.sectors[i]!, layer)[v.resource] ?? 0) <= 0 && (layer === 'surface' || buriedRead(st, body, i, v.resource))) items.push(item(v.resource, 0, v, items.length));
+        for (const v of body.veins ?? []) if (v.layer === layer && v.sectors.includes(i) && holds(v.resource) && (map(body.sectors[i]!, layer)[v.resource] ?? 0) <= 0 && (layer === 'surface' || buriedRead(st, body, i, v.resource))) items.push(item(v.resource, 0, v, items.length));
         // Side by side at the surface: what runs in from the left first, what goes on to the right last.
         if (layer === 'surface') {
           const all = k.items.map((x) => item(x.resource, x.amount, veinOf(body, layer, x.resource, i), 0)).sort((a, b) => Number(b.left) - Number(a.left) || Number(a.right) - Number(b.right) || a.seed - b.seed);
@@ -186,6 +192,13 @@ export function buildOverlay(state: GameState, viewer: Id, bodyId: Id, flags: Ov
       });
     }
   }
+  return out;
+}
+/** ENDÜSTRİ-1: components the viewer knows in the ores of a body (filter choices beside what was found itself). */
+export function knownParts(state: GameState, viewer: Id, bodyId: Id): Set<Resource> {
+  const body = state.bodies.find((b) => b.id === bodyId);
+  const out = new Set<Resource>();
+  for (const v of body?.veins ?? []) for (const p of oreKnowledge(state, viewer, body!, v)?.parts ?? []) out.add(p.resource);
   return out;
 }
 const map = (sec: Sector, layer: Vein['layer']) => (layer === 'surface' ? sec.surface : sec.underground);

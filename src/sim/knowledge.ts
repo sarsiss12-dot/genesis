@@ -61,7 +61,7 @@ export const RESOURCE_SYMBOL: Record<Resource, string> = {
   uranium: 'U',
   silicon: 'Si',
   magnesium: 'Mg',
-  phosphate: 'P',
+  phosphate: 'PO₄',
   boron: 'B',
   rareEarth: 'NT',
 };

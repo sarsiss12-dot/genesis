@@ -1,0 +1,2265 @@
+{
+ "seeds": 150,
+ "sets": {
+  "home 50": {
+   "silicate": {
+    "weight": 100,
+    "worlds": 150,
+    "absentPct": 0,
+    "veinsPer64": 5.37,
+    "tonnesPerTile": 2163.8,
+    "veinT": [
+     9000,
+     18305,
+     58831
+    ],
+    "gradePct": [
+     67.6059,
+     90,
+     94
+    ],
+    "depthM": [
+     250,
+     860,
+     2420
+    ],
+    "openPct": 62,
+    "deepPct": 17,
+    "asPartPerTile": 0
+   },
+   "iron": {
+    "weight": 85,
+    "worlds": 150,
+    "absentPct": 0,
+    "veinsPer64": 4.87,
+    "tonnesPerTile": 1364.5,
+    "veinT": [
+     4000,
+     10315,
+     48492
+    ],
+    "gradePct": [
+     39.3915,
+     50,
+     62.6212
+    ],
+    "depthM": [
+     260,
+     880,
+     2350
+    ],
+    "openPct": 60,
+    "deepPct": 18,
+    "asPartPerTile": 88.27
+   },
+   "silicon": {
+    "weight": 80,
+    "worlds": 150,
+    "absentPct": 0,
+    "veinsPer64": 3.29,
+    "tonnesPerTile": 1088,
+    "veinT": [
+     4672,
+     16578,
+     45903
+    ],
+    "gradePct": [
+     50.8451,
+     71.6856,
+     90.6136
+    ],
+    "depthM": [
+     200,
+     690,
+     2210
+    ],
+    "openPct": 43,
+    "deepPct": 27,
+    "asPartPerTile": 0
+   },
+   "aluminum": {
+    "weight": 60,
+    "worlds": 150,
+    "absentPct": 0,
+    "veinsPer64": 2.43,
+    "tonnesPerTile": 573.3,
+    "veinT": [
+     2884,
+     9881,
+     35203
+    ],
+    "gradePct": [
+     19.24,
+     26.0601,
+     33.0687
+    ],
+    "depthM": [
+     290,
+     870,
+     2410
+    ],
+    "openPct": 48,
+    "deepPct": 23,
+    "asPartPerTile": 18.42
+   },
+   "carbon": {
+    "weight": 45,
+    "worlds": 150,
+    "absentPct": 0,
+    "veinsPer64": 3.11,
+    "tonnesPerTile": 391.1,
+    "veinT": [
+     2200,
+     2708,
+     22630
+    ],
+    "gradePct": [
+     55.6031,
+     70,
+     82.2753
+    ],
+    "depthM": [
+     240,
+     870,
+     2500
+    ],
+    "openPct": 67,
+    "deepPct": 14,
+    "asPartPerTile": 0
+   },
+   "magnesium": {
+    "weight": 35,
+    "worlds": 150,
+    "absentPct": 4.7,
+    "veinsPer64": 1.53,
+    "tonnesPerTile": 272.7,
+    "veinT": [
+     2755,
+     7762,
+     26349
+    ],
+    "gradePct": [
+     17.3147,
+     24.3228,
+     30.7065
+    ],
+    "depthM": [
+     230,
+     850,
+     2370
+    ],
+    "openPct": 41,
+    "deepPct": 23,
+    "asPartPerTile": 23.84
+   },
+   "phosphate": {
+    "weight": 30,
+    "worlds": 150,
+    "absentPct": 8,
+    "veinsPer64": 1.35,
+    "tonnesPerTile": 195.2,
+    "veinT": [
+     2530,
+     6602,
+     20046
+    ],
+    "gradePct": [
+     18.0863,
+     24.9023,
+     32.2541
+    ],
+    "depthM": [
+     300,
+     740,
+     2260
+    ],
+    "openPct": 56,
+    "deepPct": 15,
+    "asPartPerTile": 1.37
+   },
+   "copper": {
+    "weight": 25,
+    "worlds": 150,
+    "absentPct": 0,
+    "veinsPer64": 2.39,
+    "tonnesPerTile": 248,
+    "veinT": [
+     2600,
+     2600,
+     17549
+    ],
+    "gradePct": [
+     1.0519,
+     1.2,
+     1.427
+    ],
+    "depthM": [
+     260,
+     640,
+     2280
+    ],
+    "openPct": 71,
+    "deepPct": 12,
+    "asPartPerTile": 18.43
+   },
+   "nickel": {
+    "weight": 18,
+    "worlds": 150,
+    "absentPct": 37.3,
+    "veinsPer64": 0.73,
+    "tonnesPerTile": 81.5,
+    "veinT": [
+     1571,
+     5732,
+     15371
+    ],
+    "gradePct": [
+     1.2239,
+     1.5648,
+     2.1608
+    ],
+    "depthM": [
+     260,
+     870,
+     2450
+    ],
+    "openPct": 22,
+    "deepPct": 30,
+    "asPartPerTile": 1.95
+   },
+   "titanium": {
+    "weight": 15,
+    "worlds": 150,
+    "absentPct": 39.3,
+    "veinsPer64": 0.79,
+    "tonnesPerTile": 70.9,
+    "veinT": [
+     1819,
+     4389,
+     11593
+    ],
+    "gradePct": [
+     4.4126,
+     6.1402,
+     7.8635
+    ],
+    "depthM": [
+     260,
+     530,
+     2210
+    ],
+    "openPct": 35,
+    "deepPct": 27,
+    "asPartPerTile": 21.06
+   },
+   "boron": {
+    "weight": 12,
+    "worlds": 150,
+    "absentPct": 56,
+    "veinsPer64": 0.49,
+    "tonnesPerTile": 28.5,
+    "veinT": [
+     1290,
+     2914,
+     7762
+    ],
+    "gradePct": [
+     11.3742,
+     15.4476,
+     19.7726
+    ],
+    "depthM": [
+     260,
+     750,
+     2460
+    ],
+    "openPct": 39,
+    "deepPct": 24,
+    "asPartPerTile": 3.03
+   },
+   "lithium": {
+    "weight": 8,
+    "worlds": 150,
+    "absentPct": 66.7,
+    "veinsPer64": 0.41,
+    "tonnesPerTile": 9,
+    "veinT": [
+     623,
+     973,
+     3054
+    ],
+    "gradePct": [
+     0.8823,
+     1.3043,
+     1.6976
+    ],
+    "depthM": [
+     230,
+     540,
+     2270
+    ],
+    "openPct": 26,
+    "deepPct": 28,
+    "asPartPerTile": 1.94
+   },
+   "rareEarth": {
+    "weight": 6,
+    "worlds": 150,
+    "absentPct": 80,
+    "veinsPer64": 0.22,
+    "tonnesPerTile": 5.1,
+    "veinT": [
+     646,
+     1097,
+     2910
+    ],
+    "gradePct": [
+     2.335,
+     3.0816,
+     3.5919
+    ],
+    "depthM": [
+     250,
+     540,
+     2270
+    ],
+    "openPct": 24,
+    "deepPct": 33,
+    "asPartPerTile": 2.79
+   },
+   "tungsten": {
+    "weight": 4,
+    "worlds": 150,
+    "absentPct": 75.3,
+    "veinsPer64": 0.26,
+    "tonnesPerTile": 5.8,
+    "veinT": [
+     459,
+     986,
+     3225
+    ],
+    "gradePct": [
+     0.4221,
+     0.5367,
+     0.7635
+    ],
+    "depthM": [
+     220,
+     460,
+     2030
+    ],
+    "openPct": 13,
+    "deepPct": 23,
+    "asPartPerTile": 0.02
+   },
+   "uranium": {
+    "weight": 2,
+    "worlds": 150,
+    "absentPct": 90,
+    "veinsPer64": 0.11,
+    "tonnesPerTile": 1,
+    "veinT": [
+     128,
+     565,
+     1282
+    ],
+    "gradePct": [
+     0.2415,
+     0.3076,
+     0.3746
+    ],
+    "depthM": [
+     440,
+     1920,
+     2570
+    ],
+    "openPct": 19,
+    "deepPct": 50,
+    "asPartPerTile": 0.1
+   },
+   "gold": {
+    "weight": 0,
+    "worlds": 150,
+    "absentPct": 100,
+    "veinsPer64": 0,
+    "tonnesPerTile": 0,
+    "veinT": [
+     0,
+     0,
+     0
+    ],
+    "gradePct": [
+     0,
+     0,
+     0
+    ],
+    "depthM": [
+     0,
+     0,
+     0
+    ],
+    "openPct": 0,
+    "deepPct": 0,
+    "asPartPerTile": 0.21
+   },
+   "iridium": {
+    "weight": 0,
+    "worlds": 150,
+    "absentPct": 100,
+    "veinsPer64": 0,
+    "tonnesPerTile": 0,
+    "veinT": [
+     0,
+     0,
+     0
+    ],
+    "gradePct": [
+     0,
+     0,
+     0
+    ],
+    "depthM": [
+     0,
+     0,
+     0
+    ],
+    "openPct": 0,
+    "deepPct": 0,
+    "asPartPerTile": 0.01
+   },
+   "platinum": {
+    "weight": 0,
+    "worlds": 150,
+    "absentPct": 100,
+    "veinsPer64": 0,
+    "tonnesPerTile": 0,
+    "veinT": [
+     0,
+     0,
+     0
+    ],
+    "gradePct": [
+     0,
+     0,
+     0
+    ],
+    "depthM": [
+     0,
+     0,
+     0
+    ],
+    "openPct": 0,
+    "deepPct": 0,
+    "asPartPerTile": 0.06
+   }
+  },
+  "home 100": {
+   "silicate": {
+    "weight": 100,
+    "worlds": 150,
+    "absentPct": 0,
+    "veinsPer64": 6.35,
+    "tonnesPerTile": 4265.6,
+    "veinT": [
+     14483,
+     31890,
+     98624
+    ],
+    "gradePct": [
+     67.5274,
+     90,
+     94
+    ],
+    "depthM": [
+     250,
+     850,
+     2420
+    ],
+    "openPct": 60,
+    "deepPct": 18,
+    "asPartPerTile": 0
+   },
+   "iron": {
+    "weight": 85,
+    "worlds": 150,
+    "absentPct": 0,
+    "veinsPer64": 5.73,
+    "tonnesPerTile": 2665.9,
+    "veinT": [
+     5000,
+     20629,
+     76912
+    ],
+    "gradePct": [
+     38.5661,
+     50,
+     62.6212
+    ],
+    "depthM": [
+     270,
+     880,
+     2390
+    ],
+    "openPct": 56,
+    "deepPct": 20,
+    "asPartPerTile": 192.45
+   },
+   "silicon": {
+    "weight": 80,
+    "worlds": 150,
+    "absentPct": 0,
+    "veinsPer64": 4.03,
+    "tonnesPerTile": 2176,
+    "veinT": [
+     8412,
+     26635,
+     76199
+    ],
+    "gradePct": [
+     49.7369,
+     71.3594,
+     90.5055
+    ],
+    "depthM": [
+     200,
+     660,
+     2210
+    ],
+    "openPct": 44,
+    "deepPct": 26,
+    "asPartPerTile": 0
+   },
+   "aluminum": {
+    "weight": 60,
+    "worlds": 150,
+    "absentPct": 0,
+    "veinsPer64": 3.01,
+    "tonnesPerTile": 1146.6,
+    "veinT": [
+     5351,
+     18196,
+     58803
+    ],
+    "gradePct": [
+     19.3666,
+     26.1052,
+     33.0687
+    ],
+    "depthM": [
+     290,
+     880,
+     2410
+    ],
+    "openPct": 48,
+    "deepPct": 23,
+    "asPartPerTile": 36.85
+   },
+   "carbon": {
+    "weight": 45,
+    "worlds": 150,
+    "absentPct": 0,
+    "veinsPer64": 3.52,
+    "tonnesPerTile": 785.8,
+    "veinT": [
+     2800,
+     7594,
+     36831
+    ],
+    "gradePct": [
+     54.4838,
+     70,
+     83.814
+    ],
+    "depthM": [
+     240,
+     930,
+     2500
+    ],
+    "openPct": 64,
+    "deepPct": 16,
+    "asPartPerTile": 0
+   },
+   "magnesium": {
+    "weight": 35,
+    "worlds": 150,
+    "absentPct": 0.7,
+    "veinsPer64": 1.88,
+    "tonnesPerTile": 611.4,
+    "veinT": [
+     6073,
+     15366,
+     47756
+    ],
+    "gradePct": [
+     17.276,
+     24.0626,
+     30.7065
+    ],
+    "depthM": [
+     240,
+     860,
+     2350
+    ],
+    "openPct": 41,
+    "deepPct": 23,
+    "asPartPerTile": 49.32
+   },
+   "phosphate": {
+    "weight": 30,
+    "worlds": 150,
+    "absentPct": 2,
+    "veinsPer64": 1.61,
+    "tonnesPerTile": 476,
+    "veinT": [
+     5199,
+     13769,
+     41443
+    ],
+    "gradePct": [
+     18.8307,
+     25.0895,
+     32.1253
+    ],
+    "depthM": [
+     290,
+     740,
+     2260
+    ],
+    "openPct": 54,
+    "deepPct": 15,
+    "asPartPerTile": 3.08
+   },
+   "copper": {
+    "weight": 25,
+    "worlds": 150,
+    "absentPct": 0,
+    "veinsPer64": 2.67,
+    "tonnesPerTile": 557.5,
+    "veinT": [
+     3200,
+     3200,
+     38417
+    ],
+    "gradePct": [
+     1.0347,
+     1.2,
+     1.4612
+    ],
+    "depthM": [
+     240,
+     650,
+     2280
+    ],
+    "openPct": 69,
+    "deepPct": 13,
+    "asPartPerTile": 41.2
+   },
+   "nickel": {
+    "weight": 18,
+    "worlds": 150,
+    "absentPct": 26.7,
+    "veinsPer64": 0.88,
+    "tonnesPerTile": 193.6,
+    "veinT": [
+     2931,
+     11400,
+     30556
+    ],
+    "gradePct": [
+     1.185,
+     1.558,
+     2.0846
+    ],
+    "depthM": [
+     260,
+     870,
+     2450
+    ],
+    "openPct": 22,
+    "deepPct": 32,
+    "asPartPerTile": 4.29
+   },
+   "titanium": {
+    "weight": 15,
+    "worlds": 150,
+    "absentPct": 32,
+    "veinsPer64": 0.98,
+    "tonnesPerTile": 166,
+    "veinT": [
+     3543,
+     8940,
+     22651
+    ],
+    "gradePct": [
+     4.4126,
+     6.1504,
+     7.8439
+    ],
+    "depthM": [
+     260,
+     530,
+     2210
+    ],
+    "openPct": 37,
+    "deepPct": 25,
+    "asPartPerTile": 43.41
+   },
+   "boron": {
+    "weight": 12,
+    "worlds": 150,
+    "absentPct": 46.7,
+    "veinsPer64": 0.65,
+    "tonnesPerTile": 74.5,
+    "veinT": [
+     2580,
+     5639,
+     15396
+    ],
+    "gradePct": [
+     11.3842,
+     15.17,
+     19.6966
+    ],
+    "depthM": [
+     260,
+     820,
+     2390
+    ],
+    "openPct": 41,
+    "deepPct": 27,
+    "asPartPerTile": 7.72
+   },
+   "lithium": {
+    "weight": 8,
+    "worlds": 150,
+    "absentPct": 59.3,
+    "veinsPer64": 0.51,
+    "tonnesPerTile": 21.8,
+    "veinT": [
+     1245,
+     1989,
+     6035
+    ],
+    "gradePct": [
+     0.8823,
+     1.2968,
+     1.6976
+    ],
+    "depthM": [
+     230,
+     550,
+     2270
+    ],
+    "openPct": 28,
+    "deepPct": 29,
+    "asPartPerTile": 3.83
+   },
+   "rareEarth": {
+    "weight": 6,
+    "worlds": 150,
+    "absentPct": 74.7,
+    "veinsPer64": 0.28,
+    "tonnesPerTile": 13,
+    "veinT": [
+     1293,
+     2380,
+     5814
+    ],
+    "gradePct": [
+     2.1939,
+     3.0076,
+     3.6793
+    ],
+    "depthM": [
+     250,
+     580,
+     2270
+    ],
+    "openPct": 19,
+    "deepPct": 38,
+    "asPartPerTile": 5.53
+   },
+   "tungsten": {
+    "weight": 4,
+    "worlds": 150,
+    "absentPct": 72.7,
+    "veinsPer64": 0.29,
+    "tonnesPerTile": 12.9,
+    "veinT": [
+     917,
+     2058,
+     6450
+    ],
+    "gradePct": [
+     0.4259,
+     0.5568,
+     0.7635
+    ],
+    "depthM": [
+     220,
+     470,
+     2030
+    ],
+    "openPct": 14,
+    "deepPct": 26,
+    "asPartPerTile": 0.07
+   },
+   "uranium": {
+    "weight": 2,
+    "worlds": 150,
+    "absentPct": 86.7,
+    "veinsPer64": 0.14,
+    "tonnesPerTile": 2.7,
+    "veinT": [
+     422,
+     963,
+     2567
+    ],
+    "gradePct": [
+     0.2415,
+     0.3076,
+     0.3567
+    ],
+    "depthM": [
+     400,
+     1420,
+     2570
+    ],
+    "openPct": 19,
+    "deepPct": 43,
+    "asPartPerTile": 0.25
+   },
+   "gold": {
+    "weight": 0,
+    "worlds": 150,
+    "absentPct": 100,
+    "veinsPer64": 0,
+    "tonnesPerTile": 0,
+    "veinT": [
+     0,
+     0,
+     0
+    ],
+    "gradePct": [
+     0,
+     0,
+     0
+    ],
+    "depthM": [
+     0,
+     0,
+     0
+    ],
+    "openPct": 0,
+    "deepPct": 0,
+    "asPartPerTile": 0.53
+   },
+   "iridium": {
+    "weight": 0,
+    "worlds": 150,
+    "absentPct": 100,
+    "veinsPer64": 0,
+    "tonnesPerTile": 0,
+    "veinT": [
+     0,
+     0,
+     0
+    ],
+    "gradePct": [
+     0,
+     0,
+     0
+    ],
+    "depthM": [
+     0,
+     0,
+     0
+    ],
+    "openPct": 0,
+    "deepPct": 0,
+    "asPartPerTile": 0.02
+   },
+   "platinum": {
+    "weight": 0,
+    "worlds": 150,
+    "absentPct": 100,
+    "veinsPer64": 0,
+    "tonnesPerTile": 0,
+    "veinT": [
+     0,
+     0,
+     0
+    ],
+    "gradePct": [
+     0,
+     0,
+     0
+    ],
+    "depthM": [
+     0,
+     0,
+     0
+    ],
+    "openPct": 0,
+    "deepPct": 0,
+    "asPartPerTile": 0.14
+   }
+  },
+  "other bodies": {
+   "silicate": {
+    "weight": 100,
+    "worlds": 1220,
+    "absentPct": 7.5,
+    "veinsPer64": 5.24,
+    "tonnesPerTile": 4200.6,
+    "veinT": [
+     13019,
+     37595,
+     113829
+    ],
+    "gradePct": [
+     66.3812,
+     91.4067,
+     94
+    ],
+    "depthM": [
+     270,
+     820,
+     2400
+    ],
+    "openPct": 51,
+    "deepPct": 20,
+    "asPartPerTile": 0
+   },
+   "iron": {
+    "weight": 85,
+    "worlds": 1220,
+    "absentPct": 13.1,
+    "veinsPer64": 4.7,
+    "tonnesPerTile": 3006.7,
+    "veinT": [
+     6722,
+     27837,
+     97421
+    ],
+    "gradePct": [
+     36.8968,
+     50.9829,
+     65.4627
+    ],
+    "depthM": [
+     270,
+     820,
+     2460
+    ],
+    "openPct": 45,
+    "deepPct": 23,
+    "asPartPerTile": 168.56
+   },
+   "silicon": {
+    "weight": 80,
+    "worlds": 1220,
+    "absentPct": 17.1,
+    "veinsPer64": 3.42,
+    "tonnesPerTile": 1887.7,
+    "veinT": [
+     8458,
+     26091,
+     78320
+    ],
+    "gradePct": [
+     51.0838,
+     70.2822,
+     90.9883
+    ],
+    "depthM": [
+     220,
+     580,
+     2210
+    ],
+    "openPct": 43,
+    "deepPct": 24,
+    "asPartPerTile": 0
+   },
+   "aluminum": {
+    "weight": 60,
+    "worlds": 1220,
+    "absentPct": 27.5,
+    "veinsPer64": 2.35,
+    "tonnesPerTile": 955.3,
+    "veinT": [
+     5237,
+     17806,
+     62679
+    ],
+    "gradePct": [
+     18.9986,
+     25.9092,
+     33.2762
+    ],
+    "depthM": [
+     310,
+     880,
+     2460
+    ],
+    "openPct": 48,
+    "deepPct": 23,
+    "asPartPerTile": 33.54
+   },
+   "carbon": {
+    "weight": 45,
+    "worlds": 1220,
+    "absentPct": 48.1,
+    "veinsPer64": 1.34,
+    "tonnesPerTile": 393.7,
+    "veinT": [
+     2800,
+     12573,
+     46113
+    ],
+    "gradePct": [
+     50.3317,
+     70,
+     85.8361
+    ],
+    "depthM": [
+     260,
+     770,
+     2280
+    ],
+    "openPct": 48,
+    "deepPct": 19,
+    "asPartPerTile": 0
+   },
+   "magnesium": {
+    "weight": 35,
+    "worlds": 1220,
+    "absentPct": 62.7,
+    "veinsPer64": 0.86,
+    "tonnesPerTile": 250.8,
+    "veinT": [
+     4703,
+     13335,
+     42569
+    ],
+    "gradePct": [
+     16.9919,
+     23.3282,
+     30.3936
+    ],
+    "depthM": [
+     300,
+     810,
+     2380
+    ],
+    "openPct": 39,
+    "deepPct": 24,
+    "asPartPerTile": 51.61
+   },
+   "phosphate": {
+    "weight": 30,
+    "worlds": 1220,
+    "absentPct": 68.1,
+    "veinsPer64": 0.73,
+    "tonnesPerTile": 203.1,
+    "veinT": [
+     4363,
+     13266,
+     38736
+    ],
+    "gradePct": [
+     17.6684,
+     24.7611,
+     31.1062
+    ],
+    "depthM": [
+     260,
+     870,
+     2470
+    ],
+    "openPct": 50,
+    "deepPct": 23,
+    "asPartPerTile": 3
+   },
+   "copper": {
+    "weight": 25,
+    "worlds": 1220,
+    "absentPct": 43.4,
+    "veinsPer64": 1.53,
+    "tonnesPerTile": 521.9,
+    "veinT": [
+     3200,
+     16471,
+     50935
+    ],
+    "gradePct": [
+     0.8964,
+     1.2,
+     1.562
+    ],
+    "depthM": [
+     240,
+     640,
+     2240
+    ],
+    "openPct": 43,
+    "deepPct": 24,
+    "asPartPerTile": 45.94
+   },
+   "nickel": {
+    "weight": 18,
+    "worlds": 1220,
+    "absentPct": 57.1,
+    "veinsPer64": 0.98,
+    "tonnesPerTile": 232.4,
+    "veinT": [
+     3132,
+     11129,
+     34710
+    ],
+    "gradePct": [
+     1.1845,
+     1.6503,
+     2.1435
+    ],
+    "depthM": [
+     260,
+     780,
+     2360
+    ],
+    "openPct": 26,
+    "deepPct": 28,
+    "asPartPerTile": 4.71
+   },
+   "titanium": {
+    "weight": 15,
+    "worlds": 1220,
+    "absentPct": 59.1,
+    "veinsPer64": 0.96,
+    "tonnesPerTile": 149.7,
+    "veinT": [
+     2525,
+     7570,
+     21144
+    ],
+    "gradePct": [
+     4.3882,
+     6.0685,
+     7.7954
+    ],
+    "depthM": [
+     230,
+     630,
+     2150
+    ],
+    "openPct": 34,
+    "deepPct": 29,
+    "asPartPerTile": 50.59
+   },
+   "boron": {
+    "weight": 12,
+    "worlds": 1220,
+    "absentPct": 77.4,
+    "veinsPer64": 0.51,
+    "tonnesPerTile": 54.8,
+    "veinT": [
+     1881,
+     5102,
+     13607
+    ],
+    "gradePct": [
+     10.8494,
+     14.9904,
+     18.965
+    ],
+    "depthM": [
+     260,
+     860,
+     2400
+    ],
+    "openPct": 47,
+    "deepPct": 22,
+    "asPartPerTile": 3.25
+   },
+   "lithium": {
+    "weight": 8,
+    "worlds": 1220,
+    "absentPct": 75.6,
+    "veinsPer64": 0.54,
+    "tonnesPerTile": 28.4,
+    "veinT": [
+     797,
+     2432,
+     7522
+    ],
+    "gradePct": [
+     0.9967,
+     1.3399,
+     1.725
+    ],
+    "depthM": [
+     230,
+     540,
+     2120
+    ],
+    "openPct": 35,
+    "deepPct": 25,
+    "asPartPerTile": 2.93
+   },
+   "rareEarth": {
+    "weight": 6,
+    "worlds": 1220,
+    "absentPct": 80.7,
+    "veinsPer64": 0.42,
+    "tonnesPerTile": 19.6,
+    "veinT": [
+     904,
+     2309,
+     6648
+    ],
+    "gradePct": [
+     2.1688,
+     3.1182,
+     3.9777
+    ],
+    "depthM": [
+     200,
+     600,
+     2200
+    ],
+    "openPct": 24,
+    "deepPct": 29,
+    "asPartPerTile": 3.79
+   },
+   "tungsten": {
+    "weight": 4,
+    "worlds": 1220,
+    "absentPct": 87.4,
+    "veinsPer64": 0.26,
+    "tonnesPerTile": 10.9,
+    "veinT": [
+     776,
+     2057,
+     6044
+    ],
+    "gradePct": [
+     0.4266,
+     0.634,
+     0.8124
+    ],
+    "depthM": [
+     200,
+     560,
+     2070
+    ],
+    "openPct": 10,
+    "deepPct": 35,
+    "asPartPerTile": 0.09
+   },
+   "uranium": {
+    "weight": 2,
+    "worlds": 1220,
+    "absentPct": 94,
+    "veinsPer64": 0.12,
+    "tonnesPerTile": 2.4,
+    "veinT": [
+     437,
+     927,
+     2724
+    ],
+    "gradePct": [
+     0.2162,
+     0.2984,
+     0.377
+    ],
+    "depthM": [
+     300,
+     670,
+     2390
+    ],
+    "openPct": 10,
+    "deepPct": 32,
+    "asPartPerTile": 0.19
+   },
+   "gold": {
+    "weight": 0,
+    "worlds": 1220,
+    "absentPct": 100,
+    "veinsPer64": 0,
+    "tonnesPerTile": 0,
+    "veinT": [
+     0,
+     0,
+     0
+    ],
+    "gradePct": [
+     0,
+     0,
+     0
+    ],
+    "depthM": [
+     0,
+     0,
+     0
+    ],
+    "openPct": 0,
+    "deepPct": 0,
+    "asPartPerTile": 0.58
+   },
+   "iridium": {
+    "weight": 0,
+    "worlds": 1220,
+    "absentPct": 100,
+    "veinsPer64": 0,
+    "tonnesPerTile": 0,
+    "veinT": [
+     0,
+     0,
+     0
+    ],
+    "gradePct": [
+     0,
+     0,
+     0
+    ],
+    "depthM": [
+     0,
+     0,
+     0
+    ],
+    "openPct": 0,
+    "deepPct": 0,
+    "asPartPerTile": 0.02
+   },
+   "platinum": {
+    "weight": 0,
+    "worlds": 1220,
+    "absentPct": 100,
+    "veinsPer64": 0,
+    "tonnesPerTile": 0,
+    "veinT": [
+     0,
+     0,
+     0
+    ],
+    "gradePct": [
+     0,
+     0,
+     0
+    ],
+    "depthM": [
+     0,
+     0,
+     0
+    ],
+    "openPct": 0,
+    "deepPct": 0,
+    "asPartPerTile": 0.14
+   }
+  },
+  "asteroids": {
+   "silicate": {
+    "weight": 100,
+    "worlds": 900,
+    "absentPct": 75.7,
+    "veinsPer64": 2.39,
+    "tonnesPerTile": 1926.5,
+    "veinT": [
+     13423,
+     36874,
+     123010
+    ],
+    "gradePct": [
+     66.4088,
+     90.0782,
+     94
+    ],
+    "depthM": [
+     280,
+     860,
+     2520
+    ],
+    "openPct": 51,
+    "deepPct": 20,
+    "asPartPerTile": 0
+   },
+   "iron": {
+    "weight": 85,
+    "worlds": 900,
+    "absentPct": 66.6,
+    "veinsPer64": 3.17,
+    "tonnesPerTile": 2084.6,
+    "veinT": [
+     7700,
+     27869,
+     99512
+    ],
+    "gradePct": [
+     37.2518,
+     50.0049,
+     65.2089
+    ],
+    "depthM": [
+     220,
+     780,
+     2200
+    ],
+    "openPct": 41,
+    "deepPct": 22,
+    "asPartPerTile": 69.78
+   },
+   "silicon": {
+    "weight": 80,
+    "worlds": 900,
+    "absentPct": 74,
+    "veinsPer64": 2.38,
+    "tonnesPerTile": 1284.5,
+    "veinT": [
+     8833,
+     26225,
+     78455
+    ],
+    "gradePct": [
+     49.5268,
+     69.033,
+     88.4738
+    ],
+    "depthM": [
+     230,
+     750,
+     2220
+    ],
+    "openPct": 42,
+    "deepPct": 28,
+    "asPartPerTile": 0
+   },
+   "aluminum": {
+    "weight": 60,
+    "worlds": 900,
+    "absentPct": 81.4,
+    "veinsPer64": 1.61,
+    "tonnesPerTile": 603.2,
+    "veinT": [
+     4693,
+     17791,
+     52541
+    ],
+    "gradePct": [
+     18.6409,
+     25.3884,
+     32.498
+    ],
+    "depthM": [
+     300,
+     970,
+     2550
+    ],
+    "openPct": 49,
+    "deepPct": 25,
+    "asPartPerTile": 19.05
+   },
+   "carbon": {
+    "weight": 45,
+    "worlds": 900,
+    "absentPct": 89.3,
+    "veinsPer64": 0.91,
+    "tonnesPerTile": 271.7,
+    "veinT": [
+     5085,
+     13974,
+     43876
+    ],
+    "gradePct": [
+     50.3739,
+     72.8022,
+     87.7203
+    ],
+    "depthM": [
+     370,
+     960,
+     2470
+    ],
+    "openPct": 43,
+    "deepPct": 25,
+    "asPartPerTile": 0
+   },
+   "magnesium": {
+    "weight": 35,
+    "worlds": 900,
+    "absentPct": 95.8,
+    "veinsPer64": 0.34,
+    "tonnesPerTile": 102.2,
+    "veinT": [
+     4417,
+     12564,
+     46642
+    ],
+    "gradePct": [
+     16.7099,
+     24.1806,
+     30.7243
+    ],
+    "depthM": [
+     240,
+     1380,
+     2260
+    ],
+    "openPct": 37,
+    "deepPct": 34,
+    "asPartPerTile": 20.76
+   },
+   "phosphate": {
+    "weight": 30,
+    "worlds": 900,
+    "absentPct": 92,
+    "veinsPer64": 0.67,
+    "tonnesPerTile": 181.2,
+    "veinT": [
+     4317,
+     12776,
+     44171
+    ],
+    "gradePct": [
+     16.0517,
+     23.9632,
+     29.6703
+    ],
+    "depthM": [
+     250,
+     520,
+     1980
+    ],
+    "openPct": 57,
+    "deepPct": 13,
+    "asPartPerTile": 0.09
+   },
+   "copper": {
+    "weight": 25,
+    "worlds": 900,
+    "absentPct": 98.2,
+    "veinsPer64": 0.14,
+    "tonnesPerTile": 49.2,
+    "veinT": [
+     3825,
+     18238,
+     40362
+    ],
+    "gradePct": [
+     0.7359,
+     1.2199,
+     1.537
+    ],
+    "depthM": [
+     340,
+     1490,
+     2430
+    ],
+    "openPct": 25,
+    "deepPct": 44,
+    "asPartPerTile": 23.08
+   },
+   "nickel": {
+    "weight": 18,
+    "worlds": 900,
+    "absentPct": 93.8,
+    "veinsPer64": 0.52,
+    "tonnesPerTile": 118.7,
+    "veinT": [
+     2611,
+     10157,
+     32611
+    ],
+    "gradePct": [
+     1.2805,
+     1.7779,
+     2.1324
+    ],
+    "depthM": [
+     420,
+     1240,
+     2190
+    ],
+    "openPct": 31,
+    "deepPct": 37,
+    "asPartPerTile": 0.14
+   },
+   "titanium": {
+    "weight": 15,
+    "worlds": 900,
+    "absentPct": 97,
+    "veinsPer64": 0.24,
+    "tonnesPerTile": 34.7,
+    "veinT": [
+     2888,
+     8374,
+     17013
+    ],
+    "gradePct": [
+     5.0128,
+     6.3228,
+     7.2779
+    ],
+    "depthM": [
+     200,
+     540,
+     2110
+    ],
+    "openPct": 52,
+    "deepPct": 22,
+    "asPartPerTile": 33.91
+   },
+   "boron": {
+    "weight": 12,
+    "worlds": 900,
+    "absentPct": 99.2,
+    "veinsPer64": 0.06,
+    "tonnesPerTile": 3.4,
+    "veinT": [
+     1423,
+     4105,
+     5076
+    ],
+    "gradePct": [
+     8.2022,
+     14.4964,
+     17.0963
+    ],
+    "depthM": [
+     250,
+     1970,
+     2090
+    ],
+    "openPct": 43,
+    "deepPct": 29,
+    "asPartPerTile": 0.8
+   },
+   "lithium": {
+    "weight": 8,
+    "worlds": 900,
+    "absentPct": 98.4,
+    "veinsPer64": 0.12,
+    "tonnesPerTile": 5.8,
+    "veinT": [
+     1171,
+     2367,
+     4992
+    ],
+    "gradePct": [
+     0.8517,
+     1.1319,
+     1.5825
+    ],
+    "depthM": [
+     390,
+     480,
+     1430
+    ],
+    "openPct": 36,
+    "deepPct": 7,
+    "asPartPerTile": 1.06
+   },
+   "rareEarth": {
+    "weight": 6,
+    "worlds": 900,
+    "absentPct": 99.6,
+    "veinsPer64": 0.04,
+    "tonnesPerTile": 2,
+    "veinT": [
+     1309,
+     4846,
+     5439
+    ],
+    "gradePct": [
+     1.5975,
+     2.8599,
+     3.3091
+    ],
+    "depthM": [
+     170,
+     1670,
+     1890
+    ],
+    "openPct": 0,
+    "deepPct": 50,
+    "asPartPerTile": 3.3
+   },
+   "tungsten": {
+    "weight": 4,
+    "worlds": 900,
+    "absentPct": 98.9,
+    "veinsPer64": 0.09,
+    "tonnesPerTile": 4,
+    "veinT": [
+     1171,
+     2269,
+     7218
+    ],
+    "gradePct": [
+     0.4409,
+     0.6444,
+     0.8201
+    ],
+    "depthM": [
+     410,
+     1880,
+     2270
+    ],
+    "openPct": 0,
+    "deepPct": 60,
+    "asPartPerTile": 0.05
+   },
+   "uranium": {
+    "weight": 2,
+    "worlds": 900,
+    "absentPct": 99,
+    "veinsPer64": 0.08,
+    "tonnesPerTile": 1.2,
+    "veinT": [
+     300,
+     765,
+     2236
+    ],
+    "gradePct": [
+     0.2294,
+     0.3215,
+     0.396
+    ],
+    "depthM": [
+     520,
+     1720,
+     2480
+    ],
+    "openPct": 33,
+    "deepPct": 44,
+    "asPartPerTile": 0.12
+   },
+   "gold": {
+    "weight": 0,
+    "worlds": 900,
+    "absentPct": 100,
+    "veinsPer64": 0,
+    "tonnesPerTile": 0,
+    "veinT": [
+     0,
+     0,
+     0
+    ],
+    "gradePct": [
+     0,
+     0,
+     0
+    ],
+    "depthM": [
+     0,
+     0,
+     0
+    ],
+    "openPct": 0,
+    "deepPct": 0,
+    "asPartPerTile": 0.09
+   },
+   "iridium": {
+    "weight": 0,
+    "worlds": 900,
+    "absentPct": 100,
+    "veinsPer64": 0,
+    "tonnesPerTile": 0,
+    "veinT": [
+     0,
+     0,
+     0
+    ],
+    "gradePct": [
+     0,
+     0,
+     0
+    ],
+    "depthM": [
+     0,
+     0,
+     0
+    ],
+    "openPct": 0,
+    "deepPct": 0,
+    "asPartPerTile": 0.01
+   },
+   "platinum": {
+    "weight": 0,
+    "worlds": 900,
+    "absentPct": 100,
+    "veinsPer64": 0,
+    "tonnesPerTile": 0,
+    "veinT": [
+     0,
+     0,
+     0
+    ],
+    "gradePct": [
+     0,
+     0,
+     0
+    ],
+    "depthM": [
+     0,
+     0,
+     0
+    ],
+    "openPct": 0,
+    "deepPct": 0,
+    "asPartPerTile": 0.09
+   }
+  },
+  "home 200": {
+   "silicate": {
+    "weight": 100,
+    "worlds": 150,
+    "absentPct": 0,
+    "veinsPer64": 7.53,
+    "tonnesPerTile": 8531.7,
+    "veinT": [
+     22564,
+     50453,
+     162586
+    ],
+    "gradePct": [
+     67.0624,
+     90,
+     94
+    ],
+    "depthM": [
+     280,
+     860,
+     2400
+    ],
+    "openPct": 59,
+    "deepPct": 18,
+    "asPartPerTile": 0
+   },
+   "iron": {
+    "weight": 85,
+    "worlds": 150,
+    "absentPct": 0,
+    "veinsPer64": 6.7,
+    "tonnesPerTile": 5330.5,
+    "veinT": [
+     10000,
+     31255,
+     130374
+    ],
+    "gradePct": [
+     38.2776,
+     50,
+     62.688
+    ],
+    "depthM": [
+     270,
+     910,
+     2400
+    ],
+    "openPct": 56,
+    "deepPct": 21,
+    "asPartPerTile": 394.07
+   },
+   "silicon": {
+    "weight": 80,
+    "worlds": 150,
+    "absentPct": 0,
+    "veinsPer64": 5.1,
+    "tonnesPerTile": 4352,
+    "veinT": [
+     13098,
+     40400,
+     120101
+    ],
+    "gradePct": [
+     51.132,
+     71.1427,
+     90.2268
+    ],
+    "depthM": [
+     200,
+     680,
+     2190
+    ],
+    "openPct": 44,
+    "deepPct": 26,
+    "asPartPerTile": 0
+   },
+   "aluminum": {
+    "weight": 60,
+    "worlds": 150,
+    "absentPct": 0,
+    "veinsPer64": 3.97,
+    "tonnesPerTile": 2293.2,
+    "veinT": [
+     7202,
+     25677,
+     85375
+    ],
+    "gradePct": [
+     18.8726,
+     26.2013,
+     33.1022
+    ],
+    "depthM": [
+     290,
+     870,
+     2400
+    ],
+    "openPct": 48,
+    "deepPct": 23,
+    "asPartPerTile": 74.37
+   },
+   "carbon": {
+    "weight": 45,
+    "worlds": 150,
+    "absentPct": 0,
+    "veinsPer64": 4.01,
+    "tonnesPerTile": 1587.1,
+    "veinT": [
+     5600,
+     13123,
+     63084
+    ],
+    "gradePct": [
+     53.8615,
+     70,
+     84.8459
+    ],
+    "depthM": [
+     270,
+     890,
+     2440
+    ],
+    "openPct": 62,
+    "deepPct": 17,
+    "asPartPerTile": 0
+   },
+   "magnesium": {
+    "weight": 35,
+    "worlds": 150,
+    "absentPct": 0,
+    "veinsPer64": 2.36,
+    "tonnesPerTile": 1251.3,
+    "veinT": [
+     9117,
+     25191,
+     78490
+    ],
+    "gradePct": [
+     17.3147,
+     24.0902,
+     30.7065
+    ],
+    "depthM": [
+     240,
+     860,
+     2350
+    ],
+    "openPct": 40,
+    "deepPct": 24,
+    "asPartPerTile": 96.74
+   },
+   "phosphate": {
+    "weight": 30,
+    "worlds": 150,
+    "absentPct": 0,
+    "veinsPer64": 2.01,
+    "tonnesPerTile": 1066.1,
+    "veinT": [
+     8344,
+     24476,
+     74826
+    ],
+    "gradePct": [
+     18.0315,
+     25.3039,
+     32.1271
+    ],
+    "depthM": [
+     300,
+     820,
+     2300
+    ],
+    "openPct": 52,
+    "deepPct": 17,
+    "asPartPerTile": 6.68
+   },
+   "copper": {
+    "weight": 25,
+    "worlds": 150,
+    "absentPct": 0,
+    "veinsPer64": 3.04,
+    "tonnesPerTile": 1211.1,
+    "veinT": [
+     6400,
+     9530,
+     67797
+    ],
+    "gradePct": [
+     1.0027,
+     1.2,
+     1.4684
+    ],
+    "depthM": [
+     230,
+     630,
+     2280
+    ],
+    "openPct": 66,
+    "deepPct": 14,
+    "asPartPerTile": 90.95
+   },
+   "nickel": {
+    "weight": 18,
+    "worlds": 150,
+    "absentPct": 8,
+    "veinsPer64": 1.13,
+    "tonnesPerTile": 449.4,
+    "veinT": [
+     5116,
+     19926,
+     59479
+    ],
+    "gradePct": [
+     1.1698,
+     1.5642,
+     2.0965
+    ],
+    "depthM": [
+     260,
+     860,
+     2390
+    ],
+    "openPct": 21,
+    "deepPct": 32,
+    "asPartPerTile": 8.74
+   },
+   "titanium": {
+    "weight": 15,
+    "worlds": 150,
+    "absentPct": 24.7,
+    "veinsPer64": 1.14,
+    "tonnesPerTile": 345,
+    "veinT": [
+     6435,
+     15810,
+     43295
+    ],
+    "gradePct": [
+     4.4451,
+     6.1283,
+     7.7992
+    ],
+    "depthM": [
+     260,
+     600,
+     2300
+    ],
+    "openPct": 36,
+    "deepPct": 28,
+    "asPartPerTile": 85.12
+   },
+   "boron": {
+    "weight": 12,
+    "worlds": 150,
+    "absentPct": 37.3,
+    "veinsPer64": 0.84,
+    "tonnesPerTile": 164.3,
+    "veinT": [
+     3793,
+     9694,
+     28814
+    ],
+    "gradePct": [
+     11.1537,
+     14.9068,
+     19.6966
+    ],
+    "depthM": [
+     260,
+     800,
+     2390
+    ],
+    "openPct": 41,
+    "deepPct": 26,
+    "asPartPerTile": 15.17
+   },
+   "lithium": {
+    "weight": 8,
+    "worlds": 150,
+    "absentPct": 47.3,
+    "veinsPer64": 0.65,
+    "tonnesPerTile": 47.7,
+    "veinT": [
+     1251,
+     3343,
+     9703
+    ],
+    "gradePct": [
+     0.8823,
+     1.2968,
+     1.6895
+    ],
+    "depthM": [
+     230,
+     570,
+     2270
+    ],
+    "openPct": 37,
+    "deepPct": 27,
+    "asPartPerTile": 8.04
+   },
+   "rareEarth": {
+    "weight": 6,
+    "worlds": 150,
+    "absentPct": 68.7,
+    "veinsPer64": 0.35,
+    "tonnesPerTile": 28.3,
+    "veinT": [
+     1431,
+     4046,
+     10439
+    ],
+    "gradePct": [
+     2.1939,
+     2.922,
+     3.7754
+    ],
+    "depthM": [
+     250,
+     550,
+     2270
+    ],
+    "openPct": 17,
+    "deepPct": 32,
+    "asPartPerTile": 11.81
+   },
+   "tungsten": {
+    "weight": 4,
+    "worlds": 150,
+    "absentPct": 64.7,
+    "veinsPer64": 0.37,
+    "tonnesPerTile": 29.3,
+    "veinT": [
+     1702,
+     3590,
+     12161
+    ],
+    "gradePct": [
+     0.4259,
+     0.5695,
+     0.7669
+    ],
+    "depthM": [
+     250,
+     510,
+     2030
+    ],
+    "openPct": 11,
+    "deepPct": 31,
+    "asPartPerTile": 0.18
+   },
+   "uranium": {
+    "weight": 2,
+    "worlds": 150,
+    "absentPct": 82,
+    "veinsPer64": 0.19,
+    "tonnesPerTile": 5.9,
+    "veinT": [
+     434,
+     1641,
+     5132
+    ],
+    "gradePct": [
+     0.2163,
+     0.3076,
+     0.3746
+    ],
+    "depthM": [
+     400,
+     950,
+     2510
+    ],
+    "openPct": 25,
+    "deepPct": 36,
+    "asPartPerTile": 0.55
+   },
+   "gold": {
+    "weight": 0,
+    "worlds": 150,
+    "absentPct": 100,
+    "veinsPer64": 0,
+    "tonnesPerTile": 0,
+    "veinT": [
+     0,
+     0,
+     0
+    ],
+    "gradePct": [
+     0,
+     0,
+     0
+    ],
+    "depthM": [
+     0,
+     0,
+     0
+    ],
+    "openPct": 0,
+    "deepPct": 0,
+    "asPartPerTile": 1.23
+   },
+   "iridium": {
+    "weight": 0,
+    "worlds": 150,
+    "absentPct": 100,
+    "veinsPer64": 0,
+    "tonnesPerTile": 0,
+    "veinT": [
+     0,
+     0,
+     0
+    ],
+    "gradePct": [
+     0,
+     0,
+     0
+    ],
+    "depthM": [
+     0,
+     0,
+     0
+    ],
+    "openPct": 0,
+    "deepPct": 0,
+    "asPartPerTile": 0.04
+   },
+   "platinum": {
+    "weight": 0,
+    "worlds": 150,
+    "absentPct": 100,
+    "veinsPer64": 0,
+    "tonnesPerTile": 0,
+    "veinT": [
+     0,
+     0,
+     0
+    ],
+    "gradePct": [
+     0,
+     0,
+     0
+    ],
+    "depthM": [
+     0,
+     0,
+     0
+    ],
+    "openPct": 0,
+    "deepPct": 0,
+    "asPartPerTile": 0.32
+   }
+  }
+ }
+}

@@ -1,0 +1,113 @@
+[
+ {
+  "kind": "aquatic",
+  "pop": 50000,
+  "abundance": 200,
+  "ground": [
+   510748,
+   2232969
+  ],
+  "days": 40,
+  "start": {
+   "tiles": 11,
+   "known": 13,
+   "assayed": 3,
+   "found": [
+    "silicate",
+    "carbon",
+    "iron",
+    "copper"
+   ]
+  },
+  "firstHour": {
+   "mined": 1,
+   "explored": 2,
+   "analysed": 18,
+   "refined": 57,
+   "claimOrdered": 83,
+   "discovery": 106,
+   "claimDone": 111
+  },
+  "finds": {
+   "silicon": 106,
+   "aluminum": 116,
+   "magnesium": 194,
+   "phosphate": 234,
+   "titanium": 584
+  },
+  "claims": [
+   {
+    "sector": 12,
+    "at": 84,
+    "won": true
+   },
+   {
+    "sector": 24,
+    "at": 132,
+    "won": true
+   },
+   {
+    "sector": 25,
+    "at": 180,
+    "won": true
+   },
+   {
+    "sector": 26,
+    "at": 228,
+    "won": true
+   }
+  ],
+  "targets": [
+   "s14: carbon (komşu karo)"
+  ],
+  "mineTile": 14,
+  "rows": [
+   {
+    "day": 0,
+    "people": 50000,
+    "tiles": 11
+   },
+   {
+    "day": 10,
+    "people": 51009,
+    "tiles": 14
+   },
+   {
+    "day": 20,
+    "people": 52038,
+    "tiles": 15
+   },
+   {
+    "day": 30,
+    "people": 53088,
+    "tiles": 15
+   },
+   {
+    "day": 40,
+    "people": 54159,
+    "tiles": 15
+   }
+  ],
+  "minPeople": 50000,
+  "explored": 37,
+  "analysed": 35,
+  "tiles": 15,
+  "of": 64,
+  "gross": {
+   "mined": 9388,
+   "made": 1663,
+   "firstMined": 60,
+   "firstMade": 60,
+   "refined": 1516,
+   "firstRefined": 3420
+  },
+  "complexes": 16,
+  "overLimit": 0,
+  "outOfSync": 0,
+  "negativeStock": [],
+  "events": {},
+  "invalid": [],
+  "hash": "1111037f5778d35992a176c255680bef55cd45c8d9456fa14d341bb8df351b55",
+  "ticksPerSecond": 18718
+ }
+]

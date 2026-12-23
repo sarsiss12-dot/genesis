@@ -1,0 +1,275 @@
+{
+ "kind": "land",
+ "pop": 500000,
+ "seed": "t1-b",
+ "abundance": 50,
+ "days": 365,
+ "first": {
+  "B_GEO_SURVEY": 19,
+  "B_RARE": 30,
+  "B_DEEP_SURVEY": 31,
+  "B_SEPARATION": 35,
+  "byproduct": 78
+ },
+ "side": {
+  "gold": 6
+ },
+ "empty": {
+  "wire": 30
+ },
+ "crises": 0,
+ "bad": 0,
+ "impacts": 0,
+ "hoursMining": 4048,
+ "stock": {
+  "silicate": 17339,
+  "carbon": 3491,
+  "iron": 8734,
+  "copper": 4658,
+  "gold": 6,
+  "steel": 2327,
+  "wire": 1163,
+  "components": 582,
+  "fuel": 349
+ },
+ "start": {
+  "water": 19959,
+  "silicate": 117795,
+  "carbon": 46671,
+  "iron": 106041,
+  "nickel": 4922,
+  "copper": 41099,
+  "aluminum": 52831,
+  "titanium": 2077,
+  "silicon": 96231,
+  "magnesium": 24265
+ },
+ "end": {
+  "water": 19959,
+  "silicate": 50306,
+  "carbon": 39458,
+  "iron": 92197,
+  "nickel": 4922,
+  "copper": 31675,
+  "aluminum": 52831,
+  "titanium": 2077,
+  "silicon": 96231,
+  "magnesium": 24265
+ },
+ "dug": {
+  "silicate": 67489,
+  "carbon": 7213,
+  "iron": 13844,
+  "copper": 9424
+ },
+ "mined": 97976,
+ "rows": [
+  {
+   "day": 30,
+   "people": 551943,
+   "tiles": 25,
+   "mined": 34713,
+   "refined": 4978,
+   "assayed": 32,
+   "techs": 27,
+   "workers": {
+    "food": 1000,
+    "service": 1000,
+    "mining": 1000,
+    "industry": 1000,
+    "build": 1000,
+    "science": 1000
+   }
+  },
+  {
+   "day": 60,
+   "people": 591300,
+   "tiles": 25,
+   "mined": 51867,
+   "refined": 5895,
+   "assayed": 32,
+   "techs": 33,
+   "workers": {
+    "food": 1000,
+    "service": 1000,
+    "mining": 1000,
+    "industry": 1000,
+    "build": 1000,
+    "science": 1000
+   }
+  },
+  {
+   "day": 90,
+   "people": 617361,
+   "tiles": 25,
+   "mined": 58783,
+   "refined": 6325,
+   "assayed": 32,
+   "techs": 33,
+   "workers": {
+    "food": 1000,
+    "service": 1000,
+    "mining": 1000,
+    "industry": 1000,
+    "build": 1000,
+    "science": 1000
+   }
+  },
+  {
+   "day": 120,
+   "people": 642247,
+   "tiles": 25,
+   "mined": 63236,
+   "refined": 6697,
+   "assayed": 32,
+   "techs": 33,
+   "workers": {
+    "food": 1000,
+    "service": 1000,
+    "mining": 1000,
+    "industry": 1000,
+    "build": 1000,
+    "science": 1000
+   }
+  },
+  {
+   "day": 150,
+   "people": 663753,
+   "tiles": 27,
+   "mined": 69177,
+   "refined": 7076,
+   "assayed": 32,
+   "techs": 33,
+   "workers": {
+    "food": 1000,
+    "service": 1000,
+    "mining": 1000,
+    "industry": 1000,
+    "build": 1000,
+    "science": 1000
+   }
+  },
+  {
+   "day": 180,
+   "people": 688247,
+   "tiles": 28,
+   "mined": 73860,
+   "refined": 7354,
+   "assayed": 32,
+   "techs": 33,
+   "workers": {
+    "food": 1000,
+    "service": 1000,
+    "mining": 1000,
+    "industry": 1000,
+    "build": 1000,
+    "science": 1000
+   }
+  },
+  {
+   "day": 210,
+   "people": 712800,
+   "tiles": 29,
+   "mined": 79722,
+   "refined": 7962,
+   "assayed": 32,
+   "techs": 33,
+   "workers": {
+    "food": 1000,
+    "service": 1000,
+    "mining": 1000,
+    "industry": 1000,
+    "build": 1000,
+    "science": 1000
+   }
+  },
+  {
+   "day": 240,
+   "people": 739800,
+   "tiles": 29,
+   "mined": 84996,
+   "refined": 8358,
+   "assayed": 32,
+   "techs": 33,
+   "workers": {
+    "food": 1000,
+    "service": 1000,
+    "mining": 1000,
+    "industry": 1000,
+    "build": 1000,
+    "science": 1000
+   }
+  },
+  {
+   "day": 270,
+   "people": 766800,
+   "tiles": 29,
+   "mined": 89460,
+   "refined": 8468,
+   "assayed": 32,
+   "techs": 33,
+   "workers": {
+    "food": 1000,
+    "service": 1000,
+    "mining": 1000,
+    "industry": 1000,
+    "build": 1000,
+    "science": 1000
+   }
+  },
+  {
+   "day": 300,
+   "people": 793800,
+   "tiles": 29,
+   "mined": 93740,
+   "refined": 8562,
+   "assayed": 32,
+   "techs": 33,
+   "workers": {
+    "food": 1000,
+    "service": 1000,
+    "mining": 1000,
+    "industry": 1000,
+    "build": 1000,
+    "science": 1000
+   }
+  },
+  {
+   "day": 330,
+   "people": 820800,
+   "tiles": 29,
+   "mined": 97240,
+   "refined": 9051,
+   "assayed": 32,
+   "techs": 33,
+   "workers": {
+    "food": 1000,
+    "service": 1000,
+    "mining": 1000,
+    "industry": 1000,
+    "build": 1000,
+    "science": 1000
+   }
+  },
+  {
+   "day": 360,
+   "people": 841393,
+   "tiles": 29,
+   "mined": 97834,
+   "refined": 9315,
+   "assayed": 32,
+   "techs": 33,
+   "workers": {
+    "food": 1000,
+    "service": 1000,
+    "mining": 1000,
+    "industry": 1000,
+    "build": 1000,
+    "science": 1000
+   }
+  }
+ ],
+ "errors": [],
+ "sameAfterLoad": true,
+ "msPerTick": 0.040708294762176564
+}
