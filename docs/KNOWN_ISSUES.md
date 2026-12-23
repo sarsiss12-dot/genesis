@@ -319,6 +319,7 @@ CLOSE-01 hedefi vehicles200 için F6.3'e göre ≥%10 düşüştü. İki ayrı f
 
 - **TERRAIN-1:** aynı sahnede çizim 9,16 → 10,07 ms (3/3 tekrar daha yavaş; `bench/t1-ab/`). Profilde arazi ve çapa hesabı ihmal edilebilir; neden ayrıştırılmadı.
 - **KOMPLEKS-2:** iki koşu (`bench/k2-ab/`). vehicles200 11,62 → 12,64 ve 15,80 → 12,97 ms; near2400 de iki koşuda ters yönde: sonuç yok. stress10k iki koşuda da ~%7 yavaş (12,16 → 13,10; 10,83 → 11,60). Uzak görünümdeki damar maliyeti `3de3410` ile giderildi (high1x 5,97 → 5,93).
+- **KOMPLEKS-2.1:** (`bench/k21-ab/`) vehicles200 yine iki koşuda ters yönde (10,43 → 11,99; 14,81 → 12,64 ms): sonuç yok. stress10k 13,06 → 10,21 ms, gürültü içinde. Uzak görünümde cevher izlerinin yol açtığı FPS düşüşü `f842b74` ile giderildi (high1x FPS 19,9 → 22,7).
 
 ## KI-0065 · AÇIK · Düşük — Otomasyon doğal akışta geniş kompleks kurmuyor (KOMPLEKS-1)
 40 günlük doğal koşularda (3k/50k/500k × kara/sucul, `bench/k1-flow-*.json`) otomasyon hiçbir kompleksi 2 veya 3 yuvaya büyütmedi: önce boş modülü dolduruyor ve başlangıç komplekslerinde yer bol. Büyütme yolu birim testinde (planAuto) ve oyuncu panelinde (gerçek dokunuş) doğrulandı; doğal otomasyonda görülmedi.
@@ -343,6 +344,6 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 ## KI-0069 · AÇIK · Düşük — Seyrek jeolojinin denge kalanları (KOMPLEKS-2.1)
 - Bolluk ayarı ilk 40 günde üretimi değiştirmiyor (`bench/k21/flow-*.json`): başlangıç rezervi bu süreye yetiyor. Etki toplam zeminde ve uzun oyunda.
 - İlk yeni element çoğu başlangıçta daha geç: kara 3k/50k 72 → 108. saat, sucul 3k/50k 14 → 173, sucul 500k 20 → 393. Kara 500k'da erken (206 → 141).
-- Kara 500k doğal akışında rafine ürün 1.346 → 1.096 t. @@REF@@
+- Kara 500k doğal akışında rafine ürün 1.346 → 1.096 t. Neden: başlangıç toprağında artık alüminyum ve titanyum yok, alaşım için önce bulunmaları gerekiyor; çelik, tel ve bileşen hedefleri dolu.
 - 1.200 m altındaki adsız belirti çok oyunculu ağ görünümünde gönderilmiyor; oyuncu yalnız taradığı karonun okunabilen damarlarını görür.
 - Damar biçimi görseldir; kompleksin damara karo içi uzaklığı verimi etkilemez.

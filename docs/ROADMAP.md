@@ -1041,12 +1041,12 @@ Prompt: [prompts/F6.3-CONTINUE.md](prompts/F6.3-CONTINUE.md) (bağlayıcı; önc
 - verify 430/430, UI e2e (bkz. rapor), M1/M6/M7, gerçek v11 kayıt fikstürü (F6.2 kodundan), A/B 6 senaryo × 3, 12 oyun görüntüsü, rapor. Gerçek Android cihaz KOŞULMADI (K1 kapısı kullanıcıda).
 
 ## KOMPLEKS-2.1 — Doğal jeoloji, görsel maden katmanı ve maden bolluğu (P0)
-Prompt: [prompts/KOMPLEKS-2.1.md](prompts/KOMPLEKS-2.1.md). Taban `4dffe84`; test edilen kod `@@CODE@@`; rapor [reports/KOMPLEKS-2.1](reports/KOMPLEKS-2.1.md). Main merge/deploy yok; KOMPLEKS-3 ve F7 başlatılmadı.
+Prompt: [prompts/KOMPLEKS-2.1.md](prompts/KOMPLEKS-2.1.md). Taban `4dffe84`; test edilen kod `f842b74`; rapor [reports/KOMPLEKS-2.1](reports/KOMPLEKS-2.1.md). Main merge/deploy yok; KOMPLEKS-3 ve F7 başlatılmadı.
 
 - **K21-0 — TAMAMLANDI** (`37141bb`): eski üretimde boş karo 0, karo başına ~10 kaynak; taban testleri ve ölçümleri kayıtlı.
 - **K21-1 — TAMAMLANDI** (`37141bb`, `b14d17e`): jeoloji sürüm 2, damar biçimi ve derinliği, bolluk %50–200, başlangıç rezervi tabanı, kayıt v15. Kanıt: `tests/k21geo.test.ts`, `bench/k21-geology.json`.
 - **K21-2 — TAMAMLANDI** (`0f643ec`): 1.200 m ve 3.000 m tarama erişimi, etiketsiz normal görünüm, maden katmanı, küçük semboller. Kanıt: `tests/k21view.test.ts`, `e2e/k21.e2e.mjs`.
-- **K21-3 — KISMEN** (`633282a`, `b14d17e`, `263a468`): 24 doğal akış, M1/M7, YZ, eski kayıtlar, A/B, görüntüler. Kalan: gerçek Android (KI-0001, KI-0063); kalan bulgular KI-0069.
+- **K21-3 — KISMEN** (`633282a`, `b14d17e`, `263a468`, `f842b74`): 24 doğal akış, M1/M7, YZ, eski kayıtlar, A/B, görüntüler. Kalan: gerçek Android (KI-0001, KI-0063); kalan bulgular KI-0069.
 
 ## KOMPLEKS-2 — Keşif, genişleme ve gerçek madencilik (P0)
 Prompt: [prompts/KOMPLEKS-2.md](prompts/KOMPLEKS-2.md). Taban `e99b912`; test edilen kod `3de3410`; rapor [reports/KOMPLEKS-2](reports/KOMPLEKS-2.md). Main merge/deploy yok; KOMPLEKS-3 ve F7 başlatılmadı.

@@ -10,6 +10,7 @@
  */
 import { addMat, buildCostV2, BUILD_WORK, canonicalMats, criticalLoss, DEMOLISH_WORK_PERMILLE, depotCheck, effectText, estimate, gridPlanFor, has, isPowerConsumer, missing, placeOrder, POWER_KW, queueGridPlan, SCRAP_PERMILLE, type GridAccess, type GridPlan, type Preview } from './economy';
 import { isOcean } from './coords';
+import { barrenReach } from './mining';
 import { BUILDING_JOBS, canRanch, colonyFlows, type ColonyFlows } from './life';
 import { capacityOf, complexLabel, FAMILY, familyOf, findComplex, footBlock, footOf, freeFoot, freeModules, growFoot, HULL_COST, HULL_WORK, MACRO_SLOTS, MODULE_UNITS, MODULES_PER_SLOT, newComplex, pendingModules, project, TOGGLE_TYPES, unitsOf, widthLock, WIDTH_LABEL, macroSlots } from './macro';
 import { findBody } from './orbit';
@@ -134,6 +135,8 @@ function addPicks(state: GameState, c: Ctx, out: ComplexPlan, picks: readonly Mo
     if (tier === 'l' && MODULE_UNITS[p.type].l === undefined) return `bu modülün geniş boyu yok (${p.type})`;
     const why = functionBlock(c.st, c.d, c.body, c.sec, p.type);
     if (why) return why;
+    const barren = p.type === 'mine' ? barrenReach(state, c.st, c.body, c.sec.index) : null;
+    if (barren) return barren;
     const units = unitsOf(p.type, tier);
     for (let k = 0; k < p.n; k++) out.modules.push({ type: p.type, tier, units, cost: moduleCost(c.d, p.type, units), work: BUILD_WORK[p.type] * units, effect: effectText(state, c.st, c.body, c.sec, p.type) });
   }

@@ -252,7 +252,7 @@ async function one(page, baseUrl, c, n, check) {
     }
     await fam.tap();
     await wait(page, 120);
-    const r = await page.evaluate(() => ({ ok: !document.querySelector('#card button[data-role="tp-confirm"]').disabled, why: document.querySelector('#card [data-role="tp-why"]')?.textContent ?? '', gain: document.querySelector('#card .tp-mod[data-building="mine"] [data-role="tp-gain"]')?.textContent ?? '' }));
+    const r = await page.evaluate(() => ({ ok: !document.querySelector('#card button[data-role="tp-confirm"]').disabled, why: document.querySelector('#card [data-role="tp-why"]')?.textContent ?? '', ore: document.querySelector('#card [data-role="tp-ore"]')?.textContent ?? '', gain: document.querySelector('#card .tp-mod[data-building="mine"] [data-role="tp-gain"]')?.textContent ?? '' }));
     await T('tp-cancel').tap();
     return r;
   };
@@ -265,13 +265,15 @@ async function one(page, baseUrl, c, n, check) {
   const tried = [];
   for (const i of near) {
     const r = await siteOf(i);
-    tried.push([i, r?.ok ?? null, r?.why ?? 'yuva yok']);
-    if (r?.ok) {
+    tried.push([i, r?.ok ?? null, r?.why || r?.ore || 'yuva yok']);
+    // KOMPLEKS-2.1: most ground is empty now; like a player, read on the card what a mine here would reach.
+    if (r?.ok && r.ore.startsWith('Erişimde:')) {
       site = i;
       break;
     }
   }
   check(`k2 (${n}): the panel accepts a mine complex on own analysed ground with the colony's own stock`, site !== null, JSON.stringify({ goal, site, hour: s5b.hour, tried: tried.slice(0, 6) }));
+  check(`k2 (${n}): the card says what a mine would reach, or warns that nothing analysed is in reach`, tried.every(([, ok, why]) => (ok ? /^Erişimde/.test(why) : why.length > 0)) && tried.at(-1)[2].startsWith('Erişimde:'), JSON.stringify(tried.slice(0, 6)));
   if (site === null) return;
   await focus(site, 0.6);
   await tapGround(site);
@@ -310,9 +312,17 @@ async function one(page, baseUrl, c, n, check) {
   const free = list.filter((x) => !x.off);
   check(`k2 (${n}): a tap on the finished building opens it: state, two to four numbers, and its reachable elements as square tiles with their tonnes`, /Maden/.test(what.head) && fx >= 2 && fx <= 4 && free.length > 0 && free.every((x) => /\d/.test(x.text)), JSON.stringify({ what, list }));
   if (!free.length) return;
-  const want = free[free.length - 1].res;
-  await page.locator(`#card [data-role="mine-pick"][data-res="${want}"]`).tap();
-  await run(page, 1);
+  // Like a player: an element whose store is already full is dug no further (the card says so), so take the next one.
+  let want = null;
+  const full = [];
+  for (const { res } of [...free].reverse()) {
+    want = res;
+    await page.locator(`#card [data-role="mine-pick"][data-res="${want}"]`).tap();
+    await run(page, 1);
+    await wait(page, 300);
+    if (!/stok doldu/.test(await text('mine-why'))) break;
+    full.push(res);
+  }
   const a = await look(page);
   const dug = await page.evaluate(([i, id, res]) => {
     const g = window.__genesis.game;
@@ -330,7 +340,7 @@ async function one(page, baseUrl, c, n, check) {
   await wait(page, 400);
   const real = { text: await text('mine-real'), name: await text('mine-name'), info: await text('mine-info'), why: await text('mine-why') };
   await shot('10-mine-target');
-  check(`k2 (${n}): a tap on an element makes it the one target; the card tells the last hour's real tonnes from the reserve and the most it can dig`, dug.target?.res === want && dug.ground > 0 && dug.mined >= dug.ground && /[1-9]\d* t\/sa/.test(real.text) && /kalan/.test(real.info), JSON.stringify({ want, dug, real, a: a.hour }));
+  check(`k2 (${n}): a tap on an element makes it the one target; the card tells the last hour's real tonnes from the reserve and the most it can dig`, dug.target?.res === want && dug.ground > 0 && dug.mined >= dug.ground && /[1-9]\d* t\/sa/.test(real.text) && /kalan/.test(real.info), JSON.stringify({ want, full, dug, real, a: a.hour }));
 
   // ------------------------------------------------------------ a refinery module in the colony's own industry complex
   const ind = await page.evaluate(() => {

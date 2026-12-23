@@ -265,6 +265,21 @@ export function mineOptions(state: GameState, st: PoliticalState, body: Body, se
   return [...by.values()].sort((a, b) => Number(!!a.lock) - Number(!!b.lock) || a.dist - b.dist || b.tonnes - a.tonnes || RESOURCES.indexOf(a.res) - RESOURCES.indexOf(b.res));
 }
 
+/**
+ * KOMPLEKS-2.1: most ground holds nothing now. A mine where the state itself has analysed the tile and both
+ * beside it, and found nothing, would stand idle for good: refused, with the reason. Unanalysed ground is not
+ * judged (null), so the answer gives nothing away.
+ */
+export function barrenReach(state: GameState, st: PoliticalState, body: Body, sector: number): string | null {
+  const n = body.sectors.length;
+  // The own tile first: it settles most cases.
+  for (const d of Array.from({ length: 2 * MINE_REACH + 1 }, (_, k) => (k % 2 ? 1 : -1) * Math.ceil(k / 2))) {
+    const k = depositKnowledge(state, st.id, body, body.sectors[(sector + d + n) % n]!, 'surface');
+    if (k.items.length || (k.level !== 'analysed' && k.level !== 'measured')) return null;
+  }
+  return `sektör ${sector}: erişimde maden yok (bu karo ve yanındakiler analiz edildi, boş)`;
+}
+
 /** Why a target cannot be set (null: it can). `complex` null: the underground mines of the tile. */
 export function targetBlock(state: GameState, stId: Id, bodyId: Id, sector: number, complex: Id | null, res: Resource | null): string | null {
   const st = state.states.find((s) => s.id === stId)!;

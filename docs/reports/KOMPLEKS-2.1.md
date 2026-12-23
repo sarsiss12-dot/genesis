@@ -1,7 +1,7 @@
 # KOMPLEKS-2.1 — Doğal jeoloji, görsel maden katmanı ve maden bolluğu · Sonuç raporu
 
 Tarih: 2026-12-23 · Dal `claude/inspiring-archimedes-ote1wf` · Taban `4dffe84` (KOMPLEKS-2 teslimi, test kodu `3de3410`).
-**Test edilen kod: `@@CODE@@`.** Doğal akışlar, M1/M7, YZ ve jeoloji ölçümleri `b14d17e` ile aynı simülasyon kodunda koştu; sonrasında simülasyonda yalnız kayıt yüklerken oyuncuyu bulan yardımcı eklendi. **Rapor commit'i** kodu değiştirmez.
+**Test edilen kod: `f842b74`.** Doğal akışlar, M1/M7, YZ ve jeoloji ölçümleri `b14d17e` ile aynı simülasyon kodunda koştu; sonrasında yalnız kayıt yüklerken oyuncuyu bulan yardımcı ve çizim değişti. **Rapor commit'i** kodu değiştirmez.
 İstem: [prompts/KOMPLEKS-2.1.md](../prompts/KOMPLEKS-2.1.md) · Tasarım: [DEPOSIT_GEOMETRY_AND_MINERAL_VISUALS](../design/DEPOSIT_GEOMETRY_AND_MINERAL_VISUALS.md) · Kararlar: DEC-0067 – DEC-0072.
 Main merge, PR, deploy, Render değişikliği ve ücretli işlem **yok**. **KOMPLEKS-3 ve F7 başlatılmadı.** Android yalnız Chromium emülasyonu; **gerçek cihaz KOŞULMADI**.
 
@@ -12,7 +12,7 @@ Main merge, PR, deploy, Render değişikliği ve ücretli işlem **yok**. **KOMP
 | K21-0 denetim, taban | TAMAMLANDI | `37141bb` | eski dünyalarda boş karo yoktu; taban ölçüldü |
 | K21-1 jeoloji, pregame, başlangıç rezervi | TAMAMLANDI | `37141bb`, `b14d17e` | seyrek damarlar, %50–200 ayarı, başlangıç tabanı, kayıt v15 |
 | K21-2 derinlik bilgisi, görsel | TAMAMLANDI | `0f643ec` | etiketsiz normal görünüm, maden katmanı, karanlık yeraltı, 16–17 px semboller |
-| K21-3 kabul | KISMEN | `633282a`, `b14d17e`, `263a468`, rapor commit'i | otomatik kabul testleri geçti. **Gerçek Android yok** |
+| K21-3 kabul | KISMEN | `633282a`, `b14d17e`, `263a468`, `f842b74`, rapor commit'i | otomatik kabul testleri geçti. **Gerçek Android yok** |
 
 ## 2. Ne değişti
 
@@ -93,7 +93,7 @@ Gövde sayısı menünün varsayılan dünyasından farklı olan kayıtlar "Deva
 | Bilgi, katman, teknoloji, sahiplik | GEÇTİ | `k21view`, `k21geo`, `k21` |
 | Aynı damara iki kompleks, tükenene kadar kütle korunumu | GEÇTİ | `k21view` |
 | Semboller: boyut, çakışma, dokunma, filtre; HUD %70/100/120 | GEÇTİ (emülasyon) | `k21` |
-| Hız karşılaştırması | §4 | `bench/k21-ab/` |
+| Hız karşılaştırması, near2400 ve stress10k dahil | GEÇTİ (emülasyon): kalıcı gerileme görülmedi | §4, `bench/k21-ab/` |
 | Gerçek Android | **KOŞULMADI** | — |
 
 Doğal akışlarda ve `k21` arayüz testinde stok, teknoloji veya karo verilmez. `k21` testi yalnız **hangi kendi karosunun taranmaya değer olduğuna** tam durumdan bakar. `k21view` birim testleri bilgi, teknoloji, yatak ve modül yerleştirir; bunlar yalıtım testidir.
@@ -107,6 +107,7 @@ Testlerin bulduğu ve düzeltilen hatalar:
 - Maden bolluğu satırı 640×360'ta pregame ekranını yana taşırıyordu.
 - Aynı oyun saatindeki başka bir kayıt yüklenince haritada önceki dünyanın damarları kalabiliyordu.
 - "Devam Et" çökmesi (§2).
+- Uzak görünümde kare hızı düşüşü (aşağıda).
 
 ### Doğal akışlar (40 gün, yalnız oyuncu komutları)
 Kara ve sucul × 3k/50k/500k, ayrıca bor ve derin deniz 50k; her biri %50, %100 ve %200 ile. **24 akışın hepsinde** kriz, geçersiz durum, negatif stok ve defter uyuşmazlığı 0; başlatılan bütün karakollar tamamlandı.
@@ -124,7 +125,7 @@ Kara ve sucul × 3k/50k/500k, ayrıca bor ve derin deniz 50k; her biri %50, %100
 
 - **Bolluk ayarı ilk 40 günde üretimi değiştirmiyor.** Başlangıç rezervi bu süreye yettiği için %50, %100 ve %200 aynı üretimi verdi; fark toplam zeminde ve uzun oyunda.
 - **İlk yeni element çoğu başlangıçta daha geç bulunuyor.** Sucul 500k'da 20. saatten 393. saate kaydı. Seyrekliğin doğal sonucu, ama erken oyunda ödül azalıyor (KI-0069).
-- **Kara 500k'da rafine ürün %19 azaldı** (1.346 → 1.096 t). Nüfus ve maden üretimi düşmedi; nedeni ayrıştırılmadı (KI-0069).
+- **Kara 500k'da rafine ürün %19 azaldı** (1.346 → 1.096 t). Eski dünyada başlangıç toprağında alüminyum ve titanyum vardı ve alaşım yapılıyordu; yenisinde bunları önce bulmak gerekiyor. 40. günde çelik, tel ve bileşen stokları iki dünyada da hedefinde, alaşım 100 → 0 t.
 
 ### M1 ve M7
 | | M1 K2 | M1 K2.1 | M7 K2 | M7 K2.1 |
@@ -158,7 +159,21 @@ Nüfus 12 kolonide de aynı. Maden M1'de %4, M7'de %8 az.
 - **%50'de aynı devlet hâlâ %5 az nüfusla bitiriyor.** Kıt ayarın beklenen etkisi, ama YZ yeraltını taramadığı için yüzeyi bitince seçeneği az (KI-0068).
 
 ### Çizim ve hız A/B
-@@AB@@
+`node e2e/ab.mjs`, taban KOMPLEKS-2 (`3de3410`) ↔ aday, SwiftShader emülasyonu, ×4 yavaşlatılmış işlemci, medyan. Karşılaştırma sırasında başka ağır iş koşmadı. Ham: `bench/k21-ab/`.
+
+| Sahne | Tekrar | Çizim (ms) | Çizim p95 (ms) | FPS | Sim tick (ms) |
+|---|---:|---|---|---|---|
+| high1x (uzak) | 5 | 4,41 → 3,68 | 7,7 → 5,5 | 19,9 → 22,7 | 0,061 → 0,077 |
+| near2400 (yakın) | 3 | 14,11 → 11,94 | 31,2 → 27,3 | 6,0 → 6,5 | 0,202 → 0,190 |
+| stress10k | 3 | 13,06 → 10,21 | 23,6 → 21,6 | 7,0 → 9,0 | 0,216 → 0,211 |
+| vehicles200 | 3 | 10,43 → 11,99 | 19,7 → 21,1 | 8,7 → 7,9 | 0,287 → 0,357 |
+| vehicles200, ikinci koşu | 3 | 14,81 → 12,64 | 34,2 → 21,1 | 6,9 → 7,7 | 0,414 → 0,355 |
+| maden katmanı açık, yakın | 3 | 15,76 → 15,47 | 37,1 → 38,7 | 5,4 → 5,9 | 0,230 → 0,233 |
+| maden katmanı açık, uzak | 3 | 8,84 → 8,07 | 15,1 → 13,0 | 8,8 → 9,4 | 0,213 → 0,209 |
+
+- **Bulunan ve düzeltilen gerileme:** ilk ölçümde high1x'te FPS iki ayrı koşuda düşüktü (21,6 → 15,3 ve 18,3 → 14,5; ham `first-*.json`). Uzaktan görünmeyen küçük cevher izleri bütün gezegen halkası boyunca dolduruluyordu. Artık uzakta çizilmiyor. high1x satırı düzeltilmiş `f842b74` koduyla, diğer satırlar bir önceki `263a468` ile ölçüldü; değişiklik yalnız uzak görünümü etkiler.
+- **Makine gürültülü:** aynı derleme stress10k'da 8,3 ile 14,2 ms arasında oynadı. Beş tekrarında da aynı yönü gösteren tek sahne high1x; diğerlerinden kazanç veya kayıp çıkarılamaz.
+- vehicles200 iki koşuda ters yöne gitti (KI-0064). Düşen tick yok.
 
 ## 5. Görüntüler
 `docs/screenshots/KOMPLEKS-2.1/`, hepsi Android yatay **emülasyonu**. 00–11 arası her adım kara ve deniz altı, 863×360 ve 640×360.
@@ -197,7 +212,7 @@ Eski v14 kaydı yeni sürümde: [normal](../screenshots/KOMPLEKS-2.1/20-legacy-v
 
 ## 7. Açık kalanlar
 1. **Gerçek Android KOŞULMADI** (KI-0001, KI-0063). Küçük sembollerin telefonda okunurluğu denenmedi.
-2. Erken keşif ödülü seyrekleşti; kara 500k'da rafine ürün azaldı (KI-0069).
+2. Erken keşif ödülü seyrekleşti; alaşım için alüminyum ve titanyum artık başlangıçta hazır değil (KI-0069).
 3. Bolluk ayarının etkisi ilk 40 günde görülmüyor (KI-0069).
 4. YZ yeraltını taramıyor ve kazmıyor (KI-0068).
 5. Adsız derin belirti çok oyunculu ağ görünümünde gönderilmiyor (KI-0069).

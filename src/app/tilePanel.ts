@@ -7,6 +7,8 @@
 import { complexAtSlot, capacityOf, complexLabel, FAMILY, familyOf, footOf, freeFoot, landformText, macroSlots, MACRO_SLOTS, MODULE_UNITS, MODULES_PER_SLOT, nearestFoot, pendingModules, project, TOGGLE_TYPES, unitsOf, WIDTH_LABEL, widthLock } from '../sim/macro';
 import { COMPLEX_TEMPLATE_IDS, COMPLEX_TEMPLATES, demolishComplexPreview, functionBlock, planFound, planGrow, planModules, planRaise, templateMedium, type ComplexPlan, type ModulePick } from '../sim/complexes';
 import { effectFacts, effectText, lastStep, planHour, POWER_KW, powerAt, isPowerConsumer, type EffectFact } from '../sim/economy';
+import { RESOURCE_SYMBOL } from '../sim/knowledge';
+import { mineOptions } from '../sim/mining';
 import { LAB_TYPES, labOutput } from '../sim/research';
 import { BUILDING_JOBS, colonyFlows, colonyOf, JOB_LABEL } from '../sim/life';
 import { designOf } from '../sim/speciesRules';
@@ -344,6 +346,7 @@ export class TilePanel {
         el(text, 'small', 'warn', why);
         continue;
       }
+      if (t === 'mine') this.oreLine(text, me, body, sec);
       // What it is for, and what one module really brings here.
       el(text, 'small', '', BUILDING_WHAT[t]);
       el(text, 'small', 'tp-gain', factLine(effectFacts(s, me, body, sec, t, u)), 'tp-gain');
@@ -415,6 +418,15 @@ export class TilePanel {
     ok.disabled = !plan.ok;
     ok.classList.add('go');
     this.btn(act, 'Vazgeç', 'Yerleştirmeden vazgeç', 'tp-cancel', () => this.cancelPlacing());
+  }
+
+  /** KOMPLEKS-2.1: what a mine here could dig, from the player's own analyses: most ground has nothing. */
+  private oreLine(box: HTMLElement, me: PoliticalState, body: Body, sec: Sector): void {
+    const all = mineOptions(this.host.state, me, body, sec.index, 'surface');
+    const open = all.filter((o) => !o.lock).map((o) => `${RESOURCE_SYMBOL[o.res]} ${o.exact ? '' : '~'}${nf(o.tonnes)} t`);
+    const locked = all.filter((o) => o.lock).map((o) => RESOURCE_SYMBOL[o.res]);
+    const text = open.length ? `Erişimde: ${open.join(' · ')}` : 'Erişimde analizli maden yok: tesis boş bekler';
+    el(box, 'small', open.length ? 'tp-ore' : 'warn', `${text}${locked.length ? ` (kilitli: ${locked.join(', ')})` : ''}`, 'tp-ore');
   }
 
   /** What the order brings, costs and needs, in numbers; the rest under "Ayrıntılar". */

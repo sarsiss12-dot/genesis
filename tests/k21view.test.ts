@@ -7,7 +7,8 @@ import { deepDepth } from '../src/app/labels';
 import { DEEPEST_M, isDeepVein, SHALLOW_M } from '../src/sim/geology';
 import { assay, assayDeep, fullDepth, surveyDone } from '../src/sim/economy';
 import { depositKnowledge, depositText, RESOURCE_SYMBOL } from '../src/sim/knowledge';
-import { digsOf, mineOptions, targetBlock } from '../src/sim/mining';
+import { planAuto } from '../src/sim/complexes';
+import { barrenReach, digsOf, mineOptions, targetBlock } from '../src/sim/mining';
 import { soloPlayer } from '../src/sim/ai';
 import { aiClaim, oreAhead, thinOre } from '../src/sim/claim';
 import { colonyFlows, colonyOf } from '../src/sim/life';
@@ -273,6 +274,35 @@ describe('K21-3 AI on sparse ground', () => {
     expect(next).toEqual({ sector: way[0], why: 'route' });
     body.sectors[way[1]!]!.owner = 999;
     expect(oreAhead(s.state, st, col, ['silicate'])).toBeNull();
+  });
+});
+
+describe('K21-3 a mine on empty ground', () => {
+  it('is refused only where the own analyses show nothing in reach; unanalysed ground gives no hint', () => {
+    const { s, st, body, n } = world();
+    const i = body.sectors.find((q) => q.owner === st.id && q.buildings.mine)!.index;
+    const three = [i, (i + 1) % n, (i - 1 + n) % n];
+    expect(barrenReach(s.state, st, body, i)).toBeNull();
+    // Set-up: the ore of the three tiles is taken away, one of them not analysed.
+    for (const q of three) body.sectors[q]!.surface = {};
+    const key = String(body.id);
+    for (const q of three) {
+      if (!st.known![key]!.includes(q)) know(st, key, q);
+      assay(st, body.id, q);
+    }
+    st.assayed![key] = st.assayed![key]!.filter((q) => q !== three[1]);
+    const guess = barrenReach(s.state, st, body, i);
+    body.sectors[three[1]!]!.surface = { gold: 40 };
+    // The same answer with and without hidden ore.
+    expect(guess).toBeNull();
+    expect(barrenReach(s.state, st, body, i)).toBeNull();
+    body.sectors[three[1]!]!.surface = {};
+    assay(st, body.id, three[1]!);
+    expect(barrenReach(s.state, st, body, i)).toMatch(/erişimde maden yok/);
+    const p = planAuto(s.state, st.id, body.id, i, 'mine');
+    expect(p.ok).toBe(false);
+    expect(p.reason).toMatch(/erişimde maden yok/);
+    expect(planAuto(s.state, st.id, body.id, i, 'storage').reason ?? '').not.toMatch(/maden yok/);
   });
 });
 
