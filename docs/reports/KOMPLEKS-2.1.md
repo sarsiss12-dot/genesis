@@ -1,7 +1,7 @@
 # KOMPLEKS-2.1 — Doğal jeoloji, görsel maden katmanı ve maden bolluğu · Sonuç raporu
 
 Tarih: 2026-12-23 · Dal `claude/inspiring-archimedes-ote1wf` · Taban `4dffe84` (KOMPLEKS-2 teslimi, test kodu `3de3410`).
-**Test edilen kod: `d5c7959`** (UI e2e; `npm run verify` yalnız test süresi sınırının değiştiği sonraki commit'te, §4). Doğal akışlar, M1/M7 ve 120 günlük YZ koşuları `081cae8` simülasyonunda yinelendi: 32 sonuç dosyası önceki koşuyla birebir aynı; sonrasında simülasyon değişmedi. 30 günlük YZ ve jeoloji ölçümleri `b14d17e` kodundan. **Rapor commit'i** kodu değiştirmez.
+**Test edilen kod: `d5c7959`** (UI e2e; `npm run verify` yalnız test süresi sınırının değiştiği `0aeb9a1`'de, §4). Doğal akışlar, M1/M7 ve 120 günlük YZ koşuları `081cae8` simülasyonunda yinelendi: 32 sonuç dosyası önceki koşuyla birebir aynı; sonrasında simülasyon değişmedi. 30 günlük YZ ve jeoloji ölçümleri `b14d17e` kodundan. **Rapor commit'i** kodu değiştirmez.
 İstem: [prompts/KOMPLEKS-2.1.md](../prompts/KOMPLEKS-2.1.md) · Tasarım: [DEPOSIT_GEOMETRY_AND_MINERAL_VISUALS](../design/DEPOSIT_GEOMETRY_AND_MINERAL_VISUALS.md) · Kararlar: DEC-0067 – DEC-0073.
 Main merge, PR, deploy, Render değişikliği ve ücretli işlem **yok**. **KOMPLEKS-3 ve F7 başlatılmadı.** Android yalnız Chromium emülasyonu; **gerçek cihaz KOŞULMADI**.
 
@@ -106,7 +106,7 @@ Doğal akışlarda ve `k21` arayüz testinde stok, teknoloji veya karo verilmez.
 
 ## 4. Testler ve ölçümler
 
-- `npm run verify`: **@@VERIFY@@**
+- `npm run verify`: **64 dosya, 627/627**, çıkış 0 (`0aeb9a1`; KOMPLEKS-2: 600).
 - UI e2e, 11 bağımsız grup: **556 PASS / 0 FAIL** (KOMPLEKS-2: 500). Ham: `e2e/results/ui-results.json`.
 - **Test süresi sınırı 5 sn'den 20 sn'ye çıkarıldı.** Bütün bir ayı koşan iki test (`f41sim`, `f30sim`) birer kez yalnız süre sınırına takıldı; `d5c7959` verify koşusu bu yüzden 626/627 bitti. Beklentiler değişmedi. Oyun yavaşlamadı: KOMPLEKS-2 ile altı dönüşümlü koşuda ortalama 3,14 → 3,16 sn ve 3,90 → 3,77 sn; KOMPLEKS-2 de 4,9 sn'ye çıktı.
 

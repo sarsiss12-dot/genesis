@@ -717,3 +717,10 @@ Yöntem: `e2e/ab.mjs`, Pixel 7 yatay emülasyonu, CPU 4×, kalite yüksek, aynı
 - UI e2e, on bağımsız grup: **500 PASS / 0 FAIL**; ham `e2e/results/ui-results.json`. Yeni `k2` grubu 68 kontrol: keşif → analiz → karakol → maden → rafineri, gerçek dokunuşla, stok veya teknoloji verilmeden.
 - Bench (`61980e4`; sonrasında simülasyon değişmedi): `bench/k2-scenarios-M1/M7.json` (M1 12/12 rafine, kriz/kıtlık 0, nüfus TERRAIN-1 ile aynı, bekleyen araç-saati 25 → 108, yolda mahsur 0), `bench/k2-flow-*.json` (6 doğal akış, zincir 6/6), `bench/k2-start.json` (120 başlangıç, TERRAIN-1 ile birebir aynı).
 - A/B (`8cb8073` ↔ `3de3410`, `bench/k2-ab/`), çizim ms: high1x 5,97 → 5,93; near2400 11,07 → 12,93; vehicles200 15,80 → 12,97; stress10k 10,83 → 11,60. Gürültü büyük; ilk koşu `first-ab-*.json` (`61980e4`) high1x gerilemesini gösterdi, düzeltildi.
+
+### TR-053 · 2026-12-23 · KOMPLEKS-2.1 · GEÇTİ (masaüstü Chromium + emülasyon; gerçek cihaz KOŞULMADI)
+- `npm run verify` (`0aeb9a1`): **64 dosya, 627/627**. Yeni: k21geo, k21view ve gerçek v14 kayıt fikstürü. Test süresi sınırı 5 → 20 sn: ay koşan iki test önceki koşularda yalnız süreye takılmıştı; beklentiler aynı.
+- UI e2e (`d5c7959`), 11 bağımsız grup: **556 PASS / 0 FAIL**; ham `e2e/results/ui-results.json`. Yeni `k21` grubu 52 kontrol; v1, v8, v11 ve v14 kayıtları "Devam Et" ile açılıyor.
+- Önceki tam koşular temiz değildi: `f842b74` 2 FAIL (boş zemine maden), `081cae8` 2 FAIL (dokunuşun açılan karta da basması). İkisi de oyun hatasıydı, düzeltildi.
+- Bench: `bench/k21/flow-*.json` (24 doğal akış × 40 gün), `bench/k21-scenarios-M1/M7.json`, `ai-*.json` (30 gün), `ai120-*.json` (120 gün), `bench/k21-geology.json`.
+- A/B (`bench/k21-ab/`, taban `3de3410`), çizim ms: high1x 4,41 → 3,68; near2400 14,11 → 11,94; stress10k 13,06 → 10,21; vehicles200 iki koşuda ters yönde (10,43 → 11,99; 14,81 → 12,64). Aday high1x'te `f842b74`, diğerlerinde `263a468`; son commit'te yinelenmedi. Gürültü büyük.

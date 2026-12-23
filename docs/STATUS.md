@@ -1,7 +1,7 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-23
-Son paket: **KOMPLEKS-2.1 — teslim edildi (3 TAMAMLANDI / 1 KISMEN)** ([KOMPLEKS-2.1](prompts/KOMPLEKS-2.1.md); rapor [reports/KOMPLEKS-2.1](reports/KOMPLEKS-2.1.md)). Test edilen kod `d5c7959`; verify @@V@@, UI e2e 556/556. Yeni dünyalarda seyrek ve kümeli damarlar, gerçek boş karolar; pregame maden bolluğu %50–200; başlangıç rezervi tabanı; derinliğe bağlı yeraltı bilgisi; etiketsiz normal görünüm ve küçük sembollü maden katmanı; YZ bilinen madene karakolla ilerler; "Devam Et" çökmesi düzeltildi. Kayıt v15. Gerçek Android KOŞULMADI; main merge/deploy yok; KOMPLEKS-3 ve F7 başlatılmadı.
+Son paket: **KOMPLEKS-2.1 — teslim edildi (3 TAMAMLANDI / 1 KISMEN)** ([KOMPLEKS-2.1](prompts/KOMPLEKS-2.1.md); rapor [reports/KOMPLEKS-2.1](reports/KOMPLEKS-2.1.md)). Test edilen kod `d5c7959`; verify 627/627 (`0aeb9a1`), UI e2e 556/556. Yeni dünyalarda seyrek ve kümeli damarlar, gerçek boş karolar; pregame maden bolluğu %50–200; başlangıç rezervi tabanı; derinliğe bağlı yeraltı bilgisi; etiketsiz normal görünüm ve küçük sembollü maden katmanı; YZ bilinen madene karakolla ilerler; "Devam Et" çökmesi düzeltildi. Kayıt v15. Gerçek Android KOŞULMADI; main merge/deploy yok; KOMPLEKS-3 ve F7 başlatılmadı.
 
 | KOMPLEKS-2.1 | Durum | Commit |
 |---|---|---|
