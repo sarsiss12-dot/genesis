@@ -84,7 +84,7 @@ Bilinmeyen bileşen oyuncuya "ayırt edilmedi" diye yazılır. YZ aynı bilgiyle
 
 ## 8. Çıkarım yöntemleri
 
-`METHODS` tek tablodur: ortam, derinlik, modül, teknoloji. Bugün açık olanlar: açık ocak, deniz tabanı, yeraltı (150 – 1.200 m), derin sondaj (1.200 – 3.000 m). Tanımlı ama **kapalı** olanlar: sıvıdan ayrıştırma, biyolojik toplama (ENDÜSTRİ-2) ve asteroit madeni (uzay paketleri).
+`METHODS` tek tablodur: ortam, derinlik, modül, teknoloji. Bugün açık olanlar: açık ocak, deniz tabanı, yeraltı (150 – 1.200 m), derin sondaj (1.200 – 3.000 m). ENDÜSTRİ-2 ile sıvıdan ayrıştırma ve biyolojik toplama da açıldı (çevre toplayıcı). Tanımlı ama **kapalı** olan: asteroit madeni (uzay paketleri).
 
 ## 9. Temel ilerleme
 

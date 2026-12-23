@@ -1002,6 +1002,9 @@ export function storageCap(body: Body, owner: Id, st?: Pick<PoliticalState, 'res
   return SOLID_BASE + Math.floor((n * SOLID_PER_STORAGE * (st ? techRate(st, 'storage') : 1000)) / 1000);
 }
 
+const RAW: ReadonlySet<string> = new Set(RESOURCES);
+/** The lines of a plant: basic classes, further classes. */
+const LINES_OF = Object.fromEntries((['refinery', 'workshop'] as const).map((f) => [f, [false, true].map((x) => LINES.filter((l) => l.facility === f && l.extra === x))])) as unknown as Record<'refinery' | 'workshop', readonly [readonly Line[], readonly Line[]]>;
 export interface MinePlan {
   sector: number;
   layer: 'surface' | 'underground';
@@ -1083,6 +1086,13 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
   const ambient = planCollect(state, st, body, col, f, { stock: stock as Record<string, number>, room: cap - total(stock) - total(reserved), grid, mines });
   for (const c of ambient.plans) if (c.src && c.amount) addMat(delta, ENV[c.src].res, c.amount);
   const facilities: FacilityPlan[] = [];
+  /** Processes the state can run, per class: the same all hour long. */
+  const known = new Map<Line, Process[]>();
+  const openOf = (line: Line): Process[] => {
+    let l = known.get(line);
+    if (!l) known.set(line, (l = line.ways.filter((p) => !p.tech || hasTech(st, p.tech))));
+    return l;
+  };
   // F6.1-03 (KI-0046): while the colony has no refinery its steel and wire cannot be replaced: the
   // workshop leaves a construction reserve (a pylon, a generator, the first refinery's grid).
   const refineryHere = body.sectors.some((x) => x.owner === st.id && count(x, 'refinery') > 0);
@@ -1123,10 +1133,11 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
     const wayFor = (line: Line, t: number): Process | string | null => {
       const { out } = line;
       const have = stock[out] ?? 0;
-      const open = line.ways.filter((p) => !processLock(st, p));
-      if (!open.length) return `${MATERIAL_LABEL[out]}: ${processLock(st, line.ways[0]!)}`;
+      const open = openOf(line);
+      // The reasons are read only when the plant makes nothing at all.
+      if (!open.length) return made ? null : `${MATERIAL_LABEL[out]}: ${processLock(st, line.ways[0]!)}`;
       const fits = (p: Process) => (!p.stopgap || have < Math.floor(t / 3) || col.prefer?.[out] === p.id) && (!p.carbonLife || carbonLife) && (!p.fluid || (p.fluid.kind === solvent && fluid - p.fluid.t >= f.liquidUse * 72));
-      const from = (floor: number) => (p: Process) => fits(p) && p.list.every(([m, v]) => spare(m, v, (RESOURCES as readonly string[]).includes(m) ? floor : keep(fac, m)));
+      const from = (floor: number) => (p: Process) => fits(p) && p.list.every(([m, v]) => spare(m, v, RAW.has(m) ? floor : keep(fac, m)));
       // Nothing it takes is short afterwards: what building, basic classes and vehicles count on stays.
       const easy = (p: Process) => p.list.every(([m, v]) => spare(m, v, Math.max(lowMark(col, m), WORKSHOP_KEEP[m] ?? 0)));
       const can = from(INPUT_FLOOR);
@@ -1134,8 +1145,9 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
       let way = chooseWay({ ways: open }, col.prefer?.[out], can, easy, hurry);
       // Below that building reserve, with no other way, the refinery uses up the raw floor too: 150 t of carbon help nobody without steel.
       if (!way && have < (WORKSHOP_KEEP[out] ?? 0)) way = chooseWay({ ways: open }, col.prefer?.[out], from(0), easy, hurry);
+      if (way || made) return way ?? null;
       const seen = open.filter((p) => !p.stopgap && (!p.fluid || p.fluid.kind === solvent));
-      return way ?? `${MATERIAL_LABEL[out]}: girdi yok (${(col.prefer?.[out] && PROCESS.get(col.prefer[out]!) ? [PROCESS.get(col.prefer[out]!)!] : seen).map((p) => p.list.map(([m]) => MATERIAL_LABEL[m]).join('+')).join(' veya ')})`;
+      return `${MATERIAL_LABEL[out]}: girdi yok (${(col.prefer?.[out] && PROCESS.get(col.prefer[out]!) ? [PROCESS.get(col.prefer[out]!)!] : seen).map((p) => p.list.map(([m]) => MATERIAL_LABEL[m]).join('+')).join(' veya ')})`;
     };
     while (left >= 1000) {
       // The product most below its target with inputs available above the floor; the further classes only when no basic one can be made.
@@ -1143,13 +1155,12 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
       let gap = 0;
       for (const extra of [false, true]) {
         if (pick) break;
-        for (const line of LINES) {
-          if (line.facility !== fac || line.extra !== extra) continue;
+        for (const line of LINES_OF[fac][extra ? 1 : 0]) {
           const { out } = line;
           // Raw matter made in a plant (charcoal) only fills a real gap.
           const t = out === 'nuclearFuel' && reactors && col.targets[out] === undefined ? 10 : targetOf(col, out);
           const g = t > 0 ? Math.floor(((t - (stock[out] ?? 0)) * 1000) / t) : 0;
-          if (g <= 0 || g <= gap || ((RESOURCES as readonly string[]).includes(out) && (stock[out] ?? 0) >= lowMark(col, out))) continue;
+          if (g <= 0 || g <= gap || (RAW.has(out) && (stock[out] ?? 0) >= lowMark(col, out))) continue;
           const way = wayFor(line, t);
           if (typeof way === 'string') why.push(way);
           else if (way) {
