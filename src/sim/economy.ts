@@ -47,7 +47,7 @@ import { nextFloat } from './rng';
 import { maxUndergroundSlots, UNDERGROUND_BUILDINGS } from './constants';
 import type { TickEvent } from './events';
 import { observationMilli, observeHour } from './sky';
-import { dockDemand, DOCK_CHARGE_KW, spawnSector, vehicleHour, vehicleProductionHour, vehicleStats } from './vehicles';
+import { dockDemand, DOCK_CHARGE_KW, spawnSector, vehicleHour, vehicleProductionHour, statsOf } from './vehicles';
 import { hasTech } from './researchState';
 import { collectNeed, planCollect, type CollectPlan } from './collect';
 import { BRINE, brineDay, brineDraw, COLLECT_PER_TILE, COLLECT_T, ENV, envGrade, envOffers } from './environs';
@@ -2027,7 +2027,7 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
   // generation, so the generator comes with the fleet, not after it has waited. Only on a grid without
   // solar: one hour's spare of a solar grid is 0 every night, and would ask for generators forever
   // (solar grids answer the waiting vehicles below).
-  const chargeKw = state.units.reduce((a, u) => a + (u.kind === 'vehicle' && u.owner === st.id && u.vehicle && vehicleStats(u.vehicle.look.parts).carrier === 'battery' ? DOCK_CHARGE_KW : 0), 0);
+  const chargeKw = state.units.reduce((a, u) => a + (u.kind === 'vehicle' && u.owner === st.id && u.vehicle && statsOf(u.vehicle.look).carrier === 'battery' ? DOCK_CHARGE_KW : 0), 0);
   const spareKw = est.grid.components.reduce((a, c) => Math.max(a, c.spareKw), 0);
   const solarGrid = body.sectors.some((q) => q.owner === st.id && (q.buildings.solar ?? 0) > 0);
   const chargeWait = anyGrid && !solarGrid && chargeKw > 0 && spareKw < chargeKw || state.units.some((u) => u.kind === 'vehicle' && u.owner === st.id && u.vehicle?.task.kind === 'refuel' && (u.vehicle.warn ?? '').startsWith('limanda batarya'));

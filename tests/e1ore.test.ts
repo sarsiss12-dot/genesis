@@ -16,6 +16,7 @@ import { createSave, loadSave } from '../src/persist/save';
 import { validateState } from '../src/persist/validate';
 import { projectState } from '../src/net/view';
 import { RESOURCES, type Body, type GameState, type Material, type Resource, type WorldConfig } from '../src/sim/types';
+import { undesign } from './old';
 
 const cfg = (o: Partial<WorldConfig> = {}): WorldConfig => ({ ...DEFAULT_CONFIG, seed: 'e1', species: structuredClone(DEFAULT_SPECIES), demoAssets: false, homeworld: 'fitted', startPopulation: 50000, ...o });
 const home = (s: GameState): Body => s.bodies.find((b) => b.id === s.homeBodyId)!;
@@ -253,7 +254,7 @@ describe('E1 knowledge, views, saves', () => {
     const old = structuredClone(s) as unknown as { schema: number; bodies: Body[] };
     old.schema = 16;
     for (const b of old.bodies) { if (b.geology) b.geology = 2; for (const v of b.veins ?? []) delete v.ore; }
-    const text = createSave(old as never, []).replace(/"version":19/, '"version":16');
+    const text = createSave(old as never, []).replace(/"version":20/, '"version":16');
     const a = loadSave(text);
     expect(a.migratedFrom).toBe(16);
     for (const [k, b] of a.state.bodies.entries()) {
@@ -262,7 +263,7 @@ describe('E1 knowledge, views, saves', () => {
     }
     const once = createSave(a.state, []);
     expect(createSave(loadSave(once).state, [])).toBe(once);
-    expect(hashState(loadSave(once.replace(/"version":19/, '"version":16')).state)).toBe(hashState(a.state));
+    expect(hashState(loadSave(once.replace(/"version":20/, '"version":16')).state)).toBe(hashState(a.state));
     const v = home(s).veins![0]!;
     for (const bad of [undefined, { g: 0 }, { g: 900_000, with: [['gold', 200_000]] }, { g: 1000, with: [[v.resource, 5]] }, { g: 1000, with: [] }, { g: 1000, with: [['gold', 1], ['gold', 1]] }, { g: 1000, with: [['foo', 1]] }]) {
       v.ore = bad as never;
@@ -321,7 +322,7 @@ describe('E1 a real KOMPLEKS-3 save (version 16, written by that code)', () => {
     expect(state.bodies.map(strip)).toEqual(old.bodies);
     expect(state.units).toEqual(old.units);
     expect(state.units.some((u) => u.kind === 'vehicle')).toBe(true);
-    expect(state.states).toEqual(old.states);
+    expect(undesign(state.states)).toEqual(old.states);
     expect(state.states[0]!.life!.colonies[0]!.orders.length).toBeGreaterThan(0);
     for (const b of state.bodies) for (const v of b.veins ?? []) expect(gradeYield(v)).toBe(1000);
   });

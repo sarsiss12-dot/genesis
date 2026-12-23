@@ -634,7 +634,23 @@ export const VEHICLE_ROLES: readonly VehicleRole[] = ['scout', 'transport'];
 export const VEHICLE_SLOTS = ['hull', 'drive', 'power', 'tank', 'sensor', 'protect', 'life'] as const;
 export type VehicleSlot = (typeof VEHICLE_SLOTS)[number];
 export type VehicleParts = Partial<Record<VehicleSlot, string>>;
-/** A design revision: id + rev identify it; parts are stable catalogue ids (catalogue version 1). */
+/** Material class of the carrying parts (absent: the family's own class, steel or grown tissue). ARAÇ-TASARIM-1 (designCore.ts). */
+export type VehicleMats = Partial<Record<VehicleSlot, Material>>;
+/** Place of a part against its own mount: offsets in permille of the body's length and height, degrees, permille of size. Looks only. */
+export interface PartPlace {
+  x: number;
+  y: number;
+  rot: number;
+  scale: number;
+  mirror?: true;
+}
+export type VehiclePlaces = Partial<Record<VehicleSlot, PartPlace>>;
+/** Permille of the base process: mass, strength, heat resistance, loss. */
+export type Quality4 = readonly [number, number, number, number];
+/**
+ * A design revision: id + rev identify it; parts are stable catalogue ids (catalogue version 1). ARAÇ-TASARIM-1: this is the
+ * shared VehicleDesign (schema 2). Everything else about it (cost, figures, technology) is computed, never stored.
+ */
 export interface Blueprint {
   id: Id;
   rev: number;
@@ -646,8 +662,17 @@ export interface Blueprint {
   /** Visual seed (fixed per design: the same look after every reload). */
   seed: number;
   catalog: 1;
+  /** Version of the design data (designCore.DESIGN_SCHEMA). */
+  schema: 2;
+  mats?: VehicleMats;
+  place?: VehiclePlaces;
+  /** The people it was drawn by: architecture family, base element, craft, race mark (absent: a design from an older save). */
+  art?: SiteArt;
+  /** The ready template it was taken from (absent: an own design). */
+  tpl?: string;
   tick: number;
 }
+export type VehicleDesign = Blueprint;
 export interface VehicleGroup {
   id: Id;
   name: string;
@@ -667,6 +692,11 @@ export interface VehicleLook {
   style: VehicleStyle;
   parts: VehicleParts;
   seed: number;
+  mats?: VehicleMats;
+  place?: VehiclePlaces;
+  art?: SiteArt;
+  /** Quality its materials had when they were taken (absent: built before ARAÇ-TASARIM-1, works as it did). Never sent to others. */
+  q?: Quality4;
 }
 export type VehicleTask =
   | { kind: 'idle' }
@@ -715,6 +745,8 @@ export interface FinalOrder {
   bp?: Id;
   cls?: VehicleClass;
   role?: VehicleRole;
+  /** Ready template of the class and role (absent: the standard one). */
+  tpl?: string;
   material?: Material;
   count: number;
   made: number;
@@ -738,6 +770,8 @@ export interface VehicleOrder {
   /** ENDÜSTRİ-2.1: the final order it belongs to, and the tick its materials reach a plant that is not at a depot. */
   final?: Id;
   arrive?: number;
+  /** Quality of the materials taken at placement (absent: placed before ARAÇ-TASARIM-1). */
+  q?: Quality4;
 }
 
 export interface Unit {
@@ -873,7 +907,7 @@ export type Depletion = 'finite' | 'long' | 'infinite';
 
 export interface GameState {
   /** 2 since F1.0 (underground slots), 6 since F3.0 (colonies, fauna, soil), 7 since F4.0 (local economy); older saves are migrated. */
-  schema: 19;
+  schema: 20;
   config: WorldConfig;
   tick: number;
   /**

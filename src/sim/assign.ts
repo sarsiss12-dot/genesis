@@ -14,7 +14,7 @@ import { nearestUnknown } from './explore';
 import { findBody } from './orbit';
 import { effectiveSpeed, etaTicks } from './pace';
 import { blockedReason, designOf } from './speciesRules';
-import { classPass, exploreTarget, rangeCheck, route, vehicleStats } from './vehicles';
+import { classPass, exploreTarget, rangeCheck, route, statsOf } from './vehicles';
 import type { GameState, Id, Unit } from './types';
 
 /** 'deep' (K2-1): the separate underground scan of the tile. */
@@ -126,7 +126,7 @@ export function assignCandidates(state: GameState, stId: Id, bodyId: Id, sector:
         out.skipped.push(`araç ${u.id}: görevde`);
         continue;
       }
-      const s = vehicleStats(v.look.parts);
+      const s = statsOf(v.look);
       if (task !== 'explore' && !s.sampler) {
         out.skipped.push(`araç ${u.id}: numune sondası yok`);
         continue;

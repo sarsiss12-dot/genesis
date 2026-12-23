@@ -17,7 +17,7 @@ import type { Blueprint, GameState, VehicleClass, VehicleStyle } from '../src/si
 
 const EARTH = { radiusKm: 6371 };
 const world = () => Session.fromConfig({ ...DEFAULT_CONFIG, seed: 'k2-tempo', species: structuredClone(DEFAULT_SPECIES), demoAssets: false, homeworld: 'fitted', startPopulation: 50000 });
-const bp = (cls: VehicleClass, style: VehicleStyle = 'mechanical'): Blueprint => ({ id: 1, rev: 1, name: 't', cls, role: 'scout', style, parts: template(cls, 'scout', style), seed: 1, catalog: 1, tick: 0 });
+const bp = (cls: VehicleClass, style: VehicleStyle = 'mechanical'): Blueprint => ({ id: 1, rev: 1, name: 't', cls, role: 'scout', style, parts: template(cls, 'scout', style), seed: 1, catalog: 1, schema: 2, tick: 0 });
 
 describe('K2-0 tempo', () => {
   it('Earth-sized laps: foot 6-10 days at every mobility, land/sea/sub 3-6, air 1-2', () => {
@@ -102,7 +102,7 @@ describe('K2-0 tempo', () => {
     const exp = JSON.parse(readFileSync(new URL('./fixtures/save-v13-t1-species.expected.json', import.meta.url), 'utf8')) as { scout: [number, number, number, number]; known: unknown; assayed: unknown; stock: unknown; orders: unknown[]; savedTick: number };
     const old = (JSON.parse(text) as { state: GameState }).state;
     const a = loadSave(text);
-    expect([a.migratedFrom, a.state.schema, a.state.tick]).toEqual([13, 19, exp.savedTick]);
+    expect([a.migratedFrom, a.state.schema, a.state.tick]).toEqual([13, 20, exp.savedTick]);
     const st = a.state.states[0]!;
     const u = a.state.units.find((x) => x.id === exp.scout[0])!;
     expect([u.angle, u.targetAngle, u.status]).toEqual([exp.scout[1], exp.scout[2], 'moving']);

@@ -22,7 +22,7 @@ const flat = (b: Body, liquid: boolean) => {
   // Isolation: one medium all round, so every region of the ring can be driven through.
   for (const s of b.sectors) s.elevationM = b.seaLevelM + (liquid ? -500 : 500);
 };
-const bp = (cls: VehicleClass): Blueprint => ({ id: 1, rev: 1, name: 't', cls, role: 'scout', style: 'mechanical', parts: template(cls, 'scout', 'mechanical'), seed: 1, catalog: 1, tick: 0 });
+const bp = (cls: VehicleClass): Blueprint => ({ id: 1, rev: 1, name: 't', cls, role: 'scout', style: 'mechanical', parts: template(cls, 'scout', 'mechanical'), seed: 1, catalog: 1, schema: 2, tick: 0 });
 /** One tick toward `d` turns from here; returns the signed way really gone. */
 const step = (g: GameState, u: Unit, d: number) => {
   u.targetAngle = wrapTurns(u.angle + d);

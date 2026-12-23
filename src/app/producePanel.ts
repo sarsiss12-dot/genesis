@@ -3,6 +3,8 @@
  * named once; everything below it (process, grade, power, workers, intermediates, waste) is one tap away, not in the way.
  */
 import { POWER_KW, lowMark, MATERIAL_GLYPH, MATERIAL_LABEL, targetOf, type EconomyPlan } from '../sim/economy';
+import { findBody } from '../sim/orbit';
+import { advised, readyTemplates } from '../sim/design';
 import { FINAL_TONNES_MAX, FINAL_UNITS_MAX, finalBlock, finalCheck, finalTechs, finalView, PRIO_LABEL, readyName, served, type FinalCommand, type GapAct } from '../sim/finals';
 import { energyKwh, labourH, MODE_LABEL, MODES, modeOf, PREFER, PREFER_LABEL, PROCESS } from '../sim/processes';
 import { CLASS_LABEL, designs } from '../sim/vehicles';
@@ -44,9 +46,15 @@ export function products(state: GameState, st: PoliticalState, col: Colony): Pro
   const out: Product[] = [];
   const add = (p: Product, o: Parameters<typeof finalBlock>[3]) => void (finalBlock(state, st, col, o) === null && out.push(p));
   const base = { type: 'final', op: 'add', bodyId: col.bodyId } as const;
-  for (const cls of VEHICLE_CLASSES) for (const role of ['scout', 'transport'] as VehicleRole[]) add({ key: `r:${cls}:${role}`, label: readyName(cls as VehicleClass, role), group: 'Hazır araçlar', cmd: { ...base, cls, role }, unit: 'adet' }, { kind: 'vehicle', cls, role });
+  // One ready vehicle per class and role: the template that suits this world.
+  const body = findBody(state, col.bodyId);
+  for (const cls of VEHICLE_CLASSES) for (const role of ['scout', 'transport'] as VehicleRole[]) {
+    const id = advised(readyTemplates(state, st, body, cls, role));
+    const tpl = id === 'std' ? {} : { tpl: id };
+    add({ key: `r:${cls}:${role}`, label: readyName(cls as VehicleClass, role, id), group: 'Hazır araçlar', cmd: { ...base, cls, role, ...tpl }, unit: 'adet' }, { kind: 'vehicle', cls, role, ...tpl });
+  }
   // What this species can have soonest comes first (an aquatic one starts at sea).
-  const wait = new Map(out.map((p) => [p, finalTechs(state, st, { kind: 'vehicle', cls: p.cmd.cls!, role: p.cmd.role! }).length]));
+  const wait = new Map(out.map((p) => [p, finalTechs(state, st, { kind: 'vehicle', cls: p.cmd.cls!, role: p.cmd.role!, ...(p.cmd.tpl ? { tpl: p.cmd.tpl } : {}) }).length]));
   out.sort((a, b) => wait.get(a)! - wait.get(b)!);
   for (const b of designs(st.vehicles)) add({ key: `d:${b.id}`, label: `${b.name} r${b.rev} (${CLASS_LABEL[b.cls]})`, group: 'Tasarımlarım', cmd: { ...base, bp: b.id }, unit: 'adet' }, { kind: 'vehicle', bp: b.id });
   for (const m of PRODUCTS) add({ key: `m:${m}`, label: MATERIAL_LABEL[m], group: 'İşlenmiş madde', cmd: { ...base, material: m }, unit: 't' }, { kind: 'stock', material: m });

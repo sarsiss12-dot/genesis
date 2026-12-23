@@ -6,8 +6,15 @@
  * a light gradient; drives animate with a shared phase (wheels turn, legs step,
  * wings and fins beat, propellers spin). Local frame: x forward, y up (away
  * from the ground); the caller rotates it onto the planet.
+ *
+ * ARAÇ-TASARIM-1: a design drawn by a people carries its identity (`look.art`, the one its buildings have): the race mark
+ * sets proportions, wheel, leg and segment counts and the crest, the architecture family the weave of the hull, the base
+ * element its material. Parts stand where the design places them. A look without them is drawn as it always was. Nothing
+ * here is read by the simulation.
  */
-import type { VehicleLook } from '../sim/types';
+import { mountOf } from '../sim/designCore';
+import { readMark, type RaceMark } from '../sim/raceMark';
+import type { Material, PartPlace, VehicleLook } from '../sim/types';
 
 /** Deterministic 0..1 values from a seed (no RNG state). */
 function rnd(seed: number, k: number): number {
@@ -62,6 +69,35 @@ function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: n
   ctx.closePath();
 }
 
+/** The body colour of a chosen material class over the people's own palette (own vehicles only; others are never told). */
+const CLASS_TINT: Partial<Record<Material, readonly [string, string]>> = { alloy: ['#dfe5ea', '#66717b'], highAlloy: ['#9aa7bb', '#252c3a'], composite: ['#6d7379', '#1b1e22'], ceramic: ['#f1ece2', '#8d8677'] };
+const SOLVENT_GLASS: Record<string, string> = { water: 'rgba(160,210,255,0.8)', methane: 'rgba(255,190,120,0.8)', ammonia: 'rgba(200,170,255,0.8)', formamide: 'rgba(190,240,170,0.8)' };
+
+/** The end motif of a people's roofs, worn small on the back of the hull. */
+function crest(ctx: CanvasRenderingContext2D, m: RaceMark, x: number, y: number, w: number, h: number): void {
+  ctx.beginPath();
+  if (m.cap === 'dome') ctx.ellipse(x, y, w * 0.5, h * 0.7, 0, Math.PI, 0);
+  else if (m.cap === 'sail') {
+    ctx.moveTo(x - w * 0.6, y);
+    ctx.quadraticCurveTo(x - w * 0.5, y - h * 1.5, x + w * 0.1, y - h * 1.5);
+    ctx.lineTo(x + w * 0.5, y);
+  } else {
+    const n = m.cap === 'spire' ? 1 : m.cap === 'horns' ? 2 : m.prongs;
+    for (let k = 0; k < n; k++) {
+      const c = n === 1 ? x : x - w * 0.5 + (k * w) / (n - 1);
+      const tall = m.cap === 'spire' ? 1.6 : m.cap === 'crest' ? 0.6 + (0.8 * k) / n : 1;
+      const lean = m.cap === 'horns' ? (k ? 0.35 : -0.35) * w : m.cap === 'crown' ? 0 : -w * 0.15;
+      const r = Math.min(w * 0.16, w / (n * 2));
+      ctx.moveTo(c - r, y);
+      ctx.lineTo(c + lean, y - h * tall);
+      ctx.lineTo(c + r, y);
+    }
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+}
+
 /**
  * Draw a vehicle centred at (0,0) with height `h` px (length about 2h), facing +x.
  * The caller translates/rotates the context.
@@ -69,20 +105,38 @@ function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: n
 export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLook, h: number, o: VehicleArtOpts): void {
   const p = look.parts;
   const sd = look.seed >>> 0;
-  const L = h * (1.7 + rnd(sd, 1) * 0.5);
-  const H = h * (0.5 + rnd(sd, 2) * 0.15);
+  const mark = look.art?.mark !== undefined ? readMark(look.art.mark) : null;
+  const L = h * (1.7 + rnd(sd, 1) * 0.5) * (mark ? { axial: 0.92, radial: 0.84, chain: 1.12, offset: 1 }[mark.layout] : 1);
+  const H = h * (0.5 + rnd(sd, 2) * 0.15) * (mark ? { low: 0.88, mid: 1, tall: 1.14 }[mark.rise] : 1);
   const variant = Math.floor(rnd(sd, 3) * 3);
+  const base = look.art?.base ?? o.base;
   const t = o.moving ? o.phase : 0;
   const bio = look.style === 'biological';
   const hue = bio ? Math.floor(20 + rnd(sd, 4) * 140) : Math.floor(190 + rnd(sd, 4) * 40);
-  const mat = vehicleMaterial(bio, o.base, hue);
-  const light = mat.light;
-  const dark = mat.dark;
+  // Designs of one people share its hue; the seed moves it only a little.
+  const mat = vehicleMaterial(bio, base, mark ? (bio ? 20 + ((mark.seed * 7) % 150) + (hue % 12) : 185 + ((mark.seed * 5) % 50) + (hue % 8)) : hue);
+  const tint = look.mats?.hull ? CLASS_TINT[look.mats.hull] : undefined;
+  const light = tint?.[0] ?? mat.light;
+  const dark = tint?.[1] ?? mat.dark;
+  const glass = SOLVENT_GLASS[mark?.solvent ?? 'water'] ?? SOLVENT_GLASS.water!;
   const line = 'rgba(10,12,14,0.75)';
   ctx.lineWidth = Math.max(0.8, h / 22);
   ctx.lineJoin = 'round';
   const cls = look.cls;
   const baseY = cls === 'land' ? H * 0.35 : 0;
+  /** Draw a part where the design puts it (its own mount without a place). */
+  const placed = (part: string, at: PartPlace | undefined, draw: () => void): void => {
+    const mt = at ? mountOf(part) : null;
+    if (!mt) return draw();
+    const [x, y] = [(L * mt.x) / 1000, baseY - (H * mt.y) / 1000];
+    ctx.save();
+    ctx.translate(x + (L * at!.x) / 1000, y - (H * at!.y) / 1000);
+    ctx.rotate((-at!.rot * Math.PI) / 180);
+    ctx.scale((at!.scale / 1000) * (at!.mirror ? -1 : 1), at!.scale / 1000);
+    ctx.translate(-x, -y);
+    draw();
+    ctx.restore();
+  };
 
   // Ground shadow (land/sea only).
   if (cls === 'land' || cls === 'sea') {
@@ -96,8 +150,8 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
   const drive = p.drive ?? '';
   ctx.strokeStyle = line;
   if (drive === 'm_wheels' || drive === 'm_tracks') {
-    const n = drive === 'm_wheels' ? 2 + (variant === 2 ? 1 : 0) : 4;
-    const r = drive === 'm_wheels' ? H * 0.32 : H * 0.2;
+    const n = mark ? (drive === 'm_wheels' ? Math.min(4, mark.prongs) : 2 + mark.prongs) : drive === 'm_wheels' ? 2 + (variant === 2 ? 1 : 0) : 4;
+    const r = drive === 'm_wheels' ? H * (n > 3 ? 0.25 : 0.32) : H * 0.2;
     if (drive === 'm_tracks') {
       ctx.fillStyle = '#23272b';
       rr(ctx, -L * 0.45, baseY + H * 0.05, L * 0.9, r * 2.4, r * 1.2);
@@ -124,7 +178,7 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
   } else if (drive === 'b_legs') {
     // F6.3-06: articulated legs (hip - knee - foot) in an alternating tripod gait: a lifted leg
     // swings forward, a planted one pushes back; joints carry knuckles, feet a small pad.
-    const pairs = 3;
+    const pairs = mark ? Math.min(4, mark.prongs) : 3;
     const thick = Math.max(1, h / 9);
     for (const side of [1, 0]) {
       ctx.strokeStyle = side ? dark : mat.dark;
@@ -199,13 +253,69 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
     rr(ctx, -L * 0.5, top + H * 0.35, L, H * 0.75, H * 0.12);
     ctx.fill();
     ctx.stroke();
-    // Cab (front, variant height).
-    ctx.fillStyle = shade(ctx, 0, top, top + H * 0.4, light, dark);
-    rr(ctx, L * (0.05 + variant * 0.05), top - H * (0.05 + variant * 0.08), L * 0.38, H * 0.48, H * 0.1);
+    if (mark && look.art) {
+      // The people's cab: its shape is their architecture family, its place their massing.
+      const at = L * { axial: 0.08, radial: -0.02, chain: 0.12, offset: 0.16 }[mark.layout];
+      const w = L * 0.34;
+      const roof = top - H * { low: 0, mid: 0.12, tall: 0.26 }[mark.rise];
+      const floor = top + H * 0.42;
+      ctx.fillStyle = shade(ctx, 0, roof, floor, light, dark);
+      ctx.beginPath();
+      if (look.art.style === 'shell') {
+        ctx.moveTo(at, floor);
+        ctx.bezierCurveTo(at, roof - H * 0.1, at + w, roof - H * 0.1, at + w, floor);
+      } else if (look.art.style === 'lattice') {
+        ctx.moveTo(at, floor);
+        ctx.lineTo(at + w * 0.22, roof);
+        ctx.lineTo(at + w * 0.7, roof);
+        ctx.lineTo(at + w, floor);
+      } else if (look.art.style === 'strata') {
+        ctx.moveTo(at, floor);
+        ctx.lineTo(at, roof);
+        ctx.lineTo(at + w * 0.55, roof);
+        ctx.lineTo(at + w * 0.55, (roof + floor) / 2);
+        ctx.lineTo(at + w, (roof + floor) / 2);
+        ctx.lineTo(at + w, floor);
+      } else {
+        ctx.moveTo(at - w * 0.1, floor);
+        ctx.quadraticCurveTo(at + w * 0.1, roof, at + w * 0.8, roof);
+        ctx.quadraticCurveTo(at + w * 1.08, roof + H * 0.1, at + w, floor);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = glass;
+      rr(ctx, at + w * 0.52, (roof + floor) / 2 + H * 0.02, w * 0.36, H * 0.15, H * 0.05);
+      ctx.fill();
+    } else {
+      // Cab (front, variant height).
+      ctx.fillStyle = shade(ctx, 0, top, top + H * 0.4, light, dark);
+      rr(ctx, L * (0.05 + variant * 0.05), top - H * (0.05 + variant * 0.08), L * 0.38, H * 0.48, H * 0.1);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = glass;
+      rr(ctx, L * (0.22 + variant * 0.05), top + H * 0.02 - variant * H * 0.08, L * 0.17, H * 0.22, H * 0.05);
+      ctx.fill();
+    }
+  } else if (hull === 'm_light') {
+    // Folded composite sheet: a low wedge without fasteners, the canopy flush with it.
+    ctx.fillStyle = shade(ctx, 0, top, baseY + H * 0.1, light, dark);
+    ctx.beginPath();
+    ctx.moveTo(-L * 0.5, top + H * 0.5);
+    ctx.lineTo(-L * 0.28, top + H * 0.22);
+    ctx.lineTo(L * 0.16, top + H * 0.12);
+    ctx.lineTo(L * 0.5, top + H * 0.72);
+    ctx.lineTo(L * 0.42, top + H * 1.1);
+    ctx.lineTo(-L * 0.46, top + H * 1.1);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = 'rgba(160,210,255,0.8)';
-    rr(ctx, L * (0.22 + variant * 0.05), top + H * 0.02 - variant * H * 0.08, L * 0.17, H * 0.22, H * 0.05);
+    ctx.fillStyle = glass;
+    ctx.beginPath();
+    ctx.moveTo(L * 0.14, top + H * 0.2);
+    ctx.lineTo(L * 0.36, top + H * 0.56);
+    ctx.lineTo(L * 0.08, top + H * 0.5);
+    ctx.closePath();
     ctx.fill();
   } else if (hull === 'm_sealed' || hull === 'm_airframe') {
     const air = hull === 'm_airframe';
@@ -222,18 +332,32 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
       ctx.fill();
       ctx.stroke();
     }
-    ctx.fillStyle = 'rgba(160,210,255,0.8)';
+    ctx.fillStyle = glass;
     ctx.beginPath();
     ctx.ellipse(L * 0.33, baseY - hh * 0.38, L * 0.07, hh * 0.15, 0, 0, Math.PI * 2);
     ctx.fill();
   } else if (hull === 'b_carapace' || hull === 'b_glider') {
     ctx.fillStyle = shade(ctx, 0, top, baseY, light, dark);
-    const segs = 3 + variant;
+    const segs = mark ? 1 + mark.prongs : 3 + variant;
     for (let i = segs - 1; i >= 0; i--) {
       const x = -L * 0.35 + (i * L * 0.6) / Math.max(1, segs - 1);
       const pulse = 1 + Math.sin(t * 0.7 + i) * 0.03;
       ctx.beginPath();
       ctx.ellipse(x, baseY - H * 0.45, (L / segs) * 0.75, H * 0.55 * pulse * (hull === 'b_glider' ? 0.5 : 1), 0, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+  } else if (hull === 'b_lamina') {
+    // Overlapping fibre leaves, the front one on top.
+    const leaves = mark ? 1 + mark.prongs : 4;
+    for (let i = 0; i < leaves; i++) {
+      const x = -L * 0.34 + (i * L * 0.56) / (leaves - 1);
+      ctx.fillStyle = shade(ctx, 0, top, baseY, light, dark);
+      ctx.beginPath();
+      ctx.moveTo(x - L * 0.18, baseY + H * 0.05);
+      ctx.quadraticCurveTo(x - L * 0.16, top + H * 0.2, x + L * 0.14, top + H * 0.22);
+      ctx.quadraticCurveTo(x + L * 0.26, baseY - H * 0.4, x + L * 0.2, baseY + H * 0.05);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
@@ -273,7 +397,7 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
           : null;
   ctx.beginPath();
   if (shell) ctx.ellipse(shell.cx, shell.cy, shell.rx, shell.ry, 0, 0, Math.PI * 2);
-  else rr(ctx, -L * 0.5, top + H * 0.35, L, H * 0.75, H * 0.12);
+  else rr(ctx, -L * 0.5, top + H * 0.35, hull === 'm_frame' ? L : L * 0.74, H * 0.75, H * 0.12);
   ctx.clip();
   if (shell && (hull === 'b_carapace' || hull === 'b_glider')) {
     // Segmented domes are upper halves only.
@@ -309,13 +433,13 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
       // Hatch.
       ctx.strokeRect(-L * 0.08, top + H * 0.5, L * 0.12, H * 0.42);
     }
-    if (o.base === 'silicon' || o.base === 'carbonSilicon') {
+    if (base === 'silicon' || base === 'carbonSilicon') {
       // Faux translucency: an inner glow band under the glassy shell.
       ctx.fillStyle = 'rgba(170,225,255,0.22)';
       rr(ctx, -L * 0.36, bodyTop + H * 0.28, L * 0.6, H * 0.18, H * 0.08);
       ctx.fill();
     }
-    if (o.base === 'boron') {
+    if (base === 'boron') {
       ctx.strokeStyle = 'rgba(90,60,30,0.35)';
       for (let k = 0; k < 5; k++) {
         ctx.beginPath();
@@ -325,11 +449,11 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
       }
     }
   } else {
-    const segs = hull === 'b_carapace' || hull === 'b_glider' ? 3 + variant : 1;
+    const segs = hull === 'b_carapace' || hull === 'b_glider' ? (mark ? 1 + mark.prongs : 3 + variant) : 1;
     for (let i = 0; i < segs; i++) {
       const x = segs > 1 ? -L * 0.35 + (i * L * 0.6) / Math.max(1, segs - 1) : 0;
       const w = segs > 1 ? (L / segs) * 0.6 : L * 0.35;
-      if (o.base === 'silicon' || o.base === 'carbonSilicon') {
+      if (base === 'silicon' || base === 'carbonSilicon') {
         // Crystalline facets catching the light.
         ctx.fillStyle = mat.detail;
         ctx.beginPath();
@@ -338,7 +462,7 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
         ctx.lineTo(x + w * 0.25, bodyTop + H * 0.3);
         ctx.closePath();
         ctx.fill();
-      } else if (o.base === 'boron') {
+      } else if (base === 'boron') {
         ctx.strokeStyle = mat.detail;
         for (let k = -1; k <= 1; k++) {
           ctx.beginPath();
@@ -360,6 +484,30 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
       ctx.ellipse(x, baseY - H * 0.45, w * 0.8, H * 0.42 * (hull === 'b_glider' ? 0.5 : 1), 0, Math.PI * 1.15, Math.PI * 1.55);
       ctx.stroke();
     }
+  }
+  if (look.art && mark) {
+    // The weave of the people's architecture family.
+    ctx.strokeStyle = mat.detail;
+    ctx.beginPath();
+    for (let k = 0; k < 4; k++) {
+      const x = -L * 0.42 + k * L * 0.22;
+      if (look.art.style === 'lattice') {
+        ctx.moveTo(x, baseY);
+        ctx.lineTo(x + L * 0.2, bodyTop + H * 0.1);
+        ctx.moveTo(x + L * 0.2, baseY);
+        ctx.lineTo(x, bodyTop + H * 0.1);
+      } else if (look.art.style === 'strata') {
+        ctx.moveTo(-L * 0.5, bodyTop + H * (0.2 + k * 0.17));
+        ctx.lineTo(L * 0.5, bodyTop + H * (0.2 + k * 0.17));
+      } else if (look.art.style === 'fiber') {
+        ctx.moveTo(x - L * 0.08, baseY);
+        ctx.quadraticCurveTo(x + L * 0.04, bodyTop + H * 0.3, x + L * 0.3, bodyTop + H * 0.06);
+      } else {
+        ctx.moveTo(x + L * 0.16, baseY - H * 0.1);
+        ctx.arc(x + L * 0.06, baseY - H * 0.1, L * 0.1, 0, Math.PI, true);
+      }
+    }
+    ctx.stroke();
   }
   // Rim light along the upper edge and a specular streak (light from the upper front).
   ctx.strokeStyle = mat.rim;
@@ -389,26 +537,34 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
   ctx.lineWidth = Math.max(0.8, h / 22);
   ctx.strokeStyle = line;
 
+  if (mark) {
+    ctx.fillStyle = mat.light;
+    const roof = hull === 'm_frame' || hull === 'm_light' || hull === 'b_lamina' ? top + H * 0.36 : hull === 'b_mantle' ? baseY - H * 0.62 : hull === 'b_carapace' ? baseY - H * 0.98 : bodyTop + H * 0.03;
+    crest(ctx, mark, -L * 0.07, roof, L * 0.17, H * 0.42);
+  }
+
   // ---- tank / cargo / power
   const tank = p.tank ?? '';
-  if (tank === 'm_cargo' || tank === 'b_crop') {
-    ctx.fillStyle = bio ? shade(ctx, 0, top, baseY, light, dark) : '#8a7a55';
-    rr(ctx, -L * 0.48, top + H * 0.05, L * 0.42, H * 0.38, H * 0.06);
-    ctx.fill();
-    ctx.stroke();
-  } else if (tank === 'm_tank_s' || tank === 'm_tank_l') {
-    const w = tank === 'm_tank_l' ? L * 0.34 : L * 0.22;
-    ctx.fillStyle = shade(ctx, 0, top + H * 0.1, top + H * 0.4, '#d9d3c4', '#7a7466');
-    rr(ctx, -L * 0.46, top + H * 0.12, w, H * 0.26, H * 0.13);
-    ctx.fill();
-    ctx.stroke();
-  } else if (tank === 'b_fat') {
-    ctx.fillStyle = 'rgba(240,214,140,0.85)';
-    ctx.beginPath();
-    ctx.ellipse(-L * 0.32, top + H * 0.3, L * 0.12, H * 0.18 * (1 + Math.sin(t * 0.6) * 0.05), 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-  }
+  placed(tank, look.place?.tank, () => {
+    if (tank === 'm_cargo' || tank === 'b_crop') {
+      ctx.fillStyle = bio ? shade(ctx, 0, top, baseY, light, dark) : '#8a7a55';
+      rr(ctx, -L * 0.48, top + H * 0.05, L * 0.42, H * 0.38, H * 0.06);
+      ctx.fill();
+      ctx.stroke();
+    } else if (tank === 'm_tank_s' || tank === 'm_tank_l') {
+      const w = tank === 'm_tank_l' ? L * 0.34 : L * 0.22;
+      ctx.fillStyle = shade(ctx, 0, top + H * 0.1, top + H * 0.4, '#d9d3c4', '#7a7466');
+      rr(ctx, -L * 0.46, top + H * 0.12, w, H * 0.26, H * 0.13);
+      ctx.fill();
+      ctx.stroke();
+    } else if (tank === 'b_fat') {
+      ctx.fillStyle = 'rgba(240,214,140,0.85)';
+      ctx.beginPath();
+      ctx.ellipse(-L * 0.32, top + H * 0.3, L * 0.12, H * 0.18 * (1 + Math.sin(t * 0.6) * 0.05), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+  });
   const power = p.power ?? '';
   if (power === 'm_engine' || power === 'm_solvent') {
     ctx.fillStyle = '#3a3d41';
@@ -421,6 +577,11 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
       ctx.ellipse(-L * 0.6 - Math.abs(Math.sin(t * 3)) * L * 0.05, top + H * 0.4, L * 0.07, H * 0.1, 0, 0, Math.PI * 2);
       ctx.fill();
     }
+  } else if (power === 'm_cells' || power === 'm_cells_d') {
+    // A pack of cells low on the flank; the dense ones are smaller and more.
+    const n = power === 'm_cells_d' ? 5 : 3;
+    ctx.fillStyle = power === 'm_cells_d' ? '#6fb7a8' : '#59636c';
+    for (let k = 0; k < n; k++) ctx.fillRect(-L * 0.44 + (k * L * 0.2) / n, baseY - H * 0.12, (L * 0.14) / n, H * 0.14);
   } else if (power === 'b_metabolic') {
     ctx.fillStyle = `rgba(220,90,110,${0.45 + Math.sin(t * 2) * 0.15})`;
     ctx.beginPath();
@@ -554,82 +715,100 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
   }
 
   // ---- protection
-  if (p.protect === 'm_pressure') {
-    ctx.strokeStyle = 'rgba(30,30,30,0.6)';
-    for (let k = -1; k <= 1; k++) {
-      ctx.beginPath();
-      ctx.moveTo(k * L * 0.18, baseY - H * 0.65);
-      ctx.lineTo(k * L * 0.18, baseY + H * 0.05);
-      ctx.stroke();
+  placed(p.protect ?? '', look.place?.protect, () => {
+    if (p.protect === 'm_pressure') {
+      ctx.strokeStyle = 'rgba(30,30,30,0.6)';
+      for (let k = -1; k <= 1; k++) {
+        ctx.beginPath();
+        ctx.moveTo(k * L * 0.18, baseY - H * 0.65);
+        ctx.lineTo(k * L * 0.18, baseY + H * 0.05);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = line;
+    } else if (p.protect === 'm_thermal' || p.protect === 'b_thick') {
+      ctx.fillStyle = p.protect === 'm_thermal' ? 'rgba(220,190,90,0.7)' : 'rgba(120,90,60,0.5)';
+      rr(ctx, -L * 0.2, baseY - H * 0.15, L * 0.5, H * 0.12, H * 0.05);
+      ctx.fill();
+    } else if (p.protect === 'm_tiles') {
+      ctx.fillStyle = 'rgba(232,226,212,0.92)';
+      for (let k = 0; k < 6; k++) ctx.fillRect(-L * 0.2 + k * L * 0.085, baseY - H * (k % 2 ? 0.15 : 0.11), L * 0.075, H * 0.11);
     }
-    ctx.strokeStyle = line;
-  } else if (p.protect === 'm_thermal' || p.protect === 'b_thick') {
-    ctx.fillStyle = p.protect === 'm_thermal' ? 'rgba(220,190,90,0.7)' : 'rgba(120,90,60,0.5)';
-    rr(ctx, -L * 0.2, baseY - H * 0.15, L * 0.5, H * 0.12, H * 0.05);
-    ctx.fill();
-  }
+  });
 
   // ---- sensors
   const sensor = p.sensor ?? '';
-  ctx.fillStyle = '#1b1d1f';
-  if (sensor === 'm_camera' || sensor === 'm_optic') {
-    const mast = sensor === 'm_optic' ? H * 0.5 : H * 0.15;
-    ctx.beginPath();
-    ctx.moveTo(L * 0.15, top + H * 0.1);
-    ctx.lineTo(L * 0.15, top - mast);
-    ctx.stroke();
-    ctx.fillStyle = sensor === 'm_optic' ? 'rgba(120,200,255,0.95)' : '#444';
-    ctx.beginPath();
-    ctx.arc(L * 0.15, top - mast, H * 0.1, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-  } else if (sensor === 'm_sonar') {
-    ctx.fillStyle = '#5e6a72';
-    ctx.beginPath();
-    ctx.ellipse(L * 0.3, baseY + H * 0.1, L * 0.08, H * 0.12, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-  } else if (sensor === 'm_sampler' || sensor === 'b_probe') {
-    // Sampling arm / proboscis reaching to the ground at the front.
-    ctx.strokeStyle = sensor === 'b_probe' ? dark : '#3b3f44';
-    ctx.lineWidth = Math.max(1, h / 12);
-    const dip = Math.sin(t * 0.8) * H * 0.1;
-    ctx.beginPath();
-    ctx.moveTo(L * 0.42, baseY - H * 0.3);
-    ctx.lineTo(L * 0.62, baseY - H * 0.1);
-    ctx.lineTo(L * 0.66, baseY + H * 0.4 + dip);
-    ctx.stroke();
-    ctx.lineWidth = Math.max(0.8, h / 22);
-    ctx.strokeStyle = line;
-  } else if (sensor === 'b_eyes' || sensor === 'b_keen') {
-    const stalk = sensor === 'b_keen' ? H * 0.45 : H * 0.1;
-    ctx.strokeStyle = dark;
-    for (let k = 0; k < 2; k++) {
-      const x = L * (0.3 + k * 0.08);
+  placed(sensor, look.place?.sensor, () => {
+    ctx.fillStyle = '#1b1d1f';
+    if (sensor === 'm_camera' || sensor === 'm_optic' || sensor === 'm_precise') {
+      const mast = sensor === 'm_optic' ? H * 0.5 : sensor === 'm_precise' ? H * 0.28 : H * 0.15;
       ctx.beginPath();
-      ctx.moveTo(x, baseY - H * 0.7);
-      ctx.lineTo(x + H * 0.05, baseY - H * 0.7 - stalk);
+      ctx.moveTo(L * 0.15, top + H * 0.1);
+      ctx.lineTo(L * 0.15, top - mast);
       ctx.stroke();
-      ctx.fillStyle = '#f2f0d8';
+      ctx.fillStyle = sensor === 'm_optic' ? 'rgba(120,200,255,0.95)' : sensor === 'm_precise' ? 'rgba(235,200,255,0.95)' : '#444';
       ctx.beginPath();
-      ctx.arc(x + H * 0.05, baseY - H * 0.7 - stalk, H * 0.09, 0, Math.PI * 2);
+      if (sensor === 'm_precise') ctx.ellipse(L * 0.15, top - mast, H * 0.17, H * 0.1, -0.35, 0, Math.PI * 2);
+      else ctx.arc(L * 0.15, top - mast, H * 0.1, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#111';
+      ctx.stroke();
+    } else if (sensor === 'm_sonar') {
+      ctx.fillStyle = '#5e6a72';
       ctx.beginPath();
-      ctx.arc(x + H * 0.08, baseY - H * 0.7 - stalk, H * 0.04, 0, Math.PI * 2);
+      ctx.ellipse(L * 0.3, baseY + H * 0.1, L * 0.08, H * 0.12, 0, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
+    } else if (sensor === 'm_sampler' || sensor === 'b_probe') {
+      // Sampling arm / proboscis reaching to the ground at the front.
+      ctx.strokeStyle = sensor === 'b_probe' ? dark : '#3b3f44';
+      ctx.lineWidth = Math.max(1, h / 12);
+      const dip = Math.sin(t * 0.8) * H * 0.1;
+      ctx.beginPath();
+      ctx.moveTo(L * 0.42, baseY - H * 0.3);
+      ctx.lineTo(L * 0.62, baseY - H * 0.1);
+      ctx.lineTo(L * 0.66, baseY + H * 0.4 + dip);
+      ctx.stroke();
+      ctx.lineWidth = Math.max(0.8, h / 22);
+      ctx.strokeStyle = line;
+    } else if (sensor === 'b_eyes' || sensor === 'b_keen') {
+      const stalk = sensor === 'b_keen' ? H * 0.45 : H * 0.1;
+      ctx.strokeStyle = dark;
+      for (let k = 0; k < 2; k++) {
+        const x = L * (0.3 + k * 0.08);
+        ctx.beginPath();
+        ctx.moveTo(x, baseY - H * 0.7);
+        ctx.lineTo(x + H * 0.05, baseY - H * 0.7 - stalk);
+        ctx.stroke();
+        ctx.fillStyle = '#f2f0d8';
+        ctx.beginPath();
+        ctx.arc(x + H * 0.05, baseY - H * 0.7 - stalk, H * 0.09, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#111';
+        ctx.beginPath();
+        ctx.arc(x + H * 0.08, baseY - H * 0.7 - stalk, H * 0.04, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.strokeStyle = line;
+    } else if (sensor === 'b_crystal') {
+      ctx.fillStyle = 'rgba(190,240,250,0.95)';
+      ctx.beginPath();
+      ctx.moveTo(L * 0.3, baseY - H * 0.72);
+      ctx.lineTo(L * 0.34, baseY - H * 0.98);
+      ctx.lineTo(L * 0.41, baseY - H * 0.86);
+      ctx.lineTo(L * 0.4, baseY - H * 0.68);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (sensor === 'b_lateral') {
+      ctx.strokeStyle = 'rgba(250,240,200,0.8)';
+      ctx.setLineDash([H * 0.08, H * 0.08]);
+      ctx.beginPath();
+      ctx.moveTo(-L * 0.35, baseY - H * 0.45);
+      ctx.lineTo(L * 0.4, baseY - H * 0.45);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = line;
     }
-    ctx.strokeStyle = line;
-  } else if (sensor === 'b_lateral') {
-    ctx.strokeStyle = 'rgba(250,240,200,0.8)';
-    ctx.setLineDash([H * 0.08, H * 0.08]);
-    ctx.beginPath();
-    ctx.moveTo(-L * 0.35, baseY - H * 0.45);
-    ctx.lineTo(L * 0.4, baseY - H * 0.45);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.strokeStyle = line;
-  }
+  });
 }
 
 /** A compact map icon by class (far zoom): chevron (land), boat (sea), lens (sub), delta (air). */

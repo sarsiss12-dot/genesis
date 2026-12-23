@@ -18,6 +18,7 @@ import { LoopbackNetwork } from '../src/net/transport';
 import { newBook, spawnSector, usableTemplate, vehicleStats } from '../src/sim/vehicles';
 import type { TickEvent } from '../src/sim/events';
 import type { Body, FinalOrder, GameState, Material, MaterialMap, WorldConfig } from '../src/sim/types';
+import { undesign } from './old';
 
 const D = DEFAULT_SPECIES;
 const AQUA: SpeciesDesign = { ...structuredClone(D), name: 'Su', biochem: 'silicon', solvent: 'methane', habitat: 'aquatic', anatomy: { ...D.anatomy, legs: 0, fins: 4 } };
@@ -423,8 +424,8 @@ describe('E2.1 commands, saves and views', () => {
     const text = readFileSync('tests/fixtures/save-v18-e2-species.json', 'utf8');
     const old = JSON.parse(text).state as GameState;
     const { state, migratedFrom } = loadSave(text);
-    expect([migratedFrom, state.schema]).toEqual([18, 19]);
-    expect({ ...state, schema: 18 }).toEqual(old);
+    expect([migratedFrom, state.schema]).toEqual([18, 20]);
+    expect({ ...state, schema: 18, states: undesign(state.states) }).toEqual(old);
     const col = state.states[0]!.life!.colonies[0]!;
     expect([col.prefer, col.targets.steel, col.reserves?.steel]).toEqual([{ wire: 'wire', steel: 'light' }, 700, 40]);
     expect([col.mode, col.finals, col.need, col.vehicleOrders!.length]).toEqual([undefined, undefined, undefined, 2]);

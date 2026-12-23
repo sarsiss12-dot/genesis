@@ -15,6 +15,7 @@ import { createSave, loadSave } from '../src/persist/save';
 import { validateState } from '../src/persist/validate';
 import { projectState } from '../src/net/view';
 import { MATERIALS, PRODUCTS, RARE_RESOURCES, RESOURCES, type Body, type GameState, type Material, type MaterialMap, type WorldConfig } from '../src/sim/types';
+import { undesign } from './old';
 
 const D = DEFAULT_SPECIES;
 const SPECIES: Record<string, SpeciesDesign> = {
@@ -419,14 +420,14 @@ describe('E2A saves', () => {
   it('a real ENDÜSTRİ-1 save (version 17, written by eedd20d) gains the traits of its worlds and nothing else; its orders go on', () => {
     const old = (JSON.parse(text) as { state: GameState }).state;
     const { state, migratedFrom } = loadSave(text);
-    expect([migratedFrom, state.schema]).toEqual([17, 19]);
+    expect([migratedFrom, state.schema]).toEqual([17, 20]);
     const plain = structuredClone(state);
     for (const b of plain.bodies) { expect(!!b.traits).toBe(b.surfaceKind === 'rocky' && b.sectors.length > 0); delete b.traits; }
-    expect({ ...plain, schema: 17 }).toEqual(old);
+    expect({ ...plain, schema: 17, states: undesign(plain.states) }).toEqual(old);
     // The same traits a new world of that seed gets; twice is once.
     const fresh = createWorld(state.config);
     for (const b of state.bodies) expect(b.traits).toEqual(fresh.bodies.find((x) => x.id === b.id)?.traits);
-    expect(hashState(loadSave(createSave(state, []).replace(/"version":19/, '"version":17')).state)).toBe(hashState(state));
+    expect(hashState(loadSave(createSave(state, []).replace(/"version":20/, '"version":17')).state)).toBe(hashState(state));
     const col = state.states[0]!.life!.colonies[0]!;
     const waiting = col.orders.map((o) => o.id);
     expect(waiting.length).toBeGreaterThan(0);

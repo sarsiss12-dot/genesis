@@ -27,7 +27,7 @@ import { assignClimates, fittedGreenhouse } from '../sim/worldgen';
 import type { Body, Colony, PoliticalState, ResearchState } from '../sim/types';
 
 export const SAVE_FORMAT = 'genesis-save';
-export const SAVE_VERSION = 19;
+export const SAVE_VERSION = 20;
 
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
@@ -405,6 +405,17 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
    */
   18: (save) => {
     (save.state as { schema: number }).schema = 19;
+    return save;
+  },
+  /**
+   * 19 -> 20 (ARAÇ-TASARIM-1): the shared design data. An old design states its data version and nothing else changes: no
+   * class, place or people is invented for it, and a built vehicle or a queued order carries no material quality, which
+   * reads as the figures it always had (DEC-0095).
+   */
+  19: (save) => {
+    const s = save.state as { schema: number; states: { vehicles?: { blueprints: { schema?: number }[] } }[] };
+    for (const st of s.states) for (const b of st.vehicles?.blueprints ?? []) b.schema = 2;
+    s.schema = 20;
     return save;
   },
 };

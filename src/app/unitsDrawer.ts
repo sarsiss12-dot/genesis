@@ -12,7 +12,7 @@ import { sectorOf } from '../sim/coords';
 import { autoExplore, autoExploreCommand, unitEtaH } from '../sim/assign';
 import { exploreTip } from '../sim/advice';
 import { effectiveSpeed, paceText } from '../sim/pace';
-import { groupStatus, rangeNow, vehicleStats } from '../sim/vehicles';
+import { groupStatus, rangeNow, statsOf } from '../sim/vehicles';
 import { morphInto } from './morph';
 import { UNIT_LABEL } from './pins';
 import { TASK_LABEL } from './vehiclePanel';
@@ -218,7 +218,7 @@ function compose(root: HTMLElement, host: UnitsHost, ui: UnitsUi, rerender: () =
     const d = mk('div', row, undefined, 'ud-detail');
     d.dataset.role = 'ud-detail';
     if (u.kind === 'vehicle' && u.vehicle && 'fuel' in u.vehicle) {
-      const st = vehicleStats(u.vehicle.look.parts);
+      const st = statsOf(u.vehicle.look);
       const home0 = s.bodies.find((b) => b.id === u.bodyId);
       mk('small', d, `Yakıt ${u.vehicle.fuel}/${st.fuelCap} · güç ${u.vehicle.power} kWh · hız ${home0 ? paceText(home0, effectiveSpeed(u)) : `${st.speedKmh} km/sa`} · durum ‰${u.vehicle.condition}`);
       if (u.vehicle.warn) mk('small', d, `⚠ ${u.vehicle.warn}`, 'warn');

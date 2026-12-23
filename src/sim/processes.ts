@@ -141,7 +141,7 @@ export const FUEL_WORK_KWH = 1200;
 // ------------------------------------------------------------- choosing a process
 
 /** Price level of a tonne (points): how much ground, plant and scarcity stand behind it. Compares processes, buys nothing. */
-const VALUE: Record<Material, number> = { water: 1, silicate: 1, iron: 2, carbon: 2, copper: 3, aluminum: 3, silicon: 3, magnesium: 4, nickel: 4, phosphate: 4, boron: 8, titanium: 6, tungsten: 20, lithium: 20, uranium: 25, gold: 40, iridium: 50, platinum: 50, rareEarth: 25, steel: 4, wire: 6, alloy: 11, components: 16, fuel: 8, biomass: 3, block: 2, highAlloy: 9, refractory: 4, semiconductor: 24, ceramic: 4, composite: 16, cell: 9, nuclearFuel: 130 };
+export const VALUE: Record<Material, number> = { water: 1, silicate: 1, iron: 2, carbon: 2, copper: 3, aluminum: 3, silicon: 3, magnesium: 4, nickel: 4, phosphate: 4, boron: 8, titanium: 6, tungsten: 20, lithium: 20, uranium: 25, gold: 40, iridium: 50, platinum: 50, rareEarth: 25, steel: 4, wire: 6, alloy: 11, components: 16, fuel: 8, biomass: 3, block: 2, highAlloy: 9, refractory: 4, semiconductor: 24, ceramic: 4, composite: 16, cell: 9, nuclearFuel: 130 };
 /** Points per tonne made: inputs, and two for a standard batch of plant, crew and power. */
 export const costOf = (p: Pick<Process, 'list' | 'time' | 'amount'>): number => Math.round((p.list.reduce((a, [m, v]) => a + VALUE[m] * v, 0) * 10 + (p.time * 20) / 1000) / p.amount) / 10;
 

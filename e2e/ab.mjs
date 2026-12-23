@@ -132,7 +132,7 @@ for (let rep = 0; rep < reps; rep++) {
         const st = s.states.find((x) => x.id === g.player);
         st.vehicles ??= { style: 'mechanical', blueprints: [], groups: [], nextId: 1 };
         const parts = { hull: 'm_frame', drive: 'm_wheels', power: 'm_cells', tank: 'm_tank_s', sensor: 'm_camera' };
-        const bp = { id: st.vehicles.nextId++, rev: 1, name: 'Yük testi', cls: 'land', role: 'scout', style: 'mechanical', parts, seed: 12345, catalog: 1, tick: s.tick };
+        const bp = { id: st.vehicles.nextId++, rev: 1, name: 'Yük testi', cls: 'land', role: 'scout', style: 'mechanical', parts, seed: 12345, catalog: 1, schema: 2, tick: s.tick };
         st.vehicles.blueprints.push(bp);
         const speed = (60 * 20) / 60 / (2 * Math.PI * b.radiusKm);
         for (let k = 0; k < count; k++) {

@@ -11,7 +11,7 @@
  *   and says so. In manual mode the orders raise no demand at all.
  * - A missing plant or technology is stated with a proposal. Building it stays the player's order (or their zone's).
  */
-import { hash32 } from './biosphere';
+import { templateOf, templateOk, TEMPLATE_LABEL } from './design';
 import { buildPreview, canonicalMats, count, INPUT_FLOOR, MATERIAL_LABEL, targetOf, type EconomyPlan } from './economy';
 import type { TickEvent } from './events';
 import { colonyOf, type ColonyFlows } from './life';
@@ -20,8 +20,8 @@ import { FACILITY_RATE, giveBack, LINES, modeOf, PROCESS, processLock, waysOf, w
 import { TECH } from './research';
 import { moves } from './species';
 import { designOf } from './speciesRules';
-import { bodyBlock, CLASS_LABEL, designIssues, designs, facilities, facilityOf, latest, newBook, PART, placeVehicle, spawnSector, STYLE_LABEL, styleOf, usableTemplate, VEHICLE_QUEUE_MAX, vehicleStats } from './vehicles';
-import { PRODUCTS, RESOURCES, VEHICLE_CLASSES, VEHICLE_SLOTS, type Blueprint, type Body, type BuildingType, type Colony, type FinalOrder, type GameState, type Id, type Material, type MaterialMap, type PoliticalState, type VehicleClass, type VehicleParts, type VehicleRole } from './types';
+import { bodyBlock, CLASS_LABEL, classLock, designIssues, designs, designStats, facilities, facilityOf, latest, newBook, newDesign, PART, placeVehicle, sameBuild, spawnSector, STYLE_LABEL, styleOf, usableTemplate, VEHICLE_QUEUE_MAX, type TemplateId } from './vehicles';
+import { PRODUCTS, RESOURCES, VEHICLE_CLASSES, VEHICLE_SLOTS, type Blueprint, type Body, type BuildingType, type Colony, type FinalOrder, type GameState, type Id, type Material, type MaterialMap, type PoliticalState, type VehicleClass, type VehicleMats, type VehicleParts, type VehicleRole, type VehicleStyle } from './types';
 
 /** Final orders of a colony at once, units and tonnes of one order. */
 export const FINALS_MAX = 8;
@@ -69,17 +69,29 @@ export function wayOf(state: GameState, st: PoliticalState, col: Colony, body: B
   return open.find((p) => !p.stopgap && p.list.every(([k, v]) => (col.stock[k] ?? 0) >= v + (RAW.has(k) ? INPUT_FLOOR : 0))) ?? open.find((p) => !p.stopgap) ?? open[0] ?? null;
 }
 
-/** The design an order builds now: the chosen one, or the ready template of its class and role. */
-export function finalParts(state: GameState, st: PoliticalState, o: Pick<FinalOrder, 'bp' | 'cls' | 'role'>): { cls: VehicleClass; role: VehicleRole; parts: VehicleParts; name: string; bp: Blueprint | null } | null {
-  const bp = o.bp !== undefined && st.vehicles ? (latest(st.vehicles, o.bp) ?? null) : null;
-  if (bp) return { cls: bp.cls, role: bp.role, parts: bp.parts, name: bp.name, bp };
-  if (!o.cls || !o.role) return null;
-  return { cls: o.cls, role: o.role, parts: usableTemplate(state, st, o.cls, o.role, styleOf(st)), name: readyName(o.cls, o.role), bp: null };
+export interface FinalDesign {
+  cls: VehicleClass;
+  role: VehicleRole;
+  parts: VehicleParts;
+  mats?: VehicleMats;
+  style: VehicleStyle;
+  name: string;
+  bp: Blueprint | null;
+  tpl?: TemplateId;
 }
-export const readyName = (cls: VehicleClass, role: VehicleRole): string => `${{ land: 'Kara', sea: 'Deniz', sub: 'Derin', air: 'Hava' }[cls]} ${role === 'scout' ? 'kâşifi' : 'taşıyıcısı'}`;
+/** The design an order builds now: the chosen one, or the ready template of its class, role and kind (for the home world). */
+export function finalParts(state: GameState, st: PoliticalState, o: Pick<FinalOrder, 'bp' | 'cls' | 'role' | 'tpl'>): FinalDesign | null {
+  const bp = o.bp !== undefined && st.vehicles ? (latest(st.vehicles, o.bp) ?? null) : null;
+  if (bp) return { cls: bp.cls, role: bp.role, parts: bp.parts, ...(bp.mats ? { mats: bp.mats } : {}), style: bp.style, name: bp.name, bp };
+  if (!o.cls || !o.role) return null;
+  const home = o.tpl && o.tpl !== 'std' ? st.life?.colonies[0] : undefined;
+  const t = home ? templateOf(state, st, findBody(state, home.bodyId), o.cls, o.role, o.tpl) : null;
+  return { cls: o.cls, role: o.role, parts: t?.parts ?? usableTemplate(state, st, o.cls, o.role, styleOf(st)), ...(t?.mats ? { mats: t.mats } : {}), style: styleOf(st), name: readyName(o.cls, o.role, t?.id), bp: null, tpl: t?.id ?? 'std' };
+}
+export const readyName = (cls: VehicleClass, role: VehicleRole, tpl?: TemplateId): string => `${tpl && tpl !== 'std' ? `${TEMPLATE_LABEL[tpl]} ` : ''}${{ land: 'Kara', sea: 'Deniz', sub: 'Derin', air: 'Hava' }[cls]} ${role === 'scout' ? 'kâşifi' : 'taşıyıcısı'}`;
 
 /** Why no research, plant or stock can make the order work here (null: it can become possible). */
-export function finalBlock(state: GameState, st: PoliticalState, col: Colony, o: Pick<FinalOrder, 'kind' | 'bp' | 'cls' | 'role' | 'material'>): string | null {
+export function finalBlock(state: GameState, st: PoliticalState, col: Colony, o: Pick<FinalOrder, 'kind' | 'bp' | 'cls' | 'role' | 'tpl' | 'material'>): string | null {
   const body = findBody(state, col.bodyId)!;
   if (o.kind === 'stock') {
     if (!o.material || !waysOf(o.material).length) return 'bu madde üretilmez, çıkarılır: hedef stok verin';
@@ -95,10 +107,10 @@ export function finalBlock(state: GameState, st: PoliticalState, col: Colony, o:
 /** Materials of one unit (vehicles) or none (a stock order is its own class). */
 const billOf = (state: GameState, st: PoliticalState, o: FinalOrder): MaterialMap => {
   const d = o.kind === 'vehicle' ? finalParts(state, st, o) : null;
-  return d ? vehicleStats(d.parts).cost : {};
+  return d ? designStats(d).cost : {};
 };
 /** Technologies missing for an order, in the order they can be researched. */
-export function finalTechs(state: GameState, st: PoliticalState, o: Pick<FinalOrder, 'kind' | 'bp' | 'cls' | 'role' | 'material'>): string[] {
+export function finalTechs(state: GameState, st: PoliticalState, o: Pick<FinalOrder, 'kind' | 'bp' | 'cls' | 'role' | 'tpl' | 'material'>): string[] {
   const want: string[] = [];
   if (o.kind === 'stock') {
     const ways = waysOf(o.material!);
@@ -115,6 +127,8 @@ export function finalTechs(state: GameState, st: PoliticalState, o: Pick<FinalOr
       for (const slot of VEHICLE_SLOTS) {
         const t = d.parts[slot] ? PART.get(d.parts[slot]!)?.tech : undefined;
         if (t) want.push(t);
+        const m = d.mats?.[slot];
+        if (m && classLock(st, m)) want.push(waysOf(m)[0]!.tech!);
       }
     }
   }
@@ -205,10 +219,10 @@ export function finalsHour(state: GameState, st: PoliticalState, col: Colony, pl
 /** Units of a vehicle order whose whole bill the stock can pay go into the queue of a plant with room. */
 function payUnits(state: GameState, st: PoliticalState, col: Colony, body: Body, o: FinalOrder): void {
   const d = finalParts(state, st, o);
-  if (!d || finalBlock(state, st, col, o) || designIssues(state, st, d.cls, styleOf(st), d.parts).length) return;
+  if (!d || finalBlock(state, st, col, o) || designIssues(state, st, d.cls, styleOf(st), d.parts, d.mats).length) return;
   const works = facilities(body, st.id, styleOf(st), d.cls);
   if (!works.length) return;
-  const cost = Object.entries(vehicleStats(d.parts).cost) as [Material, number][];
+  const cost = Object.entries(designStats(d).cost) as [Material, number][];
   while (o.made < o.count) {
     const queue = col.vehicleOrders ?? [];
     if (queue.length >= VEHICLE_QUEUE_MAX || works.every((i) => queue.filter((q) => q.sector === i).length >= FINAL_BUFFER)) return;
@@ -218,15 +232,14 @@ function payUnits(state: GameState, st: PoliticalState, col: Colony, body: Body,
   }
 }
 /** The saved design of a ready template: an equal one that exists, else a new one with a free name. */
-function readyDesign(state: GameState, st: PoliticalState, o: FinalOrder, d: { cls: VehicleClass; role: VehicleRole; parts: VehicleParts; name: string }): Blueprint {
+function readyDesign(state: GameState, st: PoliticalState, o: FinalOrder, d: FinalDesign): Blueprint {
   const book = (st.vehicles ??= newBook('mechanical'));
-  const same = designs(book).find((b) => b.cls === d.cls && b.role === d.role && b.style === book.style && VEHICLE_SLOTS.every((s) => b.parts[s] === d.parts[s]));
+  const same = designs(book).find((b) => b.cls === d.cls && b.role === d.role && b.style === book.style && sameBuild(b, d));
   if (same) return same;
   const used = new Set(designs(book).map((b) => b.name.trim().toLowerCase()));
   let name = d.name;
   for (let k = 2; used.has(name.toLowerCase()); k++) name = `${d.name} ${k}`;
-  const id = book.nextId++;
-  const bp: Blueprint = { id, rev: 1, name, cls: d.cls, role: d.role, style: book.style, parts: { ...d.parts }, seed: hash32(st.id, id, state.tick) >>> 0, catalog: 1, tick: state.tick };
+  const bp = newDesign(state, st, { id: book.nextId++, rev: 1, name, cls: d.cls, role: d.role, parts: d.parts, ...(d.mats ? { mats: d.mats } : {}), ...(d.tpl ? { tpl: d.tpl } : {}) });
   book.blueprints.push(bp);
   return bp;
 }
@@ -269,7 +282,7 @@ export function placeFor(state: GameState, st: PoliticalState, col: Colony, buil
 export function finalView(state: GameState, st: PoliticalState, col: Colony, o: FinalOrder, f: Pick<ColonyFlows, 'staffing' | 'efficiency'>, plan?: EconomyPlan): FinalView {
   const body = findBody(state, col.bodyId)!;
   const d = o.kind === 'vehicle' ? finalParts(state, st, o) : null;
-  const cost = d ? vehicleStats(d.parts).cost : {};
+  const cost = d ? designStats(d).cost : {};
   const running = (col.vehicleOrders ?? []).filter((q) => q.final === o.id).length;
   const out: FinalView = { name: d?.name ?? (o.material ? MATERIAL_LABEL[o.material] : '?'), cost, lack: [], gaps: [], hours: null, running };
   const block = finalBlock(state, st, col, o);
@@ -372,7 +385,7 @@ export function finalView(state: GameState, st: PoliticalState, col: Colony, o: 
     const staff = styleOf(st) === 'mechanical' ? f.staffing.industry : f.staffing.science;
     const ahead = (col.vehicleOrders ?? []).filter((q) => q.final === o.id)[0];
     const step = Math.max(1, Math.floor((60 * staff) / 1000));
-    hours = ahead ? Math.ceil((ahead.work - ahead.done) / step) : hours + Math.ceil(vehicleStats(d.parts).work / step);
+    hours = ahead ? Math.ceil((ahead.work - ahead.done) / step) : hours + Math.ceil(designStats(d).work / step);
   }
   out.hours = Math.max(1, hours);
   return out;
@@ -381,7 +394,7 @@ export function finalView(state: GameState, st: PoliticalState, col: Colony, o: 
 // ---------------------------------------------------------------- commands
 
 export type FinalCommand =
-  | { type: 'final'; op: 'add'; bodyId: Id; bp?: Id; cls?: VehicleClass; role?: VehicleRole; material?: Material; count: number; prio?: 0 | 1 | 2 }
+  | { type: 'final'; op: 'add'; bodyId: Id; bp?: Id; cls?: VehicleClass; role?: VehicleRole; tpl?: string; material?: Material; count: number; prio?: 0 | 1 | 2 }
   | { type: 'final'; op: 'set'; bodyId: Id; orderId: Id; prio: 0 | 1 | 2 }
   | { type: 'final'; op: 'cancel'; bodyId: Id; orderId: Id };
 
@@ -398,6 +411,7 @@ export function finalShape(c: Record<string, unknown>): string | null {
   if (kinds !== 1) return 'final.add needs one product: bp, cls and role, or material';
   if (c.bp !== undefined && !isInt(c.bp)) return 'final.bp must be an integer';
   if (c.bp === undefined && c.material === undefined && (!VEHICLE_CLASSES.includes(c.cls as VehicleClass) || !['scout', 'transport'].includes(c.role as string))) return 'final.cls or role unknown';
+  if (c.tpl !== undefined && (c.cls === undefined || !templateOk(c.tpl))) return 'final.tpl unknown';
   if (c.material !== undefined && !(PRODUCTS as readonly string[]).includes(c.material as string)) return 'final.material must be a processed class';
   if (!isInt(c.count) || c.count < 1 || c.count > (c.material !== undefined ? FINAL_TONNES_MAX : FINAL_UNITS_MAX)) return `final.count must be 1-${c.material !== undefined ? FINAL_TONNES_MAX : FINAL_UNITS_MAX}`;
   return null;
@@ -415,7 +429,7 @@ export function applyFinal(state: GameState, issuer: Id, c: FinalCommand): void 
   const st = state.states.find((x) => x.id === issuer)!;
   const col = colonyOf(st, c.bodyId)!;
   if (c.op === 'add') {
-    (col.finals ??= []).push({ id: state.nextId++, kind: c.material ? 'stock' : 'vehicle', ...(c.bp !== undefined ? { bp: c.bp } : {}), ...(c.cls && c.role ? { cls: c.cls, role: c.role } : {}), ...(c.material ? { material: c.material } : {}), count: c.count, made: 0, prio: c.prio ?? 1, tick: state.tick });
+    (col.finals ??= []).push({ id: state.nextId++, kind: c.material ? 'stock' : 'vehicle', ...(c.bp !== undefined ? { bp: c.bp } : {}), ...(c.cls && c.role ? { cls: c.cls, role: c.role } : {}), ...(c.tpl && c.tpl !== 'std' ? { tpl: c.tpl } : {}), ...(c.material ? { material: c.material } : {}), count: c.count, made: 0, prio: c.prio ?? 1, tick: state.tick });
   } else if (c.op === 'set') col.finals!.find((o) => o.id === c.orderId)!.prio = c.prio;
   else {
     // Units nobody has worked on yet give everything back; begun ones stay in the queue, to be cancelled there.

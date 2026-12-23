@@ -1607,6 +1607,21 @@ select option {
   flex: 1 1 auto;
   min-width: 0;
 }
+.module-panel .vp-slot .vp-mat {
+  flex: 0 1 34%;
+}
+.module-panel .vp-tpls {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.module-panel .vp-tpls button {
+  min-height: 30px;
+  padding: 3px 8px;
+  font-size: 12px;
+}
+.module-panel .vp-tpls button.active {
+  border-color: var(--accent, #d9a441);
+}
 .module-panel .vp-design {
   display: flex;
   gap: 8px;

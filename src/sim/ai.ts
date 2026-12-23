@@ -33,9 +33,10 @@ import { hasTech } from './researchState';
 import { widthNeed } from './complexes';
 import { moves } from './species';
 import { complexAtSlot, freeFoot, macroSlots } from './macro';
-import { bodyBlock, classPass, designIssues, docks, fuelFor, route, SAFETY_PERMILLE, designs, exploreTarget, facilities, PART, rangeAdvice, rangeCheck, facilityOf, latest, produceBlock, spawnSector, styleOf, usableTemplate, vehicleStats, VEHICLE_QUEUE_MAX, VEHICLE_TECH } from './vehicles';
+import { advised, readyTemplates, revise } from './design';
+import { bodyBlock, classPass, designIssues, docks, fuelFor, route, SAFETY_PERMILLE, designs, exploreTarget, facilities, PART, rangeAdvice, rangeCheck, facilityOf, latest, produceBlock, spawnSector, styleOf, usableTemplate, statsOf, vehicleStats, VEHICLE_QUEUE_MAX, VEHICLE_TECH } from './vehicles';
 import type { Command } from './commands';
-import type { Blueprint, Body, BuildingType, Colony, GameState, Id, PoliticalState, Sector, Unit, VehicleClass, VehicleParts, VehicleStyle } from './types';
+import { VEHICLE_SLOTS, type Blueprint, type Body, type BuildingType, type Colony, type GameState, type Id, type PoliticalState, type Sector, type Unit, type VehicleClass, type VehicleParts, type VehicleStyle } from './types';
 
 export const AI_PERIOD_TICKS = 360;
 /** Decisions happen 30 ticks after the life hour, so they act on fresh flows. */
@@ -276,14 +277,20 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[], 
   // class that still has work, through the same design / facility / production commands.
   const hasWork = (cls: VehicleClass) => !home || classWork(state, st, home, cls, book.style);
   const usable = (c: VehicleClass) => (!home || !bodyBlock(home, c)) && !designIssues(state, st, c, book.style, usableTemplate(state, st, c, 'scout', book.style)).length;
+  // The ready template that suits the home climate (the same list and advice the player's screen shows).
+  const fit = (c: VehicleClass) => {
+    const list = readyTemplates(state, st, home, c, 'scout');
+    const t = list.find((x) => x.id === advised(list))!;
+    return { parts: t.parts, tpl: t.id };
+  };
   const readyCls = aiClasses(state, st).find((c) => ready(c) && usable(c) && hasWork(c)) ?? aiClasses(state, st).find((c) => ready(c) && usable(c));
   const working = scouts.filter((b) => hasWork(b.cls));
   if (scouts.length && !working.length) {
     const alt = aiClasses(state, st).find((c) => hasWork(c) && usable(c));
     if (alt) {
-      const parts = usableTemplate(state, st, alt, 'scout', book.style);
+      const pick = fit(alt);
       const label = alt === 'land' ? 'Kara' : alt === 'sea' ? 'Deniz' : alt === 'sub' ? 'Derin' : 'Hava';
-      if (issue({ type: 'vehicle', op: 'design', name: `${label} gözcüsü`, cls: alt, role: 'scout', parts })) return;
+      if (issue({ type: 'vehicle', op: 'design', name: `${label} gözcüsü`, cls: alt, role: 'scout', ...pick })) return;
     }
   }
   const pool = working.length ? working : scouts;
@@ -291,20 +298,17 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[], 
   if (!bp) {
     for (const cls of readyCls ? [readyCls] : aiClasses(state, st)) {
       if (home && bodyBlock(home, cls)) continue;
-      const parts = usableTemplate(state, st, cls, 'scout', book.style);
-      if (designIssues(state, st, cls, book.style, parts).length) continue;
+      if (!usable(cls)) continue;
       const label = cls === 'land' ? 'Kara' : cls === 'sea' ? 'Deniz' : cls === 'sub' ? 'Derin' : 'Hava';
-      if (issue({ type: 'vehicle', op: 'design', name: `${label} gözcüsü`, cls, role: 'scout', parts })) return;
+      if (issue({ type: 'vehicle', op: 'design', name: `${label} gözcüsü`, cls, role: 'scout', ...fit(cls) })) return;
     }
     return;
   }
-  // F6.1-03: once the sample probe is known, the scout design gets it (a new revision through the
-  // player's design command); scouts then retrofit at their facility and survey deposits.
-  const tpl = usableTemplate(state, st, bp.cls, 'scout', book.style);
-  if (!vehicleStats(bp.parts).sampler && vehicleStats(tpl).sampler && !designIssues(state, st, bp.cls, book.style, tpl).length) {
-    issue({ type: 'vehicle', op: 'design', bp: bp.id, name: bp.name, cls: bp.cls, role: 'scout', parts: tpl });
-    return;
-  }
+  // F6.1-03: once the sample probe is known, the scout design gets it (a new revision through the player's design command);
+  // scouts then retrofit at their facility and survey deposits. ARAÇ-TASARIM-1: the same way a shield follows the climate and
+  // another body class follows the stock (design.ts: remembered, looked at again only when one of its reasons changes).
+  const better = revise(state, st, st.life!.colonies[0], home, bp);
+  if (better && issue({ type: 'vehicle', op: 'design', bp: bp.id, name: bp.name, cls: bp.cls, role: 'scout', ...better })) return;
   // F6.1-03: only where the facility can launch the class (a land biolab on land, a sea one at the coast).
   const openWorks = (body: Body, fac: BuildingType, cls: VehicleClass, rank: (q: Sector) => number, worst: number) => {
     for (const sec of [...body.sectors].sort((a, b) => rank(a) - rank(b) || a.index - b.index)) {
@@ -352,7 +356,10 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[], 
     // A vehicle parked for lack of fuel waits for its stock (the dock refuels it first).
     // KOMPLEKS-3.1: a target beyond its range is no lack of fuel; that vehicle used to stand still for good.
     if (u.vehicle.warn && !u.vehicle.warn.startsWith('hedef menzil')) continue;
-    const lastRev = latest(book, u.vehicle.bp)?.rev ?? u.vehicle.rev;
+    // A revision that only changed the material class is for new vehicles: tearing a sound one apart for it wins nothing.
+    const last = latest(book, u.vehicle.bp);
+    const parts = u.vehicle.look.parts;
+    const lastRev = last && VEHICLE_SLOTS.some((k) => last.parts[k] !== parts[k]) ? last.rev : u.vehicle.rev;
     // F6.1-03: an outdated scout (no probe) retrofits at its facility, or goes back to it first.
     if (lastRev !== u.vehicle.rev) {
       if (issue({ type: 'vehicle', op: 'retrofit', unitId: u.id })) continue;
@@ -363,7 +370,7 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[], 
       // Not at a facility yet: drive to the nearest one a full tank reaches (once it is there, a failed retrofit just
       // waits for materials), or to a dock on the way; when neither can be reached it goes on working as it is.
       if (spots.includes(here)) continue;
-      const cap = vehicleStats(u.vehicle.look.parts).fuelCap;
+      const cap = statsOf(u.vehicle.look).fuelCap;
       const near = spots.map((x) => ({ x, need: rangeCheck(state, u, x).need })).filter((q) => q.need > 0 && q.need <= cap).sort((a, b) => a.need - b.need || a.x - b.x)[0]?.x;
       const goal = near ?? (spots.length ? forwardDock(state, u, spots[0]!) ?? forwardDock(state, u, spots[0]!, false) : null);
       if (goal !== null && goal !== undefined && goal !== here) {
@@ -396,7 +403,7 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[], 
     if (hop !== null && issue({ type: 'vehicle', op: 'order', unitIds: [u.id], task: 'move', sector: hop })) continue;
     const bpNow = latest(book, u.vehicle.bp);
     const bigger = bpNow ? biggerTank(state, st, bpNow) : null;
-    if (bpNow && bigger && adv.depot === null && issue({ type: 'vehicle', op: 'design', bp: bpNow.id, name: bpNow.name, cls: bpNow.cls, role: bpNow.role, parts: bigger })) continue;
+    if (bpNow && bigger && adv.depot === null && issue({ type: 'vehicle', op: 'design', bp: bpNow.id, name: bpNow.name, cls: bpNow.cls, role: bpNow.role, parts: bigger, ...(bpNow.mats ? { mats: bpNow.mats } : {}) })) continue;
     const body = findBody(state, u.bodyId)!;
     const col = colonyOf(st, body.id);
     const at = adv.depot ?? adv.step;
@@ -443,7 +450,7 @@ export function forwardDock(state: GameState, u: Unit, target: number, inRange =
   const body = findBody(state, u.bodyId)!;
   const v = u.vehicle!;
   const n = body.sectors.length;
-  const s = vehicleStats(v.look.parts);
+  const s = statsOf(v.look);
   const here = sectorOf(u.angle, n);
   const pass = classPass(body, v.look.cls);
   let best: { sector: number; dist: number } | null = null;

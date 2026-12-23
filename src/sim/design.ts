@@ -1,0 +1,151 @@
+/**
+ * ARAÇ-TASARIM-1: ready templates, role figures and the choice between them (DEC-0097).
+ *
+ * A template is parts and material classes, nothing else: whoever takes it gets exactly what an own design of the same
+ * parts would be. Templates answer the world (climate), the solvent (what burns in it), the technology and the materials;
+ * two peoples of one chemistry get the same figures and different bodies (vehicleArt.ts, off the race mark).
+ * All functions are pure; the simple screen, final orders and the AI use the same ones.
+ */
+import { billIn, matOf, MATS, MAT_SLOTS, NOMINAL, qualityMix } from './designCore';
+import { FLUID_SPEC, type Fluid } from './fluids';
+import { designOf } from './speciesRules';
+import { VALUE } from './processes';
+import { classLock, designIssues, designStats, harshFor, PART, PARTS, styleOf, TEMPLATE_IDS, usableTemplate, wearOf, type Build, type TemplateId, type VehicleStats } from './vehicles';
+import type { Blueprint, Body, Colony, GameState, Material, MaterialMap, PoliticalState, VehicleClass, VehicleMats, VehicleParts, VehicleRole, VehicleStyle } from './types';
+
+export const TEMPLATE_LABEL: Record<TemplateId, string> = { std: 'Standart', env: 'İklim korumalı', light: 'Hafif', tough: 'Dayanıklı', range: 'Uzun menzil', solvent: 'Çözücü yakıtlı' };
+export interface ReadyTemplate {
+  id: TemplateId;
+  parts: VehicleParts;
+  mats?: VehicleMats;
+  /** What it is for, in one line. */
+  why: string;
+  /** Why it cannot be built yet (empty: it can). */
+  issues: string[];
+  /** Role performance on this world against the standard template (1000). */
+  score: number;
+}
+
+/** The people's own answer to a climate: hull plates for machines, a thick hide for grown bodies. */
+const shieldOf = (style: VehicleStyle): string => (style === 'mechanical' ? 'm_thermal' : 'b_thick');
+/** Every carrying part that is made of the family's own class, in another one. */
+export function inClass(style: VehicleStyle, parts: VehicleParts, m: Material): VehicleMats | undefined {
+  const out: VehicleMats = {};
+  if (m !== MATS[style].own) for (const slot of MAT_SLOTS) if (PART.get(parts[slot] ?? '')?.cost[MATS[style].own]) out[slot] = m;
+  return Object.keys(out).length ? out : undefined;
+}
+
+/**
+ * Performance in a role on a world, integer and free of any seed. Scouts: speed, range, sight and analysis; transports:
+ * speed, range and load. Wear counts for both: a vehicle in the dock maps and carries nothing.
+ */
+export function roleScore(s: VehicleStats, role: VehicleRole, cls: VehicleClass, tempK: number | undefined): number {
+  const reach = Math.floor(Math.sqrt(Math.max(0, s.rangeKm)) * 10);
+  const fit = Math.max(100, 1000 - 5 * wearOf(s, cls, tempK));
+  const use = role === 'transport' ? 10 + s.cargoT * 5 : 10 + s.sight * 3 + (s.sampler ? 4 : 0);
+  return Math.floor((s.speedKmh * reach * use * fit) / 1000);
+}
+const relative = (a: number, base: number) => (base > 0 ? Math.round((a * 1000) / base) : 1000);
+
+/** The ready templates of a class and role for a people on a world; the standard one first, always. */
+export function readyTemplates(state: GameState, st: PoliticalState, body: Body | null | undefined, cls: VehicleClass, role: VehicleRole): ReadyTemplate[] {
+  const style = styleOf(st);
+  const std = usableTemplate(state, st, cls, role, style);
+  const tempK = body?.climate?.tempK;
+  const base = roleScore(designStats({ parts: std, style }), role, cls, tempK);
+  const out: ReadyTemplate[] = [];
+  const add = (id: TemplateId, parts: VehicleParts, mats: VehicleMats | undefined, why: string) => {
+    out.push({ id, parts, ...(mats ? { mats } : {}), why, issues: designIssues(state, st, cls, style, parts, mats), score: relative(roleScore(designStats({ parts, style, ...(mats ? { mats } : {}) }), role, cls, tempK), base) });
+  };
+  const harsh = harshFor(designStats({ parts: std, style }), tempK);
+  add('std', std, undefined, harsh ? `en ucuzu; bu iklimde (${Math.round(tempK!)} K) korumasız aşınır` : 'en ucuzu; her işi görür');
+  if (harsh && !std.protect) add('env', { ...std, protect: shieldOf(style) }, undefined, `${Math.round(tempK!)} K iklimde aşınmaz`);
+  const light = style === 'mechanical' ? 'alloy' : 'composite';
+  const tough = style === 'mechanical' ? 'highAlloy' : 'ceramic';
+  add('light', std, inClass(style, std, light), 'daha hafif gövde: ağır yükte daha hızlı');
+  add('tough', std, inClass(style, std, tough), 'gövdesi daha az aşınır, sıcağa daha dayanıklı');
+  if (style === 'mechanical') {
+    if (std.tank === 'm_tank_s') add('range', { ...std, tank: 'm_tank_l' }, undefined, 'üç kat enerji: uzak sektörler ve az durak');
+    const solvent = designOf(state, st.id).solvent;
+    if (FLUID_SPEC[solvent as Fluid]?.fuel) add('solvent', { ...std, power: 'm_solvent' }, undefined, 'kendi çözücünüzü yakar: şebekeden enerji istemez');
+  }
+  return out;
+}
+/** One template by id; one that this world does not offer (a shield where none is needed) falls back to the standard. */
+export function templateOf(state: GameState, st: PoliticalState, body: Body | null | undefined, cls: VehicleClass, role: VehicleRole, id: string | undefined): ReadyTemplate {
+  const list = readyTemplates(state, st, body, cls, role);
+  return list.find((t) => t.id === id) ?? list[0]!;
+}
+export const templateOk = (id: unknown): boolean => (TEMPLATE_IDS as readonly unknown[]).includes(id);
+
+/** What to offer first: the cheapest that does not wear itself out here. Materials that must be made are the player's choice. */
+export function advised(list: readonly ReadyTemplate[]): TemplateId {
+  const env = list.find((t) => t.id === 'env');
+  // What the whole class still waits for (its research) is no reason against the shield.
+  return env?.issues.every((x) => list[0]!.issues.includes(x)) ? 'env' : 'std';
+}
+
+/** Relative cost of a bill (the same values that recovery and recipes are weighed by). */
+export const billValue = (cost: MaterialMap): number => (Object.entries(cost) as [Material, number][]).reduce((a, [m, v]) => a + (VALUE[m] ?? 1) * v, 0);
+/** Figures of a design at the quality this colony's stock has now: what it would become if it were paid this hour. */
+export function estimate(col: Pick<Colony, 'quality'> | null, d: Build): VehicleStats {
+  return designStats(d, col ? qualityMix(col, designStats(d).cost) : NOMINAL);
+}
+
+// ---------------------------------------------------------------- the AI's hand
+
+/** Gain (permille) a changed design must bring, stock (times the bill) it takes, and days before it is looked at again. */
+export const REDESIGN = { gain: 1100, stock: 3, days: 10 } as const;
+const chosen = new Map<string, { parts: VehicleParts; mats?: VehicleMats; tpl?: TemplateId } | null>();
+/**
+ * The next revision of a scout design, or null: it stays. Asked every AI round, answered from a memory keyed by what can
+ * change the answer (technology, climate, solvent, whether a class is plentiful), so nothing is designed anew until one of
+ * them really changes; and no revision follows another within REDESIGN.days.
+ */
+export function revise(state: GameState, st: PoliticalState, col: Colony | undefined, body: Body | undefined, bp: Pick<Blueprint, 'cls' | 'role' | 'parts' | 'mats' | 'tick'>): { parts: VehicleParts; mats?: VehicleMats; tpl?: TemplateId } | null {
+  const style = styleOf(st);
+  const tempK = body?.climate?.tempK;
+  const bill = designStats({ parts: bp.parts, style }).cost[MATS[style].own] ?? 0;
+  const classes = (Object.keys(MATS[style].classes) as Material[]).filter((m) => m !== MATS[style].own && !classLock(st, m));
+  const have = classes.map((m) => ((col?.stock[m] ?? 0) >= bill * REDESIGN.stock ? 2 : (col?.stock[m] ?? 0) >= bill ? 1 : 0));
+  const fresh = state.tick - bp.tick < REDESIGN.days * 1440;
+  const std = usableTemplate(state, st, bp.cls, bp.role, style);
+  const key = [style, bp.cls, bp.role, tempK ?? '', Object.entries(bp.parts).join(), Object.entries(bp.mats ?? {}).join(), Object.values(std).join(), classes.join(), have.join(''), fresh].join('|');
+  const known = chosen.get(key);
+  if (known !== undefined) return known;
+  const find = (): { parts: VehicleParts; mats?: VehicleMats; tpl?: TemplateId } | null => {
+    const ok = (parts: VehicleParts, mats?: VehicleMats) => !designIssues(state, st, bp.cls, style, parts, mats).length;
+    const now = designStats({ parts: bp.parts, style });
+    // The probe first, as before: without it no deposit is ever read.
+    if (!now.sampler && designStats({ parts: std, style }).sampler) {
+      const parts: VehicleParts = { ...std, ...(bp.parts.protect ? { protect: bp.parts.protect } : {}) };
+      return ok(parts, bp.mats) ? { parts, ...(bp.mats ? { mats: bp.mats } : {}) } : ok(std) ? { parts: std, tpl: 'std' } : null;
+    }
+    if (fresh) return null;
+    // A class that ran out makes way for the family's own, or production would stand still.
+    if (bp.mats && MAT_SLOTS.some((s) => bp.mats![s] && have[classes.indexOf(matOf(style, bp.mats, s))] === 0)) return ok(bp.parts) ? { parts: { ...bp.parts } } : null;
+    if (harshFor(designStats({ parts: bp.parts, style, ...(bp.mats ? { mats: bp.mats } : {}) }), tempK) && !bp.parts.protect) {
+      const parts = { ...bp.parts, protect: shieldOf(style) };
+      if (ok(parts, bp.mats)) return { parts, ...(bp.mats ? { mats: bp.mats } : {}), tpl: 'env' };
+    }
+    if (bp.mats) return null;
+    const base = roleScore(now, bp.role, bp.cls, tempK);
+    let best: { score: number; mats: VehicleMats; m: Material } | null = null;
+    for (const [i, m] of classes.entries()) {
+      const mats = have[i] === 2 ? inClass(style, bp.parts, m) : undefined;
+      if (!mats || !ok(bp.parts, mats)) continue;
+      const score = relative(roleScore(designStats({ parts: bp.parts, style, mats }), bp.role, bp.cls, tempK), base);
+      if (score >= REDESIGN.gain && (!best || score > best.score)) best = { score, mats, m };
+    }
+    return best ? { parts: { ...bp.parts }, mats: best.mats, tpl: best.m === 'highAlloy' || best.m === 'ceramic' ? 'tough' : 'light' } : null;
+  };
+  const r = find();
+  if (chosen.size > 500) chosen.clear();
+  chosen.set(key, r);
+  return r;
+}
+
+/** Parts of a slot a people could use in a class (locked ones included; designIssues says why). */
+export const partsFor = (style: VehicleStyle, cls: VehicleClass, slot: string) => PARTS.filter((p) => p.slot === slot && p.style === style && p.classes.includes(cls));
+/** Bill of one slot in the class chosen for it. */
+export const slotBill = (style: VehicleStyle, partId: string, m: Material | undefined): MaterialMap => billIn(style, PART.get(partId)!.cost, m);

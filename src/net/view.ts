@@ -11,7 +11,7 @@
  * Persistent map, live sight and last-seen records are kept apart (sim/sight).
  */
 import { canonicalHash } from '../sim/canonical';
-import type { Body, GameState, Id, Resource, Sector, Unit } from '../sim/types';
+import type { Body, GameState, Id, Resource, Sector, Unit, VehicleLook } from '../sim/types';
 import { depthBand } from '../sim/geology';
 import { hasTech } from '../sim/researchState';
 import { buriedRead } from '../sim/veins';
@@ -226,11 +226,15 @@ export function viewHash(view: ViewState): string {
   return canonicalHash(view);
 }
 
+/** ARAÇ-TASARIM-1: what a body is made of and how good it came out tells of deposits and technology; only its shape is seen. */
+function foreignLook(l: VehicleLook): VehicleLook {
+  return structuredClone({ cls: l.cls, style: l.style, parts: l.parts, seed: l.seed, ...(l.place ? { place: l.place } : {}), ...(l.art ? { art: l.art } : {}) });
+}
 /** F6.0: a foreign vehicle is projected through an allowlist: position and appearance only. */
 function unitView(u: Unit, viewer: Id): UnitView {
   const { vehicle, ...rest } = u;
   const out: UnitView = structuredClone(rest);
-  if (vehicle) out.vehicle = u.owner === viewer ? structuredClone(vehicle) : { look: structuredClone(vehicle.look) };
+  if (vehicle) out.vehicle = u.owner === viewer ? structuredClone(vehicle) : { look: foreignLook(vehicle.look) };
   if (u.owner !== viewer && u.kind === 'vehicle') {
     out.stallReason = null;
     out.explore = false;

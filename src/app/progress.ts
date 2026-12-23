@@ -9,7 +9,7 @@
 import { unitSurveyTicks } from '../sim/economy';
 import { turnDiff } from '../sim/dmath';
 import { unitEtaH } from '../sim/assign';
-import { vehicleStats } from '../sim/vehicles';
+import { statsOf } from '../sim/vehicles';
 import type { GameState, Unit, WorkOrder } from '../sim/types';
 
 export type ProgressState = 'travel' | 'work' | 'wait';
@@ -52,7 +52,7 @@ export function unitProgress(state: GameState, u: Unit, memo: ProgressMemo): Pro
   }
   const v = u.vehicle;
   if (v && (v.rescue || u.status === 'stalled')) {
-    const cap = vehicleStats(v.look.parts).fuelCap;
+    const cap = statsOf(v.look).fuelCap;
     return { state: 'wait', permille: clampP((v.fuel * 1000) / Math.max(1, cap)), label: v.rescue ? 'kurtarma ekibi bekleniyor' : 'mahsur' };
   }
   if (u.status === 'moving' && u.targetAngle !== null) {
@@ -60,7 +60,7 @@ export function unitProgress(state: GameState, u: Unit, memo: ProgressMemo): Pro
     return { state: 'travel', permille: p, label: `${v?.task.kind === 'refuel' ? 'ikmale gidiyor' : v?.task.kind === 'return' ? 'dönüyor' : 'yolda'} ~${unitEtaH(state, u) ?? 0} sa` };
   }
   if (v && v.task.kind === 'refuel') {
-    const cap = vehicleStats(v.look.parts).fuelCap;
+    const cap = statsOf(v.look).fuelCap;
     const p = clampP((v.fuel * 1000) / Math.max(1, cap));
     return { state: 'wait', permille: p, label: `ikmal %${Math.floor(p / 10)}` };
   }

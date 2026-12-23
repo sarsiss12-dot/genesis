@@ -2,13 +2,15 @@
 import { capacityOf, FAMILY, footOf, inSync, MACRO_SLOTS, TOGGLE_TYPES, unitsOf } from '../sim/macro';
 import { MARK_MAX } from '../sim/raceMark';
 import { FOCI, RESEARCH_PARALLEL, RESEARCH_QUEUE_MAX, TECH } from '../sim/research';
-import { SCIENCE_POOLS, PRODUCTS, RESOURCES, VEIN_KINDS, BUILDING_TYPES, COMPLEX_FAMILIES, LAYERS, JOBS, HARVEST_MODES, LABOR_MODES, MATERIALS, POWER_USES, ZONE_KINDS, ZONE_AUTO, ARCH_STYLES, VEHICLE_CLASSES, VEHICLE_SLOTS, VEHICLE_STYLES, type GameState, type MacroComplex } from '../sim/types';
+import { SCIENCE_POOLS, PRODUCTS, RESOURCES, VEIN_KINDS, BUILDING_TYPES, COMPLEX_FAMILIES, LAYERS, JOBS, HARVEST_MODES, LABOR_MODES, MATERIALS, POWER_USES, ZONE_KINDS, ZONE_AUTO, ARCH_STYLES, VEHICLE_CLASSES, VEHICLE_SLOTS, VEHICLE_STYLES, type GameState, type MacroComplex, type VehicleStyle } from '../sim/types';
 import { validateConfig } from '../sim/worldgen';
 import { PART } from '../sim/vehicles';
 import { BRINE, ENV_IDS, type EnvId } from '../sim/environs';
 import { TAILINGS } from '../sim/tailings';
 import { KITS } from '../sim/kits';
 import { PREFER, preferOk, PROCESS } from '../sim/processes';
+import { DESIGN_SCHEMA, extrasShape } from '../sim/designCore';
+import { templateOk } from '../sim/design';
 import { FINALS_MAX, finalShape, prioOk } from '../sim/finals';
 import { REACTOR_HOURS_PER_T } from '../sim/economy';
 import { MAX_UNDERGROUND_SLOTS, UNDERGROUND_BUILDINGS } from '../sim/constants';
@@ -83,7 +85,7 @@ export function validateState(s: unknown): string[] {
   const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   if (!isObj(s)) return ['state is not an object'];
   const st = s as unknown as GameState;
-  if (st.schema !== 19) e.push(`unsupported state schema ${String(st.schema)}`);
+  if (st.schema !== 20) e.push(`unsupported state schema ${String(st.schema)}`);
   if (!isObj(st.config)) e.push('config missing');
   else e.push(...validateConfig(st.config).map((x) => `config: ${x}`));
   if (!isInt(st.tick)) e.push('tick must be a non-negative integer');
@@ -358,7 +360,8 @@ function validateEconomy(c: Record<string, unknown>, w: string, b: { sectors: un
       if (o.gridFor !== undefined && !isIntV(o.gridFor)) e.push(`${ow}: gridFor must be a non-negative integer`);
       if (o.depot !== undefined && !(isIntV(o.depot) && (o.depot as number) < n)) e.push(`${ow}: bad depot sector`);
       if (o.crew !== undefined && !isIntV(o.crew, 1)) e.push(`${ow}: crew must be a positive integer`);
-      if (o.wait !== undefined && o.wait !== 'cap' && o.wait !== 'depot' && o.wait !== 'hull') e.push(`${ow}: bad wait reason`);
+      if (o.q !== undefined && !qOk(o.q)) e.push(`${w}: vehicle order ${String(o.id)}: bad material quality`);
+    if (o.wait !== undefined && o.wait !== 'cap' && o.wait !== 'depot' && o.wait !== 'hull') e.push(`${ow}: bad wait reason`);
       if (o.zone !== null && !isIntV(o.zone, 1)) e.push(`${ow}: bad zone`);
     }
   if (!Array.isArray(c.zones)) e.push(`${w}: zones must be an array`);
@@ -388,7 +391,7 @@ function validateEconomy(c: Record<string, unknown>, w: string, b: { sectors: un
     const fs = c.finals as Record<string, unknown>[];
     if (!Array.isArray(fs) || !fs.length || fs.length > FINALS_MAX) e.push(`${w}: bad final orders`);
     else for (const o of fs) {
-      const add = isObjV(o) && { op: 'add', bodyId: 1, count: o.count, prio: o.prio, ...(o.bp !== undefined ? { bp: o.bp } : {}), ...(o.cls !== undefined ? { cls: o.cls } : {}), ...(o.role !== undefined ? { role: o.role } : {}), ...(o.material !== undefined ? { material: o.material } : {}) };
+      const add = isObjV(o) && { op: 'add', bodyId: 1, count: o.count, prio: o.prio, ...(o.bp !== undefined ? { bp: o.bp } : {}), ...(o.cls !== undefined ? { cls: o.cls } : {}), ...(o.role !== undefined ? { role: o.role } : {}), ...(o.tpl !== undefined ? { tpl: o.tpl } : {}), ...(o.material !== undefined ? { material: o.material } : {}) };
       if (!add || !isIntV(o.id, 1) || (o.id as number) >= nextId || !prioOk(o.prio) || finalShape(add) || o.kind !== (o.material !== undefined ? 'stock' : 'vehicle') || !isIntV(o.made) || (o.made as number) > (o.count as number) || !isIntV(o.tick)) e.push(`${w}: bad final order ${String(o?.id)}`);
     }
   }
@@ -509,7 +512,12 @@ function validateResearch(r: unknown, w: string, bodies: readonly { id: number; 
 
 const partsOk = (p: unknown, style?: unknown): boolean =>
   isObjV(p) && Object.entries(p).every(([k, v]) => (VEHICLE_SLOTS as readonly string[]).includes(k) && typeof v === 'string' && PART.get(v)?.slot === k && (style === undefined || PART.get(v)!.style === style));
-const lookOk = (l: unknown): boolean => isObjV(l) && VEHICLE_CLASSES.includes(l.cls as never) && VEHICLE_STYLES.includes(l.style as never) && partsOk(l.parts, l.style) && isIntV(l.seed);
+/** ARAÇ-TASARIM-1: quality of the materials of a vehicle or an order. */
+const qOk = (q: unknown): boolean => Array.isArray(q) && q.length === 4 && q.every((v) => isIntV(v, 1) && (v as number) <= 5000);
+const artOk = (a: unknown): boolean => isObjV(a) && ARCH_STYLES.includes(a.style as never) && BIOCHEMS.includes(a.base as never) && (a.craft === undefined || a.craft === 'organic') && (a.mark === undefined || (isIntV(a.mark) && (a.mark as number) <= MARK_MAX));
+/** Classes, places and people of a design or a look (absent on those from older saves). */
+const dressOk = (x: Record<string, unknown>): boolean => !extrasShape(x.style as VehicleStyle, x.mats, x.place) && (x.art === undefined || artOk(x.art)) && Object.keys((x.mats as object) ?? {}).every((k) => (x.parts as Record<string, unknown>)[k] !== undefined);
+const lookOk = (l: unknown): boolean => isObjV(l) && dressOk(l) && (l.q === undefined || qOk(l.q)) && VEHICLE_CLASSES.includes(l.cls as never) && VEHICLE_STYLES.includes(l.style as never) && partsOk(l.parts, l.style) && isIntV(l.seed);
 function taskOk(t: unknown, n: number): boolean {
   if (!isObjV(t)) return false;
   const sec = (v: unknown) => isIntV(v) && (v as number) < n;
@@ -545,8 +553,9 @@ function validateBook(b: unknown, w: string, vehicles: ReadonlySet<number>, e: s
     const bw = `${w} blueprint ${String(x.id)} r${String(x.rev)}`;
     if ((revs.get(x.id as number) ?? 0) + 1 !== x.rev) e.push(`${bw}: revisions must be unique and in order`);
     revs.set(x.id as number, x.rev as number);
-    if (!VEHICLE_CLASSES.includes(x.cls as never) || (x.role !== 'scout' && x.role !== 'transport') || x.style !== b.style || x.catalog !== 1 || !isIntV(x.seed) || !isIntV(x.tick)) e.push(`${bw}: bad fields`);
+    if (!VEHICLE_CLASSES.includes(x.cls as never) || (x.role !== 'scout' && x.role !== 'transport') || x.style !== b.style || x.catalog !== 1 || x.schema !== DESIGN_SCHEMA || (x.tpl !== undefined && !templateOk(x.tpl)) || !isIntV(x.seed) || !isIntV(x.tick)) e.push(`${bw}: bad fields`);
     if (!partsOk(x.parts, x.style)) e.push(`${bw}: unknown or misplaced parts`);
+    else if (!dressOk(x)) e.push(`${bw}: bad material classes, places or people`);
   }
   const seen = new Set<number>();
   for (const g of b.groups as unknown[]) {
@@ -591,6 +600,7 @@ function validateVehicleOrders(list: unknown, w: string, n: number, e: string[])
     matOk(o.cost, `${w} vehicle order ${String(o.id)} cost`, e);
     if ((o.kind === 'retrofit') !== isIntV(o.unitId, 1)) e.push(`${w}: vehicle order ${String(o.id)}: unitId exactly for retrofits`);
     if ((o.final !== undefined && !isIntV(o.final, 1)) || (o.arrive !== undefined && !isIntV(o.arrive))) e.push(`${w}: vehicle order ${String(o.id)}: bad final order or arrival`);
+    if (o.q !== undefined && !qOk(o.q)) e.push(`${w}: vehicle order ${String(o.id)}: bad material quality`);
     if (o.wait !== undefined && (typeof o.wait !== 'string' || o.wait.length > 120)) e.push(`${w}: vehicle order ${String(o.id)}: bad wait`);
   }
 }

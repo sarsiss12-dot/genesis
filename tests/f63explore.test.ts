@@ -17,7 +17,7 @@ const world = (seed = 'f63x') => {
   const col = st.life!.colonies[0]!;
   const body = s.state.bodies.find((b) => b.id === col.bodyId)!;
   st.research!.done = [...new Set([...st.research!.done, VEHICLE_TECH, 'B_GEOLOGY', 'B_PROPELLANT'])].sort();
-  const bp = { id: 901, rev: 1, name: 'Gözcü', cls: 'land', role: 'scout', style: 'mechanical', parts: { ...template('land', 'scout', 'mechanical'), power: 'm_engine' }, seed: 1, catalog: 1, tick: 0 } as Blueprint;
+  const bp = { id: 901, rev: 1, name: 'Gözcü', cls: 'land', role: 'scout', style: 'mechanical', parts: { ...template('land', 'scout', 'mechanical'), power: 'm_engine' }, seed: 1, catalog: 1, schema: 2, tick: 0 } as Blueprint;
   st.vehicles!.blueprints.push(bp);
   st.vehicles!.nextId = Math.max(st.vehicles!.nextId, bp.id + 1);
   const home = body.sectors.filter((q) => q.owner === st.id).sort((a, b) => b.population - a.population)[0]!;

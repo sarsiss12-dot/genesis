@@ -18,7 +18,7 @@ const world = (style: 'mechanical' | 'biological' = 'mechanical', seed = 'close0
   const body = s.state.bodies.find((b) => b.id === col.bodyId)!;
   st.research!.done = [...new Set([...st.research!.done, VEHICLE_TECH, 'B_GEOLOGY', 'B_PROPELLANT'])].sort();
   const parts = style === 'mechanical' ? { ...template('land', 'scout', 'mechanical'), power: 'm_engine' } : template('land', 'scout', 'biological');
-  const bp = { id: 901, rev: 1, name: 'Gözcü', cls: 'land', role: 'scout', style, parts, seed: 1, catalog: 1, tick: 0 } as Blueprint;
+  const bp = { id: 901, rev: 1, name: 'Gözcü', cls: 'land', role: 'scout', style, parts, seed: 1, catalog: 1, schema: 2, tick: 0 } as Blueprint;
   st.vehicles!.blueprints.push(bp);
   st.vehicles!.nextId = Math.max(st.vehicles!.nextId, bp.id + 1);
   const n = body.sectors.length;
