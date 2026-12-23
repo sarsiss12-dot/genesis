@@ -732,3 +732,10 @@ Yöntem: `e2e/ab.mjs`, Pixel 7 yatay emülasyonu, CPU 4×, kalite yüksek, aynı
 - 120 günlük koşu, YZ araştırma sırasında bir gerileme buldu; `0672d7d` ile düzeltildi ve teste eklendi.
 - Bench: `bench/k3/` (24 doğal akış, 120 gün YZ, 120 gün otomasyon, 12 tohum keşif), `bench/k3-scenarios-M1/M7.json`, `bench/k3tick.bench.ts`.
 - A/B `bench/k3-ab/`, taban `2ff1549`: iki tur ve yoğun şehir için dengeli 8 tekrar (11,79 → 11,02 ms). Gürültü büyük, kesin kazanç veya kayıp yok.
+
+### TR-055 · 2026-12-23 · KOMPLEKS-3.1 + ENDÜSTRİ-1 · GEÇTİ (masaüstü Chromium + emülasyon; gerçek cihaz ve gerçek ağ KOŞULMADI)
+- `npx vitest run`: **77 dosya, 699/699** (oyun kodu `eedd20d`). Yeni: k31dock, k31seabed, k31advice, k31perf, e1ore ve gerçek v16 kayıt fikstürü.
+- UI e2e, 13 bağımsız bölüm: **631 PASS / 0 FAIL** (`bfd7026`). A checkpoint'i: 593/0 (`b298534`). Önceki koşu `688e949` 12 FAIL: 5 şema sayısı, 7 rastgele dünyada birime denk gelen dokunuş; ikisi de test sorunu.
+- Bench: `bench/k31/`, `bench/e1/` (24 doğal akış, 120 gün YZ, 365 gün doğal, 365 gün kontrollü kıtlık, 150 tohum jeoloji, M1/M7, tick).
+- Kontrollü kıtlık testi bir kilitlenme buldu (DEC-0084, `eedd20d`).
+- Çizim A/B `bench/k31-ab/`, taban `e1b147a`: 7 sahne × 5 tekrar, gerileme yok.

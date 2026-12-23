@@ -139,7 +139,7 @@ Maden artışı zengin tenörlü yatakların hızlı verimi ve daha çok bulunan
 Daha çok aile olduğu için bir şey bulmak kolaylaştı. Tek sucul tohumda bekleme uzadı.
 
 ### Yapay zekâ, 120 gün (3 tohum × 3 YZ devleti, %50 ve %100)
-Kriz, geçersiz durum ve negatif stok yok. Nüfus devletlerin çoğunda K3 ile aynı; en büyük düşüş k1-flow · 2'de %6,6 (108.000 → 100.905, %100 bolluk). Aynı devlet %50 bollukta %3,6 az. <!--AI2-->Maden K3'e göre −%8 ile +%11 arasında; rafine üretim devlete göre −%36 ile +%21 arasında. Altı koşunun beşinde doğal yeraltı madeni kuruldu; K3'te hiç kurulmamıştı.
+Kriz, geçersiz durum ve negatif stok yok. Nüfus devletlerin çoğunda K3 ile aynı; en büyük düşüş k1-flow · 2'de %6,6 (108.000 → 100.905, %100 bolluk). Aynı devlet %50 bollukta %3,6 az. Neden: gereken cevher yakında olduğu için bu YZ 14 yerine 12 karo aldı ve yer sınırına 10 gün erken dayandı; besin ve stoklar dolu. A sürümünde bu devlet K3 ile aynı (108.000). Maden K3'e göre −%8 ile +%11 arasında; rafine üretim devlete göre −%36 ile +%21 arasında. Altı koşunun beşinde doğal yeraltı madeni kuruldu; K3'te hiç kurulmamıştı.
 
 ### 365 gün, doğal, %50 bolluk (biri %100)
 
@@ -169,11 +169,23 @@ Bu test gerçek bir kilitlenme buldu: 500 binlik iki YZ kolonisi son çeliği bi
 **Kalan:** sucul 500k koloni karbonu bitirince çelik üretemiyor ve büyümesi duruyor (KI-0071). Besin ve nüfus sürüyor.
 
 ### M1 ve M7, son kod
-_Ölçüm sürüyor._<!--M1-->
+30 gün, `bench/e1/final-scenarios-*.json`; hiçbir şey verilmedi.
+
+| | M1 K3 | M1 son kod | M7 K3 | M7 son kod |
+|---|---:|---:|---:|---:|
+| Araçlı koloni | 12/12 | 12/12 | 4/4 | 4/4 |
+| Araç | 24 | 24 | 8 | 8 |
+| Kriz | 0 | 0 | kaydedilmiyor | kaydedilmiyor |
+| Maden (t) | 197.447 | 202.834 | 36.955 | 36.242 |
+| Keşfedilen / analizli karo | 399 / 544 | 399 / 522 | 175 / 157 | 177 / 188 |
+| Araç yolu (km) | 365.270 | 540.492 | 130.692 | 164.743 |
+| İkmal | 90 | 211 | 61 | 68 |
+| Bekleyen araç-saati | 375 | 47 | 0 | 0 |
+| Yolda mahsur | 0 | 0 | 0 | 0 |
 
 ## 4. Testler
 
-- `npx vitest run`: _Ölçüm sürüyor._<!--VT-->
+- `npx vitest run`: **77 dosya, 699/699** (KOMPLEKS-3: 72 dosya, 668).
 - Arayüz e2e, 13 bağımsız bölüm: **631 geçti, 0 hata** (`bfd7026`; KOMPLEKS-3: 593). Ham: `e2e/results/ui-results.json`. Yeni `e1` bölümü 38 kontrol: 4 durum (kara, deniz dibi × 863×360, 640×360) ve gerçek v15 kaydı.
 - **Önceki tam arayüz koşusu temiz değildi** (`688e949`): 5 hata eski kayıt testlerinin şema 16 beklemesinden, 7 hata `close` dokunuş testinin rastgele dünyada birime denk gelmesinden. İkisi de test sorunuydu; aşağıda açıklandı.
 
@@ -187,7 +199,19 @@ _Ölçüm sürüyor._<!--M1-->
 **Hazırlanmış sahneler:** `e1` arayüz testi başlangıç demirine iki bileşen yazar, teknolojileri verir ve bir rafineri modülü ekler. `e1ore` birim testleri kendi yatağını ve rafinerisini kurar. Doğal akış, YZ ve 365 günlük koşularda hiçbir şey verilmez.
 
 ## 5. Çizim
-_Ölçüm sürüyor._<!--DRAW-->
+`node e2e/ab.mjs`, K3 (`e1b147a`) ↔ son kod, SwiftShader emülasyonu, ×4 yavaşlatılmış işlemci, 5 dönüşümlü tekrarın ortancası. Ham: `bench/k31-ab/`.
+
+| Sahne | Çizim ms | Çizim p95 ms | FPS |
+|---|---|---|---|
+| high1x (1x) | 3,9 → 3,9 | 5,6 → 5,3 | 21,9 → 21,9 |
+| yakın (10x) | 11,5 → 9,7 | 23,5 → 20,4 | 7,0 → 7,6 |
+| yoğun şehir, yakın | 10,8 → 10,8 | 24,3 → 22,5 | 6,8 → 6,9 |
+| yoğun şehir, orta | 8,8 → 9,3 | 15,0 → 16,8 | 8,5 → 8,0 |
+| 10.000 bina | 11,7 → 11,2 | 23,2 → 23,8 | 7,8 → 8,0 |
+| 200 araç | 11,5 → 11,1 | 18,5 → 19,2 | 8,2 → 8,0 |
+| maden katmanı, yakın (11 tekrar) | 10,7 → 11,0 | 22,1 → 23,4 | 7,3 → 7,3 |
+
+Maden katmanı ilk 5 tekrarda yavaş göründü (10,9 → 16,6 ms). İki ek turda fark tekrarlanmadı ve K3 de bir kez 19,5 ms'ye çıktı; makine gürültüsü. Hiçbir sahnede güvenilir kazanç veya kayıp yok; düşen tick 0.
 
 ## 6. Görüntüler
 `docs/screenshots/KOMPLEKS-3.1-ENDUSTRI-1/` (45 görüntü, emülasyon).
