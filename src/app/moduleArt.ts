@@ -37,7 +37,7 @@ export interface Unit {
   n: number;
 }
 /** Height of one full-grown unit, in slots. */
-const TALL: Record<BuildingType, number> = { housing: 0.36, admin: 0.42, farm: 0.21, ranch: 0.2, pump: 0.3, tank: 0.27, solar: 0.29, geothermal: 0.36, battery: 0.28, mine: 0.42, refinery: 0.41, workshop: 0.31, launchpad: 0.43, biolab: 0.3, techlab: 0.38, observatory: 0.36, storage: 0.33, pylon: 0.3 };
+const TALL: Record<BuildingType, number> = { housing: 0.36, admin: 0.42, farm: 0.21, ranch: 0.2, pump: 0.3, tank: 0.27, solar: 0.29, geothermal: 0.36, battery: 0.28, mine: 0.42, refinery: 0.41, workshop: 0.31, launchpad: 0.43, biolab: 0.3, techlab: 0.38, observatory: 0.36, storage: 0.33, pylon: 0.3, collector: 0.3, reactor: 0.4 };
 const ORDER = Object.values(FAMILY).flatMap((f) => f.members);
 /** A lone module stands low, a full bank of five high; larger banks still gain a little. */
 const grown = (n: number) => (n >= 5 ? 1 + Math.min(10, n - 5) * 0.014 : [0, 0.6, 0.72, 0.83, 0.92][n]!);
@@ -266,6 +266,42 @@ type Draw = (p: Pen, w: number, h: number, i: number) => void;
 
 /** Built of machines: panels, frames, pressure vessels, derricks, dishes. */
 const MECH: Record<BuildingType, Draw> = {
+  collector: (p, w, h, i) => {
+    // An open hopper on legs, fed by a rake arm that reaches down to the ground.
+    const { ctx } = p;
+    const s = i % 2 ? 1 : -1;
+    line(p, [[-s * w * 0.1, -h * 0.62], [s * w * 0.34, -h * 0.98], [s * w * 0.5, -h * 0.06]], w * 0.08, p.light);
+    for (const f of [-0.3, 0.12]) line(p, [[-s * w * f, 0], [-s * w * f, -h * 0.4]], w * 0.06, p.light);
+    ctx.beginPath();
+    ctx.moveTo(-s * w * 0.48, -h * 0.86);
+    ctx.lineTo(s * w * 0.26, -h * 0.86);
+    ctx.lineTo(s * w * 0.06, -h * 0.34);
+    ctx.lineTo(-s * w * 0.28, -h * 0.34);
+    ctx.closePath();
+    fs(p, tone(p, 1.05));
+    ctx.fillStyle = p.accent;
+    ctx.fillRect(Math.min(-s * w * 0.4, s * w * 0.18), -h * 0.78, w * 0.58, h * 0.1);
+    ctx.beginPath();
+    for (const f of [-0.1, 0, 0.1]) { ctx.moveTo(s * w * 0.5, -h * 0.1); ctx.lineTo(s * w * (0.46 + f), 0); }
+    ctx.stroke();
+  },
+  reactor: (p, w, h) => {
+    // A domed containment with a warning band, vessel beside it.
+    const { ctx } = p;
+    const b = w * 0.42;
+    block(p, w * 0.32, 0, w * 0.3, h * 0.46, tone(p, 0.85));
+    ctx.beginPath();
+    ctx.moveTo(-b, 0);
+    ctx.lineTo(-b, -h * 0.58);
+    ctx.bezierCurveTo(-b, -h * 1.12, b * 0.8, -h * 1.12, b * 0.8, -h * 0.58);
+    ctx.lineTo(b * 0.8, 0);
+    ctx.closePath();
+    fs(p, tone(p, 1.18));
+    ctx.fillStyle = p.accent;
+    ctx.fillRect(-b, -h * 0.6, b * 1.8, h * 0.09);
+    ctx.fillStyle = 'rgba(120,226,255,0.9)';
+    ctx.fillRect(-b * 0.4, -h * 0.4, b * 0.6, h * 0.22);
+  },
   housing: (p, w, h, i) => {
     // Stacked cabins, alternately stepped back.
     const n = 3;
@@ -561,6 +597,22 @@ function veins(p: Pen, w: number, h: number, color: string): void {
 
 /** Grown: pods, sacs, root drills, stomachs, membranes, eyes. */
 const ORGANIC: Record<BuildingType, Draw> = {
+  collector: (p, w, h, i) => {
+    // A squat grazer: a wide lipped mouth over the ground and gathering feelers.
+    const s = i % 2 ? 1 : -1;
+    for (const f of [-0.5, -0.24, 0.46]) limb(p, f * w * 0.3, -h * 0.5, f * w * 1.1, -h * 0.72, f * w * 1.02, 0, w * 0.1, w * 0.03, flesh(p, 1.12));
+    pod(p, 0, -h * 0.08, w * 0.86, h * 0.72, flesh(p, 0.95));
+    oval(p, s * w * 0.1, -h * 0.24, w * 0.3, h * 0.13, DARK);
+    disc(p, -s * w * 0.12, -h * 0.6, w * 0.11, p.accent);
+    limb(p, -s * w * 0.1, -h * 0.72, -s * w * 0.2, -h * 0.9, s * w * 0.06, -h, w * 0.1, w * 0.05, p.light);
+  },
+  reactor: (p, w, h) => {
+    // A shielded gland: thick shell halves around a glowing core.
+    pod(p, 0, 0, w * 0.98, h * 0.94, flesh(p, 0.8));
+    oval(p, 0, -h * 0.46, w * 0.27, h * 0.26, 'rgba(120,226,255,0.9)');
+    disc(p, 0, -h * 0.46, w * 0.12, p.accent);
+    for (const s of [-1, 1]) limb(p, s * w * 0.4, -h * 0.1, s * w * 0.56, -h * 0.55, s * w * 0.12, -h * 0.98, w * 0.16, w * 0.08, flesh(p, 1.15));
+  },
   housing: (p, w, h, i) => {
     // A cluster of nest pods on a common stem, pores lit from within.
     const s = i % 2 ? 1 : -1;

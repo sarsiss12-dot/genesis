@@ -10,6 +10,7 @@
  * motion only in sim/pace.ts (class tempo, body size; DEC-0062).
  * Space craft share the contract (F7) but no space class is producible here.
  */
+import { giveBack } from './processes';
 import { hash32 } from './biosphere';
 import { isOcean, sectorCenter, sectorOf } from './coords';
 import { turnDiff, wrapTurns } from './dmath';
@@ -85,11 +86,13 @@ export const PARTS: readonly PartDef[] = [
   P('m_frame', 'hull', 'mechanical', ['land', 'sea'], 'Hafif şasi', 4, { steel: 8, components: 2 }, 300),
   P('m_sealed', 'hull', 'mechanical', WET, 'Kapalı gövde', 7, { steel: 14, components: 3 }, 420),
   P('m_airframe', 'hull', 'mechanical', ['air'], 'Uçak gövdesi', 2, { steel: 4, components: 4, wire: 2 }, 380, { tech: 'C_FLIGHT' }),
+  P('m_light', 'hull', 'mechanical', ['land', 'sea'], 'Kompozit gövde', 3, { composite: 6, components: 2 }, 280, { tech: 'B_MATERIALS' }),
   P('m_wheels', 'drive', 'mechanical', ['land'], 'Tekerlek', 1, { steel: 4, components: 1 }, 120, { speedKmh: 60 }),
   P('m_tracks', 'drive', 'mechanical', ['land'], 'Palet', 2, { steel: 7, components: 1 }, 160, { speedKmh: 40 }),
   P('m_screw', 'drive', 'mechanical', WET, 'Pervane (su)', 1, { steel: 4, components: 1 }, 120, { speedKmh: 35 }),
   P('m_prop', 'drive', 'mechanical', ['air'], 'Pervane (hava)', 1, { components: 3, wire: 2 }, 160, { speedKmh: 220, tech: 'C_FLIGHT' }),
   P('m_cells', 'power', 'mechanical', ALL, 'Batarya tahriki', 2, { wire: 4, components: 2 }, 140, { carrier: 'battery', burn100: 30 }),
+  P('m_cells_d', 'power', 'mechanical', ALL, 'Yoğun hücreli tahrik', 1, { cell: 3, components: 2 }, 140, { carrier: 'battery', burn100: 24, tech: 'B_STORAGE' }),
   P('m_solvent', 'power', 'mechanical', ALL, 'Çözücü yakıtlı motor', 2, { steel: 4, components: 2 }, 160, { carrier: 'solvent', burn100: 30 }),
   P('m_engine', 'power', 'mechanical', ALL, 'Sentetik yakıt motoru', 2, { steel: 4, components: 2 }, 160, { carrier: 'fuel', burn100: 25, tech: 'B_PROPELLANT' }),
   P('m_tank_s', 'tank', 'mechanical', ALL, 'Küçük depo / batarya', 1, { steel: 2 }, 60, { cap: 1000 }),
@@ -99,12 +102,15 @@ export const PARTS: readonly PartDef[] = [
   P('m_optic', 'sensor', 'mechanical', ['land', 'sea', 'air'], 'Optik algılayıcı', 0, { components: 2, wire: 1 }, 60, { sight: 1, tech: 'C_OPTICS' }),
   P('m_sonar', 'sensor', 'mechanical', WET, 'Sonar', 0, { components: 2, wire: 1 }, 60, { sight: 1, tech: 'C_SONAR' }),
   P('m_sampler', 'sensor', 'mechanical', ['land', 'sub'], 'Numune sondası', 1, { steel: 2, components: 2 }, 80, { sampler: true, tech: 'B_GEOLOGY' }),
+  P('m_precise', 'sensor', 'mechanical', ['land', 'sea', 'air'], 'Hassas optik', 0, { ceramic: 1, semiconductor: 1, components: 1 }, 60, { sight: 2, tech: 'B_MATERIALS' }),
   P('m_pressure', 'protect', 'mechanical', ['sub'], 'Basınç kabuğu', 3, { steel: 10 }, 200, { protect: 'pressure' }),
   P('m_thermal', 'protect', 'mechanical', ALL, 'Isı kalkanı', 1, { steel: 3, components: 1 }, 80, { protect: 'thermal' }),
+  P('m_tiles', 'protect', 'mechanical', ALL, 'Seramik karo kalkan', 0, { refractory: 3 }, 90, { protect: 'thermal', tech: 'B_REFINING' }),
   // Biological: grown in a biolab from industrial biomass (a separate stock from food) with few minerals.
   P('b_carapace', 'hull', 'biological', ['land', 'sea'], 'Kabuk gövde', 4, { biomass: 10, silicate: 2 }, 360),
   P('b_mantle', 'hull', 'biological', WET, 'Basınca dayanıklı manto', 5, { biomass: 12, carbon: 2 }, 420, { protect: 'pressure' }),
   P('b_glider', 'hull', 'biological', ['air'], 'Süzülen gövde', 2, { biomass: 6, carbon: 1 }, 400, { tech: 'C_FLIGHT' }),
+  P('b_lamina', 'hull', 'biological', ['land', 'sea'], 'Lifli kabuk', 3, { composite: 5, biomass: 4 }, 320, { tech: 'B_MATERIALS' }),
   P('b_legs', 'drive', 'biological', ['land'], 'Bacaklar', 1, { biomass: 4 }, 140, { speedKmh: 35 }),
   P('b_fins', 'drive', 'biological', WET, 'Yüzgeçler', 1, { biomass: 4 }, 140, { speedKmh: 35 }),
   P('b_wings', 'drive', 'biological', ['air'], 'Kanatlar', 1, { biomass: 5 }, 180, { speedKmh: 150, tech: 'C_FLIGHT' }),
@@ -114,6 +120,7 @@ export const PARTS: readonly PartDef[] = [
   P('b_eyes', 'sensor', 'biological', ALL, 'Gözler', 0, { biomass: 1 }, 40, { sight: 0 }),
   P('b_keen', 'sensor', 'biological', ['land', 'sea', 'air'], 'Keskin gözler', 0, { biomass: 2 }, 60, { sight: 1, tech: 'C_OPTICS' }),
   P('b_lateral', 'sensor', 'biological', WET, 'Yan çizgi organı', 0, { biomass: 2 }, 60, { sight: 1, tech: 'C_SONAR' }),
+  P('b_crystal', 'sensor', 'biological', ['land', 'sea', 'air'], 'Kristal göz', 0, { ceramic: 1, semiconductor: 1, biomass: 1 }, 60, { sight: 2, tech: 'B_MATERIALS' }),
   P('b_probe', 'sensor', 'biological', ['land', 'sub'], 'Tat sondası', 0, { biomass: 2, silicate: 1 }, 80, { sampler: true, tech: 'B_GEOLOGY' }),
   P('b_thick', 'protect', 'biological', ALL, 'Kalın deri', 1, { biomass: 3 }, 80, { protect: 'thermal' }),
   P('b_gut', 'life', 'biological', ALL, 'Sindirim ve bakım organı', 1, { biomass: 2 }, 60, { life: 120 }),
@@ -368,10 +375,7 @@ function take(col: Colony, cost: MaterialMap): void {
   for (const [m, v] of Object.entries(cost) as [keyof MaterialMap, number][]) col.stock[m] = (col.stock[m] ?? 0) - v;
 }
 function refund(col: Colony, cost: MaterialMap, permille: number): void {
-  for (const [m, v] of Object.entries(cost) as [keyof MaterialMap, number][]) {
-    const r = Math.floor((v * permille) / 1000);
-    if (r > 0) col.stock[m] = (col.stock[m] ?? 0) + r;
-  }
+  giveBack(col, cost, permille);
 }
 /** Material and work of a retrofit: parts that change are bought new; half their work. */
 export function retrofitCost(from: VehicleParts, to: VehicleParts): { cost: MaterialMap; work: number } {

@@ -27,7 +27,7 @@ export interface ActivityItem {
   /** The current plan's figures when they differ from the completed hour's (card only). */
   plan: string[];
 }
-const ORDER: BuildingType[] = ['mine', 'refinery', 'workshop', 'geothermal', 'solar', 'biolab', 'techlab', 'observatory', 'launchpad', 'farm', 'ranch', 'tank', 'storage', 'battery', 'pylon', 'housing'];
+const ORDER: BuildingType[] = ['mine', 'collector', 'refinery', 'workshop', 'reactor', 'geothermal', 'solar', 'biolab', 'techlab', 'observatory', 'launchpad', 'farm', 'ranch', 'tank', 'storage', 'battery', 'pylon', 'housing'];
 const cache = new WeakMap<GameState, Map<string, ActivityItem[]>>();
 
 /** Activity items of a body for a viewer (own sectors with figures, visible foreign sectors with names). */

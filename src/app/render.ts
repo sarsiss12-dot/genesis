@@ -57,6 +57,8 @@ export const BUILDING_STYLE: Record<BuildingType, { color: string; label: string
   biolab: { color: '#66bb6a', label: 'Biyoloji laboratuvarı' },
   techlab: { color: '#7986cb', label: 'Teknik laboratuvar' },
   observatory: { color: '#b39ddb', label: 'Gözlemevi' },
+  collector: { color: '#bcaaa4', label: 'Çevre toplayıcı' },
+  reactor: { color: '#ffcc80', label: 'Reaktör' },
 };
 
 export interface Flash {
@@ -1121,6 +1123,18 @@ function glyph(ctx: CanvasRenderingContext2D, type: BuildingType, s: number) {
       ctx.lineTo(s / 2, s / 2);
       ctx.lineTo(-s / 2, 0);
       ctx.closePath();
+      break;
+    case 'collector':
+      ctx.moveTo(-s / 2, -s / 2);
+      ctx.lineTo(s / 2, 0);
+      ctx.lineTo(-s / 2, s / 2);
+      ctx.lineTo(-s * 0.15, 0);
+      ctx.closePath();
+      break;
+    case 'reactor':
+      ctx.arc(0, 0, s / 2, 0, TAU);
+      ctx.moveTo(s / 5, 0);
+      ctx.arc(0, 0, s / 5, 0, TAU);
       break;
     case 'launchpad':
       ctx.moveTo(s * 0.7, 0);

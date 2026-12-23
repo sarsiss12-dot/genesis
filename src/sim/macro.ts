@@ -30,8 +30,8 @@ export const MODULES_PER_SLOT = 5;
 export const FAMILY: Record<ComplexFamily, { label: string; members: readonly BuildingType[] }> = {
   life: { label: 'Yaşam', members: ['housing', 'admin'] },
   food: { label: 'Besin ve sıvı', members: ['farm', 'ranch', 'pump', 'tank'] },
-  energy: { label: 'Enerji', members: ['solar', 'geothermal', 'battery'] },
-  mine: { label: 'Maden', members: ['mine'] },
+  energy: { label: 'Enerji', members: ['solar', 'geothermal', 'battery', 'reactor'] },
+  mine: { label: 'Maden', members: ['mine', 'collector'] },
   industry: { label: 'Endüstri', members: ['refinery', 'workshop', 'launchpad'] },
   science: { label: 'Araştırma', members: ['biolab', 'techlab', 'observatory'] },
   logistics: { label: 'Lojistik', members: ['storage', 'tank'] },
@@ -66,6 +66,8 @@ export const MODULE_UNITS: Record<BuildingType, { s: number; l?: number }> = {
   biolab: { s: 1 },
   techlab: { s: 1 },
   observatory: { s: 1 },
+  collector: { s: 1 },
+  reactor: { s: 1 },
   pylon: { s: 1 },
 };
 export const unitsOf = (t: BuildingType, tier: ModuleTier): number => (tier === 'l' ? (MODULE_UNITS[t].l ?? MODULE_UNITS[t].s) : MODULE_UNITS[t].s);
@@ -82,7 +84,7 @@ export function widthLock(st: Pick<PoliticalState, 'research'>, width: number): 
 /** Pylons (built and ordered) a sector may hold: external infrastructure, but not unlimited. */
 export const PYLON_QUOTA = 3;
 /** Functions that can be switched off (never a store, a home or an administration: their content would be lost). */
-export const TOGGLE_TYPES: readonly BuildingType[] = ['farm', 'ranch', 'pump', 'mine', 'refinery', 'workshop', 'solar', 'geothermal', 'biolab', 'techlab', 'observatory'];
+export const TOGGLE_TYPES: readonly BuildingType[] = ['farm', 'ranch', 'pump', 'mine', 'collector', 'refinery', 'workshop', 'solar', 'geothermal', 'reactor', 'biolab', 'techlab', 'observatory'];
 
 // ------------------------------------------------------------------ slots
 

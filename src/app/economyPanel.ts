@@ -76,8 +76,8 @@ export const ORDER_LABEL = { build: 'İnşa', excavate: 'Kazı', demolish: 'Yık
 const TARGET_STEP = 100;
 const CATALOG: readonly [string, readonly BuildingType[]][] = [
   ['Yaşam', ['farm', 'pump', 'housing', 'storage', 'admin']],
-  ['Sanayi', ['mine', 'refinery', 'workshop']],
-  ['Enerji', ['solar', 'geothermal', 'battery', 'pylon']],
+  ['Sanayi', ['mine', 'collector', 'refinery', 'workshop']],
+  ['Enerji', ['solar', 'geothermal', 'reactor', 'battery', 'pylon']],
 ];
 
 const kfmt = (v: number) => (Math.abs(v) >= 10000 ? `${Math.round(v / 1000)}k` : String(v));

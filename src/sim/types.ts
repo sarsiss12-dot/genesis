@@ -2,6 +2,8 @@
 import type { RngState } from './rng';
 import type { Climate } from './environment';
 import type { Biochem, SpeciesDesign } from './species';
+import type { EnvId } from './environs';
+import type { GeoProfile } from './ores';
 
 export type Id = number;
 /** Angle in turns; 1 turn = 360 degrees. Stored wrapped to [0, 1). */
@@ -20,7 +22,7 @@ export type ResourceMap = Partial<Record<Resource, number>>;
 /** Resources considered rare: only obtained when actually present in a source. */
 export const RARE_RESOURCES: readonly Resource[] = ['iridium', 'platinum', 'tungsten', 'gold', 'lithium', 'uranium', 'rareEarth'];
 /** Refined materials and components (F4.0-04), produced by recipes only. */
-export const PRODUCTS = ['steel', 'wire', 'alloy', 'components', 'fuel', 'biomass'] as const;
+export const PRODUCTS = ['steel', 'wire', 'alloy', 'components', 'fuel', 'biomass', 'block', 'highAlloy', 'refractory', 'semiconductor', 'ceramic', 'composite', 'cell', 'nuclearFuel'] as const;
 export type Product = (typeof PRODUCTS)[number];
 export type Material = Resource | Product;
 export const MATERIALS: readonly Material[] = [...RESOURCES, ...PRODUCTS];
@@ -31,7 +33,7 @@ export type MaterialMap = Partial<Record<Material, number>>;
  * 'storage', 'admin' and 'pump' (life-liquid extraction) since F2.1-06;
  * 'refinery' and the grid ('solar', 'geothermal', 'battery', 'pylon') since F4.0.
  */
-export const BUILDING_TYPES = ['farm', 'housing', 'workshop', 'mine', 'launchpad', 'storage', 'admin', 'pump', 'refinery', 'solar', 'geothermal', 'battery', 'pylon', 'ranch', 'tank', 'biolab', 'techlab', 'observatory'] as const;
+export const BUILDING_TYPES = ['farm', 'housing', 'workshop', 'mine', 'launchpad', 'storage', 'admin', 'pump', 'refinery', 'solar', 'geothermal', 'battery', 'pylon', 'ranch', 'tank', 'biolab', 'techlab', 'observatory', 'collector', 'reactor'] as const;
 export type BuildingType = (typeof BUILDING_TYPES)[number];
 export type BuildingMap = Partial<Record<BuildingType, number>>;
 
@@ -133,6 +135,8 @@ export interface MacroComplex {
   modules: MacroModule[];
   /** K2-3: chosen target of its mines (absent: automatic). */
   target?: MineTarget;
+  /** ENDÜSTRİ-2: chosen source of the collectors of this complex (absent: automatic). */
+  collect?: EnvId;
   seed: number;
   art?: SiteArt;
   /** Migrated complex above today's limits: works as before, takes no new module until within them. */
@@ -208,6 +212,8 @@ export interface Body {
   relief?: 2;
   /** KOMPLEKS-2.1: geology version (3 since ENDÜSTRİ-1). Absent: the ground of worlds made before schema 15. Never changed for an existing world. */
   geology?: 2 | 3;
+  /** ENDÜSTRİ-2: the five geological traits (sim/geology `profileOf`), kept so that the surroundings of a tile can be read without the world's seed. Rocky bodies of species worlds. */
+  traits?: GeoProfile;
   /** F5.1-04: deposit veins linking adjacent sectors (sim/veins); absent = none. */
   veins?: Vein[];
 }
@@ -452,6 +458,12 @@ export interface Colony {
   charge: Record<string, number>;
   /** F4.0-04: fractional production batches per facility type, thousandths (no rounding loss). */
   craft: Record<string, number>;
+  /** ENDÜSTRİ-2: quality of a processed class in stock: [mass, strength, heat, loss] permille of its base process, the mean of what was made. Absent: 1000 each. */
+  quality?: Partial<Record<Product, [number, number, number, number]>>;
+  /** ENDÜSTRİ-2: how a class is made: 'cheap' | 'light' | 'strong', or the id of one process. Absent: automatic. */
+  prefer?: Partial<Record<Material, string>>;
+  /** ENDÜSTRİ-2: advantage of the material kits supplied today (permille, sim/kits). */
+  kits?: Partial<Record<Product, number>>;
   /** F4.0-05: power priority of the industrial consumers (served in this order when short). */
   powerOrder: PowerUse[];
   /** F4.1-04: an energy warning is active (hysteresis state). */
@@ -459,7 +471,7 @@ export interface Colony {
   /** Tick the last energy warning cleared (quiet period for a returning shortage). */
   powerAlertOff?: number;
   /** F5.0-01: gross production (t extracted / made by recipes) and first-event ticks (-1: not yet). */
-  gross?: { mined: number; made: number; firstMined: number; firstMade: number; refined?: number; firstRefined?: number };
+  gross?: { mined: number; made: number; firstMined: number; firstMade: number; refined?: number; firstRefined?: number; env?: Partial<Record<EnvId, number>> };
   /** F4.1-03: fuel share (t) reserved from the solvent's physical stock (fuel-capable solvents only). */
   fuelReserve?: number;
 }
@@ -821,7 +833,7 @@ export type Depletion = 'finite' | 'long' | 'infinite';
 
 export interface GameState {
   /** 2 since F1.0 (underground slots), 6 since F3.0 (colonies, fauna, soil), 7 since F4.0 (local economy); older saves are migrated. */
-  schema: 17;
+  schema: 18;
   config: WorldConfig;
   tick: number;
   /**

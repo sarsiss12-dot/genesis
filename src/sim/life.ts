@@ -69,6 +69,8 @@ export const BUILDING_JOBS: Readonly<Record<BuildingType, readonly [Job, number]
   biolab: ['science', 100],
   techlab: ['science', 100],
   observatory: ['science', 80],
+  collector: ['mining', 200],
+  reactor: ['service', 120],
 };
 /** F4.0-06: work orders progressing at once per colony, and the crew each wants (build job). */
 export const MAX_ACTIVE_ORDERS = 3;
@@ -119,7 +121,7 @@ export const LIFECYCLE_RULES: Readonly<Record<Lifecycle, { work: number; growth1
 
 export const JOB_LABEL: Record<Job, string> = { food: 'Besin ve yaşam sıvısı', service: 'Enerji ve hizmet', mining: 'Maden', industry: 'Sanayi ve üretim', build: 'İnşa ve bakım', science: 'Bilim' };
 /** F6.1-02: power plants: their staff belongs to the life-safety minimum (safe energy). */
-export const ENERGY_BUILDINGS: ReadonlySet<BuildingType> = new Set<BuildingType>(['solar', 'geothermal']);
+export const ENERGY_BUILDINGS: ReadonlySet<BuildingType> = new Set<BuildingType>(['solar', 'geothermal', 'reactor']);
 export const HARVEST_LABEL: Record<HarvestMode, string> = { sustainable: 'Sürdürülebilir', aggressive: 'Agresif', protect: 'Koruma', restore: 'Restorasyon' };
 
 /** Automatic order: food first, then the services that keep the colony functioning, then upkeep, then industry. */

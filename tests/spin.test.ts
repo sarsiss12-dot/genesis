@@ -162,7 +162,7 @@ describe('save migration v2 -> v3 -> v4 (F2.0-01, F2.0-06)', () => {
     expect(JSON.parse(text).version).toBe(2);
     const { state, log, migratedFrom } = loadSave(text);
     expect(migratedFrom).toBe(2);
-    expect(state.schema).toBe(17);
+    expect(state.schema).toBe(18);
     expect(state.tick).toBe(expected.savedTick);
     expect(state.bodies.every((b) => b.spin === 1)).toBe(true);
     expect(homeOf(state).sectors.some((x) => x.excavatedSlots === expected.excavated)).toBe(true);

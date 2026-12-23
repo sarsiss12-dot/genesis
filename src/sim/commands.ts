@@ -3,6 +3,9 @@
  * (they may arrive over a network), so every field is checked. A rejected
  * command never mutates state.
  */
+import { applyCollect, collectBlock } from './collect';
+import { ENV_IDS, type EnvId } from './environs';
+import { preferOk } from './processes';
 import { autoSurveyHere } from './units';
 import { applyAssign, assignCheck, assignShape, type AssignCommand } from './assign';
 import { claimPreview, placeClaim } from './claim';
@@ -43,6 +46,8 @@ export type ComplexCommand = { type: 'complex'; bodyId: Id; sector: number } & (
   | { op: 'toggle'; complex: Id; module: Id; on: boolean }
   /** K2-3: what its mines work on (null: automatic); complex null: the underground mines of the tile. */
   | { op: 'target'; complex: Id | null; res: Resource | null; fallback?: boolean }
+  /** ENDÜSTRİ-2: what its collectors gather (null: automatic). */
+  | { op: 'collect'; complex: Id; src: EnvId | null }
 );
 
 export type Command =
@@ -71,6 +76,8 @@ export type Command =
   /** F3.0-03: predator food-crisis policy of the issuer. */
   | { type: 'setCrisisPolicy'; policy: 'prevent' | 'allow' }
   | { type: 'setAutoGrid'; on: boolean }
+  /** ENDÜSTRİ-2: how a processed class is made: a general wish, one process, or null (automatic). */
+  | { type: 'setRecipe'; bodyId: Id; material: Material; way: string | null }
   /** F4.0-01 (KI-0026): host only. Hands a state to a human client or to the AI. */
   | { type: 'setController'; stateId: Id; controller: Controller }
   /** F4.0-07: bulk demolition orders over a sector range (0/360 wrap); critical losses need confirm. */
@@ -148,11 +155,12 @@ export function validateShape(env: unknown): Validation {
       if (!isSafeInt(c.complex)) return fail('complex.complex must be an integer');
       if (c.op === 'module') return picks(c.modules, 1) ? ok : fail('complex module needs modules');
       if (c.op === 'grow') return c.modules === undefined || picks(c.modules, 0) ? ok : fail('complex grow: bad modules');
+      if (c.op === 'collect') return c.src === null || ENV_IDS.includes(c.src as EnvId) ? ok : fail('complex collect needs a source (or null)');
       if (!isSafeInt(c.module)) return fail('complex.module must be an integer');
       if (c.op === 'raise') return c.tier === undefined || c.tier === 's' || c.tier === 'l' ? ok : fail('complex raise: bad tier');
       if (c.op === 'remove') return typeof c.confirm === 'boolean' ? ok : fail('complex remove needs confirm');
       if (c.op === 'toggle') return typeof c.on === 'boolean' ? ok : fail('complex toggle needs on');
-      return fail('complex.op must be found, module, grow, raise, remove, toggle or target');
+      return fail('complex.op must be found, module, grow, raise, remove, toggle, target or collect');
     }
     case 'excavate':
     case 'claim':
@@ -266,6 +274,11 @@ export function validateShape(env: unknown): Validation {
       if (!MATERIALS.includes(c.material as Material)) return fail('setTarget.material unknown');
       if (c.amount !== null && (!isSafeInt(c.amount) || (c.amount as number) < 0 || (c.amount as number) > 1_000_000)) return fail('setTarget.amount must be 0..1000000 or null');
       if (c.reserve !== undefined && c.reserve !== null && (!isSafeInt(c.reserve) || (c.reserve as number) < 0 || (c.reserve as number) > 1_000_000)) return fail('setTarget.reserve must be 0..1000000 or null');
+      return ok;
+    case 'setRecipe':
+      if (!isSafeInt(c.bodyId)) return fail('setRecipe.bodyId must be an integer');
+      if (!MATERIALS.includes(c.material as Material)) return fail('setRecipe.material unknown');
+      if (c.way !== null && !preferOk(c.material as Material, c.way)) return fail('setRecipe.way must be a wish or a process of the class');
       return ok;
     case 'setPowerOrder': {
       const o = c.order;
@@ -511,6 +524,10 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
         const why = targetBlock(state, issuer, cmd.bodyId, cmd.sector, cmd.complex, cmd.res);
         return why ? fail(why) : ok;
       }
+      if (cmd.op === 'collect') {
+        const why = collectBlock(state, issuer, cmd.bodyId, cmd.sector, cmd.complex, cmd.src);
+        return why ? fail(why) : ok;
+      }
       if (cmd.op === 'toggle') {
         const why = toggleBlock(state, issuer, cmd.bodyId, cmd.sector, cmd.complex, cmd.module, cmd.on);
         return why ? fail(why) : ok;
@@ -578,6 +595,7 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       const why = researchBlock(state.states.find((s) => s.id === issuer)!, cmd.op, cmd.tech, cmd.focus);
       return why ? fail(why) : ok;
     }
+    case 'setRecipe':
     case 'setTarget':
     case 'setPowerOrder': {
       if (issuer === 'host') return fail(`${cmd.type} must be issued by a state`);
@@ -778,6 +796,7 @@ export function applyCommand(state: GameState, env: Envelope): void {
       const st = state.states.find((s) => s.id === issuer)!;
       const col = colonyOf(st, cmd.bodyId)!;
       if (cmd.op === 'target') applyTarget(state, cmd.bodyId, cmd.sector, cmd.complex, cmd.res, cmd.fallback === true);
+      else if (cmd.op === 'collect') applyCollect(state, cmd.bodyId, cmd.sector, cmd.complex, cmd.src);
       else if (cmd.op === 'toggle') applyToggle(state, cmd.bodyId, cmd.sector, cmd.complex, cmd.module, cmd.on);
       else if (cmd.op === 'remove') applyDemolish(state, col, cmd.sector, cmd.complex, demolishComplexPreview(state, st.id, cmd.bodyId, cmd.sector, cmd.complex, cmd.module), cmd.module);
       else applyPlan(state, st, col, complexPlan(state, st.id, cmd));
@@ -821,6 +840,15 @@ export function applyCommand(state: GameState, env: Envelope): void {
       else delete u.surveyDeep;
       u.surveyEnd = state.tick + unitSurveyTicks(state.states.find((x) => x.id === u.owner)!, u);
       u.explore = false;
+      return;
+    }
+    case 'setRecipe': {
+      const col = colonyOf(state.states.find((s) => s.id === issuer)!, cmd.bodyId)!;
+      const p = { ...(col.prefer ?? {}) };
+      if (cmd.way === null) delete p[cmd.material];
+      else p[cmd.material] = cmd.way;
+      if (Object.keys(p).length) col.prefer = p;
+      else delete col.prefer;
       return;
     }
     case 'setTarget': {

@@ -37,7 +37,7 @@ export const POOL_LABEL: Record<SciencePool, string> = { bio: 'Biyolojik', tech:
 export const POOL_GLYPH: Record<SciencePool, string> = { bio: 'B', tech: 'T', space: 'U' };
 
 /** Rule targets a technology can scale (permille bonus added to 1000). */
-export type RateTarget = 'mine' | 'refine' | 'solar' | 'battery' | 'storage' | 'farm' | 'wild' | 'pump' | 'buildLand' | 'buildLiquid' | 'survey' | 'sci_bio' | 'sci_tech' | 'sci_space' | 'detect';
+export type RateTarget = 'mine' | 'refine' | 'solar' | 'battery' | 'storage' | 'farm' | 'wild' | 'pump' | 'buildLand' | 'buildLiquid' | 'survey' | 'sci_bio' | 'sci_tech' | 'sci_space' | 'detect' | 'collect';
 export type TechEffect =
   | { kind: 'building'; building: BuildingType }
   | { kind: 'recipe'; recipe: string }
@@ -75,7 +75,7 @@ export const TECHS: readonly TechDef[] = [
   // A — Life and environment
   T('A_ECOLOGY', 'A', 'Ekoloji analizi', 'Yerli yaşamın döngülerini ölçer: yabani hasat verimi +%15.', { bio: 60 }, [], [], [{ kind: 'rate', target: 'wild', permille: 150 }]),
   T('A_HUSBANDRY', 'A', 'Sürdürülebilir besin', 'Ekim, kapalı yetiştirme ve su kafesleri planlaması: çiftlik/yetiştirme verimi +%10.', { bio: 80 }, [], [], [{ kind: 'rate', target: 'farm', permille: 100 }]),
-  T('A_SOLVENT', 'A', 'Çözücü kimyası ve tolerans', 'Yaşam sıvısının saflaştırılması: pompa verimi +%20.', { bio: 80, tech: 20 }, ['A_ECOLOGY'], [], [{ kind: 'rate', target: 'pump', permille: 200 }]),
+  T('A_SOLVENT', 'A', 'Çözücü kimyası ve tolerans', 'Yaşam sıvısının saflaştırılması: pompa verimi +%20; çevre toplayıcı verimi +%20.', { bio: 80, tech: 20 }, ['A_ECOLOGY'], [], [{ kind: 'rate', target: 'collect', permille: 200 }, { kind: 'rate', target: 'pump', permille: 200 }]),
   T('A_LAND_LIFE', 'A', 'Kara yaşam desteği', 'Kapalı kara habitatları: kendi ortamı sıvı olan tür, sahip olduğu kara sektörlerinde inşa edebilir.', { bio: 150, tech: 60 }, ['A_ECOLOGY', 'B_LAND_BUILD'], [], [{ kind: 'crossHabitat', medium: 'land' }]),
   T('A_AQUA_LIFE', 'A', 'Sucul yaşam desteği', 'Basınçlı sualtı habitatları: kara türü sahip olduğu sıvı sektörlerin tabanında inşa edebilir.', { bio: 150, tech: 60 }, ['A_ECOLOGY', 'B_SUBSEA_BUILD'], [], [{ kind: 'crossHabitat', medium: 'liquid' }]),
   T('A_BIOMASS', 'A', 'Biyokütle prensibi', 'Organik kütlenin yönetimi: çiftlik/yetiştirme verimi +%10; biyo-organik üretim tarzında endüstriyel biyokütle (besin fazlası + çözücü + karbon) ve organik araç parçaları.', { bio: 160, tech: 40 }, ['A_HUSBANDRY'], [], [{ kind: 'rate', target: 'farm', permille: 100 }, { kind: 'vehicle', text: 'biyo-organik araç parçaları ve endüstriyel biyokütle' }]),
@@ -87,10 +87,10 @@ export const TECHS: readonly TechDef[] = [
   T('B_SUBSEA_BUILD', 'B', 'Sualtı inşaatı', 'Sıvı sektör tabanında iş emirleri %15 daha hızlı.', { tech: 60 }, [], [], [{ kind: 'rate', target: 'buildLiquid', permille: 150 }]),
   T('B_UNDERGROUND', 'B', 'Yeraltı mühendisliği', 'Yeraltı kazı yuvası açma emri verilebilir; Sualtı inşaatı ile deniz tabanının altında da (sucul tür veya Sucul yaşam desteği).', { tech: 160 }, ['B_GEOLOGY'], ['B_LAND_BUILD', 'B_SUBSEA_BUILD'], [{ kind: 'excavate' }]),
   T('B_DEEP_SURVEY', 'B', 'Katmanlı sondaj', 'Keşif ekibi veya numune sondalı araç bir karonun yeraltını ayrı bir derin taramayla analiz edebilir.', { tech: 200 }, ['B_GEO_SURVEY', 'B_UNDERGROUND'], [], [{ kind: 'knowledge', what: 'deep' }]),
-  T('B_EXTRACTION', 'B', 'Verimli çıkarım', 'Maden çıkarım hızı +%25.', { tech: 100 }, ['B_GEOLOGY'], [], [{ kind: 'rate', target: 'mine', permille: 250 }]),
+  T('B_EXTRACTION', 'B', 'Verimli çıkarım', 'Maden çıkarım hızı +%25; çevre toplayıcı verimi +%30.', { tech: 100 }, ['B_GEOLOGY'], [], [{ kind: 'rate', target: 'collect', permille: 300 }, { kind: 'rate', target: 'mine', permille: 250 }]),
   T('B_REFINING', 'B', 'Verimli rafinaj', 'Rafineri ve atölye parti hızı +%25.', { tech: 120 }, ['B_EXTRACTION'], [], [{ kind: 'rate', target: 'refine', permille: 250 }]),
   T('B_ALLOYS', 'B', 'Hafif alaşımlar', 'Rafineride hafif alaşım tarifi açılır.', { tech: 150 }, ['B_REFINING'], [], [{ kind: 'recipe', recipe: 'alloy' }]),
-  T('B_RARE', 'B', 'Nadir element çıkarımı', 'İridyum, platin, tungsten, altın, lityum, uranyum ve nadir toprak cevheri madenle çıkarılabilir.', { tech: 260 }, ['B_REFINING', 'B_GEO_SURVEY'], [], [{ kind: 'rareMining' }]),
+  T('B_RARE', 'B', 'Nadir element çıkarımı', 'İridyum, platin, tungsten, altın, lityum, uranyum ve nadir toprak cevheri madenle çıkarılabilir; nükleer yakıt ve reaktör açılır.', { tech: 260 }, ['B_REFINING', 'B_GEO_SURVEY'], [], [{ kind: 'building', building: 'reactor' }, { kind: 'rareMining' }]),
   T('B_SEPARATION', 'B', 'Yan ürün ayrıştırma', 'Çalışan bir rafineri, madenlerin çıkardığı cevherden ölçülmüş yan bileşenleri de ayırır (rafineri işinden pay alır). Ayrılmayan bileşen artıkta kalır.', { tech: 180 }, ['B_RARE'], [], [{ kind: 'separation' }]),
   T('B_SOLAR', 'B', 'Güneş toplayıcıları', 'Güneş toplayıcısı inşa edilebilir.', { tech: 50 }, [], [], [{ kind: 'building', building: 'solar' }]),
   T('B_GEOTHERMAL', 'B', 'Jeotermal ve hidrotermal enerji', 'Jeotermal santral / hidrotermal baca inşa edilebilir.', { tech: 60 }, [], [], [{ kind: 'building', building: 'geothermal' }]),
@@ -114,7 +114,7 @@ export const TECHS: readonly TechDef[] = [
 export const TECH: ReadonlyMap<string, TechDef> = new Map(TECHS.map((t) => [t.id, t]));
 
 /** Gate of a building type (absent: buildable without research). */
-export const BUILDING_TECH: Partial<Record<BuildingType, string>> = { solar: 'B_SOLAR', geothermal: 'B_GEOTHERMAL', observatory: 'C_OBSERVATION' };
+export const BUILDING_TECH: Partial<Record<BuildingType, string>> = { reactor: 'B_RARE', solar: 'B_SOLAR', geothermal: 'B_GEOTHERMAL', observatory: 'C_OBSERVATION' };
 /** Catalogue check: unknown ids, cycles and unreachable entries (used by tests and at start-up in dev). */
 export function validateCatalog(techs: readonly TechDef[] = TECHS): string[] {
   const errs: string[] = [];
@@ -311,6 +311,8 @@ export interface LabInput {
   population: number;
   /** Tick of the economy hour (open research pays on every openPeriod-th hour). */
   tick: number;
+  /** ENDÜSTRİ-2: rate of today's laboratory kit (permille). */
+  kit?: number;
 }
 /** Technologies the state researched itself (done minus starting grants). */
 export function researchedCount(rs: Pick<ResearchState, 'done' | 'granted'>): number {
@@ -332,7 +334,7 @@ export function labOutput(st: PoliticalState, inp: LabInput): SciencePoints {
     milli[pool] += Math.floor((l.count * LAB_RATE * inp.staffing * l.power * l.condition) / 1_000_000);
   }
   for (const p of SCIENCE_POOLS) {
-    const rate = techRate(st, `sci_${p}` as RateTarget);
+    const rate = Math.floor((techRate(st, `sci_${p}` as RateTarget) * (inp.kit ?? 1000)) / 1000);
     out[p] = Math.floor((milli[p] * rate) / 1_000_000);
     if (inp.population >= OPEN_RATE_MIN_POP && Math.floor(inp.tick / 60) % openPeriod(st.research) === 0) out[p] += OPEN_RATE;
   }

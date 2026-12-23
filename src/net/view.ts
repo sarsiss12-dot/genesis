@@ -142,6 +142,8 @@ export function projectState(state: GameState, viewer: Id): ViewState {
         return { ...rest, ...(ore ? { ore } : {}), sectors: v.sectors.filter((_, k) => seen[k]), ...(form ? { form } : {}) };
       })
       .filter((v) => v.sectors.length > 0);
+    // ENDÜSTRİ-2: the traits of the ground are read by those who live on it (they hint at what lies deeper).
+    if (!present) delete plain.traits;
     outBodies.push({
       ...plain,
       ...(seenVeins.length ? { veins: seenVeins } : {}),
@@ -172,6 +174,7 @@ export function projectState(state: GameState, viewer: Id): ViewState {
           if (s.owner !== viewer)
             for (const c of v.macro) {
               delete c.target;
+              delete c.collect;
               for (const m of c.modules) delete m.off;
             }
         }

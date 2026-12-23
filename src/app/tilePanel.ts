@@ -6,7 +6,7 @@
  */
 import { complexAtSlot, capacityOf, complexLabel, FAMILY, familyOf, footOf, freeFoot, landformText, macroSlots, MACRO_SLOTS, MODULE_UNITS, MODULES_PER_SLOT, nearestFoot, pendingModules, project, TOGGLE_TYPES, unitsOf, WIDTH_LABEL, widthLock } from '../sim/macro';
 import { COMPLEX_TEMPLATE_IDS, COMPLEX_TEMPLATES, demolishComplexPreview, functionBlock, planFound, planGrow, planModules, planRaise, templateMedium, type ComplexPlan, type ModulePick } from '../sim/complexes';
-import { effectFacts, effectText, lastStep, planHour, POWER_KW, powerAt, isPowerConsumer, type EffectFact } from '../sim/economy';
+import { effectFacts, effectText, lastStep, planHour, POWER_KW, powerAt, isPowerConsumer, powerUseOf, type EffectFact } from '../sim/economy';
 import { RESOURCE_SYMBOL } from '../sim/knowledge';
 import { mineOptions } from '../sim/mining';
 import { LAB_TYPES, labOutput } from '../sim/research';
@@ -538,7 +538,7 @@ export class TilePanel {
     for (const [t, n] of list) {
       const [job, k] = BUILDING_JOBS[t];
       if (k) jobs.set(job, (jobs.get(job) ?? 0) + k * n);
-      const use: PowerUse | null = isPowerConsumer(t) ? (t in POWER_KW ? (t as PowerUse) : 'lab') : null;
+      const use: PowerUse | null = isPowerConsumer(t) ? powerUseOf(t) : null;
       if (use) {
         kw += POWER_KW[use] * n;
         served += (POWER_KW[use] * n * powerAt(plan.grid, sec.index, use)) / 1000;

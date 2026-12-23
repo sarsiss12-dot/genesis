@@ -2,12 +2,21 @@
 import { capacityOf, FAMILY, footOf, inSync, MACRO_SLOTS, TOGGLE_TYPES, unitsOf } from '../sim/macro';
 import { MARK_MAX } from '../sim/raceMark';
 import { FOCI, RESEARCH_PARALLEL, RESEARCH_QUEUE_MAX, TECH } from '../sim/research';
-import { SCIENCE_POOLS, RESOURCES, VEIN_KINDS, BUILDING_TYPES, COMPLEX_FAMILIES, LAYERS, JOBS, HARVEST_MODES, LABOR_MODES, MATERIALS, POWER_USES, ZONE_KINDS, ZONE_AUTO, ARCH_STYLES, VEHICLE_CLASSES, VEHICLE_SLOTS, VEHICLE_STYLES, type GameState, type MacroComplex } from '../sim/types';
+import { SCIENCE_POOLS, PRODUCTS, RESOURCES, VEIN_KINDS, BUILDING_TYPES, COMPLEX_FAMILIES, LAYERS, JOBS, HARVEST_MODES, LABOR_MODES, MATERIALS, POWER_USES, ZONE_KINDS, ZONE_AUTO, ARCH_STYLES, VEHICLE_CLASSES, VEHICLE_SLOTS, VEHICLE_STYLES, type GameState, type MacroComplex } from '../sim/types';
 import { validateConfig } from '../sim/worldgen';
 import { PART } from '../sim/vehicles';
+import { ENV_IDS } from '../sim/environs';
+import { KITS } from '../sim/kits';
+import { preferOk } from '../sim/processes';
+import { REACTOR_HOURS_PER_T } from '../sim/economy';
 import { MAX_UNDERGROUND_SLOTS, UNDERGROUND_BUILDINGS } from '../sim/constants';
 import { BIOCHEMS, SOLVENTS, validateSpecies } from '../sim/species';
 
+const TRAITS = ['rock', 'metal', 'volcanic', 'ocean', 'ice'] as const;
+/** Carried work: a plant at most one batch ahead or one long batch behind; the hours left in the reactor; thousandths of a gathered tonne. */
+const craftOk = (k: string, v: unknown): boolean =>
+  Number.isSafeInteger(v) &&
+  (k === 'refinery' || k === 'workshop' ? (v as number) <= 999 && (v as number) >= -60_000 : (v as number) >= 0 && (k === 'reactor' ? (v as number) < REACTOR_HOURS_PER_T : k.startsWith('env:') && ENV_IDS.includes(k.slice(4) as never) && (v as number) <= 999));
 /** Structure of a sector's complexes. */
 /** K2-3: a chosen mining target. */
 /** ENDÜSTRİ-1: components are distinct, never the main one, and with it at most the whole rock. */
@@ -45,6 +54,7 @@ function macroErrors(v: unknown, nextId: number): string[] {
       continue;
     }
     if (c.target !== undefined && !targetOk(c.target)) e.push(`${w}: bad mining target`);
+    if (c.collect !== undefined && !ENV_IDS.includes(c.collect)) e.push(`${w}: bad collector source`);
     if (c.width === 0 && !c.want) e.push(`${w}: no footprint`);
     if (c.width === 0 && c.modules.length) e.push(`${w}: modules without a hull`);
     const [s, n] = footOf(c);
@@ -71,7 +81,7 @@ export function validateState(s: unknown): string[] {
   const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   if (!isObj(s)) return ['state is not an object'];
   const st = s as unknown as GameState;
-  if (st.schema !== 17) e.push(`unsupported state schema ${String(st.schema)}`);
+  if (st.schema !== 18) e.push(`unsupported state schema ${String(st.schema)}`);
   if (!isObj(st.config)) e.push('config missing');
   else e.push(...validateConfig(st.config).map((x) => `config: ${x}`));
   if (!isInt(st.tick)) e.push('tick must be a non-negative integer');
@@ -137,6 +147,7 @@ export function validateState(s: unknown): string[] {
     }
     // F5.1-04: veins: unique ids, valid resource/layer, ascending member sectors, a sector in at most one vein per resource and layer.
     if (b.relief !== undefined && (b.relief !== 2 || b.surfaceKind !== 'rocky')) e.push(`body ${b.id}: unknown relief version ${String(b.relief)}`);
+    if (b.traits !== undefined && (!isObj(b.traits) || TRAITS.some((k) => !isInt((b.traits as never)[k]) || (b.traits as never)[k] < 0 || (b.traits as never)[k] > 1000))) e.push(`body ${b.id}: bad geological traits`);
     if (b.geology !== undefined && (![2, 3].includes(b.geology) || b.surfaceKind !== 'rocky')) e.push(`body ${b.id}: unknown geology version ${String(b.geology)}`);
     if (b.veins !== undefined) {
       const seen = new Set<string>();
@@ -359,14 +370,17 @@ function validateEconomy(c: Record<string, unknown>, w: string, b: { sectors: un
       if (!isObjV(z.plan) || Object.entries(z.plan).some(([k, v]) => !BUILDING_TYPES.includes(k as never) || !isIntV(v))) e.push(`${zw}: bad plan`);
     }
   if (!isObjV(c.charge) || Object.entries(c.charge).some(([k, v]) => !/^u?\d+$/.test(k) || Number(k.replace('u', '')) >= n || !isIntV(v))) e.push(`${w}: bad battery charge`);
-  if (!isObjV(c.craft) || Object.entries(c.craft).some(([k, v]) => !['refinery', 'workshop'].includes(k) || !isIntV(v) || (v as number) > 999)) e.push(`${w}: bad production carry`);
+  if (!isObjV(c.craft) || Object.entries(c.craft).some(([k, v]) => !craftOk(k, v))) e.push(`${w}: bad production carry`);
+  if (c.quality !== undefined && (!isObjV(c.quality) || !Object.keys(c.quality).length || Object.entries(c.quality).some(([k, q]) => !PRODUCTS.includes(k as never) || !Array.isArray(q) || q.length !== 4 || !q.every((v) => isIntV(v, 1) && (v as number) <= 5000)))) e.push(`${w}: bad material quality`);
+  if (c.prefer !== undefined && (!isObjV(c.prefer) || !Object.keys(c.prefer).length || Object.entries(c.prefer).some(([k, v]) => !preferOk(k as never, v)))) e.push(`${w}: bad recipe preference`);
+  if (c.kits !== undefined && (!isObjV(c.kits) || Object.entries(c.kits).some(([k, v]) => !KITS.some((x) => x.m === k) || !isIntV(v) || (v as number) > 1000))) e.push(`${w}: bad material kits`);
   const po = c.powerOrder;
   if (!Array.isArray(po) || po.length !== POWER_USES.length || !POWER_USES.every((u) => po.includes(u))) e.push(`${w}: bad power order`);
   if (c.powerAlert !== undefined && c.powerAlert !== true) e.push(`${w}: bad power alert`);
   if (c.powerAlertOff !== undefined && (!Number.isSafeInteger(c.powerAlertOff) || (c.powerAlertOff as number) < 0)) e.push(`${w}: bad power alert time`);
   if (c.gross !== undefined) {
     const g = c.gross as Record<string, unknown>;
-    if (!isObjV(g) || !['mined', 'made'].every((k) => isIntV(g[k])) || !['firstMined', 'firstMade'].every((k) => Number.isSafeInteger(g[k]) && (g[k] as number) >= -1) || (g.refined !== undefined && !isIntV(g.refined)) || (g.firstRefined !== undefined && !(Number.isSafeInteger(g.firstRefined) && (g.firstRefined as number) >= 0))) e.push(`${w}: bad gross ledger`);
+    if (!isObjV(g) || !['mined', 'made'].every((k) => isIntV(g[k])) || !['firstMined', 'firstMade'].every((k) => Number.isSafeInteger(g[k]) && (g[k] as number) >= -1) || (g.refined !== undefined && !isIntV(g.refined)) || (g.env !== undefined && (!isObjV(g.env) || Object.entries(g.env).some(([k, v]) => !ENV_IDS.includes(k as never) || !isIntV(v)))) || (g.firstRefined !== undefined && !(Number.isSafeInteger(g.firstRefined) && (g.firstRefined as number) >= 0))) e.push(`${w}: bad gross ledger`);
   }
   if (c.fuelReserve !== undefined && (!isIntV(c.fuelReserve) || (c.fuelReserve as number) > 1_000_000_000)) e.push(`${w}: bad fuel reserve`);
 }

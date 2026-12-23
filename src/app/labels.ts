@@ -29,6 +29,8 @@ export const BUILDING_FUNCTION: Record<BuildingType, string> = {
   biolab: 'Biyolojik bilim üretimi',
   techlab: 'Teknik bilim üretimi',
   observatory: 'Uzaysal bilim ve gök taraması',
+  collector: 'çevresel ve yenilenebilir kaynak toplama',
+  reactor: 'nükleer enerji',
 };
 
 /** K2-4: what a building is for, in one short plain sentence (card and module picker). */
@@ -51,6 +53,8 @@ export const BUILDING_WHAT: Record<BuildingType, string> = {
   biolab: 'Biyolojik bilim üretir',
   techlab: 'Teknik bilim üretir',
   observatory: 'Uzaysal bilim üretir, gökyüzünü tarar',
+  collector: 'Çevreden seyrek ham madde toplar; yatak gerekmez',
+  reactor: 'Nükleer yakıtla gece gündüz elektrik üretir',
 };
 
 /** A unit's state in words: moving/idle/stalled plus exploring or surveying. */

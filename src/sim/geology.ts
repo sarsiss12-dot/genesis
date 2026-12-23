@@ -217,8 +217,15 @@ function addVein(state: Pick<GameState, 'nextId'>, body: Body, res: Resource, la
   return v;
 }
 
+/** Write the geological traits into the rocky bodies of a species world (new worlds, and older ones when loaded). */
+export function layTraits(state: Pick<GameState, 'config' | 'bodies' | 'homeBodyId'>): void {
+  const seed = seedRng(state.config.seed, 'geology')[0];
+  for (const b of state.bodies) if (b.surfaceKind === 'rocky' && b.sectors.length && b.kind !== 'star') b.traits ??= profileOf(seed, b, b.id === state.homeBodyId);
+}
+
 /** Replace the uniform ground of a fresh species world by sparse deposits. Never called for a loaded world. */
 export function layGeology(state: Pick<GameState, 'config' | 'bodies' | 'nextId' | 'homeBodyId'>): void {
+  layTraits(state);
   const seed = seedRng(state.config.seed, 'geology')[0];
   for (const body of state.bodies) {
     if (body.surfaceKind !== 'rocky' || !body.sectors.length) continue;

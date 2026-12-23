@@ -253,7 +253,7 @@ describe('E1 knowledge, views, saves', () => {
     const old = structuredClone(s) as unknown as { schema: number; bodies: Body[] };
     old.schema = 16;
     for (const b of old.bodies) { if (b.geology) b.geology = 2; for (const v of b.veins ?? []) delete v.ore; }
-    const text = createSave(old as never, []).replace(/"version":17/, '"version":16');
+    const text = createSave(old as never, []).replace(/"version":18/, '"version":16');
     const a = loadSave(text);
     expect(a.migratedFrom).toBe(16);
     for (const [k, b] of a.state.bodies.entries()) {
@@ -262,7 +262,7 @@ describe('E1 knowledge, views, saves', () => {
     }
     const once = createSave(a.state, []);
     expect(createSave(loadSave(once).state, [])).toBe(once);
-    expect(hashState(loadSave(once.replace(/"version":17/, '"version":16')).state)).toBe(hashState(a.state));
+    expect(hashState(loadSave(once.replace(/"version":18/, '"version":16')).state)).toBe(hashState(a.state));
     const v = home(s).veins![0]!;
     for (const bad of [undefined, { g: 0 }, { g: 900_000, with: [['gold', 200_000]] }, { g: 1000, with: [[v.resource, 5]] }, { g: 1000, with: [] }, { g: 1000, with: [['gold', 1], ['gold', 1]] }, { g: 1000, with: [['foo', 1]] }]) {
       v.ore = bad as never;
@@ -298,7 +298,10 @@ describe('E1 scarcity', () => {
   it('below that reserve the refinery uses up the raw floor; above it the floor holds', () => {
     const raw = { iron: 150, carbon: 150, copper: 150 };
     expect(plant({ ...raw, steel: 3, wire: 3 })().facilities[0]!.batches.length).toBeGreaterThan(0);
-    expect(sum(plant({ ...raw, steel: 60, wire: 30 })(), 'refinery')).toBe(0);
+    // ENDÜSTRİ-2: idle plant may cast blocks from spare stone; the ore below its floor stays untouched all the same.
+    const idle = plant({ ...raw, steel: 60, wire: 30 })();
+    expect(idle.facilities[0]!.batches.filter((b) => b.process !== 'block')).toEqual([]);
+    for (const m of ['iron', 'carbon', 'copper'] as const) expect(idle.delta[m] ?? 0).toBe(0);
   });
 });
 
@@ -312,7 +315,9 @@ describe('E1 a real KOMPLEKS-3 save (version 16, written by that code)', () => {
     const { state, migratedFrom } = loadSave(text);
     expect(migratedFrom).toBe(16);
     expect(validateState(state)).toEqual([]);
-    const strip = (b: Body) => ({ ...b, veins: b.veins?.map(({ ore, ...v }) => (expect(ore).toEqual(plainOre(v.resource)), v)) });
+    // ENDÜSTRİ-2 (schema 18): the traits of the ground are written down; nothing else of a body changes.
+    for (const b of state.bodies) expect(!!b.traits).toBe(b.surfaceKind === 'rocky' && b.sectors.length > 0);
+    const strip = ({ traits: _t, ...b }: Body) => ({ ...b, veins: b.veins?.map(({ ore, ...v }) => (expect(ore).toEqual(plainOre(v.resource)), v)) });
     expect(state.bodies.map(strip)).toEqual(old.bodies);
     expect(state.units).toEqual(old.units);
     expect(state.units.some((u) => u.kind === 'vehicle')).toBe(true);

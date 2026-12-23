@@ -49,7 +49,10 @@ import type { TickEvent } from './events';
 import { observationMilli, observeHour } from './sky';
 import { dockDemand, DOCK_CHARGE_KW, vehicleHour, vehicleProductionHour, vehicleStats } from './vehicles';
 import { hasTech } from './researchState';
-import { FACILITY_RATE, LINES, PROCESS, processLock, waysOf, type Process } from './processes';
+import { collectNeed, planCollect, type CollectPlan } from './collect';
+import { COLLECT_PER_TILE, COLLECT_T, ENV, envGrade, envOffers } from './environs';
+import { chooseWay, FACILITY_RATE, giveBack, LINES, mixQuality, PROCESS, processLock, tidyQuality, waysOf, type Line, type Process } from './processes';
+import { kitDay, kitRate } from './kits';
 import { LAB_ORDER, buildingLock, canCrossBuild, canExcavate, canMineRare, canSeparate, claimSite, labOutput, LAB_TYPES, LAB_RATE, researchHour, techRate, type LabInput } from './research';
 import {
   BUILDING_TYPES,
@@ -99,16 +102,24 @@ export const MATERIAL_LABEL: Record<Material, string> = {
   phosphate: 'Fosfat',
   boron: 'Bor',
   rareEarth: 'Nadir toprak',
-  steel: 'Çelik',
-  wire: 'Tel',
+  steel: 'Yapısal alaşım',
+  wire: 'İletken tel',
   alloy: 'Hafif alaşım',
   components: 'Bileşen',
   fuel: 'Sentetik yakıt',
   biomass: 'Endüstriyel biyokütle',
+  block: 'İnşaat bloğu',
+  highAlloy: 'Dayanımlı alaşım',
+  refractory: 'Isıya dayanıklı malzeme',
+  semiconductor: 'Yarı iletken',
+  ceramic: 'Seramik ve optik',
+  composite: 'Kompozit',
+  cell: 'Enerji hücresi',
+  nuclearFuel: 'Nükleer yakıt',
 };
 /** Short colour-blind-safe glyphs for deposits/materials (shape + letter, not colour alone). */
 export const MATERIAL_GLYPH: Record<Material, string> = {
-  water: '≈S', silicate: '▲Ta', carbon: '●C', iron: '■Fe', nickel: '■Ni', iridium: '◆Ir', platinum: '◆Pt', copper: '■Cu', aluminum: '■Al', titanium: '■Ti', tungsten: '◆W', gold: '◆Au', lithium: '◆Li', uranium: '◆U', silicon: '◇Si', magnesium: '■Mg', phosphate: '●P', boron: '●B', rareEarth: '◆NT', steel: '▣Çe', wire: '∿Te', alloy: '▣Al', components: '⚙Bi', fuel: '▽Ya', biomass: '❀Bk',
+  water: '≈S', silicate: '▲Ta', carbon: '●C', iron: '■Fe', nickel: '■Ni', iridium: '◆Ir', platinum: '◆Pt', copper: '■Cu', aluminum: '■Al', titanium: '■Ti', tungsten: '◆W', gold: '◆Au', lithium: '◆Li', uranium: '◆U', silicon: '◇Si', magnesium: '■Mg', phosphate: '●P', boron: '●B', rareEarth: '◆NT', steel: '▣Ya', wire: '∿Te', alloy: '▣Al', components: '⚙Bi', fuel: '▽Yk', biomass: '❀Bk', block: '▤Bl', highAlloy: '▣Da', refractory: '▥Is', semiconductor: '▦Yi', ceramic: '◎Se', composite: '▧Ko', cell: '▮Hü', nuclearFuel: '☢Nü',
 };
 
 /** Locked until technology (F5): rare/strategic resources, and liquids (pumps/tanks, not mines). */
@@ -125,9 +136,18 @@ export function minableFor(st: Pick<PoliticalState, 'research'>): readonly Resou
 }
 
 /** Default target stocks: mining and production run toward these (player-adjustable per colony). */
-export const DEFAULT_TARGETS: Readonly<MaterialMap> = { silicate: 3000, iron: 1500, carbon: 600, nickel: 200, copper: 800, aluminum: 400, titanium: 200, steel: 400, wire: 200, alloy: 100, components: 100, fuel: 60, biomass: 0 };
+export const DEFAULT_TARGETS: Readonly<MaterialMap> = { silicate: 3000, iron: 1500, carbon: 600, nickel: 200, copper: 800, aluminum: 400, titanium: 200, steel: 400, wire: 200, alloy: 100, components: 100, fuel: 60, biomass: 0, block: 40, highAlloy: 20, refractory: 20, semiconductor: 15, ceramic: 20, composite: 10, cell: 15, nuclearFuel: 0 };
+/** Raw matter only the further classes ask for: a mine or collector that serves the basics as well takes it last. */
+export const SIDE_RAW: ReadonlySet<Material> = new Set<Material>(['silicon', 'magnesium', 'boron', 'phosphate']);
+const BASIC_RAW = ['silicate', 'iron', 'carbon', 'copper'] as const;
+export const basicShort = (col: Colony, stock: Record<string, number>): boolean => BASIC_RAW.some((m) => (stock[m] ?? 0) < lowMark(col, m));
 export function targetOf(col: Colony, m: Material): number {
   return col.targets[m] ?? Math.floor(((DEFAULT_TARGETS[m] ?? 0) * (col.scale ?? 1000)) / 1000);
+}
+/** ENDÜSTRİ-2: silicon is looked for once a colony can use it: for chips, or in place of the carbon it lacks. No target of its own before. */
+export function wantOf(st: Pick<PoliticalState, 'research'>, col: Colony, m: Material): number {
+  const t = targetOf(col, m);
+  return m === 'silicon' && !t && col.targets.silicon === undefined && (hasTech(st, 'B_MATERIALS') || (col.stock.carbon ?? 0) < INPUT_FLOOR) ? Math.floor((300 * (col.scale ?? 1000)) / 1000) : t;
 }
 /** Raw inputs are never refined below this (critical construction material stays available). */
 export const INPUT_FLOOR = 150;
@@ -167,8 +187,10 @@ export const BUILD_COST_V2: Record<BuildingType, MaterialMap> = {
   biolab: { silicate: 60, steel: 15 },
   techlab: { silicate: 50, steel: 25 },
   observatory: { silicate: 60, steel: 20, wire: 5 },
+  collector: { silicate: 40, steel: 10 },
+  reactor: { silicate: 150, steel: 120, wire: 20, components: 20 },
 };
-export const BUILD_WORK: Record<BuildingType, number> = { farm: 4000, housing: 6000, storage: 4000, admin: 10000, pump: 5000, mine: 8000, workshop: 10000, refinery: 12000, solar: 5000, geothermal: 10000, battery: 5000, pylon: 1500, launchpad: 40000, ranch: 5000, tank: 4000, biolab: 6000, techlab: 6000, observatory: 7000 };
+export const BUILD_WORK: Record<BuildingType, number> = { farm: 4000, housing: 6000, storage: 4000, admin: 10000, pump: 5000, mine: 8000, workshop: 10000, refinery: 12000, solar: 5000, geothermal: 10000, battery: 5000, pylon: 1500, launchpad: 40000, ranch: 5000, tank: 4000, biolab: 6000, techlab: 6000, observatory: 7000, collector: 6000, reactor: 30000 };
 export const EXCAVATE_COST_V2: MaterialMap = { silicate: 40, steel: 20 };
 export const EXCAVATE_WORK = 12000;
 /** KOMPLEKS-3.1: a gallery under the sea bed (sealed shaft, pumps): materials and work, permille of one on land. */
@@ -177,7 +199,7 @@ export const SEABED_DIG_PERMILLE = 1500;
 export const DEMOLISH_WORK_PERMILLE = 250;
 export const SCRAP_PERMILLE = 500;
 /** Buildings whose loss endangers the colony (bulk demolish asks for confirmation). */
-export const CRITICAL_BUILDINGS: readonly BuildingType[] = ['farm', 'ranch', 'pump', 'housing', 'storage', 'admin', 'solar', 'geothermal'];
+export const CRITICAL_BUILDINGS: readonly BuildingType[] = ['farm', 'ranch', 'pump', 'housing', 'storage', 'admin', 'solar', 'geothermal', 'reactor'];
 
 export function buildCostV2(d: SpeciesDesign, b: BuildingType): MaterialMap {
   const p = speciesEffects(d).buildCost;
@@ -611,6 +633,9 @@ function pendingIn(col: Colony, sector: number, layer: 'surface' | 'underground'
 export const POWER_KW: Record<PowerUse, number> = { mine: 50, refinery: 150, workshop: 80, launchpad: 100, lab: 40 };
 export const SOLAR_KW = 150;
 export const GEO_KW = 180;
+/** ENDÜSTRİ-2: a reactor's output, and how long it runs on a tonne of nuclear fuel. */
+export const REACTOR_KW = 1500;
+export const REACTOR_HOURS_PER_T = 125;
 export const BATTERY_KWH = 1000;
 export const BATTERY_KW = 200;
 /** Most of a grid's hour (permille of generation and battery power) that docked vehicles with a task are served before the industry. */
@@ -619,7 +644,7 @@ export const DOCK_SHARE_PERMILLE = 100;
 export const LINK_REACH = 2;
 export const SERVE_REACH = 1;
 
-const NODE_TYPES: readonly BuildingType[] = ['solar', 'geothermal', 'battery', 'pylon'];
+const NODE_TYPES: readonly BuildingType[] = ['solar', 'geothermal', 'battery', 'pylon', 'reactor'];
 const POWER_USES_L = ['mine', 'refinery', 'workshop', 'launchpad', 'lab'] as const;
 const count = (sec: Sector, b: BuildingType) => (sec.buildings[b] ?? 0) + (sec.undergroundBuildings[b] ?? 0);
 
@@ -684,10 +709,10 @@ export interface GridResult {
 export type GridLayer = 'surface' | 'underground';
 export const hasLayerPort = (sec: Sector) => (sec.buildings.pylon ?? 0) + (sec.undergroundBuildings.pylon ?? 0) > 0;
 const layerMap = (sec: Sector, layer: GridLayer) => (layer === 'surface' ? sec.buildings : sec.undergroundBuildings);
-/** Count of a building type on a layer; 'lab' counts every science building (one power group, F5.0-04). */
+/** Count of a power user on a layer; 'lab' counts every science building (F5.0-04), 'mine' the collectors too (ENDÜSTRİ-2). */
 const layerCount = (sec: Sector, layer: GridLayer, b: BuildingType | 'lab') => {
   const m = layerMap(sec, layer);
-  return b === 'lab' ? (m.biolab ?? 0) + (m.techlab ?? 0) + (m.observatory ?? 0) : (m[b] ?? 0);
+  return b === 'lab' ? (m.biolab ?? 0) + (m.techlab ?? 0) + (m.observatory ?? 0) : b === 'mine' ? (m.mine ?? 0) + (m.collector ?? 0) : (m[b] ?? 0);
 };
 const isLayerNode = (sec: Sector, layer: GridLayer) => NODE_TYPES.some((b) => layerCount(sec, layer, b) > 0);
 const isLayerConsumer = (sec: Sector, layer: GridLayer) => POWER_USES_L.some((b) => layerCount(sec, layer, b) > 0);
@@ -813,8 +838,11 @@ export function gridHour(state: GameState, body: Body, st: PoliticalState, col: 
   // F6.1-02: each consumer draws by the staffing of its own job (mines: mining, labs: science, the rest: industry).
   const staffOf = (u: PowerUse): number => (typeof staffing === 'number' ? staffing : u === 'mine' ? staffing.mining : u === 'lab' ? staffing.science : staffing.industry);
   const topo = gridTopology(body, st.id, col);
-  const solarRate = techRate(st, 'solar');
-  const batRate = techRate(st, 'battery');
+  const solarRate = Math.floor((techRate(st, 'solar') * kitRate(col, 'solar')) / 1000);
+  const batRate = Math.floor((techRate(st, 'battery') * kitRate(col, 'battery')) / 1000);
+  // ENDÜSTRİ-2: reactors run as long as there is fuel: hours left of the tonne in the core, then the stock.
+  let fuelH = (col.craft.reactor ?? 0) + (col.stock.nuclearFuel ?? 0) * REACTOR_HOURS_PER_T;
+  let burnt = 0;
   const docks = dockDemand(state, body, st.id, topo.sectorComp, topo.comps.map((c) => c.nodes));
   const components: GridComponent[] = topo.comps.map((c, ci) => {
     let gen = 0;
@@ -828,6 +856,12 @@ export function gridHour(state: GameState, body: Body, st: PoliticalState, col: 
       if (sol) gen += Math.floor((Math.floor((Math.floor((sol * solarKw(body, sec, hour) * ok) / 1000) * solarRate) / 1000) * powerStaff) / 1000);
       const geo = layerCount(sec, e.layer, 'geothermal');
       if (geo) gen += Math.floor((Math.floor((geo * GEO_KW * geoPotential(state, body, sec) * ok) / 1_000_000) * powerStaff) / 1000);
+      const core = Math.min(sec.buildings.reactor && e.layer === 'surface' ? sec.buildings.reactor : 0, fuelH);
+      if (core && powerStaff > 0) {
+        gen += Math.floor((core * REACTOR_KW * ok * powerStaff) / 1_000_000);
+        fuelH -= core;
+        burnt += core;
+      }
       const bat = layerCount(sec, e.layer, 'battery');
       batteries += bat;
       if (bat) charge += Math.min(col.charge[chargeKey(e.s, e.layer)] ?? 0, Math.floor((bat * BATTERY_KWH * batRate) / 1000));
@@ -884,6 +918,15 @@ export function gridHour(state: GameState, body: Body, st: PoliticalState, col: 
     const chargeKeys = c.ent.filter((e) => layerCount(body.sectors[e.s]!, e.layer, 'battery') > 0).map((e) => chargeKey(e.s, e.layer));
     return { nodes: c.nodes, served: c.served, genKw: gen, demandKw: demand, servedKw: served, batteries, charge: commit ? next : charge, capacity, satisfaction, spareKw: spare, dockKw: dock, dischargeLeftKw: dischargeLeft, chargeKeys };
   });
+  if (commit && burnt) {
+    let left = (col.craft.reactor ?? 0) - burnt;
+    while (left < 0) {
+      addMat(col.stock, 'nuclearFuel', -1);
+      left += REACTOR_HOURS_PER_T;
+    }
+    if (left) col.craft.reactor = left;
+    else delete col.craft.reactor;
+  }
   if (commit) {
     // Drop charge entries without batteries (destroyed or demolished): that energy is lost.
     for (const k of Object.keys(col.charge)) {
@@ -927,7 +970,7 @@ export function labInput(body: Body, st: PoliticalState, col: Colony, g: GridRes
       for (const b of LAB_TYPES) if (m[b]) labs.push({ building: b, count: m[b]!, power: powerAt(g, sec.index, 'lab', layer), condition: 1000 - sec.damage });
     }
   }
-  return { labs, staffing: f.staffing.science, population: f.population, tick };
+  return { labs, staffing: f.staffing.science, population: f.population, tick, ...(col.kits ? { kit: kitRate(col, 'lab') } : {}) };
 }
 /** Count x power permille x condition of a facility type over both layers of a sector. */
 function layerPower(g: GridResult, sec: Sector, fac: 'refinery' | 'workshop'): number {
@@ -946,6 +989,9 @@ export function powerAt(g: GridResult, sector: number, use: PowerUse, layer: Gri
 // --------------------------------------------------------------- production
 
 export const MINE_RATE = 20;
+/** Thousandths of a tonne per hour of one collector at full crew and power. */
+export const collectNominal = (grade: number): number => COLLECT_T * grade;
+const tenths = (milli: number) => Math.round(milli / 100) / 10;
 /** Solid storage: base buffer + per storage building (tonnes, all materials together). */
 export const SOLID_BASE = 4000;
 export const SOLID_PER_STORAGE = 6000;
@@ -979,11 +1025,16 @@ export interface FacilityPlan {
   facility: 'refinery' | 'workshop';
   count: number;
   batches: { process: string; n: number }[];
+  /** Thousandths of a batch the plant has for this hour, with what it carried over (negative: it still works off a long batch). */
+  milli: number;
   reason: string | null;
 }
 export interface EconomyPlan {
   grid: GridResult;
   mines: MinePlan[];
+  /** ENDÜSTRİ-2: the collectors, and their fractions of a tonne carried on. */
+  collect: CollectPlan[];
+  collectCarry: Record<string, number>;
   facilities: FacilityPlan[];
   /** By-products the refineries separate this hour (t); each takes SEPARATE_WORK of refinery work. */
   sep: number;
@@ -1010,7 +1061,7 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
   // F6.1-02: mines run on the mining workers, refineries/workshops on the industry workers.
   const staff = f.staffing.industry;
   const eff = f.efficiency;
-  const refineRate = techRate(st, 'refine');
+  const refineRate = Math.floor((techRate(st, 'refine') * kitRate(col, 'refine')) / 1000);
   // K2-3: every mine complex on its own target, one ledger of the ground for the whole hour (sim/mining).
   const mines = planMines(state, st, body, col, f, { stock: stock as Record<string, number>, room: cap - total(stock) - total(reserved), grid, sep: separation(st, body, f, grid), ledger });
   let sep = 0;
@@ -1021,6 +1072,8 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
       sep += t;
     }
   }
+  const ambient = planCollect(state, st, body, col, f, { stock: stock as Record<string, number>, room: cap - total(stock) - total(reserved), grid, mines });
+  for (const c of ambient.plans) if (c.src && c.amount) addMat(delta, ENV[c.src].res, c.amount);
   const facilities: FacilityPlan[] = [];
   // F6.1-03 (KI-0046): while the colony has no refinery its steel and wire cannot be replaced: the
   // workshop leaves a construction reserve (a pylon, a generator, the first refinery's grid).
@@ -1030,6 +1083,10 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
   // new mine and its line take; before, it turned the last of them into components and the colony stood still for good.
   const refills = (m: Material) => refineryHere && waysOf(m).some((p) => !processLock(st, p) && p.list.every(([k, v]) => spare(k, v, INPUT_FLOOR)));
   const keep = (fac: string, m: Material) => (fac === 'workshop' && WORKSHOP_KEEP[m] && !refills(m) ? WORKSHOP_KEEP[m]! : 0);
+  const solvent = designOf(state, st.id).solvent;
+  const carbonLife = body.climate?.life === 'carbon' || body.climate?.life === 'carbonSilicon';
+  let fluid = col.liquid - (col.fuelReserve ?? 0);
+  const reactors = body.sectors.reduce((a, x) => a + (x.owner === st.id ? count(x, 'reactor') : 0), 0);
   for (const fac of ['refinery', 'workshop'] as const) {
     let k = 0;
     let powerSum = 0;
@@ -1041,43 +1098,56 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
       powerSum += layerPower(grid, sec, fac);
     }
     if (!k) continue;
-    const plan: FacilityPlan = { facility: fac, count: k, batches: [], reason: null };
+    const plan: FacilityPlan = { facility: fac, count: k, batches: [], milli: 0, reason: null };
     facilities.push(plan);
     const power = Math.floor(powerSum / k);
     // Fractional batches carry over (thousandths).
     const carry = col.craft[fac] ?? 0;
     const milli = carry + Math.floor((Math.floor((k * FACILITY_RATE[fac] * staff * power * eff) / 1_000_000) * refineRate) / 1000);
     let left = milli - (fac === 'refinery' ? sep * SEPARATE_WORK : 0);
+    plan.milli = left;
+    const hurry = power < 700 || staff < 600;
     if (power === 0) plan.reason = 'enerji yok veya şebeke bağlantısı yok';
     else if (staff === 0) plan.reason = 'işçi yok (sanayi işi)';
     let made = 0;
     const why: string[] = [];
+    /** The way a class would be made now; null: it is not wanted, a text: it is, but cannot be made. */
+    const wayFor = (line: Line, t: number): Process | string | null => {
+      const { out } = line;
+      const have = stock[out] ?? 0;
+      const open = line.ways.filter((p) => !processLock(st, p));
+      if (!open.length) return `${MATERIAL_LABEL[out]}: ${processLock(st, line.ways[0]!)}`;
+      const fits = (p: Process) => (!p.stopgap || have < Math.floor(t / 3) || col.prefer?.[out] === p.id) && (!p.carbonLife || carbonLife) && (!p.fluid || (p.fluid.kind === solvent && fluid - p.fluid.t >= f.liquidUse * 72));
+      const from = (floor: number) => (p: Process) => fits(p) && p.list.every(([m, v]) => spare(m, v, (RESOURCES as readonly string[]).includes(m) ? floor : keep(fac, m)));
+      // Nothing it takes is short afterwards: what building, basic classes and vehicles count on stays.
+      const easy = (p: Process) => p.list.every(([m, v]) => spare(m, v, Math.max(lowMark(col, m), WORKSHOP_KEEP[m] ?? 0)));
+      const can = from(INPUT_FLOOR);
+      if (line.extra) return chooseWay({ ways: open }, col.prefer?.[out], (p) => can(p) && easy(p), easy, hurry) ?? null;
+      let way = chooseWay({ ways: open }, col.prefer?.[out], can, easy, hurry);
+      // Below that building reserve, with no other way, the refinery uses up the raw floor too: 150 t of carbon help nobody without steel.
+      if (!way && have < (WORKSHOP_KEEP[out] ?? 0)) way = chooseWay({ ways: open }, col.prefer?.[out], from(0), easy, hurry);
+      const seen = open.filter((p) => !p.stopgap && (!p.fluid || p.fluid.kind === solvent));
+      return way ?? `${MATERIAL_LABEL[out]}: girdi yok (${(col.prefer?.[out] && PROCESS.get(col.prefer[out]!) ? [PROCESS.get(col.prefer[out]!)!] : seen).map((p) => p.list.map(([m]) => MATERIAL_LABEL[m]).join('+')).join(' veya ')})`;
+    };
     while (left >= 1000) {
-      // The product most below its target with inputs available above the floor.
+      // The product most below its target with inputs available above the floor; the further classes only when no basic one can be made.
       let pick: Process | null = null;
       let gap = 0;
-      for (const line of LINES) {
-        if (line.facility !== fac) continue;
-        const { out } = line;
-        const open = line.ways.filter((p) => !processLock(st, p));
-        if (!open.length) {
-          if ((stock[out] ?? 0) < targetOf(col, out)) why.push(`${MATERIAL_LABEL[out]}: ${processLock(st, line.ways[0]!)}`);
-          continue;
-        }
-        const t = targetOf(col, out);
-        const g = t > 0 ? Math.floor(((t - (stock[out] ?? 0)) * 1000) / t) : 0;
-        if (g <= 0) continue;
-        const from = (floor: number) => open.find((p) => p.list.every(([m, v]) => spare(m, v, (RESOURCES as readonly string[]).includes(m) ? floor : keep(fac, m))));
-        let way = from(INPUT_FLOOR);
-        // Below that building reserve, with no other way, the refinery uses up the raw floor too: 150 t of carbon help nobody without steel.
-        if (!way && (stock[out] ?? 0) < (WORKSHOP_KEEP[out] ?? 0)) way = from(0);
-        if (!way) {
-          why.push(`${MATERIAL_LABEL[out]}: girdi yok (${open.map((p) => p.list.map(([m]) => MATERIAL_LABEL[m]).join('+')).join(' veya ')})`);
-          continue;
-        }
-        if (g > gap) {
-          gap = g;
-          pick = way;
+      for (const extra of [false, true]) {
+        if (pick) break;
+        for (const line of LINES) {
+          if (line.facility !== fac || line.extra !== extra) continue;
+          const { out } = line;
+          // Raw matter made in a plant (charcoal) only fills a real gap.
+          const t = out === 'nuclearFuel' && reactors && col.targets[out] === undefined ? 10 : targetOf(col, out);
+          const g = t > 0 ? Math.floor(((t - (stock[out] ?? 0)) * 1000) / t) : 0;
+          if (g <= 0 || g <= gap || ((RESOURCES as readonly string[]).includes(out) && (stock[out] ?? 0) >= lowMark(col, out))) continue;
+          const way = wayFor(line, t);
+          if (typeof way === 'string') why.push(way);
+          else if (way) {
+            gap = g;
+            pick = way;
+          }
         }
       }
       if (!pick) break;
@@ -1085,6 +1155,7 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
         addMat(stock, m, -v);
         addMat(delta, m, -v);
       }
+      if (pick.fluid) fluid -= pick.fluid.t;
       addMat(stock, pick.out, pick.amount);
       addMat(delta, pick.out, pick.amount);
       const last = plan.batches[plan.batches.length - 1];
@@ -1097,7 +1168,7 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
   }
   const over = total(stock) + total(reserved) - cap;
   const overflow = over > 0 ? Math.max(1, Math.floor(over / 50)) : 0;
-  return { grid, mines, facilities, sep, cap, reserved: canonicalMats(reserved), delta: canonicalMats(delta), overflow };
+  return { grid, mines, collect: ambient.plans, collectCarry: ambient.carry, facilities, sep, cap, reserved: canonicalMats(reserved), delta: canonicalMats(delta), overflow };
 }
 
 /**
@@ -1142,19 +1213,24 @@ function applyPlan(state: GameState, st: PoliticalState, col: Colony, f: ColonyF
       st.found = canonicalRes(st.found as Partial<Record<Resource, never>>);
     }
   }
+  // ENDÜSTRİ-2: an open flow from the surroundings: booked by source, never as mined ore; living cover shrinks by what was cut.
+  for (const c of plan.collect) {
+    if (!c.src || c.amount <= 0) continue;
+    addMat(col.stock, ENV[c.src].res, c.amount);
+    const env = ((col.gross ??= { mined: 0, made: 0, firstMined: -1, firstMade: -1 }).env ??= {});
+    env[c.src] = (env[c.src] ?? 0) + c.amount;
+    if (c.flora) body.sectors[c.sector]!.flora = Math.max(0, body.sectors[c.sector]!.flora - c.flora);
+  }
+  Object.assign(col.craft, plan.collectCarry);
   for (const fp of plan.facilities) {
-    const k = fp.count;
-    let powerSum = 0;
-    for (const sec of body.sectors) if (sec.owner === st.id && count(sec, fp.facility)) powerSum += layerPower(plan.grid, sec, fp.facility);
-    const power = Math.floor(powerSum / k);
-    const milli = (col.craft[fp.facility] ?? 0) + Math.floor((k * FACILITY_RATE[fp.facility] * f.staffing.industry * power * f.efficiency) / 1_000_000);
     const done = fp.batches.reduce((a, b) => a + b.n * PROCESS.get(b.process)!.time, 0);
-    // Keep at most one batch of carry when production is blocked (no hoarding of time).
-    const rest = milli - done - (fp.facility === 'refinery' ? plan.sep * SEPARATE_WORK : 0);
-    col.craft[fp.facility] = Math.min(999, Math.max(0, rest));
+    // Keep at most one batch of carry when production is blocked (no hoarding of time); a long batch is worked off in the hours that follow.
+    col.craft[fp.facility] = Math.min(999, fp.milli - done);
     for (const b of fp.batches) {
       const r = PROCESS.get(b.process)!;
       for (const [m, v] of r.list) addMat(col.stock, m, -v * b.n);
+      if (r.fluid) col.liquid = Math.max(0, col.liquid - r.fluid.t * b.n);
+      mixQuality(col, r.out, r.amount * b.n, r.quality);
       addMat(col.stock, r.out, r.amount * b.n);
       grossAdd(col, 'made', r.amount * b.n, state.tick);
       // F6.1-03 (KI-0046): refinery output on its own: a workshop turning start steel into
@@ -1179,6 +1255,7 @@ function applyPlan(state: GameState, st: PoliticalState, col: Colony, f: ColonyF
     }
   }
   col.stock = canonicalMats(col.stock);
+  tidyQuality(col);
 }
 
 // --------------------------------------------------------------- work orders
@@ -1211,8 +1288,10 @@ export interface GridPlan {
   cost: MaterialMap;
   work: number;
 }
+/** The power group a consumer belongs to. */
+export const powerUseOf = (b: BuildingType): PowerUse => (b === 'collector' ? 'mine' : b in POWER_KW ? (b as PowerUse) : 'lab');
 /** Building types that draw grid power (labs share the 'lab' group). */
-export const isPowerConsumer = (b: BuildingType) => (POWER_USES_L as readonly string[]).includes(b) || b === 'biolab' || b === 'techlab' || b === 'observatory';
+export const isPowerConsumer = (b: BuildingType) => (POWER_USES_L as readonly string[]).includes(b) || b === 'collector' || b === 'biolab' || b === 'techlab' || b === 'observatory';
 /** Automatic grid extension is on unless the state turned it off (F6.3-01, saved preference). */
 export const autoGridOn = (st: Pick<PoliticalState, 'autoGrid'>) => st.autoGrid !== false;
 /**
@@ -1388,6 +1467,12 @@ export function effectText(state: GameState, st: PoliticalState, body: Body, sec
     }
     case 'mine':
       return mineOptions(state, st, body, sec.index, 'surface').length ? `en fazla ${MINE_RATE} t/sa (işçi + ${POWER_KW.mine} kW)` : 'uyarı: bu sektörün damarı analiz edilmedi';
+    case 'collector': {
+      const o = envOffers(body, sec);
+      return o.length ? `çevreden toplar: ${o.slice(0, 3).map((x) => `${ENV[x.src.id].name} ${tenths(collectNominal(x.grade))} t/sa`).join(', ')} (${POWER_KW.mine} kW)` : 'bu karoda çevresel kaynak yok';
+    }
+    case 'reactor':
+      return `${REACTOR_KW} kW sürekli; ${REACTOR_HOURS_PER_T} saatte 1 t nükleer yakıt yakar, yakıtsız durur`;
     case 'refinery':
       return `saatte ${FACILITY_RATE.refinery} parti çelik/tel/alaşım (${POWER_KW.refinery} kW)`;
     case 'workshop':
@@ -1440,6 +1525,10 @@ export function effectFacts(state: GameState, st: PoliticalState, body: Body, se
       return [f('fluid', 'cap', Math.floor((TANK_T * PROFILE_PERMILLE[tankProfile(d.solvent as Fluid, body.climate?.tempK ?? 0)]) / 1000), 't sıvı deposu')];
     case 'mine':
       return [f('mine', 'out', MINE_RATE, 't/sa maden'), draw('mine')];
+    case 'collector':
+      return [f('mine', 'out', tenths(collectNominal(envOffers(body, sec)[0]?.grade ?? 0)), 't/sa en çok (çevreden)'), draw('mine')];
+    case 'reactor':
+      return [f('power', 'out', REACTOR_KW, 'kW (nükleer yakıtla)')];
     case 'refinery':
       return [f('batch', 'out', FACILITY_RATE.refinery, 'parti/sa metal'), draw('refinery')];
     case 'workshop':
@@ -1610,7 +1699,7 @@ export function cancelOrder(state: GameState, col: Colony, id: Id): void {
     cancelLinks(state, col, g);
     return;
   }
-  for (const [m, v] of Object.entries(o.held) as [Material, number][]) addMat(col.stock, m, v);
+  giveBack(col, o.held);
   col.stock = canonicalMats(col.stock);
   col.orders.splice(i, 1);
   for (const x of col.orders.filter((y) => y.after === id)) cancelOrder(state, col, x.id);
@@ -1902,6 +1991,12 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
     const o = mineOptions(state, st, body, s.index, 'surface').find((x) => x.res === rawShort);
     return o ? Math.floor((o.tonnes * o.yield) / 1000) * served(s) : 0;
   });
+  // ENDÜSTRİ-2: no known ore for what everything else waits for: gather it thinly. A deposit found later is dug first again.
+  const collectors = built('collector');
+  if (!hungry && staffable && allow('mining') && !queued('collector') && !queued('mine') && !powerShort && collectors < 1 + Math.floor(f.population / 25_000)) {
+    const id = collectNeed(st, col, body, est.delta, (m) => owned.some((i) => mineOptions(state, st, body, i, 'surface').some((x) => x.res === m)));
+    if (id) add('collector', `${MATERIAL_LABEL[ENV[id].res]} için bilinen yatak yok: ${ENV[id].name.toLocaleLowerCase('tr')} toplanacak`, (s) => ((s.buildings.collector ?? 0) < COLLECT_PER_TILE ? envGrade(body, s, id) * served(s) : 0));
+  }
   if (!hungry && staffable && allow('industry') && built('refinery') > 0 && built('workshop') === 0 && !queued('workshop')) add('workshop', 'bileşen üretimi için atölye yok', (s) => served(s) * ((s.buildings.storage ?? 0) > 0 ? 2 : 1));
   // F5.0-01 (KI-0039): a large colony sizes refining to its free workforce (one refinery per ~100k
   // people) when refined stock is short; real orders, real inputs, no bonus.
@@ -1940,7 +2035,7 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
       if (best) return { building: w.b, sector: best.i, layer: 'surface', reason: w.why, ...(tier === 'l' ? { tier } : {}) };
     }
     // F5.0-01: no served sector has room for a power user: extend the grid with a pylon to one that has.
-    if (w.b === 'refinery' || w.b === 'mine') {
+    if (w.b === 'refinery' || w.b === 'mine' || w.b === 'collector') {
       const nodes = est.grid.components.flatMap((c) => c.nodes);
       const n = body.sectors.length;
       // Sites with room for the facility; the pylon goes where it serves one, else as close as it can get.
@@ -1968,7 +2063,7 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
   // KOMPLEKS-3: no place on the grid for a power user: free ground the grid can be brought to (the order carries its own
   // pylons). Before, a colony whose served tiles were full never built its laboratories.
   for (const w of want) {
-    if (!isPowerConsumer(w.b) || w.b === 'mine') continue;
+    if (!isPowerConsumer(w.b) || w.b === 'mine' || w.b === 'collector') continue;
     const nodes = est.grid.components.flatMap((c) => c.nodes);
     const n = body.sectors.length;
     const dist = (i: number) => nodes.reduce((a, x) => Math.min(a, ring(x, i, n)), n);
@@ -2117,8 +2212,9 @@ function progressOrders(state: GameState, st: PoliticalState, col: Colony, f: Co
   const active = staffOrders(state, body, st.id, col, f);
   if (!active.length) return;
   const base = Math.floor((Math.floor(f.buildCrew / active.length) * f.efficiency) / 1000);
-  const landRate = techRate(st, 'buildLand');
-  const liquidRate = techRate(st, 'buildLiquid');
+  const kit = kitRate(col, 'build');
+  const landRate = Math.floor((techRate(st, 'buildLand') * kit) / 1000);
+  const liquidRate = Math.floor((techRate(st, 'buildLiquid') * kit) / 1000);
   const done: WorkOrder[] = [];
   for (const o of active) {
     if (base <= 0) break;
@@ -2158,9 +2254,9 @@ function progressOrders(state: GameState, st: PoliticalState, col: Colony, f: Co
       const v = map[o.building]! - 1;
       if (v === 0) delete map[o.building];
       else map[o.building] = v;
-      for (const [m, c] of Object.entries(buildCostV2(designOf(state, st.id), o.building)) as [Material, number][]) addMat(col.stock, m, Math.floor((c * SCRAP_PERMILLE) / 1000));
+      giveBack(col, buildCostV2(designOf(state, st.id), o.building), SCRAP_PERMILLE);
     }
-    for (const [m, v] of Object.entries(o.held) as [Material, number][]) addMat(col.stock, m, v);
+    giveBack(col, o.held);
     col.orders.splice(col.orders.indexOf(o), 1);
     for (const x of col.orders) if (x.after === o.id) delete x.after;
     if (o.complex !== undefined) releaseSlots(state, col, o);
@@ -2190,18 +2286,18 @@ function finishComplexOrder(state: GameState, st: PoliticalState, col: Colony, b
       m.units = Math.min(m.units, unitsOf(m.type, m.tier));
     } else if (o.module !== undefined && freeModules(col, c) <= 0) {
       // The module it was to fill up is gone (meteor) and its place is taken: the material comes back as scrap.
-      for (const [x, v] of Object.entries(o.cost) as [Material, number][]) addMat(col.stock, x, Math.floor((v * SCRAP_PERMILLE) / 1000));
+      giveBack(col, o.cost, SCRAP_PERMILLE);
     } else c.modules.push(newModule(body, sec, o.id, o.building, o.tier ?? 's', units, art));
   } else if (o.kind === 'demolish') {
     const d = designOf(state, st.id);
     const scrap = (cost: MaterialMap) => {
-      for (const [m, v] of Object.entries(cost) as [Material, number][]) addMat(col.stock, m, Math.floor((v * SCRAP_PERMILLE) / 1000));
+      giveBack(col, cost, SCRAP_PERMILLE);
     };
     const gone = o.building === null ? c.modules : c.modules.filter((m) => m.id === o.module);
     for (const m of gone) {
       // What a meteor took while the work ran is not paid back; a migrated order removes one unit.
       const k = Math.min(m.units, o.building === null ? m.units : (o.units ?? m.units));
-      for (const [x, v] of Object.entries(moduleScrap(d, { type: m.type, units: k })) as [Material, number][]) addMat(col.stock, x, v);
+      giveBack(col, moduleScrap(d, { type: m.type, units: k }));
       m.units -= k;
     }
     c.modules = c.modules.filter((m) => m.units > 0);
@@ -2284,6 +2380,7 @@ export function updateEconomy(state: GameState, hour: number, events: TickEvent[
     let observe = 0;
     const grids = new Map<Id, GridResult>();
     for (const col of st.life.colonies) {
+      if (hour % 1440 === 0) kitDay(findBody(state, col.bodyId)!, st.id, col);
       const f = colonyFlows(state, st, col, hour);
       progressOrders(state, st, col, f, events);
       trainingHour(state, st, col, events);

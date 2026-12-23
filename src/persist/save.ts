@@ -11,6 +11,7 @@ import { migrateMacro } from './macroMigration';
 import { migrateK2 } from './k2Migration';
 import { stampIdentity } from '../sim/sites';
 import { buildVeins } from '../sim/veins';
+import { layTraits } from '../sim/geology';
 import { plainOre } from '../sim/ores';
 import { canonicalDesign, DEFAULT_SPECIES, isDesignV1, upgradeDesign, type SpeciesDesign } from '../sim/species';
 import { initialFlora } from '../sim/biosphere';
@@ -26,7 +27,7 @@ import { assignClimates, fittedGreenhouse } from '../sim/worldgen';
 import type { Body, Colony, PoliticalState, ResearchState } from '../sim/types';
 
 export const SAVE_FORMAT = 'genesis-save';
-export const SAVE_VERSION = 17;
+export const SAVE_VERSION = 18;
 
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
@@ -385,6 +386,17 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
     const state = save.state as GameState;
     (state as { schema: number }).schema = 17;
     for (const b of state.bodies) for (const v of b.veins ?? []) v.ore ??= plainOre(v.resource);
+    return save;
+  },
+  /**
+   * 17 -> 18 (ENDÜSTRİ-2): the rocky bodies of species worlds carry their geological traits (from the seed, as new worlds
+   * compute them), so that the surroundings of a tile can be read. Stock, queues, deposits and plants stay as they were;
+   * a stock without a quality is of the base quality. A body that has traits is left alone.
+   */
+  17: (save) => {
+    const state = save.state as GameState;
+    (state as { schema: number }).schema = 18;
+    if (state.states.some((s) => s.life)) layTraits(state);
     return save;
   },
 };

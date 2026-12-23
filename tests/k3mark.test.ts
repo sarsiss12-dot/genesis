@@ -63,7 +63,7 @@ describe('K3-2 saves and views', () => {
     const exp = JSON.parse(file('save-v15-k21-species.expected.json')) as { savedTick: number; stock: unknown };
     const old = (JSON.parse(text) as { state: GameState }).state;
     const a = loadSave(text);
-    expect([a.migratedFrom, a.state.schema, a.state.tick]).toEqual([15, 17, exp.savedTick]);
+    expect([a.migratedFrom, a.state.schema, a.state.tick]).toEqual([15, 18, exp.savedTick]);
     expect(a.state.states[0]!.life!.colonies[0]!.stock).toEqual(exp.stock);
     const all = arts(a.state);
     expect(all.length).toBeGreaterThan(5);
@@ -73,6 +73,8 @@ describe('K3-2 saves and views', () => {
     for (const x of arts(plain)) { delete x.art!.craft; delete x.art!.mark; }
     // ENDÜSTRİ-1: every vein says it is one plain component; its tonnes stand.
     for (const b of plain.bodies) for (const v of b.veins ?? []) { expect(v.ore).toEqual(plainOre(v.resource)); delete v.ore; }
+    // … and since ENDÜSTRİ-2 rocky bodies carry their geological traits.
+    for (const b of plain.bodies) { expect(!!b.traits).toBe(b.surfaceKind === 'rocky' && b.sectors.length > 0); delete b.traits; }
     expect({ ...plain, schema: 15 }).toEqual(old);
     expect(validateState(a.state)).toEqual([]);
     // Saved again and loaded: the same state and the same look.

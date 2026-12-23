@@ -45,6 +45,8 @@ export const FUNC_HEIGHT: Record<BuildingType, number> = {
   biolab: 0.8,
   techlab: 0.85,
   observatory: 1.15,
+  collector: 0.6,
+  reactor: 1.05,
 };
 
 /** Stroke tint per style (the fill stays the function colour). */
@@ -149,6 +151,16 @@ function adorn(ctx: CanvasRenderingContext2D, type: BuildingType, w: number, h: 
       ctx.lineTo(hw * 0.6, 0);
       ctx.moveTo(w * 0.12, -h * 1.25);
       ctx.arc(0, -h * 1.25, w * 0.12, 0, Math.PI * 2);
+      break;
+    case 'collector':
+      ctx.moveTo(-hw * 0.9, -h * 1.2);
+      ctx.lineTo(-hw * 0.2, -h * 0.7);
+      ctx.lineTo(hw * 0.2, -h * 0.7);
+      ctx.lineTo(hw * 0.9, -h * 1.2);
+      break;
+    case 'reactor':
+      ctx.moveTo(hw * 0.5, -h);
+      ctx.arc(0, -h, hw * 0.5, 0, Math.PI, true);
       break;
     case 'solar':
       ctx.moveTo(-hw * 1.1, -h * 0.9);

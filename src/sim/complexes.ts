@@ -8,7 +8,9 @@
  * slots reserved by the complex record itself, so a second order in the same
  * tick finds them taken).
  */
-import { addMat, buildCostV2, BUILD_WORK, canonicalMats, criticalLoss, DEMOLISH_WORK_PERMILLE, depotCheck, effectText, estimate, gridPlanFor, has, isPowerConsumer, missing, placeOrder, POWER_KW, queueGridPlan, SCRAP_PERMILLE, type GridAccess, type GridPlan, type Preview } from './economy';
+import { workOf } from './processes';
+import { collectorBlock } from './collect';
+import { addMat, buildCostV2, BUILD_WORK, canonicalMats, criticalLoss, DEMOLISH_WORK_PERMILLE, depotCheck, effectText, estimate, gridPlanFor, has, isPowerConsumer, powerUseOf, missing, placeOrder, POWER_KW, queueGridPlan, SCRAP_PERMILLE, type GridAccess, type GridPlan, type Preview } from './economy';
 import { isOcean } from './coords';
 import { barrenReach } from './mining';
 import { BUILDING_JOBS, canRanch, colonyFlows, type ColonyFlows } from './life';
@@ -135,6 +137,8 @@ function addPicks(state: GameState, c: Ctx, out: ComplexPlan, picks: readonly Mo
     if (tier === 'l' && MODULE_UNITS[p.type].l === undefined) return `bu modülün geniş boyu yok (${p.type})`;
     const why = functionBlock(c.st, c.d, c.body, c.sec, p.type);
     if (why) return why;
+    const thin = p.type === 'collector' ? collectorBlock(c.body, c.sec, p.n - 1 + c.col.orders.filter((o) => o.kind === 'build' && o.building === 'collector' && o.sector === c.sec.index).length) : null;
+    if (thin) return thin;
     const barren = p.type === 'mine' ? barrenReach(state, c.st, c.body, c.sec.index) : null;
     if (barren) return barren;
     const units = unitsOf(p.type, tier);
@@ -151,9 +155,10 @@ function finish(state: GameState, c: Ctx, out: ComplexPlan, opts: PlanOpts): Com
     for (const [m, v] of Object.entries(x.cost) as [Material, number][]) addMat(cost, m, v);
   }
   out.cost = canonicalMats(cost);
+  out.work = Math.ceil((out.work * workOf(c.col, out.cost)) / 1000);
   for (const m of out.modules) {
     out.jobs += BUILDING_JOBS[m.type][1] * m.units;
-    const use: PowerUse | null = isPowerConsumer(m.type) ? (m.type in POWER_KW ? (m.type as PowerUse) : 'lab') : null;
+    const use: PowerUse | null = isPowerConsumer(m.type) ? powerUseOf(m.type) : null;
     if (use) out.powerKw += POWER_KW[use] * m.units;
   }
   const e = estimate(c.col, opts.f ?? colonyFlows(state, c.st, c.col), out.work);

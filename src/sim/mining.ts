@@ -15,7 +15,8 @@
 import { isOcean } from './coords';
 import { depositKnowledge, oreKnowledge, type OreKnowledge } from './knowledge';
 import { comesWith, gradeYield, methodOf, type Method } from './ores';
-import { layerAssayed, lockedReason, MATERIAL_LABEL, minableFor, MINE_RATE, powerAt, targetOf, type GridResult, type MinePlan } from './economy';
+import { basicShort, layerAssayed, lockedReason, MATERIAL_LABEL, minableFor, MINE_RATE, powerAt, SIDE_RAW, targetOf, wantOf, type GridResult, type MinePlan } from './economy';
+import { kitRate } from './kits';
 import { canCrossBuild, techRate } from './research';
 import { blockedReason, designOf } from './speciesRules';
 import { buriedRead, VEIN_DEBIT_PER_SECTOR } from './veins';
@@ -136,6 +137,8 @@ export function planMines(state: GameState, st: PoliticalState, body: Body, col:
   /** Taken from a tile by this plan only: not yet debited from the ground. */
   const taken: DigLedger = new Map();
   const risen = new Map<Id, number>();
+  const short = basicShort(col, hour.stock);
+  const kit = kitRate(col, 'mine');
   const get = (m: DigLedger, k: string) => m.get(k) ?? 0;
   for (const sec of body.sectors) {
     if (sec.owner !== st.id || !((sec.buildings.mine ?? 0) + (sec.undergroundBuildings.mine ?? 0))) continue;
@@ -154,8 +157,8 @@ export function planMines(state: GameState, st: PoliticalState, body: Body, col:
         continue;
       }
       const power = powerAt(hour.grid, sec.index, 'mine', layer);
-      const rateOf = (y: number) => mineRate(st, f, g.units, power, sec.damage, y);
-      const gapOf = (r: Resource, manual: boolean) => Math.max(0, stockLimit(col, r, manual) - (hour.stock[r] ?? 0));
+      const rateOf = (y: number) => Math.floor((mineRate(st, f, g.units, power, sec.damage, y) * kit) / 1000);
+      const gapOf = (r: Resource, manual: boolean) => Math.max(0, (manual ? stockLimit(col, r, true) : wantOf(st, col, r)) - (hour.stock[r] ?? 0));
 
       let pick: Dig | null = null;
       let gap = 0;
@@ -182,7 +185,7 @@ export function planMines(state: GameState, st: PoliticalState, body: Body, col:
             if (d.res !== r || avail(d) <= 0) continue;
             const g0 = gapOf(r, false);
             if (g0 <= 0) continue;
-            const need = Math.floor((g0 * 1000) / targetOf(col, r)) + ((hour.stock[r] ?? 0) < (col.reserves?.[r] ?? 0) ? 1000 : 0);
+            const need = Math.floor((g0 * (SIDE_RAW.has(r) && short ? 200 : 1000)) / wantOf(st, col, r)) + ((hour.stock[r] ?? 0) < (col.reserves?.[r] ?? 0) ? 1000 : 0);
             const full = Math.max(1, rateOf(d.yield));
             const score = Math.floor((need * d.yield * Math.min(full, avail(d))) / full);
             if (score > best) {

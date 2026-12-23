@@ -23,8 +23,10 @@ import type { Body, GameState, Id, PoliticalState, Sector, SpeciesRecord, Unit, 
  * elevation of unmapped sectors unknown; schema-10 state.
  * 13 since KOMPLEKS-3: sectors carry the viewer's anonymous ore signals (`signal`), units the side they face.
  * 14 since ENDÜSTRİ-1: five more resource ids; veins carry their ore as finely as the viewer has read it.
+ * 15 since ENDÜSTRİ-2: new building and material ids, recipe and collector commands; geological traits of a body only for
+ * viewers who live on it; what a foreign collector works on stays hidden.
  */
-export const PROTOCOL_VERSION = 14;
+export const PROTOCOL_VERSION = 15;
 
 export type Role = 'admin' | 'player';
 
