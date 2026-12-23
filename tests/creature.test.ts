@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { creatureLook, CreatureSprites, defaultMotion, drawCreature, fitScale, type CreatureLook, type Motion } from '../src/app/creature';
 import { BiotaArt, faunaDesign } from '../src/app/biota';
+import { ecologyOf } from '../src/app/flora';
 import { render, BIOTA_MIN_PX } from '../src/app/render';
 import { Camera } from '../src/app/camera';
 import { layoutSystem } from '../src/app/scale';
@@ -106,7 +107,8 @@ describe('procedural creatures (F2.1-02)', () => {
     sprites.sprite(L, 'walk', 19, 24);
     expect(sprites.misses).toBe(before);
     const biota = new BiotaArt(fakeCanvas, 10);
-    for (let v = 0; v < 40; v++) biota.floraSprite('tree', 'carbon', 'water', v, 20, 0, 1);
+    const eco = ecologyOf({ id: 3, climate: { tempK: 290, pressureMbar: 1000, fluxPermille: 1000, greenhouseK: 0, liquid: 'water', life: 'carbon' } })!;
+    for (let v = 0; v < 40; v++) biota.floraSprite(eco, 'branch', v, 20 + v * 8, 1);
     expect(biota.floraCached).toBeLessThanOrEqual(10);
   });
 });

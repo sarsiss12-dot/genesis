@@ -24,6 +24,7 @@ import { isOcean } from '../sim/coords';
 import { bodyProfile, PROFILE_MIN_PX, profileSamples, reliefScale, surfaceFactor, type Profile } from './relief';
 import type { BiotaArt } from './biota';
 import { knownEnv } from './planetArt';
+import { ecologyOf, HABITS, plantsOf, PLANTS_PER_SECTOR } from './flora';
 import { floraFamily, hash32, isLiquidSector } from '../sim/biosphere';
 import { faunaCap, WEATHER_REGION, weatherKind, type WeatherKind } from '../sim/ecology';
 import { designOf } from '../sim/speciesRules';
@@ -2148,30 +2149,37 @@ function drawBiota(
   };
   const arcPx = (TAU * r) / n;
   // Flora (only with a known biosphere).
-  if (env?.life) {
-    const slots = Math.max(1, Math.min(14, Math.floor(arcPx / 16)));
+  const eco = env?.life ? ecologyOf(b) : null;
+  if (env?.life && eco) {
+    // As many of a sector's fixed places as the zoom has room for (KOMPLEKS-3: zooming in only adds plants).
+    const share = Math.max(1, Math.min(PLANTS_PER_SECTOR, Math.floor(arcPx / 14))) / PLANTS_PER_SECTOR;
     for (let i = 0; i < n; i++) {
       const sec = b.sectors[i]!;
       if (sec.flora <= 0 || !knows(b.id, i)) continue;
       if (!visible(at((i + 0.5) / n, 'top'), arcPx)) continue;
       const fam = floraFamily(b, sec);
       if (!fam) continue;
-      const count = Math.max(1, Math.round((sec.flora / 1000) * slots));
-      for (let j = 0; j < count; j++) {
-        const hsh = hash32(b.id, i * 64 + j, 5);
-        const frac = (j + 0.5 + ((hsh % 1000) / 1000 - 0.5) * 0.7) / count;
-        const q = at((i + frac) / n, fam === 'underwater' ? 'solid' : 'top');
-        if (!visible(q)) continue;
-        if (fam === 'underwater' && (r <= 120 || q.depthPx < 6)) continue;
-        const famK = fam === 'tree' ? 1.5 : fam === 'shrub' ? 0.85 : fam === 'groundcover' ? 0.55 : fam === 'fungal' ? 0.75 : fam === 'mineral' ? 1.15 : 1;
-        let h = Math.max(7, 34 * unit) * famK * (0.75 + ((hsh >>> 10) % 100) / 200);
-        if (fam === 'underwater') h = Math.min(h * 1.3, q.depthPx * 0.85);
-        const img = biota.floraSprite(fam, env.life, env.liquid, hsh, h, frame + (hsh & 3), dpr);
+      const wet = fam === 'underwater';
+      if (wet && r <= 120) continue;
+      for (const f of plantsOf(eco, b.id, n, i, fam, sec.flora, share)) {
+        const q = at(f.turns, wet ? 'solid' : 'top');
+        if (!visible(q) || (wet && q.depthPx < 6)) continue;
+        let h = Math.max(7, 34 * unit) * HABITS[f.habit].k * f.size;
+        if (wet) h = Math.min(h * 1.3, q.depthPx * 0.85);
+        const img = biota.floraSprite(eco, f.habit, f.variant, h, dpr);
         // F6.3-CLOSE-01: plants grow mostly upward (a third of the slope's tilt), rooted on the drawn line:
         // the base is sunk by what the tilt difference lifts off the downhill side.
         const slope = Math.atan2(Math.sin(q.a - q.up), Math.cos(q.a - q.up));
-        const lean = q.up + slope * 0.35;
-        put(img, { x: q.x, y: q.y, a: lean }, h * 1.2, h, -(h * 0.6 * Math.abs(Math.sin(slope - slope * 0.35)) + 1));
+        const w = h * HABITS[f.habit].w;
+        const sink = Math.min(h * 0.3, h * 0.6 * Math.abs(Math.sin(slope * 0.65))) + 1;
+        const a = q.up + slope * 0.35;
+        ctx.save();
+        ctx.translate(q.x - Math.cos(a) * sink, q.y - Math.sin(a) * sink);
+        ctx.rotate(a + Math.PI / 2);
+        // Current or wind bends the image from its root; no extra sprites.
+        ctx.transform(1, 0, Math.sin(opts.now / (wet ? 900 : 1500) + f.turns * 400) * (wet ? 0.1 : 0.025), 1, 0, 0);
+        ctx.drawImage(img as unknown as CanvasImageSource, -w / 2, -h, w, h);
+        ctx.restore();
         stats.flora++;
       }
     }
