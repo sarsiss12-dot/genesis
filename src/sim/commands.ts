@@ -8,7 +8,7 @@ import { applyAssign, assignCheck, assignShape, type AssignCommand } from './ass
 import { blockedReason, blockedText, buildCost, canBuildIn, designOf, excavateCost } from './speciesRules';
 import { CLASSIC_BUILDINGS, EXCAVATE_MAX_DAMAGE, maxUndergroundSlots, UNDERGROUND_BUILDINGS } from './constants';
 import { applyResearch, FOCI, RESEARCH_OPS, researchBlock, type ResearchOp } from './research';
-import { buildPreview, surveyTicks, cancelOrder, canonicalMats, demolishPreview, excavatePreview, lockedReason, placeOrder, rangeSectors, MAX_TEMPLATES, templatePreview, zoneName, zoneOverlaps, BUILD_WORK, DEMOLISH_WORK_PERMILLE } from './economy';
+import { buildPreview, deepScanLock, unitSurveyTicks, cancelOrder, canonicalMats, demolishPreview, excavatePreview, lockedReason, placeOrder, rangeSectors, MAX_TEMPLATES, templatePreview, zoneName, zoneOverlaps, BUILD_WORK, DEMOLISH_WORK_PERMILLE } from './economy';
 import { applyDemolish, applyPlan, applyToggle, COMPLEX_TEMPLATE_IDS, demolishComplexPreview, planFound, planGrow, planModules, planRaise, planTemplate, toggleBlock, type ComplexPlan, type ComplexTemplate, type ModulePick } from './complexes';
 import { MACRO_SLOTS, MODULES_PER_SLOT } from './macro';
 import { isOcean, sectorOf } from './coords';
@@ -75,7 +75,7 @@ export type Command =
   /** F4.0-06: work order control. */
   | { type: 'order'; bodyId: Id; orderId: Id; op: 'pause' | 'resume' | 'cancel' | 'top' }
   /** F4.0-03: a scout samples and analyses the deposits of its sector (takes SURVEY_TICKS). */
-  | { type: 'survey'; unitId: Id }
+  | { type: 'survey'; unitId: Id; layer?: 'surface' | 'underground' }
   /** F4.0-03/04: target (minimum) stock of a material in a colony; null restores the default. */
   | { type: 'setTarget'; bodyId: Id; material: Material; amount: number | null; reserve?: number | null }
   /** F4.0-05: power priority of the colony's industrial consumers. */
@@ -534,6 +534,10 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       if (u.kind !== 'scout') return fail('yalnızca keşif birimi numune alıp analiz edebilir');
       const st = state.states.find((s) => s.id === u.owner)!;
       if (!st.assayed) return fail('bu dünyada damar analizi yok (klasik kip)');
+      if (cmd.layer === 'underground') {
+        const lock = deepScanLock(st);
+        if (lock) return fail(lock);
+      }
       if (u.status === 'moving') return fail('birim hareket halinde: önce durması gerekir');
       if (u.surveyEnd >= 0) return fail('analiz zaten sürüyor');
       return ok;
@@ -604,6 +608,7 @@ export function applyCommand(state: GameState, env: Envelope): void {
     case 'moveUnit': {
       const u = state.units.find((x) => x.id === cmd.unitId)!;
       delete u.surveyAt;
+      delete u.surveyDeep;
       u.targetAngle = wrapTurns(cmd.targetAngle);
       u.status = 'moving';
       u.stallReason = null;
@@ -617,6 +622,7 @@ export function applyCommand(state: GameState, env: Envelope): void {
       u.explore = true;
       u.surveyEnd = -1;
       delete u.surveyAt;
+      delete u.surveyDeep;
       if (cmd.survey && u.kind === 'scout') u.autoSurvey = true;
       else delete u.autoSurvey;
       if (!autoSurveyHere(state, u)) retargetExplorer(state, u);
@@ -785,7 +791,9 @@ export function applyCommand(state: GameState, env: Envelope): void {
       return;
     case 'survey': {
       const u = state.units.find((x) => x.id === cmd.unitId)!;
-      u.surveyEnd = state.tick + surveyTicks(state.states.find((x) => x.id === u.owner)!);
+      if (cmd.layer === 'underground') u.surveyDeep = true;
+      else delete u.surveyDeep;
+      u.surveyEnd = state.tick + unitSurveyTicks(state.states.find((x) => x.id === u.owner)!, u);
       u.explore = false;
       return;
     }

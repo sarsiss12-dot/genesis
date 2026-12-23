@@ -13,8 +13,8 @@
 import { hash32 } from './biosphere';
 import { isOcean, sectorCenter, sectorOf } from './coords';
 import { turnDiff, wrapTurns } from './dmath';
-import { buildPreview, crewPass, depotOptions, depotSectors, gridAccess, isAssayed, SERVE_REACH, powerAt, surveyTicks, vlog, type GridComponent, type GridResult } from './economy';
-import { isKnown, revealAround } from './explore';
+import { buildPreview, crewPass, depotOptions, depotSectors, gridAccess, isAssayed, layerAssayed, SERVE_REACH, powerAt, surveyTicks, unitSurveyTicks, vlog, type GridComponent, type GridResult } from './economy';
+import { isKnown, reservedSectors, revealAround } from './explore';
 import { colonyFlows, colonyOf, type ColonyFlows } from './life';
 import { findBody } from './orbit';
 import { effectiveSpeed, vehicleSpeed } from './pace';
@@ -589,10 +589,13 @@ export function arriveSurvey(state: GameState, u: Unit): boolean {
   if (here !== u.surveyAt || u.surveyEnd >= 0) return false;
   const st = state.states.find((x) => x.id === u.owner)!;
   delete u.surveyAt;
-  if (isAssayed(st, body.id, here)) return false;
+  if (layerAssayed(st, body.id, here, u.surveyDeep ? 'underground' : 'surface')) {
+    delete u.surveyDeep;
+    return false;
+  }
   u.status = 'idle';
   u.targetAngle = null;
-  u.surveyEnd = state.tick + surveyTicks(st);
+  u.surveyEnd = state.tick + unitSurveyTicks(st, u);
   return true;
 }
 
@@ -762,19 +765,6 @@ function divertToDock(state: GameState, u: Unit, events: TickEvent[]): boolean {
   return true;
 }
 /**
- * F6.3-02: sectors other vehicles of the owner are already heading to (or sampling) on a body:
- * a small target reservation, released by arrival, cancel, refuel or return.
- */
-function reservedTargets(state: GameState, u: Unit, n: number): Set<number> {
-  const out = new Set<number>();
-  for (const o of state.units) {
-    if (o === u || o.owner !== u.owner || o.bodyId !== u.bodyId || o.kind !== 'vehicle' || !o.vehicle || o.vehicle.task.kind !== 'explore') continue;
-    if (o.status === 'moving' && o.targetAngle !== null) out.add(sectorOf(o.targetAngle, n));
-    if (o.surveyEnd >= 0) out.add(sectorOf(o.angle, n));
-  }
-  return out;
-}
-/**
  * Next sector of an exploring vehicle: the nearest reachable sector still to map (unknown) or,
  * with a sampler, still to analyse, that it can come back from; sectors another vehicle of the
  * owner is already going to are skipped (F6.3-02). `beyond` is the nearest such sector a full
@@ -789,7 +779,7 @@ export function exploreTarget(state: GameState, u: Unit, survey?: boolean): { se
   const here = sectorOf(u.angle, n);
   const s = vehicleStats(v.look.parts);
   const wantSurvey = (survey ?? (v.task.kind === 'explore' && v.task.survey)) && s.sampler;
-  const taken = reservedTargets(state, u, n);
+  const taken = reservedSectors(state, u, n);
   let best: { sector: number; dist: number } | null = null;
   let beyond: { sector: number; dist: number; dir: 1 | -1 } | undefined;
   let busy = false;
@@ -1406,6 +1396,7 @@ export function applyVehicle(state: GameState, issuer: Id, cmd: VehicleCommand):
         const here = sectorOf(u.angle, body.sectors.length);
         delete v.resume;
         delete u.surveyAt;
+        delete u.surveyDeep;
         u.surveyEnd = -1;
         if (u.status === 'stalled' && u.stallReason !== 'yakıt bitti') u.status = 'idle';
         let task: VehicleTask;

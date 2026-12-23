@@ -54,6 +54,23 @@ export function revealAround(state: GameState, st: PoliticalState, body: Body, s
   markKnown(st, body.id, out);
 }
 
+/**
+ * Sectors other units of the owner already head for or work on (one search party per place, K2-1:
+ * teams and vehicles together).
+ */
+export function reservedSectors(state: GameState, u: Unit, n: number): Set<number> {
+  const out = new Set<number>();
+  for (const o of state.units) {
+    if (o === u || o.owner !== u.owner || o.bodyId !== u.bodyId) continue;
+    if (o.surveyAt !== undefined) out.add(o.surveyAt);
+    const busy = o.kind === 'vehicle' ? o.vehicle?.task?.kind === 'explore' : o.explore && (o.kind === 'scout' || o.kind === 'ground');
+    if (!busy) continue;
+    if (o.status === 'moving' && o.targetAngle !== null) out.add(sectorOf(o.targetAngle, n));
+    if (o.surveyEnd >= 0) out.add(sectorOf(o.angle, n));
+  }
+  return out;
+}
+
 export interface ExploreTarget {
   sector: number | null;
   /** Why each direction is closed (player-facing), when nothing is reachable. */
@@ -72,12 +89,7 @@ export function nearestUnknown(state: GameState, u: Unit): ExploreTarget {
   const start = sectorOf(u.angle, n);
   const why: string[] = [];
   // F6.3-03: sectors another exploring team of the owner is already heading to (or analysing) are reserved.
-  const taken = new Set<number>();
-  for (const o of state.units)
-    if (o !== u && o.owner === u.owner && o.bodyId === u.bodyId && o.explore && (o.kind === 'scout' || o.kind === 'ground')) {
-      if (o.status === 'moving' && o.targetAngle !== null) taken.add(sectorOf(o.targetAngle, n));
-      if (o.surveyEnd >= 0) taken.add(sectorOf(o.angle, n));
-    }
+  const taken = reservedSectors(state, u, n);
   // A team with automatic analysis also goes to known sectors not yet analysed (after the unknown ones).
   const survey = !!u.autoSurvey && !!st.assayed && body.surfaceKind === 'rocky';
   let best: { sector: number; dist: number } | null = null;

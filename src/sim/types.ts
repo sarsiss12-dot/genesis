@@ -202,6 +202,14 @@ export interface Vein {
   sectors: number[];
 }
 
+/** K2-1: where and when a resource was first identified by an analysis. */
+export interface FoundRecord {
+  tick: number;
+  bodyId: Id;
+  sector: number;
+  layer: 'surface' | 'underground';
+}
+
 export interface PoliticalState {
   id: Id;
   name: string;
@@ -223,6 +231,16 @@ export interface PoliticalState {
    * Explored sectors show only a site estimate; null on classic worlds.
    */
   assayed: KnownMap | null;
+  /**
+   * K2-1: sectors whose UNDERGROUND layer was scanned and analysed. Separate from `assayed`
+   * (surface): neither a surface sample nor a technology opens it. Absent = none.
+   */
+  deep?: KnownMap;
+  /**
+   * K2-1: discovery registry: the first identification of each resource by this state. `tick` -1:
+   * known from the start (or before the registry existed), never announced. Private to the state.
+   */
+  found?: Partial<Record<Resource, FoundRecord>>;
   /**
    * Science (F5.0-04): point pools, finished technologies, active projects
    * and queue. null = no research system (classic worlds; everything allowed).
@@ -649,6 +667,8 @@ export interface Unit {
   crew?: number;
   /** F6.3-05: tile whose deposit analysis this unit starts on arrival (assigned from the map). */
   surveyAt?: number;
+  /** K2-1: the pending or running analysis is the separate underground scan (absent: surface). */
+  surveyDeep?: true;
 }
 
 export type CompositionPpm = Partial<Record<Resource, number>>;

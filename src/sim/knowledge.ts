@@ -13,6 +13,9 @@
  * - measured: precise geology (research `B_GEO_SURVEY`) or a classic world
  *             without fog: exact tonnes.
  *
+ * K2-1: the two layers are separate knowledge. The surface sample (`assayed`) says nothing about the
+ * underground; that layer is dark until its own scan (`deep`, technology B_DEEP_SURVEY + a probe).
+ *
  * Classic worlds (`known`/`assayed` null) keep their fog-free behaviour.
  */
 import { isKnown } from './explore';
@@ -122,9 +125,9 @@ export function depositKnowledge(state: Pick<GameState, 'states'>, viewer: Id | 
   // Classic fog-free world: everything is measured.
   if (!me.known && !me.assayed) return { level: 'measured', signal: 0, items: all(true) };
   if (me.known && !isKnown(me, body.id, sec.index)) return { level: 'unknown', signal: 0, items: [] };
-  // Buried deposits need deep survey technology on own ground (F5.0-06: layered knowledge).
-  if (layer === 'underground' && (sec.owner !== me.id || !hasTech(me, 'B_DEEP_SURVEY'))) return { level: 'unknown', signal: 0, items: [] };
-  if (!analysed(me, body.id, sec.index)) return { level: 'detected', signal: signalOf(map), items: [] };
+  if (layer === 'underground') {
+    if (!me.deep?.[String(body.id)]?.includes(sec.index)) return { level: 'unknown', signal: 0, items: [] };
+  } else if (!analysed(me, body.id, sec.index)) return { level: 'detected', signal: signalOf(map), items: [] };
   const precise = hasTech(me, 'B_GEO_SURVEY');
   return { level: precise ? 'measured' : 'analysed', signal: 0, items: all(precise) };
 }

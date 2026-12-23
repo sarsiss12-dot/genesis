@@ -47,6 +47,7 @@ import { UNDERGROUND_BUILDINGS } from './constants';
 import type { TickEvent } from './events';
 import { observationMilli, observeHour } from './sky';
 import { DOCK_CHARGE_KW, vehicleHour, vehicleProductionHour, vehicleStats } from './vehicles';
+import { hasTech } from './researchState';
 import { LAB_ORDER, buildingLock, canCrossBuild, canExcavate, canMineRare, claimSite, labOutput, LAB_TYPES, LAB_RATE, recipeLock, researchHour, techRate, type LabInput } from './research';
 import {
   BUILDING_TYPES,
@@ -295,6 +296,37 @@ export function assay(st: PoliticalState, bodyId: Id, sector: number): void {
   st.assayed[k] = list;
   st.assayed = Object.fromEntries(Object.entries(st.assayed).sort((a, b) => Number(a[0]) - Number(b[0])));
 }
+/** K2-1: whether the state scanned the underground layer of a sector. */
+export function isDeepAssayed(st: Pick<PoliticalState, 'assayed' | 'deep'>, bodyId: Id, sector: number): boolean {
+  if (!st.assayed) return true;
+  return st.deep?.[String(bodyId)]?.includes(sector) ?? false;
+}
+export const layerAssayed = (st: Pick<PoliticalState, 'assayed' | 'deep'>, bodyId: Id, sector: number, layer: 'surface' | 'underground') => (layer === 'surface' ? isAssayed(st, bodyId, sector) : isDeepAssayed(st, bodyId, sector));
+export function assayDeep(st: PoliticalState, bodyId: Id, sector: number): void {
+  if (!st.assayed) return;
+  const k = String(bodyId);
+  const list = st.deep?.[k] ?? [];
+  if (list.includes(sector)) return;
+  st.deep = Object.fromEntries(Object.entries({ ...st.deep, [k]: [...list, sector].sort((a, b) => a - b) }).sort((a, b) => Number(a[0]) - Number(b[0])));
+}
+/**
+ * K2-1 discovery registry: every resource an analysis of this layer identifies for the first time is
+ * recorded once per state. `tick` -1 marks what was known from the start. Returns the new ones.
+ */
+export function noteFound(st: PoliticalState, body: Body, sector: number, layer: 'surface' | 'underground', tick: number): Resource[] {
+  const sec = body.sectors[sector]!;
+  const map = layer === 'surface' ? sec.surface : sec.underground;
+  const fresh = RESOURCES.filter((r) => (map[r] ?? 0) > 0 && !st.found?.[r]);
+  for (const r of fresh) (st.found ??= {})[r] = { tick, bodyId: body.id, sector, layer };
+  if (fresh.length) st.found = canonicalRes(st.found! as Partial<Record<Resource, never>>);
+  return fresh;
+}
+/** Starting knowledge: what the start stock and the analysed start land hold is no discovery. */
+export function startFound(st: PoliticalState, body: Body, sectors: readonly number[], stock: MaterialMap): void {
+  for (const i of sectors) noteFound(st, body, i, 'surface', -1);
+  for (const r of RESOURCES) if ((stock[r] ?? 0) > 0) (st.found ??= {})[r] ??= { tick: -1, bodyId: body.id, sector: sectors[0] ?? 0, layer: 'surface' };
+  if (st.found) st.found = canonicalRes(st.found as Partial<Record<Resource, never>>);
+}
 /** Site estimate of an explored but unanalysed deposit: order of magnitude only. */
 export function siteEstimate(v: number): number {
   if (v <= 0) return 0;
@@ -308,6 +340,15 @@ export const SURVEY_TICKS = 360;
 export function surveyTicks(st: Pick<PoliticalState, 'research'>): number {
   return Math.floor((SURVEY_TICKS * 1000) / techRate(st, 'survey'));
 }
+
+/** K2-1: the underground scan (borehole and seismic line) is its own, longer work. */
+export const DEEP_SURVEY_TICKS = 720;
+export function deepSurveyTicks(st: Pick<PoliticalState, 'research'>): number {
+  return Math.floor((DEEP_SURVEY_TICKS * 1000) / techRate(st, 'survey'));
+}
+export const unitSurveyTicks = (st: Pick<PoliticalState, 'research'>, u: Pick<Unit, 'surveyDeep'>): number => (u.surveyDeep ? deepSurveyTicks(st) : surveyTicks(st));
+/** Why a state cannot scan the underground yet (null: it can). The unit still needs its probe. */
+export const deepScanLock = (st: Pick<PoliticalState, 'research'>): string | null => (hasTech(st, 'B_DEEP_SURVEY') ? null : 'derin tarama için araştırma gerekir: Katmanlı sondaj');
 
 /**
  * A reliable first power source for every habitat (no closed loop): solar
@@ -918,8 +959,8 @@ export interface EconomyPlan {
 }
 
 /** KOMPLEKS-1 (P0): the vein members a state's mines may draw on: its own, analysed sectors. */
-export function veinAccess(st: Pick<PoliticalState, 'id' | 'assayed'>, body: Body): VeinAccess {
-  return (i) => body.sectors[i]?.owner === st.id && isAssayed(st, body.id, i);
+export function veinAccess(st: Pick<PoliticalState, 'id' | 'assayed' | 'deep'>, body: Body, layer: 'surface' | 'underground' = 'surface'): VeinAccess {
+  return (i) => body.sectors[i]?.owner === st.id && layerAssayed(st, body.id, i, layer);
 }
 
 /**
@@ -945,10 +986,10 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
   const refineRate = techRate(st, 'refine');
   // F5.1-04: what each vein has already given this hour (shared reserve, capped debit).
   const veinUsed = new Map<Id, number>();
-  const access = veinAccess(st, body);
   for (const sec of body.sectors) {
     if (sec.owner !== st.id) continue;
     for (const layer of ['surface', 'underground'] as const) {
+      const access = veinAccess(st, body, layer);
       const k = (layer === 'surface' ? sec.buildings : sec.undergroundBuildings).mine ?? 0;
       if (!k) continue;
       const plan: MinePlan = { sector: sec.index, layer, res: null, amount: 0, reason: null };
@@ -960,8 +1001,8 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
         const used = veinUsed.get(v.id) ?? 0;
         return Math.max(0, Math.min(veinReserve(body, v, access) - used, veinCap(v, access) - used));
       };
-      if (!isAssayed(st, body.id, sec.index)) {
-        plan.reason = 'damar analiz edilmedi (keşif birimiyle numune alın)';
+      if (!layerAssayed(st, body.id, sec.index, layer)) {
+        plan.reason = layer === 'underground' ? 'yeraltı taranmadı (derin tarama gerekir)' : 'damar analiz edilmedi (keşif birimiyle numune alın)';
         continue;
       }
       // The resource most below its target that this deposit holds.
@@ -1110,7 +1151,7 @@ function applyPlan(state: GameState, st: PoliticalState, col: Colony, f: ColonyF
     const dep = m.layer === 'surface' ? sec.surface : sec.underground;
     const used = depletion === 'infinite' ? 0 : depletion === 'long' ? Math.floor((m.amount + 3) / 4) : m.amount;
     const vein = m.vein !== undefined ? body.veins?.find((x) => x.id === m.vein) : undefined;
-    if (vein) debitVein(body, vein, m.sector, used, veinAccess(st, body));
+    if (vein) debitVein(body, vein, m.sector, used, veinAccess(st, body, m.layer));
     else {
       const v = (dep[m.res] ?? 0) - Math.min(used, dep[m.res] ?? 0);
       if (v === 0) delete dep[m.res];
@@ -2093,11 +2134,19 @@ function finishSurveys(state: GameState, hour: number, events: TickEvent[]): voi
     if (!st || !body) continue;
     const n = body.sectors.length;
     const sector = Math.min(n - 1, Math.floor(u.angle * n));
+    const layer = u.surveyDeep ? 'underground' : 'surface';
+    delete u.surveyDeep;
     // F6.3-02 telemetry: a vehicle's own analysis count.
-    if (u.vehicle && !isAssayed(st, body.id, sector)) vlog(u.vehicle).assayed++;
-    assay(st, body.id, sector);
-    // F5.0-04: one-time sample/anomaly reward (a sector pays once per state).
-    claimSite(st, geoSeed(state), body, sector, events);
+    if (u.vehicle && !layerAssayed(st, body.id, sector, layer)) vlog(u.vehicle).assayed++;
+    if (layer === 'underground') assayDeep(st, body.id, sector);
+    else {
+      assay(st, body.id, sector);
+      // F5.0-04: one-time sample/anomaly reward (a sector pays once per state).
+      claimSite(st, geoSeed(state), body, sector, events);
+    }
+    // K2-1: what this analysis identified, and which of it for the first time ever.
+    const fresh = noteFound(st, body, sector, layer, state.tick);
+    events.push({ type: 'surveyDone', stateId: st.id, unitId: u.id, bodyId: body.id, sector, layer, fresh });
     // F5.0-06: an exploring scout continues to the next unknown area after its analysis.
     if (u.explore) {
       const t = retargetExplorer(state, u);

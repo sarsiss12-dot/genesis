@@ -24,6 +24,7 @@ export function autoSurveyHere(state: GameState, u: Unit): boolean {
   if (isAssayed(st, body.id, sec)) return false;
   u.status = 'idle';
   u.targetAngle = null;
+  delete u.surveyDeep;
   u.surveyEnd = state.tick + surveyTicks(st);
   return true;
 }

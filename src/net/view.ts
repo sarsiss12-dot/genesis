@@ -134,7 +134,10 @@ export function projectState(state: GameState, viewer: Id): ViewState {
         // F5.0-02: deposits follow the single knowledge contract (unanalysed: unknown; analysed: estimate; measured: exact).
         if (me?.assayed) {
           v.surface = projectedDeposits(depositKnowledge(state, viewer, b, s, 'surface'));
-          if (v.underground) v.underground = projectedDeposits(depositKnowledge(state, viewer, b, s, 'underground'));
+          // K2-1: the scanned underground is the scanner's own knowledge, whoever owns the ground.
+          const deep = depositKnowledge(state, viewer, b, s, 'underground');
+          v.underground = projectedDeposits(deep);
+          if (v.underground) v.undergroundDepthM = s.undergroundDepthM;
         }
         if (!known(b.id, s.index)) return fogSector(v, b.seaLevelM, maps(b.id, s.index));
         if (s.owner !== viewer && !sight.live(b.id, s.index)) unseenOccupants(v);
@@ -191,11 +194,17 @@ function unitView(u: Unit, viewer: Id): UnitView {
     out.surveyEnd = -1;
     out.targetAngle = null;
   }
+  // K2-1: what a foreign unit is about to analyse is its owner's business.
+  if (u.owner !== viewer) {
+    delete out.surveyAt;
+    delete out.surveyDeep;
+    delete out.autoSurvey;
+  }
   return out;
 }
 
 /** Another state's private knowledge and economy are hidden (F5.0: research and the start map; F5.1: last-seen records). */
 function hideState<T extends { mapped?: unknown; sky?: unknown; seen?: unknown }>(s: T): StateView {
-  const { mapped: _mapped, sky: _sky, seen: _seen, vehicles: _vehicles, ...rest } = s as T & { vehicles?: unknown };
+  const { mapped: _mapped, sky: _sky, seen: _seen, vehicles: _vehicles, deep: _deep, found: _found, ...rest } = s as T & { vehicles?: unknown; deep?: unknown; found?: unknown };
   return { ...rest, stock: null, life: null, known: null, assayed: null, research: null } as unknown as StateView;
 }

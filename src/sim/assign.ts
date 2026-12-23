@@ -9,14 +9,16 @@
  */
 import { sectorOf } from './coords';
 import { wrapTurns } from './dmath';
-import { isAssayed, surveyTicks } from './economy';
+import { deepScanLock, deepSurveyTicks, layerAssayed, surveyTicks, unitSurveyTicks } from './economy';
+import { nearestUnknown } from './explore';
 import { findBody } from './orbit';
 import { effectiveSpeed, etaTicks } from './pace';
 import { blockedReason, designOf } from './speciesRules';
-import { classPass, rangeCheck, route, vehicleStats } from './vehicles';
+import { classPass, exploreTarget, rangeCheck, route, vehicleStats } from './vehicles';
 import type { GameState, Id, Unit } from './types';
 
-export type AssignTask = 'explore' | 'survey';
+/** 'deep' (K2-1): the separate underground scan of the tile. */
+export type AssignTask = 'explore' | 'survey' | 'deep';
 export interface AssignCommand {
   type: 'assign';
   bodyId: Id;
@@ -93,14 +95,17 @@ export function assignCandidates(state: GameState, stId: Id, bodyId: Id, sector:
   const body = findBody(state, bodyId);
   if (!st || !body || sector < 0 || sector >= body.sectors.length) return ((out.reason = 'karo yok'), out);
   const n = body.sectors.length;
-  if (task === 'survey') {
+  if (task !== 'explore') {
     if (!st.assayed) return ((out.reason = 'bu dünyada damar analizi yok (klasik kip)'), out);
-    if (isAssayed(st, bodyId, sector)) return ((out.reason = 'bu karo zaten analiz edildi'), out);
+    if (body.surfaceKind !== 'rocky') return ((out.reason = 'burada katı zemin yok'), out);
+    const lock = task === 'deep' ? deepScanLock(st) : null;
+    if (lock) return ((out.reason = lock), out);
+    if (layerAssayed(st, bodyId, sector, task === 'deep' ? 'underground' : 'surface')) return ((out.reason = task === 'deep' ? 'bu karonun yeraltı zaten tarandı' : 'bu karo zaten analiz edildi'), out);
   }
   const own = state.units.filter((u) => u.owner === stId && u.bodyId === bodyId);
   const busy = own.find((u) => targetOf(state, u) === sector || (u.surveyEnd >= 0 && sectorOf(u.angle, n) === sector));
   if (busy) return ((out.reason = `bu karoya zaten birim ${busy.id} atanmış`), out);
-  const work = task === 'survey' ? surveyTicks(st) : 0;
+  const work = task === 'survey' ? surveyTicks(st) : task === 'deep' ? deepSurveyTicks(st) : 0;
   for (const u of own) {
     if (u.kind === 'scout') {
       if (u.surveyEnd >= 0 || u.status === 'moving' || u.explore || u.surveyAt !== undefined) {
@@ -122,7 +127,7 @@ export function assignCandidates(state: GameState, stId: Id, bodyId: Id, sector:
         continue;
       }
       const s = vehicleStats(v.look.parts);
-      if (task === 'survey' && !s.sampler) {
+      if (task !== 'explore' && !s.sampler) {
         out.skipped.push(`araç ${u.id}: numune sondası yok`);
         continue;
       }
@@ -148,10 +153,47 @@ export function assignCandidates(state: GameState, stId: Id, bodyId: Id, sector:
   return out;
 }
 
+/** K2-1 "Otomatik keşif": the idle team or vehicle that reaches unmapped (or unanalysed) ground first. */
+export interface AutoExplorePick {
+  unitId: Id;
+  kind: 'scout' | 'vehicle';
+  target: number;
+  travelH: number;
+}
+export function autoExplore(state: GameState, stId: Id, bodyId: Id): { pick: AutoExplorePick | null; busy: number; reason: string | null } {
+  const body = findBody(state, bodyId);
+  const st = state.states.find((x) => x.id === stId);
+  const why: string[] = [];
+  let busy = 0;
+  let pick: AutoExplorePick | null = null;
+  if (!body?.sectors.length || !st?.known) return { pick, busy, reason: 'burada keşfedilecek yüzey yok' };
+  const n = body.sectors.length;
+  for (const u of state.units) {
+    if (u.owner !== stId || u.bodyId !== bodyId || (u.kind !== 'scout' && u.kind !== 'vehicle')) continue;
+    const v = u.vehicle;
+    if (u.explore || u.surveyEnd >= 0 || u.surveyAt !== undefined || (v ? v.task.kind !== 'idle' || !!v.retrofit || !!v.rescue : u.status === 'moving')) {
+      busy++;
+      continue;
+    }
+    const t = v ? exploreTarget(state, u, true) : nearestUnknown(state, { ...u, autoSurvey: true });
+    if (t.sector === null) {
+      why.push(`${v ? 'araç' : 'ekip'} ${u.id}: ${t.reason}`);
+      continue;
+    }
+    const here = sectorOf(u.angle, n);
+    const dist = v ? (route(n, here, t.sector, classPass(body, v.look.cls))?.dist ?? n) : (scoutRoute(state, u, t.sector) ?? n);
+    const sp = effectiveSpeed(u);
+    if (sp <= 0) continue;
+    const travelH = ceilH(dist / n / sp);
+    if (!pick || travelH < pick.travelH) pick = { unitId: u.id, kind: v ? 'vehicle' : 'scout', target: t.sector, travelH };
+  }
+  return { pick, busy, reason: pick ? null : why.length ? why.slice(0, 2).join('; ') : busy ? `${busy} birim zaten görevde` : 'boşta ekip veya araç yok' };
+}
+
 export function assignShape(c: Record<string, unknown>): string | null {
   const int = (v: unknown) => typeof v === 'number' && Number.isSafeInteger(v);
   if (!int(c.bodyId) || !int(c.sector)) return 'assign.bodyId/sector must be integers';
-  if (c.task !== 'explore' && c.task !== 'survey') return 'assign.task must be explore or survey';
+  if (c.task !== 'explore' && c.task !== 'survey' && c.task !== 'deep') return 'assign.task must be explore, survey or deep';
   if (c.unitId !== undefined && !int(c.unitId)) return 'assign.unitId must be an integer';
   return null;
 }
@@ -172,12 +214,16 @@ export function applyAssign(state: GameState, issuer: Id, cmd: AssignCommand): v
   const body = findBody(state, u.bodyId)!;
   const n = body.sectors.length;
   const here = sectorOf(u.angle, n);
-  if (cmd.task === 'survey') u.surveyAt = cmd.sector;
+  const st = state.states.find((x) => x.id === issuer)!;
+  const analyse = cmd.task !== 'explore';
+  delete u.surveyDeep;
+  if (analyse) u.surveyAt = cmd.sector;
+  if (cmd.task === 'deep') u.surveyDeep = true;
   if (u.kind === 'scout') {
     if (here === cmd.sector) {
-      if (cmd.task === 'survey') {
+      if (analyse) {
         delete u.surveyAt;
-        u.surveyEnd = state.tick + surveyTicks(state.states.find((x) => x.id === issuer)!);
+        u.surveyEnd = state.tick + unitSurveyTicks(st, u);
       }
       return;
     }
@@ -191,9 +237,9 @@ export function applyAssign(state: GameState, issuer: Id, cmd: AssignCommand): v
   if (!('task' in v)) return;
   delete v.why;
   if (u.status === 'stalled' && u.stallReason !== 'yakıt bitti') u.status = 'idle';
-  if (here === cmd.sector && cmd.task === 'survey') {
+  if (here === cmd.sector && analyse) {
     delete u.surveyAt;
-    u.surveyEnd = state.tick + surveyTicks(state.states.find((x) => x.id === issuer)!);
+    u.surveyEnd = state.tick + unitSurveyTicks(st, u);
     return;
   }
   v.task = { kind: 'move', sector: cmd.sector };

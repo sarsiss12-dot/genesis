@@ -84,7 +84,7 @@ export const TECHS: readonly TechDef[] = [
   T('B_LAND_BUILD', 'B', 'Kara inşaatı', 'Kara zemininde iş emirleri %15 daha hızlı.', { tech: 60 }, [], [], [{ kind: 'rate', target: 'buildLand', permille: 150 }]),
   T('B_SUBSEA_BUILD', 'B', 'Sualtı inşaatı', 'Sıvı sektör tabanında iş emirleri %15 daha hızlı.', { tech: 60 }, [], [], [{ kind: 'rate', target: 'buildLiquid', permille: 150 }]),
   T('B_UNDERGROUND', 'B', 'Yeraltı mühendisliği', 'Yeraltı kazı yuvası açma emri verilebilir.', { tech: 160 }, ['B_GEOLOGY'], ['B_LAND_BUILD', 'B_SUBSEA_BUILD'], [{ kind: 'excavate' }]),
-  T('B_DEEP_SURVEY', 'B', 'Katmanlı sondaj', 'Kendi sektörlerinizdeki gömülü yataklar analizle bilinir.', { tech: 200 }, ['B_GEO_SURVEY', 'B_UNDERGROUND'], [], [{ kind: 'knowledge', what: 'deep' }]),
+  T('B_DEEP_SURVEY', 'B', 'Katmanlı sondaj', 'Keşif ekibi veya numune sondalı araç bir karonun yeraltını ayrı bir derin taramayla analiz edebilir.', { tech: 200 }, ['B_GEO_SURVEY', 'B_UNDERGROUND'], [], [{ kind: 'knowledge', what: 'deep' }]),
   T('B_EXTRACTION', 'B', 'Verimli çıkarım', 'Maden çıkarım hızı +%25.', { tech: 100 }, ['B_GEOLOGY'], [], [{ kind: 'rate', target: 'mine', permille: 250 }]),
   T('B_REFINING', 'B', 'Verimli rafinaj', 'Rafineri ve atölye parti hızı +%25.', { tech: 120 }, ['B_EXTRACTION'], [], [{ kind: 'rate', target: 'refine', permille: 250 }]),
   T('B_ALLOYS', 'B', 'Hafif alaşımlar', 'Rafineride hafif alaşım tarifi açılır.', { tech: 150 }, ['B_REFINING'], [], [{ kind: 'recipe', recipe: 'alloy' }]),

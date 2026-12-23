@@ -6,7 +6,7 @@
  * written to the state), so it only grows while the unit moves and stays fixed when it stops.
  * There is no "planet explored 76 %" bar: endless exploration shows the current leg only.
  */
-import { surveyTicks } from '../sim/economy';
+import { unitSurveyTicks } from '../sim/economy';
 import { turnDiff } from '../sim/dmath';
 import { unitEtaH } from '../sim/assign';
 import { vehicleStats } from '../sim/vehicles';
@@ -46,9 +46,9 @@ export function orderProgress(o: WorkOrder, tick: number, memo: ProgressMemo): P
 export function unitProgress(state: GameState, u: Unit, memo: ProgressMemo): Progress | null {
   if (u.surveyEnd >= 0) {
     const st = state.states.find((x) => x.id === u.owner);
-    const dur = st ? surveyTicks(st) : 1;
+    const dur = st ? unitSurveyTicks(st, u) : 1;
     const p = clampP(((state.tick - (u.surveyEnd - dur)) * 1000) / Math.max(1, dur));
-    return { state: 'work', permille: p, label: `analiz %${Math.floor(p / 10)}` };
+    return { state: 'work', permille: p, label: `${u.surveyDeep ? 'derin tarama' : 'analiz'} %${Math.floor(p / 10)}` };
   }
   const v = u.vehicle;
   if (v && (v.rescue || u.status === 'stalled')) {

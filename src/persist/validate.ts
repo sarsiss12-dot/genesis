@@ -173,10 +173,10 @@ export function validateState(s: unknown): string[] {
   for (const x of st.states) {
     matOk(x.stock, `state ${x.id} stock`, e);
     if (x.life !== null) validateLife(x.life, `state ${x.id}`, (bodyId) => st.bodies.find((b) => b.id === bodyId), e, st.nextId);
-    for (const key of ['known', 'assayed', 'mapped'] as const) {
+    for (const key of ['known', 'assayed', 'mapped', 'deep'] as const) {
       const m = x[key];
       if (m === null || m === undefined) {
-        if (m === undefined && key !== 'mapped') e.push(`state ${x.id}: ${key} missing`);
+        if (m === undefined && key !== 'mapped' && key !== 'deep') e.push(`state ${x.id}: ${key} missing`);
         continue;
       }
       if (!isObj(m)) e.push(`state ${x.id}: ${key} must be an object or null`);
@@ -184,6 +184,16 @@ export function validateState(s: unknown): string[] {
         for (const [k, list] of Object.entries(m)) {
           const b = st.bodies.find((y) => String(y.id) === k);
           if (!b || !Array.isArray(list) || !list.every((v, i) => isInt(v) && v < b.sectors.length && (i === 0 || v > list[i - 1]!))) e.push(`state ${x.id}: bad ${key} for body ${k}`);
+        }
+    }
+    if (x.deep !== undefined && x.assayed === null) e.push(`state ${x.id}: deep knowledge only in species worlds`);
+    // K2-1: discovery registry (known resources, existing places, never in the future).
+    if (x.found !== undefined) {
+      if (!isObj(x.found) || x.life === null) e.push(`state ${x.id}: found must be an object, only in species worlds`);
+      else
+        for (const [k, v] of Object.entries(x.found)) {
+          const b = isObj(v) ? st.bodies.find((y) => y.id === v.bodyId) : undefined;
+          if (!RESOURCES.includes(k as never) || !isObj(v) || !b || !isInt(v.sector) || (v.sector as number) >= b.sectors.length || !isInt(v.tick, -1) || (v.tick as number) > st.tick || (v.layer !== 'surface' && v.layer !== 'underground')) e.push(`state ${x.id}: bad discovery ${k}`);
         }
     }
     if ((x.life === null) !== (x.assayed === null)) e.push(`state ${x.id}: assayed must exist exactly in species worlds`);
@@ -222,6 +232,7 @@ export function validateState(s: unknown): string[] {
     if (!isInt(u.surveyEnd, -1)) e.push(`unit ${u.id}: surveyEnd must be an integer >= -1`);
     if (u.autoSurvey !== undefined && u.autoSurvey !== true) e.push(`unit ${u.id}: autoSurvey must be true or absent`);
     if (u.surveyAt !== undefined && (!Number.isSafeInteger(u.surveyAt) || u.surveyAt < 0 || (u.kind !== 'scout' && u.kind !== 'vehicle'))) e.push(`unit ${u.id}: surveyAt must be a sector index on a scout or vehicle`);
+    if (u.surveyDeep !== undefined && (u.surveyDeep !== true || (u.surveyEnd < 0 && u.surveyAt === undefined))) e.push(`unit ${u.id}: surveyDeep only with an analysis`);
     if (u.crew !== undefined && (!Number.isSafeInteger(u.crew) || u.crew < 1 || u.crew > 1000 || u.kind !== 'scout')) e.push(`unit ${u.id}: crew must be a positive integer on a scout team`);
   }
   for (const m of st.meteors) {
