@@ -1,5 +1,6 @@
 /**
- * KOMPLEKS-2.1: the geology of new species worlds (`Body.geology` 2).
+ * KOMPLEKS-2.1: the geology of new species worlds; ENDÜSTRİ-1: with fifteen ore families, body traits and ore bodies
+ * of several components (`Body.geology` 3; worlds with 2 keep their ground).
  *
  * A body has a few ore provinces; its deposits gather in and around them and leave most of the ground empty.
  * Crust is rock, not a reserve: a tile holds something to dig only where a deposit lies. A deposit is one
@@ -10,13 +11,16 @@
  * - Abundance (start body only, percent) scales the total extractable reserve exactly; the number of deposits
  *   follows weakly (about 0.8x at 50, 1.3x at 200). The deposits of a lower setting are all there at a higher
  *   one, in the same place, so more abundance never moves or removes one.
+ * - Which families a world holds is chance leaning on its traits (`profileOf`): no world has everything, and one in
+ *   ten is rich in something rare. Number, size, depth and grade of deposits are drawn separately.
  * - The first mine of every state gets real starter deposits with a floor that no setting undercuts.
  * - Worlds made before (no `geology`) are never touched: they keep their tonnes, and their pictures derive
  *   shapes from the tile and resource.
  */
 import { hash32 } from './biosphere';
+import { FAMILIES, FAMILY_IDS, layOre, plainOre, TOTAL_WEIGHT, type GeoProfile, type Province } from './ores';
 import { seedRng } from './rng';
-import { RESOURCES, type Body, type GameState, type Id, type Resource, type Sector, type Vein, type VeinForm, type VeinKind } from './types';
+import { RESOURCES, type Body, type GameState, type Id, type OreBody, type Resource, type Sector, type Vein, type VeinForm, type VeinKind } from './types';
 
 type Layer = Vein['layer'];
 export const VEIN_TILES = 4;
@@ -37,33 +41,60 @@ export const isDeepVein = (v: Pick<Vein, 'form'> | undefined): boolean => (v?.fo
 /** A depth range as an estimate: whole 100 m, never narrower than it is. */
 export const depthBand = (f: Pick<VeinForm, 'd0' | 'd1'>) => ({ d0: Math.floor(f.d0 / 100) * 100, d1: Math.ceil(f.d1 / 100) * 100 });
 
-type Province = 'mafic' | 'hydrothermal' | 'weathered' | 'basin';
 const PROVINCES: readonly Province[] = ['mafic', 'hydrothermal', 'weathered', 'basin'];
 interface Spec {
   res: Resource;
   group: Province;
   kind: VeinKind;
-  /** Mean reserve per tile of the body (t) and mean number of deposits per 64 tiles, by layer. */
+  likes: Partial<GeoProfile>;
+  rare: boolean;
+  /** Mean tonnes of one deposit and mean number of deposits per 64 tiles, by layer. */
   surface?: readonly [t: number, count: number];
   underground?: readonly [t: number, count: number];
 }
+/**
+ * ENDÜSTRİ-1 (geology 3): the number of deposits follows the family weights, their size the family's own mean
+ * (sim/ores). DEPOSITS is the mean number per 64 tiles of all families together, about what geology 2 had.
+ */
+const DEPOSITS = 27;
 const SPECS: readonly Spec[] = [
-  { res: 'silicate', group: 'weathered', kind: 'lens', surface: [1100, 2.6], underground: [3000, 2.6] },
-  { res: 'iron', group: 'mafic', kind: 'lens', surface: [480, 2.1], underground: [2500, 2.8] },
-  { res: 'carbon', group: 'basin', kind: 'seam', surface: [230, 1.6], underground: [720, 2] },
-  { res: 'copper', group: 'hydrothermal', kind: 'branch', surface: [230, 1.6], underground: [1000, 2.4] },
-  { res: 'aluminum', group: 'weathered', kind: 'seam', surface: [230, 1.3], underground: [1250, 2] },
-  { res: 'titanium', group: 'mafic', kind: 'dyke', surface: [36, 0.6], underground: [140, 1.2] },
-  { res: 'nickel', group: 'mafic', kind: 'cluster', surface: [20, 0.4], underground: [260, 1.1] },
-  { res: 'lithium', group: 'weathered', kind: 'dyke', surface: [9, 0.4], underground: [35, 0.7] },
-  { res: 'gold', group: 'hydrothermal', kind: 'dyke', surface: [1, 0.35], underground: [4, 0.5] },
-  { res: 'water', group: 'basin', kind: 'lens', underground: [1000, 1.8] },
-  { res: 'tungsten', group: 'hydrothermal', kind: 'dyke', underground: [22, 0.6] },
-  { res: 'uranium', group: 'basin', kind: 'cluster', underground: [9, 0.5] },
-  { res: 'iridium', group: 'mafic', kind: 'cluster', underground: [0.7, 0.3] },
-  { res: 'platinum', group: 'mafic', kind: 'cluster', underground: [0.9, 0.3] },
+  ...FAMILY_IDS.map((res): Spec => {
+    const f = FAMILIES[res];
+    const count = (DEPOSITS * f.weight) / TOTAL_WEIGHT;
+    return { res, group: f.group, kind: f.kind, likes: f.likes, rare: f.weight <= 15, surface: [f.size[0], (count * f.open) / 1000], underground: [f.size[1], (count * (1000 - f.open)) / 1000] };
+  }),
+  { res: 'water', group: 'basin', kind: 'lens', likes: { ice: 1, ocean: 1 }, rare: false, underground: [35_000, 1.8] },
 ];
-const kindOf = (r: Resource): VeinKind => SPECS.find((s) => s.res === r)!.kind;
+const OLD_KIND: Partial<Record<Resource, VeinKind>> = { silicon: 'lens', gold: 'dyke', iridium: 'cluster', platinum: 'cluster' };
+const kindOf = (r: Resource): VeinKind => SPECS.find((s) => s.res === r)?.kind ?? OLD_KIND[r]!;
+
+/**
+ * ENDÜSTRİ-1: five continuous traits of a body (0..1000), from the seed and from what the body is: its sea, its
+ * temperature, whether it is a small body. The start body stays near the middle, others reach the ends.
+ */
+export function profileOf(seed: number, body: Pick<Body, 'id' | 'kind' | 'climate' | 'seaLevelM' | 'sectors'>, home: boolean): GeoProfile {
+  const g = hash32(seed, body.id, 0x31);
+  const u = (k: number) => hash32(g, k, 3) / 4294967296;
+  const small = body.kind === 'asteroid';
+  const n = Math.max(1, body.sectors.length);
+  const wet = body.sectors.filter((q) => q.elevationM < body.seaLevelM).length / n;
+  const cold = small ? 0.3 : Math.max(0, Math.min(1, (270 - (body.climate?.tempK ?? 200)) / 170));
+  const mix = (roll: number, known: number, share: number) => Math.round(1000 * (home ? 0.3 + 0.4 * roll : roll) * (1 - share) + 1000 * known * share);
+  // A small body is mostly one thing: metal, rock or ice with carbon.
+  const kind = small ? hash32(g, 9) % 3 : -1;
+  const lean = (k: number, roll: number) => (small ? (kind === k ? 0.7 + 0.3 * roll : 0.25 * roll) : roll);
+  return { rock: mix(lean(0, u(1)), 0.5, 0.2), metal: mix(lean(1, u(2)), 0.5, 0), volcanic: small ? 0 : mix(u(3), 0.5, 0), ocean: mix(small ? lean(2, u(4)) * 0.5 : u(4), Math.min(1, wet * 1.6), small ? 0 : 0.6), ice: mix(lean(2, u(5)), cold, small ? 0 : 0.7) };
+}
+/** How well a body suits a family (permille; 1000: an ordinary world). */
+export function suits(p: GeoProfile, likes: Partial<GeoProfile>): number {
+  let a = 0;
+  let w = 0;
+  for (const [k, v] of Object.entries(likes) as [keyof GeoProfile, number][]) {
+    a += p[k] * v;
+    w += v;
+  }
+  return Math.round((2 * a) / Math.max(1, w));
+}
 
 /** Surface tiles hold at most one natural deposit, buried layers two at different depths. */
 const PER_TILE: Readonly<Record<Layer, number>> = { surface: 1, underground: 2 };
@@ -71,13 +102,6 @@ const PER_TILE: Readonly<Record<Layer, number>> = { surface: 1, underground: 2 }
 const EMPTY_FLOOR: Readonly<Record<Layer, number>> = { surface: 600, underground: 450 };
 /** Number of deposits relative to the normal setting (permille), by abundance step. */
 const countShare = (a: number) => (a <= 100 ? 800 + (a - 50) * 4 : 1000 + (a - 100) * 3);
-
-/** Asteroid families: what a small body is made of (permille per group; the rest 1000). */
-const FAMILY: readonly Partial<Record<Province, number>>[] = [
-  { basin: 2600, mafic: 350, hydrothermal: 350 },
-  { weathered: 1500, mafic: 900 },
-  { mafic: 3200, hydrothermal: 1400, weathered: 350, basin: 150 },
-];
 
 const map = (sec: Sector, layer: Layer) => (layer === 'surface' ? sec.surface : sec.underground);
 /** Catalogue order, no empty entries. */
@@ -97,6 +121,7 @@ interface Lode {
   base: number;
   weights: number[];
   form: VeinForm;
+  ore: OreBody;
   /** Lowest abundance step at which it exists. */
   from: number;
 }
@@ -121,21 +146,24 @@ function lodesOf(seed: number, body: Body, home: boolean, abundance: number): Lo
     at: Math.floor(((k + 0.15 + 0.7 * frac(1, k)) * n) / count) % n,
     kind: PROVINCES[Math.floor(frac(2, k) * PROVINCES.length)]!,
   }));
-  const family = body.kind === 'asteroid' ? FAMILY[hash32(g, 3) % FAMILY.length]! : {};
+  const profile = profileOf(seed, body, home);
   const out: Lode[] = [];
-  const want: { spec: Spec; layer: Layer; j: number; from: number; size: number }[] = [];
+  const want: { spec: Spec; layer: Layer; j: number; from: number; size: number; fit: number }[] = [];
   SPECS.forEach((spec, k) => {
-    // The start body is an ordinary world; others are poor in one thing and rich in another.
-    const rich = home ? 0.8 + 0.5 * frac(10, k) : 0.25 + 1.9 * frac(10, k) * (0.6 + 0.4 * frac(10, k));
-    const bias = (family[spec.group] ?? 1000) / 1000;
+    // How often a family occurs and how large its deposits are: two separate draws, both leaning on the traits.
+    const fit = suits(profile, spec.likes) / 1000;
+    const lean = home ? 0.5 + 0.5 * fit : fit ** 1.5;
+    // Now and then a world is rich in something rare.
+    const rich = spec.rare && frac(12, k) < 0.1 ? 3 : 1;
+    const bulk = (home ? 0.8 + 0.4 * frac(10, k) : 0.4 + 1.2 * frac(10, k)) * (0.75 + 0.25 * fit) * (rich > 1 ? 1.4 : 1);
     for (const layer of ['surface', 'underground'] as const) {
       const q = spec[layer];
       if (!q) continue;
-      const mean = (q[1] * n * Math.sqrt(bias)) / 64;
+      const mean = (q[1] * n * lean * rich) / 64;
       const roll = frac(11, k, layer === 'surface' ? 1 : 2);
       const at = (a: number) => Math.floor((mean * countShare(a)) / 1000 + roll);
-      const size = ((q[0] * 64) / q[1]) * rich * Math.sqrt(bias);
-      for (let j = 0; j < at(ABUNDANCE_MAX); j++) want.push({ spec, layer, j, from: ABUNDANCE_STEPS.find((a) => at(a) > j)!, size });
+      const size = q[0] * bulk;
+      for (let j = 0; j < at(ABUNDANCE_MAX); j++) want.push({ spec, layer, j, from: ABUNDANCE_STEPS.find((a) => at(a) > j)!, size, fit: Math.round(fit * 1000) });
     }
   });
   // Lower settings first: what they place is where it is at every higher one. Rare things before common rock.
@@ -171,6 +199,7 @@ function lodesOf(seed: number, body: Body, home: boolean, abundance: number): Lo
         spec: w.spec, layer: w.layer, tiles, from: w.from,
         base: w.size * (0.4 + 1.8 * u(8) * u(8)),
         weights: tiles.map((_, x) => 0.5 + u(70 + x)),
+        ore: layOre(w.spec.res, h, w.fit),
         form: { kind: w.spec.kind, d0, d1, s: tiles.map((i) => hash32(h, i, 14) & 0xffff) },
       };
       out.push(lode);
@@ -181,9 +210,9 @@ function lodesOf(seed: number, body: Body, home: boolean, abundance: number): Lo
   return out;
 }
 
-function addVein(state: Pick<GameState, 'nextId'>, body: Body, res: Resource, layer: Layer, tiles: readonly number[], form: VeinForm): Vein {
+function addVein(state: Pick<GameState, 'nextId'>, body: Body, res: Resource, layer: Layer, tiles: readonly number[], form: VeinForm, ore: OreBody): Vein {
   const order = tiles.map((i, k) => [i, form.s[k]!] as const).sort((a, b) => a[0] - b[0]);
-  const v: Vein = { id: state.nextId++, resource: res, layer, sectors: order.map((x) => x[0]), form: { ...form, s: order.map((x) => x[1]) } };
+  const v: Vein = { id: state.nextId++, resource: res, layer, sectors: order.map((x) => x[0]), form: { ...form, s: order.map((x) => x[1]) }, ore };
   (body.veins ??= []).push(v);
   return v;
 }
@@ -195,7 +224,7 @@ export function layGeology(state: Pick<GameState, 'config' | 'bodies' | 'nextId'
     if (body.surfaceKind !== 'rocky' || !body.sectors.length) continue;
     const home = body.id === state.homeBodyId;
     const abundance = home ? abundanceOf(state.config) : 100;
-    body.geology = 2;
+    body.geology = 3;
     delete body.veins;
     for (const sec of body.sectors) {
       sec.surface = {};
@@ -208,11 +237,13 @@ export function layGeology(state: Pick<GameState, 'config' | 'bodies' | 'nextId'
         const here = lodes.filter((l) => l.spec === spec && l.layer === layer);
         const sum = (list: Lode[]) => list.reduce((a, l) => a + l.base, 0);
         // The setting scales the body's reserve of a resource, however it is shared among the deposits.
-        const scale = here.length ? (sum(normal.filter((l) => l.spec === spec && l.layer === layer)) || sum(here)) * (abundance / 100) / sum(here) : 0;
+        // What only a rich setting has comes in its own size: it adds to the reserve, it does not double.
+        const usual = sum(normal.filter((l) => l.spec === spec && l.layer === layer));
+        const scale = !here.length ? 0 : usual ? (usual * (abundance / 100)) / sum(here) : 1;
         for (const l of here) {
           const all = l.weights.reduce((a, w) => a + w, 0);
           l.tiles.forEach((i, k) => (map(body.sectors[i]!, layer)[spec.res] = Math.max(1, Math.round((l.base * scale * l.weights[k]!) / all))));
-          addVein(state, body, spec.res, layer, l.tiles, l.form);
+          addVein(state, body, spec.res, layer, l.tiles, l.form, l.ore);
         }
       }
     for (const sec of body.sectors) for (const layer of ['surface', 'underground'] as const) tidy(sec, layer);
@@ -240,7 +271,7 @@ export function layStarter2(state: Pick<GameState, 'config' | 'homeBodyId' | 'ne
     tidy(sec, 'surface');
     if (body.veins?.some((v) => v.layer === 'surface' && v.resource === res && v.sectors.includes(tile))) return;
     const h = hash32(hash32(body.id, tile, 0x57), salt, n);
-    addVein(state, body, res, 'surface', [tile], { kind: kindOf(res), d0: 0, d1: 40 + (h % 70), s: [h & 0xffff] });
+    addVein(state, body, res, 'surface', [tile], { kind: kindOf(res), d0: 0, d1: 40 + (h % 70), s: [h & 0xffff] }, plainOre(res));
   };
   put('silicate', mine, 1);
   put('iron', mine, 2);

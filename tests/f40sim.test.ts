@@ -393,7 +393,8 @@ describe('deposits, survey and mining (F4.0-03)', () => {
     run(s, DAY_TICKS);
     const mined = raw(col.stock) - stock0;
     expect(mined).toBeGreaterThan(0);
-    expect(mined).toBeLessThanOrEqual(24 * MINE_RATE * ((cap.buildings.mine ?? 0) + (cap.undergroundBuildings.mine ?? 0)));
+    // ENDÜSTRİ-1: rich rock gives up to 30 % more than the usual grade (sim/ores gradeYield).
+    expect(mined).toBeLessThanOrEqual(1.3 * 24 * MINE_RATE * ((cap.buildings.mine ?? 0) + (cap.undergroundBuildings.mine ?? 0)));
     const dep = Object.keys(before).reduce((a, k) => a + ((before as Record<string, number>)[k]! - ((cap.surface as Record<string, number>)[k] ?? 0)), 0);
     expect(dep).toBe(mined);
   });

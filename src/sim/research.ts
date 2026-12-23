@@ -42,6 +42,8 @@ export type TechEffect =
   | { kind: 'building'; building: BuildingType }
   | { kind: 'recipe'; recipe: string }
   | { kind: 'rareMining' }
+  /** ENDÜSTRİ-1: a refinery wins further components from the ore its mines dig. */
+  | { kind: 'separation' }
   | { kind: 'excavate' }
   | { kind: 'crossHabitat'; medium: 'land' | 'liquid' }
   | { kind: 'rate'; target: RateTarget; permille: number }
@@ -88,7 +90,8 @@ export const TECHS: readonly TechDef[] = [
   T('B_EXTRACTION', 'B', 'Verimli çıkarım', 'Maden çıkarım hızı +%25.', { tech: 100 }, ['B_GEOLOGY'], [], [{ kind: 'rate', target: 'mine', permille: 250 }]),
   T('B_REFINING', 'B', 'Verimli rafinaj', 'Rafineri ve atölye parti hızı +%25.', { tech: 120 }, ['B_EXTRACTION'], [], [{ kind: 'rate', target: 'refine', permille: 250 }]),
   T('B_ALLOYS', 'B', 'Hafif alaşımlar', 'Rafineride hafif alaşım tarifi açılır.', { tech: 150 }, ['B_REFINING'], [], [{ kind: 'recipe', recipe: 'alloy' }]),
-  T('B_RARE', 'B', 'Nadir element çıkarımı', 'İridyum, platin, tungsten, altın, lityum ve uranyum madenle çıkarılabilir.', { tech: 260 }, ['B_REFINING', 'B_GEO_SURVEY'], [], [{ kind: 'rareMining' }]),
+  T('B_RARE', 'B', 'Nadir element çıkarımı', 'İridyum, platin, tungsten, altın, lityum, uranyum ve nadir toprak cevheri madenle çıkarılabilir.', { tech: 260 }, ['B_REFINING', 'B_GEO_SURVEY'], [], [{ kind: 'rareMining' }]),
+  T('B_SEPARATION', 'B', 'Yan ürün ayrıştırma', 'Çalışan bir rafineri, madenlerin çıkardığı cevherden ölçülmüş yan bileşenleri de ayırır (rafineri işinden pay alır). Ayrılmayan bileşen artıkta kalır.', { tech: 180 }, ['B_RARE'], [], [{ kind: 'separation' }]),
   T('B_SOLAR', 'B', 'Güneş toplayıcıları', 'Güneş toplayıcısı inşa edilebilir.', { tech: 50 }, [], [], [{ kind: 'building', building: 'solar' }]),
   T('B_GEOTHERMAL', 'B', 'Jeotermal ve hidrotermal enerji', 'Jeotermal santral / hidrotermal baca inşa edilebilir.', { tech: 60 }, [], [], [{ kind: 'building', building: 'geothermal' }]),
   T('B_STORAGE', 'B', 'Enerji depolama', 'Batarya kapasitesi +%50.', { tech: 90 }, [], ['B_SOLAR', 'B_GEOTHERMAL'], [{ kind: 'rate', target: 'battery', permille: 500 }]),
@@ -201,6 +204,7 @@ export function recipeLock(st: Pick<PoliticalState, 'research'>, recipe: string)
   const t = RECIPE_TECH[recipe];
   return t && !hasTech(st, t) ? `araştırma gerekli: ${TECH.get(t)!.name}` : null;
 }
+export const canSeparate = (st: Pick<PoliticalState, 'research'>) => hasTech(st, 'B_SEPARATION');
 export const canMineRare = (st: Pick<PoliticalState, 'research'>) => hasTech(st, 'B_RARE');
 export const canExcavate = (st: Pick<PoliticalState, 'research'>) => hasTech(st, 'B_UNDERGROUND');
 export const canCrossBuild = (st: Pick<PoliticalState, 'research'>, medium: 'land' | 'liquid') => hasTech(st, medium === 'land' ? 'A_LAND_LIFE' : 'A_AQUA_LIFE');

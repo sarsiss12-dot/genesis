@@ -11,11 +11,11 @@
  * Persistent map, live sight and last-seen records are kept apart (sim/sight).
  */
 import { canonicalHash } from '../sim/canonical';
-import type { Body, GameState, Id, Sector, Unit } from '../sim/types';
+import type { Body, GameState, Id, Resource, Sector, Unit } from '../sim/types';
 import { depthBand } from '../sim/geology';
 import { hasTech } from '../sim/researchState';
 import { buriedRead } from '../sim/veins';
-import { depositKnowledge, mapsFn, projectedDeposits } from '../sim/knowledge';
+import { depositKnowledge, mapsFn, oreKnowledge, projectedDeposits } from '../sim/knowledge';
 import { FOG_SECTOR_FIELDS, HIDDEN_SECTOR_FIELDS, type BodyView, type SectorView, type SkyBodyView, type StateView, type UnitView, type ViewState } from './protocol';
 import { isKnown } from '../sim/explore';
 import { bodyPositions, timeAt } from '../sim/orbit';
@@ -135,7 +135,11 @@ export function projectState(state: GameState, viewer: Id): ViewState {
         // KOMPLEKS-2.1: the shape too only of those members; its depth as finely as the viewer's knowledge allows.
         const fine = !me?.assayed || hasTech(me, 'B_GEO_SURVEY');
         const form = v.form && { ...v.form, ...(fine ? {} : depthBand(v.form)), s: v.form.s.filter((_, k) => seen[k]) };
-        return { ...v, sectors: v.sectors.filter((_, k) => seen[k]), ...(form ? { form } : {}) };
+        // ENDÜSTRİ-1: the rock as the viewer reads it; components not told apart yet, and what others dug, stay here.
+        const { ore: _ore, dug: _dug, ...rest } = v;
+        const k = me ? oreKnowledge(state, viewer, b, v) : null;
+        const ore = me ? k && { g: k.g, ...(k.parts?.length ? { with: k.parts.map((p) => [p.resource, p.share] as [Resource, number]) } : {}) } : null;
+        return { ...rest, ...(ore ? { ore } : {}), sectors: v.sectors.filter((_, k) => seen[k]), ...(form ? { form } : {}) };
       })
       .filter((v) => v.sectors.length > 0);
     outBodies.push({

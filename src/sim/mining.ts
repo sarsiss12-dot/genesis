@@ -13,14 +13,15 @@
  * - What leaves the ground is what enters the stock; a preview uses its own ledger and changes nothing.
  */
 import { isOcean } from './coords';
-import { depositKnowledge } from './knowledge';
+import { depositKnowledge, oreKnowledge, type OreKnowledge } from './knowledge';
+import { comesWith, gradeYield, methodOf, type Method } from './ores';
 import { layerAssayed, lockedReason, MATERIAL_LABEL, minableFor, MINE_RATE, powerAt, targetOf, type GridResult, type MinePlan } from './economy';
 import { canCrossBuild, techRate } from './research';
 import { blockedReason, designOf } from './speciesRules';
 import { buriedRead, VEIN_DEBIT_PER_SECTOR } from './veins';
 import { findComplex } from './macro';
 import { findBody } from './orbit';
-import { RESOURCES, type Body, type Colony, type GameState, type Id, type MineTarget, type PoliticalState, type Resource, type Sector } from './types';
+import { RESOURCES, type Body, type Colony, type GameState, type Id, type MineTarget, type OreBody, type PoliticalState, type Resource, type Sector } from './types';
 import type { ColonyFlows } from './life';
 
 type Layer = 'surface' | 'underground';
@@ -39,6 +40,9 @@ export interface Dig {
   /** permille */
   yield: number;
   vein?: Id;
+  ore?: OreBody;
+  /** Tonnes of the main component its vein gave so far. */
+  dug?: number;
   /** Authorised tiles of the deposit, nearest first. */
   members: number[];
 }
@@ -71,7 +75,7 @@ export function digsOf(state: GameState, st: PoliticalState, body: Body, sector:
         const id = v ? `v${v.id}` : `${res}:${i}`;
         if (seen.has(id)) continue;
         seen.add(id);
-        out.push({ res, sector: i, dist: d, yield: d ? NEIGHBOUR_YIELD : 1000, ...(v ? { vein: v.id } : {}), members: near(v ? v.sectors.filter((x) => mine(x) && (layer === 'surface' || buriedRead(st, body, x, res))) : [i]) });
+        out.push({ res, sector: i, dist: d, yield: Math.floor(((d ? NEIGHBOUR_YIELD : 1000) * gradeYield(v)) / 1000), ...(v ? { vein: v.id, ...(v.ore ? { ore: v.ore } : {}), dug: v.dug ?? 0 } : {}), members: near(v ? v.sectors.filter((x) => mine(x) && (layer === 'surface' || buriedRead(st, body, x, res))) : [i]) });
       }
     }
   }
@@ -102,12 +106,17 @@ export function mineGroups(sec: Sector): MineGroup[] {
 /** Stock at which a target counts as full: the stock target; for a chosen resource without one, MANUAL_STOCK. */
 export const stockLimit = (col: Colony, r: Resource, manual: boolean): number => (manual && col.targets[r] === undefined ? Math.max(targetOf(col, r), MANUAL_STOCK) : targetOf(col, r));
 
+/** Stock (t) up to which a by-product is kept: its own target, else a store that suits the colony's size. */
+export const sideStock = (col: Colony, r: Resource): number => (col.targets[r] !== undefined ? targetOf(col, r) : Math.max(targetOf(col, r), 50, Math.floor((400 * (col.scale ?? 1000)) / 1000)));
+
 interface HourInput {
   /** Working copy of the stock (raised by what is dug). */
   stock: Record<string, number>;
   /** Free room in the depots. */
   room: number;
   grid: GridResult;
+  /** Tonnes of by-products the refineries can still separate this hour (ENDÜSTRİ-1; 0: none). */
+  sep: number;
   /** Shared ledger of the hour. */
   ledger: DigLedger;
 }
@@ -124,6 +133,7 @@ export function planMines(state: GameState, st: PoliticalState, body: Body, col:
   const minable = minableFor(st);
   /** Taken from a tile by this plan only: not yet debited from the ground. */
   const taken: DigLedger = new Map();
+  const risen = new Map<Id, number>();
   const get = (m: DigLedger, k: string) => m.get(k) ?? 0;
   for (const sec of body.sectors) {
     if (sec.owner !== st.id || !((sec.buildings.mine ?? 0) + (sec.undergroundBuildings.mine ?? 0))) continue;
@@ -226,6 +236,20 @@ export function planMines(state: GameState, st: PoliticalState, body: Body, col:
       plan.reason = power < 1000 ? `enerji kısıtı %${Math.floor(power / 10)}` : why;
       hour.room -= amt;
       hour.stock[pick.res] = (hour.stock[pick.res] ?? 0) + amt;
+      // ENDÜSTRİ-1: what came up with it. A refinery with the technology keeps it; the rest goes to the tailings.
+      if (pick.vein !== undefined) {
+        const before = (pick.dug ?? 0) + (risen.get(pick.vein) ?? 0);
+        risen.set(pick.vein, amt + before - (pick.dug ?? 0));
+        for (const [r, share] of hour.sep > 0 && pick.ore?.with ? pick.ore.with : []) {
+          const up = comesWith(pick.ore!, share, before + amt) - comesWith(pick.ore!, share, before);
+          const t = Math.min(up, hour.sep, Math.max(0, hour.room), Math.max(0, sideStock(col, r) - (hour.stock[r] ?? 0)));
+          if (t <= 0) continue;
+          (plan.by ??= []).push([r, t]);
+          hour.sep -= t;
+          hour.room -= t;
+          hour.stock[r] = (hour.stock[r] ?? 0) + t;
+        }
+      }
     }
   }
   return out;
@@ -242,6 +266,9 @@ export interface MineOption {
   members: number;
   /** Why it cannot be dug today (technology), or null. */
   lock: string | null;
+  /** ENDÜSTRİ-1: how the nearest deposit is worked, and what the state knows of its rock. */
+  method: Method;
+  ore: OreKnowledge | null;
 }
 export function mineOptions(state: GameState, st: PoliticalState, body: Body, sector: number, layer: Layer): MineOption[] {
   const minable = minableFor(st);
@@ -261,7 +288,10 @@ export function mineOptions(state: GameState, st: PoliticalState, body: Body, se
       o.tonnes += tonnes;
       o.exact &&= exact;
       o.members += d.members.length;
-    } else by.set(d.res, { res: d.res, tonnes, exact, dist: d.dist, yield: d.yield, members: d.members.length, lock: minable.includes(d.res) ? null : (lockedReason(d.res, st) ?? 'maden değil') });
+    } else {
+      const v = body.veins?.find((x) => x.id === d.vein) ?? { id: 0, resource: d.res, layer, sectors: d.members };
+      by.set(d.res, { res: d.res, tonnes, exact, dist: d.dist, yield: d.yield, members: d.members.length, lock: minable.includes(d.res) ? null : (lockedReason(d.res, st) ?? 'maden değil'), method: methodOf(body, body.sectors[d.sector]!, v), ore: oreKnowledge(state, st.id, body, v) });
+    }
   }
   return [...by.values()].sort((a, b) => Number(!!a.lock) - Number(!!b.lock) || a.dist - b.dist || b.tonnes - a.tonnes || RESOURCES.indexOf(a.res) - RESOURCES.indexOf(b.res));
 }

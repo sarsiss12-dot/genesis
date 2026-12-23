@@ -49,7 +49,7 @@ import type { TickEvent } from './events';
 import { observationMilli, observeHour } from './sky';
 import { dockDemand, DOCK_CHARGE_KW, vehicleHour, vehicleProductionHour, vehicleStats } from './vehicles';
 import { hasTech } from './researchState';
-import { LAB_ORDER, buildingLock, canCrossBuild, canExcavate, canMineRare, claimSite, labOutput, LAB_TYPES, LAB_RATE, recipeLock, researchHour, techRate, type LabInput } from './research';
+import { LAB_ORDER, buildingLock, canCrossBuild, canExcavate, canMineRare, canSeparate, claimSite, labOutput, LAB_TYPES, LAB_RATE, recipeLock, researchHour, techRate, type LabInput } from './research';
 import {
   BUILDING_TYPES,
   MATERIALS,
@@ -94,6 +94,11 @@ export const MATERIAL_LABEL: Record<Material, string> = {
   gold: 'Altın',
   lithium: 'Lityum',
   uranium: 'Uranyum',
+  silicon: 'Silisyum',
+  magnesium: 'Magnezyum',
+  phosphate: 'Fosfat',
+  boron: 'Bor',
+  rareEarth: 'Nadir toprak',
   steel: 'Çelik',
   wire: 'Tel',
   alloy: 'Hafif alaşım',
@@ -103,7 +108,7 @@ export const MATERIAL_LABEL: Record<Material, string> = {
 };
 /** Short colour-blind-safe glyphs for deposits/materials (shape + letter, not colour alone). */
 export const MATERIAL_GLYPH: Record<Material, string> = {
-  water: '≈S', silicate: '▲Si', carbon: '●C', iron: '■Fe', nickel: '■Ni', iridium: '◆Ir', platinum: '◆Pt', copper: '■Cu', aluminum: '■Al', titanium: '■Ti', tungsten: '◆W', gold: '◆Au', lithium: '◆Li', uranium: '◆U', steel: '▣Çe', wire: '∿Te', alloy: '▣Al', components: '⚙Bi', fuel: '▽Ya', biomass: '❀Bk',
+  water: '≈S', silicate: '▲Ta', carbon: '●C', iron: '■Fe', nickel: '■Ni', iridium: '◆Ir', platinum: '◆Pt', copper: '■Cu', aluminum: '■Al', titanium: '■Ti', tungsten: '◆W', gold: '◆Au', lithium: '◆Li', uranium: '◆U', silicon: '◇Si', magnesium: '■Mg', phosphate: '●P', boron: '●B', rareEarth: '◆NT', steel: '▣Çe', wire: '∿Te', alloy: '▣Al', components: '⚙Bi', fuel: '▽Ya', biomass: '❀Bk',
 };
 
 /** Locked until technology (F5): rare/strategic resources, and liquids (pumps/tanks, not mines). */
@@ -142,12 +147,23 @@ export interface Recipe {
 export const RECIPES: readonly Recipe[] = [
   { id: 'steel', facility: 'refinery', out: 'steel', amount: 2, inputs: [{ iron: 2, carbon: 1 }, { iron: 2, nickel: 1 }], label: 'Çelik: 2 demir + 1 karbon (veya nikel) → 2' },
   { id: 'wire', facility: 'refinery', out: 'wire', amount: 2, inputs: [{ copper: 3 }, { aluminum: 4 }], label: 'Tel: 3 bakır (veya 4 alüminyum) → 2' },
-  { id: 'alloy', facility: 'refinery', out: 'alloy', amount: 1, inputs: [{ aluminum: 3 }, { titanium: 2 }], label: 'Hafif alaşım: 3 alüminyum (veya 2 titanyum) → 1' },
+  { id: 'alloy', facility: 'refinery', out: 'alloy', amount: 1, inputs: [{ aluminum: 3 }, { titanium: 2 }, { magnesium: 3 }], label: 'Hafif alaşım: 3 alüminyum (veya 2 titanyum, 3 magnezyum) → 1' },
   { id: 'fuel', facility: 'refinery', out: 'fuel', amount: 1, inputs: [{ carbon: 3 }], label: 'Sentetik yakıt: 3 karbon (rafineri enerjisiyle) → 1' },
   { id: 'components', facility: 'workshop', out: 'components', amount: 1, inputs: [{ steel: 2, wire: 1 }, { alloy: 1, wire: 1 }], label: 'Bileşen: 2 çelik + 1 tel (veya alaşım + tel) → 1' },
 ];
 /** Batches per facility per hour at full staffing and power. */
 export const FACILITY_RATE: Record<'refinery' | 'workshop', number> = { refinery: 4, workshop: 2 };
+
+/** ENDÜSTRİ-1: refinery work (thousandths of a batch) per tonne of by-product, and the most it may take of an hour. */
+export const SEPARATE_WORK = 250;
+export const SEPARATE_SHARE = 500;
+/** Tonnes of by-products a colony's refineries can separate in an hour: their real workers, power and time. */
+function separation(st: PoliticalState, body: Body, f: Pick<ColonyFlows, 'staffing' | 'efficiency'>, grid: GridResult): number {
+  if (!canSeparate(st)) return 0;
+  let work = 0;
+  for (const sec of body.sectors) if (sec.owner === st.id && count(sec, 'refinery')) work += layerPower(grid, sec, 'refinery');
+  return Math.floor((work * FACILITY_RATE.refinery * f.staffing.industry * f.efficiency * SEPARATE_SHARE) / (1_000_000 * 1000 * SEPARATE_WORK));
+}
 
 /** Species-world building costs (tonnes) and work (worker-hours). */
 /** F6.1-03: steel/wire a workshop leaves while the colony has no refinery (a pylon + a generator + spare). */
@@ -320,7 +336,7 @@ export const fullDepth = (st: Pick<PoliticalState, 'research'>): boolean => hasT
 /** Nothing more to learn from another analysis of this layer today (a deeper signal the instruments now reach is work left). */
 export function surveyDone(st: PoliticalState, body: Body, sector: number, layer: 'surface' | 'underground'): boolean {
   if (!layerAssayed(st, body.id, sector, layer)) return false;
-  if (layer === 'surface' || body.geology !== 2 || !fullDepth(st)) return true;
+  if (layer === 'surface' || !body.geology || !fullDepth(st)) return true;
   return RESOURCES.every((r) => !(body.sectors[sector]!.underground[r] ?? 0) || buriedRead(st, body, sector, r));
 }
 /**
@@ -974,6 +990,8 @@ export interface MinePlan {
   /** Tile beside it the deposit is reached on (absent: the own tile), and the tonnes debited per tile. */
   from?: number;
   take?: [number, number][];
+  /** ENDÜSTRİ-1: by-products separated from the same ore (t). */
+  by?: [Resource, number][];
   /** The chosen target rests; it works automatically meanwhile. */
   fallback?: boolean;
 }
@@ -987,6 +1005,8 @@ export interface EconomyPlan {
   grid: GridResult;
   mines: MinePlan[];
   facilities: FacilityPlan[];
+  /** By-products the refineries separate this hour (t); each takes SEPARATE_WORK of refinery work. */
+  sep: number;
   cap: number;
   reserved: MaterialMap;
   /** Expected change per material this hour (+ production, - use). */
@@ -1012,8 +1032,15 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
   const eff = f.efficiency;
   const refineRate = techRate(st, 'refine');
   // K2-3: every mine complex on its own target, one ledger of the ground for the whole hour (sim/mining).
-  const mines = planMines(state, st, body, col, f, { stock: stock as Record<string, number>, room: cap - total(stock) - total(reserved), grid, ledger });
-  for (const m of mines) if (m.res) addMat(delta, m.res, m.amount);
+  const mines = planMines(state, st, body, col, f, { stock: stock as Record<string, number>, room: cap - total(stock) - total(reserved), grid, sep: separation(st, body, f, grid), ledger });
+  let sep = 0;
+  for (const m of mines) {
+    if (m.res) addMat(delta, m.res, m.amount);
+    for (const [r, t] of m.by ?? []) {
+      addMat(delta, r, t);
+      sep += t;
+    }
+  }
   const facilities: FacilityPlan[] = [];
   // F6.1-03 (KI-0046): while the colony has no refinery its steel and wire cannot be replaced: the
   // workshop leaves a construction reserve (a pylon, a generator, the first refinery's grid).
@@ -1036,7 +1063,7 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
     // Fractional batches carry over (thousandths).
     const carry = col.craft[fac] ?? 0;
     const milli = carry + Math.floor((Math.floor((k * FACILITY_RATE[fac] * staff * power * eff) / 1_000_000) * refineRate) / 1000);
-    let n = Math.floor(milli / 1000);
+    let n = Math.max(0, Math.floor((milli - (fac === 'refinery' ? sep * SEPARATE_WORK : 0)) / 1000));
     if (power === 0) plan.reason = 'enerji yok veya şebeke bağlantısı yok';
     else if (staff === 0) plan.reason = 'işçi yok (sanayi işi)';
     let made = 0;
@@ -1082,7 +1109,7 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
   }
   const over = total(stock) + total(reserved) - cap;
   const overflow = over > 0 ? Math.max(1, Math.floor(over / 50)) : 0;
-  return { grid, mines, facilities, cap, reserved: canonicalMats(reserved), delta: canonicalMats(delta), overflow };
+  return { grid, mines, facilities, sep, cap, reserved: canonicalMats(reserved), delta: canonicalMats(delta), overflow };
 }
 
 /**
@@ -1116,6 +1143,16 @@ function applyPlan(state: GameState, st: PoliticalState, col: Colony, f: ColonyF
     }
     addMat(col.stock, m.res, m.amount);
     grossAdd(col, 'mined', m.amount, state.tick);
+    // ENDÜSTRİ-1: the vein remembers what it gave, so no whole tonne of a component is ever counted twice.
+    const v = m.vein === undefined ? undefined : body.veins?.find((x) => x.id === m.vein);
+    if (v) v.dug = (v.dug ?? 0) + m.amount;
+    for (const [r, t] of m.by ?? []) {
+      addMat(col.stock, r, t);
+      grossAdd(col, 'mined', t, state.tick);
+      if (st.found?.[r]) continue;
+      (st.found ??= {})[r] = { tick: state.tick, bodyId: body.id, sector: m.from ?? m.sector, layer: m.layer };
+      st.found = canonicalRes(st.found as Partial<Record<Resource, never>>);
+    }
   }
   for (const fp of plan.facilities) {
     const k = fp.count;
@@ -1125,7 +1162,7 @@ function applyPlan(state: GameState, st: PoliticalState, col: Colony, f: ColonyF
     const milli = (col.craft[fp.facility] ?? 0) + Math.floor((k * FACILITY_RATE[fp.facility] * f.staffing.industry * power * f.efficiency) / 1_000_000);
     const done = fp.batches.reduce((a, b) => a + b.n, 0);
     // Keep at most one batch of carry when production is blocked (no hoarding of time).
-    const rest = milli - done * 1000;
+    const rest = milli - done * 1000 - (fp.facility === 'refinery' ? plan.sep * SEPARATE_WORK : 0);
     col.craft[fp.facility] = Math.min(999, Math.max(0, rest));
     for (const b of fp.batches) {
       const r = RECIPES.find((x) => x.id === b.recipe)!;

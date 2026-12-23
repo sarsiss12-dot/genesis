@@ -11,14 +11,14 @@ export type Turns = number;
  * Raw resources (deposits, meteor composition). The F0 ids are kept in their
  * order; F4.0-03 appends the main metals (copper, aluminum, titanium) and the
  * rare/strategic group (tungsten, gold, lithium, uranium), which stay locked
- * until technology (F5).
+ * until technology (F5). ENDÜSTRİ-1 appends five ore families (sim/ores): ids are only ever added at the end.
  */
-export const RESOURCES = ['water', 'silicate', 'carbon', 'iron', 'nickel', 'iridium', 'platinum', 'copper', 'aluminum', 'titanium', 'tungsten', 'gold', 'lithium', 'uranium'] as const;
+export const RESOURCES = ['water', 'silicate', 'carbon', 'iron', 'nickel', 'iridium', 'platinum', 'copper', 'aluminum', 'titanium', 'tungsten', 'gold', 'lithium', 'uranium', 'silicon', 'magnesium', 'phosphate', 'boron', 'rareEarth'] as const;
 export type Resource = (typeof RESOURCES)[number];
 /** Integer tonnes per resource. Missing key = 0. */
 export type ResourceMap = Partial<Record<Resource, number>>;
 /** Resources considered rare: only obtained when actually present in a source. */
-export const RARE_RESOURCES: readonly Resource[] = ['iridium', 'platinum', 'tungsten', 'gold', 'lithium', 'uranium'];
+export const RARE_RESOURCES: readonly Resource[] = ['iridium', 'platinum', 'tungsten', 'gold', 'lithium', 'uranium', 'rareEarth'];
 /** Refined materials and components (F4.0-04), produced by recipes only. */
 export const PRODUCTS = ['steel', 'wire', 'alloy', 'components', 'fuel', 'biomass'] as const;
 export type Product = (typeof PRODUCTS)[number];
@@ -206,8 +206,8 @@ export interface Body {
   craters: Crater[];
   /** TERRAIN-1: relief version. Absent: the profile of worlds made before schema 13 (never changed for them). */
   relief?: 2;
-  /** KOMPLEKS-2.1: geology version. Absent: the ground of worlds made before schema 15 (never changed for them). */
-  geology?: 2;
+  /** KOMPLEKS-2.1: geology version (3 since ENDÜSTRİ-1). Absent: the ground of worlds made before schema 15. Never changed for an existing world. */
+  geology?: 2 | 3;
   /** F5.1-04: deposit veins linking adjacent sectors (sim/veins); absent = none. */
   veins?: Vein[];
 }
@@ -219,8 +219,17 @@ export interface Vein {
   layer: 'surface' | 'underground';
   /** Member sectors, ascending (a run may cross the 0/360 seam). */
   sectors: number[];
-  /** KOMPLEKS-2.1: shape and depth (geology 2 only). */
+  /** KOMPLEKS-2.1: shape and depth (geology 2 and later). */
   form?: VeinForm;
+  /** ENDÜSTRİ-1: what the rock is made of (every vein since schema 17). */
+  ore?: OreBody;
+  /** Tonnes of the main component mined so far: says which whole tonnes of the others came up with them. */
+  dug?: number;
+}
+/** Composition of an ore body in ppm of its mass: main component, others; the rest (never negative) is gangue. */
+export interface OreBody {
+  g: number;
+  with?: [Resource, number][];
 }
 export const VEIN_KINDS = ['lens', 'seam', 'dyke', 'branch', 'cluster'] as const;
 export type VeinKind = (typeof VEIN_KINDS)[number];
@@ -812,7 +821,7 @@ export type Depletion = 'finite' | 'long' | 'infinite';
 
 export interface GameState {
   /** 2 since F1.0 (underground slots), 6 since F3.0 (colonies, fauna, soil), 7 since F4.0 (local economy); older saves are migrated. */
-  schema: 16;
+  schema: 17;
   config: WorldConfig;
   tick: number;
   /**

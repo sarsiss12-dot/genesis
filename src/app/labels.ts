@@ -69,7 +69,7 @@ export function bodyLabel(state: GameState, viewer: Id | null, bodyId: Id): stri
 
 /** KOMPLEKS-2.1: how deep the read deposits of a tile lie: each by its own vein, else the tile's one layer depth (old worlds). */
 export function deepDepth(b: Body, sec: Sector, k: DepositKnowledge): string {
-  if (b.geology !== 2) return depthText(k.level, sec.undergroundDepthM);
+  if (!b.geology) return depthText(k.level, sec.undergroundDepthM);
   if (!k.items.length) return `${(k.below ? SHALLOW_M : DEEPEST_M).toLocaleString('tr-TR')} m derinliğe kadar okundu`;
   return k.items
     .map((it) => {

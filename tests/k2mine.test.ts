@@ -168,7 +168,7 @@ describe('K2-3 one ledger of the ground', () => {
     const grid = planHour(w.s.state, w.st, w.col, f, w.s.state.tick, false).grid;
     for (const c of grid.components) c.satisfaction.mine = 1000;
     const ledger: DigLedger = new Map();
-    const run = () => planMines(w.s.state, w.st, w.body, w.col, f, { stock: { }, room: 1e6, grid, ledger }).filter((m) => m.sector === w.sec.index);
+    const run = () => planMines(w.s.state, w.st, w.body, w.col, f, { stock: { }, room: 1e6, sep: 0, grid, ledger }).filter((m) => m.sector === w.sec.index);
     const p = run();
     expect(p.reduce((a, m) => a + m.amount, 0)).toBe(VEIN_DEBIT_PER_SECTOR);
     expect(p.some((m) => /saatlik verimi/.test(m.reason ?? ''))).toBe(true);
@@ -185,7 +185,7 @@ describe('K2-3 one ledger of the ground', () => {
     for (const c of grid.components) c.satisfaction.mine = 1000;
     const run = (room = 1e6) => {
       const ledger: DigLedger = new Map();
-      const m = planMines(w.s.state, w.st, w.body, w.col, f, { stock: {}, room, grid, ledger }).find((q) => q.complex === w.cx.id)!;
+      const m = planMines(w.s.state, w.st, w.body, w.col, f, { stock: {}, room, sep: 0, grid, ledger }).find((q) => q.complex === w.cx.id)!;
       return { amount: m.amount, reason: m.reason, debit: [...ledger.values()].reduce((a, b) => a + b, 0) };
     };
     expect(run().amount).toBeGreaterThan(0);

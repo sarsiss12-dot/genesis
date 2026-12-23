@@ -23,7 +23,7 @@
 import { isKnown } from './explore';
 import { hasTech } from './researchState';
 import { buriedRead } from './veins';
-import { RESOURCES, type Body, type GameState, type Id, type PoliticalState, type Resource, type ResourceMap, type Sector } from './types';
+import { RESOURCES, type Body, type GameState, type Id, type PoliticalState, type Resource, type ResourceMap, type Sector, type Vein } from './types';
 
 export type DepositLevel = 'unknown' | 'detected' | 'analysed' | 'measured';
 
@@ -59,6 +59,11 @@ export const RESOURCE_SYMBOL: Record<Resource, string> = {
   gold: 'Au',
   lithium: 'Li',
   uranium: 'U',
+  silicon: 'Si',
+  magnesium: 'Mg',
+  phosphate: 'P',
+  boron: 'B',
+  rareEarth: 'NT',
 };
 export const UNKNOWN_SYMBOL = '?';
 
@@ -140,6 +145,36 @@ export function depositKnowledge(state: Pick<GameState, 'states'>, viewer: Id | 
     if (below > 0) return { level: precise ? 'measured' : 'analysed', signal: 0, items, below: below as 1 | 2 | 3 };
   }
   return { level: precise ? 'measured' : 'analysed', signal: 0, items };
+}
+
+/** ENDÜSTRİ-1: what the viewer knows about the rock of a deposit. */
+export interface OreKnowledge {
+  /** Share of the main component (ppm of the ore mass); `exact` false: a rough estimate. */
+  g: number;
+  exact: boolean;
+  /** Further components by share, largest first; null: not told apart yet (takes B_GEO_SURVEY). */
+  parts: { resource: Resource; share: number }[] | null;
+}
+export const roughGrade = (g: number): number => roundSig(g, 1);
+/**
+ * The ore of a vein for a viewer: nothing without an analysed tile of it; an analysis tells the rough grade, the
+ * precise survey the exact one and the other components. The one reader for cards, AI and the network view.
+ */
+export function oreKnowledge(state: Pick<GameState, 'states'>, viewer: Id | null | undefined, body: Body, v: Vein): OreKnowledge | null {
+  const me = stateOf(state, viewer);
+  if (!me || !v.ore) return null;
+  const read = v.sectors.some((i) => {
+    if (me.known && !isKnown(me, body.id, i)) return false;
+    return v.layer === 'surface' ? analysed(me, body.id, i) : buriedRead(me, body, i, v.resource);
+  });
+  if (!read) return null;
+  if (me.assayed && !hasTech(me, 'B_GEO_SURVEY')) return { g: roughGrade(v.ore.g), exact: false, parts: null };
+  return { g: v.ore.g, exact: true, parts: (v.ore.with ?? []).map(([resource, share]) => ({ resource, share })).sort((a, b) => b.share - a.share) };
+}
+/** Share of the ore mass as text: percent, or grams per tonne for traces. */
+export function shareText(ppm: number, exact = true): string {
+  const p = ppm / 10_000;
+  return (exact ? '' : '~') + (ppm < 1000 ? `${ppm} g/t` : `%${(p >= 10 ? Math.round(p) : Math.round(p * 10) / 10).toLocaleString('tr-TR')}`);
 }
 
 /** Player-facing text of a deposit reading. */

@@ -103,6 +103,11 @@ export const RESOURCE_COLOR: Readonly<Record<Resource, string>> = {
   gold: '#c9a24a',
   lithium: '#b37e99',
   uranium: '#8aa653',
+  silicon: '#d3cbe0',
+  magnesium: '#9fb58a',
+  phosphate: '#c0b05a',
+  boron: '#8a79b8',
+  rareEarth: '#c4785f',
 };
 export interface OverlayData {
   bodyId: Id;
@@ -145,7 +150,7 @@ export function buildOverlay(state: GameState, viewer: Id, bodyId: Id, flags: Ov
       const seeds = (v: Vein | undefined, r: Resource, i: number) => pieceSeed(bodyId, v, r, i);
       ks.forEach((k, i) => {
         if (k.level === 'unknown') return;
-        if (layer === 'underground' && (st.assayed || body.sectors[i]!.owner === viewer)) out.reach.set(i, body.geology === 2 && st.assayed && !st.deepest?.[String(bodyId)]?.includes(i) ? SHALLOW_M : DEEPEST_M);
+        if (layer === 'underground' && (st.assayed || body.sectors[i]!.owner === viewer)) out.reach.set(i, body.geology && st.assayed && !st.deepest?.[String(bodyId)]?.includes(i) ? SHALLOW_M : DEEPEST_M);
         if (k.level === 'detected') {
           if (k.signal > 0) out.survey.push({ sector: i, layer, material: null, glyph: UNKNOWN_SYMBOL, amount: null, exact: false, signal: k.signal, items: [] });
           return;

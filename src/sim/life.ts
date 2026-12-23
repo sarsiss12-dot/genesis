@@ -163,7 +163,7 @@ export function farmFactor(d: SpeciesDesign, body: Body, sec: Sector, w?: Pick<W
   const c = body.climate;
   let f: number;
   if (d.metabolism === 'phototroph') f = clamp(Math.floor(((c?.fluxPermille ?? 0) * (w?.light ?? 1000)) / 1000), 100, 1500);
-  else if (d.metabolism === 'chemotroph') f = body.geology === 2 || (sec.surface.iron ?? 0) > 0 || sec.excavatedSlots > 0 ? 1000 : 850;
+  else if (d.metabolism === 'chemotroph') f = body.geology || (sec.surface.iron ?? 0) > 0 || sec.excavatedSlots > 0 ? 1000 : 850;
   else {
     const diet = d.diet ?? 'omnivore';
     const fertile = floraCapEff(body, sec);

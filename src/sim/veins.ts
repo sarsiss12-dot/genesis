@@ -13,6 +13,7 @@
 import type { Body, GameState, PoliticalState, Resource, Vein } from './types';
 import { RESOURCES } from './types';
 import { isDeepVein, kindFor, pieceSeed } from './geology';
+import { plainOre } from './ores';
 export { RESOURCE_SYMBOL } from './knowledge';
 
 /** Most sectors in one vein (longer runs are split). */
@@ -45,12 +46,12 @@ export function buildVeins(state: Pick<GameState, 'nextId'>, body: Body): void {
       }
       if (start < 0) {
         // The whole ring holds it: split into chunks from 0.
-        for (let i = 0; i < n; i += VEIN_MAX_SECTORS) out.push({ id: state.nextId++, resource: res, layer, sectors: range(i, Math.min(n, i + VEIN_MAX_SECTORS)) });
+        for (let i = 0; i < n; i += VEIN_MAX_SECTORS) out.push({ id: state.nextId++, resource: res, layer, sectors: range(i, Math.min(n, i + VEIN_MAX_SECTORS)), ore: plainOre(res) });
         continue;
       }
       let run: number[] = [];
       const flush = () => {
-        for (let k = 0; k < run.length; k += VEIN_MAX_SECTORS) out.push({ id: state.nextId++, resource: res, layer, sectors: run.slice(k, k + VEIN_MAX_SECTORS).sort((a, b) => a - b) });
+        for (let k = 0; k < run.length; k += VEIN_MAX_SECTORS) out.push({ id: state.nextId++, resource: res, layer, sectors: run.slice(k, k + VEIN_MAX_SECTORS).sort((a, b) => a - b), ore: plainOre(res) });
         run = [];
       };
       for (let k = 1; k <= n; k++) {
@@ -82,7 +83,7 @@ export function buriedRead(st: Pick<PoliticalState, 'assayed' | 'deep' | 'deepes
   if (!st.assayed) return true;
   const k = String(body.id);
   if (!st.deep?.[k]?.includes(sector)) return false;
-  return body.geology !== 2 || !!st.deepest?.[k]?.includes(sector) || !isDeepVein(veinOf(body, 'underground', res, sector));
+  return !body.geology || !!st.deepest?.[k]?.includes(sector) || !isDeepVein(veinOf(body, 'underground', res, sector));
 }
 
 /**
@@ -147,5 +148,5 @@ export function attachSediment(state: Pick<GameState, 'nextId'>, body: Body, sec
       return;
     }
   }
-  body.veins = [...(body.veins ?? []), { id: state.nextId++, resource: res, layer: 'surface', sectors: [sector], ...(body.geology === 2 ? { form: { kind: kindFor(undefined, res), d0: 0, d1: 40, s: [pieceSeed(body.id, undefined, res, sector)] } } : {}) }];
+  body.veins = [...(body.veins ?? []), { id: state.nextId++, resource: res, layer: 'surface', sectors: [sector], ...(body.geology ? { form: { kind: kindFor(undefined, res), d0: 0, d1: 40, s: [pieceSeed(body.id, undefined, res, sector)] } } : {}), ore: plainOre(res) }];
 }

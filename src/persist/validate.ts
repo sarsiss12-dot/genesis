@@ -10,6 +10,21 @@ import { BIOCHEMS, SOLVENTS, validateSpecies } from '../sim/species';
 
 /** Structure of a sector's complexes. */
 /** K2-3: a chosen mining target. */
+/** ENDÜSTRİ-1: components are distinct, never the main one, and with it at most the whole rock. */
+function oreOk(res: unknown, o: { g?: unknown; with?: unknown } | undefined): boolean {
+  if (!o || typeof o !== 'object' || !whole(o.g)) return false;
+  if (o.with === undefined) return o.g <= 1_000_000;
+  if (!Array.isArray(o.with) || !o.with.length) return false;
+  let sum = o.g;
+  const seen = new Set<unknown>([res]);
+  for (const p of o.with as unknown[]) {
+    if (!Array.isArray(p) || p.length !== 2 || seen.has(p[0]) || !RESOURCES.includes(p[0] as never) || !whole(p[1])) return false;
+    seen.add(p[0]);
+    sum += p[1];
+  }
+  return sum <= 1_000_000;
+}
+const whole = (x: unknown): x is number => Number.isSafeInteger(x) && (x as number) >= 1;
 const targetOk = (t: unknown): boolean => typeof t === 'object' && t !== null && RESOURCES.includes((t as { res?: never }).res!) && [undefined, true].includes((t as { fallback?: true }).fallback);
 function macroErrors(v: unknown, nextId: number): string[] {
   const e: string[] = [];
@@ -56,7 +71,7 @@ export function validateState(s: unknown): string[] {
   const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   if (!isObj(s)) return ['state is not an object'];
   const st = s as unknown as GameState;
-  if (st.schema !== 16) e.push(`unsupported state schema ${String(st.schema)}`);
+  if (st.schema !== 17) e.push(`unsupported state schema ${String(st.schema)}`);
   if (!isObj(st.config)) e.push('config missing');
   else e.push(...validateConfig(st.config).map((x) => `config: ${x}`));
   if (!isInt(st.tick)) e.push('tick must be a non-negative integer');
@@ -122,7 +137,7 @@ export function validateState(s: unknown): string[] {
     }
     // F5.1-04: veins: unique ids, valid resource/layer, ascending member sectors, a sector in at most one vein per resource and layer.
     if (b.relief !== undefined && (b.relief !== 2 || b.surfaceKind !== 'rocky')) e.push(`body ${b.id}: unknown relief version ${String(b.relief)}`);
-    if (b.geology !== undefined && (b.geology !== 2 || b.surfaceKind !== 'rocky')) e.push(`body ${b.id}: unknown geology version ${String(b.geology)}`);
+    if (b.geology !== undefined && (![2, 3].includes(b.geology) || b.surfaceKind !== 'rocky')) e.push(`body ${b.id}: unknown geology version ${String(b.geology)}`);
     if (b.veins !== undefined) {
       const seen = new Set<string>();
       const vids = new Set<number>();
@@ -135,7 +150,9 @@ export function validateState(s: unknown): string[] {
             continue;
           }
           const f = v.form;
-          if (b.geology === 2 ? !isObj(f) || !VEIN_KINDS.includes(f.kind as never) || !isInt(f.d0) || !isInt(f.d1) || (f.d1 as number) <= (f.d0 as number) || !Array.isArray(f.s) || f.s.length !== (v.sectors as number[]).length || !f.s.every((x: unknown) => isInt(x)) : f !== undefined) e.push(`body ${b.id}: vein ${String(v.id)} has a bad shape`);
+          if (b.geology ? !isObj(f) || !VEIN_KINDS.includes(f.kind as never) || !isInt(f.d0) || !isInt(f.d1) || (f.d1 as number) <= (f.d0 as number) || !Array.isArray(f.s) || f.s.length !== (v.sectors as number[]).length || !f.s.every((x: unknown) => isInt(x)) : f !== undefined) e.push(`body ${b.id}: vein ${String(v.id)} has a bad shape`);
+          if (!oreOk(v.resource, v.ore)) e.push(`body ${b.id}: vein ${String(v.id)} has a bad ore`);
+          if (v.dug !== undefined && !isInt(v.dug, 1)) e.push(`body ${b.id}: vein ${String(v.id)} has bad dug tonnes`);
           vids.add(v.id as number);
           for (const x of v.sectors as number[]) {
             const k = `${String(v.layer)}:${String(v.resource)}:${x}`;

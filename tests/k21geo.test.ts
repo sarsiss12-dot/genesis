@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ABUNDANCE_STEPS, abundanceOf, isDeepVein, SHALLOW_M, STARTER_FLOOR } from '../src/sim/geology';
+import { plainOre } from '../src/sim/ores';
 import { mineOptions } from '../src/sim/mining';
 import { hashState, Session } from '../src/sim/session';
 import { DEFAULT_SPECIES, type SpeciesDesign } from '../src/sim/species';
@@ -102,9 +103,9 @@ describe('K21-1 abundance setting', () => {
       expect(full.sectors.filter((q) => !Object.keys(q.surface).length).length).toBeGreaterThanOrEqual(full.sectors.length * 0.5);
       expect(full.sectors.filter((q) => !Object.keys(q.surface).length && !Object.keys(q.underground).length).length).toBeGreaterThanOrEqual(full.sectors.length * 0.2);
       // What a poor world has is there, at the same place and depth, in a richer one.
-      const place = (b: Body) => new Set(b.veins!.map((v) => `${v.layer}:${v.resource}:${v.sectors.join()}:${v.form!.d0}`));
-      const rich = place(full);
-      for (const p of place(at.get(50)!)) expect(rich.has(p)).toBe(true);
+      // (A starter deposit can lie inside a wider natural one there: ENDÜSTRİ-1, seed t1-c.)
+      const rich = full.veins!;
+      for (const v of at.get(50)!.veins!) expect(rich.some((x) => x.layer === v.layer && x.resource === v.resource && x.form!.d0 === v.form!.d0 && v.sectors.every((i) => x.sectors.includes(i)))).toBe(true);
     }
   });
 
@@ -175,8 +176,8 @@ describe('K21-1 saves and views', () => {
     const exp = JSON.parse(readFileSync(new URL('./fixtures/save-v14-k2-species.expected.json', import.meta.url), 'utf8')) as Record<string, unknown> & { tile: number; complex: number; savedTick: number };
     const old = (JSON.parse(text) as { state: GameState }).state;
     const a = loadSave(text);
-    expect([a.migratedFrom, a.state.schema, a.state.tick]).toEqual([14, 16, exp.savedTick]);
-    expect(a.state.bodies.map((b) => [ground(b), b.veins])).toEqual(old.bodies.map((b) => [ground(b), b.veins]));
+    expect([a.migratedFrom, a.state.schema, a.state.tick]).toEqual([14, 17, exp.savedTick]);
+    expect(a.state.bodies.map((b) => [ground(b), b.veins?.map(({ ore: _o, ...v }) => v)])).toEqual(old.bodies.map((b) => [ground(b), b.veins]));
     expect(a.state.bodies.every((b) => b.geology === undefined)).toBe(true);
     const st = a.state.states[0]!;
     expect([st.known, st.assayed, st.deep, st.deepest, st.found, st.life!.colonies[0]!.stock]).toEqual([exp.known, exp.assayed, exp.deep, undefined, exp.found, exp.stock]);
@@ -185,6 +186,8 @@ describe('K21-1 saves and views', () => {
     // Only the schema number and the builders' identity (KOMPLEKS-3) differ from the old state.
     const plain = structuredClone(a.state);
     for (const b of plain.bodies) for (const sec of b.sectors) for (const c of sec.macro ?? []) for (const m of [c, ...c.modules]) { delete m.art?.mark; delete m.art?.craft; }
+    // … and since ENDÜSTRİ-1 every vein says it is one plain component.
+    for (const b of plain.bodies) for (const v of b.veins ?? []) { expect(v.ore).toEqual(plainOre(v.resource)); delete v.ore; }
     expect({ ...plain, schema: 14 }).toEqual(old);
     const run = () => {
       const s = new Session(loadSave(text).state);

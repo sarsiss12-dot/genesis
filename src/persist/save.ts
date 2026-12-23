@@ -11,6 +11,7 @@ import { migrateMacro } from './macroMigration';
 import { migrateK2 } from './k2Migration';
 import { stampIdentity } from '../sim/sites';
 import { buildVeins } from '../sim/veins';
+import { plainOre } from '../sim/ores';
 import { canonicalDesign, DEFAULT_SPECIES, isDesignV1, upgradeDesign, type SpeciesDesign } from '../sim/species';
 import { initialFlora } from '../sim/biosphere';
 import { initialFauna } from '../sim/ecology';
@@ -25,7 +26,7 @@ import { assignClimates, fittedGreenhouse } from '../sim/worldgen';
 import type { Body, Colony, PoliticalState, ResearchState } from '../sim/types';
 
 export const SAVE_FORMAT = 'genesis-save';
-export const SAVE_VERSION = 16;
+export const SAVE_VERSION = 17;
 
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
@@ -373,6 +374,17 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
     const state = save.state as GameState;
     (state as { schema: number }).schema = 16;
     stampIdentity(state);
+    return save;
+  },
+  /**
+   * 16 -> 17 (ENDÜSTRİ-1): five resource ids are added (none renamed or removed) and every vein states its ore.
+   * An existing deposit keeps its tonnes as the main component at the usual grade, without further components, so
+   * its mines dig exactly what they did. A vein that already has an ore is left alone (running it twice changes nothing).
+   */
+  16: (save) => {
+    const state = save.state as GameState;
+    (state as { schema: number }).schema = 17;
+    for (const b of state.bodies) for (const v of b.veins ?? []) v.ore ??= plainOre(v.resource);
     return save;
   },
 };
