@@ -5,7 +5,8 @@ import { FOCI, RESEARCH_PARALLEL, RESEARCH_QUEUE_MAX, TECH } from '../sim/resear
 import { SCIENCE_POOLS, PRODUCTS, RESOURCES, VEIN_KINDS, BUILDING_TYPES, COMPLEX_FAMILIES, LAYERS, JOBS, HARVEST_MODES, LABOR_MODES, MATERIALS, POWER_USES, ZONE_KINDS, ZONE_AUTO, ARCH_STYLES, VEHICLE_CLASSES, VEHICLE_SLOTS, VEHICLE_STYLES, type GameState, type MacroComplex } from '../sim/types';
 import { validateConfig } from '../sim/worldgen';
 import { PART } from '../sim/vehicles';
-import { ENV_IDS } from '../sim/environs';
+import { BRINE, ENV_IDS, type EnvId } from '../sim/environs';
+import { TAILINGS } from '../sim/tailings';
 import { KITS } from '../sim/kits';
 import { preferOk } from '../sim/processes';
 import { REACTOR_HOURS_PER_T } from '../sim/economy';
@@ -191,6 +192,12 @@ export function validateState(s: unknown): string[] {
       if (!isInt(sec.excavatedSlots) || sec.excavatedSlots > MAX_UNDERGROUND_SLOTS) e.push(`${w}: excavatedSlots out of range`);
       // KOMPLEKS-1: complexes hold the counts; unique ids, footprints inside the sector and apart, limits kept.
       if ('sites' in sec || 'complexes' in sec) e.push(`${w}: placed sites belong to saves before version 12`);
+      if (sec.heap !== undefined) {
+        const h = sec.heap;
+        const parts = Object.entries(h?.parts ?? {});
+        if (!isInt(h?.t) || (h.back !== undefined && !isInt(h.back, 1)) || (h.parts !== undefined && !parts.length) || parts.some(([k, v]) => !RESOURCES.includes(k as never) || !isInt(v, 1)) || parts.reduce((a, [, v]) => a + (v as number), 0) > h.t) e.push(`${w}: bad tailings heap`);
+      }
+      if (sec.drawn !== undefined && (!Object.keys(sec.drawn).length || Object.entries(sec.drawn).some(([k, v]) => !BRINE[k as EnvId] || !isInt(v, 1) || (v as number) > BRINE[k as EnvId]!.cap))) e.push(`${w}: bad dissolved stock`);
       if (sec.deepTarget !== undefined && !targetOk(sec.deepTarget)) e.push(`${w}: bad mining target`);
       if (sec.macro !== undefined) e.push(...macroErrors(sec.macro, st.nextId).map((x) => `${w}: ${x}`));
       if (sec.macro !== undefined || st.states?.some?.((x) => x.life)) {
@@ -378,9 +385,10 @@ function validateEconomy(c: Record<string, unknown>, w: string, b: { sectors: un
   if (!Array.isArray(po) || po.length !== POWER_USES.length || !POWER_USES.every((u) => po.includes(u))) e.push(`${w}: bad power order`);
   if (c.powerAlert !== undefined && c.powerAlert !== true) e.push(`${w}: bad power alert`);
   if (c.powerAlertOff !== undefined && (!Number.isSafeInteger(c.powerAlertOff) || (c.powerAlertOff as number) < 0)) e.push(`${w}: bad power alert time`);
+  if (c.tailings !== undefined && !TAILINGS.includes(c.tailings as never)) e.push(`${w}: bad way with tailings`);
   if (c.gross !== undefined) {
     const g = c.gross as Record<string, unknown>;
-    if (!isObjV(g) || !['mined', 'made'].every((k) => isIntV(g[k])) || !['firstMined', 'firstMade'].every((k) => Number.isSafeInteger(g[k]) && (g[k] as number) >= -1) || (g.refined !== undefined && !isIntV(g.refined)) || (g.env !== undefined && (!isObjV(g.env) || Object.entries(g.env).some(([k, v]) => !ENV_IDS.includes(k as never) || !isIntV(v)))) || (g.firstRefined !== undefined && !(Number.isSafeInteger(g.firstRefined) && (g.firstRefined as number) >= 0))) e.push(`${w}: bad gross ledger`);
+    if (!isObjV(g) || !['mined', 'made'].every((k) => isIntV(g[k])) || !['firstMined', 'firstMade'].every((k) => Number.isSafeInteger(g[k]) && (g[k] as number) >= -1) || (g.refined !== undefined && !isIntV(g.refined)) || (g.rework !== undefined && !isIntV(g.rework)) || (g.env !== undefined && (!isObjV(g.env) || Object.entries(g.env).some(([k, v]) => !ENV_IDS.includes(k as never) || !isIntV(v)))) || (g.firstRefined !== undefined && !(Number.isSafeInteger(g.firstRefined) && (g.firstRefined as number) >= 0))) e.push(`${w}: bad gross ledger`);
   }
   if (c.fuelReserve !== undefined && (!isIntV(c.fuelReserve) || (c.fuelReserve as number) > 1_000_000_000)) e.push(`${w}: bad fuel reserve`);
 }

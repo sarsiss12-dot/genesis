@@ -1,7 +1,7 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-23
-Sürmekte: **ENDÜSTRİ-2** — 2A (çevresel kaynaklar, işlenmiş sınıflar, kayıt 18, protokol 15) checkpoint'i tamam; 2B (artık, geri kazanım, sıvıdan mineral) ve son kabul sürüyor ([rapor](reports/ENDUSTRI-2.md)).
+Sürmekte: **ENDÜSTRİ-2** — 2A (çevresel kaynaklar, işlenmiş sınıflar, kayıt 18, protokol 15) ve 2B (artık yığını, geri kazanım, sıvıdan mineral) checkpoint'leri tamam; son kabul ölçümleri sürüyor ([rapor](reports/ENDUSTRI-2.md)).
 Son paket: **KOMPLEKS-3.1 + ENDÜSTRİ-1 — teslim edildi; gerçek Android ve ağ kabulü açık** ([istem](prompts/KOMPLEKS-3.1-ENDUSTRI-1.md); rapor [reports/KOMPLEKS-3.1-ENDUSTRI-1](reports/KOMPLEKS-3.1-ENDUSTRI-1.md)). Test edilen oyun kodu `eedd20d`; arayüz e2e 631/0. Araçlar limanda beklemiyor, sucul koloni deniz dibini kazıyor; yeni dünyalarda 15 cevher ailesi, tenör ve yan ürün var. Kayıt ve şema 17, protokol 14. Main merge, deploy ve Render değişikliği yok.
 
 | KOMPLEKS-3.1 + ENDÜSTRİ-1 | Durum | Commit |

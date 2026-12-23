@@ -1,6 +1,6 @@
 # ENDÜSTRİ-2 sözleşmesi — işlenmiş malzemeler
 
-**Durum: 1–4. adımlar kodlandı (ENDÜSTRİ-2A, DEC-0088, DEC-0089); 5. adım 2B, 6. adım sonraki paket.** Gerçek tarifler ve sayılar koddan üretilir: [bench/e2/processes.md](../../bench/e2/processes.md); çevresel kaynaklar: [bench/e2/surroundings.md](../../bench/e2/surroundings.md). Aşağıdaki sınıf tablosu ilk öneridir; koddan ayrıldığı yerde kod geçerlidir. Dayanak: [ORE_CATALOGUE](ORE_CATALOGUE.md), DEC-0085. İş kimlikleri: IND2-01 – IND2-10 ([ROADMAP_PRIORITY_V2](../ROADMAP_PRIORITY_V2.md)).
+**Durum: 1–5. adımlar kodlandı (2A: DEC-0088, DEC-0089; 2B: DEC-0090, DEC-0091); 6. adım sonraki paket.** Gerçek tarifler ve sayılar koddan üretilir: [bench/e2/processes.md](../../bench/e2/processes.md); çevresel kaynaklar: [bench/e2/surroundings.md](../../bench/e2/surroundings.md). Aşağıdaki sınıf tablosu ilk öneridir; koddan ayrıldığı yerde kod geçerlidir. Dayanak: [ORE_CATALOGUE](ORE_CATALOGUE.md), DEC-0085. İş kimlikleri: IND2-01 – IND2-10 ([ROADMAP_PRIORITY_V2](../ROADMAP_PRIORITY_V2.md)).
 
 ## Kurallar
 

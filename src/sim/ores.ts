@@ -122,7 +122,7 @@ export interface Method {
   layer: Vein['layer'] | null;
   /** Depth range (m) of what it reaches. */
   depth: readonly [number, number];
-  module: 'mine' | 'pump' | 'farm' | null;
+  module: 'mine' | 'collector' | null;
   /** Technologies it takes today. */
   tech: readonly string[];
   /** Open today, or the package that brings it. */
@@ -135,8 +135,8 @@ export const METHODS: readonly Method[] = [
   { id: 'seabed', label: 'Deniz tabanı madeni', site: 'seabed', layer: 'surface', depth: [0, 150], module: 'mine', tech: [], ready: true, note: 'sıvı tabanında maden modülü (sucul tür veya Sucul yaşam desteği)' },
   { id: 'underground', label: 'Yeraltı madeni', site: 'land', layer: 'underground', depth: [150, 1200], module: 'mine', tech: ['B_UNDERGROUND', 'B_DEEP_SURVEY'], ready: true, note: 'kazı yuvasında maden; önce derin tarama' },
   { id: 'deepBore', label: 'Derin sondaj', site: 'land', layer: 'underground', depth: [1200, 3000], module: 'mine', tech: ['B_UNDERGROUND', 'B_DEEP_SURVEY', 'C_INSTRUMENTS'], ready: true, note: '1.200 m altı; Bilimsel aletlerle yeniden taranmış karo' },
-  { id: 'brine', label: 'Sıvıdan ayrıştırma', site: 'liquid', layer: null, depth: [0, 0], module: 'pump', tech: [], ready: false, note: 'ENDÜSTRİ-2' },
-  { id: 'biological', label: 'Biyolojik toplama', site: 'life', layer: null, depth: [0, 0], module: 'farm', tech: [], ready: false, note: 'ENDÜSTRİ-2' },
+  { id: 'brine', label: 'Sıvıdan ayrıştırma', site: 'liquid', layer: null, depth: [0, 0], module: 'collector', tech: ['A_SOLVENT'], ready: true, note: 'denizde veya kıyıda çevre toplayıcı; karonun çözünmüş tuzu yavaş yenilenir, lityum için Nadir element çıkarımı' },
+  { id: 'biological', label: 'Biyolojik toplama', site: 'life', layer: null, depth: [0, 0], module: 'collector', tech: [], ready: true, note: 'çevre toplayıcı; yerli bitki örtüsünden endüstriyel biyokütle' },
   { id: 'asteroid', label: 'Asteroit madeni', site: 'smallBody', layer: 'surface', depth: [0, 3000], module: null, tech: [], ready: false, note: 'uzay paketleri' },
 ];
 const METHOD = new Map(METHODS.map((m) => [m.id, m]));

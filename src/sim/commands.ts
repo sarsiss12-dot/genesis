@@ -5,6 +5,7 @@
  */
 import { applyCollect, collectBlock } from './collect';
 import { ENV_IDS, type EnvId } from './environs';
+import { TAILINGS, type Tailings } from './tailings';
 import { preferOk } from './processes';
 import { autoSurveyHere } from './units';
 import { applyAssign, assignCheck, assignShape, type AssignCommand } from './assign';
@@ -78,6 +79,7 @@ export type Command =
   | { type: 'setAutoGrid'; on: boolean }
   /** ENDÜSTRİ-2: how a processed class is made: a general wish, one process, or null (automatic). */
   | { type: 'setRecipe'; bodyId: Id; material: Material; way: string | null }
+  | { type: 'setTailings'; bodyId: Id; mode: Tailings | null }
   /** F4.0-01 (KI-0026): host only. Hands a state to a human client or to the AI. */
   | { type: 'setController'; stateId: Id; controller: Controller }
   /** F4.0-07: bulk demolition orders over a sector range (0/360 wrap); critical losses need confirm. */
@@ -275,6 +277,9 @@ export function validateShape(env: unknown): Validation {
       if (c.amount !== null && (!isSafeInt(c.amount) || (c.amount as number) < 0 || (c.amount as number) > 1_000_000)) return fail('setTarget.amount must be 0..1000000 or null');
       if (c.reserve !== undefined && c.reserve !== null && (!isSafeInt(c.reserve) || (c.reserve as number) < 0 || (c.reserve as number) > 1_000_000)) return fail('setTarget.reserve must be 0..1000000 or null');
       return ok;
+    case 'setTailings':
+      if (!isSafeInt(c.bodyId)) return fail('setTailings.bodyId must be an integer');
+      return c.mode === null || TAILINGS.includes(c.mode as Tailings) ? ok : fail(`setTailings.mode must be null or one of ${TAILINGS.join(', ')}`);
     case 'setRecipe':
       if (!isSafeInt(c.bodyId)) return fail('setRecipe.bodyId must be an integer');
       if (!MATERIALS.includes(c.material as Material)) return fail('setRecipe.material unknown');
@@ -595,6 +600,7 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       const why = researchBlock(state.states.find((s) => s.id === issuer)!, cmd.op, cmd.tech, cmd.focus);
       return why ? fail(why) : ok;
     }
+    case 'setTailings':
     case 'setRecipe':
     case 'setTarget':
     case 'setPowerOrder': {
@@ -840,6 +846,12 @@ export function applyCommand(state: GameState, env: Envelope): void {
       else delete u.surveyDeep;
       u.surveyEnd = state.tick + unitSurveyTicks(state.states.find((x) => x.id === u.owner)!, u);
       u.explore = false;
+      return;
+    }
+    case 'setTailings': {
+      const col = colonyOf(state.states.find((s) => s.id === issuer)!, cmd.bodyId)!;
+      if (cmd.mode) col.tailings = cmd.mode;
+      else delete col.tailings;
       return;
     }
     case 'setRecipe': {

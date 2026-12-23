@@ -63,9 +63,10 @@ describe('E2A surroundings', () => {
     expect(grades(a)).toEqual(before);
   });
 
-  it('nothing rare is ambient, copper neither; every source has its regime and mark, and no number is infinite', () => {
+  it('nothing rare is endless, copper neither (lithium only as a small dissolved stock); every source has its regime and mark, and no number is infinite', () => {
     for (const id of ENV_IDS) {
-      expect((RARE_RESOURCES as readonly string[]).includes(ENV[id].res)).toBe(false);
+      expect((RARE_RESOURCES as readonly string[]).includes(ENV[id].res), id).toBe(id === 'brineLi');
+      if (id === 'brineLi') expect(ENV[id].regime).toBe('renewable');
       expect(ENV[id].res).not.toBe('copper');
       expect(REGIME_GLYPH[ENV[id].regime].length).toBe(1);
     }

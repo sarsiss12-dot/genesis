@@ -93,7 +93,7 @@ async function one(page, baseUrl, c, n, check) {
   const none = await text(page, '[data-role="collect-missing"]');
   await page.locator(card).scrollIntoViewIfNeeded();
   await shot('01-collector');
-  check(`e2 (${n}): the card offers the tile's own sources with regime mark, yield and suitability, and names what the tile does not have`, offers.length >= 2 && offers.some((o) => o[0] === 'stone') && offers.every((o) => (o[0] === 'flora' ? /↻/ : /∞/).test(o[1]) && /verim %/.test(o[2]) && /uygun|zayıf/.test(o[2])) && (offers.length === 8 || /Bu karoda yok/.test(none)), JSON.stringify({ offers, none }));
+  check(`e2 (${n}): the card offers the tile's own sources with regime mark, yield and suitability, and names what the tile does not have`, offers.length >= 2 && offers.some((o) => o[0] === 'stone') && offers.every((o) => (o[0].startsWith('brine') ? /kilitli/ : o[0] === 'flora' ? /↻/ : /∞/).test(o[1]) && /verim %/.test(o[2]) && /uygun|zayıf/.test(o[2])) && (!offers.some((o) => o[0].startsWith('brine')) || /araştırma gerekli/.test(await text(page, '[data-role="collect-lock"]'))) && (offers.length === 10 || /Bu karoda yok/.test(none)), JSON.stringify({ offers, none }));
   const mine = await text(page, '[data-role="mine-info"]');
   check(`e2 (${n}): the mine beside it is marked as a finite deposit with its reserve`, /◆ sonlu yatak · ~?[\d.]+ t kalan/.test(mine), mine);
 
@@ -166,6 +166,62 @@ async function one(page, baseUrl, c, n, check) {
   const q = await page.evaluate(() => { const g = window.__genesis.game; const c = g.state.states.find((s) => s.id === g.player).life.colonies[0]; return { prefer: c.prefer?.steel, quality: c.quality?.steel, line: document.querySelector('[data-role="ep-quality"]')?.textContent ?? '', on: document.querySelector('[data-prefer="light"]')?.getAttribute('aria-pressed') }; });
   await shot('07-light-steel');
   check(`e2 (${n}): the wish for a light alloy is followed and the stock tells its mixed quality`, q.prefer === 'light' && q.on === 'true' && q.quality?.[0] < 1000 && q.quality[0] >= 600 && /ağırlıklı ortalama.*kütle %/.test(q.line), JSON.stringify(q));
+
+  // 2B: the tailings of the mines, what is known of them, the way with them, and the flow of the last hour.
+  const heap = () => page.evaluate(() => {
+    const g = window.__genesis.game;
+    const b = g.state.bodies.find((q) => q.id === g.state.homeBodyId);
+    const c = g.state.states.find((s) => s.id === g.player).life.colonies[0];
+    const mine = b.sectors.filter((q) => q.owner === g.player && q.heap);
+    return { t: mine.reduce((a, q) => a + q.heap.t, 0), parts: mine.reduce((a, q) => a + Object.values(q.heap.parts ?? {}).reduce((x, v) => x + v, 0), 0), back: mine.reduce((a, q) => a + (q.heap.back ?? 0), 0), rework: c.gross?.rework ?? 0, way: c.tailings ?? 'auto', text: document.querySelector('[data-role="ep-tailings"]')?.textContent ?? '' };
+  });
+  const h0 = await heap();
+  const mark = () => page.evaluate(() => { const g = window.__genesis.game; const st = g.state.states.find((s) => s.id === g.player); st.research.done = [...new Set([...st.research.done, 'B_GEOLOGY', 'B_GEO_SURVEY', 'B_EXTRACTION', 'B_RARE', 'B_SEPARATION'])].sort(); });
+  // Declared set-up: 400 t of titanium in a heap of 90,000 t, as years of digging leave it, and the technology.
+  await page.evaluate(() => { const g = window.__genesis.game; const b = g.state.bodies.find((q) => q.id === g.state.homeBodyId); const q = b.sectors.find((x) => x.owner === g.player && x.heap); q.heap.t += 90400; q.heap.parts = { ...q.heap.parts, titanium: (q.heap.parts?.titanium ?? 0) + 400 }; g.state.states.find((s) => s.id === g.player).life.colonies[0].stock.titanium = 0; g.economyPanel.render(); });
+  const h1 = await heap();
+  await mark();
+  await page.locator('[data-role="ep-tailings-way"]').scrollIntoViewIfNeeded();
+  await page.locator('[data-tail="fill"]').tap();
+  await hours(page, 24);
+  if (!(await page.locator('[data-role="ep-flow"]').evaluate((d) => d.open))) await page.locator('[data-role="ep-flow"] summary').tap();
+  await wait(page, 200);
+  const h2 = await heap();
+  const flow = await text(page, '[data-role="ep-flow"]');
+  check(`e2 (${n}): digging leaves a heap; its contents are read only with the survey, then won back and the rock filled back`, h0.t > 0 && /ayırt edilmedi/.test(h1.text) && !/Ti /.test(h1.text) && h2.way === 'fill' && h2.back > 0 && h2.t < h1.t && h2.rework > 0 && h2.parts < h1.parts + 50 && /geri kazanılan/.test(h2.text), JSON.stringify({ h0, h1, h2 }));
+  check(`e2 (${n}): the flow of the last hour names what was dug, won back and made, with its input and waste`, /son saat/.test(flow) && /Artıktan: .*\+\d+ t/.test(flow) && /(◆ Maden|Çevre): /.test(flow), flow);
+  const fit3 = [];
+  for (const k of [70, 120, 100]) {
+    await page.evaluate((k) => { const g = window.__genesis.game; g.settings.hudScale = k; g.applyHudSettings(); g.economyPanel.render(); }, k);
+    await wait(page, 200);
+    await page.locator('[data-role="ep-tailings"]').scrollIntoViewIfNeeded();
+    fit3.push({ k, ...(await fits(page, '[data-role="ep-tailings"]', '.economy-panel')) });
+    if (k !== 70) await shot(k === 120 ? '08-tailings-hud120' : '08-tailings');
+  }
+  check(`e2 (${n}): tailings and flow fit at HUD 70, 100 and 120 %`, fit3.every((f) => !f.out && f.screen && (f.k === 70 || !f.small)), JSON.stringify(fit3));
+  await page.locator('[data-role="ep-flow"] summary').scrollIntoViewIfNeeded();
+  await shot('09-flow');
+
+  if (offers.some((o) => o[0] === 'brine')) {
+    await page.evaluate(([sector, complex]) => {
+      const g = window.__genesis.game;
+      const st = g.state.states.find((s) => s.id === g.player);
+      st.research.done = [...new Set([...st.research.done, 'A_ECOLOGY', 'A_SOLVENT'])].sort();
+      g.economyPanel.toggle(false);
+      g.focusSurface(g.state.homeBodyId, sector);
+      g.openComplex(g.state.homeBodyId, sector, complex);
+      g.hudUi.renderCard();
+    }, [at.sector, at.complex]);
+    await wait(page);
+    await page.locator('[data-role="collect-pick"][data-src="brine"]').scrollIntoViewIfNeeded();
+    await page.locator('[data-role="collect-pick"][data-src="brine"]').tap();
+    await hours(page, 48);
+    await page.locator(card).scrollIntoViewIfNeeded();
+    await wait(page);
+    await shot('11-brine');
+    const b = await page.evaluate((sector) => { const g = window.__genesis.game; const q = g.state.bodies.find((x) => x.id === g.state.homeBodyId).sectors[sector]; return { won: g.state.states.find((s) => s.id === g.player).life.colonies[0].gross.env.brine ?? 0, drawn: q.drawn?.brine ?? 0, text: document.querySelector('[data-role="collect-regime"]')?.textContent ?? '' }; }, at.sector);
+    check(`e2 (${n}): with the technology magnesium is washed out of the sea, from a stock that shrinks and comes back`, b.won > 0 && b.drawn > 0 && /Yenilenebilir: karonun suyunda .*çözünmüş/.test(b.text), JSON.stringify(b));
+  }
 
   const saved = await page.evaluate(() => { const G = window.__genesis; G.game.save(); const a = JSON.stringify(G.game.state.states.map((s) => s.life?.colonies)); G.game.load(); return a === JSON.stringify(G.game.state.states.map((s) => s.life?.colonies)); });
   check(`e2 (${n}): saved and loaded, source, wish and quality are the same`, saved);

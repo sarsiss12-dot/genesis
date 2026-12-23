@@ -18,6 +18,7 @@ import { buriedRead } from '../sim/veins';
 import { depositKnowledge, mapsFn, oreKnowledge, projectedDeposits } from '../sim/knowledge';
 import { FOG_SECTOR_FIELDS, HIDDEN_SECTOR_FIELDS, type BodyView, type SectorView, type SkyBodyView, type StateView, type UnitView, type ViewState } from './protocol';
 import { isKnown } from '../sim/explore';
+import { heapView } from '../sim/tailings';
 import { bodyPositions, timeAt } from '../sim/orbit';
 import { roughAtmosphere, skyLevel } from '../sim/sky';
 import { sightFn } from '../sim/sight';
@@ -153,7 +154,15 @@ export function projectState(state: GameState, viewer: Id): ViewState {
       sectors: sectors.map((s) => {
         const v = sectorView(s);
         if (s.owner !== viewer) hideSector(v);
-        else if (s.deepTarget) v.deepTarget = { ...s.deepTarget };
+        else {
+          if (s.deepTarget) v.deepTarget = { ...s.deepTarget };
+          // ENDÜSTRİ-2B: a heap and its dissolved salts are the owner's; what lies in the heap only as far as the state can tell it apart.
+          if (s.heap) {
+            const h = me ? heapView(me, s.heap) : s.heap;
+            v.heap = { t: h.t, ...(h.back ? { back: h.back } : {}), ...(h.parts ? { parts: { ...h.parts } } : {}) };
+          }
+          if (s.drawn) v.drawn = { ...s.drawn };
+        }
         // F5.0-02: deposits follow the single knowledge contract (unanalysed: unknown; analysed: estimate; measured: exact).
         if (me?.assayed) {
           const top = depositKnowledge(state, viewer, b, s, 'surface');

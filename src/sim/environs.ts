@@ -26,7 +26,7 @@ export const REGIME_LABEL: Record<Regime, string> = { ambient: 'çevresel (tüke
 /** Shape and letter, never colour alone. */
 export const REGIME_GLYPH: Record<Regime, string> = { ambient: '∞', renewable: '↻', deposit: '◆' };
 
-export const ENV_IDS = ['stone', 'sand', 'clay', 'rust', 'organic', 'borate', 'air', 'flora'] as const;
+export const ENV_IDS = ['stone', 'sand', 'clay', 'rust', 'organic', 'borate', 'air', 'flora', 'brine', 'brineLi'] as const;
 export type EnvId = (typeof ENV_IDS)[number];
 export type EnvMatter = Resource | 'biomass';
 export interface EnvSource {
@@ -47,6 +47,8 @@ export const ENV: Readonly<Record<EnvId, EnvSource>> = {
   borate: { id: 'borate', res: 'boron', via: 'ground', regime: 'ambient', name: 'Borlu tuz kabuğu', note: 'yalnız volkanik ve sulu havzalarda' },
   air: { id: 'air', res: 'carbon', via: 'air', regime: 'ambient', name: 'Havadan karbon', note: 'karbondioksit veya metan ayrıştırma; hava karbonsuzsa yok' },
   flora: { id: 'flora', res: 'biomass', via: 'life', regime: 'renewable', name: 'Yabani biyokütle', note: 'yerli bitki örtüsü; besin hasadıyla aynı stok' },
+  brine: { id: 'brine', res: 'magnesium', via: 'liquid', regime: 'renewable', name: 'Tuzdan magnezyum', note: 'denizde çözünmüş tuz; karonun suyu yavaş yenilenir' },
+  brineLi: { id: 'brineLi', res: 'lithium', via: 'liquid', regime: 'renewable', name: 'Tuzdan lityum', note: 'yalnız volkanik denizlerde; çok küçük ve çok yavaş yenilenen stok' },
 };
 
 // ------------------------------------------------------------------- the air
@@ -95,6 +97,33 @@ export const FLORA_T = 1;
  */
 export const AIR_CARBON_MAX = 3;
 
+/** ENDÜSTRİ-2B: dissolved salts one tile's liquid holds (kg), the part that comes back per day (permille), and the technology. */
+export const BRINE: Readonly<Partial<Record<EnvId, { cap: number; renew: number; tech: string }>>> = {
+  brine: { cap: 300_000, renew: 20, tech: 'A_SOLVENT' },
+  brineLi: { cap: 12_000, renew: 10, tech: 'B_RARE' },
+};
+/** Salts still in the tile's liquid (kg). */
+export const brineLeft = (sec: Pick<Sector, 'drawn'>, id: EnvId): number => Math.max(0, (BRINE[id]?.cap ?? 0) - (sec.drawn?.[id] ?? 0));
+export function brineDraw(sec: Pick<Sector, 'drawn'>, id: EnvId, kg: number): void {
+  const d = { ...sec.drawn, [id]: (sec.drawn?.[id] ?? 0) + kg };
+  sec.drawn = Object.fromEntries(ENV_IDS.filter((k) => d[k]).map((k) => [k, d[k]!]));
+}
+/** One day of renewal. */
+export function brineDay(sec: Pick<Sector, 'drawn'>): void {
+  if (!sec.drawn) return;
+  for (const [id, v] of Object.entries(sec.drawn) as [EnvId, number][]) {
+    const left = v - Math.floor((BRINE[id]!.cap * BRINE[id]!.renew) / 1000);
+    if (left > 0) sec.drawn[id] = left;
+    else delete sec.drawn[id];
+  }
+  if (!Object.keys(sec.drawn).length) delete sec.drawn;
+}
+/** Tile on or at the liquid (the shore has its own pans). */
+const atSea = (body: Body, sec: Sector): boolean => {
+  const n = body.sectors.length;
+  return [0, 1, n - 1].some((d) => isLiquidSector(body, body.sectors[(sec.index + d) % n]!));
+};
+
 const scaled = (base: number, trait: number, from: number) => (trait < from ? 0 : (base * trait) / 500);
 const suit2 = (a: number, b: number) => Math.min(a, b);
 
@@ -125,6 +154,13 @@ export function envGrade(body: Body, sec: Sector, id: EnvId): number {
       const a = airOf(body);
       const gas = Math.round((a.co2 ?? 0) * 0.27 + (a.methane ?? 0) * 0.75);
       return gas < 4 ? 0 : Math.min(AIR_CARBON_MAX, Math.floor((4 + gas / 8) * Math.min(1200, c!.pressureMbar) / 1000 / 2));
+    }
+    case 'brine':
+    case 'brineLi': {
+      // Salt dissolves in water and in ammonia, not in methane; it has to be washed out of the right rock.
+      if ((c?.liquid !== 'water' && c?.liquid !== 'ammonia') || !atSea(body, sec)) return 0;
+      const base = id === 'brine' ? scaled(16, suit2(t.rock, t.ocean), 400) : scaled(3, suit2(t.volcanic, t.ocean), 500);
+      return Math.floor((at(base) * (sea ? 1.25 : 0.5) * brineLeft(sec, id)) / BRINE[id]!.cap);
     }
     case 'flora': {
       const cap = floraCap(body, sec);

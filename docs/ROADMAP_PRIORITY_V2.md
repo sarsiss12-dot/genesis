@@ -198,8 +198,8 @@ Rapor [reports/KOMPLEKS-3.1-ENDUSTRI-1](reports/KOMPLEKS-3.1-ENDUSTRI-1.md). Mev
 | IND2-02 | Tariflerin `Process` verisine taşınması, sayılar aynı | IND2-01 | TAMAMLANDI (2A; aynı tohumda aynı durum özeti) |
 | IND2-03 | Yarı iletken, seramik/optik, kompozit, ısıya dayanıklı sınıflar | IND2-02 | TAMAMLANDI (2A) |
 | IND2-04 | Kalite ortalaması; alternatif tarifte kütle, dayanım, enerji farkı | IND2-03 | TAMAMLANDI (2A) |
-| IND2-05 | Artık yığını ve sonradan ayrıştırma, geri dönüşüm | IND2-02 | PLAN |
-| IND2-06 | Sıvıdan ayrıştırma ve biyolojik toplama | IND2-02 | PLAN |
+| IND2-05 | Artık yığını ve sonradan ayrıştırma, geri dönüşüm | IND2-02 | TAMAMLANDI (2B, DEC-0090) |
+| IND2-06 | Sıvıdan ayrıştırma ve biyolojik toplama | IND2-02 | TAMAMLANDI (2B, DEC-0091) |
 | IND2-07 | Enerji depolama ve nükleer yakıt sınıfları | IND2-04, araştırma ağacı | TAMAMLANDI (2A; reaktör isteğe bağlı) |
 | IND2-08 | Mekanik ve biyoorganik işlev eşdeğerleri | IND2-03 | KISMEN (yapı çizimleri 2A; sınıf adları ortak) |
 | IND2-09 | Otomasyon: tarif seçimi ve sınıf önceliği, YZ aynı kural | IND2-04 | TAMAMLANDI (2A) |

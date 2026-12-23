@@ -69,7 +69,7 @@ Hiçbir kimlik silinmedi veya yeniden adlandırılmadı.
 ## 6. Yan ürün
 
 - "Yan ürün ayrıştırma" araştırması ve **çalışan rafineri** gerekir. Rafineri saatinin en çok yarısını kullanır; bir ton, çeyrek parti iş tutar. İşçi ve enerji aynı rafinerinindir.
-- Teknoloji yoksa bileşen artıkta kalır ve sonradan geri kazanılamaz. Artık yığınından kazanım ENDÜSTRİ-2 konusudur.
+- Teknoloji yoksa bileşen karonun artık yığınında kalır; teknoloji gelince boş rafineri işiyle geri kazanılır (DEC-0090).
 - Depoyu doldurmamak için her yan ürünün bir üst sınırı var; sınırdaki ürün ayrılmaz.
 
 ## 7. Bilgi

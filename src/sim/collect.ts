@@ -6,12 +6,13 @@
  * only an owned tile. The planner lets mines come first: automatic collectors turn to what no mine of the colony
  * delivers, or what is really short. Whatever they win is booked as an open flow (`gross.env`), not as mined ore.
  */
-import { COLLECT_PER_TILE, COLLECT_T, ENV, ENV_IDS, envGrade, envOffers, FLORA_T, floraSpare, type EnvId, type EnvMatter } from './environs';
+import { BRINE, brineLeft, COLLECT_PER_TILE, COLLECT_T, ENV, ENV_IDS, envGrade, envOffers, FLORA_T, floraSpare, type EnvId, type EnvMatter } from './environs';
 import { fieldsOf, type ColonyFlows } from './life';
 import { basicShort, lowMark, powerAt, SIDE_RAW, targetOf, wantOf, type GridResult, type MinePlan } from './economy';
 import { kitRate } from './kits';
 import { stockLimit } from './mining';
-import { techRate } from './research';
+import { techRate, TECH } from './research';
+import { hasTech } from './researchState';
 import { designOf } from './speciesRules';
 import { findComplex } from './macro';
 import { findBody } from './orbit';
@@ -35,6 +36,11 @@ export interface CollectHour {
   room: number;
   grid: GridResult;
   mines: readonly MinePlan[];
+}
+/** Why a source cannot be worked yet (null: it can). Only dissolved salts take a technology of their own. */
+export function envLock(st: Pick<PoliticalState, 'research'>, id: EnvId): string | null {
+  const t = BRINE[id]?.tech;
+  return t && !hasTech(st, t) ? `araştırma gerekli: ${TECH.get(t)!.name}` : null;
 }
 export const carryKey = (id: EnvId): string => `env:${id}`;
 
@@ -81,11 +87,14 @@ export function planCollect(state: GameState, st: PoliticalState, body: Body, co
         plan.reason = `karonun toplama tavanı dolu (en çok ${COLLECT_PER_TILE} toplayıcı)`;
         continue;
       }
-      const spare = () => floraSpare(body, sec, fieldsOf(designOf(state, st.id), sec));
+      /** Whole tonnes a renewable source gives now. */
+      const spare = (id: EnvId) => (BRINE[id] ? Math.floor(brineLeft(sec, id) / 1000) : floraSpare(body, sec, fieldsOf(designOf(state, st.id), sec)) * FLORA_T);
       const closed = (id: EnvId): string | null => {
-        if (ENV[id].regime !== 'renewable') return null;
+        const lock = envLock(st, id);
+        if (lock || ENV[id].regime !== 'renewable') return lock;
+        if (BRINE[id]) return spare(id) < 1 ? 'çözünmüş tuz yenileniyor' : null;
         if (f.foodProd < f.foodUse) return 'besin açığı: yabani örtü besine bırakıldı';
-        return spare() < 1 ? 'örtü yenileniyor (sürdürülebilir sınır)' : null;
+        return spare(id) < 1 ? 'örtü yenileniyor (sürdürülebilir sınır)' : null;
       };
       let pick: EnvId | null = null;
       if (g.pick) {
@@ -131,12 +140,12 @@ export function planCollect(state: GameState, st: PoliticalState, body: Body, co
       if (plan.reason) continue;
       reach -= units;
       plan.milli = Math.floor((collectRate(st, f, units, plan.grade, power, sec.damage) * kit) / 1000);
-      if (src.regime === 'renewable') plan.milli = Math.min(plan.milli, spare() * FLORA_T * 1000);
+      if (src.regime === 'renewable') plan.milli = Math.min(plan.milli, spare(pick) * 1000);
       const k = carryKey(pick);
       const sum = (carry[k] ?? col.craft[k] ?? 0) + plan.milli;
       plan.amount = Math.min(Math.floor(sum / 1000), hour.room);
       carry[k] = sum % 1000;
-      if (src.regime === 'renewable') plan.flora = Math.ceil(plan.amount / FLORA_T);
+      if (src.regime === 'renewable') plan.flora = pick === 'flora' ? Math.ceil(plan.amount / FLORA_T) : 0;
       plan.reason = plan.milli <= 0 ? 'verim çok düşük (işçi/enerji)' : power < 1000 ? `enerji kısıtı %${Math.floor(power / 10)}` : units < g.units ? `karonun toplama tavanı: ${g.units - units} toplayıcı boşta` : null;
       hour.stock[src.res] = (hour.stock[src.res] ?? 0) + plan.amount;
       hour.room -= plan.amount;
@@ -159,7 +168,9 @@ export function collectBlock(state: GameState, stId: Id, bodyId: Id, sector: num
   const c = findComplex(sec, complex);
   if (!c) return 'kompleks yok';
   if (!c.modules.some((m) => m.type === 'collector')) return 'bu komplekste çevre toplayıcı yok';
-  return src !== null && envGrade(body, sec, src) <= 0 ? `${ENV[src].name}: bu karoda yok` : null;
+  if (src === null) return null;
+  const st = state.states.find((s) => s.id === stId)!;
+  return envGrade(body, sec, src) <= 0 ? `${ENV[src].name}: bu karoda yok` : envLock(st, src);
 }
 export function applyCollect(state: GameState, bodyId: Id, sector: number, complex: Id, src: EnvId | null): void {
   const c = findComplex(findBody(state, bodyId)!.sectors[sector]!, complex)!;

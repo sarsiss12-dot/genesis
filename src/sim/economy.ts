@@ -50,9 +50,10 @@ import { observationMilli, observeHour } from './sky';
 import { dockDemand, DOCK_CHARGE_KW, vehicleHour, vehicleProductionHour, vehicleStats } from './vehicles';
 import { hasTech } from './researchState';
 import { collectNeed, planCollect, type CollectPlan } from './collect';
-import { COLLECT_PER_TILE, COLLECT_T, ENV, envGrade, envOffers } from './environs';
+import { BRINE, brineDay, brineDraw, COLLECT_PER_TILE, COLLECT_T, ENV, envGrade, envOffers } from './environs';
 import { chooseWay, FACILITY_RATE, giveBack, LINES, mixQuality, PROCESS, processLock, tidyQuality, waysOf, type Line, type Process } from './processes';
 import { kitDay, kitRate } from './kits';
+import { applyRework, FILL_T, filling, heapAdd, heapFill, heapMine, planRework, REWORK, type Rework } from './tailings';
 import { LAB_ORDER, buildingLock, canCrossBuild, canExcavate, canMineRare, canSeparate, claimSite, labOutput, LAB_TYPES, LAB_RATE, researchHour, techRate, type LabInput } from './research';
 import {
   BUILDING_TYPES,
@@ -1038,6 +1039,8 @@ export interface EconomyPlan {
   facilities: FacilityPlan[];
   /** By-products the refineries separate this hour (t); each takes SEPARATE_WORK of refinery work. */
   sep: number;
+  /** ENDÜSTRİ-2B: components won back from the tailings (each counts REWORK times in `sep`). */
+  rework: Rework[];
   cap: number;
   reserved: MaterialMap;
   /** Expected change per material this hour (+ production, - use). */
@@ -1063,7 +1066,8 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
   const eff = f.efficiency;
   const refineRate = Math.floor((techRate(st, 'refine') * kitRate(col, 'refine')) / 1000);
   // K2-3: every mine complex on its own target, one ledger of the ground for the whole hour (sim/mining).
-  const mines = planMines(state, st, body, col, f, { stock: stock as Record<string, number>, room: cap - total(stock) - total(reserved), grid, sep: separation(st, body, f, grid), ledger });
+  const canSep = separation(st, body, f, grid);
+  const mines = planMines(state, st, body, col, f, { stock: stock as Record<string, number>, room: cap - total(stock) - total(reserved), grid, sep: canSep, ledger });
   let sep = 0;
   for (const m of mines) {
     if (m.res) addMat(delta, m.res, m.amount);
@@ -1072,6 +1076,10 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
       sep += t;
     }
   }
+  // What the mines left of the separation work goes over the heaps.
+  const re = planRework(st, col, body.sectors, stock as Record<string, number>, canSep - sep, Math.max(0, cap - total(stock) - total(reserved)));
+  for (const w of re.list) for (const [r, t] of w.got) addMat(delta, r, t);
+  sep += re.t * REWORK;
   const ambient = planCollect(state, st, body, col, f, { stock: stock as Record<string, number>, room: cap - total(stock) - total(reserved), grid, mines });
   for (const c of ambient.plans) if (c.src && c.amount) addMat(delta, ENV[c.src].res, c.amount);
   const facilities: FacilityPlan[] = [];
@@ -1168,7 +1176,7 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
   }
   const over = total(stock) + total(reserved) - cap;
   const overflow = over > 0 ? Math.max(1, Math.floor(over / 50)) : 0;
-  return { grid, mines, collect: ambient.plans, collectCarry: ambient.carry, facilities, sep, cap, reserved: canonicalMats(reserved), delta: canonicalMats(delta), overflow };
+  return { grid, mines, collect: ambient.plans, collectCarry: ambient.carry, facilities, sep, rework: re.list, cap, reserved: canonicalMats(reserved), delta: canonicalMats(delta), overflow };
 }
 
 /**
@@ -1204,7 +1212,11 @@ function applyPlan(state: GameState, st: PoliticalState, col: Colony, f: ColonyF
     grossAdd(col, 'mined', m.amount, state.tick);
     // ENDÜSTRİ-1: the vein remembers what it gave, so no whole tonne of a component is ever counted twice.
     const v = m.vein === undefined ? undefined : body.veins?.find((x) => x.id === m.vein);
-    if (v) v.dug = (v.dug ?? 0) + m.amount;
+    if (v) {
+      if (v.ore) heapMine(body.sectors[m.sector]!, v.ore, v.dug ?? 0, m.amount, m.by ?? []);
+      v.dug = (v.dug ?? 0) + m.amount;
+    }
+    if (filling(col, body.sectors[m.sector]!.heap)) heapFill(body.sectors[m.sector]!, (m.units ?? 1) * FILL_T);
     for (const [r, t] of m.by ?? []) {
       addMat(col.stock, r, t);
       grossAdd(col, 'mined', t, state.tick);
@@ -1213,12 +1225,19 @@ function applyPlan(state: GameState, st: PoliticalState, col: Colony, f: ColonyF
       st.found = canonicalRes(st.found as Partial<Record<Resource, never>>);
     }
   }
+  for (const w of plan.rework) {
+    applyRework(body.sectors[w.sector]!, w.got);
+    const t = w.got.reduce((a, [r, v]) => (addMat(col.stock, r, v), a + v), 0);
+    const g = (col.gross ??= { mined: 0, made: 0, firstMined: -1, firstMade: -1 });
+    g.rework = (g.rework ?? 0) + t;
+  }
   // ENDÜSTRİ-2: an open flow from the surroundings: booked by source, never as mined ore; living cover shrinks by what was cut.
   for (const c of plan.collect) {
     if (!c.src || c.amount <= 0) continue;
     addMat(col.stock, ENV[c.src].res, c.amount);
     const env = ((col.gross ??= { mined: 0, made: 0, firstMined: -1, firstMade: -1 }).env ??= {});
     env[c.src] = (env[c.src] ?? 0) + c.amount;
+    if (BRINE[c.src]) brineDraw(body.sectors[c.sector]!, c.src, c.amount * 1000);
     if (c.flora) body.sectors[c.sector]!.flora = Math.max(0, body.sectors[c.sector]!.flora - c.flora);
   }
   Object.assign(col.craft, plan.collectCarry);
@@ -1230,6 +1249,8 @@ function applyPlan(state: GameState, st: PoliticalState, col: Colony, f: ColonyF
       const r = PROCESS.get(b.process)!;
       for (const [m, v] of r.list) addMat(col.stock, m, -v * b.n);
       if (r.fluid) col.liquid = Math.max(0, col.liquid - r.fluid.t * b.n);
+      // The slag lies where the plant stands (the first tile that has one); what a fluid leaves is gas.
+      else if (r.waste) heapAdd(body.sectors.find((x) => x.owner === st.id && count(x, fp.facility) > 0)!, r.waste * b.n);
       mixQuality(col, r.out, r.amount * b.n, r.quality);
       addMat(col.stock, r.out, r.amount * b.n);
       grossAdd(col, 'made', r.amount * b.n, state.tick);
@@ -2375,6 +2396,8 @@ export function updateEconomy(state: GameState, hour: number, events: TickEvent[
   reconcileAll(state);
   // K2-3: what all states together take from the ground this hour.
   const ledger: DigLedger = new Map();
+  // ENDÜSTRİ-2B: dissolved salts come back once a day, whoever holds the tile.
+  if (hour % 1440 === 0) for (const b of state.bodies) for (const q of b.sectors) if (q.drawn) brineDay(q);
   for (const st of state.states) {
     if (!st.life) continue;
     let observe = 0;

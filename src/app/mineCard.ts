@@ -5,12 +5,15 @@
  */
 import { MATERIAL_LABEL, lastStep, planHour, powerAt } from '../sim/economy';
 import { mineOptions, mineRate, type MineOption } from '../sim/mining';
+import { kitRate } from '../sim/kits';
+import { heapRate } from '../sim/tailings';
 import type { ColonyFlows } from '../sim/life';
 import type { Envelope } from '../sim/commands';
 import type { Body, Colony, GameState, MacroComplex, PoliticalState, Resource, Sector } from '../sim/types';
 import { elementTile } from './discovery';
 import { num } from './effects';
 import { oreCard } from './oreCard';
+import { heapLines } from './heapCard';
 
 const short = (t: number) => (t >= 10_000 ? `${Math.floor(t / 1000)}k` : String(t));
 const reserve = (o: MineOption) => `${o.exact ? '' : '~'}${num(o.tonnes)} t kalan (${o.exact ? 'ölçülmüş' : 'tahmini'})`;
@@ -40,7 +43,7 @@ export function mineCard(box: HTMLElement, s: GameState, me: PoliticalState, col
   if (!target && real?.res) res = real.res;
   const o = list.find((x) => x.res === res);
   const power = powerAt(plan.grid, sec.index, 'mine', layer);
-  const rate = o && !o.lock ? mineRate(me, f, units, power, sec.damage, o.yield) : 0;
+  const rate = o && !o.lock ? Math.floor((mineRate(me, f, units, power, sec.damage, o.yield) * kitRate(col, 'mine') * heapRate(col, sec.heap)) / 1_000_000) : 0;
 
   const top = el(d, 'div', 'mine-top');
   if (res) top.appendChild(elementTile(res));
@@ -54,6 +57,7 @@ export function mineCard(box: HTMLElement, s: GameState, me: PoliticalState, col
   // ENDÜSTRİ-1: what the rock holds, and what a refinery won from it in the last hour.
   if (o && res !== 'water') oreCard(d, me, o);
   if (real?.by?.length) el(d, 'p', 'hint', `Yan ürün (son saat): ${real.by.map(([r, t]) => `${MATERIAL_LABEL[r]} +${t} t`).join(', ')}`, 'mine-by');
+  heapLines(d, me, col, sec);
   if (now?.res && now.res !== res) el(d, 'p', 'hint', `Bu saat sıra: ${MATERIAL_LABEL[now.res]}`, 'mine-next');
   if (now?.reason) el(d, 'p', now.amount > 0 ? 'hint' : 'warn', now.reason, 'mine-why');
   if (!list.length) {

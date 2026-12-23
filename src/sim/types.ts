@@ -100,6 +100,16 @@ export interface Sector {
   macro?: MacroComplex[];
   /** K2-3: chosen target of the underground mines (absent: automatic). */
   deepTarget?: MineTarget;
+  /** ENDÜSTRİ-2B: tailings of the tile (absent: none). */
+  heap?: Heap;
+  /** ENDÜSTRİ-2B: kilograms drawn from the tile's dissolved salts and not yet renewed, by source (sim/environs). */
+  drawn?: Partial<Record<EnvId, number>>;
+}
+/** ENDÜSTRİ-2B: what lies on a tile's heap (t): all of it, separable components in it, and rock already filled back. */
+export interface Heap {
+  t: number;
+  parts?: Partial<Record<Resource, number>>;
+  back?: number;
 }
 
 export const COMPLEX_FAMILIES = ['life', 'food', 'energy', 'mine', 'industry', 'science', 'logistics'] as const;
@@ -471,7 +481,9 @@ export interface Colony {
   /** Tick the last energy warning cleared (quiet period for a returning shortage). */
   powerAlertOff?: number;
   /** F5.0-01: gross production (t extracted / made by recipes) and first-event ticks (-1: not yet). */
-  gross?: { mined: number; made: number; firstMined: number; firstMade: number; refined?: number; firstRefined?: number; env?: Partial<Record<EnvId, number>> };
+  gross?: { mined: number; made: number; firstMined: number; firstMade: number; refined?: number; firstRefined?: number; env?: Partial<Record<EnvId, number>>; rework?: number };
+  /** ENDÜSTRİ-2B: way with the tailings (absent: automatic). */
+  tailings?: 'keep' | 'fill';
   /** F4.1-03: fuel share (t) reserved from the solvent's physical stock (fuel-capable solvents only). */
   fuelReserve?: number;
 }

@@ -10,6 +10,7 @@ import { morphChildren } from './morph';
  * exactly what the next hour will do. Not the final HUD (F4.x HUD package).
  */
 import { recipeCard } from './recipeCard';
+import { flowPanel, tailingsPanel } from './heapCard';
 import { hudZoom } from './hud';
 import { COMPLEX_TEMPLATE_IDS, COMPLEX_TEMPLATES, planTemplate, templateMedium, type ComplexPlan, type ComplexTemplate } from '../sim/complexes';
 import { capacityOf, complexAtSlot, complexLabel, MACRO_SLOTS, macroSlots, MODULE_UNITS, pendingModules, unitsOf } from '../sim/macro';
@@ -144,6 +145,7 @@ export class EconomyPanel {
   private ghostMemo: { key: string; g: Ghost | null } | null = null;
   private showLocked = false;
   private material: Material | null = null;
+  private flowOpen = false;
   /** ENDÜSTRİ-2: which materials the stock table lists. */
   private shown: 'all' | 'raw' | 'made' | 'short' = 'all';
   private lastHour = -1;
@@ -404,6 +406,12 @@ export class EconomyPanel {
     if (reasons.general.length) this.add('p', `Durum: ${reasons.general.join('; ')}`, 'warn', pane).dataset.role = 'ep-reasons';
     const mineNotes = [...reasons.by.entries()].filter(([m]) => m !== this.material).map(([m, l]) => `${MATERIAL_LABEL[m]}: ${l[0]}`);
     if (mineNotes.length) this.add('p', mineNotes.slice(0, 3).join('; '), 'warn', pane).dataset.role = 'ep-mine-notes';
+    flowPanel(pane, s, col, plan, this.flowOpen, (o) => {
+      if (o === this.flowOpen) return;
+      this.flowOpen = o;
+      this.render();
+    });
+    tailingsPanel(pane, me, col, body, (cmd) => this.send(cmd));
     this.add('p', `${locked.length > 1 ? `Kilitli (Nadir element çıkarımı): ${locked.filter((x) => x !== 'su').join(', ')}. ` : ''}Su/çözücü pompayla alınır, kazılmaz.`, 'hint', pane).dataset.role = 'ep-locked';
   }
 

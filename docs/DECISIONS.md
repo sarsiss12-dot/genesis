@@ -759,3 +759,19 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Karar 5:** otomatik seçim, kimseyi darda bırakmayan ilk tarifi alır; güç veya işçi azsa en hızlısını. Oyuncu "ucuz / hafif / dayanıklı" veya tek tarif seçebilir. Seçili tarifin girdisi biterse yalnız o sınıf durur.
 - **Karar 6:** demir-nikel ve alüminyum taşıyıcı "çelik" diye adlandırılmaz. Biyolif, biyoorganik karşılıklar ve yaşam kimyaları kurgudur; sayılar oyun dengesidir.
 - **Karar 7:** nano, süperiletken, meta ve akıllı malzeme açılmadı (IND2-10).
+
+## DEC-0090 · 2026-12-23 · KABUL — Karo başına tek artık yığını; her ton ya stokta ya yığında (ENDÜSTRİ-2B)
+- **Karar 1:** madenin çıkardığı kaya, ayrılmamış yan bileşenler ve tesis cürufu karonun tek yığınında toplanır (`Sector.heap`: toplam ton, bileşen tonları, geri doldurulan). Tek tek yük tutulmaz; boyutu yaşla büyümez.
+- **Karar 2:** miktarlar damarın toplam çıkarılanından (`Vein.dug`) hesaplanır. Bu yüzden saatlere bölünme kütleyi değiştirmez ve aynı ton iki kez kazanılamaz. Yuvarlama yalnız kayıp yönündedir (damar ömründe madde başına en çok 1 t).
+- **Karar 3:** geri kazanım, madenlerin o saat kullanmadığı ayrıştırma işiyle yapılır; ton başına iki kat iş ister, yığın başına saatte en çok 5 t verir. "Yan ürün ayrıştırma", çalışan ve enerjili rafineri gerekir.
+- **Karar 4:** yığın 60.000 t'ye kadar bedelsizdir. Sonra taşıma madeni yavaşlatır (60.000 t başına %5, en çok %25). Geri doldurma maden işinin %10'unu alır. Varsayılan "otomatik" daha ucuz olanı seçer; oyuncu "beklet" veya "hep geri doldur" diyebilir. Atık yönetimi zorunlu değildir.
+- **Karar 5:** yığının içeriği yalnız sahibine ve yalnız "İleri jeoloji (ölçüm)" varsa görünür; ağ görünümü başkasının yığınını hiç göndermez.
+- **Karar 6:** eski kayıtlarda yığın yoktur; geçmişte çıkarılanın artığı uydurulmaz.
+- **Bilinçli sadeleştirme:** cürufun içinde kazanılabilir bileşen yoktur (yalnız kütle); kirlenme etkisi yoktur.
+
+## DEC-0091 · 2026-12-23 · KABUL — Sıvıdan mineral: karoda küçük, yavaş yenilenen çözünmüş stok (ENDÜSTRİ-2B)
+- **Karar 1:** magnezyum ve lityum yalnız su veya amonyak denizinde, denizde ya da kıyısındaki karoda ve uygun kayada bulunur. Metan denizinde tuz çözünmez. Lityum ayrıca belirgin volkanizma ister.
+- **Karar 2:** karo stoku magnezyumda 300 t (günde 6 t yenilenir), lityumda 12 t (günde 0,12 t yenilenir). Stok azaldıkça verim düşer. Araştırma: çözücü kimyası; lityum için ayrıca nadir element çıkarımı.
+- **Karar 3:** toplayan yapı yeni bir bina değil, çevre toplayıcıdır; aynı işçi, enerji ve karo başına 3 toplayıcı sınırı geçerlidir.
+- **Karar 4:** `METHODS` tablosunda sıvı ve biyolojik yöntem açıldı. Lityum, "nadirler tükenmez değildir" kuralının (DEC-0088) tek ayrımı olarak yenilenebilirdir; sonsuz değildir.
+- **Varsayım:** ton sayıları oyun dengesidir, gerçek deniz suyu ölçümü değildir.

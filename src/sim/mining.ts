@@ -17,6 +17,7 @@ import { depositKnowledge, oreKnowledge, type OreKnowledge } from './knowledge';
 import { comesWith, gradeYield, methodOf, type Method } from './ores';
 import { basicShort, layerAssayed, lockedReason, MATERIAL_LABEL, minableFor, MINE_RATE, powerAt, SIDE_RAW, targetOf, wantOf, type GridResult, type MinePlan } from './economy';
 import { kitRate } from './kits';
+import { heapRate } from './tailings';
 import { canCrossBuild, techRate } from './research';
 import { blockedReason, designOf } from './speciesRules';
 import { buriedRead, VEIN_DEBIT_PER_SECTOR } from './veins';
@@ -157,7 +158,8 @@ export function planMines(state: GameState, st: PoliticalState, body: Body, col:
         continue;
       }
       const power = powerAt(hour.grid, sec.index, 'mine', layer);
-      const rateOf = (y: number) => Math.floor((mineRate(st, f, g.units, power, sec.damage, y) * kit) / 1000);
+      const haul = heapRate(col, sec.heap);
+      const rateOf = (y: number) => Math.floor((mineRate(st, f, g.units, power, sec.damage, y) * kit * haul) / 1_000_000);
       const gapOf = (r: Resource, manual: boolean) => Math.max(0, (manual ? stockLimit(col, r, true) : wantOf(st, col, r)) - (hour.stock[r] ?? 0));
 
       let pick: Dig | null = null;

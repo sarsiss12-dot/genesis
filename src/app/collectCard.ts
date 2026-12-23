@@ -3,8 +3,8 @@
  * (∞ ambient, ↻ renewable); a deposit is ◆. Yield, suitability, cost against a mine and renewal are the
  * simulation's own numbers; an endless flow is named so, never written as a number.
  */
-import { collectRate, type CollectPlan } from '../sim/collect';
-import { COLLECT_PER_TILE, COLLECT_T, ENV, ENV_IDS, envGrade, envOffers, floraSpare, REGIME_GLYPH, REGIME_LABEL, type EnvId, type EnvMatter } from '../sim/environs';
+import { collectRate, envLock, type CollectPlan } from '../sim/collect';
+import { BRINE, brineLeft, COLLECT_PER_TILE, COLLECT_T, ENV, ENV_IDS, envGrade, envOffers, floraSpare, REGIME_GLYPH, REGIME_LABEL, type EnvId, type EnvMatter } from '../sim/environs';
 import { lastStep, MATERIAL_LABEL, MINE_RATE, planHour, POWER_KW, powerAt } from '../sim/economy';
 import { RESOURCE_SYMBOL } from '../sim/knowledge';
 import { fieldsOf, type ColonyFlows } from '../sim/life';
@@ -67,8 +67,9 @@ export function collectCard(box: HTMLElement, s: GameState, me: PoliticalState, 
       const mw = rate(cur);
       el(d, 'p', 'hint', `Verim %${(g / 10).toLocaleString('tr-TR')} (${word(g)}) · en çok ${tonnes(mw)} t/sa${mw > 0 ? ` · ${num(Math.round((units * POWER_KW.mine * 1000) / mw))} kWh/t` : ''} · yatağın ${timesMine(g)} katı emek ve enerji`, 'collect-info');
     }
-    const spare = src.regime === 'renewable' ? floraSpare(body, sec, fieldsOf(designOf(s, me.id), sec)) : 0;
-    el(d, 'p', 'hint', src.regime === 'renewable' ? `${REGIME_GLYPH.renewable} Yenilenebilir: şimdi ${num(spare)} t alınabilir; örtünün en az %60'ı kalır ve büyür` : `${REGIME_GLYPH.ambient} Çevresel: tükenmez açık akış, yatak rezervinden düşmez`, 'collect-regime');
+    const salt = BRINE[cur];
+    const spare = salt ? Math.floor(brineLeft(sec, cur) / 1000) : src.regime === 'renewable' ? floraSpare(body, sec, fieldsOf(designOf(s, me.id), sec)) : 0;
+    el(d, 'p', 'hint', salt ? `${REGIME_GLYPH.renewable} Yenilenebilir: karonun suyunda ${num(spare)}/${num(salt.cap / 1000)} t çözünmüş; günde ${(salt.cap * salt.renew / 1e6).toLocaleString('tr-TR')} t yenilenir, azaldıkça verim düşer` : src.regime === 'renewable' ? `${REGIME_GLYPH.renewable} Yenilenebilir: şimdi ${num(spare)} t alınabilir; örtünün en az %60'ı kalır ve büyür` : `${REGIME_GLYPH.ambient} Çevresel: tükenmez açık akış, yatak rezervinden düşmez`, 'collect-regime');
     el(d, 'p', 'hint', src.note[0]!.toLocaleUpperCase('tr') + src.note.slice(1), 'collect-note');
   }
   if (now?.reason) el(d, 'p', now.milli > 0 ? 'hint' : 'warn', now.reason, 'collect-why');
@@ -91,9 +92,13 @@ export function collectCard(box: HTMLElement, s: GameState, me: PoliticalState, 
     const { id, res, regime } = o.src;
     const b = choice(c.collect === id, `${o.src.name} (${REGIME_LABEL[regime]}): ${MATERIAL_LABEL[res]}, verim %${(o.grade / 10).toLocaleString('tr-TR')}, ${word(o.grade)}`, 'collect-pick', () => pick(id));
     b.dataset.src = id;
+    const lock = envLock(me, id);
+    b.disabled = !!lock;
     b.appendChild(matterTile(res));
-    el(b, 'small', '', `${REGIME_GLYPH[regime]} ${tonnes(rate(id))}`);
+    el(b, 'small', '', lock ? 'kilitli' : `${REGIME_GLYPH[regime]} ${tonnes(rate(id))}`);
   }
+  const locked = offers.filter((o) => envLock(me, o.src.id));
+  if (locked.length) el(d, 'p', 'hint', locked.map((o) => `${o.src.name}: ${envLock(me, o.src.id)}`).join(' · '), 'collect-lock');
   const none = ENV_IDS.filter((id) => !offers.some((o) => o.src.id === id));
   if (none.length) el(d, 'p', 'hint', `Bu karoda yok: ${none.map((id) => ENV[id].name).join(', ')}`, 'collect-missing');
 }
