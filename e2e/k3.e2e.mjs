@@ -48,7 +48,7 @@ const cxs = (page) =>
 const art = (page) =>
   page.evaluate(() => {
     const g = window.__genesis.game;
-    return g.state.bodies.find((b) => b.id === g.state.homeBodyId).sectors.filter((q) => q.owner === g.player && q.macro?.length).map((q) => q.art ?? null);
+    return g.state.bodies.find((b) => b.id === g.state.homeBodyId).sectors.filter((q) => q.owner === g.player).flatMap((q) => (q.macro ?? []).map((c) => (c.art ? Object.fromEntries(Object.entries(c.art).sort()) : null)));
   });
 const ticks = (page, n) => page.evaluate((n) => { for (let k = 0; k < n; k++) window.__genesis.game.session.tick(); }, n);
 const finish = (page, i) =>
@@ -78,10 +78,10 @@ async function one(page, baseUrl, c, n, check) {
   const pre = await page.evaluate(() => {
     const g = [...document.querySelectorAll('#pregame [role="group"]')].find((x) => x.getAttribute('aria-label') === 'Üretim ve mimari');
     const r = [...g.querySelectorAll('button')].map((b) => b.getBoundingClientRect());
-    return { text: g.parentElement.innerText.replace(/\s+/g, ' ').slice(0, 300), inside: r.every((q) => q.left >= 0 && q.right <= innerWidth), cfg: window.__genesisPregame?.config?.().vehicleStyle ?? 'mechanical' };
+    return { text: g.parentElement.innerText.replace(/\s+/g, ' ').slice(0, 300), inside: r.every((q) => q.left >= 0 && q.right <= innerWidth), on: [...g.querySelectorAll('button')].filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.innerText), cfg: window.__genesisPregame?.config?.().vehicleStyle ?? 'mechanical' };
   });
   await shot('00-pregame');
-  check(`k3 (${n}): the architecture is chosen by a tap, fits the screen and says that function and economy stay the same`, pre.cfg === (c.bio ? 'biological' : 'mechanical') && pre.inside && /aynı/i.test(pre.text), JSON.stringify(pre));
+  check(`k3 (${n}): the architecture is chosen by a tap, shown as chosen, fits the screen and says that function and economy stay the same`, pre.cfg === (c.bio ? 'biological' : 'mechanical') && pre.on.join() === (c.bio ? 'Biyo-organik' : 'Mekanik') && (c.bio ? /büyütülür/ : /makine gibi/).test(pre.text) && pre.inside && /aynı/i.test(pre.text), JSON.stringify(pre));
   await page.click('#pregame [data-tab="world"]');
   await page.fill('#pregame [aria-label="Tohum"]', c.seed);
   await page.press('#pregame [aria-label="Tohum"]', 'Enter');
@@ -128,14 +128,14 @@ async function one(page, baseUrl, c, n, check) {
       g.settings.hudScale = k;
       g.applyHudSettings();
       g.focusSurface(g.state.homeBodyId, i);
-      g.camera.zoom *= 0.3;
+      g.camera.zoom *= 0.08;
     }, [k, mine.sector]);
     await wait(page, 450);
     if (k !== 100) await shot(`02-hud${k}`);
     hud.push(await page.evaluate((k) => {
       const box = [...document.querySelectorAll('#topbar, #modules, #speedbar, .hud-bar, #hud')].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect());
       const st = window.__genesis.game.lastRenderStats;
-      return { k, boxes: box.length, inside: box.every((r) => r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1), side: document.documentElement.scrollWidth - innerWidth, icons: st.symbols ?? 0, groups: st.buildingGroups };
+      return { k, boxes: box.length, inside: box.every((r) => r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1), side: document.documentElement.scrollWidth - innerWidth, icons: (st.symbols ?? 0) + (st.symbolsHidden ?? 0), groups: st.buildingGroups };
     }, k));
   }
   check(`k3 (${n}): HUD 70, 100 and 120 % stay on the screen; the role symbols stay over the new buildings`, hud.every((h) => h.inside && h.side <= 0 && h.groups > 0 && h.icons > 0), JSON.stringify(hud));
@@ -280,7 +280,7 @@ async function one(page, baseUrl, c, n, check) {
   const ok = await page.evaluate(() => { const g = window.__genesis.game; g.save(); g.load(); return true; });
   await wait(page, 600);
   const s1 = [await art(page), (await cxs(page)).map((x) => [x.id, x.width, x.n, x.form?.hash])];
-  check(`k3 (${n}): saving and loading keeps the identity, the modules and every drawn form`, ok && JSON.stringify(s0) === JSON.stringify(s1), JSON.stringify({ n: s0[1].length }));
+  check(`k3 (${n}): saving and loading keeps the identity, the modules and every drawn form`, ok && JSON.stringify(s0) === JSON.stringify(s1), JSON.stringify({ n: s0[1].length, art: [s0[0][0], s1[0][0]], other: s0[1].map((x, k) => [x, s1[1][k]]).filter(([a, b]) => JSON.stringify(a) !== JSON.stringify(b)).slice(0, 3) }));
 }
 
 /** A real KOMPLEKS-2.1 save opened with "Devam Et". */

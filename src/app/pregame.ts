@@ -782,7 +782,7 @@ export class Pregame {
       OFFERED_STYLES.map((a) => ({ id: a, label: `${familyOf(a).name}${!this.architecture && a === style ? ' (önerilen)' : ''}`, on: a === style })),
       (id) => {
         this.architecture = id as ArchStyle;
-        this.refresh(false, false);
+        this.refresh();
       },
       `${familyOf(style).name}: ${familyOf(style).text}. Binaların biçimi ve yapım/hasar görünümü bu aileye göre çizilir; YZ devletleri yaşam alanlarına uygun bir aile kullanır. Önerilen, türün kimyası/yaşam alanından gelir.`,
     );
@@ -796,7 +796,7 @@ export class Pregame {
       ],
       (id) => {
         this.depletion = id as Depletion;
-        this.refresh(false, false);
+        this.refresh();
       },
       'Sonlu: kazılan her ton yataktan düşer (önerilen). Uzun ömürlü: yatak 4 kat yavaş tükenir. Sonsuz: yataklar hiç bitmez (rahat oyun). Nadir kaynaklar F5’e kadar kilitli.',
     );
@@ -810,7 +810,7 @@ export class Pregame {
       ],
       (id) => {
         this.vehicleStyle = id as VehicleStyle;
-        this.refresh(false, false);
+        this.refresh();
       },
       `${this.vehicleStyle === 'mechanical' ? 'Yapılar makine gibi kurulur: panel, kafes, sondaj kulesi, reaktör.' : 'Yapılar büyütülür: kabuk, zar, damar, kök sondajı, enerji kesesi.'} Yapı işlevleri ve ekonomi iki seçimde aynıdır. Araçlar — ${styleSummary(this.vehicleStyle)} Bu seçim kimya/yaşam alanı/toplum seçiminden bağımsızdır; araçlar "Yerel taşıtlar" araştırmasıyla açılır.${this.vehicleStyle === 'mechanical' ? (fuelSolvent ? ` Türünüzün çözücüsü (${this.design.solvent}) yakıt olarak da yanar: çözücü motoru kullanılabilir (yaşam payı ayrılır).` : ` Türünüzün çözücüsü (${this.design.solvent}) yanmaz: batarya veya sentetik yakıt gerekir.`) : ' Biyo-organik araçlar Biyokütle prensibi araştırmasını da ister.'}`,
     );
@@ -823,7 +823,7 @@ export class Pregame {
       ],
       (id) => {
         this.mapKnowledge = id as MapKnowledge;
-        this.refresh(false, false);
+        this.refresh();
       },
       'Harita yalnız kaba coğrafyadır (yükselti, kara/sıvı). Kaynaklar, deniz tabanı derinliği, yeraltı, yaşam ve diğer devletler ancak keşif ve analizle bilinir. Başlangıç bölgeniz her profilde keşfedilmiş ve analiz edilmiştir.',
     );
