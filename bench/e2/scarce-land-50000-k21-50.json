@@ -76,6 +76,35 @@
   "sand": 1606,
   "rust": 4562
  },
+ "rework": 119,
+ "heaps": [
+  {
+   "sector": 7,
+   "own": true,
+   "t": 44824
+  },
+  {
+   "sector": 8,
+   "own": true,
+   "t": 7656
+  },
+  {
+   "sector": 15,
+   "own": true,
+   "t": 2878
+  },
+  {
+   "sector": 18,
+   "own": true,
+   "t": 236
+  },
+  {
+   "sector": 34,
+   "own": true,
+   "t": 73255
+  }
+ ],
+ "drawn": [],
  "quality": {
   "wire": [
    653,
@@ -452,5 +481,5 @@
  ],
  "errors": [],
  "sameAfterLoad": true,
- "msPerTick": 0.033653741757990865
+ "msPerTick": 0.028005423888888888
 }

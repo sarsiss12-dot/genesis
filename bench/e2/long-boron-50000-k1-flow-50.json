@@ -58,6 +58,26 @@
   "composite": 22,
   "fuel": 136
  },
+ "rework": 267,
+ "heaps": [
+  {
+   "sector": 2,
+   "own": true,
+   "t": 4334
+  },
+  {
+   "sector": 3,
+   "own": true,
+   "t": 179271,
+   "back": 45000
+  },
+  {
+   "sector": 24,
+   "own": true,
+   "t": 16
+  }
+ ],
+ "drawn": [],
  "quality": {
   "wire": [
    969,
@@ -352,5 +372,5 @@
  ],
  "errors": [],
  "sameAfterLoad": true,
- "msPerTick": 0.04595281471461187
+ "msPerTick": 0.03743180499238965
 }

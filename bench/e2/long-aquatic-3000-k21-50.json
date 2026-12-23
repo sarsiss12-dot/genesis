@@ -42,6 +42,20 @@
   "ceramic": 20,
   "fuel": 60
  },
+ "rework": 0,
+ "heaps": [
+  {
+   "sector": 11,
+   "own": true,
+   "t": 1275
+  },
+  {
+   "sector": 12,
+   "own": true,
+   "t": 101346
+  }
+ ],
+ "drawn": [],
  "kits": {
   "refractory": 100
  },
@@ -315,5 +329,5 @@
  ],
  "errors": [],
  "sameAfterLoad": true,
- "msPerTick": 0.027974437583713853
+ "msPerTick": 0.022351823203957382
 }

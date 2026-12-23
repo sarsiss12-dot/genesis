@@ -74,6 +74,25 @@
   "air": 39,
   "stone": 2299
  },
+ "rework": 340,
+ "heaps": [
+  {
+   "sector": 2,
+   "own": true,
+   "t": 5766
+  },
+  {
+   "sector": 3,
+   "own": true,
+   "t": 47297
+  },
+  {
+   "sector": 14,
+   "own": true,
+   "t": 2205
+  }
+ ],
+ "drawn": [],
  "quality": {
   "steel": [
    968,
@@ -438,5 +457,5 @@
  ],
  "errors": [],
  "sameAfterLoad": true,
- "msPerTick": 0.03348235761225266
+ "msPerTick": 0.029733184069634704
 }

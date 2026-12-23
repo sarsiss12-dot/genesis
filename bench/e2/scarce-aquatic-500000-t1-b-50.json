@@ -70,6 +70,30 @@
   "organic": 4903,
   "sand": 2105
  },
+ "rework": 15,
+ "heaps": [
+  {
+   "sector": 12,
+   "own": true,
+   "t": 11016
+  },
+  {
+   "sector": 13,
+   "own": true,
+   "t": 44001
+  },
+  {
+   "sector": 26,
+   "own": true,
+   "t": 14719
+  },
+  {
+   "sector": 32,
+   "own": true,
+   "t": 710
+  }
+ ],
+ "drawn": [],
  "quality": {
   "wire": [
    510,
@@ -445,5 +469,5 @@
  ],
  "errors": [],
  "sameAfterLoad": true,
- "msPerTick": 0.04674876123668189
+ "msPerTick": 0.03725652436263319
 }

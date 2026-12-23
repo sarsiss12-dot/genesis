@@ -66,6 +66,36 @@
   "organic": 2984,
   "sand": 2288
  },
+ "rework": 15,
+ "heaps": [
+  {
+   "sector": 12,
+   "own": true,
+   "t": 10260
+  },
+  {
+   "sector": 13,
+   "own": true,
+   "t": 175008,
+   "back": 45000
+  },
+  {
+   "sector": 26,
+   "own": true,
+   "t": 13079
+  },
+  {
+   "sector": 29,
+   "own": true,
+   "t": 5807
+  },
+  {
+   "sector": 33,
+   "own": true,
+   "t": 749
+  }
+ ],
+ "drawn": [],
  "quality": {
   "wire": [
    792,
@@ -435,5 +465,5 @@
  ],
  "errors": [],
  "sameAfterLoad": true,
- "msPerTick": 0.04668385307648402
+ "msPerTick": 0.037596039794520544
 }

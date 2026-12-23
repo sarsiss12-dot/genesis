@@ -52,6 +52,26 @@
   "semiconductor": 387,
   "fuel": 154
  },
+ "rework": 33,
+ "heaps": [
+  {
+   "sector": 7,
+   "own": true,
+   "t": 180699,
+   "back": 42000
+  },
+  {
+   "sector": 8,
+   "own": true,
+   "t": 5466
+  },
+  {
+   "sector": 18,
+   "own": true,
+   "t": 964
+  }
+ ],
+ "drawn": [],
  "kits": {
   "block": 100,
   "refractory": 100,
@@ -330,5 +350,5 @@
  ],
  "errors": [],
  "sameAfterLoad": true,
- "msPerTick": 0.03850172851407915
+ "msPerTick": 0.028338020471841707
 }
