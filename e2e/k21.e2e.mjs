@@ -4,7 +4,7 @@
 // landscape phone). A real Android device is NOT run here (KI-0001 / KI-0063).
 // No stock, technology or ownership is given: time passes with the session's own ticks, research and the deep scan are
 // ordinary player commands. The one thing the test looks up in the full state is WHICH own tiles are worth scanning.
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 
 const SHOTS = new URL('../docs/screenshots/KOMPLEKS-2.1/', import.meta.url).pathname;
 const wait = (page, ms = 250) => page.waitForTimeout(ms);
@@ -17,6 +17,7 @@ const CASES = [
 
 export async function runK21(browser, baseUrl, outDir, check) {
   await mkdir(SHOTS, { recursive: true });
+  if ('legacy'.includes(process.env.E2E_CASE ?? '')) await legacy(browser, baseUrl, check);
   for (const c of CASES.filter((q) => q.id.includes(process.env.E2E_CASE ?? ''))) {
     const ctx = await browser.newContext({ viewport: c.viewport, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
     const page = await ctx.newPage();
@@ -252,4 +253,51 @@ async function one(page, baseUrl, c, n, check) {
   });
   await wait(page, 700);
   check(`k21 (${n}): saving and loading gives the same deposits, shapes and depths`, same && before.length > 50 && (await pic()) === before);
+}
+
+/**
+ * Real saves of older versions, opened the way a player does it: "Devam Et" on the main menu. Their worlds have another
+ * number of bodies (so other ids) than the world the menu starts from. The old ground stays as it was, drawn the new way.
+ */
+async function legacy(browser, baseUrl, check) {
+  for (const v of ['v1-f0', 'v8-f41-species', 'v11-f62-species', 'v14-k2-species']) {
+    const ctx = await browser.newContext({ viewport: { width: 863, height: 360 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(10000);
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e.stack ?? e).slice(0, 300)));
+    try {
+      const text = await readFile(new URL(`../tests/fixtures/save-${v}.json`, import.meta.url), 'utf8');
+      const old = JSON.parse(text).state;
+      await page.goto(`${baseUrl}/`);
+      await page.evaluate((t) => localStorage.setItem('genesis.save.quick', t), text);
+      await page.reload();
+      await page.tap('#menu [data-role="continue"]');
+      await page.waitForFunction((t) => window.__genesis?.game?.state.tick > t, old.tick);
+      const r = await page.evaluate(() => {
+        const g = window.__genesis.game;
+        g.setSpeed(0);
+        const body = g.state.bodies.find((b) => b.id === g.state.homeBodyId);
+        const mine = body.sectors.find((q) => q.owner === g.player && q.buildings.mine) ?? body.sectors.find((q) => q.owner === g.player);
+        const lock = g.lock?.bodyId;
+        if (mine) g.focusSurface(body.id, mine.index, 0.35);
+        return { player: g.player, schema: g.state.schema, geology: body.geology ?? null, lock, home: body.id, mine: mine?.index };
+      });
+      const lead = (old.states.find((s) => s.controller === 'human') ?? old.states[0]).id;
+      check(`k21 (legacy ${v}): "Devam Et" opens the old world with its own player, home in view, old ground kept, no page errors`, r.player === lead && r.lock === r.home && r.schema === 15 && r.geology === null && errors.length === 0, JSON.stringify({ ...r, lead, errors: errors.slice(0, 1) }));
+      if (v === 'v14-k2-species') {
+        await wait(page, 500);
+        await page.screenshot({ path: `${SHOTS}20-legacy-v14-normal.png` });
+        await page.evaluate(() => window.__genesis.game.hudUi.setOverlay('survey', true));
+        await wait(page, 500);
+        await page.screenshot({ path: `${SHOTS}20-legacy-v14-mineral.png` });
+        await page.evaluate(() => (window.__genesis.game.camera.zoom *= 0.2));
+        await wait(page, 500);
+        await page.screenshot({ path: `${SHOTS}20-legacy-v14-mineral-far.png` });
+      }
+    } catch (e) {
+      check(`k21 (legacy ${v}): the run finishes`, false, `${String(e).slice(0, 300)} ${errors[0] ?? ''}`);
+    }
+    await ctx.close();
+  }
 }

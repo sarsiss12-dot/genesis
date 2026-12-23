@@ -14,6 +14,7 @@ import { isOcean } from '../sim/coords';
 import { landformText } from '../sim/macro';
 import type { TickEvent } from '../sim/events';
 import { strikeSpec } from '../sim/meteor';
+import { soloPlayer } from '../sim/ai';
 import { Session } from '../sim/session';
 import { BUILDING_TYPES, type GameState, type Id, type WorldConfig } from '../sim/types';
 import { angleDelta, applyLock, Camera, CameraFlight, dragZone, makeLock, rotateLock, stableAngleRadius, type FollowLock } from './camera';
@@ -121,7 +122,8 @@ export class Game {
   readonly camera = new Camera();
   readonly perf = new PerfMonitor();
   readonly gestures: GestureTracker;
-  readonly player: Id;
+  /** The state this player leads; a loaded world brings its own. */
+  player: Id;
   /** Body-relative follow lock (F2.1-04); null = free camera. Presentation only. */
   lock: FollowLock | null = null;
   /** Last followed body, for the lock toggle. */
@@ -255,9 +257,7 @@ export class Game {
     this.layersEl = this.buildLayers();
     if (this.lockBtn) this.layersEl.prepend(this.lockBtn);
     this.resize();
-    const vis = layoutSystem(this.session.state, 0).get(this.session.state.homeBodyId)!;
-    this.camera.focus(vis, (Math.min(this.camera.width, this.camera.height) * 0.3) / vis.r);
-    this.lockOn(this.session.state.homeBodyId);
+    this.focusHome();
     // F6.3-05 (KI-0063): one coalesced layout sync for every viewport event, including the
     // lifecycle ones of a backgrounded app (visibility, pageshow, visual viewport scroll).
     const later = () => this.syncLayout('resize');
@@ -568,6 +568,12 @@ export class Game {
 
   private visOf(bodyId: Id) {
     return layoutSystem(this.state, renderTime(this.state, this.clock.alpha)).get(bodyId);
+  }
+
+  private focusHome(): void {
+    const vis = this.visOf(this.state.homeBodyId)!;
+    this.camera.focus(vis, (Math.min(this.camera.width, this.camera.height) * 0.3) / vis.r);
+    this.lockOn(this.state.homeBodyId);
   }
 
   /** Follow a body from the current view: same centre, zoom and visible surface angle (no jump). */
@@ -1171,8 +1177,18 @@ export class Game {
     if (!text) return this.toast('Kayıt bulunamadı');
     try {
       const { state, log } = loadSave(text);
+      const before = this.state;
       this.session = new Session(state, log);
       this.art.clear();
+      // Ids depend on how many bodies a world has: the player, the view and the selection of another world mean nothing here.
+      this.player = soloPlayer(state);
+      this.art.viewer = this.player;
+      if (before.config.seed !== state.config.seed || before.homeBodyId !== state.homeBodyId || before.bodies.length !== state.bodies.length) {
+        this.selection = null;
+        this.selectedUnit = null;
+        this.targeting = null;
+        this.focusHome();
+      }
       // F3.0-07: an old save is never renamed silently; clashes are reported.
       const clash = nameConflicts(state);
       this.toast(`Yüklendi (tick ${state.tick})${clash.length ? ` — uyumluluk uyarısı: ${clash.join('; ')}` : ''}`);

@@ -50,6 +50,9 @@ export function isAiState(_state: GameState, st: PoliticalState): boolean {
   return st.controller === 'ai' && st.life !== null;
 }
 
+/** The state a single player leads: the one no AI runs (a save holds no other mark of its player). */
+export const soloPlayer = (state: Pick<GameState, 'states'>): Id => (state.states.find((s) => s.controller !== 'ai') ?? state.states[0]!).id;
+
 function decideColony(state: GameState, st: PoliticalState, f: ColonyFlows, out: Envelope[]): void {
   const issuer = st.id;
   const body = findBody(state, f.bodyId)!;

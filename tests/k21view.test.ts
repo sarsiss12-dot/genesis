@@ -8,6 +8,7 @@ import { DEEPEST_M, isDeepVein, SHALLOW_M } from '../src/sim/geology';
 import { assay, assayDeep, fullDepth, surveyDone } from '../src/sim/economy';
 import { depositKnowledge, depositText, RESOURCE_SYMBOL } from '../src/sim/knowledge';
 import { digsOf, mineOptions, targetBlock } from '../src/sim/mining';
+import { soloPlayer } from '../src/sim/ai';
 import { aiClaim, oreAhead, thinOre } from '../src/sim/claim';
 import { colonyFlows, colonyOf } from '../src/sim/life';
 import { macroSlots, newComplex, newModule, project } from '../src/sim/macro';
@@ -272,5 +273,12 @@ describe('K21-3 AI on sparse ground', () => {
     expect(next).toEqual({ sector: way[0], why: 'route' });
     body.sectors[way[1]!]!.owner = 999;
     expect(oreAhead(s.state, st, col, ['silicate'])).toBeNull();
+  });
+});
+
+describe('the player of a loaded world', () => {
+  it('is the state no AI runs, whatever its id; the first state when a save does not say', () => {
+    expect(soloPlayer({ states: [{ id: 8, controller: 'ai' }, { id: 7, controller: 'human' }] } as never)).toBe(7);
+    expect(soloPlayer({ states: [{ id: 16, controller: 'ai' }, { id: 17, controller: 'ai' }] } as never)).toBe(16);
   });
 });
