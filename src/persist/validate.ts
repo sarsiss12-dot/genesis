@@ -52,7 +52,7 @@ export function validateState(s: unknown): string[] {
   const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   if (!isObj(s)) return ['state is not an object'];
   const st = s as unknown as GameState;
-  if (st.schema !== 13) e.push(`unsupported state schema ${String(st.schema)}`);
+  if (st.schema !== 14) e.push(`unsupported state schema ${String(st.schema)}`);
   if (!isObj(st.config)) e.push('config missing');
   else e.push(...validateConfig(st.config).map((x) => `config: ${x}`));
   if (!isInt(st.tick)) e.push('tick must be a non-negative integer');
@@ -497,6 +497,7 @@ function validateVehicleUnit(v: unknown, w: string, book: { blueprints: { id: nu
   if (v.warn !== undefined && (typeof v.warn !== 'string' || v.warn.length > 120)) e.push(`${w}: bad warning`);
   if (v.why !== undefined && (typeof v.why !== 'string' || v.why.length > 160)) e.push(`${w}: bad idle reason`);
   if (v.log !== undefined && (!isObjV(v.log) || !(['mapped', 'assayed', 'trips', 'stuckH'] as const).every((k) => isIntV((v.log as Record<string, unknown>)[k])))) e.push(`${w}: bad vehicle log`);
+  if (v.rest !== undefined && (!Array.isArray(v.rest) || v.rest.length !== 3 || !v.rest.every((x) => isIntV(x) && x < 1_000_000))) e.push(`${w}: bad distance remainders`);
   if (v.rescue !== undefined && (!isObjV(v.rescue) || !isIntV(v.rescue.at) || !isIntV(v.rescue.fuel))) e.push(`${w}: bad rescue`);
   const bp = book?.blueprints.find((x) => x.id === v.bp && x.rev === v.rev);
   if (!bp) e.push(`${w}: blueprint ${String(v.bp)} r${String(v.rev)} missing from the owner's book`);

@@ -33,6 +33,7 @@ import {
   type VehicleCommand,
 } from '../sim/vehicles';
 import { VEHICLE_CLASSES, VEHICLE_SLOTS, type GameState, type Id, type Unit, type VehicleClass, type VehicleParts, type VehicleRole } from '../sim/types';
+import { CLASS_PACE } from '../sim/pace';
 import { drawVehicleLocal, type VehicleArtOpts } from './vehicleArt';
 import { MATERIAL_LABEL } from '../sim/economy';
 
@@ -138,13 +139,13 @@ export function renderVehicles(panel: HTMLElement, c: VehicleCtx): void {
 
 type Btn = (label: string, aria: string, fn: () => void, parent: HTMLElement, block?: string | null) => HTMLButtonElement;
 
-function statsLine(parts: VehicleParts): string {
+function statsLine(parts: VehicleParts, cls: VehicleClass): string {
   const s = vehicleStats(parts);
   const cost = Object.entries(s.cost)
     .map(([m, v]) => `${v} ${MATERIAL_LABEL[m as keyof typeof MATERIAL_LABEL] ?? m}`)
     .join(', ');
   return [
-    `Hız ${s.speedKmh} km/sa`,
+    `Hız ${s.speedKmh * CLASS_PACE[cls]} km/oyun saati (Dünya boyu gövdede tam tur ~${(Math.round(10 * 40030 / (Math.max(1, s.speedKmh * CLASS_PACE[cls]) * 24)) / 10).toLocaleString('tr-TR')} gün)`,
     s.carrier ? `${CARRIER_LABEL[s.carrier]}: ${s.burn100}/100 km, depo ${s.fuelCap}` : 'itki yok',
     `menzil ${s.rangeKm} km`,
     s.cargoT ? `yük ${s.cargoT} t` : null,
@@ -243,7 +244,7 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
   const box = panel.appendChild(el('div', 'vp-design'));
   preview(box, { cls: ui.cls, style, parts, seed: prevSeed }, st.color, state.species[st.speciesIndex]?.design.biochem);
   const info = box.appendChild(el('div', 'vp-info'));
-  info.appendChild(el('p', 'hint vp-stats', statsLine(parts))).dataset.role = 'vp-stats';
+  info.appendChild(el('p', 'hint vp-stats', statsLine(parts, ui.cls))).dataset.role = 'vp-stats';
   if (issues.length) {
     const ul = info.appendChild(el('ul', 'vp-issues'));
     ul.dataset.role = 'vp-issues';

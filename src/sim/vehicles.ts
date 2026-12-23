@@ -6,8 +6,8 @@
  * automatic refuel at the nearest reachable compatible dock, groups.
  *
  * Units: fuel in kg (battery drive: kWh), stocks in tonnes; a tank refills in
- * whole tonnes only (no mass is created or lost). Speeds are km/h at the game's
- * time compression VEHICLE_TIME_SCALE (stated in the UI and DEC-0043).
+ * whole tonnes only (no mass is created or lost). Catalogue speeds become map
+ * motion only in sim/pace.ts (class tempo, body size; DEC-0062).
  * Space craft share the contract (F7) but no space class is producible here.
  */
 import { hash32 } from './biosphere';
@@ -17,6 +17,7 @@ import { buildPreview, crewPass, depotOptions, depotSectors, gridAccess, isAssay
 import { isKnown, revealAround } from './explore';
 import { colonyFlows, colonyOf, type ColonyFlows } from './life';
 import { findBody } from './orbit';
+import { effectiveSpeed, vehicleSpeed } from './pace';
 import { canCrossBuild, hasTech } from './research';
 import { moves } from './species';
 import { designOf } from './speciesRules';
@@ -124,10 +125,13 @@ export const ROLE_LABEL: Record<VehicleRole, string> = { scout: 'Keşif', transp
 export const SLOT_LABEL: Record<VehicleSlot, string> = { hull: 'Gövde', drive: 'Hareket', power: 'Güç/itki', tank: 'Depo/kapasite', sensor: 'Algılayıcı', protect: 'Koruma', life: 'Yaşam desteği' };
 export const CARRIER_LABEL: Record<Carrier, string> = { fuel: 'sentetik yakıt', solvent: 'çözücü yakıtı', battery: 'batarya (kWh)', biomass: 'biyokütle' };
 
-/** Game time compression of vehicle movement (km/h of the catalogue x this per real hour of play). */
-export const VEHICLE_TIME_SCALE = 20;
-export const AUX_POWER_KWH = 20;
+/** Sensor battery (kWh, one per active hour). K2-0: the slower tempo needs two days of sensors for the same trip. */
+export const AUX_POWER_KWH = 48;
+/** An exploring vehicle goes back to charge its sensors at this level: without them it maps and samples nothing. */
+export const AUX_LOW_KWH = 3;
 export const AIR_MIN_MBAR = 100;
+/** Condition lost (permille) per 1000 km: [normal, harsh climate without protection]. */
+export const WEAR_PER_1000KM = { surface: [0, 50], air: [14, 55] } as const;
 export const THERMAL_BAND_K: readonly [number, number] = [180, 360];
 /** Assembly / growth worker-hours per facility and hour at full staffing and power. */
 export const VEHICLE_WORK_RATE = 60;
@@ -439,7 +443,7 @@ export function vehicleProductionHour(state: GameState, st: PoliticalState, col:
         const s = vehicleStats(bp.parts);
         u.vehicle.fuel = Math.min(u.vehicle.fuel, s.fuelCap);
         u.vehicle.life = Math.min(u.vehicle.life, s.lifeCap);
-        u.speed = turnsPerTick(body, s.speedKmh);
+        u.speed = vehicleSpeed(body, bp.cls, s.speedKmh);
         events.push({ type: 'vehicleBuilt', stateId: st.id, unitId: u.id, bp: bp.id, rev: bp.rev, name: bp.name, retrofit: true });
       }
       continue;
@@ -483,9 +487,6 @@ function drawCharge(col: Colony, c: GridComponent | undefined, want: number): nu
   return got;
 }
 
-export function turnsPerTick(body: Body, speedKmh: number): number {
-  return (speedKmh * VEHICLE_TIME_SCALE) / 60 / (2 * Math.PI * body.radiusKm);
-}
 export function spawnVehicle(state: GameState, owner: Id, body: Body, bp: Blueprint, sector: number): Unit {
   const s = vehicleStats(bp.parts);
   const id = state.nextId++;
@@ -498,7 +499,7 @@ export function spawnVehicle(state: GameState, owner: Id, body: Body, bp: Bluepr
     layer,
     angle: sectorCenter(sector, body.sectors.length),
     altitudeKm: bp.cls === 'air' ? 2 : bp.cls === 'sub' ? -0.2 : 0,
-    speed: turnsPerTick(body, s.speedKmh),
+    speed: vehicleSpeed(body, bp.cls, s.speedKmh),
     orbitPeriodS: 0,
     targetAngle: null,
     status: 'idle',
@@ -618,11 +619,13 @@ export function moveVehicle(state: GameState, u: Unit, events: TickEvent[]): voi
   const dir = r.dist === 0 ? (turnDiff(u.targetAngle, u.angle) >= 0 ? 1 : -1) : r.dir;
   let rem = dir > 0 ? wrapTurns(u.targetAngle - u.angle) : wrapTurns(u.angle - u.targetAngle);
   if (rem > 0.5 && r.dist === 0) rem = Math.abs(turnDiff(u.targetAngle, u.angle));
-  // Worn vehicles are slower (down to half).
-  const step = Math.min(rem, (u.speed * (500 + v.condition / 2)) / 1000);
-  const km = step * 2 * Math.PI * body.radiusKm;
-  const burn = Math.ceil((km * s.burn100) / 100);
-  if (burn > v.fuel) {
+  const step = Math.min(rem, effectiveSpeed(u));
+  // K2-0: whole metres are carried over, so fuel, odometer and wear follow the distance, not the number of ticks.
+  const metres = Math.round(step * 2 * Math.PI * body.radiusKm * 1000);
+  const [m0, f0, w0] = v.rest ?? [0, 0, 0];
+  const owed = f0 + metres * s.burn100;
+  const burn = Math.floor(owed / 100_000);
+  if (burn > v.fuel || (v.fuel === 0 && s.burn100 > 0)) {
     u.status = 'stalled';
     u.stallReason = 'yakıt bitti';
     // F6.2-03: the task to resume is kept (a vehicle stalled at a dock resumes once refuelled).
@@ -637,11 +640,13 @@ export function moveVehicle(state: GameState, u: Unit, events: TickEvent[]): voi
     return;
   }
   v.fuel -= burn;
-  v.km += Math.round(km);
+  v.km += Math.floor((m0 + metres) / 1000);
   // Wear by distance (thermal stress without protection on hot/cold worlds).
   const temp = body.climate?.tempK ?? 288;
   const harsh = !s.thermal && (temp < THERMAL_BAND_K[0] || temp > THERMAL_BAND_K[1]);
-  v.condition = Math.max(0, v.condition - Math.floor(((harsh ? 3 : 1) * Math.round(km)) / 50));
+  const worn = w0 + metres * WEAR_PER_1000KM[v.look.cls === 'air' ? 'air' : 'surface'][harsh ? 1 : 0];
+  v.condition = Math.max(0, v.condition - Math.floor(worn / 1_000_000));
+  v.rest = [(m0 + metres) % 1000, owed % 100_000, worn % 1_000_000];
   const before = sectorOf(u.angle, n);
   u.angle = wrapTurns(u.angle + dir * step);
   const now = sectorOf(u.angle, n);
@@ -658,7 +663,8 @@ export function moveVehicle(state: GameState, u: Unit, events: TickEvent[]): voi
   // every sector boundary: when what is left only just reaches the nearest dock, it turns back now.
   if (now !== before && v.task.kind !== 'refuel' && s.burn100 > 0) {
     const home = docks(body, u.owner, v.look.cls, now)[0];
-    if (home && v.fuel < Math.ceil((fuelFor(body, s.burn100, home.dist + 1) * SAFETY_PERMILLE) / 1000)) {
+    const dark = v.task.kind === 'explore' && v.power <= AUX_LOW_KWH;
+    if (home && (dark || v.fuel < Math.ceil((fuelFor(body, s.burn100, home.dist + 1) * SAFETY_PERMILLE) / 1000))) {
       divertToDock(state, u, events);
       return;
     }
@@ -945,7 +951,7 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
     if (u.status === 'stalled') continue;
     // F6.3-CLOSE-02: an organic vehicle low on life reserve goes to a dock to feed (biomass from the
     // colony stock; separate from its propulsion fuel) before it starves and wears its body.
-    if (!docked && hungry(v, s) && v.task.kind !== 'refuel') {
+    if (!docked && (hungry(v, s) || (v.task.kind === 'explore' && v.power <= AUX_LOW_KWH)) && v.task.kind !== 'refuel') {
       divertToDock(state, u, events);
       continue;
     }

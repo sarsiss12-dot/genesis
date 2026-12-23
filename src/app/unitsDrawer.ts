@@ -9,6 +9,8 @@
  * Space ships / orbit fleets are not listed (F7/F8).
  */
 import { sectorOf } from '../sim/coords';
+import { unitEtaH } from '../sim/assign';
+import { effectiveSpeed, paceText } from '../sim/pace';
 import { groupStatus, rangeNow, vehicleStats } from '../sim/vehicles';
 import { morphInto } from './morph';
 import { UNIT_LABEL } from './pins';
@@ -60,6 +62,11 @@ export function unitBucket(u: Unit): Exclude<UnitsFilter, 'all'> {
   }
   return u.status === 'moving' || u.surveyEnd >= 0 || u.explore || u.surveyAt !== undefined ? 'task' : 'idle';
 }
+/** K2-0: the real remaining time of the current leg. */
+const etaText = (state: GameState, u: Unit): string => {
+  const h = unitEtaH(state, u);
+  return h === null ? '' : ` · ~${h} sa`;
+};
 function statusText(state: GameState, u: Unit): string {
   const body = state.bodies.find((b) => b.id === u.bodyId);
   const n = body?.sectors.length ?? 1;
@@ -67,9 +74,9 @@ function statusText(state: GameState, u: Unit): string {
   if (u.surveyEnd >= 0) return `${here} · analiz (~${Math.max(0, Math.ceil((u.surveyEnd - state.tick) / 60))} sa)`;
   if (u.kind === 'vehicle' && u.vehicle && 'task' in u.vehicle) {
     const t = u.vehicle.task;
-    return `${here} · ${TASK_LABEL[t.kind] ?? t.kind}${t.kind === 'move' ? ` → s${t.sector}` : ''}${u.surveyAt !== undefined ? ` (analiz s${u.surveyAt})` : ''}`;
+    return `${here} · ${TASK_LABEL[t.kind] ?? t.kind}${t.kind === 'move' ? ` → s${t.sector}` : ''}${u.surveyAt !== undefined ? ` (analiz s${u.surveyAt})` : ''}${etaText(state, u)}`;
   }
-  if (u.status === 'moving' && u.targetAngle !== null) return `${here} → s${sectorOf(u.targetAngle, n)}${u.surveyAt !== undefined ? ' (analiz)' : u.explore ? ' (keşif)' : ''}`;
+  if (u.status === 'moving' && u.targetAngle !== null) return `${here} → s${sectorOf(u.targetAngle, n)}${u.surveyAt !== undefined ? ' (analiz)' : u.explore ? ' (keşif)' : ''}${etaText(state, u)}`;
   if (u.status === 'stalled') return `${here} · durdu${u.stallReason ? `: ${u.stallReason}` : ''}`;
   return `${here} · ${u.explore ? 'keşif' : 'boşta'}`;
 }
@@ -198,7 +205,8 @@ function compose(root: HTMLElement, host: UnitsHost, ui: UnitsUi, rerender: () =
     d.dataset.role = 'ud-detail';
     if (u.kind === 'vehicle' && u.vehicle && 'fuel' in u.vehicle) {
       const st = vehicleStats(u.vehicle.look.parts);
-      mk('small', d, `Yakıt ${u.vehicle.fuel}/${st.fuelCap} · güç ${u.vehicle.power} kWh · hız ${st.speedKmh} km/sa · durum ‰${u.vehicle.condition}`);
+      const home0 = s.bodies.find((b) => b.id === u.bodyId);
+      mk('small', d, `Yakıt ${u.vehicle.fuel}/${st.fuelCap} · güç ${u.vehicle.power} kWh · hız ${home0 ? paceText(home0, effectiveSpeed(u)) : `${st.speedKmh} km/sa`} · durum ‰${u.vehicle.condition}`);
       if (u.vehicle.warn) mk('small', d, `⚠ ${u.vehicle.warn}`, 'warn');
       if (u.vehicle.why && u.vehicle.task.kind === 'idle') mk('small', d, `Bekliyor: ${u.vehicle.why}`, 'hint');
     } else {

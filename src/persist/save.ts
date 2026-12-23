@@ -8,6 +8,7 @@ import type { GameState } from '../sim/types';
 import { validateState } from './validate';
 import { syncAllSites } from '../sim/sites';
 import { migrateMacro } from './macroMigration';
+import { migrateK2 } from './k2Migration';
 import { buildVeins } from '../sim/veins';
 import { canonicalDesign, DEFAULT_SPECIES, isDesignV1, upgradeDesign, type SpeciesDesign } from '../sim/species';
 import { initialFlora } from '../sim/biosphere';
@@ -23,7 +24,7 @@ import { assignClimates, fittedGreenhouse } from '../sim/worldgen';
 import type { Body, Colony, PoliticalState, ResearchState } from '../sim/types';
 
 export const SAVE_FORMAT = 'genesis-save';
-export const SAVE_VERSION = 13;
+export const SAVE_VERSION = 14;
 
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
@@ -348,6 +349,11 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
    */
   12: (save) => {
     (save.state as { schema: number }).schema = 13;
+    return save;
+  },
+  /** 13 -> 14 (KOMPLEKS-2): see persist/k2Migration. */
+  13: (save) => {
+    migrateK2(save.state as GameState);
     return save;
   },
 };

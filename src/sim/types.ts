@@ -593,6 +593,8 @@ export interface VehicleData {
   resume?: VehicleTask;
   /** Kilometres driven (statistics, wear). */
   km: number;
+  /** K2-0: remainders of the distance ledger [metres, fuel milli-share, wear milli-share] (absent: none). */
+  rest?: [number, number, number];
   /** Retrofit in progress (docked, cannot move). */
   retrofit?: boolean;
   /** Last warning shown (one event per state change). */
@@ -743,7 +745,7 @@ export type Depletion = 'finite' | 'long' | 'infinite';
 
 export interface GameState {
   /** 2 since F1.0 (underground slots), 6 since F3.0 (colonies, fauna, soil), 7 since F4.0 (local economy); older saves are migrated. */
-  schema: 13;
+  schema: 14;
   config: WorldConfig;
   tick: number;
   /**

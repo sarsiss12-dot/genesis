@@ -76,7 +76,7 @@ describe('F6.1-05 propulsion, parking and forced landing', () => {
     }
     expect(u.status).toBe('idle');
     expect(sectorOf(u.angle, n)).toBe(n - 3);
-    expect(ticks).toBeLessThan(60);
+    expect(ticks).toBeLessThan(120); // K2-0 tempo: a lap takes 1-2 days, three sectors a couple of hours
   });
 
   it('submarines and ships stay in liquid sectors, land vehicles on land; air passes both', () => {

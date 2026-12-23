@@ -6,6 +6,7 @@ import { siteArt } from './sites';
 import { layStarter } from './starter';
 import { hash32 } from './biosphere';
 import { buildVeins } from './veins';
+import { teamSpeed } from './pace';
 import { POPULATION_MAX, POPULATION_MIN, TICK_SECONDS, GROUND_SPEED, AIRCRAFT_SPEED } from './constants';
 import { TAU, sinTurns } from './dmath';
 import { nextInt, nextRange, nextFloat, seedRng, type RngState } from './rng';
@@ -445,7 +446,8 @@ const heirGround = (d: SpeciesDesign, sec: Sector) => sec.owner === null && usab
       }
     }
     const mobility = speciesEffects(design).mobility;
-    const groundSpeed = mobility === 1000 ? GROUND_SPEED : (GROUND_SPEED * mobility) / 1000;
+    // K2-0: species worlds move in km per game hour (sim/pace); classic worlds keep their angular speed.
+    const groundSpeed = speciesMode ? teamSpeed(body, 'ground', mobility) : mobility === 1000 ? GROUND_SPEED : (GROUND_SPEED * mobility) / 1000;
     for (let u = 0; u < 2; u++) {
       const sec = landSectors[u % landSectors.length]!;
       units.push({ id: 0, owner: st.id, kind: 'ground', bodyId: body.id, layer: 'surface', angle: sectorCenter(sec.index, n), altitudeKm: 0, speed: groundSpeed, orbitPeriodS: 0, targetAngle: null, status: 'idle', stallReason: null, explore: false, surveyEnd: -1 });
@@ -456,7 +458,7 @@ const heirGround = (d: SpeciesDesign, sec: Sector) => sec.owner === null && usab
       // F6.3-03: its crew is registered once in the personnel ledger (reserved from the workforce);
       // a small start (< 20k) keeps its scout outside the ledger: every worker is needed for life safety.
       const crew = perStatePop[s]! >= STARTER_PLANT_MIN_POP ? { crew: START_SCOUT_CREW } : {};
-      units.push({ id: 0, owner: st.id, kind: 'scout', bodyId: body.id, layer: 'surface', angle: sectorCenter(sec.index, n), altitudeKm: 0, speed: groundSpeed * 1.5, orbitPeriodS: 0, targetAngle: null, status: 'idle', stallReason: null, explore: false, surveyEnd: -1, ...crew });
+      units.push({ id: 0, owner: st.id, kind: 'scout', bodyId: body.id, layer: 'surface', angle: sectorCenter(sec.index, n), altitudeKm: 0, speed: teamSpeed(body, 'scout', mobility), orbitPeriodS: 0, targetAngle: null, status: 'idle', stallReason: null, explore: false, surveyEnd: -1, ...crew });
     }
     if (config.demoAssets && body.atmosphereKm > 0) {
       units.push({ id: 0, owner: st.id, kind: 'aircraft', bodyId: body.id, layer: 'atmosphere', angle: sectorCenter(landSectors[0]!.index, n), altitudeKm: 10, speed: AIRCRAFT_SPEED, orbitPeriodS: 0, targetAngle: null, status: 'idle', stallReason: null, explore: false, surveyEnd: -1 });
@@ -469,7 +471,7 @@ const heirGround = (d: SpeciesDesign, sec: Sector) => sec.owner === null && usab
   for (const u of units) u.id = id();
 
   const world: GameState = {
-    schema: 13,
+    schema: 14,
     config: { ...config },
     tick: 0,
     lifeNext: LIFE_PERIOD_TICKS,

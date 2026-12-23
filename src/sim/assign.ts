@@ -8,10 +8,12 @@
  * already targeted by another unit of the player is refused (no duplicate).
  */
 import { sectorOf } from './coords';
+import { wrapTurns } from './dmath';
 import { isAssayed, surveyTicks } from './economy';
 import { findBody } from './orbit';
+import { effectiveSpeed, etaTicks } from './pace';
 import { blockedReason, designOf } from './speciesRules';
-import { classPass, rangeCheck, route, turnsPerTick, vehicleStats } from './vehicles';
+import { classPass, rangeCheck, route, vehicleStats } from './vehicles';
 import type { GameState, Id, Unit } from './types';
 
 export type AssignTask = 'explore' | 'survey';
@@ -39,6 +41,19 @@ export interface AssignResult {
   skipped: string[];
 }
 
+/** K2-0: remaining game hours of a unit's current leg at its real speed (null: not on its way). */
+export function unitEtaH(state: GameState, u: Unit): number | null {
+  const body = findBody(state, u.bodyId);
+  if (!body || u.status !== 'moving' || u.targetAngle === null) return null;
+  let turns: number | undefined;
+  if (u.kind === 'vehicle' && u.vehicle?.look) {
+    const n = body.sectors.length;
+    const r = route(n, sectorOf(u.angle, n), sectorOf(u.targetAngle, n), classPass(body, u.vehicle.look.cls));
+    if (r && r.dist > 0) turns = r.dir > 0 ? wrapTurns(u.targetAngle - u.angle) : wrapTurns(u.angle - u.targetAngle);
+  }
+  const t = etaTicks(u, turns);
+  return t === null ? null : Math.ceil(t / 60);
+}
 const ceilH = (ticks: number) => Math.max(0, Math.ceil(ticks / 60));
 
 /** The sector a unit of this state already heads for or works on (manual move, task, analysis, pending analysis). */
@@ -122,7 +137,7 @@ export function assignCandidates(state: GameState, stId: Id, bodyId: Id, sector:
         out.skipped.push(`araç ${u.id}: ${rc.reason}`);
         continue;
       }
-      const tpt = turnsPerTick(body, s.speedKmh);
+      const tpt = effectiveSpeed(u);
       const ticks = tpt > 0 ? r.dist / n / tpt : Infinity;
       if (!Number.isFinite(ticks)) continue;
       out.candidates.push({ unitId: u.id, kind: 'vehicle', dist: r.dist, travelH: ceilH(ticks), finishH: ceilH(ticks + work), note: `yakıt ${v.fuel}/${rc.need} gerekli` });

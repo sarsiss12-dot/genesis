@@ -8,6 +8,7 @@
  */
 import { surveyTicks } from '../sim/economy';
 import { turnDiff } from '../sim/dmath';
+import { unitEtaH } from '../sim/assign';
 import { vehicleStats } from '../sim/vehicles';
 import type { GameState, Unit, WorkOrder } from '../sim/types';
 
@@ -56,7 +57,7 @@ export function unitProgress(state: GameState, u: Unit, memo: ProgressMemo): Pro
   }
   if (u.status === 'moving' && u.targetAngle !== null) {
     const p = legShare(memo, `u${u.id}`, `t${u.targetAngle}`, Math.abs(turnDiff(u.targetAngle, u.angle)));
-    return { state: 'travel', permille: p, label: v?.task.kind === 'refuel' ? 'ikmale gidiyor' : v?.task.kind === 'return' ? 'dönüyor' : 'yolda' };
+    return { state: 'travel', permille: p, label: `${v?.task.kind === 'refuel' ? 'ikmale gidiyor' : v?.task.kind === 'return' ? 'dönüyor' : 'yolda'} ~${unitEtaH(state, u) ?? 0} sa` };
   }
   if (v && v.task.kind === 'refuel') {
     const cap = vehicleStats(v.look.parts).fuelCap;

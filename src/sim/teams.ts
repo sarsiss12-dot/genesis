@@ -5,12 +5,12 @@
  * the training refunds its cost, disbanding a team at home returns its people to work.
  * The team walks/swims under the species' habitat rules like the start scout (no teleport).
  */
-import { GROUND_SPEED } from './constants';
 import { sectorCenter, sectorOf } from './coords';
 import { retargetExplorer } from './explore';
 import { colonyFlows, colonyOf, reservedCrew } from './life';
 export { reservedCrew } from './life';
 import { findBody } from './orbit';
+import { teamSpeed } from './pace';
 import { speciesEffects } from './species';
 import { designOf } from './speciesRules';
 import type { Colony, GameState, Id, PoliticalState, Unit } from './types';
@@ -121,8 +121,7 @@ export function applyTeam(state: GameState, issuer: Id, cmd: TeamCommand, events
 /** Spawn a scout team unit (habitat speed of the species), exploring and analysing by default. */
 export function spawnTeam(state: GameState, st: PoliticalState, bodyId: Id, sector: number, crew: number): Unit {
   const body = findBody(state, bodyId)!;
-  const mobility = speciesEffects(designOf(state, st.id)).mobility;
-  const speed = ((mobility === 1000 ? GROUND_SPEED : (GROUND_SPEED * mobility) / 1000) * 3) / 2;
+  const speed = teamSpeed(body, 'scout', speciesEffects(designOf(state, st.id)).mobility);
   const u: Unit = { id: state.nextId++, owner: st.id, kind: 'scout', bodyId, layer: 'surface', angle: sectorCenter(sector, body.sectors.length), altitudeKm: 0, speed, orbitPeriodS: 0, targetAngle: null, status: 'idle', stallReason: null, explore: false, surveyEnd: -1, crew };
   state.units.push(u);
   return u;
