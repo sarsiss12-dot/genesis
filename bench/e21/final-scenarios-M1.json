@@ -155,7 +155,7 @@
         "storages": 4
       },
       "sky": 0,
-      "ms": 1265
+      "ms": 1475
     },
     {
       "species": "karbon-su kara hepçil",
@@ -345,7 +345,7 @@
         "storages": 3
       },
       "sky": 8,
-      "ms": 1558
+      "ms": 1905
     },
     {
       "species": "karbon-su kara hepçil",
@@ -364,42 +364,42 @@
       "liquidNet": 8020,
       "jobs": {
         "food": 134500,
-        "service": 16835,
-        "mining": 2800,
+        "service": 16885,
+        "mining": 2600,
         "industry": 1200,
-        "build": 24055,
+        "build": 23855,
         "science": 520
       },
       "workforce": 331145,
-      "idle": 151235,
+      "idle": 151585,
       "gridKw": 2376,
-      "demandKw": 1620,
-      "servedKw": 1620,
+      "demandKw": 1570,
+      "servedKw": 1570,
       "shortages": 0,
       "crises": 0,
-      "powerWarnings": 3,
-      "ordersDone": 39,
+      "powerWarnings": 1,
+      "ordersDone": 40,
       "built": {
-        "storage": 1,
-        "mine": 5,
+        "storage": 2,
         "collector": 7,
         "refinery": 4,
         "solar": 2,
         "housing": 15,
+        "mine": 4,
         "geothermal": 4,
         "observatory": 4,
         "biolab": 1,
         "techlab": 1
       },
-      "products": 4446,
+      "products": 4455,
       "firstOrderH": 57,
       "firstProductionH": 145,
       "gross": {
-        "mined": 32842,
-        "made": 6991,
+        "mined": 33525,
+        "made": 6970,
         "firstMinedH": 1,
         "firstMadeH": 1,
-        "refined": 6503,
+        "refined": 6482,
         "firstRefinedH": 57
       },
       "liquid": {
@@ -419,9 +419,9 @@
         "researched": 29,
         "start": 29,
         "produced": {
-          "bio": 4108,
-          "tech": 4205,
-          "space": 15555
+          "bio": 4181,
+          "tech": 4255,
+          "space": 15907
         },
         "projects": [],
         "learned": [
@@ -439,21 +439,21 @@
           "C_ASTRONOMY",
           "A_BIOMASS",
           "B_SUBSEA_BUILD",
-          "B_DEEP_SURVEY",
           "A_EXOBIO",
           "B_GEOTHERMAL",
+          "B_DEEP_SURVEY",
           "B_LOGISTICS",
           "B_STORAGE",
           "B_EXTRACTION",
           "A_AQUA_LIFE",
           "B_PHOTOVOLTAIC",
           "B_REFINING",
-          "B_ALLOYS",
           "B_MATERIALS",
+          "B_ALLOYS",
           "B_RARE",
           "C_FLIGHT",
-          "B_PROPELLANT",
-          "B_SEPARATION"
+          "B_SEPARATION",
+          "B_PROPELLANT"
         ],
         "learnedAt": {
           "C_OBSERVATION": 30,
@@ -464,27 +464,27 @@
           "C_SONAR": 140,
           "C_INSTRUMENTS": 149,
           "C_CELESTIAL": 153,
-          "B_GEO_SURVEY": 173,
-          "B_UNDERGROUND": 176,
-          "A_SOLVENT": 180,
-          "C_ASTRONOMY": 187,
+          "B_GEO_SURVEY": 174,
+          "B_UNDERGROUND": 185,
+          "A_SOLVENT": 185,
+          "C_ASTRONOMY": 191,
           "A_BIOMASS": 199,
-          "B_SUBSEA_BUILD": 215,
-          "B_DEEP_SURVEY": 237,
-          "A_EXOBIO": 239,
-          "B_GEOTHERMAL": 247,
-          "B_LOGISTICS": 300,
-          "B_STORAGE": 307,
-          "B_EXTRACTION": 336,
-          "A_AQUA_LIFE": 355,
-          "B_PHOTOVOLTAIC": 405,
-          "B_REFINING": 413,
-          "B_ALLOYS": 474,
-          "B_MATERIALS": 489,
-          "B_RARE": 515,
-          "C_FLIGHT": 541,
-          "B_PROPELLANT": 556,
-          "B_SEPARATION": 559
+          "B_SUBSEA_BUILD": 214,
+          "A_EXOBIO": 245,
+          "B_GEOTHERMAL": 259,
+          "B_DEEP_SURVEY": 260,
+          "B_LOGISTICS": 288,
+          "B_STORAGE": 335,
+          "B_EXTRACTION": 359,
+          "A_AQUA_LIFE": 360,
+          "B_PHOTOVOLTAIC": 413,
+          "B_REFINING": 427,
+          "B_MATERIALS": 490,
+          "B_ALLOYS": 491,
+          "B_RARE": 527,
+          "C_FLIGHT": 537,
+          "B_SEPARATION": 568,
+          "B_PROPELLANT": 569
         },
         "observationH": 30,
         "firstObservatoryH": 116
@@ -498,22 +498,22 @@
         "style": "mechanical",
         "designs": 5,
         "count": 2,
-        "km": 55672,
+        "km": 57542,
         "techH": 78,
         "explored": 22,
         "assayed": 39,
-        "refuels": 24,
-        "stuckH": 2,
+        "refuels": 22,
+        "stuckH": 0,
         "strandedH": 0,
         "units": [
           {
             "id": 508,
             "cls": "land",
-            "km": 35653,
+            "km": 31273,
             "task": "idle",
             "status": "idle",
             "mapped": 0,
-            "assayed": 20,
+            "assayed": 23,
             "trips": 3,
             "stuckH": 0,
             "why": "erişilebilir keşfedilmemiş alan kalmadı"
@@ -521,21 +521,21 @@
           {
             "id": 509,
             "cls": "land",
-            "km": 20019,
+            "km": 26269,
             "task": "idle",
             "status": "idle",
             "mapped": 0,
-            "assayed": 13,
+            "assayed": 11,
             "trips": 3,
-            "stuckH": 2,
+            "stuckH": 0,
             "why": "erişilebilir keşfedilmemiş alan kalmadı"
           }
         ],
         "noVehicle": null,
-        "storages": 4
+        "storages": 5
       },
       "sky": 15,
-      "ms": 1270
+      "ms": 1449
     },
     {
       "species": "silisyum-metan sucul otçul",
@@ -690,7 +690,7 @@
         "storages": 3
       },
       "sky": 0,
-      "ms": 488
+      "ms": 615
     },
     {
       "species": "silisyum-metan sucul otçul",
@@ -876,7 +876,7 @@
         "storages": 3
       },
       "sky": 2,
-      "ms": 680
+      "ms": 579
     },
     {
       "species": "silisyum-metan sucul otçul",
@@ -1063,7 +1063,7 @@
         "storages": 6
       },
       "sky": 2,
-      "ms": 703
+      "ms": 752
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -1221,7 +1221,7 @@
         "storages": 3
       },
       "sky": 0,
-      "ms": 413
+      "ms": 390
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -1402,7 +1402,7 @@
         "storages": 2
       },
       "sky": 8,
-      "ms": 419
+      "ms": 467
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -1585,7 +1585,7 @@
         "storages": 5
       },
       "sky": 8,
-      "ms": 738
+      "ms": 813
     },
     {
       "species": "hibrit-formamid yeraltı kemotrof",
@@ -1604,23 +1604,23 @@
       "liquidNet": 36,
       "jobs": {
         "food": 589,
-        "service": 400,
+        "service": 375,
         "mining": 200,
-        "industry": 209,
-        "build": 525,
+        "industry": 252,
+        "build": 507,
         "science": 0
       },
       "workforce": 1927,
       "idle": 4,
       "gridKw": 298,
-      "demandKw": 156,
-      "servedKw": 156,
+      "demandKw": 178,
+      "servedKw": 178,
       "shortages": 0,
       "crises": 0,
       "powerWarnings": 1,
-      "ordersDone": 6,
+      "ordersDone": 4,
       "built": {
-        "storage": 2,
+        "storage": 1,
         "refinery": 1,
         "geothermal": 1
       },
@@ -1628,7 +1628,7 @@
       "firstOrderH": 62,
       "firstProductionH": 81,
       "gross": {
-        "mined": 6046,
+        "mined": 5906,
         "made": 983,
         "firstMinedH": 3,
         "firstMadeH": 6,
@@ -1652,13 +1652,14 @@
         "researched": 13,
         "start": 13,
         "produced": {
-          "bio": 495,
-          "tech": 711,
-          "space": 255
+          "bio": 496,
+          "tech": 712,
+          "space": 256
         },
         "projects": [
+          "C_CELESTIAL",
           "A_EXOBIO",
-          "C_CELESTIAL"
+          "B_REFINING"
         ],
         "learned": [
           "C_OBSERVATION",
@@ -1684,11 +1685,11 @@
           "C_SONAR": 158,
           "B_STORAGE": 201,
           "A_BIOMASS": 220,
-          "B_LOGISTICS": 286,
-          "B_EXTRACTION": 356,
-          "C_OPTICS": 396,
-          "A_AQUA_LIFE": 396,
-          "B_PHOTOVOLTAIC": 715
+          "B_LOGISTICS": 291,
+          "B_EXTRACTION": 377,
+          "C_OPTICS": 392,
+          "A_AQUA_LIFE": 398,
+          "B_PHOTOVOLTAIC": 710
         },
         "observationH": 30,
         "firstObservatoryH": null
@@ -1702,44 +1703,44 @@
         "style": "mechanical",
         "designs": 1,
         "count": 2,
-        "km": 18764,
+        "km": 38826,
         "techH": 100,
         "explored": 32,
         "assayed": 42,
-        "refuels": 7,
+        "refuels": 21,
         "stuckH": 0,
         "strandedH": 0,
         "units": [
           {
             "id": 253,
             "cls": "land",
-            "km": 9382,
+            "km": 20666,
             "task": "idle",
             "status": "idle",
             "mapped": 0,
-            "assayed": 3,
-            "trips": 2,
+            "assayed": 1,
+            "trips": 10,
             "stuckH": 0,
-            "why": "kalan hedeflere diğer araçlar gidiyor"
+            "why": "erişilebilir keşfedilmemiş alan kalmadı"
           },
           {
             "id": 257,
             "cls": "land",
-            "km": 9382,
+            "km": 18160,
             "task": "idle",
             "status": "idle",
             "mapped": 0,
-            "assayed": 4,
-            "trips": 2,
+            "assayed": 1,
+            "trips": 8,
             "stuckH": 0,
-            "why": "erişilebilir keşfedilmemiş alan kalmadı"
+            "why": "kalan hedeflere diğer araçlar gidiyor"
           }
         ],
         "noVehicle": null,
-        "storages": 4
+        "storages": 3
       },
       "sky": 0,
-      "ms": 408
+      "ms": 363
     },
     {
       "species": "hibrit-formamid yeraltı kemotrof",
@@ -1920,7 +1921,7 @@
         "storages": 2
       },
       "sky": 8,
-      "ms": 553
+      "ms": 570
     },
     {
       "species": "hibrit-formamid yeraltı kemotrof",

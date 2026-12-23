@@ -6,12 +6,11 @@
  * two peoples of one chemistry get the same figures and different bodies (vehicleArt.ts, off the race mark).
  * All functions are pure; the simple screen, final orders and the AI use the same ones.
  */
-import { billIn, matOf, MATS, MAT_SLOTS, NOMINAL, qualityMix } from './designCore';
+import { matOf, MATS, MAT_SLOTS, NOMINAL, qualityMix } from './designCore';
 import { FLUID_SPEC, type Fluid } from './fluids';
 import { designOf } from './speciesRules';
-import { VALUE } from './processes';
-import { classLock, designIssues, designStats, harshFor, PART, PARTS, styleOf, TEMPLATE_IDS, usableTemplate, wearOf, type Build, type TemplateId, type VehicleStats } from './vehicles';
-import type { Blueprint, Body, Colony, GameState, Material, MaterialMap, PoliticalState, VehicleClass, VehicleMats, VehicleParts, VehicleRole, VehicleStyle } from './types';
+import { classLock, designIssues, designStats, harshFor, PART, styleOf, TEMPLATE_IDS, usableTemplate, wearOf, type Build, type TemplateId, type VehicleStats } from './vehicles';
+import type { Blueprint, Body, Colony, GameState, Material, PoliticalState, VehicleClass, VehicleMats, VehicleParts, VehicleRole, VehicleStyle } from './types';
 
 export const TEMPLATE_LABEL: Record<TemplateId, string> = { std: 'Standart', env: 'İklim korumalı', light: 'Hafif', tough: 'Dayanıklı', range: 'Uzun menzil', solvent: 'Çözücü yakıtlı' };
 export interface ReadyTemplate {
@@ -85,8 +84,6 @@ export function advised(list: readonly ReadyTemplate[]): TemplateId {
   return env?.issues.every((x) => list[0]!.issues.includes(x)) ? 'env' : 'std';
 }
 
-/** Relative cost of a bill (the same values that recovery and recipes are weighed by). */
-export const billValue = (cost: MaterialMap): number => (Object.entries(cost) as [Material, number][]).reduce((a, [m, v]) => a + (VALUE[m] ?? 1) * v, 0);
 /** Figures of a design at the quality this colony's stock has now: what it would become if it were paid this hour. */
 export function estimate(col: Pick<Colony, 'quality'> | null, d: Build): VehicleStats {
   return designStats(d, col ? qualityMix(col, designStats(d).cost) : NOMINAL);
@@ -144,8 +141,3 @@ export function revise(state: GameState, st: PoliticalState, col: Colony | undef
   chosen.set(key, r);
   return r;
 }
-
-/** Parts of a slot a people could use in a class (locked ones included; designIssues says why). */
-export const partsFor = (style: VehicleStyle, cls: VehicleClass, slot: string) => PARTS.filter((p) => p.slot === slot && p.style === style && p.classes.includes(cls));
-/** Bill of one slot in the class chosen for it. */
-export const slotBill = (style: VehicleStyle, partId: string, m: Material | undefined): MaterialMap => billIn(style, PART.get(partId)!.cost, m);

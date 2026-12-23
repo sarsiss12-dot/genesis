@@ -139,7 +139,8 @@ for (let rep = 0; rep < reps; rep++) {
           const a = own[k % own.length];
           const z = (a + 1) % n;
           s.units.push({ id: s.nextId++, owner: g.player, kind: 'vehicle', bodyId: b.id, layer: 'surface', angle: (a + 0.5) / n, altitudeKm: 0, speed, orbitPeriodS: 0, targetAngle: null, status: 'idle', stallReason: null, explore: false, surveyEnd: -1,
-            vehicle: { bp: bp.id, rev: 1, look: { cls: 'land', style: 'mechanical', parts: { ...parts }, seed: 12345 + k }, fuel: 1000, power: 20, life: 0, condition: 1000, task: { kind: 'patrol', a, b: z, leg: 0 }, km: 0 } });
+            vehicle: { bp: bp.id, rev: 1, // ARAÇ-TASARIM-1: every vehicle wears a people's look and its places (an older build ignores both).
+              look: { cls: 'land', style: 'mechanical', parts: { ...parts }, seed: 12345 + k, art: { style: ['shell', 'lattice', 'strata', 'fiber'][k % 4], base: ['carbon', 'silicon', 'boron', 'carbonSilicon'][k % 4], mark: (k * 7919 * 131) % 16777216 }, place: { tank: { x: 0, y: 60, rot: 4, scale: 1150 }, sensor: { x: 90, y: 0, rot: 14, scale: 1250 } } }, fuel: 1000, power: 20, life: 0, condition: 1000, task: { kind: 'patrol', a, b: z, leg: 0 }, km: 0 } });
         }
       }, SC.vehicles);
     await page.waitForFunction(() => window.__genesis?.game, null, { timeout: 60000 });

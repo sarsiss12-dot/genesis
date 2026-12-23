@@ -8,35 +8,35 @@
         "style": "biological",
         "designs": 2,
         "count": 2,
-        "km": 33976,
+        "km": 33862,
         "techH": 144,
         "explored": 39,
         "assayed": 45,
-        "refuels": 15,
+        "refuels": 13,
         "stuckH": 0,
         "strandedH": 0,
         "units": [
           {
             "id": 257,
             "cls": "sub",
-            "km": 23828,
+            "km": 22944,
             "task": "idle",
             "status": "idle",
             "mapped": 3,
-            "assayed": 9,
-            "trips": 8,
+            "assayed": 10,
+            "trips": 7,
             "stuckH": 0,
             "why": "s61 için sahip olunan ara sektör yok; daha büyük depolu tasarım gerekir (en az 1127 kapasite)"
           },
           {
             "id": 258,
             "cls": "sub",
-            "km": 10148,
+            "km": 10918,
             "task": "idle",
             "status": "idle",
             "mapped": 0,
-            "assayed": 3,
-            "trips": 4,
+            "assayed": 2,
+            "trips": 5,
             "stuckH": 0,
             "why": "s61 için sahip olunan ara sektör yok; daha büyük depolu tasarım gerekir (en az 1127 kapasite)"
           }
@@ -48,15 +48,15 @@
         "researched": 14
       },
       "gross": {
-        "mined": 6953,
-        "made": 908,
+        "mined": 6968,
+        "made": 910,
         "firstMinedH": 2,
         "firstMadeH": 5,
-        "refined": 808,
+        "refined": 810,
         "firstRefinedH": 62
       },
       "foodNet": 8,
-      "ms": 1281
+      "ms": 1613
     },
     {
       "species": "silisyum-metan sucul otçul",
@@ -66,37 +66,37 @@
         "style": "biological",
         "designs": 1,
         "count": 2,
-        "km": 85836,
+        "km": 163310,
         "techH": 144,
         "explored": 36,
         "assayed": 21,
-        "refuels": 42,
+        "refuels": 77,
         "stuckH": 0,
         "strandedH": 0,
         "units": [
           {
             "id": 314,
             "cls": "sub",
-            "km": 80207,
-            "task": "refuel",
-            "status": "moving",
+            "km": 39206,
+            "task": "idle",
+            "status": "idle",
             "mapped": 0,
-            "assayed": 2,
-            "trips": 36,
+            "assayed": 4,
+            "trips": 18,
             "stuckH": 0,
-            "why": null
+            "why": "s61 için sahip olunan ara sektör yok; daha büyük depolu tasarım gerekir (en az 1127 kapasite)"
           },
           {
             "id": 315,
             "cls": "sub",
-            "km": 5629,
-            "task": "idle",
-            "status": "idle",
+            "km": 124104,
+            "task": "explore",
+            "status": "moving",
             "mapped": 0,
-            "assayed": 2,
-            "trips": 2,
+            "assayed": 0,
+            "trips": 59,
             "stuckH": 0,
-            "why": "s61 için sahip olunan ara sektör yok; daha büyük depolu tasarım gerekir (en az 1127 kapasite)"
+            "why": null
           }
         ],
         "noVehicle": null,
@@ -106,7 +106,7 @@
         "researched": 28
       },
       "gross": {
-        "mined": 11699,
+        "mined": 11724,
         "made": 1674,
         "firstMinedH": 1,
         "firstMadeH": 1,
@@ -114,7 +114,7 @@
         "firstRefinedH": 57
       },
       "foodNet": 808,
-      "ms": 1020
+      "ms": 1249
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -172,7 +172,7 @@
         "firstRefinedH": 67
       },
       "foodNet": 15,
-      "ms": 845
+      "ms": 872
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -230,7 +230,7 @@
         "firstRefinedH": 57
       },
       "foodNet": 1045,
-      "ms": 549
+      "ms": 594
     }
   ]
 }
