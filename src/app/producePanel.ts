@@ -170,8 +170,12 @@ export function producePanel(pane: HTMLElement, state: GameState, st: PoliticalS
   // ---- everything below the end product
   const d = el(pane, 'details', 'ep-detail', '', 'ep-more-box');
   d.open = ui.more;
-  d.ontoggle = () => void (d.open !== ui.more && ((ui.more = d.open), rerender()));
-  el(d, 'summary', '', 'Ayrıntı: tarif, tenör, enerji, emek, ara madde, atık');
+  // Opened by the tap itself: the toggle event comes later and could miss a panel redrawn in between.
+  el(d, 'summary', '', 'Ayrıntı: tarif, tenör, enerji, emek, ara madde, atık').onclick = (e) => {
+    e.preventDefault();
+    ui.more = !ui.more;
+    rerender();
+  };
   if (!ui.more) return;
   const run = plan.facilities.flatMap((q) => q.batches);
   if (!run.length) el(d, 'p', 'hint', 'Bu saat biten parti yok.');
