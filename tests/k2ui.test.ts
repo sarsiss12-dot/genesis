@@ -23,7 +23,6 @@ describe('K2-1 discovery card and journal', () => {
     const sec = body.sectors[5]!;
     sec.surface = { gold: 100, titanium: 900 };
     assay(st!, body.id, 5);
-    s.state.tick = 100;
     noteFound(st!, body, 5, 'surface', 100);
     const g = t.take(s.state, st!.id);
     expect(g.map((x) => x.map((f) => f.res).sort())).toEqual([['gold', 'titanium']]);
