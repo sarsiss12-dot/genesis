@@ -1,7 +1,7 @@
 # KOMPLEKS-2.1 — Doğal jeoloji, görsel maden katmanı ve maden bolluğu · Sonuç raporu
 
 Tarih: 2026-12-23 · Dal `claude/inspiring-archimedes-ote1wf` · Taban `4dffe84` (KOMPLEKS-2 teslimi, test kodu `3de3410`).
-**Test edilen kod: `081cae8`** (verify, UI e2e). Doğal akışlar, M1/M7 ve 120 günlük YZ koşuları bu kodda yinelendi: 47 sonuç dosyası önceki koşuyla birebir aynı. 30 günlük YZ ve jeoloji ölçümleri `b14d17e` kodundan. **Rapor commit'i** kodu değiştirmez.
+**Test edilen kod: `d5c7959`** (UI e2e; `npm run verify` yalnız test süresi sınırının değiştiği sonraki commit'te, §4). Doğal akışlar, M1/M7 ve 120 günlük YZ koşuları `081cae8` simülasyonunda yinelendi: 32 sonuç dosyası önceki koşuyla birebir aynı; sonrasında simülasyon değişmedi. 30 günlük YZ ve jeoloji ölçümleri `b14d17e` kodundan. **Rapor commit'i** kodu değiştirmez.
 İstem: [prompts/KOMPLEKS-2.1.md](../prompts/KOMPLEKS-2.1.md) · Tasarım: [DEPOSIT_GEOMETRY_AND_MINERAL_VISUALS](../design/DEPOSIT_GEOMETRY_AND_MINERAL_VISUALS.md) · Kararlar: DEC-0067 – DEC-0073.
 Main merge, PR, deploy, Render değişikliği ve ücretli işlem **yok**. **KOMPLEKS-3 ve F7 başlatılmadı.** Android yalnız Chromium emülasyonu; **gerçek cihaz KOŞULMADI**.
 
@@ -12,7 +12,7 @@ Main merge, PR, deploy, Render değişikliği ve ücretli işlem **yok**. **KOMP
 | K21-0 denetim, taban | TAMAMLANDI | `37141bb` | eski dünyalarda boş karo yoktu; taban ölçüldü |
 | K21-1 jeoloji, pregame, başlangıç rezervi | TAMAMLANDI | `37141bb`, `b14d17e` | seyrek damarlar, %50–200 ayarı, başlangıç tabanı, kayıt v15 |
 | K21-2 derinlik bilgisi, görsel | TAMAMLANDI | `0f643ec` | etiketsiz normal görünüm, maden katmanı, karanlık yeraltı, 16–17 px semboller |
-| K21-3 kabul | KISMEN | `633282a`, `b14d17e`, `263a468`, `f842b74`, `081cae8`, rapor commit'i | otomatik kabul testleri geçti. **Gerçek Android yok** |
+| K21-3 kabul | KISMEN | `633282a`, `b14d17e`, `263a468`, `f842b74`, `081cae8`, `d5c7959`, rapor commit'i | otomatik kabul testleri geçti. **Gerçek Android yok** |
 
 ## 2. Ne değişti
 
@@ -96,6 +96,7 @@ Gövde sayısı menünün varsayılan dünyasından farklı olan kayıtlar "Deva
 | YZ: üretim, erişim, yer seçimi | GEÇTİ, §4'teki çekinceyle | `bench/k21/ai-*.json`, `ai120-*.json` |
 | Bilgi, katman, teknoloji, sahiplik | GEÇTİ | `k21view`, `k21geo`, `k21` |
 | Boş zemine maden reddi, analizsiz zeminde ipucu yok | GEÇTİ | `k21view` |
+| Haritaya tek dokunuş tek işlem, yavaş cihazda da | GEÇTİ (emülasyon) | `k21` |
 | Aynı damara iki kompleks, tükenene kadar kütle korunumu | GEÇTİ | `k21view` |
 | Semboller: boyut, çakışma, dokunma, filtre; HUD %70/100/120 | GEÇTİ (emülasyon) | `k21` |
 | Hız karşılaştırması, near2400 ve stress10k dahil | GEÇTİ (emülasyon): kalıcı gerileme görülmedi | §4, `bench/k21-ab/` |
@@ -106,7 +107,8 @@ Doğal akışlarda ve `k21` arayüz testinde stok, teknoloji veya karo verilmez.
 ## 4. Testler ve ölçümler
 
 - `npm run verify`: **@@VERIFY@@**
-- UI e2e: **@@UI@@** Ham: `e2e/results/ui-results.json`.
+- UI e2e, 11 bağımsız grup: **556 PASS / 0 FAIL** (KOMPLEKS-2: 500). Ham: `e2e/results/ui-results.json`.
+- **Test süresi sınırı 5 sn'den 20 sn'ye çıkarıldı.** Bütün bir ayı koşan iki test (`f41sim`, `f30sim`) birer kez yalnız süre sınırına takıldı; `d5c7959` verify koşusu bu yüzden 626/627 bitti. Beklentiler değişmedi. Oyun yavaşlamadı: KOMPLEKS-2 ile altı dönüşümlü koşuda ortalama 3,14 → 3,16 sn ve 3,90 → 3,77 sn; KOMPLEKS-2 de 4,9 sn'ye çıktı.
 
 Testlerin bulduğu ve düzeltilen hatalar:
 - Maden bolluğu satırı 640×360'ta pregame ekranını yana taşırıyordu.
@@ -180,7 +182,7 @@ Nüfus 12 kolonide de aynı. Maden M1'de %4, M7'de %8 az.
 | maden katmanı açık, yakın | 3 | 15,76 → 15,47 | 37,1 → 38,7 | 5,4 → 5,9 | 0,230 → 0,233 |
 | maden katmanı açık, uzak | 3 | 8,84 → 8,07 | 15,1 → 13,0 | 8,8 → 9,4 | 0,213 → 0,209 |
 
-- **Bulunan ve düzeltilen gerileme:** ilk ölçümde high1x'te FPS iki ayrı koşuda düşüktü (21,6 → 15,3 ve 18,3 → 14,5; ham `first-*.json`). Uzaktan görünmeyen küçük cevher izleri bütün gezegen halkası boyunca dolduruluyordu. Artık uzakta çizilmiyor. high1x satırı düzeltilmiş `f842b74` koduyla, diğer satırlar `263a468` ile ölçüldü. Sonraki değişiklikler yalnız uzak görünümü ve maden kurulum kartını etkiler; A/B son commit'te yinelenmedi.
+- **Bulunan ve düzeltilen gerileme:** ilk ölçümde high1x'te FPS iki ayrı koşuda düşüktü (21,6 → 15,3 ve 18,3 → 14,5; ham `first-*.json`). Uzaktan görünmeyen küçük cevher izleri bütün gezegen halkası boyunca dolduruluyordu. Artık uzakta çizilmiyor. high1x satırı düzeltilmiş `f842b74` koduyla, diğer satırlar `263a468` ile ölçüldü. Sonraki değişiklikler yalnız uzak görünümü, maden kurulum kartını ve dokunma olayını etkiler; A/B son commit'te yinelenmedi.
 - **Makine gürültülü:** aynı derleme stress10k'da 8,3 ile 14,2 ms arasında oynadı. Beş tekrarında da aynı yönü gösteren tek sahne high1x; diğerlerinden kazanç veya kayıp çıkarılamaz.
 - vehicles200 iki koşuda ters yöne gitti (KI-0064). Düşen tick yok.
 
