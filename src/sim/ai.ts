@@ -22,7 +22,7 @@ import { colonyFlows, colonyOf, fieldsOf, type ColonyFlows } from './life';
 import { blockedReason, designOf } from './speciesRules';
 import { wildFloraCap } from './ecology';
 import { findBody } from './orbit';
-import { aiClaim } from './claim';
+import { aiClaim, oreAhead, thinOre } from './claim';
 import { buildPreview, isAssayed, lowMark, minableFor, suggestBuild } from './economy';
 import { canCrossBuild, closePrereqs, RESEARCH_PARALLEL, suggestResearch } from './research';
 import { isOcean, sectorOf } from './coords';
@@ -90,7 +90,10 @@ function decideColony(state: GameState, st: PoliticalState, f: ColonyFlows, out:
     const sug = suggestBuild(state, st, col, f, body.sectors.filter((s) => s.owner === issuer).map((s) => s.index), 'ai');
     // K2-2: a neighbouring tile only for a reason (building places, a missing raw material), beside the regular order.
     const lack = minableFor(st).filter((r) => (col.stock[r] ?? 0) < lowMark(col, r));
-    const grow = aiClaim(state, st, col, f, lack);
+    // KOMPLEKS-2.1: deposits run out and the next one is seldom next door: follow a known one before the stock is gone.
+    const thin = thinOre(state, st, col);
+    const need = [...new Set([...lack, ...thin])];
+    const grow = aiClaim(state, st, col, f, need, oreAhead(state, st, col, thin));
     if (grow) push({ issuer, cmd: { type: 'claim', bodyId: body.id, sector: grow.sector } });
     if (!('none' in sug)) push({ issuer, cmd: { type: 'build', bodyId: body.id, sector: sug.sector, building: sug.building, layer: sug.layer, ...(sug.tier ? { tier: sug.tier } : {}) } });
   }

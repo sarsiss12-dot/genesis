@@ -684,14 +684,15 @@ button.primary {
 }
 .pg-row.pg-scale {
   align-items: center;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
 }
 .pg-row.pg-scale button {
   flex: 0 0 44px;
   min-width: 44px;
 }
 .pg-row.pg-scale input[type='range'] {
-  flex: 1 1 auto;
+  flex: 1 1 56px;
+  min-width: 56px;
   max-width: 260px;
   padding: 0;
   border: 0;
@@ -701,7 +702,7 @@ button.primary {
 }
 .pg-scale-v {
   flex: 0 0 auto;
-  min-width: 92px;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 .pg-row.cards {

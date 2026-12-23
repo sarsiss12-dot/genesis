@@ -19,7 +19,7 @@ import { orderEta, TilePanel } from './tilePanel';
 import { matText } from './economyPanel';
 import { bodyActivity } from './activity';
 import { SCOUT_TEAM_DEFAULT, SCOUT_TRAIN_H, teamCheck, teamCost } from '../sim/teams';
-import { BUILDING_TYPES, type Body, type Id, type Resource } from '../sim/types';
+import { type GameState, BUILDING_TYPES, type Body, type Id, type Resource } from '../sim/types';
 import { blockedText } from '../sim/speciesRules';
 import { BUILDING_STYLE, cardPreview, knowsFn } from './render';
 import { frameSightFn } from '../sim/sight';
@@ -97,6 +97,7 @@ export class Hud {
   /** Overlay data, derived once per sim hour (or when toggled / the focus body changes). */
   overlay: OverlayData | null = null;
   private overlayKey = '';
+  private overlayState: GameState | null = null;
   /** KOMPLEKS-1: the three macro slots of the selected own tile (right card). */
   readonly tile: TilePanel;
   /** Selection the tile panel last followed. */
@@ -647,8 +648,10 @@ export class Hud {
     const g = this.game;
     const body = this.focusBody();
     const key = `${body}:${Math.floor(g.state.tick / 60)}:${f.zones}${f.grid}${f.survey}:${g.viewLayer === 'underground'}:${this.element}`;
-    if (key === this.overlayKey) return;
+    // A loaded game may show the same body at the same hour: its deposits are another world's.
+    if (key === this.overlayKey && this.overlayState === g.state) return;
     this.overlayKey = key;
+    this.overlayState = g.state;
     // KOMPLEKS-2.1: outcrops belong to the normal scene, so the deposits are always derived; the mineral layer
     // (`minerals`) decides whether bodies, signals and symbols are shown at the surface.
     this.overlay = { ...buildOverlay(g.state, g.player, body, { ...f, survey: true }, f.survey || g.viewLayer === 'underground' ? this.element : null), minerals: f.survey };

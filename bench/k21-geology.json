@@ -8,10 +8,10 @@
   "surfTiles": 13,
   "deepTiles": 26,
   "empty": 31,
-  "total": 389005,
+  "total": 392005,
   "surface": {
    "water": 0,
-   "silicate": 47792,
+   "silicate": 50792,
    "carbon": 8293,
    "iron": 14297,
    "nickel": 0,
@@ -47,7 +47,7 @@
    8
   ],
   "mine": [
-   "silicate:6000@0",
+   "silicate:9000@0",
    "iron:4000@0",
    "copper:7800@1",
    "carbon:2200@1"
@@ -62,10 +62,10 @@
   "surfTiles": 14,
   "deepTiles": 26,
   "empty": 30,
-  "total": 576110,
+  "total": 581360,
   "surface": {
    "water": 0,
-   "silicate": 68689,
+   "silicate": 73939,
    "carbon": 11339,
    "iron": 19445,
    "nickel": 0,
@@ -101,7 +101,7 @@
    8
   ],
   "mine": [
-   "silicate:6000@0",
+   "silicate:11000@0",
    "iron:4000@0",
    "copper:10400@1",
    "carbon:2200@1"
@@ -116,10 +116,10 @@
   "surfTiles": 17,
   "deepTiles": 26,
   "empty": 28,
-  "total": 766911,
+  "total": 774411,
   "surface": {
    "water": 0,
-   "silicate": 91086,
+   "silicate": 98586,
    "carbon": 14986,
    "iron": 25594,
    "nickel": 0,
@@ -155,7 +155,7 @@
    8
   ],
   "mine": [
-   "silicate:7500@0",
+   "silicate:15000@0",
    "iron:5000@0",
    "copper:13200@1",
    "carbon:2800@1"
@@ -170,10 +170,10 @@
   "surfTiles": 17,
   "deepTiles": 35,
   "empty": 23,
-  "total": 958639,
+  "total": 968014,
   "surface": {
    "water": 0,
-   "silicate": 113857,
+   "silicate": 123232,
    "carbon": 18732,
    "iron": 31992,
    "nickel": 0,
@@ -209,7 +209,7 @@
    8
   ],
   "mine": [
-   "silicate:9400@0",
+   "silicate:19000@0",
    "iron:6300@0",
    "copper:17000@1",
    "carbon:3500@1"
@@ -224,10 +224,10 @@
   "surfTiles": 19,
   "deepTiles": 35,
   "empty": 23,
-  "total": 1150362,
+  "total": 1161612,
   "surface": {
    "water": 0,
-   "silicate": 136628,
+   "silicate": 147878,
    "carbon": 22478,
    "iron": 38391,
    "nickel": 0,
@@ -263,7 +263,7 @@
    6
   ],
   "mine": [
-   "silicate:11000@0",
+   "silicate:23000@0",
    "iron:7500@0",
    "copper:13200@1",
    "carbon:4200@1"
@@ -278,10 +278,10 @@
   "surfTiles": 19,
   "deepTiles": 35,
   "empty": 23,
-  "total": 1350537,
+  "total": 1363662,
   "surface": {
    "water": 0,
-   "silicate": 159399,
+   "silicate": 172524,
    "carbon": 26224,
    "iron": 44790,
    "nickel": 0,
@@ -317,7 +317,7 @@
    6
   ],
   "mine": [
-   "silicate:13000@0",
+   "silicate:26000@0",
    "iron:8800@0",
    "copper:15400@1",
    "carbon:4900@1"
@@ -332,10 +332,10 @@
   "surfTiles": 20,
   "deepTiles": 35,
   "empty": 22,
-  "total": 1543473,
+  "total": 1558473,
   "surface": {
    "water": 0,
-   "silicate": 182170,
+   "silicate": 197170,
    "carbon": 29970,
    "iron": 51189,
    "nickel": 0,
@@ -371,7 +371,7 @@
    6
   ],
   "mine": [
-   "silicate:15000@0",
+   "silicate:30000@0",
    "iron:10000@0",
    "copper:17400@1",
    "carbon:5600@1"
@@ -386,10 +386,10 @@
   "surfTiles": 14,
   "deepTiles": 26,
   "empty": 33,
-  "total": 502847,
+  "total": 505847,
   "surface": {
    "water": 0,
-   "silicate": 39611,
+   "silicate": 42611,
    "carbon": 13284,
    "iron": 28524,
    "nickel": 0,
@@ -425,7 +425,7 @@
    7
   ],
   "mine": [
-   "silicate:6000@0",
+   "silicate:9000@0",
    "iron:4000@0",
    "copper:2600@1",
    "carbon:2200@1"
@@ -440,10 +440,10 @@
   "surfTiles": 19,
   "deepTiles": 29,
   "empty": 28,
-  "total": 994660,
+  "total": 1002160,
   "surface": {
    "water": 0,
-   "silicate": 74723,
+   "silicate": 82223,
    "carbon": 24967,
    "iron": 54046,
    "nickel": 0,
@@ -479,7 +479,7 @@
    7
   ],
   "mine": [
-   "silicate:7500@0",
+   "silicate:15000@0",
    "iron:5000@0",
    "copper:3200@1",
    "carbon:2800@1"
@@ -494,10 +494,10 @@
   "surfTiles": 21,
   "deepTiles": 33,
   "empty": 25,
-  "total": 1989324,
+  "total": 2004324,
   "surface": {
    "water": 0,
-   "silicate": 149445,
+   "silicate": 164445,
    "carbon": 49934,
    "iron": 108094,
    "nickel": 0,
@@ -533,7 +533,7 @@
    7
   ],
   "mine": [
-   "silicate:15000@0",
+   "silicate:30000@0",
    "iron:10000@0",
    "copper:6400@1",
    "carbon:5600@1"
@@ -548,10 +548,10 @@
   "surfTiles": 13,
   "deepTiles": 26,
   "empty": 31,
-  "total": 386405,
+  "total": 389405,
   "surface": {
    "water": 0,
-   "silicate": 47792,
+   "silicate": 50792,
    "carbon": 8293,
    "iron": 14297,
    "nickel": 0,
@@ -587,7 +587,7 @@
    6
   ],
   "mine": [
-   "silicate:6000@0",
+   "silicate:9000@0",
    "iron:4000@0",
    "copper:5200@1",
    "carbon:2200@1"
@@ -602,10 +602,10 @@
   "surfTiles": 17,
   "deepTiles": 26,
   "empty": 28,
-  "total": 763711,
+  "total": 771211,
   "surface": {
    "water": 0,
-   "silicate": 91086,
+   "silicate": 98586,
    "carbon": 14986,
    "iron": 25594,
    "nickel": 0,
@@ -641,7 +641,7 @@
    6
   ],
   "mine": [
-   "silicate:7500@0",
+   "silicate:15000@0",
    "iron:5000@0",
    "copper:10000@1",
    "carbon:2800@1"
@@ -656,10 +656,10 @@
   "surfTiles": 20,
   "deepTiles": 35,
   "empty": 22,
-  "total": 1537073,
+  "total": 1552073,
   "surface": {
    "water": 0,
-   "silicate": 182170,
+   "silicate": 197170,
    "carbon": 29970,
    "iron": 51189,
    "nickel": 0,
@@ -695,7 +695,7 @@
    4
   ],
   "mine": [
-   "silicate:15000@0",
+   "silicate:30000@0",
    "iron:10000@0",
    "copper:11000@1",
    "carbon:5600@1"
@@ -710,10 +710,10 @@
   "surfTiles": 13,
   "deepTiles": 26,
   "empty": 31,
-  "total": 386405,
+  "total": 389405,
   "surface": {
    "water": 0,
-   "silicate": 47792,
+   "silicate": 50792,
    "carbon": 8293,
    "iron": 14297,
    "nickel": 0,
@@ -749,7 +749,7 @@
    6
   ],
   "mine": [
-   "silicate:6000@0",
+   "silicate:9000@0",
    "iron:4000@0",
    "copper:5200@1",
    "carbon:2200@1"
@@ -764,10 +764,10 @@
   "surfTiles": 17,
   "deepTiles": 26,
   "empty": 28,
-  "total": 763711,
+  "total": 771211,
   "surface": {
    "water": 0,
-   "silicate": 91086,
+   "silicate": 98586,
    "carbon": 14986,
    "iron": 25594,
    "nickel": 0,
@@ -803,7 +803,7 @@
    6
   ],
   "mine": [
-   "silicate:7500@0",
+   "silicate:15000@0",
    "iron:5000@0",
    "copper:10000@1",
    "carbon:2800@1"
@@ -818,10 +818,10 @@
   "surfTiles": 20,
   "deepTiles": 35,
   "empty": 22,
-  "total": 1537073,
+  "total": 1552073,
   "surface": {
    "water": 0,
-   "silicate": 182170,
+   "silicate": 197170,
    "carbon": 29970,
    "iron": 51189,
    "nickel": 0,
@@ -857,7 +857,7 @@
    4
   ],
   "mine": [
-   "silicate:15000@0",
+   "silicate:30000@0",
    "iron:10000@0",
    "copper:11000@1",
    "carbon:5600@1"
@@ -872,10 +872,10 @@
   "surfTiles": 22,
   "deepTiles": 24,
   "empty": 31,
-  "total": 319247,
+  "total": 325247,
   "surface": {
    "water": 0,
-   "silicate": 49812,
+   "silicate": 55812,
    "carbon": 13049,
    "iron": 23249,
    "nickel": 867,
@@ -911,7 +911,7 @@
    5
   ],
   "mine": [
-   "silicate:15400@0",
+   "silicate:18400@0",
    "iron:4000@0",
    "copper:2600@1",
    "carbon:2200@1"
@@ -926,10 +926,10 @@
   "surfTiles": 22,
   "deepTiles": 28,
   "empty": 27,
-  "total": 464073,
+  "total": 474573,
   "surface": {
    "water": 0,
-   "silicate": 68718,
+   "silicate": 79218,
    "carbon": 17374,
    "iron": 30874,
    "nickel": 1300,
@@ -965,7 +965,7 @@
    5
   ],
   "mine": [
-   "silicate:20000@0",
+   "silicate:25000@0",
    "iron:4000@0",
    "copper:2600@1",
    "carbon:2200@1"
@@ -980,10 +980,10 @@
   "surfTiles": 22,
   "deepTiles": 28,
   "empty": 27,
-  "total": 616299,
+  "total": 631299,
   "surface": {
    "water": 0,
-   "silicate": 90624,
+   "silicate": 105624,
    "carbon": 22899,
    "iron": 40499,
    "nickel": 1733,
@@ -1019,7 +1019,7 @@
    5
   ],
   "mine": [
-   "silicate:26500@0",
+   "silicate:34000@0",
    "iron:5000@0",
    "copper:3200@1",
    "carbon:2800@1"
@@ -1034,10 +1034,10 @@
   "surfTiles": 24,
   "deepTiles": 28,
   "empty": 26,
-  "total": 770367,
+  "total": 789117,
   "surface": {
    "water": 0,
-   "silicate": 113280,
+   "silicate": 132030,
    "carbon": 28622,
    "iron": 50622,
    "nickel": 2168,
@@ -1073,7 +1073,7 @@
    5
   ],
   "mine": [
-   "silicate:32400@0",
+   "silicate:42000@0",
    "iron:6300@0",
    "copper:4000@1",
    "carbon:3500@1"
@@ -1088,10 +1088,10 @@
   "surfTiles": 25,
   "deepTiles": 29,
   "empty": 26,
-  "total": 924442,
+  "total": 946942,
   "surface": {
    "water": 0,
-   "silicate": 135935,
+   "silicate": 158435,
    "carbon": 34347,
    "iron": 60749,
    "nickel": 2601,
@@ -1127,7 +1127,7 @@
    5
   ],
   "mine": [
-   "silicate:39000@0",
+   "silicate:51000@0",
    "iron:7500@0",
    "copper:4800@1",
    "carbon:4200@1"
@@ -1142,10 +1142,10 @@
   "surfTiles": 28,
   "deepTiles": 35,
   "empty": 19,
-  "total": 1078520,
+  "total": 1104770,
   "surface": {
    "water": 0,
-   "silicate": 158591,
+   "silicate": 184841,
    "carbon": 40071,
    "iron": 70873,
    "nickel": 3034,
@@ -1181,7 +1181,7 @@
    5
   ],
   "mine": [
-   "silicate:41000@0",
+   "silicate:54000@0",
    "iron:8800@0",
    "copper:5600@1",
    "carbon:4900@1"
@@ -1196,10 +1196,10 @@
   "surfTiles": 29,
   "deepTiles": 35,
   "empty": 18,
-  "total": 1232593,
+  "total": 1262593,
   "surface": {
    "water": 0,
-   "silicate": 181248,
+   "silicate": 211248,
    "carbon": 45796,
    "iron": 80997,
    "nickel": 3468,
@@ -1235,7 +1235,7 @@
    5
   ],
   "mine": [
-   "silicate:48000@0",
+   "silicate:63000@0",
    "iron:10000@0",
    "copper:6400@1",
    "carbon:5600@1"
@@ -1250,10 +1250,10 @@
   "surfTiles": 14,
   "deepTiles": 17,
   "empty": 37,
-  "total": 418183,
+  "total": 424183,
   "surface": {
    "water": 0,
-   "silicate": 41940,
+   "silicate": 47940,
    "carbon": 15850,
    "iron": 18293,
    "nickel": 0,
@@ -1289,7 +1289,7 @@
    9
   ],
   "mine": [
-   "silicate:6000@0",
+   "silicate:9000@0",
    "iron:4000@0",
    "copper:2600@1",
    "carbon:2200@1"
@@ -1304,10 +1304,10 @@
   "surfTiles": 18,
   "deepTiles": 22,
   "empty": 31,
-  "total": 814163,
+  "total": 829163,
   "surface": {
    "water": 0,
-   "silicate": 74880,
+   "silicate": 89880,
    "carbon": 28499,
    "iron": 30586,
    "nickel": 0,
@@ -1343,7 +1343,7 @@
    9
   ],
   "mine": [
-   "silicate:7500@0",
+   "silicate:15000@0",
    "iron:5000@0",
    "copper:3200@1",
    "carbon:2800@1"
@@ -1358,10 +1358,10 @@
   "surfTiles": 25,
   "deepTiles": 35,
   "empty": 19,
-  "total": 1657019,
+  "total": 1687019,
   "surface": {
    "water": 0,
-   "silicate": 149759,
+   "silicate": 179759,
    "carbon": 56998,
    "iron": 61173,
    "nickel": 0,
@@ -1397,7 +1397,7 @@
    5
   ],
   "mine": [
-   "silicate:15000@0",
+   "silicate:30000@0",
    "iron:10000@0",
    "copper:6400@1",
    "carbon:5600@1"
@@ -1412,10 +1412,10 @@
   "surfTiles": 14,
   "deepTiles": 17,
   "empty": 39,
-  "total": 418183,
+  "total": 424183,
   "surface": {
    "water": 0,
-   "silicate": 41940,
+   "silicate": 47940,
    "carbon": 15850,
    "iron": 18293,
    "nickel": 0,
@@ -1451,7 +1451,7 @@
    20
   ],
   "mine": [
-   "silicate:6000@0",
+   "silicate:9000@0",
    "iron:4000@0",
    "copper:2600@1",
    "carbon:2200@1"
@@ -1466,10 +1466,10 @@
   "surfTiles": 18,
   "deepTiles": 22,
   "empty": 33,
-  "total": 814163,
+  "total": 829163,
   "surface": {
    "water": 0,
-   "silicate": 74880,
+   "silicate": 89880,
    "carbon": 28499,
    "iron": 30586,
    "nickel": 0,
@@ -1505,7 +1505,7 @@
    10
   ],
   "mine": [
-   "silicate:7500@0",
+   "silicate:15000@0",
    "iron:5000@0",
    "copper:3200@1",
    "carbon:2800@1"
@@ -1520,10 +1520,10 @@
   "surfTiles": 25,
   "deepTiles": 35,
   "empty": 22,
-  "total": 1657019,
+  "total": 1687019,
   "surface": {
    "water": 0,
-   "silicate": 149759,
+   "silicate": 179759,
    "carbon": 56998,
    "iron": 61173,
    "nickel": 0,
@@ -1559,7 +1559,7 @@
    6
   ],
   "mine": [
-   "silicate:15000@0",
+   "silicate:30000@0",
    "iron:10000@0",
    "copper:6400@1",
    "carbon:5600@1"
@@ -1574,10 +1574,10 @@
   "surfTiles": 24,
   "deepTiles": 24,
   "empty": 29,
-  "total": 319247,
+  "total": 325247,
   "surface": {
    "water": 0,
-   "silicate": 49812,
+   "silicate": 55812,
    "carbon": 13049,
    "iron": 23249,
    "nickel": 867,
@@ -1613,7 +1613,7 @@
    5
   ],
   "mine": [
-   "silicate:6000@0",
+   "silicate:9000@0",
    "iron:4000@0",
    "copper:2600@1",
    "carbon:2200@1"
@@ -1628,10 +1628,10 @@
   "surfTiles": 24,
   "deepTiles": 28,
   "empty": 26,
-  "total": 616299,
+  "total": 631299,
   "surface": {
    "water": 0,
-   "silicate": 90624,
+   "silicate": 105624,
    "carbon": 22899,
    "iron": 40499,
    "nickel": 1733,
@@ -1667,7 +1667,7 @@
    5
   ],
   "mine": [
-   "silicate:7500@0",
+   "silicate:15000@0",
    "iron:5000@0",
    "copper:3200@1",
    "carbon:2800@1"
@@ -1682,10 +1682,10 @@
   "surfTiles": 29,
   "deepTiles": 35,
   "empty": 19,
-  "total": 1232593,
+  "total": 1262593,
   "surface": {
    "water": 0,
-   "silicate": 181248,
+   "silicate": 211248,
    "carbon": 45796,
    "iron": 80997,
    "nickel": 3468,
@@ -1721,7 +1721,7 @@
    4
   ],
   "mine": [
-   "silicate:15000@0",
+   "silicate:30000@0",
    "iron:10000@0",
    "copper:6400@1",
    "carbon:5600@1"
@@ -1736,10 +1736,10 @@
   "surfTiles": 15,
   "deepTiles": 22,
   "empty": 36,
-  "total": 519830,
+  "total": 522830,
   "surface": {
    "water": 0,
-   "silicate": 50797,
+   "silicate": 53797,
    "carbon": 12179,
    "iron": 13681,
    "nickel": 0,
@@ -1775,8 +1775,8 @@
    3
   ],
   "mine": [
+   "silicate:9000@0",
    "iron:8900@0",
-   "silicate:6000@0",
    "copper:2600@1",
    "carbon:2200@1"
   ]
@@ -1790,10 +1790,10 @@
   "surfTiles": 16,
   "deepTiles": 25,
   "empty": 35,
-  "total": 772548,
+  "total": 777798,
   "surface": {
    "water": 0,
-   "silicate": 73195,
+   "silicate": 78445,
    "carbon": 17168,
    "iron": 18523,
    "nickel": 0,
@@ -1830,7 +1830,7 @@
   ],
   "mine": [
    "iron:11300@0",
-   "silicate:6000@0",
+   "silicate:11000@0",
    "copper:2600@1",
    "carbon:2200@1"
   ]
@@ -1844,10 +1844,10 @@
   "surfTiles": 20,
   "deepTiles": 25,
   "empty": 34,
-  "total": 1028828,
+  "total": 1036328,
   "surface": {
    "water": 0,
-   "silicate": 97094,
+   "silicate": 104594,
    "carbon": 22757,
    "iron": 24364,
    "nickel": 0,
@@ -1883,8 +1883,8 @@
    3
   ],
   "mine": [
+   "silicate:15000@0",
    "iron:14800@0",
-   "silicate:7500@0",
    "copper:3200@1",
    "carbon:2800@1"
   ]
@@ -1898,10 +1898,10 @@
   "surfTiles": 24,
   "deepTiles": 27,
   "empty": 29,
-  "total": 1286038,
+  "total": 1295413,
   "surface": {
    "water": 0,
-   "silicate": 121366,
+   "silicate": 130741,
    "carbon": 28447,
    "iron": 30454,
    "nickel": 0,
@@ -1937,8 +1937,8 @@
    3
   ],
   "mine": [
+   "silicate:19000@0",
    "iron:11200@0",
-   "silicate:9400@0",
    "copper:4000@1",
    "carbon:3500@1"
   ]
@@ -1952,10 +1952,10 @@
   "surfTiles": 24,
   "deepTiles": 31,
   "empty": 26,
-  "total": 1543241,
+  "total": 1554491,
   "surface": {
    "water": 0,
-   "silicate": 145640,
+   "silicate": 156890,
    "carbon": 34136,
    "iron": 36545,
    "nickel": 0,
@@ -1991,8 +1991,8 @@
    3
   ],
   "mine": [
+   "silicate:23000@0",
    "iron:13400@0",
-   "silicate:11000@0",
    "copper:4800@1",
    "carbon:4200@1"
   ]
@@ -2006,10 +2006,10 @@
   "surfTiles": 26,
   "deepTiles": 31,
   "empty": 24,
-  "total": 1813874,
+  "total": 1826999,
   "surface": {
    "water": 0,
-   "silicate": 169914,
+   "silicate": 183039,
    "carbon": 39825,
    "iron": 42635,
    "nickel": 13424,
@@ -2045,8 +2045,8 @@
    3
   ],
   "mine": [
+   "silicate:26000@0",
    "iron:15600@0",
-   "silicate:13000@0",
    "copper:5600@1",
    "carbon:4900@1"
   ]
@@ -2060,10 +2060,10 @@
   "surfTiles": 26,
   "deepTiles": 33,
   "empty": 23,
-  "total": 2074213,
+  "total": 2089213,
   "surface": {
    "water": 0,
-   "silicate": 194187,
+   "silicate": 209187,
    "carbon": 45515,
    "iron": 48727,
    "nickel": 15341,
@@ -2099,8 +2099,8 @@
    3
   ],
   "mine": [
+   "silicate:30000@0",
    "iron:17800@0",
-   "silicate:15000@0",
    "copper:6400@1",
    "carbon:5600@1"
   ]
@@ -2114,10 +2114,10 @@
   "surfTiles": 15,
   "deepTiles": 22,
   "empty": 37,
-  "total": 324535,
+  "total": 327535,
   "surface": {
    "water": 0,
-   "silicate": 27625,
+   "silicate": 30625,
    "carbon": 13227,
    "iron": 19625,
    "nickel": 0,
@@ -2153,7 +2153,7 @@
    9
   ],
   "mine": [
-   "silicate:6000@0",
+   "silicate:9000@0",
    "iron:4000@0",
    "copper:2600@1",
    "carbon:2200@1"
@@ -2168,10 +2168,10 @@
   "surfTiles": 22,
   "deepTiles": 32,
   "empty": 27,
-  "total": 640007,
+  "total": 647507,
   "surface": {
    "water": 0,
-   "silicate": 50750,
+   "silicate": 58250,
    "carbon": 24854,
    "iron": 36251,
    "nickel": 1891,
@@ -2207,7 +2207,7 @@
    4
   ],
   "mine": [
-   "silicate:7500@0",
+   "silicate:15000@0",
    "iron:5000@0",
    "copper:3200@1",
    "carbon:2800@1"
@@ -2222,10 +2222,10 @@
   "surfTiles": 27,
   "deepTiles": 35,
   "empty": 23,
-  "total": 1285872,
+  "total": 1300872,
   "surface": {
    "water": 0,
-   "silicate": 101498,
+   "silicate": 116498,
    "carbon": 49707,
    "iron": 72502,
    "nickel": 3782,
@@ -2261,7 +2261,7 @@
    4
   ],
   "mine": [
-   "silicate:15000@0",
+   "silicate:30000@0",
    "iron:10000@0",
    "copper:6400@1",
    "carbon:5600@1"
@@ -2276,10 +2276,10 @@
   "surfTiles": 15,
   "deepTiles": 22,
   "empty": 34,
-  "total": 324535,
+  "total": 327535,
   "surface": {
    "water": 0,
-   "silicate": 27625,
+   "silicate": 30625,
    "carbon": 13227,
    "iron": 19625,
    "nickel": 0,
@@ -2315,7 +2315,7 @@
    12
   ],
   "mine": [
-   "silicate:6000@0",
+   "silicate:9000@0",
    "iron:4000@0",
    "copper:2600@1",
    "carbon:2200@1"
@@ -2330,10 +2330,10 @@
   "surfTiles": 22,
   "deepTiles": 32,
   "empty": 24,
-  "total": 640007,
+  "total": 647507,
   "surface": {
    "water": 0,
-   "silicate": 50750,
+   "silicate": 58250,
    "carbon": 24854,
    "iron": 36251,
    "nickel": 1891,
@@ -2369,7 +2369,7 @@
    12
   ],
   "mine": [
-   "silicate:7500@0",
+   "silicate:15000@0",
    "iron:5000@0",
    "copper:3200@1",
    "carbon:2800@1"
@@ -2384,10 +2384,10 @@
   "surfTiles": 27,
   "deepTiles": 35,
   "empty": 20,
-  "total": 1285872,
+  "total": 1300872,
   "surface": {
    "water": 0,
-   "silicate": 101498,
+   "silicate": 116498,
    "carbon": 49707,
    "iron": 72502,
    "nickel": 3782,
@@ -2423,7 +2423,7 @@
    8
   ],
   "mine": [
-   "silicate:15000@0",
+   "silicate:30000@0",
    "iron:10000@0",
    "copper:6400@1",
    "carbon:5600@1"
@@ -2600,10 +2600,10 @@
   "surfTiles": 16,
   "deepTiles": 24,
   "empty": 33,
-  "total": 397619,
+  "total": 400619,
   "surface": {
    "water": 0,
-   "silicate": 19503,
+   "silicate": 22503,
    "carbon": 13732,
    "iron": 16780,
    "nickel": 0,
@@ -2639,7 +2639,7 @@
    6
   ],
   "mine": [
-   "silicate:6000@0",
+   "silicate:9000@0",
    "iron:4000@0",
    "copper:2600@1",
    "carbon:2200@1"
@@ -2654,10 +2654,10 @@
   "surfTiles": 17,
   "deepTiles": 24,
   "empty": 33,
-  "total": 589029,
+  "total": 594279,
   "surface": {
    "water": 0,
-   "silicate": 26254,
+   "silicate": 31504,
    "carbon": 19498,
    "iron": 23169,
    "nickel": 0,
@@ -2693,7 +2693,7 @@
    6
   ],
   "mine": [
-   "silicate:6000@0",
+   "silicate:11000@0",
    "iron:4000@0",
    "copper:2600@1",
    "carbon:2200@1"
@@ -2708,10 +2708,10 @@
   "surfTiles": 18,
   "deepTiles": 29,
   "empty": 28,
-  "total": 784133,
+  "total": 791633,
   "surface": {
    "water": 0,
-   "silicate": 34504,
+   "silicate": 42004,
    "carbon": 25863,
    "iron": 30559,
    "nickel": 0,
@@ -2747,7 +2747,7 @@
    4
   ],
   "mine": [
-   "silicate:7500@0",
+   "silicate:15000@0",
    "iron:5000@0",
    "copper:3200@1",
    "carbon:2800@1"
@@ -2762,10 +2762,10 @@
   "surfTiles": 20,
   "deepTiles": 29,
   "empty": 26,
-  "total": 980172,
+  "total": 989547,
   "surface": {
    "water": 0,
-   "silicate": 43130,
+   "silicate": 52505,
    "carbon": 32330,
    "iron": 38199,
    "nickel": 0,
@@ -2801,7 +2801,7 @@
    4
   ],
   "mine": [
-   "silicate:9400@0",
+   "silicate:19000@0",
    "iron:6300@0",
    "copper:4000@1",
    "carbon:3500@1"
@@ -2816,10 +2816,10 @@
   "surfTiles": 20,
   "deepTiles": 35,
   "empty": 23,
-  "total": 1176205,
+  "total": 1187455,
   "surface": {
    "water": 0,
-   "silicate": 51758,
+   "silicate": 63008,
    "carbon": 38795,
    "iron": 45839,
    "nickel": 0,
@@ -2855,7 +2855,7 @@
    4
   ],
   "mine": [
-   "silicate:11000@0",
+   "silicate:23000@0",
    "iron:7500@0",
    "copper:4800@1",
    "carbon:4200@1"
@@ -2870,10 +2870,10 @@
   "surfTiles": 20,
   "deepTiles": 35,
   "empty": 23,
-  "total": 1372233,
+  "total": 1385358,
   "surface": {
    "water": 0,
-   "silicate": 60383,
+   "silicate": 73508,
    "carbon": 45261,
    "iron": 53478,
    "nickel": 0,
@@ -2909,7 +2909,7 @@
    4
   ],
   "mine": [
-   "silicate:13000@0",
+   "silicate:26000@0",
    "iron:8800@0",
    "copper:5600@1",
    "carbon:4900@1"
@@ -2924,10 +2924,10 @@
   "surfTiles": 21,
   "deepTiles": 35,
   "empty": 23,
-  "total": 1568272,
+  "total": 1583272,
   "surface": {
    "water": 0,
-   "silicate": 69009,
+   "silicate": 84009,
    "carbon": 51727,
    "iron": 61118,
    "nickel": 0,
@@ -2963,7 +2963,7 @@
    4
   ],
   "mine": [
-   "silicate:15000@0",
+   "silicate:30000@0",
    "iron:10000@0",
    "copper:6400@1",
    "carbon:5600@1"
@@ -2978,10 +2978,10 @@
   "surfTiles": 19,
   "deepTiles": 20,
   "empty": 36,
-  "total": 542797,
+  "total": 545797,
   "surface": {
    "water": 0,
-   "silicate": 30984,
+   "silicate": 33984,
    "carbon": 7234,
    "iron": 15607,
    "nickel": 0,
@@ -3017,7 +3017,7 @@
    13
   ],
   "mine": [
-   "silicate:6000@0",
+   "silicate:9000@0",
    "iron:4000@0",
    "copper:2600@1",
    "carbon:2200@1"
@@ -3032,10 +3032,10 @@
   "surfTiles": 21,
   "deepTiles": 29,
   "empty": 27,
-  "total": 1076505,
+  "total": 1084005,
   "surface": {
    "water": 0,
-   "silicate": 57467,
+   "silicate": 64967,
    "carbon": 12869,
    "iron": 28214,
    "nickel": 0,
@@ -3071,7 +3071,7 @@
    13
   ],
   "mine": [
-   "silicate:7500@0",
+   "silicate:15000@0",
    "iron:5000@0",
    "copper:3200@1",
    "carbon:2800@1"
@@ -3086,10 +3086,10 @@
   "surfTiles": 25,
   "deepTiles": 35,
   "empty": 23,
-  "total": 2153010,
+  "total": 2168010,
   "surface": {
    "water": 0,
-   "silicate": 114934,
+   "silicate": 129934,
    "carbon": 25737,
    "iron": 56429,
    "nickel": 0,
@@ -3125,7 +3125,7 @@
    9
   ],
   "mine": [
-   "silicate:15000@0",
+   "silicate:30000@0",
    "iron:10000@0",
    "copper:6400@1",
    "carbon:5600@1"
@@ -3140,10 +3140,10 @@
   "surfTiles": 15,
   "deepTiles": 24,
   "empty": 33,
-  "total": 397619,
+  "total": 400619,
   "surface": {
    "water": 0,
-   "silicate": 19503,
+   "silicate": 22503,
    "carbon": 13732,
    "iron": 16780,
    "nickel": 0,
@@ -3179,7 +3179,7 @@
    7
   ],
   "mine": [
-   "silicate:6000@0",
+   "silicate:9000@0",
    "iron:4000@0",
    "carbon:14200@1",
    "copper:2600@1"
@@ -3194,10 +3194,10 @@
   "surfTiles": 16,
   "deepTiles": 29,
   "empty": 29,
-  "total": 781333,
+  "total": 788833,
   "surface": {
    "water": 0,
-   "silicate": 34504,
+   "silicate": 42004,
    "carbon": 23063,
    "iron": 30559,
    "nickel": 0,
@@ -3233,7 +3233,7 @@
    7
   ],
   "mine": [
-   "silicate:7500@0",
+   "silicate:15000@0",
    "iron:5000@0",
    "carbon:23000@1",
    "copper:3200@1"
@@ -3248,10 +3248,10 @@
   "surfTiles": 19,
   "deepTiles": 35,
   "empty": 24,
-  "total": 1562672,
+  "total": 1577672,
   "surface": {
    "water": 0,
-   "silicate": 69009,
+   "silicate": 84009,
    "carbon": 46127,
    "iron": 61118,
    "nickel": 0,
@@ -3287,7 +3287,7 @@
    7
   ],
   "mine": [
-   "silicate:15000@0",
+   "silicate:30000@0",
    "iron:10000@0",
    "carbon:46000@1",
    "copper:6400@1"
@@ -3302,10 +3302,10 @@
   "surfTiles": 15,
   "deepTiles": 24,
   "empty": 34,
-  "total": 395419,
+  "total": 398419,
   "surface": {
    "water": 0,
-   "silicate": 19503,
+   "silicate": 22503,
    "carbon": 11532,
    "iron": 16780,
    "nickel": 0,
@@ -3341,7 +3341,7 @@
    7
   ],
   "mine": [
-   "silicate:6000@0",
+   "silicate:9000@0",
    "iron:4000@0",
    "carbon:12000@1",
    "copper:2600@1"
@@ -3356,10 +3356,10 @@
   "surfTiles": 17,
   "deepTiles": 29,
   "empty": 29,
-  "total": 781333,
+  "total": 788833,
   "surface": {
    "water": 0,
-   "silicate": 34504,
+   "silicate": 42004,
    "carbon": 23063,
    "iron": 30559,
    "nickel": 0,
@@ -3395,7 +3395,7 @@
    6
   ],
   "mine": [
-   "silicate:7500@0",
+   "silicate:15000@0",
    "iron:5000@0",
    "carbon:15000@1",
    "copper:3200@1"
@@ -3410,10 +3410,10 @@
   "surfTiles": 20,
   "deepTiles": 35,
   "empty": 24,
-  "total": 1562672,
+  "total": 1577672,
   "surface": {
    "water": 0,
-   "silicate": 69009,
+   "silicate": 84009,
    "carbon": 46127,
    "iron": 61118,
    "nickel": 0,
@@ -3449,7 +3449,7 @@
    6
   ],
   "mine": [
-   "silicate:15000@0",
+   "silicate:30000@0",
    "iron:10000@0",
    "carbon:30000@1",
    "copper:6400@1"
@@ -3464,10 +3464,10 @@
   "surfTiles": 14,
   "deepTiles": 19,
   "empty": 37,
-  "total": 302804,
+  "total": 305804,
   "surface": {
    "water": 0,
-   "silicate": 17638,
+   "silicate": 20638,
    "carbon": 12364,
    "iron": 21371,
    "nickel": 0,
@@ -3503,7 +3503,7 @@
    14
   ],
   "mine": [
-   "silicate:6000@0",
+   "silicate:9000@0",
    "iron:4000@0",
    "copper:2600@1",
    "carbon:2200@1"
@@ -3518,10 +3518,10 @@
   "surfTiles": 18,
   "deepTiles": 19,
   "empty": 35,
-  "total": 446806,
+  "total": 452056,
   "surface": {
    "water": 0,
-   "silicate": 23456,
+   "silicate": 28706,
    "carbon": 17446,
    "iron": 30057,
    "nickel": 0,
@@ -3557,7 +3557,7 @@
    10
   ],
   "mine": [
-   "silicate:6000@0",
+   "silicate:11000@0",
    "iron:4000@0",
    "copper:2600@1",
    "carbon:2200@1"
@@ -3572,10 +3572,10 @@
   "surfTiles": 18,
   "deepTiles": 25,
   "empty": 29,
-  "total": 594508,
+  "total": 602008,
   "surface": {
    "water": 0,
-   "silicate": 30776,
+   "silicate": 38276,
    "carbon": 23129,
    "iron": 39741,
    "nickel": 0,
@@ -3611,7 +3611,7 @@
    10
   ],
   "mine": [
-   "silicate:7500@0",
+   "silicate:15000@0",
    "iron:5000@0",
    "copper:3200@1",
    "carbon:2800@1"
@@ -3626,10 +3626,10 @@
   "surfTiles": 22,
   "deepTiles": 28,
   "empty": 23,
-  "total": 743136,
+  "total": 752511,
   "surface": {
    "water": 0,
-   "silicate": 38470,
+   "silicate": 47845,
    "carbon": 28910,
    "iron": 49676,
    "nickel": 0,
@@ -3665,7 +3665,7 @@
    4
   ],
   "mine": [
-   "silicate:9400@0",
+   "silicate:19000@0",
    "iron:6300@0",
    "copper:4000@1",
    "carbon:3500@1"
@@ -3680,10 +3680,10 @@
   "surfTiles": 22,
   "deepTiles": 29,
   "empty": 23,
-  "total": 891759,
+  "total": 903009,
   "surface": {
    "water": 0,
-   "silicate": 46164,
+   "silicate": 57414,
    "carbon": 34692,
    "iron": 59612,
    "nickel": 0,
@@ -3719,7 +3719,7 @@
    4
   ],
   "mine": [
-   "silicate:11000@0",
+   "silicate:23000@0",
    "iron:7500@0",
    "copper:4800@1",
    "carbon:4200@1"
@@ -3734,10 +3734,10 @@
   "surfTiles": 22,
   "deepTiles": 32,
   "empty": 20,
-  "total": 1040388,
+  "total": 1053513,
   "surface": {
    "water": 0,
-   "silicate": 53858,
+   "silicate": 66983,
    "carbon": 40475,
    "iron": 69547,
    "nickel": 0,
@@ -3773,7 +3773,7 @@
    4
   ],
   "mine": [
-   "silicate:13000@0",
+   "silicate:26000@0",
    "iron:8800@0",
    "copper:5600@1",
    "carbon:4900@1"
@@ -3788,10 +3788,10 @@
   "surfTiles": 23,
   "deepTiles": 32,
   "empty": 20,
-  "total": 1189014,
+  "total": 1204014,
   "surface": {
    "water": 0,
-   "silicate": 61551,
+   "silicate": 76551,
    "carbon": 46257,
    "iron": 79483,
    "nickel": 0,
@@ -3827,7 +3827,7 @@
    4
   ],
   "mine": [
-   "silicate:15000@0",
+   "silicate:30000@0",
    "iron:10000@0",
    "copper:6400@1",
    "carbon:5600@1"
@@ -3842,10 +3842,10 @@
   "surfTiles": 13,
   "deepTiles": 28,
   "empty": 30,
-  "total": 445728,
+  "total": 448728,
   "surface": {
    "water": 0,
-   "silicate": 58520,
+   "silicate": 61520,
    "carbon": 23281,
    "iron": 11707,
    "nickel": 0,
@@ -3881,7 +3881,7 @@
    8
   ],
   "mine": [
-   "silicate:6000@0",
+   "silicate:9000@0",
    "iron:4000@0",
    "copper:2600@1",
    "carbon:2200@1"
@@ -3896,10 +3896,10 @@
   "surfTiles": 15,
   "deepTiles": 34,
   "empty": 26,
-  "total": 914722,
+  "total": 922222,
   "surface": {
    "water": 0,
-   "silicate": 112539,
+   "silicate": 120039,
    "carbon": 44962,
    "iron": 20412,
    "nickel": 0,
@@ -3935,7 +3935,7 @@
    8
   ],
   "mine": [
-   "silicate:7500@0",
+   "silicate:15000@0",
    "iron:5000@0",
    "copper:3200@1",
    "carbon:2800@1"
@@ -3950,10 +3950,10 @@
   "surfTiles": 17,
   "deepTiles": 35,
   "empty": 26,
-  "total": 1829448,
+  "total": 1844448,
   "surface": {
    "water": 0,
-   "silicate": 225079,
+   "silicate": 240079,
    "carbon": 89922,
    "iron": 40824,
    "nickel": 0,
@@ -3989,7 +3989,7 @@
    5
   ],
   "mine": [
-   "silicate:15000@0",
+   "silicate:30000@0",
    "iron:10000@0",
    "copper:6400@1",
    "carbon:5600@1"
@@ -4004,10 +4004,10 @@
   "surfTiles": 14,
   "deepTiles": 19,
   "empty": 37,
-  "total": 302804,
+  "total": 305804,
   "surface": {
    "water": 0,
-   "silicate": 17638,
+   "silicate": 20638,
    "carbon": 12364,
    "iron": 21371,
    "nickel": 0,
@@ -4043,7 +4043,7 @@
    12
   ],
   "mine": [
-   "silicate:6000@0",
+   "silicate:9000@0",
    "iron:4000@0",
    "copper:2600@1",
    "carbon:2200@1"
@@ -4058,10 +4058,10 @@
   "surfTiles": 18,
   "deepTiles": 25,
   "empty": 29,
-  "total": 594508,
+  "total": 602008,
   "surface": {
    "water": 0,
-   "silicate": 30776,
+   "silicate": 38276,
    "carbon": 23129,
    "iron": 39741,
    "nickel": 0,
@@ -4097,7 +4097,7 @@
    7
   ],
   "mine": [
-   "silicate:7500@0",
+   "silicate:15000@0",
    "iron:5000@0",
    "copper:3200@1",
    "carbon:2800@1"
@@ -4112,10 +4112,10 @@
   "surfTiles": 20,
   "deepTiles": 32,
   "empty": 23,
-  "total": 1179014,
+  "total": 1194014,
   "surface": {
    "water": 0,
-   "silicate": 61551,
+   "silicate": 76551,
    "carbon": 46257,
    "iron": 69483,
    "nickel": 0,
@@ -4151,8 +4151,8 @@
    7
   ],
   "mine": [
+   "silicate:30000@0",
    "iron:25400@0",
-   "silicate:15000@0",
    "copper:6400@1",
    "carbon:5600@1"
   ]
@@ -4166,10 +4166,10 @@
   "surfTiles": 14,
   "deepTiles": 19,
   "empty": 37,
-  "total": 302804,
+  "total": 305804,
   "surface": {
    "water": 0,
-   "silicate": 17638,
+   "silicate": 20638,
    "carbon": 12364,
    "iron": 21371,
    "nickel": 0,
@@ -4205,7 +4205,7 @@
    14
   ],
   "mine": [
-   "silicate:6000@0",
+   "silicate:9000@0",
    "iron:4000@0",
    "copper:2600@1",
    "carbon:2200@1"
@@ -4220,10 +4220,10 @@
   "surfTiles": 18,
   "deepTiles": 25,
   "empty": 29,
-  "total": 594508,
+  "total": 602008,
   "surface": {
    "water": 0,
-   "silicate": 30776,
+   "silicate": 38276,
    "carbon": 23129,
    "iron": 39741,
    "nickel": 0,
@@ -4259,7 +4259,7 @@
    10
   ],
   "mine": [
-   "silicate:7500@0",
+   "silicate:15000@0",
    "iron:5000@0",
    "copper:3200@1",
    "carbon:2800@1"
@@ -4274,10 +4274,10 @@
   "surfTiles": 23,
   "deepTiles": 32,
   "empty": 20,
-  "total": 1189014,
+  "total": 1204014,
   "surface": {
    "water": 0,
-   "silicate": 61551,
+   "silicate": 76551,
    "carbon": 46257,
    "iron": 79483,
    "nickel": 0,
@@ -4313,7 +4313,7 @@
    4
   ],
   "mine": [
-   "silicate:15000@0",
+   "silicate:30000@0",
    "iron:10000@0",
    "copper:6400@1",
    "carbon:5600@1"
@@ -4328,10 +4328,10 @@
   "surfTiles": 10,
   "deepTiles": 31,
   "empty": 30,
-  "total": 391281,
+  "total": 394281,
   "surface": {
    "water": 0,
-   "silicate": 31494,
+   "silicate": 34494,
    "carbon": 4207,
    "iron": 27807,
    "nickel": 0,
@@ -4367,7 +4367,7 @@
    14
   ],
   "mine": [
-   "silicate:6000@0",
+   "silicate:9000@0",
    "iron:4000@0",
    "copper:2600@1",
    "carbon:2200@1"
@@ -4382,10 +4382,10 @@
   "surfTiles": 11,
   "deepTiles": 33,
   "empty": 29,
-  "total": 586848,
+  "total": 592098,
   "surface": {
    "water": 0,
-   "silicate": 44242,
+   "silicate": 49492,
    "carbon": 5210,
    "iron": 39711,
    "nickel": 0,
@@ -4421,7 +4421,7 @@
    14
   ],
   "mine": [
-   "silicate:6000@0",
+   "silicate:11000@0",
    "iron:4000@0",
    "copper:2600@1",
    "carbon:2200@1"
@@ -4436,10 +4436,10 @@
   "surfTiles": 12,
   "deepTiles": 34,
   "empty": 28,
-  "total": 781232,
+  "total": 788732,
   "surface": {
    "water": 0,
-   "silicate": 58489,
+   "silicate": 65989,
    "carbon": 6813,
    "iron": 52615,
    "nickel": 0,
@@ -4475,7 +4475,7 @@
    13
   ],
   "mine": [
-   "silicate:7500@0",
+   "silicate:15000@0",
    "iron:5000@0",
    "copper:3200@1",
    "carbon:2800@1"
@@ -4490,10 +4490,10 @@
   "surfTiles": 12,
   "deepTiles": 35,
   "empty": 27,
-  "total": 976537,
+  "total": 985912,
   "surface": {
    "water": 0,
-   "silicate": 73111,
+   "silicate": 82486,
    "carbon": 8517,
    "iron": 65769,
    "nickel": 0,
@@ -4529,7 +4529,7 @@
    13
   ],
   "mine": [
-   "silicate:9400@0",
+   "silicate:19000@0",
    "iron:6300@0",
    "copper:4000@1",
    "carbon:3500@1"
@@ -4544,10 +4544,10 @@
   "surfTiles": 13,
   "deepTiles": 35,
   "empty": 27,
-  "total": 1171842,
+  "total": 1183092,
   "surface": {
    "water": 0,
-   "silicate": 87733,
+   "silicate": 98983,
    "carbon": 10220,
    "iron": 78921,
    "nickel": 0,
@@ -4583,7 +4583,7 @@
    13
   ],
   "mine": [
-   "silicate:11000@0",
+   "silicate:23000@0",
    "iron:7500@0",
    "copper:4800@1",
    "carbon:4200@1"
@@ -4598,10 +4598,10 @@
   "surfTiles": 13,
   "deepTiles": 35,
   "empty": 27,
-  "total": 1367151,
+  "total": 1380276,
   "surface": {
    "water": 0,
-   "silicate": 102355,
+   "silicate": 115480,
    "carbon": 11923,
    "iron": 92075,
    "nickel": 0,
@@ -4637,7 +4637,7 @@
    13
   ],
   "mine": [
-   "silicate:13000@0",
+   "silicate:26000@0",
    "iron:8800@0",
    "copper:5600@1",
    "carbon:4900@1"
@@ -4652,10 +4652,10 @@
   "surfTiles": 15,
   "deepTiles": 35,
   "empty": 27,
-  "total": 1562461,
+  "total": 1577461,
   "surface": {
    "water": 0,
-   "silicate": 116978,
+   "silicate": 131978,
    "carbon": 13627,
    "iron": 105229,
    "nickel": 0,
@@ -4691,7 +4691,7 @@
    13
   ],
   "mine": [
-   "silicate:15000@0",
+   "silicate:30000@0",
    "iron:10000@0",
    "copper:6400@1",
    "carbon:5600@1"
@@ -4706,10 +4706,10 @@
   "surfTiles": 14,
   "deepTiles": 24,
   "empty": 35,
-  "total": 515277,
+  "total": 518277,
   "surface": {
    "water": 0,
-   "silicate": 43862,
+   "silicate": 46862,
    "carbon": 9167,
    "iron": 34947,
    "nickel": 1788,
@@ -4745,7 +4745,7 @@
    15
   ],
   "mine": [
-   "silicate:16000@0",
+   "silicate:19000@0",
    "iron:4000@0",
    "copper:2600@1",
    "carbon:2200@1"
@@ -4760,10 +4760,10 @@
   "surfTiles": 17,
   "deepTiles": 35,
   "empty": 24,
-  "total": 1021536,
+  "total": 1029036,
   "surface": {
    "water": 0,
-   "silicate": 83224,
+   "silicate": 90724,
    "carbon": 16733,
    "iron": 66892,
    "nickel": 3576,
@@ -4799,7 +4799,7 @@
    15
   ],
   "mine": [
-   "silicate:23500@0",
+   "silicate:31000@0",
    "iron:5000@0",
    "copper:3200@1",
    "carbon:2800@1"
@@ -4814,10 +4814,10 @@
   "surfTiles": 20,
   "deepTiles": 35,
   "empty": 22,
-  "total": 2043084,
+  "total": 2058084,
   "surface": {
    "water": 0,
-   "silicate": 166451,
+   "silicate": 181451,
    "carbon": 33467,
    "iron": 133784,
    "nickel": 7152,
@@ -4853,7 +4853,7 @@
    12
   ],
   "mine": [
-   "silicate:42000@0",
+   "silicate:57000@0",
    "iron:10000@0",
    "copper:6400@1",
    "carbon:5600@1"
@@ -4868,10 +4868,10 @@
   "surfTiles": 15,
   "deepTiles": 24,
   "empty": 33,
-  "total": 515277,
+  "total": 518277,
   "surface": {
    "water": 0,
-   "silicate": 43862,
+   "silicate": 46862,
    "carbon": 9167,
    "iron": 34947,
    "nickel": 1788,
@@ -4907,7 +4907,7 @@
    4
   ],
   "mine": [
-   "silicate:6000@0",
+   "silicate:9000@0",
    "iron:4000@0",
    "copper:2600@1",
    "carbon:2200@1"
@@ -4922,10 +4922,10 @@
   "surfTiles": 17,
   "deepTiles": 35,
   "empty": 23,
-  "total": 1021536,
+  "total": 1029036,
   "surface": {
    "water": 0,
-   "silicate": 83224,
+   "silicate": 90724,
    "carbon": 16733,
    "iron": 66892,
    "nickel": 3576,
@@ -4961,7 +4961,7 @@
    4
   ],
   "mine": [
-   "silicate:21500@0",
+   "silicate:29000@0",
    "iron:5000@0",
    "copper:3200@1",
    "carbon:2800@1"
@@ -4976,10 +4976,10 @@
   "surfTiles": 20,
   "deepTiles": 35,
   "empty": 21,
-  "total": 2043084,
+  "total": 2058084,
   "surface": {
    "water": 0,
-   "silicate": 166451,
+   "silicate": 181451,
    "carbon": 33467,
    "iron": 133784,
    "nickel": 7152,
@@ -5015,7 +5015,7 @@
    4
   ],
   "mine": [
-   "silicate:38000@0",
+   "silicate:53000@0",
    "iron:10000@0",
    "copper:6400@1",
    "carbon:5600@1"
@@ -5030,10 +5030,10 @@
   "surfTiles": 9,
   "deepTiles": 31,
   "empty": 31,
-  "total": 391281,
+  "total": 394281,
   "surface": {
    "water": 0,
-   "silicate": 31494,
+   "silicate": 34494,
    "carbon": 4207,
    "iron": 27807,
    "nickel": 0,
@@ -5069,7 +5069,7 @@
    15
   ],
   "mine": [
-   "silicate:6000@0",
+   "silicate:9000@0",
    "iron:4000@0",
    "copper:2600@1",
    "carbon:2200@1"
@@ -5084,10 +5084,10 @@
   "surfTiles": 11,
   "deepTiles": 34,
   "empty": 29,
-  "total": 781232,
+  "total": 788732,
   "surface": {
    "water": 0,
-   "silicate": 58489,
+   "silicate": 65989,
    "carbon": 6813,
    "iron": 52615,
    "nickel": 0,
@@ -5123,7 +5123,7 @@
    14
   ],
   "mine": [
-   "silicate:7500@0",
+   "silicate:15000@0",
    "iron:5000@0",
    "copper:3200@1",
    "carbon:2800@1"
@@ -5138,10 +5138,10 @@
   "surfTiles": 14,
   "deepTiles": 35,
   "empty": 28,
-  "total": 1562461,
+  "total": 1577461,
   "surface": {
    "water": 0,
-   "silicate": 116978,
+   "silicate": 131978,
    "carbon": 13627,
    "iron": 105229,
    "nickel": 0,
@@ -5177,7 +5177,7 @@
    14
   ],
   "mine": [
-   "silicate:15000@0",
+   "silicate:30000@0",
    "iron:10000@0",
    "copper:6400@1",
    "carbon:5600@1"
@@ -5192,10 +5192,10 @@
   "surfTiles": 14,
   "deepTiles": 27,
   "empty": 34,
-  "total": 528411,
+  "total": 531411,
   "surface": {
    "water": 0,
-   "silicate": 54334,
+   "silicate": 57334,
    "carbon": 7754,
    "iron": 9935,
    "nickel": 2546,
@@ -5231,8 +5231,8 @@
    7
   ],
   "mine": [
+   "silicate:9000@0",
    "carbon:7800@0",
-   "silicate:6000@0",
    "iron:4000@0",
    "copper:2600@1"
   ]
@@ -5246,10 +5246,10 @@
   "surfTiles": 17,
   "deepTiles": 29,
   "empty": 32,
-  "total": 785216,
+  "total": 790466,
   "surface": {
    "water": 0,
-   "silicate": 78500,
+   "silicate": 83750,
    "carbon": 10530,
    "iron": 12903,
    "nickel": 3819,
@@ -5285,8 +5285,8 @@
    7
   ],
   "mine": [
+   "silicate:11000@0",
    "carbon:10500@0",
-   "silicate:6000@0",
    "iron:4000@0",
    "copper:2600@1"
   ]
@@ -5300,10 +5300,10 @@
   "surfTiles": 17,
   "deepTiles": 33,
   "empty": 29,
-  "total": 1045722,
+  "total": 1053222,
   "surface": {
    "water": 0,
-   "silicate": 104167,
+   "silicate": 111667,
    "carbon": 13907,
    "iron": 16871,
    "nickel": 5093,
@@ -5339,8 +5339,8 @@
    7
   ],
   "mine": [
+   "silicate:15000@0",
    "carbon:13800@0",
-   "silicate:7500@0",
    "iron:5000@0",
    "copper:3200@1"
   ]
@@ -5354,10 +5354,10 @@
   "surfTiles": 20,
   "deepTiles": 35,
   "empty": 25,
-  "total": 1307155,
+  "total": 1316530,
   "surface": {
    "water": 0,
-   "silicate": 130208,
+   "silicate": 139583,
    "carbon": 17384,
    "iron": 21089,
    "nickel": 6366,
@@ -5393,8 +5393,8 @@
    3
   ],
   "mine": [
+   "silicate:19000@0",
    "carbon:13400@0",
-   "silicate:9400@0",
    "iron:6300@0",
    "copper:4000@1"
   ]
@@ -5408,10 +5408,10 @@
   "surfTiles": 20,
   "deepTiles": 35,
   "empty": 25,
-  "total": 1580522,
+  "total": 1591772,
   "surface": {
    "water": 0,
-   "silicate": 156250,
+   "silicate": 167500,
    "carbon": 20861,
    "iron": 25306,
    "nickel": 7639,
@@ -5447,8 +5447,8 @@
    3
   ],
   "mine": [
+   "silicate:23000@0",
    "carbon:16200@0",
-   "silicate:11000@0",
    "iron:7500@0",
    "copper:4800@1"
   ]
@@ -5462,10 +5462,10 @@
   "surfTiles": 20,
   "deepTiles": 35,
   "empty": 25,
-  "total": 1843951,
+  "total": 1857076,
   "surface": {
    "water": 0,
-   "silicate": 182292,
+   "silicate": 195417,
    "carbon": 24338,
    "iron": 29525,
    "nickel": 8912,
@@ -5501,8 +5501,8 @@
    3
   ],
   "mine": [
+   "silicate:26000@0",
    "carbon:18900@0",
-   "silicate:13000@0",
    "iron:8800@0",
    "copper:5600@1"
   ]
@@ -5516,10 +5516,10 @@
   "surfTiles": 22,
   "deepTiles": 35,
   "empty": 24,
-  "total": 2107366,
+  "total": 2122366,
   "surface": {
    "water": 0,
-   "silicate": 208334,
+   "silicate": 223334,
    "carbon": 27814,
    "iron": 33742,
    "nickel": 10185,
@@ -5555,8 +5555,8 @@
    3
   ],
   "mine": [
+   "silicate:30000@0",
    "carbon:21600@0",
-   "silicate:15000@0",
    "iron:10000@0",
    "copper:6400@1"
   ]
@@ -5570,10 +5570,10 @@
   "surfTiles": 15,
   "deepTiles": 23,
   "empty": 35,
-  "total": 344511,
+  "total": 347511,
   "surface": {
    "water": 0,
-   "silicate": 67954,
+   "silicate": 70954,
    "carbon": 7676,
    "iron": 22843,
    "nickel": 0,
@@ -5609,7 +5609,7 @@
    6
   ],
   "mine": [
-   "silicate:6000@0",
+   "silicate:9000@0",
    "iron:4000@0",
    "copper:2600@1",
    "carbon:2200@1"
@@ -5624,10 +5624,10 @@
   "surfTiles": 21,
   "deepTiles": 31,
   "empty": 26,
-  "total": 680365,
+  "total": 687865,
   "surface": {
    "water": 0,
-   "silicate": 131409,
+   "silicate": 138909,
    "carbon": 13751,
    "iron": 42685,
    "nickel": 0,
@@ -5663,7 +5663,7 @@
    6
   ],
   "mine": [
-   "silicate:7500@0",
+   "silicate:15000@0",
    "iron:5000@0",
    "copper:3200@1",
    "carbon:2800@1"
@@ -5678,10 +5678,10 @@
   "surfTiles": 21,
   "deepTiles": 34,
   "empty": 23,
-  "total": 1351144,
+  "total": 1366144,
   "surface": {
    "water": 0,
-   "silicate": 262817,
+   "silicate": 277817,
    "carbon": 27504,
    "iron": 75370,
    "nickel": 0,
@@ -5718,7 +5718,7 @@
   ],
   "mine": [
    "iron:33000@0",
-   "silicate:15000@0",
+   "silicate:30000@0",
    "copper:6400@1",
    "carbon:5600@1"
   ]
@@ -5732,10 +5732,10 @@
   "surfTiles": 13,
   "deepTiles": 27,
   "empty": 34,
-  "total": 526211,
+  "total": 529211,
   "surface": {
    "water": 0,
-   "silicate": 54334,
+   "silicate": 57334,
    "carbon": 5554,
    "iron": 9935,
    "nickel": 2546,
@@ -5771,8 +5771,8 @@
    9
   ],
   "mine": [
+   "silicate:9000@0",
    "iron:6800@0",
-   "silicate:6000@0",
    "carbon:5600@1",
    "copper:2600@1"
   ]
@@ -5786,10 +5786,10 @@
   "surfTiles": 16,
   "deepTiles": 33,
   "empty": 29,
-  "total": 1042922,
+  "total": 1050422,
   "surface": {
    "water": 0,
-   "silicate": 104167,
+   "silicate": 111667,
    "carbon": 11107,
    "iron": 16871,
    "nickel": 5093,
@@ -5825,8 +5825,8 @@
    9
   ],
   "mine": [
+   "silicate:15000@0",
    "iron:7800@0",
-   "silicate:7500@0",
    "carbon:11000@1",
    "copper:3200@1"
   ]
@@ -5840,10 +5840,10 @@
   "surfTiles": 21,
   "deepTiles": 35,
   "empty": 24,
-  "total": 2101766,
+  "total": 2116766,
   "surface": {
    "water": 0,
-   "silicate": 208334,
+   "silicate": 223334,
    "carbon": 22214,
    "iron": 33742,
    "nickel": 10185,
@@ -5879,7 +5879,7 @@
    4
   ],
   "mine": [
-   "silicate:15000@0",
+   "silicate:30000@0",
    "iron:12000@0",
    "carbon:16000@1",
    "copper:6400@1"
@@ -5894,10 +5894,10 @@
   "surfTiles": 15,
   "deepTiles": 27,
   "empty": 31,
-  "total": 528411,
+  "total": 531411,
   "surface": {
    "water": 0,
-   "silicate": 54334,
+   "silicate": 57334,
    "carbon": 7754,
    "iron": 9935,
    "nickel": 2546,
@@ -5933,7 +5933,7 @@
    5
   ],
   "mine": [
-   "silicate:6000@0",
+   "silicate:9000@0",
    "iron:4000@0",
    "copper:2600@1",
    "carbon:2200@1"
@@ -5948,10 +5948,10 @@
   "surfTiles": 18,
   "deepTiles": 33,
   "empty": 28,
-  "total": 1045722,
+  "total": 1053222,
   "surface": {
    "water": 0,
-   "silicate": 104167,
+   "silicate": 111667,
    "carbon": 13907,
    "iron": 16871,
    "nickel": 5093,
@@ -5987,7 +5987,7 @@
    5
   ],
   "mine": [
-   "silicate:7500@0",
+   "silicate:15000@0",
    "iron:5000@0",
    "copper:3200@1",
    "carbon:2800@1"
@@ -6002,10 +6002,10 @@
   "surfTiles": 23,
   "deepTiles": 35,
   "empty": 23,
-  "total": 2107366,
+  "total": 2122366,
   "surface": {
    "water": 0,
-   "silicate": 208334,
+   "silicate": 223334,
    "carbon": 27814,
    "iron": 33742,
    "nickel": 10185,
@@ -6041,7 +6041,7 @@
    5
   ],
   "mine": [
-   "silicate:15000@0",
+   "silicate:30000@0",
    "iron:10000@0",
    "copper:6400@1",
    "carbon:5600@1"
@@ -6056,10 +6056,10 @@
   "surfTiles": 15,
   "deepTiles": 17,
   "empty": 37,
-  "total": 375725,
+  "total": 378725,
   "surface": {
    "water": 0,
-   "silicate": 39562,
+   "silicate": 42562,
    "carbon": 8904,
    "iron": 20315,
    "nickel": 928,
@@ -6095,7 +6095,7 @@
    5
   ],
   "mine": [
-   "silicate:19000@0",
+   "silicate:22000@0",
    "iron:4000@0",
    "copper:2600@1",
    "carbon:2200@1"
@@ -6110,10 +6110,10 @@
   "surfTiles": 16,
   "deepTiles": 21,
   "empty": 34,
-  "total": 580258,
+  "total": 585508,
   "surface": {
    "water": 0,
-   "silicate": 56342,
+   "silicate": 61592,
    "carbon": 12256,
    "iron": 28473,
    "nickel": 1391,
@@ -6149,7 +6149,7 @@
    5
   ],
   "mine": [
-   "silicate:25000@0",
+   "silicate:30000@0",
    "iron:4000@0",
    "copper:2600@1",
    "carbon:2200@1"
@@ -6164,10 +6164,10 @@
   "surfTiles": 19,
   "deepTiles": 25,
   "empty": 30,
-  "total": 772440,
+  "total": 779940,
   "surface": {
    "water": 0,
-   "silicate": 74623,
+   "silicate": 82123,
    "carbon": 16209,
    "iron": 37631,
    "nickel": 1855,
@@ -6203,7 +6203,7 @@
    5
   ],
   "mine": [
-   "silicate:28500@0",
+   "silicate:36000@0",
    "iron:5000@0",
    "copper:3200@1",
    "carbon:2800@1"
@@ -6218,10 +6218,10 @@
   "surfTiles": 20,
   "deepTiles": 25,
   "empty": 29,
-  "total": 965755,
+  "total": 975130,
   "surface": {
    "water": 0,
-   "silicate": 93279,
+   "silicate": 102654,
    "carbon": 20260,
    "iron": 47038,
    "nickel": 2319,
@@ -6257,7 +6257,7 @@
    5
   ],
   "mine": [
-   "silicate:35400@0",
+   "silicate:45000@0",
    "iron:6300@0",
    "copper:4000@1",
    "carbon:3500@1"
@@ -6272,10 +6272,10 @@
   "surfTiles": 20,
   "deepTiles": 28,
   "empty": 28,
-  "total": 1158911,
+  "total": 1170161,
   "surface": {
    "water": 0,
-   "silicate": 111935,
+   "silicate": 123185,
    "carbon": 24313,
    "iron": 56446,
    "nickel": 2783,
@@ -6311,7 +6311,7 @@
    5
   ],
   "mine": [
-   "silicate:43000@0",
+   "silicate:55000@0",
    "iron:7500@0",
    "copper:4800@1",
    "carbon:4200@1"
@@ -6326,10 +6326,10 @@
   "surfTiles": 21,
   "deepTiles": 28,
   "empty": 28,
-  "total": 1352058,
+  "total": 1365183,
   "surface": {
    "water": 0,
-   "silicate": 130589,
+   "silicate": 143714,
    "carbon": 28365,
    "iron": 65853,
    "nickel": 3247,
@@ -6365,7 +6365,7 @@
    5
   ],
   "mine": [
-   "silicate:50000@0",
+   "silicate:63000@0",
    "iron:8800@0",
    "copper:5600@1",
    "carbon:4900@1"
@@ -6380,10 +6380,10 @@
   "surfTiles": 21,
   "deepTiles": 32,
   "empty": 24,
-  "total": 1546507,
+  "total": 1561507,
   "surface": {
    "water": 0,
-   "silicate": 149246,
+   "silicate": 164246,
    "carbon": 32416,
    "iron": 75261,
    "nickel": 3710,
@@ -6419,7 +6419,7 @@
    5
   ],
   "mine": [
-   "silicate:57000@0",
+   "silicate:72000@0",
    "iron:10000@0",
    "copper:6400@1",
    "carbon:5600@1"
@@ -6434,10 +6434,10 @@
   "surfTiles": 23,
   "deepTiles": 19,
   "empty": 35,
-  "total": 506510,
+  "total": 512510,
   "surface": {
    "water": 0,
-   "silicate": 67237,
+   "silicate": 73237,
    "carbon": 12382,
    "iron": 27916,
    "nickel": 1575,
@@ -6473,7 +6473,7 @@
    8
   ],
   "mine": [
-   "silicate:6000@0",
+   "silicate:9000@0",
    "iron:4000@0",
    "copper:2600@1",
    "carbon:2200@1"
@@ -6488,10 +6488,10 @@
   "surfTiles": 26,
   "deepTiles": 28,
   "empty": 25,
-  "total": 1023389,
+  "total": 1038389,
   "surface": {
    "water": 0,
-   "silicate": 125475,
+   "silicate": 140475,
    "carbon": 21565,
    "iron": 49829,
    "nickel": 3149,
@@ -6527,7 +6527,7 @@
    7
   ],
   "mine": [
-   "silicate:7500@0",
+   "silicate:15000@0",
    "iron:5000@0",
    "copper:3200@1",
    "carbon:2800@1"
@@ -6542,10 +6542,10 @@
   "surfTiles": 31,
   "deepTiles": 33,
   "empty": 17,
-  "total": 2047336,
+  "total": 2077336,
   "surface": {
    "water": 0,
-   "silicate": 250948,
+   "silicate": 280948,
    "carbon": 43130,
    "iron": 99661,
    "nickel": 6298,
@@ -6581,7 +6581,7 @@
    5
   ],
   "mine": [
-   "silicate:15000@0",
+   "silicate:30000@0",
    "iron:10000@0",
    "copper:6400@1",
    "carbon:5600@1"
@@ -6596,10 +6596,10 @@
   "surfTiles": 23,
   "deepTiles": 19,
   "empty": 35,
-  "total": 506510,
+  "total": 512510,
   "surface": {
    "water": 0,
-   "silicate": 67237,
+   "silicate": 73237,
    "carbon": 12382,
    "iron": 27916,
    "nickel": 1575,
@@ -6635,7 +6635,7 @@
    10
   ],
   "mine": [
-   "silicate:6000@0",
+   "silicate:9000@0",
    "iron:4000@0",
    "copper:2600@1",
    "carbon:2200@1"
@@ -6650,10 +6650,10 @@
   "surfTiles": 26,
   "deepTiles": 28,
   "empty": 25,
-  "total": 1023389,
+  "total": 1038389,
   "surface": {
    "water": 0,
-   "silicate": 125475,
+   "silicate": 140475,
    "carbon": 21565,
    "iron": 49829,
    "nickel": 3149,
@@ -6689,7 +6689,7 @@
    8
   ],
   "mine": [
-   "silicate:7500@0",
+   "silicate:15000@0",
    "iron:5000@0",
    "copper:3200@1",
    "carbon:2800@1"
@@ -6704,10 +6704,10 @@
   "surfTiles": 29,
   "deepTiles": 33,
   "empty": 19,
-  "total": 2047336,
+  "total": 2077336,
   "surface": {
    "water": 0,
-   "silicate": 250948,
+   "silicate": 280948,
    "carbon": 43130,
    "iron": 99661,
    "nickel": 6298,
@@ -6743,7 +6743,7 @@
    8
   ],
   "mine": [
-   "silicate:15000@0",
+   "silicate:30000@0",
    "iron:10000@0",
    "aluminum:8700@0",
    "copper:6400@1",
@@ -6759,10 +6759,10 @@
   "surfTiles": 16,
   "deepTiles": 17,
   "empty": 36,
-  "total": 375725,
+  "total": 378725,
   "surface": {
    "water": 0,
-   "silicate": 39562,
+   "silicate": 42562,
    "carbon": 8904,
    "iron": 20315,
    "nickel": 928,
@@ -6798,7 +6798,7 @@
    5
   ],
   "mine": [
-   "silicate:6000@0",
+   "silicate:9000@0",
    "iron:4000@0",
    "copper:2600@1",
    "carbon:2200@1"
@@ -6813,10 +6813,10 @@
   "surfTiles": 18,
   "deepTiles": 25,
   "empty": 31,
-  "total": 767455,
+  "total": 774955,
   "surface": {
    "water": 0,
-   "silicate": 69638,
+   "silicate": 77138,
    "carbon": 16209,
    "iron": 37631,
    "nickel": 1855,
@@ -6852,7 +6852,7 @@
    5
   ],
   "mine": [
-   "silicate:13100@0",
+   "silicate:20600@0",
    "iron:5000@0",
    "copper:3200@1",
    "carbon:2800@1"
@@ -6867,10 +6867,10 @@
   "surfTiles": 20,
   "deepTiles": 32,
   "empty": 25,
-  "total": 1536536,
+  "total": 1551536,
   "surface": {
    "water": 0,
-   "silicate": 139275,
+   "silicate": 154275,
    "carbon": 32416,
    "iron": 75261,
    "nickel": 3710,
@@ -6906,7 +6906,7 @@
    5
   ],
   "mine": [
-   "silicate:26000@0",
+   "silicate:41000@0",
    "iron:10000@0",
    "copper:6400@1",
    "carbon:5600@1"

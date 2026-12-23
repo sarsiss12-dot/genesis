@@ -1,0 +1,57 @@
+{
+ "seed": "t1-b",
+ "abundance": 100,
+ "days": 30,
+ "events": {},
+ "invalid": [],
+ "rows": [
+  {
+   "ai": false,
+   "mined": 2800,
+   "refined": 0,
+   "made": 30,
+   "tiles": 13,
+   "people": 55194,
+   "mineTiles": 1,
+   "minesWithOre": 1,
+   "analysed": 3,
+   "negative": 0
+  },
+  {
+   "ai": true,
+   "mined": 9335,
+   "refined": 1394,
+   "made": 1524,
+   "tiles": 21,
+   "people": 54537,
+   "mineTiles": 1,
+   "minesWithOre": 1,
+   "analysed": 23,
+   "negative": 0
+  },
+  {
+   "ai": true,
+   "mined": 7668,
+   "refined": 1112,
+   "made": 1230,
+   "tiles": 9,
+   "people": 52456,
+   "mineTiles": 1,
+   "minesWithOre": 1,
+   "analysed": 20,
+   "negative": 0
+  },
+  {
+   "ai": true,
+   "mined": 8389,
+   "refined": 1020,
+   "made": 1136,
+   "tiles": 9,
+   "people": 59472,
+   "mineTiles": 1,
+   "minesWithOre": 1,
+   "analysed": 32,
+   "negative": 0
+  }
+ ]
+}

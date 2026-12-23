@@ -5,7 +5,7 @@
  * mark: it is no depot, no grid node and takes no building place. Two states may work on the same tile: the
  * first to finish gets it, the other order ends with its unused material returned.
  */
-import { depotCheck, has, missing, buildCostV2, canonicalMats, estimate, placeOrder, type Preview } from './economy';
+import { depotCheck, has, targetOf, missing, buildCostV2, canonicalMats, estimate, placeOrder, type Preview } from './economy';
 import { colonyFlows, colonyOf, type ColonyFlows } from './life';
 import { complexAtSlot, landformText, macroSlots } from './macro';
 import { depositKnowledge } from './knowledge';
@@ -77,6 +77,38 @@ export function placeClaim(state: GameState, st: PoliticalState, bodyId: Id, sec
 /** Free building places left on the own land of a body. */
 export const freePlaces = (body: Body, owner: Id): number => body.sectors.reduce((a, q) => a + (q.owner === owner ? macroSlots(body, q).filter((s, k) => s.usable && !complexAtSlot(q, k)).length : 0), 0);
 
+/** What the state knows of a resource at the surface of its own ground (t). */
+const ownReserve = (state: GameState, st: PoliticalState, body: Body, r: Resource): number =>
+  body.sectors.reduce((a, q) => a + (q.owner === st.id ? (depositKnowledge(state, st.id, body, q, 'surface').items.find((x) => x.resource === r)?.amount ?? 0) : 0), 0);
+
+/** KOMPLEKS-2.1: every colony lives on these; how far (tiles) an AI follows a known deposit of one. */
+const BASIC_ORE: readonly Resource[] = ['silicate', 'iron', 'copper', 'carbon'];
+export const AI_ORE_REACH = 10;
+/** Basic materials of which less than one full stock is left in the own ground: time to look for the next deposit. */
+export const thinOre = (state: GameState, st: PoliticalState, col: Colony): Resource[] => {
+  const body = findBody(state, col.bodyId)!;
+  return st.known ? BASIC_ORE.filter((r) => ownReserve(state, st, body, r) < targetOf(col, r)) : [];
+};
+/**
+ * KOMPLEKS-2.1: on sparse ground the next deposit is seldom next door: the nearest analysed free tile with one
+ * of these resources that own outposts can reach over free, known ground. Null: none known.
+ */
+export function oreAhead(state: GameState, st: PoliticalState, col: Colony, short: readonly Resource[]): number | null {
+  const body = findBody(state, col.bodyId)!;
+  const n = body.sectors.length;
+  if (!short.length) return null;
+  for (let d = 1; d <= Math.min(AI_ORE_REACH, n - 1); d++)
+    for (const q of body.sectors) {
+      if (q.owner !== st.id) continue;
+      for (const side of [1, n - 1]) {
+        const way = Array.from({ length: d }, (_, k) => body.sectors[(q.index + side * (k + 1)) % n]!);
+        const goal = way[d - 1]!;
+        if (way.every((x) => x.owner === null && isKnown(st, body.id, x.index)) && depositKnowledge(state, st.id, body, goal, 'surface').items.some((x) => short.includes(x.resource))) return goal.index;
+      }
+    }
+  return null;
+}
+
 /**
  * The tile an AI claims next, or null. Only for a reason: building places run out, an analysed
  * neighbouring deposit holds a material the colony lacks and has nowhere on its own ground, or the way
@@ -91,8 +123,7 @@ export function aiClaim(state: GameState, st: PoliticalState, col: Colony, f: Co
   const edge = body.sectors.filter((q) => q.owner === null && [1, n - 1].some((k) => body.sectors[(q.index + k) % n]!.owner === st.id) && isKnown(st, body.id, q.index));
   if (!edge.length) return null;
   const items = (q: Sector) => depositKnowledge(state, st.id, body, q, 'surface').items;
-  const own = new Set(body.sectors.filter((q) => q.owner === st.id).flatMap((q) => items(q).map((x) => x.resource)));
-  const lack = short.filter((r) => !own.has(r));
+  const lack = short.filter((r) => ownReserve(state, st, body, r) < Math.max(1, targetOf(col, r)));
   const crowded = freePlaces(body, st.id) < AI_FREE_PLACES;
   let best: { sector: number; why: 'place' | 'deposit' | 'route'; score: number } | null = null;
   for (const q of edge) {

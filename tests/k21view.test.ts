@@ -8,7 +8,8 @@ import { DEEPEST_M, isDeepVein, SHALLOW_M } from '../src/sim/geology';
 import { assay, assayDeep, fullDepth, surveyDone } from '../src/sim/economy';
 import { depositKnowledge, depositText, RESOURCE_SYMBOL } from '../src/sim/knowledge';
 import { digsOf, mineOptions, targetBlock } from '../src/sim/mining';
-import { colonyOf } from '../src/sim/life';
+import { aiClaim, oreAhead, thinOre } from '../src/sim/claim';
+import { colonyFlows, colonyOf } from '../src/sim/life';
 import { macroSlots, newComplex, newModule, project } from '../src/sim/macro';
 import { DEFAULT_SPECIES } from '../src/sim/species';
 import { Session } from '../src/sim/session';
@@ -241,5 +242,35 @@ describe('K21-3 one ground for all', () => {
     expect(start - ground()).toBeGreaterThanOrEqual(400);
     expect((col.gross?.mined ?? 0) - mined0).toBe(start - ground());
     expect(validateState(s.state)).toEqual([]);
+  });
+});
+
+describe('K21-3 AI on sparse ground', () => {
+  it('a colony whose own silicate runs low follows the nearest analysed free deposit, tile by tile; unknown or foreign ground stops it', () => {
+    const { s, st, body, key, n } = world();
+    for (let k = 0; k < 61; k++) s.tick();
+    const col = colonyOf(st, body.id)!;
+    expect(thinOre(s.state, st, col)).not.toContain('silicate');
+    // Set-up: the own silicate is dug down to 900 t; three tiles past the border lies the next, analysed.
+    const own = body.sectors.filter((q) => q.owner === st.id).map((q) => q.index);
+    for (const q of body.sectors) delete q.surface.silicate;
+    body.sectors[own.find((i) => st.assayed![key]!.includes(i))!]!.surface.silicate = 900;
+    const side = own.flatMap((i) => [1, n - 1].map((d) => ({ i, d }))).find(({ i, d }) => [1, 2, 3].every((k) => body.sectors[(i + d * k) % n]!.owner === null))!;
+    const way = [1, 2, 3].map((k) => (side.i + side.d * k) % n);
+    body.sectors[way[2]!]!.surface.silicate = 5000;
+    for (const i of way) know(st, key, i);
+    expect(thinOre(s.state, st, col)).toContain('silicate');
+    // Not analysed: nobody goes there on a hunch.
+    st.assayed![key] = st.assayed![key]!.filter((i) => i !== way[2]);
+    expect(oreAhead(s.state, st, col, ['silicate'])).toBeNull();
+    assay(st, body.id, way[2]!);
+    expect(oreAhead(s.state, st, col, ['silicate'])).toBe(way[2]);
+    col.stock = { silicate: 3000, steel: 500, wire: 200 };
+    delete col.claimAt;
+    const next = aiClaim(s.state, st, col, colonyFlows(s.state, st, col), ['silicate'], way[2]!);
+    // The first step of the way.
+    expect(next).toEqual({ sector: way[0], why: 'route' });
+    body.sectors[way[1]!]!.owner = 999;
+    expect(oreAhead(s.state, st, col, ['silicate'])).toBeNull();
   });
 });

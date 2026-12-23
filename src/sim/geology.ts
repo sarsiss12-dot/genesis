@@ -220,7 +220,7 @@ export function layGeology(state: Pick<GameState, 'config' | 'bodies' | 'nextId'
 }
 
 /** Starter reserves (t) by resource: the floor of every setting, and what the normal setting gives. */
-export const STARTER_FLOOR: Readonly<Partial<Record<Resource, readonly [floor: number, normal: number]>>> = { silicate: [6000, 7500], iron: [4000, 5000], carbon: [2200, 2800], copper: [2600, 3200] };
+export const STARTER_FLOOR: Readonly<Partial<Record<Resource, readonly [floor: number, normal: number]>>> = { silicate: [9000, 15000], iron: [4000, 5000], carbon: [2200, 2800], copper: [2600, 3200] };
 
 /**
  * The deposits a state's first mine opens: silicate and iron under it, carbon and copper beside it (on tiles its

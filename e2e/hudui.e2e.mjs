@@ -234,7 +234,7 @@ export async function runHudUi(browser, baseUrl, outDir, check) {
       const o = window.__genesis.game.hudUi.overlay;
       return o && { grid: o.grid.size, survey: o.survey.length, text: document.getElementById('module-panel').innerText };
     });
-    check(`hud (${n}): map overlays (zones/grid/survey) toggle with a legend; grid marks and known deposits present`, ov && ov.grid > 0 && ov.survey > 0 && /Şebeke:/.test(ov.text) && /Kaynak:/.test(ov.text), JSON.stringify(ov && { ...ov, text: ov.text.slice(0, 60) }));
+    check(`hud (${n}): map overlays (zones/grid/survey) toggle with a legend; grid marks and known deposits present`, ov && ov.grid > 0 && ov.survey > 0 && /Şebeke:/.test(ov.text) && /Maden:/.test(ov.text), JSON.stringify(ov && { ...ov, text: ov.text.slice(0, 60) }));
     if (n === '863x360') {
       await page.evaluate(() => window.__genesis.game.hudUi.openModule(null));
       await page.evaluate(() => {

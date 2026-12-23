@@ -87,12 +87,14 @@ async function one(page, baseUrl, c, n, check) {
     }, [i, share]);
     await wait(page, 350);
   };
-  /** A real tap on the drawn ground of a tile (panned clear of the bars first, as a player would). */
+  /** A real tap on the drawn ground of a tile (panned clear of the bars first, as a player would; beside a team that stands there). */
   const tapGround = async (i, frac = 0.5, up = 0) => {
     const p = await page.evaluate(([i, f, up]) => {
       const G = window.__genesis;
       const b = G.game.state.homeBodyId;
       G.game.unlock();
+      const units = G.game.state.units.filter((u) => u.bodyId === b).map((u) => G.unitScreen(u.id));
+      f = [f, 0.3, 0.7, 0.2, 0.8].find((q) => { const p = G.groundScreen(b, i, q, up); return units.every((u) => Math.hypot(u.x - p.x, u.y - p.y) > 45); }) ?? f;
       const a = G.groundScreen(b, i, f, up);
       G.game.camera.pan(innerWidth * 0.34 - a.x, 175 - a.y);
       return G.groundScreen(b, i, f, up);

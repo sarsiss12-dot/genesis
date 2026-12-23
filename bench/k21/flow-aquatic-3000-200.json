@@ -4,7 +4,7 @@
   "pop": 3000,
   "abundance": 200,
   "ground": [
-   379782,
+   394782,
    1604507
   ],
   "days": 40,
@@ -103,7 +103,7 @@
   "negativeStock": [],
   "events": {},
   "invalid": [],
-  "hash": "4791d3addbfe7b1ea402c393c492f46d574222424ab4478984bddb49293285e9",
-  "ticksPerSecond": 40434
+  "hash": "cb3a19e2eeb4bd17ef90f245ddddd5b3353d486efd3101505e14c1946c41109e",
+  "ticksPerSecond": 33596
  }
 ]
