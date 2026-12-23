@@ -780,3 +780,20 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Sorun:** otomatik inşa, enerji açığını saatlik ölçüyordu. Güneş şebekesi her gece açık verdiği için her seferinde yeni panel istiyordu. ENDÜSTRİ-2'de sanayi daha çok çalışınca bu hızlandı: `k1-flow` dünyasında (%100) 2. YZ devleti arazisini panelle doldurdu ve 120 günde nüfusu 100.905 yerine 90.545'te kaldı.
 - **Karar:** panellerin gün ortalaması (jeotermal düşüldükten sonra) talebin 1,3 katını karşılıyorsa yeni panel istenmez. Eksik gece deposuysa ve teknoloji biliniyorsa batarya istenir. Bağlantısız tüketici varsa eski kural sürer.
 - **Etki:** YZ ve otomatik bölgeler. Oyuncunun elle verdiği emirler, enerji üretimi ve tüketimi değişmez.
+
+## DEC-0093 · 2026-12-23 · KABUL — Tek nihai emir, talep grafiği ve üç otomasyon kipi (ENDÜSTRİ-2.1 A)
+- **Karar 1:** oyuncu nihai ürünü, sayısını ve önceliğini verir (`Colony.finals`, en çok 8 emir). Tarif, ara madde ve sıra kendiliğinden çözülür. Emir malzeme tutmaz; birimin **bütün** maliyeti stokta olunca tek adımda düşülür. Böylece iki emir birbirinin yarısını kilitleyemez ve aynı ton iki kez ayrılmaz.
+- **Karar 2:** talep grafiği tarif tablosundan topolojik sırayla kurulur; döngü varsa hata verir (birim testi 40 tarifi denetler). Talep, hedef stoku yalnız yükseltir. Oyuncunun 0 hedefi, yedek stoku ve tarif kilidi hiçbir kipte ezilmez.
+- **Karar 3:** kipler: *tam otomatik* (varsayılan), *yarı otomatik* (ucuz, hafif, dayanıklı, enerji tasarruflu, yerli kaynak), *elle*. Üçü de aynı ekonomik kuralları kullanır. Eski kaydın tercih, hedef ve kilitleri korunur.
+- **Karar 4:** seçilen tarif, elverdiği sürece 24 saat tutulur; seçim kayda girer.
+- **Karar 5:** otomasyon kendiliğinden bina kurmaz. Eksik tesis, araştırma ve enerji gerekçesiyle yazılır; "Kur" ve "Araştır" düğmesi oyuncunun olağan emridir. Yalnız oyuncunun yetki ve bütçe verdiği tam otomatik bölge kendi kurar.
+- **Karar 6:** motor, tekerlek, vida ve sensör stok değildir. Var olan "bileşen" stoku korunur ve tariflerde bir kez sayılır.
+- **Karar 7:** depodan uzak atölyeye verilen araç, malzemesi yoldan gelene kadar bekler (depo ekiplerinin yolu ve hızı). **Bilinçli sınır:** koloni stoku gövde genelindedir; kompleksler arası ayrı yerel stok bu pakette kurulmadı.
+- **Düzeltilen eski hatalar:** 0 hedefi kayıttan sonra varsayılana dönüyordu; etkin proje yokken kuyruğa alınan araştırma hiç başlamıyordu.
+
+## DEC-0094 · 2026-12-23 · KABUL — Çevresel karbon ve bor verimi değişmedi (ENDÜSTRİ-2.1 A)
+- **Soru:** çevresel karbon ve bor madenden 20 kattan pahalı; düşürülmeli mi?
+- **Ölçüm:** aynı tohumla 365 gün; doğal 6 koşu, beşte bire indirilmiş zeminde 4 koşu, karbon ve bor yatağı **hiç olmayan** zeminde 5 koşu. Her koşu bugünkü verimle ve yerli çökelde iki katı verimle yapıldı.
+- **Sonuç:** yatağı hiç olmayan dünyada da beş koloni tam nüfusa ulaştı; karbon en uzun 66 saat sıfırda kaldı. İki katı verim nüfusu artırmadı, yalnız 500k kolonide 1 – 2 toplayıcı azalttı.
+- **Karar:** verim aynı kalır; zengin damarın üstünlüğü bozulmaz. Hava karbonu zaten bedava enerji döngüsünü önleyen üst sınırdadır (`AIR_CARBON_MAX`).
+- Borun zorunlu olduğu tarif yoktur; bor yalnız üç ileri tarifin seçeneğidir.

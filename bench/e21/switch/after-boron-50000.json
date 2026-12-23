@@ -1,0 +1,23 @@
+{
+ "kind": "boron",
+ "pop": 50000,
+ "seed": "k1-flow",
+ "days": 60,
+ "total": 13,
+ "switches": {
+  "wire": 5,
+  "steel": 8
+ },
+ "hours": {
+  "components": 96,
+  "wire": 167,
+  "steel": 224,
+  "block": 19,
+  "cell": 10,
+  "refractory": 34,
+  "ceramic": 10,
+  "alloy": 41,
+  "composite": 6,
+  "fuel": 28
+ }
+}

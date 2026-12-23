@@ -1,0 +1,18 @@
+{
+ "kind": "aquatic",
+ "pop": 50000,
+ "seed": "k1-flow",
+ "days": 60,
+ "total": 0,
+ "switches": {},
+ "hours": {
+  "components": 119,
+  "steel": 237,
+  "wire": 183,
+  "block": 15,
+  "cell": 10,
+  "refractory": 34,
+  "ceramic": 10,
+  "fuel": 20
+ }
+}

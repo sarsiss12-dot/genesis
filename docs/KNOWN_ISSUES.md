@@ -386,3 +386,8 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 - Kara 500k başlangıcında 40 günde nüfus %0,6 az; %200 bollukta çıkarılan maden %15 az (36.187 → 30.583 t), rafine ürün fazla.
 - Simülasyon adımı ENDÜSTRİ-1'e göre araçsız beş dünyada ortalama %5 – %11 pahalı; 200 araçta %19 ucuz (`c2571c2`, çiftli ölçüm).
 - Kontrollü kıtlıkta bor 50k kolonisinde çelik 10 saat, tel 2 saat sıfıra indi.
+
+## KI-0073 · AÇIK · Düşük — ENDÜSTRİ-2.1 A kalanları
+- Koloni stoku gövde genelindedir. Depodan uzak atölye malzemeyi yol süresi kadar bekler; kompleksler arası ayrı stok ve taşıma aracı yoktur.
+- Beş araçlık nihai emir üç durumda doğrudan emirden yavaştır (kara 3k hazır tesis 161 → 198 saat, sucul 50k doğal 306 → 346, sucul 3k doğal 291 → 295; sucul 3k'da ilk araç 113 → 156). Yeni rafineri aynı sanayi işçisini paylaşır.
+- Tarif değiştirme sayısı 60 günde bor 500k'da azalmadı (20 → 20); sucul 500k'da 18 → 14. Değişimlerin çoğu stok bitince olur.

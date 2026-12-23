@@ -1,0 +1,23 @@
+{
+ "kind": "land",
+ "pop": 50000,
+ "seed": "k1-flow",
+ "days": 60,
+ "total": 7,
+ "switches": {
+  "wire": 3,
+  "steel": 4
+ },
+ "hours": {
+  "components": 99,
+  "steel": 246,
+  "wire": 207,
+  "block": 17,
+  "cell": 30,
+  "refractory": 31,
+  "ceramic": 54,
+  "alloy": 41,
+  "composite": 5,
+  "fuel": 27
+ }
+}

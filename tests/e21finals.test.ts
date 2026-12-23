@@ -280,6 +280,26 @@ describe('E2.1 what is missing is said, not built', () => {
     expect(view().gaps.find((g) => g.id === 'plant')!.text).toMatch(/kuruluyor/);
   });
 
+  it('scarcity: with the iron gone an order makes what it can, names what is missing, and goes on when it comes', () => {
+    const w = works({ stock: { silicate: 2000, iron: 0, carbon: 300, copper: 60, steel: 12, wire: 40, components: 12 } });
+    for (const q of w.b.sectors) for (const m of [q.surface, q.underground]) for (const r of ['iron', 'nickel', 'aluminum', 'silicon'] as const) delete m[r];
+    // The surroundings give a little iron sand: nobody gathers it here (no collector, no zone).
+    w.scout(3);
+    w.s.run(60 * 24 * 6);
+    const o = w.col.finals![0]!;
+    const done = o.made;
+    expect(done).toBeLessThan(3);
+    for (const v of Object.values(w.col.stock)) expect(v).toBeGreaterThanOrEqual(0);
+    const v = finalView(w.s.state, w.st, w.col, o, colonyFlows(w.s.state, w.st, w.col), planHour(w.s.state, w.st, w.col, colonyFlows(w.s.state, w.st, w.col), w.s.state.tick, false));
+    expect(v.gaps.map((g) => g.text).join(' | ')).toMatch(/demir|Demir/);
+    expect(v.hours).toBeNull();
+    w.col.stock.iron = 1500;
+    w.col.stock.carbon = 600;
+    w.col.stock.copper = 300;
+    expect(w.runTo(24 * 12, () => !w.col.finals)).toBe(true);
+    expect(w.vehicles()).toBe(3);
+  });
+
   it('a full-auto zone builds the missing plant from its own budget; without a zone nobody does', () => {
     const w = works({ bio: true });
     delete w.sec.buildings.biolab;
