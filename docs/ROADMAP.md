@@ -1040,6 +1040,18 @@ Prompt: [prompts/F6.3-CONTINUE.md](prompts/F6.3-CONTINUE.md) (bağlayıcı; önc
 - Durum: KISMEN
 - verify 430/430, UI e2e (bkz. rapor), M1/M6/M7, gerçek v11 kayıt fikstürü (F6.2 kodundan), A/B 6 senaryo × 3, 12 oyun görüntüsü, rapor. Gerçek Android cihaz KOŞULMADI (K1 kapısı kullanıcıda).
 
+## ENDÜSTRİ-2.1 + ARAÇ-TASARIM-1 — Üretim otomasyonu ve ortak araç tasarımı (P0)
+Prompt: [prompts/ENDUSTRI-2.1-ARAC-TASARIM-1.md](prompts/ENDUSTRI-2.1-ARAC-TASARIM-1.md). Taban `8898957`; test edilen oyun kodu `8e238fb`; rapor [reports/ENDUSTRI-2.1-ARAC-TASARIM-1](reports/ENDUSTRI-2.1-ARAC-TASARIM-1.md). Main merge/deploy yok; elle yerleşim editörü, bilim ağacı, hava/uzay ve asteroit başlatılmadı.
+
+- **IND21-01 nihai emir, talep grafiği, kipler — TAMAMLANDI** (`0c39e39`). Kanıt: `tests/e21finals.test.ts`.
+- **IND21-02 üretim özeti ve katalog — TAMAMLANDI** (`33fec55`). Kanıt: `e2e/v1.e2e.mjs`, `bench/e21/taps.json`.
+- **IND21-03 çevresel karbon/bor kararı — TAMAMLANDI** (`93ed56b`, DEC-0094).
+- **VDES-01 — TAMAMLANDI** (`a90a583`): ortak veri, göç, malzeme ve kalite. Kanıt: `tests/v1design.test.ts`.
+- **VDES-02 — KISMEN** (`a90a583`): şablonlar, basit ekran, otomatik yerleşim, YZ. Kalan: yerçekimi uyumu (simülasyonda değer yok).
+- **IND2-08 — KISMEN**: parça adları ve biçimleri ayrı; stok sınıfı adları ortak.
+- **Kabul — KISMEN**: gerçek Android ve gerçek ağ KOŞULMADI (KI-0001, KI-0002); kalan bulgular KI-0073, KI-0074.
+- **Sonraki: ARAÇ-TASARIM-2 (VDES-03)** elle yerleşim editörü — PLAN.
+
 ## ENDÜSTRİ-2 — Çevresel kaynaklar ve işlenmiş malzemeler (P0)
 Prompt: [prompts/ENDUSTRI-2.md](prompts/ENDUSTRI-2.md). Taban `7b2b00a`; test edilen oyun kodu `c2571c2`; rapor [reports/ENDUSTRI-2](reports/ENDUSTRI-2.md). Main merge/deploy yok; F7, araç editörü, kapsamlı bilim ağacı ve asteroit uçuşu başlatılmadı.
 

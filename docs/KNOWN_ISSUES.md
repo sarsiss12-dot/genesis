@@ -391,3 +391,12 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 - Koloni stoku gövde genelindedir. Depodan uzak atölye malzemeyi yol süresi kadar bekler; kompleksler arası ayrı stok ve taşıma aracı yoktur.
 - Beş araçlık nihai emir üç durumda doğrudan emirden yavaştır (kara 3k hazır tesis 161 → 198 saat, sucul 50k doğal 306 → 346, sucul 3k doğal 291 → 295; sucul 3k'da ilk araç 113 → 156). Yeni rafineri aynı sanayi işçisini paylaşır.
 - Tarif değiştirme sayısı 60 günde bor 500k'da azalmadı (20 → 20); sucul 500k'da 18 → 14. Değişimlerin çoğu stok bitince olur.
+
+## KI-0074 · AÇIK · Düşük — ARAÇ-TASARIM-1 kalanları
+- Gerçek Android ve gerçek ağ KOŞULMADI (KI-0001, KI-0002). Tasarım ekranı ve araç görünüşleri yalnız emülasyonda görüldü.
+- Simülasyonda gövdeye özgü yerçekimi değeri yok; şablonlar iklime, çözücüye, teknolojiye ve malzemeye göre seçiliyor.
+- 640×360 ekranda tasarım paneli kaydırma istiyor; önizleme ve değerler ilk ekranda kısmen görünüyor.
+- Biyoorganik kolonide stok sınıfı adları ortak (IND2-08).
+- Depo, algılayıcı ve koruma dışındaki parçaların yeri sabit; elle yerleşim ARAÇ-TASARIM-2'de.
+- Doğal 120 günde hiçbir YZ ileri malzeme sınıfına geçmedi (ılıman dünyada kazanç %10 eşiğinin altında); geçiş yalnız birim testinde çalıştı.
+- 200 araçta çizim yaklaşık %4, 3k YZ kolonisinde simülasyon adımı %6 pahalı (tick başına 0,0006 ms).

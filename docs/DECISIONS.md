@@ -797,3 +797,28 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Sonuç:** yatağı hiç olmayan dünyada da beş koloni tam nüfusa ulaştı; karbon en uzun 66 saat sıfırda kaldı. İki katı verim nüfusu artırmadı, yalnız 500k kolonide 1 – 2 toplayıcı azalttı.
 - **Karar:** verim aynı kalır; zengin damarın üstünlüğü bozulmaz. Hava karbonu zaten bedava enerji döngüsünü önleyen üst sınırdadır (`AIR_CARBON_MAX`).
 - Borun zorunlu olduğu tarif yoktur; bor yalnız üç ileri tarifin seçeneğidir.
+
+## DEC-0095 · 2026-12-23 · KABUL — Tek araç tasarım verisi, kayıt 20 (ARAÇ-TASARIM-1)
+- **Karar 1:** `VehicleDesign` tek şemadır (`schema: 2`): kimlik, sürüm, sınıf, rol, üretim ailesi, parçalar, yuva başına malzeme sınıfı, parça yerleşimi (konum, dönüş, ölçek, simetri), ırk imzası, şablon kimliği. Basit ekran, nihai emir, YZ ve ileride elle yerleşim editörü aynı veriyi kullanır.
+- **Karar 2:** hız, menzil, dayanım, maliyet kayda yazılmaz; her zaman tasarımdan hesaplanır. İstemci stat veya maliyet gönderemez; sunucu tasarımı yeniden denetler, ırk imzasını ve yerleşimi kendisi yazar.
+- **Karar 3:** üretim emri verildiği andaki tasarımı taşır. Tasarımın yeni sürümü kuyruktaki emri ve yapılmış aracı değiştirmez.
+- **Karar 4:** göç 19 → 20 yalnız `schema: 2` ekler. Malzemesi ve yerleşimi yazılmamış eski tasarım eski değerleriyle aynen çalışır.
+
+## DEC-0096 · 2026-12-23 · KABUL — Araçta malzeme sınıfı ve gerçekleşen kalite (ARAÇ-TASARIM-1)
+- **Karar 1:** gövde, hareket, depo ve koruma yuvalarında malzeme sınıfı seçilir. Mekanik: yapısal alaşım (temel), hafif alaşım, dayanımlı alaşım, kompozit. Biyoorganik: biyokütle (temel), seramik, kompozit. İleri sınıf daha az ton ister ve kendi araştırmasını bekler; temel sınıf eski sayıları verir.
+- **Karar 2:** kalite, malzeme düşülürken **bir kez** okunur: stoktaki tarif karışımının tonaj ağırlıklı ortalaması kütle, dayanım, ısı ve enerji kaybına yansır. Ekran üretimden önce tahmini, üretimden sonra gerçekleşeni tasarım değerinin yanında gösterir.
+- **Karar 3:** aynı girdi iki kez sayılmaz: malzeme tek adımda düşülür, iptal kalan emri tam iade eder, yenileme yalnız farkı öder.
+- **Karar 4:** parçalar ayrı stok değildir (DEC-0093, karar 6 sürer).
+
+## DEC-0097 · 2026-12-23 · KABUL — Hazır şablonlar ve seçim (ARAÇ-TASARIM-1)
+- **Karar 1:** şablonlar: standart, iklim korumalı, hafif, dayanıklı, uzun menzil, çözücü yakıtlı. Yalnız anlamlı olanlar listelenir. Şablon, aynı parçaları elle seçen oyuncununkiyle aynı araçtır; gizli üstünlük yoktur.
+- **Karar 2:** sert iklimde kalkan araştırması eksik değilse önerilen şablon iklim korumalıdır. Yoksa standart önerilir ve kısıt yazılır.
+- **Karar 3:** YZ aynı şablon, denetim ve maliyetle çalışır. Yeni sürüm en az %10 rol kazancı ve maliyetin üç katı stok ister; en sık 10 günde bir bakar ve girdileri değişmediyse yeniden hesaplamaz.
+- **Ölçülen etki:** 120 günde üç YZ devleti kalkanlı araç seçti ve ölçülen araçlar yıpranmadı. Üretim %4 – %31 azaldı (onarım giderinin düşmesiyle uyumlu); nüfus ve arazi değişmedi.
+
+## DEC-0098 · 2026-12-23 · KABUL — Parça yerleşimi ve ırk kimliği (ARAÇ-TASARIM-1)
+- **Karar 1:** depo, algılayıcı ve koruma bağlantı noktasına kendiliğinden oturur; konum, dönüş ve ölçek sınırları sunucuda denetlenir. Yerleşim yalnız görünüştür, stat vermez.
+- **Karar 2:** ırk imzası oranları, teker/bacak sayısını, kabini, ibiği, gövde dokusunu ve rengi belirler. Aynı baz elementli iki ırk farklı görünür. İmza deterministiktir ve hiçbir değere girmez.
+- **Karar 3:** eski araçlar imzasız kalır ve eskisi gibi çizilir.
+- **Karar 4:** yabancı araçta malzeme sınıfı ve kalite gönderilmez; yalnız görünen parçalar ve biçim gider.
+- **Sınır:** simülasyonda gövdeye özgü yerçekimi değeri yok; şablon yerçekimine göre seçilmiyor (KI-0074).

@@ -2,6 +2,24 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — ENDÜSTRİ-2.1 + ARAÇ-TASARIM-1 (geliştirme dalında; dağıtılmadı)
+
+### Eklendi
+- **Tek nihai emir (DEC-0093):** "5 keşif aracı" demek yeter; tarif, ara madde ve sıra kendiliğinden çözülür. Tam otomatik, yarı otomatik ve elle kipleri.
+- Üretim özeti: ne üretiliyor, ne eksik, ne yapılmalı; "Kur" ve "Araştır" düğmeleri. Malzeme kataloğu.
+- **Hazır araç şablonları (DEC-0097):** standart, iklim korumalı, hafif, dayanıklı, uzun menzil, çözücü yakıtlı; her birinin rol başarımı yazılı.
+- **Araçta malzeme sınıfı ve kalite (DEC-0096):** kütle, dayanım ve ısı sınırı değişir. Üretilen araçta gerçekleşen değerler tasarımla yan yana görünür.
+- **Irka özgü araç görünüşü (DEC-0098):** aynı kimyalı ırklar da ayırt edilir. Değerleri etkilemez.
+
+### Değişti
+- Kayıt ve şema 20, ağ protokolü 17. Eski tasarımlar ve araçlar aynı değerlerle çalışır.
+- Seçilen tarif en az 24 saat tutulur.
+- YZ çok sıcak veya çok soğuk dünyada kalkanlı araç yapıyor; araçları çok daha az yıpranıyor.
+
+### Düzeltildi
+- 0 stok hedefi kayıttan sonra varsayılana dönmüyor.
+- Etkin proje yokken kuyruğa alınan araştırma artık başlıyor.
+
 ## [Yayınlanmamış] — ENDÜSTRİ-2 (geliştirme dalında; dağıtılmadı)
 
 ### Eklendi

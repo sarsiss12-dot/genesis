@@ -201,13 +201,16 @@ Rapor [reports/KOMPLEKS-3.1-ENDUSTRI-1](reports/KOMPLEKS-3.1-ENDUSTRI-1.md). Mev
 | IND2-05 | Artık yığını ve sonradan ayrıştırma, geri dönüşüm | IND2-02 | TAMAMLANDI (2B, DEC-0090) |
 | IND2-06 | Sıvıdan ayrıştırma ve biyolojik toplama | IND2-02 | TAMAMLANDI (2B, DEC-0091) |
 | IND2-07 | Enerji depolama ve nükleer yakıt sınıfları | IND2-04, araştırma ağacı | TAMAMLANDI (2A; reaktör isteğe bağlı) |
-| IND2-08 | Mekanik ve biyoorganik işlev eşdeğerleri | IND2-03 | KISMEN (yapı çizimleri 2A; sınıf adları ortak) |
+| IND2-08 | Mekanik ve biyoorganik işlev eşdeğerleri | IND2-03 | KISMEN (yapı çizimleri 2A; araç parça adları ve biçimleri `a90a583`; stok sınıfı adları ortak) |
 | IND2-09 | Otomasyon: tarif seçimi ve sınıf önceliği, YZ aynı kural | IND2-04 | TAMAMLANDI (2A) |
 | IND2-10 | İleri sınıflar: nano, süperiletken, meta, akıllı malzeme | IND2-07, IND2-09 | PLAN |
 | IND2-11 | Çevresel ∞ ve yenilenebilir ↻ kaynaklar, çevre toplayıcı (kullanıcı kararı, DEC-0088) | IND2-02 | TAMAMLANDI (2A) |
+| IND21-01 | Tek nihai emir, talep grafiği, üç otomasyon kipi, kararlı tarif | IND2-09 | TAMAMLANDI (`0c39e39`, DEC-0093) |
+| IND21-02 | Üretim özeti, malzeme kataloğu, eksik tesis önerisi | IND21-01 | TAMAMLANDI (`33fec55`) |
+| IND21-03 | Çevresel karbon ve bor verimi kararı | IND2-11 | TAMAMLANDI (`93ed56b`, DEC-0094) |
 | IND2-12 | Çevresel kaynak arayüzünün asteroit ve başka gövdelerde kullanımı | IND2-11, AST-03 | PLAN |
-| VDES-01 | Ortak araç tasarım verisi ve şablon üreticisi (oyuncu ve YZ) | IND2-04 | PLAN (DEC-0086) |
-| VDES-02 | Araştırılan parçanın otomatik yerleşmesi; basit ekran korunur | VDES-01 | PLAN |
+| VDES-01 | Ortak araç tasarım verisi ve şablon üreticisi (oyuncu ve YZ) | IND2-04 | TAMAMLANDI (`a90a583`, DEC-0095 – DEC-0097) |
+| VDES-02 | Araştırılan parçanın otomatik yerleşmesi; basit ekran korunur | VDES-01 | KISMEN (`a90a583`, DEC-0098; yerçekimi uyumu yok) |
 | VDES-03 | İsteğe bağlı 2.5D yerleşim: ölçek, dönüş, simetri, anlık maliyet, kayıpsız geçiş | VDES-01 | PLAN |
 | VDES-04 | Mekanik parça ve biyoorganik uzuv/kanat animasyonu, uzak çizim | VDES-02 | PLAN |
 | VDES-05 | Deniz ve uzay araçları | VDES-03, F7 | PLAN |
@@ -216,4 +219,4 @@ Rapor [reports/KOMPLEKS-3.1-ENDUSTRI-1](reports/KOMPLEKS-3.1-ENDUSTRI-1.md). Mev
 | AST-03 | Sondaj, kargo, gemide ayrıştırma (`METHODS` satırı) | AST-02, IND2-05 | ÖNERİ |
 | AST-04 | Otomatik görev, kalıcı üs, ileride yörünge değiştirme | AST-03 | ÖNERİ |
 
-**Önerilen sıra:** gerçek Android ve ağ kabulü → VDES-01, VDES-02 → IND2-08 kalanı; IND2-10 araştırma ağacıyla, IND2-12 asteroitlerle birlikte.
+**Önerilen sıra:** gerçek Android ve ağ kabulü → VDES-03 (ARAÇ-TASARIM-2) → IND2-08 kalanı; IND2-10 araştırma ağacıyla, IND2-12 asteroitlerle birlikte.

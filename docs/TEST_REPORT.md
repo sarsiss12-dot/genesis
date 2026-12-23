@@ -747,3 +747,10 @@ Yöntem: `e2e/ab.mjs`, Pixel 7 yatay emülasyonu, CPU 4×, kalite yüksek, aynı
 - 120 günlük YZ koşusu bir gerileme buldu: güneş şebekesi gece açığında sürekli panel kuruyordu. Düzeltme `0c6e01d` (DEC-0092); bütün uzun koşular düzeltmeden sonra yeniden alındı.
 - Tick A/B taban `eedd20d`, 10 çift (`c2571c2`): 200 araç ortalama −%19, p95 −%14; diğer beş dünya ortalama +%5 – +%11. Çizim A/B: güvenilir fark yok.
 - `c2571c2` yalnız hızlandırma: on dünyada durum özeti `0c6e01d` ile aynı.
+
+### TR-057 · 2026-12-23 · ENDÜSTRİ-2.1 + ARAÇ-TASARIM-1 · GEÇTİ (masaüstü Chromium + emülasyon; gerçek cihaz ve gerçek ağ KOŞULMADI)
+- `npx vitest run`: **81 dosya, 792/792** (oyun kodu `8e238fb`; ENDÜSTRİ-2: 742). Yeni: e21finals, v1design (19) ve gerçek v18, v19 kayıt fikstürleri.
+- UI e2e, 15 bağımsız bölüm: **760 geçti, 0 hata** (`8e238fb`). A checkpoint'i: 734/0. İlk B koşusu (`4bb1f1a`) 5 hata verdi: dördü `k21` testinin eski kayıt sürümü beklentisi, biri yoğun anda açılmayan "Ayrıntı" bölümü; ikisi de düzeltildi.
+- Bench: `bench/e21/` (24 doğal akış, 120 gün YZ, 365 gün doğal ve kıtlık, M1/M7, yönetim yükü, şablon tablosu, tick, çizim).
+- Tick A/B taban `c2571c2`, 9 çift (`a90a583`): ortalama 0 – +%6; 200 araç ortalama +%2, p95 +%4.
+- Çizim A/B, 5 tekrar: 200 araç 9,9 → 10,3 ms; şehir ve yakın görünümde güvenilir fark yok.

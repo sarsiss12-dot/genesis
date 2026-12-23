@@ -1,7 +1,16 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-23
-Son paket: **ENDÜSTRİ-2 — teslim edildi; gerçek Android ve ağ kabulü açık** ([istem](prompts/ENDUSTRI-2.md); rapor [reports/ENDUSTRI-2](reports/ENDUSTRI-2.md)). Test edilen oyun kodu `c2571c2`; vitest 742/742, arayüz e2e 693/0. Damarsız karoda çevresel kaynak toplanır; 12 işlenmiş sınıf ve 40 tarif, artık yığınından geri kazanım, deniz tuzundan mineral var; karbonu biten koloni sanayisini sürdürür. Kayıt ve şema 18, protokol 15. Main merge, deploy ve Render değişikliği yok.
+Son paket: **ENDÜSTRİ-2.1 + ARAÇ-TASARIM-1 — teslim edildi; gerçek Android ve ağ kabulü açık** ([istem](prompts/ENDUSTRI-2.1-ARAC-TASARIM-1.md); rapor [reports/ENDUSTRI-2.1-ARAC-TASARIM-1](reports/ENDUSTRI-2.1-ARAC-TASARIM-1.md)). Test edilen oyun kodu `8e238fb`; vitest 792/792, arayüz e2e 760/0. Tek emirle araç üretilir; hazır şablonlar, malzeme sınıfı ve gerçekleşen kalite var; ırkların araçları farklı görünür. Kayıt ve şema 20, protokol 17. Main merge, deploy ve Render değişikliği yok.
+
+| ENDÜSTRİ-2.1 + ARAÇ-TASARIM-1 | Durum | Commit |
+|---|---|---|
+| A üretim otomasyonu, özet, denge | TAMAMLANDI | `0c39e39`, `33fec55`, `93ed56b` |
+| B ortak veri, göç, malzeme, kalite, YZ, görünüş | TAMAMLANDI | `a90a583` |
+| B şablonların yerçekimine uyumu | BEKLİYOR (simülasyonda değer yok) | — |
+| Kabul, ölçümler, rapor | KISMEN (gerçek Android ve ağ yok) | `8e238fb`, rapor commit'i |
+
+Önceki paket: **ENDÜSTRİ-2 — teslim edildi; gerçek Android ve ağ kabulü açık** ([istem](prompts/ENDUSTRI-2.md); rapor [reports/ENDUSTRI-2](reports/ENDUSTRI-2.md)). Test edilen oyun kodu `c2571c2`; vitest 742/742, arayüz e2e 693/0. Damarsız karoda çevresel kaynak toplanır; 12 işlenmiş sınıf ve 40 tarif, artık yığınından geri kazanım, deniz tuzundan mineral var; karbonu biten koloni sanayisini sürdürür. Kayıt ve şema 18, protokol 15. Main merge, deploy ve Render değişikliği yok.
 
 | ENDÜSTRİ-2 | Durum | Commit |
 |---|---|---|
