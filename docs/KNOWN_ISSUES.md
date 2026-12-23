@@ -343,6 +343,8 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 - Derin tarama ve analiz tek adım. Maden erişimi karo çözünürlüğünde: kendi karosu ve yanındaki iki karo (%70 verim).
 - Aynı saatte biten iki karakolda düşük devlet sırası öncelikli.
 - **KOMPLEKS-3 (`8ba80af`):** YZ bilinen yüzey madeni azalınca araştırma, derin tarama, galeri ve yeraltı madeni zincirini oyuncu komutlarıyla kuruyor (`tests/k3deep.test.ts`, yalıtım testi). Doğal 60 günlük koşularda galeri kurmaya ihtiyaç doğmadı. **Sucul koloniler deniz dibini kazamıyor**; yeraltı seçeneği yalnız kara karolarında.
+- **KOMPLEKS-3.1 (`052182f`):** sucul koloniler deniz dibinde galeri ve maden kurabiliyor (DEC-0080). Doğal 200 günlük koşu, sucul 500k, %50 bolluk: maden yok → 48. günde maden, yeraltından 38.355 t. Kapanan kısım: sucul derin maden.
+- **KOMPLEKS-3.1 (`52f16d8`):** bekleme nedenleri telemetriyle ayrıldı ve azaltıldı; bkz. KI-0070.
 
 ## KI-0069 · AÇIK · Düşük — Seyrek jeolojinin denge kalanları (KOMPLEKS-2.1)
 - Bolluk ayarı ilk 40 günde üretimi değiştirmiyor (`bench/k21/flow-*.json`): başlangıç rezervi bu süreye yetiyor. Etki toplam zeminde ve uzun oyunda.
@@ -353,6 +355,8 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 - **KOMPLEKS-3 (`07fbd3f`):** gözcüler bilinen yüzey izlerini önce izliyor; jeoloji ve rezerv aynı. İlk yeni element, 12 tohum, ortanca saat: sucul 500k 235 → 103 (en geç 266 → 183), kara 500k 96 → 56, sucul 3k 238 → 144. Gösterilen 393 saatlik örnek ~135 saat. 12 kara tohumunun 5'inde ve 12 sucul tohumun 3'ünde yürüyerek ulaşılabilen yeni yüzey elementi yok.
 - **KOMPLEKS-3, ödünleşim:** gözcüler uzaktaki izlere gittiği için ilk 12 günde analiz edilen karo 17 – 27 → 13 – 20; araştırma puanı %8 – %15 az (3 dünya).
 - **KOMPLEKS-3 (`8ba80af`):** adsız derin belirti artık ağ görünümünde de var; tür, ton, derinlik ve karo dışı konum gönderilmiyor. Bellek içi taşımayla denendi; gerçek ağ KOŞULMADI (KI-0002).
+- **KOMPLEKS-3.1 (`052182f`):** yürünecek yer kalmayınca gözcü boş durmuyor, kendi zemininin altını tarıyor; oyuncuya araştırma ve ulaşım önerisi çıkıyor. Yol üstü örnekleme 12. gündeki araştırma puanını artırdı: kara 358,5 → 372, sucul 204 → 253,5 (8 tohum). İlk yeni element saati aynı (61 / 103).
+- **ENDÜSTRİ-1:** yeni jeolojide ilk yeni element daha sık ve erken: kara 4/8 → 8/8 tohum (ortanca 61 → 43. saat), sucul 5/8 → 7/8 (103 → 67). En geç örnek uzadı: sucul 155 → 341. saat.
 
 ## KI-0070 · AÇIK · Düşük — KOMPLEKS-3 kalanları
 - Mimari ve doğa yalnız Chromium emülasyonunda görüldü; gerçek Android'de okunurluk ve hız ölçülmedi (KI-0001).
@@ -360,3 +364,14 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 - Yabancı koloninin görünümü yalnız birim testinde ve beyan edilmiş görüntü sahnesinde var; doğal oyunda başka biyokimyalı koloni kurma yolu henüz yok (fetih/devir KI-0066).
 - Simülasyon adımı K2.1'e göre pahalı: oyuncu 500k %11, YZ %6 – 28 (daha çok araç, daha çok planlama); ölçüm `docs/reports/KOMPLEKS-3.md` içinde.
 - M1'de araçların yakıt/batarya bekleme süresi 107 → 375 araç-saate çıktı (toplam sürenin %2,2'si). Bor 500k kolonisinde limanda batarya stoku beklendiği görüldü; kök neden kapatılmadı.
+- **KOMPLEKS-3.1 (`b298534`):** simülasyon adımı K3'e göre ortalama %10 – %28 ucuzladı, altı dünyada durum özeti aynı. Bu madde A sürümünde kapandı; ENDÜSTRİ-1 sonrası beş dünyada hâlâ %11 – %31 ucuz, 200 araçlı dünyada K3 ile aynı (−%1).
+- **KOMPLEKS-3.1 (`52f16d8`):** M1 bekleme 2.224 → 192 araç-saat (3 tohum, 36 koloni, 30 gün). Kök neden: kısa şebekede limandaki araç sanayiden sonra enerji alıyordu (DEC-0079). M7'de bekleme zaten 0.
+
+## KI-0071 · AÇIK · Düşük — ENDÜSTRİ-1 kalanları
+- Yeni ailelerin (silisyum, magnezyum, fosfat, bor, nadir toprak) bugün tek kullanımı magnezyumlu hafif alaşım. Varsayılan stok hedefleri 0; oyuncu hedef seçmezse çıkarılmazlar. Kullanım alanı ENDÜSTRİ-2'de.
+- Yan ürün doğal uzun oyunda az: 365 günde 6 koloninin 2'sinde görüldü (114 t demir; 6 t altın). YZ yan ürün için ayrıca maden seçmiyor.
+- Teknoloji açılmadan çıkarılan bileşen geri kazanılamıyor (artık yığını yok).
+- Aşırı kıtlıkta (kontrollü: %50 bolluğun zemini beşte bire indirildi) sucul 500k koloni karbonsuz kalıp çelik üretemiyor; elindeki 13.416 t demir işlenmeden bekliyor. Nüfus ve besin sürüyor, büyüme duruyor.
+- Bakır yatağı eskisinden seyrek (karo başına ~1.230 → 558 t). 365 günlük koşularda stok sıfırlanmadı.
+- Eski dünyalar yeni aileleri içermez; oradaki gövdeler yeniden kurulmaz.
+- Maden kartının okunurluğu yalnız emülasyonda denendi; gerçek Android KOŞULMADI (KI-0001).

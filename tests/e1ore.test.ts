@@ -1,4 +1,5 @@
 /** ENDÜSTRİ-1: catalogue, traits, grades, by-products, mass balance, migration, knowledge and views. */
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BUILD_COST_V2, DEFAULT_TARGETS, MATERIAL_GLYPH, MATERIAL_LABEL, planHour, reconcileAll, RECIPES, SEPARATE_WORK } from '../src/sim/economy';
 import { profileOf, STARTER_FLOOR, suits } from '../src/sim/geology';
@@ -297,5 +298,36 @@ describe('E1 scarcity', () => {
     const raw = { iron: 150, carbon: 150, copper: 150 };
     expect(plant({ ...raw, steel: 3, wire: 3 })().facilities[0]!.batches.length).toBeGreaterThan(0);
     expect(sum(plant({ ...raw, steel: 60, wire: 30 })(), 'refinery')).toBe(0);
+  });
+});
+
+describe('E1 a real KOMPLEKS-3 save (version 16, written by that code)', () => {
+  const text = readFileSync(new URL('./fixtures/save-v16-k3-species.json', import.meta.url), 'utf8');
+  type Raw = { bodies: (Body & { geology?: number })[]; states: GameState['states']; units: GameState['units']; schema: number; tick: number };
+  const old = (JSON.parse(text) as { state: Raw }).state;
+
+  it('keeps every deposit, stock, vehicle, building and order; a deposit gains one plain component', () => {
+    expect(old.schema).toBe(16);
+    const { state, migratedFrom } = loadSave(text);
+    expect(migratedFrom).toBe(16);
+    expect(validateState(state)).toEqual([]);
+    const strip = (b: Body) => ({ ...b, veins: b.veins?.map(({ ore, ...v }) => (expect(ore).toEqual(plainOre(v.resource)), v)) });
+    expect(state.bodies.map(strip)).toEqual(old.bodies);
+    expect(state.units).toEqual(old.units);
+    expect(state.units.some((u) => u.kind === 'vehicle')).toBe(true);
+    expect(state.states).toEqual(old.states);
+    expect(state.states[0]!.life!.colonies[0]!.orders.length).toBeGreaterThan(0);
+    for (const b of state.bodies) for (const v of b.veins ?? []) expect(gradeYield(v)).toBe(1000);
+  });
+
+  it('is the same after a second save and load, and runs on without an error', () => {
+    const once = loadSave(text).state;
+    const twice = loadSave(createSave(once, [])).state;
+    expect(hashState(twice)).toBe(hashState(once));
+    const s = new Session(once);
+    s.run(5 * 1440);
+    expect(validateState(s.state)).toEqual([]);
+    expect(home(s.state).geology).toBe(2);
+    expect(hashState(loadSave(createSave(s.state, [])).state)).toBe(hashState(s.state));
   });
 });

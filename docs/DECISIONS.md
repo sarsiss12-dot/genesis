@@ -696,3 +696,48 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 ## DEC-0078 · 2026-12-23 · KABUL — Küçük biyoorganik YZ kolonisinde laboratuvar öne alınır (KOMPLEKS-3, K3-6)
 - **Karar:** çelik üretilince YZ biyolaboratuvarı kurar; besin ve sıvı yeterliyse iki araç büyüyene kadar geçici bilim önceliği verir. Oyuncunun iş gücü ayarlarına dokunmaz.
 - **Gerekçe:** mekanik koloni atölyeyle başlar, biyoorganik koloni laboratuvarsız başlar. 3.000 nüfusta boşta duran sanayi son işçileri tuttuğu için kurulan laboratuvarın kadrosu 0 kalıyordu.
+
+## DEC-0079 · 2026-12-23 · KABUL — Yarım kalan görev, limanda sınırlı enerji payı alır (KOMPLEKS-3.1, A3)
+- **Karar 1:** görevi yarıda kesip şarja dönen araç, yetersiz şebekede sanayiden önce sınırlı bir pay alır. Enerji aynı şebekeden düşer; ücretsiz enerji, ışınlanma ve ek stok yok.
+- **Karar 2:** menzil dışındaki hedef yakıt eksikliği sayılmaz; araç bekletilmez, başka görev alabilir.
+- **Gerekçe:** M1'de 2.224 bekleme araç-saatinin çoğu limanda şarjdı; sanayi ağın tamamını kullanıyordu. Aynı üç tohumda bekleme 192 saate indi, çıkarılan maden azalmadı.
+
+## DEC-0080 · 2026-12-23 · KABUL — Deniz tabanı kazılabilir zemindir (KOMPLEKS-3.1, A2)
+- **Karar 1:** deniz tabanında inşa edebilen tür orada galeri de açabilir; maliyet ve işçilik karadakinin 1,5 katı. Oyuncu ve YZ aynı kuralı ve aynı komutları kullanır.
+- **Karar 2:** karakollar bilinen bir yatağa giderken depo menzilini kaybederse önce ileri depo kurar. Süren derin tarama yeni emirle bölünmez.
+- **Gerekçe:** sucul YZ yüzey madeni bitince ilerleyemiyordu.
+
+## DEC-0081 · 2026-12-23 · KABUL — On beş cevher ailesi; aile element değildir (ENDÜSTRİ-1)
+- **Karar 1:** yeni dünyaların zemini 15 aileden kurulur (`src/sim/ores.ts`). Ağırlıklar oyun dengesidir. Yapı taşı ile yüksek saflıkta silisyum ayrı yataktır.
+- **Karar 2:** eski kimliklerin hepsi korunur. Altın, iridyum ve platin yeni zeminde yalnız başka cevherin bileşenidir. Su cevher değildir.
+- **Karar 3:** hangi ailenin nerede çıktığı gövdenin beş sürekli özelliğinden (kayaç, metal, volkanik, okyanus, buz) ve tohumdan gelir. Nadir aileler bazı dünyalarda zenginleşir, çoğunda hiç bulunmaz.
+- **Karar 4:** yalnız temel dört yatak (silikat, demir, karbon, bakır) güvence altındadır. Hiçbir bina veya temel ürün nadir ya da yeni bir aile istemez.
+- **Karar 5:** kayıt ve şema 17, ağ protokolü 14. Eski dünyaların zemini değişmez.
+
+## DEC-0082 · 2026-12-23 · KABUL — Cevherin tek defteri vardır (ENDÜSTRİ-1)
+- **Karar 1:** karolar ana bileşenin tonunu tutar; cevher kütlesi, yan bileşenler ve gang tenörden hesaplanır. İkinci bir rezerv saklanmaz.
+- **Karar 2:** damar verdiği toplam tonu hatırlar; yan ürün bu toplamın farkından gelir ve aynı ton iki kez sayılamaz.
+- **Karar 3:** tenör saatlik verimi %70 – %130 değiştirir, rezervi değiştirmez. Olağan tenörde çarpan tam 1'dir; eski kayıtlar aynı çalışır.
+- **Gerekçe:** ayrı bileşen rezervleri tüketim, birleştirme ve ağ görünümünde birbirinden kopabilirdi.
+
+## DEC-0083 · 2026-12-23 · KABUL — Yan ürün mevcut rafineriyle ayrılır; bilgi ölçümle gelir (ENDÜSTRİ-1)
+- **Karar 1:** yan ürün için "Yan ürün ayrıştırma" ve çalışan rafineri gerekir; rafineri saatinin en çok yarısını alır. Teknoloji yoksa bileşen artıkta kalır.
+- **Karar 2:** analiz cevherin adını ve yaklaşık tenörünü verir. Yan bileşenler ancak "İleri jeoloji (ölçüm)" ile görünür. YZ ve ağ görünümü aynı sınıra uyar.
+
+## DEC-0084 · 2026-12-23 · KABUL — Cevhersiz koloni bir sonraki madenin çeliğini harcamaz (ENDÜSTRİ-1)
+- **Karar 1:** rafineri çelik veya tel üretemiyorsa atölye 60 t çelik ve 30 t teli inşaata bırakır. Önceden bu yalnız rafinerisi olmayan kolonide geçerliydi.
+- **Karar 2:** stok bu payın altındaysa ve tabanın üstünde kalan başka tarif yoksa rafineri 150 tonluk ham madde tabanını da kullanır.
+- **Gerekçe:** kontrollü kıtlıkta 500 binlik iki YZ kolonisi son çeliği bileşene çevirip yaklaşık 350 gün durdu. Doğal 24 akışın sonuçları neredeyse aynı kaldı.
+
+## DEC-0085 · 2026-12-23 · PLAN — ENDÜSTRİ-2 işlenmiş sınıflarla kurulur (uygulanmadı)
+- **Karar:** 12 işlenmiş sınıf, sınıf başına birden çok gerçek tarif, nadir girdiler az miktarda. Her saf metal için zorunlu stok ve vida/çivi stoku yok. Ayrıntı ve geçiş sırası: [ENDUSTRI-2_CONTRACT](design/ENDUSTRI-2_CONTRACT.md).
+
+## DEC-0086 · 2026-12-23 · PLAN — Araç tasarımı: hazır şablon esas, 2.5D yerleşim isteğe bağlı (uygulanmadı)
+- **Karar 1:** bugünkü basit ekran kalır. Baz element, çözücü, ırk imzası, üretim ailesi, ortam ve teknolojiye göre hazır şablon üretilir; araştırılan parça kendiliğinden yerleşir.
+- **Karar 2:** isteğe bağlı merkezi 2.5D editörde parçalar elle yerleştirilir (ölçek, dönüş, simetri, anlık malzeme maliyeti). İki ekran aynı tasarım verisini kullanır; aralarında geçişte bilgi kaybolmaz.
+- **Karar 3:** YZ aynı şablon üreticisini kullanır; ağda yalnız tasarım verisi gider. Sıra: kara ve hava, sonra deniz ve uzay.
+
+## DEC-0087 · 2026-12-23 · ÖNERİ — Asteroitler (kesinleşmedi, uygulanmadı)
+- Tek yıldız sisteminde prosedürel kuşak, bağımsız asteroit ve kuyruklu yıldız. Süs taşları ile seçilebilir gerçek cisimler ayrılır.
+- Akış önerisi: tarama → yörünge ve delta-v → iniş/sabitlenme → sondaj → kargo veya gemide ayrıştırma → otomatik görev → kalıcı üs → ileride yörünge değiştirme.
+- Kaynak kataloğu ve `METHODS` tablosu aynen kullanılır. Sayısal ayarlar kullanıcı onayı bekliyor.

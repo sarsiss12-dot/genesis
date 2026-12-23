@@ -1,7 +1,17 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-23
-Son paket: **KOMPLEKS-3 — teslim edildi (7 TAMAMLANDI / 3 KISMEN)** ([KOMPLEKS-3](prompts/KOMPLEKS-3.md); rapor [reports/KOMPLEKS-3](reports/KOMPLEKS-3.md)). Test edilen oyun kodu `dbb81c4`; verify 668/668, UI e2e 593/0. Mekanik ve biyoorganik iki ayrı mimari, ırka özgü silüet, büyüyen modüller, elemente bağlı yerli doğa; otomasyon 2–3 yuvaya büyüyor; 3k biyoorganik YZ kolonileri araç üretiyor; ilk yeni element daha erken. Kayıt 16, protokol 13. Gerçek Android ve gerçek ağ **KOŞULMADI**. Merge, deploy ve F7 yok.
+Son paket: **KOMPLEKS-3.1 + ENDÜSTRİ-1 — teslim edildi; gerçek Android ve ağ kabulü açık** ([istem](prompts/KOMPLEKS-3.1-ENDUSTRI-1.md); rapor [reports/KOMPLEKS-3.1-ENDUSTRI-1](reports/KOMPLEKS-3.1-ENDUSTRI-1.md)). Test edilen oyun kodu `eedd20d`; arayüz e2e 631/0. Araçlar limanda beklemiyor, sucul koloni deniz dibini kazıyor; yeni dünyalarda 15 cevher ailesi, tenör ve yan ürün var. Kayıt ve şema 17, protokol 14. Main merge, deploy ve Render değişikliği yok.
+
+| KOMPLEKS-3.1 + ENDÜSTRİ-1 | Durum | Commit |
+|---|---|---|
+| A stabilizasyon | KISMEN (gerçek Android ve ağ yok) | `52f16d8`, `052182f`, `b298534`, `956169f` |
+| B katalog, jeoloji, yan ürün, kayıt 17 | TAMAMLANDI | `9caa229`, `eedd20d` |
+| B arayüz, bilgi sınırı | KISMEN (gerçek Android ve ağ yok) | `4e08f25`, `688e949` |
+| C ENDÜSTRİ-2 sözleşmesi, D gelecek kararları | TAMAMLANDI (yalnız belge) | rapor commit'i |
+| E kabul, rapor | KISMEN (gerçek Android ve ağ yok) | `bfd7026`, rapor commit'i |
+
+Önceki paket: **KOMPLEKS-3 — teslim edildi (7 TAMAMLANDI / 3 KISMEN)** ([KOMPLEKS-3](prompts/KOMPLEKS-3.md); rapor [reports/KOMPLEKS-3](reports/KOMPLEKS-3.md)). Test edilen oyun kodu `dbb81c4`; verify 668/668, UI e2e 593/0. Mekanik ve biyoorganik iki ayrı mimari, ırka özgü silüet, büyüyen modüller, elemente bağlı yerli doğa; otomasyon 2–3 yuvaya büyüyor; 3k biyoorganik YZ kolonileri araç üretiyor; ilk yeni element daha erken. Kayıt 16, protokol 13. Gerçek Android ve gerçek ağ **KOŞULMADI**. Merge, deploy ve F7 yok.
 
 | KOMPLEKS-3 | Durum | Commit |
 |---|---|---|

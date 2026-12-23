@@ -2,6 +2,26 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — KOMPLEKS-3.1 + ENDÜSTRİ-1 (geliştirme dalında; dağıtılmadı)
+
+### Eklendi
+- **15 cevher ailesi (DEC-0081):** silisyum, magnezyum, fosfat, bor ve nadir toprak yeni. Hangi dünyada ne çıkacağı gövdenin yapısına bağlı; nadirler çoğu dünyada yok.
+- **Tenör ve yan bileşen (DEC-0082):** yatakların bileşimi var; maden kartı ad, yöntem, derinlik, tenör, cevher kütlesi ve bileşenleri gösterir.
+- **"Yan ürün ayrıştırma" (DEC-0083):** çalışan rafineri aynı cevherden yan bileşeni de ayırır.
+- Harita filtresinde yan bileşene göre arama.
+- Deniz tabanında galeri ve maden (DEC-0080).
+- Gözcünün gidecek yeri kalmayınca ve küçük kolonide bilim işçisi yetmeyince öneri.
+
+### Değişti
+- Yarım görevle limana dönen araç, kısa şebekede sınırlı şarj payı alır (DEC-0079); bekleme çok azaldı.
+- Hafif alaşım magnezyumdan da yapılır.
+- Kayıt ve şema 17, ağ protokolü 14. Eski dünyaların zemini aynı kalır.
+- Simülasyon adımı hızlandı; sonuçlar aynı.
+
+### Düzeltildi
+- Cevhersiz kalan koloni son çeliğini bileşene çevirip bir daha maden kuramıyordu (DEC-0084).
+- Menzil dışındaki hedef, YZ aracını süresiz park ettiriyordu.
+
 ## [Yayınlanmamış] — KOMPLEKS-3 (geliştirme dalında; dağıtılmadı)
 
 ### Eklendi

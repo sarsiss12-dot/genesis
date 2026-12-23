@@ -1040,6 +1040,14 @@ Prompt: [prompts/F6.3-CONTINUE.md](prompts/F6.3-CONTINUE.md) (bağlayıcı; önc
 - Durum: KISMEN
 - verify 430/430, UI e2e (bkz. rapor), M1/M6/M7, gerçek v11 kayıt fikstürü (F6.2 kodundan), A/B 6 senaryo × 3, 12 oyun görüntüsü, rapor. Gerçek Android cihaz KOŞULMADI (K1 kapısı kullanıcıda).
 
+## KOMPLEKS-3.1 + ENDÜSTRİ-1 — Stabilizasyon, kaynak kataloğu ve jeoloji (P0)
+Prompt: [prompts/KOMPLEKS-3.1-ENDUSTRI-1.md](prompts/KOMPLEKS-3.1-ENDUSTRI-1.md). Taban `e1b147a`; test edilen oyun kodu `eedd20d`; rapor [reports/KOMPLEKS-3.1-ENDUSTRI-1](reports/KOMPLEKS-3.1-ENDUSTRI-1.md). Main merge/deploy yok; F7, ENDÜSTRİ-2, araç editörü ve asteroitler başlatılmadı.
+
+- **K31-A — KISMEN** (`52f16d8`, `052182f`, `b298534`, `956169f`): araç beklemesi, sucul derin maden, keşif önerileri ve simülasyon adımı tamam. Kalan: gerçek Android ve gerçek ağ (KI-0001, KI-0002). Kanıt: `tests/k31dock.test.ts`, `k31seabed`, `k31advice`, `k31perf`, `bench/k31/`.
+- **IND1-01, IND1-02, IND1-03 — TAMAMLANDI** (`9caa229`, `eedd20d`): 15 aile, kayıt 17, tenör, çok bileşenli yatak, yan ürün, kıtlıkta kilitlenme düzeltmesi. Kanıt: `tests/e1ore.test.ts`, `bench/e1/`.
+- **IND1-04 — KISMEN** (`4e08f25`, `688e949`): maden kartı, filtre, bilgi sınırı. Kanıt: `e2e/e1.e2e.mjs`. Kalan: gerçek Android ve ağ.
+- **IND2, VDES, AST — PLAN / ÖNERİ:** yalnız belge ([ENDUSTRI-2_CONTRACT](design/ENDUSTRI-2_CONTRACT.md), DEC-0085 – DEC-0087); kimlikler [ROADMAP_PRIORITY_V2](ROADMAP_PRIORITY_V2.md) sonunda.
+
 ## KOMPLEKS-3 — Görsel kimlik, modüler mimari ve otomasyon (P0)
 Prompt: [prompts/KOMPLEKS-3.md](prompts/KOMPLEKS-3.md). Taban `2ff1549`; test edilen oyun kodu `dbb81c4`; rapor [reports/KOMPLEKS-3](reports/KOMPLEKS-3.md). Main merge/deploy yok; F7 ve kapsamlı bilim ağacı başlatılmadı.
 

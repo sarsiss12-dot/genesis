@@ -183,3 +183,35 @@ Kullanıcı doğal çevrenin her yerde aynı dairesel ağaçlardan oluşmasını
 
 ### KOMPLEKS-3 — teslim durumu (geliştirme dalı, 2026-12-23)
 Rapor [reports/KOMPLEKS-3](reports/KOMPLEKS-3.md). Yukarıdaki saha notlarından ünite yönü, biyokimyaya bağlı doğa, yerli/yabancı görsel kimlik, ırka özgü mimari ve görünür modüller uygulandı; otomasyon 2–3 yuvaya büyüyor. KISMEN kalanlar: YZ derin madenciliğinin doğal koşuda görülmesi, performans ve kabul (gerçek Android ve gerçek ağ KOŞULMADI). F7 ve kapsamlı bilim ağacı başlatılmadı.
+
+### KOMPLEKS-3.1 + ENDÜSTRİ-1 — teslim durumu ve yeni işler (geliştirme dalı, 2026-12-23)
+Rapor [reports/KOMPLEKS-3.1-ENDUSTRI-1](reports/KOMPLEKS-3.1-ENDUSTRI-1.md). Mevcut 175 başlıklı bağımlılık planı ve kimlikleri değişmedi; aşağıdakiler yeni kimliklerle eklendi. Durumu PLAN veya ÖNERİ olan hiçbir iş kodlanmadı.
+
+| Kimlik | İş | Bağımlılık | Durum |
+|---|---|---|---|
+| K31-A | Araç beklemesi, sucul derin maden, keşif önerileri, simülasyon adımı | KOMPLEKS-3 | KISMEN (gerçek Android ve ağ yok) |
+| IND1-01 | 15 cevher ailesi, eşleme, kayıt 17 | K31-A | TAMAMLANDI |
+| IND1-02 | Jeolojik profil, tenör, çok bileşenli yatak | IND1-01 | TAMAMLANDI |
+| IND1-03 | Yan ürün ayrıştırma, çıkarım yöntemi tablosu | IND1-02 | TAMAMLANDI (3 yöntem tanımlı ama kapalı) |
+| IND1-04 | Maden kartı, filtre, ağ görünümü sınırı | IND1-02 | KISMEN (gerçek Android ve ağ yok) |
+| IND2-01 | İşlenmiş sınıf kimlikleri, eski ürün eşlemesi | IND1-03 | PLAN |
+| IND2-02 | Tariflerin `Process` verisine taşınması, sayılar aynı | IND2-01 | PLAN |
+| IND2-03 | Yarı iletken, seramik/optik, kompozit, ısıya dayanıklı sınıflar | IND2-02 | PLAN |
+| IND2-04 | Kalite ortalaması; alternatif tarifte kütle, dayanım, enerji farkı | IND2-03 | PLAN |
+| IND2-05 | Artık yığını ve sonradan ayrıştırma, geri dönüşüm | IND2-02 | PLAN |
+| IND2-06 | Sıvıdan ayrıştırma ve biyolojik toplama | IND2-02 | PLAN |
+| IND2-07 | Enerji depolama ve nükleer yakıt sınıfları | IND2-04, araştırma ağacı | PLAN |
+| IND2-08 | Mekanik ve biyoorganik işlev eşdeğerleri | IND2-03 | PLAN |
+| IND2-09 | Otomasyon: tarif seçimi ve sınıf önceliği, YZ aynı kural | IND2-04 | PLAN |
+| IND2-10 | İleri sınıflar: nano, süperiletken, meta, akıllı malzeme | IND2-07, IND2-09 | PLAN |
+| VDES-01 | Ortak araç tasarım verisi ve şablon üreticisi (oyuncu ve YZ) | IND2-04 | PLAN (DEC-0086) |
+| VDES-02 | Araştırılan parçanın otomatik yerleşmesi; basit ekran korunur | VDES-01 | PLAN |
+| VDES-03 | İsteğe bağlı 2.5D yerleşim: ölçek, dönüş, simetri, anlık maliyet, kayıpsız geçiş | VDES-01 | PLAN |
+| VDES-04 | Mekanik parça ve biyoorganik uzuv/kanat animasyonu, uzak çizim | VDES-02 | PLAN |
+| VDES-05 | Deniz ve uzay araçları | VDES-03, F7 | PLAN |
+| AST-01 | Kuşak, bağımsız asteroit, kuyruklu yıldız; süs taşı ve gerçek cisim ayrımı | F7 | ÖNERİ (DEC-0087) |
+| AST-02 | Tarama, delta-v, iniş ve sabitlenme | AST-01, VDES-05 | ÖNERİ |
+| AST-03 | Sondaj, kargo, gemide ayrıştırma (`METHODS` satırı) | AST-02, IND2-05 | ÖNERİ |
+| AST-04 | Otomatik görev, kalıcı üs, ileride yörünge değiştirme | AST-03 | ÖNERİ |
+
+**Önerilen sıra:** gerçek Android ve ağ kabulü → IND2-01, IND2-02 (davranış aynı) → IND2-03, IND2-04 → VDES-01, VDES-02.
