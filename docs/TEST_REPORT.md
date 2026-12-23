@@ -725,9 +725,10 @@ Yöntem: `e2e/ab.mjs`, Pixel 7 yatay emülasyonu, CPU 4×, kalite yüksek, aynı
 - Bench: `bench/k21/flow-*.json` (24 doğal akış × 40 gün), `bench/k21-scenarios-M1/M7.json`, `ai-*.json` (30 gün), `ai120-*.json` (120 gün), `bench/k21-geology.json`.
 - A/B (`bench/k21-ab/`, taban `3de3410`), çizim ms: high1x 4,41 → 3,68; near2400 14,11 → 11,94; stress10k 13,06 → 10,21; vehicles200 iki koşuda ters yönde (10,43 → 11,99; 14,81 → 12,64). Aday high1x'te `f842b74`, diğerlerinde `263a468`; son commit'te yinelenmedi. Gürültü büyük.
 
-### TR-054 · 2026-12-23 · KOMPLEKS-3 · @@TR@@ (masaüstü Chromium + emülasyon; gerçek cihaz ve gerçek ağ KOŞULMADI)
-- `npm run verify`: @@VERIFY@@ Yeni: k3arch, k3auto, k3deep, k3explore, k3face, k3flora, k3mark, k3signal.
-- UI e2e, 12 bağımsız grup: @@UI@@ Yeni `k3` grubu 4 durum × 9 kontrol ve gerçek v15 kaydı.
-- Önceki tam koşu (`216740d`) 6 FAIL verdi: `k2` 4 (testin dokunuşu kaymış düzende yanlış komplekse gidiyordu), `f63` 2 (otomatik kalite makine yavaşlayınca renk filtresini kapatıyordu). Test düzeltildi, oyun kodu değişmedi.
+### TR-054 · 2026-12-23 · KOMPLEKS-3 · GEÇTİ (masaüstü Chromium + emülasyon; gerçek cihaz ve gerçek ağ KOŞULMADI)
+- `npm run verify`: **72 dosya, 668/668**, çıkış 0 (`dbb81c4`; KOMPLEKS-2.1: 627). Yeni: k3arch, k3auto, k3deep, k3explore, k3face, k3flora, k3mark, k3signal.
+- UI e2e, 12 bağımsız grup: **593 PASS / 0 FAIL** (`dbb81c4`; KOMPLEKS-2.1: 556). Ham: `e2e/results/ui-results.json`. Yeni `k3` grubu 4 durum × 9 kontrol ve gerçek v15 kaydı.
+- Önceki tam koşular temiz değildi: `216740d` 6 FAIL ve `0672d7d` 1 FAIL (test sorunları: `k2` dokunuş yeri, `f63` otomatik kalite, `k21` çizilmeyen kare); `ac533f7` 1 FAIL (`android`: inşa listesi sıçraması, gerçek hata, düzeltildi).
+- 120 günlük koşu, YZ araştırma sırasında bir gerileme buldu; `0672d7d` ile düzeltildi ve teste eklendi.
 - Bench: `bench/k3/` (24 doğal akış, 120 gün YZ, 120 gün otomasyon, 12 tohum keşif), `bench/k3-scenarios-M1/M7.json`, `bench/k3tick.bench.ts`.
 - A/B `bench/k3-ab/`, taban `2ff1549`: iki tur ve yoğun şehir için dengeli 8 tekrar (11,79 → 11,02 ms). Gürültü büyük, kesin kazanç veya kayıp yok.

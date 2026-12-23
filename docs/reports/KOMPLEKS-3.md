@@ -1,7 +1,7 @@
 # KOMPLEKS-3 — Görsel kimlik, modüler mimari ve otomasyon · Sonuç raporu
 
 Tarih: 2026-12-23 · Dal `claude/inspiring-archimedes-ote1wf` · Taban `2ff1549` (KOMPLEKS-2.1 teslimi).
-**Test edilen oyun kodu: `0672d7d`**; sonraki commit yalnız ölçüm, belge ve görüntü ekler. **Rapor commit'i** kodu değiştirmez.
+**Test edilen oyun kodu: `dbb81c4`**; sonraki commit yalnız belge ve test kaydı ekler. **Rapor commit'i** kodu değiştirmez.
 İstem: [prompts/KOMPLEKS-3.md](../prompts/KOMPLEKS-3.md) · Kararlar: DEC-0074 – DEC-0078.
 Main merge, PR, deploy, Render değişikliği ve ücretli işlem **yok**. F7 ve kapsamlı bilim ağacı başlatılmadı. Android yalnız Chromium emülasyonu; **gerçek cihaz KOŞULMADI**. **Gerçek ağ KOŞULMADI**.
 
@@ -19,8 +19,8 @@ Main merge, PR, deploy, Render değişikliği ve ücretli işlem **yok**. F7 ve 
 | K3-4 ırka özgü mimari | TAMAMLANDI | `f9f50cd` | iki ayrı geometri ailesi, ırka göre silüet, yabancı koloni |
 | K3-5 fiziksel modüller | TAMAMLANDI | `f9f50cd` | 1/3/5/10/15 modülde büyüyen gövde |
 | K3-6 otomasyon | TAMAMLANDI | `264786c`, `0672d7d` | 2–3 yuvaya büyüme, ortak bölge planı, 3k biyoorganik araçlar |
-| K3-7 performans | KISMEN | `5a2e859` | emülasyonda ölçüldü; gerçek Android yok; YZ simülasyon adımı biraz pahalı |
-| K3-8 kabul | KISMEN | `5a2e859`, `216740d`, `0096b5e`, `0672d7d` | otomatik testler geçti; gerçek Android ve gerçek ağ yok |
+| K3-7 performans | KISMEN | `5a2e859` | emülasyonda ölçüldü; gerçek Android yok; simülasyon adımı %6 – 28 pahalı |
+| K3-8 kabul | KISMEN | `5a2e859`, `216740d`, `0096b5e`, `0672d7d`, `dbb81c4` | otomatik testler geçti; gerçek Android ve gerçek ağ yok |
 | K3-9 teslim | TAMAMLANDI | rapor commit'i | rapor, görüntüler, yol haritası |
 
 ## 2. Ne değişti
@@ -75,8 +75,9 @@ Genişlememenin kök nedenleri:
 ### Kabul koşularının bulduğu gerileme (düzeltildi, `0672d7d`)
 120 günlük doğal koşuda 500 binlik bir YZ kolonisi 24 – 44. günler arasında hiçbir şey kurmadı ve %3,7 az nüfusla bitirdi. Neden K3-1'di: YZ yeraltı zincirini 0. günde araştırmaya alıyor, laboratuvarsız kolonide bu yavaş araştırma karaya çıkma teknolojisini 21. günden 44. güne itiyordu. Zincir artık besin ve yer açma ihtiyaçlarından sonra ve yalnız laboratuvar varken başlıyor. Rafineri yeniden 22 – 24. günde kuruluyor. Kalıcı testi `k3auto` içinde.
 
-### Test sırasında bulunan eski hata
-Pregame'de mimari üslup, tükenme, üretim ve başlangıç haritası satırları dokununca ayarı değiştiriyor, ama eski düğme seçili görünmeye devam ediyordu. Düzeltildi; `k3` testi denetliyor.
+### Test sırasında bulunan iki eski hata
+- Pregame'de mimari üslup, tükenme, üretim ve başlangıç haritası satırları dokununca ayarı değiştiriyor, ama eski düğme seçili görünmeye devam ediyordu (`216740d`; `k3` testi denetliyor).
+- Ekonomi panelinin inşa listesi, üstteki kartlara "sektör dolu" satırı eklenince bazen 47 px sıçrıyordu; yanlış karta dokunmaya yol açabilirdi. Panel artık okunan satırı yerinde tutuyor (`dbb81c4`; `android` testi denetliyor).
 
 ## 3. Kabul
 
@@ -103,9 +104,12 @@ Doğal akış, M1/M7 ve YZ koşularında stok, teknoloji veya sahiplik verilmez.
 
 ## 4. Testler ve ölçümler
 
-- `npm run verify`: @@VERIFY@@
-- UI e2e, 12 bağımsız grup: @@UI@@
-- **Önceki tam arayüz koşusu temiz değildi** (`216740d`, 6 FAIL). `k2`'de 4: başlangıç düzeni değiştiği için testin dokunuşu yanlış komplekse gidiyordu; artık kompleksi karo kartındaki düğmeyle açıyor. `f63`'te 2: yavaşlayan makinede otomatik kalite "düşük"e iniyor ve renk derecelendirme kapanıyordu; test artık kaliteyi sabitliyor. İkisi de test sorunuydu, oyun kodu değişmedi.
+- `npm run verify`: **72 dosya, 668/668**, çıkış 0 (`dbb81c4`; KOMPLEKS-2.1: 627).
+- UI e2e, 12 bağımsız grup: **593 PASS / 0 FAIL** (`dbb81c4`; KOMPLEKS-2.1: 556). Ham: `e2e/results/ui-results.json`.
+- **Önceki üç tam arayüz koşusu temiz değildi:**
+  - `216740d`, 6 FAIL: `k2` 4 (başlangıç düzeni değişince testin dokunuşu yanlış komplekse gidiyordu; artık karo kartındaki düğmeyle açıyor), `f63` 2 (yavaşlayan makinede otomatik kalite renk derecelendirmeyi kapatıyordu; test kaliteyi sabitliyor). Test sorunları.
+  - `0672d7d`, 1 FAIL: `k21` maden filtresi. Test, yüklü makinede kare çizilmeden bakıyordu; artık en çok 5 sn bekliyor. Test sorunu.
+  - `ac533f7`, 1 FAIL: `android` inşa listesi. Gerçek hata, düzeltildi (§2). Test artık okunan satırın yerini ölçüyor; ham kaydırma değerinin de aynı kalması şartı kaldırıldı, çünkü üstteki içerik haklı olarak uzayabiliyor. Beş paralel yüklü koşuda 5/5 temiz.
 
 ### Doğal akışlar (40 gün, yalnız oyuncu komutları)
 **24 akışın hepsinde** kriz, geçersiz durum, negatif stok ve defter uyuşmazlığı 0. Nüfus her başlangıçta K2.1 ile aynı.
@@ -174,8 +178,8 @@ Kendi kendine yıkım 0. Kara 500k YZ kolonisi 642.098 → 638.649 nüfusla biti
 
 - **Yoğun şehir, orta** iki turda da yavaş göründüğü için ayrıca incelendi: dengeli sırayla 8 tekrar **11,79 → 11,02 ms**, p95 22,3 → 19,6 ms, FPS 7,25 → 7,05 (`city1100-balanced.json`). İki sürüm kare başına aynı sayıda kompleks çizdi. Fark tekrarlanmadı, gerileme sayılmadı.
 - Makine gürültülü: aynı derleme aynı sahnede 9,5 ile 17,7 ms arasında oynadı. **Hiçbir sahneden kesin kazanç veya kayıp çıkarılamaz.** Düşen tick yok.
-- Tur 1 simülasyon hızlandırmasından önceki, tur 2 `216740d` derlemesiyle ölçüldü. Çizim kodu `0672d7d` ile aynı; o commit yalnız YZ araştırma sırasını değiştirir.
-- Simülasyon adımı (ms, en iyi 5): oyuncu 500k 0,0275 → 0,0289; YZ 3k 0,0160 → 0,0175; YZ 500k 0,0298 → 0,0325; **YZ 50k 0,0167 → 0,0222 (%33)**. İlk hâli %20–37 pahalıydı, sonuçları değiştirmeden hızlandırıldı. YZ 50k'da araçlar 3,5 kat fazla sürüyor; ısınmış 20 günlük koşuda fark yaklaşık %10. Gerilemesizlik şartı bu kalemde **tam karşılanmadı**.
+- Tur 1 simülasyon hızlandırmasından önceki, tur 2 `216740d` derlemesiyle ölçüldü. Çizim kodu `0672d7d` ile aynı; o commit yalnız YZ araştırma sırasını değiştirir. `dbb81c4` yalnız ekonomi panelini değiştirir; ikisinde de A/B yinelenmedi.
+- **Simülasyon adımı K2.1'den pahalı** (ms, 5 dönüşümlü tekrarın en iyisi, `dbb81c4`, `bench/k3-tick.tsv`): oyuncu 500k 0,0307 → 0,0342 (%11); YZ 3k 0,0183 → 0,0197 (%8); YZ 500k 0,0332 → 0,0352 (%6); YZ 50k 0,0177 → 0,0226 (%28). İlk hâli YZ'de %20 – 37 pahalıydı, sonuçları değiştirmeden hızlandırıldı. YZ 50k'da araçlar daha çok sürüyor. "Tick gerilemesi yok" şartı **karşılanmadı**; mutlak değer küçük, 10× hızda düşen tick yok.
 
 ## 5. Görüntüler
 `docs/screenshots/KOMPLEKS-3/`. Hepsi emülasyon; 20–22 geliştirme sayfasından alınmış çizim karşılaştırmasıdır.
@@ -197,7 +201,7 @@ Kendi kendine yıkım 0. Kara 500k YZ kolonisi 642.098 → 638.649 nüfusla biti
 
 ## 6. Teknik borç ve açık kalanlar
 1. **Gerçek Android KOŞULMADI** (KI-0001, KI-0063). **Gerçek ağ KOŞULMADI** (KI-0002).
-2. YZ kolonilerinde simülasyon adımı biraz pahalı (KI-0070).
+2. Simülasyon adımı K2.1'den %6 – 28 pahalı (KI-0070).
 3. M1'de araçların batarya bekleme süresi arttı (KI-0070).
 4. Sucul YZ deniz dibinde derin maden kazamıyor (KI-0068).
 5. Yürüyerek ulaşılabilen yeni yüzey elementi olmayan dünyalar var (KI-0069).
