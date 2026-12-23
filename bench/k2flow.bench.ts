@@ -3,6 +3,7 @@
  * player has (automatic exploration, suggested research, outposts on neighbouring tiles, a mine target, one
  * automation zone per inhabited tile). Nothing is injected or edited. Written: the first hour of every step of
  * explore -> analyse -> discover -> claim -> mine -> refine, and people every ten days.
+ * KOMPLEKS-2.1: ABUNDANCE=50|100|200 sets the start body's ore; KIND=land|aquatic|boron|deep runs one species (default: the first two).
  * Usage: POP=50000 OUT=bench/k2-flow-50000.json npx vitest run --config bench/vitest.config.ts bench/k2flow.bench.ts
  */
 import { it } from 'vitest';
@@ -20,15 +21,19 @@ import { RESOURCES } from '../src/sim/types';
 
 const pop = Number(process.env.POP ?? 50000);
 const DAYS = Number(process.env.DAYS ?? 40);
-const KINDS: [string, SpeciesDesign][] = [
+const ABUNDANCE = process.env.ABUNDANCE ? Number(process.env.ABUNDANCE) : undefined;
+const ALL: [string, SpeciesDesign][] = [
   ['land', { ...structuredClone(DEFAULT_SPECIES), name: 'Kara' }],
   ['aquatic', { ...structuredClone(DEFAULT_SPECIES), name: 'Su', biochem: 'silicon', solvent: BIOCHEM_SOLVENTS.silicon[0]!, habitat: 'aquatic', anatomy: { ...DEFAULT_SPECIES.anatomy, fins: 2, legs: 0 } } as SpeciesDesign],
+  ['boron', { ...structuredClone(DEFAULT_SPECIES), name: 'Bor', biochem: 'boron', solvent: 'ammonia', habitat: 'amphibious', anatomy: { ...DEFAULT_SPECIES.anatomy, fins: 2 } } as SpeciesDesign],
+  ['deep', { ...structuredClone(DEFAULT_SPECIES), name: 'Derin', biochem: 'carbonSilicon', solvent: 'formamide', habitat: 'subterranean', metabolism: 'chemotroph', diet: null } as SpeciesDesign],
 ];
+const KINDS = process.env.KIND ? ALL.filter(([k]) => k === process.env.KIND) : ALL.slice(0, 2);
 
 it(`natural flow ${pop}`, () => {
   const out = [];
   for (const [kind, species] of KINDS) {
-    const s = Session.fromConfig({ ...DEFAULT_CONFIG, seed: 'k1-flow', species, demoAssets: false, homeworld: 'fitted', startPopulation: pop });
+    const s = Session.fromConfig({ ...DEFAULT_CONFIG, seed: 'k1-flow', species, demoAssets: false, homeworld: 'fitted', startPopulation: pop, ...(ABUNDANCE ? { mineralAbundance: ABUNDANCE } : {}) });
     const st = s.state.states[0]!;
     const col = st.life!.colonies[0]!;
     const body = s.state.bodies.find((b) => b.id === col.bodyId)!;
@@ -97,7 +102,8 @@ it(`natural flow ${pop}`, () => {
     }
     const ms = performance.now() - t0;
     const macro = own().flatMap((q) => q.macro ?? []);
-    out.push({ kind, pop, days: DAYS, start, firstHour: first, finds, claims, targets, mineTile, rows, minPeople, explored: st.known![key]!.length, analysed: st.assayed![key]!.length, tiles: own().length, of: n, gross: col.gross, complexes: macro.length, overLimit: macro.filter((c) => c.modules.length > Math.max(capacityOf(c), 0)).length, outOfSync: own().filter((q) => !inSync(q)).length, negativeStock: RESOURCES.filter((r) => (col.stock[r] ?? 0) < 0), events: seen, invalid: validateState(s.state), hash: hashState(s.state), ticksPerSecond: Math.round((DAYS * 1440 * 1000) / ms) });
+    const ground = (l: 'surface' | 'underground') => body.sectors.reduce((a, q) => a + RESOURCES.reduce((x, r) => x + (q[l][r] ?? 0), 0), 0);
+    out.push({ kind, pop, abundance: ABUNDANCE ?? 100, ground: [ground('surface'), ground('underground')], days: DAYS, start, firstHour: first, finds, claims, targets, mineTile, rows, minPeople, explored: st.known![key]!.length, analysed: st.assayed![key]!.length, tiles: own().length, of: n, gross: col.gross, complexes: macro.length, overLimit: macro.filter((c) => c.modules.length > Math.max(capacityOf(c), 0)).length, outOfSync: own().filter((q) => !inSync(q)).length, negativeStock: RESOURCES.filter((r) => (col.stock[r] ?? 0) < 0), events: seen, invalid: validateState(s.state), hash: hashState(s.state), ticksPerSecond: Math.round((DAYS * 1440 * 1000) / ms) });
   }
   writeFileSync(process.env.OUT ?? `bench/k2-flow-${pop}.json`, JSON.stringify(out, null, 1));
 }, 1e9);

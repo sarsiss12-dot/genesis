@@ -7,7 +7,8 @@ import { morphChildren } from './morph';
  * an existing game method or command; nothing here changes the simulation.
  */
 import { isOcean } from '../sim/coords';
-import { BUILDING_FUNCTION, LAYER_LABEL, unitStateText } from './labels';
+import { BUILDING_FUNCTION, deepDepth, LAYER_LABEL, unitStateText } from './labels';
+import { depositKnowledge, depositText } from '../sim/knowledge';
 import { SPEEDS, TICK_SECONDS } from '../sim/constants';
 import { claimOn, claimPreview } from '../sim/claim';
 import { isKnown } from '../sim/explore';
@@ -867,7 +868,7 @@ export class Hud {
         if (next !== this.tile.open || next === null) this.tile.select(next);
       }
     }
-    const key = show ? `${JSON.stringify(p)}:${Math.floor(s.tick / 60)}:${g.selectedUnit}:${own ? this.tile.key(own.bodyId, own.index) : ''}` : '';
+    const key = show ? `${JSON.stringify(p)}:${Math.floor(s.tick / 60)}:${g.selectedUnit}:${this.overlays.survey}${g.viewLayer}:${own ? this.tile.key(own.bodyId, own.index) : ''}` : '';
     if (key === this.cardKey || (this.cardHeld && show && this.cardKey !== '!')) return;
     const scroll = this.cardEl.scrollTop;
     this.cardKey = key;
@@ -953,6 +954,13 @@ export class Hud {
       const owner = s.states.find((x) => x.id === sec.owner);
       const known = knowsFn(s, g.player)(body.id, sec.index);
       if (sec.owner !== g.player) line(!known ? 'Keşfedilmemiş' : !frameSightFn(s, g.player).live(body.id, sec.index) ? 'Görüş dışı (harita)' : owner ? owner.name : 'Sahipsiz');
+      // KOMPLEKS-2.1: with the deposits on the map, a tapped one is read first (tonnes and depth never stand on the map).
+      const under = g.viewLayer === 'underground';
+      if (known && !this.tile.placing && !(own && this.tile.open !== null) && (this.overlays.survey || under)) {
+        const k = depositKnowledge(s, g.player, body, sec, under ? 'underground' : 'surface');
+        if (k.level !== 'unknown') line(`${under ? 'Yeraltı' : 'Yüzey'}: ${depositText(k)}${under && k.items.length ? ` · ${deepDepth(body, sec, k)}` : ''}`).dataset.role = 'card-ore';
+        else if (under) line('Yeraltı: karanlık, taranmadı', 'hint').dataset.role = 'card-ore';
+      }
       // KOMPLEKS-1: the tile's macro slots first; while placing, nothing else is in the way.
       if (own) this.tile.render(c, me, body, sec);
       if (this.tile.placing) {

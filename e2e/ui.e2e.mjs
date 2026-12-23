@@ -13,6 +13,7 @@ import { runF63 } from './f63.e2e.mjs';
 import { runClose } from './close.e2e.mjs';
 import { runK1 } from './k1.e2e.mjs';
 import { runK2 } from './k2.e2e.mjs';
+import { runK21 } from './k21.e2e.mjs';
 import { runT11 } from './t11.e2e.mjs';
 
 const results = [];
@@ -230,6 +231,8 @@ export async function runUi(baseUrl, outDir) {
     t11: () => runT11(browser, baseUrl, outDir, check),
     // KOMPLEKS-2: explore, analyse, claim, mine, refine by real taps.
     k2: () => runK2(browser, baseUrl, outDir, check),
+    // KOMPLEKS-2.1: abundance, normal scene, mineral layer, symbols, dark underground, deep scan.
+    k21: () => runK21(browser, baseUrl, outDir, check),
   };
   const only = process.env.UI_PART?.split(',');
   try {

@@ -1,0 +1,186 @@
+{
+  "M7": [
+    {
+      "species": "silisyum-metan sucul otçul",
+      "popStart": 3000,
+      "mode": "ai",
+      "vehicles": {
+        "style": "biological",
+        "designs": 0,
+        "count": 0,
+        "km": 0,
+        "techH": 576,
+        "explored": 36,
+        "assayed": 16,
+        "refuels": 0,
+        "stuckH": 0,
+        "strandedH": 0,
+        "units": [],
+        "noVehicle": "geçerli keşif taslağı yok",
+        "storages": 2
+      },
+      "research": {
+        "researched": 10
+      },
+      "gross": {
+        "mined": 6035,
+        "made": 830,
+        "firstMinedH": 2,
+        "firstMadeH": 5,
+        "refined": 730,
+        "firstRefinedH": 62
+      },
+      "foodNet": 7,
+      "ms": 1188
+    },
+    {
+      "species": "silisyum-metan sucul otçul",
+      "popStart": 50000,
+      "mode": "ai",
+      "vehicles": {
+        "style": "biological",
+        "designs": 1,
+        "count": 2,
+        "km": 29376,
+        "techH": 194,
+        "explored": 39,
+        "assayed": 38,
+        "refuels": 11,
+        "stuckH": 3,
+        "strandedH": 3,
+        "units": [
+          {
+            "id": 341,
+            "cls": "sub",
+            "km": 7505,
+            "task": "idle",
+            "status": "idle",
+            "mapped": 0,
+            "assayed": 2,
+            "trips": 2,
+            "stuckH": 3,
+            "why": "s61 için sahip olunan ara sektör yok; daha büyük depolu tasarım gerekir (en az 1127 kapasite)"
+          },
+          {
+            "id": 342,
+            "cls": "sub",
+            "km": 21871,
+            "task": "idle",
+            "status": "idle",
+            "mapped": 3,
+            "assayed": 9,
+            "trips": 7,
+            "stuckH": 0,
+            "why": "s61 için sahip olunan ara sektör yok; daha büyük depolu tasarım gerekir (en az 1127 kapasite)"
+          }
+        ],
+        "noVehicle": null,
+        "storages": 6
+      },
+      "research": {
+        "researched": 27
+      },
+      "gross": {
+        "mined": 7865,
+        "made": 1002,
+        "firstMinedH": 1,
+        "firstMadeH": 1,
+        "refined": 902,
+        "firstRefinedH": 57
+      },
+      "foodNet": 808,
+      "ms": 848
+    },
+    {
+      "species": "bor-amonyak amfibik etçil",
+      "popStart": 3000,
+      "mode": "ai",
+      "vehicles": {
+        "style": "biological",
+        "designs": 1,
+        "count": 0,
+        "km": 0,
+        "techH": 440,
+        "explored": 51,
+        "assayed": 61,
+        "refuels": 0,
+        "stuckH": 0,
+        "strandedH": 0,
+        "units": [],
+        "noVehicle": "malzeme yetersiz: biomass 2/24",
+        "storages": 2
+      },
+      "research": {
+        "researched": 14
+      },
+      "gross": {
+        "mined": 6134,
+        "made": 832,
+        "firstMinedH": 3,
+        "firstMadeH": 6,
+        "refined": 732,
+        "firstRefinedH": 66
+      },
+      "foodNet": 15,
+      "ms": 655
+    },
+    {
+      "species": "bor-amonyak amfibik etçil",
+      "popStart": 50000,
+      "mode": "ai",
+      "vehicles": {
+        "style": "biological",
+        "designs": 1,
+        "count": 2,
+        "km": 12513,
+        "techH": 201,
+        "explored": 51,
+        "assayed": 61,
+        "refuels": 3,
+        "stuckH": 4,
+        "strandedH": 4,
+        "units": [
+          {
+            "id": 360,
+            "cls": "land",
+            "km": 1876,
+            "task": "idle",
+            "status": "idle",
+            "mapped": 0,
+            "assayed": 0,
+            "trips": 1,
+            "stuckH": 4,
+            "why": "s24 için sahip olunan ara sektör yok; daha büyük depolu tasarım gerekir (en az 3191 kapasite)"
+          },
+          {
+            "id": 361,
+            "cls": "land",
+            "km": 10637,
+            "task": "idle",
+            "status": "idle",
+            "mapped": 0,
+            "assayed": 3,
+            "trips": 2,
+            "stuckH": 0,
+            "why": "s27 için sahip olunan ara sektör yok; daha büyük depolu tasarım gerekir (en az 1127 kapasite)"
+          }
+        ],
+        "noVehicle": null,
+        "storages": 6
+      },
+      "research": {
+        "researched": 25
+      },
+      "gross": {
+        "mined": 8382,
+        "made": 1114,
+        "firstMinedH": 1,
+        "firstMadeH": 1,
+        "refined": 1014,
+        "firstRefinedH": 57
+      },
+      "foodNet": 1128,
+      "ms": 824
+    }
+  ]
+}
