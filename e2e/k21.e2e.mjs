@@ -213,6 +213,8 @@ async function one(page, baseUrl, c, n, check) {
   await wait(page, 200);
   await page.evaluate(() => window.__genesis.game.hudUi.openModule(null));
   await wait(page, 250);
+  // On a busy machine the next frame can take longer: wait for it to be drawn (never drawn still fails below).
+  await page.waitForFunction(() => window.__genesis.veinMarks().length > 0, null, { timeout: 5000 }).catch(() => {});
   const f = await look(page);
   await shot('07-filter-iron');
   check(`k21 (${n}): the filter leaves only the chosen element (and unanalysed "?")`, f.marks.some((m) => m.symbol === 'Fe') && f.marks.every((m) => m.symbol === 'Fe' || m.symbol === '?'), JSON.stringify(f.marks.map((m) => m.symbol)));

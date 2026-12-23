@@ -6,7 +6,8 @@
  "techDay": {
   "0:B_LOGISTICS": 22,
   "0:B_MATERIALS": 23,
-  "0:C_VEHICLES": 31
+  "0:C_VEHICLES": 31,
+  "1:B_LOGISTICS": 83
  },
  "invalid": [],
  "rows": [

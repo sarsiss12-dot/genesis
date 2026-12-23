@@ -66,14 +66,14 @@
   {
    "ai": true,
    "mined": 17776,
-   "refined": 2875,
-   "made": 3093,
+   "refined": 2781,
+   "made": 3002,
    "tiles": 13,
-   "people": 102600,
+   "people": 105300,
    "mineTiles": 1,
    "minesWithOre": 1,
    "analysed": 42,
-   "deep": 3,
+   "deep": 0,
    "galleries": 0,
    "deepMines": 0,
    "techs": [
@@ -82,14 +82,14 @@
     "C_INSTRUMENTS"
    ],
    "stock": {
-    "silicate": 10,
-    "iron": 3162,
-    "copper": 966,
-    "carbon": 1214
+    "silicate": 20,
+    "iron": 3206,
+    "copper": 1044,
+    "carbon": 1230
    },
    "widths": [
-    22,
-    4,
+    23,
+    3,
     0
    ],
    "negative": 0

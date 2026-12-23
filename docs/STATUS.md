@@ -1,7 +1,7 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-23
-Son paket: **KOMPLEKS-3 — teslim edildi (7 TAMAMLANDI / 3 KISMEN)** ([KOMPLEKS-3](prompts/KOMPLEKS-3.md); rapor [reports/KOMPLEKS-3](reports/KOMPLEKS-3.md)). Test edilen oyun kodu `216740d`; @@STATUS@@. Mekanik ve biyoorganik iki ayrı mimari, ırka özgü silüet, büyüyen modüller, elemente bağlı yerli doğa; otomasyon 2–3 yuvaya büyüyor; 3k biyoorganik YZ kolonileri araç üretiyor; ilk yeni element daha erken. Kayıt 16, protokol 13. Gerçek Android ve gerçek ağ **KOŞULMADI**. Merge, deploy ve F7 yok.
+Son paket: **KOMPLEKS-3 — teslim edildi (7 TAMAMLANDI / 3 KISMEN)** ([KOMPLEKS-3](prompts/KOMPLEKS-3.md); rapor [reports/KOMPLEKS-3](reports/KOMPLEKS-3.md)). Test edilen oyun kodu `0672d7d`; @@STATUS@@. Mekanik ve biyoorganik iki ayrı mimari, ırka özgü silüet, büyüyen modüller, elemente bağlı yerli doğa; otomasyon 2–3 yuvaya büyüyor; 3k biyoorganik YZ kolonileri araç üretiyor; ilk yeni element daha erken. Kayıt 16, protokol 13. Gerçek Android ve gerçek ağ **KOŞULMADI**. Merge, deploy ve F7 yok.
 
 | KOMPLEKS-3 | Durum | Commit |
 |---|---|---|
@@ -11,9 +11,9 @@ Son paket: **KOMPLEKS-3 — teslim edildi (7 TAMAMLANDI / 3 KISMEN)** ([KOMPLEKS
 | K3-2 görsel kimlik | TAMAMLANDI | `92f3a09` |
 | K3-3 doğal çevre | TAMAMLANDI | `ed1e6a1` |
 | K3-4, K3-5 mimari, modüller | TAMAMLANDI | `f9f50cd` |
-| K3-6 otomasyon | TAMAMLANDI | `264786c` |
+| K3-6 otomasyon | TAMAMLANDI | `264786c`, `0672d7d` |
 | K3-7 performans | KISMEN (gerçek Android yok; YZ adımı pahalı) | `5a2e859` |
-| K3-8 kabul | KISMEN (gerçek Android ve ağ yok) | `5a2e859`, `216740d`, `0096b5e` |
+| K3-8 kabul | KISMEN (gerçek Android ve ağ yok) | `5a2e859`, `216740d`, `0096b5e`, `0672d7d` |
 | K3-9 teslim | TAMAMLANDI | rapor commit'i |
 
 Önceki paket: **KOMPLEKS-2.1 — teslim edildi (3 TAMAMLANDI / 1 KISMEN)** ([KOMPLEKS-2.1](prompts/KOMPLEKS-2.1.md); rapor [reports/KOMPLEKS-2.1](reports/KOMPLEKS-2.1.md)). Test edilen kod `d5c7959`; verify 627/627 (`0aeb9a1`), UI e2e 556/556. Yeni dünyalarda seyrek ve kümeli damarlar, gerçek boş karolar; pregame maden bolluğu %50–200; başlangıç rezervi tabanı; derinliğe bağlı yeraltı bilgisi; etiketsiz normal görünüm ve küçük sembollü maden katmanı; YZ bilinen madene karakolla ilerler; "Devam Et" çökmesi düzeltildi. Kayıt v15. Gerçek Android KOŞULMADI; main merge/deploy yok; KOMPLEKS-3 ve F7 başlatılmadı.

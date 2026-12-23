@@ -1,7 +1,7 @@
 # KOMPLEKS-3 — Görsel kimlik, modüler mimari ve otomasyon · Sonuç raporu
 
 Tarih: 2026-12-23 · Dal `claude/inspiring-archimedes-ote1wf` · Taban `2ff1549` (KOMPLEKS-2.1 teslimi).
-**Test edilen oyun kodu: `216740d`**; sonraki commit'ler yalnız test, ölçüm, belge ve görüntü ekler. **Rapor commit'i** kodu değiştirmez.
+**Test edilen oyun kodu: `0672d7d`**; sonraki commit yalnız ölçüm, belge ve görüntü ekler. **Rapor commit'i** kodu değiştirmez.
 İstem: [prompts/KOMPLEKS-3.md](../prompts/KOMPLEKS-3.md) · Kararlar: DEC-0074 – DEC-0078.
 Main merge, PR, deploy, Render değişikliği ve ücretli işlem **yok**. F7 ve kapsamlı bilim ağacı başlatılmadı. Android yalnız Chromium emülasyonu; **gerçek cihaz KOŞULMADI**. **Gerçek ağ KOŞULMADI**.
 
@@ -18,9 +18,9 @@ Main merge, PR, deploy, Render değişikliği ve ücretli işlem **yok**. F7 ve 
 | K3-3 doğal çevre | TAMAMLANDI | `ed1e6a1` | 28 büyüme biçimi, kara ve deniz dibi ayrı |
 | K3-4 ırka özgü mimari | TAMAMLANDI | `f9f50cd` | iki ayrı geometri ailesi, ırka göre silüet, yabancı koloni |
 | K3-5 fiziksel modüller | TAMAMLANDI | `f9f50cd` | 1/3/5/10/15 modülde büyüyen gövde |
-| K3-6 otomasyon | TAMAMLANDI | `264786c` | 2–3 yuvaya büyüme, ortak bölge planı, 3k biyoorganik araçlar |
+| K3-6 otomasyon | TAMAMLANDI | `264786c`, `0672d7d` | 2–3 yuvaya büyüme, ortak bölge planı, 3k biyoorganik araçlar |
 | K3-7 performans | KISMEN | `5a2e859` | emülasyonda ölçüldü; gerçek Android yok; YZ simülasyon adımı biraz pahalı |
-| K3-8 kabul | KISMEN | `5a2e859`, `216740d`, `0096b5e` | otomatik testler geçti; gerçek Android ve gerçek ağ yok |
+| K3-8 kabul | KISMEN | `5a2e859`, `216740d`, `0096b5e`, `0672d7d` | otomatik testler geçti; gerçek Android ve gerçek ağ yok |
 | K3-9 teslim | TAMAMLANDI | rapor commit'i | rapor, görüntüler, yol haritası |
 
 ## 2. Ne değişti
@@ -69,6 +69,9 @@ Genişlememenin kök nedenleri:
 5. Hizmet alan karolar dolunca elektrik isteyen yapı hiç kurulmuyordu. Artık önce hat çekiliyor.
 
 **3k biyoorganik araç yokluğu:** mekanik koloni atölyeyle, biyoorganik koloni laboratuvarsız başlıyor. YZ laboratuvarı kursa da kadrosu 0 kalıyordu, çünkü boşta duran sanayi son işçileri tutuyordu. YZ artık laboratuvarı erken kurar ve araçlar büyüyene kadar bilime geçici öncelik verir. Kapsamlı araç sistemi gerekmedi. **Oyuncunun yönettiği küçük biyoorganik kolonide bilim önceliğini oyuncu vermelidir.**
+
+### Kabul koşularının bulduğu gerileme (düzeltildi, `0672d7d`)
+120 günlük doğal koşuda 500 binlik bir YZ kolonisi 24 – 44. günler arasında hiçbir şey kurmadı ve %3,7 az nüfusla bitirdi. Neden K3-1'di: YZ yeraltı zincirini 0. günde araştırmaya alıyor, laboratuvarsız kolonide bu yavaş araştırma karaya çıkma teknolojisini 21. günden 44. güne itiyordu. Zincir artık besin ve yer açma ihtiyaçlarından sonra ve yalnız laboratuvar varken başlıyor. Rafineri yeniden 22 – 24. günde kuruluyor. Kalıcı testi `k3auto` içinde.
 
 ### Test sırasında bulunan eski hata
 Pregame'de mimari üslup, tükenme, üretim ve başlangıç haritası satırları dokununca ayarı değiştiriyor, ama eski düğme seçili görünmeye devam ediyordu. Düzeltildi; `k3` testi denetliyor.
@@ -125,19 +128,19 @@ Doğal akış, M1/M7 ve YZ koşularında stok, teknoloji veya sahiplik verilmez.
 | Araçlı koloni | 11/12 | 12/12 | 2/4 | 4/4 |
 | Araç | 22 | 24 | 4 | 8 |
 | Kriz | 0 | 0 | 0 | 0 |
-| Maden (t) | 94.250 | 196.839 | 28.416 | 36.955 |
-| Keşfedilen / analizli karo | 400 / 534 | 399 / 560 | 177 / 176 | 175 / 157 |
-| Araç yolu (km) | 300.818 | 337.779 | 41.889 | 130.692 |
-| Bekleyen araç-saati | 107 | **431** | 7 | 0 |
+| Maden (t) | 94.250 | 197.447 | 28.416 | 36.955 |
+| Keşfedilen / analizli karo | 400 / 534 | 399 / 544 | 177 / 176 | 175 / 157 |
+| Araç yolu (km) | 300.818 | 365.270 | 41.889 | 130.692 |
+| Bekleyen araç-saati | 107 | **375** | 7 | 0 |
 
 - 3k biyoorganik: silisyum 0 → 2 araç (22.899 km), bor 0 → 2 araç (8.756 km).
-- **Bekleyen araç-saati M1'de 4 katına çıktı** (107 → 431; 24 araç × 720 saatin %2,5'i). İncelenen koloni limanda batarya bekliyordu; tek tohumda denendi, kök nedeni kapatılmadı. Yolda kalan araç yok.
+- **Bekleyen araç-saati M1'de 3,5 katına çıktı** (107 → 375; 24 araç × 720 saatin %2,2'si). Araçlar %21 fazla yol yaptı, ikmal 53 → 90. İncelenen koloni limanda batarya bekliyordu; tek tohumda denendi, kök nedeni kapatılmadı. Yolda kalan araç yok.
 - **Bor 3k kolonisi daha az rafine ediyor** (852 → 254 t): sıfır araçtan ikiye ve bilime işçi ayırıyor. Kriz ve kıtlık yok.
 - Analizli karo M7'de %11 az.
 
 ### Yapay zekâ (120 gün, 3 tohum × 3 devlet, %50 ve %100 bolluk)
 - Hiçbir koşuda kriz veya geçersiz durum yok. Her devlet K2.1'den fazla maden çıkardı (%17 – %64) ve fazla rafine etti.
-- 9 devletin 8'inde nüfus K2.1 ile aynı veya biraz fazla. k1-flow · 2'de %2,4 az (110.700 → 108.000; %50'de 105.300 → 102.600). İki sürüm de aynı 14 karoluk adada yer sınırına dayanıyor; fark bir konut modülü.
+- 9 devletin 8'inde nüfus K2.1 ile aynı veya biraz fazla. k1-flow · 2'de %100 bollukta %2,4 az (110.700 → 108.000), %50'de aynı. İki sürüm de aynı 14 karoluk adada yer sınırına dayanıyor; fark bir konut modülü.
 - **Doğal koşularda galeri kurulmadı.** Yüzey madeni 120 gün yetti. Yeraltı zinciri yalnız yalıtım testinde görüldü.
 
 ### Otomasyon (120 gün, 8 doğal dünya)
@@ -146,13 +149,13 @@ Doğal akış, M1/M7 ve YZ koşularında stok, teknoloji veya sahiplik verilmez.
 | kara 50k · oyuncu | 7 → 3 | 0 → 1 |
 | kara 50k (ikinci tohum) · oyuncu | 3 → 2 | 0 → 1 |
 | kara 500k · oyuncu | 8 → 4 | 0 → 1 |
-| kara 500k · YZ | 12 → 9 | 3 → 2 (ikisi de 3 yuvalık) |
+| kara 500k · YZ | 12 → 17 | 3 → 4 (ikisi 3 yuvalık) |
 | sucul 500k · oyuncu | 6 → 4 | 0 → 0 |
 | sucul 50k · YZ | 7 → 4 | 2 → 0 |
 | kara 3k · YZ | 2 → 1 | 0 → 1 |
 | diğer 3k | değişmedi veya az | 0 |
 
-Kendi kendine yıkım 0. **Büyüme ihtiyaca bağlı:** ihtiyacı olmayan koloni genişlemez, bu yüzden sucul dünyalarda geniş kompleks görülmedi. Dolu bir kompleksin genişlemesi ayrıca `k3auto` ile kilitli.
+Kendi kendine yıkım 0. Kara 500k YZ kolonisi 642.098 → 638.649 nüfusla bitiyor ve silikatı neredeyse tükeniyor (157 t): daha çok yapı kuruyor. **Büyüme ihtiyaca bağlı:** ihtiyacı olmayan koloni genişlemez, bu yüzden sucul dünyalarda geniş kompleks görülmedi. Dolu bir kompleksin genişlemesi ayrıca `k3auto` ile kilitli.
 
 ### Çizim ve hız A/B
 `node e2e/ab.mjs`, K2.1 (`2ff1549`) ↔ K3, SwiftShader emülasyonu, ×4 yavaşlatılmış işlemci, medyan. İki tur: ilkinde K2.1, ikincisinde K3 önce koştu. Ham: `bench/k3-ab/`.
@@ -169,7 +172,7 @@ Kendi kendine yıkım 0. **Büyüme ihtiyaca bağlı:** ihtiyacı olmayan koloni
 
 - **Yoğun şehir, orta** iki turda da yavaş göründüğü için ayrıca incelendi: dengeli sırayla 8 tekrar **11,79 → 11,02 ms**, p95 22,3 → 19,6 ms, FPS 7,25 → 7,05 (`city1100-balanced.json`). İki sürüm kare başına aynı sayıda kompleks çizdi. Fark tekrarlanmadı, gerileme sayılmadı.
 - Makine gürültülü: aynı derleme aynı sahnede 9,5 ile 17,7 ms arasında oynadı. **Hiçbir sahneden kesin kazanç veya kayıp çıkarılamaz.** Düşen tick yok.
-- Tur 1, simülasyon hızlandırmasından önceki derlemeyle ölçüldü; çizim kodu aynı.
+- Tur 1 simülasyon hızlandırmasından önceki, tur 2 `216740d` derlemesiyle ölçüldü. Çizim kodu `0672d7d` ile aynı; o commit yalnız YZ araştırma sırasını değiştirir.
 - Simülasyon adımı (ms, en iyi 5): oyuncu 500k 0,0275 → 0,0289; YZ 3k 0,0160 → 0,0175; YZ 500k 0,0298 → 0,0325; **YZ 50k 0,0167 → 0,0222 (%33)**. İlk hâli %20–37 pahalıydı, sonuçları değiştirmeden hızlandırıldı. YZ 50k'da araçlar 3,5 kat fazla sürüyor; ısınmış 20 günlük koşuda fark yaklaşık %10. Gerilemesizlik şartı bu kalemde **tam karşılanmadı**.
 
 ## 5. Görüntüler

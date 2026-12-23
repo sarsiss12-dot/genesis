@@ -56,7 +56,7 @@
         "firstRefinedH": 62
       },
       "foodNet": 8,
-      "ms": 1768
+      "ms": 1722
     },
     {
       "species": "silisyum-metan sucul otçul",
@@ -114,7 +114,7 @@
         "firstRefinedH": 57
       },
       "foodNet": 808,
-      "ms": 1416
+      "ms": 1139
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -172,7 +172,7 @@
         "firstRefinedH": 67
       },
       "foodNet": 15,
-      "ms": 1196
+      "ms": 1070
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -230,7 +230,7 @@
         "firstRefinedH": 57
       },
       "foodNet": 1105,
-      "ms": 1121
+      "ms": 1044
     }
   ]
 }
