@@ -6,6 +6,7 @@
 import { autoSurveyHere } from './units';
 import { applyAssign, assignCheck, assignShape, type AssignCommand } from './assign';
 import { claimPreview, placeClaim } from './claim';
+import { applyTarget, targetBlock } from './mining';
 import { blockedReason, blockedText, buildCost, canBuildIn, designOf, excavateCost } from './speciesRules';
 import { CLASSIC_BUILDINGS, EXCAVATE_MAX_DAMAGE, maxUndergroundSlots, UNDERGROUND_BUILDINGS } from './constants';
 import { applyResearch, FOCI, RESEARCH_OPS, researchBlock, type ResearchOp } from './research';
@@ -40,6 +41,8 @@ export type ComplexCommand = { type: 'complex'; bodyId: Id; sector: number } & (
   | { op: 'raise'; complex: Id; module: Id; tier?: ModuleTier }
   | { op: 'remove'; complex: Id; module: Id; confirm: boolean }
   | { op: 'toggle'; complex: Id; module: Id; on: boolean }
+  /** K2-3: what its mines work on (null: automatic); complex null: the underground mines of the tile. */
+  | { op: 'target'; complex: Id | null; res: Resource | null; fallback?: boolean }
 );
 
 export type Command =
@@ -141,6 +144,7 @@ export function validateShape(env: unknown): Validation {
       const picks = (v: unknown, min: number): boolean =>
         Array.isArray(v) && v.length >= min && v.length <= MACRO_SLOTS * MODULES_PER_SLOT && v.every((p) => isObj(p) && BUILDING_TYPES.includes(p.type as BuildingType) && (p.tier === undefined || p.tier === 's' || p.tier === 'l') && isSafeInt(p.n) && (p.n as number) >= 1 && (p.n as number) <= MACRO_SLOTS * MODULES_PER_SLOT);
       if (c.op === 'found') return isSafeInt(c.slot) && isSafeInt(c.width) && COMPLEX_FAMILIES.includes(c.family as ComplexFamily) && picks(c.modules, 1) ? ok : fail('complex found needs slot, width, family and modules');
+      if (c.op === 'target') return (c.complex === null || isSafeInt(c.complex)) && (c.res === null || RESOURCES.includes(c.res as Resource)) && (c.fallback === undefined || typeof c.fallback === 'boolean') ? ok : fail('complex target needs a complex (or null) and a resource (or null)');
       if (!isSafeInt(c.complex)) return fail('complex.complex must be an integer');
       if (c.op === 'module') return picks(c.modules, 1) ? ok : fail('complex module needs modules');
       if (c.op === 'grow') return c.modules === undefined || picks(c.modules, 0) ? ok : fail('complex grow: bad modules');
@@ -148,7 +152,7 @@ export function validateShape(env: unknown): Validation {
       if (c.op === 'raise') return c.tier === undefined || c.tier === 's' || c.tier === 'l' ? ok : fail('complex raise: bad tier');
       if (c.op === 'remove') return typeof c.confirm === 'boolean' ? ok : fail('complex remove needs confirm');
       if (c.op === 'toggle') return typeof c.on === 'boolean' ? ok : fail('complex toggle needs on');
-      return fail('complex.op must be found, module, grow, raise, remove or toggle');
+      return fail('complex.op must be found, module, grow, raise, remove, toggle or target');
     }
     case 'excavate':
     case 'claim':
@@ -502,6 +506,10 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
     }
     case 'complex': {
       if (issuer === 'host') return fail('complex must be issued by a state');
+      if (cmd.op === 'target') {
+        const why = targetBlock(state, issuer, cmd.bodyId, cmd.sector, cmd.complex, cmd.res);
+        return why ? fail(why) : ok;
+      }
       if (cmd.op === 'toggle') {
         const why = toggleBlock(state, issuer, cmd.bodyId, cmd.sector, cmd.complex, cmd.module, cmd.on);
         return why ? fail(why) : ok;
@@ -768,7 +776,8 @@ export function applyCommand(state: GameState, env: Envelope): void {
     case 'complex': {
       const st = state.states.find((s) => s.id === issuer)!;
       const col = colonyOf(st, cmd.bodyId)!;
-      if (cmd.op === 'toggle') applyToggle(state, cmd.bodyId, cmd.sector, cmd.complex, cmd.module, cmd.on);
+      if (cmd.op === 'target') applyTarget(state, cmd.bodyId, cmd.sector, cmd.complex, cmd.res, cmd.fallback === true);
+      else if (cmd.op === 'toggle') applyToggle(state, cmd.bodyId, cmd.sector, cmd.complex, cmd.module, cmd.on);
       else if (cmd.op === 'remove') applyDemolish(state, col, cmd.sector, cmd.complex, demolishComplexPreview(state, st.id, cmd.bodyId, cmd.sector, cmd.complex, cmd.module), cmd.module);
       else applyPlan(state, st, col, complexPlan(state, st.id, cmd));
       return;

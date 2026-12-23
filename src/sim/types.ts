@@ -96,6 +96,8 @@ export interface Sector {
    * is their projection (sim/macro). `sites`/`complexes` above exist only in saves before schema 12.
    */
   macro?: MacroComplex[];
+  /** K2-3: chosen target of the underground mines (absent: automatic). */
+  deepTarget?: MineTarget;
 }
 
 export const COMPLEX_FAMILIES = ['life', 'food', 'energy', 'mine', 'industry', 'science', 'logistics'] as const;
@@ -115,6 +117,11 @@ export interface MacroModule {
   art?: SiteArt;
 }
 /** A complex: 1-3 adjacent macro slots of a sector with 5 module places each. */
+/** K2-3: a chosen mining target; `fallback`: work automatically while it is exhausted or full. */
+export interface MineTarget {
+  res: Resource;
+  fallback?: true;
+}
 export interface MacroComplex {
   id: Id;
   family: ComplexFamily;
@@ -124,6 +131,8 @@ export interface MacroComplex {
   /** Footprint reserved by a running founding or enlargement order [slot, width]. */
   want?: [number, number];
   modules: MacroModule[];
+  /** K2-3: chosen target of its mines (absent: automatic). */
+  target?: MineTarget;
   seed: number;
   art?: SiteArt;
   /** Migrated complex above today's limits: works as before, takes no new module until within them. */

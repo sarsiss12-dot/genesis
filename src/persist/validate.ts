@@ -8,6 +8,8 @@ import { MAX_UNDERGROUND_SLOTS, UNDERGROUND_BUILDINGS } from '../sim/constants';
 import { BIOCHEMS, SOLVENTS, validateSpecies } from '../sim/species';
 
 /** Structure of a sector's complexes. */
+/** K2-3: a chosen mining target. */
+const targetOk = (t: unknown): boolean => typeof t === 'object' && t !== null && RESOURCES.includes((t as { res?: never }).res!) && [undefined, true].includes((t as { fallback?: true }).fallback);
 function macroErrors(v: unknown, nextId: number): string[] {
   const e: string[] = [];
   const int = (x: unknown, min = 0, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(x) && (x as number) >= min && (x as number) <= max;
@@ -26,6 +28,7 @@ function macroErrors(v: unknown, nextId: number): string[] {
       e.push(`${w}: bad reserved footprint`);
       continue;
     }
+    if (c.target !== undefined && !targetOk(c.target)) e.push(`${w}: bad mining target`);
     if (c.width === 0 && !c.want) e.push(`${w}: no footprint`);
     if (c.width === 0 && c.modules.length) e.push(`${w}: modules without a hull`);
     const [s, n] = footOf(c);
@@ -156,6 +159,7 @@ export function validateState(s: unknown): string[] {
       if (!isInt(sec.excavatedSlots) || sec.excavatedSlots > MAX_UNDERGROUND_SLOTS) e.push(`${w}: excavatedSlots out of range`);
       // KOMPLEKS-1: complexes hold the counts; unique ids, footprints inside the sector and apart, limits kept.
       if ('sites' in sec || 'complexes' in sec) e.push(`${w}: placed sites belong to saves before version 12`);
+      if (sec.deepTarget !== undefined && !targetOk(sec.deepTarget)) e.push(`${w}: bad mining target`);
       if (sec.macro !== undefined) e.push(...macroErrors(sec.macro, st.nextId).map((x) => `${w}: ${x}`));
       if (sec.macro !== undefined || st.states?.some?.((x) => x.life)) {
         if (b.surfaceKind === 'rocky' && !e.length && !inSync(sec)) e.push(`${w}: modules do not match the building counts`);

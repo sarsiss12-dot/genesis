@@ -11,7 +11,7 @@
 import { addMat, buildCostV2, BUILD_WORK, canonicalMats, criticalLoss, DEMOLISH_WORK_PERMILLE, depotCheck, effectText, estimate, gridPlanFor, has, isPowerConsumer, missing, placeOrder, POWER_KW, queueGridPlan, SCRAP_PERMILLE, type GridAccess, type GridPlan, type Preview } from './economy';
 import { isOcean } from './coords';
 import { BUILDING_JOBS, canRanch, colonyFlows, type ColonyFlows } from './life';
-import { capacityOf, complexLabel, FAMILY, familyOf, findComplex, footBlock, footOf, freeFoot, freeModules, growFoot, HULL_COST, HULL_WORK, MACRO_SLOTS, MODULE_UNITS, MODULES_PER_SLOT, newComplex, pendingModules, project, TOGGLE_TYPES, unitsOf, widthLock, WIDTH_LABEL } from './macro';
+import { capacityOf, complexLabel, FAMILY, familyOf, findComplex, footBlock, footOf, freeFoot, freeModules, growFoot, HULL_COST, HULL_WORK, MACRO_SLOTS, MODULE_UNITS, MODULES_PER_SLOT, newComplex, pendingModules, project, TOGGLE_TYPES, unitsOf, widthLock, WIDTH_LABEL, macroSlots } from './macro';
 import { findBody } from './orbit';
 import { buildingLock, canCrossBuild } from './research';
 import { scaledCost, speciesEffects, type SpeciesDesign } from './species';
@@ -194,6 +194,9 @@ export function planFound(state: GameState, stId: Id, bodyId: Id, sector: number
   const why = addPicks(state, c, out, picks);
   if (why) return fail(why);
   const s = slot ?? freeFoot(c.body, c.sec, width);
+  // Ground nothing can stand on names the ground, not a full tile.
+  const ground = s === null ? macroSlots(c.body, c.sec) : [];
+  if (s === null && ground.every((q) => !q.usable)) return fail(`burada yapı yeri yok: ${ground[0]!.reason}`);
   if (s === null) return fail(width === 1 ? `sektör dolu: boş uygun yuva yok (${MACRO_SLOTS} yuva)` : `${width} bitişik boş uygun yuva yok`);
   const b = footBlock(c.body, c.sec, s, width);
   if (b) return fail(b);

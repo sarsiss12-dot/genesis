@@ -26,7 +26,7 @@
  * Integer arithmetic throughout (deterministic). Values are game-scale
  * assumptions pending playtests.
  */
-import { debitVein, veinCap, veinOf, veinReserve, type VeinAccess } from './veins';
+import { mineOptions, planMines, type DigLedger } from './mining';
 import { siteArt } from './sites';
 import { findComplex, freeModules, inSync, newModule, project, PYLON_QUOTA, reconcile, sectorModules, tidy, unitsOf } from './macro';
 import { hullOf, moduleScrap, planAuto, type ComplexPlan, applyPlan as applyComplexPlan } from './complexes';
@@ -945,6 +945,15 @@ export interface MinePlan {
   reason: string | null;
   /** F5.1-04: vein the amount is debited from (shared reserve), if any. */
   vein?: Id;
+  /** K2-3: the complex that digs (absent: the tile's underground mines), its mine units, what they could dig this hour. */
+  complex?: Id;
+  units?: number;
+  rate?: number;
+  /** Tile beside it the deposit is reached on (absent: the own tile), and the tonnes debited per tile. */
+  from?: number;
+  take?: [number, number][];
+  /** The chosen target rests; it works automatically meanwhile. */
+  fallback?: boolean;
 }
 export interface FacilityPlan {
   facility: 'refinery' | 'workshop';
@@ -964,16 +973,11 @@ export interface EconomyPlan {
   overflow: number;
 }
 
-/** KOMPLEKS-1 (P0): the vein members a state's mines may draw on: its own, analysed sectors. */
-export function veinAccess(st: Pick<PoliticalState, 'id' | 'assayed' | 'deep'>, body: Body, layer: 'surface' | 'underground' = 'surface'): VeinAccess {
-  return (i) => body.sectors[i]?.owner === st.id && layerAssayed(st, body.id, i, layer);
-}
-
 /**
  * Everything the colony's industry would do this hour (pure planning on a
  * copy of the stock); economyHour applies exactly this plan.
  */
-export function planHour(state: GameState, st: PoliticalState, col: Colony, f: ColonyFlows, hour: number, commitGrid: boolean): EconomyPlan {
+export function planHour(state: GameState, st: PoliticalState, col: Colony, f: ColonyFlows, hour: number, commitGrid: boolean, ledger: DigLedger = new Map()): EconomyPlan {
   const body = findBody(state, col.bodyId)!;
   const grid = gridHour(state, body, st, col, hour, commitGrid, f.staffing, f.powerStaff);
   const stock = { ...col.stock };
@@ -981,88 +985,13 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
   const delta: MaterialMap = {};
   const reserved: MaterialMap = {};
   for (const o of col.orders) for (const [m, v] of Object.entries(o.held) as [Material, number][]) addMat(reserved, m, v);
-  let room = cap - total(stock) - total(reserved);
   // F6.1-02: mines run on the mining workers, refineries/workshops on the industry workers.
-  const mineStaff = f.staffing.mining;
   const staff = f.staffing.industry;
   const eff = f.efficiency;
-  const mines: MinePlan[] = [];
-  const minable = minableFor(st);
-  const mineRate = techRate(st, 'mine');
   const refineRate = techRate(st, 'refine');
-  // F5.1-04: what each vein has already given this hour (shared reserve, capped debit).
-  const veinUsed = new Map<Id, number>();
-  for (const sec of body.sectors) {
-    if (sec.owner !== st.id) continue;
-    for (const layer of ['surface', 'underground'] as const) {
-      const access = veinAccess(st, body, layer);
-      const k = (layer === 'surface' ? sec.buildings : sec.undergroundBuildings).mine ?? 0;
-      if (!k) continue;
-      const plan: MinePlan = { sector: sec.index, layer, res: null, amount: 0, reason: null };
-      mines.push(plan);
-      const dep = layer === 'surface' ? sec.surface : sec.underground;
-      const avail = (r: Resource): number => {
-        const v = veinOf(body, layer, r, sec.index);
-        if (!v) return dep[r] ?? 0;
-        const used = veinUsed.get(v.id) ?? 0;
-        return Math.max(0, Math.min(veinReserve(body, v, access) - used, veinCap(v, access) - used));
-      };
-      if (!layerAssayed(st, body.id, sec.index, layer)) {
-        plan.reason = layer === 'underground' ? 'yeraltı taranmadı (derin tarama gerekir)' : 'damar analiz edilmedi (keşif birimiyle numune alın)';
-        continue;
-      }
-      // The resource most below its target that this deposit holds.
-      let best: Resource | null = null;
-      let gap = 0;
-      let ratio = 0;
-      for (const r of minable) {
-        if (avail(r) <= 0) continue;
-        const t = targetOf(col, r);
-        const g = t - (stock[r] ?? 0);
-        // Relative gap (permille of the target): every short material gets its turn.
-        const q = g > 0 ? Math.floor((g * 1000) / t) : 0;
-        if (q > ratio) {
-          ratio = q;
-          gap = g;
-          best = r;
-        }
-      }
-      if (!best) {
-        plan.reason = minable.some((r) => (dep[r] ?? 0) > 0) ? (minable.some((r) => avail(r) > 0) ? 'hedef stoklar dolu' : 'damarın saatlik verimi bu saat doldu (ortak damar)') : 'rezerv tükendi (bu katmanda kazılabilir kaynak yok)';
-        continue;
-      }
-      const power = powerAt(grid, sec.index, 'mine', layer);
-      if (power === 0) {
-        plan.reason = (layer === 'surface' ? grid.sectorComp : grid.undergroundComp).has(sec.index) ? 'enerji yetersiz' : layer === 'underground' ? 'şebeke bağlantısı yok (yeraltı için sektörde direk/port gerekli)' : 'şebeke bağlantısı yok';
-        continue;
-      }
-      if (mineStaff === 0) {
-        plan.reason = 'işçi yok (maden işi)';
-        continue;
-      }
-      if (sec.damage >= 900) {
-        plan.reason = 'tesis ağır hasarlı';
-        continue;
-      }
-      const rate = Math.floor((Math.floor((k * MINE_RATE * mineStaff * power * eff * (1000 - sec.damage)) / 1_000_000_000_000) * mineRate) / 1000);
-      const amt = Math.min(rate, avail(best), gap, Math.max(0, room));
-      if (amt <= 0) {
-        plan.reason = room <= 0 ? 'depo dolu' : 'verim çok düşük (işçi/enerji)';
-        continue;
-      }
-      plan.res = best;
-      plan.amount = amt;
-      const vein = veinOf(body, layer, best, sec.index);
-      if (vein) {
-        plan.vein = vein.id;
-        veinUsed.set(vein.id, (veinUsed.get(vein.id) ?? 0) + amt);
-      }
-      if (power < 1000) plan.reason = `enerji kısıtı %${Math.floor(power / 10)}`;
-      room -= amt;
-      addMat(stock, best, amt);
-      addMat(delta, best, amt);
-    }
-  }
+  // K2-3: every mine complex on its own target, one ledger of the ground for the whole hour (sim/mining).
+  const mines = planMines(state, st, body, col, f, { stock: stock as Record<string, number>, room: cap - total(stock) - total(reserved), grid, ledger });
+  for (const m of mines) if (m.res) addMat(delta, m.res, m.amount);
   const facilities: FacilityPlan[] = [];
   // F6.1-03 (KI-0046): while the colony has no refinery its steel and wire cannot be replaced: the
   // workshop leaves a construction reserve (a pylon, a generator, the first refinery's grid).
@@ -1153,15 +1082,15 @@ function applyPlan(state: GameState, st: PoliticalState, col: Colony, f: ColonyF
   const depletion = state.config.depletion ?? 'finite';
   for (const m of plan.mines) {
     if (!m.res || m.amount <= 0) continue;
-    const sec = body.sectors[m.sector]!;
-    const dep = m.layer === 'surface' ? sec.surface : sec.underground;
-    const used = depletion === 'infinite' ? 0 : depletion === 'long' ? Math.floor((m.amount + 3) / 4) : m.amount;
-    const vein = m.vein !== undefined ? body.veins?.find((x) => x.id === m.vein) : undefined;
-    if (vein) debitVein(body, vein, m.sector, used, veinAccess(st, body, m.layer));
-    else {
-      const v = (dep[m.res] ?? 0) - Math.min(used, dep[m.res] ?? 0);
+    // Slow and endless worlds wear the ground less than the stock grows; else tonne for tonne, tile by tile.
+    let used = depletion === 'infinite' ? 0 : depletion === 'long' ? Math.floor((m.amount + 3) / 4) : m.amount;
+    for (const [i, t] of m.take ?? []) {
+      const dep = m.layer === 'surface' ? body.sectors[i]!.surface : body.sectors[i]!.underground;
+      const cut = Math.min(used, t, dep[m.res] ?? 0);
+      const v = (dep[m.res] ?? 0) - cut;
       if (v === 0) delete dep[m.res];
       else dep[m.res] = v;
+      used -= cut;
     }
     addMat(col.stock, m.res, m.amount);
     grossAdd(col, 'mined', m.amount, state.tick);
@@ -1411,7 +1340,7 @@ export function effectText(state: GameState, st: PoliticalState, body: Body, sec
       return `${FLUID_SPEC[d.solvent as Fluid].label} tankı: +${Math.floor((TANK_T * PROFILE_PERMILLE[p]) / 1000)} t (${PROFILE_LABEL[p]}); hasarda kapasite düşer`;
     }
     case 'mine':
-      return isAssayed(st, body.id, sec.index) ? `en fazla ${MINE_RATE} t/sa (işçi + ${POWER_KW.mine} kW)` : 'uyarı: bu sektörün damarı analiz edilmedi';
+      return mineOptions(state, st, body, sec.index, 'surface').length ? `en fazla ${MINE_RATE} t/sa (işçi + ${POWER_KW.mine} kW)` : 'uyarı: bu sektörün damarı analiz edilmedi';
     case 'refinery':
       return `saatte ${FACILITY_RATE.refinery} parti çelik/tel/alaşım (${POWER_KW.refinery} kW)`;
     case 'workshop':
@@ -1850,7 +1779,11 @@ export function suggestBuild(state: GameState, st: PoliticalState, col: Colony, 
   // F5.0-01: with a grid, an unserved sector scores 0 (a refinery there deadlocks: the pylon it needs takes wire it cannot make).
   const served = (s: Sector) => (est.grid.sectorComp.has(s.index) || est.grid.components.some((c) => c.nodes.some((x) => ring(x, s.index, body.sectors.length) <= SERVE_REACH)) ? 2 : anyGrid ? 0 : 1);
 
-  if (!hungry && allow('mining') && rawShort && !queued('mine')) add('mine', `${MATERIAL_LABEL[rawShort]} (${MATERIAL_GLYPH[rawShort].slice(1)}) stoku hedefin altında`, (s) => (isAssayed(st, body.id, s.index) ? (s.surface[rawShort] ?? 0) * served(s) : 0));
+  if (!hungry && allow('mining') && rawShort && !queued('mine')) add('mine', `${MATERIAL_LABEL[rawShort]} (${MATERIAL_GLYPH[rawShort].slice(1)}) stoku hedefin altında`, (s) => {
+    // K2-3: also from the tile beside it (a deposit under a mountain is worked from the plateau next to it).
+    const o = mineOptions(state, st, body, s.index, 'surface').find((x) => x.res === rawShort);
+    return o ? Math.floor((o.tonnes * o.yield) / 1000) * served(s) : 0;
+  });
   if (!hungry && staffable && allow('industry') && built('refinery') > 0 && built('workshop') === 0 && !queued('workshop')) add('workshop', 'bileşen üretimi için atölye yok', (s) => served(s) * ((s.buildings.storage ?? 0) > 0 ? 2 : 1));
   // F5.0-01 (KI-0039): a large colony sizes refining to its free workforce (one refinery per ~100k
   // people) when refined stock is short; real orders, real inputs, no bonus.
@@ -2186,6 +2119,8 @@ export function updateEconomy(state: GameState, hour: number, events: TickEvent[
   finishSurveys(state, hour, events);
   // F5.1-02: safety net: complexes mirror the counts (start kits, migrations, any other change).
   reconcileAll(state);
+  // K2-3: what all states together take from the ground this hour.
+  const ledger: DigLedger = new Map();
   for (const st of state.states) {
     if (!st.life) continue;
     let observe = 0;
@@ -2194,7 +2129,7 @@ export function updateEconomy(state: GameState, hour: number, events: TickEvent[
       const f = colonyFlows(state, st, col, hour);
       progressOrders(state, st, col, f, events);
       trainingHour(state, st, col, events);
-      const plan = planHour(state, st, col, f, hour, true);
+      const plan = planHour(state, st, col, f, hour, true, ledger);
       applyPlan(state, st, col, f, plan);
       lastSteps.set(col, { tick: state.tick, plan, powerStaff: f.powerStaff });
       // F6.0: vehicle production (biomass, assembly/growth) with this hour's grid and staffing.

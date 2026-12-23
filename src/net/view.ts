@@ -134,6 +134,7 @@ export function projectState(state: GameState, viewer: Id): ViewState {
       sectors: sectors.map((s) => {
         const v = sectorView(s);
         if (s.owner !== viewer) hideSector(v);
+        else if (s.deepTarget) v.deepTarget = { ...s.deepTarget };
         // F5.0-02: deposits follow the single knowledge contract (unanalysed: unknown; analysed: estimate; measured: exact).
         if (me?.assayed) {
           v.surface = projectedDeposits(depositKnowledge(state, viewer, b, s, 'surface'));
@@ -147,7 +148,12 @@ export function projectState(state: GameState, viewer: Id): ViewState {
         // KOMPLEKS-1: complexes travel with visible buildings only; what a foreign state switched off is its own business.
         else if (s.macro) {
           v.macro = structuredClone(s.macro);
-          if (s.owner !== viewer) for (const c of v.macro) for (const m of c.modules) delete m.off;
+          // Which modules run and what the mines work on is the owner's own business.
+          if (s.owner !== viewer)
+            for (const c of v.macro) {
+              delete c.target;
+              for (const m of c.modules) delete m.off;
+            }
         }
         return v;
       }),
