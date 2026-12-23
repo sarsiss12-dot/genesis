@@ -4,7 +4,7 @@ import { sectorOf, stepToward } from './coords';
 import { blockedReason, designOf } from './speciesRules';
 import { turnDiff, wrapTurns } from './dmath';
 import { findBody } from './orbit';
-import { nearestUnknown, reservedSectors, retargetExplorer, revealAround, sampleWorth } from './explore';
+import { nearestUnknown, reservedSectors, retargetExplorer, revealAround, samplesSilent, sampleWorth } from './explore';
 import { surveyTicks } from './economy';
 import type { GameState, Unit } from './types';
 import { arriveSurvey, face, moveVehicle } from './vehicles';
@@ -23,10 +23,7 @@ export function autoSurveyHere(state: GameState, u: Unit): boolean {
   const sec = Math.min(body.sectors.length - 1, Math.floor(u.angle * body.sectors.length));
   const worth = sampleWorth(st, body, sec);
   if (!worth) return false;
-  if (worth === 'silent') {
-    const next = nearestUnknown(state, u);
-    if (next.sector !== null && !next.silent) return false;
-  }
+  if (worth === 'silent' && !samplesSilent(st, body, nearestUnknown(state, u))) return false;
   // K2-1: one team per sample: a second one moves on instead of repeating the same analysis.
   if (reservedSectors(state, u, body.sectors.length).has(sec)) return false;
   u.status = 'idle';

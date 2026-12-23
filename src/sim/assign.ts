@@ -153,6 +153,7 @@ export function assignCandidates(state: GameState, stId: Id, bodyId: Id, sector:
   return out;
 }
 
+/** `spent`: idle units stand by and none of them has any surface target left (advice.exploreTip says what next). */
 /** K2-1 "Otomatik keşif": the idle team or vehicle that reaches unmapped (or unanalysed) ground first. */
 export interface AutoExplorePick {
   unitId: Id;
@@ -160,7 +161,7 @@ export interface AutoExplorePick {
   target: number;
   travelH: number;
 }
-export function autoExplore(state: GameState, stId: Id, bodyId: Id): { pick: AutoExplorePick | null; busy: number; reason: string | null } {
+export function autoExplore(state: GameState, stId: Id, bodyId: Id): { pick: AutoExplorePick | null; busy: number; reason: string | null; spent?: true } {
   const body = findBody(state, bodyId);
   const st = state.states.find((x) => x.id === stId);
   const why: string[] = [];
@@ -187,7 +188,7 @@ export function autoExplore(state: GameState, stId: Id, bodyId: Id): { pick: Aut
     const travelH = ceilH(dist / n / sp);
     if (!pick || travelH < pick.travelH) pick = { unitId: u.id, kind: v ? 'vehicle' : 'scout', target: t.sector, travelH };
   }
-  return { pick, busy, reason: pick ? null : why.length ? why.slice(0, 2).join('; ') : busy ? `${busy} birim zaten görevde` : 'boşta ekip veya araç yok' };
+  return { pick, busy, reason: pick ? null : why.length ? why.slice(0, 2).join('; ') : busy ? `${busy} birim zaten görevde` : 'boşta ekip veya araç yok', ...(!pick && !busy && why.length ? { spent: true as const } : {}) };
 }
 
 /** The ordinary order that starts it (mapping, sampling on the way; vehicles refuel and come back by themselves). */

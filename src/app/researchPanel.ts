@@ -5,7 +5,9 @@
  * text status chips (colour never carries the meaning alone). One tap on a
  * technology shows its details and actions.
  */
+import { scienceTip } from '../sim/advice';
 import { scienceRate } from '../sim/economy';
+import { colonyFlows } from '../sim/life';
 import {
   costText,
   etaHours,
@@ -402,6 +404,16 @@ export function renderResearch(panel: HTMLElement, state: GameState, viewer: Id,
   const pools = panel.appendChild(el('div', 'rp-pools'));
   pools.dataset.role = 'pools';
   for (const p of SCIENCE_POOLS) pools.appendChild(el('span', 'rp-pool', `${POOL_LABEL[p]}: ${rs.pool[p]} (+${rate[p]}/gün)`));
+  // KOMPLEKS-3.1: laboratories without people (same advice and command as the workforce tab).
+  for (const col of st.life?.colonies ?? []) {
+    const tip = scienceTip(state, st, col, colonyFlows(state, st, col));
+    if (!tip) continue;
+    const row = panel.appendChild(el('div', 'lp-row lp-tip'));
+    row.dataset.role = 'science-tip';
+    row.appendChild(el('small', 'hint', tip.text));
+    const go = tip.cmd;
+    if (go) btn(tip.label!, tip.text, () => submit({ issuer: viewer, cmd: go }), row).dataset.role = 'science-tip-go';
+  }
   // Knowledge counts: starting grants, researched, future-locked, still open.
   const researched = researchedCount(rs);
   const future = TECHS.filter((t) => t.future && !rs.done.includes(t.id)).length;

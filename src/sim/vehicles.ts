@@ -14,7 +14,7 @@ import { hash32 } from './biosphere';
 import { isOcean, sectorCenter, sectorOf } from './coords';
 import { turnDiff, wrapTurns } from './dmath';
 import { buildPreview, crewPass, depotOptions, depotSectors, gridAccess, surveyDone, SERVE_REACH, powerAt, surveyTicks, unitSurveyTicks, vlog, type GridComponent, type GridResult } from './economy';
-import { isKnown, reservedSectors, revealAround, sampleWorth } from './explore';
+import { isKnown, reservedSectors, revealAround, samplesSilent, sampleWorth } from './explore';
 import { colonyFlows, colonyOf, type ColonyFlows } from './life';
 import { findBody } from './orbit';
 import { effectiveSpeed, vehicleSpeed } from './pace';
@@ -1045,7 +1045,7 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
       // Sample here first if this sector still needs its analysis.
       const worth = t.survey && s.sampler && v.power > 0 ? sampleWorth(st, body, here) : null;
       const ahead = worth === 'silent' ? exploreTarget(state, u) : null;
-      if (worth === 'trace' || (ahead && (ahead.sector === null || ahead.silent))) {
+      if (worth === 'trace' || (ahead && samplesSilent(st, body, ahead))) {
         u.surveyEnd = state.tick + surveyTicks(st);
         continue;
       }

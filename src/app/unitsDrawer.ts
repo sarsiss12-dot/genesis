@@ -10,6 +10,7 @@
  */
 import { sectorOf } from '../sim/coords';
 import { autoExplore, autoExploreCommand, unitEtaH } from '../sim/assign';
+import { exploreTip } from '../sim/advice';
 import { effectiveSpeed, paceText } from '../sim/pace';
 import { groupStatus, rangeNow, vehicleStats } from '../sim/vehicles';
 import { morphInto } from './morph';
@@ -142,6 +143,13 @@ function compose(root: HTMLElement, host: UnitsHost, ui: UnitsUi, rerender: () =
     go.dataset.role = 'ud-auto';
     go.disabled = !ax.pick;
     if (!ax.pick && ax.reason) mk('small', sec, ax.reason, 'hint').dataset.role = 'ud-auto-why';
+    // KOMPLEKS-3.1: the surface in reach is read: what opens the next ground (the player decides).
+    const tip = ax.spent && me && body ? exploreTip(s, me, body) : null;
+    if (tip) {
+      mk('small', sec, `Öneri: ${tip.text}`, 'hint').dataset.role = 'ud-tip';
+      const cmd = tip.cmd;
+      if (cmd) btn(tip.label!, `${tip.label}: ${tip.text}`, () => (host.submit({ issuer: host.player, cmd }), rerender()), sec).dataset.role = 'ud-tip-go';
+    }
     for (const g of Object.keys(GROUP_LABEL) as Group[]) {
       const us = shown.filter((u) => unitGroup(u) === g).sort((a, b) => a.id - b.id);
       if (!us.length) continue;

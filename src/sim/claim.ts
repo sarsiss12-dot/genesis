@@ -5,7 +5,7 @@
  * mark: it is no depot, no grid node and takes no building place. Two states may work on the same tile: the
  * first to finish gets it, the other order ends with its unused material returned.
  */
-import { depotCheck, has, targetOf, missing, buildCostV2, canonicalMats, estimate, placeOrder, type Preview } from './economy';
+import { buildPreview, depotCheck, has, targetOf, missing, buildCostV2, canonicalMats, estimate, placeOrder, type Preview } from './economy';
 import { colonyFlows, colonyOf, type ColonyFlows } from './life';
 import { complexAtSlot, landformText, macroSlots } from './macro';
 import { depositKnowledge } from './knowledge';
@@ -141,4 +141,35 @@ export function aiClaim(state: GameState, st: PoliticalState, col: Colony, f: Co
     if (claimPreview(state, st.id, body.id, q.index, f).ok) best = { sector: q.index, why, score };
   }
   return best && { sector: best.sector, why: best.why };
+}
+
+/**
+ * KOMPLEKS-3.1: the outposts toward a known deposit stop where the depots end; before, the colony waited there for good.
+ * The own tile nearest that end where a storage can be ordered now; undefined: the way is open (an outpost or a depot is
+ * on order, or a claim only waits for its pause or its materials); null: closed, look elsewhere.
+ */
+export function routeDepot(state: GameState, st: PoliticalState, col: Colony, f: ColonyFlows, toward: number): number | null | undefined {
+  const body = findBody(state, col.bodyId)!;
+  const n = body.sectors.length;
+  const ring = (a: number, b: number) => Math.min((a - b + n) % n, (b - a + n) % n);
+  if (col.orders.some((o) => o.kind === 'claim' || o.building === 'storage')) return undefined;
+  const own = body.sectors.filter((q) => q.owner === st.id).sort((a, b) => ring(a.index, toward) - ring(b.index, toward) || a.index - b.index);
+  const last = own[0];
+  if (!last || ring(last.index, toward) === 0) return undefined;
+  const next = [1, n - 1].map((k) => (last.index + k) % n).sort((a, b) => ring(a, toward) - ring(b, toward))[0]!;
+  const p = claimPreview(state, st.id, body.id, next, f);
+  if (p.ok || p.reason?.startsWith('malzeme')) return undefined;
+  if (!p.reason?.startsWith('depo hizmet menzili dışında')) return null;
+  for (const q of own) {
+    if (ring(q.index, next) > (p.depot?.range ?? 1)) break;
+    const b = buildPreview(state, st.id, body.id, q.index, 'storage', 'surface', null, { f });
+    if (b.ok) return q.index;
+    if (b.reason?.startsWith('malzeme')) return undefined;
+  }
+  return null;
+}
+/** Whether a known surface deposit of one of these is still within the colony's way (for the choice of technologies). */
+export function surfaceWay(state: GameState, st: PoliticalState, col: Colony, short: readonly Resource[]): boolean {
+  const ahead = oreAhead(state, st, col, short);
+  return ahead !== null && routeDepot(state, st, col, colonyFlows(state, st, col), ahead) !== null;
 }

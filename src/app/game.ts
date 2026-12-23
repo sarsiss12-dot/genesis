@@ -42,7 +42,7 @@ import { DiscoveryNotice, type Find } from './discovery';
 import { Hud } from './hud';
 import { hitMark, MARK_HIT } from './veins';
 import { deepDepth } from './labels';
-import { deepScanLock, isAssayed, surveyTicks } from '../sim/economy';
+import { deepScanLock, digBlock, isAssayed, surveyTicks } from '../sim/economy';
 import { depositKnowledge, depositText, mapsFn, RESOURCE_SYMBOL, roughTonnes } from '../sim/knowledge';
 import { veinOf, veinReserve } from '../sim/veins';
 import { nameConflicts } from '../sim/names';
@@ -1114,10 +1114,12 @@ export class Game {
         }).filter((x): x is string => x !== null);
         if (veinLines.length) h('p', `Damarlar: ${veinLines.join(' · ')}`).dataset.role = 'veins';
         const rockyLand = !isOcean(b, sec) && b.surfaceKind === 'rocky';
-        if (sec.owner === this.player && rockyLand) {
+        const meNow = s.states.find((x) => x.id === this.player);
+        const noDig = meNow?.life ? digBlock(meNow, designOf(s, this.player), b, sec) : null;
+        if (sec.owner === this.player && (rockyLand || (meNow?.life && b.surfaceKind === 'rocky'))) {
           const ub = Object.entries(sec.undergroundBuildings).map(([k, v]) => `${BUILDING_STYLE[k as keyof typeof BUILDING_STYLE].label} ×${v}`);
           const used = Object.values(sec.undergroundBuildings).reduce((a, v) => a + v, 0);
-          h('p', `Yeraltı: ${sec.excavatedSlots}/${maxUndergroundSlots(sec.undergroundDepthM)} yuva kazıldı, ${used} dolu · ${ub.length ? ub.join(', ') : 'yapı yok'}`).dataset.role = 'underground-info';
+          h('p', `Yeraltı: ${sec.excavatedSlots}/${maxUndergroundSlots(sec.undergroundDepthM)} yuva kazıldı, ${used} dolu · ${ub.length ? ub.join(', ') : 'yapı yok'}${noDig ? ` · ${noDig}` : ''}`).dataset.role = 'underground-info';
         }
         const craters = b.craters.filter((c) => Math.floor((((c.angle % 1) + 1) % 1) * b.sectors.length) === sec.index);
         if (craters.length) h('p', `Kraterler: ${craters.map((c) => `r=${c.radiusKm.toFixed(2)} km, d=${c.depthM} m`).join('; ')}`);

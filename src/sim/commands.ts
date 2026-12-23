@@ -415,11 +415,12 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       const sec = body.sectors[cmd.sector];
       if (!sec) return fail(`sector ${cmd.sector} does not exist on body ${body.id}`);
       if (sec.owner !== issuer) return fail(`sector ${sec.index} is not owned by state ${issuer}`);
-      if (body.surfaceKind !== 'rocky' || isOcean(body, sec)) return fail(`sector ${sec.index} is not diggable land`);
+      const species = !!state.states.find((s) => s.id === issuer)!.life;
+      if (body.surfaceKind !== 'rocky' || (!species && isOcean(body, sec))) return fail(`sector ${sec.index} is not diggable land`);
       if (sec.damage > EXCAVATE_MAX_DAMAGE) return fail(`sector ${sec.index} is too damaged to dig safely (${sec.damage}‰ > ${EXCAVATE_MAX_DAMAGE}‰)`);
       const max = maxUndergroundSlots(sec.undergroundDepthM);
       if (sec.excavatedSlots >= max) return fail(`sector ${sec.index} allows ${max} slot(s) above its buried layer; all are dug`);
-      if (state.states.find((s) => s.id === issuer)!.life) {
+      if (species) {
         const p = excavatePreview(state, issuer, body.id, sec.index, max);
         return p.ok ? ok : fail(p.reason!);
       }

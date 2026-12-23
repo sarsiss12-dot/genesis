@@ -15,6 +15,7 @@ import { designOf } from '../sim/speciesRules';
 import { SOLVENT_LABEL } from '../sim/species';
 import { JOBS, HARVEST_MODES, type Colony, type GameState, type Id, type Job, type JobMap, type PoliticalState } from '../sim/types';
 import { FLUID_SPEC, FUEL_RECIPES, fluidLedger, PHASE_LABEL, PROFILE_LABEL } from '../sim/fluids';
+import { scienceTip } from '../sim/advice';
 import { BOOST_MAX_HOURS, type Envelope } from '../sim/commands';
 
 const SHARE_STEP = 50;
@@ -217,6 +218,16 @@ export class LifePanel {
     const positions = JOBS.reduce((a, k) => a + f.demand[k], 0);
     const ledger = add('p', `Nüfus ${fmt(f.population)} · çalışabilir ${fmt(f.workforce)} · atanmış ${fmt(assigned)} · boşta ${fmt(f.idle)} · iş pozisyonu ${fmt(positions)} (boş ${fmt(Math.max(0, positions - assigned))}) · verim %${Math.floor(f.efficiency / 10)}`, 'hint');
     ledger.dataset.role = 'lp-workforce';
+    // KOMPLEKS-3.1: laboratories without people: say what it costs and offer the temporary priority; nothing changes by itself.
+    const me = this.host.state.states.find((x) => x.life?.colonies.includes(col));
+    const tip = me ? scienceTip(this.host.state, me, col, f) : null;
+    if (tip) {
+      const box = add('div', '', 'lp-row lp-tip');
+      box.dataset.role = 'science-tip';
+      add('small', tip.text, 'hint', box);
+      const cmd = tip.cmd;
+      if (cmd) button(tip.label!, tip.text, () => this.send(cmd), box).dataset.role = 'science-tip-go';
+    }
     const modes = add('div', '', 'lp-row');
     modes.dataset.role = 'labor-mode';
     const policy = col.labor;

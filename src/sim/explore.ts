@@ -39,6 +39,17 @@ export function sampleWorth(st: PoliticalState, body: Body, sector: number): 'tr
   return Object.values(body.sectors[sector]!.surface).some((v) => v > 0) ? 'trace' : 'silent';
 }
 
+/**
+ * KOMPLEKS-3.1: whether an automatic team standing on silent ground samples it before it goes on to `next`. Until the
+ * state has found its first new element the traces and the unknown ground come first (K3). After that, or once half of
+ * the body is seen, it samples in passing while no visible trace waits: walking back for the points later costs days.
+ */
+export function samplesSilent(st: PoliticalState, body: Body, next: { sector: number | null; silent?: true }): boolean {
+  if (next.sector === null || next.silent) return true;
+  if (sampleWorth(st, body, next.sector) === 'trace') return false;
+  return (st.known?.[String(body.id)]?.length ?? 0) * 2 >= body.sectors.length || Object.values(st.found ?? {}).some((f) => f.tick > 0);
+}
+
 /** Add sectors to a state's knowledge (kept sorted and unique). */
 export function markKnown(st: PoliticalState, bodyId: Id, sectors: readonly number[]): void {
   if (!st.known) return;

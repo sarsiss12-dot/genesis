@@ -44,7 +44,7 @@ import { scaledCost, speciesEffects, type SpeciesDesign } from './species';
 import { blockedReason, canBuildIn, designOf } from './speciesRules';
 import { generateName } from './names';
 import { nextFloat } from './rng';
-import { UNDERGROUND_BUILDINGS } from './constants';
+import { maxUndergroundSlots, UNDERGROUND_BUILDINGS } from './constants';
 import type { TickEvent } from './events';
 import { observationMilli, observeHour } from './sky';
 import { dockDemand, DOCK_CHARGE_KW, vehicleHour, vehicleProductionHour, vehicleStats } from './vehicles';
@@ -175,6 +175,8 @@ export const BUILD_COST_V2: Record<BuildingType, MaterialMap> = {
 export const BUILD_WORK: Record<BuildingType, number> = { farm: 4000, housing: 6000, storage: 4000, admin: 10000, pump: 5000, mine: 8000, workshop: 10000, refinery: 12000, solar: 5000, geothermal: 10000, battery: 5000, pylon: 1500, launchpad: 40000, ranch: 5000, tank: 4000, biolab: 6000, techlab: 6000, observatory: 7000 };
 export const EXCAVATE_COST_V2: MaterialMap = { silicate: 40, steel: 20 };
 export const EXCAVATE_WORK = 12000;
+/** KOMPLEKS-3.1: a gallery under the sea bed (sealed shaft, pumps): materials and work, permille of one on land. */
+export const SEABED_DIG_PERMILLE = 1500;
 /** Demolition takes this share of the build work and returns this share of the materials. */
 export const DEMOLISH_WORK_PERMILLE = 250;
 export const SCRAP_PERMILLE = 500;
@@ -1508,20 +1510,36 @@ export function buildPreview(state: GameState, stId: Id, bodyId: Id, sector: num
   out.ok = true;
   return out;
 }
+/**
+ * KOMPLEKS-3.1 (KI-0068): why this state cannot dig a gallery in that ground at all, or null; the one rule for the
+ * player, the AI and the interface. The sea bed opens to species that build under liquid (their own habitat or the
+ * crossing technology) with underwater construction; no land is needed for it.
+ */
+export function digBlock(st: PoliticalState, d: SpeciesDesign, body: Body, sec: Sector): string | null {
+  if (body.surfaceKind !== 'rocky') return 'bu gövdede kazılacak katı zemin yok';
+  if (maxUndergroundSlots(sec.undergroundDepthM) <= 0) return 'gömülü katman yüzeye çok yakın: galeri açılamaz';
+  if (!isOcean(body, sec)) return null;
+  if (!canBuildIn(d, body, sec) && !canCrossBuild(st, 'liquid')) return 'deniz tabanında galeri için araştırma gerekli: Sucul yaşam desteği';
+  return hasTech(st, 'B_SUBSEA_BUILD') ? null : 'deniz tabanında galeri için araştırma gerekli: Sualtı inşaatı';
+}
 export function excavatePreview(state: GameState, stId: Id, bodyId: Id, sector: number, maxSlots: number): Preview {
   const st = state.states.find((s) => s.id === stId)!;
   const body = findBody(state, bodyId)!;
   const sec = body.sectors[sector]!;
   const d = designOf(state, stId);
   const e = speciesEffects(d);
-  const p = Math.round((e.buildCost * e.digCost) / 1000 / (d.habitat === 'subterranean' ? 2 : 1));
+  const sea = isOcean(body, sec) ? SEABED_DIG_PERMILLE : 1000;
+  const p = Math.round((e.buildCost * e.digCost * sea) / 1_000_000 / (d.habitat === 'subterranean' ? 2 : 1));
+  const work = Math.round((EXCAVATE_WORK * sea) / 1000);
   const cost: MaterialMap = {};
   for (const [m, v] of Object.entries(EXCAVATE_COST_V2) as [Material, number][]) cost[m] = scaledCost(v, p);
   const col = st.life?.colonies.find((c) => c.bodyId === bodyId);
-  const { crew, hours } = estimate(col, col ? colonyFlows(state, st, col) : null, EXCAVATE_WORK);
+  const { crew, hours } = estimate(col, col ? colonyFlows(state, st, col) : null, work);
   const pending = col ? col.orders.filter((o) => o.kind === 'excavate' && o.sector === sector).length : 0;
-  const out: Preview = { ok: false, reason: null, cost, work: EXCAVATE_WORK, hours, crew, powerKw: 0, slots: [sec.excavatedSlots + pending, maxSlots], effect: 'yeraltı yuvası +1 (konut/sanayi/jeotermal/batarya/depo)' };
+  const out: Preview = { ok: false, reason: null, cost, work, hours, crew, powerKw: 0, slots: [sec.excavatedSlots + pending, maxSlots], effect: `yeraltı yuvası +1 (maden/konut/sanayi/jeotermal/batarya/depo)${sea > 1000 ? ' · deniz tabanı: %50 fazla malzeme ve iş' : ''}` };
   if (!col) return ((out.reason = 'bu gövdede koloniniz yok'), out);
+  const ground = digBlock(st, d, body, sec);
+  if (ground) return ((out.reason = ground), out);
   if (!canExcavate(st)) return ((out.reason = 'araştırma gerekli: Yeraltı mühendisliği'), out);
   const far = depotCheck(state, body, stId, sector, null, out);
   if (far) return ((out.reason = far), out);

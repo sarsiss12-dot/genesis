@@ -16,7 +16,7 @@ import { bodyActivity, type ActivityItem } from './activity';
 import { drawArchBuildingCached, drawOutage, drawOutpost, drawWorkOrder, formSize, type ArtOpts } from './architectureArt';
 import type { ArtBase } from './baseArt';
 import { bayX, COMPLEX_FILL, COMPLEX_TOP, drawBayWork, drawComplexCached, drawHullWork, drawRazing, type ComplexArt } from './complexArt';
-import { gridTopology } from '../sim/economy';
+import { digBlock, gridTopology } from '../sim/economy';
 import { GRID_STYLE, ZONE_STYLE, type OverlayData } from './overlays';
 import type { Camera } from './camera';
 import type { ArtCanvas, PlanetArt } from './planetArt';
@@ -847,7 +847,10 @@ function drawBody(
   if (opts.selectedSector && opts.selectedSector.bodyId === b.id) drawSelection(ctx, x, y, r, n, opts.selectedSector.index, vis.rotation, relief?.top);
   // Craters are part of the organic texture (persistent geometry from state).
   const layer = opts.viewLayer ?? 'surface';
-  if (layer === 'underground' && b.surfaceKind === 'rocky' && n > 0 && r > 16) drawUnderground(ctx, b, x, y, r, vis.rotation, opts.viewer ?? null, stats, opts.overlay?.bodyId === b.id ? opts.overlay : null);
+  // KOMPLEKS-3.1: galleries can also lie under the sea bed (the simulation's own rule decides where).
+  const me = state.states.find((q) => q.id === opts.viewer);
+  const digs = (q: Sector) => (me?.life ? digBlock(me, designOf(state, me.id), b, q) === null : !isOcean(b, q));
+  if (layer === 'underground' && b.surfaceKind === 'rocky' && n > 0 && r > 16) drawUnderground(ctx, b, x, y, r, vis.rotation, opts.viewer ?? null, stats, opts.overlay?.bodyId === b.id ? opts.overlay : null, digs);
   // K2-1: known deposits of the shown layer, on the drawn ground (the seabed under liquid).
   if (opts.overlay?.survey.length && opts.overlay.bodyId === b.id && layer !== 'orbit') {
     const px = opts.pxScale ?? 1;
@@ -872,7 +875,7 @@ function drawBody(
   if (opts.cutaway && b.surfaceKind === 'rocky' && n > 0 && r > 40) {
     const sel = opts.selectedSector?.bodyId === b.id ? opts.selectedSector.index : b.sectors.findIndex((sc) => sc.owner !== null && sc.owner === opts.viewer);
     if (sel >= 0) {
-      drawCutaway(ctx, b, x, y, r, sel, vis.rotation, opts.viewer ?? null);
+      drawCutaway(ctx, b, x, y, r, sel, vis.rotation, opts.viewer ?? null, digs);
       stats.cutaways++;
     }
   }
@@ -1727,7 +1730,7 @@ function ringSegment(ctx: CanvasRenderingContext2D, x: number, y: number, r0: nu
  * occupied) and diggable slots (faint); scanned deposits are drawn by app/veins. Other
  * sectors are shown as unknown (knowledge boundary).
  */
-function drawUnderground(ctx: CanvasRenderingContext2D, b: Body, x: number, y: number, r: number, rotation: number, viewer: Id | null, stats: RenderStats, overlay: OverlayData | null = null) {
+function drawUnderground(ctx: CanvasRenderingContext2D, b: Body, x: number, y: number, r: number, rotation: number, viewer: Id | null, stats: RenderStats, overlay: OverlayData | null = null, digs: (q: Sector) => boolean = (q) => !isOcean(b, q)) {
   const n = b.sectors.length;
   ctx.save();
   // Ground nobody scanned is dark, whoever owns it; only the read rock shows.
@@ -1741,12 +1744,11 @@ function drawUnderground(ctx: CanvasRenderingContext2D, b: Body, x: number, y: n
     const a0 = (i / n + rotation) * TAU;
     const a1 = ((i + 1) / n + rotation) * TAU;
     const pad = (a1 - a0) * 0.12;
-    const ocean = isOcean(b, sec);
     if (sec.owner === null || sec.owner !== viewer) {
       stats.undergroundUnknown++;
       continue;
     }
-    if (ocean) continue;
+    if (!digs(sec) && !sec.excavatedSlots) continue;
     const max = maxUndergroundSlots(sec.undergroundDepthM);
     const types = (Object.entries(sec.undergroundBuildings) as [BuildingType, number][]).flatMap(([t, c]) => Array.from({ length: c }, () => t));
     for (let k = 0; k < max; k++) {
@@ -1778,7 +1780,7 @@ function drawUnderground(ctx: CanvasRenderingContext2D, b: Body, x: number, y: n
  * underground slots, mantle and core. Interior layers are illustrative and
  * not simulated (labelled "şematik").
  */
-function drawCutaway(ctx: CanvasRenderingContext2D, b: Body, x: number, y: number, r: number, index: number, rotation: number, viewer: Id | null) {
+function drawCutaway(ctx: CanvasRenderingContext2D, b: Body, x: number, y: number, r: number, index: number, rotation: number, viewer: Id | null, digs: (q: Sector) => boolean) {
   const n = b.sectors.length;
   const span = Math.max(1 / n, 0.05);
   const mid = (index + 0.5) / n;
@@ -1801,7 +1803,7 @@ function drawCutaway(ctx: CanvasRenderingContext2D, b: Body, x: number, y: numbe
   ctx.fillStyle = g;
   ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
   const sec = b.sectors[index]!;
-  if (sec.owner !== null && sec.owner === viewer && !isOcean(b, sec)) {
+  if (sec.owner !== null && sec.owner === viewer && (digs(sec) || sec.excavatedSlots > 0)) {
     for (let k = 0; k < maxUndergroundSlots(sec.undergroundDepthM); k++) {
       ringSegment(ctx, x, y, r * depthRadius((k + 1) * SLOT_DEPTH_M - 20), r * depthRadius(k * SLOT_DEPTH_M + 20), a0 + (a1 - a0) * 0.3, a1 - (a1 - a0) * 0.3);
       ctx.fillStyle = k < sec.excavatedSlots ? 'rgba(20,14,10,0.95)' : 'rgba(255,255,255,0.12)';

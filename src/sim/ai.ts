@@ -22,8 +22,9 @@ import { colonyFlows, colonyOf, fieldsOf, type ColonyFlows } from './life';
 import { blockedReason, designOf } from './speciesRules';
 import { wildFloraCap } from './ecology';
 import { findBody } from './orbit';
-import { aiClaim, oreAhead, thinOre } from './claim';
+import { aiClaim, oreAhead, routeDepot, surfaceWay, thinOre } from './claim';
 import { buildPreview, isAssayed, lowMark, minableFor, suggestBuild } from './economy';
+import { deepScanCmd } from './advice';
 import { deepStep } from './aiDeep';
 import { canCrossBuild, closePrereqs, LAB_TYPES, RESEARCH_PARALLEL, suggestResearch } from './research';
 import { isOcean, sectorOf } from './coords';
@@ -110,8 +111,11 @@ function decideColony(state: GameState, st: PoliticalState, f: ColonyFlows, out:
     const ahead = oreAhead(state, st, col, thin);
     const grow = aiClaim(state, st, col, f, need, ahead);
     if (grow) push({ issuer, cmd: { type: 'claim', bodyId: body.id, sector: grow.sector } });
-    // KOMPLEKS-3: no known surface deposit left to walk to: the underground of the own land.
-    if (!grow && ahead === null) {
+    // KOMPLEKS-3.1: the way to it leaves the reach of the depots: one more depot at its end of the own land.
+    const base = !grow && ahead !== null ? routeDepot(state, st, col, f, ahead) : undefined;
+    if (base !== undefined && base !== null) push({ issuer, cmd: { type: 'build', bodyId: body.id, sector: base, building: 'storage' } });
+    // KOMPLEKS-3: no known surface deposit left to walk to (or no way to it): the underground of the own land.
+    if (!grow && (ahead === null || base === null)) {
       const deep = deepStep(state, st, col, f, thin);
       if (deep?.cmd) push({ issuer, cmd: deep.cmd });
     }
@@ -154,6 +158,11 @@ export function aiCommands(state: GameState): Envelope[] {
         const survey: Envelope = { issuer: st.id, cmd: { type: 'survey', unitId: u.id } };
         const env: Envelope = !isAssayed(st, body.id, sec) && validateCommand(state, survey).ok ? survey : { issuer: st.id, cmd: { type: 'explore', unitId: u.id, survey: true } };
         if (validateCommand(state, env).ok) mine.push(env);
+        else {
+          // KOMPLEKS-3.1: nothing left to walk to: the team reads the underground of the own ground instead of standing idle.
+          const cmd = deepScanCmd(state, st, body, u);
+          if (cmd && !mine.some((e) => e.cmd.type === 'assign' && cmd.type === 'assign' && e.cmd.sector === cmd.sector)) mine.push({ issuer: st.id, cmd });
+        }
       }
     }
     // F5.0-09: research through the same command as the player: the profile's suggestion, with
@@ -188,7 +197,7 @@ export function aiCommands(state: GameState): Envelope[] {
       if (bench && !need.size)
         for (const col of st.life!.colonies) {
           const thin = thinOre(state, st, col);
-          const deep = thin.length && oreAhead(state, st, col, thin) === null ? deepStep(state, st, col, colonyFlows(state, st, col), thin)?.tech : undefined;
+          const deep = thin.length && !surfaceWay(state, st, col, thin) ? deepStep(state, st, col, colonyFlows(state, st, col), thin)?.tech : undefined;
           if (deep) for (const id of closePrereqs(new Set([deep]))) if (!hasTech(st, id)) need.add(id);
         }
       // F6.0: after the first week, local vehicles (their chain) once the colony feeds itself.
@@ -335,7 +344,8 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[], 
   }
   for (const u of state.units) {
     if (u.kind !== 'vehicle' || u.owner !== st.id || !u.vehicle || u.vehicle.retrofit || u.status !== 'idle' || u.vehicle.task.kind !== 'idle' || !st.known) continue;
-    if (sent.has(u.id)) continue;
+    // KOMPLEKS-3.1: a vehicle analysing a tile stands still with no task; an order now would throw the scan away.
+    if (sent.has(u.id) || u.surveyEnd >= 0) continue;
     // A vehicle parked for lack of fuel waits for its stock (the dock refuels it first).
     // KOMPLEKS-3.1: a target beyond its range is no lack of fuel; that vehicle used to stand still for good.
     if (u.vehicle.warn && !u.vehicle.warn.startsWith('hedef menzil')) continue;
@@ -372,6 +382,8 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[], 
       if (!u.vehicle!.why) issue({ type: 'vehicle', op: 'order', unitIds: [u.id], task: 'explore', survey: true });
     };
     if (!adv) {
+      const cmd = deepScanCmd(state, st, findBody(state, u.bodyId)!, u);
+      if (cmd && !mine.some((e) => e.cmd.type === 'assign' && cmd.type === 'assign' && e.cmd.sector === cmd.sector) && issue(cmd)) continue;
       report();
       continue;
     }

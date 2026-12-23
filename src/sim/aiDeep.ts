@@ -4,18 +4,19 @@
  * a basic ore runs thin on its known surface -> technology for the deep scan -> a scan of own ground by an idle
  * team -> technology for galleries -> a gallery, a grid port and a mine on a deposit the scan has read. Where the
  * scans only gave a signal from below their reach, the better instruments are asked for and the tile is scanned again.
+ * KOMPLEKS-3.1: the sea bed counts as ground for a species that builds there (economy.digBlock), so an aquatic colony
+ * follows the same chain without any land.
  */
 import { mineOptions } from './mining';
 import { assignCandidates } from './assign';
 import { validateCommand, type Command } from './commands';
-import { deepScanLock, industryLimit, lowMark, planHour, surveyDone, usedSlots } from './economy';
+import { deepScanLock, digBlock, industryLimit, lowMark, planHour, surveyDone, usedSlots } from './economy';
 import type { ColonyFlows } from './life';
-import { isOcean } from './coords';
 import { depositKnowledge } from './knowledge';
-import { maxUndergroundSlots } from './constants';
+import { designOf } from './speciesRules';
 import { canExcavate, hasTech } from './research';
 import { findBody } from './orbit';
-import type { Body, Colony, GameState, PoliticalState, Resource, Sector } from './types';
+import type { Colony, GameState, PoliticalState, Resource, Sector } from './types';
 
 export interface DeepStep {
   cmd?: Command;
@@ -23,8 +24,6 @@ export interface DeepStep {
   tech?: string;
 }
 
-/** Own ground a gallery can be dug in at all (the excavate rule: solid land above its buried layer). */
-const diggable = (body: Body, q: Sector) => !isOcean(body, q) && maxUndergroundSlots(q.undergroundDepthM) > 0;
 const hasPort = (q: Sector) => (q.buildings.pylon ?? 0) + (q.undergroundBuildings.pylon ?? 0) > 0;
 
 /** The next step toward an underground source of one of `short` (null: nothing to do, or it is under way). */
@@ -33,7 +32,8 @@ export function deepStep(state: GameState, st: PoliticalState, col: Colony, f: C
   const body = findBody(state, col.bodyId)!;
   if (body.surfaceKind !== 'rocky') return null;
   const own = body.sectors.filter((q) => q.owner === st.id);
-  const ground = own.filter((q) => diggable(body, q));
+  const d = designOf(state, st.id);
+  const ground = own.filter((q) => digBlock(st, d, body, q) === null);
   if (!ground.length) return null;
   if (col.orders.some((o) => o.layer === 'underground' && !o.paused)) return null;
   // Nothing scanned yet: nothing below can be read, whatever the tile.
