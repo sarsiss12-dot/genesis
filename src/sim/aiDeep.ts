@@ -35,10 +35,19 @@ export function deepStep(state: GameState, st: PoliticalState, col: Colony, f: C
   const own = body.sectors.filter((q) => q.owner === st.id);
   const ground = own.filter((q) => diggable(body, q));
   if (!ground.length) return null;
-  const under = (q: Sector) => mineOptions(state, st, body, q.index, 'underground').filter((o) => !o.lock && short.includes(o.res));
+  if (col.orders.some((o) => o.layer === 'underground' && !o.paused)) return null;
+  // Nothing scanned yet: nothing below can be read, whatever the tile.
+  const blind = !st.deep?.[String(body.id)]?.length;
+  const read = new Map<number, ReturnType<typeof mineOptions>>();
+  const under = (q: Sector) => {
+    if (blind) return [];
+    let v = read.get(q.index);
+    if (!v) read.set(q.index, (v = mineOptions(state, st, body, q.index, 'underground').filter((o) => !o.lock && short.includes(o.res))));
+    return v;
+  };
   const served = new Set(own.filter((q) => (q.undergroundBuildings.mine ?? 0) > 0).flatMap((q) => under(q).map((o) => o.res)));
   const missing = short.filter((r) => !served.has(r));
-  if (!missing.length || col.orders.some((o) => o.layer === 'underground' && !o.paused)) return null;
+  if (!missing.length) return null;
   const free = (q: Sector) => q.excavatedSlots - usedSlots(q.undergroundBuildings);
   const sources = ground
     .map((q) => ({ q, best: under(q).filter((o) => missing.includes(o.res)).sort((a, b) => a.dist - b.dist || b.tonnes - a.tonnes)[0] }))

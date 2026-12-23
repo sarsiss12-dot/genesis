@@ -12,6 +12,7 @@ import { runClose } from './close.e2e.mjs';
 import { runK1 } from './k1.e2e.mjs';
 import { runK2 } from './k2.e2e.mjs';
 import { runK21 } from './k21.e2e.mjs';
+import { runK3 } from './k3.e2e.mjs';
 import { runT11 } from './t11.e2e.mjs';
 import { chromium } from 'playwright';
 
@@ -104,6 +105,18 @@ try {
     const browser = await chromium.launch();
     try {
       await runK21(browser, server.url, outDir, (name, pass, detail = '') => {
+        ok &&= !!pass;
+        console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
+      });
+    } finally {
+      await browser.close();
+    }
+  }
+  if (which === 'k3') {
+    // Quick run of the KOMPLEKS-3 checks alone (also part of 'ui').
+    const browser = await chromium.launch();
+    try {
+      await runK3(browser, server.url, outDir, (name, pass, detail = '') => {
         ok &&= !!pass;
         console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
       });

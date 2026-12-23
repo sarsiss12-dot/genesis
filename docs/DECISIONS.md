@@ -667,3 +667,32 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 ## DEC-0073 · 2026-12-23 · KABUL — Boş olduğu bilinen yere maden kurulmaz (KOMPLEKS-2.1, K21-3)
 - **Karar:** karo ve erişimdeki iki komşusu oyuncu tarafından analiz edilmiş ve boşsa maden modülü nedeniyle reddedilir. Biri bile analizsizse kurulabilir; kart yalnız "analizli maden yok" uyarısı verir, gizli yatak hakkında bilgi sızmaz.
 - **Gerekçe:** seyrek jeolojide böyle bir tesis malzeme ve işçi harcayıp hiç çalışmaz.
+
+## DEC-0074 · 2026-12-23 · KABUL — Görsel kimlik bağımsız katmanlardan oluşur ve yapıyla saklanır (KOMPLEKS-3, K3-2)
+- **Karar 1:** işlev, mimari aile (mekanik/biyoorganik), baz element, çözücü ve ırk imzası ayrı eksenlerdir; biri diğerini belirlemez. İki bor ırkından biri mekanik, diğeri biyoorganik olabilir.
+- **Karar 2:** ırk imzası beden planı, uzuv, simetri, örtü ve başlangıç gövdesinden türeyen tek tam sayıdır (kütle düzeni, yükseliş, destek, tekrar, çatı motifi, yüzey, çözücü, ırk tohumu). Yapı kurulurken `SiteArt` içine yazılır; sahip değişse de kurucusunun görünümü kalır.
+- **Karar 3:** mimari aile oyuncunun üretim tarzı seçimidir (pregame "Üretim ve mimari"). Simülasyon, maliyet, kapasite, kadro ve kaynak bu seçimi mimari için okumaz.
+- **Karar 4:** kayıt ve şema 16; eski kayıtlarda imza sahibinin türünden eklenir.
+
+## DEC-0075 · 2026-12-23 · KABUL — Yerli doğa baz element ve çözücüye bağlı aileler (KOMPLEKS-3, K3-3)
+- **Karar 1:** 28 büyüme biçimi; bir dünya kendi baz elementinin bildiği biçimlerden iklim ve dünya tohumuyla birkaçını kullanır. Deniz dibi biçimleri ayrıdır, karada görülmez.
+- **Karar 2:** topluluklar ve boşluklar küre çevresindeki gürültüden gelir; kameraya, sahibe ve kareye bağlı değildir. Flora stoku, jeoloji ve inşaat kuralı değişmez.
+- **Sınır:** uydurma yaşamdır, bilimsel biyoloji iddiası yoktur.
+
+## DEC-0076 · 2026-12-23 · KABUL — Modül görünür hacimdir; iki ayrı geometri ailesi (KOMPLEKS-3, K3-4/K3-5)
+- **Karar 1:** her modül kendi işlevini gösteren bir hacim ekler. Aynı türler tek banka hâlinde büyür; sıra katalogla sabittir. Aynı modül listesi her zaman aynı resmi verir.
+- **Karar 2:** mekanik ve biyoorganik aile ayrı çizim yordamlarıdır; biri diğerinin yeniden boyanmışı değildir.
+- **Karar 3:** yabancı koloni, yerli zeminin üstünde getirdiği soluk yatakta durur; yerel doğa değişmez.
+- **Karar 4:** hacimler kompleksin ayak izi içinde kalır; ayak izi, yuva ve kapasite (5/10/15) aynıdır.
+
+## DEC-0077 · 2026-12-23 · KABUL — Otomasyon koloni büyüklüğüne göre çalışır (KOMPLEKS-3, K3-6)
+- **Karar 1:** varsayılan stok hedefleri nüfusun kareköküyle büyür (25.000'e kadar ×1; 50.000 ×1,41; 500.000 ×4,47). Elle girilen hedef hiç değişmez.
+- **Karar 2:** aynı türdeki tam otomatik bölgeler zeminlerini birlikte planlar; yeni kompleksten önce var olan komplekste boş yer ve büyütme aranır. İşin durduğu bölgenin bütçesi öder, bölge başına en çok iki açık iş kalır. Tam otomatik bölge dışındaki karoya dokunulmaz.
+- **Karar 3:** yeni kompleks, komşusunun tek büyüme yuvasını ancak başka yer yoksa alır.
+- **Karar 4:** genişlik teknolojisi, dolu kompleksin yanında boş yer varsa önerilir. YZ aynı ihtiyacı ve aynı kuralları kullanır.
+- **Karar 5:** otomasyon yıkım yapmaz, işçi yokken sanayi önermez.
+- **Gerekçe:** 3.000 ve 500.000 kişilik koloninin hedefi aynıydı; büyük koloni 10–190 bin boş işçiyle "ihtiyaç yok" diyordu. Tek karoluk bölgeler birbirini görmeden 7–10 küçük kompleks kuruyordu.
+
+## DEC-0078 · 2026-12-23 · KABUL — Küçük biyoorganik YZ kolonisinde laboratuvar öne alınır (KOMPLEKS-3, K3-6)
+- **Karar:** çelik üretilince YZ biyolaboratuvarı kurar; besin ve sıvı yeterliyse iki araç büyüyene kadar geçici bilim önceliği verir. Oyuncunun iş gücü ayarlarına dokunmaz.
+- **Gerekçe:** mekanik koloni atölyeyle başlar, biyoorganik koloni laboratuvarsız başlar. 3.000 nüfusta boşta duran sanayi son işçileri tuttuğu için kurulan laboratuvarın kadrosu 0 kalıyordu.

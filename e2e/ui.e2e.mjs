@@ -14,6 +14,7 @@ import { runClose } from './close.e2e.mjs';
 import { runK1 } from './k1.e2e.mjs';
 import { runK2 } from './k2.e2e.mjs';
 import { runK21 } from './k21.e2e.mjs';
+import { runK3 } from './k3.e2e.mjs';
 import { runT11 } from './t11.e2e.mjs';
 
 const results = [];
@@ -233,6 +234,7 @@ export async function runUi(baseUrl, outDir) {
     k2: () => runK2(browser, baseUrl, outDir, check),
     // KOMPLEKS-2.1: abundance, normal scene, mineral layer, symbols, dark underground, deep scan.
     k21: () => runK21(browser, baseUrl, outDir, check),
+    k3: () => runK3(browser, baseUrl, outDir, check),
   };
   const only = process.env.UI_PART?.split(',');
   try {

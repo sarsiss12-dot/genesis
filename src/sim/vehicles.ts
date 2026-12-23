@@ -168,6 +168,20 @@ export interface VehicleStats {
   work: number;
 }
 export function vehicleStats(parts: VehicleParts): VehicleStats {
+  // Asked for every moving vehicle every tick: one frozen answer per set of parts.
+  let key = '';
+  for (const slot of VEHICLE_SLOTS) key += `${parts[slot] ?? ''}|`;
+  let s = STATS.get(key);
+  if (!s) {
+    if (STATS.size > 2000) STATS.clear();
+    s = readStats(parts);
+    Object.freeze(s.cost);
+    STATS.set(key, Object.freeze(s));
+  }
+  return s;
+}
+const STATS = new Map<string, VehicleStats>();
+function readStats(parts: VehicleParts): VehicleStats {
   const s: VehicleStats = { massT: 0, speedKmh: 0, carrier: null, burn100: 0, fuelCap: 0, rangeKm: 0, cargoT: 0, sight: 0, sampler: false, pressure: false, thermal: false, lifeCap: 0, cost: {}, work: 0 };
   for (const slot of VEHICLE_SLOTS) {
     const p = parts[slot] ? PART.get(parts[slot]!) : undefined;
@@ -549,8 +563,10 @@ export const isDocked = (state: GameState, u: Unit): boolean => {
   const body = findBody(state, u.bodyId);
   if (!body || u.status === 'moving') return false;
   const here = sectorOf(u.angle, body.sectors.length);
-  return docks(body, u.owner, u.vehicle!.look.cls, here).some((d) => d.sector === here);
+  return dockHere(body, u.owner, u.vehicle!.look.cls, here);
 };
+/** Whether a depot serves this very tile (no routes needed, unlike `docks`). */
+const dockHere = (body: Body, owner: Id, cls: VehicleClass, here: number): boolean => depotSectors(body, owner).some((d) => dockSpot(body, cls, d) === here);
 /** Fuel (kg/kWh) needed to drive a number of sectors. */
 export const fuelFor = (body: Body, burn100: number, sectors: number) => Math.ceil((sectors * arcKm(body) * burn100) / 100);
 /** Can the vehicle go to a sector and still reach a dock from there (with the safety margin)? */
@@ -900,7 +916,7 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
     const s = vehicleStats(v.look.parts);
     const n = body.sectors.length;
     const here = sectorOf(u.angle, n);
-    const docked = u.status !== 'moving' && docks(body, u.owner, v.look.cls, here).some((d) => d.sector === here);
+    const docked = u.status !== 'moving' && dockHere(body, u.owner, v.look.cls, here);
     const active = u.status === 'moving' || u.surveyEnd >= 0;
     // Auxiliary power: sensors while active; parked = asleep.
     if (active && v.power > 0) v.power--;

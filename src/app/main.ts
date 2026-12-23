@@ -1,7 +1,9 @@
 import { DEFAULT_CONFIG } from '../sim/worldgen';
 import type { WorldConfig } from '../sim/types';
 import { Game } from './game';
-import { siteGround } from './render';
+import { cardPreview, siteGround } from './render';
+import { complexSpriteStats } from './complexArt';
+import { isOcean } from '../sim/coords';
 import { layoutSystem, renderTime, unitAnchor } from './scale';
 import { reliefScale, surfaceFactor } from './relief';
 import { complexAtSlot, macroSlots, nearestFoot } from '../sim/macro';
@@ -84,6 +86,24 @@ function startGame(config: WorldConfig, loadQuick = false): void {
         const body = game.state.bodies.find((b) => b.id === bodyId)!;
         const sec = body.sectors[sector]!;
         return macroSlots(body, sec).filter((q, k) => q.usable && !complexAtSlot(sec, k)).length;
+      },
+      /** Drawn form of a standing complex: opaque share, centre height and a hash of the picture (KOMPLEKS-3 checks). */
+      complexForm: (id: number) => {
+        for (const b of game.state.bodies)
+          for (const q of b.sectors) {
+            const c = q.macro?.find((x) => x.id === id);
+            if (!c) continue;
+            const cv = cardPreview(game.state, q.owner, c, { sealed: isOcean(b, q) });
+            const d = cv.getContext('2d')!.getImageData(0, 0, cv.width, cv.height).data;
+            let lit = 0;
+            let hash = 7;
+            for (let k = 0; k < d.length; k += 4) {
+              if (Math.abs(d[k]! - d[0]!) + Math.abs(d[k + 1]! - d[1]!) + Math.abs(d[k + 2]! - d[2]!) > 24) lit++;
+              hash = (Math.imul(hash, 31) + d[k]! * 65536 + d[k + 1]! * 256 + d[k + 2]!) | 0;
+            }
+            return { lit: Math.round((lit * 4000) / d.length), hash, sprites: complexSpriteStats() };
+          }
+        return null;
       },
       workload: () => ({
         bodies: game.state.bodies.length,

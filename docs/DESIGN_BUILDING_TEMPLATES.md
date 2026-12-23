@@ -20,3 +20,10 @@ Read this document and inspect all three image references; use as visual grammar
 
 ## User decision — 2026-12-21
 A, B and C are accepted as the initial three architectural art directions for GENESIS. Additional art families may be added in future; the template registry must be extensible, without rewriting existing geometry recipes, breaking stable IDs/saves, or forcing a new style onto existing civilizations. Do not add further families now merely for breadth. Acceptance of the three concept directions is not acceptance of unreviewed implementation quality. Preserve the active F4.0 scope and report actual work.
+
+## KOMPLEKS-3 — fiziksel modüller (2026-12-23)
+- `src/app/moduleArt.ts`: 18 modül türünün her biri iki ayrı çizime sahip (mekanik ve biyoorganik).
+- Aynı türdeki modüller tek banka oluşturur; modül eklendikçe bankanın genişliği, yüksekliği ve sayısı artar. 1/3/5/10/15 modülün silüeti farklıdır.
+- Banka sırası katalogla, düzen ırk imzasıyla belirlenir. Modül ekleyip çıkarmak aynı resme döner.
+- Bütün hacimler ayak izinin içinde kalır. Ayak izi, 3 yuva ve 5/10/15 kapasite değişmedi.
+- Kararlar DEC-0076; görüntüler `docs/screenshots/KOMPLEKS-3/`.

@@ -33,6 +33,10 @@ const SC = {
   // KOMPLEKS-2.1: the same near view, and the whole home body, with the mineral layer on (off by default since K2.1).
   mineral2400: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 2400 }, t1: 300, t2: 1500, minerals: true },
   mineralfar: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 500 }, t1: 300, t2: 1500, minerals: true },
+  // KOMPLEKS-3: a dense city: every standing complex of the player filled to its limit with mixed modules (test set-up,
+  // the same rule in every build), near and at the distance where several tiles are in view.
+  city2400: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 2400 }, t1: 300, t2: 1500, city: true },
+  city1100: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 1100 }, t1: 300, t2: 1500, city: true },
   vehicles200: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 1100 }, t1: 300, t2: 1500, vehicles: 200 },
 }[scName];
 
@@ -87,6 +91,21 @@ for (let rep = 0; rep < reps; rep++) {
     await page.goto(`http://localhost:${4300 + i}/?${SC.query}`);
     if (SC.pregame) await pregameStart(page, SC.pregame);
     if (SC.minerals) await page.evaluate(() => window.__genesis.game.hudUi.setOverlay('survey', true));
+    if (SC.city)
+      await page.evaluate(() => {
+        const g = window.__genesis.game;
+        const s = g.state;
+        const FAM = { life: ['housing', 'admin'], food: ['farm', 'ranch', 'pump', 'tank'], energy: ['geothermal', 'battery', 'solar'], mine: ['mine'], industry: ['refinery', 'workshop'], science: ['biolab', 'techlab', 'observatory'], logistics: ['storage', 'tank'] };
+        for (const sec of s.bodies.find((x) => x.id === s.homeBodyId).sectors) {
+          if (sec.owner !== g.player) continue;
+          for (const c of sec.macro ?? [])
+            for (let k = c.modules.length; c.width > 0 && k < c.width * 5; k++) {
+              const type = FAM[c.family][k % FAM[c.family].length];
+              c.modules.push({ id: s.nextId++, type, tier: 's', units: 1, seed: k + 1 });
+              sec.buildings[type] = (sec.buildings[type] ?? 0) + 1;
+            }
+        }
+      });
     if (SC.buildings)
       await page.evaluate((count) => {
         const g = window.__genesis.game;

@@ -97,15 +97,19 @@ export function oreAhead(state: GameState, st: PoliticalState, col: Colony, shor
   const body = findBody(state, col.bodyId)!;
   const n = body.sectors.length;
   if (!short.length) return null;
-  for (let d = 1; d <= Math.min(AI_ORE_REACH, n - 1); d++)
-    for (const q of body.sectors) {
-      if (q.owner !== st.id) continue;
-      for (const side of [1, n - 1]) {
-        const way = Array.from({ length: d }, (_, k) => body.sectors[(q.index + side * (k + 1)) % n]!);
-        const goal = way[d - 1]!;
-        if (way.every((x) => x.owner === null && isKnown(st, body.id, x.index)) && depositKnowledge(state, st.id, body, goal, 'surface').items.some((x) => short.includes(x.resource))) return goal.index;
-      }
-    }
+  const rich = new Map<number, boolean>();
+  const holds = (q: Sector): boolean => {
+    let v = rich.get(q.index);
+    if (v === undefined) rich.set(q.index, (v = depositKnowledge(state, st.id, body, q, 'surface').items.some((x) => short.includes(x.resource))));
+    return v;
+  };
+  // One walk per own tile and side, dropped at the first tile that is taken or unknown (nearest first, then tile order).
+  let walks = body.sectors.flatMap((q) => (q.owner === st.id ? [{ from: q.index, side: 1 }, { from: q.index, side: n - 1 }] : []));
+  for (let d = 1; d <= Math.min(AI_ORE_REACH, n - 1) && walks.length; d++) {
+    const at = (w: { from: number; side: number }) => body.sectors[(w.from + w.side * d) % n]!;
+    walks = walks.filter((w) => at(w).owner === null && isKnown(st, body.id, at(w).index));
+    for (const w of walks) if (holds(at(w))) return at(w).index;
+  }
   return null;
 }
 

@@ -12,3 +12,18 @@ Fonksiyon + pregame A/B/C familyası + baz element grameri + fiziksel habitat + 
 ## Tasarruflu çeşitlendirme
 Örneğin iki fonksiyon (yaşam/bilim veya sanayi) × mevcut 3 aile × dört gramer. 24 ayrı çizim üretmek yerine mevcut geometry recipe üzerinde üç kontrollü alt parametre grubu: roof/outer shell curve vs facets, structural rib & support type, material seams/specularity/roughness. Habitat adapter gerçek pressure/port/ground kontaktı, biyolojik üretim için organik yapısal bağlantı, mekanikte panel/strut; seed ile ikincil modüller. Ana işlev ve aile silueti (kabaca %60), baz yapısal yorum (%25), kozmetik küçük farklılık (%15) sanat dengesi önerisi, numerik oyun mekanizması değil. Aynı bina türünde yalnız makul küçük ölçü değişimleri ve uyumlu soketler. Seed kalıcı, no random-on-reload, render preview ve gerçek oyun aynı. 
 Detail: statik gövde + kaplama + işlevsel parça + yüzey katmanı; shared path/gradient/shadow & caching. Yakın zoomda eğri, faset, kafes, kabuk farkı; uzak zoomda ortak işlev simgesi. Paftadaki konsept resim hazır sprite değil, fotoreal sahne veya harici 3D model değil. Diğer konseptteki benzer binalar bu yeni grameri kesin olarak sınırlandırmaz. Kullanıcıya örnek, actual test screenshots ayrı.
+
+## Uygulama durumu — KOMPLEKS-3 (2026-12-23)
+Bağımsız katmanlar (DEC-0074, DEC-0076):
+
+| Katman | Kaynak | Neyi belirler |
+|---|---|---|
+| İşlev | modül ve kompleks kataloğu (`macro.ts`) | hangi hacim çizilir |
+| Mimari aile | pregame "Üretim ve mimari" | mekanik (panel, kafes, kule, reaktör, boru) veya biyoorganik (kabuk, kese, damar, kök, zar) çizim yordamları |
+| Baz element | tür | gövdelerin profili ve malzemesi |
+| Çözücü | ırk imzasında | borular, damarlar ve depo dolgusu |
+| Irk imzası | beden planı, uzuv, simetri, örtü, başlangıç gövdesi | kütle düzeni, yükseliş, destek, tekrar, çatı motifi, yüzey, ırk tohumu |
+| Yerel çevre | gövdenin yerli yaşamı | yabancı kolonide soluk getirilmiş yatak |
+| Modüller | kompleksin modül listesi | bankaların sayısı, genişliği ve yüksekliği |
+
+Baz element mimari aileyi belirlemez. Aynı katmanlar ileride araç, gemi, istasyon ve şehirde kullanılabilir; bu pakette yalnız kara ve deniz dibi kompleksleri kullanır. Hibrit mimari yok.
