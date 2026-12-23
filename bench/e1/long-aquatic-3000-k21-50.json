@@ -10,6 +10,8 @@
   "B_RARE": 200,
   "B_SEPARATION": 203
  },
+ "spentOwnSurface": {},
+ "deepMines": 0,
  "side": {},
  "empty": {},
  "crises": 0,
@@ -265,5 +267,5 @@
  ],
  "errors": [],
  "sameAfterLoad": true,
- "msPerTick": 0.016132902890030443
+ "msPerTick": 0.01671488113203957
 }

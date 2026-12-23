@@ -70,6 +70,8 @@ export async function runClose(browser, baseUrl, outDir, check) {
     const cdp = await ctx.newCDPSession(page);
     const n = ph.name;
     // A sector on the visible face of the planet for the tap-alignment probe.
+    // The world is a random one: a tile with a unit on or beside it is no probe, a tap there rightly picks the unit
+    // (seen in 3 of 106 worlds). What the tap must select is unchanged.
     const probe = await page.evaluate(() => {
       const G = window.__genesis;
       const g = G.game;
@@ -78,8 +80,11 @@ export async function runClose(browser, baseUrl, outDir, check) {
       // The sector whose rim point is nearest the screen centre-left (clear of the HUD bars and drawer).
       let best = 0;
       let bd = Infinity;
-      for (let i = 0; i < b.sectors.length; i++) {
-        const a = ((i + 0.5) / b.sectors.length + g.renderRotation(b.id) + (g.camera.rot ?? 0) / (Math.PI * 2)) * Math.PI * 2;
+      const N = b.sectors.length;
+      const units = g.state.units.filter((u) => u.bodyId === b.id && u.layer !== 'orbit').map((u) => Math.floor((((u.angle % 1) + 1) % 1) * N));
+      for (let i = 0; i < N; i++) {
+        if (units.some((k) => Math.min((k - i + N) % N, (i - k + N) % N) <= 3)) continue;
+        const a = ((i + 0.5) / N + g.renderRotation(b.id) + (g.camera.rot ?? 0) / (Math.PI * 2)) * Math.PI * 2;
         const x = h.x + Math.cos(a) * h.r * 0.93;
         const y = h.y + Math.sin(a) * h.r * 0.93;
         const d = Math.hypot(x - innerWidth * 0.45, y - innerHeight * 0.5);

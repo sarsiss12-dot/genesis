@@ -11,12 +11,16 @@
   "B_SEPARATION": 35,
   "byproduct": 78
  },
+ "spentOwnSurface": {
+  "copper": 18,
+  "carbon": 19,
+  "silicate": 31
+ },
+ "deepMines": 3,
  "side": {
   "gold": 6
  },
- "empty": {
-  "wire": 30
- },
+ "empty": {},
  "crises": 0,
  "bad": 0,
  "impacts": 0,
@@ -68,7 +72,7 @@
    "day": 30,
    "people": 551943,
    "tiles": 25,
-   "mined": 34713,
+   "mined": 34763,
    "refined": 4978,
    "assayed": 32,
    "techs": 27,
@@ -271,5 +275,5 @@
  ],
  "errors": [],
  "sameAfterLoad": true,
- "msPerTick": 0.040708294762176564
+ "msPerTick": 0.035932037553272456
 }

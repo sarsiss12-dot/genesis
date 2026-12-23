@@ -10,6 +10,12 @@
   "B_RARE": 18,
   "B_SEPARATION": 20
  },
+ "spentOwnSurface": {
+  "copper": 235,
+  "carbon": 239,
+  "silicate": 284
+ },
+ "deepMines": 2,
  "side": {},
  "empty": {},
  "crises": 0,
@@ -265,5 +271,5 @@
  ],
  "errors": [],
  "sameAfterLoad": true,
- "msPerTick": 0.03596112636796043
+ "msPerTick": 0.033563465802891934
 }

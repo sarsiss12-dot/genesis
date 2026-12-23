@@ -11,6 +11,11 @@
   "B_SEPARATION": 16,
   "byproduct": 20
  },
+ "spentOwnSurface": {
+  "iron": 12,
+  "copper": 322
+ },
+ "deepMines": 1,
  "side": {
   "iron": 114
  },
@@ -276,5 +281,5 @@
  ],
  "errors": [],
  "sameAfterLoad": true,
- "msPerTick": 0.04177489652397261
+ "msPerTick": 0.04037451527968036
 }
