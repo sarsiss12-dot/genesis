@@ -317,6 +317,7 @@ Kullanıcının cihazında uygulama arka plandan/tam ekrandan dönünce HUD ve h
 CLOSE-01 hedefi vehicles200 için F6.3'e göre ≥%10 düşüştü. İki ayrı final A/B koşusunun 6 tekrarı birlikte (medyan): çizim 9,96 → 10,02 ms (değişim yok), çizim p95 15,8 → 18,5 ms, FPS 9,0 → 8,2, sim tick 0,317 → 0,350 ms. Simgeler kapalı ayrı build'de 10,31 ms: piktogramlar maliyeti açıklamıyor. Araç gövdesi için statik geometri+materyal önbelleği yapılmadı (prompt madde 01.2); tick artışı CLOSE-02/03 saatlik araç/otomasyon kontrollerinden. Tekrarlar arası oynama büyük (aynı build 9,8–16,4 ms). SwiftShader; gerçek cihaz yok.
 
 - **TERRAIN-1:** aynı sahnede çizim 9,16 → 10,07 ms (3/3 tekrar daha yavaş; `bench/t1-ab/`). Profilde arazi ve çapa hesabı ihmal edilebilir; neden ayrıştırılmadı.
+- **KOMPLEKS-2:** iki koşu (`bench/k2-ab/`). vehicles200 11,62 → 12,64 ve 15,80 → 12,97 ms; near2400 de iki koşuda ters yönde: sonuç yok. stress10k iki koşuda da ~%7 yavaş (12,16 → 13,10; 10,83 → 11,60). Uzak görünümdeki damar maliyeti `3de3410` ile giderildi (high1x 5,97 → 5,93).
 
 ## KI-0065 · AÇIK · Düşük — Otomasyon doğal akışta geniş kompleks kurmuyor (KOMPLEKS-1)
 40 günlük doğal koşularda (3k/50k/500k × kara/sucul, `bench/k1-flow-*.json`) otomasyon hiçbir kompleksi 2 veya 3 yuvaya büyütmedi: önce boş modülü dolduruyor ve başlangıç komplekslerinde yer bol. Büyütme yolu birim testinde (planAuto) ve oyuncu panelinde (gerçek dokunuş) doğrulandı; doğal otomasyonda görülmedi.

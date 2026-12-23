@@ -1,7 +1,7 @@
 # KOMPLEKS-2 — Keşif, genişleme ve gerçek madencilik · Sonuç raporu
 
 Tarih: 2026-12-23 · Dal `claude/inspiring-archimedes-ote1wf` · Taban `e99b912` (KOMPLEKS-1.1 / TERRAIN-1 teslimi).
-**Test edilen kod: `61980e4`** (UI e2e, M1/M7, başlangıçlar, doğal akışlar, hız karşılaştırması). Bundan sonra `src/` değişmedi; yalnız bir birim testi, ölçüm dosyaları ve belgeler eklendi.
+**Test edilen kod: `3de3410`** (verify, UI e2e, hız karşılaştırması). M1/M7, başlangıçlar ve doğal akışlar `61980e4` üzerinde koştu; ondan sonra yalnız damar çizimi (`veins.ts`, `render.ts`) değişti, simülasyon aynı. **Rapor commit'i** kodu değiştirmez.
 İstem: [prompts/KOMPLEKS-2.md](../prompts/KOMPLEKS-2.md) · Kararlar: DEC-0062 – DEC-0066.
 Main merge, PR, deploy, Render değişikliği ve ücretli işlem **yok**. **KOMPLEKS-3 ve F7 başlatılmadı.** Android yalnız Chromium emülasyonu; **gerçek cihaz KOŞULMADI**.
 
@@ -14,7 +14,7 @@ Main merge, PR, deploy, Render değişikliği ve ücretli işlem **yok**. **KOMP
 | K2-2 karakol | TAMAMLANDI | `f8d88c7` | komşu boş karo, ücretli ve süreli iş emriyle alınır |
 | K2-3 madencilik | TAMAMLANDI | `fc15a1c` | kompleks başına hedef, komşu karo erişimi, ortak saatlik zemin defteri |
 | K2-4 sağ panel | TAMAMLANDI | `a18570d`, `61980e4` | görsel ve 2–4 sayı önde, ayrıntılar açılır bölümde |
-| K2-5 kabul | KISMEN | `61980e4`, rapor commit'i | bütün otomatik kabul testleri geçti. **Gerçek Android yok** |
+| K2-5 kabul | KISMEN | `61980e4`, `3de3410`, rapor commit'i | bütün otomatik kabul testleri geçti. **Gerçek Android yok** |
 
 ## 2. Ne değişti
 
@@ -44,12 +44,12 @@ Mevcut kompleks görselleri korundu. Kart görsel, gerçek etkiler, kısa durum 
 
 | Kart (kara, 863×360) | Yükseklik (px) önce → sonra | Karakter önce → sonra |
 |---|---|---|
-| maden | 657 → 615 | 667 → 444 |
-| lojistik | 688 → 466 | 764 → 329 |
-| enerji | 624 → 432 | 643 → 275 |
-| besin | 676 → 448 | 785 → 349 |
+| maden | 657 → 602 | 667 → 444 |
+| lojistik | 688 → 463 | 764 → 329 |
+| enerji | 624 → 419 | 643 → 275 |
+| besin | 676 → 435 | 785 → 349 |
 
-Maden kartı daha az kısaldı, çünkü yeni hedef seçimi de içinde.
+Maden kartında yeni hedef seçimi de var, bu yüzden az kısaldı. Sucul 640×360'ta yazısı azaldı (609 → 537) ama **boyu 622'den 654 px'e uzadı**.
 
 ### Kayıt
 Sürüm 14. Eski kayıtlarda konum, hedef, görev, tasarım, yakıt ve emirler korunur; yalnız hız yeni tempoya geçer. Sahibinin yeraltında haklı olarak bildiği karolar bilinir kalır, yeni gizli bilgi eklenmez.
@@ -80,7 +80,7 @@ Sürüm 14. Eski kayıtlarda konum, hedef, görev, tasarım, yakıt ve emirler k
 ## 4. Testler ve ölçümler
 
 ### Birim ve arayüz
-- `npm run verify`: **@VERIFY@**; lint, tip denetimi ve derleme temiz.
+- `npm run verify`: **600/600**, 62 dosya; lint, tip denetimi ve derleme temiz.
 - UI e2e: **500 geçti / 0 başarısız** (TERRAIN-1 432 + `k2` 68). Ham: `e2e/results/ui-results.json`.
 
 `k2` testinin bulduğu ve düzeltilen hatalar:
@@ -88,6 +88,8 @@ Sürüm 14. Eski kayıtlarda konum, hedef, görev, tasarım, yakıt ve emirler k
 - "Yatağa git" karoyu ortalıyor, damar alt çubuğun altında kalıyordu.
 - Keşif kartı ve bildirimler açık karo kartının üstüne biniyor, küçük ekranda Onayla'yı örtüyordu.
 - HUD %70'te kart "Üniteler" sekmesine değiyordu; %120'de sayılar ilk bakışta görünmüyordu.
+
+Hız karşılaştırmasının bulduğu gerileme: uzak görünümde (high1x) taralı damarlar çizimi 4,83 → 6,15 ms'ye çıkarıyordu (`61980e4`, ham `bench/k2-ab/first-ab-*.json`). Uzakta damarlar artık kaynak başına tek, önbellekli şekil; §4'teki tablo düzeltmeden sonrasıdır.
 
 Eski `k1` testi yeni panel metinlerine ve açılır bölüme uyarlandı.
 
@@ -127,7 +129,18 @@ Altısında da kriz, geçersiz durum, defter uyuşmazlığı ve negatif stok yok
 Toplam yol 22.068 → 42.510 km, analiz 10 → 176 karo, rafine üreten 4/4. Yolda mahsur 7 araç-saati (TERRAIN-1'de bekleyen toplam da 7). **İki 3k kolonisinde araç yine yok** (KI-0055).
 
 ### Çizim ve hız A/B
-@AB@
+`node e2e/ab.mjs`, taban TERRAIN-1 (`8cb8073`) ↔ aday `3de3410`, SwiftShader emülasyonu, ×4 yavaşlatılmış işlemci, 3 tekrarın medyanı. Karşılaştırma tek başına koştu. Ham: `bench/k2-ab/ab-*.json`.
+
+| Sahne | Çizim (ms) | Çizim p95 (ms) | FPS | Sim tick (ms) |
+|---|---|---|---|---|
+| high1x (uzak) | 5,97 → 5,93 | 10,0 → 11,5 | 15,1 → 15,4 | 0,113 → 0,096 |
+| near2400 (yakın) | 11,07 → 12,93 | 25,0 → 27,5 | 6,9 → 5,9 | 0,169 → 0,196 |
+| vehicles200 | 15,80 → 12,97 | 29,0 → 25,9 | 6,3 → 7,2 | 0,440 → 0,323 |
+| stress10k | 10,83 → 11,60 | 17,4 → 20,0 | 7,8 → 7,6 | 0,198 → 0,203 |
+
+- Düşen tick yok. Makine bu kez gürültülüydü: aynı TERRAIN-1 derlemesi iki koşuda near2400'de 14,56 ve 11,07 ms verdi.
+- **near2400** ve **vehicles200** iki koşuda ters yönlere gitti (near2400 önce %20 düştü, sonra %17 arttı). Buradan ne kazanç ne gerileme çıkarılabilir.
+- **stress10k** iki koşuda da yaklaşık %7 yavaş (12,16 → 13,10 ve 10,83 → 11,60). Yakın görünümdeki damar çizimi olası neden, ayrıştırılmadı (KI-0064).
 
 ## 5. Görüntüler
 `docs/screenshots/KOMPLEKS-2/`; her adım kara ve deniz altı, 863×360 ve 640×360.
@@ -144,7 +157,16 @@ Toplam yol 22.068 → 42.510 km, analiz 10 → 176 karo, rafine üreten 4/4. Yol
 | maden hedefi | [10](../screenshots/KOMPLEKS-2/10-mine-target-land-863x360.png) | [10](../screenshots/KOMPLEKS-2/10-mine-target-subsea-640x360.png) |
 | rafineri | [12](../screenshots/KOMPLEKS-2/12-refinery-land-863x360.png) | [12](../screenshots/KOMPLEKS-2/12-refinery-subsea-640x360.png) |
 
-@PANEL@
+Panel önce (TERRAIN-1) ve sonra, aynı tohum, tick ve karo:
+
+| Kart | Önce | Sonra |
+|---|---|---|
+| maden, kara 863 | [önce](../screenshots/KOMPLEKS-2/00-before-mine-land-863x360.png) | [sonra](../screenshots/KOMPLEKS-2/00-after-mine-land-863x360.png) |
+| lojistik, kara 863 | [önce](../screenshots/KOMPLEKS-2/00-before-logistics-land-863x360.png) | [sonra](../screenshots/KOMPLEKS-2/00-after-logistics-land-863x360.png) |
+| enerji, kara 863 | [önce](../screenshots/KOMPLEKS-2/00-before-energy-land-863x360.png) | [sonra](../screenshots/KOMPLEKS-2/00-after-energy-land-863x360.png) |
+| inşa, kara 863 | [önce](../screenshots/KOMPLEKS-2/00-before-build-land-863x360.png) | [sonra](../screenshots/KOMPLEKS-2/00-after-build-land-863x360.png) |
+| maden, sucul 640 | [önce](../screenshots/KOMPLEKS-2/00-before-mine-aqua-640x360.png) | [sonra](../screenshots/KOMPLEKS-2/00-after-mine-aqua-640x360.png) |
+| besin, sucul 640 | [önce](../screenshots/KOMPLEKS-2/00-before-food-aqua-640x360.png) | [sonra](../screenshots/KOMPLEKS-2/00-after-food-aqua-640x360.png) |
 
 ## 6. Değişen dosyalar
 - **Yeni:** `src/sim/pace.ts`, `claim.ts`, `mining.ts`, `src/persist/k2Migration.ts`, `src/app/discovery.ts`, `effects.ts`, `mineCard.ts`, `veins.ts`; `tests/k2*.test.ts` (6 dosya) ve gerçek v13 kayıt fikstürü; `e2e/k2.e2e.mjs`; `bench/k2flow.bench.ts`.
@@ -161,6 +183,6 @@ Toplam yol 22.068 → 42.510 km, analiz 10 → 176 karo, rafine üreten 4/4. Yol
 6. Derin tarama ile analizi tek adımdır. Maden erişimi karo çözünürlüğündedir; damarın karo içindeki yeri hesaba katılmaz.
 7. Aynı saatte biten iki karakoldan düşük sıradaki devletinki geçerli olur.
 8. Bor oyunda ayrı bir kaynak değil, bu yüzden sembolü yok. Uygulamada ses altyapısı olmadığından bildirim sessiz.
-9. Otomasyon hâlâ 2–3 yuvaya büyümüyor (KI-0065); @VEH@
+9. Otomasyon hâlâ 2–3 yuvaya büyümüyor (KI-0065); 10.000 binalı sahnede çizim yaklaşık %7 yavaş (KI-0064).
 
 **Sonraki adım (başlatılmadı):** kullanıcının gerçek cihazda yeni bir dünyayla denemesi, ardından ayrı talimatla KOMPLEKS-3.

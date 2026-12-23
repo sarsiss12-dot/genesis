@@ -711,3 +711,9 @@ Yöntem: `e2e/ab.mjs`, Pixel 7 yatay emülasyonu, CPU 4×, kalite yüksek, aynı
 - UI e2e, dokuz bağımsız grup: **432 PASS / 0 FAIL**; ham `e2e/results/ui-results.json`. Ara koşularda `core` sağ tık kontrolü iki kez kaldı: gerçek gerilemeydi (`8cb8073` ile düzeltildi).
 - Bench (`72a6ce0`): `bench/t1-scenarios-M1/M7.json` (M1 12/12 rafine, kriz/kıtlık 0, 19/20 araç hareket, mahsur 25 sa), `bench/t1-flow-*.json` (6 doğal akış, sınır aşımı ve geçersiz durum 0), `bench/t1-start.json` (60 oyuncu + 60 YZ başlangıcı).
 - A/B (`1c391c3` ↔ `8cb8073`, `bench/t1-ab/`), çizim ms: high1x (uzak) 4,40 → 4,34; near2400 (yakın) 10,41 → 10,90; vehicles200 9,16 → 10,07; stress10k 8,78 → 9,15. vehicles200 artışı KI-0064'te.
+
+### TR-052 · 2026-12-23 · KOMPLEKS-2 · GEÇTİ (masaüstü Chromium + emülasyon; gerçek cihaz KOŞULMADI)
+- Kod `3de3410`. `npm run verify`: **62 dosya, 600/600**. Yeni: k2tempo, k2know, k2ui, k2claim, k2mine, k2panel (34 test) ve gerçek v13 kayıt fikstürü.
+- UI e2e, on bağımsız grup: **500 PASS / 0 FAIL**; ham `e2e/results/ui-results.json`. Yeni `k2` grubu 68 kontrol: keşif → analiz → karakol → maden → rafineri, gerçek dokunuşla, stok veya teknoloji verilmeden.
+- Bench (`61980e4`; sonrasında simülasyon değişmedi): `bench/k2-scenarios-M1/M7.json` (M1 12/12 rafine, kriz/kıtlık 0, nüfus TERRAIN-1 ile aynı, bekleyen araç-saati 25 → 108, yolda mahsur 0), `bench/k2-flow-*.json` (6 doğal akış, zincir 6/6), `bench/k2-start.json` (120 başlangıç, TERRAIN-1 ile birebir aynı).
+- A/B (`8cb8073` ↔ `3de3410`, `bench/k2-ab/`), çizim ms: high1x 5,97 → 5,93; near2400 11,07 → 12,93; vehicles200 15,80 → 12,97; stress10k 10,83 → 11,60. Gürültü büyük; ilk koşu `first-ab-*.json` (`61980e4`) high1x gerilemesini gösterdi, düzeltildi.
