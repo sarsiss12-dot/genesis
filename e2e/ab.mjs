@@ -30,6 +30,9 @@ const SC = {
   // F6.3-08: the true near view (on-screen home radius 2400 px: smoothed silhouette, ground strata, near
   // building/vehicle art, activity layer off). Same camera/workload in every build.
   near2400: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 2400 }, t1: 300, t2: 1500 },
+  // KOMPLEKS-2.1: the same near view, and the whole home body, with the mineral layer on (off by default since K2.1).
+  mineral2400: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 2400 }, t1: 300, t2: 1500, minerals: true },
+  mineralfar: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 500 }, t1: 300, t2: 1500, minerals: true },
   vehicles200: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 1100 }, t1: 300, t2: 1500, vehicles: 200 },
 }[scName];
 
@@ -83,6 +86,7 @@ for (let rep = 0; rep < reps; rep++) {
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     await page.goto(`http://localhost:${4300 + i}/?${SC.query}`);
     if (SC.pregame) await pregameStart(page, SC.pregame);
+    if (SC.minerals) await page.evaluate(() => window.__genesis.game.hudUi.setOverlay('survey', true));
     if (SC.buildings)
       await page.evaluate((count) => {
         const g = window.__genesis.game;

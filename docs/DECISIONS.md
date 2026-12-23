@@ -636,3 +636,30 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Karar 1:** kart; kompleks görseli, 2–4 sayısal etki, kısa durum ve gerekli eylemlerle açılır. Modül, kompleks, plan ve karo ayrıntıları kapalı bölümlerdedir; durduran neden her zaman görünür.
 - **Karar 2:** etkiler tek kaynaktan gelir (`effectFacts`): önizleme, kart ve katalog aynı sayıyı gösterir. Tesis kapasitesi "(tam kadro)" diye belirtilir; maden kartı son saatin gerçek tonunu ayrıca verir.
 - **Karar 3:** bildirim ve keşif kartı açık karo kartının veya onay düğmesinin üstüne binmez.
+
+## DEC-0067 · 2026-12-23 · KABUL — Jeoloji sürüm 2: seyrek, kümeli damarlar (KOMPLEKS-2.1, K21-1)
+- **Karar 1:** yeni tür dünyalarında kabuk rezerv sayılmaz; karoda yalnız üstünden damar geçiyorsa çıkarılacak maden vardır. Damarlar cevher bölgeleri çevresinde, dünya tohumundan hash ile yerleşir; oyunun rastgele akışlarını kullanmaz.
+- **Karar 2:** biçim ve derinlik damarda, ton karoda saklanır. Biçim görseldir; erişim ve verim karo çözünürlüğündedir.
+- **Karar 3:** klasik dünyalar ve eski kayıtlar değişmez (`Body.geology` yoksa eski zemin). Kayıt ve şema 15.
+- **Gerekçe:** eski üretimde boş karo yoktu; genişlemenin ve keşfin nedeni kalmıyordu.
+
+## DEC-0068 · 2026-12-23 · KABUL — "Maden bolluğu" toplam rezervi ölçekler, tabanı düşürmez (KOMPLEKS-2.1, K21-1)
+- **Karar 1:** %50–200, %25 adım, varsayılan %100; yalnız başlangıç gövdesi. Rezerv oranla, damar sayısı daha az artar; düşük ayarın damarları yüksek ayarda aynı yerdedir.
+- **Karar 2:** ilk madenin eriştiği yatakların tabanı vardır (silikat 9.000, demir 4.000, karbon 2.200, bakır 2.600 t); normal ayarda 15.000 / 5.000 / 2.800 / 3.200 t.
+- **Karar 3:** silikat 7.500'den 15.000 t'ye (taban 6.000'den 9.000'e) çıkarıldı: 50.000 nüfuslu koloni 60. günde silikatsız kalıyordu.
+
+## DEC-0069 · 2026-12-23 · KABUL — Yeraltı bilgisi taranan karo ve derinlikle sınırlı (KOMPLEKS-2.1, K21-2)
+- **Karar 1:** normal derin tarama 1.200 m'ye, "Bilimsel aletler" sonrası tarama 3.000 m'ye kadar okur. Erişimin altındaki damar adsız belirtidir ve kazılamaz.
+- **Karar 2:** teknoloji tek başına hiçbir karoyu açmaz. Okunmamış karoya süren damar, orada biten damardan ayırt edilemez.
+- **Karar 3:** ağ görünümü dünya tohumunu ve okunmamış damarları göndermez; tohumla jeoloji yeniden hesaplanabilirdi.
+
+## DEC-0070 · 2026-12-23 · KABUL — Normal görünüm etiketsiz, maden bilgisi ayrı katmanda (KOMPLEKS-2.1, K21-2)
+- **Karar 1:** maden katmanı varsayılan olarak kapalı. Açıkken damar başına bir sembol, 16–17 px, yakınlaştırmayla büyümez; uzakta element başına en çok bir sembol.
+- **Karar 2:** ton ve derinlik haritada değil karo kartında. Dokunma hedefi 44 px.
+
+## DEC-0071 · 2026-12-23 · KABUL — YZ bilinen madene karakolla ilerler (KOMPLEKS-2.1, K21-3)
+- **Karar:** temel bir madenin bilinen kendi rezervi bir tam stok hedefinin altına inince YZ, en çok 10 karo ötedeki en yakın analizli ve sahipsiz damara doğru komşu karoları alır. Yol keşfedilmiş ve sahipsiz olmalı. YZ gizli bilgi kullanmaz.
+
+## DEC-0072 · 2026-12-23 · KABUL — Yüklenen dünya kendi oyuncusunu getirir (KOMPLEKS-2.1)
+- **Karar:** tek oyunculu kayıtta oyuncu, YZ'nin yönetmediği devlettir; kayıt bunu belirtmiyorsa ilk devlet. Başka bir dünya yüklenince seçim sıfırlanır, kamera ana gezegene gider.
+- **Gerekçe:** kimlikler gövde sayısına bağlı; menünün varsayılan dünyasının oyuncu kimliği kullanılınca "Devam Et" çöküyor veya YZ devletini veriyordu.

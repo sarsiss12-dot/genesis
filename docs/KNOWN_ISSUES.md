@@ -4,6 +4,7 @@ Biçim: kimlik · durum (AÇIK / KAPALI) · etki · açıklama · ilgili görev.
 
 ## KI-0001 · AÇIK · Yüksek — Gerçek Android cihaz testi yok
 Tüm dokunmatik, yatay arayüz ve performans doğrulamaları masaüstü Chromium'un mobil emülasyonuyla yapılmaktadır. Bu, gerçek Android doğrulaması **değildir**. İlgili: F0-09, F10-04.
+- KOMPLEKS-2.1: maden sembolleri (16–17 px), maden katmanı ve bolluk ayarı yalnız 640×360 ve 863×360 emülasyonunda denendi. Gerçek cihaz yok.
 - F3.0: Nüfus/Yaşam paneli, zar ve oyun öncesi eklemeleri yalnızca Pixel 7 yatay ve 640×360 emülasyonunda denendi (TR-026). Gerçek cihaz yok.
 
 ## KI-0002 · AÇIK · Yüksek — Gerçek ağ testi yok
@@ -335,6 +336,13 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 ## KI-0068 · AÇIK · Düşük — Keşif ve genişleme kalanları (KOMPLEKS-2)
 - M1'de bekleyen araç-saati 25 → 108; yolda mahsur 0 (`bench/k2-scenarios-M1.json`, `strandedH`). İncelenen silisyum-metan 500k kolonisinde (54 saat) neden limanda batarya (kWh) şarjı; kalan saatler tek tek incelenmedi.
 - 80 başlangıcın 4'ünde gözcünün ulaşabileceği keşif hedefi yok (iki yanı su); nedeni kartta yazıyor.
-- YZ yeraltını taramıyor ve yeraltı madeni kurmuyor.
+- YZ yeraltını taramıyor ve yeraltı madeni kurmuyor. **KOMPLEKS-2.1:** aynı; YZ artık yüzeydeki bilinen damara karakolla ilerliyor (DEC-0071), ama %50 bollukta yüzey rezervi bitince seçeneği az (120 günde bir devlet −%5 nüfus).
 - Derin tarama ve analiz tek adım. Maden erişimi karo çözünürlüğünde: kendi karosu ve yanındaki iki karo (%70 verim).
 - Aynı saatte biten iki karakolda düşük devlet sırası öncelikli.
+
+## KI-0069 · AÇIK · Düşük — Seyrek jeolojinin denge kalanları (KOMPLEKS-2.1)
+- Bolluk ayarı ilk 40 günde üretimi değiştirmiyor (`bench/k21/flow-*.json`): başlangıç rezervi bu süreye yetiyor. Etki toplam zeminde ve uzun oyunda.
+- İlk yeni element çoğu başlangıçta daha geç: kara 3k/50k 72 → 108. saat, sucul 3k/50k 14 → 173, sucul 500k 20 → 393. Kara 500k'da erken (206 → 141).
+- Kara 500k doğal akışında rafine ürün 1.346 → 1.096 t. @@REF@@
+- 1.200 m altındaki adsız belirti çok oyunculu ağ görünümünde gönderilmiyor; oyuncu yalnız taradığı karonun okunabilen damarlarını görür.
+- Damar biçimi görseldir; kompleksin damara karo içi uzaklığı verimi etkilemez.

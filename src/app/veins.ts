@@ -140,7 +140,7 @@ export function drawVeins(ctx: CanvasRenderingContext2D, o: OverlayData, v: Vein
   const minerals = o.minerals || layer === 'underground';
   const cell = (TAU * v.r) / v.n;
   const list = o.survey.filter((s) => s.layer === layer);
-  if (!list.length || (!minerals && cell < 9)) return;
+  if (!list.length || (!minerals && cell < FAR_CELL)) return;
   // Buried shapes scale with the body; what lies at the surface has a size in pixels.
   const zoom = layer === 'surface' ? zoomStep(v.r) : 1;
   const shape = [layer, v.n, zoom, ...v.shape];
@@ -345,8 +345,9 @@ export function drawVeins(ctx: CanvasRenderingContext2D, o: OverlayData, v: Vein
     for (const q of best.values()) mark(q.s, q.it, q.d);
   }
 
-  // What lies open on the ground: a few loose rocks, in every view of the surface.
-  if (layer === 'surface' && cell >= 9) {
+  // What lies open on the ground: a few loose rocks. Not from far away: there they are single pixels around the
+  // whole ring, unseen, and filling them cost a fifth of the frame rate (bench/k21-ab/first-*).
+  if (layer === 'surface' && cell >= FAR_CELL) {
     if (cache.stones?.survey !== o.survey) {
       const by = new Map<string, Path2D>();
       const unit = Math.max(2.2, Math.min(9, c1 * 0.05)) / zoom;

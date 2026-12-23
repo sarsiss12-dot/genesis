@@ -2,6 +2,23 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — KOMPLEKS-2.1 (geliştirme dalında; dağıtılmadı)
+
+### Eklendi
+- **Maden bolluğu (DEC-0068):** pregame'de başlangıç gezegeninin toplam rezervi %50–200.
+- **İki tarama derinliği (DEC-0069):** 1.200 m ve "Bilimsel aletler" ile 3.000 m; daha derini adsız belirti.
+- Karo kartında dokunulan damarın tonu ve derinliği.
+
+### Değişti
+- **Jeoloji (DEC-0067):** yeni dünyalarda seyrek, kümeli, doğal biçimli damarlar ve boş karolar. Eski kayıtların zemini aynı.
+- **Maden görünümü (DEC-0070):** normal görünüm etiketsiz; "Kaynak" katmanının adı "Maden", semboller küçük ve sabit boyda; taranmamış yeraltı karanlık.
+- YZ, rezervi azalınca bilinen damara doğru genişliyor (DEC-0071).
+- Kayıt ve şema 15.
+
+### Düzeltildi
+- "Devam Et", gövde sayısı farklı dünyaların kaydında çöküyor veya yanlış devleti veriyordu (DEC-0072).
+- Kayıt yüklenince haritada önceki dünyanın damarları kalabiliyordu.
+
 ## [Yayınlanmamış] — KOMPLEKS-2 (geliştirme dalında; dağıtılmadı)
 
 ### Eklendi
