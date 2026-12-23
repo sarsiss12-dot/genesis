@@ -7,23 +7,48 @@
       "vehicles": {
         "style": "biological",
         "designs": 1,
-        "count": 0,
-        "km": 0,
-        "techH": 630,
-        "explored": 36,
-        "assayed": 9,
-        "refuels": 0,
+        "count": 2,
+        "km": 22899,
+        "techH": 184,
+        "explored": 38,
+        "assayed": 22,
+        "refuels": 11,
         "stuckH": 0,
         "strandedH": 0,
-        "units": [],
-        "noVehicle": "malzeme yetersiz: biomass 2/26",
-        "storages": 2
+        "units": [
+          {
+            "id": 285,
+            "cls": "sub",
+            "km": 14768,
+            "task": "idle",
+            "status": "idle",
+            "mapped": 3,
+            "assayed": 6,
+            "trips": 6,
+            "stuckH": 0,
+            "why": "s3 için s4 sektörüne ileri depo (depolama) kurun"
+          },
+          {
+            "id": 286,
+            "cls": "sub",
+            "km": 8131,
+            "task": "idle",
+            "status": "idle",
+            "mapped": 0,
+            "assayed": 3,
+            "trips": 3,
+            "stuckH": 0,
+            "why": "s3 için s4 sektörüne ileri depo (depolama) kurun"
+          }
+        ],
+        "noVehicle": null,
+        "storages": 5
       },
       "research": {
-        "researched": 9
+        "researched": 12
       },
       "gross": {
-        "mined": 6201,
+        "mined": 6858,
         "made": 846,
         "firstMinedH": 2,
         "firstMadeH": 5,
@@ -31,7 +56,7 @@
         "firstRefinedH": 62
       },
       "foodNet": 8,
-      "ms": 1076
+      "ms": 1768
     },
     {
       "species": "silisyum-metan sucul otçul",
@@ -41,23 +66,23 @@
         "style": "biological",
         "designs": 1,
         "count": 2,
-        "km": 82344,
-        "techH": 195,
-        "explored": 36,
+        "km": 84648,
+        "techH": 156,
+        "explored": 35,
         "assayed": 13,
-        "refuels": 39,
+        "refuels": 42,
         "stuckH": 0,
         "strandedH": 0,
         "units": [
           {
             "id": 342,
             "cls": "sub",
-            "km": 76715,
+            "km": 79019,
             "task": "refuel",
             "status": "moving",
             "mapped": 0,
             "assayed": 2,
-            "trips": 34,
+            "trips": 36,
             "stuckH": 0,
             "why": null
           },
@@ -81,7 +106,7 @@
         "researched": 27
       },
       "gross": {
-        "mined": 11441,
+        "mined": 11442,
         "made": 1496,
         "firstMinedH": 1,
         "firstMadeH": 1,
@@ -89,7 +114,7 @@
         "firstRefinedH": 57
       },
       "foodNet": 808,
-      "ms": 991
+      "ms": 1416
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -98,31 +123,56 @@
       "vehicles": {
         "style": "biological",
         "designs": 1,
-        "count": 0,
-        "km": 0,
-        "techH": 412,
+        "count": 2,
+        "km": 8756,
+        "techH": 94,
         "explored": 51,
         "assayed": 61,
-        "refuels": 0,
+        "refuels": 2,
         "stuckH": 0,
         "strandedH": 0,
-        "units": [],
-        "noVehicle": "malzeme yetersiz: biomass 2/24",
-        "storages": 2
+        "units": [
+          {
+            "id": 293,
+            "cls": "land",
+            "km": 6880,
+            "task": "idle",
+            "status": "idle",
+            "mapped": 0,
+            "assayed": 2,
+            "trips": 2,
+            "stuckH": 0,
+            "why": "s26 için sahip olunan ara sektör yok; daha büyük depolu tasarım gerekir (en az 1127 kapasite)"
+          },
+          {
+            "id": 297,
+            "cls": "land",
+            "km": 1876,
+            "task": "idle",
+            "status": "idle",
+            "mapped": 0,
+            "assayed": 0,
+            "trips": 0,
+            "stuckH": 0,
+            "why": "s26 için sahip olunan ara sektör yok; daha büyük depolu tasarım gerekir (en az 1127 kapasite)"
+          }
+        ],
+        "noVehicle": null,
+        "storages": 6
       },
       "research": {
-        "researched": 15
+        "researched": 14
       },
       "gross": {
-        "mined": 6134,
-        "made": 832,
+        "mined": 6367,
+        "made": 359,
         "firstMinedH": 3,
         "firstMadeH": 6,
-        "refined": 732,
+        "refined": 264,
         "firstRefinedH": 67
       },
       "foodNet": 15,
-      "ms": 682
+      "ms": 1196
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -132,23 +182,23 @@
         "style": "biological",
         "designs": 1,
         "count": 2,
-        "km": 12508,
-        "techH": 203,
+        "km": 14389,
+        "techH": 94,
         "explored": 51,
         "assayed": 61,
-        "refuels": 2,
+        "refuels": 6,
         "stuckH": 0,
         "strandedH": 0,
         "units": [
           {
             "id": 361,
             "cls": "land",
-            "km": 8756,
+            "km": 10637,
             "task": "idle",
             "status": "idle",
             "mapped": 0,
-            "assayed": 2,
-            "trips": 2,
+            "assayed": 4,
+            "trips": 4,
             "stuckH": 0,
             "why": "s26 için sahip olunan ara sektör yok; daha büyük depolu tasarım gerekir (en az 1127 kapasite)"
           },
@@ -166,21 +216,21 @@
           }
         ],
         "noVehicle": null,
-        "storages": 7
+        "storages": 6
       },
       "research": {
         "researched": 25
       },
       "gross": {
-        "mined": 12426,
-        "made": 1608,
+        "mined": 12288,
+        "made": 1600,
         "firstMinedH": 1,
         "firstMadeH": 1,
-        "refined": 1462,
+        "refined": 1454,
         "firstRefinedH": 57
       },
       "foodNet": 1105,
-      "ms": 665
+      "ms": 1121
     }
   ]
 }

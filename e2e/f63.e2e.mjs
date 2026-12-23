@@ -353,6 +353,9 @@ export async function runF63(browser, baseUrl, outDir, check) {
       if (n === 'pc') await page.screenshot({ path: `${SHOTS}07-near-strata-${n}.png` });
       const gr = await page.evaluate(() => {
         const g = window.__genesis.game;
+        // The grade is off on low quality, and a busy test machine makes the automatic quality step down: pinned here.
+        g.settings.autoQuality = false;
+        g.setQuality('high');
         g.settings.grade = true;
         g.applyHudSettings();
         g.saveSettings();

@@ -1,0 +1,129 @@
+{
+ "seed": "k21",
+ "abundance": 100,
+ "days": 120,
+ "events": {},
+ "invalid": [],
+ "rows": [
+  {
+   "ai": false,
+   "mined": 5779,
+   "refined": 0,
+   "made": 30,
+   "tiles": 12,
+   "people": 56700,
+   "mineTiles": 1,
+   "minesWithOre": 1,
+   "analysed": 3,
+   "deep": 0,
+   "galleries": 0,
+   "deepMines": 0,
+   "techs": [],
+   "stock": {
+    "silicate": 4515,
+    "iron": 2257,
+    "copper": 1204,
+    "carbon": 903
+   },
+   "widths": [
+    16,
+    0,
+    0
+   ],
+   "negative": 0
+  },
+  {
+   "ai": true,
+   "mined": 20281,
+   "refined": 2009,
+   "made": 2202,
+   "tiles": 32,
+   "people": 94558,
+   "mineTiles": 1,
+   "minesWithOre": 1,
+   "analysed": 4,
+   "deep": 0,
+   "galleries": 0,
+   "deepMines": 0,
+   "techs": [
+    "B_UNDERGROUND",
+    "B_DEEP_SURVEY",
+    "C_INSTRUMENTS"
+   ],
+   "stock": {
+    "silicate": 5817,
+    "iron": 4240,
+    "copper": 1551,
+    "carbon": 1162
+   },
+   "widths": [
+    14,
+    0,
+    0
+   ],
+   "negative": 0
+  },
+  {
+   "ai": true,
+   "mined": 27933,
+   "refined": 5320,
+   "made": 6095,
+   "tiles": 12,
+   "people": 110700,
+   "mineTiles": 1,
+   "minesWithOre": 1,
+   "analysed": 25,
+   "deep": 1,
+   "galleries": 0,
+   "deepMines": 0,
+   "techs": [
+    "B_UNDERGROUND",
+    "B_DEEP_SURVEY",
+    "C_INSTRUMENTS"
+   ],
+   "stock": {
+    "silicate": 6309,
+    "iron": 2108,
+    "copper": 984,
+    "carbon": 797
+   },
+   "widths": [
+    20,
+    2,
+    1
+   ],
+   "negative": 0
+  },
+  {
+   "ai": true,
+   "mined": 16636,
+   "refined": 1735,
+   "made": 1907,
+   "tiles": 32,
+   "people": 74244,
+   "mineTiles": 1,
+   "minesWithOre": 1,
+   "analysed": 8,
+   "deep": 0,
+   "galleries": 0,
+   "deepMines": 0,
+   "techs": [
+    "B_UNDERGROUND",
+    "B_DEEP_SURVEY",
+    "C_INSTRUMENTS"
+   ],
+   "stock": {
+    "silicate": 7064,
+    "iron": 2580,
+    "copper": 1376,
+    "carbon": 1032
+   },
+   "widths": [
+    14,
+    0,
+    0
+   ],
+   "negative": 0
+  }
+ ]
+}

@@ -1,0 +1,340 @@
+{
+  "when": "2026-12-23T15:22:57.487Z",
+  "commit": "216740d",
+  "parts": [
+    "k2"
+  ],
+  "chromium": "158.0.8127.88",
+  "results": [
+    {
+      "name": "k2 (land 863x360): the known ground starts as hatched \"?\" signals; elements are named only on analysed tiles, and no notice is shown for what was known from the start",
+      "ok": true,
+      "detail": "{\"signals\":6,\"named\":[0,1,2],\"assayed\":[0,1,2],\"shown\":0}"
+    },
+    {
+      "name": "k2 (land 863x360): one tap on \"Otomatik keşif\" sends the team on its own way to unknown ground",
+      "ok": true,
+      "detail": "{\"autoText\":\"Otomatik keşif · ekip #24 → s62 ~7 sa\",\"sent\":{\"id\":24,\"kind\":\"scout\",\"status\":\"moving\",\"kmh\":208}}"
+    },
+    {
+      "name": "k2 (land 863x360): the first analysis of a new element shows its own card (square symbol in the element's colour, name, place) inside the screen",
+      "ok": true,
+      "detail": "{\"hour\":79,\"fresh\":[\"aluminum\"],\"note\":{\"text\":\"Al YENİ ELEMENT KEŞFEDİLDİ Alüminyum — Al Home · karo 46 · yüzey Yatağa git\",\"tiles\":[[\"Al\",\"#94a5b1\"]],\"inside\":true},\"shown\":1}"
+    },
+    {
+      "name": "k2 (land 863x360): \"Yatağa git\" opens that tile; its veins are named and coloured now, no longer hatched",
+      "ok": true,
+      "detail": "{\"find\":46,\"sel\":46,\"items\":[\"aluminum\"],\"signal\":0}"
+    },
+    {
+      "name": "k2 (land 863x360): two days and 4 analyses later there was one card per find and none twice",
+      "ok": true,
+      "detail": "{\"shown\":2,\"found\":{\"silicate\":-1,\"carbon\":-1,\"iron\":-1,\"copper\":-1,\"aluminum\":79,\"gold\":106},\"known\":[34,60],\"assayed\":[3,11]}"
+    },
+    {
+      "name": "k2 (land 863x360): only known tiles beside the own land offer an outpost; every other one gives its reason or no offer, and no foreign ground offers building",
+      "ok": true,
+      "detail": "{\"can\":[32,63],\"refused\":[{\"i\":37,\"side\":false,\"go\":false,\"why\":\"toprağınıza komşu değil\",\"slots\":0},{\"i\":38,\"side\":false,\"go\":false,\"why\":\"toprağınıza komşu değil\",\"slots\":0},{\"i\":39,\"side\":false,\"go\":false,\"why\":\"toprağınıza komşu değil\",\"slots\":0}],\"none\":4}"
+    },
+    {
+      "name": "k2 (land 863x360): a tap on the tile and on \"Karakol kur\" orders the outpost with its material; cancelling returns it",
+      "ok": true,
+      "detail": "{\"goal\":32,\"info\":\"120 silikat (taş), 20 çelik · ~36 sa · yapı yeri yok (dağ)\",\"job\":{\"id\":361,\"kind\":\"claim\",\"sector\":32,\"held\":140},\"running\":\"Karakol: %0 · ekip yolda ~4 saİptal\",\"silicate\":[2779,2678,2798]}"
+    },
+    {
+      "name": "k2 (land 863x360): the finished outpost makes the tile own land (drawn as an outpost); its card has the three building places now",
+      "ok": true,
+      "detail": "{\"hour\":161,\"own\":[32,33],\"outposts\":1,\"slotsNow\":[{\"t\":\"Kilitli dağ: zemin fazla engebeli (4389 m fark, en çok 160 m)\",\"off\":true},{\"t\":\"Kilitli dağ: zemin fazla engebeli (1583 m fark, en çok 160 m)\",\"off\":true},{\"t\":\"Kilitli dağ: zemin fazla engebeli (1027 m fark, en çok 160 m)\",\"off\":true}]}"
+    },
+    {
+      "name": "k2 (land 863x360): the panel accepts a mine complex on own analysed ground with the colony's own stock",
+      "ok": true,
+      "detail": "{\"goal\":32,\"site\":2,\"hour\":167,\"tried\":[[2,true,\"Erişimde: Cu ~9900 t · C ~2500 t · SiOₓ ~14k t · Fe ~4300 t\"]]}"
+    },
+    {
+      "name": "k2 (land 863x360): the card says what a mine would reach, or warns that nothing analysed is in reach",
+      "ok": true,
+      "detail": "[[2,true,\"Erişimde: Cu ~9900 t · C ~2500 t · SiOₓ ~14k t · Fe ~4300 t\"]]"
+    },
+    {
+      "name": "k2 (land 863x360): the build panel shows the function at a glance: art, what it does and its real output without scrolling; cost, time, workers and power below",
+      "ok": true,
+      "detail": "{\"pick\":{\"text\":\"Maden Erişimde: Cu ~9900 t · C ~2500 t · SiOₓ ~14k t · Fe ~4300 t Yataktan element çıkarır +20 t/sa maden · −50 kW − 1 +\",\"art\":true,\"top\":226,\"seen\":true},\"cost\":[\"Maliyet: 100 silikat (taş), 30 çelik\",\"~74 sa süre 200 işçi ister 50 kW ister 1/5 modül\",\"+20 t/sa maden −50 kW\"]}"
+    },
+    {
+      "name": "k2 (land 863x360): a tap on the finished building opens it: state, two to four numbers, and its reachable elements as square tiles with their tonnes",
+      "ok": true,
+      "detail": "{\"what\":{\"head\":\"Maden kompleksi Çalışıyor\",\"fx\":\"200/200 işçi 50/50 kW alıyor\"},\"list\":[{\"res\":\"copper\",\"off\":false,\"text\":\"Cu ~9700 t\"},{\"res\":\"carbon\",\"off\":false,\"text\":\"C ~2300 t\"},{\"res\":\"silicate\",\"off\":false,\"text\":\"SiOₓ ~13k t\"},{\"res\":\"iron\",\"off\":false,\"text\":\"Fe ~4000 t\"}]}"
+    },
+    {
+      "name": "k2 (land 863x360): a tap on an element makes it the one target; the card tells the last hour's real tonnes from the reserve and the most it can dig",
+      "ok": true,
+      "detail": "{\"want\":\"iron\",\"full\":[],\"dug\":{\"target\":{\"res\":\"iron\"},\"hours\":1,\"ground\":13,\"mined\":32},\"real\":{\"text\":\"13 t/sa son saat\",\"name\":\"Demir\",\"info\":\"~4.000 t kalan (tahmini) · en çok 13 t/sa · komşu karodan, verim %70\",\"why\":\"\"},\"a\":237}"
+    },
+    {
+      "name": "k2 (land 863x360): the run finishes",
+      "ok": false,
+      "detail": "TimeoutError: locator.tap: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#card [data-role=\"tp-add\"]')\u001b[22m\n"
+    },
+    {
+      "name": "k2 (land 863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "k2 (land 640x360): the known ground starts as hatched \"?\" signals; elements are named only on analysed tiles, and no notice is shown for what was known from the start",
+      "ok": true,
+      "detail": "{\"signals\":6,\"named\":[0,1,2],\"assayed\":[0,1,2],\"shown\":0}"
+    },
+    {
+      "name": "k2 (land 640x360): one tap on \"Otomatik keşif\" sends the team on its own way to unknown ground",
+      "ok": true,
+      "detail": "{\"autoText\":\"Otomatik keşif · ekip #24 → s62 ~7 sa\",\"sent\":{\"id\":24,\"kind\":\"scout\",\"status\":\"moving\",\"kmh\":208}}"
+    },
+    {
+      "name": "k2 (land 640x360): the first analysis of a new element shows its own card (square symbol in the element's colour, name, place) inside the screen",
+      "ok": true,
+      "detail": "{\"hour\":79,\"fresh\":[\"aluminum\"],\"note\":{\"text\":\"Al YENİ ELEMENT KEŞFEDİLDİ Alüminyum — Al Home · karo 46 · yüzey Yatağa git\",\"tiles\":[[\"Al\",\"#94a5b1\"]],\"inside\":true},\"shown\":1}"
+    },
+    {
+      "name": "k2 (land 640x360): \"Yatağa git\" opens that tile; its veins are named and coloured now, no longer hatched",
+      "ok": true,
+      "detail": "{\"find\":46,\"sel\":46,\"items\":[\"aluminum\"],\"signal\":0}"
+    },
+    {
+      "name": "k2 (land 640x360): two days and 4 analyses later there was one card per find and none twice",
+      "ok": true,
+      "detail": "{\"shown\":2,\"found\":{\"silicate\":-1,\"carbon\":-1,\"iron\":-1,\"copper\":-1,\"aluminum\":79,\"gold\":106},\"known\":[34,60],\"assayed\":[3,11]}"
+    },
+    {
+      "name": "k2 (land 640x360): only known tiles beside the own land offer an outpost; every other one gives its reason or no offer, and no foreign ground offers building",
+      "ok": true,
+      "detail": "{\"can\":[32,63],\"refused\":[{\"i\":37,\"side\":false,\"go\":false,\"why\":\"toprağınıza komşu değil\",\"slots\":0},{\"i\":38,\"side\":false,\"go\":false,\"why\":\"toprağınıza komşu değil\",\"slots\":0},{\"i\":39,\"side\":false,\"go\":false,\"why\":\"toprağınıza komşu değil\",\"slots\":0}],\"none\":4}"
+    },
+    {
+      "name": "k2 (land 640x360): a tap on the tile and on \"Karakol kur\" orders the outpost with its material; cancelling returns it",
+      "ok": true,
+      "detail": "{\"goal\":32,\"info\":\"120 silikat (taş), 20 çelik · ~36 sa · yapı yeri yok (dağ)\",\"job\":{\"id\":361,\"kind\":\"claim\",\"sector\":32,\"held\":140},\"running\":\"Karakol: %0 · ekip yolda ~4 saİptal\",\"silicate\":[2779,2678,2798]}"
+    },
+    {
+      "name": "k2 (land 640x360): the finished outpost makes the tile own land (drawn as an outpost); its card has the three building places now",
+      "ok": true,
+      "detail": "{\"hour\":161,\"own\":[32,33],\"outposts\":1,\"slotsNow\":[{\"t\":\"Kilitli dağ: zemin fazla engebeli (4389 m fark, en çok 160 m)\",\"off\":true},{\"t\":\"Kilitli dağ: zemin fazla engebeli (1583 m fark, en çok 160 m)\",\"off\":true},{\"t\":\"Kilitli dağ: zemin fazla engebeli (1027 m fark, en çok 160 m)\",\"off\":true}]}"
+    },
+    {
+      "name": "k2 (land 640x360): the panel accepts a mine complex on own analysed ground with the colony's own stock",
+      "ok": true,
+      "detail": "{\"goal\":32,\"site\":2,\"hour\":167,\"tried\":[[2,true,\"Erişimde: Cu ~9900 t · C ~2500 t · SiOₓ ~14k t · Fe ~4300 t\"]]}"
+    },
+    {
+      "name": "k2 (land 640x360): the card says what a mine would reach, or warns that nothing analysed is in reach",
+      "ok": true,
+      "detail": "[[2,true,\"Erişimde: Cu ~9900 t · C ~2500 t · SiOₓ ~14k t · Fe ~4300 t\"]]"
+    },
+    {
+      "name": "k2 (land 640x360): the build panel shows the function at a glance: art, what it does and its real output without scrolling; cost, time, workers and power below",
+      "ok": true,
+      "detail": "{\"pick\":{\"text\":\"Maden Erişimde: Cu ~9900 t · C ~2500 t · SiOₓ ~14k t · Fe ~4300 t Yataktan element çıkarır +20 t/sa maden · −50 kW − 1 +\",\"art\":true,\"top\":226,\"seen\":true},\"cost\":[\"Maliyet: 100 silikat (taş), 30 çelik\",\"~74 sa süre 200 işçi ister 50 kW ister 1/5 modül\",\"+20 t/sa maden −50 kW\"]}"
+    },
+    {
+      "name": "k2 (land 640x360): a tap on the finished building opens it: state, two to four numbers, and its reachable elements as square tiles with their tonnes",
+      "ok": true,
+      "detail": "{\"what\":{\"head\":\"Maden kompleksi Çalışıyor\",\"fx\":\"200/200 işçi 50/50 kW alıyor\"},\"list\":[{\"res\":\"copper\",\"off\":false,\"text\":\"Cu ~9700 t\"},{\"res\":\"carbon\",\"off\":false,\"text\":\"C ~2300 t\"},{\"res\":\"silicate\",\"off\":false,\"text\":\"SiOₓ ~13k t\"},{\"res\":\"iron\",\"off\":false,\"text\":\"Fe ~4000 t\"}]}"
+    },
+    {
+      "name": "k2 (land 640x360): a tap on an element makes it the one target; the card tells the last hour's real tonnes from the reserve and the most it can dig",
+      "ok": true,
+      "detail": "{\"want\":\"iron\",\"full\":[],\"dug\":{\"target\":{\"res\":\"iron\"},\"hours\":1,\"ground\":13,\"mined\":32},\"real\":{\"text\":\"13 t/sa son saat\",\"name\":\"Demir\",\"info\":\"~4.000 t kalan (tahmini) · en çok 13 t/sa · komşu karodan, verim %70\",\"why\":\"\"},\"a\":237}"
+    },
+    {
+      "name": "k2 (land 640x360): the run finishes",
+      "ok": false,
+      "detail": "TimeoutError: locator.tap: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#card [data-role=\"tp-add\"]')\u001b[22m\n"
+    },
+    {
+      "name": "k2 (land 640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "k2 (subsea 863x360): the known ground starts as hatched \"?\" signals; elements are named only on analysed tiles, and no notice is shown for what was known from the start",
+      "ok": true,
+      "detail": "{\"signals\":2,\"named\":[9,10,11],\"assayed\":[9,10,11],\"shown\":0}"
+    },
+    {
+      "name": "k2 (subsea 863x360): one tap on \"Otomatik keşif\" sends the team on its own way to unknown ground",
+      "ok": true,
+      "detail": "{\"autoText\":\"Otomatik keşif · ekip #24 → s8 ~4 sa\",\"sent\":{\"id\":24,\"kind\":\"scout\",\"status\":\"moving\",\"kmh\":208}}"
+    },
+    {
+      "name": "k2 (subsea 863x360): the first analysis of a new element shows its own card (square symbol in the element's colour, name, place) inside the screen",
+      "ok": true,
+      "detail": "{\"hour\":13,\"fresh\":[\"titanium\"],\"note\":{\"text\":\"Ti YENİ ELEMENT KEŞFEDİLDİ Titanyum — Ti Home · karo 8 · yüzey Yatağa git\",\"tiles\":[[\"Ti\",\"#7288ae\"]],\"inside\":true},\"shown\":1}"
+    },
+    {
+      "name": "k2 (subsea 863x360): \"Yatağa git\" opens that tile; its veins are named and coloured now, no longer hatched",
+      "ok": true,
+      "detail": "{\"find\":8,\"sel\":8,\"items\":[\"titanium\"],\"signal\":0}"
+    },
+    {
+      "name": "k2 (subsea 863x360): two days and 2 analyses later there was one card per find and none twice",
+      "ok": true,
+      "detail": "{\"shown\":1,\"found\":{\"silicate\":-1,\"carbon\":-1,\"iron\":-1,\"copper\":-1,\"titanium\":10},\"known\":[15,29],\"assayed\":[3,6]}"
+    },
+    {
+      "name": "k2 (subsea 863x360): only known tiles beside the own land offer an outpost; every other one gives its reason or no offer, and no foreign ground offers building",
+      "ok": true,
+      "detail": "{\"can\":[8,22],\"refused\":[{\"i\":0,\"side\":false,\"go\":false,\"why\":\"toprağınıza komşu değil\",\"slots\":0},{\"i\":1,\"side\":false,\"go\":false,\"why\":\"toprağınıza komşu değil\",\"slots\":0},{\"i\":2,\"side\":false,\"go\":false,\"why\":\"toprağınıza komşu değil\",\"slots\":0}],\"none\":35}"
+    },
+    {
+      "name": "k2 (subsea 863x360): a tap on the tile and on \"Karakol kur\" orders the outpost with its material; cancelling returns it",
+      "ok": true,
+      "detail": "{\"goal\":8,\"info\":\"120 silikat (taş), 20 çelik · ~33 sa · 2 yapı yeri · tanımlı yatak\",\"job\":{\"id\":324,\"kind\":\"claim\",\"sector\":8,\"held\":140},\"running\":\"Karakol: %0 · ekip yolda ~1 saİptal\",\"silicate\":[2266,2165,2285]}"
+    },
+    {
+      "name": "k2 (subsea 863x360): the finished outpost makes the tile own land (drawn as an outpost); its card has the three building places now",
+      "ok": true,
+      "detail": "{\"hour\":95,\"own\":[13,14],\"outposts\":1,\"slotsNow\":[{\"t\":\"İnşa yuva 1 boş\",\"off\":false},{\"t\":\"İnşa yuva 2 boş\",\"off\":false},{\"t\":\"Kilitli zemin fazla engebeli (1279 m fark, en çok 160 m)\",\"off\":true}]}"
+    },
+    {
+      "name": "k2 (subsea 863x360): the panel accepts a mine complex on own analysed ground with the colony's own stock",
+      "ok": true,
+      "detail": "{\"goal\":8,\"site\":8,\"hour\":101,\"tried\":[[8,true,\"Erişimde: Ti ~970 t · SiOₓ ~24k t · Cu ~2800 t\"]]}"
+    },
+    {
+      "name": "k2 (subsea 863x360): the card says what a mine would reach, or warns that nothing analysed is in reach",
+      "ok": true,
+      "detail": "[[8,true,\"Erişimde: Ti ~970 t · SiOₓ ~24k t · Cu ~2800 t\"]]"
+    },
+    {
+      "name": "k2 (subsea 863x360): the build panel shows the function at a glance: art, what it does and its real output without scrolling; cost, time, workers and power below",
+      "ok": true,
+      "detail": "{\"pick\":{\"text\":\"Maden Erişimde: Ti ~970 t · SiOₓ ~24k t · Cu ~2800 t Yataktan element çıkarır +20 t/sa maden · −50 kW − 1 +\",\"art\":true,\"top\":226,\"seen\":true},\"cost\":[\"Maliyet: 100 silikat (taş), 30 çelik\",\"~73 sa süre 200 işçi ister 50 kW ister 1/5 modül\",\"+20 t/sa maden −50 kW\"]}"
+    },
+    {
+      "name": "k2 (subsea 863x360): a tap on the finished building opens it: state, two to four numbers, and its reachable elements as square tiles with their tonnes",
+      "ok": true,
+      "detail": "{\"what\":{\"head\":\"Maden kompleksi Çalışıyor\",\"fx\":\"200/200 işçi 50/50 kW alıyor\"},\"list\":[{\"res\":\"titanium\",\"off\":false,\"text\":\"Ti ~880 t\"},{\"res\":\"silicate\",\"off\":false,\"text\":\"SiOₓ ~24k t\"},{\"res\":\"copper\",\"off\":false,\"text\":\"Cu ~2600 t\"}]}"
+    },
+    {
+      "name": "k2 (subsea 863x360): a tap on an element makes it the one target; the card tells the last hour's real tonnes from the reserve and the most it can dig",
+      "ok": true,
+      "detail": "{\"want\":\"copper\",\"full\":[],\"dug\":{\"target\":{\"res\":\"copper\"},\"hours\":1,\"ground\":13,\"mined\":32},\"real\":{\"text\":\"13 t/sa son saat\",\"name\":\"Bakır\",\"info\":\"~2.600 t kalan (tahmini) · en çok 13 t/sa · komşu karodan, verim %70\",\"why\":\"\"},\"a\":171}"
+    },
+    {
+      "name": "k2 (subsea 863x360): a refinery module added to the industry complex turns the dug ore into metal; the whole chain ran on start stock and start technology",
+      "ok": false,
+      "detail": "{\"plant\":9,\"refinery\":0,\"hour\":652,\"gross\":{\"mined\":5974,\"made\":30,\"firstMined\":60,\"firstMade\":60},\"tech\":[4,4]}"
+    },
+    {
+      "name": "k2 (subsea 863x360): opened sections and the scroll place stay through 10x play, closed ones stay closed",
+      "ok": true,
+      "detail": "{\"open\":{\"top\":458,\"details\":true,\"tile\":true},\"kept\":{\"top\":458,\"details\":true,\"tile\":true}}"
+    },
+    {
+      "name": "k2 (subsea 863x360): at HUD 70/100/120 % the panel stays on screen, over no other control, without side scroll, its main numbers visible without scrolling",
+      "ok": true,
+      "detail": "{\"70\":{\"inside\":true,\"side\":0,\"small\":0,\"over\":0,\"fx\":true},\"100\":{\"inside\":true,\"side\":0,\"small\":0,\"over\":0,\"fx\":true},\"120\":{\"inside\":true,\"side\":0,\"small\":0,\"over\":0,\"fx\":true}}"
+    },
+    {
+      "name": "k2 (subsea 863x360): with the panel open one finger pans and two fingers zoom the map; the opened complex stays selected",
+      "ok": true,
+      "detail": "{\"c0\":{\"z\":497.4801549189228,\"x\":{\"x\":-1339.5066221704665,\"y\":450.2753079823581},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":344}\"},\"c1\":{\"z\":497.4801549189228,\"x\":{\"x\":-1379.5066221704574,\"y\":450.27530798236137},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":344}\"},\"c2\":{\"z\":1243.7003872973069,\"x\":{\"x\":-3863.006560919266,\"y\":900.6882699558901},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":344}\"}}"
+    },
+    {
+      "name": "k2 (subsea 863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "k2 (subsea 640x360): the known ground starts as hatched \"?\" signals; elements are named only on analysed tiles, and no notice is shown for what was known from the start",
+      "ok": true,
+      "detail": "{\"signals\":2,\"named\":[9,10,11],\"assayed\":[9,10,11],\"shown\":0}"
+    },
+    {
+      "name": "k2 (subsea 640x360): one tap on \"Otomatik keşif\" sends the team on its own way to unknown ground",
+      "ok": true,
+      "detail": "{\"autoText\":\"Otomatik keşif · ekip #24 → s8 ~4 sa\",\"sent\":{\"id\":24,\"kind\":\"scout\",\"status\":\"moving\",\"kmh\":208}}"
+    },
+    {
+      "name": "k2 (subsea 640x360): the first analysis of a new element shows its own card (square symbol in the element's colour, name, place) inside the screen",
+      "ok": true,
+      "detail": "{\"hour\":13,\"fresh\":[\"titanium\"],\"note\":{\"text\":\"Ti YENİ ELEMENT KEŞFEDİLDİ Titanyum — Ti Home · karo 8 · yüzey Yatağa git\",\"tiles\":[[\"Ti\",\"#7288ae\"]],\"inside\":true},\"shown\":1}"
+    },
+    {
+      "name": "k2 (subsea 640x360): \"Yatağa git\" opens that tile; its veins are named and coloured now, no longer hatched",
+      "ok": true,
+      "detail": "{\"find\":8,\"sel\":8,\"items\":[\"titanium\"],\"signal\":0}"
+    },
+    {
+      "name": "k2 (subsea 640x360): two days and 2 analyses later there was one card per find and none twice",
+      "ok": true,
+      "detail": "{\"shown\":1,\"found\":{\"silicate\":-1,\"carbon\":-1,\"iron\":-1,\"copper\":-1,\"titanium\":10},\"known\":[15,29],\"assayed\":[3,6]}"
+    },
+    {
+      "name": "k2 (subsea 640x360): only known tiles beside the own land offer an outpost; every other one gives its reason or no offer, and no foreign ground offers building",
+      "ok": true,
+      "detail": "{\"can\":[8,22],\"refused\":[{\"i\":0,\"side\":false,\"go\":false,\"why\":\"toprağınıza komşu değil\",\"slots\":0},{\"i\":1,\"side\":false,\"go\":false,\"why\":\"toprağınıza komşu değil\",\"slots\":0},{\"i\":2,\"side\":false,\"go\":false,\"why\":\"toprağınıza komşu değil\",\"slots\":0}],\"none\":35}"
+    },
+    {
+      "name": "k2 (subsea 640x360): a tap on the tile and on \"Karakol kur\" orders the outpost with its material; cancelling returns it",
+      "ok": true,
+      "detail": "{\"goal\":8,\"info\":\"120 silikat (taş), 20 çelik · ~33 sa · 2 yapı yeri · tanımlı yatak\",\"job\":{\"id\":324,\"kind\":\"claim\",\"sector\":8,\"held\":140},\"running\":\"Karakol: %0 · ekip yolda ~1 saİptal\",\"silicate\":[2266,2165,2285]}"
+    },
+    {
+      "name": "k2 (subsea 640x360): the finished outpost makes the tile own land (drawn as an outpost); its card has the three building places now",
+      "ok": true,
+      "detail": "{\"hour\":95,\"own\":[13,14],\"outposts\":1,\"slotsNow\":[{\"t\":\"İnşa yuva 1 boş\",\"off\":false},{\"t\":\"İnşa yuva 2 boş\",\"off\":false},{\"t\":\"Kilitli zemin fazla engebeli (1279 m fark, en çok 160 m)\",\"off\":true}]}"
+    },
+    {
+      "name": "k2 (subsea 640x360): the panel accepts a mine complex on own analysed ground with the colony's own stock",
+      "ok": true,
+      "detail": "{\"goal\":8,\"site\":8,\"hour\":101,\"tried\":[[8,true,\"Erişimde: Ti ~970 t · SiOₓ ~24k t · Cu ~2800 t\"]]}"
+    },
+    {
+      "name": "k2 (subsea 640x360): the card says what a mine would reach, or warns that nothing analysed is in reach",
+      "ok": true,
+      "detail": "[[8,true,\"Erişimde: Ti ~970 t · SiOₓ ~24k t · Cu ~2800 t\"]]"
+    },
+    {
+      "name": "k2 (subsea 640x360): the build panel shows the function at a glance: art, what it does and its real output without scrolling; cost, time, workers and power below",
+      "ok": true,
+      "detail": "{\"pick\":{\"text\":\"Maden Erişimde: Ti ~970 t · SiOₓ ~24k t · Cu ~2800 t Yataktan element çıkarır +20 t/sa maden · −50 kW − 1 +\",\"art\":true,\"top\":226,\"seen\":true},\"cost\":[\"Maliyet: 100 silikat (taş), 30 çelik\",\"~73 sa süre 200 işçi ister 50 kW ister 1/5 modül\",\"+20 t/sa maden −50 kW\"]}"
+    },
+    {
+      "name": "k2 (subsea 640x360): a tap on the finished building opens it: state, two to four numbers, and its reachable elements as square tiles with their tonnes",
+      "ok": true,
+      "detail": "{\"what\":{\"head\":\"Maden kompleksi Çalışıyor\",\"fx\":\"200/200 işçi 50/50 kW alıyor\"},\"list\":[{\"res\":\"titanium\",\"off\":false,\"text\":\"Ti ~880 t\"},{\"res\":\"silicate\",\"off\":false,\"text\":\"SiOₓ ~24k t\"},{\"res\":\"copper\",\"off\":false,\"text\":\"Cu ~2600 t\"}]}"
+    },
+    {
+      "name": "k2 (subsea 640x360): a tap on an element makes it the one target; the card tells the last hour's real tonnes from the reserve and the most it can dig",
+      "ok": true,
+      "detail": "{\"want\":\"copper\",\"full\":[],\"dug\":{\"target\":{\"res\":\"copper\"},\"hours\":1,\"ground\":13,\"mined\":32},\"real\":{\"text\":\"13 t/sa son saat\",\"name\":\"Bakır\",\"info\":\"~2.600 t kalan (tahmini) · en çok 13 t/sa · komşu karodan, verim %70\",\"why\":\"\"},\"a\":171}"
+    },
+    {
+      "name": "k2 (subsea 640x360): a refinery module added to the industry complex turns the dug ore into metal; the whole chain ran on start stock and start technology",
+      "ok": false,
+      "detail": "{\"plant\":9,\"refinery\":0,\"hour\":652,\"gross\":{\"mined\":5974,\"made\":30,\"firstMined\":60,\"firstMade\":60},\"tech\":[4,4]}"
+    },
+    {
+      "name": "k2 (subsea 640x360): opened sections and the scroll place stay through 10x play, closed ones stay closed",
+      "ok": true,
+      "detail": "{\"open\":{\"top\":458,\"details\":true,\"tile\":true},\"kept\":{\"top\":458,\"details\":true,\"tile\":true}}"
+    },
+    {
+      "name": "k2 (subsea 640x360): at HUD 70/100/120 % the panel stays on screen, over no other control, without side scroll, its main numbers visible without scrolling",
+      "ok": true,
+      "detail": "{\"70\":{\"inside\":true,\"side\":0,\"small\":0,\"over\":0,\"fx\":true},\"100\":{\"inside\":true,\"side\":0,\"small\":0,\"over\":0,\"fx\":true},\"120\":{\"inside\":true,\"side\":0,\"small\":0,\"over\":0,\"fx\":true}}"
+    },
+    {
+      "name": "k2 (subsea 640x360): with the panel open one finger pans and two fingers zoom the map; the opened complex stays selected",
+      "ok": true,
+      "detail": "{\"c0\":{\"z\":361.1925940504709,\"x\":{\"x\":-944.4253810496762,\"y\":369.467303889523},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":344}\"},\"c1\":{\"z\":361.1925940504709,\"x\":{\"x\":-984.4253810496643,\"y\":369.46730388952153},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":344}\"},\"c2\":{\"z\":902.9814851261771,\"x\":{\"x\":-2768.2634572017478,\"y\":698.6682597237932},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":344}\"}}"
+    },
+    {
+      "name": "k2 (subsea 640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

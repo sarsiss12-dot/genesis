@@ -354,6 +354,9 @@ async function one(page, baseUrl, c, n, check) {
   if (ind) {
     await focus(ind.sector, 0.6);
     await tapGround(ind.sector, (ind.slot + 0.5) / 3, 10);
+    // A team may stand right on the complex: the tap then lands beside it, and the card's own button opens the complex.
+    if ((await page.evaluate(() => window.__genesis.game.selection?.complex)) !== ind.id) await page.locator(`#card [data-role="tp-complex"][data-complex="${ind.id}"]`).tap();
+    await wait(page, 200);
     await T('tp-add').tap();
     await wait(page, 300);
     why = await text('tp-why');

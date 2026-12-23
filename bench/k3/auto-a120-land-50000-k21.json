@@ -2,9 +2,7 @@
  "pop": 50000,
  "kind": "land",
  "days": 120,
- "events": {
-  "commandRejected": 1
- },
+ "events": {},
  "techDay": {
   "0:B_LOGISTICS": 4,
   "1:C_VEHICLES": 12,
@@ -171,7 +169,6 @@
  ],
  "hulls": [
   "d3 0 found science s13 | ",
-  "d3 REJECTED 17 build: sektör dolu: boş uygun yuva yok (3 yuva)",
   "d3 1 found science s18 | ",
   "d9 0 found energy s14 | s8:5/5:bitişik boş yuva yok: yuva 2 dolu (Endüstri kompleksi) ; s9:5/5:bitişik boş yuva yok: yuva 2 dolu (Besin ve sıvı kompleksi)",
   "d20 0 grow energy s14 w1",

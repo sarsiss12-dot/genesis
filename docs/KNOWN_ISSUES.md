@@ -286,8 +286,9 @@ Kalan keşif hedefleri tek depolu gidiş-dönüş menzilinin ötesinde olduğund
 ## KI-0056 · AÇIK · Düşük — %70 HUD ölçeğinde en küçük dokunma hedefi 28 px (F6.1-01)
 %70'te en küçük düğme 28×28 ekran pikseli; 36 px tavsiyesinin altında. Kilit düğmesi geçişini koruyor, kaydırma ⌂ ile sıfırlanıyor. Kullanıcı %80+ seçebilir; gerçek cihazda dokunma doğruluğu ölçülmedi.
 
-## KI-0057 · AÇIK · Düşük — 3k Si/B biyo-organik koloniler aracı geç alıyor (F6.1-03)
+## KI-0057 · KAPALI (KOMPLEKS-3) · Düşük — 3k Si/B biyo-organik koloniler aracı geç alıyor (F6.1-03)
 M1'de 3k silisyum/bor biyo-organik koloniler C_VEHICLES'i ~27–30. günde açıyor; araç sırası ilerliyor, kilitlenme yok, ancak 30 günde araç doğmayabilir. 50k bor biyo-organik (M7) 2 araç yapıyor.
+- **KOMPLEKS-3 (`264786c`):** kapandı. İki kök neden: (1) YZ araç teknolojisine 7. günde ve jeolojiden sonra başlıyordu; (2) biyoorganik koloni laboratuvarsız başlıyor, kurulan laboratuvarın kadrosunu boşta duran sanayi tutuyordu. M7 (30 gün): 3k silisyum ve 3k bor biyoorganik koloni 0 → 2 araç, kriz 0. Kalıcı test: `tests/k3auto.test.ts`. Oyuncunun yönettiği küçük biyoorganik kolonide bilim önceliğini oyuncu vermelidir.
 
 ## KI-0058 · AÇIK · Düşük — Denizaltı batarya ikmali yalnız şebeke fazlasından (F6.1-05)
 Limanda batarya stoğu yalnız şebeke fazlasıyla doluyor; fazla düşükse sualtı aracı uzun süre "ikmal bekleniyor" durumunda kalıyor (e2e'de bu yüzden 3 oyun günü). İkmal önceliği/şebeke talebine ekleme yok.
@@ -321,11 +322,12 @@ CLOSE-01 hedefi vehicles200 için F6.3'e göre ≥%10 düşüştü. İki ayrı f
 - **KOMPLEKS-2:** iki koşu (`bench/k2-ab/`). vehicles200 11,62 → 12,64 ve 15,80 → 12,97 ms; near2400 de iki koşuda ters yönde: sonuç yok. stress10k iki koşuda da ~%7 yavaş (12,16 → 13,10; 10,83 → 11,60). Uzak görünümdeki damar maliyeti `3de3410` ile giderildi (high1x 5,97 → 5,93).
 - **KOMPLEKS-2.1:** (`bench/k21-ab/`) vehicles200 yine iki koşuda ters yönde (10,43 → 11,99; 14,81 → 12,64 ms): sonuç yok. stress10k 13,06 → 10,21 ms, gürültü içinde. Uzak görünümde cevher izlerinin yol açtığı FPS düşüşü `f842b74` ile giderildi (high1x FPS 19,9 → 22,7).
 
-## KI-0065 · AÇIK · Düşük — Otomasyon doğal akışta geniş kompleks kurmuyor (KOMPLEKS-1)
+## KI-0065 · AÇIK · Düşük — Otomasyon doğal akışta seyrek geniş kompleks kuruyor (KOMPLEKS-1)
 40 günlük doğal koşularda (3k/50k/500k × kara/sucul, `bench/k1-flow-*.json`) otomasyon hiçbir kompleksi 2 veya 3 yuvaya büyütmedi: önce boş modülü dolduruyor ve başlangıç komplekslerinde yer bol. Büyütme yolu birim testinde (planAuto) ve oyuncu panelinde (gerçek dokunuş) doğrulandı; doğal otomasyonda görülmedi.
 
 - **TERRAIN-1:** yeni arazide de değişmedi (`bench/t1-flow-*.json`): 40 günde bütün kompleksler tek yuvalık.
 - **KOMPLEKS-2:** değiştirilmedi, kapsam dışıydı.
+- **KOMPLEKS-3 (`264786c`):** kök nedenler giderildi (DEC-0077): nüfusa göre hedef, ortak planlanan bölgeler, büyüme yuvasını boş bırakma, genişlik teknolojisi önerisi. 120 günlük doğal koşularda ilk 2 ve 3 yuvalı kompleksler görüldü. **Büyüme ihtiyaca bağlıdır:** 3.000 nüfuslu kolonilerin çoğu ve bazı büyük koloniler 120 günde hâlâ tek yuvalık; başlangıç kompleksleri dolmuyor. Önem değişmedi.
 
 ## KI-0066 · AÇIK · Düşük — Fetih/karo devri hâlâ yok; komplekslerin el değiştirmesi denenmedi (KOMPLEKS-1)
 Simülasyonda karo sahipliği yalnız dünya üretiminde atanıyor. Modülün sanat profili inşa eden türe bağlı saklanıyor, fakat gerçek bir devir olmadığı için yabancı kompleksin yönetimi yalnız yetki reddi testiyle kanıtlı. Kapsamı: KOMPLEKS-2 karakolları ve sonrası.
@@ -340,6 +342,7 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 - YZ yeraltını taramıyor ve yeraltı madeni kurmuyor. **KOMPLEKS-2.1:** aynı; YZ artık yüzeydeki bilinen damara karakolla ilerliyor (DEC-0071), ama %50 bollukta yüzey rezervi bitince seçeneği az (120 günde bir devlet −%5 nüfus).
 - Derin tarama ve analiz tek adım. Maden erişimi karo çözünürlüğünde: kendi karosu ve yanındaki iki karo (%70 verim).
 - Aynı saatte biten iki karakolda düşük devlet sırası öncelikli.
+- **KOMPLEKS-3 (`8ba80af`):** YZ bilinen yüzey madeni azalınca araştırma, derin tarama, galeri ve yeraltı madeni zincirini oyuncu komutlarıyla kuruyor (`tests/k3deep.test.ts`, yalıtım testi). Doğal 60 günlük koşularda galeri kurmaya ihtiyaç doğmadı. **Sucul koloniler deniz dibini kazamıyor**; yeraltı seçeneği yalnız kara karolarında.
 
 ## KI-0069 · AÇIK · Düşük — Seyrek jeolojinin denge kalanları (KOMPLEKS-2.1)
 - Bolluk ayarı ilk 40 günde üretimi değiştirmiyor (`bench/k21/flow-*.json`): başlangıç rezervi bu süreye yetiyor. Etki toplam zeminde ve uzun oyunda.
@@ -347,3 +350,11 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 - Kara 500k doğal akışında rafine ürün 1.346 → 1.096 t. Neden: başlangıç toprağında artık alüminyum ve titanyum yok, alaşım için önce bulunmaları gerekiyor; çelik, tel ve bileşen hedefleri dolu.
 - 1.200 m altındaki adsız belirti çok oyunculu ağ görünümünde gönderilmiyor; oyuncu yalnız taradığı karonun okunabilen damarlarını görür.
 - Damar biçimi görseldir; kompleksin damara karo içi uzaklığı verimi etkilemez.
+- **KOMPLEKS-3 (`07fbd3f`):** gözcüler bilinen yüzey izlerini önce izliyor; jeoloji ve rezerv aynı. İlk yeni element, 12 tohum, ortanca saat: sucul 500k 235 → 103 (en geç 266 → 183), kara 500k 96 → 56, sucul 3k 238 → 144. Gösterilen 393 saatlik örnek ~135 saat. 12 kara tohumunun 5'inde ve 12 sucul tohumun 3'ünde yürüyerek ulaşılabilen yeni yüzey elementi yok.
+- **KOMPLEKS-3 (`8ba80af`):** adsız derin belirti artık ağ görünümünde de var; tür, ton, derinlik ve karo dışı konum gönderilmiyor. Bellek içi taşımayla denendi; gerçek ağ KOŞULMADI (KI-0002).
+
+## KI-0070 · AÇIK · Düşük — KOMPLEKS-3 kalanları
+- Mimari ve doğa yalnız Chromium emülasyonunda görüldü; gerçek Android'de okunurluk ve hız ölçülmedi (KI-0001).
+- Bir kompleksin en çok 15 modülü çizilir; eski kayıtlardan gelen aşırı dolu komplekslerde fazlası panelde sayı olarak kalır.
+- Yabancı koloninin görünümü yalnız birim testinde ve beyan edilmiş görüntü sahnesinde var; doğal oyunda başka biyokimyalı koloni kurma yolu henüz yok (fetih/devir KI-0066).
+- YZ kolonilerinde simülasyon adımı K2.1'e göre bir miktar pahalı (daha çok araç sürüyor ve yeraltını planlıyor); ölçüm `docs/reports/KOMPLEKS-3.md` içinde.

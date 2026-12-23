@@ -2,6 +2,25 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — KOMPLEKS-3 (geliştirme dalında; dağıtılmadı)
+
+### Eklendi
+- **Mimari seçimi:** pregame'de "Üretim ve mimari" yapıların mekanik veya biyoorganik görünümünü belirler; işlev ve ekonomi aynıdır.
+- **Irk imzası (DEC-0074):** beden planından türeyen kalıcı silüet; kayıtla ve yapıyla taşınır.
+- **Yerli doğa (DEC-0075):** baz element, çözücü ve iklime göre 28 büyüme biçimi; kara ve deniz dibi ayrı.
+- **Görünür modüller (DEC-0076):** her modül kompleksin hacmini ve silüetini değiştirir.
+- YZ yeraltı madenciliği; ağ görünümünde adsız derin belirti.
+
+### Değişti
+- **Otomasyon (DEC-0077):** stok hedefleri nüfusa göre; bölgeler zeminlerini birlikte planlıyor; dolu kompleksler genişliyor.
+- Gözcüler bilinen izleri önce araştırıyor; ilk yeni element daha erken bulunuyor.
+- Küçük biyoorganik YZ kolonileri araç üretiyor (DEC-0078).
+- Kayıt ve şema 16, ağ protokolü 13.
+
+### Düzeltildi
+- Birimler gittikleri yöne bakıyor.
+- Pregame'de bazı seçimler (mimari, üretim, tükenme, başlangıç haritası) dokunuştan sonra eski düğmeyi seçili gösteriyordu.
+
 ## [Yayınlanmamış] — KOMPLEKS-2.1 (geliştirme dalında; dağıtılmadı)
 
 ### Eklendi
