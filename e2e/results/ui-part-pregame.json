@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-23T16:15:13.456Z",
-  "commit": "0672d7d",
+  "when": "2026-12-23T16:25:52.572Z",
+  "commit": "ac533f7",
   "parts": [
     "pregame"
   ],
@@ -24,12 +24,12 @@
     {
       "name": "pregame (mobile): the name dice sets a new name without focusing the field (no keyboard)",
       "ok": true,
-      "detail": "{\"name0\":\"Öncüler\",\"name\":\"Krudakros\",\"field\":\"Krudakros\",\"focused\":\"BUTTON\"}"
+      "detail": "{\"name0\":\"Öncüler\",\"name\":\"Krobath\",\"field\":\"Krobath\",\"focused\":\"BUTTON\"}"
     },
     {
       "name": "pregame (mobile): life cycle selectable (name kept); summary shows 1–3 strengths and 1–3 weaknesses from real values",
       "ok": true,
-      "detail": "{\"lifecycle\":\"fast\",\"name\":\"Krudakros\",\"plus\":[\"hızlı üreme %100\",\"hızlı yenilenen doğa %30\",\"hızlı nüfus artışı %15\"],\"minus\":[\"kolay çölleşen toprak %40\",\"kıtlık sert vurur %15\",\"denizden hasat yok\"]}"
+      "detail": "{\"lifecycle\":\"fast\",\"name\":\"Krobath\",\"plus\":[\"hızlı üreme %100\",\"hızlı yenilenen doğa %30\",\"hızlı nüfus artışı %15\"],\"minus\":[\"kolay çölleşen toprak %40\",\"kıtlık sert vurur %15\",\"denizden hasat yok\"]}"
     },
     {
       "name": "pregame (mobile): silicon disables water and switches the solvent with an explanation",
@@ -39,7 +39,7 @@
     {
       "name": "pregame (mobile): summary explains the spin direction",
       "ok": true,
-      "detail": "Dönüş: saat yönünde (24.0 sa). Gündüz/gece, sektörler, binal"
+      "detail": "Dönüş: saat yönünün tersine (24.0 sa). Gündüz/gece, sektörle"
     },
     {
       "name": "pregame (mobile): over-budget design is explained and cannot start; conflicting trait disabled",
@@ -144,12 +144,12 @@
     {
       "name": "pregame (small-phone): the name dice sets a new name without focusing the field (no keyboard)",
       "ok": true,
-      "detail": "{\"name0\":\"Öncüler\",\"name\":\"Thiatath\",\"field\":\"Thiatath\",\"focused\":\"BUTTON\"}"
+      "detail": "{\"name0\":\"Öncüler\",\"name\":\"Yvuvelul\",\"field\":\"Yvuvelul\",\"focused\":\"BUTTON\"}"
     },
     {
       "name": "pregame (small-phone): life cycle selectable (name kept); summary shows 1–3 strengths and 1–3 weaknesses from real values",
       "ok": true,
-      "detail": "{\"lifecycle\":\"fast\",\"name\":\"Thiatath\",\"plus\":[\"hızlı üreme %100\",\"hızlı yenilenen doğa %30\",\"hızlı nüfus artışı %15\"],\"minus\":[\"kolay çölleşen toprak %40\",\"kıtlık sert vurur %15\",\"denizden hasat yok\"]}"
+      "detail": "{\"lifecycle\":\"fast\",\"name\":\"Yvuvelul\",\"plus\":[\"hızlı üreme %100\",\"hızlı yenilenen doğa %30\",\"hızlı nüfus artışı %15\"],\"minus\":[\"kolay çölleşen toprak %40\",\"kıtlık sert vurur %15\",\"denizden hasat yok\"]}"
     },
     {
       "name": "pregame (small-phone): silicon disables water and switches the solvent with an explanation",

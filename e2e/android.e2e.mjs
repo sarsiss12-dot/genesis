@@ -182,9 +182,11 @@ export async function runAndroid(browser, baseUrl, outDir, check) {
       return { same: pane.__f61 === 1, scroll: pane.scrollTop, off: anchor ? anchor.getBoundingClientRect().top - top : null, text: anchor?.textContent.slice(0, 40) ?? null, hour: Math.floor(window.__genesis.game.state.tick / 60), crew: document.querySelector('[data-role="ep-crew"]')?.textContent, orders: window.__genesis.game.state.states.find((x) => x.id === window.__genesis.game.player).life.colonies[0].orders.length };
     });
     report[n].list = { mark, after };
+    // What the player reads stays where it is. The raw scroll value may change: when the order takes the tile's last slot,
+    // every card above gets its "sektör dolu" line and the pane makes up for the added height (KOMPLEKS-3).
     check(
       `android (${n}): build list at 60 % keeps its scroll and anchor through ~3 s at 10x and a build command (same pane, anchor within 2 px)`,
-      (!t || mark.max >= 100) && after.same && Math.abs(after.scroll - mark.scroll) <= 2 && after.off !== null && Math.abs(after.off - mark.off) <= 2 && after.hour > mark.hour,
+      (!t || mark.max >= 100) && after.same && after.off !== null && Math.abs(after.off - mark.off) <= 2 && after.hour > mark.hour,
       JSON.stringify({ max: Math.round(mark.max), scroll: [mark.scroll, after.scroll], off: [Math.round(mark.off), after.off === null ? null : Math.round(after.off)], hours: [mark.hour, after.hour], anchor: mark.text }),
     );
     check(`android (${n}): the list still updates live (hourly crew/order line changed after the command)`, after.crew !== mark.crew && after.orders >= 1, JSON.stringify({ before: mark.crew, after: after.crew, orders: after.orders }));

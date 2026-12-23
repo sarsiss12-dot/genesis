@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-23T16:13:18.248Z",
-  "commit": "0672d7d",
+  "when": "2026-12-23T16:23:51.746Z",
+  "commit": "ac533f7",
   "parts": [
     "k1"
   ],
@@ -9,7 +9,7 @@
     {
       "name": "k1 (land 863x360): a tap on the ground opens the tile card with its three macro slots (free ones offer İnşa, a standing complex shows its modules); the card stays on screen without side scroll",
       "ok": true,
-      "detail": "{\"sel\":{\"kind\":\"sector\",\"bodyId\":8,\"index\":8,\"frac\":0.5000000000000089},\"slots\":[{\"w\":85,\"text\":\"İnşa yuva 1 boş\",\"slot\":0,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 2 boş\",\"slot\":1,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 3 boş\",\"slot\":2,\"full\":false,\"locked\":false}],\"box\":[549,54,829,308]}"
+      "detail": "{\"sel\":{\"kind\":\"sector\",\"bodyId\":8,\"index\":8,\"frac\":0.4999999999999858},\"slots\":[{\"w\":85,\"text\":\"İnşa yuva 1 boş\",\"slot\":0,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 2 boş\",\"slot\":1,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 3 boş\",\"slot\":2,\"full\":false,\"locked\":false}],\"box\":[549,54,829,308]}"
     },
     {
       "name": "k1 (land 863x360): İnşa draws the ghost over the real footprint; a real tap on the map moves the place to the tapped tile and slot and back",

@@ -351,6 +351,7 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 - 1.200 m altındaki adsız belirti çok oyunculu ağ görünümünde gönderilmiyor; oyuncu yalnız taradığı karonun okunabilen damarlarını görür.
 - Damar biçimi görseldir; kompleksin damara karo içi uzaklığı verimi etkilemez.
 - **KOMPLEKS-3 (`07fbd3f`):** gözcüler bilinen yüzey izlerini önce izliyor; jeoloji ve rezerv aynı. İlk yeni element, 12 tohum, ortanca saat: sucul 500k 235 → 103 (en geç 266 → 183), kara 500k 96 → 56, sucul 3k 238 → 144. Gösterilen 393 saatlik örnek ~135 saat. 12 kara tohumunun 5'inde ve 12 sucul tohumun 3'ünde yürüyerek ulaşılabilen yeni yüzey elementi yok.
+- **KOMPLEKS-3, ödünleşim:** gözcüler uzaktaki izlere gittiği için ilk 12 günde analiz edilen karo 17 – 27 → 13 – 20; araştırma puanı %8 – %15 az (3 dünya).
 - **KOMPLEKS-3 (`8ba80af`):** adsız derin belirti artık ağ görünümünde de var; tür, ton, derinlik ve karo dışı konum gönderilmiyor. Bellek içi taşımayla denendi; gerçek ağ KOŞULMADI (KI-0002).
 
 ## KI-0070 · AÇIK · Düşük — KOMPLEKS-3 kalanları

@@ -268,12 +268,34 @@ export class EconomyPanel {
   /** Rebuild into a detached shell, then patch the live panel in place (scroll, focus and touch survive). */
   render(): void {
     this.root = this.el.cloneNode(false) as HTMLElement;
+    const place = this.firstSeen();
     try {
       this.compose();
     } finally {
       morphChildren(this.el, this.root);
       this.root = this.el;
+      // KOMPLEKS-3: lines that come and go above must not move what the player reads or is about to tap. The browser's own
+      // scroll anchoring picks its element freely and sometimes let the list jump; it is off for this pane (style.css).
+      if (place?.pane.isConnected && place.row.isConnected && place.pane.dataset.key === place.key) {
+        const box = place.pane.getBoundingClientRect();
+        // The HUD size is a CSS zoom: screen pixels per scroll pixel.
+        const zoom = place.pane.offsetHeight ? box.height / place.pane.offsetHeight : 1;
+        const moved = place.row.getBoundingClientRect().top - box.top - place.off;
+        if (Math.abs(moved) > 0.5) place.pane.scrollTop += moved / zoom;
+      }
     }
+  }
+
+  /** The first row in view of a scrolled pane and its distance from the pane's top. */
+  private firstSeen(): { pane: HTMLElement; key: string | undefined; row: Element; off: number } | null {
+    const pane = this.el.querySelector<HTMLElement>('.ep-pane');
+    if (!pane || pane.scrollTop <= 0) return null;
+    const top = pane.getBoundingClientRect().top;
+    for (const row of pane.querySelectorAll('button, p, tr')) {
+      const off = row.getBoundingClientRect().top - top;
+      if (off >= 0) return { pane, key: pane.dataset.key, row, off };
+    }
+    return null;
   }
 
   private compose(): void {
@@ -476,6 +498,7 @@ export class EconomyPanel {
         const label = t === 'excavate' ? 'Kazı (yuva)' : BUILDING_STYLE[t].label;
         const b = this.button(`${label}${p.ok ? '' : ' ✕'}`, `${label}: ${p.ok ? 'önizle' : (p.reason ?? '')}`, () => ((this.pick = this.pick === t ? null : t), (this.slot = null), this.render()), list, t === this.pick);
         b.dataset.building = t;
+        b.dataset.key = `card:${t}`;
         if (!p.ok) b.classList.add('blocked');
         // F6.2-05: visual build card: procedural picture, cost, staff and the lock reason.
         b.classList.add('ep-card');

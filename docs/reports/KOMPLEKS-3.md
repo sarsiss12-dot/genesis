@@ -40,6 +40,8 @@ Main merge, PR, deploy, Render değişikliği ve ücretli işlem **yok**. F7 ve 
 | bor 500k | 105 | 62 |
 | bor 3k | 72 (228) | 62 (242) |
 
+**Bedeli:** gözcüler daha uzağa gittiği için başta daha az karo analiz ediyor (3 dünyada 12 günde 17 – 27 → 13 – 20) ve erken araştırma puanı azalıyor (12. günde biyolojik + teknik toplam %8 – %15 az).
+
 12 kara dünyasının 5'inde ve 12 sucul dünyanın 3'ünde yürüyerek ulaşılabilen yeni yüzey elementi yok; bu, seyrek jeolojinin sonucu ve değiştirilmedi.
 
 ### Yapay zekâ ve yeraltı
@@ -199,8 +201,9 @@ Kendi kendine yıkım 0. Kara 500k YZ kolonisi 642.098 → 638.649 nüfusla biti
 3. M1'de araçların batarya bekleme süresi arttı (KI-0070).
 4. Sucul YZ deniz dibinde derin maden kazamıyor (KI-0068).
 5. Yürüyerek ulaşılabilen yeni yüzey elementi olmayan dünyalar var (KI-0069).
-6. Kaydında 15'ten fazla modül olan eski komplekslerin fazlası yalnız panelde sayı olarak görünür.
-7. Hibrit mimari, araç, gemi, şehir ve istasyon için katmanlar genişletilebilir, ama hiçbiri yeniden tasarlanmadı.
+6. Erken araştırma puanı K2.1'den biraz az (KI-0069).
+7. Kaydında 15'ten fazla modül olan eski komplekslerin fazlası yalnız panelde sayı olarak görünür.
+8. Hibrit mimari, araç, gemi, şehir ve istasyon için katmanlar genişletilebilir, ama hiçbiri yeniden tasarlanmadı.
 
 ## 7. Saha kabulü (kullanıcıda)
 Gerçek telefonda, yeni bir dünyayla:

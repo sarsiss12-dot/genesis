@@ -1328,6 +1328,8 @@ button.danger {
 }
 .economy-panel .ep-pane {
   overflow-y: auto;
+  /* The panel keeps the first row in view itself (economyPanel.ts). */
+  overflow-anchor: none;
   min-height: 0;
   flex: 1 1 auto;
 }

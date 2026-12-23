@@ -19,6 +19,7 @@ Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
 ### Düzeltildi
 - Birimler gittikleri yöne bakıyor.
+- Ekonomi panelinde inşa listesi, üstteki kartlar uzayınca bazen sıçrıyordu; okunan satır artık yerinde kalıyor.
 - Pregame'de bazı seçimler (mimari, üretim, tükenme, başlangıç haritası) dokunuştan sonra eski düğmeyi seçili gösteriyordu.
 
 ## [Yayınlanmamış] — KOMPLEKS-2.1 (geliştirme dalında; dağıtılmadı)
