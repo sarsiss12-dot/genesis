@@ -468,16 +468,36 @@ export function vehicleProductionHour(state: GameState, st: PoliticalState, col:
   }
 }
 
-/** The grid component of a dock (its own sector, else the depot it serves); undefined: no grid. */
-function dockGrid(body: Body, owner: Id, cls: VehicleClass, here: number, grid: GridResult | undefined): GridComponent | undefined {
-  if (!grid) return undefined;
+/** Which grid component serves a dock (its own sector, else the depot it serves); -1: none. */
+function dockComp(body: Body, owner: Id, cls: VehicleClass, here: number, sectorComp: ReadonlyMap<number, number>, nodes: readonly (readonly number[])[]): number {
   const deps = depotSectors(body, owner).filter((d) => d === here || dockSpot(body, cls, d) === here);
-  const ci = grid.sectorComp.get(here) ?? deps.map((d) => grid.sectorComp.get(d)).find((c) => c !== undefined);
-  if (ci !== undefined) return grid.components[ci];
+  const ci = sectorComp.get(here) ?? deps.map((d) => sectorComp.get(d)).find((c) => c !== undefined);
+  if (ci !== undefined) return ci;
   // F6.3-02: a depot inside a node's service reach is on that grid too (a forward depot next to a pylon).
   const n = body.sectors.length;
   const near = (a: number, b: number) => Math.min((a - b + n) % n, (b - a + n) % n) <= SERVE_REACH;
-  return grid.components.find((c) => c.nodes.some((x) => near(x, here) || deps.some((d) => near(x, d))));
+  return nodes.findIndex((c) => c.some((x) => near(x, here) || deps.some((d) => near(x, d))));
+}
+function dockGrid(body: Body, owner: Id, cls: VehicleClass, here: number, grid: GridResult | undefined): GridComponent | undefined {
+  return grid?.components[dockComp(body, owner, cls, here, grid.sectorComp, grid.components.map((c) => c.nodes))];
+}
+/** Charge (kW) a docked vehicle asks of the grid this hour: its battery drive and its sensors. */
+const chargeWant = (v: VehicleData, s: VehicleStats) => Math.min(DOCK_CHARGE_KW, (s.carrier === 'battery' ? Math.max(0, s.fuelCap - v.fuel) : 0) + Math.max(0, AUX_POWER_KWH - v.power));
+/**
+ * KOMPLEKS-3.1 (KI-0070): what the vehicles that broke off a task to charge ask of each grid component this hour.
+ * The grid books it as a load of its own (economy.gridHour); parked vehicles without a task live on the surplus.
+ */
+export function dockDemand(state: GameState, body: Body, owner: Id, sectorComp: ReadonlyMap<number, number>, nodes: readonly (readonly number[])[]): number[] | null {
+  let out: number[] | null = null;
+  for (const u of state.units) {
+    if (u.owner !== owner || u.vehicle?.task.kind !== 'refuel' || u.bodyId !== body.id || u.status === 'moving' || u.vehicle.retrofit) continue;
+    const want = chargeWant(u.vehicle, vehicleStats(u.vehicle.look.parts));
+    const here = sectorOf(u.angle, body.sectors.length);
+    if (want <= 0 || !dockHere(body, owner, u.vehicle.look.cls, here)) continue;
+    const c = dockComp(body, owner, u.vehicle.look.cls, here, sectorComp, nodes);
+    if (c >= 0) (out ??= nodes.map(() => 0))[c]! += want;
+  }
+  return out;
 }
 // F6.2-01: only generation the grid neither served nor stored this hour (no kWh twice).
 const surplus = (c: GridComponent | undefined) => (c ? Math.max(0, c.spareKw) : 0);
@@ -929,7 +949,7 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
       } else if (docked && v.condition < 1000) v.condition = Math.min(1000, v.condition + 2);
     }
     const grid = docked ? dockGrid(body, u.owner, v.look.cls, here, grids?.get(body.id)) : undefined;
-    if (docked && col && !v.retrofit) dockService(state, col, u, s, grid);
+    const filled = docked && col && !v.retrofit ? dockService(state, col, u, s, grid) : false;
     // F6.3-02 telemetry: hours stuck (stalled, or a task held by a warning while not moving).
     if (u.status === 'stalled' || (v.task.kind !== 'idle' && u.status !== 'moving' && v.warn)) vlog(v).stuckH++;
     // F6.3-CLOSE-02: a vehicle standing away from every dock without the fuel to reach the nearest one
@@ -991,14 +1011,20 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
           continue;
         }
       }
-      const full = (s.fuelCap - v.fuel < (s.carrier === 'battery' ? 1 : 1000) || fuelEmptyStock(col, s, grid)) && v.power >= AUX_POWER_KWH - 1;
+      // Nothing left to take now: with half a tank it goes on; below that it waits, and says so when not even a share came.
+      const dry = fuelEmptyStock(col, s, grid);
+      const full = (s.fuelCap - v.fuel < (s.carrier === 'battery' ? 1 : 1000) || dry) && v.power >= AUX_POWER_KWH - 1;
       if (!full) {
         // F6.3-CLOSE-03: supply is flowing again: an old "no stock" warning no longer holds (a vehicle
         // charging from the grid surplus is waiting for a full tank, not stuck).
-        if (v.warn?.startsWith('limanda') && !fuelEmptyStock(col, s, grid)) warn(u, null, events);
+        if (v.warn?.startsWith('limanda') && !dry) warn(u, null, events);
         continue;
       }
-      if (fuelEmptyStock(col, s, grid) && v.fuel < (s.fuelCap >> 1)) {
+      if (dry && v.fuel < (s.fuelCap >> 1)) {
+        if (filled) {
+          if (v.warn?.startsWith('limanda')) warn(u, null, events);
+          continue;
+        }
         warn(u, `limanda ${CARRIER_LABEL[s.carrier ?? 'fuel']} stoku yok: ikmal bekleniyor`, events);
         continue;
       }
@@ -1146,8 +1172,9 @@ export const DOCK_CHARGE_KW = 50;
 /** Life-safety reserve of the solvent a vehicle may not take (one day of use; F4.1-03 rule). */
 const SOLVENT_KEEP_H = 24;
 /** Refuel, recharge, feed and repair a docked vehicle from the colony's physical stock. */
-export function dockService(state: GameState, col: Colony, u: Unit, s: VehicleStats, grid?: GridComponent): void {
+export function dockService(state: GameState, col: Colony, u: Unit, s: VehicleStats, grid?: GridComponent): boolean {
   const v = u.vehicle!;
+  const before = v.fuel + v.power;
   const missing = s.fuelCap - v.fuel;
   if (s.carrier === 'battery') {
     const got = drawCharge(col, grid, missing + Math.max(0, AUX_POWER_KWH - v.power));
@@ -1184,12 +1211,18 @@ export function dockService(state: GameState, col: Colony, u: Unit, s: VehicleSt
     // Auxiliary power from the dock grid's batteries.
     v.power += drawCharge(col, grid, AUX_POWER_KWH - v.power);
   }
-  // Then the dock's grid: generation not served this hour, booked as served (no kWh twice).
-  const want = (s.carrier === 'battery' ? s.fuelCap - v.fuel : 0) + Math.max(0, AUX_POWER_KWH - v.power);
-  const got = Math.min(want, DOCK_CHARGE_KW, surplus(grid));
+  // Then the dock's grid: the share booked for vehicles with a task, then generation not served this hour (booked as
+  // served: no kWh twice).
+  const want = chargeWant(v, s);
+  const booked = v.task.kind === 'refuel' ? Math.min(want, grid?.dockKw ?? 0) : 0;
+  if (booked > 0) grid!.dockKw -= booked;
+  const free = Math.min(want - booked, surplus(grid));
+  if (free > 0) {
+    grid!.servedKw += free;
+    grid!.spareKw -= free;
+  }
+  const got = booked + free;
   if (got > 0) {
-    grid!.servedKw += got;
-    grid!.spareKw -= got;
     const aux = Math.min(got, Math.max(0, AUX_POWER_KWH - v.power));
     v.power += aux;
     if (s.carrier === 'battery') v.fuel += got - aux;
@@ -1205,6 +1238,7 @@ export function dockService(state: GameState, col: Colony, u: Unit, s: VehicleSt
     col.stock.components = (col.stock.components ?? 0) - 1;
     v.condition = Math.min(1000, v.condition + 50);
   }
+  return v.fuel + v.power > before;
 }
 // ---------------------------------------------------------------- commands
 

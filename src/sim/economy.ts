@@ -47,7 +47,7 @@ import { nextFloat } from './rng';
 import { UNDERGROUND_BUILDINGS } from './constants';
 import type { TickEvent } from './events';
 import { observationMilli, observeHour } from './sky';
-import { DOCK_CHARGE_KW, vehicleHour, vehicleProductionHour, vehicleStats } from './vehicles';
+import { dockDemand, DOCK_CHARGE_KW, vehicleHour, vehicleProductionHour, vehicleStats } from './vehicles';
 import { hasTech } from './researchState';
 import { LAB_ORDER, buildingLock, canCrossBuild, canExcavate, canMineRare, claimSite, labOutput, LAB_TYPES, LAB_RATE, recipeLock, researchHour, techRate, type LabInput } from './research';
 import {
@@ -615,6 +615,8 @@ export const SOLAR_KW = 150;
 export const GEO_KW = 180;
 export const BATTERY_KWH = 1000;
 export const BATTERY_KW = 200;
+/** Most of a grid's hour (permille of generation and battery power) that docked vehicles with a task are served before the industry. */
+export const DOCK_SHARE_PERMILLE = 100;
 /** Ring distance (sectors) that links two grid nodes, and that a node serves consumers within. */
 export const LINK_REACH = 2;
 export const SERVE_REACH = 1;
@@ -655,6 +657,8 @@ export interface GridComponent {
    * charge keys of this component's batteries (a dock draws only from its own grid).
    */
   spareKw: number;
+  /** KOMPLEKS-3.1: of what is served, the share booked for docked vehicles that wait to go on with a task (kW). */
+  dockKw: number;
   dischargeLeftKw: number;
   chargeKeys: string[];
 }
@@ -813,7 +817,8 @@ export function gridHour(state: GameState, body: Body, st: PoliticalState, col: 
   const topo = gridTopology(body, st.id, col);
   const solarRate = techRate(st, 'solar');
   const batRate = techRate(st, 'battery');
-  const components: GridComponent[] = topo.comps.map((c) => {
+  const docks = dockDemand(state, body, st.id, topo.sectorComp, topo.comps.map((c) => c.nodes));
+  const components: GridComponent[] = topo.comps.map((c, ci) => {
     let gen = 0;
     let batteries = 0;
     let charge = 0;
@@ -835,13 +840,16 @@ export function gridHour(state: GameState, body: Body, st: PoliticalState, col: 
       // An idle facility draws nothing: draw follows the staffing of its job.
       for (const u of POWER_USES_L) want[u] += Math.floor((layerCount(sec, e.layer, u) * POWER_KW[u] * staffOf(u)) / 1000);
     }
-    const demand = want.mine + want.refinery + want.workshop + want.launchpad + want.lab;
     const discharge = Math.min(charge, batteries * BATTERY_KW);
-    let avail = gen + discharge;
+    // KOMPLEKS-3.1: vehicles that broke off a task to charge get a bounded share before the industry; a grid that is
+    // always short used to leave them at the dock for weeks (KI-0070). Real generation, nothing extra.
+    const dock = Math.min(docks?.[ci] ?? 0, Math.floor(((gen + discharge) * DOCK_SHARE_PERMILLE) / 1000));
+    const demand = want.mine + want.refinery + want.workshop + want.launchpad + want.lab + dock;
+    let avail = gen + discharge - dock;
     const satisfaction: Record<PowerUse, number> = { mine: 1000, refinery: 1000, workshop: 1000, launchpad: 1000, lab: 1000 };
     // Nothing to serve: report what the grid could give (0 only if it has no supply at all).
-    if (demand === 0) for (const u of POWER_USES_L) satisfaction[u] = gen + discharge > 0 ? 1000 : 0;
-    let served = 0;
+    if (demand === dock) for (const u of POWER_USES_L) satisfaction[u] = gen + discharge > 0 ? 1000 : 0;
+    let served = dock;
     for (const u of col.powerOrder) {
       const w = want[u];
       if (!w) continue;
@@ -876,7 +884,7 @@ export function gridHour(state: GameState, body: Body, st: PoliticalState, col: 
     const spare = Math.max(0, gen - served - stored);
     const dischargeLeft = Math.max(0, batteries * BATTERY_KW - Math.max(0, charge - next));
     const chargeKeys = c.ent.filter((e) => layerCount(body.sectors[e.s]!, e.layer, 'battery') > 0).map((e) => chargeKey(e.s, e.layer));
-    return { nodes: c.nodes, served: c.served, genKw: gen, demandKw: demand, servedKw: served, batteries, charge: commit ? next : charge, capacity, satisfaction, spareKw: spare, dischargeLeftKw: dischargeLeft, chargeKeys };
+    return { nodes: c.nodes, served: c.served, genKw: gen, demandKw: demand, servedKw: served, batteries, charge: commit ? next : charge, capacity, satisfaction, spareKw: spare, dockKw: dock, dischargeLeftKw: dischargeLeft, chargeKeys };
   });
   if (commit) {
     // Drop charge entries without batteries (destroyed or demolished): that energy is lost.

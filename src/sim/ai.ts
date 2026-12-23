@@ -32,7 +32,7 @@ import { hasTech } from './researchState';
 import { widthNeed } from './complexes';
 import { moves } from './species';
 import { complexAtSlot, freeFoot, macroSlots } from './macro';
-import { bodyBlock, classPass, designIssues, docks, fuelFor, route, SAFETY_PERMILLE, designs, exploreTarget, facilities, PART, rangeAdvice, facilityOf, latest, produceBlock, spawnSector, styleOf, usableTemplate, vehicleStats, VEHICLE_QUEUE_MAX, VEHICLE_TECH } from './vehicles';
+import { bodyBlock, classPass, designIssues, docks, fuelFor, route, SAFETY_PERMILLE, designs, exploreTarget, facilities, PART, rangeAdvice, rangeCheck, facilityOf, latest, produceBlock, spawnSector, styleOf, usableTemplate, vehicleStats, VEHICLE_QUEUE_MAX, VEHICLE_TECH } from './vehicles';
 import type { Command } from './commands';
 import type { Blueprint, Body, BuildingType, Colony, GameState, Id, PoliticalState, Sector, Unit, VehicleClass, VehicleParts, VehicleStyle } from './types';
 
@@ -337,7 +337,8 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[], 
     if (u.kind !== 'vehicle' || u.owner !== st.id || !u.vehicle || u.vehicle.retrofit || u.status !== 'idle' || u.vehicle.task.kind !== 'idle' || !st.known) continue;
     if (sent.has(u.id)) continue;
     // A vehicle parked for lack of fuel waits for its stock (the dock refuels it first).
-    if (u.vehicle.warn) continue;
+    // KOMPLEKS-3.1: a target beyond its range is no lack of fuel; that vehicle used to stand still for good.
+    if (u.vehicle.warn && !u.vehicle.warn.startsWith('hedef menzil')) continue;
     const lastRev = latest(book, u.vehicle.bp)?.rev ?? u.vehicle.rev;
     // F6.1-03: an outdated scout (no probe) retrofits at its facility, or goes back to it first.
     if (lastRev !== u.vehicle.rev) {
@@ -346,9 +347,16 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[], 
       const cls = u.vehicle.look.cls;
       const here = sectorOf(u.angle, body.sectors.length);
       const spots = facilities(body, st.id, book.style, cls).map((f) => spawnSector(body, cls, f)).filter((x): x is number => x !== null);
-      // Not at a facility yet: drive there (once it is there, a failed retrofit just waits for materials).
-      if (spots.length && !spots.includes(here)) issue({ type: 'vehicle', op: 'order', unitIds: [u.id], task: 'move', sector: spots[0]! });
-      continue;
+      // Not at a facility yet: drive to the nearest one a full tank reaches (once it is there, a failed retrofit just
+      // waits for materials), or to a dock on the way; when neither can be reached it goes on working as it is.
+      if (spots.includes(here)) continue;
+      const cap = vehicleStats(u.vehicle.look.parts).fuelCap;
+      const near = spots.map((x) => ({ x, need: rangeCheck(state, u, x).need })).filter((q) => q.need > 0 && q.need <= cap).sort((a, b) => a.need - b.need || a.x - b.x)[0]?.x;
+      const goal = near ?? (spots.length ? forwardDock(state, u, spots[0]!) ?? forwardDock(state, u, spots[0]!, false) : null);
+      if (goal !== null && goal !== undefined && goal !== here) {
+        issue({ type: 'vehicle', op: 'order', unitIds: [u.id], task: 'move', sector: goal });
+        continue;
+      }
     }
     if (exploreTarget(state, u, true).sector !== null) {
       if (!issue({ type: 'vehicle', op: 'order', unitIds: [u.id], task: 'explore', survey: true })) break;
