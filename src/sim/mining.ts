@@ -19,9 +19,11 @@ import { layerAssayed, lockedReason, MATERIAL_LABEL, minableFor, MINE_RATE, powe
 import { canCrossBuild, techRate } from './research';
 import { blockedReason, designOf } from './speciesRules';
 import { buriedRead, VEIN_DEBIT_PER_SECTOR } from './veins';
+import { depthBand } from './geology';
+import { hasTech } from './researchState';
 import { findComplex } from './macro';
 import { findBody } from './orbit';
-import { RESOURCES, type Body, type Colony, type GameState, type Id, type MineTarget, type OreBody, type PoliticalState, type Resource, type Sector } from './types';
+import { RESOURCES, type Body, type Colony, type GameState, type Id, type MineTarget, type OreBody, type PoliticalState, type Resource, type Sector, type Vein } from './types';
 import type { ColonyFlows } from './life';
 
 type Layer = 'surface' | 'underground';
@@ -269,6 +271,8 @@ export interface MineOption {
   /** ENDÜSTRİ-1: how the nearest deposit is worked, and what the state knows of its rock. */
   method: Method;
   ore: OreKnowledge | null;
+  /** Depth range (m) as finely as the state knows it; null: old ground without shapes. */
+  depth: readonly [number, number] | null;
 }
 export function mineOptions(state: GameState, st: PoliticalState, body: Body, sector: number, layer: Layer): MineOption[] {
   const minable = minableFor(st);
@@ -289,8 +293,9 @@ export function mineOptions(state: GameState, st: PoliticalState, body: Body, se
       o.exact &&= exact;
       o.members += d.members.length;
     } else {
-      const v = body.veins?.find((x) => x.id === d.vein) ?? { id: 0, resource: d.res, layer, sectors: d.members };
-      by.set(d.res, { res: d.res, tonnes, exact, dist: d.dist, yield: d.yield, members: d.members.length, lock: minable.includes(d.res) ? null : (lockedReason(d.res, st) ?? 'maden değil'), method: methodOf(body, body.sectors[d.sector]!, v), ore: oreKnowledge(state, st.id, body, v) });
+      const v = body.veins?.find((x) => x.id === d.vein) ?? ({ id: 0, resource: d.res, layer, sectors: d.members } as Vein);
+      const f = v.form && (!st.assayed || hasTech(st, 'B_GEO_SURVEY') ? v.form : depthBand(v.form));
+      by.set(d.res, { res: d.res, tonnes, exact, dist: d.dist, yield: d.yield, members: d.members.length, lock: minable.includes(d.res) ? null : (lockedReason(d.res, st) ?? 'maden değil'), method: methodOf(body, body.sectors[d.sector]!, v), ore: oreKnowledge(state, st.id, body, v), depth: f ? [f.d0, f.d1] : null });
     }
   }
   return [...by.values()].sort((a, b) => Number(!!a.lock) - Number(!!b.lock) || a.dist - b.dist || b.tonnes - a.tonnes || RESOURCES.indexOf(a.res) - RESOURCES.indexOf(b.res));

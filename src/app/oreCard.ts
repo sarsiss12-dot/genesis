@@ -34,7 +34,7 @@ export function oreShort(res: Resource, k: OreKnowledge): string {
 export const oreMethod = (body: Body, sec: Sector, v: Vein): Method => methodOf(body, sec, v);
 
 /** The block in a mine's card. `tonnes`: known tonnes of the main component in reach. */
-export function oreCard(box: HTMLElement, me: PoliticalState, o: { res: Resource; tonnes: number; exact: boolean; method: Method; ore: OreKnowledge | null }): void {
+export function oreCard(box: HTMLElement, me: PoliticalState, o: { res: Resource; tonnes: number; exact: boolean; method: Method; ore: OreKnowledge | null; depth: readonly [number, number] | null }): void {
   const el = (p: HTMLElement, tag: string, cls = '', text = '', role = ''): HTMLElement => {
     const e = p.appendChild(document.createElement(tag));
     if (cls) e.className = cls;
@@ -43,7 +43,7 @@ export function oreCard(box: HTMLElement, me: PoliticalState, o: { res: Resource
     return e;
   };
   const d = el(box, 'div', 'ore-card', '', 'ore-card');
-  el(d, 'p', '', `${oreName(o.res)} · ${o.method.label.toLowerCase()}`, 'ore-name');
+  el(d, 'p', '', `${oreName(o.res)} · ${o.method.label.toLowerCase()}${o.depth ? ` · ${o.depth[0].toLocaleString('tr-TR')}–${o.depth[1].toLocaleString('tr-TR')} m` : ''}`, 'ore-name');
   const k = o.ore;
   if (!k) return;
   const sure = o.exact && k.exact;
