@@ -1041,13 +1041,13 @@ Prompt: [prompts/F6.3-CONTINUE.md](prompts/F6.3-CONTINUE.md) (bağlayıcı; önc
 - verify 430/430, UI e2e (bkz. rapor), M1/M6/M7, gerçek v11 kayıt fikstürü (F6.2 kodundan), A/B 6 senaryo × 3, 12 oyun görüntüsü, rapor. Gerçek Android cihaz KOŞULMADI (K1 kapısı kullanıcıda).
 
 ## ENDÜSTRİ-2 — Çevresel kaynaklar ve işlenmiş malzemeler (P0)
-Prompt: [prompts/ENDUSTRI-2.md](prompts/ENDUSTRI-2.md). Taban `7b2b00a`; test edilen oyun kodu `0c6e01d`; rapor [reports/ENDUSTRI-2](reports/ENDUSTRI-2.md). Main merge/deploy yok; F7, araç editörü, kapsamlı bilim ağacı ve asteroit uçuşu başlatılmadı.
+Prompt: [prompts/ENDUSTRI-2.md](prompts/ENDUSTRI-2.md). Taban `7b2b00a`; test edilen oyun kodu `c2571c2`; rapor [reports/ENDUSTRI-2](reports/ENDUSTRI-2.md). Main merge/deploy yok; F7, araç editörü, kapsamlı bilim ağacı ve asteroit uçuşu başlatılmadı.
 
 - **IND2-01, IND2-02 — TAMAMLANDI** (`7a782f6`): tarifler `Process` verisinde; aynı tohum aynı özet. Kanıt: `bench/e2/golden-*.json`.
 - **IND2-11, IND2-03, IND2-04, IND2-07, IND2-09 — TAMAMLANDI** (`2508d74`, `d95534d`): üç kaynak rejimi, 12 sınıf, 40 tarif, kalite, reaktör, kayıt 18. Kanıt: `tests/e2env.test.ts`.
 - **IND2-05, IND2-06 — TAMAMLANDI** (`b195a19`): artık yığını, geri kazanım, sıvıdan mineral, biyolojik toplama. Kanıt: `tests/e2heap.test.ts`.
 - **IND2-08 — KISMEN**: yapı çizimleri mekanik ve biyoorganik; malzeme adları ortak.
-- **Kabul — KISMEN** (`0c6e01d`): doğal, YZ, 365 gün, kıtlık, M1/M7, arayüz, A/B. Kalan: gerçek Android ve gerçek ağ (KI-0001, KI-0002); kalan bulgular KI-0072.
+- **Kabul — KISMEN** (`0c6e01d`, `c2571c2`): doğal, YZ, 365 gün, kıtlık, M1/M7, arayüz, A/B. Kalan: gerçek Android ve gerçek ağ (KI-0001, KI-0002); kalan bulgular KI-0072.
 - **IND2-10, IND2-12, VDES, AST — PLAN / ÖNERİ**: kodlanmadı.
 
 ## KOMPLEKS-3.1 + ENDÜSTRİ-1 — Stabilizasyon, kaynak kataloğu ve jeoloji (P0)

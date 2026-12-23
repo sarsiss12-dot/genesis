@@ -384,4 +384,5 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 - Artık yığını haritada çizilmiyor. Tesis cürufundaki bileşenler geri kazanılamaz.
 - Biyoorganik kolonide malzeme adları ortak (IND2-08 KISMEN).
 - Kara 500k başlangıcında 40 günde nüfus %0,6 az; %200 bollukta çıkarılan maden %15 az (36.187 → 30.583 t), rafine ürün fazla.
+- Simülasyon adımı ENDÜSTRİ-1'e göre araçsız beş dünyada ortalama %5 – %11 pahalı; 200 araçta %19 ucuz (`c2571c2`, çiftli ölçüm).
 - Kontrollü kıtlıkta bor 50k kolonisinde çelik 10 saat, tel 2 saat sıfıra indi.

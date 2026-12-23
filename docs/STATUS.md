@@ -1,14 +1,14 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-23
-Son paket: **ENDÜSTRİ-2 — teslim edildi; gerçek Android ve ağ kabulü açık** ([istem](prompts/ENDUSTRI-2.md); rapor [reports/ENDUSTRI-2](reports/ENDUSTRI-2.md)). Test edilen oyun kodu `0c6e01d`; vitest 742/742, arayüz e2e 693/0. Damarsız karoda çevresel kaynak toplanır; 12 işlenmiş sınıf ve 40 tarif, artık yığınından geri kazanım, deniz tuzundan mineral var; karbonu biten koloni sanayisini sürdürür. Kayıt ve şema 18, protokol 15. Main merge, deploy ve Render değişikliği yok.
+Son paket: **ENDÜSTRİ-2 — teslim edildi; gerçek Android ve ağ kabulü açık** ([istem](prompts/ENDUSTRI-2.md); rapor [reports/ENDUSTRI-2](reports/ENDUSTRI-2.md)). Test edilen oyun kodu `c2571c2`; vitest 742/742, arayüz e2e 693/0. Damarsız karoda çevresel kaynak toplanır; 12 işlenmiş sınıf ve 40 tarif, artık yığınından geri kazanım, deniz tuzundan mineral var; karbonu biten koloni sanayisini sürdürür. Kayıt ve şema 18, protokol 15. Main merge, deploy ve Render değişikliği yok.
 
 | ENDÜSTRİ-2 | Durum | Commit |
 |---|---|---|
 | 2A tarif verisi, çevresel kaynaklar, 12 sınıf, kayıt 18 | TAMAMLANDI | `7a782f6`, `2508d74`, `d95534d` |
 | 2B artık, geri kazanım, sıvıdan mineral | TAMAMLANDI | `b195a19` |
 | Mekanik / biyoorganik eşdeğer (IND2-08) | KISMEN (malzeme adları ortak) | `2508d74` |
-| Kabul, ölçümler, rapor | KISMEN (gerçek Android ve ağ yok) | `0c6e01d`, rapor commit'i |
+| Kabul, ölçümler, rapor | KISMEN (gerçek Android ve ağ yok) | `0c6e01d`, `c2571c2`, rapor commit'i |
 
 Önceki paket: **KOMPLEKS-3.1 + ENDÜSTRİ-1 — teslim edildi; gerçek Android ve ağ kabulü açık** ([istem](prompts/KOMPLEKS-3.1-ENDUSTRI-1.md); rapor [reports/KOMPLEKS-3.1-ENDUSTRI-1](reports/KOMPLEKS-3.1-ENDUSTRI-1.md)). Test edilen oyun kodu `eedd20d`; arayüz e2e 631/0. Araçlar limanda beklemiyor, sucul koloni deniz dibini kazıyor; yeni dünyalarda 15 cevher ailesi, tenör ve yan ürün var. Kayıt ve şema 17, protokol 14. Main merge, deploy ve Render değişikliği yok.
 

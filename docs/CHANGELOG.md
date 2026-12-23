@@ -13,6 +13,7 @@ Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
 ### Değişti
 - Kayıt ve şema 18, ağ protokolü 15. Eski dünyaların yatakları aynı kalır.
+- 200 araçlı dünyada simülasyon adımı %19 ucuzladı.
 - Yakıt sudan, metandan ve amonyaktan da yapılır; geri verdiğinden çok elektrik ister.
 
 ### Düzeltildi

@@ -1,7 +1,7 @@
 # ENDÜSTRİ-2 — Sonuç raporu
 
 Tarih: 2026-12-23 · Dal `claude/inspiring-archimedes-ote1wf` · Taban: ENDÜSTRİ-1 teslimi `7b2b00a` (oyun kodu `eedd20d`).
-**Test edilen oyun kodu: `0c6e01d`**. Sonraki commit'ler `src/` altını değiştirmez. Ayrı checkpoint'ler: 2A `d95534d`, 2B `b195a19`.
+**Test edilen oyun kodu: `c2571c2`**. Sonraki commit'ler `src/` altını değiştirmez. Uzun koşular `0c6e01d` ile alındı; aradaki tek kod farkı bir hızlandırmadır ve on dünyada durum özeti birebir aynıdır. Ayrı checkpoint'ler: 2A `d95534d`, 2B `b195a19`.
 İstem: [prompts/ENDUSTRI-2.md](../prompts/ENDUSTRI-2.md) · Kararlar: DEC-0088 – DEC-0092 · Sözleşme: [ENDUSTRI-2_CONTRACT](../design/ENDUSTRI-2_CONTRACT.md)
 Main merge, rebase, PR, deploy, Render değişikliği ve ücretli işlem **yok**. **Gerçek Android ve gerçek ağ KOŞULMADI**; arayüz yalnız Chromium emülasyonunda denendi.
 
@@ -15,7 +15,7 @@ Main merge, rebase, PR, deploy, Render değişikliği ve ücretli işlem **yok**
 | 2B artık, geri kazanım (IND2-05) | TAMAMLANDI | `b195a19` | karo başına tek yığın |
 | 2B sıvıdan mineral, biyolojik toplama (IND2-06) | TAMAMLANDI | `b195a19` | magnezyum, çok az lityum, yabani biyokütle |
 | Mekanik / biyoorganik eşdeğer (IND2-08) | KISMEN | `2508d74` | yapı çizimleri ayrı; malzeme adları ortak |
-| Kabul ve ölçümler | KISMEN | `0c6e01d` | otomatik kabul geçti; gerçek Android ve ağ yok |
+| Kabul ve ölçümler | KISMEN | `0c6e01d`, `c2571c2` | otomatik kabul geçti; gerçek Android ve ağ yok |
 
 ## 2. Ne değişti
 
@@ -116,7 +116,7 @@ ENDÜSTRİ-1'de karbonu biten sucul koloni çelik üretemiyordu (KI-0071). Şimd
 ## 6. Testler
 
 - `npx vitest run`: **79 dosya, 742/742** (ENDÜSTRİ-1: 77 dosya, 699). Yeni: `e2env` 29, `e2heap` 14 durum.
-- Arayüz e2e, 14 bağımsız bölüm: **693 geçti, 0 hata** (`0c6e01d`; ENDÜSTRİ-1: 631). Ham: `e2e/results/ui-results.json`. Yeni `e2` bölümü 62 kontrol: 4 durum (kara ve deniz dibi, mekanik ve biyoorganik, 863×360 ve 640×360) ve gerçek v17 kaydı.
+- Arayüz e2e, 14 bağımsız bölüm: **693 geçti, 0 hata** (`c2571c2`; `0c6e01d` ile de aynı; ENDÜSTRİ-1: 631). Ham: `e2e/results/ui-results.json`. Yeni `e2` bölümü 62 kontrol: 4 durum (kara ve deniz dibi, mekanik ve biyoorganik, 863×360 ve 640×360) ve gerçek v17 kaydı.
 - Eski kayıtlar: v1, v8, v11, v14, v15, v16, v17 birim testlerinde ve arayüzde. Ağ gizliliği ve determinizm bellek içi taşımayla denendi.
 
 **Test değişiklikleri ve gerekçesi**
@@ -129,7 +129,36 @@ ENDÜSTRİ-1'de karbonu biten sucul koloni çelik üretemiyordu (KI-0071). Şimd
 **Hazırlanmış sahneler:** `e2` arayüz testi başlangıç kompleksine toplayıcı ve rafineri ekler, teknolojileri açar ve yığına 90.400 t (400 t'si titanyum) koyar. `e2heap` ve `e2env` kendi yatağını, tesisini ve şebekesini kurar. Bölüm 4'teki koşularda hiçbir şey verilmez.
 
 ## 7. Performans
-Ölçüm sürüyor.
+### Simülasyon adımı
+ENDÜSTRİ-1 (`eedd20d`) ↔ son kod (`c2571c2`), Node, çizim hariç, 10 dönüşümlü çift. Milisaniyeler tekrarların ortancası; yüzdeler aynı turdaki çiftlerin oranı. Ham: `bench/e2/tick-c2571c2.tsv`.
+
+| Dünya | Ortalama ms | Ortanca ms | p95 ms | Çift farkı: ortalama / ortanca / p95, % |
+|---|---|---|---|---|
+| oyuncu 500k | 0,0152 → 0,0154 | 0,0142 → 0,0137 | 0,0261 → 0,0297 | +5 / +6 / +13 |
+| YZ 500k | 0,0230 → 0,0245 | 0,0177 → 0,0188 | 0,0600 → 0,0635 | +6 / +6 / +9 |
+| YZ 50k | 0,0138 → 0,0152 | 0,0119 → 0,0132 | 0,0306 → 0,0345 | +11 / +9 / +13 |
+| YZ 3k | 0,0085 → 0,0089 | 0,0074 → 0,0078 | 0,0184 → 0,0193 | +5 / +9 / +3 |
+| 4 YZ 500k | 0,0380 → 0,0429 | 0,0263 → 0,0306 | 0,1162 → 0,1272 | +10 / +19 / +7 |
+| **200 araç** | 0,0678 → 0,0573 | 0,0605 → 0,0516 | **0,1025 → 0,0892** | **−19 / −21 / −14** |
+
+- **200 araç ucuzladı.** `0c6e01d` ölçümünde p95 %9 pahalıydı (`bench/e2/tick-0c6e01d-paired.tsv`). Liman araçlarının depo listesi her saat baştan kuruluyordu; `c2571c2` bunu tek geçişe indirdi. On dünyada durum özeti aynı kaldı.
+- **Diğer beş dünya ENDÜSTRİ-1'den ortalama %5 – %11 pahalı.** Artış her saat 40 tarif arasında seçimden, çevre ve artık hesabından geliyor; profilde tek bir israf noktası yok. En yavaş dünyada saatlik blokların p95'i tick başına 0,13 ms.
+- Sunucu paylaşımlı; aynı ölçüm turdan tura %10 oynuyor. Bu yüzden tek tek ms yerine çift farkına bakılmalı.
+
+### Çizim
+`node e2e/ab.mjs`, SwiftShader emülasyonu, ×4 yavaşlatılmış işlemci; tekrarların ortancası. Ham: `bench/e2/ab/`. Düşen tick 0. **Gerçek cihaz değildir.**
+
+| Sahne | Kod, tekrar | Çizim ms | Çizim p95 ms | FPS |
+|---|---|---|---|---|
+| yoğun şehir, orta | `c2571c2`, 9 | 8,2 → 8,4 | 14,3 → 15,4 | 8,8 → 8,9 |
+| yakın (10x) | `c2571c2`, 9 | 10,0 → 10,4 | 21,0 → 22,6 | 7,5 → 7,4 |
+| 200 araç | `c2571c2`, 9 | 11,0 → 10,7 | 18,6 → 17,9 | 8,2 → 8,5 |
+| high1x (1x) | `bad30f0`, 5 | 3,8 → 3,6 | 5,3 → 4,9 | 23,9 → 23,7 |
+| yoğun şehir, yakın | `bad30f0`, 5 | 13,4 → 11,3 | 34,2 → 23,8 | 6,2 → 6,9 |
+| 10.000 bina | `bad30f0`, 5 | 9,7 → 9,6 | 17,0 → 17,8 | 9,0 → 8,9 |
+| maden katmanı, yakın | `bad30f0`, 5 | 11,9 → 11,0 | 24,8 → 23,9 | 6,9 → 7,3 |
+
+İlk üç sahne `bad30f0` ile 5 tekrarda %9 – %27 yavaş görünmüştü; 9 tekrarda fark %2 – %5'e indi, araçlarda tersine döndü. Tekrar aralıkları örtüşüyor: güvenilir bir kazanç veya kayıp yok. `bad30f0` ile son kod arasında çizim kodu değişmedi, yalnız simülasyon değişti.
 
 ## 8. Görüntüler
 `docs/screenshots/ENDUSTRI-2/` (emülasyon; kara ve deniz dibi, mekanik ve biyoorganik).
@@ -151,6 +180,7 @@ ENDÜSTRİ-1'de karbonu biten sucul koloni çelik üretemiyordu (KI-0071). Şimd
 - Doğal bir yılda çevre toplayıcı yalnız büyük kolonilerde görüldü; deniz tuzu ve lityum hiç kullanılmadı.
 - Artık yığını haritada çizilmiyor; yalnız kart ve panelde. Tesis cürufundaki bileşenler geri kazanılamaz.
 - Biyoorganik kolonide malzeme adları mekanik kolonidekiyle aynı (IND2-08).
+- Simülasyon adımı araçsız dünyalarda ortalama %5 – %11 pahalı.
 - Kara 500k başlangıçta ilk 40 günde nüfus %0,6 az.
 - Nano, süperiletken, meta ve akıllı malzeme açılmadı (IND2-10).
 

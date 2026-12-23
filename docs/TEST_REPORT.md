@@ -741,8 +741,9 @@ Yöntem: `e2e/ab.mjs`, Pixel 7 yatay emülasyonu, CPU 4×, kalite yüksek, aynı
 - Çizim A/B `bench/k31-ab/`, taban `e1b147a`: 7 sahne × 5 tekrar, gerileme yok.
 
 ### TR-056 · 2026-12-23 · ENDÜSTRİ-2 · GEÇTİ (masaüstü Chromium + emülasyon; gerçek cihaz ve gerçek ağ KOŞULMADI)
-- `npx vitest run`: **79 dosya, 742/742** (oyun kodu `0c6e01d`; ENDÜSTRİ-1: 699). Yeni: e2env (29), e2heap (14) ve gerçek v17 kayıt fikstürü.
-- UI e2e, 14 bağımsız bölüm: **693 PASS / 0 FAIL** (`0c6e01d`). 2A checkpoint'i: 673/0 (`d95534d`).
+- `npx vitest run`: **79 dosya, 742/742** (oyun kodu `c2571c2`; ENDÜSTRİ-1: 699). Yeni: e2env (29), e2heap (14) ve gerçek v17 kayıt fikstürü.
+- UI e2e, 14 bağımsız bölüm: **693 PASS / 0 FAIL** (`c2571c2`; `0c6e01d` ile de 693/0). 2A checkpoint'i: 673/0 (`d95534d`).
 - Bench: `bench/e2/` (24 doğal akış, 120 gün YZ, 365 gün doğal, 365 gün kontrollü kıtlık, M1/M7, tick, çizim).
 - 120 günlük YZ koşusu bir gerileme buldu: güneş şebekesi gece açığında sürekli panel kuruyordu. Düzeltme `0c6e01d` (DEC-0092); bütün uzun koşular düzeltmeden sonra yeniden alındı.
-- Tick A/B taban `eedd20d`: çiftli dönüşümlü ölçüm; ayrıntı raporun 7. bölümünde.
+- Tick A/B taban `eedd20d`, 10 çift (`c2571c2`): 200 araç ortalama −%19, p95 −%14; diğer beş dünya ortalama +%5 – +%11. Çizim A/B: güvenilir fark yok.
+- `c2571c2` yalnız hızlandırma: on dünyada durum özeti `0c6e01d` ile aynı.
