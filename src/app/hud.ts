@@ -1020,7 +1020,8 @@ export class Hud {
           const ga = gridAccess(body, me.id, col, sec.index);
           const short = this.overlay?.bodyId === body.id && this.overlay.grid.get(sec.index) === 'short';
           if (short) say('Enerji: güç açığı', 'warn').dataset.role = 'card-power';
-          if (ga.kind === 'connected') later(`Şebeke: ${ga.text}`, 'hint', 'card-grid');
+          // Without a building nothing is missing yet: the way to the grid is only information.
+          if (ga.kind === 'connected' || !sec.macro?.length) later(`Şebeke: ${ga.text}`, 'hint', 'card-grid');
           else say(`Şebeke: ${ga.text}`, 'warn').dataset.role = 'card-grid';
         }
         if (col) {

@@ -124,7 +124,13 @@ export function buildOverlay(state: GameState, viewer: Id, bodyId: Id, flags: Ov
         const list = filter ? k.items.filter((x) => x.resource === filter) : k.items;
         const top = list[0];
         if (!top) return;
-        const items = list.slice(0, 4).map((x) => ({ res: x.resource, amount: x.amount, left: has(i - 1, x.resource), right: has(i + 1, x.resource) }));
+        // Four names per tile: the largest, but an element first found right here always keeps its place.
+        const firstHere = (r: Resource) => {
+          const rec = st.found?.[r];
+          return !!rec && rec.bodyId === bodyId && rec.sector === i && rec.layer === layer && rec.tick > 0;
+        };
+        const four = [...list.filter((x) => firstHere(x.resource)), ...list.filter((x) => !firstHere(x.resource))].slice(0, 4);
+        const items = list.filter((x) => four.includes(x)).map((x) => ({ res: x.resource, amount: x.amount, left: has(i - 1, x.resource), right: has(i + 1, x.resource) }));
         out.survey.push({ sector: i, layer, material: top.resource, glyph: RESOURCE_SYMBOL[top.resource], amount: top.amount, exact: top.exact, signal: 0, items, ...depth });
       });
     }

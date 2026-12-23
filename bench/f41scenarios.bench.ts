@@ -83,6 +83,8 @@ function runCase(d: SpeciesDesign, popN: number, days: number, ai: boolean, seed
   const assay0 = assayOf();
   let refuels = 0;
   let stuckH = 0;
+  // KOMPLEKS-2: of these, hours really stranded on the way (the rest waits for supply at an own dock).
+  let strandedH = 0;
   const lastTask = new Map<number, string>();
   const t0 = performance.now();
   for (let h = 1; h <= days * 24; h++) {
@@ -108,6 +110,7 @@ function runCase(d: SpeciesDesign, popN: number, days: number, ai: boolean, seed
       if (k === 'refuel' && lastTask.get(u.id) !== 'refuel') refuels++;
       lastTask.set(u.id, k);
       if (u.status === 'stalled' || (k !== 'idle' && u.status !== 'moving' && u.vehicle.warn)) stuckH++;
+      if (u.status === 'stalled') strandedH++;
     }
   }
   const ms = performance.now() - t0;
@@ -164,6 +167,7 @@ function runCase(d: SpeciesDesign, popN: number, days: number, ai: boolean, seed
       assayed: assayOf() - assay0,
       refuels,
       stuckH,
+      strandedH,
       // F6.3-02: per vehicle telemetry (mapped/assayed/service trips/stuck hours) and why a vehicle is parked.
       units: s.state.units
         .filter((u) => u.kind === 'vehicle' && u.owner === st.id && u.vehicle)

@@ -1,0 +1,212 @@
+[
+ {
+  "kind": "land",
+  "pop": 3000,
+  "days": 40,
+  "start": {
+   "tiles": 32,
+   "known": 34,
+   "assayed": 3,
+   "found": [
+    "silicate",
+    "carbon",
+    "iron",
+    "copper",
+    "aluminum",
+    "titanium"
+   ]
+  },
+  "firstHour": {
+   "mined": 1,
+   "explored": 2,
+   "analysed": 12,
+   "discovery": 72,
+   "claimOrdered": 83,
+   "claimDone": 144,
+   "refined": 186
+  },
+  "finds": {
+   "lithium": 72,
+   "gold": 132
+  },
+  "claims": [
+   {
+    "sector": 63,
+    "at": 84,
+    "won": true
+   },
+   {
+    "sector": 62,
+    "at": 156,
+    "won": true
+   },
+   {
+    "sector": 61,
+    "at": 204,
+    "won": true
+   },
+   {
+    "sector": 32,
+    "at": 252,
+    "won": true
+   }
+  ],
+  "targets": [
+   "s1: aluminum (kendi karo)"
+  ],
+  "mineTile": 1,
+  "rows": [
+   {
+    "day": 0,
+    "people": 3000,
+    "tiles": 32
+   },
+   {
+    "day": 10,
+    "people": 3077,
+    "tiles": 35
+   },
+   {
+    "day": 20,
+    "people": 3158,
+    "tiles": 36
+   },
+   {
+    "day": 30,
+    "people": 3241,
+    "tiles": 36
+   },
+   {
+    "day": 40,
+    "people": 3326,
+    "tiles": 36
+   }
+  ],
+  "minPeople": 3000,
+  "explored": 64,
+  "analysed": 22,
+  "tiles": 36,
+  "of": 64,
+  "gross": {
+   "mined": 5400,
+   "made": 858,
+   "firstMined": 60,
+   "firstMade": 120,
+   "refined": 758,
+   "firstRefined": 11160
+  },
+  "complexes": 11,
+  "overLimit": 0,
+  "outOfSync": 0,
+  "negativeStock": [],
+  "events": {},
+  "invalid": [],
+  "hash": "eb78adcaf82a7bb98b1126d255a32f9d1f1b842ef1ceff43b2927684dabfe2d1",
+  "ticksPerSecond": 16678
+ },
+ {
+  "kind": "aquatic",
+  "pop": 3000,
+  "days": 40,
+  "start": {
+   "tiles": 11,
+   "known": 13,
+   "assayed": 3,
+   "found": [
+    "silicate",
+    "carbon",
+    "iron",
+    "copper",
+    "aluminum"
+   ]
+  },
+  "firstHour": {
+   "mined": 1,
+   "explored": 2,
+   "analysed": 14,
+   "discovery": 14,
+   "refined": 62,
+   "claimOrdered": 83,
+   "claimDone": 112
+  },
+  "finds": {
+   "titanium": 14,
+   "lithium": 145,
+   "gold": 541
+  },
+  "claims": [
+   {
+    "sector": 12,
+    "at": 84,
+    "won": true
+   },
+   {
+    "sector": 24,
+    "at": 132,
+    "won": true
+   },
+   {
+    "sector": 11,
+    "at": 180,
+    "won": true
+   },
+   {
+    "sector": 10,
+    "at": 228,
+    "won": true
+   }
+  ],
+  "targets": [
+   "s14: aluminum (kendi karo)"
+  ],
+  "mineTile": 14,
+  "rows": [
+   {
+    "day": 0,
+    "people": 3000,
+    "tiles": 11
+   },
+   {
+    "day": 10,
+    "people": 3047,
+    "tiles": 14
+   },
+   {
+    "day": 20,
+    "people": 3096,
+    "tiles": 15
+   },
+   {
+    "day": 30,
+    "people": 3146,
+    "tiles": 15
+   },
+   {
+    "day": 40,
+    "people": 3197,
+    "tiles": 15
+   }
+  ],
+  "minPeople": 3000,
+  "explored": 37,
+  "analysed": 35,
+  "tiles": 15,
+  "of": 64,
+  "gross": {
+   "mined": 4693,
+   "made": 910,
+   "firstMined": 60,
+   "firstMade": 60,
+   "refined": 810,
+   "firstRefined": 3720
+  },
+  "complexes": 8,
+  "overLimit": 0,
+  "outOfSync": 0,
+  "negativeStock": [],
+  "events": {},
+  "invalid": [],
+  "hash": "9b4f0cb1f8d0dcdd6e049d6145432c7f58da9ad81750251878b1d222a3d1e3f9",
+  "ticksPerSecond": 46829
+ }
+]

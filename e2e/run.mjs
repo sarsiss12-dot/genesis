@@ -10,6 +10,7 @@ import { runAirSub } from './airsub.e2e.mjs';
 import { runF63 } from './f63.e2e.mjs';
 import { runClose } from './close.e2e.mjs';
 import { runK1 } from './k1.e2e.mjs';
+import { runK2 } from './k2.e2e.mjs';
 import { runT11 } from './t11.e2e.mjs';
 import { chromium } from 'playwright';
 
@@ -78,6 +79,18 @@ try {
     const browser = await chromium.launch();
     try {
       await runK1(browser, server.url, outDir, (name, pass, detail = '') => {
+        ok &&= !!pass;
+        console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
+      });
+    } finally {
+      await browser.close();
+    }
+  }
+  if (which === 'k2') {
+    // Quick run of the KOMPLEKS-2 checks alone (also part of 'ui').
+    const browser = await chromium.launch();
+    try {
+      await runK2(browser, server.url, outDir, (name, pass, detail = '') => {
         ok &&= !!pass;
         console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
       });

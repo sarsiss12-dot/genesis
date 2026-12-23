@@ -1381,7 +1381,8 @@ export class Game {
   goTo(f: Find): void {
     this.setViewLayer(f.layer);
     this.selection = { kind: 'sector', bodyId: f.bodyId, index: f.sector };
-    this.focusSurface(f.bodyId, f.sector);
+    // The ground near the top of the view: what was found lies below it.
+    this.focusSurface(f.bodyId, f.sector, 1 / 3, 24);
   }
 
   /** KOMPLEKS-1: open a complex in the tile panel and bring its tile into view. */
@@ -1396,7 +1397,7 @@ export class Game {
    * surface faces up at the configured point of the free view area, then
    * follow the body (rotation keeps it there). Presentation only.
    */
-  focusSurface(bodyId: Id, sector: number, share = 1 / 3): void {
+  focusSurface(bodyId: Id, sector: number, share = 1 / 3, atY = this.settings.focusY): void {
     const vis = this.visOf(bodyId);
     const body = this.state.bodies.find((b) => b.id === bodyId);
     if (!vis || !body || !body.sectors.length) return;
@@ -1415,7 +1416,7 @@ export class Game {
     const g = vis.r * siteGround(body, vis.r * cam.zoom).at((sector + 0.5) / n);
     const p = { x: vis.x + g * Math.cos(turns * 2 * Math.PI), y: vis.y + g * Math.sin(turns * 2 * Math.PI) };
     const sx = (area.x0 + area.x1) / 2 - cam.width / 2;
-    const sy = area.y0 + ((area.y1 - area.y0) * this.settings.focusY) / 100 - cam.height / 2;
+    const sy = area.y0 + ((area.y1 - area.y0) * atY) / 100 - cam.height / 2;
     const c = Math.cos(cam.rot);
     const s = Math.sin(cam.rot);
     cam.cx = p.x - (c * sx + s * sy) / cam.zoom;
