@@ -144,3 +144,16 @@ describe('K3-6 natural automation (nothing injected; zones, research and targets
     expect(s.state.units.filter((u) => u.kind === 'vehicle' && u.owner === st.id).length).toBe(2);
   });
 });
+
+describe('KOMPLEKS-3: a full AI colony gets out of its trench first', () => {
+  it('learns to build ashore before the underground chain, and refines within 26 days', () => {
+    // Found by the 120-day natural games: the deep mining chain took the slow open research of a colony without
+    // laboratories, the crossing came on day 44 instead of day 21, and without a free slot nothing was built for weeks.
+    const s = Session.fromConfig({ ...DEFAULT_CONFIG, seed: 'k21', species: structuredClone(DEFAULT_SPECIES), demoAssets: false, homeworld: 'fitted', startPopulation: 500000, stateCount: 2 });
+    const st = s.state.states[1]!;
+    s.submit({ issuer: 'host', cmd: { type: 'setController', stateId: st.id, controller: 'ai' } });
+    s.run(26 * 1440);
+    const own = s.state.bodies.flatMap((b) => b.sectors.filter((q) => q.owner === st.id));
+    expect(own.reduce((a, q) => a + (q.buildings.refinery ?? 0), 0)).toBeGreaterThan(0);
+  });
+});

@@ -358,3 +358,4 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 - Bir kompleksin en çok 15 modülü çizilir; eski kayıtlardan gelen aşırı dolu komplekslerde fazlası panelde sayı olarak kalır.
 - Yabancı koloninin görünümü yalnız birim testinde ve beyan edilmiş görüntü sahnesinde var; doğal oyunda başka biyokimyalı koloni kurma yolu henüz yok (fetih/devir KI-0066).
 - YZ kolonilerinde simülasyon adımı K2.1'e göre bir miktar pahalı (daha çok araç sürüyor ve yeraltını planlıyor); ölçüm `docs/reports/KOMPLEKS-3.md` içinde.
+- M1'de araçların yakıt/batarya bekleme süresi 107 → 431 araç-saate çıktı (toplam sürenin %2,5'i). Bor 500k kolonisinde limanda batarya stoku beklendiği görüldü; kök neden kapatılmadı.

@@ -1040,6 +1040,19 @@ Prompt: [prompts/F6.3-CONTINUE.md](prompts/F6.3-CONTINUE.md) (bağlayıcı; önc
 - Durum: KISMEN
 - verify 430/430, UI e2e (bkz. rapor), M1/M6/M7, gerçek v11 kayıt fikstürü (F6.2 kodundan), A/B 6 senaryo × 3, 12 oyun görüntüsü, rapor. Gerçek Android cihaz KOŞULMADI (K1 kapısı kullanıcıda).
 
+## KOMPLEKS-3 — Görsel kimlik, modüler mimari ve otomasyon (P0)
+Prompt: [prompts/KOMPLEKS-3.md](prompts/KOMPLEKS-3.md). Taban `2ff1549`; test edilen oyun kodu `216740d`; rapor [reports/KOMPLEKS-3](reports/KOMPLEKS-3.md). Main merge/deploy yok; F7 ve kapsamlı bilim ağacı başlatılmadı.
+
+- **K3-0 — TAMAMLANDI** (`3d79cae`): denetim ve K2.1 tabanı.
+- **K3-1 — KISMEN** (`07fbd3f`, `8ba80af`): ünite yönü ve keşif dengesi tamam. YZ derin maden zinciri yalıtım testinde çalışıyor, doğal koşuda gerekmedi; derin belirti gerçek ağda denenmedi.
+- **K3-2 — TAMAMLANDI** (`92f3a09`): bağımsız görsel katmanlar, kalıcı ırk imzası, kayıt 16. Kanıt: `tests/k3mark.test.ts`.
+- **K3-3 — TAMAMLANDI** (`ed1e6a1`): 28 büyüme biçimi. Kanıt: `tests/k3flora.test.ts`.
+- **K3-4, K3-5 — TAMAMLANDI** (`f9f50cd`): iki geometri ailesi, ırk silüeti, yabancı koloni, büyüyen modüller. Kanıt: `tests/k3arch.test.ts`, `e2e/k3.e2e.mjs`.
+- **K3-6 — TAMAMLANDI** (`264786c`): 2–3 yuvaya büyüme, 3k biyoorganik araçlar. Kanıt: `tests/k3auto.test.ts`, `bench/k3/auto-*.json`.
+- **K3-7 — KISMEN** (`5a2e859`): emülasyonda ölçüldü. Kalan: gerçek Android, YZ simülasyon adımı.
+- **K3-8 — KISMEN** (`5a2e859`, `216740d`, `0096b5e`): otomatik kabul geçti. Kalan: gerçek Android ve gerçek ağ (KI-0001, KI-0002, KI-0063).
+- **K3-9 — TAMAMLANDI**: rapor, görüntüler, belgeler.
+
 ## KOMPLEKS-2.1 — Doğal jeoloji, görsel maden katmanı ve maden bolluğu (P0)
 Prompt: [prompts/KOMPLEKS-2.1.md](prompts/KOMPLEKS-2.1.md). Taban `4dffe84`; test edilen kod `d5c7959`; rapor [reports/KOMPLEKS-2.1](reports/KOMPLEKS-2.1.md). Main merge/deploy yok; KOMPLEKS-3 ve F7 başlatılmadı.
 

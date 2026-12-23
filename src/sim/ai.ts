@@ -167,10 +167,6 @@ export function aiCommands(state: GameState): Envelope[] {
         const f = colonyFlows(state, st, col);
         if (f.foodProd < f.foodUse) ['A_HUSBANDRY', 'A_ECOLOGY'].forEach((x) => need.add(x));
         if (f.liquidProd < f.liquidUse) need.add('A_SOLVENT');
-        // KOMPLEKS-3: the known surface runs thin and no deposit lies ahead: the way underground.
-        const thin = thinOre(state, st, col);
-        const deep = thin.length && oreAhead(state, st, col, thin) === null ? deepStep(state, st, col, f, thin)?.tech : undefined;
-        if (deep) for (const id of closePrereqs(new Set([deep]))) if (!hasTech(st, id)) need.add(id);
         // F5.1-05: own sectors outside the species' habitat wait for the crossing technology (its chain
         // first): with slower open research a full colony core otherwise stalls (500k land colony, M1).
         const body = findBody(state, col.bodyId)!;
@@ -186,13 +182,21 @@ export function aiCommands(state: GameState): Envelope[] {
           break;
         }
       }
+      const bench = state.bodies.some((b) => b.sectors.some((q) => q.owner === st.id && LAB_TYPES.some((t) => (q.buildings[t] ?? 0) > 0)));
+      // KOMPLEKS-3: the known surface runs thin and no deposit lies ahead: the way underground. After food and room to
+      // build, and only with a laboratory: on open research alone its long chain held a full colony back for weeks.
+      if (bench && !need.size)
+        for (const col of st.life!.colonies) {
+          const thin = thinOre(state, st, col);
+          const deep = thin.length && oreAhead(state, st, col, thin) === null ? deepStep(state, st, col, colonyFlows(state, st, col), thin)?.tech : undefined;
+          if (deep) for (const id of closePrereqs(new Set([deep]))) if (!hasTech(st, id)) need.add(id);
+        }
       // F6.0: after the first week, local vehicles (their chain) once the colony feeds itself.
       // F6.1-03: with geology, so the first scouts carry a sample probe (deposit analysis after the map is known).
       // KOMPLEKS-3: grown vehicles are made of biomass: without its principle the vehicle technology alone gives nothing.
       const fleet = styleOf(st) === 'biological' && (!hasTech(st, VEHICLE_TECH) || !hasTech(st, 'A_BIOMASS')) ? [VEHICLE_TECH, 'A_BIOMASS'] : [VEHICLE_TECH, 'B_GEOLOGY'];
       // A colony without laboratories lives on open research, which slows with every technology learnt: it starts on
       // the first day, before side subjects make the same points last weeks longer.
-      const bench = state.bodies.some((b) => b.sectors.some((q) => q.owner === st.id && LAB_TYPES.some((t) => (q.buildings[t] ?? 0) > 0)));
       if (state.tick >= (bench ? 7 : 1) * 1440 && !need.size && fleet.some((id) => !hasTech(st, id))) for (const id of closePrereqs(new Set(fleet))) if (!hasTech(st, id)) need.add(id);
       // KOMPLEKS-3: a full complex with free ground beside it waits only for the wider hull.
       if (!need.size) for (const id of closePrereqs(new Set(widthNeed(state, st)))) if (!hasTech(st, id)) need.add(id);
