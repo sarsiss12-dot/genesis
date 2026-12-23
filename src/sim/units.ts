@@ -4,10 +4,10 @@ import { sectorOf, stepToward } from './coords';
 import { blockedReason, designOf } from './speciesRules';
 import { turnDiff, wrapTurns } from './dmath';
 import { findBody } from './orbit';
-import { reservedSectors, retargetExplorer, revealAround } from './explore';
-import { isAssayed, surveyTicks } from './economy';
+import { nearestUnknown, reservedSectors, retargetExplorer, revealAround, sampleWorth } from './explore';
+import { surveyTicks } from './economy';
 import type { GameState, Unit } from './types';
-import { arriveSurvey, moveVehicle } from './vehicles';
+import { arriveSurvey, face, moveVehicle } from './vehicles';
 import type { TickEvent } from './events';
 
 /**
@@ -21,7 +21,12 @@ export function autoSurveyHere(state: GameState, u: Unit): boolean {
   const body = findBody(state, u.bodyId);
   if (!st?.assayed || !body || body.surfaceKind !== 'rocky') return false;
   const sec = Math.min(body.sectors.length - 1, Math.floor(u.angle * body.sectors.length));
-  if (isAssayed(st, body.id, sec)) return false;
+  const worth = sampleWorth(st, body, sec);
+  if (!worth) return false;
+  if (worth === 'silent') {
+    const next = nearestUnknown(state, u);
+    if (next.sector !== null && !next.silent) return false;
+  }
   // K2-1: one team per sample: a second one moves on instead of repeating the same analysis.
   if (reservedSectors(state, u, body.sectors.length).has(sec)) return false;
   u.status = 'idle';
@@ -75,6 +80,7 @@ function moveAlongSurface(state: GameState, u: Unit, events: TickEvent[]): void 
   }
   const st = surface ? state.states.find((x) => x.id === u.owner) : undefined;
   const before = st?.known ? sectorOf(u.angle, n) : -1;
+  face(u, turnDiff(next.angle, u.angle));
   u.angle = next.angle;
   // F2.1-06: physical movement reveals sectors (only for states with a knowledge map).
   if (st?.known && (sectorOf(u.angle, n) !== before || next.arrived)) revealAround(state, st, body, sectorOf(u.angle, n));

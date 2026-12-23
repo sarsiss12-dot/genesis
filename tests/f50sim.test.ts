@@ -239,7 +239,8 @@ describe('F5.0-06 auto exploration with survey', () => {
     const assayed = () => body.sectors.filter((x) => isAssayed(st, body.id, x.index)).length;
     const a0 = assayed();
     expect(s.submit({ issuer: st.id, cmd: { type: 'explore', unitId: scout!.id, survey: true } }).ok).toBe(true);
-    const ev = run(s, 6 * surveyTicks(st) + 6 * 60);
+    // KOMPLEKS-3: silent ground is no longer sampled first, so the first analysis waits for the first trace on the way.
+    const ev = run(s, 6 * surveyTicks(st) + 72 * 60);
     expect(scout!.autoSurvey).toBe(true);
     expect(assayed()).toBeGreaterThan(a0);
     expect(ev.some((e) => e.type === 'researchReward' && e.stateId === st.id)).toBe(true);

@@ -13,8 +13,8 @@
 import { hash32 } from './biosphere';
 import { isOcean, sectorCenter, sectorOf } from './coords';
 import { turnDiff, wrapTurns } from './dmath';
-import { buildPreview, crewPass, depotOptions, depotSectors, gridAccess, isAssayed, surveyDone, SERVE_REACH, powerAt, surveyTicks, unitSurveyTicks, vlog, type GridComponent, type GridResult } from './economy';
-import { isKnown, reservedSectors, revealAround } from './explore';
+import { buildPreview, crewPass, depotOptions, depotSectors, gridAccess, surveyDone, SERVE_REACH, powerAt, surveyTicks, unitSurveyTicks, vlog, type GridComponent, type GridResult } from './economy';
+import { isKnown, reservedSectors, revealAround, sampleWorth } from './explore';
 import { colonyFlows, colonyOf, type ColonyFlows } from './life';
 import { findBody } from './orbit';
 import { effectiveSpeed, vehicleSpeed } from './pace';
@@ -599,6 +599,12 @@ export function arriveSurvey(state: GameState, u: Unit): boolean {
   return true;
 }
 
+/** KOMPLEKS-3: a unit looks the way it really moved (`d`: turns, signed); without movement it keeps its side. */
+export function face(u: Unit, d: number): void {
+  if (d < 0) u.west = true;
+  else if (d > 0) delete u.west;
+}
+
 /** Move a vehicle one tick toward its target sector; fuel is spent only for the distance driven. */
 export function moveVehicle(state: GameState, u: Unit, events: TickEvent[]): void {
   const v = u.vehicle!;
@@ -651,6 +657,7 @@ export function moveVehicle(state: GameState, u: Unit, events: TickEvent[]): voi
   v.condition = Math.max(0, v.condition - Math.floor(worn / 1_000_000));
   v.rest = [(m0 + metres) % 1000, owed % 100_000, worn % 1_000_000];
   const before = sectorOf(u.angle, n);
+  face(u, dir * step);
   u.angle = wrapTurns(u.angle + dir * step);
   const now = sectorOf(u.angle, n);
   const st = state.states.find((x) => x.id === u.owner)!;
@@ -770,7 +777,7 @@ function divertToDock(state: GameState, u: Unit, events: TickEvent[]): boolean {
  * owner is already going to are skipped (F6.3-02). `beyond` is the nearest such sector a full
  * tank does not reach (for the forward depot / range advice).
  */
-export function exploreTarget(state: GameState, u: Unit, survey?: boolean): { sector: number | null; reason: string; beyond?: { sector: number; dist: number; dir: 1 | -1 } } {
+export function exploreTarget(state: GameState, u: Unit, survey?: boolean): { sector: number | null; reason: string; beyond?: { sector: number; dist: number; dir: 1 | -1 }; silent?: true } {
   const body = findBody(state, u.bodyId)!;
   const st = state.states.find((x) => x.id === u.owner)!;
   const v = u.vehicle!;
@@ -780,36 +787,39 @@ export function exploreTarget(state: GameState, u: Unit, survey?: boolean): { se
   const s = vehicleStats(v.look.parts);
   const wantSurvey = (survey ?? (v.task.kind === 'explore' && v.task.survey)) && s.sampler;
   const taken = reservedSectors(state, u, n);
-  let best: { sector: number; dist: number } | null = null;
   let beyond: { sector: number; dist: number; dir: 1 | -1 } | undefined;
   let busy = false;
-  for (const dir of [1, -1] as const) {
-    for (let k = 1; k < n; k++) {
-      const i = (here + dir * k + n * n) % n;
-      if (!pass(i)) break;
-      const todo = !isKnown(st, body.id, i) || (wantSurvey && st.assayed && !isAssayed(st, body.id, i));
-      if (!todo) continue;
-      if (taken.has(i)) {
-        busy = true;
-        continue;
+  // KOMPLEKS-3: unknown ground and traces first; seen ground without a trace only when none of them is in reach.
+  for (const silent of [false, true]) {
+    let best: { sector: number; dist: number } | null = null;
+    if (silent && !wantSurvey) break;
+    for (const dir of [1, -1] as const) {
+      for (let k = 1; k < n; k++) {
+        const i = (here + dir * k + n * n) % n;
+        if (!pass(i)) break;
+        const worth = wantSurvey ? sampleWorth(st, body, i) : null;
+        if (!(silent ? worth === 'silent' : !isKnown(st, body.id, i) || worth === 'trace')) continue;
+        if (taken.has(i)) {
+          busy = true;
+          continue;
+        }
+        // F6.1-03: only a target a full tank reaches and comes back from (a dock near it); a farther
+        // one would loop refuel → explore → refuel at the dock forever.
+        const back = docks(body, u.owner, v.look.cls, i)[0];
+        if (back && Math.ceil((fuelFor(body, s.burn100, k + back.dist) * SAFETY_PERMILLE) / 1000) <= s.fuelCap) {
+          if (!best || k < best.dist) best = { sector: i, dist: k };
+          break;
+        }
+        if (!beyond || k < beyond.dist) beyond = { sector: i, dist: k, dir };
       }
-      // F6.1-03: only a target a full tank reaches and comes back from (a dock near it); a farther
-      // one would loop refuel → explore → refuel at the dock forever.
-      const back = docks(body, u.owner, v.look.cls, i)[0];
-      if (back && Math.ceil((fuelFor(body, s.burn100, k + back.dist) * SAFETY_PERMILLE) / 1000) <= s.fuelCap) {
-        if (!best || k < best.dist) best = { sector: i, dist: k };
-        break;
-      }
-      if (!beyond || k < beyond.dist) beyond = { sector: i, dist: k, dir };
     }
+    if (best) return { sector: best.sector, reason: '', ...(silent ? { silent: true as const } : {}) };
   }
-  if (!best)
-    return {
-      sector: null,
-      reason: beyond ? `menzil içinde keşfedilecek alan kalmadı: en yakın hedef s${beyond.sector} (${beyond.dist} sektör); ileri depo veya daha uzun menzilli tasarım gerekir` : busy ? 'kalan hedeflere diğer araçlar gidiyor' : 'erişilebilir keşfedilmemiş alan kalmadı',
-      ...(beyond ? { beyond } : {}),
-    };
-  return { sector: best.sector, reason: '' };
+  return {
+    sector: null,
+    reason: beyond ? `menzil içinde keşfedilecek alan kalmadı: en yakın hedef s${beyond.sector} (${beyond.dist} sektör); ileri depo veya daha uzun menzilli tasarım gerekir` : busy ? 'kalan hedeflere diğer araçlar gidiyor' : 'erişilebilir keşfedilmemiş alan kalmadı',
+    ...(beyond ? { beyond } : {}),
+  };
 }
 
 /** F6.3-02: what would open an out-of-range target: a forward depot (storage) or a longer-range revision. */
@@ -991,7 +1001,9 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
       target = t.leg === 0 ? t.a : t.b;
     } else if (t.kind === 'explore') {
       // Sample here first if this sector still needs its analysis.
-      if (t.survey && s.sampler && st.assayed && v.power > 0 && !isAssayed(st, body.id, here) && isKnown(st, body.id, here)) {
+      const worth = t.survey && s.sampler && v.power > 0 ? sampleWorth(st, body, here) : null;
+      const ahead = worth === 'silent' ? exploreTarget(state, u) : null;
+      if (worth === 'trace' || (ahead && (ahead.sector === null || ahead.silent))) {
         u.surveyEnd = state.tick + surveyTicks(st);
         continue;
       }

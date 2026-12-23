@@ -316,6 +316,7 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(a + Math.PI / 2);
+      if (u.west) ctx.scale(-1, 1);
       ctx.drawImage(img as unknown as CanvasImageSource, -h * 0.8, -h * (wet ? 0.5 : 0.85), h * 1.6, h);
       ctx.restore();
       stats.creatures++;
@@ -325,13 +326,11 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
       const st = stack.get(`${u.owner}:${u.bodyId}:${u.layer}:${Math.floor(u.angle * 64)}`);
       if (st && st.first !== u.id && opts.selectedUnit !== u.id) continue;
       const a = worldAngle * TAU + cam.rot;
-      // Facing: toward the target along the surface (own vehicles; others show no target).
-      const back = u.targetAngle !== null && ((u.targetAngle - u.angle + 1.5) % 1) - 0.5 < 0;
       const col = stateColor.get(u.owner) ?? '#fff';
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(a + Math.PI / 2);
-      if (back) ctx.scale(-1, 1);
+      if (u.west) ctx.scale(-1, 1);
       if (sr >= VEHICLE_MODEL_PX) {
         const h = Math.max(9, Math.min(32, sr / 60));
         const ost = state.states.find((q) => q.id === u.owner);
@@ -2138,10 +2137,12 @@ function drawBiota(
   const unit = Math.min(1, r / 2400);
   const at = (turns: number, kind: 'top' | 'solid') => surfacePoint(p, turns, kind, x, y, r, rotation);
   const visible = (q: { x: number; y: number }, m = 60) => q.x > -m && q.y > -m && q.x < viewW + m && q.y < viewH + m;
-  const put = (img: HTMLCanvasElement, q: { x: number; y: number; a: number }, w: number, h: number, lift = 0) => {
+  const put = (img: HTMLCanvasElement, q: { x: number; y: number; a: number }, w: number, h: number, lift = 0, west = false) => {
     ctx.save();
     ctx.translate(q.x + Math.cos(q.a) * lift, q.y + Math.sin(q.a) * lift);
     ctx.rotate(q.a + Math.PI / 2);
+    // Sprites look toward rising angles; whoever moves the other way is mirrored (KOMPLEKS-3).
+    if (west) ctx.scale(-1, 1);
     ctx.drawImage(img as unknown as CanvasImageSource, -w / 2, -h, w, h);
     ctx.restore();
   };
@@ -2200,7 +2201,8 @@ function drawBiota(
       const fsec = b.sectors[profile.sector]!;
       if (fsec.fauna * 1000 < faunaCap(b, fsec) * 150) continue;
       const hsh = hash32(b.id, profile.sector, 13);
-      const wobble = Math.sin(opts.now / 2600 + (hsh % 100)) * 0.35;
+      const phase = opts.now / 2600 + (hsh % 100);
+      const wobble = Math.sin(phase) * 0.35;
       const q = at((profile.sector + 0.5 + wobble) / n, profile.medium === 'liquid' ? 'solid' : 'top');
       if (!visible(q)) continue;
       const h = Math.max(9, 30 * unit) * (0.6 + profile.size * 0.25);
@@ -2212,7 +2214,7 @@ function drawBiota(
       }
       const motion = profile.medium === 'air' ? 'fly' : profile.medium === 'liquid' ? 'swim' : 'walk';
       const img = biota.creature(look, look.motions.includes(motion) ? motion : 'idle', frame + (hsh & 7), h, dpr);
-      put(img, q, h * 1.6, h, lift);
+      put(img, q, h * 1.6, h, lift, Math.cos(phase) < 0);
       stats.fauna++;
     }
   }
@@ -2229,7 +2231,8 @@ function drawBiota(
       const count = Math.min(3, 1 + Math.floor(Math.log10(1 + sec.population) / 2));
       for (let j = 0; j < count; j++) {
         const hsh = hash32(b.id, i * 8 + j, 21);
-        const roam = Math.sin(opts.now / 3000 + (hsh % 628) / 100) * 0.3;
+        const phase = opts.now / 3000 + (hsh % 628) / 100;
+        const roam = Math.sin(phase) * 0.3;
         const turns = (i + (j + 0.5) / count + roam / count) / n;
         const top = at(turns, 'top');
         const wet = top.liquid && swims;
@@ -2242,7 +2245,7 @@ function drawBiota(
         const lift = wet ? (q.depthPx - h) * (0.15 + ((hsh >>> 12) % 100) / 150 + Math.sin(opts.now / 900 + (hsh % 77)) * 0.04) : 0;
         if (wet) stats.swimmers = (stats.swimmers ?? 0) + 1;
         const img = biota.creature(look, wet && look.motions.includes('swim') ? 'swim' : look.motions.includes('walk') ? 'walk' : look.motions[look.motions.length - 1]!, frame + (hsh & 7), h, dpr);
-        put(img, wet ? { ...q, a: q.up } : q, h * 1.6, h, lift);
+        put(img, wet ? { ...q, a: q.up } : q, h * 1.6, h, lift, Math.cos(phase) < 0);
         stats.creatures++;
       }
     }

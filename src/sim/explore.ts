@@ -28,6 +28,17 @@ export function isKnown(st: Pick<PoliticalState, 'known'>, bodyId: Id, sector: n
   return false;
 }
 
+/**
+ * KOMPLEKS-3: what a surface sample of a tile is good for. `trace`: the tile is seen and shows a trace, so the sample
+ * names an ore. `silent`: seen ground without any trace is known to be empty; its sample still earns its research
+ * points, but no automatic team does it before the traces and the unknown ground. Null: unseen or already analysed.
+ * It reads only what the map shows the owner (knowledge.ts, signal 0).
+ */
+export function sampleWorth(st: PoliticalState, body: Body, sector: number): 'trace' | 'silent' | null {
+  if (!st.assayed || !isKnown(st, body.id, sector) || st.assayed[String(body.id)]?.includes(sector)) return null;
+  return Object.values(body.sectors[sector]!.surface).some((v) => v > 0) ? 'trace' : 'silent';
+}
+
 /** Add sectors to a state's knowledge (kept sorted and unique). */
 export function markKnown(st: PoliticalState, bodyId: Id, sectors: readonly number[]): void {
   if (!st.known) return;
@@ -75,6 +86,8 @@ export interface ExploreTarget {
   sector: number | null;
   /** Why each direction is closed (player-facing), when nothing is reachable. */
   reason: string;
+  /** Nothing but silent ground is left to sample. */
+  silent?: true;
 }
 
 /**
@@ -90,12 +103,12 @@ export function nearestUnknown(state: GameState, u: Unit): ExploreTarget {
   const why: string[] = [];
   // F6.3-03: sectors another exploring team of the owner is already heading to (or analysing) are reserved.
   const taken = reservedSectors(state, u, n);
-  // A team with automatic analysis also goes to known sectors not yet analysed (after the unknown ones).
+  // A team with automatic analysis also goes to seen ground with a trace. KOMPLEKS-3: whichever is nearer comes
+  // first, so the traces along the way are read in passing instead of on a second lap; silent ground comes last.
   const survey = !!u.autoSurvey && !!st.assayed && body.surfaceKind === 'rocky';
   let best: { sector: number; dist: number } | null = null;
   let sample: { sector: number; dist: number } | null = null;
-  // K2-1: unanalysed ground of the own land on the way comes before the next unknown tile.
-  let own: { sector: number; dist: number } | null = null;
+  let silent: { sector: number; dist: number } | null = null;
   for (const dir of [1, -1]) {
     for (let k = 1; k < n; k++) {
       const i = (start + dir * k + n * n) % n;
@@ -109,13 +122,14 @@ export function nearestUnknown(state: GameState, u: Unit): ExploreTarget {
         if (!best || k < best.dist) best = { sector: i, dist: k };
         break;
       }
-      if (survey && !st.assayed![String(body.id)]?.includes(i) && (!sample || k < sample.dist)) sample = { sector: i, dist: k };
-      if (survey && body.sectors[i]!.owner === st.id && !st.assayed![String(body.id)]?.includes(i) && (!own || k < own.dist)) own = { sector: i, dist: k };
+      const worth = survey ? sampleWorth(st, body, i) : null;
+      if (worth === 'trace' && (!sample || k < sample.dist)) sample = { sector: i, dist: k };
+      if (worth === 'silent' && (!silent || k < silent.dist)) silent = { sector: i, dist: k };
       if (k === n - 1) why.push(`${dir > 0 ? 'doğu' : 'batı'} yönünde bilinmeyen alan kalmadı`);
     }
   }
-  const pick = own && (!best || own.dist <= best.dist) ? own : (best ?? sample);
-  return pick ? { sector: pick.sector, reason: '' } : { sector: null, reason: why.length ? why.join('; ') : taken.size ? 'kalan hedeflere diğer ekipler gidiyor' : 'erişilebilir bilinmeyen alan yok' };
+  const pick = sample && (!best || sample.dist <= best.dist) ? sample : (best ?? silent);
+  return pick ? { sector: pick.sector, reason: '', ...(pick === silent ? { silent: true as const } : {}) } : { sector: null, reason: why.length ? why.join('; ') : taken.size ? 'kalan hedeflere diğer ekipler gidiyor' : 'erişilebilir bilinmeyen alan yok' };
 }
 
 /** Point an exploring unit at its next target; false when exploration has to stop. */

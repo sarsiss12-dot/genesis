@@ -1,0 +1,102 @@
+{
+ "kind": "land",
+ "pop": 500000,
+ "out": [
+  {
+   "seed": 0,
+   "walkable": 42,
+   "signalled": true,
+   "nearest": 12,
+   "hour": 96,
+   "known": 24
+  },
+  {
+   "seed": 1,
+   "walkable": 42,
+   "signalled": false,
+   "nearest": null,
+   "hour": null,
+   "known": 23
+  },
+  {
+   "seed": 2,
+   "walkable": 40,
+   "signalled": false,
+   "nearest": null,
+   "hour": null,
+   "known": 28
+  },
+  {
+   "seed": 3,
+   "walkable": 33,
+   "signalled": false,
+   "nearest": null,
+   "hour": null,
+   "known": 22
+  },
+  {
+   "seed": 4,
+   "walkable": 34,
+   "signalled": true,
+   "nearest": 5,
+   "hour": 45,
+   "known": 30
+  },
+  {
+   "seed": 5,
+   "walkable": 33,
+   "signalled": false,
+   "nearest": null,
+   "hour": null,
+   "known": 40
+  },
+  {
+   "seed": 6,
+   "walkable": 31,
+   "signalled": true,
+   "nearest": 14,
+   "hour": 223,
+   "known": 27
+  },
+  {
+   "seed": 7,
+   "walkable": 42,
+   "signalled": true,
+   "nearest": 4,
+   "hour": 36,
+   "known": 23
+  },
+  {
+   "seed": 8,
+   "walkable": 42,
+   "signalled": true,
+   "nearest": 19,
+   "hour": 168,
+   "known": 36
+  },
+  {
+   "seed": 9,
+   "walkable": 41,
+   "signalled": false,
+   "nearest": null,
+   "hour": null,
+   "known": 22
+  },
+  {
+   "seed": 10,
+   "walkable": 42,
+   "signalled": true,
+   "nearest": 4,
+   "hour": 54,
+   "known": 21
+  },
+  {
+   "seed": 11,
+   "walkable": 33,
+   "signalled": true,
+   "nearest": 9,
+   "hour": 220,
+   "known": 27
+  }
+ ]
+}

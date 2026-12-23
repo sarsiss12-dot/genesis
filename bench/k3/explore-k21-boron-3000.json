@@ -1,0 +1,102 @@
+{
+ "kind": "boron",
+ "pop": 3000,
+ "out": [
+  {
+   "seed": 0,
+   "walkable": 64,
+   "signalled": true,
+   "nearest": 9,
+   "hour": 162,
+   "known": 26
+  },
+  {
+   "seed": 1,
+   "walkable": 64,
+   "signalled": true,
+   "nearest": 4,
+   "hour": 36,
+   "known": 12
+  },
+  {
+   "seed": 2,
+   "walkable": 64,
+   "signalled": true,
+   "nearest": 30,
+   "hour": 225,
+   "known": 37
+  },
+  {
+   "seed": 3,
+   "walkable": 64,
+   "signalled": true,
+   "nearest": 10,
+   "hour": 66,
+   "known": 24
+  },
+  {
+   "seed": 4,
+   "walkable": 64,
+   "signalled": true,
+   "nearest": 1,
+   "hour": 12,
+   "known": 18
+  },
+  {
+   "seed": 5,
+   "walkable": 64,
+   "signalled": true,
+   "nearest": 9,
+   "hour": 60,
+   "known": 44
+  },
+  {
+   "seed": 6,
+   "walkable": 64,
+   "signalled": true,
+   "nearest": 11,
+   "hour": 168,
+   "known": 41
+  },
+  {
+   "seed": 7,
+   "walkable": 64,
+   "signalled": true,
+   "nearest": 8,
+   "hour": 72,
+   "known": 34
+  },
+  {
+   "seed": 8,
+   "walkable": 64,
+   "signalled": true,
+   "nearest": 19,
+   "hour": 132,
+   "known": 34
+  },
+  {
+   "seed": 9,
+   "walkable": 64,
+   "signalled": true,
+   "nearest": 25,
+   "hour": 228,
+   "known": 50
+  },
+  {
+   "seed": 10,
+   "walkable": 64,
+   "signalled": true,
+   "nearest": 3,
+   "hour": 72,
+   "known": 13
+  },
+  {
+   "seed": 11,
+   "walkable": 64,
+   "signalled": true,
+   "nearest": 10,
+   "hour": 60,
+   "known": 22
+  }
+ ]
+}

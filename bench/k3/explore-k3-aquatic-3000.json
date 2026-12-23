@@ -1,0 +1,102 @@
+{
+ "kind": "aquatic",
+ "pop": 3000,
+ "out": [
+  {
+   "seed": 0,
+   "walkable": 35,
+   "signalled": true,
+   "nearest": 7,
+   "hour": 33,
+   "known": 20
+  },
+  {
+   "seed": 1,
+   "walkable": 11,
+   "signalled": false,
+   "nearest": null,
+   "hour": null,
+   "known": 24
+  },
+  {
+   "seed": 2,
+   "walkable": 48,
+   "signalled": false,
+   "nearest": null,
+   "hour": null,
+   "known": 28
+  },
+  {
+   "seed": 3,
+   "walkable": 38,
+   "signalled": true,
+   "nearest": 18,
+   "hour": 103,
+   "known": 24
+  },
+  {
+   "seed": 4,
+   "walkable": 45,
+   "signalled": true,
+   "nearest": 29,
+   "hour": 155,
+   "known": 32
+  },
+  {
+   "seed": 5,
+   "walkable": 48,
+   "signalled": true,
+   "nearest": 28,
+   "hour": 144,
+   "known": 31
+  },
+  {
+   "seed": 6,
+   "walkable": 48,
+   "signalled": true,
+   "nearest": 3,
+   "hour": 34,
+   "known": 16
+  },
+  {
+   "seed": 7,
+   "walkable": 48,
+   "signalled": false,
+   "nearest": null,
+   "hour": null,
+   "known": 13
+  },
+  {
+   "seed": 8,
+   "walkable": 38,
+   "signalled": true,
+   "nearest": 17,
+   "hour": 90,
+   "known": 31
+  },
+  {
+   "seed": 9,
+   "walkable": 48,
+   "signalled": true,
+   "nearest": 35,
+   "hour": 183,
+   "known": 47
+  },
+  {
+   "seed": 10,
+   "walkable": 48,
+   "signalled": true,
+   "nearest": 8,
+   "hour": 163,
+   "known": 46
+  },
+  {
+   "seed": 11,
+   "walkable": 42,
+   "signalled": true,
+   "nearest": 24,
+   "hour": 157,
+   "known": 29
+  }
+ ]
+}

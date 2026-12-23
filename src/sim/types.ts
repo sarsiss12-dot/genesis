@@ -701,6 +701,8 @@ export interface Unit {
   surveyAt?: number;
   /** K2-1: the pending or running analysis is the separate underground scan (absent: surface). */
   surveyDeep?: true;
+  /** KOMPLEKS-3: last moved toward falling angles, so it looks that way, also while it stands (absent: rising angles). */
+  west?: true;
 }
 
 export type CompositionPpm = Partial<Record<Resource, number>>;
