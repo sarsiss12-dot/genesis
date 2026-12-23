@@ -49,7 +49,8 @@ import type { TickEvent } from './events';
 import { observationMilli, observeHour } from './sky';
 import { dockDemand, DOCK_CHARGE_KW, vehicleHour, vehicleProductionHour, vehicleStats } from './vehicles';
 import { hasTech } from './researchState';
-import { LAB_ORDER, buildingLock, canCrossBuild, canExcavate, canMineRare, canSeparate, claimSite, labOutput, LAB_TYPES, LAB_RATE, recipeLock, researchHour, techRate, type LabInput } from './research';
+import { FACILITY_RATE, LINES, PROCESS, processLock, waysOf, type Process } from './processes';
+import { LAB_ORDER, buildingLock, canCrossBuild, canExcavate, canMineRare, canSeparate, claimSite, labOutput, LAB_TYPES, LAB_RATE, researchHour, techRate, type LabInput } from './research';
 import {
   BUILDING_TYPES,
   MATERIALS,
@@ -67,7 +68,6 @@ import {
   type PoliticalState,
   type PowerUse,
   type SciencePoints,
-  type Product,
   type Resource,
   type Sector,
   type Unit,
@@ -133,26 +133,6 @@ export function targetOf(col: Colony, m: Material): number {
 export const INPUT_FLOOR = 150;
 /** F6.3-CLOSE-03: the stock under which mining automation sees a shortage: a third of the target, or the reserve. */
 export const lowMark = (col: Colony, m: Material): number => Math.max(Math.floor(targetOf(col, m) / 3), col.reserves?.[m] ?? 0);
-
-export interface Recipe {
-  id: string;
-  facility: 'refinery' | 'workshop';
-  out: Product;
-  amount: number;
-  /** Alternative input sets, first available wins (substitution). */
-  inputs: MaterialMap[];
-  label: string;
-}
-/** All recipes (central, data-driven). Mass is not created: outputs weigh less than inputs (slag/scrap). */
-export const RECIPES: readonly Recipe[] = [
-  { id: 'steel', facility: 'refinery', out: 'steel', amount: 2, inputs: [{ iron: 2, carbon: 1 }, { iron: 2, nickel: 1 }], label: 'Çelik: 2 demir + 1 karbon (veya nikel) → 2' },
-  { id: 'wire', facility: 'refinery', out: 'wire', amount: 2, inputs: [{ copper: 3 }, { aluminum: 4 }], label: 'Tel: 3 bakır (veya 4 alüminyum) → 2' },
-  { id: 'alloy', facility: 'refinery', out: 'alloy', amount: 1, inputs: [{ aluminum: 3 }, { titanium: 2 }, { magnesium: 3 }], label: 'Hafif alaşım: 3 alüminyum (veya 2 titanyum, 3 magnezyum) → 1' },
-  { id: 'fuel', facility: 'refinery', out: 'fuel', amount: 1, inputs: [{ carbon: 3 }], label: 'Sentetik yakıt: 3 karbon (rafineri enerjisiyle) → 1' },
-  { id: 'components', facility: 'workshop', out: 'components', amount: 1, inputs: [{ steel: 2, wire: 1 }, { alloy: 1, wire: 1 }], label: 'Bileşen: 2 çelik + 1 tel (veya alaşım + tel) → 1' },
-];
-/** Batches per facility per hour at full staffing and power. */
-export const FACILITY_RATE: Record<'refinery' | 'workshop', number> = { refinery: 4, workshop: 2 };
 
 /** ENDÜSTRİ-1: refinery work (thousandths of a batch) per tonne of by-product, and the most it may take of an hour. */
 export const SEPARATE_WORK = 250;
@@ -998,7 +978,7 @@ export interface MinePlan {
 export interface FacilityPlan {
   facility: 'refinery' | 'workshop';
   count: number;
-  batches: { recipe: string; alt: number; n: number }[];
+  batches: { process: string; n: number }[];
   reason: string | null;
 }
 export interface EconomyPlan {
@@ -1048,7 +1028,7 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
   const spare = (m: Material, v: number, floor: number) => (stock[m] ?? 0) - v >= Math.max(col.reserves?.[m] ?? 0, floor);
   // ENDÜSTRİ-1: a refinery without ore refills nothing either. Then too the workshop leaves the steel and wire that a
   // new mine and its line take; before, it turned the last of them into components and the colony stood still for good.
-  const refills = (m: Material) => refineryHere && RECIPES.some((r) => r.out === m && !recipeLock(st, r.id) && r.inputs.some((inp) => (Object.entries(inp) as [Material, number][]).every(([k, v]) => spare(k, v, INPUT_FLOOR))));
+  const refills = (m: Material) => refineryHere && waysOf(m).some((p) => !processLock(st, p) && p.list.every(([k, v]) => spare(k, v, INPUT_FLOOR)));
   const keep = (fac: string, m: Material) => (fac === 'workshop' && WORKSHOP_KEEP[m] && !refills(m) ? WORKSHOP_KEEP[m]! : 0);
   for (const fac of ['refinery', 'workshop'] as const) {
     let k = 0;
@@ -1067,49 +1047,50 @@ export function planHour(state: GameState, st: PoliticalState, col: Colony, f: C
     // Fractional batches carry over (thousandths).
     const carry = col.craft[fac] ?? 0;
     const milli = carry + Math.floor((Math.floor((k * FACILITY_RATE[fac] * staff * power * eff) / 1_000_000) * refineRate) / 1000);
-    let n = Math.max(0, Math.floor((milli - (fac === 'refinery' ? sep * SEPARATE_WORK : 0)) / 1000));
+    let left = milli - (fac === 'refinery' ? sep * SEPARATE_WORK : 0);
     if (power === 0) plan.reason = 'enerji yok veya şebeke bağlantısı yok';
     else if (staff === 0) plan.reason = 'işçi yok (sanayi işi)';
     let made = 0;
     const why: string[] = [];
-    while (n > 0) {
+    while (left >= 1000) {
       // The product most below its target with inputs available above the floor.
-      let pick: { r: Recipe; alt: number } | null = null;
+      let pick: Process | null = null;
       let gap = 0;
-      for (const r of RECIPES) {
-        if (r.facility !== fac) continue;
-        const lock = recipeLock(st, r.id);
-        if (lock) {
-          if ((stock[r.out] ?? 0) < targetOf(col, r.out)) why.push(`${MATERIAL_LABEL[r.out]}: ${lock}`);
+      for (const line of LINES) {
+        if (line.facility !== fac) continue;
+        const { out } = line;
+        const open = line.ways.filter((p) => !processLock(st, p));
+        if (!open.length) {
+          if ((stock[out] ?? 0) < targetOf(col, out)) why.push(`${MATERIAL_LABEL[out]}: ${processLock(st, line.ways[0]!)}`);
           continue;
         }
-        const t = targetOf(col, r.out);
-        const g = t > 0 ? Math.floor(((t - (stock[r.out] ?? 0)) * 1000) / t) : 0;
+        const t = targetOf(col, out);
+        const g = t > 0 ? Math.floor(((t - (stock[out] ?? 0)) * 1000) / t) : 0;
         if (g <= 0) continue;
-        const from = (floor: number) => r.inputs.findIndex((inp) => (Object.entries(inp) as [Material, number][]).every(([m, v]) => spare(m, v, (RESOURCES as readonly string[]).includes(m) ? floor : keep(fac, m))));
-        let alt = from(INPUT_FLOOR);
+        const from = (floor: number) => open.find((p) => p.list.every(([m, v]) => spare(m, v, (RESOURCES as readonly string[]).includes(m) ? floor : keep(fac, m))));
+        let way = from(INPUT_FLOOR);
         // Below that building reserve, with no other way, the refinery uses up the raw floor too: 150 t of carbon help nobody without steel.
-        if (alt < 0 && (stock[r.out] ?? 0) < (WORKSHOP_KEEP[r.out] ?? 0)) alt = from(0);
-        if (alt < 0) {
-          why.push(`${MATERIAL_LABEL[r.out]}: girdi yok (${r.inputs.map((inp) => Object.keys(inp).map((m) => MATERIAL_LABEL[m as Material]).join('+')).join(' veya ')})`);
+        if (!way && (stock[out] ?? 0) < (WORKSHOP_KEEP[out] ?? 0)) way = from(0);
+        if (!way) {
+          why.push(`${MATERIAL_LABEL[out]}: girdi yok (${open.map((p) => p.list.map(([m]) => MATERIAL_LABEL[m]).join('+')).join(' veya ')})`);
           continue;
         }
         if (g > gap) {
           gap = g;
-          pick = { r, alt };
+          pick = way;
         }
       }
       if (!pick) break;
-      for (const [m, v] of Object.entries(pick.r.inputs[pick.alt]!) as [Material, number][]) {
+      for (const [m, v] of pick.list) {
         addMat(stock, m, -v);
         addMat(delta, m, -v);
       }
-      addMat(stock, pick.r.out, pick.r.amount);
-      addMat(delta, pick.r.out, pick.r.amount);
+      addMat(stock, pick.out, pick.amount);
+      addMat(delta, pick.out, pick.amount);
       const last = plan.batches[plan.batches.length - 1];
-      if (last && last.recipe === pick.r.id && last.alt === pick.alt) last.n++;
-      else plan.batches.push({ recipe: pick.r.id, alt: pick.alt, n: 1 });
-      n--;
+      if (last && last.process === pick.id) last.n++;
+      else plan.batches.push({ process: pick.id, n: 1 });
+      left -= pick.time;
       made++;
     }
     if (!plan.reason && made === 0) plan.reason = why.length ? [...new Set(why)].join('; ') : milli < 1000 ? 'üretim birikiyor (kısmi parti)' : 'hedef stoklar dolu';
@@ -1167,13 +1148,13 @@ function applyPlan(state: GameState, st: PoliticalState, col: Colony, f: ColonyF
     for (const sec of body.sectors) if (sec.owner === st.id && count(sec, fp.facility)) powerSum += layerPower(plan.grid, sec, fp.facility);
     const power = Math.floor(powerSum / k);
     const milli = (col.craft[fp.facility] ?? 0) + Math.floor((k * FACILITY_RATE[fp.facility] * f.staffing.industry * power * f.efficiency) / 1_000_000);
-    const done = fp.batches.reduce((a, b) => a + b.n, 0);
+    const done = fp.batches.reduce((a, b) => a + b.n * PROCESS.get(b.process)!.time, 0);
     // Keep at most one batch of carry when production is blocked (no hoarding of time).
-    const rest = milli - done * 1000 - (fp.facility === 'refinery' ? plan.sep * SEPARATE_WORK : 0);
+    const rest = milli - done - (fp.facility === 'refinery' ? plan.sep * SEPARATE_WORK : 0);
     col.craft[fp.facility] = Math.min(999, Math.max(0, rest));
     for (const b of fp.batches) {
-      const r = RECIPES.find((x) => x.id === b.recipe)!;
-      for (const [m, v] of Object.entries(r.inputs[b.alt]!) as [Material, number][]) addMat(col.stock, m, -v * b.n);
+      const r = PROCESS.get(b.process)!;
+      for (const [m, v] of r.list) addMat(col.stock, m, -v * b.n);
       addMat(col.stock, r.out, r.amount * b.n);
       grossAdd(col, 'made', r.amount * b.n, state.tick);
       // F6.1-03 (KI-0046): refinery output on its own: a workshop turning start steel into
@@ -1809,7 +1790,7 @@ export function industryLimit(state: GameState, st: PoliticalState, col: Colony,
     if (!known) return out(false, `${label}: bilinen rezerv yok (analiz edilmiş damar yok veya tükendi)`);
   } else {
     const per = FACILITY_RATE.refinery * 24;
-    const fed = RECIPES.filter((r) => r.out === m).some((r) => r.inputs.some((inp) => (Object.entries(inp) as [Material, number][]).every(([k, v]) => (col.stock[k] ?? 0) - Math.max(INPUT_FLOOR, col.reserves?.[k] ?? 0) >= v * per)));
+    const fed = waysOf(m).some((p) => p.list.every(([k, v]) => (col.stock[k] ?? 0) - Math.max(INPUT_FLOOR, col.reserves?.[k] ?? 0) >= v * per));
     if (!fed) return out(false, `rafineri girdisi yetersiz: ${label} için bir günlük girdi yok`);
   }
   const flow = est.delta[m] ?? 0;

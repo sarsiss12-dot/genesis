@@ -115,9 +115,6 @@ export const TECH: ReadonlyMap<string, TechDef> = new Map(TECHS.map((t) => [t.id
 
 /** Gate of a building type (absent: buildable without research). */
 export const BUILDING_TECH: Partial<Record<BuildingType, string>> = { solar: 'B_SOLAR', geothermal: 'B_GEOTHERMAL', observatory: 'C_OBSERVATION' };
-/** Gate of a recipe id. */
-export const RECIPE_TECH: Record<string, string> = { alloy: 'B_ALLOYS', fuel: 'B_PROPELLANT' };
-
 /** Catalogue check: unknown ids, cycles and unreachable entries (used by tests and at start-up in dev). */
 export function validateCatalog(techs: readonly TechDef[] = TECHS): string[] {
   const errs: string[] = [];
@@ -198,10 +195,6 @@ export function hasEffect(st: Pick<PoliticalState, 'research'>, pred: (e: TechEf
 /** Why a building type is locked for the state (null = allowed). */
 export function buildingLock(st: Pick<PoliticalState, 'research'>, b: BuildingType): string | null {
   const t = BUILDING_TECH[b];
-  return t && !hasTech(st, t) ? `araştırma gerekli: ${TECH.get(t)!.name}` : null;
-}
-export function recipeLock(st: Pick<PoliticalState, 'research'>, recipe: string): string | null {
-  const t = RECIPE_TECH[recipe];
   return t && !hasTech(st, t) ? `araştırma gerekli: ${TECH.get(t)!.name}` : null;
 }
 export const canSeparate = (st: Pick<PoliticalState, 'research'>) => hasTech(st, 'B_SEPARATION');

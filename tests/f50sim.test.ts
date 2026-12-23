@@ -101,7 +101,8 @@ describe('F5.0-01 economy closure', () => {
 });
 
 // ------------------------------------------------------------------ F5.0-04 research core
-import { applyResearch, buildingLock, canExcavate, claimSite, FOCI, newResearch, prereqsMet, recipeLock, researchHour, starterTechs, suggestResearch, TECH, TECHS, techRate, validateCatalog, zeroPoints } from '../src/sim/research';
+import { recipeLock } from '../src/sim/processes';
+import { applyResearch, buildingLock, canExcavate, claimSite, FOCI, newResearch, prereqsMet, researchHour, starterTechs, suggestResearch, TECH, TECHS, techRate, validateCatalog, zeroPoints } from '../src/sim/research';
 import { isAssayed, surveyTicks } from '../src/sim/economy';
 import type { Envelope } from '../src/sim/commands';
 import type { ResearchFocus } from '../src/sim/types';

@@ -1,13 +1,14 @@
 /** ENDÜSTRİ-1: catalogue, traits, grades, by-products, mass balance, migration, knowledge and views. */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { BUILD_COST_V2, DEFAULT_TARGETS, MATERIAL_GLYPH, MATERIAL_LABEL, planHour, reconcileAll, RECIPES, SEPARATE_WORK } from '../src/sim/economy';
+import { BUILD_COST_V2, DEFAULT_TARGETS, MATERIAL_GLYPH, MATERIAL_LABEL, planHour, reconcileAll, SEPARATE_WORK } from '../src/sim/economy';
+import { PROCESSES, recipeLock } from '../src/sim/processes';
 import { profileOf, STARTER_FLOOR, suits } from '../src/sim/geology';
 import { depositKnowledge, oreKnowledge, RESOURCE_SYMBOL } from '../src/sim/knowledge';
 import { colonyFlows } from '../src/sim/life';
 import { mineOptions } from '../src/sim/mining';
 import { comesWith, FAMILIES, FAMILY_IDS, gradeYield, isFamily, KEPT, layOre, METHODS, methodOf, oreMass, plainOre, TOTAL_WEIGHT, usualGrade } from '../src/sim/ores';
-import { recipeLock, TECH, validateCatalog } from '../src/sim/research';
+import { TECH, validateCatalog } from '../src/sim/research';
 import { hashState, Session } from '../src/sim/session';
 import { DEFAULT_SPECIES, type SpeciesDesign } from '../src/sim/species';
 import { createWorld, DEFAULT_CONFIG } from '../src/sim/worldgen';
@@ -48,7 +49,7 @@ describe('E1 catalogue', () => {
   it('nothing the colony must have needs a rare or a new ore: every way in has one from the starter deposits', () => {
     const basic = new Set<Material>(Object.keys(STARTER_FLOOR) as Material[]);
     // What the recipes make of them, until nothing new comes.
-    for (let k = 0; k < 5; k++) for (const r of RECIPES) if (r.inputs.some((i) => Object.keys(i).every((m) => basic.has(m as Material)))) basic.add(r.out);
+    for (let k = 0; k < 5; k++) for (const p of PROCESSES) if (p.list.every(([m]) => basic.has(m))) basic.add(p.out);
     for (const cost of Object.values(BUILD_COST_V2)) for (const m of Object.keys(cost)) expect(basic.has(m as Material), m).toBe(true);
     const open = { research: { done: [] } } as never;
     for (const id of ['steel', 'wire', 'components']) expect(recipeLock(open, id)).toBeNull();

@@ -1,0 +1,147 @@
+[
+ {
+  "seed": "g-land",
+  "pop": 3000,
+  "days": [
+   "a8e1a595dd4f464180e749206f1a34dd5d771aeea03d81f9f1b241593e65d7fb",
+   "988e3aa5643c61fa9136574ce217b4f368a4d0020d6a389a0f2d97cec6cd4c50"
+  ],
+  "made": [
+   [
+    {
+     "mined": 2800,
+     "made": 30,
+     "firstMined": 60,
+     "firstMade": 60
+    }
+   ],
+   [
+    {
+     "mined": 6217,
+     "made": 934,
+     "firstMined": 120,
+     "firstMade": 10080,
+     "refined": 818,
+     "firstRefined": 10080
+    }
+   ],
+   [
+    {
+     "mined": 5830,
+     "made": 353,
+     "firstMined": 60,
+     "firstMade": 3840,
+     "refined": 282,
+     "firstRefined": 3960
+    }
+   ]
+  ]
+ },
+ {
+  "seed": "g-aqua",
+  "pop": 50000,
+  "days": [
+   "7002896095a26f9ec28c878e3cb2bb150455beb4b013d64c5aa3fdc52174514e",
+   "d45ecf8f02937abcd55f3feef13150e9d3580370ef58e2a20e90ff582f209aa1"
+  ],
+  "made": [
+   [
+    {
+     "mined": 5573,
+     "made": 30,
+     "firstMined": 60,
+     "firstMade": 60
+    }
+   ],
+   [
+    {
+     "mined": 14534,
+     "made": 1938,
+     "firstMined": 60,
+     "firstMade": 60,
+     "refined": 1764,
+     "firstRefined": 3420
+    }
+   ],
+   [
+    {
+     "mined": 13064,
+     "made": 2141,
+     "firstMined": 60,
+     "firstMade": 60,
+     "refined": 1945,
+     "firstRefined": 3420
+    }
+   ]
+  ]
+ },
+ {
+  "seed": "g-boron",
+  "pop": 50000,
+  "days": [
+   "bbfb690a75cb49d59eb2dd4bff4a9d790107bfc9fbc87b02d3994cd49406b4ec",
+   "88476dccd9a6f911792851f5efe02c9d0a2398ff65f5ea348fd3b1a8419a4fa4"
+  ],
+  "made": [
+   [
+    {
+     "mined": 5671,
+     "made": 30,
+     "firstMined": 60,
+     "firstMade": 60
+    }
+   ],
+   [
+    {
+     "mined": 12387,
+     "made": 1957,
+     "firstMined": 60,
+     "firstMade": 60,
+     "refined": 1771,
+     "firstRefined": 3420
+    }
+   ],
+   [
+    null
+   ]
+  ]
+ },
+ {
+  "seed": "g-big",
+  "pop": 500000,
+  "days": [
+   "9a316c0b595f93fa9cddf9841f8a5b7965684159e7fad97f4a91423c69126b84",
+   "b2acfcee1e98a9dc33bcb6cae83b3299d69a0beff17da226a69fb37886709276"
+  ],
+  "made": [
+   [
+    {
+     "mined": 12750,
+     "made": 30,
+     "firstMined": 60,
+     "firstMade": 60
+    }
+   ],
+   [
+    {
+     "mined": 37132,
+     "made": 5743,
+     "firstMined": 60,
+     "firstMade": 60,
+     "refined": 5197,
+     "firstRefined": 3480
+    }
+   ],
+   [
+    {
+     "mined": 39706,
+     "made": 5922,
+     "firstMined": 60,
+     "firstMade": 60,
+     "refined": 5445,
+     "firstRefined": 3420
+    }
+   ]
+  ]
+ }
+]

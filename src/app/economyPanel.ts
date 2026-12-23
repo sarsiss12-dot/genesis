@@ -9,6 +9,7 @@ import { morphChildren } from './morph';
  * (planHour, buildPreview, demolishPreview, suggestBuild), so the panel shows
  * exactly what the next hour will do. Not the final HUD (F4.x HUD package).
  */
+import { PROCESSES, type Process } from '../sim/processes';
 import { hudZoom } from './hud';
 import { COMPLEX_TEMPLATE_IDS, COMPLEX_TEMPLATES, planTemplate, templateMedium, type ComplexPlan, type ComplexTemplate } from '../sim/complexes';
 import { capacityOf, complexAtSlot, complexLabel, MACRO_SLOTS, macroSlots, MODULE_UNITS, pendingModules, unitsOf } from '../sim/macro';
@@ -28,7 +29,6 @@ import {
   autoGridOn,
   type GridAccess,
   rangeSectors,
-  RECIPES,
   SERVE_REACH,
   templatePreview,
   storageCap,
@@ -400,11 +400,15 @@ export class EconomyPanel {
     this.add('p', `${locked.length > 1 ? `Kilitli (Nadir element çıkarımı): ${locked.filter((x) => x !== 'su').join(', ')}. ` : ''}Su/çözücü pompayla alınır, kazılmaz.`, 'hint', pane).dataset.role = 'ep-locked';
   }
 
+  private static processText(p: Process): string {
+    return `${p.name}: ${p.list.map(([m, v]) => `${v} ${MATERIAL_LABEL[m].toLocaleLowerCase('tr')}`).join(' + ')} → ${p.amount}`;
+  }
+
   private materialDetail(pane: HTMLElement, col: Colony, m: Material, reasons: string[]): void {
     const box = this.add('div', '', 'ep-detail', pane);
     box.dataset.role = 'ep-material';
     const tgt = targetOf(col, m);
-    const recipes = RECIPES.filter((r) => r.out === m || r.inputs.some((i) => m in i)).map((r) => r.label);
+    const recipes = PROCESSES.filter((p) => p.out === m || m in p.inputs).map(EconomyPanel.processText);
     this.add('p', `${MATERIAL_LABEL[m]}: hedef stok ${tgt} t${col.targets[m] !== undefined ? ' (elle)' : ' (varsayılan, nüfusa göre)'} — madenler/fabrikalar hedefin en gerisindeki kaynağı seçer.`, undefined, box);
     if (recipes.length) this.add('p', `Tarifler: ${recipes.join(' · ')}`, 'hint', box);
     if (reasons.length) this.add('p', `Neden: ${reasons.join('; ')}`, 'warn', box);
