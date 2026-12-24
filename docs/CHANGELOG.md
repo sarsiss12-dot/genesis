@@ -2,6 +2,28 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — BİLİM-1 (geliştirme dalında; dağıtılmadı)
+
+### Eklendi
+- **Tam ekran araştırma ağacı (DEC-0116):** Uzay, Gezegen, Yaşam ve İleri Bilimler. Parmakla kaydırılır ve yakınlaşır; dar ekranda liste de var. Biyolojik, Teknik ve Uzaysal puanın stoku ve geliri ayrı yazar.
+- **Donanım (DEC-0117):** araştırma 23 yeni donanım açar. Bir modüle tek tek, hepsine birden veya otomasyonla takılır; malzeme ve iş ister, haritada görünür.
+- **Paralel araştırma (DEC-0118):** birkaç teknoloji aynı anda ilerler; hepsi aynı laboratuvarı, bilim işçisini ve enerjiyi paylaşır.
+- Kilitli teknolojinin eksik yolunu sıralayan düğme; kaynak, bina ve araç kilitlerinden ağaca bağlantı.
+- Üretim emri, araştırması yavaşsa hangi laboratuvarın veya santralin gerektiğini söyler.
+- İnşa kataloğunda "Bilim" bölümü; laboratuvarın bilim türünü değiştirme.
+
+### Değişti
+- Teknolojiler artık tek başına yüzde vermez; eski 20 yüzdelik etki gerçek donanıma veya işleve çevrildi.
+- Her teknolojinin maliyetinde kendi ağacının puanı baskındır (en az %60).
+- YZ devletleri araştırmayı koloninin darboğazına göre seçer; her YZ'nin ağaç eğilimi farklıdır.
+- Kimsenin istemediği puanı üreten laboratuvar dinlenir.
+- Kayıt ve şema 25, ağ protokolü 22. Eski kayıtlarda bilinen teknolojiler, puanlar ve üretim aynen kalır.
+
+### Düzeltildi
+- Enerjisiz laboratuvar araştırmayı sessizce yavaşlatıyordu; ekran artık nedenini ve çözümünü yazar.
+- Büyük YZ kolonileri yaşam desteğini çok geç araştırıyordu.
+- Bazı kilit yazıları teknoloji adı yerine kod gösteriyordu.
+
 ## [Yayınlanmamış] — LOJİSTİK-1.1 (geliştirme dalında; dağıtılmadı)
 
 ### Eklendi

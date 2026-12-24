@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-24T20:11:07.571Z",
-  "commit": "3182220",
+  "when": "2026-12-24T20:54:47.926Z",
+  "commit": "a71ea68",
   "parts": [
     "t11"
   ],
@@ -9,7 +9,7 @@
     {
       "name": "t11 (land 863x360): the scout of a land species stands on the ground, nobody is drawn as a swimmer",
       "ok": true,
-      "detail": "{\"w0\":{\"x\":455.9999999999999,\"y\":215.79999999998566,\"r\":5299.172874898149,\"solid\":5290.172874898141,\"top\":5290.172874898141},\"swimmers\":0}"
+      "detail": "{\"w0\":{\"x\":456.0000000000014,\"y\":215.79999999998833,\"r\":5299.172874898144,\"solid\":5290.172874898141,\"top\":5290.172874898141},\"swimmers\":0}"
     },
     {
       "name": "t11 (land 863x360): a real tap on the drawn scout selects a unit there",
@@ -49,7 +49,7 @@
     {
       "name": "t11 (land 640x360): the scout of a land species stands on the ground, nobody is drawn as a swimmer",
       "ok": true,
-      "detail": "{\"w0\":{\"x\":344.5000000000014,\"y\":215.79999999999723,\"r\":3849.8994705955774,\"solid\":3840.8994705955793,\"top\":3840.8994705955793},\"swimmers\":0}"
+      "detail": "{\"w0\":{\"x\":344.5000000000002,\"y\":215.80000000000138,\"r\":3849.899470595581,\"solid\":3840.8994705955793,\"top\":3840.8994705955793},\"swimmers\":0}"
     },
     {
       "name": "t11 (land 640x360): a real tap on the drawn scout selects a unit there",
@@ -104,7 +104,7 @@
     {
       "name": "t11 (subsea 863x360): Normal, Gelişmiş and Mega are founded on valid ground by real taps: ghost, order, crews, standing complex of that width",
       "ok": true,
-      "detail": "[{\"w\":1,\"at\":{\"bodyId\":7,\"sector\":20,\"slot\":1},\"ghost\":1,\"off\":false,\"why\":\"\",\"title\":\"Yeni kompleks · yuva 2 \",\"hours\":110,\"mine\":{\"id\":253,\"slot\":1,\"width\":1,\"mods\":1}},{\"w\":2,\"at\":{\"bodyId\":7,\"sector\":21,\"slot\":1},\"ghost\":1,\"off\":false,\"why\":\"\",\"title\":\"Yeni kompleks · yuva 2–3 \",\"hours\":163,\"mine\":{\"id\":430,\"slot\":1,\"width\":2,\"mods\":1}},{\"w\":3,\"at\":{\"bodyId\":7,\"sector\":26,\"slot\":0},\"ghost\":1,\"off\":false,\"why\":\"\",\"title\":\"Yeni kompleks · yuva 1–3 \",\"hours\":239,\"mine\":{\"id\":1027,\"slot\":0,\"width\":3,\"mods\":1}}]"
+      "detail": "[{\"w\":1,\"at\":{\"bodyId\":7,\"sector\":20,\"slot\":1},\"ghost\":1,\"off\":false,\"why\":\"\",\"title\":\"Yeni kompleks · yuva 2 \",\"hours\":109,\"mine\":{\"id\":252,\"slot\":1,\"width\":1,\"mods\":1}},{\"w\":2,\"at\":{\"bodyId\":7,\"sector\":21,\"slot\":1},\"ghost\":1,\"off\":false,\"why\":\"\",\"title\":\"Yeni kompleks · yuva 2–3 \",\"hours\":163,\"mine\":{\"id\":425,\"slot\":1,\"width\":2,\"mods\":1}},{\"w\":3,\"at\":{\"bodyId\":7,\"sector\":26,\"slot\":0},\"ghost\":1,\"off\":false,\"why\":\"\",\"title\":\"Yeni kompleks · yuva 1–3 \",\"hours\":239,\"mine\":{\"id\":1022,\"slot\":0,\"width\":3,\"mods\":1}}]"
     },
     {
       "name": "t11 (subsea 863x360): the card of a mountain locks all three places with the metres, names the landform and offers the nearest suitable place",

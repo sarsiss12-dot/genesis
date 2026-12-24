@@ -1,45 +1,45 @@
 {
-  "when": "2026-12-24T20:11:33.325Z",
-  "commit": "3182220",
+  "when": "2026-12-24T20:55:21.563Z",
+  "commit": "a71ea68",
   "parts": [
     "close"
   ],
   "chromium": "158.0.8127.88",
   "results": [
     {
-      "name": "close-01 KI-0063 (640x360, HUD 70%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 50 still selects it (emulation; real Android NOT run)",
+      "name": "close-01 KI-0063 (640x360, HUD 70%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 59 still selects it (emulation; real Android NOT run)",
       "ok": true,
-      "detail": "{\"before\":[[0,36,35,268],[640,360]],\"after\":[[0,36,35,268],[640,360]],\"tap\":[50,50],\"resumes\":2,\"remeasure\":2}"
+      "detail": "{\"before\":[[0,36,35,268],[640,360]],\"after\":[[0,36,35,268],[640,360]],\"tap\":[59,59],\"resumes\":2,\"remeasure\":2}"
     },
     {
-      "name": "close-01 KI-0063 (640x360, HUD 80%): fs:on→off → bg 30s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 50 still selects it (emulation; real Android NOT run)",
+      "name": "close-01 KI-0063 (640x360, HUD 80%): fs:on→off → bg 30s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 59 still selects it (emulation; real Android NOT run)",
       "ok": true,
-      "detail": "{\"before\":[[0,42,39,306],[640,360]],\"after\":[[0,42,39,306],[640,360]],\"tap\":[50,50],\"resumes\":2,\"remeasure\":2}"
+      "detail": "{\"before\":[[0,42,39,306],[640,360]],\"after\":[[0,42,39,306],[640,360]],\"tap\":[59,59],\"resumes\":2,\"remeasure\":2}"
     },
     {
-      "name": "close-01 KI-0063 (640x360, HUD 100%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 50 still selects it (emulation; real Android NOT run)",
+      "name": "close-01 KI-0063 (640x360, HUD 100%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 59 still selects it (emulation; real Android NOT run)",
       "ok": true,
-      "detail": "{\"before\":[[0,52,49,298],[640,360]],\"after\":[[0,52,49,298],[640,360]],\"tap\":[50,50],\"resumes\":2,\"remeasure\":2}"
+      "detail": "{\"before\":[[0,52,49,298],[640,360]],\"after\":[[0,52,49,298],[640,360]],\"tap\":[59,59],\"resumes\":2,\"remeasure\":2}"
     },
     {
-      "name": "close-01 KI-0063 (640x360, HUD 120%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 50 still selects it (emulation; real Android NOT run)",
+      "name": "close-01 KI-0063 (640x360, HUD 120%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 59 still selects it (emulation; real Android NOT run)",
       "ok": true,
-      "detail": "{\"before\":[[0,62,59,256],[640,360]],\"after\":[[0,62,59,256],[640,360]],\"tap\":[50,50],\"resumes\":2,\"remeasure\":2}"
+      "detail": "{\"before\":[[0,62,59,256],[640,360]],\"after\":[[0,62,59,256],[640,360]],\"tap\":[59,59],\"resumes\":2,\"remeasure\":2}"
     },
     {
       "name": "close-01 KI-0063 (640x360, HUD 70%): safe-area inset measured (CDP override, 32 px left notch): module strip shifts by the inset (not by inset × HUD scale) and returns, measured insetL 32→0, taps stay aligned",
       "ok": true,
-      "detail": "{\"base\":[0,36,35,268],\"inset\":[32,36,35,268],\"back\":[0,36,35,268],\"shift\":32,\"insetL\":[32,0],\"tap2\":50}"
+      "detail": "{\"base\":[0,36,35,268],\"inset\":[32,36,35,268],\"back\":[0,36,35,268],\"shift\":32,\"insetL\":[32,0],\"tap2\":59}"
     },
     {
       "name": "close-01 KI-0063 (640x360, HUD 100%): safe-area inset measured (CDP override, 32 px left notch): module strip shifts by the inset (not by inset × HUD scale) and returns, measured insetL 32→0, taps stay aligned",
       "ok": true,
-      "detail": "{\"base\":[0,52,49,298],\"inset\":[32,52,49,298],\"back\":[0,52,49,298],\"shift\":32,\"insetL\":[32,0],\"tap2\":50}"
+      "detail": "{\"base\":[0,52,49,298],\"inset\":[32,52,49,298],\"back\":[0,52,49,298],\"shift\":32,\"insetL\":[32,0],\"tap2\":59}"
     },
     {
       "name": "close-01 KI-0063 (640x360, HUD 120%): safe-area inset measured (CDP override, 32 px left notch): module strip shifts by the inset (not by inset × HUD scale) and returns, measured insetL 32→0, taps stay aligned",
       "ok": true,
-      "detail": "{\"base\":[0,62,59,256],\"inset\":[32,62,59,256],\"back\":[0,62,59,256],\"shift\":32,\"insetL\":[32,0],\"tap2\":50}"
+      "detail": "{\"base\":[0,62,59,256],\"inset\":[32,62,59,256],\"back\":[0,62,59,256],\"shift\":32,\"insetL\":[32,0],\"tap2\":59}"
     },
     {
       "name": "close-01 KI-0063 (640x360): no page errors",
@@ -47,39 +47,39 @@
       "detail": ""
     },
     {
-      "name": "close-01 KI-0063 (863x360, HUD 70%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 21 still selects it (emulation; real Android NOT run)",
+      "name": "close-01 KI-0063 (863x360, HUD 70%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 58 still selects it (emulation; real Android NOT run)",
       "ok": true,
-      "detail": "{\"before\":[[0,36,35,268],[863,360]],\"after\":[[0,36,35,268],[863,360]],\"tap\":[21,21],\"resumes\":2,\"remeasure\":2}"
+      "detail": "{\"before\":[[0,36,35,268],[863,360]],\"after\":[[0,36,35,268],[863,360]],\"tap\":[58,58],\"resumes\":2,\"remeasure\":2}"
     },
     {
-      "name": "close-01 KI-0063 (863x360, HUD 80%): fs:on→off → bg 30s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 21 still selects it (emulation; real Android NOT run)",
+      "name": "close-01 KI-0063 (863x360, HUD 80%): fs:on→off → bg 30s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 58 still selects it (emulation; real Android NOT run)",
       "ok": true,
-      "detail": "{\"before\":[[0,42,39,306],[863,360]],\"after\":[[0,42,39,306],[863,360]],\"tap\":[21,21],\"resumes\":2,\"remeasure\":2}"
+      "detail": "{\"before\":[[0,42,39,306],[863,360]],\"after\":[[0,42,39,306],[863,360]],\"tap\":[58,58],\"resumes\":2,\"remeasure\":2}"
     },
     {
-      "name": "close-01 KI-0063 (863x360, HUD 100%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 21 still selects it (emulation; real Android NOT run)",
+      "name": "close-01 KI-0063 (863x360, HUD 100%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 58 still selects it (emulation; real Android NOT run)",
       "ok": true,
-      "detail": "{\"before\":[[0,52,49,298],[863,360]],\"after\":[[0,52,49,298],[863,360]],\"tap\":[21,21],\"resumes\":2,\"remeasure\":2}"
+      "detail": "{\"before\":[[0,52,49,298],[863,360]],\"after\":[[0,52,49,298],[863,360]],\"tap\":[58,58],\"resumes\":2,\"remeasure\":2}"
     },
     {
-      "name": "close-01 KI-0063 (863x360, HUD 120%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 21 still selects it (emulation; real Android NOT run)",
+      "name": "close-01 KI-0063 (863x360, HUD 120%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 58 still selects it (emulation; real Android NOT run)",
       "ok": true,
-      "detail": "{\"before\":[[0,62,59,256],[863,360]],\"after\":[[0,62,59,256],[863,360]],\"tap\":[21,21],\"resumes\":2,\"remeasure\":2}"
+      "detail": "{\"before\":[[0,62,59,256],[863,360]],\"after\":[[0,62,59,256],[863,360]],\"tap\":[58,58],\"resumes\":2,\"remeasure\":2}"
     },
     {
       "name": "close-01 KI-0063 (863x360, HUD 70%): safe-area inset measured (CDP override, 32 px left notch): module strip shifts by the inset (not by inset × HUD scale) and returns, measured insetL 32→0, taps stay aligned",
       "ok": true,
-      "detail": "{\"base\":[0,36,35,268],\"inset\":[32,36,35,268],\"back\":[0,36,35,268],\"shift\":32,\"insetL\":[32,0],\"tap2\":21}"
+      "detail": "{\"base\":[0,36,35,268],\"inset\":[32,36,35,268],\"back\":[0,36,35,268],\"shift\":32,\"insetL\":[32,0],\"tap2\":58}"
     },
     {
       "name": "close-01 KI-0063 (863x360, HUD 100%): safe-area inset measured (CDP override, 32 px left notch): module strip shifts by the inset (not by inset × HUD scale) and returns, measured insetL 32→0, taps stay aligned",
       "ok": true,
-      "detail": "{\"base\":[0,52,49,298],\"inset\":[32,52,49,298],\"back\":[0,52,49,298],\"shift\":32,\"insetL\":[32,0],\"tap2\":21}"
+      "detail": "{\"base\":[0,52,49,298],\"inset\":[32,52,49,298],\"back\":[0,52,49,298],\"shift\":32,\"insetL\":[32,0],\"tap2\":58}"
     },
     {
       "name": "close-01 KI-0063 (863x360, HUD 120%): safe-area inset measured (CDP override, 32 px left notch): module strip shifts by the inset (not by inset × HUD scale) and returns, measured insetL 32→0, taps stay aligned",
       "ok": true,
-      "detail": "{\"base\":[0,62,59,256],\"inset\":[32,62,59,256],\"back\":[0,62,59,256],\"shift\":32,\"insetL\":[32,0],\"tap2\":21}"
+      "detail": "{\"base\":[0,62,59,256],\"inset\":[32,62,59,256],\"back\":[0,62,59,256],\"shift\":32,\"insetL\":[32,0],\"tap2\":58}"
     },
     {
       "name": "close-01 KI-0063 (863x360): no page errors",
@@ -94,7 +94,7 @@
     {
       "name": "close-04: selecting a unit in the drawer opens its detail without moving the camera",
       "ok": true,
-      "detail": "{\"cam0\":{\"cx\":-28.960372079040866,\"cy\":-157.22702327858119,\"z\":10.8,\"rot\":-0.2625324260849867},\"cam1\":{\"cx\":-28.960372079040866,\"cy\":-157.22702327858119,\"z\":10.8,\"rot\":-0.2625324260849867}}"
+      "detail": "{\"cam0\":{\"cx\":-28.960686495790814,\"cy\":-157.22696536438184,\"z\":10.8,\"rot\":-0.26180375112227955},\"cam1\":{\"cx\":-28.960686495790814,\"cy\":-157.22696536438184,\"z\":10.8,\"rot\":-0.26180375112227955}}"
     },
     {
       "name": "close-04: the drawer steps aside for targeting and comes back after \"İptal\"",
@@ -194,7 +194,7 @@
     {
       "name": "close-05: tap on the land disc (×3) selects its representative #286 and opens its details; a second tap selects the next real member",
       "ok": true,
-      "detail": "{\"ids\":[286,291,290],\"s1\":{\"sel\":286,\"det\":\"✕\\nBirim #286 (araç)\\n\\nSahip: Aster · Katman: yüzey · İrtifa: 0 km\\n\\nDurum: bekleme\"},\"s2\":{\"sel\":291,\"det\":\"✕\\nBirim #291 (araç)\\n\\nSahip: Aster · Katman: yüzey · İrtifa: 0 km\\n\\nDurum: bekleme\"},\"l2\":{\"x\":253.39063700000003,\"y\":179.99999999999997,\"sel\":true},\"rects\":4}"
+      "detail": "{\"ids\":[286,291,290],\"s1\":{\"sel\":286,\"det\":\"✕\\nBirim #286 (araç)\\n\\nSahip: Aster · Katman: yüzey · İrtifa: 0 km\\n\\nDurum: bekleme\"},\"s2\":{\"sel\":291,\"det\":\"✕\\nBirim #291 (araç)\\n\\nSahip: Aster · Katman: yüzey · İrtifa: 0 km\\n\\nDurum: bekleme\"},\"l2\":{\"x\":253.39063699999997,\"y\":180.0000000000001,\"sel\":true},\"rects\":4}"
     },
     {
       "name": "close-05: while targeting, a tap on the air disc targets the tile under that unit (order issued, selection unchanged)",
@@ -204,7 +204,7 @@
     {
       "name": "close-05: panning moves the discs with the planet; turning the view turns them about the planet centre (no snapping)",
       "ok": true,
-      "detail": "{\"l0\":{\"role\":\"land\",\"owner\":19,\"bodyId\":8,\"ids\":[286,291,290],\"sector\":null,\"count\":3,\"ax\":282.41584422102767,\"ay\":179.3368764536063,\"x\":255.41610124156784,\"y\":179.21906710291813,\"r\":11,\"selected\":false},\"l1\":{\"role\":\"land\",\"owner\":19,\"bodyId\":8,\"ids\":[286,291,290],\"sector\":null,\"count\":3,\"ax\":252.4158442210276,\"ay\":191.33687645360615,\"x\":225.4161012415678,\"y\":191.21906710291802,\"r\":11,\"selected\":false},\"l2\":{\"role\":\"land\",\"owner\":19,\"bodyId\":8,\"ids\":[286,291,290],\"sector\":null,\"count\":3,\"ax\":268.9036796776553,\"ay\":104.0915272421775,\"x\":245.26565687476563,\"y\":91.04377349028336,\"r\":11,\"selected\":false},\"h\":[{\"x\":431.5237878073602,\"y\":179.98748672162665,\"r\":140.4},{\"x\":401.5237878073602,\"y\":191.98748672162654,\"r\":140.4},{\"x\":399.44629163018715,\"y\":176.1486476320216,\"r\":140.4}],\"dAng\":0.5}"
+      "detail": "{\"l0\":{\"role\":\"land\",\"owner\":19,\"bodyId\":8,\"ids\":[286,291,290],\"sector\":null,\"count\":3,\"ax\":282.4158435675996,\"ay\":179.33687521151455,\"x\":255.41610058813973,\"y\":179.21906586082648,\"r\":11,\"selected\":false},\"l1\":{\"role\":\"land\",\"owner\":19,\"bodyId\":8,\"ids\":[286,291,290],\"sector\":null,\"count\":3,\"ax\":252.41584356759958,\"ay\":191.3368752115145,\"x\":225.41610058813973,\"y\":191.21906586082642,\"r\":11,\"selected\":false},\"l2\":{\"role\":\"land\",\"owner\":19,\"bodyId\":8,\"ids\":[286,291,290],\"sector\":null,\"count\":3,\"ax\":268.9036796997088,\"ay\":104.09152583886944,\"x\":245.26565689681902,\"y\":91.04377208697534,\"r\":11,\"selected\":false},\"h\":[{\"x\":431.5237871539321,\"y\":179.98748547953522,\"r\":140.4},{\"x\":401.5237871539321,\"y\":191.98748547953517,\"r\":140.4},{\"x\":399.44629165224046,\"y\":176.1486462287138,\"r\":140.4}],\"dAng\":0.5}"
     },
     {
       "name": "close-05: near zoom draws the real vehicle models (no vehicle discs)",

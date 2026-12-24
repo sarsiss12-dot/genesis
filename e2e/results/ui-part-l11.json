@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-24T20:05:05.433Z",
-  "commit": "3182220",
+  "when": "2026-12-24T20:48:05.293Z",
+  "commit": "a71ea68",
   "parts": [
     "l11"
   ],
@@ -114,7 +114,7 @@
     {
       "name": "l11 natural (land): from an untouched start structural alloy, components and light alloy are made by taps on what the detail proposes",
       "ok": true,
-      "detail": "{\"at\":{\"components\":33,\"steel\":73,\"alloy\":705},\"taps\":122,\"finals\":[]}"
+      "detail": "{\"at\":{\"components\":33,\"steel\":73,\"alloy\":377},\"taps\":81,\"finals\":[]}"
     },
     {
       "name": "l11 (natural-land): no page errors",
@@ -129,7 +129,7 @@
     {
       "name": "l11 natural (sea): from an untouched start structural alloy, components and light alloy are made by taps on what the detail proposes",
       "ok": true,
-      "detail": "{\"at\":{\"components\":33,\"steel\":73,\"alloy\":665},\"taps\":116,\"finals\":[]}"
+      "detail": "{\"at\":{\"components\":33,\"steel\":73,\"alloy\":401},\"taps\":84,\"finals\":[]}"
     },
     {
       "name": "l11 (natural-sea): no page errors",
@@ -144,7 +144,7 @@
     {
       "name": "l11 natural (bio): from an untouched start structural alloy, components and light alloy are made by taps on what the detail proposes",
       "ok": true,
-      "detail": "{\"at\":{\"components\":33,\"steel\":73,\"alloy\":705},\"taps\":122,\"finals\":[]}"
+      "detail": "{\"at\":{\"components\":33,\"steel\":73,\"alloy\":377},\"taps\":81,\"finals\":[]}"
     },
     {
       "name": "l11 (natural-bio): no page errors",

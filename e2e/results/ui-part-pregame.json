@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-24T20:11:08.764Z",
-  "commit": "3182220",
+  "when": "2026-12-24T20:54:42.809Z",
+  "commit": "a71ea68",
   "parts": [
     "pregame"
   ],
@@ -24,12 +24,12 @@
     {
       "name": "pregame (mobile): the name dice sets a new name without focusing the field (no keyboard)",
       "ok": true,
-      "detail": "{\"name0\":\"Öncüler\",\"name\":\"Kreny\",\"field\":\"Kreny\",\"focused\":\"BUTTON\"}"
+      "detail": "{\"name0\":\"Öncüler\",\"name\":\"Syvelybu\",\"field\":\"Syvelybu\",\"focused\":\"BUTTON\"}"
     },
     {
       "name": "pregame (mobile): life cycle selectable (name kept); summary shows 1–3 strengths and 1–3 weaknesses from real values",
       "ok": true,
-      "detail": "{\"lifecycle\":\"fast\",\"name\":\"Kreny\",\"plus\":[\"hızlı üreme %100\",\"hızlı yenilenen doğa %30\",\"hızlı nüfus artışı %15\"],\"minus\":[\"kolay çölleşen toprak %40\",\"kıtlık sert vurur %15\",\"denizden hasat yok\"]}"
+      "detail": "{\"lifecycle\":\"fast\",\"name\":\"Syvelybu\",\"plus\":[\"hızlı üreme %100\",\"hızlı yenilenen doğa %30\",\"hızlı nüfus artışı %15\"],\"minus\":[\"kolay çölleşen toprak %40\",\"kıtlık sert vurur %15\",\"denizden hasat yok\"]}"
     },
     {
       "name": "pregame (mobile): silicon disables water and switches the solvent with an explanation",
@@ -39,7 +39,7 @@
     {
       "name": "pregame (mobile): summary explains the spin direction",
       "ok": true,
-      "detail": "Dönüş: saat yönünde (24.0 sa). Gündüz/gece, sektörler, binal"
+      "detail": "Dönüş: saat yönünün tersine (24.0 sa). Gündüz/gece, sektörle"
     },
     {
       "name": "pregame (mobile): over-budget design is explained and cannot start; conflicting trait disabled",
@@ -94,7 +94,7 @@
     {
       "name": "life (mobile): panel closes; own sector details show biome/soil, weather and harvest mode; \"Koruma\" applies through a command",
       "ok": true,
-      "detail": "{\"sector\":4,\"picked\":4,\"ecology\":\"Biyom: Örtülü düzlük · toprak %100 · verimli örtü ‰564/590 · fauna ‰190/236\",\"weather\":\"Hava: metan yağışı · -190 °C · ışık %70\",\"harvest\":\"Yabani hasat: Sürdürülebilir (restorasyon iş gücü ister)\",\"protect\":true}"
+      "detail": "{\"sector\":4,\"picked\":4,\"ecology\":\"Biyom: Örtülü düzlük · toprak %100 · verimli örtü ‰564/590 · fauna ‰190/236\",\"weather\":\"Hava: metan yağışı · -189 °C · ışık %70\",\"harvest\":\"Yabani hasat: Sürdürülebilir (restorasyon iş gücü ister)\",\"protect\":true}"
     },
     {
       "name": "life (mobile): close-zoom weather/ecology visuals never change the simulation state; low quality draws no more weather marks than high (surface in view)",
@@ -144,12 +144,12 @@
     {
       "name": "pregame (small-phone): the name dice sets a new name without focusing the field (no keyboard)",
       "ok": true,
-      "detail": "{\"name0\":\"Öncüler\",\"name\":\"Theianael\",\"field\":\"Theianael\",\"focused\":\"BUTTON\"}"
+      "detail": "{\"name0\":\"Öncüler\",\"name\":\"Riaorither\",\"field\":\"Riaorither\",\"focused\":\"BUTTON\"}"
     },
     {
       "name": "pregame (small-phone): life cycle selectable (name kept); summary shows 1–3 strengths and 1–3 weaknesses from real values",
       "ok": true,
-      "detail": "{\"lifecycle\":\"fast\",\"name\":\"Theianael\",\"plus\":[\"hızlı üreme %100\",\"hızlı yenilenen doğa %30\",\"hızlı nüfus artışı %15\"],\"minus\":[\"kolay çölleşen toprak %40\",\"kıtlık sert vurur %15\",\"denizden hasat yok\"]}"
+      "detail": "{\"lifecycle\":\"fast\",\"name\":\"Riaorither\",\"plus\":[\"hızlı üreme %100\",\"hızlı yenilenen doğa %30\",\"hızlı nüfus artışı %15\"],\"minus\":[\"kolay çölleşen toprak %40\",\"kıtlık sert vurur %15\",\"denizden hasat yok\"]}"
     },
     {
       "name": "pregame (small-phone): silicon disables water and switches the solvent with an explanation",

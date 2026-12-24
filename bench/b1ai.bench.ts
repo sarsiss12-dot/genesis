@@ -24,7 +24,7 @@ it('ai', () => {
   const days = Number(e.DAYS ?? 120);
   for (let h = 1; h <= days * 24; h++) {
     for (let k = 0; k < 60; k++) for (const x of s.tick()) {
-      if (['crisis', 'famine', 'collapse', 'crisisPrevented'].includes(x.type)) crises[x.type] = (crises[x.type] ?? 0) + 1;
+      if (x.type === 'lifeCrisis' || x.type === 'shortage' || x.type === 'colonyLost') crises[x.type === 'lifeCrisis' ? x.kind : x.type] = (crises[x.type === 'lifeCrisis' ? x.kind : x.type] ?? 0) + 1;
       if (x.type === 'commandRejected' && x.commandType === 'research') rejected++;
     }
     ai.forEach((st, i) => {

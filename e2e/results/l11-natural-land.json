@@ -7,11 +7,11 @@
  "at": {
   "components": 33,
   "steel": 73,
-  "alloy": 705
+  "alloy": 377
  },
- "taps": 122,
- "panels": 38,
- "seconds": 38,
+ "taps": 81,
+ "panels": 24,
+ "seconds": 17,
  "log": [
   [
    1,
@@ -29,7 +29,12 @@
    "Teknik laboratuvar kur (s9; 130 silikat (taş), 25 yapısal alaşım)"
   ],
   [
-   505,
+   97,
+   "alloy",
+   "Jeotermal kur (s0; 40 silikat (taş), 40 yapısal alaşım)"
+  ],
+  [
+   169,
    "alloy",
    "Çevre toplayıcı kur (s11; 120 silikat (taş), 10 yapısal alaşım)"
   ]
@@ -44,35 +49,37 @@
  },
  "end": {
   "stock": {
-   "silicate": 4449,
-   "carbon": 889,
-   "iron": 2224,
-   "copper": 1186,
-   "aluminum": 12,
-   "steel": 593,
-   "wire": 296,
+   "silicate": 3295,
+   "carbon": 574,
+   "iron": 1660,
+   "copper": 757,
+   "aluminum": 19,
+   "steel": 579,
+   "wire": 290,
    "alloy": 50,
-   "components": 148,
-   "block": 60,
-   "refractory": 30,
-   "ceramic": 30
+   "components": 144,
+   "biomass": 10,
+   "block": 57,
+   "refractory": 28,
+   "ceramic": 28
   },
   "finals": [],
   "lying": {
-   "silicate": 4449,
-   "carbon": 889,
-   "iron": 2224,
-   "copper": 1186,
-   "steel": 593,
-   "wire": 296,
-   "components": 148,
-   "block": 60,
-   "aluminum": 12,
+   "silicate": 3295,
+   "carbon": 574,
+   "iron": 1660,
+   "copper": 757,
+   "steel": 579,
+   "wire": 290,
+   "components": 144,
+   "block": 57,
+   "ceramic": 28,
+   "aluminum": 19,
    "alloy": 50,
-   "refractory": 30,
-   "ceramic": 30
+   "refractory": 28,
+   "biomass": 10
   },
-  "road": 7,
+  "road": 12,
   "neg": false
  }
 }

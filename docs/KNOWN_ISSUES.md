@@ -443,8 +443,20 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 - Gerçek Android, gerçek ağ ve gerçek yeni oyuncu denemesi KOŞULMADI (KI-0001, KI-0002). Kaynak ekranı, nedenler ve üretim yalnız emülasyonda denendi.
 - Taşıyıcının geri ödeme tahmini iyimser: kara 500.000 kişide 104 gün deniyor, aynı hızla 166 – 290 gün sürüyor. İlk kazı döneminden sonra trafik beklenenden hızlı düşüyor (IND21-09).
 - **Biyoorganik kolonide hiç taşıyıcı yapılmıyor.** Canlı taşıyıcı 10 ton taşır (mekanik 20) ve ton başına yaklaşık 44 kg biyokütle yer; ekiplerden ucuz değildir. Laboratuvarı ana komplekslerden 5 – 8 karo uzağa kurulunca standart şablon yükün yanına tek depoyla varamaz. Bir yıllık üretim mekanikle aynı düzeyde ama 3.000 kişilik sucul kolonide bekleme p95 19 → 38 saat. Denge kararı kullanıcınındır (IND21-10).
-- Hafif alaşım doğal başlangıçta 700 – 1.100 saat sürüyor (dört araştırma). 12 doğal denemenin birinde (kara 3.000, `b`) 60 günde 50 tonun 49'u bitti.
+- ~~Hafif alaşım doğal başlangıçta 700 – 1.100 saat sürüyor (dört araştırma).~~ **BÜYÜK ÖLÇÜDE ÇÖZÜLDÜ** (BİLİM-1): 50.000 kişide 100 – 440 saat; küçük ve çok büyük kolonilerde kalan bulgu KI-0080'de.
 - YZ doğal koşularda hava taşıyıcısı seçmedi.
 - 200 farklı araç yakından çizilirken kare hâlâ ağır (yaklaşık 38 ms); hareketli ilk kare aynı kaldı (137,6 → 134,5 ms, ölçüm aralığı geniş). Resmi hazır olmayan araç yaklaşık 25 kare boyunca ek dikiş ve süsleri olmadan çizilir.
 - YZ dünyalarında simülasyon adımı %17 – %29 pahalı (mutlak en çok 0,08 ms ortalama).
 - Taşıma tek gezegen içindedir; gezegenler arası aktarma yoktur.
+
+## KI-0080 · AÇIK · Orta — BİLİM-1 kalanları
+- Gerçek Android, gerçek ağ ve gerçek yeni oyuncu denemesi KOŞULMADI (KI-0001, KI-0002). Araştırma ekranı yalnız emülasyonda denendi.
+- **Bütün ağaç bitince puanların kullanımı kalmıyor.** 50.000 kişide ağaç 21 – 28 günde, 3.000 kişide 41 – 81 günde bitiyor; bir yıl sonunda her havuzda 15 – 28 bin puan birikiyor. BİLİM-2'nin yeni teknolojileri bu puanı kullanmalı (BIL2-02).
+- **Bir ağaca öncelik vermek geçici bir üstünlük.** İlk 2 – 6 haftada belirgin; ağaç bitince üç strateji de aynı yere varır.
+- Hafif alaşım: 500.000 kişilik kolonide araştırma değil alüminyum bekletiyor (kara, 45 günde 50 tonun 47'si; sucul 901 saat). 3.000 kişilik kolonide kara `b` 60 günde 29/50; `l1-a` ve `t1-a-b` LOJİSTİK-1.1'e göre %5 – %8 geç (774 → 816, 755 → 816 saat).
+- Bor kimyalı 3.000 kişilik kolonide (`saha`) araştırma erken bitince ekip önce toplayıcıyı kuruyor; ilk yapısal alaşım 325 → 517 saat.
+- Taşıma işi arttı: 50.000 kişilik kara kolonide 40 günde 58 bin → 114 bin kişi-saat; ekipler araştırma için daha çok malzeme taşıyor. Bekleme p95 2 → 9 saat. Kriz veya durma yok.
+- Biyoorganik sucul 3.000 kişilik kolonide (`l1-b`) 40 günde üretim %22 az, bekleme p95 38 → 58 saat (IND21-10'daki taşıyıcı sorunuyla aynı koloni).
+- **YZ türü kendini besleyemeyeceği dünyada başlayabiliyor:** 10 dünyanın ikisinde bir YZ kolonisi (sucul `s2` ve `l1-a` dünyaları) 120 günde 50.000'den 141'e, 500.000'den 1.462'ye düşüyor. LOJİSTİK-1.1'de de aynısı oluyor; bu pakette düzeltilmedi (BIL1-08).
+- Bir büyük YZ kolonisi (sucul 500.000, `l1-a`) 120 günde laboratuvar kurmuyor; açık araştırmayla ilerliyor. LOJİSTİK-1.1'de de aynı.
+- Fırlatma teknolojisi ağaçta "sonra" etiketiyle görünür, araştırılamaz (YÖRÜNGE-1).

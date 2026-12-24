@@ -85,7 +85,7 @@ it('play', () => {
         s.tick();
         if (!rs.projects.some((p) => p.tech === t.id)) break;
       }
-      while (Math.floor(s.state.tick / 60) < h) for (const x of s.tick()) if (['crisis', 'famine', 'collapse', 'crisisPrevented'].includes(x.type)) events[x.type] = (events[x.type] ?? 0) + 1;
+      while (Math.floor(s.state.tick / 60) < h) for (const x of s.tick()) if (x.type === 'lifeCrisis' || x.type === 'shortage' || x.type === 'colonyLost') events[x.type === 'lifeCrisis' ? x.kind : x.type] = (events[x.type === 'lifeCrisis' ? x.kind : x.type] ?? 0) + 1;
       for (const id of rs.done) if (!known.has(id)) {
         known.add(id);
         tech[id] = h;
