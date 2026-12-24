@@ -3,6 +3,7 @@
  * hour by the game and drawn by the renderer; only the viewer's own data and
  * sectors it knows are used (no foreign or unexplored information).
  */
+import { lanes } from '../sim/haulView';
 import { depositKnowledge, oreKnowledge, RESOURCE_SYMBOL, UNKNOWN_SYMBOL } from '../sim/knowledge';
 import { colonyFlows } from '../sim/life';
 import { envOffers, type EnvId, type EnvMatter, type Regime } from '../sim/environs';
@@ -17,8 +18,10 @@ export interface OverlayFlags {
   zones: boolean;
   grid: boolean;
   survey: boolean;
+  /** LOJİSTİK-1: the ways goods take now. */
+  haul?: boolean;
 }
-export const NO_OVERLAYS: OverlayFlags = { zones: false, grid: false, survey: false };
+export const NO_OVERLAYS: OverlayFlags = { zones: false, grid: false, survey: false, haul: false };
 
 /** Zone colour + dash pattern + letter: never colour alone (colour-blind safe). */
 export const ZONE_STYLE: Record<ZoneKind, { color: string; dash: number[]; mark: string }> = {
@@ -121,7 +124,12 @@ export interface OverlayData {
   survey: OverlaySurvey[];
   /** ENDÜSTRİ-2: sources of the surroundings on the viewer's own tiles, richest first; `work`: a collector is on it. */
   env: OverlayEnv[];
+  /** LOJİSTİK-1: the viewer's own ways in use, the busiest first, both directions as one line. */
+  lanes?: OverlayLane[];
 }
+export interface OverlayLane { a: number; b: number; t: number; moving: boolean }
+/** Ways drawn at once. */
+export const LANES_MAX = 10;
 export interface OverlayEnv {
   sector: number;
   items: { id: EnvId; res: EnvMatter; regime: Regime; grade: number; work: boolean }[];
@@ -135,6 +143,15 @@ export function buildOverlay(state: GameState, viewer: Id, bodyId: Id, flags: Ov
   if (!st || !body) return out;
   const n = body.sectors.length;
   const col = st.life?.colonies.find((c) => c.bodyId === bodyId);
+  if (flags.haul && col) {
+    const by = new Map<string, OverlayLane>();
+    for (const w of lanes(state, col)) {
+      const [a, b] = w.a < w.b ? [w.a, w.b] : [w.b, w.a];
+      const e = by.get(`${a}-${b}`) ?? { a, b, t: 0, moving: false };
+      by.set(`${a}-${b}`, { ...e, t: e.t + w.t, moving: e.moving || w.move > 0 });
+    }
+    out.lanes = [...by.values()].sort((x, y) => y.t - x.t || x.a - y.a || x.b - y.b).slice(0, LANES_MAX);
+  }
   if (flags.zones && col)
     for (const z of col.zones) out.zones.push({ id: z.id, name: z.name, kind: z.kind, layer: z.layer, sectors: rangeSectors(z.from, z.to, n), label: `${ZONE_STYLE[z.kind].mark} ${ZONE_LABEL[z.kind]}` });
   if (flags.grid && col) {
@@ -223,6 +240,7 @@ export function overlayLegend(flags: OverlayFlags): string[] {
   const l: string[] = [];
   if (flags.zones) l.push(`Bölgeler: ${Object.entries(ZONE_STYLE).map(([k, v]) => `${v.mark}=${ZONE_LABEL[k as ZoneKind]}`).join(' · ')}`);
   if (flags.grid) l.push(`Şebeke: ${Object.values(GRID_STYLE).map((v) => v.label).join(' · ')} (kesikli çizgi = sorun)`);
+  if (flags.haul) l.push('Lojistik: yay = kullanılan taşıma yolu (düz: yolda yük var, kesikli: sırada bekliyor) · kutu simgesi = ekiplerin taşıdığı yük; araçlar kendi simgeleriyle görünür');
   if (flags.survey) l.push(`Maden: taralı ? = belirti, tür için analiz gerekir · renk + simge = tanımlanmış damar (dokununca ayrıntı) · ◆ sonlu yatak; ∞ çevresel, ↻ yenilenebilir kaynak (seçili karoda ve çalışan toplayıcıda) · soluk boş hat = tükendi. Yeraltı ayrı taranır; karanlık = taranmadı.`);
   return l;
 }

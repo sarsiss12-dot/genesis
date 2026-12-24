@@ -46,7 +46,7 @@ const FILTERS: readonly [UnitsFilter, string][] = [
   ['all', 'Tümü'],
   ['idle', 'Boşta'],
   ['task', 'Görevde'],
-  ['supply', 'İkmal'],
+  ['supply', 'İkmal, yük'],
 ];
 
 export function unitGroup(u: Unit): Group | null {
@@ -59,7 +59,7 @@ export function unitGroup(u: Unit): Group | null {
 export function unitBucket(u: Unit): Exclude<UnitsFilter, 'all'> {
   if (u.kind === 'vehicle' && u.vehicle && 'task' in u.vehicle) {
     const k = u.vehicle.task.kind;
-    if (k === 'refuel' || k === 'return' || k === 'supply' || u.vehicle.rescue) return 'supply';
+    if (k === 'refuel' || k === 'return' || k === 'supply' || k === 'haul' || u.vehicle.rescue) return 'supply';
     return k === 'idle' && u.surveyEnd < 0 ? 'idle' : 'task';
   }
   return u.status === 'moving' || u.surveyEnd >= 0 || u.explore || u.surveyAt !== undefined ? 'task' : 'idle';

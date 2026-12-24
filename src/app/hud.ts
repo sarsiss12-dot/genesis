@@ -1,3 +1,5 @@
+import { localLine, placeAt } from '../sim/haulView';
+import { pairs } from '../sim/stores';
 import { morphChildren } from './morph';
 /**
  * HUD.1 dark-bronze HUD (docs/DESIGN_HUD_DIRECTION.md, DESIGN_HUD_FUNCTIONS.md):
@@ -649,10 +651,11 @@ export class Hud {
   }
 
   private updateOverlay(): void {
-    const f = this.overlays;
     const g = this.game;
+    // The ways show while the logistics tab is open, or by their own layer.
+    const f = { ...this.overlays, haul: !!this.overlays.haul || (g.economyPanel.open && g.economyPanel.tab === 'haul') };
     const body = this.focusBody();
-    const key = `${body}:${Math.floor(g.state.tick / 60)}:${f.zones}${f.grid}${f.survey}:${g.viewLayer === 'underground'}:${this.element}`;
+    const key = `${body}:${Math.floor(g.state.tick / 60)}:${f.zones}${f.grid}${f.survey}${f.haul}:${g.viewLayer === 'underground'}:${this.element}`;
     // A loaded game may show the same body at the same hour: its deposits are another world's.
     if (key === this.overlayKey && this.overlayState === g.state) return;
     this.overlayKey = key;
@@ -672,12 +675,13 @@ export class Hud {
     const t = (k: keyof OverlayFlags, label: string) => {
       const b = this.btn(label, `${label} katmanı`, () => this.setOverlay(k, !this.overlays[k]), row);
       b.dataset.overlay = k;
-      b.classList.toggle('active', this.overlays[k]);
-      b.setAttribute('aria-pressed', String(this.overlays[k]));
+      b.classList.toggle('active', !!this.overlays[k]);
+      b.setAttribute('aria-pressed', String(!!this.overlays[k]));
     };
     t('zones', 'Bölge');
     t('grid', 'Şebeke');
     t('survey', 'Maden');
+    t('haul', 'Lojistik');
     const grid = this.btn('Sektör ızgarası', 'Sektör ızgarası', () => {
       g.setSectorGrid(!g.settings.sectorGrid);
       this.renderMap();
@@ -1029,6 +1033,12 @@ export class Hud {
       if (sec.owner === g.player) {
         const col = colonyOf(me, body.id);
         if (col) this.tile.deepMine(area, me, col, body, sec);
+        const lies = col && placeAt(me, body, col, sec.index);
+        if (lies) {
+          say(`Yerel depo: ${localLine(lies)}`, 'hint').dataset.role = 'card-store';
+          const what = pairs(lies.mats).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+          if (what.length) later(`Depoda: ${what.map(([m, v]) => `${MATERIAL_LABEL[m].toLocaleLowerCase('tr')} ${v}`).join(' · ')}`, 'hint', 'card-store-mats');
+        }
         // F6.3-04: the tile's full activity list (same data as the "Faaliyet" labels), in the long section.
         for (const it of bodyActivity(s, g.player, body.id, () => false).filter((x) => x.sector === sec.index)) {
           later(`Faaliyet: ${it.title} — ${it.state === 'active' ? 'çalışıyor' : it.state === 'wait' ? 'bekliyor' : 'boşta'}${it.basis === 'done' ? ' (son saat, gerçekleşen)' : it.basis === 'plan' ? ' (plan/tahmini)' : ''}`, undefined, 'card-activity');

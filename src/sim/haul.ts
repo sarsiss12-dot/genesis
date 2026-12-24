@@ -77,6 +77,23 @@ export const newLoad = (state: GameState, col: Colony, s: Store, b: number, lot:
  * Set a bill aside for a place of work, whole or (without `part`) not at all. What lies on the tile itself is handed over at
  * once (`site`), the rest is set aside in the nearest stores as loads. `lot` is all of it together, for its quality.
  */
+/** Hours until what an order waits for stands at its works: what is on the road by its clock, the rest a whole trip from now. */
+export function comingH(state: GameState, st: PoliticalState, body: Body, col: Colony, vo: Id): number {
+  const roads = roadsOf(state, body, st.id);
+  let t = 0;
+  for (const l of col.loads ?? []) if (l.vo === vo && l.step !== 'back') t = Math.max(t, l.step === 'way' && l.unit === undefined ? l.at! - state.tick : haulTicks(body, roads(l.a, l.b) ?? 0));
+  return Math.ceil(t / H);
+}
+/** Hours a bill takes to come to a tile when it goes out now: the farthest of the stores nearest to it that have each part of it. */
+export function bringH(state: GameState, st: PoliticalState, body: Body, col: Colony, sector: number, cost: MaterialMap): number {
+  const from = near(col, roadsOf(state, body, st.id), sector);
+  let t = 0;
+  for (const [m, v] of pairs(cost)) {
+    const at = from.find(({ s }) => (s.stock[m] ?? 0) >= v) ?? from.find(({ s }) => isDepot(body, s.id, s.sector));
+    if (at && at.s.sector !== sector && at.d !== Infinity) t = Math.max(t, haulTicks(body, at.d));
+  }
+  return Math.ceil(t / H);
+}
 export function setAside(state: GameState, st: PoliticalState, body: Body, col: Colony, sector: number, cost: MaterialMap, to: { order: Id } | { vo: Id }, prio: Load['prio'], part = false): { site: MaterialMap; lot: Lot } | null {
   const from = near(col, roadsOf(state, body, st.id), sector);
   const picks = new Map<Store, MaterialMap>();

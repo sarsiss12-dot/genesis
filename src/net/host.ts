@@ -18,7 +18,11 @@ interface ClientBinding {
   address: string;
   stateId: Id;
   role: Role;
+  /** LOJİSTİK-1: answers to the last commands by their number: one that arrives twice is answered again, not carried out again. */
+  answered: Map<number, HostMessage>;
 }
+/** Answers kept for each client (messages may overtake each other, so the last number alone would not do). */
+const ANSWERS_KEPT = 512;
 
 export interface HostOptions {
   address?: string;
@@ -140,7 +144,7 @@ export class Host {
       }
     }
     const role: Role = msg.stateId === this.adminStateId ? 'admin' : 'player';
-    this.clients.set(from, { address: from, stateId: msg.stateId, role });
+    this.clients.set(from, { address: from, stateId: msg.stateId, role, answered: new Map() });
     // F4.0-01 (KI-0026): a human joining an AI-controlled state takes it over. The host
     // issues the change as a command, so it is ordered before any AI decision of that tick
     // and recorded in the replay log.
@@ -153,15 +157,27 @@ export class Host {
       this.reject(b.address, null, 'command without clientSeq');
       return;
     }
+    const again = b.answered.get(seq);
+    if (again) return this.send(b.address, again);
+    const answer = (m: HostMessage): void => {
+      b.answered.set(seq, m);
+      if (b.answered.size > ANSWERS_KEPT) b.answered.delete(b.answered.keys().next().value!);
+    };
+    const refuse = (reason: string): void => {
+      answer({ t: 'reject', clientSeq: seq, reason });
+      this.reject(b.address, seq, reason);
+    };
     // The issuer is the connection's bound state, never what the client claims.
     const env: Envelope = { issuer: b.stateId, cmd: msg.cmd };
     const shape = validateShape(env);
-    if (!shape.ok) return this.reject(b.address, seq, shape.reason);
+    if (!shape.ok) return refuse(shape.reason);
     const v = validateCommand(this.session.state, env);
-    if (!v.ok) return this.reject(b.address, seq, v.reason);
+    if (!v.ok) return refuse(v.reason);
     this.session.submit(env);
     this.pending.push({ address: b.address, clientSeq: seq });
-    this.send(b.address, { t: 'ack', clientSeq: seq, applyTick: this.session.state.tick });
+    const ack: HostMessage = { t: 'ack', clientSeq: seq, applyTick: this.session.state.tick };
+    answer(ack);
+    this.send(b.address, ack);
   }
 
   private onSetSpeed(b: ClientBinding, seq: number | null, speed: unknown): void {

@@ -172,7 +172,7 @@ export function autoExplore(state: GameState, stId: Id, bodyId: Id): { pick: Aut
   for (const u of state.units) {
     if (u.owner !== stId || u.bodyId !== bodyId || (u.kind !== 'scout' && u.kind !== 'vehicle')) continue;
     const v = u.vehicle;
-    if (u.explore || u.surveyEnd >= 0 || u.surveyAt !== undefined || (v ? v.task.kind !== 'idle' || !!v.retrofit || !!v.rescue : u.status === 'moving')) {
+    if (u.explore || u.surveyEnd >= 0 || u.surveyAt !== undefined || (v ? v.task.kind !== 'idle' || !!v.retrofit || !!v.rescue || !!v.lock || !!v.run || !!v.haulT : u.status === 'moving')) {
       busy++;
       continue;
     }

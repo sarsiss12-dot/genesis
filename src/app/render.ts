@@ -297,7 +297,7 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
   let marks: SymbolMark[] = [];
   const symIds = new Set<Id>();
   if (opts.symbols !== false) {
-    const nearPx = (role: RoleIcon) => (role === 'scout' || role === 'worker' ? (opts.biota ? BIOTA_MIN_PX : Infinity) : VEHICLE_MODEL_PX);
+    const nearPx = (role: RoleIcon) => role === 'cargo' ? Infinity : (role === 'scout' || role === 'worker' ? (opts.biota ? BIOTA_MIN_PX : Infinity) : VEHICLE_MODEL_PX);
     const out = layoutSymbols({ state, cam, layout, viewer: opts.viewer ?? null, layer, selectedUnit: opts.selectedUnit, visible: (u) => sight.unit(u), nearPx, workerArcPx: ARCH_MIN_ARC_PX, rects: opts.hudRects ?? hudRects, obstacles: labelBoxes, width, height });
     marks = out.marks;
     stats.symbols = marks.length;
@@ -421,6 +421,7 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
   }
   if (marks.length) {
     const prog = (m: SymbolMark): number | null => {
+      if (m.role === 'cargo') return null;
       if (m.owner !== opts.viewer || opts.progress === false) return null;
       if (m.role === 'worker') {
         const col = state.states.find((q) => q.id === m.owner)?.life?.colonies.find((c) => c.bodyId === m.bodyId);
@@ -856,7 +857,7 @@ function drawBody(
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
-  if (opts.overlay && opts.overlay.bodyId === b.id && r > 30) drawOverlay(ctx, opts.overlay, x, y, r, n, vis.rotation, opts.viewLayer ?? 'surface');
+  if (opts.overlay && opts.overlay.bodyId === b.id && r > 30) drawOverlay(ctx, opts.overlay, x, y, r, b, vis.rotation, opts.viewLayer ?? 'surface');
   // Debug overlay: sector boundaries as short rim ticks (never centre wedges).
   if (opts.sectorGrid && r > 30) drawSectorGrid(ctx, x, y, r, n, vis.rotation);
   // Selected sector: a short arc just outside the rim plus end ticks.
@@ -1001,7 +1002,8 @@ function drawSelection(ctx: CanvasRenderingContext2D, x: number, y: number, r: n
  * status as an outer ring (colour + dash), deposits of known sectors as
  * shape+letter glyphs. Each sector is drawn on its own, so 0/360 wraps.
  */
-function drawOverlay(ctx: CanvasRenderingContext2D, o: OverlayData, x: number, y: number, r: number, n: number, rotation: number, layer: ViewLayer) {
+function drawOverlay(ctx: CanvasRenderingContext2D, o: OverlayData, x: number, y: number, r: number, body: Body, rotation: number, layer: ViewLayer) {
+  const n = body.sectors.length;
   ctx.save();
   const a = (i: number) => (i / n + rotation) * TAU;
   const band = Math.min(28, Math.max(6, r * 0.09));
@@ -1057,6 +1059,35 @@ function drawOverlay(ctx: CanvasRenderingContext2D, o: OverlayData, x: number, y
         ctx.beginPath();
         ctx.arc(x + Math.cos(a(i + 0.5)) * rr, y + Math.sin(a(i + 0.5)) * rr, ctx.lineWidth * 1.6, 0, TAU);
         ctx.fillStyle = st.color;
+        ctx.fill();
+      }
+    }
+    ctx.setLineDash([]);
+  }
+  // LOJİSTİK-1: the ways in use as thin arcs above the ground, a dot at both ends.
+  if (o.lanes?.length && r > 60) {
+    ctx.strokeStyle = 'rgba(214,190,130,0.8)';
+    ctx.fillStyle = 'rgba(239,226,192,0.95)';
+    for (const w of o.lanes) {
+      const d = ((w.b - w.a + n) % n) * 2 > n ? w.b - w.a - n * Math.sign(w.b - w.a) : w.b - w.a;
+      const [p, q] = [a(w.a + 0.5), a(w.a + 0.5 + d)];
+      // It stands on the ground that is drawn, not on the mean radius.
+      const foot = (i: number) => (r < PROFILE_MIN_PX ? r : r * surfaceFactor(body, (i + 0.5) / n, 'top', reliefScale(r)));
+      const [r0, r1] = [foot(w.a), foot(w.b)];
+      const lift = Math.min(r * 0.35, 8 + Math.abs(q - p) * r * 0.22);
+      ctx.lineWidth = Math.min(3, 1 + Math.log10(Math.max(1, w.t)) * 0.6);
+      ctx.setLineDash(w.moving ? [] : [4, 4]);
+      ctx.beginPath();
+      const k = 24;
+      for (let i = 0; i <= k; i++) {
+        const t = i / k;
+        const rr = r0 + (r1 - r0) * t + lift * 4 * t * (1 - t);
+        ctx.lineTo(x + Math.cos(p + (q - p) * t) * rr, y + Math.sin(p + (q - p) * t) * rr);
+      }
+      ctx.stroke();
+      for (const [e, rr] of [[p, r0], [q, r1]] as const) {
+        ctx.beginPath();
+        ctx.arc(x + Math.cos(e) * rr, y + Math.sin(e) * rr, 2.2, 0, TAU);
         ctx.fill();
       }
     }

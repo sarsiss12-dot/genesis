@@ -1,3 +1,5 @@
+import { haulCheck } from '../sim/carriers';
+import { haulPanel, newHaulUi, type HaulUi } from './haulPanel';
 import { morphChildren } from './morph';
 /**
  * Compact economy panel (F4.0-09). One colony at a time, five tabs so it fits
@@ -64,13 +66,14 @@ export interface EconomyPanelHost {
   openComplex(bodyId: Id, sector: number, complex: Id): void;
 }
 
-export type EconomyTab = 'make' | 'res' | 'build' | 'queue' | 'grid' | 'zones';
+export type EconomyTab = 'make' | 'res' | 'build' | 'queue' | 'grid' | 'haul' | 'zones';
 const TABS: readonly [EconomyTab, string][] = [
   ['make', 'Üretim'],
   ['res', 'Kaynak'],
   ['build', 'İnşa'],
   ['queue', 'Kuyruk'],
   ['grid', 'Enerji'],
+  ['haul', 'Lojistik'],
   ['zones', 'Bölge'],
 ];
 export const POWER_LABEL: Record<PowerUse, string> = { mine: 'Maden', refinery: 'Rafineri', workshop: 'Atölye', launchpad: 'Rampa', lab: 'Araştırma' };
@@ -137,6 +140,8 @@ const POWER_STATUS = { node: 'şebeke düğümü', reach: 'şebeke erişiminde',
 export class EconomyPanel {
   readonly el: HTMLElement;
   tab: EconomyTab = 'make';
+  /** LOJİSTİK-1: the logistics tab's own choices. */
+  haul: HaulUi = newHaulUi();
   /** ENDÜSTRİ-2.1: the production tab's own choices. */
   readonly make = newProduceUi();
   private bodyId: Id | null = null;
@@ -350,6 +355,7 @@ export class EconomyPanel {
     else if (this.tab === 'build') this.build(pane, me, col, f);
     else if (this.tab === 'queue') this.queue(pane, me, col, f);
     else if (this.tab === 'grid') this.grid(pane, col, plan);
+    else if (this.tab === 'haul') haulPanel(pane, s, me, col, this.sector, this.haul, (cmd) => this.send(cmd), () => this.render(), (cmd) => haulCheck(s, me.id, cmd));
     else this.zones(pane, me, col, f);
     // F6.3-04: stable anchors: every pane section with a unique role is matched by key, so a line that
     // appears/disappears above (reason, grid plan, placement) does not re-create what follows it.
@@ -364,7 +370,7 @@ export class EconomyPanel {
     const body = s.bodies.find((b) => b.id === col.bodyId)!;
     const cap = storageCap(body, me.id);
     const used = total(col.stock) + total(plan.reserved);
-    const capLine = this.add('p', `${body.name} yerel deposu: ${kfmt(used)}/${kfmt(cap)} t (rezerve ${kfmt(total(plan.reserved))}) · üretim personeli %${Math.floor(f.staffing.industry / 10)}`, undefined, pane);
+    const capLine = this.add('p', `${body.name} depolarının toplamı: ${kfmt(used)}/${kfmt(cap)} t (rezerve ${kfmt(total(plan.reserved))}) · üretim personeli %${Math.floor(f.staffing.industry / 10)}`, undefined, pane);
     capLine.dataset.role = 'ep-cap';
     if (used >= cap) capLine.classList.add('warn');
     const hint = this.add('p', 'İpucu: maden → rafineri → depo → inşa', 'hint', pane);

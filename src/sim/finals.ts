@@ -15,6 +15,7 @@ import { templateOf, templateOk, TEMPLATE_LABEL } from './design';
 import { buildPreview, canonicalMats, count, INPUT_FLOOR, MATERIAL_LABEL, targetOf, type EconomyPlan } from './economy';
 import type { TickEvent } from './events';
 import { colonyOf, type ColonyFlows } from './life';
+import { bringH, comingH } from './haul';
 import { findBody } from './orbit';
 import { handOf, onHand } from './stores';
 import { FACILITY_RATE, LINES, modeOf, PROCESS, processLock, waysOf, wishOf, type Line, type Process } from './processes';
@@ -233,10 +234,12 @@ export function finalsHour(state: GameState, st: PoliticalState, col: Colony, pl
 /** Units of a vehicle order whose whole bill the stock can pay go into the queue of a plant with room. */
 function payUnits(state: GameState, st: PoliticalState, col: Colony, body: Body, o: FinalOrder): void {
   const d = finalParts(state, st, o);
-  if (!d || finalBlock(state, st, col, o) || designIssues(state, st, d.cls, styleOf(st), d.parts, d.mats, d.place, d.pieces).length) return;
-  const works = facilities(body, st.id, styleOf(st), d.cls);
-  if (!works.length) return;
+  if (!d) return;
+  // The cheap questions first: most hours an order only waits for its material.
   const cost = Object.entries(designStats(d).cost) as [Material, number][];
+  if (cost.some(([m, v]) => (col.stock[m] ?? 0) < v)) return;
+  const works = facilities(body, st.id, styleOf(st), d.cls);
+  if (!works.length || finalBlock(state, st, col, o) || designIssues(state, st, d.cls, styleOf(st), d.parts, d.mats, d.place, d.pieces).length) return;
   while (o.made < o.count) {
     const queue = col.vehicleOrders ?? [];
     if (queue.length >= VEHICLE_QUEUE_MAX || works.every((i) => queue.filter((q) => q.sector === i).length >= FINAL_BUFFER)) return;
@@ -399,7 +402,9 @@ export function finalView(state: GameState, st: PoliticalState, col: Colony, o: 
     const staff = styleOf(st) === 'mechanical' ? f.staffing.industry : f.staffing.science;
     const ahead = (col.vehicleOrders ?? []).filter((q) => q.final === o.id)[0];
     const step = Math.max(1, Math.floor((60 * staff) / 1000));
-    hours = ahead ? Math.ceil((ahead.work - ahead.done) / step) : hours + Math.ceil(designStats(d).work / step);
+    // LOJİSTİK-1: the way of the material counts too, before and while it is on the road.
+    const at = facilities(body, st.id, styleOf(st), d.cls);
+    hours = ahead ? comingH(state, st, body, col, ahead.id) + Math.ceil((ahead.work - ahead.done) / step) : hours + (at.length ? Math.min(...at.map((i) => bringH(state, st, body, col, i, cost))) : 0) + Math.ceil(designStats(d).work / step);
   }
   out.hours = Math.max(1, hours);
   return out;

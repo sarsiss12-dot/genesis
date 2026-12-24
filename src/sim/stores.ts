@@ -9,7 +9,7 @@
 import { findComplex } from './macro';
 import { mixQuality, qualityOf, tidyQuality } from './processes';
 import { techRate } from './research';
-import { BUILDING_TYPES, MATERIALS, type Body, type Colony, type HaulPolicy, type Id, type Load, type LossKind, type Lot, type Material, type MaterialMap, type PoliticalState, type Sector, type Store } from './types';
+import { MATERIALS, type Body, type BuildingType, type Colony, type HaulPolicy, type Id, type Load, type LossKind, type Lot, type Material, type MaterialMap, type PoliticalState, type Sector, type Store } from './types';
 
 /** Open yard of a complex, per slot of its width (t). The colony centre and storage modules hold the bulk. */
 export const YARD_T = 500;
@@ -22,7 +22,11 @@ export const FUEL_MIN_T = 100;
 
 type Pairs = [Material, number][];
 export const pairs = (m: MaterialMap | undefined): Pairs => (m ? (Object.entries(m) as Pairs) : []);
-export const sumOf = (m: MaterialMap | undefined): number => pairs(m).reduce((a, [, v]) => a + v, 0);
+export const sumOf = (m: MaterialMap | undefined): number => {
+  let t = 0;
+  for (const k in m) t += m[k as Material]!;
+  return t;
+};
 const sorted = (m: MaterialMap): MaterialMap => {
   const out: MaterialMap = {};
   for (const k of MATERIALS) if (m[k]) out[k] = m[k];
@@ -116,6 +120,10 @@ const storage = (sec: Sector): [number, number] => {
   return [inside, (sec.buildings.storage ?? 0) + (sec.undergroundBuildings.storage ?? 0) - inside];
 };
 const perStorage = (st: Pick<PoliticalState, 'research'>, n: number): number => Math.floor((n * SOLID_PER_STORAGE * techRate(st, 'storage')) / 1000);
+const anyWorks = (of: Partial<Record<BuildingType, number>>): boolean => {
+  for (const b in of) if (b !== 'pylon' && of[b as BuildingType]! > 0) return true;
+  return false;
+};
 /** Tonnes a store holds. A complex that is not finished, and open ground, hold nothing: what lies there is a pile to be cleared. */
 export function storeCap(st: Pick<PoliticalState, 'id' | 'research'>, body: Body, id: Id, sector: number): number {
   const sec = body.sectors[sector];
@@ -128,7 +136,7 @@ export function storeCap(st: Pick<PoliticalState, 'id' | 'research'>, body: Body
     return c.width * YARD_T + (n ? perStorage(st, n) : 0);
   }
   const [, rest] = storage(sec);
-  const works = BUILDING_TYPES.some((b) => b !== 'pylon' && ((sec.undergroundBuildings[b] ?? 0) > 0 || (!sec.macro && (sec.buildings[b] ?? 0) > 0)));
+  const works = anyWorks(sec.undergroundBuildings) || (!sec.macro && anyWorks(sec.buildings));
   return (sec.centre ? SOLID_BASE : 0) + (works ? YARD_T : 0) + (rest > 0 ? perStorage(st, rest) : 0);
 }
 /** A store that is there to keep things: the colony centre, or one with storage modules. */

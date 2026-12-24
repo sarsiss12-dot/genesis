@@ -1994,3 +1994,13 @@ canvas.grade { filter: contrast(1.07) saturate(1.12) brightness(0.98); }
 .module-panel .vp-left { display: flex; flex-direction: column; gap: 4px; width: 200px; }
 .module-panel .vp-left .hint { margin: 0; }
 .module-panel .vp-undo { flex-wrap: wrap; gap: 4px; }
+
+/* LOJİSTİK-1: the logistics tab. */
+.economy-panel .eh-grow { flex: 1 1 8em; min-width: 0; }
+.economy-panel .eh-places button { flex: 0 1 auto; padding: 3px 6px; background: linear-gradient(90deg, rgba(185, 138, 74, 0.35) var(--v, 0%), rgba(255, 255, 255, 0.05) var(--v, 0%)); }
+.economy-panel .eh-places button.full { border-color: #e0745a; }
+.economy-panel .eh-place { border-left: 3px solid #b98a4a; padding: 2px 0 2px 6px; }
+.economy-panel .eh-place p, .economy-panel .eh-lanes p { margin: 0; }
+.economy-panel .eh-lane, .economy-panel .eh-unit { border-top: 1px solid var(--h-line); }
+/* The drawer's handle at the right edge lies over a panel as wide as the screen: nothing to tap goes under it. */
+:root.hud-n700 .economy-panel [data-role='ep-haul'] { padding-right: 26px; }

@@ -14,13 +14,16 @@
  */
 import type { Body, GameState, Id, Unit, WorkOrder } from '../sim/types';
 import { isOcean } from '../sim/coords';
+import { loadAngle } from '../sim/haulView';
 import type { Camera } from './camera';
 import { PROFILE_MIN_PX, reliefScale, surfaceFactor } from './relief';
 import type { VisualBody } from './scale';
 import { unitAnchor } from './scale';
 
-export type RoleIcon = 'scout' | 'land' | 'air' | 'sub' | 'worker';
-export const ROLE_LABEL: Record<RoleIcon, string> = { scout: 'Keşif', land: 'Kara', air: 'Hava', sub: 'Sucul', worker: 'İşçi' };
+export type RoleIcon = 'scout' | 'land' | 'air' | 'sub' | 'worker' | 'cargo';
+export const ROLE_LABEL: Record<RoleIcon, string> = { scout: 'Keşif', land: 'Kara', air: 'Hava', sub: 'Sucul', worker: 'İşçi', cargo: 'Yük' };
+/** Cargo discs of one body at once: transport is seen in bulk, not load by load. */
+export const CARGO_MAX = 6;
 
 /** Body radius (px) below which no pictograms are drawn (the body is a dot). */
 export const SYMBOL_MIN_PX = 40;
@@ -154,6 +157,23 @@ export function layoutSymbols(inp: SymbolInput): { marks: SymbolMark[]; hidden: 
       add(b, { role: 'worker', owner: me!.id, id: null, sector: o.sector, ax: c.x + Math.cos(th) * gr, ay: c.y + Math.sin(th) * gr, th: Math.atan2(Math.sin(th), Math.cos(th)), dist: gr, selected: false });
     }
   }
+  // LOJİSTİK-1: what the viewer's own carrier teams have on the road, at its real place on its way (the vehicles show themselves).
+  for (const col of inp.layer === 'surface' ? (me?.life?.colonies ?? []) : []) {
+    const b = bodyOf.get(col.bodyId);
+    const vis = b && layout.get(b.id);
+    if (!b || !vis || !b.sectors.length || !col.loads) continue;
+    const sr = vis.r * cam.zoom;
+    if (sr < SYMBOL_MIN_PX) continue;
+    const c = cam.worldToScreen(vis);
+    for (const l of col.loads) {
+      if (l.step !== 'way' || l.unit !== undefined || l.a === l.b) continue;
+      const at = loadAngle(state, b, l);
+      const th = (at + vis.rotation) * TAU + cam.rot;
+      const q = b.sectors[Math.floor(at * b.sectors.length)]!;
+      const gr = sr < PROFILE_MIN_PX ? sr : sr * surfaceFactor(b, at, isOcean(b, q) ? 'solid' : 'top', reliefScale(sr));
+      add(b, { role: 'cargo', owner: me!.id, id: null, sector: l.a, ax: c.x + Math.cos(th) * gr, ay: c.y + Math.sin(th) * gr, th: Math.atan2(Math.sin(th), Math.cos(th)), dist: gr, selected: false });
+    }
+  }
   const marks: SymbolMark[] = [];
   let hidden = 0;
   const placed: Box[] = [...(inp.obstacles ?? [])];
@@ -186,8 +206,15 @@ export function layoutSymbols(inp: SymbolInput): { marks: SymbolMark[]; hidden: 
     }
     // Priority: selected, then own, then bigger groups; each takes the first free place.
     const own = (g: Entry[]) => g[0]!.owner === inp.viewer;
-    groups.sort((p, q) => Number(q.some((e) => e.selected)) - Number(p.some((e) => e.selected)) || Number(own(q)) - Number(own(p)) || q.length - p.length || p[0]!.th - q[0]!.th);
+    // Loads never take a place from a unit or a crew.
+    const load = (g: Entry[]) => Number(g[0]!.role === 'cargo');
+    let cargo = 0;
+    groups.sort((p, q) => load(p) - load(q) || Number(q.some((e) => e.selected)) - Number(p.some((e) => e.selected)) || Number(own(q)) - Number(own(p)) || q.length - p.length || p[0]!.th - q[0]!.th);
     for (const g of groups) {
+      if (load(g) && ++cargo > CARGO_MAX) {
+        hidden++;
+        continue;
+      }
       const sel = g.find((e) => e.selected);
       const rep = sel ?? [...g].sort((p, q) => (p.id ?? Infinity) - (q.id ?? Infinity) || (p.sector ?? 0) - (q.sector ?? 0))[0]!;
       let sx = 0;
@@ -326,6 +353,17 @@ export function pictogram(ctx: CanvasRenderingContext2D, role: RoleIcon, s: numb
       l(0.84, -0.02);
       m(0.68, 0.16);
       l(0.84, 0.34);
+      break;
+    case 'cargo': // crate with a band
+      m(-0.56, -0.44);
+      l(0.56, -0.44);
+      l(0.56, 0.56);
+      l(-0.56, 0.56);
+      ctx.closePath();
+      m(-0.56, -0.12);
+      l(0.56, -0.12);
+      m(0, -0.44);
+      l(0, 0.16);
       break;
     case 'worker': // pickaxe
       m(-0.56, 0.62);

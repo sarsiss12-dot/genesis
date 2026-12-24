@@ -1,3 +1,4 @@
+import { drawnSymbols } from './mapSymbols';
 import { DEFAULT_CONFIG } from '../sim/worldgen';
 import { relay } from '../persist/storesMigration';
 import type { MaterialMap, QualityMap, WorldConfig } from '../sim/types';
@@ -92,6 +93,8 @@ function startGame(config: WorldConfig, loadQuick = false): void {
       },
       /** Deposit symbols of the last drawn frame (KOMPLEKS-2.1). */
       veinMarks: () => [...veinMarks()],
+      /** Role discs of the last drawn frame. */
+      symbolMarks: () => [...drawnSymbols()],
       envMarks: () => [...envMarks()],
       /** Free slots of a tile that can carry a complex. */
       freeSlots: (bodyId: number, sector: number) => {
