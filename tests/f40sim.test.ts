@@ -644,9 +644,10 @@ describe('save, projection and AI economy (F4.0-09/10)', () => {
     let maxOrders = 0;
     for (let d = 0; d < 6; d++) {
       run(s, DAY_TICKS);
-      for (const st of s.state.states.slice(1) as PoliticalState[]) for (const col of st.life!.colonies) maxOrders = Math.max(maxOrders, col.orders.length);
+      for (const st of s.state.states.slice(1) as PoliticalState[]) for (const col of st.life!.colonies) maxOrders = Math.max(maxOrders, col.orders.filter((o) => o.after === undefined).length);
     }
-    expect(maxOrders).toBeLessThanOrEqual(3);
+    // LOJİSTİK-1: modules that wait for their hull are part of its order, as in the rule itself (two hulls with one each are two orders).
+    expect(maxOrders).toBeLessThanOrEqual(2);
     // Something was built or queued by AI states (economy is active).
     const built = s.state.states.slice(1).some((st) => st.life!.colonies.some((c) => c.orders.length > 0) || Object.keys(st.life!.colonies[0]!.targets).length > 0);
     expect(built).toBe(true);

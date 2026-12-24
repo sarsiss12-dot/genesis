@@ -1,5 +1,6 @@
 /** LOJİSTİK-1 stage B: loads that go with vehicles (DEC-0110): the journey, its failures, the player's hand and the AI's. */
 import { afterEach, describe, expect, it } from 'vitest';
+import { activeOrders, CREW_LEAD_H } from '../src/sim/life';
 import { createSave, loadSave } from '../src/persist/save';
 import { validateState } from '../src/persist/validate';
 import { aboard, carrierAdvice, STRAIN_H, STRANDED_H, tripOf, type HaulCommand } from '../src/sim/carriers';
@@ -299,6 +300,16 @@ describe('LOJİSTİK-1 B: when something goes wrong', () => {
     expect(watch(w, 24 * 6, () => !w.u.vehicle!.haulT)).toBeGreaterThanOrEqual(0);
     // What lay in the yard of the tile that was given up is lost with it; nothing of the load is.
     for (const m of Object.values(w.col.lost ?? {})) expect(m.iridium).toBeUndefined();
+  });
+  it('a site whose material is still far away takes no people; two hours before it comes they are called together', () => {
+    const load = (at: number | undefined, step: 'ready' | 'way' = 'way') => ({ id: 9, step, a: 1, b: 2, from: 1, born: 0, for: 'site', prio: 1, stock: { steel: 5 }, order: 1, at }) as unknown as NonNullable<Colony['loads']>[number];
+    const col = (wait: 'mats' | undefined, loads: NonNullable<Colony['loads']>) => ({ orders: [{ id: 1, paused: false, wait }], loads }) as unknown as Colony;
+    expect(activeOrders(col(undefined, []), 3, 600)).toBe(1);
+    expect(activeOrders(col('mats', []), 3, 600)).toBe(0);
+    expect(activeOrders(col('mats', [load(undefined, 'ready')]), 3, 600)).toBe(0);
+    expect(activeOrders(col('mats', [load(600 + CREW_LEAD_H * 60 + 1)]), 3, 600)).toBe(0);
+    expect(activeOrders(col('mats', [load(600 + CREW_LEAD_H * 60)]), 3, 600)).toBe(1);
+    expect(activeOrders(col('mats', [load(660), load(undefined, 'ready')]), 3, 600)).toBe(0);
   });
   it('one that comes to where its goods go puts them down, also when it cannot get home from there', () => {
     const w = onTheWay({ vo: 7001 });

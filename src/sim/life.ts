@@ -87,10 +87,22 @@ export const MAX_ORDER_CAP = 12;
 export function orderCap(population: number): number {
   return Math.min(MAX_ORDER_CAP, MAX_ACTIVE_ORDERS + Math.floor(Math.max(0, population) / ORDERS_PER_POP));
 }
-/** Orders that progress this hour: the first `cap` unpaused ones (modules waiting for their hull take none). */
-export function activeOrders(col: Pick<Colony, 'orders'>, cap = MAX_ACTIVE_ORDERS): number {
+/** LOJİSTİK-1: hours ahead that a crew is called together for a site whose material is still on the road. */
+export const CREW_LEAD_H = 2;
+/**
+ * Orders that progress this hour: the first `cap` unpaused ones (modules waiting for their hull take none). LOJİSTİK-1: one
+ * whose material is still far away takes no people either: they work elsewhere until it is nearly there.
+ */
+export function activeOrders(col: Pick<Colony, 'orders' | 'loads'>, cap = MAX_ACTIVE_ORDERS, tick?: number): number {
   let n = 0;
-  for (const o of col.orders ?? []) if (!o.paused && o.after === undefined && ++n >= cap) break;
+  for (const o of col.orders ?? []) {
+    if (o.paused || o.after !== undefined) continue;
+    if (o.wait === 'mats' && tick !== undefined) {
+      const way = (col.loads ?? []).filter((l) => l.order === o.id && l.step !== 'back');
+      if (!way.length || way.some((l) => l.step !== 'way' || l.at === undefined || l.at - tick > CREW_LEAD_H * 60)) continue;
+    }
+    if (++n >= cap) break;
+  }
   return n;
 }
 /** Foragers / hunters / fishers per sector open to wild harvest. */
@@ -603,7 +615,7 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   // LOJİSTİK-1: the carriers of what is on the road or waits to be come before new construction work.
   const teams = teamsWanted(col, population, tick);
   const haul = teams.all * HAUL_CREW;
-  demand.build += haul + activeOrders(col, orderCap(population)) * ORDER_CREW;
+  demand.build += haul + activeOrders(col, orderCap(population), tick) * ORDER_CREW;
   // F6.3-03: people serving in scout teams stay in the population but leave the assignable workforce.
   const workforce = Math.max(0, Math.floor((population * lc.work) / 1000) - reservedCrew(state, st, col));
   const jobs = { ...col.jobs };

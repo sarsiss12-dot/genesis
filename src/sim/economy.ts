@@ -1787,9 +1787,9 @@ export function effectFacts(state: GameState, st: PoliticalState, body: Body, se
  * shared with the other active orders, or, with no crew yet (labour is
  * re-assigned at the next hour), ORDER_CREW taken from idle workers.
  */
-export function estimate(col: Colony | undefined, f: ColonyFlows | null, work: number): { crew: number; hours: number | null } {
+export function estimate(col: Colony | undefined, f: ColonyFlows | null, work: number, tick?: number): { crew: number; hours: number | null } {
   if (!col || !f) return { crew: 0, hours: null };
-  const crew = f.buildCrew > 0 ? Math.floor(f.buildCrew / Math.min(f.orderCap, activeOrders(col, f.orderCap) + 1)) : Math.min(ORDER_CREW, f.idle);
+  const crew = f.buildCrew > 0 ? Math.floor(f.buildCrew / Math.min(f.orderCap, activeOrders(col, f.orderCap, tick) + 1)) : Math.min(ORDER_CREW, f.idle);
   const per = Math.floor((Math.min(crew, ORDER_CREW) * f.efficiency) / 1000);
   return { crew, hours: per > 0 ? Math.ceil(work / per) : null };
 }
@@ -1823,7 +1823,7 @@ export function buildPreview(state: GameState, stId: Id, bodyId: Id, sector: num
   const cost = buildCostV2(d, building);
   const work = BUILD_WORK[building];
   const f = col ? (opts.f ?? colonyFlows(state, st, col)) : null;
-  const { crew, hours } = estimate(col, f, work);
+  const { crew, hours } = estimate(col, f, work, state.tick);
   const out: Preview = { ok: false, reason: null, cost, work, hours, crew, powerKw: building in POWER_KW ? POWER_KW[building as PowerUse] : 0, slots: [0, 0], effect: effectText(state, st, body, sec, building) };
   const fail = (r: string) => ((out.reason = r), out);
   if (!col) return fail('bu gövdede koloniniz yok');
@@ -1872,7 +1872,7 @@ export function excavatePreview(state: GameState, stId: Id, bodyId: Id, sector: 
   const cost: MaterialMap = {};
   for (const [m, v] of Object.entries(EXCAVATE_COST_V2) as [Material, number][]) cost[m] = scaledCost(v, p);
   const col = st.life?.colonies.find((c) => c.bodyId === bodyId);
-  const { crew, hours } = estimate(col, col ? colonyFlows(state, st, col) : null, work);
+  const { crew, hours } = estimate(col, col ? colonyFlows(state, st, col) : null, work, state.tick);
   const pending = col ? col.orders.filter((o) => o.kind === 'excavate' && o.sector === sector).length : 0;
   const out: Preview = { ok: false, reason: null, cost, work, hours, crew, powerKw: 0, slots: [sec.excavatedSlots + pending, maxSlots], effect: `yeraltı yuvası +1 (maden/konut/sanayi/jeotermal/batarya/depo)${sea > 1000 ? ' · deniz tabanı: %50 fazla malzeme ve iş' : ''}` };
   if (!col) return ((out.reason = 'bu gövdede koloniniz yok'), out);

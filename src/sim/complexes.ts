@@ -161,7 +161,7 @@ function finish(state: GameState, c: Ctx, out: ComplexPlan, opts: PlanOpts): Com
     const use: PowerUse | null = isPowerConsumer(m.type) ? powerUseOf(m.type) : null;
     if (use) out.powerKw += POWER_KW[use] * m.units;
   }
-  const e = estimate(c.col, opts.f ?? colonyFlows(state, c.st, c.col), out.work);
+  const e = estimate(c.col, opts.f ?? colonyFlows(state, c.st, c.col), out.work, state.tick);
   out.crew = e.crew;
   out.hours = e.hours;
   const dep: Pick<Preview, 'hours' | 'depot'> = { hours: out.hours };

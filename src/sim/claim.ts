@@ -48,7 +48,7 @@ export function claimPreview(state: GameState, stId: Id, bodyId: Id, sector: num
   const cost = claimCost(state, stId);
   const known = isKnown(st, bodyId, sector);
   const f = col ? (flows ?? colonyFlows(state, st, col)) : null;
-  const out: Preview = { ok: false, reason: null, cost, work: CLAIM_WORK, ...estimate(col, f, CLAIM_WORK), powerKw: 0, slots: [0, 0], effect: known ? gain(state, stId, body, sec) : '' };
+  const out: Preview = { ok: false, reason: null, cost, work: CLAIM_WORK, ...estimate(col, f, CLAIM_WORK, state.tick), powerKw: 0, slots: [0, 0], effect: known ? gain(state, stId, body, sec) : '' };
   const fail = (r: string) => ((out.reason = r), out);
   if (!col) return fail('bu gövdede koloniniz yok');
   if (body.surfaceKind !== 'rocky') return fail('katı yüzey yok');
