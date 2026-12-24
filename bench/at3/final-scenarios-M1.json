@@ -155,7 +155,7 @@
         "storages": 4
       },
       "sky": 0,
-      "ms": 1597
+      "ms": 1366
     },
     {
       "species": "karbon-su kara hepçil",
@@ -344,7 +344,7 @@
         "storages": 2
       },
       "sky": 8,
-      "ms": 1516
+      "ms": 1862
     },
     {
       "species": "karbon-su kara hepçil",
@@ -534,7 +534,7 @@
         "storages": 6
       },
       "sky": 15,
-      "ms": 2046
+      "ms": 2162
     },
     {
       "species": "silisyum-metan sucul otçul",
@@ -689,7 +689,7 @@
         "storages": 3
       },
       "sky": 0,
-      "ms": 961
+      "ms": 865
     },
     {
       "species": "silisyum-metan sucul otçul",
@@ -875,7 +875,7 @@
         "storages": 3
       },
       "sky": 2,
-      "ms": 922
+      "ms": 780
     },
     {
       "species": "silisyum-metan sucul otçul",
@@ -1062,7 +1062,7 @@
         "storages": 5
       },
       "sky": 2,
-      "ms": 1063
+      "ms": 951
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -1220,7 +1220,7 @@
         "storages": 4
       },
       "sky": 0,
-      "ms": 544
+      "ms": 515
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -1239,23 +1239,23 @@
       "liquidNet": 882,
       "jobs": {
         "food": 17100,
-        "service": 2210,
+        "service": 2310,
         "mining": 600,
         "industry": 450,
-        "build": 2363,
+        "build": 2394,
         "science": 280
       },
       "workforce": 32410,
-      "idle": 9407,
+      "idle": 9276,
       "gridKw": 707,
       "demandKw": 500,
       "servedKw": 500,
       "shortages": 0,
       "crises": 0,
       "powerWarnings": 1,
-      "ordersDone": 12,
+      "ordersDone": 16,
       "built": {
-        "storage": 1,
+        "storage": 3,
         "refinery": 1,
         "geothermal": 2,
         "housing": 3,
@@ -1268,11 +1268,11 @@
       "firstOrderH": 57,
       "firstProductionH": 77,
       "gross": {
-        "mined": 11620,
-        "made": 1832,
+        "mined": 11884,
+        "made": 1842,
         "firstMinedH": 1,
         "firstMadeH": 1,
-        "refined": 1666,
+        "refined": 1674,
         "firstRefinedH": 57
       },
       "liquid": {
@@ -1292,9 +1292,9 @@
         "researched": 26,
         "start": 26,
         "produced": {
-          "bio": 6466,
-          "tech": 6127,
-          "space": 5259
+          "bio": 6467,
+          "tech": 6102,
+          "space": 5260
         },
         "projects": [],
         "learned": [
@@ -1312,18 +1312,18 @@
           "B_PHOTOVOLTAIC",
           "C_OPTICS",
           "B_REFINING",
-          "C_CELESTIAL",
           "B_GEO_SURVEY",
+          "C_CELESTIAL",
           "B_ALLOYS",
           "C_ASTRONOMY",
           "B_UNDERGROUND",
+          "B_DEEP_SURVEY",
           "B_MATERIALS",
           "B_RARE",
-          "B_DEEP_SURVEY",
           "C_FLIGHT",
           "C_INSTRUMENTS",
-          "B_SEPARATION",
-          "B_PROPELLANT"
+          "B_PROPELLANT",
+          "B_SEPARATION"
         ],
         "learnedAt": {
           "B_GEOLOGY": 28,
@@ -1334,24 +1334,24 @@
           "B_STORAGE": 145,
           "A_EXOBIO": 149,
           "C_SONAR": 153,
-          "A_BIOMASS": 173,
-          "B_LOGISTICS": 181,
-          "B_EXTRACTION": 190,
-          "B_PHOTOVOLTAIC": 206,
+          "A_BIOMASS": 172,
+          "B_LOGISTICS": 178,
+          "B_EXTRACTION": 193,
+          "B_PHOTOVOLTAIC": 199,
           "C_OPTICS": 211,
-          "B_REFINING": 215,
+          "B_REFINING": 218,
+          "B_GEO_SURVEY": 228,
           "C_CELESTIAL": 229,
-          "B_GEO_SURVEY": 239,
-          "B_ALLOYS": 246,
+          "B_ALLOYS": 253,
           "C_ASTRONOMY": 256,
-          "B_UNDERGROUND": 281,
-          "B_MATERIALS": 306,
-          "B_RARE": 331,
-          "B_DEEP_SURVEY": 341,
-          "C_FLIGHT": 344,
-          "C_INSTRUMENTS": 363,
-          "B_SEPARATION": 371,
-          "B_PROPELLANT": 385
+          "B_UNDERGROUND": 258,
+          "B_DEEP_SURVEY": 314,
+          "B_MATERIALS": 319,
+          "B_RARE": 338,
+          "C_FLIGHT": 364,
+          "C_INSTRUMENTS": 385,
+          "B_PROPELLANT": 386,
+          "B_SEPARATION": 388
         },
         "observationH": 30,
         "firstObservatoryH": 203
@@ -1365,44 +1365,44 @@
         "style": "mechanical",
         "designs": 4,
         "count": 2,
-        "km": 51916,
+        "km": 42531,
         "techH": 70,
         "explored": 51,
         "assayed": 61,
-        "refuels": 15,
+        "refuels": 9,
         "stuckH": 0,
         "strandedH": 0,
         "units": [
           {
             "id": 322,
             "cls": "land",
-            "km": 28149,
+            "km": 25018,
             "task": "idle",
             "status": "idle",
             "mapped": 0,
-            "assayed": 12,
-            "trips": 5,
+            "assayed": 13,
+            "trips": 3,
             "stuckH": 0,
             "why": "erişilebilir keşfedilmemiş alan kalmadı"
           },
           {
             "id": 323,
             "cls": "land",
-            "km": 23767,
+            "km": 17513,
             "task": "idle",
             "status": "idle",
             "mapped": 0,
             "assayed": 6,
-            "trips": 4,
+            "trips": 1,
             "stuckH": 0,
             "why": "erişilebilir keşfedilmemiş alan kalmadı"
           }
         ],
         "noVehicle": null,
-        "storages": 3
+        "storages": 5
       },
       "sky": 8,
-      "ms": 575
+      "ms": 769
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -1585,7 +1585,7 @@
         "storages": 6
       },
       "sky": 8,
-      "ms": 986
+      "ms": 905
     },
     {
       "species": "hibrit-formamid yeraltı kemotrof",
@@ -1740,7 +1740,7 @@
         "storages": 3
       },
       "sky": 0,
-      "ms": 547
+      "ms": 473
     },
     {
       "species": "hibrit-formamid yeraltı kemotrof",
@@ -1921,7 +1921,7 @@
         "storages": 2
       },
       "sky": 8,
-      "ms": 594
+      "ms": 674
     },
     {
       "species": "hibrit-formamid yeraltı kemotrof",
@@ -2104,7 +2104,7 @@
         "storages": 6
       },
       "sky": 7,
-      "ms": 1281
+      "ms": 1334
     }
   ]
 }

@@ -6,39 +6,39 @@
       "mode": "ai",
       "vehicles": {
         "style": "biological",
-        "designs": 1,
+        "designs": 3,
         "count": 2,
-        "km": 169906,
+        "km": 69173,
         "techH": 144,
         "explored": 39,
-        "assayed": 41,
-        "refuels": 53,
+        "assayed": 45,
+        "refuels": 13,
         "stuckH": 0,
         "strandedH": 0,
         "units": [
           {
             "id": 257,
             "cls": "sub",
-            "km": 90099,
+            "km": 39689,
             "task": "idle",
             "status": "idle",
             "mapped": 3,
-            "assayed": 10,
-            "trips": 29,
+            "assayed": 12,
+            "trips": 7,
             "stuckH": 0,
-            "why": "s58 için sahip olunan ara sektör yok; daha büyük depolu tasarım gerekir (en az 1803 kapasite)"
+            "why": "erişilebilir keşfedilmemiş alan kalmadı"
           },
           {
             "id": 258,
             "cls": "sub",
-            "km": 79807,
+            "km": 29484,
             "task": "idle",
             "status": "idle",
             "mapped": 0,
-            "assayed": 3,
-            "trips": 24,
+            "assayed": 4,
+            "trips": 6,
             "stuckH": 0,
-            "why": "s58 için sahip olunan ara sektör yok; daha büyük depolu tasarım gerekir (en az 1803 kapasite)"
+            "why": "s52 için sahip olunan ara sektör yok; daha büyük depolu tasarım gerekir (en az 4324 kapasite)"
           }
         ],
         "noVehicle": null,
@@ -48,7 +48,7 @@
         "researched": 14
       },
       "gross": {
-        "mined": 6539,
+        "mined": 6566,
         "made": 904,
         "firstMinedH": 2,
         "firstMadeH": 5,
@@ -56,7 +56,7 @@
         "firstRefinedH": 62
       },
       "foodNet": 8,
-      "ms": 1398
+      "ms": 1502
     },
     {
       "species": "silisyum-metan sucul otçul",
@@ -114,7 +114,7 @@
         "firstRefinedH": 57
       },
       "foodNet": 808,
-      "ms": 1149
+      "ms": 1063
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -172,7 +172,7 @@
         "firstRefinedH": 67
       },
       "foodNet": 15,
-      "ms": 861
+      "ms": 784
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -230,7 +230,7 @@
         "firstRefinedH": 57
       },
       "foodNet": 1045,
-      "ms": 865
+      "ms": 656
     }
   ]
 }

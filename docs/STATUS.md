@@ -1,14 +1,14 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-24
-Son paket: **ARAÇ-TASARIM-3 — teslim edildi; gerçek Android ve ağ kabulü açık** ([istem](prompts/ARAC-TASARIM-3.md); rapor [reports/ARAC-TASARIM-3](reports/ARAC-TASARIM-3.md)). Test edilen oyun kodu `@@SHA@@`; @@COUNTS@@. Araçlar artık gezegenin yerçekimine ve havasına göre davranır; hava araçları kalkar, gider ve iner; YZ kendi tasarımını yapar. Kayıt ve şema 22, protokol 19. Main merge, deploy ve Render değişikliği yok.
+Son paket: **ARAÇ-TASARIM-3 — teslim edildi; gerçek Android ve ağ kabulü açık** ([istem](prompts/ARAC-TASARIM-3.md); rapor [reports/ARAC-TASARIM-3](reports/ARAC-TASARIM-3.md)). Test edilen oyun kodu `a4fa8be`; vitest 893/893, arayüz e2e 856 geçti, 0 hata. Araçlar artık gezegenin yerçekimine ve havasına göre davranır; hava araçları kalkar, gider ve iner; YZ kendi tasarımını yapar. Kayıt ve şema 22, protokol 19. Main merge, deploy ve Render değişikliği yok.
 
 | ARAÇ-TASARIM-3 | Durum | Commit |
 |---|---|---|
 | A araç dengesi, dokunma düzeltmeleri | TAMAMLANDI (emülasyon) | `5096e59` |
 | B yerçekimi, hava, uçuş | TAMAMLANDI (emülasyon) | `f371976` |
 | B kargo | KISMEN: yalnız kendi aracına ikmal | `f371976` |
-| C YZ tasarımı, katmanlı animasyon | TAMAMLANDI (emülasyon) | `@@SHA@@` |
+| C YZ tasarımı, katmanlı animasyon | TAMAMLANDI (emülasyon) | `520e003`, `a4fa8be` |
 | Gerçek Android ve ağ kabulü | KOŞULMADI | — |
 
 Önceki paket: **ARAÇ-TASARIM-2 — teslim edildi; gerçek Android ve ağ kabulü açık** ([istem](prompts/ARAC-TASARIM-2.md); rapor [reports/ARAC-TASARIM-2](reports/ARAC-TASARIM-2.md)). Test edilen oyun kodu `34e4113`; vitest 820/820, arayüz e2e 822 geçti, 0 hata. Basit tasarım ekranı duruyor; isteğe bağlı 2.5D editörde parça dokunarak sürüklenir, döndürülür, ölçeklenir, simetriyle çoğaltılır. Kayıt ve şema 21, protokol 18. Main merge, deploy ve Render değişikliği yok.

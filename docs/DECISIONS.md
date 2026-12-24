@@ -875,7 +875,7 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Karar 2:** ölçüt, kalan işe yetecek role karşı ömür bedelidir: malzeme (yerelde kıt olan pahalı sayılır), iş, 20.000 km'lik enerji ve onarım. Şablondan ayrılmak için en az %10 kazanç ve malzemenin üç katı stok gerekir.
 - **Karar 3:** menzilde hedef kalmadığında kazanç payı aranmaz, yalnız yolu gerçekten kapatan tasarım kabul edilir; iki böyle değişiklik arasında en az 4 gün vardır.
 - **Karar 4:** cevap, okunduğu girdilerle saklanır; stok ve yol kaba basamaklarla okunur. Böylece sunucu, yükleme ve tekrar oynatma aynı cevabı verir.
-- **Ölçülen etki:** 8 doğal koşu, 24 YZ, 60 gün (`bench/at3/ai/`): 44 aracın 32'si ek parçalı. Haritalanan sektör sayısı eski kuralla aynıdır (922 → 922); YZ yalnız kendine uygun aracı seçer, belirgin bir üstünlük kazanmaz.
+- **Ölçülen etki:** 8 doğal koşu, 24 YZ, 60 gün (`bench/at3/ai/`): 44 aracın 30'u ek parçalı; eklerin hepsi depo. Haritalanan sektör sayısı eski kuralla aynıdır (922 → 922); YZ yalnız kendine uygun aracı seçer, belirgin bir üstünlük kazanmaz.
 
 ## DEC-0107 · 2026-12-24 · KABUL — Katmanlı araç çizimi (ARAÇ-TASARIM-3 C)
 - **Karar 1:** duran gövde tek resimdir; teker, palet, bacak, kanat, rotor ve algılayıcı ayrı, küçük katmandır. Teker ve palet adımı aracın hızını izler; algılayıcı yalnız iş yaparken döner; duran araç tek adımdadır.

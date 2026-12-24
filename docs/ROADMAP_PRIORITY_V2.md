@@ -221,6 +221,7 @@ Rapor [reports/KOMPLEKS-3.1-ENDUSTRI-1](reports/KOMPLEKS-3.1-ENDUSTRI-1.md). Mev
 | VDES-10 | YZ'nin ek parçalı özel tasarımı (aynı kural ve maliyet) | VDES-01, VDES-03 | TAMAMLANDI (ARAÇ-TASARIM-3 C, DEC-0106; ileri malzeme VDES-07'de) |
 | IND21-04 | Kompleks bazlı fiziksel stok ve kompleksler arası taşıma (KI-0073) | IND21-01 | PLAN |
 | IND21-05 | Yeni rafinerinin sanayi işçisini paylaşmasından doğan gecikme (KI-0073) | IND21-01 | PLAN |
+| IND21-06 | Metan ve fosfat kaynakları; tesis cürufundaki bileşenlerin geri kazanımı | IND21-04 | PLAN |
 | AST-01 | Kuşak, bağımsız asteroit, kuyruklu yıldız; süs taşı ve gerçek cisim ayrımı | F7 | ÖNERİ (DEC-0087) |
 | AST-02 | Tarama, delta-v, iniş ve sabitlenme | AST-01, VDES-05 | ÖNERİ |
 | AST-03 | Sondaj, kargo, gemide ayrıştırma (`METHODS` satırı) | AST-02, IND2-05 | ÖNERİ |

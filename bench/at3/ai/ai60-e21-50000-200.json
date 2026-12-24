@@ -77,8 +77,8 @@
   ]
  ],
  "board": {
-  "asked": 407,
-  "worked": 11
+  "asked": 443,
+  "worked": 13
  },
  "valid": [],
  "states": [
@@ -752,107 +752,26 @@
        }
       }
      }
-    },
-    {
-     "id": 1,
-     "rev": 4,
-     "day": 16,
-     "cls": "land",
-     "role": "scout",
-     "tpl": null,
-     "parts": "m_frame m_wheels m_cells m_tank_l m_sampler",
-     "pieces": [
-      "m_tank_l",
-      "m_tank_l",
-      "m_tank_l"
-     ],
-     "cost": 578,
-     "look": {
-      "cls": "land",
-      "style": "mechanical",
-      "parts": {
-       "hull": "m_frame",
-       "drive": "m_wheels",
-       "power": "m_cells",
-       "tank": "m_tank_l",
-       "sensor": "m_sampler"
-      },
-      "seed": 1382578349,
-      "art": {
-       "style": "strata",
-       "base": "carbon",
-       "mark": 6230888
-      },
-      "forms": {
-       "hull": 1,
-       "drive": 3
-      },
-      "place": {
-       "tank": {
-        "x": 0,
-        "y": -50,
-        "rot": -4,
-        "scale": 1150
-       }
-      },
-      "pieces": [
-       {
-        "n": 1,
-        "part": "m_tank_l",
-        "on": "belly",
-        "x": -420,
-        "y": -200,
-        "rot": 0,
-        "scale": 1000
-       },
-       {
-        "n": 2,
-        "part": "m_tank_l",
-        "on": "belly",
-        "x": 0,
-        "y": -200,
-        "rot": 0,
-        "scale": 1000
-       },
-       {
-        "n": 3,
-        "part": "m_tank_l",
-        "on": "side",
-        "x": -420,
-        "y": 300,
-        "rot": 0,
-        "scale": 1000
-       }
-      ]
-     }
     }
    ],
    "fleet": [
     {
      "id": 378,
      "bp": 1,
-     "rev": 4,
+     "rev": 3,
      "cls": "land",
-     "km": 77918,
-     "pieces": [
-      "m_tank_l",
-      "m_tank_l",
-      "m_tank_l"
-     ],
-     "range": 18461
+     "km": 38779,
+     "pieces": [],
+     "range": 8333
     },
     {
      "id": 380,
      "bp": 1,
-     "rev": 4,
+     "rev": 3,
      "cls": "land",
-     "km": 63174,
-     "pieces": [
-      "m_tank_l",
-      "m_tank_l",
-      "m_tank_l"
-     ],
-     "range": 18461
+     "km": 30022,
+     "pieces": [],
+     "range": 8333
     }
    ]
   }

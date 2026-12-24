@@ -418,7 +418,9 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 ## KI-0076 · AÇIK · Düşük — ARAÇ-TASARIM-3 kalanları
 - Gerçek Android ve gerçek ağ KOŞULMADI (KI-0001, KI-0002). Uçuş, ikmal ve editör yalnız emülasyonda denendi.
 - Kargo yalnız kendi araçlarınıza ikmaldir. Genel malzeme taşıma, kompleks bazlı fiziksel stok olmadan yapılamaz (IND21-04, VDES-09).
-- YZ yalnız keşif aracı tasarlar; taşıyıcı, ikmal seferi ve doğal koşularda hava aracı kullanmaz.
+- YZ yalnız keşif aracı tasarlar; taşıyıcı, ikmal seferi ve doğal koşularda hava aracı kullanmaz. Doğal koşularda ek olarak yalnız depo seçiyor.
+- YZ'li 50k ve 500k dünyalarında simülasyon adımının p95'i %13 – %15 pahalı (0,003 – 0,008 ms); tek bir ağır yer yok (rapor §9).
+- Dağınık 200 araçlı yakın görünümde çizim p95'i %11 yüksek ölçüldü, tekrar aralıkları örtüşüyor; 200 farklı aracın ilk karesi 50 – 120 ms sürer (rapor §10).
 - YZ'nin özel tasarımı 60 günlük doğal koşularda haritalamayı hızlandırmıyor (rapor §6).
 - Depodan bataryalı araca ikmal, o an şebekede boşta güç yoksa bekler.
 - Hava aracı en iyi yüksekliğini bir kez seçer; hava durumu ve rüzgâr uçuşu etkilemez. Kaldırma kuralı basitleştirilmiştir, gerçek uçak hesabı değildir.

@@ -755,6 +755,14 @@ Yöntem: `e2e/ab.mjs`, Pixel 7 yatay emülasyonu, CPU 4×, kalite yüksek, aynı
 - Tick A/B taban `c2571c2`, 9 çift (`a90a583`): ortalama 0 – +%6; 200 araç ortalama +%2, p95 +%4.
 - Çizim A/B, 5 tekrar: 200 araç 9,9 → 10,3 ms; şehir ve yakın görünümde güvenilir fark yok.
 
+### TR-059 · 2026-12-24 · ARAÇ-TASARIM-3 · GEÇTİ (masaüstü Chromium + emülasyon; gerçek cihaz ve gerçek ağ KOŞULMADI)
+- `npx vitest run`: **88 dosya, 893/893** (oyun kodu `a4fa8be`; önceki paket: 820). Yeni: v3balance, v3physics, v3flight, v3suit, v3ai ve gerçek v21 kayıt fikstürü.
+- UI e2e, 17 bağımsız bölüm: **856 geçti, 0 hata** (`a4fa8be`).
+- Bench: `bench/at3/` (24 doğal akış, 120 gün YZ, 365 gün doğal ve kıtlık, M1/M7, 8 doğal YZ koşusu, dünya ve parça tabloları, tick, çizim). 50 uzun koşunun hepsi bitti; 24 akış tabanla birebir aynı.
+- `f63explore` testinin "ileri depo açar" beklentisi değişti: `f40-s` dünyasında aynı alan depo açılmadan bitiyor; depo şartı `t1-a-b` dünyasına taşındı.
+- Kabulde bulunan ve düzeltilen hata: keşif aracının aynı karoya gidip gelmesi (KI-0077).
+- Tick A/B taban `34e4113`, 9 çift: 200 araçta +%2, 24 parçada +%4; YZ 50k ve 500k'da p95 +%13 ve +%15. Çizim A/B, 5 tekrar: uzak p95 11,6 → 9,8 ms; dağınık yakın p95 38,4 → 42,8 ms (aralıklar örtüşüyor).
+
 ### TR-058 · 2026-12-24 · ARAÇ-TASARIM-2 · GEÇTİ (masaüstü Chromium + emülasyon; gerçek cihaz ve gerçek ağ KOŞULMADI)
 - `npx vitest run`: **83 dosya, 820/820** (oyun kodu `34e4113`; önceki paket: 792). Yeni: v2design (22), v2art (6) ve gerçek v20 kayıt fikstürü.
 - UI e2e, 16 bağımsız bölüm: **822 geçti, 0 hata** (`34e4113`). `cf47e63` ilk koşusu: 4 hata, hepsi `v1` testinin eski tasarım sürümü beklentisi. `3484ee8` koşusu: 1 hata, yenilenen panelde açılmayan "Üretim akışı"; oyunda düzeltildi.
