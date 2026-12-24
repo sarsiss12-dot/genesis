@@ -150,6 +150,21 @@ describe('ARAÇ-TASARIM-2 screens and pictures', () => {
     for (const v of [big, count]) for (let t = 0; t < 40; t++) for (const [k, l] of many.entries()) v.draw(ctx, l, 32, 'moving', v.frame(t * 60, k, 'moving'), o, 2);
     expect(px).toBeLessThanOrEqual(SPRITE_BUDGET);
     expect(count.direct).toBeGreaterThan(0);
+    // A small vehicle needs half the steps.
+    const small = new VehicleSprites(make);
+    for (let k = 0; k < 500; k++) small.draw(ctx, a, 13, 'moving', small.frame(1000 + k * 16, 3, 'moving'), o, 2);
+    expect(small.made).toBe(FRAMES / 2);
+    // A crowd in one frame gets a few pictures, the rest is drawn without; some frames later everyone has one.
+    const crowd = new VehicleSprites(make);
+    const plain = many.map((l) => ({ ...l, pieces: undefined }) as unknown as VehicleLook);
+    const all = (t: number) => {
+      const was = [crowd.made, crowd.direct];
+      for (const [k, l] of plain.entries()) crowd.draw(ctx, l, 9, 'still', crowd.frame(t, k, 'still'), o, 2);
+      return [crowd.made - was[0]!, crowd.direct - was[1]!];
+    };
+    expect(all(1000)).toEqual([8, 192]);
+    for (let t = 1; t < 25; t++) all(1000 + t * 30);
+    expect(all(3000)).toEqual([0, 0]);
     // Once they are out of sight their room is free again.
     const made = big.made;
     big.draw(ctx, look({ seed: 999 }), 32, 'still', big.frame(60000, 1, 'still'), o, 2);
