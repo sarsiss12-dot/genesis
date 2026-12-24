@@ -1,6 +1,10 @@
 /** LOJİSTİK-1.1 stage B: ways longer than one tank over own depots (DEC-0114), and what a carrier is worth (DEC-0113). */
 import { afterEach, describe, expect, it } from 'vitest';
 import { createSave, loadSave } from '../src/persist/save';
+import { Client } from '../src/net/client';
+import { Host } from '../src/net/host';
+import { LoopbackNetwork } from '../src/net/transport';
+import { projectState } from '../src/net/view';
 import { validateState } from '../src/persist/validate';
 import { carrierAdvice, carrierOptions, tripOf, type HaulCommand } from '../src/sim/carriers';
 import { validateCommand, type Command } from '../src/sim/commands';
@@ -341,5 +345,40 @@ describe('LOJİSTİK-1.1 range on the way', () => {
     }
     expect(tried).toBeGreaterThan(1);
     expect(back).toEqual([]);
+  });
+});
+
+describe('LOJİSTİK-1.1 several players', () => {
+  it('a rival sees neither the traffic, the leave to invest, the resting plants nor the stops of a carrier; only the owner gives the leave', () => {
+    const w = chain(6, 2);
+    const rival = w.s.state.states[1]!;
+    w.col.freight = { '1>2': [500, 400] };
+    w.col.rest = { 1: 3 } as never;
+    w.col.finals = [];
+    w.u.vehicle!.legs = [[w.at[1]!, 900]];
+    w.u.vehicle!.why = `duraklı yol: s${w.at[1]!} (900 kg)`;
+    expect(haul(w, { type: 'haul', op: 'invest', bodyId: w.body.id, on: true })).toBe(true);
+    w.s.run(1);
+    expect(w.col.invest).toBe(true);
+    const seen = projectState(w.s.state, rival.id);
+    const text = JSON.stringify([seen.bodies, seen.units.filter((x) => x.owner === w.st.id), seen.states.find((x) => x.id === w.st.id)]);
+    expect(text).not.toMatch(/"(freight|invest|rest|legs|ride|why|finals|stores|loads)":/);
+    expect(projectState(w.s.state, w.st.id).states.find((x) => x.id === w.st.id)!.life!.colonies[0]!.invest).toBe(true);
+    // Over the wire: the rival's word about our colony is refused by the host, ours is carried out once.
+    const net = new LoopbackNetwork(0, 0, 'l11');
+    const host = new Host(w.s, net, { adminStateId: w.st.id, snapshotEvery: 60 });
+    const [us, them] = [new Client('A', net), new Client('B', net)];
+    us.join(w.st.id);
+    them.join(rival.id);
+    net.advance(100);
+    const off = { type: 'haul', op: 'invest', bodyId: w.body.id, on: false } as const;
+    them.command(off);
+    net.advance(100);
+    host.tick();
+    expect(w.col.invest).toBe(true);
+    us.command(off);
+    net.advance(100);
+    host.tick();
+    expect(w.col.invest ?? false).toBe(false);
   });
 });

@@ -40,6 +40,8 @@ export interface VehicleArtOpts {
    * before it, `body` the rest; with `gear` and `top` in the body where they stand still. Absent: everything.
    */
   only?: { gear?: boolean; body?: boolean; top?: boolean };
+  /** LOJİSTİK-1.1: without its finer lines and further pieces: a stand-in for the moment its picture takes (vehicleSprites.ts). */
+  plain?: boolean;
   /** The phase is a turn (0..2 pi) that has to end where it began (vehicleSprites.ts). */
   loop?: boolean;
   /**
@@ -151,7 +153,7 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
   }
 
   const put = (list: readonly DesignPiece[] | undefined, far: boolean) => {
-    for (const x of list ?? []) if (!!x.far === far) piece(x);
+    if (!o.plain) for (const x of list ?? []) if (!!x.far === far) piece(x);
   };
   if (G && look.pieces) {
     // The side turned away: a little higher and further back, in the shade of the body.
@@ -444,7 +446,7 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
   }
   const bodyTop = shell ? shell.cy - shell.ry : top + H * 0.35;
   // LOD: at icon size every line below is thinner than a pixel.
-  const fine = h >= DETAIL_PX;
+  const fine = h >= DETAIL_PX && !o.plain;
   if (fine && !bio) {
     ctx.strokeStyle = mat.detail;
     const seams = 2 + variant;

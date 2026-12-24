@@ -9,6 +9,11 @@
  * running gear behind the body, the drive or the searching sensors before it. A vehicle in motion used to need twelve whole
  * pictures; a wheeled one needs its body and four strips of wheels. From far away nothing of the motion is wider than a
  * pixel: one picture each.
+ *
+ * LOJİSTİK-1.1 (C): a stroke costs more than anything else here (two thirds of the time of a crowd without pictures), so what
+ * has no picture yet is not drawn in full: its picture of a size close by stands in for it, or else the vehicle without its
+ * finer lines and further pieces, for the few frames until its own is made. And a picture is cut to what is drawn on it: two thirds
+ * of it were empty, and two hundred designs filled the memory with their bodies alone.
  */
 import type { VehicleLook } from '../sim/types';
 import { drawVehicleLocal, frameOf, reachOf, type VehicleArtOpts } from './vehicleArt';
@@ -30,8 +35,10 @@ export const SPRITE_BUDGET = 6_000_000;
 const IN_USE = 1500;
 /** Pictures made in one frame: a crowd that comes into view is drawn straight away and gets its pictures over the next frames. */
 const MAKE_PER_FRAME = 8;
+/** What a moving part counts against it: it takes about a quarter of the time of a body. */
+const PART = 0.25;
 
-export type Canvas = CanvasImageSource & { width: number; height: number; getContext(k: '2d'): CanvasRenderingContext2D | null };
+export type Canvas = CanvasImageSource & { width: number; height: number; getContext(k: '2d', o?: CanvasRenderingContext2DSettings): CanvasRenderingContext2D | null };
 interface Sprite {
   img: Canvas;
   /** Pixels of the map it covers, and where its middle is. */
@@ -49,21 +56,30 @@ export function lookKey(l: VehicleLook): string {
   if (!k) NAME.set(l, (k = JSON.stringify([l.cls, l.style, l.parts, l.seed, l.mats?.hull, l.place, l.forms, l.pieces?.map(({ part, x, y, rot, scale, mirror, far }) => [part, x, y, rot, scale, mirror, far]), l.art])));
   return k;
 }
-const BARE = new WeakMap<VehicleLook, VehicleLook>();
-function bare(l: VehicleLook): VehicleLook {
-  let b = BARE.get(l);
-  if (!b) {
-    b = { ...l };
-    delete b.pieces;
-    BARE.set(l, b);
+const IDS = new Map<string, number>();
+const ID = new WeakMap<VehicleLook, number>();
+let nextId = 1;
+/** A number for a look's content: the content itself is some kilobytes, too much to put together and hash for every vehicle drawn. */
+function lookId(l: VehicleLook): number {
+  let i = ID.get(l);
+  if (i === undefined) {
+    const k = lookKey(l);
+    i = IDS.get(k);
+    if (i === undefined) {
+      if (IDS.size >= 4096) IDS.clear();
+      IDS.set(k, (i = nextId++));
+    }
+    ID.set(l, i);
   }
-  return b;
+  return i;
 }
 export type SpriteState = 'still' | 'moving' | 'work';
 
 /** Drives that run behind the body; the others stand before it. */
 const UNDER: ReadonlySet<string> = new Set(['m_wheels', 'm_tracks', 'b_legs']);
 type Layer = 'body' | 'gear' | 'top';
+/** A picture of another size stands in where it is not drawn larger or smaller than this. */
+const CLOSE = [0.4, 1.3] as const;
 /** Which layers of a look move in a state. */
 export function layersOf(l: VehicleLook, s: SpriteState): { gear: boolean; top: boolean } {
   const drive = l.parts.drive ?? '';
@@ -80,18 +96,25 @@ const stepsOf = (l: VehicleLook, y: Layer): number => (y === 'gear' && !l.forms?
 
 export class VehicleSprites {
   private map = new Map<string, Sprite>();
+  /** The last body picture of a design, whatever its size. */
+  private last = new Map<string, { key: string; H: number }>();
   private px = 0;
   private now = 0;
   private fresh = 0;
-  /** Pictures made, used, and vehicles drawn without one (measurements). */
+  /** Pictures made, used, vehicles drawn without one, and those whose picture of another size stood in (measurements). */
   made = 0;
   used = 0;
   direct = 0;
+  stood = 0;
   /** Vehicles on their body's picture whose moving part was drawn by itself. */
   partly = 0;
   /** Bodies that found no room or time this frame, and in the one before: they come first. */
   private short = 0;
   private wasShort = 0;
+  /** A picture found no room in the memory this frame: no other is tried, and nothing is drawn plainer for it. */
+  private full = false;
+  /** Where a picture is drawn before it is cut (in ordinary memory: it is read back). */
+  private pad: { img: Canvas; c: CanvasRenderingContext2D } | 'none' | null = null;
   constructor(private make: (w: number, h: number) => Canvas) {}
   get size(): number {
     return this.map.size;
@@ -100,6 +123,7 @@ export class VehicleSprites {
   frame(now: number, id: number, s: SpriteState, pace = 1): number {
     if (now !== this.now) {
       this.fresh = 0;
+      this.full = false;
       this.wasShort = this.short;
       this.short = 0;
     }
@@ -117,10 +141,10 @@ export class VehicleSprites {
     if (h < STILL_PX) s = 'still';
     if (h < SMALL) frame &= ~1;
     const live = layersOf(look, s);
-    const same = `${step}|${res}|${o.accent}|${o.base ?? ''}|${lookKey(look)}`;
+    const alike = `${live.gear ? 1 : 0}${live.top ? 1 : 0}|${res}|${o.accent}|${o.base ?? ''}|${lookId(look)}`;
     const get = (y: Layer): Sprite | null => {
       const f = y === 'body' ? 0 : frame % stepsOf(look, y);
-      const key = y === 'body' ? `b${live.gear ? 1 : 0}${live.top ? 1 : 0}|${same}` : `${y}${s}${f}|${same}`;
+      const key = y === 'body' ? `b${step}|${alike}` : `${y}${s}${f}|${step}|${alike}`;
       const sp = this.map.get(key);
       if (sp) {
         // Youngest last.
@@ -132,28 +156,39 @@ export class VehicleSprites {
       const only = y === 'body' ? { gear: !live.gear, body: true, top: !live.top } : { [y]: true };
       if (y !== 'body' && this.short + this.wasShort > 0) return null;
       const move = y === 'body' ? { phase: 0, moving: false } : { phase: ((f + 0.5) / FRAMES) * TAU, moving: s === 'moving', work: s === 'work' };
-      return this.paint(key, look, H, res, { ...o, ...move, loop: true, only }, y === 'gear' && UNDER.has(look.parts.drive ?? '') && !look.pieces?.some((p) => p.far));
+      const made = this.paint(key, look, H, res, { ...o, ...move, loop: true, only }, y === 'gear' && UNDER.has(look.parts.drive ?? '') && !look.pieces?.some((p) => p.far));
+      if (made && y === 'body') this.last.set(alike, { key, H });
+      return made;
     };
-    const body = get('body');
-    if (!body) {
-      this.direct++;
+    let body = get('body');
+    let f = h / H;
+    if (body) {
+      this.used++;
+    } else {
       this.short++;
-      // Small and without a picture yet: the vehicle itself, its further pieces come with the picture.
-      drawVehicleLocal(ctx, h < SMALL && look.pieces ? bare(look) : look, h, { ...o, phase: ((frame + 0.5) / FRAMES) * TAU, moving: s === 'moving', work: s === 'work', loop: true });
-      return;
+      const l = this.last.get(alike);
+      body = (l && h / l.H >= CLOSE[0] && h / l.H <= CLOSE[1] && this.map.get(l.key)) || null;
+      if (!body) {
+        this.direct++;
+        // Without a picture yet: the vehicle itself; finer lines and further pieces come with the picture. Where there is no room
+        // for one it is drawn in full, always.
+        drawVehicleLocal(ctx, look, h, { ...o, phase: ((frame + 0.5) / FRAMES) * TAU, moving: s === 'moving', work: s === 'work', loop: true, plain: !this.full });
+        return;
+      }
+      this.stood++;
+      body.at = this.now;
+      f = h / l!.H;
     }
-    this.used++;
-    const f = h / H;
-    const put = (sp: Sprite) => ctx.drawImage(sp.img, -sp.x * f, -sp.y * f, sp.w * f, sp.h * f);
+    const put = (sp: Sprite, f: number) => ctx.drawImage(sp.img, -sp.x * f, -sp.y * f, sp.w * f, sp.h * f);
     // From the back to the front. What moves and has no picture yet is drawn by itself, behind or before the body's.
-    const move = (y: 'gear' | 'top') => {
+    const move = (y: Exclude<Layer, 'body'>) => {
       const sp = get(y);
-      if (sp) return put(sp);
+      if (sp) return put(sp, h / H);
       this.partly++;
       drawVehicleLocal(ctx, look, h, { ...o, phase: (((frame % stepsOf(look, y)) + 0.5) / FRAMES) * TAU, moving: s === 'moving', work: s === 'work', loop: true, only: { [y]: true } });
     };
     if (live.gear) move('gear');
-    put(body);
+    put(body, f);
     if (live.top) move('top');
   }
   /** Makes one picture if there is room and time for it. `low`: only the strip under the body. */
@@ -161,23 +196,65 @@ export class VehicleSprites {
     const r = reachOf(look, H);
     const f = frameOf(look, H);
     const up = low ? Math.min(r.up, f.H * 0.45 - f.baseY) : r.up;
-    const [pw, ph] = [Math.ceil(Math.ceil(r.side * 2) * res), Math.ceil(Math.ceil(up + r.down) * res)];
+    const [w, h] = [Math.ceil(Math.ceil(r.side * 2) * res), Math.ceil(Math.ceil(up + r.down) * res)];
+    if (this.full || this.fresh >= MAKE_PER_FRAME) return null;
+    const draw = (c: CanvasRenderingContext2D) => {
+      c.save();
+      c.scale(res, res);
+      c.translate(r.side, up);
+      drawVehicleLocal(c, look, H, art);
+      c.restore();
+    };
+    const cut = this.cut(w, h, draw);
+    const [pw, ph] = [cut.w, cut.h];
     for (const [k, old] of this.map) {
-      if (this.fresh >= MAKE_PER_FRAME || this.px + pw * ph <= SPRITE_BUDGET || this.now - old.at < IN_USE) break;
+      if (this.px + pw * ph <= SPRITE_BUDGET || this.now - old.at < IN_USE) break;
       this.map.delete(k);
+      if (this.last.size > 2 * this.map.size + 64) for (const [a, l] of this.last) if (!this.map.has(l.key)) this.last.delete(a);
       this.px -= old.img.width * old.img.height;
     }
-    const img = this.fresh < MAKE_PER_FRAME && this.px + pw * ph <= SPRITE_BUDGET ? this.make(pw, ph) : null;
+    this.full = this.px + pw * ph > SPRITE_BUDGET;
+    const img = this.full ? null : this.make(pw, ph);
     const c = img?.getContext('2d');
     if (!img || !c) return null;
-    c.scale(res, res);
-    c.translate(r.side, up);
-    drawVehicleLocal(c, look, H, art);
-    const sp = { img, w: pw / res, h: ph / res, x: r.side, y: up, at: this.now };
+    if (cut.from) c.drawImage(cut.from, cut.x, cut.y, pw, ph, 0, 0, pw, ph);
+    else draw(c);
+    const sp = { img, w: pw / res, h: ph / res, x: r.side - cut.x / res, y: up - cut.y / res, at: this.now };
     this.map.set(key, sp);
     this.px += pw * ph;
     this.made++;
-    this.fresh++;
+    this.fresh += art.only?.body ? 1 : PART;
     return sp;
+  }
+  /** Draws on the pad and finds what is not empty there, with two clear pixels round it; without a pad that can be read, all of it. */
+  private cut(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void): { x: number; y: number; w: number; h: number; from: Canvas | null } {
+    const all = { x: 0, y: 0, w, h, from: null };
+    if (!this.pad && !(this.make(1, 1).getContext('2d')?.getImageData(0, 0, 1, 1) as ImageData | undefined)?.data) this.pad = 'none';
+    if (this.pad === 'none') return all;
+    if (!this.pad || this.pad.img.width < w || this.pad.img.height < h) {
+      const img = this.make(Math.max(w, this.pad?.img.width ?? 0), Math.max(h, this.pad?.img.height ?? 0));
+      const c = img.getContext('2d', { willReadFrequently: true });
+      if (!c) return all;
+      // It takes its place in the memory like any other.
+      this.px += img.width * img.height - (this.pad ? this.pad.img.width * this.pad.img.height : 0);
+      this.pad = { img, c };
+    }
+    const { img, c } = this.pad;
+    c.clearRect(0, 0, img.width, img.height);
+    draw(c);
+    const px = new Uint32Array(c.getImageData(0, 0, w, h).data.buffer);
+    let [x0, y0, x1, y1] = [w, h, -1, -1];
+    for (let y = 0, i = 0; y < h; y++)
+      for (let x = 0; x < w; x++, i++)
+        if (px[i]) {
+          if (x < x0) x0 = x;
+          if (x > x1) x1 = x;
+          if (y < y0) y0 = y;
+          y1 = y;
+        }
+    if (x1 < 0) return { x: 0, y: 0, w: 1, h: 1, from: img };
+    x0 = Math.max(0, x0 - 2);
+    y0 = Math.max(0, y0 - 2);
+    return { x: x0, y: y0, w: Math.min(w, x1 + 3) - x0, h: Math.min(h, y1 + 3) - y0, from: img };
   }
 }

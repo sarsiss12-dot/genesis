@@ -177,4 +177,63 @@ describe('ARAÇ-TASARIM-2 screens and pictures', () => {
     big.draw(ctx, look({ seed: 999 }), 32, 'still', big.frame(60000, 1, 'still'), o, 2);
     expect(big.made).toBe(made + 1);
   });
+
+  it('LOJİSTİK-1.1: a picture is cut to what is drawn on it and lands where it was; another size stands in until its own is made', () => {
+    // A canvas whose content is a block of 20 x 10 pixels at (30, 12), wherever the vehicle is said to be drawn.
+    const puts: number[][] = [];
+    const blits: number[][] = [];
+    const real = (w: number, h: number): Canvas => {
+      const { ctx } = pen();
+      const c = new Proxy({}, {
+        get: (_t, k) => {
+          if (k === 'getImageData') return (_x: number, _y: number, W: number, H: number) => {
+            const d = new Uint32Array(W * H);
+            for (let y = 12; y < 22 && y < H; y++) for (let x = 30; x < 50 && x < W; x++) d[y * W + x] = 0xff112233;
+            return { data: new Uint8ClampedArray(d.buffer) };
+          };
+          if (k === 'drawImage') return (_i: unknown, ...a: number[]) => void blits.push(a);
+          return Reflect.get(ctx, k) as unknown;
+        },
+        set: () => true,
+      });
+      return { width: w, height: h, getContext: () => c } as unknown as Canvas;
+    };
+    const to = new Proxy({}, { get: (_t, k) => (k === 'drawImage' ? (_i: unknown, ...a: number[]) => void puts.push(a) : () => ({ addColorStop: () => undefined })), set: () => true }) as unknown as CanvasRenderingContext2D;
+    const l = look();
+    const sp = new VehicleSprites(real);
+    // 32 px is a step of the sizes (2^5): no scaling. Two device pixels a point.
+    sp.draw(to, l, 32, 'still', sp.frame(1000, 1, 'still'), { accent: '#fff' }, 2);
+    const r = reachOf(l, 32);
+    expect(blits).toEqual([[28, 10, 24, 14, 0, 0, 24, 14]]);
+    expect(puts).toHaveLength(1);
+    expect(puts[0]!.map((v) => Math.round(v * 1000) / 1000)).toEqual([14 - r.side, 5 - r.up, 12, 7].map((v) => Math.round(v * 1000) / 1000));
+    // Eight others take this frame's time: a size close by stands in for the design that has one, one far from it does not.
+    for (let k = 0; k < 8; k++) sp.draw(to, look({ seed: 50 + k }), 32, 'still', sp.frame(2000, k, 'still'), { accent: '#fff' }, 2);
+    const was = [sp.stood, sp.direct];
+    puts.length = 0;
+    sp.draw(to, l, 24, 'still', sp.frame(2000, 1, 'still'), { accent: '#fff' }, 2);
+    expect([sp.stood - was[0]!, sp.direct - was[1]!]).toEqual([1, 0]);
+    expect(puts[0]![2]).toBeCloseTo((12 * 24) / 32);
+    sp.draw(to, l, 64, 'still', sp.frame(2000, 1, 'still'), { accent: '#fff' }, 2);
+    expect([sp.stood - was[0]!, sp.direct - was[1]!]).toEqual([1, 1]);
+  });
+
+  it('LOJİSTİK-1.1: the stand-in leaves out finer lines and further pieces only; where the memory is full nothing is left out', () => {
+    const l = look({ pieces: [{ n: 1, part: 'd_fin', on: 'top', x: 0, y: 800, rot: 0, scale: 1000 }] });
+    const lines = (plain: boolean, pieces = true) => {
+      const { ctx, log } = pen();
+      drawVehicleLocal(ctx, pieces ? l : look(), 32, { accent: '#fff', phase: 1, moving: true, plain });
+      return log;
+    };
+    // What is drawn at all (the frame of the side turned away is opened and closed with nothing in it).
+    const drawn = (log: string[]) => log.filter((x) => !/^(save|restore|translate|globalAlpha)/.test(x));
+    expect(drawn(lines(true))).toEqual(drawn(lines(true, false)));
+    expect(drawn(lines(true)).length).toBeLessThan(drawn(lines(false)).length);
+    const { ctx, log } = pen();
+    const none = new VehicleSprites(make);
+    none.draw(ctx, l, 800, 'still', none.frame(1000, 1, 'still'), { accent: '#fff' }, 2);
+    const full = (() => { const q = pen(); drawVehicleLocal(q.ctx, l, 800, { accent: '#fff', phase: (0.5 / FRAMES) * 2 * Math.PI, moving: false, work: false, loop: true }); return q.log; })();
+    expect(none.direct).toBe(1);
+    expect(log).toEqual(full);
+  });
 });

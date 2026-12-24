@@ -121,7 +121,7 @@ function startGame(config: WorldConfig, loadQuick = false): void {
         return null;
       },
       /** Pictures of vehicles made and used (ARAÇ-TASARIM-3 checks). */
-      vehicleSprites: () => ({ made: game.vehicleSprites.made, used: game.vehicleSprites.used, direct: game.vehicleSprites.direct, kept: game.vehicleSprites.size }),
+      vehicleSprites: () => ({ made: game.vehicleSprites.made, used: game.vehicleSprites.used, direct: game.vehicleSprites.direct, stood: game.vehicleSprites.stood, kept: game.vehicleSprites.size }),
       workload: () => ({
         bodies: game.state.bodies.length,
         sectors: game.state.bodies.reduce((a, b) => a + b.sectors.length, 0),
