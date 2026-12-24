@@ -159,7 +159,9 @@ export async function runAirSub(browser, baseUrl, outDir, check) {
             const here = Math.floor(u.angle * n) % n;
             const away = Math.min((here - start + n) % n, (start - here + n) % n);
             if (u.status === 'moving' && u.vehicle.task.kind === 'explore' && away >= (u.vehicle.look.cls === 'air' ? 1 : 2)) {
-              u.vehicle.fuel = Math.floor(u.vehicle.fuel * 0.4);
+              // ARAÇ-TASARIM-3: an aircraft can fly one more sector before the next hourly check of its tank; with 40 % it then
+              // rightly lands and calls for help. Half a tank is what still brings it home from there.
+              u.vehicle.fuel = Math.floor(u.vehicle.fuel * (u.vehicle.look.cls === 'air' ? 0.5 : 0.4));
               drained = true;
               drainedAt = `${k}:s${here}:${u.vehicle.fuel}`;
               prevFuel = u.vehicle.fuel;
@@ -207,10 +209,16 @@ export async function runAirSub(browser, baseUrl, outDir, check) {
       const b = s.state.bodies.find((x) => x.id === u.bodyId);
       const n = b.sectors.length;
       const here = Math.floor(u.angle * n) % n;
-      const sector = (here + 3) % n;
-      const v = s.submit({ issuer: g.player, cmd: { type: 'vehicle', op: 'order', unitIds: [id], task: 'move', sector } });
+      let sector = here;
+      let v = { ok: false, reason: 'none' };
       let k = 0;
-      for (; k < 120 && u.status !== 'moving'; k++) s.tick();
+      // Three sectors there and back are more than one tank of a submarine: the farthest it does set out for.
+      for (const far of [3, 2, 1, -1, -2]) {
+        if (u.status === 'moving') break;
+        sector = (here + far + n) % n;
+        v = s.submit({ issuer: g.player, cmd: { type: 'vehicle', op: 'order', unitIds: [id], task: 'move', sector } });
+        for (k = 0; k < 120 && u.status !== 'moving'; k++) s.tick();
+      }
       return { sector, ok: v.ok, reason: v.ok ? null : v.reason, minutes: k, status: u.status };
     }, made.id);
     console.log(`airsub ${cls} pre-save order: ${JSON.stringify(ordered)}`);
@@ -238,8 +246,9 @@ export async function runAirSub(browser, baseUrl, outDir, check) {
     const moved = { leg1, leg2: { ...leg2, log: leg2.log.slice(0, 10) }, leg3: { km: leg3.km, tasks: leg3.tasks, badLayer: leg3.badLayer }, saved, loaded };
     if (cls === 'air') await page.screenshot({ path: `${outDir}/airsub-air-fleet-pc.png` });
     check(
-      `air/sub (${cls}): class + template + save through the UI → valid design; Üret ×1 takes real stock; the vehicle is born (${cls === 'air' ? 'atmosphere' : 'surface/seabed'}) at the coastal workshop`,
-      valid.ok && made.taken > 0 && made.id !== null && (cls === 'air' ? made.layer === 'atmosphere' : true),
+      `air/sub (${cls}): class + template + save through the UI → valid design; Üret ×1 takes real stock; the vehicle is born (${cls === 'air' ? 'on the ground' : 'surface/seabed'}) at the coastal workshop`,
+      valid.ok && made.taken > 0 && made.id !== null && made.layer === 'surface', // ARAÇ-TASARIM-3: an aircraft is born on the ground and takes off by its orders
+     
       JSON.stringify({ valid, made, setup }),
     );
     check(
