@@ -1,0 +1,345 @@
+{
+  "when": "2026-12-24T17:44:47.722Z",
+  "commit": "2a5bb26",
+  "parts": [
+    "v1"
+  ],
+  "chromium": "158.0.8127.88",
+  "results": [
+    {
+      "name": "v1 (land 863x360): the economy opens on one product, automatic mode, details closed",
+      "ok": true,
+      "detail": "{\"mode\":\"full\",\"groups\":[\"Hazır araçlar\",\"İşlenmiş madde\"],\"pick\":\"Kara kâşifi\",\"more\":false}"
+    },
+    {
+      "name": "v1 (land 863x360): one tap orders two ready vehicles; the order names the research it waits for",
+      "ok": true,
+      "detail": "[[\"tech\",\"araştırma gerekli: Yerel taşıtlarAraştır\"],[\"haul\",\"atölye: Bileşen: girdi komplekste yok, taşınması bekleniyorLojistiği göster\"]]"
+    },
+    {
+      "name": "v1 (land 863x360): nothing is built or researched without a tap",
+      "ok": true,
+      "detail": "{\"orders\":0,\"projects\":0}"
+    },
+    {
+      "name": "v1 (land 863x360): the proposals are ordinary research and build orders",
+      "ok": true,
+      "detail": "{\"orders\":[],\"research\":1}"
+    },
+    {
+      "name": "v1 (land 863x360): after the research the vehicles go into production with an expected time",
+      "ok": true,
+      "detail": "89 h, sıradaki ~10 sa"
+    },
+    {
+      "name": "v1 (land 863x360): one order became two vehicles, and the demand is gone with it",
+      "ok": true,
+      "detail": "{\"v\":2,\"need\":null,\"hours\":111}"
+    },
+    {
+      "name": "v1 (land 863x360): semi-automatic mode takes a wish for the whole colony",
+      "ok": true,
+      "detail": "[\"semi\",\"local\"]"
+    },
+    {
+      "name": "v1 (land 863x360): a processed class can be the end product; the tap on its priority raises it",
+      "ok": true,
+      "detail": "{\"f\":{\"id\":536,\"kind\":\"stock\",\"material\":\"components\",\"count\":100,\"made\":3,\"prio\":2,\"tick\":6963},\"need\":{\"carbon\":219,\"iron\":288,\"copper\":267,\"steel\":194,\"wire\":97,\"components\":118}}"
+    },
+    {
+      "name": "v1 (land 863x360): the details name the demand below the product",
+      "ok": true,
+      "detail": "Ayrıntı: tarif, tenör, enerji, emek, ara madde, atıkYapısal gövdeli bileşen: 4 yapısal alaşım + 2 iletken tel → 2 t · 80 kWh · 200 işçi-saatEmirlerin istediği stok: karbon 368/219 · demir 1351/288 · bakır 612/267 · yapısal alaşım 56/194 · iletken tel 19/97 · bileşen 21/118Maden: silikat (taş) 19 t/s"
+    },
+    {
+      "name": "v1 (land 863x360): the production tab fits at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"screen\":true,\"out\":0,\"small\":0},{\"k\":120,\"screen\":true,\"out\":0,\"small\":0},{\"k\":100,\"screen\":true,\"out\":0,\"small\":0}]"
+    },
+    {
+      "name": "v1 (land 863x360): cancelled, the order and its demand are gone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v1 (land 863x360): the stock list shows what is in use, basic classes always; the catalogue has every class, locked ones with a reason",
+      "ok": true,
+      "detail": "{\"used\":7,\"all\":32,\"locked\":7}"
+    },
+    {
+      "name": "v1 (land 863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): the economy opens on one product, automatic mode, details closed",
+      "ok": true,
+      "detail": "{\"mode\":\"full\",\"groups\":[\"Hazır araçlar\",\"İşlenmiş madde\"],\"pick\":\"Kara kâşifi\",\"more\":false}"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): one tap orders two ready vehicles; the order names the research and the biolab it waits for",
+      "ok": true,
+      "detail": "[[\"tech\",\"araştırma gerekli: Yerel taşıtlar → Sürdürülebilir besin → Biyokütle prensibiAraştır (3)\"],[\"plant\",\"bu araca uygun biyolaboratuvar yokKur: Biyoloji laboratuvarı\"]]"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): nothing is built or researched without a tap",
+      "ok": true,
+      "detail": "{\"orders\":0,\"projects\":0}"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): the proposals are ordinary research and build orders",
+      "ok": true,
+      "detail": "{\"orders\":[null,\"biolab\"],\"research\":3}"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): after the research the vehicles go into production with an expected time",
+      "ok": true,
+      "detail": "155 h, sıradaki ~27 sa"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): one order became two vehicles, and the demand is gone with it",
+      "ok": true,
+      "detail": "{\"v\":2,\"need\":null,\"hours\":196}"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): semi-automatic mode takes a wish for the whole colony",
+      "ok": true,
+      "detail": "[\"semi\",\"local\"]"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): a processed class can be the end product; the tap on its priority raises it",
+      "ok": true,
+      "detail": "{\"f\":{\"id\":951,\"kind\":\"stock\",\"material\":\"components\",\"count\":100,\"made\":3,\"prio\":2,\"tick\":12063},\"need\":{\"carbon\":213,\"iron\":276,\"copper\":255,\"steel\":194,\"wire\":97,\"components\":130}}"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): the details name the demand below the product",
+      "ok": true,
+      "detail": "Ayrıntı: tarif, tenör, enerji, emek, ara madde, atıkYapısal gövdeli bileşen: 4 yapısal alaşım + 2 iletken tel → 2 t · 80 kWh · 200 işçi-saatEmirlerin istediği stok: karbon 538/213 · demir 1617/276 · bakır 750/255 · yapısal alaşım 69/194 · iletken tel 27/97 · bileşen 33/130Maden: demir 19 t/saTenör, "
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): the production tab fits at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"screen\":true,\"out\":0,\"small\":0},{\"k\":120,\"screen\":true,\"out\":0,\"small\":0},{\"k\":100,\"screen\":true,\"out\":0,\"small\":0}]"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): cancelled, the order and its demand are gone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): the stock list shows what is in use, basic classes always; the catalogue has every class, locked ones with a reason",
+      "ok": true,
+      "detail": "{\"used\":8,\"all\":32,\"locked\":7}"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v1 (subsea 640x360): the economy opens on one product, automatic mode, details closed",
+      "ok": true,
+      "detail": "{\"mode\":\"full\",\"groups\":[\"Hazır araçlar\",\"İşlenmiş madde\"],\"pick\":\"Deniz kâşifi\",\"more\":false}"
+    },
+    {
+      "name": "v1 (subsea 640x360): one tap orders two ready vehicles; the order names the research it waits for",
+      "ok": true,
+      "detail": "[[\"tech\",\"araştırma gerekli: Yerel taşıtlarAraştır\"],[\"haul\",\"atölye: Bileşen: girdi komplekste yok, taşınması bekleniyorLojistiği göster\"]]"
+    },
+    {
+      "name": "v1 (subsea 640x360): nothing is built or researched without a tap",
+      "ok": true,
+      "detail": "{\"orders\":0,\"projects\":0}"
+    },
+    {
+      "name": "v1 (subsea 640x360): the proposals are ordinary research and build orders",
+      "ok": true,
+      "detail": "{\"orders\":[],\"research\":1}"
+    },
+    {
+      "name": "v1 (subsea 640x360): after the research the vehicles go into production with an expected time",
+      "ok": true,
+      "detail": "89 h, sıradaki ~12 sa"
+    },
+    {
+      "name": "v1 (subsea 640x360): one order became two vehicles, and the demand is gone with it",
+      "ok": true,
+      "detail": "{\"v\":2,\"need\":null,\"hours\":115}"
+    },
+    {
+      "name": "v1 (subsea 640x360): semi-automatic mode takes a wish for the whole colony",
+      "ok": true,
+      "detail": "[\"semi\",\"local\"]"
+    },
+    {
+      "name": "v1 (subsea 640x360): a processed class can be the end product; the tap on its priority raises it",
+      "ok": true,
+      "detail": "{\"f\":{\"id\":596,\"kind\":\"stock\",\"material\":\"components\",\"count\":100,\"made\":3,\"prio\":2,\"tick\":7203},\"need\":{\"carbon\":225,\"iron\":300,\"copper\":267,\"steel\":194,\"wire\":97,\"components\":116}}"
+    },
+    {
+      "name": "v1 (subsea 640x360): the details name the demand below the product",
+      "ok": true,
+      "detail": "Ayrıntı: tarif, tenör, enerji, emek, ara madde, atıkYapısal gövdeli bileşen: 2 yapısal alaşım + 1 iletken tel → 1 t · 40 kWh · 100 işçi-saatEmirlerin istediği stok: karbon 421/225 · demir 1261/300 · bakır 563/267 · yapısal alaşım 44/194 · iletken tel 19/97 · bileşen 19/116Maden: silikat (taş) 19 t/s"
+    },
+    {
+      "name": "v1 (subsea 640x360): the production tab fits at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"screen\":true,\"out\":0,\"small\":0},{\"k\":120,\"screen\":true,\"out\":0,\"small\":0},{\"k\":100,\"screen\":true,\"out\":0,\"small\":0}]"
+    },
+    {
+      "name": "v1 (subsea 640x360): cancelled, the order and its demand are gone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v1 (subsea 640x360): the stock list shows what is in use, basic classes always; the catalogue has every class, locked ones with a reason",
+      "ok": true,
+      "detail": "{\"used\":7,\"all\":32,\"locked\":7}"
+    },
+    {
+      "name": "v1 (subsea 640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v1 (land 863x360): from a natural start every template can be looked at, a locked one names what it waits for, none can be saved",
+      "ok": true,
+      "detail": "{\"tpls\":[[\"std\",\"Standart şablonu: en ucuzu; her işi görür — henüz kurulamaz: araştırma gerekli: Yerel taşıtlar\"],[\"light\",\"Hafif şablonu: daha hafif gövde: ağır yükte daha hızlı — henüz kurulamaz: araştırma gerekli: Yerel taşıtlar; Hafif şasi: malzeme için araştırma gerekli: Hafif alaşımlar; Tekerlek: malzeme için araştırma gerekli: Hafif alaşımlar; Küçük depo / batarya: malzeme için araştırma gerekli: Hafif alaşımlar\"],[\"tough\",\"Dayanıklı şablonu: gövdesi daha az aşınır, sıcağa daha dayanıklı "
+    },
+    {
+      "name": "v1 (land 863x360): each template shows its own live cost, weight, strength and performance",
+      "ok": true,
+      "detail": "{\"std\":\"rol başarımı %91 · Hız 513 km/oyun saati (Dünya boyu gövdede\",\"light\":\"rol başarımı %110 · Hız 540 km/oyun saati (Dünya boyu gövded\",\"tough\":\"rol başarımı %99 · Hız 531 km/oyun saati (Dünya boyu gövdede\",\"range\":\"rol başarımı %128 · Hız 468 km/oyun saati (Dünya boyu gövded\"}"
+    },
+    {
+      "name": "v1 (land 863x360): parts and the hull's class are swapped by hand; the figures follow at once and say they are an estimate from the stock",
+      "ok": true,
+      "detail": "{\"s\":\"rol başarımı %87 · Hız 495 km/oyun saati (Dünya boyu gövdede tam tur ~3,4 gün) · batarya (kWh): 34/100 km, depo 1000 · menzil 2941 km · dolu 10,8 t · görüş +0 · numune alır · kütle 9,8 t · dayanım %175 · ısı kalkanı · maliyet: 8 Bileşen, 7 Dayanımlı alaşım, 11 Yapısal alaşım, 4 İletken tel · iş 780\",\"est\":\"Tahmin, şu anki stok kalitesiyle (kütle %102, dayanım %118, ısı %106, kayıp %107; temel tarif %100). Kesin değer, malzeme ayrıldığı anda yazılır.\",\"tpl\":0,\"ok\":1}"
+    },
+    {
+      "name": "v1 (land 863x360): saved with its classes, automatic places and the people's look, and no figure in it",
+      "ok": true,
+      "detail": "{\"id\":1,\"rev\":1,\"name\":\"Kendi tasarımım\",\"cls\":\"land\",\"role\":\"scout\",\"style\":\"mechanical\",\"parts\":{\"hull\":\"m_frame\",\"drive\":\"m_wheels\",\"power\":\"m_cells\",\"tank\":\"m_tank_s\",\"sensor\":\"m_sampler\",\"protect\":\"m_thermal\"},\"seed\":1194562031,\"catalog\":1,\"schema\":3,\"mats\":{\"hull\":\"highAlloy\"},\"place\":{\"tank\":{\"x\":80,\"y\":60,\"rot\":4,\"scale\":1250},\"protect\":{\"x\":0,\"y\":0,\"rot\":0,\"scale\":1000}},\"forms\":{\"hull\":2,\"drive\":3,\"protect\":1},\"art\":{\"style\":\"lattice\",\"base\":\"carbon\",\"mark\":11272790},\"tick\":4}"
+    },
+    {
+      "name": "v1 (land 863x360): the fleet shows what it was really built of against the design",
+      "ok": true,
+      "detail": "{\"made\":\"Gerçekleşen: Dayanımlı alaşım · kütle %102, dayanım %118, ısı %106, kayıp %107 → hız 55 (tasarım 56), menzil 2941 (3225) km, dayanım %175 (%148)\",\"q\":[1018,1183,1061,1067],\"look\":[1018,1183,1061,1067]}"
+    },
+    {
+      "name": "v1 (land 863x360): the exported design is the shared data (classes and places in it)",
+      "ok": true,
+      "detail": "{\"catalog\":1,\"schema\":3,\"name\":\"Kendi tasarımım\",\"cls\":\"land\",\"role\":\"scout\",\"style\":\"mechanical\",\"parts\":{\"hull\":\"m_frame\",\"drive\":\"m_wheels\",\"power\":\"m_cells\",\"tank\":\"m_tank_s\",\"sensor\":\"m_sampler\",\"protect\":\"m_thermal\"},\"mats\":{\"hull\":\"highAlloy\"},\"place\":{\"tank\":{\"x\":80,\"y\":60,\"rot\":4,\"scale\":1250},\"protect\":{\"x\":0,\"y\":0,\"rot\":0,\"scale\":1000}},\"forms\":{\"hull\":2,\"drive\":3,\"protect\":1}}"
+    },
+    {
+      "name": "v1 (land 863x360): the design screen fits at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"screen\":true,\"out\":0,\"small\":4},{\"k\":120,\"screen\":true,\"out\":0,\"small\":0},{\"k\":100,\"screen\":true,\"out\":0,\"small\":0}]"
+    },
+    {
+      "name": "v1 (design, land 863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): from a natural start every template can be looked at, a locked one names what it waits for, none can be saved",
+      "ok": true,
+      "detail": "{\"tpls\":[[\"std\",\"Standart şablonu: en ucuzu; her işi görür — henüz kurulamaz: araştırma gerekli: Yerel taşıtlar; araştırma gerekli: Biyokütle prensibi (biyo-organik parçalar)\"],[\"light\",\"Hafif şablonu: daha hafif gövde: ağır yükte daha hızlı — henüz kurulamaz: araştırma gerekli: Yerel taşıtlar; araştırma gerekli: Biyokütle prensibi (biyo-organik parçalar); Kabuk gövde: malzeme için araştırma gerekli: Malzeme fiziği; Bacaklar: malzeme için araştırma gerekli: Malzeme fiziği; Yağ kesesi: malzeme iç"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): each template shows its own live cost, weight, strength and performance",
+      "ok": true,
+      "detail": "{\"std\":\"rol başarımı %103 · Hız 315 km/oyun saati (Dünya boyu gövded\",\"light\":\"rol başarımı %109 · Hız 315 km/oyun saati (Dünya boyu gövded\",\"tough\":\"rol başarımı %90 · Hız 297 km/oyun saati (Dünya boyu gövdede\"}"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): parts and the hull's class are swapped by hand; the figures follow at once and say they are an estimate from the stock",
+      "ok": true,
+      "detail": "{\"s\":\"rol başarımı %103 · Hız 315 km/oyun saati (Dünya boyu gövdede tam tur ~5,3 gün) · biyokütle: 24/100 km, depo 1000 · menzil 4347 km · dolu 8,6 t · görüş +0 · numune alır · yaşam desteği 120 sa · kütle 7,6 t · dayanım %147 · ısı kalkanı · maliyet: 3 Silikat (taş), 5 Kompozit, 17 Endüstriyel biyokütle · iş 880\",\"est\":\"Tahmin, şu anki stok kalitesiyle (kütle %95, dayanım %119, ısı %104; temel tarif %100). Kesin değer, malzeme ayrıldığı anda yazılır.\",\"tpl\":0,\"ok\":1}"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): saved with its classes, automatic places and the people's look, and no figure in it",
+      "ok": true,
+      "detail": "{\"id\":1,\"rev\":1,\"name\":\"Kendi tasarımım\",\"cls\":\"land\",\"role\":\"scout\",\"style\":\"biological\",\"parts\":{\"hull\":\"b_carapace\",\"drive\":\"b_legs\",\"power\":\"b_metabolic\",\"tank\":\"b_fat\",\"sensor\":\"b_probe\",\"protect\":\"b_thick\",\"life\":\"b_gut\"},\"seed\":1194562031,\"catalog\":1,\"schema\":3,\"mats\":{\"hull\":\"composite\"},\"place\":{\"tank\":{\"x\":80,\"y\":60,\"rot\":4,\"scale\":1250},\"protect\":{\"x\":0,\"y\":0,\"rot\":0,\"scale\":1000}},\"forms\":{\"hull\":2,\"drive\":3,\"protect\":1},\"art\":{\"style\":\"lattice\",\"base\":\"carbon\",\"craft\":\"organic\",\"mark\":11272790},\"tick\":4}"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): the fleet shows what it was really built of against the design",
+      "ok": true,
+      "detail": "{\"made\":\"Gerçekleşen: Kompozit · kütle %95, dayanım %119, ısı %104 → menzil 4347 (4166) km, dayanım %147 (%124)\",\"q\":[946,1189,1039,1000],\"look\":[946,1189,1039,1000]}"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): the exported design is the shared data (classes and places in it)",
+      "ok": true,
+      "detail": "{\"catalog\":1,\"schema\":3,\"name\":\"Kendi tasarımım\",\"cls\":\"land\",\"role\":\"scout\",\"style\":\"biological\",\"parts\":{\"hull\":\"b_carapace\",\"drive\":\"b_legs\",\"power\":\"b_metabolic\",\"tank\":\"b_fat\",\"sensor\":\"b_probe\",\"protect\":\"b_thick\",\"life\":\"b_gut\"},\"mats\":{\"hull\":\"composite\"},\"place\":{\"tank\":{\"x\":80,\"y\":60,\"rot\":4,\"scale\":1250},\"protect\":{\"x\":0,\"y\":0,\"rot\":0,\"scale\":1000}},\"forms\":{\"hull\":2,\"drive\":3,\"protect\":1}}"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): the design screen fits at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"screen\":true,\"out\":0,\"small\":3},{\"k\":120,\"screen\":true,\"out\":0,\"small\":0},{\"k\":100,\"screen\":true,\"out\":0,\"small\":0}]"
+    },
+    {
+      "name": "v1 (design, land bio-organic 640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v1 (subsea 640x360): from a natural start every template can be looked at, a locked one names what it waits for, none can be saved",
+      "ok": true,
+      "detail": "{\"tpls\":[[\"std\",\"Standart şablonu: en ucuzu; her işi görür — henüz kurulamaz: araştırma gerekli: Yerel taşıtlar; kara aracı için Kara yaşam desteği araştırması gerekli (türünüz sucul)\"],[\"light\",\"Hafif şablonu: daha hafif gövde: ağır yükte daha hızlı — henüz kurulamaz: araştırma gerekli: Yerel taşıtlar; kara aracı için Kara yaşam desteği araştırması gerekli (türünüz sucul); Hafif şasi: malzeme için araştırma gerekli: Hafif alaşımlar; Tekerlek: malzeme için araştırma gerekli: Hafif alaşımlar; Küç"
+    },
+    {
+      "name": "v1 (subsea 640x360): each template shows its own live cost, weight, strength and performance",
+      "ok": true,
+      "detail": "{\"std\":\"rol başarımı %92 · Hız 312 km/oyun saati (Dünya boyu gövdede\",\"light\":\"rol başarımı %110 · Hız 360 km/oyun saati (Dünya boyu gövded\",\"tough\":\"rol başarımı %100 · Hız 336 km/oyun saati (Dünya boyu gövded\",\"range\":\"rol başarımı %137 · Hız 276 km/oyun saati (Dünya boyu gövded\"}"
+    },
+    {
+      "name": "v1 (subsea 640x360): parts and the hull's class are swapped by hand; the figures follow at once and say they are an estimate from the stock",
+      "ok": true,
+      "detail": "{\"s\":\"rol başarımı %95 · Hız 324 km/oyun saati (Dünya boyu gövdede tam tur ~5,1 gün) · batarya (kWh): 32/100 km, depo 1000 · menzil 3125 km · dolu 15,6 t · görüş +0 · numune alır · kütle 14,6 t · dayanım %175 · ısı sınırı 382 K · maliyet: 8 Bileşen, 12 Dayanımlı alaşım, 18 Yapısal alaşım, 4 İletken tel · iş 1020\",\"est\":\"Tahmin, şu anki stok kalitesiyle (kütle %102, dayanım %118, ısı %106, kayıp %107; temel tarif %100). Kesin değer, malzeme ayrıldığı anda yazılır.\",\"tpl\":0,\"ok\":1}"
+    },
+    {
+      "name": "v1 (subsea 640x360): saved with its classes, automatic places and the people's look, and no figure in it",
+      "ok": true,
+      "detail": "{\"id\":1,\"rev\":1,\"name\":\"Kendi tasarımım\",\"cls\":\"sub\",\"role\":\"scout\",\"style\":\"mechanical\",\"parts\":{\"hull\":\"m_sealed\",\"drive\":\"m_screw\",\"power\":\"m_cells\",\"tank\":\"m_tank_s\",\"sensor\":\"m_sampler\",\"protect\":\"m_pressure\"},\"seed\":1194562031,\"catalog\":1,\"schema\":3,\"mats\":{\"hull\":\"highAlloy\"},\"place\":{\"tank\":{\"x\":80,\"y\":0,\"rot\":0,\"scale\":850}},\"forms\":{\"hull\":2,\"drive\":2,\"tank\":2},\"art\":{\"style\":\"shell\",\"base\":\"carbon\",\"mark\":13042034},\"tick\":4}"
+    },
+    {
+      "name": "v1 (subsea 640x360): the fleet shows what it was really built of against the design",
+      "ok": true,
+      "detail": "{\"made\":\"Gerçekleşen: Dayanımlı alaşım · kütle %102, dayanım %118, ısı %106, kayıp %107 → menzil 3125 (3448) km, dayanım %175 (%149)\",\"q\":[1021,1180,1060,1067],\"look\":[1021,1180,1060,1067]}"
+    },
+    {
+      "name": "v1 (subsea 640x360): the exported design is the shared data (classes and places in it)",
+      "ok": true,
+      "detail": "{\"catalog\":1,\"schema\":3,\"name\":\"Kendi tasarımım\",\"cls\":\"sub\",\"role\":\"scout\",\"style\":\"mechanical\",\"parts\":{\"hull\":\"m_sealed\",\"drive\":\"m_screw\",\"power\":\"m_cells\",\"tank\":\"m_tank_s\",\"sensor\":\"m_sampler\",\"protect\":\"m_pressure\"},\"mats\":{\"hull\":\"highAlloy\"},\"place\":{\"tank\":{\"x\":80,\"y\":0,\"rot\":0,\"scale\":850}},\"forms\":{\"hull\":2,\"drive\":2,\"tank\":2}}"
+    },
+    {
+      "name": "v1 (subsea 640x360): the design screen fits at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"screen\":true,\"out\":0,\"small\":4},{\"k\":120,\"screen\":true,\"out\":0,\"small\":0},{\"k\":100,\"screen\":true,\"out\":0,\"small\":0}]"
+    },
+    {
+      "name": "v1 (design, subsea 640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v1 (v19 save): designs and vehicles of ENDÜSTRİ-2.1 open unchanged, and an old design can be revised",
+      "ok": true,
+      "detail": "{\"schema\":24,\"bps\":[[\"Gözcü\",1,3,false],[\"Kervan\",1,3,false],[\"Gözcü\",2,3,false],[\"Kara kâşifi\",1,3,false]],\"looks\":[{\"cls\":\"land\",\"parts\":{\"drive\":\"m_wheels\",\"hull\":\"m_frame\",\"power\":\"m_cells\",\"sensor\":\"m_sampler\",\"tank\":\"m_tank_s\"},\"seed\":1426015911,\"style\":\"mechanical\"},{\"cls\":\"land\",\"parts\":{\"drive\":\"m_wheels\",\"hull\":\"m_frame\",\"power\":\"m_cells\",\"sensor\":\"m_sampler\",\"tank\":\"m_tank_s\"},\"seed\":1426015911,\"style\":\"mechanical\"},{\"cls\":\"land\",\"parts\":{\"drive\":\"m_tracks\",\"hull\":\"m_frame\",\"power\":\"m_cells\",\"protect\":\"m_thermal\",\"sensor\":\"m_camera\",\"tank\":\"m_cargo\"},\"seed\":2838255731,\"style\":\"mecha"
+    },
+    {
+      "name": "v1 (v19 save): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v1 (v18 save): an ENDÜSTRİ-2 world opens with its targets, reserves, locked processes and queued vehicles, automatic and without an order",
+      "ok": true,
+      "detail": "{\"schema\":24,\"prefer\":{\"steel\":\"light\",\"wire\":\"wire\"},\"targets\":{\"steel\":700},\"reserves\":{\"steel\":40},\"queue\":2,\"finals\":null}"
+    },
+    {
+      "name": "v1 (v18 save): no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

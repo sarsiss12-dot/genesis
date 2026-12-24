@@ -1,0 +1,380 @@
+{
+  "when": "2026-12-24T17:49:48.464Z",
+  "commit": "2a5bb26",
+  "parts": [
+    "core"
+  ],
+  "chromium": "158.0.8127.88",
+  "results": [
+    {
+      "name": "desktop: app boots and ticks",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: rotate overlay hidden in landscape",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: pause stops ticks",
+      "ok": true,
+      "detail": "8 -> 8"
+    },
+    {
+      "name": "desktop: 10x speed advances ~100 ticks/s",
+      "ok": true,
+      "detail": "105 ticks in ~1 s"
+    },
+    {
+      "name": "desktop: wheel zooms in",
+      "ok": true,
+      "detail": "21.60 -> 39.36"
+    },
+    {
+      "name": "desktop: right-click opens sector details",
+      "ok": true,
+      "detail": "✕ Home (gezegen) Yarıçap 6.371 km · Dönüş 24.0 sa, saat yönünün tersine · Atmosfer 100 km "
+    },
+    {
+      "name": "desktop: details show the spin direction (F2.0-01)",
+      "ok": true,
+      "detail": "spin -1"
+    },
+    {
+      "name": "desktop: demo meteor impacts the planet",
+      "ok": true,
+      "detail": "[\"impact\"]"
+    },
+    {
+      "name": "desktop: UI save/load restores the saved tick and craters",
+      "ok": true,
+      "detail": "{\"savedTick\":200,\"tick\":200,\"craters\":1}"
+    },
+    {
+      "name": "desktop: service worker registered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: app reloads offline from the service worker cache",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile: landscape viewport",
+      "ok": true,
+      "detail": "863x360"
+    },
+    {
+      "name": "mobile: rotate overlay hidden in landscape",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile: near-zone drag rotates around the locked planet (centre fixed, lock kept)",
+      "ok": true,
+      "detail": "{\"n0\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.022539705559030215,\"follow\":6},\"n1\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.6465380336084494,\"follow\":6}}"
+    },
+    {
+      "name": "mobile: far-zone drag unlocks and pans the view",
+      "ok": true,
+      "detail": "moved=158.0 follow=null"
+    },
+    {
+      "name": "mobile: pinch-out zooms in (~3x for 100->300 px)",
+      "ok": true,
+      "detail": "x3.00"
+    },
+    {
+      "name": "mobile: long press opens the details/context panel",
+      "ok": true,
+      "detail": "Sektör 6 — kara"
+    },
+    {
+      "name": "mobile: high-DPR frame clears the whole canvas",
+      "ok": true,
+      "detail": "{\"dpr\":2.625,\"canvasW\":1726,\"rgb\":[5,7,13]}"
+    },
+    {
+      "name": "mobile: a short tap does not open the panel",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile: touch targets >= 40 px",
+      "ok": true,
+      "detail": "40x40"
+    },
+    {
+      "name": "mobile: no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "portrait: rotate-device overlay shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "viewport: circle stays circular — desktop 1280x720 @1",
+      "ok": true,
+      "detail": "w=120.0 h=120.0 ratio=1.000 css=1280x720 backing=1280x720"
+    },
+    {
+      "name": "viewport: compact HUD fits without overlap — desktop 1280x720 @1",
+      "ok": true,
+      "detail": "{\"count\":19,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
+    },
+    {
+      "name": "viewport: circle stays circular — desktop 1280x720 @2",
+      "ok": true,
+      "detail": "w=120.0 h=120.0 ratio=1.000 css=1280x720 backing=2560x1440"
+    },
+    {
+      "name": "viewport: compact HUD fits without overlap — desktop 1280x720 @2",
+      "ok": true,
+      "detail": "{\"count\":19,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
+    },
+    {
+      "name": "viewport: circle stays circular — Pixel 7 landscape @2.625",
+      "ok": true,
+      "detail": "w=119.6 h=119.3 ratio=1.003 css=863x360 backing=1726x720"
+    },
+    {
+      "name": "viewport: compact HUD fits without overlap — Pixel 7 landscape @2.625",
+      "ok": true,
+      "detail": "{\"count\":15,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
+    },
+    {
+      "name": "viewport: circle stays circular — Pixel 7 landscape + simulated URL bar 56 px",
+      "ok": true,
+      "detail": "w=119.6 h=119.3 ratio=1.003 css=863x360 backing=1726x720"
+    },
+    {
+      "name": "viewport: compact HUD fits without overlap — Pixel 7 landscape + simulated URL bar 56 px",
+      "ok": true,
+      "detail": "{\"count\":14,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
+    },
+    {
+      "name": "viewport: long press maps to the planet with a simulated URL bar",
+      "ok": true,
+      "detail": "Sektör 11 — kara"
+    },
+    {
+      "name": "viewport: circle stays circular — Pixel 7 portrait",
+      "ok": true,
+      "detail": "w=119.6 h=119.6 ratio=1.000 css=412x839 backing=824x1678"
+    },
+    {
+      "name": "viewport: circle stays circular — small phone 640x360 @3",
+      "ok": true,
+      "detail": "w=119.3 h=119.3 ratio=1.000 css=640x360 backing=1280x720"
+    },
+    {
+      "name": "viewport: compact HUD fits without overlap — small phone 640x360 @3",
+      "ok": true,
+      "detail": "{\"count\":15,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
+    },
+    {
+      "name": "viewport: resize/rotation keeps circles round",
+      "ok": true,
+      "detail": "[{\"w\":900,\"h\":700,\"ratio\":1,\"css\":{\"w\":900,\"h\":700},\"backing\":{\"w\":1800,\"h\":1400}},{\"w\":700,\"h\":900,\"ratio\":1,\"css\":{\"w\":700,\"h\":900},\"backing\":{\"w\":1400,\"h\":1800}},{\"w\":1280,\"h\":720,\"ratio\":1,\"css\":{\"w\":1280,\"h\":720},\"backing\":{\"w\":2560,\"h\":1440}}]"
+    },
+    {
+      "name": "viewport: resize keeps camera centre and zoom",
+      "ok": true,
+      "detail": "{\"cx\":-28.046326646330307,\"cy\":157.392641383412,\"zoom\":21.6} -> {\"cx\":-28.046326646330307,\"cy\":157.392641383412,\"zoom\":21.6}"
+    },
+    {
+      "name": "fullscreen: button enters fullscreen and shows pressed state",
+      "ok": true,
+      "detail": "{\"el\":true,\"pressed\":\"true\",\"guide\":false}"
+    },
+    {
+      "name": "fullscreen: second press exits fullscreen",
+      "ok": true,
+      "detail": "{\"el\":false,\"pressed\":\"false\"}"
+    },
+    {
+      "name": "fullscreen: denied request shows install guidance without claiming success",
+      "ok": true,
+      "detail": "✕ / Tam ekran açılamadı"
+    },
+    {
+      "name": "fullscreen: game keeps running after denied fullscreen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fullscreen: unsupported request shows install guidance without claiming success",
+      "ok": true,
+      "detail": "✕ / Tam ekran açılamadı"
+    },
+    {
+      "name": "fullscreen: game keeps running after unsupported fullscreen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "art (desktop): planet disk is textured, not flat wedges",
+      "ok": true,
+      "detail": "187 distinct colours in 400 samples"
+    },
+    {
+      "name": "art (desktop): textures cached and generation queue drains",
+      "ok": true,
+      "detail": "{\"textures\":32,\"pixels\":1885184,\"queued\":0,\"generatedPx\":1885184,\"genMs\":1788.6999999843538,\"syncGenerations\":10,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":54}"
+    },
+    {
+      "name": "art (desktop): no texture generation per frame when nothing changes",
+      "ok": true,
+      "detail": "1885184 -> 1885184"
+    },
+    {
+      "name": "art (desktop): lighting sprite is not redrawn per frame",
+      "ok": true,
+      "detail": "0 redraws in 51 frames"
+    },
+    {
+      "name": "art (desktop): quality setting switches and persists",
+      "ok": true,
+      "detail": "{\"q\":\"low\",\"saved\":\"low\"}"
+    },
+    {
+      "name": "layers (desktop): an own diggable land sector exists",
+      "ok": true,
+      "detail": "sector 3"
+    },
+    {
+      "name": "layers (desktop): \"Kazı yap\" then underground housing via the details panel",
+      "ok": true,
+      "detail": "{\"excavatedSlots\":1,\"undergroundBuildings\":{\"housing\":1}}"
+    },
+    {
+      "name": "layers (desktop): details panel shows underground slots",
+      "ok": true,
+      "detail": "Yeraltı: 1/2 yuva kazıldı, 1 dolu · Konut ×1"
+    },
+    {
+      "name": "layers (desktop): underground view shows own cells and hides others",
+      "ok": true,
+      "detail": "{\"pressed\":\"true\",\"cells\":35,\"unknown\":51,\"groups\":0}"
+    },
+    {
+      "name": "layers (desktop): cutaway drawn on request",
+      "ok": true,
+      "detail": "cutaways=1"
+    },
+    {
+      "name": "layers (desktop): orbit view hides buildings; cutaway off again",
+      "ok": true,
+      "detail": "{\"groups\":0,\"cells\":0,\"cut\":0}"
+    },
+    {
+      "name": "layers (desktop): surface view shows grouped buildings",
+      "ok": true,
+      "detail": "groups=20"
+    },
+    {
+      "name": "art (desktop): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "art (mobile): planet disk is textured, not flat wedges",
+      "ok": true,
+      "detail": "190 distinct colours in 400 samples"
+    },
+    {
+      "name": "art (mobile): textures cached and generation queue drains",
+      "ok": true,
+      "detail": "{\"textures\":25,\"pixels\":1871872,\"queued\":0,\"generatedPx\":1871872,\"genMs\":1863.400000013411,\"syncGenerations\":8,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":51}"
+    },
+    {
+      "name": "art (mobile): no texture generation per frame when nothing changes",
+      "ok": true,
+      "detail": "1871872 -> 1871872"
+    },
+    {
+      "name": "art (mobile): lighting sprite is not redrawn per frame",
+      "ok": true,
+      "detail": "0 redraws in 46 frames"
+    },
+    {
+      "name": "art (mobile): quality setting switches and persists",
+      "ok": true,
+      "detail": "{\"q\":\"low\",\"saved\":\"low\"}"
+    },
+    {
+      "name": "layers (mobile): an own diggable land sector exists",
+      "ok": true,
+      "detail": "sector 3"
+    },
+    {
+      "name": "layers (mobile): \"Kazı yap\" then underground housing via the details panel",
+      "ok": true,
+      "detail": "{\"excavatedSlots\":1,\"undergroundBuildings\":{\"housing\":1}}"
+    },
+    {
+      "name": "layers (mobile): details panel shows underground slots",
+      "ok": true,
+      "detail": "Yeraltı: 1/2 yuva kazıldı, 1 dolu · Konut ×1"
+    },
+    {
+      "name": "layers (mobile): underground view shows own cells and hides others",
+      "ok": true,
+      "detail": "{\"pressed\":\"true\",\"cells\":35,\"unknown\":51,\"groups\":0}"
+    },
+    {
+      "name": "layers (mobile): cutaway drawn on request",
+      "ok": true,
+      "detail": "cutaways=1"
+    },
+    {
+      "name": "layers (mobile): orbit view hides buildings; cutaway off again",
+      "ok": true,
+      "detail": "{\"groups\":0,\"cells\":0,\"cut\":0}"
+    },
+    {
+      "name": "layers (mobile): surface view shows grouped buildings",
+      "ok": true,
+      "detail": "groups=20"
+    },
+    {
+      "name": "art (mobile): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "camera: ⌂ flies smoothly to the home planet and then follows it",
+      "ok": true,
+      "detail": "{\"frames\":35,\"ms\":719.6999999992549,\"monotonic\":true,\"first\":0.8,\"last\":21.6,\"centre\":{\"dx\":0,\"dy\":0},\"follow\":true}"
+    },
+    {
+      "name": "camera: dragging during a flight cancels it without snapping",
+      "ok": true,
+      "detail": "{\"flight\":false,\"z0\":10.17479040460023,\"z1\":10.17479040460023}"
+    },
+    {
+      "name": "camera: reduced motion cuts instantly",
+      "ok": true,
+      "detail": "{\"flight\":false,\"followId\":null}"
+    },
+    {
+      "name": "auto quality: slow frames switch high -> low once, with a notice",
+      "ok": true,
+      "detail": "{\"quality\":\"low\",\"auto\":true,\"toast\":\"Akıcılık için grafik kalitesi düşürüldü (ortalama kare 67 ms). Ayarlar ⚙'dan değiştirilebilir.\",\"hidden\":false}"
+    },
+    {
+      "name": "auto quality: a hand-picked \"high\" is never overridden",
+      "ok": true,
+      "detail": "{\"quality\":\"high\",\"auto\":false,\"toast\":\"\",\"hidden\":true}"
+    }
+  ]
+}

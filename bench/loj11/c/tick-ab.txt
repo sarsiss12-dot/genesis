@@ -1,21 +1,21 @@
-player 500k n 5
-   new mean/med/p95 0.0232 0.0192 0.0409 paired vs e1 % +3 +7 +6
-   e1 mean/med/p95 0.0224 0.0189 0.0393 paired vs e1 % +0 +0 +0
-AI 500k n 5
-   new mean/med/p95 0.0398 0.0298 0.1110 paired vs e1 % +27 +27 +25
-   e1 mean/med/p95 0.0318 0.0234 0.0835 paired vs e1 % +0 +0 +0
-AI 50k n 5
-   new mean/med/p95 0.0254 0.0208 0.0601 paired vs e1 % +21 +13 +23
-   e1 mean/med/p95 0.0214 0.0178 0.0505 paired vs e1 % +0 +0 +0
-AI 3k n 5
-   new mean/med/p95 0.0168 0.0140 0.0396 paired vs e1 % +23 +16 +44
-   e1 mean/med/p95 0.0137 0.0122 0.0273 paired vs e1 % +0 +0 +0
-4 AI 500k n 5
-   new mean/med/p95 0.0729 0.0544 0.1872 paired vs e1 % +19 +21 +17
-   e1 mean/med/p95 0.0615 0.0449 0.1588 paired vs e1 % +0 +0 +0
-200 vehicles n 5
-   new mean/med/p95 0.0889 0.0895 0.1252 paired vs e1 % +4 -0 -6
-   e1 mean/med/p95 0.0960 0.0912 0.1287 paired vs e1 % +0 +0 +0
-200 designs of 24 pieces n 5
-   new mean/med/p95 0.0887 0.0930 0.1131 paired vs e1 % +6 +7 +1
-   e1 mean/med/p95 0.0908 0.0915 0.1224 paired vs e1 % +0 +0 +0
+player 500k n 7
+   new mean/med/p95 0.0216 0.0202 0.0398 paired vs e1 % -1 +6 +6
+   e1 mean/med/p95 0.0218 0.0191 0.0376 paired vs e1 % +0 +0 +0
+AI 500k n 7
+   new mean/med/p95 0.0397 0.0297 0.1073 paired vs e1 % +17 +19 +24
+   e1 mean/med/p95 0.0336 0.0250 0.0886 paired vs e1 % +0 +0 +0
+AI 50k n 7
+   new mean/med/p95 0.0270 0.0215 0.0635 paired vs e1 % +29 +24 +39
+   e1 mean/med/p95 0.0217 0.0170 0.0493 paired vs e1 % +0 +0 +0
+AI 3k n 7
+   new mean/med/p95 0.0173 0.0145 0.0445 paired vs e1 % +20 +16 +52
+   e1 mean/med/p95 0.0147 0.0126 0.0295 paired vs e1 % +0 +0 +0
+4 AI 500k n 7
+   new mean/med/p95 0.0772 0.0571 0.2050 paired vs e1 % +23 +23 +25
+   e1 mean/med/p95 0.0626 0.0456 0.1675 paired vs e1 % +0 +0 +0
+200 vehicles n 7
+   new mean/med/p95 0.0816 0.0760 0.1320 paired vs e1 % -1 +1 -6
+   e1 mean/med/p95 0.0914 0.0890 0.1369 paired vs e1 % +0 +0 +0
+200 designs of 24 pieces n 7
+   new mean/med/p95 0.0916 0.0898 0.1215 paired vs e1 % +7 +8 +12
+   e1 mean/med/p95 0.0847 0.0835 0.1194 paired vs e1 % +0 +0 +0

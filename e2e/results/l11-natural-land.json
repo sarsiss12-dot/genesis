@@ -3,6 +3,7 @@
   "n": "land",
   "seed": "t1-a-b"
  },
+ "style": "mechanical",
  "at": {
   "components": 33,
   "steel": 73,
@@ -10,7 +11,7 @@
  },
  "taps": 127,
  "panels": 40,
- "seconds": 57,
+ "seconds": 37,
  "log": [
   [
    1,

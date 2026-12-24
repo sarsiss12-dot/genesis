@@ -7,7 +7,7 @@ import { sectorOf } from './coords';
 import { applyFinal, finalBlock, FINALS_MAX, placeFor, type GapAct } from './finals';
 import { findBody } from './orbit';
 import { restPeople } from './rest';
-import { carrierAdvice, carriers, STRAIN_H, type CarrierAdvice } from './carriers';
+import { bestOf, carrierAdvice, carrierOptions, carriers, paysWithin, STRAIN_H, type CarrierAdvice } from './carriers';
 import { GATE_H, haulTicks, roadsOf } from './haul';
 import { booked, handOf, isDepot, pairs, storeCap, storesAt, sumOf, teamsBusy, teamsMax } from './stores';
 import { MATERIAL_LABEL } from './economy';
@@ -139,7 +139,12 @@ export function carrierOffer(state: GameState, st: PoliticalState, col: Colony):
   offers.set(col, { key, offer });
   return offer;
 }
-const offers = new WeakMap<Colony, { key: string; offer: CarrierAdvice | null }>();
+/** The best carrier there is although it does not pay in time; asked only while goods lie about. */
+function slowOffer(state: GameState, st: PoliticalState, col: Colony): CarrierAdvice | null {
+  const o = offers.get(col)!;
+  return (o.slow ??= [bestOf(carrierOptions(state, st, findBody(state, col.bodyId)!, col, (cls) => finalBlock(state, st, col, { kind: 'vehicle', cls, role: 'transport' }) === null) ?? [])])[0]!;
+}
+const offers = new WeakMap<Colony, { key: string; offer: CarrierAdvice | null; slow?: [CarrierAdvice | null] }>();
 /** Once a day, with the player's leave: the proposed carrier becomes a final order like any other. */
 export function investDay(state: GameState, st: PoliticalState, col: Colony): void {
   if (!col.invest || col.haul?.mode === 'manual' || (col.finals?.length ?? 0) >= FINALS_MAX) return;
@@ -165,12 +170,15 @@ export function haulTroubles(state: GameState, st: PoliticalState, col: Colony):
   const cut = loads.filter((l) => l.step === 'ready' && l.unit === undefined && roads(l.a, l.b) === null);
   const strained = (col.strain ?? 0) >= STRAIN_H;
   const wait = loads.filter((l) => l.step === 'ready' && l.unit === undefined);
-  const advice = strained || cut.length ? carrierOffer(state, st, col) : null;
+  const paying = strained || cut.length ? carrierOffer(state, st, col) : null;
+  // None that pays in time: the best there is all the same, with its days; the player decides, the automation leaves it.
+  const slow = !paying && strained && wait.length ? slowOffer(state, st, col) : null;
+  const advice = paying ?? slow;
   const act = advice ? { act: { kind: 'carrier' as const, advice } } : {};
   if (cut.length) out.push({ id: 'route', text: `rota yok: s${cut[0]!.a} → s${cut[0]!.b} arasında ekiplerin geçeceği yol yok (${cut.reduce((a, l) => a + sumOf(l.stock), 0)} t bekliyor)`, ...act });
   if (strained && wait.length) {
     const old = Math.floor(Math.max(...wait.map((l) => state.tick - l.born)) / H);
-    out.push({ id: 'carrier', text: `taşıyıcı yetişmiyor: ${wait.reduce((a, l) => a + sumOf(l.stock), 0)} t sırada, en eskisi ${old} saattir${advice ? '' : ' · bu yollara uygun hazır taşıyıcı yok'}`, ...(cut.length ? {} : act) });
+    out.push({ id: 'carrier', text: `taşıyıcı yetişmiyor: ${wait.reduce((a, l) => a + sumOf(l.stock), 0)} t sırada, en eskisi ${old} saattir${paying ? '' : slow ? ` · bu yük için yeni taşıyıcı bedelini ~${slow.days} günde çıkarır (otomasyonun sınırı ${paysWithin(slow)})` : ' · bu yollara uygun hazır taşıyıcı yok'}`, ...(cut.length ? {} : act) });
   }
   // Vehicles that cannot go on, in their own words.
   const stuck = carriers(state, st.id, body).filter((u) => u.vehicle!.warn);

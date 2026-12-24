@@ -4,6 +4,7 @@
   "seed": "t1-a-b",
   "bio": true
  },
+ "style": "biological",
  "at": {
   "components": 33,
   "steel": 73,
@@ -11,7 +12,7 @@
  },
  "taps": 127,
  "panels": 40,
- "seconds": 41,
+ "seconds": 38,
  "log": [
   [
    1,

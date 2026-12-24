@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { activeOrders, CREW_LEAD_H } from '../src/sim/life';
 import { createSave, loadSave } from '../src/persist/save';
 import { validateState } from '../src/persist/validate';
-import { aboard, carrierAdvice, STRAIN_H, STRANDED_H, tripOf, type HaulCommand } from '../src/sim/carriers';
+import { aboard, carrierAdvice, paysWithin, STRAIN_H, STRANDED_H, tripOf, type CarrierAdvice, type HaulCommand } from '../src/sim/carriers';
+import { haulTroubles } from '../src/sim/haulView';
 import { validateCommand, type Command } from '../src/sim/commands';
 import { sectorCenter } from '../src/sim/coords';
 import { awaited, newLoad, roadsOf, setAside } from '../src/sim/haul';
@@ -516,6 +517,11 @@ describe('LOJİSTİK-1 B: nobody starves, nobody is locked out', () => {
     w.st.research!.done = [...new Set([...w.st.research!.done, 'C_VEHICLES'])].sort();
     // LOJİSTİK-1.1: 300 t once are no work for a vehicle that costs 200 points; the same every day, with no end in sight, are (declared set-up).
     expect(carrierAdvice(w.s.state, w.st, w.body, w.col)).toBeNull();
+    // The player is told so, with the days it would take, and may order it all the same; not that there is no vehicle.
+    const told = haulTroubles(w.s.state, w.st, w.col).find((t) => t.id === 'carrier')!;
+    const slow = (told.act as { advice: CarrierAdvice }).advice;
+    expect(slow.days).toBeGreaterThan(paysWithin(slow));
+    expect(told.text).toContain(`~${slow.days} günde çıkarır (otomasyonun sınırı ${paysWithin(slow)})`);
     // They have lain there for hours: the longer time to pay for itself is for the way that needs it (1.1 C).
     delete w.col.dug;
     for (const l of w.col.loads!) l.born -= 300;

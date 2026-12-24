@@ -448,9 +448,14 @@ function getsTo(body: Body, owner: Id, h: Hauler, here: number, to: number): boo
  * further one is asked about what is left; one at a time, and none while another is being made.
  */
 export function carrierAdvice(state: GameState, st: PoliticalState, body: Body, col: Colony, can: (cls: VehicleClass) => boolean = () => true): CarrierAdvice | null {
+  return bestOf((carrierOptions(state, st, body, col, can) ?? []).filter((a) => a.days <= paysWithin(a)));
+}
+/** Days a carrier may take to pay for itself: twice as long where goods lie because nobody can fetch them. */
+export const paysWithin = (a: Pick<CarrierAdvice, 'relief'>): number => PAYS_DAYS * (a.relief ? 2 : 1);
+/** Where nobody gets on foot the one that moves most is worth most; else the one that pays soonest. */
+export function bestOf(list: readonly CarrierAdvice[]): CarrierAdvice | null {
   let best: CarrierAdvice | null = null;
-  // Where nobody gets on foot the one that moves most is worth most; else the one that pays soonest.
-  for (const a of carrierOptions(state, st, body, col, can) ?? []) if (a.days <= PAYS_DAYS * (a.relief ? 2 : 1) && (!best || a.days < best.days || (a.days === best.days && a.tpd > best.tpd))) best = a;
+  for (const a of list) if (!best || a.days < best.days || (a.days === best.days && a.tpd > best.tpd)) best = a;
   return best;
 }
 /** Every carrier that would save something on what is left to carry, with the days until it has paid for itself; null: nothing to ask about. */

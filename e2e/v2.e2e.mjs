@@ -89,7 +89,7 @@ async function touch(page, ctx, baseUrl, c, check) {
   await wait(page);
   // --- natural start: the editor is an offer, and what cannot be built can be kept as a draft.
   const simple = await page.evaluate((M) => ({ advanced: !!document.querySelector(`${M} [data-role="vp-advanced"]`), tpls: document.querySelectorAll(`${M} [data-tpl]`).length, slots: document.querySelectorAll(`${M} [data-slot]`).length, editor: !!document.querySelector('#design-editor') }), M);
-  await page.locator(`${M} [data-role="vp-preview"]`).scrollIntoViewIfNeeded();
+  await page.locator(`${M} [data-role="vp-preview"]`).evaluate((e) => e.scrollIntoView({ block: 'nearest' }));
   await shot('01-simple');
   check(`v2 (${n}): the simple screen stays as it was and offers the editor`, simple.advanced && simple.tpls >= 3 && simple.slots >= 5 && !simple.editor, JSON.stringify(simple));
   await page.locator(`${M} [data-role="vp-advanced"]`).tap();
@@ -207,7 +207,7 @@ async function touch(page, ctx, baseUrl, c, check) {
   await page.locator(`${M} [data-slot="sensor"]`).selectOption(c.other);
   await wait(page);
   const after = await run(page, '({ pieces: ui.pieces, tank: ui.place?.tank, sensor: ui.parts.sensor })');
-  await page.locator(`${M} [data-role="vp-preview"]`).scrollIntoViewIfNeeded();
+  await page.locator(`${M} [data-role="vp-preview"]`).evaluate((e) => e.scrollIntoView({ block: 'nearest' }));
   await shot('10-simple-again');
   check(`v2 (${n}): the simple screen keeps what was placed by hand, also when a part is changed there`, after.sensor === c.other && JSON.stringify(after.pieces) === JSON.stringify(kept.pieces) && kept.pieces.length === 3 && JSON.stringify(after.tank) === JSON.stringify(kept.place?.tank) && (await page.locator(`${M} [data-role="vp-reset"]`).count()) === 1, JSON.stringify(after));
   await page.locator(`${M} [data-role="vp-advanced"]`).tap();

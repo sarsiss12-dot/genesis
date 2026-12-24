@@ -4,6 +4,7 @@
   "seed": "k1-ui",
   "sea": true
  },
+ "style": "mechanical",
  "at": {
   "components": 33,
   "steel": 73,
@@ -11,7 +12,7 @@
  },
  "taps": 121,
  "panels": 38,
- "seconds": 53,
+ "seconds": 43,
  "log": [
   [
    1,
