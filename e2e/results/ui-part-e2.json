@@ -1,0 +1,320 @@
+{
+  "when": "2026-12-24T04:21:06.294Z",
+  "commit": "3484ee8",
+  "parts": [
+    "e2"
+  ],
+  "chromium": "158.0.8127.88",
+  "results": [
+    {
+      "name": "e2 (land 863x360): the abundance setting says that it changes deposits only",
+      "ok": true,
+      "detail": "üretim hızı veya tükenme hızı değildir. Yalnız ◆ sonlu yatakları etkiler; ∞ çevresel ve ↻ yenilenebilir kaynaklar gezegenin kendisinden gelir ve değişmez. En düşük ayarda da ilk üretim zinciri vardır."
+    },
+    {
+      "name": "e2 (land 863x360): the card offers the tile's own sources with regime mark, yield and suitability, and names what the tile does not have",
+      "ok": true,
+      "detail": "{\"offers\":[[\"stone\",\"SiOₓ∞ 15\",\"Yüzey taşı (çevresel (tükenmez, düşük verim)): Silikat (taş), verim %39,9, çok uygun\"],[\"flora\",\"↻ 5,5\",\"Yabani biyokütle (yenilenebilir (yerel stok)): Endüstriyel biyokütle, verim %14,5, uygun\"],[\"sand\",\"Si∞ 4,5\",\"Silisli kum (çevresel (tükenmez, düşük verim)): Silisyum, verim %11,9, uygun\"],[\"rust\",\"Fe∞ 3,9\",\"Demirli kum (çevresel (tükenmez, düşük verim)): Demir, verim %10,3, uygun\"],[\"clay\",\"Al∞ 3\",\"Alüminyumlu kil (çevresel (tükenmez, düşük verim)): Alüminyum, verim %7,8, uygun\"],[\"organic\",\"C∞ 2,7\",\"Organik çökel (çevresel (tükenmez, düşük verim)): Karbon, verim %7,2, uygun\"],[\"air\",\"C∞ 0,1\",\"Havadan karbon (çevresel (tükenmez, düşük verim)): Karbon, verim %0,3, çok zayıf\"]],\"none\":\"Bu karoda yok: Borlu tuz kabuğu, Tuzdan magnezyum, Tuzdan lityum\"}"
+    },
+    {
+      "name": "e2 (land 863x360): the mine beside it is marked as a finite deposit with its reserve",
+      "ok": true,
+      "detail": "◆ sonlu yatak · ~7.200 t kalan (tahmini) · en çok 16 t/sa · verim %88"
+    },
+    {
+      "name": "e2 (land 863x360): tapped, the chosen source is worked: output, energy per tonne, cost against a deposit, and an open flow that is never a number without end",
+      "ok": true,
+      "detail": "{\"env\":232,\"real\":\"16 t/sason saat\",\"name\":\"∞ Yüzey taşı\",\"info\":\"Verim %39,9 (çok uygun) · en çok 16 t/sa · 6 kWh/t · yatağın 2,5 katı emek ve enerji\",\"regime\":\"∞ Çevresel: tükenmez açık akış, yatak rezervinden düşmez\",\"all\":\"SiOₓ∞ Yüzey taşıseçtiğiniz kaynak · Silikat (taş)16 t/sason saatVerim %39,9 (çok uygun) · en çok 16 t/sa · 6 kWh/t · yatağın 2,5 katı emek ve enerji∞ Çevresel: tükenmez açık"
+    },
+    {
+      "name": "e2 (land 863x360): the card fits at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"small\":0,\"screen\":true},{\"k\":120,\"out\":0,\"small\":0,\"screen\":true},{\"k\":100,\"out\":0,\"small\":0,\"screen\":true}]"
+    },
+    {
+      "name": "e2 (land 863x360): with the mineral layer the selected tile shows its surroundings with ∞ or ↻ apart from the square deposits, not over each other",
+      "ok": true,
+      "detail": "[{\"own\":[\"∞ SiOₓ\",\"↻ Bio\",\"∞ Si\",\"∞ Fe\",\"∞ Al\",\"∞ C\"],\"over\":false},{\"own\":[\"∞ SiOₓ\",\"↻ Bio\",\"∞ Si\",\"∞ Fe\",\"∞ Al\",\"∞ C\"],\"over\":false},{\"own\":[\"∞ SiOₓ\",\"↻ Bio\",\"∞ Si\",\"∞ Fe\",\"∞ Al\",\"∞ C\"],\"over\":false}]"
+    },
+    {
+      "name": "e2 (land 863x360): the stock list filters raw, processed and short",
+      "ok": true,
+      "detail": "{\"raw\":[\"silicate\",\"carbon\",\"iron\",\"nickel\",\"copper\",\"aluminum\",\"titanium\",\"silicon\"],\"made\":[\"steel\",\"wire\",\"alloy\",\"components\",\"fuel\",\"block\",\"highAlloy\",\"refractory\",\"semiconductor\",\"ceramic\",\"composite\",\"cell\"],\"short\":[\"silicate\",\"nickel\",\"titanium\",\"steel\",\"wire\",\"alloy\",\"components\",\"fuel\",\"block\",\"highAlloy\",\"refractory\",\"semiconductor\",\"ceramic\",\"composite\",\"cell\"],\"all\":32}"
+    },
+    {
+      "name": "e2 (land 863x360): four real structural alloys side by side: inputs, waste, energy, labour, cost, properties; the one without its input says so",
+      "ok": true,
+      "detail": "{\"steel\":\"Karbon çeliği2 demir + 1 karbon → 2 t + 1 t artık18,8 kWh/t · 31,3 kişi-sa/t · maliyet 4\",\"steel.nickel\":\"Demir-nikel alaşımı2 demir + 1 nikel → 2 t + 1 t artık18,8 kWh/t · 31,3 kişi-sa/t · maliyet 5dayanım %95 · ısı %110eksik girdi: nikel (0 t)\",\"steel.silicon\":\"Demir-silisyum alaşımı2 demir + 1 silisyum → 2 t + 1 t artık28,1 kWh/t · 46,9 kişi-sa/t · maliyet 5kütle %97 · dayanım %85\",\"steel.aluminum\":\"Alüminyum taşıyıcı profil5 alüminyum → 2 t + 3 t artık37,5 kWh/t · 62,5 kişi-sa/t · maliyet 9,5kütle %60 · dayanım %70 · ısı %50\"}"
+    },
+    {
+      "name": "e2 (land 863x360): the comparison fits at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"small\":0,\"screen\":true},{\"k\":120,\"out\":0,\"small\":0,\"screen\":true},{\"k\":100,\"out\":0,\"small\":0,\"screen\":true}]"
+    },
+    {
+      "name": "e2 (land 863x360): the wish for a light alloy is followed and the stock tells its mixed quality",
+      "ok": true,
+      "detail": "{\"prefer\":\"light\",\"quality\":[828,872,784,1000],\"line\":\"Stok niteliği (ağırlıklı ortalama): kütle %83 · dayanım %87 · ısı %78\",\"on\":\"true\"}"
+    },
+    {
+      "name": "e2 (land 863x360): digging leaves a heap; its contents are read only with the survey, then won back and the rock filled back",
+      "ok": true,
+      "detail": "{\"h0\":{\"t\":5278,\"parts\":0,\"back\":0,\"rework\":0,\"way\":\"auto\",\"text\":\"Artık yığınları: 2 karoda 5.278 tBileşenler ayırt edilmedi: İleri jeoloji (ölçüm) gerekirOtomatikBekletHep geri doldurBoş kalan rafineri işi bileşenleri geri kazanır; yığın madeni yavaşlatınca kaya geri doldurulur.\"},\"h1\":{\"t\":95678,\"parts\":400,\"back\":0,\"rework\":0,\"way\":\"auto\",\"text\":\"Artık yığınları: 2 karoda 95.678 tBileşenler ayırt edilmedi: İleri jeoloji (ölçüm) gerekirOtomatikBekletHep geri doldurBoş kalan rafineri işi bileşenleri geri kazanır; yığın madeni yavaşlatınca kaya geri doldurulur.\"},\"h2\":{\"t\":90618,\"parts\":328,\"back\":5166,\"rework\":72,\"way\":\"fill\",\"text\":\"Artık yığınları: 2 karoda 90.618 t · geri kazanılan 72 tAyrılmamış: Ti 328 tOtomatikBekletHep geri doldurKaya hemen geri doldurulur (maden işi −%10); boş kalan rafineri işi bileşenleri geri kazanır.\"}}"
+    },
+    {
+      "name": "e2 (land 863x360): the flow of the last hour names what was dug, won back and made, with its input and waste",
+      "ok": true,
+      "detail": "Üretim akışı (son saat)◆ Maden: silikat (taş) +20 tÇevre: ∞ silikat (taş) +21 tArtıktan: titanyum +3 tRafineri · Bakır iletken: −3 bakır → +2 iletken tel (1 t artık)Rafineri · Alüminyum alaşımı: −3 alüminyum → +1 hafif alaşım (2 t artık)Rafineri · Alüminyum taşıyıcı profil: −5 alüminyum → +2 yapısal alaşım (3 t artık)"
+    },
+    {
+      "name": "e2 (land 863x360): tailings and flow fit at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"small\":0,\"screen\":true},{\"k\":120,\"out\":0,\"small\":0,\"screen\":true},{\"k\":100,\"out\":0,\"small\":0,\"screen\":true}]"
+    },
+    {
+      "name": "e2 (land 863x360): saved and loaded, source, wish and quality are the same",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "e2 (land 863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "e2 (land bio-organic 640x360): the card offers the tile's own sources with regime mark, yield and suitability, and names what the tile does not have",
+      "ok": true,
+      "detail": "{\"offers\":[[\"stone\",\"SiOₓ∞ 9,5\",\"Yüzey taşı (çevresel (tükenmez, düşük verim)): Silikat (taş), verim %24,8, çok uygun\"],[\"flora\",\"↻ 5,3\",\"Yabani biyokütle (yenilenebilir (yerel stok)): Endüstriyel biyokütle, verim %13,8, uygun\"],[\"sand\",\"Si∞ 4,6\",\"Silisli kum (çevresel (tükenmez, düşük verim)): Silisyum, verim %12,2, uygun\"],[\"clay\",\"Al∞ 2,6\",\"Alüminyumlu kil (çevresel (tükenmez, düşük verim)): Alüminyum, verim %6,9, uygun\"],[\"organic\",\"C∞ 2,6\",\"Organik çökel (çevresel (tükenmez, düşük verim)): Karbon, verim %6,8, uygun\"],[\"rust\",\"Fe∞ 1,9\",\"Demirli kum (çevresel (tükenmez, düşük verim)): Demir, verim %5, zayıf\"],[\"borate\",\"B∞ 1,2\",\"Borlu tuz kabuğu (çevresel (tükenmez, düşük verim)): Bor, verim %3,3, zayıf\"],[\"brine\",\"Mgkilitli\",\"Tuzdan magnezyum (yenilenebilir (yerel stok)): Magnezyum, verim %0,8, çok zayıf\"],[\"air\",\"C∞ 0,1\",\"Havadan karbon (çevresel (tükenmez, düşük verim)): Karbon, verim %0,3, çok zayıf\"],[\"brineLi\",\"Likilitli\",\"Tuzdan lityum (yenilenebilir (yerel stok)): Lityum, verim %0,1, çok zayıf\"]],\"none\":\"\"}"
+    },
+    {
+      "name": "e2 (land bio-organic 640x360): the mine beside it is marked as a finite deposit with its reserve",
+      "ok": true,
+      "detail": "◆ sonlu yatak · ~5.000 t kalan (tahmini) · en çok 19 t/sa"
+    },
+    {
+      "name": "e2 (land bio-organic 640x360): tapped, the chosen source is worked: output, energy per tonne, cost against a deposit, and an open flow that is never a number without end",
+      "ok": true,
+      "detail": "{\"env\":116,\"real\":\"9,7 t/sason saat\",\"name\":\"∞ Yüzey taşı\",\"info\":\"Verim %24,8 (çok uygun) · en çok 9,7 t/sa · 10 kWh/t · yatağın 4 katı emek ve enerji\",\"regime\":\"∞ Çevresel: tükenmez açık akış, yatak rezervinden düşmez\",\"all\":\"SiOₓ∞ Yüzey taşıseçtiğiniz kaynak · Silikat (taş)9,7 t/sason saatVerim %24,8 (çok uygun) · en çok 9,7 t/sa · 10 kWh/t · yatağın 4 katı emek ve enerji∞ Çevresel: tükenmez aç"
+    },
+    {
+      "name": "e2 (land bio-organic 640x360): the card fits at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"small\":0,\"screen\":true},{\"k\":120,\"out\":0,\"small\":0,\"screen\":true},{\"k\":100,\"out\":0,\"small\":0,\"screen\":true}]"
+    },
+    {
+      "name": "e2 (land bio-organic 640x360): with the mineral layer the selected tile shows its surroundings with ∞ or ↻ apart from the square deposits, not over each other",
+      "ok": true,
+      "detail": "[{\"own\":[\"∞ SiOₓ\",\"↻ Bio\",\"∞ Si\",\"∞ Al\",\"∞ C\",\"∞ Fe\",\"∞ B\",\"↻ Mg\",\"↻ Li\"],\"over\":false},{\"own\":[\"∞ SiOₓ\",\"↻ Bio\",\"∞ Si\",\"∞ Al\",\"∞ C\",\"∞ Fe\",\"∞ B\",\"↻ Mg\",\"↻ Li\"],\"over\":false},{\"own\":[\"∞ SiOₓ\",\"∞ Si\",\"∞ C\",\"∞ B\"],\"over\":false}]"
+    },
+    {
+      "name": "e2 (land bio-organic 640x360): the stock list filters raw, processed and short",
+      "ok": true,
+      "detail": "{\"raw\":[\"silicate\",\"carbon\",\"iron\",\"nickel\",\"copper\",\"aluminum\",\"titanium\",\"silicon\"],\"made\":[\"steel\",\"wire\",\"alloy\",\"components\",\"fuel\",\"biomass\",\"block\",\"highAlloy\",\"refractory\",\"semiconductor\",\"ceramic\",\"composite\",\"cell\"],\"short\":[\"silicate\",\"nickel\",\"titanium\",\"steel\",\"wire\",\"alloy\",\"components\",\"fuel\",\"block\",\"highAlloy\",\"refractory\",\"semiconductor\",\"ceramic\",\"composite\",\"cell\"],\"all\":32}"
+    },
+    {
+      "name": "e2 (land bio-organic 640x360): four real structural alloys side by side: inputs, waste, energy, labour, cost, properties; the one without its input says so",
+      "ok": true,
+      "detail": "{\"steel\":\"Karbon çeliği · son saat 4 t2 demir + 1 karbon → 2 t + 1 t artık18,8 kWh/t · 31,3 kişi-sa/t · maliyet 4\",\"steel.nickel\":\"Demir-nikel alaşımı2 demir + 1 nikel → 2 t + 1 t artık18,8 kWh/t · 31,3 kişi-sa/t · maliyet 5dayanım %95 · ısı %110eksik girdi: nikel (0 t)\",\"steel.silicon\":\"Demir-silisyum alaşımı2 demir + 1 silisyum → 2 t + 1 t artık28,1 kWh/t · 46,9 kişi-sa/t · maliyet 5kütle %97 · dayanım %85\",\"steel.aluminum\":\"Alüminyum taşıyıcı profil5 alüminyum → 2 t + 3 t artık37,5 kWh/t · 62,5 kişi-sa/t · maliyet 9,5kütle %60 · dayanım %70 · ısı %50\"}"
+    },
+    {
+      "name": "e2 (land bio-organic 640x360): the comparison fits at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"small\":0,\"screen\":true},{\"k\":120,\"out\":0,\"small\":0,\"screen\":true},{\"k\":100,\"out\":0,\"small\":0,\"screen\":true}]"
+    },
+    {
+      "name": "e2 (land bio-organic 640x360): the wish for a light alloy is followed and the stock tells its mixed quality",
+      "ok": true,
+      "detail": "{\"prefer\":\"light\",\"quality\":[976,980,970,1000],\"line\":\"Stok niteliği (ağırlıklı ortalama): kütle %98 · dayanım %98 · ısı %97\",\"on\":\"true\"}"
+    },
+    {
+      "name": "e2 (land bio-organic 640x360): digging leaves a heap; its contents are read only with the survey, then won back and the rock filled back",
+      "ok": true,
+      "detail": "{\"h0\":{\"t\":2564,\"parts\":0,\"back\":0,\"rework\":0,\"way\":\"auto\",\"text\":\"Artık yığınları: 1 karoda 2.564 tBileşenler ayırt edilmedi: İleri jeoloji (ölçüm) gerekirOtomatikBekletHep geri doldurBoş kalan rafineri işi bileşenleri geri kazanır; yığın madeni yavaşlatınca kaya geri doldurulur.\"},\"h1\":{\"t\":92964,\"parts\":400,\"back\":0,\"rework\":0,\"way\":\"auto\",\"text\":\"Artık yığınları: 1 karoda 92.964 tBileşenler ayırt edilmedi: İleri jeoloji (ölçüm) gerekirOtomatikBekletHep geri doldurBoş kalan rafineri işi bileşenleri geri kazanır; yığın madeni yavaşlatınca kaya geri doldurulur.\"},\"h2\":{\"t\":57042,\"parts\":352,\"back\":36000,\"rework\":48,\"way\":\"fill\",\"text\":\"Artık yığınları: 1 karoda 57.042 t · geri kazanılan 48 tAyrılmamış: Ti 352 tOtomatikBekletHep geri doldurKaya hemen geri doldurulur (maden işi −%10); boş kalan rafineri işi bileşenleri geri kazanır.\"}}"
+    },
+    {
+      "name": "e2 (land bio-organic 640x360): the flow of the last hour names what was dug, won back and made, with its input and waste",
+      "ok": true,
+      "detail": "Üretim akışı (son saat)◆ Maden: silikat (taş) +20 tÇevre: ∞ silikat (taş) +13 tArtıktan: titanyum +2 tRafineri · Alüminyum alaşımı: −3 alüminyum → +1 hafif alaşım (2 t artık)Rafineri · Alüminyum taşıyıcı profil: −5 alüminyum → +2 yapısal alaşım (3 t artık)"
+    },
+    {
+      "name": "e2 (land bio-organic 640x360): tailings and flow fit at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"small\":0,\"screen\":true},{\"k\":120,\"out\":0,\"small\":0,\"screen\":true},{\"k\":100,\"out\":0,\"small\":0,\"screen\":true}]"
+    },
+    {
+      "name": "e2 (land bio-organic 640x360): with the technology magnesium is washed out of the sea, from a stock that shrinks and comes back",
+      "ok": true,
+      "detail": "{\"won\":20,\"drawn\":11000,\"text\":\"↻ Yenilenebilir: karonun suyunda 289/300 t çözünmüş; günde 6 t yenilenir, azaldıkça verim düşer\"}"
+    },
+    {
+      "name": "e2 (land bio-organic 640x360): saved and loaded, source, wish and quality are the same",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "e2 (land bio-organic 640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "e2 (subsea 640x360): the card offers the tile's own sources with regime mark, yield and suitability, and names what the tile does not have",
+      "ok": true,
+      "detail": "{\"offers\":[[\"stone\",\"SiOₓ∞ 11\",\"Yüzey taşı (çevresel (tükenmez, düşük verim)): Silikat (taş), verim %28,4, çok uygun\"],[\"flora\",\"↻ 5,4\",\"Yabani biyokütle (yenilenebilir (yerel stok)): Endüstriyel biyokütle, verim %14,2, uygun\"],[\"sand\",\"Si∞ 2,8\",\"Silisli kum (çevresel (tükenmez, düşük verim)): Silisyum, verim %7,5, uygun\"],[\"clay\",\"Al∞ 2,2\",\"Alüminyumlu kil (çevresel (tükenmez, düşük verim)): Alüminyum, verim %5,9, zayıf\"],[\"organic\",\"C∞ 1,8\",\"Organik çökel (çevresel (tükenmez, düşük verim)): Karbon, verim %4,8, zayıf\"],[\"rust\",\"Fe∞ 1,7\",\"Demirli kum (çevresel (tükenmez, düşük verim)): Demir, verim %4,5, zayıf\"],[\"borate\",\"B∞ 1\",\"Borlu tuz kabuğu (çevresel (tükenmez, düşük verim)): Bor, verim %2,8, zayıf\"],[\"brine\",\"Mgkilitli\",\"Tuzdan magnezyum (yenilenebilir (yerel stok)): Magnezyum, verim %1,1, çok zayıf\"],[\"air\",\"C∞ 0,1\",\"Havadan karbon (çevresel (tükenmez, düşük verim)): Karbon, verim %0,3, çok zayıf\"],[\"brineLi\",\"Likilitli\",\"Tuzdan lityum (yenilenebilir (yerel stok)): Lityum, verim %0,2, çok zayıf\"]],\"none\":\"\"}"
+    },
+    {
+      "name": "e2 (subsea 640x360): the mine beside it is marked as a finite deposit with its reserve",
+      "ok": true,
+      "detail": "◆ sonlu yatak · ~5.000 t kalan (tahmini) · en çok 19 t/sa"
+    },
+    {
+      "name": "e2 (subsea 640x360): tapped, the chosen source is worked: output, energy per tonne, cost against a deposit, and an open flow that is never a number without end",
+      "ok": true,
+      "detail": "{\"env\":132,\"real\":\"11 t/sason saat\",\"name\":\"∞ Yüzey taşı\",\"info\":\"Verim %28,4 (çok uygun) · en çok 11 t/sa · 9 kWh/t · yatağın 3,5 katı emek ve enerji\",\"regime\":\"∞ Çevresel: tükenmez açık akış, yatak rezervinden düşmez\",\"all\":\"SiOₓ∞ Yüzey taşıseçtiğiniz kaynak · Silikat (taş)11 t/sason saatVerim %28,4 (çok uygun) · en çok 11 t/sa · 9 kWh/t · yatağın 3,5 katı emek ve enerji∞ Çevresel: tükenmez açık"
+    },
+    {
+      "name": "e2 (subsea 640x360): the card fits at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"small\":0,\"screen\":true},{\"k\":120,\"out\":0,\"small\":0,\"screen\":true},{\"k\":100,\"out\":0,\"small\":0,\"screen\":true}]"
+    },
+    {
+      "name": "e2 (subsea 640x360): with the mineral layer the selected tile shows its surroundings with ∞ or ↻ apart from the square deposits, not over each other",
+      "ok": true,
+      "detail": "[{\"own\":[\"∞ SiOₓ\",\"↻ Bio\",\"∞ Si\",\"∞ Al\",\"∞ C\",\"∞ Fe\",\"∞ B\",\"↻ Mg\",\"↻ Li\"],\"over\":false},{\"own\":[\"∞ SiOₓ\",\"↻ Bio\",\"∞ Si\",\"∞ Al\",\"∞ C\",\"∞ Fe\",\"∞ B\",\"↻ Mg\"],\"over\":false},{\"own\":[\"∞ SiOₓ\",\"∞ Si\",\"∞ C\",\"∞ B\"],\"over\":false}]"
+    },
+    {
+      "name": "e2 (subsea 640x360): the stock list filters raw, processed and short",
+      "ok": true,
+      "detail": "{\"raw\":[\"silicate\",\"carbon\",\"iron\",\"nickel\",\"copper\",\"aluminum\",\"titanium\",\"silicon\"],\"made\":[\"steel\",\"wire\",\"alloy\",\"components\",\"fuel\",\"biomass\",\"block\",\"highAlloy\",\"refractory\",\"semiconductor\",\"ceramic\",\"composite\",\"cell\"],\"short\":[\"silicate\",\"nickel\",\"titanium\",\"steel\",\"wire\",\"alloy\",\"components\",\"fuel\",\"block\",\"highAlloy\",\"refractory\",\"semiconductor\",\"ceramic\",\"composite\",\"cell\"],\"all\":32}"
+    },
+    {
+      "name": "e2 (subsea 640x360): four real structural alloys side by side: inputs, waste, energy, labour, cost, properties; the one without its input says so",
+      "ok": true,
+      "detail": "{\"steel\":\"Karbon çeliği2 demir + 1 karbon → 2 t + 1 t artık18,8 kWh/t · 31,3 kişi-sa/t · maliyet 4\",\"steel.nickel\":\"Demir-nikel alaşımı2 demir + 1 nikel → 2 t + 1 t artık18,8 kWh/t · 31,3 kişi-sa/t · maliyet 5dayanım %95 · ısı %110eksik girdi: nikel (0 t)\",\"steel.silicon\":\"Demir-silisyum alaşımı2 demir + 1 silisyum → 2 t + 1 t artık28,1 kWh/t · 46,9 kişi-sa/t · maliyet 5kütle %97 · dayanım %85\",\"steel.aluminum\":\"Alüminyum taşıyıcı profil5 alüminyum → 2 t + 3 t artık37,5 kWh/t · 62,5 kişi-sa/t · maliyet 9,5kütle %60 · dayanım %70 · ısı %50\"}"
+    },
+    {
+      "name": "e2 (subsea 640x360): the comparison fits at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"small\":0,\"screen\":true},{\"k\":120,\"out\":0,\"small\":0,\"screen\":true},{\"k\":100,\"out\":0,\"small\":0,\"screen\":true}]"
+    },
+    {
+      "name": "e2 (subsea 640x360): the wish for a light alloy is followed and the stock tells its mixed quality",
+      "ok": true,
+      "detail": "{\"prefer\":\"light\",\"quality\":[927,945,910,1000],\"line\":\"Stok niteliği (ağırlıklı ortalama): kütle %93 · dayanım %95 · ısı %91\",\"on\":\"true\"}"
+    },
+    {
+      "name": "e2 (subsea 640x360): digging leaves a heap; its contents are read only with the survey, then won back and the rock filled back",
+      "ok": true,
+      "detail": "{\"h0\":{\"t\":2672,\"parts\":0,\"back\":0,\"rework\":0,\"way\":\"auto\",\"text\":\"Artık yığınları: 1 karoda 2.672 tBileşenler ayırt edilmedi: İleri jeoloji (ölçüm) gerekirOtomatikBekletHep geri doldurBoş kalan rafineri işi bileşenleri geri kazanır; yığın madeni yavaşlatınca kaya geri doldurulur.\"},\"h1\":{\"t\":93072,\"parts\":400,\"back\":0,\"rework\":0,\"way\":\"auto\",\"text\":\"Artık yığınları: 1 karoda 93.072 tBileşenler ayırt edilmedi: İleri jeoloji (ölçüm) gerekirOtomatikBekletHep geri doldurBoş kalan rafineri işi bileşenleri geri kazanır; yığın madeni yavaşlatınca kaya geri doldurulur.\"},\"h2\":{\"t\":57161,\"parts\":328,\"back\":36000,\"rework\":72,\"way\":\"fill\",\"text\":\"Artık yığınları: 1 karoda 57.161 t · geri kazanılan 72 tAyrılmamış: Ti 328 tOtomatikBekletHep geri doldurKaya hemen geri doldurulur (maden işi −%10); boş kalan rafineri işi bileşenleri geri kazanır.\"}}"
+    },
+    {
+      "name": "e2 (subsea 640x360): the flow of the last hour names what was dug, won back and made, with its input and waste",
+      "ok": false,
+      "detail": "Üretim akışı (son saat)"
+    },
+    {
+      "name": "e2 (subsea 640x360): tailings and flow fit at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"small\":0,\"screen\":true},{\"k\":120,\"out\":0,\"small\":0,\"screen\":true},{\"k\":100,\"out\":0,\"small\":0,\"screen\":true}]"
+    },
+    {
+      "name": "e2 (subsea 640x360): with the technology magnesium is washed out of the sea, from a stock that shrinks and comes back",
+      "ok": true,
+      "detail": "{\"won\":29,\"drawn\":18000,\"text\":\"↻ Yenilenebilir: karonun suyunda 282/300 t çözünmüş; günde 6 t yenilenir, azaldıkça verim düşer\"}"
+    },
+    {
+      "name": "e2 (subsea 640x360): saved and loaded, source, wish and quality are the same",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "e2 (subsea 640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "e2 (subsea bio-organic 863x360): the card offers the tile's own sources with regime mark, yield and suitability, and names what the tile does not have",
+      "ok": true,
+      "detail": "{\"offers\":[[\"stone\",\"SiOₓ∞ 8\",\"Yüzey taşı (çevresel (tükenmez, düşük verim)): Silikat (taş), verim %20,8, çok uygun\"],[\"flora\",\"↻ 5,5\",\"Yabani biyokütle (yenilenebilir (yerel stok)): Endüstriyel biyokütle, verim %14,3, uygun\"],[\"sand\",\"Si∞ 3,7\",\"Silisli kum (çevresel (tükenmez, düşük verim)): Silisyum, verim %9,7, uygun\"],[\"rust\",\"Fe∞ 2,6\",\"Demirli kum (çevresel (tükenmez, düşük verim)): Demir, verim %7, uygun\"],[\"clay\",\"Al∞ 1,8\",\"Alüminyumlu kil (çevresel (tükenmez, düşük verim)): Alüminyum, verim %4,8, zayıf\"],[\"organic\",\"C∞ 1,5\",\"Organik çökel (çevresel (tükenmez, düşük verim)): Karbon, verim %3,9, zayıf\"],[\"brine\",\"Mgkilitli\",\"Tuzdan magnezyum (yenilenebilir (yerel stok)): Magnezyum, verim %1,7, zayıf\"],[\"borate\",\"B∞ 0,5\",\"Borlu tuz kabuğu (çevresel (tükenmez, düşük verim)): Bor, verim %1,3, çok zayıf\"],[\"air\",\"C∞ 0,1\",\"Havadan karbon (çevresel (tükenmez, düşük verim)): Karbon, verim %0,3, çok zayıf\"]],\"none\":\"Bu karoda yok: Tuzdan lityum\"}"
+    },
+    {
+      "name": "e2 (subsea bio-organic 863x360): the mine beside it is marked as a finite deposit with its reserve",
+      "ok": true,
+      "detail": "◆ sonlu yatak · ~5.000 t kalan (tahmini) · en çok 19 t/sa"
+    },
+    {
+      "name": "e2 (subsea bio-organic 863x360): tapped, the chosen source is worked: output, energy per tonne, cost against a deposit, and an open flow that is never a number without end",
+      "ok": true,
+      "detail": "{\"env\":97,\"real\":\"8,2 t/sason saat\",\"name\":\"∞ Yüzey taşı\",\"info\":\"Verim %20,8 (çok uygun) · en çok 8,2 t/sa · 12 kWh/t · yatağın 4,8 katı emek ve enerji\",\"regime\":\"∞ Çevresel: tükenmez açık akış, yatak rezervinden düşmez\",\"all\":\"SiOₓ∞ Yüzey taşıseçtiğiniz kaynak · Silikat (taş)8,2 t/sason saatVerim %20,8 (çok uygun) · en çok 8,2 t/sa · 12 kWh/t · yatağın 4,8 katı emek ve enerji∞ Çevresel: tükenmez"
+    },
+    {
+      "name": "e2 (subsea bio-organic 863x360): the card fits at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"small\":0,\"screen\":true},{\"k\":120,\"out\":0,\"small\":0,\"screen\":true},{\"k\":100,\"out\":0,\"small\":0,\"screen\":true}]"
+    },
+    {
+      "name": "e2 (subsea bio-organic 863x360): with the mineral layer the selected tile shows its surroundings with ∞ or ↻ apart from the square deposits, not over each other",
+      "ok": true,
+      "detail": "[{\"own\":[\"∞ SiOₓ\",\"↻ Bio\",\"∞ Si\",\"∞ Fe\",\"∞ Al\",\"∞ C\",\"↻ Mg\",\"∞ B\"],\"over\":false},{\"own\":[\"∞ SiOₓ\",\"↻ Bio\",\"∞ Si\",\"∞ Fe\",\"∞ Al\",\"∞ C\",\"↻ Mg\",\"∞ B\"],\"over\":false},{\"own\":[\"∞ SiOₓ\",\"↻ Bio\",\"∞ Si\",\"∞ Fe\",\"∞ Al\",\"∞ C\",\"↻ Mg\",\"∞ B\"],\"over\":false}]"
+    },
+    {
+      "name": "e2 (subsea bio-organic 863x360): the stock list filters raw, processed and short",
+      "ok": true,
+      "detail": "{\"raw\":[\"silicate\",\"carbon\",\"iron\",\"nickel\",\"copper\",\"aluminum\",\"titanium\",\"silicon\"],\"made\":[\"steel\",\"wire\",\"alloy\",\"components\",\"fuel\",\"biomass\",\"block\",\"highAlloy\",\"refractory\",\"semiconductor\",\"ceramic\",\"composite\",\"cell\"],\"short\":[\"silicate\",\"nickel\",\"titanium\",\"steel\",\"wire\",\"alloy\",\"components\",\"fuel\",\"block\",\"highAlloy\",\"refractory\",\"semiconductor\",\"ceramic\",\"composite\",\"cell\"],\"all\":32}"
+    },
+    {
+      "name": "e2 (subsea bio-organic 863x360): four real structural alloys side by side: inputs, waste, energy, labour, cost, properties; the one without its input says so",
+      "ok": true,
+      "detail": "{\"steel\":\"Karbon çeliği · son saat 2 t2 demir + 1 karbon → 2 t + 1 t artık18,8 kWh/t · 31,3 kişi-sa/t · maliyet 4\",\"steel.nickel\":\"Demir-nikel alaşımı2 demir + 1 nikel → 2 t + 1 t artık18,8 kWh/t · 31,3 kişi-sa/t · maliyet 5dayanım %95 · ısı %110eksik girdi: nikel (0 t)\",\"steel.silicon\":\"Demir-silisyum alaşımı2 demir + 1 silisyum → 2 t + 1 t artık28,1 kWh/t · 46,9 kişi-sa/t · maliyet 5kütle %97 · dayanım %85\",\"steel.aluminum\":\"Alüminyum taşıyıcı profil5 alüminyum → 2 t + 3 t artık37,5 kWh/t · 62,5 kişi-sa/t · maliyet 9,5kütle %60 · dayanım %70 · ısı %50\"}"
+    },
+    {
+      "name": "e2 (subsea bio-organic 863x360): the comparison fits at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"small\":0,\"screen\":true},{\"k\":120,\"out\":0,\"small\":0,\"screen\":true},{\"k\":100,\"out\":0,\"small\":0,\"screen\":true}]"
+    },
+    {
+      "name": "e2 (subsea bio-organic 863x360): the wish for a light alloy is followed and the stock tells its mixed quality",
+      "ok": true,
+      "detail": "{\"prefer\":\"light\",\"quality\":[986,990,985,1000],\"line\":\"Stok niteliği (ağırlıklı ortalama): kütle %99 · dayanım %99 · ısı %99\",\"on\":\"true\"}"
+    },
+    {
+      "name": "e2 (subsea bio-organic 863x360): digging leaves a heap; its contents are read only with the survey, then won back and the rock filled back",
+      "ok": true,
+      "detail": "{\"h0\":{\"t\":2538,\"parts\":0,\"back\":0,\"rework\":0,\"way\":\"auto\",\"text\":\"Artık yığınları: 1 karoda 2.538 tBileşenler ayırt edilmedi: İleri jeoloji (ölçüm) gerekirOtomatikBekletHep geri doldurBoş kalan rafineri işi bileşenleri geri kazanır; yığın madeni yavaşlatınca kaya geri doldurulur.\"},\"h1\":{\"t\":92938,\"parts\":400,\"back\":0,\"rework\":0,\"way\":\"auto\",\"text\":\"Artık yığınları: 1 karoda 92.938 tBileşenler ayırt edilmedi: İleri jeoloji (ölçüm) gerekirOtomatikBekletHep geri doldurBoş kalan rafineri işi bileşenleri geri kazanır; yığın madeni yavaşlatınca kaya geri doldurulur.\"},\"h2\":{\"t\":57006,\"parts\":352,\"back\":36000,\"rework\":48,\"way\":\"fill\",\"text\":\"Artık yığınları: 1 karoda 57.006 t · geri kazanılan 48 tAyrılmamış: Ti 352 tOtomatikBekletHep geri doldurKaya hemen geri doldurulur (maden işi −%10); boş kalan rafineri işi bileşenleri geri kazanır.\"}}"
+    },
+    {
+      "name": "e2 (subsea bio-organic 863x360): the flow of the last hour names what was dug, won back and made, with its input and waste",
+      "ok": true,
+      "detail": "Üretim akışı (son saat)◆ Maden: silikat (taş) +20 tÇevre: ∞ silikat (taş) +11 tArtıktan: titanyum +2 tRafineri · Alüminyum taşıyıcı profil: −5 alüminyum → +2 yapısal alaşım (3 t artık)"
+    },
+    {
+      "name": "e2 (subsea bio-organic 863x360): tailings and flow fit at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"small\":0,\"screen\":true},{\"k\":120,\"out\":0,\"small\":0,\"screen\":true},{\"k\":100,\"out\":0,\"small\":0,\"screen\":true}]"
+    },
+    {
+      "name": "e2 (subsea bio-organic 863x360): with the technology magnesium is washed out of the sea, from a stock that shrinks and comes back",
+      "ok": true,
+      "detail": "{\"won\":46,\"drawn\":34000,\"text\":\"↻ Yenilenebilir: karonun suyunda 266/300 t çözünmüş; günde 6 t yenilenir, azaldıkça verim düşer\"}"
+    },
+    {
+      "name": "e2 (subsea bio-organic 863x360): saved and loaded, source, wish and quality are the same",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "e2 (subsea bio-organic 863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "e2 (v17 save): an ENDÜSTRİ-1 world opens, has its surroundings, and a collector finds them",
+      "ok": true,
+      "detail": "{\"schema\":21,\"traits\":true,\"picks\":[\"stone\",\"flora\",\"sand\",\"clay\",\"organic\",\"rust\",\"brine\",\"air\"]}"
+    },
+    {
+      "name": "e2 (v17 save): no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

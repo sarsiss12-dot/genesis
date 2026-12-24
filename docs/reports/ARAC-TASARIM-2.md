@@ -128,9 +128,21 @@ Son satırda eski sürüm parçaları bilmez ve aynı araçları parçasız yür
 ## 9. Çizim
 `node e2e/ab.mjs`, SwiftShader emülasyonu, ×4 yavaşlatılmış işlemci, sahne başına 5 dönüşümlü tekrar, tekrarların ortancası. **Gerçek cihaz değildir.** Ham: `bench/at2/ab/`. Eski sürüm parçaları çizmez; "24 parça" satırlarında yeni sürüm daha çok şey çizer.
 
-[DRAW: ölçüm sürüyor]
+| Sahne | Yeni kod | Çizim ms, ortalama | Çizim ms, p95 | FPS | Ortalama fark % |
+|---|---|---|---|---|---:|
+| **200 araç, orta, 10x** | `7f6ebbf` | 9,6 → 8,6 | 15,1 → 14,9 | 9,2 → 9,4 | −10 |
+| 200 araç, 24 parça, orta, 10x | `3484ee8` | 9,3 → 8,3 | 15,0 → 15,3 | 9,5 → 9,8 | −11 |
+| 200 araç, yakın, 10x | `7f6ebbf` | 12,5 → 11,6 | 24,4 → 23,3 | 7,2 → 7,3 | −7 |
+| 200 araç, 24 parça, yakın, 10x | `7f6ebbf` | 11,6 → 11,1 | 22,9 → 22,3 | 7,3 → 7,5 | −4 |
+| 200 araç, 24 parça, uzak, 10x | `3484ee8` | 8,2 → 7,5 | 11,1 → 11,9 | 10,9 → 11,1 | −8 |
+| 200 araç, 24 parça, yakın, 1x | `7f6ebbf` | 10,7 → 8,0 | 14,7 → 11,3 | 7,3 → 8,2 | −26 |
+| yoğun şehir, orta, 10x | `7f6ebbf` | 6,7 → 6,7 | 11,0 → 11,4 | 10,7 → 10,4 | 0 |
+| yakın, araçsız, 10x | `7f6ebbf` | 8,4 → 8,2 | 17,4 → 16,8 | 8,5 → 8,7 | −2 |
+| uzak, araçsız, 1x | `7f6ebbf` | 2,8 → 3,0 | 4,0 → 4,3 | 28,3 → 27,2 | +6 |
 
-**Bulunan ve düzeltilen gerileme.** İlk ölçümde (`7f6ebbf`) uzak görünümde p95 10,7 → 13,2 ms çıktı: çok sayıda resim aynı karede yapılıyordu. Artık karede en çok 8 resim yapılır, küçük araçlarda 12 yerine 6 hareket adımı saklanır. [FIX: yeniden ölçülüyor]
+Tabloda her tekrarın ortalama ve p95 değerlerinin 5 tekrar üzerindeki ortancası var. Düşen tick her sahnede 0. Araçlı sahnelerin hepsinde ortalama çizim ucuzladı. Araçsız sahnelerde ve şehirde tekrar aralıkları örtüşüyor; güvenilir fark yok.
+
+**Bulunan ve düzeltilen gerileme.** İlk ölçümde (`7f6ebbf`) uzak görünümde p95 10,7 → 13,2 ms çıktı: çok sayıda resim aynı karede yapılıyordu. Artık karede en çok 8 resim yapılır, küçük araçlarda 12 yerine 6 hareket adımı saklanır. Yeniden ölçümde (`3484ee8`) fark 11,1 → 11,9 ms'ye indi; ortalama 8,2 → 7,5 ms. Uzak görünümde p95 hâlâ yaklaşık %7 pahalı, tekrar aralıkları kısmen örtüşüyor.
 
 **Parça sınırı neden 24?** 200 farklı araç aynı anda görünürken (oyundan ağır, yapay sahne) ve editörde 400 piksellik tek araçla, 5 tekrar, ×4 yavaşlatma. Ham: `bench/at2/piece-budget.json`.
 
@@ -172,6 +184,7 @@ Haritada maliyeti parça sayısı belirlemiyor. Sınırı editör koyuyor: 24 pa
 ## 11. Açık sorunlar (KI-0073, KI-0074, KI-0075)
 - Gerçek Android ve gerçek ağ KOŞULMADI (KI-0001, KI-0002, KI-0063). Editörün parmakla kullanımı ve ısınma gerçek telefonda görülmedi.
 - Listeden süs fırlatır gibi bırakılırsa Chromium bir sonraki dokunuşu "kaydırmayı durdur" sayıp yutuyor (ölçülen: 0,1 – 0,5 saniye içinde). Bir an durup bırakınca olmuyor.
+- Uzak görünümde 200 ayrı 24 parçalı araçta çizim p95'i yaklaşık %7 pahalı (§9).
 - Ek depo öteki eklerden belirgin kârlı (§5).
 - YZ ek parça kullanmıyor; hazır şablonları ırk biçimleriyle üretiyor.
 - 640×360'ta değerler paneli açıkken araç küçülür; panel kapanınca eski boyuna döner.

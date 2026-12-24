@@ -76,8 +76,11 @@ export function flowPanel(pane: HTMLElement, s: GameState, col: Colony, ahead: E
   const d = pane.appendChild(document.createElement('details'));
   d.dataset.role = 'ep-flow';
   d.open = open;
-  d.ontoggle = () => toggle(d.open);
-  el(d, 'summary', '', `Üretim akışı (${past ? 'son saat' : 'bu saatin planı'})`);
+  // The tap itself, not the later toggle event: a panel redrawn in between would lose it.
+  el(d, 'summary', '', `Üretim akışı (${past ? 'son saat' : 'bu saatin planı'})`).onclick = (e) => {
+    e.preventDefault();
+    toggle(!open);
+  };
   if (!open) return;
   const plan = past ? done.plan : ahead;
   const low = (m: Material) => MATERIAL_LABEL[m].toLocaleLowerCase('tr');
