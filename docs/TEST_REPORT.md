@@ -755,6 +755,13 @@ Yöntem: `e2e/ab.mjs`, Pixel 7 yatay emülasyonu, CPU 4×, kalite yüksek, aynı
 - Tick A/B taban `c2571c2`, 9 çift (`a90a583`): ortalama 0 – +%6; 200 araç ortalama +%2, p95 +%4.
 - Çizim A/B, 5 tekrar: 200 araç 9,9 → 10,3 ms; şehir ve yakın görünümde güvenilir fark yok.
 
+### TR-062 · 2026-12-24 · BİLİM-1 · GEÇTİ (masaüstü Chromium + emülasyon; gerçek cihaz, gerçek ağ ve yeni oyuncu denemesi KOŞULMADI)
+- `npx vitest run`: **1134/1134** (oyun kodu `a71ea68`; önceki paket: 1008). Yeni: bilim1, bilim1b, bilim1c ve gerçek v24 kayıt fikstürü; v1 – v24 kayıtlar açılıyor.
+- UI e2e, 20 bağımsız bölüm: **972 geçti, 0 hata**. Yeni bölüm: b1.
+- Bench: `bench/bilim1/` (üç strateji 365 gün, hafif alaşım eski/yeni, YZ dağılımı, 24 doğal akış, 120 gün muhasebe, 365 gün doğal ve kıtlık, M1/M7, biyoorganik, adım ve çizim).
+- Kabulde bulunan: enerjisiz laboratuvar, küçük kolonide laboratuvar önerisinin ilk alaşımı geciktirmesi, donanım hesabının pahalı adımı, strateji ve YZ ölçümündeki kriz sayacının yanlış olay adına bakması (düzeltildi, koşular yinelendi). Rapor §10.
+- İki eski beklenti gevşetildi (`f63explore`, `k3auto`); gerekçe raporun §11'inde.
+
 ### TR-061 · 2026-12-24 · LOJİSTİK-1.1 · GEÇTİ (masaüstü Chromium + emülasyon; gerçek cihaz, gerçek ağ ve yeni oyuncu denemesi KOŞULMADI)
 - `npx vitest run`: **1008/1008** (oyun kodu `8eaf7ff`; önceki paket: 972). Yeni: l11make, l11rest, l11legs ve gerçek v23 kayıt fikstürü.
 - UI e2e, 19 bağımsız bölüm: **932/0**. Yeni bölüm: l11 (doğal başlangıçta yalnız arayüzle üretim dahil).

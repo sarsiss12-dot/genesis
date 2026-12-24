@@ -1040,6 +1040,20 @@ Prompt: [prompts/F6.3-CONTINUE.md](prompts/F6.3-CONTINUE.md) (bağlayıcı; önc
 - Durum: KISMEN
 - verify 430/430, UI e2e (bkz. rapor), M1/M6/M7, gerçek v11 kayıt fikstürü (F6.2 kodundan), A/B 6 senaryo × 3, 12 oyun görüntüsü, rapor. Gerçek Android cihaz KOŞULMADI (K1 kapısı kullanıcıda).
 
+## BİLİM-1 — Üç araştırma ağacı, gerçek açılımlar, paralel araştırma (P0)
+Prompt: [prompts/BILIM-1.md](prompts/BILIM-1.md). Taban `8eaf7ff`; test edilen oyun kodu `a71ea68`; rapor [reports/BILIM-1](reports/BILIM-1.md). Main merge/deploy yok; fırlatma, yörünge, teleskop paketi ve asteroit başlatılmadı.
+
+- **BIL1-01 üç ağaç, üç havuz, baskın maliyet — TAMAMLANDI** (`fd78f06`, `3182220`, DEC-0116). Kanıt: `tests/bilim1.test.ts`.
+- **BIL1-02 yüzdelik teknolojilerin denetimi — TAMAMLANDI** (`fd78f06`, DEC-0117). Kanıt: `tests/bilim1.test.ts`, rapor §4.
+- **BIL1-03 paralel araştırma ve fiziksel kapasite — TAMAMLANDI** (`fd78f06`, DEC-0118). Kanıt: `tests/bilim1.test.ts`, `tests/bilim1c.test.ts`.
+- **BIL1-04 eski kayıtlar ve protokol — TAMAMLANDI** (`fd78f06`, `ec86f08`, DEC-0119). Kanıt: `tests/bilim1c.test.ts`.
+- **BIL1-05 araştırma ekranı — TAMAMLANDI, emülasyon** (`3182220`). Kanıt: `tests/bilim1b.test.ts`, `e2e/b1.e2e.mjs`, görüntüler.
+- **BIL1-06 denge ve YZ — KISMEN** (`3182220`, `ec86f08`, `a71ea68`): baskın strateji yok; ağaç 50.000 kişide 3 – 4 haftada bitiyor ve puanlar birikiyor (KI-0080). Kanıt: `bench/bilim1/`.
+- **BIL1-07 saha kabulü — KOŞULMADI**: gerçek Android, gerçek ağ, yeni oyuncu (KI-0001, KI-0002).
+- **BIL1-08 YZ'nin beslenemediği dünya — PLAN** (KI-0080).
+- **Sonraki paket: BİLİM-2** (BIL2-01, BIL2-02), ardından YÖRÜNGE-1 → UZAY-ARAÇ-1 → ASTEROİT → KOLONİ. Hiçbiri başlatılmadı.
+- **Açık bağımlılıklar:** IND21-06, IND21-09 kalanı, IND21-10, IND2-08, IND2-10, IND2-12, VDES-05, VDES-07, AST-01 – AST-04.
+
 ## LOJİSTİK-1.1 — Kaynak ayrıntısı, işgücü ve taşıyıcı dengesi, çok duraklı ikmal (P0)
 Prompt: [prompts/LOJISTIK-1.1.md](prompts/LOJISTIK-1.1.md). Taban `07711c9`; test edilen oyun kodu `8eaf7ff`; rapor [reports/LOJISTIK-1.1](reports/LOJISTIK-1.1.md). Main merge/deploy yok; bilim, yörünge ve asteroit başlatılmadı.
 

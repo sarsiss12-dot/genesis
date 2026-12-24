@@ -459,4 +459,5 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 - Biyoorganik sucul 3.000 kişilik kolonide (`l1-b`) 40 günde üretim %22 az, bekleme p95 38 → 58 saat (IND21-10'daki taşıyıcı sorunuyla aynı koloni).
 - **YZ türü kendini besleyemeyeceği dünyada başlayabiliyor:** 10 dünyanın ikisinde bir YZ kolonisi (sucul `s2` ve `l1-a` dünyaları) 120 günde 50.000'den 141'e, 500.000'den 1.462'ye düşüyor. LOJİSTİK-1.1'de de aynısı oluyor; bu pakette düzeltilmedi (BIL1-08).
 - Bir büyük YZ kolonisi (sucul 500.000, `l1-a`) 120 günde laboratuvar kurmuyor; açık araştırmayla ilerliyor. LOJİSTİK-1.1'de de aynı.
+- **Uzak ve orta görünümde çizim olasılıkla %7 – %11 yavaşladı** (iki ölçüm sırasının ortalaması; aralıklar geniş). Neden bulunmadı; haritada görünen donanım parçaları aday. 4 YZ'li 500.000 kişilik dünyanın simülasyon adımı %6 – %8 pahalı.
 - Fırlatma teknolojisi ağaçta "sonra" etiketiyle görünür, araştırılamaz (YÖRÜNGE-1).

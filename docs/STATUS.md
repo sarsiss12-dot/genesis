@@ -1,7 +1,18 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-24
-Son paket: **LOJİSTİK-1.1 — teslim edildi; gerçek Android, ağ ve yeni oyuncu kabulü açık** ([istem](prompts/LOJISTIK-1.1.md); rapor [reports/LOJISTIK-1.1](reports/LOJISTIK-1.1.md)). Test edilen oyun kodu `8eaf7ff`; vitest 1008/1008, arayüz e2e 932/0. Her kaynağın ayrıntısı ve üretilememe nedeni ekranda; boş işçi başka işe geçer; taşıyıcılar kendini ödeyecekse yapılır ve yolda yakıt alabilir. Kayıt ve şema 24, protokol 21. Sonraki paket BİLİM-1. Main merge, deploy ve Render değişikliği yok.
+Son paket: **BİLİM-1 — teslim edildi; gerçek Android, ağ ve yeni oyuncu kabulü açık** ([istem](prompts/BILIM-1.md); rapor [reports/BILIM-1](reports/BILIM-1.md)). Test edilen oyun kodu `a71ea68`; vitest 1134/1134, arayüz e2e 972 geçti, 0 hata. Üç araştırma ağacı ve üç puan havuzu var; her araştırma gerçek donanım, bina, tarif veya işlev açar; birkaç araştırma ortak laboratuvarlarla aynı anda yürür. Kayıt ve şema 25, protokol 22. Sonraki paket BİLİM-2. Main merge, deploy ve Render değişikliği yok.
+
+| BİLİM-1 | Durum | Commit |
+|---|---|---|
+| A üç ağaç, donanım, paralel ekipler, eski kayıtlar | TAMAMLANDI | `fd78f06` |
+| B araştırma ekranı | TAMAMLANDI (emülasyon) | `3182220` |
+| B denge ve YZ | KISMEN (ağaç erken bitiyor, puan birikiyor) | `3182220`, `a71ea68` |
+| C kabul, ölçümler | TAMAMLANDI (emülasyon) | `ec86f08`, `a71ea68`, `a212592` |
+| Fırlatma ve yörünge | PLAN — kapalı | — |
+| Gerçek Android, ağ, yeni oyuncu | KOŞULMADI | — |
+
+Önceki paket: **LOJİSTİK-1.1 — teslim edildi; gerçek Android, ağ ve yeni oyuncu kabulü açık** ([istem](prompts/LOJISTIK-1.1.md); rapor [reports/LOJISTIK-1.1](reports/LOJISTIK-1.1.md)). Test edilen oyun kodu `8eaf7ff`; vitest 1008/1008, arayüz e2e 932/0. Her kaynağın ayrıntısı ve üretilememe nedeni ekranda; boş işçi başka işe geçer; taşıyıcılar kendini ödeyecekse yapılır ve yolda yakıt alabilir. Kayıt ve şema 24, protokol 21. Main merge, deploy ve Render değişikliği yok.
 
 | LOJİSTİK-1.1 | Durum | Commit |
 |---|---|---|

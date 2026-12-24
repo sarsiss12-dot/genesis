@@ -230,5 +230,15 @@ Rapor [reports/KOMPLEKS-3.1-ENDUSTRI-1](reports/KOMPLEKS-3.1-ENDUSTRI-1.md). Mev
 | AST-02 | Tarama, delta-v, iniş ve sabitlenme | AST-01, VDES-05 | ÖNERİ |
 | AST-03 | Sondaj, kargo, gemide ayrıştırma (`METHODS` satırı) | AST-02, IND2-05 | ÖNERİ |
 | AST-04 | Otomatik görev, kalıcı üs, ileride yörünge değiştirme | AST-03 | ÖNERİ |
+| BIL1-01 | Üç araştırma ağacı, üç puan havuzu, baskın bilim maliyeti | IND21-08 | TAMAMLANDI (`fd78f06`, `3182220`, DEC-0116) |
+| BIL1-02 | Yüzdelik teknolojilerin gerçek donanım, tarif ve işleve çevrilmesi | BIL1-01 | TAMAMLANDI (`fd78f06`, DEC-0117) |
+| BIL1-03 | Paralel araştırma; laboratuvar, bilim işçisi ve enerjiyle sınırlı kapasite | BIL1-01 | TAMAMLANDI (`fd78f06`, DEC-0118) |
+| BIL1-04 | Eski kayıtların (sürüm 1 – 24) kayıpsız geçişi, ağ protokolü 22 | BIL1-02 | TAMAMLANDI (`fd78f06`, `ec86f08`, DEC-0119; gerçek ağ KOŞULMADI) |
+| BIL1-05 | Tam ekran araştırma ağacı, liste, kilitlerden bağlantı | BIL1-01 | TAMAMLANDI, emülasyon (`3182220`) |
+| BIL1-06 | Araştırma dengesi, öneriler ve YZ seçimi | BIL1-03 | KISMEN (`3182220`, `ec86f08`, `a71ea68`; ağaç 50.000 kişide 3 – 4 haftada bitiyor, KI-0080) |
+| BIL1-07 | Araştırma ekranının gerçek Android ve yeni oyuncu kabulü | BIL1-05 | KOŞULMADI (liste raporun §14'ünde) |
+| BIL1-08 | YZ türünün kendini besleyemeyeceği dünyada başlaması (KI-0080) | — | PLAN |
+| BIL2-01 | BİLİM-2: uzak keşif ve teleskoplar | BIL1-01 | PLAN |
+| BIL2-02 | Ağaç bittikten sonra biriken puanların kullanımı | BIL1-06, BIL2-01 | PLAN |
 
-**Önerilen sıra:** gerçek Android ve ağ kabulü → BİLİM-1 → BİLİM-2 → YÖRÜNGE-1 → UZAY-ARAÇ-1 → ASTEROİT → KOLONİ; arada IND21-09, IND21-10 ve IND2-08 kalanı; IND2-10 araştırma ağacıyla, IND2-12 asteroitlerle birlikte.
+**Önerilen sıra:** gerçek Android ve ağ kabulü → BİLİM-2 → YÖRÜNGE-1 → UZAY-ARAÇ-1 → ASTEROİT → KOLONİ (BİLİM-1 yapıldı); arada IND21-09, IND21-10, BIL1-08 ve IND2-08 kalanı; IND2-10 araştırma ağacına yeni teknolojilerle, IND2-12 asteroitlerle birlikte.
