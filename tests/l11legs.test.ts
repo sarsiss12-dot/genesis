@@ -8,14 +8,15 @@ import { projectState } from '../src/net/view';
 import { validateState } from '../src/persist/validate';
 import { carrierAdvice, carrierOptions, tripOf, type HaulCommand } from '../src/sim/carriers';
 import { validateCommand, type Command } from '../src/sim/commands';
+import { targetOf } from '../src/sim/economy';
 import { readyTemplates } from '../src/sim/design';
-import { freightHour, freightOk, freightWays, MEMORY_D, noteWay, PAYS_DAYS, pricesOf, WAYS_MAX } from '../src/sim/freight';
+import { freightHour, freightOk, freightWays, MEMORY_D, noteWay, outlook, PAYS_DAYS, pricesOf, WAYS_MAX } from '../src/sim/freight';
 import { carrierOffer, investDay } from '../src/sim/haulView';
 import { dockHas, heldAt, LEGS_MAX, legsOf } from '../src/sim/legs';
 import { hashState, Session } from '../src/sim/session';
 import { DEFAULT_SPECIES } from '../src/sim/species';
 import { addTo, groundId, openStore, pairs, put, storesAt, sumOf, useAt, watchBooks } from '../src/sim/stores';
-import type { Body, Colony, Material, MaterialMap, PoliticalState, Unit } from '../src/sim/types';
+import { MATERIALS, type Body, type Colony, type Material, type MaterialMap, type PoliticalState, type Unit } from '../src/sim/types';
 import { docks, figuresOf, latest, newBook, newDesign, rangeCheck, spawnVehicle, template } from '../src/sim/vehicles';
 import { DEFAULT_CONFIG } from '../src/sim/worldgen';
 import { setStock } from './stock';
@@ -267,6 +268,44 @@ describe('LOJİSTİK-1.1 B: what a carrier is worth', () => {
     for (const q of big.body.sectors) if (q.owner === big.st.id) q.population *= 10;
     expect(carrierAdvice(big.s.state, big.st, big.body, big.col)?.cls).toBe(a.cls);
   });
+  it('traffic that only fills the depots does not count for long: with full stocks the same way pays for nothing', () => {
+    const w = market(300);
+    const { col } = w;
+    const { freight } = col;
+    w.s.run(60);
+    col.freight = freight!;
+    delete col.loads;
+    // Hundredths of a tonne dug and used up within some twenty days, all that is wanted already there (declared set-up).
+    const books = (dug: number, used: number) => {
+      delete col.dug;
+      freightHour(col);
+      col.dug = [col.dug![0] - dug * 100, col.dug![1] - used * 100, 480];
+    };
+    const full = (k: number) => setStock(w.s.state, col, Object.fromEntries(MATERIALS.filter((m) => m !== 'water').map((m) => [m, Math.floor(targetOf(col, m) * k)])));
+    full(0.5);
+    books(4000, 400);
+    const filling = outlook(col);
+    expect(filling.after).toBeCloseTo(0.1);
+    expect(filling.days).toBeGreaterThan(5);
+    expect(filling.days).toBeLessThan(PAYS_DAYS);
+    full(1);
+    books(4000, 400);
+    expect(outlook(col)).toEqual({ days: 0, after: 0.1 });
+    const [k] = Object.keys(col.freight!) as [string];
+    // 300 t a day until now, 30 t from now on; and 300 t for good where all that is dug is used up.
+    const later = carrierOptions(w.s.state, w.st, w.body, col)!;
+    books(4000, 4000);
+    expect(outlook(col).days).toBe(PAYS_DAYS);
+    const lasting = carrierOptions(w.s.state, w.st, w.body, col)!;
+    for (const a of later) expect(a.days).toBeGreaterThanOrEqual(lasting.find((x) => x.tpl === a.tpl && x.cls === a.cls)!.days);
+    expect(Math.max(...later.map((a) => a.tpd))).toBeLessThanOrEqual(30);
+    expect(Math.max(...lasting.map((a) => a.tpd))).toBeGreaterThan(30);
+    expect(col.freight![k]).toBeDefined();
+    // Saved with the colony, and refused when it cannot be true.
+    expect(loadSave(createSave(w.s.state, [])).state.states.find((x) => x.id === w.st.id)!.life!.colonies[0]!.dug).toEqual(col.dug);
+    col.dug = [1, 2, -1];
+    expect(validateState(w.s.state).join()).toContain('bad digging books');
+  });
   it('one that stands about is used before another is bought, and one is made at a time', () => {
     const w = market(300);
     const a = carrierAdvice(w.s.state, w.st, w.body, w.col)!;
@@ -362,7 +401,7 @@ describe('LOJİSTİK-1.1 several players', () => {
     expect(w.col.invest).toBe(true);
     const seen = projectState(w.s.state, rival.id);
     const text = JSON.stringify([seen.bodies, seen.units.filter((x) => x.owner === w.st.id), seen.states.find((x) => x.id === w.st.id)]);
-    expect(text).not.toMatch(/"(freight|invest|rest|legs|ride|why|finals|stores|loads)":/);
+    expect(text).not.toMatch(/"(freight|dug|invest|rest|legs|ride|why|finals|stores|loads)":/);
     expect(projectState(w.s.state, w.st.id).states.find((x) => x.id === w.st.id)!.life!.colonies[0]!.invest).toBe(true);
     // Over the wire: the rival's word about our colony is refused by the host, ours is carried out once.
     const net = new LoopbackNetwork(0, 0, 'l11');

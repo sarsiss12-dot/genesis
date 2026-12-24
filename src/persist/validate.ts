@@ -1,5 +1,5 @@
 /** Structural validation of a loaded GameState (untrusted save data). */
-import { freightOk, WAYS_MAX } from '../sim/freight';
+import { DUG_H, freightOk, WAYS_MAX } from '../sim/freight';
 import { legsOk } from '../sim/legs';
 import { restOk } from '../sim/rest';
 import { capacityOf, FAMILY, footOf, inSync, MACRO_SLOTS, TOGGLE_TYPES, unitsOf } from '../sim/macro';
@@ -350,6 +350,7 @@ function validateStores(c: Record<string, unknown>, w: string, sectorOk: (v: unk
   }
   if (c.strain !== undefined && (!isIntV(c.strain, 1) || (c.strain as number) > 72)) e.push(`${w}: bad transport strain`);
   if (c.haul !== undefined && (!isObjV(c.haul) || !['semi', 'manual'].includes(c.haul.mode as string) || (c.haul.by !== undefined && c.haul.by !== 'teams' && c.haul.by !== 'vehicles') || (c.haul.first !== undefined && !(LOAD_FOR as readonly unknown[]).includes(c.haul.first)))) e.push(`${w}: bad transport policy`);
+  if (c.dug !== undefined && !(Array.isArray(c.dug) && c.dug.length === 3 && c.dug.every((x) => Number.isSafeInteger(x)) && c.dug[2]! >= 0 && c.dug[2]! <= DUG_H)) e.push(`${w}: bad digging books`);
   if (c.freight !== undefined && (!isObjV(c.freight) || !Object.keys(c.freight).length || Object.keys(c.freight).length > WAYS_MAX + 256 || Object.entries(c.freight).some(([k, v]) => !freightOk(k, v)))) e.push(`${w}: bad ways`);
   if (c.invest !== undefined && c.invest !== true) e.push(`${w}: invest must be true or absent`);
   if (c.loads === undefined) return;

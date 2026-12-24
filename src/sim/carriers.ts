@@ -10,7 +10,7 @@
  *   down at a depot, never anywhere else and never twice.
  */
 import { DOCK_KW, readyTemplates } from './design';
-import { billOf, dayOf, footH, freightWays, haulerOf, noteWay, PAYS_DAYS, pricesOf, runOf, tripCost, type Hauler } from './freight';
+import { billOf, dayOf, footH, freightWays, haulerOf, noteWay, outlook, PAYS_DAYS, pricesOf, runOf, SPANS_D, tripCost, wayKey, type Hauler } from './freight';
 import { haulTicks, HANDLING_MIN, MAX_WAIT_H, MIN_LOAD_T, newLoad, perish, putBack, roadsOf, splitLoad, takeIn, tileKm, unbook, type Roads } from './haul';
 import { legsOf } from './legs';
 import { CLASS_PACE } from './pace';
@@ -18,7 +18,7 @@ import { sectorOf } from './coords';
 import { colonyFlows, colonyOf } from './life';
 import { findBody } from './orbit';
 import { MATERIAL_LABEL } from './economy';
-import { draw, groundId, HAUL_TEAM_T, placeOn, rank, roomOf, storesAt, sumOf } from './stores';
+import { draw, groundId, HAUL_TEAM_T, isDepot, placeOn, rank, roomOf, storesAt, sumOf } from './stores';
 import { LOAD_FOR, MATERIALS, VEHICLE_CLASSES, type Body, type Colony, type GameState, type HaulPolicy, type Id, type Load, type LoadFor, type Lot, type Material, type PoliticalState, type Unit, type VehicleClass, type VehicleData } from './types';
 import { asLook, classPass, depotTiles, facilities, spawnSector, docks, dockSpot, figuresOf, fuelFor, mostLoad, route, SAFETY_PERMILLE, setPace, statsOn, styleOf, tripBurn, wantsSupply } from './vehicles';
 
@@ -426,6 +426,8 @@ export interface CarrierAdvice {
   days: number;
   have: number;
   why: string;
+  /** It serves a way on which goods lie because nobody fetches them. */
+  relief: boolean;
 }
 /** The longest stretch between two own docks of a class on a way: what the tank has to do when it is filled up under way. */
 const gapOn = (body: Body, owner: Id, h: Hauler) => (from: number, to: number): number | null => {
@@ -435,16 +437,20 @@ const gapOn = (body: Body, owner: Id, h: Hauler) => (from: number, to: number): 
   const at = docks(body, owner, h.look, from).map((d) => (r.dir > 0 ? (d.sector - from + n) % n : (from - d.sector + n) % n)).filter((x) => x > 0 && x <= r.dist).sort((x, y) => x - y);
   return Math.max(...[...at, r.dist].map((x, i, l) => x - (i ? l[i - 1]! : 0)));
 };
+/** Whether one gets empty from where it stands to a way's goods: over dry land or water of its kind, from dock to dock on a tank. */
+function getsTo(body: Body, owner: Id, h: Hauler, here: number, to: number): boolean {
+  const gap = here === to ? 0 : gapOn(body, owner, h)(here, to);
+  return gap !== null && (fuelFor(body, tripBurn(h.empty), gap) + 2 * h.empty.climb) * SAFETY_PERMILLE <= h.empty.fuelCap * 1000;
+}
 /**
  * The carrier that pays for itself soonest, or null: LOJİSTİK-1.1 (DEC-0113) one cost model for the player's advice, the
  * player's standing leave and the AI (sim/freight). What the vehicles that are there can do is taken off first, so each
  * further one is asked about what is left; one at a time, and none while another is being made.
  */
 export function carrierAdvice(state: GameState, st: PoliticalState, body: Body, col: Colony, can: (cls: VehicleClass) => boolean = () => true): CarrierAdvice | null {
-  const limit = PAYS_DAYS * ((col.strain ?? 0) >= STRAIN_H ? 2 : 1);
   let best: CarrierAdvice | null = null;
   // Where nobody gets on foot the one that moves most is worth most; else the one that pays soonest.
-  for (const a of carrierOptions(state, st, body, col, can) ?? []) if (a.days <= limit && (!best || a.days < best.days || (a.days === best.days && a.tpd > best.tpd))) best = a;
+  for (const a of carrierOptions(state, st, body, col, can) ?? []) if (a.days <= PAYS_DAYS * (a.relief ? 2 : 1) && (!best || a.days < best.days || (a.days === best.days && a.tpd > best.tpd))) best = a;
   return best;
 }
 /** Every carrier that would save something on what is left to carry, with the days until it has paid for itself; null: nothing to ask about. */
@@ -457,18 +463,37 @@ export function carrierOptions(state: GameState, st: PoliticalState, body: Body,
   const f = colonyFlows(state, st, col);
   const p = pricesOf(col, f.idle, f.workforce);
   const roads = roadsOf(state, body, st.id);
-  const left = ways.map((w) => w.tpd);
+  // What is to be carried while the depots fill, and what will be after that: the vehicles that are there come off both.
+  const { days: fill, after } = outlook(col);
+  const until = ways.map((w) => {
+    const id = placeOn(st, body, w.b);
+    return Math.min(fill, isDepot(body, id, w.b) && after < 1 ? roomOf(st, body, col, id, w.b) / (w.tpd * (1 - after)) : Infinity);
+  });
+  const spans = SPANS_D.slice(1).map((end, k) => {
+    const [from, len] = [SPANS_D[k]!, end - SPANS_D[k]!];
+    return { share: len / PAYS_DAYS, left: ways.map((w, i) => w.tpd * (after + (1 - after) * Math.max(0, Math.min(1, (until[i]! - from) / len)))) };
+  });
   const fleet = carriers(state, st.id, body).filter((u) => !u.vehicle!.lock && !u.vehicle!.run);
   for (const u of fleet) {
     const h = haulerOf(body, u.vehicle!.look);
     // One that stands about could do the ways it can do: no second one for those before it is on the road itself.
     const idle = u.status === 'idle' && u.vehicle!.task.kind === 'idle' && !aboard(col, u.id).length;
-    if (idle) ways.forEach((w, i) => runOf(body, h, p, w.a, w.b, gapOn(body, st.id, h)) && (left[i] = 0));
-    else dayOf(body, h, p, ways, left, roads, true, gapOn(body, st.id, h));
+    const here = sectorOf(u.angle, body.sectors.length);
+    const its = ways.map((w) => {
+      const s = dockSpot(body, u.vehicle!, w.a);
+      return s !== null && getsTo(body, st.id, h, here, s);
+    });
+    if (idle) ways.forEach((w, i) => its[i] && runOf(body, h, p, w.a, w.b, gapOn(body, st.id, h)) && spans.forEach((x) => (x.left[i] = 0)));
+    else for (const x of spans) {
+      const can = x.left.map((v, i) => (its[i] ? v : 0));
+      dayOf(body, h, p, ways, can, roads, true, gapOn(body, st.id, h));
+      can.forEach((v, i) => its[i] && (x.left[i] = v));
+    }
   }
   const strained = (col.strain ?? 0) >= STRAIN_H;
+  const lying = new Map<string, number>();
+  if (strained) for (const l of col.loads ?? []) if (l.step === 'ready' && l.unit === undefined && state.tick - l.born >= 4 * H) lying.set(wayKey(l.a, l.b), (lying.get(wayKey(l.a, l.b)) ?? 0) + sumOf(l.stock));
   const style = styleOf(st);
-  const n = body.sectors.length;
   const out: CarrierAdvice[] = [];
   for (const cls of VEHICLE_CLASSES) if (can(cls)) for (const t of readyTemplates(state, st, body, cls, 'transport')) {
     if (t.issues.length || t.unfit) continue;
@@ -476,14 +501,22 @@ export function carrierOptions(state: GameState, st: PoliticalState, body: Body,
     const h = haulerOf(body, look);
     // It leaves the works that can make it (or would be built beside a depot) and has to get from there to the goods.
     const from = facilities(body, st.id, style, look).map((i) => spawnSector(body, look, i)).filter((i): i is number => i !== null);
-    const near = left.map((v, i) => {
-      const s = dockSpot(body, look, ways[i]!.a);
-      return s !== null && (!from.length || from.some((x) => route(n, x, s, h.pass))) ? v : 0;
+    const near = ways.map((w) => {
+      const s = dockSpot(body, look, w.a);
+      return s !== null && (!from.length || from.some((x) => getsTo(body, st.id, h, x, s)));
     });
-    const day = dayOf(body, h, p, ways, near, roads, false, gapOn(body, st.id, h));
+    const day = { saves: 0, people: 0, t: 0, only: false };
+    for (const x of spans) {
+      const d = dayOf(body, h, p, ways, x.left.map((v, i) => (near[i] ? v : 0)), roads, false, gapOn(body, st.id, h));
+      day.saves += d.saves * x.share;
+      day.people += d.people * x.share;
+      day.t += d.t * x.share;
+      day.only ||= d.only;
+    }
     if (day.saves <= 0) continue;
+    const relief = ways.some((w, i) => near[i] && (lying.get(wayKey(w.a, w.b)) ?? 0) >= STRAIN_T && runOf(body, h, p, w.a, w.b, gapOn(body, st.id, h)) !== null);
     const days = day.only ? 0 : Math.ceil(billOf(p, h.empty.cost) / day.saves);
-    out.push({ cls, tpl: t.id, tpd: Math.round(day.t * 10) / 10, people: Math.round(day.people / 24), days, have: fleet.length, why: day.only ? 'ekiplerin geçemediği yolda tek çözüm' : strained ? `taşıma ${col.strain} saattir yetişmiyor` : 'düzenli yükte ekipten ucuz' });
+    out.push({ cls, tpl: t.id, tpd: Math.round(day.t * 10) / 10, people: Math.round(day.people / 24), days, have: fleet.length, relief, why: day.only ? 'ekiplerin geçemediği yolda tek çözüm' : relief ? `taşıma ${col.strain} saattir yetişmiyor` : 'düzenli yükte ekipten ucuz' });
   }
   return out;
 }

@@ -7,13 +7,15 @@
  *   vehicle   what the trip draws from the tank, what it wears, over the tonnes it brings; its price once, against what a day saves
  *
  * What a colony has plenty of (people without work, material far beyond the bill) counts half.
- * `col.freight` remembers what left each way (hundredths of a tonne) over some twenty and over two days.
+ * `col.freight` remembers what left each way (hundredths of a tonne) over some twenty and over two days. What fills the depots of
+ * a young colony is no traffic to count on: `outlook` asks how much will still be dug until the stocks are full and after that.
  */
+import { targetOf } from './economy';
 import { haulTicks, HANDLING_MIN, tileKm, type Roads } from './haul';
 import { CLASS_PACE } from './pace';
 import { VALUE } from './processes';
 import { HAUL_CREW, HAUL_TEAM_T, onHand, pairs, sumOf } from './stores';
-import type { Body, Colony, Load, Material, MaterialMap, VehicleClass, VehicleLook } from './types';
+import { MATERIALS, type Body, type Colony, type Load, type Material, type MaterialMap, type VehicleClass, type VehicleLook } from './types';
 import { classPass, dockSpot, fuelFor, route, SAFETY_PERMILLE, statsOn, tripBurn, wearOf, type VehicleStats } from './vehicles';
 
 const H = 60;
@@ -25,6 +27,8 @@ export const GRID_MP = 1;
 const MEND_PERMILLE = 50;
 /** A vehicle has to bring its price back within so many days; twice that where goods lie because nobody can fetch them. */
 export const PAYS_DAYS = 120;
+/** Those days in steps: most depots fill in the first of them. */
+export const SPANS_D = [0, 10, 30, 60, PAYS_DAYS] as const;
 /** Hours a tank takes to fill between two trips: a dock's cable, or a pump. */
 const CABLE_KW = 200;
 const PUMP_H = 1;
@@ -44,6 +48,13 @@ export function noteWay(col: Colony, l: Pick<Load, 'a' | 'b' | 'stock'>): void {
 }
 /** One hour of forgetting; the least used ways beyond the number go. */
 export function freightHour(col: Colony): void {
+  const now = rawBooks(col);
+  if (!now) delete col.dug;
+  else if (!col.dug) col.dug = [...now, 0];
+  else {
+    now.forEach((x, i) => (col.dug![i] = col.dug![i]! + Math.round((x - col.dug![i]!) / (MEMORY_D[0] * 24))));
+    col.dug[2] = Math.min(DUG_H, col.dug[2] + 1);
+  }
   const f = col.freight;
   if (!f) return;
   for (const [k, w] of Object.entries(f)) {
@@ -53,6 +64,31 @@ export function freightHour(col: Colony): void {
   const keys = Object.keys(f);
   if (keys.length > WAYS_MAX) for (const k of keys.sort((x, y) => f[x]![0] - f[y]![0] || (x < y ? -1 : 1)).slice(0, keys.length - WAYS_MAX)) delete f[k];
   if (!Object.keys(f).length) delete col.freight;
+}
+/** Raw matter dug and gathered so far, and what has left the stocks for good, as raw matter or made into something: hundredths of a tonne. */
+export const DUG_H = 4 * MEMORY_D[0] * 24;
+function rawBooks(col: Pick<Colony, 'gross' | 'stock' | 'loads'>): [number, number] | null {
+  if (!col.gross) return null;
+  const have = onHand(col);
+  const dug = col.gross.mined + sumOf(col.gross.env as MaterialMap | undefined);
+  return [dug * 100, Math.round((dug - GOODS.reduce((a, m) => a + (have[m] ?? 0), 0)) * 100)];
+}
+const GOODS = MATERIALS.filter((m) => m !== 'water');
+/**
+ * How many days traffic goes on as it was lately, and what of it is left after that. Depots are filled at what is dug beyond what is used up; once they are full, only that is dug.
+ */
+export function outlook(col: Colony): { days: number; after: number } {
+  const now = col.dug && rawBooks(col);
+  if (!now) return { days: PAYS_DAYS, after: 1 };
+  const [dug, used] = [now[0] - col.dug![0], Math.max(0, now[1] - col.dug![1])];
+  if (dug < 100 || used >= dug) return { days: PAYS_DAYS, after: 1 };
+  const have = onHand(col);
+  // What there has never been any of is not under way either: no ore of it is known, or nobody can dig it.
+  const lack = GOODS.reduce((a, m) => a + (have[m] ? Math.max(0, targetOf(col, m) - have[m]!) : 0), 0) * 100;
+  // A trail that began only some days ago lags less than one of long ago.
+  const x = Math.min(col.dug![2], 48 * MEMORY_D[0]) / (MEMORY_D[0] * 24);
+  const lag = (MEMORY_D[0] * x) / (1 + x / 2);
+  return { days: Math.min(PAYS_DAYS, (lack * lag) / (dug - used)), after: used / dug };
 }
 export interface FreightWay {
   a: number;

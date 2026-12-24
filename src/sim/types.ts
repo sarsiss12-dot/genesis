@@ -521,6 +521,8 @@ export interface Colony {
   strain?: number;
   /** LOJİSTİK-1.1: what left each way lately (`from>to`: hundredths of a tonne in a long and a short memory; sim/freight). */
   freight?: Record<string, [number, number]>;
+  /** LOJİSTİK-1.1: raw matter dug, and goods used up (hundredths of a tonne), each trailing what it really is by some twenty days, and the hours counted (sim/freight outlook). */
+  dug?: [number, number, number];
   /** The player's leave to order a carrier wherever it pays for itself (absent: it is only proposed). */
   invest?: true;
   /** Documented losses since the colony stands (t), by cause. */

@@ -15,9 +15,10 @@ const D = DEFAULT_SPECIES;
 const KINDS: Record<string, SpeciesDesign> = { land: structuredClone(D), aquatic: { ...structuredClone(D), name: 'Su', biochem: 'silicon', solvent: 'methane', habitat: 'aquatic', anatomy: { ...D.anatomy, fins: 2, legs: 0 } } as SpeciesDesign };
 it('use', () => {
   const e = process.env;
-  const s = Session.fromConfig({ ...DEFAULT_CONFIG, seed: e.SEED ?? 't1-b', species: KINDS[e.KIND ?? 'aquatic']!, demoAssets: false, homeworld: 'fitted', startPopulation: Number(e.POP ?? 500000), mineralAbundance: Number(e.ABUNDANCE ?? 50) });
-  const st = s.state.states[0]!;
-  s.submit({ issuer: 'host', cmd: { type: 'setController', stateId: st.id, controller: 'ai' } });
+  const s = Session.fromConfig({ ...DEFAULT_CONFIG, seed: e.SEED ?? 't1-b', species: KINDS[e.KIND ?? 'aquatic']!, demoAssets: false, homeworld: 'fitted', startPopulation: Number(e.POP ?? 500000), mineralAbundance: Number(e.ABUNDANCE ?? 50), ...(e.STATES ? { stateCount: Number(e.STATES) } : {}) });
+  // STATES=4 IDX=2: the third people of a world of four, as in bench/k21ai (the first is nobody's then).
+  const st = s.state.states[Number(e.IDX ?? 0)]!;
+  if (!e.IDX) s.submit({ issuer: 'host', cmd: { type: 'setController', stateId: st.id, controller: 'ai' } });
   const col = st.life!.colonies[0]!;
   const b = findBody(s.state, col.bodyId)!;
   const scarce = Number(e.SCARCE ?? 1000);

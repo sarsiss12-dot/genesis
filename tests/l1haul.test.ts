@@ -514,8 +514,11 @@ describe('LOJİSTİK-1 B: nobody starves, nobody is locked out', () => {
     w.s.run(1);
     w.col.strain = STRAIN_H + 1;
     w.st.research!.done = [...new Set([...w.st.research!.done, 'C_VEHICLES'])].sort();
-    // LOJİSTİK-1.1: 300 t once are no work for a vehicle that costs 200 points; the same every day are (declared set-up).
+    // LOJİSTİK-1.1: 300 t once are no work for a vehicle that costs 200 points; the same every day, with no end in sight, are (declared set-up).
     expect(carrierAdvice(w.s.state, w.st, w.body, w.col)).toBeNull();
+    // They have lain there for hours: the longer time to pay for itself is for the way that needs it (1.1 C).
+    delete w.col.dug;
+    for (const l of w.col.loads!) l.born -= 300;
     w.col.freight = { [`${w.a}>${w.b}`]: [300 * 2000, 300 * 200] };
     const a = carrierAdvice(w.s.state, w.st, w.body, w.col)!;
     expect(['land', 'sea', 'sub']).toContain(a.cls);
@@ -535,6 +538,9 @@ describe('LOJİSTİK-1 B: nobody starves, nobody is locked out', () => {
     w.s.run(1);
     w.col.strain = STRAIN_H + 1;
     // Goods for this way every day (declared set-up): the model asks what a day saves, not how long 200 t waited once.
+    // They have lain there for hours: the longer time to pay for itself is for the way that needs it (1.1 C).
+    delete w.col.dug;
+    for (const l of w.col.loads!) l.born -= 300;
     w.col.freight = { [`${w.a}>${w.b}`]: [300 * 2000, 300 * 200] };
     const ask = () => carrierAdvice(w.s.state, w.st, w.body, w.col);
     const ground = ask()!;

@@ -907,3 +907,40 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Karar 8:** malzemesi yolda olan şantiye işçi tutmaz; ekip, malzeme gelmeden 2 saat önce toplanır. O süre işçiler başka işte çalışır.
 - **Sınır:** yük tek gövde içinde taşınır. Uzay taşımacılığı için yalnız kayıt yapısı uygundur; gezegenler arası aktarma yoktur.
 - **Kanıt:** `tests/l1haul.test.ts`, `tests/l1view.test.ts`, `e2e/l1.e2e.mjs`, `bench/loj1/`.
+
+## DEC-0111 · 2026-12-24 · KABUL — Her kaynağın tek ayrıntı ekranı ve tek seferlik malzeme emri (LOJİSTİK-1.1 A)
+- **Sorun:** oyuncu yapısal ve hafif alaşım üretemedi. Ekran hangi tesisin, teknolojinin veya girdinin eksik olduğunu söylemiyor, "şu kadar üret" emri de ham ve işlenmiş malzeme için verilemiyordu.
+- **Karar 1:** üst çubuk, stok listesi, üretim maliyeti ve eksik malzeme satırı aynı kaynak ayrıntısını açar. Miktarlar, tarifler, girdiler, teknoloji, tesis, enerji, işgücü ve süre doğrudan simülasyon verisinden okunur; ayrı bir metin tablosu tutulmaz.
+- **Karar 2:** üretim yoksa neden, simülasyonun kendi denetiminden gelir ve yanında işe yarayan düğme bulunur (Kur, Araştır, Madeni göster, Lojistiği göster). Düğme yalnız oyuncu dokununca iş yapar; sistem izinsiz inşa veya araştırma başlatmaz.
+- **Karar 3:** oyuncunun bilmediği yatak yazılmaz; yalnız "bilinen yatak yok" denir.
+- **Karar 4:** bütün malzemelere tek seferlik miktar veya sürekli hedef stok verilebilir. Emir mevcut nihai emir planlayıcısından geçer. Gezegen toplamı yalnız göstergedir. Sıfır hedef üretimi durdurur, iptal hedefi geri alır.
+- **Kanıt:** `tests/l11make.test.ts`, `e2e/l11.e2e.mjs` (doğal başlangıç, yalnız arayüz), `bench/loj11/a/`.
+
+## DEC-0112 · 2026-12-24 · KABUL — İşi olmayan tesis işçisini bırakır (LOJİSTİK-1.1 A/B)
+- **Karar 1:** üç saat boyunca işi olmayan maden, toplayıcı, rafineri ve atölye yalnız beşte bir nöbetçi tutar. Kalan işçiler taşıma, inşaat ve başka tesislere geçer.
+- **Karar 2:** nöbet çalışmayı sürdürür; işi nöbete yetmeyecek kadar artınca bütün ekip geri çağrılır ve her saatlik olağan adımla döner. Üç saatlik eşik, ileri geri gitmeyi önler.
+- **Karar 3:** işçi bir kez sayılır: dinlenen tesis yalnız nöbetçi kadar yer açar ve yalnız o kadar üretir. Elle ayarlanan işgücü ve oyuncunun yükselttiği iş kolu dokunulmaz.
+- **Bilinen sonuç:** dinlenen tesis daha az enerji ister; bu yüzden otomasyon biraz daha az enerji binası kurar ve enerji kompleksi daha seyrek genişler. Üretim azalmaz (`bench/loj11/b/widening-105d.txt`).
+- **Kanıt:** `tests/l11rest.test.ts`, `bench/loj11/c/wait/`.
+
+## DEC-0113 · 2026-12-24 · KABUL — Taşımanın tek maliyet modeli (LOJİSTİK-1.1 B)
+- **Karar 1:** ekip ve araç aynı ölçüyle karşılaştırılır. Ekipte yolun kişi-saati; araçta yakıt, aşınma, bakım bileşeni, dolum ve yükleme süresi, bir kez de aracın bedeli sayılır. Boşta işçi veya bol malzeme yarı değerle sayılır.
+- **Karar 2:** nüfusa göre araç kotası yoktur. Taşıyıcı ancak düzenli yükte bedelini **120 günde**, yük birikmişse 240 günde çıkarıyorsa önerilir. Yürüyerek gidilemeyen yolda bu şart aranmaz.
+- **Karar 3:** beklenen yük, 20 günlük ve 2 günlük hareketin küçüğüdür; ilk haftaların stok doldurma telaşı araç almaya yetmez. Boşta uygun araç varken ve biri yapılırken yenisi önerilmez.
+- **Karar 4:** YZ, oyuncuya gösterilen öneri ve oyuncunun verdiği izin (Lojistik sekmesinde "Kendiliğinden") aynı hesabı kullanır. İzin varsayılan olarak kapalıdır.
+- **Karar 5:** DEC-0110 Karar 6'daki hava aracı için "%25 fazla iş" kuralı bu hesapla değişti; hava aracı da diğerleri gibi bedelini çıkarmalıdır. Teknoloji, hava yoğunluğu, yerçekimi ve erişim kuralları aynıdır.
+- **Kanıt:** `tests/l11legs.test.ts`, `tests/l1haul.test.ts`, `bench/loj11/b/`, `bench/loj11/c/freight/`.
+
+## DEC-0114 · 2026-12-24 · KABUL — Çok duraklı ikmal (LOJİSTİK-1.1 B, IND21-07)
+- **Karar 1:** bir depoya sığmayan yol, yol üstündeki kendi iskelelerimizden geçer. En çok altı durak; önce en az durak, sonra en çok kalan yakıt seçilir.
+- **Karar 2:** her etap yükün ağırlığı ve olağan güvenlik payıyla, son etap varıştan sonra bir iskeleye ulaşma payıyla hesaplanır.
+- **Karar 3:** durakta gerçekten duran yakıt kullanılır. Yalnız kalan yola yetecek kadar yakıt ayrılır, aynı yakıt iki araca ayrılmaz. İkmal için yeni yük, tesis veya araç doğmaz; karşılıklı ikmal zinciri kurulmaz.
+- **Karar 4:** plan her kalkışta yeniden yapılır. Durak boşalır, yıkılır veya yol kapanırsa araç başka duraktan gider ya da güvenli yerde bekler; nedeni ekranda yazar.
+- **Kayıt ve ağ:** kayıt ve şema 24, protokol 21. Rakip durakları, taşıma geçmişini, yatırım iznini ve dinlenen tesisleri görmez.
+- **Kanıt:** `tests/l11legs.test.ts`, `e2e/l11.e2e.mjs` (`stops`).
+
+## DEC-0115 · 2026-12-24 · KABUL — Araç resimleri kırpılır, resmi hazır olmayan araç sade çizilir (LOJİSTİK-1.1 C)
+- **Ölçüm:** 200 farklı araçlı ilk karede sürenin yaklaşık %60'ı çizgilerde, %18'i kırpma maskesinde, %12'si renk geçişindedir. Bellek, resimlerin boş kenarlarıyla doluyordu.
+- **Karar 1:** her resim dolu piksellerine kırpılarak saklanır; aynı 24 MB bütçeye daha çok araç sığar.
+- **Karar 2:** resmi henüz yapılmamış araç, varsa kendi yakın boydaki resmiyle, yoksa ince çizgileri ve süs parçaları olmadan çizilir. Sıra gelince tam resmi yapılır. Bellek doluysa araç her zaman tam ayrıntıyla çizilir; ayrıntı kalıcı olarak azalmaz.
+- **Kanıt:** `tests/v2art.test.ts`, `bench/loj11/c/crowd-200-designs.jsonl`.
