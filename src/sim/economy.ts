@@ -2514,8 +2514,8 @@ function progressOrders(state: GameState, st: PoliticalState, col: Colony, f: Co
   const kit = kitRate(col, 'build');
   // BİLİM-1: the machine parks of the colony serve a number of sites at once, on land and under liquid apart.
   const wet = active.filter((o) => isOcean(body, body.sectors[o.sector]!)).length;
-  const landRate = Math.floor((colonyRate(body.sectors, st.id, 'landBuild', active.length - wet) * kit) / 1000);
-  const liquidRate = Math.floor((colonyRate(body.sectors, st.id, 'seaBuild', wet) * kit) / 1000);
+  const landRate = Math.floor(((active.length > wet ? colonyRate(body.sectors, st.id, 'landBuild', active.length - wet) : 1000) * kit) / 1000);
+  const liquidRate = Math.floor(((wet ? colonyRate(body.sectors, st.id, 'seaBuild', wet) : 1000) * kit) / 1000);
   const done: WorkOrder[] = [];
   for (const o of active) {
     if (base <= 0) break;

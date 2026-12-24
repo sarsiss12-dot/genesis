@@ -1,0 +1,2 @@
+== boron/500000/l1-a 60 gün, karo 625 km · ekip 66494 t, 198167 bin ton-km, 1072510 kişi-saat · araç 268 t, 335 bin ton-km, yakıt ve aşınma 8 puan (= 404 kişi-saat) · bekleme p50 1 p95 2 sa · yolda 27 t, kayıp 0 t · taşıyıcı emri 1, taşıyıcı 1
+  #4413 land gün 33.8: 268 t (10.2/gün, ekibin geçemediği 0 t), 47535 km, 2144 kişi-saat kurtardı, işletme 8 puan, bedel 102 puan → gerçekte 77 gün, son yük gün 59 | gün 33.3 emir land: std 37.1 t/gün 6 kişi 119 gün, var 0 (düzenli yükte ekipten ucuz) | 8>10 169, 10>8 99

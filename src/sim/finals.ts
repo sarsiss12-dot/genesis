@@ -17,7 +17,7 @@ import type { TickEvent } from './events';
 import { ENV } from './environs';
 import type { Command } from './commands';
 import { reachOf, sourceGap } from './sources';
-import { colonyOf, type ColonyFlows } from './life';
+import { colonyOf, type ColonyFlows, MAX_ACTIVE_ORDERS, orderCap } from './life';
 import { bringH, comingH } from './haul';
 import { findBody } from './orbit';
 import { handOf, onHand } from './stores';
@@ -330,6 +330,8 @@ export type GapAct =
   | { kind: 'target'; material: Material };
 /** Points missing for the way to an order that make a laboratory worth its price (open research alone: four days). */
 const LAB_WORTH = 100;
+/** The same where the few builders of a small colony need some five days for a laboratory and leave the plants meanwhile: ten days. */
+const LAB_WORTH_SMALL = 240;
 export interface Gap {
   id: 'tech' | 'lab' | 'plant' | 'refinery' | 'power' | 'crew' | 'locked' | 'raw' | 'input' | 'haul' | 'full' | 'block' | 'dock';
   text: string;
@@ -392,9 +394,17 @@ export function finalView(state: GameState, st: PoliticalState, col: Colony, o: 
       const p = LAB_POOL[b]!;
       return { b, p, miss: techs.reduce((a, t) => a + (TECH.get(t)!.cost[p] ?? 0) - (rs.projects.find((x) => x.tech === t)?.paid[p] ?? 0), -rs.pool[p]) };
     }).sort((a, b) => b.miss - a.miss)[0];
+    const small = orderCap(body.sectors.reduce((a, s) => a + (s.owner === st.id ? s.population : 0), 0)) === MAX_ACTIVE_ORDERS;
     if (less && less.miss >= LAB_WORTH) {
-      if (!st.life!.colonies.some((c) => has(findBody(state, c.bodyId)!, st.id, less.b))) plantGap(less.b, `araştırma yavaş: ${less.miss} ${POOL_LABEL[less.p]} puan eksik, laboratuvarı yok`, 'lab');
-      else if (plan) {
+      if (!st.life!.colonies.some((c) => has(findBody(state, c.bodyId)!, st.id, less.b))) {
+        const why = `araştırma yavaş: ${less.miss} ${POOL_LABEL[less.p]} puan eksik, laboratuvarı yok`;
+        // At a small colony the refinery comes first, everything ordered waits for it; then a laboratory only for a long way.
+        const own = col.orders.some((q) => q.building === less.b);
+        if (small && !own && !has(body, st.id, 'refinery')) out.gaps.push({ id: 'lab', text: `${why}: önce rafineri kurulmalı` });
+        else if (small && !own && served(col).slice(0, served(col).findIndex((q) => q.id === o.id)).some((q) => !finalTechs(state, st, q).length)) out.gaps.push({ id: 'lab', text: `${why}: önce sıradaki öncelikli emir` });
+        else if (small && !own && less.miss < LAB_WORTH_SMALL) out.gaps.push({ id: 'lab', text: `${why}: yolu kısa, açık araştırma yeter` });
+        else plantGap(less.b, why, 'lab');
+      } else if (plan) {
         // It stands, but the grid feeds the plants first and leaves it little or nothing: one more power plant.
         let n = 0;
         let sum = 0;

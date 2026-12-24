@@ -112,6 +112,44 @@ describe('BİLİM-1 C: a laboratory the grid leaves in the dark', () => {
   }, 60_000);
 });
 
+describe('BİLİM-1 C: a small colony is not talked into a laboratory that stops its plants', () => {
+  it('3000 people: refinery first, then the orders before it, then a laboratory only for a long way; 50,000: at once', () => {
+    const start = (pop: number, seed: string) => {
+      const s = Session.fromConfig({ ...DEFAULT_CONFIG, seed, species: structuredClone(DEFAULT_SPECIES), demoAssets: false, homeworld: 'fitted', startPopulation: pop });
+      const st = s.state.states[0]!;
+      const col = st.life!.colonies[0]!;
+      const send = (cmd: object) => s.submit({ issuer: st.id, cmd } as never);
+      for (const [material, count] of [['steel', 100], ['alloy', 50]]) send({ type: 'final', op: 'add', bodyId: col.bodyId, material, count });
+      send({ type: 'research', op: 'chain', tech: 'B_ALLOYS' });
+      s.run(60);
+      const lab = () => {
+        const f = colonyFlows(s.state, st, col);
+        const o = col.finals!.find((q) => q.material === 'alloy')!;
+        return finalView(s.state, st, col, o, f, planHour(s.state, st, col, f, Math.floor(s.state.tick / 60), false)).gaps.find((g) => g.id === 'lab');
+      };
+      return { s, st, col, send, lab };
+    };
+    expect(start(50_000, 'saha').lab()!.act).toMatchObject({ kind: 'build', building: 'techlab' });
+    const { s, st, col, send, lab } = start(3000, 'saha');
+    expect(lab()).toMatchObject({ text: expect.stringContaining('önce rafineri') });
+    expect(lab()!.act).toBeUndefined();
+    const first = placeFor(s.state, st, col, 'refinery');
+    if (first.kind === 'build') send({ type: 'build', bodyId: col.bodyId, sector: first.sector, building: 'refinery' });
+    const seen: string[] = [];
+    for (let h = 0; h < 24 * 14 && !lab()?.act; h++) {
+      const g = lab();
+      if (g && seen[seen.length - 1] !== g.text.split(': ').at(-1)) seen.push(g.text.split(': ').at(-1)!);
+      s.run(60);
+    }
+    expect(seen).toEqual(['önce rafineri kurulmalı', 'önce sıradaki öncelikli emir']);
+    // The steel is made; the way to the alloy is still long enough for a laboratory.
+    expect(col.finals!.some((q) => q.material === 'steel')).toBe(false);
+    expect(lab()!.act).toMatchObject({ kind: 'build', building: 'techlab' });
+    // The player may build it at any time: the advice is not a lock.
+    expect(placeFor(start(3000, 'saha').s.state, st, col, 'techlab')).toMatchObject({ ok: true });
+  }, 60_000);
+});
+
 describe('BİLİM-1 C: over the net', () => {
   const net = () => {
     const n = new LoopbackNetwork(50, 30, 'bilim');

@@ -1,0 +1,56 @@
+== boron/3000/saha ctrl "human"
+start {"workshop":1,"storage":2,"geothermal":1,"pylon":5,"tank":1,"housing":6,"mine":1,"admin":1,"pump":2,"ranch":4} stock {"silicate":2000,"carbon":200,"iron":800,"copper":100,"steel":150,"wire":60}
+g0.1 yapı {"workshop":1,"storage":2,"geothermal":1,"pylon":5,"tank":1,"housing":6,"mine":1,"admin":1,"pump":2,"ranch":4} stok {"silicate":2000,"carbon":200,"iron":800,"copper":100,"steel":150,"wire":48}
+   tesis workshop:işçi yok (sanayi işi) maden -:işçi yok (maden işi)
+   Yapısal alaşım 0/100 null [refinery] rafineri yok: yapısal alaşım üretilemiyor → {"kind":"build","building":"refinery","sector":4,"ok":true,"reason":null,"cost":{"silicate":54,"iron":36}}
+   Hafif alaşım 0/50 null [tech] araştırma gerekli: Temel jeoloji → Verimli çıkarım → Verimli rafinaj → Hafif alaşımlar → {"kind":"research","techs":[],"running":true}
+   Bileşen 0/50 null [crew] atölye: işçi yok (sanayi işi) → {"kind":"open","panel":"work"}
+g10.0 yapı {"workshop":1,"storage":2,"geothermal":1,"pylon":5,"tank":1,"housing":6,"mine":1,"admin":1,"pump":2,"ranch":4} stok {"silicate":1946,"carbon":200,"iron":764,"copper":100,"steel":150,"wire":60}
+   tesis workshop:işçi yok (sanayi işi) maden -:işçi yok (maden işi)
+   Yapısal alaşım 0/100 null [refinery] rafineri yok: yapısal alaşım üretilemiyor: kuruluyor (s4)
+   Hafif alaşım 0/50 null [tech] araştırma gerekli: Verimli rafinaj → Hafif alaşımlar → {"kind":"research","techs":[],"running":true}
+   Bileşen 0/50 null [crew] atölye: işçi yok (sanayi işi) → {"kind":"open","panel":"work"}
+g20.0 yapı {"workshop":1,"storage":2,"refinery":1,"geothermal":1,"pylon":5,"tank":1,"housing":6,"mine":1,"admin":1,"pump":2,"ranch":4} stok {"silicate":1856,"carbon":135,"iron":671,"copper":151,"steel":96,"wire":33,"components":74,"block":40,"ceramic":20}
+   tesis refinery:Yapısal alaşım: girdi yok (Demir+Karbon veya Demir+Nikel veya Demir+Silisyum veya Alüminyum); İletken tel: girdi yok (Bakır veya Alüminyum); Hafif alaşım: araştırma gerekli: Hafif alaşımlar; Sentetik yakıt: araştırma gerekli: Yerel yakıt hazırlama; Dayanımlı alaşım: araştırma gerekli: Hafif alaşımlar; Yarı iletken: araştırma gerekli: Malzeme fiziği; Kompozit: araştırma gerekli: Malzeme fiziği; Enerji hücresi: araştırma gerekli: Enerji depolama | workshop:çalışıyor maden -:işçi yok (maden işi)
+   Hafif alaşım 0/50 null [tech] araştırma gerekli: Hafif alaşımlar → {"kind":"research","techs":[],"running":true}
+g30.0 yapı {"workshop":1,"storage":2,"refinery":1,"geothermal":1,"pylon":5,"tank":1,"housing":6,"mine":1,"admin":1,"pump":2,"ranch":4,"collector":1} stok {"silicate":1739,"carbon":130,"iron":661,"copper":152,"aluminum":1,"steel":61,"wire":42,"components":95,"block":41,"ceramic":20}
+   tesis refinery:Yapısal alaşım: girdi yok (Demir+Karbon veya Demir+Nikel veya Demir+Silisyum veya Alüminyum); İletken tel: girdi yok (Bakır veya Alüminyum); Hafif alaşım: girdi yok (Alüminyum veya Titanyum veya Magnezyum); Sentetik yakıt: araştırma gerekli: Yerel yakıt hazırlama; Yarı iletken: araştırma gerekli: Malzeme fiziği; Kompozit: araştırma gerekli: Malzeme fiziği; Enerji hücresi: araştırma gerekli: Enerji depolama | workshop:Bileşen: girdi yok (Yapısal alaşım+İletken tel veya Hafif alaşım+İletken tel) maden copper:2
+   Hafif alaşım 0/50 null [raw] Alüminyum eksik (150 t): s13 karosundaki tesis çıkarabilir (bu saat çıkarmıyor) → {"kind":"show","sector":13,"layer":"surface"}
+g40.0 yapı {"workshop":1,"storage":2,"refinery":1,"geothermal":1,"pylon":5,"tank":1,"housing":6,"mine":1,"admin":1,"pump":2,"ranch":4,"collector":1} stok {"silicate":1739,"carbon":130,"iron":661,"copper":151,"aluminum":7,"steel":61,"wire":43,"alloy":21,"components":100,"block":41,"ceramic":20}
+   tesis refinery:Yapısal alaşım: girdi yok (Demir+Karbon veya Demir+Nikel veya Demir+Silisyum veya Alüminyum); İletken tel: girdi yok (Bakır veya Alüminyum); Hafif alaşım: girdi komplekste yok, taşınması bekleniyor; Sentetik yakıt: araştırma gerekli: Yerel yakıt hazırlama; Yarı iletken: araştırma gerekli: Malzeme fiziği; Kompozit: araştırma gerekli: Malzeme fiziği; Enerji hücresi: araştırma gerekli: Enerji depolama | workshop:enerji yok veya şebeke bağlantısı yok maden -:verim çok düşük (işçi/enerji)
+   Hafif alaşım 26/50 133 [haul] rafineri: Hafif alaşım: girdi komplekste yok, taşınması bekleniyor → {"kind":"open","panel":"haul"}
+g50.0 yapı {"workshop":1,"storage":2,"refinery":1,"geothermal":1,"pylon":5,"tank":1,"housing":6,"mine":1,"admin":1,"pump":2,"ranch":4,"collector":1} stok {"silicate":1741,"carbon":210,"iron":796,"copper":259,"aluminum":93,"steel":61,"wire":43,"alloy":45,"components":100,"block":41,"ceramic":20}
+   tesis refinery:işçi yok (sanayi işi) | workshop:işçi yok (sanayi işi) maden copper:4
+g60.0 yapı {"workshop":1,"storage":2,"refinery":1,"geothermal":1,"pylon":5,"tank":1,"housing":6,"mine":1,"admin":1,"pump":2,"ranch":4,"collector":1} stok {"silicate":2294,"carbon":410,"iron":1130,"copper":547,"aluminum":237,"steel":61,"wire":43,"alloy":45,"components":100,"block":41,"ceramic":20}
+   tesis refinery:işçi yok (sanayi işi) | workshop:işçi yok (sanayi işi) maden iron:7
+bitti (saat): {"steel":325,"?":820,"components":379,"alloy":1114}  kalan yok
+== boron/3000/saha ctrl "human"
+start {"workshop":1,"storage":2,"geothermal":1,"pylon":5,"tank":1,"housing":6,"mine":1,"admin":1,"pump":2,"ranch":4} stock {"silicate":2000,"carbon":200,"iron":800,"copper":100,"steel":150,"wire":60}
+g0.1 yapı {"workshop":1,"storage":2,"geothermal":1,"pylon":5,"tank":1,"housing":6,"mine":1,"admin":1,"pump":2,"ranch":4} stok {"silicate":2000,"carbon":200,"iron":800,"copper":100,"steel":150,"wire":48}
+   tesis workshop:işçi yok (sanayi işi) maden -:işçi yok (maden işi)
+   Yapısal alaşım 0/100 null [refinery] rafineri yok: yapısal alaşım üretilemiyor → {"kind":"build","building":"refinery","sector":4,"ok":true,"reason":null,"cost":{"silicate":54,"iron":36}}
+   Hafif alaşım 0/50 null [tech] araştırma gerekli: Temel jeoloji → Fırın ve takım tezgâhı → Hafif alaşımlar → {"kind":"research","techs":[],"running":true,"goal":"B_ALLOYS"} ; [lab] araştırma yavaş: 262 Teknik puan eksik, laboratuvarı yok → {"kind":"build","building":"techlab","sector":13,"ok":true,"reason":null,"cost":{"silicate":117,"steel":23}}
+   Bileşen 0/50 null [crew] atölye: işçi yok (sanayi işi) → {"kind":"open","panel":"work"}
+g10.0 yapı {"workshop":1,"storage":2,"geothermal":1,"pylon":5,"tank":1,"housing":6,"mine":1,"admin":1,"pump":2,"ranch":4} stok {"silicate":1829,"carbon":200,"iron":764,"copper":100,"steel":127,"wire":60}
+   tesis workshop:işçi yok (sanayi işi) maden -:işçi yok (maden işi)
+   Yapısal alaşım 0/100 null [refinery] rafineri yok: yapısal alaşım üretilemiyor: kuruluyor (s4)
+   Hafif alaşım 0/50 null [tech] araştırma gerekli: Hafif alaşımlar → {"kind":"research","techs":[],"running":true,"goal":"B_ALLOYS"}
+   Bileşen 0/50 null [crew] atölye: işçi yok (sanayi işi) → {"kind":"open","panel":"work"}
+g20.0 yapı {"workshop":1,"storage":2,"geothermal":1,"pylon":5,"tank":1,"housing":6,"mine":1,"admin":1,"pump":2,"ranch":4} stok {"silicate":1721,"carbon":200,"iron":764,"copper":100,"steel":118,"wire":60}
+   tesis workshop:işçi yok (sanayi işi) maden -:işçi yok (maden işi)
+   Yapısal alaşım 0/100 null [refinery] rafineri yok: yapısal alaşım üretilemiyor: kuruluyor (s4)
+   Hafif alaşım 0/50 null [refinery] rafineri yok: hafif alaşım üretilemiyor: kuruluyor (s4) ; [raw] Alüminyum eksik (150 t): toplayıcı kuruluyor (s13)
+   Bileşen 0/50 null [crew] atölye: işçi yok (sanayi işi) → {"kind":"open","panel":"work"}
+g30.0 yapı {"workshop":1,"storage":2,"refinery":1,"geothermal":1,"pylon":5,"tank":1,"housing":6,"mine":1,"admin":1,"pump":2,"ranch":4,"techlab":1,"collector":1} stok {"silicate":1655,"carbon":144,"iron":664,"copper":91,"steel":142,"wire":30,"components":38,"block":30,"ceramic":14}
+   tesis refinery:üretim birikiyor (kısmi parti) | workshop:üretim birikiyor (kısmi parti) maden -:işçi yok (maden işi)
+   Hafif alaşım 0/50 null [raw] Alüminyum eksik (150 t): s13 karosundaki tesis çıkarabilir (işçi yok (maden işi)) → {"kind":"show","sector":13,"layer":"surface"}
+   Bileşen 38/50 31 
+g40.0 yapı {"workshop":1,"storage":2,"refinery":1,"geothermal":1,"pylon":5,"tank":1,"housing":6,"mine":1,"admin":1,"pump":2,"ranch":4,"techlab":1,"collector":1} stok {"silicate":1631,"carbon":138,"iron":664,"copper":76,"steel":118,"wire":30,"alloy":15,"components":50,"block":40,"ceramic":20}
+   tesis refinery:Yapısal alaşım: girdi yok (Demir+Karbon veya Demir+Nikel veya Demir+Silisyum veya Alüminyum); İletken tel: girdi yok (Bakır veya Alüminyum); Hafif alaşım: girdi komplekste yok, taşınması bekleniyor; Sentetik yakıt: araştırma gerekli: Yerel yakıt hazırlama; Yarı iletken: araştırma gerekli: Malzeme fiziği; Kompozit: araştırma gerekli: Malzeme fiziği; Enerji hücresi: araştırma gerekli: Enerji depolama | workshop:Bileşen: girdi yok (Yapısal alaşım+İletken tel veya Hafif alaşım+İletken tel) maden -:işçi yok (maden işi)
+   Hafif alaşım 15/50 null [raw] Alüminyum eksik (105 t): s13 karosundaki tesis çıkarabilir (işçi yok (maden işi)) → {"kind":"show","sector":13,"layer":"surface"} ; [haul] rafineri: Hafif alaşım: girdi komplekste yok, taşınması bekleniyor → {"kind":"open","panel":"haul"}
+g50.0 yapı {"workshop":1,"storage":2,"refinery":1,"geothermal":1,"pylon":5,"tank":1,"housing":6,"mine":1,"admin":1,"pump":2,"ranch":4,"techlab":1,"collector":1} stok {"silicate":1631,"carbon":138,"iron":664,"copper":76,"aluminum":3,"steel":118,"wire":30,"alloy":40,"components":50,"block":40,"ceramic":20}
+   tesis refinery:Yapısal alaşım: girdi yok (Demir+Karbon veya Demir+Nikel veya Demir+Silisyum veya Alüminyum); İletken tel: girdi yok (Bakır veya Alüminyum); Hafif alaşım: girdi komplekste yok, taşınması bekleniyor; Sentetik yakıt: araştırma gerekli: Yerel yakıt hazırlama; Yarı iletken: araştırma gerekli: Malzeme fiziği; Kompozit: araştırma gerekli: Malzeme fiziği; Enerji hücresi: araştırma gerekli: Enerji depolama | workshop:enerji yok veya şebeke bağlantısı yok maden -:verim çok düşük (işçi/enerji)
+   Hafif alaşım 40/50 63 [haul] rafineri: Hafif alaşım: girdi komplekste yok, taşınması bekleniyor → {"kind":"open","panel":"haul"}
+g60.0 yapı {"workshop":1,"storage":2,"refinery":1,"geothermal":1,"pylon":5,"tank":1,"housing":6,"mine":1,"admin":1,"pump":2,"ranch":4,"techlab":1,"collector":1} stok {"silicate":1730,"carbon":220,"iron":867,"copper":315,"aluminum":91,"steel":118,"wire":30,"alloy":50,"components":50,"block":40,"ceramic":20}
+   tesis refinery:işçi yok (sanayi işi) | workshop:işçi yok (sanayi işi) maden carbon:4
+bitti (saat): {"?":805,"steel":673,"components":746,"alloy":1280}  kalan yok

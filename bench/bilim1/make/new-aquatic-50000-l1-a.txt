@@ -1,0 +1,8 @@
+== aquatic/50000/l1-a ctrl "human"
+start {"workshop":1,"storage":2,"geothermal":1,"pylon":6,"tank":3,"housing":63,"mine":1,"admin":1,"pump":7,"ranch":30} stock {"silicate":2000,"carbon":200,"iron":800,"copper":113,"steel":150,"wire":60}
+g0.1 yapı {"workshop":1,"storage":2,"geothermal":1,"pylon":6,"tank":3,"housing":63,"mine":1,"admin":1,"pump":7,"ranch":30} stok {"silicate":2000,"carbon":200,"iron":800,"copper":139,"steel":150,"wire":40}
+   tesis workshop:Bileşen: girdi komplekste yok, taşınması bekleniyor maden copper:13
+   Yapısal alaşım 0/100 null [refinery] rafineri yok: yapısal alaşım üretilemiyor → {"kind":"build","building":"refinery","sector":0,"ok":true,"reason":null,"cost":{"silicate":60,"iron":40}}
+   Hafif alaşım 0/50 null [tech] araştırma gerekli: Temel jeoloji → Fırın ve takım tezgâhı → Hafif alaşımlar → {"kind":"research","techs":[],"running":true,"goal":"B_ALLOYS"} ; [lab] araştırma yavaş: 262 Teknik puan eksik, laboratuvarı yok → {"kind":"build","building":"techlab","sector":2,"ok":true,"reason":null,"cost":{"silicate":130,"steel":25}}
+   Bileşen 0/50 26 [haul] atölye: Bileşen: girdi komplekste yok, taşınması bekleniyor → {"kind":"open","panel":"haul"}
+bitti (saat): {"components":28,"steel":69,"alloy":437}  kalan yok

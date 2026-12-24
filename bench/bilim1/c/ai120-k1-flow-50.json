@@ -1,0 +1,131 @@
+{
+ "seed": "k1-flow",
+ "abundance": 50,
+ "days": 120,
+ "events": {
+  "commandRejected": 1
+ },
+ "invalid": [],
+ "rows": [
+  {
+   "ai": false,
+   "mined": 6381,
+   "refined": 0,
+   "made": 30,
+   "tiles": 31,
+   "people": 56700,
+   "mineTiles": 1,
+   "minesWithOre": 1,
+   "analysed": 3,
+   "deep": 0,
+   "galleries": 0,
+   "deepMines": 0,
+   "techs": [],
+   "stock": {
+    "silicate": 4515,
+    "iron": 2257,
+    "copper": 1204,
+    "carbon": 903
+   },
+   "widths": [
+    15,
+    0,
+    0
+   ],
+   "negative": 0
+  },
+  {
+   "ai": true,
+   "mined": 27624,
+   "refined": 5778,
+   "made": 6350,
+   "tiles": 32,
+   "people": 100083,
+   "mineTiles": 1,
+   "minesWithOre": 1,
+   "analysed": 32,
+   "deep": 30,
+   "galleries": 2,
+   "deepMines": 2,
+   "techs": [
+    "B_UNDERGROUND",
+    "B_DEEP_SURVEY",
+    "C_INSTRUMENTS"
+   ],
+   "stock": {
+    "silicate": 5985,
+    "iron": 2990,
+    "copper": 1596,
+    "carbon": 1193
+   },
+   "widths": [
+    22,
+    1,
+    0
+   ],
+   "negative": 0
+  },
+  {
+   "ai": true,
+   "mined": 17800,
+   "refined": 4952,
+   "made": 5239,
+   "tiles": 12,
+   "people": 104816,
+   "mineTiles": 1,
+   "minesWithOre": 0,
+   "analysed": 42,
+   "deep": 12,
+   "galleries": 0,
+   "deepMines": 0,
+   "techs": [
+    "B_UNDERGROUND",
+    "B_DEEP_SURVEY",
+    "C_INSTRUMENTS"
+   ],
+   "stock": {
+    "silicate": 5641,
+    "iron": 3375,
+    "copper": 1205,
+    "carbon": 924
+   },
+   "widths": [
+    22,
+    3,
+    0
+   ],
+   "negative": 0
+  },
+  {
+   "ai": true,
+   "mined": 17620,
+   "refined": 3233,
+   "made": 3481,
+   "tiles": 14,
+   "people": 70775,
+   "mineTiles": 1,
+   "minesWithOre": 1,
+   "analysed": 64,
+   "deep": 13,
+   "galleries": 0,
+   "deepMines": 0,
+   "techs": [
+    "B_UNDERGROUND",
+    "B_DEEP_SURVEY",
+    "C_INSTRUMENTS"
+   ],
+   "stock": {
+    "silicate": 5185,
+    "iron": 2518,
+    "copper": 1341,
+    "carbon": 1007
+   },
+   "widths": [
+    17,
+    1,
+    0
+   ],
+   "negative": 0
+  }
+ ]
+}

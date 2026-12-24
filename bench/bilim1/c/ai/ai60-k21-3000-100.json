@@ -1,0 +1,377 @@
+{
+ "seed": "k21",
+ "abundance": 100,
+ "days": 60,
+ "mapped": [
+  [
+   10,
+   32,
+   16,
+   32
+  ],
+  [
+   10,
+   32,
+   26,
+   32
+  ],
+  [
+   10,
+   32,
+   26,
+   32
+  ],
+  [
+   10,
+   32,
+   27,
+   32
+  ],
+  [
+   10,
+   32,
+   27,
+   32
+  ],
+  [
+   10,
+   32,
+   27,
+   32
+  ],
+  [
+   10,
+   32,
+   27,
+   32
+  ],
+  [
+   10,
+   32,
+   27,
+   32
+  ],
+  [
+   10,
+   32,
+   27,
+   32
+  ],
+  [
+   10,
+   32,
+   27,
+   32
+  ],
+  [
+   10,
+   32,
+   27,
+   32
+  ],
+  [
+   10,
+   32,
+   27,
+   32
+  ]
+ ],
+ "board": {
+  "asked": 324,
+  "worked": 31
+ },
+ "valid": [],
+ "states": [
+  {
+   "id": 16,
+   "player": true,
+   "style": "mechanical",
+   "known": 10,
+   "designs": [],
+   "fleet": []
+  },
+  {
+   "id": 17,
+   "player": false,
+   "style": "biological",
+   "known": 32,
+   "designs": [
+    {
+     "id": 1,
+     "rev": 1,
+     "day": 22,
+     "cls": "sub",
+     "role": "scout",
+     "tpl": "std",
+     "parts": "b_mantle b_fins b_metabolic b_fat b_probe b_gut",
+     "pieces": [],
+     "cost": 83,
+     "look": {
+      "cls": "sub",
+      "style": "biological",
+      "parts": {
+       "hull": "b_mantle",
+       "drive": "b_fins",
+       "power": "b_metabolic",
+       "tank": "b_fat",
+       "sensor": "b_probe",
+       "life": "b_gut"
+      },
+      "seed": 3909905345,
+      "art": {
+       "style": "shell",
+       "base": "carbon",
+       "craft": "organic",
+       "mark": 10362996
+      },
+      "forms": {
+       "hull": 3
+      },
+      "place": {
+       "tank": {
+        "x": 0,
+        "y": 0,
+        "rot": 4,
+        "scale": 1250
+       }
+      }
+     }
+    },
+    {
+     "id": 2,
+     "rev": 1,
+     "day": 27,
+     "cls": "sea",
+     "role": "transport",
+     "tpl": "std",
+     "parts": "b_mantle b_fins b_metabolic b_crop b_eyes b_gut",
+     "pieces": [],
+     "cost": 85,
+     "look": {
+      "cls": "sea",
+      "style": "biological",
+      "parts": {
+       "hull": "b_mantle",
+       "drive": "b_fins",
+       "power": "b_metabolic",
+       "tank": "b_crop",
+       "sensor": "b_eyes",
+       "life": "b_gut"
+      },
+      "seed": 1229846646,
+      "art": {
+       "style": "shell",
+       "base": "carbon",
+       "craft": "organic",
+       "mark": 10362996
+      },
+      "forms": {
+       "hull": 3,
+       "sensor": 1
+      },
+      "place": {
+       "tank": {
+        "x": 0,
+        "y": 0,
+        "rot": 4,
+        "scale": 1250
+       },
+       "sensor": {
+        "x": 180,
+        "y": 60,
+        "rot": -14,
+        "scale": 920
+       }
+      }
+     }
+    }
+   ],
+   "fleet": [
+    {
+     "id": 1076,
+     "bp": 2,
+     "rev": 1,
+     "cls": "sea",
+     "km": 76398,
+     "pieces": [],
+     "range": 3921
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "player": false,
+   "style": "mechanical",
+   "known": 27,
+   "designs": [
+    {
+     "id": 1,
+     "rev": 1,
+     "day": 7,
+     "cls": "land",
+     "role": "scout",
+     "tpl": "env",
+     "parts": "m_frame m_wheels m_cells m_tank_s m_sampler m_thermal",
+     "pieces": [],
+     "cost": 228,
+     "look": {
+      "cls": "land",
+      "style": "mechanical",
+      "parts": {
+       "hull": "m_frame",
+       "drive": "m_wheels",
+       "power": "m_cells",
+       "tank": "m_tank_s",
+       "sensor": "m_sampler",
+       "protect": "m_thermal"
+      },
+      "seed": 1334569641,
+      "art": {
+       "style": "strata",
+       "base": "carbon",
+       "mark": 15651546
+      },
+      "forms": {
+       "hull": 1,
+       "drive": 1,
+       "tank": 1,
+       "protect": 1
+      },
+      "place": {
+       "tank": {
+        "x": 80,
+        "y": -50,
+        "rot": 0,
+        "scale": 1000
+       },
+       "protect": {
+        "x": -30,
+        "y": 0,
+        "rot": -4,
+        "scale": 1150
+       }
+      }
+     }
+    }
+   ],
+   "fleet": [
+    {
+     "id": 2072,
+     "bp": 1,
+     "rev": 1,
+     "cls": "land",
+     "km": 0,
+     "pieces": [],
+     "range": 3030
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "player": false,
+   "style": "biological",
+   "known": 32,
+   "designs": [
+    {
+     "id": 1,
+     "rev": 1,
+     "day": 39,
+     "cls": "sub",
+     "role": "scout",
+     "tpl": "std",
+     "parts": "b_mantle b_fins b_metabolic b_fat b_probe b_gut",
+     "pieces": [],
+     "cost": 83,
+     "look": {
+      "cls": "sub",
+      "style": "biological",
+      "parts": {
+       "hull": "b_mantle",
+       "drive": "b_fins",
+       "power": "b_metabolic",
+       "tank": "b_fat",
+       "sensor": "b_probe",
+       "life": "b_gut"
+      },
+      "seed": 65598832,
+      "art": {
+       "style": "shell",
+       "base": "carbon",
+       "craft": "organic",
+       "mark": 7623994
+      },
+      "forms": {
+       "hull": 2
+      },
+      "place": {
+       "tank": {
+        "x": 80,
+        "y": 60,
+        "rot": -4,
+        "scale": 850
+       }
+      }
+     }
+    },
+    {
+     "id": 2,
+     "rev": 1,
+     "day": 43,
+     "cls": "sea",
+     "role": "transport",
+     "tpl": "std",
+     "parts": "b_mantle b_fins b_metabolic b_crop b_eyes b_gut",
+     "pieces": [],
+     "cost": 85,
+     "look": {
+      "cls": "sea",
+      "style": "biological",
+      "parts": {
+       "hull": "b_mantle",
+       "drive": "b_fins",
+       "power": "b_metabolic",
+       "tank": "b_crop",
+       "sensor": "b_eyes",
+       "life": "b_gut"
+      },
+      "seed": 3200735575,
+      "art": {
+       "style": "shell",
+       "base": "carbon",
+       "craft": "organic",
+       "mark": 7623994
+      },
+      "forms": {
+       "hull": 2
+      },
+      "place": {
+       "tank": {
+        "x": 80,
+        "y": 60,
+        "rot": -4,
+        "scale": 850
+       },
+       "sensor": {
+        "x": -90,
+        "y": -50,
+        "rot": -14,
+        "scale": 1150
+       }
+      }
+     }
+    }
+   ],
+   "fleet": [
+    {
+     "id": 1560,
+     "bp": 2,
+     "rev": 1,
+     "cls": "sea",
+     "km": 46478,
+     "pieces": [],
+     "range": 4878
+    }
+   ]
+  }
+ ]
+}

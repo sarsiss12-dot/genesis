@@ -1,5 +1,5 @@
 /**
- * BİLİM-1 C: four computer states of one world, nothing injected: what they research, in which order, what they build for it,
+ * BİLİM-1 C: the computer states of one world (the player's own does nothing), nothing injected: what they research, in which order, what they build for it,
  * and whether the basic needs hold. Usage: SEED=k21 POP=50000 DAYS=120 KIND=land OUT=x.json npx vitest run --config bench/vitest.config.ts bench/b1ai.bench.ts
  */
 import { it } from 'vitest';
@@ -13,8 +13,8 @@ import { DEFAULT_CONFIG } from '../src/sim/worldgen';
 const SEA = { ...structuredClone(DEFAULT_SPECIES), name: 'Su', biochem: 'silicon', solvent: 'methane', habitat: 'aquatic', anatomy: { ...DEFAULT_SPECIES.anatomy, fins: 2, legs: 0 } } as SpeciesDesign;
 it('ai', () => {
   const e = process.env;
-  const s = Session.fromConfig({ ...DEFAULT_CONFIG, seed: e.SEED ?? 'k21', species: structuredClone(e.KIND === 'aquatic' ? SEA : DEFAULT_SPECIES), demoAssets: false, homeworld: 'fitted', startPopulation: Number(e.POP ?? 50000), stateCount: 5 });
-  const ai = s.state.states.slice(1);
+  const s = Session.fromConfig({ ...DEFAULT_CONFIG, seed: e.SEED ?? 'k21', species: structuredClone(e.KIND === 'aquatic' ? SEA : DEFAULT_SPECIES), demoAssets: false, homeworld: 'fitted', startPopulation: Number(e.POP ?? 50000), stateCount: 4 });
+  const ai = s.state.states.filter((st) => st.controller === 'ai');
   const seen = ai.map((st) => new Set(st.research!.done));
   const order: string[][] = ai.map(() => []);
   const rows: object[] = [];

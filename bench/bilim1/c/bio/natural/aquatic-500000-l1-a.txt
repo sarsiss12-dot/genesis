@@ -1,0 +1,5 @@
+aquatic/500000/l1-a g10: nüfus 510090 maden 5 raf 2 atö 1 depo 4 emir 5 | stok 7148 çıkan 8192 üretilen 1779 raf.ürün 1554 | çelik 506 bileşen 225 | yük 0/14 ekip 62
+aquatic/500000/l1-a g20: nüfus 520384 maden 7 raf 3 atö 1 depo 5 emir 7 | stok 14732 çıkan 20336 üretilen 5349 raf.ürün 4867 | çelik 1799 bileşen 455 | yük 1/11 ekip 108
+aquatic/500000/l1-a g30: nüfus 530886 maden 8 raf 3 atö 1 depo 5 emir 5 | stok 30194 çıkan 38691 üretilen 5480 raf.ürün 4981 | çelik 1417 bileşen 460 | yük 1/21 ekip 135
+aquatic/500000/l1-a g40: nüfus 541600 maden 8 raf 3 atö 1 depo 6 emir 5 | stok 32156 çıkan 42727 üretilen 6854 raf.ürün 6351 | çelik 1858 bileşen 464 | yük 0/29 ekip 49
+{"kind":"aquatic","pop":500000,"seed":"l1-a","days":40,"crises":0,"orders":240,"vehicles":2,"firstMined":1,"firstMade":4,"firstRefined":58,"fullMineHours":0,"plantNoInputHours":137,"loads":2131,"carriedT":70025,"tonHours":329220,"byVehicleT":0,"carriers":[],"strainedHours":0,"haulPersonHours":663800,"waitP50":0,"waitP95":1,"orderMatHours":1542,"errors":[],"round":true,"ms":9064}

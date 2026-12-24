@@ -59,6 +59,8 @@ export const FITS: readonly FitDef[] = [
   F('spectrograph', 'Tayfölçer', 'C_ASTRONOMY', ['observatory'], 'science', 'plant', 250, { silicate: 6, components: 4 }, 2200, 'Işığı bileşenlerine ayırır; takılı gözlemevi %25 fazla veri üretir'),
 ];
 export const FIT: ReadonlyMap<FitId, FitDef> = new Map(FITS.map((f) => [f.id, f]));
+/** Plain record of the hot lookups (every plant, every hour). */
+const HOT = Object.fromEntries(FITS.map((f) => [f.id, f])) as Record<FitId, FitDef>;
 const BY_TYPE = new Map<BuildingType, FitDef[]>();
 for (const f of FITS) for (const t of f.types) BY_TYPE.set(t, [...(BY_TYPE.get(t) ?? []), f]);
 export const fitsFor = (t: BuildingType): readonly FitDef[] => BY_TYPE.get(t) ?? [];
@@ -96,13 +98,14 @@ export function deepGain(sec: Pick<Sector, 'deepFits' | 'undergroundBuildings'>,
 /** Rate (permille, 1000: plain) of the plants of a type on one layer of a tile. */
 export function tileRate(sec: Pick<Sector, 'macro' | 'deepFits' | 'undergroundBuildings'>, t: BuildingType, use: FitUse, layer: 'surface' | 'underground' = 'surface'): number {
   if (layer === 'underground') return 1000 + deepGain(sec, t, use);
+  if (!sec.macro) return 1000;
   let units = 0;
   let sum = 0;
-  for (const c of sec.macro ?? [])
+  for (const c of sec.macro)
     for (const m of c.modules) {
       if (m.type !== t || m.off) continue;
       units += m.units;
-      if (m.fits) for (const f of m.fits) if (FIT.get(f)!.use === use) sum += m.units * FIT.get(f)!.gain;
+      if (m.fits) for (const f of m.fits) if (HOT[f].use === use) sum += m.units * HOT[f].gain;
     }
   return sum ? 1000 + Math.floor(sum / units) : 1000;
 }
@@ -116,7 +119,16 @@ export function fittedUnits(sec: Pick<Sector, 'macro' | 'deepFits' | 'undergroun
 /** Modules on the given tiles that carry equipment of a use ('colony' and 'state' reach). */
 export function parks(sectors: readonly Pick<Sector, 'macro' | 'owner'>[], owner: Id, use: FitUse): number {
   let n = 0;
-  for (const s of sectors) if (s.owner === owner) for (const c of s.macro ?? []) for (const m of c.modules) if (m.fits && !m.off && m.fits.some((f) => FIT.get(f)!.use === use)) n++;
+  for (const s of sectors) {
+    if (s.owner !== owner || !s.macro) continue;
+    for (const c of s.macro) for (const m of c.modules) {
+      if (!m.fits || m.off) continue;
+      for (const f of m.fits) if (HOT[f].use === use) {
+        n++;
+        break;
+      }
+    }
+  }
   return n;
 }
 const BONUS: Partial<Record<FitUse, number>> = Object.fromEntries(FITS.filter((f) => f.scope !== 'plant').map((f) => [f.use, f.gain]));
@@ -131,7 +143,11 @@ const GEAR: readonly Gear[] = ['survey', 'landSight', 'seaSight'];
 export function settleGear(state: Pick<GameState, 'bodies'>, st: PoliticalState): void {
   if (!st.research) return;
   const seen = new Set<FitUse>();
-  for (const b of state.bodies) for (const s of b.sectors) if (s.owner === st.id) for (const c of s.macro ?? []) for (const m of c.modules) if (m.fits && !m.off) for (const f of m.fits) if (FIT.get(f)!.scope === 'state') seen.add(FIT.get(f)!.use);
+  for (const b of state.bodies)
+    for (const s of b.sectors) {
+      if (s.owner !== st.id || !s.macro) continue;
+      for (const c of s.macro) for (const m of c.modules) if (m.fits && !m.off) for (const f of m.fits) if (HOT[f].scope === 'state') seen.add(HOT[f].use);
+    }
   const gear = GEAR.filter((u) => seen.has(u));
   if (gear.length) st.research.gear = gear;
   else delete st.research.gear;

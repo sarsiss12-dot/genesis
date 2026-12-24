@@ -650,7 +650,7 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
 
   let foodFarm = 0;
   // BİLİM-1: what the equipment built into these plants gives; F5.0-04: sealed habitats in the other medium.
-  const wildRate = colonyRate(body.sectors, st.id, 'wild');
+  const wildRate = native && foragingSites ? colonyRate(body.sectors, st.id, 'wild') : 1000;
   const crossOk = (sec: Sector) => !!st.research && body.surfaceKind === 'rocky' && canCrossBuild(st, isLiquidSector(body, sec) ? 'liquid' : 'land');
   let foodFull = 0;
   let foodRanch = 0;

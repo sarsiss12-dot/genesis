@@ -5,4 +5,4 @@ g0.1 yapı {"workshop":1,"storage":2,"solar":3,"battery":2,"pylon":6,"tank":3,"h
    Yapısal alaşım 0/100 null [refinery] rafineri yok: yapısal alaşım üretilemiyor → {"kind":"build","building":"refinery","sector":0,"ok":true,"reason":null,"cost":{"silicate":60,"iron":40}}
    Hafif alaşım 0/50 null [tech] araştırma gerekli: Temel jeoloji → Kaya kesme ve emiş → Fırın ve takım tezgâhı → Hafif alaşımlar → {"kind":"research","techs":[],"running":true,"goal":"B_ALLOYS"} ; [lab] araştırma yavaş: 362 Teknik puan eksik, laboratuvarı yok → {"kind":"build","building":"techlab","sector":9,"ok":true,"reason":null,"cost":{"silicate":130,"steel":25}}
    Bileşen 0/50 26 [haul] atölye: Bileşen: girdi komplekste yok, taşınması bekleniyor → {"kind":"open","panel":"haul"}
-bitti (saat): {"components":28,"steel":74,"alloy":335,"?":838}  kalan yok
+bitti (saat): {"components":28,"steel":74,"?":335,"alloy":335}  kalan yok

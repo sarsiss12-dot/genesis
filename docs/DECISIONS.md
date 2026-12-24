@@ -947,3 +947,38 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Karar 1:** her resim dolu piksellerine kırpılarak saklanır; aynı 24 MB bütçeye daha çok araç sığar.
 - **Karar 2:** resmi henüz yapılmamış araç, varsa kendi yakın boydaki resmiyle, yoksa ince çizgileri ve süs parçaları olmadan çizilir. Sıra gelince tam resmi yapılır. Bellek doluysa araç her zaman tam ayrıntıyla çizilir; ayrıntı kalıcı olarak azalmaz.
 - **Kanıt:** `tests/v2art.test.ts`, `bench/loj11/c/crowd-200-designs.jsonl`.
+
+## DEC-0116 · 2026-12-24 · KABUL — Üç araştırma ağacı ve baskın bilim maliyeti (BİLİM-1 A/B)
+- **Bağlayıcı revizyon:** araştırma üç görünür ana ağaçtadır: **Uzay**, **Gezegen**, **Yaşam ve İleri Bilimler**. Çağ yoktur; başlangıçta üçü de açıktır. F5.0'daki yedi dallı "uzay / gezegen / yaşam eğilimi" sunumunun yerine geçer; eski teknoloji kimlikleri, kayıtlı puanlar ve eğilim seçimi korunur.
+- **Karar 1:** üç bilim havuzu (Biyolojik, Teknik, Uzaysal) ayrı kalır ve birbirine çevrilemez.
+- **Karar 2:** her teknolojinin fiyatının **%60 – 80'i** kendi ağacının bilimidir. Yalnız başlangıç teknolojileri tek bilimle alınır. Tek istisna Malzeme fiziğidir: ileri fizik teknik ağırlıklıdır ve kodda gerekçesiyle işaretlidir (`mixed`).
+- **Karar 3:** teknolojinin ağacını eski kimliğin baş harfi değil, açık alan (`tree`) söyler. Örnek: Malzeme fiziği `B_MATERIALS` kimliğiyle Yaşam ve İleri Bilimler ağacındadır.
+- **Karar 4:** "veya" yolları tür ve ortama göre seçilir; kara, sucul ve amfibi tür başka tarafın bilimini almaya zorlanmaz.
+- **Karar 5 (B dengesi):** başlangıç zinciri ucuz kaldı, ağacın derin tarafı pahalandı (Göksel ölçüm, Uzay bilimi, Uçuş, Nadir element, Yakıt, Deneysel biyoloji, Malzeme fiziği). Neden: ilk hâlinde 50 bin kişi bütün ağacı 19 günde bitiriyordu ve seçim bir şey değiştirmiyordu.
+- **Sınır:** fırlatma ve yörünge **PLAN — kapalı** görünür; araştırılamaz.
+- **Kanıt:** `tests/bilim1.test.ts`, `bench/bilim1/strategy/`, teknoloji tablosu [reports/BILIM-1.md](reports/BILIM-1.md).
+
+## DEC-0117 · 2026-12-24 · KABUL — Salt yüzdelik teknoloji yok: donanım (BİLİM-1 A)
+- **Kesin kural:** her araştırılabilir teknoloji bina, donanım modülü, araç parçası, tarif, maden, sıvı kaynağı, kompleks gövdesi veya yeni bir işlev açar. Araştırmanın bitmesi duran tesisi iyileştirmez.
+- **Karar 1:** eski "+%" düğümleri **donanıma** çevrildi. Donanım malzeme, işçi ve süre ister; bir modüle takılır, haritada ve kompleks ekranında görünür, yalnız takıldığı yerde çalışır. Takılmamış komşu tesis eskisi gibidir.
+- **Karar 2:** etki üç menzillidir: tesis (sondaj başlığı, ark fırını), koloni (iş makineleri; sınırlı sayıda şantiyeye hizmet eder), devlet (saha ekiplerine dağıtılan alet).
+- **Karar 3:** hangi teknolojinin ne açtığı elle yazılmaz; onu soran kataloglardan okunur (`sim/unlocks`). Hiçbir şey açmayan teknoloji testi düşürür.
+- **Karar 4:** bir donanımın kazancı yüzde olabilir; yasak olan, parça olmadan verilen yüzdedir.
+- **Kanıt:** `tests/bilim1.test.ts` (her teknoloji için işlev denemesi), `docs/screenshots/BILIM-1/donanim-parcalari.png`.
+
+## DEC-0118 · 2026-12-24 · KABUL — Fiziksel araştırma kapasitesi ve paralel ekipler (BİLİM-1 A/B)
+- **Karar 1:** aynı anda birkaç araştırma yürür. Hepsi aynı laboratuvarları, bilim işçisini ve enerjiyi paylaşır; bir ekibin saatlik işi ve toplam kapasite sınırlıdır. Birikmiş puan araştırmayı anında bitirmez.
+- **Karar 2:** laboratuvar işçisi azsa önce öncelikli ağacın eksik puanını üreten laboratuvarlar, sonra eksik olan öbür puanlar, en son kimsenin beklemediği puanlar çalışır. Hiçbir puan yoktan doğmaz.
+- **Karar 3:** varsayılan paylaşım otomatiktir. Oyuncu isterse ağaç önceliği verir, bir araştırmaya ekip kilitler, duraklatır veya iptal eder. İptalde harcanan puan havuza döner.
+- **Karar 4:** laboratuvarsız koloni düşük ama sürekli bir açık araştırma puanı alır; bu yüzden kimse kilitlenmez.
+- **Karar 5:** öneri ve YZ önce koloninin gerçek darboğazına (besin, sıvı, enerji, ham madde, depo, şantiye) bakar, işine yaramayan teknolojiyi geri bırakır ve nedenini yazar. Oyuncunun izni olmadan hiçbir araştırma başlamaz. YZ acil durumda oyuncunun da kullandığı ekip kilidini kullanır.
+- **Karar 5b:** laboratuvarın bilim türü değiştirilebilir; malzeme ve iş ister, uyan donanım kalır, uymayanın yarısı geri döner.
+- **Karar 6:** bir üretim emri uzun araştırma bekliyorsa ekran eksik puanın laboratuvarını önerir; laboratuvar enerjisizse santral önerir.
+- **Kanıt:** `tests/bilim1.test.ts`, `tests/bilim1b.test.ts`, `tests/bilim1c.test.ts`.
+
+## DEC-0119 · 2026-12-24 · KABUL — Kayıt 24 → 25: kayıpsız geçiş (BİLİM-1 A)
+- **Karar 1:** eski kayıtta araştırılmış ve bugün donanım isteyen teknolojilerin donanımı, o kayıttaki uygun tesislere takılı gelir. Eski yüzdelik kazanç böylece kaybolmaz. Bundan sonra kurulan tesis donanımı kendisi ister.
+- **Karar 2:** geçiş yalnız bir kez ve deterministik yapılır; puan, süren araştırma ve kuyruk aynen kalır. Süren araştırma eski fiyatıyla biter.
+- **Karar 3:** yeni dünyada başlangıç teknolojisinin donanımı kurucularla gelir; sonra öğrenilenin gelmez.
+- **Kayıt ve ağ:** kayıt ve şema 25, protokol 22. Eski istemciye "protokol desteklenmiyor" denir. Rakip araştırmayı, ilerlemeyi ve takılı donanımı görmez.
+- **Kanıt:** `tests/bilim1c.test.ts` (sürüm 1 – 24'ün hepsi), `tests/bilim1.test.ts`.

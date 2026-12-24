@@ -1,0 +1,1 @@
+== aquatic/3000/l1-b 60 gün, karo 625 km · ekip 9590 t, 29635 bin ton-km, 153620 kişi-saat · araç 0 t, 0 bin ton-km, yakıt ve aşınma 0 puan (= 0 kişi-saat) · bekleme p50 14 p95 61 sa · yolda 0 t, kayıp 0 t · taşıyıcı emri 0, taşıyıcı 0
