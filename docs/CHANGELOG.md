@@ -2,6 +2,24 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — ARAÇ-TASARIM-3 (geliştirme dalında; dağıtılmadı)
+
+### Eklendi
+- **Gezegen fiziği (DEC-0104):** her gövdenin yüzey yerçekimi kütle ve yarıçaptan, hava yoğunluğu basınç, sıcaklık ve bileşimden hesaplanır; hava yükseklikle incelir.
+- **Atmosferik uçuş (DEC-0105):** sabit kanat, geniş kanat, rotor ve jet; biyoorganikte kanatlı, böceksi çırpan ve süzülen zar kanat. Araç kalkar, tırmanır, seyreder, iner. Uçamayan tasarımın nedeni ekranda yazar.
+- **İkmal seferi:** taşıyıcı araç, sahada yakıtsız kalan kendi aracınıza stoktan aldığı yakıtı götürür.
+- **YZ kendi aracını tasarlar (DEC-0106):** ek depo, algılayıcı, kalkan veya kanadı oyuncuyla aynı kural ve maliyetle seçer.
+
+### Değişti
+- **Araç dengesi (DEC-0103):** yakıt ağırlık taşır, ek batarya hücre malzemesi ister, ağır araç yavaşlar. Üç ek depo artık dört kat değil, yaklaşık üç kat menzil verir ve %45 pahalıdır. Eski araçlar eski değerleriyle çalışır.
+- İkinci algılayıcı görüşe ve taramaya azalan katkı verir ve enerji çeker. Süsler hafif ve ucuzdur.
+- Araç çizimi katmanlı (DEC-0107): gövde sabit, teker, kanat ve algılayıcı ayrı hareket eder; adım hıza bağlıdır, duran araç durur.
+- Kayıt ve şema 22, ağ protokolü 19.
+
+### Düzeltildi
+- Editörde süs listeden fırlatıldıktan sonraki ilk dokunuş artık algılanıyor.
+- 640×360'ta değerler paneli açılınca araç küçülmüyor.
+
 ## [Yayınlanmamış] — ARAÇ-TASARIM-2 (geliştirme dalında; dağıtılmadı)
 
 ### Eklendi

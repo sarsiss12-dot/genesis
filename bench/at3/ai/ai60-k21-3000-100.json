@@ -1,0 +1,151 @@
+{
+ "seed": "k21",
+ "abundance": 100,
+ "days": 60,
+ "mapped": [
+  [
+   10,
+   32,
+   16,
+   32
+  ],
+  [
+   10,
+   32,
+   26,
+   32
+  ],
+  [
+   10,
+   32,
+   26,
+   32
+  ],
+  [
+   10,
+   32,
+   28,
+   32
+  ],
+  [
+   10,
+   32,
+   28,
+   32
+  ],
+  [
+   10,
+   32,
+   28,
+   32
+  ],
+  [
+   10,
+   32,
+   28,
+   32
+  ],
+  [
+   10,
+   32,
+   28,
+   32
+  ],
+  [
+   10,
+   32,
+   28,
+   32
+  ],
+  [
+   10,
+   32,
+   28,
+   32
+  ],
+  [
+   10,
+   32,
+   28,
+   32
+  ],
+  [
+   10,
+   32,
+   28,
+   32
+  ]
+ ],
+ "board": {
+  "asked": 445,
+  "worked": 13
+ },
+ "valid": [],
+ "states": [
+  {
+   "id": 16,
+   "player": true,
+   "style": "mechanical",
+   "known": 10,
+   "designs": [],
+   "fleet": []
+  },
+  {
+   "id": 17,
+   "player": false,
+   "style": "biological",
+   "known": 32,
+   "designs": [
+    {
+     "id": 1,
+     "rev": 1,
+     "day": 17,
+     "cls": "sub",
+     "role": "scout",
+     "tpl": "std",
+     "parts": "b_mantle b_fins b_metabolic b_fat b_probe b_gut",
+     "pieces": []
+    }
+   ],
+   "fleet": []
+  },
+  {
+   "id": 18,
+   "player": false,
+   "style": "mechanical",
+   "known": 28,
+   "designs": [
+    {
+     "id": 1,
+     "rev": 1,
+     "day": 4,
+     "cls": "land",
+     "role": "scout",
+     "tpl": "env",
+     "parts": "m_frame m_wheels m_cells m_tank_s m_sampler m_thermal",
+     "pieces": []
+    }
+   ],
+   "fleet": []
+  },
+  {
+   "id": 19,
+   "player": false,
+   "style": "biological",
+   "known": 32,
+   "designs": [
+    {
+     "id": 1,
+     "rev": 1,
+     "day": 16,
+     "cls": "sub",
+     "role": "scout",
+     "tpl": "std",
+     "parts": "b_mantle b_fins b_metabolic b_fat b_probe b_gut",
+     "pieces": []
+    }
+   ],
+   "fleet": []
+  }
+ ]
+}

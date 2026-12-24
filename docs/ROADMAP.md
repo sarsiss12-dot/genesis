@@ -1040,6 +1040,18 @@ Prompt: [prompts/F6.3-CONTINUE.md](prompts/F6.3-CONTINUE.md) (bağlayıcı; önc
 - Durum: KISMEN
 - verify 430/430, UI e2e (bkz. rapor), M1/M6/M7, gerçek v11 kayıt fikstürü (F6.2 kodundan), A/B 6 senaryo × 3, 12 oyun görüntüsü, rapor. Gerçek Android cihaz KOŞULMADI (K1 kapısı kullanıcıda).
 
+## ARAÇ-TASARIM-3 — Araç dengesi, gezegen fiziği, atmosferik uçuş, YZ tasarımı (P0)
+Prompt: [prompts/ARAC-TASARIM-3.md](prompts/ARAC-TASARIM-3.md). Taban `34e4113`; test edilen oyun kodu `@@SHA@@`; rapor [reports/ARAC-TASARIM-3](reports/ARAC-TASARIM-3.md). Main merge/deploy yok; yörünge, asteroit, bilim ve kompleks bazlı stok başlatılmadı.
+
+- **VDES-03 A denge ve dokunma düzeltmeleri — TAMAMLANDI, emülasyon** (`5096e59`, DEC-0103). Kanıt: `tests/v3balance.test.ts`, `bench/at3/pieces.md`, `e2e/v3.e2e.mjs`.
+- **VDES-06 gövdeye özgü yerçekimi ve hava — TAMAMLANDI** (`f371976`, DEC-0104). Kanıt: `tests/v3physics.test.ts`, `bench/at3/worlds.md`.
+- **VDES-08 atmosferik uçuş — TAMAMLANDI, emülasyon** (`f371976`, DEC-0105). Kanıt: `tests/v3flight.test.ts`, `tests/v3suit.test.ts`, görüntüler.
+- **VDES-09 ikmal seferi — KISMEN** (`f371976`): yalnız kendi aracına ikmal; genel taşıma IND21-04'ü bekler.
+- **VDES-10 YZ'nin özel tasarımı — TAMAMLANDI** (`@@SHA@@`, DEC-0106). Kanıt: `tests/v3ai.test.ts`, `bench/at3/ai/`.
+- **VDES-04 hafif animasyon ve uzak çizim — TAMAMLANDI, emülasyon** (`@@SHA@@`, DEC-0107). Kanıt: `tests/v2art.test.ts`, `bench/at3/ab/`.
+- **Kabul — KISMEN**: gerçek Android ve gerçek ağ KOŞULMADI (KI-0001, KI-0002); kalan bulgular KI-0076.
+- **Açık bağımlılıklar:** IND21-04, IND21-05, IND2-08, IND2-10, IND2-12, VDES-05, VDES-07, AST-01 – AST-04.
+
 ## ARAÇ-TASARIM-2 — Dokunmatik 2.5D araç editörü (P0)
 Prompt: [prompts/ARAC-TASARIM-2.md](prompts/ARAC-TASARIM-2.md). Taban `0e71b3e` (oyun kodu `8e238fb`); test edilen oyun kodu `34e4113`; rapor [reports/ARAC-TASARIM-2](reports/ARAC-TASARIM-2.md). Main merge/deploy yok; hava araçları, kapsamlı animasyon, bilim, yörünge ve asteroit başlatılmadı.
 
@@ -1050,7 +1062,7 @@ Prompt: [prompts/ARAC-TASARIM-2.md](prompts/ARAC-TASARIM-2.md). Taban `0e71b3e` 
 - **VDES-03 E önbellek, bütçe, A/B — TAMAMLANDI, emülasyon** (`3484ee8`, DEC-0102). Kanıt: `bench/at2/`.
 - **VDES-04 — KISMEN**: hareket ve iş animasyonu, uzak çizim; kapsamlısı ARAÇ-TASARIM-3'te.
 - **Kabul — KISMEN**: gerçek Android ve gerçek ağ KOŞULMADI (KI-0001, KI-0002); kalan bulgular KI-0075.
-- **Sonraki: ARAÇ-TASARIM-3** hava araçları ve kapsamlı hafif animasyon — PLAN.
+- **Sonraki: ARAÇ-TASARIM-3** — teslim edildi (yukarıda).
 
 ## ENDÜSTRİ-2.1 + ARAÇ-TASARIM-1 — Üretim otomasyonu ve ortak araç tasarımı (P0)
 Prompt: [prompts/ENDUSTRI-2.1-ARAC-TASARIM-1.md](prompts/ENDUSTRI-2.1-ARAC-TASARIM-1.md). Taban `8898957`; test edilen oyun kodu `8e238fb`; rapor [reports/ENDUSTRI-2.1-ARAC-TASARIM-1](reports/ENDUSTRI-2.1-ARAC-TASARIM-1.md). Main merge/deploy yok; elle yerleşim editörü, bilim ağacı, hava/uzay ve asteroit başlatılmadı.

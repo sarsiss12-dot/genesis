@@ -69,8 +69,11 @@ describe('F6.3-02 exploration targets', () => {
     for (const s of [adv!.depot, adv!.step]) if (s !== null) expect(x.body.sectors[s]!.owner).toBe(x.st.id);
   });
 
-  it('AI natural play (no edits, bench seed): scouts drive, analyse and open forward depots; reasons are recorded', () => {
-    const s = Session.fromConfig({ ...DEFAULT_CONFIG, seed: 'f40-s', species: { ...structuredClone(DEFAULT_SPECIES), name: 'Kara', diet: 'omnivore' }, demoAssets: false, homeworld: 'fitted', startPopulation: 50000 });
+  // ARAÇ-TASARIM-3: the AI now builds for the whole field that is left. In the first world the same work (every tile of the
+  // world mapped, 42 analysed, as the version before did with a third depot) needs no forward depot any more; in the second
+  // the field is still out of reach without one. Both were natural runs of the version before.
+  it.each([['f40-s', 64, 42, false], ['t1-a-b', 38, 34, true]] as const)('AI natural play (no edits, seed %s): scouts drive, analyse and open forward depots where they need them; reasons are recorded', (seed, mapped, assayed, depots) => {
+    const s = Session.fromConfig({ ...DEFAULT_CONFIG, seed, species: { ...structuredClone(DEFAULT_SPECIES), name: 'Kara', diet: 'omnivore' }, demoAssets: false, homeworld: 'fitted', startPopulation: 50000 });
     const st = s.state.states[0]!;
     s.submit({ issuer: 'host', cmd: { type: 'setController', stateId: st.id, controller: 'ai' } });
     const body = s.state.bodies.find((b) => b.id === st.life!.colonies[0]!.bodyId)!;
@@ -81,7 +84,9 @@ describe('F6.3-02 exploration targets', () => {
     expect(vs.length).toBeGreaterThan(0);
     expect(vs.reduce((a, u) => a + u.vehicle!.km, 0)).toBeGreaterThan(0);
     expect(st.assayed![String(body.id)]!.length).toBeGreaterThan(assay0);
-    expect(body.sectors.reduce((a, q) => a + (q.owner === st.id ? (q.buildings.storage ?? 0) : 0), 0)).toBeGreaterThan(stores0);
+    expect(st.assayed![String(body.id)]!.length).toBeGreaterThanOrEqual(assayed);
+    expect(st.known![String(body.id)]!.length).toBeGreaterThanOrEqual(mapped);
+    if (depots) expect(body.sectors.reduce((a, q) => a + (q.owner === st.id ? (q.buildings.storage ?? 0) : 0), 0)).toBeGreaterThan(stores0);
     for (const u of vs) expect(u.vehicle!.log?.stuckH ?? 0).toBeLessThan(48);
     expect(validateState(s.state)).toEqual([]);
   });

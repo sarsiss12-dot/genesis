@@ -35,6 +35,11 @@ export interface VehicleArtOpts {
   moving: boolean;
   /** ARAÇ-TASARIM-2: it searches or samples where it stands: only its sensors move. */
   work?: boolean;
+  /**
+   * ARAÇ-TASARIM-3: one layer of the picture alone (vehicleSprites.ts): `gear` what moves behind the body, `top` what moves
+   * before it, `body` the rest; with `gear` and `top` in the body where they stand still. Absent: everything.
+   */
+  only?: { gear?: boolean; body?: boolean; top?: boolean };
   /** The phase is a turn (0..2 pi) that has to end where it began (vehicleSprites.ts). */
   loop?: boolean;
   /**
@@ -135,8 +140,10 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
     ctx.restore();
   };
 
+  const { gear: G = false, body: B = false, top: T = false } = o.only ?? { gear: true, body: true, top: true };
+
   // Ground shadow (land/sea only).
-  if (cls === 'land' || cls === 'sea') {
+  if (G && (cls === 'land' || cls === 'sea')) {
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
     ctx.beginPath();
     ctx.ellipse(0, baseY + H * 0.55, L * 0.55, H * 0.12, 0, 0, Math.PI * 2);
@@ -146,7 +153,7 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
   const put = (list: readonly DesignPiece[] | undefined, far: boolean) => {
     for (const x of list ?? []) if (!!x.far === far) piece(x);
   };
-  if (look.pieces) {
+  if (G && look.pieces) {
     // The side turned away: a little higher and further back, in the shade of the body.
     ctx.save();
     ctx.translate(-H * 0.07, -H * 0.17);
@@ -225,8 +232,8 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
     ctx.lineWidth = Math.max(0.8, h / 22);
   }
   };
-  if (early) placed(drive, look.place?.drive, running);
-  if ((drive === 'm_tracks' || drive === 'm_wheels') && !look.forms?.drive) {
+  if (G && early) placed(drive, look.place?.drive, running);
+  if (G && (drive === 'm_tracks' || drive === 'm_wheels') && !look.forms?.drive) {
     // Suspension arms / mudguard over the running gear (mechanical land vehicles).
     ctx.strokeStyle = mat.detail;
     ctx.beginPath();
@@ -238,7 +245,7 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
 
   // ---- hull
   const hull = p.hull ?? '';
-  if (cls === 'sea' && hull === 'm_sealed') {
+  if (G && cls === 'sea' && hull === 'm_sealed') {
     // F6.3-06: displacement keel and a bow wave while under way (surface vessel silhouette).
     ctx.fillStyle = dark;
     ctx.beginPath();
@@ -263,7 +270,12 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
 
   // The far wing of an aircraft, behind its body.
   const flown = airDrawn(drive, look.forms?.drive ?? 0);
-  if (flown) airDrive(pen, drive, look.forms?.drive ?? 0, false);
+  if (G && flown) airDrive(pen, drive, look.forms?.drive ?? 0, false);
+  const burns = p.power === 'm_engine' || p.power === 'm_solvent';
+  if (B) bodyLayer();
+  if (T) topLayer();
+
+  function bodyLayer(): void {
   const shape = look.forms?.hull ? (hullForm(pen, hull, look.forms.hull) ?? airHull(pen, hull, look.forms.hull)) : null;
   if (shape) {
     shape.under?.();
@@ -572,9 +584,32 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
     crest(ctx, mark, -L * 0.07, roof, L * 0.17, H * 0.42);
   }
 
-  // ---- tank / cargo / power
   const tank = p.tank ?? '';
   placed(tank, look.place?.tank, () => void (formed('tank') || drawTank(tank)));
+  if (cls === 'sub' && hull === 'm_sealed' && !shape) {
+    // Dive planes on the sail and a cruciform tail.
+    ctx.fillStyle = dark;
+    ctx.beginPath();
+    ctx.moveTo(-L * 0.02, baseY - H * 0.7);
+    ctx.lineTo(L * 0.14, baseY - H * 0.68);
+    ctx.lineTo(L * 0.1, baseY - H * 0.62);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-L * 0.42, baseY - H * 0.28);
+    ctx.lineTo(-L * 0.56, baseY - H * 0.62);
+    ctx.lineTo(-L * 0.5, baseY - H * 0.28);
+    ctx.lineTo(-L * 0.56, baseY + H * 0.06);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+  if (!burns) engine();
+  if (cls !== 'air') fittings();
+  }
+
+  /** The engine: with a plume it belongs to what moves, without one to the body. */
+  function engine(): void {
   const power = p.power ?? '';
   placed(power, look.place?.power ?? (cls === 'air' ? MIDDLE : undefined), () => {
     // The slim body of an aircraft carries its engine lower.
@@ -603,7 +638,11 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
     ctx.fill();
   }
   });
+  }
 
+  /** What moves before the body: the drive and its plume, and the sensors; on an aircraft also what its wings would hide. */
+  function topLayer(): void {
+  if (burns) engine();
   // ---- other drives drawn over the hull
   if (flown) airDrive(pen, drive, look.forms?.drive ?? 0, true);
   else if (!early) placed(drive, look.place?.drive, () => {
@@ -714,33 +753,17 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
     ctx.fill();
   }
   });
-  if (cls === 'sub' && hull === 'm_sealed' && !shape) {
-    // Dive planes on the sail and a cruciform tail.
-    ctx.fillStyle = dark;
-    ctx.beginPath();
-    ctx.moveTo(-L * 0.02, baseY - H * 0.7);
-    ctx.lineTo(L * 0.14, baseY - H * 0.68);
-    ctx.lineTo(L * 0.1, baseY - H * 0.62);
-    ctx.closePath();
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(-L * 0.42, baseY - H * 0.28);
-    ctx.lineTo(-L * 0.56, baseY - H * 0.62);
-    ctx.lineTo(-L * 0.5, baseY - H * 0.28);
-    ctx.lineTo(-L * 0.56, baseY + H * 0.06);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-  }
-
-  // ---- protection
-  const protect = p.protect ?? '';
-  placed(protect, look.place?.protect, () => void (formed('protect') || drawShield(protect)));
-
+  if (cls === 'air') fittings();
   // ---- sensors
   const sensor = p.sensor ?? '';
   placed(sensor, look.place?.sensor, () => void (formed('sensor') || drawSensor(sensor)));
+  }
+  /** Protection and the further pieces of this side. */
+  function fittings(): void {
+  const protect = p.protect ?? '';
+  placed(protect, look.place?.protect, () => void (formed('protect') || drawShield(protect)));
   put(look.pieces, false);
+  }
 
   /** One further piece: a working part as its slot draws it, or an ornament. */
   function piece(x: DesignPiece): void {
@@ -808,6 +831,8 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
   function drawSensor(sensor: string): void {
     ctx.fillStyle = '#1b1d1f';
     if (sensor === 'm_camera' || sensor === 'm_optic' || sensor === 'm_precise') {
+      // It looks about while it searches (ARAÇ-TASARIM-3): the head swings on its mast.
+      const turn = Math.sin(tw * k(1)) * L * 0.035;
       const mast = sensor === 'm_optic' ? H * 0.5 : sensor === 'm_precise' ? H * 0.28 : H * 0.15;
       ctx.beginPath();
       ctx.moveTo(L * 0.15, hull === 'm_airframe' ? baseY - H * 0.4 : top + H * 0.1);
@@ -815,8 +840,8 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
       ctx.stroke();
       ctx.fillStyle = sensor === 'm_optic' ? 'rgba(120,200,255,0.95)' : sensor === 'm_precise' ? 'rgba(235,200,255,0.95)' : '#444';
       ctx.beginPath();
-      if (sensor === 'm_precise') ctx.ellipse(L * 0.15, top - mast, H * 0.17, H * 0.1, -0.35, 0, Math.PI * 2);
-      else ctx.arc(L * 0.15, top - mast, H * 0.1, 0, Math.PI * 2);
+      if (sensor === 'm_precise') ctx.ellipse(L * 0.15 + turn, top - mast, H * 0.17, H * 0.1, -0.35, 0, Math.PI * 2);
+      else ctx.arc(L * 0.15 + turn, top - mast, H * 0.1, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     } else if (sensor === 'm_sonar') {
@@ -825,6 +850,15 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
       ctx.ellipse(L * 0.3, baseY + H * 0.1, L * 0.08, H * 0.12, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+      if (tw) {
+        // A ping that runs out from it.
+        const u = (tw / TAU) % 1;
+        ctx.globalAlpha = 0.7 * (1 - u);
+        ctx.beginPath();
+        ctx.arc(L * 0.3, baseY + H * 0.1, H * (0.2 + u * 0.5), -0.6, 1.2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
     } else if (sensor === 'm_sampler' || sensor === 'b_probe') {
       // Sampling arm / proboscis reaching to the ground at the front.
       ctx.strokeStyle = sensor === 'b_probe' ? dark : '#3b3f44';
@@ -852,7 +886,7 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
         ctx.fill();
         ctx.fillStyle = '#111';
         ctx.beginPath();
-        ctx.arc(x + H * 0.08, baseY - H * 0.7 - stalk, H * 0.04, 0, Math.PI * 2);
+        ctx.arc(x + H * (0.05 + 0.03 * Math.cos(tw * pen.k(1))), baseY - H * 0.7 - stalk, H * 0.04, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.strokeStyle = line;

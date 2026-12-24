@@ -33,7 +33,9 @@ import { hasTech } from './researchState';
 import { widthNeed } from './complexes';
 import { moves } from './species';
 import { complexAtSlot, freeFoot, macroSlots } from './macro';
-import { advised, figuresAt, readyTemplates, revise } from './design';
+import { advised, figuresAt, readyTemplates, REDESIGN, revise } from './design';
+import { improve, workReach } from './aiDesign';
+import { pieceKey } from './pieces';
 import { bodyBlock, classPass, designIssues, docks, fuelFor, route, SAFETY_PERMILLE, asLook, designs, exploreTarget, facilities, figuresOf, PART, rangeAdvice, rangeCheck, facilityOf, latest, produceBlock, spawnSector, styleOf, usableTemplate, statsOf, vehicleStats, VEHICLE_QUEUE_MAX, VEHICLE_TECH } from './vehicles';
 import type { Command } from './commands';
 import { VEHICLE_SLOTS, type Blueprint, type Body, type BuildingType, type Colony, type GameState, type Id, type PoliticalState, type Sector, type Unit, type VehicleClass, type VehicleParts, type VehicleStyle } from './types';
@@ -307,8 +309,14 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[], 
   // F6.1-03: once the sample probe is known, the scout design gets it (a new revision through the player's design command);
   // scouts then retrofit at their facility and survey deposits. ARAÇ-TASARIM-1: the same way a shield follows the climate and
   // another body class follows the stock (design.ts: remembered, looked at again only when one of its reasons changes).
+  // ARAÇ-TASARIM-3: what it carries besides its slots stays with it; the drawing board (aiDesign.ts) is asked when nothing else changes.
+  const kept = bp.pieces ? { pieces: bp.pieces } : {};
   const better = revise(state, st, st.life!.colonies[0], home, bp);
-  if (better && issue({ type: 'vehicle', op: 'design', bp: bp.id, name: bp.name, cls: bp.cls, role: 'scout', ...better })) return;
+  if (better && (issue({ type: 'vehicle', op: 'design', bp: bp.id, name: bp.name, cls: bp.cls, role: 'scout', ...better, ...kept }) || issue({ type: 'vehicle', op: 'design', bp: bp.id, name: bp.name, cls: bp.cls, role: 'scout', ...better }))) return;
+  if (!better && home && state.tick - bp.tick >= REDESIGN.days * 1440) {
+    const own = improve(state, st, st.life!.colonies[0], home, bp, workReach(st, home, bp.cls));
+    if (own && issue({ type: 'vehicle', op: 'design', bp: bp.id, name: bp.name, cls: bp.cls, role: 'scout', ...own })) return;
+  }
   // F6.1-03: only where the facility can launch the class (a land biolab on land, a sea one at the coast).
   const openWorks = (body: Body, fac: BuildingType, cls: VehicleClass, rank: (q: Sector) => number, worst: number) => {
     for (const sec of [...body.sectors].sort((a, b) => rank(a) - rank(b) || a.index - b.index)) {
@@ -359,7 +367,7 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[], 
     // A revision that only changed the material class is for new vehicles: tearing a sound one apart for it wins nothing.
     const last = latest(book, u.vehicle.bp);
     const parts = u.vehicle.look.parts;
-    const lastRev = last && VEHICLE_SLOTS.some((k) => last.parts[k] !== parts[k]) ? last.rev : u.vehicle.rev;
+    const lastRev = last && (VEHICLE_SLOTS.some((k) => last.parts[k] !== parts[k]) || pieceKey(last.pieces) !== pieceKey(u.vehicle.look.pieces)) ? last.rev : u.vehicle.rev;
     // F6.1-03: an outdated scout (no probe) retrofits at its facility, or goes back to it first.
     if (lastRev !== u.vehicle.rev) {
       if (issue({ type: 'vehicle', op: 'retrofit', unitId: u.id })) continue;
@@ -402,8 +410,18 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[], 
     const hop = forwardDock(state, u, adv.target) ?? forwardDock(state, u, adv.target, false);
     if (hop !== null && issue({ type: 'vehicle', op: 'order', unitIds: [u.id], task: 'move', sector: hop })) continue;
     const bpNow = latest(book, u.vehicle.bp);
+    // ARAÇ-TASARIM-3: the cheapest way to that target out of the same bounded list (further tanks or the large one); the
+    // largest tank as before where none of them covers it.
+    const there = findBody(state, u.bodyId)!;
+    // One answer for the whole fleet of a design and round, for the field that is left and not for the next step alone, and
+    // none again for some days: every revision sends its vehicles back to the works.
+    const drawn = !!bpNow && (mine.some((e) => e.cmd.type === 'vehicle' && e.cmd.op === 'design' && e.cmd.bp === bpNow.id) || (!!bpNow.pieces && state.tick - bpNow.tick < REDESIGN.wait * 1440));
+    const least = Math.ceil((figuresOf(there, u.vehicle).rangeKm * adv.needCap) / Math.max(1, figuresOf(there, u.vehicle).fuelCap));
+    const ask = (km: number) => improve(state, st, colonyOf(st, there.id), there, bpNow!, km, true);
+    const reach = bpNow && !drawn && adv.depot === null ? (ask(Math.max(least, workReach(st, there, bpNow.cls))) ?? ask(least)) : null;
+    if (bpNow && reach && issue({ type: 'vehicle', op: 'design', bp: bpNow.id, name: bpNow.name, cls: bpNow.cls, role: bpNow.role, ...reach })) continue;
     const bigger = bpNow ? biggerTank(state, st, bpNow) : null;
-    if (bpNow && bigger && adv.depot === null && issue({ type: 'vehicle', op: 'design', bp: bpNow.id, name: bpNow.name, cls: bpNow.cls, role: bpNow.role, parts: bigger, ...(bpNow.mats ? { mats: bpNow.mats } : {}) })) continue;
+    if (bpNow && !drawn && bigger && adv.depot === null && issue({ type: 'vehicle', op: 'design', bp: bpNow.id, name: bpNow.name, cls: bpNow.cls, role: bpNow.role, parts: bigger, ...(bpNow.mats ? { mats: bpNow.mats } : {}), ...(bpNow.pieces ? { pieces: bpNow.pieces } : {}) })) continue;
     const body = findBody(state, u.bodyId)!;
     const col = colonyOf(st, body.id);
     const at = adv.depot ?? adv.step;

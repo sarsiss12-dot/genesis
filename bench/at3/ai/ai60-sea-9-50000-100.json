@@ -1,0 +1,291 @@
+{
+ "seed": "sea-9",
+ "abundance": 100,
+ "days": 60,
+ "mapped": [
+  [
+   25,
+   32,
+   25,
+   31
+  ],
+  [
+   25,
+   32,
+   39,
+   57
+  ],
+  [
+   25,
+   32,
+   46,
+   64
+  ],
+  [
+   25,
+   32,
+   48,
+   64
+  ],
+  [
+   25,
+   32,
+   48,
+   64
+  ],
+  [
+   25,
+   32,
+   48,
+   64
+  ],
+  [
+   25,
+   32,
+   48,
+   64
+  ],
+  [
+   25,
+   32,
+   48,
+   64
+  ],
+  [
+   25,
+   32,
+   48,
+   64
+  ],
+  [
+   25,
+   32,
+   48,
+   64
+  ],
+  [
+   25,
+   32,
+   48,
+   64
+  ],
+  [
+   25,
+   32,
+   48,
+   64
+  ]
+ ],
+ "board": {
+  "asked": 434,
+  "worked": 10
+ },
+ "valid": [],
+ "states": [
+  {
+   "id": 20,
+   "player": true,
+   "style": "mechanical",
+   "known": 25,
+   "designs": [],
+   "fleet": []
+  },
+  {
+   "id": 21,
+   "player": false,
+   "style": "mechanical",
+   "known": 32,
+   "designs": [
+    {
+     "id": 1,
+     "rev": 1,
+     "day": 5,
+     "cls": "land",
+     "role": "scout",
+     "tpl": "std",
+     "parts": "m_frame m_wheels m_cells m_tank_s m_sampler",
+     "pieces": []
+    },
+    {
+     "id": 1,
+     "rev": 2,
+     "day": 9,
+     "cls": "land",
+     "role": "scout",
+     "tpl": null,
+     "parts": "m_frame m_wheels m_cells m_tank_s m_sampler",
+     "pieces": [
+      "m_tank_s"
+     ]
+    }
+   ],
+   "fleet": [
+    {
+     "id": 426,
+     "bp": 1,
+     "rev": 2,
+     "cls": "land",
+     "km": 15989,
+     "pieces": [
+      "m_tank_s"
+     ],
+     "range": 8000
+    },
+    {
+     "id": 428,
+     "bp": 1,
+     "rev": 2,
+     "cls": "land",
+     "km": 8882,
+     "pieces": [
+      "m_tank_s"
+     ],
+     "range": 8000
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "player": false,
+   "style": "mechanical",
+   "known": 48,
+   "designs": [
+    {
+     "id": 1,
+     "rev": 1,
+     "day": 5,
+     "cls": "land",
+     "role": "scout",
+     "tpl": "std",
+     "parts": "m_frame m_wheels m_cells m_tank_s m_sampler",
+     "pieces": []
+    },
+    {
+     "id": 1,
+     "rev": 2,
+     "day": 10,
+     "cls": "land",
+     "role": "scout",
+     "tpl": null,
+     "parts": "m_frame m_wheels m_cells m_tank_s m_sampler",
+     "pieces": [
+      "m_tank_s"
+     ]
+    },
+    {
+     "id": 6,
+     "rev": 1,
+     "day": 20,
+     "cls": "sea",
+     "role": "scout",
+     "tpl": "std",
+     "parts": "m_sealed m_screw m_cells m_tank_s m_sonar",
+     "pieces": []
+    }
+   ],
+   "fleet": [
+    {
+     "id": 420,
+     "bp": 1,
+     "rev": 2,
+     "cls": "land",
+     "km": 20055,
+     "pieces": [
+      "m_tank_s"
+     ],
+     "range": 5882
+    },
+    {
+     "id": 424,
+     "bp": 1,
+     "rev": 2,
+     "cls": "land",
+     "km": 18146,
+     "pieces": [
+      "m_tank_s"
+     ],
+     "range": 5882
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "player": false,
+   "style": "mechanical",
+   "known": 64,
+   "designs": [
+    {
+     "id": 1,
+     "rev": 1,
+     "day": 3,
+     "cls": "land",
+     "role": "scout",
+     "tpl": "std",
+     "parts": "m_frame m_wheels m_cells m_tank_s m_sampler",
+     "pieces": []
+    },
+    {
+     "id": 1,
+     "rev": 2,
+     "day": 6,
+     "cls": "land",
+     "role": "scout",
+     "tpl": null,
+     "parts": "m_frame m_wheels m_cells m_tank_s m_sampler",
+     "pieces": [
+      "m_tank_s"
+     ]
+    },
+    {
+     "id": 1,
+     "rev": 3,
+     "day": 10,
+     "cls": "land",
+     "role": "scout",
+     "tpl": null,
+     "parts": "m_frame m_wheels m_cells m_tank_l m_sampler",
+     "pieces": []
+    },
+    {
+     "id": 1,
+     "rev": 4,
+     "day": 14,
+     "cls": "land",
+     "role": "scout",
+     "tpl": null,
+     "parts": "m_frame m_wheels m_cells m_tank_l m_sampler",
+     "pieces": [
+      "m_tank_l",
+      "m_tank_l"
+     ]
+    }
+   ],
+   "fleet": [
+    {
+     "id": 410,
+     "bp": 1,
+     "rev": 4,
+     "cls": "land",
+     "km": 23772,
+     "pieces": [
+      "m_tank_l",
+      "m_tank_l"
+     ],
+     "range": 15789
+    },
+    {
+     "id": 413,
+     "bp": 1,
+     "rev": 4,
+     "cls": "land",
+     "km": 18765,
+     "pieces": [
+      "m_tank_l",
+      "m_tank_l"
+     ],
+     "range": 15789
+    }
+   ]
+  }
+ ]
+}

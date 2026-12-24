@@ -193,6 +193,8 @@ export interface RenderStats {
   outages?: number;
 }
 
+/** How fast the running gear turns: with the speed over the ground, within what the eye follows (in steps, so it does not jump). */
+const paceOf = (b: Body, u: Unit): number => Math.max(0.5, Math.min(2, Math.round((u.speed * 1440 * TAU * b.radiusKm) / 5000) / 2 || 1));
 /** For callers that keep none of their own. */
 const OWN_SPRITES = new VehicleSprites((w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }));
 
@@ -352,7 +354,7 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
         const vbase = ost ? state.species[ost.speciesIndex]?.design.biochem : undefined;
         const act = u.status === 'moving' ? 'moving' : u.surveyEnd > state.tick ? 'work' : 'still';
         const sprites = opts.vehicles ?? OWN_SPRITES;
-        sprites.draw(ctx, u.vehicle.look, h, act, sprites.frame(opts.now, u.id, act), { accent: col, ...(vbase ? { base: vbase } : {}) }, opts.pxScale ?? 1);
+        sprites.draw(ctx, u.vehicle.look, h, act, sprites.frame(opts.now, u.id, act, paceOf(b, u)), { accent: col, ...(vbase ? { base: vbase } : {}) }, opts.pxScale ?? 1);
         stats.vehicleModels++;
       } else {
         const s = Math.max(3, Math.min(7, sr / 25));

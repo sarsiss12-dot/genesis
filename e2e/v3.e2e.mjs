@@ -14,6 +14,8 @@ const JOBS = [
   ['editor-640', { ...PHONE, viewport: { width: 640, height: 360 } }, (p, x, b, c) => editor(p, x, b, c, '640x360')],
   ['fly-mech-863', { ...PHONE, viewport: { width: 863, height: 360 } }, (p, x, b, c) => fly(p, x, b, c, { n: 'mek-863x360', seed: 't1-a-b' })],
   ['fly-bio-640', { ...PHONE, viewport: { width: 640, height: 360 } }, (p, x, b, c) => fly(p, x, b, c, { n: 'biyo-640x360', seed: 't1-a-b', bio: true })],
+  ['herd-640', { ...PHONE, viewport: { width: 640, height: 360 } }, (p, x, b, c) => herd(p, b, c, '640x360')],
+  ['herd-863', { ...PHONE, viewport: { width: 863, height: 360 } }, (p, x, b, c) => herd(p, b, c, '863x360')],
   ['editor-863', { ...PHONE, viewport: { width: 863, height: 360 } }, (p, x, b, c) => editor(p, x, b, c, '863x360')],
 ];
 export async function runV3(browser, baseUrl, outDir, check) {
@@ -279,4 +281,90 @@ async function fly(page, ctx, baseUrl, check, c) {
   await run(page, '(g.hudUi.renderModule(), 1)');
   await shot('b10-supply-done');
   check(`v3 (${n}): a tap sends the carrier; it loads real fuel, brings it and the stranded one flies again`, !word[0] && sent.task === 'supply' && loaded >= 500 && fed > 0, JSON.stringify({ word, sent: sent.task, loaded, fed, end: await unit(ids.t) }));
+}
+
+/**
+ * C: many different vehicles on the map. Given (stated): 48 vehicles of 48 different looks put all round the world (what stands in one place is one mark on the map), some of them on their way, some at work, some
+ * standing. Looked at from near, from the middle and from far, at the three sizes of the panels.
+ */
+async function herd(page, baseUrl, check, n) {
+  const shot = (k) => page.screenshot({ path: `${SHOTS}${k}-${n}.png` });
+  await start(page, baseUrl, { seed: 't1-a-b' });
+  const at = await page.evaluate(() => {
+    const g = window.__genesis.game;
+    const s = g.state;
+    const b = s.bodies.find((x) => x.id === s.homeBodyId);
+    const N = b.sectors.length;
+    const land = b.sectors.map((x, i) => (x.elevationM >= b.seaLevelM ? i : -1)).filter((i) => i >= 0);
+    const home = b.sectors.findIndex((x) => x.owner === g.player && x.elevationM >= b.seaLevelM);
+    // From the home outward, so that the picture of the home has them.
+    const near = (i) => Math.min((i - home + N) % N, (home - i + N) % N);
+    land.sort((p, q) => near(p) - near(q));
+    const L = [
+      ['land', 'mechanical', { hull: 'm_frame', drive: 'm_wheels', power: 'm_cells', tank: 'm_tank_s', sensor: 'm_camera' }],
+      ['land', 'mechanical', { hull: 'm_frame', drive: 'm_tracks', power: 'm_engine', tank: 'm_cargo', sensor: 'm_sampler' }],
+      ['land', 'biological', { hull: 'b_carapace', drive: 'b_legs', power: 'b_metabolic', tank: 'b_fat', sensor: 'b_probe' }],
+      ['air', 'mechanical', { hull: 'm_airframe', drive: 'm_prop', power: 'm_cells', tank: 'm_tank_l', sensor: 'm_optic' }],
+      ['air', 'mechanical', { hull: 'm_airframe', drive: 'm_rotor', power: 'm_cells', tank: 'm_tank_l', sensor: 'm_optic' }],
+      ['air', 'biological', { hull: 'b_glider', drive: 'b_wings', power: 'b_metabolic', tank: 'b_fat', sensor: 'b_keen' }],
+    ];
+    const st = s.states.find((x) => x.id === g.player);
+    const model = st.vehicles.blueprints[0]?.id ?? st.vehicles.nextId++;
+    const speed = (60 * 40) / 60 / (2 * Math.PI * b.radiusKm);
+    for (let k = 0; k < 48; k++) {
+      const [cls, style, parts] = L[k % L.length];
+      const air = cls === 'air';
+      const j = Math.floor(k / 6) * 3 + (k % 3);
+      const a = air ? (home + (j % 2 ? 1 : -1) * Math.ceil(j / 2) + N) % N : land[j % land.length];
+      s.units.push({ id: s.nextId++, owner: g.player, kind: 'vehicle', bodyId: b.id, layer: air ? 'atmosphere' : 'surface', angle: (a + 0.2 + ((k * 7) % 48) / 80) / N, altitudeKm: air ? 2 : 0, speed, orbitPeriodS: 0, targetAngle: k % 3 === 0 ? (a + 0.95) / N : null, status: k % 3 === 0 ? 'moving' : 'idle', stallReason: null, explore: false, surveyEnd: k % 3 === 1 ? s.tick + 99999 : -1,
+        vehicle: { bp: model, rev: 1, look: { cls, style, parts, seed: 77 + k, art: { style: ['shell', 'lattice', 'strata', 'fiber'][k % 4], base: ['carbon', 'silicon', 'boron', 'carbonSilicon'][k % 4], mark: (k * 7919 * 131) % 16777216 }, forms: k % 2 ? {} : { hull: 1 } }, fuel: 1000, power: 20, life: 0, condition: 1000, task: { kind: 'idle' }, km: 0 } });
+    }
+    return (home + 0.5) / N;
+  });
+  /** Looks at the ground at an angle of the home world, `px` wide; then lets frames go by and tells what was drawn of the vehicles. */
+  const look = async (px, turn) => {
+    for (let k = 0; k < 2; k++) {
+      await page.evaluate(([at, px, turn]) => {
+        const g = window.__genesis.game;
+        g.hudUi.openModule(null);
+        g.selection = null;
+        g.followId = null;
+        let h = window.__genesis.homeScreen();
+        const where = at + turn + g.renderRotation(g.state.homeBodyId);
+        g.camera.rot = -Math.PI / 2 - where * Math.PI * 2;
+        g.camera.zoom *= px / h.r;
+        h = window.__genesis.homeScreen();
+        g.camera.pan(innerWidth * 0.5 - h.x, innerHeight * 0.66 - h.y + h.r * 1.01);
+      }, [at, px, turn]);
+      await wait(page, 150);
+    }
+    // Pictures come a few a frame: until none is new.
+    for (let k = 0, was = -1; k < 40; k++) {
+      const m = (await page.evaluate(() => window.__genesis.vehicleSprites())).made;
+      if (m === was) break;
+      was = m;
+      await wait(page, 700);
+    }
+    const a = await page.evaluate(() => window.__genesis.vehicleSprites());
+    await wait(page, 600);
+    const z = await page.evaluate(() => ({ ...window.__genesis.vehicleSprites(), drawn: window.__genesis.game.lastRenderStats.vehicleModels }));
+    return { drawn: z.drawn, used: z.used - a.used, direct: z.direct - a.direct, made: z.made - a.made, kept: z.kept };
+  };
+  const seen = {};
+  for (const [k, px] of [['far', 500], ['mid', 1100], ['near', 2400]]) {
+    seen[k] = await look(px, 0);
+    await shot(`c1-herd-${k}`);
+  }
+  // The far side is empty: what stands there is sent home first.
+  await page.evaluate((at) => { const s = window.__genesis.game.state; s.units = s.units.filter((u) => { const d = Math.abs(u.angle - at) % 1; return u.kind !== 'vehicle' || Math.min(d, 1 - d) < 0.3; }); }, at);
+  seen.away = await look(2400, 0.5);
+  check(`v3 (${n}): from far, from the middle and from near the vehicles come out of kept pictures`, seen.far.drawn > 20 && seen.mid.drawn > 8 && seen.near.drawn > 3 && ['far', 'mid', 'near'].every((k) => seen[k].used > 0 && seen[k].direct === 0), JSON.stringify(seen));
+  check(`v3 (${n}): on the other side of the world no vehicle is drawn and none moves`, seen.away.drawn === 0 && seen.away.used === 0 && seen.away.made === 0 && seen.away.direct === 0, JSON.stringify(seen.away));
+  const sizes = {};
+  for (const hud of [70, 100, 120]) {
+    await page.evaluate((z) => window.__genesis.game.setHudLook(1000, z), hud);
+    sizes[hud] = await look(2400, 0);
+    await shot(`c2-herd-hud${hud}`);
+  }
+  check(`v3 (${n}): the same with the panels at 70, 100 and 120 %`, Object.values(sizes).every((x) => x.drawn > 3 && x.used > 0 && x.direct === 0), JSON.stringify(sizes));
 }

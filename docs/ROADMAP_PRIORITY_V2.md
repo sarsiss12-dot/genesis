@@ -210,12 +210,15 @@ Rapor [reports/KOMPLEKS-3.1-ENDUSTRI-1](reports/KOMPLEKS-3.1-ENDUSTRI-1.md). Mev
 | IND21-03 | Çevresel karbon ve bor verimi kararı | IND2-11 | TAMAMLANDI (`93ed56b`, DEC-0094) |
 | IND2-12 | Çevresel kaynak arayüzünün asteroit ve başka gövdelerde kullanımı | IND2-11, AST-03 | PLAN |
 | VDES-01 | Ortak araç tasarım verisi ve şablon üreticisi (oyuncu ve YZ) | IND2-04 | TAMAMLANDI (`a90a583`, DEC-0095 – DEC-0097) |
-| VDES-02 | Araştırılan parçanın otomatik yerleşmesi; basit ekran korunur | VDES-01 | KISMEN (`a90a583`, DEC-0098; yerçekimi uyumu yok) |
+| VDES-02 | Araştırılan parçanın otomatik yerleşmesi; basit ekran korunur | VDES-01 | KISMEN (`a90a583`, DEC-0098; şablon yerçekimi ve havaya göre değerlendirilir: VDES-06; uzay sınıfı VDES-05'te) |
 | VDES-03 | İsteğe bağlı 2.5D yerleşim: ölçek, dönüş, simetri, anlık maliyet, kayıpsız geçiş | VDES-01 | TAMAMLANDI (`513d7a7`, `cf47e63`, `7f6ebbf`; DEC-0099 – DEC-0102; gerçek Android KOŞULMADI) |
-| VDES-04 | Mekanik parça ve biyoorganik uzuv/kanat animasyonu, uzak çizim | VDES-02 | KISMEN (teker, palet, bacak, yüzgeç, algılayıcı ve uzak çizim `513d7a7`; kapsamlı animasyon ve kanat ARAÇ-TASARIM-3'te) |
+| VDES-04 | Mekanik parça ve biyoorganik uzuv/kanat animasyonu, uzak çizim | VDES-02 | TAMAMLANDI, emülasyon (`513d7a7`; kanat, rotor ve katmanlı çizim ARAÇ-TASARIM-3 C, DEC-0107; gerçek Android KOŞULMADI) |
 | VDES-05 | Deniz ve uzay araçları | VDES-03, F7 | PLAN |
-| VDES-06 | Şablonun gövdenin yerçekimine uyumu; önce simülasyona gövdeye özgü yerçekimi değeri gerekir (KI-0074) | VDES-02, KI-0051 | PLAN |
+| VDES-06 | Şablonun gövdenin yerçekimine ve havasına uyumu; gövdeye özgü g ve hava yoğunluğu (KI-0074) | VDES-02, KI-0051 | TAMAMLANDI (`f371976`, DEC-0104) |
 | VDES-07 | YZ'nin doğal koşuda ileri malzeme sınıfına geçişi; kazanç eşiği ve sıcak dünya ölçümü (KI-0074) | VDES-01 | PLAN |
+| VDES-08 | Atmosferik uçuş: mekanik ve biyoorganik hava araçları, kalkış, seyir, iniş, hava keşfi | VDES-03, VDES-06 | TAMAMLANDI, emülasyon (`f371976`, DEC-0105) |
+| VDES-09 | Taşıyıcı araçla sahaya ikmal (yakıt, sıvı, biyokütle, batarya); genel malzeme taşıma IND21-04'ü bekler | VDES-08, IND21-04 | KISMEN (`f371976`; yalnız ikmal) |
+| VDES-10 | YZ'nin ek parçalı özel tasarımı (aynı kural ve maliyet) | VDES-01, VDES-03 | TAMAMLANDI (ARAÇ-TASARIM-3 C, DEC-0106; ileri malzeme VDES-07'de) |
 | IND21-04 | Kompleks bazlı fiziksel stok ve kompleksler arası taşıma (KI-0073) | IND21-01 | PLAN |
 | IND21-05 | Yeni rafinerinin sanayi işçisini paylaşmasından doğan gecikme (KI-0073) | IND21-01 | PLAN |
 | AST-01 | Kuşak, bağımsız asteroit, kuyruklu yıldız; süs taşı ve gerçek cisim ayrımı | F7 | ÖNERİ (DEC-0087) |
@@ -223,4 +226,4 @@ Rapor [reports/KOMPLEKS-3.1-ENDUSTRI-1](reports/KOMPLEKS-3.1-ENDUSTRI-1.md). Mev
 | AST-03 | Sondaj, kargo, gemide ayrıştırma (`METHODS` satırı) | AST-02, IND2-05 | ÖNERİ |
 | AST-04 | Otomatik görev, kalıcı üs, ileride yörünge değiştirme | AST-03 | ÖNERİ |
 
-**Önerilen sıra:** gerçek Android ve ağ kabulü → ARAÇ-TASARIM-3 (hava araçları, VDES-04 kalanı) → IND2-08 kalanı; IND2-10 araştırma ağacıyla, IND2-12 asteroitlerle birlikte.
+**Önerilen sıra:** gerçek Android ve ağ kabulü → IND21-04 (kompleks bazlı stok; VDES-09 kalanını açar) → IND2-08 kalanı; IND2-10 araştırma ağacıyla, IND2-12 asteroitlerle birlikte.

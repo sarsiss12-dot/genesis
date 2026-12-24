@@ -44,6 +44,12 @@ const SC = {
   vehiclesnearp: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 2400 }, t1: 300, t2: 1500, vehicles: 200, pieces: 24 },
   vehiclesfar: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 500 }, t1: 300, t2: 1500, vehicles: 200, pieces: 24 },
   vehicles1x: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 1, closeR: 2400 }, t1: 10, t2: 130, vehicles: 200, pieces: 24 },
+  // ARAÇ-TASARIM-3: vehicles in one place are one mark on the map, so the scenes above draw few of the 200. Here half of them
+  // patrol every pair of land tiles of the world and half hang in its air: 200 looks, as many in the picture as the map can show.
+  crowdfar: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 500 }, t1: 200, t2: 900, vehicles: 200, pieces: 8, round: true },
+  crowdmid: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 1100 }, t1: 200, t2: 900, vehicles: 200, pieces: 8, round: true },
+  crowdnear: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 2400 }, t1: 200, t2: 900, vehicles: 200, pieces: 8, round: true },
+  crowd1x: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 1, closeR: 1100 }, t1: 10, t2: 80, vehicles: 200, pieces: 8, round: true },
   vehicles200: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 1100 }, t1: 300, t2: 1500, vehicles: 200 },
 }[scName];
 
@@ -126,7 +132,7 @@ for (let rep = 0; rep < reps; rep++) {
         }
       }, SC.buildings);
     if (SC.vehicles)
-      await page.evaluate(([count, extra]) => {
+      await page.evaluate(([count, extra, round]) => {
         const DECO = ['d_fin', 'd_lamp', 'd_plate', 'd_rail', 'd_crate', 'd_stack', 'd_port', 'd_antenna'];
         const pieces = (k) => Array.from({ length: extra }, (_, i) => ({ n: i + 1, part: DECO[(i + k) % 8], on: 'side', x: -450 + ((i * 173 + k * 37) % 900), y: 100 + ((i * 91 + k * 53) % 700), rot: ((i * 40 + k * 7) % 181) - 90, scale: 700 + ((i * 130 + k) % 800), ...(i % 3 ? {} : { far: true }) }));
         const g = window.__genesis.game;
@@ -135,7 +141,7 @@ for (let rep = 0; rep < reps; rep++) {
         const n = b.sectors.length;
         // Patrol pairs of neighbouring own land sectors (land vehicles cannot cross the sea: sim classPass).
         const land = (i) => b.sectors[i].elevationM >= b.seaLevelM;
-        const own = b.sectors.map((x, i) => (x.owner === g.player && land(i) && land((i + 1) % n) && b.sectors[(i + 1) % n].owner === g.player ? i : -1)).filter((i) => i >= 0);
+        const own = b.sectors.map((x, i) => (land(i) && land((i + 1) % n) && (round || (x.owner === g.player && b.sectors[(i + 1) % n].owner === g.player)) ? i : -1)).filter((i) => i >= 0);
         // A storage depot on that land is the vehicles' dock (the range check needs a reachable dock to return to).
         if (own.length) b.sectors[own[0]].buildings.storage = (b.sectors[own[0]].buildings.storage ?? 0) + 1;
         const st = s.states.find((x) => x.id === g.player);
@@ -144,14 +150,16 @@ for (let rep = 0; rep < reps; rep++) {
         const bp = { id: st.vehicles.nextId++, rev: 1, name: 'Yük testi', cls: 'land', role: 'scout', style: 'mechanical', parts, seed: 12345, catalog: 1, schema: 3, tick: s.tick };
         st.vehicles.blueprints.push(bp);
         const speed = (60 * 20) / 60 / (2 * Math.PI * b.radiusKm);
+        const air = { hull: 'm_airframe', drive: 'm_prop', power: 'm_cells', tank: 'm_tank_l', sensor: 'm_optic' };
         for (let k = 0; k < count; k++) {
-          const a = own[k % own.length];
+          const up = round && k % 2 === 1;
+          const a = up ? (k >> 1) % n : own[(round ? k >> 1 : k) % own.length];
           const z = (a + 1) % n;
-          s.units.push({ id: s.nextId++, owner: g.player, kind: 'vehicle', bodyId: b.id, layer: 'surface', angle: (a + 0.5) / n, altitudeKm: 0, speed, orbitPeriodS: 0, targetAngle: null, status: 'idle', stallReason: null, explore: false, surveyEnd: -1,
+          s.units.push({ id: s.nextId++, owner: g.player, kind: 'vehicle', bodyId: b.id, layer: up ? 'atmosphere' : 'surface', angle: (a + 0.5) / n, altitudeKm: up ? 2 : 0, speed, orbitPeriodS: 0, targetAngle: null, status: 'idle', stallReason: null, explore: false, surveyEnd: -1,
             vehicle: { bp: bp.id, rev: 1, // ARAÇ-TASARIM-1: every vehicle wears a people's look and its places (an older build ignores both).
-              look: { cls: 'land', style: 'mechanical', parts: { ...parts }, seed: 12345 + k, art: { style: ['shell', 'lattice', 'strata', 'fiber'][k % 4], base: ['carbon', 'silicon', 'boron', 'carbonSilicon'][k % 4], mark: (k * 7919 * 131) % 16777216 }, place: { tank: { x: 0, y: 60, rot: 4, scale: 1150 }, sensor: { x: 90, y: 0, rot: 14, scale: 1250 } }, ...(extra ? { forms: { hull: 1 + (k % 3), drive: 1 + (k % 3) }, pieces: pieces(k) } : {}) }, fuel: 1000, power: 20, life: 0, condition: 1000, task: { kind: 'patrol', a, b: z, leg: 0 }, km: 0 } });
+              look: { cls: up ? 'air' : 'land', style: 'mechanical', parts: { ...(up ? air : parts) }, seed: 12345 + k, art: { style: ['shell', 'lattice', 'strata', 'fiber'][k % 4], base: ['carbon', 'silicon', 'boron', 'carbonSilicon'][k % 4], mark: (k * 7919 * 131) % 16777216 }, place: { tank: { x: 0, y: 60, rot: 4, scale: 1150 }, sensor: { x: 90, y: 0, rot: 14, scale: 1250 } }, ...(extra ? { forms: { hull: 1 + (k % 3), drive: 1 + (k % 3) }, pieces: pieces(k) } : {}) }, fuel: up ? 3000 : 1000, power: 20, life: 0, condition: 1000, task: { kind: 'patrol', a, b: z, leg: 0 }, km: 0 } });
         }
-      }, [SC.vehicles, SC.pieces ?? 0]);
+      }, [SC.vehicles, SC.pieces ?? 0, !!SC.round]);
     await page.waitForFunction(() => window.__genesis?.game, null, { timeout: 60000 });
     await page.evaluate(() => { window.__frames = 0; window.__ft = []; let last = performance.now(); const f = (t) => { window.__frames++; window.__ft.push(t - last); last = t; requestAnimationFrame(f); }; requestAnimationFrame(f); });
     await page.waitForFunction((t) => window.__genesis.game.state.tick >= t, SC.t1, { timeout: 300000, polling: 50 });

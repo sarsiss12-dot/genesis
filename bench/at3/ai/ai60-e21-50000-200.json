@@ -1,0 +1,362 @@
+{
+ "seed": "e21",
+ "abundance": 200,
+ "days": 60,
+ "mapped": [
+  [
+   11,
+   32,
+   48,
+   43
+  ],
+  [
+   11,
+   32,
+   57,
+   64
+  ],
+  [
+   11,
+   32,
+   57,
+   64
+  ],
+  [
+   11,
+   32,
+   57,
+   64
+  ],
+  [
+   11,
+   32,
+   57,
+   64
+  ],
+  [
+   11,
+   32,
+   57,
+   64
+  ],
+  [
+   11,
+   32,
+   57,
+   64
+  ],
+  [
+   11,
+   32,
+   57,
+   64
+  ],
+  [
+   11,
+   32,
+   57,
+   64
+  ],
+  [
+   11,
+   32,
+   57,
+   64
+  ],
+  [
+   11,
+   32,
+   57,
+   64
+  ],
+  [
+   11,
+   32,
+   57,
+   64
+  ]
+ ],
+ "board": {
+  "asked": 407,
+  "worked": 11
+ },
+ "valid": [],
+ "states": [
+  {
+   "id": 20,
+   "player": true,
+   "style": "mechanical",
+   "known": 11,
+   "designs": [],
+   "fleet": []
+  },
+  {
+   "id": 21,
+   "player": false,
+   "style": "mechanical",
+   "known": 32,
+   "designs": [
+    {
+     "id": 1,
+     "rev": 1,
+     "day": 9,
+     "cls": "sub",
+     "role": "scout",
+     "tpl": "std",
+     "parts": "m_sealed m_screw m_cells m_tank_s m_sampler m_pressure",
+     "pieces": []
+    },
+    {
+     "id": 1,
+     "rev": 2,
+     "day": 12,
+     "cls": "sub",
+     "role": "scout",
+     "tpl": null,
+     "parts": "m_sealed m_screw m_cells m_tank_s m_sampler m_pressure",
+     "pieces": [
+      "m_tank_s",
+      "m_tank_s",
+      "m_tank_s"
+     ]
+    },
+    {
+     "id": 6,
+     "rev": 1,
+     "day": 14,
+     "cls": "land",
+     "role": "scout",
+     "tpl": "env",
+     "parts": "m_frame m_wheels m_cells m_tank_s m_sampler m_thermal",
+     "pieces": []
+    },
+    {
+     "id": 6,
+     "rev": 2,
+     "day": 19,
+     "cls": "land",
+     "role": "scout",
+     "tpl": null,
+     "parts": "m_frame m_wheels m_cells m_tank_s m_sampler m_thermal",
+     "pieces": [
+      "m_tank_s"
+     ]
+    }
+   ],
+   "fleet": [
+    {
+     "id": 395,
+     "bp": 1,
+     "rev": 2,
+     "cls": "sub",
+     "km": 15052,
+     "pieces": [
+      "m_tank_s",
+      "m_tank_s",
+      "m_tank_s"
+     ],
+     "range": 10810
+    },
+    {
+     "id": 398,
+     "bp": 1,
+     "rev": 2,
+     "cls": "sub",
+     "km": 0,
+     "pieces": [
+      "m_tank_s",
+      "m_tank_s",
+      "m_tank_s"
+     ],
+     "range": 10810
+    },
+    {
+     "id": 408,
+     "bp": 6,
+     "rev": 2,
+     "cls": "land",
+     "km": 14931,
+     "pieces": [
+      "m_tank_s"
+     ],
+     "range": 6250
+    },
+    {
+     "id": 410,
+     "bp": 6,
+     "rev": 2,
+     "cls": "land",
+     "km": 9676,
+     "pieces": [
+      "m_tank_s"
+     ],
+     "range": 6250
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "player": false,
+   "style": "mechanical",
+   "known": 57,
+   "designs": [
+    {
+     "id": 1,
+     "rev": 1,
+     "day": 6,
+     "cls": "land",
+     "role": "scout",
+     "tpl": "std",
+     "parts": "m_frame m_wheels m_cells m_tank_s m_sampler",
+     "pieces": []
+    },
+    {
+     "id": 1,
+     "rev": 2,
+     "day": 9,
+     "cls": "land",
+     "role": "scout",
+     "tpl": null,
+     "parts": "m_frame m_wheels m_cells m_tank_l m_sampler",
+     "pieces": []
+    },
+    {
+     "id": 1,
+     "rev": 3,
+     "day": 11,
+     "cls": "land",
+     "role": "scout",
+     "tpl": null,
+     "parts": "m_frame m_wheels m_cells m_tank_l m_sampler",
+     "pieces": [
+      "m_tank_l"
+     ]
+    },
+    {
+     "id": 1,
+     "rev": 4,
+     "day": 15,
+     "cls": "land",
+     "role": "scout",
+     "tpl": null,
+     "parts": "m_frame m_wheels m_cells m_tank_l m_sampler",
+     "pieces": [
+      "m_tank_l",
+      "m_tank_l",
+      "m_tank_l"
+     ]
+    }
+   ],
+   "fleet": [
+    {
+     "id": 382,
+     "bp": 1,
+     "rev": 4,
+     "cls": "land",
+     "km": 28780,
+     "pieces": [
+      "m_tank_l",
+      "m_tank_l",
+      "m_tank_l"
+     ],
+     "range": 17910
+    },
+    {
+     "id": 384,
+     "bp": 1,
+     "rev": 4,
+     "cls": "land",
+     "km": 16262,
+     "pieces": [
+      "m_tank_l",
+      "m_tank_l",
+      "m_tank_l"
+     ],
+     "range": 17910
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "player": false,
+   "style": "mechanical",
+   "known": 64,
+   "designs": [
+    {
+     "id": 1,
+     "rev": 1,
+     "day": 5,
+     "cls": "land",
+     "role": "scout",
+     "tpl": "std",
+     "parts": "m_frame m_wheels m_cells m_tank_s m_sampler",
+     "pieces": []
+    },
+    {
+     "id": 1,
+     "rev": 2,
+     "day": 7,
+     "cls": "land",
+     "role": "scout",
+     "tpl": null,
+     "parts": "m_frame m_wheels m_cells m_tank_s m_sampler",
+     "pieces": [
+      "m_tank_s"
+     ]
+    },
+    {
+     "id": 1,
+     "rev": 3,
+     "day": 11,
+     "cls": "land",
+     "role": "scout",
+     "tpl": null,
+     "parts": "m_frame m_wheels m_cells m_tank_l m_sampler",
+     "pieces": []
+    },
+    {
+     "id": 1,
+     "rev": 4,
+     "day": 16,
+     "cls": "land",
+     "role": "scout",
+     "tpl": null,
+     "parts": "m_frame m_wheels m_cells m_tank_l m_sampler",
+     "pieces": [
+      "m_tank_l",
+      "m_tank_l",
+      "m_tank_l"
+     ]
+    }
+   ],
+   "fleet": [
+    {
+     "id": 378,
+     "bp": 1,
+     "rev": 4,
+     "cls": "land",
+     "km": 77918,
+     "pieces": [
+      "m_tank_l",
+      "m_tank_l",
+      "m_tank_l"
+     ],
+     "range": 18461
+    },
+    {
+     "id": 380,
+     "bp": 1,
+     "rev": 4,
+     "cls": "land",
+     "km": 63174,
+     "pieces": [
+      "m_tank_l",
+      "m_tank_l",
+      "m_tank_l"
+     ],
+     "range": 18461
+    }
+   ]
+  }
+ ]
+}

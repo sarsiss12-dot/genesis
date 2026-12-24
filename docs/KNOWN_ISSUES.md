@@ -401,7 +401,8 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 - Doğal 120 günde hiçbir YZ ileri malzeme sınıfına geçmedi (ılıman dünyada kazanç %10 eşiğinin altında); geçiş yalnız birim testinde çalıştı. Yol haritasında VDES-07.
 - 200 araçta çizim yaklaşık %4, 3k YZ kolonisinde simülasyon adımı %6 pahalı (tick başına 0,0006 ms).
 
-## KI-0075 · AÇIK · Düşük — ARAÇ-TASARIM-2 kalanları
+## KI-0075 · KAPANDI (ARAÇ-TASARIM-3) — ARAÇ-TASARIM-2 kalanları
+- **Kapanış:** fırlatma sonrası dokunuş ve 640×360 küçülmesi `5096e59`; üç depo dengesi DEC-0103; YZ ek parçası DEC-0106; uzak görünüm p95'i DEC-0107 (ölçüm: ARAÇ-TASARIM-3 raporu §10). Gerçek Android ve ağ maddesi KI-0001, KI-0002 ve KI-0076'da sürer. Aşağıdakiler o günkü bulgulardır.
 - Gerçek Android ve gerçek ağ KOŞULMADI (KI-0001, KI-0002). Editörün parmakla kullanımı yalnız emülasyonda denendi.
 - Listeden süs fırlatır gibi bırakılırsa Chromium bir sonraki dokunuşu "kaydırmayı durdur" sayar ve tıklama göndermez (0,1 saniye sonra her zaman, 0,5 saniye sonra bazen; 1,5 saniye sonra hiç). Bir an durup bırakınca olmaz.
 - Üç ek küçük depo %112 maliyetle %179 rol verir; hazır "Uzun menzil" şablonu %114 maliyetle %167. Ek depo sayısı 3 ile sınırlı.
@@ -410,3 +411,12 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 - 200 ayrı 24 parçalı tasarımda simülasyon adımı ortalama %4 pahalı (tick başına 0,003 ms); uzak görünümde çizim p95'i yaklaşık %7 pahalı, ortalaması %8 ucuz.
 - 640×360'ta değerler paneli açıkken araç küçülür.
 - Kapsamlı animasyon ve hava araçları ARAÇ-TASARIM-3'te (VDES-04).
+
+## KI-0076 · AÇIK · Düşük — ARAÇ-TASARIM-3 kalanları
+- Gerçek Android ve gerçek ağ KOŞULMADI (KI-0001, KI-0002). Uçuş, ikmal ve editör yalnız emülasyonda denendi.
+- Kargo yalnız kendi araçlarınıza ikmaldir. Genel malzeme taşıma, kompleks bazlı fiziksel stok olmadan yapılamaz (IND21-04, VDES-09).
+- YZ yalnız keşif aracı tasarlar; taşıyıcı, ikmal seferi ve doğal koşularda hava aracı kullanmaz.
+- YZ'nin özel tasarımı 60 günlük doğal koşularda haritalamayı hızlandırmıyor (rapor §6).
+- Depodan bataryalı araca ikmal, o an şebekede boşta güç yoksa bekler.
+- Hava aracı en iyi yüksekliğini bir kez seçer; hava durumu ve rüzgâr uçuşu etkilemez. Kaldırma kuralı basitleştirilmiştir, gerçek uçak hesabı değildir.
+- Biyoorganik iç organların (manto, yağ, metabolizma) nabzı haritada durur; yalnız bacak, kanat, yüzgeç ve göz hareket eder.

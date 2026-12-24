@@ -42,14 +42,14 @@ export function inClass(style: VehicleStyle, parts: VehicleParts, m: Material): 
 
 /**
  * Performance in a role on a world, integer and free of any seed. Scouts: pace of a whole trip with its time in the dock,
- * reach, sight and analysis; transports: pace, reach and load. Wear counts for both: a vehicle in the dock maps and carries nothing.
+ * reach (as far as there is work: `needKm`), sight and analysis; transports: pace, reach and load. Wear counts for both: a vehicle in the dock maps and carries nothing.
  */
-export function roleScore(s: VehicleStats, role: VehicleRole, cls: VehicleClass, tempK: number | undefined): number {
+export function roleScore(s: VehicleStats, role: VehicleRole, cls: VehicleClass, tempK: number | undefined, needKm = Infinity): number {
   const fit = Math.max(100, 1000 - 5 * wearOf(s, cls, tempK));
   const kmh = s.speedKmh * CLASS_PACE[cls];
   if (!kmh || !s.rangeKm) return 0;
   // One trip: as far as the tank and (scouts) the sensors' battery last, and the hours in the dock after it.
-  const far = role === 'scout' ? Math.min(s.rangeKm, Math.floor((kmh * (AUX_POWER_KWH - AUX_LOW_KWH)) / s.aux)) : s.rangeKm;
+  const far = Math.max(1, Math.min(needKm, role === 'scout' ? Math.min(s.rangeKm, Math.floor((kmh * (AUX_POWER_KWH - AUX_LOW_KWH)) / s.aux)) : s.rangeKm));
   const dock = s.carrier === 'battery' ? (s.fuelCap * far) / s.rangeKm / DOCK_KW : DOCK_POUR_H;
   const pace = far / (far / kmh + dock);
   const use = role === 'transport' ? 10 + s.cargoT * 5 : 10 + s.sight * 3 + (s.sampler ? (4 * s.scan) / 1000 : 0);
@@ -147,7 +147,7 @@ export function rawBill(cost: MaterialMap): MaterialMap {
 // ---------------------------------------------------------------- the AI's hand
 
 /** Gain (permille) a changed design must bring, stock (times the bill) it takes, and days before it is looked at again. */
-export const REDESIGN = { gain: 1100, stock: 3, days: 10 } as const;
+export const REDESIGN = { gain: 1100, stock: 3, days: 10, /** Days between two designs for a longer reach. */ wait: 4 } as const;
 const chosen = new Map<string, { parts: VehicleParts; mats?: VehicleMats; tpl?: TemplateId } | null>();
 /**
  * The next revision of a scout design, or null: it stays. Asked every AI round, answered from a memory keyed by what can

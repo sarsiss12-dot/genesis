@@ -849,3 +849,36 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Karar 2:** saklanan resimler 6 milyon pikselle sınırlıdır (24 MB). Son 1,5 saniyede görünen resim atılmaz; yer kalmazsa araç eskisi gibi doğrudan çizilir. Bir karede en çok 8 yeni resim yapılır (ölçülen takılma nedeniyle; rapor §9).
 - **Karar 3:** 13 pikselden kısa araçta küçük ayrıntılar çizilmez. 20 pikselden kısa araçta 6 hareket adımı saklanır; resmi hazır olana dek ek parçaları çizilmez. Görüş dışındaki araç hiç çizilmez. Editör açıkken harita çizilmez, simülasyon sürer.
 - **Karar 4:** teker, palet, bacak ve yüzgeç yalnız araç giderken; algılayıcı yalnız araştırma yaparken hareket eder. Duran araç tek resimdir. Kapsamlı animasyon ARAÇ-TASARIM-3'e kaldı.
+
+## DEC-0103 · 2026-12-24 · KABUL — Araç değerlerinin ikinci kuralı, kayıt 22 (ARAÇ-TASARIM-3 A)
+- **Karar 1:** yakıt ağırlık taşır (yakıt ve biyokütle 1 kg, batarya kWh başına 1 kg, yeni hücre 0,7 kg). Tüketimin bir kısmı kütleden bağımsız, bir kısmı kütleye bağlıdır; menzil dolu ve boş tüketimin ortalamasından çıkar. Motorun çekebileceğinden ağır araç yavaşlar.
+- **Karar 2:** ilk 1.000 kWh'ten sonraki her batarya kapasitesi ayrıca hücre malzemesi ister.
+- **Karar 3:** ek algılayıcı görüşe, haritalama kapsamına ve analiz hızına azalan oranla katkı verir; her biri enerji çeker. Süsler kilogramla ölçülür ve değer vermez.
+- **Karar 4:** yeni kurallar yalnız yeni üretilen veya dönüştürülen araçta geçerlidir (`fig: 2`). Daha önce yapılmış araç ve ödenmiş emir eski değerlerini korur. Göç 21 → 22 yalnız sürümü yazar. Protokol 19.
+- **Karar 5:** aynı paketin B aşamasındaki isteğe bağlı alanlar (`cargo`, `supply` görevi) de şema 22'dedir; 22 paket dışında hiç yayımlanmadı.
+
+## DEC-0104 · 2026-12-24 · KABUL — Gövdeye özgü yerçekimi ve hava (ARAÇ-TASARIM-3 B)
+- **Karar 1:** yüzey yerçekimi g = GM / R²; kütle, yörüngelerin F0'dan beri kullandığı yoğunluk modelinden gelir (kaya 5.500, gaz 1.300 kg/m³). Kayda yeni alan yazılmaz; eski dünya da aynı sayıyı verir.
+- **Karar 2:** hava yoğunluğu basınç, sıcaklık ve bileşimden ideal gazla hesaplanır; yükseklikle üstel azalır. Değerler aralık dışına çıkarsa kenara çekilir, NaN veya sonsuz oluşmaz.
+- **Karar 3:** kara ve sucul araçta yerçekimi ve sıvı yoğunluğu tüketimi ve çekişi sınırlı aralıkta değiştirir. Doğal akışların nüfus, maden ve rafine sonuçları değişmedi.
+- **Karar 4:** `gm` ve kaçış hızı ileriki yörünge paketi için hazırdır; delta-v bu pakette yoktur.
+
+## DEC-0105 · 2026-12-24 · KABUL — Atmosferik uçuş ve ikmal seferi (ARAÇ-TASARIM-3 B)
+- **Karar 1:** uçuş, ders kitabı bağıntılarıyla bir kez hesaplanır: kaldırma en düşük güvenli hızı, sürükleme ve rotor kuramı gereken gücü verir. Kanat veya rotorun çizim ölçeği kaldırma sağlamaz. Vakumda ve yetersiz havada araç uçmaz; neden ekranda yazılır, tasarım taslak kalabilir.
+- **Karar 2:** mekanik: sabit kanat, geniş kanat, rotor, jet. Biyoorganik: kanatlı, böceksi çırpan, süzülen zar kanat. Hepsi `C_FLIGHT` araştırmasını bekler, jet ayrıca `B_PROPELLANT` ister; sucul ırk da aynı araştırma ve ortam koşuluna bağlıdır, kendiliğinden hava aracı almaz.
+- **Karar 3:** araç yerden kalkar, tırmanır, en az enerji harcadığı yükseklikte gider, iner. Haritada görünür olması için çizimde yüksek arazinin en az 130 piksel (veya yarıçapın %3'ü) üstünde tutulur; benzetimdeki yükseklik değişmez.
+- **Karar 4:** taşıyıcı araç, sahada bekleyen **kendi** aracına stoktan aldığı yakıtı, sıvıyı, biyokütleyi veya bataryayı götürür. Yük gerçek stoktan düşer, kütlesi tüketimi artırır, dönüşte kalan geri yüklenir.
+- **Sınır:** genel malzeme taşıma, kompleks bazlı fiziksel stok (IND21-04) olmadan anlamsızdır; açılmadı.
+
+## DEC-0106 · 2026-12-24 · KABUL — YZ'nin çizim masası (ARAÇ-TASARIM-3 C)
+- **Karar 1:** YZ en çok 12 aday üretir: ek depo, ek algılayıcı, sert iklimde kalkan, hava aracında ek kanat, büyük depo. Her aday oyuncunun tasarımıyla aynı yerleşim, araştırma ve maliyet denetiminden geçer.
+- **Karar 2:** ölçüt, kalan işe yetecek role karşı ömür bedelidir: malzeme (yerelde kıt olan pahalı sayılır), iş, 20.000 km'lik enerji ve onarım. Şablondan ayrılmak için en az %10 kazanç ve malzemenin üç katı stok gerekir.
+- **Karar 3:** menzilde hedef kalmadığında kazanç payı aranmaz, yalnız yolu gerçekten kapatan tasarım kabul edilir; iki böyle değişiklik arasında en az 4 gün vardır.
+- **Karar 4:** cevap, okunduğu girdilerle saklanır; stok ve yol kaba basamaklarla okunur. Böylece sunucu, yükleme ve tekrar oynatma aynı cevabı verir.
+- **Ölçülen etki:** 8 doğal koşu, 24 YZ, 60 gün (`bench/at3/ai/`): 44 aracın 32'si ek parçalı. Haritalanan sektör sayısı eski kuralla aynıdır (922 → 922); YZ yalnız kendine uygun aracı seçer, belirgin bir üstünlük kazanmaz.
+
+## DEC-0107 · 2026-12-24 · KABUL — Katmanlı araç çizimi (ARAÇ-TASARIM-3 C)
+- **Karar 1:** duran gövde tek resimdir; teker, palet, bacak, kanat, rotor ve algılayıcı ayrı, küçük katmandır. Teker ve palet adımı aracın hızını izler; algılayıcı yalnız iş yaparken döner; duran araç tek adımdadır.
+- **Karar 2:** ekranda 14 pikselden küçük araç her durumda tek resimle çizilir. Görüş dışındaki araç çizilmez.
+- **Karar 3:** DEC-0102'nin 24 MB'lık resim bütçesi ve kare başına 8 yeni resim sınırı aynıdır. Yer ve zaman önce gövdelere verilir; hareketli katmanın resmi yoksa yalnız o katman doğrudan çizilir.
+- **Ölçülen etki:** 200 farklı araç aynı anda ekrandayken ortanca kare süresi uzakta −%86, ortada −%34, yakında −%56 (`bench/at3/ab/all200.jsonl`).

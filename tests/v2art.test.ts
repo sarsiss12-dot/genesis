@@ -136,14 +136,16 @@ describe('ARAÇ-TASARIM-2 screens and pictures', () => {
     const o = { accent: '#fff' };
     const a = look();
     for (let k = 0; k < 500; k++) sp.draw(ctx, a, 20, 'moving', sp.frame(1000 + k * 16, 3, 'moving'), o, 2);
-    expect([sp.made, sp.used, sp.direct]).toEqual([FRAMES, 500, 0]);
+    // ARAÇ-TASARIM-3: the body once, and the wheels for a third of a turn (three spokes); it used to be twelve whole pictures.
+    const kept = 1 + FRAMES / 3;
+    expect([sp.made, sp.used, sp.direct]).toEqual([kept, 500, 0]);
     // The same content is the same picture, another content is another: the look is its own version.
     sp.draw(ctx, structuredClone(a), 20, 'still', sp.frame(9000, 1, 'still'), o, 2);
     sp.draw(ctx, structuredClone(a), 20, 'still', sp.frame(9000, 2, 'still'), o, 2);
-    expect(sp.made).toBe(FRAMES + 1);
+    expect(sp.made).toBe(kept + 1);
     sp.draw(ctx, { ...structuredClone(a), seed: 8 }, 20, 'still', 0, o, 2);
     sp.draw(ctx, a, 20, 'still', 0, { accent: '#f00' }, 2);
-    expect(sp.made).toBe(FRAMES + 3);
+    expect(sp.made).toBe(kept + 3);
     // Two hundred designs of 24 pieces at the largest size at once: the budget holds, the rest is drawn directly.
     const many = Array.from({ length: 200 }, (_, k) => look({ seed: k, pieces: Array.from({ length: PIECE_MAX }, (_, i) => ({ n: i + 1, part: 'd_fin', on: 'top' as const, x: i * 30 - 400, y: 800, rot: 0, scale: 1000 })) }));
     const big = new VehicleSprites((w, h) => make(w, h));
@@ -152,10 +154,13 @@ describe('ARAÇ-TASARIM-2 screens and pictures', () => {
     for (const v of [big, count]) for (let t = 0; t < 40; t++) for (const [k, l] of many.entries()) v.draw(ctx, l, 32, 'moving', v.frame(t * 60, k, 'moving'), o, 2);
     expect(px).toBeLessThanOrEqual(SPRITE_BUDGET);
     expect(count.direct).toBeGreaterThan(0);
-    // A small vehicle needs half the steps.
+    // A small vehicle needs half the steps, one far away none: a single picture for every state.
     const small = new VehicleSprites(make);
-    for (let k = 0; k < 500; k++) small.draw(ctx, a, 13, 'moving', small.frame(1000 + k * 16, 3, 'moving'), o, 2);
-    expect(small.made).toBe(FRAMES / 2);
+    for (let k = 0; k < 500; k++) small.draw(ctx, a, 16, 'moving', small.frame(1000 + k * 16, 3, 'moving'), o, 2);
+    expect(small.made).toBe(1 + 2);
+    const tiny = new VehicleSprites(make);
+    for (const s of ['moving', 'work', 'still'] as const) for (let k = 0; k < 100; k++) tiny.draw(ctx, a, 11, s, tiny.frame(1000 + k * 16, 3, s), o, 2);
+    expect([tiny.made, tiny.direct]).toEqual([1, 0]);
     // A crowd in one frame gets a few pictures, the rest is drawn without; some frames later everyone has one.
     const crowd = new VehicleSprites(make);
     const plain = many.map((l) => ({ ...l, pieces: undefined }) as unknown as VehicleLook);

@@ -1,0 +1,298 @@
+{
+ "seed": "t1-a-b",
+ "abundance": 100,
+ "days": 60,
+ "mapped": [
+  [
+   12,
+   32,
+   39,
+   16
+  ],
+  [
+   12,
+   32,
+   39,
+   16
+  ],
+  [
+   12,
+   32,
+   39,
+   16
+  ],
+  [
+   12,
+   32,
+   39,
+   16
+  ],
+  [
+   12,
+   32,
+   39,
+   16
+  ],
+  [
+   12,
+   32,
+   39,
+   16
+  ],
+  [
+   12,
+   32,
+   39,
+   16
+  ],
+  [
+   12,
+   32,
+   39,
+   16
+  ],
+  [
+   12,
+   32,
+   39,
+   16
+  ],
+  [
+   12,
+   32,
+   39,
+   16
+  ],
+  [
+   12,
+   32,
+   39,
+   16
+  ],
+  [
+   12,
+   32,
+   39,
+   16
+  ]
+ ],
+ "board": {
+  "asked": 339,
+  "worked": 8
+ },
+ "valid": [],
+ "states": [
+  {
+   "id": 17,
+   "player": true,
+   "style": "mechanical",
+   "known": 12,
+   "designs": [],
+   "fleet": []
+  },
+  {
+   "id": 18,
+   "player": false,
+   "style": "mechanical",
+   "known": 32,
+   "designs": [
+    {
+     "id": 1,
+     "rev": 1,
+     "day": 26,
+     "cls": "sub",
+     "role": "scout",
+     "tpl": "std",
+     "parts": "m_sealed m_screw m_cells m_tank_s m_sampler m_pressure",
+     "pieces": []
+    },
+    {
+     "id": 1,
+     "rev": 2,
+     "day": 28,
+     "cls": "sub",
+     "role": "scout",
+     "tpl": null,
+     "parts": "m_sealed m_screw m_cells m_tank_l m_sampler m_pressure",
+     "pieces": []
+    },
+    {
+     "id": 1,
+     "rev": 3,
+     "day": 29,
+     "cls": "sub",
+     "role": "scout",
+     "tpl": null,
+     "parts": "m_sealed m_screw m_cells m_tank_l m_sampler m_pressure",
+     "pieces": [
+      "m_tank_l"
+     ]
+    },
+    {
+     "id": 8,
+     "rev": 1,
+     "day": 31,
+     "cls": "land",
+     "role": "scout",
+     "tpl": "std",
+     "parts": "m_frame m_wheels m_cells m_tank_s m_sampler",
+     "pieces": []
+    },
+    {
+     "id": 8,
+     "rev": 2,
+     "day": 36,
+     "cls": "land",
+     "role": "scout",
+     "tpl": null,
+     "parts": "m_frame m_wheels m_cells m_tank_l m_sampler",
+     "pieces": []
+    }
+   ],
+   "fleet": [
+    {
+     "id": 383,
+     "bp": 1,
+     "rev": 3,
+     "cls": "sub",
+     "km": 8307,
+     "pieces": [
+      "m_tank_l"
+     ],
+     "range": 16666
+    },
+    {
+     "id": 384,
+     "bp": 1,
+     "rev": 3,
+     "cls": "sub",
+     "km": 8307,
+     "pieces": [
+      "m_tank_l"
+     ],
+     "range": 16666
+    },
+    {
+     "id": 396,
+     "bp": 8,
+     "rev": 2,
+     "cls": "land",
+     "km": 98511,
+     "pieces": [],
+     "range": 9375
+    },
+    {
+     "id": 397,
+     "bp": 8,
+     "rev": 2,
+     "cls": "land",
+     "km": 93173,
+     "pieces": [],
+     "range": 9375
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "player": false,
+   "style": "mechanical",
+   "known": 39,
+   "designs": [
+    {
+     "id": 1,
+     "rev": 1,
+     "day": 5,
+     "cls": "land",
+     "role": "scout",
+     "tpl": "std",
+     "parts": "m_frame m_wheels m_cells m_tank_s m_sampler",
+     "pieces": []
+    },
+    {
+     "id": 1,
+     "rev": 2,
+     "day": 15,
+     "cls": "land",
+     "role": "scout",
+     "tpl": "light",
+     "parts": "m_frame m_wheels m_cells m_tank_s m_sampler",
+     "pieces": []
+    },
+    {
+     "id": 1,
+     "rev": 3,
+     "day": 25,
+     "cls": "land",
+     "role": "scout",
+     "tpl": null,
+     "parts": "m_frame m_wheels m_cells m_tank_s m_sampler",
+     "pieces": [
+      "m_tank_s"
+     ]
+    }
+   ],
+   "fleet": [
+    {
+     "id": 356,
+     "bp": 1,
+     "rev": 3,
+     "cls": "land",
+     "km": 1250,
+     "pieces": [
+      "m_tank_s"
+     ],
+     "range": 6666
+    },
+    {
+     "id": 359,
+     "bp": 1,
+     "rev": 3,
+     "cls": "land",
+     "km": 1250,
+     "pieces": [
+      "m_tank_s"
+     ],
+     "range": 6666
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "player": false,
+   "style": "mechanical",
+   "known": 16,
+   "designs": [
+    {
+     "id": 1,
+     "rev": 1,
+     "day": 4,
+     "cls": "land",
+     "role": "scout",
+     "tpl": "std",
+     "parts": "m_frame m_wheels m_cells m_tank_s m_sampler",
+     "pieces": []
+    }
+   ],
+   "fleet": [
+    {
+     "id": 351,
+     "bp": 1,
+     "rev": 1,
+     "cls": "land",
+     "km": 1250,
+     "pieces": [],
+     "range": 3333
+    },
+    {
+     "id": 354,
+     "bp": 1,
+     "rev": 1,
+     "cls": "land",
+     "km": 2501,
+     "pieces": [],
+     "range": 3333
+    }
+   ]
+  }
+ ]
+}

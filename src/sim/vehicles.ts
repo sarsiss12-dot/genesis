@@ -450,13 +450,15 @@ export function classMedium(cls: VehicleClass): 'land' | 'liquid' | null {
 }
 /** Who goes a way: a class, or one vehicle (or its look), whose own flight counts when it is an aircraft of the new rules. */
 export type Way = VehicleClass | VehicleLook | VehicleData;
-const lookIn = (w: Way): VehicleLook | null => (typeof w === 'string' ? null : 'look' in w ? w.look : w);
+const lookIn = (w: Way): VehicleLook | null => (typeof w === 'string' ? null : ((w as VehicleData).look ?? (w as VehicleLook)));
 const clsIn = (w: Way): VehicleClass => (typeof w === 'string' ? w : lookIn(w)!.cls);
 /** An aircraft that takes off, holds a height and lands (ARAÇ-TASARIM-3); one from before keeps hanging where it is. */
 export function craftIn(w: Way): VehicleLook | null {
   const l = lookIn(w);
   return l && l.cls === 'air' && l.fig ? l : null;
 }
+/** The same way in its shortest form: what is no such aircraft goes as its class. Asked once before a loop, every vehicle asks every minute. */
+const short = (w: Way): Way => (typeof w === 'string' || craftIn(w) ? w : clsIn(w));
 const LOOK = new WeakMap<object, VehicleLook>();
 /** A design as the vehicle it would be, for questions about its ways. */
 export function asLook(bp: Pick<Blueprint, 'cls' | 'style' | 'parts' | 'seed' | 'mats' | 'pieces'>): VehicleLook {
@@ -673,7 +675,7 @@ const countB = (body: Body, i: number, b: 'workshop' | 'biolab') => (body.sector
 
 /** Where a new vehicle of a class appears for a facility sector: the sector or an adjacent one of its medium. */
 export function spawnSector(body: Body, w: Way, sector: number): number | null {
-  const craft = craftIn(w);
+  const craft = typeof w === 'string' ? null : craftIn(w);
   const way = classPass(body, w);
   const pass = craft ? (i: number) => way(i) && landable(body, craft, i) : way;
   const n = body.sectors.length;
@@ -883,9 +885,10 @@ export function vehicleProductionHour(state: GameState, st: PoliticalState, col:
 }
 
 /** Which grid component serves a dock (its own sector, else the depot it serves); -1: none. */
-function dockComp(body: Body, owner: Id, cls: Way, here: number, sectorComp: ReadonlyMap<number, number>, nodes: readonly (readonly number[])[]): number {
+function dockComp(body: Body, owner: Id, w: Way, here: number, sectorComp: ReadonlyMap<number, number>, nodes: readonly (readonly number[])[]): number {
   const own = sectorComp.get(here);
   if (own !== undefined) return own;
+  const cls = short(w);
   const deps = depotSectors(body, owner).filter((d) => d === here || dockSpot(body, cls, d) === here);
   const ci = deps.map((d) => sectorComp.get(d)).find((c) => c !== undefined);
   if (ci !== undefined) return ci;
@@ -995,7 +998,8 @@ export function dockSpot(body: Body, cls: Way, depot: number): number | null {
   return spawnSector(body, cls, depot);
 }
 /** Docks of the owner reachable from a sector, nearest first (ties: lower sector). */
-export function docks(body: Body, owner: Id, cls: Way, from: number): { sector: number; dist: number }[] {
+export function docks(body: Body, owner: Id, w: Way, from: number): { sector: number; dist: number }[] {
+  const cls = short(w);
   const n = body.sectors.length;
   const pass = classPass(body, cls);
   const out: { sector: number; dist: number }[] = [];
@@ -1014,7 +1018,10 @@ export const isDocked = (state: GameState, u: Unit): boolean => {
   return dockHere(body, u.owner, u.vehicle!, here);
 };
 /** Whether a depot serves this very tile (no routes needed, unlike `docks`). */
-const dockHere = (body: Body, owner: Id, cls: Way, here: number): boolean => depotSectors(body, owner).some((d) => dockSpot(body, cls, d) === here);
+const dockHere = (body: Body, owner: Id, w: Way, here: number): boolean => {
+  const cls = short(w);
+  return depotSectors(body, owner).some((d) => dockSpot(body, cls, d) === here);
+};
 /** Fuel (kg/kWh) needed to drive a number of sectors. */
 export const fuelFor = (body: Body, burn100: number, sectors: number) => Math.ceil((sectors * arcKm(body) * burn100) / 100);
 /** What an aircraft needs besides the way: leaving the ground here and at the target, or an hour of circling where it cannot land. */
@@ -1116,14 +1123,14 @@ function circle(body: Body, u: Unit, events: TickEvent[]): void {
 /** Move a vehicle one tick toward its target sector; fuel is spent only for the distance driven. */
 export function moveVehicle(state: GameState, u: Unit, events: TickEvent[]): void {
   const v = u.vehicle!;
-  const craft = craftIn(v);
+  const craft = v.look.cls === 'air' ? craftIn(v) : null;
   if (u.status !== 'moving' || u.targetAngle === null || v.retrofit) {
     if (craft && u.layer === 'atmosphere') circle(findBody(state, u.bodyId)!, u, events);
     return;
   }
   const body = findBody(state, u.bodyId)!;
   const n = body.sectors.length;
-  const pass = classPass(body, v);
+  const pass = classPass(body, craft ? v : v.look.cls);
   const s = figuresOf(body, v);
   const here = sectorOf(u.angle, n);
   const target = sectorOf(u.targetAngle, n);
