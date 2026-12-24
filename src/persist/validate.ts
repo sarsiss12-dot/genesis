@@ -277,6 +277,12 @@ export function validateState(s: unknown): string[] {
     if (!['ground', 'aircraft', 'satellite', 'scout', 'vehicle'].includes(u.kind)) e.push(`unit ${u.id}: unknown kind`);
     if ((u.kind === 'vehicle') !== (u.vehicle !== undefined)) e.push(`unit ${u.id}: vehicle data exactly for vehicles`);
     else if (u.vehicle) validateVehicleUnit(u.vehicle, `unit ${u.id}`, st.states.find((x) => x.id === u.owner)?.vehicles, st.bodies.find((b) => b.id === u.bodyId)?.sectors.length ?? 0, e);
+    // LOJİSTİK-1: what a vehicle weighs is what the loads aboard it weigh, to the tonne.
+    if (u.vehicle) {
+      const on = (st.states.find((x) => x.id === u.owner)?.life?.colonies.find((c) => c.bodyId === u.bodyId)?.loads ?? []).filter((l) => l?.unit === u.id && l.step === 'way');
+      const t = on.reduce((a, l) => a + Object.values(l.stock ?? {}).reduce((x, v) => x + Number(v), 0), 0);
+      if (t !== (u.vehicle.haulT ?? 0)) e.push(`unit ${u.id}: ${u.vehicle.haulT ?? 0} t aboard on record, ${t} t in its loads`);
+    }
     if (typeof u.explore !== 'boolean') e.push(`unit ${u.id}: explore must be boolean`);
     if (!isInt(u.surveyEnd, -1)) e.push(`unit ${u.id}: surveyEnd must be an integer >= -1`);
     if (u.autoSurvey !== undefined && u.autoSurvey !== true) e.push(`unit ${u.id}: autoSurvey must be true or absent`);
@@ -328,7 +334,7 @@ function validateStores(c: Record<string, unknown>, w: string, sectorOk: (v: unk
     if (isObjV(s.stock)) for (const [k, v] of Object.entries(s.stock)) sum[k] = (sum[k] ?? 0) + (v as number);
     for (const k of ['want', 'call'] as const) if (s[k] !== undefined) matOk(s[k], `${sw} ${k}`, e);
     if (!qualityOk(s.quality)) e.push(`${sw}: bad quality`);
-    if (s.old !== undefined && s.old !== true) e.push(`${sw}: bad mark`);
+    for (const k of ['old', 'keep'] as const) if (s[k] !== undefined && s[k] !== true) e.push(`${sw}: bad mark`);
     // F6.3-CLOSE-02: opened tonnes of a dock carrier, in kg (always below one tonne).
     if (s.loose !== undefined && (!isObjV(s.loose) || Object.entries(s.loose).some(([k, v]) => (k !== 'solvent' && !MATERIALS.includes(k as never)) || !isIntV(v) || (v as number) >= 1000))) e.push(`${sw} loose: known carriers with 0..999 kg`);
   }
@@ -339,6 +345,8 @@ function validateStores(c: Record<string, unknown>, w: string, sectorOk: (v: unk
     else for (const [k, v] of Object.entries(c.lost)) if (!(LOSS_KINDS as readonly string[]).includes(k)) e.push(`${w}: unknown loss ${k}`);
     else matOk(v, `${w} lost ${k}`, e);
   }
+  if (c.strain !== undefined && (!isIntV(c.strain, 1) || (c.strain as number) > 72)) e.push(`${w}: bad transport strain`);
+  if (c.haul !== undefined && (!isObjV(c.haul) || !['semi', 'manual'].includes(c.haul.mode as string) || (c.haul.by !== undefined && c.haul.by !== 'teams' && c.haul.by !== 'vehicles') || (c.haul.first !== undefined && !(LOAD_FOR as readonly unknown[]).includes(c.haul.first)))) e.push(`${w}: bad transport policy`);
   if (c.loads === undefined) return;
   if (!Array.isArray(c.loads) || !c.loads.length) {
     e.push(`${w}: bad loads`);
@@ -355,8 +363,11 @@ function validateStores(c: Record<string, unknown>, w: string, sectorOk: (v: unk
     matOk(l.stock, `${lw} stock`, e);
     if (!qualityOk(l.quality)) e.push(`${lw}: bad quality`);
     if (isObjV(l.stock) && (l.step === 'back') !== (Object.keys(l.stock).length === 0)) e.push(`${lw}: carriers on the way back are empty, all others are not`);
-    if (l.step !== 'ready' && !isIntV(l.at)) e.push(`${lw}: no time of arrival`);
-    if ((l.step === 'way' || l.step === 'back') && (!isIntV(l.leave) || (l.at as number) < (l.leave as number))) e.push(`${lw}: bad times`);
+    // A load with a vehicle arrives when the vehicle does: only what is fetched or aboard names one.
+    if (l.unit !== undefined && (!isIntV(l.unit, 1) || (l.step !== 'ready' && l.step !== 'way') || l.teams !== undefined)) e.push(`${lw}: bad vehicle`);
+    if (l.hold !== undefined && !isIntV(l.hold)) e.push(`${lw}: bad hold`);
+    if (l.step !== 'ready' && l.unit === undefined && !isIntV(l.at)) e.push(`${lw}: no time of arrival`);
+    if ((l.step === 'way' || l.step === 'back') && (!isIntV(l.leave) || (l.unit === undefined && (l.at as number) < (l.leave as number)))) e.push(`${lw}: bad times`);
     if (l.teams !== undefined && !isIntV(l.teams, 1)) e.push(`${lw}: bad teams`);
     for (const k of ['to', 'order', 'vo'] as const) if (l[k] !== undefined && !Number.isSafeInteger(l[k])) e.push(`${lw}: bad ${k}`);
   }
@@ -572,6 +583,7 @@ function taskOk(t: unknown, n: number): boolean {
   switch (t.kind) {
     case 'idle':
     case 'return':
+    case 'haul':
       return true;
     case 'move':
       return sec(t.sector);
@@ -633,6 +645,11 @@ function validateVehicleUnit(v: unknown, w: string, book: { blueprints: { id: nu
   if (v.log !== undefined && (!isObjV(v.log) || !(['mapped', 'assayed', 'trips', 'stuckH'] as const).every((k) => isIntV((v.log as Record<string, unknown>)[k])))) e.push(`${w}: bad vehicle log`);
   if (v.rest !== undefined && (!Array.isArray(v.rest) || v.rest.length !== 3 || !v.rest.every((x) => isIntV(x) && x < 1_000_000))) e.push(`${w}: bad distance remainders`);
   if (v.rescue !== undefined && (!isObjV(v.rescue) || !isIntV(v.rescue.at) || !isIntV(v.rescue.fuel))) e.push(`${w}: bad rescue`);
+  if (v.haulT !== undefined && !isIntV(v.haulT, 1)) e.push(`${w}: bad load`);
+  if (v.haulAt !== undefined && !isIntV(v.haulAt)) e.push(`${w}: bad pause`);
+  if (v.lock !== undefined && v.lock !== true) e.push(`${w}: lock must be true or absent`);
+  if (v.run !== undefined && (!isObjV(v.run) || !isIntV(v.run.a) || !isIntV(v.run.b) || v.run.a === v.run.b || (v.run.a as number) >= n || (v.run.b as number) >= n || (v.run.m !== undefined && !MATERIALS.includes(v.run.m as never)))) e.push(`${w}: bad route`);
+  if (isObjV(v.log) && v.log.hauled !== undefined && !isIntV(v.log.hauled)) e.push(`${w}: bad vehicle log`);
   if (v.cargo !== undefined && (!isObjV(v.cargo) || !isIntV(v.cargo.n, 1) || !['fuel', 'solvent', 'battery', 'biomass'].includes(v.cargo.kind as string) || (v.cargo.n as number) > 1000 * statsOf(v.look as VehicleLook).holdT)) e.push(`${w}: bad cargo`);
   const bp = book?.blueprints.find((x) => x.id === v.bp && x.rev === v.rev);
   if (!bp) e.push(`${w}: blueprint ${String(v.bp)} r${String(v.rev)} missing from the owner's book`);

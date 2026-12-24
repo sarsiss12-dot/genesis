@@ -8,7 +8,7 @@ import { handOf } from './stores';
 import type { Body, Colony, DesignPiece, GameState, Material, PoliticalState, VehicleClass, VehicleMats, VehicleParts, VehicleRole } from './types';
 import { FLUID_SPEC, type Fluid } from './fluids';
 import { VALUE } from './processes';
-import { pieceTroubles, seat, workOf } from './pieces';
+import { putPart, workOf } from './pieces';
 import { arcKm, classPass, designIssues, docks, harshFor, PART, styleOf, route, SAFETY_PERMILLE, wearOf, type Build, type VehicleStats } from './vehicles';
 import { figuresAt, REDESIGN, roleScore } from './design';
 import { moves } from './species';
@@ -24,23 +24,6 @@ export interface AiChoice {
 export interface AiAsk extends AiChoice {
   cls: VehicleClass;
   role: VehicleRole;
-}
-
-/** Where a further part may stand on this design: the first free place from the usual sides (null: no room). */
-export function putPart(d: Build, part: string): DesignPiece[] | null {
-  const work = workOf(part);
-  if (!work) return null;
-  const list = d.pieces ?? [];
-  const n = list.reduce((a, p) => Math.max(a, p.n), 0) + 1;
-  // From the tail forward, the belly first: what is heavy hangs low and leaves the back free for sensors.
-  for (const y of [-200, 300, 1100])
-    for (const x of [-420, -280, -140, 0, 140, 280, 420, 560, -560]) {
-      const p = seat(d.parts.hull, { n, part, on: work.on[0]!, x, y, rot: 0, scale: 1000 });
-      if (!p) continue;
-      const pieces = [...list, p];
-      if (!pieceTroubles({ parts: d.parts, mats: d.mats, pieces }, (q) => q).length) return pieces;
-    }
-  return null;
 }
 
 /** Kilometres one trip has to cover, there and back with the reserve, for the nearer half of the ground still to be mapped or sampled (0: none left). */

@@ -267,10 +267,12 @@ export function setForm(s: Sheet, slot: VehicleSlot, k: number, now: VehicleForm
   return { ...s, forms };
 }
 /** A ready template's parts and classes under the pieces that are already there. */
-export function fromTemplate(s: Sheet, style: VehicleStyle, t: { id: string; parts: VehicleParts; mats?: VehicleMats }, slots: readonly VehicleSlot[], cls = s.cls, role = s.role): Sheet {
+export function fromTemplate(s: Sheet, style: VehicleStyle, t: { id: string; parts: VehicleParts; mats?: VehicleMats; pieces?: readonly DesignPiece[] }, slots: readonly VehicleSlot[], cls = s.cls, role = s.role): Sheet {
   let out = s;
   for (const slot of slots) out = swap(out, style, slot, t.parts[slot] ?? null);
-  return { ...out, cls, role, parts: { ...t.parts }, mats: { ...t.mats }, tpl: t.id };
+  // A template with pieces of its own lays them out; leaving it for another takes them away again.
+  const own = t.pieces ? { pieces: structuredClone([...t.pieces]) } : s.role === 'transport' && s.tpl === 'range' ? { pieces: [] } : {};
+  return { ...out, ...own, cls, role, parts: { ...t.parts }, mats: { ...t.mats }, tpl: t.id };
 }
 /** The one command that lays everything out anew: the people's own places and forms, no further pieces. */
 export const resetPlaces = (s: Sheet): Sheet => ({ ...s, place: null, forms: null, pieces: [] });

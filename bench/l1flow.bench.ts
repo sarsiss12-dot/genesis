@@ -29,10 +29,11 @@ it('flow', () => {
     const s = Session.fromConfig({ ...DEFAULT_CONFIG, seed, species: KINDS[kind]!, demoAssets: false, homeworld: 'fitted', startPopulation: pop });
     const st = s.state.states[0]!;
     if (e.CTRL !== 'human') s.submit({ issuer: 'host', cmd: { type: 'setController', stateId: st.id, controller: 'ai' } });
-    const col = st.life!.colonies[0]! as Colony & { stores?: { id: number; stock: object }[]; loads?: { step: string; stock: object; teams?: number; born: number; leave?: number; at?: number; id: number }[]; lost?: object };
+    const col = st.life!.colonies[0]! as Colony & { stores?: { id: number; stock: object }[]; loads?: { step: string; stock: object; teams?: number; born: number; leave?: number; at?: number; id: number; unit?: number }[]; strain?: number; lost?: object };
     const b = findBody(s.state, col.bodyId)!;
     const days = Number(e.DAYS ?? 30);
     let crises = 0, full = 0, noInput = 0, carried = 0, tkm = 0, haulH = 0, mats = 0, orders = 0;
+    let byVehicle = 0, strained = 0;
     const waits: number[] = [];
     const seen = new Set<number>();
     const firsts: Record<string, number> = {};
@@ -50,9 +51,11 @@ it('flow', () => {
         seen.add(l.id);
         waits.push((l.leave - l.born) / 60);
         carried += sum(l.stock);
-        tkm += sum(l.stock) * ((l.at! - l.leave) / 60);
+        if (l.at !== undefined) tkm += sum(l.stock) * ((l.at - l.leave) / 60);
+        if (l.unit !== undefined) byVehicle += sum(l.stock);
       }
       haulH += (col.loads ?? []).reduce((a, l) => a + (l.step === 'way' || l.step === 'back' ? (l.teams ?? 0) * 10 : 0), 0);
+      if ((col.strain ?? 0) >= 12) strained++;
       mats += col.orders.filter((o) => (o as { wait?: string }).wait === 'mats').length;
       if (h % (24 * Number(e.STEP ?? 10)) === 0) {
         const f = colonyFlows(s.state, st, col);
@@ -64,8 +67,10 @@ it('flow', () => {
     for (const k of ['firstMined', 'firstMade', 'firstRefined'] as const) firsts[k] = Math.round(((col.gross as never as Record<string, number>)?.[k] ?? -60) / 60);
     const err = validateState(s.state);
     const again = loadSave(createSave(s.state, [])).state;
+    const fleet = s.state.units.filter((u) => u.kind === 'vehicle' && u.owner === st.id && u.vehicle && (u.vehicle.look.parts.tank === 'm_cargo' || u.vehicle.look.parts.tank === 'm_hold' || u.vehicle.look.parts.tank === 'b_crop' || u.vehicle.look.parts.tank === 'b_pouch'));
+    const carriers = fleet.map((u) => `${u.vehicle!.look.cls}${u.vehicle!.look.pieces?.length ? '+' : ''} ${(u.vehicle!.log as { hauled?: number } | undefined)?.hauled ?? 0}t ${u.vehicle!.km}km`);
     const veh = s.state.units.filter((u) => u.kind === 'vehicle' && u.owner === st.id).length;
-    const out = { kind, pop, seed, days, crises, orders, vehicles: veh, ...firsts, fullMineHours: full, plantNoInputHours: noInput, loads: waits.length, carriedT: carried, tonHours: Math.round(tkm), haulPersonHours: haulH, waitP50: waits[waits.length >> 1], waitP95: waits[Math.floor(waits.length * 0.95)], orderMatHours: mats, lost: col.lost, errors: err.slice(0, 5), round: again.tick === s.state.tick, ms: Math.round(performance.now() - t0) };
+    const out = { kind, pop, seed, days, crises, orders, vehicles: veh, ...firsts, fullMineHours: full, plantNoInputHours: noInput, loads: waits.length, carriedT: carried, tonHours: Math.round(tkm), byVehicleT: byVehicle, carriers, strainedHours: strained, haulPersonHours: haulH, waitP50: waits[waits.length >> 1], waitP95: waits[Math.floor(waits.length * 0.95)], orderMatHours: mats, lost: col.lost, errors: err.slice(0, 5), round: again.tick === s.state.tick, ms: Math.round(performance.now() - t0) };
     appendFileSync(e.OUT!, trace.join('\n') + '\n' + JSON.stringify(out) + '\n');
   }
 }, 1e9);

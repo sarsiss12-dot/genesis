@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { aiDesignStats, candidates, improve, lifeCost, merit, putPart, workReach, type AiAsk } from '../src/sim/aiDesign';
+import { aiDesignStats, candidates, improve, lifeCost, merit, workReach, type AiAsk } from '../src/sim/aiDesign';
+import { putPart } from '../src/sim/pieces';
 import { figuresAt, REDESIGN } from '../src/sim/design';
 import { designIssues, template } from '../src/sim/vehicles';
 import { pieceTroubles } from '../src/sim/pieces';

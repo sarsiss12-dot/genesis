@@ -90,7 +90,7 @@ export function finalParts(state: GameState, st: PoliticalState, o: Pick<FinalOr
   if (!o.cls || !o.role) return null;
   const home = o.tpl && o.tpl !== 'std' ? st.life?.colonies[0] : undefined;
   const t = home ? templateOf(state, st, findBody(state, home.bodyId), o.cls, o.role, o.tpl) : null;
-  return { cls: o.cls, role: o.role, parts: t?.parts ?? usableTemplate(state, st, o.cls, o.role, styleOf(st)), ...(t?.mats ? { mats: t.mats } : {}), style: styleOf(st), name: readyName(o.cls, o.role, t?.id), bp: null, tpl: t?.id ?? 'std' };
+  return { cls: o.cls, role: o.role, parts: t?.parts ?? usableTemplate(state, st, o.cls, o.role, styleOf(st)), ...(t?.mats ? { mats: t.mats } : {}), ...(t?.pieces ? { pieces: t.pieces } : {}), style: styleOf(st), name: readyName(o.cls, o.role, t?.id), bp: null, tpl: t?.id ?? 'std' };
 }
 export const readyName = (cls: VehicleClass, role: VehicleRole, tpl?: TemplateId): string => `${tpl && tpl !== 'std' ? `${TEMPLATE_LABEL[tpl]} ` : ''}${{ land: 'Kara', sea: 'Deniz', sub: 'Derin', air: 'Hava' }[cls]} ${role === 'scout' ? 'kâşifi' : 'taşıyıcısı'}`;
 
@@ -253,7 +253,7 @@ function readyDesign(state: GameState, st: PoliticalState, o: FinalOrder, d: Fin
   const used = new Set(designs(book).map((b) => b.name.trim().toLowerCase()));
   let name = d.name;
   for (let k = 2; used.has(name.toLowerCase()); k++) name = `${d.name} ${k}`;
-  const bp = newDesign(state, st, { id: book.nextId++, rev: 1, name, cls: d.cls, role: d.role, parts: d.parts, ...(d.mats ? { mats: d.mats } : {}), ...(d.tpl ? { tpl: d.tpl } : {}) });
+  const bp = newDesign(state, st, { id: book.nextId++, rev: 1, name, cls: d.cls, role: d.role, parts: d.parts, ...(d.mats ? { mats: d.mats } : {}), ...(d.pieces ? { pieces: d.pieces } : {}), ...(d.tpl ? { tpl: d.tpl } : {}) });
   book.blueprints.push(bp);
   return bp;
 }

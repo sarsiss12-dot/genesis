@@ -292,7 +292,11 @@ describe('ARAÇ-TASARIM-1 commands, saves and views', () => {
     expect({ ...plainState, schema: 19, states: undesign(plainState.states) }).toEqual(old);
     expect(state.states[0]!.vehicles!.blueprints.length).toBeGreaterThanOrEqual(3);
     const s = new Session(state, log);
+    // LOJİSTİK-1: carriers without a task carry now; kept by the player (`lock`) they do what the old code had them do.
+    const held = s.state.units.filter((u) => u.vehicle && statsOf(u.vehicle.look).holdT);
+    for (const u of held) u.vehicle!.lock = true;
     s.run(60 * 24 * 2);
+    for (const u of held) delete u.vehicle!.lock;
     expect(validateState(s.state)).toEqual([]);
     const st = s.state.states[0]!;
     // Vehicles finished before the save: every field as the old code had it. New ones have later ids (loads take some since LOJİSTİK-1) and may carry the quality of their materials.

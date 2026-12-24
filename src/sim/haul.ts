@@ -8,9 +8,10 @@
  *   hands, but needs no vehicle, so no colony can lock itself out of building its first one.
  * - Nothing is moved without a load, nothing is lost on the way but by a documented cause.
  */
+import { assignCarriers, strainHour } from './carriers';
 import { crewPass, walk } from './economy';
 import { findComplex } from './macro';
-import { mixQuality, qualityOf } from './processes';
+import { mixQuality, qualityOf, tidyQuality } from './processes';
 import { addTo, booked, draw, fuelCap, groundId, HAUL_CREW, HAUL_TEAM_T, isDepot, lose, openStore, pairs, put, putLot, rank, Rooms, roomOf, storeCap, storeOf, sumOf, teamsBusy, tidyStores, tileStore } from './stores';
 import { MATERIALS, type Body, type Colony, type GameState, type Id, type Load, type LoadFor, type LossKind, type Lot, type Material, type MaterialMap, type PoliticalState, type Store } from './types';
 
@@ -62,7 +63,9 @@ const near = (col: Colony, roads: Roads, sector: number): { s: Store; d: number 
   col.stores.map((s) => ({ s, d: roads(s.sector, sector) ?? Infinity })).sort((a, b) => (a.d === b.d ? 0 : a.d - b.d) || a.s.sector - b.s.sector || a.s.id - b.s.id);
 /** Tonnes of a class a store has beyond what its own plants and docks take in the coming day. */
 const beyond = (s: Store, m: Material): number => Math.max(0, (s.stock[m] ?? 0) - (s.want?.[m] ?? 0) - (s.call?.[m] ?? 0));
-const newLoad = (state: GameState, col: Colony, s: Store, b: number, lot: Lot, more: Partial<Load> & { for: LoadFor; prio: Load['prio'] }): Load => {
+/** The same for the automation, which leaves a store the player keeps alone. */
+const spare = (s: Store, m: Material): number => (s.keep ? 0 : beyond(s, m));
+export const newLoad = (state: GameState, col: Colony, s: Store, b: number, lot: Lot, more: Partial<Load> & { for: LoadFor; prio: Load['prio'] }): Load => {
   const l: Load = { id: state.nextId++, step: 'ready', a: s.sector, b, from: s.id, born: state.tick, ...more, ...lot };
   loadsOf(col).push(l);
   return l;
@@ -122,8 +125,7 @@ export function release(st: PoliticalState, body: Body, col: Colony, to: { order
     if (l.step === 'back' || !('order' in to ? l.order === to.order : l.vo === to.vo)) continue;
     for (const [m, v] of pairs(l.stock)) addTo(out, m, v);
     if (l.step === 'ready') {
-      putLot(col, home(st, body, col, l), l);
-      drop(col, l);
+      putBack(st, body, col, l);
       continue;
     }
     delete l.order;
@@ -142,13 +144,18 @@ export function carryHome(state: GameState, st: PoliticalState, body: Body, col:
   if (!d) return lose(col, 'tile', stock);
   loadsOf(col).push({ id: state.nextId++, step: 'way', a: sector, b: d.sector, from: groundId(sector), to: d.id, for: 'home', prio: 1, born: state.tick, stock, leave: state.tick, at: state.tick + haulTicks(body, d.d) });
 }
+/** A load that has not left yet is no load any more: its goods are free in their store again. */
+export function putBack(st: PoliticalState, body: Body, col: Colony, l: Load): void {
+  putLot(col, home(st, body, col, l), l);
+  drop(col, l);
+}
 /** The store a waiting load still lies in. */
 const home = (st: PoliticalState, body: Body, col: Colony, l: Load): Store => storeOf(col, l.from) ?? (l.from < 0 || !!findComplex(body.sectors[l.a], l.from) ? openStore(col, l.from, l.a) : tileStore(st, body, col, l.a));
 
 // ------------------------------------------------------------------ the hour
 
 /** Take in what a load brings, as far as there is room. Returns true when nothing is left of it. */
-function takeIn(st: PoliticalState, body: Body, col: Colony, l: Load): boolean {
+export function takeIn(st: PoliticalState, body: Body, col: Colony, l: Load): boolean {
   if (l.order !== undefined) {
     const o = col.orders.find((x) => x.id === l.order);
     if (o) {
@@ -179,7 +186,7 @@ function takeIn(st: PoliticalState, body: Body, col: Colony, l: Load): boolean {
   return !Object.keys(l.stock).length;
 }
 /** Depots by their way from a tile, nearest first. */
-function depotsFrom(st: PoliticalState, body: Body, roads: Roads, sector: number): { id: Id; sector: number; d: number }[] {
+export function depotsFrom(st: PoliticalState, body: Body, roads: Roads, sector: number): { id: Id; sector: number; d: number }[] {
   const out: { id: Id; sector: number; d: number }[] = [];
   for (const sec of body.sectors) {
     if (sec.owner !== st.id || !(sec.centre || sec.buildings.storage || sec.undergroundBuildings.storage || sec.macro)) continue;
@@ -201,7 +208,10 @@ export function haulHour(state: GameState, st: PoliticalState, body: Body, col: 
   request(state, st, body, col, roads, teams);
   // What docks and plants lack is asked anew every hour.
   for (const s of col.stores) delete s.call;
+  // Vehicles take what they carry sooner, or what no team can reach; the teams take the rest.
+  assignCarriers(state, st, body, col, roads, teams - teamsBusy(col));
   depart(state, body, col, roads, teams);
+  strainHour(state, col, teams, teamsBusy(col));
 }
 
 /** A load is gone for good: written down by cause, and what waited for it learns that it has to ask again. */
@@ -223,7 +233,8 @@ function arrive(state: GameState, st: PoliticalState, body: Body, col: Colony, l
     // The tile it lay on is lost, and it with it.
     return perish(col, l, 'tile');
   }
-  if (l.step !== 'gate' && state.tick < l.at!) return;
+  // With a vehicle it arrives when the vehicle does.
+  if (l.unit !== undefined || (l.step !== 'gate' && state.tick < l.at!)) return;
   if (l.step === 'back') return drop(col, l);
   const first = l.step === 'way';
   if (takeIn(st, body, col, l)) {
@@ -290,7 +301,7 @@ function request(state: GameState, st: PoliticalState, body: Body, col: Colony, 
     for (const { s, d } of left > 0 ? near(col, roads, to.sector) : []) {
       if (left <= 0 || made >= NEW_LOADS) break;
       if (s === to || d === Infinity) continue;
-      const k = Math.min(left, beyond(s, m));
+      const k = Math.min(left, spare(s, m));
       // A few tonnes from here and a few from there are no way to supply a plant.
       if (k <= 0 || (why === 'plant' && k < Math.min(MIN_LOAD_T, left))) continue;
       const lot: Lot = { stock: {} };
@@ -303,7 +314,8 @@ function request(state: GameState, st: PoliticalState, body: Body, col: Colony, 
     }
   };
   const lack = (s: Store, need: MaterialMap, m: Material) => (need[m] ?? 0) - (s.stock[m] ?? 0) - (coming.get(s.id)?.[m] ?? 0);
-  for (const s of [...col.stores]) if (s.call) for (const m of MATERIALS) if (s.call[m] && lack(s, s.call, m) > 0) bring(s, m, lack(s, s.call, m), 'fuel', 3);
+  // A dock takes a few tonnes every hour while it fills a tank: they come together, not one by one.
+  for (const s of [...col.stores]) if (s.call) for (const m of MATERIALS) if (s.call[m] && lack(s, s.call, m) > 0) bring(s, m, Math.max(MIN_LOAD_T, lack(s, s.call, m)), 'fuel', 3);
   // The emptiest first, whatever tile it is on.
   const asks: { s: Store; m: Material; t: number; share: number }[] = [];
   for (const s of col.stores) if (s.want) for (const m of MATERIALS) {
@@ -313,6 +325,8 @@ function request(state: GameState, st: PoliticalState, body: Body, col: Colony, 
     const share = 1 - t / w;
     if (t >= MIN_LOAD_T || (t > 0 && share < 0.25)) asks.push({ s, m, t, share });
   }
+  // By the player's own hand: only what orders and docks need goes by itself.
+  if (col.haul?.mode === 'manual') return;
   asks.sort((a, b) => a.share - b.share || a.s.sector - b.s.sector || a.s.id - b.s.id);
   for (const a of asks) if (queued < most) bring(a.s, a.m, Math.min(a.t, most - queued), 'plant', 1);
   for (const s of [...col.stores]) {
@@ -325,11 +339,11 @@ function request(state: GameState, st: PoliticalState, body: Body, col: Colony, 
     if (queued >= most || made >= NEW_LOADS) continue;
     if (here <= (depot ? cap : Math.floor((cap * CLEAR_ABOVE) / 1000)) || here === 0) continue;
     let out = here - (depot ? cap : Math.floor((cap * CLEAR_TO) / 1000));
-    const classes = MATERIALS.filter((m) => beyond(s, m) > 0).sort((a, b) => beyond(s, b) - beyond(s, a));
+    const classes = MATERIALS.filter((m) => spare(s, m) > 0).sort((a, b) => spare(s, b) - spare(s, a));
     const dest = depotsFrom(st, body, roads, s.sector).filter((d) => d.id !== s.id);
     for (const m of classes) {
       for (const d of dest) {
-        const k = Math.min(out, beyond(s, m), rooms.of(d.id, d.sector), Math.max(MIN_LOAD_T, most - queued), m === 'fuel' ? Math.max(0, fuelCap(storeCap(st, body, d.id, d.sector)) - (storeOf(col, d.id)?.stock.fuel ?? 0)) : Infinity);
+        const k = Math.min(out, spare(s, m), rooms.of(d.id, d.sector), Math.max(MIN_LOAD_T, most - queued), m === 'fuel' ? Math.max(0, fuelCap(storeCap(st, body, d.id, d.sector)) - (storeOf(col, d.id)?.stock.fuel ?? 0)) : Infinity);
         if (k <= 0 || made >= NEW_LOADS || queued >= most) continue;
         const lot: Lot = { stock: {} };
         draw(col, s, m, k, lot);
@@ -344,6 +358,23 @@ function request(state: GameState, st: PoliticalState, body: Body, col: Colony, 
   }
 }
 
+/** Part of a load as a load of its own, with its share of every quality; the rest stays where it is. */
+export function splitLoad(state: GameState, col: Colony, l: Load, t: number): Load {
+  const part: Load = { ...l, id: state.nextId++, stock: {} };
+  delete part.quality;
+  let hold = t;
+  for (const [m, v] of pairs({ ...l.stock })) {
+    const k = Math.min(v, hold);
+    if (k <= 0) break;
+    mixQuality(part, m, k, qualityOf(l, m));
+    addTo(part.stock, m, k);
+    addTo(l.stock, m, -k);
+    hold -= k;
+  }
+  tidyQuality(l);
+  col.loads!.push(part);
+  return part;
+}
 /** Send what waits, the most urgent first, as far as the teams go; what goes the same way fills up a team that is not full. */
 function depart(state: GameState, body: Body, col: Colony, roads: Roads, teams: number): void {
   if (!col.loads) return;
@@ -351,7 +382,7 @@ function depart(state: GameState, body: Body, col: Colony, roads: Roads, teams: 
   for (const l of col.loads) if (l.step === 'ready' && l.a === l.b) Object.assign(l, { step: 'way', leave: state.tick, at: state.tick + H });
   let free = teams - teamsBusy(col);
   if (free <= 0) return;
-  const wait = col.loads.filter((l) => l.step === 'ready').sort((a, b) => rank(state.tick, b) - rank(state.tick, a) || a.born - b.born || a.id - b.id);
+  const wait = col.loads.filter((l) => l.step === 'ready' && l.unit === undefined).sort((a, b) => rank(state.tick, b, col.haul) - rank(state.tick, a, col.haul) || a.born - b.born || a.id - b.id);
   const go = (l: Load, n: number, d: number) => {
     l.step = 'way';
     l.leave = state.tick;
@@ -370,18 +401,7 @@ function depart(state: GameState, body: Body, col: Colony, roads: Roads, teams: 
     let hold = n * HAUL_TEAM_T;
     if (t > hold) {
       // More than the teams carry: a part goes, the rest waits for the next.
-      const part: Load = { ...l, id: state.nextId++, stock: {} };
-      delete part.quality;
-      for (const [m, v] of pairs({ ...l.stock })) {
-        const k = Math.min(v, hold);
-        if (k <= 0) break;
-        mixQuality(part, m, k, qualityOf(l, m));
-        addTo(part.stock, m, k);
-        addTo(l.stock, m, -k);
-        hold -= k;
-      }
-      col.loads.push(part);
-      go(part, n, d);
+      go(splitLoad(state, col, l, hold), n, d);
     } else {
       go(l, n, d);
       hold -= t;

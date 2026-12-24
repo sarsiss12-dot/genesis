@@ -24,6 +24,7 @@ import { backTo, SITE_PRIO, buildPreview, crewPass, depotOptions, depotSectors, 
 import { isKnown, reservedSectors, revealAround, samplesSilent, sampleWorth } from './explore';
 import { colonyFlows, colonyOf, type ColonyFlows } from './life';
 import { findBody } from './orbit';
+import { haulRun, nextRun, putDown, unhand } from './carriers';
 import { release, setAside } from './haul';
 import { addTo, askAt, book, lies, onHand, pairs, put, storesAt, tileStore, useAt } from './stores';
 import { effectiveSpeed, vehicleSpeed } from './pace';
@@ -471,7 +472,7 @@ export function asLook(bp: Pick<Blueprint, 'cls' | 'style' | 'parts' | 'seed' | 
   return l;
 }
 /** Tonnes aboard, and the figures of a vehicle where it is with what it carries. */
-export const loadT = (v: Pick<VehicleData, 'cargo'>): number => (v.cargo ? v.cargo.n / 1000 : 0);
+export const loadT = (v: Pick<VehicleData, 'cargo' | 'haulT'>): number => (v.cargo ? v.cargo.n / 1000 : 0) + (v.haulT ?? 0);
 export const figuresOf = (body: Body, v: VehicleData): VehicleStats => statsOn(v.look, body, loadT(v));
 /** Height of the ground, or of the sea over it, above the reference surface (km). */
 export const topKm = (body: Body, i: number): number => Math.max(body.sectors[i]!.elevationM, body.climate?.liquid ? body.seaLevelM : -Infinity) / 1000;
@@ -923,7 +924,7 @@ function dockGrid(body: Body, owner: Id, cls: Way, here: number, grid: GridResul
   return grid?.components[dockComp(body, owner, cls, here, grid.sectorComp, grid.components.map((c) => c.nodes))];
 }
 /** Charge (kW) a docked vehicle asks of the grid this hour: its battery drive and its sensors. */
-const chargeWant = (v: VehicleData, s: VehicleStats) => Math.min(DOCK_CHARGE_KW, (s.carrier === 'battery' ? Math.max(0, s.fuelCap - v.fuel) : 0) + Math.max(0, AUX_POWER_KWH - v.power));
+const chargeWant = (v: VehicleData, s: VehicleStats) => Math.min(s.holdT > 0 ? RAMP_CHARGE_KW : DOCK_CHARGE_KW, (s.carrier === 'battery' ? Math.max(0, s.fuelCap - v.fuel) : 0) + Math.max(0, AUX_POWER_KWH - v.power));
 /**
  * KOMPLEKS-3.1 (KI-0070): what the vehicles that broke off a task to charge ask of each grid component this hour.
  * The grid books it as a load of its own (economy.gridHour); parked vehicles without a task live on the surplus.
@@ -934,7 +935,7 @@ export function dockDemand(state: GameState, body: Body, owner: Id, sectorComp: 
     const task = u.vehicle?.task.kind;
     if (u.owner !== owner || !u.vehicle || (task !== 'refuel' && task !== 'supply') || u.bodyId !== body.id || u.status === 'moving' || u.vehicle.retrofit) continue;
     const here = sectorOf(u.angle, body.sectors.length);
-    const want = task === 'supply' ? cellsWant(state, body, u, here) : chargeWant(u.vehicle, statsOf(u.vehicle.look));
+    const want = task === 'supply' ? cellsWant(state, body, u, here) : Math.min(DOCK_CHARGE_KW, chargeWant(u.vehicle, statsOf(u.vehicle.look)));
     if (want <= 0 || !dockHere(body, owner, u.vehicle, here)) continue;
     const c = dockComp(body, owner, u.vehicle, here, sectorComp, nodes);
     if (c >= 0) (out ??= nodes.map(() => 0))[c]! += want;
@@ -1058,7 +1059,7 @@ const airMetres = (s: VehicleStats): number => Math.round((s.speedKmh * 1000) / 
 export const tripBurn = (s: VehicleStats): number => Math.ceil((s.burn100 + s.burnDry) / 2);
 /** Burn of the way home on what is in the tank now; a supply run has left its load by then. */
 const homeBurn = (body: Body, v: VehicleData, s: VehicleStats): number => {
-  const x = v.cargo && v.task.kind === 'supply' ? statsOn(v.look, body) : s;
+  const x = (v.cargo && v.task.kind === 'supply') || (v.haulT && v.task.kind === 'haul') ? statsOn(v.look, body) : s;
   return Math.ceil((burnNow(x, v.fuel) + x.burnDry) / 2);
 };
 /** Can the vehicle go to a sector and still reach a dock from there (with the safety margin)? */
@@ -1071,8 +1072,8 @@ export function rangeCheck(state: GameState, u: Unit, target: number): { ok: boo
   const r = route(n, here, target, classPass(body, v));
   if (!r) return { ok: false, need: 0, reason: `rota yok: ${CLASS_LABEL[v.look.cls]} bu bölgeye geçemez` };
   const back = docks(body, u.owner, v, target)[0];
-  // A supply run comes home without its load.
-  const home = v.cargo && v.task.kind === 'supply' ? statsOn(v.look, body) : s;
+  // A supply run and a carrier come home without their load.
+  const home = (v.cargo && v.task.kind === 'supply') || (v.haulT && v.task.kind === 'haul') ? statsOn(v.look, body) : s;
   const need = Math.ceil(((fuelFor(body, tripBurn(s), r.dist) + fuelFor(body, tripBurn(home), back?.dist ?? 0)) * SAFETY_PERMILLE) / 1000) + airExtra(body, u, s, target);
   if (!back) return { ok: false, need, reason: 'hedeften ulaşılabilir ikmal limanı yok' };
   return { ok: v.fuel >= need, need, reason: v.fuel >= need ? null : `yakıt/menzil yetersiz (${v.fuel}/${need})` };
@@ -1485,6 +1486,11 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
     }
     const grid = docked ? dockGrid(body, u.owner, v, here, grids?.get(body.id)) : undefined;
     const filled = docked && col && !v.retrofit ? dockService(state, col, u, s, grid) : false;
+    // LOJİSTİK-1: goods aboard a vehicle that was sent elsewhere go down at the first depot; one that has no other task delivers them.
+    if (v.haulT && v.task.kind !== 'haul' && v.resume?.kind !== 'haul' && !v.retrofit) {
+      if (docked && col) putDown(state, body, col, u, depotTiles(body, u.owner, v, here)[0] ?? here);
+      else if (v.task.kind === 'idle' && u.status === 'idle' && !v.lock) v.task = { kind: 'haul' };
+    }
     if (docked && col && v.cargo && v.task.kind !== 'supply' && v.resume?.kind !== 'supply') unload(st, col, body, u, s, here);
     // F6.3-02 telemetry: hours stuck (stalled, or a task held by a warning while not moving).
     if (u.status === 'stalled' || (v.task.kind !== 'idle' && u.status !== 'moving' && v.warn)) vlog(v).stuckH++;
@@ -1527,6 +1533,7 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
       divertToDock(state, u, events);
       continue;
     }
+    if (v.run && col && v.task.kind === 'idle' && !v.haulT) nextRun(state, st, body, col, u);
     const t = v.task;
     if (t.kind === 'refuel') {
       if (here !== t.dock) {
@@ -1578,7 +1585,14 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
       continue;
     }
     let target: number | null = null;
-    if (t.kind === 'supply') {
+    if (t.kind === 'haul') {
+      const next = col ? haulRun(state, st, body, col, u, docked, here, (why) => warn(u, why, events)) : null;
+      if (next === null) {
+        if (!col) v.task = { kind: 'return' };
+        continue;
+      }
+      target = next;
+    } else if (t.kind === 'supply') {
       const next = supplyHour(state, st, col, body, u, s, docked, here, grid, events);
       if (next === null) continue;
       target = next;
@@ -1629,6 +1643,7 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
       // F6.3-CLOSE-06: already docked with a full tank, refuelling cannot help: a direct move beyond the
       // range used to alternate move/refuel every hour without a word. Stop with the reason instead.
       if (docked && s.fuelCap - v.fuel < (s.carrier === 'battery' ? 1 : 1000) && t.kind !== 'explore') {
+        if (t.kind === 'haul') unhand(state, col, u.id);
         warn(u, `hedef menzil dışında: ${chk.reason ?? 'yakıt/menzil yetersiz'}`, events);
         v.why = rangeAdvice(state, u)?.text ?? chk.reason ?? 'menzil yetersiz';
         v.task = { kind: 'idle' };
@@ -1644,7 +1659,7 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
 }
 
 /** Pace of a vehicle where it is, with what it carries. */
-const setPace = (body: Body, u: Unit): void => void (u.speed = vehicleSpeed(body, u.vehicle!.look.cls, figuresOf(body, u.vehicle!).speedKmh));
+export const setPace = (body: Body, u: Unit): void => void (u.speed = vehicleSpeed(body, u.vehicle!.look.cls, figuresOf(body, u.vehicle!).speedKmh));
 /** What is left of a load goes back where it came from: whole tonnes and the loose rest; cells into its own battery first. */
 function unload(st: PoliticalState, col: Colony, body: Body, u: Unit, s: VehicleStats, here: number): void {
   const v = u.vehicle!;
@@ -1840,7 +1855,7 @@ function fuelEmptyStock(col: Colony | undefined, s: VehicleStats, grid: GridComp
   return tiles.every((i) => lies(col, i, s.carrier as Material) <= 0);
 }
 /** The depot tiles a vehicle at this place is docked at (a shore dock belongs to the depot beside it). */
-const depotTiles = (body: Body, owner: Id, w: Way, here: number): number[] => {
+export const depotTiles = (body: Body, owner: Id, w: Way, here: number): number[] => {
   const cls = short(w);
   return depotSectors(body, owner).filter((d) => dockSpot(body, cls, d) === here).sort((a, b) => Number(b === here) - Number(a === here));
 };
@@ -1861,6 +1876,8 @@ function setLoose(s: Store, k: string, kg: number): void {
 const LAB_AHEAD_H = 24;
 /** Charging power of a dock from the grid's unused generation (kW per vehicle). */
 export const DOCK_CHARGE_KW = 50;
+/** LOJİSTİK-1: the ramp a carrier is loaded at gives it more, but only out of what the grid has left over: what is booked for it stays the share above. */
+export const RAMP_CHARGE_KW = 200;
 /** Life-safety reserve of the solvent a vehicle may not take (one day of use; F4.1-03 rule). */
 const SOLVENT_KEEP_H = 24;
 /** Refuel, recharge, feed and repair a docked vehicle from the colony's physical stock. */
@@ -1909,7 +1926,7 @@ export function dockService(state: GameState, col: Colony, u: Unit, s: VehicleSt
   // Then the dock's grid: the share booked for vehicles with a task, then generation not served this hour (booked as
   // served: no kWh twice).
   const want = chargeWant(v, s);
-  const booked = v.task.kind === 'refuel' ? Math.min(want, grid?.dockKw ?? 0) : 0;
+  const booked = v.task.kind === 'refuel' ? Math.min(want, DOCK_CHARGE_KW, grid?.dockKw ?? 0) : 0;
   if (booked > 0) grid!.dockKw -= booked;
   const free = Math.min(want - booked, surplus(grid));
   if (free > 0) {
@@ -2047,6 +2064,7 @@ export function vehicleCheck(state: GameState, issuer: Id, cmd: VehicleCommand):
       const bp = book && latest(book, v.bp);
       if (!bp || bp.rev === v.rev) return 'güncel revizyon zaten takılı';
       if (v.retrofit) return 'güncelleme sürüyor';
+      if (v.haulT) return 'araçta yük var: önce indirilsin';
       const body = findBody(state, u.bodyId)!;
       const col = colonyOf(st, body.id);
       if (!col) return 'bu gövdede koloniniz yok';
@@ -2160,6 +2178,8 @@ export function applyVehicle(state: GameState, issuer: Id, cmd: VehicleCommand):
       col.vehicleOrders ??= [];
       col.vehicleOrders.push({ id, kind: 'retrofit', bp: bp.id, rev: bp.rev, sector, work: rc.work, done: 0, cost: rc.cost, q, fig: FIGURES, unitId: u.id });
       v.retrofit = true;
+      unhand(state, col, u.id);
+      if (v.task.kind === 'haul') v.task = { kind: 'idle' };
       u.status = 'idle';
       u.targetAngle = null;
       return;
@@ -2171,6 +2191,10 @@ export function applyVehicle(state: GameState, issuer: Id, cmd: VehicleCommand):
         const body = findBody(state, u.bodyId)!;
         const here = sectorOf(u.angle, body.sectors.length);
         delete v.resume;
+        delete v.run;
+        // Goods it has not fetched yet are free for others; one that is stopped stays the player's until it is freed.
+        unhand(state, colonyOf(st, body.id), u.id);
+        if (cmd.task === 'stop' && statsOf(v.look).holdT > 0) v.lock = true;
         delete u.surveyAt;
         delete u.surveyDeep;
         u.surveyEnd = -1;

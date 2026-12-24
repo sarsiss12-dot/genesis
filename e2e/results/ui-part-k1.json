@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-24T09:36:28.730Z",
-  "commit": "x",
+  "when": "2026-12-24T09:59:59.409Z",
+  "commit": "l1b-wip",
   "parts": [
     "k1"
   ],
@@ -199,7 +199,7 @@
     {
       "name": "k1 (subsea 863x360): Mega (3 slots, 15 places) ghost covers the tile and is built as one complex, or the card says why this tile cannot take it",
       "ok": true,
-      "detail": "{\"tile\":8,\"free\":3,\"can\":true,\"plan\":\"~204 sa süre 50 işçi ister 1/15 modül\",\"why\":\"\",\"mega\":{\"id\":789,\"family\":\"logistics\",\"slot\":0,\"width\":3,\"mods\":[\"storage\"]}}"
+      "detail": "{\"tile\":8,\"free\":3,\"can\":true,\"plan\":\"~204 sa süre 50 işçi ister 1/15 modül\",\"why\":\"\",\"mega\":{\"id\":786,\"family\":\"logistics\",\"slot\":0,\"width\":3,\"mods\":[\"storage\"]}}"
     },
     {
       "name": "k1 (subsea 863x360): at HUD 70/100/120 % the placer stays on screen below the top bar without side scroll, resource values stay in their buttons, Onayla/Vazgeç are reachable, a finger drag scrolls the card (not the map) and 10x play keeps the place",
@@ -219,7 +219,7 @@
     {
       "name": "k1 (subsea 640x360): a tap on the ground opens the tile card with its three macro slots (free ones offer İnşa, a standing complex shows its modules); the card stays on screen without side scroll",
       "ok": true,
-      "detail": "{\"sel\":{\"kind\":\"sector\",\"bodyId\":6,\"index\":9,\"frac\":0.5000000000000142},\"slots\":[{\"w\":85,\"text\":\"Lojistik 1/5\",\"slot\":0,\"full\":true,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 2 boş\",\"slot\":1,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 3 boş\",\"slot\":2,\"full\":false,\"locked\":false}],\"box\":[326,54,606,308]}"
+      "detail": "{\"sel\":{\"kind\":\"sector\",\"bodyId\":6,\"index\":9,\"frac\":0.5},\"slots\":[{\"w\":85,\"text\":\"Lojistik 1/5\",\"slot\":0,\"full\":true,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 2 boş\",\"slot\":1,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 3 boş\",\"slot\":2,\"full\":false,\"locked\":false}],\"box\":[326,54,606,308]}"
     },
     {
       "name": "k1 (subsea 640x360): İnşa draws the ghost over the real footprint; a real tap on the map moves the place to the tapped tile and slot and back",
@@ -269,7 +269,7 @@
     {
       "name": "k1 (subsea 640x360): Mega (3 slots, 15 places) ghost covers the tile and is built as one complex, or the card says why this tile cannot take it",
       "ok": true,
-      "detail": "{\"tile\":8,\"free\":3,\"can\":true,\"plan\":\"~204 sa süre 50 işçi ister 1/15 modül\",\"why\":\"\",\"mega\":{\"id\":789,\"family\":\"logistics\",\"slot\":0,\"width\":3,\"mods\":[\"storage\"]}}"
+      "detail": "{\"tile\":8,\"free\":3,\"can\":true,\"plan\":\"~204 sa süre 50 işçi ister 1/15 modül\",\"why\":\"\",\"mega\":{\"id\":786,\"family\":\"logistics\",\"slot\":0,\"width\":3,\"mods\":[\"storage\"]}}"
     },
     {
       "name": "k1 (subsea 640x360): at HUD 70/100/120 % the placer stays on screen below the top bar without side scroll, resource values stay in their buttons, Onayla/Vazgeç are reachable, a finger drag scrolls the card (not the map) and 10x play keeps the place",

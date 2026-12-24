@@ -433,7 +433,12 @@ describe('ARAÇ-TASARIM-2 host, drafts, saves, views', () => {
     expect(flat.states[0]!.life).toEqual(old.states[0]!.life);
     expect(state.states[0]!.life!.colonies[0]!.vehicleOrders!.length).toBe(exp.queued);
     const s = new Session(state, log);
-    s.run(60 * 24 * 2);
+    // LOJİSTİK-1: carriers without a task carry now; kept by the player (`lock`) they do what the old code had them do.
+    for (let h = 0; h < 48; h++) {
+      for (const u of s.state.units) if (u.vehicle && statsOf(u.vehicle.look).holdT) u.vehicle.lock = true;
+      s.run(60);
+    }
+    for (const u of s.state.units) if (u.vehicle) delete u.vehicle.lock;
     const st = s.state.states[0]!;
     // Vehicles and orders of the saved designs end exactly as the old code ended them.
     const was = new Set(old.units.map((u) => u.id));

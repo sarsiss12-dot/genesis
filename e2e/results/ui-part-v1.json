@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-24T09:22:48.798Z",
-  "commit": "lojistik1-a",
+  "when": "2026-12-24T09:56:25.045Z",
+  "commit": "l1b-wip",
   "parts": [
     "v1"
   ],
@@ -109,12 +109,12 @@
     {
       "name": "v1 (land bio-organic 640x360): a processed class can be the end product; the tap on its priority raises it",
       "ok": true,
-      "detail": "{\"f\":{\"id\":1000,\"kind\":\"stock\",\"material\":\"components\",\"count\":100,\"made\":4,\"prio\":2,\"tick\":12063},\"need\":{\"carbon\":213,\"iron\":276,\"copper\":255,\"steel\":192,\"wire\":96,\"components\":130}}"
+      "detail": "{\"f\":{\"id\":965,\"kind\":\"stock\",\"material\":\"components\",\"count\":100,\"made\":4,\"prio\":2,\"tick\":12063},\"need\":{\"carbon\":213,\"iron\":276,\"copper\":255,\"steel\":192,\"wire\":96,\"components\":130}}"
     },
     {
       "name": "v1 (land bio-organic 640x360): the details name the demand below the product",
       "ok": true,
-      "detail": "Ayrıntı: tarif, tenör, enerji, emek, ara madde, atıkÇelik gövdeli bileşen: 4 yapısal alaşım + 2 iletken tel → 2 t · 80 kWh · 200 işçi-saatEmirlerin istediği stok: karbon 539/213 · demir 1617/276 · bakır 750/255 · yapısal alaşım 67/192 · iletken tel 26/96 · bileşen 34/130Maden: demir 19 t/saTenör, ya"
+      "detail": "Ayrıntı: tarif, tenör, enerji, emek, ara madde, atıkÇelik gövdeli bileşen: 4 yapısal alaşım + 2 iletken tel → 2 t · 80 kWh · 200 işçi-saatEmirlerin istediği stok: karbon 538/213 · demir 1617/276 · bakır 750/255 · yapısal alaşım 67/192 · iletken tel 26/96 · bileşen 34/130Maden: demir 19 t/saTenör, ya"
     },
     {
       "name": "v1 (land bio-organic 640x360): the production tab fits at HUD 70, 100 and 120 %",

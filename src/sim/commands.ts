@@ -3,6 +3,7 @@
  * (they may arrive over a network), so every field is checked. A rejected
  * command never mutates state.
  */
+import { applyHaul, haulCheck, haulShape, type HaulCommand } from './carriers';
 import { applyCollect, collectBlock } from './collect';
 import { ENV_IDS, type EnvId } from './environs';
 import { TAILINGS, type Tailings } from './tailings';
@@ -83,6 +84,8 @@ export type Command =
   /** ENDÜSTRİ-2.1: who decides how things are made; `wish`: the colony's own in semi-automatic mode (null: none). */
   | { type: 'setMode'; bodyId: Id; mode: Mode; wish?: string | null }
   | FinalCommand
+  /** LOJİSTİK-1: the player's own word on transport (sim/carriers); none is ever needed. */
+  | HaulCommand
   | { type: 'setTailings'; bodyId: Id; mode: Tailings | null }
   /** F4.0-01 (KI-0026): host only. Hands a state to a human client or to the AI. */
   | { type: 'setController'; stateId: Id; controller: Controller }
@@ -281,6 +284,10 @@ export function validateShape(env: unknown): Validation {
       if (c.amount !== null && (!isSafeInt(c.amount) || (c.amount as number) < 0 || (c.amount as number) > 1_000_000)) return fail('setTarget.amount must be 0..1000000 or null');
       if (c.reserve !== undefined && c.reserve !== null && (!isSafeInt(c.reserve) || (c.reserve as number) < 0 || (c.reserve as number) > 1_000_000)) return fail('setTarget.reserve must be 0..1000000 or null');
       return ok;
+    case 'haul': {
+      const why = haulShape(c);
+      return why ? fail(why) : ok;
+    }
     case 'final': {
       const why = finalShape(c);
       return why ? fail(why) : ok;
@@ -612,6 +619,11 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       const why = researchBlock(state.states.find((s) => s.id === issuer)!, cmd.op, cmd.tech, cmd.focus);
       return why ? fail(why) : ok;
     }
+    case 'haul': {
+      if (issuer === 'host') return fail('haul must be issued by a state');
+      const why = haulCheck(state, issuer, cmd);
+      return why ? fail(why) : ok;
+    }
     case 'final': {
       if (issuer === 'host') return fail('final must be issued by a state');
       const why = finalCheck(state, issuer, cmd);
@@ -866,6 +878,9 @@ export function applyCommand(state: GameState, env: Envelope): void {
       u.explore = false;
       return;
     }
+    case 'haul':
+      applyHaul(state, issuer as Id, cmd);
+      return;
     case 'final':
       applyFinal(state, issuer as Id, cmd);
       return;

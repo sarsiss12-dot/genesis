@@ -341,3 +341,19 @@ export function pieceTroubles(d: Body, label: (part: string) => string): Trouble
 }
 /** Every trouble of where things stand, slots first (as before) and then pieces. */
 export const standTroubles = (d: Body, slotName: (s: VehicleSlot) => string, label: (part: string) => string): Trouble[] => [...placeTroubles(d.parts, d.place, slotName), ...pieceTroubles(d, label)];
+/** Where a further part may stand on this design: the first free place from the usual sides (null: no room). */
+export function putPart(d: Body & { style?: VehicleStyle }, part: string): DesignPiece[] | null {
+  const work = workOf(part);
+  if (!work) return null;
+  const list = d.pieces ?? [];
+  const n = list.reduce((a, p) => Math.max(a, p.n), 0) + 1;
+  // From the tail forward, the belly first: what is heavy hangs low and leaves the back free for sensors.
+  for (const y of [-200, 300, 1100])
+    for (const x of [-420, -280, -140, 0, 140, 280, 420, 560, -560]) {
+      const p = seat(d.parts.hull, { n, part, on: work.on[0]!, x, y, rot: 0, scale: 1000 });
+      if (!p) continue;
+      const pieces = [...list, p];
+      if (!pieceTroubles({ parts: d.parts, mats: d.mats, pieces }, (q) => q).length) return pieces;
+    }
+  return null;
+}

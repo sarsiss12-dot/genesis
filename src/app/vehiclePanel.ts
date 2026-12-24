@@ -89,7 +89,7 @@ export interface VehicleCtx {
   select: (unitId: Id) => void;
 }
 
-export const TASK_LABEL: Record<string, string> = { idle: 'beklemede', move: 'hedefe gidiyor', patrol: 'devriye', explore: 'keşif + analiz', return: 'limana dönüyor', refuel: 'ikmal', supply: 'ikmal taşıyor' };
+export const TASK_LABEL: Record<string, string> = { idle: 'beklemede', move: 'hedefe gidiyor', patrol: 'devriye', explore: 'keşif + analiz', return: 'limana dönüyor', refuel: 'ikmal', supply: 'ikmal taşıyor', haul: 'yük taşıyor' };
 const NAME_A = ['Kum', 'Yıldız', 'Kaya', 'Dalga', 'Rüzgâr', 'Gölge', 'Işık', 'Çakıl', 'Mercan', 'Pusula', 'Ufuk', 'Derin'];
 const NAME_B = ['kâşifi', 'gezgini', 'izcisi', 'taşıyıcısı', 'avcısı', 'gözcüsü', 'yolcusu', 'koşucusu'];
 
@@ -243,7 +243,7 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
   }
   const now = list.find((t) => t.id === ui.tpl);
   panel.appendChild(el('p', 'hint', now ? `${TEMPLATE_LABEL[now.id]}: ${now.why}.${now.unfit ? ' Bu gezegenin havasında uçmaz.' : ''}` : 'Kendi tasarımınız. Hazır şablonlar da aynı kurallarla çalışır; özel tasarım zorunlu değildir.')).dataset.role = 'vp-tplwhy';
-  if (ui.role === 'transport') panel.appendChild(el('p', 'hint', 'Taşıma rolü: filo listesindeki “İkmal gönder” ile arazide kalan araca yakıt, batarya veya biyokütle taşır. Depolar arası malzeme taşıması henüz yok (kompleks bazlı stok gerekir).'));
+  if (ui.role === 'transport') panel.appendChild(el('p', 'hint', 'Taşıma rolü: kompleksler arası yükleri kendiliğinden taşır (Lojistik paneli); arazide yakıtı biten araca da yardım götürür. “Uzun menzil” birkaç karo öteye gider.'));
   // Slots.
   const grid = el('div', 'vp-slots');
   for (const slot of VEHICLE_SLOTS) {
@@ -575,7 +575,7 @@ function fleetTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehic
     cb.dataset.role = 'vp-check';
     cb.setAttribute('aria-pressed', String(on));
     const sec = Math.min(body.sectors.length - 1, Math.floor(u.angle * body.sectors.length));
-    r.appendChild(el('span', 'vp-name', `${b?.name ?? 'Araç'} r${v.rev} #${u.id} · ${CLASS_LABEL[v.look.cls]} · s${sec} · ${v.retrofit ? 'güncelleniyor' : u.status === 'stalled' ? `mahsur (${u.stallReason})` : (TASK_LABEL[v.task.kind] ?? v.task.kind)}${u.layer === 'atmosphere' ? ` · ${u.altitudeKm.toLocaleString('tr-TR')} km yüksekte` : ''}${v.cargo ? ` · ${cargoText(v)}` : ''}`));
+    r.appendChild(el('span', 'vp-name', `${b?.name ?? 'Araç'} r${v.rev} #${u.id} · ${CLASS_LABEL[v.look.cls]} · s${sec} · ${v.retrofit ? 'güncelleniyor' : u.status === 'stalled' ? `mahsur (${u.stallReason})` : (TASK_LABEL[v.task.kind] ?? v.task.kind)}${u.layer === 'atmosphere' ? ` · ${u.altitudeKm.toLocaleString('tr-TR')} km yüksekte` : ''}${v.cargo ? ` · ${cargoText(v)}` : ''}${v.haulT ? ` · ${v.haulT} t yük` : ''}${v.lock ? ' · size ayrılmış' : ''}`));
     const gs = r.appendChild(el('span', 'vp-gauges'));
     gauge(gs, 'Yakıt', v.fuel, s.fuelCap, `${v.fuel}/${s.fuelCap} · ${rangeNow(u, body)} km`);
     gauge(gs, 'Güç', v.power, AUX_POWER_KWH, `${v.power}/${AUX_POWER_KWH} kWh`);
@@ -590,10 +590,11 @@ function fleetTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehic
     }
     if (v.warn) r.appendChild(el('span', 'hint vp-warn', `⚠ ${v.warn}`)).dataset.role = 'vp-warn';
     // F6.3-02: telemetry and, for a parked vehicle, why it waits and what would open new targets.
-    if (v.log) r.appendChild(el('span', 'hint vp-log', `${v.km.toLocaleString('tr-TR')} km · haritalanan ${v.log.mapped} · ölçülen ${v.log.assayed} · ikmal seferi ${v.log.trips}${v.log.stuckH ? ` · mahsur ${v.log.stuckH} sa` : ''}`)).dataset.role = 'vp-log';
+    if (v.log) r.appendChild(el('span', 'hint vp-log', `${v.km.toLocaleString('tr-TR')} km · haritalanan ${v.log.mapped} · ölçülen ${v.log.assayed} · ikmal seferi ${v.log.trips}${v.log.hauled ? ` · taşınan ${v.log.hauled.toLocaleString('tr-TR')} t` : ''}${v.log.stuckH ? ` · mahsur ${v.log.stuckH} sa` : ''}`)).dataset.role = 'vp-log';
     if (v.task.kind === 'idle' && u.status !== 'moving' && !v.retrofit) {
       const adv = rangeAdvice(state, u);
-      const why = adv?.text ?? v.why ?? (exploreTarget(state, u, true).reason || null);
+      const carrier = s.holdT > 0;
+      const why = adv?.text ?? v.why ?? (carrier ? (v.lock ? 'size ayrılmış: otomatik yük almaz' : null) : exploreTarget(state, u, true).reason || null);
       if (why) r.appendChild(el('span', 'hint vp-why', `Neden bekliyor: ${why}`)).dataset.role = 'vp-why';
       const at = adv ? (adv.depot ?? adv.step) : null;
       if (adv && at !== null) {

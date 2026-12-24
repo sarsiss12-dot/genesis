@@ -37,6 +37,7 @@ import { complexAtSlot, freeFoot, macroSlots } from './macro';
 import { advised, figuresAt, readyTemplates, REDESIGN, revise } from './design';
 import { improve, workReach } from './aiDesign';
 import { pieceKey } from './pieces';
+import { carrierAdvice, STRAIN_H } from './carriers';
 import { bodyBlock, classPass, designIssues, docks, fuelFor, route, SAFETY_PERMILLE, asLook, designs, exploreTarget, facilities, figuresOf, PART, rangeAdvice, rangeCheck, facilityOf, latest, produceBlock, spawnSector, styleOf, usableTemplate, statsOf, vehicleStats, VEHICLE_QUEUE_MAX, VEHICLE_TECH } from './vehicles';
 import type { Command } from './commands';
 import { VEHICLE_SLOTS, type Blueprint, type Body, type BuildingType, type Colony, type GameState, type Id, type PoliticalState, type Sector, type Unit, type VehicleClass, type VehicleParts, type VehicleStyle } from './types';
@@ -63,7 +64,7 @@ export const soloPlayer = (state: Pick<GameState, 'states'>): Id => (state.state
 /** A bio-organic colony with a biological laboratory whose vehicles are not all grown (or in work) yet. */
 function growsFleet(state: GameState, st: PoliticalState, col: Colony, body: Body): boolean {
   if (styleOf(st) !== 'biological' || !body.sectors.some((q) => q.owner === st.id && (q.buildings.biolab ?? 0) > 0)) return false;
-  return !!col.vehicleOrders?.length || state.units.filter((u) => u.kind === 'vehicle' && u.owner === st.id && u.bodyId === body.id).length < AI_FLEET;
+  return !!col.vehicleOrders?.length || state.units.filter((u) => u.kind === 'vehicle' && u.owner === st.id && u.bodyId === body.id && !(u.vehicle && statsOf(u.vehicle.look).holdT)).length < AI_FLEET;
 }
 function decideColony(state: GameState, st: PoliticalState, f: ColonyFlows, out: Envelope[]): void {
   const issuer = st.id;
@@ -240,6 +241,17 @@ function aiClasses(state: GameState, st: PoliticalState): VehicleClass[] {
   const m = moves(designOf(state, st.id));
   return m.land && m.liquid ? ['land', 'sea', 'sub'] : m.land ? ['land', 'sea'] : ['sub', 'sea', 'land'];
 }
+/**
+ * LOJİSTİK-1 (DEC-0110): where the carrier teams do not keep up, the AI orders the carrier the player is offered in the same
+ * place (sim/carriers, carrierAdvice) with the same final order; it pays and waits for it like the player does.
+ */
+function decideCarriers(state: GameState, st: PoliticalState, col: Colony, issue: (cmd: Command) => boolean): void {
+  const body = findBody(state, col.bodyId)!;
+  const a = (col.strain ?? 0) >= STRAIN_H ? carrierAdvice(state, st, body, col, body.sectors.reduce((n, q) => n + (q.owner === st.id ? q.population : 0), 0), (cls) => facilities(body, st.id, styleOf(st), cls).length > 0) : null;
+  // The works come first: they are opened for the scouts, and a class without one waits for them.
+  if (!a) return;
+  issue({ type: 'final', op: 'add', bodyId: body.id, cls: a.cls, role: 'transport', ...(a.tpl !== 'std' ? { tpl: a.tpl } : {}), count: 1, prio: 1 });
+}
 /** A sector with a depot (surface or underground). */
 const stored = (q: Sector) => (q.buildings.storage ?? 0) + (q.undergroundBuildings.storage ?? 0) > 0;
 /**
@@ -270,6 +282,7 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[], 
     for (const sec of [...own].sort((x, y) => Number(stored(y)) - Number(stored(x)) || x.index - y.index)) if (issue({ type: 'build', bodyId: b.id, sector: sec.index, building: 'biolab' })) return;
     return;
   }
+  for (const col of st.life!.colonies) decideCarriers(state, st, col, issue);
   const home = st.life!.colonies[0] ? findBody(state, st.life!.colonies[0].bodyId) : undefined;
   // F6.1-03: a class whose facility already stands comes first (an amphibious colony with a
   // coastal biolab builds a sea scout there instead of waiting for a land biolab forever).
@@ -354,14 +367,16 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[], 
       }
       continue;
     }
-    const sameCls = (id: Id) => designs(book).find((d) => d.id === id)?.cls === bp.cls;
-    const fleet = state.units.filter((u) => u.kind === 'vehicle' && u.owner === st.id && u.bodyId === body.id && u.vehicle?.look.cls === bp.cls).length + (col.vehicleOrders?.filter((o) => o.kind === 'build' && sameCls(o.bp)).length ?? 0);
+    const sameCls = (id: Id) => designs(book).some((d) => d.id === id && d.cls === bp.cls && d.role === 'scout');
+    const fleet = state.units.filter((u) => u.kind === 'vehicle' && u.owner === st.id && u.bodyId === body.id && u.vehicle?.look.cls === bp.cls && !statsOf(u.vehicle.look).holdT).length + (col.vehicleOrders?.filter((o) => o.kind === 'build' && sameCls(o.bp)).length ?? 0);
     if (fleet < AI_FLEET && (col.vehicleOrders?.length ?? 0) < VEHICLE_QUEUE_MAX && !produceBlock(state, st, col, bp)) issue({ type: 'vehicle', op: 'produce', bodyId: body.id, bp: bp.id });
   }
   for (const u of state.units) {
     if (u.kind !== 'vehicle' || u.owner !== st.id || !u.vehicle || u.vehicle.retrofit || u.status !== 'idle' || u.vehicle.task.kind !== 'idle' || !st.known) continue;
     // KOMPLEKS-3.1: a vehicle analysing a tile stands still with no task; an order now would throw the scan away.
     if (sent.has(u.id) || u.surveyEnd >= 0) continue;
+    // LOJİSTİK-1: carriers stay with the transport of their colony (sim/carriers).
+    if (statsOf(u.vehicle.look).holdT) continue;
     // A vehicle parked for lack of fuel waits for its stock (the dock refuels it first).
     // KOMPLEKS-3.1: a target beyond its range is no lack of fuel; that vehicle used to stand still for good.
     if (u.vehicle.warn && !u.vehicle.warn.startsWith('hedef menzil')) continue;

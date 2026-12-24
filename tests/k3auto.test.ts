@@ -1,4 +1,5 @@
 /** KOMPLEKS-3 K3-6: automation works for the size of its colony, shares its land, leaves room to grow and widens full complexes. */
+import { statsOf } from '../src/sim/vehicles';
 import { describe, expect, it } from 'vitest';
 import { Session } from '../src/sim/session';
 import { DEFAULT_SPECIES, type SpeciesDesign } from '../src/sim/species';
@@ -143,7 +144,8 @@ describe('K3-6 natural automation (nothing injected; zones, research and targets
     let crises = 0;
     for (let d = 0; d < 21; d++) for (const e of s.run(DAY)) if (e.type === 'lifeCrisis') crises++;
     expect(crises).toBe(0);
-    expect(s.state.units.filter((u) => u.kind === 'vehicle' && u.owner === st.id).length).toBe(2);
+    // LOJİSTİK-1: the two scouts as before; a carrier may stand beside them since goods have to be carried.
+    expect(s.state.units.filter((u) => u.kind === 'vehicle' && u.owner === st.id && !statsOf(u.vehicle!.look).holdT).length).toBe(2);
   });
 });
 

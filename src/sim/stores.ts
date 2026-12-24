@@ -9,7 +9,7 @@
 import { findComplex } from './macro';
 import { mixQuality, qualityOf, tidyQuality } from './processes';
 import { techRate } from './research';
-import { BUILDING_TYPES, MATERIALS, type Body, type Colony, type Id, type Load, type LossKind, type Lot, type Material, type MaterialMap, type PoliticalState, type Sector, type Store } from './types';
+import { BUILDING_TYPES, MATERIALS, type Body, type Colony, type HaulPolicy, type Id, type Load, type LossKind, type Lot, type Material, type MaterialMap, type PoliticalState, type Sector, type Store } from './types';
 
 /** Open yard of a complex, per slot of its width (t). The colony centre and storage modules hold the bulk. */
 export const YARD_T = 500;
@@ -205,19 +205,19 @@ export const teamsBusy = (col: Pick<Colony, 'loads'>): number => (col.loads ?? [
 /** A waiting load moves up one step of priority after so many hours: nothing waits for ever. */
 export const AGE_STEP_H = 12;
 /** Steps of priority a load has now, with the ones waiting brought it. */
-export const rank = (tick: number, l: Pick<Load, 'prio' | 'born'>): number => l.prio + Math.floor((tick - l.born) / (AGE_STEP_H * 60));
+export const rank = (tick: number, l: Pick<Load, 'prio' | 'born' | 'for'>, p?: HaulPolicy): number => l.prio + Math.floor((tick - l.born) / (AGE_STEP_H * 60)) + (p?.mode === 'semi' && p.first === l.for ? 2 : 0);
 /**
  * Teams the loads of now ask for: on the road, and for what waits. `soon`: those that come before other work; clearing a
  * yard that still has room waits until the plants have their people.
  */
-export function teamsWanted(col: Pick<Colony, 'loads'>, population: number, tick: number): { all: number; soon: number } {
+export function teamsWanted(col: Pick<Colony, 'loads' | 'haul'>, population: number, tick: number): { all: number; soon: number } {
   if (!col.loads) return { all: 0, soon: 0 };
   let wait = 0;
   let soon = 0;
-  for (const l of col.loads) if (l.step === 'ready' && l.a !== l.b) {
+  for (const l of col.loads) if (l.step === 'ready' && l.a !== l.b && l.unit === undefined) {
     const t = sumOf(l.stock);
     wait += t;
-    if (l.for !== 'clear' || rank(tick, l) > 1) soon += t;
+    if (l.for !== 'clear' || rank(tick, l, col.haul) > 1) soon += t;
   }
   const most = teamsMax(population);
   const busy = teamsBusy(col);

@@ -435,6 +435,8 @@ export interface Store extends Lot {
   loose?: Partial<Record<string, number>>;
   /** Taken over from an older save above the capacity: kept, nothing is lost, and worked off first. */
   old?: true;
+  /** The player keeps these goods here: the automation takes nothing out of it but for paid orders. */
+  keep?: true;
 }
 export const LOSS_KINDS = ['tile', 'vehicle'] as const;
 /** Why material left the ledger without being used: the tile was lost, the vehicle that carried it was destroyed. */
@@ -464,6 +466,19 @@ export interface Load extends Lot {
   at?: number;
   /** Carrier teams busy with it. */
   teams?: number;
+  /** Vehicle that fetches it (`ready`) or has it aboard (`way`): such a load arrives with its vehicle, not at a tick. */
+  unit?: Id;
+  /** No vehicle is tried for it before this tick (one could not go). */
+  hold?: number;
+}
+/**
+ * LOJİSTİK-1: the player's word on transport (absent: all automatic). `semi`: the system still plans and drives, but `by` says who
+ * carries and `first` what goes first; `manual`: only what paid orders and docks need goes by itself, the rest is the player's.
+ */
+export interface HaulPolicy {
+  mode: 'semi' | 'manual';
+  by?: 'teams' | 'vehicles';
+  first?: LoadFor;
 }
 
 export interface Colony {
@@ -499,6 +514,9 @@ export interface Colony {
    */
   stores: Store[];
   loads?: Load[];
+  /** How transport is run (absent: automatic), and the hours in a row the carriers did not keep up (absent: they do). */
+  haul?: HaulPolicy;
+  strain?: number;
   /** Documented losses since the colony stands (t), by cause. */
   lost?: Partial<Record<LossKind, MaterialMap>>;
   /** Derived: what lies free in all stores together. Only sim/stores writes it; nothing is paid from it (checked on load). */
@@ -788,7 +806,9 @@ export type VehicleTask =
   | { kind: 'return' }
   | { kind: 'refuel'; dock: number }
   /** ARAÇ-TASARIM-3: carry what the vehicle `to` runs on from a dock to where it stands. */
-  | { kind: 'supply'; to: Id };
+  | { kind: 'supply'; to: Id }
+  /** LOJİSTİK-1: fetch and deliver the loads that name this vehicle (sim/carriers). */
+  | { kind: 'haul' };
 export interface VehicleData {
   bp: Id;
   rev: number;
@@ -813,13 +833,21 @@ export interface VehicleData {
   /** Last warning shown (one event per state change). */
   warn?: string;
   /** F6.3-02 telemetry: sectors mapped and assayed by this vehicle, service trips, stuck hours. */
-  log?: { mapped: number; assayed: number; trips: number; stuckH: number };
+  log?: { mapped: number; assayed: number; trips: number; stuckH: number; /** Tonnes delivered. */ hauled?: number };
   /** F6.3-02: why the vehicle is parked without a task (zero-km reason), for the player and the AI. */
   why?: string;
   /** F6.3-02: rescue crew from a depot on its way with reserved fuel (arrives at tick `at`). */
   rescue?: { at: number; fuel: number };
   /** ARAÇ-TASARIM-3: load aboard (kg, or kWh of charged cells at a kilogram each); it left the stock and weighs on the way. */
   cargo?: { kind: 'fuel' | 'solvent' | 'battery' | 'biomass'; n: number };
+  /** LOJİSTİK-1: tonnes of loads aboard (the loads themselves are the colony's, `Load.unit`). */
+  haulT?: number;
+  /** The player keeps it: the automation gives it no loads. */
+  lock?: true;
+  /** A route of the player's: from tile `a` to tile `b`, one class or whatever is over there. */
+  run?: { a: number; b: number; m?: Material };
+  /** The automation does not try it again before this tick. */
+  haulAt?: number;
 }
 /**
  * ENDÜSTRİ-2.1: one end product the player wants: vehicles of a design (`bp`) or of the ready template of a class and

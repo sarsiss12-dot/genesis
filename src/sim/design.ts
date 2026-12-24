@@ -13,13 +13,16 @@ import { waysOf } from './processes';
 import { designOf } from './speciesRules';
 import { CLASS_PACE } from './pace';
 import { AUX_LOW_KWH, AUX_POWER_KWH, classLock, designIssues, designOn, designStats, harshFor, PART, styleOf, TEMPLATE_IDS, usableTemplate, wearOf, type Build, type TemplateId, type VehicleStats } from './vehicles';
-import type { Blueprint, Body, Colony, GameState, Material, MaterialMap, PoliticalState, VehicleClass, VehicleMats, VehicleParts, VehicleRole, VehicleStyle } from './types';
+import { putPart } from './pieces';
+import type { DesignPiece, Blueprint, Body, Colony, GameState, Material, MaterialMap, PoliticalState, VehicleClass, VehicleMats, VehicleParts, VehicleRole, VehicleStyle } from './types';
 
 export const TEMPLATE_LABEL: Record<TemplateId, string> = { std: 'Standart', env: 'İklim korumalı', light: 'Hafif', tough: 'Dayanıklı', range: 'Uzun menzil', solvent: 'Çözücü yakıtlı', rotor: 'Dikey kalkışlı', jet: 'Jet', wide: 'Geniş kanatlı' };
 export interface ReadyTemplate {
   id: TemplateId;
   parts: VehicleParts;
   mats?: VehicleMats;
+  /** Further pieces that belong to it (LOJİSTİK-1: the energy of a carrier whose tank slot is its hold). */
+  pieces?: DesignPiece[];
   /** What it is for, in one line. */
   why: string;
   /** Why it cannot be built yet (empty: it can). */
@@ -57,7 +60,7 @@ export function roleScore(s: VehicleStats, role: VehicleRole, cls: VehicleClass,
   return Math.floor((pace * Math.sqrt(far) * use * fit) / 100);
 }
 /** Rough service times behind the score: a dock with charged batteries, and pumping a liquid or feeding (hours). */
-const DOCK_KW = 200;
+export const DOCK_KW = 200;
 const DOCK_POUR_H = 2;
 const relative = (a: number, base: number) => (base > 0 ? Math.round((a * 1000) / base) : a > 0 ? 1000 : 0);
 
@@ -68,9 +71,9 @@ export function readyTemplates(state: GameState, st: PoliticalState, body: Body 
   const tempK = body?.climate?.tempK;
   const base = roleScore(figuresAt({ parts: std, style }, body), role, cls, tempK);
   const out: ReadyTemplate[] = [];
-  const add = (id: TemplateId, parts: VehicleParts, mats: VehicleMats | undefined, why: string) => {
-    const s = figuresAt({ parts, style, ...(mats ? { mats } : {}) }, body);
-    out.push({ id, parts, ...(mats ? { mats } : {}), why, issues: designIssues(state, st, cls, style, parts, mats), score: relative(roleScore(s, role, cls, tempK), base), unfit: cls === 'air' ? (s.flight?.why ?? null) : null });
+  const add = (id: TemplateId, parts: VehicleParts, mats: VehicleMats | undefined, why: string, pieces?: DesignPiece[]) => {
+    const s = figuresAt({ parts, style, ...(mats ? { mats } : {}), ...(pieces ? { pieces } : {}) }, body);
+    out.push({ id, parts, ...(mats ? { mats } : {}), ...(pieces ? { pieces } : {}), why, issues: designIssues(state, st, cls, style, parts, mats, undefined, pieces), score: relative(roleScore(s, role, cls, tempK), base), unfit: cls === 'air' ? (s.flight?.why ?? null) : null });
   };
   const harsh = harshFor(designStats({ parts: std, style }), tempK);
   add('std', std, undefined, harsh ? `en ucuzu; bu iklimde (${Math.round(tempK!)} K) korumasız aşınır` : 'en ucuzu; her işi görür');
@@ -79,6 +82,12 @@ export function readyTemplates(state: GameState, st: PoliticalState, body: Body 
   const tough = style === 'mechanical' ? 'highAlloy' : 'ceramic';
   add('light', std, inClass(style, std, light), 'daha hafif gövde: ağır yükte daha hızlı');
   add('tough', std, inClass(style, std, tough), 'gövdesi daha az aşınır, sıcağa daha dayanıklı');
+  if (role === 'transport') {
+    // LOJİSTİK-1: the hold sits where a scout has its tank; a further tank takes the same load over several tiles instead of one.
+    const tank = style === 'mechanical' ? (cls === 'air' ? 'm_tank_s' : 'm_tank_l') : 'b_fat';
+    const pieces = putPart({ parts: std, style }, tank);
+    if (pieces) add('range', { ...std }, undefined, 'aynı yük, ek depoyla: birkaç karo öteye gidip döner', pieces);
+  }
   if (style === 'mechanical') {
     if (std.tank === 'm_tank_s') add('range', { ...std, tank: 'm_tank_l' }, undefined, 'üç kat enerji: uzak sektörler ve az durak');
     const solvent = designOf(state, st.id).solvent;
