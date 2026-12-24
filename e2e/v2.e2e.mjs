@@ -160,10 +160,19 @@ async function touch(page, ctx, baseUrl, c, check) {
   // --- an ornament pulled out of the list; a pinch over a part; a loose part.
   await tap(page, 'dz-tab-deco');
   const src = await page.locator(`${D} [data-part="${c.deco}"]`).evaluate((b) => { b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
-  await drag(src, await point(-60, 1000));
+  // Held where it is wanted, then let go: after a flick Chromium takes the next tap within about a second as "stop scrolling".
+  await drag(src, await point(-60, 1000), () => wait(page, 300));
   const deco = await pieces(page);
   check(`v2 (${n}): an ornament pulled out of the list lands where the finger lets go`, deco.length === 3 && deco[2].part === c.deco && deco[2].on === 'top' && Math.abs(deco[2].x + 60) < 80, JSON.stringify(deco[2]));
   await shot('06-ornament');
+  // The figures and the bill, opened over the drawing and closed again.
+  const open = () => page.locator(`${D} .dz-info`).isVisible();
+  const wasOpen = await open();
+  if (!wasOpen) await tap(page, 'dz-stats');
+  await shot('06b-cost');
+  const told = await page.locator(`${D} .dz-info`).innerText();
+  check(`v2 (${n}): the bill and its raw equivalent are read in the editor, marked as an estimate`, (await open()) && /Ham madde eşdeğeri \(temel tariflerle tahmin, ayrıca ödenmez\)/.test(told), told.slice(0, 400));
+  if (!wasOpen) await tap(page, 'dz-stats');
   const was = JSON.stringify(await pieces(page));
   const steps = await run(page, 'ui.past.back.length');
   const w0 = (await at(deco[2].n)).w;
@@ -225,6 +234,8 @@ async function touch(page, ctx, baseUrl, c, check) {
   const row = page.locator(`${M} [data-role="vp-produce"] .lp-job`).filter({ hasText: 'El yapımı' });
   await row.locator('[data-role="vp-produce-1"]').tap();
   await hours(page, 1);
+  await wait(page, 300);
+  await shot('10b-production');
   const paid = await run(page, 'col.vehicleOrders?.[0]?.paid ?? col.vehicleOrders?.[0] ?? null');
   await hours(page, 24 * 40, 'g.state.units.some((u) => u.kind === "vehicle" && u.owner === g.player)');
   const built = await run(page, 'g.state.units.find((u) => u.kind === "vehicle" && u.owner === g.player)?.vehicle.look');
@@ -253,6 +264,9 @@ async function touch(page, ctx, baseUrl, c, check) {
   }
   await wait(page, 500);
   await shot('11-world');
+  await page.evaluate(() => window.__genesis.game.camera.zoomAt(1.6, { x: innerWidth / 2, y: innerHeight / 2 }));
+  await wait(page, 500);
+  await shot('11b-world-near');
   const drawn = await run(page, 'g.lastRenderStats.vehicleModels');
   check(`v2 (${n}): and it is drawn on the map from kept pictures`, drawn >= 1 && (await run(page, 'g.vehicleSprites.made')) >= 1, String(drawn));
 }

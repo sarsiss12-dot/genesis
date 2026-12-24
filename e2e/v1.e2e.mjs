@@ -259,7 +259,7 @@ async function design(page, baseUrl, c, n, check) {
   await page.locator(`${M} [data-role="vp-json"]`).tap();
   await wait(page, 150);
   const j = JSON.parse(await page.locator(`${M} [data-role="vp-jsonbox"]`).inputValue());
-  check(`v1 (${n}): the exported design is the shared data (classes and places in it)`, j.schema === 2 && j.mats?.hull === cls && !!j.place && !('cost' in j), JSON.stringify(j));
+  check(`v1 (${n}): the exported design is the shared data (classes and places in it)`, j.schema === 3 && j.mats?.hull === cls && !!j.place && !('cost' in j), JSON.stringify(j));
   await page.locator(`${M} [data-role="vp-json"]`).tap();
   const fit = [];
   for (const k of [70, 120, 100]) {
@@ -288,5 +288,5 @@ async function legacy19(page, baseUrl, check) {
   await page.screenshot({ path: `${SHOTS}b6-legacy-v19.png` });
   const lead = old.states[0];
   const looks = old.units.filter((u) => u.kind === 'vehicle' && u.owner === lead.id).map((u) => u.vehicle.look);
-  check('v1 (v19 save): designs and vehicles of ENDÜSTRİ-2.1 open unchanged, and an old design can be revised', r.schema === 21 && r.bps.length === lead.vehicles.blueprints.length && r.bps.every((b) => b[2] === 2 && !b[3]) && JSON.stringify(r.looks) === JSON.stringify(looks) && (await page.locator(`${M} [data-role="vp-save"]`).isEnabled()), JSON.stringify(r).slice(0, 600));
+  check('v1 (v19 save): designs and vehicles of ENDÜSTRİ-2.1 open unchanged, and an old design can be revised', r.schema === 21 && r.bps.length === lead.vehicles.blueprints.length && r.bps.every((b) => b[2] === 3 && !b[3]) && JSON.stringify(r.looks) === JSON.stringify(looks) && (await page.locator(`${M} [data-role="vp-save"]`).isEnabled()), JSON.stringify(r).slice(0, 600));
 }
