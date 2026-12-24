@@ -31,7 +31,7 @@ it('play', () => {
   const e = process.env;
   const days = Number(e.DAYS ?? 40);
   for (const kind of (e.KIND ?? 'land').split(',')) for (const pop of (e.POP ?? '50000').split(',').map(Number)) for (const seed of (e.SEEDS ?? 's1').split(',')) for (const play of (e.PLAY ?? 'even').split(',')) {
-    const s = Session.fromConfig({ ...DEFAULT_CONFIG, seed, species: structuredClone(KINDS[kind]!), demoAssets: false, homeworld: 'fitted', ...(e.STYLE ? { vehicleStyle: e.STYLE as 'biological' } : {}), ...(e.ABUNDANCE ? { abundance: e.ABUNDANCE } : {}), startPopulation: pop } as never);
+    const s = Session.fromConfig({ ...DEFAULT_CONFIG, seed, species: structuredClone(KINDS[kind]!), demoAssets: false, homeworld: 'fitted', ...(e.STYLE ? { vehicleStyle: e.STYLE as 'biological' } : {}), ...(e.ABUNDANCE ? { mineralAbundance: Number(e.ABUNDANCE) } : {}), startPopulation: pop } as never);
     const st = s.state.states[0]!;
     const col = st.life!.colonies[0]!;
     const body = findBody(s.state, col.bodyId)!;
@@ -124,6 +124,6 @@ it('play', () => {
     // The books of the pools: what was made and found is in the pools or was paid; nothing is made twice.
     const rs = st.research!;
     const spent = Object.fromEntries(SCIENCE_POOLS.map((p) => [p, rs.done.filter((id) => tech[id]).reduce((a, id) => a + (TECH.get(id)!.cost[p] ?? 0), 0) + rs.projects.reduce((a, x) => a + x.paid[p], 0)]));
-    appendFileSync(e.OUT!, `${JSON.stringify({ kind, pop, seed, play, style: e.STYLE ?? 'mechanical', abundance: e.ABUNDANCE ?? 'normal', days, tech, mat, spent, negative, events, at })}\n`);
+    appendFileSync(e.OUT!, `${JSON.stringify({ kind, pop, seed, play, style: e.STYLE ?? 'mechanical', abundance: Number(e.ABUNDANCE ?? 100), days, tech, mat, spent, negative, events, at })}\n`);
   }
 }, 3_600_000);

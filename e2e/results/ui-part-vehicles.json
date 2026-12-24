@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-24T19:25:00.431Z",
-  "commit": "wt",
+  "when": "2026-12-24T20:02:49.056Z",
+  "commit": "3182220",
   "parts": [
     "vehicles"
   ],
@@ -14,7 +14,7 @@
     {
       "name": "vehicles (640x360): game uses the chosen style (mechanical); without research the designer works but saving is disabled with the named technology",
       "ok": true,
-      "detail": "{\"style\":\"mechanical\",\"locked\":{\"disabled\":true,\"title\":\"önce bir ad verin\",\"issues\":\"araştırma gerekli: Yerel taşıtlar\"}}"
+      "detail": "{\"style\":\"mechanical\",\"locked\":{\"disabled\":true,\"title\":\"önce bir ad verin\",\"issues\":\"araştırma gerekli: Yerel taşıtlar⌬ Yerel taşıtlar\"}}"
     },
     {
       "name": "vehicles (640x360): template + name + save create a blueprint (r1) listed in the panel with a 2.5D preview; panel fits without horizontal scroll",
@@ -29,7 +29,7 @@
     {
       "name": "vehicles (640x360): the vehicle appears (mechanical), the fleet tab shows its gauges, and the Keşif order sets explore (or a refuel first that resumes explore)",
       "ok": true,
-      "detail": "{\"built\":[{\"id\":266,\"cls\":\"land\",\"style\":\"mechanical\"}],\"fleet\":{\"task\":\"explore\",\"resume\":null,\"gauges\":3,\"rows\":1},\"fitF\":{\"inside\":true,\"hScroll\":0}}"
+      "detail": "{\"built\":[{\"id\":275,\"cls\":\"land\",\"style\":\"mechanical\"}],\"fleet\":{\"task\":\"explore\",\"resume\":null,\"gauges\":3,\"rows\":1},\"fitF\":{\"inside\":true,\"hScroll\":0}}"
     },
     {
       "name": "vehicles (640x360): no page errors",
@@ -44,7 +44,7 @@
     {
       "name": "vehicles (863x360): game uses the chosen style (biological); without research the designer works but saving is disabled with the named technology",
       "ok": true,
-      "detail": "{\"style\":\"biological\",\"locked\":{\"disabled\":true,\"title\":\"önce bir ad verin\",\"issues\":\"araştırma gerekli: Yerel taşıtlar\\naraştırma gerekli: Biyokütle prensibi (biyo-organik parçalar)\"}}"
+      "detail": "{\"style\":\"biological\",\"locked\":{\"disabled\":true,\"title\":\"önce bir ad verin\",\"issues\":\"araştırma gerekli: Yerel taşıtlar⌬ Yerel taşıtlar\\naraştırma gerekli: Biyokütle prensibi (biyo-organik parçalar)⌬ Biyokütle prensibi\"}}"
     },
     {
       "name": "vehicles (863x360): template + name + save create a blueprint (r1) listed in the panel with a 2.5D preview; panel fits without horizontal scroll",
@@ -59,7 +59,7 @@
     {
       "name": "vehicles (863x360): the vehicle appears (biological), the fleet tab shows its gauges, and the Keşif order sets explore (or a refuel first that resumes explore)",
       "ok": true,
-      "detail": "{\"built\":[{\"id\":285,\"cls\":\"land\",\"style\":\"biological\"}],\"fleet\":{\"task\":\"explore\",\"resume\":null,\"gauges\":4,\"rows\":1},\"fitF\":{\"inside\":true,\"hScroll\":0}}"
+      "detail": "{\"built\":[{\"id\":299,\"cls\":\"land\",\"style\":\"biological\"}],\"fleet\":{\"task\":\"explore\",\"resume\":null,\"gauges\":4,\"rows\":1},\"fitF\":{\"inside\":true,\"hScroll\":0}}"
     },
     {
       "name": "vehicles (863x360): no page errors",
@@ -74,7 +74,7 @@
     {
       "name": "vehicles (pc): game uses the chosen style (mechanical); without research the designer works but saving is disabled with the named technology",
       "ok": true,
-      "detail": "{\"style\":\"mechanical\",\"locked\":{\"disabled\":true,\"title\":\"önce bir ad verin\",\"issues\":\"araştırma gerekli: Yerel taşıtlar\"}}"
+      "detail": "{\"style\":\"mechanical\",\"locked\":{\"disabled\":true,\"title\":\"önce bir ad verin\",\"issues\":\"araştırma gerekli: Yerel taşıtlar⌬ Yerel taşıtlar\"}}"
     },
     {
       "name": "vehicles (pc): template + name + save create a blueprint (r1) listed in the panel with a 2.5D preview; panel fits without horizontal scroll",
@@ -89,12 +89,12 @@
     {
       "name": "vehicles (pc): the vehicle appears (mechanical), the fleet tab shows its gauges, and the Keşif order sets explore (or a refuel first that resumes explore)",
       "ok": true,
-      "detail": "{\"built\":[{\"id\":273,\"cls\":\"land\",\"style\":\"mechanical\"}],\"fleet\":{\"task\":\"explore\",\"resume\":null,\"gauges\":3,\"rows\":1},\"fitF\":{\"inside\":true,\"hScroll\":0}}"
+      "detail": "{\"built\":[{\"id\":267,\"cls\":\"land\",\"style\":\"mechanical\"}],\"fleet\":{\"task\":\"explore\",\"resume\":null,\"gauges\":3,\"rows\":1},\"fitF\":{\"inside\":true,\"hScroll\":0}}"
     },
     {
       "name": "vehicles (pc): near the surface the selected vehicle shows its card with fuel/range, power and condition",
       "ok": true,
-      "detail": "Araç #273\n\nbeklemede\n\nHome · s12 · yüzey · sizin\n\nGörev: keşif + analiz\n\nYakıt 1000 (3333 km) · güç 48 kWh · durum ‰1000"
+      "detail": "Araç #267\n\nbeklemede\n\nHome · s8 · yüzey · sizin\n\nGörev: keşif + analiz\n\nYakıt 1000 (3333 km) · güç 48 kWh · durum ‰1000\n"
     },
     {
       "name": "vehicles (pc): no page errors",
@@ -124,7 +124,7 @@
     {
       "name": "air/sub (sub): class + template + save through the UI → valid design; Üret ×1 takes real stock; the vehicle is born (surface/seabed) at the coastal workshop",
       "ok": true,
-      "detail": "{\"valid\":{\"ok\":true,\"issues\":\"\"},\"made\":{\"taken\":44,\"id\":686,\"layer\":\"surface\",\"fuel\":0,\"wait\":[]},\"setup\":{\"coast\":true,\"site\":37,\"seas\":22,\"mbar\":1000}}"
+      "detail": "{\"valid\":{\"ok\":true,\"issues\":\"\"},\"made\":{\"taken\":44,\"id\":683,\"layer\":\"surface\",\"fuel\":0,\"wait\":[]},\"setup\":{\"coast\":true,\"site\":37,\"seas\":22,\"mbar\":1000}}"
     },
     {
       "name": "air/sub (sub): Keşif order from the fleet tab (3 game days): the submarine moves (km > 0); layer valid on every tick (never leaves the liquid)",

@@ -12,7 +12,7 @@
  * - A missing plant or technology is stated with a proposal. Building it stays the player's order (or their zone's).
  */
 import { templateOf, templateOk, TEMPLATE_LABEL } from './design';
-import { buildPreview, canonicalMats, count, INPUT_FLOOR, lockedReason, MATERIAL_LABEL, targetOf, type EconomyPlan } from './economy';
+import { buildPreview, canonicalMats, count, INPUT_FLOOR, lockedReason, MATERIAL_LABEL, powerAt, targetOf, type EconomyPlan } from './economy';
 import type { TickEvent } from './events';
 import { ENV } from './environs';
 import type { Command } from './commands';
@@ -392,7 +392,24 @@ export function finalView(state: GameState, st: PoliticalState, col: Colony, o: 
       const p = LAB_POOL[b]!;
       return { b, p, miss: techs.reduce((a, t) => a + (TECH.get(t)!.cost[p] ?? 0) - (rs.projects.find((x) => x.tech === t)?.paid[p] ?? 0), -rs.pool[p]) };
     }).sort((a, b) => b.miss - a.miss)[0];
-    if (less && less.miss >= LAB_WORTH && !st.life!.colonies.some((c) => has(findBody(state, c.bodyId)!, st.id, less.b))) plantGap(less.b, `araştırma yavaş: ${less.miss} ${POOL_LABEL[less.p]} puan eksik, laboratuvarı yok`, 'lab');
+    if (less && less.miss >= LAB_WORTH) {
+      if (!st.life!.colonies.some((c) => has(findBody(state, c.bodyId)!, st.id, less.b))) plantGap(less.b, `araştırma yavaş: ${less.miss} ${POOL_LABEL[less.p]} puan eksik, laboratuvarı yok`, 'lab');
+      else if (plan) {
+        // It stands, but the grid feeds the plants first and leaves it little or nothing: one more power plant.
+        let n = 0;
+        let sum = 0;
+        for (const s of body.sectors) if (s.owner === st.id) for (const layer of ['surface', 'underground'] as const) {
+          const k = (layer === 'surface' ? s.buildings : s.undergroundBuildings)[less.b] ?? 0;
+          n += k;
+          sum += k * powerAt(plan.grid, s.index, 'lab', layer);
+        }
+        if (n && sum < n * 500) {
+          const why = `araştırma yavaş: ${less.miss} ${POOL_LABEL[less.p]} puan eksik, laboratuvarı enerjisiz (%${Math.floor(sum / n / 10)})`;
+          const on = col.orders.find((q) => q.kind === 'build' && (q.building === 'geothermal' || q.building === 'solar' || q.building === 'reactor'));
+          out.gaps.push(on ? { id: 'lab', text: `${why}: santral kuruluyor (s${on.sector})` } : { id: 'lab', text: why, act: morePower() });
+        }
+      }
+    }
   }
   if (d) {
     const fac = facilityOf(styleOf(st));

@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-24T19:37:44.469Z",
-  "commit": "x",
+  "when": "2026-12-24T20:06:19.690Z",
+  "commit": "3182220",
   "parts": [
     "k3"
   ],
@@ -39,12 +39,12 @@
     {
       "name": "k3 (land mechanical 863x360): one complex grown from the card has 1, 3, 5, 10 and 15 modules in 1, 1, 1, 2 and 3 slots, and its drawn body grows at every step",
       "ok": true,
-      "detail": "[{\"k\":1,\"n\":1,\"w\":1,\"lit\":201,\"hash\":1419169655},{\"k\":3,\"n\":3,\"w\":1,\"lit\":227,\"hash\":-878915006},{\"k\":5,\"n\":5,\"w\":1,\"lit\":256,\"hash\":1428532534},{\"k\":10,\"n\":10,\"w\":2,\"lit\":413,\"hash\":178440452},{\"k\":15,\"n\":15,\"w\":3,\"lit\":521,\"hash\":288725998}]"
+      "detail": "[{\"k\":1,\"n\":1,\"w\":1,\"lit\":201,\"hash\":1419169655},{\"k\":3,\"n\":3,\"w\":1,\"lit\":227,\"hash\":1890194723},{\"k\":5,\"n\":5,\"w\":1,\"lit\":256,\"hash\":1004820047},{\"k\":10,\"n\":10,\"w\":2,\"lit\":413,\"hash\":-454771955},{\"k\":15,\"n\":15,\"w\":3,\"lit\":521,\"hash\":1521798117}]"
     },
     {
       "name": "k3 (land mechanical 863x360): taking one module off changes the form, adding it again gives the very same picture",
       "ok": true,
-      "detail": "{\"last\":2396,\"less\":[14,-2061746497],\"again\":[15,288725998],\"full\":288725998}"
+      "detail": "{\"last\":2366,\"less\":[14,1313041267],\"again\":[15,1521798117],\"full\":1521798117}"
     },
     {
       "name": "k3 (land mechanical 863x360): saving and loading keeps the identity, the modules and every drawn form",
@@ -89,7 +89,7 @@
     {
       "name": "k3 (land bio-organic 640x360): taking one module off changes the form, adding it again gives the very same picture",
       "ok": true,
-      "detail": "{\"last\":2396,\"less\":[14,-1683563338],\"again\":[15,-312145472],\"full\":-312145472}"
+      "detail": "{\"last\":2366,\"less\":[14,-1683563338],\"again\":[15,-312145472],\"full\":-312145472}"
     },
     {
       "name": "k3 (land bio-organic 640x360): saving and loading keeps the identity, the modules and every drawn form",
@@ -134,7 +134,7 @@
     {
       "name": "k3 (subsea bio-organic 863x360): taking one module off changes the form, adding it again gives the very same picture",
       "ok": true,
-      "detail": "{\"last\":2061,\"less\":[14,658302577],\"again\":[15,-610868201],\"full\":-610868201}"
+      "detail": "{\"last\":2014,\"less\":[14,658302577],\"again\":[15,-610868201],\"full\":-610868201}"
     },
     {
       "name": "k3 (subsea bio-organic 863x360): saving and loading keeps the identity, the modules and every drawn form",
@@ -179,7 +179,7 @@
     {
       "name": "k3 (subsea mechanical 640x360): taking one module off changes the form, adding it again gives the very same picture",
       "ok": true,
-      "detail": "{\"last\":2061,\"less\":[14,-1544537531],\"again\":[15,2075264311],\"full\":2075264311}"
+      "detail": "{\"last\":2014,\"less\":[14,-1544537531],\"again\":[15,2075264311],\"full\":2075264311}"
     },
     {
       "name": "k3 (subsea mechanical 640x360): saving and loading keeps the identity, the modules and every drawn form",

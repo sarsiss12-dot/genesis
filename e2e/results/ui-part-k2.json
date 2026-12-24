@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-24T19:31:26.597Z",
-  "commit": "wt",
+  "when": "2026-12-24T20:09:27.854Z",
+  "commit": "3182220",
   "parts": [
     "k2"
   ],
@@ -39,7 +39,7 @@
     {
       "name": "k2 (land 863x360): a tap on the tile and on \"Karakol kur\" orders the outpost with its material; cancelling returns it",
       "ok": true,
-      "detail": "{\"goal\":32,\"info\":\"120 silikat (taş), 20 yapısal alaşım · ~36 sa · yapı yeri yok (dağ)\",\"job\":{\"id\":759,\"kind\":\"claim\",\"sector\":32,\"held\":140},\"running\":\"Karakol: %0 · ekip yolda ~4 saİptal\",\"silicate\":[2874,2773,2893]}"
+      "detail": "{\"goal\":32,\"info\":\"120 silikat (taş), 20 yapısal alaşım · ~36 sa · yapı yeri yok (dağ)\",\"job\":{\"id\":771,\"kind\":\"claim\",\"sector\":32,\"held\":140},\"running\":\"Karakol: %0 · ekip yolda ~4 saİptal\",\"silicate\":[2874,2773,2893]}"
     },
     {
       "name": "k2 (land 863x360): the finished outpost makes the tile own land (drawn as an outpost); its card has the three building places now",
@@ -89,7 +89,7 @@
     {
       "name": "k2 (land 863x360): with the panel open one finger pans and two fingers zoom the map; the opened complex stays selected",
       "ok": true,
-      "detail": "{\"c0\":{\"z\":497.4801549189228,\"x\":{\"x\":1419.1588366067385,\"y\":228.1954853916671},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":2,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":1050}\"},\"c1\":{\"z\":497.4801549189228,\"x\":{\"x\":1379.158836606752,\"y\":228.19548539166243},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":2,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":1050}\"},\"c2\":{\"z\":1243.7003872973069,\"x\":{\"x\":3033.657086023703,\"y\":345.488713479163},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":2,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":1050}\"}}"
+      "detail": "{\"c0\":{\"z\":497.4801549189228,\"x\":{\"x\":1381.620321826811,\"y\":221.8516825712451},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":2,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":1068}\"},\"c1\":{\"z\":497.4801549189228,\"x\":{\"x\":1341.6203218268015,\"y\":221.8516825712635},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":2,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":1068}\"},\"c2\":{\"z\":1243.7003872973069,\"x\":{\"x\":2939.810799073848,\"y\":329.6292064281719},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":2,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":1068}\"}}"
     },
     {
       "name": "k2 (land 863x360): no page errors",
@@ -129,7 +129,7 @@
     {
       "name": "k2 (land 640x360): a tap on the tile and on \"Karakol kur\" orders the outpost with its material; cancelling returns it",
       "ok": true,
-      "detail": "{\"goal\":32,\"info\":\"120 silikat (taş), 20 yapısal alaşım · ~36 sa · yapı yeri yok (dağ)\",\"job\":{\"id\":759,\"kind\":\"claim\",\"sector\":32,\"held\":140},\"running\":\"Karakol: %0 · ekip yolda ~4 saİptal\",\"silicate\":[2874,2773,2893]}"
+      "detail": "{\"goal\":32,\"info\":\"120 silikat (taş), 20 yapısal alaşım · ~36 sa · yapı yeri yok (dağ)\",\"job\":{\"id\":771,\"kind\":\"claim\",\"sector\":32,\"held\":140},\"running\":\"Karakol: %0 · ekip yolda ~4 saİptal\",\"silicate\":[2874,2773,2893]}"
     },
     {
       "name": "k2 (land 640x360): the finished outpost makes the tile own land (drawn as an outpost); its card has the three building places now",
@@ -179,7 +179,7 @@
     {
       "name": "k2 (land 640x360): with the panel open one finger pans and two fingers zoom the map; the opened complex stays selected",
       "ok": true,
-      "detail": "{\"c0\":{\"z\":361.1925940504709,\"x\":{\"x\":1034.936182352066,\"y\":216.36183275979738},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":2,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":1050}\"},\"c1\":{\"z\":361.1925940504709,\"x\":{\"x\":994.9361823520755,\"y\":216.36183275978496},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":2,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":1050}\"},\"c2\":{\"z\":902.9814851261771,\"x\":{\"x\":2180.1404513025727,\"y\":315.90458189948527},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":2,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":1050}\"}}"
+      "detail": "{\"c0\":{\"z\":361.1925940504709,\"x\":{\"x\":1034.772871977009,\"y\":216.33353012328135},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":2,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":1068}\"},\"c1\":{\"z\":361.1925940504709,\"x\":{\"x\":994.7728719770184,\"y\":216.33353012326896},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":2,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":1068}\"},\"c2\":{\"z\":902.9814851261771,\"x\":{\"x\":2179.73217536493,\"y\":315.8338253081953},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":2,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":1068}\"}}"
     },
     {
       "name": "k2 (land 640x360): no page errors",
@@ -269,7 +269,7 @@
     {
       "name": "k2 (subsea 863x360): with the panel open one finger pans and two fingers zoom the map; the opened complex stays selected",
       "ok": true,
-      "detail": "{\"c0\":{\"z\":497.4801549189228,\"x\":{\"x\":-1304.6901514416613,\"y\":260.27307961653776},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":547}\"},\"c1\":{\"z\":497.4801549189228,\"x\":{\"x\":-1344.6901514416609,\"y\":260.273079616554},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":547}\"},\"c2\":{\"z\":1243.7003872973069,\"x\":{\"x\":-3775.965384097208,\"y\":425.6826990412628},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":547}\"}}"
+      "detail": "{\"c0\":{\"z\":497.4801549189228,\"x\":{\"x\":-1369.0663960939235,\"y\":289.1465334059584},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":547}\"},\"c1\":{\"z\":497.4801549189228,\"x\":{\"x\":-1409.066396093906,\"y\":289.14653340596067},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":547}\"},\"c2\":{\"z\":1243.7003872973069,\"x\":{\"x\":-3936.905995727975,\"y\":497.8663335149522},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":547}\"}}"
     },
     {
       "name": "k2 (subsea 863x360): no page errors",
@@ -359,7 +359,7 @@
     {
       "name": "k2 (subsea 640x360): with the panel open one finger pans and two fingers zoom the map; the opened complex stays selected",
       "ok": true,
-      "detail": "{\"c0\":{\"z\":361.1925940504709,\"x\":{\"x\":-989.4885467859369,\"y\":260.67744630147433},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":547}\"},\"c1\":{\"z\":361.1925940504709,\"x\":{\"x\":-1029.4885467859117,\"y\":260.6774463014658},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":547}\"},\"c2\":{\"z\":902.9814851261771,\"x\":{\"x\":-2880.9213715424576,\"y\":426.69361575370476},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":547}\"}}"
+      "detail": "{\"c0\":{\"z\":361.1925940504709,\"x\":{\"x\":-989.2089301402127,\"y\":260.54952984628767},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":547}\"},\"c1\":{\"z\":361.1925940504709,\"x\":{\"x\":-1029.2089301401875,\"y\":260.54952984627903},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":547}\"},\"c2\":{\"z\":902.9814851261771,\"x\":{\"x\":-2880.2223299281472,\"y\":426.3738246157377},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":547}\"}}"
     },
     {
       "name": "k2 (subsea 640x360): no page errors",

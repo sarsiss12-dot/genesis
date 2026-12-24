@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-24T19:50:20.972Z",
-  "commit": "x",
+  "when": "2026-12-24T20:05:05.433Z",
+  "commit": "3182220",
   "parts": [
     "l11"
   ],
@@ -24,7 +24,7 @@
     {
       "name": "l11 (640x360): light alloy names the lock with the whole path and offers the research, its three recipes say the same",
       "ok": true,
-      "detail": "Henüz üretilemez. Nedeni ve çözümü:araştırma gerekli: Temel jeoloji → Kaya kesme ve emiş → Fırın ve takım tezgâhı → Hafif alaşımlarAraştır (4)Ağaçta gör0 t depolarda0 t ayrılmış0 t yolda0 t toplam+0 −"
+      "detail": "Henüz üretilemez. Nedeni ve çözümü:araştırma gerekli: Temel jeoloji → Kaya kesme ve emiş → Fırın ve takım tezgâhı → Hafif alaşımlarAraştır (4)Ağaçta göraraştırma yavaş: 365 Teknik puan eksik, laboratu"
     },
     {
       "name": "l11 (640x360): sixteen details fit the screen at HUD 70, 100 and 120 %: no overflow, buttons large enough",
@@ -74,7 +74,7 @@
     {
       "name": "l11 (863x360): light alloy names the lock with the whole path and offers the research, its three recipes say the same",
       "ok": true,
-      "detail": "Henüz üretilemez. Nedeni ve çözümü:araştırma gerekli: Temel jeoloji → Kaya kesme ve emiş → Fırın ve takım tezgâhı → Hafif alaşımlarAraştır (4)Ağaçta gör0 t depolarda0 t ayrılmış0 t yolda0 t toplam+0 −"
+      "detail": "Henüz üretilemez. Nedeni ve çözümü:araştırma gerekli: Temel jeoloji → Kaya kesme ve emiş → Fırın ve takım tezgâhı → Hafif alaşımlarAraştır (4)Ağaçta göraraştırma yavaş: 365 Teknik puan eksik, laboratu"
     },
     {
       "name": "l11 (863x360): sixteen details fit the screen at HUD 70, 100 and 120 %: no overflow, buttons large enough",
@@ -114,7 +114,7 @@
     {
       "name": "l11 natural (land): from an untouched start structural alloy, components and light alloy are made by taps on what the detail proposes",
       "ok": true,
-      "detail": "{\"at\":{\"components\":33,\"steel\":73,\"alloy\":705},\"taps\":121,\"finals\":[]}"
+      "detail": "{\"at\":{\"components\":33,\"steel\":73,\"alloy\":705},\"taps\":122,\"finals\":[]}"
     },
     {
       "name": "l11 (natural-land): no page errors",
@@ -129,7 +129,7 @@
     {
       "name": "l11 natural (sea): from an untouched start structural alloy, components and light alloy are made by taps on what the detail proposes",
       "ok": true,
-      "detail": "{\"at\":{\"components\":33,\"steel\":73,\"alloy\":665},\"taps\":115,\"finals\":[]}"
+      "detail": "{\"at\":{\"components\":33,\"steel\":73,\"alloy\":665},\"taps\":116,\"finals\":[]}"
     },
     {
       "name": "l11 (natural-sea): no page errors",
@@ -144,7 +144,7 @@
     {
       "name": "l11 natural (bio): from an untouched start structural alloy, components and light alloy are made by taps on what the detail proposes",
       "ok": true,
-      "detail": "{\"at\":{\"components\":33,\"steel\":73,\"alloy\":705},\"taps\":121,\"finals\":[]}"
+      "detail": "{\"at\":{\"components\":33,\"steel\":73,\"alloy\":705},\"taps\":122,\"finals\":[]}"
     },
     {
       "name": "l11 (natural-bio): no page errors",
@@ -169,7 +169,7 @@
     {
       "name": "l11 (863x360): a carrier on its way over depots says where it fills up and how much is set aside for it",
       "ok": true,
-      "detail": "{\"h\":500,\"v\":{\"id\":546,\"legs\":[[22,744]],\"fuel\":995,\"haulT\":16,\"why\":\"duraklı yol: s22 (744 kWh)\"},\"said\":\"#546 · 20 t · 16 t yüklü · duraklı yol: s22 (744 kWh)Ayır\"}"
+      "detail": "{\"h\":414,\"v\":{\"id\":642,\"legs\":[[22,744]],\"fuel\":995,\"haulT\":16,\"why\":\"duraklı yol: s22 (744 kWh)\"},\"said\":\"#642 · 20 t · 16 t yüklü · duraklı yol: s22 (744 kWh)Ayır\"}"
     },
     {
       "name": "l11 (stops): no page errors",

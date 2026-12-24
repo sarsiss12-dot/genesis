@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-24T19:30:38.280Z",
-  "commit": "wt",
+  "when": "2026-12-24T20:08:42.113Z",
+  "commit": "3182220",
   "parts": [
     "core"
   ],
@@ -19,12 +19,12 @@
     {
       "name": "desktop: pause stops ticks",
       "ok": true,
-      "detail": "9 -> 9"
+      "detail": "8 -> 8"
     },
     {
       "name": "desktop: 10x speed advances ~100 ticks/s",
       "ok": true,
-      "detail": "101 ticks in ~1 s"
+      "detail": "103 ticks in ~1 s"
     },
     {
       "name": "desktop: wheel zooms in",
@@ -49,7 +49,7 @@
     {
       "name": "desktop: UI save/load restores the saved tick and craters",
       "ok": true,
-      "detail": "{\"savedTick\":194,\"tick\":194,\"craters\":1}"
+      "detail": "{\"savedTick\":176,\"tick\":176,\"craters\":1}"
     },
     {
       "name": "desktop: service worker registered",
@@ -79,7 +79,7 @@
     {
       "name": "mobile: near-zone drag rotates around the locked planet (centre fixed, lock kept)",
       "ok": true,
-      "detail": "{\"n0\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.02035804399403766,\"follow\":6},\"n1\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.6421747104784636,\"follow\":6}}"
+      "detail": "{\"n0\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.02036232005070518,\"follow\":6},\"n1\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.6436319731374158,\"follow\":6}}"
     },
     {
       "name": "mobile: far-zone drag unlocks and pans the view",
@@ -224,22 +224,22 @@
     {
       "name": "art (desktop): planet disk is textured, not flat wedges",
       "ok": true,
-      "detail": "192 distinct colours in 400 samples"
+      "detail": "187 distinct colours in 400 samples"
     },
     {
       "name": "art (desktop): textures cached and generation queue drains",
       "ok": true,
-      "detail": "{\"textures\":32,\"pixels\":1885184,\"queued\":0,\"generatedPx\":1885184,\"genMs\":1892.8999999989755,\"syncGenerations\":10,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":53}"
+      "detail": "{\"textures\":31,\"pixels\":1623040,\"queued\":0,\"generatedPx\":1623040,\"genMs\":2519.2000000067055,\"syncGenerations\":10,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":46}"
     },
     {
       "name": "art (desktop): no texture generation per frame when nothing changes",
       "ok": true,
-      "detail": "1885184 -> 1885184"
+      "detail": "1623040 -> 1623040"
     },
     {
       "name": "art (desktop): lighting sprite is not redrawn per frame",
       "ok": true,
-      "detail": "0 redraws in 50 frames"
+      "detail": "0 redraws in 58 frames"
     },
     {
       "name": "art (desktop): quality setting switches and persists",
@@ -289,22 +289,22 @@
     {
       "name": "art (mobile): planet disk is textured, not flat wedges",
       "ok": true,
-      "detail": "191 distinct colours in 400 samples"
+      "detail": "194 distinct colours in 400 samples"
     },
     {
       "name": "art (mobile): textures cached and generation queue drains",
       "ok": true,
-      "detail": "{\"textures\":24,\"pixels\":1867776,\"queued\":0,\"generatedPx\":1867776,\"genMs\":2612.399999999907,\"syncGenerations\":8,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":54}"
+      "detail": "{\"textures\":27,\"pixels\":1876992,\"queued\":0,\"generatedPx\":1876992,\"genMs\":1687.1000000005588,\"syncGenerations\":9,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":54}"
     },
     {
       "name": "art (mobile): no texture generation per frame when nothing changes",
       "ok": true,
-      "detail": "1867776 -> 1867776"
+      "detail": "1876992 -> 1876992"
     },
     {
       "name": "art (mobile): lighting sprite is not redrawn per frame",
       "ok": true,
-      "detail": "0 redraws in 58 frames"
+      "detail": "0 redraws in 40 frames"
     },
     {
       "name": "art (mobile): quality setting switches and persists",
@@ -354,12 +354,12 @@
     {
       "name": "camera: ⌂ flies smoothly to the home planet and then follows it",
       "ok": true,
-      "detail": "{\"frames\":40,\"ms\":695.5,\"monotonic\":true,\"first\":0.8000011440921556,\"last\":21.6,\"centre\":{\"dx\":0,\"dy\":0},\"follow\":true}"
+      "detail": "{\"frames\":40,\"ms\":683.5,\"monotonic\":true,\"first\":0.8000045181961624,\"last\":21.6,\"centre\":{\"dx\":0,\"dy\":0},\"follow\":true}"
     },
     {
       "name": "camera: dragging during a flight cancels it without snapping",
       "ok": true,
-      "detail": "{\"flight\":false,\"z0\":14.464609634659396,\"z1\":14.464609634659396}"
+      "detail": "{\"flight\":false,\"z0\":7.8037834421425885,\"z1\":7.8037834421425885}"
     },
     {
       "name": "camera: reduced motion cuts instantly",
@@ -369,7 +369,7 @@
     {
       "name": "auto quality: slow frames switch high -> low once, with a notice",
       "ok": true,
-      "detail": "{\"quality\":\"low\",\"auto\":true,\"toast\":\"Akıcılık için grafik kalitesi düşürüldü (ortalama kare 66 ms). Ayarlar ⚙'dan değiştirilebilir.\",\"hidden\":false}"
+      "detail": "{\"quality\":\"low\",\"auto\":true,\"toast\":\"Akıcılık için grafik kalitesi düşürüldü (ortalama kare 67 ms). Ayarlar ⚙'dan değiştirilebilir.\",\"hidden\":false}"
     },
     {
       "name": "auto quality: a hand-picked \"high\" is never overridden",

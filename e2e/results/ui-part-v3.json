@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-24T19:27:25.144Z",
-  "commit": "wt",
+  "when": "2026-12-24T20:05:05.120Z",
+  "commit": "3182220",
   "parts": [
     "v3"
   ],
@@ -109,7 +109,7 @@
     {
       "name": "v3 (640x360): from far, from the middle and from near the vehicles come out of kept pictures",
       "ok": true,
-      "detail": "{\"far\":{\"drawn\":35,\"used\":945,\"direct\":0,\"made\":0,\"kept\":35},\"mid\":{\"drawn\":14,\"used\":378,\"direct\":0,\"made\":0,\"kept\":97},\"near\":{\"drawn\":6,\"used\":114,\"direct\":0,\"made\":0,\"kept\":143},\"away\":{\"drawn\":0,\"used\":0,\"direct\":0,\"made\":0,\"kept\":143}}"
+      "detail": "{\"far\":{\"drawn\":35,\"used\":560,\"direct\":0,\"made\":0,\"kept\":35},\"mid\":{\"drawn\":14,\"used\":364,\"direct\":0,\"made\":0,\"kept\":97},\"near\":{\"drawn\":6,\"used\":150,\"direct\":0,\"made\":0,\"kept\":143},\"away\":{\"drawn\":0,\"used\":0,\"direct\":0,\"made\":0,\"kept\":143}}"
     },
     {
       "name": "v3 (640x360): on the other side of the world no vehicle is drawn and none moves",
@@ -119,7 +119,7 @@
     {
       "name": "v3 (640x360): the same with the panels at 70, 100 and 120 %",
       "ok": true,
-      "detail": "{\"70\":{\"drawn\":6,\"used\":126,\"direct\":0,\"made\":0,\"kept\":143},\"100\":{\"drawn\":6,\"used\":120,\"direct\":0,\"made\":0,\"kept\":143},\"120\":{\"drawn\":6,\"used\":120,\"direct\":0,\"made\":0,\"kept\":143}}"
+      "detail": "{\"70\":{\"drawn\":6,\"used\":126,\"direct\":0,\"made\":0,\"kept\":143},\"100\":{\"drawn\":6,\"used\":114,\"direct\":0,\"made\":0,\"kept\":143},\"120\":{\"drawn\":6,\"used\":174,\"direct\":0,\"made\":0,\"kept\":143}}"
     },
     {
       "name": "v3 (herd-640): no page errors",
@@ -129,7 +129,7 @@
     {
       "name": "v3 (863x360): from far, from the middle and from near the vehicles come out of kept pictures",
       "ok": true,
-      "detail": "{\"far\":{\"drawn\":39,\"used\":1053,\"direct\":0,\"made\":0,\"kept\":39},\"mid\":{\"drawn\":19,\"used\":399,\"direct\":0,\"made\":0,\"kept\":124},\"near\":{\"drawn\":8,\"used\":128,\"direct\":0,\"made\":0,\"kept\":196},\"away\":{\"drawn\":0,\"used\":0,\"direct\":0,\"made\":0,\"kept\":196}}"
+      "detail": "{\"far\":{\"drawn\":39,\"used\":1053,\"direct\":0,\"made\":0,\"kept\":39},\"mid\":{\"drawn\":19,\"used\":418,\"direct\":0,\"made\":0,\"kept\":124},\"near\":{\"drawn\":8,\"used\":168,\"direct\":0,\"made\":0,\"kept\":196},\"away\":{\"drawn\":0,\"used\":0,\"direct\":0,\"made\":0,\"kept\":196}}"
     },
     {
       "name": "v3 (863x360): on the other side of the world no vehicle is drawn and none moves",
@@ -139,7 +139,7 @@
     {
       "name": "v3 (863x360): the same with the panels at 70, 100 and 120 %",
       "ok": true,
-      "detail": "{\"70\":{\"drawn\":8,\"used\":112,\"direct\":0,\"made\":0,\"kept\":196},\"100\":{\"drawn\":8,\"used\":136,\"direct\":0,\"made\":0,\"kept\":196},\"120\":{\"drawn\":8,\"used\":112,\"direct\":0,\"made\":0,\"kept\":196}}"
+      "detail": "{\"70\":{\"drawn\":8,\"used\":136,\"direct\":0,\"made\":0,\"kept\":196},\"100\":{\"drawn\":8,\"used\":136,\"direct\":0,\"made\":0,\"kept\":196},\"120\":{\"drawn\":8,\"used\":112,\"direct\":0,\"made\":0,\"kept\":196}}"
     },
     {
       "name": "v3 (herd-863): no page errors",

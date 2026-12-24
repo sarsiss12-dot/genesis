@@ -10,9 +10,9 @@
   "steel": 73,
   "alloy": 665
  },
- "taps": 115,
+ "taps": 116,
  "panels": 36,
- "seconds": 30,
+ "seconds": 33,
  "log": [
   [
    1,
@@ -23,6 +23,11 @@
    1,
    "alloy",
    "4 teknolojiyi araştırma sırasına al"
+  ],
+  [
+   25,
+   "alloy",
+   "Teknik laboratuvar kur (s11; 130 silikat (taş), 25 yapısal alaşım)"
   ],
   [
    505,
@@ -42,10 +47,10 @@
   "stock": {
    "silicate": 4434,
    "carbon": 886,
-   "iron": 2215,
+   "iron": 2217,
    "copper": 1182,
    "aluminum": 6,
-   "steel": 592,
+   "steel": 591,
    "wire": 295,
    "alloy": 50,
    "components": 147,
@@ -57,9 +62,9 @@
   "lying": {
    "silicate": 4434,
    "carbon": 886,
-   "iron": 2215,
+   "iron": 2217,
    "copper": 1182,
-   "steel": 592,
+   "steel": 591,
    "wire": 295,
    "components": 147,
    "block": 59,
