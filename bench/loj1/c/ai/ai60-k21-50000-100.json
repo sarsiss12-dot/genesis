@@ -77,8 +77,8 @@
   ]
  ],
  "board": {
-  "asked": 404,
-  "worked": 31
+  "asked": 398,
+  "worked": 29
  },
  "valid": [],
  "states": [
@@ -140,7 +140,7 @@
    ],
    "fleet": [
     {
-     "id": 2584,
+     "id": 2508,
      "bp": 1,
      "rev": 1,
      "cls": "sub",
@@ -149,7 +149,7 @@
      "range": 4081
     },
     {
-     "id": 2608,
+     "id": 2533,
      "bp": 1,
      "rev": 1,
      "cls": "sub",
@@ -215,9 +215,68 @@
      }
     },
     {
+     "id": 2,
+     "rev": 1,
+     "day": 4,
+     "cls": "land",
+     "role": "transport",
+     "tpl": "range",
+     "parts": "m_frame m_tracks m_cells m_cargo m_camera",
+     "pieces": [
+      "m_tank_l"
+     ],
+     "cost": 306,
+     "look": {
+      "cls": "land",
+      "style": "mechanical",
+      "parts": {
+       "hull": "m_frame",
+       "drive": "m_tracks",
+       "power": "m_cells",
+       "tank": "m_cargo",
+       "sensor": "m_camera"
+      },
+      "seed": 1122871406,
+      "art": {
+       "style": "strata",
+       "base": "carbon",
+       "mark": 15651546
+      },
+      "forms": {
+       "hull": 1,
+       "tank": 1
+      },
+      "place": {
+       "tank": {
+        "x": 80,
+        "y": -50,
+        "rot": 0,
+        "scale": 1000
+       },
+       "sensor": {
+        "x": 0,
+        "y": 0,
+        "rot": 14,
+        "scale": 920
+       }
+      },
+      "pieces": [
+       {
+        "n": 1,
+        "part": "m_tank_l",
+        "on": "belly",
+        "x": -420,
+        "y": -200,
+        "rot": 0,
+        "scale": 1000
+       }
+      ]
+     }
+    },
+    {
      "id": 1,
      "rev": 2,
-     "day": 5,
+     "day": 6,
      "cls": "land",
      "role": "scout",
      "tpl": null,
@@ -266,7 +325,7 @@
     {
      "id": 1,
      "rev": 3,
-     "day": 6,
+     "day": 8,
      "cls": "land",
      "role": "scout",
      "tpl": null,
@@ -344,70 +403,22 @@
        }
       ]
      }
-    },
-    {
-     "id": 6,
-     "rev": 1,
-     "day": 6,
-     "cls": "land",
-     "role": "transport",
-     "tpl": "range",
-     "parts": "m_frame m_tracks m_cells m_cargo m_camera",
-     "pieces": [
-      "m_tank_l"
-     ],
-     "cost": 306,
-     "look": {
-      "cls": "land",
-      "style": "mechanical",
-      "parts": {
-       "hull": "m_frame",
-       "drive": "m_tracks",
-       "power": "m_cells",
-       "tank": "m_cargo",
-       "sensor": "m_camera"
-      },
-      "seed": 2341667893,
-      "art": {
-       "style": "strata",
-       "base": "carbon",
-       "mark": 15651546
-      },
-      "forms": {
-       "hull": 1,
-       "tank": 1
-      },
-      "place": {
-       "tank": {
-        "x": 80,
-        "y": -50,
-        "rot": 0,
-        "scale": 1000
-       },
-       "sensor": {
-        "x": 0,
-        "y": 0,
-        "rot": 14,
-        "scale": 920
-       }
-      },
-      "pieces": [
-       {
-        "n": 1,
-        "part": "m_tank_l",
-        "on": "belly",
-        "x": -420,
-        "y": -200,
-        "rot": 0,
-        "scale": 1000
-       }
-      ]
-     }
     }
    ],
    "fleet": [
     {
-     "id": 768,
+     "id": 753,
+     "bp": 2,
+     "rev": 1,
+     "cls": "land",
+     "km": 67694,
+     "pieces": [
+      "m_tank_l"
+     ],
+     "range": 8888
+    },
+    {
+     "id": 842,
      "bp": 1,
      "rev": 3,
      "cls": "land",
@@ -420,7 +431,7 @@
      "range": 17391
     },
     {
-     "id": 853,
+     "id": 991,
      "bp": 1,
      "rev": 3,
      "cls": "land",
@@ -433,33 +444,22 @@
      "range": 17391
     },
     {
-     "id": 1091,
-     "bp": 6,
+     "id": 1413,
+     "bp": 2,
      "rev": 1,
      "cls": "land",
-     "km": 68977,
-     "pieces": [
-      "m_tank_l"
-     ],
-     "range": 4705
-    },
-    {
-     "id": 1314,
-     "bp": 6,
-     "rev": 1,
-     "cls": "land",
-     "km": 54090,
+     "km": 59241,
      "pieces": [
       "m_tank_l"
      ],
      "range": 8888
     },
     {
-     "id": 1519,
-     "bp": 6,
+     "id": 1588,
+     "bp": 2,
      "rev": 1,
      "cls": "land",
-     "km": 51513,
+     "km": 53531,
      "pieces": [
       "m_tank_l"
      ],
@@ -518,7 +518,7 @@
    ],
    "fleet": [
     {
-     "id": 2405,
+     "id": 2317,
      "bp": 1,
      "rev": 1,
      "cls": "land",
@@ -527,7 +527,7 @@
      "range": 4347
     },
     {
-     "id": 2410,
+     "id": 2319,
      "bp": 1,
      "rev": 1,
      "cls": "land",

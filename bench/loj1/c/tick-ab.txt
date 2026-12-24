@@ -1,0 +1,22 @@
+player 500k n 5
+   new mean/med/p95 0.0142 0.0116 0.0261 paired vs e1 % +22 +23 +38
+   e1 mean/med/p95 0.0115 0.0094 0.0188 paired vs e1 % +0 +0 +0
+AI 500k n 5
+   new mean/med/p95 0.0210 0.0156 0.0545 paired vs e1 % +16 +23 +11
+   e1 mean/med/p95 0.0182 0.0128 0.0493 paired vs e1 % +0 +0 +0
+AI 50k n 5
+   new mean/med/p95 0.0136 0.0110 0.0297 paired vs e1 % +19 +24 +12
+   e1 mean/med/p95 0.0115 0.0088 0.0271 paired vs e1 % +0 +0 +0
+AI 3k n 5
+   new mean/med/p95 0.0091 0.0076 0.0162 paired vs e1 % +36 +49 +23
+   e1 mean/med/p95 0.0067 0.0051 0.0133 paired vs e1 % +0 +0 +0
+4 AI 500k n 5
+   new mean/med/p95 0.0381 0.0281 0.0979 paired vs e1 % +19 +32 +8
+   e1 mean/med/p95 0.0320 0.0215 0.0905 paired vs e1 % +0 +0 +0
+200 vehicles n 5
+   new mean/med/p95 0.0561 0.0532 0.0701 paired vs e1 % +17 +15 +17
+   e1 mean/med/p95 0.0470 0.0448 0.0599 paired vs e1 % +0 +0 +0
+200 designs of 24 pieces n 5
+   new mean/med/p95 0.0580 0.0568 0.0652 paired vs e1 % +17 +19 +13
+   e1 mean/med/p95 0.0495 0.0481 0.0569 paired vs e1 % +0 +0 +0
+

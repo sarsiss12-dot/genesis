@@ -26,7 +26,7 @@
    "refined": 58,
    "explored": 60,
    "claimOrdered": 83,
-   "claimDone": 152
+   "claimDone": 154
   },
   "finds": {},
   "claims": [
@@ -89,10 +89,10 @@
   "of": 64,
   "gross": {
    "mined": 24670,
-   "made": 5195,
+   "made": 5363,
    "firstMined": 60,
-   "firstMade": 420,
-   "refined": 4719,
+   "firstMade": 240,
+   "refined": 4887,
    "firstRefined": 3480
   },
   "complexes": 33,
@@ -101,7 +101,7 @@
   "negativeStock": [],
   "events": {},
   "invalid": [],
-  "hash": "80e868b4eb013fd1449bb3b511c4395ed85ed2fdda86c7a18137016e63a93f55",
-  "ticksPerSecond": 13974
+  "hash": "c722ae936564b762a3d7f34dd3c4a8b0b7aae1b9f205a7159ae12adaf6e53937",
+  "ticksPerSecond": 14234
  }
 ]

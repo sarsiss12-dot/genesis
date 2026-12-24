@@ -217,14 +217,15 @@ Rapor [reports/KOMPLEKS-3.1-ENDUSTRI-1](reports/KOMPLEKS-3.1-ENDUSTRI-1.md). Mev
 | VDES-06 | Şablonun gövdenin yerçekimine ve havasına uyumu; gövdeye özgü g ve hava yoğunluğu (KI-0074) | VDES-02, KI-0051 | TAMAMLANDI (`f371976`, DEC-0104) |
 | VDES-07 | YZ'nin doğal koşuda ileri malzeme sınıfına geçişi; kazanç eşiği ve sıcak dünya ölçümü (KI-0074) | VDES-01 | PLAN |
 | VDES-08 | Atmosferik uçuş: mekanik ve biyoorganik hava araçları, kalkış, seyir, iniş, hava keşfi | VDES-03, VDES-06 | TAMAMLANDI, emülasyon (`f371976`, DEC-0105) |
-| VDES-09 | Taşıyıcı araçla sahaya ikmal (yakıt, sıvı, biyokütle, batarya); genel malzeme taşıma IND21-04'ü bekler | VDES-08, IND21-04 | KISMEN (`f371976`; yalnız ikmal) |
+| VDES-09 | Taşıyıcı araçla sahaya ikmal (yakıt, sıvı, biyokütle, batarya) ve genel malzeme taşıma | VDES-08, IND21-04 | TAMAMLANDI, emülasyon (`f371976`, `ba213cf`; DEC-0110) |
 | VDES-10 | YZ'nin ek parçalı özel tasarımı (aynı kural ve maliyet) | VDES-01, VDES-03 | TAMAMLANDI (ARAÇ-TASARIM-3 C, DEC-0106; ileri malzeme VDES-07'de) |
-| IND21-04 | Kompleks bazlı fiziksel stok ve kompleksler arası taşıma (KI-0073) | IND21-01 | PLAN |
+| IND21-04 | Kompleks bazlı fiziksel stok ve kompleksler arası taşıma (KI-0073) | IND21-01 | TAMAMLANDI, emülasyon (`a52f9e3`, `ba213cf`, `07711c9`; DEC-0109, DEC-0110; gerçek Android ve ağ KOŞULMADI) |
 | IND21-05 | Yeni rafinerinin sanayi işçisini paylaşmasından doğan gecikme (KI-0073) | IND21-01 | PLAN |
 | IND21-06 | Metan ve fosfat kaynakları; tesis cürufundaki bileşenlerin geri kazanımı | IND21-04 | PLAN |
+| IND21-07 | Taşıyıcının yol üstündeki depolarda yakıt alarak uzak kompleksler arasında gitmesi (KI-0078) | IND21-04 | PLAN |
 | AST-01 | Kuşak, bağımsız asteroit, kuyruklu yıldız; süs taşı ve gerçek cisim ayrımı | F7 | ÖNERİ (DEC-0087) |
 | AST-02 | Tarama, delta-v, iniş ve sabitlenme | AST-01, VDES-05 | ÖNERİ |
 | AST-03 | Sondaj, kargo, gemide ayrıştırma (`METHODS` satırı) | AST-02, IND2-05 | ÖNERİ |
 | AST-04 | Otomatik görev, kalıcı üs, ileride yörünge değiştirme | AST-03 | ÖNERİ |
 
-**Önerilen sıra:** gerçek Android ve ağ kabulü → IND21-04 (kompleks bazlı stok; VDES-09 kalanını açar) → IND2-08 kalanı; IND2-10 araştırma ağacıyla, IND2-12 asteroitlerle birlikte.
+**Önerilen sıra:** gerçek Android ve ağ kabulü → IND21-07 ve IND21-05 (uzun taşıma, yeni rafineri gecikmesi) → IND2-08 kalanı; IND2-10 araştırma ağacıyla, IND2-12 asteroitlerle birlikte.

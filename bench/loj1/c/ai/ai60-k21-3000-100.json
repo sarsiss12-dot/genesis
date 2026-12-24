@@ -78,7 +78,7 @@
  ],
  "board": {
   "asked": 445,
-  "worked": 18
+  "worked": 15
  },
  "valid": [],
  "states": [
@@ -158,7 +158,7 @@
        "sensor": "b_eyes",
        "life": "b_gut"
       },
-      "seed": 3364404809,
+      "seed": 2742968595,
       "art": {
        "style": "shell",
        "base": "carbon",
@@ -188,20 +188,20 @@
    ],
    "fleet": [
     {
-     "id": 814,
+     "id": 967,
      "bp": 2,
      "rev": 1,
      "cls": "sea",
-     "km": 85973,
+     "km": 58536,
      "pieces": [],
      "range": 3921
     },
     {
-     "id": 846,
+     "id": 1003,
      "bp": 2,
      "rev": 1,
      "cls": "sea",
-     "km": 89283,
+     "km": 62319,
      "pieces": [],
      "range": 3921
     }

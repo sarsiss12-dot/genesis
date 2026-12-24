@@ -388,7 +388,7 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 - Kontrollü kıtlıkta bor 50k kolonisinde çelik 10 saat, tel 2 saat sıfıra indi.
 
 ## KI-0073 · AÇIK · Düşük — ENDÜSTRİ-2.1 A kalanları
-- Koloni stoku gövde genelindedir. Depodan uzak atölye malzemeyi yol süresi kadar bekler; kompleksler arası ayrı stok ve taşıma aracı yoktur. Yol haritasında IND21-04.
+- ~~Koloni stoku gövde genelindedir. Depodan uzak atölye malzemeyi yol süresi kadar bekler; kompleksler arası ayrı stok ve taşıma aracı yoktur.~~ **ÇÖZÜLDÜ** (LOJİSTİK-1, DEC-0109, DEC-0110).
 - Beş araçlık nihai emir üç durumda doğrudan emirden yavaştır (kara 3k hazır tesis 161 → 198 saat, sucul 50k doğal 306 → 346, sucul 3k doğal 291 → 295; sucul 3k'da ilk araç 113 → 156). Yeni rafineri aynı sanayi işçisini paylaşır. Yol haritasında IND21-05.
 - Tarif değiştirme sayısı 60 günde bor 500k'da azalmadı (20 → 20); sucul 500k'da 18 → 14. Değişimlerin çoğu stok bitince olur.
 
@@ -417,7 +417,7 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 
 ## KI-0076 · AÇIK · Düşük — ARAÇ-TASARIM-3 kalanları
 - Gerçek Android ve gerçek ağ KOŞULMADI (KI-0001, KI-0002). Uçuş, ikmal ve editör yalnız emülasyonda denendi.
-- Kargo yalnız kendi araçlarınıza ikmaldir. Genel malzeme taşıma, kompleks bazlı fiziksel stok olmadan yapılamaz (IND21-04, VDES-09).
+- ~~Kargo yalnız kendi araçlarınıza ikmaldir.~~ **ÇÖZÜLDÜ** (LOJİSTİK-1, IND21-04, VDES-09).
 - YZ yalnız keşif aracı tasarlar; taşıyıcı, ikmal seferi ve doğal koşularda hava aracı kullanmaz. Doğal koşularda ek olarak yalnız depo seçiyor.
 - YZ'li 50k ve 500k dünyalarında simülasyon adımının p95'i %13 – %15 pahalı (0,003 – 0,008 ms); tek bir ağır yer yok (rapor §9).
 - Dağınık 200 araçlı yakın görünümde çizim p95'i %11 yüksek ölçüldü, tekrar aralıkları örtüşüyor; 200 farklı aracın ilk karesi 50 – 120 ms sürer (rapor §10).
@@ -425,3 +425,16 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 - Depodan bataryalı araca ikmal, o an şebekede boşta güç yoksa bekler.
 - Hava aracı en iyi yüksekliğini bir kez seçer; hava durumu ve rüzgâr uçuşu etkilemez. Kaldırma kuralı basitleştirilmiştir, gerçek uçak hesabı değildir.
 - Biyoorganik iç organların (manto, yağ, metabolizma) nabzı haritada durur; yalnız bacak, kanat, yüzgeç ve göz hareket eder.
+
+## KI-0078 · AÇIK · Düşük — LOJİSTİK-1 kalanları
+- Gerçek Android ve gerçek ağ KOŞULMADI (KI-0001, KI-0002). Panel, harita ve taşıma yalnız emülasyonda denendi.
+- 3.000 kişilik kolonilerde araç emri çoğunlukla geç bitiyor (altı koloninin dördünde ortanca 33 → 104, 83 → 192, 3 → 95, 112 → 312 saat). Sanayi, taşıma ve şantiye aynı az işçiyi paylaşır (IND21-05).
+- Sucul 3.000 kişilik bir kolonide (`l1-b`) ilk 40 günde üretilen ürün %20 az; 120 günde fark kapanıyor.
+- Sucul 500.000 kişide kontrollü kıtlıkta bir yılda üretilen ürün %33 az; çelik 18, tel 24 saat sıfıra indi. Nedeni kanıtlanmadı.
+- Kara 500.000 kişide çıkarılan maden %10 – %13 az; üretilen ürün aynı.
+- Otomasyon daha seyrek geniş kompleks yapıyor: on iki doğal dünyanın yedisi yerine dördünde.
+- Taşıyıcı yol üstünde yakıt almaz; bir depoyla gidip dönebildiği karolara çalışır (hazır uzun menzilli şablonla yaklaşık 4 karo). Ötesini ekipler taşır (IND21-07).
+- YZ doğal koşularda hava taşıyıcısı seçmedi.
+- Simülasyon adımı tabana göre ortalama %16 – %36 pahalı (0,002 – 0,009 ms; 5 çift).
+- Harita çizimi ortalama en çok %7, p95 en çok %17 pahalı; 200 ayrı tasarımın birlikte çiziminde fark yok.
+- Taşıma tek gezegen içindedir; gezegenler arası aktarma yoktur.

@@ -2,7 +2,9 @@
  "seed": "k1-flow",
  "abundance": 50,
  "days": 120,
- "events": {},
+ "events": {
+  "commandRejected": 1
+ },
  "invalid": [],
  "rows": [
   {
@@ -34,11 +36,11 @@
   },
   {
    "ai": true,
-   "mined": 26366,
-   "refined": 6606,
-   "made": 7894,
+   "mined": 26712,
+   "refined": 6635,
+   "made": 7911,
    "tiles": 32,
-   "people": 99884,
+   "people": 99864,
    "mineTiles": 1,
    "minesWithOre": 1,
    "analysed": 30,
@@ -51,10 +53,10 @@
     "C_INSTRUMENTS"
    ],
    "stock": {
-    "silicate": 5977,
-    "iron": 2989,
-    "copper": 873,
-    "carbon": 1195
+    "silicate": 5979,
+    "iron": 2967,
+    "copper": 972,
+    "carbon": 1194
    },
    "widths": [
     20,
@@ -66,10 +68,10 @@
   {
    "ai": true,
    "mined": 17800,
-   "refined": 4177,
-   "made": 4445,
+   "refined": 4250,
+   "made": 4518,
    "tiles": 12,
-   "people": 111412,
+   "people": 110700,
    "mineTiles": 1,
    "minesWithOre": 0,
    "analysed": 42,
@@ -82,10 +84,10 @@
     "C_INSTRUMENTS"
    ],
    "stock": {
-    "silicate": 4128,
+    "silicate": 4219,
     "iron": 2642,
     "copper": 1172,
-    "carbon": 815
+    "carbon": 818
    },
    "widths": [
     19,
@@ -96,9 +98,9 @@
   },
   {
    "ai": true,
-   "mined": 16922,
-   "refined": 2834,
-   "made": 3060,
+   "mined": 16823,
+   "refined": 2763,
+   "made": 2979,
    "tiles": 14,
    "people": 70775,
    "mineTiles": 1,
@@ -113,7 +115,7 @@
     "C_INSTRUMENTS"
    ],
    "stock": {
-    "silicate": 5924,
+    "silicate": 5918,
     "iron": 2520,
     "copper": 1344,
     "carbon": 1008

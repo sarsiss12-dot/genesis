@@ -755,6 +755,15 @@ Yöntem: `e2e/ab.mjs`, Pixel 7 yatay emülasyonu, CPU 4×, kalite yüksek, aynı
 - Tick A/B taban `c2571c2`, 9 çift (`a90a583`): ortalama 0 – +%6; 200 araç ortalama +%2, p95 +%4.
 - Çizim A/B, 5 tekrar: 200 araç 9,9 → 10,3 ms; şehir ve yakın görünümde güvenilir fark yok.
 
+### TR-060 · 2026-12-24 · LOJİSTİK-1 · GEÇTİ (masaüstü Chromium + emülasyon; gerçek cihaz ve gerçek ağ KOŞULMADI)
+- `npx vitest run`: **91 dosya, 972/972** (oyun kodu `07711c9`; önceki paket: 893). Yeni: l1stores, l1haul, l1view ve gerçek v22 kayıt fikstürü; v1 – v22 arası 24 kayıt dosyası açılıyor.
+- UI e2e, 18 bağımsız bölüm: **897 geçti, 0 hata** (`07711c9`). Yeni bölüm: l1.
+- Bench: `bench/loj1/` (muhasebe, 24 doğal akış, 120 gün YZ, 365 gün doğal ve kıtlık, M1/M7, 8 doğal YZ koşusu, tek karo kontrolü, tick, çizim). 50 uzun koşuda kriz, eksi stok ve geçersiz durum yok; 12 kolonide muhasebe farkı 0 t.
+- Değişen eski beklentiler ve nedenleri raporun §9'unda.
+- Kabulde bulunan ve düzeltilen hatalar: yüküyle mahsur kalan taşıyıcı, boş bekleyen inşaat ekibi, dolmayan iskele, gizlenen yol süresi, geç başlayan üretim (rapor §8).
+- Simülasyon adımı tabana göre ortalama %16 – %36 pahalı (0,002 – 0,009 ms; 5 çift).
+- Harita çizimi ortalama en çok %7, p95 en çok %17 pahalı; 200 ayrı tasarımın birlikte çiziminde fark yok.
+
 ### TR-059 · 2026-12-24 · ARAÇ-TASARIM-3 · GEÇTİ (masaüstü Chromium + emülasyon; gerçek cihaz ve gerçek ağ KOŞULMADI)
 - `npx vitest run`: **88 dosya, 893/893** (oyun kodu `a4fa8be`; önceki paket: 820). Yeni: v3balance, v3physics, v3flight, v3suit, v3ai ve gerçek v21 kayıt fikstürü.
 - UI e2e, 17 bağımsız bölüm: **856 geçti, 0 hata** (`a4fa8be`).

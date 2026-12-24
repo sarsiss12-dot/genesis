@@ -34,9 +34,9 @@
   },
   {
    "ai": true,
-   "mined": 21448,
-   "refined": 2493,
-   "made": 2686,
+   "mined": 21464,
+   "refined": 2500,
+   "made": 2693,
    "tiles": 32,
    "people": 94558,
    "mineTiles": 1,
@@ -51,8 +51,8 @@
     "C_INSTRUMENTS"
    ],
    "stock": {
-    "silicate": 5816,
-    "iron": 4242,
+    "silicate": 5812,
+    "iron": 4240,
     "copper": 1551,
     "carbon": 1162
    },
@@ -65,9 +65,9 @@
   },
   {
    "ai": true,
-   "mined": 28359,
-   "refined": 5516,
-   "made": 6225,
+   "mined": 28735,
+   "refined": 5899,
+   "made": 6627,
    "tiles": 11,
    "people": 110700,
    "mineTiles": 1,
@@ -82,13 +82,13 @@
     "C_INSTRUMENTS"
    ],
    "stock": {
-    "silicate": 5370,
-    "iron": 4240,
-    "copper": 1679,
-    "carbon": 708
+    "silicate": 5542,
+    "iron": 4238,
+    "copper": 1681,
+    "carbon": 612
    },
    "widths": [
-    19,
+    18,
     2,
     0
    ],
@@ -96,9 +96,9 @@
   },
   {
    "ai": true,
-   "mined": 11862,
-   "refined": 1883,
-   "made": 2055,
+   "mined": 11883,
+   "refined": 1885,
+   "made": 2057,
    "tiles": 32,
    "people": 74244,
    "mineTiles": 1,
@@ -113,10 +113,10 @@
     "C_INSTRUMENTS"
    ],
    "stock": {
-    "silicate": 4913,
-    "iron": 1775,
-    "copper": 764,
-    "carbon": 576
+    "silicate": 4907,
+    "iron": 1777,
+    "copper": 773,
+    "carbon": 580
    },
    "widths": [
     14,

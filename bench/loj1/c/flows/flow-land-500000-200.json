@@ -4,7 +4,7 @@
   "pop": 500000,
   "abundance": 200,
   "ground": [
-   342618,
+   342195,
    1520026
   ],
   "days": 40,
@@ -27,7 +27,7 @@
    "explored": 60,
    "claimOrdered": 83,
    "discovery": 111,
-   "claimDone": 152
+   "claimDone": 154
   },
   "finds": {
    "phosphate": 111,
@@ -83,7 +83,7 @@
    },
    {
     "day": 40,
-    "people": 569700,
+    "people": 567000,
     "tiles": 41
    }
   ],
@@ -93,10 +93,10 @@
   "tiles": 41,
   "of": 64,
   "gross": {
-   "mined": 26180,
+   "mined": 26603,
    "made": 5365,
    "firstMined": 60,
-   "firstMade": 420,
+   "firstMade": 240,
    "refined": 4889,
    "firstRefined": 3480
   },
@@ -106,7 +106,7 @@
   "negativeStock": [],
   "events": {},
   "invalid": [],
-  "hash": "c55b9455641625aa6c2e40424f985d19557ee5ee0eeb488bf09b19c57fc0fb35",
-  "ticksPerSecond": 15078
+  "hash": "f31e26330e3e742b646f13163bad5e929d0c94230fc9d65064fea19b21eb27b6",
+  "ticksPerSecond": 14598
  }
 ]

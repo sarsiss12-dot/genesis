@@ -9,35 +9,35 @@
   "B_DEEP_SURVEY": 9,
   "B_RARE": 14,
   "B_SEPARATION": 15,
-  "byproduct": 19
+  "byproduct": 16
  },
  "spentOwnSurface": {
   "iron": 13,
-  "copper": 311
+  "copper": 304
  },
  "deepMines": 2,
  "side": {
-  "iron": 503,
-  "magnesium": 37
+  "iron": 252,
+  "magnesium": 39
  },
  "empty": {},
  "crises": 0,
  "bad": 0,
  "impacts": 0,
- "hoursMining": 1822,
+ "hoursMining": 1774,
  "stock": {
-  "silicate": 6796,
-  "carbon": 1359,
-  "iron": 3935,
-  "copper": 1628,
-  "aluminum": 906,
-  "magnesium": 37,
+  "silicate": 6800,
+  "carbon": 1360,
+  "iron": 3321,
+  "copper": 1607,
+  "aluminum": 904,
+  "magnesium": 39,
   "steel": 907,
-  "wire": 454,
+  "wire": 453,
   "alloy": 226,
   "components": 226,
   "fuel": 136,
-  "block": 91,
+  "block": 90,
   "refractory": 46,
   "ceramic": 46,
   "composite": 22,
@@ -45,70 +45,71 @@
  },
  "made": {
   "components": 281,
-  "steel": 1572,
-  "wire": 692,
-  "steel.aluminum": 782,
-  "wire.aluminum": 66,
-  "block": 296,
+  "wire.graphite": 3,
+  "steel": 1980,
+  "wire": 706,
+  "steel.aluminum": 374,
+  "wire.aluminum": 48,
+  "block": 300,
   "cell": 34,
-  "refractory": 362,
+  "refractory": 340,
   "ceramic": 46,
   "alloy": 237,
   "composite": 22,
-  "fuel": 130,
-  "fuel.ammonia": 6,
-  "block.carbon": 8,
-  "refractory.aluminum": 38
+  "fuel": 134,
+  "fuel.ammonia": 2,
+  "block.carbon": 14,
+  "refractory.aluminum": 60
  },
- "rework": 240,
+ "rework": 285,
  "heaps": [
   {
    "sector": 2,
    "own": true,
-   "t": 4775
+   "t": 4579
   },
   {
    "sector": 3,
    "own": true,
-   "t": 178863,
-   "back": 49500
+   "t": 181059,
+   "back": 45000
   },
   {
    "sector": 22,
    "own": true,
-   "t": 29
+   "t": 30
   }
  ],
  "drawn": [],
  "quality": {
   "steel": {
-   "mass": 836,
-   "strength": 877,
-   "heat": 796,
+   "mass": 971,
+   "strength": 978,
+   "heat": 964,
    "loss": 1000
   },
   "wire": {
-   "mass": 973,
-   "strength": 988,
-   "heat": 1000,
-   "loss": 1009
+   "mass": 984,
+   "strength": 993,
+   "heat": 1001,
+   "loss": 1006
   },
   "block": {
-   "mass": 995,
-   "strength": 1002,
+   "mass": 987,
+   "strength": 1008,
    "heat": 1000,
    "loss": 1000
   },
   "refractory": {
-   "mass": 1010,
+   "mass": 1023,
    "strength": 1000,
-   "heat": 1003,
+   "heat": 1008,
    "loss": 1000
   }
  },
  "kits": {
-  "block": 100,
-  "refractory": 100
+  "block": 101,
+  "refractory": 101
  },
  "traits": {
   "rock": 655,
@@ -134,11 +135,11 @@
  },
  "end": {
   "water": 19093,
-  "silicate": 153606,
-  "carbon": 29404,
+  "silicate": 153601,
+  "carbon": 29186,
   "iron": 93992,
   "nickel": 4082,
-  "aluminum": 40286,
+  "aluminum": 41322,
   "titanium": 4081,
   "tungsten": 1742,
   "silicon": 99299,
@@ -147,20 +148,20 @@
   "rareEarth": 4035
  },
  "dug": {
-  "silicate": 18496,
-  "carbon": 2559,
+  "silicate": 18501,
+  "carbon": 2777,
   "iron": 4000,
   "copper": 2600,
-  "aluminum": 3742
+  "aluminum": 2706
  },
- "mined": 31937,
+ "mined": 30875,
  "rows": [
   {
    "day": 30,
    "people": 54050,
    "tiles": 30,
-   "mined": 12127,
-   "refined": 1927,
+   "mined": 12217,
+   "refined": 1926,
    "assayed": 64,
    "techs": 33,
    "env": {},
@@ -178,8 +179,8 @@
    "day": 60,
    "people": 58429,
    "tiles": 30,
-   "mined": 13198,
-   "refined": 2039,
+   "mined": 13300,
+   "refined": 2040,
    "assayed": 64,
    "techs": 33,
    "env": {},
@@ -197,8 +198,8 @@
    "day": 90,
    "people": 63162,
    "tiles": 30,
-   "mined": 14416,
-   "refined": 2197,
+   "mined": 14539,
+   "refined": 2196,
    "assayed": 64,
    "techs": 33,
    "env": {},
@@ -216,8 +217,8 @@
    "day": 120,
    "people": 68279,
    "tiles": 30,
-   "mined": 15403,
-   "refined": 2312,
+   "mined": 15526,
+   "refined": 2311,
    "assayed": 64,
    "techs": 33,
    "env": {},
@@ -235,8 +236,8 @@
    "day": 150,
    "people": 73811,
    "tiles": 30,
-   "mined": 16396,
-   "refined": 2442,
+   "mined": 16528,
+   "refined": 2443,
    "assayed": 64,
    "techs": 33,
    "env": {},
@@ -254,8 +255,8 @@
    "day": 180,
    "people": 79791,
    "tiles": 30,
-   "mined": 18307,
-   "refined": 2656,
+   "mined": 18223,
+   "refined": 2659,
    "assayed": 64,
    "techs": 33,
    "env": {},
@@ -273,8 +274,8 @@
    "day": 210,
    "people": 86255,
    "tiles": 30,
-   "mined": 19573,
-   "refined": 2803,
+   "mined": 19416,
+   "refined": 2806,
    "assayed": 64,
    "techs": 33,
    "env": {},
@@ -292,8 +293,8 @@
    "day": 240,
    "people": 93242,
    "tiles": 30,
-   "mined": 21176,
-   "refined": 2953,
+   "mined": 21047,
+   "refined": 2958,
    "assayed": 64,
    "techs": 33,
    "env": {},
@@ -311,8 +312,8 @@
    "day": 270,
    "people": 100676,
    "tiles": 30,
-   "mined": 24492,
-   "refined": 3487,
+   "mined": 23642,
+   "refined": 3515,
    "assayed": 64,
    "techs": 33,
    "env": {},
@@ -330,8 +331,8 @@
    "day": 300,
    "people": 108832,
    "tiles": 30,
-   "mined": 27532,
-   "refined": 3912,
+   "mined": 26476,
+   "refined": 3923,
    "assayed": 64,
    "techs": 33,
    "env": {},
@@ -349,8 +350,8 @@
    "day": 330,
    "people": 117648,
    "tiles": 30,
-   "mined": 29170,
-   "refined": 4052,
+   "mined": 28107,
+   "refined": 4061,
    "assayed": 64,
    "techs": 33,
    "env": {},
@@ -368,8 +369,8 @@
    "day": 360,
    "people": 127180,
    "tiles": 30,
-   "mined": 31832,
-   "refined": 4265,
+   "mined": 30753,
+   "refined": 4274,
    "assayed": 64,
    "techs": 33,
    "env": {},
@@ -386,5 +387,5 @@
  ],
  "errors": [],
  "sameAfterLoad": true,
- "msPerTick": 0.05140822438546424
+ "msPerTick": 0.04484205330479452
 }

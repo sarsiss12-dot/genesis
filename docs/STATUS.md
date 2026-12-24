@@ -1,7 +1,16 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-24
-Son paket: **ARAÇ-TASARIM-3 — teslim edildi; gerçek Android ve ağ kabulü açık** ([istem](prompts/ARAC-TASARIM-3.md); rapor [reports/ARAC-TASARIM-3](reports/ARAC-TASARIM-3.md)). Test edilen oyun kodu `a4fa8be`; vitest 893/893, arayüz e2e 856 geçti, 0 hata. Araçlar artık gezegenin yerçekimine ve havasına göre davranır; hava araçları kalkar, gider ve iner; YZ kendi tasarımını yapar. Kayıt ve şema 22, protokol 19. Main merge, deploy ve Render değişikliği yok.
+Son paket: **LOJİSTİK-1 — teslim edildi; gerçek Android ve ağ kabulü açık** ([istem](prompts/LOJISTIK-1.md); rapor [reports/LOJISTIK-1](reports/LOJISTIK-1.md)). Test edilen oyun kodu `07711c9`; vitest 972/972, arayüz e2e 897 geçti, 0 hata. Malzeme artık kompleks deposunda durur ve gerçekten taşınır; nihai emir taşımayı kendisi doğurur. Kayıt ve şema 23, protokol 20. Main merge, deploy ve Render değişikliği yok.
+
+| LOJİSTİK-1 | Durum | Commit |
+|---|---|---|
+| A fiziksel stok, eski kayıtlar | TAMAMLANDI | `a52f9e3` |
+| B taşıma, otomasyon, YZ | TAMAMLANDI (YZ hava taşıyıcısı seçmiyor) | `ba213cf`, `07711c9` |
+| C panel, harita, gizlilik | TAMAMLANDI (emülasyon) | `42cb9d7`, `07711c9` |
+| Gerçek Android ve ağ kabulü | KOŞULMADI | — |
+
+Önceki paket: **ARAÇ-TASARIM-3 — teslim edildi; gerçek Android ve ağ kabulü açık** ([istem](prompts/ARAC-TASARIM-3.md); rapor [reports/ARAC-TASARIM-3](reports/ARAC-TASARIM-3.md)). Test edilen oyun kodu `a4fa8be`; vitest 893/893, arayüz e2e 856 geçti, 0 hata. Araçlar artık gezegenin yerçekimine ve havasına göre davranır; hava araçları kalkar, gider ve iner; YZ kendi tasarımını yapar. Kayıt ve şema 22, protokol 19. Main merge, deploy ve Render değişikliği yok.
 
 | ARAÇ-TASARIM-3 | Durum | Commit |
 |---|---|---|

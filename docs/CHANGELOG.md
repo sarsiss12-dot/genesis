@@ -2,6 +2,26 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — LOJİSTİK-1 (geliştirme dalında; dağıtılmadı)
+
+### Eklendi
+- **Yerel stok (DEC-0109):** her kompleksin kendi deposu var; malzeme gerçekten bir karoda durur, ayrılır veya yoldadır. Gezegen toplamı yalnız göstergedir.
+- **Otomatik taşıma (DEC-0110):** nihai üretim emri, bina ve tesisler ihtiyaçlarını kendisi ister. Yaya ekipler ve kara, sucul, hava taşıyıcıları götürür; ek emir gerekmez.
+- **Lojistik sekmesi:** karo doluluğu, yoldaki yük, tahmini varış, sorun ve çözümü. Yarı otomatik, elle taşıma, kalıcı rota ve araç kilidi.
+- Haritada yük simgeleri ve taşıma yolları.
+- Hazır uzun menzilli taşıyıcı şablonu.
+
+### Değişti
+- Başka karodaki işin malzemesi yolda zaman geçirir; tahmini süre bunu sayar.
+- Dolu depo üretimi bekletir. Eskiden taşan malzeme yok oluyordu.
+- Malzemesi yolda olan şantiye işçi tutmaz.
+- YZ aynı kurallarla taşıyıcı üretir.
+- Kayıt ve şema 23, ağ protokolü 20. Eski kayıtların stoku karolara dağıtılır; sığmayan kısım "miras deposu" olarak görünür.
+
+### Düzeltildi
+- Ağda iki kez gelen aynı emir yalnız bir kez uygulanır.
+- Bataryası azalan depo, yolda kalan araca elindeki kadar enerjiyi parça parça götürür.
+
 ## [Yayınlanmamış] — ARAÇ-TASARIM-3 (geliştirme dalında; dağıtılmadı)
 
 ### Eklendi

@@ -887,3 +887,23 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Sorun:** izsiz bir karoya varan araç, ilerideki daha değerli karo için oradaki analizi bırakıyordu. O karo eldeki yakıtla erişilmez ve iskeleden de menzil dışıysa araç yakıt alıp aynı karoya dönüyordu; döngü bitmiyordu. ARAÇ-TASARIM-2 tabanında da vardı (M7 50k: 59 sefer, 0 analiz).
 - **Karar:** ilerideki hedefe eldeki yakıt yetmiyorsa araç önce bulunduğu karoyu analiz eder. Oyuncu ve YZ araçları için aynıdır. Menzil, yakıt ve analiz süresi değişmedi.
 - **Kanıt:** `tests/v3ai.test.ts`; aynı tohumda 169.906 → 69.173 km, analiz 41 → 45 karo.
+
+## DEC-0109 · 2026-12-24 · KABUL — Tek fiziksel stok defteri, kayıt 23 (LOJİSTİK-1 A)
+- **Karar 1:** her ton malzeme tek yerdedir: bir kompleksin avlusu, bir karonun zemini veya deposu, yoldaki bir yük ya da bir şantiye. Aynı kompleksin tesisleri aynı depoyu kullanır. Gezegen toplamı yalnız bu yerlerin toplamıdır; ondan ödeme yapılmaz.
+- **Karar 2:** kapasite tonla ölçülür: avluda genişlik birimi başına 500 t, koloni merkezinde 4.000 t, depo modülü başına 6.000 t. Sıvı yakıt için ayrı tank payı vardır (%10, en az 100 t). Dolu depo üretimi durdurur, malzeme silinmez; eski "taşan stok yok olur" kuralı kaldırıldı.
+- **Karar 3:** çözücü ve besin koloninin kendi sarnıç ve ambarında, enerji şebeke bataryalarında kalır. kWh ton sayılmaz ve yük olarak taşınmaz.
+- **Karar 4:** ayrılan yük fiziksel miktarın içindedir, ikinci kez sayılmaz. Her kayıp nedeniyle ve miktarıyla yazılır: araç kaybı, karo kaybı, yıkım.
+- **Karar 5:** 22 ve önceki kayıtlar açılırken stok, tesislerin ihtiyacı ve yer durumuna göre hep aynı biçimde dağıtılır. Sığmayan miktar o karoda "miras deposu" olarak görünür, zamanla boşalır, yenisi eklenmez. Geçiş ikinci kez çalışınca hiçbir şey değişmez. Kayıt ve şema 23, protokol 20.
+- **Kanıt:** `tests/l1stores.test.ts`, gerçek eski kayıt fikstürleri, `bench/loj1/c/books/`.
+
+## DEC-0110 · 2026-12-24 · KABUL — Taşıma: ekipler ve taşıyıcı araçlar (LOJİSTİK-1 B)
+- **Karar 1:** oyuncu taşıma emri vermez. Şantiye, araç atölyesi, tesis, iskele ve dolan avlu kendi ihtiyacını ister. Yük şu adımlardan geçer: ayrıldı → yolda veya araçta → gerekirse kapıda bekler → teslim. Her adım kaydedilir.
+- **Karar 2:** her kolonide yaya taşıma ekipleri vardır: 10 kişi, 10 t, saatte 450 km; süre mesafeye bağlıdır ve işgücü harcar. Bu yüzden ilk taşıyıcıyı üretmek için taşıyıcı gerekmez. Ücretsiz veya anlık taşıma yoktur.
+- **Karar 3:** taşıyıcı araç, ekipten hızlıysa ya da en çok 3 saat yavaşsa yükü alır. Rota, ortam, menzil, yakıt, ağırlık ve iskele kuralları aracın kendi kurallarıdır. Hiçbir taşıyıcı, ikmal seferindeki başka bir taşıyıcıyı beklemez; ikmal zinciri kurulmaz.
+- **Karar 4:** hayati ihtiyaç, enerji ve ikmal önce gider. Bekleyen yük 12 saatte bir öncelik kazanır; hiçbir talep sürekli geride kalmaz. 5 tondan küçük yük, birleşmek için en çok 6 saat bekler. Saatte en çok 24 yeni yük planlanır.
+- **Karar 5:** otomatik varsayılandır. Oyuncu yarı otomatiği, elle taşımayı, kalıcı rotayı veya bir aracı ayırmayı seçebilir; ayrılan araca otomasyon dokunmaz. Sistem izinsiz bina veya araç yapmaz, yalnız önerir.
+- **Karar 6:** hava aracı ancak uçuş araştırılmışsa ve yerdeki en iyi seçenekten en az %25 fazla iş görüyorsa önerilir. YZ aynı kuralları, maliyeti ve bilgiyi kullanır.
+- **Karar 7:** yolda yakıtı biten araç kendi karolarımızdaysa yükünü oraya bırakır, başkası götürür. Başka yerdeyse 24 saat sonra sipariş yeniden malzeme ister; araçtaki yük eve döner. Varan araç, dönüş yakıtı yetmese de önce boşaltır.
+- **Karar 8:** malzemesi yolda olan şantiye işçi tutmaz; ekip, malzeme gelmeden 2 saat önce toplanır. O süre işçiler başka işte çalışır.
+- **Sınır:** yük tek gövde içinde taşınır. Uzay taşımacılığı için yalnız kayıt yapısı uygundur; gezegenler arası aktarma yoktur.
+- **Kanıt:** `tests/l1haul.test.ts`, `tests/l1view.test.ts`, `e2e/l1.e2e.mjs`, `bench/loj1/`.

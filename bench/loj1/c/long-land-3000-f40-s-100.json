@@ -17,54 +17,54 @@
  "crises": 0,
  "bad": 0,
  "impacts": 0,
- "hoursMining": 1016,
+ "hoursMining": 1007,
  "stock": {
   "silicate": 2995,
-  "carbon": 599,
+  "carbon": 598,
   "iron": 3000,
-  "copper": 800,
+  "copper": 798,
   "steel": 401,
   "wire": 200,
   "components": 100,
   "fuel": 60,
-  "block": 41,
+  "block": 40,
   "refractory": 21,
   "ceramic": 21,
-  "cell": 14
+  "cell": 16
  },
  "made": {
   "components": 133,
-  "wire": 316,
-  "steel": 740,
-  "wire.graphite": 13,
-  "block": 58,
-  "cell": 334,
+  "wire": 328,
+  "steel": 720,
+  "wire.graphite": 1,
+  "block": 56,
+  "cell": 336,
   "refractory": 274,
   "ceramic": 274,
-  "fuel.water": 3,
-  "fuel": 57
+  "fuel": 57,
+  "fuel.water": 3
  },
  "rework": 0,
  "heaps": [
   {
    "sector": 20,
    "own": true,
-   "t": 1404
+   "t": 1376
   },
   {
    "sector": 21,
    "own": true,
-   "t": 128033
+   "t": 129471
   },
   {
    "sector": 44,
    "own": false,
-   "t": 2140
+   "t": 2155
   },
   {
    "sector": 45,
    "own": false,
-   "t": 156279
+   "t": 157536
   }
  ],
  "drawn": [],
@@ -72,8 +72,8 @@
   "wire": {
    "mass": 997,
    "strength": 997,
-   "heat": 1003,
-   "loss": 1003
+   "heat": 1004,
+   "loss": 1004
   }
  },
  "kits": {
@@ -104,10 +104,10 @@
  },
  "end": {
   "water": 34738,
-  "silicate": 287340,
-  "carbon": 23055,
-  "iron": 80193,
-  "copper": 18223,
+  "silicate": 287383,
+  "carbon": 23092,
+  "iron": 80195,
+  "copper": 18190,
   "aluminum": 52238,
   "titanium": 8725,
   "lithium": 4750,
@@ -117,18 +117,18 @@
   "boron": 17472
  },
  "dug": {
-  "silicate": 6126,
-  "carbon": 2741,
-  "iron": 4832,
-  "copper": 3372
+  "silicate": 6083,
+  "carbon": 2704,
+  "iron": 4830,
+  "copper": 3405
  },
- "mined": 8888,
+ "mined": 8797,
  "rows": [
   {
    "day": 30,
    "people": 3241,
    "tiles": 32,
-   "mined": 6297,
+   "mined": 6279,
    "refined": 985,
    "assayed": 42,
    "techs": 17,
@@ -147,7 +147,7 @@
    "day": 60,
    "people": 3504,
    "tiles": 32,
-   "mined": 6342,
+   "mined": 6324,
    "refined": 1015,
    "assayed": 42,
    "techs": 20,
@@ -166,7 +166,7 @@
    "day": 90,
    "people": 3788,
    "tiles": 32,
-   "mined": 6755,
+   "mined": 6737,
    "refined": 1117,
    "assayed": 42,
    "techs": 23,
@@ -185,8 +185,8 @@
    "day": 120,
    "people": 4094,
    "tiles": 32,
-   "mined": 6968,
-   "refined": 1227,
+   "mined": 6955,
+   "refined": 1229,
    "assayed": 42,
    "techs": 31,
    "env": {},
@@ -204,8 +204,8 @@
    "day": 150,
    "people": 4426,
    "tiles": 32,
-   "mined": 7436,
-   "refined": 1417,
+   "mined": 7343,
+   "refined": 1395,
    "assayed": 42,
    "techs": 33,
    "env": {},
@@ -223,8 +223,8 @@
    "day": 180,
    "people": 4785,
    "tiles": 32,
-   "mined": 7571,
-   "refined": 1507,
+   "mined": 7478,
+   "refined": 1485,
    "assayed": 42,
    "techs": 33,
    "env": {},
@@ -242,8 +242,8 @@
    "day": 210,
    "people": 5178,
    "tiles": 32,
-   "mined": 7949,
-   "refined": 1599,
+   "mined": 7861,
+   "refined": 1579,
    "assayed": 42,
    "techs": 33,
    "env": {},
@@ -261,8 +261,8 @@
    "day": 240,
    "people": 5659,
    "tiles": 32,
-   "mined": 8084,
-   "refined": 1689,
+   "mined": 7996,
+   "refined": 1669,
    "assayed": 42,
    "techs": 33,
    "env": {},
@@ -280,8 +280,8 @@
    "day": 270,
    "people": 6191,
    "tiles": 32,
-   "mined": 8219,
-   "refined": 1779,
+   "mined": 8131,
+   "refined": 1759,
    "assayed": 42,
    "techs": 33,
    "env": {},
@@ -299,8 +299,8 @@
    "day": 300,
    "people": 6773,
    "tiles": 32,
-   "mined": 8354,
-   "refined": 1869,
+   "mined": 8266,
+   "refined": 1849,
    "assayed": 42,
    "techs": 33,
    "env": {},
@@ -318,8 +318,8 @@
    "day": 330,
    "people": 7410,
    "tiles": 32,
-   "mined": 8489,
-   "refined": 1959,
+   "mined": 8401,
+   "refined": 1939,
    "assayed": 42,
    "techs": 33,
    "env": {},
@@ -337,8 +337,8 @@
    "day": 360,
    "people": 8107,
    "tiles": 32,
-   "mined": 8870,
-   "refined": 2053,
+   "mined": 8779,
+   "refined": 2031,
    "assayed": 42,
    "techs": 33,
    "env": {},
@@ -355,5 +355,5 @@
  ],
  "errors": [],
  "sameAfterLoad": true,
- "msPerTick": 0.03438994213280061
+ "msPerTick": 0.027107421164383562
 }

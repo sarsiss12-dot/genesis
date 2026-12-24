@@ -4,7 +4,7 @@
   "pop": 50000,
   "abundance": 100,
   "ground": [
-   170304,
+   169452,
    749689
   ],
   "days": 40,
@@ -27,7 +27,7 @@
    "refined": 54,
    "claimOrdered": 83,
    "discovery": 98,
-   "claimDone": 157
+   "claimDone": 164
   },
   "finds": {
    "silicon": 98
@@ -91,11 +91,11 @@
   "tiles": 35,
   "of": 64,
   "gross": {
-   "mined": 10359,
-   "made": 1603,
+   "mined": 11211,
+   "made": 1633,
    "firstMined": 60,
-   "firstMade": 420,
-   "refined": 1454,
+   "firstMade": 240,
+   "refined": 1484,
    "firstRefined": 3240
   },
   "complexes": 16,
@@ -104,7 +104,7 @@
   "negativeStock": [],
   "events": {},
   "invalid": [],
-  "hash": "0ad5b03e784dd04433f2777083bcbba474a6ffb6ac804d12c389b31b154e90d8",
-  "ticksPerSecond": 12583
+  "hash": "7f1fb9dcf7db8639e9637b8f935096388a476d169117d0de4e80ff21c40d26b4",
+  "ticksPerSecond": 12148
  }
 ]

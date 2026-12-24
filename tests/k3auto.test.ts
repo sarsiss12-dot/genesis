@@ -97,7 +97,7 @@ describe('K3-6 room to grow', () => {
 });
 
 describe('K3-6 natural automation (nothing injected; zones, research and targets are player commands)', () => {
-  // LOJİSTİK-1: goods that have to travel shift what is built when. Of twelve such worlds eight widened a complex within 70 days before
+  // LOJİSTİK-1: goods that have to travel shift what is built when. Of twelve such worlds seven widened a complex within 70 days before
   // and four do now, with as many modules in all (bench/loj1/c/widening.txt); the wider hull is looked for in one that widens in both.
   it.each([['k21', 50_000, 0], ['t1-b', 100_000, 1]] as const)('single-tile zones share their land (%s, %i people): few new complexes, full ones widen, no demolition, no crisis, budgets hold', (seed, people, wide) => {
     const s = world(people, seed);

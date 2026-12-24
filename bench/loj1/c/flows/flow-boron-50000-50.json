@@ -4,7 +4,7 @@
   "pop": 50000,
   "abundance": 50,
   "ground": [
-   83492,
+   83501,
    410084
   ],
   "days": 40,
@@ -93,13 +93,13 @@
   "tiles": 34,
   "of": 64,
   "gross": {
-   "mined": 11646,
-   "made": 1999,
+   "mined": 11639,
+   "made": 1998,
    "firstMined": 60,
-   "firstMade": 420,
-   "refined": 1851,
+   "firstMade": 240,
+   "refined": 1850,
    "firstRefined": 3480,
-   "rework": 446
+   "rework": 444
   },
   "complexes": 16,
   "overLimit": 0,
@@ -107,7 +107,7 @@
   "negativeStock": [],
   "events": {},
   "invalid": [],
-  "hash": "698dde85a188982bf4e31c1a5fa449f9bdfc5c1832ee7201e8e18ab654985ad8",
-  "ticksPerSecond": 11460
+  "hash": "61ec84148d9e0a6667c8f4ecfdf13a3b8fdab398a48f9d2083309c4dd77d31ba",
+  "ticksPerSecond": 10746
  }
 ]

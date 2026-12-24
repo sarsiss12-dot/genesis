@@ -1040,6 +1040,17 @@ Prompt: [prompts/F6.3-CONTINUE.md](prompts/F6.3-CONTINUE.md) (bağlayıcı; önc
 - Durum: KISMEN
 - verify 430/430, UI e2e (bkz. rapor), M1/M6/M7, gerçek v11 kayıt fikstürü (F6.2 kodundan), A/B 6 senaryo × 3, 12 oyun görüntüsü, rapor. Gerçek Android cihaz KOŞULMADI (K1 kapısı kullanıcıda).
 
+## LOJİSTİK-1 — Kompleks bazlı stok, otomatik taşıma, lojistik paneli (P0)
+Prompt: [prompts/LOJISTIK-1.md](prompts/LOJISTIK-1.md). Taban `a4fa8be`; test edilen oyun kodu `07711c9`; rapor [reports/LOJISTIK-1](reports/LOJISTIK-1.md). Main merge/deploy yok; gezegenler arası taşıma, metan, fosfat, cüruf, bilim, yörünge ve asteroit başlatılmadı.
+
+- **IND21-04 A fiziksel stok ve göç — TAMAMLANDI** (`a52f9e3`, DEC-0109). Kanıt: `tests/l1stores.test.ts`, `bench/loj1/c/books/`.
+- **IND21-04 B taşıma ve otomasyon — TAMAMLANDI** (`ba213cf`, `07711c9`, DEC-0110). Kanıt: `tests/l1haul.test.ts`, `bench/loj1/`.
+- **IND21-04 C panel, harita, gizlilik — TAMAMLANDI, emülasyon** (`42cb9d7`, `07711c9`). Kanıt: `tests/l1view.test.ts`, `e2e/l1.e2e.mjs`, görüntüler.
+- **VDES-09 genel malzeme taşıma — TAMAMLANDI** (`ba213cf`).
+- **Kabul — KISMEN**: gerçek Android ve gerçek ağ KOŞULMADI (KI-0001, KI-0002); kalan bulgular KI-0078.
+- **IND21-07 yol üstünde yakıt alan uzun taşıma — PLAN** (KI-0078).
+- **Açık bağımlılıklar:** IND21-05, IND21-06, IND21-07, IND2-08, IND2-10, IND2-12, VDES-05, VDES-07, AST-01 – AST-04. Bilim → yörünge → uzay araçları → asteroit → koloni sırası değişmedi.
+
 ## ARAÇ-TASARIM-3 — Araç dengesi, gezegen fiziği, atmosferik uçuş, YZ tasarımı (P0)
 Prompt: [prompts/ARAC-TASARIM-3.md](prompts/ARAC-TASARIM-3.md). Taban `34e4113`; test edilen oyun kodu `a4fa8be`; rapor [reports/ARAC-TASARIM-3](reports/ARAC-TASARIM-3.md). Main merge/deploy yok; yörünge, asteroit, bilim ve kompleks bazlı stok başlatılmadı.
 
