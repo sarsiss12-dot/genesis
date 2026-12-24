@@ -1,0 +1,102 @@
+[
+ {
+  "kind": "aquatic",
+  "pop": 500000,
+  "abundance": 100,
+  "ground": [
+   223967,
+   1116486
+  ],
+  "days": 40,
+  "start": {
+   "tiles": 25,
+   "known": 27,
+   "assayed": 3,
+   "found": [
+    "silicate",
+    "carbon",
+    "iron",
+    "copper"
+   ]
+  },
+  "firstHour": {
+   "mined": 1,
+   "analysed": 18,
+   "claimOrdered": 83,
+   "refined": 97,
+   "discovery": 106,
+   "explored": 122,
+   "claimDone": 129
+  },
+  "finds": {
+   "silicon": 106,
+   "aluminum": 116,
+   "phosphate": 244
+  },
+  "claims": [
+   {
+    "sector": 26,
+    "at": 84,
+    "won": true
+   }
+  ],
+  "targets": [
+   "s9: silicate (kendi karo)"
+  ],
+  "mineTile": 9,
+  "rows": [
+   {
+    "day": 0,
+    "people": 500000,
+    "tiles": 25
+   },
+   {
+    "day": 10,
+    "people": 510090,
+    "tiles": 26
+   },
+   {
+    "day": 20,
+    "people": 520384,
+    "tiles": 26
+   },
+   {
+    "day": 30,
+    "people": 530886,
+    "tiles": 26
+   },
+   {
+    "day": 40,
+    "people": 541600,
+    "tiles": 26
+   }
+  ],
+  "minPeople": 500000,
+  "explored": 44,
+  "analysed": 35,
+  "tiles": 26,
+  "of": 64,
+  "gross": {
+   "mined": 25096,
+   "made": 4773,
+   "firstMined": 60,
+   "firstMade": 240,
+   "env": {
+    "stone": 568,
+    "clay": 841,
+    "organic": 356,
+    "rust": 167
+   },
+   "refined": 4309,
+   "firstRefined": 5820
+  },
+  "complexes": 45,
+  "overLimit": 0,
+  "outOfSync": 0,
+  "negativeStock": [],
+  "events": {},
+  "invalid": [],
+  "hash": "6d67499ebd032935a7cadc1471f631c1360cb14716c6e021cbc4ff8ab76a3211",
+  "ticksPerSecond": 10889
+ }
+]

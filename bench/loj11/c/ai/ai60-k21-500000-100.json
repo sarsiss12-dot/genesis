@@ -1,0 +1,663 @@
+{
+ "seed": "k21",
+ "abundance": 100,
+ "days": 60,
+ "mapped": [
+  [
+   47,
+   32,
+   26,
+   32
+  ],
+  [
+   47,
+   32,
+   32,
+   32
+  ],
+  [
+   47,
+   32,
+   32,
+   32
+  ],
+  [
+   47,
+   32,
+   32,
+   32
+  ],
+  [
+   47,
+   32,
+   32,
+   32
+  ],
+  [
+   47,
+   32,
+   32,
+   32
+  ],
+  [
+   47,
+   32,
+   32,
+   32
+  ],
+  [
+   47,
+   32,
+   32,
+   32
+  ],
+  [
+   47,
+   32,
+   32,
+   32
+  ],
+  [
+   47,
+   32,
+   32,
+   32
+  ],
+  [
+   47,
+   32,
+   32,
+   32
+  ],
+  [
+   47,
+   32,
+   32,
+   32
+  ]
+ ],
+ "board": {
+  "asked": 225,
+  "worked": 43
+ },
+ "valid": [],
+ "states": [
+  {
+   "id": 16,
+   "player": true,
+   "style": "mechanical",
+   "known": 47,
+   "designs": [],
+   "fleet": []
+  },
+  {
+   "id": 17,
+   "player": false,
+   "style": "biological",
+   "known": 32,
+   "designs": [
+    {
+     "id": 1,
+     "rev": 1,
+     "day": 32,
+     "cls": "land",
+     "role": "scout",
+     "tpl": "std",
+     "parts": "b_carapace b_legs b_metabolic b_fat b_probe b_gut",
+     "pieces": [],
+     "cost": 75,
+     "look": {
+      "cls": "land",
+      "style": "biological",
+      "parts": {
+       "hull": "b_carapace",
+       "drive": "b_legs",
+       "power": "b_metabolic",
+       "tank": "b_fat",
+       "sensor": "b_probe",
+       "life": "b_gut"
+      },
+      "seed": 1192292439,
+      "art": {
+       "style": "shell",
+       "base": "carbon",
+       "craft": "organic",
+       "mark": 10362996
+      },
+      "forms": {
+       "hull": 2,
+       "drive": 3
+      },
+      "place": {
+       "tank": {
+        "x": 0,
+        "y": 0,
+        "rot": 4,
+        "scale": 1250
+       }
+      }
+     }
+    },
+    {
+     "id": 2,
+     "rev": 1,
+     "day": 37,
+     "cls": "land",
+     "role": "transport",
+     "tpl": "std",
+     "parts": "b_carapace b_legs b_metabolic b_crop b_eyes b_gut",
+     "pieces": [],
+     "cost": 77,
+     "look": {
+      "cls": "land",
+      "style": "biological",
+      "parts": {
+       "hull": "b_carapace",
+       "drive": "b_legs",
+       "power": "b_metabolic",
+       "tank": "b_crop",
+       "sensor": "b_eyes",
+       "life": "b_gut"
+      },
+      "seed": 988210827,
+      "art": {
+       "style": "shell",
+       "base": "carbon",
+       "craft": "organic",
+       "mark": 10362996
+      },
+      "forms": {
+       "hull": 2,
+       "drive": 3,
+       "sensor": 1
+      },
+      "place": {
+       "tank": {
+        "x": 0,
+        "y": 0,
+        "rot": 4,
+        "scale": 1250
+       },
+       "sensor": {
+        "x": 180,
+        "y": 60,
+        "rot": -14,
+        "scale": 920
+       }
+      }
+     }
+    },
+    {
+     "id": 1,
+     "rev": 2,
+     "day": 54,
+     "cls": "land",
+     "role": "scout",
+     "tpl": null,
+     "parts": "b_carapace b_legs b_metabolic b_fat b_probe b_gut",
+     "pieces": [
+      "b_fat",
+      "b_fat"
+     ],
+     "cost": 93,
+     "look": {
+      "cls": "land",
+      "style": "biological",
+      "parts": {
+       "hull": "b_carapace",
+       "drive": "b_legs",
+       "power": "b_metabolic",
+       "tank": "b_fat",
+       "sensor": "b_probe",
+       "life": "b_gut"
+      },
+      "seed": 1192292439,
+      "art": {
+       "style": "shell",
+       "base": "carbon",
+       "craft": "organic",
+       "mark": 10362996
+      },
+      "forms": {
+       "hull": 2,
+       "drive": 3
+      },
+      "place": {
+       "tank": {
+        "x": 0,
+        "y": 0,
+        "rot": 4,
+        "scale": 1250
+       }
+      },
+      "pieces": [
+       {
+        "n": 1,
+        "part": "b_fat",
+        "on": "belly",
+        "x": -420,
+        "y": 43,
+        "rot": 0,
+        "scale": 1000
+       },
+       {
+        "n": 2,
+        "part": "b_fat",
+        "on": "belly",
+        "x": -140,
+        "y": -124,
+        "rot": 0,
+        "scale": 1000
+       }
+      ]
+     }
+    }
+   ],
+   "fleet": [
+    {
+     "id": 5350,
+     "bp": 2,
+     "rev": 1,
+     "cls": "land",
+     "km": 46722,
+     "pieces": [],
+     "range": 4166
+    },
+    {
+     "id": 5380,
+     "bp": 1,
+     "rev": 2,
+     "cls": "land",
+     "km": 23593,
+     "pieces": [
+      "b_fat",
+      "b_fat"
+     ],
+     "range": 10909
+    },
+    {
+     "id": 5402,
+     "bp": 1,
+     "rev": 2,
+     "cls": "land",
+     "km": 16852,
+     "pieces": [
+      "b_fat",
+      "b_fat"
+     ],
+     "range": 10909
+    },
+    {
+     "id": 5863,
+     "bp": 2,
+     "rev": 1,
+     "cls": "land",
+     "km": 33705,
+     "pieces": [],
+     "range": 4166
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "player": false,
+   "style": "mechanical",
+   "known": 32,
+   "designs": [
+    {
+     "id": 1,
+     "rev": 1,
+     "day": 6,
+     "cls": "land",
+     "role": "scout",
+     "tpl": "env",
+     "parts": "m_frame m_wheels m_cells m_tank_s m_sampler m_thermal",
+     "pieces": [],
+     "cost": 228,
+     "look": {
+      "cls": "land",
+      "style": "mechanical",
+      "parts": {
+       "hull": "m_frame",
+       "drive": "m_wheels",
+       "power": "m_cells",
+       "tank": "m_tank_s",
+       "sensor": "m_sampler",
+       "protect": "m_thermal"
+      },
+      "seed": 1389812915,
+      "art": {
+       "style": "strata",
+       "base": "carbon",
+       "mark": 15651546
+      },
+      "forms": {
+       "hull": 1,
+       "drive": 1,
+       "tank": 1,
+       "protect": 1
+      },
+      "place": {
+       "tank": {
+        "x": 80,
+        "y": -50,
+        "rot": 0,
+        "scale": 1000
+       },
+       "protect": {
+        "x": -30,
+        "y": 0,
+        "rot": -4,
+        "scale": 1150
+       }
+      }
+     }
+    },
+    {
+     "id": 1,
+     "rev": 2,
+     "day": 7,
+     "cls": "land",
+     "role": "scout",
+     "tpl": null,
+     "parts": "m_frame m_wheels m_cells m_tank_l m_sampler m_thermal",
+     "pieces": [],
+     "cost": 300,
+     "look": {
+      "cls": "land",
+      "style": "mechanical",
+      "parts": {
+       "hull": "m_frame",
+       "drive": "m_wheels",
+       "power": "m_cells",
+       "tank": "m_tank_l",
+       "sensor": "m_sampler",
+       "protect": "m_thermal"
+      },
+      "seed": 1389812915,
+      "art": {
+       "style": "strata",
+       "base": "carbon",
+       "mark": 15651546
+      },
+      "forms": {
+       "hull": 1,
+       "drive": 1,
+       "tank": 1,
+       "protect": 1
+      },
+      "place": {
+       "tank": {
+        "x": 80,
+        "y": -50,
+        "rot": 0,
+        "scale": 1000
+       },
+       "protect": {
+        "x": -30,
+        "y": 0,
+        "rot": -4,
+        "scale": 1150
+       }
+      }
+     }
+    },
+    {
+     "id": 1,
+     "rev": 3,
+     "day": 22,
+     "cls": "land",
+     "role": "scout",
+     "tpl": "light",
+     "parts": "m_frame m_wheels m_cells m_tank_l m_sampler m_thermal",
+     "pieces": [],
+     "cost": 396,
+     "look": {
+      "cls": "land",
+      "style": "mechanical",
+      "parts": {
+       "hull": "m_frame",
+       "drive": "m_wheels",
+       "power": "m_cells",
+       "tank": "m_tank_l",
+       "sensor": "m_sampler",
+       "protect": "m_thermal"
+      },
+      "seed": 1389812915,
+      "art": {
+       "style": "strata",
+       "base": "carbon",
+       "mark": 15651546
+      },
+      "forms": {
+       "hull": 1,
+       "drive": 1,
+       "tank": 1,
+       "protect": 1
+      },
+      "place": {
+       "tank": {
+        "x": 80,
+        "y": -50,
+        "rot": 0,
+        "scale": 1000
+       },
+       "protect": {
+        "x": -30,
+        "y": 0,
+        "rot": -4,
+        "scale": 1150
+       }
+      }
+     }
+    }
+   ],
+   "fleet": [
+    {
+     "id": 990,
+     "bp": 1,
+     "rev": 2,
+     "cls": "land",
+     "km": 24469,
+     "pieces": [],
+     "range": 7500
+    },
+    {
+     "id": 1004,
+     "bp": 1,
+     "rev": 2,
+     "cls": "land",
+     "km": 32196,
+     "pieces": [],
+     "range": 7500
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "player": false,
+   "style": "biological",
+   "known": 32,
+   "designs": [
+    {
+     "id": 1,
+     "rev": 1,
+     "day": 29,
+     "cls": "land",
+     "role": "scout",
+     "tpl": "std",
+     "parts": "b_carapace b_legs b_metabolic b_fat b_probe b_gut",
+     "pieces": [],
+     "cost": 75,
+     "look": {
+      "cls": "land",
+      "style": "biological",
+      "parts": {
+       "hull": "b_carapace",
+       "drive": "b_legs",
+       "power": "b_metabolic",
+       "tank": "b_fat",
+       "sensor": "b_probe",
+       "life": "b_gut"
+      },
+      "seed": 720785380,
+      "art": {
+       "style": "shell",
+       "base": "carbon",
+       "craft": "organic",
+       "mark": 7623994
+      },
+      "forms": {
+       "hull": 1,
+       "drive": 3
+      },
+      "place": {
+       "tank": {
+        "x": 80,
+        "y": 60,
+        "rot": -4,
+        "scale": 850
+       }
+      }
+     }
+    },
+    {
+     "id": 4,
+     "rev": 1,
+     "day": 33,
+     "cls": "land",
+     "role": "transport",
+     "tpl": "std",
+     "parts": "b_carapace b_legs b_metabolic b_crop b_eyes b_gut",
+     "pieces": [],
+     "cost": 77,
+     "look": {
+      "cls": "land",
+      "style": "biological",
+      "parts": {
+       "hull": "b_carapace",
+       "drive": "b_legs",
+       "power": "b_metabolic",
+       "tank": "b_crop",
+       "sensor": "b_eyes",
+       "life": "b_gut"
+      },
+      "seed": 2493303423,
+      "art": {
+       "style": "shell",
+       "base": "carbon",
+       "craft": "organic",
+       "mark": 7623994
+      },
+      "forms": {
+       "hull": 1,
+       "drive": 3
+      },
+      "place": {
+       "tank": {
+        "x": 80,
+        "y": 60,
+        "rot": -4,
+        "scale": 850
+       },
+       "sensor": {
+        "x": -90,
+        "y": -50,
+        "rot": -14,
+        "scale": 1150
+       }
+      }
+     }
+    },
+    {
+     "id": 1,
+     "rev": 2,
+     "day": 41,
+     "cls": "land",
+     "role": "scout",
+     "tpl": null,
+     "parts": "b_carapace b_legs b_metabolic b_fat b_probe b_gut",
+     "pieces": [
+      "b_fat"
+     ],
+     "cost": 84,
+     "look": {
+      "cls": "land",
+      "style": "biological",
+      "parts": {
+       "hull": "b_carapace",
+       "drive": "b_legs",
+       "power": "b_metabolic",
+       "tank": "b_fat",
+       "sensor": "b_probe",
+       "life": "b_gut"
+      },
+      "seed": 720785380,
+      "art": {
+       "style": "shell",
+       "base": "carbon",
+       "craft": "organic",
+       "mark": 7623994
+      },
+      "forms": {
+       "hull": 1,
+       "drive": 3
+      },
+      "place": {
+       "tank": {
+        "x": 80,
+        "y": 60,
+        "rot": -4,
+        "scale": 850
+       }
+      },
+      "pieces": [
+       {
+        "n": 1,
+        "part": "b_fat",
+        "on": "belly",
+        "x": -420,
+        "y": 43,
+        "rot": 0,
+        "scale": 1000
+       }
+      ]
+     }
+    }
+   ],
+   "fleet": [
+    {
+     "id": 4274,
+     "bp": 1,
+     "rev": 2,
+     "cls": "land",
+     "km": 4555,
+     "pieces": [
+      "b_fat"
+     ],
+     "range": 7843
+    },
+    {
+     "id": 4317,
+     "bp": 1,
+     "rev": 2,
+     "cls": "land",
+     "km": 9110,
+     "pieces": [
+      "b_fat"
+     ],
+     "range": 7843
+    },
+    {
+     "id": 4386,
+     "bp": 4,
+     "rev": 1,
+     "cls": "land",
+     "km": 89422,
+     "pieces": [],
+     "range": 4081
+    }
+   ]
+  }
+ ]
+}

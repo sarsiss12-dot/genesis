@@ -1,0 +1,8 @@
+== boron:3000:l1-a: 7 emir, ortanca 30 sa; sanayi 92/263, inşa 610 (taşıma 32), nüfus 3381
+  g3.3 Kara gözcüsü/land iş 700: 31 sa — iş (sanayi eksik) 31
+  g3.5 Kara gözcüsü/land iş 700: 51 sa — tesis meşgul (sırada) 26 · iş (sanayi eksik) 25
+  g6.0 Uzun menzil Kara taşıyıcısı/land iş 920: 30 sa — iş (sanayi eksik) 29 · tesis meşgul (sırada) 1
+  g7.5 Uzun menzil Kara taşıyıcısı/land iş 920: 30 sa — iş (sanayi eksik) 29 · tesis meşgul (sırada) 1
+  g10.2 Uzun menzil Kara taşıyıcısı/land iş 920: 32 sa — iş (sanayi eksik) 32
+  g11.8 yenileme Kara gözcüsü/land iş 100: 4 sa — iş (sanayi eksik) 4
+  g13.5 yenileme Kara gözcüsü/land iş 100: 4 sa — iş (sanayi eksik) 4

@@ -17,7 +17,7 @@ import { hashState, Session } from '../src/sim/session';
 import { DEFAULT_SPECIES } from '../src/sim/species';
 import { addTo, groundId, openStore, pairs, put, storesAt, sumOf, useAt, watchBooks } from '../src/sim/stores';
 import { MATERIALS, type Body, type Colony, type Material, type MaterialMap, type PoliticalState, type Unit } from '../src/sim/types';
-import { docks, figuresOf, latest, newBook, newDesign, rangeCheck, spawnVehicle, template } from '../src/sim/vehicles';
+import { asLook, docks, figuresOf, latest, newBook, newDesign, rangeCheck, spawnVehicle, statsOn, template } from '../src/sim/vehicles';
 import { DEFAULT_CONFIG } from '../src/sim/worldgen';
 import { setStock } from './stock';
 
@@ -305,6 +305,17 @@ describe('LOJİSTİK-1.1 B: what a carrier is worth', () => {
     expect(loadSave(createSave(w.s.state, [])).state.states.find((x) => x.id === w.st.id)!.life!.colonies[0]!.dug).toEqual(col.dug);
     col.dug = [1, 2, -1];
     expect(validateState(w.s.state).join()).toContain('bad digging books');
+  });
+  it('figures kept for several loads are those of a fresh look, whatever was asked before, and go with what they were made of', () => {
+    const w = world('l1-a');
+    const parts = template('land', 'transport', 'mechanical');
+    const look = () => asLook({ cls: 'land', style: 'mechanical', parts, seed: 0 });
+    const asked = look();
+    for (const t of [0, 20, 0, 7, ...Array.from({ length: 20 }, (_, i) => i), 0, 20]) expect(statsOn(asked, w.body, t)).toEqual(statsOn(look(), w.body, t));
+    expect(statsOn(asked, w.body, 20)).toBe(statsOn(asked, w.body, 20));
+    expect(statsOn(asked, w.body, 20).speedKmh).toBeLessThan(statsOn(asked, w.body).speedKmh);
+    asked.q = [1300, 1300, 1300, 1300];
+    expect(statsOn(asked, w.body)).toEqual(statsOn({ ...look(), q: asked.q }, w.body));
   });
   it('one that stands about is used before another is bought, and one is made at a time', () => {
     const w = market(300);

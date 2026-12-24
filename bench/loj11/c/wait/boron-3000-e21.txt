@@ -1,0 +1,9 @@
+== boron:3000:e21: 8 emir, ortanca 44 sa; sanayi 119/264, inşa 607 (taşıma 49), nüfus 3381
+  g3.5 Deniz gözcüsü/sea iş 780: 26 sa — iş (sanayi eksik) 26
+  g3.8 Deniz gözcüsü/sea iş 780: 47 sa — iş (sanayi eksik) 26 · tesis meşgul (sırada) 21
+  g4.7 Çözücü yakıtlı Deniz taşıyıcısı/sea iş 860: 57 sa — iş (sanayi eksik) 30 · tesis meşgul (sırada) 27
+  g7.0 Derin gözcüsü/sub iş 1020: 34 sa — iş (sanayi eksik) 33 · tesis meşgul (sırada) 1
+  g8.0 Derin gözcüsü/sub iş 1020: 44 sa — iş (sanayi eksik) 33 · tesis meşgul (sırada) 11
+  g10.5 yenileme Derin gözcüsü/sub iş 100: 3 sa — iş (sanayi eksik) 3
+  g10.5 yenileme Derin gözcüsü/sub iş 100: 7 sa — tesis meşgul (sırada) 4 · iş (sanayi eksik) 3
+  g22.5 Çözücü yakıtlı Deniz taşıyıcısı/sea iş 860: 56 sa — iş (sanayi eksik) 50 · sanayi işçisi yok 6

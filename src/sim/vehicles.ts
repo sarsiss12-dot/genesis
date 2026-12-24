@@ -269,19 +269,24 @@ export function statsOf(d: Build): VehicleStats {
   return s;
 }
 type Ground = Parameters<typeof envOf>[0];
-const HERE = new WeakMap<object, { env: Env; loadT: number; parts: VehicleParts; pieces: unknown; q: unknown; fig: unknown; s: VehicleStats }>();
+const HERE = new WeakMap<object, { env: Env; parts: VehicleParts; pieces: unknown; q: unknown; fig: unknown; by: Map<number, VehicleStats> }>();
+/** Loads answered for one look: a carrier is asked empty and full in turn. */
+const LOADS_KEPT = 8;
 /**
  * ARAÇ-TASARIM-3: the figures of a vehicle on a body, with what it carries (t): its g and liquid, and for aircraft its air.
- * A vehicle from before has the same figures everywhere, as it had. One answer is kept per look: it is asked for every tick.
+ * A vehicle from before has the same figures everywhere, as it had. The last answers are kept per look: it is asked for every tick.
  */
 export function statsOn(d: Build, body: Ground, loadT = 0): VehicleStats {
   if (!d.fig) return statsOf(d);
   const env = envOf(body);
-  const had = HERE.get(d);
-  if (had && had.env === env && had.loadT === loadT && had.parts === d.parts && had.pieces === d.pieces && had.q === d.q && had.fig === d.fig) return had.s;
+  let had = HERE.get(d);
+  if (!had || had.env !== env || had.parts !== d.parts || had.pieces !== d.pieces || had.q !== d.q || had.fig !== d.fig) HERE.set(d, (had = { env, parts: d.parts, pieces: d.pieces, q: d.q, fig: d.fig, by: new Map() }));
+  const known = had.by.get(loadT);
+  if (known) return known;
   const s = readStats(d, env, loadT);
   Object.freeze(s.cost);
-  HERE.set(d, { env, loadT, parts: d.parts, pieces: d.pieces, q: d.q, fig: d.fig, s: Object.freeze(s) });
+  if (had.by.size >= LOADS_KEPT) had.by.clear();
+  had.by.set(loadT, Object.freeze(s));
   return s;
 }
 /** Figures of a design on a body, at base quality or at that of a stock. */

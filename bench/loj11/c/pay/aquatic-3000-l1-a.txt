@@ -1,0 +1,2 @@
+== aquatic/3000/l1-a 60 gün, karo 625 km · ekip 7268 t, 5794 bin ton-km, 37960 kişi-saat · araç 845 t, 575 bin ton-km, yakıt ve aşınma 16 puan (= 807 kişi-saat) · bekleme p50 7 p95 12 sa · yolda 0 t, kayıp 0 t · taşıyıcı emri 1, taşıyıcı 1
+  #1220 sea gün 13.7: 845 t (18.2/gün, ekibin geçemediği 0 t), 73805 km, 3620 kişi-saat kurtardı, işletme 16 puan, bedel 184 puan → gerçekte 152 gün, son yük gün 52 | gün 9.8 emir sea: env 18.4 t/gün 3 kişi 219 gün, var 0 (taşıma 72 saattir yetişmiyor) | 1>0 820, 0>2 10, 2>5 5, 5>9 5

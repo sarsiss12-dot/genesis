@@ -926,7 +926,9 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 ## DEC-0113 · 2026-12-24 · KABUL — Taşımanın tek maliyet modeli (LOJİSTİK-1.1 B)
 - **Karar 1:** ekip ve araç aynı ölçüyle karşılaştırılır. Ekipte yolun kişi-saati; araçta yakıt, aşınma, bakım bileşeni, dolum ve yükleme süresi, bir kez de aracın bedeli sayılır. Boşta işçi veya bol malzeme yarı değerle sayılır.
 - **Karar 2:** nüfusa göre araç kotası yoktur. Taşıyıcı ancak düzenli yükte bedelini **120 günde**, yük birikmişse 240 günde çıkarıyorsa önerilir. Yürüyerek gidilemeyen yolda bu şart aranmaz.
-- **Karar 3:** beklenen yük, 20 günlük ve 2 günlük hareketin küçüğüdür; ilk haftaların stok doldurma telaşı araç almaya yetmez. Boşta uygun araç varken ve biri yapılırken yenisi önerilmez.
+- **Karar 3:** beklenen yük, 20 günlük ve 2 günlük hareketin küçüğüdür. Bunun ne kadar süreceği de hesaplanır: depolar ve hedef stoklar dolana kadar bugünkü trafik, sonra yalnız günlük tüketim kadar trafik. Bir aracın yerinden varamayacağı yol ona sayılmaz.
+- **Karar 3b:** 240 günlük süre yalnız yükün saatlerdir beklediği yola giden araç içindir. Boşta uygun araç varken ve biri yapılırken yenisi önerilmez.
+- **Neden:** ilk sürüm doldurma trafiğini kalıcı sayıyordu; YZ sucul 500 bin kişide 60 günde 14 taşıyıcı yaptı ve sonuncular bedelini 75 yerine 200 – 260 günde çıkarıyordu. Düzeltmeyle 4 taşıyıcı yapıyor; bekleme uzamadı.
 - **Karar 4:** YZ, oyuncuya gösterilen öneri ve oyuncunun verdiği izin (Lojistik sekmesinde "Kendiliğinden") aynı hesabı kullanır. İzin varsayılan olarak kapalıdır.
 - **Karar 5:** DEC-0110 Karar 6'daki hava aracı için "%25 fazla iş" kuralı bu hesapla değişti; hava aracı da diğerleri gibi bedelini çıkarmalıdır. Teknoloji, hava yoğunluğu, yerçekimi ve erişim kuralları aynıdır.
 - **Kanıt:** `tests/l11legs.test.ts`, `tests/l1haul.test.ts`, `bench/loj11/b/`, `bench/loj11/c/freight/`.

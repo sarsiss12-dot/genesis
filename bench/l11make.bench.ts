@@ -22,7 +22,7 @@ const KINDS: Record<string, SpeciesDesign> = {
 it('make', () => {
   const e = process.env;
   for (const kind of (e.KIND ?? 'land').split(',')) for (const pop of (e.POP ?? '50000').split(',').map(Number)) for (const seed of (e.SEED ?? 'saha').split(',')) {
-    const s = Session.fromConfig({ ...DEFAULT_CONFIG, seed, species: KINDS[kind]!, demoAssets: false, homeworld: 'fitted', startPopulation: pop });
+    const s = Session.fromConfig({ ...DEFAULT_CONFIG, seed, species: KINDS[kind]!, demoAssets: false, homeworld: 'fitted', ...(process.env.STYLE ? { vehicleStyle: process.env.STYLE as 'biological' } : {}), startPopulation: pop });
     const st = s.state.states[0]!;
     const col = st.life!.colonies[0]!;
     const b = findBody(s.state, col.bodyId)!;

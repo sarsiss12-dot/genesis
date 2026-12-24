@@ -163,6 +163,9 @@ async function natural(page, baseUrl, check, c) {
   await start(page, baseUrl, c);
   const log = [];
   const at = {};
+  // The way of building really is the one asked for: its recipes are the same, its vehicles and looks are not.
+  const style = await run(page, 'return st.vehicles.style');
+  check(`l11 natural (${n}): the world is ${c.bio ? 'bio-organic' : 'mechanical'} as chosen`, style === (c.bio ? 'biological' : 'mechanical'), style);
   const goals = [['steel', 100], ['components', 50], ['alloy', 50]];
   const now = () => run(page, 'return Math.floor(g.state.tick / 60)');
   const h0 = await now();
@@ -210,7 +213,7 @@ async function natural(page, baseUrl, check, c) {
   const end = await run(page, 'return { stock: { ...col.stock }, finals: (col.finals ?? []).map((o) => [o.material, o.made, o.count]), lying: col.stores.reduce((a, s) => { for (const [m, v] of Object.entries(s.stock)) a[m] = (a[m] ?? 0) + v; return a; }, {}), road: (col.loads ?? []).length, neg: col.stores.some((s) => Object.values(s.stock).some((v) => v < 0)) }');
   await fromBar(page, 'alloy');
   await shot(page, 'b3-alloy-end', n);
-  const r = { world: c, at, taps: count.taps, panels: count.panels, seconds: Math.round((Date.now() - t0) / 1000), log, pre, end };
+  const r = { world: c, style, at, taps: count.taps, panels: count.panels, seconds: Math.round((Date.now() - t0) / 1000), log, pre, end };
   check(`l11 natural (${n}): from an untouched start structural alloy, components and light alloy are made by taps on what the detail proposes`, goals.every(([m]) => at[m] !== undefined) && !end.neg, JSON.stringify({ at, taps: count.taps, finals: end.finals }));
   return r;
 }

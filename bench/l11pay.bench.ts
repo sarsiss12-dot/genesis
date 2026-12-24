@@ -28,7 +28,7 @@ const sum = (m?: object) => Object.values(m ?? {}).reduce((a: number, v) => a + 
 it('pay', () => {
   const e = process.env;
   const [kind, pop, seed, days] = [e.KIND ?? 'land', Number(e.POP ?? 50000), e.SEED ?? 'l1-a', Number(e.DAYS ?? 60)];
-  const s = Session.fromConfig({ ...DEFAULT_CONFIG, seed, species: KINDS[kind]!, demoAssets: false, homeworld: 'fitted', startPopulation: pop });
+  const s = Session.fromConfig({ ...DEFAULT_CONFIG, seed, species: KINDS[kind]!, demoAssets: false, homeworld: 'fitted', ...(process.env.STYLE ? { vehicleStyle: process.env.STYLE as 'biological' } : {}), startPopulation: pop });
   const st = s.state.states[0]!;
   s.submit({ issuer: 'host', cmd: { type: 'setController', stateId: st.id, controller: 'ai' } });
   const col = st.life!.colonies[0]!;

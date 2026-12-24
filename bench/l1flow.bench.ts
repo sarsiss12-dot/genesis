@@ -26,7 +26,7 @@ const sum = (m?: object) => Object.values(m ?? {}).reduce((a: number, v) => a + 
 it('flow', () => {
   const e = process.env;
   for (const kind of (e.KIND ?? 'land').split(',')) for (const pop of (e.POP ?? '50000').split(',').map(Number)) for (const seed of (e.SEED ?? 'l1-a').split(',')) {
-    const s = Session.fromConfig({ ...DEFAULT_CONFIG, seed, species: KINDS[kind]!, demoAssets: false, homeworld: 'fitted', startPopulation: pop });
+    const s = Session.fromConfig({ ...DEFAULT_CONFIG, seed, species: KINDS[kind]!, demoAssets: false, homeworld: 'fitted', ...(process.env.STYLE ? { vehicleStyle: process.env.STYLE as 'biological' } : {}), startPopulation: pop });
     const st = s.state.states[0]!;
     if (e.CTRL !== 'human') s.submit({ issuer: 'host', cmd: { type: 'setController', stateId: st.id, controller: 'ai' } });
     const col = st.life!.colonies[0]! as Colony & { stores?: { id: number; stock: object }[]; loads?: { step: string; stock: object; teams?: number; born: number; leave?: number; at?: number; id: number; unit?: number }[]; strain?: number; lost?: object };

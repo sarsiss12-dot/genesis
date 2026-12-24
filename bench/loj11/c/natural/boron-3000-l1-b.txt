@@ -1,0 +1,5 @@
+boron/3000/l1-b g10: nüfus 3059 maden 2 raf 1 atö 1 depo 3 emir 1 | stok 6193 çıkan 4180 üretilen 498 raf.ürün 375 | çelik 35 bileşen 100 | yük 8/2 ekip 16
+boron/3000/l1-b g20: nüfus 3121 maden 2 raf 1 atö 1 depo 3 emir 2 | stok 7647 çıkan 6340 üretilen 915 raf.ürün 773 | çelik 130 bileşen 98 | yük 0/0 ekip 2
+boron/3000/l1-b g30: nüfus 3184 maden 2 raf 1 atö 1 depo 4 emir 0 | stok 8196 çıkan 7603 üretilen 1503 raf.ürün 1359 | çelik 400 bileşen 100 | yük 0/0 ekip 0
+boron/3000/l1-b g40: nüfus 3248 maden 2 raf 1 atö 1 depo 4 emir 0 | stok 8190 çıkan 7673 üretilen 1538 raf.ürün 1394 | çelik 400 bileşen 100 | yük 0/1 ekip 0
+{"kind":"boron","pop":3000,"seed":"l1-b","days":40,"crises":0,"orders":31,"vehicles":4,"firstMined":1,"firstMade":4,"firstRefined":66,"fullMineHours":9,"plantNoInputHours":7,"loads":696,"carriedT":12661,"tonHours":22928,"byVehicleT":905,"carriers":["land 689t 46284km","land+ 176t 12509km"],"strainedHours":314,"haulPersonHours":40400,"waitP50":2.5,"waitP95":12,"orderMatHours":88,"errors":[],"round":true,"ms":6165}

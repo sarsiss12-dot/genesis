@@ -34,7 +34,7 @@ interface AnyCol { stock: MaterialMap; stores?: { stock: MaterialMap }[]; loads?
 it('books', () => {
   const e = process.env;
   const kind = e.KIND ?? 'land';
-  const s = Session.fromConfig({ ...DEFAULT_CONFIG, seed: e.SEED ?? 'l1-a', species: KINDS[kind]!, demoAssets: false, homeworld: 'fitted', startPopulation: Number(e.POP ?? 50000) });
+  const s = Session.fromConfig({ ...DEFAULT_CONFIG, seed: e.SEED ?? 'l1-a', species: KINDS[kind]!, demoAssets: false, homeworld: 'fitted', ...(process.env.STYLE ? { vehicleStyle: process.env.STYLE as 'biological' } : {}), startPopulation: Number(e.POP ?? 50000) });
   const st = s.state.states[0]!;
   const real = st.life!.colonies[0]!;
   const col = real as unknown as AnyCol;

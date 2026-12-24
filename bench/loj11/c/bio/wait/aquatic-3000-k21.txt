@@ -1,0 +1,7 @@
+== aquatic:3000:k21: 6 emir, ortanca 24 sa; sanayi 94/206, inşa 595 (taşıma 46), nüfus 3300
+  g11.0 Derin gözcüsü/sub iş 940: 44 sa — malzeme depodan yolda 28 · iş (sanayi eksik) 15 · bilim (laboratuvar) işçisi yok 1
+  g12.5 Derin gözcüsü/sub iş 940: 32 sa — iş (sanayi eksik) 15 · tesis meşgul (sırada) 9 · malzeme depodan yolda 8
+  g17.5 İklim korumalı Deniz taşıyıcısı/sea iş 940: 15 sa — iş (sanayi eksik) 15
+  g19.3 yenileme Derin gözcüsü/sub iş 70: 18 sa — malzeme depodan yolda 16 · bilim (laboratuvar) işçisi yok 1 · iş (sanayi eksik) 1
+  g22.0 İklim korumalı Deniz taşıyıcısı/sea iş 940: 24 sa — iş (sanayi eksik) 21 · iş (sanayi tam) 2 · bilim (laboratuvar) işçisi yok 1
+  g22.5 yenileme Derin gözcüsü/sub iş 70: 15 sa — malzeme depodan yolda 14 · iş (sanayi eksik) 1

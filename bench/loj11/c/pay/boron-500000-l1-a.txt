@@ -1,0 +1,1 @@
+== boron/500000/l1-a 60 gün, karo 625 km · ekip 44056 t, 138688 bin ton-km, 720040 kişi-saat · araç 0 t, 0 bin ton-km, yakıt ve aşınma 0 puan (= 0 kişi-saat) · bekleme p50 1 p95 2 sa · yolda 2 t, kayıp 0 t · taşıyıcı emri 0, taşıyıcı 0

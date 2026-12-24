@@ -19,7 +19,7 @@ it('wait', () => {
   const e = process.env;
   for (const c of (e.CASES ?? 'land:3000:f40-s').split(' ')) {
     const [kind, pop, seed] = c.split(':') as [string, string, string];
-    const s = Session.fromConfig({ ...DEFAULT_CONFIG, seed, species: KINDS[kind]!, demoAssets: false, homeworld: 'fitted', startPopulation: Number(pop) });
+    const s = Session.fromConfig({ ...DEFAULT_CONFIG, seed, species: KINDS[kind]!, demoAssets: false, homeworld: 'fitted', ...(process.env.STYLE ? { vehicleStyle: process.env.STYLE as 'biological' } : {}), startPopulation: Number(pop) });
     const st = s.state.states[0]!;
     s.submit({ issuer: 'host', cmd: { type: 'setController', stateId: st.id, controller: 'ai' } });
     const col = st.life!.colonies[0]!;

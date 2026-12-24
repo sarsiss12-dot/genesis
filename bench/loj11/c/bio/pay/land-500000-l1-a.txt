@@ -1,0 +1,1 @@
+== land/500000/l1-a 60 gün, karo 625 km · ekip 49888 t, 118371 bin ton-km, 660060 kişi-saat · araç 0 t, 0 bin ton-km, yakıt ve aşınma 0 puan (= 0 kişi-saat) · bekleme p50 0 p95 1.5 sa · yolda 0 t, kayıp 0 t · taşıyıcı emri 0, taşıyıcı 0

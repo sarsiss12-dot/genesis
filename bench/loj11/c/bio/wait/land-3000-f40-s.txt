@@ -1,0 +1,4 @@
+== land:3000:f40-s: 3 emir, ortanca 50 sa; sanayi 103/213, inşa 650 (taşıma 47), nüfus 3504
+  g8.8 Kara gözcüsü/land iş 800: 57 sa — malzeme depodan yolda 42 · iş (sanayi eksik) 13 · bilim (laboratuvar) işçisi yok 2
+  g10.0 Kara gözcüsü/land iş 800: 44 sa — tesis meşgul (sırada) 16 · iş (sanayi eksik) 13 · malzeme depodan yolda 12 · tesis enerjisiz 3
+  g19.0 Kara taşıyıcısı/land iş 800: 50 sa — malzeme depodan yolda 37 · iş (sanayi eksik) 13

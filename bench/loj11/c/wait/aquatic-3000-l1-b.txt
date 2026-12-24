@@ -1,0 +1,9 @@
+== aquatic:3000:l1-b: 8 emir, ortanca 60 sa; sanayi 55/393, inşa 738 (taşıma 45), nüfus 3300
+  g6.0 İklim korumalı Deniz taşıyıcısı/sea iş 920: 30 sa — iş (sanayi eksik) 30
+  g6.3 Derin gözcüsü/sub iş 1020: 60 sa — iş (sanayi eksik) 35 · tesis meşgul (sırada) 25
+  g6.5 Derin gözcüsü/sub iş 1020: 93 sa — tesis meşgul (sırada) 55 · iş (sanayi eksik) 38
+  g11.0 İklim korumalı Deniz taşıyıcısı/sea iş 920: 47 sa — iş (sanayi eksik) 47
+  g16.5 yenileme Derin gözcüsü/sub iş 50: 1 sa — iş (sanayi eksik) 1
+  g16.5 yenileme Derin gözcüsü/sub iş 50: 3 sa — tesis meşgul (sırada) 2 · iş (sanayi eksik) 1
+  g25.8 Kara gözcüsü/land iş 780: 67 sa — iş (sanayi eksik) 34 · malzeme depodan yolda 33
+  g26.0 Kara gözcüsü/land iş 780: 286 sa — sanayi işçisi yok 157 · iş (sanayi eksik) 57 · malzeme depodan yolda 37 · tesis meşgul (sırada) 35

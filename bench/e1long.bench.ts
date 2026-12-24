@@ -30,7 +30,7 @@ const quality = (col: unknown) => (col as { quality?: unknown }).quality ?? Obje
 const ground = (b: Body) => Object.fromEntries(RESOURCES.map((r) => [r, b.sectors.reduce((a, q) => a + (q.surface[r] ?? 0) + (q.underground[r] ?? 0), 0)]).filter(([, v]) => v));
 it('long', () => {
   const e = process.env;
-  const s = Session.fromConfig({ ...DEFAULT_CONFIG, seed: e.SEED ?? 't1-b', species: KINDS[e.KIND ?? 'land']!, demoAssets: false, homeworld: 'fitted', startPopulation: Number(e.POP ?? 50000), mineralAbundance: Number(e.ABUNDANCE ?? 50) });
+  const s = Session.fromConfig({ ...DEFAULT_CONFIG, seed: e.SEED ?? 't1-b', species: KINDS[e.KIND ?? 'land']!, demoAssets: false, homeworld: 'fitted', ...(process.env.STYLE ? { vehicleStyle: process.env.STYLE as 'biological' } : {}), startPopulation: Number(e.POP ?? 50000), mineralAbundance: Number(e.ABUNDANCE ?? 50) });
   const st = s.state.states[0]!;
   s.submit({ issuer: 'host', cmd: { type: 'setController', stateId: st.id, controller: 'ai' } });
   const col = st.life!.colonies[0]!;

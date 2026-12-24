@@ -1,0 +1,3 @@
+== land/3000/l1-a 60 gün, karo 625 km · ekip 5770 t, 3737 bin ton-km, 25040 kişi-saat · araç 1449 t, 906 bin ton-km, yakıt ve aşınma 35 puan (= 1744 kişi-saat) · bekleme p50 5 p95 11 sa · yolda 0 t, kayıp 0 t · taşıyıcı emri 2, taşıyıcı 2
+  #391 land gün 6.3: 868 t (16.1/gün, ekibin geçemediği 0 t), 58794 km, 3472 kişi-saat kurtardı, işletme 20 puan, bedel 150 puan → gerçekte 163 gün, son yük gün 52 | gün 5.0 emir land: std 33 t/gün 6 kişi 98 gün, var 0 (düzenli yükte ekipten ucuz) | 1>0 868
+  #612 land gün 14.6: 581 t (12.8/gün, ekibin geçemediği 0 t), 43782 km, 2324 kişi-saat kurtardı, işletme 15 puan, bedel 144 puan → gerçekte 207 gün, son yük gün 52 | gün 13.5 emir land: std 16.7 t/gün 3 kişi 186 gün, var 1 (taşıma 21 saattir yetişmiyor) | 1>0 581

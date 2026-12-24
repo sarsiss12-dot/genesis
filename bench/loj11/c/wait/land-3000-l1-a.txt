@@ -1,0 +1,6 @@
+== land:3000:l1-a: 5 emir, ortanca 23 sa; sanayi 83/258, inşa 496 (taşıma 22), nüfus 3504
+  g10.3 Kara gözcüsü/land iş 700: 23 sa — iş (sanayi eksik) 23
+  g10.5 Kara gözcüsü/land iş 700: 43 sa — iş (sanayi eksik) 25 · tesis meşgul (sırada) 18
+  g11.3 Kara taşıyıcısı/land iş 760: 50 sa — tesis meşgul (sırada) 26 · iş (sanayi eksik) 24
+  g14.0 yenileme Kara gözcüsü/land iş 30: 1 sa — iş (sanayi eksik) 1
+  g14.0 yenileme Kara gözcüsü/land iş 30: 2 sa — tesis meşgul (sırada) 2

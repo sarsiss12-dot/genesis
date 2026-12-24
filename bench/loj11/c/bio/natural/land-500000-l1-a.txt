@@ -1,0 +1,5 @@
+land/500000/l1-a g10: nüfus 516747 maden 4 raf 2 atö 1 depo 6 emir 4 | stok 7753 çıkan 8211 üretilen 1767 raf.ürün 1533 | çelik 481 bileşen 234 | yük 0/10 ekip 16
+land/500000/l1-a g20: nüfus 534055 maden 7 raf 2 atö 1 depo 6 emir 1 | stok 22431 çıkan 28201 üretilen 5613 raf.ürün 5152 | çelik 1845 bileşen 461 | yük 1/48 ekip 321
+land/500000/l1-a g30: nüfus 551943 maden 7 raf 2 atö 1 depo 6 emir 2 | stok 28810 çıkan 36355 üretilen 5823 raf.ürün 5354 | çelik 1833 bileşen 469 | yük 2/8 ekip 102
+land/500000/l1-a g40: nüfus 570430 maden 7 raf 2 atö 1 depo 6 emir 3 | stok 29844 çıkan 37604 üretilen 5873 raf.ürün 5397 | çelik 1769 bileşen 476 | yük 0/0 ekip 3
+{"kind":"land","pop":500000,"seed":"l1-a","days":40,"crises":0,"orders":74,"vehicles":2,"firstMined":1,"firstMade":4,"firstRefined":58,"fullMineHours":0,"plantNoInputHours":39,"loads":2014,"carriedT":56696,"tonHours":283458,"byVehicleT":0,"carriers":[],"strainedHours":0,"haulPersonHours":601940,"waitP50":0,"waitP95":1,"orderMatHours":179,"errors":[],"round":true,"ms":14078}
