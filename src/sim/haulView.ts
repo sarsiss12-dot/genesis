@@ -6,6 +6,7 @@ import { docks, figuresOf } from './vehicles';
 import { sectorOf } from './coords';
 import { finalBlock, placeFor, type GapAct } from './finals';
 import { findBody } from './orbit';
+import { restPeople } from './rest';
 import { carrierAdvice, carriers, STRAIN_H, type CarrierAdvice } from './carriers';
 import { GATE_H, haulTicks, roadsOf } from './haul';
 import { booked, handOf, isDepot, pairs, storeCap, storesAt, sumOf, teamsBusy, teamsMax } from './stores';
@@ -39,7 +40,7 @@ export function haulTotals(st: PoliticalState, body: Body, col: Colony, populati
     aboard: t((l) => l.step === 'way' && l.unit !== undefined),
     gate: t((l) => l.step === 'gate'),
     cap: col.stores.reduce((a, s) => a + storeCap(st, body, s.id, s.sector), 0),
-    teams: { busy: teamsBusy(col), max: teamsMax(population) },
+    teams: { busy: teamsBusy(col), max: teamsMax(population, restPeople(col, body, st.id)) },
   };
   return { ...out, total: out.lying + out.ready + out.road + out.aboard + out.gate };
 }

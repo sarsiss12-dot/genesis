@@ -13,11 +13,12 @@ import { LAB_TYPES, labOutput } from '../sim/research';
 import { BUILDING_JOBS, colonyFlows, colonyOf, JOB_LABEL } from '../sim/life';
 import { designOf } from '../sim/speciesRules';
 import { isOcean } from '../sim/coords';
-import { COMPLEX_FAMILIES, type Body, type BuildingType, type Colony, type ComplexFamily, type GameState, type Id, type Job, type MacroComplex, type MacroModule, type ModuleTier, type PoliticalState, type PowerUse, type Sector, type WorkOrder } from '../sim/types';
+import { COMPLEX_FAMILIES, type Body, type BuildingType, type Colony, type ComplexFamily, type GameState, type Id, type Job, type MacroComplex, type MacroModule, type MaterialMap, type ModuleTier, type PoliticalState, type PowerUse, type Sector, type WorkOrder } from '../sim/types';
 import type { Envelope } from '../sim/commands';
 import { BUILDING_STYLE, cardPreview, type Ghost } from './render';
 import { figures } from './activity';
 import { matText, ORDER_LABEL } from './economyPanel';
+import { costRow } from './materialLink';
 import { addFacts, factLine, factTile, num, tiles, type Tile } from './effects';
 import { BUILDING_WHAT } from './labels';
 import { mineCard } from './mineCard';
@@ -403,7 +404,7 @@ export class TilePanel {
     }
     const plan = this.plan()!;
     if (p.op !== 'module' && p.family) pane.appendChild(cardPreview(s, me.id, { family: p.family, width: Math.max(1, plan.foot?.[1] ?? p.width), modules: [...(c?.modules ?? []), ...plan.modules], seed: c?.seed ?? 1 }, { sealed: isOcean(body, sec), ghost: plan.ok }));
-    this.summary(pane, plan, addFacts(plan.modules.flatMap((m) => effectFacts(s, me, body, sec, m.type, m.units))));
+    this.summary(pane, plan, addFacts(plan.modules.flatMap((m) => effectFacts(s, me, body, sec, m.type, m.units))), colonyOf(me, body.id)?.stock);
     if (p.op === 'found' && !plan.ok && plan.foot === null && !(widthLock(me, p.width))) this.suggest(pane, body, sec.index, p.width, p.family);
     if (p.op === 'found') el(pane, 'p', 'hint', 'Yeri değiştirmek için haritada bir karoya dokunun.', 'tp-move');
     // Confirm and cancel stay in reach under a long list.
@@ -432,12 +433,12 @@ export class TilePanel {
   }
 
   /** What the order brings, costs and needs, in numbers; the rest under "Ayrıntılar". */
-  private summary(pane: HTMLElement, p: ComplexPlan, gain: EffectFact[]): void {
+  private summary(pane: HTMLElement, p: ComplexPlan, gain: EffectFact[], stock: MaterialMap | undefined): void {
     if (gain.length) {
       el(pane, 'small', 'tp-sub', 'Eklenecek etki');
       tiles(pane, gain.map(factTile), 'tp-total');
     }
-    el(pane, 'p', '', `Maliyet: ${matText(p.cost)}`, 'tp-cost');
+    costRow(pane, 'Maliyet', p.cost, stock, 'tp-cost');
     const need: Tile[] = [{ icon: 'clock', value: p.hours === null ? 'ekip yok' : `~${p.hours} sa`, label: 'süre', warn: p.hours === null }];
     if (p.jobs) need.push({ icon: 'people', value: num(p.jobs), label: 'işçi ister' });
     if (p.powerKw) need.push({ icon: 'energy', value: num(p.powerKw), label: 'kW ister' });

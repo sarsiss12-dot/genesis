@@ -12,8 +12,11 @@
  * - A missing plant or technology is stated with a proposal. Building it stays the player's order (or their zone's).
  */
 import { templateOf, templateOk, TEMPLATE_LABEL } from './design';
-import { buildPreview, canonicalMats, count, INPUT_FLOOR, MATERIAL_LABEL, targetOf, type EconomyPlan } from './economy';
+import { buildPreview, canonicalMats, count, INPUT_FLOOR, lockedReason, MATERIAL_LABEL, targetOf, type EconomyPlan } from './economy';
 import type { TickEvent } from './events';
+import { ENV } from './environs';
+import type { Command } from './commands';
+import { reachOf, sourceGap } from './sources';
 import { colonyOf, type ColonyFlows } from './life';
 import { bringH, comingH } from './haul';
 import { findBody } from './orbit';
@@ -23,7 +26,7 @@ import { TECH } from './research';
 import { moves } from './species';
 import { designOf } from './speciesRules';
 import { bodyBlock, CLASS_LABEL, classLock, designFlaws, designIssues, designs, designStats, facilities, facilityOf, latest, newBook, newDesign, PART, placeVehicle, sameBuild, spawnSector, STYLE_LABEL, styleOf, usableTemplate, VEHICLE_QUEUE_MAX, type TemplateId, refundVehicle } from './vehicles';
-import { PRODUCTS, RESOURCES, VEHICLE_CLASSES, VEHICLE_SLOTS, type Blueprint, type Body, type BuildingType, type Colony, type FinalOrder, type GameState, type Id, type Material, type MaterialMap, type PoliticalState, type VehicleClass, type VehicleMats, type VehiclePlaces, type DesignPiece, type VehicleParts, type VehicleRole, type VehicleStyle } from './types';
+import { MATERIALS, PRODUCTS, RESOURCES, VEHICLE_CLASSES, VEHICLE_SLOTS, type Blueprint, type Body, type BuildingType, type Colony, type FinalOrder, type Resource, type GameState, type Id, type Material, type MaterialMap, type PoliticalState, type VehicleClass, type VehicleMats, type VehiclePlaces, type DesignPiece, type VehicleParts, type VehicleRole, type VehicleStyle } from './types';
 import { ORNAMENT } from './pieces';
 
 /** Final orders of a colony at once, units and tonnes of one order. */
@@ -34,6 +37,8 @@ export const FINAL_TONNES_MAX = 5000;
 export const FINAL_AHEAD = 2;
 /** Vehicles a plant has in hand before the next one takes its materials. */
 export const FINAL_BUFFER = 2;
+/** LOJİSTİK-1.1: tonnes of a class with a target of the player's own that its ingredients are asked for in advance. */
+export const AIM_AHEAD = 100;
 /** What a colony without a refinery keeps back from a final order: a pylon and the way to its first refinery. */
 export const RECOVERY: Readonly<MaterialMap> = { steel: 20, wire: 10 };
 export const PRIO_LABEL = ['Düşük', 'Normal', 'Yüksek'] as const;
@@ -67,9 +72,21 @@ export function wayOf(state: GameState, st: PoliticalState, col: Colony, body: B
   const open = waysOf(m).filter((p) => !processLock(st, p) && (!p.fluid || p.fluid.kind === solvent) && (!p.carbonLife || life === 'carbon' || life === 'carbonSilicon'));
   const ran = col.ways?.[m];
   const last = ran && open.find((p) => p.id === ran[0]);
-  if (last) return last;
-  // Whatever is at hand comes first; with nothing at hand the base process says what to look for.
-  return open.find((p) => !p.stopgap && p.list.every(([k, v]) => handOf(col, k) >= v + (RAW.has(k) ? INPUT_FLOOR : 0))) ?? open.find((p) => !p.stopgap) ?? open[0] ?? null;
+  // Whatever is at hand comes first.
+  const there = (p: Process) => p.list.every(([k, v]) => handOf(col, k) >= v + (RAW.has(k) ? INPUT_FLOOR : 0));
+  if (last && there(last)) return last;
+  const at = open.find((p) => !p.stopgap && there(p));
+  if (at) return at;
+  // LOJİSTİK-1.1: then the process whose ore the colony can get (before: the base process, ore or no ore, and the order stood still).
+  const get = (p: Process) => Math.min(2, ...p.list.filter(([k, v]) => RAW.has(k) && handOf(col, k) < v + INPUT_FLOOR).map(([k]) => reachOf(state, st, body, k)));
+  let best: Process | null = null;
+  let top = -1;
+  for (const p of last ? [last, ...open] : open) {
+    if (p.stopgap || top === 2) continue;
+    const g = get(p);
+    if (g > top) [top, best] = [g, p];
+  }
+  return best ?? open[0] ?? null;
 }
 
 export interface FinalDesign {
@@ -99,7 +116,10 @@ export const readyName = (cls: VehicleClass, role: VehicleRole, tpl?: TemplateId
 export function finalBlock(state: GameState, st: PoliticalState, col: Colony, o: Pick<FinalOrder, 'kind' | 'bp' | 'cls' | 'role' | 'tpl' | 'material'>): string | null {
   const body = findBody(state, col.bodyId)!;
   if (o.kind === 'stock') {
-    if (!o.material || !waysOf(o.material).length) return 'bu madde üretilmez, çıkarılır: hedef stok verin';
+    if (!o.material) return 'madde yok';
+    // LOJİSTİK-1.1: raw matter can be ordered once as well: counted as it is dug, gathered or separated.
+    if (RAW.has(o.material)) return o.material === 'water' ? 'su kazılmaz: pompa çözücü tankını doldurur' : null;
+    if (!waysOf(o.material).length) return 'tek seferlik emir verilemez: sürekli hedef stok verin';
     return waysOf(o.material).some((p) => (!p.fluid || p.fluid.kind === designOf(state, st.id).solvent)) ? null : 'bu kolonide uygun tarif yok';
   }
   const d = finalParts(state, st, o);
@@ -122,7 +142,8 @@ export function finalTechs(state: GameState, st: PoliticalState, o: Pick<FinalOr
   const want: string[] = [];
   if (o.kind === 'stock') {
     const ways = waysOf(o.material!);
-    if (ways.length && ways.every((p) => processLock(st, p))) want.push(ways[0]!.tech!);
+    if (RAW.has(o.material!) && lockedReason(o.material as Resource, st)) want.push('B_RARE');
+    else if (!RAW.has(o.material!) && ways.length && ways.every((p) => processLock(st, p))) want.push(ways[0]!.tech!);
   } else {
     const d = finalParts(state, st, o);
     if (d) {
@@ -148,6 +169,12 @@ export function finalTechs(state: GameState, st: PoliticalState, o: Pick<FinalOr
   return techPath(st, want);
 }
 /** The missing technologies of a wish with everything before them, each after its prerequisites. */
+/** Proposal to research these: only what is neither running nor queued yet, so a second tap adds nothing twice. */
+export function researchAct(st: Pick<PoliticalState, 'research'>, techs: readonly string[]): GapAct {
+  const rs = st.research;
+  const busy = (t: string): boolean => !!rs && (rs.projects.some((p) => p.tech === t) || rs.queue.includes(t));
+  return { kind: 'research', techs: techs.filter((t) => !busy(t)), running: techs.some(busy) };
+}
 export function techPath(st: Pick<PoliticalState, 'research'>, want: readonly string[]): string[] {
   const done = st.research?.done;
   if (!done) return [];
@@ -166,27 +193,41 @@ export function techPath(st: Pick<PoliticalState, 'research'>, want: readonly st
 /** Orders in the order they are served: priority, then age. */
 export const served = (col: Pick<Colony, 'finals'>): FinalOrder[] => [...(col.finals ?? [])].sort((a, b) => b.prio - a.prio || a.id - b.id);
 
+/** Processed classes with a target of the player's own that is not reached: their ingredients are asked for as well. */
+export const aimed = (col: Pick<Colony, 'targets' | 'stock' | 'loads'>, m: Material): number => (RAW.has(m) || !col.targets[m] ? 0 : Math.min(AIM_AHEAD, Math.max(0, col.targets[m]! - handOf(col, m))));
+const aims = (col: Colony): Material[] => PRODUCTS.filter((m) => aimed(col, m) > 0 && waysOf(m).length > 0);
+/** Whether the hour has to look at the demand of a colony at all. */
+export const demands = (col: Colony): boolean => !!col.finals || !!col.need || aims(col).length > 0;
+
 /**
- * Tonnes each class should reach so that the orders can be filled (`col.need`), from the end product down. Empty in
- * manual mode, and for orders that wait for a technology.
+ * Tonnes each class should reach so that the orders can be filled (`need`, kept as `col.need`), from the end product down.
+ * `hold` is the part of it that something else is made of: what stands in the way of using a class up. A stock order
+ * counts what is made, not what lies there, so what lies there is free (LOJİSTİK-1.1: before, an order for structural
+ * alloy locked the alloy in stock away from the components ordered beside it, for good). Empty in manual mode, and for
+ * orders that wait for a technology.
  */
-export function finalNeed(state: GameState, st: PoliticalState, col: Colony): MaterialMap {
+export function finalDemand(state: GameState, st: PoliticalState, col: Colony): { need: MaterialMap; hold: MaterialMap } {
   const need: MaterialMap = {};
-  if (modeOf(col) === 'manual' || !col.finals?.length) return need;
+  const hold: MaterialMap = {};
+  const own = aims(col);
+  if (modeOf(col) === 'manual' || (!col.finals?.length && !own.length)) return { need, hold };
   const body = findBody(state, col.bodyId)!;
-  const add = (m: Material, v: number) => (need[m] = (need[m] ?? 0) + v);
+  const add = (m: Material, v: number) => {
+    need[m] = (need[m] ?? 0) + v;
+    hold[m] = (hold[m] ?? 0) + v;
+  };
   // LOJİSTİK-1: what is on its way between the stores is there: nothing is made twice for it.
   const stock = onHand(col);
   /** Tonnes to make although the stock has them (a stock order counts what is made, not what lies there). */
   const extra: MaterialMap = {};
-  for (const o of col.finals) {
+  for (const o of col.finals ?? []) {
     if (finalBlock(state, st, col, o) || finalTechs(state, st, o).length) continue;
     if (o.kind === 'stock') extra[o.material!] = (extra[o.material!] ?? 0) + (o.count - o.made);
     else for (const [m, v] of Object.entries(billOf(state, st, o)) as [Material, number][]) add(m, v * Math.min(FINAL_AHEAD, o.count - o.made));
   }
   for (const [m, v] of Object.entries(extra) as [Material, number][]) need[m] = Math.max(need[m] ?? 0, stock[m] ?? 0) + v;
   for (const m of ORDER) {
-    const short = (need[m] ?? 0) - (stock[m] ?? 0);
+    const short = Math.max((need[m] ?? 0) - (stock[m] ?? 0), own.includes(m) ? aimed(col, m) : 0);
     if (short <= 0 || col.targets[m] === 0) continue;
     const p = wayOf(state, st, col, body, m);
     if (!p) continue;
@@ -196,26 +237,37 @@ export function finalNeed(state: GameState, st: PoliticalState, col: Colony): Ma
   // The refinery never draws raw matter below its floor: the ground has to give that much more.
   for (const m of RESOURCES) if (need[m]) need[m] = need[m]! + Math.max(INPUT_FLOOR, col.reserves?.[m] ?? 0);
   for (const m of PRODUCTS) if (need[m] && col.reserves?.[m]) need[m] = need[m]! + col.reserves[m]!;
-  return canonicalMats(need);
+  return { need: canonicalMats(need), hold };
 }
+export const finalNeed = (state: GameState, st: PoliticalState, col: Colony): MaterialMap => finalDemand(state, st, col).need;
+/** What other work may not use up because orders are made of it. Without a stock order or a target that is the demand itself. */
+export const holdOf = (state: GameState, st: PoliticalState, col: Colony): MaterialMap => (!col.need ? {} : col.finals?.every((o) => o.kind === 'vehicle') && !aims(col).length ? col.need : finalDemand(state, st, col).hold);
 
 const has = (b: Body, owner: Id, f: BuildingType) => b.sectors.some((s) => s.owner === owner && count(s, f) > 0);
 /** Tonnes of a class an order of this priority may not touch. */
 export const floorOf = (body: Body, owner: Id, col: Colony, m: Material, prio: number): number => Math.max(col.reserves?.[m] ?? 0, prio === 0 ? Math.floor(targetOf(col, m, true) / 3) : 0, prio < 2 && !has(body, owner, 'refinery') ? (RECOVERY[m] ?? 0) : 0);
 
-/** One hour of the final orders: count what was made, put units that can be paid into production, state the new demand. */
-export function finalsHour(state: GameState, st: PoliticalState, col: Colony, plan: Pick<EconomyPlan, 'facilities'>, events: TickEvent[]): void {
-  if (!col.finals?.length) {
-    delete col.finals;
-    delete col.need;
-    return;
+/** Raw matter an hour brings in: dug, separated, gathered and won back from the tailings (t). */
+export function won(plan: Partial<Pick<EconomyPlan, 'mines' | 'collect' | 'rework'>>): Map<Material, number> {
+  const out = new Map<Material, number>();
+  const add = (m: Material, v: number) => v > 0 && out.set(m, (out.get(m) ?? 0) + v);
+  for (const q of plan.mines ?? []) {
+    if (q.res) add(q.res, q.amount);
+    for (const [r, t] of q.by ?? []) add(r, t);
   }
+  for (const c of plan.collect ?? []) if (c.src) add(ENV[c.src].res, c.amount);
+  for (const w of plan.rework ?? []) for (const [r, t] of w.got) add(r, t);
+  return out;
+}
+/** One hour of the final orders: count what was made, put units that can be paid into production, state the new demand. */
+export function finalsHour(state: GameState, st: PoliticalState, col: Colony, plan: Pick<EconomyPlan, 'facilities'> & Partial<Pick<EconomyPlan, 'mines' | 'collect' | 'rework'>>, events: TickEvent[]): void {
   const body = findBody(state, col.bodyId)!;
   const made: MaterialMap = {};
   for (const f of plan.facilities) for (const b of f.batches) {
     const p = PROCESS.get(b.process)!;
     made[p.out] = (made[p.out] ?? 0) + p.amount * b.n;
   }
+  if (col.finals?.some((o) => o.material && RAW.has(o.material))) for (const [m, v] of won(plan)) made[m] = (made[m] ?? 0) + v;
   for (const o of served(col)) {
     if (o.kind === 'stock') {
       const t = Math.min(o.count - o.made, made[o.material!] ?? 0);
@@ -223,10 +275,10 @@ export function finalsHour(state: GameState, st: PoliticalState, col: Colony, pl
       made[o.material!] = (made[o.material!] ?? 0) - t;
     } else payUnits(state, st, col, body, o);
     if (o.made < o.count || col.vehicleOrders?.some((q) => q.final === o.id)) continue;
-    col.finals.splice(col.finals.indexOf(o), 1);
+    col.finals!.splice(col.finals!.indexOf(o), 1);
     events.push({ type: 'finalDone', stateId: st.id, bodyId: col.bodyId, orderId: o.id, kind: o.kind, count: o.count, ...(o.material ? { material: o.material } : {}) });
   }
-  if (!col.finals.length) delete col.finals;
+  if (!col.finals?.length) delete col.finals;
   const need = finalNeed(state, st, col);
   if (Object.keys(need).length) col.need = need;
   else delete col.need;
@@ -263,9 +315,21 @@ function readyDesign(state: GameState, st: PoliticalState, o: FinalOrder, d: Fin
 
 // ---------------------------------------------------------------- what an order still needs (read only)
 
-export type GapAct = { kind: 'build'; building: BuildingType; sector: number; ok: boolean; reason: string | null; cost: MaterialMap } | { kind: 'research'; techs: string[]; running: boolean };
+/** What helps, offered as a button: an ordinary order of the player, or the place to look at. Nothing happens without the tap. */
+export type GapAct =
+  | { kind: 'build'; building: BuildingType; sector: number; ok: boolean; reason: string | null; cost: MaterialMap; layer?: 'underground' }
+  | { kind: 'research'; techs: string[]; running: boolean }
+  /** An outpost on free ground with a known deposit. */
+  | { kind: 'claim'; sector: number; ok: boolean; reason: string | null; cost: MaterialMap }
+  | { kind: 'explore'; cmd: Command | null; reason: string | null }
+  | { kind: 'show'; sector: number; layer: 'surface' | 'underground' }
+  | { kind: 'open'; panel: 'haul' | 'work' | 'grid' | 'queue' }
+  /** The detail of a matter it is made of. */
+  | { kind: 'material'; material: Material }
+  /** Give a class its automatic target back (opens a lock of 0). */
+  | { kind: 'target'; material: Material };
 export interface Gap {
-  id: 'tech' | 'plant' | 'refinery' | 'power' | 'crew' | 'locked' | 'raw' | 'input' | 'block' | 'dock';
+  id: 'tech' | 'plant' | 'refinery' | 'power' | 'crew' | 'locked' | 'raw' | 'input' | 'haul' | 'full' | 'block' | 'dock';
   text: string;
   act?: GapAct;
 }
@@ -309,9 +373,7 @@ export function finalView(state: GameState, st: PoliticalState, col: Colony, o: 
   }
   const techs = finalTechs(state, st, o);
   if (techs.length) {
-    const rs = st.research!;
-    const busy = (t: string) => rs.projects.some((p) => p.tech === t) || rs.queue.includes(t);
-    out.gaps.push({ id: 'tech', text: `araştırma gerekli: ${techs.map((t) => TECH.get(t)!.name).join(' → ')}`, act: { kind: 'research', techs: techs.filter((t) => !busy(t)), running: techs.some(busy) } });
+    out.gaps.push({ id: 'tech', text: `araştırma gerekli: ${techs.map((t) => TECH.get(t)!.name).join(' → ')}`, act: researchAct(st, techs) });
   }
   // More power is the one thing that helps a plant without any; which plant of the grid suits the tile is the build rules' say.
   const morePower = (): GapAct => {
@@ -343,7 +405,7 @@ export function finalView(state: GameState, st: PoliticalState, col: Colony, o: 
     const short = (need[m] ?? 0) - Math.max(0, handOf(col, m) - (d && bill[m] ? floorOf(body, st.id, col, m, o.prio) : 0));
     if (short <= 0 || left <= 0) continue;
     if (col.targets[m] === 0) {
-      out.gaps.push({ id: 'locked', text: `${MATERIAL_LABEL[m]}: üretimi elle kapalı (hedef 0)` });
+      out.gaps.push({ id: 'locked', text: `${MATERIAL_LABEL[m]}: üretimi elle kapalı (hedef 0)`, act: { kind: 'target', material: m } });
       stuck = true;
       continue;
     }
@@ -355,7 +417,7 @@ export function finalView(state: GameState, st: PoliticalState, col: Colony, o: 
     const p = wayOf(state, st, col, body, m);
     if (!p) {
       const lock = processLock(st, PROCESS.get(wishOf(col, m) ?? '') ?? waysOf(m)[0]!);
-      if (lock && !out.gaps.some((g) => g.id === 'tech')) out.gaps.push({ id: 'tech', text: `${MATERIAL_LABEL[m]}: ${lock}`, act: { kind: 'research', techs: techPath(st, [(PROCESS.get(wishOf(col, m) ?? '') ?? waysOf(m)[0]!).tech!]), running: false } });
+      if (lock && !out.gaps.some((g) => g.id === 'tech')) out.gaps.push({ id: 'tech', text: `${MATERIAL_LABEL[m]}: ${lock}`, act: researchAct(st, techPath(st, [(PROCESS.get(wishOf(col, m) ?? '') ?? waysOf(m)[0]!).tech!])) });
       stuck = true;
       continue;
     }
@@ -369,23 +431,26 @@ export function finalView(state: GameState, st: PoliticalState, col: Colony, o: 
     if (!has(body, st.id, p.facility) && !out.gaps.some((g) => g.act?.kind === 'build' && g.act.building === p.facility) && !out.gaps.some((g) => g.id === 'refinery')) plantGap(p.facility, p.facility === 'refinery' ? `rafineri yok: ${MATERIAL_LABEL[m].toLocaleLowerCase('tr')} üretilemiyor` : 'atölye yok: bileşen üretilemiyor', p.facility === 'refinery' ? 'refinery' : 'plant');
   }
   let raw = 0;
+  const flows = plan ? won(plan) : new Map<Material, number>();
   for (const m of RESOURCES) {
     const short = (need[m] ?? 0) - Math.max(0, handOf(col, m) - (RAW.has(m) && !bill[m] ? INPUT_FLOOR : 0));
     if (short <= 0) continue;
-    const flow = plan ? plan.mines.reduce((a, q) => a + (q.res === m ? q.amount : 0) + (q.by ?? []).reduce((x, [r, t]) => x + (r === m ? t : 0), 0), 0) : 0;
+    const flow = flows.get(m) ?? 0;
     if (flow > 0) raw = Math.max(raw, Math.ceil(short / flow));
     else {
-      out.gaps.push({ id: 'raw', text: `${MATERIAL_LABEL[m]} eksik (${short} t) ve şu an çıkarılmıyor` });
+      out.gaps.push({ id: 'raw', ...sourceGap(state, st, col, m, `${short} t`, plan) });
       stuck = true;
     }
   }
   // Plants without power or crew.
   for (const q of plan?.facilities ?? []) if (work[q.facility] && q.reason && /enerji|işçi/.test(q.reason)) {
-    out.gaps.push({ id: /enerji/.test(q.reason) ? 'power' : 'crew', text: `${q.facility === 'refinery' ? 'rafineri' : 'atölye'}: ${q.reason}`, ...(/enerji/.test(q.reason) ? { act: morePower() } : {}) });
+    out.gaps.push({ id: /enerji/.test(q.reason) ? 'power' : 'crew', text: `${q.facility === 'refinery' ? 'rafineri' : 'atölye'}: ${q.reason}`, act: /enerji/.test(q.reason) ? morePower() : { kind: 'open', panel: 'work' } });
     stuck = true;
+  } else if (work[q.facility] && q.reason && /taşınması bekleniyor|depo dolu/.test(q.reason)) {
+    out.gaps.push({ id: /depo dolu/.test(q.reason) ? 'full' : 'haul', text: `${q.facility === 'refinery' ? 'rafineri' : 'atölye'}: ${q.reason.split('; ').filter((x) => /taşınması bekleniyor|depo dolu/.test(x)).join('; ')}`, act: { kind: 'open', panel: 'haul' } });
   }
   if (d && styleOf(st) === 'biological' && f.staffing.science === 0 && has(body, st.id, 'biolab')) {
-    out.gaps.push({ id: 'crew', text: 'biyolaboratuvar: bilim işçisi yok' });
+    out.gaps.push({ id: 'crew', text: 'biyolaboratuvar: bilim işçisi yok', act: { kind: 'open', panel: 'work' } });
     stuck = true;
   }
   if (out.gaps.some((g) => g.id === 'tech' || g.id === 'plant' || g.id === 'refinery')) stuck = true;
@@ -431,7 +496,7 @@ export function finalShape(c: Record<string, unknown>): string | null {
   if (c.bp !== undefined && !isInt(c.bp)) return 'final.bp must be an integer';
   if (c.bp === undefined && c.material === undefined && (!VEHICLE_CLASSES.includes(c.cls as VehicleClass) || !['scout', 'transport'].includes(c.role as string))) return 'final.cls or role unknown';
   if (c.tpl !== undefined && (c.cls === undefined || !templateOk(c.tpl))) return 'final.tpl unknown';
-  if (c.material !== undefined && !(PRODUCTS as readonly string[]).includes(c.material as string)) return 'final.material must be a processed class';
+  if (c.material !== undefined && !(MATERIALS as readonly string[]).includes(c.material as string)) return 'final.material unknown';
   if (!isInt(c.count) || c.count < 1 || c.count > (c.material !== undefined ? FINAL_TONNES_MAX : FINAL_UNITS_MAX)) return `final.count must be 1-${c.material !== undefined ? FINAL_TONNES_MAX : FINAL_UNITS_MAX}`;
   return null;
 }

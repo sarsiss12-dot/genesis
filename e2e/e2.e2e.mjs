@@ -169,6 +169,8 @@ async function one(page, baseUrl, c, n, check) {
   await shot('07-light-steel');
   check(`e2 (${n}): the wish for a light alloy is followed and the stock tells its mixed quality`, q.prefer === 'light' && q.on === 'true' && q.quality?.[0] < 1000 && q.quality[0] >= 600 && /ağırlıklı ortalama.*kütle %/.test(q.line), JSON.stringify(q));
 
+  // LOJİSTİK-1.1: the detail fills the pane; the list with tailings and flow is one step back.
+  await page.locator('[data-role="mat-back"]').tap();
   // 2B: the tailings of the mines, what is known of them, the way with them, and the flow of the last hour.
   const heap = () => page.evaluate(() => {
     const g = window.__genesis.game;
@@ -258,5 +260,5 @@ async function legacy(page, baseUrl, check) {
     return { schema: g.state.schema, traits: !!b.traits, picks: [...document.querySelectorAll('[data-role="collect-pick"]')].map((x) => x.dataset.src) };
   });
   await page.screenshot({ path: `${SHOTS}10-legacy-v17.png` });
-  check('e2 (v17 save): an ENDÜSTRİ-1 world opens, has its surroundings, and a collector finds them', r.schema === 23 && r.traits && r.picks.includes('stone'), JSON.stringify(r));
+  check('e2 (v17 save): an ENDÜSTRİ-1 world opens, has its surroundings, and a collector finds them', r.schema === 24 && r.traits && r.picks.includes('stone'), JSON.stringify(r));
 }

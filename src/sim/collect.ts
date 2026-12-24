@@ -6,6 +6,7 @@
  * only an owned tile. The planner lets mines come first: automatic collectors turn to what no mine of the colony
  * delivers, or what is really short. Whatever they win is booked as an open flow (`gross.env`), not as mined ore.
  */
+import { crewShare } from './rest';
 import { BRINE, brineLeft, COLLECT_PER_TILE, COLLECT_T, ENV, ENV_IDS, envGrade, envOffers, FLORA_T, floraSpare, type EnvId, type EnvMatter } from './environs';
 import { fieldsOf, type ColonyFlows } from './life';
 import { basicShort, lowMark, powerAt, SIDE_RAW, targetOf, wantOf, type GridResult, type MinePlan } from './economy';
@@ -143,7 +144,7 @@ export function planCollect(state: GameState, st: PoliticalState, body: Body, co
       else if (room <= 0) plan.reason = 'depo dolu';
       if (plan.reason) continue;
       reach -= units;
-      plan.milli = Math.floor((collectRate(st, f, units, plan.grade, power, sec.damage) * kit) / 1000);
+      plan.milli = Math.floor((collectRate(st, f, units, plan.grade, power, sec.damage) * kit * crewShare(col, 'collector', sec.index)) / 1_000_000);
       if (src.regime === 'renewable') plan.milli = Math.min(plan.milli, spare(pick) * 1000);
       const k = carryKey(pick);
       const sum = (carry[k] ?? col.craft[k] ?? 0) + plan.milli;

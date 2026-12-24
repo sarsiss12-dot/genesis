@@ -639,15 +639,19 @@ describe('save, projection and AI economy (F4.0-09/10)', () => {
     expect([other.stock, other.life, other.assayed]).toEqual([null, null, null]);
   });
 
-  it('AI states build through work orders with the same validation, never more than two waiting', () => {
+  it('AI states build through work orders with the same validation, never more waiting than their crews can staff', () => {
     const s = game(sp(), 50000, 'aie');
-    let maxOrders = 0;
+    let over = 0;
     for (let d = 0; d < 6; d++) {
       run(s, DAY_TICKS);
-      for (const st of s.state.states.slice(1) as PoliticalState[]) for (const col of st.life!.colonies) maxOrders = Math.max(maxOrders, col.orders.filter((o) => o.after === undefined).length);
+      for (const st of s.state.states.slice(1) as PoliticalState[]) for (const col of st.life!.colonies) {
+        // The rule of the AI itself (sim/ai): two, or one less than the colony can staff at once; all it can staff while food or liquid is short.
+        const f = colonyFlows(s.state, st, col);
+        over = Math.max(over, col.orders.filter((o) => o.after === undefined).length - Math.max(2, f.foodProd < f.foodUse || f.liquidProd < f.liquidUse ? f.orderCap : f.orderCap - 1));
+      }
     }
     // LOJİSTİK-1: modules that wait for their hull are part of its order, as in the rule itself (two hulls with one each are two orders).
-    expect(maxOrders).toBeLessThanOrEqual(2);
+    expect(over).toBeLessThanOrEqual(0);
     // Something was built or queued by AI states (economy is active).
     const built = s.state.states.slice(1).some((st) => st.life!.colonies.some((c) => c.orders.length > 0) || Object.keys(st.life!.colonies[0]!.targets).length > 0);
     expect(built).toBe(true);

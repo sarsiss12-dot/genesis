@@ -31,7 +31,8 @@ import { comfortBand, speciesEffects, type Lifecycle, type SpeciesDesign } from 
 import { assess, habitableSector } from './environment';
 import { faunaCap, floraCapEff, HABITAT_ECO, NATIVE_ECO, SPECIES_ECO, weatherAt, wildFloraCap, type Weather } from './ecology';
 import { findBody } from './orbit';
-import { HAUL_CREW, onHand, teamsWanted } from './stores';
+import { crewShare, restPeople } from './rest';
+import { HAUL_CREW, onHand, teamsMax, teamsWanted } from './stores';
 import { sectorTankNominalT, sectorTankT, tankProfile, type Fluid } from './fluids';
 import type { TickEvent } from './events';
 import { BUILDING_TYPES, JOBS, type Body, type BuildingType, type Colony, type GameState, type HarvestMode, type Id, type Job, type JobMap, type LaborPolicy, type PoliticalState, type Sector } from './types';
@@ -398,6 +399,8 @@ export interface ColonyFlows {
   liquidNote: string | null;
   foodPath: string;
   laborNotes: string[];
+  /** LOJİSTİK-1.1: people the plants without work set free (sim/rest). */
+  resting: number;
   targetJobs: JobMap;
   critical: boolean;
   plan: SectorPlan[];
@@ -443,6 +446,8 @@ export interface JobOptions {
   energy?: number;
   /** ENDÜSTRİ-2.1: automatic allocation: science workers a waiting final order needs in the biolab, ahead of the store's industry. */
   lab?: number;
+  /** LOJİSTİK-1.1: industry workers a waiting order needs before the mines take everybody (half the places of the plants with work). */
+  works?: number;
 }
 export function targetJobs(policy: LaborPolicy, workforce: number, demand: JobMap, critical: boolean, opts: JobOptions | number = {}): { jobs: JobMap; notes: string[] } {
   const o: JobOptions = typeof opts === 'number' ? { coreFood: opts } : opts;
@@ -463,7 +468,7 @@ export function targetJobs(policy: LaborPolicy, workforce: number, demand: JobMa
     if ((o.energy ?? 0) > jobs.service) notes.push(`enerji santralleri: ${(o.energy ?? 0) - jobs.service} işçi eksik, üretim düşer (elle dağılım)`);
     return { jobs, notes };
   }
-  type Tier = Job | 'wild' | 'upkeep' | 'serviceMin' | 'haul' | 'haulRest' | 'crew1' | 'lab1';
+  type Tier = Job | 'wild' | 'upkeep' | 'serviceMin' | 'haul' | 'haulRest' | 'crew1' | 'lab1' | 'works1';
   let order: Tier[];
   if (policy.mode === 'priority') {
     order = policy.priority.flatMap((j): Tier[] => (j === 'food' ? ['food', 'wild'] : [j]));
@@ -477,12 +482,12 @@ export function targetJobs(policy: LaborPolicy, workforce: number, demand: JobMa
     // takes, upkeep, half the services) first, then a temporary player priority, one
     // construction crew, industry, the other crews, the rest of the services, wild harvest.
     const safety: Tier[] = critical ? ['food', 'wild', 'upkeep', 'serviceMin'] : ['food', 'upkeep', 'serviceMin'];
-    const rest: Tier[] = ['haul', 'crew1', ...(o.lab ? (['lab1'] as const) : []), 'mining', 'industry', 'haulRest', 'science', 'build', 'service', 'food', 'wild'];
+    const rest: Tier[] = ['haul', 'crew1', ...(o.lab ? (['lab1'] as const) : []), ...(o.works ? (['works1'] as const) : []), 'mining', 'industry', 'haulRest', 'science', 'build', 'service', 'food', 'wild'];
     // F6.1-02: the player's high/normal/low levels reorder the categories after the safety
     // minimum (stable inside each level); a temporary boost still comes first.
     const lv = policy.levels ?? {};
     const levelOf = (t: Tier): number => {
-      const j = t === 'wild' ? 'food' : t === 'crew1' || t === 'haul' || t === 'haulRest' ? 'build' : t === 'lab1' ? 'science' : (t as Job);
+      const j = t === 'wild' ? 'food' : t === 'crew1' || t === 'haul' || t === 'haulRest' ? 'build' : t === 'lab1' ? 'science' : t === 'works1' ? 'industry' : (t as Job);
       return lv[j] === 'high' ? 0 : lv[j] === 'low' ? 2 : 1;
     };
     const ranked = rest.filter((t) => t !== boost).map((t, i) => ({ t, i, l: levelOf(t) })).sort((a, b) => a.l - b.l || a.i - b.i).map((x) => x.t);
@@ -500,9 +505,10 @@ export function targetJobs(policy: LaborPolicy, workforce: number, demand: JobMa
     haulRest: Math.max(0, Math.min(o.haul ?? 0, demand.build - upkeep) - (o.haulSoon ?? o.haul ?? 0)),
     crew1: Math.min(ORDER_CREW, demand.build - upkeep - (o.haul ?? 0)),
     lab1: Math.min(o.lab ?? 0, demand.science),
+    works1: Math.min(o.works ?? 0, demand.industry),
   };
   let left = workforce;
-  const jobOf = (t: Tier): Job => (t === 'wild' ? 'food' : t === 'upkeep' || t === 'haul' || t === 'haulRest' || t === 'crew1' ? 'build' : t === 'serviceMin' ? 'service' : t === 'lab1' ? 'science' : t);
+  const jobOf = (t: Tier): Job => (t === 'wild' ? 'food' : t === 'upkeep' || t === 'haul' || t === 'haulRest' || t === 'crew1' ? 'build' : t === 'serviceMin' ? 'service' : t === 'lab1' ? 'science' : t === 'works1' ? 'industry' : t);
   let foodSeen = false;
   for (const t of order) {
     const j = jobOf(t);
@@ -592,7 +598,10 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
         if (!n) continue;
         const [job, w] = BUILDING_JOBS[b];
         // F6.2-01: a damaged sector offers the positions of its working capacity only.
-        const pos = sec.damage > 0 ? Math.ceil((n * w * (1000 - sec.damage)) / 1000) : n * w;
+        const all = sec.damage > 0 ? Math.ceil((n * w * (1000 - sec.damage)) / 1000) : n * w;
+        const share = crewShare(col, b, sec.index);
+        // LOJİSTİK-1.1: a plant without work has places for its watch only (sim/rest).
+        const pos = share < 1000 ? Math.ceil((all * share) / 1000) : all;
         demand[job] += pos;
         if (ENERGY_BUILDINGS.has(b)) energy += pos;
         buildings += b === 'ranch' ? n * RANCH_UPKEEP : n;
@@ -613,9 +622,13 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   // F4.0-06: construction crews come after upkeep inside the build job.
   const upkeep = demand.build;
   // LOJİSTİK-1: the carriers of what is on the road or waits to be come before new construction work.
-  const teams = teamsWanted(col, population, tick);
+  const resting = restPeople(col, body, st.id);
+  const teams = teamsWanted(col, population, tick, resting);
   const haul = teams.all * HAUL_CREW;
-  demand.build += haul + activeOrders(col, orderCap(population), tick) * ORDER_CREW;
+  const crews = activeOrders(col, orderCap(population), tick) * ORDER_CREW;
+  demand.build += haul + crews;
+  // LOJİSTİK-1.1: the teams beyond the ordinary number are people of plants without work: they take nobody from a building site.
+  const more = Math.max(0, teams.all - teamsMax(population)) * HAUL_CREW;
   // F6.3-03: people serving in scout teams stay in the population but leave the assignable workforce.
   const workforce = Math.max(0, Math.floor((population * lc.work) / 1000) - reservedCrew(state, st, col));
   const jobs = { ...col.jobs };
@@ -627,6 +640,7 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   const powerStaff = energy === 0 ? 1000 : Math.floor((energyStaffed * 1000) / energy);
   const otherService = demand.service - energy;
   staffing.service = otherService <= 0 ? 1000 : Math.min(1000, Math.floor(((jobs.service - energyStaffed) * 1000) / otherService));
+  const haulCrew = Math.min(haul - more, Math.max(0, jobs.build - upkeep)) + Math.min(more, Math.max(0, jobs.build - upkeep - (haul - more) - crews));
   const assigned = JOBS.reduce((a, j) => a + jobs[j], 0);
   const efficiency = 800 + Math.floor(col.welfare / 5);
   // Food workers staff farms and pumps first; the rest forage, hunt and fish.
@@ -760,17 +774,21 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   const totalDemand = JOBS.reduce((a, j) => a + demand[j], 0) - (demand.build - upkeep);
   if (totalDemand > workforce) factors.push({ label: 'iş gücü yetersiz (aşırı yük)', delta: -60 });
   const idle = Math.max(0, workforce - assigned);
-  if (workforce > 0 && idle * 1000 > workforce * 600) factors.push({ label: 'çok sayıda boşta birey', delta: -40 });
+  // People waiting for their plant to go on are not without a task.
+  if (workforce > 0 && (idle - resting) * 1000 > workforce * 600) factors.push({ label: 'çok sayıda boşta birey', delta: -40 });
   if (exposure > 0) factors.push({ label: 'iklim baskısı (barınaksız)', delta: -60 });
   if (hab < 60) factors.push({ label: 'zor dünya', delta: -(60 - hab) * 2 });
   const welfareTarget = clamp(600 + factors.reduce((a, f) => a + f.delta, 0), 0, 1000);
 
   // F4.1-02: farm/pump workers the need takes (110 % of use) while 2 days of stock remain;
   // the rest of the workforce is free for upkeep, services, construction and industry.
-  const share = (use: number, full: number, stock: number) => (use === 0 ? 0 : stock < use * 48 || full === 0 ? 1000 : Math.min(1000, Math.ceil((use * 1100) / full)));
+  // LOJİSTİK-1.1: the margin over the use falls from 10 % at three days of stock to 2 % at four: a store that is well filled
+  // is kept, not filled further, while a plant beside it stands without one worker (3,000 people, seed saha).
+  const margin = (use: number, stock: number) => clamp(1100 - Math.floor(((stock - use * 72) * 80) / (use * 24)), 1020, 1100);
+  const share = (use: number, full: number, stock: number) => (use === 0 ? 0 : stock < use * 48 || full === 0 ? 1000 : Math.min(1000, Math.ceil((use * margin(use, stock)) / full)));
   const coreCap = Math.ceil((coreFood * Math.max(share(foodUse, foodFull, col.food), share(liquidUse, liquidFull, col.liquid))) / 1000);
   const boost = col.labor.boost && col.labor.boost.until > tick ? col.labor.boost.job : null;
-  const t = targetJobs(col.labor, workforce, demand, critical, { coreFood, coreCap, upkeep, haul, haulSoon: teams.soon * HAUL_CREW, boost, energy, lab: LAB_CREW * Number(st.vehicles?.style === 'biological' && col.mode !== 'manual' && !!col.finals?.some((o) => o.kind === 'vehicle')) });
+  const t = targetJobs(col.labor, workforce, demand, critical, { coreFood, coreCap, upkeep, works: col.finals && col.mode !== 'manual' ? Math.ceil(demand.industry / 2) : 0, haul, haulSoon: teams.soon * HAUL_CREW, boost, energy, lab: LAB_CREW * Number(st.vehicles?.style === 'biological' && col.mode !== 'manual' && !!col.finals?.some((o) => o.kind === 'vehicle')) });
   return {
     bodyId: col.bodyId,
     sectors: owned.length,
@@ -784,8 +802,8 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
     powerStaff,
     energyJobs: energy,
     upkeep,
-    haulCrew: Math.min(haul, Math.max(0, jobs.build - upkeep)),
-    buildCrew: Math.max(0, jobs.build - upkeep - haul),
+    haulCrew,
+    buildCrew: Math.max(0, jobs.build - upkeep - haulCrew),
     orderCap: orderCap(population),
     coreFood,
     housing: housingCap,
@@ -808,7 +826,8 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
     liquidNotes,
     liquidNote,
     foodPath: foodPathText(d),
-    laborNotes: t.notes,
+    resting,
+    laborNotes: resting ? [...t.notes, `${resting} kişi işi olmayan tesislerden (hedef dolu veya girdi bekliyor) geçici olarak serbest`] : t.notes,
     foodFull,
     foodRanch,
     liquidFull,

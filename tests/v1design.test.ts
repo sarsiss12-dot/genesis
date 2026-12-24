@@ -287,7 +287,7 @@ describe('ARAÇ-TASARIM-1 commands, saves and views', () => {
     const exp = JSON.parse(readFileSync(new URL('./fixtures/save-v19-e21-species.expected.json', import.meta.url), 'utf8')) as { vehicles: Unit[]; stock: MaterialMap; orders: unknown[]; blueprints: { id: number; rev: number }[] };
     const old = (JSON.parse(text) as { state: GameState }).state;
     const { state, migratedFrom, log } = loadSave(text);
-    expect([migratedFrom, state.schema]).toEqual([19, 23]);
+    expect([migratedFrom, state.schema]).toEqual([19, 24]);
     const plainState = unstore(structuredClone(state));
     expect({ ...plainState, schema: 19, states: undesign(plainState.states) }).toEqual(old);
     expect(state.states[0]!.vehicles!.blueprints.length).toBeGreaterThanOrEqual(3);

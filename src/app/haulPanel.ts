@@ -12,7 +12,7 @@ import { readyName } from '../sim/finals';
 import { pairs } from '../sim/stores';
 import { MATERIALS, type Colony, type GameState, type HaulPolicy, type LoadFor, type Material, type PoliticalState } from '../sim/types';
 import type { Envelope } from '../sim/commands';
-import { BUILDING_STYLE } from './render';
+import { actButton as gapButton } from './materialLink';
 
 export interface HaulUi {
   filter: LaneFilter;
@@ -73,7 +73,7 @@ export function haulPanel(pane: HTMLElement, state: GameState, st: PoliticalStat
     const row = el(why, 'div', 'lp-row ep-gap');
     row.dataset.why = t.id;
     el(row, 'span', 'warn', t.text);
-    if (t.act) actButton(row, t.act, col, send);
+    if (t.act) actButton(row, t.act, st, col, send);
   }
 
   // ---- what lies where
@@ -201,15 +201,12 @@ export function haulPanel(pane: HTMLElement, state: GameState, st: PoliticalStat
   if (no) el(d, 'p', 'hint', no, 'eh-send-why');
 }
 
-function actButton(row: HTMLElement, a: HaulAct, col: Colony, send: (cmd: Envelope['cmd']) => void): void {
+function actButton(row: HTMLElement, a: HaulAct, st: PoliticalState, col: Colony, send: (cmd: Envelope['cmd']) => void): void {
   if (a.kind === 'carrier') {
     const { cls, tpl, tph, have, want } = a.advice;
     const name = readyName(cls, 'transport', tpl as never);
     button(row, 'Üret: taşıyıcı', `${name} için nihai emir ver (~${tph} t/sa; ${have} var, öneri ${want})`, () => send({ type: 'final', op: 'add', bodyId: col.bodyId, cls, role: 'transport', ...(tpl === 'std' ? {} : { tpl: tpl as never }), count: 1, prio: 2 }), 'eh-act-carrier');
   } else if (a.kind === 'free') button(row, 'Kilidi aç', `Sektör ${a.sector} deposunu otomasyona aç`, () => send({ type: 'haul', op: 'keep', bodyId: col.bodyId, sector: a.sector, on: false }), 'eh-act-free');
   else if (a.kind === 'auto') button(row, 'Otomatiğe al', 'Taşımayı otomatiğe al', () => send({ type: 'haul', op: 'mode', bodyId: col.bodyId, mode: 'auto' }), 'eh-act-auto');
-  else if (a.kind === 'build') {
-    const label = BUILDING_STYLE[a.building].label;
-    button(row, `Kur: ${label}`, `${label} kur (s${a.sector})`, () => send({ type: 'build', bodyId: col.bodyId, sector: a.sector, building: a.building }), 'eh-act-build', a.ok ? null : a.reason);
-  }
+  else gapButton(row, a, st, col, send);
 }

@@ -406,9 +406,11 @@ describe('E2.1 commands, saves and views', () => {
   it('refuses what cannot be an order', () => {
     const w = works();
     const env = (cmd: unknown) => ({ issuer: w.st.id, cmd });
-    for (const c of [{ count: 1 }, { cls: 'land', role: 'scout', count: 0 }, { cls: 'land', role: 'scout', count: 11 }, { cls: 'land', role: 'scout', material: 'steel', count: 1 }, { material: 'iron', count: 5 }, { material: 'steel', count: 1.5 }, { cls: 'land', count: 1 }, { bp: 'x', count: 1 }, { material: 'steel', count: 5, prio: 3 }]) expect(validateShape(env({ type: 'final', op: 'add', bodyId: w.b.id, ...c })).ok, JSON.stringify(c)).toBe(false);
+    for (const c of [{ count: 1 }, { cls: 'land', role: 'scout', count: 0 }, { cls: 'land', role: 'scout', count: 11 }, { cls: 'land', role: 'scout', material: 'steel', count: 1 }, { material: 'mud', count: 5 }, { material: 'steel', count: 1.5 }, { cls: 'land', count: 1 }, { bp: 'x', count: 1 }, { material: 'steel', count: 5, prio: 3 }]) expect(validateShape(env({ type: 'final', op: 'add', bodyId: w.b.id, ...c })).ok, JSON.stringify(c)).toBe(false);
     expect(validateShape(env({ type: 'setMode', bodyId: w.b.id, mode: 'auto' })).ok).toBe(false);
     expect(validateShape(env({ type: 'setMode', bodyId: w.b.id, mode: 'semi', wish: 'steel.nickel' })).ok).toBe(false);
+    // LOJİSTİK-1.1: raw matter may be ordered once (counted as it is won), the solvent and what no recipe makes may not.
+    for (const material of ['water', 'biomass'] as const) expect(w.send({ type: 'final', op: 'add', bodyId: w.b.id, material, count: 5 }).ok, material).toBe(false);
     expect(w.send({ type: 'final', op: 'add', bodyId: w.b.id, bp: 77, count: 1 }).ok).toBe(false);
     expect(w.send({ type: 'final', op: 'cancel', bodyId: w.b.id, orderId: 77 }).ok).toBe(false);
     for (let k = 0; k < FINALS_MAX; k++) expect(w.send({ type: 'final', op: 'add', bodyId: w.b.id, material: 'steel', count: 5000 }).ok).toBe(true);
@@ -431,7 +433,7 @@ describe('E2.1 commands, saves and views', () => {
     const text = readFileSync('tests/fixtures/save-v18-e2-species.json', 'utf8');
     const old = JSON.parse(text).state as GameState;
     const { state, migratedFrom } = loadSave(text);
-    expect([migratedFrom, state.schema]).toEqual([18, 23]);
+    expect([migratedFrom, state.schema]).toEqual([18, 24]);
     const plain = unstore(structuredClone(state));
     expect({ ...plain, schema: 18, states: undesign(plain.states) }).toEqual(old);
     const col = state.states[0]!.life!.colonies[0]!;

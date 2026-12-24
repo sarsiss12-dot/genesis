@@ -224,7 +224,7 @@ describe('LOJİSTİK-1 C: several players', () => {
     c.command({ ...cmd, b: free });
     net.advance(100);
     expect(c.rejects.length).toBe(n0 + 1);
-    expect(PROTOCOL_VERSION).toBe(20);
+    expect(PROTOCOL_VERSION).toBe(21);
     const old = new Client('B', net);
     old.join(s.state.states[1]!.id, PROTOCOL_VERSION - 1);
     net.advance(100);

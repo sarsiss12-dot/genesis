@@ -255,7 +255,7 @@ describe('E1 knowledge, views, saves', () => {
     const old = structuredClone(s) as unknown as { schema: number; bodies: Body[] };
     old.schema = 16;
     for (const b of old.bodies) { if (b.geology) b.geology = 2; for (const v of b.veins ?? []) delete v.ore; }
-    const text = createSave(old as never, []).replace(/"version":23/, '"version":16');
+    const text = createSave(old as never, []).replace(/"version":24/, '"version":16');
     const a = loadSave(text);
     expect(a.migratedFrom).toBe(16);
     for (const [k, b] of a.state.bodies.entries()) {
@@ -264,7 +264,7 @@ describe('E1 knowledge, views, saves', () => {
     }
     const once = createSave(a.state, []);
     expect(createSave(loadSave(once).state, [])).toBe(once);
-    expect(hashState(loadSave(once.replace(/"version":23/, '"version":16')).state)).toBe(hashState(a.state));
+    expect(hashState(loadSave(once.replace(/"version":24/, '"version":16')).state)).toBe(hashState(a.state));
     const v = home(s).veins![0]!;
     for (const bad of [undefined, { g: 0 }, { g: 900_000, with: [['gold', 200_000]] }, { g: 1000, with: [[v.resource, 5]] }, { g: 1000, with: [] }, { g: 1000, with: [['gold', 1], ['gold', 1]] }, { g: 1000, with: [['foo', 1]] }]) {
       v.ore = bad as never;
@@ -288,6 +288,9 @@ describe('E1 scarcity', () => {
     stockAtPlants(w.s.state, w.col, { silicate: 5000, ...stock });
     // Each workshop saves up its own part of a batch: here all have the work of three hours in hand.
     for (const c of w.b.sectors.flatMap((q) => q.macro ?? [])) w.col.craft[craftKey('workshop', c.id)] = 3000;
+    // LOJİSTİK-1.1: the plants set up here are staffed: the colony's own had sent their people away while their stores were full.
+    delete w.col.rest;
+    w.col.jobs = { ...colonyFlows(w.s.state, w.st, w.col).targetJobs };
     return () => planHour(w.s.state, w.st, w.col, colonyFlows(w.s.state, w.st, w.col), w.s.state.tick, false);
   };
   const sum = (p: ReturnType<ReturnType<typeof plant>>, fac: string) => p.facilities.find((f) => f.facility === fac)!.batches.reduce((a, x) => a + x.n, 0);

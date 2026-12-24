@@ -39,6 +39,7 @@ import { surveyDone } from '../sim/economy';
 import { cleanPins, loadPins, ownUnits, savePins, togglePin, UNIT_LABEL, worldKey } from './pins';
 import type { Envelope } from '../sim/commands';
 import { assignCandidates } from '../sim/assign';
+import { costRow, goTo } from './materialLink';
 import { newUnitsUi, renderUnitsDrawer, unitsSig, type UnitsUi } from './unitsDrawer';
 
 const RES: readonly { kind: ResKind; label: string; icon: IconName }[] = [
@@ -470,7 +471,14 @@ export class Hud {
       if (sum.empty) box.appendChild(el('p', 'drop-empty', sum.empty)).dataset.role = 'drop-empty';
       const table = box.appendChild(el('div', 'drop-rows'));
       for (const r of sum.rows) {
-        const row = table.appendChild(el('div', r.head ? 'drop-row head' : 'drop-row'));
+        // LOJİSTİK-1.1: a line of the material list leads to the detail of that matter.
+        const row = table.appendChild(el(r.m ? 'button' : 'div', r.head ? 'drop-row head' : 'drop-row'));
+        if (r.m) {
+          const m = r.m;
+          row.dataset.mat = m;
+          row.setAttribute('aria-label', `${r.label}: ${r.value}; ayrıntıyı aç`);
+          row.onclick = () => goTo({ to: 'material', m });
+        }
         if (r.warn) row.classList.add('warn');
         row.appendChild(el('span', 'k', r.label));
         row.appendChild(el('span', 'v', r.value));
@@ -640,6 +648,7 @@ export class Hud {
     b.dataset.role = 'claim-go';
     b.disabled = !p.ok;
     row.appendChild(el('small', undefined, p.ok ? `${matText(p.cost)} · ~${p.hours ?? '?'} sa · ${p.effect}` : p.reason!)).dataset.role = 'claim-info';
+    if (!p.ok && p.reason?.startsWith('malzeme')) costRow(c, 'Maliyet', p.cost, col.stock, 'claim-cost');
   }
   private journalOpen = false;
   // ------------------------------------------------------------ map overlays

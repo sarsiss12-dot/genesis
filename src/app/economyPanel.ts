@@ -11,7 +11,8 @@ import { morphChildren } from './morph';
  * (planHour, buildPreview, demolishPreview, suggestBuild), so the panel shows
  * exactly what the next hour will do. Not the final HUD (F4.x HUD package).
  */
-import { recipeCard } from './recipeCard';
+import { materialCard, newMaterialUi } from './materialCard';
+import { costRow } from './materialLink';
 import { flowPanel, tailingsPanel } from './heapCard';
 import { newProduceUi, producePanel } from './producePanel';
 import { hudZoom } from './hud';
@@ -79,7 +80,6 @@ const TABS: readonly [EconomyTab, string][] = [
 export const POWER_LABEL: Record<PowerUse, string> = { mine: 'Maden', refinery: 'Rafineri', workshop: 'Atölye', launchpad: 'Rampa', lab: 'Araştırma' };
 const AUTO_LABEL: Record<ZoneAuto, string> = { manual: 'Elle', semi: 'Öneri', full: 'Otomatik' };
 export const ORDER_LABEL = { build: 'İnşa', excavate: 'Kazı', demolish: 'Yıkım', hull: 'Gövde', claim: 'Karakol' } as const;
-const TARGET_STEP = 100;
 /** Classes every colony builds with: never hidden, least of all when they run out. */
 const BASIC: ReadonlySet<Material> = new Set<Material>(['silicate', 'iron', 'carbon', 'copper', 'steel', 'wire', 'components']);
 const CATALOG: readonly [string, readonly BuildingType[]][] = [
@@ -155,6 +155,7 @@ export class EconomyPanel {
   private ghostMemo: { key: string; g: Ghost | null } | null = null;
   private showLocked = false;
   private material: Material | null = null;
+  private readonly matUi = newMaterialUi();
   private flowOpen = false;
   /** ENDÜSTRİ-2: which materials the stock table lists. */
   private shown: 'used' | 'raw' | 'made' | 'short' | 'all' = 'used';
@@ -220,6 +221,7 @@ export class EconomyPanel {
   toggle(force?: boolean, tab?: EconomyTab): void {
     const on = force ?? !this.open;
     if (tab) this.tab = tab;
+    if (tab || !on) this.leave();
     this.el.classList.toggle('hidden', !on);
     if (!on) {
       this.complexPick = null;
@@ -235,6 +237,11 @@ export class EconomyPanel {
       }
       this.render();
     }
+  }
+
+  /** The body whose colony is shown. */
+  body(): Id | null {
+    return this.bodyId;
   }
 
   private me(): PoliticalState | undefined {
@@ -320,27 +327,31 @@ export class EconomyPanel {
     const cols = me.life.colonies;
     if (this.bodyId === null || !colonyOf(me, this.bodyId)) this.bodyId = cols[0]?.bodyId ?? null;
     const head = this.add('div', '', 'lp-head');
-    this.add('h3', 'Ekonomi', undefined, head);
+    const matter = this.tab === 'res' && this.bodyId !== null ? this.material : null;
+    // LOJİSTİK-1.1: a detail needs the height of a small phone: its name and the way back stand in the title row.
+    const title = matter ? this.add('div', '', 'lp-row mat-head', head) : this.add('h3', 'Ekonomi', undefined, head);
     this.button('✕', 'Kapat', () => this.toggle(false), head).className = 'close';
     if (this.bodyId === null) {
       this.add('p', 'Koloni yok.');
       return;
     }
-    const tabs = this.add('div', '', 'lp-row ep-tabs');
-    tabs.dataset.role = 'ep-tabs';
-    tabs.setAttribute('role', 'tablist');
-    for (const [t, label] of TABS) {
-      const b = this.button(label, `${label} sekmesi`, () => ((this.tab = t), this.render()), tabs, t === this.tab);
-      b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', String(t === this.tab));
-      b.dataset.tab = t;
-    }
-    if (cols.length > 1) {
-      const row = this.add('div', '', 'lp-row');
-      row.dataset.role = 'ep-colony';
-      for (const c of cols) {
-        const name = s.bodies.find((b) => b.id === c.bodyId)?.name ?? `#${c.bodyId}`;
-        this.button(name, `${name} kolonisi`, () => ((this.bodyId = c.bodyId), (this.sector = null), this.render()), row, c.bodyId === this.bodyId);
+    if (!matter) {
+      const tabs = this.add('div', '', 'lp-row ep-tabs');
+      tabs.dataset.role = 'ep-tabs';
+      tabs.setAttribute('role', 'tablist');
+      for (const [t, label] of TABS) {
+        const b = this.button(label, `${label} sekmesi`, () => ((this.tab = t), this.leave(), this.render()), tabs, t === this.tab);
+        b.setAttribute('role', 'tab');
+        b.setAttribute('aria-selected', String(t === this.tab));
+        b.dataset.tab = t;
+      }
+      if (cols.length > 1) {
+        const row = this.add('div', '', 'lp-row');
+        row.dataset.role = 'ep-colony';
+        for (const c of cols) {
+          const name = s.bodies.find((b) => b.id === c.bodyId)?.name ?? `#${c.bodyId}`;
+          this.button(name, `${name} kolonisi`, () => ((this.bodyId = c.bodyId), (this.sector = null), this.render()), row, c.bodyId === this.bodyId);
+        }
       }
     }
     const col = colonyOf(me, this.bodyId)!;
@@ -348,9 +359,10 @@ export class EconomyPanel {
     const plan = planHour(s, me, col, f, s.lifeNext, false);
     const pane = this.add('div', '', 'ep-pane');
     // A new tab or colony starts at the top; the same one keeps its scroll (F6.1-01b).
-    pane.dataset.key = `${this.tab}:${this.bodyId}`;
+    pane.dataset.key = `${this.tab}:${this.bodyId}${matter ? `:${matter}` : ''}`;
     pane.dataset.role = `ep-${this.tab}`;
     if (this.tab === 'make') producePanel(pane, s, me, col, f, plan, this.make, (cmd) => this.send(cmd), () => this.render());
+    else if (matter) materialCard(pane, { head: title, state: s, st: me, col, f, plan, ui: this.matUi, send: (cmd) => this.send(cmd), rerender: () => this.render(), back: () => this.closeMaterial() }, matter);
     else if (this.tab === 'res') this.resources(pane, me, col, f, plan);
     else if (this.tab === 'build') this.build(pane, me, col, f);
     else if (this.tab === 'queue') this.queue(pane, me, col, f);
@@ -374,7 +386,7 @@ export class EconomyPanel {
     capLine.dataset.role = 'ep-cap';
     if (used >= cap) capLine.classList.add('warn');
     const hint = this.add('p', 'İpucu: maden → rafineri → depo → inşa', 'hint', pane);
-    hint.title = 'Madenler ham madde çıkarır, rafineri çelik/tel, atölye bileşen üretir; depo kapasiteyi artırır; inşaat siparişi malzemeyi ayırır ve ekip çalıştıkça tüketir.';
+    hint.title = 'Madenler ham madde çıkarır, rafineri yapısal alaşım ve iletken tel, atölye bileşen üretir; depo kapasiteyi artırır; inşaat siparişi malzemeyi ayırır ve ekip çalıştıkça tüketir.';
     hint.dataset.role = 'ep-hint';
     const fr = this.add('div', '', 'lp-row', pane);
     fr.dataset.role = 'ep-filter';
@@ -396,7 +408,7 @@ export class EconomyPanel {
           // ENDÜSTRİ-2.1: what cannot be had yet is in the catalogue with its reason, not among what the colony works with.
           if (this.shown === 'all') {
             const tr = this.add('tr', '', 'locked', tb);
-            tr.dataset.material = m;
+            this.openRow(tr, m);
             this.add('td', `${MATERIAL_GLYPH[m]} ${MATERIAL_LABEL[m]}`, undefined, tr);
             this.add('td', lockedReason(m, me)!, undefined, tr).colSpan = 4;
           }
@@ -412,23 +424,16 @@ export class EconomyPanel {
       const raw = (RESOURCES as readonly string[]).includes(m);
       if (this.shown === 'raw' ? !raw : this.shown === 'made' ? raw : this.shown === 'short' ? !tgt || st >= tgt : false) continue;
       const tr = this.add('tr', '', undefined, tb);
-      tr.dataset.material = m;
-      tr.tabIndex = 0;
-      tr.setAttribute('aria-label', `${MATERIAL_LABEL[m]} ayrıntısı`);
-      if (m === this.material) tr.classList.add('sel');
+      this.openRow(tr, m);
       if (d < 0 || st < Math.min(tgt, 100)) tr.classList.add('warn');
       this.add('td', `${MATERIAL_GLYPH[m]} ${MATERIAL_LABEL[m]}`, undefined, tr);
       this.add('td', kfmt(st), undefined, tr);
       this.add('td', rs ? kfmt(rs) : '', undefined, tr);
       this.add('td', d ? signed(d) : '0', undefined, tr);
       this.add('td', timeLeft(st, d), undefined, tr);
-      const pick = () => ((this.material = this.material === m ? null : m), this.render());
-      tr.onclick = pick;
-      tr.onkeydown = (e) => (e.key === 'Enter' ? pick() : undefined);
     }
-    if (this.material) this.materialDetail(pane, me, body, col, this.material, reasons.by.get(this.material) ?? []);
     if (reasons.general.length) this.add('p', `Durum: ${reasons.general.join('; ')}`, 'warn', pane).dataset.role = 'ep-reasons';
-    const mineNotes = [...reasons.by.entries()].filter(([m]) => m !== this.material).map(([m, l]) => `${MATERIAL_LABEL[m]}: ${l[0]}`);
+    const mineNotes = [...reasons.by.entries()].map(([m, l]) => `${MATERIAL_LABEL[m]}: ${l[0]}`);
     if (mineNotes.length) this.add('p', mineNotes.slice(0, 3).join('; '), 'warn', pane).dataset.role = 'ep-mine-notes';
     flowPanel(pane, s, col, plan, this.flowOpen, (o) => {
       if (o === this.flowOpen) return;
@@ -439,28 +444,40 @@ export class EconomyPanel {
     this.add('p', `${locked.length > 1 ? `Kilitli (Nadir element çıkarımı): ${locked.filter((x) => x !== 'su').join(', ')}. ` : ''}Su/çözücü pompayla alınır, kazılmaz.`, 'hint', pane).dataset.role = 'ep-locked';
   }
 
-  private materialDetail(pane: HTMLElement, me: PoliticalState, body: Body, col: Colony, m: Material, reasons: string[]): void {
-    const box = this.add('div', '', 'ep-detail', pane);
-    box.dataset.role = 'ep-material';
-    const tgt = targetOf(col, m, true);
-    const wanted = targetOf(col, m);
-    this.add('p', `${MATERIAL_LABEL[m]}: hedef stok ${tgt} t${col.targets[m] !== undefined ? (tgt ? ' (elle)' : ' (elle: üretim kapalı)') : ' (varsayılan, nüfusa göre)'}${wanted > tgt ? `, nihai emirler için ${wanted} t` : ''} — madenler/fabrikalar hedefin en gerisindeki kaynağı seçer.`, undefined, box);
-    if (reasons.length) this.add('p', `Neden: ${reasons.join('; ')}`, 'warn', box);
-    const row = this.add('div', '', 'lp-row', box);
-    const set = (v: number | null) => this.send({ type: 'setTarget', bodyId: col.bodyId, material: m, amount: v });
-    this.button('−', `${MATERIAL_LABEL[m]} hedefini azalt`, () => set(Math.max(0, tgt - TARGET_STEP)), row).disabled = tgt <= 0;
-    this.add('span', `hedef ${tgt}`, 'lp-share', row);
-    this.button('+', `${MATERIAL_LABEL[m]} hedefini artır`, () => set(tgt + TARGET_STEP), row);
-    this.button('Varsayılan', `${MATERIAL_LABEL[m]} hedefini varsayılana döndür`, () => set(null), row).disabled = col.targets[m] === undefined;
-    // F6.3-CLOSE-03: minimum reserve (refining never draws below it; mining automation keeps above it).
-    const rsv = col.reserves?.[m] ?? 0;
-    const rrow = this.add('div', '', 'lp-row', box);
-    rrow.dataset.role = 'ep-reserve';
-    const setR = (v: number) => this.send({ type: 'setTarget', bodyId: col.bodyId, material: m, amount: col.targets[m] ?? null, reserve: v > 0 ? v : null });
-    this.button('−', `${MATERIAL_LABEL[m]} asgari rezervini azalt`, () => setR(Math.max(0, rsv - TARGET_STEP)), rrow).disabled = rsv <= 0;
-    this.add('span', `asgari rezerv ${rsv}`, 'lp-share', rrow);
-    this.button('+', `${MATERIAL_LABEL[m]} asgari rezervini artır`, () => setR(rsv + TARGET_STEP), rrow);
-    recipeCard(box, this.host.state, me, col, body, m, (cmd) => this.send(cmd));
+  private openRow(tr: HTMLElement, m: Material): void {
+    tr.dataset.material = m;
+    tr.tabIndex = 0;
+    tr.setAttribute('aria-label', `${MATERIAL_LABEL[m]} ayrıntısı`);
+    tr.onclick = () => this.openMaterial(m);
+    tr.onkeydown = (e) => (e.key === 'Enter' ? this.openMaterial(m) : undefined);
+  }
+  /** Where a detail was opened from: "back" returns there. */
+  private from: { tab: EconomyTab; material: Material | null }[] = [];
+  /** LOJİSTİK-1.1: the one detail of a matter, from anywhere. */
+  openMaterial(m: Material): void {
+    if (this.tab === 'res' && this.material === m && this.open) return;
+    if (this.open) this.from.push({ tab: this.tab, material: this.tab === 'res' ? this.material : null });
+    else this.from = [];
+    if (this.from.length > 12) this.from.shift();
+    this.material = m;
+    // Every matter starts from the same small order: an amount chosen for one is not taken over by another.
+    this.matUi.n = newMaterialUi().n;
+    this.tab = 'res';
+    if (this.open) this.render();
+    else this.toggle(true);
+  }
+  private leave(): void {
+    this.material = null;
+    this.from = [];
+  }
+  /** One step back from a detail; false: none is open. */
+  closeMaterial(): boolean {
+    if (!this.open || this.tab !== 'res' || !this.material) return false;
+    const to = this.from.pop();
+    this.tab = to?.tab ?? 'res';
+    this.material = to?.material ?? null;
+    this.render();
+    return true;
   }
 
   // ------------------------------------------------------------ build
@@ -621,7 +638,7 @@ export class EconomyPanel {
       box.dataset.role = 'ep-preview';
       const label = t === 'excavate' ? 'Kazı' : BUILDING_STYLE[t].label;
       this.add('p', `${label} · s${sec.index} ${this.layer === 'surface' ? 'yüzey' : 'yeraltı'} · etki: ${chosen.effect}`, undefined, box);
-      this.add('p', `Maliyet: ${matText(chosen.cost)} · iş ${kfmt(chosen.work)} kişi-sa · süre ${chosen.hours === null ? 'ekip yok' : `~${chosen.hours} sa`}${chosen.powerKw ? ` · güç ${chosen.powerKw} kW` : ''} · ${this.layer === 'surface' ? 'modül yeri' : 'alan'} ${chosen.slots[0]}/${chosen.slots[1]}${chosen.depot ? ` · depo s${chosen.depot.sector}, ${chosen.depot.dist} sektör (yol ~${chosen.depot.travelH} sa)` : ''}`, undefined, box);
+      costRow(box, 'Maliyet', chosen.cost, col.stock, 'ep-cost', ` · iş ${kfmt(chosen.work)} kişi-sa · süre ${chosen.hours === null ? 'ekip yok' : `~${chosen.hours} sa`}${chosen.powerKw ? ` · güç ${chosen.powerKw} kW` : ''} · ${this.layer === 'surface' ? 'modül yeri' : 'alan'} ${chosen.slots[0]}/${chosen.slots[1]}${chosen.depot ? ` · depo s${chosen.depot.sector}, ${chosen.depot.dist} sektör (yol ~${chosen.depot.travelH} sa)` : ''}`);
       if (chosen.grid) {
         const gp = chosen.gridPlan;
         const line = this.add('p', gp ? `Şebeke hattı birlikte sipariş edilir: ${gp.pylons.length} düğüm (sektör ${gp.pylons.map((x) => x.sector).join(', ')}) · ${matText(gp.cost)} · iş ${kfmt(gp.work)} kişi-sa` : `Şebeke: ${chosen.grid.text}`, chosen.grid.kind === 'connected' || gp ? 'hint' : 'warn', box);

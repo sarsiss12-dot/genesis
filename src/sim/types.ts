@@ -542,6 +542,8 @@ export interface Colony {
   charge: Record<string, number>;
   /** F4.0-04: fractional production batches per facility type, thousandths (no rounding loss). */
   craft: Record<string, number>;
+  /** LOJİSTİK-1.1: hours in a row each plant (`type:tile`) had nothing to do (sim/rest). Absent: all at work. */
+  rest?: Record<string, number>;
   /** ENDÜSTRİ-2: how a class is made: 'cheap' | 'light' | 'strong', or the id of one process. Absent: automatic. */
   prefer?: Partial<Record<Material, string>>;
   /** ENDÜSTRİ-2.1: who decides how things are made (absent: automatic), and the wish for the whole colony in semi-automatic mode. */
@@ -1025,7 +1027,7 @@ export type Depletion = 'finite' | 'long' | 'infinite';
 
 export interface GameState {
   /** 2 since F1.0 (underground slots), 6 since F3.0 (colonies, fauna, soil), 7 since F4.0 (local economy); older saves are migrated. */
-  schema: 23;
+  schema: 24;
   config: WorldConfig;
   tick: number;
   /**

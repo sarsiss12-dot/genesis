@@ -1,0 +1,73 @@
+{
+ "world": {
+  "n": "bio",
+  "seed": "t1-a-b",
+  "bio": true
+ },
+ "at": {
+  "components": 33,
+  "steel": 73,
+  "alloy": 753
+ },
+ "taps": 127,
+ "panels": 40,
+ "seconds": 23,
+ "log": [
+  [
+   1,
+   "steel",
+   "Rafineri kur (s0; 60 silikat (taş), 40 demir)"
+  ],
+  [
+   1,
+   "alloy",
+   "4 teknolojiyi araştırma sırasına al"
+  ],
+  [
+   577,
+   "alloy",
+   "Çevre toplayıcı kur (s11; 120 silikat (taş), 10 yapısal alaşım)"
+  ]
+ ],
+ "pre": {
+  "silicate": 2000,
+  "carbon": 200,
+  "iron": 800,
+  "copper": 113,
+  "steel": 150,
+  "wire": 60
+ },
+ "end": {
+  "stock": {
+   "silicate": 4464,
+   "carbon": 892,
+   "iron": 2232,
+   "copper": 1190,
+   "aluminum": 28,
+   "steel": 596,
+   "wire": 298,
+   "alloy": 50,
+   "components": 148,
+   "block": 60,
+   "refractory": 29,
+   "ceramic": 30
+  },
+  "finals": [],
+  "lying": {
+   "silicate": 4464,
+   "carbon": 892,
+   "iron": 2232,
+   "copper": 1190,
+   "steel": 596,
+   "wire": 298,
+   "components": 148,
+   "block": 60,
+   "aluminum": 28,
+   "alloy": 50,
+   "refractory": 29,
+   "ceramic": 30
+  },
+  "road": 8,
+  "neg": false
+ }
+}

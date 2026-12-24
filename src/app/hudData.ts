@@ -17,6 +17,8 @@ import { PRODUCTS, type Colony, type GameState, type Id, type Material, type Pol
 export type Scope = 'local' | 'global';
 export type ResKind = 'energy' | 'materials' | 'food' | 'people' | 'science';
 export interface Row {
+  /** The matter this line is about: a tap opens its detail. */
+  m?: Material;
   label: string;
   value: string;
   /** warn: shown in the danger colour. */
@@ -111,7 +113,8 @@ export function energySummary(state: GameState, st: PoliticalState, scope: Scope
   return { chip: `${signed(gen - demand)} kW`, warn: served < demand || unconnected > 0, rows, empty: null };
 }
 
-const REFINED: readonly Material[] = ['steel', 'wire', 'alloy'];
+/** Always listed, at zero most of all: they are what everything is built with. */
+const CORE: ReadonlySet<Material> = new Set<Material>(['steel', 'wire', 'alloy', 'components']);
 export function materialsSummary(state: GameState, st: PoliticalState, scope: Scope, bodyId: Id): ResSummary {
   const g = gather(state, st, scope, bodyId);
   if (!g.cols.length) return { chip: '—', warn: false, rows: [], empty: emptyText(state, scope, bodyId) };
@@ -127,14 +130,13 @@ export function materialsSummary(state: GameState, st: PoliticalState, scope: Sc
   }
   const rows: Row[] = [];
   const group = (title: string, list: readonly Material[]) => {
-    const shown = list.filter((m) => (stock[m] ?? 0) || (reserved[m] ?? 0) || (delta[m] ?? 0));
+    const shown = list.filter((m) => CORE.has(m) || (stock[m] ?? 0) || (reserved[m] ?? 0) || (delta[m] ?? 0));
     rows.push({ label: title, value: 'stok · rezerv · net/sa', head: true });
     if (!shown.length) rows.push({ label: '—', value: 'yok' });
-    for (const m of shown) rows.push({ label: MATERIAL_LABEL[m], value: `${nf(stock[m] ?? 0)} t · ${nf(reserved[m] ?? 0)} · ${signed(delta[m] ?? 0)}`, warn: (delta[m] ?? 0) < 0 && (stock[m] ?? 0) < 50 });
+    for (const m of shown) rows.push({ m, label: MATERIAL_LABEL[m], value: `${nf(stock[m] ?? 0)} t · ${nf(reserved[m] ?? 0)} · ${signed(delta[m] ?? 0)}`, warn: (delta[m] ?? 0) < 0 && (stock[m] ?? 0) < 50 });
   };
   group('Ham', MINABLE);
-  group('Rafine', REFINED);
-  group('Bileşen', ['components']);
+  group('İşlenmiş', PRODUCTS);
   const all = total(stock as never);
   rows.push({ label: 'Katı depo', value: `${nf(all)} / ${nf(cap)} t`, warn: all > cap });
   return { chip: `${compact(all)} t`, warn: all > cap, rows, empty: null };

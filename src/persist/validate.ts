@@ -1,4 +1,5 @@
 /** Structural validation of a loaded GameState (untrusted save data). */
+import { restOk } from '../sim/rest';
 import { capacityOf, FAMILY, footOf, inSync, MACRO_SLOTS, TOGGLE_TYPES, unitsOf } from '../sim/macro';
 import { MARK_MAX } from '../sim/raceMark';
 import { FOCI, RESEARCH_PARALLEL, RESEARCH_QUEUE_MAX, TECH } from '../sim/research';
@@ -86,7 +87,7 @@ export function validateState(s: unknown): string[] {
   const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   if (!isObj(s)) return ['state is not an object'];
   const st = s as unknown as GameState;
-  if (st.schema !== 23) e.push(`unsupported state schema ${String(st.schema)}`);
+  if (st.schema !== 24) e.push(`unsupported state schema ${String(st.schema)}`);
   if (!isObj(st.config)) e.push('config missing');
   else e.push(...validateConfig(st.config).map((x) => `config: ${x}`));
   if (!isInt(st.tick)) e.push('tick must be a non-negative integer');
@@ -442,6 +443,7 @@ function validateEconomy(c: Record<string, unknown>, w: string, b: { sectors: un
     }
   if (!isObjV(c.charge) || Object.entries(c.charge).some(([k, v]) => !/^u?\d+$/.test(k) || Number(k.replace('u', '')) >= n || !isIntV(v))) e.push(`${w}: bad battery charge`);
   if (!isObjV(c.craft) || Object.entries(c.craft).some(([k, v]) => !craftOk(k, v))) e.push(`${w}: bad production carry`);
+  if (c.rest !== undefined && (!isObjV(c.rest) || !Object.keys(c.rest).length || Object.entries(c.rest).some(([k, v]) => !restOk(k, v) || Number(k.split(':')[1]) >= n))) e.push(`${w}: bad idle hours`);
   if (c.mode !== undefined && c.mode !== 'semi' && c.mode !== 'manual') e.push(`${w}: bad mode`);
   if (c.wish !== undefined && !(PREFER as readonly unknown[]).includes(c.wish)) e.push(`${w}: bad wish`);
   if (c.need !== undefined) matOk(c.need, `${w} need`, e);

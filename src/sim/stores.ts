@@ -207,8 +207,8 @@ export function askAt(st: Pick<PoliticalState, 'id' | 'research'>, body: Body, c
 /** People of a carrier team, and what it carries (t). */
 export const HAUL_CREW = 10;
 export const HAUL_TEAM_T = 10;
-/** Teams a colony can field at most. */
-export const teamsMax = (population: number): number => (population > 0 ? 6 + Math.floor(population / 1500) : 0);
+/** Teams a colony can field at most; people of plants without work may double them (LOJİSTİK-1.1). */
+export const teamsMax = (population: number, resting = 0): number => (population > 0 ? 6 + Math.floor(population / 1500) + Math.min(Math.floor(resting / HAUL_CREW), 6 + Math.floor(population / 1500)) : 0);
 export const teamsBusy = (col: Pick<Colony, 'loads'>): number => (col.loads ?? []).reduce((a, l) => a + (l.step === 'way' || l.step === 'back' ? (l.teams ?? 0) : 0), 0);
 /** A waiting load moves up one step of priority after so many hours: nothing waits for ever. */
 export const AGE_STEP_H = 12;
@@ -218,7 +218,7 @@ export const rank = (tick: number, l: Pick<Load, 'prio' | 'born' | 'for'>, p?: H
  * Teams the loads of now ask for: on the road, and for what waits. `soon`: those that come before other work; clearing a
  * yard that still has room waits until the plants have their people.
  */
-export function teamsWanted(col: Pick<Colony, 'loads' | 'haul'>, population: number, tick: number): { all: number; soon: number } {
+export function teamsWanted(col: Pick<Colony, 'loads' | 'haul'>, population: number, tick: number, resting = 0): { all: number; soon: number } {
   if (!col.loads) return { all: 0, soon: 0 };
   let wait = 0;
   let soon = 0;
@@ -227,7 +227,7 @@ export function teamsWanted(col: Pick<Colony, 'loads' | 'haul'>, population: num
     wait += t;
     if (l.for !== 'clear' || rank(tick, l, col.haul) > 1) soon += t;
   }
-  const most = teamsMax(population);
+  const most = teamsMax(population, resting);
   const busy = teamsBusy(col);
   return { all: Math.min(most, busy + Math.ceil(wait / HAUL_TEAM_T)), soon: Math.min(most, busy + Math.ceil(soon / HAUL_TEAM_T)) };
 }

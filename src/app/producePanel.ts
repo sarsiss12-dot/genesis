@@ -5,13 +5,13 @@
 import { POWER_KW, lowMark, MATERIAL_GLYPH, MATERIAL_LABEL, targetOf, type EconomyPlan } from '../sim/economy';
 import { findBody } from '../sim/orbit';
 import { advised, readyTemplates } from '../sim/design';
-import { FINAL_TONNES_MAX, FINAL_UNITS_MAX, finalBlock, finalCheck, finalTechs, finalView, PRIO_LABEL, readyName, served, type FinalCommand, type GapAct } from '../sim/finals';
+import { FINAL_TONNES_MAX, FINAL_UNITS_MAX, finalBlock, finalCheck, finalTechs, finalView, PRIO_LABEL, readyName, served, type FinalCommand } from '../sim/finals';
 import { energyKwh, labourH, MODE_LABEL, MODES, modeOf, PREFER, PREFER_LABEL, PROCESS } from '../sim/processes';
 import { CLASS_LABEL, designs } from '../sim/vehicles';
 import { PRODUCTS, VEHICLE_CLASSES, type Colony, type GameState, type Material, type MaterialMap, type PoliticalState, type VehicleClass, type VehicleRole } from '../sim/types';
 import { BUILDING_JOBS, type ColonyFlows } from '../sim/life';
 import type { Envelope } from '../sim/commands';
-import { BUILDING_STYLE } from './render';
+import { actButton, goTo, matLink } from './materialLink';
 
 export interface ProduceUi {
   /** Chosen product: `r:<class>:<role>`, `d:<blueprint>` or `m:<material>`. */
@@ -76,28 +76,19 @@ export function finalList(pane: HTMLElement, state: GameState, st: PoliticalStat
     el(row, 'span', 'ep-eta', v.hours === null ? 'bekliyor' : `${o.kind === 'vehicle' && o.count - done > 1 ? 'sıradaki ' : ''}${hoursText(v.hours)}`, 'ep-eta');
     button(row, PRIO_LABEL[o.prio], `${v.name}: öncelik ${PRIO_LABEL[o.prio]}, değiştir`, () => send({ type: 'final', op: 'set', bodyId: col.bodyId, orderId: o.id, prio: ((o.prio + 1) % 3) as 0 | 1 | 2 }), 'ep-prio');
     button(row, '✕', `${v.name} emrini iptal et (başlanmamış araçların malzemesi iade)`, () => send({ type: 'final', op: 'cancel', bodyId: col.bodyId, orderId: o.id }), 'ep-final-cancel');
-    if (v.lack.length && o.kind === 'vehicle') el(box, 'p', 'hint', `Sıradaki için: ${v.lack.map((q) => `${MATERIAL_LABEL[q.m].toLocaleLowerCase('tr')} ${q.have}/${q.want} t`).join(' · ')}`, 'ep-lack');
+    if (v.lack.length && o.kind === 'vehicle') {
+      const line = el(box, 'p', 'cost-row', '', 'ep-lack');
+      line.append('Sıradaki için: ');
+      for (const q of v.lack) matLink(line, q.m, `${MATERIAL_LABEL[q.m].toLocaleLowerCase('tr')} ${q.have}/${q.want} t`, true);
+    }
     for (const g of v.gaps) {
       const line = el(box, 'div', 'lp-row ep-gap');
       line.dataset.gap = g.id;
       el(line, 'span', 'warn', g.text);
-      if (g.act) gapButton(line, g.act, st, col, send);
+      if (g.act) actButton(line, g.act, st, col, send);
     }
   }
 }
-function gapButton(row: HTMLElement, a: GapAct, st: PoliticalState, col: Colony, send: (cmd: Envelope['cmd']) => void): void {
-  if (a.kind === 'research') {
-    if (!a.techs.length) return void el(row, 'span', 'hint', 'araştırılıyor');
-    button(row, `Araştır${a.techs.length > 1 ? ` (${a.techs.length})` : ''}`, `${a.techs.length} teknolojiyi araştırma sırasına al`, () => {
-      const idle = !st.research!.projects.length;
-      a.techs.forEach((tech, k) => send({ type: 'research', op: idle && !k ? 'start' : 'queue', tech }));
-    }, 'ep-act-research');
-    return;
-  }
-  const label = BUILDING_STYLE[a.building].label;
-  button(row, `Kur: ${label}`, `${label} kur (s${a.sector}; ${mats(a.cost)})`, () => send({ type: 'build', bodyId: col.bodyId, sector: a.sector, building: a.building }), 'ep-act-build', a.ok ? null : a.reason);
-}
-
 export function producePanel(pane: HTMLElement, state: GameState, st: PoliticalState, col: Colony, f: ColonyFlows, plan: EconomyPlan, ui: ProduceUi, send: (cmd: Envelope['cmd']) => void, rerender: () => void): void {
   const mode = modeOf(col);
   // ---- one order
@@ -143,10 +134,15 @@ export function producePanel(pane: HTMLElement, state: GameState, st: PoliticalS
   }
   const queue = col.vehicleOrders ?? [];
   const free = queue.filter((q) => q.final === undefined).length;
+  if (pick?.cmd.material) button(pane, `${pick.label}: tarif, neden ve hedef ›`, `${pick.label} ayrıntısını aç`, () => goTo({ to: 'material', m: pick.cmd.material! }), 'ep-pick-detail');
   el(pane, 'p', '', `Şu an: ${[...made].map(([m, v]) => `${MATERIAL_GLYPH[m]} ${MATERIAL_LABEL[m].toLocaleLowerCase('tr')} ${v} t/sa`).join(' · ') || 'tesisler bu saat parti bitirmiyor'}${queue.length ? ` · montajda ${queue.length} araç${free ? ` (${free} doğrudan emir)` : ''}` : ''}`, 'ep-now');
   // A shortage nobody is refilling is said here whatever the filters of the stock table are.
   const short = (['silicate', 'iron', 'carbon', 'copper', 'steel', 'wire', 'components'] as Material[]).filter((m) => (col.stock[m] ?? 0) < Math.min(lowMark(col, m), 100) && (plan.delta[m] ?? 0) <= 0 && targetOf(col, m) > 0);
-  if (short.length) el(pane, 'p', 'warn', `Kritik eksik: ${short.map((m) => `${MATERIAL_LABEL[m].toLocaleLowerCase('tr')} ${col.stock[m] ?? 0} t`).join(' · ')}`, 'ep-short');
+  if (short.length) {
+    const line = el(pane, 'p', 'warn cost-row', '', 'ep-short');
+    line.append('Kritik eksik: ');
+    for (const m of short) matLink(line, m, `${MATERIAL_LABEL[m].toLocaleLowerCase('tr')} ${col.stock[m] ?? 0} t`, true);
+  }
   const stop = plan.facilities.filter((q) => q.reason && /enerji|işçi/.test(q.reason)).map((q) => `${q.facility === 'refinery' ? 'rafineri' : 'atölye'}: ${q.reason}`);
   if (stop.length) el(pane, 'p', 'warn', stop.join(' · '), 'ep-stop');
 

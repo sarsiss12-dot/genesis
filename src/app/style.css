@@ -2004,3 +2004,25 @@ canvas.grade { filter: contrast(1.07) saturate(1.12) brightness(0.98); }
 .economy-panel .eh-lane, .economy-panel .eh-unit { border-top: 1px solid var(--h-line); }
 /* The drawer's handle at the right edge lies over a panel as wide as the screen: nothing to tap goes under it. */
 :root.hud-n700 .economy-panel [data-role='ep-haul'] { padding-right: 26px; }
+
+/* LOJİSTİK-1.1: one detail for every matter, and the links that lead to it. */
+.mat-link { display: inline-flex; align-items: center; min-height: 28px; padding: 1px 6px; margin: 1px 2px; border-style: dashed; font: inherit; line-height: 1.2; white-space: normal; text-align: left; }
+.mat-link.short { color: #ffb74d; border-color: #ffb74d; }
+.cost-row { line-height: 1.9; }
+.hud-drop button.drop-row { width: 100%; min-height: 32px; align-items: center; background: none; border: 0; border-bottom: 1px solid var(--h-line); border-radius: 0; color: inherit; font: inherit; text-align: left; padding: 2px 0; }
+.hud-drop button.drop-row .v::after { content: ' ›'; opacity: 0.7; }
+.mat-card { display: flex; flex-direction: column; gap: 4px; }
+.mat-card h4 { margin: 6px 0 0; color: var(--h-amber); font-size: 1em; }
+.mat-card p { margin: 0; }
+.mat-head { flex-wrap: nowrap; min-width: 0; flex: 1; align-items: center; margin: 0; }
+.mat-name { font-size: 1.12em; }
+.mat-state { padding: 1px 6px; border: 1px solid currentColor; border-radius: 8px; }
+.mat-state.making, .mat-state.full { color: #9ccc65; }
+.mat-state.locked, .mat-state.stopped, .mat-state.closed { color: #ffb74d; }
+.mat-nums { display: flex; flex-wrap: wrap; gap: 3px; }
+.mat-nums > span { padding: 1px 6px; border: 1px solid var(--h-line); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mat-lab { flex: 0 0 6.2em; }
+.mat-card summary { min-height: 32px; display: flex; align-items: center; cursor: pointer; }
+.economy-panel .way-io { margin: 0; }
+/* The unit list's handle stands over the right edge of a small phone's panel: keep buttons clear of it. */
+@media (max-width: 760px) { .mat-card { padding-right: 24px; } }

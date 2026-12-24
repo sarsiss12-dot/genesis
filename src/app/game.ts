@@ -38,7 +38,8 @@ import { colonyOf, HARVEST_LABEL } from '../sim/life';
 import { BIOME_LABEL, biomeOf, faunaCap, floraCapEff, weatherAt } from '../sim/ecology';
 import { HARVEST_MODES } from '../sim/types';
 import { LifePanel } from './lifePanel';
-import { EconomyPanel } from './economyPanel';
+import { EconomyPanel, type EconomyTab } from './economyPanel';
+import type { Goto } from './materialLink';
 import { DiscoveryNotice, type Find } from './discovery';
 import { Hud } from './hud';
 import { hitMark, MARK_HIT } from './veins';
@@ -181,7 +182,7 @@ export class Game {
   }
 
   /** Panels share the left column through the HUD module registry: opening one closes the others. */
-  togglePanel(which: 'life' | 'economy', tab?: 'make' | 'res' | 'build' | 'queue' | 'grid' | 'zones'): void {
+  togglePanel(which: 'life' | 'economy', tab?: EconomyTab): void {
     if (which === 'life') return this.hudUi.openModule('species');
     if (!tab) return this.hudUi.openModule('economy');
     this.hudUi.openModule(tab === 'build' ? 'build' : tab === 'zones' ? 'automation' : 'economy', true);
@@ -192,7 +193,29 @@ export class Game {
   back(): void {
     if (this.hudUi.closeDrop()) return;
     if (!this.details.classList.contains('hidden')) return this.closeDetails();
+    if (this.economyPanel.closeMaterial()) return;
     this.hudUi.openModule(null);
+  }
+
+  /** LOJİSTİK-1.1: where a named matter or a proposal leads (materialLink). */
+  private onGoto(g: Goto): void {
+    if (g.to === 'material') {
+      if (!this.economyPanel.open) this.hudUi.openModule('economy', true);
+      else this.hudUi.closeDrop();
+      this.economyPanel.openMaterial(g.m);
+      this.hudUi.syncModules();
+    } else if (g.to === 'tile') {
+      const bodyId = this.economyPanel.body() ?? this.state.homeBodyId;
+      this.hudUi.openModule(null);
+      this.setViewLayer(g.layer);
+      this.selection = { kind: 'sector', bodyId, index: g.sector };
+      this.focusSurface(bodyId, g.sector);
+    } else if (g.panel === 'research') this.hudUi.openModule('research', true);
+    else if (g.panel === 'work') {
+      this.hudUi.openModule('species', true);
+      this.lifePanel.tab = 'work';
+      this.lifePanel.render();
+    } else this.togglePanel('economy', g.panel);
   }
 
   /** HUD.1-01 developer overlay: FPS/tick line and the demo meteor button. */
@@ -267,6 +290,7 @@ export class Game {
     window.addEventListener('orientationchange', later);
     window.visualViewport?.addEventListener('resize', later);
     window.visualViewport?.addEventListener('scroll', later);
+    document.addEventListener('genesis-goto', (e) => this.onGoto((e as CustomEvent<Goto>).detail));
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') this.syncLayout('resume');
     });

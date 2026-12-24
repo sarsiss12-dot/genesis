@@ -16,7 +16,7 @@ describe('F6.3-08 save v11 (real F6.2 save) → F6.3', () => {
     expect(raw.state.bodies.flatMap((b) => b.sectors.flatMap((q) => q.sites ?? [])).some((x) => x.art)).toBe(false);
     const a = loadSave(text);
     expect(a.migratedFrom).toBe(11);
-    expect(a.state.schema).toBe(23);
+    expect(a.state.schema).toBe(24);
     expect(a.state.tick).toBe(exp.savedTick);
     expect(popOf(a.state)).toBe(exp.pop);
     expect(a.state.states[0]!.life!.colonies[0]!.jobs).toEqual(exp.jobs);

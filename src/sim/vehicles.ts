@@ -20,7 +20,7 @@ import { hash32 } from './biosphere';
 import { footGround } from './macro';
 import { isOcean, sectorCenter, sectorOf } from './coords';
 import { turnDiff, wrapTurns } from './dmath';
-import { backTo, SITE_PRIO, buildPreview, crewPass, depotOptions, depotSectors, gridAccess, surveyDone, SERVE_REACH, powerAt, surveyTicks, unitSurveyTicks, vlog, type GridComponent, type GridResult } from './economy';
+import { backTo, SITE_PRIO, buildPreview, crewPass, depotOptions, depotSectors, gridAccess, surveyDone, SERVE_REACH, powerAt, surveyTicks, unitSurveyTicks, vlog, MATERIAL_LABEL, type GridComponent, type GridResult } from './economy';
 import { isKnown, reservedSectors, revealAround, samplesSilent, sampleWorth } from './explore';
 import { colonyFlows, colonyOf, type ColonyFlows } from './life';
 import { findBody } from './orbit';
@@ -669,7 +669,7 @@ export function designs(book: VehicleBook | undefined): Blueprint[] {
 /** Strategic preview of a production style for the pregame (honest trade-offs, no numbers invented). */
 export function styleSummary(style: VehicleStyle): string {
   return style === 'mechanical'
-    ? 'Mekanik: atölyede çelik/bileşen/tel ile hızlı montaj; batarya, çözücü veya sentetik yakıt; çevreye dayanıklı modüller. Karşılığı: maden ve enerji bağımlılığı, onarım yedek parça ister.'
+    ? 'Mekanik: atölyede yapısal alaşım, bileşen ve iletken telle hızlı montaj; batarya, çözücü veya sentetik yakıt; çevreye dayanıklı modüller. Karşılığı: maden ve enerji bağımlılığı, onarım yedek parça ister.'
     : 'Biyo-organik: biyolaboratuvarda endüstriyel biyokütleden (besin + çözücü + karbon) büyütülür; az mineral, limanda kendini onarır. Karşılığı: yavaş büyüme, parkta da beslenme gideri, besin fazlası gerekir.';
 }
 
@@ -697,6 +697,7 @@ export function facilities(body: Body, owner: Id, style: VehicleStyle, cls: Way)
   for (const sec of body.sectors) if (sec.owner === owner && countB(body, sec.index, f) > 0 && spawnSector(body, cls, sec.index) !== null) out.push(sec.index);
   return out;
 }
+const lowMat = (m: Material): string => MATERIAL_LABEL[m].toLocaleLowerCase('tr');
 /** Why a design cannot be ordered now at a colony (null = it can). */
 export function produceBlock(state: GameState, st: PoliticalState, col: Colony, bp: Blueprint): string | null {
   const body = findBody(state, col.bodyId)!;
@@ -711,7 +712,7 @@ export function produceBlock(state: GameState, st: PoliticalState, col: Colony, 
   }
   if (!facilities(body, st.id, bp.style, asLook(bp)).length) return bp.style === 'mechanical' ? `uygun atölye yok (${bp.cls === 'land' ? 'kara' : bp.cls === 'air' ? 'kara veya kıyı' : 'kıyı/deniz'} sektöründe atölye kurun)` : `uygun biyolaboratuvar yok (${bp.cls === 'land' ? 'kara' : bp.cls === 'air' ? 'kara veya kıyı' : 'kıyı/deniz'} sektöründe biyolaboratuvar kurun)`;
   const s = designStats(bp);
-  const missing = (Object.entries(s.cost) as [keyof MaterialMap, number][]).filter(([m, v]) => (col.stock[m] ?? 0) < v).map(([m, v]) => `${m} ${col.stock[m] ?? 0}/${v}`);
+  const missing = (Object.entries(s.cost) as [keyof MaterialMap, number][]).filter(([m, v]) => (col.stock[m] ?? 0) < v).map(([m, v]) => `${lowMat(m)} ${col.stock[m] ?? 0}/${v}`);
   if (missing.length) return `malzeme yetersiz: ${missing.join(', ')}`;
   return null;
 }
@@ -2062,7 +2063,7 @@ export function vehicleCheck(state: GameState, issuer: Id, cmd: VehicleCommand):
       const k = cmd.count ?? 1;
       if ((col.vehicleOrders?.length ?? 0) + k > VEHICLE_QUEUE_MAX) return `üretim kuyruğu dolu (en çok ${VEHICLE_QUEUE_MAX} emir)`;
       const short = (Object.entries(s.cost) as [keyof MaterialMap, number][]).find(([m, v]) => (col.stock[m] ?? 0) < v * k);
-      return short ? `malzeme yetersiz (${k} araç): ${short[0]} ${col.stock[short[0]] ?? 0}/${short[1] * k}` : null;
+      return short ? `malzeme yetersiz (${k} araç): ${lowMat(short[0])} ${col.stock[short[0]] ?? 0}/${short[1] * k}` : null;
     }
     case 'cancel': {
       const col = colonyOf(st, cmd.bodyId);
@@ -2087,7 +2088,7 @@ export function vehicleCheck(state: GameState, issuer: Id, cmd: VehicleCommand):
       if (f && !f.ok) return `uçuşa uygun değil: ${f.why}`;
       const rc = retrofitCost(v.look, bp);
       const short = (Object.entries(rc.cost) as [keyof MaterialMap, number][]).find(([m, q]) => (col.stock[m] ?? 0) < q);
-      return short ? `malzeme yetersiz: ${short[0]} ${col.stock[short[0]] ?? 0}/${short[1]}` : null;
+      return short ? `malzeme yetersiz: ${lowMat(short[0])} ${col.stock[short[0]] ?? 0}/${short[1]}` : null;
     }
     case 'order': {
       for (const id of cmd.unitIds) {

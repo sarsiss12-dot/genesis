@@ -200,5 +200,5 @@ async function legacy(page, baseUrl, check) {
   });
   await page.locator('[data-role="ore-card"]').first().scrollIntoViewIfNeeded().catch(() => {});
   await page.screenshot({ path: `${SHOTS}10-legacy-v15.png` });
-  check('e1 (v15 save): an old world opens with its own geology, every deposit one plain component, and the card says so', r.schema === 23 && r.geology === 2 && r.plain && /Yan bileşen yok/.test(r.card), JSON.stringify(r));
+  check('e1 (v15 save): an old world opens with its own geology, every deposit one plain component, and the card says so', r.schema === 24 && r.geology === 2 && r.plain && /Yan bileşen yok/.test(r.card), JSON.stringify(r));
 }

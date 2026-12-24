@@ -29,7 +29,7 @@ import { assignClimates, fittedGreenhouse } from '../sim/worldgen';
 import type { Body, Colony, PoliticalState, ResearchState } from '../sim/types';
 
 export const SAVE_FORMAT = 'genesis-save';
-export const SAVE_VERSION = 23;
+export const SAVE_VERSION = 24;
 
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
@@ -458,6 +458,15 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
   22: (save) => {
     migrateStores(save.state as GameState);
     (save.state as unknown as { schema: number }).schema = 23;
+    return save;
+  },
+  /**
+   * 23 -> 24 (LOJİSTİK-1.1, DEC-0111/0112/0113): stock orders may name raw matter, a colony counts the idle hours of its
+   * plants (`rest`), a vehicle may hold a way over several fuel depots (`legs`). All of it is absent in an older save, which
+   * means what it meant before: only the version moves.
+   */
+  23: (save) => {
+    (save.state as unknown as { schema: number }).schema = 24;
     return save;
   },
 };

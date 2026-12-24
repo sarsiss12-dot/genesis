@@ -19,6 +19,7 @@ import { runV1 } from './v1.e2e.mjs';
 import { runV2 } from './v2.e2e.mjs';
 import { runV3 } from './v3.e2e.mjs';
 import { runL1 } from './l1.e2e.mjs';
+import { runL11 } from './l11.e2e.mjs';
 import { runT11 } from './t11.e2e.mjs';
 import { chromium } from 'playwright';
 
@@ -171,6 +172,18 @@ try {
     const browser = await chromium.launch();
     try {
       await runL1(browser, server.url, outDir, (name, pass, detail = '') => {
+        ok &&= !!pass;
+        console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
+      });
+    } finally {
+      await browser.close();
+    }
+  }
+  if (which === 'l11') {
+    // Quick run of the LOJİSTİK-1 checks alone (also part of 'ui').
+    const browser = await chromium.launch();
+    try {
+      await runL11(browser, server.url, outDir, (name, pass, detail = '') => {
         ok &&= !!pass;
         console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
       });

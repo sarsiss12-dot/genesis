@@ -7,7 +7,7 @@
  */
 import { qualityOf, type Quality } from './processes';
 import { book, takeAny } from './stores';
-import type { Body, BuildingType, Colony, Id, Product } from './types';
+import type { MaterialMap, Body, BuildingType, Colony, Id, Product } from './types';
 
 export type KitUse = 'build' | 'mine' | 'refine' | 'lab' | 'solar' | 'battery';
 export interface Kit {
@@ -43,12 +43,12 @@ export function kitNeed(body: Body, owner: Id, col: Pick<Colony, 'orders'>, k: K
   return Math.ceil(n / k.per);
 }
 /** Fit the kits of one day from the stock (above the reserve the player set). */
-export function kitDay(body: Body, owner: Id, col: Colony): void {
+export function kitDay(body: Body, owner: Id, col: Colony, hold: MaterialMap = col.need ?? {}): void {
   const kits: Partial<Record<Product, number>> = {};
   let used = false;
   for (const k of KITS) {
     // ENDÜSTRİ-2.1: what a final order waits for is not fitted away.
-    const have = (col.stock[k.m] ?? 0) - Math.max(col.reserves?.[k.m] ?? 0, col.need?.[k.m] ?? 0);
+    const have = (col.stock[k.m] ?? 0) - Math.max(col.reserves?.[k.m] ?? 0, hold[k.m] ?? 0);
     if (have <= 0) continue;
     const need = kitNeed(body, owner, col, k);
     if (!need || have < need) continue;

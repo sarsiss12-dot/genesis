@@ -12,6 +12,7 @@
  *   VEIN_DEBIT_PER_SECTOR tonnes leave the ground, whoever digs (one ledger for the whole hour).
  * - What leaves the ground is what enters the stock; a preview uses its own ledger and changes nothing.
  */
+import { crewShare } from './rest';
 import { isOcean } from './coords';
 import { depositKnowledge, oreKnowledge, type OreKnowledge } from './knowledge';
 import { comesWith, gradeYield, methodOf, type Method } from './ores';
@@ -162,7 +163,8 @@ export function planMines(state: GameState, st: PoliticalState, body: Body, col:
       const yard = g.complex ?? groundId(sec.index);
       const room = () => hour.rooms.of(yard, sec.index);
       const haul = heapRate(col, sec.heap);
-      const rateOf = (y: number) => Math.floor((mineRate(st, f, g.units, power, sec.damage, y) * kit * haul) / 1_000_000);
+      const crew = crewShare(col, 'mine', sec.index);
+      const rateOf = (y: number) => Math.floor((mineRate(st, f, g.units, power, sec.damage, y) * kit * haul * crew) / 1_000_000_000);
       const gapOf = (r: Resource, manual: boolean) => Math.max(0, (manual ? stockLimit(col, r, true) : wantOf(st, col, r)) - (hour.stock[r] ?? 0));
 
       let pick: Dig | null = null;
