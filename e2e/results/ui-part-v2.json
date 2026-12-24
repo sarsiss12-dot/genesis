@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-24T17:45:15.576Z",
-  "commit": "2a5bb26",
+  "when": "2026-12-24T18:01:52.386Z",
+  "commit": "5f5c617",
   "parts": [
     "v2"
   ],
@@ -102,9 +102,94 @@
       "detail": ""
     },
     {
-      "name": "v2 (bio-863x360): the run finishes",
-      "ok": false,
-      "detail": "Error: locator.scrollIntoViewIfNeeded: Element is not attached to the DOM\nCall log:\n\u001b[2m  - attempting scroll into view action\u001b[22m\n\u001b[2m    - waiting for element to be stable\u001b[22m\n"
+      "name": "v2 (bio-863x360): the simple screen stays as it was and offers the editor",
+      "ok": true,
+      "detail": "{\"advanced\":true,\"tpls\":3,\"slots\":7,\"editor\":false}"
+    },
+    {
+      "name": "v2 (bio-863x360): a design that cannot be built is kept as a draft and not produced, with the reason",
+      "ok": true,
+      "detail": "{\"draft\":{\"n\":1,\"name\":\"Taslak deneme\"},\"stop\":[true,\"araştırma gerekli: Yerel taşıtlar\"]}"
+    },
+    {
+      "name": "v2 (bio-863x360): the whole vehicle is seen, large, at every HUD size; every button can be tapped",
+      "ok": true,
+      "detail": "{\"70\":{\"cut\":0,\"whole\":true,\"share\":0.65,\"body\":465,\"small\":0,\"out\":0,\"boxes\":4},\"100\":{\"cut\":0,\"whole\":true,\"share\":0.58,\"body\":446,\"small\":0,\"out\":0,\"boxes\":4},\"120\":{\"cut\":0,\"whole\":true,\"share\":0.52,\"body\":412,\"small\":0,\"out\":0,\"boxes\":4}}"
+    },
+    {
+      "name": "v2 (bio-863x360): \"+\" adds a second tank; it is paid for and carries",
+      "ok": true,
+      "detail": "{\"one\":[{\"rot\":0,\"scale\":1000,\"n\":1,\"part\":\"b_fat\",\"on\":\"top\",\"x\":0,\"y\":1190}],\"cost0\":\"Hız 315 km/oyun saati (Dünya boyu gövdede tam tur ~5,3 gün) · biyokütle: 25/100 km, depo 1000 · menzil 4166 km · dolu 9 t · görüş +0 · numune alır · yaşam desteği 120 sa · kütle 8 t · dayanım %100 · ısı sınırı 360 K · maliyet: 24 Endüstriyel biyokütle, 3 Silikat (taş) · iş 800\",\"cost1\":\"Hız 270 km/oyun saati (Dünya boyu gövdede tam tur ~6,2 gün) · biyokütle: 29/100 km, depo 2000 · menzil 7407 km · dolu 11 t · görüş +0 · numune alır · yaşam desteği 120 sa · kütle 9 t · dayanım %100 · ısı sınırı 360 K · maliyet: 27 Endüstriyel biyokütle, 3 Silikat (taş) · iş 860\"}"
+    },
+    {
+      "name": "v2 (bio-863x360): a finger drags it under the body; it takes hold there and nothing else moves",
+      "ok": true,
+      "detail": "[{\"rot\":0,\"scale\":1000,\"n\":1,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60}]"
+    },
+    {
+      "name": "v2 (bio-863x360): symmetry makes the twin on the other side, and the pair is two parts",
+      "ok": true,
+      "detail": "{\"pair\":[{\"rot\":0,\"scale\":1000,\"n\":1,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1},{\"rot\":0,\"scale\":1000,\"n\":2,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1,\"far\":true}],\"cost2\":\"[\\\"b_fat\\\",\\\"b_fat\\\"]\",\"count\":\"Ek parça 2/24\"}"
+    },
+    {
+      "name": "v2 (bio-863x360): the handle turns both halves alike; a smaller look keeps the figures",
+      "ok": true,
+      "detail": "[{\"rot\":45,\"scale\":900,\"n\":1,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1},{\"rot\":45,\"scale\":900,\"n\":2,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1,\"far\":true}]"
+    },
+    {
+      "name": "v2 (bio-863x360): one gesture is one step back, and forth again",
+      "ok": true,
+      "detail": "[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1,\"far\":true}]"
+    },
+    {
+      "name": "v2 (bio-863x360): an ornament pulled out of the list lands where the finger lets go",
+      "ok": true,
+      "detail": "{\"rot\":0,\"scale\":1000,\"n\":3,\"part\":\"d_plume\",\"on\":\"top\",\"x\":-60,\"y\":1000}"
+    },
+    {
+      "name": "v2 (bio-863x360): the bill and its raw equivalent are read in the editor, marked as an estimate",
+      "ok": true,
+      "detail": "✓ Üretilebilir.\n\nHız 216 km/oyun saati (Dünya boyu gövdede tam tur ~7,7 gün) · biyokütle: 32/100 km, depo 3000 · menzil 10169 km · dolu 13 t · görüş +0 · numune alır · yaşam desteği 120 sa · kütle 10 t · dayanım %100 · ısı sınırı 360 K · maliyet: 30 Endüstriyel biyokütle, 3 Silikat (taş) · iş 923\n\nStok kalitesi temel tarifte.\n\nHam madde eşdeğeri (temel tariflerle tahmin, ayrıca ödenmez): 30 Endüst"
+    },
+    {
+      "name": "v2 (bio-863x360): two fingers zoom the view and move no part, even when one had begun to",
+      "ok": true,
+      "detail": "94.7083699559261 -> 225.95725082613893"
+    },
+    {
+      "name": "v2 (bio-863x360): a finger on empty ground moves the view only",
+      "ok": true,
+      "detail": "[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1,\"far\":true},{\"rot\":0,\"scale\":1000,\"n\":3,\"part\":\"d_plume\",\"on\":\"top\",\"x\":-60,\"y\":1000}]"
+    },
+    {
+      "name": "v2 (bio-863x360): a part that hangs in the air is marked, and the design can only be kept as a draft",
+      "ok": true,
+      "detail": "{\"save\":\"Taslak\",\"warn\":\"⚠ 1\"}"
+    },
+    {
+      "name": "v2 (bio-863x360): the simple screen keeps what was placed by hand, also when a part is changed there",
+      "ok": true,
+      "detail": "{\"pieces\":[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1,\"far\":true},{\"rot\":0,\"scale\":1000,\"n\":3,\"part\":\"d_plume\",\"on\":\"top\",\"x\":-60,\"y\":1000}],\"tank\":{\"x\":80,\"y\":60,\"rot\":4,\"scale\":1250},\"sensor\":\"b_eyes\"}"
+    },
+    {
+      "name": "v2 (bio-863x360): \"place anew\" clears the hand work, and leaving without keeping brings it back",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "v2 (bio-863x360): saved with its pieces, places and forms, and no figure in it",
+      "ok": true,
+      "detail": "{\"id\":2,\"rev\":1,\"name\":\"El yapımı\",\"cls\":\"land\",\"role\":\"scout\",\"style\":\"biological\",\"parts\":{\"hull\":\"b_carapace\",\"drive\":\"b_legs\",\"power\":\"b_metabolic\",\"tank\":\"b_fat\",\"sensor\":\"b_eyes\",\"life\":\"b_gut\"},\"seed\":762302080,\"catalog\":1,\"schema\":3,\"place\":{\"tank\":{\"x\":80,\"y\":60,\"rot\":4,\"scale\":1250}},\"forms\":{\"hull\":3,\"drive\":3},\"pieces\":[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1,\"far\":true},{\"rot\":0,\"scale\":1000,\"n\":3,\"part\":\"d_plume\",\"on\":\"top\",\"x\":-60,\"y\":1000}],\"art\":{\"style\":\"lattice\",\"base\":\"carbon\",\"craft\":\"organic\",\"mark\":11272790},\"tick\":64}"
+    },
+    {
+      "name": "v2 (bio-863x360): the vehicle that is built is the one that was drawn",
+      "ok": true,
+      "detail": "{\"cls\":\"land\",\"style\":\"biological\",\"parts\":{\"hull\":\"b_carapace\",\"drive\":\"b_legs\",\"power\":\"b_metabolic\",\"tank\":\"b_fat\",\"sensor\":\"b_eyes\",\"life\":\"b_gut\"},\"seed\":762302080,\"place\":{\"tank\":{\"x\":80,\"y\":60,\"rot\":4,\"scale\":1250}},\"forms\":{\"hull\":3,\"drive\":3},\"pieces\":[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":"
+    },
+    {
+      "name": "v2 (bio-863x360): and it is drawn on the map from kept pictures",
+      "ok": true,
+      "detail": "1"
     },
     {
       "name": "v2 (bio-863x360): no page errors",

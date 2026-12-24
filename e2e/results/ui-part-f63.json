@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-24T17:50:50.040Z",
-  "commit": "2a5bb26",
+  "when": "2026-12-24T18:07:13.646Z",
+  "commit": "5f5c617",
   "parts": [
     "f63"
   ],
@@ -9,12 +9,12 @@
     {
       "name": "f63 (640x360): \"Faaliyet\" is off by default, the layer-bar toggle draws labels at near zoom and is saved as a device preference",
       "ok": true,
-      "detail": "{\"off\":0,\"on\":1,\"hidden\":{\"hud\":4,\"edge\":7},\"stored\":true}"
+      "detail": "{\"off\":0,\"on\":2,\"hidden\":{\"hud\":3,\"edge\":15},\"stored\":true}"
     },
     {
       "name": "f63 (640x360): the selected tile's card lists the same activity (title, state and real figures/reasons)",
       "ok": true,
-      "detail": "{\"card\":[\"Faaliyet: Yaşam kompleksi +1 — çalışıyor (plan/tahmini)\"],\"truth\":{\"buildings\":3,\"mine\":1}}"
+      "detail": "{\"card\":[\"Faaliyet: Yaşam kompleksi +1 — çalışıyor (plan/tahmini)\"],\"truth\":{\"buildings\":4,\"mine\":1}}"
     },
     {
       "name": "f63 (640x360): far zoom keeps at most the selected tile's label (no clutter)",
@@ -29,12 +29,12 @@
     {
       "name": "f63 (640x360): complex section keeps its scroll and anchor through > 3 s at 10x, a live command (same scrollTop, anchor within 2 px), then the card expanding and the panel narrowing for placement (anchor kept within 2 px)",
       "ok": true,
-      "detail": "{\"mark\":{\"scroll\":736,\"off\":11.515625,\"hour\":0},\"mid\":{\"same\":true,\"scroll\":736,\"off\":11.515625},\"after\":{\"same\":true,\"scroll\":736,\"off\":11.515625,\"hour\":5,\"at\":\"Konum: yuva 3 uygun\",\"preview\":true}}"
+      "detail": "{\"mark\":{\"scroll\":736,\"off\":11.515625,\"hour\":0},\"mid\":{\"same\":true,\"scroll\":736,\"off\":11.515625},\"after\":{\"same\":true,\"scroll\":736,\"off\":11.515625,\"hour\":5,\"at\":\"Konum: yuva 2 uygun\",\"preview\":true}}"
     },
     {
       "name": "f63 (640x360): the complex card reads cost, slots, work and wait/ETA, and shows the placement verdict + a large preview",
       "ok": true,
-      "detail": "{\"sub\":\"2 Konut · 560 silikat (taş) · iş 42k kişi-sa (~222 sa) · yuva 3 · depo s27 (~4 sa)\",\"at\":\"Konum: yuva 3 uygun\"}"
+      "detail": "{\"sub\":\"2 Konut · 560 silikat (taş) · iş 42k kişi-sa (~220 sa) · yuva 2 · depo s0 (~2 sa)\",\"at\":\"Konum: yuva 2 uygun\"}"
     },
     {
       "name": "f63 (640x360): placing draws the complex ghost on the map from the same preview (every member)",
@@ -44,7 +44,7 @@
     {
       "name": "f63 (640x360): the \"Üniteler\" tab opens one right drawer (home body open, unit rows, filters) inside the view",
       "ok": true,
-      "detail": "{\"open\":true,\"inside\":true,\"rows\":3,\"heads\":[\"true\"],\"text\":\"ÜnitelerTümüBoştaGörevdeİkmal, yük▾ Home (3/3)Otomatik keşif · ekip #20 → s18 ~4 saKeşif ekipleri · 1Ekip #20 (20) · s17 · boştaYer birimleri · 2Hepsi: Hareket \"}"
+      "detail": "{\"open\":true,\"inside\":true,\"rows\":3,\"heads\":[\"true\"],\"text\":\"ÜnitelerTümüBoştaGörevdeİkmal, yük▾ Home (3/3)Otomatik keşif · ekip #26 → s62 ~13 saKeşif ekipleri · 1Ekip #26 (20) · s2 · boştaYer birimleri · 2Hepsi: Hareket \"}"
     },
     {
       "name": "f63 (640x360): drawer survives 10x refreshes (same panel, scroll, open detail)",
@@ -59,12 +59,12 @@
     {
       "name": "f63 (640x360): \"Keşfet\" enters a visible targeting mode; a tile sets a validated order (unit moves or the reason is shown) and the mode ends",
       "ok": true,
-      "detail": "{\"bar\":\"Keşif hedefi: haritada bir karoya dokunun (1 birim)İptal\",\"aside\":{\"open\":false,\"drawerVisible\":false},\"tgt\":{\"sector\":19,\"bodyId\":5},\"before\":{\"status\":\"idle\",\"target\":null,\"task\":null},\"after\":{\"status\":\"moving\",\"target\":0.3046875,\"task\":null,\"bar\":false,\"drawerBack\":true},\"toastText\":\"Keşif s19: #20 (~7 sa) yola çıktı\"}"
+      "detail": "{\"bar\":\"Keşif hedefi: haritada bir karoya dokunun (1 birim)İptal\",\"aside\":{\"open\":false,\"drawerVisible\":false},\"tgt\":{\"sector\":4,\"bodyId\":8},\"before\":{\"status\":\"idle\",\"target\":null,\"task\":null},\"after\":{\"status\":\"moving\",\"target\":0.0703125,\"task\":null,\"bar\":false,\"drawerBack\":true},\"toastText\":\"Keşif s4: #26 (~7 sa) yola çıktı\"}"
     },
     {
       "name": "f63 (640x360): the tile card offers \"Keşfe gönder\" (and \"Analiz et\" on a known tile) with the chosen unit + ETA or the reason, below the top HUD",
       "ok": true,
-      "detail": "{\"tile\":6,\"tc\":{\"explore\":\"Keşfe gönder: uygun birim yok: ekip 20: görevde\",\"survey\":\"Analiz et: uygun birim yok: ekip 20: görevde\",\"best\":\"Keşif: uygun birim yok: ekip 20: görevde\",\"underHud\":true}}"
+      "detail": "{\"tile\":6,\"tc\":{\"explore\":\"Keşfe gönder: uygun birim yok: ekip 26: görevde\",\"survey\":\"Analiz et: uygun birim yok: ekip 26: görevde\",\"best\":\"Keşif: uygun birim yok: ekip 26: görevde\",\"underHud\":true}}"
     },
     {
       "name": "f63 (640x360): research graph two-finger pinch zooms the graph itself (committed on release, map camera untouched)",
@@ -94,7 +94,7 @@
     {
       "name": "f63 (863x360): \"Faaliyet\" is off by default, the layer-bar toggle draws labels at near zoom and is saved as a device preference",
       "ok": true,
-      "detail": "{\"off\":0,\"on\":4,\"hidden\":{\"edge\":6},\"stored\":true}"
+      "detail": "{\"off\":0,\"on\":3,\"hidden\":{\"hud\":1,\"edge\":6},\"stored\":true}"
     },
     {
       "name": "f63 (863x360): the selected tile's card lists the same activity (title, state and real figures/reasons)",
@@ -119,7 +119,7 @@
     {
       "name": "f63 (863x360): the complex card reads cost, slots, work and wait/ETA, and shows the placement verdict + a large preview",
       "ok": true,
-      "detail": "{\"sub\":\"2 Konut · 560 silikat (taş) · iş 42k kişi-sa (~223 sa) · yuva 2 · depo s0 (~5 sa)\",\"at\":\"Konum: yuva 2 uygun\"}"
+      "detail": "{\"sub\":\"2 Konut · 560 silikat (taş) · iş 42k kişi-sa (~223 sa) · yuva 2 · depo s10 (~5 sa)\",\"at\":\"Konum: yuva 2 uygun\"}"
     },
     {
       "name": "f63 (863x360): placing draws the complex ghost on the map from the same preview (every member)",
@@ -129,7 +129,7 @@
     {
       "name": "f63 (863x360): the \"Üniteler\" tab opens one right drawer (home body open, unit rows, filters) inside the view",
       "ok": true,
-      "detail": "{\"open\":true,\"inside\":true,\"rows\":3,\"heads\":[\"true\"],\"text\":\"ÜnitelerTümüBoştaGörevdeİkmal, yük▾ Home (3/3)Otomatik keşif · ekip #21 → s63 ~4 saKeşif ekipleri · 1Ekip #21 (20) · s0 · boştaYer birimleri · 2Hepsi: Hareket e\"}"
+      "detail": "{\"open\":true,\"inside\":true,\"rows\":3,\"heads\":[\"true\"],\"text\":\"ÜnitelerTümüBoştaGörevdeİkmal, yük▾ Home (3/3)Otomatik keşif · ekip #22 → s63 ~7 saKeşif ekipleri · 1Ekip #22 (20) · s1 · boştaYer birimleri · 2Hepsi: Hareket e\"}"
     },
     {
       "name": "f63 (863x360): drawer survives 10x refreshes (same panel, scroll, open detail)",
@@ -144,12 +144,12 @@
     {
       "name": "f63 (863x360): \"Keşfet\" enters a visible targeting mode; a tile sets a validated order (unit moves or the reason is shown) and the mode ends",
       "ok": true,
-      "detail": "{\"bar\":\"Keşif hedefi: haritada bir karoya dokunun (1 birim)İptal\",\"aside\":{\"open\":false,\"drawerVisible\":false},\"tgt\":{\"sector\":2,\"bodyId\":5},\"before\":{\"status\":\"idle\",\"target\":null,\"task\":null},\"after\":{\"status\":\"moving\",\"target\":0.0390625,\"task\":null,\"bar\":false,\"drawerBack\":true},\"toastText\":\"Keşif s2: #21 (~7 sa) yola çıktı\"}"
+      "detail": "{\"bar\":\"Keşif hedefi: haritada bir karoya dokunun (1 birim)İptal\",\"aside\":{\"open\":false,\"drawerVisible\":false},\"tgt\":{\"sector\":3,\"bodyId\":5},\"before\":{\"status\":\"idle\",\"target\":null,\"task\":null},\"after\":{\"status\":\"moving\",\"target\":0.0546875,\"task\":null,\"bar\":false,\"drawerBack\":true},\"toastText\":\"Keşif s3: #22 (~7 sa) yola çıktı\"}"
     },
     {
       "name": "f63 (863x360): the tile card offers \"Keşfe gönder\" (and \"Analiz et\" on a known tile) with the chosen unit + ETA or the reason, below the top HUD",
       "ok": true,
-      "detail": "{\"tile\":6,\"tc\":{\"explore\":\"Keşfe gönder: uygun birim yok: ekip 21: görevde\",\"survey\":\"Analiz et: uygun birim yok: ekip 21: görevde\",\"best\":\"Keşif: uygun birim yok: ekip 21: görevde\",\"underHud\":true}}"
+      "detail": "{\"tile\":6,\"tc\":{\"explore\":\"Keşfe gönder: uygun birim yok: ekip 22: görevde\",\"survey\":\"Analiz et: uygun birim yok: ekip 22: görevde\",\"best\":\"Keşif: uygun birim yok: ekip 22: görevde\",\"underHud\":true}}"
     },
     {
       "name": "f63 (863x360): research graph two-finger pinch zooms the graph itself (committed on release, map camera untouched)",
@@ -179,12 +179,12 @@
     {
       "name": "f63 (pc): \"Faaliyet\" is off by default, the layer-bar toggle draws labels at near zoom and is saved as a device preference",
       "ok": true,
-      "detail": "{\"off\":0,\"on\":3,\"hidden\":{\"edge\":8},\"stored\":true}"
+      "detail": "{\"off\":0,\"on\":2,\"hidden\":{\"hud\":1,\"edge\":7},\"stored\":true}"
     },
     {
       "name": "f63 (pc): the selected tile's card lists the same activity (title, state and real figures/reasons)",
       "ok": true,
-      "detail": "{\"card\":[\"Faaliyet: Yaşam kompleksi +1 — çalışıyor (plan/tahmini)\"],\"truth\":{\"buildings\":4,\"mine\":1}}"
+      "detail": "{\"card\":[\"Faaliyet: Yaşam kompleksi +1 — çalışıyor (plan/tahmini)\"],\"truth\":{\"buildings\":3,\"mine\":1}}"
     },
     {
       "name": "f63 (pc): far zoom keeps at most the selected tile's label (no clutter)",
@@ -199,12 +199,12 @@
     {
       "name": "f63 (pc): complex section keeps its scroll and anchor through > 3 s at 10x, a live command (same scrollTop, anchor within 2 px), then the card expanding and the panel narrowing for placement (anchor kept within 2 px)",
       "ok": true,
-      "detail": "{\"mark\":{\"scroll\":1025,\"off\":11.890625,\"hour\":0},\"mid\":{\"same\":true,\"scroll\":1025,\"off\":11.890625},\"after\":{\"same\":true,\"scroll\":1705,\"off\":11.625,\"hour\":5,\"at\":\"Konum: yuva 1 uygun\",\"preview\":true}}"
+      "detail": "{\"mark\":{\"scroll\":1025,\"off\":11.890625,\"hour\":0},\"mid\":{\"same\":true,\"scroll\":1025,\"off\":11.890625},\"after\":{\"same\":true,\"scroll\":1705,\"off\":11.625,\"hour\":5,\"at\":\"Konum: yuva 3 uygun\",\"preview\":true}}"
     },
     {
       "name": "f63 (pc): the complex card reads cost, slots, work and wait/ETA, and shows the placement verdict + a large preview",
       "ok": true,
-      "detail": "{\"sub\":\"2 Konut · 560 silikat (taş) · iş 42k kişi-sa (~220 sa) · yuva 1 · depo s20 (~2 sa)\",\"at\":\"Konum: yuva 1 uygun\"}"
+      "detail": "{\"sub\":\"2 Konut · 560 silikat (taş) · iş 42k kişi-sa (~222 sa) · yuva 3 · depo s4 (~4 sa)\",\"at\":\"Konum: yuva 3 uygun\"}"
     },
     {
       "name": "f63 (pc): placing draws the complex ghost on the map from the same preview (every member)",
@@ -214,12 +214,12 @@
     {
       "name": "f63 (pc): a placed complex is ordered at the ghost's footprint, built, and the card's two-step \"tümünü yık\" queues one demolition order over the whole complex",
       "ok": true,
-      "detail": "{\"done\":{\"sector\":21,\"complex\":255,\"modules\":[\"housing\",\"housing\"],\"bodyId\":6,\"left\":0},\"info\":\"Yaşam kompleksi: 2 modül yıkılır · iade 280 silikat (taş)\",\"q\":{\"n\":1,\"whole\":true}}"
+      "detail": "{\"done\":{\"sector\":7,\"complex\":230,\"modules\":[\"housing\",\"housing\"],\"bodyId\":5,\"left\":0},\"info\":\"Yaşam kompleksi: 2 modül yıkılır · iade 280 silikat (taş)\",\"q\":{\"n\":1,\"whole\":true}}"
     },
     {
       "name": "f63 (pc): the \"Üniteler\" tab opens one right drawer (home body open, unit rows, filters) inside the view",
       "ok": true,
-      "detail": "{\"open\":true,\"inside\":true,\"rows\":3,\"heads\":[\"true\"],\"text\":\"ÜnitelerTümüBoştaGörevdeİkmal, yük▾ Home (3/3)Otomatik keşif: birim yokekip 21: doğu yönü kapalı (sektör 9: sıvı bölge: bu türün yaşam alanı sıvıya izin vermiyo\"}"
+      "detail": "{\"open\":true,\"inside\":true,\"rows\":3,\"heads\":[\"true\"],\"text\":\"ÜnitelerTümüBoştaGörevdeİkmal, yük▾ Home (3/3)Otomatik keşif · ekip #19 → s8 ~13 saKeşif ekipleri · 1Ekip #19 (20) · s4 · boştaYer birimleri · 2Hepsi: Hareket e\"}"
     },
     {
       "name": "f63 (pc): drawer survives 10x refreshes (same panel, scroll, open detail)",
@@ -234,12 +234,12 @@
     {
       "name": "f63 (pc): \"Keşfet\" enters a visible targeting mode; a tile sets a validated order (unit moves or the reason is shown) and the mode ends",
       "ok": true,
-      "detail": "{\"bar\":\"Keşif hedefi: haritada bir karoya dokunun (1 birim)İptal\",\"aside\":{\"open\":false,\"drawerVisible\":false},\"tgt\":{\"sector\":10,\"bodyId\":6},\"before\":{\"status\":\"idle\",\"target\":null,\"task\":null},\"after\":{\"status\":\"idle\",\"target\":null,\"task\":null,\"bar\":false,\"drawerBack\":true},\"toastText\":\"Keşif s10: emir verilemedi · reddedilen: #21: uygun birim yok: ekip 21: yol yok (ortam/erişim)\"}"
+      "detail": "{\"bar\":\"Keşif hedefi: haritada bir karoya dokunun (1 birim)İptal\",\"aside\":{\"open\":false,\"drawerVisible\":false},\"tgt\":{\"sector\":6,\"bodyId\":5},\"before\":{\"status\":\"idle\",\"target\":null,\"task\":null},\"after\":{\"status\":\"moving\",\"target\":0.1015625,\"task\":null,\"bar\":false,\"drawerBack\":true},\"toastText\":\"Keşif s6: #19 (~7 sa) yola çıktı\"}"
     },
     {
       "name": "f63 (pc): the tile card offers \"Keşfe gönder\" (and \"Analiz et\" on a known tile) with the chosen unit + ETA or the reason, below the top HUD",
       "ok": true,
-      "detail": "{\"tile\":6,\"tc\":{\"explore\":\"Keşfe gönder: uygun birim yok: ekip 21: yol yok (ortam/erişim)\",\"survey\":\"Analiz et: uygun birim yok: ekip 21: yol yok (ortam/erişim)\",\"best\":\"Keşif: uygun birim yok: ekip 21: yol yok (ortam/erişim)\",\"underHud\":true}}"
+      "detail": "{\"tile\":6,\"tc\":{\"explore\":\"Keşfe gönder: bu karoya zaten birim 19 atanmış\",\"survey\":\"Analiz et: bu karoya zaten birim 19 atanmış\",\"best\":\"Keşif: bu karoya zaten birim 19 atanmış\",\"underHud\":true}}"
     },
     {
       "name": "f63 (pc): near zoom draws the ground strata under a smoothed silhouette (no page errors)",

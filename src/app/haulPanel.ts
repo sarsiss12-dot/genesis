@@ -78,7 +78,7 @@ export function haulPanel(pane: HTMLElement, state: GameState, st: PoliticalStat
   // ---- does another carrier pay for itself (sim/freight; the AI asks the same)
   const offer = carrierOffer(state, st, col);
   const inv = el(pane, 'div', 'lp-row', '', 'eh-offer');
-  el(inv, 'span', 'eh-grow', offer ? `Öneri: ${readyName(offer.cls, 'transport', offer.tpl as never)}, ${offerText(offer)}` : 'Yeni taşıyıcı şu an kendini ödemez: ekipler ve eldeki araçlar yetiyor.', 'eh-offer-text').title = 'Ekip saati, enerji/yakıt, aşınma, yükleme ve yol süresi ile aracın bedeli aynı ölçüyle karşılaştırılır.';
+  el(inv, 'span', 'eh-grow', offer ? `Öneri: ${readyName(offer.cls, 'transport', offer.tpl as never)}, ${offerText(offer)}` : `Yeni taşıyıcı şu an kendini ödemez${troubles.some((t) => t.id === 'carrier' || t.id === 'route') ? '; otomasyon sipariş etmez' : ': ekipler ve eldeki araçlar yetiyor'}.`, 'eh-offer-text').title = 'Ekip saati, enerji/yakıt, aşınma, yükleme ve yol süresi ile aracın bedeli aynı ölçüyle karşılaştırılır.';
   if (offer && !troubles.some((t) => t.act?.kind === 'carrier')) actButton(inv, { kind: 'carrier', advice: offer }, st, col, send);
   const leave = button(inv, col.invest ? '✓ Kendiliğinden' : 'Kendiliğinden', col.invest ? 'Kendini ödeyen taşıyıcıyı otomasyon sipariş ediyor; kapat' : 'Kendini ödeyen taşıyıcıyı otomasyon günde bir kez sipariş etsin', () => send({ type: 'haul', op: 'invest', bodyId: body.id, on: !col.invest }), 'eh-invest');
   leave.classList.toggle('active', !!col.invest);

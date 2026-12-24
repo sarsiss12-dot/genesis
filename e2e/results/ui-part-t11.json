@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-24T17:52:27.539Z",
-  "commit": "2a5bb26",
+  "when": "2026-12-24T18:08:50.296Z",
+  "commit": "5f5c617",
   "parts": [
     "t11"
   ],
@@ -9,7 +9,7 @@
     {
       "name": "t11 (land 863x360): the scout of a land species stands on the ground, nobody is drawn as a swimmer",
       "ok": true,
-      "detail": "{\"w0\":{\"x\":456.0000000000014,\"y\":215.79999999998833,\"r\":5299.172874898144,\"solid\":5290.172874898141,\"top\":5290.172874898141},\"swimmers\":0}"
+      "detail": "{\"w0\":{\"x\":455.99999999999943,\"y\":215.80000000000717,\"r\":5299.172874898138,\"solid\":5290.172874898141,\"top\":5290.172874898141},\"swimmers\":0}"
     },
     {
       "name": "t11 (land 863x360): a real tap on the drawn scout selects a unit there",

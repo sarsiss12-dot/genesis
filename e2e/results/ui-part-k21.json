@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-24T17:49:16.903Z",
-  "commit": "2a5bb26",
+  "when": "2026-12-24T18:05:43.520Z",
+  "commit": "5f5c617",
   "parts": [
     "k21"
   ],
@@ -54,7 +54,7 @@
     {
       "name": "k21 (land 863x360): a tap 10 px off the middle of the 17px symbol opens its tile; tonnes stand in the card, not on the map",
       "ok": true,
-      "detail": "{\"goal\":{\"sector\":15,\"layer\":\"surface\",\"symbol\":\"Fe\",\"x\":146.19388298312037,\"y\":248.58544032383315,\"size\":17,\"vein\":\"v90\"},\"sel\":15,\"card\":\"Home · s15 Yüzey: Fe ~6.000 t, Cu ~3.200 t Fe tenör ~%50 · yan bileşen: ölçüm gerekir Cu tenör ~%1 · yan bileşen: ölçüm gerekir Enerji 5/5 Endüstri 1/5 Lojistik 2/5 Keşfe gönder Keşif: uygun birim yok\"}"
+      "detail": "{\"goal\":{\"sector\":15,\"layer\":\"surface\",\"symbol\":\"Fe\",\"x\":146.1938829831176,\"y\":248.58544032383224,\"size\":17,\"vein\":\"v90\"},\"sel\":15,\"card\":\"Home · s15 Yüzey: Fe ~6.000 t, Cu ~3.200 t Fe tenör ~%50 · yan bileşen: ölçüm gerekir Cu tenör ~%1 · yan bileşen: ölçüm gerekir Enerji 5/5 Endüstri 1/5 Lojistik 2/5 Keşfe gönder Keşif: uygun birim yok\"}"
     },
     {
       "name": "k21 (land 863x360): the filter leaves only the chosen element (and unanalysed \"?\")",
@@ -114,7 +114,7 @@
     {
       "name": "k21 (land 640x360): a tap 10 px off the middle of the 16px symbol opens its tile; tonnes stand in the card, not on the map",
       "ok": true,
-      "detail": "{\"goal\":{\"sector\":15,\"layer\":\"surface\",\"symbol\":\"Fe\",\"x\":118.55367286975175,\"y\":246.2932795281813,\"size\":16,\"vein\":\"v90\"},\"sel\":15,\"card\":\"Home · s15 Yüzey: Fe ~6.000 t, Cu ~3.200 t Fe tenör ~%50 · yan bileşen: ölçüm gerekir Cu tenör ~%1 · yan bileşen: ölçüm gerekir Enerji 5/5 Endüstri 1/5 Lojistik 2/5 Keşfe gönder Keşif: uygun birim yok\"}"
+      "detail": "{\"goal\":{\"sector\":15,\"layer\":\"surface\",\"symbol\":\"Fe\",\"x\":118.5536728697526,\"y\":246.29327952817903,\"size\":16,\"vein\":\"v90\"},\"sel\":15,\"card\":\"Home · s15 Yüzey: Fe ~6.000 t, Cu ~3.200 t Fe tenör ~%50 · yan bileşen: ölçüm gerekir Cu tenör ~%1 · yan bileşen: ölçüm gerekir Enerji 5/5 Endüstri 1/5 Lojistik 2/5 Keşfe gönder Keşif: uygun birim yok\"}"
     },
     {
       "name": "k21 (land 640x360): the filter leaves only the chosen element (and unanalysed \"?\")",
@@ -174,7 +174,7 @@
     {
       "name": "k21 (subsea 863x360): a tap 10 px off the middle of the 17px symbol opens its tile; tonnes stand in the card, not on the map",
       "ok": true,
-      "detail": "{\"goal\":{\"sector\":2,\"layer\":\"surface\",\"symbol\":\"Cu\",\"x\":226.29690810496987,\"y\":239.3774352680589,\"size\":17,\"vein\":\"v195\"},\"sel\":2,\"card\":\"Home · s2 Yüzey: Cu ~2.700 t Cu tenör ~%1 · yan bileşen: ölçüm gerekir Enerji 2/5 Endüstri 1/5 Lojistik 2/5 Keşfe gönder Keşif: uygun birim yok: ekip 24: görevde Yerel depo: 4935/11000 t · gelen 40 Ka\"}"
+      "detail": "{\"goal\":{\"sector\":2,\"layer\":\"surface\",\"symbol\":\"Cu\",\"x\":226.2969081049698,\"y\":239.37743526805798,\"size\":17,\"vein\":\"v195\"},\"sel\":2,\"card\":\"Home · s2 Yüzey: Cu ~2.700 t Cu tenör ~%1 · yan bileşen: ölçüm gerekir Enerji 2/5 Endüstri 1/5 Lojistik 2/5 Keşfe gönder Keşif: uygun birim yok: ekip 24: görevde Yerel depo: 4935/11000 t · gelen 40 Ka\"}"
     },
     {
       "name": "k21 (subsea 863x360): the filter leaves only the chosen element (and unanalysed \"?\")",
@@ -234,7 +234,7 @@
     {
       "name": "k21 (subsea 640x360): a tap 10 px off the middle of the 16px symbol opens its tile; tonnes stand in the card, not on the map",
       "ok": true,
-      "detail": "{\"goal\":{\"sector\":2,\"layer\":\"surface\",\"symbol\":\"Cu\",\"x\":175.69979577607862,\"y\":231.5834096975084,\"size\":16,\"vein\":\"v195\"},\"sel\":2,\"card\":\"Home · s2 Yüzey: Cu ~2.700 t Cu tenör ~%1 · yan bileşen: ölçüm gerekir Enerji 2/5 Endüstri 1/5 Lojistik 2/5 Keşfe gönder Keşif: uygun birim yok: ekip 24: görevde Yerel depo: 4935/11000 t · gelen 40 Ka\"}"
+      "detail": "{\"goal\":{\"sector\":2,\"layer\":\"surface\",\"symbol\":\"Cu\",\"x\":175.6997957760784,\"y\":231.58340969750657,\"size\":16,\"vein\":\"v195\"},\"sel\":2,\"card\":\"Home · s2 Yüzey: Cu ~2.700 t Cu tenör ~%1 · yan bileşen: ölçüm gerekir Enerji 2/5 Endüstri 1/5 Lojistik 2/5 Keşfe gönder Keşif: uygun birim yok: ekip 24: görevde Yerel depo: 4935/11000 t · gelen 40 Ka\"}"
     },
     {
       "name": "k21 (subsea 640x360): the filter leaves only the chosen element (and unanalysed \"?\")",

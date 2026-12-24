@@ -931,7 +931,8 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Neden:** ilk sürüm doldurma trafiğini kalıcı sayıyordu; YZ sucul 500 bin kişide 60 günde 14 taşıyıcı yaptı ve sonuncular bedelini 75 yerine 200 – 260 günde çıkarıyordu. Düzeltmeyle 4 taşıyıcı yapıyor; bekleme uzamadı.
 - **Karar 4:** YZ, oyuncuya gösterilen öneri ve oyuncunun verdiği izin (Lojistik sekmesinde "Kendiliğinden") aynı hesabı kullanır. İzin varsayılan olarak kapalıdır.
 - **Karar 5:** DEC-0110 Karar 6'daki hava aracı için "%25 fazla iş" kuralı bu hesapla değişti; hava aracı da diğerleri gibi bedelini çıkarmalıdır. Teknoloji, hava yoğunluğu, yerçekimi ve erişim kuralları aynıdır.
-- **Kanıt:** `tests/l11legs.test.ts`, `tests/l1haul.test.ts`, `bench/loj11/b/`, `bench/loj11/c/freight/`.
+- **Karar 6:** ekipler yetişemiyor ama hiçbir taşıyıcı süresinde bedelini çıkarmıyorsa ekran bunu gün sayısıyla yazar ve düğmeyi yine verir. Karar oyuncunundur; otomasyon ve YZ bu durumda almaz.
+- **Kanıt:** `tests/l11legs.test.ts`, `tests/l1haul.test.ts`, `bench/loj11/b/`, `bench/loj11/c/pay-once/` (ilk sürüm), `bench/loj11/c/pay/`.
 
 ## DEC-0114 · 2026-12-24 · KABUL — Çok duraklı ikmal (LOJİSTİK-1.1 B, IND21-07)
 - **Karar 1:** bir depoya sığmayan yol, yol üstündeki kendi iskelelerimizden geçer. En çok altı durak; önce en az durak, sonra en çok kalan yakıt seçilir.

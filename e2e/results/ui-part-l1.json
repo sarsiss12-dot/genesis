@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-24T17:44:32.340Z",
-  "commit": "2a5bb26",
+  "when": "2026-12-24T18:00:46.368Z",
+  "commit": "5f5c617",
   "parts": [
     "l1"
   ],
@@ -198,13 +198,13 @@
     },
     {
       "name": "l1 (640x360): carriers that do not keep up are named, and one tap orders the one that helps",
-      "ok": false,
-      "detail": "{\"h\":23,\"why\":[[\"carrier\",\"taşıyıcı yetişmiyor: 1290 t sırada, en eskisi 12 saattir · bu yollara uygun hazır taşıyıcı yok\",false]],\"got\":[]}"
+      "ok": true,
+      "detail": "{\"h\":23,\"why\":[[\"carrier\",\"taşıyıcı yetişmiyor: 1290 t sırada, en eskisi 12 saattir · bu yük için yeni taşıyıcı bedelini ~1746 günde çıkarır (otomasyonun sınırı 240)Üret: taşıyıcı\",true]],\"got\":[[\"land\",\"transport\",\"range\"]]}"
     },
     {
       "name": "l1 (640x360): a full depot is named with its figures and the building that helps",
       "ok": true,
-      "detail": "[[\"depo dolu: s0 61282/11000 t, kapıda bekleyen 200 tKur: Depo\",\"Kur: Depo\"]]"
+      "detail": "[[\"depo dolu: s0 61187/11000 t, kapıda bekleyen 480 tKur: Depo\",\"Kur: Depo\"]]"
     },
     {
       "name": "l1 (jam-640): no page errors",

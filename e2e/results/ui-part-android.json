@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-24T17:51:37.296Z",
-  "commit": "2a5bb26",
+  "when": "2026-12-24T18:08:09.204Z",
+  "commit": "5f5c617",
   "parts": [
     "android"
   ],
@@ -19,7 +19,7 @@
     {
       "name": "android (640x360): smallest HUD button box measured per scale (exception below 36 px reported)",
       "ok": true,
-      "detail": "[\"70%: 28x28\",\"100%: 40x40\",\"120%: 37.5x48\"]"
+      "detail": "[\"70%: 28x28\",\"100%: 40x40\",\"120%: 39x48\"]"
     },
     {
       "name": "android (640x360): the settings dialog and its close button stay reachable at 70/100/120",
@@ -39,12 +39,12 @@
     {
       "name": "android (640x360): the list still updates live (hourly crew/order line changed after the command)",
       "ok": true,
-      "detail": "{\"before\":\"İnşaat ekibi 0 kişi · aktif sipariş 0/4 (kuyruk 0) · stil: A — Organik Kafes\",\"after\":\"İnşaat ekibi 0 kişi · aktif sipariş 1/4 (kuyruk 1) · stil: A — Organik Kafes\",\"orders\":1}"
+      "detail": "{\"before\":\"İnşaat ekibi 0 kişi · aktif sipariş 0/4 (kuyruk 0) · stil: A — Organik Kafes\",\"after\":\"İnşaat ekibi 200 kişi · aktif sipariş 2/4 (kuyruk 2) · stil: A — Organik Kafes\",\"orders\":2}"
     },
     {
       "name": "android (640x360): a tap on a list item after live refreshes selects that item",
       "ok": true,
-      "detail": "Sıvı pompasıYaşam sıvısını çeker+200 sıvı/sa110 Ta · 20 Ya · 100 işçi → Sıvı pompası · s22 yüzey · etki: yaşam sıvısı ≈ +200/saMaliy"
+      "detail": "Sıvı pompasıYaşam sıvısını çeker+200 sıvı/sa110 Ta · 20 Ya · 100 işçi → Sıvı pompası · s28 yüzey · etki: yaşam sıvısı ≈ +200/saMaliy"
     },
     {
       "name": "android (640x360): a 150 px touch drag on the list at 10x scrolls it (not interrupted by refreshes)",
@@ -54,7 +54,7 @@
     {
       "name": "android (640x360): research panel keeps its scroll through ~2 s at 10x",
       "ok": true,
-      "detail": "{\"before\":335.71429443359375,\"after\":335.71429443359375,\"max\":671}"
+      "detail": "{\"before\":315.71429443359375,\"after\":315.71429443359375,\"max\":632}"
     },
     {
       "name": "android (640x360): locked, planet fills the screen: two fingers moved 120 px together pan the view 120 px, zoom unchanged, lock kept",
@@ -74,7 +74,7 @@
     {
       "name": "android (640x360): with the sim running the lock follows the moving planet and keeps the two-finger offset (centre distance kept within 3 %)",
       "ok": true,
-      "detail": "{\"d0\":136,\"d1\":136,\"ticks\":150}"
+      "detail": "{\"d0\":136,\"d1\":136,\"ticks\":154}"
     },
     {
       "name": "android (640x360): no jump after release (paused, two frames apart)",
@@ -119,12 +119,12 @@
     {
       "name": "android (863x360): the list still updates live (hourly crew/order line changed after the command)",
       "ok": true,
-      "detail": "{\"before\":\"İnşaat ekibi 0 kişi · aktif sipariş 0/4 (kuyruk 0) · stil: A — Organik Kafes\",\"after\":\"İnşaat ekibi 200 kişi · aktif sipariş 2/4 (kuyruk 2) · stil: A — Organik Kafes\",\"orders\":2}"
+      "detail": "{\"before\":\"İnşaat ekibi 0 kişi · aktif sipariş 0/4 (kuyruk 0) · stil: A — Organik Kafes\",\"after\":\"İnşaat ekibi 0 kişi · aktif sipariş 1/4 (kuyruk 1) · stil: A — Organik Kafes\",\"orders\":1}"
     },
     {
       "name": "android (863x360): a tap on a list item after live refreshes selects that item",
       "ok": true,
-      "detail": "Sıvı pompasıYaşam sıvısını çeker+400 sıvı/sa110 Ta · 20 Ya · 100 işçi → Sıvı pompası · s27 yüzey · etki: yaşam sıvısı ≈ +400/saMaliy"
+      "detail": "Sıvı pompasıYaşam sıvısını çeker+200 sıvı/sa110 Ta · 20 Ya · 100 işçi → Sıvı pompası · s21 yüzey · etki: yaşam sıvısı ≈ +200/saMaliy"
     },
     {
       "name": "android (863x360): a 150 px touch drag on the list at 10x scrolls it (not interrupted by refreshes)",
@@ -139,7 +139,7 @@
     {
       "name": "android (863x360): locked, planet fills the screen: two fingers moved 120 px together pan the view 120 px, zoom unchanged, lock kept",
       "ok": true,
-      "detail": "{\"moved\":120,\"zoom\":[\"138.0800\",\"138.0800\"],\"follow\":[5,5]}"
+      "detail": "{\"moved\":120,\"zoom\":[\"138.0800\",\"138.0800\"],\"follow\":[7,7]}"
     },
     {
       "name": "android (863x360): zoom-only pinch zooms around the finger midpoint (no drift), lock kept",
@@ -154,7 +154,7 @@
     {
       "name": "android (863x360): with the sim running the lock follows the moving planet and keeps the two-finger offset (centre distance kept within 3 %)",
       "ok": true,
-      "detail": "{\"d0\":136,\"d1\":136,\"ticks\":160}"
+      "detail": "{\"d0\":136,\"d1\":136,\"ticks\":155}"
     },
     {
       "name": "android (863x360): no jump after release (paused, two frames apart)",
@@ -204,7 +204,7 @@
     {
       "name": "android (pc): a tap on a list item after live refreshes selects that item",
       "ok": true,
-      "detail": "Sıvı pompasıYaşam sıvısını çeker+400 sıvı/sa110 Ta · 20 Ya · 100 işçi → Sıvı pompası · s30 yüzey · etki: yaşam sıvısı ≈ +400/saMaliy"
+      "detail": "Sıvı pompasıYaşam sıvısını çeker+400 sıvı/sa110 Ta · 20 Ya · 100 işçi → Sıvı pompası · s31 yüzey · etki: yaşam sıvısı ≈ +400/saMaliy"
     },
     {
       "name": "android (pc): research panel keeps its scroll through ~2 s at 10x",

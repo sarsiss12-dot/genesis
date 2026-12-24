@@ -288,6 +288,9 @@ async function jam(page, baseUrl, check, n) {
   if (had) { await go.first().tap(); await hours(page, 1); }
   const got = await run(page, '(col.finals ?? []).map((o) => [o.cls, o.role, o.tpl])');
   check(`l1 (${n}): carriers that do not keep up are named, and one tap orders the one that helps`, why.some(([k]) => k === 'carrier') && had > 0 && got.some((x) => x[1] === 'transport'), JSON.stringify({ h, why, got }));
+  // Two lines of one screen do not contradict each other.
+  const said = await text(page, `${P} [data-role="eh-offer-text"]`);
+  check(`l1 (${n}): where goods lie about, the line of the offer does not claim the teams are enough`, !/yetiyor/.test(said), JSON.stringify(said));
   // A full depot.
   await page.evaluate(() => { const g = window.__genesis.game; const col = g.state.states.find((s) => s.id === g.player).life.colonies[0]; window.__genesis.setStock({ iron: (col.stock.iron ?? 0) + 60000 }); });
   await hours(page, 2);
