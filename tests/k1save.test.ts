@@ -21,7 +21,7 @@ describe('KOMPLEKS-1 migration', () => {
     it(`${f}: counts, people, stocks, knowledge, charge, units and jobs are unchanged; the ledger mirrors them`, () => {
       const old = (JSON.parse(text(f)) as { state: GameState }).state;
       const { state } = loadSave(text(f));
-      expect(state.schema).toBe(24);
+      expect(state.schema).toBe(25);
       expect(state.tick).toBe(old.tick);
       expect(state.units.map((u) => [u.id, u.owner, u.kind, u.angle])).toEqual(old.units.map((u) => [u.id, u.owner, u.kind, u.angle]));
       for (const b of old.bodies) {

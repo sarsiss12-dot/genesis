@@ -4,6 +4,7 @@
  * APPROXIMATIONS (DEC-0007): meteors fly in straight lines (no gravity); within
  * one tick a body's motion is treated as linear; craters scale with cbrt(E).
  */
+import { clampDeep } from './fits';
 import { project, removeUnits, unitsIn } from './macro';
 import { attachSediment } from './veins';
 import { designOf, populationLoss } from './speciesRules';
@@ -362,4 +363,5 @@ export function collapseSlots(sec: Sector, effectiveDepthM: number, lost: Buildi
       used -= take;
     }
   }
+  clampDeep(sec);
 }

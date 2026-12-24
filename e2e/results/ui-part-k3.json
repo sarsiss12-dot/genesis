@@ -1,0 +1,195 @@
+{
+  "when": "2026-12-24T19:37:44.469Z",
+  "commit": "x",
+  "parts": [
+    "k3"
+  ],
+  "chromium": "158.0.8127.88",
+  "results": [
+    {
+      "name": "k3 (legacy v15): \"Devam Et\" opens a KOMPLEKS-2.1 save: the current schema 25, the same modules, one race mark, every form drawn, no page errors",
+      "ok": true,
+      "detail": "{\"schema\":25,\"n\":77,\"was\":77,\"a\":{\"base\":\"boron\",\"craft\":\"organic\",\"mark\":14631254,\"style\":\"strata\"},\"errors\":[]}"
+    },
+    {
+      "name": "k3 (land mechanical 863x360): the architecture is chosen by a tap, shown as chosen, fits the screen and says that function and economy stay the same",
+      "ok": true,
+      "detail": "{\"text\":\"Üretim ve mimari Mekanik Biyo-organik Yapılar makine gibi kurulur: panel, kafes, sondaj kulesi, reaktör. Yapı işlevleri ve ekonomi iki seçimde aynıdır. Araçlar — Mekanik: atölyede yapısal alaşım, bileşen ve iletken telle hızlı montaj; batarya, çözücü veya sentetik yakıt; çevreye dayanıklı modüller. \",\"inside\":true,\"on\":[\"Mekanik\"],\"cfg\":\"mechanical\"}"
+    },
+    {
+      "name": "k3 (land mechanical 863x360): every building carries its people's craft, base element and one race mark; complexes draw a form, not dots",
+      "ok": true,
+      "detail": "{\"a0\":{\"base\":\"carbon\",\"mark\":14221650,\"style\":\"lattice\"},\"lit\":[203,202,210,220,234,203,204,249,236,204,212,204,201,204,201]}"
+    },
+    {
+      "name": "k3 (land mechanical 863x360): native growth and buildings are drawn near and at middle distance; a still picture makes no new sprites at any distance",
+      "ok": true,
+      "detail": "[{\"k\":\"near\",\"r\":2764,\"flora\":36,\"groups\":6,\"forms\":6,\"anew\":0},{\"k\":\"mid\",\"r\":829,\"flora\":24,\"groups\":13,\"forms\":13,\"anew\":0},{\"k\":\"far\",\"r\":221,\"flora\":0,\"groups\":18,\"anew\":0}]"
+    },
+    {
+      "name": "k3 (land mechanical 863x360): HUD 70, 100 and 120 % stay on the screen; the role symbols stay over the new buildings",
+      "ok": true,
+      "detail": "[{\"k\":70,\"boxes\":2,\"inside\":true,\"side\":0,\"icons\":2,\"groups\":18},{\"k\":120,\"boxes\":2,\"inside\":true,\"side\":0,\"icons\":2,\"groups\":18},{\"k\":100,\"boxes\":2,\"inside\":true,\"side\":0,\"icons\":2,\"groups\":18}]"
+    },
+    {
+      "name": "k3 (land mechanical 863x360): one full-automation zone set by taps works 20 days with the colony's own stock and crews: inside its tiles and its budget, never razing",
+      "ok": true,
+      "detail": "{\"zone\":{\"id\":289,\"from\":0,\"to\":0,\"auto\":\"full\",\"spent\":0,\"budget\":500},\"log\":{\"out\":0,\"open\":1,\"razed\":0},\"modules\":[30,32]}"
+    },
+    {
+      "name": "k3 (land mechanical 863x360): one complex grown from the card has 1, 3, 5, 10 and 15 modules in 1, 1, 1, 2 and 3 slots, and its drawn body grows at every step",
+      "ok": true,
+      "detail": "[{\"k\":1,\"n\":1,\"w\":1,\"lit\":201,\"hash\":1419169655},{\"k\":3,\"n\":3,\"w\":1,\"lit\":227,\"hash\":-878915006},{\"k\":5,\"n\":5,\"w\":1,\"lit\":256,\"hash\":1428532534},{\"k\":10,\"n\":10,\"w\":2,\"lit\":413,\"hash\":178440452},{\"k\":15,\"n\":15,\"w\":3,\"lit\":521,\"hash\":288725998}]"
+    },
+    {
+      "name": "k3 (land mechanical 863x360): taking one module off changes the form, adding it again gives the very same picture",
+      "ok": true,
+      "detail": "{\"last\":2396,\"less\":[14,-2061746497],\"again\":[15,288725998],\"full\":288725998}"
+    },
+    {
+      "name": "k3 (land mechanical 863x360): saving and loading keeps the identity, the modules and every drawn form",
+      "ok": true,
+      "detail": "{\"n\":16,\"art\":[{\"base\":\"carbon\",\"mark\":14221650,\"style\":\"lattice\"},{\"base\":\"carbon\",\"mark\":14221650,\"style\":\"lattice\"}],\"other\":[]}"
+    },
+    {
+      "name": "k3 (land mechanical 863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "k3 (land bio-organic 640x360): the architecture is chosen by a tap, shown as chosen, fits the screen and says that function and economy stay the same",
+      "ok": true,
+      "detail": "{\"text\":\"Üretim ve mimari Mekanik Biyo-organik Yapılar büyütülür: kabuk, zar, damar, kök sondajı, enerji kesesi. Yapı işlevleri ve ekonomi iki seçimde aynıdır. Araçlar — Biyo-organik: biyolaboratuvarda endüstriyel biyokütleden (besin + çözücü + karbon) büyütülür; az mineral, limanda kendini onarır. Karşılığı\",\"inside\":true,\"on\":[\"Biyo-organik\"],\"cfg\":\"biological\"}"
+    },
+    {
+      "name": "k3 (land bio-organic 640x360): every building carries its people's craft, base element and one race mark; complexes draw a form, not dots",
+      "ok": true,
+      "detail": "{\"a0\":{\"base\":\"carbon\",\"craft\":\"organic\",\"mark\":14221650,\"style\":\"lattice\"},\"lit\":[201,197,209,213,232,196,200,236,228,200,207,200,198,200,201]}"
+    },
+    {
+      "name": "k3 (land bio-organic 640x360): native growth and buildings are drawn near and at middle distance; a still picture makes no new sprites at any distance",
+      "ok": true,
+      "detail": "[{\"k\":\"near\",\"r\":2007,\"flora\":32,\"groups\":6,\"forms\":6,\"anew\":0},{\"k\":\"mid\",\"r\":602,\"flora\":19,\"groups\":13,\"forms\":13,\"anew\":0},{\"k\":\"far\",\"r\":161,\"flora\":0,\"groups\":10,\"anew\":0}]"
+    },
+    {
+      "name": "k3 (land bio-organic 640x360): HUD 70, 100 and 120 % stay on the screen; the role symbols stay over the new buildings",
+      "ok": true,
+      "detail": "[{\"k\":70,\"boxes\":2,\"inside\":true,\"side\":0,\"icons\":2,\"groups\":10},{\"k\":120,\"boxes\":2,\"inside\":true,\"side\":0,\"icons\":2,\"groups\":10},{\"k\":100,\"boxes\":2,\"inside\":true,\"side\":0,\"icons\":2,\"groups\":10}]"
+    },
+    {
+      "name": "k3 (land bio-organic 640x360): one full-automation zone set by taps works 20 days with the colony's own stock and crews: inside its tiles and its budget, never razing",
+      "ok": true,
+      "detail": "{\"zone\":{\"id\":289,\"from\":0,\"to\":0,\"auto\":\"full\",\"spent\":0,\"budget\":500},\"log\":{\"out\":0,\"open\":1,\"razed\":0},\"modules\":[30,32]}"
+    },
+    {
+      "name": "k3 (land bio-organic 640x360): one complex grown from the card has 1, 3, 5, 10 and 15 modules in 1, 1, 1, 2 and 3 slots, and its drawn body grows at every step",
+      "ok": true,
+      "detail": "[{\"k\":1,\"n\":1,\"w\":1,\"lit\":201,\"hash\":995505309},{\"k\":3,\"n\":3,\"w\":1,\"lit\":224,\"hash\":-1805500340},{\"k\":5,\"n\":5,\"w\":1,\"lit\":251,\"hash\":-682303712},{\"k\":10,\"n\":10,\"w\":2,\"lit\":403,\"hash\":2003776610},{\"k\":15,\"n\":15,\"w\":3,\"lit\":511,\"hash\":-312145472}]"
+    },
+    {
+      "name": "k3 (land bio-organic 640x360): taking one module off changes the form, adding it again gives the very same picture",
+      "ok": true,
+      "detail": "{\"last\":2396,\"less\":[14,-1683563338],\"again\":[15,-312145472],\"full\":-312145472}"
+    },
+    {
+      "name": "k3 (land bio-organic 640x360): saving and loading keeps the identity, the modules and every drawn form",
+      "ok": true,
+      "detail": "{\"n\":16,\"art\":[{\"base\":\"carbon\",\"craft\":\"organic\",\"mark\":14221650,\"style\":\"lattice\"},{\"base\":\"carbon\",\"craft\":\"organic\",\"mark\":14221650,\"style\":\"lattice\"}],\"other\":[]}"
+    },
+    {
+      "name": "k3 (land bio-organic 640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "k3 (subsea bio-organic 863x360): the architecture is chosen by a tap, shown as chosen, fits the screen and says that function and economy stay the same",
+      "ok": true,
+      "detail": "{\"text\":\"Üretim ve mimari Mekanik Biyo-organik Yapılar büyütülür: kabuk, zar, damar, kök sondajı, enerji kesesi. Yapı işlevleri ve ekonomi iki seçimde aynıdır. Araçlar — Biyo-organik: biyolaboratuvarda endüstriyel biyokütleden (besin + çözücü + karbon) büyütülür; az mineral, limanda kendini onarır. Karşılığı\",\"inside\":true,\"on\":[\"Biyo-organik\"],\"cfg\":\"biological\"}"
+    },
+    {
+      "name": "k3 (subsea bio-organic 863x360): every building carries its people's craft, base element and one race mark; complexes draw a form, not dots",
+      "ok": true,
+      "detail": "{\"a0\":{\"base\":\"carbon\",\"craft\":\"organic\",\"mark\":13042034,\"style\":\"shell\"},\"lit\":[214,215,225,233,253,212,214,249,214,250,214,250,214,215]}"
+    },
+    {
+      "name": "k3 (subsea bio-organic 863x360): native growth and buildings are drawn near and at middle distance; a still picture makes no new sprites at any distance",
+      "ok": true,
+      "detail": "[{\"k\":\"near\",\"r\":2764,\"flora\":28,\"groups\":6,\"forms\":6,\"anew\":0},{\"k\":\"mid\",\"r\":829,\"flora\":15,\"groups\":13,\"forms\":13,\"anew\":0},{\"k\":\"far\",\"r\":221,\"flora\":0,\"groups\":17,\"anew\":0}]"
+    },
+    {
+      "name": "k3 (subsea bio-organic 863x360): HUD 70, 100 and 120 % stay on the screen; the role symbols stay over the new buildings",
+      "ok": true,
+      "detail": "[{\"k\":70,\"boxes\":2,\"inside\":true,\"side\":0,\"icons\":2,\"groups\":17},{\"k\":120,\"boxes\":2,\"inside\":true,\"side\":0,\"icons\":2,\"groups\":17},{\"k\":100,\"boxes\":2,\"inside\":true,\"side\":0,\"icons\":2,\"groups\":17}]"
+    },
+    {
+      "name": "k3 (subsea bio-organic 863x360): one full-automation zone set by taps works 20 days with the colony's own stock and crews: inside its tiles and its budget, never razing",
+      "ok": true,
+      "detail": "{\"zone\":{\"id\":284,\"from\":0,\"to\":0,\"auto\":\"full\",\"spent\":0,\"budget\":500},\"log\":{\"out\":0,\"open\":1,\"razed\":0},\"modules\":[30,32]}"
+    },
+    {
+      "name": "k3 (subsea bio-organic 863x360): one complex grown from the card has 1, 3, 5, 10 and 15 modules in 1, 1, 1, 2 and 3 slots, and its drawn body grows at every step",
+      "ok": true,
+      "detail": "[{\"k\":1,\"n\":1,\"w\":1,\"lit\":215,\"hash\":-556114072},{\"k\":3,\"n\":3,\"w\":1,\"lit\":244,\"hash\":-572626874},{\"k\":5,\"n\":5,\"w\":1,\"lit\":281,\"hash\":-952960212},{\"k\":10,\"n\":10,\"w\":2,\"lit\":457,\"hash\":-1660507241},{\"k\":15,\"n\":15,\"w\":3,\"lit\":579,\"hash\":-610868201}]"
+    },
+    {
+      "name": "k3 (subsea bio-organic 863x360): taking one module off changes the form, adding it again gives the very same picture",
+      "ok": true,
+      "detail": "{\"last\":2061,\"less\":[14,658302577],\"again\":[15,-610868201],\"full\":-610868201}"
+    },
+    {
+      "name": "k3 (subsea bio-organic 863x360): saving and loading keeps the identity, the modules and every drawn form",
+      "ok": true,
+      "detail": "{\"n\":15,\"art\":[{\"base\":\"carbon\",\"craft\":\"organic\",\"mark\":13042034,\"style\":\"shell\"},{\"base\":\"carbon\",\"craft\":\"organic\",\"mark\":13042034,\"style\":\"shell\"}],\"other\":[]}"
+    },
+    {
+      "name": "k3 (subsea bio-organic 863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "k3 (subsea mechanical 640x360): the architecture is chosen by a tap, shown as chosen, fits the screen and says that function and economy stay the same",
+      "ok": true,
+      "detail": "{\"text\":\"Üretim ve mimari Mekanik Biyo-organik Yapılar makine gibi kurulur: panel, kafes, sondaj kulesi, reaktör. Yapı işlevleri ve ekonomi iki seçimde aynıdır. Araçlar — Mekanik: atölyede yapısal alaşım, bileşen ve iletken telle hızlı montaj; batarya, çözücü veya sentetik yakıt; çevreye dayanıklı modüller. \",\"inside\":true,\"on\":[\"Mekanik\"],\"cfg\":\"mechanical\"}"
+    },
+    {
+      "name": "k3 (subsea mechanical 640x360): every building carries its people's craft, base element and one race mark; complexes draw a form, not dots",
+      "ok": true,
+      "detail": "{\"a0\":{\"base\":\"carbon\",\"mark\":13042034,\"style\":\"shell\"},\"lit\":[215,210,222,235,248,217,218,244,218,252,218,252,218,213]}"
+    },
+    {
+      "name": "k3 (subsea mechanical 640x360): native growth and buildings are drawn near and at middle distance; a still picture makes no new sprites at any distance",
+      "ok": true,
+      "detail": "[{\"k\":\"near\",\"r\":2007,\"flora\":25,\"groups\":6,\"forms\":6,\"anew\":0},{\"k\":\"mid\",\"r\":602,\"flora\":13,\"groups\":13,\"forms\":13,\"anew\":0},{\"k\":\"far\",\"r\":161,\"flora\":0,\"groups\":10,\"anew\":0}]"
+    },
+    {
+      "name": "k3 (subsea mechanical 640x360): HUD 70, 100 and 120 % stay on the screen; the role symbols stay over the new buildings",
+      "ok": true,
+      "detail": "[{\"k\":70,\"boxes\":2,\"inside\":true,\"side\":0,\"icons\":2,\"groups\":10},{\"k\":120,\"boxes\":2,\"inside\":true,\"side\":0,\"icons\":2,\"groups\":10},{\"k\":100,\"boxes\":2,\"inside\":true,\"side\":0,\"icons\":2,\"groups\":10}]"
+    },
+    {
+      "name": "k3 (subsea mechanical 640x360): one full-automation zone set by taps works 20 days with the colony's own stock and crews: inside its tiles and its budget, never razing",
+      "ok": true,
+      "detail": "{\"zone\":{\"id\":284,\"from\":0,\"to\":0,\"auto\":\"full\",\"spent\":0,\"budget\":500},\"log\":{\"out\":0,\"open\":1,\"razed\":0},\"modules\":[30,32]}"
+    },
+    {
+      "name": "k3 (subsea mechanical 640x360): one complex grown from the card has 1, 3, 5, 10 and 15 modules in 1, 1, 1, 2 and 3 slots, and its drawn body grows at every step",
+      "ok": true,
+      "detail": "[{\"k\":1,\"n\":1,\"w\":1,\"lit\":213,\"hash\":1747660722},{\"k\":3,\"n\":3,\"w\":1,\"lit\":244,\"hash\":-2119291049},{\"k\":5,\"n\":5,\"w\":1,\"lit\":280,\"hash\":-1875029113},{\"k\":10,\"n\":10,\"w\":2,\"lit\":455,\"hash\":-1539540860},{\"k\":15,\"n\":15,\"w\":3,\"lit\":574,\"hash\":2075264311}]"
+    },
+    {
+      "name": "k3 (subsea mechanical 640x360): taking one module off changes the form, adding it again gives the very same picture",
+      "ok": true,
+      "detail": "{\"last\":2061,\"less\":[14,-1544537531],\"again\":[15,2075264311],\"full\":2075264311}"
+    },
+    {
+      "name": "k3 (subsea mechanical 640x360): saving and loading keeps the identity, the modules and every drawn form",
+      "ok": true,
+      "detail": "{\"n\":15,\"art\":[{\"base\":\"carbon\",\"mark\":13042034,\"style\":\"shell\"},{\"base\":\"carbon\",\"mark\":13042034,\"style\":\"shell\"}],\"other\":[]}"
+    },
+    {
+      "name": "k3 (subsea mechanical 640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

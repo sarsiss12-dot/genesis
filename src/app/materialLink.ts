@@ -8,7 +8,7 @@ import type { GapAct } from '../sim/finals';
 import type { Colony, Material, MaterialMap, PoliticalState } from '../sim/types';
 import { BUILDING_STYLE } from './render';
 
-export type Goto = { to: 'material'; m: Material } | { to: 'panel'; panel: 'haul' | 'work' | 'grid' | 'queue' | 'research' } | { to: 'tile'; sector: number; layer: 'surface' | 'underground' };
+export type Goto = { to: 'material'; m: Material } | { to: 'panel'; panel: 'haul' | 'work' | 'grid' | 'queue' | 'research' } | { to: 'tech'; tech: string } | { to: 'tile'; sector: number; layer: 'surface' | 'underground' };
 export const goTo = (g: Goto): void => void document.dispatchEvent(new CustomEvent('genesis-goto', { detail: g }));
 
 const low = (m: Material): string => MATERIAL_LABEL[m].toLocaleLowerCase('tr');

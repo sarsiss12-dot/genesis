@@ -8,7 +8,7 @@
  */
 import { findComplex } from './macro';
 import { mixQuality, qualityOf, tidyQuality } from './processes';
-import { techRate } from './research';
+import { deepFitted, FIT, hasFit } from './fits';
 import { MATERIALS, type Body, type BuildingType, type Colony, type HaulPolicy, type Id, type Load, type LossKind, type Lot, type Material, type MaterialMap, type PoliticalState, type Sector, type Store } from './types';
 
 /** Open yard of a complex, per slot of its width (t). The colony centre and storage modules hold the bulk. */
@@ -119,7 +119,8 @@ const storage = (sec: Sector): [number, number] => {
   for (const c of sec.macro ?? []) for (const m of c.modules) if (m.type === 'storage') inside += m.units;
   return [inside, (sec.buildings.storage ?? 0) + (sec.undergroundBuildings.storage ?? 0) - inside];
 };
-const perStorage = (st: Pick<PoliticalState, 'research'>, n: number): number => Math.floor((n * SOLID_PER_STORAGE * techRate(st, 'storage')) / 1000);
+/** Room of `n` storage units, `racked` of them with high racks (BİLİM-1). */
+const perStorage = (n: number, racked: number): number => Math.floor((SOLID_PER_STORAGE * (n * 1000 + racked * FIT.get('highRack')!.gain)) / 1000);
 const anyWorks = (of: Partial<Record<BuildingType, number>>): boolean => {
   for (const b in of) if (b !== 'pylon' && of[b as BuildingType]! > 0) return true;
   return false;
@@ -132,12 +133,17 @@ export function storeCap(st: Pick<PoliticalState, 'id' | 'research'>, body: Body
     const c = findComplex(sec, id);
     if (!c) return 0;
     let n = 0;
-    for (const m of c.modules) if (m.type === 'storage') n += m.units;
-    return c.width * YARD_T + (n ? perStorage(st, n) : 0);
+    let racked = 0;
+    for (const m of c.modules)
+      if (m.type === 'storage') {
+        n += m.units;
+        if (hasFit(m, 'highRack')) racked += m.units;
+      }
+    return c.width * YARD_T + (n ? perStorage(n, racked) : 0);
   }
   const [, rest] = storage(sec);
   const works = anyWorks(sec.undergroundBuildings) || (!sec.macro && anyWorks(sec.buildings));
-  return (sec.centre ? SOLID_BASE : 0) + (works ? YARD_T : 0) + (rest > 0 ? perStorage(st, rest) : 0);
+  return (sec.centre ? SOLID_BASE : 0) + (works ? YARD_T : 0) + (rest > 0 ? perStorage(rest, deepFitted(sec, 'storage', 'highRack')) : 0);
 }
 /** A store that is there to keep things: the colony centre, or one with storage modules. */
 export function isDepot(body: Body, id: Id, sector: number): boolean {

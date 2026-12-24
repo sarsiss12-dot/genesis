@@ -2,6 +2,7 @@ import type { GameState, MaterialMap, PoliticalState, QualityMap } from '../src/
 /** States as they stood before ARAÇ-TASARIM-1: every blueprint must state its data version, and only that is taken off again. */
 export function undesign(states: PoliticalState[]): GameState['states'] {
   const out = structuredClone(states);
+  unfitStates(out);
   for (const st of out) for (const b of st.vehicles?.blueprints ?? []) {
     if (b.schema !== 3) throw new Error(`blueprint ${b.id} without its data version`);
     delete (b as { schema?: number }).schema;
@@ -13,6 +14,8 @@ export function undesign(states: PoliticalState[]): GameState['states'] {
  * field: tonnes, quality, opened tonnes and half-finished batches must be exactly those of the old file. Changes its input.
  */
 export function unstore<T extends { states: PoliticalState[]; bodies?: { sectors: { centre?: true }[] }[] }>(state: T): T {
+  unfitStates(state.states);
+  for (const b of (state.bodies ?? []) as Pick<GameState, 'bodies'>['bodies']) for (const q of b.sectors ?? []) { delete q.deepFits; for (const c of q.macro ?? []) for (const m of c.modules) delete m.fits; }
   for (const b of state.bodies ?? []) for (const q of b.sectors) delete q.centre;
   for (const st of state.states) for (const c of st.life?.colonies ?? []) {
     const col = c as unknown as { stores?: { stock: MaterialMap; quality?: QualityMap; loose?: Record<string, number> }[]; stock: MaterialMap; quality?: Record<string, unknown>; looseFuel?: Record<string, number>; craft: Record<string, number> };
@@ -31,4 +34,14 @@ export function unstore<T extends { states: PoliticalState[]; bodies?: { sectors
     col.craft = Object.fromEntries(Object.entries(col.craft).map(([k, v]) => [k.replace(/@.*/, ''), v]));
   }
   return state;
+}
+/** BİLİM-1: what the step to version 25 adds to a state: equipment on orders, the gear handed out, the old price of running projects. */
+function unfitStates(states: PoliticalState[]): void {
+  for (const st of states) {
+    if (st.research) {
+      delete st.research.gear;
+      for (const p of st.research.projects) delete p.cost;
+    }
+    for (const c of st.life?.colonies ?? []) for (const o of c.orders ?? []) delete o.fits;
+  }
 }

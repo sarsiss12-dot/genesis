@@ -126,6 +126,8 @@ async function one(page, baseUrl, c, n, check) {
     const st = g.state.states.find((x) => x.id === g.player);
     const add = (type) => { const like = m.find((x) => x.type === 'mine'); const cx = sec.macro.find((x) => x.modules.includes(like)); cx.modules.push({ ...structuredClone(like), id: g.state.nextId++, type, units: 1 }); sec.buildings[type] = (sec.buildings[type] ?? 0) + 1; };
     add('refinery');
+    // BİLİM-1: the technology opens the separation column; declared set-up: it is fitted already.
+    window.__genesis.equip();
     window.__genesis.setStock({ titanium: 0 });
     const stock = st.life.colonies[0].stock;
     return { titanium: stock.titanium ?? 0, found: !!st.found?.titanium };
@@ -200,5 +202,5 @@ async function legacy(page, baseUrl, check) {
   });
   await page.locator('[data-role="ore-card"]').first().scrollIntoViewIfNeeded().catch(() => {});
   await page.screenshot({ path: `${SHOTS}10-legacy-v15.png` });
-  check('e1 (v15 save): an old world opens with its own geology, every deposit one plain component, and the card says so', r.schema === 24 && r.geology === 2 && r.plain && /Yan bileşen yok/.test(r.card), JSON.stringify(r));
+  check('e1 (v15 save): an old world opens with its own geology, every deposit one plain component, and the card says so', r.schema === 25 && r.geology === 2 && r.plain && /Yan bileşen yok/.test(r.card), JSON.stringify(r));
 }

@@ -177,7 +177,7 @@ describe('K21-1 saves and views', () => {
     const exp = JSON.parse(readFileSync(new URL('./fixtures/save-v14-k2-species.expected.json', import.meta.url), 'utf8')) as Record<string, unknown> & { tile: number; complex: number; savedTick: number };
     const old = (JSON.parse(text) as { state: GameState }).state;
     const a = loadSave(text);
-    expect([a.migratedFrom, a.state.schema, a.state.tick]).toEqual([14, 24, exp.savedTick]);
+    expect([a.migratedFrom, a.state.schema, a.state.tick]).toEqual([14, 25, exp.savedTick]);
     expect(a.state.bodies.map((b) => [ground(b), b.veins?.map(({ ore: _o, ...v }) => v)])).toEqual(old.bodies.map((b) => [ground(b), b.veins]));
     expect(a.state.bodies.every((b) => b.geology === undefined)).toBe(true);
     const st = a.state.states[0]!;

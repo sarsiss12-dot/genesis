@@ -15,10 +15,11 @@ import type { Body, BuildingType, Colony, Id, Job } from './types';
 export const REST_AFTER_H = 3;
 export const WATCH = 200;
 const IDLE_BELOW = 200;
-export type RestKind = 'mine' | 'collector' | 'refinery' | 'workshop';
-const KINDS: readonly RestKind[] = ['mine', 'collector', 'refinery', 'workshop'];
+/** BİLİM-1: laboratories too: with nothing to find out and enough on record only a watch stays. */
+export type RestKind = 'mine' | 'collector' | 'refinery' | 'workshop' | 'biolab' | 'techlab' | 'observatory';
+const KINDS: readonly RestKind[] = ['mine', 'collector', 'refinery', 'workshop', 'biolab', 'techlab', 'observatory'];
 export const restKey = (b: RestKind, sector: number): string => `${b}:${sector}`;
-export const restOk = (k: string, v: unknown): boolean => /^(mine|collector|refinery|workshop):\d+$/.test(k) && Number.isSafeInteger(v) && (v as number) >= 1 && (v as number) <= REST_AFTER_H;
+export const restOk = (k: string, v: unknown): boolean => /^(mine|collector|refinery|workshop|biolab|techlab|observatory):\d+$/.test(k) && Number.isSafeInteger(v) && (v as number) >= 1 && (v as number) <= REST_AFTER_H;
 const jobOf = (b: RestKind): Job => BUILDING_JOBS[b][0];
 /** Whether the automatic allocation may move the people of a job. */
 const free = (col: Pick<Colony, 'labor'>, j: Job): boolean => col.labor.mode === 'auto' && col.labor.levels?.[j] !== 'high';

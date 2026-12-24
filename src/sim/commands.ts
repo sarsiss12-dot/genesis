@@ -20,6 +20,8 @@ import { buildPreview, deepScanLock, unitSurveyTicks, cancelOrder, canonicalMats
 import { applyDemolish, applyPlan, applyToggle, COMPLEX_TEMPLATE_IDS, demolishComplexPreview, planFound, planGrow, planModules, planRaise, planTemplate, toggleBlock, type ComplexPlan, type ComplexTemplate, type ModulePick } from './complexes';
 import { MACRO_SLOTS, MODULES_PER_SLOT } from './macro';
 import { isOcean, sectorOf } from './coords';
+import { FIT_IDS, type FitId } from './types';
+import { applyFit, applyRole, planFit, planRole } from './fitOrders';
 import { wrapTurns } from './dmath';
 import { findBody } from './orbit';
 import { skyLevel } from './sky';
@@ -51,6 +53,10 @@ export type ComplexCommand = { type: 'complex'; bodyId: Id; sector: number } & (
   | { op: 'target'; complex: Id | null; res: Resource | null; fallback?: boolean }
   /** ENDÜSTRİ-2: what its collectors gather (null: automatic). */
   | { op: 'collect'; complex: Id; src: EnvId | null }
+  /** BİLİM-1: build equipment into a module, every module of a complex (no `module`) or the underground plants (complex null). */
+  | { op: 'fit'; complex: Id | null; module?: Id; fit: FitId }
+  /** BİLİM-1: rebuild a laboratory for another science. */
+  | { op: 'role'; complex: Id; module: Id; to: BuildingType }
 );
 
 export type Command =
@@ -93,6 +99,8 @@ export type Command =
   | { type: 'demolish'; bodyId: Id; from: number; to: number; layer: 'surface' | 'underground'; building: BuildingType | null; count: number; confirm: boolean }
   | { type: 'demolishComplex'; bodyId: Id; sector: number; complex: Id; confirm: boolean }
   | ComplexCommand
+  /** BİLİM-1: equipment for every plant of the colony that lacks it, as far as the stores reach. */
+  | { type: 'fitAll'; bodyId: Id; fit: FitId }
   | AssignCommand
   /** F4.0-06: work order control. */
   | { type: 'order'; bodyId: Id; orderId: Id; op: 'pause' | 'resume' | 'cancel' | 'top' }
@@ -161,6 +169,7 @@ export function validateShape(env: unknown): Validation {
         Array.isArray(v) && v.length >= min && v.length <= MACRO_SLOTS * MODULES_PER_SLOT && v.every((p) => isObj(p) && BUILDING_TYPES.includes(p.type as BuildingType) && (p.tier === undefined || p.tier === 's' || p.tier === 'l') && isSafeInt(p.n) && (p.n as number) >= 1 && (p.n as number) <= MACRO_SLOTS * MODULES_PER_SLOT);
       if (c.op === 'found') return isSafeInt(c.slot) && isSafeInt(c.width) && COMPLEX_FAMILIES.includes(c.family as ComplexFamily) && picks(c.modules, 1) ? ok : fail('complex found needs slot, width, family and modules');
       if (c.op === 'target') return (c.complex === null || isSafeInt(c.complex)) && (c.res === null || RESOURCES.includes(c.res as Resource)) && (c.fallback === undefined || typeof c.fallback === 'boolean') ? ok : fail('complex target needs a complex (or null) and a resource (or null)');
+      if (c.op === 'fit') return (c.complex === null || isSafeInt(c.complex)) && (c.module === undefined || isSafeInt(c.module)) && FIT_IDS.includes(c.fit as FitId) ? ok : fail('complex fit needs a complex (or null) and an equipment');
       if (!isSafeInt(c.complex)) return fail('complex.complex must be an integer');
       if (c.op === 'module') return picks(c.modules, 1) ? ok : fail('complex module needs modules');
       if (c.op === 'grow') return c.modules === undefined || picks(c.modules, 0) ? ok : fail('complex grow: bad modules');
@@ -169,8 +178,11 @@ export function validateShape(env: unknown): Validation {
       if (c.op === 'raise') return c.tier === undefined || c.tier === 's' || c.tier === 'l' ? ok : fail('complex raise: bad tier');
       if (c.op === 'remove') return typeof c.confirm === 'boolean' ? ok : fail('complex remove needs confirm');
       if (c.op === 'toggle') return typeof c.on === 'boolean' ? ok : fail('complex toggle needs on');
-      return fail('complex.op must be found, module, grow, raise, remove, toggle, target or collect');
+      if (c.op === 'role') return BUILDING_TYPES.includes(c.to as BuildingType) ? ok : fail('complex role needs a building type');
+      return fail('complex.op must be found, module, grow, raise, remove, toggle, target, collect, fit or role');
     }
+    case 'fitAll':
+      return isSafeInt(c.bodyId) && FIT_IDS.includes(c.fit as FitId) ? ok : fail('fitAll needs a body and an equipment');
     case 'excavate':
     case 'claim':
       if (!isSafeInt(c.bodyId) || !isSafeInt(c.sector)) return fail(`${c.type}.bodyId/sector must be integers`);
@@ -276,6 +288,7 @@ export function validateShape(env: unknown): Validation {
     }
     case 'research':
       if (!RESEARCH_OPS.includes(c.op as ResearchOp)) return fail(`research.op must be one of ${RESEARCH_OPS.join(', ')}`);
+      if (c.op === 'prio') return c.focus === undefined || FOCI.includes(c.focus as ResearchFocus) ? ok : fail(`research.focus must be one of ${FOCI.join(', ')}`);
       if (c.op === 'focus' ? !FOCI.includes(c.focus as ResearchFocus) : typeof c.tech !== 'string' || c.tech.length > 32) return fail(c.op === 'focus' ? `research.focus must be one of ${FOCI.join(', ')}` : 'research.tech must be a technology id');
       return ok;
     case 'setTarget':
@@ -562,7 +575,20 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
         if (p.critical.length && !cmd.confirm) return fail(`kritik bina: ${p.critical.join('; ')} (onay gerekir)`);
         return ok;
       }
+      if (cmd.op === 'fit') {
+        const p = planFit(state, issuer, cmd.bodyId, { sector: cmd.sector, complex: cmd.complex, module: cmd.module ?? null }, cmd.fit);
+        return p.ok ? ok : fail(p.reason!);
+      }
+      if (cmd.op === 'role') {
+        const p = planRole(state, issuer, cmd.bodyId, cmd.sector, cmd.complex, cmd.module, cmd.to);
+        return p.ok ? ok : fail(p.reason!);
+      }
       const p = complexPlan(state, issuer, cmd);
+      return p.ok ? ok : fail(p.reason!);
+    }
+    case 'fitAll': {
+      if (issuer === 'host') return fail('fitAll must be issued by a state');
+      const p = planFit(state, issuer, cmd.bodyId, { sector: null }, cmd.fit);
       return p.ok ? ok : fail(p.reason!);
     }
     case 'demolishComplex': {
@@ -835,9 +861,14 @@ export function applyCommand(state: GameState, env: Envelope): void {
       else if (cmd.op === 'collect') applyCollect(state, cmd.bodyId, cmd.sector, cmd.complex, cmd.src);
       else if (cmd.op === 'toggle') applyToggle(state, cmd.bodyId, cmd.sector, cmd.complex, cmd.module, cmd.on);
       else if (cmd.op === 'remove') applyDemolish(state, col, cmd.sector, cmd.complex, demolishComplexPreview(state, st.id, cmd.bodyId, cmd.sector, cmd.complex, cmd.module), cmd.module);
+      else if (cmd.op === 'fit') applyFit(state, col, planFit(state, st.id, cmd.bodyId, { sector: cmd.sector, complex: cmd.complex, module: cmd.module ?? null }, cmd.fit));
+      else if (cmd.op === 'role') applyRole(state, col, cmd.sector, cmd.complex, cmd.module, planRole(state, st.id, cmd.bodyId, cmd.sector, cmd.complex, cmd.module, cmd.to));
       else applyPlan(state, st, col, complexPlan(state, st.id, cmd));
       return;
     }
+    case 'fitAll':
+      applyFit(state, colonyOf(state.states.find((s) => s.id === issuer)!, cmd.bodyId)!, planFit(state, issuer as Id, cmd.bodyId, { sector: null }, cmd.fit));
+      return;
     case 'demolishComplex': {
       // KOMPLEKS-1: one order takes the complex with its modules down when it is finished (they work until then).
       const st = state.states.find((s) => s.id === issuer)!;

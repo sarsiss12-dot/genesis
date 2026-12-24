@@ -240,11 +240,11 @@ describe('TERRAIN-1 old saves', () => {
 
   it('a real v12 save keeps its ground, complexes and orders to the metre and id', () => {
     const { state } = loadSave(text);
-    expect(state.schema).toBe(24);
+    expect(state.schema).toBe(25);
     expect(state.tick).toBe(exp.savedTick);
     expect(state.bodies.every((b) => b.relief === undefined)).toBe(true);
     expect(state.bodies.filter((b) => b.surfaceKind === 'rocky').map((b) => [b.id, canonicalHash(heights(b))])).toEqual(exp.terrain);
-    expect(canonicalHash(state.bodies.map((b) => b.sectors.map((q) => (q.macro ? (JSON.parse(JSON.stringify(q.macro, (k, v) => (k === 'mark' || k === 'craft' ? undefined : (v as unknown)))) as unknown) : null))))).toBe(exp.macro);
+    expect(canonicalHash(state.bodies.map((b) => b.sectors.map((q) => (q.macro ? (JSON.parse(JSON.stringify(q.macro, (k, v) => (k === 'mark' || k === 'craft' || k === 'fits' ? undefined : (v as unknown)))) as unknown) : null))))).toBe(exp.macro);
     expect(state.states[0]!.life!.colonies[0]!.orders.map((o) => [o.id, o.kind, o.building, o.sector, o.done])).toEqual(exp.orders);
     const again = loadSave(createSave(state, [])).state;
     expect(hashState(again)).toBe(hashState(state));

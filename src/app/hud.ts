@@ -574,7 +574,7 @@ export class Hud {
   }
 
   // ------------------------------------------------------------ research (F5.0-05)
-  readonly researchUi: ResearchUi = { tree: 'A', open: null, filter: 'all', jump: null };
+  readonly researchUi: ResearchUi = { tree: 'planet', open: null, filter: 'all', jump: null };
   private researchKey = '';
   renderResearchPanel(force = false): void {
     if (this.module !== 'research') return;

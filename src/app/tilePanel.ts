@@ -4,6 +4,7 @@
  * cancelling and taking down. Every verdict, cost and duration comes from the shared plans
  * (sim/complexes), the same ones the commands are checked with.
  */
+import { FIT } from '../sim/fits';
 import { complexAtSlot, capacityOf, complexLabel, FAMILY, familyOf, footOf, freeFoot, landformText, macroSlots, MACRO_SLOTS, MODULE_UNITS, MODULES_PER_SLOT, nearestFoot, pendingModules, project, TOGGLE_TYPES, unitsOf, WIDTH_LABEL, widthLock } from '../sim/macro';
 import { COMPLEX_TEMPLATE_IDS, COMPLEX_TEMPLATES, demolishComplexPreview, functionBlock, planFound, planGrow, planModules, planRaise, templateMedium, type ComplexPlan, type ModulePick } from '../sim/complexes';
 import { effectFacts, effectText, lastStep, planHour, POWER_KW, powerAt, isPowerConsumer, powerUseOf, type EffectFact } from '../sim/economy';
@@ -23,6 +24,7 @@ import { addFacts, factLine, factTile, num, tiles, type Tile } from './effects';
 import { BUILDING_WHAT } from './labels';
 import { mineCard } from './mineCard';
 import { collectCard, collectLine } from './collectCard';
+import { fitCard, fitCount, fitList, fitNames, roleButtons } from './fitCard';
 
 export interface TileHost {
   state: GameState;
@@ -189,6 +191,15 @@ export class TilePanel {
     if (!(sec.undergroundBuildings.mine ?? 0)) return;
     el(box, 'strong', 'tp-sub', 'Yeraltı madeni');
     mineCard(box, this.host.state, me, col, body, sec, null, colonyFlows(this.host.state, me, col), (cmd) => this.send(cmd));
+    this.fits(box, me, col, body, sec, null);
+  }
+  /** BİLİM-1: the equipment that fits here, folded; the head counts what is built in. */
+  private fits(box: HTMLElement, me: PoliticalState, col: Colony, body: Body, sec: Sector, c: MacroComplex | null): void {
+    const list = fitList(sec, c);
+    if (!list.length) return;
+    const [n, all] = fitCount(sec, c, list);
+    const d = this.fold(box, c ? 'fits' : 'deepfits', `Donanım (${n}/${all})`);
+    if (!d.hidden) fitCard(d, this.host.state, me, col, body, sec, c, (cmd) => this.send(cmd));
   }
   private thumb(box: HTMLElement, me: PoliticalState, body: Body, sec: Sector, t: BuildingType): void {
     // The same art as on the map: a complex of this function with one module.
@@ -475,7 +486,7 @@ export class TilePanel {
     for (const o of col.orders.filter((x) => x.complex === c.id)) {
       const r = el(d, 'div', 'tp-order', '', 'tp-order');
       r.dataset.order = String(o.id);
-      el(r, 'span', '', `${o.kind === 'hull' ? (c.width ? 'Büyütme' : 'Gövde') : `${ORDER_LABEL[o.kind]} ${o.building ? label(o.building) : 'kompleks'}`} · ${orderEta(o, s.tick, f.efficiency)}`);
+      el(r, 'span', '', `${o.kind === 'hull' ? (c.width ? 'Büyütme' : 'Gövde') : `${ORDER_LABEL[o.kind]} ${o.fit ? FIT.get(o.fit)!.name : o.building ? label(o.building) : 'kompleks'}`} · ${orderEta(o, s.tick, f.efficiency)}`);
       this.btn(r, '✕', `${o.kind === 'hull' ? 'Gövde işini ve bekleyen modüllerini' : 'Bu işi'} iptal et (kalan malzeme döner)`, 'tp-order-cancel', () => this.send({ type: 'order', bodyId: body.id, orderId: o.id, op: 'cancel' }));
     }
     const at = { bodyId: body.id, sector: sec.index, complex: c.id };
@@ -510,6 +521,7 @@ export class TilePanel {
     // One short line why a button rests (touch has no tooltips).
     const rest = [full && add.reason && !c.legacy ? add.reason : '', noGrow && c.width > 0 && c.width < MACRO_SLOTS ? `Büyütme: ${gp.reason}` : ''].filter((q) => q);
     if (rest.length) el(d, 'p', 'hint', rest.join(' · '), 'tp-full-why');
+    if (c.width > 0) this.fits(d, me, col, body, sec, c);
     if (c.width > 0 && c.modules.length) this.modules(this.fold(d, 'modules', `Modüller (${c.modules.length})`), me, col, body, sec, c);
     const more = this.fold(d, 'complex', 'Ayrıntılar');
     el(more, 'p', 'hint', `Yuva ${s0 + 1}${w > 1 ? `–${s0 + w}` : ''} · modül ${c.modules.length}/${capacityOf(c)}`, 'tp-places');
@@ -573,7 +585,7 @@ export class TilePanel {
     const s = this.host.state;
     const groups = new Map<string, MacroModule[]>();
     for (const m of c.modules) {
-      const k = `${m.type}|${m.tier}|${m.units}|${m.off ? 1 : 0}`;
+      const k = `${m.type}|${m.tier}|${m.units}|${m.off ? 1 : 0}|${m.fits?.join() ?? ''}`;
       groups.set(k, [...(groups.get(k) ?? []), m]);
     }
     const box = el(d, 'div', 'tp-mods', '', 'tp-modules');
@@ -586,6 +598,7 @@ export class TilePanel {
       r.dataset.module = String(m.id);
       this.thumb(r, me, body, sec, m.type);
       el(r, 'span', '', `${list.length > 1 ? `${list.length}× ` : ''}${label(m.type)}${full > 1 ? ` ×${m.units}${m.units < full ? `/${full}` : ''}` : ''}${m.off ? ' · kapalı' : ''}`);
+      if (m.fits?.length) el(r, 'small', 'hint tp-fits', fitNames(m), 'tp-fits');
       const busy = col.orders.some((o) => o.module === m.id);
       if (busy) {
         el(r, 'small', 'hint', 'iş sürüyor');
@@ -597,6 +610,7 @@ export class TilePanel {
         const b = this.btn(r, m.units < full ? 'Tamamla' : 'Genişlet', rp.ok ? `${label(m.type)}: ${m.units} → ${unitsOf(m.type, tier)} yapı · ${matText(rp.cost)} · ~${rp.hours ?? '?'} sa` : `Yapılamaz: ${rp.reason}`, 'tp-raise', () => this.send({ type: 'complex', ...at, op: 'raise', module: m.id, tier }));
         b.disabled = !rp.ok;
       }
+      roleButtons(r, box, s, me, body, sec, c, m, this.armed, (k) => ((this.armed = k), this.bump()), (cmd) => this.send(cmd));
       if (TOGGLE_TYPES.includes(m.type)) this.btn(r, m.off ? 'Aç' : 'Kapat', m.off ? 'Modülü çalıştır' : 'Modülü durdur (işçi ve güç boşa çıkar)', 'tp-toggle', () => this.send({ type: 'complex', ...at, op: 'toggle', module: m.id, on: !!m.off }));
       const dp = demolishComplexPreview(s, me.id, body.id, sec.index, c.id, m.id);
       const armed = this.armed === `m${m.id}`;

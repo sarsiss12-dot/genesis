@@ -12,7 +12,8 @@ import { fieldsOf, type ColonyFlows } from './life';
 import { basicShort, lowMark, powerAt, SIDE_RAW, targetOf, wantOf, type GridResult, type MinePlan } from './economy';
 import { kitRate } from './kits';
 import { stockLimit } from './mining';
-import { techRate, TECH } from './research';
+import { modulesGain } from './fits';
+import { TECH } from './research';
 import { hasTech } from './researchState';
 import { designOf } from './speciesRules';
 import { findComplex } from './macro';
@@ -47,9 +48,9 @@ export function envLock(st: Pick<PoliticalState, 'research'>, id: EnvId): string
 export const carryKey = (id: EnvId): string => `env:${id}`;
 
 /** Thousandths of a tonne per hour of `units` collectors at a grade with today's workers, power and technology. */
-export function collectRate(st: PoliticalState, f: Pick<ColonyFlows, 'staffing' | 'efficiency'>, units: number, grade: number, power: number, damage: number): number {
+export function collectRate(f: Pick<ColonyFlows, 'staffing' | 'efficiency'>, units: number, grade: number, power: number, damage: number, fit = 1000): number {
   const run = Math.floor((units * COLLECT_T * grade * f.staffing.mining * power) / 1_000_000);
-  return Math.floor((Math.floor((run * f.efficiency * (1000 - damage)) / 1_000_000) * techRate(st, 'collect')) / 1000);
+  return Math.floor((Math.floor((run * f.efficiency * (1000 - damage)) / 1_000_000) * fit) / 1000);
 }
 
 /** Stock up to which the automatic collectors gather a matter. Biomass: only where it can stand in for missing carbon. */
@@ -60,15 +61,15 @@ export function collectTarget(st: Pick<PoliticalState, 'research'>, col: Colony,
 }
 
 /** Collectors of a tile by complex, whole tile at most COLLECT_PER_TILE at work. */
-function groupsOf(sec: Sector): { complex?: Id; units: number; pick?: EnvId }[] {
-  const out: { complex?: Id; units: number; pick?: EnvId }[] = [];
+function groupsOf(sec: Sector): { complex?: Id; units: number; rate: number; pick?: EnvId }[] {
+  const out: ReturnType<typeof groupsOf> = [];
   let left = sec.buildings.collector ?? 0;
   for (const c of sec.macro ?? []) {
     const units = Math.min(left, c.modules.reduce((a, m) => a + (m.type === 'collector' && !m.off ? m.units : 0), 0));
-    if (units > 0) out.push({ complex: c.id, units, ...(c.collect ? { pick: c.collect } : {}) });
+    if (units > 0) out.push({ complex: c.id, units, rate: 1000 + modulesGain(c.modules, 'collector', 'collect'), ...(c.collect ? { pick: c.collect } : {}) });
     left -= units;
   }
-  if (left > 0) out.push({ units: left });
+  if (left > 0) out.push({ units: left, rate: 1000 });
   return out;
 }
 
@@ -144,7 +145,7 @@ export function planCollect(state: GameState, st: PoliticalState, body: Body, co
       else if (room <= 0) plan.reason = 'depo dolu';
       if (plan.reason) continue;
       reach -= units;
-      plan.milli = Math.floor((collectRate(st, f, units, plan.grade, power, sec.damage) * kit * crewShare(col, 'collector', sec.index)) / 1_000_000);
+      plan.milli = Math.floor((collectRate(f, units, plan.grade, power, sec.damage, g.rate) * kit * crewShare(col, 'collector', sec.index)) / 1_000_000);
       if (src.regime === 'renewable') plan.milli = Math.min(plan.milli, spare(pick) * 1000);
       const k = carryKey(pick);
       const sum = (carry[k] ?? col.craft[k] ?? 0) + plan.milli;

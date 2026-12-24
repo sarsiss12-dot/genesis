@@ -73,7 +73,10 @@ describe('F6.3-02 exploration targets', () => {
   // ARAÇ-TASARIM-3: the AI now builds for the whole field that is left. In the first world the same work (every tile of the
   // world mapped, 42 analysed, as the version before did with a third depot) needs no forward depot any more; in the second
   // the field is still out of reach without one. Both were natural runs of the version before.
-  it.each([['f40-s', 64, 42, false], ['t1-a-b', 38, 34, true]] as const)('AI natural play (no edits, seed %s): scouts drive, analyse and open forward depots where they need them; reasons are recorded', (seed, mapped, assayed, depots) => {
+  // BİLİM-1: a longer sight is a kit of the outfitting bench now, not a gift of the optics technology: it comes some days later, when
+  // the scouts have already seen the edge from where they turned. Of eight worlds six know one tile less, one two (36 instead of 38), all
+  // analyse as many as before (docs/reports/BILIM-1.md).
+  it.each([['f40-s', 64, 42, false], ['t1-a-b', 36, 34, true]] as const)('AI natural play (no edits, seed %s): scouts drive, analyse and open forward depots where they need them; reasons are recorded', (seed, mapped, assayed, depots) => {
     const s = Session.fromConfig({ ...DEFAULT_CONFIG, seed, species: { ...structuredClone(DEFAULT_SPECIES), name: 'Kara', diet: 'omnivore' }, demoAssets: false, homeworld: 'fitted', startPopulation: 50000 });
     const st = s.state.states[0]!;
     s.submit({ issuer: 'host', cmd: { type: 'setController', stateId: st.id, controller: 'ai' } });

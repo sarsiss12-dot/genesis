@@ -187,7 +187,7 @@ describe('K2-1 layered knowledge', () => {
     learn(st, 'B_DEEP_SURVEY');
     const body = raw.state.bodies.find((b) => b.id === st.life!.colonies[0]!.bodyId)!;
     const own = body.sectors.filter((x) => x.owner === st.id && st.assayed![String(body.id)]!.includes(x.index)).map((x) => x.index);
-    const b = loadSave(createSave(raw.state, []).replace(/"version":24/, '"version":13')).state.states[0]!;
+    const b = loadSave(createSave(raw.state, []).replace(/"version":25/, '"version":13')).state.states[0]!;
     expect(b.deep).toEqual({ [String(body.id)]: own });
     expect(isKnown(b, body.id, own[0]!)).toBe(true);
     void assay;

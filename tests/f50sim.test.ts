@@ -103,7 +103,8 @@ describe('F5.0-01 economy closure', () => {
 
 // ------------------------------------------------------------------ F5.0-04 research core
 import { recipeLock } from '../src/sim/processes';
-import { applyResearch, buildingLock, canExcavate, claimSite, FOCI, newResearch, prereqsMet, researchHour, starterTechs, suggestResearch, TECH, TECHS, techRate, validateCatalog, zeroPoints } from '../src/sim/research';
+import { FIT, fitKnown } from '../src/sim/fits';
+import { applyResearch, buildingLock, canExcavate, claimSite, FOCI, newResearch, prereqsMet, researchHour, starterTechs, suggestResearch, TECH, TECHS, validateCatalog, zeroPoints } from '../src/sim/research';
 import { isAssayed, surveyTicks } from '../src/sim/economy';
 import type { Envelope } from '../src/sim/commands';
 import type { ResearchFocus } from '../src/sim/types';
@@ -117,7 +118,7 @@ const cmdResearch = (s: Session, issuer: number | 'host', op: string, tech?: str
 describe('F5.0-04 research core', () => {
   it('catalog: valid, three trees, future entries closed, AND/OR prerequisites', () => {
     expect(validateCatalog()).toEqual([]);
-    expect(new Set(TECHS.map((t) => t.tree))).toEqual(new Set(['A', 'B', 'C']));
+    expect(new Set(TECHS.map((t) => t.tree))).toEqual(new Set(['space', 'planet', 'life']));
     expect(TECHS.filter((t) => t.future).map((t) => t.id).sort()).toEqual(['C_LAUNCH', 'C_ORBIT']); // F6.0: B_PROPELLANT and C_FLIGHT became researchable
     const land = TECH.get('A_LAND_LIFE')!;
     expect(prereqsMet(['A_ECOLOGY'], land)).toBe(false);
@@ -148,16 +149,18 @@ describe('F5.0-04 research core', () => {
     const rs = st.research!;
     rs.done = ['B_LAND_BUILD', 'A_LAND_LIFE', 'A_ECOLOGY', 'B_SOLAR'].sort();
     expect(rejected(cmdResearch(s, 'host', 'start', 'B_GEOLOGY'))).toHaveLength(1);
-    expect(rejected(cmdResearch(s, st.id, 'start', 'C_LAUNCH'))[0]).toMatchObject({ reason: expect.stringContaining('gelecek') });
+    expect(rejected(cmdResearch(s, st.id, 'start', 'C_LAUNCH'))[0]).toMatchObject({ reason: expect.stringContaining('planlanan') });
     expect(rejected(cmdResearch(s, st.id, 'start', 'B_EXTRACTION'))[0]).toMatchObject({ reason: expect.stringContaining('önkoşul') });
     for (const t of ['B_GEOLOGY', 'A_HUSBANDRY', 'C_OBSERVATION']) expect(rejected(cmdResearch(s, st.id, 'start', t))).toHaveLength(0);
     expect(rs.projects.map((p) => p.tech)).toEqual(['B_GEOLOGY', 'A_HUSBANDRY', 'C_OBSERVATION']);
-    expect(rejected(cmdResearch(s, st.id, 'start', 'B_LOGISTICS'))[0]).toMatchObject({ reason: expect.stringContaining('paralel') });
+    expect(rejected(cmdResearch(s, st.id, 'start', 'B_LOGISTICS'))[0]).toMatchObject({ reason: expect.stringContaining('ekipler dolu') });
     // Queue may depend on a running project (B_EXTRACTION needs B_GEOLOGY).
     expect(rejected(cmdResearch(s, st.id, 'queue', 'B_EXTRACTION'))).toHaveLength(0);
     // Insufficient points: nothing finishes, partial payment only.
     const ev: TickEvent[] = [];
     rs.pool = zeroPoints();
+    // BİLİM-1: closed rearing asks mostly for technical points now and would share them evenly: it stands aside here.
+    applyResearch(st, 'pause', 'A_HUSBANDRY', undefined);
     researchHour(st, { bio: 0, tech: 20, space: 0 }, ev);
     expect(rs.projects.find((p) => p.tech === 'B_GEOLOGY')!.paid.tech).toBe(20);
     expect(ev.filter((e) => e.type === 'researchDone')).toHaveLength(0);
@@ -192,13 +195,14 @@ describe('F5.0-04 research core', () => {
     expect(buildingLock(st, 'solar')).toBeTruthy();
     expect(recipeLock(st, 'alloy')).toBeTruthy();
     expect(canExcavate(st)).toBe(false);
-    expect(techRate(st, 'mine')).toBe(1000);
     const st2 = { research: newResearch(['B_SOLAR', 'B_GEOLOGY', 'B_LAND_BUILD', 'B_UNDERGROUND', 'B_EXTRACTION', 'B_REFINING', 'B_ALLOYS'], 'planet') };
     expect(buildingLock(st2, 'solar')).toBeNull();
     expect(recipeLock(st2, 'alloy')).toBeNull();
     expect(canExcavate(st2)).toBe(true);
-    expect(techRate(st2, 'mine')).toBe(1250);
-    expect(techRate(st2, 'refine')).toBe(1250);
+    // BİLİM-1 (DEC-0117): rates are no longer a gift of the technology but of the equipment it opens (tests/bilim1*).
+    expect(fitKnown(st, FIT.get('drill')!)).toBe(false);
+    expect(fitKnown(st2, FIT.get('drill')!)).toBe(true);
+    expect(fitKnown(st2, FIT.get('furnace')!)).toBe(true);
     // Classic worlds (research null) are not gated.
     expect(buildingLock({ research: null }, 'solar')).toBeNull();
   });
@@ -350,9 +354,9 @@ describe('F5.0-07 celestial discovery', () => {
     const inp = labInput(body, st, col, g, f, s.state.tick);
     const obs = inp.labs.find((l) => l.building === 'observatory')!;
     expect(obs).toBeDefined();
-    expect(observationMilli(inp)).toBe(Math.floor((obs.count * inp.staffing * obs.power * obs.condition) / 1_000_000));
-    expect(observationMilli({ ...inp, staffing: 0 })).toBe(0);
-    expect(observationMilli({ ...inp, labs: inp.labs.map((l) => ({ ...l, power: 0 })) })).toBe(0);
+    expect(observationMilli(st, inp)).toBe(Math.floor((obs.count * inp.staffing * obs.power * obs.condition) / 1_000_000));
+    expect(observationMilli(st, { ...inp, staffing: 0 })).toBe(0);
+    expect(observationMilli(st, { ...inp, labs: inp.labs.map((l) => ({ ...l, power: 0 })) })).toBe(0);
   });
 });
 
@@ -420,7 +424,7 @@ describe('F5.0-09 v8 save migration', () => {
     const text = readFileSync('tests/fixtures/save-v8-f41-species.json', 'utf8');
     const a = loadSave(text);
     expect(a.migratedFrom).toBe(8);
-    expect(a.state.schema).toBe(24);
+    expect(a.state.schema).toBe(25);
     for (const st of a.state.states) {
       expect(st.research, st.name).not.toBeNull();
       expect(st.research!.done.length).toBeGreaterThan(0);

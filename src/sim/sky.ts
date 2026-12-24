@@ -18,7 +18,7 @@
 import { atan2Turns, wrapTurns } from './dmath';
 import { bodyPositions, rotationAt, timeAt } from './orbit';
 import { hasTech } from './researchState';
-import { techRate, type LabInput } from './research';
+import { labStaff, type LabInput } from './research';
 import type { Body, GameState, Id, PoliticalState, SkyEntry } from './types';
 import type { TickEvent } from './events';
 
@@ -44,9 +44,12 @@ export function startSky(state: Pick<GameState, 'bodies'>, home: Body): Record<s
 }
 
 /** Observatory-hours (milli) one colony delivers this hour: staffed, powered, intact observatories only. */
-export function observationMilli(inp: LabInput): number {
+export function observationMilli(st: Pick<PoliticalState, 'research'>, inp: LabInput): number {
   let m = 0;
-  for (const l of inp.labs) if (l.building === 'observatory') m += Math.floor((l.count * inp.staffing * l.power * l.condition) / 1_000_000);
+  const staff = labStaff(st, inp);
+  inp.labs.forEach((l, i) => {
+    if (l.building === 'observatory') m += Math.floor((Math.floor((l.count * staff[i]! * l.power * l.condition) / 1_000_000) * (l.detect ?? 1000) * (l.share ?? 1000)) / 1_000_000);
+  });
   return m;
 }
 
@@ -112,7 +115,7 @@ export function observeHour(state: GameState, st: PoliticalState, milli: number,
   const pos = bodyPositions(state.bodies, timeAt(state.tick));
   const star = state.bodies.find((b) => b.kind === 'star');
   const cap = hasTech(st, 'C_CELESTIAL') ? 3 : 2;
-  const power = Math.floor((milli * techRate(st, 'detect')) / 1000);
+  const power = milli;
   let best: { b: Body; left: number; e: SkyEntry } | null = null;
   for (const b of state.bodies) {
     if (b.id === home.id || b.kind === 'star') continue;

@@ -1,6 +1,7 @@
 /** ENDÜSTRİ-2A: ambient, renewable and finite sources; processes, quality, kits, reactor; saves and views. */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { equipAll } from '../src/sim/fits';
 import { AIR_CARBON_MAX, airOf, COLLECT_PER_TILE, COLLECT_T, ENV, ENV_IDS, envGrade, envOffers, floraSpare, GASES, REGIME_GLYPH, type EnvId } from '../src/sim/environs';
 import { collectBlock, collectNeed } from '../src/sim/collect';
 import { BATTERY_KWH, buildPreview, DEFAULT_TARGETS, gridHour, lastStep, lowMark, MATERIAL_GLYPH, MATERIAL_LABEL, MINE_RATE, planHour, POWER_KW, REACTOR_HOURS_PER_T, REACTOR_KW, reconcileAll, suggestBuild, targetOf } from '../src/sim/economy';
@@ -140,10 +141,13 @@ describe('E2A collectors', () => {
     expect(buildPreview(w.s.state, w.st.id, w.b.id, w.sec.index, 'collector', 'surface').reason).toMatch(/toplama tavanı/);
   });
 
-  it('research raises the yield; power, crew and room limit it', () => {
+  it('the equipment of a technology raises the yield; power, crew and room limit it', () => {
     const w = works(SPECIES.land, { collector: 1 });
     const base = RUN('stone', w).milli;
     w.st.research!.done = [...w.st.research!.done, 'B_EXTRACTION'].sort();
+    // BİLİM-1: the technology alone changes nothing; the intake arm built into the collector does.
+    expect(RUN('stone', w).milli).toBe(base);
+    equipAll(w.s.state, w.st);
     expect(RUN('stone', w).milli).toBeGreaterThan(base * 1.2);
     w.sec.buildings.geothermal = 0;
     for (const q of w.b.sectors) { q.buildings.solar = 0; q.buildings.geothermal = 0; q.undergroundBuildings = {}; }
@@ -423,7 +427,7 @@ describe('E2A saves', () => {
   it('a real ENDÜSTRİ-1 save (version 17, written by eedd20d) gains the traits of its worlds and nothing else; its orders go on', () => {
     const old = (JSON.parse(text) as { state: GameState }).state;
     const { state, migratedFrom } = loadSave(text);
-    expect([migratedFrom, state.schema]).toEqual([17, 24]);
+    expect([migratedFrom, state.schema]).toEqual([17, 25]);
     const plain = unstore(structuredClone(state));
     for (const b of plain.bodies) { expect(!!b.traits).toBe(b.surfaceKind === 'rocky' && b.sectors.length > 0); delete b.traits; }
     expect({ ...plain, schema: 17, states: undesign(plain.states) }).toEqual(old);

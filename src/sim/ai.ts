@@ -27,7 +27,8 @@ import { aiClaim, oreAhead, routeDepot, surfaceWay, thinOre } from './claim';
 import { buildPreview, isAssayed, lowMark, minableFor, suggestBuild } from './economy';
 import { deepScanCmd } from './advice';
 import { deepStep } from './aiDeep';
-import { canCrossBuild, closePrereqs, LAB_TYPES, RESEARCH_PARALLEL, suggestResearch } from './research';
+import { suggestFit } from './fitOrders';
+import { canCrossBuild, closePrereqs, LAB_TYPES, suggestResearch, teamsOf } from './research';
 import { isOcean, sectorOf } from './coords';
 import { isKnown } from './explore';
 import { hasTech } from './researchState';
@@ -106,7 +107,9 @@ function decideColony(state: GameState, st: PoliticalState, f: ColonyFlows, out:
   // F4.1-01: a colony short of food or liquid may keep a third order waiting (food first).
   const short = f.foodProd < f.foodUse || f.liquidProd < f.liquidUse;
   // F5.0-01: a large colony keeps as many orders waiting as it can staff (orderCap grows with population).
-  if (waiting < (short ? f.orderCap : Math.max(2, f.orderCap - 1))) {
+  const most = short ? f.orderCap : Math.max(2, f.orderCap - 1);
+  let placed = 0;
+  if (waiting < most) {
     const sug = suggestBuild(state, st, col, f, body.sectors.filter((s) => s.owner === issuer).map((s) => s.index), 'ai');
     // K2-2: a neighbouring tile only for a reason (building places, a missing raw material), beside the regular order.
     const lack = minableFor(st).filter((r) => handOf(col, r) < lowMark(col, r));
@@ -124,8 +127,12 @@ function decideColony(state: GameState, st: PoliticalState, f: ColonyFlows, out:
       const deep = deepStep(state, st, col, f, thin);
       if (deep?.cmd) push({ issuer, cmd: deep.cmd });
     }
+    if (!('none' in sug)) placed++;
     if (!('none' in sug)) push({ issuer, cmd: { type: 'build', bodyId: body.id, sector: sug.sector, building: sug.building, layer: sug.layer, ...(sug.tier ? { tier: sug.tier } : {}) } });
   }
+  // BİLİM-1: equipment for the tightest bottleneck, from what the stores can spare (the question automated zones ask).
+  const fit = waiting + placed >= most ? null : suggestFit(state, st, col, f, new Set(body.sectors.filter((s) => s.owner === issuer).map((s) => s.index)));
+  if (fit) push({ issuer, cmd: { type: 'complex', bodyId: body.id, sector: fit.where.sector!, op: 'fit', complex: fit.where.complex ?? null, fit: fit.fit, ...(fit.where.module ? { module: fit.where.module } : {}) } });
   // Strategy (deterministic per state): technical production raises refined targets once; conservation keeps raw reserves.
   const strat = strategyOf(st.id);
   const at = (t: number) => Math.floor((t * (col.scale ?? 1000)) / 1000);
@@ -218,7 +225,7 @@ export function aiCommands(state: GameState): Envelope[] {
       // KOMPLEKS-3: a full complex with free ground beside it waits only for the wider hull.
       if (!need.size) for (const id of closePrereqs(new Set(widthNeed(state, st)))) if (!hasTech(st, id)) need.add(id);
       const sim = structuredClone(rs);
-      for (let k = rs.projects.length; k < RESEARCH_PARALLEL && mine.length < AI_BUDGET; k++) {
+      for (let k = rs.projects.length; k < teamsOf(rs) && mine.length < AI_BUDGET; k++) {
         const t = suggestResearch(sim, sim.focus, rate, need);
         if (!t) break;
         const env: Envelope = { issuer: st.id, cmd: { type: 'research', op: 'start', tech: t.id } };

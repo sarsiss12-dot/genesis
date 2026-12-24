@@ -446,7 +446,7 @@ describe('F5.1-04 veins (DEC-0040)', () => {
     const raw = JSON.parse(text) as { state: GameState };
     const a = loadSave(text);
     expect(a.migratedFrom).toBe(9);
-    expect(a.state.schema).toBe(24);
+    expect(a.state.schema).toBe(25);
     expect(totals(a.state)).toEqual(totals(raw.state));
     expect(a.state.bodies.some((b) => (b.veins?.length ?? 0) > 0)).toBe(true);
     expect(allSites(a.state)).toBe(true);

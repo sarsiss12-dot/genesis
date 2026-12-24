@@ -422,7 +422,7 @@ describe('ARAÇ-TASARIM-2 host, drafts, saves, views', () => {
     const exp = JSON.parse(readFileSync(new URL('./fixtures/save-v20-v1-species.expected.json', import.meta.url), 'utf8')) as { queued: number; vehicles: Unit[]; stock: MaterialMap; orders: unknown[]; blueprints: { place?: object }[] };
     const old = (JSON.parse(text) as { state: GameState }).state;
     const { state, migratedFrom, log } = loadSave(text);
-    expect([migratedFrom, state.schema]).toEqual([20, 24]);
+    expect([migratedFrom, state.schema]).toEqual([20, 25]);
     // What changed: the version, and the kept but never drawn place of a built-in arm.
     const plain = (x: unknown) => JSON.parse(JSON.stringify(x, (k, v: unknown) => (k === 'place' && v && (v as { sensor?: object }).sensor ? { ...(v as object), sensor: undefined } : v))) as { schema?: number }[];
     const bps = (s: GameState) => plain(s.states[0]!.vehicles!.blueprints).map(({ schema: _s, ...b }) => b);

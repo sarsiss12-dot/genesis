@@ -1,0 +1,180 @@
+{
+  "when": "2026-12-24T19:37:10.317Z",
+  "commit": "x",
+  "parts": [
+    "l11"
+  ],
+  "chromium": "158.0.8127.88",
+  "results": [
+    {
+      "name": "l11 (640x360): two taps from the top bar lead to structural alloy: where it lies, set aside, on the road, the total, the reason and a button",
+      "ok": true,
+      "detail": "Şu an üretilmiyor. Nedeni ve çözümü:rafineri yok: yapısal alaşım üretilemiyorKur: Rafineri150 t depolarda0 t ayrılmış0 t yolda150 t toplam+0 −0 t/saDurduğu karolar: s0 150 tYapıların, araç gövdelerini"
+    },
+    {
+      "name": "l11 (640x360): its four recipes with inputs, plant, time, energy, people",
+      "ok": true,
+      "detail": "{\"steel\":\"Karbon çeliği2 demir + 1 karbon → 2 t + 1 t artıkRafineri · tesis başına 15 dk/parti · 18,8 kWh/t · 31,3 kişi-sa/t · maliyet 4Yalnız bunu kullan\",\"steel.nickel\":\"Demir-nikel alaşımı2 demir + 1 nikel → 2 t + 1 t artıkRafineri · tesis başına 15 dk/parti · 18,8 kWh/t · 31,3 kişi-sa/t · maliye"
+    },
+    {
+      "name": "l11 (640x360): an input of a recipe opens the same detail with what is known of its deposits, and back returns",
+      "ok": true,
+      "detail": "Şu an çıkarılmıyor. Nedeni ve çözümü:Nikel eksik (50 t): bilinen kaynak yok, 61 karo henüz analiz edilmediKeşfe çıkar0 t depolarda0 t ayrılmış0 t yolda0 t toplam+0 −0 t/saKarbon azken yapısal alaşımı kurtaran katkı; pil ve dayanımlı alaşımda da işe yarar.Bir k"
+    },
+    {
+      "name": "l11 (640x360): light alloy names the lock with the whole path and offers the research, its three recipes say the same",
+      "ok": true,
+      "detail": "Henüz üretilemez. Nedeni ve çözümü:araştırma gerekli: Temel jeoloji → Kaya kesme ve emiş → Fırın ve takım tezgâhı → Hafif alaşımlarAraştır (4)0 t depolarda0 t ayrılmış0 t yolda0 t toplam+0 −0 t/saYapı"
+    },
+    {
+      "name": "l11 (640x360): sixteen details fit the screen at HUD 70, 100 and 120 %: no overflow, buttons large enough",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "l11 (640x360): what cannot be had says why: locked rare ore, liquid that is pumped, biomass of another way of making, ground not yet analysed",
+      "ok": true,
+      "detail": "{\"u\":\"Henüz çıkarılamaz. Nedeni ve çözümü:araştırma gerekli: Temel jeoloji → Kaya kesme ve emiş → Fırın ve takım tezgâhı → İleri jeoloji (ölçüm) → Nadir element çıkar\",\"i\":\" üretim kendiliğinden başlar.Nereden gelir◆ Bilinen yataklar: henüz yok61 karo analiz edilmedi: oralarda ne olduğu bilinmiyor.Nerede kullanılırDokunulmaz rezerv\",\"known\":12}"
+    },
+    {
+      "name": "l11 (640x360): a target of zero closes the matter with its reason, one tap makes it automatic again",
+      "ok": true,
+      "detail": "{\"t\":0,\"go\":true,\"auto\":null}"
+    },
+    {
+      "name": "l11 (640x360): a stock to keep set by hand stays; a one-time order is taken and cancelled",
+      "ok": true,
+      "detail": "{\"kept\":482,\"one\":[[\"wire\",50]],\"none\":0}"
+    },
+    {
+      "name": "l11 (640x360): a price is made of links; back returns to the building",
+      "ok": true,
+      "detail": "{\"fromCost\":\"silicate\",\"back\":\"true\"}"
+    },
+    {
+      "name": "l11 (detail-640): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l11 (863x360): two taps from the top bar lead to structural alloy: where it lies, set aside, on the road, the total, the reason and a button",
+      "ok": true,
+      "detail": "Şu an üretilmiyor. Nedeni ve çözümü:rafineri yok: yapısal alaşım üretilemiyorKur: Rafineri150 t depolarda0 t ayrılmış0 t yolda150 t toplam+0 −0 t/saDurduğu karolar: s2 150 tYapıların, araç gövdelerini"
+    },
+    {
+      "name": "l11 (863x360): its four recipes with inputs, plant, time, energy, people",
+      "ok": true,
+      "detail": "{\"steel\":\"Karbon çeliği2 demir + 1 karbon → 2 t + 1 t artıkRafineri · tesis başına 15 dk/parti · 18,8 kWh/t · 31,3 kişi-sa/t · maliyet 4Yalnız bunu kullan\",\"steel.nickel\":\"Demir-nikel alaşımı2 demir + 1 nikel → 2 t + 1 t artıkRafineri · tesis başına 15 dk/parti · 18,8 kWh/t · 31,3 kişi-sa/t · maliye"
+    },
+    {
+      "name": "l11 (863x360): an input of a recipe opens the same detail with what is known of its deposits, and back returns",
+      "ok": true,
+      "detail": "Şu an çıkarılmıyor. Nedeni ve çözümü:Nikel eksik (50 t): bilinen kaynak yok, 61 karo henüz analiz edilmediKeşfe çıkar0 t depolarda0 t ayrılmış0 t yolda0 t toplam+0 −0 t/saKarbon azken yapısal alaşımı kurtaran katkı; pil ve dayanımlı alaşımda da işe yarar.Bir k"
+    },
+    {
+      "name": "l11 (863x360): light alloy names the lock with the whole path and offers the research, its three recipes say the same",
+      "ok": true,
+      "detail": "Henüz üretilemez. Nedeni ve çözümü:araştırma gerekli: Temel jeoloji → Kaya kesme ve emiş → Fırın ve takım tezgâhı → Hafif alaşımlarAraştır (4)0 t depolarda0 t ayrılmış0 t yolda0 t toplam+0 −0 t/saYapı"
+    },
+    {
+      "name": "l11 (863x360): sixteen details fit the screen at HUD 70, 100 and 120 %: no overflow, buttons large enough",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "l11 (863x360): what cannot be had says why: locked rare ore, liquid that is pumped, biomass of another way of making, ground not yet analysed",
+      "ok": true,
+      "detail": "{\"u\":\"Henüz çıkarılamaz. Nedeni ve çözümü:araştırma gerekli: Temel jeoloji → Kaya kesme ve emiş → Fırın ve takım tezgâhı → İleri jeoloji (ölçüm) → Nadir element çıkar\",\"i\":\" üretim kendiliğinden başlar.Nereden gelir◆ Bilinen yataklar: henüz yok61 karo analiz edilmedi: oralarda ne olduğu bilinmiyor.Nerede kullanılırDokunulmaz rezerv\",\"known\":11}"
+    },
+    {
+      "name": "l11 (863x360): a target of zero closes the matter with its reason, one tap makes it automatic again",
+      "ok": true,
+      "detail": "{\"t\":0,\"go\":true,\"auto\":null}"
+    },
+    {
+      "name": "l11 (863x360): a stock to keep set by hand stays; a one-time order is taken and cancelled",
+      "ok": true,
+      "detail": "{\"kept\":482,\"one\":[[\"wire\",50]],\"none\":0}"
+    },
+    {
+      "name": "l11 (863x360): a price is made of links; back returns to the building",
+      "ok": true,
+      "detail": "{\"fromCost\":\"silicate\",\"back\":\"true\"}"
+    },
+    {
+      "name": "l11 (detail-863): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l11 natural (land): the world is mechanical as chosen",
+      "ok": true,
+      "detail": "mechanical"
+    },
+    {
+      "name": "l11 natural (land): from an untouched start structural alloy, components and light alloy are made by taps on what the detail proposes",
+      "ok": true,
+      "detail": "{\"at\":{\"components\":33,\"steel\":73,\"alloy\":705},\"taps\":121,\"finals\":[]}"
+    },
+    {
+      "name": "l11 (natural-land): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l11 natural (sea): the world is mechanical as chosen",
+      "ok": true,
+      "detail": "mechanical"
+    },
+    {
+      "name": "l11 natural (sea): from an untouched start structural alloy, components and light alloy are made by taps on what the detail proposes",
+      "ok": true,
+      "detail": "{\"at\":{\"components\":33,\"steel\":73,\"alloy\":665},\"taps\":115,\"finals\":[]}"
+    },
+    {
+      "name": "l11 (natural-sea): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l11 natural (bio): the world is bio-organic as chosen",
+      "ok": true,
+      "detail": "biological"
+    },
+    {
+      "name": "l11 natural (bio): from an untouched start structural alloy, components and light alloy are made by taps on what the detail proposes",
+      "ok": true,
+      "detail": "{\"at\":{\"components\":33,\"steel\":73,\"alloy\":705},\"taps\":121,\"finals\":[]}"
+    },
+    {
+      "name": "l11 (natural-bio): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l11 (640x360): without regular loads no carrier is proposed; with them the proposal names tonnes a day, people freed and the days it pays in, and one tap leaves it to the automation",
+      "ok": true,
+      "detail": "{\"early\":\"Yeni taşıyıcı şu an kendini ödemez: ekipler ve eldeki araçlar yetiyor.\",\"day\":7,\"now\":\"Öneri: Kara taşıyıcısı, düzenli yükte ekipten ucuz: günde ~43 t, 7 kişiyi serbest bırakır, ~104 günde bedelini çıkarır (0 taşıyıcı var)\",\"on\":true,\"fits\":true}"
+    },
+    {
+      "name": "l11 (640x360): the leave alone led to a carrier that was paid, built and carried 40 t within 30 days",
+      "ok": true,
+      "detail": "{\"h\":134,\"fleet\":[[\"land\",53]],\"finals\":0}"
+    },
+    {
+      "name": "l11 (offer): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l11 (863x360): a carrier on its way over depots says where it fills up and how much is set aside for it",
+      "ok": true,
+      "detail": "{\"h\":500,\"v\":{\"id\":546,\"legs\":[[22,744]],\"fuel\":995,\"haulT\":16,\"why\":\"duraklı yol: s22 (744 kWh)\"},\"said\":\"#546 · 20 t · 16 t yüklü · duraklı yol: s22 (744 kWh)Ayır\"}"
+    },
+    {
+      "name": "l11 (stops): no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

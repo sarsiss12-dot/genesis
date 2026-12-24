@@ -1,0 +1,320 @@
+{
+  "when": "2026-12-24T19:26:25.918Z",
+  "commit": "wt",
+  "parts": [
+    "v2"
+  ],
+  "chromium": "158.0.8127.88",
+  "results": [
+    {
+      "name": "v2 (land-640x360): the simple screen stays as it was and offers the editor",
+      "ok": true,
+      "detail": "{\"advanced\":true,\"tpls\":4,\"slots\":7,\"editor\":false}"
+    },
+    {
+      "name": "v2 (land-640x360): a design that cannot be built is kept as a draft and not produced, with the reason",
+      "ok": true,
+      "detail": "{\"draft\":{\"n\":1,\"name\":\"Taslak deneme\"},\"stop\":[true,\"araştırma gerekli: Yerel taşıtlar\"]}"
+    },
+    {
+      "name": "v2 (land-640x360): the whole vehicle is seen, large, at every HUD size; every button can be tapped",
+      "ok": true,
+      "detail": "{\"70\":{\"cut\":0,\"whole\":true,\"share\":0.61,\"body\":349,\"small\":0,\"out\":0,\"boxes\":4},\"100\":{\"cut\":0,\"whole\":true,\"share\":0.53,\"body\":305,\"small\":0,\"out\":0,\"boxes\":4},\"120\":{\"cut\":0,\"whole\":true,\"share\":0.45,\"body\":275,\"small\":0,\"out\":0,\"boxes\":4}}"
+    },
+    {
+      "name": "v2 (land-640x360): \"+\" adds a second tank; it is paid for and carries",
+      "ok": true,
+      "detail": "{\"one\":[{\"rot\":0,\"scale\":1000,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"top\",\"x\":0,\"y\":790}],\"cost0\":\"Hız 513 km/oyun saati (Dünya boyu gövdede tam tur ~3,3 gün) · batarya (kWh): 30/100 km, depo 1000 · menzil 3333 km · dolu 10 t · görüş +0 · numune alır · kütle 9 t · dayanım %100 · ısı sınırı 360 K · maliyet: 16 Yapısal alaşım, 7 Bileşen, 4 İletken tel · iş 700\",\"cost1\":\"Hız 495 km/oyun saati (Dünya boyu gövdede tam tur ~3,4 gün) · batarya (kWh): 34/100 km, depo 2000 · menzil 5882 km · dolu 12 t · görüş +0 · numune alır · kütle 10 t · dayanım %100 · ısı sınırı 360 K · maliyet: 18 Yapısal alaşım, 8 Bileşen, 5 İletken tel · iş 780\"}"
+    },
+    {
+      "name": "v2 (land-640x360): a finger drags it under the body; it takes hold there and nothing else moves",
+      "ok": true,
+      "detail": "[{\"rot\":0,\"scale\":1000,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-120}]"
+    },
+    {
+      "name": "v2 (land-640x360): symmetry makes the twin on the other side, and the pair is two parts",
+      "ok": true,
+      "detail": "{\"pair\":[{\"rot\":0,\"scale\":1000,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-120,\"sym\":1},{\"rot\":0,\"scale\":1000,\"n\":2,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-120,\"sym\":1,\"far\":true}],\"cost2\":\"[\\\"m_tank_s\\\",\\\"m_tank_s\\\"]\",\"count\":\"Ek parça 2/24\"}"
+    },
+    {
+      "name": "v2 (land-640x360): the handle turns both halves alike; a smaller look keeps the figures",
+      "ok": true,
+      "detail": "[{\"rot\":45,\"scale\":900,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-120,\"sym\":1},{\"rot\":45,\"scale\":900,\"n\":2,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-120,\"sym\":1,\"far\":true}]"
+    },
+    {
+      "name": "v2 (land-640x360): one gesture is one step back, and forth again",
+      "ok": true,
+      "detail": "[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-120,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-120,\"sym\":1,\"far\":true}]"
+    },
+    {
+      "name": "v2 (land-640x360): an ornament pulled out of the list lands where the finger lets go",
+      "ok": true,
+      "detail": "{\"rot\":0,\"scale\":1000,\"n\":3,\"part\":\"d_fin\",\"on\":\"top\",\"x\":-60,\"y\":870}"
+    },
+    {
+      "name": "v2 (land-640x360): the bill and its raw equivalent are read in the editor, marked as an estimate",
+      "ok": true,
+      "detail": "✓ Üretilebilir.\n\nHız 441 km/oyun saati (Dünya boyu gövdede tam tur ~3,8 gün) · batarya (kWh): 38/100 km, depo 3000 · menzil 7894 km · dolu 14 t · görüş +0 · numune alır · kütle 11 t · dayanım %100 · ısı sınırı 360 K · maliyet: 20 Yapısal alaşım, 9 Bileşen, 6 İletken tel · iş 863\n\nStok kalitesi temel tarifte.\n\nHam madde eşdeğeri (temel tariflerle tahmin, ayrıca ödenmez): 38 Demir, 22,5 Bakır, 19 Ka"
+    },
+    {
+      "name": "v2 (land-640x360): two fingers zoom the view and move no part, even when one had begun to",
+      "ok": true,
+      "detail": "51.80861743279468 -> 123.60609010383732"
+    },
+    {
+      "name": "v2 (land-640x360): a finger on empty ground moves the view only",
+      "ok": true,
+      "detail": "[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-120,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-120,\"sym\":1,\"far\":true},{\"rot\":0,\"scale\":1000,\"n\":3,\"part\":\"d_fin\",\"on\":\"top\",\"x\":-60,\"y\":870}]"
+    },
+    {
+      "name": "v2 (land-640x360): a part that hangs in the air is marked, and the design can only be kept as a draft",
+      "ok": true,
+      "detail": "{\"save\":\"Taslak\",\"warn\":\"⚠ 1\"}"
+    },
+    {
+      "name": "v2 (land-640x360): the simple screen keeps what was placed by hand, also when a part is changed there",
+      "ok": true,
+      "detail": "{\"pieces\":[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-120,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-120,\"sym\":1,\"far\":true},{\"rot\":0,\"scale\":1000,\"n\":3,\"part\":\"d_fin\",\"on\":\"top\",\"x\":-60,\"y\":870}],\"tank\":{\"x\":80,\"y\":60,\"rot\":4,\"scale\":1250},\"sensor\":\"m_camera\"}"
+    },
+    {
+      "name": "v2 (land-640x360): \"place anew\" clears the hand work, and leaving without keeping brings it back",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "v2 (land-640x360): saved with its pieces, places and forms, and no figure in it",
+      "ok": true,
+      "detail": "{\"id\":2,\"rev\":1,\"name\":\"El yapımı\",\"cls\":\"land\",\"role\":\"scout\",\"style\":\"mechanical\",\"parts\":{\"hull\":\"m_frame\",\"drive\":\"m_wheels\",\"power\":\"m_cells\",\"tank\":\"m_tank_s\",\"sensor\":\"m_camera\"},\"seed\":762302080,\"catalog\":1,\"schema\":3,\"place\":{\"tank\":{\"x\":80,\"y\":60,\"rot\":4,\"scale\":1250}},\"forms\":{\"hull\":3,\"drive\":3},\"pieces\":[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-120,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-120,\"sym\":1,\"far\":true},{\"rot\":0,\"scale\":1000,\"n\":3,\"part\":\"d_fin\",\"on\":\"top\",\"x\":-60,\"y\":870}],\"art\":{\"style\":\"lattice\",\"base\":\"carbon\",\"mark\":11272790},\"tick\":64}"
+    },
+    {
+      "name": "v2 (land-640x360): the vehicle that is built is the one that was drawn",
+      "ok": true,
+      "detail": "{\"cls\":\"land\",\"style\":\"mechanical\",\"parts\":{\"hull\":\"m_frame\",\"drive\":\"m_wheels\",\"power\":\"m_cells\",\"tank\":\"m_tank_s\",\"sensor\":\"m_camera\"},\"seed\":762302080,\"place\":{\"tank\":{\"x\":80,\"y\":60,\"rot\":4,\"scale\":1250}},\"forms\":{\"hull\":3,\"drive\":3},\"pieces\":[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-120,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\""
+    },
+    {
+      "name": "v2 (land-640x360): and it is drawn on the map from kept pictures",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "v2 (land-640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v2 (bio-863x360): the simple screen stays as it was and offers the editor",
+      "ok": true,
+      "detail": "{\"advanced\":true,\"tpls\":3,\"slots\":7,\"editor\":false}"
+    },
+    {
+      "name": "v2 (bio-863x360): a design that cannot be built is kept as a draft and not produced, with the reason",
+      "ok": true,
+      "detail": "{\"draft\":{\"n\":1,\"name\":\"Taslak deneme\"},\"stop\":[true,\"araştırma gerekli: Yerel taşıtlar\"]}"
+    },
+    {
+      "name": "v2 (bio-863x360): the whole vehicle is seen, large, at every HUD size; every button can be tapped",
+      "ok": true,
+      "detail": "{\"70\":{\"cut\":0,\"whole\":true,\"share\":0.65,\"body\":465,\"small\":0,\"out\":0,\"boxes\":4},\"100\":{\"cut\":0,\"whole\":true,\"share\":0.58,\"body\":446,\"small\":0,\"out\":0,\"boxes\":4},\"120\":{\"cut\":0,\"whole\":true,\"share\":0.52,\"body\":412,\"small\":0,\"out\":0,\"boxes\":4}}"
+    },
+    {
+      "name": "v2 (bio-863x360): \"+\" adds a second tank; it is paid for and carries",
+      "ok": true,
+      "detail": "{\"one\":[{\"rot\":0,\"scale\":1000,\"n\":1,\"part\":\"b_fat\",\"on\":\"top\",\"x\":0,\"y\":1190}],\"cost0\":\"Hız 315 km/oyun saati (Dünya boyu gövdede tam tur ~5,3 gün) · biyokütle: 25/100 km, depo 1000 · menzil 4166 km · dolu 9 t · görüş +0 · numune alır · yaşam desteği 120 sa · kütle 8 t · dayanım %100 · ısı sınırı 360 K · maliyet: 24 Endüstriyel biyokütle, 3 Silikat (taş) · iş 800\",\"cost1\":\"Hız 270 km/oyun saati (Dünya boyu gövdede tam tur ~6,2 gün) · biyokütle: 29/100 km, depo 2000 · menzil 7407 km · dolu 11 t · görüş +0 · numune alır · yaşam desteği 120 sa · kütle 9 t · dayanım %100 · ısı sınırı 360 K · maliyet: 27 Endüstriyel biyokütle, 3 Silikat (taş) · iş 860\"}"
+    },
+    {
+      "name": "v2 (bio-863x360): a finger drags it under the body; it takes hold there and nothing else moves",
+      "ok": true,
+      "detail": "[{\"rot\":0,\"scale\":1000,\"n\":1,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60}]"
+    },
+    {
+      "name": "v2 (bio-863x360): symmetry makes the twin on the other side, and the pair is two parts",
+      "ok": true,
+      "detail": "{\"pair\":[{\"rot\":0,\"scale\":1000,\"n\":1,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1},{\"rot\":0,\"scale\":1000,\"n\":2,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1,\"far\":true}],\"cost2\":\"[\\\"b_fat\\\",\\\"b_fat\\\"]\",\"count\":\"Ek parça 2/24\"}"
+    },
+    {
+      "name": "v2 (bio-863x360): the handle turns both halves alike; a smaller look keeps the figures",
+      "ok": true,
+      "detail": "[{\"rot\":45,\"scale\":900,\"n\":1,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1},{\"rot\":45,\"scale\":900,\"n\":2,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1,\"far\":true}]"
+    },
+    {
+      "name": "v2 (bio-863x360): one gesture is one step back, and forth again",
+      "ok": true,
+      "detail": "[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1,\"far\":true}]"
+    },
+    {
+      "name": "v2 (bio-863x360): an ornament pulled out of the list lands where the finger lets go",
+      "ok": true,
+      "detail": "{\"rot\":0,\"scale\":1000,\"n\":3,\"part\":\"d_plume\",\"on\":\"top\",\"x\":-60,\"y\":1000}"
+    },
+    {
+      "name": "v2 (bio-863x360): the bill and its raw equivalent are read in the editor, marked as an estimate",
+      "ok": true,
+      "detail": "✓ Üretilebilir.\n\nHız 216 km/oyun saati (Dünya boyu gövdede tam tur ~7,7 gün) · biyokütle: 32/100 km, depo 3000 · menzil 10169 km · dolu 13 t · görüş +0 · numune alır · yaşam desteği 120 sa · kütle 10 t · dayanım %100 · ısı sınırı 360 K · maliyet: 30 Endüstriyel biyokütle, 3 Silikat (taş) · iş 923\n\nStok kalitesi temel tarifte.\n\nHam madde eşdeğeri (temel tariflerle tahmin, ayrıca ödenmez): 30 Endüst"
+    },
+    {
+      "name": "v2 (bio-863x360): two fingers zoom the view and move no part, even when one had begun to",
+      "ok": true,
+      "detail": "94.7083699559261 -> 225.95725082613893"
+    },
+    {
+      "name": "v2 (bio-863x360): a finger on empty ground moves the view only",
+      "ok": true,
+      "detail": "[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1,\"far\":true},{\"rot\":0,\"scale\":1000,\"n\":3,\"part\":\"d_plume\",\"on\":\"top\",\"x\":-60,\"y\":1000}]"
+    },
+    {
+      "name": "v2 (bio-863x360): a part that hangs in the air is marked, and the design can only be kept as a draft",
+      "ok": true,
+      "detail": "{\"save\":\"Taslak\",\"warn\":\"⚠ 1\"}"
+    },
+    {
+      "name": "v2 (bio-863x360): the simple screen keeps what was placed by hand, also when a part is changed there",
+      "ok": true,
+      "detail": "{\"pieces\":[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1,\"far\":true},{\"rot\":0,\"scale\":1000,\"n\":3,\"part\":\"d_plume\",\"on\":\"top\",\"x\":-60,\"y\":1000}],\"tank\":{\"x\":80,\"y\":60,\"rot\":4,\"scale\":1250},\"sensor\":\"b_eyes\"}"
+    },
+    {
+      "name": "v2 (bio-863x360): \"place anew\" clears the hand work, and leaving without keeping brings it back",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "v2 (bio-863x360): saved with its pieces, places and forms, and no figure in it",
+      "ok": true,
+      "detail": "{\"id\":2,\"rev\":1,\"name\":\"El yapımı\",\"cls\":\"land\",\"role\":\"scout\",\"style\":\"biological\",\"parts\":{\"hull\":\"b_carapace\",\"drive\":\"b_legs\",\"power\":\"b_metabolic\",\"tank\":\"b_fat\",\"sensor\":\"b_eyes\",\"life\":\"b_gut\"},\"seed\":762302080,\"catalog\":1,\"schema\":3,\"place\":{\"tank\":{\"x\":80,\"y\":60,\"rot\":4,\"scale\":1250}},\"forms\":{\"hull\":3,\"drive\":3},\"pieces\":[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1,\"far\":true},{\"rot\":0,\"scale\":1000,\"n\":3,\"part\":\"d_plume\",\"on\":\"top\",\"x\":-60,\"y\":1000}],\"art\":{\"style\":\"lattice\",\"base\":\"carbon\",\"craft\":\"organic\",\"mark\":11272790},\"tick\":64}"
+    },
+    {
+      "name": "v2 (bio-863x360): the vehicle that is built is the one that was drawn",
+      "ok": true,
+      "detail": "{\"cls\":\"land\",\"style\":\"biological\",\"parts\":{\"hull\":\"b_carapace\",\"drive\":\"b_legs\",\"power\":\"b_metabolic\",\"tank\":\"b_fat\",\"sensor\":\"b_eyes\",\"life\":\"b_gut\"},\"seed\":762302080,\"place\":{\"tank\":{\"x\":80,\"y\":60,\"rot\":4,\"scale\":1250}},\"forms\":{\"hull\":3,\"drive\":3},\"pieces\":[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":"
+    },
+    {
+      "name": "v2 (bio-863x360): and it is drawn on the map from kept pictures",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "v2 (bio-863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v2 (subsea-640x360): the simple screen stays as it was and offers the editor",
+      "ok": true,
+      "detail": "{\"advanced\":true,\"tpls\":4,\"slots\":7,\"editor\":false}"
+    },
+    {
+      "name": "v2 (subsea-640x360): a design that cannot be built is kept as a draft and not produced, with the reason",
+      "ok": true,
+      "detail": "{\"draft\":{\"n\":1,\"name\":\"Taslak deneme\"},\"stop\":[true,\"araştırma gerekli: Yerel taşıtlar\"]}"
+    },
+    {
+      "name": "v2 (subsea-640x360): the whole vehicle is seen, large, at every HUD size; every button can be tapped",
+      "ok": true,
+      "detail": "{\"70\":{\"cut\":0,\"whole\":true,\"share\":0.61,\"body\":349,\"small\":0,\"out\":0,\"boxes\":4},\"100\":{\"cut\":0,\"whole\":true,\"share\":0.53,\"body\":305,\"small\":0,\"out\":0,\"boxes\":4},\"120\":{\"cut\":0,\"whole\":true,\"share\":0.45,\"body\":275,\"small\":0,\"out\":0,\"boxes\":4}}"
+    },
+    {
+      "name": "v2 (subsea-640x360): \"+\" adds a second tank; it is paid for and carries",
+      "ok": true,
+      "detail": "{\"one\":[{\"rot\":0,\"scale\":1000,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"top\",\"x\":0,\"y\":780}],\"cost0\":\"Hız 324 km/oyun saati (Dünya boyu gövdede tam tur ~5,1 gün) · batarya (kWh): 30/100 km, depo 1000 · menzil 3333 km · dolu 16 t · görüş +0 · numune alır · kütle 15 t · dayanım %100 · ısı sınırı 360 K · maliyet: 32 Yapısal alaşım, 8 Bileşen, 4 İletken tel · iş 1020\",\"cost1\":\"Hız 300 km/oyun saati (Dünya boyu gövdede tam tur ~5,6 gün) · batarya (kWh): 32/100 km, depo 2000 · menzil 6250 km · dolu 18 t · görüş +0 · numune alır · kütle 16 t · dayanım %100 · ısı sınırı 360 K · maliyet: 34 Yapısal alaşım, 9 Bileşen, 5 İletken tel · iş 1100\"}"
+    },
+    {
+      "name": "v2 (subsea-640x360): a finger drags it under the body; it takes hold there and nothing else moves",
+      "ok": true,
+      "detail": "[{\"rot\":0,\"scale\":1000,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-150}]"
+    },
+    {
+      "name": "v2 (subsea-640x360): symmetry makes the twin on the other side, and the pair is two parts",
+      "ok": true,
+      "detail": "{\"pair\":[{\"rot\":0,\"scale\":1000,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-150,\"sym\":1},{\"rot\":0,\"scale\":1000,\"n\":2,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-150,\"sym\":1,\"far\":true}],\"cost2\":\"[\\\"m_tank_s\\\",\\\"m_tank_s\\\"]\",\"count\":\"Ek parça 2/24\"}"
+    },
+    {
+      "name": "v2 (subsea-640x360): the handle turns both halves alike; a smaller look keeps the figures",
+      "ok": true,
+      "detail": "[{\"rot\":45,\"scale\":900,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-150,\"sym\":1},{\"rot\":45,\"scale\":900,\"n\":2,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-150,\"sym\":1,\"far\":true}]"
+    },
+    {
+      "name": "v2 (subsea-640x360): one gesture is one step back, and forth again",
+      "ok": true,
+      "detail": "[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-150,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-150,\"sym\":1,\"far\":true}]"
+    },
+    {
+      "name": "v2 (subsea-640x360): an ornament pulled out of the list lands where the finger lets go",
+      "ok": true,
+      "detail": "{\"rot\":0,\"scale\":1000,\"n\":3,\"part\":\"d_fin\",\"on\":\"top\",\"x\":-60,\"y\":857}"
+    },
+    {
+      "name": "v2 (subsea-640x360): the bill and its raw equivalent are read in the editor, marked as an estimate",
+      "ok": true,
+      "detail": "✓ Üretilebilir.\n\nHız 252 km/oyun saati (Dünya boyu gövdede tam tur ~6,6 gün) · batarya (kWh): 33/100 km, depo 3000 · menzil 9090 km · dolu 20 t · görüş +0 · numune alır · kütle 17 t · dayanım %100 · ısı sınırı 360 K · maliyet: 36 Yapısal alaşım, 10 Bileşen, 6 İletken tel · iş 1183\n\nStok kalitesi temel tarifte.\n\nHam madde eşdeğeri (temel tariflerle tahmin, ayrıca ödenmez): 56 Demir, 28 Karbon, 24 B"
+    },
+    {
+      "name": "v2 (subsea-640x360): two fingers zoom the view and move no part, even when one had begun to",
+      "ok": true,
+      "detail": "51.80861743279468 -> 123.60609010383732"
+    },
+    {
+      "name": "v2 (subsea-640x360): a finger on empty ground moves the view only",
+      "ok": true,
+      "detail": "[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-150,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-150,\"sym\":1,\"far\":true},{\"rot\":0,\"scale\":1000,\"n\":3,\"part\":\"d_fin\",\"on\":\"top\",\"x\":-60,\"y\":857}]"
+    },
+    {
+      "name": "v2 (subsea-640x360): a part that hangs in the air is marked, and the design can only be kept as a draft",
+      "ok": true,
+      "detail": "{\"save\":\"Taslak\",\"warn\":\"⚠ 1\"}"
+    },
+    {
+      "name": "v2 (subsea-640x360): the simple screen keeps what was placed by hand, also when a part is changed there",
+      "ok": true,
+      "detail": "{\"pieces\":[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-150,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-150,\"sym\":1,\"far\":true},{\"rot\":0,\"scale\":1000,\"n\":3,\"part\":\"d_fin\",\"on\":\"top\",\"x\":-60,\"y\":857}],\"tank\":{\"x\":80,\"y\":0,\"rot\":0,\"scale\":850},\"sensor\":\"m_camera\"}"
+    },
+    {
+      "name": "v2 (subsea-640x360): \"place anew\" clears the hand work, and leaving without keeping brings it back",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "v2 (subsea-640x360): saved with its pieces, places and forms, and no figure in it",
+      "ok": true,
+      "detail": "{\"id\":2,\"rev\":1,\"name\":\"El yapımı\",\"cls\":\"sub\",\"role\":\"scout\",\"style\":\"mechanical\",\"parts\":{\"hull\":\"m_sealed\",\"drive\":\"m_screw\",\"power\":\"m_cells\",\"tank\":\"m_tank_s\",\"sensor\":\"m_camera\",\"protect\":\"m_pressure\"},\"seed\":762302080,\"catalog\":1,\"schema\":3,\"place\":{\"tank\":{\"x\":80,\"y\":0,\"rot\":0,\"scale\":850}},\"forms\":{\"drive\":2,\"tank\":2},\"pieces\":[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-150,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-150,\"sym\":1,\"far\":true},{\"rot\":0,\"scale\":1000,\"n\":3,\"part\":\"d_fin\",\"on\":\"top\",\"x\":-60,\"y\":857}],\"art\":{\"style\":\"shell\",\"base\":\"carbon\",\"mark\":13042034},\"tick\":64}"
+    },
+    {
+      "name": "v2 (subsea-640x360): the vehicle that is built is the one that was drawn",
+      "ok": true,
+      "detail": "{\"cls\":\"sub\",\"style\":\"mechanical\",\"parts\":{\"hull\":\"m_sealed\",\"drive\":\"m_screw\",\"power\":\"m_cells\",\"tank\":\"m_tank_s\",\"sensor\":\"m_camera\",\"protect\":\"m_pressure\"},\"seed\":762302080,\"place\":{\"tank\":{\"x\":80,\"y\":0,\"rot\":0,\"scale\":850}},\"forms\":{\"drive\":2,\"tank\":2},\"pieces\":[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-150,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"m_tank_s\",\"on\""
+    },
+    {
+      "name": "v2 (subsea-640x360): and it is drawn on the map from kept pictures",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "v2 (subsea-640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v2 (mouse 1280x720): the mouse drags a slot's part within its bounds",
+      "ok": true,
+      "detail": "{\"x\":189,\"y\":60,\"rot\":4,\"scale\":1250}"
+    },
+    {
+      "name": "v2 (mouse 1280x720): arrows, turn, undo and redo by keyboard; the world's shortcuts sleep",
+      "ok": true,
+      "detail": "{\"place\":{\"x\":189,\"y\":60,\"rot\":4,\"scale\":1250},\"nudged\":{\"x\":169,\"y\":60,\"rot\":-11,\"scale\":1250},\"back\":{\"x\":189,\"y\":60,\"rot\":4,\"scale\":1250}}"
+    },
+    {
+      "name": "v2 (mouse 1280x720): the wheel zooms on the cursor",
+      "ok": true,
+      "detail": "151.3201040214387"
+    },
+    {
+      "name": "v2 (mouse 1280x720): the budget of parts is seen and ends with a word",
+      "ok": true,
+      "detail": "{\"count\":\"Ek parça 24/24\",\"note\":\"Parça bütçesi doldu: en çok 24 ek parça.\"}"
+    },
+    {
+      "name": "v2 (mouse-1280x720): no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

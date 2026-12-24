@@ -23,6 +23,7 @@ import { shapeRelief } from './landform';
 import { initColonies, LIFE_PERIOD_TICKS } from './life';
 import { complexAtSlot, macroSlots } from './macro';
 import { revealAround } from './explore';
+import { equipAll } from './fits';
 import { defaultFocus, newResearch, starterTechs } from './research';
 import { bodyGm } from './physics';
 import { aiVehicleStyle, newBook } from './vehicles';
@@ -471,7 +472,7 @@ const heirGround = (d: SpeciesDesign, sec: Sector) => sec.owner === null && usab
   for (const u of units) u.id = id();
 
   const world: GameState = {
-    schema: 24,
+    schema: 25,
     config: { ...config },
     tick: 0,
     lifeNext: LIFE_PERIOD_TICKS,
@@ -519,6 +520,8 @@ const heirGround = (d: SpeciesDesign, sec: Sector) => sec.owner === null && usab
       const sunny = body.sectors.some((sec) => sec.owner === st.id && (sec.buildings.solar ?? 0) > 0);
       st.research = newResearch(starterTechs(world, st, sunny), defaultFocus(world, st));
       // F6.0-03: the vehicle production style (the player's pregame choice; AI states by species).
+      // BİLİM-1: the founders built their settlement with what they already knew.
+      equipAll(world, st);
       st.vehicles = newBook(st.controller === 'human' ? (config.vehicleStyle ?? 'mechanical') : aiVehicleStyle(world, st));
       // F5.0-07: the star and the start world are known; its natural moons are dark silhouettes; nothing else.
       st.sky = startSky(world, body);

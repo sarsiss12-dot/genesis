@@ -1,11 +1,12 @@
 /** Structural validation of a loaded GameState (untrusted save data). */
 import { DUG_H, freightOk, WAYS_MAX } from '../sim/freight';
 import { legsOk } from '../sim/legs';
+import { FIT } from '../sim/fits';
 import { restOk } from '../sim/rest';
 import { capacityOf, FAMILY, footOf, inSync, MACRO_SLOTS, TOGGLE_TYPES, unitsOf } from '../sim/macro';
 import { MARK_MAX } from '../sim/raceMark';
-import { FOCI, RESEARCH_PARALLEL, RESEARCH_QUEUE_MAX, TECH } from '../sim/research';
-import { LOAD_FOR, LOSS_KINDS, SCIENCE_POOLS, PRODUCTS, RESOURCES, VEIN_KINDS, BUILDING_TYPES, COMPLEX_FAMILIES, LAYERS, JOBS, HARVEST_MODES, LABOR_MODES, MATERIALS, POWER_USES, ZONE_KINDS, ZONE_AUTO, ARCH_STYLES, VEHICLE_CLASSES, VEHICLE_SLOTS, VEHICLE_STYLES, type GameState, type MacroComplex, type VehicleLook, type VehicleStyle } from '../sim/types';
+import { FOCI, LAB_TYPES, TEAMS_MAX, RESEARCH_QUEUE_MAX, TECH } from '../sim/research';
+import { FIT_IDS, type FitId, LOAD_FOR, LOSS_KINDS, SCIENCE_POOLS, PRODUCTS, RESOURCES, VEIN_KINDS, BUILDING_TYPES, COMPLEX_FAMILIES, LAYERS, JOBS, HARVEST_MODES, LABOR_MODES, MATERIALS, POWER_USES, ZONE_KINDS, ZONE_AUTO, ARCH_STYLES, VEHICLE_CLASSES, VEHICLE_SLOTS, VEHICLE_STYLES, type GameState, type MacroComplex, type VehicleLook, type VehicleStyle } from '../sim/types';
 import { validateConfig } from '../sim/worldgen';
 import { FIGURES, PART, statsOf } from '../sim/vehicles';
 import { BRINE, ENV_IDS, type EnvId } from '../sim/environs';
@@ -41,6 +42,8 @@ function oreOk(res: unknown, o: { g?: unknown; with?: unknown } | undefined): bo
   }
   return sum <= 1_000_000;
 }
+/** BİLİM-1: equipment of a module or a pending order: known, once each, in catalogue order. */
+const fitsOk = (l: unknown): boolean => l === undefined || (Array.isArray(l) && l.length > 0 && l.every((f, i) => FIT_IDS.indexOf(f as FitId) > (i ? FIT_IDS.indexOf(l[i - 1] as FitId) : -1)));
 const whole = (x: unknown): x is number => Number.isSafeInteger(x) && (x as number) >= 1;
 const targetOk = (t: unknown): boolean => typeof t === 'object' && t !== null && RESOURCES.includes((t as { res?: never }).res!) && [undefined, true].includes((t as { fallback?: true }).fallback);
 function macroErrors(v: unknown, nextId: number): string[] {
@@ -73,7 +76,7 @@ function macroErrors(v: unknown, nextId: number): string[] {
       taken.add(k);
     }
     for (const m of c.modules) {
-      if (typeof m !== 'object' || m === null || !int(m.id, 1, nextId - 1) || ids.has(m.id) || !BUILDING_TYPES.includes(m.type) || m.type === 'pylon' || (m.tier !== 's' && m.tier !== 'l') || !int(m.units, 1, unitsOf(m.type, m.tier)) || !int(m.seed, 0, 0xffffffff) || !art(m.art) || (m.off !== undefined && !(m.off === true && TOGGLE_TYPES.includes(m.type)))) e.push(`${w}: bad module ${String(m?.id)}`);
+      if (typeof m !== 'object' || m === null || !int(m.id, 1, nextId - 1) || ids.has(m.id) || !BUILDING_TYPES.includes(m.type) || m.type === 'pylon' || (m.tier !== 's' && m.tier !== 'l') || !int(m.units, 1, unitsOf(m.type, m.tier)) || !int(m.seed, 0, 0xffffffff) || !art(m.art) || (m.off !== undefined && !(m.off === true && TOGGLE_TYPES.includes(m.type))) || !fitsOk(m.fits)) e.push(`${w}: bad module ${String(m?.id)}`);
       else ids.add(m.id);
     }
     const over = c.modules.length > capacityOf({ width: Math.max(c.width, c.want?.[1] ?? 0) }) || c.modules.some((m) => !FAMILY[c.family].members.includes(m.type));
@@ -89,7 +92,7 @@ export function validateState(s: unknown): string[] {
   const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   if (!isObj(s)) return ['state is not an object'];
   const st = s as unknown as GameState;
-  if (st.schema !== 24) e.push(`unsupported state schema ${String(st.schema)}`);
+  if (st.schema !== 25) e.push(`unsupported state schema ${String(st.schema)}`);
   if (!isObj(st.config)) e.push('config missing');
   else e.push(...validateConfig(st.config).map((x) => `config: ${x}`));
   if (!isInt(st.tick)) e.push('tick must be a non-negative integer');
@@ -206,6 +209,7 @@ export function validateState(s: unknown): string[] {
         if (!isInt(h?.t) || (h.back !== undefined && !isInt(h.back, 1)) || (h.parts !== undefined && !parts.length) || parts.some(([k, v]) => !RESOURCES.includes(k as never) || !isInt(v, 1)) || parts.reduce((a, [, v]) => a + (v as number), 0) > h.t) e.push(`${w}: bad tailings heap`);
       }
       if (sec.drawn !== undefined && (!Object.keys(sec.drawn).length || Object.entries(sec.drawn).some(([k, v]) => !BRINE[k as EnvId] || !isInt(v, 1) || (v as number) > BRINE[k as EnvId]!.cap))) e.push(`${w}: bad dissolved stock`);
+      if (sec.deepFits !== undefined && !(isObjV(sec.deepFits) && Object.entries(sec.deepFits).every(([k, n]) => FIT.has(k as FitId) && !FIT.get(k as FitId)!.flat && isIntV(n, 1) && (n as number) <= FIT.get(k as FitId)!.types.reduce((a, t) => a + (((sec.undergroundBuildings as Record<string, number>) ?? {})[t] ?? 0), 0)))) e.push(`${w}: bad underground equipment`);
       if (sec.deepTarget !== undefined && !targetOk(sec.deepTarget)) e.push(`${w}: bad mining target`);
       if (sec.macro !== undefined) e.push(...macroErrors(sec.macro, st.nextId).map((x) => `${w}: ${x}`));
       if (sec.macro !== undefined || st.states?.some?.((x) => x.life)) {
@@ -401,7 +405,7 @@ function validateEconomy(c: Record<string, unknown>, w: string, b: { sectors: un
         continue;
       }
       ids.add(o.id as number);
-      if (!['build', 'excavate', 'demolish', 'hull', 'claim'].includes(o.kind as string)) e.push(`${ow}: bad kind`);
+      if (!['build', 'excavate', 'demolish', 'hull', 'claim', 'fit', 'role'].includes(o.kind as string)) e.push(`${ow}: bad kind`);
       if (!sectorOk(o.sector)) e.push(`${ow}: bad sector`);
       if (o.layer !== 'surface' && o.layer !== 'underground') e.push(`${ow}: bad layer`);
       if (o.building !== null && !BUILDING_TYPES.includes(o.building as never)) e.push(`${ow}: bad building`);
@@ -414,6 +418,8 @@ function validateEconomy(c: Record<string, unknown>, w: string, b: { sectors: un
       if (cx && o.kind === 'hull' && !cx.want) e.push(`${ow}: hull without a reserved footprint`);
       if (o.module !== undefined && (!isIntV(o.module, 1) || !cx)) e.push(`${ow}: bad module`);
       if (cx && o.building !== null && !isIntV(o.units, 1)) e.push(`${ow}: units must be positive`);
+      if ((o.kind === 'fit') !== (o.fit !== undefined) || (o.fit !== undefined && !(FIT.get(o.fit as FitId)?.types as string[] | undefined)?.includes(o.building as string)) || !fitsOk(o.fits) || (o.fits !== undefined && o.kind !== 'build')) e.push(`${ow}: bad equipment`);
+      if ((o.kind === 'fit' && o.layer === 'surface' && o.module === undefined) || (o.kind === 'role' && (o.module === undefined || !LAB_TYPES.includes(o.building as never)))) e.push(`${ow}: names no module`);
       if (o.tier !== undefined && o.tier !== 's' && o.tier !== 'l') e.push(`${ow}: bad tier`);
       if (o.after !== undefined && !(c.orders as Record<string, unknown>[]).some((x) => x.id === o.after && x.kind === 'hull' && x.complex === o.complex)) e.push(`${ow}: waits for a missing hull`);
       if ('slot' in o || 'foot' in o || 'site' in o) e.push(`${ow}: slot fields belong to saves before version 12`);
@@ -544,6 +550,10 @@ function validateResearch(r: unknown, w: string, bodies: readonly { id: number; 
   };
   pts(r.pool, 'pool');
   pts(r.produced, 'produced');
+  if (r.used !== undefined) pts(r.used, 'used');
+  if (r.prio !== undefined && !FOCI.includes(r.prio as never)) e.push(`${w}: bad branch priority`);
+  for (const k of ['cap', 'team', 'slots'] as const) if (r[k] !== undefined && !isIntV(r[k])) e.push(`${w}: bad ${k}`);
+  if (r.gear !== undefined && !(Array.isArray(r.gear) && r.gear.length > 0 && r.gear.every((g, i) => ['survey', 'landSight', 'seaSight'].indexOf(g as string) > (i ? ['survey', 'landSight', 'seaSight'].indexOf((r.gear as string[])[i - 1]!) : -1)))) e.push(`${w}: bad gear`);
   const ids = (v: unknown, name: string): string[] => {
     if (!Array.isArray(v) || !v.every((x) => typeof x === 'string' && TECH.has(x))) {
       e.push(`${w}: ${name} must list known technology ids`);
@@ -557,17 +567,17 @@ function validateResearch(r: unknown, w: string, bodies: readonly { id: number; 
   if (!granted.every((x, i) => (i === 0 || x > granted[i - 1]!) && done.includes(x))) e.push(`${w}: granted must be a sorted unique subset of done`);
   const queue = ids(r.queue, 'queue');
   if (!FOCI.includes(r.focus as never)) e.push(`${w}: bad focus`);
-  if (!Array.isArray(r.projects) || r.projects.length > RESEARCH_PARALLEL) e.push(`${w}: projects must be an array of at most ${RESEARCH_PARALLEL}`);
+  if (!Array.isArray(r.projects) || r.projects.length > TEAMS_MAX) e.push(`${w}: projects must be an array of at most ${TEAMS_MAX}`);
   else
     for (const p of r.projects as unknown[]) {
-      if (!isObjV(p) || typeof p.tech !== 'string' || !TECH.has(p.tech) || typeof p.paused !== 'boolean') {
+      if (!isObjV(p) || typeof p.tech !== 'string' || !TECH.has(p.tech) || typeof p.paused !== 'boolean' || (p.lock !== undefined && p.lock !== true) || (p.cost !== undefined && !(isObjV(p.cost) && Object.entries(p.cost).every(([k, v]) => SCIENCE_POOLS.includes(k as never) && isIntV(v))))) {
         e.push(`${w}: bad project`);
         continue;
       }
       pts(p.paid, `project ${p.tech} paid`);
       const t = TECH.get(p.tech)!;
       if (done.includes(t.id) || t.future) e.push(`${w}: project ${t.id} is done or not researchable`);
-      if (isObjV(p.paid) && SCIENCE_POOLS.some((k) => (p.paid as Record<string, number>)[k]! > (t.cost[k] ?? 0))) e.push(`${w}: project ${t.id} paid more than its cost`);
+      if (isObjV(p.paid) && SCIENCE_POOLS.some((k) => (p.paid as Record<string, number>)[k]! > ((p.cost as Partial<Record<string, number>> | undefined ?? t.cost)[k] ?? 0))) e.push(`${w}: project ${t.id} paid more than its cost`);
     }
   const active = Array.isArray(r.projects) ? (r.projects as { tech?: unknown }[]).map((p) => p.tech) : [];
   if (new Set([...done, ...queue, ...active]).size !== done.length + queue.length + active.length) e.push(`${w}: a technology is listed twice`);

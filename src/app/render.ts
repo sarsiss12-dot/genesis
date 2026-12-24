@@ -9,13 +9,13 @@ import { bodyPositions } from '../sim/orbit';
 import { skyFn } from '../sim/sky';
 import { complexAtSlot, footOf, MACRO_SLOTS, macroSlots } from '../sim/macro';
 import { frameSightFn } from '../sim/sight';
-import { BUILDING_TYPES, type ArchStyle, type Body, type BuildingType, type Colony, type ComplexFamily, type GameState, type Id, type MacroComplex, type Sector, type SiteArt, type Unit, type WorkOrder } from '../sim/types';
+import { BUILDING_TYPES, type ArchStyle, type Body, type BuildingType, type Colony, type ComplexFamily, type FitId, type GameState, type Id, type MacroComplex, type Sector, type SiteArt, type Unit, type WorkOrder } from '../sim/types';
 import type { Biochem } from '../sim/species';
 import { drawProgress, orderProgress, unitProgress, type ProgressMemo } from './progress';
 import { bodyActivity, type ActivityItem } from './activity';
 import { drawArchBuildingCached, drawOutage, drawOutpost, drawWorkOrder, formSize, type ArtOpts } from './architectureArt';
 import type { ArtBase } from './baseArt';
-import { bayX, COMPLEX_FILL, COMPLEX_TOP, drawBayWork, drawComplexCached, drawHullWork, drawRazing, type ComplexArt } from './complexArt';
+import { drawFitted, bayX, COMPLEX_FILL, COMPLEX_TOP, drawBayWork, drawComplexCached, drawHullWork, drawRazing, type ComplexArt } from './complexArt';
 import { digBlock, gridTopology } from '../sim/economy';
 import { GRID_STYLE, ZONE_STYLE, type OverlayData } from './overlays';
 import type { Camera } from './camera';
@@ -1487,7 +1487,7 @@ function drawBuildings(
           ctx.save();
           ctx.translate(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr);
           ctx.rotate(aa + Math.PI / 2);
-          drawWorkOrder(ctx, styleOf(sec.owner), o.building, sw, o.building ? BUILDING_STYLE[o.building].color : '#9e9e9e', Math.floor((o.done * 1000) / Math.max(1, o.work)), o.kind === 'hull' || o.kind === 'claim' ? 'build' : o.kind);
+          drawWorkOrder(ctx, styleOf(sec.owner), o.building, sw, o.building ? BUILDING_STYLE[o.building].color : '#9e9e9e', Math.floor((o.done * 1000) / Math.max(1, o.work)), o.kind === 'demolish' || o.kind === 'excavate' ? o.kind : 'build');
           drawOrderBar(ctx, o, sw * 1.25, Math.max(16, Math.min(34, sw * 0.8)), sw, prog, stats);
           ctx.restore();
           stats.scaffolds = (stats.scaffolds ?? 0) + 1;
@@ -1746,7 +1746,7 @@ function drawSectorArchitecture(ctx: CanvasRenderingContext2D, gx: number, gy: n
     ctx.translate((k - (m - 1) / 2) * sw, 0);
     if ('order' in it) {
       const o = it.order;
-      drawWorkOrder(ctx, style, o.building, sw, o.building ? BUILDING_STYLE[o.building].color : '#9e9e9e', Math.floor((o.done * 1000) / Math.max(1, o.work)), o.kind === 'hull' || o.kind === 'claim' ? 'build' : o.kind);
+      drawWorkOrder(ctx, style, o.building, sw, o.building ? BUILDING_STYLE[o.building].color : '#9e9e9e', Math.floor((o.done * 1000) / Math.max(1, o.work)), o.kind === 'demolish' || o.kind === 'excavate' ? o.kind : 'build');
       stats.scaffolds = (stats.scaffolds ?? 0) + 1;
     } else {
       drawArchBuildingCached(ctx, style, it.type, sw, BUILDING_STYLE[it.type].color, damage, seed * 13 + k, art);
@@ -2459,5 +2459,28 @@ export function cardPreview(state: GameState, owner: Id | null, c: Pick<ComplexA
   const tint = opts.ghost == null ? undefined : opts.ghost ? '#7fd88f' : '#e46a5a';
   ctx.translate(CARD_PREVIEW_W / 2, ground);
   drawComplexCached(ctx, { ...(opts.art ?? siteArt(state, owner) ?? NO_LOOK), family: c.family, width: c.width, modules: c.modules, seed: c.seed ?? 1, sealed: !!opts.sealed, damage: opts.damage ?? 0, color: (t) => BUILDING_STYLE[t].color, ...(tint ? { tint } : {}) }, u);
+  return cv;
+}
+
+/** BİLİM-1: one module with its built-in equipment, large (equipment list, research cards). */
+export function fittedPreview(state: GameState, owner: Id | null, type: BuildingType, fits: readonly FitId[], w = 46, h = 40, sealed = false, clear = false): HTMLCanvasElement {
+  const cv = document.createElement('canvas');
+  const dpr = Math.min(2, globalThis.devicePixelRatio || 1);
+  cv.width = w * dpr;
+  cv.height = h * dpr;
+  const ctx = cv.getContext('2d');
+  if (!ctx) return cv;
+  ctx.scale(dpr, dpr);
+  // `clear`: only the module, for a picture with a ground of its own.
+  if (!clear) {
+    ctx.fillStyle = sealed ? '#13232b' : '#1a1612';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = sealed ? '#2c3e44' : '#3a3026';
+    ctx.fillRect(0, h - 5, w, 5);
+  }
+  ctx.translate(w / 2, h - 5);
+  ctx.lineWidth = 0.8;
+  const u = Math.min(w * 0.56, h * 0.62);
+  drawFitted(ctx, { ...(siteArt(state, owner) ?? NO_LOOK), sealed, color: (t) => BUILDING_STYLE[t].color }, type, fits, u, u);
   return cv;
 }

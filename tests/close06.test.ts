@@ -18,7 +18,7 @@ const world = () => {
 };
 
 describe('F6.3-CLOSE-06 save compatibility', () => {
-  it('the save version is 24 since LOJİSTİK-1.1 (F6.3-CLOSE fields stay optional)', () => expect(SAVE_VERSION).toBe(24));
+  it('the save version is 25 since BİLİM-1 (F6.3-CLOSE fields stay optional)', () => expect(SAVE_VERSION).toBe(25));
 
   for (const f of ['save-v9-f50-species', 'save-v10-f60-species', 'save-v11-f62-species']) {
     it(`${f}: loads valid without the new fields and runs a day`, () => {

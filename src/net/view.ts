@@ -155,6 +155,7 @@ export function projectState(state: GameState, viewer: Id): ViewState {
         const v = sectorView(s);
         if (s.owner !== viewer) hideSector(v);
         else {
+          if (s.deepFits) v.deepFits = { ...s.deepFits };
           if (s.deepTarget) v.deepTarget = { ...s.deepTarget };
           // ENDÜSTRİ-2B: a heap and its dissolved salts are the owner's; what lies in the heap only as far as the state can tell it apart.
           if (s.heap) {
@@ -185,7 +186,11 @@ export function projectState(state: GameState, viewer: Id): ViewState {
             for (const c of v.macro) {
               delete c.target;
               delete c.collect;
-              for (const m of c.modules) delete m.off;
+              // BİLİM-1: equipment tells what a rival has researched.
+              for (const m of c.modules) {
+                delete m.off;
+                delete m.fits;
+              }
             }
         }
         return v;

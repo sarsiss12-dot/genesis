@@ -119,7 +119,7 @@ describe('ARAÇ-TASARIM-3 A: what stands from before', () => {
     const exp = JSON.parse(readFileSync(new URL('./fixtures/save-v21-v2-species.expected.json', import.meta.url), 'utf8')) as { queued: number; figures: { id: number; s: Record<string, unknown> }[]; vehicles: Unit[]; stock: MaterialMap; orders: unknown[]; tick: number; done: { id: number; s: Record<string, unknown> }[] };
     const old = (JSON.parse(text) as { state: GameState }).state;
     const { state, migratedFrom, log } = loadSave(text);
-    expect([migratedFrom, state.schema]).toEqual([21, 24]);
+    expect([migratedFrom, state.schema]).toEqual([21, 25]);
     expect({ ...unstore(structuredClone(state)), schema: 21 }).toEqual(old);
     expect(exp.queued).toBe(3);
     const read = (g: GameState) => g.units.filter((u) => u.vehicle && u.owner === g.states[0]!.id).map((u) => ({ id: u.id, s: statsOf(u.vehicle!.look) }));
@@ -148,7 +148,7 @@ describe('ARAÇ-TASARIM-3 A: what stands from before', () => {
     const o = st.life!.colonies[0]!.vehicleOrders!.at(-1)!;
     expect([o.fig, o.cost]).toEqual([FIGURES, designStats(latest(st.vehicles!, bp.id)!).cost]);
     const had = new Set(s.state.units.map((u) => u.id));
-    for (let h = 0; h < 24 * 20 && !s.state.units.some((u) => u.vehicle && !had.has(u.id)); h++) s.run(60);
+    for (let h = 0; h < 24 * 20 && !s.state.units.some((u) => u.vehicle && u.owner === st.id && !had.has(u.id)); h++) s.run(60);
     const made = s.state.units.find((u) => u.vehicle && u.owner === st.id && !had.has(u.id))!;
     expect(made.vehicle!.look.fig).toBe(FIGURES);
     const before = exp.done[0]!.s as { rangeKm: number };

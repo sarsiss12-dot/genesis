@@ -96,7 +96,7 @@ async function detail(page, baseUrl, check, c) {
   await shot(page, 'a3-alloy-locked', n);
   const al = await text(page, CARD);
   const w3 = await ways('[data-way]');
-  check(`l11 (${n}): light alloy names the lock with the whole path and offers the research, its three recipes say the same`, /Temel jeoloji → Verimli çıkarım → Verimli rafinaj → Hafif alaşımlar/.test(al) && Object.keys(w3).join() === 'alloy,alloy.titanium,alloy.magnesium' && Object.values(w3).every((t) => /Hafif alaşımlar/.test(t) && /Araştır/.test(t)) && (await run(page, 'return st.research.projects.length + st.research.queue.length')) === 0, al.slice(0, 200));
+  check(`l11 (${n}): light alloy names the lock with the whole path and offers the research, its three recipes say the same`, /Temel jeoloji → Kaya kesme ve emiş → Fırın ve takım tezgâhı → Hafif alaşımlar/.test(al) && Object.keys(w3).join() === 'alloy,alloy.titanium,alloy.magnesium' && Object.values(w3).every((t) => /Hafif alaşımlar/.test(t) && /Araştır/.test(t)) && (await run(page, 'return st.research.projects.length + st.research.queue.length')) === 0, al.slice(0, 200));
 
   // Every matter opens; nothing overflows at any HUD size; unknown ground is said to be unknown.
   const bad = [];

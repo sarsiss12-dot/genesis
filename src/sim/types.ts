@@ -102,6 +102,8 @@ export interface Sector {
   deepTarget?: MineTarget;
   /** LOJİSTİK-1: the colony centre of its owner, with the base store; it stays where it was founded. */
   centre?: true;
+  /** BİLİM-1: underground plants of the tile that carry an equipment, by equipment (units). */
+  deepFits?: Partial<Record<FitId, number>>;
   /** ENDÜSTRİ-2B: tailings of the tile (absent: none). */
   heap?: Heap;
   /** ENDÜSTRİ-2B: kilograms drawn from the tile's dissolved salts and not yet renewed, by source (sim/environs). */
@@ -127,6 +129,8 @@ export interface MacroModule {
   units: number;
   /** Switched off by the player (keeps its place; no output, staff or power). */
   off?: true;
+  /** BİLİM-1: equipment built into the module (sim/fits), sorted; absent: none. */
+  fits?: FitId[];
   seed: number;
   art?: SiteArt;
 }
@@ -347,6 +351,14 @@ export interface SeenUnit {
   tick: number;
 }
 
+/** BİLİM-1 (DEC-0117): equipment a technology lets a colony build into its plants. Stable ids; the catalogue is sim/fits. */
+export const FIT_IDS = [
+  'ecoStation', 'greenhouse', 'bioreactor', 'membrane', 'sorbent', 'incubator',
+  'sampleDesk', 'landRig', 'seaRig', 'drill', 'intake', 'furnace', 'lathe', 'separator', 'racks', 'panel', 'highRack', 'microscope',
+  'spyglass', 'hydrophone', 'wideCam', 'gauges', 'spectrograph',
+] as const;
+export type FitId = (typeof FIT_IDS)[number];
+
 /** The three shared science pools (F5.0-04). Integer points. */
 export const SCIENCE_POOLS = ['bio', 'tech', 'space'] as const;
 export type SciencePool = (typeof SCIENCE_POOLS)[number];
@@ -356,6 +368,10 @@ export interface ResearchProject {
   /** Points already invested (reserved) per pool; refunded in full on cancel. */
   paid: SciencePoints;
   paused: boolean;
+  /** BİLİM-1: held in front by the player: its team is served before every other one. */
+  lock?: true;
+  /** BİLİM-1: what it cost when it was begun in an older save (it is finished at that price). */
+  cost?: Partial<SciencePoints>;
 }
 export interface ResearchState {
   /** Unspent points per pool. */
@@ -374,6 +390,16 @@ export interface ResearchState {
   focus: ResearchFocus;
   /** Lifetime points produced per pool (statistics, UI rates). */
   produced: SciencePoints;
+  /** BİLİM-1: points spent on finished technologies per pool (with stock and running projects: `produced` + what a save began with). */
+  used?: SciencePoints;
+  /** BİLİM-1: the tree the player gives precedence to (absent: shared out evenly). */
+  prio?: ResearchFocus;
+  /** BİLİM-1: what the last hour offered: points all teams can work in, points one team can, projects side by side. */
+  cap?: number;
+  team?: number;
+  slots?: number;
+  /** BİLİM-1: what the state's benches hand out to its teams (sim/fits `settleGear`). */
+  gear?: ('survey' | 'landSight' | 'seaSight')[];
 }
 export type ResearchFocus = 'planet' | 'space' | 'life';
 
@@ -583,7 +609,8 @@ export const POWER_USES = ['mine', 'refinery', 'workshop', 'launchpad', 'lab'] a
 export type PowerUse = (typeof POWER_USES)[number];
 
 /** K2-2 'claim': an outpost on a neighbouring free tile; the tile is owned when the work is done. */
-export type OrderKind = 'build' | 'excavate' | 'demolish' | 'hull' | 'claim';
+/** BİLİM-1 'fit': equipment for a standing module or an underground plant; 'role': a laboratory rebuilt for another science. */
+export type OrderKind = 'build' | 'excavate' | 'demolish' | 'hull' | 'claim' | 'fit' | 'role';
 /**
  * A work order (F4.0-06). Materials are reserved atomically when the order is
  * accepted (moved from the colony stock into `held`) and consumed as work
@@ -630,6 +657,9 @@ export interface WorkOrder {
   tier?: ModuleTier;
   /** Hull order this one waits for (cleared when the hull stands; cancelled with it). */
   after?: Id;
+  /** BİLİM-1: what a 'fit' order installs; `fits`: equipment an order of an older save still brings with its module. */
+  fit?: FitId;
+  fits?: FitId[];
 }
 
 export const ZONE_KINDS = ['housing', 'farm', 'mining', 'industry', 'energy', 'protect', 'mixed'] as const;
@@ -1037,7 +1067,7 @@ export type Depletion = 'finite' | 'long' | 'infinite';
 
 export interface GameState {
   /** 2 since F1.0 (underground slots), 6 since F3.0 (colonies, fauna, soil), 7 since F4.0 (local economy); older saves are migrated. */
-  schema: 24;
+  schema: 25;
   config: WorldConfig;
   tick: number;
   /**

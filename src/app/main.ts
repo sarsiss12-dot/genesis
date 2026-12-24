@@ -1,6 +1,7 @@
 import { drawnSymbols } from './mapSymbols';
 import { DEFAULT_CONFIG } from '../sim/worldgen';
 import { relay } from '../persist/storesMigration';
+import { equipAll } from '../sim/fits';
 import type { MaterialMap, QualityMap, WorldConfig } from '../sim/types';
 import { Game } from './game';
 import { cardPreview, siteGround } from './render';
@@ -91,6 +92,8 @@ function startGame(config: WorldConfig, loadQuick = false): void {
         relay(game.state, st, game.state.bodies.find((b) => b.id === col.bodyId)!, col, all);
         if (loose && col.stores[0]) col.stores[0].loose = loose;
       },
+      /** Declared test set-up: the own plants carry the equipment the own technologies open (BİLİM-1). */
+      equip: () => equipAll(game.state, game.state.states.find((s) => s.id === game.player)!),
       /** Deposit symbols of the last drawn frame (KOMPLEKS-2.1). */
       veinMarks: () => [...veinMarks()],
       /** Role discs of the last drawn frame. */

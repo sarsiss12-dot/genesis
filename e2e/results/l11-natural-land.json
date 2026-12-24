@@ -7,11 +7,11 @@
  "at": {
   "components": 33,
   "steel": 73,
-  "alloy": 753
+  "alloy": 705
  },
- "taps": 127,
- "panels": 40,
- "seconds": 33,
+ "taps": 121,
+ "panels": 38,
+ "seconds": 25,
  "log": [
   [
    1,
@@ -24,7 +24,7 @@
    "4 teknolojiyi araştırma sırasına al"
   ],
   [
-   577,
+   505,
    "alloy",
    "Çevre toplayıcı kur (s11; 120 silikat (taş), 10 yapısal alaşım)"
   ]
@@ -39,35 +39,35 @@
  },
  "end": {
   "stock": {
-   "silicate": 4464,
-   "carbon": 892,
-   "iron": 2232,
-   "copper": 1190,
-   "aluminum": 28,
-   "steel": 596,
-   "wire": 298,
-   "alloy": 50,
+   "silicate": 4449,
+   "carbon": 889,
+   "iron": 2224,
+   "copper": 1186,
+   "aluminum": 12,
+   "steel": 594,
+   "wire": 296,
+   "alloy": 49,
    "components": 148,
    "block": 60,
-   "refractory": 29,
+   "refractory": 30,
    "ceramic": 30
   },
   "finals": [],
   "lying": {
-   "silicate": 4464,
-   "carbon": 892,
-   "iron": 2232,
-   "copper": 1190,
-   "steel": 596,
-   "wire": 298,
+   "silicate": 4449,
+   "carbon": 889,
+   "iron": 2224,
+   "copper": 1186,
+   "steel": 594,
+   "wire": 296,
    "components": 148,
    "block": 60,
-   "aluminum": 28,
-   "alloy": 50,
-   "refractory": 29,
+   "aluminum": 12,
+   "alloy": 49,
+   "refractory": 30,
    "ceramic": 30
   },
-  "road": 8,
+  "road": 7,
   "neg": false
  }
 }

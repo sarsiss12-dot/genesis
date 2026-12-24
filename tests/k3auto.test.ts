@@ -99,7 +99,7 @@ describe('K3-6 room to grow', () => {
 describe('K3-6 natural automation (nothing injected; zones, research and targets are player commands)', () => {
   // LOJİSTİK-1: goods that have to travel shift what is built when. Of twelve such worlds seven widened a complex within 70 days before
   // and four do now, with as many modules in all (bench/loj1/c/widening.txt); the wider hull is looked for in one that widens in both.
-  it.each([['k21', 50_000, 0], ['t1-b', 100_000, 1]] as const)('single-tile zones share their land (%s, %i people): few new complexes, full ones widen, no demolition, no crisis, budgets hold', (seed, people, wide) => {
+  it.each([['k21', 50_000, 0, 4], ['t1-b', 100_000, 1, 6]] as const)('single-tile zones share their land (%s, %i people): few new complexes, full ones widen, no demolition, no crisis, budgets hold', (seed, people, wide, most) => {
     const s = world(people, seed);
     const { st, col, body, own } = mine(s);
     automate(s);
@@ -123,7 +123,9 @@ describe('K3-6 natural automation (nothing injected; zones, research and targets
     expect(bad).toEqual([]);
     expect(razed).toBe(0);
     // KOMPLEKS-2.1 founded 7 to 10 one-module complexes here and widened none.
-    expect(own().flatMap((q) => q.macro ?? []).length - start).toBeLessThanOrEqual(4);
+    // BİLİM-1: yields come with equipment built module by module, not with the day of the technology; until then the large colony of
+    // t1-b founds a sixth complex (panels) where it founded four; the three other worlds measured found as many as before (2, 4 and 5).
+    expect(own().flatMap((q) => q.macro ?? []).length - start).toBeLessThanOrEqual(most);
     expect(widened).toBeGreaterThanOrEqual(wide);
     expect(body.sectors.length).toBeGreaterThan(0);
     expect(validateState(s.state)).toEqual([]);

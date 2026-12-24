@@ -13,12 +13,15 @@
  * size steps are coarse, so a zoom gesture does not redraw every form each frame.
  * Local frame: origin at the ground centre, +x along the surface, -y up; `u` is one slot in px.
  */
-import type { ArchStyle, BuildingType, ComplexFamily } from '../sim/types';
+import { FIT_IDS, type ArchStyle, type BuildingType, type ComplexFamily, type FitId } from '../sim/types';
 import { readMark } from '../sim/raceMark';
 import { ART_FAMILY, ART_VERSION, BASE_TONE, css, drawHall, HALL_TYPES, mix, shade, vary, type ArtBase } from './baseArt';
+import { drawFits, FIT_PX } from './fitArt';
 import { drawBed, drawCore, drawFree, drawSpan, drawSupports, drawUnit, INK, PLAIN_MARK, planUnits, skinLines, trimOf, type Pen, type Unit } from './moduleArt';
 
 /** Share of its footprint a complex is drawn over. */
+/** Short names of equipment in the keys of sprites. */
+const FIT_NO: ReadonlyMap<FitId, string> = new Map(FIT_IDS.map((f, i) => [f, i.toString(36)]));
 export const COMPLEX_FILL = 0.76;
 /** Gallery height and the highest crown, in slots. */
 const DECK_H = 0.15;
@@ -38,7 +41,7 @@ export interface ComplexArt {
   /** Slots. */
   width: number;
   /** Finished modules in place order. */
-  modules: readonly { type: BuildingType; off?: boolean }[];
+  modules: readonly { type: BuildingType; off?: boolean; fits?: readonly FitId[] }[];
   seed: number;
   sealed: boolean;
   damage: number;
@@ -256,6 +259,14 @@ export function drawComplexForm(ctx: CanvasRenderingContext2D, a: ComplexArt, u:
     drawUnit(pen(q.type, q.off), organic, q.type, q.draw * u * 0.94, q.h * u, q.i);
     ctx.restore();
   }
+  // Built-in equipment stands in front of all volumes and never smaller than a quarter of a slot: it must be told apart.
+  if (px >= FIT_PX) for (const q of units) if (q.fits) {
+    ctx.save();
+    ctx.translate(q.x * u, 0);
+    if (q.tilt) ctx.rotate(q.tilt);
+    drawFits(pen(q.type, q.off), organic, q.fits, Math.max(q.draw, FIT_MIN) * u, Math.max(q.h, FIT_MIN) * u);
+    ctx.restore();
+  }
   ctx.lineWidth = lw;
   for (const b of banks(units)) {
     if (b.n < 2) continue;
@@ -347,6 +358,21 @@ export function drawComplexForm(ctx: CanvasRenderingContext2D, a: ComplexArt, u:
   if (px >= 20) for (let k = 0; k < a.width * BAYS; k++) drawBay(ctx, a, u, k, a.modules[k], col);
   ctx.restore();
   if (a.foreign) drawBed(own, organic, hw, u);
+  ctx.restore();
+}
+
+/** Smallest box (slots) equipment is drawn in. */
+const FIT_MIN = 0.25;
+/** One module volume with its equipment, large, in the builders' own architecture (cards). Root at the origin. */
+export function drawFitted(ctx: CanvasRenderingContext2D, a: Pick<ComplexArt, 'base' | 'craft' | 'mark' | 'color' | 'sealed'>, type: BuildingType, fits: readonly FitId[], w: number, h: number): void {
+  const organic = a.craft === 'organic';
+  const material = organic ? GROWN_TONE[a.base] : BASE_TONE[a.base];
+  const p: Pen = { ctx, base: a.base, mark: readMark(a.mark ?? PLAIN_MARK), tone: mix(material, a.color(type), organic ? 0.24 : 0.3), accent: a.color(type), light: css(mix(material, '#e8e2d0', 0.5)), sealed: a.sealed, detail: true, seed: 1 };
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = INK;
+  drawUnit(p, organic, type, w, h, 0);
+  drawFits(p, organic, fits, w, h);
   ctx.restore();
 }
 
@@ -475,7 +501,7 @@ export function drawComplexCached(ctx: CanvasRenderingContext2D, a: ComplexArt, 
   const px = stepOf(u * scale);
   const dmg = a.damage <= 0 ? 0 : Math.min(4, Math.ceil(a.damage / 250)) * 250;
   // Only what the form shows: one volume and bay per place (a legacy complex may hold hundreds of modules).
-  const sig = `${a.modules.slice(0, a.width * BAYS).map((m) => `${m.type.slice(0, 3)}${m.off ? '-' : ''}`).join('')}${a.modules.length ? '' : a.family}`;
+  const sig = `${a.modules.slice(0, a.width * BAYS).map((m) => `${m.type.slice(0, 3)}${m.off ? '-' : ''}${m.fits?.length && px >= FIT_PX ? `+${m.fits.map((f) => FIT_NO.get(f)).join('.')}` : ''}`).join('')}${a.modules.length ? '' : a.family}`;
   const key = `${a.style}|${a.base}|${a.craft ?? 'm'}${a.foreign ? 'f' : ''}|${a.mark ?? ''}|${a.width}|${px}|${sig}|${dmg}|${a.sealed ? 1 : 0}|${a.seed % 5}|${a.tint ?? ''}|${ART_VERSION}`;
   let c = SPRITES.get(key);
   if (c) {

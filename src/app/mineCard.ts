@@ -4,6 +4,7 @@
  * told apart, and so are measured and estimated reserves. Locked elements say what they need.
  */
 import { MATERIAL_LABEL, lastStep, planHour, powerAt } from '../sim/economy';
+import { modulesGain, tileRate } from '../sim/fits';
 import { mineOptions, mineRate, type MineOption } from '../sim/mining';
 import { kitRate } from '../sim/kits';
 import { heapRate } from '../sim/tailings';
@@ -43,7 +44,7 @@ export function mineCard(box: HTMLElement, s: GameState, me: PoliticalState, col
   if (!target && real?.res) res = real.res;
   const o = list.find((x) => x.res === res);
   const power = powerAt(plan.grid, sec.index, 'mine', layer);
-  const rate = o && !o.lock ? Math.floor((mineRate(me, f, units, power, sec.damage, o.yield) * kitRate(col, 'mine') * heapRate(col, sec.heap)) / 1_000_000) : 0;
+  const rate = o && !o.lock ? Math.floor((mineRate(f, units, power, sec.damage, o.yield, c ? 1000 + modulesGain(c.modules, 'mine', 'mine') : tileRate(sec, 'mine', 'mine', layer)) * kitRate(col, 'mine') * heapRate(col, sec.heap)) / 1_000_000) : 0;
 
   const top = el(d, 'div', 'mine-top');
   if (res) top.appendChild(elementTile(res));

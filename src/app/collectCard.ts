@@ -3,6 +3,7 @@
  * (∞ ambient, ↻ renewable); a deposit is ◆. Yield, suitability, cost against a mine and renewal are the
  * simulation's own numbers; an endless flow is named so, never written as a number.
  */
+import { modulesGain } from '../sim/fits';
 import { collectRate, envLock, type CollectPlan } from '../sim/collect';
 import { BRINE, brineLeft, COLLECT_PER_TILE, COLLECT_T, ENV, ENV_IDS, envGrade, envOffers, floraSpare, REGIME_GLYPH, REGIME_LABEL, type EnvId, type EnvMatter } from '../sim/environs';
 import { lastStep, MATERIAL_LABEL, MINE_RATE, planHour, POWER_KW, powerAt } from '../sim/economy';
@@ -49,7 +50,7 @@ export function collectCard(box: HTMLElement, s: GameState, me: PoliticalState, 
   const done = ls && s.tick - ls.tick <= 60 ? find(ls.plan.collect) : undefined;
   const cur: EnvId | null = c.collect ?? (done?.milli ? done.src : null) ?? now?.src ?? null;
   const power = powerAt(plan.grid, sec.index, 'mine');
-  const rate = (id: EnvId) => collectRate(me, f, units, envGrade(body, sec, id), power, sec.damage);
+  const rate = (id: EnvId) => collectRate(f, units, envGrade(body, sec, id), power, sec.damage, 1000 + modulesGain(c.modules, 'collector', 'collect'));
 
   const d = el(box, 'div', 'mine-card', '', 'collect-card');
   const top = el(d, 'div', 'mine-top');

@@ -1890,6 +1890,13 @@ canvas.grade { filter: contrast(1.07) saturate(1.12) brightness(0.98); }
 .tp-mod.off > span, .tp-mod.locked > span { opacity: 0.6; }
 .tp-mod button, .tp-order button { flex: 0 0 auto; min-width: 32px; padding: 2px 6px; }
 .tp-count { min-width: 1.4em; text-align: center; }
+.tp-mod { flex-wrap: wrap; }
+.fit-row { display: flex; align-items: center; gap: 6px; padding: 3px 0; border-top: 1px solid rgba(201, 162, 92, 0.18); }
+.fit-row:first-child { border-top: 0; }
+.fit-row.locked .tp-img { filter: grayscale(0.8); opacity: 0.6; }
+.fit-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.fit-txt .cost-row { margin: 0; }
+.fit-row > button { flex: 0 0 auto; max-width: 38%; padding: 3px 7px; white-space: normal; }
 .tp-acts { display: flex; gap: 4px; }
 .tp-acts button { flex: 1 1 0; padding: 2px 4px; }
 /* Confirm and cancel stay in reach while the list above scrolls. */

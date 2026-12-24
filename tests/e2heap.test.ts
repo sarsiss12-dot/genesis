@@ -1,6 +1,7 @@
 /** ENDÜSTRİ-2B: tailings, winning back, dissolved salts; one ledger of mass, nothing leaks, old saves unchanged. */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { equipAll } from '../src/sim/fits';
 import { BRINE, brineLeft, envGrade } from '../src/sim/environs';
 import { buildCostV2, planHour, reconcileAll, suggestBuild } from '../src/sim/economy';
 import { FILL_COST, gangueOf, haulRate, HEAP_FREE_T, HEAP_SLOW_MAX, heapAdd, heapFill, heapMine, heapRate, heapView } from '../src/sim/tailings';
@@ -83,6 +84,7 @@ describe('E2B tailings', () => {
     expect(validateState(s.state)).toEqual([]);
     const waiting = lie('titanium');
     st.research!.done = [...new Set([...st.research!.done, ...FULL])].sort();
+    equipAll(s.state, st); // BİLİM-1: the separation module, built in by the test
     // The mine rests: what arrives now comes from the heap alone.
     sec.surface = {};
     s.run(1440 * 30);
@@ -250,6 +252,7 @@ describe('E2B dissolved salts', () => {
     st.research!.done = st.research!.done.filter((t) => t !== 'A_SOLVENT');
     expect(cmd('brine').ok).toBe(false);
     st.research!.done = [...st.research!.done, 'A_SOLVENT'].sort();
+    equipAll(s.state, st); // BİLİM-1: with the sorbent bed, as the technology alone gave before
     c.collect = 'brine';
     const g0 = envGrade(b, sec, 'brine');
     setOne(s.state, col, 'magnesium', 0);

@@ -23,7 +23,8 @@
  *   life liquid. Integers throughout (deterministic).
  * All values are game-scale assumptions pending playtests.
  */
-import { canCrossBuild, techRate } from './research';
+import { colonyRate, tileRate } from './fits';
+import { canCrossBuild } from './research';
 import { floraCap, isLiquidSector } from './biosphere';
 import { isOcean } from './coords';
 import { designOf } from './speciesRules';
@@ -648,10 +649,8 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   const wildStaff = wildFood === 0 ? 0 : Math.min(1000, Math.floor((Math.max(0, jobs.food - coreFood) * 1000) / wildFood));
 
   let foodFarm = 0;
-  // F5.0-04: research rates and sealed habitats in the other medium.
-  const farmRate = techRate(st, 'farm');
-  const wildRate = techRate(st, 'wild');
-  const pumpRate = techRate(st, 'pump');
+  // BİLİM-1: what the equipment built into these plants gives; F5.0-04: sealed habitats in the other medium.
+  const wildRate = colonyRate(body.sectors, st.id, 'wild');
   const crossOk = (sec: Sector) => !!st.research && body.surfaceKind === 'rocky' && canCrossBuild(st, isLiquidSector(body, sec) ? 'liquid' : 'land');
   let foodFull = 0;
   let foodRanch = 0;
@@ -675,7 +674,7 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
     if (farms) {
       if (!habitableSector(d, body, sec.elevationM) && !crossOk(sec)) farmsOffHabitat += farms;
       else {
-        const base = Math.floor((farms * FARM_YIELD * farmFactor(d, body, sec, w, mode) * Math.floor((efficiency * wf) / 1000) * farmRate) / 1000);
+        const base = Math.floor((farms * FARM_YIELD * farmFactor(d, body, sec, w, mode) * Math.floor((efficiency * wf) / 1000) * tileRate(sec, 'farm', 'farm')) / 1000);
         foodFarm += Math.floor((base * coreStaff) / 1_000_000_000);
         foodFull += Math.floor(base / 1_000_000);
       }
@@ -683,7 +682,7 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
     if (ranch && canRanch(d)) {
       if (!habitableSector(d, body, sec.elevationM) && !crossOk(sec)) farmsOffHabitat += ranch;
       else {
-        const base = Math.floor((Math.floor((ranchUnits(ranch) * FARM_YIELD * RANCH_FACTOR) / 1000) * Math.floor((efficiency * wf) / 1000) * farmRate) / 1000);
+        const base = Math.floor((Math.floor((ranchUnits(ranch) * FARM_YIELD * RANCH_FACTOR) / 1000) * Math.floor((efficiency * wf) / 1000) * tileRate(sec, 'ranch', 'farm')) / 1000);
         foodFarm += Math.floor((base * coreStaff) / 1_000_000_000);
         foodRanch += Math.floor((base * coreStaff) / 1_000_000_000);
         foodFull += Math.floor(base / 1_000_000);
@@ -694,7 +693,7 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
       const y = pumpYield(d, body, sec);
       if (y) {
         reachable += p;
-        const yr = Math.floor((y * pumpRate) / 1000);
+        const yr = Math.floor((y * tileRate(sec, 'pump', 'pump')) / 1000);
         liquidProd += Math.floor((p * yr * coreStaff * efficiency) / 1_000_000);
         liquidFull += Math.floor((p * yr * efficiency) / 1000);
       }

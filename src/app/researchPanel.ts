@@ -20,7 +20,7 @@ import {
   openPeriod,
   POOL_LABEL,
   researchedCount,
-  remaining,
+  leftOf,
   RESEARCH_PARALLEL,
   startBlock,
   suggestResearch,
@@ -28,6 +28,7 @@ import {
   TECHS,
   techStatus,
   TREE_LABEL,
+  TREES,
   type TechDef,
   type TechStatus,
   type TechTree,
@@ -245,7 +246,7 @@ function renderGraph(parent: HTMLElement, rs: NonNullable<PoliticalState['resear
   bar.appendChild(el('span', 'hint', 'Düz çizgi: gerekli (VE) · kesikli: biri yeter (VEYA) · kaydırarak gezin, iki parmakla yakınlaştırın'));
   const view = wrap.appendChild(el('div', 'rp-graph'));
   view.dataset.role = 'rp-graph-view';
-  const svg = svgEl('svg', { width: Math.round((W * zoom) / 1000), height: Math.round((H * zoom) / 1000), viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${ui.tree} araştırma ağacı bağımlılık grafiği` });
+  const svg = svgEl('svg', { width: Math.round((W * zoom) / 1000), height: Math.round((H * zoom) / 1000), viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${TREE_LABEL[ui.tree]} araştırma ağacı bağımlılık grafiği` });
   view.appendChild(svg);
   attachGraphGestures(view, svg, W, H, ui, rerender);
   // Lane bands.
@@ -299,7 +300,7 @@ function renderGraph(parent: HTMLElement, rs: NonNullable<PoliticalState['resear
     g.appendChild(name);
     const cross = [...t.req, ...t.anyOf].filter((r) => TECH.get(r)?.tree !== t.tree);
     const sub = svgEl('text', { x: 8, y: 32, class: 'rp-node-sub' });
-    sub.textContent = `${costText(t.cost)}${cross.length ? ` · ← ${cross.map((r) => TECH.get(r)!.tree).join('')}` : ''}`;
+    sub.textContent = `${costText(t.cost)}${cross.length ? ` · ← ${cross.map((r) => TREE_LABEL[TECH.get(r)!.tree]).join(', ')}` : ''}`;
     g.appendChild(sub);
     const title = svgEl('title', {});
     title.textContent = `${t.name} — ${STATUS_LABEL[s]}${t.req.length || t.anyOf.length ? ` · önkoşul: ${depsText(rs.done, t)}` : ''}`;
@@ -391,10 +392,10 @@ export function renderResearch(panel: HTMLElement, state: GameState, viewer: Id,
     rerender();
   };
   btn(`Projeler ${rs.projects.length}/${RESEARCH_PARALLEL}`, 'Aktif projelere git', () => jump('projects'), nav).dataset.role = 'rp-go-projects';
-  for (const tr of ['A', 'B', 'C'] as const) {
+  for (const tr of TREES) {
     const all = TECHS.filter((t) => t.tree === tr);
     const count = all.filter((t) => rs.done.includes(t.id)).length;
-    const b = btn(`${tr} ${count}/${all.length}`, `${tr}: ${TREE_LABEL[tr]} ağacı (${count}/${all.length} biliniyor)`, () => jump('tree', tr), nav);
+    const b = btn(`${TREE_LABEL[tr]} ${count}/${all.length}`, `${TREE_LABEL[tr]} ağacı (${count}/${all.length} biliniyor)`, () => jump('tree', tr), nav);
     b.setAttribute('role', 'tab');
     b.setAttribute('aria-selected', String(ui.tree === tr));
     b.classList.toggle('active', ui.tree === tr);
@@ -456,7 +457,7 @@ export function renderResearch(panel: HTMLElement, state: GameState, viewer: Id,
     const t = TECH.get(x.tech)!;
     const r = act.appendChild(el('div', 'lp-job rp-proj'));
     r.dataset.tech = t.id;
-    const left = remaining(t, x.paid);
+    const left = leftOf(x);
     const tot = SCIENCE_POOLS.reduce((a, p) => a + (t.cost[p] ?? 0), 0);
     const done = tot - SCIENCE_POOLS.reduce((a, p) => a + left[p], 0);
     const eta = etaHours(rs, t.id, rate);
@@ -475,7 +476,7 @@ export function renderResearch(panel: HTMLElement, state: GameState, viewer: Id,
     });
   }
   // Tree list with a status filter and readable dependencies.
-  panel.appendChild(el('h4', 'rp-tree-head', `${ui.tree}: ${TREE_LABEL[ui.tree]}`)).dataset.role = 'rp-tree-head';
+  panel.appendChild(el('h4', 'rp-tree-head', TREE_LABEL[ui.tree])).dataset.role = 'rp-tree-head';
   const filt = panel.appendChild(el('div', 'lp-row rp-filter'));
   filt.dataset.role = 'rp-filter';
   for (const [k, label] of FILTERS) {
@@ -522,7 +523,7 @@ export function renderResearch(panel: HTMLElement, state: GameState, viewer: Id,
     // F6.2-04: the detail of the selected tech is shown once, under the graph.
   }
   // F5.0-07: sky knowledge (tree C): what the observatories found, and what they are doing.
-  if (ui.tree === 'C' && st.sky) {
+  if (ui.tree === 'space' && st.sky) {
     const sky = panel.appendChild(el('div', 'ep-pane rp-sky'));
     sky.dataset.role = 'sky';
     sky.appendChild(el('h4', undefined, 'Gökyüzü'));
@@ -555,7 +556,7 @@ function techDetail(
   box.appendChild(el('p', 'hint', `Maliyet: ${costText(t.cost)}`));
   if (t.req.length || t.anyOf.length) box.appendChild(el('p', 'hint', `Önkoşul: ${depsText(rs.done, t)}`)).dataset.role = 'prereq';
   const opens = TECHS.filter((x) => x.req.includes(t.id) || x.anyOf.includes(t.id));
-  if (opens.length) box.appendChild(el('p', 'hint', `Açtığı: ${opens.map((x) => `${x.tree}·${x.name}`).join(', ')}`)).dataset.role = 'unlocks';
+  if (opens.length) box.appendChild(el('p', 'hint', `Açtığı: ${opens.map((x) => x.name).join(', ')}`)).dataset.role = 'unlocks';
   if (s === 'locked') box.appendChild(el('p', 'warn', `Eksik: ${missingText(rs.done, t)}`));
   if (s === 'future') box.appendChild(el('p', 'hint', `Gelecek araç paketi (${t.future}): şimdi araştırılamaz; bağımlılık kimliği olarak listelenir.`));
   if (s === 'available' || s === 'locked') {

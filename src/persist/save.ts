@@ -19,17 +19,18 @@ import { canonicalDesign, DEFAULT_SPECIES, isDesignV1, upgradeDesign, type Speci
 import { initialFlora } from '../sim/biosphere';
 import { initialFauna } from '../sim/ecology';
 import { CAP_DAYS_PER_STORAGE, colonyFlows, newColony, newEconomy, LIFE_PERIOD_TICKS } from '../sim/life';
-import { BUILDING_TYPES } from '../sim/types';
+import { BUILDING_TYPES, SCIENCE_POOLS } from '../sim/types';
 import { PROFILE_PERMILLE, TANK_T, tankProfile, type Fluid } from '../sim/fluids';
 import { applyGeology, assay, distributeLegacyStock, grantStarterGrid, guaranteeStarter, hasLayerPort } from '../sim/economy';
-import { closePrereqs, defaultFocus, newResearch, starterTechs } from '../sim/research';
+import { closePrereqs, defaultFocus, newResearch, starterTechs, TECH } from '../sim/research';
+import { equipAll, fitKnown, FITS, sortFits } from '../sim/fits';
 import { aiStyle, defaultStyle } from '../sim/architecture';
 import { targetTempK } from '../sim/environment';
 import { assignClimates, fittedGreenhouse } from '../sim/worldgen';
-import type { Body, Colony, PoliticalState, ResearchState } from '../sim/types';
+import type { Body, Colony, PoliticalState, ResearchState, SciencePoints } from '../sim/types';
 
 export const SAVE_FORMAT = 'genesis-save';
-export const SAVE_VERSION = 24;
+export const SAVE_VERSION = 25;
 
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
@@ -470,6 +471,53 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
     (save.state as unknown as { schema: number }).schema = 24;
     return save;
   },
+  /**
+   * BİLİM-1 (DEC-0117, DEC-0119): technologies no longer work everywhere at once; what they did is built into plants. An older
+   * save keeps every gain it had: all its plants (standing and on order) carry the equipment of its finished technologies. A
+   * running project is finished at the price it was begun at; points, projects, queue and orders stay as they are.
+   */
+  24: (save) => {
+    const state = save.state as unknown as GameState;
+    (state as unknown as { schema: number }).schema = 25;
+    for (const st of state.states) {
+      const rs = st.research;
+      if (!rs) continue;
+      for (const x of rs.projects) {
+        const was = COST_V24[x.tech];
+        if (was && SCIENCE_POOLS.some((p) => (was[p] ?? 0) !== (TECH.get(x.tech)!.cost[p] ?? 0))) x.cost = { ...was };
+      }
+      equipAll(state, st);
+      const known = FITS.filter((f) => !f.flat && fitKnown(st, f));
+      for (const col of st.life?.colonies ?? [])
+        for (const o of col.orders) {
+          const fits = o.kind === 'build' && o.complex !== undefined && o.module === undefined ? known.filter((f) => f.types.includes(o.building!)).map((f) => f.id) : [];
+          if (fits.length) o.fits = sortFits(fits);
+        }
+    }
+    return save;
+  },
+};
+/** Prices of save version 24 where they differ from today's (running projects keep them). */
+const COST_V24: Readonly<Record<string, Partial<SciencePoints>>> = {
+  A_HUSBANDRY: { bio: 80 },
+  A_SOLVENT: { bio: 80, tech: 20 },
+  A_EXOBIO: { bio: 220 },
+  B_GEO_SURVEY: { tech: 140 },
+  B_DEEP_SURVEY: { tech: 200 },
+  B_REFINING: { tech: 120 },
+  B_ALLOYS: { tech: 150 },
+  B_RARE: { tech: 260 },
+  B_SEPARATION: { tech: 180 },
+  B_STORAGE: { tech: 90 },
+  B_PHOTOVOLTAIC: { tech: 110 },
+  B_LOGISTICS: { tech: 90, bio: 10 },
+  B_MATERIALS: { tech: 220 },
+  B_PROPELLANT: { tech: 300, bio: 60 },
+  C_CELESTIAL: { space: 150 },
+  C_INSTRUMENTS: { space: 60, tech: 60 },
+  C_ASTRONOMY: { space: 220 },
+  C_VEHICLES: { tech: 90, space: 20 },
+  C_FLIGHT: { space: 200, tech: 150 },
 };
 
 /** Split an F2.1 global life stock into per-body colonies, keeping the totals exactly (largest remainder by population). */

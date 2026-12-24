@@ -8,6 +8,7 @@ import { depositKnowledge, oreKnowledge, RESOURCE_SYMBOL } from '../src/sim/know
 import { colonyFlows } from '../src/sim/life';
 import { mineOptions } from '../src/sim/mining';
 import { comesWith, FAMILIES, FAMILY_IDS, gradeYield, isFamily, KEPT, layOre, METHODS, methodOf, oreMass, plainOre, TOTAL_WEIGHT, usualGrade } from '../src/sim/ores';
+import { equipAll } from '../src/sim/fits';
 import { TECH, validateCatalog } from '../src/sim/research';
 import { hashState, Session } from '../src/sim/session';
 import { DEFAULT_SPECIES, type SpeciesDesign } from '../src/sim/species';
@@ -171,6 +172,8 @@ describe('E1 one ore, several components', () => {
     w.sec.buildings.geothermal = (w.sec.buildings.geothermal ?? 0) + 1;
     w.sec.buildings.pylon = 1;
     reconcileAll(w.s.state);
+    // BİLİM-1: separation is done by a refinery with the separation module: built in by the test.
+    equipAll(w.s.state, w.st);
     const ore = w.v().ore!;
     const start = { nickel: w.col.stock.nickel ?? 0, gold: w.col.stock.gold ?? 0 };
     const got = { nickel: 0, gold: 0 };
@@ -255,7 +258,7 @@ describe('E1 knowledge, views, saves', () => {
     const old = structuredClone(s) as unknown as { schema: number; bodies: Body[] };
     old.schema = 16;
     for (const b of old.bodies) { if (b.geology) b.geology = 2; for (const v of b.veins ?? []) delete v.ore; }
-    const text = createSave(old as never, []).replace(/"version":24/, '"version":16');
+    const text = createSave(old as never, []).replace(/"version":25/, '"version":16');
     const a = loadSave(text);
     expect(a.migratedFrom).toBe(16);
     for (const [k, b] of a.state.bodies.entries()) {
@@ -264,7 +267,7 @@ describe('E1 knowledge, views, saves', () => {
     }
     const once = createSave(a.state, []);
     expect(createSave(loadSave(once).state, [])).toBe(once);
-    expect(hashState(loadSave(once.replace(/"version":24/, '"version":16')).state)).toBe(hashState(a.state));
+    expect(hashState(loadSave(once.replace(/"version":25/, '"version":16')).state)).toBe(hashState(a.state));
     const v = home(s).veins![0]!;
     for (const bad of [undefined, { g: 0 }, { g: 900_000, with: [['gold', 200_000]] }, { g: 1000, with: [[v.resource, 5]] }, { g: 1000, with: [] }, { g: 1000, with: [['gold', 1], ['gold', 1]] }, { g: 1000, with: [['foo', 1]] }]) {
       v.ore = bad as never;

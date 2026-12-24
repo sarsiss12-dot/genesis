@@ -1,61 +1,63 @@
 /**
- * Research core (F5.0-04): a data-driven science catalogue in three trees,
- * three shared point pools, projects with reserved (invested) points, a queue,
- * pause/cancel, one-time site rewards and per-species starting knowledge.
+ * Research core (F5.0-04, BİLİM-1): a data-driven science catalogue in three main trees, three stored point pools that are
+ * never exchanged for each other, teams that work on several projects side by side, a queue, branch priority, one-time site
+ * rewards and per-species starting knowledge.
  *
- * Trees (sub-groups of the science tree; social/political trees come later):
- *   A  Yaşam ve Çevre                  (mostly Biological points)
- *   B  Madde, Enerji ve Mühendislik    (mostly Technical points)
- *   C  Uzay, Hareket ve Algılama       (mostly Spatial points)
+ * The three trees (DEC-0116; `tree`, not the letter an old id begins with, says where a technology belongs):
+ *   space   Uzay                      (mostly Uzaysal points)
+ *   planet  Gezegen                   (mostly Teknik points)
+ *   life    Yaşam ve İleri Bilimler   (mostly Biyolojik points; advanced physics is technical by nature)
  * No eras: the order is the player's choice.
  *
- * Points come only from real operation: staffed and powered laboratories
- * (biolab -> bio, techlab -> tech, observatory -> space) and a small open
- * research trickle of every colony (so a colony without labs is never
- * softlocked), plus one-time sample/anomaly rewards from scout surveys.
+ * Points come only from real operation: staffed and powered laboratories (biolab -> bio, techlab -> tech, observatory ->
+ * space) and a small open research trickle of every colony (so a colony without labs is never softlocked), plus one-time
+ * sample/anomaly rewards from scout surveys. They are worked into a project by teams: the same laboratories, their people
+ * and power bound how much an hour can take in (`capacity`), so knowledge does not appear the moment the points are there.
  *
- * Cancel policy: every invested point returns to the pool (the points were
- * really produced; nothing is created or lost twice). Pausing keeps the
- * investment. Projects progress only on the simulation hour (pause, speed,
- * save/replay give the same result).
+ * No technology is a bonus (DEC-0117): each opens a real thing (building, equipment, recipe, vehicle part, resource,
+ * medium, layer, measurement). The list of what it opens is read from the catalogues that use it (sim/unlocks), never
+ * written here. What already stands is not improved by a finished technology; new equipment is ordered (sim/fits).
  *
- * Every researchable technology changes a real rule read by the simulation
- * (gate or rate). Technologies flagged `future` are dependency ids for the
- * vehicle packages (F6/F7) and cannot be researched yet.
+ * Cancel policy: every invested point returns to the pool (the points were really produced; nothing is created or lost
+ * twice). Pausing keeps the investment. Projects progress only on the simulation hour (pause, speed, save/replay give the
+ * same result). `ResearchProject.paid` is the one progress account.
+ *
+ * Technologies flagged `future` are dependency ids for later packages (F7) and cannot be researched yet.
  */
 import { hasTech } from './researchState';
 import { designOf } from './speciesRules';
 import { moves, speciesEffects } from './species';
 import type { TickEvent } from './events';
-import { SCIENCE_POOLS, type Body, type BuildingType, type GameState, type Id, type PoliticalState, type ResearchFocus, type ResearchState, type SciencePoints, type SciencePool } from './types';
+import { SCIENCE_POOLS, type Body, type BuildingType, type GameState, type Id, type PoliticalState, type ResearchFocus, type ResearchProject, type ResearchState, type SciencePoints, type SciencePool } from './types';
 
 export { hasTech };
 
-export type TechTree = 'A' | 'B' | 'C';
-export const TREE_LABEL: Record<TechTree, string> = { A: 'Yaşam ve Çevre', B: 'Madde, Enerji ve Mühendislik', C: 'Uzay, Hareket ve Algılama' };
+export type TechTree = ResearchFocus;
+export const TREES: readonly TechTree[] = ['space', 'planet', 'life'];
+export const TREE_LABEL: Record<TechTree, string> = { space: 'Uzay', planet: 'Gezegen', life: 'Yaşam ve İleri Bilimler' };
+export const TREE_POOL: Record<TechTree, SciencePool> = { space: 'space', planet: 'tech', life: 'bio' };
+/** Branches of the trees (specialisations; regions of the graph). */
+export const BRANCHES = {
+  sky: { tree: 'space', label: 'Gökbilim' },
+  sense: { tree: 'space', label: 'Algılama' },
+  flight: { tree: 'space', label: 'Uçuş ve fırlatma' },
+  ground: { tree: 'planet', label: 'Yerbilim ve maden' },
+  build: { tree: 'planet', label: 'İnşaat ve yerleşim' },
+  industry: { tree: 'planet', label: 'Sanayi' },
+  energy: { tree: 'planet', label: 'Enerji' },
+  move: { tree: 'planet', label: 'Tarım ve ulaşım' },
+  ecology: { tree: 'life', label: 'Biyoloji ve çevre' },
+  adapt: { tree: 'life', label: 'Uyum ve yaşam desteği' },
+  physics: { tree: 'life', label: 'İleri fizik ve kimya' },
+} as const satisfies Record<string, { tree: TechTree; label: string }>;
+export type Branch = keyof typeof BRANCHES;
 export const POOL_LABEL: Record<SciencePool, string> = { bio: 'Biyolojik', tech: 'Teknik', space: 'Uzaysal' };
 export const POOL_GLYPH: Record<SciencePool, string> = { bio: 'B', tech: 'T', space: 'U' };
-
-/** Rule targets a technology can scale (permille bonus added to 1000). */
-export type RateTarget = 'mine' | 'refine' | 'solar' | 'battery' | 'storage' | 'farm' | 'wild' | 'pump' | 'buildLand' | 'buildLiquid' | 'survey' | 'sci_bio' | 'sci_tech' | 'sci_space' | 'detect' | 'collect';
-export type TechEffect =
-  | { kind: 'building'; building: BuildingType }
-  | { kind: 'recipe'; recipe: string }
-  | { kind: 'rareMining' }
-  /** ENDÜSTRİ-1: a refinery wins further components from the ore its mines dig. */
-  | { kind: 'separation' }
-  | { kind: 'excavate' }
-  | { kind: 'crossHabitat'; medium: 'land' | 'liquid' }
-  | { kind: 'rate'; target: RateTarget; permille: number }
-  | { kind: 'sight'; medium: 'land' | 'liquid' }
-  | { kind: 'knowledge'; what: 'measured' | 'deep' | 'deepest' | 'orbits' }
-  | { kind: 'future'; text: string }
-  /** F6.0: unlocks vehicle parts/classes (data: sim/vehicles). */
-  | { kind: 'vehicle'; text: string };
 
 export interface TechDef {
   id: string;
   tree: TechTree;
+  branch: Branch;
   name: string;
   info: string;
   cost: Partial<SciencePoints>;
@@ -63,53 +65,54 @@ export interface TechDef {
   req: string[];
   /** At least one of these must be done when non-empty (OR). */
   anyOf: string[];
-  effects: TechEffect[];
   /** Dependency id for a later package: listed, never researchable here. */
-  future?: 'F6' | 'F7';
+  future?: 'F7';
+  /** Why less than 60 % of the price is the tree's own science (needed when it is). */
+  mixed?: string;
 }
 
-const T = (id: string, tree: TechTree, name: string, info: string, cost: Partial<SciencePoints>, req: string[], anyOf: string[], effects: TechEffect[], future?: 'F6' | 'F7'): TechDef => ({ id, tree, name, info, cost, req, anyOf, effects, ...(future ? { future } : {}) });
+const T = (id: string, branch: Branch, name: string, info: string, cost: Partial<SciencePoints>, req: string[] = [], anyOf: string[] = [], more: Pick<TechDef, 'future' | 'mixed'> = {}): TechDef => ({ id, tree: BRANCHES[branch].tree, branch, name, info, cost, req, anyOf, ...more });
 
 /** The catalogue (stable ids; order = display order inside a tree). */
 export const TECHS: readonly TechDef[] = [
-  // A — Life and environment
-  T('A_ECOLOGY', 'A', 'Ekoloji analizi', 'Yerli yaşamın döngülerini ölçer: yabani hasat verimi +%15.', { bio: 60 }, [], [], [{ kind: 'rate', target: 'wild', permille: 150 }]),
-  T('A_HUSBANDRY', 'A', 'Sürdürülebilir besin', 'Ekim, kapalı yetiştirme ve su kafesleri planlaması: çiftlik/yetiştirme verimi +%10.', { bio: 80 }, [], [], [{ kind: 'rate', target: 'farm', permille: 100 }]),
-  T('A_SOLVENT', 'A', 'Çözücü kimyası ve tolerans', 'Yaşam sıvısının saflaştırılması: pompa verimi +%20; çevre toplayıcı verimi +%20.', { bio: 80, tech: 20 }, ['A_ECOLOGY'], [], [{ kind: 'rate', target: 'collect', permille: 200 }, { kind: 'rate', target: 'pump', permille: 200 }]),
-  T('A_LAND_LIFE', 'A', 'Kara yaşam desteği', 'Kapalı kara habitatları: kendi ortamı sıvı olan tür, sahip olduğu kara sektörlerinde inşa edebilir.', { bio: 150, tech: 60 }, ['A_ECOLOGY', 'B_LAND_BUILD'], [], [{ kind: 'crossHabitat', medium: 'land' }]),
-  T('A_AQUA_LIFE', 'A', 'Sucul yaşam desteği', 'Basınçlı sualtı habitatları: kara türü sahip olduğu sıvı sektörlerin tabanında inşa edebilir.', { bio: 150, tech: 60 }, ['A_ECOLOGY', 'B_SUBSEA_BUILD'], [], [{ kind: 'crossHabitat', medium: 'liquid' }]),
-  T('A_BIOMASS', 'A', 'Biyokütle prensibi', 'Organik kütlenin yönetimi: çiftlik/yetiştirme verimi +%10; biyo-organik üretim tarzında endüstriyel biyokütle (besin fazlası + çözücü + karbon) ve organik araç parçaları.', { bio: 160, tech: 40 }, ['A_HUSBANDRY'], [], [{ kind: 'rate', target: 'farm', permille: 100 }, { kind: 'vehicle', text: 'biyo-organik araç parçaları ve endüstriyel biyokütle' }]),
-  T('A_EXOBIO', 'A', 'Deneysel biyoloji', 'Biyoloji laboratuvarı verimi +%25.', { bio: 220 }, [], ['A_BIOMASS', 'A_SOLVENT'], [{ kind: 'rate', target: 'sci_bio', permille: 250 }]),
-  // B — Matter, energy and engineering
-  T('B_GEOLOGY', 'B', 'Temel jeoloji', 'Numune alma yöntemi: kâşif yatak analizi %33 daha kısa.', { tech: 40 }, [], [], [{ kind: 'rate', target: 'survey', permille: 500 }]),
-  T('B_GEO_SURVEY', 'B', 'İleri jeoloji (ölçüm)', 'Analiz edilen yataklar tahmin yerine ölçülmüş kesin değerle bilinir.', { tech: 140 }, ['B_GEOLOGY'], [], [{ kind: 'knowledge', what: 'measured' }]),
-  T('B_LAND_BUILD', 'B', 'Kara inşaatı', 'Kara zemininde iş emirleri %15 daha hızlı.', { tech: 60 }, [], [], [{ kind: 'rate', target: 'buildLand', permille: 150 }]),
-  T('B_SUBSEA_BUILD', 'B', 'Sualtı inşaatı', 'Sıvı sektör tabanında iş emirleri %15 daha hızlı.', { tech: 60 }, [], [], [{ kind: 'rate', target: 'buildLiquid', permille: 150 }]),
-  T('B_UNDERGROUND', 'B', 'Yeraltı mühendisliği', 'Yeraltı kazı yuvası açma emri verilebilir; Sualtı inşaatı ile deniz tabanının altında da (sucul tür veya Sucul yaşam desteği).', { tech: 160 }, ['B_GEOLOGY'], ['B_LAND_BUILD', 'B_SUBSEA_BUILD'], [{ kind: 'excavate' }]),
-  T('B_DEEP_SURVEY', 'B', 'Katmanlı sondaj', 'Keşif ekibi veya numune sondalı araç bir karonun yeraltını ayrı bir derin taramayla analiz edebilir.', { tech: 200 }, ['B_GEO_SURVEY', 'B_UNDERGROUND'], [], [{ kind: 'knowledge', what: 'deep' }]),
-  T('B_EXTRACTION', 'B', 'Verimli çıkarım', 'Maden çıkarım hızı +%25; çevre toplayıcı verimi +%30.', { tech: 100 }, ['B_GEOLOGY'], [], [{ kind: 'rate', target: 'collect', permille: 300 }, { kind: 'rate', target: 'mine', permille: 250 }]),
-  T('B_REFINING', 'B', 'Verimli rafinaj', 'Rafineri ve atölye parti hızı +%25; refrakter ve seramik/cam tarifleri.', { tech: 120 }, ['B_EXTRACTION'], [], [{ kind: 'rate', target: 'refine', permille: 250 }]),
-  T('B_ALLOYS', 'B', 'Hafif alaşımlar', 'Rafineride hafif alaşım ve yüksek dayanımlı alaşım tarifleri açılır.', { tech: 150 }, ['B_REFINING'], [], [{ kind: 'recipe', recipe: 'alloy' }]),
-  T('B_RARE', 'B', 'Nadir element çıkarımı', 'İridyum, platin, tungsten, altın, lityum, uranyum ve nadir toprak cevheri madenle çıkarılabilir; nükleer yakıt ve reaktör açılır.', { tech: 260 }, ['B_REFINING', 'B_GEO_SURVEY'], [], [{ kind: 'building', building: 'reactor' }, { kind: 'rareMining' }]),
-  T('B_SEPARATION', 'B', 'Yan ürün ayrıştırma', 'Çalışan bir rafineri, madenlerin çıkardığı cevherden ölçülmüş yan bileşenleri de ayırır (rafineri işinden pay alır). Ayrılmayan bileşen artık yığınında kalır ve sonradan geri kazanılır.', { tech: 180 }, ['B_RARE'], [], [{ kind: 'separation' }]),
-  T('B_SOLAR', 'B', 'Güneş toplayıcıları', 'Güneş toplayıcısı inşa edilebilir.', { tech: 50 }, [], [], [{ kind: 'building', building: 'solar' }]),
-  T('B_GEOTHERMAL', 'B', 'Jeotermal ve hidrotermal enerji', 'Jeotermal santral / hidrotermal baca inşa edilebilir.', { tech: 60 }, [], [], [{ kind: 'building', building: 'geothermal' }]),
-  T('B_STORAGE', 'B', 'Enerji depolama', 'Batarya kapasitesi +%50; batarya hücresi tarifleri.', { tech: 90 }, [], ['B_SOLAR', 'B_GEOTHERMAL'], [{ kind: 'rate', target: 'battery', permille: 500 }]),
-  T('B_PHOTOVOLTAIC', 'B', 'Fotovoltaik verim', 'Güneş toplayıcı çıkışı +%20.', { tech: 110 }, ['B_SOLAR'], [], [{ kind: 'rate', target: 'solar', permille: 200 }]),
-  T('B_LOGISTICS', 'B', 'Depo ve stok düzeni', 'Katı depo kapasitesi +%25.', { tech: 90, bio: 10 }, [], [], [{ kind: 'rate', target: 'storage', permille: 250 }]),
-  T('B_MATERIALS', 'B', 'Malzeme fiziği', 'Teknik laboratuvar verimi +%25; yarı iletken, elektronik bileşen ve kompozit tarifleri.', { tech: 220 }, [], ['B_REFINING', 'B_PHOTOVOLTAIC'], [{ kind: 'rate', target: 'sci_tech', permille: 250 }]),
-  T('B_PROPELLANT', 'B', 'Yerel yakıt hazırlama', 'Rafineride sentetik yakıt (3 karbon → 1 t; karbon kıtsa pahalı metan, amonyak veya su yolu) ve sentetik yakıt motoru. Uzay itici maddesi değildir (F7).', { tech: 300, bio: 60 }, ['B_REFINING', 'A_SOLVENT'], [], [{ kind: 'recipe', recipe: 'fuel' }, { kind: 'vehicle', text: 'sentetik yakıt motoru' }]),
-  // C — Space, motion and sensing
-  T('C_OBSERVATION', 'C', 'Gözlem', 'Gözlemevi inşa edilebilir (Uzaysal bilim ve gök taraması).', { space: 30 }, [], [], [{ kind: 'building', building: 'observatory' }]),
-  T('C_OPTICS', 'C', 'Optik algılama', 'Karadaki birimlerin görüşü +1 sektör.', { space: 80, tech: 20 }, ['C_OBSERVATION'], [], [{ kind: 'sight', medium: 'land' }]),
-  T('C_SONAR', 'C', 'Akustik algılama (sonar)', 'Sıvıdaki birimlerin algılaması +1 sektör.', { space: 60, bio: 30 }, [], ['C_OBSERVATION', 'A_ECOLOGY'], [{ kind: 'sight', medium: 'liquid' }]),
-  T('C_CELESTIAL', 'C', 'Göksel ölçüm ve takip', 'Gözlemevleri gökcisimlerini iki kat hızlı tespit eder ve yörüngelerini ölçer.', { space: 150 }, ['C_OBSERVATION'], [], [{ kind: 'rate', target: 'detect', permille: 1000 }, { kind: 'knowledge', what: 'orbits' }]),
-  T('C_INSTRUMENTS', 'C', 'Bilimsel aletler', 'Tüm laboratuvar ve gözlemevi verimi +%10. Derin tarama 1.200 m altındaki sinyalleri de ayırt edebilir (karo yeniden taranır).', { space: 60, tech: 60 }, ['C_OBSERVATION', 'B_GEOLOGY'], [], [{ kind: 'rate', target: 'sci_bio', permille: 100 }, { kind: 'rate', target: 'sci_tech', permille: 100 }, { kind: 'rate', target: 'sci_space', permille: 100 }, { kind: 'knowledge', what: 'deepest' }]),
-  T('C_ASTRONOMY', 'C', 'Uzay bilimi', 'Gözlemevi verimi +%25.', { space: 220 }, ['C_CELESTIAL'], [], [{ kind: 'rate', target: 'sci_space', permille: 250 }]),
-  T('C_VEHICLES', 'C', 'Yerel taşıtlar', 'Atölyede (mekanik) veya biyolaboratuvarda (biyo-organik) yerel araç üretimi: türün ortamında kara / su üstü / sualtı keşif ve taşıma araçları. Öteki ortam için yaşam desteği araştırması gerekir.', { tech: 90, space: 20 }, [], ['B_LAND_BUILD', 'B_SUBSEA_BUILD'], [{ kind: 'vehicle', text: 'yerel araç tasarımı ve üretimi' }]),
-  T('C_FLIGHT', 'C', 'Atmosferik uçuş', 'Atmosferik uçak gövdesi, pervane/kanat (yeterli atmosferde). Yörüngeye çıkmaz.', { space: 200, tech: 150 }, ['C_OPTICS', 'B_MATERIALS', 'C_VEHICLES'], [], [{ kind: 'vehicle', text: 'atmosferik uçak sınıfı' }]),
-  T('C_LAUNCH', 'C', 'Basit fırlatma araştırması', 'Gelecek araç paketi (F7): mekanik/organik fırlatma.', { space: 300, tech: 200 }, ['C_FLIGHT', 'B_PROPELLANT'], [], [{ kind: 'future', text: 'fırlatma F7 paketinde' }], 'F7'),
-  T('C_ORBIT', 'C', 'Yörünge prensibi', 'Gelecek araç paketi (F7): park yörüngesi, manevra ve yakıt.', { space: 400 }, ['C_LAUNCH', 'C_CELESTIAL'], [], [{ kind: 'future', text: 'yörünge ve transfer F7 paketinde' }], 'F7'),
+  // Uzay
+  T('C_OBSERVATION', 'sky', 'Gözlem', 'Gökyüzünü düzenli izlemenin yöntemi. Gözlemevi kurulabilir: Uzaysal bilim ve gök taraması.', { space: 30 }),
+  T('C_CELESTIAL', 'sky', 'Göksel ölçüm ve takip', 'Cisimlerin hızı ve yolu ölçülür: gözlemevleri yörüngeleri belirleyebilir. Geniş alan kamerası kurulabilir.', { space: 150, tech: 40 }, ['C_OBSERVATION']),
+  T('C_ASTRONOMY', 'sky', 'Uzay bilimi', 'Işığın bileşimi okunur: gözlemevine tayfölçer kurulabilir.', { space: 180, tech: 45 }, ['C_CELESTIAL']),
+  T('C_INSTRUMENTS', 'sky', 'Bilimsel aletler', 'Ayarlı aletler: derin tarama 1.200 m altındaki sinyalleri ayırt edebilir (karo yeniden taranır); laboratuvarlara hassas ölçüm takımı kurulabilir.', { space: 80, tech: 40 }, ['C_OBSERVATION', 'B_GEOLOGY']),
+  T('C_OPTICS', 'sense', 'Optik algılama', 'Mercek ve ayna: araçlara optik algılayıcı takılır; donatım tezgâhı karadaki ekiplere optik takım verir.', { space: 80, tech: 20 }, ['C_OBSERVATION']),
+  T('C_SONAR', 'sense', 'Akustik algılama (sonar)', 'Sesle görme: araçlara sonar takılır; donatım tezgâhı sıvıdaki ekiplere dinleme takımı verir.', { space: 60, bio: 30 }, [], ['C_OBSERVATION', 'A_ECOLOGY']),
+  T('C_FLIGHT', 'flight', 'Atmosferik uçuş', 'Uçak sınıfı: gövde, kanat ve pervane ya da canlı süzülen gövde (yeterli atmosferde). Yörüngeye çıkmaz.', { space: 220, tech: 130 }, ['C_OPTICS', 'C_VEHICLES'], ['B_MATERIALS', 'A_BIOMASS']),
+  T('C_LAUNCH', 'flight', 'Basit fırlatma araştırması', 'Planlanan: mekanik veya organik fırlatma.', { space: 300, tech: 200 }, ['C_FLIGHT', 'B_PROPELLANT'], [], { future: 'F7' }),
+  T('C_ORBIT', 'flight', 'Yörünge prensibi', 'Planlanan: park yörüngesi, manevra ve yakıt.', { space: 400, tech: 100 }, ['C_LAUNCH', 'C_CELESTIAL'], [], { future: 'F7' }),
+  // Gezegen
+  T('B_GEOLOGY', 'ground', 'Temel jeoloji', 'Kayacı okuma ve numune alma yöntemi: numune tezgâhı kurulabilir, araçlara numune sondası takılır.', { tech: 40 }),
+  T('B_GEO_SURVEY', 'ground', 'İleri jeoloji (ölçüm)', 'Analiz edilen yataklar tahmin yerine ölçülmüş kesin değerle bilinir.', { tech: 110, space: 30 }, ['B_GEOLOGY']),
+  T('B_EXTRACTION', 'ground', 'Kaya kesme ve emiş', 'Derin sondaj başlığı ve basınçlı emiş kolu üretilebilir; madene ve toplayıcıya ayrı ayrı takılır.', { tech: 100 }, ['B_GEOLOGY']),
+  T('B_UNDERGROUND', 'ground', 'Yeraltı mühendisliği', 'Yeraltı kazı yuvası açma emri verilebilir; Sualtı inşaatı ile deniz tabanının altında da (sucul tür veya Sucul yaşam desteği).', { tech: 160 }, ['B_GEOLOGY'], ['B_LAND_BUILD', 'B_SUBSEA_BUILD']),
+  T('B_DEEP_SURVEY', 'ground', 'Katmanlı sondaj', 'Keşif ekibi veya numune sondalı araç bir karonun yeraltını ayrı bir derin taramayla analiz edebilir.', { tech: 160, space: 40 }, ['B_GEO_SURVEY', 'B_UNDERGROUND']),
+  T('B_RARE', 'ground', 'Nadir element çıkarımı', 'İridyum, platin, tungsten, altın, lityum, uranyum ve nadir toprak cevheri madenle çıkarılabilir; nükleer yakıt ve reaktör açılır.', { tech: 200, space: 60 }, ['B_REFINING', 'B_GEO_SURVEY']),
+  T('B_LAND_BUILD', 'build', 'Kara inşaatı', 'Kara iş makineleri parkı kurulabilir; parkın makineleri karadaki şantiyelere gider.', { tech: 60 }),
+  T('B_SUBSEA_BUILD', 'build', 'Sualtı inşaatı', 'Dalgıç iş makineleri parkı kurulabilir; parkın makineleri sıvı tabanındaki şantiyelere gider.', { tech: 60 }),
+  T('B_LOGISTICS', 'build', 'Depo ve stok düzeni', 'Depoya yüksek raf sistemi, sektöre iki yuvalı kompleks gövdesi kurulabilir.', { tech: 80, bio: 20 }),
+  T('B_REFINING', 'industry', 'Fırın ve takım tezgâhı', 'Refrakter ve seramik/cam üretilebilir. Rafineriye ark fırını, atölyeye takım tezgâhı hattı kurulabilir.', { tech: 95, bio: 25 }, ['B_GEOLOGY'], ['B_EXTRACTION', 'A_SOLVENT']),
+  T('B_ALLOYS', 'industry', 'Hafif alaşımlar', 'Rafineride hafif alaşım ve yüksek dayanımlı alaşım üretilebilir.', { tech: 130 }, ['B_REFINING']),
+  T('B_SEPARATION', 'industry', 'Yan ürün ayrıştırma', 'Rafineriye ayırma modülü kurulabilir: modüllü rafineri, madenlerin çıkardığı cevherden ölçülmüş yan bileşenleri de ayırır (rafineri işinden pay alır). Ayrılmayan bileşen artık yığınında kalır ve sonradan geri kazanılır.', { tech: 140, bio: 40 }, ['B_RARE']),
+  T('B_PROPELLANT', 'industry', 'Yerel yakıt hazırlama', 'Rafineride sentetik yakıt (3 karbon → 1 t; karbon kıtsa pahalı metan, amonyak veya su yolu) ve sentetik yakıt motoru. Uzay itici maddesi değildir (F7).', { tech: 270, bio: 90 }, ['B_REFINING', 'A_SOLVENT']),
+  T('B_SOLAR', 'energy', 'Güneş toplayıcıları', 'Güneş toplayıcısı kurulabilir.', { tech: 50 }),
+  T('B_GEOTHERMAL', 'energy', 'Jeotermal ve hidrotermal enerji', 'Jeotermal santral / hidrotermal baca kurulabilir.', { tech: 60 }),
+  T('B_STORAGE', 'energy', 'Enerji depolama', 'Batarya hücresi üretilebilir; bataryaya yoğun hücre rafı kurulabilir.', { tech: 70, bio: 20 }, [], ['B_SOLAR', 'B_GEOTHERMAL']),
+  T('B_PHOTOVOLTAIC', 'energy', 'Fotovoltaik panel', 'Güneş toplayıcısına yarı iletken panel kurulabilir.', { tech: 85, space: 25 }, ['B_SOLAR']),
+  T('A_HUSBANDRY', 'move', 'Kapalı yetiştirme', 'Çiftlik ve yetiştirme birimine kapalı sera (sıvıda kafes ve yosun rafı) kurulabilir.', { tech: 50, bio: 30 }),
+  T('C_VEHICLES', 'move', 'Yerel taşıtlar', 'Atölyede (mekanik) veya biyolaboratuvarda (biyo-organik) yerel araç üretimi: türün ortamında kara / su üstü / sualtı keşif ve taşıma araçları. Öteki ortam için yaşam desteği araştırması gerekir.', { tech: 85, space: 25 }, [], ['B_LAND_BUILD', 'B_SUBSEA_BUILD']),
+  // Yaşam ve İleri Bilimler
+  T('A_ECOLOGY', 'ecology', 'Ekoloji analizi', 'Yerli yaşamın döngüleri ölçülür: ekoloji istasyonu kurulabilir.', { bio: 60 }),
+  T('A_BIOMASS', 'ecology', 'Biyokütle prensibi', 'Organik kütlenin yönetimi: biyokültür tankı kurulabilir; biyo-organik üretimde endüstriyel biyokütle (besin fazlası + çözücü + karbon) ve organik araç parçaları açılır.', { bio: 160, tech: 40 }, ['A_HUSBANDRY']),
+  T('A_EXOBIO', 'ecology', 'Deneysel biyoloji', 'Kontrollü deney yöntemi: biyoloji laboratuvarına kültür odası kurulabilir.', { bio: 170, tech: 50 }, [], ['A_BIOMASS', 'A_SOLVENT']),
+  T('A_LAND_LIFE', 'adapt', 'Kara yaşam desteği', 'Kapalı kara habitatları: kendi ortamı sıvı olan tür, sahip olduğu kara sektörlerinde inşa edebilir.', { bio: 150, tech: 60 }, ['A_ECOLOGY', 'B_LAND_BUILD']),
+  T('A_AQUA_LIFE', 'adapt', 'Sucul yaşam desteği', 'Basınçlı sualtı habitatları: kara türü sahip olduğu sıvı sektörlerin tabanında inşa edebilir.', { bio: 150, tech: 60 }, ['A_ECOLOGY', 'B_SUBSEA_BUILD']),
+  T('A_SOLVENT', 'physics', 'Çözücü kimyası', 'Yaşam sıvısının saflaştırılması: pompaya zar süzgeç, toplayıcıya soğurucu yatak kurulabilir; sıvıdaki çözünmüş tuzlar toplanabilir.', { bio: 75, tech: 25 }, ['A_ECOLOGY']),
+  T('B_MATERIALS', 'physics', 'Malzeme fiziği', 'Yarı iletken, elektronik bileşen ve kompozit üretilebilir; teknik laboratuvara elektron mikroskobu, sektöre üç yuvalı kompleks gövdesi kurulabilir.', { tech: 150, bio: 70 }, [], ['B_REFINING', 'B_PHOTOVOLTAIC'], { mixed: 'İleri fizik doğası gereği teknik ağırlıklıdır' }),
 ];
 export const TECH: ReadonlyMap<string, TechDef> = new Map(TECHS.map((t) => [t.id, t]));
 
@@ -122,10 +125,13 @@ export function validateCatalog(techs: readonly TechDef[] = TECHS): string[] {
   for (const t of techs) {
     if (ids.has(t.id)) errs.push(`${t.id}: duplicate id`);
     ids.add(t.id);
-    if (!/^[ABC]_[A-Z0-9_]+$/.test(t.id) || t.id[0] !== t.tree) errs.push(`${t.id}: id must start with its tree letter`);
-    if (!Object.values(t.cost).some((v) => (v ?? 0) > 0)) errs.push(`${t.id}: no cost`);
-    if (!t.effects.length) errs.push(`${t.id}: no effect`);
-    if (!t.future && t.effects.some((e) => e.kind === 'future')) errs.push(`${t.id}: future effect on a researchable technology`);
+    if (!/^[ABC]_[A-Z0-9_]+$/.test(t.id)) errs.push(`${t.id}: malformed id`);
+    if (BRANCHES[t.branch]?.tree !== t.tree) errs.push(`${t.id}: branch ${t.branch} is not of tree ${t.tree}`);
+    if (Object.values(t.cost).some((v) => !Number.isSafeInteger(v) || (v ?? 0) < 0)) errs.push(`${t.id}: malformed cost`);
+    const sum = Object.values(t.cost).reduce((a, v) => a + (v ?? 0), 0);
+    if (!sum) errs.push(`${t.id}: no cost`);
+    // DEC-0116: the tree's own science leads (60 % and more) unless the catalogue says why not.
+    else if ((t.cost[TREE_POOL[t.tree]] ?? 0) * 10 < sum * 6 && !t.mixed) errs.push(`${t.id}: own science below 60 %`);
   }
   for (const t of techs) for (const r of [...t.req, ...t.anyOf]) if (!ids.has(r)) errs.push(`${t.id}: unknown prerequisite ${r}`);
   // Reachability from nothing (detects cycles too): AND needs all, OR one.
@@ -146,8 +152,20 @@ export function validateCatalog(techs: readonly TechDef[] = TECHS): string[] {
 
 // ------------------------------------------------------------------ rules
 
+/** Projects every state can run side by side; one more for each TEAM_LABS working laboratories, TEAMS_MAX at most. */
 export const RESEARCH_PARALLEL = 3;
-export const RESEARCH_QUEUE_MAX = 8;
+export const TEAM_LABS = 4;
+export const TEAMS_MAX = 6;
+export const RESEARCH_QUEUE_MAX = 12;
+/**
+ * BİLİM-1 (DEC-0118): how much an hour can work into projects. A laboratory works LAB_WORK points in (three times what it
+ * finds: it also evaluates stock and what the field brought); without any, people work CIVIL_WORK in. One team takes in
+ * TEAM_WORK an hour, more in a larger establishment but ever less for each further laboratory (integer square root).
+ */
+export const LAB_WORK = 24;
+export const CIVIL_WORK = 6;
+export const TEAM_WORK = 12;
+export const TEAM_WORK_MAX = 60;
 /** Points per hour of one fully staffed and powered laboratory / observatory (F5.1-05: 6 -> 8). */
 export const LAB_RATE = 8;
 /** Open research of every colony (people asking questions): points per pool on an open hour. */
@@ -172,26 +190,6 @@ export const zeroPoints = (): SciencePoints => ({ bio: 0, tech: 0, space: 0 });
 /** Which science building a priority profile builds first (then the others). */
 export const LAB_ORDER: Record<ResearchFocus, readonly BuildingType[]> = { planet: ['techlab', 'biolab', 'observatory'], space: ['observatory', 'techlab', 'biolab'], life: ['biolab', 'techlab', 'observatory'] };
 
-/** Permille multiplier of a rule for a state (1000 without research). */
-export function techRate(st: Pick<PoliticalState, 'research'>, target: RateTarget): number {
-  if (!st.research) return 1000;
-  const done = st.research.done;
-  let hit = rateCache.get(done);
-  if (!hit || hit.n !== done.length || hit.last !== done[done.length - 1]) rateCache.set(done, (hit = { n: done.length, last: done[done.length - 1], v: new Map() }));
-  let v = hit.v.get(target);
-  if (v === undefined) {
-    v = 1000;
-    for (const id of done) for (const e of TECH.get(id)?.effects ?? []) if (e.kind === 'rate' && e.target === target) v += e.permille;
-    hit.v.set(target, v);
-  }
-  return v;
-}
-/** Derived from the list of known technologies, which only ever grows (or is replaced as a whole). */
-const rateCache = new WeakMap<readonly string[], { n: number; last: string | undefined; v: Map<RateTarget, number> }>();
-export function hasEffect(st: Pick<PoliticalState, 'research'>, pred: (e: TechEffect) => boolean): boolean {
-  if (!st.research) return true;
-  return st.research.done.some((id) => TECH.get(id)?.effects.some(pred));
-}
 /** Why a building type is locked for the state (null = allowed). */
 export function buildingLock(st: Pick<PoliticalState, 'research'>, b: BuildingType): string | null {
   const t = BUILDING_TECH[b];
@@ -201,9 +199,6 @@ export const canSeparate = (st: Pick<PoliticalState, 'research'>) => hasTech(st,
 export const canMineRare = (st: Pick<PoliticalState, 'research'>) => hasTech(st, 'B_RARE');
 export const canExcavate = (st: Pick<PoliticalState, 'research'>) => hasTech(st, 'B_UNDERGROUND');
 export const canCrossBuild = (st: Pick<PoliticalState, 'research'>, medium: 'land' | 'liquid') => hasTech(st, medium === 'land' ? 'A_LAND_LIFE' : 'A_AQUA_LIFE');
-/** Extra sight sectors of a unit in that medium. */
-export const sightBonus = (st: Pick<PoliticalState, 'research'>, medium: 'land' | 'liquid') => (st.research && hasTech(st, medium === 'land' ? 'C_OPTICS' : 'C_SONAR') ? 1 : 0);
-
 export type TechStatus = 'done' | 'active' | 'paused' | 'queued' | 'available' | 'locked' | 'future';
 export function techStatus(rs: ResearchState, t: TechDef): TechStatus {
   if (rs.done.includes(t.id)) return 'done';
@@ -227,6 +222,16 @@ export function remaining(t: TechDef, paid: SciencePoints): SciencePoints {
   for (const p of SCIENCE_POOLS) out[p] = Math.max(0, (t.cost[p] ?? 0) - paid[p]);
   return out;
 }
+/** What a running project costs: today's price, or the one it was begun at in an older save. */
+export const priceOf = (x: Pick<ResearchProject, 'tech' | 'cost'>): Partial<SciencePoints> => x.cost ?? TECH.get(x.tech)!.cost;
+/** What a running project still needs. */
+export function leftOf(x: ResearchProject): SciencePoints {
+  const out = zeroPoints();
+  const c = priceOf(x);
+  for (const p of SCIENCE_POOLS) out[p] = Math.max(0, (c[p] ?? 0) - x.paid[p]);
+  return out;
+}
+export const teamsOf = (rs: Pick<ResearchState, 'slots'>): number => rs.slots ?? RESEARCH_PARALLEL;
 export function costText(cost: Partial<SciencePoints>): string {
   return SCIENCE_POOLS.filter((p) => (cost[p] ?? 0) > 0)
     .map((p) => `${cost[p]} ${POOL_LABEL[p]}`)
@@ -237,7 +242,7 @@ export function costText(cost: Partial<SciencePoints>): string {
 export function startBlock(rs: ResearchState, techId: string, queue: boolean): string | null {
   const t = TECH.get(techId);
   if (!t) return `bilinmeyen teknoloji ${techId}`;
-  if (t.future) return `${t.name}: gelecek araç paketi (${t.future}); şimdi araştırılamaz`;
+  if (t.future) return `${t.name}: planlanan paket (${t.future}); şimdi araştırılamaz`;
   if (rs.done.includes(t.id)) return `${t.name} zaten biliniyor`;
   if (rs.projects.some((p) => p.tech === t.id)) return `${t.name} zaten araştırılıyor`;
   if (rs.queue.includes(t.id)) return `${t.name} zaten kuyrukta`;
@@ -245,11 +250,40 @@ export function startBlock(rs: ResearchState, techId: string, queue: boolean): s
   const ahead = queue ? [...rs.done, ...rs.projects.map((p) => p.tech), ...rs.queue] : rs.done;
   if (!prereqsMet(ahead, t)) return `önkoşul eksik: ${missingText(ahead, t)}`;
   if (queue) return rs.queue.length >= RESEARCH_QUEUE_MAX ? `kuyruk dolu (en fazla ${RESEARCH_QUEUE_MAX})` : null;
-  return rs.projects.length >= RESEARCH_PARALLEL ? `paralel proje sınırı dolu (${RESEARCH_PARALLEL}); kuyruğa ekleyin` : null;
+  return rs.projects.length >= teamsOf(rs) ? `bütün ekipler dolu (${teamsOf(rs)}); kuyruğa ekleyin` : null;
 }
 
-export type ResearchOp = 'start' | 'queue' | 'cancel' | 'pause' | 'resume' | 'focus';
-export const RESEARCH_OPS: readonly ResearchOp[] = ['start', 'queue', 'cancel', 'pause', 'resume', 'focus'];
+/**
+ * The way to a technology from what is known, running and queued: its missing prerequisites in an order that works, itself
+ * last. Of alternatives the one with the least points still to pay. null: a prerequisite belongs to a later package.
+ */
+export function chainFor(rs: Pick<ResearchState, 'done' | 'projects' | 'queue'>, techId: string): string[] | null {
+  const have = new Set([...rs.done, ...rs.projects.map((p) => p.tech), ...rs.queue]);
+  const way = (id: string, have: ReadonlySet<string>, open: readonly string[]): string[] | null => {
+    if (have.has(id)) return [];
+    const t = TECH.get(id);
+    if (!t || t.future || open.includes(id)) return null;
+    const out: string[] = [];
+    const sub = (r: string): string[] | null => way(r, new Set([...have, ...out]), [...open, id]);
+    for (const r of t.req) {
+      const w = sub(r);
+      if (!w) return null;
+      out.push(...w);
+    }
+    if (t.anyOf.length && !t.anyOf.some((r) => have.has(r) || out.includes(r))) {
+      const price = (l: string[]) => l.reduce((a, x) => a + SCIENCE_POOLS.reduce((b, p) => b + (TECH.get(x)!.cost[p] ?? 0), 0), 0);
+      const ways = t.anyOf.map(sub).filter((w): w is string[] => !!w);
+      if (!ways.length) return null;
+      out.push(...ways.reduce((a, w) => (price(w) < price(a) ? w : a)));
+    }
+    return [...out, id];
+  };
+  return way(techId, have, []);
+}
+
+/** 'chain': queue a technology with everything it still needs; 'up': to the front of the queue; 'prio': precedence for a tree (none: even). */
+export type ResearchOp = 'start' | 'queue' | 'cancel' | 'pause' | 'resume' | 'focus' | 'lock' | 'unlock' | 'prio' | 'up' | 'chain';
+export const RESEARCH_OPS: readonly ResearchOp[] = ['start', 'queue', 'cancel', 'pause', 'resume', 'focus', 'lock', 'unlock', 'prio', 'up', 'chain'];
 export const FOCI: readonly ResearchFocus[] = ['planet', 'space', 'life'];
 export const FOCUS_LABEL: Record<ResearchFocus, string> = { planet: 'Gezegensel gelişim', space: 'Gözlem ve uzaya hazırlık', life: 'Yaşam ve uyum' };
 
@@ -258,19 +292,43 @@ export function researchBlock(st: PoliticalState, op: ResearchOp, tech: string |
   const rs = st.research;
   if (!rs) return 'bu dünyada araştırma sistemi yok (klasik kip)';
   if (op === 'focus') return focus && FOCI.includes(focus) ? null : 'geçersiz öncelik';
+  if (op === 'prio') return focus === undefined || FOCI.includes(focus) ? null : 'geçersiz öncelik';
   if (!tech) return 'teknoloji belirtilmedi';
+  if (op === 'chain') {
+    if (!TECH.has(tech)) return `bilinmeyen teknoloji ${tech}`;
+    const way = chainFor(rs, tech);
+    if (!way) return `${TECH.get(tech)!.name}: planlanan pakete bağlı; şimdi araştırılamaz`;
+    if (!way.length) return `${TECH.get(tech)!.name} zaten biliniyor, araştırılıyor veya kuyrukta`;
+    return rs.queue.length + way.length > RESEARCH_QUEUE_MAX ? `kuyrukta ${way.length} yer gerekir (en fazla ${RESEARCH_QUEUE_MAX})` : null;
+  }
+  if (op === 'up') return rs.queue.indexOf(tech) > 0 ? null : 'bu teknoloji kuyrukta değil ya da zaten başta';
   if (op === 'start' || op === 'queue') return startBlock(rs, tech, op === 'queue');
   const p = rs.projects.find((x) => x.tech === tech);
   if (op === 'cancel') return p || rs.queue.includes(tech) ? null : 'bu teknoloji aktif ya da kuyrukta değil';
   if (!p) return 'bu teknoloji aktif değil';
   if (op === 'pause' && p.paused) return 'proje zaten duraklatıldı';
   if (op === 'resume' && !p.paused) return 'proje zaten ilerliyor';
+  if (op === 'lock' && p.lock) return 'ekip zaten bu projeye kilitli';
+  if (op === 'unlock' && !p.lock) return 'projede ekip kilidi yok';
   return null;
 }
 export function applyResearch(st: PoliticalState, op: ResearchOp, tech: string | undefined, focus: ResearchFocus | undefined): void {
   const rs = st.research!;
   if (op === 'focus') {
     rs.focus = focus!;
+    return;
+  }
+  if (op === 'prio') {
+    if (focus) rs.prio = focus;
+    else delete rs.prio;
+    return;
+  }
+  if (op === 'chain') {
+    rs.queue.push(...chainFor(rs, tech!)!);
+    return;
+  }
+  if (op === 'up') {
+    rs.queue = orderQueue(rs, [tech!, ...rs.queue.filter((x) => x !== tech)]);
     return;
   }
   if (op === 'start') rs.projects.push({ tech: tech!, paid: zeroPoints(), paused: false });
@@ -285,8 +343,21 @@ export function applyResearch(st: PoliticalState, op: ResearchOp, tech: string |
     dropOrphans(rs);
   } else {
     const p = rs.projects.find((x) => x.tech === tech)!;
-    p.paused = op === 'pause';
+    if (op === 'lock') p.lock = true;
+    else if (op === 'unlock') delete p.lock;
+    else p.paused = op === 'pause';
   }
+}
+/** The queue in the wished order, an entry never ahead of one it depends on. */
+function orderQueue(rs: ResearchState, wish: string[]): string[] {
+  const out: string[] = [];
+  const ahead = [...rs.done, ...rs.projects.map((p) => p.tech)];
+  for (let left = wish; left.length; ) {
+    const i = left.findIndex((id) => prereqsMet([...ahead, ...out], TECH.get(id)!));
+    out.push(left[Math.max(0, i)]!);
+    left = left.filter((_, k) => k !== Math.max(0, i));
+  }
+  return out;
 }
 /** Queue entries whose prerequisites can no longer arrive are dropped (no dead queue). */
 function dropOrphans(rs: ResearchState): void {
@@ -306,7 +377,16 @@ function dropOrphans(rs: ResearchState): void {
  */
 export interface LabInput {
   /** Count, power permille and condition of every lab entity. */
-  labs: { building: BuildingType; count: number; power: number; condition: number }[];
+  labs: {
+    building: BuildingType;
+    count: number;
+    power: number;
+    condition: number;
+    /** BİLİM-1: what is built into them (sim/fits): data found, sky watched (permille); share of the crew that is there (sim/rest). */
+    sci?: number;
+    detect?: number;
+    share?: number;
+  }[];
   staffing: number;
   population: number;
   /** Tick of the economy hour (open research pays on every openPeriod-th hour). */
@@ -324,56 +404,114 @@ export function researchedCount(rs: Pick<ResearchState, 'done' | 'granted'>): nu
 export function openPeriod(rs: Pick<ResearchState, 'done' | 'granted'> | null | undefined): number {
   return rs ? 1 + Math.floor(researchedCount(rs) / OPEN_SOFT_STEP) : 1;
 }
+/**
+ * Staffing (permille) of each laboratory entry: even, or, with precedence for a tree, its own kind of laboratory first.
+ * The people are the same; only who sits where changes.
+ */
+export function labStaff(st: Pick<PoliticalState, 'research'>, inp: Pick<LabInput, 'labs' | 'staffing'>): number[] {
+  const first = st.research?.prio ? TREE_POOL[st.research.prio] : null;
+  if (!first || inp.staffing >= 1000) return inp.labs.map(() => inp.staffing);
+  let people = inp.labs.reduce((a, l) => a + l.count, 0) * inp.staffing;
+  const own = inp.labs.reduce((a, l) => a + (LAB_POOL[l.building] === first ? l.count : 0), 0);
+  const rest = inp.labs.reduce((a, l) => a + l.count, 0) - own;
+  const a = own ? Math.min(1000, Math.floor(people / own)) : 0;
+  people -= a * own;
+  const b = rest ? Math.min(1000, Math.floor(people / rest)) : 0;
+  return inp.labs.map((l) => (LAB_POOL[l.building] === first ? a : b));
+}
+/** Laboratories at work (thousandths): staffed, powered, whole. */
+export function labsAtWork(st: Pick<PoliticalState, 'research'>, inp: Pick<LabInput, 'labs' | 'staffing'>): number {
+  const staff = labStaff(st, inp);
+  return inp.labs.reduce((a, l, i) => a + Math.floor((l.count * staff[i]! * l.power * l.condition * (l.share ?? 1000)) / 1_000_000_000), 0);
+}
 export function labOutput(st: PoliticalState, inp: LabInput): SciencePoints {
   const out = zeroPoints();
   // Fractions are kept as thousandths and floored per pool (deterministic).
   const milli = zeroPoints();
-  for (const l of inp.labs) {
+  const staff = labStaff(st, inp);
+  inp.labs.forEach((l, i) => {
     const pool = LAB_POOL[l.building];
-    if (!pool) continue;
-    milli[pool] += Math.floor((l.count * LAB_RATE * inp.staffing * l.power * l.condition) / 1_000_000);
-  }
+    if (!pool) return;
+    milli[pool] += Math.floor((Math.floor((l.count * LAB_RATE * staff[i]! * l.power * l.condition) / 1_000_000) * (l.sci ?? 1000) * (l.share ?? 1000)) / 1_000_000);
+  });
   for (const p of SCIENCE_POOLS) {
-    const rate = Math.floor((techRate(st, `sci_${p}` as RateTarget) * (inp.kit ?? 1000)) / 1000);
-    out[p] = Math.floor((milli[p] * rate) / 1_000_000);
+    out[p] = Math.floor((milli[p] * (inp.kit ?? 1000)) / 1_000_000);
     if (inp.population >= OPEN_RATE_MIN_POP && Math.floor(inp.tick / 60) % openPeriod(st.research) === 0) out[p] += OPEN_RATE;
   }
   return out;
 }
 
+/** What an hour can take in: points into all projects, points into one, projects side by side. */
+export interface Capacity {
+  cap: number;
+  team: number;
+  slots: number;
+}
+export const NO_LIMIT: Capacity = { cap: Infinity, team: Infinity, slots: RESEARCH_PARALLEL };
+/** Capacity of `labs` laboratories at work (thousandths) and of open research. */
+export function capacityFor(labs: number, open: boolean): Capacity {
+  const n = Math.floor(labs / 1000);
+  let root = 1;
+  while ((root + 1) * (root + 1) <= n) root++;
+  return { cap: Math.floor((labs * LAB_WORK) / 1000) + (open ? CIVIL_WORK : 0), team: Math.min(TEAM_WORK_MAX, TEAM_WORK * root), slots: Math.min(TEAMS_MAX, RESEARCH_PARALLEL + Math.floor(n / TEAM_LABS)) };
+}
+
+/** Whether running or queued work (or the stock itself, up to POOL_RESERVE) still wants points of a pool. */
+export const POOL_RESERVE = 400;
+export function wantsPool(rs: Pick<ResearchState, 'pool' | 'projects' | 'queue'>, p: SciencePool): boolean {
+  if (rs.pool[p] < POOL_RESERVE) return true;
+  let need = 0;
+  for (const x of rs.projects) if (!x.paused) need += leftOf(x)[p];
+  for (const q of rs.queue) need += TECH.get(q)!.cost[p] ?? 0;
+  return need > rs.pool[p];
+}
+
 /** Add produced points and advance projects (one simulation hour of one state). */
-export function researchHour(st: PoliticalState, produced: SciencePoints, events: TickEvent[]): void {
+export function researchHour(st: PoliticalState, produced: SciencePoints, events: TickEvent[], c: Capacity = NO_LIMIT): void {
   const rs = st.research;
   if (!rs) return;
   for (const p of SCIENCE_POOLS) {
     rs.pool[p] += produced[p];
     rs.produced[p] += produced[p];
   }
-  // Each pool is shared evenly between the active projects that still need it (remainder: earliest first).
-  for (const p of SCIENCE_POOLS) {
-    let left = rs.pool[p];
-    for (let guard = 0; guard < 4 && left > 0; guard++) {
-      const need = rs.projects.filter((x) => !x.paused && remaining(TECH.get(x.tech)!, x.paid)[p] > 0);
-      if (!need.length) break;
-      const share = Math.floor(left / need.length);
-      let rem = left - share * need.length;
-      for (const x of need) {
-        const want = remaining(TECH.get(x.tech)!, x.paid)[p];
-        const give = Math.min(want, share + (rem > 0 ? 1 : 0));
-        if (rem > 0) rem--;
-        x.paid[p] += give;
-        left -= give;
+  if (Number.isFinite(c.cap)) {
+    rs.cap = c.cap;
+    rs.team = c.team;
+    rs.slots = c.slots;
+  }
+  // Teams held by the player first, then the preferred tree, then the others; inside a class every team
+  // gets one point after the other, of the science it lacks most, so that a price of two sciences brings no second share.
+  let cap = c.cap;
+  const run = rs.projects.filter((x) => !x.paused);
+  const rank = (x: ResearchProject): number => (x.lock ? 0 : rs.prio && TECH.get(x.tech)!.tree !== rs.prio ? 2 : 1);
+  const team = new Map(run.map((x) => [x, c.team]));
+  for (const k of [0, 1, 2]) {
+    const list = run.filter((x) => rank(x) === k).map((x) => ({ x, left: leftOf(x) }));
+    for (let any = list.length > 0; any && cap > 0; ) {
+      any = false;
+      for (const { x, left } of list) {
+        if (cap <= 0 || !team.get(x)) continue;
+        let p: SciencePool | null = null;
+        for (const q of SCIENCE_POOLS) if (left[q] && rs.pool[q] && (!p || left[q] > left[p])) p = q;
+        if (!p) continue;
+        x.paid[p]++;
+        left[p]--;
+        rs.pool[p]--;
+        cap--;
+        team.set(x, team.get(x)! - 1);
+        any = true;
       }
     }
-    rs.pool[p] = left;
   }
   finishProjects(st, events);
 }
 function finishProjects(st: PoliticalState, events: TickEvent[]): void {
   const rs = st.research!;
-  const finished = rs.projects.filter((x) => SCIENCE_POOLS.every((p) => remaining(TECH.get(x.tech)!, x.paid)[p] === 0));
+  const finished = rs.projects.filter((x) => Object.values(leftOf(x)).every((v) => v === 0));
   for (const x of finished) {
     rs.done.push(x.tech);
+    rs.used ??= zeroPoints();
+    for (const p of SCIENCE_POOLS) rs.used[p] += x.paid[p];
     events.push({ type: 'researchDone', stateId: st.id, tech: x.tech });
   }
   if (finished.length) {
@@ -382,7 +520,7 @@ function finishProjects(st: PoliticalState, events: TickEvent[]): void {
   }
   // Start queued projects whose prerequisites are met. ENDÜSTRİ-2.1: also with nothing just finished; before, a technology
   // queued while no project ran waited for good.
-  while (rs.projects.length < RESEARCH_PARALLEL) {
+  while (rs.projects.length < teamsOf(rs)) {
     const i = rs.queue.findIndex((id) => prereqsMet(rs.done, TECH.get(id)!));
     if (i < 0) break;
     rs.projects.push({ tech: rs.queue[i]!, paid: zeroPoints(), paused: false });
@@ -477,7 +615,7 @@ export function closePrereqs(out: Set<string>): string[] {
 }
 
 export function newResearch(done: string[], focus: ResearchFocus): ResearchState {
-  return { pool: zeroPoints(), done: [...done].sort(), granted: [...done].sort(), projects: [], queue: [], claimed: [], focus, produced: zeroPoints() };
+  return { pool: zeroPoints(), done: [...done].sort(), granted: [...done].sort(), projects: [], queue: [], claimed: [], focus, produced: zeroPoints(), used: zeroPoints() };
 }
 
 /** Default AI/suggestion focus from the species (planet builders, observers, life adapters). */
@@ -489,7 +627,7 @@ export function defaultFocus(state: GameState, st: PoliticalState): ResearchFocu
   return st.id % 3 === 0 ? 'planet' : st.id % 3 === 1 ? 'life' : 'space';
 }
 
-const FOCUS_TREE: Record<ResearchFocus, TechTree[]> = { planet: ['B', 'A', 'C'], space: ['C', 'B', 'A'], life: ['A', 'B', 'C'] };
+const FOCUS_TREE: Record<ResearchFocus, TechTree[]> = { planet: ['planet', 'life', 'space'], space: ['space', 'planet', 'life'], life: ['life', 'planet', 'space'] };
 /**
  * Suggested next technology: available entries ranked by the focus' tree
  * order, then by remaining cost against the current production (fastest
@@ -519,13 +657,21 @@ export function etaHours(rs: ResearchState, techId: string, rate: SciencePoints)
   const t = TECH.get(techId)!;
   const p = rs.projects.find((x) => x.tech === techId);
   const paid = p?.paid ?? zeroPoints();
+  const price = p ? priceOf(p) : t.cost;
   const shares = rs.projects.filter((x) => !x.paused).length || 1;
   let h = 0;
   for (const pool of SCIENCE_POOLS) {
-    const left = Math.max(0, (t.cost[pool] ?? 0) - paid[pool] - (p ? 0 : rs.pool[pool]));
+    const left = Math.max(0, (price[pool] ?? 0) - paid[pool] - rs.pool[pool]);
     if (!left) continue;
     if (rate[pool] <= 0) return null;
     h = Math.max(h, Math.ceil((left * shares * 24) / rate[pool]));
+  }
+  // BİLİM-1: what the teams can take in an hour bounds it too.
+  const sum = SCIENCE_POOLS.reduce((a, pool) => a + Math.max(0, (price[pool] ?? 0) - paid[pool]), 0);
+  if (rs.cap !== undefined) {
+    const per = Math.min(rs.team ?? TEAM_WORK, Math.floor(rs.cap / shares));
+    if (sum && per <= 0) return null;
+    if (sum) h = Math.max(h, Math.ceil(sum / per));
   }
   return h;
 }

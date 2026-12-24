@@ -78,7 +78,7 @@ async function run(url, build, c, ready) {
   } else if (!ready) {
     await tap('[data-module="research"]', true);
     for (const t of techs) {
-      await tap(`#module-panel [data-tree="${t[0]}"]`, true);
+      await tap(`#module-panel [data-tree="${t === 'A_BIOMASS' ? 'life' : 'planet'}"]`, true);
       // The row opens the technology; its card has the start (or queue) button.
       if (await tap(`#module-panel [data-role="tree"] [data-tech="${t}"] .rp-name`)) {
         const go = page.locator('#module-panel [data-role="rp-graph-detail"] button');

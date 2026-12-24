@@ -19,7 +19,8 @@ import { comesWith, gradeYield, methodOf, type Method } from './ores';
 import { basicShort, layerAssayed, lockedReason, MATERIAL_LABEL, minableFor, MINE_RATE, powerAt, SIDE_RAW, targetOf, wantOf, type GridResult, type MinePlan } from './economy';
 import { kitRate } from './kits';
 import { heapRate } from './tailings';
-import { canCrossBuild, techRate } from './research';
+import { deepGain, modulesGain } from './fits';
+import { canCrossBuild } from './research';
 import { blockedReason, designOf } from './speciesRules';
 import { buriedRead, VEIN_DEBIT_PER_SECTOR } from './veins';
 import { depthBand } from './geology';
@@ -93,6 +94,8 @@ export interface MineGroup {
   complex?: Id;
   layer: Layer;
   units: number;
+  /** BİLİM-1: work rate of its units with what is built into them (permille, 1000: plain). */
+  rate: number;
   target?: MineTarget;
 }
 export function mineGroups(sec: Sector): MineGroup[] {
@@ -100,12 +103,12 @@ export function mineGroups(sec: Sector): MineGroup[] {
   let left = sec.buildings.mine ?? 0;
   for (const c of sec.macro ?? []) {
     const units = Math.min(left, c.modules.reduce((a, m) => a + (m.type === 'mine' && !m.off ? m.units : 0), 0));
-    if (units > 0) out.push({ complex: c.id, layer: 'surface', units, ...(c.target ? { target: c.target } : {}) });
+    if (units > 0) out.push({ complex: c.id, layer: 'surface', units, rate: 1000 + modulesGain(c.modules, 'mine', 'mine'), ...(c.target ? { target: c.target } : {}) });
     left -= units;
   }
-  if (left > 0) out.push({ layer: 'surface', units: left });
+  if (left > 0) out.push({ layer: 'surface', units: left, rate: 1000 });
   const deep = sec.undergroundBuildings.mine ?? 0;
-  if (deep > 0) out.push({ layer: 'underground', units: deep, ...(sec.deepTarget ? { target: sec.deepTarget } : {}) });
+  if (deep > 0) out.push({ layer: 'underground', units: deep, rate: 1000 + deepGain(sec, 'mine', 'mine'), ...(sec.deepTarget ? { target: sec.deepTarget } : {}) });
   return out;
 }
 
@@ -128,8 +131,8 @@ interface HourInput {
 }
 
 /** Tonnes per hour of `units` mines with today's workers, power and technology (before ground and stock limits). */
-export function mineRate(st: PoliticalState, f: Pick<ColonyFlows, 'staffing' | 'efficiency'>, units: number, power: number, damage: number, yieldP = 1000): number {
-  const base = Math.floor((Math.floor((units * MINE_RATE * f.staffing.mining * power * f.efficiency * (1000 - damage)) / 1_000_000_000_000) * techRate(st, 'mine')) / 1000);
+export function mineRate(f: Pick<ColonyFlows, 'staffing' | 'efficiency'>, units: number, power: number, damage: number, yieldP = 1000, fit = 1000): number {
+  const base = Math.floor((Math.floor((units * MINE_RATE * f.staffing.mining * power * f.efficiency * (1000 - damage)) / 1_000_000_000_000) * fit) / 1000);
   return Math.floor((base * yieldP) / 1000);
 }
 
@@ -164,7 +167,7 @@ export function planMines(state: GameState, st: PoliticalState, body: Body, col:
       const room = () => hour.rooms.of(yard, sec.index);
       const haul = heapRate(col, sec.heap);
       const crew = crewShare(col, 'mine', sec.index);
-      const rateOf = (y: number) => Math.floor((mineRate(st, f, g.units, power, sec.damage, y) * kit * haul * crew) / 1_000_000_000);
+      const rateOf = (y: number) => Math.floor((mineRate(f, g.units, power, sec.damage, y, g.rate) * kit * haul * crew) / 1_000_000_000);
       const gapOf = (r: Resource, manual: boolean) => Math.max(0, (manual ? stockLimit(col, r, true) : wantOf(st, col, r)) - (hour.stock[r] ?? 0));
 
       let pick: Dig | null = null;

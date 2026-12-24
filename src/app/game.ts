@@ -3,6 +3,7 @@
  * renderer, camera, gestures, HUD and details panel together (F0-06).
  */
 import { BODY_KIND_LABEL, BUILDING_FUNCTION, bodyLabel, LAYER_LABEL, unitStateText } from './labels';
+import { TECH } from '../sim/research';
 import { roughAtmosphere, skyFn } from '../sim/sky';
 import { frameSightFn } from '../sim/sight';
 import { createSave, loadSave } from '../persist/save';
@@ -210,6 +211,11 @@ export class Game {
       this.setViewLayer(g.layer);
       this.selection = { kind: 'sector', bodyId, index: g.sector };
       this.focusSurface(bodyId, g.sector);
+    } else if (g.to === 'tech') {
+      const t = TECH.get(g.tech);
+      if (!t) return;
+      Object.assign(this.hudUi.researchUi, { tree: t.tree, open: t.id, filter: 'all', jump: 'tree' });
+      this.hudUi.openModule('research', true);
     } else if (g.panel === 'research') this.hudUi.openModule('research', true);
     else if (g.panel === 'work') {
       this.hudUi.openModule('species', true);

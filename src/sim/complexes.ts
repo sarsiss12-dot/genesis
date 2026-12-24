@@ -15,6 +15,8 @@ import { isOcean } from './coords';
 import { barrenReach } from './mining';
 import { BUILDING_JOBS, canRanch, colonyFlows, type ColonyFlows } from './life';
 import { capacityOf, complexLabel, FAMILY, familyOf, findComplex, footBlock, footOf, freeModules, growFoot, HULL_COST, HULL_WORK, MACRO_SLOTS, MODULE_UNITS, MODULES_PER_SLOT, newComplex, pendingModules, project, roomyFoot, TOGGLE_TYPES, unitsOf, widthLock, WIDTH_LABEL, WIDTH_TECH, macroSlots } from './macro';
+import { FIT } from './fits';
+import { fitCost, fitWork } from './fitOrders';
 import { findBody } from './orbit';
 import { buildingLock, canCrossBuild } from './research';
 import { scaledCost, speciesEffects, type SpeciesDesign } from './species';
@@ -292,7 +294,11 @@ export function planRaise(state: GameState, stId: Id, bodyId: Id, sector: number
   if (lack <= 0) return fail('modül zaten tam');
   const why = functionBlock(c.st, c.d, c.body, c.sec, m.type);
   if (why) return fail(why);
-  out.modules.push({ type: m.type, tier: to, units: lack, cost: moduleCost(c.d, m.type, lack), work: BUILD_WORK[m.type] * lack, effect: effectText(state, c.st, c.body, c.sec, m.type) });
+  // BİLİM-1: the added units get the equipment the module already carries.
+  const own = (m.fits ?? []).map((q) => FIT.get(q)!).filter((q) => !q.flat);
+  const cost = moduleCost(c.d, m.type, lack);
+  for (const q of own) for (const [k, v] of Object.entries(fitCost(c.d, q, lack)) as [Material, number][]) addMat(cost, k, v);
+  out.modules.push({ type: m.type, tier: to, units: lack, cost: canonicalMats(cost), work: BUILD_WORK[m.type] * lack + own.reduce((a, q) => a + fitWork(q, lack), 0), effect: effectText(state, c.st, c.body, c.sec, m.type) });
   return finish(state, c, out, opts);
 }
 
@@ -367,10 +373,11 @@ export interface ComplexDemolishPreview {
 const scrapInto = (map: MaterialMap, cost: MaterialMap) => {
   for (const [m, v] of Object.entries(cost) as [Material, number][]) addMat(map, m, Math.floor((v * SCRAP_PERMILLE) / 1000));
 };
-/** Scrap of one module (half its materials, rounded down). */
-export function moduleScrap(d: SpeciesDesign, m: Pick<MacroModule, 'type' | 'units'>): MaterialMap {
+/** Scrap of one module (half its materials and those of its equipment, rounded down). */
+export function moduleScrap(d: SpeciesDesign, m: Pick<MacroModule, 'type' | 'units' | 'fits'>): MaterialMap {
   const out: MaterialMap = {};
   scrapInto(out, moduleCost(d, m.type, m.units));
+  for (const f of m.fits ?? []) scrapInto(out, fitCost(d, FIT.get(f)!, m.units));
   return out;
 }
 /** Preview of taking a whole complex down, or one of its modules (`module` set). */

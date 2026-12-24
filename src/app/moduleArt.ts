@@ -11,7 +11,7 @@
  */
 import { FAMILY } from '../sim/macro';
 import { readMark, type RaceMark } from '../sim/raceMark';
-import type { BuildingType } from '../sim/types';
+import type { BuildingType, FitId } from '../sim/types';
 import { css, shade, vary, type ArtBase } from './baseArt';
 
 type Ctx = CanvasRenderingContext2D;
@@ -25,6 +25,8 @@ export const PLAIN_MARK = 4;
 export interface Unit {
   type: BuildingType;
   off: boolean;
+  /** Built-in equipment (fitArt). */
+  fits?: readonly FitId[];
   /** Centre, place width and drawn width and height in slots (deck top = 0). */
   x: number;
   w: number;
@@ -48,7 +50,7 @@ export const UNIT_TOP = 0.46;
  * The volumes of a complex: one per finished module (up to its places). Pure: the same list and mark give the same
  * plan on every device; adding or removing one module changes its bank and shifts its neighbours, nothing else.
  */
-export function planUnits(width: number, modules: readonly { type: BuildingType; off?: boolean }[], mark: number, fill: number): Unit[] {
+export function planUnits(width: number, modules: readonly { type: BuildingType; off?: boolean; fits?: readonly FitId[] }[], mark: number, fill: number): Unit[] {
   const m = readMark(mark);
   const places = width * PLACES;
   const shown = modules.slice(0, places);
@@ -74,7 +76,7 @@ export function planUnits(width: number, modules: readonly { type: BuildingType;
       const g = Math.floor(i / PLACES);
       const lead = n >= 3 && i % PLACES === Math.floor(Math.min(PLACES, n - g * PLACES) / 2) && n - g * PLACES >= 3;
       const h = Math.min(UNIT_TOP, TALL[b.t] * grown(n) * env * rise * (lead ? 1.14 : n >= 3 ? 0.88 : 1) * (0.95 + vary(m.seed, 40 + i) * 0.1));
-      out.push({ type: b.t, off: !!q.off, x, w: pitch, draw: pitch * (lead ? 1.55 : n === 1 ? 1.3 : 1.08), h, tilt: m.layout === 'radial' ? t * 0.3 : 0, i, n: b.list.length });
+      out.push({ type: b.t, off: !!q.off, ...(q.fits?.length ? { fits: q.fits } : {}), x, w: pitch, draw: pitch * (lead ? 1.55 : n === 1 ? 1.3 : 1.08), h, tilt: m.layout === 'radial' ? t * 0.3 : 0, i, n: b.list.length });
     });
   return out;
 }
@@ -102,9 +104,9 @@ const fs = (p: Pen, fill: string) => {
   p.ctx.fill();
   p.ctx.stroke();
 };
-const tone = (p: Pen, k = 1) => css(shade(p.tone, k));
+export const tone = (p: Pen, k = 1) => css(shade(p.tone, k));
 /** A machine-made body: straight walls, the top cut the way its base element is worked. */
-function block(p: Pen, x: number, y: number, w: number, h: number, fill: string): void {
+export function block(p: Pen, x: number, y: number, w: number, h: number, fill: string): void {
   const { ctx } = p;
   const l = x - w / 2;
   const r = x + w / 2;
@@ -217,7 +219,7 @@ export function skinLines(p: Pen, x: number, y: number, w: number, h: number): v
   ctx.lineWidth = lw;
   ctx.strokeStyle = INK;
 }
-function line(p: Pen, pts: readonly (readonly [number, number])[], w: number, color: string): void {
+export function line(p: Pen, pts: readonly (readonly [number, number])[], w: number, color: string): void {
   const { ctx } = p;
   const lw = ctx.lineWidth;
   ctx.beginPath();
@@ -232,7 +234,7 @@ function line(p: Pen, pts: readonly (readonly [number, number])[], w: number, co
   ctx.lineWidth = lw;
 }
 /** A bent tapering limb with a dark edge. */
-function limb(p: Pen, x0: number, y0: number, cx: number, cy: number, x1: number, y1: number, w0: number, w1: number, fill: string): void {
+export function limb(p: Pen, x0: number, y0: number, cx: number, cy: number, x1: number, y1: number, w0: number, w1: number, fill: string): void {
   const { ctx } = p;
   const a0 = Math.atan2(cy - y0, cx - x0);
   const a1 = Math.atan2(y1 - cy, x1 - cx);
@@ -246,17 +248,17 @@ function limb(p: Pen, x0: number, y0: number, cx: number, cy: number, x1: number
   ctx.closePath();
   fs(p, fill);
 }
-const disc = (p: Pen, x: number, y: number, r: number, fill: string) => {
+export const disc = (p: Pen, x: number, y: number, r: number, fill: string) => {
   p.ctx.beginPath();
   p.ctx.arc(x, y, r, 0, Math.PI * 2);
   fs(p, fill);
 };
-const oval = (p: Pen, x: number, y: number, rx: number, ry: number, fill: string, a = 0) => {
+export const oval = (p: Pen, x: number, y: number, rx: number, ry: number, fill: string, a = 0) => {
   p.ctx.beginPath();
   p.ctx.ellipse(x, y, rx, ry, a, 0, Math.PI * 2);
   fs(p, fill);
 };
-const bars = (p: Pen, x: number, y: number, w: number, h: number, n: number, fill: string) => {
+export const bars = (p: Pen, x: number, y: number, w: number, h: number, n: number, fill: string) => {
   p.ctx.fillStyle = fill;
   for (let k = 0; k < n; k++) p.ctx.fillRect(x - w / 2, y - (h * (k + 0.75)) / n, w, (h * 0.42) / n);
 };
@@ -574,7 +576,7 @@ const MECH: Record<BuildingType, Draw> = {
   pylon: (p, w, h) => line(p, [[0, 0], [0, -h]], w * 0.1, p.light),
 };
 
-const flesh = (p: Pen, k = 1) => css([p.tone[0] * k * 1.06, p.tone[1] * k * 0.95, p.tone[2] * k * 0.94]);
+export const flesh = (p: Pen, k = 1) => css([p.tone[0] * k * 1.06, p.tone[1] * k * 0.95, p.tone[2] * k * 0.94]);
 /** Pores: dark mouths with a soft lit rim. */
 const pore = (p: Pen, x: number, y: number, r: number, lit = false) => oval(p, x, y, r, r * 1.25, lit ? p.accent : DARK);
 function veins(p: Pen, w: number, h: number, color: string): void {

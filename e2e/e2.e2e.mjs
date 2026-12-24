@@ -135,6 +135,8 @@ async function one(page, baseUrl, c, n, check) {
     const g = window.__genesis.game;
     const st = g.state.states.find((s) => s.id === g.player);
     st.research.done = [...new Set([...st.research.done, 'B_REFINING', 'B_ALLOYS'])].sort();
+    // BİLİM-1: what the technologies open is equipment; declared set-up: it is fitted already.
+    window.__genesis.equip();
     window.__genesis.setStock({ iron: 2500, carbon: 1500, silicon: 900, aluminum: 1500, copper: 1200, steel: 300 });
     g.hudUi.setOverlay('survey', false);
     g.selection = null;
@@ -180,7 +182,7 @@ async function one(page, baseUrl, c, n, check) {
     return { t: mine.reduce((a, q) => a + q.heap.t, 0), parts: mine.reduce((a, q) => a + Object.values(q.heap.parts ?? {}).reduce((x, v) => x + v, 0), 0), back: mine.reduce((a, q) => a + (q.heap.back ?? 0), 0), rework: c.gross?.rework ?? 0, way: c.tailings ?? 'auto', text: document.querySelector('[data-role="ep-tailings"]')?.textContent ?? '' };
   });
   const h0 = await heap();
-  const mark = () => page.evaluate(() => { const g = window.__genesis.game; const st = g.state.states.find((s) => s.id === g.player); st.research.done = [...new Set([...st.research.done, 'B_GEOLOGY', 'B_GEO_SURVEY', 'B_EXTRACTION', 'B_RARE', 'B_SEPARATION'])].sort(); });
+  const mark = () => page.evaluate(() => { const g = window.__genesis.game; const st = g.state.states.find((s) => s.id === g.player); st.research.done = [...new Set([...st.research.done, 'B_GEOLOGY', 'B_GEO_SURVEY', 'B_EXTRACTION', 'B_RARE', 'B_SEPARATION'])].sort(); window.__genesis.equip(); });
   // Declared set-up: 400 t of titanium in a heap of 90,000 t, as years of digging leave it, and the technology.
   await page.evaluate(() => { const g = window.__genesis.game; const b = g.state.bodies.find((q) => q.id === g.state.homeBodyId); const q = b.sectors.find((x) => x.owner === g.player && x.heap); q.heap.t += 90400; q.heap.parts = { ...q.heap.parts, titanium: (q.heap.parts?.titanium ?? 0) + 400 }; window.__genesis.setStock({ titanium: 0 }); g.economyPanel.render(); });
   const h1 = await heap();
@@ -260,5 +262,5 @@ async function legacy(page, baseUrl, check) {
     return { schema: g.state.schema, traits: !!b.traits, picks: [...document.querySelectorAll('[data-role="collect-pick"]')].map((x) => x.dataset.src) };
   });
   await page.screenshot({ path: `${SHOTS}10-legacy-v17.png` });
-  check('e2 (v17 save): an ENDÜSTRİ-1 world opens, has its surroundings, and a collector finds them', r.schema === 24 && r.traits && r.picks.includes('stone'), JSON.stringify(r));
+  check('e2 (v17 save): an ENDÜSTRİ-1 world opens, has its surroundings, and a collector finds them', r.schema === 25 && r.traits && r.picks.includes('stone'), JSON.stringify(r));
 }

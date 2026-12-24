@@ -209,7 +209,7 @@ export async function runHudUi(browser, baseUrl, outDir, check) {
       return { nodes: p.querySelectorAll('.rp-node').length, edges: p.querySelectorAll('.rp-edge').length, or: p.querySelectorAll('.rp-edge-or').length, lanes: p.querySelectorAll('.rp-lane').length, w: v ? v.querySelector('svg').getAttribute('width') : null, boxW: v?.clientWidth ?? 0 };
     });
     await page.evaluate(() => document.querySelector('#module-panel [data-role="rp-tree-head"]')?.scrollIntoView());
-    for (const tr of ['B']) await click(page, page.locator(`#module-panel [data-tree="${tr}"]`), t);
+    for (const tr of ['planet']) await click(page, page.locator(`#module-panel [data-tree="${tr}"]`), t);
     await wait(page, 150);
     const gB = await page.evaluate(() => ({ w: document.querySelector('#module-panel [data-role="rp-graph-view"] svg')?.getAttribute('width') ?? null, nodes: document.querySelectorAll('#module-panel .rp-node').length, ids: [...document.querySelectorAll('#module-panel .rp-node')].map((x) => x.dataset.tech) }));
     const nodeId = gB.ids.find((x) => x === 'B_GEOLOGY') ?? gB.ids[0];
