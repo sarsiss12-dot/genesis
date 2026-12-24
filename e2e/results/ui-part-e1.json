@@ -1,0 +1,200 @@
+{
+  "when": "2026-12-24T09:35:04.160Z",
+  "commit": "x",
+  "parts": [
+    "e1"
+  ],
+  "chromium": "158.0.8127.88",
+  "results": [
+    {
+      "name": "e1 (land 863x360): an analysed ore shows its name, method, an estimated grade and that the rest is not told apart, and no hint of its components",
+      "ok": true,
+      "detail": "Demir cevheri · açık ocak · 0–100 mTenör ~%50 · cevher ~22.000 tYan bileşenler ayırt edilmedi: İleri jeoloji (ölçüm) araştırması gerekir"
+    },
+    {
+      "name": "e1 (land 863x360): the precise survey names the components with share and mass (traces in g/t, small masses in kg or t) and what separating them takes",
+      "ok": true,
+      "detail": "{\"parts\":[[\"titanium\",\"Ti%3 · 649 t\"],[\"gold\",\"Au40 g/t · 866 kg\"]],\"lock\":\"Yan ürün kilitli: Yan ürün ayrıştırma araştırması gerekir (şimdi artıkta kalır)\",\"grade\":\"Tenör %50 · cevher 21.662 t\"}"
+    },
+    {
+      "name": "e1 (land 863x360): the ore block fits the card at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"screen\":true,\"h\":72},{\"k\":120,\"out\":0,\"screen\":true,\"h\":123},{\"k\":100,\"out\":0,\"screen\":true,\"h\":103}]"
+    },
+    {
+      "name": "e1 (land 863x360): with the technology and a refinery the by-product arrives in the stock and stands in the card",
+      "ok": true,
+      "detail": "{\"before\":{\"titanium\":0,\"found\":false},\"d\":{\"ti\":74,\"by\":\"Yan ürün (son saat): Titanyum +2 t\",\"lock\":\"Yan ürün: çalışan rafineri ayırır\",\"found\":540}}"
+    },
+    {
+      "name": "e1 (land 863x360): the filter by a component keeps the ores known to hold it, and only them",
+      "ok": true,
+      "detail": "{\"marks\":[\"Fe\",\"?\",\"?\"],\"items\":[[16,\"iron\"]]}"
+    },
+    {
+      "name": "e1 (land 863x360): the tile card tells grade and components of what was read",
+      "ok": true,
+      "detail": "SiOₓ tenör %90 · tek bileşenli | Fe tenör %50 · +Ti %3 +Au 40 g/t | Cu tenör %1,1 · tek bileşenli"
+    },
+    {
+      "name": "e1 (land 863x360): deposits are marked at far, middle and near zoom, in one size, never over each other",
+      "ok": true,
+      "detail": "[{\"k\":\"far\",\"n\":1,\"size\":[17],\"over\":false},{\"k\":\"mid\",\"n\":10,\"size\":[17],\"over\":false},{\"k\":\"near\",\"n\":6,\"size\":[17],\"over\":false}]"
+    },
+    {
+      "name": "e1 (land 863x360): saved and loaded, the ore and what was won from it are the same",
+      "ok": true,
+      "detail": "{\"ore\":{\"g\":500000,\"with\":[[\"titanium\",30000],[\"gold\",40]]},\"dug\":1239}"
+    },
+    {
+      "name": "e1 (land 863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "e1 (land 640x360): an analysed ore shows its name, method, an estimated grade and that the rest is not told apart, and no hint of its components",
+      "ok": true,
+      "detail": "Demir cevheri · açık ocak · 0–100 mTenör ~%50 · cevher ~22.000 tYan bileşenler ayırt edilmedi: İleri jeoloji (ölçüm) araştırması gerekir"
+    },
+    {
+      "name": "e1 (land 640x360): the precise survey names the components with share and mass (traces in g/t, small masses in kg or t) and what separating them takes",
+      "ok": true,
+      "detail": "{\"parts\":[[\"titanium\",\"Ti%3 · 649 t\"],[\"gold\",\"Au40 g/t · 866 kg\"]],\"lock\":\"Yan ürün kilitli: Yan ürün ayrıştırma araştırması gerekir (şimdi artıkta kalır)\",\"grade\":\"Tenör %50 · cevher 21.662 t\"}"
+    },
+    {
+      "name": "e1 (land 640x360): the ore block fits the card at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"screen\":true,\"h\":72},{\"k\":120,\"out\":0,\"screen\":true,\"h\":143},{\"k\":100,\"out\":0,\"screen\":true,\"h\":103}]"
+    },
+    {
+      "name": "e1 (land 640x360): with the technology and a refinery the by-product arrives in the stock and stands in the card",
+      "ok": true,
+      "detail": "{\"before\":{\"titanium\":0,\"found\":false},\"d\":{\"ti\":74,\"by\":\"Yan ürün (son saat): Titanyum +2 t\",\"lock\":\"Yan ürün: çalışan rafineri ayırır\",\"found\":540}}"
+    },
+    {
+      "name": "e1 (land 640x360): the filter by a component keeps the ores known to hold it, and only them",
+      "ok": true,
+      "detail": "{\"marks\":[\"Fe\",\"?\",\"?\"],\"items\":[[16,\"iron\"]]}"
+    },
+    {
+      "name": "e1 (land 640x360): the tile card tells grade and components of what was read",
+      "ok": true,
+      "detail": "SiOₓ tenör %90 · tek bileşenli | Fe tenör %50 · +Ti %3 +Au 40 g/t | Cu tenör %1,1 · tek bileşenli"
+    },
+    {
+      "name": "e1 (land 640x360): deposits are marked at far, middle and near zoom, in one size, never over each other",
+      "ok": true,
+      "detail": "[{\"k\":\"far\",\"n\":1,\"size\":[16],\"over\":false},{\"k\":\"mid\",\"n\":10,\"size\":[16],\"over\":false},{\"k\":\"near\",\"n\":6,\"size\":[16],\"over\":false}]"
+    },
+    {
+      "name": "e1 (land 640x360): saved and loaded, the ore and what was won from it are the same",
+      "ok": true,
+      "detail": "{\"ore\":{\"g\":500000,\"with\":[[\"titanium\",30000],[\"gold\",40]]},\"dug\":1239}"
+    },
+    {
+      "name": "e1 (land 640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "e1 (subsea 863x360): an analysed ore shows its name, method, an estimated grade and that the rest is not told apart, and no hint of its components",
+      "ok": true,
+      "detail": "Demir cevheri · deniz tabanı madeni · 0–100 mTenör ~%50 · cevher ~9.800 tYan bileşenler ayırt edilmedi: İleri jeoloji (ölçüm) araştırması gerekir"
+    },
+    {
+      "name": "e1 (subsea 863x360): the precise survey names the components with share and mass (traces in g/t, small masses in kg or t) and what separating them takes",
+      "ok": true,
+      "detail": "{\"parts\":[[\"titanium\",\"Ti%3 · 292 t\"],[\"gold\",\"Au40 g/t · 389 kg\"]],\"lock\":\"Yan ürün kilitli: Yan ürün ayrıştırma araştırması gerekir (şimdi artıkta kalır)\",\"grade\":\"Tenör %50 · cevher 9.734 t\"}"
+    },
+    {
+      "name": "e1 (subsea 863x360): the ore block fits the card at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"screen\":true,\"h\":83},{\"k\":120,\"out\":0,\"screen\":true,\"h\":143},{\"k\":100,\"out\":0,\"screen\":true,\"h\":119}]"
+    },
+    {
+      "name": "e1 (subsea 863x360): with the technology and a refinery the by-product arrives in the stock and stands in the card",
+      "ok": true,
+      "detail": "{\"before\":{\"titanium\":0,\"found\":false},\"d\":{\"ti\":74,\"by\":\"Yan ürün (son saat): Titanyum +2 t\",\"lock\":\"Yan ürün: çalışan rafineri ayırır\",\"found\":540}}"
+    },
+    {
+      "name": "e1 (subsea 863x360): the filter by a component keeps the ores known to hold it, and only them",
+      "ok": true,
+      "detail": "{\"marks\":[\"Fe\"],\"items\":[[3,\"iron\"]]}"
+    },
+    {
+      "name": "e1 (subsea 863x360): the tile card tells grade and components of what was read",
+      "ok": true,
+      "detail": "SiOₓ tenör %90 · tek bileşenli | Fe tenör %50 · +Ti %3 +Au 40 g/t"
+    },
+    {
+      "name": "e1 (subsea 863x360): deposits are marked at far, middle and near zoom, in one size, never over each other",
+      "ok": true,
+      "detail": "[{\"k\":\"far\",\"n\":1,\"size\":[17],\"over\":false},{\"k\":\"mid\",\"n\":5,\"size\":[17],\"over\":false},{\"k\":\"near\",\"n\":4,\"size\":[17],\"over\":false}]"
+    },
+    {
+      "name": "e1 (subsea 863x360): saved and loaded, the ore and what was won from it are the same",
+      "ok": true,
+      "detail": "{\"ore\":{\"g\":500000,\"with\":[[\"titanium\",30000],[\"gold\",40]]},\"dug\":1239}"
+    },
+    {
+      "name": "e1 (subsea 863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "e1 (subsea 640x360): an analysed ore shows its name, method, an estimated grade and that the rest is not told apart, and no hint of its components",
+      "ok": true,
+      "detail": "Demir cevheri · deniz tabanı madeni · 0–100 mTenör ~%50 · cevher ~9.800 tYan bileşenler ayırt edilmedi: İleri jeoloji (ölçüm) araştırması gerekir"
+    },
+    {
+      "name": "e1 (subsea 640x360): the precise survey names the components with share and mass (traces in g/t, small masses in kg or t) and what separating them takes",
+      "ok": true,
+      "detail": "{\"parts\":[[\"titanium\",\"Ti%3 · 292 t\"],[\"gold\",\"Au40 g/t · 389 kg\"]],\"lock\":\"Yan ürün kilitli: Yan ürün ayrıştırma araştırması gerekir (şimdi artıkta kalır)\",\"grade\":\"Tenör %50 · cevher 9.734 t\"}"
+    },
+    {
+      "name": "e1 (subsea 640x360): the ore block fits the card at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"screen\":true,\"h\":83},{\"k\":120,\"out\":0,\"screen\":true,\"h\":162},{\"k\":100,\"out\":0,\"screen\":true,\"h\":119}]"
+    },
+    {
+      "name": "e1 (subsea 640x360): with the technology and a refinery the by-product arrives in the stock and stands in the card",
+      "ok": true,
+      "detail": "{\"before\":{\"titanium\":0,\"found\":false},\"d\":{\"ti\":74,\"by\":\"Yan ürün (son saat): Titanyum +2 t\",\"lock\":\"Yan ürün: çalışan rafineri ayırır\",\"found\":540}}"
+    },
+    {
+      "name": "e1 (subsea 640x360): the filter by a component keeps the ores known to hold it, and only them",
+      "ok": true,
+      "detail": "{\"marks\":[\"Fe\"],\"items\":[[3,\"iron\"]]}"
+    },
+    {
+      "name": "e1 (subsea 640x360): the tile card tells grade and components of what was read",
+      "ok": true,
+      "detail": "SiOₓ tenör %90 · tek bileşenli | Fe tenör %50 · +Ti %3 +Au 40 g/t"
+    },
+    {
+      "name": "e1 (subsea 640x360): deposits are marked at far, middle and near zoom, in one size, never over each other",
+      "ok": true,
+      "detail": "[{\"k\":\"far\",\"n\":1,\"size\":[16],\"over\":false},{\"k\":\"mid\",\"n\":5,\"size\":[16],\"over\":false},{\"k\":\"near\",\"n\":4,\"size\":[16],\"over\":false}]"
+    },
+    {
+      "name": "e1 (subsea 640x360): saved and loaded, the ore and what was won from it are the same",
+      "ok": true,
+      "detail": "{\"ore\":{\"g\":500000,\"with\":[[\"titanium\",30000],[\"gold\",40]]},\"dug\":1239}"
+    },
+    {
+      "name": "e1 (subsea 640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "e1 (v15 save): an old world opens with its own geology, every deposit one plain component, and the card says so",
+      "ok": true,
+      "detail": "{\"schema\":23,\"plain\":true,\"geology\":2,\"card\":\"Taş (silikat) · açık ocak · 0–97 mTenör %90 · cevher 16.413 tYan bileşen yok\"}"
+    },
+    {
+      "name": "e1 (v15 save): no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

@@ -10,6 +10,7 @@ import { validateState } from './validate';
 import { syncAllSites } from '../sim/sites';
 import { migrateMacro } from './macroMigration';
 import { migrateK2 } from './k2Migration';
+import { migrateStores } from './storesMigration';
 import { stampIdentity } from '../sim/sites';
 import { buildVeins } from '../sim/veins';
 import { layTraits } from '../sim/geology';
@@ -28,7 +29,7 @@ import { assignClimates, fittedGreenhouse } from '../sim/worldgen';
 import type { Body, Colony, PoliticalState, ResearchState } from '../sim/types';
 
 export const SAVE_FORMAT = 'genesis-save';
-export const SAVE_VERSION = 22;
+export const SAVE_VERSION = 23;
 
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
@@ -446,6 +447,17 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
    */
   21: (save) => {
     (save.state as unknown as { schema: number }).schema = 22;
+    return save;
+  },
+  /**
+   * 22 -> 23 (LOJİSTİK-1, DEC-0109): the one stock of a colony is laid out over its stores (sim/stores `layOut`): what the
+   * plants use in a day beside them, the rest in the depots by their size; what is more than they hold lies at the centre,
+   * marked, and is worked off first. Tonnes and quality per class are exactly those of the save; orders keep what they hold,
+   * vehicles their loads and tanks. A colony that has stores is left alone, so a second run changes nothing.
+   */
+  22: (save) => {
+    migrateStores(save.state as GameState);
+    (save.state as unknown as { schema: number }).schema = 23;
     return save;
   },
 };

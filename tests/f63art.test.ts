@@ -15,6 +15,7 @@ import { drawArchBuilding } from '../src/app/architectureArt';
 import { ART_BASES, drawHall, HALL_TYPES } from '../src/app/baseArt';
 import type { GameState } from '../src/sim/types';
 import { testConfig } from './helpers';
+import { setStock } from './stock';
 
 const world = (biochem: 'carbon' | 'silicon' | 'boron' | 'carbonSilicon' = 'silicon') => {
   const sp = { ...structuredClone(DEFAULT_SPECIES), name: 'T', biochem, solvent: BIOCHEM_SOLVENTS[biochem][0]! };
@@ -23,7 +24,7 @@ const world = (biochem: 'carbon' | 'silicon' | 'boron' | 'carbonSilicon' = 'sili
   const col = st.life!.colonies[0]!;
   const body = s.state.bodies.find((b) => b.id === col.bodyId)!;
   st.research!.done = [...new Set([...st.research!.done, 'B_GEOLOGY', 'B_EXTRACTION', 'B_LOGISTICS', 'A_ECOLOGY', 'C_OPTICS', 'C_OBSERVATION', 'B_MATERIALS'])].sort();
-  Object.assign(col.stock, { steel: 5000, wire: 5000, components: 5000, silicate: 5000, carbon: 5000, iron: 5000, copper: 5000 });
+  setStock(s.state, col, { ...col.stock, steel: 5000, wire: 5000, components: 5000, silicate: 5000, carbon: 5000, iron: 5000, copper: 5000 });
   const sec = body.sectors.filter((q) => q.owner === st.id).sort((a, b) => b.population - a.population)[0]!;
   for (const b of Object.keys(sec.buildings)) if (b !== 'housing') delete sec.buildings[b as keyof typeof sec.buildings];
   delete sec.macro;

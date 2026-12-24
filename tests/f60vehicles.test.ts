@@ -13,6 +13,7 @@ import type { Body, Colony, PoliticalState, Unit, VehicleStyle } from '../src/si
 import { DEFAULT_SPECIES, type SpeciesDesign } from '../src/sim/species';
 import { testConfig } from './helpers';
 import { readFileSync } from 'node:fs';
+import { setOne, setStock } from './stock';
 
 const sp = (over: Partial<SpeciesDesign> = {}): SpeciesDesign => {
   const d = { ...structuredClone(DEFAULT_SPECIES), name: 'Test', ...over };
@@ -44,7 +45,7 @@ function setup(seed = 'f60', style: VehicleStyle = 'mechanical', techs = TECHS):
   const ws = own[0]!.index;
   body.sectors[ws]!.buildings[style === 'mechanical' ? 'workshop' : 'biolab'] = 1;
   reconcileAll(s.state);
-  Object.assign(col.stock, { steel: 400, components: 200, wire: 200, silicate: 400, carbon: 400, biomass: 300, fuel: 50 });
+  setStock(s.state, col, { ...col.stock, steel: 400, components: 200, wire: 200, silicate: 400, carbon: 400, biomass: 300, fuel: 50 });
   return { s, st, body, col, ws };
 }
 const cmd = (x: Setup, c: Command) => x.s.submit({ issuer: x.st.id, cmd: c });
@@ -144,11 +145,11 @@ describe('F6.0-03 physical production', () => {
   it('no facility, wrong style or missing materials block production with a named reason', () => {
     const x = setup('f60-block');
     const id = design(x);
-    x.col.stock.steel = 0;
+    setOne(x.s.state, x.col, 'steel', 0);
     const v = check(x, { type: 'vehicle', op: 'produce', bodyId: x.body.id, bp: id });
     expect(v.ok).toBe(false);
     expect((v as { reason: string }).reason).toContain('malzeme');
-    x.col.stock.steel = 400;
+    setOne(x.s.state, x.col, 'steel', 400);
     x.body.sectors[x.ws]!.buildings.workshop = 0;
     const w = check(x, { type: 'vehicle', op: 'produce', bodyId: x.body.id, bp: id });
     expect((w as { reason: string }).reason).toContain('atölye');
@@ -204,7 +205,7 @@ describe('F6.0-05 fuel, range and docks', () => {
     expect(cmd(x, { type: 'vehicle', op: 'design', name: 'Yakıtlı', cls: 'land', role: 'scout', parts })).toEqual({ ok: true });
     x.s.tick();
     const id = x.st.vehicles!.blueprints.at(-1)!.id;
-    x.col.stock.fuel = 0;
+    setOne(x.s.state, x.col, 'fuel', 0);
     const u = produced(x, id);
     expect(u.vehicle!.fuel).toBe(0);
     expect(cmd(x, { type: 'vehicle', op: 'order', unitIds: [u.id], task: 'explore', survey: false })).toEqual({ ok: true });
@@ -213,7 +214,7 @@ describe('F6.0-05 fuel, range and docks', () => {
     expect(u.vehicle!.km).toBe(0);
     expect(u.vehicle!.warn ?? '').toMatch(/stoku yok|ikmal/);
     // Real stock arrives: the dock fills whole tonnes and the explore order resumes.
-    x.col.stock.fuel = 5;
+    setOne(x.s.state, x.col, 'fuel', 5);
     run(x.s, 300);
     expect(u.vehicle!.fuel).toBeGreaterThan(0);
     expect(x.col.stock.fuel).toBeLessThan(5);
@@ -281,7 +282,7 @@ describe('F6.0-04/06 groups, environment, AI', () => {
     expect(ai).toBeDefined();
     ai.research!.done = [...new Set([...ai.research!.done, ...TECHS])].sort();
     const col = ai.life!.colonies[0]!;
-    Object.assign(col.stock, { steel: 400, components: 200, wire: 200, silicate: 400, carbon: 400, biomass: 300, fuel: 50, iron: 400 });
+    setStock(s.state, col, { ...col.stock, steel: 400, components: 200, wire: 200, silicate: 400, carbon: 400, biomass: 300, fuel: 50, iron: 400 });
     const seen = new Set<string>();
     for (let k = 0; k < 6 * 1440; k++) {
       for (const e of aiCommands(s.state)) if (e.issuer === ai.id && e.cmd.type === 'vehicle') seen.add(e.cmd.op);

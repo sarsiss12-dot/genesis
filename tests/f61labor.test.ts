@@ -6,7 +6,7 @@ import { Session, hashState } from '../src/sim/session';
 import { createSave, loadSave, SAVE_VERSION } from '../src/persist/save';
 import { validateState } from '../src/persist/validate';
 import { validateCommand, validateShape } from '../src/sim/commands';
-import { BUILDING_JOBS, colonyFlows, DEFAULT_LABOR, JOB_LABEL, targetJobs } from '../src/sim/life';
+import { BUILDING_JOBS, DEFAULT_LABOR, JOB_LABEL, colonyFlows, targetJobs } from '../src/sim/life';
 import { JOBS, type GameState, type JobMap, type LaborPolicy } from '../src/sim/types';
 import { DEFAULT_SPECIES } from '../src/sim/species';
 import { testConfig } from './helpers';
@@ -51,11 +51,14 @@ describe('F6.1-02 workforce ledger (KI-0027)', () => {
     for (const pop of [3000, 50000, 500000, 1_250_000]) {
       const s = game(Math.min(pop, 500000), `f61-lab-${pop}`);
       if (pop > 500000) for (const sec of s.state.bodies.flatMap((b) => b.sectors)) if (sec.owner === me(s.state).id) sec.population = Math.floor((sec.population * pop) / 500000);
-      run(s, 1440);
+      run(s, 1439);
+      // LOJİSTİK-1: the carriers of an hour are asked for by the loads of the hour before; the hour's own orders and loads change the next one.
+      const asked = colonyFlows(s.state, me(s.state), col0(s.state)).demand;
+      run(s, 1);
       const t = table(s);
       const col = col0(s.state);
       expect(t.assigned, `pop ${pop}`).toBeLessThanOrEqual(t.workforce);
-      for (const j of JOBS) expect(col.jobs[j], `${pop} ${j}`).toBeLessThanOrEqual(t.f.demand[j]);
+      for (const j of JOBS) expect(col.jobs[j], `${pop} ${j}`).toBeLessThanOrEqual(j === 'build' ? Math.max(asked[j], t.f.demand[j]) : t.f.demand[j]);
       // Life-safety minimum: food workers to the core cap, every power-plant position staffed.
       // (jobs follow the previous hour's target: the core cap moves a little with the stock each hour)
       expect(col.jobs.food, `pop ${pop} food`).toBeGreaterThanOrEqual(Math.floor(Math.min(t.f.demand.food, t.f.coreCap) * 0.98));
@@ -161,7 +164,7 @@ describe('F6.1-02 save v10 -> v11 (real F6.0 save built at b1b2ba2)', () => {
     const raw = JSON.parse(text) as { state: GameState };
     const a = loadSave(text);
     expect(a.migratedFrom).toBe(10);
-    expect(a.state.schema).toBe(22);
+    expect(a.state.schema).toBe(23);
     expect(a.state.tick).toBe(exp.savedTick);
     for (const [i, x] of raw.state.states.entries()) {
       if (!x.life) continue;

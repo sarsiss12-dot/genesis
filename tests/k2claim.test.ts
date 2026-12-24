@@ -13,7 +13,9 @@ import { createSave, loadSave } from '../src/persist/save';
 import { validateState } from '../src/persist/validate';
 import { projectState } from '../src/net/view';
 import type { TickEvent } from '../src/sim/events';
+import { onHand } from '../src/sim/stores';
 import type { GameState, Id } from '../src/sim/types';
+import { paidOf, setOne } from './stock';
 
 const setup = (seed = 'k2-claim') => {
   const s = Session.fromConfig({ ...DEFAULT_CONFIG, seed, species: structuredClone(DEFAULT_SPECIES), demoAssets: false, homeworld: 'fitted', startPopulation: 50000 });
@@ -72,7 +74,7 @@ describe('K2-2 outposts', () => {
     body.sectors[i]!.owner = foreign;
     expect(why(i)).toMatch(/başka bir devlet/);
     body.sectors[i]!.owner = null;
-    col.stock.steel = 0;
+    setOne(s.state, col, 'steel', 0);
     expect(why(i)).toMatch(/malzeme yetersiz/);
   });
 
@@ -84,7 +86,8 @@ describe('K2-2 outposts', () => {
     s.submit({ issuer: st.id, cmd: { type: 'claim', bodyId: body.id, sector: i } });
     s.tick();
     const o = col.orders.find((x) => x.kind === 'claim')!;
-    expect(o).toMatchObject({ sector: i, building: null, held: cost });
+    expect(o).toMatchObject({ sector: i, building: null });
+    expect(paidOf(col, o)).toEqual(cost);
     for (const [m, v] of Object.entries(cost)) expect((before as Record<string, number>)[m]! - (col.stock as Record<string, number>)[m]!).toBe(v);
     expect(body.sectors[i]!.owner).toBeNull();
     expect(claimPreview(s.state, st.id, body.id, i).reason).toMatch(/zaten kuruluyor/);
@@ -120,11 +123,15 @@ describe('K2-2 outposts', () => {
     expect(o.done).toBe(0);
     const held = total(o.held);
     expect(held).toBe(total(o.cost));
-    const steel = col.stock.steel ?? 0;
+    const steel = onHand(col).steel ?? 0;
     s.submit({ issuer: st.id, cmd: { type: 'order', bodyId: body.id, orderId: o.id, op: 'cancel' } });
     s.tick();
     expect(col.orders.some((x) => x.kind === 'claim')).toBe(false);
-    expect((col.stock.steel ?? 0) - steel).toBe(o.cost.steel);
+    // LOJİSTİK-1: from ground that is nobody's the material travels to the nearest depot; it is on that way, then in the store.
+    expect((onHand(col).steel ?? 0) - steel).toBe(o.cost.steel);
+    expect(col.loads!.filter((l) => l.for === 'home').reduce((a, l) => a + total(l.stock), 0)).toBe(held);
+    run(s, () => false, 24);
+    expect((col.loads ?? []).filter((l) => l.for === 'home')).toEqual([]);
     expect(body.sectors[i]!.owner).toBeNull();
   });
 

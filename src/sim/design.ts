@@ -6,6 +6,7 @@
  * two peoples of one chemistry get the same figures and different bodies (vehicleArt.ts, off the race mark).
  * All functions are pure; the simple screen, final orders and the AI use the same ones.
  */
+import { handOf } from './stores';
 import { matOf, MATS, MAT_SLOTS, NOMINAL, qualityMix } from './designCore';
 import { FLUID_SPEC, type Fluid } from './fluids';
 import { waysOf } from './processes';
@@ -122,7 +123,7 @@ export function advised(list: readonly ReadyTemplate[]): TemplateId {
 }
 
 /** Figures of a design at the quality this colony's stock has now, where it will be used: what it would become if it were paid this hour. */
-export function estimate(col: Pick<Colony, 'quality'> | null, d: Build, body?: Body | null): VehicleStats {
+export function estimate(col: Pick<Colony, 'stores'> | null, d: Build, body?: Body | null): VehicleStats {
   const q = col ? qualityMix(col, designStats(d).cost) : NOMINAL;
   return body ? designOn(d, body, q) : designStats(d, q);
 }
@@ -159,7 +160,7 @@ export function revise(state: GameState, st: PoliticalState, col: Colony | undef
   const tempK = body?.climate?.tempK;
   const bill = designStats({ parts: bp.parts, style }).cost[MATS[style].own] ?? 0;
   const classes = (Object.keys(MATS[style].classes) as Material[]).filter((m) => m !== MATS[style].own && !classLock(st, m));
-  const have = classes.map((m) => ((col?.stock[m] ?? 0) >= bill * REDESIGN.stock ? 2 : (col?.stock[m] ?? 0) >= bill ? 1 : 0));
+  const have = classes.map((m) => (handOf(col, m) >= bill * REDESIGN.stock ? 2 : handOf(col, m) >= bill ? 1 : 0));
   const fresh = state.tick - bp.tick < REDESIGN.days * 1440;
   const std = usableTemplate(state, st, bp.cls, bp.role, style);
   const key = [style, bp.cls, bp.role, tempK ?? '', Object.entries(bp.parts).join(), Object.entries(bp.mats ?? {}).join(), Object.values(std).join(), body ? [body.radiusKm, body.climate?.pressureMbar ?? 0].join() : '', classes.join(), have.join(''), fresh].join('|');

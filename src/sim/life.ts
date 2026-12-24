@@ -31,6 +31,7 @@ import { comfortBand, speciesEffects, type Lifecycle, type SpeciesDesign } from 
 import { assess, habitableSector } from './environment';
 import { faunaCap, floraCapEff, HABITAT_ECO, NATIVE_ECO, SPECIES_ECO, weatherAt, wildFloraCap, type Weather } from './ecology';
 import { findBody } from './orbit';
+import { HAUL_CREW, onHand, teamsWanted } from './stores';
 import { sectorTankNominalT, sectorTankT, tankProfile, type Fluid } from './fluids';
 import type { TickEvent } from './events';
 import { BUILDING_TYPES, JOBS, type Body, type BuildingType, type Colony, type GameState, type HarvestMode, type Id, type Job, type JobMap, type LaborPolicy, type PoliticalState, type Sector } from './types';
@@ -135,8 +136,8 @@ export function newColony(bodyId: Id): Colony {
 }
 
 /** F4.0 colony economy fields (empty stock; default targets and power order). */
-export function newEconomy(): Pick<Colony, 'stock' | 'targets' | 'orders' | 'zones' | 'charge' | 'craft' | 'powerOrder'> {
-  return { stock: {}, targets: {}, orders: [], zones: [], charge: {}, craft: {}, powerOrder: ['mine', 'refinery', 'workshop', 'launchpad', 'lab'] };
+export function newEconomy(): Pick<Colony, 'stock' | 'stores' | 'targets' | 'orders' | 'zones' | 'charge' | 'craft' | 'powerOrder'> {
+  return { stock: {}, stores: [], targets: {}, orders: [], zones: [], charge: {}, craft: {}, powerOrder: ['mine', 'refinery', 'workshop', 'launchpad', 'lab'] };
 }
 
 export function colonyOf(st: Pick<PoliticalState, 'life'>, bodyId: Id): Colony | undefined {
@@ -346,6 +347,8 @@ export interface ColonyFlows {
   /** F4.0-06: build-job demand for upkeep/repair/restoration, and the workers left for construction orders. */
   upkeep: number;
   buildCrew: number;
+  /** LOJİSTİK-1: people carrying material between the stores this hour. */
+  haulCrew: number;
   /** F5.0-01: work orders that may progress at once (grows with population). */
   orderCap: number;
   /** Food-job workers that farms and pumps need (the rest of the food demand is wild harvest). */
@@ -418,6 +421,10 @@ export interface JobOptions {
   coreCap?: number;
   /** Upkeep part of the build demand (life safety); the rest is construction crews. */
   upkeep?: number;
+  /** LOJİSTİK-1: carriers inside the build demand, right after the life-safety minimum. */
+  haul?: number;
+  /** The part of them that cannot wait (absent: all). */
+  haulSoon?: number;
   /** Temporary player priority (F4.1-02): this job right after the life-safety minimum. */
   boost?: Job | null;
   /** F6.1-02: power-plant workers inside the service demand (life-safety minimum: safe energy). */
@@ -444,7 +451,7 @@ export function targetJobs(policy: LaborPolicy, workforce: number, demand: JobMa
     if ((o.energy ?? 0) > jobs.service) notes.push(`enerji santralleri: ${(o.energy ?? 0) - jobs.service} işçi eksik, üretim düşer (elle dağılım)`);
     return { jobs, notes };
   }
-  type Tier = Job | 'wild' | 'upkeep' | 'serviceMin' | 'crew1' | 'lab1';
+  type Tier = Job | 'wild' | 'upkeep' | 'serviceMin' | 'haul' | 'haulRest' | 'crew1' | 'lab1';
   let order: Tier[];
   if (policy.mode === 'priority') {
     order = policy.priority.flatMap((j): Tier[] => (j === 'food' ? ['food', 'wild'] : [j]));
@@ -458,12 +465,12 @@ export function targetJobs(policy: LaborPolicy, workforce: number, demand: JobMa
     // takes, upkeep, half the services) first, then a temporary player priority, one
     // construction crew, industry, the other crews, the rest of the services, wild harvest.
     const safety: Tier[] = critical ? ['food', 'wild', 'upkeep', 'serviceMin'] : ['food', 'upkeep', 'serviceMin'];
-    const rest: Tier[] = ['crew1', ...(o.lab ? (['lab1'] as const) : []), 'mining', 'industry', 'science', 'build', 'service', 'food', 'wild'];
+    const rest: Tier[] = ['haul', 'crew1', ...(o.lab ? (['lab1'] as const) : []), 'mining', 'industry', 'haulRest', 'science', 'build', 'service', 'food', 'wild'];
     // F6.1-02: the player's high/normal/low levels reorder the categories after the safety
     // minimum (stable inside each level); a temporary boost still comes first.
     const lv = policy.levels ?? {};
     const levelOf = (t: Tier): number => {
-      const j = t === 'wild' ? 'food' : t === 'crew1' ? 'build' : t === 'lab1' ? 'science' : (t as Job);
+      const j = t === 'wild' ? 'food' : t === 'crew1' || t === 'haul' || t === 'haulRest' ? 'build' : t === 'lab1' ? 'science' : (t as Job);
       return lv[j] === 'high' ? 0 : lv[j] === 'low' ? 2 : 1;
     };
     const ranked = rest.filter((t) => t !== boost).map((t, i) => ({ t, i, l: levelOf(t) })).sort((a, b) => a.l - b.l || a.i - b.i).map((x) => x.t);
@@ -477,11 +484,13 @@ export function targetJobs(policy: LaborPolicy, workforce: number, demand: JobMa
     upkeep,
     // F6.1-02: the safety minimum keeps every power-plant position staffed plus half of the other services.
     serviceMin: Math.min(demand.service, (o.energy ?? 0) + Math.ceil((demand.service - (o.energy ?? 0)) / 2)),
-    crew1: Math.min(ORDER_CREW, demand.build - upkeep),
+    haul: Math.min(o.haulSoon ?? o.haul ?? 0, demand.build - upkeep),
+    haulRest: Math.max(0, Math.min(o.haul ?? 0, demand.build - upkeep) - (o.haulSoon ?? o.haul ?? 0)),
+    crew1: Math.min(ORDER_CREW, demand.build - upkeep - (o.haul ?? 0)),
     lab1: Math.min(o.lab ?? 0, demand.science),
   };
   let left = workforce;
-  const jobOf = (t: Tier): Job => (t === 'wild' ? 'food' : t === 'upkeep' || t === 'crew1' ? 'build' : t === 'serviceMin' ? 'service' : t === 'lab1' ? 'science' : t);
+  const jobOf = (t: Tier): Job => (t === 'wild' ? 'food' : t === 'upkeep' || t === 'haul' || t === 'haulRest' || t === 'crew1' ? 'build' : t === 'serviceMin' ? 'service' : t === 'lab1' ? 'science' : t);
   let foodSeen = false;
   for (const t of order) {
     const j = jobOf(t);
@@ -591,7 +600,10 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   demand.build += Math.ceil((buildings * MAINTENANCE_PER_BUILDING * se.upkeep * (1000 + (100 - hab) * 5)) / 1_000_000) + damaged * REPAIR_WORKERS + restoring * RESTORE_WORKERS;
   // F4.0-06: construction crews come after upkeep inside the build job.
   const upkeep = demand.build;
-  demand.build += activeOrders(col, orderCap(population)) * ORDER_CREW;
+  // LOJİSTİK-1: the carriers of what is on the road or waits to be come before new construction work.
+  const teams = teamsWanted(col, population, tick);
+  const haul = teams.all * HAUL_CREW;
+  demand.build += haul + activeOrders(col, orderCap(population)) * ORDER_CREW;
   // F6.3-03: people serving in scout teams stay in the population but leave the assignable workforce.
   const workforce = Math.max(0, Math.floor((population * lc.work) / 1000) - reservedCrew(state, st, col));
   const jobs = { ...col.jobs };
@@ -746,7 +758,7 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   const share = (use: number, full: number, stock: number) => (use === 0 ? 0 : stock < use * 48 || full === 0 ? 1000 : Math.min(1000, Math.ceil((use * 1100) / full)));
   const coreCap = Math.ceil((coreFood * Math.max(share(foodUse, foodFull, col.food), share(liquidUse, liquidFull, col.liquid))) / 1000);
   const boost = col.labor.boost && col.labor.boost.until > tick ? col.labor.boost.job : null;
-  const t = targetJobs(col.labor, workforce, demand, critical, { coreFood, coreCap, upkeep, boost, energy, lab: LAB_CREW * Number(st.vehicles?.style === 'biological' && col.mode !== 'manual' && !!col.finals?.some((o) => o.kind === 'vehicle')) });
+  const t = targetJobs(col.labor, workforce, demand, critical, { coreFood, coreCap, upkeep, haul, haulSoon: teams.soon * HAUL_CREW, boost, energy, lab: LAB_CREW * Number(st.vehicles?.style === 'biological' && col.mode !== 'manual' && !!col.finals?.some((o) => o.kind === 'vehicle')) });
   return {
     bodyId: col.bodyId,
     sectors: owned.length,
@@ -760,7 +772,8 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
     powerStaff,
     energyJobs: energy,
     upkeep,
-    buildCrew: Math.max(0, jobs.build - upkeep),
+    haulCrew: Math.min(haul, Math.max(0, jobs.build - upkeep)),
+    buildCrew: Math.max(0, jobs.build - upkeep - haul),
     orderCap: orderCap(population),
     coreFood,
     housing: housingCap,
@@ -868,7 +881,7 @@ function syncColonies(state: GameState, st: PoliticalState, presence: ReadonlySe
   const kept = life.colonies.filter((c) => {
     if (presence.has(c.bodyId)) return true;
     // F4.0-02: the material stock stays behind (recorded loss); capture is a later feature.
-    events.push({ type: 'colonyLost', stateId: st.id, bodyId: c.bodyId, food: c.food, liquid: c.liquid, materials: { ...c.stock } });
+    events.push({ type: 'colonyLost', stateId: st.id, bodyId: c.bodyId, food: c.food, liquid: c.liquid, materials: onHand(c) });
     return false;
   });
   for (const id of presence) if (!kept.some((c) => c.bodyId === id)) kept.push(newColony(id));

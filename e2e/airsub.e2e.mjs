@@ -49,7 +49,7 @@ export async function runAirSub(browser, baseUrl, outDir, check) {
     site.buildings.geothermal = (site.buildings.geothermal ?? 0) + 1;
     // A coastal depot: ships and submarines dock only at a depot on the shore.
     site.buildings.storage = (site.buildings.storage ?? 0) + 1;
-    Object.assign(col.stock, { steel: 600, components: 300, wire: 300, silicate: 600, carbon: 600, fuel: 300 });
+    window.__genesis.setStock({ steel: 600, components: 300, wire: 300, silicate: 600, carbon: 600, fuel: 300 });
     return { coast: !!coast, site: site.index, seas: body.sectors.filter(ocean).length, mbar: body.climate?.pressureMbar ?? 0 };
   });
   for (const cls of ['air', 'sub']) {

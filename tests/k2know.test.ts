@@ -16,6 +16,7 @@ import { projectState } from '../src/net/view';
 import { sectorCenter, sectorOf } from '../src/sim/coords';
 import type { GameState } from '../src/sim/types';
 import type { TickEvent } from '../src/sim/events';
+import { setOne } from './stock';
 
 const world = (seed = 'k2-know') => Session.fromConfig({ ...DEFAULT_CONFIG, seed, species: structuredClone(DEFAULT_SPECIES), demoAssets: false, homeworld: 'fitted', startPopulation: 50000 });
 const setup = (seed?: string) => {
@@ -85,7 +86,7 @@ describe('K2-1 layered knowledge', () => {
     for (const x of body.sectors) if (x.owner === st.id) x.surface = {};
     delete body.veins;
     sec.underground = { iron: 9000 };
-    col.stock.iron = 0;
+    setOne(s.state, col, 'iron', 0);
     const plan = () => planHour(s.state, st, col, colonyFlows(s.state, st, col), s.state.tick, false).mines;
     expect(plan().every((m) => m.amount === 0)).toBe(true);
     sec.undergroundBuildings = { mine: 1, pylon: 1 };
@@ -186,7 +187,7 @@ describe('K2-1 layered knowledge', () => {
     learn(st, 'B_DEEP_SURVEY');
     const body = raw.state.bodies.find((b) => b.id === st.life!.colonies[0]!.bodyId)!;
     const own = body.sectors.filter((x) => x.owner === st.id && st.assayed![String(body.id)]!.includes(x.index)).map((x) => x.index);
-    const b = loadSave(createSave(raw.state, []).replace(/"version":22/, '"version":13')).state.states[0]!;
+    const b = loadSave(createSave(raw.state, []).replace(/"version":23/, '"version":13')).state.states[0]!;
     expect(b.deep).toEqual({ [String(body.id)]: own });
     expect(isKnown(b, body.id, own[0]!)).toBe(true);
     void assay;

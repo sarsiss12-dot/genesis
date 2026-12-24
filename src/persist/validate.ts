@@ -2,7 +2,7 @@
 import { capacityOf, FAMILY, footOf, inSync, MACRO_SLOTS, TOGGLE_TYPES, unitsOf } from '../sim/macro';
 import { MARK_MAX } from '../sim/raceMark';
 import { FOCI, RESEARCH_PARALLEL, RESEARCH_QUEUE_MAX, TECH } from '../sim/research';
-import { SCIENCE_POOLS, PRODUCTS, RESOURCES, VEIN_KINDS, BUILDING_TYPES, COMPLEX_FAMILIES, LAYERS, JOBS, HARVEST_MODES, LABOR_MODES, MATERIALS, POWER_USES, ZONE_KINDS, ZONE_AUTO, ARCH_STYLES, VEHICLE_CLASSES, VEHICLE_SLOTS, VEHICLE_STYLES, type GameState, type MacroComplex, type VehicleLook, type VehicleStyle } from '../sim/types';
+import { LOAD_FOR, LOSS_KINDS, SCIENCE_POOLS, PRODUCTS, RESOURCES, VEIN_KINDS, BUILDING_TYPES, COMPLEX_FAMILIES, LAYERS, JOBS, HARVEST_MODES, LABOR_MODES, MATERIALS, POWER_USES, ZONE_KINDS, ZONE_AUTO, ARCH_STYLES, VEHICLE_CLASSES, VEHICLE_SLOTS, VEHICLE_STYLES, type GameState, type MacroComplex, type VehicleLook, type VehicleStyle } from '../sim/types';
 import { validateConfig } from '../sim/worldgen';
 import { FIGURES, PART, statsOf } from '../sim/vehicles';
 import { BRINE, ENV_IDS, type EnvId } from '../sim/environs';
@@ -21,7 +21,7 @@ const TRAITS = ['rock', 'metal', 'volcanic', 'ocean', 'ice'] as const;
 /** Carried work: a plant at most one batch ahead or one long batch behind; the hours left in the reactor; thousandths of a gathered tonne. */
 const craftOk = (k: string, v: unknown): boolean =>
   Number.isSafeInteger(v) &&
-  (k === 'refinery' || k === 'workshop' ? (v as number) <= 999 && (v as number) >= -60_000 : (v as number) >= 0 && (k === 'reactor' ? (v as number) < REACTOR_HOURS_PER_T : k.startsWith('env:') && ENV_IDS.includes(k.slice(4) as never) && (v as number) <= 999));
+  (/^(refinery|workshop)@-?\d+$/.test(k) ? (v as number) <= 999 && (v as number) >= -60_000 : (v as number) >= 0 && (/^reactor@\d+$/.test(k) ? (v as number) < REACTOR_HOURS_PER_T : k.startsWith('env:') && ENV_IDS.includes(k.slice(4) as never) && (v as number) <= 999));
 /** Structure of a sector's complexes. */
 /** K2-3: a chosen mining target. */
 /** ENDÜSTRİ-1: components are distinct, never the main one, and with it at most the whole rock. */
@@ -86,7 +86,7 @@ export function validateState(s: unknown): string[] {
   const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   if (!isObj(s)) return ['state is not an object'];
   const st = s as unknown as GameState;
-  if (st.schema !== 22) e.push(`unsupported state schema ${String(st.schema)}`);
+  if (st.schema !== 23) e.push(`unsupported state schema ${String(st.schema)}`);
   if (!isObj(st.config)) e.push('config missing');
   else e.push(...validateConfig(st.config).map((x) => `config: ${x}`));
   if (!isInt(st.tick)) e.push('tick must be a non-negative integer');
@@ -183,6 +183,7 @@ export function validateState(s: unknown): string[] {
       if (!isInt(sec.population)) e.push(`${w}: population must be a non-negative integer`);
       if (!isInt(sec.damage) || sec.damage > 1000) e.push(`${w}: damage out of range`);
       if (sec.owner !== null && !stateIds.has(sec.owner)) e.push(`${w}: unknown owner ${sec.owner}`);
+      if (sec.centre !== undefined && sec.centre !== true) e.push(`${w}: bad centre mark`);
       if (sec.outpost !== undefined && (sec.outpost !== true || sec.owner === null)) e.push(`${w}: an outpost needs an owner`);
       if (!Number.isSafeInteger(sec.elevationM)) e.push(`${w}: elevation must be an integer`);
       if (b.relief === 2 ? ![0, 1, 2, 3].includes(sec.form as number) : sec.form !== undefined) e.push(`${w}: landform does not match the relief version`);
@@ -306,6 +307,61 @@ function matOk(m: unknown, where: string, e: string[]): void {
   }
 }
 
+const qualityOk = (q: unknown): boolean => q === undefined || (isObjV(q) && Object.keys(q).length > 0 && Object.entries(q).every(([k, v]) => PRODUCTS.includes(k as never) && Array.isArray(v) && v.length === 4 && v.every((x) => isIntV(x, 1) && (x as number) <= 5000)));
+/** LOJİSTİK-1: the stores and loads of a colony; the stock on record is exactly what the stores hold together. */
+function validateStores(c: Record<string, unknown>, w: string, sectorOk: (v: unknown) => boolean, e: string[], nextId: number): void {
+  if (!Array.isArray(c.stores)) {
+    e.push(`${w}: stores must be an array`);
+    return;
+  }
+  const sum: Record<string, number> = {};
+  let last: Record<string, unknown> | null = null;
+  for (const s of c.stores as Record<string, unknown>[]) {
+    const sw = `${w} store ${String(s?.id)}`;
+    if (!isObjV(s) || !sectorOk(s.sector) || !Number.isSafeInteger(s.id) || (s.id as number) >= nextId || ((s.id as number) <= 0 && s.id !== -((s.sector as number) + 1))) {
+      e.push(`${sw}: bad store`);
+      continue;
+    }
+    if (last && ((last.sector as number) > (s.sector as number) || (last.sector === s.sector && (last.id as number) >= (s.id as number)))) e.push(`${w}: stores must be sorted by tile and id and unique`);
+    last = s;
+    matOk(s.stock, `${sw} stock`, e);
+    if (isObjV(s.stock)) for (const [k, v] of Object.entries(s.stock)) sum[k] = (sum[k] ?? 0) + (v as number);
+    for (const k of ['want', 'call'] as const) if (s[k] !== undefined) matOk(s[k], `${sw} ${k}`, e);
+    if (!qualityOk(s.quality)) e.push(`${sw}: bad quality`);
+    if (s.old !== undefined && s.old !== true) e.push(`${sw}: bad mark`);
+    // F6.3-CLOSE-02: opened tonnes of a dock carrier, in kg (always below one tonne).
+    if (s.loose !== undefined && (!isObjV(s.loose) || Object.entries(s.loose).some(([k, v]) => (k !== 'solvent' && !MATERIALS.includes(k as never)) || !isIntV(v) || (v as number) >= 1000))) e.push(`${sw} loose: known carriers with 0..999 kg`);
+  }
+  const stock = isObjV(c.stock) ? (c.stock as Record<string, number>) : {};
+  for (const m of MATERIALS) if ((stock[m] ?? 0) !== (sum[m] ?? 0)) e.push(`${w} stock: ${m} ${stock[m] ?? 0} t on record, ${sum[m] ?? 0} t in the stores`);
+  if (c.lost !== undefined) {
+    if (!isObjV(c.lost)) e.push(`${w}: bad losses`);
+    else for (const [k, v] of Object.entries(c.lost)) if (!(LOSS_KINDS as readonly string[]).includes(k)) e.push(`${w}: unknown loss ${k}`);
+    else matOk(v, `${w} lost ${k}`, e);
+  }
+  if (c.loads === undefined) return;
+  if (!Array.isArray(c.loads) || !c.loads.length) {
+    e.push(`${w}: bad loads`);
+    return;
+  }
+  const seen = new Set<unknown>();
+  for (const l of c.loads as Record<string, unknown>[]) {
+    const lw = `${w} load ${String(l?.id)}`;
+    if (!isObjV(l) || !isIntV(l.id, 1) || (l.id as number) >= nextId || seen.has(l.id) || !['ready', 'way', 'gate', 'back'].includes(l.step as string) || !sectorOk(l.a) || !sectorOk(l.b) || !Number.isSafeInteger(l.from) || !(LOAD_FOR as readonly unknown[]).includes(l.for) || !isIntV(l.prio) || (l.prio as number) > 3 || !isIntV(l.born)) {
+      e.push(`${lw}: bad load`);
+      continue;
+    }
+    seen.add(l.id);
+    matOk(l.stock, `${lw} stock`, e);
+    if (!qualityOk(l.quality)) e.push(`${lw}: bad quality`);
+    if (isObjV(l.stock) && (l.step === 'back') !== (Object.keys(l.stock).length === 0)) e.push(`${lw}: carriers on the way back are empty, all others are not`);
+    if (l.step !== 'ready' && !isIntV(l.at)) e.push(`${lw}: no time of arrival`);
+    if ((l.step === 'way' || l.step === 'back') && (!isIntV(l.leave) || (l.at as number) < (l.leave as number))) e.push(`${lw}: bad times`);
+    if (l.teams !== undefined && !isIntV(l.teams, 1)) e.push(`${lw}: bad teams`);
+    for (const k of ['to', 'order', 'vo'] as const) if (l[k] !== undefined && !Number.isSafeInteger(l[k])) e.push(`${lw}: bad ${k}`);
+  }
+}
+
 /** F4.0 colony economy: stock, targets, work orders, zones, battery charge, production carry, power order. */
 function validateEconomy(c: Record<string, unknown>, w: string, b: { sectors: unknown[] } | undefined, e: string[], nextId: number): void {
   matOk(c.stock, `${w} stock`, e);
@@ -314,18 +370,10 @@ function validateEconomy(c: Record<string, unknown>, w: string, b: { sectors: un
   if (c.claimAt !== undefined && !isIntV(c.claimAt)) e.push(`${w} claimAt must be a non-negative integer`);
   if (c.scale !== undefined && (!isIntV(c.scale) || Number(c.scale) <= 1000)) e.push(`${w} scale must be an integer above 1000`);
   if (c.industryAt !== undefined && !isIntV(c.industryAt)) e.push(`${w} industryAt must be a non-negative integer`);
-  // F6.3-CLOSE-02: opened tonnes of a dock carrier, in kg (always below one tonne).
-  if (c.looseFuel !== undefined) {
-    if (!isObjV(c.looseFuel)) e.push(`${w} looseFuel: not a map`);
-    else
-      for (const [k, v] of Object.entries(c.looseFuel)) {
-        if (k !== 'solvent' && !MATERIALS.includes(k as never)) e.push(`${w} looseFuel: unknown carrier ${k}`);
-        if (!isIntV(v) || (v as number) >= 1000) e.push(`${w} looseFuel: ${k} must be an integer 0..999 kg`);
-      }
-  }
   const n = b?.sectors.length ?? 0;
   const sectorOk = (v: unknown) => isIntV(v) && (v as number) < n;
   const ids = new Set<number>();
+  validateStores(c, w, sectorOk, e, nextId);
   if (!Array.isArray(c.orders)) e.push(`${w}: orders must be an array`);
   else
     for (const o of c.orders as Record<string, unknown>[]) {
@@ -362,7 +410,7 @@ function validateEconomy(c: Record<string, unknown>, w: string, b: { sectors: un
       if (o.depot !== undefined && !(isIntV(o.depot) && (o.depot as number) < n)) e.push(`${ow}: bad depot sector`);
       if (o.crew !== undefined && !isIntV(o.crew, 1)) e.push(`${ow}: crew must be a positive integer`);
       if (o.q !== undefined && !qOk(o.q)) e.push(`${w}: vehicle order ${String(o.id)}: bad material quality`);
-    if (o.wait !== undefined && o.wait !== 'cap' && o.wait !== 'depot' && o.wait !== 'hull') e.push(`${ow}: bad wait reason`);
+    if (o.wait !== undefined && o.wait !== 'cap' && o.wait !== 'depot' && o.wait !== 'hull' && o.wait !== 'mats') e.push(`${ow}: bad wait reason`);
       if (o.zone !== null && !isIntV(o.zone, 1)) e.push(`${ow}: bad zone`);
     }
   if (!Array.isArray(c.zones)) e.push(`${w}: zones must be an array`);
@@ -383,7 +431,6 @@ function validateEconomy(c: Record<string, unknown>, w: string, b: { sectors: un
     }
   if (!isObjV(c.charge) || Object.entries(c.charge).some(([k, v]) => !/^u?\d+$/.test(k) || Number(k.replace('u', '')) >= n || !isIntV(v))) e.push(`${w}: bad battery charge`);
   if (!isObjV(c.craft) || Object.entries(c.craft).some(([k, v]) => !craftOk(k, v))) e.push(`${w}: bad production carry`);
-  if (c.quality !== undefined && (!isObjV(c.quality) || !Object.keys(c.quality).length || Object.entries(c.quality).some(([k, q]) => !PRODUCTS.includes(k as never) || !Array.isArray(q) || q.length !== 4 || !q.every((v) => isIntV(v, 1) && (v as number) <= 5000)))) e.push(`${w}: bad material quality`);
   if (c.mode !== undefined && c.mode !== 'semi' && c.mode !== 'manual') e.push(`${w}: bad mode`);
   if (c.wish !== undefined && !(PREFER as readonly unknown[]).includes(c.wish)) e.push(`${w}: bad wish`);
   if (c.need !== undefined) matOk(c.need, `${w} need`, e);
@@ -605,6 +652,7 @@ function validateVehicleOrders(list: unknown, w: string, n: number, e: string[])
     if ((o.kind === 'retrofit') !== isIntV(o.unitId, 1)) e.push(`${w}: vehicle order ${String(o.id)}: unitId exactly for retrofits`);
     if ((o.final !== undefined && !isIntV(o.final, 1)) || (o.arrive !== undefined && !isIntV(o.arrive))) e.push(`${w}: vehicle order ${String(o.id)}: bad final order or arrival`);
     if (o.q !== undefined && !qOk(o.q)) e.push(`${w}: vehicle order ${String(o.id)}: bad material quality`);
+    if (o.lack !== undefined) matOk(o.lack, `${w} vehicle order ${String(o.id)} lack`, e);
     if (o.fig !== undefined && o.fig !== FIGURES) e.push(`${w}: vehicle order ${String(o.id)}: unknown rules`);
     if (o.wait !== undefined && (typeof o.wait !== 'string' || o.wait.length > 120)) e.push(`${w}: vehicle order ${String(o.id)}: bad wait`);
   }

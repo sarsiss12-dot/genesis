@@ -8,6 +8,7 @@ import { BATTERY_KWH, gridHour, gridTopology, hasLayerPort, START_BATTERIES, STA
 import type { GameState, Sector } from '../src/sim/types';
 import type { TickEvent } from '../src/sim/events';
 import { onlyCoreDepot, testConfig } from './helpers';
+import { setStock } from './stock';
 
 export const sp = (over: Partial<SpeciesDesign> = {}): SpeciesDesign => {
   const d = { ...structuredClone(DEFAULT_SPECIES), name: 'Test', ...over };
@@ -377,7 +378,7 @@ describe('F5.0-08 depot service range and crew travel', () => {
       x.owner = st.id;
       x.damage = 0;
     }
-    col.stock = { ...col.stock, ...Object.fromEntries(Object.keys(col.stock).map((k) => [k, 100000])) };
+    setStock(s.state, col, { ...col.stock, ...Object.fromEntries(Object.keys(col.stock).map((k) => [k, 100000])) });
     const p = buildPreview(s.state, st.id, body.id, far.index, 'housing');
     const dep = depotService(body, st.id, far.index)!;
     expect(dep.dist).toBeGreaterThan(R);
@@ -401,7 +402,10 @@ describe('F5.0-08 depot service range and crew travel', () => {
     expect(o.arrive).toBe(s.state.tick - 1 + d * DEPOT_TRAVEL_TICKS);
     run(s, (d * DEPOT_TRAVEL_TICKS) - 60);
     expect(o.done).toBe(0);
+    // LOJİSTİK-1: and work starts when its material is there too, which the carriers bring over the same way.
     run(s, 3 * 60);
+    expect(o.done === 0 ? o.wait : 'mats').toBe('mats');
+    run(s, 12 * 60);
     expect(o.arrive).toBeUndefined();
     expect(o.done).toBeGreaterThan(0);
   });
@@ -416,7 +420,7 @@ describe('F5.0-09 v8 save migration', () => {
     const text = readFileSync('tests/fixtures/save-v8-f41-species.json', 'utf8');
     const a = loadSave(text);
     expect(a.migratedFrom).toBe(8);
-    expect(a.state.schema).toBe(22);
+    expect(a.state.schema).toBe(23);
     for (const st of a.state.states) {
       expect(st.research, st.name).not.toBeNull();
       expect(st.research!.done.length).toBeGreaterThan(0);

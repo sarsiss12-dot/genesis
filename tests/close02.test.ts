@@ -10,6 +10,7 @@ import { docks, dockService, hungry, LIFE_HOURS_PER_T, rangeCheck, spawnVehicle,
 import { classWork } from '../src/sim/ai';
 import type { Blueprint, Colony, Unit } from '../src/sim/types';
 import { testConfig } from './helpers';
+import { looseOf, setLoose, setOne } from './stock';
 
 const world = (style: 'mechanical' | 'biological' = 'mechanical', seed = 'close02') => {
   const s = Session.fromConfig(testConfig({ seed, species: { ...structuredClone(DEFAULT_SPECIES), name: 'T' }, demoAssets: false, homeworld: 'fitted', startPopulation: 50000, vehicleStyle: style }));
@@ -27,7 +28,7 @@ const world = (style: 'mechanical' | 'biological' = 'mechanical', seed = 'close0
   return { s, st, col, body, bp, dock, n };
 };
 /** Total of a carrier the colony holds, in kg: whole tonnes in stock plus the loose buffer. */
-const held = (col: Colony, k: string) => (col.stock[k as keyof Colony['stock']] ?? 0) * 1000 + (col.looseFuel?.[k] ?? 0);
+const held = (col: Colony, k: string) => (col.stock[k as keyof Colony['stock']] ?? 0) * 1000 + (looseOf(col)[k] ?? 0);
 
 describe('F6.3-CLOSE-02 dock ledgers', () => {
   it('fuel: partial top-ups open whole tonnes; two vehicles at one dock in the same hour share the opened tonne; nothing created or lost', () => {
@@ -38,17 +39,17 @@ describe('F6.3-CLOSE-02 dock ledgers', () => {
     expect(s.carrier).toBe('fuel');
     a.vehicle!.fuel = s.fuelCap - 171;
     b.vehicle!.fuel = s.fuelCap - 300;
-    x.col.stock.fuel = 3;
+    setOne(x.s.state, x.col, 'fuel', 3);
     const before = held(x.col, 'fuel') + a.vehicle!.fuel + b.vehicle!.fuel;
     dockService(x.s.state, x.col, a, s);
     expect(a.vehicle!.fuel).toBe(s.fuelCap);
     expect(x.col.stock.fuel).toBe(2);
-    expect(x.col.looseFuel?.fuel).toBe(829);
+    expect(looseOf(x.col).fuel).toBe(829);
     dockService(x.s.state, x.col, b, s);
     // The second vehicle takes from the opened tonne first: no second tonne opened.
     expect(b.vehicle!.fuel).toBe(s.fuelCap);
     expect(x.col.stock.fuel).toBe(2);
-    expect(x.col.looseFuel?.fuel).toBe(529);
+    expect(looseOf(x.col).fuel).toBe(529);
     expect(held(x.col, 'fuel') + a.vehicle!.fuel + b.vehicle!.fuel).toBe(before);
   });
 
@@ -57,12 +58,12 @@ describe('F6.3-CLOSE-02 dock ledgers', () => {
     const a = spawnVehicle(x.s.state, x.st.id, x.body, x.bp, x.dock);
     const s = vehicleStats(x.bp.parts);
     a.vehicle!.fuel = 100;
-    x.col.stock.fuel = 0;
-    delete x.col.looseFuel;
+    setOne(x.s.state, x.col, 'fuel', 0);
+    setLoose(x.col, {});
     dockService(x.s.state, x.col, a, s);
     expect(a.vehicle!.fuel).toBe(100);
-    expect(x.col.stock.fuel).toBe(0);
-    expect(x.col.looseFuel).toBeUndefined();
+    expect(x.col.stock.fuel ?? 0).toBe(0);
+    expect(looseOf(x.col)).toEqual({});
   });
 
   it('battery: no grid surplus and no stored charge (night / outage) charges nothing', () => {
@@ -85,15 +86,15 @@ describe('F6.3-CLOSE-02 dock ledgers', () => {
     expect(s.carrier).toBe('biomass');
     u.vehicle!.fuel = s.fuelCap;
     u.vehicle!.life = s.lifeCap - LIFE_HOURS_PER_T - 5;
-    x.col.stock.biomass = 4;
-    delete x.col.looseFuel;
+    setOne(x.s.state, x.col, 'biomass', 4);
+    setLoose(x.col, {});
     dockService(x.s.state, x.col, u, s);
     expect(u.vehicle!.life).toBe(s.lifeCap - 5);
     expect(x.col.stock.biomass).toBe(3);
     expect(u.vehicle!.fuel).toBe(s.fuelCap);
     // Empty stock: no feed.
     u.vehicle!.life = 0;
-    x.col.stock.biomass = 0;
+    setOne(x.s.state, x.col, 'biomass', 0);
     dockService(x.s.state, x.col, u, s);
     expect(u.vehicle!.life).toBe(0);
   });
@@ -106,7 +107,7 @@ describe('F6.3-CLOSE-02 stranded start and feeding', () => {
     const off = [1, -1].map((d) => (x.dock + d + x.n) % x.n).find((i) => x.body.sectors[i]!.owner === x.st.id && docks(x.body, x.st.id, 'land', i)[0]?.sector !== i);
     if (off === undefined) return; // no such sector on this seed
     const u = spawnVehicle(x.s.state, x.st.id, x.body, x.bp, off);
-    x.col.stock.fuel = 5;
+    setOne(x.s.state, x.col, 'fuel', 5);
     const before = held(x.col, 'fuel');
     for (let h = 0; h < 48 && sectorOf(u.angle, x.n) !== x.dock; h++) for (let m = 0; m < 60; m++) x.s.tick();
     expect(sectorOf(u.angle, x.n)).toBe(x.dock);
@@ -124,7 +125,7 @@ describe('F6.3-CLOSE-02 stranded start and feeding', () => {
     u.vehicle!.fuel = s.fuelCap;
     u.vehicle!.life = Math.floor(s.lifeCap / 4) - 1;
     expect(hungry(u.vehicle!, s)).toBe(true);
-    x.col.stock.biomass = 10;
+    setOne(x.s.state, x.col, 'biomass', 10);
     for (let m = 0; m < 60; m++) x.s.tick();
     expect(u.vehicle!.task.kind).toBe('refuel');
     for (let h = 0; h < 72 && u.vehicle!.life < s.lifeCap / 2; h++) for (let m = 0; m < 60; m++) x.s.tick();
@@ -139,8 +140,8 @@ describe('F6.3-CLOSE-02 stranded start and feeding', () => {
     const u: Unit = spawnVehicle(x.s.state, x.st.id, x.body, x.bp, off);
     const s = vehicleStats(x.bp.parts);
     u.vehicle!.fuel = s.fuelCap;
-    x.col.stock.fuel = 4;
-    x.col.looseFuel = { fuel: 300 };
+    setOne(x.s.state, x.col, 'fuel', 4);
+    setLoose(x.col, { fuel: 300 });
     x.s.submit({ issuer: x.st.id, cmd: { type: 'vehicle', op: 'order', unitIds: [u.id], task: 'move', sector: x.dock } });
     for (let m = 0; m < 90; m++) x.s.tick();
     const back = loadSave(createSave(x.s.state, x.s.log));
@@ -184,7 +185,7 @@ describe('F6.3-CLOSE-06 direct move beyond the range', () => {
     const u = spawnVehicle(x.s.state, x.st.id, x.body, x.bp, x.dock);
     const s = vehicleStats(x.bp.parts);
     u.vehicle!.fuel = s.fuelCap;
-    x.col.stock.fuel = 20;
+    setOne(x.s.state, x.col, 'fuel', 20);
     // A sector the land class can drive to but the tank cannot make the round trip to.
     const far = [...Array(x.n).keys()].find((i) => {
       const c = rangeCheck(x.s.state, u, i);

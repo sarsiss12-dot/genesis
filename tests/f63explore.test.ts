@@ -10,6 +10,7 @@ import { sectorOf } from '../src/sim/coords';
 import { exploreTarget, rangeAdvice, spawnVehicle, template, VEHICLE_TECH } from '../src/sim/vehicles';
 import type { Blueprint, Unit } from '../src/sim/types';
 import { testConfig } from './helpers';
+import { setOne } from './stock';
 
 const world = (seed = 'f63x') => {
   const s = Session.fromConfig(testConfig({ seed, species: { ...structuredClone(DEFAULT_SPECIES), name: 'T' }, demoAssets: false, homeworld: 'fitted', startPopulation: 50000 }));
@@ -33,7 +34,7 @@ describe('F6.3-02 exploration targets', () => {
     const x = world();
     const a = spawnVehicle(x.s.state, x.st.id, x.body, x.bp, x.home.index);
     const b = spawnVehicle(x.s.state, x.st.id, x.body, x.bp, x.home.index);
-    x.col.stock.fuel = 10;
+    setOne(x.s.state, x.col, 'fuel', 10);
     const free = exploreTarget(x.s.state, b, true);
     expect(order(x, a)).toEqual({ ok: true });
     for (let i = 0; i < 240 && a.status !== 'moving' && a.surveyEnd < 0; i++) x.s.tick();
@@ -105,7 +106,7 @@ describe('F6.3-02 stranded vehicle rescue', () => {
 
   it('inside the depot range a crew brings real fuel from the stock, then the vehicle drives to the dock', () => {
     const x = world();
-    x.col.stock.fuel = 5;
+    setOne(x.s.state, x.col, 'fuel', 5);
     const u = stranded(x, 2);
     expect(x.body.sectors[sectorOf(u.angle, x.body.sectors.length)]!.owner).toBe(x.st.id);
     run(x.s, 60);
@@ -124,14 +125,14 @@ describe('F6.3-02 stranded vehicle rescue', () => {
 
   it('without stock, or beyond the depot range, it keeps waiting with an explicit call (no free fuel)', () => {
     const x = world();
-    x.col.stock.fuel = 0;
+    setOne(x.s.state, x.col, 'fuel', 0);
     const u = stranded(x, 2);
     run(x.s, 120);
     expect(u.vehicle!.rescue).toBeUndefined();
     expect(u.vehicle!.fuel).toBe(0);
     expect(u.vehicle!.warn).toMatch(/kurtarma çağrısı/);
     const y = world();
-    y.col.stock.fuel = 5;
+    setOne(y.s.state, y.col, 'fuel', 5);
     const far = stranded(y, depotRange(y.body.sectors.length) + 6);
     run(y.s, 120);
     expect(far.vehicle!.rescue).toBeUndefined();

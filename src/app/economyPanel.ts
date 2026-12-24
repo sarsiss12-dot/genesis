@@ -113,7 +113,6 @@ export function materialReasons(plan: EconomyPlan): { by: Map<Material, string[]
   };
   for (const mp of plan.mines) if (mp.reason) push(mp.res, `maden s${mp.sector}: ${mp.reason}`);
   for (const fp of plan.facilities) if (fp.reason) push(null, `${fp.facility === 'refinery' ? 'rafineri' : 'atölye'}: ${fp.reason}`);
-  if (plan.overflow > 0) push(null, `depo taşıyor: saatte ${plan.overflow} kayıp`);
   return { by, general };
 }
 

@@ -12,6 +12,7 @@ import { cloneState, hashState } from '../src/sim/session';
 import type { Blueprint, GameState, Unit, VehicleClass, VehicleParts, VehicleRole, VehicleStyle } from '../src/sim/types';
 import { DEFAULT_SPECIES } from '../src/sim/species';
 import { testConfig } from './helpers';
+import { looseOf, setStock } from './stock';
 
 export function world(style: VehicleStyle = 'mechanical', seed = 'f61-veh') {
   const s = Session.fromConfig(testConfig({ seed, species: { ...structuredClone(DEFAULT_SPECIES), name: 'T' }, demoAssets: false, homeworld: 'fitted', startPopulation: 50000, vehicleStyle: style }));
@@ -20,7 +21,7 @@ export function world(style: VehicleStyle = 'mechanical', seed = 'f61-veh') {
   const col = st.life!.colonies[0]!;
   const body = s.state.bodies.find((b) => b.id === col.bodyId)!;
   reconcileAll(s.state);
-  Object.assign(col.stock, { steel: 500, components: 300, wire: 200, fuel: 200, biomass: 200, highAlloy: 50 });
+  setStock(s.state, col, { ...col.stock, steel: 500, components: 300, wire: 200, fuel: 200, biomass: 200, highAlloy: 50 });
   const at = depotSectors(body, st.id).find((i) => !isOcean(body, body.sectors[i]!))!;
   const make = (cls: VehicleClass, over: Partial<VehicleParts> = {}, role: VehicleRole = 'scout', sector = at, fig: 2 | null = 2): Unit => {
     const bp = { id: st.vehicles!.nextId++, rev: 1, name: `T${st.vehicles!.nextId}`, cls, role, style, parts: { ...template(cls, role, style), ...over }, seed: 1, catalog: 1, schema: 3, tick: 0 } as Blueprint;
@@ -48,7 +49,7 @@ export const near = (x: World, k: number, ok: (i: number) => boolean): number =>
 export const field = (x: World, look: Unit): number => near(x, 1, (i) => landable(x.body, look.vehicle!.look, i, x.st.id) && depotSectors(x.body, x.st.id).every((d) => Math.min((d - i + x.n) % x.n, (i - d + x.n) % x.n) >= 5));
 const mass = (g: GameState, x: World, m: 'fuel' | 'biomass') => {
   const col = g.states[0]!.life!.colonies[0]!;
-  return (col.stock[m] ?? 0) * 1000 + (col.looseFuel?.[m] ?? 0) + g.units.filter((u) => u.owner === x.st.id && u.vehicle).reduce((a, u) => a + (u.vehicle!.cargo?.kind === m ? u.vehicle!.cargo.n : 0), 0);
+  return (col.stock[m] ?? 0) * 1000 + (looseOf(col)[m] ?? 0) + g.units.filter((u) => u.owner === x.st.id && u.vehicle).reduce((a, u) => a + (u.vehicle!.cargo?.kind === m ? u.vehicle!.cargo.n : 0), 0);
 };
 
 describe('ARAÇ-TASARIM-3 B: one flight', () => {

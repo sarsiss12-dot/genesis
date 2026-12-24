@@ -29,8 +29,10 @@ import type { Body, GameState, Id, PoliticalState, Sector, SpeciesRecord, Unit, 
  * 18 since ARAÇ-TASARIM-2: design commands may also carry forms, further pieces and `draft`; places reach the drive and power slots.
  * 17 since ARAÇ-TASARIM-1: design commands may carry material classes, places and a template; the host computes every figure.
  * Of a foreign vehicle the shape is shown, never its materials or their quality.
+ * 20 since LOJİSTİK-1: a colony's material lies in stores and loads (part of the colony, so only its owner sees them, like the
+ * mark of its centre tile). A client of another version is refused at the door.
  */
-export const PROTOCOL_VERSION = 19;
+export const PROTOCOL_VERSION = 20;
 
 export type Role = 'admin' | 'player';
 

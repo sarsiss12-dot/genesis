@@ -162,6 +162,7 @@ export function projectState(state: GameState, viewer: Id): ViewState {
             v.heap = { t: h.t, ...(h.back ? { back: h.back } : {}), ...(h.parts ? { parts: { ...h.parts } } : {}) };
           }
           if (s.drawn) v.drawn = { ...s.drawn };
+          if (s.centre) v.centre = true;
         }
         // F5.0-02: deposits follow the single knowledge contract (unanalysed: unknown; analysed: estimate; measured: exact).
         if (me?.assayed) {

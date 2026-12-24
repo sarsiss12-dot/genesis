@@ -16,6 +16,7 @@ import { hasTech } from './researchState';
 import { designOf } from './speciesRules';
 import { findComplex } from './macro';
 import { findBody } from './orbit';
+import { groundId, type Rooms } from './stores';
 import type { Body, Colony, GameState, Id, PoliticalState, Sector } from './types';
 
 export interface CollectPlan {
@@ -33,7 +34,7 @@ export interface CollectPlan {
 }
 export interface CollectHour {
   stock: Record<string, number>;
-  room: number;
+  rooms: Rooms;
   grid: GridResult;
   mines: readonly MinePlan[];
 }
@@ -70,7 +71,7 @@ function groupsOf(sec: Sector): { complex?: Id; units: number; pick?: EnvId }[] 
   return out;
 }
 
-/** The hour of all collectors of a colony; `hour.stock` and `hour.room` move along. Returns the plans and the new carries. */
+/** The hour of all collectors of a colony; `hour.stock` and `hour.rooms` move along. Returns the plans and the new carries. */
 export function planCollect(state: GameState, st: PoliticalState, body: Body, col: Colony, f: ColonyFlows, hour: CollectHour): { plans: CollectPlan[]; carry: Record<string, number> } {
   const plans: CollectPlan[] = [];
   const carry: Record<string, number> = {};
@@ -132,24 +133,26 @@ export function planCollect(state: GameState, st: PoliticalState, body: Body, co
         }
       }
       const src = ENV[pick];
+      const yard = g.complex ?? groundId(sec.index);
+      const room = hour.rooms.of(yard, sec.index);
       const power = powerAt(hour.grid, sec.index, 'mine');
       plan.src = pick;
       plan.grade = envGrade(body, sec, pick);
       if (power === 0) plan.reason = hour.grid.sectorComp.has(sec.index) ? 'enerji yetersiz' : 'şebeke bağlantısı yok';
       else if (f.staffing.mining === 0) plan.reason = 'işçi yok (maden işi)';
-      else if (hour.room <= 0) plan.reason = 'depo dolu';
+      else if (room <= 0) plan.reason = 'depo dolu';
       if (plan.reason) continue;
       reach -= units;
       plan.milli = Math.floor((collectRate(st, f, units, plan.grade, power, sec.damage) * kit) / 1000);
       if (src.regime === 'renewable') plan.milli = Math.min(plan.milli, spare(pick) * 1000);
       const k = carryKey(pick);
       const sum = (carry[k] ?? col.craft[k] ?? 0) + plan.milli;
-      plan.amount = Math.min(Math.floor(sum / 1000), hour.room);
+      plan.amount = Math.min(Math.floor(sum / 1000), room);
       carry[k] = sum % 1000;
       if (src.regime === 'renewable') plan.flora = pick === 'flora' ? Math.ceil(plan.amount / FLORA_T) : 0;
       plan.reason = plan.milli <= 0 ? 'verim çok düşük (işçi/enerji)' : power < 1000 ? `enerji kısıtı %${Math.floor(power / 10)}` : units < g.units ? `karonun toplama tavanı: ${g.units - units} toplayıcı boşta` : null;
       hour.stock[src.res] = (hour.stock[src.res] ?? 0) + plan.amount;
-      hour.room -= plan.amount;
+      hour.rooms.fill(yard, sec.index, plan.amount);
     }
   }
   return { plans, carry };

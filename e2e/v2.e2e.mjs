@@ -50,7 +50,7 @@ const give = (page, sea) =>
     const fac = st.vehicles.style === 'mechanical' ? 'workshop' : 'biolab';
     at.buildings[fac] = (at.buildings[fac] ?? 0) + 1;
     at.buildings.geothermal = (at.buildings.geothermal ?? 0) + 4;
-    Object.assign(col.stock, { steel: 400, components: 200, wire: 200, silicate: 400, carbon: 400, biomass: 300, alloy: 120, highAlloy: 120, composite: 120, ceramic: 120, semiconductor: 20, cell: 20 });
+    window.__genesis.setStock({ steel: 400, components: 200, wire: 200, silicate: 400, carbon: 400, biomass: 300, alloy: 120, highAlloy: 120, composite: 120, ceramic: 120, semiconductor: 20, cell: 20 });
     g.session.tick();
     g.hudUi.renderVehiclePanel(true);
   }, !!sea);

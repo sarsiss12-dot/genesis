@@ -15,11 +15,15 @@ import { createWorld, DEFAULT_CONFIG } from '../src/sim/worldgen';
 import { createSave, loadSave } from '../src/persist/save';
 import { validateState } from '../src/persist/validate';
 import { projectState } from '../src/net/view';
-import { MATERIALS, type Body, type GameState, type Material, type OreBody, type Resource, type Sector } from '../src/sim/types';
+import { MATERIALS, type Body, type Colony, type GameState, type Material, type OreBody, type Resource, type Sector } from '../src/sim/types';
+import { setOne, setStock } from './stock';
+import { onHand } from '../src/sim/stores';
 
 const home = (s: GameState): Body => s.bodies.find((b) => b.id === s.homeBodyId)!;
 const ORE: OreBody = { g: 500_000, with: [['titanium', 30_000], ['copper', 8000]] };
 /** A colony with one iron vein of known rock under its first tile, mines, a refinery and power. */
+/** In the stores or on the way between them. */
+const held = (col: Colony, m: Material) => onHand(col)[m] ?? 0;
 function pit(techs: string[] = [], ore: OreBody = ORE, mines = 4) {
   const s = new Session(createWorld({ ...DEFAULT_CONFIG, seed: 'e2b', species: structuredClone(DEFAULT_SPECIES), demoAssets: false, homeworld: 'fitted', startPopulation: 50000 }));
   const st = s.state.states[0]!;
@@ -34,7 +38,7 @@ function pit(techs: string[] = [], ore: OreBody = ORE, mines = 4) {
   st.research!.done = [...new Set([...st.research!.done, ...techs])].sort();
   (st.assayed ??= {})[String(b.id)] = [sec.index];
   reconcileAll(s.state);
-  col.stock = { silicate: 900, copper: 500, carbon: 900 };
+  setStock(s.state, col, { silicate: 900, copper: 500, carbon: 900 });
   col.targets = { iron: 1e6, titanium: 1e5, copper: 1e5, steel: 0, wire: 0, components: 0, block: 0, ceramic: 0, refractory: 0, highAlloy: 0 };
   return { s, st, col, b, sec, vein: b.veins![0]! };
 }
@@ -68,37 +72,40 @@ describe('E2B tailings', () => {
   });
 
   it('without the technology the components wait on the heap; with it they are won back once, and never more than came up', () => {
-    const { s, st, col, sec, vein } = pit();
+    const { s, st, col, b, sec, vein } = pit();
     s.run(1440 * 10);
     const dug = vein.dug!;
     expect(dug).toBeGreaterThan(500);
     expect(col.stock.titanium ?? 0).toBe(0);
-    expect(sec.heap!.parts).toEqual({ copper: up(ORE, 'copper', dug), titanium: up(ORE, 'titanium', dug) });
+    // A second mine reaches the same vein from the next tile: what it brings up lies there.
+    const lie = (r: Resource) => b.sectors.reduce((a, q) => a + (q.heap?.parts?.[r] ?? 0), 0);
+    expect([lie('copper'), lie('titanium')]).toEqual([up(ORE, 'copper', dug), up(ORE, 'titanium', dug)]);
     expect(validateState(s.state)).toEqual([]);
-    const waiting = sec.heap!.parts!.titanium!;
+    const waiting = lie('titanium');
     st.research!.done = [...new Set([...st.research!.done, ...FULL])].sort();
     // The mine rests: what arrives now comes from the heap alone.
     sec.surface = {};
     s.run(1440 * 30);
-    expect(sec.heap!.parts?.titanium ?? 0).toBeLessThan(waiting);
-    expect((col.stock.titanium ?? 0) + (sec.heap!.parts?.titanium ?? 0)).toBe(waiting);
+    expect(lie('titanium')).toBeLessThan(waiting);
+    expect(held(col, 'titanium') + lie('titanium')).toBe(waiting);
     expect(col.gross!.rework).toBeGreaterThan(0);
     s.run(1440 * 40);
-    expect((col.stock.titanium ?? 0) + (sec.heap!.parts?.titanium ?? 0)).toBe(waiting);
+    expect(held(col, 'titanium') + lie('titanium')).toBe(waiting);
     expect(validateState(s.state)).toEqual([]);
   });
 
   it('mining, separating, filling and winning back at once keep one ledger', () => {
-    const { s, col, sec, vein } = pit(FULL);
+    const { s, col, b, sec, vein } = pit(FULL);
+    const lie = (r: Resource) => b.sectors.reduce((a, q) => a + (q.heap?.parts?.[r] ?? 0), 0);
     col.tailings = 'fill';
-    const start = { ti: col.stock.titanium ?? 0 };
+    const start = { ti: held(col, 'titanium') };
     for (let d = 0; d < 20; d++) {
       s.run(1440);
       const h = sec.heap!;
-      expect((col.stock.titanium ?? 0) - start.ti + (h.parts?.titanium ?? 0)).toBe(up(ORE, 'titanium', vein.dug!));
-      const by = (['titanium', 'copper'] as const).reduce((a, r) => a + up(ORE, r, vein.dug!) - (h.parts?.[r] ?? 0), 0);
+      expect(held(col, 'titanium') - start.ti + lie('titanium')).toBe(up(ORE, 'titanium', vein.dug!));
+      const by = (['titanium', 'copper'] as const).reduce((a, r) => a + up(ORE, r, vein.dug!) - lie(r), 0);
       // Slag of the plants lies there too, so at least the rock.
-      expect(vein.dug! + by + h.t + (h.back ?? 0)).toBeGreaterThanOrEqual(Math.floor((vein.dug! * 1e6) / ORE.g) - 3);
+      expect(vein.dug! + by + b.sectors.reduce((a, q) => a + (q === sec ? 0 : (q.heap?.t ?? 0) + (q.heap?.back ?? 0)), 0) + h.t + (h.back ?? 0)).toBeGreaterThanOrEqual(Math.floor((vein.dug! * 1e6) / ORE.g) - 3);
     }
     expect(sec.heap!.back).toBeGreaterThan(0);
   });
@@ -166,7 +173,7 @@ describe('E2B tailings', () => {
     for (const q of b.sectors) q.surface = {};
     delete b.veins;
     col.targets = Object.fromEntries(MATERIALS.map((m) => [m, 0]));
-    col.stock = Object.fromEntries(MATERIALS.map((m) => [m, 200]));
+    setStock(s.state, col, Object.fromEntries(MATERIALS.map((m) => [m, 200])));
     // A purely industrial complex: a mixed one takes no new modules.
     const plant = sec.macro!.find((x) => x.modules.some((m) => m.type === 'refinery'))!;
     sec.buildings.mine = (sec.buildings.mine ?? 0) - plant.modules.filter((m) => m.type === 'mine').length;
@@ -245,7 +252,7 @@ describe('E2B dissolved salts', () => {
     st.research!.done = [...st.research!.done, 'A_SOLVENT'].sort();
     c.collect = 'brine';
     const g0 = envGrade(b, sec, 'brine');
-    col.stock.magnesium = 0;
+    setOne(s.state, col, 'magnesium', 0);
     let won = 0;
     for (let d = 0; d < 30; d++) {
       s.run(1440);
@@ -286,7 +293,7 @@ describe('E2B power automation (DEC-0092)', () => {
       reconcileAll(s.state);
       col.charge = {};
       col.orders = [];
-      col.stock = { silicate: 900, iron: 900, copper: 900, carbon: 900, steel: 900, wire: 900, components: 900, cell: 900, block: 900 };
+      setStock(s.state, col, { silicate: 900, iron: 900, copper: 900, carbon: 900, steel: 900, wire: 900, components: 900, cell: 900, block: 900 });
       const f = colonyFlows(s.state, st, col);
       // The hour of the night at which the grid serves nothing.
       for (let h = 0; h < 48 && planHour(s.state, st, col, f, s.state.tick, false).grid.components.every((c) => c.genKw > 0); h++) s.state.tick += 60;

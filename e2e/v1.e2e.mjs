@@ -172,7 +172,7 @@ async function legacy(page, baseUrl, check) {
   await wait(page, 300);
   const r = await me(page, '({ schema: g.state.schema, prefer: col.prefer, targets: col.targets, reserves: col.reserves, queue: (col.vehicleOrders ?? []).length, finals: col.finals ?? null })');
   await page.screenshot({ path: `${SHOTS}a7-legacy-v18.png` });
-  check('v1 (v18 save): an ENDÜSTRİ-2 world opens with its targets, reserves, locked processes and queued vehicles, automatic and without an order', r.schema === 22 && !r.finals && ['prefer', 'targets', 'reserves'].every((k) => JSON.stringify(r[k]) === JSON.stringify(was[k])) && r.queue === was.vehicleOrders.length, JSON.stringify(r));
+  check('v1 (v18 save): an ENDÜSTRİ-2 world opens with its targets, reserves, locked processes and queued vehicles, automatic and without an order', r.schema === 23 && !r.finals && ['prefer', 'targets', 'reserves'].every((k) => JSON.stringify(r[k]) === JSON.stringify(was[k])) && r.queue === was.vehicleOrders.length, JSON.stringify(r));
 }
 
 const M = '#module-panel';
@@ -200,8 +200,7 @@ async function design(page, baseUrl, c, n, check) {
     const fac = st.vehicles.style === 'mechanical' ? 'workshop' : 'biolab';
     at.buildings[fac] = (at.buildings[fac] ?? 0) + 1;
     at.buildings.geothermal = (at.buildings.geothermal ?? 0) + 4;
-    Object.assign(col.stock, { steel: 400, components: 200, wire: 200, silicate: 400, carbon: 400, biomass: 300, alloy: 120, highAlloy: 120, composite: 120, ceramic: 120, semiconductor: 20, cell: 20 });
-    col.quality = { steel: [1050, 1300, 1100, 1000], biomass: [950, 1200, 1050, 1000], wire: [1000, 1000, 1000, 1200], composite: [900, 1150, 1000, 1000] };
+    window.__genesis.setStock({ steel: 400, components: 200, wire: 200, silicate: 400, carbon: 400, biomass: 300, alloy: 120, highAlloy: 120, composite: 120, ceramic: 120, semiconductor: 20, cell: 20 }, { steel: [1050, 1300, 1100, 1000], biomass: [950, 1200, 1050, 1000], wire: [1000, 1000, 1000, 1200], composite: [900, 1150, 1000, 1000] });
   }, !!c.sea);
   await tick();
   if (c.sea) { await page.locator(`${M} [data-role="vp-class"]`).selectOption('sub'); await wait(page, 150); }
@@ -242,7 +241,7 @@ async function design(page, baseUrl, c, n, check) {
   await page.locator(`${M} [data-role="vp-produce-1"]`).first().tap();
   await tick();
   const q = await me(page, 'col.vehicleOrders?.[0]?.q');
-  await me(page, 'col.quality = {}, 1');
+  await me(page, 'col.stores.forEach((s) => delete s.quality), 1');
   await hours(page, 24 * 30, 'g.state.units.some((u) => u.kind === "vehicle" && u.owner === g.player)');
   await page.locator(`${M} [data-vtab="fleet"]`).tap();
   await draw();
@@ -288,5 +287,5 @@ async function legacy19(page, baseUrl, check) {
   await page.screenshot({ path: `${SHOTS}b6-legacy-v19.png` });
   const lead = old.states[0];
   const looks = old.units.filter((u) => u.kind === 'vehicle' && u.owner === lead.id).map((u) => u.vehicle.look);
-  check('v1 (v19 save): designs and vehicles of ENDÜSTRİ-2.1 open unchanged, and an old design can be revised', r.schema === 22 && r.bps.length === lead.vehicles.blueprints.length && r.bps.every((b) => b[2] === 3 && !b[3]) && JSON.stringify(r.looks) === JSON.stringify(looks) && (await page.locator(`${M} [data-role="vp-save"]`).isEnabled()), JSON.stringify(r).slice(0, 600));
+  check('v1 (v19 save): designs and vehicles of ENDÜSTRİ-2.1 open unchanged, and an old design can be revised', r.schema === 23 && r.bps.length === lead.vehicles.blueprints.length && r.bps.every((b) => b[2] === 3 && !b[3]) && JSON.stringify(r.looks) === JSON.stringify(looks) && (await page.locator(`${M} [data-role="vp-save"]`).isEnabled()), JSON.stringify(r).slice(0, 600));
 }

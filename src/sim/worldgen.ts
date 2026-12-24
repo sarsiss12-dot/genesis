@@ -2,6 +2,7 @@
  * Seeded world generation for the F0 technical demo. This is a minimal
  * generator for testing the foundation; the full procedural system is F1-01.
  */
+import { layOut } from './stores';
 import { siteArt } from './sites';
 import { layStarter } from './starter';
 import { hash32 } from './biosphere';
@@ -470,7 +471,7 @@ const heirGround = (d: SpeciesDesign, sec: Sector) => sec.owner === null && usab
   for (const u of units) u.id = id();
 
   const world: GameState = {
-    schema: 22,
+    schema: 23,
     config: { ...config },
     tick: 0,
     lifeNext: LIFE_PERIOD_TICKS,
@@ -511,7 +512,6 @@ const heirGround = (d: SpeciesDesign, sec: Sector) => sec.owner === null && usab
       // only shows signals until a team analyses it (the first real discoveries lie close to home).
       for (const i of near) assay(st, body.id, i);
       const col = st.life!.colonies.find((c) => c.bodyId === body.id)!;
-      col.stock = { ...START_STOCK };
       startFound(st, body, near, START_STOCK);
       // F5.0-01: start batteries begin charged (KI-0038).
       for (const sec of body.sectors) if (sec.owner === st.id && sec.buildings.battery) col.charge[String(sec.index)] = sec.buildings.battery * BATTERY_KWH;
@@ -535,6 +535,8 @@ const heirGround = (d: SpeciesDesign, sec: Sector) => sec.owner === null && usab
           if (art) x.art = { ...art };
         }
     }
+  // LOJİSTİK-1: the start materials lie in the depots, by their size; the founders' first tile is the colony centre.
+  for (const st of world.states) for (const col of st.life?.colonies ?? []) layOut(st, world.bodies.find((b) => b.id === col.bodyId)!, col, { stock: START_STOCK });
   return world;
 }
 

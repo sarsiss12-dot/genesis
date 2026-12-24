@@ -98,7 +98,7 @@ async function one(page, baseUrl, c, n, check) {
   check(`e2 (${n}): the mine beside it is marked as a finite deposit with its reserve`, /◆ sonlu yatak · ~?[\d.]+ t kalan/.test(mine), mine);
 
   // A chosen source brings what its hours say; nothing leaves the deposits for it.
-  const b0 = await page.evaluate(() => { const g = window.__genesis.game; const c = g.state.states.find((s) => s.id === g.player).life.colonies[0]; c.stock.silicate = Math.min(c.stock.silicate ?? 0, 500); return { env: c.gross?.env?.stone ?? 0 }; });
+  const b0 = await page.evaluate(() => { const g = window.__genesis.game; const c = g.state.states.find((s) => s.id === g.player).life.colonies[0]; window.__genesis.setStock({ silicate: Math.min(c.stock.silicate ?? 0, 500) }); return { env: c.gross?.env?.stone ?? 0 }; });
   await page.locator('[data-role="collect-pick"][data-src="stone"]').tap();
   await hours(page, 12);
   await wait(page);
@@ -135,7 +135,7 @@ async function one(page, baseUrl, c, n, check) {
     const g = window.__genesis.game;
     const st = g.state.states.find((s) => s.id === g.player);
     st.research.done = [...new Set([...st.research.done, 'B_REFINING', 'B_ALLOYS'])].sort();
-    Object.assign(st.life.colonies[0].stock, { iron: 2500, carbon: 1500, silicon: 900, aluminum: 1500, copper: 1200, steel: 300 });
+    window.__genesis.setStock({ iron: 2500, carbon: 1500, silicon: 900, aluminum: 1500, copper: 1200, steel: 300 });
     g.hudUi.setOverlay('survey', false);
     g.selection = null;
     g.hudUi.openModule('economy');
@@ -165,7 +165,7 @@ async function one(page, baseUrl, c, n, check) {
   await hours(page, 48);
   await page.locator('[data-role="ep-quality"]').scrollIntoViewIfNeeded().catch(() => {});
   await wait(page);
-  const q = await page.evaluate(() => { const g = window.__genesis.game; const c = g.state.states.find((s) => s.id === g.player).life.colonies[0]; return { prefer: c.prefer?.steel, quality: c.quality?.steel, line: document.querySelector('[data-role="ep-quality"]')?.textContent ?? '', on: document.querySelector('[data-prefer="light"]')?.getAttribute('aria-pressed') }; });
+  const q = await page.evaluate(() => { const g = window.__genesis.game; const c = g.state.states.find((s) => s.id === g.player).life.colonies[0]; return { prefer: c.prefer?.steel, quality: c.stores.map((s) => s.quality?.steel).find((q) => q), line: document.querySelector('[data-role="ep-quality"]')?.textContent ?? '', on: document.querySelector('[data-prefer="light"]')?.getAttribute('aria-pressed') }; });
   await shot('07-light-steel');
   check(`e2 (${n}): the wish for a light alloy is followed and the stock tells its mixed quality`, q.prefer === 'light' && q.on === 'true' && q.quality?.[0] < 1000 && q.quality[0] >= 600 && /ağırlıklı ortalama.*kütle %/.test(q.line), JSON.stringify(q));
 
@@ -180,7 +180,7 @@ async function one(page, baseUrl, c, n, check) {
   const h0 = await heap();
   const mark = () => page.evaluate(() => { const g = window.__genesis.game; const st = g.state.states.find((s) => s.id === g.player); st.research.done = [...new Set([...st.research.done, 'B_GEOLOGY', 'B_GEO_SURVEY', 'B_EXTRACTION', 'B_RARE', 'B_SEPARATION'])].sort(); });
   // Declared set-up: 400 t of titanium in a heap of 90,000 t, as years of digging leave it, and the technology.
-  await page.evaluate(() => { const g = window.__genesis.game; const b = g.state.bodies.find((q) => q.id === g.state.homeBodyId); const q = b.sectors.find((x) => x.owner === g.player && x.heap); q.heap.t += 90400; q.heap.parts = { ...q.heap.parts, titanium: (q.heap.parts?.titanium ?? 0) + 400 }; g.state.states.find((s) => s.id === g.player).life.colonies[0].stock.titanium = 0; g.economyPanel.render(); });
+  await page.evaluate(() => { const g = window.__genesis.game; const b = g.state.bodies.find((q) => q.id === g.state.homeBodyId); const q = b.sectors.find((x) => x.owner === g.player && x.heap); q.heap.t += 90400; q.heap.parts = { ...q.heap.parts, titanium: (q.heap.parts?.titanium ?? 0) + 400 }; window.__genesis.setStock({ titanium: 0 }); g.economyPanel.render(); });
   const h1 = await heap();
   await mark();
   await page.locator('[data-role="ep-tailings-way"]').scrollIntoViewIfNeeded();
@@ -258,5 +258,5 @@ async function legacy(page, baseUrl, check) {
     return { schema: g.state.schema, traits: !!b.traits, picks: [...document.querySelectorAll('[data-role="collect-pick"]')].map((x) => x.dataset.src) };
   });
   await page.screenshot({ path: `${SHOTS}10-legacy-v17.png` });
-  check('e2 (v17 save): an ENDÜSTRİ-1 world opens, has its surroundings, and a collector finds them', r.schema === 22 && r.traits && r.picks.includes('stone'), JSON.stringify(r));
+  check('e2 (v17 save): an ENDÜSTRİ-1 world opens, has its surroundings, and a collector finds them', r.schema === 23 && r.traits && r.picks.includes('stone'), JSON.stringify(r));
 }

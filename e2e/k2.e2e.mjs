@@ -54,8 +54,9 @@ const look = (page) =>
       n: body.sectors.length,
       signals: sv.filter((x) => x.signal > 0 && x.material === null).length,
       named: sv.filter((x) => x.items.length).map((x) => x.sector),
-      orders: col.orders.map((o) => ({ id: o.id, kind: o.kind, sector: o.sector, held: Object.values(o.held).reduce((a, v) => a + v, 0) })),
-      stock: { ...col.stock },
+      // LOJİSTİK-1: the material of an order lies at its site or on a load that is on its way there; what comes back is on loads until it lies in a store.
+      orders: col.orders.map((o) => ({ id: o.id, kind: o.kind, sector: o.sector, held: [o.held, ...(col.loads ?? []).filter((l) => l.order === o.id).map((l) => l.stock)].reduce((a, m) => a + Object.values(m).reduce((x, v) => x + v, 0), 0) })),
+      stock: (col.loads ?? []).filter((l) => l.order === undefined && l.vo === undefined).reduce((a, l) => { for (const [m, v] of Object.entries(l.stock)) a[m] = (a[m] ?? 0) + v; return a; }, { ...col.stock }),
       gross: { ...col.gross },
       bodyId: body.id,
       done: st.research.done.length,

@@ -7,8 +7,8 @@
  * A built vehicle keeps a snapshot: its parts, classes, places, and `q`, the quality its materials really had on the day
  * they left the stock. A vehicle built before this package has no `q` and works exactly as before.
  */
-import { qualityOf } from './processes';
-import type { Colony, Material, MaterialMap, PartPlace, Quality4, VehicleForms, VehicleMats, VehiclePlaces, VehicleSlot, VehicleStyle } from './types';
+import { qualityOf, type Pool } from './processes';
+import type { Material, MaterialMap, PartPlace, Quality4, VehicleForms, VehicleMats, VehiclePlaces, VehicleSlot, VehicleStyle } from './types';
 
 /** Version of the design data (blueprints and looks). The part catalogue has a version of its own. */
 export const DESIGN_SCHEMA = 3;
@@ -79,7 +79,7 @@ const weightsOf = (cost: MaterialMap): Bill => {
   return [all, body, body, wires];
 };
 /** Quality of a bill taken from a stock now, each figure over the tonnes it is read from. */
-export function qualityMix(col: Pick<Colony, 'quality'> | null, cost: MaterialMap): Quality4 {
+export function qualityMix(col: Pool | null, cost: MaterialMap): Quality4 {
   const sum = [0, 0, 0, 0];
   for (const [m, v] of Object.entries(cost) as [Material, number][]) {
     const q = col ? qualityOf(col, m) : null;

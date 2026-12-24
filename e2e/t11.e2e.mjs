@@ -144,7 +144,7 @@ async function one(page, baseUrl, c, n, check) {
     const st = g.session.state.states.find((x) => x.id === g.player);
     st.research.done = [...new Set([...st.research.done, 'B_LOGISTICS', 'B_MATERIALS'])].sort();
     const col = st.life.colonies[0];
-    for (const m of ['silicate', 'iron', 'copper', 'steel', 'wire', 'components', 'carbon']) col.stock[m] = Math.max(col.stock[m] ?? 0, 6000);
+    window.__genesis.setStock(Object.fromEntries(['silicate', 'iron', 'copper', 'steel', 'wire', 'components', 'carbon'].map((m) => [m, Math.max(col.stock[m] ?? 0, 6000)])));
   });
   await ticks(page, 1);
   const done = [];

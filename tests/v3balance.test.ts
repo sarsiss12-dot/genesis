@@ -12,6 +12,9 @@ import { loadSave, createSave } from '../src/persist/save';
 import { validateState } from '../src/persist/validate';
 import { projectState } from '../src/net/view';
 import { type GameState, type Material, type MaterialMap, type Unit, type VehicleClass, type VehicleStyle } from '../src/sim/types';
+import { setStock } from './stock';
+import { unstore } from './old';
+import { onHand } from '../src/sim/stores';
 
 const val = (m: MaterialMap) => (Object.entries(m) as [Material, number][]).reduce((a, [k, v]) => a + (VALUE[k] ?? 1) * v, 0);
 /** A template with further pieces, each on the first free place. */
@@ -116,8 +119,8 @@ describe('ARAÇ-TASARIM-3 A: what stands from before', () => {
     const exp = JSON.parse(readFileSync(new URL('./fixtures/save-v21-v2-species.expected.json', import.meta.url), 'utf8')) as { queued: number; figures: { id: number; s: Record<string, unknown> }[]; vehicles: Unit[]; stock: MaterialMap; orders: unknown[]; tick: number; done: { id: number; s: Record<string, unknown> }[] };
     const old = (JSON.parse(text) as { state: GameState }).state;
     const { state, migratedFrom, log } = loadSave(text);
-    expect([migratedFrom, state.schema]).toEqual([21, 22]);
-    expect({ ...state, schema: 21 }).toEqual(old);
+    expect([migratedFrom, state.schema]).toEqual([21, 23]);
+    expect({ ...unstore(structuredClone(state)), schema: 21 }).toEqual(old);
     expect(exp.queued).toBe(3);
     const read = (g: GameState) => g.units.filter((u) => u.vehicle && u.owner === g.states[0]!.id).map((u) => ({ id: u.id, s: statsOf(u.vehicle!.look) }));
     const like = (now: ReturnType<typeof read>, was: typeof exp.figures) => {
@@ -129,13 +132,17 @@ describe('ARAÇ-TASARIM-3 A: what stands from before', () => {
     s.run(exp.tick - s.state.tick);
     const st = s.state.states[0]!;
     // The rival (AI) orders by the new rules after the load; what the player had goes exactly its old way.
-    like(read(s.state), exp.done.filter((x) => exp.vehicles.some((u) => u.id === x.id)));
-    expect(s.state.units.filter((u) => u.kind === 'vehicle' && u.owner === st.id)).toEqual(exp.vehicles);
-    expect(st.life!.colonies[0]!.stock).toEqual(exp.stock);
+    // What is finished after the load has a later id (loads take some since LOJİSTİK-1) and is compared in its order.
+    const was = new Set(old.units.map((u) => u.id));
+    const late = <X extends { id: number }>(l: X[]) => l.map((x) => (was.has(x.id) ? x : { ...x, id: 0 }));
+    like(late(read(s.state)), late(exp.done.filter((x) => exp.vehicles.some((u) => u.id === x.id))));
+    const plain = (l: Unit[]) => late(l).map((u) => (u.id ? u : { ...u, vehicle: { ...u.vehicle!, seed: 0 } }));
+    expect(plain(s.state.units.filter((u) => u.kind === 'vehicle' && u.owner === st.id))).toEqual(plain(exp.vehicles));
+    expect(onHand(st.life!.colonies[0]!)).toEqual(exp.stock);
     expect(st.life!.colonies[0]!.vehicleOrders ?? []).toEqual(exp.orders);
     // A new order of the same old design is paid and built by the new rules.
     const bp = st.vehicles!.blueprints[0]!;
-    Object.assign(st.life!.colonies[0]!.stock, { steel: 400, components: 200, wire: 200 });
+    setStock(s.state, st.life!.colonies[0]!, { ...st.life!.colonies[0]!.stock, steel: 400, components: 200, wire: 200 });
     s.submit({ issuer: st.id, cmd: { type: 'vehicle', op: 'produce', bodyId: st.life!.colonies[0]!.bodyId, bp: bp.id } });
     s.run(1);
     const o = st.life!.colonies[0]!.vehicleOrders!.at(-1)!;

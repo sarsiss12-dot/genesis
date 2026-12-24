@@ -10,7 +10,7 @@ import { it } from 'vitest';
 import { writeFileSync } from 'node:fs';
 import { colonyFlows } from '../src/sim/life';
 import { lastStep } from '../src/sim/economy';
-import { PROCESS } from '../src/sim/processes';
+import { PROCESS, qualityOf } from '../src/sim/processes';
 import { findBody } from '../src/sim/orbit';
 import { hasTech } from '../src/sim/research';
 import { hashState, Session } from '../src/sim/session';
@@ -18,7 +18,7 @@ import { DEFAULT_SPECIES, type SpeciesDesign } from '../src/sim/species';
 import { DEFAULT_CONFIG } from '../src/sim/worldgen';
 import { createSave, loadSave } from '../src/persist/save';
 import { validateState } from '../src/persist/validate';
-import { RESOURCES, type Body } from '../src/sim/types';
+import { PRODUCTS, RESOURCES, type Body } from '../src/sim/types';
 
 const D = DEFAULT_SPECIES;
 const KINDS: Record<string, SpeciesDesign> = {
@@ -26,6 +26,7 @@ const KINDS: Record<string, SpeciesDesign> = {
   aquatic: { ...structuredClone(D), name: 'Su', biochem: 'silicon', solvent: 'methane', habitat: 'aquatic', anatomy: { ...D.anatomy, fins: 2, legs: 0 } } as SpeciesDesign,
   boron: { ...structuredClone(D), name: 'Bor', biochem: 'boron', solvent: 'ammonia', habitat: 'amphibious', anatomy: { ...D.anatomy, fins: 2 } } as SpeciesDesign,
 };
+const quality = (col: unknown) => (col as { quality?: unknown }).quality ?? Object.fromEntries(PRODUCTS.flatMap((m) => (Object.values(qualityOf(col as never, m)).every((v) => v === 1000) ? [] : [[m, qualityOf(col as never, m)]])));
 const ground = (b: Body) => Object.fromEntries(RESOURCES.map((r) => [r, b.sectors.reduce((a, q) => a + (q.surface[r] ?? 0) + (q.underground[r] ?? 0), 0)]).filter(([, v]) => v));
 it('long', () => {
   const e = process.env;
@@ -66,6 +67,6 @@ it('long', () => {
   const ms = performance.now() - t0;
   const end = ground(b);
   const again = loadSave(createSave(s.state, [])).state;
-  const out = { kind: e.KIND ?? 'land', pop: Number(e.POP ?? 50000), seed: e.SEED ?? 't1-b', abundance: Number(e.ABUNDANCE ?? 50), days, ...(scarce !== 1000 ? { controlled: true, scarcePermille: scarce } : {}), ...(none.length ? { controlled: true, none } : {}), first, spentOwnSurface: spent, deepMines: b.sectors.reduce((a, q) => a + (q.owner === st.id ? (q.undergroundBuildings.mine ?? 0) : 0), 0), side, empty, crises, bad, impacts, hoursMining: mines, stock: col.stock, made, env: col.gross?.env, rework: col.gross?.rework ?? 0, heaps: b.sectors.filter((q) => q.heap).map((q) => ({ sector: q.index, own: q.owner === st.id, ...q.heap })), drawn: b.sectors.filter((q) => q.drawn).map((q) => ({ sector: q.index, ...q.drawn })), quality: col.quality, kits: col.kits, traits: b.traits, start, end, dug: Object.fromEntries(Object.keys(start).map((r) => [r, start[r]! - (end[r] ?? 0)]).filter(([, v]) => v)), mined: col.gross?.mined, rows, errors: validateState(s.state), sameAfterLoad: hashState(again) === hashState(s.state), msPerTick: ms / (days * 1440) };
+  const out = { kind: e.KIND ?? 'land', pop: Number(e.POP ?? 50000), seed: e.SEED ?? 't1-b', abundance: Number(e.ABUNDANCE ?? 50), days, ...(scarce !== 1000 ? { controlled: true, scarcePermille: scarce } : {}), ...(none.length ? { controlled: true, none } : {}), first, spentOwnSurface: spent, deepMines: b.sectors.reduce((a, q) => a + (q.owner === st.id ? (q.undergroundBuildings.mine ?? 0) : 0), 0), side, empty, crises, bad, impacts, hoursMining: mines, stock: col.stock, made, env: col.gross?.env, rework: col.gross?.rework ?? 0, heaps: b.sectors.filter((q) => q.heap).map((q) => ({ sector: q.index, own: q.owner === st.id, ...q.heap })), drawn: b.sectors.filter((q) => q.drawn).map((q) => ({ sector: q.index, ...q.drawn })), quality: quality(col), kits: col.kits, traits: b.traits, start, end, dug: Object.fromEntries(Object.keys(start).map((r) => [r, start[r]! - (end[r] ?? 0)]).filter(([, v]) => v)), mined: col.gross?.mined, rows, errors: validateState(s.state), sameAfterLoad: hashState(again) === hashState(s.state), msPerTick: ms / (days * 1440) };
   writeFileSync(e.OUT!, JSON.stringify(out, null, 1));
 }, 1e9);

@@ -81,7 +81,7 @@ export async function runVehicles(browser, baseUrl, outDir, check) {
       land[0].buildings[fac] = (land[0].buildings[fac] ?? 0) + 1;
       // F6.2-08 (KI-0059): a random start's grid can give labs a zero share; like the air/sub tour, a generator stands beside the facility.
       land[0].buildings.geothermal = (land[0].buildings.geothermal ?? 0) + 1;
-      Object.assign(col.stock, { steel: 400, components: 200, wire: 200, silicate: 400, carbon: 400, biomass: 300, fuel: 50 });
+      window.__genesis.setStock({ steel: 400, components: 200, wire: 200, silicate: 400, carbon: 400, biomass: 300, fuel: 50 });
       g.hudUi.renderVehiclePanel(true);
     });
     await wait(page, 200);

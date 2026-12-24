@@ -142,7 +142,7 @@ async function fly(page, ctx, baseUrl, check, c) {
     st.research.done = [...new Set([...st.research.done, 'C_VEHICLES', 'C_FLIGHT', 'C_OPTICS', 'A_BIOMASS', 'A_HUSBANDRY', 'B_GEOLOGY', 'B_ALLOYS', 'B_REFINING', 'B_MATERIALS', 'B_STORAGE', 'B_GEOTHERMAL', 'B_PROPELLANT'])].sort();
     const own = b.sectors.filter((x) => x.owner === g.player && x.elevationM >= b.seaLevelM).sort((x, y) => y.population - x.population)[0];
     for (const t of [st.vehicles.style === 'mechanical' ? 'workshop' : 'biolab', 'storage', 'geothermal']) own.buildings[t] = (own.buildings[t] ?? 0) + 1;
-    Object.assign(col.stock, { steel: 400, components: 300, wire: 200, silicate: 400, carbon: 400, biomass: 300, highAlloy: 60, fuel: 200 });
+    window.__genesis.setStock({ steel: 400, components: 300, wire: 200, silicate: 400, carbon: 400, biomass: 300, highAlloy: 60, fuel: 200 });
   });
   await hours(page, 2);
   await page.locator('[data-module="vehicles"]').tap();

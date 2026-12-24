@@ -10,6 +10,7 @@ import { isLiquidSector } from '../src/sim/biosphere';
 import type { GameState, JobMap, LaborPolicy, Sector } from '../src/sim/types';
 import type { TickEvent } from '../src/sim/events';
 import { testConfig } from './helpers';
+import { setStock } from './stock';
 
 const sp = (over: Partial<SpeciesDesign> = {}): SpeciesDesign => {
   const d = { ...structuredClone(DEFAULT_SPECIES), name: 'Test', ...over };
@@ -259,7 +260,7 @@ describe('liquid/gas stocks and tanks (F4.1-03)', () => {
     const exp = JSON.parse(readFileSync('tests/fixtures/save-v7-f40-species.expected.json', 'utf8')) as { savedTick: number; colonies: { bodyId: number; liquid: number; liquidCap: number }[] };
     const { state, migratedFrom } = loadSave(text);
     expect(migratedFrom).toBe(7);
-    expect(state.schema).toBe(22);
+    expect(state.schema).toBe(23);
     expect(state.tick).toBe(exp.savedTick);
     const st = state.states[0]!;
     for (const c of exp.colonies) {
@@ -295,9 +296,9 @@ describe('zone templates and energy warnings (F4.1-04)', () => {
     expect(templatePreview(s.state, st.id, home.id, tpl, foreign.index).reason).toContain('yetki');
     // Not enough materials: refused before anything is placed.
     const saved = { ...col.stock };
-    col.stock = {};
+    setStock(s.state, col, {});
     expect(templatePreview(s.state, st.id, home.id, tpl, mine[1]!).reason).toContain('malzeme yetersiz');
-    col.stock = saved;
+    setStock(s.state, col, saved);
     const p = templatePreview(s.state, st.id, home.id, tpl, mine[1]!);
     expect(p.ok, p.reason ?? '').toBe(true);
     expect(p.cost.silicate).toBeGreaterThan(0);

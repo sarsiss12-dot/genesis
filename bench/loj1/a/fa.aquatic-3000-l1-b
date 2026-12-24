@@ -1,0 +1,2 @@
+aquatic/3000/l1-b g40: nüfus 3197 maden 1 raf 1 atö 2 depo 5 emir 0 | stok 7530 çıkan 6295 üretilen 598 raf.ürün 478 | çelik 20 bileşen 79 | yük 0/0 ekip 0
+{"kind":"aquatic","pop":3000,"seed":"l1-b","days":40,"crises":0,"orders":22,"vehicles":2,"firstMined":1,"firstMade":64,"firstRefined":66,"fullMineHours":0,"plantNoInputHours":130,"loads":525,"carriedT":7969,"tonHours":24474,"haulPersonHours":52660,"waitP50":7,"waitP95":18,"orderMatHours":304,"errors":[],"round":true,"ms":3405}

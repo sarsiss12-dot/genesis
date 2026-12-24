@@ -4,6 +4,7 @@
  * for the work that is left against what they cost over their life here, and the plain design stays unless one is clearly
  * better. Nothing here is asked every hour anew: the answer is kept by everything it is read from.
  */
+import { handOf } from './stores';
 import type { Body, Colony, DesignPiece, GameState, Material, PoliticalState, VehicleClass, VehicleMats, VehicleParts, VehicleRole } from './types';
 import { FLUID_SPEC, type Fluid } from './fluids';
 import { VALUE } from './processes';
@@ -68,7 +69,7 @@ const MWH = 2;
 export function lifeCost(s: VehicleStats, d: AiAsk, col: { stock: Partial<Record<Material, number>> } | undefined, tempK: number | undefined, solvent?: string): number {
   let sum = 0;
   for (const [m, t] of Object.entries(s.cost) as [Material, number][]) {
-    const have = col?.stock[m] ?? 0;
+    const have = handOf(col, m);
     sum += VALUE[m] * t * (have >= t * REDESIGN.stock ? 1 : have >= t ? 1.5 : 3);
   }
   const tonnes = (s.burn100 * LIFE_KM) / 100_000;
@@ -108,7 +109,12 @@ export function candidates(state: GameState, st: PoliticalState, body: Body, d: 
   if (d.cls === 'air') with_(with_(plain, style === 'mechanical' ? 'm_wing' : 'b_winglet'), tank);
   if (d.parts.tank === 'm_tank_s') {
     const parts = { ...d.parts, tank: 'm_tank_l' };
-    if (!designIssues(state, st, d.cls, style, parts, d.mats).length) out.push({ ...plain, parts });
+    if (!designIssues(state, st, d.cls, style, parts, d.mats).length) {
+      const large = { ...plain, parts };
+      out.push(large);
+      // The large one with a further one in one step: not two revisions, each with its way back to the works.
+      with_(large, 'm_tank_l');
+    }
   }
   return out;
 }
@@ -133,7 +139,7 @@ export function improve(state: GameState, st: PoliticalState, col: Colony | unde
   const need = Math.ceil(needKm / step) * step;
   // The stock in coarse steps, and only these are read below: the same question always has the same answer (host, replay, load).
   const stock: Partial<Record<Material, number>> = {};
-  for (const m of BUILT_OF) stock[m] = Math.max(...STEPS.filter((x) => x <= (col?.stock[m] ?? 0)));
+  for (const m of BUILT_OF) stock[m] = Math.max(...STEPS.filter((x) => x <= handOf(col, m)));
   const home = { stock };
   const level = (m: Material, t: number) => ((stock[m] ?? 0) >= t * REDESIGN.stock ? 2 : (stock[m] ?? 0) >= t ? 1 : 0);
   const kin = designOf(state, st.id);

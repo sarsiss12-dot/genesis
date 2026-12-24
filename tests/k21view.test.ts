@@ -20,6 +20,7 @@ import { createSave, loadSave } from '../src/persist/save';
 import { validateState } from '../src/persist/validate';
 import { projectState } from '../src/net/view';
 import { RESOURCES, VEIN_KINDS, type Body, type GameState, type PoliticalState, type Resource, type Vein } from '../src/sim/types';
+import { setStock } from './stock';
 
 const F = { ...NO_OVERLAYS, survey: true };
 const world = (seed = 'k21-view') => {
@@ -267,7 +268,7 @@ describe('K21-3 AI on sparse ground', () => {
     expect(oreAhead(s.state, st, col, ['silicate'])).toBeNull();
     assay(st, body.id, way[2]!);
     expect(oreAhead(s.state, st, col, ['silicate'])).toBe(way[2]);
-    col.stock = { silicate: 3000, steel: 500, wire: 200 };
+    setStock(s.state, col, { silicate: 3000, steel: 500, wire: 200 });
     delete col.claimAt;
     const next = aiClaim(s.state, st, col, colonyFlows(s.state, st, col), ['silicate'], way[2]!);
     // The first step of the way.

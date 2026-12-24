@@ -7,6 +7,7 @@ import { buildingLock, hasTech } from '../src/sim/research';
 import { DEFAULT_SPECIES, type SpeciesDesign } from '../src/sim/species';
 import type { GameState } from '../src/sim/types';
 import { testConfig } from './helpers';
+import { setOne } from './stock';
 
 const sp = (over: Partial<SpeciesDesign>): SpeciesDesign => ({ ...structuredClone(DEFAULT_SPECIES), name: 'S', ...over }) as SpeciesDesign;
 const LAND = sp({ name: 'Kara' });
@@ -44,8 +45,8 @@ describe('F6.1-03 first real refined product (KI-0046)', () => {
     const col = col0(s.state);
     const body = home(s.state);
     for (const x of body.sectors) if (x.owner === me(s.state).id) delete x.buildings.refinery;
-    col.stock.steel = (WORKSHOP_KEEP.steel ?? 0) + 20;
-    col.stock.wire = (WORKSHOP_KEEP.wire ?? 0) + 10;
+    setOne(s.state, col, 'steel', (WORKSHOP_KEEP.steel ?? 0) + 20);
+    setOne(s.state, col, 'wire', (WORKSHOP_KEEP.wire ?? 0) + 10);
     s.run(24 * 60);
     expect(col.stock.steel ?? 0).toBeGreaterThanOrEqual(WORKSHOP_KEEP.steel!);
     expect(col.stock.wire ?? 0).toBeGreaterThanOrEqual(WORKSHOP_KEEP.wire!);

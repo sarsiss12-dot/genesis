@@ -87,15 +87,16 @@ export interface Rework {
   got: [Resource, number][];
 }
 /** What the plants win back this hour with the separation work the mines left (`sep` tonnes of fresh ore's worth). */
-export function planRework(st: PoliticalState, col: Colony, sectors: readonly Sector[], stock: Record<string, number>, sep: number, room: number): { list: Rework[]; t: number } {
+export function planRework(st: PoliticalState, col: Colony, sectors: readonly Sector[], stock: Record<string, number>, sep: number, room: (sector: number) => { of: number; fill: (t: number) => void }): { list: Rework[]; t: number } {
   const list: Rework[] = [];
-  let left = Math.min(Math.floor(sep / REWORK), room);
+  let left = Math.floor(sep / REWORK);
   let sum = 0;
   if (!canSeparate(st) || col.tailings === 'keep') return { list, t: 0 };
   for (const s of sectors) {
     if (left <= 0) break;
     if (s.owner !== st.id || !s.heap?.parts) continue;
-    let here = Math.min(left, REWORK_T);
+    const yard = room(s.index);
+    let here = Math.min(left, REWORK_T, yard.of);
     const got: [Resource, number][] = [];
     // The emptiest store first.
     const order = (Object.entries(s.heap.parts) as [Resource, number][]).map(([r, v]) => ({ r, v, gap: sideStock(col, r) - (stock[r] ?? 0) })).filter((x) => x.gap > 0).sort((a, b) => (stock[a.r] ?? 0) - (stock[b.r] ?? 0) || RESOURCES.indexOf(a.r) - RESOURCES.indexOf(b.r));
@@ -107,6 +108,7 @@ export function planRework(st: PoliticalState, col: Colony, sectors: readonly Se
       here -= t;
       left -= t;
       sum += t;
+      yard.fill(t);
     }
     if (got.length) list.push({ sector: s.index, got });
   }

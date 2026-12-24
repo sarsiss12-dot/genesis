@@ -16,7 +16,7 @@
  * - The first process of a class is its base; its quality is 1000 in every respect.
  */
 import type { Solvent } from './species';
-import type { Colony, Material, MaterialMap, PoliticalState, Product } from './types';
+import type { Colony, Lot, Material, MaterialMap, PoliticalState, Product } from './types';
 import { TECH } from './research';
 import { hasTech } from './researchState';
 
@@ -183,9 +183,24 @@ export function chooseWay(line: Pick<Line, 'ways'>, prefer: string | undefined, 
 
 // ------------------------------------------------------------------- quality
 
-export const qualityOf = (col: Pick<Colony, 'quality'>, m: Material): Quality => {
-  const q = col.quality?.[m as Product];
-  return q ? { mass: q[0], strength: q[1], heat: q[2], loss: q[3] } : BASE_QUALITY;
+/** LOJİSTİK-1: whatever a class is read from: one lot, or the stores of a colony (then the mean of what lies in them). */
+export type Pool = Lot | Pick<Colony, 'stores'>;
+export const qualityOf = (pool: Pool, m: Material): Quality => {
+  if (!('stores' in pool)) {
+    const q = pool.quality?.[m as Product];
+    return q ? { mass: q[0], strength: q[1], heat: q[2], loss: q[3] } : BASE_QUALITY;
+  }
+  if (!pool.stores.some((s) => s.quality?.[m as Product])) return BASE_QUALITY;
+  const sum = [0, 0, 0, 0];
+  let t = 0;
+  for (const s of pool.stores) {
+    const v = s.stock[m] ?? 0;
+    if (v <= 0) continue;
+    t += v;
+    const q = s.quality?.[m as Product];
+    for (let k = 0; k < 4; k++) sum[k]! += v * (q ? q[k]! : 1000);
+  }
+  return t ? { mass: Math.round(sum[0]! / t), strength: Math.round(sum[1]! / t), heat: Math.round(sum[2]! / t), loss: Math.round(sum[3]! / t) } : BASE_QUALITY;
 };
 /**
  * Data interface for designs (vehicle design comes in a later package, DEC-0086): what a tonne of a class is like, in
@@ -203,43 +218,32 @@ const SPEC: Partial<Record<Material, readonly [number, number, number]>> = {
   semiconductor: [2300, 100, 150], ceramic: [2500, 70, 800], composite: [1600, 900, 250], cell: [2400, 20, 60], biomass: [700, 30, 120], nuclearFuel: [10500, 100, 1200], components: [5000, 250, 150],
 };
 /** The spec of what a colony has in stock now (null: no class a design can be built of). */
-export function specOf(col: Pick<Colony, 'quality'>, m: Material): MaterialSpec | null {
+export function specOf(col: Pool, m: Material): MaterialSpec | null {
   const s = SPEC[m];
   if (!s) return null;
   const q = qualityOf(col, m);
   return { densityKgM3: Math.round((s[0] * q.mass) / 1000), strengthMpa: Math.round((s[1] * q.strength) / 1000), heatC: Math.round((s[2] * q.heat) / 1000), loss: q.loss };
 }
-/** `t` tonnes of a quality join the stock (call before adding them): the weighted mean, which never leaves the range of its parts. */
-export function mixQuality(col: Pick<Colony, 'quality' | 'stock'>, m: Material, t: number, q: Quality): void {
+/** `t` tonnes of a quality join a lot (call before adding them): the weighted mean, which never leaves the range of its parts. */
+export function mixQuality(lot: Lot, m: Material, t: number, q: Quality): void {
   if (t <= 0) return;
-  const have = Math.max(0, col.stock[m] ?? 0);
-  const old = qualityOf(col, m);
+  const have = Math.max(0, lot.stock[m] ?? 0);
+  const old = qualityOf(lot, m);
   const mean = (k: keyof Quality) => Math.round((old[k] * have + q[k] * t) / (have + t));
   const next: [number, number, number, number] = [mean('mass'), mean('strength'), mean('heat'), mean('loss')];
   if (next.every((v) => v === 1000)) {
-    if (col.quality) delete col.quality[m as Product];
-  } else (col.quality ??= {})[m as Product] = next;
-  if (col.quality && !Object.keys(col.quality).length) delete col.quality;
-}
-/** Material that comes back from a site, a scrapped building or a vehicle: never better than the base, never better than the stock it joins. */
-export function giveBack(col: Pick<Colony, 'quality' | 'stock'>, mats: MaterialMap, permille = 1000): void {
-  for (const [m, v] of Object.entries(mats) as [Material, number][]) {
-    const t = Math.floor((v * permille) / 1000);
-    if (t <= 0) continue;
-    const q = qualityOf(col, m);
-    if (col.quality?.[m as Product]) mixQuality(col, m, t, { mass: Math.max(1000, q.mass), strength: Math.min(1000, q.strength), heat: Math.min(1000, q.heat), loss: Math.max(1000, q.loss) });
-    col.stock[m] = (col.stock[m] ?? 0) + t;
-  }
+    if (lot.quality) delete lot.quality[m as Product];
+  } else (lot.quality ??= {})[m as Product] = next;
+  if (lot.quality && !Object.keys(lot.quality).length) delete lot.quality;
 }
 /** The figures of a class are forgotten with its last tonne. */
-export function tidyQuality(col: Pick<Colony, 'quality' | 'stock'>): void {
-  if (!col.quality) return;
-  for (const m of Object.keys(col.quality) as Product[]) if ((col.stock[m] ?? 0) <= 0) delete col.quality[m];
-  if (!Object.keys(col.quality).length) delete col.quality;
+export function tidyQuality(lot: Lot): void {
+  if (!lot.quality) return;
+  for (const m of Object.keys(lot.quality) as Product[]) if ((lot.stock[m] ?? 0) <= 0) delete lot.quality[m];
+  if (!Object.keys(lot.quality).length) delete lot.quality;
 }
 /** Work of an order (permille): a weaker structural alloy needs more of it to stand, a lossy conductor more line; and the reverse. */
-export function workOf(col: Pick<Colony, 'quality'>, cost: MaterialMap): number {
-  if (!col.quality) return 1000;
+export function workOf(col: Pool, cost: MaterialMap): number {
   const lim = (v: number) => Math.max(700, Math.min(1300, v));
   let w = 1000;
   if (cost.steel) w = Math.round((w * 1000) / lim(qualityOf(col, 'steel').strength));

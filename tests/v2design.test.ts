@@ -18,6 +18,9 @@ import { Host } from '../src/net/host';
 import { Client } from '../src/net/client';
 import { LoopbackNetwork } from '../src/net/transport';
 import { VEHICLE_CLASSES, VEHICLE_SLOTS, type DesignPiece, type GameState, type MaterialMap, type Unit, type VehicleClass, type VehicleStyle, type WorldConfig } from '../src/sim/types';
+import { setStock } from './stock';
+import { unstore } from './old';
+import { onHand } from '../src/sim/stores';
 
 const cfg = (o: Partial<WorldConfig> = {}): WorldConfig => ({ ...DEFAULT_CONFIG, seed: 'v2', species: structuredClone(DEFAULT_SPECIES), demoAssets: false, homeworld: 'fitted', startPopulation: 50000, ...o });
 const RICH: MaterialMap = { steel: 900, components: 300, wire: 200, alloy: 200, highAlloy: 200, composite: 200, ceramic: 200, refractory: 50, biomass: 400, silicate: 900, carbon: 900, semiconductor: 40, cell: 40 };
@@ -32,7 +35,7 @@ function works(o: { bio?: boolean; techs?: string[] } = {}) {
   st.research!.done = [...new Set([...st.research!.done, ...(o.bio ? ['A_BIOMASS', 'A_HUSBANDRY'] : []), ...(o.techs ?? ['C_VEHICLES', 'B_GEOLOGY', 'B_REFINING', 'B_ALLOYS', 'B_MATERIALS', 'B_STORAGE'])])].sort();
   st.vehicles = newBook(o.bio ? 'biological' : 'mechanical');
   reconcileAll(s.state);
-  col.stock = { ...RICH };
+  setStock(s.state, col, { ...RICH });
   const send = (cmd: Command) => {
     const v = validateCommand(s.state, { issuer: st.id, cmd });
     if (v.ok) {
@@ -419,14 +422,15 @@ describe('ARAÇ-TASARIM-2 host, drafts, saves, views', () => {
     const exp = JSON.parse(readFileSync(new URL('./fixtures/save-v20-v1-species.expected.json', import.meta.url), 'utf8')) as { queued: number; vehicles: Unit[]; stock: MaterialMap; orders: unknown[]; blueprints: { place?: object }[] };
     const old = (JSON.parse(text) as { state: GameState }).state;
     const { state, migratedFrom, log } = loadSave(text);
-    expect([migratedFrom, state.schema]).toEqual([20, 22]);
+    expect([migratedFrom, state.schema]).toEqual([20, 23]);
     // What changed: the version, and the kept but never drawn place of a built-in arm.
     const plain = (x: unknown) => JSON.parse(JSON.stringify(x, (k, v: unknown) => (k === 'place' && v && (v as { sensor?: object }).sensor ? { ...(v as object), sensor: undefined } : v))) as { schema?: number }[];
     const bps = (s: GameState) => plain(s.states[0]!.vehicles!.blueprints).map(({ schema: _s, ...b }) => b);
     expect(bps(state)).toEqual(bps(old));
     expect(plain(state.units)).toEqual(plain(old.units));
-    expect({ ...state, schema: 20, states: null, units: null }).toEqual({ ...old, states: null, units: null });
-    expect(state.states[0]!.life).toEqual(old.states[0]!.life);
+    const flat = unstore(structuredClone(state));
+    expect({ ...flat, schema: 20, states: null, units: null }).toEqual({ ...old, states: null, units: null });
+    expect(flat.states[0]!.life).toEqual(old.states[0]!.life);
     expect(state.states[0]!.life!.colonies[0]!.vehicleOrders!.length).toBe(exp.queued);
     const s = new Session(state, log);
     s.run(60 * 24 * 2);
@@ -436,9 +440,11 @@ describe('ARAÇ-TASARIM-2 host, drafts, saves, views', () => {
     const mine = s.state.units.filter((u) => u.kind === 'vehicle' && u.owner === st.id);
     const saved = new Set(old.states[0]!.vehicles!.blueprints.map((b) => b.id));
     const keep = (u: Unit) => was.has(u.id) || saved.has(u.vehicle!.bp);
-    expect(plain(mine.filter(keep))).toEqual(plain(exp.vehicles.filter(keep)));
+    // Ids given after the load are later ones: loads take some since LOJİSTİK-1.
+    const noId = (u: Unit) => (was.has(u.id) ? u : { ...u, id: 0, vehicle: { ...u.vehicle!, seed: 0 } });
+    expect(plain(mine.filter(keep).map(noId))).toEqual(plain(exp.vehicles.filter(keep).map(noId)));
     expect(mine.length).toBe(exp.vehicles.length);
-    expect(st.life!.colonies[0]!.stock).toEqual(exp.stock);
+    expect(onHand(st.life!.colonies[0]!)).toEqual(exp.stock); // in the stores and on the way between them
     // Orders placed after the load are paid by the rules of ARAÇ-TASARIM-3; those from before are untouched.
     expect((st.life!.colonies[0]!.vehicleOrders ?? []).map(({ fig: _f, ...o }) => o)).toEqual(exp.orders);
     expect(validateState(s.state)).toEqual([]);

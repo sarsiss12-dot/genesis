@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { AIR_CARBON_MAX, airOf, COLLECT_PER_TILE, COLLECT_T, ENV, ENV_IDS, envGrade, envOffers, floraSpare, GASES, REGIME_GLYPH, type EnvId } from '../src/sim/environs';
 import { collectBlock, collectNeed } from '../src/sim/collect';
 import { BATTERY_KWH, buildPreview, DEFAULT_TARGETS, gridHour, lastStep, lowMark, MATERIAL_GLYPH, MATERIAL_LABEL, MINE_RATE, planHour, POWER_KW, REACTOR_HOURS_PER_T, REACTOR_KW, reconcileAll, suggestBuild, targetOf } from '../src/sim/economy';
-import { chooseWay, costOf, energyKwh, EXTRA, FUEL_WORK_KWH, giveBack, labourH, LINES, mixQuality, preferOk, PROCESS, PROCESSES, qualityOf, specOf, waysOf, workOf } from '../src/sim/processes';
+import { chooseWay, costOf, energyKwh, EXTRA, FUEL_WORK_KWH, labourH, LINES, mixQuality, preferOk, PROCESS, PROCESSES, qualityOf, specOf, waysOf, workOf } from '../src/sim/processes';
 import { KITS, kitDay, kitGain, kitNeed } from '../src/sim/kits';
 import { colonyFlows } from '../src/sim/life';
 import { validateCommand } from '../src/sim/commands';
@@ -14,8 +14,10 @@ import { createWorld, DEFAULT_CONFIG } from '../src/sim/worldgen';
 import { createSave, loadSave } from '../src/persist/save';
 import { validateState } from '../src/persist/validate';
 import { projectState } from '../src/net/view';
-import { MATERIALS, PRODUCTS, RARE_RESOURCES, RESOURCES, type Body, type GameState, type Material, type MaterialMap, type WorldConfig } from '../src/sim/types';
-import { undesign } from './old';
+import { MATERIALS, PRODUCTS, RARE_RESOURCES, RESOURCES, type Body, type Colony, type GameState, type Material, type MaterialMap, type WorldConfig } from '../src/sim/types';
+import { undesign, unstore } from './old';
+import { giveBack, put } from '../src/sim/stores';
+import { setOne, setStock, stockAtPlants } from './stock';
 
 const D = DEFAULT_SPECIES;
 const SPECIES: Record<string, SpeciesDesign> = {
@@ -37,7 +39,7 @@ function works(species = SPECIES.land!, buildings: Partial<Record<string, number
   Object.assign(sec.buildings, { geothermal: 20, pylon: 1, ...buildings });
   st.research!.done = [...new Set([...st.research!.done, ...techs])].sort();
   reconcileAll(s.state);
-  col.stock = { ...stock };
+  setStock(s.state, col, { ...stock });
   col.jobs = { ...col.jobs, mining: 100000, industry: 100000, service: 100000, science: 100000 };
   const flows = () => ({ ...colonyFlows(s.state, st, col), staffing: { ...colonyFlows(s.state, st, col).staffing, mining: 1000, industry: 1000 }, powerStaff: 1000 });
   const plan = () => planHour(s.state, st, col, flows(), s.state.tick, false);
@@ -269,7 +271,8 @@ describe('E2A processes', () => {
 
   const ORE: MaterialMap = { silicate: 9000 };
   const firstOf = (stock: MaterialMap, techs: string[] = [], species = SPECIES.land!) => {
-    const w = works(species, { refinery: 6, workshop: 2 }, { ...ORE, ...stock }, techs);
+    const w = works(species, { refinery: 6, workshop: 2 }, {}, techs);
+    stockAtPlants(w.s.state, w.col, { ...ORE, ...stock });
     return { w, made: () => w.plan().facilities.flatMap((f) => f.batches.map((b) => b.process)) };
   };
 
@@ -310,7 +313,7 @@ describe('E2A processes', () => {
     const full: MaterialMap = { iron: 5000, carbon: 5000, copper: 5000, silicon: 5000, titanium: 5000, aluminum: 5000, steel: 5000, wire: 5000, alloy: 5000, components: 5000, fuel: 500 };
     const ids = new Set<string>();
     const a = firstOf(full, T);
-    for (let k = 0; k < 60; k++) for (const f of a.w.plan().facilities) for (const b of f.batches) { ids.add(b.process); mixQuality(a.w.col, PROCESS.get(b.process)!.out, 1, PROCESS.get(b.process)!.quality); a.w.col.stock[PROCESS.get(b.process)!.out] = (a.w.col.stock[PROCESS.get(b.process)!.out] ?? 0) + 20; }
+    for (let k = 0; k < 60; k++) for (const f of a.w.plan().facilities) for (const b of f.batches) { ids.add(b.process); stockAtPlants(a.w.s.state, a.w.col, { ...a.w.col.stock, [PROCESS.get(b.process)!.out]: (a.w.col.stock[PROCESS.get(b.process)!.out] ?? 0) + 20 }); }
     for (const e of ['block', 'highAlloy', 'refractory', 'semiconductor', 'ceramic', 'composite', 'cell']) expect(ids.has(e), e).toBe(true);
     // Structural steel at the building reserve: no strong alloy is made of it.
     const b = firstOf({ ...full, steel: lowMark(a.w.col, 'steel'), iron: 0 }, T);
@@ -351,33 +354,33 @@ describe('E2A quality', () => {
   });
 
   it('what comes back from a site or a scrapped plant is never better than the base nor than the stock', () => {
-    const col = { stock: { highAlloy: 10 } as MaterialMap } as never as { stock: MaterialMap; quality?: Record<string, [number, number, number, number]> };
-    col.quality = { highAlloy: [900, 1300, 1200, 800] };
+    const yard = (stock: MaterialMap, quality: Record<string, [number, number, number, number]>) => ({ stock: { ...stock }, stores: [{ id: -1, sector: 0, stock: { ...stock }, quality }] }) as unknown as Colony;
+    const col = yard({ highAlloy: 10 }, { highAlloy: [900, 1300, 1200, 800] });
     for (let k = 0; k < 20; k++) {
-      const s0 = qualityOf(col as never, 'highAlloy').strength;
-      col.stock.highAlloy! -= 5;
-      giveBack(col as never, { highAlloy: 5 });
-      expect(qualityOf(col as never, 'highAlloy').strength).toBeLessThanOrEqual(s0);
+      const s0 = qualityOf(col, 'highAlloy').strength;
+      put(col, col.stores[0]!, 'highAlloy', -5);
+      giveBack(col, col.stores[0]!, { highAlloy: 5 });
+      expect(qualityOf(col, 'highAlloy').strength).toBeLessThanOrEqual(s0);
     }
-    expect(col.stock.highAlloy).toBe(10);
-    expect(qualityOf(col as never, 'highAlloy').strength).toBeLessThan(1050);
-    const weak = { stock: { steel: 10 }, quality: { steel: [600, 700, 500, 1000] } } as never;
-    giveBack(weak, { steel: 1000 }, 500);
+    expect([col.stock.highAlloy, col.stores[0]!.stock.highAlloy]).toEqual([10, 10]);
+    expect(qualityOf(col, 'highAlloy').strength).toBeLessThan(1050);
+    const weak = yard({ steel: 10 }, { steel: [600, 700, 500, 1000] });
+    giveBack(weak, weak.stores[0]!, { steel: 1000 }, 500);
     expect(qualityOf(weak, 'steel').strength).toBe(700);
   });
 
   it('a design can read every class: density, strength, heat of the stock as it is', () => {
-    for (const m of PRODUCTS) if (m !== 'fuel') expect(specOf({}, m), m).not.toBeNull();
-    expect(specOf({}, 'iron')).toBeNull();
-    expect(specOf({ quality: { steel: [600, 700, 500, 1000] } }, 'steel')).toEqual({ densityKgM3: 4680, strengthMpa: 280, heatC: 275, loss: 1000 });
+    for (const m of PRODUCTS) if (m !== 'fuel') expect(specOf({ stock: {} }, m), m).not.toBeNull();
+    expect(specOf({ stock: {} }, 'iron')).toBeNull();
+    expect(specOf({ stock: {}, quality: { steel: [600, 700, 500, 1000] } }, 'steel')).toEqual({ densityKgM3: 4680, strengthMpa: 280, heatC: 275, loss: 1000 });
   });
 
   it('a weaker structural alloy costs building work, a better conductor saves some', () => {
     const cost = { steel: 10, wire: 5 };
-    expect(workOf({}, cost)).toBe(1000);
-    expect(workOf({ quality: { steel: [600, 700, 500, 1000] } }, cost)).toBe(1429);
-    expect(workOf({ quality: { wire: [500, 800, 1000, 1150] } }, cost)).toBeGreaterThan(1000);
-    expect(workOf({ quality: { steel: [600, 700, 500, 1000] } }, { silicate: 5 })).toBe(1000);
+    expect(workOf({ stock: {} }, cost)).toBe(1000);
+    expect(workOf({ stock: {}, quality: { steel: [600, 700, 500, 1000] } }, cost)).toBe(1429);
+    expect(workOf({ stock: {}, quality: { wire: [500, 800, 1000, 1150] } }, cost)).toBeGreaterThan(1000);
+    expect(workOf({ stock: {}, quality: { steel: [600, 700, 500, 1000] } }, { silicate: 5 })).toBe(1000);
     expect(chooseWay({ ways: waysOf('steel') }, 'light', () => true, () => true, false)!.id).toBe('steel.aluminum');
   });
 });
@@ -393,7 +396,7 @@ describe('E2A uses', () => {
     const cap1 = gridHour(w.s.state, w.b, w.st, w.col, 720, false).components.reduce((a, c) => a + c.capacity, 0);
     expect(cap1).toBeCloseTo(cap0 * 1.2, -1);
     expect(cap0 % BATTERY_KWH === 0 || cap0 > 0).toBe(true);
-    w.col.stock = {};
+    setStock(w.s.state, w.col, {});
     kitDay(w.b, w.st.id, w.col);
     expect(w.col.kits).toBeUndefined();
     expect(kitGain(KITS[1]!, PROCESS.get('highAlloy.rare')!.quality)).toBeGreaterThan(100);
@@ -405,7 +408,7 @@ describe('E2A uses', () => {
     for (const q of w.b.sectors) { q.buildings.solar = 0; q.buildings.geothermal = 0; q.undergroundBuildings = {}; }
     const gen = (commit = false) => gridHour(w.s.state, w.b, w.st, w.col, 720, commit).components.reduce((a, c) => a + c.genKw, 0);
     expect(gen()).toBe(0);
-    w.col.stock.nuclearFuel = 1;
+    setOne(w.s.state, w.col, 'nuclearFuel', 1);
     let sum = 0;
     for (let h = 0; h < 300; h++) sum += gen(true);
     expect(sum).toBe(REACTOR_KW * REACTOR_HOURS_PER_T);
@@ -420,8 +423,8 @@ describe('E2A saves', () => {
   it('a real ENDÜSTRİ-1 save (version 17, written by eedd20d) gains the traits of its worlds and nothing else; its orders go on', () => {
     const old = (JSON.parse(text) as { state: GameState }).state;
     const { state, migratedFrom } = loadSave(text);
-    expect([migratedFrom, state.schema]).toEqual([17, 22]);
-    const plain = structuredClone(state);
+    expect([migratedFrom, state.schema]).toEqual([17, 23]);
+    const plain = unstore(structuredClone(state));
     for (const b of plain.bodies) { expect(!!b.traits).toBe(b.surfaceKind === 'rocky' && b.sectors.length > 0); delete b.traits; }
     expect({ ...plain, schema: 17, states: undesign(plain.states) }).toEqual(old);
     // The same traits a new world of that seed gets; twice is once.
@@ -445,8 +448,8 @@ describe('E2A saves', () => {
       return validateState(s).length > 0;
     };
     expect(bad(() => undefined)).toBe(false);
-    expect(bad((_, c) => (c.quality = { steel: [1, 2, 3] as never }))).toBe(true);
-    expect(bad((_, c) => (c.quality = { iron: [1000, 1000, 1000, 1001] } as never))).toBe(true);
+    expect(bad((_, c) => (c.stores[0]!.quality = { steel: [1, 2, 3] as never }))).toBe(true);
+    expect(bad((_, c) => (c.stores[0]!.quality = { iron: [1000, 1000, 1000, 1001] } as never))).toBe(true);
     expect(bad((_, c) => (c.prefer = { steel: 'wire' }))).toBe(true);
     expect(bad((_, c) => (c.kits = { steel: 100 }))).toBe(true);
     expect(bad((_, c) => (c.craft['env:gold'] = 1))).toBe(true);

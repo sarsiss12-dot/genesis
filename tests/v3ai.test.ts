@@ -4,14 +4,15 @@ import { figuresAt, REDESIGN } from '../src/sim/design';
 import { designIssues, template } from '../src/sim/vehicles';
 import { pieceTroubles } from '../src/sim/pieces';
 import { VehicleSprites, layersOf } from '../src/app/vehicleSprites';
-import type { Material } from '../src/sim/types';
 import { Session } from '../src/sim/session';
 import { DEFAULT_SPECIES } from '../src/sim/species';
 import { DEFAULT_CONFIG } from '../src/sim/worldgen';
 import { world } from './v3flight.test';
+import type { Colony, GameState } from '../src/sim/types';
+import { setOne, setStock } from './stock';
 
 const STYLES = ['mechanical', 'biological'] as const;
-const rich = (col: { stock: Partial<Record<Material, number>> }) => Object.assign(col.stock, { steel: 400, components: 300, wire: 200, silicate: 400, carbon: 200, biomass: 400, alloy: 80, cell: 40, semiconductor: 40 });
+const rich = (state: GameState, col: Colony) => setStock(state, col, { ...col.stock, ...{ steel: 400, components: 300, wire: 200, silicate: 400, carbon: 200, biomass: 400, alloy: 80, cell: 40, semiconductor: 40 } });
 
 describe('AT3-C the AI at the drawing board', () => {
   it('draws only what the player could: a short list, every one valid by the host rules', () => {
@@ -36,14 +37,14 @@ describe('AT3-C the AI at the drawing board', () => {
   it('keeps the plain design where it does the work as cheaply, and draws its own where the work is far', () => {
     const x = world('mechanical', 't1-a-b');
     const col = x.st.life!.colonies[0]!;
-    rich(col);
+    rich(x.s.state, col);
     const land: AiAsk = { cls: 'land', role: 'scout', parts: template('land', 'scout', 'mechanical') };
     // Near work, and even far work: a further tank on a land scout wins less than the margin. The template holds its own.
     expect(improve(x.s.state, x.st, col, x.body, land, 1500)).toBeNull();
     expect(improve(x.s.state, x.st, col, x.body, land, 10_000)).toBeNull();
     const y = world('biological', 't1-a-b');
     const home = y.st.life!.colonies[0]!;
-    rich(home);
+    rich(y.s.state, home);
     const fly: AiAsk = { cls: 'air', role: 'scout', parts: template('air', 'scout', 'biological') };
     const far = improve(y.s.state, y.st, home, y.body, fly, 9000)!;
     expect(far.pieces!.some((p) => p.part === 'b_fat')).toBe(true);
@@ -58,7 +59,7 @@ describe('AT3-C the AI at the drawing board', () => {
   it('must reach: what does not cover the way is no answer, what already covers it stays', () => {
     const x = world('mechanical', 't1-a-b');
     const col = x.st.life!.colonies[0]!;
-    rich(col);
+    rich(x.s.state, col);
     const d: AiAsk = { cls: 'land', role: 'scout', parts: template('land', 'scout', 'mechanical') };
     const r = improve(x.s.state, x.st, col, x.body, d, 6000, true)!;
     expect(figuresAt({ ...r, style: 'mechanical' }, x.body).rangeKm).toBeGreaterThanOrEqual(6000);
@@ -70,7 +71,7 @@ describe('AT3-C the AI at the drawing board', () => {
     const x = world('mechanical', 't1-a-b');
     const col = x.st.life!.colonies[0]!;
     const d: AiAsk = { cls: 'land', role: 'scout', parts: template('land', 'scout', 'mechanical') };
-    col.stock = { ...col.stock, steel: 0, components: 0, wire: 0 };
+    setStock(x.s.state, col, { ...col.stock, steel: 0, components: 0, wire: 0 });
     expect(improve(x.s.state, x.st, col, x.body, d, 9000)).toBeNull();
     const s = figuresAt({ parts: d.parts, style: 'mechanical' }, x.body);
     expect(lifeCost(s, d, { stock: {} }, 290)).toBeGreaterThan(lifeCost(s, d, { stock: { steel: 500, components: 500, wire: 500 } }, 290));
@@ -79,14 +80,14 @@ describe('AT3-C the AI at the drawing board', () => {
   it('is asked often and thinks rarely; the answer is the same from the memory and afresh', () => {
     const x = world('mechanical', 't1-a-b');
     const col = x.st.life!.colonies[0]!;
-    rich(col);
+    rich(x.s.state, col);
     const d: AiAsk = { cls: 'land', role: 'scout', parts: template('land', 'scout', 'mechanical') };
     const need = 7600;
     const first = JSON.stringify(improve(x.s.state, x.st, col, x.body, d, need));
     const was = aiDesignStats.worked;
     for (let k = 0; k < 50; k++) {
       // Small changes of the stock and of the way are no new question.
-      col.stock.steel = 400 - k;
+      setOne(x.s.state, col, 'steel', 400 - k);
       expect(JSON.stringify(improve(x.s.state, x.st, col, x.body, d, need + k))).toBe(first);
     }
     expect(aiDesignStats.worked).toBe(was);

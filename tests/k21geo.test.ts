@@ -13,7 +13,7 @@ import { projectState } from '../src/net/view';
 import { attachSediment, veinOf } from '../src/sim/veins';
 import { hasTech } from '../src/sim/researchState';
 import { RESOURCES, type Body, type GameState, type Resource, type WorldConfig } from '../src/sim/types';
-import { undesign } from './old';
+import { undesign, unstore } from './old';
 
 const sp = (o: Partial<SpeciesDesign> = {}): SpeciesDesign => ({ ...structuredClone(DEFAULT_SPECIES), ...o });
 const AQUA = sp({ name: 'Su', biochem: 'silicon', solvent: 'methane', habitat: 'aquatic', anatomy: { ...DEFAULT_SPECIES.anatomy, legs: 0, fins: 4 } });
@@ -177,7 +177,7 @@ describe('K21-1 saves and views', () => {
     const exp = JSON.parse(readFileSync(new URL('./fixtures/save-v14-k2-species.expected.json', import.meta.url), 'utf8')) as Record<string, unknown> & { tile: number; complex: number; savedTick: number };
     const old = (JSON.parse(text) as { state: GameState }).state;
     const a = loadSave(text);
-    expect([a.migratedFrom, a.state.schema, a.state.tick]).toEqual([14, 22, exp.savedTick]);
+    expect([a.migratedFrom, a.state.schema, a.state.tick]).toEqual([14, 23, exp.savedTick]);
     expect(a.state.bodies.map((b) => [ground(b), b.veins?.map(({ ore: _o, ...v }) => v)])).toEqual(old.bodies.map((b) => [ground(b), b.veins]));
     expect(a.state.bodies.every((b) => b.geology === undefined)).toBe(true);
     const st = a.state.states[0]!;
@@ -185,7 +185,7 @@ describe('K21-1 saves and views', () => {
     expect(home(a.state).sectors[exp.tile]!.macro!.find((c) => c.id === exp.complex)!.target).toEqual(exp.target);
     expect(validateState(a.state)).toEqual([]);
     // Only the schema number and the builders' identity (KOMPLEKS-3) differ from the old state.
-    const plain = structuredClone(a.state);
+    const plain = unstore(structuredClone(a.state));
     for (const b of plain.bodies) for (const sec of b.sectors) for (const c of sec.macro ?? []) for (const m of [c, ...c.modules]) { delete m.art?.mark; delete m.art?.craft; }
     // … and since ENDÜSTRİ-1 every vein says it is one plain component.
     for (const b of plain.bodies) for (const v of b.veins ?? []) { expect(v.ore).toEqual(plainOre(v.resource)); delete v.ore; }

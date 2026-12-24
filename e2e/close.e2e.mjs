@@ -219,7 +219,7 @@ async function vehicleWorld(page, baseUrl, seed) {
     const land = body.sectors.filter((x) => x.owner === st.id && x.elevationM >= body.seaLevelM).sort((a, b) => Number(gen(b)) - Number(gen(a)) || b.population - a.population);
     land[0].buildings.workshop = (land[0].buildings.workshop ?? 0) + 1;
     land[0].buildings.geothermal = (land[0].buildings.geothermal ?? 0) + 1;
-    Object.assign(col.stock, { steel: 400, components: 200, wire: 200, silicate: 400, carbon: 400, fuel: 50 });
+    window.__genesis.setStock({ steel: 400, components: 200, wire: 200, silicate: 400, carbon: 400, fuel: 50 });
     // The start scouts stay home (the tile task must go to the vehicle).
     for (const u of s.units) if (u.owner === st.id && u.kind === 'scout') u.explore = true;
   });
@@ -894,24 +894,27 @@ export async function runClose06(browser, baseUrl, check) {
     s.submit({ issuer: st.id, cmd: { type: 'vehicle', op: 'order', unitIds: [id], task: 'move', sector: (here + 6) % n } });
     for (let k = 0; k < 130; k++) s.tick();
     const far = { task: u.vehicle.task.kind, status: u.status, warn: u.vehicle.warn ?? null };
-    let near = null;
-    for (const d of [3, -3, 2, -2, 1, -1]) {
-      const sector = (here + d + n) % n;
-      if (!s.submit({ issuer: st.id, cmd: { type: 'vehicle', op: 'order', unitIds: [id], task: 'move', sector } }).ok) continue;
-      for (let k = 0; k < 61 && u.status !== 'moving'; k++) s.tick();
-      if (u.status === 'moving') {
-        near = sector;
-        break;
+    const drive = () => {
+      const at = Math.floor(u.angle * n) % n;
+      for (const d of [3, -3, 2, -2, 1, -1]) {
+        const sector = (at + d + n) % n;
+        if (!s.submit({ issuer: st.id, cmd: { type: 'vehicle', op: 'order', unitIds: [id], task: 'move', sector } }).ok) continue;
+        for (let k = 0; k < 61 && u.status !== 'moving'; k++) s.tick();
+        if (u.status === 'moving') return sector;
       }
-    }
+      return null;
+    };
+    const near = drive();
     r.push(near !== null);
     // KOMPLEKS-1: the first tiles are full from the start; take a tile with a free macro slot next to a store.
     const depots = b.sectors.filter((x) => x.owner === st.id && x.buildings.storage).map((x) => x.index);
     const reach = (i) => Math.min(...depots.map((d) => Math.min(Math.abs(d - i), n - Math.abs(d - i))));
     const free = own.filter((x) => (x.macro ?? []).reduce((a, c) => a + Math.max(1, c.width), 0) < 3).sort((p, q) => reach(p.index) - reach(q.index))[0];
     r.push(s.submit({ issuer: st.id, cmd: { type: 'build', bodyId: b.id, sector: free.index, building: 'housing' } }).ok);
+    // LOJİSTİK-1: the bricks have to be brought first; the vehicle has long arrived by then and sets out once more.
+    for (let k = 0; k < 60 * 72 && !(u.status !== 'moving' && col.orders.some((o) => o.done > 0)); k++) s.tick();
     r.push(s.submit({ issuer: st.id, cmd: { type: 'scoutTeam', op: 'train', bodyId: b.id, sector: own[0].index } }).ok);
-    for (let k = 0; k < 240 && !(u.status === 'moving' && col.orders.some((o) => o.done > 0)); k++) s.tick();
+    drive();
     return { ok: r, status: u.status, warn: u.vehicle.warn ?? null, why: u.vehicle.why ?? null, task: u.vehicle.task, here, n, far, near, orders: col.orders.length, training: (col.training ?? []).length };
   }, born.id);
   check(
@@ -936,7 +939,7 @@ export async function runClose06(browser, baseUrl, check) {
         training: (col.training ?? []).map((t) => `${t.id}:${t.people}:${t.done}`),
         vorders: (col.vehicleOrders ?? []).map((o) => `${o.id}:${o.done}`),
         stock: canon(col.stock),
-        loose: canon(col.looseFuel),
+        loose: JSON.stringify(col.stores.map((s) => [s.id, canon(s.stock), canon(s.loose)])),
         art: b.sectors.flatMap((x) => (x.macro ?? []).map((q) => `${q.id}:${q.slot}:${q.width}:${q.seed}:${canon(q.art)}:${q.modules.length}`)).sort().join('|'),
         units: s.units.length,
       };

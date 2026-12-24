@@ -25,6 +25,7 @@ import { depthBand } from './geology';
 import { hasTech } from './researchState';
 import { findComplex } from './macro';
 import { findBody } from './orbit';
+import { groundId, type Rooms } from './stores';
 import { RESOURCES, type Body, type Colony, type GameState, type Id, type MineTarget, type OreBody, type PoliticalState, type Resource, type Sector, type Vein } from './types';
 import type { ColonyFlows } from './life';
 
@@ -116,8 +117,8 @@ export const sideStock = (col: Colony, r: Resource): number => (col.targets[r] !
 interface HourInput {
   /** Working copy of the stock (raised by what is dug). */
   stock: Record<string, number>;
-  /** Free room in the depots. */
-  room: number;
+  /** Free room of every store: a mine puts what it digs in the yard of its own complex (LOJİSTİK-1). */
+  rooms: Rooms;
   grid: GridResult;
   /** Tonnes of by-products the refineries can still separate this hour (ENDÜSTRİ-1; 0: none). */
   sep: number;
@@ -131,7 +132,7 @@ export function mineRate(st: PoliticalState, f: Pick<ColonyFlows, 'staffing' | '
   return Math.floor((base * yieldP) / 1000);
 }
 
-/** The hour of every mine of a colony, in tile order; `hour.stock`, `hour.room` and `hour.ledger` move along. */
+/** The hour of every mine of a colony, in tile order; `hour.stock`, `hour.rooms` and `hour.ledger` move along. */
 export function planMines(state: GameState, st: PoliticalState, body: Body, col: Colony, f: ColonyFlows, hour: HourInput): MinePlan[] {
   const out: MinePlan[] = [];
   const minable = minableFor(st);
@@ -158,6 +159,8 @@ export function planMines(state: GameState, st: PoliticalState, body: Body, col:
         continue;
       }
       const power = powerAt(hour.grid, sec.index, 'mine', layer);
+      const yard = g.complex ?? groundId(sec.index);
+      const room = () => hour.rooms.of(yard, sec.index);
       const haul = heapRate(col, sec.heap);
       const rateOf = (y: number) => Math.floor((mineRate(st, f, g.units, power, sec.damage, y) * kit * haul) / 1_000_000);
       const gapOf = (r: Resource, manual: boolean) => Math.max(0, (manual ? stockLimit(col, r, true) : wantOf(st, col, r)) - (hour.stock[r] ?? 0));
@@ -218,9 +221,9 @@ export function planMines(state: GameState, st: PoliticalState, body: Body, col:
         continue;
       }
       plan.rate = rateOf(pick.yield);
-      const amt = Math.min(plan.rate, avail(pick), gap, Math.max(0, hour.room));
+      const amt = Math.min(plan.rate, avail(pick), gap, room());
       if (amt <= 0) {
-        plan.reason = hour.room <= 0 ? 'depo dolu' : 'verim çok düşük (işçi/enerji)';
+        plan.reason = room() <= 0 ? 'depo dolu' : 'verim çok düşük (işçi/enerji)';
         continue;
       }
       plan.res = pick.res;
@@ -241,7 +244,7 @@ export function planMines(state: GameState, st: PoliticalState, body: Body, col:
         if (rest <= 0) break;
       }
       plan.reason = power < 1000 ? `enerji kısıtı %${Math.floor(power / 10)}` : why;
-      hour.room -= amt;
+      hour.rooms.fill(yard, sec.index, amt);
       hour.stock[pick.res] = (hour.stock[pick.res] ?? 0) + amt;
       // ENDÜSTRİ-1: what came up with it. A refinery with the technology keeps it; the rest goes to the tailings.
       if (pick.vein !== undefined) {
@@ -249,11 +252,11 @@ export function planMines(state: GameState, st: PoliticalState, body: Body, col:
         risen.set(pick.vein, amt + before - (pick.dug ?? 0));
         for (const [r, share] of hour.sep > 0 && pick.ore?.with ? pick.ore.with : []) {
           const up = comesWith(pick.ore!, share, before + amt) - comesWith(pick.ore!, share, before);
-          const t = Math.min(up, hour.sep, Math.max(0, hour.room), Math.max(0, sideStock(col, r) - (hour.stock[r] ?? 0)));
+          const t = Math.min(up, hour.sep, room(), Math.max(0, sideStock(col, r) - (hour.stock[r] ?? 0)));
           if (t <= 0) continue;
           (plan.by ??= []).push([r, t]);
           hour.sep -= t;
-          hour.room -= t;
+          hour.rooms.fill(yard, sec.index, t);
           hour.stock[r] = (hour.stock[r] ?? 0) + t;
         }
       }

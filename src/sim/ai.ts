@@ -16,6 +16,7 @@
  * 'bold' harvests aggressively in a crisis, 'cautious' protects the ground
  * and builds instead. Full strategic AI (expansion, diplomacy, war) is F6/F9.
  */
+import { handOf } from './stores';
 import { hash32 } from './biosphere';
 import { validateCommand, type Envelope } from './commands';
 import { colonyFlows, colonyOf, fieldsOf, type ColonyFlows } from './life';
@@ -107,7 +108,7 @@ function decideColony(state: GameState, st: PoliticalState, f: ColonyFlows, out:
   if (waiting < (short ? f.orderCap : Math.max(2, f.orderCap - 1))) {
     const sug = suggestBuild(state, st, col, f, body.sectors.filter((s) => s.owner === issuer).map((s) => s.index), 'ai');
     // K2-2: a neighbouring tile only for a reason (building places, a missing raw material), beside the regular order.
-    const lack = minableFor(st).filter((r) => (col.stock[r] ?? 0) < lowMark(col, r));
+    const lack = minableFor(st).filter((r) => handOf(col, r) < lowMark(col, r));
     // KOMPLEKS-2.1: deposits run out and the next one is seldom next door: follow a known one before the stock is gone.
     const thin = thinOre(state, st, col);
     const need = [...new Set([...lack, ...thin])];

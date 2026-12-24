@@ -8,6 +8,7 @@ import { lastStep } from '../src/sim/economy';
 import { computeActivity } from '../src/app/activity';
 import { DEFAULT_SPECIES } from '../src/sim/species';
 import { testConfig } from './helpers';
+import { looseOf, setLoose } from './stock';
 
 const world = () => {
   const s = Session.fromConfig(testConfig({ seed: 'close06', species: { ...structuredClone(DEFAULT_SPECIES), name: 'T' }, demoAssets: false, homeworld: 'fitted', startPopulation: 50000 }));
@@ -17,7 +18,7 @@ const world = () => {
 };
 
 describe('F6.3-CLOSE-06 save compatibility', () => {
-  it('the save version is 22 since ARAÇ-TASARIM-3 (F6.3-CLOSE fields stay optional)', () => expect(SAVE_VERSION).toBe(22));
+  it('the save version is 23 since LOJİSTİK-1 (F6.3-CLOSE fields stay optional)', () => expect(SAVE_VERSION).toBe(23));
 
   for (const f of ['save-v9-f50-species', 'save-v10-f60-species', 'save-v11-f62-species']) {
     it(`${f}: loads valid without the new fields and runs a day`, () => {
@@ -26,7 +27,7 @@ describe('F6.3-CLOSE-06 save compatibility', () => {
       for (const st of back.state.states) for (const c of st.life?.colonies ?? []) {
         expect(c.reserves).toBeUndefined();
         expect(c.industryAt).toBeUndefined();
-        expect(c.looseFuel).toBeUndefined();
+        expect(looseOf(c)).toEqual({});
       }
       const s = new Session(back.state, back.log);
       for (let k = 0; k < 1440; k++) s.tick();
@@ -38,7 +39,7 @@ describe('F6.3-CLOSE-06 save compatibility', () => {
     const x = world();
     x.s.submit({ issuer: x.st.id, cmd: { type: 'setTarget', bodyId: x.col.bodyId, material: 'iron', amount: 400, reserve: 120 } });
     for (let k = 0; k < 3 * 1440; k++) x.s.tick();
-    x.col.looseFuel = { fuel: 350 };
+    setLoose(x.col, { fuel: 350 });
     x.col.industryAt ??= x.s.state.tick - 10;
     expect(x.col.reserves?.iron).toBe(120);
     const text = createSave(x.s.state, x.s.log);
@@ -47,7 +48,7 @@ describe('F6.3-CLOSE-06 save compatibility', () => {
     expect(hashState(back.state)).toBe(hashState(x.s.state));
     const bc = back.state.states[0]!.life!.colonies[0]!;
     expect(bc.reserves?.iron).toBe(120);
-    expect(bc.looseFuel).toEqual({ fuel: 350 });
+    expect(looseOf(bc)).toEqual({ fuel: 350 });
     const y = new Session(back.state, back.log);
     for (let k = 0; k < 1440; k++) {
       x.s.tick();
@@ -66,9 +67,9 @@ describe('F6.3-CLOSE-06 save compatibility', () => {
     expect(bad((c) => (c.reserves = { iron: -1 }))).toMatch(/reserves/);
     expect(bad((c) => (c.reserves = { unobtanium: 5 }))).toMatch(/reserves/);
     expect(bad((c) => (c.industryAt = 1.5))).toMatch(/industryAt/);
-    expect(bad((c) => (c.looseFuel = { fuel: 1000 }))).toMatch(/looseFuel/);
-    expect(bad((c) => (c.looseFuel = { nope: 5 }))).toMatch(/looseFuel/);
-    expect(bad((c) => (c.looseFuel = { fuel: 999, solvent: 10 }))).toBe('');
+    expect(bad((c) => ((c.stores as { loose?: unknown }[])[0]!.loose = { fuel: 1000 }))).toMatch(/loose/);
+    expect(bad((c) => ((c.stores as { loose?: unknown }[])[0]!.loose = { nope: 5 }))).toMatch(/loose/);
+    expect(bad((c) => ((c.stores as { loose?: unknown }[])[0]!.loose = { fuel: 999, solvent: 10 }))).toBe('');
   });
 
   it('view state stays out of the save: the activity memo and UI settings are not stored', () => {

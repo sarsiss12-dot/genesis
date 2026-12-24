@@ -1,0 +1,2 @@
+boron/50000/l1-a g40: nüfus 55472 maden 3 raf 1 atö 1 depo 2 emir 0 | stok 12648 çıkan 12286 üretilen 2059 raf.ürün 1867 | çelik 595 bileşen 148 | yük 0/0 ekip 0
+{"kind":"boron","pop":50000,"seed":"l1-a","days":40,"crises":0,"orders":35,"vehicles":2,"firstMined":1,"firstMade":7,"firstRefined":58,"fullMineHours":11,"plantNoInputHours":35,"loads":972,"carriedT":19379,"tonHours":73624,"haulPersonHours":143480,"waitP50":0,"waitP95":13,"orderMatHours":53,"errors":[],"round":true,"ms":3782}

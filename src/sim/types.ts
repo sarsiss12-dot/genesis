@@ -100,6 +100,8 @@ export interface Sector {
   macro?: MacroComplex[];
   /** K2-3: chosen target of the underground mines (absent: automatic). */
   deepTarget?: MineTarget;
+  /** LOJİSTİK-1: the colony centre of its owner, with the base store; it stays where it was founded. */
+  centre?: true;
   /** ENDÜSTRİ-2B: tailings of the tile (absent: none). */
   heap?: Heap;
   /** ENDÜSTRİ-2B: kilograms drawn from the tile's dissolved salts and not yet renewed, by source (sim/environs). */
@@ -413,6 +415,57 @@ export interface LaborPolicy {
  * F4/F7); inside one body logistics is abstracted. Population itself stays
  * in Sector.population (single source of truth).
  */
+/** ENDÜSTRİ-2: quality of a processed class: [mass, strength, heat, loss] permille of its base process, the mean of what lies together. */
+export type QualityMap = Partial<Record<Product, [number, number, number, number]>>;
+/** LOJİSTİK-1: material that lies or travels together; whole tonnes, free of any reservation. */
+export interface Lot {
+  stock: MaterialMap;
+  /** Absent: 1000 each. */
+  quality?: QualityMap;
+}
+/** A store: the yard and depots of one complex (its id), or the ground of a tile (-(sector + 1)): colony centre, underground works, open piles. */
+export interface Store extends Lot {
+  id: Id;
+  sector: number;
+  /** Tonnes per class the plants here use up in the coming day (planned every few hours). */
+  want?: MaterialMap;
+  /** Tonnes per class docks, reactors and laboratories here asked for this hour. */
+  call?: MaterialMap;
+  /** kg left of a tonne opened at the dock here for a partial top-up, per carrier (always below one tonne). */
+  loose?: Partial<Record<string, number>>;
+  /** Taken over from an older save above the capacity: kept, nothing is lost, and worked off first. */
+  old?: true;
+}
+export const LOSS_KINDS = ['tile', 'vehicle'] as const;
+/** Why material left the ledger without being used: the tile was lost, the vehicle that carried it was destroyed. */
+export type LossKind = (typeof LOSS_KINDS)[number];
+export const LOAD_FOR = ['site', 'plant', 'fuel', 'clear', 'home', 'manual'] as const;
+/** What a load is for: a building site or vehicle order, a plant's input, docks and reactors, clearing a full yard, going back, the player's own order. */
+export type LoadFor = (typeof LOAD_FOR)[number];
+/**
+ * LOJİSTİK-1: one load. `ready`: set aside at tile `a`, still there; `way`: on the road, in no store; `gate`: at tile `b`,
+ * waiting for room; `back`: delivered, its carriers are on the way home. Material is in a store, in a load or at a site, never in two.
+ */
+export interface Load extends Lot {
+  id: Id;
+  step: 'ready' | 'way' | 'gate' | 'back';
+  a: number;
+  b: number;
+  /** Store it came from and goes to, or the work order / vehicle order it is for. */
+  from: Id;
+  to?: Id;
+  order?: Id;
+  vo?: Id;
+  for: LoadFor;
+  prio: 0 | 1 | 2 | 3;
+  born: number;
+  leave?: number;
+  /** Tick it arrives (`way`), or its carriers are free again (`back`). */
+  at?: number;
+  /** Carrier teams busy with it. */
+  teams?: number;
+}
+
 export interface Colony {
   bodyId: Id;
   /** Food units (1 = one person's daily ration). */
@@ -421,11 +474,6 @@ export interface Colony {
   liquid: number;
   /** F6.0: vehicle production and retrofit queue (absent: empty). */
   vehicleOrders?: VehicleOrder[];
-  /**
-   * F6.3-CLOSE-02: kg left of a tonne opened at a dock for a partial top-up, per carrier (stock is in
-   * whole tonnes; the rest of an opened tonne waits here for the next vehicle). Absent: none.
-   */
-  looseFuel?: Partial<Record<string, number>>;
   /** F6.3-03: scout teams in training (people reserved; cost refunded on cancel). */
   training?: { id: Id; people: number; sector: number; done: number; food: number; liquid: number }[];
   /** Health, permille. */
@@ -445,8 +493,16 @@ export interface Colony {
   labor: LaborPolicy;
   /** Sector index -> harvest mode, only for sectors not on the default (sustainable). */
   harvest: Record<string, HarvestMode>;
-  /** F4.0-02: the colony's material stock (available; reserved amounts are held by orders). */
-  stock: MaterialMap;
+  /**
+   * LOJİSTİK-1 (DEC-0109): the one ledger of the colony's material: what lies where, sorted by tile and id. Everything is
+   * paid from a store and arrives in one (sim/stores); `loads` is what was taken out and has not arrived yet.
+   */
+  stores: Store[];
+  loads?: Load[];
+  /** Documented losses since the colony stands (t), by cause. */
+  lost?: Partial<Record<LossKind, MaterialMap>>;
+  /** Derived: what lies free in all stores together. Only sim/stores writes it; nothing is paid from it (checked on load). */
+  readonly stock: Readonly<MaterialMap>;
   /** F4.0-02/04: minimum/target stock per material for mining and production (absent = default). */
   targets: MaterialMap;
   /** KOMPLEKS-3: size of the default targets (permille, from the population each hour). Absent: 1000. */
@@ -468,8 +524,6 @@ export interface Colony {
   charge: Record<string, number>;
   /** F4.0-04: fractional production batches per facility type, thousandths (no rounding loss). */
   craft: Record<string, number>;
-  /** ENDÜSTRİ-2: quality of a processed class in stock: [mass, strength, heat, loss] permille of its base process, the mean of what was made. Absent: 1000 each. */
-  quality?: Partial<Record<Product, [number, number, number, number]>>;
   /** ENDÜSTRİ-2: how a class is made: 'cheap' | 'light' | 'strong', or the id of one process. Absent: automatic. */
   prefer?: Partial<Record<Material, string>>;
   /** ENDÜSTRİ-2.1: who decides how things are made (absent: automatic), and the wish for the whole colony in semi-automatic mode. */
@@ -530,7 +584,7 @@ export interface WorkOrder {
   /** F5.1-03: depot sector whose crew serves the order; crew size this hour; why it waits for a crew. */
   depot?: number;
   crew?: number;
-  wait?: 'cap' | 'depot' | 'hull';
+  wait?: 'cap' | 'depot' | 'hull' | 'mats';
   /** F6.2-02: complex template order group (one id for every member order) and its footprint [first slot, width]. */
   group?: Id;
   foot?: [number, number];
@@ -802,6 +856,8 @@ export interface VehicleOrder {
   /** ENDÜSTRİ-2.1: the final order it belongs to, and the tick its materials reach a plant that is not at a depot. */
   final?: Id;
   arrive?: number;
+  /** LOJİSTİK-1: what was lost on its way to the plant and has to be set aside once more. */
+  lack?: MaterialMap;
   /** Quality of the materials taken at placement (absent: placed before ARAÇ-TASARIM-1). */
   q?: Quality4;
   /** Rules the vehicle was paid by (absent: placed before ARAÇ-TASARIM-3; it is built as it was ordered). */
@@ -941,7 +997,7 @@ export type Depletion = 'finite' | 'long' | 'infinite';
 
 export interface GameState {
   /** 2 since F1.0 (underground slots), 6 since F3.0 (colonies, fauna, soil), 7 since F4.0 (local economy); older saves are migrated. */
-  schema: 22;
+  schema: 23;
   config: WorldConfig;
   tick: number;
   /**

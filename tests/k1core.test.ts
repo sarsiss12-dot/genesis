@@ -13,6 +13,7 @@ import { projectState } from '../src/net/view';
 import { DEFAULT_SPECIES } from '../src/sim/species';
 import type { MacroComplex, MaterialMap } from '../src/sim/types';
 import { onlyCoreDepot, testConfig } from './helpers';
+import { setStock } from './stock';
 
 const TECHS = ['B_GEOLOGY', 'B_EXTRACTION', 'B_LOGISTICS', 'B_MATERIALS', 'A_ECOLOGY', 'C_OPTICS', 'C_OBSERVATION'];
 const world = (o: { seed?: string; techs?: string[] } = {}) => {
@@ -22,7 +23,7 @@ const world = (o: { seed?: string; techs?: string[] } = {}) => {
   const body = s.state.bodies.find((b) => b.id === col.bodyId)!;
   // Declared test setup: known technologies, a full stock and one empty own sector.
   st.research!.done = [...new Set([...st.research!.done, ...(o.techs ?? TECHS)])].sort();
-  Object.assign(col.stock, { steel: 5000, wire: 5000, components: 5000, silicate: 9000, carbon: 5000, iron: 5000, copper: 5000 });
+  setStock(s.state, col, { ...col.stock, steel: 5000, wire: 5000, components: 5000, silicate: 9000, carbon: 5000, iron: 5000, copper: 5000 });
   const sec = body.sectors.find((q) => q.owner === st.id && q.population > 0 && !q.macro?.length && macroSlots(body, q).every((v) => v.usable))!;
   // Declared: a depot in the sector before it brings it into service range.
   const near = body.sectors[(sec.index + body.sectors.length - 1) % body.sectors.length]!;
@@ -216,6 +217,8 @@ describe('KOMPLEKS-1 cost, building, growth, cancel', () => {
     x.s.submit(env(x, { ...at(x), op: 'raise', complex: c.id, module: c.modules[0]!.id }));
     run(x.s, 600);
     const o = x.col.orders.find((q) => q.module === c.modules[0]!.id)!;
+    // LOJİSTİK-1: work starts when the material has come.
+    for (let h = 0; h < 24 && !o.done; h++) run(x.s, 60);
     const done = o.done;
     damageOrders(x.s.state, x.body, x.sec.index, 500);
     expect(o.done).toBeLessThan(done);

@@ -14,16 +14,18 @@ import { flightOf, BURN_SCALE, CLEAR_KM, type AirDrive, type Craft, type Flight 
 import { envOf, REFERENCE, type Env } from './physics';
 import { autoPlace, billIn, blend, DESIGN_SCHEMA, extrasShape, FORMS, formsFor, matOf, MATS, MAT_SLOTS, NOMINAL, ownForms, qualityMix } from './designCore';
 import { fitShape, ORNAMENT, pieceKey, standTroubles, type Trouble } from './pieces';
-import { giveBack, processLock, waysOf } from './processes';
+import { processLock, waysOf } from './processes';
 import { siteArt } from './sites';
 import { hash32 } from './biosphere';
 import { footGround } from './macro';
 import { isOcean, sectorCenter, sectorOf } from './coords';
 import { turnDiff, wrapTurns } from './dmath';
-import { buildPreview, crewPass, depotOptions, depotSectors, gridAccess, surveyDone, SERVE_REACH, powerAt, surveyTicks, unitSurveyTicks, vlog, type GridComponent, type GridResult } from './economy';
+import { backTo, SITE_PRIO, buildPreview, crewPass, depotOptions, depotSectors, gridAccess, surveyDone, SERVE_REACH, powerAt, surveyTicks, unitSurveyTicks, vlog, type GridComponent, type GridResult } from './economy';
 import { isKnown, reservedSectors, revealAround, samplesSilent, sampleWorth } from './explore';
 import { colonyFlows, colonyOf, type ColonyFlows } from './life';
 import { findBody } from './orbit';
+import { release, setAside } from './haul';
+import { addTo, askAt, book, lies, onHand, pairs, put, storesAt, tileStore, useAt } from './stores';
 import { effectiveSpeed, vehicleSpeed } from './pace';
 import { canCrossBuild, hasTech } from './research';
 import { moves } from './species';
@@ -41,8 +43,10 @@ import {
   type Material,
   type MaterialMap,
   type PoliticalState,
+  type Store,
   type Unit,
   type VehicleBook,
+  type VehicleOrder,
   type VehicleClass,
   type VehicleForms,
   type Quality4,
@@ -710,15 +714,16 @@ export function produceBlock(state: GameState, st: PoliticalState, col: Colony, 
   if (missing.length) return `malzeme yetersiz: ${missing.join(', ')}`;
   return null;
 }
-function take(col: Colony, cost: MaterialMap): void {
-  for (const [m, v] of Object.entries(cost) as [keyof MaterialMap, number][]) col.stock[m] = (col.stock[m] ?? 0) - v;
-}
-function refund(col: Colony, cost: MaterialMap, permille: number): void {
-  giveBack(col, cost, permille);
+/** LOJİSTİK-1: an order that ends gives back what is left of its bill: what never arrived whole, the rest where the plant stands. */
+export function refundVehicle(state: GameState, st: PoliticalState, body: Body, col: Colony, o: VehicleOrder, permille: number): void {
+  const rest: MaterialMap = { ...o.cost };
+  for (const [m, v] of [...pairs(release(st, body, col, { vo: o.id })), ...pairs(o.lack)]) addTo(rest, m, -v);
+  book(col, 'vehicle', pairs(rest).map(([m, v]) => [m, v - Math.floor((v * permille) / 1000)]), -1);
+  backTo(state, st, body, col, o.sector, rest, permille);
 }
 /**
  * One vehicle into the queue of the least loaded suitable plant (ties: lower sector); its materials leave the stock in one
- * step. ENDÜSTRİ-2.1: a plant away from the depots waits until they have come from the nearest one (the crews' way and pace).
+ * step. LOJİSTİK-1: what does not lie at the plant is brought there from the nearest stores; the work waits for it.
  */
 export function placeVehicle(state: GameState, st: PoliticalState, col: Colony, body: Body, bp: Blueprint, final?: Id): void {
   const s = designStats(bp);
@@ -726,11 +731,11 @@ export function placeVehicle(state: GameState, st: PoliticalState, col: Colony, 
   const load = (i: number) => queue.filter((o) => o.sector === i).length;
   const fac = facilities(body, st.id, bp.style, asLook(bp));
   const sector = fac.reduce((b, i) => (load(i) < load(b) ? i : b), fac[0]!);
-  const far = depotOptions(body, st.id, sector, crewPass(state, st.id, body))[0]?.travelTicks ?? 0;
   // The quality of what is taken is known now and stays with the vehicle, whatever the stock becomes later.
-  const q = qualityMix(col, s.cost);
-  take(col, s.cost);
-  queue.push({ id: st.vehicles!.nextId++, kind: 'build', bp: bp.id, rev: bp.rev, sector, work: s.work, done: 0, cost: { ...s.cost }, q, fig: FIGURES, ...(final !== undefined ? { final } : {}), ...(far > 0 ? { arrive: state.tick + far } : {}) });
+  const id = st.vehicles!.nextId++;
+  const prio = final !== undefined && col.finals?.some((o) => o.id === final && o.prio === 2) ? 3 : SITE_PRIO;
+  const q = qualityMix(setAside(state, st, body, col, sector, s.cost, { vo: id }, prio, true)!.lot, s.cost);
+  queue.push({ id, kind: 'build', bp: bp.id, rev: bp.rev, sector, work: s.work, done: 0, cost: { ...s.cost }, q, fig: FIGURES, ...(final !== undefined ? { final } : {}) });
 }
 /** Material and work of a retrofit: parts that change (or change their class) are bought new; half their work. */
 export function retrofitCost(from: Pick<Build, 'parts' | 'mats' | 'pieces'>, to: Pick<Build, 'parts' | 'mats' | 'pieces'>): { cost: MaterialMap; work: number } {
@@ -810,13 +815,20 @@ export function vehicleProductionHour(state: GameState, st: PoliticalState, col:
   if (style === 'biological' && hasTech(st, 'A_BIOMASS')) {
     let labs = 0;
     for (const sec of body.sectors) if (sec.owner === st.id) labs += countB(body, sec.index, 'biolab');
-    const want = Math.max(200, col.need?.biomass ?? 0) - (col.stock.biomass ?? 0);
+    const want = Math.max(200, col.need?.biomass ?? 0) - (onHand(col).biomass ?? 0);
     let batches = Math.min(Math.max(0, want), Math.floor((labs * BIOMASS_BATCHES * labStaff) / 1000));
-    while (batches > 0 && col.food - GROWTH_FOOD >= f.foodUse * 48 && col.liquid - 1 >= f.liquidUse * 24 && (col.stock.carbon ?? 0) >= 1 && f.foodProd > f.foodUse) {
+    // LOJİSTİK-1: the laboratories use the carbon that lies on their tiles and ask for more for the next hours.
+    const own = body.sectors.filter((sec) => sec.owner === st.id && countB(body, sec.index, 'biolab'));
+    if (batches > 0) for (const sec of own) askAt(st, body, col, sec.index, 'carbon', Math.ceil(Math.min(want, countB(body, sec.index, 'biolab') * BIOMASS_BATCHES * LAB_AHEAD_H)));
+    let at = 0;
+    while (batches > 0 && col.food - GROWTH_FOOD >= f.foodUse * 48 && col.liquid - 1 >= f.liquidUse * 24 && f.foodProd > f.foodUse) {
+      while (at < own.length && lies(col, own[at]!.index, 'carbon') < 1) at++;
+      if (at >= own.length) break;
       col.food -= 2;
       col.liquid -= 1;
-      col.stock.carbon = (col.stock.carbon ?? 0) - 1;
-      col.stock.biomass = (col.stock.biomass ?? 0) + 1;
+      useAt(col, own[at]!.index, 'carbon', 1);
+      put(col, tileStore(st, body, col, own[at]!.index), 'biomass', 1);
+      book(col, 'lab', [['carbon', -1], ['biomass', 1]]);
       batches--;
     }
   }
@@ -838,6 +850,15 @@ export function vehicleProductionHour(state: GameState, st: PoliticalState, col:
         continue;
       }
       delete o.arrive;
+    }
+    // What was lost on its way is set aside once more as soon as there is any.
+    if (o.lack) {
+      for (const [m, v] of pairs(setAside(state, st, body, col, o.sector, o.lack, { vo: o.id }, SITE_PRIO, true)!.lot.stock)) addTo(o.lack, m, -v);
+      if (!Object.keys(o.lack).length) delete o.lack;
+    }
+    if (o.lack || col.loads?.some((l) => l.vo === o.id && l.step !== 'back')) {
+      o.wait = o.lack ? 'malzeme eksik (yolda kayboldu)' : 'malzeme depodan yolda';
+      continue;
     }
     busy.set(o.sector, used + 1);
     const power = powerAt(grid, o.sector, fac === 'workshop' ? 'workshop' : 'lab');
@@ -862,6 +883,7 @@ export function vehicleProductionHour(state: GameState, st: PoliticalState, col:
     o.done = Math.min(o.work, o.done + step);
     if (o.done < o.work) continue;
     orders.splice(orders.indexOf(o), 1);
+    book(col, 'vehicle', o.cost, -1);
     if (o.kind === 'retrofit') {
       const u = state.units.find((x) => x.id === o.unitId && x.vehicle);
       if (u?.vehicle) {
@@ -1463,7 +1485,7 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
     }
     const grid = docked ? dockGrid(body, u.owner, v, here, grids?.get(body.id)) : undefined;
     const filled = docked && col && !v.retrofit ? dockService(state, col, u, s, grid) : false;
-    if (docked && col && v.cargo && v.task.kind !== 'supply' && v.resume?.kind !== 'supply') unload(col, body, u, s);
+    if (docked && col && v.cargo && v.task.kind !== 'supply' && v.resume?.kind !== 'supply') unload(st, col, body, u, s, here);
     // F6.3-02 telemetry: hours stuck (stalled, or a task held by a warning while not moving).
     if (u.status === 'stalled' || (v.task.kind !== 'idle' && u.status !== 'moving' && v.warn)) vlog(v).stuckH++;
     // F6.3-CLOSE-02: a vehicle standing away from every dock without the fuel to reach the nearest one
@@ -1526,7 +1548,7 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
         }
       }
       // Nothing left to take now: with half a tank it goes on; below that it waits, and says so when not even a share came.
-      const dry = fuelEmptyStock(col, s, grid);
+      const dry = fuelEmptyStock(col, s, grid, depotTiles(body, u.owner, v, here));
       const full = (s.fuelCap - v.fuel < (s.carrier === 'battery' ? 1 : 1000) || dry) && v.power >= AUX_POWER_KWH - 1;
       if (!full) {
         // F6.3-CLOSE-03: supply is flowing again: an old "no stock" warning no longer holds (a vehicle
@@ -1624,7 +1646,7 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
 /** Pace of a vehicle where it is, with what it carries. */
 const setPace = (body: Body, u: Unit): void => void (u.speed = vehicleSpeed(body, u.vehicle!.look.cls, figuresOf(body, u.vehicle!).speedKmh));
 /** What is left of a load goes back where it came from: whole tonnes and the loose rest; cells into its own battery first. */
-function unload(col: Colony, body: Body, u: Unit, s: VehicleStats): void {
+function unload(st: PoliticalState, col: Colony, body: Body, u: Unit, s: VehicleStats, here: number): void {
   const v = u.vehicle!;
   const c = v.cargo!;
   if (c.kind === 'battery') {
@@ -1632,13 +1654,14 @@ function unload(col: Colony, body: Body, u: Unit, s: VehicleStats): void {
     v.fuel += k;
     c.n -= k;
   } else {
-    const loose = (col.looseFuel ??= {});
-    const all = (loose[c.kind] ?? 0) + c.n;
+    const store = tileStore(st, body, col, depotTiles(body, u.owner, v, here)[0] ?? here);
+    const all = (store.loose?.[c.kind] ?? 0) + c.n;
     if (c.kind === 'solvent') col.liquid += Math.floor(all / 1000);
-    else col.stock[c.kind] = (col.stock[c.kind] ?? 0) + Math.floor(all / 1000);
-    if (all % 1000) loose[c.kind] = all % 1000;
-    else delete loose[c.kind];
-    if (!Object.keys(loose).length) delete col.looseFuel;
+    else {
+      put(col, store, c.kind, Math.floor(all / 1000));
+      book(col, 'dock', [[c.kind, Math.floor(all / 1000)]]);
+    }
+    setLoose(store, c.kind, all % 1000);
     c.n = 0;
   }
   if (c.n <= 0) delete v.cargo;
@@ -1723,8 +1746,8 @@ function supplyHour(state: GameState, st: PoliticalState, col: Colony | undefine
         col.liquid -= n;
         got = n * 1000;
       } else {
-        const n = Math.min(t, col.stock[f.carrier!] ?? 0);
-        col.stock[f.carrier!] = (col.stock[f.carrier!] ?? 0) - n;
+        const n = useDock(col, depotTiles(body, u.owner, v, here), f.carrier!, t);
+        if (n < t) askAt(st, body, col, depotTiles(body, u.owner, v, here)[0] ?? here, f.carrier!, t - n);
         got = n * 1000;
       }
     }
@@ -1795,10 +1818,11 @@ function rescueHour(state: GameState, st: PoliticalState, col: Colony, u: Unit, 
         col.liquid -= t;
         got = t * 1000;
       }
-    } else if ((col.stock[s.carrier] ?? 0) >= t) {
-      col.stock[s.carrier] = (col.stock[s.carrier] ?? 0) - t;
-      got = t * 1000;
+    } else if (lies(col, svc.sector, s.carrier) >= t) {
+      got = useAt(col, svc.sector, s.carrier, t) * 1000;
+      book(col, 'dock', [[s.carrier, t]], -1);
     }
+    else askAt(st, body, col, svc.sector, s.carrier, t);
   }
   if (got < need) {
     warn(u, `kurtarma çağrısı: depo s${svc.sector} stokunda yeterli ${CARRIER_LABEL[s.carrier]} yok`, events);
@@ -1809,12 +1833,32 @@ function rescueHour(state: GameState, st: PoliticalState, col: Colony, u: Unit, 
   return true;
 }
 const DEPOT_TRAVEL_TICKS_V = 60;
-function fuelEmptyStock(col: Colony | undefined, s: VehicleStats, grid: GridComponent | undefined): boolean {
+function fuelEmptyStock(col: Colony | undefined, s: VehicleStats, grid: GridComponent | undefined, tiles: readonly number[]): boolean {
   if (!col || !s.carrier) return true;
   if (s.carrier === 'battery') return dockCharge(col, grid) <= 0 && surplus(grid) <= 0;
   if (s.carrier === 'solvent') return col.liquid <= 0;
-  return (col.stock[s.carrier] ?? 0) <= 0;
+  return tiles.every((i) => lies(col, i, s.carrier as Material) <= 0);
 }
+/** The depot tiles a vehicle at this place is docked at (a shore dock belongs to the depot beside it). */
+const depotTiles = (body: Body, owner: Id, w: Way, here: number): number[] => {
+  const cls = short(w);
+  return depotSectors(body, owner).filter((d) => dockSpot(body, cls, d) === here).sort((a, b) => Number(b === here) - Number(a === here));
+};
+function useDock(col: Colony, tiles: readonly number[], m: Material, t: number): number {
+  let got = 0;
+  for (const i of tiles) if (got < t) got += useAt(col, i, m, t - got);
+  book(col, 'dock', [[m, got]], -1);
+  return got;
+}
+function setLoose(s: Store, k: string, kg: number): void {
+  if (kg > 0) (s.loose ??= {})[k] = kg;
+  else if (s.loose) {
+    delete s.loose[k];
+    if (!Object.keys(s.loose).length) delete s.loose;
+  }
+}
+/** Hours of work a laboratory asks carbon for ahead. */
+const LAB_AHEAD_H = 24;
 /** Charging power of a dock from the grid's unused generation (kW per vehicle). */
 export const DOCK_CHARGE_KW = 50;
 /** Life-safety reserve of the solvent a vehicle may not take (one day of use; F4.1-03 rule). */
@@ -1822,6 +1866,11 @@ const SOLVENT_KEEP_H = 24;
 /** Refuel, recharge, feed and repair a docked vehicle from the colony's physical stock. */
 export function dockService(state: GameState, col: Colony, u: Unit, s: VehicleStats, grid?: GridComponent): boolean {
   const v = u.vehicle!;
+  const body = findBody(state, u.bodyId)!;
+  const st = state.states.find((x) => x.id === u.owner)!;
+  // LOJİSTİK-1: a dock gives what lies in the stores of its own depots, and asks for what it lacks.
+  const tiles = depotTiles(body, u.owner, v, sectorOf(u.angle, body.sectors.length));
+  const dock = tiles[0] ?? sectorOf(u.angle, body.sectors.length);
   const before = v.fuel + v.power;
   const missing = s.fuelCap - v.fuel;
   if (s.carrier === 'battery') {
@@ -1834,28 +1883,26 @@ export function dockService(state: GameState, col: Colony, u: Unit, s: VehicleSt
     // colony's loose buffer for the next vehicle (a tank short of less than a tonne used to stay short
     // for good: a 1 t tank at 829 kg never left for a 5-sector hop).
     if (s.carrier && missing > 0) {
-      const loose = (col.looseFuel ??= {});
-      let have = loose[s.carrier] ?? 0;
+      const store = storesAt(col, dock).find((x) => x.loose?.[s.carrier!]) ?? tileStore(st, body, col, dock);
+      let have = store.loose?.[s.carrier] ?? 0;
       if (have < missing) {
         let t = Math.ceil((missing - have) / 1000);
         if (s.carrier === 'solvent') {
-          const st = state.states.find((x) => x.id === u.owner)!;
           const keep = colonyFlows(state, st, col).liquidUse * SOLVENT_KEEP_H;
           t = Math.max(0, Math.min(t, col.liquid - keep));
           col.liquid -= t;
         } else {
-          t = Math.min(t, col.stock[s.carrier] ?? 0);
-          col.stock[s.carrier] = (col.stock[s.carrier] ?? 0) - t;
+          t = useDock(col, tiles, s.carrier, t);
         }
         have += t * 1000;
       }
       const pour = Math.min(missing, have);
       v.fuel += pour;
       have -= pour;
-      if (have > 0) loose[s.carrier] = have;
-      else delete loose[s.carrier];
-      if (!Object.keys(loose).length) delete col.looseFuel;
+      setLoose(store, s.carrier, have);
     }
+    // A tank's worth stays at the dock while vehicles stand there, so that the next one need not wait for the carriers.
+    if (s.carrier && s.carrier !== 'solvent') askAt(st, body, col, dock, s.carrier, Math.ceil(s.fuelCap / 1000));
     // Auxiliary power from the dock grid's batteries.
     v.power += drawCharge(col, grid, AUX_POWER_KWH - v.power);
   }
@@ -1877,14 +1924,15 @@ export function dockService(state: GameState, col: Colony, u: Unit, s: VehicleSt
   }
   // Organic feed: one tonne of biomass for each 100 hours missing.
   if (s.lifeCap > 0 && s.lifeCap - v.life >= LIFE_HOURS_PER_T) {
-    const t = Math.min(Math.floor((s.lifeCap - v.life) / LIFE_HOURS_PER_T), col.stock.biomass ?? 0);
-    col.stock.biomass = (col.stock.biomass ?? 0) - t;
+    const want = Math.floor((s.lifeCap - v.life) / LIFE_HOURS_PER_T);
+    const t = useDock(col, tiles, 'biomass', want);
+    if (t < want) askAt(st, body, col, dock, 'biomass', want - t);
     v.life += t * LIFE_HOURS_PER_T;
   }
   // Mechanical repair: one component per 50 permille.
-  if (v.look.style === 'mechanical' && v.condition <= 950 && (col.stock.components ?? 0) > 0) {
-    col.stock.components = (col.stock.components ?? 0) - 1;
-    v.condition = Math.min(1000, v.condition + 50);
+  if (v.look.style === 'mechanical' && v.condition <= 950) {
+    if (useDock(col, tiles, 'components', 1)) v.condition = Math.min(1000, v.condition + 50);
+    if (v.condition <= 950) askAt(st, body, col, dock, 'components', Math.floor((1000 - v.condition) / 50));
   }
   return v.fuel + v.power > before;
 }
@@ -2090,7 +2138,7 @@ export function applyVehicle(state: GameState, issuer: Id, cmd: VehicleCommand):
     case 'cancel': {
       const col = colonyOf(st, cmd.bodyId)!;
       const o = col.vehicleOrders!.find((x) => x.id === cmd.orderId)!;
-      refund(col, o.cost, Math.floor(((o.work - o.done) * 1000) / Math.max(1, o.work)));
+      refundVehicle(state, st, findBody(state, cmd.bodyId)!, col, o, Math.floor(((o.work - o.done) * 1000) / Math.max(1, o.work)));
       col.vehicleOrders!.splice(col.vehicleOrders!.indexOf(o), 1);
       if (o.kind === 'retrofit') {
         const u = state.units.find((x) => x.id === o.unitId);
@@ -2107,10 +2155,10 @@ export function applyVehicle(state: GameState, issuer: Id, cmd: VehicleCommand):
       const here = sectorOf(u.angle, body.sectors.length);
       const sector = facilities(body, issuer, bp.style, asLook(bp)).find((f) => spawnSector(body, asLook(bp), f) === here)!;
       const rc = retrofitCost(v.look, bp);
-      const q = qualityMix(col, rc.cost);
-      take(col, rc.cost);
+      const id = book.nextId++;
+      const q = qualityMix(setAside(state, st, body, col, sector, rc.cost, { vo: id }, SITE_PRIO, true)!.lot, rc.cost);
       col.vehicleOrders ??= [];
-      col.vehicleOrders.push({ id: book.nextId++, kind: 'retrofit', bp: bp.id, rev: bp.rev, sector, work: rc.work, done: 0, cost: rc.cost, q, fig: FIGURES, unitId: u.id });
+      col.vehicleOrders.push({ id, kind: 'retrofit', bp: bp.id, rev: bp.rev, sector, work: rc.work, done: 0, cost: rc.cost, q, fig: FIGURES, unitId: u.id });
       v.retrofit = true;
       u.status = 'idle';
       u.targetAngle = null;

@@ -6,7 +6,7 @@
  * The other uses are vehicle parts (sim/vehicles) and the reactor.
  */
 import { qualityOf, type Quality } from './processes';
-import { canonicalMats } from './economy';
+import { book, takeAny } from './stores';
 import type { Body, BuildingType, Colony, Id, Product } from './types';
 
 export type KitUse = 'build' | 'mine' | 'refine' | 'lab' | 'solar' | 'battery';
@@ -53,11 +53,11 @@ export function kitDay(body: Body, owner: Id, col: Colony): void {
     const need = kitNeed(body, owner, col, k);
     if (!need || have < need) continue;
     kits[k.m] = kitGain(k, qualityOf(col, k.m));
-    col.stock[k.m] = col.stock[k.m]! - need;
+    // LOJİSTİK-1: the maintenance round takes these few tonnes along from the fullest store.
+    takeAny(col, k.m, need);
+    book(col, 'kit', [[k.m, need]], -1);
     used = true;
   }
-  if (used) {
-    col.stock = canonicalMats(col.stock);
-    col.kits = kits;
-  } else delete col.kits;
+  if (used) col.kits = kits;
+  else delete col.kits;
 }

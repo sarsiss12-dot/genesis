@@ -9,6 +9,7 @@ import { planTemplate } from '../src/sim/complexes';
 import { HULL_WORK } from '../src/sim/macro';
 import { DEFAULT_SPECIES } from '../src/sim/species';
 import { testConfig } from './helpers';
+import { setStock } from './stock';
 
 const world = (seed = 'f62c') => {
   const s = Session.fromConfig(testConfig({ seed, species: { ...structuredClone(DEFAULT_SPECIES), name: 'T' }, demoAssets: false, homeworld: 'fitted', startPopulation: 50000 }));
@@ -16,7 +17,7 @@ const world = (seed = 'f62c') => {
   const col = st.life!.colonies[0]!;
   const body = s.state.bodies.find((b) => b.id === col.bodyId)!;
   st.research!.done = [...new Set([...st.research!.done, 'B_GEOLOGY', 'B_EXTRACTION', 'B_LOGISTICS', 'A_ECOLOGY', 'C_OPTICS', 'C_OBSERVATION', 'B_MATERIALS'])].sort();
-  Object.assign(col.stock, { steel: 5000, wire: 5000, components: 5000, silicate: 5000, carbon: 5000, iron: 5000, copper: 5000 });
+  setStock(s.state, col, { ...col.stock, steel: 5000, wire: 5000, components: 5000, silicate: 5000, carbon: 5000, iron: 5000, copper: 5000 });
   // A sector of the colony with free macro slots.
   const sec = body.sectors.filter((q) => q.owner === st.id && (q.buildings.housing ?? 0) > 0).sort((a, b) => b.population - a.population)[0]!;
   for (const b of Object.keys(sec.buildings)) if (b !== 'housing') delete sec.buildings[b as keyof typeof sec.buildings];

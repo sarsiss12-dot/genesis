@@ -37,7 +37,8 @@ const tile = (page, i) =>
     const sec = body.sectors[i];
     return {
       macro: (sec.macro ?? []).map((c) => ({ id: c.id, family: c.family, slot: c.slot, width: c.width, want: c.want, mods: c.modules.map((m) => `${m.type}${m.off ? '-' : ''}`) })),
-      orders: col.orders.filter((o) => o.sector === i).map((o) => ({ id: o.id, kind: o.kind, building: o.building, complex: o.complex, held: Object.values(o.held).reduce((a, v) => a + v, 0) })),
+      // LOJİSTİK-1: the material of an order lies at its site or on a load that is on its way there; what comes back is on loads until it lies in a store.
+      orders: col.orders.filter((o) => o.sector === i).map((o) => ({ id: o.id, kind: o.kind, building: o.building, complex: o.complex, held: [o.held, ...(col.loads ?? []).filter((l) => l.order === o.id).map((l) => l.stock)].reduce((a, m) => a + Object.values(m).reduce((x, v) => x + v, 0), 0) })),
       stock: Object.fromEntries(Object.entries(col.stock).filter(([k]) => ['silicate', 'copper', 'steel', 'wire', 'components', 'iron'].includes(k))),
       solid: sec.elevationM >= body.seaLevelM,
       bodyId: body.id,
@@ -239,7 +240,7 @@ async function one(page, baseUrl, c, n, check) {
     const st = g.session.state.states.find((x) => x.id === g.player);
     st.research.done = [...new Set([...st.research.done, 'B_LOGISTICS', 'B_MATERIALS'])].sort();
     const col = st.life.colonies[0];
-    for (const m of ['silicate', 'iron', 'copper', 'steel', 'wire', 'components', 'carbon', 'alloy']) if (m in col.stock || m !== 'alloy') col.stock[m] = Math.max(col.stock[m] ?? 0, 4000);
+    window.__genesis.setStock(Object.fromEntries(['silicate', 'iron', 'copper', 'steel', 'wire', 'components', 'carbon', 'alloy'].filter((m) => m in col.stock || m !== 'alloy').map((m) => [m, Math.max(col.stock[m] ?? 0, 4000)])));
   });
   await ticks(page, 60);
   await wait(page, 300);

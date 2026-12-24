@@ -1,5 +1,6 @@
 import { DEFAULT_CONFIG } from '../sim/worldgen';
-import type { WorldConfig } from '../sim/types';
+import { relay } from '../persist/storesMigration';
+import type { MaterialMap, QualityMap, WorldConfig } from '../sim/types';
 import { Game } from './game';
 import { cardPreview, siteGround } from './render';
 import { complexSpriteStats } from './complexArt';
@@ -78,6 +79,16 @@ function startGame(config: WorldConfig, loadQuick = false): void {
         const core = body.sectors.filter((q) => q.owner === me).sort((a, b) => b.population - a.population || a.index - b.index)[0]!;
         const at = nearestFoot(body, me, core.index, width, (q) => planFound(game.state, me!, body.id, q.index, null, width, [{ type: 'housing', n: 1 }], 'life').ok);
         return at && { bodyId: body.id, ...at };
+      },
+      /** Declared test set-up: the own colony has so much of these classes, laid out over its stores like an older save's stock. */
+      setStock: (mats: MaterialMap, quality?: QualityMap) => {
+        const st = game.state.states.find((s) => s.id === game.player)!;
+        const col = st.life!.colonies[0]!;
+        const all = { stock: { ...col.stock, ...mats }, ...(quality ? { quality } : {}) };
+        const loose = col.stores.find((s) => s.loose)?.loose;
+        col.stores = [];
+        relay(game.state, st, game.state.bodies.find((b) => b.id === col.bodyId)!, col, all);
+        if (loose && col.stores[0]) col.stores[0].loose = loose;
       },
       /** Deposit symbols of the last drawn frame (KOMPLEKS-2.1). */
       veinMarks: () => [...veinMarks()],

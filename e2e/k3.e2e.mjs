@@ -187,7 +187,7 @@ async function one(page, baseUrl, c, n, check) {
     const st = g.session.state.states.find((x) => x.id === g.player);
     st.research.done = [...new Set([...st.research.done, 'B_LOGISTICS', 'B_MATERIALS'])].sort();
     const col = st.life.colonies[0];
-    for (const m of ['silicate', 'iron', 'copper', 'steel', 'wire', 'components', 'carbon']) col.stock[m] = Math.max(col.stock[m] ?? 0, 9000);
+    window.__genesis.setStock(Object.fromEntries(['silicate', 'iron', 'copper', 'steel', 'wire', 'components', 'carbon'].map((m) => [m, Math.max(col.stock[m] ?? 0, 9000)])));
     const body = g.state.bodies.find((b) => b.id === g.state.homeBodyId);
     return G.freePlace(3) ?? { none: body.sectors.filter((q) => q.owner === g.player).map((q) => [q.index, G.freeSlots(body.id, q.index)]) };
   });
@@ -307,7 +307,7 @@ async function legacy(browser, baseUrl, check) {
     if (x[0]) await page.evaluate((i) => window.__genesis.game.focusSurface(window.__genesis.game.state.homeBodyId, i), x[0].sector);
     await wait(page, 500);
     await page.screenshot({ path: `${SHOTS}10-legacy-v15.png` });
-    check('k3 (legacy v15): "Devam Et" opens a KOMPLEKS-2.1 save: the current schema 22, the same modules, one race mark, every form drawn, no page errors', schema === 22 && n >= count(old) && a.length > 0 && new Set(a.map((q) => q?.mark)).size === 1 && x.filter((q) => q.form).every((q) => q.form.lit > 25) && errors.length === 0, JSON.stringify({ schema, n, was: count(old), a: a[0], errors: errors.slice(0, 1) }));
+    check('k3 (legacy v15): "Devam Et" opens a KOMPLEKS-2.1 save: the current schema 23, the same modules, one race mark, every form drawn, no page errors', schema === 23 && n >= count(old) && a.length > 0 && new Set(a.map((q) => q?.mark)).size === 1 && x.filter((q) => q.form).every((q) => q.form.lit > 25) && errors.length === 0, JSON.stringify({ schema, n, was: count(old), a: a[0], errors: errors.slice(0, 1) }));
   } catch (e) {
     check('k3 (legacy v15): the run finishes', false, `${String(e).slice(0, 300)} ${errors[0] ?? ''}`);
   }

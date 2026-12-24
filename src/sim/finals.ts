@@ -16,11 +16,12 @@ import { buildPreview, canonicalMats, count, INPUT_FLOOR, MATERIAL_LABEL, target
 import type { TickEvent } from './events';
 import { colonyOf, type ColonyFlows } from './life';
 import { findBody } from './orbit';
-import { FACILITY_RATE, giveBack, LINES, modeOf, PROCESS, processLock, waysOf, wishOf, type Line, type Process } from './processes';
+import { handOf, onHand } from './stores';
+import { FACILITY_RATE, LINES, modeOf, PROCESS, processLock, waysOf, wishOf, type Line, type Process } from './processes';
 import { TECH } from './research';
 import { moves } from './species';
 import { designOf } from './speciesRules';
-import { bodyBlock, CLASS_LABEL, classLock, designFlaws, designIssues, designs, designStats, facilities, facilityOf, latest, newBook, newDesign, PART, placeVehicle, sameBuild, spawnSector, STYLE_LABEL, styleOf, usableTemplate, VEHICLE_QUEUE_MAX, type TemplateId } from './vehicles';
+import { bodyBlock, CLASS_LABEL, classLock, designFlaws, designIssues, designs, designStats, facilities, facilityOf, latest, newBook, newDesign, PART, placeVehicle, sameBuild, spawnSector, STYLE_LABEL, styleOf, usableTemplate, VEHICLE_QUEUE_MAX, type TemplateId, refundVehicle } from './vehicles';
 import { PRODUCTS, RESOURCES, VEHICLE_CLASSES, VEHICLE_SLOTS, type Blueprint, type Body, type BuildingType, type Colony, type FinalOrder, type GameState, type Id, type Material, type MaterialMap, type PoliticalState, type VehicleClass, type VehicleMats, type VehiclePlaces, type DesignPiece, type VehicleParts, type VehicleRole, type VehicleStyle } from './types';
 import { ORNAMENT } from './pieces';
 
@@ -67,7 +68,7 @@ export function wayOf(state: GameState, st: PoliticalState, col: Colony, body: B
   const last = ran && open.find((p) => p.id === ran[0]);
   if (last) return last;
   // Whatever is at hand comes first; with nothing at hand the base process says what to look for.
-  return open.find((p) => !p.stopgap && p.list.every(([k, v]) => (col.stock[k] ?? 0) >= v + (RAW.has(k) ? INPUT_FLOOR : 0))) ?? open.find((p) => !p.stopgap) ?? open[0] ?? null;
+  return open.find((p) => !p.stopgap && p.list.every(([k, v]) => handOf(col, k) >= v + (RAW.has(k) ? INPUT_FLOOR : 0))) ?? open.find((p) => !p.stopgap) ?? open[0] ?? null;
 }
 
 export interface FinalDesign {
@@ -173,6 +174,8 @@ export function finalNeed(state: GameState, st: PoliticalState, col: Colony): Ma
   if (modeOf(col) === 'manual' || !col.finals?.length) return need;
   const body = findBody(state, col.bodyId)!;
   const add = (m: Material, v: number) => (need[m] = (need[m] ?? 0) + v);
+  // LOJİSTİK-1: what is on its way between the stores is there: nothing is made twice for it.
+  const stock = onHand(col);
   /** Tonnes to make although the stock has them (a stock order counts what is made, not what lies there). */
   const extra: MaterialMap = {};
   for (const o of col.finals) {
@@ -180,9 +183,9 @@ export function finalNeed(state: GameState, st: PoliticalState, col: Colony): Ma
     if (o.kind === 'stock') extra[o.material!] = (extra[o.material!] ?? 0) + (o.count - o.made);
     else for (const [m, v] of Object.entries(billOf(state, st, o)) as [Material, number][]) add(m, v * Math.min(FINAL_AHEAD, o.count - o.made));
   }
-  for (const [m, v] of Object.entries(extra) as [Material, number][]) need[m] = Math.max(need[m] ?? 0, col.stock[m] ?? 0) + v;
+  for (const [m, v] of Object.entries(extra) as [Material, number][]) need[m] = Math.max(need[m] ?? 0, stock[m] ?? 0) + v;
   for (const m of ORDER) {
-    const short = (need[m] ?? 0) - (col.stock[m] ?? 0);
+    const short = (need[m] ?? 0) - (stock[m] ?? 0);
     if (short <= 0 || col.targets[m] === 0) continue;
     const p = wayOf(state, st, col, body, m);
     if (!p) continue;
@@ -323,18 +326,18 @@ export function finalView(state: GameState, st: PoliticalState, col: Colony, o: 
   }
   // The chain below the order: what is short, and why it is not made.
   const left = o.count - o.made;
-  const bill: MaterialMap = d ? { ...cost } : { [o.material!]: left + (col.stock[o.material!] ?? 0) };
+  const bill: MaterialMap = d ? { ...cost } : { [o.material!]: left + handOf(col, o.material!) };
   const need: MaterialMap = { ...bill };
   if (left > 0)
     for (const [m, v] of Object.entries(bill) as [Material, number][]) {
-      const have = Math.max(0, (col.stock[m] ?? 0) - (d ? floorOf(body, st.id, col, m, o.prio) : 0));
+      const have = Math.max(0, handOf(col, m) - (d ? floorOf(body, st.id, col, m, o.prio) : 0));
       if (have < v) out.lack.push({ m, want: d ? v : left, have: d ? have : 0 });
     }
   const work: Record<'refinery' | 'workshop', number> = { refinery: 0, workshop: 0 };
   let stuck = false;
   const manual = modeOf(col) === 'manual';
   for (const m of ORDER) {
-    const short = (need[m] ?? 0) - Math.max(0, (col.stock[m] ?? 0) - (d && bill[m] ? floorOf(body, st.id, col, m, o.prio) : 0));
+    const short = (need[m] ?? 0) - Math.max(0, handOf(col, m) - (d && bill[m] ? floorOf(body, st.id, col, m, o.prio) : 0));
     if (short <= 0 || left <= 0) continue;
     if (col.targets[m] === 0) {
       out.gaps.push({ id: 'locked', text: `${MATERIAL_LABEL[m]}: üretimi elle kapalı (hedef 0)` });
@@ -353,7 +356,7 @@ export function finalView(state: GameState, st: PoliticalState, col: Colony, o: 
       stuck = true;
       continue;
     }
-    if (manual && targetOf(col, m) <= (col.stock[m] ?? 0)) {
+    if (manual && targetOf(col, m) <= handOf(col, m)) {
       out.gaps.push({ id: 'locked', text: `${MATERIAL_LABEL[m]}: elle kipte hedef stoku yükseltin (${targetOf(col, m)} t)` });
       stuck = true;
     }
@@ -364,7 +367,7 @@ export function finalView(state: GameState, st: PoliticalState, col: Colony, o: 
   }
   let raw = 0;
   for (const m of RESOURCES) {
-    const short = (need[m] ?? 0) - Math.max(0, (col.stock[m] ?? 0) - (RAW.has(m) && !bill[m] ? INPUT_FLOOR : 0));
+    const short = (need[m] ?? 0) - Math.max(0, handOf(col, m) - (RAW.has(m) && !bill[m] ? INPUT_FLOOR : 0));
     if (short <= 0) continue;
     const flow = plan ? plan.mines.reduce((a, q) => a + (q.res === m ? q.amount : 0) + (q.by ?? []).reduce((x, [r, t]) => x + (r === m ? t : 0), 0), 0) : 0;
     if (flow > 0) raw = Math.max(raw, Math.ceil(short / flow));
@@ -446,7 +449,7 @@ export function applyFinal(state: GameState, issuer: Id, c: FinalCommand): void 
     // Units nobody has worked on yet give everything back; begun ones stay in the queue, to be cancelled there.
     for (const q of [...(col.vehicleOrders ?? [])]) if (q.final === c.orderId) {
       if (q.done === 0) {
-        giveBack(col, q.cost);
+        refundVehicle(state, st, findBody(state, col.bodyId)!, col, q, 1000);
         col.vehicleOrders!.splice(col.vehicleOrders!.indexOf(q), 1);
       } else delete q.final;
     }

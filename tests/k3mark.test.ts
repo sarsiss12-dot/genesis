@@ -11,6 +11,7 @@ import { siteArt } from '../src/sim/sites';
 import { DEFAULT_SPECIES, type SpeciesDesign } from '../src/sim/species';
 import type { GameState, SiteArt } from '../src/sim/types';
 import { testConfig } from './helpers';
+import { unstore } from './old';
 
 const sp = (over: Partial<SpeciesDesign> = {}, anatomy: Partial<SpeciesDesign['anatomy']> = {}): SpeciesDesign => ({ ...structuredClone(DEFAULT_SPECIES), name: 'Test', ...over, anatomy: { ...DEFAULT_SPECIES.anatomy, ...anatomy } });
 const arts = (s: Pick<GameState, 'bodies'>): { owner: number | null; art: SiteArt | undefined }[] => s.bodies.flatMap((b) => b.sectors.flatMap((sec) => (sec.macro ?? []).flatMap((c) => [c, ...c.modules].map((x) => ({ owner: sec.owner, art: x.art })))));
@@ -63,13 +64,13 @@ describe('K3-2 saves and views', () => {
     const exp = JSON.parse(file('save-v15-k21-species.expected.json')) as { savedTick: number; stock: unknown };
     const old = (JSON.parse(text) as { state: GameState }).state;
     const a = loadSave(text);
-    expect([a.migratedFrom, a.state.schema, a.state.tick]).toEqual([15, 22, exp.savedTick]);
+    expect([a.migratedFrom, a.state.schema, a.state.tick]).toEqual([15, 23, exp.savedTick]);
     expect(a.state.states[0]!.life!.colonies[0]!.stock).toEqual(exp.stock);
     const all = arts(a.state);
     expect(all.length).toBeGreaterThan(5);
     for (const x of all) expect(x.art).toEqual(siteArt(a.state, x.owner));
     expect(all.some((x) => x.art!.craft === 'organic')).toBe(true);
-    const plain = structuredClone(a.state);
+    const plain = unstore(structuredClone(a.state));
     for (const x of arts(plain)) { delete x.art!.craft; delete x.art!.mark; }
     // ENDÜSTRİ-1: every vein says it is one plain component; its tonnes stand.
     for (const b of plain.bodies) for (const v of b.veins ?? []) { expect(v.ore).toEqual(plainOre(v.resource)); delete v.ore; }

@@ -1,7 +1,7 @@
 /** ENDÜSTRİ-2.1: final orders, the demand below them, automation modes, steady processes; saves and views. */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { lastStep, lowMark, planHour, reconcileAll, targetOf } from '../src/sim/economy';
+import { craftKey, lastStep, lowMark, planHour, reconcileAll, targetOf } from '../src/sim/economy';
 import { demandOrder, FINALS_MAX, FINAL_AHEAD, finalNeed, finalsHour, finalView, techPath, wayOf } from '../src/sim/finals';
 import { LINES, PROCESS, wishOf, type Line } from '../src/sim/processes';
 import { colonyFlows, targetJobs, zeroJobs } from '../src/sim/life';
@@ -18,7 +18,9 @@ import { LoopbackNetwork } from '../src/net/transport';
 import { newBook, spawnSector, usableTemplate, vehicleStats } from '../src/sim/vehicles';
 import type { TickEvent } from '../src/sim/events';
 import type { Body, FinalOrder, GameState, Material, MaterialMap, WorldConfig } from '../src/sim/types';
-import { undesign } from './old';
+import { undesign, unstore } from './old';
+import { setOne, setStock, stockAtPlants } from './stock';
+import { onHand } from '../src/sim/stores';
 
 const D = DEFAULT_SPECIES;
 const AQUA: SpeciesDesign = { ...structuredClone(D), name: 'Su', biochem: 'silicon', solvent: 'methane', habitat: 'aquatic', anatomy: { ...D.anatomy, legs: 0, fins: 4 } };
@@ -36,7 +38,7 @@ function works(o: { species?: SpeciesDesign; bio?: boolean; buildings?: Partial<
   st.research!.done = [...new Set([...st.research!.done, 'C_VEHICLES', ...(o.bio ? ['A_BIOMASS', 'A_HUSBANDRY'] : []), ...(o.techs ?? [])])].sort();
   st.vehicles = newBook(o.bio ? 'biological' : 'mechanical');
   reconcileAll(s.state);
-  if (o.stock) col.stock = { ...o.stock };
+  if (o.stock) setStock(s.state, col, { ...o.stock });
   const send = (cmd: Command) => {
     const v = validateCommand(s.state, { issuer: st.id, cmd });
     if (v.ok) {
@@ -75,8 +77,8 @@ describe('E2.1 the demand graph', () => {
     const need = finalNeed(w.s.state, w.st, w.col);
     expect(need).toMatchObject({ components: 10, steel: 20 + runs * per.steel!, wire: runs * per.wire! });
     // With all of the steel there, no iron is asked for.
-    w.col.stock.steel = 500;
-    w.col.stock.wire = 500;
+    setOne(w.s.state, w.col, 'steel', 500);
+    setOne(w.s.state, w.col, 'wire', 500);
     w.col.finals.pop();
     expect(finalNeed(w.s.state, w.st, w.col).iron).toBeUndefined();
   });
@@ -116,7 +118,7 @@ describe('E2.1 one order from raw matter to vehicles', () => {
     w.col.finals = [{ id: 900, kind: 'vehicle', cls: 'land', role: 'scout', count: 2, made: 0, prio: 1, tick: 0 }];
     hourOf(w);
     expect([w.col.finals[0]!.made, w.col.vehicleOrders ?? []]).toEqual([0, []]);
-    w.col.stock.steel!++;
+    setOne(w.s.state, w.col, 'steel', w.col.stock.steel! + 1);
     hourOf(w);
     expect(w.col.finals[0]!.made).toBe(1);
     expect(sum(w.col.stock)).toBe(0);
@@ -126,7 +128,7 @@ describe('E2.1 one order from raw matter to vehicles', () => {
   it('two orders never hold half of each other: the urgent one is paid first, the other waits whole', () => {
     const w = works();
     const bill = vehicleStats(usableTemplate(w.s.state, w.st, 'land', 'scout', 'mechanical')).cost;
-    w.col.stock = { ...bill };
+    setStock(w.s.state, w.col, { ...bill });
     const o = (id: number, prio: 0 | 1 | 2): FinalOrder => ({ id, kind: 'vehicle', cls: 'land', role: 'scout', count: 1, made: 0, prio, tick: 0 });
     w.col.finals = [o(900, 1), o(901, 2)];
     hourOf(w);
@@ -137,7 +139,7 @@ describe('E2.1 one order from raw matter to vehicles', () => {
   it('a reserve of the player stays, and a low order takes only from what is not short', () => {
     const w = works();
     const bill = vehicleStats(usableTemplate(w.s.state, w.st, 'land', 'scout', 'mechanical')).cost;
-    w.col.stock = Object.fromEntries(Object.entries(bill).map(([m, v]) => [m, v + 5])) as MaterialMap;
+    setStock(w.s.state, w.col, Object.fromEntries(Object.entries(bill).map(([m, v]) => [m, v + 5])) as MaterialMap);
     w.col.finals = [{ id: 900, kind: 'vehicle', cls: 'land', role: 'scout', count: 1, made: 0, prio: 0, tick: 0 }];
     hourOf(w);
     expect(w.col.finals[0]!.made).toBe(0);
@@ -153,7 +155,7 @@ describe('E2.1 one order from raw matter to vehicles', () => {
   it('cancelling gives back what nobody has worked on; a begun vehicle stays in the queue', () => {
     const w = works();
     const bill = vehicleStats(usableTemplate(w.s.state, w.st, 'land', 'scout', 'mechanical')).cost;
-    w.col.stock = Object.fromEntries(Object.entries(bill).map(([m, v]) => [m, v * 2])) as MaterialMap;
+    setStock(w.s.state, w.col, Object.fromEntries(Object.entries(bill).map(([m, v]) => [m, v * 2])) as MaterialMap);
     w.col.finals = [{ id: 900, kind: 'vehicle', cls: 'land', role: 'scout', count: 5, made: 0, prio: 1, tick: 0 }];
     hourOf(w);
     expect([w.col.finals[0]!.made, sum(w.col.stock)]).toEqual([2, 0]);
@@ -208,8 +210,11 @@ describe('E2.1 two complexes and the way between them', () => {
     expect(new Set(q.map((o) => o.sector))).toEqual(new Set([w.sec.index, w.far.index]));
     const here = q.find((o) => o.sector === w.sec.index)!;
     const there = q.find((o) => o.sector === w.far.index)!;
-    expect(here.arrive).toBeUndefined();
-    expect(there.arrive).toBeGreaterThan(w.s.state.tick);
+    // LOJİSTİK-1: the way of the material is a load on the road, not a waiting time of the order.
+    const due = (o: typeof here) => (w.col.loads ?? []).filter((l) => l.vo === o.id);
+    expect(due(there).length).toBeGreaterThan(0);
+    expect(due(there).every((l) => l.b === w.far.index && l.a !== l.b)).toBe(true);
+    expect(due(here).every((l) => l.b === w.sec.index)).toBe(true);
     expect([there.done, there.wait]).toEqual([0, 'malzeme depodan yolda']);
     expect(w.runTo(24 * 12, () => !w.col.finals)).toBe(true);
     expect(w.vehicles()).toBe(4);
@@ -217,7 +222,7 @@ describe('E2.1 two complexes and the way between them', () => {
 
   it('what is on the way comes back when the order is cancelled, exactly once', () => {
     const w = second();
-    const sumOf = () => sum(w.col.stock) + (w.col.vehicleOrders ?? []).reduce((a, o) => a + sum(o.cost), 0);
+    const sumOf = () => sum(onHand(w.col)) + (w.col.vehicleOrders ?? []).reduce((a, o) => a + sum(o.cost), 0);
     w.col.finals = [{ id: 900, kind: 'vehicle', cls: 'land', role: 'scout', count: 4, made: 0, prio: 1, tick: 0 }];
     const before = sumOf();
     hourOf(w);
@@ -294,9 +299,9 @@ describe('E2.1 what is missing is said, not built', () => {
     const v = finalView(w.s.state, w.st, w.col, o, colonyFlows(w.s.state, w.st, w.col), planHour(w.s.state, w.st, w.col, colonyFlows(w.s.state, w.st, w.col), w.s.state.tick, false));
     expect(v.gaps.map((g) => g.text).join(' | ')).toMatch(/demir|Demir/);
     expect(v.hours).toBeNull();
-    w.col.stock.iron = 1500;
-    w.col.stock.carbon = 600;
-    w.col.stock.copper = 300;
+    setOne(w.s.state, w.col, 'iron', 1500);
+    setOne(w.s.state, w.col, 'carbon', 600);
+    setOne(w.s.state, w.col, 'copper', 300);
     expect(w.runTo(24 * 12, () => !w.col.finals)).toBe(true);
     expect(w.vehicles()).toBe(3);
   });
@@ -306,7 +311,7 @@ describe('E2.1 what is missing is said, not built', () => {
     delete w.sec.buildings.biolab;
     for (const c of w.sec.macro ?? []) c.modules = c.modules.filter((m) => m.type !== 'biolab');
     reconcileAll(w.s.state);
-    w.col.stock = { silicate: 5000, iron: 3000, carbon: 1000, copper: 1000, steel: 1000, wire: 500 };
+    setStock(w.s.state, w.col, { silicate: 5000, iron: 3000, carbon: 1000, copper: 1000, steel: 1000, wire: 500 });
     const own = w.b.sectors.filter((q) => q.owner === w.st.id).map((q) => q.index);
     expect(w.send({ type: 'zone', bodyId: w.b.id, op: 'add', from: own[0]!, to: own[own.length - 1]!, kind: 'industry', auto: 'full', budget: 5000 }).ok).toBe(true);
     w.scout();
@@ -360,15 +365,17 @@ describe('E2.1 modes and steady processes', () => {
 
   it('the automatic choice holds for a day while it hurts nobody', () => {
     const w = works({ stock: { silicate: 9000, iron: 9000, carbon: 9000, nickel: 9000, copper: 9000 } });
+    const RICH = { silicate: 9000, iron: 9000, carbon: 9000, nickel: 9000, copper: 9000 };
+    stockAtPlants(w.s.state, w.col, RICH);
     w.col.ways = { steel: ['steel.nickel', w.s.state.tick] };
     const first = () => planHour(w.s.state, w.st, w.col, { ...colonyFlows(w.s.state, w.st, w.col) }, w.s.state.tick, false).facilities.flatMap((f) => f.batches).find((b) => b.process.startsWith('steel'))?.process;
-    w.col.craft.refinery = 5000;
+    for (const c of w.b.sectors.flatMap((q) => q.macro ?? [])) w.col.craft[craftKey('refinery', c.id)] = 5000;
     expect(first()).toBe('steel.nickel');
     w.col.ways.steel![1] -= 25 * 60;
     expect(first()).not.toBe('steel.nickel');
     // Short of its input it gives way at once.
     w.col.ways.steel![1] += 25 * 60;
-    w.col.stock.nickel = 0;
+    stockAtPlants(w.s.state, w.col, { ...RICH, nickel: 0 });
     expect(first()).not.toBe('steel.nickel');
   });
 
@@ -424,8 +431,9 @@ describe('E2.1 commands, saves and views', () => {
     const text = readFileSync('tests/fixtures/save-v18-e2-species.json', 'utf8');
     const old = JSON.parse(text).state as GameState;
     const { state, migratedFrom } = loadSave(text);
-    expect([migratedFrom, state.schema]).toEqual([18, 22]);
-    expect({ ...state, schema: 18, states: undesign(state.states) }).toEqual(old);
+    expect([migratedFrom, state.schema]).toEqual([18, 23]);
+    const plain = unstore(structuredClone(state));
+    expect({ ...plain, schema: 18, states: undesign(plain.states) }).toEqual(old);
     const col = state.states[0]!.life!.colonies[0]!;
     expect([col.prefer, col.targets.steel, col.reserves?.steel]).toEqual([{ wire: 'wire', steel: 'light' }, 700, 40]);
     expect([col.mode, col.finals, col.need, col.vehicleOrders!.length]).toEqual([undefined, undefined, undefined, 2]);

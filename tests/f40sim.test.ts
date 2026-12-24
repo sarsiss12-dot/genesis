@@ -21,6 +21,8 @@ import { LoopbackNetwork } from '../src/net/transport';
 import type { GameState } from '../src/sim/types';
 import type { TickEvent } from '../src/sim/events';
 import { stripNewerFields, testConfig } from './helpers';
+import { paidOf, setStock, stockAtPlants } from './stock';
+import { onHand } from '../src/sim/stores';
 
 const sp = (over: Partial<SpeciesDesign> = {}): SpeciesDesign => {
   const d = { ...structuredClone(DEFAULT_SPECIES), name: 'Test', ...over };
@@ -283,7 +285,7 @@ describe('small aquatic colony under AI management (F4.0-01, KI-0029)', () => {
 });
 
 // ---------------------------------------------------------------- F4.0-02..07
-import { buildPreview, demolishPreview, gridHour, gridTopology, MINE_RATE, planHour, sectorCapacity, siteEstimate, SURVEY_TICKS, total, BUILD_COST_V2, LINK_REACH } from '../src/sim/economy';
+import { BUILD_COST_V2, LINK_REACH, MINE_RATE, SURVEY_TICKS, buildPreview, demolishPreview, gridHour, gridTopology, planHour, reconcileAll, sectorCapacity, siteEstimate, total } from '../src/sim/economy';
 import { START_STOCK } from '../src/sim/worldgen';
 import { projectState } from '../src/net/view';
 import { colonyOf } from '../src/sim/life';
@@ -351,7 +353,7 @@ describe('local resource ledger (F4.0-02)', () => {
     const s = game();
     const cap = mineSector(s.state);
     const col = myCol(s.state);
-    col.stock = { silicate: 100, steel: 30 };
+    setStock(s.state, col, { silicate: 100, steel: 30 });
     expect(validateCommand(s.state, env(s.state, { type: 'build', bodyId: s.state.homeBodyId, sector: cap.index, building: 'mine' })).ok).toBe(true);
     s.submit(env(s.state, { type: 'build', bodyId: s.state.homeBodyId, sector: cap.index, building: 'mine' }));
     s.submit(env(s.state, { type: 'build', bodyId: s.state.homeBodyId, sector: cap.index, building: 'mine' }));
@@ -359,7 +361,7 @@ describe('local resource ledger (F4.0-02)', () => {
     expect(ev.filter((e) => e.type === 'commandRejected')).toHaveLength(1);
     expect(col.orders).toHaveLength(1);
     expect(col.stock).toEqual({ silicate: 80 });
-    expect(col.orders[0]!.held).toEqual(BUILD_COST_V2.mine);
+    expect(paidOf(col, col.orders[0]!)).toEqual(BUILD_COST_V2.mine);
     s.submit(env(s.state, { type: 'order', bodyId: s.state.homeBodyId, orderId: col.orders[0]!.id, op: 'cancel' }));
     s.tick();
     expect(col.orders).toHaveLength(0);
@@ -444,7 +446,8 @@ describe('recipes (F4.0-04)', () => {
     cap.buildings.refinery = 1;
     cap.buildings.geothermal = 3;
     const col = myCol(s.state);
-    col.stock = { iron: 1000, carbon: 400, nickel: 300, copper: 600 };
+    reconcileAll(s.state);
+    stockAtPlants(s.state, col, { iron: 1000, carbon: 400, nickel: 300, copper: 600 });
     col.targets = { silicate: 0, iron: 0, carbon: 0, copper: 0, nickel: 0, aluminum: 0, titanium: 0 };
     return { s, col, cap };
   };
@@ -460,12 +463,12 @@ describe('recipes (F4.0-04)', () => {
 
   it('inputs stay above the floor; substitution uses nickel when carbon runs low; the stop reason is stated', () => {
     const { s, col } = withRefinery();
-    col.stock = { iron: 1000, carbon: 160, nickel: 400 };
+    stockAtPlants(s.state, col, { iron: 1000, carbon: 160, nickel: 400 });
     col.targets = { ...col.targets, wire: 0 };
     run(s, 6 * 60);
     expect(col.stock.carbon).toBeGreaterThanOrEqual(150);
     expect(col.stock.nickel ?? 0).toBeLessThan(400);
-    col.stock = { iron: 100 };
+    setStock(s.state, col, { iron: 100 });
     const st = me(s.state);
     const p = planHour(s.state, st, col, colonyFlows(s.state, st, col), s.state.tick, false);
     expect(p.facilities.find((x) => x.facility === 'refinery')!.reason).toMatch(/girdi yok/);
@@ -589,7 +592,7 @@ describe('zones, automation and bulk demolition (F4.0-07)', () => {
     expect(validateCommand(s.state, env(s.state, { type: 'zone', bodyId: home.id, op: 'add', from: mine[0]!, to: mine[0]!, kind: 'farm' })).ok).toBe(false);
     // A wrapping range (359..0) is one range: it overlaps the zone if it touches it, else it needs owned land.
     expect(validateCommand(s.state, env(s.state, { type: 'zone', bodyId: home.id, op: 'add', from: n - 1, to: 0, kind: 'farm' })).ok).toBe(false);
-    col.stock = { ...col.stock, silicate: 5000, steel: 500, wire: 200 };
+    setStock(s.state, col, { ...col.stock, silicate: 5000, steel: 500, wire: 200 });
     run(s, 2 * DAY_TICKS);
     const z = col.zones[0]!;
     expect(z.spent).toBeLessThanOrEqual(z.budget);
@@ -681,7 +684,7 @@ describe('save, projection and AI economy (F4.0-09/10)', () => {
     const s = game();
     const col = myCol(s.state);
     for (const sec of homeOf(s.state).sectors) if (sec.owner === me(s.state).id) for (const b of ['mine', 'refinery', 'workshop'] as const) delete sec.buildings[b];
-    const all = () => total(col.stock) + col.orders.reduce((a, o) => a + total(o.held), 0);
+    const all = () => total(onHand(col)) + col.orders.reduce((a, o) => a + total(paidOf(col, o)), 0);
     const t0 = all();
     s.submit(env(s.state, { type: 'build', bodyId: s.state.homeBodyId, sector: housingSite(s.state).index, building: 'housing' }));
     s.submit(env(s.state, { type: 'build', bodyId: s.state.homeBodyId, sector: capSector(s.state).index, building: 'storage' }));

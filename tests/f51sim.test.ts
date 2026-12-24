@@ -24,6 +24,7 @@ import { sectorCenter } from '../src/sim/coords';
 import type { Body, BuildingType, GameState, Unit } from '../src/sim/types';
 import { DEFAULT_SPECIES, type SpeciesDesign } from '../src/sim/species';
 import { onlyCoreDepot, testConfig } from './helpers';
+import { setStock } from './stock';
 
 const sp = (over: Partial<SpeciesDesign> = {}): SpeciesDesign => {
   const d = { ...structuredClone(DEFAULT_SPECIES), name: 'Test', ...over };
@@ -260,7 +261,7 @@ describe('F5.1-03 depot network and crews (DEC-0039)', () => {
     const st = me(s.state);
     const col = st.life!.colonies[0]!;
     const home = homeOf(s.state);
-    col.stock = { ...col.stock, silicate: 1e6, iron: 1e6, steel: 1e5, wire: 1e5, components: 1e5 };
+    setStock(s.state, col, { ...col.stock, silicate: 1e6, iron: 1e6, steel: 1e5, wire: 1e5, components: 1e5 });
     // Queue many orders across the colony.
     const own = home.sectors.filter((x) => x.owner === st.id && buildPreview(s.state, st.id, home.id, x.index, 'housing').ok);
     for (const x of own.slice(0, 12)) s.submit({ issuer: st.id, cmd: { type: 'build', bodyId: home.id, sector: x.index, building: 'housing' } });
@@ -445,7 +446,7 @@ describe('F5.1-04 veins (DEC-0040)', () => {
     const raw = JSON.parse(text) as { state: GameState };
     const a = loadSave(text);
     expect(a.migratedFrom).toBe(9);
-    expect(a.state.schema).toBe(22);
+    expect(a.state.schema).toBe(23);
     expect(totals(a.state)).toEqual(totals(raw.state));
     expect(a.state.bodies.some((b) => (b.veins?.length ?? 0) > 0)).toBe(true);
     expect(allSites(a.state)).toBe(true);

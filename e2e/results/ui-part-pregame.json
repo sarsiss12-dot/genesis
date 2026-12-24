@@ -1,0 +1,290 @@
+{
+  "when": "2026-12-24T09:28:24.038Z",
+  "commit": "lojistik1-a",
+  "parts": [
+    "pregame"
+  ],
+  "chromium": "158.0.8127.88",
+  "results": [
+    {
+      "name": "menu (mobile): first entry shows the main menu (no game yet); Devam Et/Çok Oyunculu disabled with a reason; fullscreen button; no overflow",
+      "ok": true,
+      "detail": "{\"shown\":true,\"game\":false,\"cont\":true,\"mp\":true,\"fs\":true,\"overflow\":false}"
+    },
+    {
+      "name": "pregame (mobile): three columns, creature stage widest, layout fits, no overlaps, no horizontal scroll, targets >= 36 px on every tab",
+      "ok": true,
+      "detail": "863x360"
+    },
+    {
+      "name": "pregame (mobile): game does not start before \"Başlat\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pregame (mobile): the name dice sets a new name without focusing the field (no keyboard)",
+      "ok": true,
+      "detail": "{\"name0\":\"Öncüler\",\"name\":\"Vaelidras\",\"field\":\"Vaelidras\",\"focused\":\"BUTTON\"}"
+    },
+    {
+      "name": "pregame (mobile): life cycle selectable (name kept); summary shows 1–3 strengths and 1–3 weaknesses from real values",
+      "ok": true,
+      "detail": "{\"lifecycle\":\"fast\",\"name\":\"Vaelidras\",\"plus\":[\"hızlı üreme %100\",\"hızlı yenilenen doğa %30\",\"hızlı nüfus artışı %15\"],\"minus\":[\"kolay çölleşen toprak %40\",\"kıtlık sert vurur %15\",\"denizden hasat yok\"]}"
+    },
+    {
+      "name": "pregame (mobile): silicon disables water and switches the solvent with an explanation",
+      "ok": true,
+      "detail": "Çözücü Metan olarak değişti: önceki seçim bu biyokimyayla uyumsuz."
+    },
+    {
+      "name": "pregame (mobile): summary explains the spin direction",
+      "ok": true,
+      "detail": "Dönüş: saat yönünde (24.0 sa). Gündüz/gece, sektörler, binal"
+    },
+    {
+      "name": "pregame (mobile): over-budget design is explained and cannot start; conflicting trait disabled",
+      "ok": true,
+      "detail": "✖ puan bütçesi aşıldı: 8/6"
+    },
+    {
+      "name": "pregame (mobile): template saved, survives reload and loads; corrupt template rejected with a reason",
+      "ok": true,
+      "detail": "Şablon bozuk, yüklenmedi: v1 şablonunun anatomisi bozuk / {\"b\":\"silicon\",\"t\":[\"hardy\",\"nimble\",\"industrious\"]}"
+    },
+    {
+      "name": "pregame (mobile): population scope (per state / planet total) is selectable and used by the start config",
+      "ok": true,
+      "detail": "planet/state"
+    },
+    {
+      "name": "pregame (mobile): a hostile random homeworld is explained and needs a second confirmation",
+      "ok": true,
+      "detail": "blocking lines 0"
+    },
+    {
+      "name": "pregame (mobile): chosen architecture and depletion start the game; AI species use a different architecture",
+      "ok": true,
+      "detail": "{\"styles\":[\"lattice\",\"shell\"],\"depletion\":\"long\"}"
+    },
+    {
+      "name": "pregame (mobile): \"Başlat\" starts exactly the previewed world (seed, climate, spin, species)",
+      "ok": true,
+      "detail": "%90 · {\"tempK\":99,\"pressureMbar\":1000,\"fluxPermille\":45,\"greenhouseK\":-18,\"liquid\":\"methane\",\"life\":\"silicon\"}"
+    },
+    {
+      "name": "life (mobile): HUD life line + toggle; panel opens inside the view, over no HUD button (≤ 60% width), real numbers for population/work/food/health/welfare/ecology, touch targets ≥ 40 px",
+      "ok": true,
+      "detail": "{\"visible\":true,\"inside\":true,\"overHud\":0,\"share\":0.47,\"minBtn\":40,\"pop\":\"Home: 50.000 kişi · konut 50.000/56.700\",\"work\":\"İşgücü 25.980 · bağımlı 24.020 · boşta 8.890 · verim %96\",\"food\":\"Besin 98k/195k · net +366/sa · artıyor\",\"health\":\"Sağlık %100 (tavan %98)\",\"welfare\":\"İşleyiş/refah %78 → %98 — besin güvencesi +100, yaşam sıvısı güvencesi +100, konut yeterli +100, hizmetler işliyor +80\",\"eco\":\"Ekoloji (11 sektör): bitki örtüsü %91 · fauna %89 · toprak %100 (hasat modu: sektör ayrıntısından)\",\"line\":\"Besin\\nYerel\\nBesin stoğu\\n97.560 / 195.120\\nKapalı yetiştirme\\n+1.626/sa\\nYabani hasa\"}"
+    },
+    {
+      "name": "life (mobile): F6.1-02 workforce line (population/workable/assigned/idle/positions) and six job categories; science high → normal through the laborLevel command",
+      "ok": true,
+      "detail": "{\"line\":\"Nüfus 50.000 · çalışabilir 25.980 · atanmış 17.090 · boşta 8.890 · iş pozisyonu 17.090 (boş 0) · verim %95\",\"jobs\":[\"food\",\"service\",\"mining\",\"industry\",\"build\",\"science\"],\"lv1\":{\"science\":\"high\"},\"lv2\":null}"
+    },
+    {
+      "name": "life (mobile): F6.2-05 workforce tab — six categories with bars and ▲/▼ levels inside the first viewport (no scrolling)",
+      "ok": true,
+      "detail": "{\"rows\":[\"food\",\"service\",\"mining\",\"industry\",\"build\",\"science\"],\"bars\":6,\"levels\":12,\"levelsVisible\":12,\"stockGone\":true}"
+    },
+    {
+      "name": "life (mobile): panel controls go through commands (manual mode, +50‰ food share, back to auto, crisis policy allow/prevent)",
+      "ok": true,
+      "detail": "[\"manual\",500,550,\"auto\",\"allow\",\"prevent\"]"
+    },
+    {
+      "name": "life (mobile): panel closes; own sector details show biome/soil, weather and harvest mode; \"Koruma\" applies through a command",
+      "ok": true,
+      "detail": "{\"sector\":4,\"picked\":4,\"ecology\":\"Biyom: Örtülü düzlük · toprak %100 · verimli örtü ‰564/590 · fauna ‰190/236\",\"weather\":\"Hava: metan yağışı · -190 °C · ışık %70\",\"harvest\":\"Yabani hasat: Sürdürülebilir (restorasyon iş gücü ister)\",\"protect\":true}"
+    },
+    {
+      "name": "life (mobile): close-zoom weather/ecology visuals never change the simulation state; low quality draws no more weather marks than high (surface in view)",
+      "ok": true,
+      "detail": "{\"same\":true,\"r\":1400,\"hi\":{\"weather\":14,\"flora\":7,\"fauna\":0,\"creatures\":5,\"degraded\":0},\"lo\":{\"weather\":2,\"flora\":7}}"
+    },
+    {
+      "name": "economy (mobile): HUD shows the home colony's local stock; panel opens inside the view over no HUD button, no horizontal scroll, buttons ≥ 40 px; stock table (stock/reserved/±h/time left) and the tutorial hint",
+      "ok": true,
+      "detail": "{\"visible\":true,\"inside\":true,\"overHud\":0,\"hScroll\":0,\"minBtn\":40,\"text\":\"Ekonomi✕ÜretimKaynakİnşaKuyrukEnerjiBölgeHome yerel deposu: 3310/16k t (rezerve 0) · üretim personeli %100İpucu: maden →\",\"rows\":7,\"hud\":\"Maden\\nYerel\\nHam\\nstok · rezerv · net/sa\\nSilikat (taş)\\n2.000 t · 0 · +0\\nKarbon\\n200 t · 0 · +\"}"
+    },
+    {
+      "name": "economy (mobile): build catalogue preview (cost, work, time, slots) and \"Siparişi ver\" places a work order with reserved materials",
+      "ok": true,
+      "detail": "{\"pv\":\"Çiftlik · s13 yüzey · etki: karma çiftlik: besin ≈ +54/sa (tam kadro)Maliyet: 162 silikat (taş) · iş 14k kişi-sa · süre ~74 sa · modül yeri 1/15 · depo s13, 0 s\",\"before\":0,\"after\":2}"
+    },
+    {
+      "name": "economy (mobile): queue pause and cancel go through commands",
+      "ok": true,
+      "detail": "{\"id\":328,\"paused\":true,\"cancelled\":true}"
+    },
+    {
+      "name": "economy (mobile): grid summary (generation/demand/priority), zone add + full automation, bulk demolition preview; still inside the view",
+      "ok": true,
+      "detail": "{\"grid\":\"Şebeke 1: düğüm s4, s6, s8, s10, s12, s14 · üretim 242 kW · talep 130 kW · karşılanan 130 kWGüç önceliği (kısıntıda önce\",\"zones\":[{\"id\":332,\"auto\":\"full\"}],\"demo\":\"1 yapı: Atölye s4×1 · hurda 18 silikat (taş), 13 yapısal alaşım · iş −1\"}"
+    },
+    {
+      "name": "pregame (mobile): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "menu (small-phone): first entry shows the main menu (no game yet); Devam Et/Çok Oyunculu disabled with a reason; fullscreen button; no overflow",
+      "ok": true,
+      "detail": "{\"shown\":true,\"game\":false,\"cont\":true,\"mp\":true,\"fs\":true,\"overflow\":false}"
+    },
+    {
+      "name": "pregame (small-phone): three columns, creature stage widest, layout fits, no overlaps, no horizontal scroll, targets >= 36 px on every tab",
+      "ok": true,
+      "detail": "640x360"
+    },
+    {
+      "name": "pregame (small-phone): game does not start before \"Başlat\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pregame (small-phone): the name dice sets a new name without focusing the field (no keyboard)",
+      "ok": true,
+      "detail": "{\"name0\":\"Öncüler\",\"name\":\"Thezuth\",\"field\":\"Thezuth\",\"focused\":\"BUTTON\"}"
+    },
+    {
+      "name": "pregame (small-phone): life cycle selectable (name kept); summary shows 1–3 strengths and 1–3 weaknesses from real values",
+      "ok": true,
+      "detail": "{\"lifecycle\":\"fast\",\"name\":\"Thezuth\",\"plus\":[\"hızlı üreme %100\",\"hızlı yenilenen doğa %30\",\"hızlı nüfus artışı %15\"],\"minus\":[\"kolay çölleşen toprak %40\",\"kıtlık sert vurur %15\",\"denizden hasat yok\"]}"
+    },
+    {
+      "name": "pregame (small-phone): silicon disables water and switches the solvent with an explanation",
+      "ok": true,
+      "detail": "Çözücü Metan olarak değişti: önceki seçim bu biyokimyayla uyumsuz."
+    },
+    {
+      "name": "pregame (small-phone): summary explains the spin direction",
+      "ok": true,
+      "detail": "Dönüş: saat yönünün tersine (24.0 sa). Gündüz/gece, sektörle"
+    },
+    {
+      "name": "pregame (small-phone): over-budget design is explained and cannot start; conflicting trait disabled",
+      "ok": true,
+      "detail": "✖ puan bütçesi aşıldı: 8/6"
+    },
+    {
+      "name": "pregame (small-phone): template saved, survives reload and loads; corrupt template rejected with a reason",
+      "ok": true,
+      "detail": "Şablon bozuk, yüklenmedi: v1 şablonunun anatomisi bozuk / {\"b\":\"silicon\",\"t\":[\"hardy\",\"nimble\",\"industrious\"]}"
+    },
+    {
+      "name": "pregame (small-phone): population scope (per state / planet total) is selectable and used by the start config",
+      "ok": true,
+      "detail": "planet/state"
+    },
+    {
+      "name": "pregame (small-phone): a hostile random homeworld is explained and needs a second confirmation",
+      "ok": true,
+      "detail": "blocking lines 0"
+    },
+    {
+      "name": "pregame (small-phone): chosen architecture and depletion start the game; AI species use a different architecture",
+      "ok": true,
+      "detail": "{\"styles\":[\"lattice\",\"shell\"],\"depletion\":\"long\"}"
+    },
+    {
+      "name": "pregame (small-phone): \"Başlat\" starts exactly the previewed world (seed, climate, spin, species)",
+      "ok": true,
+      "detail": "%90 · {\"tempK\":99,\"pressureMbar\":1000,\"fluxPermille\":45,\"greenhouseK\":-18,\"liquid\":\"methane\",\"life\":\"silicon\"}"
+    },
+    {
+      "name": "life (small-phone): HUD life line + toggle; panel opens inside the view, over no HUD button (≤ 60% width), real numbers for population/work/food/health/welfare/ecology, touch targets ≥ 40 px",
+      "ok": true,
+      "detail": "{\"visible\":true,\"inside\":true,\"overHud\":0,\"share\":0.56,\"minBtn\":40,\"pop\":\"Home: 50.000 kişi · konut 50.000/56.700\",\"work\":\"İşgücü 25.980 · bağımlı 24.020 · boşta 8.890 · verim %96\",\"food\":\"Besin 98k/195k · net +366/sa · artıyor\",\"health\":\"Sağlık %100 (tavan %98)\",\"welfare\":\"İşleyiş/refah %78 → %98 — besin güvencesi +100, yaşam sıvısı güvencesi +100, konut yeterli +100, hizmetler işliyor +80\",\"eco\":\"Ekoloji (11 sektör): bitki örtüsü %91 · fauna %89 · toprak %100 (hasat modu: sektör ayrıntısından)\",\"line\":\"Besin\\nYerel\\nBesin stoğu\\n97.560 / 195.120\\nKapalı yetiştirme\\n+1.626/sa\\nYabani hasa\"}"
+    },
+    {
+      "name": "life (small-phone): F6.1-02 workforce line (population/workable/assigned/idle/positions) and six job categories; science high → normal through the laborLevel command",
+      "ok": true,
+      "detail": "{\"line\":\"Nüfus 50.000 · çalışabilir 25.980 · atanmış 17.090 · boşta 8.890 · iş pozisyonu 17.090 (boş 0) · verim %95\",\"jobs\":[\"food\",\"service\",\"mining\",\"industry\",\"build\",\"science\"],\"lv1\":{\"science\":\"high\"},\"lv2\":null}"
+    },
+    {
+      "name": "life (small-phone): F6.2-05 workforce tab — six categories with bars and ▲/▼ levels inside the first viewport (no scrolling)",
+      "ok": true,
+      "detail": "{\"rows\":[\"food\",\"service\",\"mining\",\"industry\",\"build\",\"science\"],\"bars\":6,\"levels\":12,\"levelsVisible\":12,\"stockGone\":true}"
+    },
+    {
+      "name": "life (small-phone): panel controls go through commands (manual mode, +50‰ food share, back to auto, crisis policy allow/prevent)",
+      "ok": true,
+      "detail": "[\"manual\",500,550,\"auto\",\"allow\",\"prevent\"]"
+    },
+    {
+      "name": "life (small-phone): panel closes; own sector details show biome/soil, weather and harvest mode; \"Koruma\" applies through a command",
+      "ok": true,
+      "detail": "{\"sector\":4,\"picked\":4,\"ecology\":\"Biyom: Örtülü düzlük · toprak %100 · verimli örtü ‰564/590 · fauna ‰190/236\",\"weather\":\"Hava: metan yağışı · -190 °C · ışık %70\",\"harvest\":\"Yabani hasat: Sürdürülebilir (restorasyon iş gücü ister)\",\"protect\":true}"
+    },
+    {
+      "name": "life (small-phone): close-zoom weather/ecology visuals never change the simulation state; low quality draws no more weather marks than high (surface in view)",
+      "ok": true,
+      "detail": "{\"same\":true,\"r\":1400,\"hi\":{\"weather\":14,\"flora\":7,\"fauna\":0,\"creatures\":5,\"degraded\":0},\"lo\":{\"weather\":2,\"flora\":7}}"
+    },
+    {
+      "name": "economy (small-phone): HUD shows the home colony's local stock; panel opens inside the view over no HUD button, no horizontal scroll, buttons ≥ 40 px; stock table (stock/reserved/±h/time left) and the tutorial hint",
+      "ok": true,
+      "detail": "{\"visible\":true,\"inside\":true,\"overHud\":0,\"hScroll\":0,\"minBtn\":40,\"text\":\"Ekonomi✕ÜretimKaynakİnşaKuyrukEnerjiBölgeHome yerel deposu: 3310/16k t (rezerve 0) · üretim personeli %100İpucu: maden →\",\"rows\":7,\"hud\":\"Maden\\nYerel\\nHam\\nstok · rezerv · net/sa\\nSilikat (taş)\\n2.000 t · 0 · +0\\nKarbon\\n200 t · 0 · +\"}"
+    },
+    {
+      "name": "economy (small-phone): build catalogue preview (cost, work, time, slots) and \"Siparişi ver\" places a work order with reserved materials",
+      "ok": true,
+      "detail": "{\"pv\":\"Çiftlik · s13 yüzey · etki: karma çiftlik: besin ≈ +54/sa (tam kadro)Maliyet: 162 silikat (taş) · iş 14k kişi-sa · süre ~74 sa · modül yeri 1/15 · depo s13, 0 s\",\"before\":0,\"after\":2}"
+    },
+    {
+      "name": "economy (small-phone): queue pause and cancel go through commands",
+      "ok": true,
+      "detail": "{\"id\":328,\"paused\":true,\"cancelled\":true}"
+    },
+    {
+      "name": "economy (small-phone): grid summary (generation/demand/priority), zone add + full automation, bulk demolition preview; still inside the view",
+      "ok": true,
+      "detail": "{\"grid\":\"Şebeke 1: düğüm s4, s6, s8, s10, s12, s14 · üretim 242 kW · talep 130 kW · karşılanan 130 kWGüç önceliği (kısıntıda önce\",\"zones\":[{\"id\":332,\"auto\":\"full\"}],\"demo\":\"1 yapı: Atölye s4×1 · hurda 18 silikat (taş), 13 yapısal alaşım · iş −1\"}"
+    },
+    {
+      "name": "pregame (small-phone): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "menu (desktop): first entry shows the main menu (no game yet); Devam Et/Çok Oyunculu disabled with a reason; fullscreen button; no overflow",
+      "ok": true,
+      "detail": "{\"shown\":true,\"game\":false,\"cont\":true,\"mp\":true,\"fs\":true,\"overflow\":false}"
+    },
+    {
+      "name": "pregame (desktop): three columns, creature stage widest, layout fits, no overlaps, no horizontal scroll, targets >= 36 px on every tab",
+      "ok": true,
+      "detail": "1280x720"
+    },
+    {
+      "name": "pregame (desktop): game does not start before \"Başlat\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "menu (desktop): settings panel opens from the menu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pregame (desktop): live creature redraws on an anatomy change (legs 4→2) and on rotation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pregame (desktop): a card click right after typing the name is not lost",
+      "ok": true,
+      "detail": "Hızlı Tık/boron"
+    },
+    {
+      "name": "pregame (desktop): \"Önceki\" undoes the last edit; \"‹ Menü\" returns to the menu and back keeps the design",
+      "ok": true,
+      "detail": "4/4 true Geri Dönen"
+    },
+    {
+      "name": "pregame (desktop): no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

@@ -7,6 +7,7 @@
  * KOMPLEKS-3.1: the sea bed counts as ground for a species that builds there (economy.digBlock), so an aquatic colony
  * follows the same chain without any land.
  */
+import { handOf } from './stores';
 import { mineOptions } from './mining';
 import { assignCandidates } from './assign';
 import { validateCommand, type Command } from './commands';
@@ -75,7 +76,7 @@ export function deepStep(state: GameState, st: PoliticalState, col: Colony, f: C
   if (best) return { cmd: { type: 'assign', bodyId: body.id, sector: best.sector, task: 'deep', unitId: best.unitId } };
   if (open.length) {
     // Every team is out. Only when the stock itself is low is one called back from its exploration.
-    const hard = missing.some((r) => (col.stock[r] ?? 0) < lowMark(col, r));
+    const hard = missing.some((r) => handOf(col, r) < lowMark(col, r));
     const team = hard && !state.units.some((u) => u.owner === st.id && u.surveyDeep) && state.units.find((u) => u.owner === st.id && u.bodyId === body.id && u.kind === 'scout' && u.explore && u.surveyEnd < 0);
     return team ? { cmd: { type: 'moveUnit', unitId: team.id, targetAngle: team.angle } } : null;
   }

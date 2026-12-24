@@ -13,6 +13,7 @@ import { freeFoot } from '../src/sim/macro';
 import { designOf } from '../src/sim/speciesRules';
 import { DEFAULT_SPECIES, type SpeciesDesign } from '../src/sim/species';
 import { testConfig } from './helpers';
+import { setOne, setStock } from './stock';
 
 const species = (habitat: SpeciesDesign['habitat']): SpeciesDesign => ({ ...structuredClone(DEFAULT_SPECIES), name: 'T', habitat, anatomy: { ...DEFAULT_SPECIES.anatomy, fins: habitat === 'terrestrial' ? 0 : 2 } });
 const world = (habitat: SpeciesDesign['habitat'] = 'terrestrial', pop = 50000, seed = 'close03') => {
@@ -53,7 +54,7 @@ describe('F6.3-CLOSE-03 seabed complex templates', () => {
 
   it('one command queues one group; the stock pays the previewed cost once; save/load keeps the group', () => {
     const x = world('aquatic');
-    Object.assign(x.col.stock, { silicate: 5000, steel: 2000, wire: 2000, components: 500 });
+    setStock(x.s.state, x.col, { ...x.col.stock, silicate: 5000, steel: 2000, wire: 2000, components: 500 });
     const sea = x.body.sectors.find((q) => q.owner === x.st.id && isOcean(x.body, q) && freeFoot(x.body, q, 1) !== null)!;
     const p = planTemplate(x.s.state, x.st.id, x.body.id, sea.index, 'reefHabitat', null);
     const before = total(x.col.stock);
@@ -86,7 +87,7 @@ describe('F6.3-CLOSE-03 mine/refinery automation limits', () => {
   it('demand: a short material with known reserve, workers, power and no flow lets one more mine through', () => {
     const x = world();
     const m = minable(x);
-    x.col.stock[m] = 0;
+    setOne(x.s.state, x.col, m, 0);
     const { f, est } = flows(x);
     const g = industryLimit(x.s.state, x.st, x.col, staffed(f), calm(est), 'mine', m);
     expect(g.go, g.reason).toBe(true);
@@ -96,13 +97,13 @@ describe('F6.3-CLOSE-03 mine/refinery automation limits', () => {
     const x = world();
     const m = minable(x);
     const { f, est } = flows(x);
-    x.col.stock[m] = lowMark(x.col, m);
+    setOne(x.s.state, x.col, m, lowMark(x.col, m));
     expect(industryLimit(x.s.state, x.st, x.col, staffed(f), calm(est), 'mine', m).reason).toMatch(/stoku yeterli/);
     expect(x.s.submit(env(x, { type: 'setTarget', bodyId: x.body.id, material: m, amount: 3000, reserve: 2500 }))).toEqual({ ok: true });
     x.s.tick();
     expect(x.col.reserves?.[m]).toBe(2500);
     expect(lowMark(x.col, m)).toBe(2500);
-    x.col.stock[m] = 2000;
+    setOne(x.s.state, x.col, m, 2000);
     expect(industryLimit(x.s.state, x.st, x.col, staffed(f), calm(est), 'mine', m).go).toBe(true);
     expect(validateCommand(x.s.state, env(x, { type: 'setTarget', bodyId: x.body.id, material: m, amount: 10, reserve: -1 })).ok).toBe(false);
   });
@@ -110,7 +111,7 @@ describe('F6.3-CLOSE-03 mine/refinery automation limits', () => {
   it('storage buffer full stops with the reason', () => {
     const x = world();
     const m = minable(x);
-    x.col.stock[m] = 0;
+    setOne(x.s.state, x.col, m, 0);
     const { f, est } = flows(x);
     const full = { ...calm(est), cap: total(x.col.stock) };
     expect(industryLimit(x.s.state, x.st, x.col, staffed(f), full, 'mine', m).reason).toMatch(/depo dolu/);
@@ -119,7 +120,7 @@ describe('F6.3-CLOSE-03 mine/refinery automation limits', () => {
   it('ore exhausted: no assayed reserve of the material in own sectors stops with the reason', () => {
     const x = world();
     const m = minable(x);
-    x.col.stock[m] = 0;
+    setOne(x.s.state, x.col, m, 0);
     for (const q of x.body.sectors) if (q.owner === x.st.id) q.surface[m] = 0;
     const { f, est } = flows(x);
     expect(industryLimit(x.s.state, x.st, x.col, staffed(f), calm(est), 'mine', m).reason).toMatch(/bilinen rezerv yok/);
@@ -128,7 +129,7 @@ describe('F6.3-CLOSE-03 mine/refinery automation limits', () => {
   it('no free workforce stops with the reason', () => {
     const x = world();
     const m = minable(x);
-    x.col.stock[m] = 0;
+    setOne(x.s.state, x.col, m, 0);
     const { f, est } = flows(x);
     expect(industryLimit(x.s.state, x.st, x.col, { ...f, workforce: 0 }, calm(est), 'mine', m).reason).toMatch(/boşta işgücü yok/);
   });
@@ -136,7 +137,7 @@ describe('F6.3-CLOSE-03 mine/refinery automation limits', () => {
   it('energy short stops with the reason', () => {
     const x = world();
     const m = minable(x);
-    x.col.stock[m] = 0;
+    setOne(x.s.state, x.col, m, 0);
     const { f, est } = flows(x);
     const dark = { ...calm(est), grid: { ...est.grid, components: [{ ...(est.grid.components[0] ?? ({ nodes: [] } as never)), demandKw: 500, servedKw: 100 }] } } as EconomyPlan;
     expect(industryLimit(x.s.state, x.st, x.col, staffed(f), dark, 'mine', m).reason).toMatch(/enerji açığı/);
@@ -150,7 +151,7 @@ describe('F6.3-CLOSE-03 mine/refinery automation limits', () => {
     if (!site) return;
     expect(x.s.submit(env(x, { type: 'build', bodyId: x.body.id, sector: site.index, building: 'mine', layer: 'surface' }))).toEqual({ ok: true });
     x.s.tick();
-    x.col.stock[m] = 0;
+    setOne(x.s.state, x.col, m, 0);
     const { f, est } = flows(x);
     expect(industryLimit(x.s.state, x.st, x.col, staffed(f), calm(est), 'mine', m).reason).toMatch(/zaten bekliyor/);
     expect(x.col.industryAt).toBeGreaterThanOrEqual(0);
@@ -168,7 +169,7 @@ describe('F6.3-CLOSE-03 mine/refinery automation limits', () => {
   it('current flow reaching the target within the horizon stops (capacity adequate)', () => {
     const x = world();
     const m = minable(x);
-    x.col.stock[m] = 0;
+    setOne(x.s.state, x.col, m, 0);
     const { f, est } = flows(x);
     const fast = { ...calm(est), delta: { [m]: 1000 } };
     expect(industryLimit(x.s.state, x.st, x.col, staffed(f), fast, 'mine', m).reason).toMatch(/kapasitesi yeterli/);
@@ -177,7 +178,7 @@ describe('F6.3-CLOSE-03 mine/refinery automation limits', () => {
   it('AI cooldown: the same limits plus a wait after the last industry order', () => {
     const x = world();
     const m = minable(x);
-    x.col.stock[m] = 0;
+    setOne(x.s.state, x.col, m, 0);
     const { f, est } = flows(x);
     x.col.industryAt = x.s.state.tick;
     expect(industryLimit(x.s.state, x.st, x.col, staffed(f), calm(est), 'mine', m, false).go).toBe(true);
@@ -187,7 +188,7 @@ describe('F6.3-CLOSE-03 mine/refinery automation limits', () => {
   it('manual bypass: a player may build a mine the automation holds back', () => {
     const x = world();
     const m = minable(x);
-    x.col.stock[m] = lowMark(x.col, m) + 100;
+    setOne(x.s.state, x.col, m, lowMark(x.col, m) + 100);
     const { f, est } = flows(x);
     expect(industryLimit(x.s.state, x.st, x.col, staffed(f), calm(est), 'mine', m).go).toBe(false);
     const site = x.body.sectors.find((q) => q.owner === x.st.id && buildPreview(x.s.state, x.st.id, x.body.id, q.index, 'mine').ok);
@@ -199,7 +200,7 @@ describe('F6.3-CLOSE-03 mine/refinery automation limits', () => {
   it('a stopped automation says why (zone suggestion), and load: a 500k colony with a full-auto mining zone stays bounded for 10 days', () => {
     const x = world('terrestrial', 500_000);
     const owned = x.body.sectors.filter((q) => q.owner === x.st.id).map((q) => q.index).sort((a, b) => a - b);
-    for (const m of ['silicate', 'iron', 'copper', 'carbon'] as const) x.col.stock[m] = lowMark(x.col, m) + 50;
+    for (const m of ['silicate', 'iron', 'copper', 'carbon'] as const) setOne(x.s.state, x.col, m, lowMark(x.col, m) + 50);
     const { f } = flows(x);
     const sg = suggestBuild(x.s.state, x.st, x.col, f, owned, 'mining');
     expect('none' in sg && sg.none).toMatch(/.{6,}/);

@@ -1,7 +1,7 @@
 /** ENDÜSTRİ-1: catalogue, traits, grades, by-products, mass balance, migration, knowledge and views. */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { BUILD_COST_V2, DEFAULT_TARGETS, MATERIAL_GLYPH, MATERIAL_LABEL, planHour, reconcileAll, SEPARATE_WORK } from '../src/sim/economy';
+import { BUILD_COST_V2, DEFAULT_TARGETS, MATERIAL_GLYPH, MATERIAL_LABEL, SEPARATE_WORK, craftKey, planHour, reconcileAll } from '../src/sim/economy';
 import { PROCESSES, recipeLock } from '../src/sim/processes';
 import { profileOf, STARTER_FLOOR, suits } from '../src/sim/geology';
 import { depositKnowledge, oreKnowledge, RESOURCE_SYMBOL } from '../src/sim/knowledge';
@@ -16,7 +16,8 @@ import { createSave, loadSave } from '../src/persist/save';
 import { validateState } from '../src/persist/validate';
 import { projectState } from '../src/net/view';
 import { RESOURCES, type Body, type GameState, type Material, type Resource, type WorldConfig } from '../src/sim/types';
-import { undesign } from './old';
+import { undesign, unstore } from './old';
+import { setOne, stockAtPlants } from './stock';
 
 const cfg = (o: Partial<WorldConfig> = {}): WorldConfig => ({ ...DEFAULT_CONFIG, seed: 'e1', species: structuredClone(DEFAULT_SPECIES), demoAssets: false, homeworld: 'fitted', startPopulation: 50000, ...o });
 const home = (s: GameState): Body => s.bodies.find((b) => b.id === s.homeBodyId)!;
@@ -148,7 +149,7 @@ function mineWorld(techs: string[]) {
   sec.surface = { copper: 5000 };
   b.veins = [{ id: s.state.nextId++, resource: 'copper', layer: 'surface', sectors: [sec.index], form: { kind: 'branch', d0: 0, d1: 60, s: [1] }, ore: { g: 12_000, with: [['nickel', 1200], ['gold', 48]] } }];
   col.targets = { ...col.targets, copper: 20_000 };
-  col.stock.copper = 0;
+  setOne(s.state, col, 'copper', 0);
   return { s, st, b, col, sec, v: () => b.veins![0]! };
 }
 
@@ -180,7 +181,7 @@ describe('E1 one ore, several components', () => {
       expect(plan.sep).toBe(sep);
       for (const m of plan.mines) for (const [r, t] of m.by ?? []) if (r === 'nickel' || r === 'gold') got[r] += t;
       // Room for more: the by-product store is not what this test is about.
-      w.col.stock.nickel = start.nickel;
+      setOne(w.s.state, w.col, 'nickel', start.nickel);
       w.s.run(60);
       expect(validateState(w.s.state).filter((x) => /vein|sector|stock/.test(x))).toEqual([]);
       const dug = w.v().dug ?? 0;
@@ -254,7 +255,7 @@ describe('E1 knowledge, views, saves', () => {
     const old = structuredClone(s) as unknown as { schema: number; bodies: Body[] };
     old.schema = 16;
     for (const b of old.bodies) { if (b.geology) b.geology = 2; for (const v of b.veins ?? []) delete v.ore; }
-    const text = createSave(old as never, []).replace(/"version":22/, '"version":16');
+    const text = createSave(old as never, []).replace(/"version":23/, '"version":16');
     const a = loadSave(text);
     expect(a.migratedFrom).toBe(16);
     for (const [k, b] of a.state.bodies.entries()) {
@@ -263,7 +264,7 @@ describe('E1 knowledge, views, saves', () => {
     }
     const once = createSave(a.state, []);
     expect(createSave(loadSave(once).state, [])).toBe(once);
-    expect(hashState(loadSave(once.replace(/"version":22/, '"version":16')).state)).toBe(hashState(a.state));
+    expect(hashState(loadSave(once.replace(/"version":23/, '"version":16')).state)).toBe(hashState(a.state));
     const v = home(s).veins![0]!;
     for (const bad of [undefined, { g: 0 }, { g: 900_000, with: [['gold', 200_000]] }, { g: 1000, with: [[v.resource, 5]] }, { g: 1000, with: [] }, { g: 1000, with: [['gold', 1], ['gold', 1]] }, { g: 1000, with: [['foo', 1]] }]) {
       v.ore = bad as never;
@@ -284,7 +285,9 @@ describe('E1 scarcity', () => {
     w.sec.surface = {};
     w.b.veins = [];
     reconcileAll(w.s.state);
-    w.col.stock = { silicate: 5000, ...stock };
+    stockAtPlants(w.s.state, w.col, { silicate: 5000, ...stock });
+    // Each workshop saves up its own part of a batch: here all have the work of three hours in hand.
+    for (const c of w.b.sectors.flatMap((q) => q.macro ?? [])) w.col.craft[craftKey('workshop', c.id)] = 3000;
     return () => planHour(w.s.state, w.st, w.col, colonyFlows(w.s.state, w.st, w.col), w.s.state.tick, false);
   };
   const sum = (p: ReturnType<ReturnType<typeof plant>>, fac: string) => p.facilities.find((f) => f.facility === fac)!.batches.reduce((a, x) => a + x.n, 0);
@@ -318,11 +321,12 @@ describe('E1 a real KOMPLEKS-3 save (version 16, written by that code)', () => {
     expect(validateState(state)).toEqual([]);
     // ENDÜSTRİ-2 (schema 18): the traits of the ground are written down; nothing else of a body changes.
     for (const b of state.bodies) expect(!!b.traits).toBe(b.surfaceKind === 'rocky' && b.sectors.length > 0);
+    const plain = unstore(structuredClone(state));
     const strip = ({ traits: _t, ...b }: Body) => ({ ...b, veins: b.veins?.map(({ ore, ...v }) => (expect(ore).toEqual(plainOre(v.resource)), v)) });
-    expect(state.bodies.map(strip)).toEqual(old.bodies);
+    expect(plain.bodies.map(strip)).toEqual(old.bodies);
     expect(state.units).toEqual(old.units);
     expect(state.units.some((u) => u.kind === 'vehicle')).toBe(true);
-    expect(undesign(state.states)).toEqual(old.states);
+    expect(undesign(plain.states)).toEqual(old.states);
     expect(state.states[0]!.life!.colonies[0]!.orders.length).toBeGreaterThan(0);
     for (const b of state.bodies) for (const v of b.veins ?? []) expect(gradeYield(v)).toBe(1000);
   });

@@ -15,6 +15,8 @@ import { createSave, loadSave } from '../src/persist/save';
 import { validateState } from '../src/persist/validate';
 import { projectState } from '../src/net/view';
 import { RESOURCES, type Resource, type Sector } from '../src/sim/types';
+import type { Rooms } from '../src/sim/stores';
+import { setOne, setStock } from './stock';
 
 /** Species world, its first mine tile, all deposits of the body replaced by the test's own. */
 const setup = (put: (at: number, n: number) => Record<number, Partial<Record<Resource, number>>>) => {
@@ -31,7 +33,7 @@ const setup = (put: (at: number, n: number) => Record<number, Partial<Record<Res
   buildVeins(s.state, body);
   for (const q of body.sectors) if (q.owner === st.id && q.index !== sec.index) delete q.buildings.mine;
   for (const q of body.sectors) if (q.owner === st.id && q.index !== sec.index) for (const c of q.macro ?? []) c.modules = c.modules.filter((m) => m.type !== 'mine');
-  col.stock = { silicate: 200, steel: 200, wire: 100 };
+  setStock(s.state, col, { silicate: 200, steel: 200, wire: 100 });
   const cx = sec.macro!.find((c) => c.modules.some((m) => m.type === 'mine'))!;
   const plan = () => planHour(s.state, st, col, colonyFlows(s.state, st, col), s.state.tick, false).mines.filter((m) => m.sector === sec.index);
   return { s, st, body, col, n, sec, cx, plan };
@@ -66,9 +68,9 @@ describe('K2-3 mine targets', () => {
     const w = setup((i) => ({ [i]: { iron: 9000, titanium: 30 } }));
     w.cx.target = { res: 'titanium' };
     expect(of(w.plan(), w.cx.id).res).toBe('titanium');
-    w.col.stock.titanium = MANUAL_STOCK;
+    setOne(w.s.state, w.col, 'titanium', MANUAL_STOCK);
     expect(of(w.plan(), w.cx.id)).toMatchObject({ res: null, amount: 0, reason: expect.stringMatching(/üst stok doldu: Titanyum/) });
-    w.col.stock.titanium = 0;
+    setOne(w.s.state, w.col, 'titanium', 0);
     delete w.sec.surface.titanium;
     expect(of(w.plan(), w.cx.id)).toMatchObject({ res: null, amount: 0, reason: expect.stringMatching(/hedef tükendi: Titanyum/) });
     w.cx.target = { res: 'titanium', fallback: true };
@@ -79,7 +81,7 @@ describe('K2-3 mine targets', () => {
     const w = setup((i, n) => ({ [i]: { iron: 9000 }, [(i + 1) % n]: { copper: 9000 } }));
     assay(w.st, w.body.id, (w.sec.index + 1) % w.n);
     expect(of(w.plan(), w.cx.id)).toMatchObject({ res: 'iron' });
-    w.col.stock.iron = 1400;
+    setOne(w.s.state, w.col, 'iron', 1400);
     expect(of(w.plan(), w.cx.id)).toMatchObject({ res: 'copper', from: (w.sec.index + 1) % w.n });
   });
 });
@@ -95,7 +97,7 @@ describe('K2-3 reach and authority', () => {
     assay(w.st, w.body.id, side.index);
     const o = mineOptions(w.s.state, w.st, w.body, w.sec.index, 'surface');
     expect(o).toEqual([expect.objectContaining({ res: 'titanium', dist: 1, yield: NEIGHBOUR_YIELD, lock: null })]);
-    w.col.stock.titanium = 0;
+    setOne(w.s.state, w.col, 'titanium', 0);
     const p = of(w.plan(), w.cx.id);
     expect(p).toMatchObject({ res: 'titanium', from: side.index });
     side.surface = {};
@@ -156,6 +158,8 @@ describe('K2-3 reach and authority', () => {
   });
 });
 
+/** Every yard has the same free room (what the rule for full depots is about is tested in l1stores). */
+const wide = (room: number) => ({ of: () => room, fill: () => undefined }) as unknown as Rooms;
 describe('K2-3 one ledger of the ground', () => {
   it('several mines on one vein share its hourly quota; both of two states together stay under it', () => {
     const w = setup((i) => ({ [i]: { titanium: 90000 } }));
@@ -168,7 +172,7 @@ describe('K2-3 one ledger of the ground', () => {
     const grid = planHour(w.s.state, w.st, w.col, f, w.s.state.tick, false).grid;
     for (const c of grid.components) c.satisfaction.mine = 1000;
     const ledger: DigLedger = new Map();
-    const run = () => planMines(w.s.state, w.st, w.body, w.col, f, { stock: { }, room: 1e6, sep: 0, grid, ledger }).filter((m) => m.sector === w.sec.index);
+    const run = () => planMines(w.s.state, w.st, w.body, w.col, f, { stock: { }, rooms: wide(1e6), sep: 0, grid, ledger }).filter((m) => m.sector === w.sec.index);
     const p = run();
     expect(p.reduce((a, m) => a + m.amount, 0)).toBe(VEIN_DEBIT_PER_SECTOR);
     expect(p.some((m) => /saatlik verimi/.test(m.reason ?? ''))).toBe(true);
@@ -185,7 +189,7 @@ describe('K2-3 one ledger of the ground', () => {
     for (const c of grid.components) c.satisfaction.mine = 1000;
     const run = (room = 1e6) => {
       const ledger: DigLedger = new Map();
-      const m = planMines(w.s.state, w.st, w.body, w.col, f, { stock: {}, room, sep: 0, grid, ledger }).find((q) => q.complex === w.cx.id)!;
+      const m = planMines(w.s.state, w.st, w.body, w.col, f, { stock: {}, rooms: wide(room), sep: 0, grid, ledger }).find((q) => q.complex === w.cx.id)!;
       return { amount: m.amount, reason: m.reason, debit: [...ledger.values()].reduce((a, b) => a + b, 0) };
     };
     expect(run().amount).toBeGreaterThan(0);

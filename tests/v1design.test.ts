@@ -17,7 +17,9 @@ import { Host } from '../src/net/host';
 import { Client } from '../src/net/client';
 import { LoopbackNetwork } from '../src/net/transport';
 import { VEHICLE_CLASSES, VEHICLE_SLOTS, type GameState, type MaterialMap, type Quality4, type Unit, type VehicleRole, type VehicleStyle, type WorldConfig } from '../src/sim/types';
-import { undesign } from './old';
+import { undesign, unstore } from './old';
+import { setOne, setQuality, setStock } from './stock';
+import { onHand } from '../src/sim/stores';
 
 const D = DEFAULT_SPECIES;
 const cfg = (o: Partial<WorldConfig> = {}): WorldConfig => ({ ...DEFAULT_CONFIG, seed: 'v1', species: structuredClone(D), demoAssets: false, homeworld: 'fitted', startPopulation: 50000, ...o });
@@ -34,8 +36,7 @@ function works(o: { bio?: boolean; species?: SpeciesDesign; techs?: string[]; st
   st.research!.done = [...new Set([...st.research!.done, ...(o.bio ? ['A_BIOMASS', 'A_HUSBANDRY'] : []), ...(o.techs ?? TECHS)])].sort();
   st.vehicles = newBook(o.bio ? 'biological' : 'mechanical');
   reconcileAll(s.state);
-  col.stock = { ...(o.stock ?? RICH) };
-  if (o.quality) col.quality = structuredClone(o.quality) as never;
+  setStock(s.state, col, { ...(o.stock ?? RICH) }, o.quality && structuredClone(o.quality));
   if (o.temp !== undefined) b.climate!.tempK = o.temp;
   const check = (cmd: Command) => validateCommand(s.state, { issuer: st.id, cmd });
   const send = (cmd: Command) => {
@@ -99,8 +100,8 @@ describe('ARAÇ-TASARIM-1 figures', () => {
 
   it('a class in stock is weighed once: only what conducts gives loss, only the body gives strength', () => {
     const q = { steel: [1000, 1400, 1100, 1000], wire: [1000, 200, 200, 1500] } as never;
-    expect(qualityMix({ quality: q }, { steel: 10, wire: 10 })).toEqual([1000, 1400, 1100, 1500]);
-    expect(qualityMix({ quality: q }, { silicate: 5 })).toEqual([1000, 1000, 1000, 1000]);
+    expect(qualityMix({ stock: {}, quality: q }, { steel: 10, wire: 10 })).toEqual([1000, 1400, 1100, 1500]);
+    expect(qualityMix({ stock: {}, quality: q }, { silicate: 5 })).toEqual([1000, 1000, 1000, 1000]);
     expect(qualityMix(null, { steel: 3 })).toEqual(NOMINAL);
   });
 });
@@ -114,8 +115,8 @@ describe('ARAÇ-TASARIM-1 production', () => {
     const promised = estimate(w.col, bp);
     expect(w.send({ type: 'vehicle', op: 'produce', bodyId: w.b.id, bp: 1 }).ok).toBe(true);
     const order = w.col.vehicleOrders![0]!;
-    expect(order.q).toEqual(qualityMix({ quality: Q as never }, order.cost));
-    w.col.quality = { steel: [1000, 700, 900, 1000] } as never;
+    expect(order.q).toEqual(qualityMix({ stock: {}, quality: Q as never }, order.cost));
+    setQuality(w.s.state, w.col, { steel: [1000, 700, 900, 1000] });
     for (let h = 0; h < 200 && !w.vehicles().length; h++) w.s.run(60);
     const v = w.vehicles()[0]!.vehicle!;
     expect(v.look.q).toEqual(order.q);
@@ -147,8 +148,7 @@ describe('ARAÇ-TASARIM-1 production', () => {
     for (let h = 0; h < 200 && w.vehicles().length < 2; h++) w.s.run(60);
     const [a, b] = w.vehicles() as [Unit, Unit];
     const was = structuredClone(a.vehicle!.look);
-    w.col.quality = { alloy: [1000, 2000, 1000, 1000] } as never;
-    w.col.stock = { ...RICH };
+    setStock(w.s.state, w.col, { ...RICH }, { alloy: [1000, 2000, 1000, 1000] });
     expect(w.design({ bp: 1, mats: { hull: 'alloy' } }).ok).toBe(true);
     expect([a.vehicle!.look, a.vehicle!.rev]).toEqual([was, 1]);
     const r = w.send({ type: 'vehicle', op: 'retrofit', unitId: a.id });
@@ -169,7 +169,7 @@ describe('ARAÇ-TASARIM-1 production', () => {
     expect(w.send({ type: 'final', op: 'add', bodyId: w.b.id, cls: 'land', role: 'scout', tpl: 'light', count: 2 }).ok).toBe(true);
     expect(w.col.finals![0]!.tpl).toBe('light');
     expect(w.col.need?.alloy).toBeGreaterThan(0);
-    w.col.stock = { ...w.col.stock, ...RICH };
+    setStock(w.s.state, w.col, { ...w.col.stock, ...RICH });
     for (let h = 0; h < 300 && w.vehicles().length < 2; h++) w.s.run(60);
     expect(w.vehicles().length).toBe(2);
     expect(w.st.vehicles!.blueprints.length).toBe(1);
@@ -287,20 +287,21 @@ describe('ARAÇ-TASARIM-1 commands, saves and views', () => {
     const exp = JSON.parse(readFileSync(new URL('./fixtures/save-v19-e21-species.expected.json', import.meta.url), 'utf8')) as { vehicles: Unit[]; stock: MaterialMap; orders: unknown[]; blueprints: { id: number; rev: number }[] };
     const old = (JSON.parse(text) as { state: GameState }).state;
     const { state, migratedFrom, log } = loadSave(text);
-    expect([migratedFrom, state.schema]).toEqual([19, 22]);
-    expect({ ...state, schema: 19, states: undesign(state.states) }).toEqual(old);
+    expect([migratedFrom, state.schema]).toEqual([19, 23]);
+    const plainState = unstore(structuredClone(state));
+    expect({ ...plainState, schema: 19, states: undesign(plainState.states) }).toEqual(old);
     expect(state.states[0]!.vehicles!.blueprints.length).toBeGreaterThanOrEqual(3);
     const s = new Session(state, log);
     s.run(60 * 24 * 2);
     expect(validateState(s.state)).toEqual([]);
     const st = s.state.states[0]!;
-    // Vehicles finished before the save: every field as the old code had it. New ones may carry the quality of their materials.
+    // Vehicles finished before the save: every field as the old code had it. New ones have later ids (loads take some since LOJİSTİK-1) and may carry the quality of their materials.
     const mine = s.state.units.filter((u) => u.kind === 'vehicle' && u.owner === st.id);
     const before = new Set(old.units.map((u) => u.id));
-    const plain = (u: Unit) => (before.has(u.id) ? u : { id: u.id, bp: u.vehicle!.bp, rev: u.vehicle!.rev, parts: u.vehicle!.look.parts });
+    const plain = (u: Unit) => (before.has(u.id) ? u : { bp: u.vehicle!.bp, rev: u.vehicle!.rev, parts: u.vehicle!.look.parts });
     expect(mine.map(plain)).toEqual(exp.vehicles.map(plain));
     expect(mine.filter((u) => before.has(u.id)).length).toBeGreaterThanOrEqual(3);
-    expect(st.life!.colonies[0]!.stock).toEqual(exp.stock);
+    expect(onHand(st.life!.colonies[0]!)).toEqual(exp.stock); // in the stores and on the way between them
     expect(hashState(loadSave(createSave(s.state, [])).state)).toBe(hashState(s.state));
   });
 
@@ -343,11 +344,11 @@ describe('ARAÇ-TASARIM-1 the AI', () => {
     // A submarine has no room for a second shield: a strong body when the class is plentiful, back to steel when it ran out.
     const sub = { cls: 'sub' as const, role: 'scout' as const, tick: 0, parts: template('sub', 'scout', 'mechanical') };
     expect(revise(w.s.state, w.st, w.col, w.b, sub)).toBeNull();
-    w.col.stock.highAlloy = 500;
+    setOne(w.s.state, w.col, 'highAlloy', 500);
     const tough = revise(w.s.state, w.st, w.col, w.b, sub)!;
     expect([tough.tpl, tough.mats?.hull]).toEqual(['tough', 'highAlloy']);
     expect(revise(w.s.state, w.st, w.col, w.b, { ...sub, mats: tough.mats! })).toBeNull();
-    w.col.stock.highAlloy = 0;
+    setOne(w.s.state, w.col, 'highAlloy', 0);
     expect(revise(w.s.state, w.st, w.col, w.b, { ...sub, mats: tough.mats! })).toEqual({ parts: sub.parts });
   });
 
