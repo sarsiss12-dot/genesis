@@ -1,0 +1,24 @@
+at3 k1-flow 100000 {"dolu":1,"teknik istendi":2,"B_LOGISTICS":4} g35: geniş 0, kompleks 22, modül 57 · g70: geniş 0, kompleks 22, modül 59 · g105: geniş 0, kompleks 22, modül 60  üretilen 3542
+at3 k1-flow 200000 {"dolu":1,"teknik istendi":15,"B_LOGISTICS":16,"gövde emri":16,"geniş":16} g35: geniş 1, kompleks 25, modül 83 · g70: geniş 1, kompleks 25, modül 86 · g105: geniş 1, kompleks 29, modül 99 energy üretilen 5329
+at3 k1-flow 50000 {"dolu":1,"teknik istendi":14,"B_LOGISTICS":15,"gövde emri":15,"geniş":15} g35: geniş 1, kompleks 18, modül 53 · g70: geniş 1, kompleks 18, modül 56 · g105: geniş 1, kompleks 18, modül 60 energy üretilen 2562
+at3 k21 100000 {"dolu":1,"teknik istendi":1,"B_LOGISTICS":4,"gövde emri":17,"geniş":17} g35: geniş 1, kompleks 21, modül 60 · g70: geniş 1, kompleks 21, modül 61 · g105: geniş 1, kompleks 21, modül 64 energy üretilen 3458
+at3 k21 200000 {"dolu":1,"teknik istendi":15,"B_LOGISTICS":16,"gövde emri":16,"geniş":16} g35: geniş 1, kompleks 32, modül 98 · g70: geniş 1, kompleks 32, modül 99 · g105: geniş 1, kompleks 32, modül 103 energy üretilen 4697
+at3 k21 50000 {"dolu":1,"teknik istendi":1,"B_LOGISTICS":4,"gövde emri":18,"geniş":18} g35: geniş 1, kompleks 18, modül 56 · g70: geniş 1, kompleks 18, modül 59 · g105: geniş 1, kompleks 19, modül 66 energy üretilen 2536
+at3 l1-a 100000 {"dolu":1,"teknik istendi":1,"B_LOGISTICS":4,"gövde emri":61,"geniş":61} g35: geniş 0, kompleks 19, modül 45 · g70: geniş 1, kompleks 19, modül 46 · g105: geniş 1, kompleks 19, modül 49 food üretilen 3181
+at3 l1-a 200000 {"dolu":1,"teknik istendi":1,"B_LOGISTICS":4} g35: geniş 0, kompleks 24, modül 74 · g70: geniş 0, kompleks 24, modül 76 · g105: geniş 0, kompleks 24, modül 80  üretilen 4121
+at3 l1-a 50000 {"dolu":1,"B_LOGISTICS":23} g35: geniş 0, kompleks 14, modül 30 · g70: geniş 0, kompleks 14, modül 33 · g105: geniş 0, kompleks 14, modül 38  üretilen 2011
+at3 t1-b 100000 {"dolu":1,"teknik istendi":13,"B_LOGISTICS":14,"gövde emri":14,"geniş":14} g35: geniş 1, kompleks 22, modül 58 · g70: geniş 1, kompleks 22, modül 60 · g105: geniş 1, kompleks 22, modül 62 energy üretilen 3498
+at3 t1-b 200000 {"dolu":1,"B_LOGISTICS":20} g35: geniş 0, kompleks 26, modül 89 · g70: geniş 0, kompleks 27, modül 91 · g105: geniş 0, kompleks 29, modül 97  üretilen 5099
+at3 t1-b 50000 {"dolu":1,"teknik istendi":1,"B_LOGISTICS":4} g35: geniş 0, kompleks 17, modül 49 · g70: geniş 0, kompleks 17, modül 52 · g105: geniş 0, kompleks 17, modül 58  üretilen 2403
+simdi k1-flow 100000 {"dolu":1,"teknik istendi":2,"B_LOGISTICS":4} g35: geniş 0, kompleks 22, modül 55 · g70: geniş 0, kompleks 22, modül 56 · g105: geniş 0, kompleks 22, modül 57  üretilen 3517
+simdi k1-flow 200000 {"dolu":1,"teknik istendi":21,"B_LOGISTICS":22,"gövde emri":24,"geniş":24} g35: geniş 1, kompleks 24, modül 77 · g70: geniş 1, kompleks 25, modül 87 · g105: geniş 1, kompleks 29, modül 99 energy üretilen 5290
+simdi k1-flow 50000 {"dolu":1,"teknik istendi":22,"B_LOGISTICS":23} g35: geniş 0, kompleks 18, modül 52 · g70: geniş 0, kompleks 18, modül 55 · g105: geniş 0, kompleks 18, modül 59  üretilen 2511
+simdi k21 100000 {"dolu":1,"teknik istendi":1,"B_LOGISTICS":4} g35: geniş 0, kompleks 21, modül 56 · g70: geniş 0, kompleks 21, modül 57 · g105: geniş 0, kompleks 21, modül 59  üretilen 3302
+simdi k21 200000 {"dolu":1,"teknik istendi":17,"B_LOGISTICS":18,"gövde emri":20,"geniş":20} g35: geniş 1, kompleks 33, modül 95 · g70: geniş 1, kompleks 33, modül 96 · g105: geniş 1, kompleks 33, modül 100 energy üretilen 5058
+simdi k21 50000 {"dolu":1,"teknik istendi":1,"B_LOGISTICS":4} g35: geniş 0, kompleks 18, modül 55 · g70: geniş 0, kompleks 18, modül 58 · g105: geniş 0, kompleks 19, modül 65  üretilen 2453
+simdi l1-a 100000 {"dolu":1,"teknik istendi":1,"B_LOGISTICS":4,"gövde emri":61,"geniş":61} g35: geniş 0, kompleks 19, modül 45 · g70: geniş 1, kompleks 19, modül 46 · g105: geniş 1, kompleks 19, modül 48 food üretilen 3168
+simdi l1-a 200000 {"dolu":1,"teknik istendi":1,"B_LOGISTICS":4} g35: geniş 0, kompleks 25, modül 75 · g70: geniş 0, kompleks 25, modül 77 · g105: geniş 0, kompleks 25, modül 81  üretilen 4672
+simdi l1-a 50000 {"dolu":1,"B_LOGISTICS":24} g35: geniş 0, kompleks 14, modül 30 · g70: geniş 0, kompleks 14, modül 33 · g105: geniş 0, kompleks 14, modül 38  üretilen 2009
+simdi t1-b 100000 {"dolu":1,"teknik istendi":16,"B_LOGISTICS":17,"gövde emri":18,"geniş":18} g35: geniş 1, kompleks 22, modül 56 · g70: geniş 1, kompleks 22, modül 58 · g105: geniş 1, kompleks 22, modül 59 energy üretilen 3442
+simdi t1-b 200000 {"dolu":1,"teknik istendi":7,"B_LOGISTICS":8} g35: geniş 0, kompleks 28, modül 88 · g70: geniş 0, kompleks 29, modül 95 · g105: geniş 0, kompleks 30, modül 100  üretilen 5550
+simdi t1-b 50000 {"dolu":1,"teknik istendi":1,"B_LOGISTICS":4} g35: geniş 0, kompleks 18, modül 51 · g70: geniş 0, kompleks 18, modül 54 · g105: geniş 0, kompleks 18, modül 60  üretilen 2430

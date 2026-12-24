@@ -940,6 +940,8 @@ export class Hud {
         if (v.warn) line(`⚠ ${v.warn}`, 'warn');
         // F6.3-02: why a parked vehicle waits (range advice, no target, service).
         if (v.why && v.task.kind === 'idle') line(`Bekliyor: ${v.why}`, 'hint');
+        // LOJİSTİK-1.1: the depots it fills up at on its way, and what is set aside for it there.
+        else if (v.legs && v.why) line(v.why, 'hint');
         this.btn('Filo', 'Araçlar panelinde bu araç', () => {
           this.vehicleUi.tab = 'fleet';
           this.vehicleUi.sel = [u.id];

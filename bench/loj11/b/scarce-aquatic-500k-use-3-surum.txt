@@ -1,0 +1,24 @@
+== AT3-e664517 aquatic 500000 t1-b kıtlık 200, 365 gün, karo 31, üretilen {"mined":32180,"made":17712,"firstMined":60,"firstMade":60,"refined":15600,"firstRefined":3420,"env":{"stone":48464,"rust":2418,"clay":10620,"organic":8596,"sand":2131},"rework":16}
+  ödenen {"bina:build":{"n":79,"steel":2340,"components":0},"bina:hull":{"n":18,"steel":0,"components":0},"bina:claim":{"n":1,"steel":20,"components":0},"araç:build":{"n":2,"steel":64,"components":16},"araç:retrofit":{"n":3,"steel":17,"components":17},"bina:excavate":{"n":2,"steel":60,"components":0}}
+  gün 60: araç 2, toplam km 180154, onarım 181 bileşen, görev {"refuel":2}
+  gün 120: araç 2, toplam km 409080, onarım 418 bileşen, görev {"explore":1,"refuel":1}
+  gün 180: araç 2, toplam km 648069, onarım 683 bileşen, görev {"refuel":2}
+  gün 240: araç 2, toplam km 874468, onarım 938 bileşen, görev {"refuel":1,"explore":1}
+  gün 300: araç 2, toplam km 1118030, onarım 1198 bileşen, görev {"refuel":2}
+  gün 360: araç 2, toplam km 1342701, onarım 1458 bileşen, görev {"refuel":1,"explore":1}
+== LOJ1-4e934ea aquatic 500000 t1-b kıtlık 200, 365 gün, karo 39, üretilen {"mined":50505,"made":11858,"firstMined":60,"firstMade":240,"refined":10988,"firstRefined":3720,"env":{"stone":35224,"clay":8669,"organic":5785,"rust":242},"rework":52}
+  ödenen {"bina:build":{"n":95,"steel":1155,"components":0},"bina:hull":{"n":21,"steel":0,"components":0},"bina:claim":{"n":9,"steel":180,"components":0},"araç:build":{"n":4,"steel":102,"components":32},"bina:excavate":{"n":3,"steel":70,"components":0},"araç:retrofit":{"n":4,"steel":30,"components":34}}
+  gün 60: araç 2, toplam km 166762, onarım 162 bileşen, görev {"explore":1,"refuel":1}
+  gün 120: araç 4, toplam km 286997, onarım 215 bileşen, görev {"refuel":2,"idle":2}
+  gün 180: araç 4, toplam km 288248, onarım 216 bileşen, görev {"idle":4}
+  gün 240: araç 4, toplam km 288248, onarım 216 bileşen, görev {"idle":4}
+  gün 300: araç 4, toplam km 288248, onarım 216 bileşen, görev {"idle":4}
+  gün 360: araç 4, toplam km 288248, onarım 216 bileşen, görev {"idle":4}
+== simdi aquatic 500000 t1-b kıtlık 200, 365 gün, karo 31, üretilen {"mined":34177,"made":13017,"firstMined":60,"firstMade":240,"refined":12222,"firstRefined":3480,"env":{"stone":47374,"clay":10416,"organic":6065,"rust":1855},"rework":48}
+  ödenen {"bina:build":{"n":89,"steel":2630,"components":0},"bina:hull":{"n":17,"steel":0,"components":0},"bina:claim":{"n":1,"steel":20,"components":0},"araç:build":{"n":10,"steel":264,"components":80},"araç:retrofit":{"n":3,"steel":22,"components":13},"bina:excavate":{"n":3,"steel":90,"components":0}}
+  gün 60: araç 10, toplam km 387277, onarım 115 bileşen, görev {"idle":8,"refuel":2}
+  gün 120: araç 10, toplam km 724564, onarım 115 bileşen, görev {"idle":8,"explore":1,"refuel":1}
+  gün 180: araç 10, toplam km 1072484, onarım 115 bileşen, görev {"idle":8,"refuel":2}
+  gün 240: araç 10, toplam km 1432395, onarım 115 bileşen, görev {"idle":8,"refuel":2}
+  gün 300: araç 10, toplam km 1772704, onarım 115 bileşen, görev {"idle":8,"refuel":1,"explore":1}
+  gün 360: araç 10, toplam km 2118436, onarım 115 bileşen, görev {"idle":8,"refuel":2}

@@ -788,7 +788,10 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   const share = (use: number, full: number, stock: number) => (use === 0 ? 0 : stock < use * 48 || full === 0 ? 1000 : Math.min(1000, Math.ceil((use * margin(use, stock)) / full)));
   const coreCap = Math.ceil((coreFood * Math.max(share(foodUse, foodFull, col.food), share(liquidUse, liquidFull, col.liquid))) / 1000);
   const boost = col.labor.boost && col.labor.boost.until > tick ? col.labor.boost.job : null;
-  const t = targetJobs(col.labor, workforce, demand, critical, { coreFood, coreCap, upkeep, works: col.finals && col.mode !== 'manual' ? Math.ceil(demand.industry / 2) : 0, haul, haulSoon: teams.soon * HAUL_CREW, boost, energy, lab: LAB_CREW * Number(st.vehicles?.style === 'biological' && col.mode !== 'manual' && !!col.finals?.some((o) => o.kind === 'vehicle')) });
+  // LOJİSTİK-1.1: a vehicle whose material lies at its works keeps their crew as well: the final order it came from ends when it is
+  // paid for, and the works then stood without a single hand for days (3,000 people: 61 to 171 hours of an order).
+  const hands = col.mode !== 'manual' && (!!col.finals || !!col.vehicleOrders?.some((o) => !o.lack && !col.loads?.some((l) => l.vo === o.id && l.step !== 'back')));
+  const t = targetJobs(col.labor, workforce, demand, critical, { coreFood, coreCap, upkeep, works: hands ? Math.ceil(demand.industry / 2) : 0, haul, haulSoon: teams.soon * HAUL_CREW, boost, energy, lab: LAB_CREW * Number(st.vehicles?.style === 'biological' && col.mode !== 'manual' && (!!col.finals?.some((o) => o.kind === 'vehicle') || (hands && !!col.vehicleOrders?.length))) });
   return {
     bodyId: col.bodyId,
     sectors: owned.length,

@@ -1,0 +1,32 @@
+== land:3000:f40-s: 6 emir, ortanca 60 sa; sanayi 112/228, inşa 661 (taşıma 28), nüfus 3504
+  g3.3 Kara gözcüsü/land iş 660: 17 sa — iş (sanayi eksik) 17
+  g3.8 Kara gözcüsü/land iş 700: 60 sa — iş (sanayi eksik) 24 · sanayi işçisi yok 18 · tesis meşgul (sırada) 9 · tesis enerjisiz 9
+  g4.0 yenileme Kara gözcüsü/land iş 40: 1 sa — iş (sanayi eksik) 1
+  g4.8 Uzun menzil Kara taşıyıcısı/land iş 920: 72 sa — tesis meşgul (sırada) 38 · iş (sanayi eksik) 33 · tesis enerjisiz 1
+  g6.3 Kara taşıyıcısı/land iş 760: 85 sa — tesis meşgul (sırada) 37 · iş (sanayi eksik) 24 · tesis enerjisiz 24
+  g6.5 yenileme Kara gözcüsü/land iş 30: 1 sa — iş (sanayi eksik) 1
+== land:3000:l1-a: 6 emir, ortanca 26 sa; sanayi 88/256, inşa 484 (taşıma 18), nüfus 3504
+  g5.2 Kara taşıyıcısı/land iş 760: 25 sa — iş (sanayi eksik) 25
+  g5.5 Kara gözcüsü/land iş 700: 78 sa — iş (sanayi eksik) 60 · tesis meşgul (sırada) 18
+  g6.0 Kara gözcüsü/land iş 700: 93 sa — tesis meşgul (sırada) 67 · iş (sanayi eksik) 26
+  g10.3 yenileme Kara gözcüsü/land iş 50: 2 sa — iş (sanayi eksik) 2
+  g11.3 yenileme Kara gözcüsü/land iş 50: 2 sa — iş (sanayi eksik) 2
+  g14.5 Kara taşıyıcısı/land iş 760: 26 sa — iş (sanayi eksik) 26
+== boron:3000:e21: 10 emir, ortanca 45 sa; sanayi 116/277, inşa 619 (taşıma 48), nüfus 3381
+  g3.5 Deniz gözcüsü/sea iş 780: 26 sa — iş (sanayi eksik) 26
+  g3.8 Deniz gözcüsü/sea iş 780: 47 sa — iş (sanayi eksik) 26 · tesis meşgul (sırada) 21
+  g4.7 Çözücü yakıtlı Deniz taşıyıcısı/sea iş 860: 57 sa — iş (sanayi eksik) 30 · tesis meşgul (sırada) 27
+  g6.1 Çözücü yakıtlı Deniz taşıyıcısı/sea iş 860: 52 sa — iş (sanayi eksik) 28 · tesis meşgul (sırada) 24
+  g7.8 Derin gözcüsü/sub iş 1020: 45 sa — iş (sanayi eksik) 33 · tesis meşgul (sırada) 12
+  g8.5 Derin gözcüsü/sub iş 1020: 61 sa — iş (sanayi eksik) 33 · tesis meşgul (sırada) 28
+  g11.8 yenileme Derin gözcüsü/sub iş 100: 5 sa — iş (sanayi eksik) 3 · sanayi işçisi yok 2
+  g11.8 yenileme Derin gözcüsü/sub iş 100: 9 sa — tesis meşgul (sırada) 6 · iş (sanayi eksik) 3
+  g17.3 yenileme Derin gözcüsü/sub iş 100: 6 sa — iş (sanayi eksik) 6
+  g19.3 yenileme Derin gözcüsü/sub iş 100: 3 sa — iş (sanayi eksik) 3
+== aquatic:3000:k21: 6 emir, ortanca 56 sa; sanayi 128/268, inşa 556 (taşıma 25), nüfus 3300
+  g6.3 Çözücü yakıtlı Deniz taşıyıcısı/sea iş 860: 28 sa — iş (sanayi eksik) 28
+  g6.5 Derin gözcüsü/sub iş 1020: 56 sa — iş (sanayi eksik) 33 · tesis meşgul (sırada) 23
+  g6.8 Derin gözcüsü/sub iş 1020: 84 sa — tesis meşgul (sırada) 52 · iş (sanayi eksik) 32
+  g8.9 Çözücü yakıtlı Deniz taşıyıcısı/sea iş 860: 63 sa — tesis meşgul (sırada) 35 · iş (sanayi eksik) 28
+  g15.5 yenileme Derin gözcüsü/sub iş 100: 6 sa — iş (sanayi eksik) 5 · sanayi işçisi yok 1
+  g15.5 yenileme Derin gözcüsü/sub iş 100: 11 sa — tesis meşgul (sırada) 7 · iş (sanayi eksik) 4

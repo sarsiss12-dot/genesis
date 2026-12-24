@@ -470,6 +470,8 @@ export interface Load extends Lot {
   unit?: Id;
   /** No vehicle is tried for it before this tick (one could not go). */
   hold?: number;
+  /** LOJİSTİK-1.1: left for a vehicle that serves this way and is on its road (written anew every hour). */
+  ride?: true;
 }
 /**
  * LOJİSTİK-1: the player's word on transport (absent: all automatic). `semi`: the system still plans and drives, but `by` says who
@@ -517,6 +519,10 @@ export interface Colony {
   /** How transport is run (absent: automatic), and the hours in a row the carriers did not keep up (absent: they do). */
   haul?: HaulPolicy;
   strain?: number;
+  /** LOJİSTİK-1.1: what left each way lately (`from>to`: hundredths of a tonne in a long and a short memory; sim/freight). */
+  freight?: Record<string, [number, number]>;
+  /** The player's leave to order a carrier wherever it pays for itself (absent: it is only proposed). */
+  invest?: true;
   /** Documented losses since the colony stands (t), by cause. */
   lost?: Partial<Record<LossKind, MaterialMap>>;
   /** Derived: what lies free in all stores together. Only sim/stores writes it; nothing is paid from it (checked on load). */
@@ -848,8 +854,10 @@ export interface VehicleData {
   lock?: true;
   /** A route of the player's: from tile `a` to tile `b`, one class or whatever is over there. */
   run?: { a: number; b: number; m?: Material };
-  /** The automation does not try it again before this tick. */
+  /** The automation does not try it again before this tick; under way: how long it waits where it stands before it gives up. */
   haulAt?: number;
+  /** LOJİSTİK-1.1: stops ahead on a way longer than its tank, with what is set aside there for it (kg or kWh; sim/legs). */
+  legs?: [number, number][];
 }
 /**
  * ENDÜSTRİ-2.1: one end product the player wants: vehicles of a design (`bp`) or of the ready template of a class and

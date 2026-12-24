@@ -1,0 +1,50 @@
+== at3 k21 100000
+sa 59 hull  s12 #255 | s8#176 g1 5+0 s9#187 g1 2+0
+sa 149 build solar s9 #187 | s8#176 g1 5+0 s9#187 g1 2+1
+sa 173 build solar s9 #187 | s8#176 g1 5+0 s9#187 g1 3+1
+sa 197 build solar s9 #187 | s8#176 g1 5+0 s9#187 g1 4+1
+sa 221 hull  s13 #271 | s8#176 g1 5+0 s9#187 g1 5+0 s13#271 g0 0+1
+sa 221 build solar s13 #271 | s8#176 g1 5+0 s9#187 g1 5+0 s13#271 g0 0+1
+sa 293 build solar s13 #271 | s8#176 g1 5+0 s9#187 g1 5+0 s13#271 g1 1+1
+sa 317 build solar s13 #271 | s8#176 g1 5+0 s9#187 g1 5+0 s13#271 g1 2+1
+sa 341 build solar s13 #271 | s8#176 g1 5+0 s9#187 g1 5+0 s13#271 g1 3+1
+sa 365 build solar s13 #271 | s8#176 g1 5+0 s9#187 g1 5+0 s13#271 g1 4+1
+sa 389 hull  s13 #271 | s8#176 g1 5+0 s9#187 g1 5+0 s13#271 g1 5+1
+sa 389 build battery s13 #271 | s8#176 g1 5+0 s9#187 g1 5+0 s13#271 g1 5+1
+sa 461 build geothermal s13 #271 | s8#176 g1 5+0 s9#187 g1 5+0 s13#271 g2 6+1
+== simdi k21 100000
+sa 59 hull  s12 #335 | s8#176 g1 5+0 s9#187 g1 2+0
+sa 149 build solar s9 #187 | s8#176 g1 5+0 s9#187 g1 2+1
+sa 173 build solar s9 #187 | s8#176 g1 5+0 s9#187 g1 3+1
+sa 197 build solar s9 #187 | s8#176 g1 5+0 s9#187 g1 4+1
+sa 221 hull  s13 #1040 | s8#176 g1 5+0 s9#187 g1 5+0 s13#1040 g0 0+1
+sa 221 build solar s13 #1040 | s8#176 g1 5+0 s9#187 g1 5+0 s13#1040 g0 0+1
+sa 293 build solar s13 #1040 | s8#176 g1 5+0 s9#187 g1 5+0 s13#1040 g1 1+1
+sa 341 build solar s13 #1040 | s8#176 g1 5+0 s9#187 g1 5+0 s13#1040 g1 2+1
+sa 389 build battery s13 #1040 | s8#176 g1 5+0 s9#187 g1 5+0 s13#1040 g1 3+1
+== at3 k21 50000
+sa 59 hull  s13 #251 | s8#178 g1 5+0 s9#189 g1 1+0
+sa 95 build solar s9 #189 | s8#178 g1 5+0 s9#189 g1 1+1
+sa 119 build solar s9 #189 | s8#178 g1 5+0 s9#189 g1 2+1
+sa 143 build solar s9 #189 | s8#178 g1 5+0 s9#189 g1 3+1
+sa 167 build solar s9 #189 | s8#178 g1 5+0 s9#189 g1 4+1
+sa 197 hull  s14 #265 | s8#178 g1 5+0 s9#189 g1 5+0 s14#265 g0 0+1
+sa 197 build solar s14 #265 | s8#178 g1 5+0 s9#189 g1 5+0 s14#265 g0 0+1
+sa 269 build solar s14 #265 | s8#178 g1 5+0 s9#189 g1 5+0 s14#265 g1 1+1
+sa 317 build solar s14 #265 | s8#178 g1 5+0 s9#189 g1 5+0 s14#265 g1 2+1
+sa 365 build solar s14 #265 | s8#178 g1 5+0 s9#189 g1 5+0 s14#265 g1 3+1
+sa 389 build battery s14 #265 | s8#178 g1 5+0 s9#189 g1 5+0 s14#265 g1 4+1
+sa 413 hull  s14 #265 | s8#178 g1 5+0 s9#189 g1 5+0 s14#265 g1 5+1
+sa 413 build battery s14 #265 | s8#178 g1 5+0 s9#189 g1 5+0 s14#265 g1 5+1
+== simdi k21 50000
+sa 59 hull  s13 #319 | s8#178 g1 5+0 s9#189 g1 1+0
+sa 95 build solar s9 #189 | s8#178 g1 5+0 s9#189 g1 1+1
+sa 119 build solar s9 #189 | s8#178 g1 5+0 s9#189 g1 2+1
+sa 143 build solar s9 #189 | s8#178 g1 5+0 s9#189 g1 3+1
+sa 173 build solar s9 #189 | s8#178 g1 5+0 s9#189 g1 4+1
+sa 197 hull  s14 #723 | s8#178 g1 5+0 s9#189 g1 5+0 s14#723 g0 0+1
+sa 197 build solar s14 #723 | s8#178 g1 5+0 s9#189 g1 5+0 s14#723 g0 0+1
+sa 269 build solar s14 #723 | s8#178 g1 5+0 s9#189 g1 5+0 s14#723 g1 1+1
+sa 317 build solar s14 #723 | s8#178 g1 5+0 s9#189 g1 5+0 s14#723 g1 2+1
+sa 365 build solar s14 #723 | s8#178 g1 5+0 s9#189 g1 5+0 s14#723 g1 3+1
+sa 413 build battery s14 #723 | s8#178 g1 5+0 s9#189 g1 5+0 s14#723 g1 4+1

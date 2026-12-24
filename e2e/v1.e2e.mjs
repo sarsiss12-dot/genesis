@@ -51,6 +51,10 @@ export async function start(page, baseUrl, c) {
   await page.click('#pregame [data-tab="world"]');
   await page.fill('#pregame [aria-label="Tohum"]', c.seed);
   await page.press('#pregame [aria-label="Tohum"]', 'Enter');
+  if (c.pop) {
+    await page.fill('#pregame [aria-label="Başlangıç nüfusu"]', String(c.pop));
+    await page.press('#pregame [aria-label="Başlangıç nüfusu"]', 'Enter');
+  }
   await page.click('#pregame [data-role="start"]');
   await page.waitForFunction(() => window.__genesis?.game?.state.tick > 2);
   await page.evaluate(() => window.__genesis.game.setSpeed(0));

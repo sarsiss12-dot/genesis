@@ -1,4 +1,6 @@
 /** Structural validation of a loaded GameState (untrusted save data). */
+import { freightOk, WAYS_MAX } from '../sim/freight';
+import { legsOk } from '../sim/legs';
 import { restOk } from '../sim/rest';
 import { capacityOf, FAMILY, footOf, inSync, MACRO_SLOTS, TOGGLE_TYPES, unitsOf } from '../sim/macro';
 import { MARK_MAX } from '../sim/raceMark';
@@ -348,6 +350,8 @@ function validateStores(c: Record<string, unknown>, w: string, sectorOk: (v: unk
   }
   if (c.strain !== undefined && (!isIntV(c.strain, 1) || (c.strain as number) > 72)) e.push(`${w}: bad transport strain`);
   if (c.haul !== undefined && (!isObjV(c.haul) || !['semi', 'manual'].includes(c.haul.mode as string) || (c.haul.by !== undefined && c.haul.by !== 'teams' && c.haul.by !== 'vehicles') || (c.haul.first !== undefined && !(LOAD_FOR as readonly unknown[]).includes(c.haul.first)))) e.push(`${w}: bad transport policy`);
+  if (c.freight !== undefined && (!isObjV(c.freight) || !Object.keys(c.freight).length || Object.keys(c.freight).length > WAYS_MAX + 256 || Object.entries(c.freight).some(([k, v]) => !freightOk(k, v)))) e.push(`${w}: bad ways`);
+  if (c.invest !== undefined && c.invest !== true) e.push(`${w}: invest must be true or absent`);
   if (c.loads === undefined) return;
   if (!Array.isArray(c.loads) || !c.loads.length) {
     e.push(`${w}: bad loads`);
@@ -367,6 +371,7 @@ function validateStores(c: Record<string, unknown>, w: string, sectorOk: (v: unk
     // A load with a vehicle arrives when the vehicle does: only what is fetched or aboard names one.
     if (l.unit !== undefined && (!isIntV(l.unit, 1) || (l.step !== 'ready' && l.step !== 'way') || l.teams !== undefined)) e.push(`${lw}: bad vehicle`);
     if (l.hold !== undefined && !isIntV(l.hold)) e.push(`${lw}: bad hold`);
+    if (l.ride !== undefined && (l.ride !== true || l.step !== 'ready')) e.push(`${lw}: bad ride`);
     if (l.step !== 'ready' && l.unit === undefined && !isIntV(l.at)) e.push(`${lw}: no time of arrival`);
     if ((l.step === 'way' || l.step === 'back') && (!isIntV(l.leave) || (l.unit === undefined && (l.at as number) < (l.leave as number)))) e.push(`${lw}: bad times`);
     if (l.teams !== undefined && !isIntV(l.teams, 1)) e.push(`${lw}: bad teams`);
@@ -649,6 +654,7 @@ function validateVehicleUnit(v: unknown, w: string, book: { blueprints: { id: nu
   if (v.rescue !== undefined && (!isObjV(v.rescue) || !isIntV(v.rescue.at) || !isIntV(v.rescue.fuel))) e.push(`${w}: bad rescue`);
   if (v.haulT !== undefined && !isIntV(v.haulT, 1)) e.push(`${w}: bad load`);
   if (v.haulAt !== undefined && !isIntV(v.haulAt)) e.push(`${w}: bad pause`);
+  if (v.legs !== undefined && !legsOk(v.legs, n)) e.push(`${w}: bad stops`);
   if (v.lock !== undefined && v.lock !== true) e.push(`${w}: lock must be true or absent`);
   if (v.run !== undefined && (!isObjV(v.run) || !isIntV(v.run.a) || !isIntV(v.run.b) || v.run.a === v.run.b || (v.run.a as number) >= n || (v.run.b as number) >= n || (v.run.m !== undefined && !MATERIALS.includes(v.run.m as never)))) e.push(`${w}: bad route`);
   if (isObjV(v.log) && v.log.hauled !== undefined && !isIntV(v.log.hauled)) e.push(`${w}: bad vehicle log`);

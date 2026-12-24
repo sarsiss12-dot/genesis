@@ -26,6 +26,7 @@ import { colonyFlows, colonyOf, type ColonyFlows } from './life';
 import { findBody } from './orbit';
 import { aboard, haulRun, nextRun, putDown, stranded, unhand } from './carriers';
 import { release, setAside } from './haul';
+import { heldAt, legsOf, legsText } from './legs';
 import { addTo, askAt, book, lies, onHand, pairs, put, storesAt, tileStore, useAt } from './stores';
 import { effectiveSpeed, vehicleSpeed } from './pace';
 import { canCrossBuild, hasTech } from './research';
@@ -837,7 +838,8 @@ export function vehicleProductionHour(state: GameState, st: PoliticalState, col:
   const orders = col.vehicleOrders;
   if (!orders?.length) return;
   const busy = new Map<number, number>();
-  for (const o of [...orders]) {
+  // LOJİSTİK-1.1: a refit is an hour or two and holds a finished vehicle in the dock: it goes before what is still to be built.
+  for (const o of [...orders].sort((a, b) => Number(b.kind === 'retrofit') - Number(a.kind === 'retrofit'))) {
     const bp = revision(st.vehicles, o.bp, o.rev);
     if (!bp) continue;
     const fac = facilityOf(bp.style);
@@ -1075,7 +1077,10 @@ export function rangeCheck(state: GameState, u: Unit, target: number): { ok: boo
   const back = docks(body, u.owner, v, target)[0];
   // A supply run and a carrier come home without their load.
   const home = (v.cargo && v.task.kind === 'supply') || (v.haulT && v.task.kind === 'haul') ? statsOn(v.look, body) : s;
-  const need = Math.ceil(((fuelFor(body, tripBurn(s), r.dist) + fuelFor(body, tripBurn(home), back?.dist ?? 0)) * SAFETY_PERMILLE) / 1000) + airExtra(body, u, s, target);
+  // LOJİSTİK-1.1: under way only what is left of the way counts, not whole tiles from the one it is in: a scout that left with
+  // enough was called back just before its target (722 of 723) and set out again, for a year.
+  const left = u.status === 'moving' && u.targetAngle !== null && sectorOf(u.targetAngle, n) === target && r.dist > 0 ? Math.min(r.dist, (r.dir > 0 ? wrapTurns(u.targetAngle - u.angle) : wrapTurns(u.angle - u.targetAngle)) * n) : r.dist;
+  const need = Math.ceil(((fuelFor(body, tripBurn(s), left) + fuelFor(body, tripBurn(home), back?.dist ?? 0)) * SAFETY_PERMILLE) / 1000) + airExtra(body, u, s, target);
   if (!back) return { ok: false, need, reason: 'hedeften ulaşılabilir ikmal limanı yok' };
   return { ok: v.fuel >= need, need, reason: v.fuel >= need ? null : `yakıt/menzil yetersiz (${v.fuel}/${need})` };
 }
@@ -1242,7 +1247,9 @@ export function moveVehicle(state: GameState, u: Unit, events: TickEvent[]): voi
   if (now !== before && v.task.kind !== 'refuel' && s.burn100 > 0) {
     const home = docks(body, u.owner, v, now)[0];
     const dark = v.task.kind === 'explore' && v.power <= AUX_LOW_KWH;
-    if (home && (dark || v.fuel < Math.ceil((fuelFor(body, homeBurn(body, v, s), home.dist + 1) * SAFETY_PERMILLE) / 1000))) {
+    // LOJİSTİK-1.1: in the tile it is going to, only the rest of the way to its centre is still ahead, not a whole tile more.
+    const ahead = now === target ? Math.min(1, Math.max(0, rem - step) * n) : 1;
+    if (home && (dark || v.fuel < Math.ceil((fuelFor(body, homeBurn(body, v, s), home.dist + ahead) * SAFETY_PERMILLE) / 1000))) {
       divertToDock(state, u, events);
       return;
     }
@@ -1473,6 +1480,8 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
     const s = figuresOf(body, v);
     const n = body.sectors.length;
     const here = sectorOf(u.angle, n);
+    // What was set aside at stops is only for the way it is on; the next leg is planned anew below.
+    if (v.legs && v.task.kind !== 'refuel') delete v.legs;
     const docked = u.status !== 'moving' && dockHere(body, u.owner, v, here);
     const active = u.status === 'moving' || u.surveyEnd >= 0;
     // Auxiliary power: sensors while active; parked = asleep.
@@ -1549,8 +1558,10 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
         if (goTo(state, u, t.dock)) divertToDock(state, u, events);
         continue;
       }
+      // LOJİSTİK-1.1: a stop on the way for a tank of fuel needs no grid; turning back for one brought the carrier to and fro for good.
+      const pass = s.carrier !== 'battery' && !!v.legs?.some(([i]) => i === here);
       // F6.3-02: a dock off the grid can neither charge nor power sensors: use a served dock instead.
-      if (!grid && grids) {
+      if (!grid && grids && !pass) {
         const g = grids.get(body.id);
         const alt = docks(body, u.owner, v, here).find((d) => d.sector !== here && dockGrid(body, u.owner, v, d.sector, g) && fuelFor(body, s.burn100, d.dist) <= v.fuel);
         if (alt) {
@@ -1563,9 +1574,11 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
           continue;
         }
       }
+      if (v.legs) v.legs = v.legs.filter(([i]) => i !== here);
+      if (!v.legs?.length) delete v.legs;
       // Nothing left to take now: with half a tank it goes on; below that it waits, and says so when not even a share came.
       const dry = fuelEmptyStock(col, s, grid, depotTiles(body, u.owner, v, here));
-      const full = (s.fuelCap - v.fuel < (s.carrier === 'battery' ? 1 : 1000) || dry) && v.power >= AUX_POWER_KWH - 1;
+      const full = (s.fuelCap - v.fuel < (s.carrier === 'battery' ? 1 : 1000) || dry) && (pass || v.power >= AUX_POWER_KWH - 1);
       if (!full) {
         // F6.3-CLOSE-03: supply is flowing again: an old "no stock" warning no longer holds (a vehicle
         // charging from the grid surplus is waiting for a full tank, not stuck).
@@ -1649,6 +1662,36 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
         v.task = { kind: 'idle' };
         continue;
       }
+      // LOJİSTİK-1.1: farther than one tank: over the depots on the way, planned from here every time (sim/legs).
+      if (t.kind === 'haul' || t.kind === 'move') {
+        const far = legsOf(state, st, body, u, here, target, v.haulT ?? 0, v.fuel, docked);
+        if (far?.stops.length) {
+          if (far.first > v.fuel) {
+            v.resume = t;
+            v.task = { kind: 'refuel', dock: here };
+            v.legs = far.stops;
+            continue;
+          }
+          const next = far.stops[0]!;
+          vlog(v).trips++;
+          v.resume = t;
+          v.task = { kind: 'refuel', dock: next[0] };
+          v.legs = far.stops;
+          v.why = `duraklı yol: ${legsText(far.stops, s.carrier === 'battery' ? 'kWh' : 'kg')}`.slice(0, 160);
+          warn(u, null, events);
+          goTo(state, u, next[0]);
+          continue;
+        }
+        // Goods aboard and no way on from this depot now (one ahead ran dry, was lost): a day of waiting in the dock, then they go down here.
+        if (docked && v.haulT && (s.fuelCap - v.fuel < (s.carrier === 'battery' ? 1 : 1000) || fuelEmptyStock(col, s, grid, depotTiles(body, u.owner, v, here)))) {
+          if (v.haulAt === undefined || v.haulAt <= state.tick - 1440) v.haulAt = state.tick + 1440;
+          if (state.tick < v.haulAt) {
+            warn(u, 'sonraki ikmal durağında yakıt yok veya yol kapandı: limanda bekliyor', events);
+            v.why = `yeni durak aranıyor; ${Math.ceil((v.haulAt - state.tick) / 60)} saat sonra yük bu depoya iner`;
+            continue;
+          }
+        }
+      }
       // F6.3-CLOSE-06: already docked with a full tank, refuelling cannot help: a direct move beyond the
       // range used to alternate move/refuel every hour without a word. Stop with the reason instead.
       if (docked && s.fuelCap - v.fuel < (s.carrier === 'battery' ? 1 : 1000) && t.kind !== 'explore') {
@@ -1663,6 +1706,7 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
     }
     warn(u, null, events);
     delete v.why;
+    delete v.legs;
     goTo(state, u, target);
   }
 }
@@ -1921,7 +1965,9 @@ export function dockService(state: GameState, col: Colony, u: Unit, s: VehicleSt
           t = Math.max(0, Math.min(t, col.liquid - keep));
           col.liquid -= t;
         } else {
-          t = useDock(col, tiles, s.carrier, t);
+          // LOJİSTİK-1.1: what is set aside here for a vehicle on its way is not for whoever stands here first.
+          const lie = tiles.reduce((a, i) => a + lies(col, i, s.carrier as Material), 0);
+          t = useDock(col, tiles, s.carrier, Math.min(t, Math.max(0, lie - Math.ceil(heldAt(state, u.owner, body, dockSpot(body, v, dock) ?? dock, u.id) / 1000))));
         }
         have += t * 1000;
       }
@@ -1952,11 +1998,13 @@ export function dockService(state: GameState, col: Colony, u: Unit, s: VehicleSt
     if (s.carrier === 'battery') v.fuel += got - aux;
   }
   // Organic feed: one tonne of biomass for each 100 hours missing.
-  if (s.lifeCap > 0 && s.lifeCap - v.life >= LIFE_HOURS_PER_T) {
-    const want = Math.floor((s.lifeCap - v.life) / LIFE_HOURS_PER_T);
+  // LOJİSTİK-1.1: a hungry one is fed although not all of a tonne fits: with 120 h of reserve it turned back for the dock below 30 h
+  // and was given nothing before 20 h, and went to and fro between.
+  if (s.lifeCap > 0 && (s.lifeCap - v.life >= LIFE_HOURS_PER_T || hungry(v, s))) {
+    const want = Math.max(1, Math.floor((s.lifeCap - v.life) / LIFE_HOURS_PER_T));
     const t = useDock(col, tiles, 'biomass', want);
     if (t < want) askAt(st, body, col, dock, 'biomass', want - t);
-    v.life += t * LIFE_HOURS_PER_T;
+    v.life = Math.min(s.lifeCap, v.life + t * LIFE_HOURS_PER_T);
   }
   // Mechanical repair: one component per 50 permille.
   if (v.look.style === 'mechanical' && v.condition <= 950) {

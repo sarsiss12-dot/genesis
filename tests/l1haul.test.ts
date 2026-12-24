@@ -6,7 +6,7 @@ import { validateState } from '../src/persist/validate';
 import { aboard, carrierAdvice, STRAIN_H, STRANDED_H, tripOf, type HaulCommand } from '../src/sim/carriers';
 import { validateCommand, type Command } from '../src/sim/commands';
 import { sectorCenter } from '../src/sim/coords';
-import { awaited, newLoad, setAside } from '../src/sim/haul';
+import { awaited, newLoad, roadsOf, setAside } from '../src/sim/haul';
 import { nextInt, seedRng } from '../src/sim/rng';
 import { hashState, Session } from '../src/sim/session';
 import { DEFAULT_SPECIES, type SpeciesDesign } from '../src/sim/species';
@@ -508,18 +508,22 @@ describe('LOJİSTİK-1 B: nobody starves, nobody is locked out', () => {
   });
   it('a carrier is offered where the teams do not keep up, none where they do or enough are there', () => {
     const w = quiet({}, { mode: 'manual' });
-    expect(carrierAdvice(w.s.state, w.st, w.body, w.col, 50_000)).toBeNull();
+    expect(carrierAdvice(w.s.state, w.st, w.body, w.col)).toBeNull();
     cargo(w, w.a, 300);
     haul(w, { type: 'haul', op: 'send', bodyId: w.body.id, a: w.a, b: w.b, m: 'iridium', t: 300 });
     w.s.run(1);
     w.col.strain = STRAIN_H + 1;
-    const a = carrierAdvice(w.s.state, w.st, w.body, w.col, 50_000);
-    if (a) {
-      expect(['land', 'sea', 'sub', 'air']).toContain(a.cls);
-      expect(a.tph).toBeGreaterThan(0);
-    }
+    w.st.research!.done = [...new Set([...w.st.research!.done, 'C_VEHICLES'])].sort();
+    // LOJİSTİK-1.1: 300 t once are no work for a vehicle that costs 200 points; the same every day are (declared set-up).
+    expect(carrierAdvice(w.s.state, w.st, w.body, w.col)).toBeNull();
+    w.col.freight = { [`${w.a}>${w.b}`]: [300 * 2000, 300 * 200] };
+    const a = carrierAdvice(w.s.state, w.st, w.body, w.col)!;
+    expect(['land', 'sea', 'sub']).toContain(a.cls);
+    expect(a.tpd).toBeGreaterThan(0);
+    expect(a.days).toBeGreaterThan(0);
+    w.col.freight = { [`${w.a}>${w.b}`]: [100 * 2000, 100 * 200] };
     for (let i = 0; i < 6; i++) vehicle(w, 'land', w.a);
-    expect(carrierAdvice(w.s.state, w.st, w.body, w.col, 50_000)).toBeNull();
+    expect(carrierAdvice(w.s.state, w.st, w.body, w.col)).toBeNull();
   });
   it('an aircraft is offered only where flight is researched and it moves clearly more than the best way on the ground', () => {
     const w = quiet({}, { mode: 'manual' });
@@ -530,7 +534,9 @@ describe('LOJİSTİK-1 B: nobody starves, nobody is locked out', () => {
     haul(w, { type: 'haul', op: 'send', bodyId: w.body.id, a: w.a, b: w.b, m: 'iridium', t: 200 });
     w.s.run(1);
     w.col.strain = STRAIN_H + 1;
-    const ask = () => carrierAdvice(w.s.state, w.st, w.body, w.col, 50_000);
+    // Goods for this way every day (declared set-up): the model asks what a day saves, not how long 200 t waited once.
+    w.col.freight = { [`${w.a}>${w.b}`]: [300 * 2000, 300 * 200] };
+    const ask = () => carrierAdvice(w.s.state, w.st, w.body, w.col);
     const ground = ask()!;
     expect(ground.cls).toBe('land');
     know(['C_VEHICLES', 'C_FLIGHT']);
@@ -538,10 +544,13 @@ describe('LOJİSTİK-1 B: nobody starves, nobody is locked out', () => {
     // Water between them now (declared set-up): nothing on the ground gets there, an aircraft does.
     const l = w.col.loads!.find((x) => x.stock.iridium)!;
     const n = w.body.sectors.length;
-    for (const d of [1, -1]) for (let i = (l.a + d + n) % n, k = 0; i !== l.b && k < n; i = (i + d + n) % n, k++) if (k % 7 === 0) w.body.sectors[i]!.elevationM = w.body.seaLevelM - 900;
-    const far = w.body.sectors.filter((q) => q.owner === w.st.id && (q.macro ?? []).length).map((q) => q.index).find((i) => !tripOf(w.body, vehicle(w, 'land', l.a), l.a, i, 1) && Math.abs(i - l.a) > 1);
+    for (const d of [1, -1]) for (let i = (l.a + d + n) % n, k = 0; i !== l.b && k < n; i = (i + d + n) % n, k++) if (k % 7 === 0) Object.assign(w.body.sectors[i]!, { elevationM: w.body.seaLevelM - 900, owner: null });
+    // LOJİSTİK-1.1: nor does anybody on foot (one who does is always cheaper than flying).
+    const roads = roadsOf(w.s.state, w.body, w.st.id);
+    const far = w.body.sectors.filter((q) => q.owner === w.st.id && (q.macro ?? []).length).map((q) => q.index).find((i) => roads(l.a, i) === null && !tripOf(w.body, vehicle(w, 'land', l.a), l.a, i, 1) && Math.abs(i - l.a) > 1);
     expect(far, 'an own complex no land vehicle reaches').toBeDefined();
     l.b = far!;
+    w.col.freight = { [`${l.a}>${l.b}`]: [60 * 2000, 60 * 200] };
     w.s.state.units = w.s.state.units.filter((u) => !u.vehicle);
     expect(ask()?.cls).toBe('air');
     know(['C_VEHICLES']);

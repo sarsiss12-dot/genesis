@@ -242,12 +242,14 @@ function aiClasses(state: GameState, st: PoliticalState): VehicleClass[] {
   return m.land && m.liquid ? ['land', 'sea', 'sub'] : m.land ? ['land', 'sea'] : ['sub', 'sea', 'land'];
 }
 /**
- * LOJİSTİK-1 (DEC-0110): where the carrier teams do not keep up, the AI orders the carrier the player is offered in the same
+ * LOJİSTİK-1 (DEC-0110), 1.1 (DEC-0113): the AI orders the carrier that pays for itself, the one the player is offered in the same
  * place (sim/carriers, carrierAdvice) with the same final order; it pays and waits for it like the player does.
  */
 function decideCarriers(state: GameState, st: PoliticalState, col: Colony, issue: (cmd: Command) => boolean): void {
   const body = findBody(state, col.bodyId)!;
-  const a = (col.strain ?? 0) >= STRAIN_H ? carrierAdvice(state, st, body, col, body.sectors.reduce((n, q) => n + (q.owner === st.id ? q.population : 0), 0), (cls) => facilities(body, st.id, styleOf(st), cls).length > 0) : null;
+  // Asked once a day; every round only where goods already lie because nobody fetches them.
+  if ((col.strain ?? 0) < STRAIN_H && Math.floor(state.tick / AI_PERIOD_TICKS) % (1440 / AI_PERIOD_TICKS) !== 1) return;
+  const a = carrierAdvice(state, st, body, col, (cls) => facilities(body, st.id, styleOf(st), cls).length > 0);
   // The works come first: they are opened for the scouts, and a class without one waits for them.
   if (!a) return;
   issue({ type: 'final', op: 'add', bodyId: body.id, cls: a.cls, role: 'transport', ...(a.tpl !== 'std' ? { tpl: a.tpl } : {}), count: 1, prio: 1 });

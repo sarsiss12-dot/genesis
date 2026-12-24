@@ -1,0 +1,75 @@
+36>37 land/std kara aracı için Kara yaşam desteği araştırması gerekli (türünüz sucul) 20t 11.3h maliyet 1017.5 ekip 40.0 bedel 150000
+36>37 land/env kara aracı için Kara yaşam desteği araştırması gerekli (türünüz sucul) 20t 11.9h maliyet 17.4 ekip 40.0 bedel 172000
+36>37 land/light kara aracı için Kara yaşam desteği araştırması gerekli (türünüz sucul),Hafif şasi: malzeme için araştırma gerekli: Hafif alaşımlar,Palet: malzeme için araştırma gerekli: Hafif alaşımlar,Yük bölmesi + küçük depo: malzeme için araştırma gerekli: Hafif alaşımlar 20t 9.9h maliyet 1016.0 ekip 40.0 bedel 284000
+36>37 land/tough kara aracı için Kara yaşam desteği araştırması gerekli (türünüz sucul),Hafif şasi: malzeme için araştırma gerekli: Hafif alaşımlar,Palet: malzeme için araştırma gerekli: Hafif alaşımlar,Yük bölmesi + küçük depo: malzeme için araştırma gerekli: Hafif alaşımlar 20t 10.8h maliyet 1016.9 ekip 40.0 bedel 270000
+36>37 land/range kara aracı için Kara yaşam desteği araştırması gerekli (türünüz sucul) 20t 14.1h maliyet 1020.7 ekip 40.0 bedel 233000
+36>37 land/solvent kara aracı için Kara yaşam desteği araştırması gerekli (türünüz sucul) 20t 8.6h maliyet 1033.7 ekip 40.0 bedel 146000
+36>37 sea/std  yok (kargo 20, liman 2)
+36>37 sea/env  yok (kargo 20, liman 2)
+36>37 sea/light Kapalı gövde: malzeme için araştırma gerekli: Hafif alaşımlar,Pervane (su): malzeme için araştırma gerekli: Hafif alaşımlar,Yük bölmesi + küçük depo: malzeme için araştırma gerekli: Hafif alaşımlar yok (kargo 20, liman 2)
+36>37 sea/tough Kapalı gövde: malzeme için araştırma gerekli: Hafif alaşımlar,Pervane (su): malzeme için araştırma gerekli: Hafif alaşımlar,Yük bölmesi + küçük depo: malzeme için araştırma gerekli: Hafif alaşımlar yok (kargo 20, liman 2)
+36>37 sea/range  yok (kargo 20, liman 2)
+36>37 sea/solvent  yok (kargo 20, liman 2)
+36>37 sub/std  yok (kargo 20, liman 2)
+36>37 sub/light Kapalı gövde: malzeme için araştırma gerekli: Hafif alaşımlar,Pervane (su): malzeme için araştırma gerekli: Hafif alaşımlar,Yük bölmesi + küçük depo: malzeme için araştırma gerekli: Hafif alaşımlar,Basınç kabuğu: malzeme için araştırma gerekli: Hafif alaşımlar yok (kargo 20, liman 2)
+36>37 sub/tough Kapalı gövde: malzeme için araştırma gerekli: Hafif alaşımlar,Pervane (su): malzeme için araştırma gerekli: Hafif alaşımlar,Yük bölmesi + küçük depo: malzeme için araştırma gerekli: Hafif alaşımlar,Basınç kabuğu: malzeme için araştırma gerekli: Hafif alaşımlar yok (kargo 20, liman 2)
+36>37 sub/range  yok (kargo 20, liman 2)
+36>37 sub/solvent  yok (kargo 20, liman 2)
+36>37 air/std araştırma gerekli: Kara yaşam desteği (uçak karadan kalkar; türünüz sucul) 4t 6.0h maliyet 5601.1 ekip 40.0 bedel 296000
+36>37 air/env araştırma gerekli: Kara yaşam desteği (uçak karadan kalkar; türünüz sucul) 4t 6.2h maliyet 1504.1 ekip 40.0 bedel 318000
+36>37 air/light araştırma gerekli: Kara yaşam desteği (uçak karadan kalkar; türünüz sucul),Uçak gövdesi: malzeme için araştırma gerekli: Hafif alaşımlar,Geniş kanat ve pervane: malzeme için araştırma gerekli: Hafif alaşımlar,Hava yük bölmesi + büyük depo: malzeme için araştırma gerekli: Hafif alaşımlar 4t 5.4h maliyet 5586.4 ekip 40.0 bedel 380000
+36>37 air/tough araştırma gerekli: Kara yaşam desteği (uçak karadan kalkar; türünüz sucul),Uçak gövdesi: malzeme için araştırma gerekli: Hafif alaşımlar,Geniş kanat ve pervane: malzeme için araştırma gerekli: Hafif alaşımlar,Hava yük bölmesi + büyük depo: malzeme için araştırma gerekli: Hafif alaşımlar 4t 5.8h maliyet 5595.9 ekip 40.0 bedel 378000
+36>37 air/range araştırma gerekli: Kara yaşam desteği (uçak karadan kalkar; türünüz sucul) 4t 6.5h maliyet 5614.1 ekip 40.0 bedel 319000
+36>37 air/solvent araştırma gerekli: Kara yaşam desteği (uçak karadan kalkar; türünüz sucul) 4t 3.1h maliyet 5679.4 ekip 40.0 bedel 254000
+36>37 air/rotor araştırma gerekli: Kara yaşam desteği (uçak karadan kalkar; türünüz sucul),Yoğun hücreli tahrik: araştırma gerekli (B_STORAGE) 4t 6.3h maliyet 5604.8 ekip 40.0 bedel 344000
+36>37 air/jet araştırma gerekli: Kara yaşam desteği (uçak karadan kalkar; türünüz sucul),Jet ve ok kanat: araştırma gerekli (B_PROPELLANT) 4t 10.0h maliyet 5712.0 ekip 40.0 bedel 326000
+37>39 land/std kara aracı için Kara yaşam desteği araştırması gerekli (türünüz sucul) 20t 21.6h maliyet 2035.0 ekip 80.0 bedel 150000
+37>39 land/env kara aracı için Kara yaşam desteği araştırması gerekli (türünüz sucul) 20t 22.7h maliyet 34.8 ekip 80.0 bedel 172000
+37>39 land/light kara aracı için Kara yaşam desteği araştırması gerekli (türünüz sucul),Hafif şasi: malzeme için araştırma gerekli: Hafif alaşımlar,Palet: malzeme için araştırma gerekli: Hafif alaşımlar,Yük bölmesi + küçük depo: malzeme için araştırma gerekli: Hafif alaşımlar 20t 18.8h maliyet 2031.9 ekip 80.0 bedel 284000
+37>39 land/tough kara aracı için Kara yaşam desteği araştırması gerekli (türünüz sucul),Hafif şasi: malzeme için araştırma gerekli: Hafif alaşımlar,Palet: malzeme için araştırma gerekli: Hafif alaşımlar,Yük bölmesi + küçük depo: malzeme için araştırma gerekli: Hafif alaşımlar 20t 20.6h maliyet 2033.8 ekip 80.0 bedel 270000
+37>39 land/range kara aracı için Kara yaşam desteği araştırması gerekli (türünüz sucul) 20t 27.1h maliyet 2041.3 ekip 80.0 bedel 233000
+37>39 land/solvent kara aracı için Kara yaşam desteği araştırması gerekli (türünüz sucul) 20t 16.2h maliyet 2067.2 ekip 80.0 bedel 146000
+37>39 sea/std  yok (kargo 20, liman 0)
+37>39 sea/env  yok (kargo 20, liman 0)
+37>39 sea/light Kapalı gövde: malzeme için araştırma gerekli: Hafif alaşımlar,Pervane (su): malzeme için araştırma gerekli: Hafif alaşımlar,Yük bölmesi + küçük depo: malzeme için araştırma gerekli: Hafif alaşımlar yok (kargo 20, liman 0)
+37>39 sea/tough Kapalı gövde: malzeme için araştırma gerekli: Hafif alaşımlar,Pervane (su): malzeme için araştırma gerekli: Hafif alaşımlar,Yük bölmesi + küçük depo: malzeme için araştırma gerekli: Hafif alaşımlar yok (kargo 20, liman 0)
+37>39 sea/range  yok (kargo 20, liman 0)
+37>39 sea/solvent  yok (kargo 20, liman 0)
+37>39 sub/std  yok (kargo 20, liman 0)
+37>39 sub/light Kapalı gövde: malzeme için araştırma gerekli: Hafif alaşımlar,Pervane (su): malzeme için araştırma gerekli: Hafif alaşımlar,Yük bölmesi + küçük depo: malzeme için araştırma gerekli: Hafif alaşımlar,Basınç kabuğu: malzeme için araştırma gerekli: Hafif alaşımlar yok (kargo 20, liman 0)
+37>39 sub/tough Kapalı gövde: malzeme için araştırma gerekli: Hafif alaşımlar,Pervane (su): malzeme için araştırma gerekli: Hafif alaşımlar,Yük bölmesi + küçük depo: malzeme için araştırma gerekli: Hafif alaşımlar,Basınç kabuğu: malzeme için araştırma gerekli: Hafif alaşımlar yok (kargo 20, liman 0)
+37>39 sub/range  yok (kargo 20, liman 0)
+37>39 sub/solvent  yok (kargo 20, liman 0)
+37>39 air/std araştırma gerekli: Kara yaşam desteği (uçak karadan kalkar; türünüz sucul) 4t 10.7h maliyet 11194.4 ekip 80.0 bedel 296000
+37>39 air/env araştırma gerekli: Kara yaşam desteği (uçak karadan kalkar; türünüz sucul) 4t 11.2h maliyet 3000.5 ekip 80.0 bedel 318000
+37>39 air/light araştırma gerekli: Kara yaşam desteği (uçak karadan kalkar; türünüz sucul),Uçak gövdesi: malzeme için araştırma gerekli: Hafif alaşımlar,Geniş kanat ve pervane: malzeme için araştırma gerekli: Hafif alaşımlar,Hava yük bölmesi + büyük depo: malzeme için araştırma gerekli: Hafif alaşımlar 4t 9.5h maliyet 11165.5 ekip 80.0 bedel 380000
+37>39 air/tough araştırma gerekli: Kara yaşam desteği (uçak karadan kalkar; türünüz sucul),Uçak gövdesi: malzeme için araştırma gerekli: Hafif alaşımlar,Geniş kanat ve pervane: malzeme için araştırma gerekli: Hafif alaşımlar,Hava yük bölmesi + büyük depo: malzeme için araştırma gerekli: Hafif alaşımlar 4t 10.3h maliyet 11184.5 ekip 80.0 bedel 378000
+37>39 air/range araştırma gerekli: Kara yaşam desteği (uçak karadan kalkar; türünüz sucul) 4t 11.7h maliyet 11220.0 ekip 80.0 bedel 319000
+37>39 air/solvent araştırma gerekli: Kara yaşam desteği (uçak karadan kalkar; türünüz sucul) 4t 4.2h maliyet 11343.0 ekip 80.0 bedel 254000
+37>39 air/rotor araştırma gerekli: Kara yaşam desteği (uçak karadan kalkar; türünüz sucul),Yoğun hücreli tahrik: araştırma gerekli (B_STORAGE) 4t 11.5h maliyet 11206.7 ekip 80.0 bedel 344000
+37>39 air/jet araştırma gerekli: Kara yaşam desteği (uçak karadan kalkar; türünüz sucul),Jet ve ok kanat: araştırma gerekli (B_PROPELLANT) 4t 18.4h maliyet 11408.5 ekip 80.0 bedel 326000
+37>46 land/std kara aracı için Kara yaşam desteği araştırması gerekli (türünüz sucul) yok (kargo 20, liman 0)
+37>46 land/env kara aracı için Kara yaşam desteği araştırması gerekli (türünüz sucul) yok (kargo 20, liman 0)
+37>46 land/light kara aracı için Kara yaşam desteği araştırması gerekli (türünüz sucul),Hafif şasi: malzeme için araştırma gerekli: Hafif alaşımlar,Palet: malzeme için araştırma gerekli: Hafif alaşımlar,Yük bölmesi + küçük depo: malzeme için araştırma gerekli: Hafif alaşımlar yok (kargo 20, liman 0)
+37>46 land/tough kara aracı için Kara yaşam desteği araştırması gerekli (türünüz sucul),Hafif şasi: malzeme için araştırma gerekli: Hafif alaşımlar,Palet: malzeme için araştırma gerekli: Hafif alaşımlar,Yük bölmesi + küçük depo: malzeme için araştırma gerekli: Hafif alaşımlar yok (kargo 20, liman 0)
+37>46 land/range kara aracı için Kara yaşam desteği araştırması gerekli (türünüz sucul) yok (kargo 20, liman 0)
+37>46 land/solvent kara aracı için Kara yaşam desteği araştırması gerekli (türünüz sucul) yok (kargo 20, liman 0)
+37>46 sea/std  yok (kargo 20, liman 0)
+37>46 sea/env  yok (kargo 20, liman 0)
+37>46 sea/light Kapalı gövde: malzeme için araştırma gerekli: Hafif alaşımlar,Pervane (su): malzeme için araştırma gerekli: Hafif alaşımlar,Yük bölmesi + küçük depo: malzeme için araştırma gerekli: Hafif alaşımlar yok (kargo 20, liman 0)
+37>46 sea/tough Kapalı gövde: malzeme için araştırma gerekli: Hafif alaşımlar,Pervane (su): malzeme için araştırma gerekli: Hafif alaşımlar,Yük bölmesi + küçük depo: malzeme için araştırma gerekli: Hafif alaşımlar yok (kargo 20, liman 0)
+37>46 sea/range  yok (kargo 20, liman 0)
+37>46 sea/solvent  yok (kargo 20, liman 0)
+37>46 sub/std  yok (kargo 20, liman 0)
+37>46 sub/light Kapalı gövde: malzeme için araştırma gerekli: Hafif alaşımlar,Pervane (su): malzeme için araştırma gerekli: Hafif alaşımlar,Yük bölmesi + küçük depo: malzeme için araştırma gerekli: Hafif alaşımlar,Basınç kabuğu: malzeme için araştırma gerekli: Hafif alaşımlar yok (kargo 20, liman 0)
+37>46 sub/tough Kapalı gövde: malzeme için araştırma gerekli: Hafif alaşımlar,Pervane (su): malzeme için araştırma gerekli: Hafif alaşımlar,Yük bölmesi + küçük depo: malzeme için araştırma gerekli: Hafif alaşımlar,Basınç kabuğu: malzeme için araştırma gerekli: Hafif alaşımlar yok (kargo 20, liman 0)
+37>46 sub/range  yok (kargo 20, liman 0)
+37>46 sub/solvent  yok (kargo 20, liman 0)
+37>46 air/std araştırma gerekli: Kara yaşam desteği (uçak karadan kalkar; türünüz sucul) 4t 43.4h maliyet 50347.5 ekip 280.0 bedel 296000
+37>46 air/env araştırma gerekli: Kara yaşam desteği (uçak karadan kalkar; türünüz sucul) 4t 45.7h maliyet 13475.6 ekip 280.0 bedel 318000
+37>46 air/light araştırma gerekli: Kara yaşam desteği (uçak karadan kalkar; türünüz sucul),Uçak gövdesi: malzeme için araştırma gerekli: Hafif alaşımlar,Geniş kanat ve pervane: malzeme için araştırma gerekli: Hafif alaşımlar,Hava yük bölmesi + büyük depo: malzeme için araştırma gerekli: Hafif alaşımlar 4t 38.3h maliyet 50220.0 ekip 280.0 bedel 380000
+37>46 air/tough araştırma gerekli: Kara yaşam desteği (uçak karadan kalkar; türünüz sucul),Uçak gövdesi: malzeme için araştırma gerekli: Hafif alaşımlar,Geniş kanat ve pervane: malzeme için araştırma gerekli: Hafif alaşımlar,Hava yük bölmesi + büyük depo: malzeme için araştırma gerekli: Hafif alaşımlar 4t 41.7h maliyet 50304.7 ekip 280.0 bedel 378000
+37>46 air/range araştırma gerekli: Kara yaşam desteği (uçak karadan kalkar; türünüz sucul) 4t 48.0h maliyet 50460.5 ekip 280.0 bedel 319000
+37>46 air/solvent araştırma gerekli: Kara yaşam desteği (uçak karadan kalkar; türünüz sucul) 4t 13.0h maliyet 50988.6 ekip 280.0 bedel 254000
+37>46 air/rotor araştırma gerekli: Kara yaşam desteği (uçak karadan kalkar; türünüz sucul),Yoğun hücreli tahrik: araştırma gerekli (B_STORAGE) 4t 47.9h maliyet 50419.8 ekip 280.0 bedel 344000
+37>46 air/jet araştırma gerekli: Kara yaşam desteği (uçak karadan kalkar; türünüz sucul),Jet ve ok kanat: araştırma gerekli (B_PROPELLANT) yok (kargo 4, liman 0)

@@ -1,0 +1,14 @@
+{
+ "early": "Yeni taşıyıcı şu an kendini ödemez: ekipler ve eldeki araçlar yetiyor.",
+ "now": "Öneri: Kara taşıyıcısı, düzenli yükte ekipten ucuz: günde ~43 t, 7 kişiyi serbest bırakır, ~104 günde bedelini çıkarır (0 taşıyıcı var)",
+ "h": 134,
+ "end": {
+  "fleet": [
+   [
+    "land",
+    53
+   ]
+  ],
+  "finals": 1
+ }
+}

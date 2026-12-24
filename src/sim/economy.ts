@@ -56,6 +56,7 @@ import { crewShare, restHour, type HourOf } from './rest';
 import { aimed, demands, finalsHour, holdOf, plantWanted, RECOVERY } from './finals';
 import { kitDay, kitRate } from './kits';
 import { awaited, carryHome, haulHour, release, setAside } from './haul';
+import { investDay } from './haulView';
 import { askAt, book, fuelCap, giveBack, groundId, handOf, lies, onHand, openStore, pairs, placeOn, put, Rooms, SOLID_BASE, SOLID_PER_STORAGE, storeCap, storeOf, sumOf, tileStore, useAt } from './stores';
 import { applyRework, FILL_T, filling, heapAdd, heapFill, heapMine, planRework, REWORK, type Rework } from './tailings';
 import { LAB_ORDER, buildingLock, canCrossBuild, canExcavate, canMineRare, canSeparate, claimSite, labOutput, LAB_TYPES, LAB_RATE, researchHour, techRate, type LabInput } from './research';
@@ -2657,7 +2658,8 @@ export function updateEconomy(state: GameState, hour: number, events: TickEvent[
     for (const col of st.life.colonies) {
       if (hour % 1440 === 0) kitDay(findBody(state, col.bodyId)!, st.id, col, holdOf(state, st, col));
       const f = colonyFlows(state, st, col, hour);
-      haulHour(state, st, body0(state, col), col, f.haulCrew);
+      haulHour(state, st, body0(state, col), col, f.haulCrew, f);
+      if (hour % 1440 === 720) investDay(state, st, col);
       progressOrders(state, st, col, f, events);
       trainingHour(state, st, col, events);
       const plan = planHour(state, st, col, f, hour, true, ledger);

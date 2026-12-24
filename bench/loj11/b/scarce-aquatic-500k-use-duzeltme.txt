@@ -1,0 +1,8 @@
+== duzeltme aquatic 500000 t1-b kıtlık 200, 365 gün, karo 38, üretilen {"mined":49227,"made":12106,"firstMined":60,"firstMade":240,"refined":11301,"firstRefined":3480,"env":{"stone":35554,"clay":8641,"organic":5917,"rust":2007},"rework":50}
+  ödenen {"bina:build":{"n":102,"steel":1355,"components":0},"bina:hull":{"n":23,"steel":0,"components":0},"bina:claim":{"n":8,"steel":160,"components":0},"araç:build":{"n":10,"steel":264,"components":80},"araç:retrofit":{"n":5,"steel":26,"components":23},"bina:excavate":{"n":5,"steel":130,"components":0}}
+  gün 60: araç 10, toplam km 354022, onarım 115 bileşen, görev {"idle":10}
+  gün 120: araç 10, toplam km 417195, onarım 115 bileşen, görev {"idle":10}
+  gün 180: araç 10, toplam km 417195, onarım 115 bileşen, görev {"idle":10}
+  gün 240: araç 10, toplam km 438461, onarım 115 bileşen, görev {"idle":10}
+  gün 300: araç 10, toplam km 480994, onarım 115 bileşen, görev {"idle":10}
+  gün 360: araç 10, toplam km 521026, onarım 115 bileşen, görev {"idle":10}

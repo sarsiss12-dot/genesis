@@ -222,7 +222,7 @@ export function teamsWanted(col: Pick<Colony, 'loads' | 'haul'>, population: num
   if (!col.loads) return { all: 0, soon: 0 };
   let wait = 0;
   let soon = 0;
-  for (const l of col.loads) if (l.step === 'ready' && l.a !== l.b && l.unit === undefined) {
+  for (const l of col.loads) if (l.step === 'ready' && l.a !== l.b && l.unit === undefined && !l.ride) {
     const t = sumOf(l.stock);
     wait += t;
     if (l.for !== 'clear' || rank(tick, l, col.haul) > 1) soon += t;

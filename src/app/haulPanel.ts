@@ -3,8 +3,8 @@
  * their estimated arrival. Nothing here has to be touched for goods to move: the choices are wishes on top of the automation.
  */
 import { figuresOf } from '../sim/vehicles';
-import { aboard, carriers, type HaulCommand } from '../sim/carriers';
-import { haulTotals, haulTroubles, lanes, localLine, peopleOn, placeAt, places, type HaulAct, type LaneFilter } from '../sim/haulView';
+import { aboard, carriers, type CarrierAdvice, type HaulCommand } from '../sim/carriers';
+import { carrierOffer, haulTotals, haulTroubles, lanes, localLine, peopleOn, placeAt, places, type HaulAct, type LaneFilter } from '../sim/haulView';
 import { MATERIAL_GLYPH, MATERIAL_LABEL } from '../sim/economy';
 import { findBody } from '../sim/orbit';
 import { unitEtaH } from '../sim/assign';
@@ -67,7 +67,7 @@ export function haulPanel(pane: HTMLElement, state: GameState, st: PoliticalStat
   el(pane, 'p', 'hint', `Kapasite ${n(tot.lying)}/${n(tot.cap)} t · taşıma ekibi ${tot.teams.busy}/${tot.teams.max}${tot.aboard ? ` · araçta ${n(tot.aboard)} t` : ''}${tot.gate ? ` · dolu kapıda ${n(tot.gate)} t` : ''}`, 'eh-cap');
   // ---- what is in the way, and the way out
   const why = el(pane, 'div', '', '', 'eh-why');
-  const troubles = haulTroubles(state, st, col, people);
+  const troubles = haulTroubles(state, st, col);
   if (!troubles.length) el(why, 'p', 'hint', 'Taşımada darboğaz yok.');
   for (const t of troubles) {
     const row = el(why, 'div', 'lp-row ep-gap');
@@ -75,6 +75,14 @@ export function haulPanel(pane: HTMLElement, state: GameState, st: PoliticalStat
     el(row, 'span', 'warn', t.text);
     if (t.act) actButton(row, t.act, st, col, send);
   }
+  // ---- does another carrier pay for itself (sim/freight; the AI asks the same)
+  const offer = carrierOffer(state, st, col);
+  const inv = el(pane, 'div', 'lp-row', '', 'eh-offer');
+  el(inv, 'span', 'eh-grow', offer ? `Öneri: ${readyName(offer.cls, 'transport', offer.tpl as never)}, ${offerText(offer)}` : 'Yeni taşıyıcı şu an kendini ödemez: ekipler ve eldeki araçlar yetiyor.', 'eh-offer-text').title = 'Ekip saati, enerji/yakıt, aşınma, yükleme ve yol süresi ile aracın bedeli aynı ölçüyle karşılaştırılır.';
+  if (offer && !troubles.some((t) => t.act?.kind === 'carrier')) actButton(inv, { kind: 'carrier', advice: offer }, st, col, send);
+  const leave = button(inv, col.invest ? '✓ Kendiliğinden' : 'Kendiliğinden', col.invest ? 'Kendini ödeyen taşıyıcıyı otomasyon sipariş ediyor; kapat' : 'Kendini ödeyen taşıyıcıyı otomasyon günde bir kez sipariş etsin', () => send({ type: 'haul', op: 'invest', bodyId: body.id, on: !col.invest }), 'eh-invest');
+  leave.classList.toggle('active', !!col.invest);
+  leave.setAttribute('aria-pressed', String(!!col.invest));
 
   // ---- what lies where
   const all = places(st, body, col);
@@ -163,6 +171,7 @@ export function haulPanel(pane: HTMLElement, state: GameState, st: PoliticalStat
     const v = u.vehicle!;
     const row = el(d, 'div', 'lp-row eh-unit');
     row.dataset.unit = String(u.id);
+    if (v.legs) row.dataset.legs = v.legs.map(([s]) => s).join(',');
     el(row, 'span', 'eh-grow', `#${u.id} · ${figuresOf(body, v).cargoT} t${v.haulT ? ` · ${v.haulT} t yüklü` : ''}${v.run ? ` · rota s${v.run.a} → s${v.run.b}` : ''}${v.why ? ` · ${v.why}` : ''}`);
     button(row, v.lock ? '🔒 Benim' : 'Ayır', v.lock ? `#${u.id} aracını otomasyona geri ver` : `#${u.id} aracını kendime ayır (otomatik yük almaz)`, () => send({ type: 'haul', op: 'lock', unitIds: [u.id], on: !v.lock }), 'eh-lock');
     if (v.run) button(row, 'Rotayı bitir', `#${u.id} rotasını bitir`, () => send({ type: 'haul', op: 'route', unitId: u.id }), 'eh-route-end');
@@ -201,11 +210,13 @@ export function haulPanel(pane: HTMLElement, state: GameState, st: PoliticalStat
   if (no) el(d, 'p', 'hint', no, 'eh-send-why');
 }
 
+/** The figures behind a proposed carrier, in a line. */
+const offerText = (a: CarrierAdvice): string => `${a.why}: günde ~${Math.round(a.tpd)} t${a.people ? `, ${a.people} kişiyi serbest bırakır` : ''}${a.days ? `, ~${a.days} günde bedelini çıkarır` : ''} (${a.have} taşıyıcı var)`;
 function actButton(row: HTMLElement, a: HaulAct, st: PoliticalState, col: Colony, send: (cmd: Envelope['cmd']) => void): void {
   if (a.kind === 'carrier') {
-    const { cls, tpl, tph, have, want } = a.advice;
+    const { cls, tpl } = a.advice;
     const name = readyName(cls, 'transport', tpl as never);
-    button(row, 'Üret: taşıyıcı', `${name} için nihai emir ver (~${tph} t/sa; ${have} var, öneri ${want})`, () => send({ type: 'final', op: 'add', bodyId: col.bodyId, cls, role: 'transport', ...(tpl === 'std' ? {} : { tpl: tpl as never }), count: 1, prio: 2 }), 'eh-act-carrier');
+    button(row, 'Üret: taşıyıcı', `${name} için nihai emir ver: ${offerText(a.advice)}`, () => send({ type: 'final', op: 'add', bodyId: col.bodyId, cls, role: 'transport', ...(tpl === 'std' ? {} : { tpl: tpl as never }), count: 1, prio: 2 }), 'eh-act-carrier');
   } else if (a.kind === 'free') button(row, 'Kilidi aç', `Sektör ${a.sector} deposunu otomasyona aç`, () => send({ type: 'haul', op: 'keep', bodyId: col.bodyId, sector: a.sector, on: false }), 'eh-act-free');
   else if (a.kind === 'auto') button(row, 'Otomatiğe al', 'Taşımayı otomatiğe al', () => send({ type: 'haul', op: 'mode', bodyId: col.bodyId, mode: 'auto' }), 'eh-act-auto');
   else gapButton(row, a, st, col, send);

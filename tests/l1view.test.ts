@@ -34,7 +34,7 @@ const load = (w: Mine, a: number, b: number, m: Material, t: number, more = {}) 
   draw(w.col, s, m, t, lot);
   return newLoad(w.s.state, w.col, s, b, lot, { for: 'manual', prio: 1, ...more });
 };
-const why = (w: Mine) => haulTroubles(w.s.state, w.st, w.col, peopleOn(w.body, w.st.id));
+const why = (w: Mine) => haulTroubles(w.s.state, w.st, w.col);
 
 describe('LOJİSTİK-1 C: what the player is told', () => {
   it('the total is a figure of what lies, waits and travels; it is the derived stock plus what is under way, in every hour', () => {

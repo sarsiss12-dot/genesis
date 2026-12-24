@@ -20,6 +20,9 @@ const JOBS = [
   ['natural-land', small, (p, u, c) => natural(p, u, c, { n: 'land', seed: 't1-a-b' })],
   ['natural-sea', wide, (p, u, c) => natural(p, u, c, { n: 'sea', seed: 'k1-ui', sea: true })],
   ['natural-bio', small, (p, u, c) => natural(p, u, c, { n: 'bio', seed: 't1-a-b', bio: true })],
+  // Stage B: who carries. Both worlds are natural runs led by the AI up to the moment that is looked at (declared), then the player's.
+  ['offer', small, (p, u, c) => offer(p, u, c, { n: '640x360', seed: 'l1-a' })],
+  ['stops', wide, (p, u, c) => stops(p, u, c, { n: '863x360', seed: 'f40-s', pop: 3000 })],
 ];
 export async function runL11(browser, baseUrl, outDir, check) {
   await mkdir(SHOTS, { recursive: true });
@@ -210,4 +213,67 @@ async function natural(page, baseUrl, check, c) {
   const r = { world: c, at, taps: count.taps, panels: count.panels, seconds: Math.round((Date.now() - t0) / 1000), log, pre, end };
   check(`l11 natural (${n}): from an untouched start structural alloy, components and light alloy are made by taps on what the detail proposes`, goals.every(([m]) => at[m] !== undefined) && !end.neg, JSON.stringify({ at, taps: count.taps, finals: end.finals }));
   return r;
+}
+
+const lead = (page, who) => run(page, 'g.session.submit({ issuer: "host", cmd: { type: "setController", stateId: g.player, controller: a } })', who);
+const haulTab = async (page) => {
+  await page.evaluate(() => window.__genesis.game.economyPanel.toggle(true, 'haul'));
+  await page.waitForSelector(`${P} [data-role="eh-offer"]`);
+};
+/** What another carrier would save, said with its figures; the player's leave; and it is bought, built and used. */
+async function offer(page, baseUrl, check, c) {
+  const { n } = c;
+  await start(page, baseUrl, c);
+  await haulTab(page);
+  const say = () => text(page, `${P} [data-role="eh-offer-text"]`);
+  const early = await say();
+  // The player zones the own land and leaves the rest to the automation, until a carrier would pay.
+  await run(page, 'for (const q of b.sectors) if (q.owner === g.player) g.session.submit({ issuer: g.player, cmd: { type: "zone", bodyId: b.id, op: "add", from: q.index, to: q.index, kind: "mixed", auto: "full", budget: 20000 } })');
+  await lead(page, 'human');
+  let day = 0;
+  for (; day < 45 && !/günde ~/.test(await say()); day++) {
+    await run(page, 'const r = st.research; if (!r.projects.length) for (const t of ["C_VEHICLES", "B_LOGISTICS", "B_MATERIALS"]) if (g.session.submit({ issuer: g.player, cmd: { type: "research", op: "start", tech: t } }).ok) break;');
+    await hours(page, 24);
+    await haulTab(page);
+  }
+  await page.locator(`${P} [data-role="eh-offer"]`).scrollIntoViewIfNeeded();
+  const now = await say();
+  await shot(page, 'c1-offer', n);
+  await page.locator(`${P} [data-role="eh-invest"]`).tap();
+  await hours(page, 1);
+  const on = await run(page, 'return !!col.invest');
+  const fits = await page.evaluate((P) => [...document.querySelectorAll(`${P} [data-role="eh-offer"], ${P} [data-role="eh-offer"] *`)].every((e) => e.getBoundingClientRect().right <= document.querySelector(P).getBoundingClientRect().right + 1), P);
+  await shot(page, 'c2-leave', n);
+  check(`l11 (${n}): without regular loads no carrier is proposed; with them the proposal names tonnes a day, people freed and the days it pays in, and one tap leaves it to the automation`, /ödemez/.test(early) && /günde ~\d+ t/.test(now) && /günde bedelini çıkarır/.test(now) && on && fits, JSON.stringify({ early, day, now, on, fits }));
+  const h = await hours(page, 24 * 30, 'g.state.units.some((u) => u.owner === g.player && (u.vehicle?.log?.hauled ?? 0) >= 40)');
+  const end = await run(page, 'return { fleet: g.state.units.filter((u) => u.owner === g.player && u.vehicle).map((u) => [u.vehicle.look.cls, u.vehicle.log?.hauled ?? 0]), finals: (col.finals ?? []).length }');
+  await haulTab(page);
+  await page.locator(`${P} [data-role="eh-hand"] summary`).tap().catch(() => {});
+  await wait(page);
+  await shot(page, 'c3-used', n);
+  check(`l11 (${n}): the leave alone led to a carrier that was paid, built and carried 40 t within 30 days`, end.fleet.some(([, t]) => t >= 40), JSON.stringify({ h, ...end }));
+  return { early, now, h, end };
+}
+/** A natural world whose carriers go farther than one tank: the stops are said where the vehicle is looked at. */
+async function stops(page, baseUrl, check, c) {
+  const { n } = c;
+  await start(page, baseUrl, c);
+  await lead(page, 'ai');
+  const h = await hours(page, 24 * 45, 'g.state.units.some((u) => u.owner === g.player && u.vehicle?.legs && u.vehicle.haulT)');
+  await lead(page, 'human');
+  const v = await run(page, 'const u = g.state.units.find((u) => u.owner === g.player && u.vehicle?.legs); return u ? { id: u.id, legs: u.vehicle.legs, fuel: u.vehicle.fuel, haulT: u.vehicle.haulT, why: u.vehicle.why } : null');
+  if (!v) return check(`l11 (${n}): a carrier goes over several depots in a natural run`, false, `${h} h`);
+  await page.evaluate(() => { const g = window.__genesis.game; g.economyPanel.toggle(false); g.hudUi.setOverlay('haul', true); });
+  await page.waitForFunction(() => !/KEŞFEDİLDİ/.test(document.body.innerText), null, { timeout: 15_000 }).catch(() => {});
+  await wait(page, 500);
+  await shot(page, 'd1-stops-map', n);
+  await haulTab(page);
+  await page.locator(`${P} [data-role="eh-hand"] summary`).tap();
+  const row = page.locator(`${P} .eh-unit[data-unit="${v.id}"]`);
+  await row.scrollIntoViewIfNeeded();
+  await wait(page);
+  const said = await row.textContent();
+  await shot(page, 'd2-stops-list', n);
+  check(`l11 (${n}): a carrier on its way over depots says where it fills up and how much is set aside for it`, v.legs.every(([s, kg]) => said.includes(`s${s} (${kg}`)), JSON.stringify({ h, v, said }));
+  return { h, v, said };
 }

@@ -10,10 +10,12 @@
  *   down at a depot, never anywhere else and never twice.
  */
 import { DOCK_KW, readyTemplates } from './design';
-import { haulTicks, HANDLING_MIN, MAX_WAIT_H, MIN_LOAD_T, newLoad, perish, putBack, splitLoad, takeIn, tileKm, unbook, type Roads } from './haul';
+import { billOf, dayOf, footH, freightWays, haulerOf, noteWay, PAYS_DAYS, pricesOf, runOf, tripCost, type Hauler } from './freight';
+import { haulTicks, HANDLING_MIN, MAX_WAIT_H, MIN_LOAD_T, newLoad, perish, putBack, roadsOf, splitLoad, takeIn, tileKm, unbook, type Roads } from './haul';
+import { legsOf } from './legs';
 import { CLASS_PACE } from './pace';
 import { sectorOf } from './coords';
-import { colonyOf } from './life';
+import { colonyFlows, colonyOf } from './life';
 import { findBody } from './orbit';
 import { MATERIAL_LABEL } from './economy';
 import { draw, groundId, HAUL_TEAM_T, placeOn, rank, roomOf, storesAt, sumOf } from './stores';
@@ -22,6 +24,8 @@ import { asLook, classPass, depotTiles, facilities, spawnSector, docks, dockSpot
 
 /** A vehicle is taken although the teams would be there so many hours sooner: it spares their people. */
 export const VEHICLE_SLACK_H = 3;
+/** Goods that only make room in a yard may be so much later with a vehicle when it is the cheaper way. */
+export const CLEAR_SLACK_H = 48;
 /** Hours before a load or a vehicle that could not go is tried again. */
 export const RETRY_H = 6;
 /** Hours in a row of waiting goods or worn-out teams before a carrier is asked for. */
@@ -29,13 +33,9 @@ export const STRAIN_H = 12;
 export const STRAIN_MAX = 72;
 /** Tonnes that waited for hours already: that many are a bottleneck. */
 export const STRAIN_T = 20;
-/** Carriers a colony is advised to have at most, and people per carrier beyond the first two. */
-export const CARRIERS_MAX = 6;
-export const PEOPLE_PER_CARRIER = 25_000;
-/** An aircraft is proposed only where it moves more than this share of what the best way below does (permille). */
-export const AIR_GAIN = 1250;
-/** Ways looked at for vehicles in an hour. */
+/** Ways looked at for vehicles in an hour, and of these how many trips over several depots are worked out. */
 const WAYS = 12;
+const FAR_TRIPS = 8;
 const H = 60;
 
 export const hauls = (v: VehicleData): boolean => v.task.kind === 'haul' || v.resume?.kind === 'haul';
@@ -53,23 +53,31 @@ const ready = (state: GameState, u: Unit): boolean => {
 };
 
 export interface Trip {
-  /** Tonnes it can take, what the whole trip burns, and hours until the goods are there. */
+  /** Tonnes it can take, what has to be in the tank to set out, and hours until the goods are there. */
   t: number;
   need: number;
   hours: number;
+  /** What the whole trip burns, its kilometres, and the stops for fuel on it (LOJİSTİK-1.1). */
+  burn: number;
+  km: number;
+  stops: number;
   from: number;
   to: number;
 }
 const kmh = (body: Body, v: VehicleData): number => (figuresOf(body, v).speedKmh * CLASS_PACE[v.look.cls] * (500 + v.condition / 2)) / 1000;
-/** The trip of a vehicle from where it is over tile `a` to tile `b` and on to a dock with up to `t` tonnes, on one tank. Null: no way, or not on one tank. */
-export function tripOf(body: Body, u: Unit, a: number, b: number, t: number): Trip | null {
+/**
+ * The trip of a vehicle from where it is over tile `a` to tile `b` and on to a dock with up to `t` tonnes: on one tank, or
+ * (`far`) over the depots on the way (sim/legs). Null: neither.
+ */
+export function tripOf(body: Body, u: Unit, a: number, b: number, t: number, far?: { state: GameState; st: PoliticalState }): Trip | null {
   const v = u.vehicle!;
   const n = body.sectors.length;
   const from = dockSpot(body, v, a);
   const to = dockSpot(body, v, b);
   if (from === null || to === null) return null;
   const pass = classPass(body, v);
-  const r0 = route(n, sectorOf(u.angle, n), from, pass);
+  const here = sectorOf(u.angle, n);
+  const r0 = route(n, here, from, pass);
   const back = docks(body, u.owner, v, to)[0];
   if (!r0 || !back) return null;
   const empty = statsOn(v.look, body);
@@ -80,9 +88,20 @@ export function tripOf(body: Body, u: Unit, a: number, b: number, t: number): Tr
     if (s.flight && !s.flight.ok) return null;
     const r = route(n, from, to, classPass(body, laden));
     if (!r) return null;
-    const need = Math.ceil(((fuelFor(body, tripBurn(empty), r0.dist + back.dist) + fuelFor(body, tripBurn(s), r.dist)) * SAFETY_PERMILLE) / 1000) + 3 * s.climb;
-    if (need > empty.fuelCap) return null;
-    return { t: k, need, hours: (r0.dist * tileKm(body)) / kmh(body, v) + (r.dist * tileKm(body)) / kmh(body, laden) + (2 * HANDLING_MIN) / H, from, to };
+    const burn = fuelFor(body, tripBurn(empty), r0.dist + back.dist) + fuelFor(body, tripBurn(s), r.dist);
+    const need = Math.ceil((burn * SAFETY_PERMILLE) / 1000) + 3 * s.climb;
+    const km = (r0.dist + r.dist + back.dist) * tileKm(body);
+    const hours = (r0.dist * tileKm(body)) / kmh(body, v) + (r.dist * tileKm(body)) / kmh(body, laden) + (2 * HANDLING_MIN) / H;
+    if (need <= empty.fuelCap) return { t: k, need, hours, burn: burn + 3 * s.climb, km, stops: 0, from, to };
+    if (!far) return null;
+    const docked = (i: number) => docks(body, u.owner, v, i)[0]?.dist === 0;
+    const out = r0.dist ? legsOf(far.state, far.st, body, u, here, from, 0, v.fuel, docked(here)) : null;
+    if (r0.dist && !out) return null;
+    const on = legsOf(far.state, far.st, body, u, from, to, k, out ? out.left : v.fuel, docked(from));
+    if (!on) return null;
+    const stops = (out?.stops.length ?? 0) + on.stops.length;
+    const total = (out?.burn ?? 0) + on.burn;
+    return { t: k, need: out ? out.first : on.first, hours: hours + (empty.carrier === 'battery' ? total / DOCK_KW : stops), burn: total, km, stops, from, to };
   };
   // The more it carries, the more it burns and the lower it flies: the most that still goes, by halving.
   let best = cap > 0 ? at(cap) : null;
@@ -112,13 +131,17 @@ function settle(state: GameState, col: Colony, fleet: readonly Unit[]): void {
 }
 
 /** One hour of the dispatcher: what waits is given to vehicles, before the teams take the rest. */
-export function assignCarriers(state: GameState, st: PoliticalState, body: Body, col: Colony, roads: Roads, teams: number): void {
+export function assignCarriers(state: GameState, st: PoliticalState, body: Body, col: Colony, roads: Roads, teams: number, hands: { idle: number; workforce: number } = { idle: 0, workforce: 1 }): void {
+  for (const l of col.loads ?? []) delete l.ride;
   const fleet = carriers(state, st.id, body);
+  if (!fleet.length) return settle(state, col, fleet);
   settle(state, col, fleet);
+  const p = pricesOf(col, hands.idle, hands.workforce);
+  let far = FAR_TRIPS;
   const by = col.haul?.mode === 'semi' ? col.haul.by : undefined;
   const free = col.haul?.mode === 'manual' ? [] : fleet.filter((u) => ready(state, u));
   if (free.length) supply(state, st, body, free);
-  if (!free.length || !col.loads) return;
+  if (!col.loads) return;
   const groups = new Map<number, Load[]>();
   const n = body.sectors.length;
   for (const l of col.loads) {
@@ -128,27 +151,41 @@ export function assignCarriers(state: GameState, st: PoliticalState, body: Body,
   }
   const top = (g: Load[]) => Math.max(...g.map((l) => rank(state.tick, l, col.haul)));
   const old = (g: Load[]) => Math.min(...g.map((l) => l.born));
-  const ways = [...groups.values()].map((g) => ({ g: g.sort((x, y) => rank(state.tick, y, col.haul) - rank(state.tick, x, col.haul) || x.born - y.born || x.id - y.id), top: top(g), old: old(g) })).sort((x, y) => y.top - x.top || x.old - y.old || x.g[0]!.id - y.g[0]!.id);
+  const ways = [...groups.values()].map((g) => ({ g: g.sort((x, y) => rank(state.tick, y, col.haul) - rank(state.tick, x, col.haul) || x.born - y.born || x.id - y.id), top: top(g), old: old(g), serve: new Set(col.loads!.filter((l) => l.unit !== undefined && l.a === g[0]!.a && l.b === g[0]!.b).map((l) => l.unit!)) })).sort((x, y) => y.top - x.top || x.old - y.old || x.g[0]!.id - y.g[0]!.id);
   for (const w of ways.slice(0, WAYS)) {
     const { a, b } = w.g[0]!;
     let left = w.g.reduce((s, l) => s + sumOf(l.stock), 0);
     const walk = roads(a, b);
+    const clear = w.top < 2 && w.g.every((l) => l.for === 'clear');
+    // Room of the vehicles that serve this way and come back for more: such goods wait for them, as long as nothing presses.
+    let ride = clear && walk !== null && by === undefined ? fleet.reduce((s, u) => s + (w.serve.has(u.id) ? figuresOf(body, u.vehicle!).cargoT : 0), 0) : 0;
     while (free.length && left > 0) {
       if (left < MIN_LOAD_T && w.top < 2 && state.tick - w.old < MAX_WAIT_H * H) break;
       const byFoot = walk === null || teams <= 0 ? Infinity : (haulTicks(body, walk) / H) * Math.ceil(left / (teams * HAUL_TEAM_T));
       if (by === 'teams' && walk !== null) break;
+      const onFoot = walk === null ? Infinity : footH(body, walk)! * p.labour;
       let best: { u: Unit; trip: Trip; v: number } | null = null;
       let tank: Unit | null = null;
       for (const u of free) {
-        const trip = tripOf(body, u, a, b, Math.ceil(left));
+        const trip = tripOf(body, u, a, b, Math.ceil(left), far > 0 ? { state, st } : undefined);
         if (!trip) continue;
+        if (trip.stops) far--;
+        const s = figuresOf(body, u.vehicle!);
+        // Fuel that is fetched has to be far more than what fetching it burns: depots never live on each other's tanks.
+        if (s.carrier && s.carrier !== 'battery' && w.g.every((l) => l.stock[s.carrier as Material]) && trip.burn * 3 > trip.t * 1000) continue;
         if (trip.need > u.vehicle!.fuel) {
           tank ??= u;
           continue;
         }
-        if (by !== 'vehicles' && trip.hours > byFoot + VEHICLE_SLACK_H) continue;
-        // Urgent goods go with whatever brings the most of them soonest, the others with whatever takes the most at once.
-        const v = w.top >= 2 ? trip.t / trip.hours : trip.t - trip.hours / 100;
+        // LOJİSTİK-1.1: what an hour of people is worth against tank and wear (sim/freight). Where every team is out, where nobody
+        // gets there on foot, or where it is there sooner with urgent goods, the cost does not matter.
+        const gain = onFoot === Infinity ? Infinity : onFoot - tripCost(p, s, u.vehicle!.look.cls, trip.burn, trip.km, body.climate?.tempK) / trip.t;
+        if (by !== 'vehicles' && teams > 0) {
+          if (trip.hours > byFoot + (clear ? CLEAR_SLACK_H : VEHICLE_SLACK_H)) continue;
+          if (gain <= 0 && !(w.top >= 2 && trip.hours <= byFoot)) continue;
+        }
+        // Urgent goods go with whatever brings the most of them soonest, the others with whatever saves most in an hour of it.
+        const v = w.top >= 2 || gain === Infinity ? trip.t / trip.hours : 1000 + (Math.max(0, gain) * trip.t) / trip.hours;
         if (!best || v > best.v) best = { u, trip, v };
       }
       if (!best) {
@@ -158,6 +195,7 @@ export function assignCarriers(state: GameState, st: PoliticalState, body: Body,
         if (v && dock && tank!.status === 'idle' && v.task.kind === 'idle') {
           v.task = { kind: 'refuel', dock: dock.sector };
           free.splice(free.indexOf(tank!), 1);
+          if (clear) ride += figuresOf(body, v).cargoT;
           continue;
         }
         break;
@@ -174,6 +212,11 @@ export function assignCarriers(state: GameState, st: PoliticalState, body: Body,
       }
       left -= trip.t - hold;
       send(u, { kind: 'haul' });
+    }
+    for (const l of w.g) if (ride > 0 && l.step === 'ready' && l.unit === undefined && sumOf(l.stock) <= ride) {
+      l.ride = true;
+      ride -= sumOf(l.stock);
+      left -= sumOf(l.stock);
     }
     // What is left goes on foot: those teams are not there for the next way.
     if (left > 0 && walk !== null) teams -= Math.ceil(left / HAUL_TEAM_T);
@@ -274,7 +317,10 @@ export function haulRun(state: GameState, st: PoliticalState, body: Body, col: C
     if (!way(spot)) return giveUp('taşıma: yükün olduğu yere rota yok');
     if (spot !== here) return spot;
     // Loading: the goods leave the store now, the vehicle leaves next hour.
-    for (const l of mine) Object.assign(l, { step: 'way', leave: state.tick });
+    for (const l of mine) {
+      Object.assign(l, { step: 'way', leave: state.tick });
+      noteWay(col, l);
+    }
     v.haulT = mine.reduce((a, l) => a + sumOf(l.stock), 0);
     setPace(body, u);
     warn(null);
@@ -334,7 +380,7 @@ export function turnBack(state: GameState, st: PoliticalState, body: Body, col: 
 export function nextRun(state: GameState, st: PoliticalState, body: Body, col: Colony, u: Unit): void {
   const v = u.vehicle!;
   const r = v.run!;
-  const trip = tripOf(body, u, r.a, r.b, figuresOf(body, v).cargoT);
+  const trip = tripOf(body, u, r.a, r.b, figuresOf(body, v).cargoT, { state, st });
   const say = (why: string) => void (v.why = why);
   if (body.sectors[r.a]!.owner !== st.id || body.sectors[r.b]!.owner !== st.id) return say('rota: uçlardan biri artık sizin değil');
   if (!trip) return say('rota: araç yükle gidip dönemez (yol veya menzil yok)');
@@ -374,61 +420,72 @@ export interface CarrierAdvice {
   cls: VehicleClass;
   /** Ready template that suits this world. */
   tpl: string;
-  /** Tonnes an hour one of them moves on the ways that wait now. */
-  tph: number;
+  /** Tonnes a day it would take over, hours of people a day that frees, and days until it has paid for itself (0: nobody else gets there). */
+  tpd: number;
+  people: number;
+  days: number;
   have: number;
-  want: number;
   why: string;
 }
-/** The carrier that would help most now, or null: enough of them, no bottleneck, or none that could go there. */
-export function carrierAdvice(state: GameState, st: PoliticalState, body: Body, col: Colony, population: number, can: (cls: VehicleClass) => boolean = () => true): CarrierAdvice | null {
-  const strain = col.strain ?? 0;
-  if (strain < STRAIN_H) return null;
-  const want = Math.min(CARRIERS_MAX, 2 + Math.floor(population / PEOPLE_PER_CARRIER), 1 + Math.floor((strain - STRAIN_H) / 24));
+/** The longest stretch between two own docks of a class on a way: what the tank has to do when it is filled up under way. */
+const gapOn = (body: Body, owner: Id, h: Hauler) => (from: number, to: number): number | null => {
+  const n = body.sectors.length;
+  const r = route(n, from, to, h.pass);
+  if (!r) return null;
+  const at = docks(body, owner, h.look, from).map((d) => (r.dir > 0 ? (d.sector - from + n) % n : (from - d.sector + n) % n)).filter((x) => x > 0 && x <= r.dist).sort((x, y) => x - y);
+  return Math.max(...[...at, r.dist].map((x, i, l) => x - (i ? l[i - 1]! : 0)));
+};
+/**
+ * The carrier that pays for itself soonest, or null: LOJİSTİK-1.1 (DEC-0113) one cost model for the player's advice, the
+ * player's standing leave and the AI (sim/freight). What the vehicles that are there can do is taken off first, so each
+ * further one is asked about what is left; one at a time, and none while another is being made.
+ */
+export function carrierAdvice(state: GameState, st: PoliticalState, body: Body, col: Colony, can: (cls: VehicleClass) => boolean = () => true): CarrierAdvice | null {
+  const limit = PAYS_DAYS * ((col.strain ?? 0) >= STRAIN_H ? 2 : 1);
+  let best: CarrierAdvice | null = null;
+  // Where nobody gets on foot the one that moves most is worth most; else the one that pays soonest.
+  for (const a of carrierOptions(state, st, body, col, can) ?? []) if (a.days <= limit && (!best || a.days < best.days || (a.days === best.days && a.tpd > best.tpd))) best = a;
+  return best;
+}
+/** Every carrier that would save something on what is left to carry, with the days until it has paid for itself; null: nothing to ask about. */
+export function carrierOptions(state: GameState, st: PoliticalState, body: Body, col: Colony, can: (cls: VehicleClass) => boolean = () => true): CarrierAdvice[] | null {
+  const ways = freightWays(col);
+  if (!ways.length || col.haul?.by === 'teams') return null;
   const book = st.vehicles?.blueprints ?? [];
   const role = (id: Id) => book.find((b) => b.id === id)?.role;
-  const coming = (col.vehicleOrders ?? []).filter((o) => o.kind === 'build' && role(o.bp) === 'transport').length + (col.finals ?? []).filter((o) => o.kind === 'vehicle' && (o.role ?? (o.bp !== undefined ? role(o.bp) : undefined)) === 'transport').reduce((a, o) => a + Math.max(0, o.count - o.made), 0);
-  const have = carriers(state, st.id, body).length + coming;
-  if (have >= want) return null;
-  const ways = new Map<string, { a: number; b: number; t: number }>();
-  for (const l of col.loads ?? []) if (l.step !== 'back' && l.a !== l.b) {
-    const w = ways.get(`${l.a}/${l.b}`) ?? { a: l.a, b: l.b, t: 0 };
-    w.t += sumOf(l.stock);
-    ways.set(`${l.a}/${l.b}`, w);
+  if ((col.vehicleOrders ?? []).some((o) => o.kind === 'build' && role(o.bp) === 'transport') || (col.finals ?? []).some((o) => o.kind === 'vehicle' && o.made < o.count && (o.role ?? (o.bp !== undefined ? role(o.bp) : undefined)) === 'transport')) return null;
+  const f = colonyFlows(state, st, col);
+  const p = pricesOf(col, f.idle, f.workforce);
+  const roads = roadsOf(state, body, st.id);
+  const left = ways.map((w) => w.tpd);
+  const fleet = carriers(state, st.id, body).filter((u) => !u.vehicle!.lock && !u.vehicle!.run);
+  for (const u of fleet) {
+    const h = haulerOf(body, u.vehicle!.look);
+    // One that stands about could do the ways it can do: no second one for those before it is on the road itself.
+    const idle = u.status === 'idle' && u.vehicle!.task.kind === 'idle' && !aboard(col, u.id).length;
+    if (idle) ways.forEach((w, i) => runOf(body, h, p, w.a, w.b, gapOn(body, st.id, h)) && (left[i] = 0));
+    else dayOf(body, h, p, ways, left, roads, true, gapOn(body, st.id, h));
   }
-  const all = [...ways.values()].reduce((a, w) => a + w.t, 0);
-  if (!all) return null;
-  let best: CarrierAdvice | null = null;
+  const strained = (col.strain ?? 0) >= STRAIN_H;
   const style = styleOf(st);
   const n = body.sectors.length;
+  const out: CarrierAdvice[] = [];
   for (const cls of VEHICLE_CLASSES) if (can(cls)) for (const t of readyTemplates(state, st, body, cls, 'transport')) {
     if (t.issues.length || t.unfit) continue;
     const look = asLook({ cls, style, parts: t.parts, seed: 0, ...(t.mats ? { mats: t.mats } : {}), ...(t.pieces ? { pieces: t.pieces } : {}) });
-    const s = statsOn(look, body);
-    const full = statsOn(look, body, s.cargoT);
-    const pass = classPass(body, look);
+    const h = haulerOf(body, look);
     // It leaves the works that can make it (or would be built beside a depot) and has to get from there to the goods.
     const from = facilities(body, st.id, style, look).map((i) => spawnSector(body, look, i)).filter((i): i is number => i !== null);
-    let tph = 0;
-    let served = 0;
-    for (const w of ways.values()) {
-      const [p, q] = [dockSpot(body, look, w.a), dockSpot(body, look, w.b)];
-      const r = p === null || q === null ? null : route(n, p, q, pass);
-      if (!r) continue;
-      const there = from.length ? Math.min(...from.map((i) => route(n, i, p!, pass)?.dist ?? Infinity)) : 0;
-      if (there === Infinity) continue;
-      const need = fuelFor(body, tripBurn(s), Math.max(there, r.dist)) + fuelFor(body, tripBurn(full), r.dist);
-      if (need * SAFETY_PERMILLE > s.fuelCap * 1000) continue;
-      served += w.t;
-      const kmhBoth = (s.speedKmh * full.speedKmh * CLASS_PACE[cls] * 2) / Math.max(1, s.speedKmh + full.speedKmh);
-      tph += (w.t / all) * (s.cargoT / ((2 * r.dist * tileKm(body)) / kmhBoth + 2 + (s.carrier === 'battery' ? need / DOCK_KW : 0)));
-    }
-    // One that reaches only a small part of what waits is no help.
-    if (served * 3 < all) continue;
-    tph = Math.round(tph * 10) / 10;
-    if (tph > 0 && (!best || tph * 1000 > best.tph * (cls === 'air' && best.cls !== 'air' ? AIR_GAIN : 1000))) best = { cls, tpl: t.id, tph, have, want, why: `taşıma ${strain} saattir yetişmiyor` };
+    const near = left.map((v, i) => {
+      const s = dockSpot(body, look, ways[i]!.a);
+      return s !== null && (!from.length || from.some((x) => route(n, x, s, h.pass))) ? v : 0;
+    });
+    const day = dayOf(body, h, p, ways, near, roads, false, gapOn(body, st.id, h));
+    if (day.saves <= 0) continue;
+    const days = day.only ? 0 : Math.ceil(billOf(p, h.empty.cost) / day.saves);
+    out.push({ cls, tpl: t.id, tpd: Math.round(day.t * 10) / 10, people: Math.round(day.people / 24), days, have: fleet.length, why: day.only ? 'ekiplerin geçemediği yolda tek çözüm' : strained ? `taşıma ${col.strain} saattir yetişmiyor` : 'düzenli yükte ekipten ucuz' });
   }
-  return best;
+  return out;
 }
 
 // ------------------------------------------------------------------ the player's hand
@@ -437,6 +494,8 @@ export function carrierAdvice(state: GameState, st: PoliticalState, body: Body, 
 export type HaulCommand =
   /** Who decides: all automatic, automatic with the player's wishes (who carries, what first), or only what paid orders and docks need. */
   | { type: 'haul'; op: 'mode'; bodyId: Id; mode: HaulPolicy['mode'] | 'auto'; by?: 'teams' | 'vehicles'; first?: LoadFor }
+  /** LOJİSTİK-1.1: the player's leave to order a carrier wherever the cost model says it pays for itself. */
+  | { type: 'haul'; op: 'invest'; bodyId: Id; on: boolean }
   /** Keep vehicles to oneself, or give them back to the automation. */
   | { type: 'haul'; op: 'lock'; unitIds: Id[]; on: boolean }
   /** Keep the goods of a tile where they are: the automation takes nothing out of its stores but for paid orders. */
@@ -455,6 +514,8 @@ export function haulShape(c: Record<string, unknown>): string | null {
       if (!isInt(c.bodyId) || !['auto', 'semi', 'manual'].includes(c.mode as string)) return 'haul.mode needs bodyId and auto, semi or manual';
       if (c.by !== undefined && c.by !== 'teams' && c.by !== 'vehicles') return 'haul.by must be teams or vehicles';
       return c.first === undefined || (LOAD_FOR as readonly unknown[]).includes(c.first) ? null : 'haul.first unknown';
+    case 'invest':
+      return isInt(c.bodyId) && typeof c.on === 'boolean' ? null : 'haul.invest needs bodyId and on';
     case 'lock':
       return Array.isArray(c.unitIds) && c.unitIds.length > 0 && c.unitIds.length <= 64 && c.unitIds.every(isInt) && typeof c.on === 'boolean' ? null : 'haul.lock needs unitIds and on';
     case 'keep':
@@ -479,9 +540,9 @@ function hauler(state: GameState, issuer: Id, id: Id): { u: Unit; body: Body } |
   if (!figuresOf(body, u.vehicle).holdT) return `araç ${id}: yük taşıyamaz (yük bölmeli tasarım gerekir)`;
   return u.vehicle.retrofit ? `araç ${id} güncelleniyor` : { u, body };
 }
-const reach = (body: Body, u: Unit, a: number, b: number, t: number): string | null => {
-  const trip = tripOf(body, u, a, b, t);
-  return trip ? null : `araç ${u.id}: yükle oraya gidip dönemez (yol, menzil veya kaldırma yetmiyor)`;
+const reach = (state: GameState, st: PoliticalState, body: Body, u: Unit, a: number, b: number, t: number): string | null => {
+  const trip = tripOf(body, u, a, b, t, { state, st });
+  return trip ? null : `araç ${u.id}: yükle oraya gidip dönemez (yol, menzil veya kaldırma yetmiyor; yolda yakıtlı depo da yok)`;
 };
 export function haulCheck(state: GameState, issuer: Id, c: HaulCommand): string | null {
   const st = state.states.find((x) => x.id === issuer);
@@ -499,12 +560,12 @@ export function haulCheck(state: GameState, issuer: Id, c: HaulCommand): string 
     if (c.a === undefined) return h.u.vehicle!.run ? null : `araç ${c.unitId}: rotası yok`;
     if (!colonyOf(st, h.body.id)) return 'bu gövdede koloniniz yok';
     if (c.a === c.b || h.body.sectors[c.a]?.owner !== issuer || h.body.sectors[c.b!]?.owner !== issuer) return 'rota iki farklı kendi karonuz arasında olmalı';
-    return reach(h.body, h.u, c.a, c.b!, 1);
+    return reach(state, st, h.body, h.u, c.a, c.b!, 1);
   }
   const col = colonyOf(st, c.bodyId);
   const body = findBody(state, c.bodyId);
   if (!col || !body) return 'bu gövdede koloniniz yok';
-  if (c.op === 'mode') return null;
+  if (c.op === 'mode' || c.op === 'invest') return null;
   if (c.op === 'keep') return body.sectors[c.sector]?.owner === issuer && storesAt(col, c.sector).length ? null : 'bu karoda deponuz yok';
   if (c.op === 'cancel') {
     const l = col.loads?.find((x) => x.id === c.loadId);
@@ -522,8 +583,8 @@ export function haulCheck(state: GameState, issuer: Id, c: HaulCommand): string 
   if (typeof h === 'string') return h;
   const v = h.u.vehicle!;
   if (h.body !== body || v.task.kind !== 'idle' || v.haulT || v.cargo || v.run || h.u.status !== 'idle') return `araç ${c.unitId} boşta değil`;
-  const trip = tripOf(body, h.u, c.a, c.b, c.t);
-  if (!trip) return reach(body, h.u, c.a, c.b, c.t);
+  const trip = tripOf(body, h.u, c.a, c.b, c.t, { state, st });
+  if (!trip) return reach(state, st, body, h.u, c.a, c.b, c.t);
   if (trip.t < c.t) return `araç ${c.unitId}: bu yolda en çok ${trip.t} t taşır`;
   return trip.need > v.fuel ? `araç ${c.unitId}: yakıt/şarj yetmiyor (${v.fuel}/${trip.need})` : null;
 }
@@ -549,7 +610,10 @@ export function applyHaul(state: GameState, issuer: Id, c: HaulCommand): void {
   }
   const col = colonyOf(st, c.bodyId)!;
   const body = findBody(state, c.bodyId)!;
-  if (c.op === 'mode') {
+  if (c.op === 'invest') {
+    if (c.on) col.invest = true;
+    else delete col.invest;
+  } else if (c.op === 'mode') {
     if (c.mode === 'auto') delete col.haul;
     else col.haul = { mode: c.mode, ...(c.mode === 'semi' && c.by ? { by: c.by } : {}), ...(c.mode === 'semi' && c.first ? { first: c.first } : {}) };
   } else if (c.op === 'keep') {

@@ -9,6 +9,7 @@
  * - Nothing is moved without a load, nothing is lost on the way but by a documented cause.
  */
 import { assignCarriers, strainHour } from './carriers';
+import { freightHour, noteWay } from './freight';
 import { crewPass, walk } from './economy';
 import { findComplex } from './macro';
 import { mixQuality, qualityOf, tidyQuality } from './processes';
@@ -217,16 +218,17 @@ export function depotsFrom(st: PoliticalState, body: Body, roads: Roads, sector:
   return out.sort((a, b) => a.d - b.d || a.sector - b.sector || a.id - b.id);
 }
 /** One hour of all loads of a colony: arrivals, new requests, departures. `crew`: people carrying this hour. */
-export function haulHour(state: GameState, st: PoliticalState, body: Body, col: Colony, crew: number): void {
+export function haulHour(state: GameState, st: PoliticalState, body: Body, col: Colony, crew: number, hands?: { idle: number; workforce: number }): void {
   tidyStores(st, body, col);
   const roads = roadsOf(state, body, st.id);
+  freightHour(col);
   const teams = Math.floor(crew / HAUL_CREW);
   for (const l of [...(col.loads ?? [])]) arrive(state, st, body, col, l, roads);
   request(state, st, body, col, roads, teams);
   // What docks and plants lack is asked anew every hour.
   for (const s of col.stores) delete s.call;
   // Vehicles take what they carry sooner, or what no team can reach; the teams take the rest.
-  assignCarriers(state, st, body, col, roads, teams - teamsBusy(col));
+  assignCarriers(state, st, body, col, roads, teams - teamsBusy(col), hands);
   depart(state, body, col, roads, teams);
   strainHour(state, col, teams, teamsBusy(col));
 }
@@ -399,12 +401,13 @@ function depart(state: GameState, body: Body, col: Colony, roads: Roads, teams: 
   for (const l of col.loads) if (l.step === 'ready' && l.a === l.b) Object.assign(l, { step: 'way', leave: state.tick, at: state.tick + H });
   let free = teams - teamsBusy(col);
   if (free <= 0) return;
-  const wait = col.loads.filter((l) => l.step === 'ready' && l.unit === undefined).sort((a, b) => rank(state.tick, b, col.haul) - rank(state.tick, a, col.haul) || a.born - b.born || a.id - b.id);
+  const wait = col.loads.filter((l) => l.step === 'ready' && l.unit === undefined && !l.ride).sort((a, b) => rank(state.tick, b, col.haul) - rank(state.tick, a, col.haul) || a.born - b.born || a.id - b.id);
   const go = (l: Load, n: number, d: number) => {
     l.step = 'way';
     l.leave = state.tick;
     l.at = state.tick + haulTicks(body, d);
     if (n) l.teams = n;
+    noteWay(col, l);
   };
   for (const l of wait) {
     if (free <= 0) break;

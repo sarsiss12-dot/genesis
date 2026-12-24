@@ -2,9 +2,9 @@
  * LOJİSTİK-1: what the player is told about stores and transport, read off the same books the hour writes (no state of its own,
  * nothing here changes the simulation). The planet's total is a figure; what can be spent lies in the stores.
  */
-import { docks, figuresOf } from './vehicles';
+import { docks, figuresOf, type TemplateId } from './vehicles';
 import { sectorOf } from './coords';
-import { finalBlock, placeFor, type GapAct } from './finals';
+import { applyFinal, finalBlock, FINALS_MAX, placeFor, type GapAct } from './finals';
 import { findBody } from './orbit';
 import { restPeople } from './rest';
 import { carrierAdvice, carriers, STRAIN_H, type CarrierAdvice } from './carriers';
@@ -130,8 +130,24 @@ export interface Trouble {
   text: string;
   act?: HaulAct;
 }
+/** The carrier the cost model would order now, among those the colony may build (LOJİSTİK-1.1); worked out once an hour of the game. */
+export function carrierOffer(state: GameState, st: PoliticalState, col: Colony): CarrierAdvice | null {
+  const key = [Math.floor(state.tick / H), col.finals?.length ?? 0, col.vehicleOrders?.length ?? 0, col.haul?.by ?? '', st.research?.done.length ?? 0].join('/');
+  const old = offers.get(col);
+  if (old?.key === key) return old.offer;
+  const offer = carrierAdvice(state, st, findBody(state, col.bodyId)!, col, (cls) => finalBlock(state, st, col, { kind: 'vehicle', cls, role: 'transport' }) === null);
+  offers.set(col, { key, offer });
+  return offer;
+}
+const offers = new WeakMap<Colony, { key: string; offer: CarrierAdvice | null }>();
+/** Once a day, with the player's leave: the proposed carrier becomes a final order like any other. */
+export function investDay(state: GameState, st: PoliticalState, col: Colony): void {
+  if (!col.invest || col.haul?.mode === 'manual' || (col.finals?.length ?? 0) >= FINALS_MAX) return;
+  const a = carrierAdvice(state, st, findBody(state, col.bodyId)!, col, (cls) => finalBlock(state, st, col, { kind: 'vehicle', cls, role: 'transport' }) === null);
+  if (a) applyFinal(state, st.id, { type: 'final', op: 'add', bodyId: col.bodyId, cls: a.cls, role: 'transport', ...(a.tpl !== 'std' ? { tpl: a.tpl as TemplateId } : {}), count: 1, prio: 1 });
+}
 /** Why goods do not arrive, each with what helps; empty when transport is no obstacle. Never says a delay is none. */
-export function haulTroubles(state: GameState, st: PoliticalState, col: Colony, population: number): Trouble[] {
+export function haulTroubles(state: GameState, st: PoliticalState, col: Colony): Trouble[] {
   const body = findBody(state, col.bodyId)!;
   const out: Trouble[] = [];
   const loads = (col.loads ?? []).filter((l) => l.a !== l.b);
@@ -149,8 +165,8 @@ export function haulTroubles(state: GameState, st: PoliticalState, col: Colony, 
   const cut = loads.filter((l) => l.step === 'ready' && l.unit === undefined && roads(l.a, l.b) === null);
   const strained = (col.strain ?? 0) >= STRAIN_H;
   const wait = loads.filter((l) => l.step === 'ready' && l.unit === undefined);
-  const advice = strained || cut.length ? carrierAdvice(state, st, body, col, population, (cls) => finalBlock(state, st, col, { kind: 'vehicle', cls, role: 'transport' }) === null) : null;
-  const act = advice && advice.have < advice.want ? { act: { kind: 'carrier' as const, advice } } : {};
+  const advice = strained || cut.length ? carrierOffer(state, st, col) : null;
+  const act = advice ? { act: { kind: 'carrier' as const, advice } } : {};
   if (cut.length) out.push({ id: 'route', text: `rota yok: s${cut[0]!.a} → s${cut[0]!.b} arasında ekiplerin geçeceği yol yok (${cut.reduce((a, l) => a + sumOf(l.stock), 0)} t bekliyor)`, ...act });
   if (strained && wait.length) {
     const old = Math.floor(Math.max(...wait.map((l) => state.tick - l.born)) / H);

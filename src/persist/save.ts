@@ -461,8 +461,9 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
     return save;
   },
   /**
-   * 23 -> 24 (LOJİSTİK-1.1, DEC-0111/0112/0113): stock orders may name raw matter, a colony counts the idle hours of its
-   * plants (`rest`), a vehicle may hold a way over several fuel depots (`legs`). All of it is absent in an older save, which
+   * 23 -> 24 (LOJİSTİK-1.1, DEC-0111 to 0114): stock orders may name raw matter, a colony counts the idle hours of its
+   * plants (`rest`), what its ways carry a day (`freight`) and the leave to buy carriers (`invest`), a load may wait for a
+   * vehicle (`ride`), a vehicle may hold a way over several fuel depots (`legs`). All of it is absent in an older save, which
    * means what it meant before: only the version moves.
    */
   23: (save) => {
