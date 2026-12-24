@@ -150,6 +150,7 @@ export async function runAirSub(browser, baseUrl, outDir, check) {
         const log = [];
         let last = '';
         let badLayer = 0;
+        let wasGrounded = false;
         let maxFuelUp = 0;
         let prevFuel = u.vehicle.fuel;
         for (let k = 0; k < hours * 60; k++) {
@@ -157,7 +158,7 @@ export async function runAirSub(browser, baseUrl, outDir, check) {
           if (!drained) {
             const here = Math.floor(u.angle * n) % n;
             const away = Math.min((here - start + n) % n, (start - here + n) % n);
-            if (u.status === 'moving' && away >= 2) {
+            if (u.status === 'moving' && u.vehicle.task.kind === 'explore' && away >= (u.vehicle.look.cls === 'air' ? 1 : 2)) {
               u.vehicle.fuel = Math.floor(u.vehicle.fuel * 0.4);
               drained = true;
               drainedAt = `${k}:s${here}:${u.vehicle.fuel}`;
@@ -168,7 +169,10 @@ export async function runAirSub(browser, baseUrl, outDir, check) {
           const sec = b.sectors[Math.floor(u.angle * n) % n];
           const wet = sec.elevationM < b.seaLevelM;
           if (u.vehicle.look.cls === 'sub' && (!wet || u.layer === 'atmosphere')) badLayer++;
-          if (u.vehicle.look.cls === 'air' && u.status === 'moving' && u.layer !== 'atmosphere') badLayer++;
+          // ARAÇ-TASARIM-3: an aircraft stands on the ground until it takes off: the tick its order comes it is not in the air yet.
+          const grounded = u.vehicle.look.cls === 'air' && u.status === 'moving' && u.layer !== 'atmosphere';
+          if (grounded && wasGrounded) badLayer++;
+          wasGrounded = grounded;
           if (drained && u.vehicle.fuel > prevFuel) maxFuelUp = Math.max(maxFuelUp, u.vehicle.fuel - prevFuel);
           prevFuel = u.vehicle.fuel;
           const kind = u.vehicle.task.kind;
@@ -182,6 +186,8 @@ export async function runAirSub(browser, baseUrl, outDir, check) {
       }, { id, hours, drain });
     const leg1 = await runH(made.id, 24, true);
     const leg2 = await runH(made.id, 48, false);
+    // ARAÇ-TASARIM-3: with the shorter real range of a full aircraft the second sector out can already be the last target, so the
+    // tank of an aircraft is drained one sector out, while it still has sectors to map.
     // The low tank happens on the first outbound trip; the return/refuel/resume may finish in the next leg.
     // A vehicle that never got two sectors out (short legs) shows the same cycle on its own: a refuel
     // started while away (moving back), real stock taken, then exploring again.

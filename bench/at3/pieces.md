@@ -9,11 +9,11 @@
 | land mechanical | 24 süs | 54 | 3030 | 0 | 10.4 | 100 | 89 | 212 | 106 | 84 | iron 330, carbon 165, copper 165 |
 | land mechanical | 3 depo + 2 kamera + 2 kalkan + 17 süs | 33 | 8695 | 1 | 14.4 | 100 | 88 | 382 | 191 | 46 | iron 570, carbon 285, copper 315 |
 | land biological | — | 35 | 4166 | 0 | 8 | 100 | 100 | 75 | 100 | 100 | biomass 240, silicate 30 |
-| land biological | 3 kese | 22 | 12307 | 0 | 11 | 100 | 101 | 102 | 136 | 75 | biomass 330, silicate 30 |
+| land biological | 3 kese | 20 | 12307 | 0 | 11 | 100 | 88 | 102 | 136 | 65 | biomass 330, silicate 30 |
 | land biological | 2 göz | 35 | 4166 | 1 | 8 | 100 | 124 | 81 | 108 | 115 | biomass 260, silicate 30 |
-| land biological | 2 kalın deri | 32 | 3571 | 0 | 10 | 100 | 84 | 93 | 124 | 68 | biomass 300, silicate 30 |
+| land biological | 2 kalın deri | 29 | 3571 | 0 | 10 | 100 | 77 | 93 | 124 | 62 | biomass 300, silicate 30 |
 | sub mechanical | — | 27 | 3333 | 0 | 15 | 100 | 100 | 280 | 100 | 100 | iron 480, carbon 240, copper 180 |
-| sub mechanical | 3 depo | 22 | 11428 | 0 | 18 | 100 | 153 | 370 | 132 | 116 | iron 600, carbon 300, copper 270 |
+| sub mechanical | 3 depo | 19 | 11428 | 0 | 18 | 100 | 131 | 370 | 132 | 99 | iron 600, carbon 300, copper 270 |
 | sub mechanical | 2 sonar | 27 | 3333 | 2 | 15 | 100 | 147 | 356 | 127 | 116 | iron 560, carbon 280, copper 270 |
 
 ## Beş araç, hazır tesis (hazırlanmış sahne), 40 gün
