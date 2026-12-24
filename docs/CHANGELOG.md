@@ -2,6 +2,23 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — LOJİSTİK-1.1 (geliştirme dalında; dağıtılmadı)
+
+### Eklendi
+- **Kaynak ayrıntısı (DEC-0111):** her malzemenin stoku, tarifleri, araştırması, tesisi ve üretilememe nedeni tek ekranda; yanında işe yarayan düğme. Üst çubuktan, stoktan, maliyetten ve eksik satırından açılır.
+- Her malzemeye tek seferlik üretim emri veya sürekli hedef stok.
+- **Taşıyıcı önerisi (DEC-0113):** günde kaç ton, kaç kişi, kaç günde kendini öder. İsterseniz otomasyona bırakırsınız; varsayılan kapalı.
+- **Çok duraklı ikmal (DEC-0114):** taşıyıcı yol üstündeki depolarda gerçek yakıt alır.
+
+### Değişti
+- İşi olmayan tesis işçisini bırakır; iş gelince ekip döner (DEC-0112).
+- YZ büyük kolonilerde de taşıyıcı yapar, ama yalnız kendini ödeyeceğini hesapladığında.
+- Kalabalık araç görünümü daha hızlı çizilir; resmi hazır olmayan araç birkaç kare sade görünür (DEC-0115).
+- Kayıt ve şema 24, ağ protokolü 21.
+
+### Düzeltildi
+- Yakıtı yetmeyen gözcü sürekli eve dönüp onarım bileşeni harcıyordu.
+
 ## [Yayınlanmamış] — LOJİSTİK-1 (geliştirme dalında; dağıtılmadı)
 
 ### Eklendi

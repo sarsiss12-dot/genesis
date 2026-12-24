@@ -6,6 +6,8 @@ Checkpoint'ler: A `a52f9e3`, B `ba213cf`, C `42cb9d7`, kabulde bulunan hataları
 İstem: [prompts/LOJISTIK-1.md](../prompts/LOJISTIK-1.md) · Kararlar: DEC-0109, DEC-0110
 Main merge, rebase, PR, deploy, Render değişikliği ve ücretli işlem **yok**. **Gerçek Android ve gerçek ağ KOŞULMADI**; arayüz yalnız Chromium emülasyonunda denendi.
 
+> **Düzeltme (LOJİSTİK-1.1, 2026-12-24):** bu raporda "Bor (biyoorganik)" yazan bench kolonileri gerçekte **bor kimyalı ve mekanik** mimarilidir. Biyoorganik mimari burada yalnız arayüz denemelerinde koşuldu; gerçek biyoorganik uzun koşular [LOJISTIK-1.1](LOJISTIK-1.1.md) raporundadır.
+
 ## 1. Görev tablosu
 
 | Görev | Durum | Commit | Kısa sonuç |

@@ -220,12 +220,15 @@ Rapor [reports/KOMPLEKS-3.1-ENDUSTRI-1](reports/KOMPLEKS-3.1-ENDUSTRI-1.md). Mev
 | VDES-09 | Taşıyıcı araçla sahaya ikmal (yakıt, sıvı, biyokütle, batarya) ve genel malzeme taşıma | VDES-08, IND21-04 | TAMAMLANDI, emülasyon (`f371976`, `ba213cf`; DEC-0110) |
 | VDES-10 | YZ'nin ek parçalı özel tasarımı (aynı kural ve maliyet) | VDES-01, VDES-03 | TAMAMLANDI (ARAÇ-TASARIM-3 C, DEC-0106; ileri malzeme VDES-07'de) |
 | IND21-04 | Kompleks bazlı fiziksel stok ve kompleksler arası taşıma (KI-0073) | IND21-01 | TAMAMLANDI, emülasyon (`a52f9e3`, `ba213cf`, `07711c9`; DEC-0109, DEC-0110; gerçek Android ve ağ KOŞULMADI) |
-| IND21-05 | Yeni rafinerinin sanayi işçisini paylaşmasından doğan gecikme (KI-0073) | IND21-01 | PLAN |
+| IND21-05 | Yeni rafinerinin sanayi işçisini paylaşmasından doğan gecikme (KI-0073) | IND21-01 | TAMAMLANDI (`dfa6fd5`, `56047ab`; DEC-0112) |
 | IND21-06 | Metan ve fosfat kaynakları; tesis cürufundaki bileşenlerin geri kazanımı | IND21-04 | PLAN |
-| IND21-07 | Taşıyıcının yol üstündeki depolarda yakıt alarak uzak kompleksler arasında gitmesi (KI-0078) | IND21-04 | PLAN |
+| IND21-07 | Taşıyıcının yol üstündeki depolarda yakıt alarak uzak kompleksler arasında gitmesi (KI-0078) | IND21-04 | TAMAMLANDI, emülasyon (`56047ab`, DEC-0114) |
+| IND21-08 | Kaynak ayrıntısı, canlı üretim nedenleri, tek seferlik malzeme emri | IND21-02, IND21-04 | TAMAMLANDI, emülasyon (`dfa6fd5`, DEC-0111; yeni oyuncu denemesi KOŞULMADI) |
+| IND21-09 | Ortak maliyet modeliyle taşıyıcı yatırımı (oyuncu ve YZ) | IND21-04 | KISMEN (`56047ab`, `613b68d`, DEC-0113; geri ödeme tahmini iyimser, KI-0079) |
+| IND21-10 | Biyoorganik taşıyıcının ekiplere karşı dengesi ve laboratuvarın yeri (KI-0079) | IND21-09, IND2-08 | PLAN (denge kararı kullanıcıda) |
 | AST-01 | Kuşak, bağımsız asteroit, kuyruklu yıldız; süs taşı ve gerçek cisim ayrımı | F7 | ÖNERİ (DEC-0087) |
 | AST-02 | Tarama, delta-v, iniş ve sabitlenme | AST-01, VDES-05 | ÖNERİ |
 | AST-03 | Sondaj, kargo, gemide ayrıştırma (`METHODS` satırı) | AST-02, IND2-05 | ÖNERİ |
 | AST-04 | Otomatik görev, kalıcı üs, ileride yörünge değiştirme | AST-03 | ÖNERİ |
 
-**Önerilen sıra:** gerçek Android ve ağ kabulü → IND21-07 ve IND21-05 (uzun taşıma, yeni rafineri gecikmesi) → IND2-08 kalanı; IND2-10 araştırma ağacıyla, IND2-12 asteroitlerle birlikte.
+**Önerilen sıra:** gerçek Android ve ağ kabulü → BİLİM-1 → BİLİM-2 → YÖRÜNGE-1 → UZAY-ARAÇ-1 → ASTEROİT → KOLONİ; arada IND21-09, IND21-10 ve IND2-08 kalanı; IND2-10 araştırma ağacıyla, IND2-12 asteroitlerle birlikte.

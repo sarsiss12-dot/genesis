@@ -428,13 +428,23 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 
 ## KI-0078 · AÇIK · Düşük — LOJİSTİK-1 kalanları
 - Gerçek Android ve gerçek ağ KOŞULMADI (KI-0001, KI-0002). Panel, harita ve taşıma yalnız emülasyonda denendi.
-- 3.000 kişilik kolonilerde araç emri çoğunlukla geç bitiyor (altı koloninin dördünde ortanca 33 → 104, 83 → 192, 3 → 95, 112 → 312 saat). Sanayi, taşıma ve şantiye aynı az işçiyi paylaşır (IND21-05).
+- ~~3.000 kişilik kolonilerde araç emri çoğunlukla geç bitiyor (altı koloninin dördünde ortanca 33 → 104, 83 → 192, 3 → 95, 112 → 312 saat).~~ **BÜYÜK ÖLÇÜDE ÇÖZÜLDÜ** (LOJİSTİK-1.1, DEC-0112): kalan bulgu KI-0079'da.
 - Sucul 3.000 kişilik bir kolonide (`l1-b`) ilk 40 günde üretilen ürün %20 az; 120 günde fark kapanıyor.
-- Sucul 500.000 kişide kontrollü kıtlıkta bir yılda üretilen ürün %33 az; çelik 18, tel 24 saat sıfıra indi. Nedeni kanıtlanmadı.
+- ~~Sucul 500.000 kişide kontrollü kıtlıkta bir yılda üretilen ürün %33 az; nedeni kanıtlanmadı.~~ **AÇIKLANDI** (LOJİSTİK-1.1): tabandaki yüksek üretim, boşa gidip gelen gözcülerin tükettiği bileşenlerdendi.
 - Kara 500.000 kişide çıkarılan maden %10 – %13 az; üretilen ürün aynı.
-- Otomasyon daha seyrek geniş kompleks yapıyor: on iki doğal dünyanın yedisi yerine dördünde.
-- Taşıyıcı yol üstünde yakıt almaz; bir depoyla gidip dönebildiği karolara çalışır (hazır uzun menzilli şablonla yaklaşık 4 karo). Ötesini ekipler taşır (IND21-07).
+- ~~Otomasyon daha seyrek geniş kompleks yapıyor: on iki doğal dünyanın yedisi yerine dördünde.~~ **AÇIKLANDI** (LOJİSTİK-1.1): tesisler daha az enerji istiyor; hata değil.
+- ~~Taşıyıcı yol üstünde yakıt almaz; bir depoyla gidip dönebildiği karolara çalışır.~~ **ÇÖZÜLDÜ** (LOJİSTİK-1.1, IND21-07, DEC-0114).
 - YZ doğal koşularda hava taşıyıcısı seçmedi.
 - Simülasyon adımı tabana göre ortalama %16 – %36 pahalı (0,002 – 0,009 ms; 5 çift).
 - Harita çizimi ortalama en çok %7, p95 en çok %17 pahalı; 200 ayrı tasarımın birlikte çiziminde fark yok.
+- Taşıma tek gezegen içindedir; gezegenler arası aktarma yoktur.
+
+## KI-0079 · AÇIK · Düşük — LOJİSTİK-1.1 kalanları
+- Gerçek Android, gerçek ağ ve gerçek yeni oyuncu denemesi KOŞULMADI (KI-0001, KI-0002). Kaynak ekranı, nedenler ve üretim yalnız emülasyonda denendi.
+- Taşıyıcının geri ödeme tahmini iyimser: kara 500.000 kişide 104 gün deniyor, aynı hızla 166 – 290 gün sürüyor. İlk kazı döneminden sonra trafik beklenenden hızlı düşüyor (IND21-09).
+- **Biyoorganik kolonide hiç taşıyıcı yapılmıyor.** Canlı taşıyıcı 10 ton taşır (mekanik 20) ve ton başına yaklaşık 44 kg biyokütle yer; ekiplerden ucuz değildir. Laboratuvarı ana komplekslerden 5 – 8 karo uzağa kurulunca standart şablon yükün yanına tek depoyla varamaz. Bir yıllık üretim mekanikle aynı düzeyde ama 3.000 kişilik sucul kolonide bekleme p95 19 → 38 saat. Denge kararı kullanıcınındır (IND21-10).
+- Hafif alaşım doğal başlangıçta 700 – 1.100 saat sürüyor (dört araştırma). 12 doğal denemenin birinde (kara 3.000, `b`) 60 günde 50 tonun 49'u bitti.
+- YZ doğal koşularda hava taşıyıcısı seçmedi.
+- 200 farklı araç yakından çizilirken kare hâlâ ağır (yaklaşık 38 ms); hareketli ilk kare aynı kaldı (137,6 → 134,5 ms, ölçüm aralığı geniş). Resmi hazır olmayan araç yaklaşık 25 kare boyunca ek dikiş ve süsleri olmadan çizilir.
+- YZ dünyalarında simülasyon adımı %17 – %29 pahalı (mutlak en çok 0,08 ms ortalama).
 - Taşıma tek gezegen içindedir; gezegenler arası aktarma yoktur.

@@ -1,7 +1,17 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-24
-Son paket: **LOJİSTİK-1 — teslim edildi; gerçek Android ve ağ kabulü açık** ([istem](prompts/LOJISTIK-1.md); rapor [reports/LOJISTIK-1](reports/LOJISTIK-1.md)). Test edilen oyun kodu `07711c9`; vitest 972/972, arayüz e2e 897 geçti, 0 hata. Malzeme artık kompleks deposunda durur ve gerçekten taşınır; nihai emir taşımayı kendisi doğurur. Kayıt ve şema 23, protokol 20. Main merge, deploy ve Render değişikliği yok.
+Son paket: **LOJİSTİK-1.1 — teslim edildi; gerçek Android, ağ ve yeni oyuncu kabulü açık** ([istem](prompts/LOJISTIK-1.1.md); rapor [reports/LOJISTIK-1.1](reports/LOJISTIK-1.1.md)). Test edilen oyun kodu `8eaf7ff`; vitest 1008/1008, arayüz e2e 932/0. Her kaynağın ayrıntısı ve üretilememe nedeni ekranda; boş işçi başka işe geçer; taşıyıcılar kendini ödeyecekse yapılır ve yolda yakıt alabilir. Kayıt ve şema 24, protokol 21. Sonraki paket BİLİM-1. Main merge, deploy ve Render değişikliği yok.
+
+| LOJİSTİK-1.1 | Durum | Commit |
+|---|---|---|
+| A kaynak ayrıntısı, doğal üretim | TAMAMLANDI (emülasyon) | `dfa6fd5` |
+| B işgücü, çok duraklı ikmal | TAMAMLANDI (emülasyon) | `56047ab` |
+| B taşıyıcı yatırımı | KISMEN (tahmin iyimser) | `56047ab`, `613b68d` |
+| C kabul, çizim önbelleği | KISMEN (yakın görünüm hâlâ ağır) | `1701038`, `4110d66` |
+| Gerçek Android, ağ, yeni oyuncu | KOŞULMADI | — |
+
+Önceki paket: **LOJİSTİK-1 — teslim edildi; gerçek Android ve ağ kabulü açık** ([istem](prompts/LOJISTIK-1.md); rapor [reports/LOJISTIK-1](reports/LOJISTIK-1.md)). Test edilen oyun kodu `07711c9`; vitest 972/972, arayüz e2e 897 geçti, 0 hata. Malzeme artık kompleks deposunda durur ve gerçekten taşınır; nihai emir taşımayı kendisi doğurur. Kayıt ve şema 23, protokol 20. Main merge, deploy ve Render değişikliği yok.
 
 | LOJİSTİK-1 | Durum | Commit |
 |---|---|---|

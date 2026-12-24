@@ -755,6 +755,13 @@ Yöntem: `e2e/ab.mjs`, Pixel 7 yatay emülasyonu, CPU 4×, kalite yüksek, aynı
 - Tick A/B taban `c2571c2`, 9 çift (`a90a583`): ortalama 0 – +%6; 200 araç ortalama +%2, p95 +%4.
 - Çizim A/B, 5 tekrar: 200 araç 9,9 → 10,3 ms; şehir ve yakın görünümde güvenilir fark yok.
 
+### TR-061 · 2026-12-24 · LOJİSTİK-1.1 · GEÇTİ (masaüstü Chromium + emülasyon; gerçek cihaz, gerçek ağ ve yeni oyuncu denemesi KOŞULMADI)
+- `npx vitest run`: **1008/1008** (oyun kodu `8eaf7ff`; önceki paket: 972). Yeni: l11make, l11rest, l11legs ve gerçek v23 kayıt fikstürü.
+- UI e2e, 19 bağımsız bölüm: **932/0**. Yeni bölüm: l11 (doğal başlangıçta yalnız arayüzle üretim dahil).
+- Bench: `bench/loj11/` (doğal üretim, muhasebe, 24 doğal akış, 120 gün YZ, 365 gün doğal ve kıtlık, M1/M7, taşıyıcı geri ödemesi, biyoorganik mimari, tick, çizim).
+- Kabulde bulunan: "Bor (biyoorganik)" etiketi yanlıştı, o koloniler mekanikti; biyoorganik koşular ilk kez yapıldı. Taşıyıcı yatırımı doldurma trafiğini kalıcı sayıyordu (rapor §8).
+- Değişen eski beklentiler ve nedenleri raporun §9'unda.
+
 ### TR-060 · 2026-12-24 · LOJİSTİK-1 · GEÇTİ (masaüstü Chromium + emülasyon; gerçek cihaz ve gerçek ağ KOŞULMADI)
 - `npx vitest run`: **91 dosya, 972/972** (oyun kodu `07711c9`; önceki paket: 893). Yeni: l1stores, l1haul, l1view ve gerçek v22 kayıt fikstürü; v1 – v22 arası 24 kayıt dosyası açılıyor.
 - UI e2e, 18 bağımsız bölüm: **897 geçti, 0 hata** (`07711c9`). Yeni bölüm: l1.

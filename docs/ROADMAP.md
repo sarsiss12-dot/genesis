@@ -1040,6 +1040,19 @@ Prompt: [prompts/F6.3-CONTINUE.md](prompts/F6.3-CONTINUE.md) (bağlayıcı; önc
 - Durum: KISMEN
 - verify 430/430, UI e2e (bkz. rapor), M1/M6/M7, gerçek v11 kayıt fikstürü (F6.2 kodundan), A/B 6 senaryo × 3, 12 oyun görüntüsü, rapor. Gerçek Android cihaz KOŞULMADI (K1 kapısı kullanıcıda).
 
+## LOJİSTİK-1.1 — Kaynak ayrıntısı, işgücü ve taşıyıcı dengesi, çok duraklı ikmal (P0)
+Prompt: [prompts/LOJISTIK-1.1.md](prompts/LOJISTIK-1.1.md). Taban `07711c9`; test edilen oyun kodu `8eaf7ff`; rapor [reports/LOJISTIK-1.1](reports/LOJISTIK-1.1.md). Main merge/deploy yok; bilim, yörünge ve asteroit başlatılmadı.
+
+- **IND21-08 kaynak ayrıntısı, canlı nedenler, malzeme emri — TAMAMLANDI, emülasyon** (`dfa6fd5`, DEC-0111). Kanıt: `tests/l11make.test.ts`, `e2e/l11.e2e.mjs`, `bench/loj11/a/`.
+- **IND21-05 az işçinin paylaşımı — TAMAMLANDI** (`dfa6fd5`, `56047ab`, DEC-0112). Kanıt: `tests/l11rest.test.ts`, `bench/loj11/c/wait/`.
+- **IND21-07 çok duraklı ikmal — TAMAMLANDI, emülasyon** (`56047ab`, DEC-0114). Kanıt: `tests/l11legs.test.ts`.
+- **IND21-09 taşıyıcı yatırımı — KISMEN** (`56047ab`, `613b68d`, DEC-0113): doğal akışta araç kullanılıyor; geri ödeme tahmini iyimser (KI-0079). Kanıt: `bench/loj11/c/pay/`.
+- **IND21-10 biyoorganik taşıyıcı dengesi — PLAN**: hiçbir doğal biyoorganik koşuda taşıyıcı yapılmadı; denge kararı kullanıcıda.
+- **VDES-04 çizim, kırpılmış resim önbelleği — ilerledi** (`1701038`, DEC-0115).
+- **Kabul — KISMEN**: gerçek Android, gerçek ağ ve yeni oyuncu denemesi KOŞULMADI (KI-0001, KI-0002); kalan bulgular KI-0079.
+- **Sonraki paket: BİLİM-1**, ardından BİLİM-2 → YÖRÜNGE-1 → UZAY-ARAÇ-1 → ASTEROİT → KOLONİ.
+- **Açık bağımlılıklar:** IND21-06, IND21-09 kalanı, IND21-10, IND2-08, IND2-10, IND2-12, VDES-05, VDES-07, AST-01 – AST-04.
+
 ## LOJİSTİK-1 — Kompleks bazlı stok, otomatik taşıma, lojistik paneli (P0)
 Prompt: [prompts/LOJISTIK-1.md](prompts/LOJISTIK-1.md). Taban `a4fa8be`; test edilen oyun kodu `07711c9`; rapor [reports/LOJISTIK-1](reports/LOJISTIK-1.md). Main merge/deploy yok; gezegenler arası taşıma, metan, fosfat, cüruf, bilim, yörünge ve asteroit başlatılmadı.
 
@@ -1048,7 +1061,7 @@ Prompt: [prompts/LOJISTIK-1.md](prompts/LOJISTIK-1.md). Taban `a4fa8be`; test ed
 - **IND21-04 C panel, harita, gizlilik — TAMAMLANDI, emülasyon** (`42cb9d7`, `07711c9`). Kanıt: `tests/l1view.test.ts`, `e2e/l1.e2e.mjs`, görüntüler.
 - **VDES-09 genel malzeme taşıma — TAMAMLANDI** (`ba213cf`).
 - **Kabul — KISMEN**: gerçek Android ve gerçek ağ KOŞULMADI (KI-0001, KI-0002); kalan bulgular KI-0078.
-- **IND21-07 yol üstünde yakıt alan uzun taşıma — PLAN** (KI-0078).
+- **IND21-07 yol üstünde yakıt alan uzun taşıma** — LOJİSTİK-1.1'de yapıldı.
 - **Açık bağımlılıklar:** IND21-05, IND21-06, IND21-07, IND2-08, IND2-10, IND2-12, VDES-05, VDES-07, AST-01 – AST-04. Bilim → yörünge → uzay araçları → asteroit → koloni sırası değişmedi.
 
 ## ARAÇ-TASARIM-3 — Araç dengesi, gezegen fiziği, atmosferik uçuş, YZ tasarımı (P0)
