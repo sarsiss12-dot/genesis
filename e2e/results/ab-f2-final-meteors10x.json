@@ -1,0 +1,188 @@
+[
+  {
+    "build": "f0",
+    "rep": 0,
+    "ticks": [
+      309,
+      1513
+    ],
+    "impactsInWindow": 60,
+    "impactsT1T2": 60,
+    "secs": 12.04,
+    "fps": 23.1,
+    "frameP50": 49.9,
+    "frameP95": 66.6,
+    "frameMax": 83,
+    "renderMean": 3.65,
+    "renderP95": 5.9,
+    "genMsWindow": 0,
+    "genMpxWindow": 0,
+    "dropped": 0
+  },
+  {
+    "build": "f1",
+    "rep": 0,
+    "ticks": [
+      356,
+      1529
+    ],
+    "impactsInWindow": 59,
+    "impactsT1T2": 60,
+    "secs": 11.67,
+    "fps": 11.7,
+    "frameP50": 83.3,
+    "frameP95": 116.8,
+    "frameMax": 217,
+    "renderMean": 3.56,
+    "renderP95": 7.5,
+    "genMsWindow": 4364,
+    "genMpxWindow": 1.8,
+    "quality": "high",
+    "dropped": 0
+  },
+  {
+    "build": "cand",
+    "rep": 0,
+    "ticks": [
+      309,
+      1511
+    ],
+    "impactsInWindow": 59,
+    "impactsT1T2": 60,
+    "secs": 12,
+    "fps": 17.7,
+    "frameP50": 50,
+    "frameP95": 66.8,
+    "frameMax": 83,
+    "renderMean": 3.69,
+    "renderP95": 6.7,
+    "genMsWindow": 1153,
+    "genMpxWindow": 0.13,
+    "quality": "high",
+    "dropped": 0
+  },
+  {
+    "build": "f0",
+    "rep": 1,
+    "ticks": [
+      306,
+      1508
+    ],
+    "impactsInWindow": 60,
+    "impactsT1T2": 60,
+    "secs": 11.99,
+    "fps": 22.5,
+    "frameP50": 49.9,
+    "frameP95": 66.7,
+    "frameMax": 100,
+    "renderMean": 3.62,
+    "renderP95": 6.3,
+    "genMsWindow": 0,
+    "genMpxWindow": 0,
+    "dropped": 0
+  },
+  {
+    "build": "f1",
+    "rep": 1,
+    "ticks": [
+      321,
+      1544
+    ],
+    "impactsInWindow": 62,
+    "impactsT1T2": 60,
+    "secs": 12.28,
+    "fps": 11.4,
+    "frameP50": 83.3,
+    "frameP95": 150,
+    "frameMax": 167,
+    "renderMean": 3.66,
+    "renderP95": 6,
+    "genMsWindow": 4197,
+    "genMpxWindow": 1.61,
+    "quality": "high",
+    "dropped": 0
+  },
+  {
+    "build": "cand",
+    "rep": 1,
+    "ticks": [
+      306,
+      1514
+    ],
+    "impactsInWindow": 61,
+    "impactsT1T2": 60,
+    "secs": 12.07,
+    "fps": 18.9,
+    "frameP50": 50,
+    "frameP95": 66.7,
+    "frameMax": 83,
+    "renderMean": 3.42,
+    "renderP95": 5.5,
+    "genMsWindow": 1206,
+    "genMpxWindow": 0.07,
+    "quality": "high",
+    "dropped": 0
+  },
+  {
+    "build": "f0",
+    "rep": 2,
+    "ticks": [
+      316,
+      1514
+    ],
+    "impactsInWindow": 60,
+    "impactsT1T2": 60,
+    "secs": 11.95,
+    "fps": 23.8,
+    "frameP50": 33.4,
+    "frameP95": 66.7,
+    "frameMax": 83,
+    "renderMean": 3.47,
+    "renderP95": 5.9,
+    "genMsWindow": 0,
+    "genMpxWindow": 0,
+    "dropped": 0
+  },
+  {
+    "build": "f1",
+    "rep": 2,
+    "ticks": [
+      331,
+      1538
+    ],
+    "impactsInWindow": 62,
+    "impactsT1T2": 60,
+    "secs": 12.15,
+    "fps": 11.5,
+    "frameP50": 83.3,
+    "frameP95": 133.4,
+    "frameMax": 183,
+    "renderMean": 3.37,
+    "renderP95": 6.6,
+    "genMsWindow": 4410,
+    "genMpxWindow": 2.13,
+    "quality": "high",
+    "dropped": 0
+  },
+  {
+    "build": "cand",
+    "rep": 2,
+    "ticks": [
+      316,
+      1513
+    ],
+    "impactsInWindow": 60,
+    "impactsT1T2": 60,
+    "secs": 11.96,
+    "fps": 20.1,
+    "frameP50": 50,
+    "frameP95": 66.7,
+    "frameMax": 83,
+    "renderMean": 3.19,
+    "renderP95": 5.8,
+    "genMsWindow": 1252,
+    "genMpxWindow": 0.07,
+    "quality": "high",
+    "dropped": 0
+  }
+]
