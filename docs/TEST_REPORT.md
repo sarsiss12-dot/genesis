@@ -754,3 +754,10 @@ Yöntem: `e2e/ab.mjs`, Pixel 7 yatay emülasyonu, CPU 4×, kalite yüksek, aynı
 - Bench: `bench/e21/` (24 doğal akış, 120 gün YZ, 365 gün doğal ve kıtlık, M1/M7, yönetim yükü, şablon tablosu, tick, çizim).
 - Tick A/B taban `c2571c2`, 9 çift (`a90a583`): ortalama 0 – +%6; 200 araç ortalama +%2, p95 +%4.
 - Çizim A/B, 5 tekrar: 200 araç 9,9 → 10,3 ms; şehir ve yakın görünümde güvenilir fark yok.
+
+### TR-058 · 2026-12-24 · ARAÇ-TASARIM-2 · GEÇTİ (masaüstü Chromium + emülasyon; gerçek cihaz ve gerçek ağ KOŞULMADI)
+- `npx vitest run`: **83 dosya, 820/820** (oyun kodu `34e4113`; önceki paket: 792). Yeni: v2design (22), v2art (6) ve gerçek v20 kayıt fikstürü.
+- UI e2e, 16 bağımsız bölüm: **822 geçti, 0 hata** (`34e4113`). `cf47e63` ilk koşusu: 4 hata, hepsi `v1` testinin eski tasarım sürümü beklentisi. `3484ee8` koşusu: 1 hata, yenilenen panelde açılmayan "Üretim akışı"; oyunda düzeltildi.
+- Bench: `bench/at2/` (24 doğal akış, 120 gün YZ, 365 gün doğal ve kıtlık, M1/M7, şablon ve ek parça tabloları, tick, çizim, parça bütçesi). Doğal koşular tabanla aynı.
+- Tick A/B taban `8e238fb`, 9 çift (`7f6ebbf`): ortalama −%2 – +%2; 200 ayrı 24 parçalı tasarımda +%4.
+- Çizim A/B, 5 tekrar: 200 araç 9,6 → 8,6 ms. Uzak görünümde p95 gerilemesi 10,7 → 13,2 ms bulundu; düzeltmeden sonra 11,1 → 11,9 ms.

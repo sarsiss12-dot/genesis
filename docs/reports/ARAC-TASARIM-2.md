@@ -1,7 +1,8 @@
 # ARAÇ-TASARIM-2 — Sonuç raporu
 
 Tarih: 2026-12-24 · Dal `claude/inspiring-archimedes-ote1wf` · Taban: ENDÜSTRİ-2.1 + ARAÇ-TASARIM-1 teslimi `0e71b3e` (oyun kodu `8e238fb`).
-**Test edilen oyun kodu: `3484ee8`.** Sonraki commit'ler `src/` altını değiştirmez. Checkpoint'ler: A/B `513d7a7`, C/D/E `3484ee8`.
+**Test edilen oyun kodu: `34e4113`.** Sonraki commit'ler `src/` altını değiştirmez. Checkpoint'ler: A/B `513d7a7`, C/D/E `34e4113`.
+Ölçümler daha önceki kodlarla alındı ve her tabloda yazıyor; `3484ee8` ile `34e4113` arasında yalnız "Üretim akışı" bölümünün açılışı değişti.
 İstem: [prompts/ARAC-TASARIM-2.md](../prompts/ARAC-TASARIM-2.md) · Kararlar: DEC-0099 – DEC-0102
 Main merge, rebase, PR, deploy, Render değişikliği ve ücretli işlem **yok**. **Gerçek Android ve gerçek ağ KOŞULMADI**; arayüz yalnız Chromium emülasyonunda denendi.
 
@@ -82,7 +83,7 @@ Ek depo en kârlı ektir. Hazır "Uzun menzil" şablonu %114 maliyetle %167 rol 
 **Ham madde eşdeğeri** yalnız bilgidir ve öyle yazılır. Örnek, [13 numaralı görüntüdeki](../screenshots/ARAC-TASARIM-2/13-budget-1280x720.png) 24 parçalı araç: 56 demir, 28 karbon, 24 bakır. Gerçek gereksinim işlenmiş maddedir ve bir kez düşülür.
 
 ## 6. Ekonomik denge, doğal koşular
-Hiçbir şey hazır verilmedi. Taban `8e238fb`, yeni `cf47e63`. Sonraki iki commit'in oyun kodu yalnız editör metnini ve resim önbelleğini değiştirir. Ham: `bench/at2/`.
+Hiçbir şey hazır verilmedi. Taban `8e238fb`, yeni `cf47e63`. Sonraki değişiklikler yalnız ekrandadır: editör metni, resim önbelleği ve "Üretim akışı" bölümünün açılışı. Ham: `bench/at2/`.
 
 | Koşu | Sonuç |
 |---|---|
@@ -99,14 +100,14 @@ YZ eskisi gibi hazır şablon kullanır ve ek parça koymaz. Bu yüzden doğal k
 ## 7. Testler
 
 - `npx vitest run`: **83 dosya, 820/820** (önceki: 792). Yeni: `v2design` (22) ve `v2art` (6).
-- Arayüz e2e, 16 bağımsız bölüm: **[UI: son koşu sürüyor]** (önceki: 760). Ham: `e2e/results/ui-results.json`.
+- Arayüz e2e, 16 bağımsız bölüm: **822 geçti, 0 hata** (önceki: 760). Ham: `e2e/results/ui-results.json`.
 - Yeni `v2` bölümü uçtan uca: ekle, sürükle, döndür, ölçekle, simetri, geri al, iki parmak, taslak, kaydet, üret, haritada gör. Dokunmayla kara 640×360, biyoorganik 863×360, deniz dibi 640×360; fareyle 1280×720; HUD %70, %100, %120.
 - Eski kayıtlar: v1, v8, v11, v14 – v20. v20 fikstürünü `8e238fb` kodu yazdı; araçlar, emirler ve sonraki iki gün aynı çıktı.
 - Ağ gizliliği, sunucu denetimi ve determinizm bellek içi taşımayla denendi.
 
 **Değişen eski testler:** yalnız sürüm numaraları (kayıt 20 → 21, tasarım 2 → 3) ve dışa aktarılan tasarımdaki yeni `forms` alanı. Hiçbir eşik gevşetilmedi.
 
-İlk tam arayüz koşusunda 4 hata çıktı; dördü de `v1` testinin eski tasarım sürümünü (2) beklemesiydi.
+İlk tam arayüz koşusunda 4 hata çıktı; dördü de `v1` testinin eski tasarım sürümünü (2) beklemesiydi. `3484ee8` koşusunda 1 hata çıktı: "Üretim akışı" bölümü, panel aynı anda yenilenince bazen açılmıyordu (4 tekrarda 1). Bu eski hata oyunda düzeltildi (`34e4113`), 4 tekrarın 4'ü geçti ve bütün bölümler yeniden koşuldu.
 
 **Hazırlanmış sahneler:** `v2` arayüz testi araştırma, atölye ve stok ekler; doğal başlangıçta editörün açıldığı ve taslak saklandığı ayrıca denenir. 200 araçlı sahneler araçları doğrudan ekler.
 

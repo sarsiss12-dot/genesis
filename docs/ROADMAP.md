@@ -1041,7 +1041,7 @@ Prompt: [prompts/F6.3-CONTINUE.md](prompts/F6.3-CONTINUE.md) (bağlayıcı; önc
 - verify 430/430, UI e2e (bkz. rapor), M1/M6/M7, gerçek v11 kayıt fikstürü (F6.2 kodundan), A/B 6 senaryo × 3, 12 oyun görüntüsü, rapor. Gerçek Android cihaz KOŞULMADI (K1 kapısı kullanıcıda).
 
 ## ARAÇ-TASARIM-2 — Dokunmatik 2.5D araç editörü (P0)
-Prompt: [prompts/ARAC-TASARIM-2.md](prompts/ARAC-TASARIM-2.md). Taban `0e71b3e` (oyun kodu `8e238fb`); test edilen oyun kodu `3484ee8`; rapor [reports/ARAC-TASARIM-2](reports/ARAC-TASARIM-2.md). Main merge/deploy yok; hava araçları, kapsamlı animasyon, bilim, yörünge ve asteroit başlatılmadı.
+Prompt: [prompts/ARAC-TASARIM-2.md](prompts/ARAC-TASARIM-2.md). Taban `0e71b3e` (oyun kodu `8e238fb`); test edilen oyun kodu `34e4113`; rapor [reports/ARAC-TASARIM-2](reports/ARAC-TASARIM-2.md). Main merge/deploy yok; hava araçları, kapsamlı animasyon, bilim, yörünge ve asteroit başlatılmadı.
 
 - **VDES-03 A ortak veri, göç, taslak, geri al — TAMAMLANDI** (`513d7a7`, DEC-0099). Kanıt: `tests/v2design.test.ts`.
 - **VDES-03 B dokunmatik editör — TAMAMLANDI, emülasyon** (`513d7a7`, DEC-0100). Kanıt: `e2e/v2.e2e.mjs`.

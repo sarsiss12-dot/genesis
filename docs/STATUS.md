@@ -1,7 +1,7 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-24
-Son paket: **ARAÇ-TASARIM-2 — teslim edildi; gerçek Android ve ağ kabulü açık** ([istem](prompts/ARAC-TASARIM-2.md); rapor [reports/ARAC-TASARIM-2](reports/ARAC-TASARIM-2.md)). Test edilen oyun kodu `3484ee8`; vitest 820/820, arayüz e2e [UI: son koşu sürüyor]. Basit tasarım ekranı duruyor; isteğe bağlı 2.5D editörde parça dokunarak sürüklenir, döndürülür, ölçeklenir, simetriyle çoğaltılır. Kayıt ve şema 21, protokol 18. Main merge, deploy ve Render değişikliği yok.
+Son paket: **ARAÇ-TASARIM-2 — teslim edildi; gerçek Android ve ağ kabulü açık** ([istem](prompts/ARAC-TASARIM-2.md); rapor [reports/ARAC-TASARIM-2](reports/ARAC-TASARIM-2.md)). Test edilen oyun kodu `34e4113`; vitest 820/820, arayüz e2e 822 geçti, 0 hata. Basit tasarım ekranı duruyor; isteğe bağlı 2.5D editörde parça dokunarak sürüklenir, döndürülür, ölçeklenir, simetriyle çoğaltılır. Kayıt ve şema 21, protokol 18. Main merge, deploy ve Render değişikliği yok.
 
 | ARAÇ-TASARIM-2 | Durum | Commit |
 |---|---|---|

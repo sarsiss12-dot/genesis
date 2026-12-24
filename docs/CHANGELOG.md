@@ -17,6 +17,7 @@ Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
 ### Düzeltildi
 - Küçük ekranda tasarım önizlemesi bütün görünüyor.
+- "Üretim akışı" bölümü, panel yenilenirken de ilk dokunuşta açılıyor.
 
 ## [Yayınlanmamış] — ENDÜSTRİ-2.1 + ARAÇ-TASARIM-1 (geliştirme dalında; dağıtılmadı)
 

@@ -406,6 +406,7 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 - Listeden süs fırlatır gibi bırakılırsa Chromium bir sonraki dokunuşu "kaydırmayı durdur" sayar ve tıklama göndermez (0,1 saniye sonra her zaman, 0,5 saniye sonra bazen; 1,5 saniye sonra hiç). Bir an durup bırakınca olmaz.
 - Üç ek küçük depo %112 maliyetle %179 rol verir; hazır "Uzun menzil" şablonu %114 maliyetle %167. Ek depo sayısı 3 ile sınırlı.
 - YZ ek parça kullanmaz.
+- 200 farklı tasarım aynı anda ilk kez görünürse ilk kare yavaş: 24 parçada 129 ms, parçasız araçta 113 ms (×4 yavaşlatma, yapay sahne).
 - 200 ayrı 24 parçalı tasarımda simülasyon adımı ortalama %4 pahalı (tick başına 0,003 ms); uzak görünümde çizim p95'i yaklaşık %7 pahalı, ortalaması %8 ucuz.
 - 640×360'ta değerler paneli açıkken araç küçülür.
 - Kapsamlı animasyon ve hava araçları ARAÇ-TASARIM-3'te (VDES-04).

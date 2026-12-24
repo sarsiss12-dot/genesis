@@ -846,6 +846,6 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 
 ## DEC-0102 · 2026-12-24 · KABUL — Araç çizim önbelleği ve hareket (ARAÇ-TASARIM-2 E)
 - **Karar 1:** harita, basit ekran ve editör aynı çizimi kullanır. Haritada her tasarımın 12 hareket adımı resim olarak saklanır. Anahtar görünüşün içeriğidir; tasarımın yeni sürümü kendiliğinden yeni resim ister.
-- **Karar 2:** saklanan resimler 6 milyon pikselle sınırlıdır (24 MB). Görüşteki resim atılmaz; yer kalmazsa araç eskisi gibi doğrudan çizilir.
-- **Karar 3:** 13 pikselden kısa araçta küçük ayrıntılar çizilmez. Görüş dışındaki araç hiç çizilmez. Editör açıkken harita çizilmez, simülasyon sürer.
+- **Karar 2:** saklanan resimler 6 milyon pikselle sınırlıdır (24 MB). Son 1,5 saniyede görünen resim atılmaz; yer kalmazsa araç eskisi gibi doğrudan çizilir. Bir karede en çok 8 yeni resim yapılır (ölçülen takılma nedeniyle; rapor §9).
+- **Karar 3:** 13 pikselden kısa araçta küçük ayrıntılar çizilmez. 20 pikselden kısa araçta 6 hareket adımı saklanır; resmi hazır olana dek ek parçaları çizilmez. Görüş dışındaki araç hiç çizilmez. Editör açıkken harita çizilmez, simülasyon sürer.
 - **Karar 4:** teker, palet, bacak ve yüzgeç yalnız araç giderken; algılayıcı yalnız araştırma yaparken hareket eder. Duran araç tek resimdir. Kapsamlı animasyon ARAÇ-TASARIM-3'e kaldı.
