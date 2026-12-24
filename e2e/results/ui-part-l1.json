@@ -1,0 +1,215 @@
+{
+  "when": "2026-12-24T10:24:20.475Z",
+  "commit": "42cb9d7",
+  "parts": [
+    "l1"
+  ],
+  "chromium": "158.0.8127.88",
+  "results": [
+    {
+      "name": "l1 (863x360): one final order is two taps in one panel, and nothing else has to be ordered for its transport",
+      "ok": true,
+      "detail": "{\"taps\":{\"taps\":2,\"panels\":1},\"cmds\":[\"final\"],\"seen\":{\"hours\":27,\"set\":0,\"road\":16,\"twice\":false,\"done\":true}}"
+    },
+    {
+      "name": "l1 (863x360): the time the order names counts the way of its material",
+      "ok": true,
+      "detail": "28 h said, 27 h real"
+    },
+    {
+      "name": "l1 (863x360): the material of that order really travelled to the works on another tile",
+      "ok": true,
+      "detail": "{\"hours\":27,\"set\":0,\"road\":16,\"twice\":false,\"done\":true}"
+    },
+    {
+      "name": "l1 (order-863): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l1 (640x360): the planet's total is the sum of what lies, waits and travels",
+      "ok": true,
+      "detail": "Home toplamı 4.471 t (gösterge) · depolarda 4.431 · ayrılmış 20 · yolda 20 / 4471"
+    },
+    {
+      "name": "l1 (640x360): the tile looked at shows what really lies there and how much fits",
+      "ok": true,
+      "detail": "{\"s\":0,\"shown\":\"Sektör 0 yerel stok: 4179/11000 t · gelen 40\",\"real\":4179,\"tiles\":2}"
+    },
+    {
+      "name": "l1 (640x360): what is on the road has an arrival marked as an estimate",
+      "ok": true,
+      "detail": "tahmini ~2 sa"
+    },
+    {
+      "name": "l1 (640x360): the panel fits at HUD 70, 100 and 120 %, nothing runs out of it",
+      "ok": true,
+      "detail": "{\"70\":{\"screen\":true,\"out\":0,\"small\":0,\"share\":46},\"100\":{\"screen\":true,\"out\":0,\"small\":0,\"share\":90},\"120\":{\"screen\":true,\"out\":0,\"small\":0,\"share\":88}}"
+    },
+    {
+      "name": "l1 (640x360): the filter shows exactly the ways that are moving",
+      "ok": true,
+      "detail": "{\"moving\":[\"1>0:clear\"],\"real\":[\"1>0:clear\"]}"
+    },
+    {
+      "name": "l1 (640x360): automatic by default; wishes and hand mode are one tap each, and so is the way back",
+      "ok": true,
+      "detail": "null {\"mode\":\"semi\"} {\"mode\":\"semi\",\"by\":\"teams\"} {\"mode\":\"semi\",\"by\":\"teams\",\"first\":\"site\"} {\"mode\":\"manual\"} null"
+    },
+    {
+      "name": "l1 (640x360): a tile's stock can be kept and freed again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l1 (640x360): a load by hand goes out, or the panel says why it cannot",
+      "ok": true,
+      "detail": "{\"can\":true,\"sent\":1,\"why\":\"\"}"
+    },
+    {
+      "name": "l1 (640x360): nothing lies twice or below zero after all that",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l1 (640x360): the map shows the ways and the loads of the teams in bulk",
+      "ok": true,
+      "detail": "{\"lanes\":1,\"marks\":[\"worker\",\"scout\",\"worker\",\"cargo\"]}"
+    },
+    {
+      "name": "l1 (panel-640): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l1 (863x360): the planet's total is the sum of what lies, waits and travels",
+      "ok": true,
+      "detail": "Home toplamı 4.471 t (gösterge) · depolarda 4.431 · ayrılmış 20 · yolda 20 / 4471"
+    },
+    {
+      "name": "l1 (863x360): the tile looked at shows what really lies there and how much fits",
+      "ok": true,
+      "detail": "{\"s\":2,\"shown\":\"Sektör 2 yerel stok: 4179/11000 t · gelen 40\",\"real\":4179,\"tiles\":2}"
+    },
+    {
+      "name": "l1 (863x360): what is on the road has an arrival marked as an estimate",
+      "ok": true,
+      "detail": "tahmini ~2 sa"
+    },
+    {
+      "name": "l1 (863x360): the panel fits at HUD 70, 100 and 120 %, nothing runs out of it",
+      "ok": true,
+      "detail": "{\"70\":{\"screen\":true,\"out\":0,\"small\":0,\"share\":34},\"100\":{\"screen\":true,\"out\":0,\"small\":0,\"share\":49},\"120\":{\"screen\":true,\"out\":0,\"small\":0,\"share\":58}}"
+    },
+    {
+      "name": "l1 (863x360): the filter shows exactly the ways that are moving",
+      "ok": true,
+      "detail": "{\"moving\":[\"3>2:clear\"],\"real\":[\"3>2:clear\"]}"
+    },
+    {
+      "name": "l1 (863x360): automatic by default; wishes and hand mode are one tap each, and so is the way back",
+      "ok": true,
+      "detail": "null {\"mode\":\"semi\"} {\"mode\":\"semi\",\"by\":\"teams\"} {\"mode\":\"semi\",\"by\":\"teams\",\"first\":\"site\"} {\"mode\":\"manual\"} null"
+    },
+    {
+      "name": "l1 (863x360): a tile's stock can be kept and freed again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l1 (863x360): a load by hand goes out, or the panel says why it cannot",
+      "ok": true,
+      "detail": "{\"can\":true,\"sent\":1,\"why\":\"\"}"
+    },
+    {
+      "name": "l1 (863x360): nothing lies twice or below zero after all that",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l1 (863x360): the map shows the ways and the loads of the teams in bulk",
+      "ok": true,
+      "detail": "{\"lanes\":1,\"marks\":[\"scout\",\"worker\",\"worker\",\"cargo\"]}"
+    },
+    {
+      "name": "l1 (panel-863): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l1 (land 863x360): the carrier comes out of an ordinary final order",
+      "ok": true,
+      "detail": "{\"h\":16,\"at\":{\"centre\":0,\"far\":11},\"finals\":[{\"id\":235,\"kind\":\"vehicle\",\"cls\":\"land\",\"role\":\"transport\",\"tpl\":\"range\",\"count\":1,\"made\":1,\"prio\":2,\"tick\":63}]}"
+    },
+    {
+      "name": "l1 (land 863x360): it fetches, carries over the real way and delivers; what is aboard is nowhere else",
+      "ok": true,
+      "detail": "{\"lots\":[[11,true],[1,true],[2,true],[3,true],[4,true],[7,true],[9,true]],\"seen\":{\"fetch\":true,\"aboard\":20,\"bad\":0,\"hours\":9},\"end\":{\"hauled\":20,\"km\":1250},\"row\":\"s1 → s0 · depoya · 20 t silikat (taş) · 🚚#259tahmini ~7 sa✕ | s0 → s11 · elle · 12 t silikat (taş) · 2 ekiptahmini ~7 sa✕ | s0 → s7 · elle · 12 t silikat (taş) · 2 ekiptahmini ~2 sa✕ | s0 → s9 · elle · 12 t silikat (taş) · 2 ekiptahmini ~5 sa✕\"}"
+    },
+    {
+      "name": "l1 (carry-land-863): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l1 (sea 863x360): the carrier comes out of an ordinary final order",
+      "ok": true,
+      "detail": "{\"h\":17,\"at\":{\"centre\":2,\"far\":12},\"finals\":[{\"id\":296,\"kind\":\"vehicle\",\"cls\":\"sea\",\"role\":\"transport\",\"tpl\":\"range\",\"count\":1,\"made\":1,\"prio\":2,\"tick\":63}]}"
+    },
+    {
+      "name": "l1 (sea 863x360): it fetches, carries over the real way and delivers; what is aboard is nowhere else",
+      "ok": true,
+      "detail": "{\"lots\":[[12,true],[3,true],[4,true],[6,true],[7,true],[8,true],[9,true],[11,true]],\"seen\":{\"fetch\":true,\"aboard\":20,\"bad\":0,\"hours\":12},\"end\":{\"hauled\":20,\"km\":1250},\"row\":\"s3 → s2 · depoya · 20 t silikat (taş) · 🚚#324tahmini ~5 sa✕ | s2 → s11 · elle · 12 t silikat (taş) · 2 ekiptahmini ~2 sa✕ | s2 → s12 · elle · 12 t silikat (taş) · 2 ekiptahmini ~3 sa✕\"}"
+    },
+    {
+      "name": "l1 (carry-sea-863): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l1 (air 640x360): the carrier comes out of an ordinary final order",
+      "ok": true,
+      "detail": "{\"h\":16,\"at\":{\"centre\":0,\"far\":11},\"finals\":[{\"id\":235,\"kind\":\"vehicle\",\"cls\":\"air\",\"role\":\"transport\",\"count\":1,\"made\":1,\"prio\":2,\"tick\":63}]}"
+    },
+    {
+      "name": "l1 (air 640x360): it fetches, carries over the real way and delivers; what is aboard is nowhere else",
+      "ok": true,
+      "detail": "{\"lots\":[[11,true],[1,true],[2,true],[3,true],[4,true],[7,true],[9,true]],\"seen\":{\"fetch\":true,\"aboard\":4,\"bad\":0,\"hours\":6},\"end\":{\"hauled\":4,\"km\":1250},\"row\":\"s1 → s0 · depoya · 29 t silikat (taş) · 3 ekip 🚚#259tahmini ~1 sa✕ | s0 → s11 · elle · 12 t silikat (taş) · 2 ekiptahmini ~10 sa✕ | s0 → s4 · elle · 12 t silikat (taş) · 2 ekiptahmini ~1 sa✕ | s0 → s7 · elle · 12 t silikat (taş) · 2 ekiptahmini ~5 sa✕ | s0 → s9 · elle · 12 t silikat (taş) · 2 ekiptahmini ~8 sa✕\"}"
+    },
+    {
+      "name": "l1 (carry-air-640): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l1 (land, bio-organic 640x360): the carrier comes out of an ordinary final order",
+      "ok": true,
+      "detail": "{\"h\":33,\"at\":{\"centre\":0,\"far\":11},\"finals\":[{\"id\":234,\"kind\":\"vehicle\",\"cls\":\"land\",\"role\":\"transport\",\"tpl\":\"range\",\"count\":1,\"made\":1,\"prio\":2,\"tick\":63}]}"
+    },
+    {
+      "name": "l1 (land, bio-organic 640x360): it fetches, carries over the real way and delivers; what is aboard is nowhere else",
+      "ok": true,
+      "detail": "{\"lots\":[[11,true],[1,true],[2,true],[3,true],[4,true],[7,true],[9,true]],\"seen\":{\"fetch\":true,\"aboard\":3,\"bad\":0,\"hours\":61},\"end\":{\"hauled\":3,\"km\":6880},\"row\":\"s1 → s0 · depoya · 3 t silikat (taş) · 🚚#271tahmini ~4 sa✕\"}"
+    },
+    {
+      "name": "l1 (carry-bio-640): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l1 (640x360): carriers that do not keep up are named, and one tap orders the one that helps",
+      "ok": true,
+      "detail": "{\"h\":22,\"why\":[[\"carrier\",\"taşıyıcı yetişmiyor: 630 t sırada, en eskisi 11 saattirÜret: taşıyıcı\",true]],\"got\":[[\"land\",\"transport\",\"range\"]]}"
+    },
+    {
+      "name": "l1 (640x360): a full depot is named with its figures and the building that helps",
+      "ok": true,
+      "detail": "[[\"depo dolu: s0 62067/11000 t, kapıda bekleyen 200 tKur: Depo\",\"Kur: Depo\"]]"
+    },
+    {
+      "name": "l1 (jam-640): no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

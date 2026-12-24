@@ -2681,7 +2681,7 @@ export function updateEconomy(state: GameState, hour: number, events: TickEvent[
 function askPlants(state: GameState, st: PoliticalState, col: Colony, f: ColonyFlows, grid: GridResult, hour: number): void {
   const body = body0(state, col);
   for (const sec of body.sectors) if (sec.owner === st.id && sec.buildings.reactor) askAt(st, body, col, sec.index, 'nuclearFuel', 2 * sec.buildings.reactor);
-  if ((hour / 60) % WANT_EVERY_H !== 0) return;
+  if ((hour / 60) % WANT_EVERY_H !== 0 && state.tick > 60) return;
   for (const s of col.stores) delete s.want;
   for (const [id, w] of plantWants(state, st, col, f, hour, grid)) if (Object.keys(w.mats).length) openStore(col, id, w.sector).want = canonicalMats(w.mats);
 }

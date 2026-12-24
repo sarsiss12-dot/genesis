@@ -24,7 +24,7 @@ import { backTo, SITE_PRIO, buildPreview, crewPass, depotOptions, depotSectors, 
 import { isKnown, reservedSectors, revealAround, samplesSilent, sampleWorth } from './explore';
 import { colonyFlows, colonyOf, type ColonyFlows } from './life';
 import { findBody } from './orbit';
-import { haulRun, nextRun, putDown, unhand } from './carriers';
+import { aboard, haulRun, nextRun, putDown, stranded, unhand } from './carriers';
 import { release, setAside } from './haul';
 import { addTo, askAt, book, lies, onHand, pairs, put, storesAt, tileStore, useAt } from './stores';
 import { effectiveSpeed, vehicleSpeed } from './pace';
@@ -1491,6 +1491,7 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
       if (docked && col) putDown(state, body, col, u, depotTiles(body, u.owner, v, here)[0] ?? here);
       else if (v.task.kind === 'idle' && u.status === 'idle' && !v.lock) v.task = { kind: 'haul' };
     }
+    if (v.haulT && col && u.status === 'stalled' && !v.rescue) stranded(state, st, body, col, u, here);
     if (docked && col && v.cargo && v.task.kind !== 'supply' && v.resume?.kind !== 'supply') unload(st, col, body, u, s, here);
     // F6.3-02 telemetry: hours stuck (stalled, or a task held by a warning while not moving).
     if (u.status === 'stalled' || (v.task.kind !== 'idle' && u.status !== 'moving' && v.warn)) vlog(v).stuckH++;
@@ -1498,7 +1499,9 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
     // (a new vehicle leaves its facility with empty tanks while its class' dock may be a sector away; a
     // parked vehicle after a diversion) is stranded: it calls the same depot rescue as one that ran dry
     // on the road (fuel from the colony's real stock, crew walk time). It used to wait idle for good.
-    if (!docked && !v.retrofit && u.status === 'idle' && u.surveyEnd < 0 && s.carrier) {
+    // LOJİSTİK-1: one that has come to where its goods go puts them down first; empty it needs less for the way home.
+    const giving = v.task.kind === 'haul' && !!v.haulT && !!col && aboard(col, u.id).some((l) => dockSpot(body, v, l.b) === here);
+    if (!docked && !giving && !v.retrofit && u.status === 'idle' && u.surveyEnd < 0 && s.carrier) {
       const d0 = docks(body, u.owner, v, here)[0];
       if (d0 && fuelFor(body, s.burn100, d0.dist) > v.fuel) {
         u.status = 'stalled';
@@ -1525,6 +1528,11 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
       delete v.warn;
       v.task = v.resume ?? { kind: 'idle' };
       delete v.resume;
+    }
+    // LOJİSTİK-1: a carrier whose way was closed looks for another one every hour, with or without what it had aboard.
+    if (u.status === 'stalled' && u.stallReason === 'rota kapandı' && v.task.kind === 'haul') {
+      u.status = 'idle';
+      u.stallReason = null;
     }
     if (u.status === 'stalled') continue;
     // F6.3-CLOSE-02: an organic vehicle low on life reserve goes to a dock to feed (biomass from the
@@ -1798,9 +1806,11 @@ function rescueHour(state: GameState, st: PoliticalState, col: Colony, u: Unit, 
     if (state.tick < v.rescue.at) return true;
     v.fuel = Math.min(s.fuelCap, v.fuel + v.rescue.fuel);
     delete v.rescue;
+    const d = docks(body, u.owner, v, here)[0];
+    // LOJİSTİK-1: what a poor depot could spare was not all it needs: it stands until the next trip of the crew.
+    if (d && fuelFor(body, s.burn100, d.dist) > v.fuel) return true;
     u.status = 'idle';
     u.stallReason = null;
-    const d = docks(body, u.owner, v, here)[0];
     if (d && d.sector !== here) {
       if (v.task.kind !== 'refuel' && v.task.kind !== 'idle') v.resume = v.task;
       v.task = { kind: 'refuel', dock: d.sector };
@@ -1823,7 +1833,8 @@ function rescueHour(state: GameState, st: PoliticalState, col: Colony, u: Unit, 
   if (s.carrier === 'battery') {
     const c = dockGrid(body, u.owner, v, svc.sector, grid);
     const avail = c ? Math.min(c.dischargeLeftKw, c.chargeKeys.reduce((a, k) => a + Math.max(0, Math.floor(col.charge[k] ?? 0)), 0)) : 0;
-    if (avail >= need) got = drawCharge(col, c, need);
+    // A depot that never holds it all at once sends what it has, trip by trip, instead of leaving the vehicle there for good.
+    if (avail >= Math.min(need, Math.ceil(s.fuelCap / 10))) got = drawCharge(col, c, Math.min(avail, need));
   }
   else {
     const t = Math.ceil(need / 1000);
@@ -1839,7 +1850,7 @@ function rescueHour(state: GameState, st: PoliticalState, col: Colony, u: Unit, 
     }
     else askAt(st, body, col, svc.sector, s.carrier, t);
   }
-  if (got < need) {
+  if (!got || (got < need && s.carrier !== 'battery')) {
     warn(u, `kurtarma çağrısı: depo s${svc.sector} stokunda yeterli ${CARRIER_LABEL[s.carrier]} yok`, events);
     return false;
   }

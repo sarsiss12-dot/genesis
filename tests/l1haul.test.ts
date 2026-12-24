@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { createSave, loadSave } from '../src/persist/save';
 import { validateState } from '../src/persist/validate';
-import { aboard, carrierAdvice, STRAIN_H, tripOf, type HaulCommand } from '../src/sim/carriers';
+import { aboard, carrierAdvice, STRAIN_H, STRANDED_H, tripOf, type HaulCommand } from '../src/sim/carriers';
 import { validateCommand, type Command } from '../src/sim/commands';
 import { sectorCenter } from '../src/sim/coords';
 import { awaited, newLoad, setAside } from '../src/sim/haul';
@@ -262,20 +262,55 @@ describe('LOJİSTİK-1 B: when something goes wrong', () => {
     expect(watch(w, 80, () => lies(w, w.b) === 12)).toBeGreaterThan(0);
     expect(w.col.lost).toBeUndefined();
   });
-  it('out of fuel on the road: the goods stay aboard until it is helped, then they are delivered', () => {
-    const w = onTheWay();
+  it('out of fuel on own land, and no help comes: the goods go down there and others bring them on, the vehicle stands empty', () => {
+    const w = onTheWay({ vo: 7001 });
+    delete w.col.haul;
     w.u.vehicle!.fuel = 0;
     let stood = 0;
-    expect(watch(w, 24 * 12, () => {
+    expect(watch(w, 24 * 6, () => {
+      // Declared set-up: the depots have no charge to spare for a rescue.
+      delete w.u.vehicle!.rescue;
       if (w.u.status === 'stalled') {
         stood++;
-        expect(w.u.vehicle!.haulT).toBe(12);
+        expect(w.u.vehicle!.haulT).toBeUndefined();
       }
-      return !mine(w).length;
+      return !awaited(w.col, { vo: 7001 }).iridium;
     })).toBeGreaterThan(0);
     expect(stood).toBeGreaterThan(0);
-    expect(w.col.stock.iridium).toBe(12);
+    expect(w.col.vehicleOrders![0]!.lack).toBeUndefined();
     expect(w.col.lost).toBeUndefined();
+  });
+  it('out of fuel where nobody of ours lives: the goods stay aboard, the order asks again after a day, and they come home with the vehicle', () => {
+    const w = onTheWay({ vo: 7001 });
+    const n = w.body.sectors.length;
+    const at = Math.floor(w.u.angle * n) % n;
+    const was = w.body.sectors[at]!.owner;
+    w.body.sectors[at]!.owner = null;
+    w.u.vehicle!.fuel = 0;
+    const asked = watch(w, 60, () => {
+      delete w.u.vehicle!.rescue;
+      if (w.u.status === 'stalled') expect(w.u.vehicle!.haulT).toBe(12);
+      return !!w.col.vehicleOrders![0]!.lack?.iridium;
+    });
+    expect(asked).toBeGreaterThanOrEqual(STRANDED_H - 1);
+    expect(asked).toBeLessThanOrEqual(STRANDED_H + 3);
+    expect(aboard(w.col, w.u.id)).toHaveLength(1);
+    w.body.sectors[at]!.owner = was;
+    expect(watch(w, 24 * 6, () => !w.u.vehicle!.haulT)).toBeGreaterThanOrEqual(0);
+    // What lay in the yard of the tile that was given up is lost with it; nothing of the load is.
+    for (const m of Object.values(w.col.lost ?? {})) expect(m.iridium).toBeUndefined();
+  });
+  it('one that comes to where its goods go puts them down, also when it cannot get home from there', () => {
+    const w = onTheWay({ vo: 7001 });
+    const n = w.body.sectors.length;
+    expect(watch(w, 60, () => {
+      // Declared set-up: nearly dry on the last kilometres.
+      if (Math.floor(w.u.angle * n) % n === w.b && w.u.vehicle!.haulT) w.u.vehicle!.fuel = Math.min(w.u.vehicle!.fuel, 300);
+      delete w.u.vehicle!.rescue;
+      return !awaited(w.col, { vo: 7001 }).iridium;
+    })).toBeGreaterThan(0);
+    expect(w.u.vehicle!.log!.hauled).toBe(12);
+    expect(w.col.vehicleOrders![0]!.lack).toBeUndefined();
   });
   it('sent elsewhere by the player: the goods are put down at a depot of ours and go on from there', () => {
     const w = onTheWay();

@@ -1,0 +1,762 @@
+{
+ "seed": "k1-ui-b",
+ "abundance": 50,
+ "days": 60,
+ "mapped": [
+  [
+   30,
+   29,
+   21,
+   23
+  ],
+  [
+   30,
+   32,
+   41,
+   32
+  ],
+  [
+   30,
+   32,
+   45,
+   45
+  ],
+  [
+   30,
+   32,
+   45,
+   45
+  ],
+  [
+   30,
+   32,
+   45,
+   45
+  ],
+  [
+   30,
+   32,
+   45,
+   45
+  ],
+  [
+   30,
+   32,
+   45,
+   45
+  ],
+  [
+   30,
+   32,
+   45,
+   45
+  ],
+  [
+   30,
+   32,
+   45,
+   45
+  ],
+  [
+   30,
+   32,
+   45,
+   45
+  ],
+  [
+   30,
+   32,
+   45,
+   45
+  ],
+  [
+   30,
+   32,
+   45,
+   45
+  ]
+ ],
+ "board": {
+  "asked": 374,
+  "worked": 5
+ },
+ "valid": [],
+ "states": [
+  {
+   "id": 17,
+   "player": true,
+   "style": "mechanical",
+   "known": 30,
+   "designs": [],
+   "fleet": []
+  },
+  {
+   "id": 18,
+   "player": false,
+   "style": "mechanical",
+   "known": 32,
+   "designs": [
+    {
+     "id": 1,
+     "rev": 1,
+     "day": 6,
+     "cls": "land",
+     "role": "scout",
+     "tpl": "env",
+     "parts": "m_frame m_wheels m_cells m_tank_s m_sampler m_thermal",
+     "pieces": [],
+     "cost": 228,
+     "look": {
+      "cls": "land",
+      "style": "mechanical",
+      "parts": {
+       "hull": "m_frame",
+       "drive": "m_wheels",
+       "power": "m_cells",
+       "tank": "m_tank_s",
+       "sensor": "m_sampler",
+       "protect": "m_thermal"
+      },
+      "seed": 223156933,
+      "art": {
+       "style": "shell",
+       "base": "carbonSilicon",
+       "mark": 6806513
+      },
+      "forms": {
+       "hull": 2,
+       "protect": 1
+      },
+      "place": {
+       "tank": {
+        "x": 40,
+        "y": -50,
+        "rot": -4,
+        "scale": 920
+       },
+       "protect": {
+        "x": 0,
+        "y": 0,
+        "rot": -4,
+        "scale": 920
+       }
+      }
+     }
+    },
+    {
+     "id": 1,
+     "rev": 2,
+     "day": 8,
+     "cls": "land",
+     "role": "scout",
+     "tpl": null,
+     "parts": "m_frame m_wheels m_cells m_tank_s m_sampler m_thermal",
+     "pieces": [
+      "m_tank_s"
+     ],
+     "cost": 258,
+     "look": {
+      "cls": "land",
+      "style": "mechanical",
+      "parts": {
+       "hull": "m_frame",
+       "drive": "m_wheels",
+       "power": "m_cells",
+       "tank": "m_tank_s",
+       "sensor": "m_sampler",
+       "protect": "m_thermal"
+      },
+      "seed": 223156933,
+      "art": {
+       "style": "shell",
+       "base": "carbonSilicon",
+       "mark": 6806513
+      },
+      "forms": {
+       "hull": 2,
+       "protect": 1
+      },
+      "place": {
+       "tank": {
+        "x": 40,
+        "y": -50,
+        "rot": -4,
+        "scale": 920
+       },
+       "protect": {
+        "x": 0,
+        "y": 0,
+        "rot": -4,
+        "scale": 920
+       }
+      },
+      "pieces": [
+       {
+        "n": 1,
+        "part": "m_tank_s",
+        "on": "belly",
+        "x": -420,
+        "y": -200,
+        "rot": 0,
+        "scale": 1000
+       }
+      ]
+     }
+    },
+    {
+     "id": 6,
+     "rev": 1,
+     "day": 14,
+     "cls": "sub",
+     "role": "scout",
+     "tpl": "std",
+     "parts": "m_sealed m_screw m_cells m_tank_s m_sampler m_pressure",
+     "pieces": [],
+     "cost": 280,
+     "look": {
+      "cls": "sub",
+      "style": "mechanical",
+      "parts": {
+       "hull": "m_sealed",
+       "drive": "m_screw",
+       "power": "m_cells",
+       "tank": "m_tank_s",
+       "sensor": "m_sampler",
+       "protect": "m_pressure"
+      },
+      "seed": 3612278225,
+      "art": {
+       "style": "shell",
+       "base": "carbonSilicon",
+       "mark": 6806513
+      },
+      "forms": {
+       "hull": 1,
+       "drive": 1
+      },
+      "place": {
+       "tank": {
+        "x": 40,
+        "y": -50,
+        "rot": -4,
+        "scale": 920
+       }
+      }
+     }
+    },
+    {
+     "id": 7,
+     "rev": 1,
+     "day": 15,
+     "cls": "land",
+     "role": "transport",
+     "tpl": "std",
+     "parts": "m_frame m_tracks m_cells m_cargo m_camera",
+     "pieces": [],
+     "cost": 204,
+     "look": {
+      "cls": "land",
+      "style": "mechanical",
+      "parts": {
+       "hull": "m_frame",
+       "drive": "m_tracks",
+       "power": "m_cells",
+       "tank": "m_cargo",
+       "sensor": "m_camera"
+      },
+      "seed": 4167125815,
+      "art": {
+       "style": "shell",
+       "base": "carbonSilicon",
+       "mark": 6806513
+      },
+      "forms": {
+       "hull": 2,
+       "drive": 1
+      },
+      "place": {
+       "tank": {
+        "x": 40,
+        "y": -50,
+        "rot": -4,
+        "scale": 920
+       },
+       "sensor": {
+        "x": -40,
+        "y": -50,
+        "rot": -8,
+        "scale": 1250
+       }
+      }
+     }
+    }
+   ],
+   "fleet": [
+    {
+     "id": 1366,
+     "bp": 1,
+     "rev": 2,
+     "cls": "land",
+     "km": 8527,
+     "pieces": [
+      "m_tank_s"
+     ],
+     "range": 6666
+    },
+    {
+     "id": 1574,
+     "bp": 1,
+     "rev": 2,
+     "cls": "land",
+     "km": 3410,
+     "pieces": [
+      "m_tank_s"
+     ],
+     "range": 6896
+    },
+    {
+     "id": 2597,
+     "bp": 7,
+     "rev": 1,
+     "cls": "land",
+     "km": 23877,
+     "pieces": [],
+     "range": 3846
+    },
+    {
+     "id": 2723,
+     "bp": 7,
+     "rev": 1,
+     "cls": "land",
+     "km": 11938,
+     "pieces": [],
+     "range": 3846
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "player": false,
+   "style": "mechanical",
+   "known": 45,
+   "designs": [
+    {
+     "id": 1,
+     "rev": 1,
+     "day": 6,
+     "cls": "land",
+     "role": "scout",
+     "tpl": "std",
+     "parts": "m_frame m_wheels m_cells m_tank_s m_sampler",
+     "pieces": [],
+     "cost": 200,
+     "look": {
+      "cls": "land",
+      "style": "mechanical",
+      "parts": {
+       "hull": "m_frame",
+       "drive": "m_wheels",
+       "power": "m_cells",
+       "tank": "m_tank_s",
+       "sensor": "m_sampler"
+      },
+      "seed": 3594373766,
+      "art": {
+       "style": "strata",
+       "base": "carbon",
+       "mark": 9241435
+      },
+      "forms": {
+       "hull": 3,
+       "drive": 1,
+       "tank": 2
+      },
+      "place": {
+       "tank": {
+        "x": -30,
+        "y": 60,
+        "rot": -4,
+        "scale": 1000
+       }
+      }
+     }
+    },
+    {
+     "id": 1,
+     "rev": 2,
+     "day": 9,
+     "cls": "land",
+     "role": "scout",
+     "tpl": null,
+     "parts": "m_frame m_wheels m_cells m_tank_s m_sampler",
+     "pieces": [
+      "m_tank_s"
+     ],
+     "cost": 230,
+     "look": {
+      "cls": "land",
+      "style": "mechanical",
+      "parts": {
+       "hull": "m_frame",
+       "drive": "m_wheels",
+       "power": "m_cells",
+       "tank": "m_tank_s",
+       "sensor": "m_sampler"
+      },
+      "seed": 3594373766,
+      "art": {
+       "style": "strata",
+       "base": "carbon",
+       "mark": 9241435
+      },
+      "forms": {
+       "hull": 3,
+       "drive": 1,
+       "tank": 2
+      },
+      "place": {
+       "tank": {
+        "x": -30,
+        "y": 60,
+        "rot": -4,
+        "scale": 1000
+       }
+      },
+      "pieces": [
+       {
+        "n": 1,
+        "part": "m_tank_s",
+        "on": "belly",
+        "x": -420,
+        "y": -200,
+        "rot": 0,
+        "scale": 1000
+       }
+      ]
+     }
+    },
+    {
+     "id": 1,
+     "rev": 3,
+     "day": 13,
+     "cls": "land",
+     "role": "scout",
+     "tpl": null,
+     "parts": "m_frame m_wheels m_cells m_tank_l m_sampler",
+     "pieces": [
+      "m_tank_l"
+     ],
+     "cost": 374,
+     "look": {
+      "cls": "land",
+      "style": "mechanical",
+      "parts": {
+       "hull": "m_frame",
+       "drive": "m_wheels",
+       "power": "m_cells",
+       "tank": "m_tank_l",
+       "sensor": "m_sampler"
+      },
+      "seed": 3594373766,
+      "art": {
+       "style": "strata",
+       "base": "carbon",
+       "mark": 9241435
+      },
+      "forms": {
+       "hull": 3,
+       "drive": 1,
+       "tank": 2
+      },
+      "place": {
+       "tank": {
+        "x": -30,
+        "y": 60,
+        "rot": -4,
+        "scale": 1000
+       }
+      },
+      "pieces": [
+       {
+        "n": 1,
+        "part": "m_tank_l",
+        "on": "belly",
+        "x": -420,
+        "y": -200,
+        "rot": 0,
+        "scale": 1000
+       }
+      ]
+     }
+    },
+    {
+     "id": 8,
+     "rev": 1,
+     "day": 18,
+     "cls": "sea",
+     "role": "scout",
+     "tpl": "std",
+     "parts": "m_sealed m_screw m_cells m_tank_s m_sonar",
+     "pieces": [],
+     "cost": 238,
+     "look": {
+      "cls": "sea",
+      "style": "mechanical",
+      "parts": {
+       "hull": "m_sealed",
+       "drive": "m_screw",
+       "power": "m_cells",
+       "tank": "m_tank_s",
+       "sensor": "m_sonar"
+      },
+      "seed": 2912358291,
+      "art": {
+       "style": "strata",
+       "base": "carbon",
+       "mark": 9241435
+      },
+      "forms": {
+       "hull": 2,
+       "tank": 2
+      },
+      "place": {
+       "tank": {
+        "x": -30,
+        "y": 60,
+        "rot": -4,
+        "scale": 1000
+       }
+      }
+     }
+    }
+   ],
+   "fleet": [
+    {
+     "id": 1485,
+     "bp": 1,
+     "rev": 3,
+     "cls": "land",
+     "km": 24393,
+     "pieces": [
+      "m_tank_l"
+     ],
+     "range": 13043
+    },
+    {
+     "id": 1663,
+     "bp": 1,
+     "rev": 3,
+     "cls": "land",
+     "km": 15636,
+     "pieces": [
+      "m_tank_l"
+     ],
+     "range": 13043
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "player": false,
+   "style": "mechanical",
+   "known": 45,
+   "designs": [
+    {
+     "id": 1,
+     "rev": 1,
+     "day": 8,
+     "cls": "land",
+     "role": "scout",
+     "tpl": "std",
+     "parts": "m_frame m_wheels m_cells m_tank_s m_sampler",
+     "pieces": [],
+     "cost": 200,
+     "look": {
+      "cls": "land",
+      "style": "mechanical",
+      "parts": {
+       "hull": "m_frame",
+       "drive": "m_wheels",
+       "power": "m_cells",
+       "tank": "m_tank_s",
+       "sensor": "m_sampler"
+      },
+      "seed": 1978251957,
+      "art": {
+       "style": "strata",
+       "base": "carbonSilicon",
+       "mark": 10820837
+      },
+      "forms": {
+       "hull": 3,
+       "drive": 1
+      },
+      "place": {
+       "tank": {
+        "x": 40,
+        "y": -50,
+        "rot": 0,
+        "scale": 1250
+       }
+      }
+     }
+    },
+    {
+     "id": 1,
+     "rev": 2,
+     "day": 17,
+     "cls": "land",
+     "role": "scout",
+     "tpl": null,
+     "parts": "m_frame m_wheels m_cells m_tank_l m_sampler",
+     "pieces": [
+      "m_tank_l"
+     ],
+     "cost": 374,
+     "look": {
+      "cls": "land",
+      "style": "mechanical",
+      "parts": {
+       "hull": "m_frame",
+       "drive": "m_wheels",
+       "power": "m_cells",
+       "tank": "m_tank_l",
+       "sensor": "m_sampler"
+      },
+      "seed": 1978251957,
+      "art": {
+       "style": "strata",
+       "base": "carbonSilicon",
+       "mark": 10820837
+      },
+      "forms": {
+       "hull": 3,
+       "drive": 1
+      },
+      "place": {
+       "tank": {
+        "x": 40,
+        "y": -50,
+        "rot": 0,
+        "scale": 1250
+       }
+      },
+      "pieces": [
+       {
+        "n": 1,
+        "part": "m_tank_l",
+        "on": "belly",
+        "x": -420,
+        "y": -200,
+        "rot": 0,
+        "scale": 1000
+       }
+      ]
+     }
+    },
+    {
+     "id": 6,
+     "rev": 1,
+     "day": 21,
+     "cls": "sea",
+     "role": "scout",
+     "tpl": "std",
+     "parts": "m_sealed m_screw m_cells m_tank_s m_sonar",
+     "pieces": [],
+     "cost": 238,
+     "look": {
+      "cls": "sea",
+      "style": "mechanical",
+      "parts": {
+       "hull": "m_sealed",
+       "drive": "m_screw",
+       "power": "m_cells",
+       "tank": "m_tank_s",
+       "sensor": "m_sonar"
+      },
+      "seed": 145995863,
+      "art": {
+       "style": "strata",
+       "base": "carbonSilicon",
+       "mark": 10820837
+      },
+      "forms": {
+       "drive": 2
+      },
+      "place": {
+       "tank": {
+        "x": 40,
+        "y": -50,
+        "rot": 0,
+        "scale": 1250
+       }
+      }
+     }
+    },
+    {
+     "id": 6,
+     "rev": 2,
+     "day": 43,
+     "cls": "sea",
+     "role": "scout",
+     "tpl": "light",
+     "parts": "m_sealed m_screw m_cells m_tank_s m_sonar",
+     "pieces": [],
+     "cost": 323,
+     "look": {
+      "cls": "sea",
+      "style": "mechanical",
+      "parts": {
+       "hull": "m_sealed",
+       "drive": "m_screw",
+       "power": "m_cells",
+       "tank": "m_tank_s",
+       "sensor": "m_sonar"
+      },
+      "seed": 145995863,
+      "art": {
+       "style": "strata",
+       "base": "carbonSilicon",
+       "mark": 10820837
+      },
+      "forms": {
+       "drive": 2
+      },
+      "place": {
+       "tank": {
+        "x": 40,
+        "y": -50,
+        "rot": 0,
+        "scale": 1250
+       }
+      }
+     }
+    }
+   ],
+   "fleet": [
+    {
+     "id": 1798,
+     "bp": 1,
+     "rev": 2,
+     "cls": "land",
+     "km": 40655,
+     "pieces": [
+      "m_tank_l"
+     ],
+     "range": 13043
+    },
+    {
+     "id": 1945,
+     "bp": 1,
+     "rev": 2,
+     "cls": "land",
+     "km": 20015,
+     "pieces": [
+      "m_tank_l"
+     ],
+     "range": 13043
+    }
+   ]
+  }
+ ]
+}

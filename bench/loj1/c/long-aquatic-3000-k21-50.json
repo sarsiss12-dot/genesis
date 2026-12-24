@@ -1,0 +1,343 @@
+{
+ "kind": "aquatic",
+ "pop": 3000,
+ "seed": "k21",
+ "abundance": 50,
+ "days": 365,
+ "first": {
+  "B_GEO_SURVEY": 16,
+  "B_DEEP_SURVEY": 181,
+  "B_RARE": 183,
+  "B_SEPARATION": 187
+ },
+ "spentOwnSurface": {},
+ "deepMines": 0,
+ "side": {},
+ "empty": {},
+ "crises": 0,
+ "bad": 0,
+ "impacts": 0,
+ "hoursMining": 1148,
+ "stock": {
+  "silicate": 5000,
+  "carbon": 600,
+  "iron": 1500,
+  "copper": 800,
+  "steel": 400,
+  "wire": 201,
+  "components": 100,
+  "fuel": 60,
+  "block": 41,
+  "refractory": 20,
+  "ceramic": 20,
+  "cell": 16
+ },
+ "made": {
+  "components": 408,
+  "wire": 564,
+  "steel": 1530,
+  "block": 90,
+  "cell": 16,
+  "refractory": 294,
+  "ceramic": 20,
+  "fuel.methane": 6,
+  "fuel": 54,
+  "block.carbon": 2
+ },
+ "rework": 0,
+ "heaps": [
+  {
+   "sector": 11,
+   "own": true,
+   "t": 2182
+  },
+  {
+   "sector": 12,
+   "own": true,
+   "t": 132128
+  }
+ ],
+ "drawn": [],
+ "quality": {
+  "block": {
+   "mass": 991,
+   "strength": 1005,
+   "heat": 1000,
+   "loss": 1000
+  }
+ },
+ "kits": {
+  "refractory": 100
+ },
+ "traits": {
+  "rock": 535,
+  "metal": 456,
+  "volcanic": 328,
+  "ocean": 858,
+  "ice": 860
+ },
+ "start": {
+  "water": 28546,
+  "silicate": 59143,
+  "carbon": 56416,
+  "iron": 128844,
+  "copper": 22590,
+  "aluminum": 39218,
+  "titanium": 2247,
+  "silicon": 85321,
+  "magnesium": 25583,
+  "phosphate": 11898
+ },
+ "end": {
+  "water": 28546,
+  "silicate": 53572,
+  "carbon": 54933,
+  "iron": 126574,
+  "copper": 21028,
+  "aluminum": 39218,
+  "titanium": 2247,
+  "silicon": 85321,
+  "magnesium": 25583,
+  "phosphate": 11898
+ },
+ "dug": {
+  "silicate": 5571,
+  "carbon": 1483,
+  "iron": 2270,
+  "copper": 1562
+ },
+ "mined": 10886,
+ "rows": [
+  {
+   "day": 30,
+   "people": 3146,
+   "tiles": 12,
+   "mined": 6749,
+   "refined": 1208,
+   "assayed": 48,
+   "techs": 18,
+   "env": {},
+   "collectors": 0,
+   "workers": {
+    "food": 291,
+    "service": 500,
+    "mining": 1000,
+    "industry": 688,
+    "build": 1000,
+    "science": 1000
+   }
+  },
+  {
+   "day": 60,
+   "people": 3300,
+   "tiles": 12,
+   "mined": 6749,
+   "refined": 1208,
+   "assayed": 48,
+   "techs": 21,
+   "env": {},
+   "collectors": 0,
+   "workers": {
+    "food": 305,
+    "service": 500,
+    "mining": 1000,
+    "industry": 835,
+    "build": 1000,
+    "science": 1000
+   }
+  },
+  {
+   "day": 90,
+   "people": 3463,
+   "tiles": 12,
+   "mined": 6858,
+   "refined": 1254,
+   "assayed": 48,
+   "techs": 22,
+   "env": {},
+   "collectors": 0,
+   "workers": {
+    "food": 318,
+    "service": 500,
+    "mining": 1000,
+    "industry": 824,
+    "build": 1000,
+    "science": 1000
+   }
+  },
+  {
+   "day": 120,
+   "people": 3633,
+   "tiles": 12,
+   "mined": 7000,
+   "refined": 1350,
+   "assayed": 48,
+   "techs": 24,
+   "env": {},
+   "collectors": 0,
+   "workers": {
+    "food": 335,
+    "service": 500,
+    "mining": 1000,
+    "industry": 975,
+    "build": 1000,
+    "science": 1000
+   }
+  },
+  {
+   "day": 150,
+   "people": 3811,
+   "tiles": 12,
+   "mined": 7263,
+   "refined": 1432,
+   "assayed": 48,
+   "techs": 25,
+   "env": {},
+   "collectors": 0,
+   "workers": {
+    "food": 363,
+    "service": 500,
+    "mining": 1000,
+    "industry": 1000,
+    "build": 1000,
+    "science": 250
+   }
+  },
+  {
+   "day": 180,
+   "people": 3998,
+   "tiles": 12,
+   "mined": 7431,
+   "refined": 1512,
+   "assayed": 48,
+   "techs": 26,
+   "env": {},
+   "collectors": 0,
+   "workers": {
+    "food": 381,
+    "service": 500,
+    "mining": 1000,
+    "industry": 1000,
+    "build": 1000,
+    "science": 435
+   }
+  },
+  {
+   "day": 210,
+   "people": 4195,
+   "tiles": 12,
+   "mined": 7955,
+   "refined": 1732,
+   "assayed": 48,
+   "techs": 33,
+   "env": {},
+   "collectors": 0,
+   "workers": {
+    "food": 260,
+    "service": 500,
+    "mining": 1000,
+    "industry": 1000,
+    "build": 1000,
+    "science": 985
+   }
+  },
+  {
+   "day": 240,
+   "people": 4401,
+   "tiles": 12,
+   "mined": 8140,
+   "refined": 1812,
+   "assayed": 48,
+   "techs": 33,
+   "env": {},
+   "collectors": 0,
+   "workers": {
+    "food": 281,
+    "service": 500,
+    "mining": 1000,
+    "industry": 1000,
+    "build": 1000,
+    "science": 900
+   }
+  },
+  {
+   "day": 270,
+   "people": 4617,
+   "tiles": 12,
+   "mined": 8185,
+   "refined": 1842,
+   "assayed": 48,
+   "techs": 33,
+   "env": {},
+   "collectors": 0,
+   "workers": {
+    "food": 285,
+    "service": 700,
+    "mining": 1000,
+    "industry": 1000,
+    "build": 1000,
+    "science": 1000
+   }
+  },
+  {
+   "day": 300,
+   "people": 4845,
+   "tiles": 12,
+   "mined": 8242,
+   "refined": 1880,
+   "assayed": 48,
+   "techs": 33,
+   "env": {},
+   "collectors": 0,
+   "workers": {
+    "food": 301,
+    "service": 904,
+    "mining": 1000,
+    "industry": 1000,
+    "build": 1000,
+    "science": 1000
+   }
+  },
+  {
+   "day": 330,
+   "people": 5096,
+   "tiles": 15,
+   "mined": 9525,
+   "refined": 2162,
+   "assayed": 48,
+   "techs": 33,
+   "env": {},
+   "collectors": 0,
+   "workers": {
+    "food": 289,
+    "service": 500,
+    "mining": 1000,
+    "industry": 1000,
+    "build": 1000,
+    "science": 517
+   }
+  },
+  {
+   "day": 360,
+   "people": 5346,
+   "tiles": 21,
+   "mined": 10877,
+   "refined": 2570,
+   "assayed": 48,
+   "techs": 33,
+   "env": {},
+   "collectors": 0,
+   "workers": {
+    "food": 245,
+    "service": 886,
+    "mining": 1000,
+    "industry": 1000,
+    "build": 1000,
+    "science": 1000
+   }
+  }
+ ],
+ "errors": [],
+ "sameAfterLoad": true,
+ "msPerTick": 0.03256931886605784
+}

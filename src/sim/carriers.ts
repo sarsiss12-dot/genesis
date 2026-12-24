@@ -220,6 +220,25 @@ export function putDown(state: GameState, body: Body, col: Colony, u: Unit, sect
   delete u.vehicle!.haulT;
   setPace(body, u);
 }
+/** Hours an order waits for goods in a vehicle that stands dry where nobody can fetch them, before it asks again. */
+export const STRANDED_H = 24;
+/**
+ * A vehicle that stands dry with goods aboard: on own land they go down there and others fetch them at once; elsewhere they stay
+ * aboard, and after a day the order they were for asks again (they are brought to a depot when the vehicle drives once more).
+ */
+export function stranded(state: GameState, st: PoliticalState, body: Body, col: Colony, u: Unit, here: number): void {
+  if (body.sectors[here]!.owner === st.id) return putDown(state, body, col, u, here);
+  for (const l of aboard(col, u.id)) {
+    if (l.order === undefined && l.vo === undefined) continue;
+    if (l.hold === undefined || l.hold < l.leave!) l.hold = state.tick + STRANDED_H * H;
+    else if (state.tick >= l.hold) {
+      const at = depotTiles(body, u.owner, u.vehicle!, here)[0];
+      unbook(col, l);
+      l.for = 'home';
+      if (at !== undefined) Object.assign(l, { b: at, to: placeOn(st, body, at) });
+    }
+  }
+}
 /** Loads not fetched yet are free for others again. */
 export function unhand(state: GameState, col: Colony | undefined, id: Id): void {
   for (const l of col?.loads ?? []) if (l.unit === id && l.step === 'ready') {

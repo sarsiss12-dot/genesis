@@ -1,0 +1,288 @@
+{
+  "M7": [
+    {
+      "species": "silisyum-metan sucul otçul",
+      "popStart": 3000,
+      "mode": "ai",
+      "vehicles": {
+        "style": "biological",
+        "designs": 3,
+        "count": 4,
+        "km": 128626,
+        "techH": 144,
+        "explored": 37,
+        "assayed": 45,
+        "refuels": 26,
+        "stuckH": 10,
+        "strandedH": 0,
+        "units": [
+          {
+            "id": 571,
+            "cls": "sub",
+            "km": 21495,
+            "task": "idle",
+            "status": "idle",
+            "mapped": 2,
+            "assayed": 9,
+            "trips": 7,
+            "stuckH": 0,
+            "why": "s58 için sahip olunan ara sektör yok; daha büyük depolu tasarım gerekir (en az 1803 kapasite)"
+          },
+          {
+            "id": 596,
+            "cls": "sea",
+            "km": 47621,
+            "task": "haul",
+            "status": "moving",
+            "mapped": 0,
+            "assayed": 0,
+            "trips": 2,
+            "stuckH": 10,
+            "hauled": 104,
+            "why": null
+          },
+          {
+            "id": 628,
+            "cls": "sub",
+            "km": 19476,
+            "task": "idle",
+            "status": "idle",
+            "mapped": 0,
+            "assayed": 4,
+            "trips": 8,
+            "stuckH": 0,
+            "why": "s58 için sahip olunan ara sektör yok; daha büyük depolu tasarım gerekir (en az 1803 kapasite)"
+          },
+          {
+            "id": 655,
+            "cls": "sea",
+            "km": 40034,
+            "task": "refuel",
+            "status": "moving",
+            "mapped": 0,
+            "assayed": 0,
+            "trips": 4,
+            "stuckH": 0,
+            "hauled": 112,
+            "why": null
+          }
+        ],
+        "noVehicle": null,
+        "storages": 3
+      },
+      "research": {
+        "researched": 14
+      },
+      "gross": {
+        "mined": 6614,
+        "made": 902,
+        "firstMinedH": 2,
+        "firstMadeH": 7,
+        "refined": 802,
+        "firstRefinedH": 66
+      },
+      "foodNet": 8,
+      "ms": 2619
+    },
+    {
+      "species": "silisyum-metan sucul otçul",
+      "popStart": 50000,
+      "mode": "ai",
+      "vehicles": {
+        "style": "biological",
+        "designs": 3,
+        "count": 2,
+        "km": 79817,
+        "techH": 144,
+        "explored": 39,
+        "assayed": 45,
+        "refuels": 10,
+        "stuckH": 6,
+        "strandedH": 0,
+        "units": [
+          {
+            "id": 925,
+            "cls": "sub",
+            "km": 49795,
+            "task": "idle",
+            "status": "idle",
+            "mapped": 3,
+            "assayed": 12,
+            "trips": 8,
+            "stuckH": 6,
+            "why": "erişilebilir keşfedilmemiş alan kalmadı"
+          },
+          {
+            "id": 949,
+            "cls": "sub",
+            "km": 30022,
+            "task": "idle",
+            "status": "idle",
+            "mapped": 0,
+            "assayed": 13,
+            "trips": 1,
+            "stuckH": 0,
+            "why": "erişilebilir keşfedilmemiş alan kalmadı"
+          }
+        ],
+        "noVehicle": null,
+        "storages": 3
+      },
+      "research": {
+        "researched": 28
+      },
+      "gross": {
+        "mined": 11707,
+        "made": 1673,
+        "firstMinedH": 1,
+        "firstMadeH": 7,
+        "refined": 1528,
+        "firstRefinedH": 62
+      },
+      "foodNet": 808,
+      "ms": 3238
+    },
+    {
+      "species": "bor-amonyak amfibik etçil",
+      "popStart": 3000,
+      "mode": "ai",
+      "vehicles": {
+        "style": "biological",
+        "designs": 2,
+        "count": 4,
+        "km": 47502,
+        "techH": 70,
+        "explored": 51,
+        "assayed": 61,
+        "refuels": 9,
+        "stuckH": 22,
+        "strandedH": 0,
+        "units": [
+          {
+            "id": 549,
+            "cls": "land",
+            "km": 7505,
+            "task": "idle",
+            "status": "idle",
+            "mapped": 0,
+            "assayed": 4,
+            "trips": 2,
+            "stuckH": 3,
+            "why": "kalan hedeflere diğer araçlar gidiyor"
+          },
+          {
+            "id": 586,
+            "cls": "land",
+            "km": 5003,
+            "task": "idle",
+            "status": "idle",
+            "mapped": 0,
+            "assayed": 1,
+            "trips": 1,
+            "stuckH": 0,
+            "why": "kalan hedeflere diğer araçlar gidiyor"
+          },
+          {
+            "id": 680,
+            "cls": "land",
+            "km": 21891,
+            "task": "haul",
+            "status": "moving",
+            "mapped": 0,
+            "assayed": 0,
+            "trips": 0,
+            "stuckH": 19,
+            "hauled": 58,
+            "why": null
+          },
+          {
+            "id": 717,
+            "cls": "land",
+            "km": 13103,
+            "task": "haul",
+            "status": "moving",
+            "mapped": 0,
+            "assayed": 0,
+            "trips": 1,
+            "stuckH": 0,
+            "hauled": 41,
+            "why": null
+          }
+        ],
+        "noVehicle": null,
+        "storages": 4
+      },
+      "research": {
+        "researched": 15
+      },
+      "gross": {
+        "mined": 6007,
+        "made": 419,
+        "firstMinedH": 3,
+        "firstMadeH": 7,
+        "refined": 328,
+        "firstRefinedH": 74
+      },
+      "foodNet": 15,
+      "ms": 2516
+    },
+    {
+      "species": "bor-amonyak amfibik etçil",
+      "popStart": 50000,
+      "mode": "ai",
+      "vehicles": {
+        "style": "biological",
+        "designs": 2,
+        "count": 2,
+        "km": 62816,
+        "techH": 70,
+        "explored": 51,
+        "assayed": 61,
+        "refuels": 8,
+        "stuckH": 0,
+        "strandedH": 0,
+        "units": [
+          {
+            "id": 973,
+            "cls": "land",
+            "km": 37798,
+            "task": "idle",
+            "status": "idle",
+            "mapped": 0,
+            "assayed": 10,
+            "trips": 4,
+            "stuckH": 0,
+            "why": "erişilebilir keşfedilmemiş alan kalmadı"
+          },
+          {
+            "id": 989,
+            "cls": "land",
+            "km": 25018,
+            "task": "idle",
+            "status": "idle",
+            "mapped": 0,
+            "assayed": 8,
+            "trips": 1,
+            "stuckH": 0,
+            "why": "erişilebilir keşfedilmemiş alan kalmadı"
+          }
+        ],
+        "noVehicle": null,
+        "storages": 5
+      },
+      "research": {
+        "researched": 26
+      },
+      "gross": {
+        "mined": 12291,
+        "made": 1750,
+        "firstMinedH": 1,
+        "firstMadeH": 7,
+        "refined": 1604,
+        "firstRefinedH": 62
+      },
+      "foodNet": 1082,
+      "ms": 1944
+    }
+  ]
+}

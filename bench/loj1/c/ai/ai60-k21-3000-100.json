@@ -1,0 +1,319 @@
+{
+ "seed": "k21",
+ "abundance": 100,
+ "days": 60,
+ "mapped": [
+  [
+   10,
+   32,
+   16,
+   32
+  ],
+  [
+   10,
+   32,
+   26,
+   32
+  ],
+  [
+   10,
+   32,
+   26,
+   32
+  ],
+  [
+   10,
+   32,
+   28,
+   32
+  ],
+  [
+   10,
+   32,
+   28,
+   32
+  ],
+  [
+   10,
+   32,
+   28,
+   32
+  ],
+  [
+   10,
+   32,
+   28,
+   32
+  ],
+  [
+   10,
+   32,
+   28,
+   32
+  ],
+  [
+   10,
+   32,
+   28,
+   32
+  ],
+  [
+   10,
+   32,
+   28,
+   32
+  ],
+  [
+   10,
+   32,
+   28,
+   32
+  ],
+  [
+   10,
+   32,
+   28,
+   32
+  ]
+ ],
+ "board": {
+  "asked": 445,
+  "worked": 18
+ },
+ "valid": [],
+ "states": [
+  {
+   "id": 16,
+   "player": true,
+   "style": "mechanical",
+   "known": 10,
+   "designs": [],
+   "fleet": []
+  },
+  {
+   "id": 17,
+   "player": false,
+   "style": "biological",
+   "known": 32,
+   "designs": [
+    {
+     "id": 1,
+     "rev": 1,
+     "day": 17,
+     "cls": "sub",
+     "role": "scout",
+     "tpl": "std",
+     "parts": "b_mantle b_fins b_metabolic b_fat b_probe b_gut",
+     "pieces": [],
+     "cost": 83,
+     "look": {
+      "cls": "sub",
+      "style": "biological",
+      "parts": {
+       "hull": "b_mantle",
+       "drive": "b_fins",
+       "power": "b_metabolic",
+       "tank": "b_fat",
+       "sensor": "b_probe",
+       "life": "b_gut"
+      },
+      "seed": 1091940202,
+      "art": {
+       "style": "shell",
+       "base": "carbon",
+       "craft": "organic",
+       "mark": 10362996
+      },
+      "forms": {
+       "hull": 3
+      },
+      "place": {
+       "tank": {
+        "x": 0,
+        "y": 0,
+        "rot": 4,
+        "scale": 1250
+       }
+      }
+     }
+    },
+    {
+     "id": 2,
+     "rev": 1,
+     "day": 18,
+     "cls": "sea",
+     "role": "transport",
+     "tpl": "std",
+     "parts": "b_mantle b_fins b_metabolic b_crop b_eyes b_gut",
+     "pieces": [],
+     "cost": 85,
+     "look": {
+      "cls": "sea",
+      "style": "biological",
+      "parts": {
+       "hull": "b_mantle",
+       "drive": "b_fins",
+       "power": "b_metabolic",
+       "tank": "b_crop",
+       "sensor": "b_eyes",
+       "life": "b_gut"
+      },
+      "seed": 3364404809,
+      "art": {
+       "style": "shell",
+       "base": "carbon",
+       "craft": "organic",
+       "mark": 10362996
+      },
+      "forms": {
+       "hull": 3,
+       "sensor": 1
+      },
+      "place": {
+       "tank": {
+        "x": 0,
+        "y": 0,
+        "rot": 4,
+        "scale": 1250
+       },
+       "sensor": {
+        "x": 180,
+        "y": 60,
+        "rot": -14,
+        "scale": 920
+       }
+      }
+     }
+    }
+   ],
+   "fleet": [
+    {
+     "id": 814,
+     "bp": 2,
+     "rev": 1,
+     "cls": "sea",
+     "km": 85973,
+     "pieces": [],
+     "range": 3921
+    },
+    {
+     "id": 846,
+     "bp": 2,
+     "rev": 1,
+     "cls": "sea",
+     "km": 89283,
+     "pieces": [],
+     "range": 3921
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "player": false,
+   "style": "mechanical",
+   "known": 28,
+   "designs": [
+    {
+     "id": 1,
+     "rev": 1,
+     "day": 4,
+     "cls": "land",
+     "role": "scout",
+     "tpl": "env",
+     "parts": "m_frame m_wheels m_cells m_tank_s m_sampler m_thermal",
+     "pieces": [],
+     "cost": 228,
+     "look": {
+      "cls": "land",
+      "style": "mechanical",
+      "parts": {
+       "hull": "m_frame",
+       "drive": "m_wheels",
+       "power": "m_cells",
+       "tank": "m_tank_s",
+       "sensor": "m_sampler",
+       "protect": "m_thermal"
+      },
+      "seed": 767397294,
+      "art": {
+       "style": "strata",
+       "base": "carbon",
+       "mark": 15651546
+      },
+      "forms": {
+       "hull": 1,
+       "drive": 1,
+       "tank": 1,
+       "protect": 1
+      },
+      "place": {
+       "tank": {
+        "x": 80,
+        "y": -50,
+        "rot": 0,
+        "scale": 1000
+       },
+       "protect": {
+        "x": -30,
+        "y": 0,
+        "rot": -4,
+        "scale": 1150
+       }
+      }
+     }
+    }
+   ],
+   "fleet": []
+  },
+  {
+   "id": 19,
+   "player": false,
+   "style": "biological",
+   "known": 32,
+   "designs": [
+    {
+     "id": 1,
+     "rev": 1,
+     "day": 16,
+     "cls": "sub",
+     "role": "scout",
+     "tpl": "std",
+     "parts": "b_mantle b_fins b_metabolic b_fat b_probe b_gut",
+     "pieces": [],
+     "cost": 83,
+     "look": {
+      "cls": "sub",
+      "style": "biological",
+      "parts": {
+       "hull": "b_mantle",
+       "drive": "b_fins",
+       "power": "b_metabolic",
+       "tank": "b_fat",
+       "sensor": "b_probe",
+       "life": "b_gut"
+      },
+      "seed": 2942386345,
+      "art": {
+       "style": "shell",
+       "base": "carbon",
+       "craft": "organic",
+       "mark": 7623994
+      },
+      "forms": {
+       "hull": 2
+      },
+      "place": {
+       "tank": {
+        "x": 80,
+        "y": 60,
+        "rot": -4,
+        "scale": 850
+       }
+      }
+     }
+    }
+   ],
+   "fleet": []
+  }
+ ]
+}

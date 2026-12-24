@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-24T09:56:25.045Z",
-  "commit": "l1b-wip",
+  "when": "2026-12-24T10:24:32.996Z",
+  "commit": "42cb9d7",
   "parts": [
     "v1"
   ],
@@ -94,7 +94,7 @@
     {
       "name": "v1 (land bio-organic 640x360): after the research the vehicles go into production with an expected time",
       "ok": true,
-      "detail": "155 h, sıradaki ~13 sa"
+      "detail": "155 h, sıradaki ~27 sa"
     },
     {
       "name": "v1 (land bio-organic 640x360): one order became two vehicles, and the demand is gone with it",

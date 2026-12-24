@@ -1,0 +1,26 @@
+# KOMPLEKS genişlemesi, 70 gün, 12 doğal dünya: taban e664517
+k1-flow 100000 widened 0 first day -1 modules 59
+k1-flow 200000 widened 1 first day 15 modules 86
+k1-flow 50000 widened 1 first day 14 modules 56
+k21 100000 widened 1 first day 16 modules 61
+k21 200000 widened 1 first day 15 modules 99
+k21 50000 widened 1 first day 17 modules 59
+l1-a 100000 widened 1 first day 60 modules 46
+l1-a 200000 widened 0 first day -1 modules 76
+l1-a 50000 widened 0 first day -1 modules 33
+t1-b 100000 widened 1 first day 13 modules 60
+t1-b 200000 widened 0 first day -1 modules 91
+t1-b 50000 widened 0 first day -1 modules 52
+# LOJİSTİK-1
+k1-flow 100000 widened 0 first day -1 modules 57
+k1-flow 200000 widened 1 first day 41 modules 93
+k1-flow 50000 widened 0 first day -1 modules 55
+k21 100000 widened 0 first day -1 modules 59
+k21 200000 widened 1 first day 17 modules 97
+k21 50000 widened 0 first day -1 modules 58
+l1-a 100000 widened 0 first day -1 modules 47
+l1-a 200000 widened 0 first day -1 modules 79
+l1-a 50000 widened 0 first day -1 modules 33
+t1-b 100000 widened 1 first day 17 modules 58
+t1-b 200000 widened 0 first day -1 modules 95
+t1-b 50000 widened 0 first day -1 modules 52
