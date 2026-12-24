@@ -19,6 +19,7 @@ import { runE1 } from './e1.e2e.mjs';
 import { runE2 } from './e2.e2e.mjs';
 import { runV1 } from './v1.e2e.mjs';
 import { runV2 } from './v2.e2e.mjs';
+import { runV3 } from './v3.e2e.mjs';
 import { runT11 } from './t11.e2e.mjs';
 
 const results = [];
@@ -244,6 +245,7 @@ export async function runUi(baseUrl, outDir) {
     e2: () => runE2(browser, baseUrl, outDir, check),
     v1: () => runV1(browser, baseUrl, outDir, check),
     v2: () => runV2(browser, baseUrl, outDir, check),
+    v3: () => runV3(browser, baseUrl, outDir, check),
   };
   const only = process.env.UI_PART?.split(',');
   try {

@@ -28,7 +28,7 @@ import { assignClimates, fittedGreenhouse } from '../sim/worldgen';
 import type { Body, Colony, PoliticalState, ResearchState } from '../sim/types';
 
 export const SAVE_FORMAT = 'genesis-save';
-export const SAVE_VERSION = 21;
+export const SAVE_VERSION = 22;
 
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
@@ -438,6 +438,14 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
       }
     for (const u of s.units) if (u.vehicle) still(u.vehicle.look);
     s.schema = 21;
+    return save;
+  },
+  /**
+   * 21 -> 22 (ARAÇ-TASARIM-3): vehicles and paid orders may say by which rules their figures are read (`fig`). Those from
+   * before say nothing and keep the old ones, so no vehicle changes under its owner (DEC-0103). Only the version moves.
+   */
+  21: (save) => {
+    (save.state as unknown as { schema: number }).schema = 22;
     return save;
   },
 };

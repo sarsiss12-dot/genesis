@@ -52,7 +52,9 @@ describe('ARAÇ-TASARIM-2 screens and pictures', () => {
     const one = (n: number, part: string): DesignPiece => ({ n, part, on: 'top', x: 0, y: 900, rot: 0, scale: 1000 });
     expect(idleText({ parts, style: 'mechanical' })).toBe('');
     expect(idleText({ parts, style: 'mechanical', pieces: [one(1, 'm_tank_s'), one(2, 'd_lamp')] })).toBe('');
-    expect(idleText({ parts, style: 'mechanical', pieces: [one(1, 'm_tank_s'), one(2, 'm_camera')] })).toContain(PART.get('m_camera')!.name);
+    expect(idleText({ parts, style: 'mechanical', pieces: [one(1, 'm_tank_s'), one(2, 'm_camera')] })).toBe('');
+    // Since ARAÇ-TASARIM-3 a second camera widens the view; a second shield still betters nothing.
+    expect(idleText({ parts: { ...parts, protect: 'm_thermal' }, style: 'mechanical', pieces: [one(1, 'm_thermal')] })).toContain(PART.get('m_thermal')!.name);
     expect(idleText({ parts, style: 'mechanical', pieces: [one(1, 'm_optic')] })).toBe('');
   });
 

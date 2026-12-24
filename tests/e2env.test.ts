@@ -420,7 +420,7 @@ describe('E2A saves', () => {
   it('a real ENDÜSTRİ-1 save (version 17, written by eedd20d) gains the traits of its worlds and nothing else; its orders go on', () => {
     const old = (JSON.parse(text) as { state: GameState }).state;
     const { state, migratedFrom } = loadSave(text);
-    expect([migratedFrom, state.schema]).toEqual([17, 21]);
+    expect([migratedFrom, state.schema]).toEqual([17, 22]);
     const plain = structuredClone(state);
     for (const b of plain.bodies) { expect(!!b.traits).toBe(b.surfaceKind === 'rocky' && b.sectors.length > 0); delete b.traits; }
     expect({ ...plain, schema: 17, states: undesign(plain.states) }).toEqual(old);

@@ -723,6 +723,8 @@ export interface VehicleLook {
   art?: SiteArt;
   /** Quality its materials had when they were taken (absent: built before ARAÇ-TASARIM-1, works as it did). Never sent to others. */
   q?: Quality4;
+  /** Rules its figures follow (absent: built before ARAÇ-TASARIM-3, works as it did). */
+  fig?: 2;
 }
 export type VehicleTask =
   | { kind: 'idle' }
@@ -798,6 +800,8 @@ export interface VehicleOrder {
   arrive?: number;
   /** Quality of the materials taken at placement (absent: placed before ARAÇ-TASARIM-1). */
   q?: Quality4;
+  /** Rules the vehicle was paid by (absent: placed before ARAÇ-TASARIM-3; it is built as it was ordered). */
+  fig?: 2;
 }
 
 export interface Unit {
@@ -933,7 +937,7 @@ export type Depletion = 'finite' | 'long' | 'infinite';
 
 export interface GameState {
   /** 2 since F1.0 (underground slots), 6 since F3.0 (colonies, fauna, soil), 7 since F4.0 (local economy); older saves are migrated. */
-  schema: 21;
+  schema: 22;
   config: WorldConfig;
   tick: number;
   /**

@@ -30,7 +30,7 @@ import type { Body, GameState, Id, PoliticalState, Sector, SpeciesRecord, Unit, 
  * 17 since ARAÇ-TASARIM-1: design commands may carry material classes, places and a template; the host computes every figure.
  * Of a foreign vehicle the shape is shown, never its materials or their quality.
  */
-export const PROTOCOL_VERSION = 18;
+export const PROTOCOL_VERSION = 19;
 
 export type Role = 'admin' | 'player';
 

@@ -58,7 +58,8 @@ describe('ARAÇ-TASARIM-1 figures', () => {
       const parts = template(cls, role, style);
       const old = vehicleStats(parts);
       const now = designStats({ parts, style });
-      expect({ ...now, heatK: 0 }).toEqual({ ...old, heatK: 0 });
+      // ARAÇ-TASARIM-3: the bill (cells over the first 1000 kWh are paid), weight and drive of a plain template stay; burn, range and sensors follow the new rules.
+      for (const k of [...(old.fuelCap > 1000 && old.carrier === 'battery' ? [] : (['cost', 'work'] as const)), 'massT', 'speedKmh', 'fuelCap', 'cargoT', 'carrier', 'strength'] as const) expect(now[k], `${cls} ${role} ${k}`).toEqual(old[k]);
       expect(old.massT).toBe(VEHICLE_SLOTS.reduce((a, s) => a + (PART.get(parts[s] ?? '')?.massT ?? 0), 0));
       for (const t of [100, 288, 400]) expect(wearOf(now, cls, t)).toBe(wearOf(old, cls, t));
     }
@@ -285,7 +286,7 @@ describe('ARAÇ-TASARIM-1 commands, saves and views', () => {
     const exp = JSON.parse(readFileSync(new URL('./fixtures/save-v19-e21-species.expected.json', import.meta.url), 'utf8')) as { vehicles: Unit[]; stock: MaterialMap; orders: unknown[]; blueprints: { id: number; rev: number }[] };
     const old = (JSON.parse(text) as { state: GameState }).state;
     const { state, migratedFrom, log } = loadSave(text);
-    expect([migratedFrom, state.schema]).toEqual([19, 21]);
+    expect([migratedFrom, state.schema]).toEqual([19, 22]);
     expect({ ...state, schema: 19, states: undesign(state.states) }).toEqual(old);
     expect(state.states[0]!.vehicles!.blueprints.length).toBeGreaterThanOrEqual(3);
     const s = new Session(state, log);

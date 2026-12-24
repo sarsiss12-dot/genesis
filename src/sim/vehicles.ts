@@ -84,6 +84,10 @@ export interface PartDef {
   protect?: 'pressure' | 'thermal';
   /** Organic upkeep reserve (hours). */
   life?: number;
+  /** ARAÇ-TASARIM-3: hull: full weight (t) its drive figures are rated for; power: full weight (t) it still moves at full speed. */
+  rated?: number;
+  /** Viewing sensors: how much they see (tenths of a sector of further coverage). */
+  view?: number;
   /** Research gate (besides the base vehicle technology). */
   tech?: string;
   /** Visual variants of the part (seeded, controlled). */
@@ -94,44 +98,44 @@ const ALL: readonly VehicleClass[] = ['land', 'sea', 'sub', 'air'];
 const WET: readonly VehicleClass[] = ['sea', 'sub'];
 export const PARTS: readonly PartDef[] = [
   // Mechanical: assembled in a workshop from metal and components.
-  P('m_frame', 'hull', 'mechanical', ['land', 'sea'], 'Hafif şasi', 4, { steel: 8, components: 2 }, 300),
-  P('m_sealed', 'hull', 'mechanical', WET, 'Kapalı gövde', 7, { steel: 14, components: 3 }, 420),
-  P('m_airframe', 'hull', 'mechanical', ['air'], 'Uçak gövdesi', 2, { steel: 4, components: 4, wire: 2 }, 380, { tech: 'C_FLIGHT' }),
-  P('m_light', 'hull', 'mechanical', ['land', 'sea'], 'Kompozit gövde', 3, { composite: 6, components: 2 }, 280, { tech: 'B_MATERIALS' }),
+  P('m_frame', 'hull', 'mechanical', ['land', 'sea'], 'Hafif şasi', 4, { steel: 8, components: 2 }, 300, { rated: 10 }),
+  P('m_sealed', 'hull', 'mechanical', WET, 'Kapalı gövde', 7, { steel: 14, components: 3 }, 420, { rated: 16 }),
+  P('m_airframe', 'hull', 'mechanical', ['air'], 'Uçak gövdesi', 2, { steel: 4, components: 4, wire: 2 }, 380, { tech: 'C_FLIGHT', rated: 8 }),
+  P('m_light', 'hull', 'mechanical', ['land', 'sea'], 'Kompozit gövde', 3, { composite: 6, components: 2 }, 280, { tech: 'B_MATERIALS', rated: 9 }),
   P('m_wheels', 'drive', 'mechanical', ['land'], 'Tekerlek', 1, { steel: 4, components: 1 }, 120, { speedKmh: 60 }),
   P('m_tracks', 'drive', 'mechanical', ['land'], 'Palet', 2, { steel: 7, components: 1 }, 160, { speedKmh: 40 }),
   P('m_screw', 'drive', 'mechanical', WET, 'Pervane (su)', 1, { steel: 4, components: 1 }, 120, { speedKmh: 35 }),
   P('m_prop', 'drive', 'mechanical', ['air'], 'Pervane (hava)', 1, { components: 3, wire: 2 }, 160, { speedKmh: 220, tech: 'C_FLIGHT' }),
-  P('m_cells', 'power', 'mechanical', ALL, 'Batarya tahriki', 2, { wire: 4, components: 2 }, 140, { carrier: 'battery', burn100: 30 }),
-  P('m_cells_d', 'power', 'mechanical', ALL, 'Yoğun hücreli tahrik', 1, { cell: 3, components: 2 }, 140, { carrier: 'battery', burn100: 24, tech: 'B_STORAGE' }),
-  P('m_solvent', 'power', 'mechanical', ALL, 'Çözücü yakıtlı motor', 2, { steel: 4, components: 2 }, 160, { carrier: 'solvent', burn100: 30 }),
-  P('m_engine', 'power', 'mechanical', ALL, 'Sentetik yakıt motoru', 2, { steel: 4, components: 2 }, 160, { carrier: 'fuel', burn100: 25, tech: 'B_PROPELLANT' }),
+  P('m_cells', 'power', 'mechanical', ALL, 'Batarya tahriki', 2, { wire: 4, components: 2 }, 140, { carrier: 'battery', burn100: 30, rated: 13 }),
+  P('m_cells_d', 'power', 'mechanical', ALL, 'Yoğun hücreli tahrik', 1, { cell: 3, components: 2 }, 140, { carrier: 'battery', burn100: 24, tech: 'B_STORAGE', rated: 14 }),
+  P('m_solvent', 'power', 'mechanical', ALL, 'Çözücü yakıtlı motor', 2, { steel: 4, components: 2 }, 160, { carrier: 'solvent', burn100: 30, rated: 14 }),
+  P('m_engine', 'power', 'mechanical', ALL, 'Sentetik yakıt motoru', 2, { steel: 4, components: 2 }, 160, { carrier: 'fuel', burn100: 25, tech: 'B_PROPELLANT', rated: 16 }),
   P('m_tank_s', 'tank', 'mechanical', ALL, 'Küçük depo / batarya', 1, { steel: 2 }, 60, { cap: 1000 }),
   P('m_tank_l', 'tank', 'mechanical', ALL, 'Büyük depo / batarya', 2, { steel: 5, components: 1 }, 100, { cap: 3000 }),
   P('m_cargo', 'tank', 'mechanical', ['land', 'sea', 'sub'], 'Yük bölmesi + küçük depo', 3, { steel: 6 }, 120, { cap: 1000, cargoT: 20 }),
-  P('m_camera', 'sensor', 'mechanical', ALL, 'Kamera', 0, { components: 1 }, 40, { sight: 0 }),
-  P('m_optic', 'sensor', 'mechanical', ['land', 'sea', 'air'], 'Optik algılayıcı', 0, { components: 2, wire: 1 }, 60, { sight: 1, tech: 'C_OPTICS' }),
-  P('m_sonar', 'sensor', 'mechanical', WET, 'Sonar', 0, { components: 2, wire: 1 }, 60, { sight: 1, tech: 'C_SONAR' }),
+  P('m_camera', 'sensor', 'mechanical', ALL, 'Kamera', 0, { components: 1 }, 40, { sight: 0, view: 7 }),
+  P('m_optic', 'sensor', 'mechanical', ['land', 'sea', 'air'], 'Optik algılayıcı', 0, { components: 2, wire: 1 }, 60, { sight: 1, tech: 'C_OPTICS', view: 10 }),
+  P('m_sonar', 'sensor', 'mechanical', WET, 'Sonar', 0, { components: 2, wire: 1 }, 60, { sight: 1, tech: 'C_SONAR', view: 10 }),
   P('m_sampler', 'sensor', 'mechanical', ['land', 'sub'], 'Numune sondası', 1, { steel: 2, components: 2 }, 80, { sampler: true, tech: 'B_GEOLOGY' }),
-  P('m_precise', 'sensor', 'mechanical', ['land', 'sea', 'air'], 'Hassas optik', 0, { ceramic: 1, semiconductor: 1, components: 1 }, 60, { sight: 2, tech: 'B_MATERIALS' }),
+  P('m_precise', 'sensor', 'mechanical', ['land', 'sea', 'air'], 'Hassas optik', 0, { ceramic: 1, semiconductor: 1, components: 1 }, 60, { sight: 2, tech: 'B_MATERIALS', view: 20 }),
   P('m_pressure', 'protect', 'mechanical', ['sub'], 'Basınç kabuğu', 3, { steel: 10 }, 200, { protect: 'pressure' }),
   P('m_thermal', 'protect', 'mechanical', ALL, 'Isı kalkanı', 1, { steel: 3, components: 1 }, 80, { protect: 'thermal' }),
   P('m_tiles', 'protect', 'mechanical', ALL, 'Seramik karo kalkan', 0, { refractory: 3 }, 90, { protect: 'thermal', tech: 'B_REFINING' }),
   // Biological: grown in a biolab from industrial biomass (a separate stock from food) with few minerals.
-  P('b_carapace', 'hull', 'biological', ['land', 'sea'], 'Kabuk gövde', 4, { biomass: 10, silicate: 2 }, 360),
-  P('b_mantle', 'hull', 'biological', WET, 'Basınca dayanıklı manto', 5, { biomass: 12, carbon: 2 }, 420, { protect: 'pressure' }),
-  P('b_glider', 'hull', 'biological', ['air'], 'Süzülen gövde', 2, { biomass: 6, carbon: 1 }, 400, { tech: 'C_FLIGHT' }),
-  P('b_lamina', 'hull', 'biological', ['land', 'sea'], 'Lifli kabuk', 3, { composite: 5, biomass: 4 }, 320, { tech: 'B_MATERIALS' }),
+  P('b_carapace', 'hull', 'biological', ['land', 'sea'], 'Kabuk gövde', 4, { biomass: 10, silicate: 2 }, 360, { rated: 9 }),
+  P('b_mantle', 'hull', 'biological', WET, 'Basınca dayanıklı manto', 5, { biomass: 12, carbon: 2 }, 420, { protect: 'pressure', rated: 10 }),
+  P('b_glider', 'hull', 'biological', ['air'], 'Süzülen gövde', 2, { biomass: 6, carbon: 1 }, 400, { tech: 'C_FLIGHT', rated: 8 }),
+  P('b_lamina', 'hull', 'biological', ['land', 'sea'], 'Lifli kabuk', 3, { composite: 5, biomass: 4 }, 320, { tech: 'B_MATERIALS', rated: 8 }),
   P('b_legs', 'drive', 'biological', ['land'], 'Bacaklar', 1, { biomass: 4 }, 140, { speedKmh: 35 }),
   P('b_fins', 'drive', 'biological', WET, 'Yüzgeçler', 1, { biomass: 4 }, 140, { speedKmh: 35 }),
   P('b_wings', 'drive', 'biological', ['air'], 'Kanatlar', 1, { biomass: 5 }, 180, { speedKmh: 150, tech: 'C_FLIGHT' }),
-  P('b_metabolic', 'power', 'biological', ALL, 'Metabolik kas', 1, { biomass: 3 }, 100, { carrier: 'biomass', burn100: 25 }),
+  P('b_metabolic', 'power', 'biological', ALL, 'Metabolik kas', 1, { biomass: 3 }, 100, { carrier: 'biomass', burn100: 25, rated: 10 }),
   P('b_fat', 'tank', 'biological', ALL, 'Yağ kesesi', 1, { biomass: 3 }, 60, { cap: 1000 }),
   P('b_crop', 'tank', 'biological', ['land', 'sea', 'sub'], 'Taşıma kesesi + yağ', 2, { biomass: 5 }, 100, { cap: 1000, cargoT: 10 }),
-  P('b_eyes', 'sensor', 'biological', ALL, 'Gözler', 0, { biomass: 1 }, 40, { sight: 0 }),
-  P('b_keen', 'sensor', 'biological', ['land', 'sea', 'air'], 'Keskin gözler', 0, { biomass: 2 }, 60, { sight: 1, tech: 'C_OPTICS' }),
-  P('b_lateral', 'sensor', 'biological', WET, 'Yan çizgi organı', 0, { biomass: 2 }, 60, { sight: 1, tech: 'C_SONAR' }),
-  P('b_crystal', 'sensor', 'biological', ['land', 'sea', 'air'], 'Kristal göz', 0, { ceramic: 1, semiconductor: 1, biomass: 1 }, 60, { sight: 2, tech: 'B_MATERIALS' }),
+  P('b_eyes', 'sensor', 'biological', ALL, 'Gözler', 0, { biomass: 1 }, 40, { sight: 0, view: 7 }),
+  P('b_keen', 'sensor', 'biological', ['land', 'sea', 'air'], 'Keskin gözler', 0, { biomass: 2 }, 60, { sight: 1, tech: 'C_OPTICS', view: 10 }),
+  P('b_lateral', 'sensor', 'biological', WET, 'Yan çizgi organı', 0, { biomass: 2 }, 60, { sight: 1, tech: 'C_SONAR', view: 10 }),
+  P('b_crystal', 'sensor', 'biological', ['land', 'sea', 'air'], 'Kristal göz', 0, { ceramic: 1, semiconductor: 1, biomass: 1 }, 60, { sight: 2, tech: 'B_MATERIALS', view: 20 }),
   P('b_probe', 'sensor', 'biological', ['land', 'sub'], 'Tat sondası', 0, { biomass: 2, silicate: 1 }, 80, { sampler: true, tech: 'B_GEOLOGY' }),
   P('b_thick', 'protect', 'biological', ALL, 'Kalın deri', 1, { biomass: 3 }, 80, { protect: 'thermal' }),
   P('b_gut', 'life', 'biological', ALL, 'Sindirim ve bakım organı', 1, { biomass: 2 }, 60, { life: 120 }),
@@ -187,7 +191,19 @@ export interface VehicleStats {
   /** ARAÇ-TASARIM-1: strength of the body (permille of the reference class; wear is divided by it), hottest climate it stands bare (K). */
   strength: number;
   heatK: number;
+  /**
+   * ARAÇ-TASARIM-3 (DEC-0103): burn with an empty tank (`burn100` is that of a full one, which plans the way), weight of the
+   * full reserve (t), sectors mapped beyond the usual on each side, speed of an analysis (permille), kWh the sensors take
+   * in an hour of work.
+   */
+  burnDry: number;
+  fuelT: number;
+  cover: number;
+  scan: number;
+  aux: number;
 }
+/** Version of the rules a vehicle's figures are read by. One built before ARAÇ-TASARIM-3 has none and keeps its old figures. */
+export const FIGURES = 2;
 /** What the figures of a vehicle are read from: a design, a look, or loose parts of the screen. */
 export interface Build {
   parts: VehicleParts;
@@ -197,11 +213,13 @@ export interface Build {
   pieces?: readonly DesignPiece[];
   /** Quality of its materials; absent on a vehicle from before ARAÇ-TASARIM-1: it keeps its old figures. */
   q?: Quality4;
+  /** Rules its figures follow (FIGURES); absent: built before ARAÇ-TASARIM-3. */
+  fig?: 2;
 }
 /** Figures of loose parts in the family's own class, as they always were. */
 export const vehicleStats = (parts: VehicleParts): VehicleStats => statsOf({ parts });
 /** Figures of a design at base quality, or at the quality its materials would have (an estimate until they are taken). */
-export const designStats = (d: Build, q: Quality4 = NOMINAL): VehicleStats => statsOf({ parts: d.parts, ...(d.style ? { style: d.style } : {}), ...(d.mats ? { mats: d.mats } : {}), ...(d.pieces ? { pieces: d.pieces } : {}), q });
+export const designStats = (d: Build, q: Quality4 = NOMINAL): VehicleStats => statsOf({ parts: d.parts, ...(d.style ? { style: d.style } : {}), ...(d.mats ? { mats: d.mats } : {}), ...(d.pieces ? { pieces: d.pieces } : {}), q, fig: FIGURES });
 /** Figures of a built vehicle or any build. Asked for every moving vehicle every tick: one frozen answer per build. */
 export function statsOf(d: Build): VehicleStats {
   let key = '';
@@ -209,6 +227,7 @@ export function statsOf(d: Build): VehicleStats {
   if (d.mats) for (const slot of MAT_SLOTS) key += `${d.mats[slot] ?? ''}|`;
   if (d.pieces) key += `p${pieceKey(d.pieces)}`;
   if (d.q) key += `q${d.q[0]},${d.q[1]},${d.q[2]},${d.q[3]}`;
+  if (d.fig) key += `f${d.fig}`;
   let s = STATS.get(key);
   if (!s) {
     if (STATS.size > 2000) STATS.clear();
@@ -227,10 +246,14 @@ function classOf(style: VehicleStyle, p: PartDef, mats: VehicleMats | undefined)
 }
 function readStats(d: Build): VehicleStats {
   const { parts, mats, q } = d;
-  const s: VehicleStats = { massT: 0, speedKmh: 0, carrier: null, burn100: 0, fuelCap: 0, rangeKm: 0, cargoT: 0, sight: 0, sampler: false, pressure: false, thermal: false, lifeCap: 0, cost: {}, work: 0, strength: 1000, heatK: THERMAL_BAND_K[1] };
+  const s: VehicleStats = { massT: 0, speedKmh: 0, carrier: null, burn100: 0, fuelCap: 0, rangeKm: 0, cargoT: 0, sight: 0, sampler: false, pressure: false, thermal: false, lifeCap: 0, cost: {}, work: 0, strength: 1000, heatK: THERMAL_BAND_K[1], burnDry: 0, fuelT: 0, cover: 0, scan: 1000, aux: 1 };
   // Tenths of a tonne, so that classes and quality show; whole tonnes give exactly the old figures.
   let mass = 0;
   const load = { t: 0, strength: 0, heat: 0 };
+  const sensors: PartDef[] = [];
+  let [decoKg, decoWork, rated, pulls] = [0, 0, 0, 0];
+  const decoBill: MaterialMap = {};
+  let wet = false;
   const add = (cost: MaterialMap, work: number) => {
     s.work += work;
     for (const [k, v] of Object.entries(cost) as [keyof MaterialMap, number][]) s.cost[k] = (s.cost[k] ?? 0) + v;
@@ -254,6 +277,10 @@ function readStats(d: Build): VehicleStats {
       s.burn100 = p.burn100!;
     }
     s.fuelCap += p.cap ?? 0;
+    if (p.slot === 'hull') rated = p.rated ?? 0;
+    if (p.slot === 'power') pulls = p.rated ?? 0;
+    if (p.slot === 'drive') wet = p.classes.includes('sub');
+    if (p.slot === 'sensor') sensors.push(p);
     s.cargoT += p.cargoT ?? 0;
     // Two eyes see no further than the better one; two tanks hold what both hold.
     s.sight = Math.max(s.sight, p.sight ?? 0);
@@ -270,12 +297,24 @@ function readStats(d: Build): VehicleStats {
   for (const x of d.pieces ?? []) {
     const deco = ORNAMENT.get(x.part);
     if (deco) {
-      mass += deco.mass;
-      add(deco.cost, deco.work);
+      if (d.fig) {
+        decoKg += deco.kg;
+        decoWork += deco.work;
+        for (const m of Object.keys(deco.cost) as Material[]) decoBill[m] = (decoBill[m] ?? 0) + deco.kg * DECO_WASTE;
+      } else {
+        mass += deco.mass;
+        add(deco.cost, deco.work);
+      }
       continue;
     }
     const p = PART.get(x.part);
     if (p) fit(p, carries(p.slot) ? classOf(p.style, p, x.mat ? { [p.slot]: x.mat } : undefined) : null);
+  }
+  if (d.fig) {
+    mass += Math.round(decoKg / 100);
+    add(decoTonnes(decoBill), Math.round(decoWork / DECO_WASTE / 2));
+    // The first thousand kWh are in the bill of the drive; every further one is cells of its own.
+    if (s.carrier === 'battery') for (let k = 1000; k < s.fuelCap; k += 1000) add(parts.power === 'm_cells_d' ? { cell: 1, components: 1 } : { wire: 1, components: 1 }, 20);
   }
   if (q) {
     mass = Math.round((mass * q[0]) / 1000);
@@ -288,9 +327,45 @@ function readStats(d: Build): VehicleStats {
   s.massT = mass / 10;
   // Heavier vehicles are slower (integer, deterministic).
   s.speedKmh = Math.floor((s.speedKmh * 1000) / (1000 + Math.max(0, mass - 80) * 4));
+  if (d.fig) {
+    // A kilogram of fuel or biomass weighs what it weighs; a kWh of battery as much, charged or not (new cells: 700 g).
+    const perT = s.carrier === 'battery' ? (parts.power === 'm_cells_d' ? 700 : 1000) : 1000;
+    s.fuelT = Math.round((s.fuelCap * perT) / 100_000) / 10;
+    // What does not depend on the weight (bearings, drag) and what does; a hull in its liquid is carried by it.
+    const base = s.burn100;
+    const at = (t: number) => (rated ? Math.max(1, Math.round((base * ((wet ? 600 : 350) + ((wet ? 400 : 650) * t) / rated)) / 1000)) : base);
+    s.burn100 = base ? at(s.massT + s.fuelT) : 0;
+    s.burnDry = base ? (s.carrier === 'battery' ? s.burn100 : at(s.massT)) : 0;
+    const most = pulls * (wet ? 1.35 : 1);
+    if (most && s.massT + s.fuelT > most) s.speedKmh = Math.floor((s.speedKmh * most) / (s.massT + s.fuelT));
+    const v = viewOf(sensors);
+    s.sight = s.cover = v >= 25 ? 3 : v >= 15 ? 2 : v >= 10 ? 1 : 0;
+    const probes = sensors.filter((p) => p.sampler).length;
+    if (probes) s.scan = 1000 + Math.round(v * 10) + (probes > 1 ? 350 : 0) + (probes > 2 ? 175 : 0);
+    s.aux = Math.max(1, sensors.length);
+    s.rangeKm = base ? Math.floor((s.fuelCap * 200) / (s.burn100 + s.burnDry)) : 0;
+    return s;
+  }
+  s.burnDry = s.burn100;
+  s.cover = Math.min(1, s.sight);
   s.rangeKm = s.burn100 > 0 ? Math.floor((s.fuelCap * 100) / s.burn100) : 0;
   return s;
 }
+/** Tonnes bought per tonne of ornament (scrap and joints). */
+export const DECO_WASTE = 2;
+/** Kilograms of small parts as whole tonnes of the stock, to the nearest: less than half a tonne comes out of the scrap. */
+function decoTonnes(kg: MaterialMap): MaterialMap {
+  const out: MaterialMap = {};
+  for (const [m, v] of Object.entries(kg) as [Material, number][]) if (v >= 500) out[m] = Math.round(v / 1000);
+  return out;
+}
+/** What several viewing sensors see together: the best in full, a second of the same kind half, of another kind three quarters, a third half of that. */
+function viewOf(list: readonly PartDef[]): number {
+  const eyes = list.filter((p) => p.view).sort((a, b) => b.view! - a.view! || (a.id < b.id ? -1 : 1));
+  return eyes.reduce((sum, p, i) => sum + (i === 0 ? 1 : (eyes.slice(0, i).some((x) => x.id === p.id) ? 0.5 : 0.75) / (i === 1 ? 1 : 2)) * p.view!, 0);
+}
+/** Burn per 100 km with what is in the tank now. */
+export const burnNow = (s: VehicleStats, fuel: number): number => (s.burnDry === s.burn100 || !s.fuelCap ? s.burn100 : Math.round(s.burnDry + ((s.burn100 - s.burnDry) * Math.min(fuel, s.fuelCap)) / s.fuelCap));
 /** Whether a climate wears a body down (cold or hot beyond what it stands, and no shield). */
 export const harshFor = (s: Pick<VehicleStats, 'thermal' | 'heatK'>, tempK: number | undefined): boolean => !s.thermal && ((tempK ?? 288) < THERMAL_BAND_K[0] || (tempK ?? 288) > s.heatK);
 /** Condition lost per 1000 km (permille) of a build on a body. */
@@ -536,7 +611,7 @@ export function placeVehicle(state: GameState, st: PoliticalState, col: Colony, 
   // The quality of what is taken is known now and stays with the vehicle, whatever the stock becomes later.
   const q = qualityMix(col, s.cost);
   take(col, s.cost);
-  queue.push({ id: st.vehicles!.nextId++, kind: 'build', bp: bp.id, rev: bp.rev, sector, work: s.work, done: 0, cost: { ...s.cost }, q, ...(final !== undefined ? { final } : {}), ...(far > 0 ? { arrive: state.tick + far } : {}) });
+  queue.push({ id: st.vehicles!.nextId++, kind: 'build', bp: bp.id, rev: bp.rev, sector, work: s.work, done: 0, cost: { ...s.cost }, q, fig: FIGURES, ...(final !== undefined ? { final } : {}), ...(far > 0 ? { arrive: state.tick + far } : {}) });
 }
 /** Material and work of a retrofit: parts that change (or change their class) are bought new; half their work. */
 export function retrofitCost(from: Pick<Build, 'parts' | 'mats' | 'pieces'>, to: Pick<Build, 'parts' | 'mats' | 'pieces'>): { cost: MaterialMap; work: number } {
@@ -554,6 +629,8 @@ export function retrofitCost(from: Pick<Build, 'parts' | 'mats' | 'pieces'>, to:
   // A piece that only moved is the same piece; one more of its kind is bought.
   const kind = (x: DesignPiece) => `${x.part}:${x.mat ?? ''}`;
   const had = (from.pieces ?? []).map(kind);
+  const small: MaterialMap = {};
+  let smallWork = 0;
   for (const x of to.pieces ?? []) {
     const at = had.indexOf(kind(x));
     if (at >= 0) had.splice(at, 1);
@@ -561,13 +638,24 @@ export function retrofitCost(from: Pick<Build, 'parts' | 'mats' | 'pieces'>, to:
       const p = PART.get(x.part);
       const deco = ORNAMENT.get(x.part);
       if (p) buy(billIn(p.style, p.cost, x.mat), p.work);
-      else if (deco) buy(deco.cost, deco.work);
+      else if (deco) {
+        for (const m of Object.keys(deco.cost) as Material[]) small[m] = (small[m] ?? 0) + deco.kg * DECO_WASTE;
+        smallWork += deco.work;
+      }
     }
   }
+  buy(decoTonnes(small), Math.round(smallWork / DECO_WASTE / 2));
+  // Cells of the battery the new design has more of.
+  const cells = (b: Pick<Build, 'parts' | 'mats' | 'pieces'>): MaterialMap => {
+    const all = designStats(b);
+    return all.carrier === 'battery' ? Object.fromEntries((b.parts.power === 'm_cells_d' ? ['cell', 'components'] : ['wire', 'components']).map((m) => [m, Math.max(0, Math.ceil(all.fuelCap / 1000) - 1)])) : {};
+  };
+  const [was, now] = [cells(from), cells(to)];
+  for (const [m, v] of Object.entries(now) as [Material, number][]) if (v > (was[m] ?? 0)) cost[m] = (cost[m] ?? 0) + v - (was[m] ?? 0);
   return { cost, work: Math.max(30, work) };
 }
 /** The look of a design as it is built now, with the quality its materials had. */
-const lookOf = (bp: Blueprint, q: Quality4 | undefined): VehicleLook => ({ cls: bp.cls, style: bp.style, parts: { ...bp.parts }, seed: bp.seed, ...(bp.mats ? { mats: { ...bp.mats } } : {}), ...(bp.place ? { place: structuredClone(bp.place) } : {}), ...(bp.forms ? { forms: { ...bp.forms } } : {}), ...(bp.pieces ? { pieces: structuredClone(bp.pieces) } : {}), ...(bp.art ? { art: { ...bp.art } } : {}), ...(q ? { q } : {}) });
+const lookOf = (bp: Blueprint, q: Quality4 | undefined, fig: 2 | undefined): VehicleLook => ({ cls: bp.cls, style: bp.style, parts: { ...bp.parts }, seed: bp.seed, ...(bp.mats ? { mats: { ...bp.mats } } : {}), ...(bp.place ? { place: structuredClone(bp.place) } : {}), ...(bp.forms ? { forms: { ...bp.forms } } : {}), ...(bp.pieces ? { pieces: structuredClone(bp.pieces) } : {}), ...(bp.art ? { art: { ...bp.art } } : {}), ...(q ? { q } : {}), ...(fig ? { fig } : {}) });
 /** One people's hand: its identity and where it puts its parts. */
 export function designDress(state: GameState, st: PoliticalState, parts: VehicleParts): { art?: SiteArt; place?: VehiclePlaces; forms?: VehicleForms } {
   const art = siteArt(state, st.id);
@@ -652,7 +740,7 @@ export function vehicleProductionHour(state: GameState, st: PoliticalState, col:
         u.vehicle.bp = bp.id;
         u.vehicle.rev = bp.rev;
         // What stayed on the vehicle keeps its quality; the new parts bring theirs.
-        u.vehicle.look = lookOf(bp, !u.vehicle.look.q && !o.q ? undefined : blend(u.vehicle.look.q ?? NOMINAL, designStats(bp).cost, o.q ?? NOMINAL, o.cost));
+        u.vehicle.look = lookOf(bp, !u.vehicle.look.q && !o.q ? undefined : blend(u.vehicle.look.q ?? NOMINAL, designStats(bp).cost, o.q ?? NOMINAL, o.cost), o.fig);
         delete u.vehicle.retrofit;
         const s = statsOf(u.vehicle.look);
         u.vehicle.fuel = Math.min(u.vehicle.fuel, s.fuelCap);
@@ -663,7 +751,7 @@ export function vehicleProductionHour(state: GameState, st: PoliticalState, col:
       continue;
     }
     const at = spawnSector(body, bp.cls, o.sector)!;
-    const u = spawnVehicle(state, st.id, body, bp, at, o.q);
+    const u = spawnVehicle(state, st.id, body, bp, at, o.q, o.fig);
     events.push({ type: 'vehicleBuilt', stateId: st.id, unitId: u.id, bp: bp.id, rev: bp.rev, name: bp.name, retrofit: false });
   }
 }
@@ -723,8 +811,8 @@ function drawCharge(col: Colony, c: GridComponent | undefined, want: number): nu
   return got;
 }
 
-export function spawnVehicle(state: GameState, owner: Id, body: Body, bp: Blueprint, sector: number, q?: Quality4): Unit {
-  const look = lookOf(bp, q);
+export function spawnVehicle(state: GameState, owner: Id, body: Body, bp: Blueprint, sector: number, q?: Quality4, fig?: 2): Unit {
+  const look = lookOf(bp, q, fig);
   const s = statsOf(look);
   const id = state.nextId++;
   const layer = bp.cls === 'air' ? 'atmosphere' : 'surface';
@@ -819,6 +907,8 @@ function warn(u: Unit, reason: string | null, events: TickEvent[]): void {
   } else delete v.warn;
 }
 
+/** Time of an analysis by this unit: a vehicle's own sensors shorten it (ARAÇ-TASARIM-3). */
+export const scanTicks = (st: PoliticalState, u: Pick<Unit, 'surveyDeep' | 'vehicle'>): number => Math.floor((unitSurveyTicks(st, u) * 1000) / (u.vehicle ? statsOf(u.vehicle.look).scan : 1000));
 /** F6.3-05: on arrival at its pending analysis tile a unit starts the analysis (same time as the survey command). */
 export function arriveSurvey(state: GameState, u: Unit): boolean {
   if (u.surveyAt === undefined) return false;
@@ -834,7 +924,7 @@ export function arriveSurvey(state: GameState, u: Unit): boolean {
   }
   u.status = 'idle';
   u.targetAngle = null;
-  u.surveyEnd = state.tick + unitSurveyTicks(st, u);
+  u.surveyEnd = state.tick + scanTicks(st, u);
   return true;
 }
 
@@ -871,7 +961,7 @@ export function moveVehicle(state: GameState, u: Unit, events: TickEvent[]): voi
   // K2-0: whole metres are carried over, so fuel, odometer and wear follow the distance, not the number of ticks.
   const metres = Math.round(step * 2 * Math.PI * body.radiusKm * 1000);
   const [m0, f0, w0] = v.rest ?? [0, 0, 0];
-  const owed = f0 + metres * s.burn100;
+  const owed = f0 + metres * burnNow(s, v.fuel);
   const burn = Math.floor(owed / 100_000);
   if (burn > v.fuel || (v.fuel === 0 && s.burn100 > 0)) {
     u.status = 'stalled';
@@ -901,7 +991,7 @@ export function moveVehicle(state: GameState, u: Unit, events: TickEvent[]): voi
   if (now !== before && st.known && v.power > 0) {
     const k0 = st.known[String(body.id)]?.length ?? 0;
     revealAround(state, st, body, now);
-    if (s.sight > 0) for (const k of [-1, 1]) revealAround(state, st, body, (now + k * 2 + n) % n);
+    for (let c = 1; c <= s.cover; c++) for (const k of [-1, 1]) revealAround(state, st, body, (now + k * c * 2 + n * 2) % n);
     // F6.3-02 telemetry: sectors this vehicle put on the map.
     const k1 = st.known[String(body.id)]?.length ?? 0;
     if (k1 > k0) vlog(v).mapped += k1 - k0;
@@ -1140,7 +1230,7 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
     const docked = u.status !== 'moving' && dockHere(body, u.owner, v.look.cls, here);
     const active = u.status === 'moving' || u.surveyEnd >= 0;
     // Auxiliary power: sensors while active; parked = asleep.
-    if (active && v.power > 0) v.power--;
+    if (active && v.power > 0) v.power = Math.max(0, v.power - s.aux);
     // Organic upkeep: one hour of life per hour (half asleep when parked); starving wears the body.
     if (v.look.style === 'biological') {
       if (active || state.tick % 120 < 60) v.life = Math.max(0, v.life - 1);
@@ -1247,7 +1337,7 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
       const worth = t.survey && s.sampler && v.power > 0 ? sampleWorth(st, body, here) : null;
       const ahead = worth === 'silent' ? exploreTarget(state, u) : null;
       if (worth === 'trace' || (ahead && samplesSilent(st, body, ahead))) {
-        u.surveyEnd = state.tick + surveyTicks(st);
+        u.surveyEnd = state.tick + Math.floor((surveyTicks(st) * 1000) / s.scan);
         continue;
       }
       const e = exploreTarget(state, u);
@@ -1647,7 +1737,7 @@ export function applyVehicle(state: GameState, issuer: Id, cmd: VehicleCommand):
       const q = qualityMix(col, rc.cost);
       take(col, rc.cost);
       col.vehicleOrders ??= [];
-      col.vehicleOrders.push({ id: book.nextId++, kind: 'retrofit', bp: bp.id, rev: bp.rev, sector, work: rc.work, done: 0, cost: rc.cost, q, unitId: u.id });
+      col.vehicleOrders.push({ id: book.nextId++, kind: 'retrofit', bp: bp.id, rev: bp.rev, sector, work: rc.work, done: 0, cost: rc.cost, q, fig: FIGURES, unitId: u.id });
       v.retrofit = true;
       u.status = 'idle';
       u.targetAngle = null;
@@ -1725,7 +1815,7 @@ export function groupStatus(state: GameState, members: readonly Id[]): { count: 
     if (!u?.vehicle) continue;
     count++;
     const s = statsOf(u.vehicle.look);
-    const r = s.burn100 ? Math.floor((u.vehicle.fuel * 100) / s.burn100) : 0;
+    const r = rangeNow(u);
     minRange = Math.min(minRange, r);
     if (u.vehicle.fuel * 4 < s.fuelCap) low++;
   }
@@ -1734,5 +1824,5 @@ export function groupStatus(state: GameState, members: readonly Id[]): { count: 
 /** Current range (km) of a vehicle on its remaining propulsion reserve. */
 export const rangeNow = (u: Unit) => {
   const s = statsOf(u.vehicle!.look);
-  return s.burn100 ? Math.floor((u.vehicle!.fuel * 100) / s.burn100) : 0;
+  return s.burn100 ? Math.floor((u.vehicle!.fuel * 200) / (burnNow(s, u.vehicle!.fuel) + s.burnDry)) : 0;
 };

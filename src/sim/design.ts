@@ -10,7 +10,8 @@ import { matOf, MATS, MAT_SLOTS, NOMINAL, qualityMix } from './designCore';
 import { FLUID_SPEC, type Fluid } from './fluids';
 import { waysOf } from './processes';
 import { designOf } from './speciesRules';
-import { classLock, designIssues, designStats, harshFor, PART, styleOf, TEMPLATE_IDS, usableTemplate, wearOf, type Build, type TemplateId, type VehicleStats } from './vehicles';
+import { CLASS_PACE } from './pace';
+import { AUX_LOW_KWH, AUX_POWER_KWH, classLock, designIssues, designStats, harshFor, PART, styleOf, TEMPLATE_IDS, usableTemplate, wearOf, type Build, type TemplateId, type VehicleStats } from './vehicles';
 import type { Blueprint, Body, Colony, GameState, Material, MaterialMap, PoliticalState, VehicleClass, VehicleMats, VehicleParts, VehicleRole, VehicleStyle } from './types';
 
 export const TEMPLATE_LABEL: Record<TemplateId, string> = { std: 'Standart', env: 'İklim korumalı', light: 'Hafif', tough: 'Dayanıklı', range: 'Uzun menzil', solvent: 'Çözücü yakıtlı' };
@@ -36,15 +37,23 @@ export function inClass(style: VehicleStyle, parts: VehicleParts, m: Material): 
 }
 
 /**
- * Performance in a role on a world, integer and free of any seed. Scouts: speed, range, sight and analysis; transports:
- * speed, range and load. Wear counts for both: a vehicle in the dock maps and carries nothing.
+ * Performance in a role on a world, integer and free of any seed. Scouts: pace of a whole trip with its time in the dock,
+ * reach, sight and analysis; transports: pace, reach and load. Wear counts for both: a vehicle in the dock maps and carries nothing.
  */
 export function roleScore(s: VehicleStats, role: VehicleRole, cls: VehicleClass, tempK: number | undefined): number {
-  const reach = Math.floor(Math.sqrt(Math.max(0, s.rangeKm)) * 10);
   const fit = Math.max(100, 1000 - 5 * wearOf(s, cls, tempK));
-  const use = role === 'transport' ? 10 + s.cargoT * 5 : 10 + s.sight * 3 + (s.sampler ? 4 : 0);
-  return Math.floor((s.speedKmh * reach * use * fit) / 1000);
+  const kmh = s.speedKmh * CLASS_PACE[cls];
+  if (!kmh || !s.rangeKm) return 0;
+  // One trip: as far as the tank and (scouts) the sensors' battery last, and the hours in the dock after it.
+  const far = role === 'scout' ? Math.min(s.rangeKm, Math.floor((kmh * (AUX_POWER_KWH - AUX_LOW_KWH)) / s.aux)) : s.rangeKm;
+  const dock = s.carrier === 'battery' ? (s.fuelCap * far) / s.rangeKm / DOCK_KW : DOCK_POUR_H;
+  const pace = far / (far / kmh + dock);
+  const use = role === 'transport' ? 10 + s.cargoT * 5 : 10 + s.sight * 3 + (s.sampler ? (4 * s.scan) / 1000 : 0);
+  return Math.floor((pace * Math.sqrt(far) * use * fit) / 100);
 }
+/** Rough service times behind the score: a dock with charged batteries, and pumping a liquid or feeding (hours). */
+const DOCK_KW = 200;
+const DOCK_POUR_H = 2;
 const relative = (a: number, base: number) => (base > 0 ? Math.round((a * 1000) / base) : 1000);
 
 /** The ready templates of a class and role for a people on a world; the standard one first, always. */

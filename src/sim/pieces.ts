@@ -52,8 +52,9 @@ export interface Ornament {
   on: readonly MountSpot[];
   w: number;
   h: number;
-  /** Tenths of a tonne. */
+  /** Tenths of a tonne on vehicles built before ARAÇ-TASARIM-3; since then `kg`. */
   mass: number;
+  kg: number;
   cost: MaterialMap;
   work: number;
   classes?: readonly VehicleClass[];
@@ -61,7 +62,13 @@ export interface Ornament {
   /** Peoples whose chemistry grows it. */
   base?: readonly Biochem[];
 }
-const O = (id: string, style: VehicleStyle | null, name: string, on: readonly MountSpot[], w: number, h: number, mass: number, cost: MaterialMap, work: number, extra: Partial<Ornament> = {}): Ornament => ({ id, style, name, on, w, h, mass, cost, work, ...extra });
+/** Weight of an ornament (kg): thin and hollow things are light, a keel or a spare wheel is not. */
+const KG: Readonly<Record<string, number>> = {
+  d_lamp: 15, d_antenna: 10, d_rail: 40, d_plate: 60, d_fin: 25, d_stack: 40, d_wheel: 80, d_crate: 60, d_port: 15, d_keel: 120, d_dome: 50,
+  d_horn: 15, d_spines: 25, d_feelers: 10, d_tail: 60, d_plume: 10, d_scales: 30, d_glow: 10, d_jaws: 25, d_frill: 15, d_knob: 40,
+  d_crest: 30, d_weave: 20, d_facet: 40, d_tuft: 10,
+};
+const O = (id: string, style: VehicleStyle | null, name: string, on: readonly MountSpot[], w: number, h: number, mass: number, cost: MaterialMap, work: number, extra: Partial<Ornament> = {}): Ornament => ({ id, style, name, on, w, h, mass, kg: KG[id]!, cost, work, ...extra });
 export const ORNAMENTS: readonly Ornament[] = [
   O('d_lamp', 'mechanical', 'Far', ['nose', 'top', 'side'], 90, 230, 1, { components: 1 }, 10),
   O('d_antenna', 'mechanical', 'Anten', ['top', 'tail'], 50, 700, 1, { wire: 1 }, 10),

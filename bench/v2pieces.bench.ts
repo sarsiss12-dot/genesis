@@ -1,5 +1,5 @@
 /**
- * ARAÇ-TASARIM-2: does placing pieces by hand pay more than it costs? (1) Figures and bill of a template with extra tanks,
+ * ARAÇ-TASARIM-2, 3: does placing pieces by hand pay more than it costs? (1) Figures and bill of a template with extra tanks,
  * sensors, shields and with ornaments up to the budget. (2) Five vehicles of the plain template against five of the fullest
  * design, ready plant (declared set-up; nothing else is given), 40 days: hours, people, ore, refined, lowest stock.
  * env: OUT (Markdown).

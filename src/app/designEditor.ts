@@ -84,6 +84,10 @@ export class DesignEditor {
   private watch: ResizeObserver | null = null;
   private pics = new Map<string, string>();
   private stay = false;
+  /** A part being drawn out of the list; `drop` ends it and puts everything back. */
+  private pulling: { out: boolean; drop: () => void } | null = null;
+  /** Width of the figures lying over the stage (small screens). */
+  private cover = 0;
 
   get isOpen(): boolean {
     return this.root !== null;
@@ -141,6 +145,9 @@ export class DesignEditor {
     this.beat = null;
     this.watch?.disconnect();
     removeEventListener('keydown', this.onKey, true);
+    removeEventListener('blur', this.letGo);
+    document.removeEventListener('visibilitychange', this.letGo);
+    this.letGo();
     this.root?.remove();
     this.root = null;
     this.before = null;
@@ -183,7 +190,13 @@ export class DesignEditor {
     cv.addEventListener('pointermove', (e) => this.move(e));
     cv.addEventListener('pointerup', (e) => this.up(e, false));
     cv.addEventListener('pointercancel', (e) => this.up(e, true));
+    // A capture taken away without a word (another app, a system gesture) ends the gesture like a cancel does.
+    cv.addEventListener('lostpointercapture', (e) => this.up(e, true));
     cv.addEventListener('contextmenu', (e) => e.preventDefault());
+    // A part drawn out of the list is ours: without this Chromium counts it as a flick and swallows the next tap (KI-0075).
+    this.parts.addEventListener('touchmove', (e) => { if (this.pulling?.out && e.cancelable) e.preventDefault(); }, { passive: false });
+    addEventListener('blur', this.letGo);
+    document.addEventListener('visibilitychange', this.letGo);
     cv.addEventListener(
       'wheel',
       (e) => {
@@ -258,6 +271,8 @@ export class DesignEditor {
     this.patch(this.parts, (p) => this.fillParts(p, s));
     this.patch(this.tools, (p) => this.fillTools(p, s));
     this.info.classList.toggle('hidden', !this.stats);
+    // On a small screen the figures lie over the stage: the vehicle keeps its size and moves aside.
+    this.cover = this.stats && innerWidth < 1000 ? this.info.offsetWidth : 0;
     if (this.stats) this.patch(this.info, (p) => this.fillInfo(p, s, bad));
     this.draw();
   }
@@ -378,12 +393,15 @@ export class DesignEditor {
   }
   /** Drag a part out of the list sideways (up and down scrolls the list) and let it go on the vehicle. */
   private pull(e: PointerEvent, id: string): void {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     const start = { x: e.clientX, y: e.clientY };
     const slot = PART.get(id)?.slot;
     // The first shield or sensor of a vehicle goes into its slot; further ones are pieces.
     const piece = ORNAMENT.has(id) || (!!workOf(id) && !!slot && !!this.sheet.parts[slot]);
     const from = this.sheet;
-    let out = false;
+    this.pulling?.drop();
+    const had = this.sel;
+    const hand = { out: false, drop: () => finish(false) };
     const over = (ev: PointerEvent) => {
       const r = this.cv.getBoundingClientRect();
       return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
@@ -391,8 +409,8 @@ export class DesignEditor {
     const moving = (ev: PointerEvent) => {
       if (ev.pointerId !== e.pointerId) return;
       const dx = ev.clientX - start.x;
-      if (!out && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(ev.clientY - start.y)) out = true;
-      if (!out) return;
+      if (!hand.out && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(ev.clientY - start.y)) hand.out = true;
+      if (!hand.out) return;
       this.live = null;
       if (over(ev)) {
         const made = piece ? add(from, id, this.toBody(this.at(ev))) : null;
@@ -404,25 +422,32 @@ export class DesignEditor {
       }
       this.draw();
     };
-    const end = (ev: PointerEvent) => {
-      if (ev.pointerId !== e.pointerId) return;
+    const finish = (keep: boolean) => {
       removeEventListener('pointermove', moving);
       removeEventListener('pointerup', end);
       removeEventListener('pointercancel', end);
-      if (!out) return;
-      // The click that follows a drag is not a tap on the list.
-      this.stay = true;
-      setTimeout(() => (this.stay = false), 60);
+      this.pulling = null;
+      if (!hand.out) return;
       const next = this.live;
       this.live = null;
-      if (next && ev.type === 'pointerup') {
+      if (next && keep) {
         if (!piece) this.sel = slot!;
         this.commit(next, from);
       } else {
-        this.sel = null;
+        this.sel = had;
         this.refresh();
       }
     };
+    const end = (ev: PointerEvent) => {
+      if (ev.pointerId !== e.pointerId) return;
+      // The click that may follow a drag is not a tap on the list.
+      if (hand.out) {
+        this.stay = true;
+        setTimeout(() => (this.stay = false), 60);
+      }
+      finish(ev.type === 'pointerup');
+    };
+    this.pulling = hand;
     addEventListener('pointermove', moving);
     addEventListener('pointerup', end);
     addEventListener('pointercancel', end);
@@ -533,7 +558,8 @@ export class DesignEditor {
     const { w, h } = this.size;
     // A steady frame: room for pieces that stand out, and the same size while parts are moved.
     const k = Math.min((w - 12) / (r.side * 2), (h - 12) / (r.up + r.down));
-    return { h: 100 * k * this.zoom, x: w / 2 + this.pan.x, y: h / 2 + (((r.up - r.down) * k) / 2) * this.zoom + this.pan.y };
+    const aside = Math.min(this.cover / 2, Math.max(0, (w - frameOf(look, 100 * k).L) / 2 - 12));
+    return { h: 100 * k * this.zoom, x: w / 2 - aside + this.pan.x, y: h / 2 + (((r.up - r.down) * k) / 2) * this.zoom + this.pan.y };
   }
   private look(s: Sheet) {
     return sheetLook(this.state, this.me, s, this.seed);
@@ -594,6 +620,15 @@ export class DesignEditor {
 
   // ------------------------------------------------------------------ fingers
 
+  /** Every finger is gone (another app, a call, the screen turned off, the page closed): what was under them goes back. */
+  private letGo = (): void => {
+    this.pulling?.drop();
+    if (!this.fingers.size && !this.drag && !this.pinch) return;
+    this.fingers.clear();
+    this.pinch = this.drag = this.live = null;
+    this.refresh();
+  };
+
   private zoomAt(k: number, at: { x: number; y: number }): void {
     const old = this.view(this.sheet);
     const next = clampN(this.zoom * k, 0.6, 6);
@@ -636,6 +671,8 @@ export class DesignEditor {
       return;
     }
     if (this.fingers.size > 2) return;
+    // A single finger starts afresh, whatever an earlier one left.
+    this.pinch = null;
     const s = this.sheet;
     const base = { from: s, x: p.x, y: p.y, view: { ...this.pan }, moved: false };
     if (this.sel !== null) {
@@ -700,6 +737,7 @@ export class DesignEditor {
     if (this.pinch) {
       // The finger that stays behind does not start to drag.
       if (!this.fingers.size) this.pinch = null;
+      else if (this.fingers.size > 1) this.pinch = this.span();
       this.refresh();
       return;
     }

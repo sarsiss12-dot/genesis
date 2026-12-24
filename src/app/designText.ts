@@ -16,7 +16,7 @@ export function rawText(raw: MaterialMap): string {
   const list = (Object.entries(raw) as [Material, number][]).sort((a, b) => b[1] - a[1]).map(([m, v]) => `${(v / 10).toLocaleString('tr-TR')} ${MATERIAL_LABEL[m]}`);
   return list.length ? `Ham madde eşdeğeri (temel tariflerle tahmin, ayrıca ödenmez): ${list.join(', ')}` : '';
 }
-const GAIN = ['fuelCap', 'cargoT', 'sight', 'sampler', 'pressure', 'thermal', 'lifeCap', 'strength', 'heatK'] as const satisfies readonly (keyof VehicleStats)[];
+const GAIN = ['fuelCap', 'cargoT', 'sight', 'sampler', 'pressure', 'thermal', 'lifeCap', 'strength', 'heatK', 'scan'] as const satisfies readonly (keyof VehicleStats)[];
 /** Extra working parts that cost and weigh but better no figure (a second eye sees no further than the best one). */
 export function idleText(d: Build): string {
   const all = designStats(d);
@@ -37,8 +37,10 @@ export function statsLine(s: VehicleStats, cls: VehicleClass, rel: number | null
     s.carrier ? `${CARRIER_LABEL[s.carrier]}: ${s.burn100}/100 km, depo ${s.fuelCap}` : 'itki yok',
     `menzil ${s.rangeKm} km`,
     s.cargoT ? `yük ${s.cargoT} t` : null,
-    `görüş +${s.sight}`,
-    s.sampler ? 'numune alır' : null,
+    s.fuelT ? `dolu ${(s.massT + s.fuelT).toLocaleString('tr-TR')} t` : null,
+    `görüş +${s.sight}${s.cover ? `, iki yanda ${s.cover} sektör daha` : ''}`,
+    s.sampler ? `numune alır${s.scan === 1000 ? '' : ` (analiz hızı ${PCT(s.scan)})`}` : null,
+    s.aux > 1 ? `algılayıcılar ${s.aux} kWh/saat` : null,
     s.lifeCap ? `yaşam desteği ${s.lifeCap} sa` : null,
     `kütle ${s.massT.toLocaleString('tr-TR')} t`,
     `dayanım ${PCT(s.strength)}`,
