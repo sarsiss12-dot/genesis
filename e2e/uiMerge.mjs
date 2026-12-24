@@ -1,7 +1,7 @@
 // Joins the UI_PART result files into e2e/results/ui-results.json (all parts, one commit, or it fails).
 import { readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 const dir = new URL('./results/', import.meta.url).pathname;
-const ORDER = ['core', 'pregame', 'hud', 'vehicles', 'android', 'f63', 'close', 'k1', 't11', 'k2', 'k21', 'k3', 'e1', 'e2', 'v1'];
+const ORDER = ['core', 'pregame', 'hud', 'vehicles', 'android', 'f63', 'close', 'k1', 't11', 'k2', 'k21', 'k3', 'e1', 'e2', 'v1', 'v2'];
 const files = readdirSync(dir).filter((f) => f.startsWith('ui-part-'));
 const got = files.map((f) => JSON.parse(readFileSync(dir + f, 'utf8')));
 const parts = got.flatMap((g) => g.parts).sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));

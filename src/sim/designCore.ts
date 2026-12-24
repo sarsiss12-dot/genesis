@@ -171,7 +171,9 @@ export function ownForms(parts: Partial<Record<VehicleSlot, string>>, mark: numb
   const out: VehicleForms = {};
   for (const [i, s] of FORM_SLOTS.entries()) {
     const n = FORMS[parts[s] ?? '']?.length;
-    const k = n ? Math.floor(mark / 5 ** (i + 1)) % (n + 1) : 0;
+    // The plain shell stands free of its legs: no people builds it so by habit (it can still be chosen).
+    const least = parts[s] === 'b_carapace' ? 1 : 0;
+    const k = n ? least + (Math.floor(mark / 5 ** (i + 1)) % (n + 1 - least)) : 0;
     if (k) out[s] = k;
   }
   return Object.keys(out).length ? out : undefined;

@@ -37,6 +37,13 @@ const SC = {
   // the same rule in every build), near and at the distance where several tiles are in view.
   city2400: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 2400 }, t1: 300, t2: 1500, city: true },
   city1100: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 1100 }, t1: 300, t2: 1500, city: true },
+  // ARAÇ-TASARIM-2: the same count where every vehicle is its own design of 24 pieces (an older build ignores pieces and
+  // forms), and the near view of them with and without pieces.
+  vehicles200p: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 1100 }, t1: 300, t2: 1500, vehicles: 200, pieces: 24 },
+  vehiclesnear: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 2400 }, t1: 300, t2: 1500, vehicles: 200, pieces: 0 },
+  vehiclesnearp: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 2400 }, t1: 300, t2: 1500, vehicles: 200, pieces: 24 },
+  vehiclesfar: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 500 }, t1: 300, t2: 1500, vehicles: 200, pieces: 24 },
+  vehicles1x: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 1, closeR: 2400 }, t1: 10, t2: 130, vehicles: 200, pieces: 24 },
   vehicles200: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 1100 }, t1: 300, t2: 1500, vehicles: 200 },
 }[scName];
 
@@ -119,7 +126,9 @@ for (let rep = 0; rep < reps; rep++) {
         }
       }, SC.buildings);
     if (SC.vehicles)
-      await page.evaluate((count) => {
+      await page.evaluate(([count, extra]) => {
+        const DECO = ['d_fin', 'd_lamp', 'd_plate', 'd_rail', 'd_crate', 'd_stack', 'd_port', 'd_antenna'];
+        const pieces = (k) => Array.from({ length: extra }, (_, i) => ({ n: i + 1, part: DECO[(i + k) % 8], on: 'side', x: -450 + ((i * 173 + k * 37) % 900), y: 100 + ((i * 91 + k * 53) % 700), rot: ((i * 40 + k * 7) % 181) - 90, scale: 700 + ((i * 130 + k) % 800), ...(i % 3 ? {} : { far: true }) }));
         const g = window.__genesis.game;
         const s = g.state;
         const b = s.bodies.find((x) => x.id === s.homeBodyId);
@@ -140,9 +149,9 @@ for (let rep = 0; rep < reps; rep++) {
           const z = (a + 1) % n;
           s.units.push({ id: s.nextId++, owner: g.player, kind: 'vehicle', bodyId: b.id, layer: 'surface', angle: (a + 0.5) / n, altitudeKm: 0, speed, orbitPeriodS: 0, targetAngle: null, status: 'idle', stallReason: null, explore: false, surveyEnd: -1,
             vehicle: { bp: bp.id, rev: 1, // ARAÇ-TASARIM-1: every vehicle wears a people's look and its places (an older build ignores both).
-              look: { cls: 'land', style: 'mechanical', parts: { ...parts }, seed: 12345 + k, art: { style: ['shell', 'lattice', 'strata', 'fiber'][k % 4], base: ['carbon', 'silicon', 'boron', 'carbonSilicon'][k % 4], mark: (k * 7919 * 131) % 16777216 }, place: { tank: { x: 0, y: 60, rot: 4, scale: 1150 }, sensor: { x: 90, y: 0, rot: 14, scale: 1250 } } }, fuel: 1000, power: 20, life: 0, condition: 1000, task: { kind: 'patrol', a, b: z, leg: 0 }, km: 0 } });
+              look: { cls: 'land', style: 'mechanical', parts: { ...parts }, seed: 12345 + k, art: { style: ['shell', 'lattice', 'strata', 'fiber'][k % 4], base: ['carbon', 'silicon', 'boron', 'carbonSilicon'][k % 4], mark: (k * 7919 * 131) % 16777216 }, place: { tank: { x: 0, y: 60, rot: 4, scale: 1150 }, sensor: { x: 90, y: 0, rot: 14, scale: 1250 } }, ...(extra ? { forms: { hull: 1 + (k % 3), drive: 1 + (k % 3) }, pieces: pieces(k) } : {}) }, fuel: 1000, power: 20, life: 0, condition: 1000, task: { kind: 'patrol', a, b: z, leg: 0 }, km: 0 } });
         }
-      }, SC.vehicles);
+      }, [SC.vehicles, SC.pieces ?? 0]);
     await page.waitForFunction(() => window.__genesis?.game, null, { timeout: 60000 });
     await page.evaluate(() => { window.__frames = 0; window.__ft = []; let last = performance.now(); const f = (t) => { window.__frames++; window.__ft.push(t - last); last = t; requestAnimationFrame(f); }; requestAnimationFrame(f); });
     await page.waitForFunction((t) => window.__genesis.game.state.tick >= t, SC.t1, { timeout: 300000, polling: 50 });
