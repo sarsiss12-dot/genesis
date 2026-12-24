@@ -30,7 +30,8 @@ import { siteArt } from '../sim/sites';
 import { floraFamily, hash32, isLiquidSector } from '../sim/biosphere';
 import { faunaCap, WEATHER_REGION, weatherKind, type WeatherKind } from '../sim/ecology';
 import { designOf } from '../sim/speciesRules';
-import { drawVehicleIcon, drawVehicleLocal } from './vehicleArt';
+import { drawVehicleIcon } from './vehicleArt';
+import { VehicleSprites } from './vehicleSprites';
 import { drawSymbols, layoutSymbols, setDrawnSymbols, symbolCache, type Box, type RoleIcon, type SymbolMark } from './mapSymbols';
 
 export type ViewLayer = 'surface' | 'underground' | 'orbit';
@@ -108,6 +109,8 @@ export interface RenderOptions {
   viewer?: Id | null;
   /** Close-zoom flora, fauna and species silhouettes (F2.1-02/05); off without it. */
   biota?: BiotaArt | null;
+  /** ARAÇ-TASARIM-2: kept pictures of the vehicles on the map. */
+  vehicles?: VehicleSprites;
   /** Close-zoom weather detail (F3.0-06): 'high' adds precipitation streaks, 'low' only haze bands. */
   weatherDetail?: 'high' | 'low';
   /** F4.1-04 map overlays (zones, grid, survey) of one body, derived by the game. */
@@ -189,6 +192,9 @@ export interface RenderStats {
   outposts?: number;
   outages?: number;
 }
+
+/** For callers that keep none of their own. */
+const OWN_SPRITES = new VehicleSprites((w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }));
 
 let starfield: { x: number; y: number; a: number }[] | null = null;
 
@@ -337,11 +343,16 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
       ctx.translate(x, y);
       ctx.rotate(a + Math.PI / 2);
       if (u.west) ctx.scale(-1, 1);
-      if (sr >= VEHICLE_MODEL_PX) {
+      const seen = x > -80 && y > -80 && x < width + 80 && y < height + 80;
+      if (sr >= VEHICLE_MODEL_PX && !seen) {
+        // Off the screen: nothing to draw.
+      } else if (sr >= VEHICLE_MODEL_PX) {
         const h = Math.max(9, Math.min(32, sr / 60));
         const ost = state.states.find((q) => q.id === u.owner);
         const vbase = ost ? state.species[ost.speciesIndex]?.design.biochem : undefined;
-        drawVehicleLocal(ctx, u.vehicle.look, h, { accent: col, phase: opts.now / 120 + u.id, moving: u.status === 'moving', ...(vbase ? { base: vbase } : {}) });
+        const act = u.status === 'moving' ? 'moving' : u.surveyEnd > state.tick ? 'work' : 'still';
+        const sprites = opts.vehicles ?? OWN_SPRITES;
+        sprites.draw(ctx, u.vehicle.look, h, act, sprites.frame(opts.now, u.id, act), { accent: col, ...(vbase ? { base: vbase } : {}) }, opts.pxScale ?? 1);
         stats.vehicleModels++;
       } else {
         const s = Math.max(3, Math.min(7, sr / 25));

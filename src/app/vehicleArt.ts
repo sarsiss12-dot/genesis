@@ -13,8 +13,10 @@
  * here is read by the simulation.
  */
 import { mountOf } from '../sim/designCore';
-import { readMark, type RaceMark } from '../sim/raceMark';
-import type { Material, PartPlace, VehicleLook } from '../sim/types';
+import { ORNAMENT, pieceBox, sizeOf } from '../sim/pieces';
+import { readMark } from '../sim/raceMark';
+import type { DesignPiece, Material, PartPlace, VehicleLook, VehicleSlot } from '../sim/types';
+import { crest, drawOrnament, hullForm, partForm, rr, shade, TAU, type Pen } from './pieceArt';
 
 /** Deterministic 0..1 values from a seed (no RNG state). */
 function rnd(seed: number, k: number): number {
@@ -30,6 +32,10 @@ export interface VehicleArtOpts {
   /** Animation phase (0.. any; e.g. ms / 120); moving = true animates the drive. */
   phase: number;
   moving: boolean;
+  /** ARAÇ-TASARIM-2: it searches or samples where it stands: only its sensors move. */
+  work?: boolean;
+  /** The phase is a turn (0..2 pi) that has to end where it began (vehicleSprites.ts). */
+  loop?: boolean;
   /**
    * F6.3-06: base element of the builder's species. Sets the material family (carbon: dark
    * steel / soft organic; silicon: pale glassy ceramic / crystalline chitin; boron: fibrous
@@ -52,51 +58,33 @@ export function vehicleMaterial(bio: boolean, base: VehicleArtOpts['base'], hue:
   return { light: `hsl(${hue} 45% 58%)`, dark: `hsl(${hue} 50% 26%)`, rim: 'rgba(255,245,225,0.55)', detail: `hsla(${hue + 330} 60% 30% / 0.55)`, gloss: b === 'carbonSilicon' ? 0.5 : 0.35 };
 }
 
-function shade(ctx: CanvasRenderingContext2D, x0: number, y0: number, y1: number, light: string, dark: string): CanvasGradient {
-  const g = ctx.createLinearGradient(x0, y0, x0, y1);
-  g.addColorStop(0, light);
-  g.addColorStop(1, dark);
-  return g;
-}
-function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
-  const k = Math.min(r, w / 2, h / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + k, y);
-  ctx.arcTo(x + w, y, x + w, y + h, k);
-  ctx.arcTo(x + w, y + h, x, y + h, k);
-  ctx.arcTo(x, y + h, x, y, k);
-  ctx.arcTo(x, y, x + w, y, k);
-  ctx.closePath();
-}
-
 /** The body colour of a chosen material class over the people's own palette (own vehicles only; others are never told). */
 const CLASS_TINT: Partial<Record<Material, readonly [string, string]>> = { alloy: ['#dfe5ea', '#66717b'], highAlloy: ['#9aa7bb', '#252c3a'], composite: ['#6d7379', '#1b1e22'], ceramic: ['#f1ece2', '#8d8677'] };
 const SOLVENT_GLASS: Record<string, string> = { water: 'rgba(160,210,255,0.8)', methane: 'rgba(255,190,120,0.8)', ammonia: 'rgba(200,170,255,0.8)', formamide: 'rgba(190,240,170,0.8)' };
 
-/** The end motif of a people's roofs, worn small on the back of the hull. */
-function crest(ctx: CanvasRenderingContext2D, m: RaceMark, x: number, y: number, w: number, h: number): void {
-  ctx.beginPath();
-  if (m.cap === 'dome') ctx.ellipse(x, y, w * 0.5, h * 0.7, 0, Math.PI, 0);
-  else if (m.cap === 'sail') {
-    ctx.moveTo(x - w * 0.6, y);
-    ctx.quadraticCurveTo(x - w * 0.5, y - h * 1.5, x + w * 0.1, y - h * 1.5);
-    ctx.lineTo(x + w * 0.5, y);
-  } else {
-    const n = m.cap === 'spire' ? 1 : m.cap === 'horns' ? 2 : m.prongs;
-    for (let k = 0; k < n; k++) {
-      const c = n === 1 ? x : x - w * 0.5 + (k * w) / (n - 1);
-      const tall = m.cap === 'spire' ? 1.6 : m.cap === 'crest' ? 0.6 + (0.8 * k) / n : 1;
-      const lean = m.cap === 'horns' ? (k ? 0.35 : -0.35) * w : m.cap === 'crown' ? 0 : -w * 0.15;
-      const r = Math.min(w * 0.16, w / (n * 2));
-      ctx.moveTo(c - r, y);
-      ctx.lineTo(c + lean, y - h * tall);
-      ctx.lineTo(c + r, y);
-    }
-  }
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
+/** Length, height and base line of a vehicle drawn `h` px high: what the permille of its design are of. */
+export function frameOf(look: Pick<VehicleLook, 'cls' | 'seed' | 'art'>, h: number): { L: number; H: number; baseY: number } {
+  const sd = look.seed >>> 0;
+  const mark = look.art?.mark !== undefined ? readMark(look.art.mark) : null;
+  const L = h * (1.7 + rnd(sd, 1) * 0.5) * (mark ? { axial: 0.92, radial: 0.84, chain: 1.12, offset: 1 }[mark.layout] : 1);
+  const H = h * (0.5 + rnd(sd, 2) * 0.15) * (mark ? { low: 0.88, mid: 1, tall: 1.14 }[mark.rise] : 1);
+  return { L, H, baseY: look.cls === 'land' ? H * 0.35 : 0 };
 }
+/** How far a drawn vehicle reaches from its middle, in pixels (pieces included). */
+export function reachOf(look: VehicleLook, h: number, tight = false): { side: number; up: number; down: number } {
+  const { L, H, baseY } = frameOf(look, h);
+  // `tight`: the editor's frame, close round the usual body; a wing or a long feeler is cut in neither.
+  let [side, up, down] = tight && look.cls !== 'air' ? [700, 1450, 860] : [820, 2050, 950];
+  for (const p of look.pieces ?? []) {
+    const b = pieceBox(p);
+    side = Math.max(side, Math.abs(b.x) + b.w / 2 + 40);
+    up = Math.max(up, b.y + b.h / 2 + 200);
+    down = Math.max(down, b.h / 2 - b.y + 60);
+  }
+  return { side: (side * L) / 1000 + 2, up: (up * H) / 1000 - baseY + 2, down: (down * H) / 1000 + baseY + 2 };
+}
+/** Below this height the seams, rivets and weave of a hull are finer than a pixel, and so are its smallest pieces. */
+export const DETAIL_PX = 13;
 
 /**
  * Draw a vehicle centred at (0,0) with height `h` px (length about 2h), facing +x.
@@ -106,11 +94,12 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
   const p = look.parts;
   const sd = look.seed >>> 0;
   const mark = look.art?.mark !== undefined ? readMark(look.art.mark) : null;
-  const L = h * (1.7 + rnd(sd, 1) * 0.5) * (mark ? { axial: 0.92, radial: 0.84, chain: 1.12, offset: 1 }[mark.layout] : 1);
-  const H = h * (0.5 + rnd(sd, 2) * 0.15) * (mark ? { low: 0.88, mid: 1, tall: 1.14 }[mark.rise] : 1);
+  const { L, H, baseY } = frameOf(look, h);
   const variant = Math.floor(rnd(sd, 3) * 3);
   const base = look.art?.base ?? o.base;
   const t = o.moving ? o.phase : 0;
+  const tw = o.moving || o.work ? o.phase : 0;
+  const k = (m: number) => (o.loop ? Math.max(1, Math.round(m)) : m);
   const bio = look.style === 'biological';
   const hue = bio ? Math.floor(20 + rnd(sd, 4) * 140) : Math.floor(190 + rnd(sd, 4) * 40);
   // Designs of one people share its hue; the seed moves it only a little.
@@ -123,7 +112,12 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
   ctx.lineWidth = Math.max(0.8, h / 22);
   ctx.lineJoin = 'round';
   const cls = look.cls;
-  const baseY = cls === 'land' ? H * 0.35 : 0;
+  const top = baseY - H;
+  const pen: Pen = { ctx, h, L, H, baseY, light, dark, rim: mat.rim, detail: mat.detail, glass, line, accent: o.accent, bio, mark, art: look.art ?? null, t, tw, k };
+  const formed = (slot: VehicleSlot): boolean => {
+    const f = look.forms?.[slot];
+    return !!f && partForm(pen, p[slot] ?? '', f);
+  };
   /** Draw a part where the design puts it (its own mount without a place). */
   const placed = (part: string, at: PartPlace | undefined, draw: () => void): void => {
     const mt = at ? mountOf(part) : null;
@@ -146,9 +140,24 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
     ctx.fill();
   }
 
+  const put = (list: readonly DesignPiece[] | undefined, far: boolean) => {
+    for (const x of list ?? []) if (!!x.far === far) piece(x);
+  };
+  if (look.pieces) {
+    // The side turned away: a little higher and further back, in the shade of the body.
+    ctx.save();
+    ctx.translate(-H * 0.07, -H * 0.17);
+    ctx.globalAlpha = 0.72;
+    put(look.pieces, true);
+    ctx.restore();
+  }
+
   // ---- drive under/behind the hull
   const drive = p.drive ?? '';
+  const early = drive === 'm_wheels' || drive === 'm_tracks' || drive === 'b_legs';
   ctx.strokeStyle = line;
+  const running = () => {
+  if (formed('drive')) return;
   if (drive === 'm_wheels' || drive === 'm_tracks') {
     const n = mark ? (drive === 'm_wheels' ? Math.min(4, mark.prongs) : 2 + mark.prongs) : drive === 'm_wheels' ? 2 + (variant === 2 ? 1 : 0) : 4;
     const r = drive === 'm_wheels' ? H * (n > 3 ? 0.25 : 0.32) : H * 0.2;
@@ -168,8 +177,8 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
       ctx.stroke();
       // Spokes turn with the phase.
       ctx.beginPath();
-      for (let k = 0; k < 3; k++) {
-        const a = t * 0.9 + (k * Math.PI * 2) / 3;
+      for (let q = 0; q < 3; q++) {
+        const a = t * k(0.9) + (q * Math.PI * 2) / 3;
         ctx.moveTo(x, y);
         ctx.lineTo(x + Math.cos(a) * r * 0.8, y + Math.sin(a) * r * 0.8);
       }
@@ -185,7 +194,7 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
       ctx.globalAlpha = side ? 1 : 0.55;
       for (let i = 0; i < pairs; i++) {
         const x = -L * 0.3 + (i * L * 0.6) / (pairs - 1) + (side ? 0 : L * 0.05);
-        const ph = t * 1.4 + (i + side) * Math.PI;
+        const ph = t * k(1.4) + (i + side) * Math.PI;
         const swing = Math.sin(ph) * H * 0.28;
         const lift = Math.max(0, Math.cos(ph)) * H * 0.18;
         const knee = { x: x + swing * 0.5 + H * 0.22, y: baseY + H * 0.22 - lift * 0.6 };
@@ -212,7 +221,9 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
     ctx.globalAlpha = 1;
     ctx.lineWidth = Math.max(0.8, h / 22);
   }
-  if (drive === 'm_tracks' || drive === 'm_wheels') {
+  };
+  if (early) placed(drive, look.place?.drive, running);
+  if ((drive === 'm_tracks' || drive === 'm_wheels') && !look.forms?.drive) {
     // Suspension arms / mudguard over the running gear (mechanical land vehicles).
     ctx.strokeStyle = mat.detail;
     ctx.beginPath();
@@ -236,8 +247,8 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
     ctx.stroke();
     if (o.moving) {
       ctx.strokeStyle = 'rgba(235,245,255,0.75)';
-      for (let k = 0; k < 2; k++) {
-        const w = (t * 0.6 + k * 0.5) % 1;
+      for (let n = 0; n < 2; n++) {
+        const w = ((o.loop ? t / TAU : t * 0.6) + n * 0.5) % 1;
         ctx.beginPath();
         ctx.moveTo(L * (0.5 + w * 0.08), baseY + H * 0.05);
         ctx.quadraticCurveTo(L * (0.38 - w * 0.3), baseY + H * (0.2 + w * 0.1), L * (0.1 - w * 0.5), baseY + H * 0.12);
@@ -247,8 +258,15 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
     }
   }
 
-  const top = baseY - H;
-  if (hull === 'm_frame') {
+  const shape = look.forms?.hull ? hullForm(pen, hull, look.forms.hull) : null;
+  if (shape) {
+    shape.under?.();
+    ctx.fillStyle = shade(ctx, 0, top, baseY + H * 0.1, light, dark);
+    ctx.beginPath();
+    shape.outline();
+    ctx.fill();
+    ctx.stroke();
+  } else if (hull === 'm_frame') {
     ctx.fillStyle = shade(ctx, 0, top, baseY + H * 0.1, light, dark);
     rr(ctx, -L * 0.5, top + H * 0.35, L, H * 0.75, H * 0.12);
     ctx.fill();
@@ -341,7 +359,7 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
     const segs = mark ? 1 + mark.prongs : 3 + variant;
     for (let i = segs - 1; i >= 0; i--) {
       const x = -L * 0.35 + (i * L * 0.6) / Math.max(1, segs - 1);
-      const pulse = 1 + Math.sin(t * 0.7 + i) * 0.03;
+      const pulse = 1 + Math.sin(t * k(0.7) + i) * 0.03;
       ctx.beginPath();
       ctx.ellipse(x, baseY - H * 0.45, (L / segs) * 0.75, H * 0.55 * pulse * (hull === 'b_glider' ? 0.5 : 1), 0, Math.PI, 0);
       ctx.closePath();
@@ -364,7 +382,7 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
     }
   } else if (hull === 'b_mantle') {
     ctx.fillStyle = shade(ctx, 0, -H, H * 0.3, light, dark);
-    const pulse = 1 + Math.sin(t * 0.8) * 0.06;
+    const pulse = 1 + Math.sin(t * k(0.8)) * 0.06;
     ctx.beginPath();
     ctx.moveTo(L * 0.5, baseY - H * 0.3);
     ctx.quadraticCurveTo(L * 0.2, baseY - H * 1.0 * pulse, -L * 0.45, baseY - H * 0.35);
@@ -396,17 +414,20 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
           ? { cx: 0, cy: baseY - H * 0.32, rx: L * 0.48, ry: H * 0.5 }
           : null;
   ctx.beginPath();
-  if (shell) ctx.ellipse(shell.cx, shell.cy, shell.rx, shell.ry, 0, 0, Math.PI * 2);
+  if (shape) shape.outline();
+  else if (shell) ctx.ellipse(shell.cx, shell.cy, shell.rx, shell.ry, 0, 0, Math.PI * 2);
   else rr(ctx, -L * 0.5, top + H * 0.35, hull === 'm_frame' ? L : L * 0.74, H * 0.75, H * 0.12);
   ctx.clip();
-  if (shell && (hull === 'b_carapace' || hull === 'b_glider')) {
+  if (!shape && shell && (hull === 'b_carapace' || hull === 'b_glider')) {
     // Segmented domes are upper halves only.
     ctx.beginPath();
     ctx.rect(-L, shell.cy - shell.ry * 1.1, L * 2, shell.ry * 1.1);
     ctx.clip();
   }
   const bodyTop = shell ? shell.cy - shell.ry : top + H * 0.35;
-  if (!bio) {
+  // LOD: at icon size every line below is thinner than a pixel.
+  const fine = h >= DETAIL_PX;
+  if (fine && !bio) {
     ctx.strokeStyle = mat.detail;
     const seams = 2 + variant;
     for (let k = 1; k <= seams; k++) {
@@ -429,7 +450,7 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
       ctx.lineTo(-L * 0.16, bodyTop + H * (0.32 + k * 0.08));
       ctx.stroke();
     }
-    if (hull === 'm_frame') {
+    if (hull === 'm_frame' && !shape) {
       // Hatch.
       ctx.strokeRect(-L * 0.08, top + H * 0.5, L * 0.12, H * 0.42);
     }
@@ -448,8 +469,8 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
         ctx.stroke();
       }
     }
-  } else {
-    const segs = hull === 'b_carapace' || hull === 'b_glider' ? (mark ? 1 + mark.prongs : 3 + variant) : 1;
+  } else if (fine) {
+    const segs = shape ? 2 : hull === 'b_carapace' || hull === 'b_glider' ? (mark ? 1 + mark.prongs : 3 + variant) : 1;
     for (let i = 0; i < segs; i++) {
       const x = segs > 1 ? -L * 0.35 + (i * L * 0.6) / Math.max(1, segs - 1) : 0;
       const w = segs > 1 ? (L / segs) * 0.6 : L * 0.35;
@@ -485,7 +506,7 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
       ctx.stroke();
     }
   }
-  if (look.art && mark) {
+  if (fine && look.art && mark) {
     // The weave of the people's architecture family.
     ctx.strokeStyle = mat.detail;
     ctx.beginPath();
@@ -526,6 +547,7 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
   ctx.restore();
   ctx.strokeStyle = line;
   ctx.lineWidth = Math.max(0.8, h / 22);
+  shape?.over?.();
 
   // ---- accent stripe (owner)
   ctx.strokeStyle = o.accent;
@@ -545,27 +567,10 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
 
   // ---- tank / cargo / power
   const tank = p.tank ?? '';
-  placed(tank, look.place?.tank, () => {
-    if (tank === 'm_cargo' || tank === 'b_crop') {
-      ctx.fillStyle = bio ? shade(ctx, 0, top, baseY, light, dark) : '#8a7a55';
-      rr(ctx, -L * 0.48, top + H * 0.05, L * 0.42, H * 0.38, H * 0.06);
-      ctx.fill();
-      ctx.stroke();
-    } else if (tank === 'm_tank_s' || tank === 'm_tank_l') {
-      const w = tank === 'm_tank_l' ? L * 0.34 : L * 0.22;
-      ctx.fillStyle = shade(ctx, 0, top + H * 0.1, top + H * 0.4, '#d9d3c4', '#7a7466');
-      rr(ctx, -L * 0.46, top + H * 0.12, w, H * 0.26, H * 0.13);
-      ctx.fill();
-      ctx.stroke();
-    } else if (tank === 'b_fat') {
-      ctx.fillStyle = 'rgba(240,214,140,0.85)';
-      ctx.beginPath();
-      ctx.ellipse(-L * 0.32, top + H * 0.3, L * 0.12, H * 0.18 * (1 + Math.sin(t * 0.6) * 0.05), 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    }
-  });
+  placed(tank, look.place?.tank, () => void (formed('tank') || drawTank(tank)));
   const power = p.power ?? '';
+  placed(power, look.place?.power, () => {
+    if (formed('power')) return;
   if (power === 'm_engine' || power === 'm_solvent') {
     ctx.fillStyle = '#3a3d41';
     rr(ctx, -L * 0.52, top + H * 0.15, L * 0.08, H * 0.5, H * 0.03);
@@ -574,7 +579,7 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
     if (o.moving) {
       ctx.fillStyle = power === 'm_engine' ? 'rgba(255,170,60,0.7)' : 'rgba(170,200,255,0.6)';
       ctx.beginPath();
-      ctx.ellipse(-L * 0.6 - Math.abs(Math.sin(t * 3)) * L * 0.05, top + H * 0.4, L * 0.07, H * 0.1, 0, 0, Math.PI * 2);
+      ctx.ellipse(-L * 0.6 - Math.abs(Math.sin(t * k(3))) * L * 0.05, top + H * 0.4, L * 0.07, H * 0.1, 0, 0, Math.PI * 2);
       ctx.fill();
     }
   } else if (power === 'm_cells' || power === 'm_cells_d') {
@@ -583,19 +588,22 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
     ctx.fillStyle = power === 'm_cells_d' ? '#6fb7a8' : '#59636c';
     for (let k = 0; k < n; k++) ctx.fillRect(-L * 0.44 + (k * L * 0.2) / n, baseY - H * 0.12, (L * 0.14) / n, H * 0.14);
   } else if (power === 'b_metabolic') {
-    ctx.fillStyle = `rgba(220,90,110,${0.45 + Math.sin(t * 2) * 0.15})`;
+    ctx.fillStyle = `rgba(220,90,110,${0.45 + Math.sin(t * k(2)) * 0.15})`;
     ctx.beginPath();
     ctx.arc(-L * 0.05, baseY - H * 0.55, H * 0.12, 0, Math.PI * 2);
     ctx.fill();
   }
+  });
 
   // ---- other drives drawn over the hull
+  if (!early) placed(drive, look.place?.drive, () => {
+    if (formed('drive')) return;
   if (drive === 'm_screw' || drive === 'm_prop') {
     const x = drive === 'm_prop' ? L * 0.55 : -L * 0.55;
     const y = baseY - H * 0.3;
     ctx.strokeStyle = '#2b2e31';
     ctx.lineWidth = Math.max(1, h / 10);
-    const a = t * 4;
+    const a = t * k(4);
     ctx.beginPath();
     ctx.moveTo(x, y - Math.cos(a) * H * 0.4);
     ctx.lineTo(x, y + Math.cos(a) * H * 0.4);
@@ -629,7 +637,7 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
   }
   if (drive === 'b_wings') {
     // F6.3-06: beating membrane wing on a leading-edge bone with ribs and a scalloped trailing edge.
-    const beat = Math.sin(t * 2.2) * H * 0.6;
+    const beat = Math.sin(t * k(2.2)) * H * 0.6;
     const sh = { x: L * 0.12, y: baseY - H * 0.38 };
     const tip = { x: -L * 0.14, y: baseY - H * 1.35 - beat };
     const root = { x: -L * 0.34, y: baseY - H * 0.36 };
@@ -684,7 +692,19 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
     ctx.fill();
     ctx.stroke();
   }
-  if (cls === 'sub' && hull === 'm_sealed') {
+  if (drive === 'b_fins') {
+    ctx.fillStyle = dark;
+    const f = Math.sin(t * k(2)) * H * 0.25;
+    ctx.beginPath();
+    ctx.moveTo(-L * 0.45, baseY - H * 0.3);
+    ctx.lineTo(-L * 0.68, baseY - H * 0.7 + f);
+    ctx.lineTo(-L * 0.62, baseY - H * 0.3);
+    ctx.lineTo(-L * 0.68, baseY + H * 0.1 - f);
+    ctx.closePath();
+    ctx.fill();
+  }
+  });
+  if (cls === 'sub' && hull === 'm_sealed' && !shape) {
     // Dive planes on the sail and a cruciform tail.
     ctx.fillStyle = dark;
     ctx.beginPath();
@@ -702,21 +722,61 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
     ctx.fill();
     ctx.stroke();
   }
-  if (drive === 'b_fins') {
-    ctx.fillStyle = dark;
-    const f = Math.sin(t * 2) * H * 0.25;
-    ctx.beginPath();
-    ctx.moveTo(-L * 0.45, baseY - H * 0.3);
-    ctx.lineTo(-L * 0.68, baseY - H * 0.7 + f);
-    ctx.lineTo(-L * 0.62, baseY - H * 0.3);
-    ctx.lineTo(-L * 0.68, baseY + H * 0.1 - f);
-    ctx.closePath();
-    ctx.fill();
-  }
 
   // ---- protection
-  placed(p.protect ?? '', look.place?.protect, () => {
-    if (p.protect === 'm_pressure') {
+  const protect = p.protect ?? '';
+  placed(protect, look.place?.protect, () => void (formed('protect') || drawShield(protect)));
+
+  // ---- sensors
+  const sensor = p.sensor ?? '';
+  placed(sensor, look.place?.sensor, () => void (formed('sensor') || drawSensor(sensor)));
+  put(look.pieces, false);
+
+  /** One further piece: a working part as its slot draws it, or an ornament. */
+  function piece(x: DesignPiece): void {
+    const deco = ORNAMENT.has(x.part);
+    const size = sizeOf(x.part);
+    if (!size) return;
+    const [w, hh] = [(L * size.w) / 1000, (H * size.h) / 1000];
+    if ((Math.max(w, hh) * x.scale) / 1000 < 1.5) return;
+    const m = deco ? { x: 0, y: 0 } : mountOf(x.part)!;
+    ctx.save();
+    ctx.translate((L * x.x) / 1000, baseY - (H * x.y) / 1000);
+    ctx.rotate((-x.rot * Math.PI) / 180);
+    ctx.scale((x.scale / 1000) * (x.mirror ? -1 : 1), x.scale / 1000);
+    ctx.lineWidth = Math.max(0.8, h / 22);
+    ctx.strokeStyle = line;
+    if (deco) drawOrnament(pen, x.part, w, hh);
+    else {
+      ctx.translate((-L * m.x) / 1000, (H * m.y) / 1000 - baseY);
+      if (tank0.has(x.part)) drawTank(x.part);
+      else if (shield0.has(x.part)) drawShield(x.part);
+      else drawSensor(x.part);
+    }
+    ctx.restore();
+  }
+  function drawTank(tank: string): void {
+    if (tank === 'm_cargo' || tank === 'b_crop') {
+      ctx.fillStyle = bio ? shade(ctx, 0, top, baseY, light, dark) : '#8a7a55';
+      rr(ctx, -L * 0.48, top + H * 0.05, L * 0.42, H * 0.38, H * 0.06);
+      ctx.fill();
+      ctx.stroke();
+    } else if (tank === 'm_tank_s' || tank === 'm_tank_l') {
+      const w = tank === 'm_tank_l' ? L * 0.34 : L * 0.22;
+      ctx.fillStyle = shade(ctx, 0, top + H * 0.1, top + H * 0.4, '#d9d3c4', '#7a7466');
+      rr(ctx, -L * 0.46, top + H * 0.12, w, H * 0.26, H * 0.13);
+      ctx.fill();
+      ctx.stroke();
+    } else if (tank === 'b_fat') {
+      ctx.fillStyle = 'rgba(240,214,140,0.85)';
+      ctx.beginPath();
+      ctx.ellipse(-L * 0.32, top + H * 0.3, L * 0.12, H * 0.18 * (1 + Math.sin(t * k(0.6)) * 0.05), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+  function drawShield(protect: string): void {
+    if (protect === 'm_pressure') {
       ctx.strokeStyle = 'rgba(30,30,30,0.6)';
       for (let k = -1; k <= 1; k++) {
         ctx.beginPath();
@@ -725,19 +785,16 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
         ctx.stroke();
       }
       ctx.strokeStyle = line;
-    } else if (p.protect === 'm_thermal' || p.protect === 'b_thick') {
-      ctx.fillStyle = p.protect === 'm_thermal' ? 'rgba(220,190,90,0.7)' : 'rgba(120,90,60,0.5)';
+    } else if (protect === 'm_thermal' || protect === 'b_thick') {
+      ctx.fillStyle = protect === 'm_thermal' ? 'rgba(220,190,90,0.7)' : 'rgba(120,90,60,0.5)';
       rr(ctx, -L * 0.2, baseY - H * 0.15, L * 0.5, H * 0.12, H * 0.05);
       ctx.fill();
-    } else if (p.protect === 'm_tiles') {
+    } else if (protect === 'm_tiles') {
       ctx.fillStyle = 'rgba(232,226,212,0.92)';
       for (let k = 0; k < 6; k++) ctx.fillRect(-L * 0.2 + k * L * 0.085, baseY - H * (k % 2 ? 0.15 : 0.11), L * 0.075, H * 0.11);
     }
-  });
-
-  // ---- sensors
-  const sensor = p.sensor ?? '';
-  placed(sensor, look.place?.sensor, () => {
+  }
+  function drawSensor(sensor: string): void {
     ctx.fillStyle = '#1b1d1f';
     if (sensor === 'm_camera' || sensor === 'm_optic' || sensor === 'm_precise') {
       const mast = sensor === 'm_optic' ? H * 0.5 : sensor === 'm_precise' ? H * 0.28 : H * 0.15;
@@ -761,7 +818,7 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
       // Sampling arm / proboscis reaching to the ground at the front.
       ctx.strokeStyle = sensor === 'b_probe' ? dark : '#3b3f44';
       ctx.lineWidth = Math.max(1, h / 12);
-      const dip = Math.sin(t * 0.8) * H * 0.1;
+      const dip = Math.sin(tw * k(0.8)) * H * 0.1;
       ctx.beginPath();
       ctx.moveTo(L * 0.42, baseY - H * 0.3);
       ctx.lineTo(L * 0.62, baseY - H * 0.1);
@@ -808,8 +865,10 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
       ctx.setLineDash([]);
       ctx.strokeStyle = line;
     }
-  });
+  }
 }
+const tank0: ReadonlySet<string> = new Set(['m_tank_s', 'm_tank_l', 'm_cargo', 'b_fat', 'b_crop']);
+const shield0: ReadonlySet<string> = new Set(['m_thermal', 'm_tiles', 'b_thick']);
 
 /** A compact map icon by class (far zoom): chevron (land), boat (sea), lens (sub), delta (air). */
 export function drawVehicleIcon(ctx: CanvasRenderingContext2D, cls: VehicleLook['cls'], s: number): void {

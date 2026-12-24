@@ -171,7 +171,7 @@ describe('ARAÇ-TASARIM-1 production', () => {
     for (let h = 0; h < 300 && w.vehicles().length < 2; h++) w.s.run(60);
     expect(w.vehicles().length).toBe(2);
     expect(w.st.vehicles!.blueprints.length).toBe(1);
-    expect(w.st.vehicles!.blueprints[0]).toMatchObject({ tpl: 'light', mats: { hull: 'alloy' }, schema: 2 });
+    expect(w.st.vehicles!.blueprints[0]).toMatchObject({ tpl: 'light', mats: { hull: 'alloy' }, schema: 3 });
     expect(validateState(w.s.state)).toEqual([]);
   });
 });
@@ -241,7 +241,7 @@ describe('ARAÇ-TASARIM-1 commands, saves and views', () => {
     expect(w.design({ mats: { hull: 'composite' } })).toMatchObject({ ok: false });
     expect(w.design({ cost: { steel: 0 }, speedKmh: 999, q: [1, 9000, 9000, 1], art: { style: 'shell', base: 'boron' }, schema: 9 } as never).ok).toBe(true);
     const bp = w.st.vehicles!.blueprints[0]!;
-    expect(Object.keys(bp).sort()).toEqual(['art', 'catalog', 'cls', 'id', 'name', 'parts', 'place', 'rev', 'role', 'schema', 'seed', 'style', 'tick']);
+    expect(Object.keys(bp).sort()).toEqual(['art', 'catalog', 'cls', 'forms', 'id', 'name', 'parts', 'place', 'rev', 'role', 'schema', 'seed', 'style', 'tick']);
     expect(designStats(bp)).toEqual(designStats({ parts: base.parts, style: 'mechanical' }));
   });
 
@@ -255,7 +255,7 @@ describe('ARAÇ-TASARIM-1 commands, saves and views', () => {
     (other.known ??= {})[String(w.b.id)] = structuredClone(w.st.known![String(w.b.id)]!);
     const seen = projectState(w.s.state, other.id).units.find((x) => x.id === u.id)!;
     expect(Object.keys(seen.vehicle!)).toEqual(['look']);
-    expect(Object.keys((seen.vehicle as { look: object }).look).sort()).toEqual(['art', 'cls', 'parts', 'place', 'seed', 'style']);
+    expect(Object.keys((seen.vehicle as { look: object }).look).sort()).toEqual(['art', 'cls', 'forms', 'parts', 'place', 'seed', 'style']);
     const text = JSON.stringify(seen.vehicle);
     expect(text).not.toMatch(/highAlloy|1500|"q"/);
     expect(projectState(w.s.state, w.st.id).units.find((x) => x.id === u.id)!.vehicle).toEqual(u.vehicle);
@@ -285,7 +285,7 @@ describe('ARAÇ-TASARIM-1 commands, saves and views', () => {
     const exp = JSON.parse(readFileSync(new URL('./fixtures/save-v19-e21-species.expected.json', import.meta.url), 'utf8')) as { vehicles: Unit[]; stock: MaterialMap; orders: unknown[]; blueprints: { id: number; rev: number }[] };
     const old = (JSON.parse(text) as { state: GameState }).state;
     const { state, migratedFrom, log } = loadSave(text);
-    expect([migratedFrom, state.schema]).toEqual([19, 20]);
+    expect([migratedFrom, state.schema]).toEqual([19, 21]);
     expect({ ...state, schema: 19, states: undesign(state.states) }).toEqual(old);
     expect(state.states[0]!.vehicles!.blueprints.length).toBeGreaterThanOrEqual(3);
     const s = new Session(state, log);

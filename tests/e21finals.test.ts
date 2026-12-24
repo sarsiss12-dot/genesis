@@ -424,7 +424,7 @@ describe('E2.1 commands, saves and views', () => {
     const text = readFileSync('tests/fixtures/save-v18-e2-species.json', 'utf8');
     const old = JSON.parse(text).state as GameState;
     const { state, migratedFrom } = loadSave(text);
-    expect([migratedFrom, state.schema]).toEqual([18, 20]);
+    expect([migratedFrom, state.schema]).toEqual([18, 21]);
     expect({ ...state, schema: 18, states: undesign(state.states) }).toEqual(old);
     const col = state.states[0]!.life!.colonies[0]!;
     expect([col.prefer, col.targets.steel, col.reserves?.steel]).toEqual([{ wire: 'wire', steel: 'light' }, 700, 40]);

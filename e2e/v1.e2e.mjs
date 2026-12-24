@@ -172,7 +172,7 @@ async function legacy(page, baseUrl, check) {
   await wait(page, 300);
   const r = await me(page, '({ schema: g.state.schema, prefer: col.prefer, targets: col.targets, reserves: col.reserves, queue: (col.vehicleOrders ?? []).length, finals: col.finals ?? null })');
   await page.screenshot({ path: `${SHOTS}a7-legacy-v18.png` });
-  check('v1 (v18 save): an ENDÜSTRİ-2 world opens with its targets, reserves, locked processes and queued vehicles, automatic and without an order', r.schema === 20 && !r.finals && ['prefer', 'targets', 'reserves'].every((k) => JSON.stringify(r[k]) === JSON.stringify(was[k])) && r.queue === was.vehicleOrders.length, JSON.stringify(r));
+  check('v1 (v18 save): an ENDÜSTRİ-2 world opens with its targets, reserves, locked processes and queued vehicles, automatic and without an order', r.schema === 21 && !r.finals && ['prefer', 'targets', 'reserves'].every((k) => JSON.stringify(r[k]) === JSON.stringify(was[k])) && r.queue === was.vehicleOrders.length, JSON.stringify(r));
 }
 
 const M = '#module-panel';
@@ -235,7 +235,7 @@ async function design(page, baseUrl, c, n, check) {
   await page.locator(`${M} [data-role="vp-save"]`).tap();
   await tick();
   const bp = await me(page, 'st.vehicles.blueprints[0]');
-  check(`v1 (${n}): saved with its classes, automatic places and the people's look, and no figure in it`, bp?.schema === 2 && bp.mats?.hull === cls && !!bp.art?.mark && Object.keys(bp).every((k) => ['id', 'rev', 'name', 'cls', 'role', 'style', 'parts', 'seed', 'catalog', 'schema', 'mats', 'place', 'art', 'tick'].includes(k)), JSON.stringify(bp));
+  check(`v1 (${n}): saved with its classes, automatic places and the people's look, and no figure in it`, bp?.schema === 3 && bp.mats?.hull === cls && !!bp.art?.mark && Object.keys(bp).every((k) => ['id', 'rev', 'name', 'cls', 'role', 'style', 'parts', 'seed', 'catalog', 'schema', 'mats', 'place', 'forms', 'art', 'tick'].includes(k)), JSON.stringify(bp));
   // Built: what the materials really were is on the vehicle; stock that gets worse does not touch it.
   await page.locator(`${M} [data-vtab="production"]`).tap();
   await wait(page, 150);
@@ -288,5 +288,5 @@ async function legacy19(page, baseUrl, check) {
   await page.screenshot({ path: `${SHOTS}b6-legacy-v19.png` });
   const lead = old.states[0];
   const looks = old.units.filter((u) => u.kind === 'vehicle' && u.owner === lead.id).map((u) => u.vehicle.look);
-  check('v1 (v19 save): designs and vehicles of ENDÜSTRİ-2.1 open unchanged, and an old design can be revised', r.schema === 20 && r.bps.length === lead.vehicles.blueprints.length && r.bps.every((b) => b[2] === 2 && !b[3]) && JSON.stringify(r.looks) === JSON.stringify(looks) && (await page.locator(`${M} [data-role="vp-save"]`).isEnabled()), JSON.stringify(r).slice(0, 600));
+  check('v1 (v19 save): designs and vehicles of ENDÜSTRİ-2.1 open unchanged, and an old design can be revised', r.schema === 21 && r.bps.length === lead.vehicles.blueprints.length && r.bps.every((b) => b[2] === 2 && !b[3]) && JSON.stringify(r.looks) === JSON.stringify(looks) && (await page.locator(`${M} [data-role="vp-save"]`).isEnabled()), JSON.stringify(r).slice(0, 600));
 }

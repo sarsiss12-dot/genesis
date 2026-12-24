@@ -2,6 +2,7 @@
  * Versioned save format with a migration chain (F0-04, DEC-0009).
  * Saves are written canonically, so the same state always produces the same bytes.
  */
+import { HABIT } from '../sim/designCore';
 import { canonicalHash, canonicalize } from '../sim/canonical';
 import type { LogEntry } from '../sim/session';
 import type { GameState } from '../sim/types';
@@ -27,7 +28,7 @@ import { assignClimates, fittedGreenhouse } from '../sim/worldgen';
 import type { Body, Colony, PoliticalState, ResearchState } from '../sim/types';
 
 export const SAVE_FORMAT = 'genesis-save';
-export const SAVE_VERSION = 20;
+export const SAVE_VERSION = 21;
 
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
@@ -416,6 +417,27 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
     const s = save.state as { schema: number; states: { vehicles?: { blueprints: { schema?: number }[] } }[] };
     for (const st of s.states) for (const b of st.vehicles?.blueprints ?? []) b.schema = 2;
     s.schema = 20;
+    return save;
+  },
+  /**
+   * 20 -> 21 (ARAÇ-TASARIM-2): pieces and forms. An older design has none and keeps its plain shape; its version is stated.
+   * Places of parts that could not be moved then (they were kept but never drawn) are dropped, so nothing on screen moves
+   * now that they can (DEC-0099).
+   */
+  20: (save) => {
+    type Old = { schema?: number; parts: Record<string, string>; place?: Record<string, unknown> };
+    const s = save.state as unknown as { schema: number; states: { vehicles?: { blueprints: Old[] } }[]; units: { vehicle?: { look: Old } }[] };
+    const still = (d: Old) => {
+      for (const k of Object.keys(d.place ?? {})) if (!HABIT.has(d.parts[k] ?? '')) delete d.place![k];
+      if (d.place && !Object.keys(d.place).length) delete d.place;
+    };
+    for (const st of s.states)
+      for (const b of st.vehicles?.blueprints ?? []) {
+        b.schema = 3;
+        still(b);
+      }
+    for (const u of s.units) if (u.vehicle) still(u.vehicle.look);
+    s.schema = 21;
     return save;
   },
 };

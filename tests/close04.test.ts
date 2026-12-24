@@ -23,7 +23,7 @@ const world = (seed = 'close04') => {
   const mk = (id: number, cls: 'land' | 'sea', sampler: boolean) => {
     const parts = { ...template(cls, 'scout', 'mechanical'), power: 'm_engine' };
     if (!sampler) delete (parts as Record<string, unknown>).sensor;
-    const bp = { id, rev: 1, name: `B${id}`, cls, role: 'scout', style: 'mechanical', parts, seed: 1, catalog: 1, schema: 2, tick: 0 } as Blueprint;
+    const bp = { id, rev: 1, name: `B${id}`, cls, role: 'scout', style: 'mechanical', parts, seed: 1, catalog: 1, schema: 3, tick: 0 } as Blueprint;
     st.vehicles!.blueprints.push(bp);
     st.vehicles!.nextId = Math.max(st.vehicles!.nextId, id + 1);
     return bp;

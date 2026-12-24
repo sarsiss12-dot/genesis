@@ -10,6 +10,7 @@ import { TAILINGS } from '../sim/tailings';
 import { KITS } from '../sim/kits';
 import { PREFER, preferOk, PROCESS } from '../sim/processes';
 import { DESIGN_SCHEMA, extrasShape } from '../sim/designCore';
+import { fitShape } from '../sim/pieces';
 import { templateOk } from '../sim/design';
 import { FINALS_MAX, finalShape, prioOk } from '../sim/finals';
 import { REACTOR_HOURS_PER_T } from '../sim/economy';
@@ -85,7 +86,7 @@ export function validateState(s: unknown): string[] {
   const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   if (!isObj(s)) return ['state is not an object'];
   const st = s as unknown as GameState;
-  if (st.schema !== 20) e.push(`unsupported state schema ${String(st.schema)}`);
+  if (st.schema !== 21) e.push(`unsupported state schema ${String(st.schema)}`);
   if (!isObj(st.config)) e.push('config missing');
   else e.push(...validateConfig(st.config).map((x) => `config: ${x}`));
   if (!isInt(st.tick)) e.push('tick must be a non-negative integer');
@@ -516,7 +517,7 @@ const partsOk = (p: unknown, style?: unknown): boolean =>
 const qOk = (q: unknown): boolean => Array.isArray(q) && q.length === 4 && q.every((v) => isIntV(v, 1) && (v as number) <= 5000);
 const artOk = (a: unknown): boolean => isObjV(a) && ARCH_STYLES.includes(a.style as never) && BIOCHEMS.includes(a.base as never) && (a.craft === undefined || a.craft === 'organic') && (a.mark === undefined || (isIntV(a.mark) && (a.mark as number) <= MARK_MAX));
 /** Classes, places and people of a design or a look (absent on those from older saves). */
-const dressOk = (x: Record<string, unknown>): boolean => !extrasShape(x.style as VehicleStyle, x.mats, x.place) && (x.art === undefined || artOk(x.art)) && Object.keys((x.mats as object) ?? {}).every((k) => (x.parts as Record<string, unknown>)[k] !== undefined);
+const dressOk = (x: Record<string, unknown>): boolean => !extrasShape(x.style as VehicleStyle, x.mats, x.place) && !fitShape(x.style as VehicleStyle, x.pieces, x.forms) && (x.art === undefined || artOk(x.art)) && Object.keys((x.mats as object) ?? {}).every((k) => (x.parts as Record<string, unknown>)[k] !== undefined);
 const lookOk = (l: unknown): boolean => isObjV(l) && dressOk(l) && (l.q === undefined || qOk(l.q)) && VEHICLE_CLASSES.includes(l.cls as never) && VEHICLE_STYLES.includes(l.style as never) && partsOk(l.parts, l.style) && isIntV(l.seed);
 function taskOk(t: unknown, n: number): boolean {
   if (!isObjV(t)) return false;

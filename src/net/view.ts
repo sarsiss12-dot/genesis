@@ -228,7 +228,7 @@ export function viewHash(view: ViewState): string {
 
 /** ARAÇ-TASARIM-1: what a body is made of and how good it came out tells of deposits and technology; only its shape is seen. */
 function foreignLook(l: VehicleLook): VehicleLook {
-  return structuredClone({ cls: l.cls, style: l.style, parts: l.parts, seed: l.seed, ...(l.place ? { place: l.place } : {}), ...(l.art ? { art: l.art } : {}) });
+  return structuredClone({ cls: l.cls, style: l.style, parts: l.parts, seed: l.seed, ...(l.place ? { place: l.place } : {}), ...(l.forms ? { forms: l.forms } : {}), ...(l.pieces ? { pieces: l.pieces.map(({ mat: _m, sym: _s, ...p }) => p) } : {}), ...(l.art ? { art: l.art } : {}) });
 }
 /** F6.0: a foreign vehicle is projected through an allowlist: position and appearance only. */
 function unitView(u: Unit, viewer: Id): UnitView {

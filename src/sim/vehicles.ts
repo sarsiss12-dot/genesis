@@ -10,7 +10,8 @@
  * motion only in sim/pace.ts (class tempo, body size; DEC-0062).
  * Space craft share the contract (F7) but no space class is producible here.
  */
-import { autoPlace, billIn, blend, DESIGN_SCHEMA, extrasShape, matOf, MATS, MAT_SLOTS, NOMINAL, placeIssues, qualityMix } from './designCore';
+import { autoPlace, billIn, blend, DESIGN_SCHEMA, extrasShape, formsFor, matOf, MATS, MAT_SLOTS, NOMINAL, ownForms, qualityMix } from './designCore';
+import { fitShape, ORNAMENT, pieceKey, standTroubles, type Trouble } from './pieces';
 import { giveBack, processLock, waysOf } from './processes';
 import { siteArt } from './sites';
 import { hash32 } from './biosphere';
@@ -31,6 +32,7 @@ import {
   type Blueprint,
   type Body,
   type Colony,
+  type DesignPiece,
   type GameState,
   type Id,
   type Material,
@@ -39,6 +41,7 @@ import {
   type Unit,
   type VehicleBook,
   type VehicleClass,
+  type VehicleForms,
   type Quality4,
   type SiteArt,
   type VehicleLook,
@@ -190,18 +193,21 @@ export interface Build {
   parts: VehicleParts;
   style?: VehicleStyle;
   mats?: VehicleMats;
+  /** ARAÇ-TASARIM-2: further pieces; each costs, weighs and gives what its part does. Their places and sizes are looks. */
+  pieces?: readonly DesignPiece[];
   /** Quality of its materials; absent on a vehicle from before ARAÇ-TASARIM-1: it keeps its old figures. */
   q?: Quality4;
 }
 /** Figures of loose parts in the family's own class, as they always were. */
 export const vehicleStats = (parts: VehicleParts): VehicleStats => statsOf({ parts });
 /** Figures of a design at base quality, or at the quality its materials would have (an estimate until they are taken). */
-export const designStats = (d: Build, q: Quality4 = NOMINAL): VehicleStats => statsOf({ parts: d.parts, ...(d.style ? { style: d.style } : {}), ...(d.mats ? { mats: d.mats } : {}), q });
+export const designStats = (d: Build, q: Quality4 = NOMINAL): VehicleStats => statsOf({ parts: d.parts, ...(d.style ? { style: d.style } : {}), ...(d.mats ? { mats: d.mats } : {}), ...(d.pieces ? { pieces: d.pieces } : {}), q });
 /** Figures of a built vehicle or any build. Asked for every moving vehicle every tick: one frozen answer per build. */
 export function statsOf(d: Build): VehicleStats {
   let key = '';
   for (const slot of VEHICLE_SLOTS) key += `${d.parts[slot] ?? ''}|`;
   if (d.mats) for (const slot of MAT_SLOTS) key += `${d.mats[slot] ?? ''}|`;
+  if (d.pieces) key += `p${pieceKey(d.pieces)}`;
   if (d.q) key += `q${d.q[0]},${d.q[1]},${d.q[2]},${d.q[3]}`;
   let s = STATS.get(key);
   if (!s) {
@@ -225,23 +231,23 @@ function readStats(d: Build): VehicleStats {
   // Tenths of a tonne, so that classes and quality show; whole tonnes give exactly the old figures.
   let mass = 0;
   const load = { t: 0, strength: 0, heat: 0 };
-  for (const slot of VEHICLE_SLOTS) {
-    const p = parts[slot] ? PART.get(parts[slot]!) : undefined;
-    if (!p) continue;
+  const add = (cost: MaterialMap, work: number) => {
+    s.work += work;
+    for (const [k, v] of Object.entries(cost) as [keyof MaterialMap, number][]) s.cost[k] = (s.cost[k] ?? 0) + v;
+  };
+  const fit = (p: PartDef, m: Material | null) => {
     const style = p.style;
-    const m = (MAT_SLOTS as readonly string[]).includes(slot) ? classOf(style, p, mats) : null;
     const def = m ? MATS[style].classes[m]! : null;
     const swapped = !!def && !!p.cost[MATS[style].own];
     mass += Math.round(p.massT * 10 * (swapped ? def.mass / 1000 : 1));
     // The hull carries the vehicle: it counts by its weight, three times over.
     if (def) {
-      const w = p.massT * (slot === 'hull' ? 3 : 1);
+      const w = p.massT * (p.slot === 'hull' ? 3 : 1);
       load.t += w;
       load.strength += def.strength * w;
       load.heat += def.heatK * w;
     }
-    s.work += p.work;
-    for (const [k, v] of Object.entries(billIn(style, p.cost, swapped ? m! : undefined)) as [keyof MaterialMap, number][]) s.cost[k] = (s.cost[k] ?? 0) + v;
+    add(billIn(style, p.cost, swapped ? m! : undefined), p.work);
     if (p.speedKmh) s.speedKmh = p.speedKmh;
     if (p.carrier) {
       s.carrier = p.carrier;
@@ -249,11 +255,27 @@ function readStats(d: Build): VehicleStats {
     }
     s.fuelCap += p.cap ?? 0;
     s.cargoT += p.cargoT ?? 0;
-    s.sight += p.sight ?? 0;
+    // Two eyes see no further than the better one; two tanks hold what both hold.
+    s.sight = Math.max(s.sight, p.sight ?? 0);
     if (p.sampler) s.sampler = true;
     if (p.protect === 'pressure') s.pressure = true;
     if (p.protect === 'thermal') s.thermal = true;
     s.lifeCap += p.life ?? 0;
+  };
+  const carries = (slot: VehicleSlot) => (MAT_SLOTS as readonly string[]).includes(slot);
+  for (const slot of VEHICLE_SLOTS) {
+    const p = parts[slot] ? PART.get(parts[slot]!) : undefined;
+    if (p) fit(p, carries(slot) ? classOf(p.style, p, mats) : null);
+  }
+  for (const x of d.pieces ?? []) {
+    const deco = ORNAMENT.get(x.part);
+    if (deco) {
+      mass += deco.mass;
+      add(deco.cost, deco.work);
+      continue;
+    }
+    const p = PART.get(x.part);
+    if (p) fit(p, carries(p.slot) ? classOf(p.style, p, x.mat ? { [p.slot]: x.mat } : undefined) : null);
   }
   if (q) {
     mass = Math.round((mass * q[0]) / 1000);
@@ -306,8 +328,24 @@ export function bodyBlock(body: Body, cls: VehicleClass): string | null {
 }
 
 /** Problems of a design for a state (empty = producible design; reasons are player-facing). */
-export function designIssues(state: GameState, st: PoliticalState, cls: VehicleClass, style: VehicleStyle, parts: VehicleParts, mats?: VehicleMats, place?: VehiclePlaces): string[] {
-  const out: string[] = [];
+export function designIssues(state: GameState, st: PoliticalState, cls: VehicleClass, style: VehicleStyle, parts: VehicleParts, mats?: VehicleMats, place?: VehiclePlaces, pieces?: readonly DesignPiece[]): string[] {
+  return designTroubles(state, st, { cls, style, parts, mats, place, pieces }).map((t) => t.text);
+}
+export const partName = (id: string): string => PART.get(id)?.name ?? ORNAMENT.get(id)?.name ?? id;
+export interface DesignChoice {
+  cls: VehicleClass;
+  style: VehicleStyle;
+  parts: VehicleParts;
+  mats?: VehicleMats | undefined;
+  place?: VehiclePlaces | undefined;
+  pieces?: readonly DesignPiece[] | undefined;
+}
+/** The same with the slot or piece each problem is about (the editor marks it). */
+export function designTroubles(state: GameState, st: PoliticalState, d0: DesignChoice): Trouble[] {
+  const { cls, style, parts, mats, pieces } = d0;
+  const list: Trouble[] = [];
+  let about: Trouble['at'] = 'hull';
+  const out = { push: (...texts: string[]) => void list.push(...texts.map((text) => ({ at: about, text }))) };
   if (!hasTech(st, VEHICLE_TECH)) out.push('araştırma gerekli: Yerel taşıtlar');
   if (style === 'biological' && !hasTech(st, 'A_BIOMASS')) out.push('araştırma gerekli: Biyokütle prensibi (biyo-organik parçalar)');
   const medium = classMedium(cls);
@@ -319,6 +357,7 @@ export function designIssues(state: GameState, st: PoliticalState, cls: VehicleC
   for (const slot of VEHICLE_SLOTS) {
     const id = parts[slot];
     if (!id) continue;
+    about = slot;
     const p = PART.get(id);
     if (!p) {
       out.push(`${SLOT_LABEL[slot]}: bilinmeyen parça ${id}`);
@@ -330,21 +369,41 @@ export function designIssues(state: GameState, st: PoliticalState, cls: VehicleC
     if (p.tech && !hasTech(st, p.tech)) out.push(`${p.name}: araştırma gerekli (${p.tech})`);
     if (p.carrier === 'solvent' && !FLUID_SPEC[d.solvent as Fluid]?.fuel) out.push(`${p.name}: türün çözücüsü (${d.solvent}) yakıt olarak yanmaz`);
   }
-  for (const req of ['hull', 'drive', 'power', 'tank'] as const) if (!parts[req]) out.push(`${SLOT_LABEL[req]} yuvası boş`);
+  for (const req of ['hull', 'drive', 'power', 'tank'] as const) if (!parts[req]) list.push({ at: req, text: `${SLOT_LABEL[req]} yuvası boş` });
   for (const [slot, m] of Object.entries(mats ?? {}) as [VehicleSlot, Material][]) {
+    about = slot;
     const p = PART.get(parts[slot] ?? '');
     if (!MATS[style].classes[m]) out.push(`${SLOT_LABEL[slot]}: ${STYLE_LABEL[style]} üretim bu malzemeyle gövde yapmaz`);
     else if (!p?.cost[MATS[style].own]) out.push(`${p?.name ?? SLOT_LABEL[slot]}: malzemesi değiştirilemez`);
     else if (classLock(st, m)) out.push(`${p.name}: malzeme için ${classLock(st, m)}`);
   }
-  out.push(...placeIssues(parts, place, (x) => SLOT_LABEL[x]));
-  const s = vehicleStats(parts);
+  for (const x of pieces ?? []) {
+    about = x.n;
+    const deco = ORNAMENT.get(x.part);
+    const p = PART.get(x.part);
+    const name = partName(x.part);
+    const own = deco ? deco.style : p?.style;
+    if (own && own !== style) out.push(`${name}: ${STYLE_LABEL[own]} parça, tasarım ${STYLE_LABEL[style]}`);
+    if (!((deco ? deco.classes : p?.classes)?.includes(cls) ?? true)) out.push(`${name}: ${CLASS_LABEL[cls]} ile uyumsuz`);
+    const tech = deco ? deco.tech : p?.tech;
+    if (tech && !hasTech(st, tech)) out.push(`${name}: araştırma gerekli (${tech})`);
+    if (deco?.base && !deco.base.includes(d.biochem)) out.push(`${name}: türünüzün kimyası bunu üretmez`);
+    if (x.mat && classLock(st, x.mat)) out.push(`${name}: malzeme için ${classLock(st, x.mat)}`);
+  }
+  list.push(...standTroubles(d0, (x) => SLOT_LABEL[x], partName));
+  about = 'protect';
+  const s = statsOf({ parts, ...(pieces ? { pieces } : {}) });
   if (cls === 'sub' && !s.pressure) out.push('sualtı aracı basınç koruması ister (basınç kabuğu / manto)');
+  about = 'life';
   if (style === 'biological' && !parts.life) out.push('biyo-organik araç yaşam desteği organı ister');
   if (style === 'mechanical' && parts.life) out.push('mekanik araç mürettebatsızdır: yaşam desteği yuvası boş kalır');
+  about = 'sensor';
   if (cls === 'air' && s.sampler) out.push('uçak numune alamaz (derin cevheri havadan analiz etmez)');
-  return out;
+  return list;
 }
+
+/** What is wrong with a design whatever is researched (a draft): research and stock do not mend it. */
+export const designFlaws = (state: GameState, st: PoliticalState, d: DesignChoice): string[] => designTroubles(state, st, d).map((t) => t.text).filter((t) => !/araştırma/.test(t));
 
 /** Ready templates (role x class x style); parts the state cannot use yet are reported, not hidden. */
 export function template(cls: VehicleClass, role: VehicleRole, style: VehicleStyle): VehicleParts {
@@ -380,12 +439,14 @@ export function usableTemplate(state: GameState, st: PoliticalState, cls: Vehicl
 export const TEMPLATE_IDS = ['std', 'env', 'light', 'tough', 'range', 'solvent'] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 /** A design record as the host makes it: only choices come in; identity, automatic places and the seed are the simulation's. */
-export function newDesign(state: GameState, st: PoliticalState, d: { id: Id; rev: number; name: string; cls: VehicleClass; role: VehicleRole; parts: VehicleParts; seed?: number | undefined; mats?: VehicleMats; place?: VehiclePlaces; tpl?: string }): Blueprint {
+export function newDesign(state: GameState, st: PoliticalState, d: { id: Id; rev: number; name: string; cls: VehicleClass; role: VehicleRole; parts: VehicleParts; seed?: number | undefined; mats?: VehicleMats; place?: VehiclePlaces; forms?: VehicleForms; pieces?: readonly DesignPiece[]; tpl?: string }): Blueprint {
   const dress = designDress(state, st, d.parts);
   const place = d.place ?? dress.place;
+  // `{}` says plainly: every part in its plain form.
+  const forms = formsFor(d.parts, d.forms) ?? (d.forms ? undefined : dress.forms);
   const mats: VehicleMats = {};
   for (const slot of MAT_SLOTS) if (d.mats?.[slot]) mats[slot] = d.mats[slot];
-  return { id: d.id, rev: d.rev, name: d.name, cls: d.cls, role: d.role, style: styleOf(st), parts: { ...d.parts }, seed: d.seed ?? hash32(st.id, d.id, state.tick) >>> 0, catalog: 1, schema: DESIGN_SCHEMA, ...(Object.keys(mats).length ? { mats } : {}), ...(place ? { place: structuredClone(place) } : {}), ...(dress.art ? { art: dress.art } : {}), ...(d.tpl ? { tpl: d.tpl } : {}), tick: state.tick };
+  return { id: d.id, rev: d.rev, name: d.name, cls: d.cls, role: d.role, style: styleOf(st), parts: { ...d.parts }, seed: d.seed ?? hash32(st.id, d.id, state.tick) >>> 0, catalog: 1, schema: DESIGN_SCHEMA, ...(Object.keys(mats).length ? { mats } : {}), ...(place ? { place: structuredClone(place) } : {}), ...(forms ? { forms } : {}), ...(d.pieces?.length ? { pieces: structuredClone(d.pieces) as DesignPiece[] } : {}), ...(dress.art ? { art: dress.art } : {}), ...(d.tpl ? { tpl: d.tpl } : {}), tick: state.tick };
 }
 
 /** Vehicle production style of a state (pregame choice; legacy and absent: mechanical). */
@@ -444,7 +505,7 @@ export function facilities(body: Body, owner: Id, style: VehicleStyle, cls: Vehi
 /** Why a design cannot be ordered now at a colony (null = it can). */
 export function produceBlock(state: GameState, st: PoliticalState, col: Colony, bp: Blueprint): string | null {
   const body = findBody(state, col.bodyId)!;
-  const issues = designIssues(state, st, bp.cls, bp.style, bp.parts, bp.mats, bp.place);
+  const issues = designIssues(state, st, bp.cls, bp.style, bp.parts, bp.mats, bp.place, bp.pieces);
   if (issues.length) return issues[0]!;
   if (bp.style !== styleOf(st)) return `üretim tarzınız ${STYLE_LABEL[styleOf(st)]}: bu tasarım üretilemez`;
   const bb = bodyBlock(body, bp.cls);
@@ -478,27 +539,44 @@ export function placeVehicle(state: GameState, st: PoliticalState, col: Colony, 
   queue.push({ id: st.vehicles!.nextId++, kind: 'build', bp: bp.id, rev: bp.rev, sector, work: s.work, done: 0, cost: { ...s.cost }, q, ...(final !== undefined ? { final } : {}), ...(far > 0 ? { arrive: state.tick + far } : {}) });
 }
 /** Material and work of a retrofit: parts that change (or change their class) are bought new; half their work. */
-export function retrofitCost(from: VehicleParts, to: VehicleParts, was?: VehicleMats, now?: VehicleMats): { cost: MaterialMap; work: number } {
+export function retrofitCost(from: Pick<Build, 'parts' | 'mats' | 'pieces'>, to: Pick<Build, 'parts' | 'mats' | 'pieces'>): { cost: MaterialMap; work: number } {
   const cost: MaterialMap = {};
   let work = 0;
+  const buy = (bill: MaterialMap, w: number) => {
+    for (const [m, v] of Object.entries(bill) as [keyof MaterialMap, number][]) cost[m] = (cost[m] ?? 0) + v;
+    work += Math.ceil(w / 2);
+  };
   for (const slot of VEHICLE_SLOTS) {
-    if (!to[slot] || (from[slot] === to[slot] && was?.[slot] === now?.[slot])) continue;
-    const p = PART.get(to[slot]!)!;
-    for (const [m, v] of Object.entries(billIn(p.style, p.cost, now?.[slot])) as [keyof MaterialMap, number][]) cost[m] = (cost[m] ?? 0) + v;
-    work += Math.ceil(p.work / 2);
+    if (!to.parts[slot] || (from.parts[slot] === to.parts[slot] && from.mats?.[slot] === to.mats?.[slot])) continue;
+    const p = PART.get(to.parts[slot]!)!;
+    buy(billIn(p.style, p.cost, to.mats?.[slot]), p.work);
+  }
+  // A piece that only moved is the same piece; one more of its kind is bought.
+  const kind = (x: DesignPiece) => `${x.part}:${x.mat ?? ''}`;
+  const had = (from.pieces ?? []).map(kind);
+  for (const x of to.pieces ?? []) {
+    const at = had.indexOf(kind(x));
+    if (at >= 0) had.splice(at, 1);
+    else {
+      const p = PART.get(x.part);
+      const deco = ORNAMENT.get(x.part);
+      if (p) buy(billIn(p.style, p.cost, x.mat), p.work);
+      else if (deco) buy(deco.cost, deco.work);
+    }
   }
   return { cost, work: Math.max(30, work) };
 }
 /** The look of a design as it is built now, with the quality its materials had. */
-const lookOf = (bp: Blueprint, q: Quality4 | undefined): VehicleLook => ({ cls: bp.cls, style: bp.style, parts: { ...bp.parts }, seed: bp.seed, ...(bp.mats ? { mats: { ...bp.mats } } : {}), ...(bp.place ? { place: structuredClone(bp.place) } : {}), ...(bp.art ? { art: { ...bp.art } } : {}), ...(q ? { q } : {}) });
+const lookOf = (bp: Blueprint, q: Quality4 | undefined): VehicleLook => ({ cls: bp.cls, style: bp.style, parts: { ...bp.parts }, seed: bp.seed, ...(bp.mats ? { mats: { ...bp.mats } } : {}), ...(bp.place ? { place: structuredClone(bp.place) } : {}), ...(bp.forms ? { forms: { ...bp.forms } } : {}), ...(bp.pieces ? { pieces: structuredClone(bp.pieces) } : {}), ...(bp.art ? { art: { ...bp.art } } : {}), ...(q ? { q } : {}) });
 /** One people's hand: its identity and where it puts its parts. */
-export function designDress(state: GameState, st: PoliticalState, parts: VehicleParts): { art?: SiteArt; place?: VehiclePlaces } {
+export function designDress(state: GameState, st: PoliticalState, parts: VehicleParts): { art?: SiteArt; place?: VehiclePlaces; forms?: VehicleForms } {
   const art = siteArt(state, st.id);
   const place = autoPlace(parts, art?.mark ?? 0);
-  return { ...(art ? { art } : {}), ...(place ? { place } : {}) };
+  const forms = art?.mark !== undefined ? ownForms(parts, art.mark) : undefined;
+  return { ...(art ? { art } : {}), ...(place ? { place } : {}), ...(forms ? { forms } : {}) };
 }
-/** Whether two designs are the same machine (names, seeds and places aside). */
-export const sameBuild = (a: Pick<Blueprint, 'parts' | 'mats'>, b: Pick<Blueprint, 'parts' | 'mats'>): boolean => VEHICLE_SLOTS.every((s) => a.parts[s] === b.parts[s] && a.mats?.[s] === b.mats?.[s]);
+/** Whether two designs are the same machine (names, seeds, forms and places aside). */
+export const sameBuild = (a: Pick<Build, 'parts' | 'mats' | 'pieces'>, b: Pick<Build, 'parts' | 'mats' | 'pieces'>): boolean => pieceKey(a.pieces) === pieceKey(b.pieces) && VEHICLE_SLOTS.every((s) => a.parts[s] === b.parts[s] && a.mats?.[s] === b.mats?.[s]);
 
 /**
  * One economy hour of vehicle production of a colony: industrial biomass
@@ -1366,7 +1444,7 @@ export function dockService(state: GameState, col: Colony, u: Unit, s: VehicleSt
 // ---------------------------------------------------------------- commands
 
 export type VehicleCommand =
-  | { type: 'vehicle'; op: 'design'; bp?: Id; name: string; cls: VehicleClass; role: VehicleRole; parts: VehicleParts; mats?: VehicleMats; place?: VehiclePlaces; tpl?: string }
+  | { type: 'vehicle'; op: 'design'; bp?: Id; name: string; cls: VehicleClass; role: VehicleRole; parts: VehicleParts; mats?: VehicleMats; place?: VehiclePlaces; forms?: VehicleForms; pieces?: DesignPiece[]; tpl?: string; /** Keep it although it cannot be built yet. */ draft?: true }
   | { type: 'vehicle'; op: 'rename'; bp: Id; name: string }
   | { type: 'vehicle'; op: 'produce'; bodyId: Id; bp: Id; count?: number }
   | { type: 'vehicle'; op: 'cancel'; bodyId: Id; orderId: Id }
@@ -1387,7 +1465,8 @@ export function vehicleShape(c: Record<string, unknown>): string | null {
       if (!['scout', 'transport'].includes(c.role as string)) return 'vehicle.role unknown';
       if (!isObj(c.parts) || !Object.entries(c.parts).every(([k, v]) => (VEHICLE_SLOTS as readonly string[]).includes(k) && typeof v === 'string')) return 'vehicle.parts must map slots to part ids';
       if (c.tpl !== undefined && !(TEMPLATE_IDS as readonly unknown[]).includes(c.tpl)) return 'vehicle.tpl unknown';
-      return extrasShape(null, c.mats, c.place);
+      if (c.draft !== undefined && c.draft !== true) return 'vehicle.draft is true or absent';
+      return extrasShape(null, c.mats, c.place) ?? fitShape(null, c.pieces, isObj(c.forms) && !Object.keys(c.forms).length ? undefined : c.forms);
     case 'rename':
       return isInt(c.bp) && nameOk(c.name) ? null : 'vehicle.rename needs bp and a 1-40 character name';
     case 'produce':
@@ -1430,8 +1509,16 @@ export function vehicleCheck(state: GameState, issuer: Id, cmd: VehicleCommand):
   switch (cmd.op) {
     case 'design': {
       if (cmd.bp !== undefined && !latest(book ?? newBook(styleOf(st)), cmd.bp)) return `tasarım ${cmd.bp} yok`;
-      const issues = designIssues(state, st, cmd.cls, styleOf(st), cmd.parts, cmd.mats, cmd.place);
-      if (issues.length) return issues[0]!;
+      const issues = designIssues(state, st, cmd.cls, styleOf(st), cmd.parts, cmd.mats, cmd.place, cmd.pieces);
+      if (issues.length && !cmd.draft) return issues[0]!;
+      if (issues.length) {
+        // A draft is kept with everything that is wrong about it, but it has to be made of known things and of one family.
+        if (Object.entries(cmd.parts).some(([k, id]) => id && PART.get(id)?.slot !== k)) return 'taslak: bilinmeyen parça veya yuva';
+        if (extrasShape(styleOf(st), cmd.mats, cmd.place) || fitShape(styleOf(st), cmd.pieces, undefined)) return 'taslak: malzeme veya yerleşim geçersiz';
+        if ([...Object.values(cmd.parts), ...(cmd.pieces ?? []).map((x) => x.part)].some((id) => (PART.get(id)?.style ?? ORNAMENT.get(id)?.style ?? styleOf(st)) !== styleOf(st))) return `taslak: parça üretim tarzınıza ait değil`;
+        const prev = cmd.bp !== undefined ? latest(book ?? newBook(styleOf(st)), cmd.bp) : undefined;
+        if (prev && !designIssues(state, st, prev.cls, prev.style, prev.parts, prev.mats, prev.place, prev.pieces).length) return 'üretilebilir bir tasarımın üstüne taslak yazılamaz: yeni tasarım olarak kaydedin';
+      }
       const clash = designs(book).find((b) => b.name.trim().toLowerCase() === cmd.name.trim().toLowerCase() && b.id !== cmd.bp);
       return clash ? `bu ad zaten kullanılıyor: ${clash.name}` : null;
     }
@@ -1469,9 +1556,9 @@ export function vehicleCheck(state: GameState, issuer: Id, cmd: VehicleCommand):
       if (!col) return 'bu gövdede koloniniz yok';
       const here = sectorOf(u.angle, body.sectors.length);
       if (u.status === 'moving' || !facilities(body, st.id, bp.style, bp.cls).some((f) => spawnSector(body, bp.cls, f) === here)) return `araç bir ${bp.style === 'mechanical' ? 'atölyede' : 'biyolaboratuvarda'} (veya yanındaki limanda) beklemeli`;
-      const issues = designIssues(state, st, bp.cls, bp.style, bp.parts, bp.mats, bp.place);
+      const issues = designIssues(state, st, bp.cls, bp.style, bp.parts, bp.mats, bp.place, bp.pieces);
       if (issues.length) return issues[0]!;
-      const rc = retrofitCost(v.look.parts, bp.parts, v.look.mats, bp.mats);
+      const rc = retrofitCost(v.look, bp);
       const short = (Object.entries(rc.cost) as [keyof MaterialMap, number][]).find(([m, q]) => (col.stock[m] ?? 0) < q);
       return short ? `malzeme yetersiz: ${short[0]} ${col.stock[short[0]] ?? 0}/${short[1]}` : null;
     }
@@ -1524,7 +1611,7 @@ export function applyVehicle(state: GameState, issuer: Id, cmd: VehicleCommand):
       const id = prev?.id ?? book.nextId++;
       const parts: VehicleParts = {};
       for (const slot of VEHICLE_SLOTS) if (cmd.parts[slot]) parts[slot] = cmd.parts[slot];
-      book.blueprints.push(newDesign(state, st, { id, rev: (prev?.rev ?? 0) + 1, name: cmd.name.trim(), cls: cmd.cls, role: cmd.role, parts, seed: prev?.seed, ...(cmd.mats ? { mats: cmd.mats } : {}), ...(cmd.place ? { place: cmd.place } : {}), ...(cmd.tpl ? { tpl: cmd.tpl } : {}) }));
+      book.blueprints.push(newDesign(state, st, { id, rev: (prev?.rev ?? 0) + 1, name: cmd.name.trim(), cls: cmd.cls, role: cmd.role, parts, seed: prev?.seed, ...(cmd.mats ? { mats: cmd.mats } : {}), ...(cmd.place ? { place: cmd.place } : {}), ...(cmd.forms ? { forms: cmd.forms } : {}), ...(cmd.pieces ? { pieces: cmd.pieces } : {}), ...(cmd.tpl ? { tpl: cmd.tpl } : {}) }));
       return;
     }
     case 'rename':
@@ -1556,7 +1643,7 @@ export function applyVehicle(state: GameState, issuer: Id, cmd: VehicleCommand):
       const col = colonyOf(st, body.id)!;
       const here = sectorOf(u.angle, body.sectors.length);
       const sector = facilities(body, issuer, bp.style, bp.cls).find((f) => spawnSector(body, bp.cls, f) === here)!;
-      const rc = retrofitCost(v.look.parts, bp.parts, v.look.mats, bp.mats);
+      const rc = retrofitCost(v.look, bp);
       const q = qualityMix(col, rc.cost);
       take(col, rc.cost);
       col.vehicleOrders ??= [];

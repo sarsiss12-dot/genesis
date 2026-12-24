@@ -20,8 +20,9 @@ import { FACILITY_RATE, giveBack, LINES, modeOf, PROCESS, processLock, waysOf, w
 import { TECH } from './research';
 import { moves } from './species';
 import { designOf } from './speciesRules';
-import { bodyBlock, CLASS_LABEL, classLock, designIssues, designs, designStats, facilities, facilityOf, latest, newBook, newDesign, PART, placeVehicle, sameBuild, spawnSector, STYLE_LABEL, styleOf, usableTemplate, VEHICLE_QUEUE_MAX, type TemplateId } from './vehicles';
-import { PRODUCTS, RESOURCES, VEHICLE_CLASSES, VEHICLE_SLOTS, type Blueprint, type Body, type BuildingType, type Colony, type FinalOrder, type GameState, type Id, type Material, type MaterialMap, type PoliticalState, type VehicleClass, type VehicleMats, type VehicleParts, type VehicleRole, type VehicleStyle } from './types';
+import { bodyBlock, CLASS_LABEL, classLock, designFlaws, designIssues, designs, designStats, facilities, facilityOf, latest, newBook, newDesign, PART, placeVehicle, sameBuild, spawnSector, STYLE_LABEL, styleOf, usableTemplate, VEHICLE_QUEUE_MAX, type TemplateId } from './vehicles';
+import { PRODUCTS, RESOURCES, VEHICLE_CLASSES, VEHICLE_SLOTS, type Blueprint, type Body, type BuildingType, type Colony, type FinalOrder, type GameState, type Id, type Material, type MaterialMap, type PoliticalState, type VehicleClass, type VehicleMats, type VehiclePlaces, type DesignPiece, type VehicleParts, type VehicleRole, type VehicleStyle } from './types';
+import { ORNAMENT } from './pieces';
 
 /** Final orders of a colony at once, units and tonnes of one order. */
 export const FINALS_MAX = 8;
@@ -74,6 +75,8 @@ export interface FinalDesign {
   role: VehicleRole;
   parts: VehicleParts;
   mats?: VehicleMats;
+  place?: VehiclePlaces;
+  pieces?: readonly DesignPiece[];
   style: VehicleStyle;
   name: string;
   bp: Blueprint | null;
@@ -82,7 +85,7 @@ export interface FinalDesign {
 /** The design an order builds now: the chosen one, or the ready template of its class, role and kind (for the home world). */
 export function finalParts(state: GameState, st: PoliticalState, o: Pick<FinalOrder, 'bp' | 'cls' | 'role' | 'tpl'>): FinalDesign | null {
   const bp = o.bp !== undefined && st.vehicles ? (latest(st.vehicles, o.bp) ?? null) : null;
-  if (bp) return { cls: bp.cls, role: bp.role, parts: bp.parts, ...(bp.mats ? { mats: bp.mats } : {}), style: bp.style, name: bp.name, bp };
+  if (bp) return { cls: bp.cls, role: bp.role, parts: bp.parts, ...(bp.mats ? { mats: bp.mats } : {}), ...(bp.place ? { place: bp.place } : {}), ...(bp.pieces ? { pieces: bp.pieces } : {}), style: bp.style, name: bp.name, bp };
   if (!o.cls || !o.role) return null;
   const home = o.tpl && o.tpl !== 'std' ? st.life?.colonies[0] : undefined;
   const t = home ? templateOf(state, st, findBody(state, home.bodyId), o.cls, o.role, o.tpl) : null;
@@ -100,6 +103,9 @@ export function finalBlock(state: GameState, st: PoliticalState, col: Colony, o:
   const d = finalParts(state, st, o);
   if (!d) return 'tasarım yok';
   if (d.bp && d.bp.style !== styleOf(st)) return `üretim tarzınız ${STYLE_LABEL[styleOf(st)]}: bu tasarım üretilemez`;
+  // ARAÇ-TASARIM-2: a draft with a fault no research mends says so instead of waiting for ever.
+  const flaw = d.bp && designFlaws(state, st, d)[0];
+  if (flaw) return `taslak: ${flaw}`;
   const bb = bodyBlock(body, d.cls);
   return bb ? `${CLASS_LABEL[d.cls]} bu gövdede çalışmaz: ${bb}` : null;
 }
@@ -129,6 +135,11 @@ export function finalTechs(state: GameState, st: PoliticalState, o: Pick<FinalOr
         if (t) want.push(t);
         const m = d.mats?.[slot];
         if (m && classLock(st, m)) want.push(waysOf(m)[0]!.tech!);
+      }
+      for (const x of d.pieces ?? []) {
+        const t = PART.get(x.part)?.tech ?? ORNAMENT.get(x.part)?.tech;
+        if (t) want.push(t);
+        if (x.mat && classLock(st, x.mat)) want.push(waysOf(x.mat)[0]!.tech!);
       }
     }
   }
@@ -219,7 +230,7 @@ export function finalsHour(state: GameState, st: PoliticalState, col: Colony, pl
 /** Units of a vehicle order whose whole bill the stock can pay go into the queue of a plant with room. */
 function payUnits(state: GameState, st: PoliticalState, col: Colony, body: Body, o: FinalOrder): void {
   const d = finalParts(state, st, o);
-  if (!d || finalBlock(state, st, col, o) || designIssues(state, st, d.cls, styleOf(st), d.parts, d.mats).length) return;
+  if (!d || finalBlock(state, st, col, o) || designIssues(state, st, d.cls, styleOf(st), d.parts, d.mats, d.place, d.pieces).length) return;
   const works = facilities(body, st.id, styleOf(st), d.cls);
   if (!works.length) return;
   const cost = Object.entries(designStats(d).cost) as [Material, number][];

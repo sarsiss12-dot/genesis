@@ -8,9 +8,10 @@
  */
 import { matOf, MATS, MAT_SLOTS, NOMINAL, qualityMix } from './designCore';
 import { FLUID_SPEC, type Fluid } from './fluids';
+import { waysOf } from './processes';
 import { designOf } from './speciesRules';
 import { classLock, designIssues, designStats, harshFor, PART, styleOf, TEMPLATE_IDS, usableTemplate, wearOf, type Build, type TemplateId, type VehicleStats } from './vehicles';
-import type { Blueprint, Body, Colony, GameState, Material, PoliticalState, VehicleClass, VehicleMats, VehicleParts, VehicleRole, VehicleStyle } from './types';
+import type { Blueprint, Body, Colony, GameState, Material, MaterialMap, PoliticalState, VehicleClass, VehicleMats, VehicleParts, VehicleRole, VehicleStyle } from './types';
 
 export const TEMPLATE_LABEL: Record<TemplateId, string> = { std: 'Standart', env: 'İklim korumalı', light: 'Hafif', tough: 'Dayanıklı', range: 'Uzun menzil', solvent: 'Çözücü yakıtlı' };
 export interface ReadyTemplate {
@@ -87,6 +88,23 @@ export function advised(list: readonly ReadyTemplate[]): TemplateId {
 /** Figures of a design at the quality this colony's stock has now: what it would become if it were paid this hour. */
 export function estimate(col: Pick<Colony, 'quality'> | null, d: Build): VehicleStats {
   return designStats(d, col ? qualityMix(col, designStats(d).cost) : NOMINAL);
+}
+
+/**
+ * ARAÇ-TASARIM-2: a bill of processed classes in what is dug and grown for it, tenths of a tonne. Information only: read
+ * off the base process of every class, so the colony's own ways, yields and wastes may differ, and nothing is ever paid by it.
+ */
+export function rawBill(cost: MaterialMap): MaterialMap {
+  const out: MaterialMap = {};
+  const dig = (m: Material, t: number, depth: number): void => {
+    const p = waysOf(m)[0];
+    // A class with no regular process (carbon from biomass is a way out of need) is raw itself.
+    if (!p?.list.length || p.stopgap || depth > 6) out[m] = (out[m] ?? 0) + t;
+    else for (const [k, v] of p.list) dig(k, (t * v) / p.amount, depth + 1);
+  };
+  for (const [m, t] of Object.entries(cost) as [Material, number][]) if (t > 0) dig(m, t, 0);
+  for (const m of Object.keys(out) as Material[]) out[m] = Math.round(out[m]! * 10);
+  return out;
 }
 
 // ---------------------------------------------------------------- the AI's hand

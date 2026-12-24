@@ -10,12 +10,15 @@
 import type { Envelope } from '../sim/commands';
 import { colonyFlows, colonyOf } from '../sim/life';
 import { finalCheck, type FinalCommand } from '../sim/finals';
-import { DESIGN_SCHEMA, extrasShape, MATS, MAT_SLOTS, NOMINAL, PLACE_SLOTS, qualityMix } from '../sim/designCore';
-import { advised, estimate, readyTemplates, roleScore, TEMPLATE_LABEL } from '../sim/design';
+import { DESIGN_SCHEMA, extrasShape, MATS, MAT_SLOTS, NOMINAL, qualityMix } from '../sim/designCore';
+import { fitShape, PIECE_MAX } from '../sim/pieces';
+import { commandOf, fromTemplate, handMade, lay, open, put, resetPlaces, setMat, sheetFrom, sheetLook, sheetOf, step, swap, type Past, type Sheet } from './designEdit';
+import { DesignEditor } from './designEditor';
+import { PCT, qualityText, rawText, statsLine } from './designText';
+import { advised, estimate, rawBill, readyTemplates, roleScore, TEMPLATE_LABEL } from '../sim/design';
 import { finalList, products } from './producePanel';
 import {
   bodyBlock,
-  CARRIER_LABEL,
   CLASS_LABEL,
   designIssues,
   classLock,
@@ -34,15 +37,13 @@ import {
   styleOf,
   usableTemplate,
   vehicleCheck,
-  designDress,
   statsOf,
   type VehicleStats,
   AUX_POWER_KWH,
   type VehicleCommand,
 } from '../sim/vehicles';
-import { VEHICLE_CLASSES, VEHICLE_SLOTS, type GameState, type Id, type Unit, type Material, type Quality4, type VehicleClass, type VehicleMats, type VehicleParts, type VehiclePlaces, type VehicleRole, type VehicleStyle } from '../sim/types';
-import { CLASS_PACE } from '../sim/pace';
-import { drawVehicleLocal, type VehicleArtOpts } from './vehicleArt';
+import { VEHICLE_CLASSES, VEHICLE_SLOTS, type GameState, type Id, type Unit, type Material, type VehicleClass, type DesignPiece, type VehicleForms, type VehicleMats, type VehicleParts, type VehiclePlaces, type VehicleRole, type VehicleStyle } from '../sim/types';
+import { drawVehicleLocal, reachOf, type VehicleArtOpts } from './vehicleArt';
 import { MATERIAL_LABEL, planHour } from '../sim/economy';
 
 export type VehicleTab = 'design' | 'production' | 'fleet';
@@ -54,6 +55,10 @@ export interface VehicleUi {
   /** ARAÇ-TASARIM-1: material classes, places kept from a saved or imported design, and the template the parts came from. */
   mats: VehicleMats;
   place: VehiclePlaces | null;
+  /** ARAÇ-TASARIM-2: chosen forms (null: the people's own), further pieces, and the steps to take back. */
+  forms: VehicleForms | null;
+  pieces: DesignPiece[];
+  past: Past;
   tpl: string | null;
   name: string;
   /** Blueprint being revised (null: a new design). */
@@ -64,7 +69,7 @@ export interface VehicleUi {
   json: boolean;
   msg: string | null;
 }
-export const newVehicleUi = (): VehicleUi => ({ tab: 'design', cls: 'land', role: 'scout', parts: null, mats: {}, place: null, tpl: null, name: '', editing: null, sel: [], json: false, msg: null });
+export const newVehicleUi = (): VehicleUi => ({ tab: 'design', cls: 'land', role: 'scout', parts: null, mats: {}, place: null, forms: null, pieces: [], past: { back: [], ahead: [] }, tpl: null, name: '', editing: null, sel: [], json: false, msg: null });
 
 export interface VehicleCtx {
   state: GameState;
@@ -74,6 +79,8 @@ export interface VehicleCtx {
   rerender: () => void;
   /** The map's selected sector (move/patrol target), if any. */
   target: () => { bodyId: Id; sector: number } | null;
+  /** The state as it is now (a loaded game or a snapshot puts another in its place while the editor is open). */
+  live?: () => GameState;
   focus: (unitId: Id) => void;
   select: (unitId: Id) => void;
 }
@@ -95,7 +102,7 @@ export function vehicleSig(state: GameState, viewer: Id, ui: VehicleUi): string 
   const st = state.states.find((x) => x.id === viewer);
   const book = st?.vehicles;
   const col = st?.life?.colonies[0];
-  return `${Math.floor(state.tick / 60)}|${JSON.stringify(ui)}|${book?.blueprints.length}|${book?.groups.length}|${col?.vehicleOrders?.length}|${vehiclesOf(state, viewer).length}|${st?.research?.done.length}`;
+  return `${Math.floor(state.tick / 60)}|${JSON.stringify({ ...ui, past: [ui.past.back.length, ui.past.ahead.length] })}|${book?.blueprints.length}|${book?.groups.length}|${col?.vehicleOrders?.length}|${vehiclesOf(state, viewer).length}|${st?.research?.done.length}`;
 }
 
 export function renderVehicles(panel: HTMLElement, c: VehicleCtx): void {
@@ -149,49 +156,27 @@ export function renderVehicles(panel: HTMLElement, c: VehicleCtx): void {
 
 type Btn = (label: string, aria: string, fn: () => void, parent: HTMLElement, block?: string | null) => HTMLButtonElement;
 
-const PCT = (v: number) => `%${Math.round(v / 10)}`;
-/** What the quality of the materials did to a build, in the words of the four figures (empty at base quality). */
-export function qualityText(q: Quality4 | undefined): string {
-  if (!q) return '';
-  return (['kütle', 'dayanım', 'ısı', 'kayıp'] as const).map((n, i) => (q[i] === 1000 ? '' : `${n} ${PCT(q[i]!)}`)).filter(Boolean).join(', ');
-}
-function statsLine(s: VehicleStats, cls: VehicleClass, rel: number | null): string {
-  const cost = Object.entries(s.cost)
-    .map(([m, v]) => `${v} ${MATERIAL_LABEL[m as keyof typeof MATERIAL_LABEL] ?? m}`)
-    .join(', ');
-  return [
-    rel === null ? null : `rol başarımı ${PCT(rel)}`,
-    `Hız ${s.speedKmh * CLASS_PACE[cls]} km/oyun saati (Dünya boyu gövdede tam tur ~${(Math.round(10 * 40030 / (Math.max(1, s.speedKmh * CLASS_PACE[cls]) * 24)) / 10).toLocaleString('tr-TR')} gün)`,
-    s.carrier ? `${CARRIER_LABEL[s.carrier]}: ${s.burn100}/100 km, depo ${s.fuelCap}` : 'itki yok',
-    `menzil ${s.rangeKm} km`,
-    s.cargoT ? `yük ${s.cargoT} t` : null,
-    `görüş +${s.sight}`,
-    s.sampler ? 'numune alır' : null,
-    s.lifeCap ? `yaşam desteği ${s.lifeCap} sa` : null,
-    `kütle ${s.massT.toLocaleString('tr-TR')} t`,
-    `dayanım ${PCT(s.strength)}`,
-    s.thermal ? 'ısı kalkanı' : `ısı sınırı ${s.heatK} K`,
-    `maliyet: ${cost || '—'}`,
-    `iş ${s.work}`,
-  ]
-    .filter(Boolean)
-    .join(' · ');
-}
+/** One editor for the page; it works on the same sheet as the simple screen. */
+export const designEditor = new DesignEditor();
 
+/** The whole vehicle in the box, whatever is fixed to it. */
 function preview(parent: HTMLElement, look: Parameters<typeof drawVehicleLocal>[1], accent: string, base?: VehicleArtOpts['base']): void {
   const cv = parent.appendChild(el('canvas', 'vp-preview'));
   cv.dataset.role = 'vp-preview';
   const dpr = Math.min(2, globalThis.devicePixelRatio || 1);
-  cv.width = 180 * dpr;
-  cv.height = 84 * dpr;
-  cv.style.width = '180px';
-  cv.style.height = '84px';
+  const [w, h] = [200, 104];
+  cv.width = w * dpr;
+  cv.height = h * dpr;
+  cv.style.width = `${w}px`;
+  cv.style.height = `${h}px`;
   cv.setAttribute('aria-label', 'Araç önizlemesi');
   const ctx = cv.getContext('2d');
   if (!ctx) return;
   ctx.scale(dpr, dpr);
-  ctx.translate(90, look.cls === 'air' ? 48 : 52);
-  drawVehicleLocal(ctx, look, 30, { accent, phase: 2, moving: true, ...(base ? { base } : {}) });
+  const r = reachOf(look, 100);
+  const k = Math.min(0.42, (w - 6) / (r.side * 2), (h - 6) / (r.up + r.down));
+  ctx.translate(w / 2, h / 2 + ((r.up - r.down) * k) / 2);
+  drawVehicleLocal(ctx, look, 100 * k, { accent, phase: 2, moving: true, ...(base ? { base } : {}) });
 }
 
 function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: VehicleCommand) => void): void {
@@ -202,16 +187,13 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
   const home = state.bodies.find((b) => b.id === st.life!.colonies[0]?.bodyId);
   const col = st.life!.colonies[0] ?? null;
   const list = readyTemplates(state, st, home, ui.cls, ui.role);
-  const load = (id: string) => {
-    const t = readyTemplates(state, st, home, ui.cls, ui.role).find((x) => x.id === id)!;
-    ui.parts = { ...t.parts };
-    ui.mats = { ...t.mats };
-    ui.place = null;
-    ui.tpl = t.id;
+  const change = (next: Sheet) => put(ui, next);
+  const load = (id: string, cls = ui.cls, role = ui.role): Sheet => {
+    const t = readyTemplates(state, st, home, cls, role).find((x) => x.id === id)!;
+    return fromTemplate({ ...sheetOf(ui), parts: ui.parts ?? {} }, style, t, VEHICLE_SLOTS, cls, role);
   };
-  if (!ui.parts) load(advised(list));
+  if (!ui.parts) lay(ui, load(advised(list)));
   const parts = ui.parts!;
-  const mine = () => (ui.tpl = null);
   const row1 = panel.appendChild(el('div', 'lp-row vp-row'));
   const clsSel = row1.appendChild(el('select'));
   clsSel.dataset.role = 'vp-class';
@@ -223,8 +205,8 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
     o.selected = k === ui.cls;
   }
   clsSel.onchange = () => {
-    ui.cls = clsSel.value as VehicleClass;
-    load(advised(readyTemplates(state, st, home, ui.cls, ui.role)));
+    const cls = clsSel.value as VehicleClass;
+    change(load(advised(readyTemplates(state, st, home, cls, ui.role)), cls));
     c.rerender();
   };
   const roleSel = row1.appendChild(el('select'));
@@ -236,8 +218,8 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
     o.selected = r === ui.role;
   }
   roleSel.onchange = () => {
-    ui.role = roleSel.value as VehicleRole;
-    load(advised(readyTemplates(state, st, home, ui.cls, ui.role)));
+    const role = roleSel.value as VehicleRole;
+    change(load(advised(readyTemplates(state, st, home, ui.cls, role)), ui.cls, role));
     c.rerender();
   };
   // Ready templates: what each is for, how it does in the role here, and why one cannot be built yet. It can always be loaded and looked at.
@@ -247,7 +229,7 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
   for (const t of list) {
     const locked = t.issues.length > 0;
     const b = btn(`${locked ? '🔒 ' : ''}${TEMPLATE_LABEL[t.id]}${t.id === best && list.length > 1 ? ' ★' : ''} ${PCT(t.score)}`, `${TEMPLATE_LABEL[t.id]} şablonu: ${t.why}${locked ? ` — henüz kurulamaz: ${t.issues.join('; ')}` : ''}`, () => {
-      load(t.id);
+      change(load(t.id));
       c.rerender();
     }, tpls);
     b.dataset.tpl = t.id;
@@ -276,11 +258,7 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
     if (!parts[slot]) sel.value = '';
     const own = MATS[style].own;
     sel.onchange = () => {
-      if (sel.value) parts[slot] = sel.value;
-      else delete parts[slot];
-      if (!PARTS.find((q) => q.id === sel.value)?.cost[own]) delete ui.mats[slot];
-      if (ui.place && (PLACE_SLOTS as readonly string[]).includes(slot)) ui.place = null;
-      mine();
+      change(swap(sheetOf(ui), style, slot, sel.value || null));
       c.rerender();
     };
     // The class of a carrying part: only where the part is made of the family's own class.
@@ -295,22 +273,38 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
         o.selected = m === (ui.mats[slot] ?? own);
       }
       mat.onchange = () => {
-        if (mat.value === own) delete ui.mats[slot];
-        else ui.mats[slot] = mat.value as Material;
-        mine();
+        change(setMat(sheetOf(ui), style, slot, mat.value as Material));
         c.rerender();
       };
     }
   }
-  const mats = Object.keys(ui.mats).length ? { ...ui.mats } : undefined;
-  const dress = designDress(state, st, parts);
-  const place = ui.place ?? dress.place;
-  const issues = designIssues(state, st, ui.cls, style, parts, mats, ui.place ?? undefined);
+  const sheet = sheetOf(ui);
+  const mats = Object.keys(ui.mats).length ? sheet.mats : undefined;
+  const pieces = ui.pieces.length ? sheet.pieces : undefined;
+  const issues = designIssues(state, st, ui.cls, style, parts, mats, sheet.place ?? undefined, pieces);
   const prevSeed = ui.editing !== null && book ? (latest(book, ui.editing)?.seed ?? 1) : [...ui.name].reduce((h, ch) => (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0, 7);
+  const look = sheetLook(state, st, sheet, prevSeed);
   const box = panel.appendChild(el('div', 'vp-design'));
-  preview(box, { cls: ui.cls, style, parts, seed: prevSeed, ...(mats ? { mats } : {}), ...(place ? { place } : {}), ...(dress.art ? { art: dress.art } : {}) }, st.color, state.species[st.speciesIndex]?.design.biochem);
+  const left = box.appendChild(el('div', 'vp-left'));
+  preview(left, look, st.color, state.species[st.speciesIndex]?.design.biochem);
+  // ARAÇ-TASARIM-2: the advanced editor is an offer; everything here works without it and keeps what was placed by hand.
+  btn('Gelişmiş Tasarım', 'Gelişmiş tasarım ekranını aç: parçaları elle yerleştir', () => designEditor.open(c, prevSeed), left).dataset.role = 'vp-advanced';
+  const row0 = left.appendChild(el('div', 'lp-row vp-undo'));
+  const back = (dir: 'back' | 'ahead') => () => {
+    step(ui, dir);
+    c.rerender();
+  };
+  btn('↶', 'Geri al', back('back'), row0, ui.past.back.length ? null : 'geri alınacak adım yok').dataset.role = 'vp-undo';
+  btn('↷', 'Yinele', back('ahead'), row0, ui.past.ahead.length ? null : 'yinelenecek adım yok').dataset.role = 'vp-redo';
+  if (handMade(sheet)) {
+    btn('Yeniden yerleştir', 'Elle yerleşimi, seçilen biçimleri ve ek parçaları kaldır; ırkın kendi düzenine dön (geri alınabilir)', () => {
+      change(resetPlaces(sheetOf(ui)));
+      c.rerender();
+    }, row0).dataset.role = 'vp-reset';
+    left.appendChild(el('p', 'hint', `Elle düzenlendi · ek parça ${ui.pieces.length}/${PIECE_MAX}. Parça değiştirmek diğerlerini oynatmaz.`)).dataset.role = 'vp-hand';
+  }
   const info = box.appendChild(el('div', 'vp-info'));
-  const build = { parts, style, ...(mats ? { mats } : {}) };
+  const build = { parts, style, ...(mats ? { mats } : {}), ...(pieces ? { pieces } : {}) };
   const est = estimate(col, build);
   const std = roleScore(designStats({ parts: list[0]!.parts, style }), ui.role, ui.cls, home?.climate?.tempK);
   const score = (x: VehicleStats) => (std > 0 ? Math.round((roleScore(x, ui.role, ui.cls, home?.climate?.tempK) * 1000) / std) : 1000);
@@ -321,6 +315,8 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
   info.appendChild(el('p', 'hint', qt ? `Tahmin, şu anki stok kalitesiyle (${qt}; temel tarif %100). Kesin değer, malzeme ayrıldığı anda yazılır.` : 'Stok kalitesi temel tarifte: değerler üretimde de böyle çıkar.')).dataset.role = 'vp-estimate';
   const lack = col ? (Object.entries(est.cost) as [Material, number][]).filter(([m, v]) => (col.stock[m] ?? 0) < v).map(([m, v]) => `${MATERIAL_LABEL[m]} ${Math.floor(col.stock[m] ?? 0)}/${v}`) : [];
   if (lack.length) info.appendChild(el('p', 'hint', `Eksik (nihai emir kendisi üretir): ${lack.join(', ')}`)).dataset.role = 'vp-lack';
+  const raw = rawText(rawBill(est.cost));
+  if (raw) info.appendChild(el('p', 'hint', raw)).dataset.role = 'vp-raw';
   if (issues.length) {
     const ul = info.appendChild(el('ul', 'vp-issues'));
     ul.dataset.role = 'vp-issues';
@@ -352,7 +348,7 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
     }
     c.rerender();
   }, row2).dataset.role = 'vp-dice';
-  const cmd: VehicleCommand = { type: 'vehicle', op: 'design', ...(ui.editing !== null ? { bp: ui.editing } : {}), name: ui.name.trim() || ' ', cls: ui.cls, role: ui.role, parts: { ...parts }, ...(mats ? { mats } : {}), ...(ui.place ? { place: ui.place } : {}), ...(ui.tpl ? { tpl: ui.tpl } : {}) } as VehicleCommand;
+  const cmd = commandOf(sheet, ui.name, ui.editing, false);
   const block = !ui.name.trim() ? 'önce bir ad verin' : vehicleCheck(state, viewer, cmd);
   const cur = ui.editing !== null && book ? latest(book, ui.editing) : undefined;
   btn(cur ? `Revizyon kaydet (r${cur.rev + 1})` : 'Yeni tasarım kaydet', cur ? `${cur.name} için yeni revizyon (eski revizyon mevcut araçlarda kalır)` : 'Tasarımı kaydet', () => {
@@ -362,6 +358,17 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
       ui.name = '';
     }
   }, row2, block).dataset.role = 'vp-save';
+  // What cannot be built yet can still be kept; it is never produced as it is.
+  if (issues.length) {
+    const draft = commandOf(sheet, ui.name, ui.editing, true);
+    btn('Taslak kaydet', 'Geçersiz tasarımı taslak olarak sakla (üretilemez)', () => {
+      send(draft);
+      if (!ui.msg) {
+        ui.editing = null;
+        ui.name = '';
+      }
+    }, row2, !ui.name.trim() ? 'önce bir ad verin' : vehicleCheck(state, viewer, draft)).dataset.role = 'vp-draft';
+  }
   if (cur)
     btn('Yeni tasarım olarak', 'Düzenlemeyi bırak (yeni tasarım)', () => {
       ui.editing = null;
@@ -376,18 +383,23 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
   for (const b of saved) {
     const r = pane.appendChild(el('div', 'lp-job vp-bp'));
     r.dataset.bp = String(b.id);
-    r.appendChild(el('span', undefined, `${b.name} · ${CLASS_LABEL[b.cls]} · ${ROLE_LABEL[b.role]} · r${b.rev}`));
+    const flawed = designIssues(state, st, b.cls, b.style, b.parts, b.mats, b.place, b.pieces)[0];
+    r.appendChild(el('span', undefined, `${b.name} · ${CLASS_LABEL[b.cls]} · ${ROLE_LABEL[b.role]} · r${b.rev}${flawed ? ' · taslak' : ''}`)).title = flawed ?? '';
     btn('Düzenle', `${b.name} düzenle (yeni revizyon)`, () => {
       ui.editing = b.id;
-      ui.cls = b.cls;
-      ui.role = b.role;
-      ui.parts = { ...b.parts };
-      ui.mats = { ...b.mats };
-      ui.place = b.place ? structuredClone(b.place) : null;
-      ui.tpl = b.tpl ?? null;
+      open(ui, sheetFrom(b));
       ui.name = b.name;
       c.rerender();
     }, r).dataset.role = 'vp-edit';
+    btn('Kopyala', `${b.name} kopyasından yeni tasarım başlat`, () => {
+      const used = new Set(saved.map((x) => x.name.toLowerCase()));
+      let k = 2;
+      while (used.has(`${b.name.slice(0, 36)} ${k}`.toLowerCase())) k++;
+      ui.editing = null;
+      open(ui, sheetFrom(b));
+      ui.name = `${b.name.slice(0, 36)} ${k}`;
+      c.rerender();
+    }, r).dataset.role = 'vp-copy';
     btn('Ad', `${b.name} yeniden adlandır (şu anki ad alanındaki ad)`, () => send({ type: 'vehicle', op: 'rename', bp: b.id, name: ui.name.trim() || b.name }), r, ui.name.trim() && ui.name.trim() !== b.name ? vehicleCheck(state, viewer, { type: 'vehicle', op: 'rename', bp: b.id, name: ui.name.trim() }) : 'ad alanına yeni adı yazın').dataset.role = 'vp-rename';
   }
   panel.appendChild(el('p', 'hint', `Üretim tarzı: ${STYLE_LABEL[style]} (oyun başında seçildi). ${style === 'mechanical' ? 'Atölyede metal + bileşenden montaj.' : 'Biyolaboratuvarda endüstriyel biyokütleden büyütme (besin stoğundan ayrı).'}`)).dataset.role = 'vp-style';
@@ -400,7 +412,7 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
   if (ui.json) {
     const ta = panel.appendChild(el('textarea', 'vp-jsonbox'));
     ta.dataset.role = 'vp-jsonbox';
-    ta.value = JSON.stringify({ catalog: 1, schema: DESIGN_SCHEMA, name: ui.name, cls: ui.cls, role: ui.role, style, parts, ...(mats ? { mats } : {}), ...(place ? { place } : {}) });
+    ta.value = JSON.stringify({ catalog: 1, schema: DESIGN_SCHEMA, name: ui.name, cls: ui.cls, role: ui.role, style, parts, ...(mats ? { mats } : {}), ...(look.place ? { place: look.place } : {}), ...(look.forms ? { forms: look.forms } : {}), ...(pieces ? { pieces } : {}) });
     ta.setAttribute('aria-label', 'Tasarım JSON');
     btn('İçe aktar', 'JSON tasarımını tasarımcıya yükle (doğrulanır; kilit açmaz)', () => {
       try {
@@ -410,14 +422,9 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
         if (!VEHICLE_CLASSES.includes(j.cls as VehicleClass)) throw new Error('bilinmeyen sınıf');
         const p = j.parts as Record<string, string>;
         if (typeof p !== 'object' || !p || Object.entries(p).some(([k, v]) => !(VEHICLE_SLOTS as readonly string[]).includes(k) || !PARTS.some((q) => q.id === v && q.slot === k))) throw new Error('bilinmeyen parça veya yuva');
-        const bad = extrasShape(style as VehicleStyle, j.mats, j.place);
-        if (bad) throw new Error('malzeme sınıfı veya yerleşim geçersiz');
-        ui.mats = { ...(j.mats as VehicleMats | undefined) };
-        ui.place = (j.place as VehiclePlaces | undefined) ?? null;
-        ui.tpl = null;
-        ui.cls = j.cls as VehicleClass;
-        ui.role = j.role === 'transport' ? 'transport' : 'scout';
-        ui.parts = { ...p };
+        const bad = extrasShape(style as VehicleStyle, j.mats, j.place) ?? fitShape(style as VehicleStyle, j.pieces, j.forms);
+        if (bad) throw new Error('malzeme sınıfı, yerleşim veya ek parça geçersiz');
+        change({ cls: j.cls as VehicleClass, role: j.role === 'transport' ? 'transport' : 'scout', parts: { ...p }, mats: { ...(j.mats as VehicleMats | undefined) }, place: (j.place as VehiclePlaces | undefined) ?? null, forms: (j.forms as VehicleForms | undefined) ?? null, pieces: (j.pieces as DesignPiece[] | undefined) ?? [], tpl: null });
         ui.name = typeof j.name === 'string' ? j.name.slice(0, 40) : '';
         ui.msg = null;
       } catch (e) {

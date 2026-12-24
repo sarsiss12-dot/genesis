@@ -63,7 +63,7 @@ describe('K3-2 saves and views', () => {
     const exp = JSON.parse(file('save-v15-k21-species.expected.json')) as { savedTick: number; stock: unknown };
     const old = (JSON.parse(text) as { state: GameState }).state;
     const a = loadSave(text);
-    expect([a.migratedFrom, a.state.schema, a.state.tick]).toEqual([15, 20, exp.savedTick]);
+    expect([a.migratedFrom, a.state.schema, a.state.tick]).toEqual([15, 21, exp.savedTick]);
     expect(a.state.states[0]!.life!.colonies[0]!.stock).toEqual(exp.stock);
     const all = arts(a.state);
     expect(all.length).toBeGreaterThan(5);

@@ -645,11 +645,33 @@ export interface PartPlace {
   mirror?: true;
 }
 export type VehiclePlaces = Partial<Record<VehicleSlot, PartPlace>>;
+/** ARAÇ-TASARIM-2: the drawn shape of a slot's part (1..: designCore.FORMS; absent: its plain one). Looks only. */
+export type VehicleForms = Partial<Record<VehicleSlot, number>>;
+export type MountSpot = 'top' | 'side' | 'belly' | 'nose' | 'tail';
+/** ARAÇ-TASARIM-2: one more body on the vehicle (sim/pieces.ts): x, y, scale in permille of the body, rot in degrees. */
+export interface DesignPiece {
+  /** Number within the design. */
+  n: number;
+  /** Catalogue part or ornament. */
+  part: string;
+  mat?: Material;
+  /** The side of the body it is fixed to. */
+  on: MountSpot;
+  x: number;
+  y: number;
+  rot: number;
+  scale: number;
+  mirror?: true;
+  /** On the side turned away. */
+  far?: true;
+  /** Symmetry group: a pair shares it (101..103: the other half is the tank, sensor or shield slot). */
+  sym?: number;
+}
 /** Permille of the base process: mass, strength, heat resistance, loss. */
 export type Quality4 = readonly [number, number, number, number];
 /**
  * A design revision: id + rev identify it; parts are stable catalogue ids (catalogue version 1). ARAÇ-TASARIM-1: this is the
- * shared VehicleDesign (schema 2). Everything else about it (cost, figures, technology) is computed, never stored.
+ * shared VehicleDesign (schema 3 since ARAÇ-TASARIM-2: pieces and forms). Everything else about it (cost, figures, technology) is computed, never stored.
  */
 export interface Blueprint {
   id: Id;
@@ -663,9 +685,11 @@ export interface Blueprint {
   seed: number;
   catalog: 1;
   /** Version of the design data (designCore.DESIGN_SCHEMA). */
-  schema: 2;
+  schema: 3;
   mats?: VehicleMats;
   place?: VehiclePlaces;
+  forms?: VehicleForms;
+  pieces?: DesignPiece[];
   /** The people it was drawn by: architecture family, base element, craft, race mark (absent: a design from an older save). */
   art?: SiteArt;
   /** The ready template it was taken from (absent: an own design). */
@@ -694,6 +718,8 @@ export interface VehicleLook {
   seed: number;
   mats?: VehicleMats;
   place?: VehiclePlaces;
+  forms?: VehicleForms;
+  pieces?: DesignPiece[];
   art?: SiteArt;
   /** Quality its materials had when they were taken (absent: built before ARAÇ-TASARIM-1, works as it did). Never sent to others. */
   q?: Quality4;
@@ -907,7 +933,7 @@ export type Depletion = 'finite' | 'long' | 'infinite';
 
 export interface GameState {
   /** 2 since F1.0 (underground slots), 6 since F3.0 (colonies, fauna, soil), 7 since F4.0 (local economy); older saves are migrated. */
-  schema: 20;
+  schema: 21;
   config: WorldConfig;
   tick: number;
   /**

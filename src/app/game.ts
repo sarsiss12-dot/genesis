@@ -23,6 +23,7 @@ import { GestureTracker, type GestureAction } from './gestures';
 import { PerfMonitor } from './perf';
 import { pick, pickGround, type PickResult } from './pick';
 import { drawnSymbols, hitSymbol, symbolUnit, type SymbolMark } from './mapSymbols';
+import { VehicleSprites } from './vehicleSprites';
 import { BiotaArt } from './biota';
 import { BUILDING_STYLE, knowsFn, render, siteGround, type Flash, type HudRect, type RenderStats, type ViewLayer } from './render';
 import { layoutSystem, renderTime } from './scale';
@@ -148,6 +149,7 @@ export class Game {
     (data, w, h) => new ImageData(data as Uint8ClampedArray<ArrayBuffer>, w, h),
   );
   /** Close-zoom flora/fauna and species silhouettes (F2.1-02/05), bounded caches. */
+  readonly vehicleSprites = new VehicleSprites((w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }));
   readonly biota = new BiotaArt((w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }));
   fullscreenState: 'off' | 'on' = 'off';
   autoDowngraded = false;
@@ -524,29 +526,33 @@ export class Game {
     if (this.canvas.clientWidth !== Math.round(this.size.cssW) || this.canvas.clientHeight !== Math.round(this.size.cssH)) this.resize();
     if (this.flight) this.applyFlight(now);
     else this.applyFollow();
-    const r0 = performance.now();
-    this.ctx.setTransform(this.size.sx, 0, 0, this.size.sy, 0, 0);
-    this.lastRenderStats = render(this.ctx, this.state, this.camera, {
-      alpha: this.clock.alpha,
-      now,
-      selectedUnit: this.selectedUnit,
-      selectedSector: this.selection?.kind === 'sector' ? this.selection : null,
-      flashes: this.flashes,
-      art: this.art,
-      pxScale: this.size.sx,
-      sectorGrid: this.settings.sectorGrid,
-      activity: this.settings.activity,
-      symbols: this.settings.symbols,
-      viewLayer: this.viewLayer,
-      cutaway: this.cutaway,
-      viewer: this.player,
-      biota: this.biota,
-      weatherDetail: this.settings.quality === 'low' ? 'low' : 'high',
-      overlay: this.hudUi.overlay,
-      ghost: this.hudUi.tile.ghost() ?? this.economyPanel.ghost(),
-      hudRects: this.hudRects,
-    });
-    this.perf.render.add(performance.now() - r0);
+    // ARAÇ-TASARIM-2: the design screen covers the whole world; nothing of it is drawn meanwhile (time goes on).
+    if (!document.body.dataset.designing) {
+      const r0 = performance.now();
+      this.ctx.setTransform(this.size.sx, 0, 0, this.size.sy, 0, 0);
+      this.lastRenderStats = render(this.ctx, this.state, this.camera, {
+        alpha: this.clock.alpha,
+        now,
+        selectedUnit: this.selectedUnit,
+        selectedSector: this.selection?.kind === 'sector' ? this.selection : null,
+        flashes: this.flashes,
+        art: this.art,
+        pxScale: this.size.sx,
+        sectorGrid: this.settings.sectorGrid,
+        activity: this.settings.activity,
+        symbols: this.settings.symbols,
+        viewLayer: this.viewLayer,
+        cutaway: this.cutaway,
+        viewer: this.player,
+        biota: this.biota,
+        vehicles: this.vehicleSprites,
+        weatherDetail: this.settings.quality === 'low' ? 'low' : 'high',
+        overlay: this.hudUi.overlay,
+        ghost: this.hudUi.tile.ghost() ?? this.economyPanel.ghost(),
+        hudRects: this.hudRects,
+      });
+      this.perf.render.add(performance.now() - r0);
+    }
     this.discovery.update(now);
     // Texture generation runs after drawing, within its own per-frame budget.
     this.art.pump();

@@ -3,7 +3,7 @@ import type { GameState, PoliticalState } from '../src/sim/types';
 export function undesign(states: PoliticalState[]): GameState['states'] {
   const out = structuredClone(states);
   for (const st of out) for (const b of st.vehicles?.blueprints ?? []) {
-    if (b.schema !== 2) throw new Error(`blueprint ${b.id} without its data version`);
+    if (b.schema !== 3) throw new Error(`blueprint ${b.id} without its data version`);
     delete (b as { schema?: number }).schema;
   }
   return out;

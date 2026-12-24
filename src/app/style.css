@@ -1939,3 +1939,56 @@ canvas.grade { filter: contrast(1.07) saturate(1.12) brightness(0.98); }
 /* Beside an open card on a small phone the text goes above the button. */
 @media (max-width: 760px) { body:has(.card:not(.hidden)) .discovery { flex-wrap: wrap; row-gap: 4px; } body:has(.card:not(.hidden)) .dc-text { flex: 1 1 0; } }
 @media (max-width: 700px) { .discovery { gap: 8px; padding: 7px 9px; } .el-tile.big { min-width: 42px; height: 42px; font-size: 20px; } }
+/* ARAÇ-TASARIM-2: the advanced design screen. Bars keep their touch size when the HUD is small (--dz-b); the stage takes the rest. */
+.dz {
+  --dz-b: calc(36px / min(1, var(--hud-z)));
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  zoom: var(--hud-z);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: calc(env(safe-area-inset-top, 0px) / var(--hud-z)) calc(env(safe-area-inset-right, 0px) / var(--hud-z)) calc(env(safe-area-inset-bottom, 0px) / var(--hud-z)) calc(env(safe-area-inset-left, 0px) / var(--hud-z));
+  background: #12161a;
+  color: var(--h-ivory);
+  font-size: 12px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.dz .hidden { display: none; }
+.dz button { min-height: var(--dz-b); min-width: var(--dz-b); padding: 2px 8px; font-size: 13px; }
+.dz button.active { outline: 2px solid var(--h-amber); outline-offset: -2px; }
+.dz button.main { border-color: var(--h-amber); color: var(--h-amber); }
+.dz button.bad { color: #ffb4a0; border-color: #b5594a; }
+.dz button:disabled { opacity: 0.4; }
+.dz-top, .dz-tools { display: flex; flex: 0 0 auto; align-items: center; gap: 4px; padding: 3px 4px; background: var(--h-bar); overflow-x: auto; scrollbar-width: none; }
+.dz-top > *, .dz-tools > * { flex: 0 0 auto; }
+.dz-top input { flex: 1 1 90px; min-width: 70px; min-height: var(--dz-b); box-sizing: border-box; font-size: 14px; }
+.dz-count { white-space: nowrap; color: var(--h-dim); }
+.dz-count.full { color: #ffb4a0; }
+.dz-tools { min-height: calc(var(--dz-b) + 6px); box-sizing: border-box; }
+.dz-tools select { min-height: var(--dz-b); max-width: 130px; }
+.dz-what { max-width: 104px; padding-right: 2px; font-size: 11px; line-height: 1.2; }
+.dz-mid { flex: 1 1 auto; min-height: 0; display: flex; }
+.dz-cats { flex: 0 0 66px; display: flex; flex-direction: column; gap: 2px; padding: 3px; overflow-y: auto; scrollbar-width: none; background: rgb(16 19 22 / 0.7); }
+.dz-cats button { flex: 1 0 auto; min-height: calc(28px / min(1, var(--hud-z))); padding: 1px 3px; font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
+.dz-parts { flex: 0 0 118px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 3px; }
+.dz-row { position: relative; margin-bottom: 3px; }
+.dz .dz-part { display: flex; flex-direction: column; align-items: center; width: 100%; padding: 2px; font-size: 11px; line-height: 1.15; touch-action: pan-y; background: rgb(44 52 58 / 0.7); }
+.dz .dz-part.on { border-color: var(--h-amber); box-shadow: inset 0 0 0 1px var(--h-amber); }
+.dz-part img { width: 64px; height: 42px; pointer-events: none; }
+.dz .dz-plus { position: absolute; right: 2px; top: 2px; min-width: calc(30px / min(1, var(--hud-z))); min-height: calc(30px / min(1, var(--hud-z))); padding: 0; font-size: 16px; }
+.dz-stage { position: relative; flex: 1 1 auto; min-width: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 78%, #4a4538, #20262b 60%, #161a1e); }
+.dz-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.dz-stage > button { position: absolute; right: 4px; bottom: 4px; }
+.dz-note { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); max-width: 92%; padding: 3px 8px; border-radius: 6px; background: rgb(16 19 22 / 0.88); pointer-events: none; text-align: center; }
+.dz-note.bad { color: #ffb4a0; }
+.dz-info { flex: 0 0 clamp(150px, 30%, 280px); overflow-y: auto; overscroll-behavior: contain; padding: 4px 6px; background: rgb(16 19 22 / 0.8); line-height: 1.35; }
+.dz-info p { margin: 0 0 5px; }
+.dz-ok { color: #a9d69a; }
+.dz-bad { list-style: none; margin: 0 0 5px; padding: 0; }
+.dz .dz-bad button { width: 100%; min-height: 26px; margin-bottom: 2px; padding: 2px 5px; font-size: 11px; text-align: left; color: #ffb4a0; border-color: #6d3c33; }
+.module-panel .vp-left { display: flex; flex-direction: column; gap: 4px; width: 200px; }
+.module-panel .vp-left .hint { margin: 0; }
+.module-panel .vp-undo { flex-wrap: wrap; gap: 4px; }

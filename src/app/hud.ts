@@ -31,7 +31,7 @@ import { icon, type IconName } from './icons';
 import { dayText, elementTile, findsOf, journal, placeText } from './discovery';
 import { buildOverlay, knownParts, NO_OVERLAYS, overlayLegend, type OverlayData, type OverlayFlags } from './overlays';
 import { rangeNow } from '../sim/vehicles';
-import { newVehicleUi, renderVehicles, TASK_LABEL, vehicleSig, type VehicleUi } from './vehiclePanel';
+import { designEditor, newVehicleUi, renderVehicles, TASK_LABEL, vehicleSig, type VehicleUi } from './vehiclePanel';
 import { applyResearchJump, renderResearch, researchSig, type ResearchUi } from './researchPanel';
 import { surveyDone } from '../sim/economy';
 import { cleanPins, loadPins, ownUnits, savePins, togglePin, UNIT_LABEL, worldKey } from './pins';
@@ -582,6 +582,8 @@ export class Hud {
 
   // ------------------------------------------------------------ vehicles (F6.0)
   readonly vehicleUi: VehicleUi = newVehicleUi();
+  /** ARAÇ-TASARIM-2: the advanced design screen (one for the page). */
+  readonly designer = designEditor;
   private vehicleKey = '';
   renderVehiclePanel(force = false): void {
     if (this.module !== 'vehicles') return;
@@ -598,6 +600,7 @@ export class Hud {
       state: g.state,
       viewer: g.player,
       ui: this.vehicleUi,
+      live: () => g.state,
       submit: (env) => g.submit(env),
       rerender: () => this.renderVehiclePanel(true),
       target: () => {
