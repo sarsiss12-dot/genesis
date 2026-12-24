@@ -1,0 +1,129 @@
+{
+ "seed": "k1-flow",
+ "abundance": 100,
+ "days": 120,
+ "events": {},
+ "invalid": [],
+ "rows": [
+  {
+   "ai": false,
+   "mined": 6381,
+   "refined": 0,
+   "made": 30,
+   "tiles": 31,
+   "people": 56700,
+   "mineTiles": 1,
+   "minesWithOre": 1,
+   "analysed": 3,
+   "deep": 0,
+   "galleries": 0,
+   "deepMines": 0,
+   "techs": [],
+   "stock": {
+    "silicate": 4515,
+    "iron": 2257,
+    "copper": 1204,
+    "carbon": 903
+   },
+   "widths": [
+    15,
+    0,
+    0
+   ],
+   "negative": 0
+  },
+  {
+   "ai": true,
+   "mined": 22851,
+   "refined": 4117,
+   "made": 4582,
+   "tiles": 32,
+   "people": 99567,
+   "mineTiles": 1,
+   "minesWithOre": 1,
+   "analysed": 23,
+   "deep": 25,
+   "galleries": 1,
+   "deepMines": 1,
+   "techs": [
+    "B_UNDERGROUND",
+    "B_DEEP_SURVEY",
+    "C_INSTRUMENTS"
+   ],
+   "stock": {
+    "silicate": 5970,
+    "iron": 2985,
+    "copper": 1592,
+    "carbon": 1194
+   },
+   "widths": [
+    19,
+    0,
+    0
+   ],
+   "negative": 0
+  },
+  {
+   "ai": true,
+   "mined": 28810,
+   "refined": 3827,
+   "made": 4052,
+   "tiles": 12,
+   "people": 110628,
+   "mineTiles": 1,
+   "minesWithOre": 1,
+   "analysed": 42,
+   "deep": 12,
+   "galleries": 1,
+   "deepMines": 1,
+   "techs": [
+    "B_UNDERGROUND",
+    "B_DEEP_SURVEY",
+    "C_INSTRUMENTS"
+   ],
+   "stock": {
+    "silicate": 6279,
+    "iron": 3740,
+    "copper": 1676,
+    "carbon": 1257
+   },
+   "widths": [
+    20,
+    0,
+    2
+   ],
+   "negative": 0
+  },
+  {
+   "ai": true,
+   "mined": 17897,
+   "refined": 2655,
+   "made": 2839,
+   "tiles": 15,
+   "people": 70775,
+   "mineTiles": 1,
+   "minesWithOre": 1,
+   "analysed": 64,
+   "deep": 14,
+   "galleries": 0,
+   "deepMines": 0,
+   "techs": [
+    "B_UNDERGROUND",
+    "B_DEEP_SURVEY",
+    "C_INSTRUMENTS"
+   ],
+   "stock": {
+    "silicate": 7062,
+    "iron": 2520,
+    "copper": 1342,
+    "carbon": 1005
+   },
+   "widths": [
+    18,
+    1,
+    0
+   ],
+   "negative": 0
+  }
+ ]
+}

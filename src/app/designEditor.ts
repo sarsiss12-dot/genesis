@@ -15,7 +15,7 @@ import type { DesignPiece, GameState, Material, MountSpot, PoliticalState, Vehic
 import { VEHICLE_SLOTS } from '../sim/types';
 import { classLock, designTroubles, PART, partName, PARTS, SLOT_LABEL, styleOf, vehicleCheck } from '../sim/vehicles';
 import { add, canMove, canTurn, commandOf, cycleSymmetry, duplicate, flip, lay, moveTo, nudge, partner, pieceAt, put, remove, resetPlaces, same, setForm, setMat, sheetLook, sheetOf, sizeTo, step, swap, turnTo, type Past, type Sel, type Sheet } from './designEdit';
-import { qualityText, rawText, statsLine } from './designText';
+import { idleText, qualityText, rawText, statsLine } from './designText';
 import { morphChildren } from './morph';
 import { drawVehicleLocal, frameOf, reachOf } from './vehicleArt';
 import type { VehicleCtx } from './vehiclePanel';
@@ -514,6 +514,8 @@ export class DesignEditor {
       }
     } else p.appendChild(el('p', 'dz-ok', '✓ Üretilebilir.')).dataset.role = 'dz-ok';
     p.appendChild(el('p', undefined, statsLine(est, s.cls, null))).dataset.role = 'dz-figures';
+    const idle = idleText(build);
+    if (idle) p.appendChild(el('p', 'hint', idle)).dataset.role = 'dz-idle';
     const q = qualityText(col ? qualityMix(col, est.cost) : NOMINAL);
     p.appendChild(el('p', 'hint', q ? `Tahmin, şu anki stok kalitesiyle (${q}). Kesin değer malzeme ayrılınca yazılır.` : 'Stok kalitesi temel tarifte.'));
     const lack = col ? (Object.entries(est.cost) as [Material, number][]).filter(([m, v]) => (col.stock[m] ?? 0) < v).map(([m, v]) => `${MATERIAL_LABEL[m]} ${Math.floor(col.stock[m] ?? 0)}/${v}`) : [];

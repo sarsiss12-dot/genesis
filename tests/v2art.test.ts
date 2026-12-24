@@ -1,7 +1,7 @@
 /** ARAÇ-TASARIM-2: what the screens share without a page: the raw equivalent, looks, commands, drawings and kept pictures. */
 import { describe, expect, it } from 'vitest';
 import { commandOf, lay, open, put, sheetFrom, sheetLook, sheetOf, step, type Past, type Sheet } from '../src/app/designEdit';
-import { rawText } from '../src/app/designText';
+import { idleText, rawText } from '../src/app/designText';
 import { drawVehicleLocal, frameOf, reachOf } from '../src/app/vehicleArt';
 import { FRAMES, lookKey, SPRITE_BUDGET, VehicleSprites, type Canvas } from '../src/app/vehicleSprites';
 import { rawBill } from '../src/sim/design';
@@ -45,6 +45,15 @@ describe('ARAÇ-TASARIM-2 screens and pictures', () => {
     expect(rawBill({ biomass: 4, silicate: 2 })).toEqual({ biomass: 40, silicate: 20 });
     expect(rawText(raw)).toMatch(/tahmin, ayrıca ödenmez/);
     expect(rawText({})).toBe('');
+  });
+
+  it('an extra part that betters no figure is named; a tank that carries is not', () => {
+    const parts = { ...template('land', 'scout', 'mechanical'), sensor: 'm_camera' };
+    const one = (n: number, part: string): DesignPiece => ({ n, part, on: 'top', x: 0, y: 900, rot: 0, scale: 1000 });
+    expect(idleText({ parts, style: 'mechanical' })).toBe('');
+    expect(idleText({ parts, style: 'mechanical', pieces: [one(1, 'm_tank_s'), one(2, 'd_lamp')] })).toBe('');
+    expect(idleText({ parts, style: 'mechanical', pieces: [one(1, 'm_tank_s'), one(2, 'm_camera')] })).toContain(PART.get('m_camera')!.name);
+    expect(idleText({ parts, style: 'mechanical', pieces: [one(1, 'm_optic')] })).toBe('');
   });
 
   it('a sheet, a saved design and the command between them say the same; both screens look alike', () => {

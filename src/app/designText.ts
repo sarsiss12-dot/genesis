@@ -2,7 +2,8 @@
 import { MATERIAL_LABEL } from '../sim/economy';
 import { CLASS_PACE } from '../sim/pace';
 import type { Material, MaterialMap, Quality4, VehicleClass } from '../sim/types';
-import { CARRIER_LABEL, type VehicleStats } from '../sim/vehicles';
+import { workOf } from '../sim/pieces';
+import { CARRIER_LABEL, designStats, PART, type Build, type VehicleStats } from '../sim/vehicles';
 
 export const PCT = (v: number) => `%${Math.round(v / 10)}`;
 /** What the quality of the materials did to a build, in the words of the four figures (empty at base quality). */
@@ -14,6 +15,17 @@ export function qualityText(q: Quality4 | undefined): string {
 export function rawText(raw: MaterialMap): string {
   const list = (Object.entries(raw) as [Material, number][]).sort((a, b) => b[1] - a[1]).map(([m, v]) => `${(v / 10).toLocaleString('tr-TR')} ${MATERIAL_LABEL[m]}`);
   return list.length ? `Ham madde eşdeğeri (temel tariflerle tahmin, ayrıca ödenmez): ${list.join(', ')}` : '';
+}
+const GAIN = ['fuelCap', 'cargoT', 'sight', 'sampler', 'pressure', 'thermal', 'lifeCap', 'strength', 'heatK'] as const satisfies readonly (keyof VehicleStats)[];
+/** Extra working parts that cost and weigh but better no figure (a second eye sees no further than the best one). */
+export function idleText(d: Build): string {
+  const all = designStats(d);
+  const idle = [...new Set((d.pieces ?? []).filter((p) => workOf(p.part)).map((p) => p.part))].filter((id) => {
+    const at = d.pieces!.findIndex((p) => p.part === id);
+    const less = designStats({ ...d, pieces: d.pieces!.filter((_, k) => k !== at) });
+    return GAIN.every((g) => Number(all[g]) <= Number(less[g]));
+  });
+  return idle.length ? `Değer katmayan ek parça: ${idle.map((id) => PART.get(id)!.name).join(', ')}. Bedeli ve kütlesi yine sayılır.` : '';
 }
 export function statsLine(s: VehicleStats, cls: VehicleClass, rel: number | null): string {
   const cost = Object.entries(s.cost)
