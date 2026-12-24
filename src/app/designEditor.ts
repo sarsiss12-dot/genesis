@@ -10,6 +10,7 @@ import { estimate, rawBill } from '../sim/design';
 import { FORMS, MAT_SLOTS, MATS, mountOf, NOMINAL, qualityMix } from '../sim/designCore';
 import { MATERIAL_LABEL } from '../sim/economy';
 import { ORNAMENT, ORNAMENTS, PIECE_MAX, pieceBox, sizeOf, skinOf, SPOT_LABEL, workOf, type Trouble } from '../sim/pieces';
+import { TECH } from '../sim/research';
 import { designOf } from '../sim/speciesRules';
 import type { DesignPiece, GameState, Material, MountSpot, PoliticalState, VehicleSlot } from '../sim/types';
 import { VEHICLE_SLOTS } from '../sim/types';
@@ -358,7 +359,7 @@ export class DesignEditor {
         ? ORNAMENTS.filter((o) => (!o.style || o.style === style) && (!o.classes || o.classes.includes(s.cls)) && (!o.base || o.base.includes(chem))).map((o) => ({ id: o.id, name: o.name, tech: o.tech, slot: null }))
         : PARTS.filter((q) => q.slot === this.tab && q.style === style && q.classes.includes(s.cls)).map((q) => ({ id: q.id, name: q.name, tech: q.tech ?? undefined, slot: q.slot }));
     for (const it of list) {
-      const lock = it.tech && !st.research?.done.includes(it.tech) ? it.tech : null;
+      const lock = it.tech && !st.research?.done.includes(it.tech) ? TECH.get(it.tech)!.name : null;
       const row = p.appendChild(el('div', 'dz-row'));
       const on = it.slot !== null && s.parts[it.slot] === it.id;
       const b = row.appendChild(el('button', on ? 'dz-part on' : 'dz-part'));

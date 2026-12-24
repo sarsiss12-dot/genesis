@@ -29,7 +29,7 @@ import { release, setAside } from './haul';
 import { heldAt, legsOf, legsText } from './legs';
 import { addTo, askAt, book, lies, onHand, pairs, put, storesAt, tileStore, useAt } from './stores';
 import { effectiveSpeed, vehicleSpeed } from './pace';
-import { canCrossBuild, hasTech } from './research';
+import { canCrossBuild, hasTech, TECH } from './research';
 import { moves } from './species';
 import { designOf } from './speciesRules';
 import { FLUID_SPEC, type Fluid } from './fluids';
@@ -561,7 +561,7 @@ export function designTroubles(state: GameState, st: PoliticalState, d0: DesignC
     if (p.slot !== slot || p.extra) out.push(`${p.name}: ${SLOT_LABEL[slot]} yuvasına takılamaz`);
     if (p.style !== style) out.push(`${p.name}: ${STYLE_LABEL[p.style]} parça, tasarım ${STYLE_LABEL[style]}`);
     if (!p.classes.includes(cls)) out.push(`${p.name}: ${CLASS_LABEL[cls]} ile uyumsuz`);
-    if (p.tech && !hasTech(st, p.tech)) out.push(`${p.name}: araştırma gerekli (${p.tech})`);
+    if (p.tech && !hasTech(st, p.tech)) out.push(`${p.name}: araştırma gerekli: ${TECH.get(p.tech)!.name}`);
     if (p.carrier === 'solvent' && !FLUID_SPEC[d.solvent as Fluid]?.fuel) out.push(`${p.name}: türün çözücüsü (${d.solvent}) yakıt olarak yanmaz`);
   }
   for (const req of ['hull', 'drive', 'power', 'tank'] as const) if (!parts[req]) list.push({ at: req, text: `${SLOT_LABEL[req]} yuvası boş` });
@@ -581,7 +581,7 @@ export function designTroubles(state: GameState, st: PoliticalState, d0: DesignC
     if (own && own !== style) out.push(`${name}: ${STYLE_LABEL[own]} parça, tasarım ${STYLE_LABEL[style]}`);
     if (!((deco ? deco.classes : p?.classes)?.includes(cls) ?? true)) out.push(`${name}: ${CLASS_LABEL[cls]} ile uyumsuz`);
     const tech = deco ? deco.tech : p?.tech;
-    if (tech && !hasTech(st, tech)) out.push(`${name}: araştırma gerekli (${tech})`);
+    if (tech && !hasTech(st, tech)) out.push(`${name}: araştırma gerekli: ${TECH.get(tech)!.name}`);
     if (deco?.base && !deco.base.includes(d.biochem)) out.push(`${name}: türünüzün kimyası bunu üretmez`);
     if (x.mat && classLock(st, x.mat)) out.push(`${name}: malzeme için ${classLock(st, x.mat)}`);
   }

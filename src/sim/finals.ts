@@ -22,7 +22,7 @@ import { bringH, comingH } from './haul';
 import { findBody } from './orbit';
 import { handOf, onHand } from './stores';
 import { FACILITY_RATE, LINES, modeOf, PROCESS, processLock, waysOf, wishOf, type Line, type Process } from './processes';
-import { TECH } from './research';
+import { buildingLock, LAB_POOL, LAB_TYPES, POOL_LABEL, TECH } from './research';
 import { moves } from './species';
 import { designOf } from './speciesRules';
 import { bodyBlock, CLASS_LABEL, classLock, designFlaws, designIssues, designs, designStats, facilities, facilityOf, latest, newBook, newDesign, PART, placeVehicle, sameBuild, spawnSector, STYLE_LABEL, styleOf, usableTemplate, VEHICLE_QUEUE_MAX, type TemplateId, refundVehicle } from './vehicles';
@@ -173,7 +173,7 @@ export function finalTechs(state: GameState, st: PoliticalState, o: Pick<FinalOr
 export function researchAct(st: Pick<PoliticalState, 'research'>, techs: readonly string[]): GapAct {
   const rs = st.research;
   const busy = (t: string): boolean => !!rs && (rs.projects.some((p) => p.tech === t) || rs.queue.includes(t));
-  return { kind: 'research', techs: techs.filter((t) => !busy(t)), running: techs.some(busy) };
+  return { kind: 'research', techs: techs.filter((t) => !busy(t)), running: techs.some(busy), ...(techs.length ? { goal: techs[techs.length - 1]! } : {}) };
 }
 export function techPath(st: Pick<PoliticalState, 'research'>, want: readonly string[]): string[] {
   const done = st.research?.done;
@@ -318,7 +318,7 @@ function readyDesign(state: GameState, st: PoliticalState, o: FinalOrder, d: Fin
 /** What helps, offered as a button: an ordinary order of the player, or the place to look at. Nothing happens without the tap. */
 export type GapAct =
   | { kind: 'build'; building: BuildingType; sector: number; ok: boolean; reason: string | null; cost: MaterialMap; layer?: 'underground' }
-  | { kind: 'research'; techs: string[]; running: boolean }
+  | { kind: 'research'; techs: string[]; running: boolean; goal?: string }
   /** An outpost on free ground with a known deposit. */
   | { kind: 'claim'; sector: number; ok: boolean; reason: string | null; cost: MaterialMap }
   | { kind: 'explore'; cmd: Command | null; reason: string | null }
@@ -328,8 +328,10 @@ export type GapAct =
   | { kind: 'material'; material: Material }
   /** Give a class its automatic target back (opens a lock of 0). */
   | { kind: 'target'; material: Material };
+/** Points missing for the way to an order that make a laboratory worth its price (open research alone: four days). */
+const LAB_WORTH = 100;
 export interface Gap {
-  id: 'tech' | 'plant' | 'refinery' | 'power' | 'crew' | 'locked' | 'raw' | 'input' | 'haul' | 'full' | 'block' | 'dock';
+  id: 'tech' | 'lab' | 'plant' | 'refinery' | 'power' | 'crew' | 'locked' | 'raw' | 'input' | 'haul' | 'full' | 'block' | 'dock';
   text: string;
   act?: GapAct;
 }
@@ -371,10 +373,6 @@ export function finalView(state: GameState, st: PoliticalState, col: Colony, o: 
     out.gaps.push({ id: 'block', text: block });
     return out;
   }
-  const techs = finalTechs(state, st, o);
-  if (techs.length) {
-    out.gaps.push({ id: 'tech', text: `araştırma gerekli: ${techs.map((t) => TECH.get(t)!.name).join(' → ')}`, act: researchAct(st, techs) });
-  }
   // More power is the one thing that helps a plant without any; which plant of the grid suits the tile is the build rules' say.
   const morePower = (): GapAct => {
     const own = placeFor(state, st, col, 'geothermal');
@@ -385,6 +383,17 @@ export function finalView(state: GameState, st: PoliticalState, col: Colony, o: 
     if (queued) out.gaps.push({ id, text: `${why}: kuruluyor (s${queued.sector})` });
     else out.gaps.push({ id, text: why, act: placeFor(state, st, col, b, fits) });
   };
+  const techs = finalTechs(state, st, o);
+  if (techs.length) {
+    out.gaps.push({ id: 'tech', text: `araştırma gerekli: ${techs.map((t) => TECH.get(t)!.name).join(' → ')}`, act: researchAct(st, techs) });
+    // BİLİM-1: a long way on open research alone: the laboratory of the science that is short, the greatest lack first.
+    const rs = st.research!;
+    const less = LAB_TYPES.filter((b) => !buildingLock(st, b)).map((b) => {
+      const p = LAB_POOL[b]!;
+      return { b, p, miss: techs.reduce((a, t) => a + (TECH.get(t)!.cost[p] ?? 0) - (rs.projects.find((x) => x.tech === t)?.paid[p] ?? 0), -rs.pool[p]) };
+    }).sort((a, b) => b.miss - a.miss)[0];
+    if (less && less.miss >= LAB_WORTH && !st.life!.colonies.some((c) => has(findBody(state, c.bodyId)!, st.id, less.b))) plantGap(less.b, `araştırma yavaş: ${less.miss} ${POOL_LABEL[less.p]} puan eksik, laboratuvarı yok`, 'lab');
+  }
   if (d) {
     const fac = facilityOf(styleOf(st));
     if (!facilities(body, st.id, styleOf(st), d.cls).length) plantGap(fac, fac === 'workshop' ? 'bu araca uygun atölye yok' : 'bu araca uygun biyolaboratuvar yok', 'plant', (i) => spawnSector(body, d.cls, i) !== null);

@@ -33,6 +33,8 @@ import { isOcean, sectorOf } from './coords';
 import { isKnown } from './explore';
 import { hasTech } from './researchState';
 import { widthNeed } from './complexes';
+import { techPath } from './finals';
+import { bottlenecks, idleTechs } from './researchNeeds';
 import { moves } from './species';
 import { complexAtSlot, freeFoot, macroSlots } from './macro';
 import { advised, figuresAt, readyTemplates, REDESIGN, revise } from './design';
@@ -206,6 +208,8 @@ export function aiCommands(state: GameState): Envelope[] {
           break;
         }
       }
+      // BİLİM-1: what the colony cannot do without gets its points first, by the player's own order (a held team).
+      for (const p of rs.projects) if (need.has(p.tech) !== !!p.lock && mine.length < AI_BUDGET) mine.push({ issuer: st.id, cmd: { type: 'research', op: p.lock ? 'unlock' : 'lock', tech: p.tech } });
       const bench = state.bodies.some((b) => b.sectors.some((q) => q.owner === st.id && LAB_TYPES.some((t) => (q.buildings[t] ?? 0) > 0)));
       // KOMPLEKS-3: the known surface runs thin and no deposit lies ahead: the way underground. After food and room to
       // build, and only with a laboratory: on open research alone its long chain held a full colony back for weeks.
@@ -222,11 +226,14 @@ export function aiCommands(state: GameState): Envelope[] {
       // A colony without laboratories lives on open research, which slows with every technology learnt: it starts on
       // the first day, before side subjects make the same points last weeks longer.
       if (state.tick >= (bench ? 7 : 1) * 1440 && !need.size && fleet.some((id) => !hasTech(st, id))) for (const id of closePrereqs(new Set(fleet))) if (!hasTech(st, id)) need.add(id);
+      // BİLİM-1: then what eases a shortage that exists here (power, raw matter, store room, building sites).
+      if (!need.size) for (const b of bottlenecks(state, st, flowsOf)) for (const id of techPath(st, [b.tech])) need.add(id);
       // KOMPLEKS-3: a full complex with free ground beside it waits only for the wider hull.
       if (!need.size) for (const id of closePrereqs(new Set(widthNeed(state, st)))) if (!hasTech(st, id)) need.add(id);
       const sim = structuredClone(rs);
+      const idle = rs.projects.length < teamsOf(rs) ? idleTechs(state, st) : new Set<string>();
       for (let k = rs.projects.length; k < teamsOf(rs) && mine.length < AI_BUDGET; k++) {
-        const t = suggestResearch(sim, sim.focus, rate, need);
+        const t = suggestResearch(sim, sim.focus, rate, need, idle);
         if (!t) break;
         const env: Envelope = { issuer: st.id, cmd: { type: 'research', op: 'start', tech: t.id } };
         if (!validateCommand(state, env).ok) break;

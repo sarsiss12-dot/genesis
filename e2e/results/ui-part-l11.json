@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-24T19:37:10.317Z",
+  "when": "2026-12-24T19:50:20.972Z",
   "commit": "x",
   "parts": [
     "l11"
@@ -24,7 +24,7 @@
     {
       "name": "l11 (640x360): light alloy names the lock with the whole path and offers the research, its three recipes say the same",
       "ok": true,
-      "detail": "Henüz üretilemez. Nedeni ve çözümü:araştırma gerekli: Temel jeoloji → Kaya kesme ve emiş → Fırın ve takım tezgâhı → Hafif alaşımlarAraştır (4)0 t depolarda0 t ayrılmış0 t yolda0 t toplam+0 −0 t/saYapı"
+      "detail": "Henüz üretilemez. Nedeni ve çözümü:araştırma gerekli: Temel jeoloji → Kaya kesme ve emiş → Fırın ve takım tezgâhı → Hafif alaşımlarAraştır (4)Ağaçta gör0 t depolarda0 t ayrılmış0 t yolda0 t toplam+0 −"
     },
     {
       "name": "l11 (640x360): sixteen details fit the screen at HUD 70, 100 and 120 %: no overflow, buttons large enough",
@@ -74,7 +74,7 @@
     {
       "name": "l11 (863x360): light alloy names the lock with the whole path and offers the research, its three recipes say the same",
       "ok": true,
-      "detail": "Henüz üretilemez. Nedeni ve çözümü:araştırma gerekli: Temel jeoloji → Kaya kesme ve emiş → Fırın ve takım tezgâhı → Hafif alaşımlarAraştır (4)0 t depolarda0 t ayrılmış0 t yolda0 t toplam+0 −0 t/saYapı"
+      "detail": "Henüz üretilemez. Nedeni ve çözümü:araştırma gerekli: Temel jeoloji → Kaya kesme ve emiş → Fırın ve takım tezgâhı → Hafif alaşımlarAraştır (4)Ağaçta gör0 t depolarda0 t ayrılmış0 t yolda0 t toplam+0 −"
     },
     {
       "name": "l11 (863x360): sixteen details fit the screen at HUD 70, 100 and 120 %: no overflow, buttons large enough",

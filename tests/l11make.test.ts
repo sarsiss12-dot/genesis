@@ -71,7 +71,7 @@ describe('LOJİSTİK-1.1 A: what the detail tells', () => {
     // What is running or queued is not offered again.
     for (const [k, tech] of (g.act as { techs: string[] }).techs.entries()) s.submit({ issuer: my(s).st.id, cmd: { type: 'research', op: k ? 'queue' : 'start', tech } as unknown as Command });
     s.run(1);
-    expect(view(s, 'alloy').gaps.find((x) => x.id === 'tech')!.act).toEqual({ kind: 'research', techs: [], running: true });
+    expect(view(s, 'alloy').gaps.find((x) => x.id === 'tech')!.act).toEqual({ kind: 'research', techs: [], running: true, goal: 'B_ALLOYS' });
   });
   it('steel without a refinery proposes one on an own tile; with the tap it is built and the reason goes', () => {
     const s = world();

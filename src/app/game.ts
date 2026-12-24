@@ -42,7 +42,7 @@ import { LifePanel } from './lifePanel';
 import { EconomyPanel, type EconomyTab } from './economyPanel';
 import type { Goto } from './materialLink';
 import { DiscoveryNotice, type Find } from './discovery';
-import { Hud } from './hud';
+import { Hud, MODULES } from './hud';
 import { hitMark, MARK_HIT } from './veins';
 import { deepDepth } from './labels';
 import { deepScanLock, digBlock, isAssayed, MATERIAL_LABEL, surveyTicks } from '../sim/economy';
@@ -195,7 +195,27 @@ export class Game {
     if (this.hudUi.closeDrop()) return;
     if (!this.details.classList.contains('hidden')) return this.closeDetails();
     if (this.economyPanel.closeMaterial()) return;
+    const r = this.hudUi.researchUi;
+    if (this.hudUi.activeModule() === 'research' && r.back) return r.back.go();
     this.hudUi.openModule(null);
+  }
+  /** BİLİM-1: open the research screen from a named place; its "Geri" leads there again. */
+  private toResearch(tech?: string): void {
+    const ui = this.hudUi.researchUi;
+    const t = tech ? TECH.get(tech) : undefined;
+    const was = this.hudUi.activeModule();
+    if (was !== 'research') {
+      const eco = this.economyPanel.open ? this.economyPanel.spot() : null;
+      const label = eco?.label ?? (was ? MODULES.find((m) => m.id === was)!.label : this.selection?.kind === 'sector' ? `Karo ${this.selection.index}` : 'Harita');
+      const go = (): void => {
+        this.hudUi.openModule(eco ? null : was, true);
+        eco?.back();
+        this.hudUi.syncModules();
+      };
+      ui.back = { label, go };
+    }
+    if (t) Object.assign(ui, { tree: t.tree, open: t.id, side: 'tech', filter: 'all', find: '' });
+    this.hudUi.openModule('research', true);
   }
 
   /** LOJİSTİK-1.1: where a named matter or a proposal leads (materialLink). */
@@ -212,11 +232,8 @@ export class Game {
       this.selection = { kind: 'sector', bodyId, index: g.sector };
       this.focusSurface(bodyId, g.sector);
     } else if (g.to === 'tech') {
-      const t = TECH.get(g.tech);
-      if (!t) return;
-      Object.assign(this.hudUi.researchUi, { tree: t.tree, open: t.id, filter: 'all', jump: 'tree' });
-      this.hudUi.openModule('research', true);
-    } else if (g.panel === 'research') this.hudUi.openModule('research', true);
+      if (TECH.has(g.tech)) this.toResearch(g.tech);
+    } else if (g.panel === 'research') this.toResearch();
     else if (g.panel === 'work') {
       this.hudUi.openModule('species', true);
       this.lifePanel.tab = 'work';

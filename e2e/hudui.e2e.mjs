@@ -194,7 +194,7 @@ export async function runHudUi(browser, baseUrl, outDir, check) {
       await click(page, page.locator('#hud-drop').getByRole('button', { name: 'Araştırma', exact: true }), t);
     }
     await wait(page);
-    const rp0 = await page.evaluate(() => ({ text: document.getElementById('module-panel').innerText, econ: window.__genesis.game.economyPanel.open, tabs: document.querySelectorAll('#module-panel [data-tree]').length, techs: document.querySelectorAll('#module-panel [data-tech]').length }));
+    const rp0 = await page.evaluate(() => ({ text: document.getElementById('module-panel').innerText, econ: window.__genesis.game.economyPanel.open, tabs: document.querySelectorAll('#module-panel [data-tree]').length, pools: [...document.querySelectorAll('#module-panel [data-pool]')].map((x) => x.title), techs: document.querySelectorAll('#module-panel [data-tech]').length }));
     await click(page, page.locator('#module-panel [data-role="start-suggested"]'), t);
     await page.evaluate(() => window.__genesis.game.setSpeed(10));
     await page.waitForFunction(() => window.__genesis.game.state.states.find((x) => x.id === window.__genesis.game.player).research.projects.length > 0, null, { timeout: 8000 }).catch(() => {});
@@ -222,9 +222,10 @@ export async function runHudUi(browser, baseUrl, outDir, check) {
     check(`hud (${n}): research dependency graph — nodes with status, AND/OR edges, lanes; a node opens its detail; zoom in; pans inside its box (F6.2-04)`, g0.nodes >= 5 && g0.edges >= 3 && g0.lanes >= 1 && gB.nodes >= 10 && gD.detail && gD.open === nodeId && Number(gZ.w) > Number(gB.w) && gZ.h <= 1, JSON.stringify({ g0, gBn: gB.nodes, gBw: gB.w, gD, gZ }));
     if (n === 'pc') await page.screenshot({ path: `${SHOTS}05-research-pc.png` });
     else await page.screenshot({ path: `${SHOTS}05-research-${n}.png` });
-    check(`hud (${n}): research panel shows pools, three tree tabs and the catalogue; the suggested project starts by command; panel fits`, /Biyolojik/.test(rp0.text) && /Teknik/.test(rp0.text) && /Uzaysal/.test(rp0.text) && rp0.tabs === 3 && rp0.techs >= 5 && !rp0.econ && rp1.projects.length === 1 && rp1.panel === 1 && rp1.r.inside && rp1.r.h <= 1, JSON.stringify({ tabs: rp0.tabs, techs: rp0.techs, rp1 }));
+    check(`hud (${n}): research panel shows pools, three tree tabs and the catalogue; the suggested project starts by command; panel fits`, /^Biyolojik.*Teknik.*Uzaysal/.test(rp0.pools.join(' ')) && rp0.pools.every((x) => /stok \d+, günde \+\d+/.test(x)) && rp0.tabs === 3 && rp0.techs >= 5 && !rp0.econ && rp1.projects.length === 1 && rp1.panel === 1 && rp1.r.inside && rp1.r.h <= 1, JSON.stringify({ tabs: rp0.tabs, techs: rp0.techs, rp1 }));
 
-    // --- map overlays
+    // --- map overlays (BİLİM-1: research fills the screen, so it is closed by its fixed cross first)
+    await click(page, page.locator('#module-panel .close').first(), t);
     await click(page, page.locator('[data-module="map"]'), t);
     await wait(page, 150);
     // K2-1: the resource layer is already on in species worlds; a second tap would turn it off.

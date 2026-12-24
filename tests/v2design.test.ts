@@ -308,8 +308,8 @@ describe('ARAÇ-TASARIM-2 host, drafts, saves, views', () => {
     };
     expect(why({ part: 'd_horn' })).toContain('Biyo-organik');
     expect(why({ part: 'd_keel', on: 'belly', y: -100 })).toContain('uyumsuz');
-    expect(why({ part: 'd_dome', y: 700 })).toContain('B_MATERIALS');
-    expect(why({ part: 'm_optic', y: 900 })).toContain('C_OPTICS');
+    expect(why({ part: 'd_dome', y: 700 })).toContain('araştırma gerekli: Malzeme fiziği');
+    expect(why({ part: 'm_optic', y: 900 })).toContain('araştırma gerekli: Optik algılama');
     expect(why({ part: 'm_tank_s', mat: 'alloy', x: 250, y: 780 })).toContain('araştırma');
     expect(why({ part: 'd_facet', y: 750 })).toContain('kimyası');
     expect(why({ y: 1500 })).toContain('değmiyor');

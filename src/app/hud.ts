@@ -498,6 +498,9 @@ export class Hud {
     if (g.economyPanel.open) g.economyPanel.toggle(false);
     this.modPanel.classList.add('hidden');
     this.module = null;
+    if (id !== 'research' || !force) this.researchUi.back = null;
+    // The view starts where it was left, or at the technology a link names.
+    if (id === 'research') this.researchUi.jump = 'tree';
     if (id === null || id === was) return this.syncModules();
     if (id === 'build') g.economyPanel.toggle(true, 'build');
     else if (id === 'economy') g.economyPanel.toggle(true, g.economyPanel.tab === 'build' || g.economyPanel.tab === 'zones' ? 'make' : g.economyPanel.tab);
@@ -574,7 +577,7 @@ export class Hud {
   }
 
   // ------------------------------------------------------------ research (F5.0-05)
-  readonly researchUi: ResearchUi = { tree: 'planet', open: null, filter: 'all', jump: null };
+  readonly researchUi: ResearchUi = { tree: 'planet', open: null, filter: 'all', jump: 'tree', side: null, back: null };
   private researchKey = '';
   renderResearchPanel(force = false): void {
     if (this.module !== 'research') return;

@@ -1,0 +1,8 @@
+== land/3000/saha ctrl "human"
+start {"workshop":1,"storage":2,"solar":3,"battery":2,"pylon":6,"tank":1,"farm":2,"housing":6,"mine":1,"admin":1,"pump":1} stock {"silicate":2000,"carbon":200,"iron":800,"copper":112,"steel":150,"wire":60}
+g0.1 yapı {"workshop":1,"storage":2,"solar":3,"battery":2,"pylon":6,"tank":1,"farm":2,"housing":6,"mine":1,"admin":1,"pump":1} stok {"silicate":2000,"carbon":200,"iron":800,"copper":136,"steel":150,"wire":40}
+   tesis workshop:Bileşen: girdi komplekste yok, taşınması bekleniyor maden copper:12
+   Yapısal alaşım 0/100 null [refinery] rafineri yok: yapısal alaşım üretilemiyor → {"kind":"build","building":"refinery","sector":0,"ok":true,"reason":null,"cost":{"silicate":60,"iron":40}}
+   Hafif alaşım 0/50 null [tech] araştırma gerekli: Temel jeoloji → Verimli çıkarım → Verimli rafinaj → Hafif alaşımlar → {"kind":"research","techs":[],"running":true}
+   Bileşen 0/50 28 [haul] atölye: Bileşen: girdi komplekste yok, taşınması bekleniyor → {"kind":"open","panel":"haul"}
+bitti (saat): {"components":52,"steel":83,"?":360,"alloy":750}  kalan yok

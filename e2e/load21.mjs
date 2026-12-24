@@ -77,12 +77,13 @@ async function run(url, build, c, ready) {
     await minute();
   } else if (!ready) {
     await tap('[data-module="research"]', true);
+    if (await page.locator('[data-role="rp-view"]').textContent() === 'Liste') await tap('[data-role="rp-view"]');
     for (const t of techs) {
       await tap(`#module-panel [data-tree="${t === 'A_BIOMASS' ? 'life' : 'planet'}"]`, true);
       // The row opens the technology; its card has the start (or queue) button.
       if (await tap(`#module-panel [data-role="tree"] [data-tech="${t}"] .rp-name`)) {
         const go = page.locator('#module-panel [data-role="rp-graph-detail"] button');
-        const now = go.filter({ hasText: /^Başlat$/ });
+        const now = go.filter({ hasText: /^Araştır$/ });
         await tap((await now.count()) && !(await now.first().isDisabled()) ? now : go.filter({ hasText: /^Kuyruğa ekle$/ }));
       }
       await minute();

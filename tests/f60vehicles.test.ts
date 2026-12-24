@@ -90,7 +90,7 @@ describe('F6.0-01/02 catalogue, blueprints, revisions', () => {
     st.research!.done = [...new Set([...st.research!.done, VEHICLE_TECH])].sort();
     // The sampler needs geology unless the species started with it.
     const geo = st.research!.done.includes('B_GEOLOGY');
-    expect(designIssues(x.s.state, st, 'land', 'mechanical', scoutParts(x)).some((m) => m.includes('B_GEOLOGY'))).toBe(!geo);
+    expect(designIssues(x.s.state, st, 'land', 'mechanical', scoutParts(x)).some((m) => m.includes('araştırma gerekli: Temel jeoloji'))).toBe(!geo);
     expect(designIssues(x.s.state, st, 'land', 'mechanical', { hull: 'm_frame' }).join(' ')).toContain('yuvası boş');
     expect(designIssues(x.s.state, st, 'land', 'mechanical', { ...scoutParts(x), hull: 'b_carapace' }).join(' ')).toContain('Biyo-organik');
     expect(designIssues(x.s.state, st, 'sub', 'mechanical', { hull: 'm_sealed', drive: 'm_screw', power: 'm_cells', tank: 'm_tank_s' }).join(' ')).toContain('basınç');

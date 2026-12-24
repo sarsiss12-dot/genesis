@@ -1,0 +1,76 @@
+{
+ "s0": {
+  "full": true,
+  "pools": [
+   "Biyolojik24 +1/sa",
+   "Teknik24 +1/sa",
+   "Uzaysal24 +1/sa"
+  ],
+  "tabs": [
+   "Uzay 0/9",
+   "Gezegen 2/19",
+   "Yaşam ve İleri Bilimler 2/7"
+  ],
+  "nodes": 35,
+  "lanes": 11,
+  "pictures": 35,
+  "bare": 0
+ },
+ "at": {
+  "space": {
+   "n": 4,
+   "own": 4,
+   "sel": "true"
+  },
+  "planet": {
+   "n": 5,
+   "own": 5,
+   "sel": "true"
+  },
+  "life": {
+   "n": 4,
+   "own": 4,
+   "sel": "true"
+  }
+ },
+ "par": [
+  {
+   "tech": "B_GEOLOGY",
+   "n": 12
+  },
+  {
+   "tech": "A_HUSBANDRY",
+   "n": 12
+  },
+  {
+   "tech": "C_OBSERVATION",
+   "n": 12
+  }
+ ],
+ "sizes": [
+  {
+   "k": 70,
+   "off": 0,
+   "cover": 0,
+   "small": 0,
+   "graph": 247,
+   "wide": 0
+  },
+  {
+   "k": 120,
+   "off": 0,
+   "cover": 0,
+   "small": 0,
+   "graph": 169,
+   "wide": 0
+  },
+  {
+   "k": 100,
+   "off": 0,
+   "cover": 0,
+   "small": 0,
+   "graph": 200,
+   "wide": 0
+  }
+ ]
+}

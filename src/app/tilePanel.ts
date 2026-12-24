@@ -19,7 +19,7 @@ import type { Envelope } from '../sim/commands';
 import { BUILDING_STYLE, cardPreview, type Ghost } from './render';
 import { figures } from './activity';
 import { matText, ORDER_LABEL } from './economyPanel';
-import { costRow } from './materialLink';
+import { costRow, techLinks } from './materialLink';
 import { addFacts, factLine, factTile, num, tiles, type Tile } from './effects';
 import { BUILDING_WHAT } from './labels';
 import { mineCard } from './mineCard';
@@ -456,6 +456,7 @@ export class TilePanel {
     need.push({ icon: 'build', value: `${p.places[0]}/${p.places[1]}`, label: 'modül' });
     tiles(pane, need, 'tp-plan');
     if (!p.ok && p.reason) el(pane, 'p', 'warn', p.reason, 'tp-why');
+    if (!p.ok) techLinks(pane, p.reason);
     if (p.grid && !p.gridPlan && p.grid.kind !== 'connected') el(pane, 'p', 'warn', `Şebeke: ${p.grid.text}`, 'tp-grid');
     const more = this.fold(pane, 'plan', 'Ayrıntılar');
     el(more, 'p', 'hint', `iş ${nf(p.work)} kişi-sa${p.depot ? ` · ekip deposu s${p.depot.sector} (yol ~${p.depot.travelH} sa)` : ''}`, 'tp-work');

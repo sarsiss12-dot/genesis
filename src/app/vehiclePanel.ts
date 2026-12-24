@@ -14,6 +14,8 @@ import { DESIGN_SCHEMA, extrasShape, MATS, MAT_SLOTS, NOMINAL, qualityMix } from
 import { fitShape, PIECE_MAX } from '../sim/pieces';
 import { commandOf, fromTemplate, handMade, lay, open, put, resetPlaces, setMat, sheetFrom, sheetLook, sheetOf, step, swap, type Past, type Sheet } from './designEdit';
 import { DesignEditor } from './designEditor';
+import { techLinks } from './materialLink';
+import { TECH } from '../sim/research';
 import { cargoText, fitText, PCT, qualityText, rawText, statsLine } from './designText';
 import { advised, estimate, figuresAt, rawBill, readyTemplates, roleScore, TEMPLATE_LABEL } from '../sim/design';
 import { finalList, products } from './producePanel';
@@ -254,7 +256,7 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
     sel.setAttribute('aria-label', `${SLOT_LABEL[slot]} yuvası`);
     sel.appendChild(el('option', undefined, '(boş)')).value = '';
     for (const p of PARTS.filter((q) => q.slot === slot && q.style === style && q.classes.includes(ui.cls))) {
-      const lock = p.tech && !st.research?.done.includes(p.tech) ? ` — kilitli (${p.tech})` : '';
+      const lock = p.tech && !st.research?.done.includes(p.tech) ? ` — kilitli (${TECH.get(p.tech)!.name})` : '';
       const o = sel.appendChild(el('option', undefined, `${p.name}${lock}`));
       o.value = p.id;
       o.selected = parts[slot] === p.id;
@@ -331,7 +333,7 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
   if (issues.length) {
     const ul = info.appendChild(el('ul', 'vp-issues'));
     ul.dataset.role = 'vp-issues';
-    for (const m of issues) ul.appendChild(el('li', undefined, m));
+    for (const m of issues) techLinks(ul.appendChild(el('li', undefined, m)), m);
   } else info.appendChild(el('p', 'hint', suits.ok === false ? '✓ Parçalar geçerli: kaydedilebilir, uygun havası olan bir gezegende üretilir.' : '✓ Tasarım geçerli: kaydedilebilir.')).dataset.role = 'vp-ok';
   // The figures stay above the parts, so a swap is seen at once on a small screen.
   panel.appendChild(grid);

@@ -1,0 +1,210 @@
+{
+  "when": "2026-12-24T19:49:09.452Z",
+  "commit": "x",
+  "parts": [
+    "b1"
+  ],
+  "chromium": "158.0.8127.88",
+  "results": [
+    {
+      "name": "b1 (640x360): a full screen with three pools (stock and rate an hour), three trees and one graph of 35 pictures, no two the same",
+      "ok": true,
+      "detail": "{\"full\":true,\"pools\":[\"Biyolojik24 +1/sa\",\"Teknik24 +1/sa\",\"Uzaysal24 +1/sa\"],\"tabs\":[\"Uzay 0/9\",\"Gezegen 2/19\",\"Yaşam ve İleri Bilimler 2/7\"],\"nodes\":35,\"lanes\":11,\"pictures\":35,\"bare\":0}"
+    },
+    {
+      "name": "b1 (640x360): a tab brings its tree into view",
+      "ok": true,
+      "detail": "{\"space\":{\"n\":4,\"own\":4,\"sel\":\"true\"},\"planet\":{\"n\":5,\"own\":5,\"sel\":\"true\"},\"life\":{\"n\":4,\"own\":4,\"sel\":\"true\"}}"
+    },
+    {
+      "name": "b1 (640x360): a locked technology names its missing prerequisite, the whole way, its two prices, what it opens and how long it would take; its card stays in view",
+      "ok": true,
+      "detail": "{\"state\":\"🔒 Kilitli · Gezegen › Sanayi\",\"opens\":[\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"recipe\"],\"pre\":\"Önkoşul: ✗ Fırın ve takım tezgâhı\",\"way\":\"Bütün yol: Temel jeoloji → Kaya kesme ve emiş → Fırın ve takım tezgâhı → Hafif alaşımlar\",\"cost\":\"Maliyet: 130 Teknik (stok 24)\",\"eta\":\"Başlarsa biter: ≈ 14 gün 5 sa · önkoşullarla 25 Biyolojik + 365 Teknik\",\"cap\":\"Laboratuvar: 0/0 bilim insanı · 0 kW · 6 iş/sa, bir ekip en çok 12\",\"chain\":\"Önkoşulları sırala (4)\",\"seen\":true}"
+    },
+    {
+      "name": "b1 (640x360): nothing is ordered before the tap; \"Önkoşulları sırala\" orders the way with the technology last",
+      "ok": true,
+      "detail": "[[\"B_GEOLOGY\"],[\"B_EXTRACTION\",\"B_REFINING\",\"B_ALLOYS\"]]"
+    },
+    {
+      "name": "b1 (640x360): several branches move side by side, each with its own progress in the strip",
+      "ok": true,
+      "detail": "{\"par\":[{\"tech\":\"B_GEOLOGY\",\"n\":12},{\"tech\":\"A_HUSBANDRY\",\"n\":12},{\"tech\":\"C_OBSERVATION\",\"n\":12}],\"strip\":[\"Temel jeoloji%30\",\"Kapalı yetiştirme%15\",\"Gözlem%40\"]}"
+    },
+    {
+      "name": "b1 (640x360): scroll and zoom stay where they are through ticks at 10x",
+      "ok": true,
+      "detail": "{\"v0\":{\"l\":90,\"t\":626,\"w\":1001,\"max\":1663,\"zoom\":1100},\"v1\":{\"l\":90,\"t\":626,\"w\":1001,\"max\":1663,\"zoom\":1100}}"
+    },
+    {
+      "name": "b1 (640x360): two fingers zoom the graph",
+      "ok": true,
+      "detail": "{\"l\":0,\"t\":239,\"w\":467,\"max\":669,\"zoom\":513}"
+    },
+    {
+      "name": "b1 (640x360): one tap fits the graph to the width: no sideways scroll is needed",
+      "ok": true,
+      "detail": "{\"over\":0,\"zoom\":681}"
+    },
+    {
+      "name": "b1 (640x360): a search dims the rest of the graph, finds what is opened too, and the list and the state filter show the same",
+      "ok": true,
+      "detail": "{\"found\":[\"C_OPTICS\",\"C_SONAR\",\"B_GEOLOGY\",\"B_DEEP_SURVEY\",\"C_VEHICLES\",\"A_BIOMASS\"],\"rows\":[\"C_OPTICS\",\"C_SONAR\",\"B_GEOLOGY\",\"B_DEEP_SURVEY\",\"C_VEHICLES\",\"A_BIOMASS\"],\"open\":[\"available\",\"available\",\"available\",\"available\",\"available\"]}"
+    },
+    {
+      "name": "b1 (640x360): the plan locks a team, gives a tree precedence, pauses, and goes back to the automatic share",
+      "ok": true,
+      "detail": "{\"pl\":{\"prio\":\"life\",\"p\":{\"tech\":\"B_GEOLOGY\",\"paid\":{\"bio\":0,\"tech\":18,\"space\":0},\"paused\":true,\"lock\":true},\"q\":[\"B_EXTRACTION\",\"B_REFINING\",\"B_ALLOYS\"]},\"pl2\":{\"prio\":null,\"p\":{\"tech\":\"B_GEOLOGY\",\"paid\":{\"bio\":0,\"tech\":19,\"space\":0},\"paused\":false}}}"
+    },
+    {
+      "name": "b1 (640x360): the centre says honestly that there is no laboratory yet and what people do without",
+      "ok": true,
+      "detail": "Araştırma merkeziLaboratuvar yok · 0/0 bilim insanı · 0 kWİnşa › Bilim: biyoloji laboratuvarı Biyolojik, teknik laboratuvar Teknik, gözlemevi (Gözlem araştırması) Uzaysal bilim üretir. Laboratuvar başka role çevrilebilir.Saatte 6 puanlık iş yapılabilir; bir ekip en çok 12. 3 ekip yan yana çalışır (h"
+    },
+    {
+      "name": "b1 (640x360): at HUD 70, 100 and 120 % every button is on the screen, uncovered and can be tapped, and the graph keeps its room",
+      "ok": true,
+      "detail": "[{\"k\":70,\"off\":0,\"cover\":0,\"small\":0,\"graph\":247,\"wide\":0},{\"k\":120,\"off\":0,\"cover\":0,\"small\":0,\"graph\":169,\"wide\":0},{\"k\":100,\"off\":0,\"cover\":0,\"small\":0,\"graph\":200,\"wide\":0}]"
+    },
+    {
+      "name": "b1 (640x360): the fixed cross closes the screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b1 (screen-640): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b1 (863x360): a full screen with three pools (stock and rate an hour), three trees and one graph of 35 pictures, no two the same",
+      "ok": true,
+      "detail": "{\"full\":true,\"pools\":[\"Biyolojik24 +1/sa\",\"Teknik24 +1/sa\",\"Uzaysal24 +1/sa\"],\"tabs\":[\"Uzay 0/9\",\"Gezegen 2/19\",\"Yaşam ve İleri Bilimler 2/7\"],\"nodes\":35,\"lanes\":11,\"pictures\":35,\"bare\":0}"
+    },
+    {
+      "name": "b1 (863x360): a tab brings its tree into view",
+      "ok": true,
+      "detail": "{\"space\":{\"n\":4,\"own\":4,\"sel\":\"true\"},\"planet\":{\"n\":5,\"own\":5,\"sel\":\"true\"},\"life\":{\"n\":4,\"own\":4,\"sel\":\"true\"}}"
+    },
+    {
+      "name": "b1 (863x360): a locked technology names its missing prerequisite, the whole way, its two prices, what it opens and how long it would take; its card stays in view",
+      "ok": true,
+      "detail": "{\"state\":\"🔒 Kilitli · Gezegen › Sanayi\",\"opens\":[\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"recipe\"],\"pre\":\"Önkoşul: ✗ Fırın ve takım tezgâhı\",\"way\":\"Bütün yol: Temel jeoloji → Kaya kesme ve emiş → Fırın ve takım tezgâhı → Hafif alaşımlar\",\"cost\":\"Maliyet: 130 Teknik (stok 24)\",\"eta\":\"Başlarsa biter: ≈ 14 gün 5 sa · önkoşullarla 25 Biyolojik + 365 Teknik\",\"cap\":\"Laboratuvar: 0/0 bilim insanı · 0 kW · 6 iş/sa, bir ekip en çok 12\",\"chain\":\"Önkoşulları sırala (4)\",\"seen\":true}"
+    },
+    {
+      "name": "b1 (863x360): nothing is ordered before the tap; \"Önkoşulları sırala\" orders the way with the technology last",
+      "ok": true,
+      "detail": "[[\"B_GEOLOGY\"],[\"B_EXTRACTION\",\"B_REFINING\",\"B_ALLOYS\"]]"
+    },
+    {
+      "name": "b1 (863x360): several branches move side by side, each with its own progress in the strip",
+      "ok": true,
+      "detail": "{\"par\":[{\"tech\":\"B_GEOLOGY\",\"n\":12},{\"tech\":\"A_HUSBANDRY\",\"n\":12},{\"tech\":\"C_OBSERVATION\",\"n\":12}],\"strip\":[\"Temel jeoloji%30\",\"Kapalı yetiştirme%15\",\"Gözlem%40\"]}"
+    },
+    {
+      "name": "b1 (863x360): scroll and zoom stay where they are through ticks at 10x",
+      "ok": true,
+      "detail": "{\"v0\":{\"l\":90,\"t\":626,\"w\":1001,\"max\":1663,\"zoom\":1100},\"v1\":{\"l\":90,\"t\":626,\"w\":1001,\"max\":1663,\"zoom\":1100}}"
+    },
+    {
+      "name": "b1 (863x360): two fingers zoom the graph",
+      "ok": true,
+      "detail": "{\"l\":0,\"t\":239,\"w\":467,\"max\":669,\"zoom\":513}"
+    },
+    {
+      "name": "b1 (863x360): one tap fits the graph to the width: no sideways scroll is needed",
+      "ok": true,
+      "detail": "{\"over\":0,\"zoom\":926}"
+    },
+    {
+      "name": "b1 (863x360): a search dims the rest of the graph, finds what is opened too, and the list and the state filter show the same",
+      "ok": true,
+      "detail": "{\"found\":[\"C_OPTICS\",\"C_SONAR\",\"B_GEOLOGY\",\"B_DEEP_SURVEY\",\"C_VEHICLES\",\"A_BIOMASS\"],\"rows\":[\"C_OPTICS\",\"C_SONAR\",\"B_GEOLOGY\",\"B_DEEP_SURVEY\",\"C_VEHICLES\",\"A_BIOMASS\"],\"open\":[\"available\",\"available\",\"available\",\"available\",\"available\"]}"
+    },
+    {
+      "name": "b1 (863x360): the plan locks a team, gives a tree precedence, pauses, and goes back to the automatic share",
+      "ok": true,
+      "detail": "{\"pl\":{\"prio\":\"life\",\"p\":{\"tech\":\"B_GEOLOGY\",\"paid\":{\"bio\":0,\"tech\":18,\"space\":0},\"paused\":true,\"lock\":true},\"q\":[\"B_EXTRACTION\",\"B_REFINING\",\"B_ALLOYS\"]},\"pl2\":{\"prio\":null,\"p\":{\"tech\":\"B_GEOLOGY\",\"paid\":{\"bio\":0,\"tech\":19,\"space\":0},\"paused\":false}}}"
+    },
+    {
+      "name": "b1 (863x360): the centre says honestly that there is no laboratory yet and what people do without",
+      "ok": true,
+      "detail": "Araştırma merkeziLaboratuvar yok · 0/0 bilim insanı · 0 kWİnşa › Bilim: biyoloji laboratuvarı Biyolojik, teknik laboratuvar Teknik, gözlemevi (Gözlem araştırması) Uzaysal bilim üretir. Laboratuvar başka role çevrilebilir.Saatte 6 puanlık iş yapılabilir; bir ekip en çok 12. 3 ekip yan yana çalışır (h"
+    },
+    {
+      "name": "b1 (863x360): at HUD 70, 100 and 120 % every button is on the screen, uncovered and can be tapped, and the graph keeps its room",
+      "ok": true,
+      "detail": "[{\"k\":70,\"off\":0,\"cover\":0,\"small\":0,\"graph\":247,\"wide\":0},{\"k\":120,\"off\":0,\"cover\":0,\"small\":0,\"graph\":169,\"wide\":0},{\"k\":100,\"off\":0,\"cover\":0,\"small\":0,\"graph\":200,\"wide\":0}]"
+    },
+    {
+      "name": "b1 (863x360): the fixed cross closes the screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b1 (screen-863): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b1 link (640x360): the lock of the light alloy leads to its technology; \"Geri\" returns to the light alloy",
+      "ok": true,
+      "detail": "{\"to\":\"B_ALLOYS\",\"back\":\"‹ Hafif alaşım\",\"closed\":true}"
+    },
+    {
+      "name": "b1 link (640x360): the system's back returns there as well",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b1 link (640x360): a locked building leads to the technology that opens it, and back to the building list",
+      "ok": true,
+      "detail": "{\"t2\":\"C_OBSERVATION\",\"opens\":\"Açar: Gözlemevi bina\",\"tab\":\"true\"}"
+    },
+    {
+      "name": "b1 (link): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b1 gear (land): knowing alone fits nothing; a tap orders the equipment, which is worked at and then stands on its module",
+      "ok": true,
+      "detail": "{\"rate0\":\"[\\\"landRig\\\",\\\"ecoStation\\\",\\\"landRig\\\",\\\"ecoStation\\\",\\\"ecoStation\\\",\\\"ecoStation\\\",\\\"ecoStation\\\"]\",\"ord\":[[\"greenhouse\",10000,0]],\"have\":{\"fits\":[[\"workshop\",\"landRig\"],[\"admin\",\"ecoStation\"],[\"admin\",\"landRig\"],[\"farm\",\"ecoStation\"],[\"farm\",\"greenhouse\"],[\"farm\",\"ecoStation\"],[\"farm\",\"ecoStation\"],[\"farm\",\"ecoStation\"]],\"left\":0}}"
+    },
+    {
+      "name": "b1 gear (land): a laboratory turns to another science for its price and time, after a second tap",
+      "ok": true,
+      "detail": "{\"info\":\"Teknik laboratuvar → Biyoloji laboratuvarı: 36 silikat (taş), 9 yapısal alaşım · ~16 sa. Süre boyunca eski işini yapar.\",\"now\":[\"biolab\"]}"
+    },
+    {
+      "name": "b1 gear (land): the centre lists the laboratories with crew and power",
+      "ok": true,
+      "detail": "[\"1 × Biyoloji laboratuvarıBiyolojik · kadro %20 · enerji %100\"]"
+    },
+    {
+      "name": "b1 (gear-land): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b1 gear (sea-bio): knowing alone fits nothing; a tap orders the equipment, which is worked at and then stands on its module",
+      "ok": true,
+      "detail": "{\"rate0\":\"[\\\"seaRig\\\",\\\"ecoStation\\\",\\\"seaRig\\\",\\\"ecoStation\\\",\\\"ecoStation\\\",\\\"ecoStation\\\",\\\"ecoStation\\\",\\\"ecoStation\\\",\\\"ecoStation\\\"]\",\"ord\":[[\"greenhouse\",10000,0],[\"greenhouse\",1000,0],[\"greenhouse\",1000,0]],\"have\":{\"fits\":[[\"workshop\",\"seaRig\"],[\"admin\",\"ecoStation\"],[\"admin\",\"seaRig\"],[\"ranch\",\"ecoStation\"],[\"ranch\",\"greenhouse\"],[\"ranch\",\"ecoStation\"],[\"ranch\",\"greenhouse\"],[\"ranch\",\"ecoStation\"],[\"ranch\",\"greenhouse\"],[\"ranch\",\"ecoStation\"],[\"ranch\",\"ecoStation\"],[\"ranch\",\"ecoStation\"]],\"left\":0}}"
+    },
+    {
+      "name": "b1 gear (sea-bio): a laboratory turns to another science for its price and time, after a second tap",
+      "ok": true,
+      "detail": "{\"info\":\"Teknik laboratuvar → Biyoloji laboratuvarı: 36 silikat (taş), 9 yapısal alaşım · ~16 sa. Süre boyunca eski işini yapar.\",\"now\":[\"biolab\"]}"
+    },
+    {
+      "name": "b1 gear (sea-bio): the centre lists the laboratories with crew and power",
+      "ok": true,
+      "detail": "[\"1 × Biyoloji laboratuvarıBiyolojik · kadro %20 · enerji %100\"]"
+    },
+    {
+      "name": "b1 (gear-sea): no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

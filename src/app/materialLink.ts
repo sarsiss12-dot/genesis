@@ -6,6 +6,7 @@ import { MATERIAL_LABEL } from '../sim/economy';
 import type { Envelope } from '../sim/commands';
 import type { GapAct } from '../sim/finals';
 import type { Colony, Material, MaterialMap, PoliticalState } from '../sim/types';
+import { TECH } from '../sim/research';
 import { BUILDING_STYLE } from './render';
 
 export type Goto = { to: 'material'; m: Material } | { to: 'panel'; panel: 'haul' | 'work' | 'grid' | 'queue' | 'research' } | { to: 'tech'; tech: string } | { to: 'tile'; sector: number; layer: 'surface' | 'underground' };
@@ -25,6 +26,27 @@ export function matLink(p: HTMLElement, m: Material, text: string, short = false
     goTo({ to: 'material', m });
   };
   return b;
+}
+/** BİLİM-1: from what is locked to the technology that opens it (its card offers the research; "Geri" returns here). */
+export function techLink(p: HTMLElement, tech: string, text = ''): HTMLButtonElement {
+  const b = p.appendChild(document.createElement('button'));
+  const name = TECH.get(tech)!.name;
+  b.className = 'tech-link';
+  b.textContent = text || `⌬ ${name}`;
+  b.dataset.role = 'tech-link';
+  b.dataset.tech = tech;
+  b.title = `${name} teknolojisini araştırma ağacında göster`;
+  b.setAttribute('aria-label', b.title);
+  b.onclick = (e) => {
+    e.stopPropagation();
+    goTo({ to: 'tech', tech });
+  };
+  return b;
+}
+/** Technologies a reason names ("araştırma gerekli: …") as links behind it. */
+export function techLinks(p: HTMLElement, reason: string | null | undefined): void {
+  if (!reason || !/araştırma/i.test(reason)) return;
+  for (const t of TECH.values()) if (reason.includes(t.name)) techLink(p, t.id);
 }
 /** A price as links, what the stock does not cover first and marked with what is there. */
 export function costRow(p: HTMLElement, label: string, cost: MaterialMap, stock: MaterialMap | undefined, role = '', after = ''): HTMLElement {
@@ -54,11 +76,16 @@ const PANEL_WORD = { haul: 'Lojistiği göster', work: 'İşgücünü göster', 
 /** The button of a proposal. It gives an ordinary order, or leads to the place; nothing happens without the tap. */
 export function actButton(row: HTMLElement, a: GapAct, st: PoliticalState, col: Colony, send: (cmd: Envelope['cmd']) => void): void {
   if (a.kind === 'research') {
-    if (!a.techs.length) return void Object.assign(row.appendChild(document.createElement('span')), { className: 'hint', textContent: 'araştırılıyor' });
+    if (!a.techs.length) {
+      Object.assign(row.appendChild(document.createElement('span')), { className: 'hint', textContent: 'araştırılıyor' });
+      if (a.goal) techLink(row, a.goal, 'Ağaçta gör');
+      return;
+    }
     button(row, `Araştır${a.techs.length > 1 ? ` (${a.techs.length})` : ''}`, `${a.techs.length} teknolojiyi araştırma sırasına al`, () => {
       const idle = !st.research!.projects.length;
       a.techs.forEach((tech, k) => send({ type: 'research', op: idle && !k ? 'start' : 'queue', tech }));
     }, 'ep-act-research');
+    if (a.goal) techLink(row, a.goal, 'Ağaçta gör');
   } else if (a.kind === 'build') {
     const label = BUILDING_STYLE[a.building].label;
     button(row, `Kur: ${label}`, `${label} kur (s${a.sector}${a.layer ? ' yeraltı' : ''}; ${matsText(a.cost)})`, () => send({ type: 'build', bodyId: col.bodyId, sector: a.sector, building: a.building, ...(a.layer ? { layer: a.layer } : {}) }), 'ep-act-build', a.ok ? null : a.reason);

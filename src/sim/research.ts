@@ -77,42 +77,42 @@ const T = (id: string, branch: Branch, name: string, info: string, cost: Partial
 export const TECHS: readonly TechDef[] = [
   // Uzay
   T('C_OBSERVATION', 'sky', 'Gözlem', 'Gökyüzünü düzenli izlemenin yöntemi. Gözlemevi kurulabilir: Uzaysal bilim ve gök taraması.', { space: 30 }),
-  T('C_CELESTIAL', 'sky', 'Göksel ölçüm ve takip', 'Cisimlerin hızı ve yolu ölçülür: gözlemevleri yörüngeleri belirleyebilir. Geniş alan kamerası kurulabilir.', { space: 150, tech: 40 }, ['C_OBSERVATION']),
-  T('C_ASTRONOMY', 'sky', 'Uzay bilimi', 'Işığın bileşimi okunur: gözlemevine tayfölçer kurulabilir.', { space: 180, tech: 45 }, ['C_CELESTIAL']),
-  T('C_INSTRUMENTS', 'sky', 'Bilimsel aletler', 'Ayarlı aletler: derin tarama 1.200 m altındaki sinyalleri ayırt edebilir (karo yeniden taranır); laboratuvarlara hassas ölçüm takımı kurulabilir.', { space: 80, tech: 40 }, ['C_OBSERVATION', 'B_GEOLOGY']),
+  T('C_CELESTIAL', 'sky', 'Göksel ölçüm ve takip', 'Cisimlerin hızı ve yolu ölçülür: gözlemevleri yörüngeleri belirleyebilir. Geniş alan kamerası kurulabilir.', { space: 200, tech: 50 }, ['C_OBSERVATION']),
+  T('C_ASTRONOMY', 'sky', 'Uzay bilimi', 'Işığın bileşimi okunur: gözlemevine tayfölçer kurulabilir.', { space: 320, tech: 80 }, ['C_CELESTIAL']),
+  T('C_INSTRUMENTS', 'sky', 'Bilimsel aletler', 'Ayarlı aletler: derin tarama 1.200 m altındaki sinyalleri ayırt edebilir (karo yeniden taranır); laboratuvarlara hassas ölçüm takımı kurulabilir.', { space: 130, tech: 60 }, ['C_OBSERVATION', 'B_GEOLOGY']),
   T('C_OPTICS', 'sense', 'Optik algılama', 'Mercek ve ayna: araçlara optik algılayıcı takılır; donatım tezgâhı karadaki ekiplere optik takım verir.', { space: 80, tech: 20 }, ['C_OBSERVATION']),
   T('C_SONAR', 'sense', 'Akustik algılama (sonar)', 'Sesle görme: araçlara sonar takılır; donatım tezgâhı sıvıdaki ekiplere dinleme takımı verir.', { space: 60, bio: 30 }, [], ['C_OBSERVATION', 'A_ECOLOGY']),
-  T('C_FLIGHT', 'flight', 'Atmosferik uçuş', 'Uçak sınıfı: gövde, kanat ve pervane ya da canlı süzülen gövde (yeterli atmosferde). Yörüngeye çıkmaz.', { space: 220, tech: 130 }, ['C_OPTICS', 'C_VEHICLES'], ['B_MATERIALS', 'A_BIOMASS']),
+  T('C_FLIGHT', 'flight', 'Atmosferik uçuş', 'Uçak sınıfı: gövde, kanat ve pervane ya da canlı süzülen gövde (yeterli atmosferde). Yörüngeye çıkmaz.', { space: 420, tech: 250 }, ['C_OPTICS', 'C_VEHICLES'], ['B_MATERIALS', 'A_BIOMASS']),
   T('C_LAUNCH', 'flight', 'Basit fırlatma araştırması', 'Planlanan: mekanik veya organik fırlatma.', { space: 300, tech: 200 }, ['C_FLIGHT', 'B_PROPELLANT'], [], { future: 'F7' }),
   T('C_ORBIT', 'flight', 'Yörünge prensibi', 'Planlanan: park yörüngesi, manevra ve yakıt.', { space: 400, tech: 100 }, ['C_LAUNCH', 'C_CELESTIAL'], [], { future: 'F7' }),
   // Gezegen
   T('B_GEOLOGY', 'ground', 'Temel jeoloji', 'Kayacı okuma ve numune alma yöntemi: numune tezgâhı kurulabilir, araçlara numune sondası takılır.', { tech: 40 }),
   T('B_GEO_SURVEY', 'ground', 'İleri jeoloji (ölçüm)', 'Analiz edilen yataklar tahmin yerine ölçülmüş kesin değerle bilinir.', { tech: 110, space: 30 }, ['B_GEOLOGY']),
   T('B_EXTRACTION', 'ground', 'Kaya kesme ve emiş', 'Derin sondaj başlığı ve basınçlı emiş kolu üretilebilir; madene ve toplayıcıya ayrı ayrı takılır.', { tech: 100 }, ['B_GEOLOGY']),
-  T('B_UNDERGROUND', 'ground', 'Yeraltı mühendisliği', 'Yeraltı kazı yuvası açma emri verilebilir; Sualtı inşaatı ile deniz tabanının altında da (sucul tür veya Sucul yaşam desteği).', { tech: 160 }, ['B_GEOLOGY'], ['B_LAND_BUILD', 'B_SUBSEA_BUILD']),
-  T('B_DEEP_SURVEY', 'ground', 'Katmanlı sondaj', 'Keşif ekibi veya numune sondalı araç bir karonun yeraltını ayrı bir derin taramayla analiz edebilir.', { tech: 160, space: 40 }, ['B_GEO_SURVEY', 'B_UNDERGROUND']),
-  T('B_RARE', 'ground', 'Nadir element çıkarımı', 'İridyum, platin, tungsten, altın, lityum, uranyum ve nadir toprak cevheri madenle çıkarılabilir; nükleer yakıt ve reaktör açılır.', { tech: 200, space: 60 }, ['B_REFINING', 'B_GEO_SURVEY']),
+  T('B_UNDERGROUND', 'ground', 'Yeraltı mühendisliği', 'Yeraltı kazı yuvası açma emri verilebilir; Sualtı inşaatı ile deniz tabanının altında da (sucul tür veya Sucul yaşam desteği).', { tech: 200 }, ['B_GEOLOGY'], ['B_LAND_BUILD', 'B_SUBSEA_BUILD']),
+  T('B_DEEP_SURVEY', 'ground', 'Katmanlı sondaj', 'Keşif ekibi veya numune sondalı araç bir karonun yeraltını ayrı bir derin taramayla analiz edebilir.', { tech: 280, space: 70 }, ['B_GEO_SURVEY', 'B_UNDERGROUND']),
+  T('B_RARE', 'ground', 'Nadir element çıkarımı', 'İridyum, platin, tungsten, altın, lityum, uranyum ve nadir toprak cevheri madenle çıkarılabilir; nükleer yakıt ve reaktör açılır.', { tech: 400, space: 120 }, ['B_REFINING', 'B_GEO_SURVEY']),
   T('B_LAND_BUILD', 'build', 'Kara inşaatı', 'Kara iş makineleri parkı kurulabilir; parkın makineleri karadaki şantiyelere gider.', { tech: 60 }),
   T('B_SUBSEA_BUILD', 'build', 'Sualtı inşaatı', 'Dalgıç iş makineleri parkı kurulabilir; parkın makineleri sıvı tabanındaki şantiyelere gider.', { tech: 60 }),
   T('B_LOGISTICS', 'build', 'Depo ve stok düzeni', 'Depoya yüksek raf sistemi, sektöre iki yuvalı kompleks gövdesi kurulabilir.', { tech: 80, bio: 20 }),
   T('B_REFINING', 'industry', 'Fırın ve takım tezgâhı', 'Refrakter ve seramik/cam üretilebilir. Rafineriye ark fırını, atölyeye takım tezgâhı hattı kurulabilir.', { tech: 95, bio: 25 }, ['B_GEOLOGY'], ['B_EXTRACTION', 'A_SOLVENT']),
   T('B_ALLOYS', 'industry', 'Hafif alaşımlar', 'Rafineride hafif alaşım ve yüksek dayanımlı alaşım üretilebilir.', { tech: 130 }, ['B_REFINING']),
   T('B_SEPARATION', 'industry', 'Yan ürün ayrıştırma', 'Rafineriye ayırma modülü kurulabilir: modüllü rafineri, madenlerin çıkardığı cevherden ölçülmüş yan bileşenleri de ayırır (rafineri işinden pay alır). Ayrılmayan bileşen artık yığınında kalır ve sonradan geri kazanılır.', { tech: 140, bio: 40 }, ['B_RARE']),
-  T('B_PROPELLANT', 'industry', 'Yerel yakıt hazırlama', 'Rafineride sentetik yakıt (3 karbon → 1 t; karbon kıtsa pahalı metan, amonyak veya su yolu) ve sentetik yakıt motoru. Uzay itici maddesi değildir (F7).', { tech: 270, bio: 90 }, ['B_REFINING', 'A_SOLVENT']),
+  T('B_PROPELLANT', 'industry', 'Yerel yakıt hazırlama', 'Rafineride sentetik yakıt (3 karbon → 1 t; karbon kıtsa pahalı metan, amonyak veya su yolu) ve sentetik yakıt motoru. Uzay itici maddesi değildir (F7).', { tech: 360, bio: 120 }, ['B_REFINING', 'A_SOLVENT']),
   T('B_SOLAR', 'energy', 'Güneş toplayıcıları', 'Güneş toplayıcısı kurulabilir.', { tech: 50 }),
   T('B_GEOTHERMAL', 'energy', 'Jeotermal ve hidrotermal enerji', 'Jeotermal santral / hidrotermal baca kurulabilir.', { tech: 60 }),
   T('B_STORAGE', 'energy', 'Enerji depolama', 'Batarya hücresi üretilebilir; bataryaya yoğun hücre rafı kurulabilir.', { tech: 70, bio: 20 }, [], ['B_SOLAR', 'B_GEOTHERMAL']),
-  T('B_PHOTOVOLTAIC', 'energy', 'Fotovoltaik panel', 'Güneş toplayıcısına yarı iletken panel kurulabilir.', { tech: 85, space: 25 }, ['B_SOLAR']),
+  T('B_PHOTOVOLTAIC', 'energy', 'Fotovoltaik panel', 'Güneş toplayıcısına yarı iletken panel kurulabilir.', { tech: 140, space: 40 }, ['B_SOLAR']),
   T('A_HUSBANDRY', 'move', 'Kapalı yetiştirme', 'Çiftlik ve yetiştirme birimine kapalı sera (sıvıda kafes ve yosun rafı) kurulabilir.', { tech: 50, bio: 30 }),
   T('C_VEHICLES', 'move', 'Yerel taşıtlar', 'Atölyede (mekanik) veya biyolaboratuvarda (biyo-organik) yerel araç üretimi: türün ortamında kara / su üstü / sualtı keşif ve taşıma araçları. Öteki ortam için yaşam desteği araştırması gerekir.', { tech: 85, space: 25 }, [], ['B_LAND_BUILD', 'B_SUBSEA_BUILD']),
   // Yaşam ve İleri Bilimler
   T('A_ECOLOGY', 'ecology', 'Ekoloji analizi', 'Yerli yaşamın döngüleri ölçülür: ekoloji istasyonu kurulabilir.', { bio: 60 }),
   T('A_BIOMASS', 'ecology', 'Biyokütle prensibi', 'Organik kütlenin yönetimi: biyokültür tankı kurulabilir; biyo-organik üretimde endüstriyel biyokütle (besin fazlası + çözücü + karbon) ve organik araç parçaları açılır.', { bio: 160, tech: 40 }, ['A_HUSBANDRY']),
-  T('A_EXOBIO', 'ecology', 'Deneysel biyoloji', 'Kontrollü deney yöntemi: biyoloji laboratuvarına kültür odası kurulabilir.', { bio: 170, tech: 50 }, [], ['A_BIOMASS', 'A_SOLVENT']),
+  T('A_EXOBIO', 'ecology', 'Deneysel biyoloji', 'Kontrollü deney yöntemi: biyoloji laboratuvarına kültür odası kurulabilir.', { bio: 300, tech: 90 }, [], ['A_BIOMASS', 'A_SOLVENT']),
   T('A_LAND_LIFE', 'adapt', 'Kara yaşam desteği', 'Kapalı kara habitatları: kendi ortamı sıvı olan tür, sahip olduğu kara sektörlerinde inşa edebilir.', { bio: 150, tech: 60 }, ['A_ECOLOGY', 'B_LAND_BUILD']),
   T('A_AQUA_LIFE', 'adapt', 'Sucul yaşam desteği', 'Basınçlı sualtı habitatları: kara türü sahip olduğu sıvı sektörlerin tabanında inşa edebilir.', { bio: 150, tech: 60 }, ['A_ECOLOGY', 'B_SUBSEA_BUILD']),
   T('A_SOLVENT', 'physics', 'Çözücü kimyası', 'Yaşam sıvısının saflaştırılması: pompaya zar süzgeç, toplayıcıya soğurucu yatak kurulabilir; sıvıdaki çözünmüş tuzlar toplanabilir.', { bio: 75, tech: 25 }, ['A_ECOLOGY']),
-  T('B_MATERIALS', 'physics', 'Malzeme fiziği', 'Yarı iletken, elektronik bileşen ve kompozit üretilebilir; teknik laboratuvara elektron mikroskobu, sektöre üç yuvalı kompleks gövdesi kurulabilir.', { tech: 150, bio: 70 }, [], ['B_REFINING', 'B_PHOTOVOLTAIC'], { mixed: 'İleri fizik doğası gereği teknik ağırlıklıdır' }),
+  T('B_MATERIALS', 'physics', 'Malzeme fiziği', 'Yarı iletken, elektronik bileşen ve kompozit üretilebilir; teknik laboratuvara elektron mikroskobu, sektöre üç yuvalı kompleks gövdesi kurulabilir.', { tech: 230, bio: 105 }, [], ['B_REFINING', 'B_PHOTOVOLTAIC'], { mixed: 'İleri fizik doğası gereği teknik ağırlıklıdır' }),
 ];
 export const TECH: ReadonlyMap<string, TechDef> = new Map(TECHS.map((t) => [t.id, t]));
 
@@ -405,19 +405,25 @@ export function openPeriod(rs: Pick<ResearchState, 'done' | 'granted'> | null | 
   return rs ? 1 + Math.floor(researchedCount(rs) / OPEN_SOFT_STEP) : 1;
 }
 /**
- * Staffing (permille) of each laboratory entry: even, or, with precedence for a tree, its own kind of laboratory first.
- * The people are the same; only who sits where changes.
+ * Staffing (permille) of each laboratory entry. Enough people: all alike. Too few: the laboratories whose points something
+ * running or queued still lacks come first (among them the tree with precedence), then the others; inside a class it is
+ * even. The people are the same; only who sits where changes.
  */
 export function labStaff(st: Pick<PoliticalState, 'research'>, inp: Pick<LabInput, 'labs' | 'staffing'>): number[] {
-  const first = st.research?.prio ? TREE_POOL[st.research.prio] : null;
-  if (!first || inp.staffing >= 1000) return inp.labs.map(() => inp.staffing);
+  const rs = st.research;
+  if (!rs || inp.staffing >= 1000) return inp.labs.map(() => inp.staffing);
+  const first = rs.prio ? TREE_POOL[rs.prio] : null;
+  const rank = {} as Record<SciencePool, number>;
+  for (const p of SCIENCE_POOLS) rank[p] = wantsPool(rs, p) ? (p === first ? 0 : 1) : 2;
+  const of = (l: { building: BuildingType }): number => rank[LAB_POOL[l.building] ?? 'bio'];
   let people = inp.labs.reduce((a, l) => a + l.count, 0) * inp.staffing;
-  const own = inp.labs.reduce((a, l) => a + (LAB_POOL[l.building] === first ? l.count : 0), 0);
-  const rest = inp.labs.reduce((a, l) => a + l.count, 0) - own;
-  const a = own ? Math.min(1000, Math.floor(people / own)) : 0;
-  people -= a * own;
-  const b = rest ? Math.min(1000, Math.floor(people / rest)) : 0;
-  return inp.labs.map((l) => (LAB_POOL[l.building] === first ? a : b));
+  const share = [0, 1, 2].map((r) => {
+    const n = inp.labs.reduce((a, l) => a + (of(l) === r ? l.count : 0), 0);
+    const each = n ? Math.min(1000, Math.floor(people / n)) : 0;
+    people -= each * n;
+    return each;
+  });
+  return inp.labs.map((l) => share[of(l)]!);
 }
 /** Laboratories at work (thousandths): staffed, powered, whole. */
 export function labsAtWork(st: Pick<PoliticalState, 'research'>, inp: Pick<LabInput, 'labs' | 'staffing'>): number {
@@ -633,7 +639,7 @@ const FOCUS_TREE: Record<ResearchFocus, TechTree[]> = { planet: ['planet', 'life
  * order, then by remaining cost against the current production (fastest
  * first), then catalogue order. `need` adds situational weight (e.g. energy).
  */
-export function suggestResearch(rs: ResearchState, focus: ResearchFocus, rate: SciencePoints, need: ReadonlySet<string> = new Set()): TechDef | null {
+export function suggestResearch(rs: ResearchState, focus: ResearchFocus, rate: SciencePoints, need: ReadonlySet<string> = new Set(), idle: ReadonlySet<string> = new Set()): TechDef | null {
   let best: { t: TechDef; score: number } | null = null;
   for (const t of TECHS) {
     if (techStatus(rs, t) !== 'available') continue;
@@ -646,7 +652,8 @@ export function suggestResearch(rs: ResearchState, focus: ResearchFocus, rate: S
     // Pools already used by an active project weigh less (three pools progress side by side).
     const main = SCIENCE_POOLS.reduce((m, p) => ((t.cost[p] ?? 0) > (t.cost[m] ?? 0) ? p : m), 'bio' as SciencePool);
     const busy = rs.projects.some((x) => !x.paused && (TECH.get(x.tech)!.cost[main] ?? 0) > 0) ? 250_000 : 0;
-    const score = (need.has(t.id) ? 0 : 1 + tree) * 100_000 + busy + hours;
+    // BİLİM-1: what helps nothing here (researchNeeds.idleTechs) waits until nothing else is open.
+    const score = (need.has(t.id) ? 0 : 1 + tree) * 100_000 + (idle.has(t.id) && !need.has(t.id) ? 10_000_000 : 0) + busy + hours;
     if (!best || score < best.score) best = { t, score };
   }
   return best?.t ?? null;

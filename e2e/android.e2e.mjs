@@ -230,7 +230,8 @@ export async function runAndroid(browser, baseUrl, outDir, check) {
     await page.evaluate(() => window.__genesis.game.hudUi.openModule('research'));
     await wait(page, 300);
     const r0 = await page.evaluate(() => {
-      const p = document.getElementById('module-panel');
+      // BİLİM-1: the screen itself stands still, its graph is what scrolls.
+      const p = document.querySelector('[data-role="rp-graph-view"]');
       p.scrollTop = Math.floor((p.scrollHeight - p.clientHeight) * 0.5);
       return { s: p.scrollTop, max: p.scrollHeight - p.clientHeight, pts: window.__genesis.game.state.states.find((x) => x.id === window.__genesis.game.player).research?.pools };
     });
@@ -238,8 +239,8 @@ export async function runAndroid(browser, baseUrl, outDir, check) {
     await wait(page, 2000);
     await page.evaluate(() => window.__genesis.game.setSpeed(0));
     await wait(page, 200);
-    const r1 = await page.evaluate(() => document.getElementById('module-panel').scrollTop);
-    check(`android (${n}): research panel keeps its scroll through ~2 s at 10x`, r0.max > 20 ? Math.abs(r1 - r0.s) <= 2 : true, JSON.stringify({ before: r0.s, after: r1, max: r0.max }));
+    const r1 = await page.evaluate(() => document.querySelector('[data-role="rp-graph-view"]').scrollTop);
+    check(`android (${n}): research panel keeps its scroll through ~2 s at 10x`, r0.max > 20 && Math.abs(r1 - r0.s) <= 2, JSON.stringify({ before: r0.s, after: r1, max: r0.max }));
     await page.evaluate(() => window.__genesis.game.hudUi.openModule(null));
     await wait(page, 150);
 

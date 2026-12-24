@@ -13,7 +13,7 @@ import { morphChildren } from './morph';
  * exactly what the next hour will do. Not the final HUD (F4.x HUD package).
  */
 import { materialCard, newMaterialUi } from './materialCard';
-import { costRow } from './materialLink';
+import { costRow, techLinks } from './materialLink';
 import { flowPanel, tailingsPanel } from './heapCard';
 import { newProduceUi, producePanel } from './producePanel';
 import { hudZoom } from './hud';
@@ -87,6 +87,8 @@ const CATALOG: readonly [string, readonly BuildingType[]][] = [
   ['Yaşam', ['farm', 'pump', 'housing', 'storage', 'admin']],
   ['Sanayi', ['mine', 'collector', 'refinery', 'workshop']],
   ['Enerji', ['solar', 'geothermal', 'reactor', 'battery', 'pylon']],
+  // BİLİM-1: the laboratories were missing here (only the tile panel offered them).
+  ['Bilim', ['biolab', 'techlab', 'observatory']],
 ];
 
 const kfmt = (v: number) => (Math.abs(v) >= 10000 ? `${Math.round(v / 1000)}k` : String(v));
@@ -467,6 +469,16 @@ export class EconomyPanel {
     if (this.open) this.render();
     else this.toggle(true);
   }
+  /** BİLİM-1: where the panel stands, to come back to after a visit elsewhere. */
+  spot(): { label: string; back: () => void } {
+    const at = { tab: this.tab, material: this.tab === 'res' ? this.material : null, from: [...this.from] };
+    const back = (): void => {
+      if (!this.open) this.toggle(true, at.tab);
+      Object.assign(this, { tab: at.tab, material: at.material, from: at.from });
+      this.render();
+    };
+    return { label: at.material ? MATERIAL_LABEL[at.material] : 'Ekonomi', back };
+  }
   private leave(): void {
     this.material = null;
     this.from = [];
@@ -660,7 +672,10 @@ export class EconomyPanel {
         this.button('Otomatik', 'Önce boş modül yeri, sonra büyütme, sonra yeni kompleks', () => ((this.slot = null), this.render()), prow, this.slot === null).dataset.role = 'ep-slot-auto';
         this.add('p', 'İpucu: gezegende bir karoya dokunarak yeri seçebilirsiniz; ayrıntılı kuruluş sağdaki karo panelinde.', 'hint', box);
       }
-      if (!chosen.ok) this.add('p', `Yapılamaz: ${chosen.reason}`, 'warn', box).dataset.role = 'ep-preview-reason';
+      if (!chosen.ok) {
+        this.add('p', `Yapılamaz: ${chosen.reason}`, 'warn', box).dataset.role = 'ep-preview-reason';
+        techLinks(box, chosen.reason);
+      }
       const go = this.button('Siparişi ver', `${label} siparişi ver`, () => {
         if (t === 'excavate') this.send({ type: 'excavate', bodyId: body.id, sector: sec.index });
         else this.send({ type: 'build', bodyId: body.id, sector: sec.index, building: t, layer: this.layer, ...(placing && this.slot !== null ? { slot: this.slot } : {}), ...(placing && this.tierOf(t) === 'l' ? { tier: 'l' as const } : {}) });
