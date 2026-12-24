@@ -57,7 +57,7 @@ export function unitProgress(state: GameState, u: Unit, memo: ProgressMemo): Pro
   }
   if (u.status === 'moving' && u.targetAngle !== null) {
     const p = legShare(memo, `u${u.id}`, `t${u.targetAngle}`, Math.abs(turnDiff(u.targetAngle, u.angle)));
-    return { state: 'travel', permille: p, label: `${v?.task.kind === 'refuel' ? 'ikmale gidiyor' : v?.task.kind === 'return' ? 'dönüyor' : 'yolda'} ~${unitEtaH(state, u) ?? 0} sa` };
+    return { state: 'travel', permille: p, label: `${v?.task.kind === 'refuel' ? 'ikmale gidiyor' : v?.task.kind === 'return' ? 'dönüyor' : v?.task.kind === 'supply' ? 'ikmal taşıyor' : 'yolda'} ~${unitEtaH(state, u) ?? 0} sa` };
   }
   if (v && v.task.kind === 'refuel') {
     const cap = statsOf(v.look).fuelCap;

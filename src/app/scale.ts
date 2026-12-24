@@ -182,6 +182,13 @@ function unitViewPosition(body: Body, vis: VisualBody, u: Pick<Unit, 'layer' | '
   const base = layerVisualRadius(body, vis, u.layer, u.altitudeKm);
   // Surface units stand just above the ground: 4 % of the radius, but at most ~9 px at close zoom.
   const lift = zoom === undefined ? 0.04 * base : Math.min(0.04 * base, 9 / zoom);
-  const rr = onProfile ? base * surfaceFactor(body, u.angle, 'top', reliefScale(rPx)) + lift : surface ? base + lift : base;
+  let rr = onProfile ? base * surfaceFactor(body, u.angle, 'top', reliefScale(rPx)) + lift : surface ? base + lift : base;
+  // ARAÇ-TASARIM-3: an aircraft climbs from the ground it stands on to its ring in the first two kilometres, and never flies through a peak.
+  if (u.kind === 'vehicle' && u.layer === 'atmosphere') {
+    const ground = vis.r * (rPx === undefined || rPx >= PROFILE_MIN_PX ? surfaceFactor(body, u.angle, 'top', reliefScale(rPx)) : 1) + lift;
+    // High land reaches above that ring: the way up stays clear of the buildings there too.
+    const clear = zoom === undefined ? 0.03 * vis.r : Math.min(0.03 * vis.r, 130 / zoom);
+    rr = ground + Math.max(clear, base - ground) * Math.min(1, Math.max(0, u.altitudeKm) / 2);
+  }
   return { x: vis.x + rr * Math.cos(worldAngle), y: vis.y + rr * Math.sin(worldAngle) };
 }

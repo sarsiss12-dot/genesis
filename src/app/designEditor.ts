@@ -15,7 +15,7 @@ import type { DesignPiece, GameState, Material, MountSpot, PoliticalState, Vehic
 import { VEHICLE_SLOTS } from '../sim/types';
 import { classLock, designTroubles, PART, partName, PARTS, SLOT_LABEL, styleOf, vehicleCheck } from '../sim/vehicles';
 import { add, canMove, canTurn, commandOf, cycleSymmetry, duplicate, flip, lay, moveTo, nudge, partner, pieceAt, put, remove, resetPlaces, same, setForm, setMat, sheetLook, sheetOf, sizeTo, step, swap, turnTo, type Past, type Sel, type Sheet } from './designEdit';
-import { idleText, qualityText, rawText, statsLine } from './designText';
+import { fitText, idleText, qualityText, rawText, statsLine } from './designText';
 import { morphChildren } from './morph';
 import { drawVehicleLocal, frameOf, reachOf } from './vehicleArt';
 import type { VehicleCtx } from './vehiclePanel';
@@ -526,7 +526,9 @@ export class DesignEditor {
     const st = this.me;
     const col = st.life?.colonies[0] ?? null;
     const build = { parts: s.parts, style: styleOf(st), ...(Object.keys(s.mats).length ? { mats: s.mats } : {}), ...(s.pieces.length ? { pieces: s.pieces } : {}) };
-    const est = estimate(col, build);
+    const home = col ? (this.state.bodies.find((b) => b.id === col.bodyId) ?? null) : null;
+    const est = estimate(col, build, home);
+    const suits = fitText(est, s.cls, home);
     if (bad.length) {
       const ul = p.appendChild(el('ul', 'dz-bad'));
       ul.dataset.role = 'dz-issues';
@@ -537,9 +539,14 @@ export class DesignEditor {
           this.refresh();
         };
       }
-    } else p.appendChild(el('p', 'dz-ok', '✓ Üretilebilir.')).dataset.role = 'dz-ok';
+    } else p.appendChild(el('p', suits.ok === false ? 'dz-warn' : 'dz-ok', suits.ok === false ? 'Parçalar geçerli; bu gezegende üretilmez.' : '✓ Üretilebilir.')).dataset.role = 'dz-ok';
+    if (suits.text) {
+      const f = p.appendChild(el('p', suits.ok === false ? 'dz-warn' : 'hint', suits.text));
+      f.dataset.role = 'dz-flight';
+      f.dataset.ok = String(suits.ok);
+    }
     p.appendChild(el('p', undefined, statsLine(est, s.cls, null))).dataset.role = 'dz-figures';
-    const idle = idleText(build);
+    const idle = idleText(build, home);
     if (idle) p.appendChild(el('p', 'hint', idle)).dataset.role = 'dz-idle';
     const q = qualityText(col ? qualityMix(col, est.cost) : NOMINAL);
     p.appendChild(el('p', 'hint', q ? `Tahmin, şu anki stok kalitesiyle (${q}). Kesin değer malzeme ayrılınca yazılır.` : 'Stok kalitesi temel tarifte.'));

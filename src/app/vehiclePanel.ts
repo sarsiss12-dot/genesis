@@ -14,8 +14,8 @@ import { DESIGN_SCHEMA, extrasShape, MATS, MAT_SLOTS, NOMINAL, qualityMix } from
 import { fitShape, PIECE_MAX } from '../sim/pieces';
 import { commandOf, fromTemplate, handMade, lay, open, put, resetPlaces, setMat, sheetFrom, sheetLook, sheetOf, step, swap, type Past, type Sheet } from './designEdit';
 import { DesignEditor } from './designEditor';
-import { PCT, qualityText, rawText, statsLine } from './designText';
-import { advised, estimate, rawBill, readyTemplates, roleScore, TEMPLATE_LABEL } from '../sim/design';
+import { cargoText, fitText, PCT, qualityText, rawText, statsLine } from './designText';
+import { advised, estimate, figuresAt, rawBill, readyTemplates, roleScore, TEMPLATE_LABEL } from '../sim/design';
 import { finalList, products } from './producePanel';
 import {
   bodyBlock,
@@ -37,11 +37,15 @@ import {
   styleOf,
   usableTemplate,
   vehicleCheck,
-  statsOf,
   type VehicleStats,
   AUX_POWER_KWH,
   type VehicleCommand,
+  designOn,
+  figuresOf,
+  loadT,
+  wantsSupply,
 } from '../sim/vehicles';
+import { turnDiff } from '../sim/dmath';
 import { VEHICLE_CLASSES, VEHICLE_SLOTS, type GameState, type Id, type Unit, type Material, type VehicleClass, type DesignPiece, type VehicleForms, type VehicleMats, type VehicleParts, type VehiclePlaces, type VehicleRole, type VehicleStyle } from '../sim/types';
 import { drawVehicleLocal, reachOf, type VehicleArtOpts } from './vehicleArt';
 import { MATERIAL_LABEL, planHour } from '../sim/economy';
@@ -85,7 +89,7 @@ export interface VehicleCtx {
   select: (unitId: Id) => void;
 }
 
-export const TASK_LABEL: Record<string, string> = { idle: 'beklemede', move: 'hedefe gidiyor', patrol: 'devriye', explore: 'keşif + analiz', return: 'limana dönüyor', refuel: 'ikmal' };
+export const TASK_LABEL: Record<string, string> = { idle: 'beklemede', move: 'hedefe gidiyor', patrol: 'devriye', explore: 'keşif + analiz', return: 'limana dönüyor', refuel: 'ikmal', supply: 'ikmal taşıyor' };
 const NAME_A = ['Kum', 'Yıldız', 'Kaya', 'Dalga', 'Rüzgâr', 'Gölge', 'Işık', 'Çakıl', 'Mercan', 'Pusula', 'Ufuk', 'Derin'];
 const NAME_B = ['kâşifi', 'gezgini', 'izcisi', 'taşıyıcısı', 'avcısı', 'gözcüsü', 'yolcusu', 'koşucusu'];
 
@@ -228,7 +232,7 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
   const best = advised(list);
   for (const t of list) {
     const locked = t.issues.length > 0;
-    const b = btn(`${locked ? '🔒 ' : ''}${TEMPLATE_LABEL[t.id]}${t.id === best && list.length > 1 ? ' ★' : ''} ${PCT(t.score)}`, `${TEMPLATE_LABEL[t.id]} şablonu: ${t.why}${locked ? ` — henüz kurulamaz: ${t.issues.join('; ')}` : ''}`, () => {
+    const b = btn(`${locked ? '🔒 ' : t.unfit ? '⚠ ' : ''}${TEMPLATE_LABEL[t.id]}${t.id === best && list.length > 1 ? ' ★' : ''} ${PCT(t.score)}`, `${TEMPLATE_LABEL[t.id]} şablonu: ${t.why}${t.unfit ? ` — burada uçmaz: ${t.unfit}` : ''}${locked ? ` — henüz kurulamaz: ${t.issues.join('; ')}` : ''}`, () => {
       change(load(t.id));
       c.rerender();
     }, tpls);
@@ -238,8 +242,8 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
     b.setAttribute('aria-pressed', String(ui.tpl === t.id));
   }
   const now = list.find((t) => t.id === ui.tpl);
-  panel.appendChild(el('p', 'hint', now ? `${TEMPLATE_LABEL[now.id]}: ${now.why}.` : 'Kendi tasarımınız. Hazır şablonlar da aynı kurallarla çalışır; özel tasarım zorunlu değildir.')).dataset.role = 'vp-tplwhy';
-  if (ui.role === 'transport') panel.appendChild(el('p', 'hint', 'Taşıma rolü: yük kapasitesi tasarıma işlenir; yük taşıma emri henüz yok (F6.0 KISMEN, F8 lojistik).'));
+  panel.appendChild(el('p', 'hint', now ? `${TEMPLATE_LABEL[now.id]}: ${now.why}.${now.unfit ? ' Bu gezegenin havasında uçmaz.' : ''}` : 'Kendi tasarımınız. Hazır şablonlar da aynı kurallarla çalışır; özel tasarım zorunlu değildir.')).dataset.role = 'vp-tplwhy';
+  if (ui.role === 'transport') panel.appendChild(el('p', 'hint', 'Taşıma rolü: filo listesindeki “İkmal gönder” ile arazide kalan araca yakıt, batarya veya biyokütle taşır. Depolar arası malzeme taşıması henüz yok (kompleks bazlı stok gerekir).'));
   // Slots.
   const grid = el('div', 'vp-slots');
   for (const slot of VEHICLE_SLOTS) {
@@ -305,9 +309,16 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
   }
   const info = box.appendChild(el('div', 'vp-info'));
   const build = { parts, style, ...(mats ? { mats } : {}), ...(pieces ? { pieces } : {}) };
-  const est = estimate(col, build);
-  const std = roleScore(designStats({ parts: list[0]!.parts, style }), ui.role, ui.cls, home?.climate?.tempK);
+  const est = estimate(col, build, home);
+  const std = roleScore(figuresAt({ parts: list[0]!.parts, style }, home), ui.role, ui.cls, home?.climate?.tempK);
   const score = (x: VehicleStats) => (std > 0 ? Math.round((roleScore(x, ui.role, ui.cls, home?.climate?.tempK) * 1000) / std) : 1000);
+  // ARAÇ-TASARIM-3: whether it works on this world, said plainly.
+  const suits = fitText(est, ui.cls, home ?? null);
+  if (suits.text) {
+    const p = info.appendChild(el('p', `hint vp-fit${suits.ok === false ? ' bad' : ''}`, suits.text));
+    p.dataset.role = 'vp-fit';
+    p.dataset.ok = String(suits.ok);
+  }
   info.appendChild(el('p', 'hint vp-stats', statsLine(est, ui.cls, score(est)))).dataset.role = 'vp-stats';
   // The figures are an estimate: the stock's quality now. What is taken at the order decides, and the fleet shows it.
   const q = col ? qualityMix(col, est.cost) : NOMINAL;
@@ -321,7 +332,7 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
     const ul = info.appendChild(el('ul', 'vp-issues'));
     ul.dataset.role = 'vp-issues';
     for (const m of issues) ul.appendChild(el('li', undefined, m));
-  } else info.appendChild(el('p', 'hint', '✓ Tasarım geçerli: kaydedilebilir.')).dataset.role = 'vp-ok';
+  } else info.appendChild(el('p', 'hint', suits.ok === false ? '✓ Parçalar geçerli: kaydedilebilir, uygun havası olan bir gezegende üretilir.' : '✓ Tasarım geçerli: kaydedilebilir.')).dataset.role = 'vp-ok';
   // The figures stay above the parts, so a swap is seen at once on a small screen.
   panel.appendChild(grid);
   // Name + dice + save.
@@ -551,9 +562,9 @@ function fleetTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehic
   if (!list.length) pane.appendChild(el('p', 'hint', 'Aracınız yok. Üretim sekmesinden üretin (tesis + malzeme gerekir).'));
   for (const u of list.slice(0, 40)) {
     const v = u.vehicle!;
-    const s = statsOf(v.look);
     const b = book?.blueprints.find((x) => x.id === v.bp && x.rev === v.rev);
     const body = state.bodies.find((x) => x.id === u.bodyId)!;
+    const s = figuresOf(body, v);
     const r = pane.appendChild(el('div', 'lp-job vp-unit'));
     r.dataset.unit = String(u.id);
     const on = ui.sel.includes(u.id);
@@ -564,15 +575,15 @@ function fleetTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehic
     cb.dataset.role = 'vp-check';
     cb.setAttribute('aria-pressed', String(on));
     const sec = Math.min(body.sectors.length - 1, Math.floor(u.angle * body.sectors.length));
-    r.appendChild(el('span', 'vp-name', `${b?.name ?? 'Araç'} r${v.rev} #${u.id} · ${CLASS_LABEL[v.look.cls]} · s${sec} · ${v.retrofit ? 'güncelleniyor' : u.status === 'stalled' ? `mahsur (${u.stallReason})` : (TASK_LABEL[v.task.kind] ?? v.task.kind)}`));
+    r.appendChild(el('span', 'vp-name', `${b?.name ?? 'Araç'} r${v.rev} #${u.id} · ${CLASS_LABEL[v.look.cls]} · s${sec} · ${v.retrofit ? 'güncelleniyor' : u.status === 'stalled' ? `mahsur (${u.stallReason})` : (TASK_LABEL[v.task.kind] ?? v.task.kind)}${u.layer === 'atmosphere' ? ` · ${u.altitudeKm.toLocaleString('tr-TR')} km yüksekte` : ''}${v.cargo ? ` · ${cargoText(v)}` : ''}`));
     const gs = r.appendChild(el('span', 'vp-gauges'));
-    gauge(gs, 'Yakıt', v.fuel, s.fuelCap, `${v.fuel}/${s.fuelCap} · ${rangeNow(u)} km`);
+    gauge(gs, 'Yakıt', v.fuel, s.fuelCap, `${v.fuel}/${s.fuelCap} · ${rangeNow(u, body)} km`);
     gauge(gs, 'Güç', v.power, AUX_POWER_KWH, `${v.power}/${AUX_POWER_KWH} kWh`);
     if (s.lifeCap) gauge(gs, 'Yaşam', v.life, s.lifeCap, `${v.life}/${s.lifeCap} sa`);
     gauge(gs, 'Durum', v.condition, 1000, `‰${v.condition}`);
     // What it was really built of, against what the design promises at base quality.
     if (v.look.q || v.look.mats) {
-      const base = b ? designStats(b) : s;
+      const base = b ? (v.look.fig ? designOn(b, body, undefined, loadT(v)) : designStats(b)) : s;
       const diff = [s.speedKmh !== base.speedKmh ? `hız ${s.speedKmh} (tasarım ${base.speedKmh})` : '', s.rangeKm !== base.rangeKm ? `menzil ${s.rangeKm} (${base.rangeKm}) km` : '', s.strength !== base.strength ? `dayanım ${PCT(s.strength)} (${PCT(base.strength)})` : ''].filter(Boolean).join(', ');
       const made = [Object.values(v.look.mats ?? {}).length ? [...new Set(Object.values(v.look.mats!))].map((m) => MATERIAL_LABEL[m]).join(' + ') : '', qualityText(v.look.q)].filter(Boolean).join(' · ');
       if (made || diff) r.appendChild(el('span', 'hint vp-made', `Gerçekleşen: ${[made, diff].filter(Boolean).join(' → ')}`)).dataset.role = 'vp-made';
@@ -592,6 +603,17 @@ function fleetTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehic
           c.rerender();
         }, r).dataset.role = 'vp-forward-depot';
       }
+    }
+    // ARAÇ-TASARIM-3: a vehicle that waits for fuel in the field: the nearest free carrier brings it (the same order as any other).
+    if (wantsSupply(state, u)) {
+      const run = (x: Unit): VehicleCommand => ({ type: 'vehicle', op: 'order', unitIds: [x.id], task: 'supply', target: u.id });
+      const free = list.filter((x) => x.id !== u.id && x.bodyId === u.bodyId && !x.vehicle!.retrofit && x.vehicle!.task.kind !== 'supply' && figuresOf(body, x.vehicle!).holdT);
+      const tries = free.map((x) => ({ x, why: vehicleCheck(state, viewer, run(x)) })).sort((a, z) => Number(!!a.why) - Number(!!z.why) || Math.abs(turnDiff(a.x.angle, u.angle)) - Math.abs(turnDiff(z.x.angle, u.angle)));
+      const pick = tries[0];
+      btn('İkmal gönder', pick && !pick.why ? `#${pick.x.id} taşıyıcısı #${u.id} için yakıt, batarya veya biyokütle götürür` : `#${u.id} için ikmal aracı gönder`, () => {
+        if (pick) send(run(pick.x));
+        c.rerender();
+      }, r, pick ? pick.why : 'boşta taşıma aracı yok (yük bölmeli bir tasarım üretin)').dataset.role = 'vp-supply';
     }
     btn('', `#${u.id} odakla`, () => c.focus(u.id), r).textContent = '⌖';
     btn('Seç', `#${u.id} haritada seç`, () => c.select(u.id), r).dataset.role = 'vp-select';

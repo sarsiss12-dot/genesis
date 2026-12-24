@@ -142,6 +142,11 @@ export const FORMS: Readonly<Record<string, readonly string[]>> = {
   m_cargo: ['Kafes kasa', 'Tenteli kasa'],
   m_thermal: ['Pul levha'],
   m_camera: ['Taret kamera'],
+  m_airframe: ['İğne gövde', 'Kabinli kuyruk kirişi'],
+  m_prop: ['İtici pervane', 'Çift motor'],
+  m_wide: ['Martı kanat', 'Çift kanat'],
+  m_rotor: ['Tandem rotor', 'Dört rotor'],
+  m_jet: ['Delta kanat', 'Çift motorlu'],
   m_engine: ['Kaburgalı blok'],
   m_solvent: ['Kaburgalı blok'],
   b_carapace: ['Böcek gövdesi', 'Kubbe kabuk', 'Kırkayak gövdesi'],
@@ -153,6 +158,10 @@ export const FORMS: Readonly<Record<string, readonly string[]>> = {
   b_crop: ['Sırt torbası'],
   b_eyes: ['Petek göz', 'Göz öbeği'],
   b_thick: ['Kemik plaka'],
+  b_glider: ['Kuş gövdesi', 'Uçan böcek gövdesi'],
+  b_wings: ['Tüylü kanat', 'Yarasa kanadı'],
+  b_beat: ['Yusufçuk kanadı', 'Kın kanat'],
+  b_skin: ['Vatoz kanat', 'Uçurtma zar'],
 };
 export function formsShape(v: unknown): string | null {
   if (v === undefined) return null;
@@ -197,6 +206,14 @@ export function mountOf(part: string | undefined): Box | null {
     case 'm_cargo':
     case 'b_crop':
       return { x: -270, y: 760, w: 420, h: 380 };
+    case 'm_hold':
+      return { x: -60, y: -80, w: 380, h: 220 };
+    case 'b_pouch':
+      return { x: -60, y: -60, w: 340, h: 260 };
+    case 'm_wing':
+      return { x: -40, y: 560, w: 260, h: 90 };
+    case 'b_winglet':
+      return { x: -80, y: 560, w: 280, h: 130 };
     case 'b_fat':
       return { x: -320, y: 700, w: 240, h: 360 };
     case 'm_camera':

@@ -11,10 +11,10 @@ import { FLUID_SPEC, type Fluid } from './fluids';
 import { waysOf } from './processes';
 import { designOf } from './speciesRules';
 import { CLASS_PACE } from './pace';
-import { AUX_LOW_KWH, AUX_POWER_KWH, classLock, designIssues, designStats, harshFor, PART, styleOf, TEMPLATE_IDS, usableTemplate, wearOf, type Build, type TemplateId, type VehicleStats } from './vehicles';
+import { AUX_LOW_KWH, AUX_POWER_KWH, classLock, designIssues, designOn, designStats, harshFor, PART, styleOf, TEMPLATE_IDS, usableTemplate, wearOf, type Build, type TemplateId, type VehicleStats } from './vehicles';
 import type { Blueprint, Body, Colony, GameState, Material, MaterialMap, PoliticalState, VehicleClass, VehicleMats, VehicleParts, VehicleRole, VehicleStyle } from './types';
 
-export const TEMPLATE_LABEL: Record<TemplateId, string> = { std: 'Standart', env: 'İklim korumalı', light: 'Hafif', tough: 'Dayanıklı', range: 'Uzun menzil', solvent: 'Çözücü yakıtlı' };
+export const TEMPLATE_LABEL: Record<TemplateId, string> = { std: 'Standart', env: 'İklim korumalı', light: 'Hafif', tough: 'Dayanıklı', range: 'Uzun menzil', solvent: 'Çözücü yakıtlı', rotor: 'Dikey kalkışlı', jet: 'Jet', wide: 'Geniş kanatlı' };
 export interface ReadyTemplate {
   id: TemplateId;
   parts: VehicleParts;
@@ -25,7 +25,11 @@ export interface ReadyTemplate {
   issues: string[];
   /** Role performance on this world against the standard template (1000). */
   score: number;
+  /** ARAÇ-TASARIM-3: why it does not fly in the air of this world (null: it does, or it is no aircraft). */
+  unfit: string | null;
 }
+/** Figures of a design where it will be used: with the g, the sea and the air of the body (none: the reference world). */
+export const figuresAt = (d: Build, body: Body | null | undefined): VehicleStats => (body ? designOn(d, body) : designStats(d));
 
 /** The people's own answer to a climate: hull plates for machines, a thick hide for grown bodies. */
 const shieldOf = (style: VehicleStyle): string => (style === 'mechanical' ? 'm_thermal' : 'b_thick');
@@ -54,17 +58,18 @@ export function roleScore(s: VehicleStats, role: VehicleRole, cls: VehicleClass,
 /** Rough service times behind the score: a dock with charged batteries, and pumping a liquid or feeding (hours). */
 const DOCK_KW = 200;
 const DOCK_POUR_H = 2;
-const relative = (a: number, base: number) => (base > 0 ? Math.round((a * 1000) / base) : 1000);
+const relative = (a: number, base: number) => (base > 0 ? Math.round((a * 1000) / base) : a > 0 ? 1000 : 0);
 
 /** The ready templates of a class and role for a people on a world; the standard one first, always. */
 export function readyTemplates(state: GameState, st: PoliticalState, body: Body | null | undefined, cls: VehicleClass, role: VehicleRole): ReadyTemplate[] {
   const style = styleOf(st);
   const std = usableTemplate(state, st, cls, role, style);
   const tempK = body?.climate?.tempK;
-  const base = roleScore(designStats({ parts: std, style }), role, cls, tempK);
+  const base = roleScore(figuresAt({ parts: std, style }, body), role, cls, tempK);
   const out: ReadyTemplate[] = [];
   const add = (id: TemplateId, parts: VehicleParts, mats: VehicleMats | undefined, why: string) => {
-    out.push({ id, parts, ...(mats ? { mats } : {}), why, issues: designIssues(state, st, cls, style, parts, mats), score: relative(roleScore(designStats({ parts, style, ...(mats ? { mats } : {}) }), role, cls, tempK), base) });
+    const s = figuresAt({ parts, style, ...(mats ? { mats } : {}) }, body);
+    out.push({ id, parts, ...(mats ? { mats } : {}), why, issues: designIssues(state, st, cls, style, parts, mats), score: relative(roleScore(s, role, cls, tempK), base), unfit: cls === 'air' ? (s.flight?.why ?? null) : null });
   };
   const harsh = harshFor(designStats({ parts: std, style }), tempK);
   add('std', std, undefined, harsh ? `en ucuzu; bu iklimde (${Math.round(tempK!)} K) korumasız aşınır` : 'en ucuzu; her işi görür');
@@ -78,6 +83,24 @@ export function readyTemplates(state: GameState, st: PoliticalState, body: Body 
     const solvent = designOf(state, st.id).solvent;
     if (FLUID_SPEC[solvent as Fluid]?.fuel) add('solvent', { ...std, power: 'm_solvent' }, undefined, 'kendi çözücünüzü yakar: şebekeden enerji istemez');
   }
+  if (cls === 'air') {
+    // Other ways into the air: each with the plainest engine that carries it over the hills here (or as high as any does).
+    const powers = style === 'mechanical' ? ['m_cells', 'm_cells_d', 'm_engine'] : ['b_metabolic'];
+    const way = (id: TemplateId, drive: string, why: string) => {
+      if (std.drive === drive) return;
+      const tries = powers.map((power) => ({ ...std, drive, power })).map((parts) => ({ parts, ceil: figuresAt({ parts, style }, body).flight?.ceilKm ?? 0 }));
+      const most = Math.min(3, Math.max(...tries.map((t) => t.ceil)));
+      add(id, tries.find((t) => t.ceil >= most)!.parts, undefined, why);
+    };
+    if (style === 'mechanical') {
+      way('rotor', 'm_rotor', 'her düzlüğe iner, ince havada da tutunur; menzili kısa');
+      way('jet', 'm_jet', 'en hızlısı, yükseği ve ince havayı sever; çok yakar');
+      way('wide', 'm_wide', 'yavaş, yük taşır, az yakar');
+    } else {
+      way('rotor', 'b_beat', 'çırpan kanatla dikey kalkar, her yere iner; menzili kısa');
+      way('wide', 'b_skin', 'süzülür: yavaş, yük taşır, az yakar');
+    }
+  }
   return out;
 }
 /** One template by id; one that this world does not offer (a shield where none is needed) falls back to the standard. */
@@ -89,14 +112,19 @@ export const templateOk = (id: unknown): boolean => (TEMPLATE_IDS as readonly un
 
 /** What to offer first: the cheapest that does not wear itself out here. Materials that must be made are the player's choice. */
 export function advised(list: readonly ReadyTemplate[]): TemplateId {
-  const env = list.find((t) => t.id === 'env');
+  const env = list.find((t) => t.id === 'env' && !t.unfit);
   // What the whole class still waits for (its research) is no reason against the shield.
-  return env?.issues.every((x) => list[0]!.issues.includes(x)) ? 'env' : 'std';
+  if (env?.issues.every((x) => list[0]!.issues.includes(x))) return 'env';
+  if (!list[0]!.unfit) return 'std';
+  // The standard aircraft does not fly here: the best of those that do, one that can be built before one that waits.
+  const flies = list.filter((t) => !t.unfit).sort((a, b) => a.issues.length - b.issues.length || b.score - a.score);
+  return flies[0]?.id ?? 'std';
 }
 
-/** Figures of a design at the quality this colony's stock has now: what it would become if it were paid this hour. */
-export function estimate(col: Pick<Colony, 'quality'> | null, d: Build): VehicleStats {
-  return designStats(d, col ? qualityMix(col, designStats(d).cost) : NOMINAL);
+/** Figures of a design at the quality this colony's stock has now, where it will be used: what it would become if it were paid this hour. */
+export function estimate(col: Pick<Colony, 'quality'> | null, d: Build, body?: Body | null): VehicleStats {
+  const q = col ? qualityMix(col, designStats(d).cost) : NOMINAL;
+  return body ? designOn(d, body, q) : designStats(d, q);
 }
 
 /**
@@ -134,7 +162,7 @@ export function revise(state: GameState, st: PoliticalState, col: Colony | undef
   const have = classes.map((m) => ((col?.stock[m] ?? 0) >= bill * REDESIGN.stock ? 2 : (col?.stock[m] ?? 0) >= bill ? 1 : 0));
   const fresh = state.tick - bp.tick < REDESIGN.days * 1440;
   const std = usableTemplate(state, st, bp.cls, bp.role, style);
-  const key = [style, bp.cls, bp.role, tempK ?? '', Object.entries(bp.parts).join(), Object.entries(bp.mats ?? {}).join(), Object.values(std).join(), classes.join(), have.join(''), fresh].join('|');
+  const key = [style, bp.cls, bp.role, tempK ?? '', Object.entries(bp.parts).join(), Object.entries(bp.mats ?? {}).join(), Object.values(std).join(), body ? [body.radiusKm, body.climate?.pressureMbar ?? 0].join() : '', classes.join(), have.join(''), fresh].join('|');
   const known = chosen.get(key);
   if (known !== undefined) return known;
   const find = (): { parts: VehicleParts; mats?: VehicleMats; tpl?: TemplateId } | null => {
@@ -153,12 +181,12 @@ export function revise(state: GameState, st: PoliticalState, col: Colony | undef
       if (ok(parts, bp.mats)) return { parts, ...(bp.mats ? { mats: bp.mats } : {}), tpl: 'env' };
     }
     if (bp.mats) return null;
-    const base = roleScore(now, bp.role, bp.cls, tempK);
+    const base = roleScore(figuresAt({ parts: bp.parts, style }, body), bp.role, bp.cls, tempK);
     let best: { score: number; mats: VehicleMats; m: Material } | null = null;
     for (const [i, m] of classes.entries()) {
       const mats = have[i] === 2 ? inClass(style, bp.parts, m) : undefined;
       if (!mats || !ok(bp.parts, mats)) continue;
-      const score = relative(roleScore(designStats({ parts: bp.parts, style, mats }), bp.role, bp.cls, tempK), base);
+      const score = relative(roleScore(figuresAt({ parts: bp.parts, style, mats }, body), bp.role, bp.cls, tempK), base);
       if (score >= REDESIGN.gain && (!best || score > best.score)) best = { score, mats, m };
     }
     return best ? { parts: { ...bp.parts }, mats: best.mats, tpl: best.m === 'highAlloy' || best.m === 'ceramic' ? 'tough' : 'light' } : null;

@@ -33,8 +33,8 @@ import { hasTech } from './researchState';
 import { widthNeed } from './complexes';
 import { moves } from './species';
 import { complexAtSlot, freeFoot, macroSlots } from './macro';
-import { advised, readyTemplates, revise } from './design';
-import { bodyBlock, classPass, designIssues, docks, fuelFor, route, SAFETY_PERMILLE, designs, exploreTarget, facilities, PART, rangeAdvice, rangeCheck, facilityOf, latest, produceBlock, spawnSector, styleOf, usableTemplate, statsOf, vehicleStats, VEHICLE_QUEUE_MAX, VEHICLE_TECH } from './vehicles';
+import { advised, figuresAt, readyTemplates, revise } from './design';
+import { bodyBlock, classPass, designIssues, docks, fuelFor, route, SAFETY_PERMILLE, asLook, designs, exploreTarget, facilities, figuresOf, PART, rangeAdvice, rangeCheck, facilityOf, latest, produceBlock, spawnSector, styleOf, usableTemplate, statsOf, vehicleStats, VEHICLE_QUEUE_MAX, VEHICLE_TECH } from './vehicles';
 import type { Command } from './commands';
 import { VEHICLE_SLOTS, type Blueprint, type Body, type BuildingType, type Colony, type GameState, type Id, type PoliticalState, type Sector, type Unit, type VehicleClass, type VehicleParts, type VehicleStyle } from './types';
 
@@ -276,13 +276,13 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[], 
   // assay any more (e.g. a sea scout on a fully mapped sea: surface ships carry no sampler) yields to a
   // class that still has work, through the same design / facility / production commands.
   const hasWork = (cls: VehicleClass) => !home || classWork(state, st, home, cls, book.style);
-  const usable = (c: VehicleClass) => (!home || !bodyBlock(home, c)) && !designIssues(state, st, c, book.style, usableTemplate(state, st, c, 'scout', book.style)).length;
   // The ready template that suits the home climate (the same list and advice the player's screen shows).
   const fit = (c: VehicleClass) => {
     const list = readyTemplates(state, st, home, c, 'scout');
     const t = list.find((x) => x.id === advised(list))!;
     return { parts: t.parts, tpl: t.id };
   };
+  const usable = (c: VehicleClass) => (!home || !bodyBlock(home, c)) && !designIssues(state, st, c, book.style, usableTemplate(state, st, c, 'scout', book.style)).length && (c !== 'air' || !home || !!figuresAt({ parts: fit(c).parts, style: book.style }, home).flight?.ok);
   const readyCls = aiClasses(state, st).find((c) => ready(c) && usable(c) && hasWork(c)) ?? aiClasses(state, st).find((c) => ready(c) && usable(c));
   const working = scouts.filter((b) => hasWork(b.cls));
   if (scouts.length && !working.length) {
@@ -366,7 +366,7 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[], 
       const body = findBody(state, u.bodyId)!;
       const cls = u.vehicle.look.cls;
       const here = sectorOf(u.angle, body.sectors.length);
-      const spots = facilities(body, st.id, book.style, cls).map((f) => spawnSector(body, cls, f)).filter((x): x is number => x !== null);
+      const spots = facilities(body, st.id, book.style, last && cls === 'air' ? asLook(last) : cls).map((f) => spawnSector(body, last && cls === 'air' ? asLook(last) : cls, f)).filter((x): x is number => x !== null);
       // Not at a facility yet: drive to the nearest one a full tank reaches (once it is there, a failed retrofit just
       // waits for materials), or to a dock on the way; when neither can be reached it goes on working as it is.
       if (spots.includes(here)) continue;
@@ -450,16 +450,16 @@ export function forwardDock(state: GameState, u: Unit, target: number, inRange =
   const body = findBody(state, u.bodyId)!;
   const v = u.vehicle!;
   const n = body.sectors.length;
-  const s = statsOf(v.look);
+  const s = figuresOf(body, v);
   const here = sectorOf(u.angle, n);
-  const pass = classPass(body, v.look.cls);
+  const pass = classPass(body, v);
   let best: { sector: number; dist: number } | null = null;
-  for (const d of docks(body, u.owner, v.look.cls, here)) {
+  for (const d of docks(body, u.owner, v, here)) {
     if (d.sector === here || Math.ceil((fuelFor(body, s.burn100, d.dist) * SAFETY_PERMILLE) / 1000) > v.fuel) continue;
     const r = route(n, d.sector, target, pass);
     if (!r) continue;
     if (inRange) {
-      const back = docks(body, u.owner, v.look.cls, target)[0];
+      const back = docks(body, u.owner, v, target)[0];
       if (!back || Math.ceil((fuelFor(body, s.burn100, r.dist + back.dist) * SAFETY_PERMILLE) / 1000) > s.fuelCap) continue;
     } else {
       // Otherwise only a dock strictly nearer the target than the vehicle is (a chain moves forward).

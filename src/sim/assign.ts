@@ -50,7 +50,7 @@ export function unitEtaH(state: GameState, u: Unit): number | null {
   let turns: number | undefined;
   if (u.kind === 'vehicle' && u.vehicle?.look) {
     const n = body.sectors.length;
-    const r = route(n, sectorOf(u.angle, n), sectorOf(u.targetAngle, n), classPass(body, u.vehicle.look.cls));
+    const r = route(n, sectorOf(u.angle, n), sectorOf(u.targetAngle, n), classPass(body, u.vehicle));
     if (r && r.dist > 0) turns = r.dir > 0 ? wrapTurns(u.targetAngle - u.angle) : wrapTurns(u.angle - u.targetAngle);
   }
   const t = etaTicks(u, turns);
@@ -132,7 +132,7 @@ export function assignCandidates(state: GameState, stId: Id, bodyId: Id, sector:
         continue;
       }
       const here = sectorOf(u.angle, n);
-      const r = route(n, here, sector, classPass(body, v.look.cls));
+      const r = route(n, here, sector, classPass(body, v));
       if (!r) {
         out.skipped.push(`araç ${u.id}: ortam uyumsuz, rota yok`);
         continue;
@@ -182,7 +182,7 @@ export function autoExplore(state: GameState, stId: Id, bodyId: Id): { pick: Aut
       continue;
     }
     const here = sectorOf(u.angle, n);
-    const dist = v ? (route(n, here, t.sector, classPass(body, v.look.cls))?.dist ?? n) : (scoutRoute(state, u, t.sector) ?? n);
+    const dist = v ? (route(n, here, t.sector, classPass(body, v))?.dist ?? n) : (scoutRoute(state, u, t.sector) ?? n);
     const sp = effectiveSpeed(u);
     if (sp <= 0) continue;
     const travelH = ceilH(dist / n / sp);

@@ -16,6 +16,7 @@ import { groupStatus, rangeNow, statsOf } from '../sim/vehicles';
 import { morphInto } from './morph';
 import { UNIT_LABEL } from './pins';
 import { TASK_LABEL } from './vehiclePanel';
+import { cargoText } from './designText';
 import type { Envelope } from '../sim/commands';
 import type { GameState, Id, Unit } from '../sim/types';
 
@@ -58,7 +59,7 @@ export function unitGroup(u: Unit): Group | null {
 export function unitBucket(u: Unit): Exclude<UnitsFilter, 'all'> {
   if (u.kind === 'vehicle' && u.vehicle && 'task' in u.vehicle) {
     const k = u.vehicle.task.kind;
-    if (k === 'refuel' || k === 'return' || u.vehicle.rescue) return 'supply';
+    if (k === 'refuel' || k === 'return' || k === 'supply' || u.vehicle.rescue) return 'supply';
     return k === 'idle' && u.surveyEnd < 0 ? 'idle' : 'task';
   }
   return u.status === 'moving' || u.surveyEnd >= 0 || u.explore || u.surveyAt !== undefined ? 'task' : 'idle';
@@ -218,9 +219,11 @@ function compose(root: HTMLElement, host: UnitsHost, ui: UnitsUi, rerender: () =
     const d = mk('div', row, undefined, 'ud-detail');
     d.dataset.role = 'ud-detail';
     if (u.kind === 'vehicle' && u.vehicle && 'fuel' in u.vehicle) {
-      const st = statsOf(u.vehicle.look);
       const home0 = s.bodies.find((b) => b.id === u.bodyId);
+      const st = statsOf(u.vehicle.look);
       mk('small', d, `Yakıt ${u.vehicle.fuel}/${st.fuelCap} · güç ${u.vehicle.power} kWh · hız ${home0 ? paceText(home0, effectiveSpeed(u)) : `${st.speedKmh} km/sa`} · durum ‰${u.vehicle.condition}`);
+      if (u.layer === 'atmosphere') mk('small', d, `Uçuşta: yerden ${u.altitudeKm.toLocaleString('tr-TR')} km yukarıda`, 'hint').dataset.role = 'ud-altitude';
+      if (u.vehicle.cargo) mk('small', d, cargoText(u.vehicle), 'hint').dataset.role = 'ud-cargo';
       if (u.vehicle.warn) mk('small', d, `⚠ ${u.vehicle.warn}`, 'warn');
       if (u.vehicle.why && u.vehicle.task.kind === 'idle') mk('small', d, `Bekliyor: ${u.vehicle.why}`, 'hint');
     } else {

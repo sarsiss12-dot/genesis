@@ -1,7 +1,7 @@
 // ARAÇ-TASARIM-3 e2e by touch (real touch events through CDP; DPR 2, Chromium emulation of an Android landscape phone: a real
 // device is NOT run). Editor: a tap right after a flick, cancelled and crowded gestures, figures over a small stage.
 import { mkdir } from 'node:fs/promises';
-import { start } from './v1.e2e.mjs';
+import { hours, start } from './v1.e2e.mjs';
 
 const SHOTS = new URL('../docs/screenshots/ARAC-TASARIM-3/', import.meta.url).pathname;
 const M = '#module-panel';
@@ -12,6 +12,8 @@ const run = (page, js, a) => page.evaluate(([js, a]) => { const g = window.__gen
 
 const JOBS = [
   ['editor-640', { ...PHONE, viewport: { width: 640, height: 360 } }, (p, x, b, c) => editor(p, x, b, c, '640x360')],
+  ['fly-mech-863', { ...PHONE, viewport: { width: 863, height: 360 } }, (p, x, b, c) => fly(p, x, b, c, { n: 'mek-863x360', seed: 't1-a-b' })],
+  ['fly-bio-640', { ...PHONE, viewport: { width: 640, height: 360 } }, (p, x, b, c) => fly(p, x, b, c, { n: 'biyo-640x360', seed: 't1-a-b', bio: true })],
   ['editor-863', { ...PHONE, viewport: { width: 863, height: 360 } }, (p, x, b, c) => editor(p, x, b, c, '863x360')],
 ];
 export async function runV3(browser, baseUrl, outDir, check) {
@@ -119,4 +121,162 @@ async function editor(page, ctx, baseUrl, check, n) {
     await page.locator(`${D} [data-role="dz-stats"]`).tap();
   }
   check(`v3 (${n}): the figures over a small stage do not shrink the vehicle; most of it stays in sight`, Object.values(look).every(({ shut, open }) => open.w === shut.w && open.left >= 0 && open.hidden < open.w * 0.4 && !open.small), JSON.stringify(look));
+}
+
+/**
+ * B: an aircraft from the drawing board to its landing. Given (stated): the research, a plant with a generator and a depot,
+ * stock. The air of the home is changed for a look at the verdict and put back before anything is built.
+ */
+async function fly(page, ctx, baseUrl, check, c) {
+  const n = c.n;
+  const shot = (k) => page.screenshot({ path: `${SHOTS}${k}-${n}.png` });
+  const text = (sel) => page.evaluate((s) => [...document.querySelectorAll(s)].map((e) => e.textContent).join(' | '), sel);
+  await start(page, baseUrl, c);
+  await page.evaluate(() => {
+    const g = window.__genesis.game;
+    const st = g.state.states.find((s) => s.id === g.player);
+    const col = st.life.colonies[0];
+    const b = g.state.bodies.find((x) => x.id === col.bodyId);
+    st.research.done = [...new Set([...st.research.done, 'C_VEHICLES', 'C_FLIGHT', 'C_OPTICS', 'A_BIOMASS', 'A_HUSBANDRY', 'B_GEOLOGY', 'B_ALLOYS', 'B_REFINING', 'B_MATERIALS', 'B_STORAGE', 'B_GEOTHERMAL', 'B_PROPELLANT'])].sort();
+    const own = b.sectors.filter((x) => x.owner === g.player && x.elevationM >= b.seaLevelM).sort((x, y) => y.population - x.population)[0];
+    for (const t of [st.vehicles.style === 'mechanical' ? 'workshop' : 'biolab', 'storage', 'geothermal']) own.buildings[t] = (own.buildings[t] ?? 0) + 1;
+    Object.assign(col.stock, { steel: 400, components: 300, wire: 200, silicate: 400, carbon: 400, biomass: 300, highAlloy: 60, fuel: 200 });
+  });
+  await hours(page, 2);
+  await page.locator('[data-module="vehicles"]').tap();
+  await page.locator(`${M} [data-role="vp-class"]`).selectOption('air');
+  await wait(page);
+  const fit = async () => ({ ok: await page.locator(`${M} [data-role="vp-fit"]`).getAttribute('data-ok'), t: await text(`${M} [data-role="vp-fit"]`) });
+  const air = (js) => page.evaluate((js) => { const g = window.__genesis.game; const b = g.state.bodies.find((x) => x.id === g.state.homeBodyId); window.__was ??= { p: b.climate.pressureMbar, a: b.atmosphereKm }; new Function('b', 'was', js)(b, window.__was); g.hudUi.renderModule(); }, js);
+  const seen = {};
+  seen.home = await fit();
+  await page.locator(`${M} [data-role="vp-fit"]`).scrollIntoViewIfNeeded();
+  await shot('b1-design-home');
+  const tpls = await page.evaluate((M) => [...document.querySelectorAll(`${M} [data-tpl]`)].map((b) => [b.dataset.tpl, b.textContent]), M);
+  check(`v3 (${n}): the air class offers more than one way to fly, each with its figure on this world`, ['std', 'rotor', 'wide'].every((k) => tpls.some(([t]) => t === k)) && tpls.every(([, t]) => /%\d+/.test(t)), JSON.stringify(tpls));
+  await air('b.climate.pressureMbar = 100');
+  seen.thin = await fit();
+  await page.locator(`${M} [data-role="vp-fit"]`).scrollIntoViewIfNeeded();
+  await shot('b2-design-thin-air');
+  await air('b.climate.pressureMbar = 0; b.atmosphereKm = 0');
+  seen.none = await fit();
+  await page.locator(`${M} [data-role="vp-fit"]`).scrollIntoViewIfNeeded();
+  await shot('b3-design-vacuum');
+  await air('b.climate.pressureMbar = 5000; b.atmosphereKm = was.a');
+  seen.thick = await fit();
+  await air('b.climate.pressureMbar = was.p');
+  check(`v3 (${n}): the same parts fly at home and in thick air, not in a vacuum; the reason and the air are on the screen`, seen.home.ok === 'true' && seen.thick.ok === 'true' && seen.none.ok === 'false' && /vakum|çok ince/.test(seen.none.t) && /kg\/m³/.test(seen.thin.t), JSON.stringify(seen));
+  // Another drive in the full editor, with its own word on the flight.
+  await page.locator(`${M} [data-tpl="rotor"]`).tap();
+  await wait(page);
+  await page.locator(`${M} [data-role="vp-advanced"]`).tap();
+  await page.waitForSelector(D);
+  if (!(await page.locator(`${D} .dz-info`).isVisible())) await page.locator(`${D} [data-role="dz-stats"]`).tap();
+  await wait(page, 300);
+  const dz = await page.locator(`${D} [data-role="dz-flight"]`).evaluate((e) => [e.dataset.ok, e.textContent]);
+  await shot('b4-editor-rotor');
+  check(`v3 (${n}): the full editor says it too`, dz[0] === 'true' && /m\/s²/.test(dz[1]), JSON.stringify(dz));
+  await run(page, 'ed.close()');
+  await wait(page);
+  // Two designs, built from the stock by their orders.
+  const make = async (role, name) => {
+    await page.locator(`${M} [data-role="vp-role"]`).selectOption(role);
+    await page.locator(`${M} [data-role="vp-template"]`).tap();
+    await page.locator(`${M} [data-role="vp-name"]`).fill(name);
+    await page.locator(`${M} [data-role="vp-name"]`).press('Enter');
+    await wait(page);
+    const id = await run(page, 'st.vehicles.nextId');
+    await page.locator(`${M} [data-role="vp-save"]`).tap();
+    await hours(page, 1);
+    return id;
+  };
+  const a = await make('scout', 'Rüzgâr');
+  const t = await make('transport', 'Kervan');
+  const why = await page.evaluate(([a, t]) => { const g = window.__genesis.game; const st = g.state.states.find((s) => s.id === g.player); for (const bp of [a, t]) g.submit({ issuer: g.player, cmd: { type: 'final', op: 'add', bodyId: st.life.colonies[0].bodyId, bp, count: 1, prio: 1 } }); return st.vehicles.blueprints.map((b) => [b.id, b.name, b.cls]); }, [a, t]);
+  const h = await hours(page, 24 * 20, 'g.state.units.filter((u) => u.kind === "vehicle" && u.owner === g.player).length >= 2');
+  await hours(page, 12);
+  const made = await run(page, 'g.state.units.filter((u) => u.kind === "vehicle" && u.owner === g.player).map((u) => [u.id, u.vehicle.bp, u.layer, u.altitudeKm, u.vehicle.fuel])');
+  check(`v3 (${n}): two orders become two aircraft; they stand on the ground with a full tank and no stock below zero`, made.length === 2 && made.every((x) => x[2] === 'surface' && x[3] === 0 && x[4] > 0) && (await run(page, 'Object.values(col.stock).every((v) => v >= 0)')), JSON.stringify({ why, h, made }));
+  const ids = { a: made.find((x) => x[1] === a)?.[0], t: made.find((x) => x[1] === t)?.[0] };
+  // --- one flight, by a tap on the map's own order (the target is picked by its number, the order is the player's)
+  /** The camera on the vehicle, close: the panels away, the planet as wide as asked for. */
+  const eye = async (id, px) => {
+    for (let k = 0; k < 2; k++) {
+      await page.evaluate(([id, px]) => {
+        const g = window.__genesis.game;
+        g.hudUi.openModule(null);
+        g.selection = null;
+        g.followId = null;
+        const u = g.state.units.find((x) => x.id === id);
+        let h = window.__genesis.homeScreen();
+        g.camera.rot = -Math.PI / 2 - (u.angle + g.renderRotation(u.bodyId)) * Math.PI * 2;
+        g.camera.zoom *= px / h.r;
+        h = window.__genesis.homeScreen();
+        const a = (u.angle + g.renderRotation(u.bodyId) + (g.camera.rot ?? 0) / (Math.PI * 2)) * Math.PI * 2;
+        g.camera.pan(innerWidth * 0.5 - h.x - Math.cos(a) * h.r * 1.02, innerHeight * 0.68 - h.y - Math.sin(a) * h.r * 1.03);
+      }, [id, px]);
+      await wait(page, 120);
+    }
+  };
+  const step = (k) => page.evaluate((k) => { const g = window.__genesis.game; for (let i = 0; i < k; i++) g.session.tick(); }, k);
+  const unit = (id) => run(page, '(({ layer, altitudeKm, status, angle, stallReason, vehicle }) => ({ layer, altitudeKm, status, angle, stallReason, fuel: vehicle.fuel, task: vehicle.task.kind, warn: vehicle.warn, cargo: vehicle.cargo }))(g.state.units.find((u) => u.id === a))', id);
+  const goal = await page.evaluate((id) => {
+    const g = window.__genesis.game;
+    const b = g.state.bodies.find((x) => x.id === g.state.homeBodyId);
+    const N = b.sectors.length;
+    const u = g.state.units.find((x) => x.id === id);
+    const at = Math.floor(u.angle * N);
+    for (const d of [2, -2, 3, -3, 1, -1]) {
+      const i = (at + d + N) % N;
+      if (b.sectors[i].elevationM < b.seaLevelM) continue;
+      g.submit({ issuer: g.player, cmd: { type: 'vehicle', op: 'order', unitIds: [id], task: 'move', sector: i } });
+      for (let q = 0; q < 180; q++) {
+        g.session.tick();
+        if (g.state.units.find((x) => x.id === id).layer === 'atmosphere') return i;
+      }
+    }
+    return null;
+  }, ids.a);
+  await eye(ids.a, 5200);
+  const log = [];
+  const shots = {};
+  for (let k = 0; k < 900; k++) {
+    if (k) await step(shots.up ? 2 : 1);
+    const u = await unit(ids.a);
+    const level = log.length > 4 && log.at(-1)[1] === u.altitudeKm && u.altitudeKm > 0.5;
+    log.push([u.layer, u.altitudeKm]);
+    if (!shots.up && u.layer === 'atmosphere') { shots.up = u.altitudeKm; await eye(ids.a, 5200); await shot('b5-take-off'); }
+    if (shots.up && !shots.mid && level) { shots.mid = u.altitudeKm; await eye(ids.a, 5200); await shot('b6-cruise'); }
+    if (shots.mid && !shots.down && u.altitudeKm < 0.7 && u.layer === 'atmosphere') { shots.down = u.altitudeKm; await eye(ids.a, 5200); await shot('b7-landing'); }
+    if (shots.up && u.layer === 'surface') break;
+  }
+  const end = await unit(ids.a);
+  await eye(ids.a, 5200);
+  await wait(page, 250);
+  await shot('b8-landed');
+  const peak = Math.max(...log.map((x) => x[1]));
+  check(`v3 (${n}): it takes off, climbs, cruises and comes down on land at the place it was sent to`, goal !== null && peak >= 0.9 && end.layer === 'surface' && end.altitudeKm === 0 && !end.stallReason && Math.floor(end.angle * (await run(page, 'g.state.bodies.find((b) => b.id === col.bodyId).sectors.length'))) === goal, JSON.stringify({ goal, peak, shots, end }));
+  // --- it stands out there without fuel; the carrier is sent from the fleet list
+  await page.evaluate((id) => { const u = window.__genesis.game.state.units.find((x) => x.id === id); u.vehicle.fuel = 0; u.status = 'stalled'; u.stallReason = 'yakıt bitti'; }, ids.a);
+  await run(page, '(g.hudUi.vehicleUi.tab = "fleet", g.hudUi.openModule("vehicles", true), 1)');
+  await wait(page, 250);
+  const btn = page.locator(`${M} [data-unit="${ids.a}"] [data-role="vp-supply"]`);
+  await btn.scrollIntoViewIfNeeded();
+  await shot('b9-supply-order');
+  const word = await btn.evaluate((b) => [b.disabled, b.getAttribute('aria-label')]);
+  const total = () => run(page, '(() => { const v = g.state.units.filter((u) => u.vehicle && u.owner === g.player); return { cargo: v.reduce((s, u) => s + (u.vehicle.cargo?.n ?? 0), 0) }; })()');
+  await btn.tap();
+  await step(2);
+  const sent = await unit(ids.t);
+  let loaded = 0;
+  let fed = 0;
+  for (let k = 0; k < 900 && !fed; k++) {
+    await step(20);
+    loaded = Math.max(loaded, (await total()).cargo);
+    const u = await unit(ids.a);
+    if (loaded && u.fuel > 0) fed = u.fuel;
+  }
+  await run(page, '(g.hudUi.renderModule(), 1)');
+  await shot('b10-supply-done');
+  check(`v3 (${n}): a tap sends the carrier; it loads real fuel, brings it and the stranded one flies again`, !word[0] && sent.task === 'supply' && loaded >= 500 && fed > 0, JSON.stringify({ word, sent: sent.task, loaded, fed, end: await unit(ids.t) }));
 }

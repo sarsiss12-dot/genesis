@@ -16,6 +16,7 @@ import { mountOf } from '../sim/designCore';
 import { ORNAMENT, pieceBox, sizeOf } from '../sim/pieces';
 import { readMark } from '../sim/raceMark';
 import type { DesignPiece, Material, PartPlace, VehicleLook, VehicleSlot } from '../sim/types';
+import { airDrawn, airDrive, airHull, airPiece } from './airArt';
 import { crest, drawOrnament, hullForm, partForm, rr, shade, TAU, type Pen } from './pieceArt';
 
 /** Deterministic 0..1 values from a seed (no RNG state). */
@@ -83,6 +84,8 @@ export function reachOf(look: VehicleLook, h: number, tight = false): { side: nu
   }
   return { side: (side * L) / 1000 + 2, up: (up * H) / 1000 - baseY + 2, down: (down * H) / 1000 + baseY + 2 };
 }
+/** The mount of a part itself: drawn in a frame of its own. */
+const MIDDLE: PartPlace = { x: 0, y: 0, rot: 0, scale: 1000 };
 /** Below this height the seams, rivets and weave of a hull are finer than a pixel, and so are its smallest pieces. */
 export const DETAIL_PX = 13;
 
@@ -258,7 +261,10 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
     }
   }
 
-  const shape = look.forms?.hull ? hullForm(pen, hull, look.forms.hull) : null;
+  // The far wing of an aircraft, behind its body.
+  const flown = airDrawn(drive, look.forms?.drive ?? 0);
+  if (flown) airDrive(pen, drive, look.forms?.drive ?? 0, false);
+  const shape = look.forms?.hull ? (hullForm(pen, hull, look.forms.hull) ?? airHull(pen, hull, look.forms.hull)) : null;
   if (shape) {
     shape.under?.();
     ctx.fillStyle = shade(ctx, 0, top, baseY + H * 0.1, light, dark);
@@ -553,8 +559,9 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
   ctx.strokeStyle = o.accent;
   ctx.lineWidth = Math.max(1, h / 12);
   ctx.beginPath();
-  ctx.moveTo(-L * 0.38, baseY - H * 0.25);
-  ctx.lineTo(L * 0.05, baseY - H * 0.25);
+  const band = baseY - H * (hull === 'b_glider' ? 0.5 : 0.25);
+  ctx.moveTo(-L * 0.38, band);
+  ctx.lineTo(L * 0.05, band);
   ctx.stroke();
   ctx.lineWidth = Math.max(0.8, h / 22);
   ctx.strokeStyle = line;
@@ -569,7 +576,9 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
   const tank = p.tank ?? '';
   placed(tank, look.place?.tank, () => void (formed('tank') || drawTank(tank)));
   const power = p.power ?? '';
-  placed(power, look.place?.power, () => {
+  placed(power, look.place?.power ?? (cls === 'air' ? MIDDLE : undefined), () => {
+    // The slim body of an aircraft carries its engine lower.
+    if (cls === 'air' && !bio && power !== 'm_cells' && power !== 'm_cells_d') ctx.translate(0, H * 0.36);
     if (formed('power')) return;
   if (power === 'm_engine' || power === 'm_solvent') {
     ctx.fillStyle = '#3a3d41';
@@ -596,7 +605,8 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
   });
 
   // ---- other drives drawn over the hull
-  if (!early) placed(drive, look.place?.drive, () => {
+  if (flown) airDrive(pen, drive, look.forms?.drive ?? 0, true);
+  else if (!early) placed(drive, look.place?.drive, () => {
     if (formed('drive')) return;
   if (drive === 'm_screw' || drive === 'm_prop') {
     const x = drive === 'm_prop' ? L * 0.55 : -L * 0.55;
@@ -756,6 +766,7 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
     ctx.restore();
   }
   function drawTank(tank: string): void {
+    if (airPiece(pen, tank)) return;
     if (tank === 'm_cargo' || tank === 'b_crop') {
       ctx.fillStyle = bio ? shade(ctx, 0, top, baseY, light, dark) : '#8a7a55';
       rr(ctx, -L * 0.48, top + H * 0.05, L * 0.42, H * 0.38, H * 0.06);
@@ -799,7 +810,7 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
     if (sensor === 'm_camera' || sensor === 'm_optic' || sensor === 'm_precise') {
       const mast = sensor === 'm_optic' ? H * 0.5 : sensor === 'm_precise' ? H * 0.28 : H * 0.15;
       ctx.beginPath();
-      ctx.moveTo(L * 0.15, top + H * 0.1);
+      ctx.moveTo(L * 0.15, hull === 'm_airframe' ? baseY - H * 0.4 : top + H * 0.1);
       ctx.lineTo(L * 0.15, top - mast);
       ctx.stroke();
       ctx.fillStyle = sensor === 'm_optic' ? 'rgba(120,200,255,0.95)' : sensor === 'm_precise' ? 'rgba(235,200,255,0.95)' : '#444';
@@ -832,7 +843,7 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
       for (let k = 0; k < 2; k++) {
         const x = L * (0.3 + k * 0.08);
         ctx.beginPath();
-        ctx.moveTo(x, baseY - H * 0.7);
+        ctx.moveTo(x, baseY - H * (cls === 'air' ? 0.58 : 0.7));
         ctx.lineTo(x + H * 0.05, baseY - H * 0.7 - stalk);
         ctx.stroke();
         ctx.fillStyle = '#f2f0d8';
@@ -867,7 +878,7 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
     }
   }
 }
-const tank0: ReadonlySet<string> = new Set(['m_tank_s', 'm_tank_l', 'm_cargo', 'b_fat', 'b_crop']);
+const tank0: ReadonlySet<string> = new Set(['m_tank_s', 'm_tank_l', 'm_cargo', 'b_fat', 'b_crop', 'm_hold', 'b_pouch', 'm_wing', 'b_winglet']);
 const shield0: ReadonlySet<string> = new Set(['m_thermal', 'm_tiles', 'b_thick']);
 
 /** A compact map icon by class (far zoom): chevron (land), boat (sea), lens (sub), delta (air). */

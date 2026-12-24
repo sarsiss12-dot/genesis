@@ -23,6 +23,7 @@ import { initColonies, LIFE_PERIOD_TICKS } from './life';
 import { complexAtSlot, macroSlots } from './macro';
 import { revealAround } from './explore';
 import { defaultFocus, newResearch, starterTechs } from './research';
+import { bodyGm } from './physics';
 import { aiVehicleStyle, newBook } from './vehicles';
 import { startSky } from './sky';
 import { ABUNDANCE_STEPS, layGeology, layStarter2 } from './geology';
@@ -39,7 +40,6 @@ export const START_FREE_SLOTS = 9;
 export const RANDOM_MIN_HABITABILITY = 50;
 
 export const AU_KM = 1.495978707e8;
-const G_KM3 = 6.674e-20; // km^3 kg^-1 s^-2
 const SUN_GM = 1.32712440018e11; // km^3 s^-2
 
 export const DEFAULT_CONFIG: WorldConfig = {
@@ -87,11 +87,7 @@ export function keplerPeriod(radiusKm: number, gm: number): number {
   return TAU * Math.sqrt((radiusKm * radiusKm * radiusKm) / gm);
 }
 
-export function bodyGm(body: Pick<Body, 'radiusKm' | 'surfaceKind'>): number {
-  const densityKgKm3 = body.surfaceKind === 'gas' ? 1.3e12 : 5.5e12;
-  const r = body.radiusKm;
-  return G_KM3 * densityKgKm3 * (4 / 3) * 3.141592653589793 * r * r * r;
-}
+export { bodyGm } from './physics';
 
 const STATE_NAMES = ['Aster', 'Borea', 'Cyra', 'Dorn'];
 const STATE_COLORS = ['#4fc3f7', '#ffb74d', '#ba68c8', '#81c784'];

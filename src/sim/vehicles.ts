@@ -10,11 +10,14 @@
  * motion only in sim/pace.ts (class tempo, body size; DEC-0062).
  * Space craft share the contract (F7) but no space class is producible here.
  */
-import { autoPlace, billIn, blend, DESIGN_SCHEMA, extrasShape, formsFor, matOf, MATS, MAT_SLOTS, NOMINAL, ownForms, qualityMix } from './designCore';
+import { flightOf, BURN_SCALE, CLEAR_KM, type AirDrive, type Craft, type Flight } from './flight';
+import { envOf, REFERENCE, type Env } from './physics';
+import { autoPlace, billIn, blend, DESIGN_SCHEMA, extrasShape, FORMS, formsFor, matOf, MATS, MAT_SLOTS, NOMINAL, ownForms, qualityMix } from './designCore';
 import { fitShape, ORNAMENT, pieceKey, standTroubles, type Trouble } from './pieces';
 import { giveBack, processLock, waysOf } from './processes';
 import { siteArt } from './sites';
 import { hash32 } from './biosphere';
+import { footGround } from './macro';
 import { isOcean, sectorCenter, sectorOf } from './coords';
 import { turnDiff, wrapTurns } from './dmath';
 import { buildPreview, crewPass, depotOptions, depotSectors, gridAccess, surveyDone, SERVE_REACH, powerAt, surveyTicks, unitSurveyTicks, vlog, type GridComponent, type GridResult } from './economy';
@@ -88,6 +91,12 @@ export interface PartDef {
   rated?: number;
   /** Viewing sensors: how much they see (tenths of a sector of further coverage). */
   view?: number;
+  /** ARAÇ-TASARIM-3: shaft power (kW, aircraft), how an air drive flies, and wing area (m²) of a further wing. */
+  kw?: number;
+  air?: AirDrive;
+  wing?: number;
+  /** Never in a slot, only as a further piece. */
+  extra?: true;
   /** Research gate (besides the base vehicle technology). */
   tech?: string;
   /** Visual variants of the part (seeded, controlled). */
@@ -105,14 +114,19 @@ export const PARTS: readonly PartDef[] = [
   P('m_wheels', 'drive', 'mechanical', ['land'], 'Tekerlek', 1, { steel: 4, components: 1 }, 120, { speedKmh: 60 }),
   P('m_tracks', 'drive', 'mechanical', ['land'], 'Palet', 2, { steel: 7, components: 1 }, 160, { speedKmh: 40 }),
   P('m_screw', 'drive', 'mechanical', WET, 'Pervane (su)', 1, { steel: 4, components: 1 }, 120, { speedKmh: 35 }),
-  P('m_prop', 'drive', 'mechanical', ['air'], 'Pervane (hava)', 1, { components: 3, wire: 2 }, 160, { speedKmh: 220, tech: 'C_FLIGHT' }),
-  P('m_cells', 'power', 'mechanical', ALL, 'Batarya tahriki', 2, { wire: 4, components: 2 }, 140, { carrier: 'battery', burn100: 30, rated: 13 }),
-  P('m_cells_d', 'power', 'mechanical', ALL, 'Yoğun hücreli tahrik', 1, { cell: 3, components: 2 }, 140, { carrier: 'battery', burn100: 24, tech: 'B_STORAGE', rated: 14 }),
-  P('m_solvent', 'power', 'mechanical', ALL, 'Çözücü yakıtlı motor', 2, { steel: 4, components: 2 }, 160, { carrier: 'solvent', burn100: 30, rated: 14 }),
-  P('m_engine', 'power', 'mechanical', ALL, 'Sentetik yakıt motoru', 2, { steel: 4, components: 2 }, 160, { carrier: 'fuel', burn100: 25, tech: 'B_PROPELLANT', rated: 16 }),
+  P('m_prop', 'drive', 'mechanical', ['air'], 'Pervane (hava)', 1, { components: 3, wire: 2 }, 160, { speedKmh: 220, tech: 'C_FLIGHT', air: { kind: 'wing', area: 80, ms: 61, eta: 0.8, cd0: 0.035, k: 0.05 } }),
+  P('m_wide', 'drive', 'mechanical', ['air'], 'Geniş kanat ve pervane', 2, { steel: 2, components: 4, wire: 2 }, 200, { speedKmh: 187, tech: 'C_FLIGHT', air: { kind: 'wing', area: 150, ms: 52, eta: 0.8, cd0: 0.035, k: 0.045 } }),
+  P('m_rotor', 'drive', 'mechanical', ['air'], 'Rotor', 2, { steel: 3, components: 5, wire: 3 }, 240, { speedKmh: 160, tech: 'C_FLIGHT', air: { kind: 'hover', area: 1200, ms: 45, eta: 0.75, cd0: 0, k: 0 } }),
+  P('m_jet', 'drive', 'mechanical', ['air'], 'Jet ve ok kanat', 2, { highAlloy: 2, components: 5, wire: 2 }, 280, { speedKmh: 390, tech: 'B_PROPELLANT', air: { kind: 'wing', area: 45, ms: 110, eta: 0.36, cd0: 0.03, k: 0.05, kw: 1500 } }),
+  P('m_wing', 'drive', 'mechanical', ['air'], 'Ek kanat', 1, { steel: 2, components: 1 }, 100, { tech: 'C_FLIGHT', extra: true, wing: 25 }),
+  P('m_cells', 'power', 'mechanical', ALL, 'Batarya tahriki', 2, { wire: 4, components: 2 }, 140, { carrier: 'battery', burn100: 30, rated: 13, kw: 900 }),
+  P('m_cells_d', 'power', 'mechanical', ALL, 'Yoğun hücreli tahrik', 1, { cell: 3, components: 2 }, 140, { carrier: 'battery', burn100: 24, tech: 'B_STORAGE', rated: 14, kw: 1000 }),
+  P('m_solvent', 'power', 'mechanical', ALL, 'Çözücü yakıtlı motor', 2, { steel: 4, components: 2 }, 160, { carrier: 'solvent', burn100: 30, rated: 14, kw: 950 }),
+  P('m_engine', 'power', 'mechanical', ALL, 'Sentetik yakıt motoru', 2, { steel: 4, components: 2 }, 160, { carrier: 'fuel', burn100: 25, tech: 'B_PROPELLANT', rated: 16, kw: 1300 }),
   P('m_tank_s', 'tank', 'mechanical', ALL, 'Küçük depo / batarya', 1, { steel: 2 }, 60, { cap: 1000 }),
   P('m_tank_l', 'tank', 'mechanical', ALL, 'Büyük depo / batarya', 2, { steel: 5, components: 1 }, 100, { cap: 3000 }),
   P('m_cargo', 'tank', 'mechanical', ['land', 'sea', 'sub'], 'Yük bölmesi + küçük depo', 3, { steel: 6 }, 120, { cap: 1000, cargoT: 20 }),
+  P('m_hold', 'tank', 'mechanical', ['air'], 'Hava yük bölmesi + büyük depo', 3, { steel: 7, components: 2 }, 160, { cap: 3000, cargoT: 4, tech: 'C_FLIGHT' }),
   P('m_camera', 'sensor', 'mechanical', ALL, 'Kamera', 0, { components: 1 }, 40, { sight: 0, view: 7 }),
   P('m_optic', 'sensor', 'mechanical', ['land', 'sea', 'air'], 'Optik algılayıcı', 0, { components: 2, wire: 1 }, 60, { sight: 1, tech: 'C_OPTICS', view: 10 }),
   P('m_sonar', 'sensor', 'mechanical', WET, 'Sonar', 0, { components: 2, wire: 1 }, 60, { sight: 1, tech: 'C_SONAR', view: 10 }),
@@ -128,10 +142,14 @@ export const PARTS: readonly PartDef[] = [
   P('b_lamina', 'hull', 'biological', ['land', 'sea'], 'Lifli kabuk', 3, { composite: 5, biomass: 4 }, 320, { tech: 'B_MATERIALS', rated: 8 }),
   P('b_legs', 'drive', 'biological', ['land'], 'Bacaklar', 1, { biomass: 4 }, 140, { speedKmh: 35 }),
   P('b_fins', 'drive', 'biological', WET, 'Yüzgeçler', 1, { biomass: 4 }, 140, { speedKmh: 35 }),
-  P('b_wings', 'drive', 'biological', ['air'], 'Kanatlar', 1, { biomass: 5 }, 180, { speedKmh: 150, tech: 'C_FLIGHT' }),
-  P('b_metabolic', 'power', 'biological', ALL, 'Metabolik kas', 1, { biomass: 3 }, 100, { carrier: 'biomass', burn100: 25, rated: 10 }),
+  P('b_wings', 'drive', 'biological', ['air'], 'Kanatlar', 1, { biomass: 5 }, 180, { speedKmh: 150, tech: 'C_FLIGHT', air: { kind: 'wing', area: 115, ms: 41.7, eta: 0.7, cd0: 0.035, k: 0.05 } }),
+  P('b_beat', 'drive', 'biological', ['air'], 'Böceksi çırpan kanat', 1, { biomass: 6 }, 200, { speedKmh: 118, tech: 'C_FLIGHT', air: { kind: 'hover', area: 950, ms: 33, eta: 0.65, cd0: 0, k: 0 } }),
+  P('b_skin', 'drive', 'biological', ['air'], 'Zar kanat (süzülen)', 2, { biomass: 8 }, 220, { speedKmh: 129, tech: 'C_FLIGHT', air: { kind: 'wing', area: 240, ms: 36, eta: 0.72, cd0: 0.035, k: 0.04 } }),
+  P('b_winglet', 'drive', 'biological', ['air'], 'Ek kanat zarı', 1, { biomass: 3 }, 110, { tech: 'C_FLIGHT', extra: true, wing: 30 }),
+  P('b_metabolic', 'power', 'biological', ALL, 'Metabolik kas', 1, { biomass: 3 }, 100, { carrier: 'biomass', burn100: 25, rated: 10, kw: 700 }),
   P('b_fat', 'tank', 'biological', ALL, 'Yağ kesesi', 1, { biomass: 3 }, 60, { cap: 1000 }),
   P('b_crop', 'tank', 'biological', ['land', 'sea', 'sub'], 'Taşıma kesesi + yağ', 2, { biomass: 5 }, 100, { cap: 1000, cargoT: 10 }),
+  P('b_pouch', 'tank', 'biological', ['air'], 'Uçuş kesesi + yağ', 3, { biomass: 9 }, 150, { cap: 3000, cargoT: 3, tech: 'C_FLIGHT' }),
   P('b_eyes', 'sensor', 'biological', ALL, 'Gözler', 0, { biomass: 1 }, 40, { sight: 0, view: 7 }),
   P('b_keen', 'sensor', 'biological', ['land', 'sea', 'air'], 'Keskin gözler', 0, { biomass: 2 }, 60, { sight: 1, tech: 'C_OPTICS', view: 10 }),
   P('b_lateral', 'sensor', 'biological', WET, 'Yan çizgi organı', 0, { biomass: 2 }, 60, { sight: 1, tech: 'C_SONAR', view: 10 }),
@@ -151,7 +169,8 @@ export const CARRIER_LABEL: Record<Carrier, string> = { fuel: 'sentetik yakıt',
 export const AUX_POWER_KWH = 48;
 /** An exploring vehicle goes back to charge its sensors at this level: without them it maps and samples nothing. */
 export const AUX_LOW_KWH = 3;
-export const AIR_MIN_MBAR = 100;
+/** Under this no wing or rotor of any design finds air (mbar); above it the flight of the design decides (sim/flight). */
+export const AIR_MIN_MBAR = 20;
 /** Condition lost (permille) per 1000 km: [normal, harsh climate without protection]. */
 export const WEAR_PER_1000KM = { surface: [0, 50], air: [14, 55] } as const;
 export const THERMAL_BAND_K: readonly [number, number] = [180, 360];
@@ -180,7 +199,9 @@ export interface VehicleStats {
   burn100: number;
   fuelCap: number;
   rangeKm: number;
+  /** What it can carry (t): its hold, for an aircraft no more than it still lifts with a full tank; and the hold itself. */
   cargoT: number;
+  holdT: number;
   sight: number;
   sampler: boolean;
   pressure: boolean;
@@ -201,6 +222,10 @@ export interface VehicleStats {
   cover: number;
   scan: number;
   aux: number;
+  /** Energy of a take-off and climb (units of the tank). */
+  climb: number;
+  /** Flight on the body asked about (the reference world for a design by itself); null: it does not fly, or by old rules. */
+  flight: Flight | null;
 }
 /** Version of the rules a vehicle's figures are read by. One built before ARAÇ-TASARIM-3 has none and keeps its old figures. */
 export const FIGURES = 2;
@@ -237,6 +262,27 @@ export function statsOf(d: Build): VehicleStats {
   }
   return s;
 }
+type Ground = Parameters<typeof envOf>[0];
+const HERE = new WeakMap<object, { env: Env; loadT: number; parts: VehicleParts; pieces: unknown; q: unknown; fig: unknown; s: VehicleStats }>();
+/**
+ * ARAÇ-TASARIM-3: the figures of a vehicle on a body, with what it carries (t): its g and liquid, and for aircraft its air.
+ * A vehicle from before has the same figures everywhere, as it had. One answer is kept per look: it is asked for every tick.
+ */
+export function statsOn(d: Build, body: Ground, loadT = 0): VehicleStats {
+  if (!d.fig) return statsOf(d);
+  const env = envOf(body);
+  const had = HERE.get(d);
+  if (had && had.env === env && had.loadT === loadT && had.parts === d.parts && had.pieces === d.pieces && had.q === d.q && had.fig === d.fig) return had.s;
+  const s = readStats(d, env, loadT);
+  Object.freeze(s.cost);
+  HERE.set(d, { env, loadT, parts: d.parts, pieces: d.pieces, q: d.q, fig: d.fig, s: Object.freeze(s) });
+  return s;
+}
+/** Figures of a design on a body, at base quality or at that of a stock. */
+export const designOn = (d: Build, body: Ground, q: Quality4 = NOMINAL, loadT = 0): VehicleStats => statsOn({ parts: d.parts, ...(d.style ? { style: d.style } : {}), ...(d.mats ? { mats: d.mats } : {}), ...(d.pieces ? { pieces: d.pieces } : {}), q, fig: FIGURES }, body, loadT);
+/** How much a g changes what weighs (bounded: a wheel and a frame are built for some of it), and a sea its drag. */
+export const gFactor = (env: Env): number => (Math.abs(env.g / REFERENCE.g - 1) < 0.01 ? 1 : Math.max(0.6, Math.min(1.5, env.g / REFERENCE.g)));
+export const seaFactor = (env: Env): number => Math.max(0.6, Math.min(1.15, (env.liquidRho ?? 1000) / 1000));
 const STATS = new Map<string, VehicleStats>();
 /** The part's class in a build: the chosen one, or the class its own bill is mostly of. */
 function classOf(style: VehicleStyle, p: PartDef, mats: VehicleMats | undefined): Material {
@@ -244,9 +290,9 @@ function classOf(style: VehicleStyle, p: PartDef, mats: VehicleMats | undefined)
   if (p.cost[own]) return matOf(style, mats, p.slot);
   return (Object.keys(MATS[style].classes) as Material[]).find((m) => p.cost[m]) ?? own;
 }
-function readStats(d: Build): VehicleStats {
+function readStats(d: Build, env: Env = REFERENCE, loadT = 0): VehicleStats {
   const { parts, mats, q } = d;
-  const s: VehicleStats = { massT: 0, speedKmh: 0, carrier: null, burn100: 0, fuelCap: 0, rangeKm: 0, cargoT: 0, sight: 0, sampler: false, pressure: false, thermal: false, lifeCap: 0, cost: {}, work: 0, strength: 1000, heatK: THERMAL_BAND_K[1], burnDry: 0, fuelT: 0, cover: 0, scan: 1000, aux: 1 };
+  const s: VehicleStats = { massT: 0, speedKmh: 0, carrier: null, burn100: 0, fuelCap: 0, rangeKm: 0, cargoT: 0, holdT: 0, sight: 0, sampler: false, pressure: false, thermal: false, lifeCap: 0, cost: {}, work: 0, strength: 1000, heatK: THERMAL_BAND_K[1], burnDry: 0, fuelT: 0, cover: 0, scan: 1000, aux: 1, climb: 0, flight: null };
   // Tenths of a tonne, so that classes and quality show; whole tonnes give exactly the old figures.
   let mass = 0;
   const load = { t: 0, strength: 0, heat: 0 };
@@ -254,6 +300,8 @@ function readStats(d: Build): VehicleStats {
   let [decoKg, decoWork, rated, pulls] = [0, 0, 0, 0];
   const decoBill: MaterialMap = {};
   let wet = false;
+  let [air, kw] = [null as AirDrive | null, 0];
+  const wings: number[] = [];
   const add = (cost: MaterialMap, work: number) => {
     s.work += work;
     for (const [k, v] of Object.entries(cost) as [keyof MaterialMap, number][]) s.cost[k] = (s.cost[k] ?? 0) + v;
@@ -280,8 +328,11 @@ function readStats(d: Build): VehicleStats {
     if (p.slot === 'hull') rated = p.rated ?? 0;
     if (p.slot === 'power') pulls = p.rated ?? 0;
     if (p.slot === 'drive') wet = p.classes.includes('sub');
+    if (p.air) air = p.air;
+    if (p.wing) wings.push(p.wing);
+    kw += p.kw ?? 0;
     if (p.slot === 'sensor') sensors.push(p);
-    s.cargoT += p.cargoT ?? 0;
+    s.cargoT = s.holdT += p.cargoT ?? 0;
     // Two eyes see no further than the better one; two tanks hold what both hold.
     s.sight = Math.max(s.sight, p.sight ?? 0);
     if (p.sampler) s.sampler = true;
@@ -333,17 +384,33 @@ function readStats(d: Build): VehicleStats {
     s.fuelT = Math.round((s.fuelCap * perT) / 100_000) / 10;
     // What does not depend on the weight (bearings, drag) and what does; a hull in its liquid is carried by it.
     const base = s.burn100;
-    const at = (t: number) => (rated ? Math.max(1, Math.round((base * ((wet ? 600 : 350) + ((wet ? 400 : 650) * t) / rated)) / 1000)) : base);
-    s.burn100 = base ? at(s.massT + s.fuelT) : 0;
-    s.burnDry = base ? (s.carrier === 'battery' ? s.burn100 : at(s.massT)) : 0;
-    const most = pulls * (wet ? 1.35 : 1);
-    if (most && s.massT + s.fuelT > most) s.speedKmh = Math.floor((s.speedKmh * most) / (s.massT + s.fuelT));
+    const dry = s.massT + loadT;
+    const full = dry + s.fuelT;
+    if (air) {
+      const craft: Craft = { drive: air, more: wings.reduce((a, w, i) => a + w * (i ? 0.7 : 0.85), 0), kw };
+      const f = (s.flight = flightOf(craft, env, full));
+      // 30 units to 100 km is the battery drive the scale is set by; other carriers and the quality of the drive follow it.
+      const burn = (x: Flight) => Math.max(1, Math.round((x.kwh100 * BURN_SCALE * base) / 30));
+      s.speedKmh = f.kmh;
+      while (s.cargoT > 0 && !flightOf(craft, env, s.massT + s.fuelT + s.cargoT).ok) s.cargoT--;
+      s.burn100 = f.ok && base ? burn(f) : 0;
+      s.climb = s.burn100 ? Math.ceil((f.climbKwh * BURN_SCALE * base) / 30) : 0;
+      s.burnDry = s.carrier === 'battery' || !s.burn100 ? s.burn100 : Math.min(s.burn100, burn(flightOf(craft, env, dry)));
+    } else {
+      const g = wet ? 1 : gFactor(env);
+      const drag = wet ? 600 * seaFactor(env) : 350;
+      const at = (t: number) => (rated ? Math.max(1, Math.round((base * (drag + ((wet ? 400 : 650) * t * g) / rated)) / 1000)) : base);
+      s.burn100 = base ? at(full) : 0;
+      s.burnDry = base ? (s.carrier === 'battery' ? s.burn100 : at(dry)) : 0;
+      const most = pulls * (wet ? 1.35 : 1);
+      if (most && full * g > most) s.speedKmh = Math.floor((s.speedKmh * most) / (full * g));
+    }
     const v = viewOf(sensors);
     s.sight = s.cover = v >= 25 ? 3 : v >= 15 ? 2 : v >= 10 ? 1 : 0;
     const probes = sensors.filter((p) => p.sampler).length;
     if (probes) s.scan = 1000 + Math.round(v * 10) + (probes > 1 ? 350 : 0) + (probes > 2 ? 175 : 0);
     s.aux = Math.max(1, sensors.length);
-    s.rangeKm = base ? Math.floor((s.fuelCap * 200) / (s.burn100 + s.burnDry)) : 0;
+    s.rangeKm = s.burn100 ? Math.floor((Math.max(0, s.fuelCap - s.climb) * 200) / (s.burn100 + s.burnDry)) : 0;
     return s;
   }
   s.burnDry = s.burn100;
@@ -381,9 +448,48 @@ export function classLock(st: PoliticalState, m: Material): string | null {
 export function classMedium(cls: VehicleClass): 'land' | 'liquid' | null {
   return cls === 'land' ? 'land' : cls === 'air' ? null : 'liquid';
 }
-/** Whether a vehicle class may be in a sector (terrain, seas, atmosphere). */
-export function classPass(body: Body, cls: VehicleClass): (i: number) => boolean {
+/** Who goes a way: a class, or one vehicle (or its look), whose own flight counts when it is an aircraft of the new rules. */
+export type Way = VehicleClass | VehicleLook | VehicleData;
+const lookIn = (w: Way): VehicleLook | null => (typeof w === 'string' ? null : 'look' in w ? w.look : w);
+const clsIn = (w: Way): VehicleClass => (typeof w === 'string' ? w : lookIn(w)!.cls);
+/** An aircraft that takes off, holds a height and lands (ARAÇ-TASARIM-3); one from before keeps hanging where it is. */
+export function craftIn(w: Way): VehicleLook | null {
+  const l = lookIn(w);
+  return l && l.cls === 'air' && l.fig ? l : null;
+}
+const LOOK = new WeakMap<object, VehicleLook>();
+/** A design as the vehicle it would be, for questions about its ways. */
+export function asLook(bp: Pick<Blueprint, 'cls' | 'style' | 'parts' | 'seed' | 'mats' | 'pieces'>): VehicleLook {
+  let l = LOOK.get(bp);
+  if (!l) LOOK.set(bp, (l = { cls: bp.cls, style: bp.style, parts: bp.parts, seed: bp.seed, ...(bp.mats ? { mats: bp.mats } : {}), ...(bp.pieces ? { pieces: bp.pieces } : {}), fig: FIGURES }));
+  return l;
+}
+/** Tonnes aboard, and the figures of a vehicle where it is with what it carries. */
+export const loadT = (v: Pick<VehicleData, 'cargo'>): number => (v.cargo ? v.cargo.n / 1000 : 0);
+export const figuresOf = (body: Body, v: VehicleData): VehicleStats => statsOn(v.look, body, loadT(v));
+/** Height of the ground, or of the sea over it, above the reference surface (km). */
+export const topKm = (body: Body, i: number): number => Math.max(body.sectors[i]!.elevationM, body.climate?.liquid ? body.seaLevelM : -Infinity) / 1000;
+const FLAT = new WeakMap<object, { e: number; ok: boolean }>();
+/** Whether an aircraft can come down in a sector: never on liquid; a rotor on any ground, a wing on level or built ground. */
+export function landable(body: Body, look: VehicleLook, i: number, owner?: Id): boolean {
+  const sec = body.sectors[i]!;
+  if (isOcean(body, sec)) return false;
+  if (PART.get(look.parts.drive ?? '')?.air?.kind === 'hover') return true;
+  if (sec.owner !== null && (owner === undefined || sec.owner === owner)) return true;
+  let f = FLAT.get(sec);
+  if (!f || f.e !== sec.elevationM) FLAT.set(sec, (f = { e: sec.elevationM, ok: [0, 1, 2].some((k) => footGround(body, sec, k, 1).ok) }));
+  return f.ok;
+}
+/** Whether a vehicle may be in a sector (terrain, seas, atmosphere; an aircraft: high enough over the ground). */
+export function classPass(body: Body, w: Way): (i: number) => boolean {
+  const cls = clsIn(w);
   if (body.surfaceKind !== 'rocky') return () => false;
+  const craft = craftIn(w);
+  if (craft) {
+    const f = statsOn(craft, body, typeof w !== 'string' && 'look' in w ? loadT(w) : 0).flight;
+    if (!f?.ok) return () => false;
+    return (i) => topKm(body, i) + CLEAR_KM <= f.ceilKm;
+  }
   if (cls === 'air') {
     const ok = (body.climate?.pressureMbar ?? 0) >= AIR_MIN_MBAR;
     return () => ok;
@@ -429,6 +535,7 @@ export function designTroubles(state: GameState, st: PoliticalState, d0: DesignC
   if (medium === 'land' && !m.land && !canCrossBuild(st, 'land')) out.push('kara aracı için Kara yaşam desteği araştırması gerekli (türünüz sucul)');
   if (medium === 'liquid' && !m.liquid && !canCrossBuild(st, 'liquid')) out.push('su/sualtı aracı için Sucul yaşam desteği araştırması gerekli (türünüz karasal)');
   if (cls === 'air' && !hasTech(st, 'C_FLIGHT')) out.push('araştırma gerekli: Atmosferik uçuş');
+  if (cls === 'air' && !m.land && !canCrossBuild(st, 'land')) out.push('araştırma gerekli: Kara yaşam desteği (uçak karadan kalkar; türünüz sucul)');
   for (const slot of VEHICLE_SLOTS) {
     const id = parts[slot];
     if (!id) continue;
@@ -438,7 +545,7 @@ export function designTroubles(state: GameState, st: PoliticalState, d0: DesignC
       out.push(`${SLOT_LABEL[slot]}: bilinmeyen parça ${id}`);
       continue;
     }
-    if (p.slot !== slot) out.push(`${p.name}: ${SLOT_LABEL[slot]} yuvasına takılamaz`);
+    if (p.slot !== slot || p.extra) out.push(`${p.name}: ${SLOT_LABEL[slot]} yuvasına takılamaz`);
     if (p.style !== style) out.push(`${p.name}: ${STYLE_LABEL[p.style]} parça, tasarım ${STYLE_LABEL[style]}`);
     if (!p.classes.includes(cls)) out.push(`${p.name}: ${CLASS_LABEL[cls]} ile uyumsuz`);
     if (p.tech && !hasTech(st, p.tech)) out.push(`${p.name}: araştırma gerekli (${p.tech})`);
@@ -469,6 +576,10 @@ export function designTroubles(state: GameState, st: PoliticalState, d0: DesignC
   about = 'protect';
   const s = statsOf({ parts, ...(pieces ? { pieces } : {}) });
   if (cls === 'sub' && !s.pressure) out.push('sualtı aracı basınç koruması ister (basınç kabuğu / manto)');
+  const wings = (pieces ?? []).filter((x) => PART.get(x.part)?.wing).length;
+  about = 'drive';
+  if (wings && !PART.get(parts.drive ?? '')?.air) out.push('ek kanat yalnız kanat veya rotoru olan araçta işe yarar');
+  if (wings && PART.get(parts.drive ?? '')?.air?.kind === 'hover') out.push('ek kanat rotorun altında taşımaz: sabit kanatlı itki seçin');
   about = 'life';
   if (style === 'biological' && !parts.life) out.push('biyo-organik araç yaşam desteği organı ister');
   if (style === 'mechanical' && parts.life) out.push('mekanik araç mürettebatsızdır: yaşam desteği yuvası boş kalır');
@@ -484,14 +595,14 @@ export const designFlaws = (state: GameState, st: PoliticalState, d: DesignChoic
 export function template(cls: VehicleClass, role: VehicleRole, style: VehicleStyle): VehicleParts {
   if (style === 'mechanical') {
     const hull = cls === 'air' ? 'm_airframe' : cls === 'land' ? 'm_frame' : 'm_sealed';
-    const drive = cls === 'land' ? (role === 'transport' ? 'm_tracks' : 'm_wheels') : cls === 'air' ? 'm_prop' : 'm_screw';
-    const tank = role === 'transport' && cls !== 'air' ? 'm_cargo' : cls === 'air' ? 'm_tank_l' : 'm_tank_s';
+    const drive = cls === 'land' ? (role === 'transport' ? 'm_tracks' : 'm_wheels') : cls === 'air' ? (role === 'transport' ? 'm_wide' : 'm_prop') : 'm_screw';
+    const tank = role === 'transport' ? (cls === 'air' ? 'm_hold' : 'm_cargo') : cls === 'air' ? 'm_tank_l' : 'm_tank_s';
     const sensor = role === 'scout' ? (cls === 'air' ? 'm_optic' : cls === 'sea' ? 'm_sonar' : 'm_sampler') : 'm_camera';
     return { hull, drive, power: 'm_cells', tank, sensor, ...(cls === 'sub' ? { protect: 'm_pressure' } : {}) };
   }
   const hull = cls === 'air' ? 'b_glider' : cls === 'land' ? 'b_carapace' : 'b_mantle';
-  const drive = cls === 'land' ? 'b_legs' : cls === 'air' ? 'b_wings' : 'b_fins';
-  const tank = role === 'transport' && cls !== 'air' ? 'b_crop' : 'b_fat';
+  const drive = cls === 'land' ? 'b_legs' : cls === 'air' ? (role === 'transport' ? 'b_skin' : 'b_wings') : 'b_fins';
+  const tank = role === 'transport' ? (cls === 'air' ? 'b_pouch' : 'b_crop') : 'b_fat';
   const sensor = role === 'scout' ? (cls === 'air' ? 'b_keen' : cls === 'sea' ? 'b_lateral' : 'b_probe') : 'b_eyes';
   return { hull, drive, power: 'b_metabolic', tank, sensor, life: 'b_gut' };
 }
@@ -499,7 +610,7 @@ export function template(cls: VehicleClass, role: VehicleRole, style: VehicleSty
 export function usableTemplate(state: GameState, st: PoliticalState, cls: VehicleClass, role: VehicleRole, style: VehicleStyle): VehicleParts {
   const t = template(cls, role, style);
   const d = designOf(state, st.id);
-  const usable = (p: PartDef) => p.style === style && p.classes.includes(cls) && (!p.tech || hasTech(st, p.tech)) && !(p.carrier === 'solvent' && !FLUID_SPEC[d.solvent as Fluid]?.fuel) && !(cls === 'air' && p.sampler);
+  const usable = (p: PartDef) => !p.extra && p.style === style && p.classes.includes(cls) && (!p.tech || hasTech(st, p.tech)) && !(p.carrier === 'solvent' && !FLUID_SPEC[d.solvent as Fluid]?.fuel) && !(cls === 'air' && p.sampler);
   for (const slot of VEHICLE_SLOTS) {
     const id = t[slot];
     if (!id) continue;
@@ -511,7 +622,7 @@ export function usableTemplate(state: GameState, st: PoliticalState, cls: Vehicl
 }
 
 /** Ready templates (design.ts): the standard one and its variants. */
-export const TEMPLATE_IDS = ['std', 'env', 'light', 'tough', 'range', 'solvent'] as const;
+export const TEMPLATE_IDS = ['std', 'env', 'light', 'tough', 'range', 'solvent', 'rotor', 'jet', 'wide'] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 /** A design record as the host makes it: only choices come in; identity, automatic places and the seed are the simulation's. */
 export function newDesign(state: GameState, st: PoliticalState, d: { id: Id; rev: number; name: string; cls: VehicleClass; role: VehicleRole; parts: VehicleParts; seed?: number | undefined; mats?: VehicleMats; place?: VehiclePlaces; forms?: VehicleForms; pieces?: readonly DesignPiece[]; tpl?: string }): Blueprint {
@@ -561,8 +672,10 @@ export const facilityOf = (style: VehicleStyle) => (style === 'mechanical' ? 'wo
 const countB = (body: Body, i: number, b: 'workshop' | 'biolab') => (body.sectors[i]!.buildings[b] ?? 0) + (body.sectors[i]!.undergroundBuildings[b] ?? 0);
 
 /** Where a new vehicle of a class appears for a facility sector: the sector or an adjacent one of its medium. */
-export function spawnSector(body: Body, cls: VehicleClass, sector: number): number | null {
-  const pass = classPass(body, cls);
+export function spawnSector(body: Body, w: Way, sector: number): number | null {
+  const craft = craftIn(w);
+  const way = classPass(body, w);
+  const pass = craft ? (i: number) => way(i) && landable(body, craft, i) : way;
   const n = body.sectors.length;
   for (const k of [0, 1, -1]) {
     const i = (sector + k + n) % n;
@@ -571,7 +684,7 @@ export function spawnSector(body: Body, cls: VehicleClass, sector: number): numb
   return null;
 }
 /** Facility sectors of a colony able to make a class (nearest suitable first: lower index). */
-export function facilities(body: Body, owner: Id, style: VehicleStyle, cls: VehicleClass): number[] {
+export function facilities(body: Body, owner: Id, style: VehicleStyle, cls: Way): number[] {
   const f = facilityOf(style);
   const out: number[] = [];
   for (const sec of body.sectors) if (sec.owner === owner && countB(body, sec.index, f) > 0 && spawnSector(body, cls, sec.index) !== null) out.push(sec.index);
@@ -585,7 +698,11 @@ export function produceBlock(state: GameState, st: PoliticalState, col: Colony, 
   if (bp.style !== styleOf(st)) return `üretim tarzınız ${STYLE_LABEL[styleOf(st)]}: bu tasarım üretilemez`;
   const bb = bodyBlock(body, bp.cls);
   if (bb) return `${CLASS_LABEL[bp.cls]} bu gövdede çalışmaz: ${bb}`;
-  if (!facilities(body, st.id, bp.style, bp.cls).length) return bp.style === 'mechanical' ? `uygun atölye yok (${bp.cls === 'land' ? 'kara' : bp.cls === 'air' ? 'herhangi' : 'kıyı/deniz'} sektöründe atölye kurun)` : `uygun biyolaboratuvar yok (${bp.cls === 'land' ? 'kara' : bp.cls === 'air' ? 'herhangi' : 'kıyı/deniz'} sektöründe biyolaboratuvar kurun)`;
+  if (bp.cls === 'air') {
+    const f = designOn(bp, body).flight;
+    if (f && !f.ok) return `uçuşa uygun değil: ${f.why}`;
+  }
+  if (!facilities(body, st.id, bp.style, asLook(bp)).length) return bp.style === 'mechanical' ? `uygun atölye yok (${bp.cls === 'land' ? 'kara' : bp.cls === 'air' ? 'kara veya kıyı' : 'kıyı/deniz'} sektöründe atölye kurun)` : `uygun biyolaboratuvar yok (${bp.cls === 'land' ? 'kara' : bp.cls === 'air' ? 'kara veya kıyı' : 'kıyı/deniz'} sektöründe biyolaboratuvar kurun)`;
   const s = designStats(bp);
   const missing = (Object.entries(s.cost) as [keyof MaterialMap, number][]).filter(([m, v]) => (col.stock[m] ?? 0) < v).map(([m, v]) => `${m} ${col.stock[m] ?? 0}/${v}`);
   if (missing.length) return `malzeme yetersiz: ${missing.join(', ')}`;
@@ -605,7 +722,7 @@ export function placeVehicle(state: GameState, st: PoliticalState, col: Colony, 
   const s = designStats(bp);
   const queue = (col.vehicleOrders ??= []);
   const load = (i: number) => queue.filter((o) => o.sector === i).length;
-  const fac = facilities(body, st.id, bp.style, bp.cls);
+  const fac = facilities(body, st.id, bp.style, asLook(bp));
   const sector = fac.reduce((b, i) => (load(i) < load(b) ? i : b), fac[0]!);
   const far = depotOptions(body, st.id, sector, crewPass(state, st.id, body))[0]?.travelTicks ?? 0;
   // The quality of what is taken is known now and stays with the vehicle, whatever the stock becomes later.
@@ -660,7 +777,16 @@ const lookOf = (bp: Blueprint, q: Quality4 | undefined, fig: 2 | undefined): Veh
 export function designDress(state: GameState, st: PoliticalState, parts: VehicleParts): { art?: SiteArt; place?: VehiclePlaces; forms?: VehicleForms } {
   const art = siteArt(state, st.id);
   const place = autoPlace(parts, art?.mark ?? 0);
-  const forms = art?.mark !== undefined ? ownForms(parts, art.mark) : undefined;
+  let forms = art?.mark !== undefined ? ownForms(parts, art.mark) : undefined;
+  // ARAÇ-TASARIM-3: the wing a people builds by habit is that of its own air: another shape in a thin and in a dense one (looks only).
+  const n = PART.get(parts.drive ?? '')?.air ? (FORMS[parts.drive!]?.length ?? 0) : 0;
+  const at = n && art?.mark !== undefined ? st.life?.colonies[0]?.bodyId : undefined;
+  const home = at !== undefined ? findBody(state, at) : undefined;
+  if (home) {
+    const rho = envOf(home).rho;
+    const drive = ((forms?.drive ?? 0) + (rho < 0.7 ? 1 : rho > 2.5 ? 2 : 0)) % (n + 1);
+    forms = formsFor(parts, { ...forms, drive });
+  }
   return { ...(art ? { art } : {}), ...(place ? { place } : {}), ...(forms ? { forms } : {}) };
 }
 /** Whether two designs are the same machine (names, seeds, forms and places aside). */
@@ -742,7 +868,7 @@ export function vehicleProductionHour(state: GameState, st: PoliticalState, col:
         // What stayed on the vehicle keeps its quality; the new parts bring theirs.
         u.vehicle.look = lookOf(bp, !u.vehicle.look.q && !o.q ? undefined : blend(u.vehicle.look.q ?? NOMINAL, designStats(bp).cost, o.q ?? NOMINAL, o.cost), o.fig);
         delete u.vehicle.retrofit;
-        const s = statsOf(u.vehicle.look);
+        const s = figuresOf(body, u.vehicle);
         u.vehicle.fuel = Math.min(u.vehicle.fuel, s.fuelCap);
         u.vehicle.life = Math.min(u.vehicle.life, s.lifeCap);
         u.speed = vehicleSpeed(body, bp.cls, s.speedKmh);
@@ -750,14 +876,14 @@ export function vehicleProductionHour(state: GameState, st: PoliticalState, col:
       }
       continue;
     }
-    const at = spawnSector(body, bp.cls, o.sector)!;
+    const at = spawnSector(body, o.fig ? asLook(bp) : bp.cls, o.sector) ?? o.sector;
     const u = spawnVehicle(state, st.id, body, bp, at, o.q, o.fig);
     events.push({ type: 'vehicleBuilt', stateId: st.id, unitId: u.id, bp: bp.id, rev: bp.rev, name: bp.name, retrofit: false });
   }
 }
 
 /** Which grid component serves a dock (its own sector, else the depot it serves); -1: none. */
-function dockComp(body: Body, owner: Id, cls: VehicleClass, here: number, sectorComp: ReadonlyMap<number, number>, nodes: readonly (readonly number[])[]): number {
+function dockComp(body: Body, owner: Id, cls: Way, here: number, sectorComp: ReadonlyMap<number, number>, nodes: readonly (readonly number[])[]): number {
   const own = sectorComp.get(here);
   if (own !== undefined) return own;
   const deps = depotSectors(body, owner).filter((d) => d === here || dockSpot(body, cls, d) === here);
@@ -768,7 +894,7 @@ function dockComp(body: Body, owner: Id, cls: VehicleClass, here: number, sector
   const near = (a: number, b: number) => Math.min((a - b + n) % n, (b - a + n) % n) <= SERVE_REACH;
   return nodes.findIndex((c) => c.some((x) => near(x, here) || deps.some((d) => near(x, d))));
 }
-function dockGrid(body: Body, owner: Id, cls: VehicleClass, here: number, grid: GridResult | undefined): GridComponent | undefined {
+function dockGrid(body: Body, owner: Id, cls: Way, here: number, grid: GridResult | undefined): GridComponent | undefined {
   return grid?.components[dockComp(body, owner, cls, here, grid.sectorComp, grid.components.map((c) => c.nodes))];
 }
 /** Charge (kW) a docked vehicle asks of the grid this hour: its battery drive and its sensors. */
@@ -780,14 +906,24 @@ const chargeWant = (v: VehicleData, s: VehicleStats) => Math.min(DOCK_CHARGE_KW,
 export function dockDemand(state: GameState, body: Body, owner: Id, sectorComp: ReadonlyMap<number, number>, nodes: readonly (readonly number[])[]): number[] | null {
   let out: number[] | null = null;
   for (const u of state.units) {
-    if (u.owner !== owner || u.vehicle?.task.kind !== 'refuel' || u.bodyId !== body.id || u.status === 'moving' || u.vehicle.retrofit) continue;
-    const want = chargeWant(u.vehicle, statsOf(u.vehicle.look));
+    const task = u.vehicle?.task.kind;
+    if (u.owner !== owner || !u.vehicle || (task !== 'refuel' && task !== 'supply') || u.bodyId !== body.id || u.status === 'moving' || u.vehicle.retrofit) continue;
     const here = sectorOf(u.angle, body.sectors.length);
-    if (want <= 0 || !dockHere(body, owner, u.vehicle.look.cls, here)) continue;
-    const c = dockComp(body, owner, u.vehicle.look.cls, here, sectorComp, nodes);
+    const want = task === 'supply' ? cellsWant(state, body, u, here) : chargeWant(u.vehicle, statsOf(u.vehicle.look));
+    if (want <= 0 || !dockHere(body, owner, u.vehicle, here)) continue;
+    const c = dockComp(body, owner, u.vehicle, here, sectorComp, nodes);
     if (c >= 0) (out ??= nodes.map(() => 0))[c]! += want;
   }
   return out;
+}
+/** Charge (kW) a supply vehicle at a dock still wants for the cells it is to carry this hour. */
+function cellsWant(state: GameState, body: Body, u: Unit, here: number): number {
+  const v = u.vehicle!;
+  const to = state.units.find((x) => x.id === (v.task as { to: Id }).to && x.owner === u.owner && x.bodyId === u.bodyId);
+  const f = to?.vehicle ? figuresOf(body, to.vehicle) : null;
+  if (f?.carrier !== 'battery' || !wantsSupply(state, to!)) return 0;
+  const want = Math.min(f.fuelCap - to!.vehicle!.fuel, mostLoad(body, v, here, sectorOf(to!.angle, body.sectors.length)));
+  return Math.max(0, Math.min(DOCK_CHARGE_KW, want - (v.cargo?.n ?? 0)));
 }
 // F6.2-01: only generation the grid neither served nor stored this hour (no kWh twice).
 const surplus = (c: GridComponent | undefined) => (c ? Math.max(0, c.spareKw) : 0);
@@ -813,9 +949,10 @@ function drawCharge(col: Colony, c: GridComponent | undefined, want: number): nu
 
 export function spawnVehicle(state: GameState, owner: Id, body: Body, bp: Blueprint, sector: number, q?: Quality4, fig?: 2): Unit {
   const look = lookOf(bp, q, fig);
-  const s = statsOf(look);
+  const s = statsOn(look, body);
   const id = state.nextId++;
-  const layer = bp.cls === 'air' ? 'atmosphere' : 'surface';
+  const craft = craftIn(look);
+  const layer = bp.cls === 'air' && !craft ? 'atmosphere' : 'surface';
   const u: Unit = {
     id,
     owner,
@@ -823,7 +960,7 @@ export function spawnVehicle(state: GameState, owner: Id, body: Body, bp: Bluepr
     bodyId: body.id,
     layer,
     angle: sectorCenter(sector, body.sectors.length),
-    altitudeKm: bp.cls === 'air' ? 2 : bp.cls === 'sub' ? -0.2 : 0,
+    altitudeKm: craft ? 0 : bp.cls === 'air' ? 2 : bp.cls === 'sub' ? -0.2 : 0,
     speed: vehicleSpeed(body, bp.cls, s.speedKmh),
     orbitPeriodS: 0,
     targetAngle: null,
@@ -854,11 +991,11 @@ export function route(n: number, from: number, to: number, pass: (i: number) => 
 }
 export const arcKm = (body: Body) => (2 * Math.PI * body.radiusKm) / body.sectors.length;
 /** Dock of a depot for a class: the depot sector or an adjacent sector of the class' medium. */
-export function dockSpot(body: Body, cls: VehicleClass, depot: number): number | null {
+export function dockSpot(body: Body, cls: Way, depot: number): number | null {
   return spawnSector(body, cls, depot);
 }
 /** Docks of the owner reachable from a sector, nearest first (ties: lower sector). */
-export function docks(body: Body, owner: Id, cls: VehicleClass, from: number): { sector: number; dist: number }[] {
+export function docks(body: Body, owner: Id, cls: Way, from: number): { sector: number; dist: number }[] {
   const n = body.sectors.length;
   const pass = classPass(body, cls);
   const out: { sector: number; dist: number }[] = [];
@@ -874,23 +1011,40 @@ export const isDocked = (state: GameState, u: Unit): boolean => {
   const body = findBody(state, u.bodyId);
   if (!body || u.status === 'moving') return false;
   const here = sectorOf(u.angle, body.sectors.length);
-  return dockHere(body, u.owner, u.vehicle!.look.cls, here);
+  return dockHere(body, u.owner, u.vehicle!, here);
 };
 /** Whether a depot serves this very tile (no routes needed, unlike `docks`). */
-const dockHere = (body: Body, owner: Id, cls: VehicleClass, here: number): boolean => depotSectors(body, owner).some((d) => dockSpot(body, cls, d) === here);
+const dockHere = (body: Body, owner: Id, cls: Way, here: number): boolean => depotSectors(body, owner).some((d) => dockSpot(body, cls, d) === here);
 /** Fuel (kg/kWh) needed to drive a number of sectors. */
 export const fuelFor = (body: Body, burn100: number, sectors: number) => Math.ceil((sectors * arcKm(body) * burn100) / 100);
+/** What an aircraft needs besides the way: leaving the ground here and at the target, or an hour of circling where it cannot land. */
+export function airExtra(body: Body, u: Unit, s: VehicleStats, target: number): number {
+  const craft = craftIn(u.vehicle!);
+  if (!craft) return 0;
+  return (u.layer === 'atmosphere' ? 0 : s.climb) + (landable(body, craft, target, u.owner) ? s.climb : Math.ceil((60 * airMetres(s) * s.burn100) / 100_000));
+}
+/** Metres flown in a minute at cruise speed. */
+const airMetres = (s: VehicleStats): number => Math.round((s.speedKmh * 1000) / 60);
+/** Burn over a whole tank: what `rangeKm` is made of (full at the start, dry at the end). */
+export const tripBurn = (s: VehicleStats): number => Math.ceil((s.burn100 + s.burnDry) / 2);
+/** Burn of the way home on what is in the tank now; a supply run has left its load by then. */
+const homeBurn = (body: Body, v: VehicleData, s: VehicleStats): number => {
+  const x = v.cargo && v.task.kind === 'supply' ? statsOn(v.look, body) : s;
+  return Math.ceil((burnNow(x, v.fuel) + x.burnDry) / 2);
+};
 /** Can the vehicle go to a sector and still reach a dock from there (with the safety margin)? */
 export function rangeCheck(state: GameState, u: Unit, target: number): { ok: boolean; need: number; reason: string | null } {
   const body = findBody(state, u.bodyId)!;
   const v = u.vehicle!;
-  const s = statsOf(v.look);
+  const s = figuresOf(body, v);
   const n = body.sectors.length;
   const here = sectorOf(u.angle, n);
-  const r = route(n, here, target, classPass(body, v.look.cls));
+  const r = route(n, here, target, classPass(body, v));
   if (!r) return { ok: false, need: 0, reason: `rota yok: ${CLASS_LABEL[v.look.cls]} bu bölgeye geçemez` };
-  const back = docks(body, u.owner, v.look.cls, target)[0];
-  const need = Math.ceil((fuelFor(body, s.burn100, r.dist + (back?.dist ?? 0)) * SAFETY_PERMILLE) / 1000);
+  const back = docks(body, u.owner, v, target)[0];
+  // A supply run comes home without its load.
+  const home = v.cargo && v.task.kind === 'supply' ? statsOn(v.look, body) : s;
+  const need = Math.ceil(((fuelFor(body, tripBurn(s), r.dist) + fuelFor(body, tripBurn(home), back?.dist ?? 0)) * SAFETY_PERMILLE) / 1000) + airExtra(body, u, s, target);
   if (!back) return { ok: false, need, reason: 'hedeften ulaşılabilir ikmal limanı yok' };
   return { ok: v.fuel >= need, need, reason: v.fuel >= need ? null : `yakıt/menzil yetersiz (${v.fuel}/${need})` };
 }
@@ -934,18 +1088,67 @@ export function face(u: Unit, d: number): void {
   else if (d > 0) delete u.west;
 }
 
+/** Climb and descent (km a minute). */
+export const CLIMB_KM = 0.3;
+const touchDown = (u: Unit): void => {
+  u.layer = 'surface';
+  u.altitudeKm = 0;
+};
+/** An aircraft in the air without a way: it comes down where it can, or circles on its fuel; nothing hangs in the air for free. */
+function circle(body: Body, u: Unit, events: TickEvent[]): void {
+  const v = u.vehicle!;
+  if (landable(body, v.look, sectorOf(u.angle, body.sectors.length), u.owner)) {
+    touchDown(u);
+    return;
+  }
+  const s = figuresOf(body, v);
+  const [m0, f0, w0] = v.rest ?? [0, 0, 0];
+  // By the clock: an hour in the air is an hour of the engine, not the way the map's pace would make of it.
+  const owed = f0 + airMetres(s) * burnNow(s, v.fuel);
+  const burn = Math.floor(owed / 100_000);
+  if (burn > v.fuel || v.fuel === 0) {
+    emergencyLanding(body, u, events);
+    return;
+  }
+  v.fuel -= burn;
+  v.rest = [m0, owed % 100_000, w0];
+}
 /** Move a vehicle one tick toward its target sector; fuel is spent only for the distance driven. */
 export function moveVehicle(state: GameState, u: Unit, events: TickEvent[]): void {
   const v = u.vehicle!;
-  if (u.status !== 'moving' || u.targetAngle === null || v.retrofit) return;
+  const craft = craftIn(v);
+  if (u.status !== 'moving' || u.targetAngle === null || v.retrofit) {
+    if (craft && u.layer === 'atmosphere') circle(findBody(state, u.bodyId)!, u, events);
+    return;
+  }
   const body = findBody(state, u.bodyId)!;
   const n = body.sectors.length;
-  const pass = classPass(body, v.look.cls);
-  const s = statsOf(v.look);
+  const pass = classPass(body, v);
+  const s = figuresOf(body, v);
   const here = sectorOf(u.angle, n);
   const target = sectorOf(u.targetAngle, n);
+  if (craft && u.layer !== 'atmosphere') {
+    // Take-off: the design has to carry what is aboard in this air, and the climb is paid for at once.
+    const why = s.flight?.ok ? null : `kalkamıyor: ${s.flight?.why ?? 'uçuş verisi yok'}`;
+    if (why || v.fuel <= s.climb) {
+      u.status = why ? 'idle' : 'stalled';
+      u.targetAngle = null;
+      u.stallReason = why ? null : 'yakıt bitti';
+      if (!why && v.task.kind !== 'refuel' && v.task.kind !== 'idle') v.resume = v.task;
+      v.task = { kind: 'idle' };
+      warn(u, (why ?? `yakıt bitti: kalkış için ${s.climb} gerekli`).slice(0, 120), events);
+      return;
+    }
+    v.fuel -= s.climb;
+    u.layer = 'atmosphere';
+    u.altitudeKm = 0;
+  }
   const r = route(n, here, target, pass);
   if (!r) {
+    if (craft) {
+      divertToDock(state, u, events);
+      return;
+    }
     u.status = 'stalled';
     u.stallReason = 'rota kapandı';
     warn(u, 'rota kapandı: hedefe geçilebilir yol yok', events);
@@ -987,6 +1190,13 @@ export function moveVehicle(state: GameState, u: Unit, events: TickEvent[]): voi
   face(u, dir * step);
   u.angle = wrapTurns(u.angle + dir * step);
   const now = sectorOf(u.angle, n);
+  if (craft) {
+    // Height over the ground: up to the cruise level at the climb rate, and down in time where it is going to land.
+    const left = step > 0 && landable(body, craft, target, u.owner) ? ((rem - step) / step) * CLIMB_KM : Infinity;
+    const top = Math.max(0, topKm(body, now));
+    const want = Math.min(left, Math.max(CLEAR_KM, Math.min(s.flight!.ceilKm - top, Math.max(1, s.flight!.cruiseKm - top))));
+    u.altitudeKm = Math.round(Math.max(u.altitudeKm - CLIMB_KM, Math.min(u.altitudeKm + CLIMB_KM, want)) * 100) / 100;
+  }
   const st = state.states.find((x) => x.id === u.owner)!;
   if (now !== before && st.known && v.power > 0) {
     const k0 = st.known[String(body.id)]?.length ?? 0;
@@ -999,9 +1209,9 @@ export function moveVehicle(state: GameState, u: Unit, events: TickEvent[]): voi
   // F6.1-05: a fast vehicle (an aircraft crosses several sectors an hour) checks its way home at
   // every sector boundary: when what is left only just reaches the nearest dock, it turns back now.
   if (now !== before && v.task.kind !== 'refuel' && s.burn100 > 0) {
-    const home = docks(body, u.owner, v.look.cls, now)[0];
+    const home = docks(body, u.owner, v, now)[0];
     const dark = v.task.kind === 'explore' && v.power <= AUX_LOW_KWH;
-    if (home && (dark || v.fuel < Math.ceil((fuelFor(body, s.burn100, home.dist + 1) * SAFETY_PERMILLE) / 1000))) {
+    if (home && (dark || v.fuel < Math.ceil((fuelFor(body, homeBurn(body, v, s), home.dist + 1) * SAFETY_PERMILLE) / 1000))) {
       divertToDock(state, u, events);
       return;
     }
@@ -1010,6 +1220,7 @@ export function moveVehicle(state: GameState, u: Unit, events: TickEvent[]): voi
     u.angle = u.targetAngle;
     u.status = 'idle';
     u.targetAngle = null;
+    if (craft && landable(body, craft, now, u.owner)) touchDown(u);
     events.push({ type: 'unitArrived', unitId: u.id });
   }
 }
@@ -1019,17 +1230,19 @@ export function moveVehicle(state: GameState, u: Unit, events: TickEvent[]): voi
 function goTo(state: GameState, u: Unit, sector: number): string | null {
   const body = findBody(state, u.bodyId)!;
   const n = body.sectors.length;
-  if (!route(n, sectorOf(u.angle, n), sector, classPass(body, u.vehicle!.look.cls))) return 'rota yok';
+  if (!route(n, sectorOf(u.angle, n), sector, classPass(body, u.vehicle!))) return 'rota yok';
   u.targetAngle = sectorCenter(sector, n);
   u.status = 'moving';
   u.stallReason = null;
   return null;
 }
 /** F6.1-05: nearest land sector (ring distance within maxSectors), or null. */
-function nearestLand(body: Body, here: number, maxSectors: number): number | null {
+function nearestLand(body: Body, u: Unit, here: number, maxSectors: number): number | null {
   const n = body.sectors.length;
+  const craft = craftIn(u.vehicle!);
+  const pass = classPass(body, u.vehicle!);
   for (let k = 0; k <= Math.min(maxSectors, n >> 1); k++)
-    for (const i of k === 0 ? [here] : [(here + k) % n, (here - k + n) % n]) if (!isOcean(body, body.sectors[i]!)) return i;
+    for (const i of k === 0 ? [here] : [(here + k) % n, (here - k + n) % n]) if (craft ? landable(body, craft, i, u.owner) && (i === here || route(n, here, i, pass)) : !isOcean(body, body.sectors[i]!)) return i;
   return null;
 }
 /** F6.1-05: forced landing of an aircraft out of fuel: down where it is, damaged, its task dropped. */
@@ -1039,6 +1252,7 @@ function emergencyLanding(body: Body, u: Unit, events: TickEvent[]): void {
   u.status = 'stalled';
   u.stallReason = sea ? 'acil iniş (sıvı yüzeye)' : 'acil iniş';
   u.targetAngle = null;
+  if (craftIn(v)) touchDown(u);
   v.task = { kind: 'idle' };
   delete v.resume;
   v.condition = Math.max(0, v.condition - (sea ? EMERGENCY_DAMAGE * 2 : EMERGENCY_DAMAGE));
@@ -1054,19 +1268,20 @@ function divertToDock(state: GameState, u: Unit, events: TickEvent[]): boolean {
   const v = u.vehicle!;
   const n = body.sectors.length;
   const here = sectorOf(u.angle, n);
-  const s = statsOf(v.look);
-  const d = docks(body, u.owner, v.look.cls, here).find((x) => fuelFor(body, s.burn100, x.dist) <= v.fuel);
+  const s = figuresOf(body, v);
+  const d = docks(body, u.owner, v, here).find((x) => fuelFor(body, s.burn100, x.dist) <= v.fuel);
   if (!d) {
     // F6.1-05: an aircraft lands on the nearest land it still reaches (a safe parking place); over
     // open liquid with no land in reach it makes a forced landing. No free hovering, no task resume.
     // (Only when airborne: an aircraft standing at a dock or on the ground just waits, like any vehicle.)
-    if (v.look.cls === 'air' && u.status === 'moving') {
-      const land = nearestLand(body, here, Math.floor((v.fuel * 100) / Math.max(1, s.burn100) / Math.max(1, arcKm(body))));
+    if (v.look.cls === 'air' && (craftIn(v) ? u.layer === 'atmosphere' : u.status === 'moving')) {
+      const land = nearestLand(body, u, here, Math.floor((v.fuel * 100) / Math.max(1, s.burn100) / Math.max(1, arcKm(body))));
       delete v.resume;
       if (land === here) {
         u.status = 'idle';
         u.targetAngle = null;
         v.task = { kind: 'idle' };
+        if (craftIn(v)) touchDown(u);
         warn(u, 'yakıt yetersiz ve ulaşılabilir ikmal yok: uçak bulunduğu karaya indi, parkta bekliyor', events);
         return false;
       }
@@ -1109,9 +1324,9 @@ export function exploreTarget(state: GameState, u: Unit, survey?: boolean): { se
   const st = state.states.find((x) => x.id === u.owner)!;
   const v = u.vehicle!;
   const n = body.sectors.length;
-  const pass = classPass(body, v.look.cls);
+  const pass = classPass(body, v);
   const here = sectorOf(u.angle, n);
-  const s = statsOf(v.look);
+  const s = figuresOf(body, v);
   const wantSurvey = (survey ?? (v.task.kind === 'explore' && v.task.survey)) && s.sampler;
   const taken = reservedSectors(state, u, n);
   let beyond: { sector: number; dist: number; dir: 1 | -1 } | undefined;
@@ -1132,8 +1347,8 @@ export function exploreTarget(state: GameState, u: Unit, survey?: boolean): { se
         }
         // F6.1-03: only a target a full tank reaches and comes back from (a dock near it); a farther
         // one would loop refuel → explore → refuel at the dock forever.
-        const back = docks(body, u.owner, v.look.cls, i)[0];
-        if (back && Math.ceil((fuelFor(body, s.burn100, k + back.dist) * SAFETY_PERMILLE) / 1000) <= s.fuelCap) {
+        const back = docks(body, u.owner, v, i)[0];
+        if (back && Math.ceil((fuelFor(body, tripBurn(s), k + back.dist) * SAFETY_PERMILLE) / 1000) + airExtra(body, u, s, i) <= s.fuelCap) {
           if (!best || k < best.dist) best = { sector: i, dist: k };
           break;
         }
@@ -1168,10 +1383,10 @@ export function rangeAdvice(state: GameState, u: Unit, survey = true): RangeAdvi
   const body = findBody(state, u.bodyId)!;
   const v = u.vehicle!;
   const n = body.sectors.length;
-  const s = statsOf(v.look);
+  const s = figuresOf(body, v);
   const here = sectorOf(u.angle, n);
   const t = e.beyond.sector;
-  const back = docks(body, u.owner, v.look.cls, t)[0];
+  const back = docks(body, u.owner, v, t)[0];
   const needCap = Math.ceil((fuelFor(body, s.burn100, e.beyond.dist + (back?.dist ?? e.beyond.dist)) * SAFETY_PERMILLE) / 1000);
   // Candidate depot sectors: own sectors between the vehicle and the target, nearest to the target first.
   let depot: number | null = null;
@@ -1179,14 +1394,14 @@ export function rangeAdvice(state: GameState, u: Unit, survey = true): RangeAdvi
   let gridPath: number[] = [];
   const col = state.states.find((x) => x.id === u.owner)?.life?.colonies.find((c) => c.bodyId === body.id);
   if (!col) return null;
-  const homeDock = docks(body, u.owner, v.look.cls, here)[0];
+  const homeDock = docks(body, u.owner, v, here)[0];
   for (let k = e.beyond.dist - 1; k >= 1; k--) {
     const i = (here + e.beyond.dir * k + n * n) % n;
     const sec = body.sectors[i]!;
     if (sec.owner !== u.owner || depotSectors(body, u.owner).includes(i)) continue;
-    const spot = dockSpot(body, v.look.cls, i);
+    const spot = dockSpot(body, v, i);
     if (spot === null) continue;
-    const r = route(n, spot, t, classPass(body, v.look.cls));
+    const r = route(n, spot, t, classPass(body, v));
     const reach = !!r && Math.ceil((fuelFor(body, s.burn100, 2 * r.dist) * SAFETY_PERMILLE) / 1000) <= s.fuelCap;
     // A dock needs the grid (sensor power, battery charge): connected now, or a pylon chain to queue.
     const ga = gridAccess(body, u.owner, col, i);
@@ -1224,10 +1439,10 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
     const v = u.vehicle;
     const body = findBody(state, u.bodyId)!;
     const col = colonyOf(st, body.id);
-    const s = statsOf(v.look);
+    const s = figuresOf(body, v);
     const n = body.sectors.length;
     const here = sectorOf(u.angle, n);
-    const docked = u.status !== 'moving' && dockHere(body, u.owner, v.look.cls, here);
+    const docked = u.status !== 'moving' && dockHere(body, u.owner, v, here);
     const active = u.status === 'moving' || u.surveyEnd >= 0;
     // Auxiliary power: sensors while active; parked = asleep.
     if (active && v.power > 0) v.power = Math.max(0, v.power - s.aux);
@@ -1239,8 +1454,9 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
         warn(u, 'besleme bitti: organik araç zayıflıyor (limana dönmeli)', events);
       } else if (docked && v.condition < 1000) v.condition = Math.min(1000, v.condition + 2);
     }
-    const grid = docked ? dockGrid(body, u.owner, v.look.cls, here, grids?.get(body.id)) : undefined;
+    const grid = docked ? dockGrid(body, u.owner, v, here, grids?.get(body.id)) : undefined;
     const filled = docked && col && !v.retrofit ? dockService(state, col, u, s, grid) : false;
+    if (docked && col && v.cargo && v.task.kind !== 'supply' && v.resume?.kind !== 'supply') unload(col, body, u, s);
     // F6.3-02 telemetry: hours stuck (stalled, or a task held by a warning while not moving).
     if (u.status === 'stalled' || (v.task.kind !== 'idle' && u.status !== 'moving' && v.warn)) vlog(v).stuckH++;
     // F6.3-CLOSE-02: a vehicle standing away from every dock without the fuel to reach the nearest one
@@ -1248,7 +1464,7 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
     // parked vehicle after a diversion) is stranded: it calls the same depot rescue as one that ran dry
     // on the road (fuel from the colony's real stock, crew walk time). It used to wait idle for good.
     if (!docked && !v.retrofit && u.status === 'idle' && u.surveyEnd < 0 && s.carrier) {
-      const d0 = docks(body, u.owner, v.look.cls, here)[0];
+      const d0 = docks(body, u.owner, v, here)[0];
       if (d0 && fuelFor(body, s.burn100, d0.dist) > v.fuel) {
         u.status = 'stalled';
         u.stallReason = 'yakıt bitti';
@@ -1291,7 +1507,7 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
       // F6.3-02: a dock off the grid can neither charge nor power sensors: use a served dock instead.
       if (!grid && grids) {
         const g = grids.get(body.id);
-        const alt = docks(body, u.owner, v.look.cls, here).find((d) => d.sector !== here && dockGrid(body, u.owner, v.look.cls, d.sector, g) && fuelFor(body, s.burn100, d.dist) <= v.fuel);
+        const alt = docks(body, u.owner, v, here).find((d) => d.sector !== here && dockGrid(body, u.owner, v, d.sector, g) && fuelFor(body, s.burn100, d.dist) <= v.fuel);
         if (alt) {
           v.task = { kind: 'refuel', dock: alt.sector };
           goTo(state, u, alt.sector);
@@ -1324,10 +1540,21 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
       delete v.resume;
       continue;
     }
-    if (t.kind === 'idle') continue;
+    if (t.kind === 'idle') {
+      // An aircraft over ground it cannot land on, with nothing more to do there: home.
+      if (craftIn(v) && u.layer === 'atmosphere') {
+        divertToDock(state, u, events);
+        delete v.resume;
+      }
+      continue;
+    }
     let target: number | null = null;
-    if (t.kind === 'move') target = t.sector === here ? null : t.sector;
-    else if (t.kind === 'return') target = docks(body, u.owner, v.look.cls, here)[0]?.sector ?? null;
+    if (t.kind === 'supply') {
+      const next = supplyHour(state, st, col, body, u, s, docked, here, grid, events);
+      if (next === null) continue;
+      target = next;
+    } else if (t.kind === 'move') target = t.sector === here ? null : t.sector;
+    else if (t.kind === 'return') target = docks(body, u.owner, v, here)[0]?.sector ?? null;
     else if (t.kind === 'patrol') {
       const goal = t.leg === 0 ? t.a : t.b;
       if (goal === here) t.leg = t.leg === 0 ? 1 : 0;
@@ -1345,7 +1572,7 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
         v.task = { kind: 'return' };
         v.why = (e.beyond ? rangeAdvice(state, u)?.text : null) ?? e.reason;
         events.push({ type: 'exploreDone', unitId: u.id, reason: e.reason });
-        target = docks(body, u.owner, v.look.cls, here)[0]?.sector ?? null;
+        target = docks(body, u.owner, v, here)[0]?.sector ?? null;
       } else target = e.sector;
     }
     if (target === null || target === here) {
@@ -1384,6 +1611,126 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
   }
 }
 
+/** Pace of a vehicle where it is, with what it carries. */
+const setPace = (body: Body, u: Unit): void => void (u.speed = vehicleSpeed(body, u.vehicle!.look.cls, figuresOf(body, u.vehicle!).speedKmh));
+/** What is left of a load goes back where it came from: whole tonnes and the loose rest; cells into its own battery first. */
+function unload(col: Colony, body: Body, u: Unit, s: VehicleStats): void {
+  const v = u.vehicle!;
+  const c = v.cargo!;
+  if (c.kind === 'battery') {
+    const k = s.carrier === 'battery' ? Math.min(c.n, s.fuelCap - v.fuel) : 0;
+    v.fuel += k;
+    c.n -= k;
+  } else {
+    const loose = (col.looseFuel ??= {});
+    const all = (loose[c.kind] ?? 0) + c.n;
+    if (c.kind === 'solvent') col.liquid += Math.floor(all / 1000);
+    else col.stock[c.kind] = (col.stock[c.kind] ?? 0) + Math.floor(all / 1000);
+    if (all % 1000) loose[c.kind] = all % 1000;
+    else delete loose[c.kind];
+    if (!Object.keys(loose).length) delete col.looseFuel;
+    c.n = 0;
+  }
+  if (c.n <= 0) delete v.cargo;
+  setPace(body, u);
+}
+/** The most a vehicle takes aboard for a way (kg): its hold, less what it cannot bring there and come home from on one tank, or not lift over the ground between. */
+export function mostLoad(body: Body, v: VehicleData, from: number, to: number): number {
+  const cap = figuresOf(body, v).cargoT * 1000;
+  const empty = statsOn(v.look, body);
+  for (let n = cap; n > 0; n -= cap > 5000 ? 1000 : 500) {
+    const laden = { ...v, cargo: { kind: 'fuel' as const, n } };
+    const pass = classPass(body, laden);
+    const r = pass(from) ? route(body.sectors.length, from, to, pass) : null;
+    if (r && Math.ceil(((fuelFor(body, tripBurn(figuresOf(body, laden)), r.dist) + fuelFor(body, tripBurn(empty), r.dist)) * SAFETY_PERMILLE) / 1000) + 2 * empty.climb <= empty.fuelCap) return n;
+  }
+  return 0;
+}
+/** Whether a vehicle stands in the field without the fuel for a day's work, so that a load helps it. */
+export const wantsSupply = (state: GameState, u: Unit): boolean => {
+  const v = u.vehicle;
+  const body = findBody(state, u.bodyId);
+  if (!v?.look || !body || u.status === 'moving' || u.layer === 'atmosphere' || v.retrofit) return false;
+  const s = figuresOf(body, v);
+  return !!s.carrier && v.fuel * 2 < s.fuelCap && !isDocked(state, u);
+};
+/**
+ * ARAÇ-TASARIM-3: one hour of a supply run. At a dock the load is taken out of the real stock (cells: out of the grid's
+ * batteries), it weighs on the way, and the tank of the vehicle that waits takes it over; the rest comes back. Returns the
+ * sector to go to, or null when nothing is to be driven this hour.
+ */
+function supplyHour(state: GameState, st: PoliticalState, col: Colony | undefined, body: Body, u: Unit, s: VehicleStats, docked: boolean, here: number, grid: GridComponent | undefined, events: TickEvent[]): number | null {
+  const v = u.vehicle!;
+  const to = v.task.kind === 'supply' ? state.units.find((x) => x.id === (v.task as { to: Id }).to && x.owner === u.owner && x.bodyId === u.bodyId) : undefined;
+  const w = to?.vehicle;
+  const home = (): number | null => {
+    v.task = { kind: 'return' };
+    return docks(body, u.owner, v, here)[0]?.sector ?? null;
+  };
+  if (!to || !w || to.id === u.id || !wantsSupply(state, to)) return home();
+  const f = figuresOf(body, w);
+  const at = sectorOf(to.angle, body.sectors.length);
+  if (v.cargo && v.cargo.kind !== f.carrier) return home();
+  if (v.cargo && here === at) {
+    const pour = Math.min(v.cargo.n, f.fuelCap - w.fuel);
+    w.fuel += pour;
+    v.cargo.n -= pour;
+    if (v.cargo.n <= 0) delete v.cargo;
+    setPace(body, u);
+    delete w.rescue;
+    if (to.status === 'stalled') {
+      to.status = 'idle';
+      to.stallReason = null;
+      if (w.resume) {
+        w.task = w.resume;
+        delete w.resume;
+      }
+    }
+    warn(to, null, events);
+    return home();
+  }
+  if (!docked || !col) return v.cargo ? at : home() ?? null;
+  const want = Math.min(f.fuelCap - w.fuel, mostLoad(body, v, here, at));
+  const have = v.cargo?.n ?? 0;
+  if (have < want) {
+    let got: number;
+    if (f.carrier === 'battery') {
+      // Out of the batteries, then as any dock charges: the share booked for it, and what the grid served nobody with.
+      got = drawCharge(col, grid, want - have);
+      if (grid) {
+        const share = Math.min(DOCK_CHARGE_KW, want - have - got, grid.dockKw);
+        grid.dockKw -= share;
+        const free = Math.min(DOCK_CHARGE_KW - share, want - have - got - share, surplus(grid));
+        grid.servedKw += free;
+        grid.spareKw -= free;
+        got += share + free;
+      }
+    }
+    else {
+      const t = Math.floor((want - have) / 1000);
+      if (f.carrier === 'solvent') {
+        const n = Math.max(0, Math.min(t, col.liquid - colonyFlows(state, st, col).liquidUse * SOLVENT_KEEP_H));
+        col.liquid -= n;
+        got = n * 1000;
+      } else {
+        const n = Math.min(t, col.stock[f.carrier!] ?? 0);
+        col.stock[f.carrier!] = (col.stock[f.carrier!] ?? 0) - n;
+        got = n * 1000;
+      }
+    }
+    if (got > 0) {
+      v.cargo = { kind: f.carrier!, n: have + got };
+      setPace(body, u);
+      // Cells are filled as fast as the grid gives: another hour while it still does.
+      if (f.carrier === 'battery' && have + got < want) return null;
+    } else if (!have) {
+      warn(u, `ikmal yükü yok: depoda ${CARRIER_LABEL[f.carrier!]} yetersiz`, events);
+      return null;
+    }
+  }
+  return at;
+}
+
 /** F6.3-02: crews walk at most this many depot ranges to a stranded vehicle (the depot service range). */
 export const RESCUE_RANGE_FACTOR = 1;
 /**
@@ -1405,7 +1752,7 @@ function rescueHour(state: GameState, st: PoliticalState, col: Colony, u: Unit, 
     delete v.rescue;
     u.status = 'idle';
     u.stallReason = null;
-    const d = docks(body, u.owner, v.look.cls, here)[0];
+    const d = docks(body, u.owner, v, here)[0];
     if (d && d.sector !== here) {
       if (v.task.kind !== 'refuel' && v.task.kind !== 'idle') v.resume = v.task;
       v.task = { kind: 'refuel', dock: d.sector };
@@ -1416,7 +1763,7 @@ function rescueHour(state: GameState, st: PoliticalState, col: Colony, u: Unit, 
     return true;
   }
   if (docked || u.status !== 'stalled' || u.stallReason !== 'yakıt bitti' || !s.carrier) return false;
-  const d = docks(body, u.owner, v.look.cls, here)[0];
+  const d = docks(body, u.owner, v, here)[0];
   const svc = depotOptions(body, u.owner, here, crewPass(state, u.owner, body))[0];
   if (!d || !svc || svc.dist > svc.range * RESCUE_RANGE_FACTOR) {
     warn(u, 'kurtarma çağrısı: araç depo hizmet menzili dışında mahsur (yakına ileri depo veya ikmal aracı gerekir)', events);
@@ -1426,7 +1773,7 @@ function rescueHour(state: GameState, st: PoliticalState, col: Colony, u: Unit, 
   if (need <= 0) return false;
   let got = 0;
   if (s.carrier === 'battery') {
-    const c = dockGrid(body, u.owner, v.look.cls, svc.sector, grid);
+    const c = dockGrid(body, u.owner, v, svc.sector, grid);
     const avail = c ? Math.min(c.dischargeLeftKw, c.chargeKeys.reduce((a, k) => a + Math.max(0, Math.floor(col.charge[k] ?? 0)), 0)) : 0;
     if (avail >= need) got = drawCharge(col, c, need);
   }
@@ -1539,7 +1886,7 @@ export type VehicleCommand =
   | { type: 'vehicle'; op: 'produce'; bodyId: Id; bp: Id; count?: number }
   | { type: 'vehicle'; op: 'cancel'; bodyId: Id; orderId: Id }
   | { type: 'vehicle'; op: 'retrofit'; unitId: Id }
-  | { type: 'vehicle'; op: 'order'; unitIds: Id[]; task: 'move' | 'stop' | 'return' | 'patrol' | 'explore' | 'refuel'; sector?: number; sector2?: number; survey?: boolean }
+  | { type: 'vehicle'; op: 'order'; unitIds: Id[]; task: 'move' | 'stop' | 'return' | 'patrol' | 'explore' | 'refuel' | 'supply'; /** Supply: the own vehicle to bring fuel to. */ target?: Id; sector?: number; sector2?: number; survey?: boolean }
   | { type: 'vehicle'; op: 'group'; action: 'create' | 'add' | 'remove' | 'rename' | 'disband'; groupId?: Id; unitIds?: Id[]; name?: string };
 
 const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v);
@@ -1569,7 +1916,8 @@ export function vehicleShape(c: Record<string, unknown>): string | null {
       return isInt(c.unitId) ? null : 'vehicle.retrofit needs unitId';
     case 'order':
       if (!Array.isArray(c.unitIds) || !c.unitIds.length || c.unitIds.length > 64 || !c.unitIds.every(isInt)) return 'vehicle.unitIds must list 1-64 unit ids';
-      if (!['move', 'stop', 'return', 'patrol', 'explore', 'refuel'].includes(c.task as string)) return 'vehicle.task unknown';
+      if (!['move', 'stop', 'return', 'patrol', 'explore', 'refuel', 'supply'].includes(c.task as string)) return 'vehicle.task unknown';
+      if (c.task === 'supply' && !isInt(c.target)) return 'vehicle.target must be a unit id';
       if ((c.task === 'move' || c.task === 'patrol') && !isInt(c.sector)) return 'vehicle.sector must be an integer';
       if (c.task === 'patrol' && !isInt(c.sector2)) return 'vehicle.sector2 must be an integer';
       if (c.survey !== undefined && typeof c.survey !== 'boolean') return 'vehicle.survey must be boolean';
@@ -1645,9 +1993,11 @@ export function vehicleCheck(state: GameState, issuer: Id, cmd: VehicleCommand):
       const col = colonyOf(st, body.id);
       if (!col) return 'bu gövdede koloniniz yok';
       const here = sectorOf(u.angle, body.sectors.length);
-      if (u.status === 'moving' || !facilities(body, st.id, bp.style, bp.cls).some((f) => spawnSector(body, bp.cls, f) === here)) return `araç bir ${bp.style === 'mechanical' ? 'atölyede' : 'biyolaboratuvarda'} (veya yanındaki limanda) beklemeli`;
+      if (u.status === 'moving' || !facilities(body, st.id, bp.style, asLook(bp)).some((f) => spawnSector(body, asLook(bp), f) === here)) return `araç bir ${bp.style === 'mechanical' ? 'atölyede' : 'biyolaboratuvarda'} (veya yanındaki limanda) beklemeli`;
       const issues = designIssues(state, st, bp.cls, bp.style, bp.parts, bp.mats, bp.place, bp.pieces);
       if (issues.length) return issues[0]!;
+      const f = bp.cls === 'air' ? designOn(bp, body).flight : null;
+      if (f && !f.ok) return `uçuşa uygun değil: ${f.why}`;
       const rc = retrofitCost(v.look, bp);
       const short = (Object.entries(rc.cost) as [keyof MaterialMap, number][]).find(([m, q]) => (col.stock[m] ?? 0) < q);
       return short ? `malzeme yetersiz: ${short[0]} ${col.stock[short[0]] ?? 0}/${short[1]}` : null;
@@ -1660,12 +2010,25 @@ export function vehicleCheck(state: GameState, issuer: Id, cmd: VehicleCommand):
         const body = findBody(state, u.bodyId)!;
         const n = body.sectors.length;
         if ((cmd.task === 'move' || cmd.task === 'patrol') && (cmd.sector! < 0 || cmd.sector! >= n || (cmd.sector2 !== undefined && (cmd.sector2 < 0 || cmd.sector2 >= n)))) return 'hedef sektör yok';
-        const pass = classPass(body, u.vehicle!.look.cls);
+        const pass = classPass(body, u.vehicle!);
         const here = sectorOf(u.angle, n);
         if (cmd.task === 'move' || cmd.task === 'patrol') {
           for (const t of [cmd.sector!, ...(cmd.task === 'patrol' ? [cmd.sector2!] : [])]) if (!route(n, here, t, pass)) return `araç ${id}: ${CLASS_LABEL[u.vehicle!.look.cls]} hedefe geçemez (ortam uyumsuz)`;
         }
-        if ((cmd.task === 'return' || cmd.task === 'refuel') && !docks(body, issuer, u.vehicle!.look.cls, here).length) return `araç ${id}: ulaşılabilir liman yok`;
+        if ((cmd.task === 'return' || cmd.task === 'refuel') && !docks(body, issuer, u.vehicle!, here).length) return `araç ${id}: ulaşılabilir liman yok`;
+        if (cmd.task === 'supply') {
+          const to = ownVehicle(state, issuer, cmd.target!);
+          if (typeof to === 'string') return to;
+          const v = u.vehicle!;
+          const s = figuresOf(body, v);
+          if (to.id === id || !s.holdT) return `araç ${id}: yük taşıyamaz (yük bölmeli tasarım gerekir)`;
+          if (to.bodyId !== u.bodyId || !wantsSupply(state, to)) return `araç ${to.id} sahada ikmal beklemiyor`;
+          const at = sectorOf(to.angle, n);
+          if (craftIn(v) && !landable(body, v.look, at, issuer)) return `araç ${id}: hedefte iniş yeri yok`;
+          if (!route(n, here, at, pass)) return `araç ${id}: ${CLASS_LABEL[v.look.cls]} hedefe geçemez (ortam uyumsuz)`;
+          if (!docks(body, issuer, v, here).length) return `araç ${id}: ulaşılabilir liman yok`;
+          if (mostLoad(body, v, docks(body, issuer, v, here)[0]!.sector, at) < 500) return `araç ${id}: yükle oraya gidip dönemez (menzil veya kaldırma yetmiyor)`;
+        }
         if (cmd.task === 'explore' && !st.known) return 'bu dünyada keşif sisi yok';
       }
       return null;
@@ -1732,7 +2095,7 @@ export function applyVehicle(state: GameState, issuer: Id, cmd: VehicleCommand):
       const body = findBody(state, u.bodyId)!;
       const col = colonyOf(st, body.id)!;
       const here = sectorOf(u.angle, body.sectors.length);
-      const sector = facilities(body, issuer, bp.style, bp.cls).find((f) => spawnSector(body, bp.cls, f) === here)!;
+      const sector = facilities(body, issuer, bp.style, asLook(bp)).find((f) => spawnSector(body, asLook(bp), f) === here)!;
       const rc = retrofitCost(v.look, bp);
       const q = qualityMix(col, rc.cost);
       take(col, rc.cost);
@@ -1765,11 +2128,14 @@ export function applyVehicle(state: GameState, issuer: Id, cmd: VehicleCommand):
           case 'explore':
             task = { kind: 'explore', survey: cmd.survey ?? true };
             break;
+          case 'supply':
+            task = { kind: 'supply', to: cmd.target! };
+            break;
           case 'return':
             task = { kind: 'return' };
             break;
           case 'refuel':
-            task = { kind: 'refuel', dock: docks(body, issuer, v.look.cls, here)[0]!.sector };
+            task = { kind: 'refuel', dock: docks(body, issuer, v, here)[0]!.sector };
             break;
           default:
             task = { kind: 'idle' };
@@ -1815,14 +2181,14 @@ export function groupStatus(state: GameState, members: readonly Id[]): { count: 
     if (!u?.vehicle) continue;
     count++;
     const s = statsOf(u.vehicle.look);
-    const r = rangeNow(u);
+    const r = rangeNow(u, findBody(state, u.bodyId));
     minRange = Math.min(minRange, r);
     if (u.vehicle.fuel * 4 < s.fuelCap) low++;
   }
   return { count, minRangeKm: count ? minRange : 0, lowFuel: low };
 }
 /** Current range (km) of a vehicle on its remaining propulsion reserve. */
-export const rangeNow = (u: Unit) => {
-  const s = statsOf(u.vehicle!.look);
+export const rangeNow = (u: Unit, body?: Body) => {
+  const s = body ? figuresOf(body, u.vehicle!) : statsOf(u.vehicle!.look);
   return s.burn100 ? Math.floor((u.vehicle!.fuel * 200) / (burnNow(s, u.vehicle!.fuel) + s.burnDry)) : 0;
 };

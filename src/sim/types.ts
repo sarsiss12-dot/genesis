@@ -732,7 +732,9 @@ export type VehicleTask =
   | { kind: 'patrol'; a: number; b: number; leg: 0 | 1 }
   | { kind: 'explore'; survey: boolean }
   | { kind: 'return' }
-  | { kind: 'refuel'; dock: number };
+  | { kind: 'refuel'; dock: number }
+  /** ARAÇ-TASARIM-3: carry what the vehicle `to` runs on from a dock to where it stands. */
+  | { kind: 'supply'; to: Id };
 export interface VehicleData {
   bp: Id;
   rev: number;
@@ -762,6 +764,8 @@ export interface VehicleData {
   why?: string;
   /** F6.3-02: rescue crew from a depot on its way with reserved fuel (arrives at tick `at`). */
   rescue?: { at: number; fuel: number };
+  /** ARAÇ-TASARIM-3: load aboard (kg, or kWh of charged cells at a kilogram each); it left the stock and weighs on the way. */
+  cargo?: { kind: 'fuel' | 'solvent' | 'battery' | 'biomass'; n: number };
 }
 /**
  * ENDÜSTRİ-2.1: one end product the player wants: vehicles of a design (`bp`) or of the ready template of a class and

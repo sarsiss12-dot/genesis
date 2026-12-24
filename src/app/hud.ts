@@ -923,7 +923,7 @@ export class Hud {
       if (u.kind === 'vehicle' && u.vehicle && 'fuel' in u.vehicle && u.owner === g.player) {
         const v = u.vehicle;
         line(`Görev: ${v.retrofit ? 'güncelleniyor' : (TASK_LABEL[v.task.kind] ?? v.task.kind)}`);
-        line(`Yakıt ${v.fuel} (${rangeNow(u)} km) · güç ${v.power} kWh${v.life ? ` · yaşam ${v.life} sa` : ''} · durum ‰${v.condition}`);
+        line(`Yakıt ${v.fuel} (${rangeNow(u, body)} km) ${u.layer === 'atmosphere' ? ` · yükseklik ${u.altitudeKm.toLocaleString('tr-TR')} km` : ''} · güç ${v.power} kWh${v.life ? ` · yaşam ${v.life} sa` : ''} · durum ‰${v.condition}`);
         if (v.warn) line(`⚠ ${v.warn}`, 'warn');
         // F6.3-02: why a parked vehicle waits (range advice, no target, service).
         if (v.why && v.task.kind === 'idle') line(`Bekliyor: ${v.why}`, 'hint');

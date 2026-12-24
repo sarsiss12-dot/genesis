@@ -16,13 +16,13 @@ export const SPOTS = ['top', 'side', 'belly', 'nose', 'tail'] as const satisfies
 export const SPOT_LABEL: Record<MountSpot, string> = { top: 'üst', side: 'yan', belly: 'alt', nose: 'ön', tail: 'arka' };
 /** Pieces of one design (measured: docs/reports/ARAC-TASARIM-2.md) and how many of them may do the work of one slot. */
 export const PIECE_MAX = 24;
-export const EXTRA_MAX: Readonly<Partial<Record<VehicleSlot, number>>> = { tank: 3, sensor: 2, protect: 2 };
+export const EXTRA_MAX: Readonly<Partial<Record<VehicleSlot, number>>> = { tank: 3, sensor: 2, protect: 2, drive: 2 };
 export const PIECE_LIM = { x: [-900, 900], y: [-900, 1900], rot: [-180, 180], work: [700, 1300], deco: [500, 1600] } as const;
 /** Symmetry groups of the pieces themselves are 1..99; a twin of a slot's own part carries that slot's number. */
 export const SLOT_GROUP: Readonly<Partial<Record<VehicleSlot, number>>> = { tank: 101, sensor: 102, protect: 103 };
 
 /** Where a second working part may be fixed. A part that is not here is built into the body and has its slot only. */
-const WORK: Readonly<Record<string, { slot: 'tank' | 'sensor' | 'protect'; on: readonly MountSpot[] }>> = {
+const WORK: Readonly<Record<string, { slot: 'tank' | 'sensor' | 'protect' | 'drive'; on: readonly MountSpot[] }>> = {
   m_tank_s: { slot: 'tank', on: ['top', 'side', 'belly', 'tail'] },
   m_tank_l: { slot: 'tank', on: ['top', 'side', 'belly', 'tail'] },
   m_cargo: { slot: 'tank', on: ['top', 'tail'] },
@@ -33,6 +33,10 @@ const WORK: Readonly<Record<string, { slot: 'tank' | 'sensor' | 'protect'; on: r
   m_sampler: { slot: 'sensor', on: ['nose', 'tail'] },
   m_thermal: { slot: 'protect', on: ['side', 'belly', 'nose'] },
   m_tiles: { slot: 'protect', on: ['side', 'belly', 'nose'] },
+  m_hold: { slot: 'tank', on: ['belly', 'top'] },
+  m_wing: { slot: 'drive', on: ['top', 'side', 'belly', 'tail'] },
+  b_winglet: { slot: 'drive', on: ['top', 'side', 'tail'] },
+  b_pouch: { slot: 'tank', on: ['belly', 'top'] },
   b_fat: { slot: 'tank', on: ['top', 'side', 'belly', 'tail'] },
   b_crop: { slot: 'tank', on: ['top', 'belly', 'tail'] },
   b_eyes: { slot: 'sensor', on: ['top', 'nose', 'side'] },

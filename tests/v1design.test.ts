@@ -59,7 +59,8 @@ describe('ARAÇ-TASARIM-1 figures', () => {
       const old = vehicleStats(parts);
       const now = designStats({ parts, style });
       // ARAÇ-TASARIM-3: the bill (cells over the first 1000 kWh are paid), weight and drive of a plain template stay; burn, range and sensors follow the new rules.
-      for (const k of [...(old.fuelCap > 1000 && old.carrier === 'battery' ? [] : (['cost', 'work'] as const)), 'massT', 'speedKmh', 'fuelCap', 'cargoT', 'carrier', 'strength'] as const) expect(now[k], `${cls} ${role} ${k}`).toEqual(old[k]);
+      // A transport aircraft is made of parts new in ARAÇ-TASARIM-3 (wide wing, air hold): no old vehicle has them, so there is no old speed to keep.
+      for (const k of [...(old.fuelCap > 1000 && old.carrier === 'battery' ? [] : (['cost', 'work'] as const)), 'massT', ...(cls === 'air' && role === 'transport' ? [] : (['speedKmh'] as const)), 'fuelCap', 'cargoT', 'carrier', 'strength'] as const) expect(now[k], `${cls} ${role} ${k}`).toEqual(old[k]);
       expect(old.massT).toBe(VEHICLE_SLOTS.reduce((a, s) => a + (PART.get(parts[s] ?? '')?.massT ?? 0), 0));
       for (const t of [100, 288, 400]) expect(wearOf(now, cls, t)).toBe(wearOf(old, cls, t));
     }

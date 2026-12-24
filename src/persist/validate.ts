@@ -2,9 +2,9 @@
 import { capacityOf, FAMILY, footOf, inSync, MACRO_SLOTS, TOGGLE_TYPES, unitsOf } from '../sim/macro';
 import { MARK_MAX } from '../sim/raceMark';
 import { FOCI, RESEARCH_PARALLEL, RESEARCH_QUEUE_MAX, TECH } from '../sim/research';
-import { SCIENCE_POOLS, PRODUCTS, RESOURCES, VEIN_KINDS, BUILDING_TYPES, COMPLEX_FAMILIES, LAYERS, JOBS, HARVEST_MODES, LABOR_MODES, MATERIALS, POWER_USES, ZONE_KINDS, ZONE_AUTO, ARCH_STYLES, VEHICLE_CLASSES, VEHICLE_SLOTS, VEHICLE_STYLES, type GameState, type MacroComplex, type VehicleStyle } from '../sim/types';
+import { SCIENCE_POOLS, PRODUCTS, RESOURCES, VEIN_KINDS, BUILDING_TYPES, COMPLEX_FAMILIES, LAYERS, JOBS, HARVEST_MODES, LABOR_MODES, MATERIALS, POWER_USES, ZONE_KINDS, ZONE_AUTO, ARCH_STYLES, VEHICLE_CLASSES, VEHICLE_SLOTS, VEHICLE_STYLES, type GameState, type MacroComplex, type VehicleLook, type VehicleStyle } from '../sim/types';
 import { validateConfig } from '../sim/worldgen';
-import { FIGURES, PART } from '../sim/vehicles';
+import { FIGURES, PART, statsOf } from '../sim/vehicles';
 import { BRINE, ENV_IDS, type EnvId } from '../sim/environs';
 import { TAILINGS } from '../sim/tailings';
 import { KITS } from '../sim/kits';
@@ -534,6 +534,8 @@ function taskOk(t: unknown, n: number): boolean {
       return typeof t.survey === 'boolean';
     case 'refuel':
       return sec(t.dock);
+    case 'supply':
+      return isIntV(t.to);
     default:
       return false;
   }
@@ -584,6 +586,7 @@ function validateVehicleUnit(v: unknown, w: string, book: { blueprints: { id: nu
   if (v.log !== undefined && (!isObjV(v.log) || !(['mapped', 'assayed', 'trips', 'stuckH'] as const).every((k) => isIntV((v.log as Record<string, unknown>)[k])))) e.push(`${w}: bad vehicle log`);
   if (v.rest !== undefined && (!Array.isArray(v.rest) || v.rest.length !== 3 || !v.rest.every((x) => isIntV(x) && x < 1_000_000))) e.push(`${w}: bad distance remainders`);
   if (v.rescue !== undefined && (!isObjV(v.rescue) || !isIntV(v.rescue.at) || !isIntV(v.rescue.fuel))) e.push(`${w}: bad rescue`);
+  if (v.cargo !== undefined && (!isObjV(v.cargo) || !isIntV(v.cargo.n, 1) || !['fuel', 'solvent', 'battery', 'biomass'].includes(v.cargo.kind as string) || (v.cargo.n as number) > 1000 * statsOf(v.look as VehicleLook).holdT)) e.push(`${w}: bad cargo`);
   const bp = book?.blueprints.find((x) => x.id === v.bp && x.rev === v.rev);
   if (!bp) e.push(`${w}: blueprint ${String(v.bp)} r${String(v.rev)} missing from the owner's book`);
   else if (bp.cls !== (v.look as Record<string, unknown>).cls) e.push(`${w}: class differs from its blueprint`);
