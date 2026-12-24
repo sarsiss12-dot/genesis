@@ -2,6 +2,22 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — ARAÇ-TASARIM-2 (geliştirme dalında; dağıtılmadı)
+
+### Eklendi
+- **Gelişmiş Tasarım (DEC-0099, DEC-0100):** isteğe bağlı 2.5D araç editörü. Parçalar dokunarak veya fareyle seçilir, sürüklenir, döndürülür, ölçeklenir, çoğaltılır ve simetriyle eşlenir.
+- Ek depo, algılayıcı ve koruma; 25 süs; 22 parçada ek çizim biçimi (DEC-0101). Süs ve biçim değer vermez.
+- Geri al, ileri al, kopyala, taslak olarak sakla, "Yeniden yerleştir".
+- Ham madde eşdeğeri (bilgi) ve değer katmayan ek parça uyarısı.
+
+### Değişti
+- Kayıt ve şema 21, ağ protokolü 18. Eski tasarım, araç ve emirler aynı görünüş ve değerlerle çalışır.
+- Haritadaki araçlar saklanan resimlerle çizilir (DEC-0102); 200 araçlı sahneler hızlandı.
+- Teker, palet, bacak ve yüzgeç yalnız giderken; algılayıcı yalnız araştırırken hareket eder.
+
+### Düzeltildi
+- Küçük ekranda tasarım önizlemesi bütün görünüyor.
+
 ## [Yayınlanmamış] — ENDÜSTRİ-2.1 + ARAÇ-TASARIM-1 (geliştirme dalında; dağıtılmadı)
 
 ### Eklendi

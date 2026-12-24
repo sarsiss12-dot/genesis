@@ -400,3 +400,12 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 - ~~Elle yerleşim yok.~~ **ÇÖZÜLDÜ** (ARAÇ-TASARIM-2). Gövde, hareket ve gücün yeri aracın yapısına bağlıdır; hareket ve güç sınırlı kaydırılır.
 - Doğal 120 günde hiçbir YZ ileri malzeme sınıfına geçmedi (ılıman dünyada kazanç %10 eşiğinin altında); geçiş yalnız birim testinde çalıştı. Yol haritasında VDES-07.
 - 200 araçta çizim yaklaşık %4, 3k YZ kolonisinde simülasyon adımı %6 pahalı (tick başına 0,0006 ms).
+
+## KI-0075 · AÇIK · Düşük — ARAÇ-TASARIM-2 kalanları
+- Gerçek Android ve gerçek ağ KOŞULMADI (KI-0001, KI-0002). Editörün parmakla kullanımı yalnız emülasyonda denendi.
+- Listeden süs fırlatır gibi bırakılırsa Chromium bir sonraki dokunuşu "kaydırmayı durdur" sayar ve tıklama göndermez (0,1 saniye sonra her zaman, 0,5 saniye sonra bazen; 1,5 saniye sonra hiç). Bir an durup bırakınca olmaz.
+- Üç ek küçük depo %112 maliyetle %179 rol verir; hazır "Uzun menzil" şablonu %114 maliyetle %167. Ek depo sayısı 3 ile sınırlı.
+- YZ ek parça kullanmaz.
+- 200 ayrı 24 parçalı tasarımda simülasyon adımı ortalama %4 pahalı (tick başına 0,003 ms).
+- 640×360'ta değerler paneli açıkken araç küçülür.
+- Kapsamlı animasyon ve hava araçları ARAÇ-TASARIM-3'te (VDES-04).

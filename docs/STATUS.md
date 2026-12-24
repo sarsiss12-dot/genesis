@@ -1,7 +1,16 @@
 # GENESIS — STATUS
 
-Tarih: 2026-12-23
-Son paket: **ENDÜSTRİ-2.1 + ARAÇ-TASARIM-1 — teslim edildi; gerçek Android ve ağ kabulü açık** ([istem](prompts/ENDUSTRI-2.1-ARAC-TASARIM-1.md); rapor [reports/ENDUSTRI-2.1-ARAC-TASARIM-1](reports/ENDUSTRI-2.1-ARAC-TASARIM-1.md)). Test edilen oyun kodu `8e238fb`; vitest 792/792, arayüz e2e 760/0. Tek emirle araç üretilir; hazır şablonlar, malzeme sınıfı ve gerçekleşen kalite var; ırkların araçları farklı görünür. Kayıt ve şema 20, protokol 17. Main merge, deploy ve Render değişikliği yok.
+Tarih: 2026-12-24
+Son paket: **ARAÇ-TASARIM-2 — teslim edildi; gerçek Android ve ağ kabulü açık** ([istem](prompts/ARAC-TASARIM-2.md); rapor [reports/ARAC-TASARIM-2](reports/ARAC-TASARIM-2.md)). Test edilen oyun kodu `3484ee8`; vitest 820/820, arayüz e2e [UI: son koşu sürüyor]. Basit tasarım ekranı duruyor; isteğe bağlı 2.5D editörde parça dokunarak sürüklenir, döndürülür, ölçeklenir, simetriyle çoğaltılır. Kayıt ve şema 21, protokol 18. Main merge, deploy ve Render değişikliği yok.
+
+| ARAÇ-TASARIM-2 | Durum | Commit |
+|---|---|---|
+| A/B ortak veri, göç, dokunmatik editör | TAMAMLANDI (emülasyon) | `513d7a7` |
+| C/D biçimler, süsler, maliyet, denetim | TAMAMLANDI | `cf47e63`, `7f6ebbf` |
+| E önbellek, parça bütçesi, ölçümler | TAMAMLANDI (emülasyon) | `3484ee8` |
+| Gerçek Android ve ağ kabulü | KOŞULMADI | — |
+
+Önceki paket: **ENDÜSTRİ-2.1 + ARAÇ-TASARIM-1 — teslim edildi; gerçek Android ve ağ kabulü açık** ([istem](prompts/ENDUSTRI-2.1-ARAC-TASARIM-1.md); rapor [reports/ENDUSTRI-2.1-ARAC-TASARIM-1](reports/ENDUSTRI-2.1-ARAC-TASARIM-1.md)). Test edilen oyun kodu `8e238fb`; vitest 792/792, arayüz e2e 760/0. Tek emirle araç üretilir; hazır şablonlar, malzeme sınıfı ve gerçekleşen kalite var; ırkların araçları farklı görünür. Kayıt ve şema 20, protokol 17. Main merge, deploy ve Render değişikliği yok.
 
 | ENDÜSTRİ-2.1 + ARAÇ-TASARIM-1 | Durum | Commit |
 |---|---|---|

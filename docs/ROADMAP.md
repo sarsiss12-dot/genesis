@@ -1040,6 +1040,18 @@ Prompt: [prompts/F6.3-CONTINUE.md](prompts/F6.3-CONTINUE.md) (bağlayıcı; önc
 - Durum: KISMEN
 - verify 430/430, UI e2e (bkz. rapor), M1/M6/M7, gerçek v11 kayıt fikstürü (F6.2 kodundan), A/B 6 senaryo × 3, 12 oyun görüntüsü, rapor. Gerçek Android cihaz KOŞULMADI (K1 kapısı kullanıcıda).
 
+## ARAÇ-TASARIM-2 — Dokunmatik 2.5D araç editörü (P0)
+Prompt: [prompts/ARAC-TASARIM-2.md](prompts/ARAC-TASARIM-2.md). Taban `0e71b3e` (oyun kodu `8e238fb`); test edilen oyun kodu `3484ee8`; rapor [reports/ARAC-TASARIM-2](reports/ARAC-TASARIM-2.md). Main merge/deploy yok; hava araçları, kapsamlı animasyon, bilim, yörünge ve asteroit başlatılmadı.
+
+- **VDES-03 A ortak veri, göç, taslak, geri al — TAMAMLANDI** (`513d7a7`, DEC-0099). Kanıt: `tests/v2design.test.ts`.
+- **VDES-03 B dokunmatik editör — TAMAMLANDI, emülasyon** (`513d7a7`, DEC-0100). Kanıt: `e2e/v2.e2e.mjs`.
+- **VDES-03 C biçimler, süsler, ırk görünüşü — TAMAMLANDI** (`513d7a7`, `cf47e63`, DEC-0101). Kanıt: `tests/v2art.test.ts`, görüntüler.
+- **VDES-03 D ham madde eşdeğeri, sunucu denetimi, gizlilik — TAMAMLANDI** (`7f6ebbf`). Kanıt: `bench/at2/pieces.md`.
+- **VDES-03 E önbellek, bütçe, A/B — TAMAMLANDI, emülasyon** (`3484ee8`, DEC-0102). Kanıt: `bench/at2/`.
+- **VDES-04 — KISMEN**: hareket ve iş animasyonu, uzak çizim; kapsamlısı ARAÇ-TASARIM-3'te.
+- **Kabul — KISMEN**: gerçek Android ve gerçek ağ KOŞULMADI (KI-0001, KI-0002); kalan bulgular KI-0075.
+- **Sonraki: ARAÇ-TASARIM-3** hava araçları ve kapsamlı hafif animasyon — PLAN.
+
 ## ENDÜSTRİ-2.1 + ARAÇ-TASARIM-1 — Üretim otomasyonu ve ortak araç tasarımı (P0)
 Prompt: [prompts/ENDUSTRI-2.1-ARAC-TASARIM-1.md](prompts/ENDUSTRI-2.1-ARAC-TASARIM-1.md). Taban `8898957`; test edilen oyun kodu `8e238fb`; rapor [reports/ENDUSTRI-2.1-ARAC-TASARIM-1](reports/ENDUSTRI-2.1-ARAC-TASARIM-1.md). Main merge/deploy yok; elle yerleşim editörü, bilim ağacı, hava/uzay ve asteroit başlatılmadı.
 
@@ -1050,7 +1062,7 @@ Prompt: [prompts/ENDUSTRI-2.1-ARAC-TASARIM-1.md](prompts/ENDUSTRI-2.1-ARAC-TASAR
 - **VDES-02 — KISMEN** (`a90a583`): şablonlar, basit ekran, otomatik yerleşim, YZ. Kalan: yerçekimi uyumu (simülasyonda değer yok).
 - **IND2-08 — KISMEN**: parça adları ve biçimleri ayrı; stok sınıfı adları ortak.
 - **Kabul — KISMEN**: gerçek Android ve gerçek ağ KOŞULMADI (KI-0001, KI-0002); kalan bulgular KI-0073, KI-0074.
-- **Sonraki: ARAÇ-TASARIM-2 (VDES-03)** elle yerleşim editörü — PLAN.
+- **Sonraki: ARAÇ-TASARIM-2 (VDES-03)** elle yerleşim editörü — teslim edildi (yukarıda).
 
 ## ENDÜSTRİ-2 — Çevresel kaynaklar ve işlenmiş malzemeler (P0)
 Prompt: [prompts/ENDUSTRI-2.md](prompts/ENDUSTRI-2.md). Taban `7b2b00a`; test edilen oyun kodu `c2571c2`; rapor [reports/ENDUSTRI-2](reports/ENDUSTRI-2.md). Main merge/deploy yok; F7, araç editörü, kapsamlı bilim ağacı ve asteroit uçuşu başlatılmadı.
