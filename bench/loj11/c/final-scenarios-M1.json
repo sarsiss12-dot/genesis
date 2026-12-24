@@ -189,7 +189,7 @@
         "storages": 4
       },
       "sky": 1,
-      "ms": 4416
+      "ms": 4250
     },
     {
       "species": "karbon-su kara hepçil",
@@ -405,7 +405,7 @@
         "storages": 3
       },
       "sky": 8,
-      "ms": 4132
+      "ms": 4842
     },
     {
       "species": "karbon-su kara hepçil",
@@ -647,7 +647,7 @@
         "storages": 6
       },
       "sky": 15,
-      "ms": 7407
+      "ms": 7950
     },
     {
       "species": "silisyum-metan sucul otçul",
@@ -817,7 +817,7 @@
         "storages": 3
       },
       "sky": 0,
-      "ms": 3010
+      "ms": 2639
     },
     {
       "species": "silisyum-metan sucul otçul",
@@ -1016,7 +1016,7 @@
         "storages": 3
       },
       "sky": 2,
-      "ms": 2332
+      "ms": 2360
     },
     {
       "species": "silisyum-metan sucul otçul",
@@ -1255,7 +1255,7 @@
         "storages": 6
       },
       "sky": 2,
-      "ms": 2726
+      "ms": 2840
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -1435,7 +1435,7 @@
         "storages": 3
       },
       "sky": 2,
-      "ms": 1940
+      "ms": 1769
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -1630,7 +1630,7 @@
         "storages": 3
       },
       "sky": 8,
-      "ms": 1788
+      "ms": 1999
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -1915,7 +1915,7 @@
         "storages": 7
       },
       "sky": 8,
-      "ms": 3688
+      "ms": 4612
     },
     {
       "species": "hibrit-formamid yeraltı kemotrof",
@@ -2085,7 +2085,7 @@
         "storages": 4
       },
       "sky": 0,
-      "ms": 2452
+      "ms": 2443
     },
     {
       "species": "hibrit-formamid yeraltı kemotrof",
@@ -2279,7 +2279,7 @@
         "storages": 2
       },
       "sky": 8,
-      "ms": 2111
+      "ms": 2483
     },
     {
       "species": "hibrit-formamid yeraltı kemotrof",
@@ -2539,7 +2539,7 @@
         "storages": 7
       },
       "sky": 7,
-      "ms": 4471
+      "ms": 3849
     }
   ]
 }
