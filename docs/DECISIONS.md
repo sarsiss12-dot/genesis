@@ -822,3 +822,30 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Karar 3:** eski araçlar imzasız kalır ve eskisi gibi çizilir.
 - **Karar 4:** yabancı araçta malzeme sınıfı ve kalite gönderilmez; yalnız görünen parçalar ve biçim gider.
 - **Sınır:** simülasyonda gövdeye özgü yerçekimi değeri yok; şablon yerçekimine göre seçilmiyor (KI-0074).
+
+## DEC-0099 · 2026-12-24 · KABUL — Tek araç tasarımına parçalar ve biçimler, kayıt 21 (ARAÇ-TASARIM-2 A)
+- **Karar 1:** `VehicleDesign` tek şema kalır (`schema: 3`). İki isteğe bağlı alan eklendi: `pieces` (yedi yuvanın dışındaki ek parçalar: kimlik, malzeme sınıfı, bağlandığı taraf, konum, dönüş, ölçek, ayna, karşı yan, simetri grubu) ve `forms` (yuvadaki parçanın çizim biçimi). `piecesOf` yuvaları ve ek parçaları tek liste olarak okur.
+- **Karar 2:** göç 20 → 21 yalnız sürümü yazar ve hiç çizilmemiş bir yerleşim alanını (gövdeye gömülü numune kolu) siler. Eski tasarım, araç ve emir aynı görünüş ve değerleri korur.
+- **Karar 3:** basit ekran ve gelişmiş editör aynı kâğıt (`Sheet`) üzerinde çalışır. Bir parçayı değiştirmek yalnız onu değiştirir; elle yerleşimi yalnız "Yeniden yerleştir" siler.
+- **Karar 4:** eksikli tasarım taslak olarak saklanır; üretilemez ve sağlam bir tasarımın üstüne yazılamaz. YZ, nihai emir ve üretim yalnız sağlam tasarımı görür.
+- **Karar 5:** protokol 18. Sunucu her parçayı yeniden denetler: bilinmeyen parça, kesirli, sonsuz veya sınır dışı sayı, kilitli araştırma, yabancı ırkın parçası ve gönderilmiş stat reddedilir.
+
+## DEC-0100 · 2026-12-24 · KABUL — Ek parçanın bedeli, simetri ve parça bütçesi (ARAÇ-TASARIM-2 B, D)
+- **Karar 1:** ek işlevsel parça (depo, algılayıcı, koruma) yuvadaki parçanın bedelini, kütlesini ve işini aynen ister. Depolar toplanır; ikinci göz iyisinden uzağı görmez. Değer katmayan ek parça editörde adıyla yazılır.
+- **Karar 2:** işlevsel ek parça sınırı: 3 depo, 2 algılayıcı, 2 koruma. Süsler yalnız bedel ve kütle ekler.
+- **Karar 3:** simetri eşi gerçek bir parçadır; bedeli iki kez ödenir. Konum, dönüş, ölçek, ayna ve biçim hiçbir değere girmez.
+- **Karar 4:** işlevsel parçalar üst üste gelemez; süsler gelebilir. Her parça gövdeye değmelidir. Karşı yandaki parça bu yandakiyle çakışmaz.
+- **Karar 5:** bir tasarım en çok 24 ek parça taşır. Sınır çizim ölçümüyle doğrulandı (rapor §9) ve ekranda "Ek parça n/24" olarak görünür.
+- **Karar 6:** ham madde eşdeğeri yalnız bilgidir: temel tariflerle geriye açılır, "ayrıca ödenmez" diye yazılır, hiçbir stoktan düşülmez.
+
+## DEC-0101 · 2026-12-24 · KABUL — Biçimler, süsler ve ırk alışkanlığı (ARAÇ-TASARIM-2 C)
+- **Karar 1:** 22 parçanın 1 – 3 ek çizim biçimi var (kafes iskelet, küre depo, böcek veya memeli bacağı, vatoz, petek göz gibi). Her ırk kendi biçimlerini imzasından alır; oyuncu hepsini seçebilir. Böylece aynı kimyalı ırklar silüetten de ayrılır.
+- **Karar 2:** 25 süs var; aileye, araç sınıfına, araştırmaya veya ırkın kimyasına bağlı olanlar yalnız uygun olana açılır.
+- **Karar 3:** yabancı oyuncu yalnız görünen geometriyi alır; ek parçanın malzeme sınıfı gönderilmez.
+- **Karar 4:** hava ve uzay için veri genişler, bu pakette yeni hareket fiziği yoktur.
+
+## DEC-0102 · 2026-12-24 · KABUL — Araç çizim önbelleği ve hareket (ARAÇ-TASARIM-2 E)
+- **Karar 1:** harita, basit ekran ve editör aynı çizimi kullanır. Haritada her tasarımın 12 hareket adımı resim olarak saklanır. Anahtar görünüşün içeriğidir; tasarımın yeni sürümü kendiliğinden yeni resim ister.
+- **Karar 2:** saklanan resimler 6 milyon pikselle sınırlıdır (24 MB). Görüşteki resim atılmaz; yer kalmazsa araç eskisi gibi doğrudan çizilir.
+- **Karar 3:** 13 pikselden kısa araçta küçük ayrıntılar çizilmez. Görüş dışındaki araç hiç çizilmez. Editör açıkken harita çizilmez, simülasyon sürer.
+- **Karar 4:** teker, palet, bacak ve yüzgeç yalnız araç giderken; algılayıcı yalnız araştırma yaparken hareket eder. Duran araç tek resimdir. Kapsamlı animasyon ARAÇ-TASARIM-3'e kaldı.

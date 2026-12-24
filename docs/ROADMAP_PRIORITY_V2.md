@@ -211,12 +211,16 @@ Rapor [reports/KOMPLEKS-3.1-ENDUSTRI-1](reports/KOMPLEKS-3.1-ENDUSTRI-1.md). Mev
 | IND2-12 | Çevresel kaynak arayüzünün asteroit ve başka gövdelerde kullanımı | IND2-11, AST-03 | PLAN |
 | VDES-01 | Ortak araç tasarım verisi ve şablon üreticisi (oyuncu ve YZ) | IND2-04 | TAMAMLANDI (`a90a583`, DEC-0095 – DEC-0097) |
 | VDES-02 | Araştırılan parçanın otomatik yerleşmesi; basit ekran korunur | VDES-01 | KISMEN (`a90a583`, DEC-0098; yerçekimi uyumu yok) |
-| VDES-03 | İsteğe bağlı 2.5D yerleşim: ölçek, dönüş, simetri, anlık maliyet, kayıpsız geçiş | VDES-01 | PLAN |
-| VDES-04 | Mekanik parça ve biyoorganik uzuv/kanat animasyonu, uzak çizim | VDES-02 | PLAN |
+| VDES-03 | İsteğe bağlı 2.5D yerleşim: ölçek, dönüş, simetri, anlık maliyet, kayıpsız geçiş | VDES-01 | TAMAMLANDI (`513d7a7`, `cf47e63`, `7f6ebbf`; DEC-0099 – DEC-0102; gerçek Android KOŞULMADI) |
+| VDES-04 | Mekanik parça ve biyoorganik uzuv/kanat animasyonu, uzak çizim | VDES-02 | KISMEN (teker, palet, bacak, yüzgeç, algılayıcı ve uzak çizim `513d7a7`; kapsamlı animasyon ve kanat ARAÇ-TASARIM-3'te) |
 | VDES-05 | Deniz ve uzay araçları | VDES-03, F7 | PLAN |
+| VDES-06 | Şablonun gövdenin yerçekimine uyumu; önce simülasyona gövdeye özgü yerçekimi değeri gerekir (KI-0074) | VDES-02, KI-0051 | PLAN |
+| VDES-07 | YZ'nin doğal koşuda ileri malzeme sınıfına geçişi; kazanç eşiği ve sıcak dünya ölçümü (KI-0074) | VDES-01 | PLAN |
+| IND21-04 | Kompleks bazlı fiziksel stok ve kompleksler arası taşıma (KI-0073) | IND21-01 | PLAN |
+| IND21-05 | Yeni rafinerinin sanayi işçisini paylaşmasından doğan gecikme (KI-0073) | IND21-01 | PLAN |
 | AST-01 | Kuşak, bağımsız asteroit, kuyruklu yıldız; süs taşı ve gerçek cisim ayrımı | F7 | ÖNERİ (DEC-0087) |
 | AST-02 | Tarama, delta-v, iniş ve sabitlenme | AST-01, VDES-05 | ÖNERİ |
 | AST-03 | Sondaj, kargo, gemide ayrıştırma (`METHODS` satırı) | AST-02, IND2-05 | ÖNERİ |
 | AST-04 | Otomatik görev, kalıcı üs, ileride yörünge değiştirme | AST-03 | ÖNERİ |
 
-**Önerilen sıra:** gerçek Android ve ağ kabulü → VDES-03 (ARAÇ-TASARIM-2) → IND2-08 kalanı; IND2-10 araştırma ağacıyla, IND2-12 asteroitlerle birlikte.
+**Önerilen sıra:** gerçek Android ve ağ kabulü → ARAÇ-TASARIM-3 (hava araçları, VDES-04 kalanı) → IND2-08 kalanı; IND2-10 araştırma ağacıyla, IND2-12 asteroitlerle birlikte.

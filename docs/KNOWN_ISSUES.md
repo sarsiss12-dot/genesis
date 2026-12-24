@@ -388,15 +388,15 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 - Kontrollü kıtlıkta bor 50k kolonisinde çelik 10 saat, tel 2 saat sıfıra indi.
 
 ## KI-0073 · AÇIK · Düşük — ENDÜSTRİ-2.1 A kalanları
-- Koloni stoku gövde genelindedir. Depodan uzak atölye malzemeyi yol süresi kadar bekler; kompleksler arası ayrı stok ve taşıma aracı yoktur.
-- Beş araçlık nihai emir üç durumda doğrudan emirden yavaştır (kara 3k hazır tesis 161 → 198 saat, sucul 50k doğal 306 → 346, sucul 3k doğal 291 → 295; sucul 3k'da ilk araç 113 → 156). Yeni rafineri aynı sanayi işçisini paylaşır.
+- Koloni stoku gövde genelindedir. Depodan uzak atölye malzemeyi yol süresi kadar bekler; kompleksler arası ayrı stok ve taşıma aracı yoktur. Yol haritasında IND21-04.
+- Beş araçlık nihai emir üç durumda doğrudan emirden yavaştır (kara 3k hazır tesis 161 → 198 saat, sucul 50k doğal 306 → 346, sucul 3k doğal 291 → 295; sucul 3k'da ilk araç 113 → 156). Yeni rafineri aynı sanayi işçisini paylaşır. Yol haritasında IND21-05.
 - Tarif değiştirme sayısı 60 günde bor 500k'da azalmadı (20 → 20); sucul 500k'da 18 → 14. Değişimlerin çoğu stok bitince olur.
 
 ## KI-0074 · AÇIK · Düşük — ARAÇ-TASARIM-1 kalanları
 - Gerçek Android ve gerçek ağ KOŞULMADI (KI-0001, KI-0002). Tasarım ekranı ve araç görünüşleri yalnız emülasyonda görüldü.
-- Simülasyonda gövdeye özgü yerçekimi değeri yok; şablonlar iklime, çözücüye, teknolojiye ve malzemeye göre seçiliyor.
-- 640×360 ekranda tasarım paneli kaydırma istiyor; önizleme ve değerler ilk ekranda kısmen görünüyor.
+- Simülasyonda gövdeye özgü yerçekimi değeri yok; şablonlar iklime, çözücüye, teknolojiye ve malzemeye göre seçiliyor. Yol haritasında VDES-06; sahte değer eklenmedi.
+- ~~640×360 ekranda önizleme ilk ekranda kısmen görünüyor.~~ **ÇÖZÜLDÜ** (ARAÇ-TASARIM-2, `513d7a7`): basit ekranda önizleme bütün olarak ilk ekrandadır; gelişmiş editör 640×360 ve 863×360'ta, HUD %70, %100 ve %120'de aracı bütün gösterir (emülasyon).
 - Biyoorganik kolonide stok sınıfı adları ortak (IND2-08).
-- Depo, algılayıcı ve koruma dışındaki parçaların yeri sabit; elle yerleşim ARAÇ-TASARIM-2'de.
-- Doğal 120 günde hiçbir YZ ileri malzeme sınıfına geçmedi (ılıman dünyada kazanç %10 eşiğinin altında); geçiş yalnız birim testinde çalıştı.
+- ~~Elle yerleşim yok.~~ **ÇÖZÜLDÜ** (ARAÇ-TASARIM-2). Gövde, hareket ve gücün yeri aracın yapısına bağlıdır; hareket ve güç sınırlı kaydırılır.
+- Doğal 120 günde hiçbir YZ ileri malzeme sınıfına geçmedi (ılıman dünyada kazanç %10 eşiğinin altında); geçiş yalnız birim testinde çalıştı. Yol haritasında VDES-07.
 - 200 araçta çizim yaklaşık %4, 3k YZ kolonisinde simülasyon adımı %6 pahalı (tick başına 0,0006 ms).
