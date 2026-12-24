@@ -412,6 +412,9 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 - 640×360'ta değerler paneli açıkken araç küçülür.
 - Kapsamlı animasyon ve hava araçları ARAÇ-TASARIM-3'te (VDES-04).
 
+## KI-0077 · KAPALI · Orta — Keşif aracı aynı karoya gidip geliyordu
+- Araç, izsiz karoda analiz yapmadan yakıta dönüp yine aynı karoya gidiyordu; yakıt ve biyokütle boşa gidiyordu. ARAÇ-TASARIM-2'de de vardı. DEC-0108 ile kapandı.
+
 ## KI-0076 · AÇIK · Düşük — ARAÇ-TASARIM-3 kalanları
 - Gerçek Android ve gerçek ağ KOŞULMADI (KI-0001, KI-0002). Uçuş, ikmal ve editör yalnız emülasyonda denendi.
 - Kargo yalnız kendi araçlarınıza ikmaldir. Genel malzeme taşıma, kompleks bazlı fiziksel stok olmadan yapılamaz (IND21-04, VDES-09).

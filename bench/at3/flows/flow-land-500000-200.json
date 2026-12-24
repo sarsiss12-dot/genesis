@@ -1,0 +1,112 @@
+[
+ {
+  "kind": "land",
+  "pop": 500000,
+  "abundance": 200,
+  "ground": [
+   338313,
+   1520026
+  ],
+  "days": 40,
+  "start": {
+   "tiles": 37,
+   "known": 39,
+   "assayed": 3,
+   "found": [
+    "silicate",
+    "carbon",
+    "iron",
+    "copper",
+    "aluminum"
+   ]
+  },
+  "firstHour": {
+   "mined": 1,
+   "analysed": 19,
+   "refined": 57,
+   "explored": 60,
+   "claimOrdered": 83,
+   "claimDone": 110,
+   "discovery": 111
+  },
+  "finds": {
+   "phosphate": 111,
+   "nickel": 132,
+   "silicon": 150
+  },
+  "claims": [
+   {
+    "sector": 32,
+    "at": 84,
+    "won": true
+   },
+   {
+    "sector": 33,
+    "at": 228,
+    "won": true
+   },
+   {
+    "sector": 34,
+    "at": 276,
+    "won": true
+   },
+   {
+    "sector": 35,
+    "at": 324,
+    "won": true
+   }
+  ],
+  "targets": [
+   "s1: aluminum (komşu karo)"
+  ],
+  "mineTile": 1,
+  "rows": [
+   {
+    "day": 0,
+    "people": 500000,
+    "tiles": 37
+   },
+   {
+    "day": 10,
+    "people": 516747,
+    "tiles": 38
+   },
+   {
+    "day": 20,
+    "people": 534055,
+    "tiles": 41
+   },
+   {
+    "day": 30,
+    "people": 551943,
+    "tiles": 41
+   },
+   {
+    "day": 40,
+    "people": 567000,
+    "tiles": 41
+   }
+  ],
+  "minPeople": 500000,
+  "explored": 64,
+  "analysed": 35,
+  "tiles": 41,
+  "of": 64,
+  "gross": {
+   "mined": 30485,
+   "made": 5351,
+   "firstMined": 60,
+   "firstMade": 60,
+   "refined": 4875,
+   "firstRefined": 3420
+  },
+  "complexes": 33,
+  "overLimit": 0,
+  "outOfSync": 0,
+  "negativeStock": [],
+  "events": {},
+  "invalid": [],
+  "hash": "a58b361c7bc88e076430498b55df526c1e96dd5c9fdb1a0609f32a5bccdf8737",
+  "ticksPerSecond": 19290
+ }
+]

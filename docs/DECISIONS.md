@@ -882,3 +882,8 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Karar 2:** ekranda 14 pikselden küçük araç her durumda tek resimle çizilir. Görüş dışındaki araç çizilmez.
 - **Karar 3:** DEC-0102'nin 24 MB'lık resim bütçesi ve kare başına 8 yeni resim sınırı aynıdır. Yer ve zaman önce gövdelere verilir; hareketli katmanın resmi yoksa yalnız o katman doğrudan çizilir.
 - **Ölçülen etki:** 200 farklı araç aynı anda ekrandayken ortanca kare süresi uzakta −%86, ortada −%34, yakında −%56 (`bench/at3/ab/all200.jsonl`).
+
+## DEC-0108 · 2026-12-24 · KABUL — Keşif aracı durduğu yerin işini bitirir (ARAÇ-TASARIM-3 C)
+- **Sorun:** izsiz bir karoya varan araç, ilerideki daha değerli karo için oradaki analizi bırakıyordu. O karo eldeki yakıtla erişilmez ve iskeleden de menzil dışıysa araç yakıt alıp aynı karoya dönüyordu; döngü bitmiyordu. ARAÇ-TASARIM-2 tabanında da vardı (M7 50k: 59 sefer, 0 analiz).
+- **Karar:** ilerideki hedefe eldeki yakıt yetmiyorsa araç önce bulunduğu karoyu analiz eder. Oyuncu ve YZ araçları için aynıdır. Menzil, yakıt ve analiz süresi değişmedi.
+- **Kanıt:** `tests/v3ai.test.ts`; aynı tohumda 169.906 → 69.173 km, analiz 41 → 45 karo.

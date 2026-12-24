@@ -5,6 +5,9 @@ import { designIssues, template } from '../src/sim/vehicles';
 import { pieceTroubles } from '../src/sim/pieces';
 import { VehicleSprites, layersOf } from '../src/app/vehicleSprites';
 import type { Material } from '../src/sim/types';
+import { Session } from '../src/sim/session';
+import { DEFAULT_SPECIES } from '../src/sim/species';
+import { DEFAULT_CONFIG } from '../src/sim/worldgen';
 import { world } from './v3flight.test';
 
 const STYLES = ['mechanical', 'biological'] as const;
@@ -142,5 +145,30 @@ describe('AT3-C light motion', () => {
     expect(turns(2)).toBeGreaterThan(turns(1) * 1.8);
     expect(turns(1)).toBeGreaterThan(turns(0.5) * 1.8);
     expect(new Set(Array.from({ length: 50 }, (_, k) => sp.frame(k * 100, 0, 'still')))).toEqual(new Set([0]));
+  });
+});
+
+describe('AT3-C a scout finishes the ground it stands on', () => {
+  it('does not turn back for fuel and come to the same tile again for good (natural run, 3k aquatic, organic)', () => {
+    const species = { ...structuredClone(DEFAULT_SPECIES), name: 'Metan', biochem: 'silicon' as const, solvent: 'methane' as const, habitat: 'aquatic' as const, diet: 'herbivore' as const, anatomy: { ...DEFAULT_SPECIES.anatomy, legs: 0, fins: 4, tail: 'fluke' as const } };
+    const s = Session.fromConfig({ ...DEFAULT_CONFIG, seed: 'f40-s', species, demoAssets: false, homeworld: 'fitted', startPopulation: 3000, vehicleStyle: 'biological' });
+    const st = s.state.states[0]!;
+    s.submit({ issuer: 'host', cmd: { type: 'setController', stateId: st.id, controller: 'ai' } });
+    // Trips back to a dock since the last tile was mapped or analysed by the state.
+    let done = 0;
+    let since = 0;
+    let worst = 0;
+    const body = String(st.life!.colonies[0]!.bodyId);
+    const trips = () => s.state.units.reduce((a, u) => a + (u.kind === 'vehicle' && u.owner === st.id ? (u.vehicle!.log?.trips ?? 0) : 0), 0);
+    for (let h = 0; h < 30 * 24; h++) {
+      s.run(60);
+      const now = (st.known?.[body]?.length ?? 0) + (st.assayed?.[body]?.length ?? 0);
+      if (now > done) since = trips();
+      done = Math.max(done, now);
+      worst = Math.max(worst, trips() - since);
+    }
+    expect(st.assayed![body]!.length).toBeGreaterThanOrEqual(45);
+    // Measured: 5 of the whole fleet, and 49 before the rule.
+    expect(worst).toBeLessThanOrEqual(10);
   });
 });

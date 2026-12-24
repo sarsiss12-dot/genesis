@@ -1,0 +1,129 @@
+{
+ "seed": "k1-flow",
+ "abundance": 50,
+ "days": 120,
+ "events": {},
+ "invalid": [],
+ "rows": [
+  {
+   "ai": false,
+   "mined": 6381,
+   "refined": 0,
+   "made": 30,
+   "tiles": 31,
+   "people": 56700,
+   "mineTiles": 1,
+   "minesWithOre": 1,
+   "analysed": 3,
+   "deep": 0,
+   "galleries": 0,
+   "deepMines": 0,
+   "techs": [],
+   "stock": {
+    "silicate": 4515,
+    "iron": 2257,
+    "copper": 1204,
+    "carbon": 903
+   },
+   "widths": [
+    15,
+    0,
+    0
+   ],
+   "negative": 0
+  },
+  {
+   "ai": true,
+   "mined": 23029,
+   "refined": 4121,
+   "made": 4589,
+   "tiles": 32,
+   "people": 99725,
+   "mineTiles": 1,
+   "minesWithOre": 1,
+   "analysed": 26,
+   "deep": 25,
+   "galleries": 1,
+   "deepMines": 1,
+   "techs": [
+    "B_UNDERGROUND",
+    "B_DEEP_SURVEY",
+    "C_INSTRUMENTS"
+   ],
+   "stock": {
+    "silicate": 5973,
+    "iron": 2986,
+    "copper": 1592,
+    "carbon": 1194
+   },
+   "widths": [
+    20,
+    0,
+    0
+   ],
+   "negative": 0
+  },
+  {
+   "ai": true,
+   "mined": 17800,
+   "refined": 3671,
+   "made": 3901,
+   "tiles": 12,
+   "people": 110681,
+   "mineTiles": 1,
+   "minesWithOre": 0,
+   "analysed": 42,
+   "deep": 12,
+   "galleries": 0,
+   "deepMines": 0,
+   "techs": [
+    "B_UNDERGROUND",
+    "B_DEEP_SURVEY",
+    "C_INSTRUMENTS"
+   ],
+   "stock": {
+    "silicate": 3532,
+    "iron": 2912,
+    "copper": 1354,
+    "carbon": 949
+   },
+   "widths": [
+    19,
+    3,
+    0
+   ],
+   "negative": 0
+  },
+  {
+   "ai": true,
+   "mined": 16398,
+   "refined": 2653,
+   "made": 2841,
+   "tiles": 14,
+   "people": 70775,
+   "mineTiles": 1,
+   "minesWithOre": 1,
+   "analysed": 64,
+   "deep": 13,
+   "galleries": 0,
+   "deepMines": 0,
+   "techs": [
+    "B_UNDERGROUND",
+    "B_DEEP_SURVEY",
+    "C_INSTRUMENTS"
+   ],
+   "stock": {
+    "silicate": 5846,
+    "iron": 2520,
+    "copper": 1342,
+    "carbon": 1005
+   },
+   "widths": [
+    17,
+    1,
+    0
+   ],
+   "negative": 0
+  }
+ ]
+}

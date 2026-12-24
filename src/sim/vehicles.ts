@@ -1570,7 +1570,10 @@ export function vehicleHour(state: GameState, st: PoliticalState, events: TickEv
       // Sample here first if this sector still needs its analysis.
       const worth = t.survey && s.sampler && v.power > 0 ? sampleWorth(st, body, here) : null;
       const ahead = worth === 'silent' ? exploreTarget(state, u) : null;
-      if (worth === 'trace' || (ahead && samplesSilent(st, body, ahead))) {
+      // ARAÇ-TASARIM-3: what is ahead may be in reach of a full tank from here and yet of none from the dock. Turning back for
+      // fuel with the ground here left undone brought the vehicle to this very tile again, for good (up to 59 trips for nothing).
+      const later = !!ahead && ahead.sector !== null && !rangeCheck(state, u, ahead.sector).ok;
+      if (worth === 'trace' || later || (ahead && samplesSilent(st, body, ahead))) {
         u.surveyEnd = state.tick + Math.floor((surveyTicks(st) * 1000) / s.scan);
         continue;
       }

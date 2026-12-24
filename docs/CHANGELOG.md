@@ -19,6 +19,7 @@ Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 ### Düzeltildi
 - Editörde süs listeden fırlatıldıktan sonraki ilk dokunuş artık algılanıyor.
 - 640×360'ta değerler paneli açılınca araç küçülmüyor.
+- Keşif aracı aynı karoya yakıt alıp sonsuza dek gidip gelmiyor (DEC-0108); oyuncu araçlarında da geçerlidir.
 
 ## [Yayınlanmamış] — ARAÇ-TASARIM-2 (geliştirme dalında; dağıtılmadı)
 
