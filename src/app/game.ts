@@ -27,7 +27,9 @@ import { drawnSymbols, hitSymbol, symbolUnit, type SymbolMark } from './mapSymbo
 import { VehicleSprites } from './vehicleSprites';
 import { BiotaArt } from './biota';
 import { BUILDING_STYLE, knowsFn, render, siteGround, type Flash, type HudRect, type RenderStats, type ViewLayer } from './render';
-import { layoutSystem, renderTime } from './scale';
+import { layoutSystem, renderTime, type VisualBody } from './scale';
+import { newSkyUi } from './skyPanel';
+import { knownLayout } from './skySpot';
 import { INSTALL_GUIDE, isFullscreen, isStandaloneDisplay, toggleFullscreen, type FsDocument, type FsElement } from './fullscreen';
 import { canvasSize, type CanvasSize } from './viewport';
 import { knownEnv, PlanetArt, type Quality } from './planetArt';
@@ -215,7 +217,20 @@ export class Game {
       ui.back = { label, go };
     }
     if (t) Object.assign(ui, { tree: t.tree, open: t.id, side: 'tech', filter: 'all', find: '' });
+    ui.sky = null;
     this.hudUi.openModule('research', true);
+  }
+
+  /** Where the bodies stand on the screen now, as far as the player may know (skySpot). */
+  private layoutNow(): Map<Id, VisualBody> {
+    return knownLayout(this.state, this.player, layoutSystem(this.state, renderTime(this.state, this.clock.alpha)));
+  }
+
+  /** BİLİM-2: the sky screen, with a body's card open; "Geri" leads back to where it was asked for. */
+  toSky(bodyId: Id | null = null): void {
+    this.toResearch();
+    this.hudUi.researchUi.sky = newSkyUi(bodyId);
+    this.hudUi.renderResearchPanel(true);
   }
 
   /** LOJİSTİK-1.1: where a named matter or a proposal leads (materialLink). */
@@ -231,6 +246,10 @@ export class Game {
       this.setViewLayer(g.layer);
       this.selection = { kind: 'sector', bodyId, index: g.sector };
       this.focusSurface(bodyId, g.sector);
+    } else if (g.to === 'body') {
+      this.hudUi.openModule(null);
+      this.selection = { kind: 'body', bodyId: g.bodyId };
+      this.flyTo(g.bodyId, this.bodyZoom(g.bodyId));
     } else if (g.to === 'tech') {
       if (TECH.has(g.tech)) this.toResearch(g.tech);
     } else if (g.panel === 'research') this.toResearch();
@@ -620,7 +639,7 @@ export class Game {
   }
 
   private visOf(bodyId: Id) {
-    return layoutSystem(this.state, renderTime(this.state, this.clock.alpha)).get(bodyId);
+    return this.layoutNow().get(bodyId);
   }
 
   private focusHome(): void {
@@ -1011,7 +1030,7 @@ export class Game {
 
   /** Current visual rotation (turns) of a body; used by tests and screenshots. */
   renderRotation(bodyId: Id): number {
-    return layoutSystem(this.state, renderTime(this.state, this.clock.alpha)).get(bodyId)?.rotation ?? 0;
+    return this.layoutNow().get(bodyId)?.rotation ?? 0;
   }
 
   /** F6.3-CLOSE-05: pictogram discs of the last drawn frame (read-only; e2e and screenshots). */
@@ -1021,7 +1040,7 @@ export class Game {
 
   /** The surface tile under a point, whatever stands on it (placing a complex). */
   tileAt(at: { x: number; y: number }): { bodyId: Id; index: number; frac?: number } | null {
-    const p = pickGround(this.state, this.camera, layoutSystem(this.state, renderTime(this.state, this.clock.alpha)), at, this.player);
+    const p = pickGround(this.state, this.camera, this.layoutNow(), at, this.player);
     return p?.kind === 'sector' ? p : null;
   }
 
@@ -1040,7 +1059,7 @@ export class Game {
     };
     const on = ore(MARK_HIT.on);
     if (on) return on;
-    const p = pick(this.state, this.camera, layoutSystem(this.state, renderTime(this.state, this.clock.alpha)), at, this.player);
+    const p = pick(this.state, this.camera, this.layoutNow(), at, this.player);
     return p?.kind === 'unit' || p?.kind === 'building' ? p : (ore(MARK_HIT.near) ?? p);
   }
 
@@ -1115,7 +1134,8 @@ export class Game {
         h('h3', lv === 1 ? 'Bilinmeyen gökcismi (karanlık silüet)' : `${b.name} (${BODY_KIND_LABEL[b.kind]}) — tespit edildi`).dataset.role = 'sky-level';
         if (lv === 2) h('p', `Yarıçap ≈ ${roughTonnes(b.radiusKm).toLocaleString('tr-TR')} km · ${roughAtmosphere(b)}. Yörünge ölçülmedi (Göksel ölçüm araştırması ve gözlemevi gerekir); yüzey bilinmiyor.`);
         else h('p', 'Ana dünyanızın doğal uydusu: kaba konumu görülüyor, yüzeyi, adı ve jeolojisi bilinmiyor. Gözlemevi (Gözlem araştırması) ile tespit edilir.');
-        if (e && e.progress > 0) h('p', `Gözlem sürüyor: ${Math.floor(e.progress / 1000)} gözlemevi-saati birikti.`, 'hint');
+        if (e?.seen !== undefined && lv === 2) h('p', `Son görüldüğü yerde çizilir (${Math.floor((s.tick - e.seen) / 60)} sa önce).`, 'hint');
+        btn('Gözlem ekranı', () => this.toSky(b.id)).dataset.role = 'to-sky';
         this.details.dataset.kind = 'details';
         this.details.classList.remove('hidden');
         return;

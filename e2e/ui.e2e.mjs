@@ -22,6 +22,7 @@ import { runV2 } from './v2.e2e.mjs';
 import { runV3 } from './v3.e2e.mjs';
 import { runL1 } from './l1.e2e.mjs';
 import { runB1 } from './b1.e2e.mjs';
+import { runB2 } from './b2.e2e.mjs';
 import { runL11 } from './l11.e2e.mjs';
 import { runT11 } from './t11.e2e.mjs';
 
@@ -253,6 +254,7 @@ export async function runUi(baseUrl, outDir) {
     l11: () => runL11(browser, baseUrl, outDir, check),
     // BİLİM-1: the research screen, links from locks, equipment and laboratory roles.
     b1: () => runB1(browser, baseUrl, outDir, check),
+    b2: () => runB2(browser, baseUrl, outDir, check),
   };
   const only = process.env.UI_PART?.split(',');
   try {

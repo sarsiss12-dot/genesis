@@ -74,7 +74,7 @@ function unseenOccupants(s: SectorView): void {
 }
 
 /** Projection of a body the viewer has detected but not explored (allowlist, see SkyBodyView). */
-function skyView(b: Body, level: 1 | 2 | 3, pos: { x: number; y: number }, mapped: readonly number[] | undefined, e: SkyEntry | undefined): SkyBodyView {
+function skyView(b: Body, level: 1 | 2 | 3, pos: { x: number; y: number }, mapped: readonly number[] | undefined, e: SkyEntry | undefined, parentKnown: boolean): SkyBodyView {
   const exact = level >= 3;
   const r = (v: number) => (exact ? v : roundSig(v, 2));
   return {
@@ -85,9 +85,10 @@ function skyView(b: Body, level: 1 | 2 | 3, pos: { x: number; y: number }, mappe
     x: r(pos.x),
     y: r(pos.y),
     radiusKm: level === 1 ? roundSig(b.radiusKm, 1) : r(b.radiusKm),
-    parentId: level >= 2 ? (b.orbit?.parentId ?? null) : null,
+    // BİLİM-2: a moon may be found before the planet it goes round: the id of an unknown body is not said.
+    parentId: level >= 2 && parentKnown ? (b.orbit?.parentId ?? null) : null,
     atmosphere: level >= 2 && b.surfaceKind === 'rocky' ? roughAtmosphere(b) : null,
-    orbit: exact && b.orbit ? { ...b.orbit } : null,
+    orbit: exact && b.orbit ? { ...b.orbit, ...(parentKnown ? {} : { parentId: null }) } : null,
     rotationPeriodS: exact ? b.rotationPeriodS : null,
     rotation0: exact ? b.rotation0 : null,
     spin: exact ? b.spin : null,
@@ -126,8 +127,9 @@ export function projectState(state: GameState, viewer: Id): ViewState {
     if (lv < 4) {
       // BİLİM-2: where a body went since it was last looked at is unknown until its orbit is measured.
       const e = me?.sky?.[String(b.id)];
+      const parent = b.orbit?.parentId == null ? undefined : bodies.find((q) => q.id === b.orbit!.parentId);
       const at = lv === 2 && e?.seen !== undefined && e.seen !== state.tick ? bodyPosition(state, b.id, timeAt(e.seen)) : pos!.get(b.id)!;
-      outSky.push(skyView(b, lv as 1 | 2 | 3, at, me?.mapped?.[String(b.id)], e));
+      outSky.push(skyView(b, lv as 1 | 2 | 3, at, me?.mapped?.[String(b.id)], e, parent === undefined || !me || skyLevel(me, parent) > 0));
       continue;
     }
     const present = b.id === ownHome || b.sectors.some((s) => s.owner === viewer);

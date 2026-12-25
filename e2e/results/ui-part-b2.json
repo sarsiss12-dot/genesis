@@ -1,0 +1,115 @@
+{
+  "when": "2026-12-25T07:26:53.927Z",
+  "commit": "x",
+  "parts": [
+    "b2"
+  ],
+  "chromium": "158.0.8127.88",
+  "results": [
+    {
+      "name": "b2 (863x360 sea): at the start the chart holds the star, the home and at most dark moons; nothing else is named, drawn or counted",
+      "ok": true,
+      "detail": "[[{\"id\":1,\"level\":4,\"name\":\"Star Alpha\"},{\"id\":8,\"level\":4,\"name\":\"Home\"},{\"id\":9,\"level\":1,\"name\":\"?\"}],16]"
+    },
+    {
+      "name": "b2 (863x360 sea): without the technology the screen says which one and leads there",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (863x360 sea): to the technology in the tree and back to the sky",
+      "ok": true,
+      "detail": "C_OBSERVATION"
+    },
+    {
+      "name": "b2 (863x360 sea): own stock and people alone build an observatory, fit the telescope and find a body",
+      "ok": true,
+      "detail": "{\"now\":493,\"built\":157,\"fitted\":493,\"found\":493}"
+    },
+    {
+      "name": "b2 (863x360 sea): the chart and the list show exactly what was found",
+      "ok": true,
+      "detail": "[[9,10,12,13],[1,8,10,12,9,13],[]]"
+    },
+    {
+      "name": "b2 (863x360 sea): a tap on a body in the chart opens its card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (863x360 sea): the card tells the steps, the last look and how sure the place is, and that deposits and life need a sample",
+      "ok": true,
+      "detail": "Home I  uydu · tespit edildi  Önce bunu gözle ✓ Tespit Yörünge %84 Uzaktan tanıma  Şu an ufkun altında; gezegen dönünce sürer.  Bu adım bir kez verir: +12 uzaysal bilim.  Son gözlem 23 sa önce Konum belirsizliği ± %10,3 Yarıçap ≈ 1.000 km Görünüm atmosfer yok "
+    },
+    {
+      "name": "b2 (863x360 sea): \"Önce bunu gözle\" is one ordinary order; the button turns into the way back",
+      "ok": true,
+      "detail": "{\"target\":9}"
+    },
+    {
+      "name": "b2 (863x360 sea): the order is taken back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (863x360 sea): tracked over days the orbit is measured and drawn",
+      "ok": true,
+      "detail": "{\"now\":513,\"built\":157,\"fitted\":493,\"found\":493,\"orbit\":513}"
+    },
+    {
+      "name": "b2 (863x360 sea): search and tracking switched off: nothing is measured any more",
+      "ok": true,
+      "detail": "[{\"scan\":false,\"track\":false},{\"2\":[0,2903],\"5\":[0,10080],\"9\":[3,0],\"10\":[2,0],\"11\":[0,6939],\"12\":[2,8070],\"13\":[2,0]}]"
+    },
+    {
+      "name": "b2 (863x360 sea): switched on again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (863x360 sea): two fingers zoom the chart about 2.6 times, one moves it, at 10x with the clock running",
+      "ok": true,
+      "detail": "[1,{\"sel\":null,\"x\":-0.5710034947737013,\"y\":0,\"k\":2.5999999999999996,\"at\":\"translate(-0.5710034947737013 0) scale(2.5999999999999996)\"},{\"sel\":null,\"x\":216.48326007111777,\"y\":93.02325581395348,\"k\":2.5999999999999996,\"at\":\"translate(216.48326007111777 93.02325581395348) scale(2.5999999999999996)\"}]"
+    },
+    {
+      "name": "b2 (863x360 sea): hours of the simulation never move the view",
+      "ok": true,
+      "detail": "34081 -> 34233"
+    },
+    {
+      "name": "b2 (863x360 sea): one tap shows the whole known system again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (863x360 sea): 1x runs under the open screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (863x360 sea): HUD 70 %: all inside, nothing too small, the chart keeps room",
+      "ok": true,
+      "detail": "{\"screen\":true,\"out\":0,\"small\":0,\"wideSide\":true,\"chart\":668.40625}"
+    },
+    {
+      "name": "b2 (863x360 sea): HUD 100 %: all inside, nothing too small, the chart keeps room",
+      "ok": true,
+      "detail": "{\"screen\":true,\"out\":0,\"small\":0,\"wideSide\":true,\"chart\":585}"
+    },
+    {
+      "name": "b2 (863x360 sea): HUD 120 %: all inside, nothing too small, the chart keeps room",
+      "ok": true,
+      "detail": "{\"screen\":true,\"out\":0,\"small\":0,\"wideSide\":true,\"chart\":529.40625}"
+    },
+    {
+      "name": "b2 (863x360 sea): \"Haritada göster\" closes the screen and flies to the body",
+      "ok": true,
+      "detail": "[\"body\",9,false]"
+    },
+    {
+      "name": "b2 (flow-863): no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

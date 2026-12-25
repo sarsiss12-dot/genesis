@@ -13,7 +13,7 @@ import { BUILDING_STYLE } from './render';
 import { FIT } from '../sim/fits';
 import { colonyFlows } from '../sim/life';
 import { bottlenecks, idleTechs } from '../sim/researchNeeds';
-import { rigless } from '../sim/rigs';
+import { rigless, rigShort } from '../sim/rigs';
 import {
   BRANCHES,
   chainFor,
@@ -42,7 +42,8 @@ import {
   type TechTree,
 } from '../sim/research';
 import { doneOf, forecast, labReport, limitOf, priceSum, type LabReport, type Limit } from '../sim/researchPlan';
-import { SKY_LABEL, skyFn } from '../sim/sky';
+import { skyLevel } from '../sim/sky';
+import { newSkyUi, renderSky, skySig, type SkyUi } from './skyPanel';
 import { SCIENCE_POOLS, type GameState, type Id, type PoliticalState, type ResearchState, type SciencePool } from '../sim/types';
 import { unlocksOf, type Unlock } from '../sim/unlocks';
 import { icon, type IconName } from './icons';
@@ -71,6 +72,8 @@ export interface ResearchUi {
   side?: ResearchSide | null;
   /** Where the screen was opened from ("Geri" goes there). */
   back?: { label: string; go: () => void } | null;
+  /** BİLİM-2: the sky screen stands in place of the tree (its own view lives as long as the page). */
+  sky?: SkyUi | null;
 }
 
 // ------------------------------------------------------------------ layout
@@ -373,7 +376,7 @@ const svgEl = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<strin
 /** Change signature: the panel is rebuilt only when this changes (once per sim hour at most). */
 export function researchSig(state: GameState, st: PoliticalState, ui: ResearchUi): string {
   const rs = st.research;
-  return rs ? `${Math.floor(state.tick / 60)}|${ui.tree}|${ui.open}|${ui.filter}|${ui.zoom ?? 1000}|${ui.find ?? ''}|${ui.side ?? ''}|${!!ui.list}|${rs.done.length}|${rs.focus}|${rs.prio ?? ''}|${rs.projects.map((p) => `${p.tech}${p.paused ? 'p' : ''}${p.lock ? 'l' : ''}`).join(',')}|${rs.queue.join(',')}` : 'none';
+  return rs ? `${skySig(st, ui.sky)}|${Math.floor(state.tick / 60)}|${ui.tree}|${ui.open}|${ui.filter}|${ui.zoom ?? 1000}|${ui.find ?? ''}|${ui.side ?? ''}|${!!ui.list}|${rs.done.length}|${rs.focus}|${rs.prio ?? ''}|${rs.projects.map((p) => `${p.tech}${p.paused ? 'p' : ''}${p.lock ? 'l' : ''}`).join(',')}|${rs.queue.join(',')}` : 'none';
 }
 
 /** Name in at most two lines of a card. */
@@ -438,6 +441,35 @@ export function renderResearch(panel: HTMLElement, state: GameState, viewer: Id,
     line.appendChild(el('i', undefined, ` +${perHour(rep.rate[p])}/sa`));
   }
 
+  const openSky = (): void => {
+    ui.sky = newSkyUi();
+    rerender();
+  };
+  if (ui.sky) {
+    const sky = ui.sky;
+    renderSky(panel, state, st, sky, {
+      btn,
+      send: (c) => {
+        send(c);
+        rerender();
+      },
+      tech: (id) => {
+        ui.sky = null;
+        ui.back = { label: 'Gökyüzü', go: () => {
+          Object.assign(ui, { sky, back: null });
+          rerender();
+        } };
+        show(id);
+      },
+      tree: () => {
+        Object.assign(ui, { sky: null, tree: 'space', jump: 'tree' });
+        rerender();
+      },
+      rerender,
+    });
+    return;
+  }
+
   // ---- tabs of the trees, search, filter, list
   const bar = panel.appendChild(el('div', 'rs-bar'));
   const tabs = bar.appendChild(el('div', 'rp-tabs'));
@@ -477,6 +509,7 @@ export function renderResearch(panel: HTMLElement, state: GameState, viewer: Id,
     ui.filter = filt.value as ResearchFilter;
     rerender();
   };
+  if (st.sky) btn('Gökyüzü', 'Gözlem ekranı: bilinen cisimler, gözlemevleri, hedef', openSky, tools, 'rp-sky-open');
   btn(ui.list ? 'Ağaç' : 'Liste', ui.list ? 'Ağaç görünümü' : 'Sıkışık liste görünümü', () => {
     ui.list = !ui.list;
     ui.jump = 'tree';
@@ -500,9 +533,9 @@ export function renderResearch(panel: HTMLElement, state: GameState, viewer: Id,
       Object.assign(ui, { side: null, open: side === 'tech' ? null : ui.open });
       rerender();
     }, frame, 'rp-side-close').append(icon('close', 16));
-    if (side === 'tech' && openT) techCard(box, state, viewer, openT, rs, rep, when, wayAll, { cmd, btn, show });
-    else if (side === 'plan') planCard(box, rs, rep, when, { cmd, btn, show, send });
-    else if (side === 'labs') labsCard(box, state, st, rs, rep, { btn, send });
+    if (side === 'tech' && openT) techCard(box, state, viewer, openT, rs, rep, when, wayAll, { cmd, btn, show, sky: openSky });
+    else if (side === 'plan') planCard(box, rs, rep, when, { cmd, btn, show, sky: openSky, send });
+    else if (side === 'labs') labsCard(box, state, st, rs, rep, { btn, send, sky: openSky });
   }
 
   // ---- bottom: teams, projects, plan, zoom
@@ -712,6 +745,7 @@ interface Acts {
   cmd: (op: ResearchOp, tech: string) => void;
   btn: Btn;
   show: (id: string) => void;
+  sky: () => void;
 }
 const row = (box: HTMLElement, name: IconName, label: string, role: string): HTMLElement => {
   const r = box.appendChild(el('div', 'rs-line'));
@@ -736,10 +770,12 @@ function techCard(box: HTMLElement, state: GameState, viewer: Id, t: TechDef, rs
   card.appendChild(el('p', 'rs-state', `${STATUS_MARK[s]} ${STATUS_LABEL[s]} · ${TREE_LABEL[t.tree]} › ${BRANCHES[t.branch].label}`)).dataset.role = 'tech-state';
   // The button first: on a phone it is in reach without scrolling.
   const acts = card.appendChild(el('div', 'rs-acts'));
-  const full = startBlock(rs, t.id, false);
+  // BİLİM-2: an experiment needs its equipment first; it may wait in the queue.
+  const rig = s === 'done' || s === 'future' ? null : rigShort(state, state.states.find((q) => q.id === viewer)!, t);
+  const full = startBlock(rs, t.id, false) ?? rig;
   if (s === 'available') {
     const wait = startBlock(rs, t.id, true);
-    if (full && !wait) a.btn('Kuyruğa ekle', `${t.name} kuyruğa ekle (bütün ekipler dolu)`, () => a.cmd('queue', t.id), acts, 'queue').classList.add('go');
+    if (full && !wait) a.btn('Kuyruğa ekle', `${t.name} kuyruğa ekle (${rig ?? 'bütün ekipler dolu'})`, () => a.cmd('queue', t.id), acts, 'queue').classList.add('go');
     else {
       a.btn('Araştır', `${t.name} araştır`, () => a.cmd('start', t.id), acts, 'start', full).classList.add('go');
       a.btn('Kuyruğa ekle', `${t.name} kuyruğa ekle`, () => a.cmd('queue', t.id), acts, 'queue', wait);
@@ -755,6 +791,8 @@ function techCard(box: HTMLElement, state: GameState, viewer: Id, t: TechDef, rs
     a.btn('Öne al', `${t.name} kuyrukta öne al`, () => a.cmd('up', t.id), acts, 'up', rs.queue[0] === t.id ? 'zaten başta' : null);
     a.btn('Kuyruktan çıkar', `${t.name} kuyruktan çıkar`, () => a.cmd('cancel', t.id), acts, 'cancel');
   }
+  if (t.branch === 'sky') a.btn('Gökyüzü ekranı ›', 'Gözlemevleri ve bilinen cisimler', a.sky, acts, 'tech-sky');
+  if (t.rig) row(card, rig ? 'lock' : 'pin', 'Deney düzeneği', 'rig').appendChild(el('span', undefined, rig ? `✗ ${rig.replace('deney düzeneği: ', '')}` : `${FIT.get(t.rig.fit)!.name}${t.rig.tiles > 1 ? ` · ${t.rig.tiles} ayrı karoda gözlemevi` : ' takılı gözlemevi'}${s === 'done' ? '' : ' ✓'}`));
   // What it opens: the reason to research it.
   const list = unlocksOf(t.id);
   if (s === 'future') card.appendChild(el('p', 'hint', `Planlanan paket (${t.future}): mekaniği henüz yok, bu yüzden araştırılamaz.`)).dataset.role = 'future';
@@ -869,7 +907,7 @@ function planCard(box: HTMLElement, rs: ResearchState, rep: LabReport, when: Rea
 }
 
 /** The laboratories: who works there, with what power, what it comes to, and what the sky gave. */
-function labsCard(box: HTMLElement, state: GameState, st: PoliticalState, rs: ResearchState, rep: LabReport, a: { btn: Btn; send: (c: Command) => void }): void {
+function labsCard(box: HTMLElement, state: GameState, st: PoliticalState, rs: ResearchState, rep: LabReport, a: { btn: Btn; send: (c: Command) => void; sky: () => void }): void {
   box.appendChild(el('h4', undefined, 'Araştırma merkezi'));
   const p = box.appendChild(el('p', undefined, `${rep.count ? `${rep.count} laboratuvar · ` : 'Laboratuvar yok · '}${rep.jobs}/${rep.demand} bilim insanı · ${rep.kw} kW`));
   p.dataset.role = 'labs-sum';
@@ -893,15 +931,9 @@ function labsCard(box: HTMLElement, state: GameState, st: PoliticalState, rs: Re
     if (go) a.btn(tip.label!, tip.text, () => a.send(go), r, 'science-tip-go');
   }
   if (!st.sky) return;
-  const sky = box.appendChild(el('div', 'rp-sky'));
-  sky.dataset.role = 'sky';
-  sky.appendChild(el('h5', undefined, 'Gökyüzü'));
-  const lvOf = skyFn(state, st.id);
-  for (const b of state.bodies.filter((q) => q.kind !== 'star' && lvOf(q) >= 1 && lvOf(q) <= 3)) {
-    const lv = lvOf(b);
-    const e = st.sky[String(b.id)];
-    sky.appendChild(el('p', undefined, `${lv === 1 ? 'Bilinmeyen uydu' : b.name}: ${SKY_LABEL[lv]}${e && e.progress > 0 ? ` · gözlem ${Math.floor(e.progress / 1000)} sa` : ''}`)).dataset.body = String(b.id);
-  }
-  if (Object.entries(st.sky).some(([k, e]) => e.level === 0 && e.progress > 0 && state.bodies.some((b) => String(b.id) === k))) sky.appendChild(el('p', 'hint', 'Gök taraması sürüyor: yeni bir sinyal izleniyor.'));
-  sky.appendChild(el('p', 'hint', rs.done.includes('C_OBSERVATION') ? 'Kadrolu ve enerjili gözlemevleri her saat gökyüzünü tarar; en kolay hedef önce. Yörünge ölçümü ve görünen yüzün haritası için Göksel ölçüm gerekir.' : 'Gözlem araştırması gözlemevini açar; gözlemevi gökcisimlerini tespit eder.'));
+  // BİLİM-2: the sky has its own screen; here only the way to it.
+  const seen = state.bodies.filter((q) => q.kind !== 'star' && skyLevel(st, q) >= 1 && skyLevel(st, q) <= 3).length;
+  const sky = row(box, 'focus', 'Gökyüzü', 'sky');
+  sky.appendChild(el('span', undefined, seen ? `${seen} cisim izleniyor ` : 'henüz başka cisim bilinmiyor '));
+  a.btn('Gözlem ekranı ›', 'Gözlemevleri, bilinen cisimler, hedef', a.sky, sky, 'labs-sky');
 }

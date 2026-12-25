@@ -647,3 +647,169 @@
   margin: 2px 4px 2px 0;
   border-color: var(--h-amber);
 }
+
+/* BİLİM-2: the sky screen (chart of what is known, observatories, one body). */
+.sky-bar {
+  align-items: center;
+  padding-bottom: 3px;
+}
+.sky-bar button {
+  min-height: 34px;
+}
+.sky-bar b {
+  color: #fbeed4;
+}
+.sky-chart {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--h-bronze);
+  border-radius: 8px;
+  background: radial-gradient(circle at 50% 50%, #12151d, #06070b 75%);
+  touch-action: none;
+  cursor: grab;
+}
+.sky-chart > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  user-select: none;
+}
+.sky-orbit {
+  fill: none;
+  stroke: rgb(211 176 120 / 0.38);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+.sky-blur {
+  fill: rgb(150 176 220 / 0.2);
+  stroke: rgb(150 176 220 / 0.6);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+  vector-effect: non-scaling-stroke;
+}
+.sky-body text {
+  fill: #e9dfca;
+  paint-order: stroke;
+  stroke: #06070b;
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+}
+.sky-body.sel text {
+  fill: #ffe2ac;
+}
+.sky-sel {
+  fill: none;
+  stroke: var(--h-amber);
+}
+.sky-zoom {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+}
+.sky-card h4,
+.sky-card .rs-state {
+  padding-right: 36px;
+}
+.sky-card .rs-acts {
+  clear: both;
+}
+.sky-pic {
+  float: left;
+  width: 62px;
+  height: 44px;
+  margin-right: 4px;
+}
+.sky-steps {
+  display: flex;
+  gap: 3px;
+  list-style: none;
+  margin: 4px 0;
+  padding: 0;
+  clear: both;
+}
+.sky-steps li {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 3px 5px;
+  border: 1px solid rgb(120 96 68 / 0.45);
+  border-radius: 6px;
+  color: var(--h-dim);
+  font-size: 0.9em;
+}
+.sky-steps li.done {
+  color: #b9d7a8;
+  border-color: rgb(120 160 96 / 0.6);
+}
+.sky-steps li.now {
+  color: #fff3dc;
+  border-color: var(--h-amber);
+}
+.sky-hold {
+  border-left: 3px solid #c58a4b;
+  padding-left: 6px;
+}
+.sky-hold.ok {
+  border-color: #86b36b;
+}
+.sky-card button[data-role^='sky-'],
+.rs-side button[data-role='sky-tech'],
+.rs-side button[data-role='sky-build'] {
+  min-height: 38px;
+}
+.sky-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 8px;
+  margin: 6px 0;
+}
+.sky-facts dt {
+  color: var(--h-dim);
+}
+.sky-facts dd {
+  margin: 0;
+}
+.sky-site.bad > svg {
+  color: #e08a5a;
+}
+.sky-site small,
+.sky-site span {
+  display: block;
+}
+.rs-side .sky-auto button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 2px 4px;
+}
+.sky-auto button.active {
+  border-color: var(--h-amber);
+  color: #fff3dc;
+}
+.sky-list {
+  display: grid;
+  gap: 4px;
+}
+.sky-list button {
+  min-height: 40px;
+  text-align: left;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 6px;
+  align-items: center;
+}
+.sky-list button .rs-meter {
+  grid-column: 1 / -1;
+}
+.sky-chart .sky-zoom button,
+.sky-chart .sky-zoom button:nth-child(2) {
+  min-width: 38px;
+  min-height: 36px;
+  font-size: 1em;
+  border: 1px solid var(--h-line);
+  background: rgb(22 25 31 / 0.92);
+}

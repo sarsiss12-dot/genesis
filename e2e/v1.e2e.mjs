@@ -176,7 +176,7 @@ async function legacy(page, baseUrl, check) {
   await wait(page, 300);
   const r = await me(page, '({ schema: g.state.schema, prefer: col.prefer, targets: col.targets, reserves: col.reserves, queue: (col.vehicleOrders ?? []).length, finals: col.finals ?? null })');
   await page.screenshot({ path: `${SHOTS}a7-legacy-v18.png` });
-  check('v1 (v18 save): an ENDÜSTRİ-2 world opens with its targets, reserves, locked processes and queued vehicles, automatic and without an order', r.schema === 25 && !r.finals && ['prefer', 'targets', 'reserves'].every((k) => JSON.stringify(r[k]) === JSON.stringify(was[k])) && r.queue === was.vehicleOrders.length, JSON.stringify(r));
+  check('v1 (v18 save): an ENDÜSTRİ-2 world opens with its targets, reserves, locked processes and queued vehicles, automatic and without an order', r.schema === 26 && !r.finals && ['prefer', 'targets', 'reserves'].every((k) => JSON.stringify(r[k]) === JSON.stringify(was[k])) && r.queue === was.vehicleOrders.length, JSON.stringify(r));
 }
 
 const M = '#module-panel';
@@ -291,5 +291,5 @@ async function legacy19(page, baseUrl, check) {
   await page.screenshot({ path: `${SHOTS}b6-legacy-v19.png` });
   const lead = old.states[0];
   const looks = old.units.filter((u) => u.kind === 'vehicle' && u.owner === lead.id).map((u) => u.vehicle.look);
-  check('v1 (v19 save): designs and vehicles of ENDÜSTRİ-2.1 open unchanged, and an old design can be revised', r.schema === 25 && r.bps.length === lead.vehicles.blueprints.length && r.bps.every((b) => b[2] === 3 && !b[3]) && JSON.stringify(r.looks) === JSON.stringify(looks) && (await page.locator(`${M} [data-role="vp-save"]`).isEnabled()), JSON.stringify(r).slice(0, 600));
+  check('v1 (v19 save): designs and vehicles of ENDÜSTRİ-2.1 open unchanged, and an old design can be revised', r.schema === 26 && r.bps.length === lead.vehicles.blueprints.length && r.bps.every((b) => b[2] === 3 && !b[3]) && JSON.stringify(r.looks) === JSON.stringify(looks) && (await page.locator(`${M} [data-role="vp-save"]`).isEnabled()), JSON.stringify(r).slice(0, 600));
 }

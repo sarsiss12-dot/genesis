@@ -37,6 +37,9 @@ const SC = {
   // the same rule in every build), near and at the distance where several tiles are in view.
   city2400: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 2400 }, t1: 300, t2: 1500, city: true },
   city1100: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 1100 }, t1: 300, t2: 1500, city: true },
+  // BİLİM-2 (KI-0080): the same city with equipment built into its plants (older builds ignore `fits`).
+  city2400f: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 2400 }, t1: 300, t2: 1500, city: true, fits: true },
+  city1100f: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 1100 }, t1: 300, t2: 1500, city: true, fits: true },
   // ARAÇ-TASARIM-2: the same count where every vehicle is its own design of 24 pieces (an older build ignores pieces and
   // forms), and the near view of them with and without pieces.
   vehicles200p: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 1100 }, t1: 300, t2: 1500, vehicles: 200, pieces: 24 },
@@ -94,18 +97,42 @@ function serve(dir, port) {
 const servers = await Promise.all(builds.map((b, i) => serve(b.dir, 4300 + i)));
 const browser = await chromium.launch();
 const out = [];
-for (let rep = 0; rep < reps; rep++) {
+// BİLİM-2 (KI-0080): AB_REPLAY=<blocks> draws the same frames of the same frozen world in every build: the clock is stopped at
+// t1, every frame runs one tick and one draw, called by hand and flushed to the pixels (getImageData), builds in turn (the
+// order is reversed every other block). No throttling and no waiting for the display: what is measured is the drawing alone.
+const REPLAY = Number(process.env.AB_REPLAY ?? 0);
+const FRAMES = Number(process.env.AB_FRAMES ?? 60);
+const pages = [];
+const replayPrepare = async (page, t1) => {
+  await page.evaluate((t1) => {
+    const g = window.__genesis.game;
+    g.setSpeed(0);
+    window.requestAnimationFrame = () => 0;
+    while (g.state.tick < t1) g.session.tick();
+    window.__ms = [];
+    window.__now = performance.now() + 1000;
+    g.perf.render.add = (ms) => { const t = performance.now(); g.ctx.getImageData(0, 0, 1, 1); window.__ms.push([ms, ms + performance.now() - t]); };
+  }, t1);
+};
+const replayBlock = (page, n) => page.evaluate((n) => {
+  const g = window.__genesis.game;
+  window.__ms = [];
+  for (let i = 0; i < n; i++) { g.session.tick(); g.frame((window.__now += 100)); }
+  return { ms: window.__ms, tick: g.state.tick, stats: g.lastRenderStats };
+}, n);
+for (let rep = 0; rep < (REPLAY ? 1 : reps); rep++) {
   for (const [i, b] of builds.entries()) {
     const ctx = await browser.newContext(M);
     await ctx.addInitScript(() => { try { localStorage.setItem('genesis.view', JSON.stringify({ dprCap: 2, quality: 'high', sectorGrid: false })); } catch { /* storage unavailable */ } });
     const page = await ctx.newPage();
     const cdp = await ctx.newCDPSession(page);
-    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    if (!REPLAY) await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     await page.goto(`http://localhost:${4300 + i}/?${SC.query}`);
     if (SC.pregame) await pregameStart(page, SC.pregame);
     if (SC.minerals) await page.evaluate(() => window.__genesis.game.hudUi.setOverlay('survey', true));
     if (SC.city)
-      await page.evaluate(() => {
+      await page.evaluate((fitted) => {
+        const FITS = { farm: ['greenhouse'], mine: ['drill'], refinery: ['furnace'], workshop: ['lathe'], biolab: ['incubator'], observatory: ['wideCam', 'gauges', 'spectrograph'], pump: ['membrane'], ranch: ['bioreactor'] };
         const g = window.__genesis.game;
         const s = g.state;
         const FAM = { life: ['housing', 'admin'], food: ['farm', 'ranch', 'pump', 'tank'], energy: ['geothermal', 'battery', 'solar'], mine: ['mine'], industry: ['refinery', 'workshop'], science: ['biolab', 'techlab', 'observatory'], logistics: ['storage', 'tank'] };
@@ -114,11 +141,11 @@ for (let rep = 0; rep < reps; rep++) {
           for (const c of sec.macro ?? [])
             for (let k = c.modules.length; c.width > 0 && k < c.width * 5; k++) {
               const type = FAM[c.family][k % FAM[c.family].length];
-              c.modules.push({ id: s.nextId++, type, tier: 's', units: 1, seed: k + 1 });
+              c.modules.push({ id: s.nextId++, type, tier: 's', units: 1, seed: k + 1, ...(fitted && FITS[type] ? { fits: FITS[type] } : {}) });
               sec.buildings[type] = (sec.buildings[type] ?? 0) + 1;
             }
         }
-      });
+      }, !!SC.fits);
     if (SC.buildings)
       await page.evaluate((count) => {
         const g = window.__genesis.game;
@@ -160,6 +187,7 @@ for (let rep = 0; rep < reps; rep++) {
               look: { cls: up ? 'air' : 'land', style: 'mechanical', parts: { ...(up ? air : parts) }, seed: 12345 + k, art: { style: ['shell', 'lattice', 'strata', 'fiber'][k % 4], base: ['carbon', 'silicon', 'boron', 'carbonSilicon'][k % 4], mark: (k * 7919 * 131) % 16777216 }, place: { tank: { x: 0, y: 60, rot: 4, scale: 1150 }, sensor: { x: 90, y: 0, rot: 14, scale: 1250 } }, ...(extra ? { forms: { hull: 1 + (k % 3), drive: 1 + (k % 3) }, pieces: pieces(k) } : {}) }, fuel: up ? 3000 : 1000, power: 20, life: 0, condition: 1000, task: { kind: 'patrol', a, b: z, leg: 0 }, km: 0 } });
         }
       }, [SC.vehicles, SC.pieces ?? 0, !!SC.round]);
+    if (REPLAY) { await replayPrepare(page, SC.t1); pages.push({ page, cdp, label: b.label }); continue; }
     await page.waitForFunction(() => window.__genesis?.game, null, { timeout: 60000 });
     await page.evaluate(() => { window.__frames = 0; window.__ft = []; let last = performance.now(); const f = (t) => { window.__frames++; window.__ft.push(t - last); last = t; requestAnimationFrame(f); }; requestAnimationFrame(f); });
     await page.waitForFunction((t) => window.__genesis.game.state.tick >= t, SC.t1, { timeout: 300000, polling: 50 });
@@ -174,6 +202,34 @@ for (let rep = 0; rep < reps; rep++) {
     if (process.env.AB_SHOT && rep === 0) await page.screenshot({ path: `${process.env.AB_SHOT}-${scName}-${b.label}.png` });
     await ctx.close();
   }
+}
+if (REPLAY) {
+  const all = Object.fromEntries(pages.map((p) => [p.label, { js: [], full: [] }]));
+  for (const p of pages) await replayBlock(p.page, FRAMES); // Sprites and textures warm.
+  for (let k = 0; k < REPLAY; k++)
+    for (const p of k % 2 ? [...pages].reverse() : pages) {
+      const r = await replayBlock(p.page, FRAMES);
+      p.last = r;
+      all[p.label].js.push(...r.ms.map((x) => x[0]));
+      all[p.label].full.push(...r.ms.map((x) => x[1]));
+    }
+  const q = (v, k) => { const s = [...v].sort((x, y) => x - y); return +s[Math.min(s.length - 1, Math.floor(s.length * k))].toFixed(3); };
+  for (const p of pages) {
+    const v = all[p.label];
+    console.log(JSON.stringify({ build: p.label, scene: scName, frames: v.full.length, jsP50: q(v.js, 0.5), jsP95: q(v.js, 0.95), p50: q(v.full, 0.5), p95: q(v.full, 0.95), mean: +(v.full.reduce((x, y) => x + y, 0) / v.full.length).toFixed(3), tick: p.last.tick, stats: p.last.stats }));
+    if (process.env.AB_PROFILE) {
+      await p.cdp.send('Profiler.enable');
+      await p.cdp.send('Profiler.setSamplingInterval', { interval: 200 });
+      await p.cdp.send('Profiler.start');
+      await replayBlock(p.page, FRAMES * 4);
+      const { profile } = await p.cdp.send('Profiler.stop');
+      await writeFile(`${process.env.AB_PROFILE}-${scName}-${p.label}.json`, JSON.stringify(profile));
+    }
+    if (process.env.AB_SHOT) await p.page.screenshot({ path: `${process.env.AB_SHOT}-${scName}-${p.label}.png` });
+  }
+  await browser.close();
+  servers.forEach((s) => s.close());
+  process.exit(0);
 }
 await browser.close();
 servers.forEach((s) => s.close());

@@ -307,7 +307,7 @@ async function legacy(browser, baseUrl, check) {
     if (x[0]) await page.evaluate((i) => window.__genesis.game.focusSurface(window.__genesis.game.state.homeBodyId, i), x[0].sector);
     await wait(page, 500);
     await page.screenshot({ path: `${SHOTS}10-legacy-v15.png` });
-    check('k3 (legacy v15): "Devam Et" opens a KOMPLEKS-2.1 save: the current schema 25, the same modules, one race mark, every form drawn, no page errors', schema === 25 && n >= count(old) && a.length > 0 && new Set(a.map((q) => q?.mark)).size === 1 && x.filter((q) => q.form).every((q) => q.form.lit > 25) && errors.length === 0, JSON.stringify({ schema, n, was: count(old), a: a[0], errors: errors.slice(0, 1) }));
+    check('k3 (legacy v15): "Devam Et" opens a KOMPLEKS-2.1 save: the current schema 26, the same modules, one race mark, every form drawn, no page errors', schema === 26 && n >= count(old) && a.length > 0 && new Set(a.map((q) => q?.mark)).size === 1 && x.filter((q) => q.form).every((q) => q.form.lit > 25) && errors.length === 0, JSON.stringify({ schema, n, was: count(old), a: a[0], errors: errors.slice(0, 1) }));
   } catch (e) {
     check('k3 (legacy v15): the run finishes', false, `${String(e).slice(0, 300)} ${errors[0] ?? ''}`);
   }

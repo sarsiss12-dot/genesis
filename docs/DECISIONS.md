@@ -1013,3 +1013,11 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Karar 2:** bilinen cisimler, haritalar, puanlar, süren araştırma, depo ve emirler aynen kalır. Hiçbir gözlem emri verilmiş sayılmaz.
 - **Kayıt ve ağ:** kayıt ve şema 26, protokol 23. Rakip gözlem planını görmez.
 - **Kanıt:** `tests/bilim2b.test.ts` (BİLİM-1 koduyla yazılmış gerçek kayıt), `tests/bilim1c.test.ts` (eski kayıtların hepsi).
+
+## DEC-0124 · 2026-12-25 · KABUL — Gökyüzü ekranı ve çizim ölçümü (BİLİM-2 C)
+- **Karar 1:** gökyüzü, araştırma ekranının içindedir; ayrı bir uygulama ekranı eklenmedi. Bilim ağacı, laboratuvar satırı, teknoloji kartı ve cisim ayrıntısı oraya gider ve aynı yere döner.
+- **Karar 2:** grafik yalnız bilineni çizer. Bulunmamış cismin şekli, adı ve sayısı yoktur; şüphelenilen uydu "?" işaretli kesik çizgidir; yörüngesi ölçülmemiş cisim son görüldüğü yerde, belirsizlik bandıyla durur. Harita da aynı yeri kullanır.
+- **Karar 3:** bekleyen her adım tek bir neden söyler (teknoloji, gözlemevi yok, kadro, enerji, onarım, kapalı, eksik donanım, gündüz, hava, ufuk, yıldız parıltısı, örtülme, plan kapalı, yay kısa) ve çaresi varsa oraya götürür.
+- **Karar 4:** uydusu bulunan ama kendisi bulunmamış gezegenin kimliği ağ paketinde gönderilmez.
+- **Karar 5 (KI-0080):** çizim karşılaştırması artık aynı donmuş dünyanın birebir aynı kareleriyle yapılır (`AB_REPLAY`): saat durur, her kare elle bir adım ve bir çizimdir, piksel okunarak çizimin bittiği beklenir, sürümler dönüşümlü ölçülür. Serbest akan ölçüm, sürümler arasındaki %10'luk farkları ayıramıyor.
+- **Kanıt:** `tests/bilim2c.test.ts`, `e2e/b2.e2e.mjs`, `bench/bilim2/draw/`, `docs/screenshots/BILIM-2/`.

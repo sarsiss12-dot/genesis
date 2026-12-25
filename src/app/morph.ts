@@ -8,7 +8,7 @@
  * keeps its target. Handlers are set as `on*` properties by the panels and copied over.
  */
 
-const HANDLERS = ['onclick', 'onchange', 'oninput', 'onkeydown', 'onpointerdown', 'ontouchstart', 'ontouchmove', 'ontouchend', 'onwheel'] as const;
+const HANDLERS = ['onclick', 'onchange', 'oninput', 'onkeydown', 'onpointerdown', 'onpointermove', 'onpointerup', 'onpointercancel', 'ontouchstart', 'ontouchmove', 'ontouchend', 'onwheel'] as const;
 
 function keyOf(n: Node): string | undefined {
   return n instanceof HTMLElement ? n.dataset.key : undefined;

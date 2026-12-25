@@ -35,6 +35,7 @@ import { VehicleSprites } from './vehicleSprites';
 import { drawSymbols, layoutSymbols, setDrawnSymbols, symbolCache, type Box, type RoleIcon, type SymbolMark } from './mapSymbols';
 
 export type ViewLayer = 'surface' | 'underground' | 'orbit';
+import { knownLayout } from './skySpot';
 import { atmosphereVisualRadius, layerVisualRadius, layoutSystem, meteorView, systemDistance, speciesSwims, unitAnchor, type VisualBody } from './scale';
 
 const TAU = Math.PI * 2;
@@ -220,7 +221,7 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
   const stats: RenderStats = { bodiesDrawn: 0, sectorsDrawn: 0, buildingGroups: 0, unitsDrawn: 0, vehicleModels: 0, meteorsDrawn: 0, undergroundCells: 0, undergroundUnknown: 0, cutaways: 0, reliefSamples: 0, flora: 0, fauna: 0, creatures: 0, homeMarker: 0 };
   const layer = opts.viewLayer ?? 'surface';
   const t = (state.tick + opts.alpha) * 60;
-  const layout = layoutSystem(state, t);
+  const layout = knownLayout(state, opts.viewer, layoutSystem(state, t));
   const { width, height } = cam;
   viewW = width;
   viewH = height;

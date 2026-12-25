@@ -76,7 +76,7 @@ async function screen(page, baseUrl, check, c) {
       bare: [...p.querySelectorAll('.rp-node image')].filter((x) => !(x.getAttribute('href') ?? '').startsWith('data:image')).length,
     };
   }, M);
-  check(`b1 (${n}): a full screen with three pools (stock and rate an hour), three trees and one graph of 35 pictures, no two the same`, s0.full && s0.pools.length === 3 && s0.pools.every((x) => /\d+ \+[\d,]+\/sa/.test(x)) && s0.tabs.length === 3 && /^Uzay/.test(s0.tabs[0]) && /^Gezegen/.test(s0.tabs[1]) && /^Yaşam ve İleri Bilimler/.test(s0.tabs[2]) && s0.nodes === 35 && s0.lanes === 11 && s0.bare === 0 && s0.pictures === 35, JSON.stringify(s0));
+  check(`b1 (${n}): a full screen with three pools (stock and rate an hour), three trees and one graph of 38 pictures, no two the same`, s0.full && s0.pools.length === 3 && s0.pools.every((x) => /\d+ \+[\d,]+\/sa/.test(x)) && s0.tabs.length === 3 && /^Uzay/.test(s0.tabs[0]) && /^Gezegen/.test(s0.tabs[1]) && /^Yaşam ve İleri Bilimler/.test(s0.tabs[2]) && s0.nodes === 38 && s0.lanes === 11 && s0.bare === 0 && s0.pictures === 38, JSON.stringify(s0));
   const at = {};
   for (const t of ['space', 'planet', 'life']) {
     await page.locator(`${M} [data-tree="${t}"]`).tap();
