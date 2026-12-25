@@ -225,6 +225,18 @@ describe('BİLİM-2 B: physical work', () => {
     // The array needs two places, not two modules on one.
     expect(rigShort(w.s.state, w.st, TECH.get('C_ARRAY')!)).toMatch(/2 ayrı karoda/);
   });
+  it('an advice of the space tree reaches flight before the branches that ask for equipment', () => {
+    const rs = newResearch([], 'space');
+    const order: string[] = [];
+    for (let t = suggestResearch(rs, 'space', { bio: 5, tech: 5, space: 5 }); t; t = suggestResearch(rs, 'space', { bio: 5, tech: 5, space: 5 })) {
+      order.push(t.id);
+      rs.done = [...rs.done, t.id].sort();
+    }
+    for (const id of ['C_INFRARED', 'C_RADIO', 'C_ARRAY']) expect(order.indexOf(id), id).toBeGreaterThan(order.indexOf('C_FLIGHT'));
+    // Whoever needs it gets it at once.
+    const rs2 = newResearch(TECHS.filter((t) => !t.future && !t.rig).map((t) => t.id), 'space');
+    expect(suggestResearch(rs2, 'space', zeroPoints(), new Set(['C_RADIO']))?.id).toBe('C_RADIO');
+  });
 });
 
 describe('BİLİM-2 B: orders', () => {
@@ -434,7 +446,8 @@ describe('BİLİM-2 B: natural flow, nothing given', () => {
       const rs = st.research!;
       if (h % 24 === 1) for (const q of body.sectors) if (q.owner === st.id && !col.zones.some((z) => z.from === q.index)) go({ type: 'zone', bodyId: body.id, op: 'add', from: q.index, to: q.index, kind: 'mixed', auto: 'full', budget: 20_000 });
       if (h % 3 === 1 && rs.projects.length < teamsOf(rs)) {
-        const t = suggestResearch(rs, rs.focus, labReport(s.state, st).rate, undefined, undefined, rigless(s.state, st));
+        // This player wants the sky: radar as soon as it can be had (the advice alone keeps it for after flight).
+        const t = suggestResearch(rs, rs.focus, labReport(s.state, st).rate, new Set(['C_RADIO']), undefined, rigless(s.state, st));
         if (t) go({ type: 'research', op: 'start', tech: t.id });
       }
       for (let k = 0; k < 60; k++) for (const e of s.tick()) if (e.type === 'bodyDetected' && e.stateId === st.id) at[e.level === 2 ? 'find' : 'orbit'] ??= h;

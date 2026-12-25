@@ -471,7 +471,7 @@ export function capacityFor(labs: number, open: boolean): Capacity {
 }
 
 /** Whether running or queued work (or the stock itself, up to POOL_RESERVE) still wants points of a pool. */
-export const POOL_RESERVE = 400;
+export const POOL_RESERVE = 800;
 export function wantsPool(rs: Pick<ResearchState, 'pool' | 'projects' | 'queue'>, p: SciencePool): boolean {
   if (rs.pool[p] < POOL_RESERVE) return true;
   let need = 0;
@@ -662,7 +662,8 @@ export function suggestResearch(rs: ResearchState, focus: ResearchFocus, rate: S
     const main = SCIENCE_POOLS.reduce((m, p) => ((t.cost[p] ?? 0) > (t.cost[m] ?? 0) ? p : m), 'bio' as SciencePool);
     const busy = rs.projects.some((x) => !x.paused && (TECH.get(x.tech)!.cost[main] ?? 0) > 0) ? 250_000 : 0;
     // BİLİM-1: what helps nothing here (researchNeeds.idleTechs) waits until nothing else is open.
-    const score = (need.has(t.id) ? 0 : 1 + tree) * 100_000 + (idle.has(t.id) && !need.has(t.id) ? 10_000_000 : 0) + busy + hours;
+    // BİLİM-2: a branch that asks for equipment of its own is an investment: it does not take the points of the first flight.
+    const score = (need.has(t.id) ? 0 : t.rig ? 7 : 1 + tree) * 100_000 + (idle.has(t.id) && !need.has(t.id) ? 10_000_000 : 0) + busy + hours;
     if (!best || score < best.score) best = { t, score };
   }
   return best?.t ?? null;

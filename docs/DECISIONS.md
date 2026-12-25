@@ -1006,6 +1006,7 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Karar 2:** kimsenin beklemediği bilim artık birikmez: havuz dolu ve o bilimi isteyen araştırma yoksa laboratuvar üretmez. BİLİM-1'de bu birikim 120 günde 5 – 30 bin puana çıkıyordu.
 - **Karar 3:** üç yeni teknoloji (Kızılötesi gökbilim, Radyo ve radar gözlemi, Girişimölçer dizisi) birer donanım açar ve **deney düzeneği** ister: belirtilen donanım çalışan bir gözlemevinde takılı değilse araştırma başlamaz, süren araştırma durur. Kuyruğa alınabilir.
 - **Karar 4:** eski fiyatlar değişmedi; ilk uzay teknolojilerinin zamanı korunur.
+- **Karar 5 (kabulde eklendi):** öneri, düzenek isteyen üç teknolojiyi en sona koyar ve havuz 400 yerine 800 puanda dolar. İlk hâlinde Uzay öncelikli 500.000 kişilik koloni atmosferik uçuşu 591 yerine 780 saatte alıyordu; şimdi 613. Havuz yine sınırlı (800 – 1.000; BİLİM-1'de 5 – 12 bin).
 - **Kanıt:** `tests/bilim2b.test.ts`, `bench/bilim2/strategy/`.
 
 ## DEC-0123 · 2026-12-25 · KABUL — Kayıt 25 → 26 (BİLİM-2 B)
