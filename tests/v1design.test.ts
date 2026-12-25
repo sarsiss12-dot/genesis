@@ -365,7 +365,9 @@ describe('ARAÇ-TASARIM-1 the AI', () => {
     const a = run();
     expect(hashState(run().state)).toBe(hashState(a.state));
     expect(validateState(a.state)).toEqual([]);
-    for (const st of a.state.states.slice(1)) for (const b of st.vehicles?.blueprints ?? []) expect(b.rev).toBeLessThanOrEqual(4);
+    // BİLİM-2 A (declared): 4 -> 5. The computer states of this world are other species now (DEC-0120), and one of them enlarges
+    // the tank of its scout four times as the unknown ground moves away (one small tank, two, a large one, two, four): one way, never back.
+    for (const st of a.state.states.slice(1)) for (const b of st.vehicles?.blueprints ?? []) expect(b.rev).toBeLessThanOrEqual(5);
   }, 60000);
 
   it('knows every carrying part in the table', () => {

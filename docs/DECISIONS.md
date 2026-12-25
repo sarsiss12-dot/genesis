@@ -982,3 +982,11 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Karar 3:** yeni dünyada başlangıç teknolojisinin donanımı kurucularla gelir; sonra öğrenilenin gelmez.
 - **Kayıt ve ağ:** kayıt ve şema 25, protokol 22. Eski istemciye "protokol desteklenmiyor" denir. Rakip araştırmayı, ilerlemeyi ve takılı donanımı görmez.
 - **Kanıt:** `tests/bilim1c.test.ts` (sürüm 1 – 24'ün hepsi), `tests/bilim1.test.ts`.
+
+## DEC-0120 · 2026-12-25 · KABUL — YZ, kendini besleyemeyeceği yerde başlamaz (BİLİM-2 A)
+- **Kök neden:** ışıkla beslenen tür loş gezegene yerleşiyordu. Tarla verimi ışıkla azaldığı için besin bütün işgücünün iki-üç katını istiyordu; ne inşa edilirse edilsin koloni eriyordu (s2, l1-a, w0, w32, w37, w27, w29, w7).
+- **Karar 1:** bir başlangıcın besin yükü tek yerde hesaplanır (`foodLabour`: türün beslenmesinin işgücünden aldığı pay; gerçek tarla/ahır formülü). YZ türü ve gezegeni bu pay ‰650'yi geçmeyecek şekilde birlikte seçilir; olmuyorsa başka tür denenir.
+- **Karar 2:** yıldıza uzaklık seçilirken oyuncunun ışıkla beslenen türü yeterince aydınlık uygun yuvayı alır; böyle yuva yoksa eskisi gibi kalır.
+- **Karar 3:** hiçbir stok, gizli üretim veya koruma verilmedi. Zorlu başlangıç oyuncuya açık kalır; hazırlık ekranı "Besin zor" veya "Açlık" diye önceden söyler.
+- **Sınır:** mevcut kayıtlar değişmez (yalnız yeni dünya kurulumu). Uygun türün zaten çıktığı dünyalar birebir aynıdır.
+- **Kanıt:** `tests/bilim2a.test.ts`, `bench/bilim2/ai/` (16 dünya, 48 YZ, 120 gün, eski/yeni aynı seed).

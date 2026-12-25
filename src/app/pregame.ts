@@ -60,6 +60,7 @@ import {
 } from '../sim/species';
 import { strategicIdentity, type IdentityTrait } from '../sim/identity';
 import { cleanName, generateName, normalizeName } from '../sim/names';
+import { FOOD_LABOUR_MAX, foodLabour } from '../sim/life';
 import { repairAnatomy, StartGenerationError } from '../sim/startgen';
 import type { GameState, WorldConfig } from '../sim/types';
 import { createWorld, validateConfig } from '../sim/worldgen';
@@ -1116,6 +1117,10 @@ export class Pregame {
       list('Güçlü yönler', id.strengths, 'strengths', 'good');
       list('Zayıf yönler', id.weaknesses, 'weaknesses', 'bad');
       for (const b of a.blocking) p(`✖ ${b}`, 'err', 'blocking');
+      // BİLİM-2 (KI-0080): a start that cannot feed itself is still the player's to choose, but never without being told.
+      const work = hostile ? 0 : foodLabour(this.design, home);
+      if (work > 1000) p(`Açlık: bu dünyada herkesi doyurmak işgücünün ${(work / 1000).toFixed(1).replace('.', ',')} katını ister; nüfus giderek azalır. Başka bir çözücü, beslenme biçimi veya tohum deneyin.`, 'err', 'starving');
+      else if (work > FOOD_LABOUR_MAX) p(`Besin zor: işgücünün yaklaşık %${Math.round(work / 10)} kadarı yalnız besin için çalışır.`, 'small', 'food-hard');
       if (hostile && this.homeworld === 'challenge') p('Zorlu başlangıç: bu dünyada türünüz yaşayamaz, nüfus en düşük düzeyde başlar. "Türüme uygun" veya "Rastgele uyumlu" seçebilirsiniz.', 'err');
       else if (hostile) p('Bu ana gezegen türünüzle uyumsuz: normal başlangıç engellendi. Tasarımı değiştirin ya da bilinçli olarak "Zorlu" seçin.', 'err');
       const more: HTMLElement[] = [];

@@ -34,6 +34,7 @@ import {
   type SpeciesDesign,
 } from './species';
 import { assess, type Assessment } from './environment';
+import { FOOD_LABOUR_MAX, foodLabour } from './life';
 import type { Body, Id } from './types';
 
 const pick = <T>(rng: RngState, xs: readonly T[]): T => xs[nextInt(rng, 0, xs.length - 1)]!;
@@ -139,6 +140,10 @@ export class StartGenerationError extends Error {
 }
 
 export const MAX_AI_ATTEMPTS = 20;
+/** Species tried on the home planet, in this order (the first round is the order it always had). */
+const FALLBACK_HABITATS: readonly (readonly Habitat[])[] = Array.from({ length: 5 }, () => [['terrestrial'], ['amphibious'], ['aquatic']] as const).flat();
+/** Whether a colony of the species can feed itself on the body with its own workers. */
+const feeds = (d: SpeciesDesign, body: Body): boolean => foodLabour(d, body, startClimate(d, body)) <= FOOD_LABOUR_MAX;
 
 /**
  * The climate an AI start body will have once its species is placed: a
@@ -166,14 +171,15 @@ export function placeAiSpecies(rng: RngState, candidates: readonly Body[], home:
     const design = randomSpecies(rng, body.climate!.liquid!, color);
     if (validateSpecies(design).errors.length) continue;
     const a = assess(design, body, startClimate(design, body));
-    if (a.blocking.length === 0) return { design, body, assessment: a, attempts: attempt, fallback: false };
+    // BİLİM-2 (KI-0080): nor a body on which its people could not grow their own food (a light eater far from its star).
+    if (a.blocking.length === 0 && feeds(design, body)) return { design, body, assessment: a, attempts: attempt, fallback: false };
   }
   // Fallback on the home planet: a random species built for it, then the player's own species.
   if (home.climate?.liquid) {
-    for (const habitats of [['terrestrial'], ['amphibious'], ['aquatic']] as const) {
+    for (const habitats of FALLBACK_HABITATS) {
       const design = randomSpecies(rng, home.climate.liquid, color, habitats);
       const a = assess(design, home, home.climate);
-      if (!validateSpecies(design).errors.length && a.blocking.length === 0) return { design, body: home, assessment: a, attempts: MAX_AI_ATTEMPTS, fallback: true };
+      if (!validateSpecies(design).errors.length && a.blocking.length === 0 && feeds(design, home)) return { design, body: home, assessment: a, attempts: MAX_AI_ATTEMPTS, fallback: true };
     }
     if (player) {
       const design: SpeciesDesign = { ...structuredClone(player), color };

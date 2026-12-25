@@ -1,0 +1,65 @@
+## aquatic-3000-k21 AYNI
+## aquatic-3000-w27 neg 0 0 invalid 0 0
+  O 18 Planet 2  silicon chemotr terrest ilk 3009 son 4349 min 3009 besin 38511 açlık gün 0 lab [0, 1, 0] raf 1 tek 24 {}
+  O 19 Home      silicon phototr terrest ilk 3000 son 9 min 9 besin 0 açlık gün 116 lab [0, 0, 0] raf 0 tek 21 {'shortage': 1}
+  O 20 Home      carbon phototr terrest ilk 3000 son 9 min 9 besin 0 açlık gün 116 lab [0, 0, 0] raf 0 tek 19 {'shortage': 1}
+  N 18 Planet 2  silicon chemotr terrest ilk 3009 son 4349 min 3009 besin 38511 açlık gün 0 lab [0, 1, 0] raf 1 tek 24 {}
+  N 19 Home      carbon chemotr aquatic ilk 3007 son 4107 min 3007 besin 15650 açlık gün 0 lab [1, 1, 1] raf 1 tek 33 {}
+  N 20 Home      silicon heterot amphibi ilk 3003 son 3696 min 3003 besin 17856 açlık gün 0 lab [2, 1, 1] raf 1 tek 33 {}
+## aquatic-50000-k21 AYNI
+## aquatic-50000-s2 neg 0 0 invalid 0 0
+  O 21 Planet 3  silicon chemotr terrest ilk 50100 son 63547 min 50100 besin 380640 açlık gün 0 lab [1, 1, 1] raf 1 tek 33 {}
+  O 22 Planet 2  carbon phototr aquatic ilk 50115 son 74170 min 50115 besin 1064832 açlık gün 0 lab [1, 1, 1] raf 1 tek 33 {}
+  O 23 Home      boron phototr terrest ilk 50000 son 141 min 141 besin 0 açlık gün 116 lab [0, 0, 0] raf 0 tek 19 {'shortage': 1}
+  N 21 Planet 3  silicon chemotr terrest ilk 50100 son 63547 min 50100 besin 380640 açlık gün 0 lab [1, 1, 1] raf 1 tek 33 {}
+  N 22 Planet 2  carbon phototr aquatic ilk 50115 son 74170 min 50115 besin 1064832 açlık gün 0 lab [1, 1, 1] raf 1 tek 33 {}
+  N 23 Home      silicon chemotr amphibi ilk 50050 son 56371 min 50050 besin 191520 açlık gün 0 lab [1, 1, 1] raf 1 tek 33 {}
+## aquatic-50000-w32 neg 0 0 invalid 0 0
+  O 22 Planet 3  boron heterot terrest ilk 50060 son 57531 min 50060 besin 689760 açlık gün 0 lab [1, 1, 1] raf 1 tek 33 {}
+  O 23 Home      silicon chemotr aquatic ilk 50050 son 56371 min 50050 besin 337920 açlık gün 0 lab [1, 1, 1] raf 1 tek 33 {}
+  O 24 Home      boron phototr aquatic ilk 50000 son 142 min 142 besin 0 açlık gün 116 lab [0, 0, 0] raf 0 tek 22 {'shortage': 1}
+  N 22 Planet 3  boron heterot terrest ilk 50060 son 57531 min 50060 besin 689760 açlık gün 0 lab [1, 1, 1] raf 1 tek 33 {}
+  N 23 Home      silicon chemotr aquatic ilk 50050 son 56371 min 50050 besin 337920 açlık gün 0 lab [1, 1, 1] raf 1 tek 33 {}
+  N 24 Home      carbon chemotr terrest ilk 50165 son 74244 min 50165 besin 236832 açlık gün 0 lab [1, 1, 1] raf 1 tek 33 {}
+## aquatic-500000-l1-a neg 0 0 invalid 0 0
+  O 20 Home      silicon chemotr terrest ilk 500950 son 627906 min 500950 besin 4073760 açlık gün 0 lab [1, 5, 1] raf 3 tek 33 {}
+  O 21 Home      silicon phototr aquatic ilk 500000 son 1462 min 1462 besin 0 açlık gün 116 lab [0, 0, 0] raf 0 tek 21 {'shortage': 1}
+  O 22 Home      silicon heterot terrest ilk 502000 son 618300 min 502000 besin 1483968 açlık gün 0 lab [0, 0, 0] raf 3 tek 21 {}
+  N 20 Home      silicon chemotr terrest ilk 500950 son 627906 min 500950 besin 4073760 açlık gün 0 lab [1, 5, 1] raf 3 tek 33 {}
+  N 21 Home      silicon heterot terrest ilk 502000 son 645300 min 502000 besin 3097536 açlık gün 0 lab [1, 5, 1] raf 5 tek 33 {}
+  N 22 Home      carbon chemotr terrest ilk 501550 son 618300 min 501550 besin 2596896 açlık gün 0 lab [1, 5, 1] raf 3 tek 33 {}
+## aquatic-500000-w7 neg 0 0 invalid 0 0
+  O 17 Planet 3  carbon chemotr amphibi ilk 503350 son 648000 min 503350 besin 8164800 açlık gün 0 lab [1, 5, 1] raf 3 tek 33 {}
+  O 18 Home      boron phototr terrest ilk 500000 son 1423 min 1423 besin 0 açlık gün 116 lab [0, 0, 0] raf 0 tek 21 {'shortage': 1}
+  O 19 Home      carbon phototr terrest ilk 500000 son 1357 min 1357 besin 0 açlık gün 116 lab [0, 0, 0] raf 0 tek 21 {'shortage': 1}
+  N 17 Planet 3  carbon chemotr amphibi ilk 503350 son 648000 min 503350 besin 8164800 açlık gün 0 lab [1, 5, 1] raf 3 tek 33 {}
+  N 18 Home      silicon heterot aquatic ilk 501000 son 635472 min 501000 besin 3805248 açlık gün 0 lab [1, 1, 5] raf 2 tek 33 {}
+  N 19 Home      silicon chemotr amphibi ilk 502000 son 653495 min 502000 besin 2343744 açlık gün 0 lab [1, 5, 1] raf 6 tek 33 {}
+## land-3000-f40-s AYNI
+## land-3000-s3 AYNI
+## land-3000-w0 neg 0 0 invalid 0 0
+  O 20 Planet 1  carbonS phototr amphibi ilk 3003 son 3422 min 3003 besin 53568 açlık gün 0 lab [1, 1, 1] raf 1 tek 33 {}
+  O 21 Planet 4  carbonS phototr terrest ilk 3000 son 10 min 10 besin 0 açlık gün 115 lab [0, 0, 0] raf 0 tek 19 {'shortage': 1}
+  O 22 Home      carbon chemotr terrest ilk 3003 son 3505 min 3003 besin 21976 açlık gün 0 lab [1, 1, 1] raf 1 tek 24 {}
+  N 20 Planet 1  carbonS phototr amphibi ilk 3003 son 3422 min 3003 besin 53568 açlık gün 0 lab [1, 1, 1] raf 1 tek 33 {}
+  N 21 Planet 4  boron heterot aquatic ilk 3005 son 3811 min 3005 besin 16815 açlık gün 0 lab [2, 1, 1] raf 1 tek 33 {}
+  N 22 Home      carbonS chemotr terrest ilk 3005 son 3811 min 3005 besin 20752 açlık gün 0 lab [0, 0, 0] raf 1 tek 23 {}
+## land-50000-k1-flow AYNI
+## land-50000-k21 AYNI
+## land-50000-s1 AYNI
+## land-50000-w37 neg 0 0 invalid 0 0
+  O 21 Planet 1  carbon chemotr terrest ilk 50335 son 110700 min 50335 besin 661905 açlık gün 0 lab [1, 1, 1] raf 1 tek 33 {}
+  O 22 Home      carbon phototr terrest ilk 50000 son 143 min 143 besin 0 açlık gün 116 lab [0, 0, 0] raf 0 tek 24 {'shortage': 1}
+  O 23 Home      carbon phototr terrest ilk 50000 son 157 min 157 besin 0 açlık gün 114 lab [0, 0, 0] raf 0 tek 22 {'shortage': 1}
+  N 21 Planet 1  carbon chemotr terrest ilk 50335 son 110700 min 50335 besin 661905 açlık gün 0 lab [1, 1, 1] raf 1 tek 33 {}
+  N 22 Home      carbon chemotr aquatic ilk 50335 son 110700 min 50335 besin 497088 açlık gün 0 lab [1, 1, 1] raf 1 tek 33 {}
+  N 23 Home      carbon chemotr terrest ilk 50080 son 60574 min 50080 besin 532224 açlık gün 0 lab [1, 1, 1] raf 1 tek 33 {}
+## land-500000-t1-b AYNI
+## land-500000-w29 neg 0 0 invalid 0 0
+  O 23 Home      carbon phototr amphibi ilk 500000 son 1489 min 1489 besin 0 açlık gün 115 lab [0, 0, 0] raf 0 tek 24 {'shortage': 1}
+  O 24 Home      carbon chemotr terrest ilk 503350 son 550800 min 503350 besin 1652448 açlık gün 0 lab [0, 0, 0] raf 0 tek 22 {}
+  O 25 Home      carbonS phototr terrest ilk 500000 son 1484 min 1484 besin 0 açlık gün 115 lab [0, 0, 0] raf 0 tek 21 {'shortage': 1}
+  N 23 Home      carbon chemotr aquatic ilk 503350 son 645300 min 503350 besin 1935936 açlık gün 0 lab [1, 5, 1] raf 2 tek 33 {}
+  N 24 Home      carbonS chemotr amphibi ilk 501450 son 656416 min 501450 besin 5236224 açlık gün 0 lab [1, 5, 1] raf 6 tek 33 {}
+  N 25 Home      carbon chemotr terrest ilk 503350 son 645300 min 503350 besin 6775680 açlık gün 0 lab [1, 5, 1] raf 4 tek 33 {}
+toplam koloni, yarıdan çok küçülen, labsız, rafinerisiz, açlık günü {'O': [48, 12, 14, 13, 1387], 'N': [48, 0, 1, 0, 0]}

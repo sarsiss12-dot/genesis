@@ -196,6 +196,27 @@ export function farmFactor(d: SpeciesDesign, body: Body, sec: Sector, w?: Pick<W
 }
 
 /**
+ * BİLİM-2 (KI-0080): what share (permille) of a species' workforce its own food takes on a body, at the start efficiency.
+ * Output and workers both scale with the people, so above 1000 a colony starves whatever it builds, and close to it nobody
+ * is left for anything else. Averages over the ground the species can live on; `climate` is the one the colony starts with.
+ */
+export function foodLabour(d: SpeciesDesign, body: Body, climate = body.climate): number {
+  const at = { ...body, climate };
+  const live = body.sectors.filter((s) => habitableSector(d, body, s.elevationM));
+  if (!live.length || !climate) return Number.MAX_SAFE_INTEGER;
+  // The better half of the ground: settlers choose where they farm.
+  const f = live.map((s) => farmFactor(d, at, { ...s, buildings: { farm: 1 }, flora: floraCap(at, s) })).sort((a, b) => b - a).slice(0, Math.ceil(live.length / 2));
+  const farm = Math.floor(f.reduce((a, v) => a + v, 0) / f.length);
+  const best = Math.max(1, farm, canRanch(d) ? RANCH_FACTOR : 0);
+  const e = speciesEffects(d);
+  const perPlant = (FARM_YIELD * 24 * best * FOOD_EFFICIENCY) / 1_000_000;
+  return Math.round((e.foodNeed * BUILDING_JOBS.farm[1] * 1000) / (perPlant * LIFECYCLE_RULES[d.lifecycle].work));
+}
+const FOOD_EFFICIENCY = 920;
+/** A start is only given to a computer state whose food takes at most this share of its workers (starts above it died out). */
+export const FOOD_LABOUR_MAX = 650;
+
+/**
  * Extra base output (farm-factor permille, before staffing and weather) of one
  * more farm in a sector. Pastures saturate: past the fodder the wild cover can
  * give, another farm adds nothing (F4.0-11 start sizing and AI placement).

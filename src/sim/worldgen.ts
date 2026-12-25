@@ -207,8 +207,11 @@ function buildWorld(config: WorldConfig, attempt: number): GameState {
       const need = homeTarget - equilibriumK(lum, radii[i]! / AU_KM, 0.3);
       return need >= GREENHOUSE_MIN && need <= GREENHOUSE_MAX;
     });
-    homeIndex = feasible.length ? feasible[Math.min(feasible.length - 1, Math.floor(nextFloat(hr) * feasible.length))]! : fitHomeSlot(radii, homeIndex, lum, homeTarget);
-  } else if (fitted) homeIndex = fitHomeSlot(radii, homeIndex, luminosity(bodies), homeTarget);
+    // BİLİM-2: a light eater draws among the slots that are bright enough, where there is one.
+    const bright = feasible.filter((i) => slotFlux(radii[i]!, lum) >= lightNeed(player));
+    if (bright.length) feasible.splice(0, feasible.length, ...bright);
+    homeIndex = feasible.length ? feasible[Math.min(feasible.length - 1, Math.floor(nextFloat(hr) * feasible.length))]! : fitHomeSlot(radii, homeIndex, lum, homeTarget, lightNeed(player));
+  } else if (fitted) homeIndex = fitHomeSlot(radii, homeIndex, luminosity(bodies), homeTarget, lightNeed(player));
 
   let homeBody: Body | null = null;
   for (let i = 0; i < config.planetCount; i++) {
@@ -590,11 +593,16 @@ export function assignClimates(bodies: Body[], home: Body, species: SpeciesDesig
  * the chosen slot is moved to the distance that gives the target with an
  * Earth-like greenhouse (33 K).
  */
-export function fitHomeSlot(radii: number[], usual: number, lum: number, targetK: number): number {
+export function fitHomeSlot(radii: number[], usual: number, lum: number, targetK: number, light = 0): number {
   const need = (i: number) => targetK - equilibriumK(lum, radii[i]! / AU_KM, 0.3);
   const ok = (i: number) => need(i) >= GREENHOUSE_MIN && need(i) <= GREENHOUSE_MAX;
-  if (ok(usual)) return usual;
+  const lit = (i: number) => slotFlux(radii[i]!, lum) >= light;
+  if (ok(usual) && lit(usual)) return usual;
   let best = -1;
+  // BİLİM-2: a light eater goes to a nearer slot that is bright enough and can still be made warm or cool enough.
+  if (light) for (let i = 0; i < radii.length; i++) if (ok(i) && lit(i) && (best < 0 || Math.abs(need(i) - 33) < Math.abs(need(best) - 33))) best = i;
+  if (best >= 0) return best;
+  if (ok(usual)) return usual;
   for (let i = 0; i < radii.length; i++) if (ok(i) && (best < 0 || Math.abs(need(i) - 33) < Math.abs(need(best) - 33))) best = i;
   if (best >= 0) return best;
   // No slot works: move the closest slot to the right distance.
@@ -606,6 +614,11 @@ export function fitHomeSlot(radii: number[], usual: number, lum: number, targetK
   radii[idx] = dAu * AU_KM;
   return idx;
 }
+
+/** Starlight (permille of Earth's) at an orbit radius. */
+const slotFlux = (radiusKm: number, lum: number): number => (1000 * lum) / (radiusKm / AU_KM) ** 2;
+/** Starlight a species needs to feed itself with its own workers (0: it does not live on light). */
+const lightNeed = (d: SpeciesDesign): number => (d.metabolism === 'phototroph' ? 500 : 0);
 
 /** Seconds per tick, re-exported for UI convenience. */
 export const SECONDS_PER_TICK = TICK_SECONDS;
