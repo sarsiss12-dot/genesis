@@ -999,7 +999,7 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Karar 5:** oyuncu bir hedef seçebilir; arama ve takip ayrı ayrı kapatılabilir. Varsayılan ikisi de açıktır.
 - **Karar 6 (kabulde eklendi):** parıltı ve gündüz, o dünyanın aldığı yıldız ışığıyla küçülür. İlk hâlinde yıldızından uzak soğuk dünyaların (metan türleri) göğünde bütün iç gezegenler sürekli "parıltıda" kalıyor, oyuncu kendi uydusundan başka cisim bulamıyordu.
 - **Gizlilik:** tespit edilmemiş cisim devletin kendi kopyasında bile adsızdır; ona verilen emir, olmayan cisme verilen emirle aynı yanıtı alır. Yörüngesi ölçülmemiş cisim son görüldüğü yerde durur. Uzaktan tanıma yalnız sınıf verir (sıcaklık 10 K, basınç tek basamak, sıvı, kaya/gaz); yatak, canlı ve arazi yerinde numune ister.
-- **Sınır:** dünya üreticisinde kuyruklu yıldız ve çoklu yıldız yoktur; bu pakette icat edilmedi.
+- **Sınır:** dünya üreticisinde kuyruklu yıldız yoktur; icat edilmedi. Üretici birden çok yıldız kurabilir (`starCount`), ama hazırlık ekranı bunu sunmaz ve gözlem bu dünyalarda denenmedi.
 - **Kanıt:** `tests/bilim2b.test.ts`, `src/sim/sky.ts`, `src/sim/skyReport.ts`.
 
 ## DEC-0122 · 2026-12-25 · KABUL — Gözlem bilimi sınırlı, ileri gökbilim düzenek ister (BİLİM-2 B)

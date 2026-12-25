@@ -182,7 +182,7 @@
         "storages": 3
       },
       "sky": 1,
-      "ms": 6088
+      "ms": 6198
     },
     {
       "species": "karbon-su kara hepçil",
@@ -402,7 +402,7 @@
         "storages": 2
       },
       "sky": 6,
-      "ms": 6769
+      "ms": 6779
     },
     {
       "species": "karbon-su kara hepçil",
@@ -657,7 +657,7 @@
         "storages": 7
       },
       "sky": 1,
-      "ms": 8275
+      "ms": 7577
     },
     {
       "species": "silisyum-metan sucul otçul",
@@ -829,7 +829,7 @@
         "storages": 3
       },
       "sky": 0,
-      "ms": 3895
+      "ms": 5286
     },
     {
       "species": "silisyum-metan sucul otçul",
@@ -1044,8 +1044,8 @@
         "noVehicle": null,
         "storages": 3
       },
-      "sky": 2,
-      "ms": 3659
+      "sky": 3,
+      "ms": 4195
     },
     {
       "species": "silisyum-metan sucul otçul",
@@ -1119,8 +1119,8 @@
         "start": 30,
         "produced": {
           "bio": 1888,
-          "tech": 4437,
-          "space": 3145
+          "tech": 4427,
+          "space": 3135
         },
         "projects": [],
         "learned": [
@@ -1313,8 +1313,8 @@
         "noVehicle": null,
         "storages": 5
       },
-      "sky": 2,
-      "ms": 5886
+      "sky": 3,
+      "ms": 6017
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -1483,7 +1483,7 @@
         "storages": 4
       },
       "sky": 0,
-      "ms": 2844
+      "ms": 2949
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -1695,7 +1695,7 @@
         "storages": 3
       },
       "sky": 5,
-      "ms": 2907
+      "ms": 4574
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -2011,7 +2011,7 @@
         "storages": 5
       },
       "sky": 5,
-      "ms": 7884
+      "ms": 7179
     },
     {
       "species": "hibrit-formamid yeraltı kemotrof",
@@ -2178,7 +2178,7 @@
         "storages": 4
       },
       "sky": 0,
-      "ms": 3407
+      "ms": 2797
     },
     {
       "species": "hibrit-formamid yeraltı kemotrof",
@@ -2389,7 +2389,7 @@
         "storages": 2
       },
       "sky": 7,
-      "ms": 3954
+      "ms": 4104
     },
     {
       "species": "hibrit-formamid yeraltı kemotrof",
@@ -2641,7 +2641,7 @@
         "storages": 5
       },
       "sky": 6,
-      "ms": 5075
+      "ms": 7600
     }
   ]
 }
