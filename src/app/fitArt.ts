@@ -190,6 +190,37 @@ export const FIT_ART: Record<FitId, Part> = {
     vessel(p, o, w * 0.38, -h * 0.02, w * 0.2, h * 0.26, tone(p, 0.8));
     for (const [k, c] of ['#d85a5a', '#e0c04a', '#5ab87a', '#5a86d8'].entries()) line(p, [[w * 0.46, -h * 0.2], [w * 0.74, -h * (0.02 + k * 0.1)]], w * 0.03, c);
   },
+  // BİLİM-2: a long tube on a fork, aimed at the sky.
+  telescope: (p, w, h, o) => {
+    rod(p, o, w * 0.08, -h * 0.78, w * 0.08, -h * 1.0, w * 0.07);
+    line(p, [[-w * 0.12, -h * 0.94], [w * 0.36, -h * 1.34]], w * 0.17, tone(p, 0.62));
+    line(p, [[-w * 0.12, -h * 0.94], [w * 0.36, -h * 1.34]], w * 0.09, p.light);
+    disc(p, w * 0.38, -h * 1.36, w * 0.085, GLASS);
+  },
+  // A cold can with a red eye.
+  infrared: (p, w, h, o) => {
+    vessel(p, o, w * 0.62, 0, w * 0.2, h * 0.34, tone(p, 0.9));
+    disc(p, w * 0.62, -h * 0.4, w * 0.075, '#e0634a');
+  },
+  // A wide dish on a mast with its feed.
+  radar: (p, w, h, o) => {
+    rod(p, o, -w * 0.62, 0, -w * 0.62, -h * 0.62, w * 0.07);
+    const { ctx } = p;
+    ctx.beginPath();
+    ctx.ellipse(-w * 0.62, -h * 0.82, w * 0.3, w * 0.12, -0.7, 0, Math.PI * 2);
+    ctx.fillStyle = p.light;
+    ctx.fill();
+    ctx.stroke();
+    line(p, [[-w * 0.62, -h * 0.82], [-w * 0.82, -h * 1.06]], w * 0.025, DARK);
+  },
+  // Two small mirrors joined by a rail.
+  array: (p, w, h, o) => {
+    line(p, [[-w * 0.3, -h * 0.06], [w * 0.3, -h * 0.06]], w * 0.04, DARK);
+    for (const x of [-0.26, 0.26]) {
+      rod(p, o, w * x, -h * 0.06, w * x, -h * 0.26, w * 0.04);
+      disc(p, w * x, -h * 0.31, w * 0.07, GLASS);
+    }
+  },
 };
 /** The parts of one unit, drawn over its volume. */
 export function drawFits(p: Pen, organic: boolean, fits: readonly FitId[], w: number, h: number): void {

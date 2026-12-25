@@ -11,7 +11,7 @@
  * Persistent map, live sight and last-seen records are kept apart (sim/sight).
  */
 import { canonicalHash } from '../sim/canonical';
-import type { Body, GameState, Id, Resource, Sector, Unit, VehicleLook } from '../sim/types';
+import type { Body, GameState, Id, PoliticalState, Resource, Sector, SkyEntry, Unit, VehicleLook } from '../sim/types';
 import { depthBand } from '../sim/geology';
 import { hasTech } from '../sim/researchState';
 import { buriedRead } from '../sim/veins';
@@ -19,8 +19,8 @@ import { depositKnowledge, mapsFn, oreKnowledge, projectedDeposits } from '../si
 import { FOG_SECTOR_FIELDS, HIDDEN_SECTOR_FIELDS, type BodyView, type SectorView, type SkyBodyView, type StateView, type UnitView, type ViewState } from './protocol';
 import { isKnown } from '../sim/explore';
 import { heapView } from '../sim/tailings';
-import { bodyPositions, timeAt } from '../sim/orbit';
-import { roughAtmosphere, skyLevel } from '../sim/sky';
+import { bodyPosition, bodyPositions, timeAt } from '../sim/orbit';
+import { remoteReading, roughAtmosphere, skyLevel, uncertainty } from '../sim/sky';
 import { sightFn } from '../sim/sight';
 import { roundSig } from '../sim/knowledge';
 
@@ -74,7 +74,7 @@ function unseenOccupants(s: SectorView): void {
 }
 
 /** Projection of a body the viewer has detected but not explored (allowlist, see SkyBodyView). */
-function skyView(b: Body, level: 1 | 2 | 3, pos: { x: number; y: number }, mapped: readonly number[] | undefined): SkyBodyView {
+function skyView(b: Body, level: 1 | 2 | 3, pos: { x: number; y: number }, mapped: readonly number[] | undefined, e: SkyEntry | undefined): SkyBodyView {
   const exact = level >= 3;
   const r = (v: number) => (exact ? v : roundSig(v, 2));
   return {
@@ -92,6 +92,10 @@ function skyView(b: Body, level: 1 | 2 | 3, pos: { x: number; y: number }, mappe
     rotation0: exact ? b.rotation0 : null,
     spin: exact ? b.spin : null,
     sectorCount: exact ? b.sectors.length : null,
+    seen: e?.seen ?? null,
+    uncertainty: uncertainty(e ?? { level, progress: 0 }),
+    estimateKm: level === 2 && e?.since !== undefined && b.orbit ? roundSig(b.orbit.radiusKm, 2) : null,
+    read: exact && e?.read ? remoteReading(b) : null,
     mapped: exact
       ? (mapped ?? []).map((i) => {
           const s = b.sectors[i]!;
@@ -120,7 +124,10 @@ export function projectState(state: GameState, viewer: Id): ViewState {
     const lv = skyLevel(me, b);
     if (lv === 0) continue;
     if (lv < 4) {
-      outSky.push(skyView(b, lv as 1 | 2 | 3, pos!.get(b.id)!, me?.mapped?.[String(b.id)]));
+      // BİLİM-2: where a body went since it was last looked at is unknown until its orbit is measured.
+      const e = me?.sky?.[String(b.id)];
+      const at = lv === 2 && e?.seen !== undefined && e.seen !== state.tick ? bodyPosition(state, b.id, timeAt(e.seen)) : pos!.get(b.id)!;
+      outSky.push(skyView(b, lv as 1 | 2 | 3, at, me?.mapped?.[String(b.id)], e));
       continue;
     }
     const present = b.id === ownHome || b.sectors.some((s) => s.owner === viewer);
@@ -206,8 +213,13 @@ export function projectState(state: GameState, viewer: Id): ViewState {
     species: species.map((sp, i) => (i === mine ? structuredClone(sp) : null)),
     bodies: outBodies,
     sky: outSky,
-    states: states.map((s) => (s.id === viewer ? (structuredClone(s) as StateView) : hideState(structuredClone(s)))),
+    states: states.map((s) => (s.id === viewer ? ownState(structuredClone(s)) : hideState(structuredClone(s)))),
   };
+}
+/** BİLİM-2: that something is being looked for in the sky says which body is there: a hidden one stays out of its own state's copy too. */
+function ownState(s: PoliticalState): StateView {
+  if (s.sky) s.sky = Object.fromEntries(Object.entries(s.sky).filter(([, e]) => e.level > 0));
+  return s as StateView;
 }
 
 /**
@@ -258,6 +270,6 @@ function unitView(u: Unit, viewer: Id): UnitView {
 
 /** Another state's private knowledge and economy are hidden (F5.0: research and the start map; F5.1: last-seen records). */
 function hideState<T extends { mapped?: unknown; sky?: unknown; seen?: unknown }>(s: T): StateView {
-  const { mapped: _mapped, sky: _sky, seen: _seen, vehicles: _vehicles, deep: _deep, deepest: _deepest, found: _found, ...rest } = s as T & { vehicles?: unknown; deep?: unknown; deepest?: unknown; found?: unknown };
+  const { mapped: _mapped, sky: _sky, skyPlan: _skyPlan, seen: _seen, vehicles: _vehicles, deep: _deep, deepest: _deepest, found: _found, ...rest } = s as T & { skyPlan?: unknown; vehicles?: unknown; deep?: unknown; deepest?: unknown; found?: unknown };
   return { ...rest, stock: null, life: null, known: null, assayed: null, research: null } as unknown as StateView;
 }

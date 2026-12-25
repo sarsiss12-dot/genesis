@@ -3,6 +3,7 @@
  * All messages cross the transport as JSON strings, so no object is shared.
  */
 import type { Envelope, Command } from '../sim/commands';
+import type { RemoteReading } from '../sim/sky';
 import type { Speed } from '../sim/constants';
 import type { Body, GameState, Id, PoliticalState, Sector, SpeciesRecord, Unit, VehicleData, VehicleLook } from '../sim/types';
 
@@ -32,7 +33,7 @@ import type { Body, GameState, Id, PoliticalState, Sector, SpeciesRecord, Unit, 
  * 20 since LOJİSTİK-1: a colony's material lies in stores and loads (part of the colony, so only its owner sees them, like the
  * mark of its centre tile). A client of another version is refused at the door.
  */
-export const PROTOCOL_VERSION = 22;
+export const PROTOCOL_VERSION = 23;
 
 export type Role = 'admin' | 'player';
 
@@ -96,6 +97,12 @@ export interface SkyBodyView {
   rotation0: number | null;
   spin: Body['spin'] | null;
   sectorCount: number | null;
+  /** BİLİM-2: tick of the last look at it; how sure its place is (permille); its distance from the centre while the orbit is still an estimate. */
+  seen: number | null;
+  uncertainty: number;
+  estimateKm: number | null;
+  /** What the spectrograph told (rough classes; null: not read yet). */
+  read: RemoteReading | null;
   mapped: { index: number; liquid: boolean; elevationM: number | null }[];
 }
 

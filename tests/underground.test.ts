@@ -158,7 +158,7 @@ describe('save migration v1 -> ... -> current with a real FOUNDATION.0 save', ()
     expect(JSON.parse(text).version).toBe(1);
     const { state, log, migratedFrom } = loadSave(text);
     expect(migratedFrom).toBe(1);
-    expect(state.schema).toBe(25);
+    expect(state.schema).toBe(26);
     expect(state.bodies.every((b) => b.spin === 1)).toBe(true); // F2.0-01: old worlds keep their direction
     expect(state.tick).toBe(expected.savedTick);
     expect(homeOf(state).craters.length).toBe(expected.craters);

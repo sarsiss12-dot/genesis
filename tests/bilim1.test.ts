@@ -53,7 +53,7 @@ const sum = (p: Partial<SciencePoints>) => SCIENCE_POOLS.reduce((a, k) => a + (p
 describe('BİLİM-1 A: catalogue', () => {
   it('is valid; three trees with their own branches and start regions; ids of version 24 are all there', () => {
     expect(validateCatalog()).toEqual([]);
-    expect(TECHS).toHaveLength(35);
+    expect(TECHS).toHaveLength(38);
     for (const t of TREES) {
       const roots = TECHS.filter((x) => x.tree === t && !x.req.length && !x.anyOf.length);
       expect(roots.length, t).toBeGreaterThan(0);
@@ -119,6 +119,7 @@ describe('BİLİM-1 A: each technology works (the rule before and after it)', ()
     landLife: (s) => canCrossBuild(s, 'land'),
     aquaLife: (s) => canCrossBuild(s, 'liquid'),
     orbits: (s) => hasTech(s, 'C_CELESTIAL'),
+    spectra: (s) => hasTech(s, 'C_ASTRONOMY'),
     vehicles: (s) => hasTech(s, VEHICLE_TECH),
     grown: (s) => hasTech(s, 'A_BIOMASS'),
     aircraft: (s) => hasTech(s, 'C_FLIGHT'),
@@ -388,7 +389,7 @@ describe('BİLİM-1 A: a real LOJİSTİK-1.1 save (version 24, written by that c
   it('keeps every technology, point, project, order, tonne and rate; a running project keeps its price', () => {
     const old = (JSON.parse(text) as { state: GameState }).state;
     const { state, migratedFrom } = loadSave(text);
-    expect([migratedFrom, state.schema]).toEqual([24, 25]);
+    expect([migratedFrom, state.schema]).toEqual([24, 26]);
     state.states.forEach((st, i) => {
       const was = old.states[i]!;
       const col = st.life!.colonies[0]!;

@@ -28,7 +28,7 @@ import { hasTech } from './researchState';
 import { designOf } from './speciesRules';
 import { moves, speciesEffects } from './species';
 import type { TickEvent } from './events';
-import { SCIENCE_POOLS, type Body, type BuildingType, type GameState, type Id, type PoliticalState, type ResearchFocus, type ResearchProject, type ResearchState, type SciencePoints, type SciencePool } from './types';
+import { SCIENCE_POOLS, type Body, type BuildingType, type FitId, type GameState, type Id, type PoliticalState, type ResearchFocus, type ResearchProject, type ResearchState, type SciencePoints, type SciencePool } from './types';
 
 export { hasTech };
 
@@ -67,18 +67,23 @@ export interface TechDef {
   anyOf: string[];
   /** Dependency id for a later package: listed, never researchable here. */
   future?: 'F7';
+  /** BİLİM-2: real equipment the work needs: goes on only while observatories on that many tiles carry it (sim/fits `rigShort`). */
+  rig?: { fit: FitId; tiles: number };
   /** Why less than 60 % of the price is the tree's own science (needed when it is). */
   mixed?: string;
 }
 
-const T = (id: string, branch: Branch, name: string, info: string, cost: Partial<SciencePoints>, req: string[] = [], anyOf: string[] = [], more: Pick<TechDef, 'future' | 'mixed'> = {}): TechDef => ({ id, tree: BRANCHES[branch].tree, branch, name, info, cost, req, anyOf, ...more });
+const T = (id: string, branch: Branch, name: string, info: string, cost: Partial<SciencePoints>, req: string[] = [], anyOf: string[] = [], more: Pick<TechDef, 'future' | 'mixed' | 'rig'> = {}): TechDef => ({ id, tree: BRANCHES[branch].tree, branch, name, info, cost, req, anyOf, ...more });
 
 /** The catalogue (stable ids; order = display order inside a tree). */
 export const TECHS: readonly TechDef[] = [
   // Uzay
   T('C_OBSERVATION', 'sky', 'Gözlem', 'Gökyüzünü düzenli izlemenin yöntemi. Gözlemevi kurulabilir: Uzaysal bilim ve gök taraması.', { space: 30 }),
   T('C_CELESTIAL', 'sky', 'Göksel ölçüm ve takip', 'Cisimlerin hızı ve yolu ölçülür: gözlemevleri yörüngeleri belirleyebilir. Geniş alan kamerası kurulabilir.', { space: 200, tech: 50 }, ['C_OBSERVATION']),
-  T('C_ASTRONOMY', 'sky', 'Uzay bilimi', 'Işığın bileşimi okunur: gözlemevine tayfölçer kurulabilir.', { space: 320, tech: 80 }, ['C_CELESTIAL']),
+  T('C_ASTRONOMY', 'sky', 'Uzay bilimi', 'Işığın bileşimi okunur: gözlemevine tayfölçer kurulabilir; yörüngesi bilinen cisimler uzaktan tanınır.', { space: 320, tech: 80 }, ['C_CELESTIAL']),
+  T('C_INFRARED', 'sky', 'Kızılötesi gökbilim', 'Soğuk cisimlerin ısısı görülür: gözlemevine kızılötesi algılayıcı kurulabilir. Karanlık asteroitler böyle bulunur.', { space: 420, tech: 160 }, ['C_ASTRONOMY', 'B_MATERIALS'], [], { rig: { fit: 'telescope', tiles: 1 } }),
+  T('C_RADIO', 'sky', 'Radyo ve radar gözlemi', 'Cisimler yankıyla ölçülür: gözlemevine radar çanağı kurulabilir. Gündüz ve kapalı havada da çalışır.', { space: 360, tech: 180 }, ['C_CELESTIAL', 'C_INSTRUMENTS'], [], { rig: { fit: 'gauges', tiles: 1 } }),
+  T('C_ARRAY', 'sky', 'Girişimölçer dizisi', 'Birbirinden uzak gözlemevleri tek ayna gibi çalışır: en küçük cisimler bile seçilir ve uzaktan tanınır.', { space: 700, tech: 300 }, ['C_ASTRONOMY'], ['C_INFRARED', 'C_RADIO'], { rig: { fit: 'telescope', tiles: 2 } }),
   T('C_INSTRUMENTS', 'sky', 'Bilimsel aletler', 'Ayarlı aletler: derin tarama 1.200 m altındaki sinyalleri ayırt edebilir (karo yeniden taranır); laboratuvarlara hassas ölçüm takımı kurulabilir.', { space: 130, tech: 60 }, ['C_OBSERVATION', 'B_GEOLOGY']),
   T('C_OPTICS', 'sense', 'Optik algılama', 'Mercek ve ayna: araçlara optik algılayıcı takılır; donatım tezgâhı karadaki ekiplere optik takım verir.', { space: 80, tech: 20 }, ['C_OBSERVATION']),
   T('C_SONAR', 'sense', 'Akustik algılama (sonar)', 'Sesle görme: araçlara sonar takılır; donatım tezgâhı sıvıdaki ekiplere dinleme takımı verir.', { space: 60, bio: 30 }, [], ['C_OBSERVATION', 'A_ECOLOGY']),
@@ -386,6 +391,9 @@ export interface LabInput {
     sci?: number;
     detect?: number;
     share?: number;
+    /** BİLİM-2: observatories: their tile and how many of them carry each instrument. */
+    sector?: number;
+    tools?: Partial<Record<FitId, number>>;
   }[];
   staffing: number;
   population: number;
@@ -472,8 +480,9 @@ export function wantsPool(rs: Pick<ResearchState, 'pool' | 'projects' | 'queue'>
   return need > rs.pool[p];
 }
 
-/** Add produced points and advance projects (one simulation hour of one state). */
-export function researchHour(st: PoliticalState, produced: SciencePoints, events: TickEvent[], c: Capacity = NO_LIMIT): void {
+const NOTHING: ReadonlySet<string> = new Set();
+/** Add produced points and advance projects (one simulation hour of one state). `barred`: technologies whose equipment is missing. */
+export function researchHour(st: PoliticalState, produced: SciencePoints, events: TickEvent[], c: Capacity = NO_LIMIT, barred: ReadonlySet<string> = NOTHING): void {
   const rs = st.research;
   if (!rs) return;
   for (const p of SCIENCE_POOLS) {
@@ -488,7 +497,7 @@ export function researchHour(st: PoliticalState, produced: SciencePoints, events
   // Teams held by the player first, then the preferred tree, then the others; inside a class every team
   // gets one point after the other, of the science it lacks most, so that a price of two sciences brings no second share.
   let cap = c.cap;
-  const run = rs.projects.filter((x) => !x.paused);
+  const run = rs.projects.filter((x) => !x.paused && !barred.has(x.tech));
   const rank = (x: ResearchProject): number => (x.lock ? 0 : rs.prio && TECH.get(x.tech)!.tree !== rs.prio ? 2 : 1);
   const team = new Map(run.map((x) => [x, c.team]));
   for (const k of [0, 1, 2]) {
@@ -509,9 +518,9 @@ export function researchHour(st: PoliticalState, produced: SciencePoints, events
       }
     }
   }
-  finishProjects(st, events);
+  finishProjects(st, events, barred);
 }
-function finishProjects(st: PoliticalState, events: TickEvent[]): void {
+function finishProjects(st: PoliticalState, events: TickEvent[], barred: ReadonlySet<string>): void {
   const rs = st.research!;
   const finished = rs.projects.filter((x) => Object.values(leftOf(x)).every((v) => v === 0));
   for (const x of finished) {
@@ -527,7 +536,7 @@ function finishProjects(st: PoliticalState, events: TickEvent[]): void {
   // Start queued projects whose prerequisites are met. ENDÜSTRİ-2.1: also with nothing just finished; before, a technology
   // queued while no project ran waited for good.
   while (rs.projects.length < teamsOf(rs)) {
-    const i = rs.queue.findIndex((id) => prereqsMet(rs.done, TECH.get(id)!));
+    const i = rs.queue.findIndex((id) => prereqsMet(rs.done, TECH.get(id)!) && !barred.has(id));
     if (i < 0) break;
     rs.projects.push({ tech: rs.queue[i]!, paid: zeroPoints(), paused: false });
     rs.queue.splice(i, 1);
@@ -639,10 +648,10 @@ const FOCUS_TREE: Record<ResearchFocus, TechTree[]> = { planet: ['planet', 'life
  * order, then by remaining cost against the current production (fastest
  * first), then catalogue order. `need` adds situational weight (e.g. energy).
  */
-export function suggestResearch(rs: ResearchState, focus: ResearchFocus, rate: SciencePoints, need: ReadonlySet<string> = new Set(), idle: ReadonlySet<string> = new Set()): TechDef | null {
+export function suggestResearch(rs: ResearchState, focus: ResearchFocus, rate: SciencePoints, need: ReadonlySet<string> = new Set(), idle: ReadonlySet<string> = new Set(), barred: ReadonlySet<string> = NOTHING): TechDef | null {
   let best: { t: TechDef; score: number } | null = null;
   for (const t of TECHS) {
-    if (techStatus(rs, t) !== 'available') continue;
+    if (techStatus(rs, t) !== 'available' || barred.has(t.id)) continue;
     const tree = FOCUS_TREE[focus].indexOf(t.tree);
     let hours = 0;
     for (const p of SCIENCE_POOLS) {

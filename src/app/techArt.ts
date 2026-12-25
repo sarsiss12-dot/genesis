@@ -16,7 +16,7 @@ import { drawVehicleLocal, reachOf } from './vehicleArt';
 export type Scene = 'land' | 'sea' | 'deep' | 'sky';
 /** Where the work of a technology happens. */
 const SCENE: Record<string, Scene> = {
-  C_OBSERVATION: 'sky', C_CELESTIAL: 'sky', C_ASTRONOMY: 'sky', C_INSTRUMENTS: 'deep', C_SONAR: 'sea', C_FLIGHT: 'sky', C_LAUNCH: 'sky', C_ORBIT: 'sky',
+  C_OBSERVATION: 'sky', C_CELESTIAL: 'sky', C_ASTRONOMY: 'sky', C_INFRARED: 'sky', C_RADIO: 'sky', C_ARRAY: 'sky', C_INSTRUMENTS: 'deep', C_SONAR: 'sea', C_FLIGHT: 'sky', C_LAUNCH: 'sky', C_ORBIT: 'sky',
   B_GEOLOGY: 'deep', B_GEO_SURVEY: 'deep', B_EXTRACTION: 'deep', B_UNDERGROUND: 'deep', B_DEEP_SURVEY: 'deep', B_RARE: 'deep', B_GEOTHERMAL: 'deep',
   B_SUBSEA_BUILD: 'sea', A_AQUA_LIFE: 'sea',
 };

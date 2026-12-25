@@ -16,6 +16,7 @@ import { suggestResearch, TECH, teamsOf } from '../src/sim/research';
 import { SCIENCE_POOLS } from '../src/sim/types';
 import { labReport } from '../src/sim/researchPlan';
 import { bottlenecks, idleTechs } from '../src/sim/researchNeeds';
+import { rigless } from '../src/sim/rigs';
 import { Session } from '../src/sim/session';
 import { DEFAULT_SPECIES, type SpeciesDesign } from '../src/sim/species';
 import { DEFAULT_CONFIG } from '../src/sim/worldgen';
@@ -63,6 +64,8 @@ it('play', () => {
     const had: Record<string, number> = {};
     const at: Record<string, unknown> = {};
     const events: Record<string, number> = {};
+    const skyGain: Record<string, number> = {};
+    const skyAt: [number, number, number][] = [];
     let crew = 0;
     let kwh = 0;
     let negative = 0;
@@ -79,13 +82,16 @@ it('play', () => {
       if (play === 'switch' && h === Number(e.SWITCH ?? 20) * 24) aim('space');
       for (let k = rs.projects.length; k < teamsOf(rs); k++) {
         const need = new Set([...widthNeed(s.state, st), ...bottlenecks(s.state, st, (c) => colonyFlows(s.state, st, c)).flatMap((b) => techPath(st, [b.tech]))]);
-        const t = rs.queue.length ? null : suggestResearch(rs, rs.focus, labReport(s.state, st).rate, need, idleTechs(s.state, st));
+        const t = rs.queue.length ? null : suggestResearch(rs, rs.focus, labReport(s.state, st).rate, need, idleTechs(s.state, st), rigless(s.state, st));
         if (!t || h % 3 !== 1) break;
         send({ type: 'research', op: 'start', tech: t.id });
         s.tick();
         if (!rs.projects.some((p) => p.tech === t.id)) break;
       }
-      while (Math.floor(s.state.tick / 60) < h) for (const x of s.tick()) if (x.type === 'lifeCrisis' || x.type === 'shortage' || x.type === 'colonyLost') events[x.type === 'lifeCrisis' ? x.kind : x.type] = (events[x.type === 'lifeCrisis' ? x.kind : x.type] ?? 0) + 1;
+      while (Math.floor(s.state.tick / 60) < h) for (const x of s.tick()) if (x.type === 'bodyDetected' && x.stateId === st.id) {
+        skyAt.push([h, x.bodyId, x.level]);
+        for (const [p, v] of Object.entries(x.gain ?? {})) skyGain[p] = (skyGain[p] ?? 0) + v;
+      } else if (x.type === 'lifeCrisis' || x.type === 'shortage' || x.type === 'colonyLost') events[x.type === 'lifeCrisis' ? x.kind : x.type] = (events[x.type === 'lifeCrisis' ? x.kind : x.type] ?? 0) + 1;
       for (const id of rs.done) if (!known.has(id)) {
         known.add(id);
         tech[id] = h;
@@ -116,7 +122,7 @@ it('play', () => {
         at[`d${h / 24}`] = {
           techs: rs.done.length, trees, pool: { ...rs.pool }, made: { ...rs.produced }, pop: f.population, food: f.foodProd - f.foodUse, build: built(), fits: fits(), stock: { ...col.stock },
           tiles: body.sectors.filter((q) => q.owner === st.id).length, vehicles: s.state.units.filter((u) => u.owner === st.id && u.kind !== 'scout').length,
-          sky: Object.keys((st as { sky?: object }).sky ?? {}).length, bytes: JSON.stringify(s.state).length,
+          sky: Object.keys((st as { sky?: object }).sky ?? {}).length, seen: Object.values(st.sky ?? {}).reduce((a, x) => ((a[x.read ? 4 : x.level]!++), a), [0, 0, 0, 0, 0]), skyGain: { ...skyGain }, bytes: JSON.stringify(s.state).length,
           crew, kwh, hungry, dark, busy, parallel, branches, idleTeam, crises: { ...events },
         };
       }
@@ -124,6 +130,6 @@ it('play', () => {
     // The books of the pools: what was made and found is in the pools or was paid; nothing is made twice.
     const rs = st.research!;
     const spent = Object.fromEntries(SCIENCE_POOLS.map((p) => [p, rs.done.filter((id) => tech[id]).reduce((a, id) => a + (TECH.get(id)!.cost[p] ?? 0), 0) + rs.projects.reduce((a, x) => a + x.paid[p], 0)]));
-    appendFileSync(e.OUT!, `${JSON.stringify({ kind, pop, seed, play, style: e.STYLE ?? 'mechanical', abundance: Number(e.ABUNDANCE ?? 100), days, tech, mat, spent, negative, events, at })}\n`);
+    appendFileSync(e.OUT!, `${JSON.stringify({ kind, pop, seed, play, style: e.STYLE ?? 'mechanical', abundance: Number(e.ABUNDANCE ?? 100), days, tech, mat, spent, skyAt, bodies: s.state.bodies.length, negative, events, at })}\n`);
   }
 }, 3_600_000);

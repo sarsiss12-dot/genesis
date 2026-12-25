@@ -3,7 +3,7 @@
  * renderer, camera, gestures, HUD and details panel together (F0-06).
  */
 import { BODY_KIND_LABEL, BUILDING_FUNCTION, bodyLabel, LAYER_LABEL, unitStateText } from './labels';
-import { TECH } from '../sim/research';
+import { POOL_LABEL, TECH } from '../sim/research';
 import { roughAtmosphere, skyFn } from '../sim/sky';
 import { frameSightFn } from '../sim/sight';
 import { createSave, loadSave } from '../persist/save';
@@ -17,7 +17,7 @@ import type { TickEvent } from '../sim/events';
 import { strikeSpec } from '../sim/meteor';
 import { soloPlayer } from '../sim/ai';
 import { Session } from '../sim/session';
-import { BUILDING_TYPES, type GameState, type Id, type WorldConfig } from '../sim/types';
+import { BUILDING_TYPES, SCIENCE_POOLS, type GameState, type Id, type WorldConfig } from '../sim/types';
 import { angleDelta, applyLock, Camera, CameraFlight, dragZone, makeLock, rotateLock, stableAngleRadius, type FollowLock } from './camera';
 import { FixedStepClock } from './clock';
 import { GestureTracker, type GestureAction } from './gestures';
@@ -767,7 +767,8 @@ export class Game {
         if (name !== 'bilinmeyen gövde') this.note(`Çarpma (${e.kind}): ${name}, sektör ${e.sector}${rec ? `, nüfus kaybı ${rec.populationLost}` : ''}`);
       } else if (e.type === 'bodyDetected' && e.stateId === this.player) {
         const b = this.state.bodies.find((x) => x.id === e.bodyId);
-        if (b) this.toast(e.level === 3 ? `Gözlemevi: ${b.name} yörüngesi ölçüldü — görünen yüzü haritalanıyor` : `Gözlemevi: yeni gökcismi tespit edildi — ${b.name} (${BODY_KIND_LABEL[b.kind]})`);
+        const got = e.gain ? SCIENCE_POOLS.filter((p) => e.gain![p] > 0).map((p) => `+${e.gain![p]} ${POOL_LABEL[p].toLocaleLowerCase('tr')}`).join(', ') : '';
+        if (b) this.toast(`${e.level === 4 ? `Gözlemevi: ${b.name} uzaktan incelendi` : e.level === 3 ? `Gözlemevi: ${b.name} yörüngesi ölçüldü` : `Gözlemevi: yeni gökcismi — ${b.name} (${BODY_KIND_LABEL[b.kind]})`}${got ? ` · ${got}` : ''}`);
       } else if (e.type === 'commandRejected' && e.issuer === this.player) {
         this.toast(`Komut reddedildi: ${e.reason}`);
       } else if (e.type === 'finalDone' && e.stateId === this.player) {

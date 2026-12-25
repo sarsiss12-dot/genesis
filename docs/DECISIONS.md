@@ -990,3 +990,26 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Karar 3:** hiçbir stok, gizli üretim veya koruma verilmedi. Zorlu başlangıç oyuncuya açık kalır; hazırlık ekranı "Besin zor" veya "Açlık" diye önceden söyler.
 - **Sınır:** mevcut kayıtlar değişmez (yalnız yeni dünya kurulumu). Uygun türün zaten çıktığı dünyalar birebir aynıdır.
 - **Kanıt:** `tests/bilim2a.test.ts`, `bench/bilim2/ai/` (16 dünya, 48 YZ, 120 gün, eski/yeni aynı seed).
+
+## DEC-0121 · 2026-12-25 · KABUL — Gökyüzü gözlemle öğrenilir (BİLİM-2 B)
+- **Karar 1:** başta yıldız ve türün kendi gövdesi bilinir. Kendi doğal uyduları yalnız silüettir. Öbür cisimler üç adımda öğrenilir: **tespit → takip (yörünge) → uzaktan tanıma**.
+- **Karar 2:** her gözlemevi kendi karosundan, kendi göğüne bakar: gece/gündüz, hava, hava kalınlığı, ufuk, yıldız parıltısı ve öne geçen cisim gerçek konumlardan hesaplanır. Havasız dünyada gündüz de çalışır. Sıvı üstündeki yüzer platform ışığın %85'ini tutar; sucul ve yeraltı türü yüzey tesisi kurar.
+- **Karar 3:** menzili donanım belirler: düz alet, optik teleskop, geniş alan kamerası (yalnız arama), tayfölçer (yalnız uzaktan tanıma), kızılötesi algılayıcı, radar, girişimölçer ögesi (iki ayrı karo). Çağ kilidi yoktur.
+- **Karar 4:** radar uzaklığı doğrudan ölçer. Radarsız yörünge için en az üç günlük konum yayı gerekir; beklerken gözlemevi başka cisme bakar.
+- **Karar 5:** oyuncu bir hedef seçebilir; arama ve takip ayrı ayrı kapatılabilir. Varsayılan ikisi de açıktır.
+- **Gizlilik:** tespit edilmemiş cisim devletin kendi kopyasında bile adsızdır; ona verilen emir, olmayan cisme verilen emirle aynı yanıtı alır. Yörüngesi ölçülmemiş cisim son görüldüğü yerde durur. Uzaktan tanıma yalnız sınıf verir (sıcaklık 10 K, basınç tek basamak, sıvı, kaya/gaz); yatak, canlı ve arazi yerinde numune ister.
+- **Sınır:** dünya üreticisinde kuyruklu yıldız ve çoklu yıldız yoktur; bu pakette icat edilmedi.
+- **Kanıt:** `tests/bilim2b.test.ts`, `src/sim/sky.ts`, `src/sim/skyReport.ts`.
+
+## DEC-0122 · 2026-12-25 · KABUL — Gözlem bilimi sınırlı, ileri gökbilim düzenek ister (BİLİM-2 B)
+- **Karar 1:** her cismin her adımı bilim havuzuna bir kez puan verir. Aynı ölçüm ikinci kez puan vermez; bütün gök, ağacın onda birinden azdır.
+- **Karar 2:** kimsenin beklemediği bilim artık birikmez: havuz dolu ve o bilimi isteyen araştırma yoksa laboratuvar üretmez. BİLİM-1'de bu birikim 120 günde 5 – 30 bin puana çıkıyordu.
+- **Karar 3:** üç yeni teknoloji (Kızılötesi gökbilim, Radyo ve radar gözlemi, Girişimölçer dizisi) birer donanım açar ve **deney düzeneği** ister: belirtilen donanım çalışan bir gözlemevinde takılı değilse araştırma başlamaz, süren araştırma durur. Kuyruğa alınabilir.
+- **Karar 4:** eski fiyatlar değişmedi; ilk uzay teknolojilerinin zamanı korunur.
+- **Kanıt:** `tests/bilim2b.test.ts`, `bench/bilim2/strategy/`.
+
+## DEC-0123 · 2026-12-25 · KABUL — Kayıt 25 → 26 (BİLİM-2 B)
+- **Karar 1:** o güne kadar her gözlemevi her cisme erişiyordu. Optiği bilen devletin duran gözlemevleri bu yüzden bir kez teleskopla gelir; erişim kaybolmaz.
+- **Karar 2:** bilinen cisimler, haritalar, puanlar, süren araştırma, depo ve emirler aynen kalır. Hiçbir gözlem emri verilmiş sayılmaz.
+- **Kayıt ve ağ:** kayıt ve şema 26, protokol 23. Rakip gözlem planını görmez.
+- **Kanıt:** `tests/bilim2b.test.ts` (BİLİM-1 koduyla yazılmış gerçek kayıt), `tests/bilim1c.test.ts` (eski kayıtların hepsi).

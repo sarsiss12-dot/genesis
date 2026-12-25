@@ -258,7 +258,7 @@ describe('E1 knowledge, views, saves', () => {
     const old = structuredClone(s) as unknown as { schema: number; bodies: Body[] };
     old.schema = 16;
     for (const b of old.bodies) { if (b.geology) b.geology = 2; for (const v of b.veins ?? []) delete v.ore; }
-    const text = createSave(old as never, []).replace(/"version":25/, '"version":16');
+    const text = createSave(old as never, []).replace(/"version":26/, '"version":16');
     const a = loadSave(text);
     expect(a.migratedFrom).toBe(16);
     for (const [k, b] of a.state.bodies.entries()) {
@@ -267,7 +267,7 @@ describe('E1 knowledge, views, saves', () => {
     }
     const once = createSave(a.state, []);
     expect(createSave(loadSave(once).state, [])).toBe(once);
-    expect(hashState(loadSave(once.replace(/"version":25/, '"version":16')).state)).toBe(hashState(a.state));
+    expect(hashState(loadSave(once.replace(/"version":26/, '"version":16')).state)).toBe(hashState(a.state));
     const v = home(s).veins![0]!;
     for (const bad of [undefined, { g: 0 }, { g: 900_000, with: [['gold', 200_000]] }, { g: 1000, with: [[v.resource, 5]] }, { g: 1000, with: [] }, { g: 1000, with: [['gold', 1], ['gold', 1]] }, { g: 1000, with: [['foo', 1]] }]) {
       v.ore = bad as never;

@@ -59,6 +59,7 @@ function useful(state: GameState, st: PoliticalState, g: Ground, u: Unlock): boo
       if (u.id === 'landLife') return !m.land && g.land;
       if (u.id === 'aquaLife') return !m.liquid && g.liquid;
       if (u.id === 'seaDig') return g.liquid && (m.liquid || hasTech(st, 'A_AQUA_LIFE'));
+      if (u.id === 'spectra') return g.plants.has('observatory');
       if (u.id === 'grown') return styleOf(st) === 'biological';
       if (u.id === 'aircraft') return m.land && g.bodies.some((b) => bodyBlock(b, 'air') === null);
       return true;

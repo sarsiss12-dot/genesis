@@ -250,6 +250,10 @@ export function suggestFit(state: GameState, st: PoliticalState, col: Colony, f:
         return [30, 'keşif menzili'];
       case 'detect':
         return [25, 'gök taraması'];
+      case 'sky':
+        // One element of an array alone resolves nothing: two tiles with an observatory are needed.
+        if (x.id === 'array' && land.filter((s) => (s.buildings.observatory ?? 0) > 0).length < 2) return [0, ''];
+        return [x.id === 'telescope' ? 32 : 24, 'gözlem menzili'];
     }
   };
   const list = FITS.filter((x) => fitKnown(st, x))

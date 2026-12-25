@@ -35,6 +35,7 @@ import { hasTech } from './researchState';
 import { widthNeed } from './complexes';
 import { techPath } from './finals';
 import { bottlenecks, idleTechs } from './researchNeeds';
+import { rigless } from './rigs';
 import { moves } from './species';
 import { complexAtSlot, freeFoot, macroSlots } from './macro';
 import { advised, figuresAt, readyTemplates, REDESIGN, revise } from './design';
@@ -231,9 +232,11 @@ export function aiCommands(state: GameState): Envelope[] {
       // KOMPLEKS-3: a full complex with free ground beside it waits only for the wider hull.
       if (!need.size) for (const id of closePrereqs(new Set(widthNeed(state, st)))) if (!hasTech(st, id)) need.add(id);
       const sim = structuredClone(rs);
-      const idle = rs.projects.length < teamsOf(rs) ? idleTechs(state, st) : new Set<string>();
+      const free = rs.projects.length < teamsOf(rs);
+      const idle = free ? idleTechs(state, st) : new Set<string>();
+      const barred = free ? rigless(state, st) : new Set<string>();
       for (let k = rs.projects.length; k < teamsOf(rs) && mine.length < AI_BUDGET; k++) {
-        const t = suggestResearch(sim, sim.focus, rate, need, idle);
+        const t = suggestResearch(sim, sim.focus, rate, need, idle, barred);
         if (!t) break;
         const env: Envelope = { issuer: st.id, cmd: { type: 'research', op: 'start', tech: t.id } };
         if (!validateCommand(state, env).ok) break;

@@ -23,14 +23,14 @@ import { BUILDING_TYPES, SCIENCE_POOLS } from '../sim/types';
 import { PROFILE_PERMILLE, TANK_T, tankProfile, type Fluid } from '../sim/fluids';
 import { applyGeology, assay, distributeLegacyStock, grantStarterGrid, guaranteeStarter, hasLayerPort } from '../sim/economy';
 import { closePrereqs, defaultFocus, newResearch, starterTechs, TECH } from '../sim/research';
-import { equipAll, fitKnown, FITS, sortFits } from '../sim/fits';
+import { addFit, equipAll, fitKnown, FITS, sortFits } from '../sim/fits';
 import { aiStyle, defaultStyle } from '../sim/architecture';
 import { targetTempK } from '../sim/environment';
 import { assignClimates, fittedGreenhouse } from '../sim/worldgen';
 import type { Body, Colony, PoliticalState, ResearchState, SciencePoints } from '../sim/types';
 
 export const SAVE_FORMAT = 'genesis-save';
-export const SAVE_VERSION = 25;
+export const SAVE_VERSION = 26;
 
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
@@ -486,8 +486,8 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
         const was = COST_V24[x.tech];
         if (was && SCIENCE_POOLS.some((p) => (was[p] ?? 0) !== (TECH.get(x.tech)!.cost[p] ?? 0))) x.cost = { ...was };
       }
-      equipAll(state, st);
-      const known = FITS.filter((f) => !f.flat && fitKnown(st, f));
+      equipAll(state, st, (f) => !BILIM2_FITS.has(f.id));
+      const known = FITS.filter((f) => !f.flat && !BILIM2_FITS.has(f.id) && fitKnown(st, f));
       for (const col of st.life?.colonies ?? [])
         for (const o of col.orders) {
           const fits = o.kind === 'build' && o.complex !== undefined && o.module === undefined ? known.filter((f) => f.types.includes(o.building!)).map((f) => f.id) : [];
@@ -496,7 +496,24 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
     }
     return save;
   },
+  /**
+   * v25 -> v26 (BİLİM-2, DEC-0123): observatories see with instruments. Until now any of them reached every body; a state
+   * that knows optics keeps that reach: its standing observatories come with the telescope it can build. What was seen,
+   * tracked and mapped, the points and the running projects stay as they are; no order is given.
+   */
+  25: (save) => {
+    const state = save.state as unknown as GameState;
+    (state as unknown as { schema: number }).schema = 26;
+    for (const st of state.states) {
+      const f = FITS.find((x) => x.id === 'telescope')!;
+      if (!fitKnown(st, f)) continue;
+      for (const b of state.bodies) for (const s of b.sectors) if (s.owner === st.id) for (const c of s.macro ?? []) for (const m of c.modules) if (m.type === 'observatory') addFit(m, f.id);
+    }
+    return save;
+  },
 };
+/** Equipment that came with BİLİM-2: no save from before could have it. */
+const BILIM2_FITS: ReadonlySet<string> = new Set(['telescope', 'infrared', 'radar', 'array']);
 /** Prices of save version 24 where they differ from today's (running projects keep them). */
 const COST_V24: Readonly<Record<string, Partial<SciencePoints>>> = {
   A_HUSBANDRY: { bio: 80 },

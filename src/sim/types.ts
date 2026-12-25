@@ -323,6 +323,8 @@ export interface PoliticalState {
    * save, every body known). See sim/sky.ts for the levels.
    */
   sky?: Record<string, SkyEntry>;
+  /** BİLİM-2: what the player wants of the observatories (absent: they search and measure on their own). */
+  skyPlan?: SkyPlan;
   /** F6.0: vehicle designs, groups and the production style (absent: none yet; mechanical). */
   vehicles?: VehicleBook;
   /**
@@ -356,6 +358,8 @@ export const FIT_IDS = [
   'ecoStation', 'greenhouse', 'bioreactor', 'membrane', 'sorbent', 'incubator',
   'sampleDesk', 'landRig', 'seaRig', 'drill', 'intake', 'furnace', 'lathe', 'separator', 'racks', 'panel', 'highRack', 'microscope',
   'spyglass', 'hydrophone', 'wideCam', 'gauges', 'spectrograph',
+  // BİLİM-2: ways of seeing an observatory can be given (sim/sky).
+  'telescope', 'infrared', 'radar', 'array',
 ] as const;
 export type FitId = (typeof FIT_IDS)[number];
 
@@ -712,6 +716,19 @@ export type KnownMap = Record<string, number[]>;
 export interface SkyEntry {
   level: 0 | 1 | 2 | 3;
   progress: number;
+  /** BİLİM-2: tick of the last look at it. */
+  seen?: number;
+  /** While its orbit is being measured: the first position of the arc; radar has given its distance. */
+  since?: number;
+  ranged?: true;
+  /** Level 3: characterised from afar (its light was taken apart). */
+  read?: true;
+}
+/** BİLİM-2: orders to the observatories: a body to work on first; `false` switches a part of their own round off. */
+export interface SkyPlan {
+  target?: Id;
+  scan?: false;
+  track?: false;
 }
 
 /**
@@ -1067,7 +1084,7 @@ export type Depletion = 'finite' | 'long' | 'infinite';
 
 export interface GameState {
   /** 2 since F1.0 (underground slots), 6 since F3.0 (colonies, fauna, soil), 7 since F4.0 (local economy); older saves are migrated. */
-  schema: 25;
+  schema: 26;
   config: WorldConfig;
   tick: number;
   /**

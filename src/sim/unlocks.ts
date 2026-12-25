@@ -33,6 +33,7 @@ export const ABILITIES = {
   landLife: { tech: 'A_LAND_LIFE', name: 'Karada kapalı yerleşim (sucul tür)', rule: 'research.canCrossBuild' },
   aquaLife: { tech: 'A_AQUA_LIFE', name: 'Deniz tabanında basınçlı yerleşim (kara türü)', rule: 'research.canCrossBuild' },
   orbits: { tech: 'C_CELESTIAL', name: 'Yörünge belirleme ve sürekli takip', rule: 'sky.observeHour' },
+  spectra: { tech: 'C_ASTRONOMY', name: 'Cisimleri uzaktan tanıma', rule: 'sky.nextStep' },
   vehicles: { tech: VEHICLE_TECH, name: 'Araç tasarımı ve üretimi', rule: 'vehicles.designIssues' },
   grown: { tech: 'A_BIOMASS', name: 'Yetiştirilen araçlar ve endüstriyel biyokütle', rule: 'vehicles.designIssues' },
   aircraft: { tech: 'C_FLIGHT', name: 'Uçak sınıfı', rule: 'vehicles.designIssues' },

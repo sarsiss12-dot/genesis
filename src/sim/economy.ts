@@ -46,7 +46,8 @@ import { generateName } from './names';
 import { nextFloat } from './rng';
 import { maxUndergroundSlots, UNDERGROUND_BUILDINGS } from './constants';
 import type { TickEvent } from './events';
-import { observationMilli, observeHour } from './sky';
+import { observeHour, scopesOf, SKY_TOOLS, type Scope } from './sky';
+import { rigless } from './rigs';
 import { dockDemand, DOCK_CHARGE_KW, spawnSector, vehicleHour, vehicleProductionHour, statsOf } from './vehicles';
 import { hasTech } from './researchState';
 import { collectNeed, planCollect, type CollectPlan } from './collect';
@@ -1013,7 +1014,7 @@ export function labInput(body: Body, st: PoliticalState, col: Colony, g: GridRes
     if (sec.owner !== st.id) continue;
     for (const layer of ['surface', 'underground'] as const) {
       const m = layerMap(sec, layer);
-      for (const b of LAB_TYPES) if (m[b]) labs.push({ building: b, count: m[b]!, power: powerAt(g, sec.index, 'lab', layer), condition: 1000 - sec.damage, sci: tileRate(sec, b, 'science', layer), ...(b === 'observatory' ? { detect: tileRate(sec, b, 'detect', layer) } : {}), share: crewShare(col, b, sec.index) });
+      for (const b of LAB_TYPES) if (m[b]) labs.push({ building: b, count: m[b]!, power: powerAt(g, sec.index, 'lab', layer), condition: 1000 - sec.damage, sci: tileRate(sec, b, 'science', layer), ...(b === 'observatory' ? { detect: tileRate(sec, b, 'detect', layer), sector: sec.index, tools: Object.fromEntries(SKY_TOOLS.map((t) => [t, fittedUnits(sec, b, t, layer)] as const).filter(([, n]) => n > 0)) } : {}), share: crewShare(col, b, sec.index) });
     }
   }
   return { labs, staffing: f.staffing.science, population: f.population, tick, ...(col.kits ? { kit: kitRate(col, 'lab') } : {}) };
@@ -2707,7 +2708,8 @@ export function updateEconomy(state: GameState, hour: number, events: TickEvent[
   if (hour % 1440 === 0) for (const b of state.bodies) for (const q of b.sectors) if (q.drawn) brineDay(q);
   for (const st of state.states) {
     if (!st.life) continue;
-    let observe = 0;
+    const scopes: Scope[] = [];
+    const quiet: SciencePoints = zeroPoints();
     let atWork = 0;
     let open = false;
     const found: SciencePoints = zeroPoints();
@@ -2732,19 +2734,25 @@ export function updateEconomy(state: GameState, hour: number, events: TickEvent[
       grids.set(col.bodyId, plan.grid);
       const labs = labInput(body0(state, col), st, col, plan.grid, f, hour);
       const got = labOutput(st, labs);
-      for (const p of SCIENCE_POOLS) found[p] += got[p];
+      const plain = labOutput(st, { ...labs, labs: [] });
+      for (const p of SCIENCE_POOLS) {
+        found[p] += got[p];
+        quiet[p] += plain[p];
+      }
       atWork += labsAtWork(st, labs);
       open ||= labs.population >= OPEN_RATE_MIN_POP;
-      observe += observationMilli(st, labs);
+      if (st.sky) scopes.push(...scopesOf(st, body0(state, col), labs));
       powerAlert(st, col, plan.grid, events, state.tick);
       if (hour % ZONE_PERIOD_TICKS === 0 && col.zones.length) zoneAutomation(state, st, col, f, events);
       if (hour % 1440 === 0) for (const z of col.zones) z.spent = 0;
     }
     // F5.0-07: operating observatories scan the sky (detection, orbit tracking, facing-side mapping).
-    const watched = st.sky && observe > 0 ? observeHour(state, st, observe, events) : null;
+    const watched = scopes.length ? observeHour(state, st, scopes, events) : null;
     // BİLİM-1: one research hour of the whole state: what all its laboratories found and can work in.
     if (st.research) {
-      researchHour(st, found, events, capacityFor(atWork, open));
+      // BİLİM-2: with enough on record and nobody asking, a laboratory writes nothing more down (it used to pile up for good).
+      for (const p of SCIENCE_POOLS) if (!wantsPool(st.research, p)) found[p] = quiet[p];
+      researchHour(st, found, events, capacityFor(atWork, open), rigless(state, st));
       for (const col of st.life.colonies) labsRest(st, col, body0(state, col), watched !== null);
     }
     // F6.0: vehicle upkeep, docks and tasks.

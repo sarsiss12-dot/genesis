@@ -13,7 +13,7 @@ import { UNDERGROUND_BUILDINGS } from './constants';
 import type { BuildingType, FitId, GameState, Id, MacroModule, MaterialMap, PoliticalState, Sector } from './types';
 import { FIT_IDS } from './types';
 
-export type FitUse = 'mine' | 'collect' | 'refine' | 'solar' | 'battery' | 'storage' | 'farm' | 'wild' | 'pump' | 'landBuild' | 'seaBuild' | 'survey' | 'landSight' | 'seaSight' | 'science' | 'detect' | 'separate';
+export type FitUse = 'mine' | 'collect' | 'refine' | 'solar' | 'battery' | 'storage' | 'farm' | 'wild' | 'pump' | 'landBuild' | 'seaBuild' | 'survey' | 'landSight' | 'seaSight' | 'science' | 'detect' | 'separate' | 'sky';
 export type FitScope = 'plant' | 'colony' | 'state';
 export interface FitDef {
   id: FitId;
@@ -54,9 +54,13 @@ export const FITS: readonly FitDef[] = [
   F('microscope', 'Elektron mikroskobu', 'B_MATERIALS', ['techlab'], 'science', 'plant', 250, { steel: 4, components: 4 }, 2000, 'Malzemenin iç yapısını gösterir; takılı teknik laboratuvar %25 fazla veri üretir'),
   F('spyglass', 'Optik donatım tezgâhı', 'C_OPTICS', ['admin', 'observatory', 'storage'], 'landSight', 'state', 1000, { silicate: 6, components: 2 }, 1500, 'Karadaki ekiplere optik takım verir: bir karo daha uzağı görürler'),
   F('hydrophone', 'Sonar donatım tezgâhı', 'C_SONAR', ['admin', 'observatory', 'storage', 'biolab'], 'seaSight', 'state', 1000, { silicate: 6, components: 2 }, 1500, 'Sıvıdaki ekiplere dinleme takımı verir: bir karo daha uzağı algılarlar'),
-  F('wideCam', 'Geniş alan kamerası', 'C_CELESTIAL', ['observatory'], 'detect', 'plant', 1000, { silicate: 6, components: 3 }, 1800, 'Göğün geniş parçasını bir kerede çeker; takılı gözlemevi cisimleri iki kat hızlı bulur'),
+  F('wideCam', 'Geniş alan kamerası', 'C_CELESTIAL', ['observatory'], 'detect', 'plant', 1000, { silicate: 6, components: 3 }, 1800, 'Göğün geniş parçasını bir kerede çeker: bilinmeyen cisimleri aramaya katılır, soluk uyduları da bulur'),
   F('gauges', 'Hassas ölçüm takımı', 'C_INSTRUMENTS', ['biolab', 'techlab', 'observatory'], 'science', 'plant', 100, { wire: 2, components: 2 }, 1200, 'Ayarlı terazi, sayaç ve kayıtçı; takılı laboratuvar veya gözlemevi %10 fazla veri üretir'),
-  F('spectrograph', 'Tayfölçer', 'C_ASTRONOMY', ['observatory'], 'science', 'plant', 250, { silicate: 6, components: 4 }, 2200, 'Işığı bileşenlerine ayırır; takılı gözlemevi %25 fazla veri üretir'),
+  F('spectrograph', 'Tayfölçer', 'C_ASTRONOMY', ['observatory'], 'science', 'plant', 250, { silicate: 6, components: 4 }, 2200, 'Işığı bileşenlerine ayırır: yörüngesi ölçülmüş cismin sıcaklığı, atmosferi ve yüzey sıvısı uzaktan okunur; takılı gözlemevi %25 fazla veri üretir'),
+  F('telescope', 'Optik teleskop', 'C_OPTICS', ['observatory'], 'sky', 'plant', 0, { silicate: 12, steel: 4, components: 2 }, 2000, 'Büyük ayna: soluk uydulara ulaşır, izlediği cisimden iki kat ışık toplar, yakın gezegenlerin yüzünü haritalar'),
+  F('infrared', 'Kızılötesi algılayıcı', 'C_INFRARED', ['observatory'], 'sky', 'plant', 0, { copper: 6, components: 6 }, 2400, 'Isıyı görür: karanlık asteroitleri bulur, bulutun ve gündüzün altında da çalışır'),
+  F('radar', 'Radar ve radyo çanağı', 'C_RADIO', ['observatory'], 'sky', 'plant', 0, { steel: 24, wire: 8, components: 4 }, 3000, 'Yakın cisme sinyal yollar ve yankısını dinler: gündüz, bulut ve yıldız parıltısı engellemez; uzaklığı doğrudan ölçer'),
+  F('array', 'Girişimölçer ögesi', 'C_ARRAY', ['observatory'], 'sky', 'plant', 0, { silicate: 10, wire: 10, components: 6 }, 2800, 'İki ayrı karodaki gözlemevi tek dev ayna gibi çalışır: en küçük ve en uzak cisimler; tek başına işe yaramaz'),
 ];
 export const FIT: ReadonlyMap<FitId, FitDef> = new Map(FITS.map((f) => [f.id, f]));
 /** Plain record of the hot lookups (every plant, every hour). */
@@ -159,9 +163,9 @@ export const gearRate = (st: Pick<PoliticalState, 'research'>, use: Gear): numbe
  * Equip everything a state owns with what its technologies open: the founders' settlement (they brought what they knew) and,
  * once, the plants of a save from before BİLİM-1, whose technologies then worked everywhere at once. Nothing else calls it.
  */
-export function equipAll(state: Pick<GameState, 'bodies'>, st: PoliticalState): void {
+export function equipAll(state: Pick<GameState, 'bodies'>, st: PoliticalState, only: (f: FitDef) => boolean = () => true): void {
   if (!st.research) return;
-  const known = FITS.filter((f) => fitKnown(st, f));
+  const known = FITS.filter((f) => fitKnown(st, f) && only(f));
   for (const b of state.bodies) {
     const land = b.sectors.filter((s) => s.owner === st.id);
     for (const s of land) {
@@ -199,4 +203,11 @@ export function clampDeep(sec: Sector): [FitId, number][] {
     }
   }
   return lost;
+}
+
+/** BİLİM-2: tiles of a state on which a plant of a type with this equipment stands and is switched on. */
+export function riggedTiles(state: Pick<GameState, 'bodies'>, owner: Id, t: BuildingType, f: FitId): number {
+  let n = 0;
+  for (const b of state.bodies) for (const s of b.sectors) if (s.owner === owner && (s.buildings[t] ?? 0) > 0 && fittedUnits(s, t, f) > 0) n++;
+  return n;
 }

@@ -13,6 +13,7 @@ import { BUILDING_STYLE } from './render';
 import { FIT } from '../sim/fits';
 import { colonyFlows } from '../sim/life';
 import { bottlenecks, idleTechs } from '../sim/researchNeeds';
+import { rigless } from '../sim/rigs';
 import {
   BRANCHES,
   chainFor,
@@ -523,7 +524,7 @@ export function renderResearch(panel: HTMLElement, state: GameState, viewer: Id,
   // What eases a shortage here, with its reason (the AI reads the same); a team is free only then.
   const why = new Map<string, string>();
   if (rs.projects.length < slots) for (const b of bottlenecks(state, st, (c) => colonyFlows(state, st, c))) for (const id of techPath(st, [b.tech])) if (!why.has(id)) why.set(id, b.why);
-  const sug = rs.projects.length < slots || !rs.projects.length ? suggestResearch(rs, rs.focus, rep.rate, new Set([...wide, ...why.keys()]), idleTechs(state, st)) : null;
+  const sug = rs.projects.length < slots || !rs.projects.length ? suggestResearch(rs, rs.focus, rep.rate, new Set([...wide, ...why.keys()]), idleTechs(state, st), rigless(state, st)) : null;
   if (sug) {
     const c = act.appendChild(el('div', 'rs-sug'));
     c.dataset.role = 'suggestion';

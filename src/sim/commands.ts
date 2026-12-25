@@ -15,7 +15,7 @@ import { claimPreview, placeClaim } from './claim';
 import { applyTarget, targetBlock } from './mining';
 import { blockedReason, blockedText, buildCost, canBuildIn, designOf, excavateCost } from './speciesRules';
 import { CLASSIC_BUILDINGS, EXCAVATE_MAX_DAMAGE, maxUndergroundSlots, UNDERGROUND_BUILDINGS } from './constants';
-import { applyResearch, FOCI, RESEARCH_OPS, researchBlock, type ResearchOp } from './research';
+import { applyResearch, FOCI, RESEARCH_OPS, researchBlock, TECH, type ResearchOp } from './research';
 import { buildPreview, deepScanLock, unitSurveyTicks, cancelOrder, canonicalMats, demolishPreview, excavatePreview, lockedReason, placeOrder, rangeSectors, MAX_TEMPLATES, templatePreview, zoneName, zoneOverlaps, BUILD_WORK, DEMOLISH_WORK_PERMILLE } from './economy';
 import { applyDemolish, applyPlan, applyToggle, COMPLEX_TEMPLATE_IDS, demolishComplexPreview, planFound, planGrow, planModules, planRaise, planTemplate, toggleBlock, type ComplexPlan, type ComplexTemplate, type ModulePick } from './complexes';
 import { MACRO_SLOTS, MODULES_PER_SLOT } from './macro';
@@ -24,7 +24,8 @@ import { FIT_IDS, type FitId } from './types';
 import { applyFit, applyRole, planFit, planRole } from './fitOrders';
 import { wrapTurns } from './dmath';
 import { findBody } from './orbit';
-import { skyLevel } from './sky';
+import { rigShort } from './rigs';
+import { applyObserve, observeBlock, skyLevel } from './sky';
 import { sightFn } from './sight';
 import { mapsFn } from './knowledge';
 import { nearestUnknown, retargetExplorer } from './explore';
@@ -113,6 +114,8 @@ export type Command =
   /** F4.0-07: create, change or remove a zone. */
   /** F5.0-04: research projects (start/queue/cancel/pause/resume a technology) and the priority profile. */
   | { type: 'research'; op: ResearchOp; tech?: string; focus?: ResearchFocus }
+  /** BİLİM-2: orders to the observatories: a body to work on first (null: none), their own search and tracking on or off. */
+  | { type: 'observe'; target?: Id | null; scan?: boolean; track?: boolean }
   /** F6.0: vehicle design, production, retrofit, orders and groups (see vehicles.ts). */
   | VehicleCommand
   | TeamCommand
@@ -291,6 +294,12 @@ export function validateShape(env: unknown): Validation {
       if (c.op === 'prio') return c.focus === undefined || FOCI.includes(c.focus as ResearchFocus) ? ok : fail(`research.focus must be one of ${FOCI.join(', ')}`);
       if (c.op === 'focus' ? !FOCI.includes(c.focus as ResearchFocus) : typeof c.tech !== 'string' || c.tech.length > 32) return fail(c.op === 'focus' ? `research.focus must be one of ${FOCI.join(', ')}` : 'research.tech must be a technology id');
       return ok;
+    case 'observe': {
+      const keys = (['target', 'scan', 'track'] as const).filter((k) => c[k] !== undefined);
+      if (keys.length !== 1) return fail('observe needs exactly one of target, scan, track');
+      if (keys[0] === 'target' ? c.target !== null && !isSafeInt(c.target) : typeof c[keys[0]!] !== 'boolean') return fail(`observe.${keys[0]!} malformed`);
+      return ok;
+    }
     case 'setTarget':
       if (!isSafeInt(c.bodyId)) return fail('setTarget.bodyId must be an integer');
       if (!MATERIALS.includes(c.material as Material)) return fail('setTarget.material unknown');
@@ -642,7 +651,14 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
     }
     case 'research': {
       if (issuer === 'host') return fail('research must be issued by a state');
-      const why = researchBlock(state.states.find((s) => s.id === issuer)!, cmd.op, cmd.tech, cmd.focus);
+      const st = state.states.find((s) => s.id === issuer)!;
+      // BİLİM-2: started only where its equipment stands; it may wait in the queue until then.
+      const why = researchBlock(st, cmd.op, cmd.tech, cmd.focus) ?? (cmd.op === 'start' ? rigShort(state, st, TECH.get(cmd.tech!)!) : null);
+      return why ? fail(why) : ok;
+    }
+    case 'observe': {
+      if (issuer === 'host') return fail('observe must be issued by a state');
+      const why = observeBlock(state, state.states.find((s) => s.id === issuer)!, cmd);
       return why ? fail(why) : ok;
     }
     case 'haul': {
@@ -779,6 +795,9 @@ export function applyCommand(state: GameState, env: Envelope): void {
     }
     case 'research':
       applyResearch(state.states.find((s) => s.id === issuer)!, cmd.op, cmd.tech, cmd.focus);
+      return;
+    case 'observe':
+      applyObserve(state.states.find((s) => s.id === issuer)!, cmd);
       return;
     case 'setLabor': {
       const col = colonyOf(state.states.find((s) => s.id === issuer)!, cmd.bodyId)!;

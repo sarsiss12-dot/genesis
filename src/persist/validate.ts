@@ -92,7 +92,7 @@ export function validateState(s: unknown): string[] {
   const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   if (!isObj(s)) return ['state is not an object'];
   const st = s as unknown as GameState;
-  if (st.schema !== 25) e.push(`unsupported state schema ${String(st.schema)}`);
+  if (st.schema !== 26) e.push(`unsupported state schema ${String(st.schema)}`);
   if (!isObj(st.config)) e.push('config missing');
   else e.push(...validateConfig(st.config).map((x) => `config: ${x}`));
   if (!isInt(st.tick)) e.push('tick must be a non-negative integer');
@@ -265,7 +265,14 @@ export function validateState(s: unknown): string[] {
         for (const [k, v] of Object.entries(x.sky)) {
           const b = st.bodies.find((y) => String(y.id) === k);
           if (!b || b.kind === 'star' || !isObj(v) || ![0, 1, 2, 3].includes(v.level as number) || !isInt(v.progress)) e.push(`state ${x.id}: bad sky entry for body ${k}`);
+          else if (['seen', 'since'].some((q) => v[q] !== undefined && (!isInt(v[q]) || (v[q] as number) > st.tick)) || (v.since !== undefined && v.level !== 2) || (v.ranged !== undefined && (v.ranged !== true || v.since === undefined)) || (v.read !== undefined && (v.read !== true || v.level !== 3))) e.push(`state ${x.id}: bad sky record of body ${k}`);
         }
+    }
+    if (x.skyPlan !== undefined) {
+      const p = x.skyPlan as unknown as Record<string, unknown>;
+      const ok = isObj(p) && x.sky !== undefined && Object.keys(p).length > 0 && Object.keys(p).every((k) => ['target', 'scan', 'track'].includes(k)) && [p.scan, p.track].every((v) => v === undefined || v === false);
+      // A body the state does not know of cannot be aimed at.
+      if (!ok || (p.target !== undefined && !st.bodies.some((b) => b.id === p.target && b.kind !== 'star' && (x.sky?.[String(b.id)]?.level ?? 0) > 0))) e.push(`state ${x.id}: bad observing plan`);
     }
     // F5.1-01: last-seen records (species worlds only; at most 64; tick never in the future).
     if (x.seen !== undefined) {
