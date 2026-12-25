@@ -144,6 +144,23 @@ describe('BİLİM-2 B: stages', () => {
     expect(sightOf(pos(1e8, 0, 5e7, 0), w.body, t, star, [c])).toMatchObject({ visible: false, why: 'behind' });
     expect(sightOf(pos(-3e8, 1e6, 0, 5e7), w.body, t, star, [c])).toMatchObject({ visible: false, why: 'glare' });
   });
+  it('far from its star a cold world sees the inner planets: the glare and the bright day shrink with the starlight', () => {
+    const w = world();
+    const star = w.s.state.bodies.find((b) => b.kind === 'star')!;
+    const t = others(w).find((b) => b.kind === 'planet')!;
+    // The target stands 3 degrees from the star.
+    const pos = new Map([[w.body.id, { x: 0, y: 0 }], [t.id, { x: 2e9, y: 1.05e8 }], [star.id, { x: 3e9, y: 0 }]]);
+    const cold = { ...w.body, climate: { ...w.body.climate!, fluxPermille: 3 } } as Body;
+    expect(sightOf(pos, w.body, t, star, []).why).toBe('glare');
+    expect(sightOf(pos, cold, t, star, []).visible).toBe(true);
+    const land = w.body.sectors.find((q) => q.elevationM >= w.body.seaLevelM)!.index;
+    const day = Array.from({ length: 60 }, (_, k) => k * 60).filter((k) => siteSky(w.body, land, k).sun);
+    expect(day.length).toBeGreaterThan(0);
+    expect(Math.max(...day.map((k) => siteSky(w.body, land, k).light))).toBe(0);
+    const dim = Math.max(...day.map((k) => siteSky(cold, land, k).light));
+    expect(dim).toBeGreaterThan(200);
+    expect(dim).toBeLessThanOrEqual(500);
+  });
   it('from afar only classes are read; what lies in the ground stays unknown', () => {
     const w = world();
     const b = others(w).find((x) => x.climate && x.sectors.length)!;

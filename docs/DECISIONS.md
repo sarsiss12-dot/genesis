@@ -997,6 +997,7 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Karar 3:** menzili donanım belirler: düz alet, optik teleskop, geniş alan kamerası (yalnız arama), tayfölçer (yalnız uzaktan tanıma), kızılötesi algılayıcı, radar, girişimölçer ögesi (iki ayrı karo). Çağ kilidi yoktur.
 - **Karar 4:** radar uzaklığı doğrudan ölçer. Radarsız yörünge için en az üç günlük konum yayı gerekir; beklerken gözlemevi başka cisme bakar.
 - **Karar 5:** oyuncu bir hedef seçebilir; arama ve takip ayrı ayrı kapatılabilir. Varsayılan ikisi de açıktır.
+- **Karar 6 (kabulde eklendi):** parıltı ve gündüz, o dünyanın aldığı yıldız ışığıyla küçülür. İlk hâlinde yıldızından uzak soğuk dünyaların (metan türleri) göğünde bütün iç gezegenler sürekli "parıltıda" kalıyor, oyuncu kendi uydusundan başka cisim bulamıyordu.
 - **Gizlilik:** tespit edilmemiş cisim devletin kendi kopyasında bile adsızdır; ona verilen emir, olmayan cisme verilen emirle aynı yanıtı alır. Yörüngesi ölçülmemiş cisim son görüldüğü yerde durur. Uzaktan tanıma yalnız sınıf verir (sıcaklık 10 K, basınç tek basamak, sıvı, kaya/gaz); yatak, canlı ve arazi yerinde numune ister.
 - **Sınır:** dünya üreticisinde kuyruklu yıldız ve çoklu yıldız yoktur; bu pakette icat edilmedi.
 - **Kanıt:** `tests/bilim2b.test.ts`, `src/sim/sky.ts`, `src/sim/skyReport.ts`.

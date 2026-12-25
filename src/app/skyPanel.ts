@@ -423,7 +423,7 @@ function sitesCard(box: HTMLElement, state: GameState, st: PoliticalState, u: Sk
     r.appendChild(icon(s.halt === 'power' ? 'energy' : s.halt === 'crew' ? 'people' : 'focus', 18));
     const d = r.appendChild(el('div'));
     d.appendChild(el('small', undefined, `Karo ${s.sector}${s.sea ? ' · yüzer platform' : ''} · ${s.count} gözlemevi`));
-    const now = s.halt ? HALT[s.halt] : s.sky.air && s.sky.sun ? (s.tools.includes('radar') || s.tools.includes('infrared') ? 'gündüz: radar ve kızılötesi çalışır' : 'gündüz: gece başlar') : s.sky.light <= 0 ? `${SKY_WEATHER[s.sky.weather]}: gök kapalı` : s.sky.air ? `gece, ${SKY_WEATHER[s.sky.weather]} · ışığın %${Math.floor(s.sky.light / 10)}'i geçiyor` : 'havasız gök: her saat açık';
+    const now = s.halt ? HALT[s.halt] : s.sky.air && s.sky.sun && s.sky.light === 0 ? (s.tools.includes('radar') || s.tools.includes('infrared') ? 'gündüz: radar ve kızılötesi çalışır' : 'gündüz: gece başlar') : s.sky.light <= 0 ? `${SKY_WEATHER[s.sky.weather]}: gök kapalı` : s.sky.air ? `${s.sky.sun ? 'sönük gündüz' : 'gece'}, ${SKY_WEATHER[s.sky.weather]} · ışığın %${Math.floor(s.sky.light / 10)}'i geçiyor` : 'havasız gök: her saat açık';
     d.appendChild(el('span', undefined, now));
     d.appendChild(el('small', undefined, s.tools.length ? s.tools.map((x) => FIT.get(x)!.name).join(', ') : 'donanımsız: yalnız yakın gezegen ve büyük uydular'));
     if (s.halt) {

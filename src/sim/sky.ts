@@ -60,8 +60,12 @@ export function observationMilli(st: Pick<PoliticalState, 'research'>, inp: LabI
 
 /** Integer floor(log2(x)) + 1 for x >= 1 (bit length): engine-independent. */
 const bits = (x: number) => (x < 1 ? 1 : 32 - Math.clz32(Math.min(0x7fffffff, Math.floor(x))));
-/** Within this cosine of the star's direction a body is lost in glare (about 10°). */
+/** Within this cosine of the star's direction a body is lost in glare (about 10°) in a sky as bright as one Earth has. */
 export const GLARE_COS = 0.985;
+/** Far out the star is a faint point: the cone round it shrinks with its light (Neptune: a third of a degree). */
+const glareCos = (from: Body): number => 1 - ((1 - GLARE_COS) * Math.min(1000, from.climate?.fluxPermille ?? 1000)) / 1000;
+/** Permille of the sky that stays open by day under air: nothing, unless the star gives less than a twenty-fifth of the light Earth gets. */
+const dimDay = (body: Body): number => Math.floor(Math.max(0, 1000 - (body.climate?.fluxPermille ?? 1000) * 25) / 2);
 
 interface Sight {
   dist: number;
@@ -85,7 +89,7 @@ export function sightOf(pos: Map<Id, { x: number; y: number }>, from: Body, to: 
     const sy = s.y - a.y;
     const sd = Math.sqrt(sx * sx + sy * sy);
     // Lost in the star's glare (and the star itself blocks a body right behind it).
-    if (sd > 0 && (dx * sx + dy * sy) / (dist * sd) > GLARE_COS) {
+    if (sd > 0 && (dx * sx + dy * sy) / (dist * sd) > glareCos(from)) {
       visible = false;
       why = 'glare';
     }
@@ -181,8 +185,8 @@ export function siteSky(body: Body, sector: number, tick: number): SiteSky {
   const k = THROUGH[weather];
   const calm = sea ? AFLOAT : 1000;
   return {
-    // By day the bright air hides every star; the infrared still finds something.
-    light: sun ? 0 : Math.floor((Math.min(1000, clear) * k[0] * calm) / 1_000_000),
+    // By day the bright air hides every star (not where the star itself is faint); the infrared still finds something.
+    light: Math.floor((Math.min(1000, clear) * k[0] * calm * (sun ? dimDay(body) : 1000)) / 1_000_000_000),
     infra: Math.floor((Math.min(1000, clear) * k[1] * calm * (sun ? 500 : 1000)) / 1_000_000_000),
     radio: k[2],
     sun,

@@ -149,7 +149,7 @@ function targetOf(state: GameState, st: PoliticalState, b: Body, lv: SkyLevel, p
     if (!aboveHorizon(s, sight.back, timeAt(state.tick))) continue;
     up = true;
     const sky = siteSky(s.body, s.sector!, state.tick);
-    if (!sky.air || !sky.sun) dark = true;
+    if (!sky.air || !sky.sun || sky.light > 0) dark = true;
     if (sky.light > 0) clear = true;
     line.now += effortOf(s, sky, step, h, sight, n).work;
   }
