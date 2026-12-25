@@ -2,6 +2,24 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — BİLİM-2 (geliştirme dalında; dağıtılmadı)
+
+### Eklendi
+- **Gözlemle öğrenilen gökyüzü (DEC-0121):** her cisim tespit, yörünge ve uzaktan tanıma adımlarından geçer. Gece, hava, ufuk, parıltı ve örtülme gözlemi etkiler.
+- **Altı gözlem aleti:** teleskop, geniş alan kamerası, tayfölçer, kızılötesi, radar ve girişimölçer; üç yeni teknoloji ve deney düzeneği şartı.
+- **Gökyüzü ekranı (DEC-0124):** bilinen sistemin grafiği, cisim kartları, gözlem emri, arama ve takip otomasyonu, bekleme nedeni ve çözüm düğmesi.
+
+### Değişti
+- Yörüngesi ölçülmemiş cisim haritada son görüldüğü yerde durur.
+- Kimsenin beklemediği puan artık birikmez; laboratuvarın işçisi başka işe geçer (DEC-0122).
+- Bilim önerisi, deney düzeneği isteyen teknolojileri sona koyar.
+- Kayıt ve şema 26, ağ protokolü 23. Eski gözlemevleri bir kez teleskopla gelir.
+
+### Düzeltildi
+- YZ devleti kendini besleyemeyeceği dünyada başlayıp eriyordu (DEC-0120).
+- Bulunmamış ana gezegenin kimliği ağ paketinde görünüyordu.
+- Yıldızından uzak soğuk dünyalarda iç gezegenler hiç bulunamıyordu.
+
 ## [Yayınlanmamış] — BİLİM-1 (geliştirme dalında; dağıtılmadı)
 
 ### Eklendi

@@ -451,13 +451,26 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 
 ## KI-0080 · AÇIK · Orta — BİLİM-1 kalanları
 - Gerçek Android, gerçek ağ ve gerçek yeni oyuncu denemesi KOŞULMADI (KI-0001, KI-0002). Araştırma ekranı yalnız emülasyonda denendi.
-- **Bütün ağaç bitince puanların kullanımı kalmıyor.** 50.000 kişide ağaç 21 – 28 günde, 3.000 kişide 41 – 81 günde bitiyor; bir yıl sonunda her havuzda 15 – 28 bin puan birikiyor. BİLİM-2'nin yeni teknolojileri bu puanı kullanmalı (BIL2-02).
+- ~~Bütün ağaç bitince puanların kullanımı kalmıyor. 50.000 kişide ağaç 21 – 28 günde, 3.000 kişide 41 – 81 günde bitiyor; bir yıl sonunda her havuzda 15 – 28 bin puan birikiyor. BİLİM-2'nin yeni teknolojileri bu puanı kullanmalı (BIL2-02).~~ **KISMEN ÇÖZÜLDÜ** (BİLİM-2, DEC-0122): puan artık birikmiyor; ağacın erken bitmesi KI-0081'de.
 - **Bir ağaca öncelik vermek geçici bir üstünlük.** İlk 2 – 6 haftada belirgin; ağaç bitince üç strateji de aynı yere varır.
 - Hafif alaşım: 500.000 kişilik kolonide araştırma değil alüminyum bekletiyor (kara, 45 günde 50 tonun 47'si; sucul 901 saat). 3.000 kişilik kolonide kara `b` 60 günde 29/50; `l1-a` ve `t1-a-b` LOJİSTİK-1.1'e göre %5 – %8 geç (774 → 816, 755 → 816 saat).
 - Bor kimyalı 3.000 kişilik kolonide (`saha`) araştırma erken bitince ekip önce toplayıcıyı kuruyor; ilk yapısal alaşım 325 → 517 saat.
 - Taşıma işi arttı: 50.000 kişilik kara kolonide 40 günde 58 bin → 114 bin kişi-saat; ekipler araştırma için daha çok malzeme taşıyor. Bekleme p95 2 → 9 saat. Kriz veya durma yok.
 - Biyoorganik sucul 3.000 kişilik kolonide (`l1-b`) 40 günde üretim %22 az, bekleme p95 38 → 58 saat (IND21-10'daki taşıyıcı sorunuyla aynı koloni).
-- **YZ türü kendini besleyemeyeceği dünyada başlayabiliyor:** 10 dünyanın ikisinde bir YZ kolonisi (sucul `s2` ve `l1-a` dünyaları) 120 günde 50.000'den 141'e, 500.000'den 1.462'ye düşüyor. LOJİSTİK-1.1'de de aynısı oluyor; bu pakette düzeltilmedi (BIL1-08).
-- Bir büyük YZ kolonisi (sucul 500.000, `l1-a`) 120 günde laboratuvar kurmuyor; açık araştırmayla ilerliyor. LOJİSTİK-1.1'de de aynı.
-- **Uzak ve orta görünümde çizim olasılıkla %7 – %11 yavaşladı** (iki ölçüm sırasının ortalaması; aralıklar geniş). Neden bulunmadı; haritada görünen donanım parçaları aday. 4 YZ'li 500.000 kişilik dünyanın simülasyon adımı %6 – %8 pahalı.
+- ~~YZ türü kendini besleyemeyeceği dünyada başlayabiliyor: 10 dünyanın ikisinde bir YZ kolonisi (sucul `s2` ve `l1-a` dünyaları) 120 günde 50.000'den 141'e, 500.000'den 1.462'ye düşüyor. LOJİSTİK-1.1'de de aynısı oluyor; bu pakette düzeltilmedi (BIL1-08).~~ **ÇÖZÜLDÜ** (BİLİM-2, DEC-0120, `078a18f`).
+- ~~Bir büyük YZ kolonisi (sucul 500.000, `l1-a`) 120 günde laboratuvar kurmuyor; açık araştırmayla ilerliyor. LOJİSTİK-1.1'de de aynı.~~ **ÇÖZÜLDÜ** (BİLİM-2, `078a18f`).
+- ~~Uzak ve orta görünümde çizim olasılıkla %7 – %11 yavaşladı (iki ölçüm sırasının ortalaması; aralıklar geniş). Neden bulunmadı; haritada görünen donanım parçaları aday. 4 YZ'li 500.000 kişilik dünyanın simülasyon adımı %6 – %8 pahalı.~~ **ÇİZİM GERİLEMESİ DOĞRULANMADI** (BİLİM-2, DEC-0124): birebir aynı karelerde tekrarlanabilir fark yok (%2'den küçüğü ölçülemez); önceki bulgu ölçüm oynamasıydı.
 - Fırlatma teknolojisi ağaçta "sonra" etiketiyle görünür, araştırılamaz (YÖRÜNGE-1).
+
+## KI-0081 · AÇIK · Orta — BİLİM-2 kalanları
+- Gerçek Android, gerçek ağ ve gerçek yeni oyuncu denemesi KOŞULMADI (KI-0001, KI-0002). Gökyüzü ekranı yalnız emülasyonda denendi.
+- **50.000 kişi eski ağacı yine 22 – 25 günde bitiriyor.** Puan birikmesi durdu, gözlem uzun sürüyor; ağacın uzaması yeni paketlerin teknolojilerini bekliyor (BIL2-02).
+- Atmosferik uçuş bazı stratejilerde BİLİM-1'den geç geliyor; en kötü ölçüm raporun §5'inde.
+- Girişimölçer iki ayrı karoda gözlemevi ister; otomasyon ikinci gözlemevini kurmaz.
+- **Üretilmiş adlar ipucu veriyor:** "Planet 5 II" bulunan cismin sırasını söyler (BIL2-04, karar kullanıcıda).
+- 500.000 kişilik kara kolonisinde ilk iki ay enerji uyarısı uzun sürüyor (BİLİM-1'de de aynı); ilk cisim 40. günden sonra bulunuyor.
+- 3.000 kişilik bir YZ kolonisi (`w0`) 120 günde laboratuvar kuramıyor: 57 karo ve 28 pilon işgücünün yarısını alıyor. Küçük koloni üretimi sorununun parçası.
+- 4 YZ'li 500.000 kişilik dünyanın simülasyon adımı BİLİM-1'e göre +%7 ve +%1 (iki set; en çok 0,007 ms): küçük bir artış olası.
+- Gökyüzü grafiğinde ev gezegeni ile uydusunun adı üst üste gelebiliyor.
+- Kuyruklu yıldız yok; ikinci yıldızlı sistem denenmedi (BIL2-03).
+- Değişmeden açık kalanlar: biyoorganik taşıyıcı (IND21-10), YZ hava taşıyıcısı, yatırım tahmini (IND21-09), küçük koloni üretimi, 200 aracın yakın çizimi (KI-0079).

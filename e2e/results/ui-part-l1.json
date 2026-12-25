@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-24T20:47:08.119Z",
-  "commit": "a71ea68",
+  "when": "2026-12-25T08:21:33.363Z",
+  "commit": "1b86f2c",
   "parts": [
     "l1"
   ],
@@ -129,7 +129,7 @@
     {
       "name": "l1 (863x360): the map shows the ways and the loads of the teams in bulk",
       "ok": true,
-      "detail": "{\"lanes\":1,\"marks\":[\"worker\",\"scout\",\"worker\",\"cargo\",\"cargo\"]}"
+      "detail": "{\"lanes\":1,\"marks\":[\"scout\",\"worker\",\"worker\",\"cargo\",\"cargo\"]}"
     },
     {
       "name": "l1 (panel-863): no page errors",

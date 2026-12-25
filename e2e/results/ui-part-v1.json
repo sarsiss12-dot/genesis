@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-24T20:47:17.783Z",
-  "commit": "a71ea68",
+  "when": "2026-12-25T08:21:50.355Z",
+  "commit": "1b86f2c",
   "parts": [
     "v1"
   ],
@@ -324,7 +324,7 @@
     {
       "name": "v1 (v19 save): designs and vehicles of ENDÜSTRİ-2.1 open unchanged, and an old design can be revised",
       "ok": true,
-      "detail": "{\"schema\":25,\"bps\":[[\"Gözcü\",1,3,false],[\"Kervan\",1,3,false],[\"Gözcü\",2,3,false],[\"Kara kâşifi\",1,3,false]],\"looks\":[{\"cls\":\"land\",\"parts\":{\"drive\":\"m_wheels\",\"hull\":\"m_frame\",\"power\":\"m_cells\",\"sensor\":\"m_sampler\",\"tank\":\"m_tank_s\"},\"seed\":1426015911,\"style\":\"mechanical\"},{\"cls\":\"land\",\"parts\":{\"drive\":\"m_wheels\",\"hull\":\"m_frame\",\"power\":\"m_cells\",\"sensor\":\"m_sampler\",\"tank\":\"m_tank_s\"},\"seed\":1426015911,\"style\":\"mechanical\"},{\"cls\":\"land\",\"parts\":{\"drive\":\"m_tracks\",\"hull\":\"m_frame\",\"power\":\"m_cells\",\"protect\":\"m_thermal\",\"sensor\":\"m_camera\",\"tank\":\"m_cargo\"},\"seed\":2838255731,\"style\":\"mecha"
+      "detail": "{\"schema\":26,\"bps\":[[\"Gözcü\",1,3,false],[\"Kervan\",1,3,false],[\"Gözcü\",2,3,false],[\"Kara kâşifi\",1,3,false]],\"looks\":[{\"cls\":\"land\",\"parts\":{\"drive\":\"m_wheels\",\"hull\":\"m_frame\",\"power\":\"m_cells\",\"sensor\":\"m_sampler\",\"tank\":\"m_tank_s\"},\"seed\":1426015911,\"style\":\"mechanical\"},{\"cls\":\"land\",\"parts\":{\"drive\":\"m_wheels\",\"hull\":\"m_frame\",\"power\":\"m_cells\",\"sensor\":\"m_sampler\",\"tank\":\"m_tank_s\"},\"seed\":1426015911,\"style\":\"mechanical\"},{\"cls\":\"land\",\"parts\":{\"drive\":\"m_tracks\",\"hull\":\"m_frame\",\"power\":\"m_cells\",\"protect\":\"m_thermal\",\"sensor\":\"m_camera\",\"tank\":\"m_cargo\"},\"seed\":2838255731,\"style\":\"mecha"
     },
     {
       "name": "v1 (v19 save): no page errors",
@@ -334,7 +334,7 @@
     {
       "name": "v1 (v18 save): an ENDÜSTRİ-2 world opens with its targets, reserves, locked processes and queued vehicles, automatic and without an order",
       "ok": true,
-      "detail": "{\"schema\":25,\"prefer\":{\"steel\":\"light\",\"wire\":\"wire\"},\"targets\":{\"steel\":700},\"reserves\":{\"steel\":40},\"queue\":2,\"finals\":null}"
+      "detail": "{\"schema\":26,\"prefer\":{\"steel\":\"light\",\"wire\":\"wire\"},\"targets\":{\"steel\":700},\"reserves\":{\"steel\":40},\"queue\":2,\"finals\":null}"
     },
     {
       "name": "v1 (v18 save): no page errors",

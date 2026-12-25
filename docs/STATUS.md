@@ -1,7 +1,20 @@
 # GENESIS — STATUS
 
-Tarih: 2026-12-24
-Son paket: **BİLİM-1 — teslim edildi; gerçek Android, ağ ve yeni oyuncu kabulü açık** ([istem](prompts/BILIM-1.md); rapor [reports/BILIM-1](reports/BILIM-1.md)). Test edilen oyun kodu `a71ea68`; vitest 1134/1134, arayüz e2e 972 geçti, 0 hata. Üç araştırma ağacı ve üç puan havuzu var; her araştırma gerçek donanım, bina, tarif veya işlev açar; birkaç araştırma ortak laboratuvarlarla aynı anda yürür. Kayıt ve şema 25, protokol 22. Sonraki paket BİLİM-2. Main merge, deploy ve Render değişikliği yok.
+Tarih: 2026-12-25
+Son paket: **BİLİM-2 — teslim edildi; gerçek Android, ağ ve yeni oyuncu kabulü açık** ([istem](prompts/BILIM-2.md); rapor [reports/BILIM-2](reports/BILIM-2.md)). Test edilen oyun kodu `1b86f2c`; vitest 1179/1179, arayüz e2e 1025 geçti, 0 hata. YZ devletleri kendini besleyebildiği dünyada başlar. Gökyüzü gözlemeviyle öğrenilir: tespit, yörünge, uzaktan tanıma; altı alet ve yeni gökyüzü ekranı. Kayıt ve şema 26, protokol 23. Sonraki paket YÖRÜNGE-1; başlatılmadı. Main merge, deploy ve Render değişikliği yok.
+
+| BİLİM-2 | Durum | Commit |
+|---|---|---|
+| A YZ başlangıcı ve besin | TAMAMLANDI | `078a18f` |
+| B gözlem çekirdeği | TAMAMLANDI | `c6dc441`, `1b86f2c` |
+| B bilim dengesi | KISMEN (puan birikmiyor; ağaç yine erken bitiyor) | `c6dc441`, `b80979a` |
+| C gökyüzü ekranı | TAMAMLANDI (emülasyon) | `d4bc0c9` |
+| C çizim gerilemesi | TAMAMLANDI (emülasyon; gerileme yok) | `d4bc0c9` |
+| D kabul, ölçümler | TAMAMLANDI (emülasyon) | `1b86f2c` |
+| Kuyruklu yıldız, çoklu yıldız | BEKLİYOR (kuyruklu yıldız üreticide yok; çoklu yıldız denenmedi) | — |
+| Gerçek Android, ağ, yeni oyuncu | KOŞULMADI | — |
+
+Önceki paket: **BİLİM-1 — teslim edildi; gerçek Android, ağ ve yeni oyuncu kabulü açık** ([istem](prompts/BILIM-1.md); rapor [reports/BILIM-1](reports/BILIM-1.md)). Test edilen oyun kodu `a71ea68`; vitest 1134/1134, arayüz e2e 972 geçti, 0 hata. Üç araştırma ağacı ve üç puan havuzu var; her araştırma gerçek donanım, bina, tarif veya işlev açar; birkaç araştırma ortak laboratuvarlarla aynı anda yürür. Kayıt ve şema 25, protokol 22. Sonraki paket BİLİM-2. Main merge, deploy ve Render değişikliği yok.
 
 | BİLİM-1 | Durum | Commit |
 |---|---|---|

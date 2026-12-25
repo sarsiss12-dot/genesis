@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-24T20:49:18.497Z",
-  "commit": "a71ea68",
+  "when": "2026-12-25T08:24:17.767Z",
+  "commit": "1b86f2c",
   "parts": [
     "e2"
   ],
@@ -309,7 +309,7 @@
     {
       "name": "e2 (v17 save): an ENDÜSTRİ-1 world opens, has its surroundings, and a collector finds them",
       "ok": true,
-      "detail": "{\"schema\":25,\"traits\":true,\"picks\":[\"stone\",\"flora\",\"sand\",\"clay\",\"organic\",\"rust\",\"brine\",\"air\"]}"
+      "detail": "{\"schema\":26,\"traits\":true,\"picks\":[\"stone\",\"flora\",\"sand\",\"clay\",\"organic\",\"rust\",\"brine\",\"air\"]}"
     },
     {
       "name": "e2 (v17 save): no page errors",

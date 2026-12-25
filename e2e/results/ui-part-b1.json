@@ -1,20 +1,20 @@
 {
-  "when": "2026-12-24T20:50:29.667Z",
-  "commit": "a71ea68",
+  "when": "2026-12-25T08:25:36.737Z",
+  "commit": "1b86f2c",
   "parts": [
     "b1"
   ],
   "chromium": "158.0.8127.88",
   "results": [
     {
-      "name": "b1 (640x360): a full screen with three pools (stock and rate an hour), three trees and one graph of 35 pictures, no two the same",
+      "name": "b1 (640x360): a full screen with three pools (stock and rate an hour), three trees and one graph of 38 pictures, no two the same",
       "ok": true,
-      "detail": "{\"full\":true,\"pools\":[\"Biyolojik24 +1/sa\",\"Teknik24 +1/sa\",\"Uzaysal24 +1/sa\"],\"tabs\":[\"Uzay 0/9\",\"Gezegen 2/19\",\"Yaşam ve İleri Bilimler 2/7\"],\"nodes\":35,\"lanes\":11,\"pictures\":35,\"bare\":0}"
+      "detail": "{\"full\":true,\"pools\":[\"Biyolojik24 +1/sa\",\"Teknik24 +1/sa\",\"Uzaysal24 +1/sa\"],\"tabs\":[\"Uzay 0/12\",\"Gezegen 2/19\",\"Yaşam ve İleri Bilimler 2/7\"],\"nodes\":38,\"lanes\":11,\"pictures\":38,\"bare\":0}"
     },
     {
       "name": "b1 (640x360): a tab brings its tree into view",
       "ok": true,
-      "detail": "{\"space\":{\"n\":4,\"own\":4,\"sel\":\"true\"},\"planet\":{\"n\":5,\"own\":5,\"sel\":\"true\"},\"life\":{\"n\":4,\"own\":4,\"sel\":\"true\"}}"
+      "detail": "{\"space\":{\"n\":6,\"own\":6,\"sel\":\"true\"},\"planet\":{\"n\":5,\"own\":5,\"sel\":\"true\"},\"life\":{\"n\":4,\"own\":4,\"sel\":\"true\"}}"
     },
     {
       "name": "b1 (640x360): a locked technology names its missing prerequisite, the whole way, its two prices, what it opens and how long it would take; its card stays in view",
@@ -64,7 +64,7 @@
     {
       "name": "b1 (640x360): at HUD 70, 100 and 120 % every button is on the screen, uncovered and can be tapped, and the graph keeps its room",
       "ok": true,
-      "detail": "[{\"k\":70,\"off\":0,\"cover\":0,\"small\":0,\"graph\":247,\"wide\":0},{\"k\":120,\"off\":0,\"cover\":0,\"small\":0,\"graph\":169,\"wide\":0},{\"k\":100,\"off\":0,\"cover\":0,\"small\":0,\"graph\":200,\"wide\":0}]"
+      "detail": "[{\"k\":70,\"off\":0,\"cover\":0,\"small\":0,\"graph\":247,\"wide\":0},{\"k\":120,\"off\":0,\"cover\":0,\"small\":0,\"graph\":165,\"wide\":0},{\"k\":100,\"off\":0,\"cover\":0,\"small\":0,\"graph\":200,\"wide\":0}]"
     },
     {
       "name": "b1 (640x360): the fixed cross closes the screen",
@@ -77,14 +77,14 @@
       "detail": ""
     },
     {
-      "name": "b1 (863x360): a full screen with three pools (stock and rate an hour), three trees and one graph of 35 pictures, no two the same",
+      "name": "b1 (863x360): a full screen with three pools (stock and rate an hour), three trees and one graph of 38 pictures, no two the same",
       "ok": true,
-      "detail": "{\"full\":true,\"pools\":[\"Biyolojik24 +1/sa\",\"Teknik24 +1/sa\",\"Uzaysal24 +1/sa\"],\"tabs\":[\"Uzay 0/9\",\"Gezegen 2/19\",\"Yaşam ve İleri Bilimler 2/7\"],\"nodes\":35,\"lanes\":11,\"pictures\":35,\"bare\":0}"
+      "detail": "{\"full\":true,\"pools\":[\"Biyolojik24 +1/sa\",\"Teknik24 +1/sa\",\"Uzaysal24 +1/sa\"],\"tabs\":[\"Uzay 0/12\",\"Gezegen 2/19\",\"Yaşam ve İleri Bilimler 2/7\"],\"nodes\":38,\"lanes\":11,\"pictures\":38,\"bare\":0}"
     },
     {
       "name": "b1 (863x360): a tab brings its tree into view",
       "ok": true,
-      "detail": "{\"space\":{\"n\":4,\"own\":4,\"sel\":\"true\"},\"planet\":{\"n\":5,\"own\":5,\"sel\":\"true\"},\"life\":{\"n\":4,\"own\":4,\"sel\":\"true\"}}"
+      "detail": "{\"space\":{\"n\":7,\"own\":7,\"sel\":\"true\"},\"planet\":{\"n\":5,\"own\":5,\"sel\":\"true\"},\"life\":{\"n\":4,\"own\":4,\"sel\":\"true\"}}"
     },
     {
       "name": "b1 (863x360): a locked technology names its missing prerequisite, the whole way, its two prices, what it opens and how long it would take; its card stays in view",
@@ -179,7 +179,7 @@
     {
       "name": "b1 gear (land): the centre lists the laboratories with crew and power",
       "ok": true,
-      "detail": "[\"1 × Biyoloji laboratuvarıBiyolojik · kadro %20 · enerji %100\"]"
+      "detail": "[\"1 × Biyoloji laboratuvarıBiyolojik · kadro %100 · enerji %100\"]"
     },
     {
       "name": "b1 (gear-land): no page errors",
@@ -199,7 +199,7 @@
     {
       "name": "b1 gear (sea-bio): the centre lists the laboratories with crew and power",
       "ok": true,
-      "detail": "[\"1 × Biyoloji laboratuvarıBiyolojik · kadro %20 · enerji %100\"]"
+      "detail": "[\"1 × Biyoloji laboratuvarıBiyolojik · kadro %100 · enerji %100\"]"
     },
     {
       "name": "b1 (gear-sea): no page errors",

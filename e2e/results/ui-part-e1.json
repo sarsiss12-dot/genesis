@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-24T20:49:07.761Z",
-  "commit": "a71ea68",
+  "when": "2026-12-25T08:24:23.429Z",
+  "commit": "1b86f2c",
   "parts": [
     "e1"
   ],
@@ -189,7 +189,7 @@
     {
       "name": "e1 (v15 save): an old world opens with its own geology, every deposit one plain component, and the card says so",
       "ok": true,
-      "detail": "{\"schema\":25,\"plain\":true,\"geology\":2,\"card\":\"Taş (silikat) · açık ocak · 0–97 mTenör %90 · cevher 16.413 tYan bileşen yok\"}"
+      "detail": "{\"schema\":26,\"plain\":true,\"geology\":2,\"card\":\"Taş (silikat) · açık ocak · 0–97 mTenör %90 · cevher 16.413 tYan bileşen yok\"}"
     },
     {
       "name": "e1 (v15 save): no page errors",

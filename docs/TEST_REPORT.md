@@ -755,6 +755,13 @@ Yöntem: `e2e/ab.mjs`, Pixel 7 yatay emülasyonu, CPU 4×, kalite yüksek, aynı
 - Tick A/B taban `c2571c2`, 9 çift (`a90a583`): ortalama 0 – +%6; 200 araç ortalama +%2, p95 +%4.
 - Çizim A/B, 5 tekrar: 200 araç 9,9 → 10,3 ms; şehir ve yakın görünümde güvenilir fark yok.
 
+### TR-063 · 2026-12-25 · BİLİM-2 · GEÇTİ (masaüstü Chromium + emülasyon; gerçek cihaz, gerçek ağ ve yeni oyuncu denemesi KOŞULMADI)
+- `npx vitest run`: **1179/1179** (oyun kodu `1b86f2c`; önceki paket: 1134). Yeni: bilim2a, bilim2b, bilim2c ve gerçek v25 kayıt fikstürü; v1 – v25 kayıtlar açılıyor.
+- UI e2e, 21 bağımsız bölüm: **1025 geçti, 0 hata**. Yeni bölüm: b2.
+- Bench: `bench/bilim2/` (48 YZ kolonisi 120 gün eski/yeni, 35 strateji koşusu 60 – 365 gün, 40 gün akış, 120 gün muhasebe, M1/M7, adım, birebir aynı karelerle çizim, FPS iki sırayla).
+- Kabulde bulunan ve düzeltilen: soğuk dünyaların gezegen bulamaması, uçuşun gecikmesi, ağ paketinde cisim kimliği. Rapor §9.
+- Bir eski beklenti gevşetildi (YZ araç tasarımı sürümü 4 → 5); gerekçe raporun §10'unda.
+
 ### TR-062 · 2026-12-24 · BİLİM-1 · GEÇTİ (masaüstü Chromium + emülasyon; gerçek cihaz, gerçek ağ ve yeni oyuncu denemesi KOŞULMADI)
 - `npx vitest run`: **1134/1134** (oyun kodu `a71ea68`; önceki paket: 1008). Yeni: bilim1, bilim1b, bilim1c ve gerçek v24 kayıt fikstürü; v1 – v24 kayıtlar açılıyor.
 - UI e2e, 20 bağımsız bölüm: **972 geçti, 0 hata**. Yeni bölüm: b1.

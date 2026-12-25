@@ -1040,6 +1040,20 @@ Prompt: [prompts/F6.3-CONTINUE.md](prompts/F6.3-CONTINUE.md) (bağlayıcı; önc
 - Durum: KISMEN
 - verify 430/430, UI e2e (bkz. rapor), M1/M6/M7, gerçek v11 kayıt fikstürü (F6.2 kodundan), A/B 6 senaryo × 3, 12 oyun görüntüsü, rapor. Gerçek Android cihaz KOŞULMADI (K1 kapısı kullanıcıda).
 
+## BİLİM-2 — Gözlemle öğrenilen gökyüzü, YZ başlangıcı (P0)
+Prompt: [prompts/BILIM-2.md](prompts/BILIM-2.md). Taban `a71ea68`; test edilen oyun kodu `1b86f2c`; rapor [reports/BILIM-2](reports/BILIM-2.md). Main merge/deploy yok; fırlatma, uzay aracı, asteroit işletme ve koloni başlatılmadı.
+
+- **BIL1-08 YZ'nin beslenemediği dünya — TAMAMLANDI** (`078a18f`, DEC-0120). Kanıt: `tests/bilim2a.test.ts`, `bench/bilim2/ai/`.
+- **BIL2-01 uzak keşif ve teleskoplar — TAMAMLANDI, emülasyon** (`c6dc441`, `d4bc0c9`, `1b86f2c`, DEC-0121, DEC-0123, DEC-0124). Kanıt: `tests/bilim2b.test.ts`, `tests/bilim2c.test.ts`, `e2e/b2.e2e.mjs`, görüntüler.
+- **BIL2-02 biriken puan ve bilim dengesi — KISMEN** (`c6dc441`, `b80979a`, DEC-0122): puan birikmiyor; ağaç 50.000 kişide yine 3 – 4 haftada bitiyor (KI-0081). Kanıt: `bench/bilim2/strategy/`.
+- **BIL2-03 kuyruklu yıldız ve çoklu yıldız — PLAN**: kuyruklu yıldız dünya üreticisinde yok.
+- **BIL2-04 keşif sırasına göre adlar — PLAN** (karar kullanıcıda, KI-0081).
+- **BIL2-05 saha kabulü — KOŞULMADI**: gerçek Android, gerçek ağ, yeni oyuncu (liste raporun §13'ünde).
+- **BIL2-06 ikinci gözlemevini öneren veya kuran otomasyon — PLAN** (KI-0081).
+- **Çizim gerilemesi (KI-0080) — TAMAMLANDI, emülasyon** (`d4bc0c9`): aynı karelerde gerileme yok. Kanıt: `bench/bilim2/draw/`.
+- **Sonraki paket: YÖRÜNGE-1**, ardından UZAY-ARAÇ-1 → ASTEROİT → KOLONİ. Hiçbiri başlatılmadı.
+- **Açık bağımlılıklar:** IND21-06, IND21-09 kalanı, IND21-10, IND2-08, IND2-10, IND2-12, VDES-05, VDES-07, AST-01 – AST-04.
+
 ## BİLİM-1 — Üç araştırma ağacı, gerçek açılımlar, paralel araştırma (P0)
 Prompt: [prompts/BILIM-1.md](prompts/BILIM-1.md). Taban `8eaf7ff`; test edilen oyun kodu `a71ea68`; rapor [reports/BILIM-1](reports/BILIM-1.md). Main merge/deploy yok; fırlatma, yörünge, teleskop paketi ve asteroit başlatılmadı.
 

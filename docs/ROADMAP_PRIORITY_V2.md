@@ -235,10 +235,14 @@ Rapor [reports/KOMPLEKS-3.1-ENDUSTRI-1](reports/KOMPLEKS-3.1-ENDUSTRI-1.md). Mev
 | BIL1-03 | Paralel araştırma; laboratuvar, bilim işçisi ve enerjiyle sınırlı kapasite | BIL1-01 | TAMAMLANDI (`fd78f06`, DEC-0118) |
 | BIL1-04 | Eski kayıtların (sürüm 1 – 24) kayıpsız geçişi, ağ protokolü 22 | BIL1-02 | TAMAMLANDI (`fd78f06`, `ec86f08`, DEC-0119; gerçek ağ KOŞULMADI) |
 | BIL1-05 | Tam ekran araştırma ağacı, liste, kilitlerden bağlantı | BIL1-01 | TAMAMLANDI, emülasyon (`3182220`) |
-| BIL1-06 | Araştırma dengesi, öneriler ve YZ seçimi | BIL1-03 | KISMEN (`3182220`, `ec86f08`, `a71ea68`; ağaç 50.000 kişide 3 – 4 haftada bitiyor, KI-0080) |
+| BIL1-06 | Araştırma dengesi, öneriler ve YZ seçimi | BIL1-03 | KISMEN (`3182220`, `ec86f08`, `a71ea68`, `c6dc441`; puan birikmesi BİLİM-2'de çözüldü, ağaç 50.000 kişide yine 3 – 4 haftada bitiyor, KI-0081) |
 | BIL1-07 | Araştırma ekranının gerçek Android ve yeni oyuncu kabulü | BIL1-05 | KOŞULMADI (liste raporun §14'ünde) |
-| BIL1-08 | YZ türünün kendini besleyemeyeceği dünyada başlaması (KI-0080) | — | PLAN |
-| BIL2-01 | BİLİM-2: uzak keşif ve teleskoplar | BIL1-01 | PLAN |
-| BIL2-02 | Ağaç bittikten sonra biriken puanların kullanımı | BIL1-06, BIL2-01 | PLAN |
+| BIL1-08 | YZ türünün kendini besleyemeyeceği dünyada başlaması (KI-0080) | — | TAMAMLANDI (`078a18f`, DEC-0120) |
+| BIL2-01 | BİLİM-2: uzak keşif ve teleskoplar | BIL1-01 | TAMAMLANDI, emülasyon (`c6dc441`, `d4bc0c9`, `1b86f2c`, DEC-0121, DEC-0123, DEC-0124) |
+| BIL2-02 | Ağaç bittikten sonra biriken puanların kullanımı | BIL1-06, BIL2-01 | KISMEN (`c6dc441`, `b80979a`, DEC-0122; puan birikmiyor, ağaç yine erken bitiyor, KI-0081) |
+| BIL2-03 | Kuyruklu yıldız ve denenmiş çoklu yıldız sistemleri | BIL2-01 | PLAN |
+| BIL2-04 | Cisimlerin keşif sırasına göre adlandırılması | BIL2-01 | PLAN (karar kullanıcıda) |
+| BIL2-05 | Gökyüzü ekranının gerçek Android, ağ ve yeni oyuncu kabulü | BIL2-01 | KOŞULMADI (liste raporun §13'ünde) |
+| BIL2-06 | İkinci gözlemevini öneren veya kuran otomasyon | BIL2-01 | PLAN |
 
-**Önerilen sıra:** gerçek Android ve ağ kabulü → BİLİM-2 → YÖRÜNGE-1 → UZAY-ARAÇ-1 → ASTEROİT → KOLONİ (BİLİM-1 yapıldı); arada IND21-09, IND21-10, BIL1-08 ve IND2-08 kalanı; IND2-10 araştırma ağacına yeni teknolojilerle, IND2-12 asteroitlerle birlikte.
+**Önerilen sıra:** gerçek Android ve ağ kabulü → YÖRÜNGE-1 → UZAY-ARAÇ-1 → ASTEROİT → KOLONİ (BİLİM-1 ve BİLİM-2 yapıldı); arada IND21-09, IND21-10, BIL2-04 ve IND2-08 kalanı; IND2-10 araştırma ağacına yeni teknolojilerle, IND2-12 asteroitlerle birlikte.

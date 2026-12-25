@@ -7,19 +7,19 @@
    "Uzaysal24 +1/sa"
   ],
   "tabs": [
-   "Uzay 0/9",
+   "Uzay 0/12",
    "Gezegen 2/19",
    "Yaşam ve İleri Bilimler 2/7"
   ],
-  "nodes": 35,
+  "nodes": 38,
   "lanes": 11,
-  "pictures": 35,
+  "pictures": 38,
   "bare": 0
  },
  "at": {
   "space": {
-   "n": 4,
-   "own": 4,
+   "n": 6,
+   "own": 6,
    "sel": "true"
   },
   "planet": {
@@ -61,7 +61,7 @@
    "off": 0,
    "cover": 0,
    "small": 0,
-   "graph": 169,
+   "graph": 165,
    "wide": 0
   },
   {
