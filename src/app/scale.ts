@@ -4,7 +4,7 @@
  * individual sectors can both be shown. It reads simulation state only.
  */
 import { PROFILE_MIN_PX, reliefScale, surfaceFactor } from './relief';
-import { orbitAngleAt, rotationAt } from '../sim/orbit';
+import { orbitAngleAt, relativeOrbitPosition, rotationAt } from '../sim/orbit';
 import { AU_KM } from '../sim/worldgen';
 import type { Body, GameState, Id, Layer, Unit } from '../sim/types';
 import { TICK_SECONDS } from '../sim/constants';
@@ -62,7 +62,6 @@ export function layoutSystem(state: GameState, t: number): Map<Id, VisualBody> {
       out.set(b.id, { id: b.id, x: 0, y: 0, r, rotation });
       continue;
     }
-    const a = orbitAngleAt(b, t) * 2 * Math.PI;
     let px = 0;
     let py = 0;
     let dist: number;
@@ -74,7 +73,14 @@ export function layoutSystem(state: GameState, t: number): Map<Id, VisualBody> {
       py = parent.y;
       dist = visualOrbitDistance(parent.r, rank.get(b.id) ?? 0);
     }
-    out.set(b.id, { id: b.id, x: px + dist * Math.cos(a), y: py + dist * Math.sin(a), r, rotation });
+    if (b.orbit.eccentricity) {
+      const local = relativeOrbitPosition(b.orbit, t);
+      const scale = dist / b.orbit.radiusKm;
+      out.set(b.id, { id: b.id, x: px + local.x * scale, y: py + local.y * scale, r, rotation });
+    } else {
+      const a = orbitAngleAt(b, t) * 2 * Math.PI;
+      out.set(b.id, { id: b.id, x: px + dist * Math.cos(a), y: py + dist * Math.sin(a), r, rotation });
+    }
   }
   return out;
 }
@@ -147,7 +153,7 @@ export function speciesSwims(d: SpeciesDesign): boolean {
 }
 
 /** The place of a unit on the screen's world plane: the one anchor of drawing, picking, symbols and bars. */
-export function unitAnchor(state: GameState, body: Body, vis: VisualBody, u: Pick<Unit, 'layer' | 'angle' | 'altitudeKm' | 'kind' | 'owner'>, zoom?: number): { x: number; y: number; depthPx: number; floorPx: number } {
+export function unitAnchor(state: GameState, body: Body, vis: VisualBody, u: Pick<Unit, 'layer' | 'angle' | 'altitudeKm' | 'kind' | 'owner' | 'spaceflight'>, zoom?: number): { x: number; y: number; depthPx: number; floorPx: number } {
   const onProfile = zoom === undefined || vis.r * zoom >= PROFILE_MIN_PX;
   if (onProfile && unitSwims(state, u)) {
     const base = layerVisualRadius(body, vis, 'surface', 0);
@@ -161,7 +167,23 @@ export function unitAnchor(state: GameState, body: Body, vis: VisualBody, u: Pic
       return { x: vis.x + (floor + up) * Math.cos(a), y: vis.y + (floor + up) * Math.sin(a), depthPx: depth * (zoom ?? 1), floorPx: up * (zoom ?? 1) };
     }
   }
+  if (u.spaceflight) return { ...probeAnchor(body, vis, u.angle, u.altitudeKm, zoom), depthPx: 0, floorPx: 0 };
   return { ...unitViewPosition(body, vis, u, zoom), depthPx: 0, floorPx: 0 };
+}
+
+/** Shared visual compression for the physical probe marker, pick point and selected orbit. */
+export function probeAnchor(body: Body, vis: VisualBody, angle: number, altitudeKm: number, zoom?: number): { x: number; y: number } {
+  const bearing = angle * 2 * Math.PI;
+  let radius = layerVisualRadius(body, vis, 'orbit', altitudeKm);
+  const boundary = Math.max(20, body.atmosphereKm);
+  if (altitudeKm < boundary) {
+    const surface = zoom === undefined || vis.r * zoom >= PROFILE_MIN_PX
+      ? vis.r * surfaceFactor(body, angle - vis.rotation, 'top', reliefScale(zoom === undefined ? undefined : vis.r * zoom))
+      : vis.r;
+    const orbit = layerVisualRadius(body, vis, 'orbit', boundary);
+    radius = surface + (orbit - surface) * (altitudeKm / boundary);
+  }
+  return { x: vis.x + radius * Math.cos(bearing), y: vis.y + radius * Math.sin(bearing) };
 }
 
 /** View position of a unit by its class alone (surface units sit on the rim, others on their ring). */

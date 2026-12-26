@@ -3,6 +3,7 @@ import { TICK_SECONDS } from './constants';
 import { cosTurns, sinTurns, TAU } from './dmath';
 import { rotationAt, type Vec2 } from './orbit';
 import { envOf, rhoAt } from './physics';
+import { stepManeuver } from './orbitManeuver';
 import { ASCENT_LIMIT_S, flightEnvironment, flightOrbit, KG_PER_TONNE, scheduleBurn, stepFlight, type FlightEnvironment, type Spaceflight } from './spaceflight';
 import type { Body } from './types';
 
@@ -55,7 +56,7 @@ function guidedBurn(craft: Spaceflight, env: FlightEnvironment, dt: number): Spa
 
 /** Once inserted, the engine stays off. Failure also coasts or impacts on its real trajectory. */
 export function stepProbe(initial: Spaceflight, env: FlightEnvironment): Spaceflight | null {
-  if (initial.ascentS === undefined || initial.impact) return stepFlight(initial, env);
+  if (initial.ascentS === undefined || initial.impact) return stepManeuver(initial, env);
   let craft = initial;
   const guidanceSeconds = 2;
   for (let time = 0; time < TICK_SECONDS; time += guidanceSeconds) {

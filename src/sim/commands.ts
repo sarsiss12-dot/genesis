@@ -36,6 +36,7 @@ import { floraCap } from './biosphere';
 import { applyVehicle, vehicleCheck, vehicleShape, type VehicleCommand } from './vehicles';
 import { applyTeam, teamCheck, teamShape, type TeamCommand } from './teams';
 import { applyProbe, probeIssue, type ProbeCommand } from './probes';
+import { applyOrbit, orbitDecision, orbitShape, type OrbitCommand } from './orbitOrders';
 
 export type Issuer = Id | 'host';
 
@@ -64,6 +65,7 @@ export type ComplexCommand = { type: 'complex'; bodyId: Id; sector: number } & (
 export type Command =
   | { type: 'moveUnit'; unitId: Id; targetAngle: number }
   | ProbeCommand
+  | OrbitCommand
   | { type: 'explore'; unitId: Id; survey?: boolean }
   | { type: 'build'; bodyId: Id; sector: number; building: BuildingType; layer?: 'surface' | 'underground'; slot?: number; tier?: ModuleTier }
   /** F6.2-02 / KOMPLEKS-1: a ready plan: found a complex with its modules (macro slot given, or the first that fits). */
@@ -148,6 +150,8 @@ export function validateShape(env: unknown): Validation {
   const c = env.cmd;
   if (!isObj(c)) return fail('cmd must be an object');
   switch (c.type) {
+    case 'orbit':
+      return orbitShape(c) ? ok : fail('geçersiz yörünge emri');
     case 'probe':
       return isSafeInt(c.bodyId) && isSafeInt(c.sector) && (c.sector as number) >= 0
         && (c.op === 'assemble' || c.op === 'cancel' || c.op === 'launch') ? ok : fail('geçersiz sonda emri');
@@ -399,6 +403,11 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
     if (!b || (st.sky && skyLevel(st, b) < 4)) return fail(`body ${cmd.bodyId} does not exist`);
   }
   switch (cmd.type) {
+    case 'orbit': {
+      if (issuer === 'host') return fail('yörünge emrini sondanın devleti verir');
+      const result = orbitDecision(state, issuer, cmd);
+      return result.ok ? ok : fail(result.reason);
+    }
     case 'probe': {
       if (issuer === 'host') return fail('sonda emrini koloninin devleti verir');
       const reason = probeIssue(state, issuer, cmd);
@@ -733,6 +742,9 @@ export function addRes(map: ResourceMap, res: Resource, amount: number) {
 export function applyCommand(state: GameState, env: Envelope): void {
   const { issuer, cmd } = env;
   switch (cmd.type) {
+    case 'orbit':
+      if (issuer !== 'host') applyOrbit(state, issuer, cmd);
+      return;
     case 'probe':
       if (issuer !== 'host') applyProbe(state, issuer, cmd);
       return;

@@ -39,7 +39,7 @@ export const BUILDING_WHAT: Record<BuildingType, string> = {
   housing: 'Halka barınak ve büyüme yeri',
   workshop: 'Metali bileşene ve araca çevirir',
   mine: 'Yataktan element çıkarır',
-  launchpad: 'Sonda rampası; atölye, sanayi işçisi ve şebeke gerekir',
+  launchpad: 'Sonda rampası; atölye ve şebeke gerekir',
   storage: 'Katı stoku saklar; inşa ekipleri buradan çıkar',
   admin: 'Yönetim hizmeti: refahı artırır',
   pump: 'Yaşam sıvısını çeker',

@@ -88,7 +88,7 @@ function skyView(b: Body, level: 1 | 2 | 3, pos: { x: number; y: number }, mappe
     // BİLİM-2: a moon may be found before the planet it goes round: the id of an unknown body is not said.
     parentId: level >= 2 && parentKnown ? (b.orbit?.parentId ?? null) : null,
     atmosphere: level >= 2 && b.surfaceKind === 'rocky' ? roughAtmosphere(b) : null,
-    orbit: exact && b.orbit ? { ...b.orbit, ...(parentKnown ? {} : { parentId: null }) } : null,
+    orbit: exact && b.orbit && parentKnown ? { ...b.orbit } : null,
     rotationPeriodS: exact ? b.rotationPeriodS : null,
     rotation0: exact ? b.rotation0 : null,
     spin: exact ? b.spin : null,
@@ -256,7 +256,7 @@ function unitView(u: Unit, viewer: Id): UnitView {
   const out: UnitView = structuredClone(rest);
   if (spaceflight && u.owner === viewer) out.spaceflight = structuredClone(spaceflight);
   if (vehicle) out.vehicle = u.owner === viewer ? structuredClone(vehicle) : { look: foreignLook(vehicle.look) };
-  if (u.owner !== viewer && u.kind === 'vehicle') {
+  if (u.owner !== viewer && (u.kind === 'vehicle' || spaceflight)) {
     out.stallReason = null;
     out.explore = false;
     out.surveyEnd = -1;

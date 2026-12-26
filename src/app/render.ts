@@ -5,7 +5,7 @@
 import { DEEPEST_M } from '../sim/geology';
 import { clearEnvMarks, clearVeinMarks, drawEnv, drawScanned, drawVeins, type VeinView } from './veins';
 import { knowsFn as simKnowsFn, mapsFn } from '../sim/knowledge';
-import { bodyPositions } from '../sim/orbit';
+import { bodyPositions, relativeOrbitPosition } from '../sim/orbit';
 import { skyFn } from '../sim/sky';
 import { complexAtSlot, footOf, MACRO_SLOTS, macroSlots } from '../sim/macro';
 import { frameSightFn } from '../sim/sight';
@@ -37,6 +37,7 @@ import { drawSymbols, layoutSymbols, setDrawnSymbols, symbolCache, type Box, typ
 export type ViewLayer = 'surface' | 'underground' | 'orbit';
 import { knownLayout } from './skySpot';
 import { atmosphereVisualRadius, layerVisualRadius, layoutSystem, meteorView, systemDistance, speciesSwims, unitAnchor, type VisualBody } from './scale';
+import { drawProbeOrbit } from './orbitRender';
 
 const TAU = Math.PI * 2;
 
@@ -244,6 +245,8 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
   ctx.lineWidth = 1;
   for (const b of state.bodies) {
     if (!b.orbit || b.kind === 'star' || sky(b) < 3) continue;
+    const parentBody = b.orbit.parentId == null ? undefined : state.bodies.find((x) => x.id === b.orbit!.parentId);
+    if (parentBody && sky(parentBody) < 3) continue;
     const parent = b.orbit.parentId === null ? { x: 0, y: 0, r: 0 } : layout.get(b.orbit.parentId)!;
     const dist = b.orbit.parentId === null ? systemDistance(b.orbit.radiusKm) : Math.hypot(layout.get(b.id)!.x - parent.x, layout.get(b.id)!.y - parent.y);
     const sp = cam.worldToScreen(parent);
@@ -251,8 +254,21 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
     if (sr < 2 || sr > 20000) continue;
     ctx.strokeStyle = b.kind === 'asteroid' ? 'rgba(140,140,160,0.10)' : 'rgba(120,150,200,0.22)';
     ctx.beginPath();
-    ctx.arc(sp.x, sp.y, sr, 0, TAU);
+    if (b.orbit.eccentricity) {
+      const e = b.orbit.eccentricity;
+      const axis = (b.orbit.apsis ?? 0) * TAU;
+      const local = relativeOrbitPosition(b.orbit, t);
+      const a = b.orbit.parentId === null ? dist : (dist * b.orbit.radiusKm) / Math.hypot(local.x, local.y);
+      const center = cam.worldToScreen({ x: parent.x - a * e * Math.cos(axis), y: parent.y - a * e * Math.sin(axis) });
+      ctx.ellipse(center.x, center.y, a * cam.zoom, a * Math.sqrt(1 - e * e) * cam.zoom, axis + cam.rot, 0, TAU);
+    } else ctx.arc(sp.x, sp.y, sr, 0, TAU);
     ctx.stroke();
+  }
+  if (opts.selectedUnit !== null && layer !== 'underground') {
+    const selected = state.units.find((u) => u.id === opts.selectedUnit && u.owner === opts.viewer && u.spaceflight);
+    const b = selected && state.bodies.find((x) => x.id === selected.bodyId);
+    const vis = b && layout.get(b.id);
+    if (selected && b && vis && sky(b) >= 3) drawProbeOrbit(ctx, cam, b, vis, selected);
   }
 
   for (const b of state.bodies) {

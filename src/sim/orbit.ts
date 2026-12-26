@@ -62,7 +62,7 @@ function rotated(x: number, y: number, direction: number): Vec2 {
   return { x: x * c - y * s, y: x * s + y * c };
 }
 
-function relativePosition(orbit: Orbit, t: number): Vec2 {
+export function relativeOrbitPosition(orbit: Orbit, t: number): Vec2 {
   const e = orbit.eccentricity ?? 0;
   const a = orbit.radiusKm;
   const mean = anomalyAt(orbit, t);
@@ -92,7 +92,7 @@ export function orbitAngleAt(body: Body, t: number): number {
     const mean = anomalyAt(orbit, t);
     return orbit.apsis ? wrapTurns(mean + orbit.apsis) : mean;
   }
-  const p = relativePosition(orbit, t);
+  const p = relativeOrbitPosition(orbit, t);
   return atan2Turns(p.y, p.x);
 }
 
@@ -114,7 +114,7 @@ function accumulate(bodies: readonly Body[], read: (orbit: Orbit) => Vec2): Map<
 
 /** Positions only for callers that do not need velocities, including the render loop. */
 export function bodyPositions(bodies: readonly Body[], t: number): Map<Id, Vec2> {
-  return accumulate(bodies, (orbit) => relativePosition(orbit, t));
+  return accumulate(bodies, (orbit) => relativeOrbitPosition(orbit, t));
 }
 
 /** Position and velocity at the same instant, with parent motion included in both. */

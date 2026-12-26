@@ -116,10 +116,12 @@ const cmdResearch = (s: Session, issuer: number | 'host', op: string, tech?: str
 };
 
 describe('F5.0-04 research core', () => {
-  it('catalog: valid, three trees, future entries closed, AND/OR prerequisites', () => {
+  it('catalog: valid, three trees, orbital research enabled, AND/OR prerequisites', () => {
     expect(validateCatalog()).toEqual([]);
     expect(new Set(TECHS.map((t) => t.tree))).toEqual(new Set(['space', 'planet', 'life']));
-    expect(TECHS.filter((t) => t.future).map((t) => t.id).sort()).toEqual(['C_LAUNCH', 'C_ORBIT']); // F6.0: B_PROPELLANT and C_FLIGHT became researchable
+    expect(TECHS.filter((t) => t.future).map((t) => t.id)).toEqual([]);
+    expect(TECH.get('C_LAUNCH')!.req).toEqual(['C_VEHICLES', 'C_OPTICS', 'B_PROPELLANT']);
+    expect(TECH.get('C_ORBIT')!.req).toEqual(['C_LAUNCH', 'C_CELESTIAL']);
     const land = TECH.get('A_LAND_LIFE')!;
     expect(prereqsMet(['A_ECOLOGY'], land)).toBe(false);
     expect(prereqsMet(['A_ECOLOGY', 'B_LAND_BUILD'], land)).toBe(true);
@@ -143,13 +145,13 @@ describe('F5.0-04 research core', () => {
     expect(starterTechs(land.state, me(land.state), true)).toEqual(starterTechs(land.state, me(land.state), true));
   });
 
-  it('commands: start, parallel cap, queue, pause, cancel refund; host and future rejected', () => {
+  it('commands: start, parallel cap, queue, pause, cancel refund; host and unmet prerequisites rejected', () => {
     const s = game(sp(), 3000);
     const st = me(s.state);
     const rs = st.research!;
     rs.done = ['B_LAND_BUILD', 'A_LAND_LIFE', 'A_ECOLOGY', 'B_SOLAR'].sort();
     expect(rejected(cmdResearch(s, 'host', 'start', 'B_GEOLOGY'))).toHaveLength(1);
-    expect(rejected(cmdResearch(s, st.id, 'start', 'C_LAUNCH'))[0]).toMatchObject({ reason: expect.stringContaining('planlanan') });
+    expect(rejected(cmdResearch(s, st.id, 'start', 'C_LAUNCH'))[0]).toMatchObject({ reason: expect.stringContaining('önkoşul eksik') });
     expect(rejected(cmdResearch(s, st.id, 'start', 'B_EXTRACTION'))[0]).toMatchObject({ reason: expect.stringContaining('önkoşul') });
     for (const t of ['B_GEOLOGY', 'A_HUSBANDRY', 'C_OBSERVATION']) expect(rejected(cmdResearch(s, st.id, 'start', t))).toHaveLength(0);
     expect(rs.projects.map((p) => p.tech)).toEqual(['B_GEOLOGY', 'A_HUSBANDRY', 'C_OBSERVATION']);

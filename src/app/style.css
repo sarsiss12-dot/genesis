@@ -1921,3 +1921,8 @@ canvas.grade { filter: contrast(1.07) saturate(1.12) brightness(0.98); }
 .economy-panel .way-io { margin: 0; }
 /* The unit list's handle stands over the right edge of a small phone's panel: keep buttons clear of it. */
 @media (max-width: 760px) { .mat-card { padding-right: 24px; } }
+
+.card .orbit-card label { display: flex; align-items: center; justify-content: space-between; gap: 0.4em; margin-block: 4px; }
+.card .orbit-card input { width: min(40%, 7em); min-width: 0; }
+.card .orbit-card button[hidden] { display: none; }
+.card .orbit-card details > summary { cursor: pointer; min-height: 26px; }

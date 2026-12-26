@@ -88,8 +88,8 @@ export const TECHS: readonly TechDef[] = [
   T('C_OPTICS', 'sense', 'Optik algılama', 'Mercek ve ayna: araçlara optik algılayıcı takılır; donatım tezgâhı karadaki ekiplere optik takım verir.', { space: 80, tech: 20 }, ['C_OBSERVATION']),
   T('C_SONAR', 'sense', 'Akustik algılama (sonar)', 'Sesle görme: araçlara sonar takılır; donatım tezgâhı sıvıdaki ekiplere dinleme takımı verir.', { space: 60, bio: 30 }, [], ['C_OBSERVATION', 'A_ECOLOGY']),
   T('C_FLIGHT', 'flight', 'Atmosferik uçuş', 'Uçak sınıfı: gövde, kanat ve pervane ya da canlı süzülen gövde (yeterli atmosferde). Yörüngeye çıkmaz.', { space: 420, tech: 250 }, ['C_OPTICS', 'C_VEHICLES'], ['B_MATERIALS', 'A_BIOMASS']),
-  T('C_LAUNCH', 'flight', 'Basit fırlatma araştırması', 'Kara ve yüzer rampalarda mürettebatsız sonda montajı ve park yörüngesine otomatik kalkış.', { space: 300, tech: 200 }, ['C_FLIGHT', 'B_PROPELLANT']),
-  T('C_ORBIT', 'flight', 'Yörünge prensibi', 'Planlanan: park yörüngesi, manevra ve yakıt.', { space: 400, tech: 100 }, ['C_LAUNCH', 'C_CELESTIAL'], [], { future: 'F7' }),
+  T('C_LAUNCH', 'flight', 'Basit fırlatma araştırması', 'Kara ve yüzer rampalarda mürettebatsız sonda montajı ve park yörüngesine otomatik kalkış.', { space: 300, tech: 200 }, ['C_VEHICLES', 'C_OPTICS', 'B_PROPELLANT']),
+  T('C_ORBIT', 'flight', 'Yörünge prensibi', 'Sondanın yakıt ve güvenlik sınırlarıyla yerel irtifa değişimi, daireselleştirme ve manevra düğümü.', { space: 400, tech: 100 }, ['C_LAUNCH', 'C_CELESTIAL']),
   // Gezegen
   T('B_GEOLOGY', 'ground', 'Temel jeoloji', 'Kayacı okuma ve numune alma yöntemi: numune tezgâhı kurulabilir, araçlara numune sondası takılır.', { tech: 40 }),
   T('B_GEO_SURVEY', 'ground', 'İleri jeoloji (ölçüm)', 'Analiz edilen yataklar tahmin yerine ölçülmüş kesin değerle bilinir.', { tech: 110, space: 30 }, ['B_GEOLOGY']),

@@ -37,6 +37,7 @@ export const ABILITIES = {
   vehicles: { tech: VEHICLE_TECH, name: 'Araç tasarımı ve üretimi', rule: 'vehicles.designIssues' },
   grown: { tech: 'A_BIOMASS', name: 'Yetiştirilen araçlar ve endüstriyel biyokütle', rule: 'vehicles.designIssues' },
   aircraft: { tech: 'C_FLIGHT', name: 'Uçak sınıfı', rule: 'vehicles.designIssues' },
+  probeOrbit: { tech: 'C_ORBIT', name: 'Sonda yörünge manevraları', rule: 'orbitOrders.orbitDecision' },
 } as const;
 export type Ability = keyof typeof ABILITIES;
 

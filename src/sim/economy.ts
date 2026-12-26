@@ -63,7 +63,7 @@ import { askAt, book, fuelCap, giveBack, groundId, handOf, lies, onHand, openSto
 import { applyRework, FILL_T, filling, heapAdd, heapFill, heapMine, planRework, REWORK, type Rework } from './tailings';
 import { LAB_ORDER, buildingLock, canCrossBuild, canExcavate, canMineRare, canSeparate, claimSite, labOutput, LAB_TYPES, LAB_RATE, researchHour, capacityFor, LAB_POOL, labsAtWork, OPEN_RATE_MIN_POP, wantsPool, zeroPoints, type LabInput } from './research';
 import { addFit, FIT, setDeepFit, clampDeep, colonyRate, deepGain, fittedUnits, gearRate, modulesGain, settleGear, tileRate } from './fits';
-import { PROBE_WORK, probeHour } from './probes';
+import { PROBE_COST, PROBE_WORK, probeHour } from './probes';
 import {
   BUILDING_TYPES,
   MATERIALS,
@@ -156,7 +156,9 @@ export const basicShort = (col: Colony, stock: Record<string, number>): boolean 
 export function targetOf(col: Colony, m: Material, own = false): number {
   const base = col.targets[m] ?? Math.floor(((DEFAULT_TARGETS[m] ?? 0) * (col.scale ?? 1000)) / 1000);
   // ENDÜSTRİ-2.1: a target of 0 the player set is a lock no order opens.
-  return own || !col.need || col.targets[m] === 0 ? base : Math.max(base, col.need[m] ?? 0);
+  if (own || col.targets[m] === 0) return base;
+  const probe = col.probeOrder && col.probeOrder.work < PROBE_WORK ? (PROBE_COST[m] ?? 0) : 0;
+  return Math.max(base, col.need?.[m] ?? 0) + probe;
 }
 /** ENDÜSTRİ-2: silicon is looked for once a colony can use it: for chips, or in place of the carbon it lacks. No target of its own before. */
 export function wantOf(st: Pick<PoliticalState, 'research'>, col: Colony, m: Material): number {

@@ -123,6 +123,7 @@ describe('BİLİM-1 A: each technology works (the rule before and after it)', ()
     vehicles: (s) => hasTech(s, VEHICLE_TECH),
     grown: (s) => hasTech(s, 'A_BIOMASS'),
     aircraft: (s) => hasTech(s, 'C_FLIGHT'),
+    probeOrbit: (s) => hasTech(s, 'C_ORBIT'),
   };
   for (const t of TECHS.filter((x) => !x.future))
     it(`${t.id}: ${t.name}`, () => {
@@ -313,7 +314,7 @@ describe('BİLİM-1 A: teams, laboratories and the one progress account', () => 
     rs.done = ['A_ECOLOGY', 'A_LAND_LIFE', 'B_LAND_BUILD', 'B_SOLAR'];
     rs.granted = [...rs.done];
     const op = (o: string, tech?: string, focus?: string) => send(w, { type: 'research', op: o, ...(tech ? { tech } : {}), ...(focus ? { focus } : {}) } as Command);
-    expect(op('chain', 'C_ORBIT')).toMatch(/planlanan/);
+    expect(TECH.get('C_ORBIT')?.req).toEqual(['C_LAUNCH', 'C_CELESTIAL']);
     expect(op('chain', 'B_ALLOYS')).toBeNull();
     // Of the two ways to refining one is taken, in an order that can be walked.
     expect([...rs.projects.map((p) => p.tech), ...rs.queue]).toEqual(['B_GEOLOGY', 'B_EXTRACTION', 'B_REFINING', 'B_ALLOYS']);

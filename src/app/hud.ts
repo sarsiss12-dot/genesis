@@ -41,7 +41,7 @@ import type { Envelope } from '../sim/commands';
 import { assignCandidates } from '../sim/assign';
 import { costRow, goTo } from './materialLink';
 import { newUnitsUi, renderUnitsDrawer, unitsSig, type UnitsUi } from './unitsDrawer';
-import { renderProbePad } from './orbitPanel';
+import { probeTelemetry, renderOrbitCard, renderProbePad } from './orbitPanel';
 
 const RES: readonly { kind: ResKind; label: string; icon: IconName }[] = [
   { kind: 'energy', label: 'Enerji', icon: 'energy' },
@@ -894,7 +894,18 @@ export class Hud {
         if (next !== this.tile.open || next === null) this.tile.select(next);
       }
     }
-    const key = show ? `${JSON.stringify(p)}:${Math.floor(s.tick / 60)}:${g.selectedUnit}:${this.overlays.survey}${g.viewLayer}:${own ? this.tile.key(own.bodyId, own.index) : ''}` : '';
+    const probe = p?.kind === 'unit' ? s.units.find((u) => u.id === p.unitId && u.owner === g.player && u.spaceflight) : undefined;
+    const probeBody = probe && s.bodies.find((b) => b.id === probe.bodyId);
+    const flight = probe?.spaceflight;
+    const flightKey = flight ? `${flight.ascentS !== undefined}:${!!flight.impact}:${!!flight.burn}:${!!flight.plan}:${meSt?.research?.done.includes('C_ORBIT')}` : String(Math.floor(s.tick / 60));
+    const key = show ? `${JSON.stringify(p)}:${flightKey}:${g.selectedUnit}:${this.overlays.survey}${g.viewLayer}:${own ? this.tile.key(own.bodyId, own.index) : ''}` : '';
+    if (show && probe && probeBody) {
+      const telemetry = this.cardEl.querySelector<HTMLElement>('[data-role="probe-telemetry"]');
+      if (telemetry) {
+        const latest = probeTelemetry(probe, probeBody);
+        if (telemetry.textContent !== latest) telemetry.textContent = latest;
+      }
+    }
     if (key === this.cardKey || (this.cardHeld && show && this.cardKey !== '!')) return;
     const scroll = this.cardEl.scrollTop;
     this.cardKey = key;
@@ -915,7 +926,11 @@ export class Hud {
       const u = s.units.find((x) => x.id === p.unitId);
       if (!u) return void (g.selection = null);
       const body = s.bodies.find((b) => b.id === u.bodyId);
-      head.prepend(el('strong', undefined, `${UNIT_LABEL[u.kind]} #${u.id}`));
+      head.prepend(el('strong', undefined, `${u.spaceflight ? 'Sonda' : UNIT_LABEL[u.kind]} #${u.id}`));
+      if (probe && probeBody) {
+        renderOrbitCard(c, s, g.player, probeBody, probe, (env) => g.submit(env));
+        return;
+      }
       const ownerSt = s.states.find((x) => x.id === u.owner);
       line(`${unitStateText(u)}${u.stallReason ? ` — ${blockedText(u.stallReason)}` : ''}`, u.status === 'stalled' ? 'warn' : undefined);
       line(`${body?.name ?? ''} · s${body ? Math.floor(u.angle * body.sectors.length) : '?'} · ${LAYER_LABEL[u.layer]} · ${u.owner === g.player ? 'sizin' : (ownerSt?.name ?? '?')}`);

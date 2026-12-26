@@ -3,9 +3,10 @@
  * The body supplies GM and the solid boundary. Optional air drag is approximate.
  * All distances are km, velocities km/s, mass kg, thrust N.
  */
-import { TAU } from './dmath';
+import { atan2Turns, TAU } from './dmath';
 import { TICK_SECONDS } from './constants';
 import type { Vec2 } from './orbit';
+import type { OrbitPlan } from './orbitManeuver';
 import { bodyGm } from './physics';
 import type { Body } from './types';
 
@@ -32,6 +33,7 @@ export interface Spaceflight {
   burn?: Burn;
   /** Present during automatic ascent, even at elapsed zero. */
   ascentS?: number;
+  plan?: OrbitPlan;
   impact?: true;
 }
 
@@ -43,6 +45,7 @@ const flowKgS = (burn: Burn) => burn.thrustN / (1000 * burn.exhaustKms);
 const finiteVector = (v: Vec2): boolean => Number.isFinite(v.x) && Number.isFinite(v.y);
 const MAX_BURN_SECONDS = 3600;
 export const ASCENT_LIMIT_S = 1200;
+export const MAX_PLAN_WAIT_S = 14400;
 const MAX_INTEGRATION_STEPS = 2048;
 export const KG_PER_TONNE = 1000;
 
@@ -59,9 +62,12 @@ export function validSpaceflight(value: unknown): value is Spaceflight {
     || !bounded(value.dryKg, 1, 1e9) || !bounded(value.fuelKg, 0, 1e9) || (value.impact !== undefined && value.impact !== true)
     || (value.ascentS !== undefined && (!bounded(value.ascentS, 0, ASCENT_LIMIT_S) || value.impact === true))) return false;
   const b = value.burn;
-  return b === undefined || (value.impact !== true && value.fuelKg > 0 && object(b) && vector(b.direction, 1)
-    && Math.abs(magnitude(b.direction) - 1) < 1e-12 && bounded(b.thrustN, 1e-6, 1e12)
-    && bounded(b.exhaustKms, 0.001, 100) && bounded(b.remainingS, Number.MIN_VALUE, MAX_BURN_SECONDS));
+  const burn = (x: unknown): x is Burn => object(x) && vector(x.direction, 1) && Math.abs(magnitude(x.direction) - 1) < 1e-12
+    && bounded(x.thrustN, 1e-6, 1e12) && bounded(x.exhaustKms, 0.001, 100) && bounded(x.remainingS, Number.MIN_VALUE, MAX_BURN_SECONDS);
+  if (b !== undefined && (value.impact === true || value.ascentS !== undefined || value.fuelKg <= 0 || !burn(b))) return false;
+  const plan = value.plan;
+  return plan === undefined || (value.impact !== true && value.ascentS === undefined && object(plan)
+    && bounded(plan.waitS, 0, MAX_PLAN_WAIT_S) && bounded(plan.targetAltitudeKm, 0, 1e9) && burn(plan.second));
 }
 
 /** Delta-v in km/s. Range reduction keeps the odd log series within |x| <= 1/3. */
@@ -86,6 +92,7 @@ export interface FlightOrbit {
   apoapsisKm: number | null;
   periodS: number | null;
   eccentricity: number;
+  apsis: number;
   direction: -1 | 0 | 1;
   specificEnergy: number;
 }
@@ -96,10 +103,11 @@ export function flightOrbit(state: Pick<Spaceflight, 'position' | 'velocity'>, g
   const h = cross(state.position, state.velocity);
   const v2 = dot(state.velocity, state.velocity);
   const specificEnergy = v2 / 2 - gm / r;
-  const eccentricity = magnitude(add(
+  const eccentricityVector = add(
     add({ x: 0, y: 0 }, state.position, v2 / gm - 1 / r),
     state.velocity, -dot(state.position, state.velocity) / gm,
-  ));
+  );
+  const eccentricity = magnitude(eccentricityVector);
   const periapsisKm = (h * h) / (gm * (1 + eccentricity));
   const a = specificEnergy < 0 ? -gm / (2 * specificEnergy) : null;
   return {
@@ -107,6 +115,7 @@ export function flightOrbit(state: Pick<Spaceflight, 'position' | 'velocity'>, g
     apoapsisKm: a === null ? null : a * (1 + eccentricity),
     periodS: a === null ? null : TAU * Math.sqrt((a * a * a) / gm),
     eccentricity,
+    apsis: atan2Turns(eccentricityVector.y, eccentricityVector.x),
     direction: h < 0 ? -1 : h > 0 ? 1 : 0,
     specificEnergy,
   };

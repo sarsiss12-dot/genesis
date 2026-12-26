@@ -53,6 +53,7 @@ export function liveSight(state: Pick<GameState, 'bodies' | 'units' | 'tick'>, s
   const t = timeAt(state.tick);
   for (const u of state.units) {
     if (u.owner !== st.id) continue;
+    if (u.spaceflight?.impact || u.spaceflight?.ascentS !== undefined) continue;
     const b = state.bodies.find((x) => x.id === u.bodyId);
     if (!b || !b.sectors.length) continue;
     const n = b.sectors.length;

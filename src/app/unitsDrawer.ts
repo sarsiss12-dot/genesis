@@ -6,7 +6,7 @@
  * (Tümü/Boşta/Görevde/İkmal) and the selected unit's detail with its valid orders: Hareket et
  * and Keşfet go through the map targeting mode, Geri dön and Odaklan act at once. Rebuilt
  * hourly through the in-place morph (scroll, open sections and selection survive 10x).
- * Space ships / orbit fleets are not listed (F7/F8).
+ * Own orbital probes can be selected for their individual maneuver card.
  */
 import { sectorOf } from '../sim/coords';
 import { autoExplore, autoExploreCommand, unitEtaH } from '../sim/assign';
@@ -17,6 +17,7 @@ import { morphInto } from './morph';
 import { UNIT_LABEL } from './pins';
 import { TASK_LABEL } from './vehiclePanel';
 import { cargoText } from './designText';
+import { probeStatus } from './orbitPanel';
 import type { Envelope } from '../sim/commands';
 import type { GameState, Id, Unit } from '../sim/types';
 
@@ -40,8 +41,8 @@ export interface UnitsHost {
 }
 export const newUnitsUi = (): UnitsUi => ({ open: false, filter: 'all', bodies: {}, sel: null });
 
-type Group = 'team' | 'land' | 'air' | 'water' | 'ground';
-const GROUP_LABEL: Record<Group, string> = { team: 'Keşif ekipleri', land: 'Kara araçları', air: 'Hava araçları', water: 'Sucul araçlar', ground: 'Yer birimleri' };
+type Group = 'team' | 'land' | 'air' | 'water' | 'ground' | 'probe';
+const GROUP_LABEL: Record<Group, string> = { team: 'Keşif ekipleri', land: 'Kara araçları', air: 'Hava araçları', water: 'Sucul araçlar', ground: 'Yer birimleri', probe: 'Yörünge sondaları' };
 const FILTERS: readonly [UnitsFilter, string][] = [
   ['all', 'Tümü'],
   ['idle', 'Boşta'],
@@ -50,6 +51,7 @@ const FILTERS: readonly [UnitsFilter, string][] = [
 ];
 
 export function unitGroup(u: Unit): Group | null {
+  if (u.spaceflight) return 'probe';
   if (u.kind === 'scout') return 'team';
   if (u.kind === 'ground') return 'ground';
   if (u.kind === 'vehicle' && u.vehicle && 'look' in u.vehicle) return u.vehicle.look.cls === 'air' ? 'air' : u.vehicle.look.cls === 'land' ? 'land' : 'water';
@@ -71,6 +73,7 @@ const etaText = (state: GameState, u: Unit): string => {
 };
 function statusText(state: GameState, u: Unit): string {
   const body = state.bodies.find((b) => b.id === u.bodyId);
+  if (u.spaceflight && body) return probeStatus(u, body);
   const n = body?.sectors.length ?? 1;
   const here = `s${sectorOf(u.angle, n)}`;
   if (u.surveyEnd >= 0) return `${here} · ${u.surveyDeep ? 'derin tarama' : 'analiz'} (~${Math.max(0, Math.ceil((u.surveyEnd - state.tick) / 60))} sa)`;
@@ -84,7 +87,7 @@ function statusText(state: GameState, u: Unit): string {
 }
 
 export function unitsSig(state: GameState, player: Id, ui: UnitsUi, targeting: UnitsHost['targeting']): string {
-  const own = state.units.filter((u) => u.owner === player && u.kind !== 'satellite');
+  const own = state.units.filter((u) => u.owner === player && (u.kind !== 'satellite' || !!u.spaceflight));
   return `${Math.floor(state.tick / 60)}|${ui.filter}|${JSON.stringify(ui.bodies)}|${ui.sel}|${targeting ? targeting.task + targeting.unitIds.join(',') : ''}|${own.length}`;
 }
 
@@ -122,7 +125,7 @@ function compose(root: HTMLElement, host: UnitsHost, ui: UnitsUi, rerender: () =
   const list = mk('div', root, undefined, 'ud-list');
   list.dataset.role = 'ud-list';
   list.dataset.key = 'ud-list';
-  const own = s.units.filter((u) => u.owner === host.player && u.kind !== 'satellite');
+  const own = s.units.filter((u) => u.owner === host.player && (u.kind !== 'satellite' || !!u.spaceflight));
   const bodies = [...new Set(own.map((u) => u.bodyId))].sort((a, b) => Number(b === s.homeBodyId) - Number(a === s.homeBodyId) || a - b);
   if (!bodies.length) mk('p', list, 'Biriminiz yok. Bir sektör kartından "Keşif ekibi hazırla" veya Araçlar modülünden üretim.', 'hint');
   const me = s.states.find((x) => x.id === host.player);
@@ -157,7 +160,7 @@ function compose(root: HTMLElement, host: UnitsHost, ui: UnitsUi, rerender: () =
       const grp = mk('div', sec, undefined, 'ud-group');
       grp.dataset.key = `g:${bid}:${g}`;
       mk('small', grp, `${GROUP_LABEL[g]} · ${us.length}`, 'ud-group-head');
-      if (us.length >= 2) groupActions(grp, g, us);
+      if (us.length >= 2 && g !== 'probe') groupActions(grp, g, us);
       // Real vehicle groups of this class (members + shortest range), no invented fleets.
       if (g !== 'team' && g !== 'ground')
         for (const vg of me?.vehicles?.groups ?? []) {
@@ -170,7 +173,7 @@ function compose(root: HTMLElement, host: UnitsHost, ui: UnitsUi, rerender: () =
         const row = mk('div', grp, undefined, 'ud-row');
         row.dataset.key = `u:${u.id}`;
         row.dataset.unit = String(u.id);
-        const name = u.kind === 'vehicle' && u.vehicle && 'look' in u.vehicle ? `Araç #${u.id}` : u.kind === 'scout' && u.crew ? `Ekip #${u.id} (${u.crew})` : `${UNIT_LABEL[u.kind]} #${u.id}`;
+        const name = u.spaceflight ? `Sonda #${u.id}` : u.kind === 'vehicle' && u.vehicle && 'look' in u.vehicle ? `Araç #${u.id}` : u.kind === 'scout' && u.crew ? `Ekip #${u.id} (${u.crew})` : `${UNIT_LABEL[u.kind]} #${u.id}`;
         const pick = btn(`${name} · ${statusText(s, u)}`, `${name} ayrıntısı`, () => ((ui.sel = ui.sel === u.id ? null : u.id), rerender()), row, ui.sel === u.id);
         pick.dataset.role = 'ud-unit';
         pick.dataset.bucket = unitBucket(u);
@@ -218,6 +221,10 @@ function compose(root: HTMLElement, host: UnitsHost, ui: UnitsUi, rerender: () =
   function detail(row: HTMLElement, u: Unit): void {
     const d = mk('div', row, undefined, 'ud-detail');
     d.dataset.role = 'ud-detail';
+    if (u.spaceflight) {
+      btn('Sondayı seç', 'Sonda kartını ve yörüngesini aç', () => { close(); host.focusUnit(u.id); }, d).dataset.role = 'ud-probe';
+      return;
+    }
     if (u.kind === 'vehicle' && u.vehicle && 'fuel' in u.vehicle) {
       const home0 = s.bodies.find((b) => b.id === u.bodyId);
       const st = statsOf(u.vehicle.look);
