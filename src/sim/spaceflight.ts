@@ -1,7 +1,7 @@
 /**
  * APPROXIMATION: local planar point-mass gravity and finite thrust in the body-relative inertial frame.
- * The body supplies GM and the solid boundary. Atmospheric entry is detected, but aerodynamic flight
- * and landing require a separate model. All distances are km, velocities km/s, mass kg, thrust N.
+ * The body supplies GM and the solid boundary. Optional air drag is approximate.
+ * All distances are km, velocities km/s, mass kg, thrust N.
  */
 import { TAU } from './dmath';
 import { TICK_SECONDS } from './constants';
@@ -13,6 +13,8 @@ export interface FlightEnvironment {
   gm: number; // km³/s²
   surfaceKm: number;
   atmosphereTopKm: number;
+  /** Optional rotating, still-air approximation for the probe. Cd is folded into area. */
+  drag?: { angularSpeed: number; areaM2: number; densityAt(altitudeKm: number): number };
 }
 
 export interface Burn {
@@ -28,6 +30,8 @@ export interface Spaceflight {
   dryKg: number;
   fuelKg: number;
   burn?: Burn;
+  /** Present during automatic ascent, even at elapsed zero. */
+  ascentS?: number;
   impact?: true;
 }
 
@@ -38,6 +42,7 @@ const add = (a: Vec2, b: Vec2, scale = 1): Vec2 => ({ x: a.x + b.x * scale, y: a
 const flowKgS = (burn: Burn) => burn.thrustN / (1000 * burn.exhaustKms);
 const finiteVector = (v: Vec2): boolean => Number.isFinite(v.x) && Number.isFinite(v.y);
 const MAX_BURN_SECONDS = 3600;
+export const ASCENT_LIMIT_S = 1200;
 const MAX_INTEGRATION_STEPS = 2048;
 export const KG_PER_TONNE = 1000;
 
@@ -51,7 +56,8 @@ export function validSpaceflight(value: unknown): value is Spaceflight {
   const bounded = (x: unknown, lo: number, hi: number): x is number => typeof x === 'number' && x >= lo && x <= hi;
   const vector = (x: unknown, max: number): x is Vec2 => object(x) && bounded(x.x, -max, max) && bounded(x.y, -max, max);
   if (!object(value) || !vector(value.position, 1e14) || magnitude(value.position) === 0 || !vector(value.velocity, 10000)
-    || !bounded(value.dryKg, 1, 1e9) || !bounded(value.fuelKg, 0, 1e9) || (value.impact !== undefined && value.impact !== true)) return false;
+    || !bounded(value.dryKg, 1, 1e9) || !bounded(value.fuelKg, 0, 1e9) || (value.impact !== undefined && value.impact !== true)
+    || (value.ascentS !== undefined && (!bounded(value.ascentS, 0, ASCENT_LIMIT_S) || value.impact === true))) return false;
   const b = value.burn;
   return b === undefined || (value.impact !== true && value.fuelKg > 0 && object(b) && vector(b.direction, 1)
     && Math.abs(magnitude(b.direction) - 1) < 1e-12 && bounded(b.thrustN, 1e-6, 1e12)
@@ -108,7 +114,7 @@ export function flightOrbit(state: Pick<Spaceflight, 'position' | 'velocity'>, g
 
 export function flightStatus(state: Spaceflight, env: FlightEnvironment): 'impact' | 'burn' | 'entry' | 'orbit' | 'escape' | 'coast' {
   if (state.impact) return 'impact';
-  if (state.burn) return 'burn';
+  if (state.burn || state.ascentS !== undefined) return 'burn';
   if (magnitude(state.position) <= env.atmosphereTopKm) return 'entry';
   const orbit = flightOrbit(state, env.gm);
   if (orbit && orbit.specificEnergy >= 0 && dot(state.position, state.velocity) >= 0) return 'escape';
@@ -134,19 +140,24 @@ interface Motion {
 
 function rk4(state: Motion, env: FlightEnvironment, fuelKg: number, dryKg: number, burn: Burn | undefined, dt: number): Motion {
   const flow = burn ? flowKgS(burn) : 0;
-  const acceleration = (p: Vec2, elapsedS: number): Vec2 => {
+  const acceleration = (p: Vec2, v: Vec2, elapsedS: number): Vec2 => {
     const r = Math.max(env.surfaceKm, magnitude(p));
     const gravity = add({ x: 0, y: 0 }, p, -env.gm / (r * r * r));
-    return burn ? add(gravity, burn.direction, burn.thrustN / (1000 * (dryKg + Math.max(0, fuelKg - flow * elapsedS)))) : gravity;
+    const mass = dryKg + Math.max(0, fuelKg - flow * elapsedS);
+    const a = burn ? add(gravity, burn.direction, burn.thrustN / (1000 * mass)) : gravity;
+    if (!env.drag || r >= env.atmosphereTopKm) return a;
+    const air = env.drag;
+    const relative = { x: v.x + air.angularSpeed * p.y, y: v.y - air.angularSpeed * p.x };
+    return add(a, relative, (-500 * air.densityAt(r - env.surfaceKm) * air.areaM2 * magnitude(relative)) / mass);
   };
   const { position: p, velocity: v } = state;
-  const a1 = acceleration(p, 0);
+  const a1 = acceleration(p, v, 0);
   const v2 = add(v, a1, dt / 2);
-  const a2 = acceleration(add(p, v, dt / 2), dt / 2);
+  const a2 = acceleration(add(p, v, dt / 2), v2, dt / 2);
   const v3 = add(v, a2, dt / 2);
-  const a3 = acceleration(add(p, v2, dt / 2), dt / 2);
+  const a3 = acceleration(add(p, v2, dt / 2), v3, dt / 2);
   const v4 = add(v, a3, dt);
-  const a4 = acceleration(add(p, v3, dt), dt);
+  const a4 = acceleration(add(p, v3, dt), v4, dt);
   const weight = (a: Vec2, b: Vec2, c: Vec2, d: Vec2) => add(add(add(a, b, 2), c, 2), d);
   return { position: add(p, weight(v, v2, v3, v4), dt / 6), velocity: add(v, weight(a1, a2, a3, a4), dt / 6) };
 }
@@ -155,8 +166,9 @@ function rk4(state: Motion, env: FlightEnvironment, fuelKg: number, dryKg: numbe
 function impactFraction(start: Vec2, end: Vec2, radius: number): number | null {
   const d = add(end, start, -1);
   const dd = dot(d, d);
-  const outside = dot(start, start) - radius * radius;
-  if (outside < 0) return 0;
+  const offset = dot(start, start) - radius * radius;
+  if (offset < -1e-12 * radius * radius) return 0;
+  const outside = Math.max(0, offset);
   const inward = -dot(start, d);
   if (dd === 0 || inward <= 0) return null;
   const discriminant = inward * inward - dd * outside;

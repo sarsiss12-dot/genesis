@@ -88,7 +88,7 @@ export const TECHS: readonly TechDef[] = [
   T('C_OPTICS', 'sense', 'Optik algılama', 'Mercek ve ayna: araçlara optik algılayıcı takılır; donatım tezgâhı karadaki ekiplere optik takım verir.', { space: 80, tech: 20 }, ['C_OBSERVATION']),
   T('C_SONAR', 'sense', 'Akustik algılama (sonar)', 'Sesle görme: araçlara sonar takılır; donatım tezgâhı sıvıdaki ekiplere dinleme takımı verir.', { space: 60, bio: 30 }, [], ['C_OBSERVATION', 'A_ECOLOGY']),
   T('C_FLIGHT', 'flight', 'Atmosferik uçuş', 'Uçak sınıfı: gövde, kanat ve pervane ya da canlı süzülen gövde (yeterli atmosferde). Yörüngeye çıkmaz.', { space: 420, tech: 250 }, ['C_OPTICS', 'C_VEHICLES'], ['B_MATERIALS', 'A_BIOMASS']),
-  T('C_LAUNCH', 'flight', 'Basit fırlatma araştırması', 'Planlanan: mekanik veya organik fırlatma.', { space: 300, tech: 200 }, ['C_FLIGHT', 'B_PROPELLANT'], [], { future: 'F7' }),
+  T('C_LAUNCH', 'flight', 'Basit fırlatma araştırması', 'Kara ve yüzer rampalarda mürettebatsız sonda montajı ve park yörüngesine otomatik kalkış.', { space: 300, tech: 200 }, ['C_FLIGHT', 'B_PROPELLANT']),
   T('C_ORBIT', 'flight', 'Yörünge prensibi', 'Planlanan: park yörüngesi, manevra ve yakıt.', { space: 400, tech: 100 }, ['C_LAUNCH', 'C_CELESTIAL'], [], { future: 'F7' }),
   // Gezegen
   T('B_GEOLOGY', 'ground', 'Temel jeoloji', 'Kayacı okuma ve numune alma yöntemi: numune tezgâhı kurulabilir, araçlara numune sondası takılır.', { tech: 40 }),
@@ -103,7 +103,7 @@ export const TECHS: readonly TechDef[] = [
   T('B_REFINING', 'industry', 'Fırın ve takım tezgâhı', 'Refrakter ve seramik/cam üretilebilir. Rafineriye ark fırını, atölyeye takım tezgâhı hattı kurulabilir.', { tech: 95, bio: 25 }, ['B_GEOLOGY'], ['B_EXTRACTION', 'A_SOLVENT']),
   T('B_ALLOYS', 'industry', 'Hafif alaşımlar', 'Rafineride hafif alaşım ve yüksek dayanımlı alaşım üretilebilir.', { tech: 130 }, ['B_REFINING']),
   T('B_SEPARATION', 'industry', 'Yan ürün ayrıştırma', 'Rafineriye ayırma modülü kurulabilir: modüllü rafineri, madenlerin çıkardığı cevherden ölçülmüş yan bileşenleri de ayırır (rafineri işinden pay alır). Ayrılmayan bileşen artık yığınında kalır ve sonradan geri kazanılır.', { tech: 140, bio: 40 }, ['B_RARE']),
-  T('B_PROPELLANT', 'industry', 'Yerel yakıt hazırlama', 'Rafineride sentetik yakıt (3 karbon → 1 t; karbon kıtsa pahalı metan, amonyak veya su yolu) ve sentetik yakıt motoru. Uzay itici maddesi değildir (F7).', { tech: 360, bio: 120 }, ['B_REFINING', 'A_SOLVENT']),
+  T('B_PROPELLANT', 'industry', 'Yerel yakıt hazırlama', 'Rafineride sentetik yakıt (3 karbon → 1 t; karbon kıtsa pahalı metan, amonyak veya su yolu) ve sentetik yakıt motoru. Sonda montajı bu yakıtı paketleyerek itici olarak kullanır.', { tech: 360, bio: 120 }, ['B_REFINING', 'A_SOLVENT']),
   T('B_SOLAR', 'energy', 'Güneş toplayıcıları', 'Güneş toplayıcısı kurulabilir.', { tech: 50 }),
   T('B_GEOTHERMAL', 'energy', 'Jeotermal ve hidrotermal enerji', 'Jeotermal santral / hidrotermal baca kurulabilir.', { tech: 60 }),
   T('B_STORAGE', 'energy', 'Enerji depolama', 'Batarya hücresi üretilebilir; bataryaya yoğun hücre rafı kurulabilir.', { tech: 70, bio: 20 }, [], ['B_SOLAR', 'B_GEOTHERMAL']),
@@ -122,7 +122,7 @@ export const TECHS: readonly TechDef[] = [
 export const TECH: ReadonlyMap<string, TechDef> = new Map(TECHS.map((t) => [t.id, t]));
 
 /** Gate of a building type (absent: buildable without research). */
-export const BUILDING_TECH: Partial<Record<BuildingType, string>> = { reactor: 'B_RARE', solar: 'B_SOLAR', geothermal: 'B_GEOTHERMAL', observatory: 'C_OBSERVATION' };
+export const BUILDING_TECH: Partial<Record<BuildingType, string>> = { reactor: 'B_RARE', solar: 'B_SOLAR', geothermal: 'B_GEOTHERMAL', observatory: 'C_OBSERVATION', launchpad: 'C_LAUNCH' };
 /** Catalogue check: unknown ids, cycles and unreachable entries (used by tests and at start-up in dev). */
 export function validateCatalog(techs: readonly TechDef[] = TECHS): string[] {
   const errs: string[] = [];

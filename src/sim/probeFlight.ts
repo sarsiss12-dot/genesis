@@ -1,0 +1,95 @@
+/** Guidance for the one uncrewed YÖRÜNGE-1 probe. The same steps run in preflight and live play. */
+import { TICK_SECONDS } from './constants';
+import { cosTurns, sinTurns, TAU } from './dmath';
+import { rotationAt, type Vec2 } from './orbit';
+import { envOf, rhoAt } from './physics';
+import { ASCENT_LIMIT_S, flightEnvironment, flightOrbit, KG_PER_TONNE, scheduleBurn, stepFlight, type FlightEnvironment, type Spaceflight } from './spaceflight';
+import type { Body } from './types';
+
+export const PROBE_DRY_KG = 6 * KG_PER_TONNE;
+export const PROBE_FUEL_T = 67;
+export const PROBE_THRUST_N = 2_200_000;
+export const PROBE_EXHAUST_KMS = 5;
+
+const magnitude = (v: Vec2) => Math.sqrt(v.x * v.x + v.y * v.y);
+const dot = (a: Vec2, b: Vec2) => a.x * b.x + a.y * b.y;
+
+export function probeEnvironment(body: Body): FlightEnvironment {
+  const air = envOf(body);
+  const angularSpeed = body.rotationPeriodS === 0 ? 0 : (body.spin * TAU) / body.rotationPeriodS;
+  return { ...flightEnvironment(body), drag: { angularSpeed, areaM2: 2, densityAt: (h) => rhoAt(air, h) } };
+}
+
+export function probeAtSite(body: Body, surfaceAngle: number, elevationM: number, timeS: number): Spaceflight {
+  const angle = surfaceAngle + rotationAt(body, timeS);
+  const radius = body.radiusKm + Math.max(0, elevationM) / 1000;
+  const surfaceSpeed = body.rotationPeriodS === 0 ? 0 : (body.spin * TAU * radius) / body.rotationPeriodS;
+  return {
+    position: { x: radius * cosTurns(angle), y: radius * sinTurns(angle) },
+    velocity: { x: -surfaceSpeed * sinTurns(angle), y: surfaceSpeed * cosTurns(angle) },
+    fuelKg: PROBE_FUEL_T * KG_PER_TONNE, dryKg: PROBE_DRY_KG, ascentS: 0,
+  };
+}
+
+const altitudeTarget = (env: FlightEnvironment) => Math.max(180, env.atmosphereTopKm - env.surfaceKm + 115);
+const startGravity = (env: FlightEnvironment) => (1000 * env.gm) / (env.surfaceKm * env.surfaceKm);
+
+function guidedBurn(craft: Spaceflight, env: FlightEnvironment, dt: number): Spaceflight {
+  const radius = magnitude(craft.position);
+  const altitude = radius - env.surfaceKm;
+  const target = altitudeTarget(env);
+  const radial = { x: craft.position.x / radius, y: craft.position.y / radius };
+  const tangent = { x: -radial.y, y: radial.x };
+  const vr = dot(craft.velocity, radial);
+  const vt = dot(craft.velocity, tangent);
+  const circular = Math.sqrt(env.gm / radius);
+  const insert = altitude > target - 35 || vt > circular / 2;
+  const goalVr = Math.max(-0.5, Math.min(1.1, (target - altitude) / 65));
+  const aRadial = (goalVr - vr) / 12 + env.gm / (radius * radius) - (vt * vt) / radius;
+  const aTangent = insert ? (circular - vt) / 15 + (vr * vt) / radius : 0;
+  const direction = { x: radial.x * aRadial + tangent.x * aTangent, y: radial.y * aRadial + tangent.y * aTangent };
+  const thrust = Math.min(PROBE_THRUST_N, 1000 * magnitude(direction) * (craft.dryKg + craft.fuelKg));
+  const available = thrust > 0 ? (craft.fuelKg * PROBE_EXHAUST_KMS * 1000) / thrust : 0;
+  return scheduleBurn(craft, direction, thrust, PROBE_EXHAUST_KMS, Math.min(available * (1 - 1e-14), dt)) ?? craft;
+}
+
+/** Once inserted, the engine stays off. Failure also coasts or impacts on its real trajectory. */
+export function stepProbe(initial: Spaceflight, env: FlightEnvironment): Spaceflight | null {
+  if (initial.ascentS === undefined || initial.impact) return stepFlight(initial, env);
+  let craft = initial;
+  const guidanceSeconds = 2;
+  for (let time = 0; time < TICK_SECONDS; time += guidanceSeconds) {
+    const altitude = magnitude(craft.position) - env.surfaceKm;
+    const orbit = flightOrbit(craft, env.gm);
+    const entered = orbit?.apoapsisKm != null && orbit.eccentricity < 0.012 && orbit.periapsisKm > env.atmosphereTopKm + 25
+      && Math.abs(altitude - altitudeTarget(env)) < 40;
+    if (entered || craft.fuelKg < 0.01 || craft.ascentS! >= ASCENT_LIMIT_S) {
+      const coasting = { ...craft };
+      delete coasting.ascentS;
+      return stepFlight(coasting, env, TICK_SECONDS - time);
+    }
+    const guided = guidedBurn(craft, env, guidanceSeconds);
+    const next = stepFlight(guided, env, guidanceSeconds);
+    if (!next || next.impact) return next;
+    craft = { ...next, ascentS: craft.ascentS! + guidanceSeconds };
+  }
+  return craft;
+}
+
+export type AscentResult = { ok: true; ticks: number; parked: Spaceflight } | { ok: false; reason: string };
+
+export function preflight(initial: Spaceflight, env: FlightEnvironment): AscentResult {
+  if (PROBE_THRUST_N / (initial.dryKg + initial.fuelKg) <= 1.3 * startGravity(env)) return { ok: false, reason: 'itki bu gövdenin yerçekimine yetmiyor' };
+  let craft = initial;
+  for (let ticks = 1; ticks <= ASCENT_LIMIT_S / TICK_SECONDS + 1; ticks++) {
+    const next = stepProbe(craft, env);
+    if (!next || next.impact) return { ok: false, reason: 'kalkış yüzeyle kesişiyor' };
+    craft = next;
+    if (craft.ascentS !== undefined) continue;
+    const orbit = flightOrbit(craft, env.gm);
+    if (orbit?.apoapsisKm != null && orbit.eccentricity < 0.012 && orbit.periapsisKm > env.atmosphereTopKm + 25 && craft.fuelKg >= 200)
+      return { ok: true, ticks, parked: craft };
+    break;
+  }
+  return { ok: false, reason: 'güvenli park yörüngesi için itki veya yakıt yetersiz' };
+}

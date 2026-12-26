@@ -9,7 +9,7 @@ import { surveyTicks } from './economy';
 import type { GameState, Unit } from './types';
 import { arriveSurvey, face, moveVehicle } from './vehicles';
 import type { TickEvent } from './events';
-import { flightEnvironment, stepFlight } from './spaceflight';
+import { probeEnvironment, stepProbe } from './probeFlight';
 
 /**
  * F5.0-06 automatic survey: an exploring scout with autoSurvey starts the
@@ -39,7 +39,7 @@ export function updateUnits(state: GameState, events: TickEvent[]): void {
     if (u.kind === 'satellite') {
       if (u.spaceflight) {
         const body = findBody(state, u.bodyId);
-        const next = body && stepFlight(u.spaceflight, flightEnvironment(body));
+        const next = body && stepProbe(u.spaceflight, probeEnvironment(body));
         if (!next || next.impact) {
           const reason = next ? 'yüzey çarpışması' : 'yörünge durumu hesap sınırının dışında';
           if (u.stallReason !== reason) events.push({ type: 'unitStalled', unitId: u.id, reason });
@@ -49,7 +49,8 @@ export function updateUnits(state: GameState, events: TickEvent[]): void {
         if (body && next) {
           u.spaceflight = next;
           u.angle = atan2Turns(next.position.y, next.position.x);
-          u.altitudeKm = Math.max(0, Math.sqrt(next.position.x ** 2 + next.position.y ** 2) - body.radiusKm);
+          const { x, y } = next.position;
+          u.altitudeKm = Math.max(0, Math.sqrt(x * x + y * y) - body.radiusKm);
         }
         continue;
       }

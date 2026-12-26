@@ -313,7 +313,7 @@ describe('BİLİM-1 A: teams, laboratories and the one progress account', () => 
     rs.done = ['A_ECOLOGY', 'A_LAND_LIFE', 'B_LAND_BUILD', 'B_SOLAR'];
     rs.granted = [...rs.done];
     const op = (o: string, tech?: string, focus?: string) => send(w, { type: 'research', op: o, ...(tech ? { tech } : {}), ...(focus ? { focus } : {}) } as Command);
-    expect(op('chain', 'C_LAUNCH')).toMatch(/planlanan/);
+    expect(op('chain', 'C_ORBIT')).toMatch(/planlanan/);
     expect(op('chain', 'B_ALLOYS')).toBeNull();
     // Of the two ways to refining one is taken, in an order that can be walked.
     expect([...rs.projects.map((p) => p.tech), ...rs.queue]).toEqual(['B_GEOLOGY', 'B_EXTRACTION', 'B_REFINING', 'B_ALLOYS']);

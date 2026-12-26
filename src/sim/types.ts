@@ -5,6 +5,7 @@ import type { Biochem, SpeciesDesign } from './species';
 import type { EnvId } from './environs';
 import type { GeoProfile } from './ores';
 import type { Spaceflight } from './spaceflight';
+import type { ProbeOrder } from './probes';
 
 export type Id = number;
 /** Angle in turns; 1 turn = 360 degrees. Stored wrapped to [0, 1). */
@@ -528,6 +529,8 @@ export interface Colony {
   liquid: number;
   /** F6.0: vehicle production and retrofit queue (absent: empty). */
   vehicleOrders?: VehicleOrder[];
+  /** Physical pad assembly, one probe at a time per colony. */
+  probeOrder?: ProbeOrder;
   /** F6.3-03: scout teams in training (people reserved; cost refunded on cancel). */
   training?: { id: Id; people: number; sector: number; done: number; food: number; liquid: number }[];
   /** Health, permille. */

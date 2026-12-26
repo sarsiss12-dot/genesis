@@ -100,7 +100,6 @@ export function functionBlock(st: PoliticalState, d: SpeciesDesign, body: Body, 
   const home = habitatBlock(st, d, body, sec);
   if (home) return home;
   if (t === 'solar' && !(body.climate && body.climate.fluxPermille > 0)) return 'yıldız ışığı yok: güneş toplayıcı çalışmaz';
-  if (t === 'launchpad') return 'fırlatma rampası gerçek altyapı değil (F7); tür kipinde kurulamaz';
   const lock = buildingLock(st, t);
   if (lock) return lock;
   if (t === 'ranch' && !canRanch(d)) return 'kapalı yetiştirme yalnız etçil/hepçil türler için (otçul ve ototroflar tarla/bahçe kullanır)';

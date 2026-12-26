@@ -63,6 +63,7 @@ import { askAt, book, fuelCap, giveBack, groundId, handOf, lies, onHand, openSto
 import { applyRework, FILL_T, filling, heapAdd, heapFill, heapMine, planRework, REWORK, type Rework } from './tailings';
 import { LAB_ORDER, buildingLock, canCrossBuild, canExcavate, canMineRare, canSeparate, claimSite, labOutput, LAB_TYPES, LAB_RATE, researchHour, capacityFor, LAB_POOL, labsAtWork, OPEN_RATE_MIN_POP, wantsPool, zeroPoints, type LabInput } from './research';
 import { addFit, FIT, setDeepFit, clampDeep, colonyRate, deepGain, fittedUnits, gearRate, modulesGain, settleGear, tileRate } from './fits';
+import { PROBE_WORK, probeHour } from './probes';
 import {
   BUILDING_TYPES,
   MATERIALS,
@@ -916,7 +917,13 @@ export function gridHour(state: GameState, body: Body, st: PoliticalState, col: 
     for (const e of c.servedEnt) {
       const sec = body.sectors[e.s]!;
       // An idle facility draws nothing: draw follows the staffing of its job.
-      for (const u of POWER_USES_L) want[u] += Math.floor((layerCount(sec, e.layer, u) * POWER_KW[u] * staffOf(u)) / 1000);
+      for (const u of POWER_USES_L) {
+        if (u === 'launchpad') {
+          const order = col.probeOrder;
+          if (e.layer !== 'surface' || order?.sector !== e.s || (order.work >= PROBE_WORK && !order.launch)) continue;
+        }
+        want[u] += Math.floor((layerCount(sec, e.layer, u) * POWER_KW[u] * staffOf(u)) / 1000);
+      }
     }
     const discharge = Math.min(charge, batteries * BATTERY_KW);
     // KOMPLEKS-3.1: vehicles that broke off a task to charge get a bounded share before the industry; a grid that is
@@ -1737,7 +1744,7 @@ export function effectText(state: GameState, st: PoliticalState, body: Body, sec
     case 'admin':
       return 'yönetim hizmeti (refah)';
     case 'launchpad':
-      return 'gösterim rampası (fırlatma F7)';
+      return 'atölye ile sonda montajı ve kalkış (sanayi işçisi, yerel stok ve şebeke gerekir)';
     case 'biolab':
     case 'techlab':
     case 'observatory':
@@ -2731,6 +2738,7 @@ export function updateEconomy(state: GameState, hour: number, events: TickEvent[
       lastSteps.set(col, { tick: state.tick, plan, powerStaff: f.powerStaff });
       // F6.0: vehicle production (biomass, assembly/growth) with this hour's grid and staffing.
       vehicleProductionHour(state, st, col, f, plan.grid, events);
+      if (col.probeOrder) probeHour(state, st, body0(state, col), col, f.staffing.industry, plan.grid);
       grids.set(col.bodyId, plan.grid);
       const labs = labInput(body0(state, col), st, col, plan.grid, f, hour);
       const got = labOutput(st, labs);

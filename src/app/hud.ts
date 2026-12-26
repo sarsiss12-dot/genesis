@@ -41,6 +41,7 @@ import type { Envelope } from '../sim/commands';
 import { assignCandidates } from '../sim/assign';
 import { costRow, goTo } from './materialLink';
 import { newUnitsUi, renderUnitsDrawer, unitsSig, type UnitsUi } from './unitsDrawer';
+import { renderProbePad } from './orbitPanel';
 
 const RES: readonly { kind: ResKind; label: string; icon: IconName }[] = [
   { kind: 'energy', label: 'Enerji', icon: 'energy' },
@@ -1002,6 +1003,7 @@ export class Hud {
       }
       // K2-4: with a complex open the tile's own matters (tasks, grid, teams) wait in their own section.
       const area = own && this.tile.open !== null ? this.tile.fold(c, 'tile', `Karo s${sec.index}`) : c.appendChild(el('div', 'tp-tile'));
+      if (own && !under) renderProbePad(area, s, g.player, body, sec, (env) => g.submit(env));
       const say = (t: string, cls?: string, to: HTMLElement = area) => to.appendChild(el('p', cls, t));
       /** Everything long: activity, grid path, other candidates. */
       const long: ((to: HTMLElement) => void)[] = [];
