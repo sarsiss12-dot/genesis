@@ -56,7 +56,7 @@ Dokuz koşu, standart başlangıç kiti ve normal oyuncu emirleriyle 120 güne k
 | Amfibi 50.000 | 264 | 417 | 423 | 424 | 425 | 426 |
 | Amfibi 500.000 | 329 | 499 | 505 | 506 | 507 | 508 |
 
-9/9 sonda yörüngeye ulaştı ve 242–248 km hedefe irtifa değiştirdi. 120. günde 2,08–3,66 t itki yakıtı kalmıştı. Sonda defteri her koşuda **−5 t çelik, −1 t bileşen, −67 t yakıt** yazdı. Eksi stok ve kriz 0. Küçük sucul başlangıçta 81 saat yerel malzeme/itici, 62 saat işçi bekleme kaydedildi. Bazı geniş kolonilerde bölge otomasyonu 32 bölge sınırına erişti. Altı 50.000/500.000 başlangıç ve amfibi 3.000 başlangıcı ilk 40 gün içinde manevra yaptı. 40 günlük ayrı kara koşularında doğal komut günlüğünün yeniden oynatımı aynı durum hash’ini verdi. [Doğal koşular](../../bench/yorunge1/natural.jsonl) · [tekrar oynatma](../../bench/yorunge1/replay-40days.jsonl)
+9/9 sonda yörüngeye ulaştı ve 242–248 km hedefe irtifa değiştirdi. 120. günde 2,08–3,66 t itki yakıtı kalmıştı. Sonda defteri her koşuda **−5 t çelik, −1 t bileşen, −67 t yakıt** yazdı. Eksi stok ve kriz 0. Küçük sucul başlangıçta 81 saat yerel malzeme/itici, 62 saat işçi bekleme kaydedildi. Bazı geniş kolonilerde bölge otomasyonu 32 bölge sınırına erişti. Altı 50.000/500.000 başlangıç ilk 40 günde manevra yaptı. Amfibi 3.000 başlangıcı 40. günden önce park yörüngesine girdi ve 976. saatte manevra yaptı. 40 günlük ayrı kara koşularında doğal komut günlüğünün yeniden oynatımı aynı durum hash’ini verdi. [Doğal koşular](../../bench/yorunge1/natural.jsonl) · [tekrar oynatma](../../bench/yorunge1/replay-40days.jsonl)
 
 ### 40 ve 120 günlük M1/M7 ile YZ besin regresyonu
 
@@ -83,6 +83,7 @@ Ortam Linux bulut, 4 vCPU kotası, Node 24.22.3, npm 11.19.1, Playwright 1.63.0 
 | A, `1144687` | `npm run verify` geçti · 1191 Vitest |
 | D, `d260d1a` | `VITEST_MAX_WORKERS=2 npm run verify` geçti · 103 dosya, 1201 Vitest · lint, typecheck, build ve PWA damgası |
 | Playwright UI, `d260d1a` | Sistem Chromium ile `node e2e/run.mjs ui` · 22 bölüm, 1047 geçti, 0 hata |
+| Standart performans, `d260d1a` | Sistem Chromium ile `node e2e/run.mjs perf` · 5 masaüstü ve 7 mobil emülasyon senaryosu tamamlandı |
 | Yeni fizik, doğal akış ve replay | `bench/yorunge1physics.bench.ts` 4/4 (1/2/3 yıldızda eliptik gövde, görünürlük ve meteor süpürmesi dahil), `bench/yorunge1.bench.ts` 9/9, üzerine 40 gün için 2 seçili replay kontrolü |
 | Saha | Gerçek Android, gerçek ağ, yeni oyuncu, Safari ve Firefox KOŞULMADI |
 
@@ -112,6 +113,8 @@ BİLİM-2 `87c4760` ve YÖRÜNGE-1 `d260d1a`, aynı `perf500k` tohumu, yüksek k
 - Aynı son kodda tek değişkeni 50 uydunun fizik modeli yapan tarayıcısız 8 çiftte, tick p50/p95 ortalaması **0,014/0,035 → 0,163/0,492 ms**. Fiziksel sondaların yerçekimi, RK4 alt adımları ve ayrı bataryası ek iş oluşturuyor. 50 sonda yakıt harcamadan ilerledi. Yeni ölçüm düzeneğinin ilk koşusu, Vitest’in 5 saniyelik varsayılan süresini aştı. Yalnız bu yeni benchmark’a 60 saniye verildi. Mevcut test sınırları korunuyor.
 
 Örnek tekrar komutu `AB_PROBES=50 AB_REPLAY=8 AB_FRAMES=100 node e2e/ab.mjs BILIM2=<taban-dist> YORUNGE1=<son-dist> -- crowdmid`. Serbest 10x ölçüm için `AB_REPLAY` çıkarılır. İlk koşudan sonra iki yapı parametresinin sırası ters çevrilir. [Ham çizim](../../bench/yorunge1/ab-crowdmid-replay800.jsonl) · [Ham tick](../../bench/yorunge1/tick-cost.json)
+
+Standart `node e2e/run.mjs perf` dizisindeki 12 senaryo da tamamlandı. İki duraklatma senaryosunda beklendiği gibi tick işlemedi. Kalan 10 senaryo pozitif tick ve kare örneği verdi. 10x meteor sahnesi masaüstünde 56,7 FPS ve tick p95 0,9 ms, mobil emülasyonda 14,8 FPS ve tick p95 3,0 ms verdi. 12 koşuda düşürülen tick 0. Bu klasik dünya ölçümleri, yukarıdaki 50 sonda/200 araç A/B ölçümünden ayrıdır. Mobildeki 10x senaryosu ayarı, mevcut otomatik grafik profiliyle düşük kaliteye geçti. [Standart performans ham sonuçları](../../bench/yorunge1/perf-results.json)
 
 ## Bulut geliştirme ortamı
 

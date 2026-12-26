@@ -18,7 +18,7 @@ Kural: Yalnızca gerçekten koşulmuş testler ve gerçekten ölçülmüş değe
 - Oyun kodu `d260d1a8ddd03ede11edd79d83cb8b4ff1399843`, taban `87c4760a50b7dcbb37e1600faddacd3151ae919a`.
 - Linux bulut, Node 24.22.3, npm 11.19.1, Playwright 1.63.0, sistem Chromium 156.0.8078.79. `npm ci` ve `VITEST_MAX_WORKERS=2 npm run verify` geçti. 103 dosyada 1201 Vitest, lint, TypeScript, üretim build’i ve PWA damgası geçti.
 - `node e2e/run.mjs ui`, sistem Chromium uyarlayıcısıyla 22 bölümde 1047/1047 geçti. Eski 1025 kontrol ve YÖRÜNGE-1’in 22 yeni kontrolü çalıştı.
-- 9 doğal başlangıç, 40 günlük iki ek replay ve 4 yarıçapta sayısal fizik karşılaştırması geçti. Gerçek Android, ağ ve yeni oyuncu KOŞULMADI. Ham veriler ve ölçüm sınırları [paket raporunda](reports/YORUNGE-1.md).
+- 9 doğal başlangıç, 40 günlük iki ek replay ve 4 yarıçapta sayısal fizik karşılaştırması geçti. 40 ve 120 günlük M1/M7 koşuları ve standart performansın 12 masaüstü/mobil emülasyon senaryosu tamamlandı. Gerçek Android, ağ ve yeni oyuncu KOŞULMADI. Ham veriler ve ölçüm sınırları [paket raporunda](reports/YORUNGE-1.md).
 
 
 ### TR-001 · 2026-12-20 · F0-02 · GEÇTİ
