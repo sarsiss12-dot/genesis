@@ -1,9 +1,9 @@
 /** One early probe assembly bench and launch per colony. Uses the ordinary local stores and grid. */
 import { atan2Turns } from './dmath';
 import { isOcean, sectorCenter } from './coords';
-import { powerAt, type GridResult } from './economy';
+import { POWER_KW, powerAt, type GridResult } from './economy';
 import { findBody, timeAt } from './orbit';
-import { preflight, probeAtSite, probeEnvironment, PROBE_FUEL_T } from './probeFlight';
+import { preflight, probeAtSite, probeEnvironment, PROBE_BATTERY_WH, PROBE_FUEL_T } from './probeFlight';
 import { hasTech } from './researchState';
 import { askAt, book, lies, pairs, useAt } from './stores';
 import type { Spaceflight } from './spaceflight';
@@ -98,6 +98,11 @@ export function probeHour(state: GameState, st: PoliticalState, body: Body, col:
     return;
   }
   if (!order.launch) return;
+  const padPowerWh = Math.floor((POWER_KW.launchpad * staffing * powerAt(grid, sec.index, 'launchpad')) / 1000);
+  if (padPowerWh < PROBE_BATTERY_WH) {
+    order.wait = 'sonda bataryası için yeterli şebeke enerjisi bekleniyor';
+    return;
+  }
   const craft = launchState(state, body, sec);
   const result = preflight(craft, probeEnvironment(body));
   if (!result.ok) {

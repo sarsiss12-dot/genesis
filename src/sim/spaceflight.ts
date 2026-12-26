@@ -34,6 +34,8 @@ export interface Spaceflight {
   /** Present during automatic ascent, even at elapsed zero. */
   ascentS?: number;
   plan?: OrbitPlan;
+  /** Onboard electrical energy from the pad. Legacy fixtures need not have a battery. */
+  powerWh?: number;
   impact?: true;
 }
 
@@ -60,6 +62,7 @@ export function validSpaceflight(value: unknown): value is Spaceflight {
   const vector = (x: unknown, max: number): x is Vec2 => object(x) && bounded(x.x, -max, max) && bounded(x.y, -max, max);
   if (!object(value) || !vector(value.position, 1e14) || magnitude(value.position) === 0 || !vector(value.velocity, 10000)
     || !bounded(value.dryKg, 1, 1e9) || !bounded(value.fuelKg, 0, 1e9) || (value.impact !== undefined && value.impact !== true)
+    || (value.powerWh !== undefined && !bounded(value.powerWh, 0, 1e9))
     || (value.ascentS !== undefined && (!bounded(value.ascentS, 0, ASCENT_LIMIT_S) || value.impact === true))) return false;
   const b = value.burn;
   const burn = (x: unknown): x is Burn => object(x) && vector(x.direction, 1) && Math.abs(magnitude(x.direction) - 1) < 1e-12
@@ -132,7 +135,7 @@ export function flightStatus(state: Spaceflight, env: FlightEnvironment): 'impac
 
 /** One bounded inertial command, rejected atomically if the engine or fuel cannot support it. */
 export function scheduleBurn(state: Spaceflight, direction: Vec2, thrustN: number, exhaustKms: number, seconds: number): Spaceflight | null {
-  if (state.impact || state.burn || ![thrustN, exhaustKms, seconds].every((v) => Number.isFinite(v) && v > 0)
+  if (state.impact || state.burn || state.powerWh === 0 || ![thrustN, exhaustKms, seconds].every((v) => Number.isFinite(v) && v > 0)
     || seconds > MAX_BURN_SECONDS || !(state.dryKg > 0) || !Number.isFinite(state.dryKg)) return null;
   const norm = magnitude(direction);
   if (!(norm > 0) || !Number.isFinite(norm)) return null;
@@ -197,12 +200,16 @@ export function stepFlight(initial: Spaceflight, env: FlightEnvironment, seconds
   let remaining = seconds;
   for (let step = 0; remaining > 0 && step < MAX_INTEGRATION_STEPS; step++) {
     const r = Math.max(env.surfaceKm, magnitude(next.position));
-    const burn = next.fuelKg > 0 ? next.burn : undefined;
+    const burn = next.fuelKg > 0 && next.powerWh !== 0 ? next.burn : undefined;
     const flow = burn ? flowKgS(burn) : 0;
     const untilEmpty = burn ? next.fuelKg / flow : Infinity;
     const untilCutoff = burn?.remainingS ?? Infinity;
+    // Housekeeping at 3.6 W, active engine control at 288 W. A flat battery takes the
+    // engine/controller offline but leaves position and velocity in the integrator.
+    const drainWhS = burn ? 0.08 : 0.001;
+    const untilFlat = next.powerWh !== undefined && next.powerWh > 0 ? next.powerWh / drainWhS : Infinity;
     const speed = magnitude(next.velocity);
-    const dt = Math.min(remaining, untilEmpty, untilCutoff, 10, 0.02 * Math.sqrt((r * r * r) / env.gm), speed > 0 ? (0.02 * r) / speed : Infinity);
+    const dt = Math.min(remaining, untilEmpty, untilCutoff, untilFlat, 10, 0.02 * Math.sqrt((r * r * r) / env.gm), speed > 0 ? (0.02 * r) / speed : Infinity);
     if (!(dt > 0)) return null;
     const motion = rk4(next, env, next.fuelKg, next.dryKg, burn, dt);
     if (!finiteVector(motion.position) || !finiteVector(motion.velocity)) return null;
@@ -214,12 +221,18 @@ export function stepFlight(initial: Spaceflight, env: FlightEnvironment, seconds
         velocity: add(next.velocity, add(motion.velocity, next.velocity, -1), hit),
         dryKg: next.dryKg,
         fuelKg: Math.max(0, next.fuelKg - flow * dt * hit),
+        ...(next.powerWh !== undefined ? { powerWh: Math.max(0, next.powerWh - drainWhS * dt * hit) } : {}),
         impact: true,
       };
     }
     Object.assign(next, motion);
     next.fuelKg = dt === untilEmpty ? 0 : Math.max(0, next.fuelKg - flow * dt);
-    if (burn && dt < untilCutoff && next.fuelKg > 0) next.burn = { ...burn, remainingS: untilCutoff - dt };
+    if (next.powerWh !== undefined) next.powerWh = dt === untilFlat ? 0 : Math.max(0, next.powerWh - drainWhS * dt);
+    if (next.powerWh === 0) {
+      delete next.plan;
+      delete next.ascentS;
+    }
+    if (burn && dt < untilCutoff && next.fuelKg > 0 && next.powerWh !== 0) next.burn = { ...burn, remainingS: untilCutoff - dt };
     else delete next.burn;
     remaining -= dt;
   }

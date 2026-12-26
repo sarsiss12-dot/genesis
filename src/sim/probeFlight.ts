@@ -11,6 +11,7 @@ export const PROBE_DRY_KG = 6 * KG_PER_TONNE;
 export const PROBE_FUEL_T = 67;
 export const PROBE_THRUST_N = 2_200_000;
 export const PROBE_EXHAUST_KMS = 5;
+export const PROBE_BATTERY_WH = 8000;
 
 const magnitude = (v: Vec2) => Math.sqrt(v.x * v.x + v.y * v.y);
 const dot = (a: Vec2, b: Vec2) => a.x * b.x + a.y * b.y;
@@ -28,7 +29,7 @@ export function probeAtSite(body: Body, surfaceAngle: number, elevationM: number
   return {
     position: { x: radius * cosTurns(angle), y: radius * sinTurns(angle) },
     velocity: { x: -surfaceSpeed * sinTurns(angle), y: surfaceSpeed * cosTurns(angle) },
-    fuelKg: PROBE_FUEL_T * KG_PER_TONNE, dryKg: PROBE_DRY_KG, ascentS: 0,
+    fuelKg: PROBE_FUEL_T * KG_PER_TONNE, dryKg: PROBE_DRY_KG, powerWh: PROBE_BATTERY_WH, ascentS: 0,
   };
 }
 
@@ -72,6 +73,7 @@ export function stepProbe(initial: Spaceflight, env: FlightEnvironment): Spacefl
     const guided = guidedBurn(craft, env, guidanceSeconds);
     const next = stepFlight(guided, env, guidanceSeconds);
     if (!next || next.impact) return next;
+    if (next.powerWh === 0) return stepFlight(next, env, TICK_SECONDS - time - guidanceSeconds);
     craft = { ...next, ascentS: craft.ascentS! + guidanceSeconds };
   }
   return craft;

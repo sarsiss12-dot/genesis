@@ -58,7 +58,8 @@ function startForDeltaV(state: Spaceflight, delta: Vec2): Spaceflight | null {
 }
 
 function flightIssue(state: Spaceflight): string | null {
-  return state.impact ? 'sonda yüzeye çarptı' : state.ascentS !== undefined ? 'sonda hâlâ kalkışta' : state.plan || state.burn ? 'bir manevra zaten yürütülüyor' : null;
+  return state.impact ? 'sonda yüzeye çarptı' : state.powerWh === 0 ? 'sondanın elektrik enerjisi tükendi'
+    : state.ascentS !== undefined ? 'sonda hâlâ kalkışta' : state.plan || state.burn ? 'bir manevra zaten yürütülüyor' : null;
 }
 
 function safeOrbit(state: Spaceflight, env: FlightEnvironment) {
@@ -87,7 +88,7 @@ export function manualManeuver(start: Spaceflight, env: FlightEnvironment, along
   if (!flight) return { ok: false, reason: 'geçersiz manevra veya yetersiz yakıt' };
   const seconds = flight.burn!.remainingS;
   const arrived = simulate(flight, env, seconds);
-  if (!arrived || !safeOrbit(arrived, env)) return { ok: false, reason: 'uyarı: sonuç atmosferi kesiyor veya açık yörüngeye çıkıyor' };
+  if (!arrived || arrived.powerWh === 0 || !safeOrbit(arrived, env)) return { ok: false, reason: 'uyarı: yetersiz elektrik veya güvensiz yörünge' };
   return summary(start, flight, arrived, seconds);
 }
 
@@ -165,7 +166,7 @@ export function automaticManeuver(start: Spaceflight, env: FlightEnvironment, al
   let arrived: Spaceflight | null = flight;
   for (let n = 0; n < Math.ceil(seconds / TICK_SECONDS) && arrived; n++) arrived = stepManeuver(arrived, env);
   const final = arrived && safeOrbit(arrived, env);
-  if (!arrived || arrived.plan || arrived.burn || !final || final.eccentricity > 0.02 || Math.abs((final.apoapsisKm! + final.periapsisKm) / 2 - target) > 35)
+  if (!arrived || arrived.powerWh === 0 || arrived.plan || arrived.burn || !final || final.eccentricity > 0.02 || Math.abs((final.apoapsisKm! + final.periapsisKm) / 2 - target) > 35)
     return unavailable('sonlu yanmalarla güvenli daireselleştirme sağlanamıyor');
   return summary(start, flight, arrived, seconds, far.waitS);
 }
@@ -184,11 +185,13 @@ export function stepManeuver(initial: Spaceflight, env: FlightEnvironment): Spac
     craft = next;
   }
   if (left <= 0) return craft;
+  if (!craft.plan) return stepFlight(craft, env, left);
   const plan = craft.plan!;
   const waited = Math.min(plan.waitS, left);
   const coast = stepFlight(craft, env, waited);
   if (!coast || coast.impact) return coast;
   left -= waited;
+  if (!coast.plan) return stepFlight(coast, env, left);
   if (left <= 0) return { ...coast, plan: { ...plan, waitS: plan.waitS - waited } };
   const next = { ...coast };
   delete next.plan;

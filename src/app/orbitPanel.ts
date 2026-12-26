@@ -72,7 +72,8 @@ export function probeTelemetry(unit: Unit, body: Body): string {
   const apsides = o?.apoapsisKm != null && !craft.impact
     ? ` · En yakın ${fmt(o.periapsisKm - body.radiusKm)} / en uzak ${fmt(o.apoapsisKm - body.radiusKm)} km`
     : '';
-  return `${probeStatus(unit, body)} · ${fmt(unit.altitudeKm)} km · ${fmt(craft.fuelKg)} kg yakıt${apsides}`;
+  const power = craft.powerWh === undefined ? '' : ` · ${fmt(craft.powerWh)} Wh`;
+  return `${probeStatus(unit, body)} · ${fmt(unit.altitudeKm)} km · ${fmt(craft.fuelKg)} kg yakıt${power}${apsides}`;
 }
 
 function numberField(root: HTMLElement, name: string, role: string, value: number, min: number, max: number, type = 'number'): HTMLInputElement {

@@ -102,6 +102,9 @@ const out = [];
 // order is reversed every other block). No throttling and no waiting for the display: what is measured is the drawing alone.
 const REPLAY = Number(process.env.AB_REPLAY ?? 0);
 const FRAMES = Number(process.env.AB_FRAMES ?? 60);
+// YÖRÜNGE-1: matching circular initial conditions on both builds. The old
+// build advances its demo satellites and the new build advances physical probes.
+const PROBES = Number(process.env.AB_PROBES ?? 0);
 const pages = [];
 const replayPrepare = async (page, t1) => {
   await page.evaluate((t1) => {
@@ -128,7 +131,7 @@ for (let rep = 0; rep < (REPLAY ? 1 : reps); rep++) {
     const cdp = await ctx.newCDPSession(page);
     if (!REPLAY) await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     await page.goto(`http://localhost:${4300 + i}/?${SC.query}`);
-    if (SC.pregame) await pregameStart(page, SC.pregame);
+    if (SC.pregame) await pregameStart(page, PROBES ? { ...SC.pregame, speed: 0 } : SC.pregame);
     if (SC.minerals) await page.evaluate(() => window.__genesis.game.hudUi.setOverlay('survey', true));
     if (SC.city)
       await page.evaluate((fitted) => {
@@ -187,7 +190,33 @@ for (let rep = 0; rep < (REPLAY ? 1 : reps); rep++) {
               look: { cls: up ? 'air' : 'land', style: 'mechanical', parts: { ...(up ? air : parts) }, seed: 12345 + k, art: { style: ['shell', 'lattice', 'strata', 'fiber'][k % 4], base: ['carbon', 'silicon', 'boron', 'carbonSilicon'][k % 4], mark: (k * 7919 * 131) % 16777216 }, place: { tank: { x: 0, y: 60, rot: 4, scale: 1150 }, sensor: { x: 90, y: 0, rot: 14, scale: 1250 } }, ...(extra ? { forms: { hull: 1 + (k % 3), drive: 1 + (k % 3) }, pieces: pieces(k) } : {}) }, fuel: up ? 3000 : 1000, power: 20, life: 0, condition: 1000, task: { kind: 'patrol', a, b: z, leg: 0 }, km: 0 } });
         }
       }, [SC.vehicles, SC.pieces ?? 0, !!SC.round]);
+    if (PROBES) {
+      await page.evaluate((count) => {
+        const g = window.__genesis.game;
+        const s = g.state;
+        const b = s.bodies.find((x) => x.id === s.homeBodyId);
+        const gm = 6.674e-20 * 5.5e12 * (4 / 3) * Math.PI * b.radiusKm ** 3;
+        for (let i = 0; i < count; i++) {
+          const angle = i / count;
+          const a = angle * 2 * Math.PI;
+          const altitude = Math.max(400, b.atmosphereKm + 50) + (i % 5) * 15;
+          const r = b.radiusKm + altitude;
+          const period = 2 * Math.PI * Math.sqrt(r ** 3 / gm);
+          const speed = Math.sqrt(gm / r);
+          s.units.push({
+            id: s.nextId++, owner: g.player, bodyId: b.id, kind: 'satellite', layer: 'orbit',
+            angle, altitudeKm: altitude, speed: 0, orbitPeriodS: period, targetAngle: null,
+            status: 'moving', stallReason: null, explore: false, surveyEnd: -1,
+            ...(s.schema >= 27 ? { spaceflight: {
+              position: { x: r * Math.cos(a), y: r * Math.sin(a) },
+              velocity: { x: -speed * Math.sin(a), y: speed * Math.cos(a) }, dryKg: 6000, fuelKg: 3000,
+            } } : {}),
+          });
+        }
+      }, PROBES);
+    }
     if (REPLAY) { await replayPrepare(page, SC.t1); pages.push({ page, cdp, label: b.label }); continue; }
+    if (PROBES && SC.pregame) await page.evaluate((speed) => window.__genesis.game.setSpeed(speed), SC.pregame.speed);
     await page.waitForFunction(() => window.__genesis?.game, null, { timeout: 60000 });
     await page.evaluate(() => { window.__frames = 0; window.__ft = []; let last = performance.now(); const f = (t) => { window.__frames++; window.__ft.push(t - last); last = t; requestAnimationFrame(f); }; requestAnimationFrame(f); });
     await page.waitForFunction((t) => window.__genesis.game.state.tick >= t, SC.t1, { timeout: 300000, polling: 50 });
@@ -195,7 +224,7 @@ for (let rep = 0; rep < (REPLAY ? 1 : reps); rep++) {
     await page.waitForFunction((t) => window.__genesis.game.state.tick >= t, SC.t2, { timeout: 600000, polling: 50 });
     const z = await page.evaluate(([T1, T2]) => { const g = window.__genesis.game; const ft = window.__ft.slice(1).sort((x, y) => x - y); const art = g.art?.stats; return { win: g.state.impacts.filter((i) => i.tick >= T1 && i.tick < T2).length, tick: g.state.tick, impacts: g.state.impacts.length, t: performance.now(), frames: window.__frames, p50: ft[Math.floor(ft.length * 0.5)], p95: ft[Math.floor(ft.length * 0.95)], max: ft[ft.length - 1], render: g.perf.report().renderMs, genMs: art ? art.genMs : 0, genPx: art ? art.generatedPx : 0, quality: g.art?.quality, dropped: g.clock.droppedTicks, tickMs: g.perf.report().tickMs, pop: g.state.bodies.reduce((p, b) => p + b.sectors.reduce((q, x) => q + (x.owner === g.player ? x.population : 0), 0), 0), bio: g.lastRenderStats ? { flora: g.lastRenderStats.flora, creatures: g.lastRenderStats.creatures, weather: g.lastRenderStats.weather ?? null, buildingGroups: g.lastRenderStats.buildingGroups, archForms: g.lastRenderStats.archForms ?? null, vehicleModels: g.lastRenderStats.vehicleModels ?? null, vehicles: g.state.units.filter((u) => u.kind === 'vehicle').length, vehKm: g.state.units.reduce((k, u) => k + (u.vehicle?.km ?? 0), 0) } : null }; }, [SC.t1, SC.t2]);
     const secs = (z.t - a.t) / 1000;
-    const r = { build: b.label, rep, ticks: [a.tick, z.tick], impactsInWindow: z.impacts - a.impacts, impactsT1T2: z.win, secs: +secs.toFixed(2), fps: +(z.frames / secs).toFixed(1), frameP50: +z.p50.toFixed(1), frameP95: +z.p95.toFixed(1), frameMax: +z.max.toFixed(0), renderMean: +z.render.mean.toFixed(2), renderP95: +z.render.p95.toFixed(2), genMsWindow: +(z.genMs - a.genMs).toFixed(0), genMpxWindow: +((z.genPx - a.genPx) / 1e6).toFixed(2), quality: z.quality, dropped: z.dropped, tickMean: +z.tickMs.mean.toFixed(3), tickP95: +(z.tickMs.p95 ?? 0).toFixed(3), pop: z.pop, bio: z.bio };
+    const r = { build: b.label, rep, probes: PROBES, ticks: [a.tick, z.tick], impactsInWindow: z.impacts - a.impacts, impactsT1T2: z.win, secs: +secs.toFixed(2), fps: +(z.frames / secs).toFixed(1), frameP50: +z.p50.toFixed(1), frameP95: +z.p95.toFixed(1), frameMax: +z.max.toFixed(0), renderMean: +z.render.mean.toFixed(2), renderP95: +z.render.p95.toFixed(2), genMsWindow: +(z.genMs - a.genMs).toFixed(0), genMpxWindow: +((z.genPx - a.genPx) / 1e6).toFixed(2), quality: z.quality, dropped: z.dropped, tickMean: +z.tickMs.mean.toFixed(3), tickP50: +(z.tickMs.p50 ?? 0).toFixed(3), tickP95: +(z.tickMs.p95 ?? 0).toFixed(3), pop: z.pop, bio: z.bio };
     console.log(JSON.stringify(r));
     out.push(r);
     // Optional visual check of what was measured: AB_SHOT=<path prefix> saves the first repetition's last frame.

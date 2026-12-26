@@ -24,13 +24,13 @@ export async function runOrbit(browser, baseUrl, outDir, check) {
         const gm = 6.674e-20 * 5.5e12 * (4 / 3) * Math.PI * b.radiusKm ** 3;
         st.research.done = [...new Set([...st.research.done, 'C_ORBIT'])].sort();
         const id = g.state.nextId++;
-        g.state.units.push({ id, owner: st.id, bodyId: b.id, kind: 'satellite', layer: 'orbit', angle: 0.25, altitudeKm: 450, speed: 0, orbitPeriodS: 0, status: 'moving', stallReason: null, explore: false, surveyEnd: -1, targetAngle: null, spaceflight: { position: { x: 0, y: r }, velocity: { x: -Math.sqrt(gm / r), y: 0 }, dryKg: 6000, fuelKg: 6000 } });
+        g.state.units.push({ id, owner: st.id, bodyId: b.id, kind: 'satellite', layer: 'orbit', angle: 0.25, altitudeKm: 450, speed: 0, orbitPeriodS: 0, status: 'moving', stallReason: null, explore: false, surveyEnd: -1, targetAngle: null, spaceflight: { position: { x: 0, y: r }, velocity: { x: -Math.sqrt(gm / r), y: 0 }, dryKg: 6000, fuelKg: 6000, powerWh: 8000 } });
         g.hudUi.focusUnit(id);
         g.hudUi.renderCard();
         return id;
       });
       await role('probe-telemetry').waitFor();
-      check(`yorunge ${name}: own probe can be opened and shows apsides and fuel`, /Kararlı yörünge.*yakıt.*En yakın.*en uzak/.test(await role('probe-telemetry').innerText()));
+      check(`yorunge ${name}: own probe shows apsides, fuel and separate battery energy`, /Kararlı yörünge.*yakıt.*Wh.*En yakın.*en uzak/.test(await role('probe-telemetry').innerText()));
       const before = await page.evaluate(() => {
         const g = window.__genesis.game;
         return [g.state.tick, [...g.state.rng], g.state.units.at(-1).spaceflight.fuelKg];

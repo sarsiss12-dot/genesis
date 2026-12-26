@@ -132,6 +132,20 @@ describe('YOR1-01 local flight physics', () => {
     expect(start.fuelKg).toBe(240);
   });
 
+  it('cuts thrust at an electrical outage and continues on the remaining physical state', () => {
+    const vehicle = { ...circular(), powerWh: 0.8 };
+    const burn = scheduleBurn(vehicle, { x: 0, y: 1 }, 4000, 5, 40)!;
+    const end = stepFlight(burn, earth)!;
+    expect(end.powerWh).toBe(0);
+    expect(end.burn).toBeUndefined();
+    expect(end.fuelKg).toBeCloseTo(vehicle.fuelKg - 8, 10);
+    const coast = stepFlight(end, earth)!;
+    expect(coast.position).not.toEqual(end.position);
+    expect(coast.velocity).not.toEqual(end.velocity);
+    expect(coast.fuelKg).toBe(end.fuelKg);
+    expect(scheduleBurn(end, { x: 0, y: 1 }, 4000, 5, 2)).toBeNull();
+  });
+
   it('propagates escape and catches a crossing with both tick endpoints beyond an airless body', () => {
     const escaping = { ...circular(0), velocity: { x: 0.1, y: 12 } };
     expect(flightStatus(escaping, earth)).toBe('escape');
