@@ -119,7 +119,7 @@ describe('ARAÇ-TASARIM-3 A: what stands from before', () => {
     const exp = JSON.parse(readFileSync(new URL('./fixtures/save-v21-v2-species.expected.json', import.meta.url), 'utf8')) as { queued: number; figures: { id: number; s: Record<string, unknown> }[]; vehicles: Unit[]; stock: MaterialMap; orders: unknown[]; tick: number; done: { id: number; s: Record<string, unknown> }[] };
     const old = (JSON.parse(text) as { state: GameState }).state;
     const { state, migratedFrom, log } = loadSave(text);
-    expect([migratedFrom, state.schema]).toEqual([21, 26]);
+    expect([migratedFrom, state.schema]).toEqual([21, 27]);
     expect({ ...unstore(structuredClone(state)), schema: 21 }).toEqual(old);
     expect(exp.queued).toBe(3);
     const read = (g: GameState) => g.units.filter((u) => u.vehicle && u.owner === g.states[0]!.id).map((u) => ({ id: u.id, s: statsOf(u.vehicle!.look) }));

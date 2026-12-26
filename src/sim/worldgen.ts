@@ -475,7 +475,7 @@ const heirGround = (d: SpeciesDesign, sec: Sector) => sec.owner === null && usab
   for (const u of units) u.id = id();
 
   const world: GameState = {
-    schema: 26,
+    schema: 27,
     config: { ...config },
     tick: 0,
     lifeNext: LIFE_PERIOD_TICKS,

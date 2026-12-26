@@ -252,8 +252,9 @@ function foreignLook(l: VehicleLook): VehicleLook {
 }
 /** F6.0: a foreign vehicle is projected through an allowlist: position and appearance only. */
 function unitView(u: Unit, viewer: Id): UnitView {
-  const { vehicle, ...rest } = u;
+  const { vehicle, spaceflight, ...rest } = u;
   const out: UnitView = structuredClone(rest);
+  if (spaceflight && u.owner === viewer) out.spaceflight = structuredClone(spaceflight);
   if (vehicle) out.vehicle = u.owner === viewer ? structuredClone(vehicle) : { look: foreignLook(vehicle.look) };
   if (u.owner !== viewer && u.kind === 'vehicle') {
     out.stallReason = null;

@@ -102,7 +102,7 @@ describe('K2-0 tempo', () => {
     const exp = JSON.parse(readFileSync(new URL('./fixtures/save-v13-t1-species.expected.json', import.meta.url), 'utf8')) as { scout: [number, number, number, number]; known: unknown; assayed: unknown; stock: unknown; orders: unknown[]; savedTick: number };
     const old = (JSON.parse(text) as { state: GameState }).state;
     const a = loadSave(text);
-    expect([a.migratedFrom, a.state.schema, a.state.tick]).toEqual([13, 26, exp.savedTick]);
+    expect([a.migratedFrom, a.state.schema, a.state.tick]).toEqual([13, 27, exp.savedTick]);
     const st = a.state.states[0]!;
     const u = a.state.units.find((x) => x.id === exp.scout[0])!;
     expect([u.angle, u.targetAngle, u.status]).toEqual([exp.scout[1], exp.scout[2], 'moving']);

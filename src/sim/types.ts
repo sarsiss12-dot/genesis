@@ -4,6 +4,7 @@ import type { Climate } from './environment';
 import type { Biochem, SpeciesDesign } from './species';
 import type { EnvId } from './environs';
 import type { GeoProfile } from './ores';
+import type { Spaceflight } from './spaceflight';
 
 export type Id = number;
 /** Angle in turns; 1 turn = 360 degrees. Stored wrapped to [0, 1). */
@@ -44,14 +45,20 @@ export type Layer = (typeof LAYERS)[number];
 export type BodyKind = 'star' | 'planet' | 'moon' | 'asteroid';
 
 /**
- * Analytic circular orbit (APPROXIMATION, see DEC-0007).
+ * Analytic Kepler orbit (APPROXIMATION, see DEC-0007).
  * parentId null means the system barycentre (origin).
  */
 export interface Orbit {
   parentId: Id | null;
+  /** Semi-major axis, also the radius of a circular orbit. */
   radiusKm: number;
   periodS: number;
+  /** Mean anomaly at t=0, measured from apsis. */
   phase0: Turns;
+  /** All three optional elements default to the original prograde circular orbit. */
+  eccentricity?: number;
+  apsis?: Turns;
+  direction?: -1 | 1;
 }
 
 /** TERRAIN-1: landform of a sector on a relief-2 body: 0 plain, 1 canyon, 2 hills, 3 mountains (landform.ts). */
@@ -964,6 +971,8 @@ export interface Unit {
   speed: number;
   /** Satellites only: analytic orbital period in seconds. */
   orbitPeriodS: number;
+  /** Optional physical flight. Existing demo satellites retain their circular rules. */
+  spaceflight?: Spaceflight;
   targetAngle: Turns | null;
   status: 'idle' | 'moving' | 'stalled';
   stallReason: string | null;
@@ -1084,7 +1093,7 @@ export type Depletion = 'finite' | 'long' | 'infinite';
 
 export interface GameState {
   /** 2 since F1.0 (underground slots), 6 since F3.0 (colonies, fauna, soil), 7 since F4.0 (local economy); older saves are migrated. */
-  schema: 26;
+  schema: 27;
   config: WorldConfig;
   tick: number;
   /**

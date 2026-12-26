@@ -2,13 +2,14 @@
 import { TICK_SECONDS } from './constants';
 import { sectorOf, stepToward } from './coords';
 import { blockedReason, designOf } from './speciesRules';
-import { turnDiff, wrapTurns } from './dmath';
+import { atan2Turns, turnDiff, wrapTurns } from './dmath';
 import { findBody } from './orbit';
 import { nearestUnknown, reservedSectors, retargetExplorer, revealAround, samplesSilent, sampleWorth } from './explore';
 import { surveyTicks } from './economy';
 import type { GameState, Unit } from './types';
 import { arriveSurvey, face, moveVehicle } from './vehicles';
 import type { TickEvent } from './events';
+import { flightEnvironment, stepFlight } from './spaceflight';
 
 /**
  * F5.0-06 automatic survey: an exploring scout with autoSurvey starts the
@@ -36,6 +37,22 @@ export function autoSurveyHere(state: GameState, u: Unit): boolean {
 export function updateUnits(state: GameState, events: TickEvent[]): void {
   for (const u of state.units) {
     if (u.kind === 'satellite') {
+      if (u.spaceflight) {
+        const body = findBody(state, u.bodyId);
+        const next = body && stepFlight(u.spaceflight, flightEnvironment(body));
+        if (!next || next.impact) {
+          const reason = next ? 'yüzey çarpışması' : 'yörünge durumu hesap sınırının dışında';
+          if (u.stallReason !== reason) events.push({ type: 'unitStalled', unitId: u.id, reason });
+          u.stallReason = reason;
+          u.status = 'stalled';
+        }
+        if (body && next) {
+          u.spaceflight = next;
+          u.angle = atan2Turns(next.position.y, next.position.x);
+          u.altitudeKm = Math.max(0, Math.sqrt(next.position.x ** 2 + next.position.y ** 2) - body.radiusKm);
+        }
+        continue;
+      }
       // Inertial orbit; analytic circular period (APPROXIMATION).
       u.angle = wrapTurns(u.angle + TICK_SECONDS / u.orbitPeriodS);
       continue;

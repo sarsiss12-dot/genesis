@@ -455,7 +455,7 @@ describe('save v6 and projection (F3.0-08)', () => {
     const text = readFileSync('tests/fixtures/save-v5-f21-species.json', 'utf8');
     const exp = JSON.parse(readFileSync('tests/fixtures/save-v5-f21-species.expected.json', 'utf8')) as { totals: { id: number; life: { food: number; liquid: number; health: number }; pop: number }[] };
     const { state, log, migratedFrom } = loadSave(text);
-    expect([migratedFrom, state.schema]).toEqual([5, 26]);
+    expect([migratedFrom, state.schema]).toEqual([5, 27]);
     for (const t of exp.totals) {
       const st = state.states.find((x) => x.id === t.id)!;
       const cols = st.life!.colonies;
@@ -480,7 +480,7 @@ describe('save v6 and projection (F3.0-08)', () => {
     const text = readFileSync('tests/fixtures/save-v5-f21-classic.json', 'utf8');
     const exp = JSON.parse(readFileSync('tests/fixtures/save-v5-f21-classic.expected.json', 'utf8')) as { hashAfter300: string };
     const { state, log, migratedFrom } = loadSave(text);
-    expect([migratedFrom, state.schema]).toEqual([5, 26]);
+    expect([migratedFrom, state.schema]).toEqual([5, 27]);
     expect(state.states.every((x) => x.life === null)).toBe(true);
     const s = new Session(state, log);
     run(s, 300);

@@ -433,7 +433,7 @@ describe('E2.1 commands, saves and views', () => {
     const text = readFileSync('tests/fixtures/save-v18-e2-species.json', 'utf8');
     const old = JSON.parse(text).state as GameState;
     const { state, migratedFrom } = loadSave(text);
-    expect([migratedFrom, state.schema]).toEqual([18, 26]);
+    expect([migratedFrom, state.schema]).toEqual([18, 27]);
     const plain = unstore(structuredClone(state));
     expect({ ...plain, schema: 18, states: undesign(plain.states) }).toEqual(old);
     const col = state.states[0]!.life!.colonies[0]!;

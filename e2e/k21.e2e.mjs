@@ -332,7 +332,7 @@ async function legacy(browser, baseUrl, check) {
         return { player: g.player, schema: g.state.schema, geology: body.geology ?? null, lock, home: body.id, mine: mine?.index };
       });
       const lead = (old.states.find((s) => s.controller === 'human') ?? old.states[0]).id;
-      check(`k21 (legacy ${v}): "Devam Et" opens the old world with its own player, home in view, old ground kept, no page errors`, r.player === lead && r.lock === r.home && r.schema === 26 && r.geology === null && errors.length === 0, JSON.stringify({ ...r, lead, errors: errors.slice(0, 1) }));
+      check(`k21 (legacy ${v}): "Devam Et" opens the old world with its own player, home in view, old ground kept, no page errors`, r.player === lead && r.lock === r.home && r.schema === 27 && r.geology === null && errors.length === 0, JSON.stringify({ ...r, lead, errors: errors.slice(0, 1) }));
       if (v === 'v14-k2-species') {
         await wait(page, 500);
         await page.screenshot({ path: `${SHOTS}20-legacy-v14-normal.png` });

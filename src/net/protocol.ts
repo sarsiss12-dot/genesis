@@ -33,7 +33,7 @@ import type { Body, GameState, Id, PoliticalState, Sector, SpeciesRecord, Unit, 
  * 20 since LOJİSTİK-1: a colony's material lies in stores and loads (part of the colony, so only its owner sees them, like the
  * mark of its centre tile). A client of another version is refused at the door.
  */
-export const PROTOCOL_VERSION = 23;
+export const PROTOCOL_VERSION = 24;
 
 export type Role = 'admin' | 'player';
 

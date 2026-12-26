@@ -262,5 +262,5 @@ async function legacy(page, baseUrl, check) {
     return { schema: g.state.schema, traits: !!b.traits, picks: [...document.querySelectorAll('[data-role="collect-pick"]')].map((x) => x.dataset.src) };
   });
   await page.screenshot({ path: `${SHOTS}10-legacy-v17.png` });
-  check('e2 (v17 save): an ENDÜSTRİ-1 world opens, has its surroundings, and a collector finds them', r.schema === 26 && r.traits && r.picks.includes('stone'), JSON.stringify(r));
+  check('e2 (v17 save): an ENDÜSTRİ-1 world opens, has its surroundings, and a collector finds them', r.schema === 27 && r.traits && r.picks.includes('stone'), JSON.stringify(r));
 }

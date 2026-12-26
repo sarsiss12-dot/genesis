@@ -30,7 +30,7 @@ import { assignClimates, fittedGreenhouse } from '../sim/worldgen';
 import type { Body, Colony, PoliticalState, ResearchState, SciencePoints } from '../sim/types';
 
 export const SAVE_FORMAT = 'genesis-save';
-export const SAVE_VERSION = 26;
+export const SAVE_VERSION = 27;
 
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
@@ -509,6 +509,11 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
       if (!fitKnown(st, f)) continue;
       for (const b of state.bodies) for (const s of b.sectors) if (s.owner === st.id) for (const c of s.macro ?? []) for (const m of c.modules) if (m.type === 'observatory') addFit(m, f.id);
     }
+    return save;
+  },
+  // Preserve all older satellites and ephemerides without inventing a physical craft or fuel.
+  26: (save) => {
+    (save.state as { schema: number }).schema = 27;
     return save;
   },
 };

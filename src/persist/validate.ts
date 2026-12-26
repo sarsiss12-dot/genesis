@@ -20,6 +20,8 @@ import { FINALS_MAX, finalShape, prioOk } from '../sim/finals';
 import { REACTOR_HOURS_PER_T } from '../sim/economy';
 import { MAX_UNDERGROUND_SLOTS, UNDERGROUND_BUILDINGS } from '../sim/constants';
 import { BIOCHEMS, SOLVENTS, validateSpecies } from '../sim/species';
+import { MAX_BODY_ECCENTRICITY } from '../sim/orbit';
+import { validSpaceflight } from '../sim/spaceflight';
 
 const TRAITS = ['rock', 'metal', 'volcanic', 'ocean', 'ice'] as const;
 /** Carried work: a plant at most one batch ahead or one long batch behind; the hours left in the reactor; thousandths of a gathered tonne. */
@@ -92,7 +94,7 @@ export function validateState(s: unknown): string[] {
   const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   if (!isObj(s)) return ['state is not an object'];
   const st = s as unknown as GameState;
-  if (st.schema !== 26) e.push(`unsupported state schema ${String(st.schema)}`);
+  if (st.schema !== 27) e.push(`unsupported state schema ${String(st.schema)}`);
   if (!isObj(st.config)) e.push('config missing');
   else e.push(...validateConfig(st.config).map((x) => `config: ${x}`));
   if (!isInt(st.tick)) e.push('tick must be a non-negative integer');
@@ -151,7 +153,14 @@ export function validateState(s: unknown): string[] {
       if (c.liquid !== null && !SOLVENTS.includes(c.liquid)) e.push(`body ${b.id}: unknown liquid`);
       if (c.life !== null && !BIOCHEMS.includes(c.life)) e.push(`body ${b.id}: unknown life`);
     }
-    if (b.orbit && b.orbit.parentId !== null && !(b.orbit.parentId < b.id && bodyIds.has(b.orbit.parentId))) e.push(`body ${b.id}: parent must precede child`);
+    if (b.orbit !== null) {
+      const o = b.orbit;
+      if (!isObj(o) || !isNum(o.radiusKm) || o.radiusKm <= 0 || !isNum(o.periodS) || o.periodS <= 0 || !isNum(o.phase0)
+        || (o.eccentricity !== undefined && (!isNum(o.eccentricity) || o.eccentricity < 0 || o.eccentricity > MAX_BODY_ECCENTRICITY))
+        || (o.apsis !== undefined && (!isNum(o.apsis) || o.apsis < 0 || o.apsis >= 1))
+        || (o.direction !== undefined && o.direction !== 1 && o.direction !== -1)) e.push(`body ${b.id}: bad orbit elements`);
+      else if (o.parentId !== null && !(o.parentId < b.id && bodyIds.has(o.parentId))) e.push(`body ${b.id}: parent must precede child`);
+    }
     if (!Array.isArray(b.sectors) || !Array.isArray(b.craters)) {
       e.push(`body ${b.id}: sectors/craters missing`);
       continue;
@@ -289,6 +298,7 @@ export function validateState(s: unknown): string[] {
     if (!LAYERS.includes(u.layer)) e.push(`unit ${u.id}: unknown layer`);
     if (!isNum(u.angle) || u.angle < 0 || u.angle >= 1) e.push(`unit ${u.id}: angle must be in [0,1)`);
     if (!['ground', 'aircraft', 'satellite', 'scout', 'vehicle'].includes(u.kind)) e.push(`unit ${u.id}: unknown kind`);
+    if (u.spaceflight !== undefined && (u.kind !== 'satellite' || u.layer !== 'orbit' || !validSpaceflight(u.spaceflight))) e.push(`unit ${u.id}: invalid physical flight`);
     if ((u.kind === 'vehicle') !== (u.vehicle !== undefined)) e.push(`unit ${u.id}: vehicle data exactly for vehicles`);
     else if (u.vehicle) validateVehicleUnit(u.vehicle, `unit ${u.id}`, st.states.find((x) => x.id === u.owner)?.vehicles, st.bodies.find((b) => b.id === u.bodyId)?.sectors.length ?? 0, e);
     // LOJİSTİK-1: what a vehicle weighs is what the loads aboard it weigh, to the tonne.

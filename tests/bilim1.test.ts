@@ -389,7 +389,7 @@ describe('BİLİM-1 A: a real LOJİSTİK-1.1 save (version 24, written by that c
   it('keeps every technology, point, project, order, tonne and rate; a running project keeps its price', () => {
     const old = (JSON.parse(text) as { state: GameState }).state;
     const { state, migratedFrom } = loadSave(text);
-    expect([migratedFrom, state.schema]).toEqual([24, 26]);
+    expect([migratedFrom, state.schema]).toEqual([24, 27]);
     state.states.forEach((st, i) => {
       const was = old.states[i]!;
       const col = st.life!.colonies[0]!;

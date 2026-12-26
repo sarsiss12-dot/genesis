@@ -406,7 +406,7 @@ describe('BİLİM-2 B: a real BİLİM-1 save (version 25, written by that code)'
     const old = JSON.parse(text) as { version: number; state: W['s']['state'] };
     expect(old.version).toBe(25);
     const { state, migratedFrom } = loadSave(text);
-    expect([migratedFrom, state.schema]).toEqual([25, 26]);
+    expect([migratedFrom, state.schema]).toEqual([25, 27]);
     expect(validateState(state)).toEqual([]);
     let n = 0;
     state.states.forEach((st, i) => {
