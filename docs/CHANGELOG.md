@@ -2,6 +2,13 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — YÖRÜNGE-1
+
+- Deterministik gövde efemerisi, eliptik test yörüngeleri ve gövdeye bağlı 2B sonda uçuşu eklendi. Normal dünya üretimi dairesel.
+- Kara ve yüzer rampa, araştırma ve yerel atölye üzerinden mürettebatsız sonda üretir. Sonlu kalkış ve manevralar yakıt harcar. Şebekeden doldurulan batarya ayrı hesaplanır.
+- Sonda kartı apsisleri, yakıtı ve bataryayı gösterir. İrtifa değişimini hesaplar, beklemeli elle manevra düğümünü ve iptali destekler.
+- Kayıt ve şema 27, ağ protokolü 24. Geçiş, eski demo uydularına motor ya da yakıt vermez.
+
 ## [Yayınlanmamış] — BİLİM-2 (geliştirme dalında; dağıtılmadı)
 
 ### Eklendi

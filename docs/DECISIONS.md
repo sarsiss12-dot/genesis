@@ -1023,3 +1023,21 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Karar 4:** uydusu bulunan ama kendisi bulunmamış gezegenin kimliği ağ paketinde gönderilmez.
 - **Karar 5 (KI-0080):** çizim karşılaştırması artık aynı donmuş dünyanın birebir aynı kareleriyle yapılır (`AB_REPLAY`): saat durur, her kare elle bir adım ve bir çizimdir, piksel okunarak çizimin bittiği beklenir, sürümler dönüşümlü ölçülür. Serbest akan ölçüm, sürümler arasındaki %10'luk farkları ayıramıyor.
 - **Kanıt:** `tests/bilim2c.test.ts`, `e2e/b2.e2e.mjs`, `bench/bilim2/draw/`, `docs/screenshots/BILIM-2/`.
+
+## DEC-0125 · 2026-12-26 · KABUL — Yerel deterministik yörünge (YÖRÜNGE-1 A)
+
+- Gövde efemerisi ve bağımsız dönüş aynı zaman tabanını kullanır. Kepler elipsi, gövdenin ebeveynine göre hesaplanır. Dairesel kayıtlarda alanlar yokken eski sayılar korunur.
+- Sondanın konum ve hızı km ve km/s, kütlesi kg, itkisi N. Gövdeye özgü GM ve 60 saniyelik tick korunur. RK4 alt adımı en çok 10 saniyedir ve yarıçap/hız/yerçekimine bağlı küçülür. Yüzey teması kısa kirişlerle aranır. Kütleçekim, atmosfer sürüklemesi ve çarpışma yaklaşık.
+- Eski demo uydularının sabit dönemli hareketi devam eder. Fiziksel sondanın yakıtı ve bataryası ayrı. İtki kesildiğinde uçuş gövdenin çekimiyle sürer.
+
+## DEC-0126 · 2026-12-26 · KABUL — Üretilen ilk sonda (YÖRÜNGE-1 B)
+
+- `C_LAUNCH`, yerel araçlar, optik ve yerel yakıt araştırmasına bağlıdır. Atmosferik uçak ayrı bir dal olarak kalır. Yeni üretim yolu aynı üç bilim havuzunu kullanır.
+- Yerel atölye ve rampa, aynı karoda gerçek depo, işçi ve şebekeyle çalışır. 5 t çelik, 1 t bileşen ve 67 t yakıt montajda bir kez düşer. Sıvı karosunda rampa su yüzeyinden kalkar. Mürettebatsız mekanik sonda için yaşam desteği kurulmaz.
+- Ön kontrol ve kalkış aynı yönlendirme ve sürükleme hesabını çalıştırır. Gövdeye bağlı park yörüngesi ve güvenlik payı oluşmazsa fırlatma reddedilir.
+
+## DEC-0127 · 2026-12-26 · KABUL — Yerel manevra ve bilgi sınırları (YÖRÜNGE-1 C/D)
+
+- `C_ORBIT` yerel sonlu yanmaları açar. Otomatik irtifa değişimi, ilk yanmayı, karşı apsisteki beklemeyi ve daireselleştirmeyi planlar. Elle girilen tek düğümde yörünge yönü ve radyal bileşenler ile saatten bağımsız gelecek zamanı seçilir.
+- Emir sahiplik, araştırma, tick, itki, yakıt, elektrik ve güvenli yörünge açısından yetkili durumdan doğrulanır. Rakip sonda planı ve telemetri gönderilmez. Ebeveyni bilinmeyen gövdenin yörünge elemanları gönderilmez. Başka gövdelere transfer izleyen paketin kapsamındadır.
+- Kayıt 27, protokol 24. Komut, fizik, arayüz ve doğal koşu kanıtı [YÖRÜNGE-1 raporunda](reports/YORUNGE-1.md).

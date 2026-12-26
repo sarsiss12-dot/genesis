@@ -11,7 +11,7 @@ Tüm dokunmatik, yatay arayüz ve performans doğrulamaları masaüstü Chromium
 Çok oyunculu sınır, yalnızca süreç içi bellek taşımasıyla test edilmektedir. WebSocket/WebRTC, NAT, paket kaybı ve gerçek gecikme test edilmemiştir. İlgili: F0-08, F8.
 
 ## KI-0003 · AÇIK · Orta — Fiziksel modeller yaklaşık
-Dairesel analitik yörüngeler, kütleçekimsiz meteorlar ve basitleştirilmiş krater ölçeklemesi kullanılmaktadır (DEC-0007). Bunlar gerçekçi fizik değildir.
+Normal dünya üretimi dairesel analitik yörüngeler kullanır. Gövde efemerisi eliptik test yörüngelerini destekler. Sonda uçuşunda yerel iki cisim yaklaşımı, meteor ve kraterlerde DEC-0007 geçerlidir (DEC-0125).
 
 ## KI-0004 · AÇIK · Orta — Motorlar arası determinizm doğrulanmadı
 Hash eşitliği yalnızca Node (V8) ve Chromium'da (V8) doğrulanabilir. JavaScriptCore (Safari) ve SpiderMonkey (Firefox) ile çapraz motor testi yapılmadı. İlgili: DEC-0005, F8-06.
@@ -474,3 +474,11 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 - Gökyüzü grafiğinde ev gezegeni ile uydusunun adı üst üste gelebiliyor.
 - Kuyruklu yıldız yok; ikinci yıldızlı sistem denenmedi (BIL2-03).
 - Değişmeden açık kalanlar: biyoorganik taşıyıcı (IND21-10), YZ hava taşıyıcısı, yatırım tahmini (IND21-09), küçük koloni üretimi, 200 aracın yakın çizimi (KI-0079).
+
+## KI-0082 · AÇIK · Orta — YÖRÜNGE-1 kapsamı ve saha kabulü
+
+- Rastgele gövde eksantrikliği kapalı. Mevsim ve yaşam uyumu doğrulanana kadar normal üretim dairesel kalır. Üç yıldızlı üretim fizik testlerinde yer alır. Hazırlık ekranı ve kuyruklu yıldız BIL2-03'te açık.
+- İlk mekanik sonda, tek tip rampa ve yerel park yörüngesi var. Modüler uzay araçları, biyolojik sondanın yaşam desteği, farklı fırlatıcılar, atmosferik iniş, ikmal, kurtarma, filo ve gezegenlerarası görevler izleyen işlere ait. Bazı ağır gövdelerde mevcut sonda güvenli yörüngeye erişemez ve kalkış öncesinde gerekçe gösterilir.
+- Elle girilen tek düğüm ve yerel gelecek tahmini var. Çok düğümlü zaman çizelgesi, hedef efemerisi belirsizliğiyle transfer, diğer gövdelere komut ve tam uzay YZ'si açık. Seri adların verdiği ipucu BIL2-04'te kalır.
+- 50 fiziksel sonda ve 200 araç yükünde orta görünüm çizim p95’i, 288 ve 800 karelik ölçümlerde arttı. JavaScript kısmı farkın küçük bölümünü açıklıyor. Kesin neden açık.
+- Gerçek Android, gerçek ağ ve gerçek yeni oyuncu koşulmadı. Emülasyon ve süreç içi bilgi sınırı kanıtı [paket raporunda](reports/YORUNGE-1.md).

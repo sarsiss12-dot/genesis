@@ -236,10 +236,12 @@ function flow() {
 
 it('F4.1/HUD.1-05 scenarios', () => {
   const only = process.env.ONLY;
+  const scenarioDays = Number(process.env.SCENARIO_DAYS ?? 30);
+  if (![30, 40, 120].includes(scenarioDays)) throw new Error('SCENARIO_DAYS must be 30, 40 or 120');
   const res: Record<string, unknown> = {};
   if (!only || only === 'M1') {
     const M1: Record<string, unknown>[] = [];
-    for (const [name, d] of SPECIES) for (const p of [3000, 50000, 500000]) M1.push({ species: name, popStart: p, days: 30, mode: 'ai', ...runCase(d, p, 30, true) });
+    for (const [name, d] of SPECIES) for (const p of [3000, 50000, 500000]) M1.push({ species: name, popStart: p, days: scenarioDays, mode: 'ai', ...runCase(d, p, scenarioDays, true) });
     res.M1 = M1;
   }
   if (!only || only === 'M6') {
@@ -254,12 +256,12 @@ it('F4.1/HUD.1-05 scenarios', () => {
     res.M6 = M6;
   }
   if (!only || only === 'M7') {
-    // F6.0-06: bio-organic vehicle production of the AI (aquatic and amphibious species), 3k/50k, 30 days.
+    // F6.0-06: bio-organic vehicle production of the AI (aquatic and amphibious species), 3k/50k.
     const M7: Record<string, unknown>[] = [];
     for (const [name, d] of [SPECIES[1]!, SPECIES[2]!])
       for (const p of [3000, 50000]) {
-        const r = runCase(d, p, 30, true, undefined, false, 'biological');
-        M7.push({ species: name, popStart: p, mode: 'ai', vehicles: r.vehicles, research: { researched: r.research?.researched ?? null }, gross: r.gross, foodNet: r.foodNet, ms: r.ms });
+        const r = runCase(d, p, scenarioDays, true, undefined, false, 'biological');
+        M7.push({ species: name, popStart: p, days: scenarioDays, mode: 'ai', pop: r.pop, crises: r.crises, shortages: r.shortages, vehicles: r.vehicles, research: { researched: r.research?.researched ?? null }, gross: r.gross, foodNet: r.foodNet, ms: r.ms });
       }
     res.M7 = M7;
   }

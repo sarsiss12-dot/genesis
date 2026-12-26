@@ -1,0 +1,54 @@
+{
+  "results": [
+    {
+      "surfaceKm": 2400,
+      "gm": 21255.49514379028,
+      "circularPosM": 0.16057644201146426,
+      "circularVelMs": 0.00015800451772736293,
+      "ellipticalPosM": 0.0030773117198971255,
+      "ellipticalVelMs": 0.0000012212990174095377,
+      "fuelKg": 4217.006142910662,
+      "planDvKms": 0.13660828155150984,
+      "finishTickS": 3480,
+      "estimateS": 3461.3478644700676
+    },
+    {
+      "surfaceKm": 4700,
+      "gm": 159636.08740695444,
+      "circularPosM": 0.4792561678720253,
+      "circularVelMs": 0.0005257398567449751,
+      "ellipticalPosM": 0.008677812209307271,
+      "ellipticalVelMs": 0.000003842500954071353,
+      "fuelKg": 4174.208127885599,
+      "planDvKms": 0.1575967706629548,
+      "finishTickS": 3060,
+      "estimateS": 3001.1544245764844
+    },
+    {
+      "surfaceKm": 6371,
+      "gm": 397612.76296657074,
+      "circularPosM": 0.7334988152371404,
+      "circularVelMs": 0.0008301169778784925,
+      "ellipticalPosM": 0.013060257234662793,
+      "ellipticalVelMs": 0.00000596756300669558,
+      "fuelKg": 4160.619183305848,
+      "planDvKms": 0.16427936815670496,
+      "finishTickS": 2880,
+      "estimateS": 2879.1415204642244
+    },
+    {
+      "surfaceKm": 8500,
+      "gm": 944265.8387717161,
+      "circularPosM": 1.0677988636824134,
+      "circularVelMs": 0.0012357865687176962,
+      "ellipticalPosM": 0.018782771713813252,
+      "ellipticalVelMs": 0.000008778008328475777,
+      "fuelKg": 4150.376716885555,
+      "planDvKms": 0.1693221870016526,
+      "finishTickS": 2820,
+      "estimateS": 2794.258088289023
+    }
+  ],
+  "thrustErrorMs": 1.776009894705055e-11,
+  "rocketEquationErrorMs": 0
+}

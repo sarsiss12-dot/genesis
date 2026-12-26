@@ -5,7 +5,7 @@ Tarih: 2026-12-21 · Kaynaklar: [FOUNDATION.0](prompts/FOUNDATION.0.md) · [F1.0
 Durum kodları: **BEKLİYOR** · **DEVAM EDİYOR** · **KISMEN** · **TAMAMLANDI** · **BLOKE**
 Kural: Bir görev, kabul kriterlerinin tamamı test kanıtıyla karşılanmadan TAMAMLANDI olarak işaretlenemez. Kısmen karşılanan görev KISMEN olarak işaretlenir ve kalan iş yazılır. Commit referansları, görevin kanıtını içeren commit'tir.
 
-Aktif paket: **F4.1 + HUD.1** (bkz. F4.1 + HUD.1 bölümü). Önceki: F4.0 KISMEN (3/12 TAMAMLANDI, 9/12 KISMEN; [reports/F4.0](reports/F4.0.md)). Önceki paketler: F3.0 KISMEN, F2.1 KISMEN, F2.0 KISMEN, F1.0 KISMEN (FOUNDATION.0 tamamlandı; F0-06/F0-09 gerçek cihaz kanıtı nedeniyle KISMEN). Paket kimlikleri (`F1.0-xx` … `F4.0-xx`) faz backlog kimliklerinden (`F1-xx` …) ayrıdır (DEC-0012). Paket dışındaki görevler yeni talimat olmadan uygulanmaz.
+Aktif paket **YÖRÜNGE-1** ([kanıt ve durum](reports/YORUNGE-1.md)). Eski paketlerin ayrıntıları kendi bölümlerinde korunur. Önceki: F4.0 KISMEN (3/12 TAMAMLANDI, 9/12 KISMEN; [reports/F4.0](reports/F4.0.md)). Önceki paketler: F3.0 KISMEN, F2.1 KISMEN, F2.0 KISMEN, F1.0 KISMEN (FOUNDATION.0 tamamlandı; F0-06/F0-09 gerçek cihaz kanıtı nedeniyle KISMEN). Paket kimlikleri (`F1.0-xx` … `F4.0-xx`) faz backlog kimliklerinden (`F1-xx` …) ayrıdır (DEC-0012). Paket dışındaki görevler yeni talimat olmadan uygulanmaz.
 
 ---
 
@@ -467,27 +467,27 @@ Durumlar uygulama kanıtına göredir; bir paket kısmen karşıladığında KIS
 | GEN-HIVE-01 | 01 | Kolektif araştırma | GEN-RES-01 | F4-01, F2-06 | BEKLİYOR |
 | GEN-HIVE-02 | 01 | Uygun olduğunda organik kapsül fırlatma | GEN-SPACE-01, GEN-BLD-03 | F5-05 | BEKLİYOR |
 | GEN-EXP-01 | 01 | Katmana özgü sis | F1-12 | F1-06, F1-12, F8-05 | KISMEN |
-| GEN-EXP-02 | 02 | Gözlemevi araştırması (inşa ve işletme kaynak ve gözlem süresi ister) | GEN-EXP-01, GEN-TECH-01 | F1-06, F4-02 | BEKLİYOR |
-| GEN-EXP-03 | 02 | Gözlemci geometrisi, görüş hattı, dönüş, aydınlanma ve sensöre göre kısmi yüzey keşfi | GEN-EXP-02, F0-08 | F1-06, F1-12, F8-05 | BEKLİYOR |
+| GEN-EXP-02 | 02 | Gözlemevi araştırması (inşa ve işletme kaynak ve gözlem süresi ister) | GEN-EXP-01, GEN-TECH-01 | F1-06, F4-02 | KISMEN |
+| GEN-EXP-03 | 02 | Gözlemci geometrisi, görüş hattı, dönüş, aydınlanma ve sensöre göre kısmi yüzey keşfi | GEN-EXP-02, F0-08 | F1-06, F1-12, F8-05 | KISMEN |
 | GEN-UI-01 | 02 | Yakın gezegen görünümünde kenar yön göstergeleri (ana gezegen, yıldız, bilinen gövdeler, izlenen kendi araçları) | GEN-EXP-03 | F1-12, F10-02 | BEKLİYOR |
 | GEN-UI-02 | 02 | Filolar ve araç türleri için kompakt hızlı seçim | F5-01, F0-06 | F5-01, F10-02 | BEKLİYOR |
 | GEN-ART-01 | 01 | Oyun öncesi mimari şablonlar | F2-01 | F3-12 | KISMEN |
 | GEN-ART-02 | 01 | Deterministik, prosedürel, devlete özgü bina varyasyonu | GEN-ART-01 | F3-12, F10-05 | KISMEN |
 | GEN-ART-03 | 01 | YZ devletlerinin ayırt edilebilir görünümü | GEN-ART-02 | F6-01 | KISMEN |
 | GEN-BLD-01 | 01 | Habitata ve topluma özgü işlevsel binalar (yalnızca görünüm değişikliği değil) | GEN-BIO-01, GEN-ART-01 | F3-12, F9-08 | KISMEN |
-| GEN-BLD-02 | 04 | Coğrafi konumlu fırlatma altyapısı | GEN-SPACE-02, GEN-SPACE-06, F3-12 | F3-12, F5-07, F9-03 | BEKLİYOR |
+| GEN-BLD-02 | 04 | Coğrafi konumlu fırlatma altyapısı | GEN-SPACE-02, GEN-SPACE-06, F3-12 | F3-12, F5-07, F9-03 | KISMEN |
 | GEN-BLD-03 | 05 | Elektromanyetik fırlatıcı: geniş ayarlanabilir yay, yüksek malzeme maliyeti | GEN-BLD-02 | F3-12, F9-08 | BEKLİYOR |
 | GEN-BLD-04 | 07 | Modüler gezegen bina kataloğu: sanayi, nüfus/yaşam desteği, bilim, taşıma/lojistik, kültür/mutluluk, enerji, yönetim, yeraltı altyapısı | GEN-BLD-01, F3-12 | F3-12, F9-08 | KISMEN |
 | GEN-BLD-05 | 09 | Manuel, yarı otomatik ve tam otomatik gezegen inşası | GEN-BLD-04, GEN-WORLD-06 | F3-12 | KISMEN |
 | GEN-BLD-06 | 10 | Araziye duyarlı yerleşim alanları, erişilebilir kıyıda liman, su altı/deniz tabanı binaları, tüneller, maliyetli kazı ve tesviye, basınç/derinlik kısıtları | GEN-WORLD-07, GEN-BLD-05 | F3-12, F9-01 | KISMEN |
 | GEN-BLD-07 | 11 | Bölge, katman, bina türü ve filtreyle toplu seçim/yıkım | GEN-BLD-05 | F3-12, F9-10 | KISMEN |
 | GEN-DEF-01 | 07 | Bölgesel yüzey duvarları, kapılar, kaleler, sığınaklar, garnizonlar, hava ve yörünge savunması, kalkanlar, biyolojik kuleler, yörünge savunma platformları | GEN-BLD-04, F7-01 | F7-05 | BEKLİYOR |
-| GEN-SPACE-01 | 01 | Habitata özgü erken uzay erişimi | GEN-SPACE-02, GEN-BLD-02 | F5-07 (REQ-P05) | BEKLİYOR |
-| GEN-SPACE-02 | 03 | KSP esinli basitleştirilmiş yörünge mekaniği: yakıtsız süzülme, fırlatma/transfer/düzeltme/yakalama/iniş için sonlu yanmalar | F1-01, F5-01 | F5-06, F5-07 | BEKLİYOR |
-| GEN-SPACE-03 | 03 | Araç ve filo için çok düğümlü manevra planlayıcı (2B bileşenler, sonlu yanma, tahmini yörünge, uyarılar, belirsizlik ayrımı, güvenli/hızlı/ekonomik alternatifler, ışınlanma yok, yalnızca bilinen gözlemler) | GEN-SPACE-02, GEN-EXP-03 | F5-07 | BEKLİYOR |
-| GEN-SPACE-04 | 03 | Yakıtı biten araç fiziksel yörüngesinde devam eder | GEN-SPACE-02 | F5-03, F5-07 | BEKLİYOR |
-| GEN-SPACE-05 | 03 | Deterministik ve yetkili manevra yürütme | GEN-SPACE-03, GEN-SPACE-04, GEN-FLEET-02, F0-08 | F5-07, F8-06 | BEKLİYOR |
-| GEN-SPACE-06 | 04 | Canlı saatten bağımsız gelecek zaman planlama kaydırıcısı: gövde konumu, dönüş, sektör yönü, aydınlanma ve araç yörüngeleri tahmini | GEN-SPACE-03 | F5-07 | BEKLİYOR |
+| GEN-SPACE-01 | 01 | Habitata özgü erken uzay erişimi | GEN-SPACE-02, GEN-BLD-02 | F5-07 (REQ-P05) | KISMEN |
+| GEN-SPACE-02 | 03 | KSP esinli basitleştirilmiş yörünge mekaniği: yakıtsız süzülme, fırlatma/transfer/düzeltme/yakalama/iniş için sonlu yanmalar | F1-01, F5-01 | F5-06, F5-07 | KISMEN |
+| GEN-SPACE-03 | 03 | Araç ve filo için çok düğümlü manevra planlayıcı (2B bileşenler, sonlu yanma, tahmini yörünge, uyarılar, belirsizlik ayrımı, güvenli/hızlı/ekonomik alternatifler, ışınlanma yok, yalnızca bilinen gözlemler) | GEN-SPACE-02, GEN-EXP-03 | F5-07 | KISMEN |
+| GEN-SPACE-04 | 03 | Yakıtı biten araç fiziksel yörüngesinde devam eder | GEN-SPACE-02 | F5-03, F5-07 | KISMEN |
+| GEN-SPACE-05 | 03 | Deterministik ve yetkili manevra yürütme | GEN-SPACE-03, GEN-SPACE-04, GEN-FLEET-02, F0-08 | F5-07, F8-06 | KISMEN |
+| GEN-SPACE-06 | 04 | Canlı saatten bağımsız gelecek zaman planlama kaydırıcısı: gövde konumu, dönüş, sektör yönü, aydınlanma ve araç yörüngeleri tahmini | GEN-SPACE-03 | F5-07 | KISMEN |
 | GEN-SPACE-07 | 04 | Güçlü ve güçsüz kapsüller için kütleçekim yardımı planlama | GEN-SPACE-06 | F5-07 | BEKLİYOR |
 | GEN-SPACE-08 | 04 | Kaçan araç yaşam döngüsü: bağlı mahsur, kurtarılabilir kaçış, kurtarılamaz kayıp | GEN-SPACE-04 | F5-07, F1-11 | BEKLİYOR |
 | GEN-SPACE-09 | 05 | Fırlatma yükleri: işçi, grup nüfus, askeri birim, kargo, gemi, koloni kapsülü, sonda | GEN-BLD-03, F2-08 | F5-10, F2-09 | BEKLİYOR |
@@ -599,7 +599,7 @@ Her satırın kabul kriterleri, faz başladığında ayrıntılandırılacaktır
 | F5-04 | Aşınma, onarım, hurda kurtarma | BEKLİYOR |
 | F5-05 | Organik araçlar | BEKLİYOR |
 | F5-06 | Yakıt ve otomatik ikmal | BEKLİYOR |
-| F5-07 | KSP esinli basitleştirilmiş yörünge mekaniği (GEN-SPACE-02..08; eski "sıkıştırılmış gerçekçi" ifadesinin yerine, DEC-0012); otomatik/manuel rotalar; Ay'a iniş zamanlaması (REQ-P05) | BEKLİYOR |
+| F5-07 | KSP esinli basitleştirilmiş yörünge mekaniği (GEN-SPACE-02..08; eski "sıkıştırılmış gerçekçi" ifadesinin yerine, DEC-0012); otomatik/manuel rotalar; Ay'a iniş zamanlaması (REQ-P05) | KISMEN |
 | F5-08 | Çevresel hasar ve kaçınma; meteor saptırma araçları (REQ-P15) | BEKLİYOR |
 | F5-09 | Aşamalı fiziksel keşif | BEKLİYOR |
 | F5-10 | Yerel taşıma ve uzay lojistiği | BEKLİYOR |

@@ -213,7 +213,7 @@ Rapor [reports/KOMPLEKS-3.1-ENDUSTRI-1](reports/KOMPLEKS-3.1-ENDUSTRI-1.md). Mev
 | VDES-02 | Araştırılan parçanın otomatik yerleşmesi; basit ekran korunur | VDES-01 | KISMEN (`a90a583`, DEC-0098; şablon yerçekimi ve havaya göre değerlendirilir: VDES-06; uzay sınıfı VDES-05'te) |
 | VDES-03 | İsteğe bağlı 2.5D yerleşim: ölçek, dönüş, simetri, anlık maliyet, kayıpsız geçiş | VDES-01 | TAMAMLANDI (`513d7a7`, `cf47e63`, `7f6ebbf`; DEC-0099 – DEC-0102; gerçek Android KOŞULMADI) |
 | VDES-04 | Mekanik parça ve biyoorganik uzuv/kanat animasyonu, uzak çizim | VDES-02 | TAMAMLANDI, emülasyon (`513d7a7`; kanat, rotor ve katmanlı çizim ARAÇ-TASARIM-3 C, DEC-0107; gerçek Android KOŞULMADI) |
-| VDES-05 | Deniz ve uzay araçları | VDES-03, F7 | PLAN |
+| VDES-05 | Deniz ve uzay araçları | VDES-03, F7 | KISMEN (YÖRÜNGE-1 ilk sonda, modüler gemi bekler) |
 | VDES-06 | Şablonun gövdenin yerçekimine ve havasına uyumu; gövdeye özgü g ve hava yoğunluğu (KI-0074) | VDES-02, KI-0051 | TAMAMLANDI (`f371976`, DEC-0104) |
 | VDES-07 | YZ'nin doğal koşuda ileri malzeme sınıfına geçişi; kazanç eşiği ve sıcak dünya ölçümü (KI-0074) | VDES-01 | PLAN |
 | VDES-08 | Atmosferik uçuş: mekanik ve biyoorganik hava araçları, kalkış, seyir, iniş, hava keşfi | VDES-03, VDES-06 | TAMAMLANDI, emülasyon (`f371976`, DEC-0105) |
@@ -240,9 +240,14 @@ Rapor [reports/KOMPLEKS-3.1-ENDUSTRI-1](reports/KOMPLEKS-3.1-ENDUSTRI-1.md). Mev
 | BIL1-08 | YZ türünün kendini besleyemeyeceği dünyada başlaması (KI-0080) | — | TAMAMLANDI (`078a18f`, DEC-0120) |
 | BIL2-01 | BİLİM-2: uzak keşif ve teleskoplar | BIL1-01 | TAMAMLANDI, emülasyon (`c6dc441`, `d4bc0c9`, `1b86f2c`, DEC-0121, DEC-0123, DEC-0124) |
 | BIL2-02 | Ağaç bittikten sonra biriken puanların kullanımı | BIL1-06, BIL2-01 | KISMEN (`c6dc441`, `b80979a`, DEC-0122; puan birikmiyor, ağaç yine erken bitiyor, KI-0081) |
-| BIL2-03 | Kuyruklu yıldız ve denenmiş çoklu yıldız sistemleri | BIL2-01 | PLAN |
+| BIL2-03 | Kuyruklu yıldız ve denenmiş çoklu yıldız sistemleri | BIL2-01 | KISMEN (1/2/3 yıldız efemerisi ve çarpışma testleri; kuyruklu yıldız ve hazırlık arayüzü bekler) |
 | BIL2-04 | Cisimlerin keşif sırasına göre adlandırılması | BIL2-01 | PLAN (karar kullanıcıda) |
 | BIL2-05 | Gökyüzü ekranının gerçek Android, ağ ve yeni oyuncu kabulü | BIL2-01 | KOŞULMADI (liste raporun §13'ünde) |
 | BIL2-06 | İkinci gözlemevini öneren veya kuran otomasyon | BIL2-01 | PLAN |
 
-**Önerilen sıra:** gerçek Android ve ağ kabulü → YÖRÜNGE-1 → UZAY-ARAÇ-1 → ASTEROİT → KOLONİ (BİLİM-1 ve BİLİM-2 yapıldı); arada IND21-09, IND21-10, BIL2-04 ve IND2-08 kalanı; IND2-10 araştırma ağacına yeni teknolojilerle, IND2-12 asteroitlerle birlikte.
+| YOR1-01 | 2B Kepler efemerisi, sonlu itki, gövdeye bağlı uçuş ve uyumlu kayıt | F0-05, GEN-SPACE-02/04/05, DEC-0007/0104 | TAMAMLANDI (`1144687`, `d260d1a`) |
+| YOR1-02 | Kara ve yüzer rampada ilk fiziksel sonda | GEN-SPACE-01, GEN-BLD-02, VDES-05 | TAMAMLANDI, doğal simülasyon (`27bd9d0`, `7cfd4c5`, `d260d1a`) |
+| YOR1-03 | Yerel otomatik irtifa değişimi, tek gelecek düğümü ve bilgi sınırları | F5-07, GEN-SPACE-03/05/06, GEN-EXP-02/03 | KISMEN (`7cfd4c5`; filo ve çok düğümlü görevler açık) |
+| YOR1-04 | Fizik, kayıt, performans ve saha kabulü | YOR1-01..03, BIL2-05 | KISMEN ([YÖRÜNGE-1 raporu](reports/YORUNGE-1.md)) |
+
+**Önerilen sıra:** YÖRÜNGE-1 saha kabulü → UZAY-ARAÇ-1 → ASTEROİT → KOLONİ (BİLİM-1 ve BİLİM-2 yapıldı); arada IND21-09, IND21-10, BIL2-04 ve IND2-08 kalanı; IND2-10 araştırma ağacına yeni teknolojilerle, IND2-12 asteroitlerle birlikte.

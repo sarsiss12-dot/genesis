@@ -1,7 +1,17 @@
 # GENESIS — STATUS
 
-Tarih: 2026-12-25
-Son paket: **BİLİM-2 — teslim edildi; gerçek Android, ağ ve yeni oyuncu kabulü açık** ([istem](prompts/BILIM-2.md); rapor [reports/BILIM-2](reports/BILIM-2.md)). Test edilen oyun kodu `1b86f2c`; vitest 1179/1179, arayüz e2e 1025 geçti, 0 hata. YZ devletleri kendini besleyebildiği dünyada başlar. Gökyüzü gözlemeviyle öğrenilir: tespit, yörünge, uzaktan tanıma; altı alet ve yeni gökyüzü ekranı. Kayıt ve şema 26, protokol 23. Sonraki paket YÖRÜNGE-1; başlatılmadı. Main merge, deploy ve Render değişikliği yok.
+Tarih: 2026-12-26
+Son paket **YÖRÜNGE-1**. Dal `codex/yorunge-1`, BİLİM-2 tabanı `87c4760`. İlk mürettebatsız sonda ve yerel yörünge manevrası oynanabilir. Kayıt/şema 27, protokol 24. Kanıt ve kapsam sınırları [YÖRÜNGE-1 raporunda](reports/YORUNGE-1.md).
+
+| Görev | Durum | Commit ve kanıt |
+|---|---|---|
+| YOR1-01 · Gövde efemerisi ve fiziksel uçuş | TAMAMLANDI | `1144687`, `d260d1a` · deterministik fizik, eski uydu, kayıt ve emülasyon |
+| YOR1-02 · İlk sonda | TAMAMLANDI (doğal simülasyon) | `27bd9d0`, `7cfd4c5`, `d260d1a` · 9 yerleşimde araştırma, yerel montaj ve park yörüngesi |
+| YOR1-03 · Manevra ve planlama | KISMEN | `7cfd4c5` · yerel otomatik iki yanma, tek elle girilen düğüm, iptal ve tahmin. Çok düğümlü düzenleme, diğer hedefler ve filo bekler |
+| YOR1-04 · Kabul ve teslim | KISMEN | `d260d1a` · [test ve kapsam](reports/YORUNGE-1.md) |
+| Gerçek Android, ağ, yeni oyuncu | KOŞULMADI | Saha kabulü açık |
+
+Önceki paket: **BİLİM-2 — teslim edildi; gerçek Android, ağ ve yeni oyuncu kabulü açık** ([istem](prompts/BILIM-2.md); rapor [reports/BILIM-2](reports/BILIM-2.md)). Test edilen oyun kodu `1b86f2c`; vitest 1179/1179, arayüz e2e 1025 geçti, 0 hata. YZ devletleri kendini besleyebildiği dünyada başlar. Gökyüzü gözlemeviyle öğrenilir: tespit, yörünge, uzaktan tanıma; altı alet ve yeni gökyüzü ekranı. Kayıt ve şema 26, protokol 23. Sonraki paket YÖRÜNGE-1. Main merge, deploy ve Render değişikliği yok.
 
 | BİLİM-2 | Durum | Commit |
 |---|---|---|
@@ -526,27 +536,27 @@ F2.0'ın KISMEN karşıladığı kimlikler (kanıt TR-019/TR-020; ayrıntı MAST
 | GEN-HIVE-01 | BEKLİYOR | GEN-RES-01 |
 | GEN-HIVE-02 | BEKLİYOR | GEN-SPACE-01, GEN-BLD-03 |
 | GEN-EXP-01 | KISMEN | F1-12 |
-| GEN-EXP-02 | BEKLİYOR | GEN-EXP-01, GEN-TECH-01 |
-| GEN-EXP-03 | BEKLİYOR | GEN-EXP-02, F0-08 |
+| GEN-EXP-02 | KISMEN | GEN-EXP-01, GEN-TECH-01 |
+| GEN-EXP-03 | KISMEN | GEN-EXP-02, F0-08 |
 | GEN-UI-01 | BEKLİYOR | GEN-EXP-03 |
 | GEN-UI-02 | BEKLİYOR | F5-01, F0-06 |
 | GEN-ART-01 | KISMEN | F2-01 |
 | GEN-ART-02 | KISMEN | GEN-ART-01 |
 | GEN-ART-03 | KISMEN | GEN-ART-02 |
 | GEN-BLD-01 | KISMEN | GEN-BIO-01, GEN-ART-01 |
-| GEN-BLD-02 | BEKLİYOR | GEN-SPACE-02, GEN-SPACE-06, F3-12 |
+| GEN-BLD-02 | KISMEN | GEN-SPACE-02, GEN-SPACE-06, F3-12 |
 | GEN-BLD-03 | BEKLİYOR | GEN-BLD-02 |
 | GEN-BLD-04 | KISMEN | GEN-BLD-01, F3-12 |
 | GEN-BLD-05 | KISMEN | GEN-BLD-04, GEN-WORLD-06 |
 | GEN-BLD-06 | KISMEN | GEN-WORLD-07, GEN-BLD-05 |
 | GEN-BLD-07 | KISMEN | GEN-BLD-05 |
 | GEN-DEF-01 | BEKLİYOR | GEN-BLD-04, F7-01 |
-| GEN-SPACE-01 | BEKLİYOR | GEN-SPACE-02, GEN-BLD-02 |
-| GEN-SPACE-02 | BEKLİYOR | F1-01, F5-01 |
-| GEN-SPACE-03 | BEKLİYOR | GEN-SPACE-02, GEN-EXP-03 |
-| GEN-SPACE-04 | BEKLİYOR | GEN-SPACE-02 |
-| GEN-SPACE-05 | BEKLİYOR | GEN-SPACE-03, GEN-SPACE-04, GEN-FLEET-02, F0-08 |
-| GEN-SPACE-06 | BEKLİYOR | GEN-SPACE-03 |
+| GEN-SPACE-01 | KISMEN | GEN-SPACE-02, GEN-BLD-02 |
+| GEN-SPACE-02 | KISMEN | F1-01, F5-01 |
+| GEN-SPACE-03 | KISMEN | GEN-SPACE-02, GEN-EXP-03 |
+| GEN-SPACE-04 | KISMEN | GEN-SPACE-02 |
+| GEN-SPACE-05 | KISMEN | GEN-SPACE-03, GEN-SPACE-04, GEN-FLEET-02, F0-08 |
+| GEN-SPACE-06 | KISMEN | GEN-SPACE-03 |
 | GEN-SPACE-07 | BEKLİYOR | GEN-SPACE-06 |
 | GEN-SPACE-08 | BEKLİYOR | GEN-SPACE-04 |
 | GEN-SPACE-09 | BEKLİYOR | GEN-BLD-03, F2-08 |
