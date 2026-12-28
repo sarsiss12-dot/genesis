@@ -17,7 +17,7 @@ export const TEAM_KMH = 208;
 /** Bounds of the species' mobility in the tempo (permille): differences stay readable, never extreme. */
 export const TEMPO_MOBILITY: readonly [number, number] = [800, 1300];
 /** Map tempo of a vehicle class: catalogue km/h of its drive x this = km per game hour. */
-export const CLASS_PACE: Readonly<Record<VehicleClass, number>> = { land: 9, sea: 12, sub: 12, air: 6 };
+export const CLASS_PACE: Readonly<Record<VehicleClass, number>> = { land: 9, sea: 12, sub: 12, air: 6, space: 0 };
 
 export const circumferenceKm = (body: Pick<Body, 'radiusKm'>): number => 2 * Math.PI * body.radiusKm;
 /** Turns per tick (game minute) of a speed in km per game hour. */

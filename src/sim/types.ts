@@ -4,6 +4,7 @@ import type { Climate } from './environment';
 import type { Biochem, SpeciesDesign } from './species';
 import type { EnvId } from './environs';
 import type { GeoProfile } from './ores';
+import type { CraftData } from './craft';
 import type { Spaceflight } from './spaceflight';
 import type { Yard } from './yard';
 
@@ -765,7 +766,8 @@ export type UnitKind = 'ground' | 'aircraft' | 'satellite' | 'scout' | 'vehicle'
 export type VehicleStyle = 'mechanical' | 'biological';
 export const VEHICLE_STYLES: readonly VehicleStyle[] = ['mechanical', 'biological'];
 /** Local classes of F6.0; space craft share the contract later (F7) but are not producible here. */
-export type VehicleClass = 'land' | 'sea' | 'sub' | 'air';
+/** 'space' (UZAY-ARAÇ-1) shares the design book and the catalogue; it is no local vehicle and is in no list of them. */
+export type VehicleClass = 'land' | 'sea' | 'sub' | 'air' | 'space';
 export const VEHICLE_CLASSES: readonly VehicleClass[] = ['land', 'sea', 'sub', 'air'];
 export type VehicleRole = 'scout' | 'transport';
 export const VEHICLE_ROLES: readonly VehicleRole[] = ['scout', 'transport'];
@@ -974,6 +976,8 @@ export interface Unit {
   speed: number;
   /** Satellites only: analytic orbital period in seconds. */
   orbitPeriodS: number;
+  /** UZAY-ARAÇ-1: a craft of the design book: name, revision, look, hold (craft.ts). Absent: the first probe. */
+  craft?: CraftData;
   /** Optional physical flight. Existing demo satellites retain their circular rules. */
   spaceflight?: Spaceflight;
   targetAngle: Turns | null;

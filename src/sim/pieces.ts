@@ -9,6 +9,7 @@
  */
 import { formsShape, mountOf, PLACE_SLOTS, placeTroubles, MAT_SLOTS, MATS, type Box } from './designCore';
 import { sinTurns } from './dmath';
+import { SPACE_WORK, spaceSkin } from './spaceParts';
 import type { Biochem } from './species';
 import type { DesignPiece, MaterialMap, MountSpot, PartPlace, VehicleClass, VehicleForms, VehicleMats, VehicleParts, VehiclePlaces, VehicleSlot, VehicleStyle } from './types';
 
@@ -16,13 +17,13 @@ export const SPOTS = ['top', 'side', 'belly', 'nose', 'tail'] as const satisfies
 export const SPOT_LABEL: Record<MountSpot, string> = { top: 'üst', side: 'yan', belly: 'alt', nose: 'ön', tail: 'arka' };
 /** Pieces of one design (measured: docs/reports/ARAC-TASARIM-2.md) and how many of them may do the work of one slot. */
 export const PIECE_MAX = 24;
-export const EXTRA_MAX: Readonly<Partial<Record<VehicleSlot, number>>> = { tank: 3, sensor: 2, protect: 2, drive: 2 };
+export const EXTRA_MAX: Readonly<Partial<Record<VehicleSlot, number>>> = { tank: 3, sensor: 2, protect: 2, drive: 2, power: 3 };
 export const PIECE_LIM = { x: [-900, 900], y: [-900, 1900], rot: [-180, 180], work: [700, 1300], deco: [500, 1600] } as const;
 /** Symmetry groups of the pieces themselves are 1..99; a twin of a slot's own part carries that slot's number. */
 export const SLOT_GROUP: Readonly<Partial<Record<VehicleSlot, number>>> = { tank: 101, sensor: 102, protect: 103 };
 
 /** Where a second working part may be fixed. A part that is not here is built into the body and has its slot only. */
-const WORK: Readonly<Record<string, { slot: 'tank' | 'sensor' | 'protect' | 'drive'; on: readonly MountSpot[] }>> = {
+const WORK: Readonly<Record<string, { slot: 'tank' | 'sensor' | 'protect' | 'drive' | 'power'; on: readonly MountSpot[] }>> = {
   m_tank_s: { slot: 'tank', on: ['top', 'side', 'belly', 'tail'] },
   m_tank_l: { slot: 'tank', on: ['top', 'side', 'belly', 'tail'] },
   m_cargo: { slot: 'tank', on: ['top', 'tail'] },
@@ -44,6 +45,7 @@ const WORK: Readonly<Record<string, { slot: 'tank' | 'sensor' | 'protect' | 'dri
   b_crystal: { slot: 'sensor', on: ['top', 'nose'] },
   b_probe: { slot: 'sensor', on: ['nose', 'tail'] },
   b_thick: { slot: 'protect', on: ['side', 'belly', 'nose'] },
+  ...SPACE_WORK,
 };
 export const workOf = (part: string) => WORK[part];
 
@@ -127,6 +129,8 @@ const hits = (a: Box, b: Box): boolean => Math.abs(a.x - b.x) * 2 < a.w + b.w &&
 /** Upper and lower edge of a body at a place along it (permille of its height), as it is drawn. */
 export function skinOf(hull: string | undefined, x: number): { lo: number; hi: number } {
   const u = Math.max(-480, Math.min(480, x));
+  const craft = spaceSkin(hull, u);
+  if (craft) return craft;
   const arc = Math.round(1000 * Math.sqrt(1 - (u / 500) ** 2));
   const round = (mid: number, up: number, down: number) => ({ lo: Math.round(mid - (down * arc) / 1000), hi: Math.round(mid + (up * arc) / 1000) });
   switch (hull) {
@@ -348,7 +352,8 @@ export function putPart(d: Body & { style?: VehicleStyle }, part: string): Desig
   const list = d.pieces ?? [];
   const n = list.reduce((a, p) => Math.max(a, p.n), 0) + 1;
   // From the tail forward, the belly first: what is heavy hangs low and leaves the back free for sensors.
-  for (const y of [-200, 300, 1100])
+  // Landing gear of a spacecraft stands round its engine.
+  for (const y of SPACE_WORK[part]?.on[0] === 'tail' ? [400, -200] : [-200, 300, 1100])
     for (const x of [-420, -280, -140, 0, 140, 280, 420, 560, -560]) {
       const p = seat(d.parts.hull, { n, part, on: work.on[0]!, x, y, rot: 0, scale: 1000 });
       if (!p) continue;

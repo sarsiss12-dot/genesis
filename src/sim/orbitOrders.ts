@@ -1,9 +1,10 @@
 import { automaticManeuver, futureManeuver, type ManeuverPreview } from './orbitManeuver';
-import { findBody } from './orbit';
-import { probeEnvironment } from './probeFlight';
+import { isDead, meanW, withPower } from './craft';
+import { findBody, timeAt } from './orbit';
+import { craftEnvironment } from './probeFlight';
 import { hasTech } from './researchState';
-import { flightOrbit, settleOrder } from './spaceflight';
-import type { GameState, Id, Unit } from './types';
+import { flightOrbit, settleOrder, type FlightEnvironment, type Spaceflight } from './spaceflight';
+import type { Body, GameState, Id, Unit } from './types';
 
 /**
  * `atTick`: the tick the plan was worked out at; `maxKg`: propellant the player agreed to. The host always works the plan out
@@ -29,6 +30,12 @@ export function orbitShape(c: Record<string, unknown>): boolean {
   return c.op === 'cancel';
 }
 
+/** The surroundings a plan is worked out in: with the electricity the craft makes on average. */
+export function planEnvironment(state: GameState, body: Body, craft: Spaceflight): FlightEnvironment {
+  const { x, y } = craft.position;
+  return withPower(craftEnvironment(body, craft), meanW(craft.kit, state.bodies, body, Math.sqrt(x * x + y * y), timeAt(state.tick)));
+}
+
 type Decision = { ok: false; reason: string } | { ok: true; unit: Unit; preview?: Extract<ManeuverPreview, { ok: true }> };
 
 export function orbitDecision(state: GameState, issuer: Id, cmd: OrbitCommand): Decision {
@@ -43,7 +50,8 @@ export function orbitDecision(state: GameState, issuer: Id, cmd: OrbitCommand): 
   if (!body) return rejected('sondanın bağlı olduğu gövde bulunamadı');
   const craft = unit.spaceflight!;
   if (cmd.op === 'cancel') return craft.ascentS !== undefined || !(craft.plan || craft.burn) ? rejected('iptal edilebilir manevra yok') : { ok: true, unit };
-  const env = probeEnvironment(body);
+  const env = planEnvironment(state, body, craft);
+  if (isDead(craft)) return rejected('araç yaşamıyor: emir alamaz');
   const preview = cmd.op === 'altitude'
     ? automaticManeuver(craft, env, cmd.altitudeKm)
     : futureManeuver(craft, env, cmd.alongKms, cmd.radialKms, cmd.delayTicks);
@@ -57,7 +65,7 @@ export function applyOrbit(state: GameState, issuer: Id, cmd: OrbitCommand): voi
   const { unit, preview } = result;
   const craft = unit.spaceflight!;
   if (preview) {
-    const env = probeEnvironment(findBody(state, unit.bodyId)!);
+    const env = craftEnvironment(findBody(state, unit.bodyId)!, craft);
     const orbit = flightOrbit(preview.arrived, env.gm)!;
     const targetKm = cmd.op === 'altitude' ? cmd.altitudeKm : (orbit.periapsisKm + orbit.apoapsisKm!) / 2 - env.surfaceKm;
     unit.spaceflight = { ...preview.flight, order: { op: cmd.op === 'altitude' ? 'altitude' : 'node', targetKm, tick: state.tick, fuelKg: craft.fuelKg } };
@@ -67,5 +75,5 @@ export function applyOrbit(state: GameState, issuer: Id, cmd: OrbitCommand): voi
   const free = { ...craft };
   delete free.plan;
   delete free.burn;
-  unit.spaceflight = settleOrder(free, probeEnvironment(findBody(state, unit.bodyId)!), state.tick, 'cancelled');
+  unit.spaceflight = settleOrder(free, craftEnvironment(findBody(state, unit.bodyId)!, craft), state.tick, 'cancelled');
 }

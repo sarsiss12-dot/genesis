@@ -16,7 +16,7 @@ import { commandOf, fromTemplate, handMade, lay, open, put, resetPlaces, setMat,
 import { DesignEditor } from './designEditor';
 import { techLinks } from './materialLink';
 import { TECH } from '../sim/research';
-import { cargoText, fitText, PCT, qualityText, rawText, statsLine } from './designText';
+import { cargoText, fitText, PCT, qualityText, rawText, spaceText, statsLine } from './designText';
 import { advised, estimate, figuresAt, rawBill, readyTemplates, roleScore, TEMPLATE_LABEL } from '../sim/design';
 import { finalList, products } from './producePanel';
 import {
@@ -24,6 +24,7 @@ import {
   CLASS_LABEL,
   designIssues,
   classLock,
+  allDesigns,
   designs,
   designStats,
   exploreTarget,
@@ -109,7 +110,7 @@ const vehiclesOf = (state: GameState, viewer: Id): Unit[] => state.units.filter(
 /** What the spacecraft screen shows beyond the hour. */
 const spaceSig = (state: GameState, viewer: Id): string => {
   const y = state.states.find((x) => x.id === viewer)?.life?.colonies.find((q) => q.yard)?.yard;
-  return `${JSON.stringify(y ?? '')}|${state.units.filter((u) => u.owner === viewer && u.spaceflight).map((u) => `${u.id}${u.spaceflight!.ascentS !== undefined}${!!u.spaceflight!.plan}${u.spaceflight!.result?.tick}`).join()}`;
+  return `${JSON.stringify(y ?? '')}|${state.states.find((x) => x.id === viewer)?.vehicles?.blueprints.length}|${state.units.filter((u) => u.owner === viewer && u.spaceflight).map((u) => `${u.id}${u.spaceflight!.ascentS !== undefined}${!!u.spaceflight!.plan}${u.spaceflight!.result?.tick}`).join()}`;
 };
 /** Rebuild signature (once per sim hour at most, or on UI change). */
 export function vehicleSig(state: GameState, viewer: Id, ui: VehicleUi): string {
@@ -166,8 +167,30 @@ export function renderVehicles(panel: HTMLElement, c: VehicleCtx): void {
   }
   if (ui.tab === 'design') designTab(panel, c, btn, send);
   else if (ui.tab === 'production') productionTab(panel, c, btn, send);
-  else if (ui.tab === 'space') renderSpace(panel, { state, viewer, ui: ui.space, submit: c.submit, rerender: c.rerender, focus: c.focus });
+  else if (ui.tab === 'space') renderSpace(panel, { state, viewer, ui: ui.space, submit: c.submit, rerender: c.rerender, focus: c.focus, design: (tpl) => designSpace(c, tpl), preview: (p, look) => preview(p, look, st.color, state.species[st.speciesIndex]?.design.biochem) });
   else fleetTab(panel, c, btn, send);
+}
+
+/** Opens the design tab on a spacecraft: a ready one, or a saved one to revise. */
+function designSpace(c: VehicleCtx, from: string | Id): void {
+  const { state, viewer, ui } = c;
+  const st = state.states.find((x) => x.id === viewer)!;
+  const home = state.bodies.find((b) => b.id === st.life!.colonies[0]?.bodyId);
+  ui.tab = 'design';
+  ui.cls = 'space';
+  ui.role = 'scout';
+  if (typeof from === 'number') {
+    const b = latest(st.vehicles!, from)!;
+    ui.editing = b.id;
+    open(ui, sheetFrom(b));
+    ui.name = b.name;
+  } else {
+    ui.editing = null;
+    const t = readyTemplates(state, st, home, 'space', 'scout').find((x) => x.id === from)!;
+    lay(ui, fromTemplate({ ...sheetOf(ui), parts: ui.parts ?? {} }, styleOf(st), t, VEHICLE_SLOTS, 'space', 'scout'));
+    ui.name = '';
+  }
+  c.rerender();
 }
 
 type Btn = (label: string, aria: string, fn: () => void, parent: HTMLElement, block?: string | null) => HTMLButtonElement;
@@ -214,7 +237,7 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
   const clsSel = row1.appendChild(el('select'));
   clsSel.dataset.role = 'vp-class';
   clsSel.setAttribute('aria-label', 'Araç sınıfı');
-  for (const k of VEHICLE_CLASSES) {
+  for (const k of [...VEHICLE_CLASSES, 'space'] as VehicleClass[]) {
     const why = designIssues(state, st, k, style, usableTemplate(state, st, k, ui.role, style)).find((m) => m.startsWith('araştırma') || m.includes('Kara yaşam') || m.includes('Sucul yaşam')) ?? (home ? bodyBlock(home, k) : null);
     const o = clsSel.appendChild(el('option', undefined, why ? `${CLASS_LABEL[k]} — ${why}` : CLASS_LABEL[k]));
     o.value = k;
@@ -226,6 +249,7 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
     c.rerender();
   };
   const roleSel = row1.appendChild(el('select'));
+  roleSel.hidden = ui.cls === 'space';
   roleSel.dataset.role = 'vp-role';
   roleSel.setAttribute('aria-label', 'Rol');
   for (const r of ['scout', 'transport'] as const) {
@@ -255,7 +279,7 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
   }
   const now = list.find((t) => t.id === ui.tpl);
   panel.appendChild(el('p', 'hint', now ? `${TEMPLATE_LABEL[now.id]}: ${now.why}.${now.unfit ? ' Bu gezegenin havasında uçmaz.' : ''}` : 'Kendi tasarımınız. Hazır şablonlar da aynı kurallarla çalışır; özel tasarım zorunlu değildir.')).dataset.role = 'vp-tplwhy';
-  if (ui.role === 'transport') panel.appendChild(el('p', 'hint', 'Taşıma rolü: kompleksler arası yükleri kendiliğinden taşır (Lojistik paneli); arazide yakıtı biten araca da yardım götürür. “Uzun menzil” birkaç karo öteye gider.'));
+  if (ui.role === 'transport' && ui.cls !== 'space') panel.appendChild(el('p', 'hint', 'Taşıma rolü: kompleksler arası yükleri kendiliğinden taşır (Lojistik paneli); arazide yakıtı biten araca da yardım götürür. “Uzun menzil” birkaç karo öteye gider.'));
   // Slots.
   const grid = el('div', 'vp-slots');
   for (const slot of VEHICLE_SLOTS) {
@@ -325,13 +349,14 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
   const std = roleScore(figuresAt({ parts: list[0]!.parts, style }, home), ui.role, ui.cls, home?.climate?.tempK);
   const score = (x: VehicleStats) => (std > 0 ? Math.round((roleScore(x, ui.role, ui.cls, home?.climate?.tempK) * 1000) / std) : 1000);
   // ARAÇ-TASARIM-3: whether it works on this world, said plainly.
-  const suits = fitText(est, ui.cls, home ?? null);
+  const craft = ui.cls === 'space' ? spaceText(state, build, home ?? null) : null;
+  const suits = craft ? { ok: craft.ok, text: craft.fit } : fitText(est, ui.cls, home ?? null);
   if (suits.text) {
     const p = info.appendChild(el('p', `hint vp-fit${suits.ok === false ? ' bad' : ''}`, suits.text));
     p.dataset.role = 'vp-fit';
     p.dataset.ok = String(suits.ok);
   }
-  info.appendChild(el('p', 'hint vp-stats', statsLine(est, ui.cls, score(est)))).dataset.role = 'vp-stats';
+  info.appendChild(el('p', 'hint vp-stats', craft ? `${craft.line} · ${craft.more}` : statsLine(est, ui.cls, score(est)))).dataset.role = 'vp-stats';
   // The figures are an estimate: the stock's quality now. What is taken at the order decides, and the fleet shows it.
   const q = col ? qualityMix(col, est.cost) : NOMINAL;
   const qt = qualityText(q);
@@ -344,7 +369,7 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
     const ul = info.appendChild(el('ul', 'vp-issues'));
     ul.dataset.role = 'vp-issues';
     for (const m of issues) techLinks(ul.appendChild(el('li', undefined, m)), m);
-  } else info.appendChild(el('p', 'hint', suits.ok === false ? '✓ Parçalar geçerli: kaydedilebilir, uygun havası olan bir gezegende üretilir.' : '✓ Tasarım geçerli: kaydedilebilir.')).dataset.role = 'vp-ok';
+  } else info.appendChild(el('p', 'hint', craft ? '✓ Tasarım geçerli: kaydedin, Uzay sekmesinde üretin.' : suits.ok === false ? '✓ Parçalar geçerli: kaydedilebilir, uygun havası olan bir gezegende üretilir.' : '✓ Tasarım geçerli: kaydedilebilir.')).dataset.role = 'vp-ok';
   // The figures stay above the parts, so a swap is seen at once on a small screen.
   panel.appendChild(grid);
   // Name + dice + save.
@@ -361,7 +386,7 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
     c.rerender();
   };
   btn('🎲', 'Rastgele ad (benzersiz)', () => {
-    const used = new Set(designs(book).map((b) => b.name.toLowerCase()));
+    const used = new Set(allDesigns(book).map((b) => b.name.toLowerCase()));
     for (let k = 0; k < 40; k++) {
       const n = `${NAME_A[Math.floor(Math.random() * NAME_A.length)]} ${NAME_B[Math.floor(Math.random() * NAME_B.length)]}`;
       if (!used.has(n.toLowerCase())) {
@@ -398,7 +423,7 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
       c.rerender();
     }, row2);
   // Saved designs.
-  const saved = designs(book);
+  const saved = allDesigns(book);
   panel.appendChild(el('h4', undefined, `Tasarımlar (${saved.length})`));
   const pane = panel.appendChild(el('div', 'ep-pane'));
   pane.dataset.role = 'vp-designs';
@@ -407,7 +432,7 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
     const r = pane.appendChild(el('div', 'lp-job vp-bp'));
     r.dataset.bp = String(b.id);
     const flawed = designIssues(state, st, b.cls, b.style, b.parts, b.mats, b.place, b.pieces)[0];
-    r.appendChild(el('span', undefined, `${b.name} · ${CLASS_LABEL[b.cls]} · ${ROLE_LABEL[b.role]} · r${b.rev}${flawed ? ' · taslak' : ''}`)).title = flawed ?? '';
+    r.appendChild(el('span', undefined, `${b.name} · ${CLASS_LABEL[b.cls]}${b.cls === 'space' ? '' : ` · ${ROLE_LABEL[b.role]}`} · r${b.rev}${flawed ? ' · taslak' : ''}`)).title = flawed ?? '';
     btn('Düzenle', `${b.name} düzenle (yeni revizyon)`, () => {
       ui.editing = b.id;
       open(ui, sheetFrom(b));
@@ -423,6 +448,11 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
       ui.name = `${b.name.slice(0, 36)} ${k}`;
       c.rerender();
     }, r).dataset.role = 'vp-copy';
+    if (b.cls === 'space') btn('Üret ›', `${b.name} için Uzay ekranını aç`, () => {
+      ui.space.bp = b.id;
+      ui.tab = 'space';
+      c.rerender();
+    }, r).dataset.role = 'vp-to-space';
     btn('Ad', `${b.name} yeniden adlandır (şu anki ad alanındaki ad)`, () => send({ type: 'vehicle', op: 'rename', bp: b.id, name: ui.name.trim() || b.name }), r, ui.name.trim() && ui.name.trim() !== b.name ? vehicleCheck(state, viewer, { type: 'vehicle', op: 'rename', bp: b.id, name: ui.name.trim() }) : 'ad alanına yeni adı yazın').dataset.role = 'vp-rename';
   }
   panel.appendChild(el('p', 'hint', `Üretim tarzı: ${STYLE_LABEL[style]} (oyun başında seçildi). ${style === 'mechanical' ? 'Atölyede metal + bileşenden montaj.' : 'Biyolaboratuvarda endüstriyel biyokütleden büyütme (besin stoğundan ayrı).'}`)).dataset.role = 'vp-style';
@@ -442,7 +472,7 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
         const j = JSON.parse(ta.value) as Record<string, unknown>;
         if (j.catalog !== 1) throw new Error('katalog sürümü 1 değil');
         if (j.style !== style) throw new Error(`üretim tarzı ${String(j.style)}, sizinki ${style}`);
-        if (!VEHICLE_CLASSES.includes(j.cls as VehicleClass)) throw new Error('bilinmeyen sınıf');
+        if (j.cls !== 'space' && !VEHICLE_CLASSES.includes(j.cls as VehicleClass)) throw new Error('bilinmeyen sınıf');
         const p = j.parts as Record<string, string>;
         if (typeof p !== 'object' || !p || Object.entries(p).some(([k, v]) => !(VEHICLE_SLOTS as readonly string[]).includes(k) || !PARTS.some((q) => q.id === v && q.slot === k))) throw new Error('bilinmeyen parça veya yuva');
         const bad = extrasShape(style as VehicleStyle, j.mats, j.place) ?? fitShape(style as VehicleStyle, j.pieces, j.forms);

@@ -7,6 +7,7 @@
  * A built vehicle keeps a snapshot: its parts, classes, places, and `q`, the quality its materials really had on the day
  * they left the stock. A vehicle built before this package has no `q` and works exactly as before.
  */
+import { spaceMount } from './spaceParts';
 import { qualityOf, type Pool } from './processes';
 import type { Material, MaterialMap, PartPlace, Quality4, VehicleForms, VehicleMats, VehiclePlaces, VehicleSlot, VehicleStyle } from './types';
 
@@ -254,7 +255,7 @@ export function mountOf(part: string | undefined): Box | null {
     case 'b_metabolic':
       return { x: -50, y: 550, w: 75, h: 240 };
     default:
-      return null;
+      return spaceMount(part);
   }
 }
 const boxAt = (part: string | undefined, p: PartPlace | undefined): Box | null => {

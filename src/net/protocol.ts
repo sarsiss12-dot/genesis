@@ -115,7 +115,7 @@ export interface SkyBodyView {
  */
 /** F6.0: another state's vehicle shows only its appearance (no fuel, task, condition or blueprint). */
 export type ForeignVehicleView = { look: VehicleLook };
-export type UnitView = Omit<Unit, 'vehicle'> & { vehicle?: VehicleData | ForeignVehicleView };
+export type UnitView = Omit<Unit, 'vehicle' | 'craft'> & { craft?: Unit['craft'] | ForeignVehicleView; vehicle?: VehicleData | ForeignVehicleView };
 export type ViewState = Omit<GameState, 'states' | 'rng' | 'bodies' | 'species' | 'units'> & { units: UnitView[]; bodies: BodyView[]; sky: SkyBodyView[]; states: StateView[]; species: (SpeciesRecord | null)[]; viewer: Id };
 
 export interface Snapshot {

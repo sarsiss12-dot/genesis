@@ -18,7 +18,7 @@ import { UNIT_LABEL } from './pins';
 import { TASK_LABEL } from './vehiclePanel';
 import { cargoText } from './designText';
 import { goTo } from './materialLink';
-import { probeStatus } from './orbitPanel';
+import { craftName, probeStatus } from './orbitPanel';
 import type { Envelope } from '../sim/commands';
 import type { GameState, Id, Unit } from '../sim/types';
 
@@ -174,7 +174,7 @@ function compose(root: HTMLElement, host: UnitsHost, ui: UnitsUi, rerender: () =
         const row = mk('div', grp, undefined, 'ud-row');
         row.dataset.key = `u:${u.id}`;
         row.dataset.unit = String(u.id);
-        const name = u.spaceflight ? `Sonda #${u.id}` : u.kind === 'vehicle' && u.vehicle && 'look' in u.vehicle ? `Araç #${u.id}` : u.kind === 'scout' && u.crew ? `Ekip #${u.id} (${u.crew})` : `${UNIT_LABEL[u.kind]} #${u.id}`;
+        const name = u.spaceflight ? craftName(u) : u.kind === 'vehicle' && u.vehicle && 'look' in u.vehicle ? `Araç #${u.id}` : u.kind === 'scout' && u.crew ? `Ekip #${u.id} (${u.crew})` : `${UNIT_LABEL[u.kind]} #${u.id}`;
         const pick = btn(`${name} · ${statusText(s, u)}`, `${name} ayrıntısı`, () => ((ui.sel = ui.sel === u.id ? null : u.id), rerender()), row, ui.sel === u.id);
         pick.dataset.role = 'ud-unit';
         pick.dataset.bucket = unitBucket(u);

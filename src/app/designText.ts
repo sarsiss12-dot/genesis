@@ -1,11 +1,14 @@
 /** Vehicle designs in words: shared by the simple screen, the advanced editor and the fleet list (no DOM). */
 import { MATERIAL_LABEL } from '../sim/economy';
 import { CLASS_PACE } from '../sim/pace';
-import type { Body, Material, MaterialMap, Quality4, VehicleClass, VehicleData } from '../sim/types';
+import type { Body, GameState, Material, MaterialMap, Quality4, VehicleClass, VehicleData } from '../sim/types';
 import { figuresAt } from '../sim/design';
 import { CLEAR_KM } from '../sim/flight';
 import { envOf } from '../sim/physics';
+import { lightOf, meanW, mouths } from '../sim/craft';
+import { timeAt } from '../sim/orbit';
 import { workOf } from '../sim/pieces';
+import { batteryDays, climbFit, kitOf, spaceStats } from '../sim/spaceDesign';
 import { CARRIER_LABEL, PART, topKm, type Build, type VehicleStats } from '../sim/vehicles';
 
 export const PCT = (v: number) => `%${Math.round(v / 10)}`;
@@ -74,4 +77,34 @@ export function statsLine(s: VehicleStats, cls: VehicleClass, rel: number | null
   ]
     .filter(Boolean)
     .join(' · ');
+}
+
+const t1 = (kg: number): string => `${num(kg / 1000)} t`;
+/** UZAY-ARAÇ-1: what a spacecraft can do here, in the units it is flown in, and whether it gets off this world. */
+export function spaceText(state: GameState, d: Pick<Build, 'parts' | 'style' | 'mats' | 'pieces'>, body: Body | null, q?: Quality4): { ok: boolean | null; fit: string; line: string; more: string } {
+  const s = spaceStats(d, q);
+  const cost = (Object.entries(s.cost) as [Material, number][]).map(([m, v]) => `${v} ${MATERIAL_LABEL[m]}`).join(', ');
+  const time = timeAt(state.tick);
+  const mean = body ? meanW(kitOf(d, q), state.bodies, body, body.radiusKm + body.atmosphereKm + 150, time) : 0;
+  const lasts = mean >= s.useW ? 'süresiz' : mean * 3 >= s.useW ? 'güç tasarrufuyla süresiz' : s.capWh ? `${num(batteryDays({ capWh: s.capWh, useW: s.useW - mean }), 0)} gün` : '—';
+  const line = [
+    `kuru ${t1(s.dryKg)} + itici ${t1(s.tankKg)}${s.burns ? ` (${MATERIAL_LABEL[s.burns].toLocaleLowerCase('tr')})` : ''}`,
+    s.exhaustKms ? `Δv ${num(s.dvKms)} km/s${s.cargoKg ? ` (dolu yükle ${num(s.dvLoadedKms)})` : ''}` : 'itki yok',
+    s.liftN ? `kalkış itkisi ${num(s.liftN / 1e6)} MN, uzayda ${num(s.thrustN / 1000, 0)} kN` : `uzayda ${num(s.thrustN / 1000, 0)} kN; yerden kendi kalkamaz`,
+    s.cargoKg ? `yük ${t1(s.cargoKg)}` : null,
+    `enerji: tüketim ${num(s.useW, 0)} W, batarya ${num(s.capWh / 1000)} kWh${s.sunW || s.coreW ? `, burada ortalama üretim ${num(mean, 0)} W` : ', üretim yok'} → ${lasts}`,
+    s.crew || s.living ? `yaşam desteği: ${s.crew ? `${s.crew} kişi` : 'canlı araç'}, ${s.lifeDays} gün kumanya (${mouths(s) * s.lifeDays} birim besin ve sıvı kalkışta alınır)` : 'mürettebatsız: besin istemez',
+  ].filter(Boolean).join(' · ');
+  const more = [
+    s.legsKg ? `iniş takımı ${t1(s.legsKg)}${s.floats ? ', sıvıya da iner' : ''}` : 'iniş takımı yok',
+    s.shield ? 'ısı kalkanı' : null,
+    `ivme sınırı ${num(s.maxG, 0)} m/s²`,
+    s.chuteM2 ? `paraşüt ${num(s.chuteM2, 0)} m²` : null,
+    s.sunW && body ? `yıldız ışığı burada Dünya'dakinin ${num(lightOf(state.bodies, body, time), 2)} katı` : null,
+    `maliyet: ${cost || '—'}`,
+    `iş ${s.work}`,
+  ].filter(Boolean).join(' · ');
+  if (!body || !s.exhaustKms) return { ok: null, fit: '', line, more };
+  const f = climbFit(s, body);
+  return { ok: f.ok, fit: f.ok ? `${body.name} yüzeyinden kendi motoruyla yörüngeye çıkar: ~${num(f.needKms)} km/s gerekir, itki ağırlığının ${num(f.lift)} katı.` : `${body.name}: ${f.why}.`, line, more };
 }

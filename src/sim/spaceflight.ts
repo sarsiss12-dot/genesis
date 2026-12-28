@@ -47,6 +47,9 @@ export interface CraftKit {
   /** Stands the heat of an entry; can start again from the ground. */
   shield?: true;
   relaunch?: true;
+  /** Floats on a liquid; is itself alive and eats. */
+  floats?: true;
+  living?: true;
   /** People or living craft aboard, and stores for them (days for all of them). */
   crew: number;
   lifeDays: number;
@@ -72,6 +75,8 @@ export interface Spaceflight {
   powerWh?: number;
   impact?: true;
   kit?: CraftKit;
+  /** Stores and state of whoever is aboard (craft.ts). */
+  life?: { days: number; health: number };
   /** The maneuver order under way, and how the last one really ended (measured, never assumed). */
   order?: FlightOrder;
   result?: FlightResult;
@@ -168,7 +173,7 @@ export function validKit(value: unknown): value is CraftKit {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
   const k = value as Record<string, unknown>;
   return KIT_KEYS.every((x) => typeof k[x] === 'number' && Number.isFinite(k[x]) && (k[x] as number) >= 0 && (k[x] as number) <= 1e12)
-    && Object.keys(k).every((x) => (KIT_KEYS as readonly string[]).includes(x) || ((x === 'shield' || x === 'relaunch') && k[x] === true));
+    && Object.keys(k).every((x) => (KIT_KEYS as readonly string[]).includes(x) || (['shield', 'relaunch', 'floats', 'living'].includes(x) && k[x] === true));
 }
 
 const rec = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -185,6 +190,7 @@ export function validSpaceflight(value: unknown): value is Spaceflight {
   if (!object(value) || !vector(value.position, 1e14) || magnitude(value.position) === 0 || !vector(value.velocity, 10000)
     || !bounded(value.dryKg, 1, 1e9) || !bounded(value.fuelKg, 0, 1e9) || (value.impact !== undefined && value.impact !== true)
     || (value.powerWh !== undefined && !bounded(value.powerWh, 0, 1e9)) || (value.kit !== undefined && !validKit(value.kit))
+    || (value.life !== undefined && !(object(value.life) && bounded(value.life.days, 0, 1e5) && bounded(value.life.health, 0, 1000)))
     || (value.order !== undefined && !validOrder(value.order)) || (value.result !== undefined && !validResult(value.result))
     || (value.ascentS !== undefined && (!bounded(value.ascentS, 0, ASCENT_LIMIT_S) || value.impact === true))) return false;
   const b = value.burn;
@@ -355,6 +361,7 @@ export function stepFlight(initial: Spaceflight, env: FlightEnvironment, seconds
         fuelKg: Math.max(0, next.fuelKg - flow * dt * hit),
         ...(next.powerWh !== undefined ? { powerWh: Math.max(0, Math.min(Math.max(full, next.powerWh), next.powerWh - drainWhS * dt * hit)) } : {}),
         ...(next.kit ? { kit: next.kit } : {}),
+        ...(next.life ? { life: next.life } : {}),
         ...(next.order ? { order: next.order } : {}),
         ...(next.result ? { result: next.result } : {}),
         impact: true,

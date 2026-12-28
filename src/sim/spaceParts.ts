@@ -1,0 +1,158 @@
+/**
+ * UZAY-ARAÇ-1 B: the modules a spacecraft is made of (DEC-0130). They are parts of the same catalogue, slots and pieces the
+ * local vehicles are drawn from; only the class 'space' takes them. Their figures are in the units flight is computed in:
+ * kg, N, km/s, W, Wh, m². They are game figures, tuned by the launch and transfer benches, and may move with balance.
+ *
+ * Two families. Machines: metal and electronics from the workshop, light engines with a fast exhaust, asleep they need
+ * nothing but a trickle. Grown craft: biomass and few minerals from the biolab, propellant grown from the same biomass;
+ * they carry a little more weight, push a little slower, stand a rough start better, and they eat all the way.
+ */
+import type { PartDef } from './vehicles';
+import type { Box } from './designCore';
+import type { Material, MaterialMap, MountSpot, VehicleSlot, VehicleStyle } from './types';
+
+export interface SpaceFig {
+  /** Dry weight (kg). */
+  kg: number;
+  /** Hull: heaviest start its frame stands (kg), hardest pull (m/s²), frontal area with drag (m²), room for people. */
+  ratedKg?: number;
+  maxG?: number;
+  areaM2?: number;
+  sealed?: true;
+  /** Engine: thrust at the start and in space (N), exhaust speed (km/s), what it burns. */
+  liftN?: number;
+  thrustN?: number;
+  exhaustKms?: number;
+  burns?: Material;
+  /** Propellant (kg) and cargo room (kg). */
+  propKg?: number;
+  cargoKg?: number;
+  /** Battery (Wh), cells at one Sun and one Earth distance (W), a source that needs no light (W). */
+  wh?: number;
+  sunW?: number;
+  coreW?: number;
+  /** What it draws awake (W). */
+  useW?: number;
+  /** Shield against the heat of an entry, open parachute (m²), heaviest landing its legs stand (kg), and where: ground, liquid. */
+  shield?: true;
+  chuteM2?: number;
+  legsKg?: number;
+  floats?: true;
+  /** People it keeps, and days of stores for them; a grown craft without people eats from the same stores. */
+  crew?: number;
+  days?: number;
+}
+
+const S = (id: string, slot: VehicleSlot, style: VehicleStyle, name: string, cost: MaterialMap, work: number, sp: SpaceFig, extra: Partial<PartDef> = {}): PartDef =>
+  ({ id, version: 1, slot, style, classes: ['space'], name, massT: 0, cost, work, variants: 1, sp, ...extra });
+const M = 'mechanical' as const;
+const B = 'biological' as const;
+
+export const SPACE_PARTS: readonly PartDef[] = [
+  S('s_frame', 'hull', M, 'Kafes gövde', { steel: 2, components: 1 }, 300, { kg: 900, ratedKg: 130_000, maxG: 60, areaM2: 2 }),
+  S('s_sealed', 'hull', M, 'Basınçlı gövde', { steel: 5, components: 2 }, 620, { kg: 1900, ratedKg: 260_000, maxG: 45, areaM2: 4, sealed: true }),
+  S('s_tough', 'hull', M, 'Darbeye dayanıklı kapsül', { highAlloy: 3, components: 1 }, 420, { kg: 1300, ratedKg: 90_000, maxG: 900, areaM2: 1.4 }, { tech: 'B_ALLOYS' }),
+  S('s_engine', 'drive', M, 'Kimyasal roket', { steel: 1, components: 2 }, 320, { kg: 700, liftN: 2_600_000, thrustN: 100_000, exhaustKms: 5, burns: 'fuel' }),
+  S('s_engine_l', 'drive', M, 'Büyük kimyasal roket', { highAlloy: 2, components: 4 }, 620, { kg: 1500, liftN: 5_600_000, thrustN: 220_000, exhaustKms: 5.1, burns: 'fuel' }, { tech: 'B_ALLOYS' }),
+  S('s_kick', 'drive', M, 'Yörünge motoru', { steel: 1, components: 1 }, 180, { kg: 160, liftN: 0, thrustN: 40_000, exhaustKms: 5.1, burns: 'fuel' }),
+  S('s_cells', 'power', M, 'Batarya', { components: 1, wire: 1 }, 80, { kg: 120, wh: 8000 }),
+  S('s_solar', 'power', M, 'Güneş kanadı + batarya', { components: 2, wire: 1 }, 160, { kg: 170, wh: 5000, sunW: 600 }, { tech: 'B_SOLAR' }),
+  S('s_solar_d', 'power', M, 'Yarı iletken kanat + yoğun batarya', { semiconductor: 1, cell: 1, components: 1 }, 200, { kg: 150, wh: 14_000, sunW: 1300 }, { tech: 'B_PHOTOVOLTAIC' }),
+  S('s_core', 'power', M, 'Isı kaynaklı üreteç', { nuclearFuel: 1, components: 2, highAlloy: 1 }, 260, { kg: 420, wh: 6000, coreW: 900 }, { tech: 'B_RARE' }),
+  S('s_tank', 'tank', M, 'İtici deposu (40 t)', { steel: 1 }, 100, { kg: 700, propKg: 40_000 }),
+  S('s_tank_l', 'tank', M, 'Büyük itici deposu (100 t)', { steel: 2, components: 1 }, 200, { kg: 1600, propKg: 100_000 }),
+  S('s_bay', 'tank', M, 'Yük bölmesi (6 t)', { steel: 1 }, 90, { kg: 450, cargoKg: 6000 }),
+  S('s_eye', 'sensor', M, 'Kumanda, kamera ve radyo', { components: 1 }, 70, { kg: 60, useW: 4 }, { sight: 0 }),
+  S('s_scope', 'sensor', M, 'Uzay teleskobu ve uzun radyo', { components: 2, ceramic: 1 }, 140, { kg: 220, useW: 24 }, { sight: 1, tech: 'C_OPTICS' }),
+  S('s_shield', 'protect', M, 'Giriş ısı kalkanı', { refractory: 1 }, 120, { kg: 480, shield: true }, { tech: 'B_REFINING' }),
+  S('s_plate', 'protect', M, 'Yalıtım ve ısı kalkanı (metal)', { steel: 1 }, 100, { kg: 900, shield: true }),
+  S('s_chute', 'protect', M, 'Paraşüt', { components: 1 }, 60, { kg: 160, chuteM2: 1400 }, { extra: true }),
+  S('s_legs', 'drive', M, 'İniş ayakları', { steel: 1 }, 80, { kg: 260, legsKg: 60_000 }, { extra: true }),
+  S('s_floats', 'drive', M, 'İniş dubaları', { steel: 1 }, 80, { kg: 320, legsKg: 40_000, floats: true }, { extra: true }),
+  S('s_cabin', 'life', M, 'Mürettebat kabini (2 kişi)', { steel: 2, components: 2 }, 360, { kg: 1500, crew: 2, days: 40, useW: 420 }, { tech: 'A_EXOBIO' }),
+
+  S('o_shell', 'hull', B, 'Canlı kabuk gövde', { biomass: 4, silicate: 1 }, 380, { kg: 1050, ratedKg: 130_000, maxG: 160, areaM2: 2.2 }),
+  S('o_womb', 'hull', B, 'Basınçlı manto gövde', { biomass: 9, carbon: 2 }, 760, { kg: 2200, ratedKg: 260_000, maxG: 70, areaM2: 4.4, sealed: true }),
+  S('o_spore', 'hull', B, 'Spor kapsülü', { biomass: 2, silicate: 2 }, 260, { kg: 700, ratedKg: 60_000, maxG: 1200, areaM2: 1.2 }, { tech: 'A_BIOMASS' }),
+  S('o_jet', 'drive', B, 'Metabolik jet', { biomass: 3, silicate: 1 }, 360, { kg: 820, liftN: 2_800_000, thrustN: 90_000, exhaustKms: 4.7, burns: 'biomass' }),
+  S('o_jet_l', 'drive', B, 'Çoklu metabolik jet', { biomass: 7, composite: 1 }, 720, { kg: 1750, liftN: 6_000_000, thrustN: 200_000, exhaustKms: 4.8, burns: 'biomass' }, { tech: 'B_MATERIALS' }),
+  S('o_siphon', 'drive', B, 'Yörünge sifonu', { biomass: 2 }, 200, { kg: 190, liftN: 0, thrustN: 36_000, exhaustKms: 4.8, burns: 'biomass' }),
+  S('o_fat', 'power', B, 'Elektrik organı', { biomass: 2 }, 90, { kg: 160, wh: 9000 }),
+  S('o_leaf', 'power', B, 'Yaprak yelken', { biomass: 3 }, 180, { kg: 190, wh: 6000, sunW: 380 }, { tech: 'A_BIOMASS' }),
+  S('o_chemo', 'power', B, 'Kemosentez bezi', { biomass: 4, nuclearFuel: 1 }, 260, { kg: 460, wh: 7000, coreW: 700 }, { tech: 'B_RARE' }),
+  S('o_sac', 'tank', B, 'İtici kesesi (40 t)', { biomass: 3 }, 120, { kg: 780, propKg: 40_000 }),
+  S('o_sac_l', 'tank', B, 'Büyük itici kesesi (100 t)', { biomass: 6, carbon: 1 }, 240, { kg: 1750, propKg: 100_000 }),
+  S('o_pouch', 'tank', B, 'Yük kesesi (5 t)', { biomass: 2 }, 100, { kg: 420, cargoKg: 5000 }),
+  S('o_eyes', 'sensor', B, 'Sinir düğümü ve gözler', { biomass: 1, components: 1 }, 80, { kg: 80, useW: 3 }, { sight: 0 }),
+  S('o_keen', 'sensor', B, 'Kristal dev göz', { biomass: 2, ceramic: 1 }, 150, { kg: 240, useW: 16 }, { sight: 1, tech: 'C_OPTICS' }),
+  S('o_char', 'protect', B, 'Kömürleşen deri', { biomass: 3, carbon: 1 }, 120, { kg: 720, shield: true }),
+  S('o_veil', 'protect', B, 'Süzülme zarı', { biomass: 2 }, 70, { kg: 170, chuteM2: 1500 }, { extra: true }),
+  S('o_limbs', 'drive', B, 'İniş uzuvları', { biomass: 2 }, 90, { kg: 300, legsKg: 60_000 }, { extra: true }),
+  S('o_bladder', 'drive', B, 'Yüzme kesesi', { biomass: 2 }, 90, { kg: 300, legsKg: 45_000, floats: true }, { extra: true }),
+  S('o_gut', 'life', B, 'Kapalı besin döngüsü', { biomass: 2 }, 120, { kg: 300, days: 150 }),
+  S('o_nest', 'life', B, 'Mürettebat yuvası (2 kişi)', { biomass: 5, carbon: 1 }, 420, { kg: 1700, crew: 2, days: 45, useW: 260 }, { tech: 'A_EXOBIO' }),
+];
+
+/** Where a further module may be fixed (pieces.ts reads it into its own table). */
+export const SPACE_WORK: Readonly<Record<string, { slot: 'tank' | 'sensor' | 'protect' | 'drive' | 'power'; on: readonly MountSpot[] }>> = Object.fromEntries(
+  ([
+    [['s_tank', 's_tank_l', 'o_sac', 'o_sac_l'], 'tank', ['belly', 'top', 'side']],
+    [['s_bay', 'o_pouch'], 'tank', ['top', 'belly', 'side']],
+    [['s_eye', 's_scope', 'o_eyes', 'o_keen'], 'sensor', ['top', 'nose']],
+    [['s_chute', 'o_veil'], 'protect', ['top', 'nose']],
+    [['s_shield', 's_plate', 'o_char'], 'protect', ['nose']],
+    [['s_legs', 's_floats', 'o_limbs', 'o_bladder'], 'drive', ['tail']],
+    [['s_cells', 's_solar', 's_solar_d', 's_core', 'o_fat', 'o_leaf', 'o_chemo'], 'power', ['side', 'top']],
+  ] as const).flatMap(([ids, slot, on]) => ids.map((id) => [id, { slot, on }])),
+);
+/** Natural mount and size of a module (permille of the body, x forward, y up); null: built into the body. */
+export function spaceMount(part: string | undefined): Box | null {
+  switch (part) {
+    case 's_tank':
+    case 'o_sac':
+      return { x: -130, y: -140, w: 440, h: 300 };
+    case 's_tank_l':
+    case 'o_sac_l':
+      return { x: -110, y: -190, w: 600, h: 400 };
+    case 's_bay':
+    case 'o_pouch':
+      return { x: -200, y: 1000, w: 300, h: 360 };
+    case 's_eye':
+    case 'o_eyes':
+      return { x: 290, y: 930, w: 110, h: 260 };
+    case 's_scope':
+    case 'o_keen':
+      return { x: 290, y: 990, w: 170, h: 380 };
+    case 's_shield':
+    case 's_plate':
+    case 'o_char':
+      return { x: 530, y: 400, w: 70, h: 900 };
+    case 's_chute':
+    case 'o_veil':
+      return { x: 120, y: 900, w: 130, h: 200 };
+    case 's_legs':
+    case 's_floats':
+    case 'o_limbs':
+    case 'o_bladder':
+      return { x: -560, y: 400, w: 130, h: 1500 };
+    case 's_cells':
+    case 's_core':
+    case 'o_fat':
+    case 'o_chemo':
+      return { x: 60, y: 400, w: 140, h: 240 };
+    case 's_solar':
+    case 's_solar_d':
+    case 'o_leaf':
+      return { x: 60, y: 400, w: 210, h: 700 };
+    default:
+      return null;
+  }
+}
+/** Upper and lower edge of a spacecraft's body along it. */
+export function spaceSkin(hull: string | undefined, u: number): { lo: number; hi: number } | null {
+  if (!hull || !SPACE_HULLS.has(hull)) return null;
+  // A cylinder that closes over its front fifth.
+  const k = u > 300 ? Math.round(1000 * Math.sqrt(Math.max(0, 1 - ((u - 300) / 210) ** 2))) : 1000;
+  return { lo: Math.round(400 - (400 * k) / 1000), hi: Math.round(400 + (400 * k) / 1000) };
+}
+const SPACE_HULLS: ReadonlySet<string> = new Set(SPACE_PARTS.filter((p) => p.slot === 'hull').map((p) => p.id));

@@ -16,6 +16,8 @@ import { autoPlace, billIn, blend, DESIGN_SCHEMA, extrasShape, FORMS, formsFor, 
 import { fitShape, ORNAMENT, pieceKey, standTroubles, type Trouble } from './pieces';
 import { processLock, waysOf } from './processes';
 import { siteArt } from './sites';
+import { SPACE_PARTS, type SpaceFig } from './spaceParts';
+import { spaceFlaws } from './spaceDesign';
 import { hash32 } from './biosphere';
 import { footGround } from './macro';
 import { isOcean, sectorCenter, sectorOf } from './coords';
@@ -105,6 +107,8 @@ export interface PartDef {
   extra?: true;
   /** Research gate (besides the base vehicle technology). */
   tech?: string;
+  /** UZAY-ARAÇ-1: figures of a spacecraft module (spaceParts.ts); read by spaceDesign.ts. */
+  sp?: SpaceFig;
   /** Visual variants of the part (seeded, controlled). */
   variants: number;
 }
@@ -163,9 +167,10 @@ export const PARTS: readonly PartDef[] = [
   P('b_probe', 'sensor', 'biological', ['land', 'sub'], 'Tat sondası', 0, { biomass: 2, silicate: 1 }, 80, { sampler: true, tech: 'B_GEOLOGY' }),
   P('b_thick', 'protect', 'biological', ALL, 'Kalın deri', 1, { biomass: 3 }, 80, { protect: 'thermal' }),
   P('b_gut', 'life', 'biological', ALL, 'Sindirim ve bakım organı', 1, { biomass: 2 }, 60, { life: 120 }),
+  ...SPACE_PARTS,
 ];
 export const PART: ReadonlyMap<string, PartDef> = new Map(PARTS.map((p) => [p.id, p]));
-export const CLASS_LABEL: Record<VehicleClass, string> = { land: 'Kara aracı', sea: 'Su üstü aracı', sub: 'Sualtı aracı', air: 'Atmosferik uçak' };
+export const CLASS_LABEL: Record<VehicleClass, string> = { land: 'Kara aracı', sea: 'Su üstü aracı', sub: 'Sualtı aracı', air: 'Atmosferik uçak', space: 'Uzay aracı' };
 export const STYLE_LABEL: Record<VehicleStyle, string> = { mechanical: 'Mekanik', biological: 'Biyo-organik' };
 export const ROLE_LABEL: Record<VehicleRole, string> = { scout: 'Keşif', transport: 'Taşıma/servis' };
 export const SLOT_LABEL: Record<VehicleSlot, string> = { hull: 'Gövde', drive: 'Hareket', power: 'Güç/itki', tank: 'Depo/kapasite', sensor: 'Algılayıcı', protect: 'Koruma', life: 'Yaşam desteği' };
@@ -457,7 +462,7 @@ export function classLock(st: PoliticalState, m: Material): string | null {
 
 /** Medium of a class: where it can be (null = everywhere with an atmosphere). */
 export function classMedium(cls: VehicleClass): 'land' | 'liquid' | null {
-  return cls === 'land' ? 'land' : cls === 'air' ? null : 'liquid';
+  return cls === 'land' ? 'land' : cls === 'air' || cls === 'space' ? null : 'liquid';
 }
 /** Who goes a way: a class, or one vehicle (or its look), whose own flight counts when it is an aircraft of the new rules. */
 export type Way = VehicleClass | VehicleLook | VehicleData;
@@ -540,7 +545,9 @@ export function designTroubles(state: GameState, st: PoliticalState, d0: DesignC
   const list: Trouble[] = [];
   let about: Trouble['at'] = 'hull';
   const out = { push: (...texts: string[]) => void list.push(...texts.map((text) => ({ at: about, text }))) };
-  if (!hasTech(st, VEHICLE_TECH)) out.push('araştırma gerekli: Yerel taşıtlar');
+  const space = cls === 'space';
+  if (space && !hasTech(st, 'C_LAUNCH')) out.push('araştırma gerekli: Basit fırlatma araştırması');
+  if (!space && !hasTech(st, VEHICLE_TECH)) out.push('araştırma gerekli: Yerel taşıtlar');
   if (style === 'biological' && !hasTech(st, 'A_BIOMASS')) out.push('araştırma gerekli: Biyokütle prensibi (biyo-organik parçalar)');
   const medium = classMedium(cls);
   const d = designOf(state, st.id);
@@ -586,6 +593,10 @@ export function designTroubles(state: GameState, st: PoliticalState, d0: DesignC
     if (x.mat && classLock(st, x.mat)) out.push(`${name}: malzeme için ${classLock(st, x.mat)}`);
   }
   list.push(...standTroubles(d0, (x) => SLOT_LABEL[x], partName));
+  if (space) {
+    list.push(...spaceFlaws({ parts, style, ...(mats ? { mats } : {}), ...(pieces ? { pieces } : {}) }));
+    return list;
+  }
   about = 'protect';
   const s = statsOf({ parts, ...(pieces ? { pieces } : {}) });
   if (cls === 'sub' && !s.pressure) out.push('sualtı aracı basınç koruması ister (basınç kabuğu / manto)');
@@ -606,6 +617,7 @@ export const designFlaws = (state: GameState, st: PoliticalState, d: DesignChoic
 
 /** Ready templates (role x class x style); parts the state cannot use yet are reported, not hidden. */
 export function template(cls: VehicleClass, role: VehicleRole, style: VehicleStyle): VehicleParts {
+  if (cls === 'space') return style === 'mechanical' ? { hull: 's_frame', drive: 's_engine', power: 's_cells', tank: 's_tank_l', sensor: 's_eye' } : { hull: 'o_shell', drive: 'o_jet', power: 'o_fat', tank: 'o_sac_l', sensor: 'o_eyes', life: 'o_gut' };
   if (style === 'mechanical') {
     const hull = cls === 'air' ? 'm_airframe' : cls === 'land' ? 'm_frame' : 'm_sealed';
     const drive = cls === 'land' ? (role === 'transport' ? 'm_tracks' : 'm_wheels') : cls === 'air' ? (role === 'transport' ? 'm_wide' : 'm_prop') : 'm_screw';
@@ -635,7 +647,7 @@ export function usableTemplate(state: GameState, st: PoliticalState, cls: Vehicl
 }
 
 /** Ready templates (design.ts): the standard one and its variants. */
-export const TEMPLATE_IDS = ['std', 'env', 'light', 'tough', 'range', 'solvent', 'rotor', 'jet', 'wide'] as const;
+export const TEMPLATE_IDS = ['std', 'env', 'light', 'tough', 'range', 'solvent', 'rotor', 'jet', 'wide', 'sp_probe', 'sp_cargo', 'sp_lander'] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 /** A design record as the host makes it: only choices come in; identity, automatic places and the seed are the simulation's. */
 export function newDesign(state: GameState, st: PoliticalState, d: { id: Id; rev: number; name: string; cls: VehicleClass; role: VehicleRole; parts: VehicleParts; seed?: number | undefined; mats?: VehicleMats; place?: VehiclePlaces; forms?: VehicleForms; pieces?: readonly DesignPiece[]; tpl?: string }): Blueprint {
@@ -666,12 +678,15 @@ export function latest(book: VehicleBook, id: Id): Blueprint | undefined {
 export function revision(book: VehicleBook | undefined, id: Id, rev: number): Blueprint | undefined {
   return book?.blueprints.find((x) => x.id === id && x.rev === rev);
 }
-/** Latest revision of every design, in id order. */
-export function designs(book: VehicleBook | undefined): Blueprint[] {
+/** Latest revision of every design, in id order, spacecraft included. */
+export function allDesigns(book: VehicleBook | undefined): Blueprint[] {
   if (!book) return [];
   const ids = [...new Set(book.blueprints.map((b) => b.id))].sort((a, b) => a - b);
   return ids.map((id) => latest(book, id)!);
 }
+/** The designs of local vehicles; those of spacecraft are `spaceDesigns`. */
+export const designs = (book: VehicleBook | undefined): Blueprint[] => allDesigns(book).filter((b) => b.cls !== 'space');
+export const spaceDesigns = (book: VehicleBook | undefined): Blueprint[] => allDesigns(book).filter((b) => b.cls === 'space');
 /** Strategic preview of a production style for the pregame (honest trade-offs, no numbers invented). */
 export function styleSummary(style: VehicleStyle): string {
   return style === 'mechanical'
@@ -706,6 +721,7 @@ export function facilities(body: Body, owner: Id, style: VehicleStyle, cls: Way)
 const lowMat = (m: Material): string => MATERIAL_LABEL[m].toLocaleLowerCase('tr');
 /** Why a design cannot be ordered now at a colony (null = it can). */
 export function produceBlock(state: GameState, st: PoliticalState, col: Colony, bp: Blueprint): string | null {
+  if (bp.cls === 'space') return 'uzay aracı Uzay ekranında bir tesis seçilerek üretilir';
   const body = findBody(state, col.bodyId)!;
   const issues = designIssues(state, st, bp.cls, bp.style, bp.parts, bp.mats, bp.place, bp.pieces);
   if (issues.length) return issues[0]!;
@@ -787,7 +803,7 @@ export function retrofitCost(from: Pick<Build, 'parts' | 'mats' | 'pieces'>, to:
   return { cost, work: Math.max(30, work) };
 }
 /** The look of a design as it is built now, with the quality its materials had. */
-const lookOf = (bp: Blueprint, q: Quality4 | undefined, fig: 2 | undefined): VehicleLook => ({ cls: bp.cls, style: bp.style, parts: { ...bp.parts }, seed: bp.seed, ...(bp.mats ? { mats: { ...bp.mats } } : {}), ...(bp.place ? { place: structuredClone(bp.place) } : {}), ...(bp.forms ? { forms: { ...bp.forms } } : {}), ...(bp.pieces ? { pieces: structuredClone(bp.pieces) } : {}), ...(bp.art ? { art: { ...bp.art } } : {}), ...(q ? { q } : {}), ...(fig ? { fig } : {}) });
+export const lookOf = (bp: Blueprint, q: Quality4 | undefined, fig: 2 | undefined): VehicleLook => ({ cls: bp.cls, style: bp.style, parts: { ...bp.parts }, seed: bp.seed, ...(bp.mats ? { mats: { ...bp.mats } } : {}), ...(bp.place ? { place: structuredClone(bp.place) } : {}), ...(bp.forms ? { forms: { ...bp.forms } } : {}), ...(bp.pieces ? { pieces: structuredClone(bp.pieces) } : {}), ...(bp.art ? { art: { ...bp.art } } : {}), ...(q ? { q } : {}), ...(fig ? { fig } : {}) });
 /** One people's hand: its identity and where it puts its parts. */
 export function designDress(state: GameState, st: PoliticalState, parts: VehicleParts): { art?: SiteArt; place?: VehiclePlaces; forms?: VehicleForms } {
   const art = siteArt(state, st.id);
@@ -2038,7 +2054,7 @@ export function vehicleShape(c: Record<string, unknown>): string | null {
     case 'design':
       if (c.bp !== undefined && !isInt(c.bp)) return 'vehicle.bp must be an integer';
       if (!nameOk(c.name)) return 'vehicle.name must be 1-40 characters';
-      if (!['land', 'sea', 'sub', 'air'].includes(c.cls as string)) return 'vehicle.cls unknown';
+      if (!['land', 'sea', 'sub', 'air', 'space'].includes(c.cls as string)) return 'vehicle.cls unknown';
       if (!['scout', 'transport'].includes(c.role as string)) return 'vehicle.role unknown';
       if (!isObj(c.parts) || !Object.entries(c.parts).every(([k, v]) => (VEHICLE_SLOTS as readonly string[]).includes(k) && typeof v === 'string')) return 'vehicle.parts must map slots to part ids';
       if (c.tpl !== undefined && !(TEMPLATE_IDS as readonly unknown[]).includes(c.tpl)) return 'vehicle.tpl unknown';
@@ -2097,12 +2113,12 @@ export function vehicleCheck(state: GameState, issuer: Id, cmd: VehicleCommand):
         const prev = cmd.bp !== undefined ? latest(book ?? newBook(styleOf(st)), cmd.bp) : undefined;
         if (prev && !designIssues(state, st, prev.cls, prev.style, prev.parts, prev.mats, prev.place, prev.pieces).length) return 'üretilebilir bir tasarımın üstüne taslak yazılamaz: yeni tasarım olarak kaydedin';
       }
-      const clash = designs(book).find((b) => b.name.trim().toLowerCase() === cmd.name.trim().toLowerCase() && b.id !== cmd.bp);
+      const clash = allDesigns(book).find((b) => b.name.trim().toLowerCase() === cmd.name.trim().toLowerCase() && b.id !== cmd.bp);
       return clash ? `bu ad zaten kullanılıyor: ${clash.name}` : null;
     }
     case 'rename': {
       if (!latest(book ?? newBook('mechanical'), cmd.bp)) return `tasarım ${cmd.bp} yok`;
-      const clash = designs(book).find((b) => b.name.trim().toLowerCase() === cmd.name.trim().toLowerCase() && b.id !== cmd.bp);
+      const clash = allDesigns(book).find((b) => b.name.trim().toLowerCase() === cmd.name.trim().toLowerCase() && b.id !== cmd.bp);
       return clash ? `bu ad zaten kullanılıyor: ${clash.name}` : null;
     }
     case 'produce': {

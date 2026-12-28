@@ -585,7 +585,7 @@ export function smoothJobs(current: JobMap, target: JobMap, workforce: number, o
 export function reservedCrew(state: GameState, st: PoliticalState, col: Colony): number {
   let n = 0;
   for (const t of col.training ?? []) n += t.people;
-  for (const u of state.units) if (u.owner === st.id && u.bodyId === col.bodyId && u.crew) n += u.crew;
+  for (const u of state.units) if (u.owner === st.id && (u.craft?.home ?? u.bodyId) === col.bodyId && u.crew) n += u.crew;
   return n;
 }
 export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, tick = state.tick): ColonyFlows {

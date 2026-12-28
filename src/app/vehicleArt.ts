@@ -17,6 +17,7 @@ import { ORNAMENT, pieceBox, sizeOf } from '../sim/pieces';
 import { readMark } from '../sim/raceMark';
 import type { DesignPiece, Material, PartPlace, VehicleLook, VehicleSlot } from '../sim/types';
 import { airDrawn, airDrive, airHull, airPiece } from './airArt';
+import { drawSpacecraft } from './spaceArt';
 import { crest, drawOrnament, hullForm, partForm, rr, shade, TAU, type Pen } from './pieceArt';
 
 /** Deterministic 0..1 values from a seed (no RNG state). */
@@ -35,6 +36,8 @@ export interface VehicleArtOpts {
   moving: boolean;
   /** ARAÇ-TASARIM-2: it searches or samples where it stands: only its sensors move. */
   work?: boolean;
+  /** UZAY-ARAÇ-1: a craft under its parachute. */
+  chute?: boolean;
   /**
    * ARAÇ-TASARIM-3: one layer of the picture alone (vehicleSprites.ts): `gear` what moves behind the body, `top` what moves
    * before it, `body` the rest; with `gear` and `top` in the body where they stand still. Absent: everything.
@@ -141,6 +144,8 @@ export function drawVehicleLocal(ctx: CanvasRenderingContext2D, look: VehicleLoo
     draw();
     ctx.restore();
   };
+
+  if (cls === 'space') return drawSpacecraft(pen, look, { burning: o.moving, ...(o.chute ? { chute: true } : {}) });
 
   const { gear: G = false, body: B = false, top: T = false } = o.only ?? { gear: true, body: true, top: true };
 
@@ -933,6 +938,13 @@ export function drawVehicleIcon(ctx: CanvasRenderingContext2D, cls: VehicleLook[
     ctx.lineTo(s * 0.6, s * 0.8);
   } else if (cls === 'sub') {
     ctx.ellipse(0, 0, s * 1.3, s * 0.65, 0, 0, Math.PI * 2);
+  } else if (cls === 'space') {
+    ctx.moveTo(s * 1.5, 0);
+    ctx.quadraticCurveTo(s * 0.9, -s * 0.6, 0, -s * 0.6);
+    ctx.lineTo(-s, -s * 1.1);
+    ctx.lineTo(-s, s * 1.1);
+    ctx.lineTo(0, s * 0.6);
+    ctx.quadraticCurveTo(s * 0.9, s * 0.6, s * 1.5, 0);
   } else {
     ctx.moveTo(s * 1.4, 0);
     ctx.lineTo(-s, -s * 1.2);

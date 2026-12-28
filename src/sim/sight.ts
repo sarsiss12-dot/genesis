@@ -18,6 +18,7 @@ import { sectorOf } from './coords';
 import { rotationAt, timeAt } from './orbit';
 import { wrapTurns } from './dmath';
 import { skyLevel } from './sky';
+import { isDead } from './craft';
 import { powerMode } from './spaceflight';
 import type { Body, GameState, Id, PoliticalState, SeenUnit, Unit } from './types';
 
@@ -54,7 +55,7 @@ export function liveSight(state: Pick<GameState, 'bodies' | 'units' | 'tick'>, s
   const t = timeAt(state.tick);
   for (const u of state.units) {
     if (u.owner !== st.id) continue;
-    if (u.spaceflight?.impact || u.spaceflight?.ascentS !== undefined || (u.spaceflight && powerMode(u.spaceflight) !== 'normal')) continue;
+    if (u.spaceflight?.impact || u.spaceflight?.ascentS !== undefined || (u.spaceflight && (powerMode(u.spaceflight) !== 'normal' || isDead(u.spaceflight)))) continue;
     const b = state.bodies.find((x) => x.id === u.bodyId);
     if (!b || !b.sectors.length) continue;
     const n = b.sectors.length;

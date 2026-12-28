@@ -14,9 +14,10 @@ import { designOf } from './speciesRules';
 import { CLASS_PACE } from './pace';
 import { AUX_LOW_KWH, AUX_POWER_KWH, classLock, designIssues, designOn, designStats, harshFor, PART, styleOf, TEMPLATE_IDS, usableTemplate, wearOf, type Build, type TemplateId, type VehicleStats } from './vehicles';
 import { putPart } from './pieces';
+import { spaceTemplates } from './spaceDesign';
 import type { DesignPiece, Blueprint, Body, Colony, GameState, Material, MaterialMap, PoliticalState, VehicleClass, VehicleMats, VehicleParts, VehicleRole, VehicleStyle } from './types';
 
-export const TEMPLATE_LABEL: Record<TemplateId, string> = { std: 'Standart', env: 'İklim korumalı', light: 'Hafif', tough: 'Dayanıklı', range: 'Uzun menzil', solvent: 'Çözücü yakıtlı', rotor: 'Dikey kalkışlı', jet: 'Jet', wide: 'Geniş kanatlı' };
+export const TEMPLATE_LABEL: Record<TemplateId, string> = { std: 'Standart', env: 'İklim korumalı', light: 'Hafif', tough: 'Dayanıklı', range: 'Uzun menzil', solvent: 'Çözücü yakıtlı', rotor: 'Dikey kalkışlı', jet: 'Jet', wide: 'Geniş kanatlı', sp_probe: 'Uzay sondası', sp_cargo: 'Yük ve aktarma aracı', sp_lander: 'Mürettebatlı iniş aracı' };
 export interface ReadyTemplate {
   id: TemplateId;
   parts: VehicleParts;
@@ -67,6 +68,7 @@ const relative = (a: number, base: number) => (base > 0 ? Math.round((a * 1000) 
 /** The ready templates of a class and role for a people on a world; the standard one first, always. */
 export function readyTemplates(state: GameState, st: PoliticalState, body: Body | null | undefined, cls: VehicleClass, role: VehicleRole): ReadyTemplate[] {
   const style = styleOf(st);
+  if (cls === 'space') return spaceTemplates(state, st, body, style);
   const std = usableTemplate(state, st, cls, role, style);
   const tempK = body?.climate?.tempK;
   const base = roleScore(figuresAt({ parts: std, style }, body), role, cls, tempK);

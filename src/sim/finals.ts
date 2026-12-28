@@ -110,7 +110,7 @@ export function finalParts(state: GameState, st: PoliticalState, o: Pick<FinalOr
   const t = home ? templateOf(state, st, findBody(state, home.bodyId), o.cls, o.role, o.tpl) : null;
   return { cls: o.cls, role: o.role, parts: t?.parts ?? usableTemplate(state, st, o.cls, o.role, styleOf(st)), ...(t?.mats ? { mats: t.mats } : {}), ...(t?.pieces ? { pieces: t.pieces } : {}), style: styleOf(st), name: readyName(o.cls, o.role, t?.id), bp: null, tpl: t?.id ?? 'std' };
 }
-export const readyName = (cls: VehicleClass, role: VehicleRole, tpl?: TemplateId): string => `${tpl && tpl !== 'std' ? `${TEMPLATE_LABEL[tpl]} ` : ''}${{ land: 'Kara', sea: 'Deniz', sub: 'Derin', air: 'Hava' }[cls]} ${role === 'scout' ? 'kâşifi' : 'taşıyıcısı'}`;
+export const readyName = (cls: VehicleClass, role: VehicleRole, tpl?: TemplateId): string => `${tpl && tpl !== 'std' ? `${TEMPLATE_LABEL[tpl]} ` : ''}${{ land: 'Kara', sea: 'Deniz', sub: 'Derin', air: 'Hava', space: 'Uzay' }[cls]} ${role === 'scout' ? 'kâşifi' : 'taşıyıcısı'}`;
 
 /** Why no research, plant or stock can make the order work here (null: it can become possible). */
 export function finalBlock(state: GameState, st: PoliticalState, col: Colony, o: Pick<FinalOrder, 'kind' | 'bp' | 'cls' | 'role' | 'tpl' | 'material'>): string | null {

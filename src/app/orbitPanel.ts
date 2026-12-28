@@ -2,10 +2,11 @@ import type { Envelope } from '../sim/commands';
 import { isOcean, sectorOf } from '../sim/coords';
 import { TICK_SECONDS } from '../sim/constants';
 import { atan2Turns, wrapTurns } from '../sim/dmath';
-import { rotationAt, timeAt } from '../sim/orbit';
+import { meanW, STORES_LOW_DAYS } from '../sim/craft';
+import { findBody, rotationAt, timeAt } from '../sim/orbit';
 import { coastPreview, engineOf } from '../sim/orbitManeuver';
 import { MAX_NODE_DELAY_TICKS, orbitDecision, orbitShape, type OrbitCommand } from '../sim/orbitOrders';
-import { probeEnvironment } from '../sim/probeFlight';
+import { craftEnvironment } from '../sim/probeFlight';
 import { hasTech } from '../sim/researchState';
 import { availableDeltaV, flightEnvironment, flightOrbit, flightStatus, powerReport, type FlightResult } from '../sim/spaceflight';
 import type { Body, GameState, Id, Sector, Unit } from '../sim/types';
@@ -53,6 +54,9 @@ export function probeStatus(unit: Unit, body: Body): string {
   return craft.ascentS !== undefined ? 'Kalkış' : STATUS[flightStatus(craft, flightEnvironment(body))];
 }
 
+/** What a flying craft is called. */
+export const craftName = (u: Pick<Unit, 'id'> & { craft?: Unit['craft'] | { look: unknown } }): string => (u.craft && 'name' in u.craft ? `${u.craft.name} #${u.id}` : `Sonda #${u.id}`);
+
 /** Whether it still obeys and sees: apart from where it flies. */
 export function workLine(unit: Unit): string {
   const craft = unit.spaceflight!;
@@ -60,14 +64,26 @@ export function workLine(unit: Unit): string {
   const r = powerReport(craft, 0);
   return !r || r.mode === 'normal' ? 'çalışıyor' : r.mode === 'safe' ? 'güç tasarrufunda: algılayıcı kapalı, emir alır' : 'enerjisi bitti: yörüngede kalır, emir almaz';
 }
+/** Electricity it makes on average on its orbit (W). */
+const madeNow = (state: GameState, unit: Unit): number => {
+  const { x, y } = unit.spaceflight!.position;
+  return meanW(unit.spaceflight!.kit, state.bodies, findBody(state, unit.bodyId)!, Math.hypot(x, y), timeAt(state.tick));
+};
+/** Who is aboard and for how long. */
+export function lifeLine(unit: Unit): string {
+  const { kit, life } = unit.spaceflight!;
+  if (!kit || !life) return '';
+  const who = kit.crew ? `${kit.crew} mürettebat` : 'canlı araç';
+  return life.health === 0 ? `Yaşam desteği: ${who} hayatta değil` : `Yaşam desteği: ${who} · ${span(life.days)} kumanya${life.health < 1000 ? ` · sağlık %${fmt(life.health / 10)}` : ''}`;
+}
 const span = (days: number): string => (days < 2 ? `~${fmt(days * 24)} saat` : `~${fmt(days)} gün`);
 /** What is left in the battery, what is made and used, and how long that lasts. */
-export function energyLine(unit: Unit): string {
+export function energyLine(unit: Unit, state?: GameState): string {
   const craft = unit.spaceflight!;
-  const r = powerReport(craft, 0);
+  const r = powerReport(craft, state ? madeNow(state, unit) : 0);
   if (!r) return 'Enerji: sınırsız (eski kayıt)';
   if (craft.impact) return '';
-  return `Enerji ${fmt(r.wh / 1000, 1)}/${fmt(r.capWh / 1000, 1)} kWh (%${fmt((100 * r.wh) / r.capWh)}) · üretim ${fmt(r.inW, 1)} W · tüketim ${fmt(r.outW, 1)} W · ${r.days === null ? 'süresiz' : r.mode === 'flat' ? 'bitti' : `${span(r.days)} yeter`}`;
+  return `Enerji ${fmt(r.wh / 1000, 1)}/${fmt(r.capWh / 1000, 1)} kWh (%${fmt((100 * r.wh) / r.capWh)}) · üretim ${fmt(r.inW, 1)} W · tüketim ${fmt(r.outW, 1)} W · ${r.days === null ? (r.inW < (craft.kit?.houseW ?? r.outW) ? 'güç tasarrufuyla süresiz' : 'süresiz') : r.mode === 'flat' ? 'bitti' : `${span(r.days)} yeter`}`;
 }
 const OUTCOME = { done: 'tamamlandı', missed: 'hedefe ulaşmadı', cancelled: 'iptal edildi', power: 'enerji bitti', lost: 'araç kayboldu' } as const;
 export function resultText(r: FlightResult): string {
@@ -101,8 +117,10 @@ export function renderOrbitCard(root: HTMLElement, state: GameState, owner: Id, 
   const box = root.appendChild(document.createElement('section'));
   box.className = 'orbit-card';
   line(box, probeTelemetry(unit, body)).dataset.role = 'probe-telemetry';
-  line(box, energyLine(unit), 'hint').dataset.role = 'probe-energy';
-  const mode = powerReport(craft, 0);
+  line(box, energyLine(unit, state), 'hint').dataset.role = 'probe-energy';
+  const alive = lifeLine(unit);
+  if (alive) line(box, alive, craft.life!.days < STORES_LOW_DAYS || craft.life!.health < 1000 ? 'warn' : 'hint').dataset.role = 'craft-life';
+  const mode = powerReport(craft, madeNow(state, unit));
   if (mode && !craft.impact && mode.days !== null && (mode.mode !== 'normal' || mode.days < 15)) line(box, mode.mode === 'flat' ? '⚠ Enerji bitti: araç uçmaya devam eder, komuta ve algılayıcı kapalı.' : `⚠ Enerji azalıyor: ${span(mode.days)} sonra komuta kapanır.`, 'warn').dataset.role = 'probe-warn';
   if (craft.result) line(box, resultText(craft.result), 'hint').dataset.role = 'probe-result';
   if (craft.impact || craft.ascentS !== undefined) return;
@@ -128,7 +146,7 @@ export function renderOrbitCard(root: HTMLElement, state: GameState, owner: Id, 
   future.dataset.role = 'orbit-future';
   const showFuture = () => {
     const dt = later.valueAsNumber;
-    const env = probeEnvironment(body);
+    const env = craftEnvironment(body, unit.spaceflight!);
     const prediction = coastPreview(unit.spaceflight!, env, dt * TICK_SECONDS);
     const a = rotationAt(body, timeAt(state.tick + dt));
     if (!prediction) {
@@ -158,7 +176,7 @@ export function renderOrbitCard(root: HTMLElement, state: GameState, owner: Id, 
       return;
     }
     const p = result.preview;
-    const margin = (flightOrbit(p.arrived, probeEnvironment(body).gm)?.periapsisKm ?? body.radiusKm) - body.radiusKm - body.atmosphereKm;
+    const margin = (flightOrbit(p.arrived, craftEnvironment(body, unit.spaceflight!).gm)?.periapsisKm ?? body.radiusKm) - body.radiusKm - body.atmosphereKm;
     const available = availableDeltaV(unit.spaceflight!.dryKg, unit.spaceflight!.fuelKg, engineOf(unit.spaceflight!).exhaustKms);
     status.textContent = `Δv ${fmt(1000 * p.requiredKms)} / ${fmt(1000 * available)} m/s · kalan ${fmt(1000 * p.remainingKms)} m/s · ${fmt(p.usedKg)} kg · bekleme ${fmt(p.waitS / 60, 1)} dk · varış +${fmt(p.totalS / 60, 1)} dk · atmosfer payı ${fmt(margin)} km`;
     pending = { cmd, kg: p.usedKg };

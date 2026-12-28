@@ -252,9 +252,11 @@ function foreignLook(l: VehicleLook): VehicleLook {
 }
 /** F6.0: a foreign vehicle is projected through an allowlist: position and appearance only. */
 function unitView(u: Unit, viewer: Id): UnitView {
-  const { vehicle, spaceflight, ...rest } = u;
+  const { vehicle, spaceflight, craft, ...rest } = u;
   const out: UnitView = structuredClone(rest);
   if (spaceflight && u.owner === viewer) out.spaceflight = structuredClone(spaceflight);
+  // A foreign craft is a shape in the sky: no name, revision, hold or tanks.
+  if (craft) out.craft = u.owner === viewer ? structuredClone(craft) : { look: foreignLook(craft.look) };
   if (vehicle) out.vehicle = u.owner === viewer ? structuredClone(vehicle) : { look: foreignLook(vehicle.look) };
   if (u.owner !== viewer && (u.kind === 'vehicle' || spaceflight)) {
     out.stallReason = null;

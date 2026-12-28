@@ -45,6 +45,7 @@ import { EconomyPanel, type EconomyTab } from './economyPanel';
 import type { Goto } from './materialLink';
 import { DiscoveryNotice, type Find } from './discovery';
 import { Hud, MODULES } from './hud';
+import { craftName } from './orbitPanel';
 import { hitMark, MARK_HIT } from './veins';
 import { deepDepth } from './labels';
 import { deepScanLock, digBlock, isAssayed, MATERIAL_LABEL, surveyTicks } from '../sim/economy';
@@ -560,6 +561,11 @@ export class Game {
     this.details.scrollTop = keep;
   }
 
+  /** Name of an own spacecraft for a message. */
+  private craftLabel(id: Id): string {
+    return craftName(this.state.units.find((u) => u.id === id) ?? { id });
+  }
+
   private saveSettings(): void {
     try {
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(this.settings));
@@ -794,7 +800,11 @@ export class Game {
       } else if (e.type === 'finalDone' && e.stateId === this.player) {
         this.toast(`Nihai emir tamam: ${e.count}${e.material ? ` t ${MATERIAL_LABEL[e.material].toLocaleLowerCase('tr')}` : ' araç'}`);
       } else if (e.type === 'flightResult' && e.stateId === this.player) {
-        this.toast(`Sonda ${e.unitId}: ${{ done: 'manevra tamamlandı', missed: 'manevra hedefe ulaşmadı', cancelled: 'manevra iptal edildi', power: 'enerji bitti, manevra yarım kaldı', lost: 'araç yüzeye çarptı' }[e.outcome]}`);
+        this.toast(`${this.craftLabel(e.unitId)}: ${{ done: 'manevra tamamlandı', missed: 'manevra hedefe ulaşmadı', cancelled: 'manevra iptal edildi', power: 'enerji bitti, manevra yarım kaldı', lost: 'araç yüzeye çarptı' }[e.outcome]}`);
+      } else if (e.type === 'craftAlarm' && e.stateId === this.player) {
+        const text = `${this.craftLabel(e.unitId)}: ${{ powerLow: 'enerji azaldı, güç tasarrufuna geçti (algılayıcı kapalı)', powerOut: 'enerjisi bitti, komuta kapandı', storesLow: 'kumanya azalıyor', storesOut: 'kumanya bitti, sağlık düşüyor', lifeLost: 'araçta hayatta kalan yok' }[e.alarm]}`;
+        if (e.alarm === 'powerLow') this.note(text);
+        else this.toast(text);
       } else if (e.type === 'unitStalled') {
         this.note(`Birim ${e.unitId} durdu: ${blockedText(e.reason)}`);
       } else if (e.type === 'exploreDone') {

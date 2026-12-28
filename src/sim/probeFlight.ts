@@ -4,7 +4,7 @@ import { cosTurns, sinTurns, TAU } from './dmath';
 import { rotationAt, type Vec2 } from './orbit';
 import { envOf, rhoAt } from './physics';
 import { stepManeuver } from './orbitManeuver';
-import { ASCENT_LIMIT_S, flightEnvironment, flightOrbit, KG_PER_TONNE, scheduleBurn, stepFlight, type FlightEnvironment, type Spaceflight } from './spaceflight';
+import { ASCENT_LIMIT_S, flightEnvironment, flightOrbit, KG_PER_TONNE, scheduleBurn, stepFlight, type CraftKit, type FlightEnvironment, type Spaceflight } from './spaceflight';
 import type { Body } from './types';
 
 export const PROBE_DRY_KG = 6 * KG_PER_TONNE;
@@ -16,6 +16,9 @@ export const PROBE_BATTERY_WH = 8000;
 const magnitude = (v: Vec2) => Math.sqrt(v.x * v.x + v.y * v.y);
 const dot = (a: Vec2, b: Vec2) => a.x * b.x + a.y * b.y;
 
+/** Take-off engine of a craft: that of its design, or the first probe's. */
+const liftOf = (s: Pick<Spaceflight, 'kit'>) => ({ liftN: s.kit?.liftN || s.kit?.thrustN || PROBE_THRUST_N, exhaustKms: s.kit?.exhaustKms ?? PROBE_EXHAUST_KMS, maxG: s.kit?.maxG ?? Infinity });
+
 const ENVS = new WeakMap<Body, { air: ReturnType<typeof envOf>; env: FlightEnvironment }>();
 /** Gravity, ground and air of a body for a craft; asked for every craft every minute, so one answer per body and climate. */
 export function probeEnvironment(body: Body): FlightEnvironment {
@@ -25,6 +28,19 @@ export function probeEnvironment(body: Body): FlightEnvironment {
   const angularSpeed = body.rotationPeriodS === 0 ? 0 : (body.spin * TAU) / body.rotationPeriodS;
   const env = Object.freeze({ ...flightEnvironment(body), drag: Object.freeze({ angularSpeed, areaM2: 2, densityAt: (h: number) => rhoAt(air, h) }) });
   ENVS.set(body, { air, env });
+  return env;
+}
+
+const KITS = new WeakMap<CraftKit, { base: FlightEnvironment; env: FlightEnvironment }>();
+/** The same for one craft: its own frontal area. */
+export function craftEnvironment(body: Body, craft: Pick<Spaceflight, 'kit'>): FlightEnvironment {
+  const base = probeEnvironment(body);
+  const kit = craft.kit;
+  if (!kit || !base.drag) return base;
+  const had = KITS.get(kit);
+  if (had?.base === base) return had.env;
+  const env = Object.freeze({ ...base, drag: Object.freeze({ ...base.drag, areaM2: kit.areaM2 }) });
+  KITS.set(kit, { base, env });
   return env;
 }
 
@@ -56,9 +72,11 @@ function guidedBurn(craft: Spaceflight, env: FlightEnvironment, dt: number): Spa
   const aRadial = (goalVr - vr) / 12 + env.gm / (radius * radius) - (vt * vt) / radius;
   const aTangent = insert ? (circular - vt) / 15 + (vr * vt) / radius : 0;
   const direction = { x: radial.x * aRadial + tangent.x * aTangent, y: radial.y * aRadial + tangent.y * aTangent };
-  const thrust = Math.min(PROBE_THRUST_N, 1000 * magnitude(direction) * (craft.dryKg + craft.fuelKg));
-  const available = thrust > 0 ? (craft.fuelKg * PROBE_EXHAUST_KMS * 1000) / thrust : 0;
-  return scheduleBurn(craft, direction, thrust, PROBE_EXHAUST_KMS, Math.min(available * (1 - 1e-14), dt)) ?? craft;
+  const engine = liftOf(craft);
+  const mass = craft.dryKg + craft.fuelKg;
+  const thrust = Math.min(engine.liftN, engine.maxG * mass, 1000 * magnitude(direction) * mass);
+  const available = thrust > 0 ? (craft.fuelKg * engine.exhaustKms * 1000) / thrust : 0;
+  return scheduleBurn(craft, direction, thrust, engine.exhaustKms, Math.min(available * (1 - 1e-14), dt)) ?? craft;
 }
 
 /** Once inserted, the engine stays off. Failure also coasts or impacts on its real trajectory. */
@@ -88,7 +106,7 @@ export function stepProbe(initial: Spaceflight, env: FlightEnvironment): Spacefl
 export type AscentResult = { ok: true; ticks: number; parked: Spaceflight } | { ok: false; reason: string };
 
 export function preflight(initial: Spaceflight, env: FlightEnvironment): AscentResult {
-  if (PROBE_THRUST_N / (initial.dryKg + initial.fuelKg) <= 1.3 * startGravity(env)) return { ok: false, reason: 'itki bu gövdenin yerçekimine yetmiyor' };
+  if (liftOf(initial).liftN / (initial.dryKg + initial.fuelKg) <= 1.3 * startGravity(env)) return { ok: false, reason: 'itki bu gövdenin yerçekimine yetmiyor' };
   let craft = initial;
   for (let ticks = 1; ticks <= ASCENT_LIMIT_S / TICK_SECONDS + 1; ticks++) {
     const next = stepProbe(craft, env);
@@ -96,7 +114,7 @@ export function preflight(initial: Spaceflight, env: FlightEnvironment): AscentR
     craft = next;
     if (craft.ascentS !== undefined) continue;
     const orbit = flightOrbit(craft, env.gm);
-    if (orbit?.apoapsisKm != null && orbit.eccentricity < 0.012 && orbit.periapsisKm > env.atmosphereTopKm + 25 && craft.fuelKg >= 200)
+    if (orbit?.apoapsisKm != null && orbit.eccentricity < 0.012 && orbit.periapsisKm > env.atmosphereTopKm + 25 && craft.fuelKg >= (craft.kit ? 20 : 200))
       return { ok: true, ticks, parked: craft };
     break;
   }

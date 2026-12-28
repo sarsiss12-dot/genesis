@@ -42,7 +42,7 @@ import { assignCandidates } from '../sim/assign';
 import { costRow, goTo } from './materialLink';
 import { newUnitsUi, renderUnitsDrawer, unitsSig, type UnitsUi } from './unitsDrawer';
 import { powerMode } from '../sim/spaceflight';
-import { energyLine, probeTelemetry, renderOrbitCard, renderSpaceTile } from './orbitPanel';
+import { craftName, energyLine, probeTelemetry, renderOrbitCard, renderSpaceTile } from './orbitPanel';
 
 const RES: readonly { kind: ResKind; label: string; icon: IconName }[] = [
   { kind: 'energy', label: 'Enerji', icon: 'energy' },
@@ -917,7 +917,7 @@ export class Hud {
         const latest = probeTelemetry(probe, probeBody);
         if (telemetry.textContent !== latest) telemetry.textContent = latest;
         const energy = this.cardEl.querySelector<HTMLElement>('[data-role="probe-energy"]');
-        if (energy) setText(energy, energyLine(probe));
+        if (energy) setText(energy, energyLine(probe, s));
       }
     }
     if (key === this.cardKey || (this.cardHeld && show && this.cardKey !== '!')) return;
@@ -940,7 +940,7 @@ export class Hud {
       const u = s.units.find((x) => x.id === p.unitId);
       if (!u) return void (g.selection = null);
       const body = s.bodies.find((b) => b.id === u.bodyId);
-      head.prepend(el('strong', undefined, `${u.spaceflight ? 'Sonda' : UNIT_LABEL[u.kind]} #${u.id}`));
+      head.prepend(el('strong', undefined, u.spaceflight ? craftName(u) : `${UNIT_LABEL[u.kind]} #${u.id}`));
       if (probe && probeBody) {
         renderOrbitCard(c, s, g.player, probeBody, probe, (env) => g.submit(env));
         return;

@@ -50,10 +50,12 @@ function useful(state: GameState, st: PoliticalState, g: Ground, u: Unlock): boo
     }
     case 'part': {
       const p = PART.get(u.part);
+      // A spacecraft module is of use to whoever can build and launch spacecraft.
+      if (p?.sp && !hasTech(st, 'C_LAUNCH')) return false;
       // An ornament alone is no reason to research anything.
       if (!p) return ORNAMENT.get(u.part) === undefined;
       if (u.style && u.style !== styleOf(st)) return false;
-      return p.classes.some((c) => g.bodies.some((b) => bodyBlock(b, c) === null) && (c === 'sea' || c === 'sub' ? m.liquid : m.land));
+      return !!p.sp || p.classes.some((c) => g.bodies.some((b) => bodyBlock(b, c) === null) && (c === 'sea' || c === 'sub' ? m.liquid : m.land));
     }
     case 'ability':
       if (u.id === 'landLife') return !m.land && g.land;

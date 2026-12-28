@@ -30,7 +30,8 @@ import { siteArt } from '../sim/sites';
 import { floraFamily, hash32, isLiquidSector } from '../sim/biosphere';
 import { faunaCap, WEATHER_REGION, weatherKind, type WeatherKind } from '../sim/ecology';
 import { designOf } from '../sim/speciesRules';
-import { drawVehicleIcon } from './vehicleArt';
+import { FIRST_LOOK } from './spaceArt';
+import { drawVehicleIcon, drawVehicleLocal } from './vehicleArt';
 import { VehicleSprites } from './vehicleSprites';
 import { drawSymbols, layoutSymbols, setDrawnSymbols, symbolCache, type Box, type RoleIcon, type SymbolMark } from './mapSymbols';
 
@@ -401,6 +402,40 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
         ctx.fillText('!', x - 12, y - 8);
       }
       unitBar(ctx, state, u, x, y, sr, opts, stats);
+      stats.unitsDrawn++;
+      continue;
+    }
+    const craft = u.craft?.look ?? (u.spaceflight ? FIRST_LOOK : null);
+    if (craft && sr >= VEHICLE_MODEL_PX) {
+      // UZAY-ARAÇ-1: the nose points where it flies (a foreign one: along its orbit), or away from the ground it stands on.
+      const f = u.spaceflight;
+      const fast = f && f.velocity.x * f.velocity.x + f.velocity.y * f.velocity.y > 1e-6;
+      const a = (f && fast && f.ascentS === undefined ? Math.atan2(f.velocity.y, f.velocity.x) : worldAngle * TAU + (f ? 0 : Math.PI / 2)) + cam.rot;
+      if (x > -80 && y > -80 && x < width + 80 && y < height + 80) {
+        const h = Math.max(9, Math.min(30, sr / 60));
+        const accent = stateColor.get(u.owner) ?? '#fff';
+        const ost = state.states.find((q) => q.id === u.owner);
+        const base = ost ? state.species[ost.speciesIndex]?.design.biochem : undefined;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(a);
+        if (f && (f.burn || f.ascentS !== undefined)) drawVehicleLocal(ctx, craft, h, { accent, phase: opts.now / 120, moving: true, ...(base ? { base } : {}) });
+        else (opts.vehicles ?? OWN_SPRITES).draw(ctx, craft, h, 'still', 0, { accent, ...(base ? { base } : {}) }, opts.pxScale ?? 1);
+        ctx.restore();
+        stats.vehicleModels++;
+      }
+      if (opts.selectedUnit === u.id) {
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(x, y, Math.max(10, Math.min(34, sr / 40)), 0, TAU);
+        ctx.stroke();
+      }
+      if (u.status === 'stalled') {
+        ctx.fillStyle = '#ff5252';
+        ctx.font = 'bold 11px system-ui';
+        ctx.fillText('!', x - 12, y - 8);
+      }
       stats.unitsDrawn++;
       continue;
     }

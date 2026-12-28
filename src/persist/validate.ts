@@ -300,6 +300,7 @@ export function validateState(s: unknown): string[] {
     if (!isNum(u.angle) || u.angle < 0 || u.angle >= 1) e.push(`unit ${u.id}: angle must be in [0,1)`);
     if (!['ground', 'aircraft', 'satellite', 'scout', 'vehicle'].includes(u.kind)) e.push(`unit ${u.id}: unknown kind`);
     if (u.spaceflight !== undefined && (u.kind !== 'satellite' || u.layer !== 'orbit' || !validSpaceflight(u.spaceflight))) e.push(`unit ${u.id}: invalid physical flight`);
+    if (u.craft !== undefined && (u.spaceflight?.kit === undefined || !shipOk(u.craft) || (u.craft.home !== undefined && !isIntV(u.craft.home)))) e.push(`unit ${u.id}: invalid craft`);
     if ((u.kind === 'vehicle') !== (u.vehicle !== undefined)) e.push(`unit ${u.id}: vehicle data exactly for vehicles`);
     else if (u.vehicle) validateVehicleUnit(u.vehicle, `unit ${u.id}`, st.states.find((x) => x.id === u.owner)?.vehicles, st.bodies.find((b) => b.id === u.bodyId)?.sectors.length ?? 0, e);
     // LOJİSTİK-1: what a vehicle weighs is what the loads aboard it weigh, to the tonne.
@@ -543,6 +544,7 @@ function validateLife(life: unknown, where: string, body: (id: number) => { sect
     }
     validateEconomy(c, w, b, e, nextId);
     if (c.vehicleOrders !== undefined) validateVehicleOrders(c.vehicleOrders, w, b?.sectors.length ?? 0, e);
+    if (!yardLooksOk(c.yard)) e.push(`${w}: bad craft in the yard`);
     if (c.yard !== undefined) e.push(...yardErrors(c.yard, b?.sectors.length ?? 0, nextId).map((x) => `${w}: ${x}`));
     if (c.training !== undefined) {
       const tr = c.training as unknown;
@@ -613,7 +615,16 @@ const qOk = (q: unknown): boolean => Array.isArray(q) && q.length === 4 && q.eve
 const artOk = (a: unknown): boolean => isObjV(a) && ARCH_STYLES.includes(a.style as never) && BIOCHEMS.includes(a.base as never) && (a.craft === undefined || a.craft === 'organic') && (a.mark === undefined || (isIntV(a.mark) && (a.mark as number) <= MARK_MAX));
 /** Classes, places and people of a design or a look (absent on those from older saves). */
 const dressOk = (x: Record<string, unknown>): boolean => !extrasShape(x.style as VehicleStyle, x.mats, x.place) && !fitShape(x.style as VehicleStyle, x.pieces, x.forms) && (x.art === undefined || artOk(x.art)) && Object.keys((x.mats as object) ?? {}).every((k) => (x.parts as Record<string, unknown>)[k] !== undefined);
-const lookOk = (l: unknown): boolean => isObjV(l) && dressOk(l) && (l.q === undefined || qOk(l.q)) && (l.fig === undefined || l.fig === FIGURES) && VEHICLE_CLASSES.includes(l.cls as never) && VEHICLE_STYLES.includes(l.style as never) && partsOk(l.parts, l.style) && isIntV(l.seed);
+const lookOk = (l: unknown): boolean => isObjV(l) && dressOk(l) && (l.q === undefined || qOk(l.q)) && (l.fig === undefined || l.fig === FIGURES) && (l.cls === 'space' || VEHICLE_CLASSES.includes(l.cls as never)) && VEHICLE_STYLES.includes(l.style as never) && partsOk(l.parts, l.style) && isIntV(l.seed);
+/** Every craft standing or being made in a yard. */
+function yardLooksOk(y: unknown): boolean {
+  if (!isObjV(y) || !Array.isArray(y.orders) || !Array.isArray(y.ready)) return true;
+  const all = [...(y.orders as unknown[]), ...(y.orders as unknown[]).map((o) => (isObjV(o) ? o.refit : undefined)), ...(y.ready as unknown[])];
+  return all.every((x) => !isObjV(x) || x.craft === undefined || (isObjV(x.craft) && shipOk({ cargo: {}, ...x.craft })));
+}
+/** UZAY-ARAÇ-1: a craft of the design book: which one it is and how it looks. */
+const shipOk = (c: unknown): boolean => isObjV(c) && typeof c.name === 'string' && c.name.length > 0 && c.name.length <= 40 && isIntV(c.bp, 1) && isIntV(c.rev, 1) && lookOk(c.look) && (c.look as { cls: string }).cls === 'space'
+  && isObjV(c.cargo) && Object.values(c.cargo).every((t) => isIntV(t, 1) && (t as number) <= 1e5);
 function taskOk(t: unknown, n: number): boolean {
   if (!isObjV(t)) return false;
   const sec = (v: unknown) => isIntV(v) && (v as number) < n;
@@ -652,7 +663,7 @@ function validateBook(b: unknown, w: string, vehicles: ReadonlySet<number>, e: s
     const bw = `${w} blueprint ${String(x.id)} r${String(x.rev)}`;
     if ((revs.get(x.id as number) ?? 0) + 1 !== x.rev) e.push(`${bw}: revisions must be unique and in order`);
     revs.set(x.id as number, x.rev as number);
-    if (!VEHICLE_CLASSES.includes(x.cls as never) || (x.role !== 'scout' && x.role !== 'transport') || x.style !== b.style || x.catalog !== 1 || x.schema !== DESIGN_SCHEMA || (x.tpl !== undefined && !templateOk(x.tpl)) || !isIntV(x.seed) || !isIntV(x.tick)) e.push(`${bw}: bad fields`);
+    if ((x.cls !== 'space' && !VEHICLE_CLASSES.includes(x.cls as never)) || (x.role !== 'scout' && x.role !== 'transport') || x.style !== b.style || x.catalog !== 1 || x.schema !== DESIGN_SCHEMA || (x.tpl !== undefined && !templateOk(x.tpl)) || !isIntV(x.seed) || !isIntV(x.tick)) e.push(`${bw}: bad fields`);
     if (!partsOk(x.parts, x.style)) e.push(`${bw}: unknown or misplaced parts`);
     else if (!dressOk(x)) e.push(`${bw}: bad material classes, places or people`);
   }
