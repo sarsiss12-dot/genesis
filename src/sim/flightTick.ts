@@ -51,7 +51,7 @@ export function flyUnit(state: GameState, u: Unit, events: TickEvent[]): void {
   const at = well?.body ?? body;
   // An order is over when nothing of it is left to burn; what came of it is measured, a crash is no success.
   if (next?.order && (next.impact || (!next.plan && !next.burn))) next = settleOrder(next, craftEnvironment(at, next), state.tick + 1);
-  else if (next?.mission && well && missionOver(next, well)) next = settleMission(next, well, state.tick + 1);
+  else if (next?.mission && well && missionOver(next, well, t + TICK_SECONDS)) next = settleMission(next, well, state.tick + 1);
   const r = next?.result;
   if (r && r !== was.result) events.push({ type: 'flightResult', stateId: u.owner, unitId: u.id, outcome: r.outcome, targetKm: r.targetKm, op: r.op, ...(r.body !== undefined ? { body: r.body } : {}) });
   if (u.crew && u.craft && (!next || next.impact || next.life?.health === 0)) loseCrew(state, u);

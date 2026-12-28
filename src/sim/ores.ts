@@ -137,11 +137,12 @@ export const METHODS: readonly Method[] = [
   { id: 'deepBore', label: 'Derin sondaj', site: 'land', layer: 'underground', depth: [1200, 3000], module: 'mine', tech: ['B_UNDERGROUND', 'B_DEEP_SURVEY', 'C_INSTRUMENTS'], ready: true, note: '1.200 m altı; Bilimsel aletlerle yeniden taranmış karo' },
   { id: 'brine', label: 'Sıvıdan ayrıştırma', site: 'liquid', layer: null, depth: [0, 0], module: 'collector', tech: ['A_SOLVENT'], ready: true, note: 'denizde veya kıyıda çevre toplayıcı; karonun çözünmüş tuzu yavaş yenilenir, lityum için Nadir element çıkarımı' },
   { id: 'biological', label: 'Biyolojik toplama', site: 'life', layer: null, depth: [0, 0], module: 'collector', tech: [], ready: true, note: 'çevre toplayıcı; yerli bitki örtüsünden endüstriyel biyokütle' },
-  { id: 'asteroid', label: 'Asteroit madeni', site: 'smallBody', layer: 'surface', depth: [0, 3000], module: null, tech: [], ready: false, note: 'uzay paketleri' },
+  { id: 'asteroid', label: 'Asteroit madeni', site: 'smallBody', layer: 'surface', depth: [0, 3000], module: null, tech: ['C_ASTEROID'], ready: true, note: 'tutunan insansız madenci: önce yerinde tarama, sonra matkap ve yük bölmesi' },
 ];
 const METHOD = new Map(METHODS.map((m) => [m.id, m]));
 /** How a deposit of a tile is worked. */
-export function methodOf(body: Pick<Body, 'seaLevelM'>, sec: Pick<Sector, 'elevationM'>, v: Pick<Vein, 'layer' | 'form'>): Method {
+export function methodOf(body: Pick<Body, 'seaLevelM'> & Partial<Pick<Body, 'kind'>>, sec: Pick<Sector, 'elevationM'>, v: Pick<Vein, 'layer' | 'form'>): Method {
+  if (body.kind === 'asteroid') return METHOD.get('asteroid')!;
   if (v.layer === 'surface') return METHOD.get(sec.elevationM < body.seaLevelM ? 'seabed' : 'openPit')!;
   return METHOD.get((v.form?.d0 ?? 0) >= 1200 ? 'deepBore' : 'underground')!;
 }

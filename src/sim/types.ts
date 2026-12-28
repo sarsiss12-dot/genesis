@@ -7,6 +7,7 @@ import type { GeoProfile } from './ores';
 import type { CraftData } from './craft';
 import type { Spaceflight } from './spaceflight';
 import type { Yard } from './yard';
+import type { MineRun } from './mineRuns';
 
 export type Id = number;
 /** Angle in turns; 1 turn = 360 degrees. Stored wrapped to [0, 1). */
@@ -241,7 +242,11 @@ export interface Body {
   traits?: GeoProfile;
   /** F5.1-04: deposit veins linking adjacent sectors (sim/veins); absent = none. */
   veins?: Vein[];
+  /** ASTEROİT-1: a small body outside the belt (sim/smallBodies); absent: a belt asteroid, or no asteroid at all. */
+  family?: SmallFamily;
 }
+export const SMALL_FAMILIES = ['captured', 'near', 'comet'] as const;
+export type SmallFamily = (typeof SMALL_FAMILIES)[number];
 
 /** F5.1-04: one vein: a resource in one layer over adjacent sectors sharing their reserve. */
 export interface Vein {
@@ -334,6 +339,8 @@ export interface PoliticalState {
    * save, every body known). See sim/sky.ts for the levels.
    */
   sky?: Record<string, SkyEntry>;
+  /** ASTEROİT-1: standing orders for mining trips to small bodies (sim/mineRuns); absent: none. Private to the state. */
+  runs?: MineRun[];
   /** BİLİM-2: what the player wants of the observatories (absent: they search and measure on their own). */
   skyPlan?: SkyPlan;
   /** F6.0: vehicle designs, groups and the production style (absent: none yet; mechanical). */
@@ -1107,6 +1114,8 @@ export interface WorldConfig {
   mineralAbundance?: number;
   /** F6.0: the player's vehicle production style (absent = mechanical, legacy). */
   vehicleStyle?: VehicleStyle;
+  /** ASTEROİT-1: small bodies near the planets besides the belt (absent = none, as in every world made before). */
+  nearAsteroids?: boolean;
 }
 export type MapKnowledge = 'region' | 'partial' | 'surface';
 export const MAP_KNOWLEDGE: readonly MapKnowledge[] = ['region', 'partial', 'surface'];
@@ -1115,7 +1124,7 @@ export type Depletion = 'finite' | 'long' | 'infinite';
 
 export interface GameState {
   /** 2 since F1.0 (underground slots), 6 since F3.0 (colonies, fauna, soil), 7 since F4.0 (local economy); older saves are migrated. */
-  schema: 29;
+  schema: 30;
   config: WorldConfig;
   tick: number;
   /**

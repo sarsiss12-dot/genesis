@@ -7,6 +7,7 @@ import { atan2Turns } from './dmath';
 import { luminosity } from './environment';
 import { bodyPositions, type Vec2 } from './orbit';
 import { powerMode, type CraftKit, type FlightEnvironment, type Spaceflight } from './spaceflight';
+import type { CraftWork } from './spaceMining';
 import type { Body, GameState, Id, MaterialMap, Unit, VehicleLook } from './types';
 
 const AU_KM = 149_597_870.7;
@@ -22,6 +23,8 @@ export interface CraftData {
   cargo: MaterialMap;
   /** Body of the colony it started from: its people are away from there. */
   home?: Id;
+  /** ASTEROİT-1: what it does on the ground of a small body now (sim/spaceMining). */
+  work?: CraftWork;
 }
 export interface LifeState {
   /** Stores left for everybody aboard (days) and how they are (permille; 0: nobody lives). */

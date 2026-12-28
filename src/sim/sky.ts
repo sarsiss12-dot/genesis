@@ -26,6 +26,7 @@ import { bodyPositions, rotationAt, timeAt } from './orbit';
 import { roundSig } from './knowledge';
 import { hasTech } from './researchState';
 import { labStaff, type LabInput } from './research';
+import { rockClass, type RockClass } from './smallBodies';
 import type { Body, GameState, Id, PoliticalState, SciencePoints, SkyEntry } from './types';
 import type { TickEvent } from './events';
 
@@ -492,10 +493,12 @@ export interface RemoteReading {
   pressureMbar: number;
   liquid: string | null;
   ground: 'rocky' | 'gas';
+  /** ASTEROİT-1: what the surface of a small body mostly is, by its colours; never which ore or how much. */
+  rock?: RockClass;
 }
 export function remoteReading(b: Body): RemoteReading | null {
   if (!b.climate) return null;
-  return { tempK: Math.round(b.climate.tempK / 10) * 10, pressureMbar: roundSig(b.climate.pressureMbar, 1), liquid: b.climate.liquid, ground: b.surfaceKind === 'gas' ? 'gas' : 'rocky' };
+  return { tempK: Math.round(b.climate.tempK / 10) * 10, pressureMbar: roundSig(b.climate.pressureMbar, 1), liquid: b.climate.liquid, ground: b.surfaceKind === 'gas' ? 'gas' : 'rocky', ...(b.kind === 'asteroid' && b.traits ? { rock: rockClass(b.traits) } : {}) };
 }
 
 // --------------------------------------------------------------- orders

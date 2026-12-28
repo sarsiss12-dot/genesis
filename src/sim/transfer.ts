@@ -7,8 +7,10 @@
  */
 import { TICK_SECONDS } from './constants';
 import { atan2Turns, TAU, turnDiff } from './dmath';
+import { gripIssue, isSmall } from './approach';
 import { chain, wellMotion, type Motion, type Well } from './gravity';
 import { coast, nearest, stumpff } from './kepler';
+import { sectorOf } from './coords';
 import { brakeN, brakeRate, fallMs, groundKm, pullLimit, restPlace, STAND_SLOPE, touchLimit } from './landing';
 import { burnVector, flyUntil, wellEnvironment, type FlightNode, type Fly, type Goal } from './mission';
 import { engineOf } from './orbitManeuver';
@@ -44,7 +46,7 @@ export interface Plan {
   wide?: true;
 }
 export interface Leg {
-  kind: 'leave' | 'capture' | 'orbit' | 'descend';
+  kind: 'leave' | 'capture' | 'orbit' | 'descend' | 'meet' | 'entry';
   at: Id;
   t: number;
   dvKms: number;
@@ -53,7 +55,7 @@ export type PlanResult = Plan | { ok: false; reason: string };
 export type Style = 'economic' | 'fast';
 
 /** Orbit height a craft parks at when none is named. */
-export const parkingKm = (b: Body): number => Math.round(Math.max(b.atmosphereKm > 0 ? b.atmosphereKm + 80 : 0, 40, b.radiusKm * 0.06));
+export const parkingKm = (b: Body): number => isSmall(b) ? Math.max(0.5, Math.round(6 * b.radiusKm) / 10) : Math.round(Math.max(b.atmosphereKm > 0 ? b.atmosphereKm + 80 : 0, 40, b.radiusKm * 0.06));
 
 /**
  * Lambert's problem for less than one turn by universal variables: speeds at both ends of the conic from r1 to r2 in `dt`.
@@ -119,6 +121,8 @@ const bare = (f: Fly): Fly => {
   return { ...f, s };
 };
 type Draft = Omit<FlightNode, 'id'>;
+/** Ground a way down through the air may end on besides the one asked for (missionOrders.ts). */
+export type Down = null | 'any' | ReadonlySet<number>;
 
 class Planner {
   constructor(readonly bodies: readonly Body[]) {}
@@ -352,6 +356,252 @@ class Planner {
     return null;
   }
 }
+/** Days a flight to or from a small body is looked at beyond its reckoned time. */
+const PATIENCE_S = 30 * DAY;
+
+/**
+ * ASTEROİT-1: the way to a small body from an orbit round a planet: one burn that leads past it, corrected until the flight
+ * really meets it; from there the craft brakes and settles by its engine (approach.ts), which is flown to its end here.
+ */
+function meetSmall(P: Planner, f: Fly, target: Well, goal: Goal, style: Style): { nodes: Draft[]; end: Fly } | null {
+  const over = target.up!;
+  const here = f.well;
+  const spendable = 0.98 * dvOf(f.s);
+  const across = over !== here;
+  const own = flightOrbit(f.s, here.gm);
+  if (across && !own?.periodS) return null;
+  const r0 = size(f.s.position);
+  const v0 = size(f.s.velocity);
+  const from = across ? (t: number) => wellMotion(here, t) : (t: number) => coast(f.s.position, f.s.velocity, over.gm, t - f.t);
+  const mine = across ? here.body.orbit!.periodS : own!.periodS!;
+  const lap = synodic(mine, target.body.orbit!.periodS) * 1.05;
+  const span = Math.min(MAX_WAIT_S, across ? Math.max(0.6 * mine, Math.min(1.5 * mine, lap)) : Math.max(mine * 1.05, Math.min(3 * mine, lap)));
+  const cost = (v: Vec2, m: Motion) => {
+    const d = minus(v, m.velocity);
+    return across ? Math.sqrt(dot(d, d) + (2 * here.gm) / r0) - v0 : size(d);
+  };
+  const rp = target.body.radiusKm + goal.altitudeKm;
+  // A long burn climbs while it pushes: what that costs is made up for, or a slow way out would not get out at all.
+  let loss = 0;
+  const trim = (d: { t: number; along: number }): { t: number; along: number } => {
+    const v = v0 + d.along;
+    const want = (v * v) / 2 - here.gm / r0;
+    for (let k = 0; k < 3; k++) {
+      const n = { t: d.t, along: d.along + loss };
+      const e = P.fly(f, [{ ...n, out: 0, at: here.id }], n.t + burnS(f.s, Math.min(n.along, dvOf(f.s))) + 2 * TICK_SECONDS);
+      if (!e || e.s.impact || e.well !== here) break;
+      loss += (want - (dot(e.s.velocity, e.s.velocity) / 2 - here.gm / size(e.s.position))) / v;
+    }
+    return { t: d.t, along: d.along + loss };
+  };
+  for (const w of distinct(P.windows(over, from, target, f.t + LEAD_S, span, 72, cost, rp, style, spendable), span / 60)) {
+    if (w.cost > spendable) break;
+    const t2 = Math.ceil(w.t2 / TICK_SECONDS) * TICK_SECONDS;
+    const starts: { t: number; along: number; out: number }[] = [];
+    if (across) {
+      for (const pick of [0, 1]) {
+        let wish = minus(w.v1, wellMotion(here, w.t1).velocity);
+        const next = () => {
+          const x = P.leave(f, w.t1, wish)[pick];
+          return x && trim(x);
+        };
+        let d = next();
+        for (let k = 0; k < 8 && d; k++) {
+          const { t, along } = d;
+          const e = P.fly(f, [{ t, along, out: 0, at: here.id }], t2, (y) => y.well === over);
+          if (!e || e.well !== over || e.t > t2 - 3600) break;
+          const l = lambert(e.s.position, wellMotion(target, t2).position, t2 - e.t, over.gm, cross(e.s.position, e.s.velocity) < 0 ? -1 : 1);
+          if (!l) break;
+          const off = minus(l.v1, e.s.velocity);
+          if (size(off) < 1e-3) break;
+          wish = { x: wish.x + off.x, y: wish.y + off.y };
+          d = next();
+        }
+        if (d) starts.push({ ...d, out: 0 });
+      }
+    } else {
+      const m = from(w.t1)!;
+      const d = minus(w.v1, m.velocity);
+      starts.push({ t: Math.max(f.t + TICK_SECONDS, w.t1 - burnS(f.s, size(d)) / 2), along: dot(d, burnVector(m, 1, 0)), out: dot(d, burnVector(m, 0, 1)) });
+    }
+    for (const n of starts) {
+      const node = (x: [number, number]): Draft => ({ t: n.t, along: n.along + x[0], out: n.out + x[1], at: here.id });
+      const x = P.solve2([0, 0], [1e-5, 1e-5], (y) => {
+        const e = P.fly(f, [node(y)], t2);
+        if (!e || e.s.impact || e.well !== over) return null;
+        return minus(e.s.position, wellMotion(target, e.t).position);
+      }, 0.5, [0.2, 0.2]);
+      if (!x) continue;
+      const end = flyUntil(armed(f, [node(x)], goal), t2 + PATIENCE_S, { bodies: P.bodies });
+      if (arrived(end, target, goal)) return { nodes: [node(x)], end: bare(end!) };
+    }
+  }
+  return null;
+}
+const arrived = (e: Fly | null, w: Well, goal: Goal): boolean => !!e && e.well === w && !e.s.impact && (goal.op === 'land' ? e.s.landed?.sector === goal.sector : !e.s.mission!.fault);
+
+/**
+ * ASTEROİT-1: home from a small body or a long ellipse straight into the air: one burn that lays the lowest point into the upper
+ * air, chosen in time so that the ground that turns below brings the wanted sector there. Shield, air and parachute do the rest.
+ * `down`: 'any' only asks whether it comes down slowly at all (the flight then ends hanging in the air); a set names other sectors
+ * that do as well.
+ */
+function enter(P: Planner, f: Fly, to: Well, goal: Goal, down: Down): { ok: true; node: Draft; end: Fly; goal: Goal } | { ok: false; reason: string } {
+  const no = (reason: string) => ({ ok: false as const, reason });
+  const { body } = to;
+  const why = groundIssue(f.s, body, goal.sector!);
+  if (why) return no(why);
+  const here = f.well;
+  const spin = body.rotationPeriodS === 0 ? 0 : body.spin / body.rotationPeriodS;
+  const turn = here === to ? (flightOrbit(f.s, here.gm)?.periodS ?? 0) : here.body.orbit!.periodS;
+  const rate = (turn ? (cross(...posVel(here === to ? f.s : wellMotion(here, f.t))) < 0 ? -1 : 1) / turn : 0) - spin;
+  const lap = Math.abs(1 / rate);
+  // Where the burn is made and how fast the craft goes round the planet there.
+  const state = (t: number): Motion | null => {
+    if (here === to) return coast(f.s.position, f.s.velocity, to.gm, t - f.t);
+    const m = coast(f.s.position, f.s.velocity, here.gm, t - f.t);
+    const w = wellMotion(here, t);
+    return m && { position: { x: m.position.x + w.position.x, y: m.position.y + w.position.y }, velocity: { x: m.velocity.x + w.velocity.x, y: m.velocity.y + w.velocity.y } };
+  };
+  const shot = (t: number, low: number): Draft | null => {
+    const m = state(t);
+    if (!m) return null;
+    const r = size(m.position);
+    const u = { x: m.position.x / r, y: m.position.y / r };
+    const way = cross(m.position, m.velocity) < 0 ? -1 : 1;
+    const side = { x: -u.y * way, y: u.x * way };
+    const vr = dot(m.velocity, u);
+    // The sideways speed that leads down to `low` with the outward speed it has.
+    const vt = Math.sqrt(Math.max(0, (vr * vr + 2 * to.gm * (1 / low - 1 / r)) / ((r * r) / (low * low) - 1)));
+    const d = minus({ x: vr * u.x + vt * side.x, y: vr * u.y + vt * side.y }, m.velocity);
+    const mine = coast(f.s.position, f.s.velocity, here.gm, t - f.t)!;
+    return { t: t - burnS(f.s, Math.min(size(d), dvOf(f.s))) / 2, along: dot(d, burnVector(mine, 1, 0)), out: dot(d, burnVector(mine, 0, 1)), at: here.id };
+  };
+  const airKm = to.env.atmosphereTopKm - body.radiusKm;
+  let worst = `${body.name} hava girişi yolu bulunamadı`;
+  const cheap = dvOf(f.s);
+  const env = wellEnvironment(to, f.s);
+  // Depth of the first pass: air so thin that the pull stays well under what the craft bears; the rest of the speed goes in later passes.
+  const fast2 = (2 * to.gm) / body.radiusKm;
+  const thin = (0.7 * pullLimit(f.s.kit) * (f.s.dryKg + 0.3 * f.s.fuelKg)) / (1e6 * fast2 * 8 * (f.s.kit?.areaM2 ?? 2));
+  const depth = (rho: number): number => {
+    let [lo, hi] = [0, airKm];
+    for (let k = 0; k < 30; k++) {
+      const mid = (lo + hi) / 2;
+      if ((env.drag?.densityAt(mid) ?? 0) > rho) lo = mid;
+      else hi = mid;
+    }
+    return hi;
+  };
+  const first = f.t + LEAD_S + 120;
+  /** Slower than sound against the air that turns with the ground, and deep in it. */
+  const hangs = (y: Fly): boolean => {
+    const { x, y: z } = y.s.position;
+    if (size(y.s.position) > body.radiusKm + 0.4 * airKm) return false;
+    const w = TAU * spin;
+    return size(minus(y.s.velocity, { x: -w * z, y: w * x })) < 0.25;
+  };
+  const top = here === to ? (P.toLowest(f.s, to.gm) ?? 0) + turn / 2 : 0;
+  for (const share of [1, 0.4, 2, 5]) {
+    const low = body.radiusKm + depth(share * thin);
+    /** Lowest point corrected on the real flight, then the whole way down. */
+    const fly = (t: number): { e: Fly; node: Draft; angle: number | null } | null => {
+      let n = shot(t, low);
+      const len = n && Math.sqrt(n.along ** 2 + n.out ** 2);
+      if (!n || !len || n.t < f.t + TICK_SECONDS || len > cheap) {
+        if (len && len > cheap) worst = `dönüş yanması için itici yetmiyor (${len.toFixed(2)} km/s gerekir, ${cheap.toFixed(2)} var)`;
+        return null;
+      }
+      const lowest = (x: Draft): number | null => {
+        const e = P.fly(f, [x], x.t + 60 * DAY, (y) => y.well === to && !y.s.burn && y.t > x.t + 300);
+        return e && !e.s.impact && e.well === to ? nearest(e.s.position, e.s.velocity, to.gm) : null;
+      };
+      for (let k = 0; k < 8; k++) {
+        const q = lowest(n);
+        if (q === null) return null;
+        // The drag of the first pass decides where the last one ends: a hair in depth is a sector on the ground.
+        if (Math.abs(q - low) < 1e-5 * airKm) break;
+        const h = 1e-4 / len;
+        const scaled = (x: number): Draft => ({ ...n!, along: n!.along * x, out: n!.out * x });
+        const b = lowest(scaled(1 + h));
+        if (b === null || b === q) return null;
+        n = scaled(1 + Math.max(-0.1, Math.min(0.1, ((low - q) * h) / (b - q))));
+      }
+      const set = armed(f, [n], goal);
+      const until = n.t + 60 * DAY;
+      // Once it hangs in the air it comes down where it is over: the slow fall is flown only where that is the place.
+      const hung = flyUntil(set, until, { bodies: P.bodies, stop: (y) => y.well === to && hangs(y) });
+      if (!hung) return null;
+      const over = atan2Turns(hung.s.position.y, hung.s.position.x) - rotationAt(body, hung.t);
+      if (!hung.s.impact && !hung.s.landed && (down === 'any' || Math.abs(turnDiff(goal.angle!, over)) > 1.2 / body.sectors.length)) return { e: hung, node: n, angle: over };
+      const e = hung.s.impact || hung.s.landed ? hung : flyUntil(hung, until, { bodies: P.bodies });
+      if (!e) return null;
+      // Down gently, but on ground it cannot stand on: the way is good, only the place is not.
+      const r = size(e.s.position);
+      const w = TAU * spin * r;
+      const gentle = e.s.impact && size(minus(e.s.velocity, { x: (-w * e.s.position.y) / r, y: (w * e.s.position.x) / r })) < 0.03;
+      return { e, node: n, angle: e.s.landed ? e.s.landed.angle : gentle ? atan2Turns(e.s.position.y, e.s.position.x) - rotationAt(body, e.t) : null };
+    };
+    let t = here === to ? f.t + top : first;
+    let lapNo = 0;
+    // Moments tried and how far from the place they came down: a pair on either side of it closes in.
+    let before: { t: number; off: number } | null = null;
+    let other: { t: number; off: number } | null = null;
+    for (let k = 0; k < 10; k++) {
+      const r = fly(t);
+      if (r && (down === 'any' ? r.angle !== null && !r.e.s.impact : r.e.s.landed?.sector === goal.sector)) return { ok: true, node: r.node, end: bare(r.e), goal };
+      const nearby = r?.angle != null && down && down !== 'any' ? sectorOf(r.angle, body.sectors.length) : null;
+      if (r && nearby !== null && (down as ReadonlySet<number>).has(nearby) && !groundIssue(f.s, body, nearby)) {
+        // Not where it was aimed, but on ground that does as well: flown again with that as its goal.
+        const g: Goal = { ...goal, sector: nearby, angle: restPlace(body, nearby).angle };
+        const e = flyUntil(armed(f, [r.node], g), r.node.t + 60 * DAY, { bodies: P.bodies });
+        if (e?.s.landed?.sector === nearby) return { ok: true, node: r.node, end: bare(e), goal: g };
+      }
+      if (!r) {
+        if (cheap < 0.05) break;
+        t += here === to ? turn : 0.09 * lap;
+        continue;
+      }
+      if (r.angle === null && here !== to && r.e.s.impact) {
+        // A moon stood in the way, or bent it: at another hour it does not.
+        worst = r.e.well !== to ? 'dönüş yolu bir uyduya çarpıyor' : f.s.kit?.shield ? 'hava girişi araç için çok sert' : 'hava girişinde yanar: ısı kalkanı gerekir';
+        t += 0.09 * lap;
+        before = other = null;
+        continue;
+      }
+      if (r.angle === null) {
+        worst = r.e.s.impact ? (f.s.kit?.shield ? 'hava girişi araç için çok sert' : 'hava girişinde yanar: ısı kalkanı gerekir') : 'iniş tamamlanmadı';
+        break;
+      }
+      worst = 'hava girişi seçilen karoya düşmüyor: başka karo seçin';
+      const off = turnDiff(goal.angle!, r.angle);
+      if (here !== to) {
+        const now = { t, off };
+        if (before && Math.abs(off) < 0.25 && Math.abs(before.off) < 0.25 && Math.sign(off) !== Math.sign(before.off) && Math.abs(before.t - t) < 0.4 * lap) other = before;
+        else if (other && Math.sign(off) === Math.sign(other.off)) other = before && Math.sign(before.off) !== Math.sign(off) ? before : null;
+        before = now;
+        if (other) t += (Math.min(0.9, Math.max(0.1, off / (off - other.off)))) * (other.t - t);
+        else {
+          t += off / rate;
+          while (t < first) t += lap;
+        }
+      } else {
+        // Later turns come down over other ground: the turn that brings the place nearest.
+        let best = Infinity;
+        let next = 0;
+        for (let j = -lapNo; j < 60 - lapNo; j++) {
+          const miss = Math.abs(turnDiff(off, -spin * turn * j));
+          if (j !== 0 && miss < best) [best, next] = [miss, j];
+        }
+        t += next * turn;
+        lapNo += next;
+      }
+    }
+  }
+  return no(worst);
+}
+const posVel = (m: Motion): [Vec2, Vec2] => [m.position, m.velocity];
+
 const passes = (r1: Vec2, v1: Vec2, r2: Vec2, v2: Vec2): boolean => dot(r1, v1) < 0 && dot(r2, v2) > 0;
 
 /** Legs of the way between two wells: up and across and down. */
@@ -374,7 +624,7 @@ const longTop = (w: Well, rp: number): number => Math.max(rp, Math.min(0.35 * w.
 const synodic = (a: number, b: number): number => 1 / Math.max(1e-30, Math.abs(1 / a - 1 / b));
 
 /** Works a mission out for a coasting craft; `null` parts of the goal are filled in. */
-export function planMission(f0: Fly, bodies: readonly Body[], to: Well, goal: Goal, style: Style = 'economic'): PlanResult {
+export function planMission(f0: Fly, bodies: readonly Body[], to: Well, goal: Goal, style: Style = 'economic', down: Down = null): PlanResult {
   const no = (reason: string): PlanResult => ({ ok: false, reason });
   const P = new Planner(bodies);
   let f = bare(f0);
@@ -395,7 +645,25 @@ export function planMission(f0: Fly, bodies: readonly Body[], to: Well, goal: Go
     f = end;
   };
   const height = (w: Well): number => w.body.radiusKm + (w === to ? goal.altitudeKm : parkingKm(w.body));
-  if (f.well.up && !parked(f)) {
+  // ASTEROİT-1: already at a small body: all of it is flown by the engine, without a burn drawn beforehand.
+  if (f.well === to && isSmall(to.body)) {
+    const end = flyUntil(armed(f, [], goal), f.t + PATIENCE_S, { bodies });
+    if (!arrived(end, to, goal)) return no(end?.s.impact ? 'yaklaşma yüzeye çok hızlı biter' : 'yaklaşma için itici yetmiyor ya da kıskaç tutunamıyor');
+    return finish(f0, bare(end!), nodes, goal, [{ kind: goal.op === 'land' ? 'descend' : 'orbit', at: to.id, t: f.t, dvKms: 0 }]);
+  }
+  if (isSmall(to.body) && goal.op === 'land') {
+    const issue = groundIssue(f.s, to.body, goal.sector!);
+    if (issue) return no(issue);
+  }
+  // Down through the air of a planet: from an ellipse or a small body beside it there is no need of a round orbit first.
+  const aero = goal.op === 'land' && !!f.s.kit?.shield && to.env.atmosphereTopKm > to.env.surfaceKm;
+  if (aero && ((f.well.up === to && isSmall(f.well.body)) || (f.well === to && !isRound(f)))) {
+    const e = enter(P, f, to, goal, down);
+    if (!e.ok) return no(e.reason);
+    add([e.node], e.end, ['entry']);
+    return finish(f0, e.end, nodes, e.goal, legs);
+  }
+  if (f.well.up && !isSmall(f.well.body) && !parked(f)) {
     // Passing by, or on a wild ellipse: first a round orbit at its lowest point.
     const r = nearest(f.s.position, f.s.velocity, f.well.gm) > f.well.env.atmosphereTopKm + 5 ? P.round(f) : null;
     if (!r || !parked(r.end)) return no('araç şu an güvenli bir yörüngede değil; önce en alçak noktasında yavaşlatılamıyor');
@@ -405,7 +673,13 @@ export function planMission(f0: Fly, bodies: readonly Body[], to: Well, goal: Go
     const here = f.well;
     let done: { nodes: Draft[]; end: Fly } | null = null;
     // Where the way goes on to a moon, or the propellant does not reach for a round orbit, the braking stops at a long ellipse.
-    for (const long of steps.length > 1 && leg !== steps[steps.length - 1] ? [true] : [false, true]) {
+    if (isSmall(leg.to.body)) {
+      done = meetSmall(P, f, leg.to, leg.to === to ? goal : { body: leg.to.id, op: 'orbit', altitudeKm: parkingKm(leg.to.body) }, style);
+      if (!done) return no(`${leg.to.body.name} ile buluşma için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv ${dvOf(f.s).toFixed(1)} km/s)`);
+      add(done.nodes, done.end, ['meet']);
+      continue;
+    }
+    for (const long of steps.length > 1 && leg !== steps[steps.length - 1] ? [true] : aero ? [true] : [false, true]) {
     if (done) break;
     if (leg.kind === 'up') {
       const over = here.up!;
@@ -517,6 +791,7 @@ export function planMission(f0: Fly, bodies: readonly Body[], to: Well, goal: Go
     add(done.nodes, done.end, ['leave', 'capture']);
     wide = flightOrbit(f.s, f.well.gm)!.eccentricity > 0.05;
   }
+  if (isSmall(to.body)) return finish(f0, f, nodes, goal, legs);
   // At the body: the wanted height, or down to the ground.
   if (goal.op === 'orbit') {
     const r = size(f.s.position);
@@ -529,6 +804,12 @@ export function planMission(f0: Fly, bodies: readonly Body[], to: Well, goal: Go
     if (!nodes.length) return no('araç zaten bu yörüngede');
     return { ...finish(f0, f, nodes, goal, legs), ...(wide ? { wide: true as const } : {}) };
   }
+  if (aero && !isRound(f)) {
+    const e = enter(P, f, to, goal, down);
+    if (!e.ok) return no(e.reason);
+    add([e.node], e.end, ['entry']);
+    return finish(f0, e.end, nodes, e.goal, legs);
+  }
   if (flightOrbit(f.s, f.well.gm)!.eccentricity > 0.05) {
     const r = P.round(f);
     if (!r) return no(`${to.body.name} çevresinde uzun bir elips yörüngeye kadar yetiyor; iniş için gereken alçak yörüngeye itici kalmıyor`);
@@ -539,6 +820,7 @@ export function planMission(f0: Fly, bodies: readonly Body[], to: Well, goal: Go
   add([d.node], d.end, ['descend']);
   return finish(f0, d.end, nodes, goal, legs);
 }
+const isRound = (f: Fly): boolean => (flightOrbit(f.s, f.well.gm)?.eccentricity ?? 1) <= 0.05;
 const distinct = <T extends { t1: number }>(list: T[], gap: number): T[] => {
   const out: T[] = [];
   for (const x of list) if (!out.some((y) => Math.abs(y.t1 - x.t1) < gap)) if (out.push(x) >= 5) break;
@@ -546,7 +828,7 @@ const distinct = <T extends { t1: number }>(list: T[], gap: number): T[] => {
 };
 function finish(f0: Fly, end: Fly, nodes: Draft[], goal: Goal, legs: Leg[]): Plan {
   const usedKg = f0.s.fuelKg - end.s.fuelKg;
-  return { ok: true, nodes: nodes.map((n, i) => ({ ...n, id: i + 1 })), goal, end, usedKg, dvKms: availableDeltaV(end.s.dryKg + end.s.fuelKg, usedKg, engineOf(f0.s).exhaustKms), totalS: end.t - f0.t, waitS: nodes[0]!.t - f0.t, legs };
+  return { ok: true, nodes: nodes.map((n, i) => ({ ...n, id: i + 1 })), goal, end, usedKg, dvKms: availableDeltaV(end.s.dryKg + end.s.fuelKg, usedKg, engineOf(f0.s).exhaustKms), totalS: end.t - f0.t, waitS: (nodes[0]?.t ?? f0.t) - f0.t, legs };
 }
 
 /** Two burns between round orbits of one body. */
@@ -611,6 +893,7 @@ export function groundIssue(s: Spaceflight, body: Body, sector: number): string 
   const kit = s.kit;
   if (!kit) return 'ilk sondanın iniş donanımı yok';
   const mass = s.dryKg + s.fuelKg;
+  if (isSmall(body)) return gripIssue(kit, mass, body, place.slope);
   if (!touchLimit(kit, mass, place.liquid)) return place.liquid ? 'hedef sıvı: iniş dubası ya da yüzme kesesi gerekir' : kit.legsKg ? `iniş ayakları ${(kit.legsKg / 1000).toFixed(0)} t taşır, araç ${(mass / 1000).toFixed(0)} t` : 'katı zemin için iniş ayağı ya da darbeye dayanıklı kapsül gerekir';
   if (place.slope > STAND_SLOPE) return `zemin çok dik (%${Math.round(place.slope * 100)}): başka karo seçin`;
   return null;

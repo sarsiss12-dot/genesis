@@ -4,6 +4,7 @@
  * in advance from where the craft really is and takes only what arrives, within the propellant that was agreed.
  */
 import { TICK_SECONDS } from './constants';
+import { isSmall } from './approach';
 import { isDead } from './craft';
 import { colonyOf } from './life';
 import { wellsOf, type Well, type Wells } from './gravity';
@@ -18,7 +19,7 @@ import { skyLevel } from './sky';
 import { availableDeltaV, powerMode, type FlightResult, type Spaceflight } from './spaceflight';
 import { groundIssue, parkingKm, planMission, type PlanResult, type Style } from './transfer';
 import type { Body, GameState, Id, PoliticalState, Unit } from './types';
-import { READY_MAX, takeBack } from './yard';
+import { clearRoom, READY_MAX, takeBack } from './yard';
 
 /** The system as a state can reckon with it: bodies whose orbit it has measured, and those they turn round. */
 export function knownWells(state: GameState, st: PoliticalState | undefined): Wells {
@@ -41,8 +42,16 @@ export function flyFor(state: GameState, st: PoliticalState | undefined, unit: P
 const flying = (s: Spaceflight): string | null =>
   s.impact ? 'araç yüzeye çarptı' : isDead(s) ? 'araç yaşamıyor: emir alamaz' : s.ascentS !== undefined ? 'araç hâlâ kalkışta' : powerMode(s) === 'flat' ? 'araç enerjisiz: emir alamaz' : null;
 
+/** What is asked of a planner; `also`: other sectors that do as well as the named one (a way down through the air). */
+export interface Ask {
+  body: Id;
+  op: 'orbit' | 'land';
+  altitudeKm: number;
+  sector?: number;
+  also?: readonly number[];
+}
 /** Works a way out for the screen (or the computer player); nothing changes in the world. */
-export function planFor(state: GameState, issuer: Id, unitId: Id, ask: { body: Id; op: 'orbit' | 'land'; altitudeKm: number; sector?: number }, style: Style = 'economic'): PlanResult {
+export function planFor(state: GameState, issuer: Id, unitId: Id, ask: Ask, style: Style = 'economic'): PlanResult {
   const no = (reason: string): PlanResult => ({ ok: false, reason });
   const st = state.states.find((s) => s.id === issuer);
   const unit = state.units.find((u) => u.id === unitId && u.owner === issuer && u.spaceflight);
@@ -50,7 +59,7 @@ export function planFor(state: GameState, issuer: Id, unitId: Id, ask: { body: I
   return planUnit(state, st, unit, ask, style);
 }
 /** The same for a craft that need not exist yet (missionFit.ts). */
-export function planUnit(state: GameState, st: PoliticalState | undefined, unit: Pick<Unit, 'bodyId' | 'spaceflight'>, ask: { body: Id; op: 'orbit' | 'land'; altitudeKm: number; sector?: number }, style: Style = 'economic'): PlanResult {
+export function planUnit(state: GameState, st: PoliticalState | undefined, unit: Pick<Unit, 'bodyId' | 'spaceflight'>, ask: Ask, style: Style = 'economic'): PlanResult {
   const no = (reason: string): PlanResult => ({ ok: false, reason });
   if (!st || !hasTech(st, 'C_ORBIT')) return no('Yörünge prensibi araştırması gerekli');
   const s = unit.spaceflight!;
@@ -60,11 +69,12 @@ export function planUnit(state: GameState, st: PoliticalState | undefined, unit:
   const to = knownWells(state, st).by.get(ask.body);
   if (!f || !to?.up) return no('hedefin yörüngesi ölçülmedi: gözlemevi veya yakın geçiş gerekir');
   const goal = goalOf(st, to.body, ask);
-  return typeof goal === 'string' ? no(goal) : planMission(f, state.bodies, to, goal, style);
+  return typeof goal === 'string' ? no(goal) : planMission(f, state.bodies, to, goal, style, ask.also ? new Set(ask.also) : null);
 }
 /** The goal with its place on the ground, or why it cannot be one. */
 export function goalOf(st: PoliticalState | undefined, body: Body, ask: { op: 'orbit' | 'land'; altitudeKm: number; sector?: number }): Goal | string {
   const altitudeKm = Math.max(0, ask.altitudeKm);
+  if (ask.op === 'orbit' && isSmall(body)) return altitudeKm >= 0.25 * body.radiusKm && altitudeKm <= 1.5 * body.radiusKm ? { body: body.id, op: 'orbit', altitudeKm } : `küçük gövdede bekleme yüksekliği ${(0.25 * body.radiusKm).toFixed(1)}–${(1.5 * body.radiusKm).toFixed(1)} km arasında olmalı`;
   if (ask.op === 'orbit') return altitudeKm > body.atmosphereKm + 20 && altitudeKm <= 20_000 ? { body: body.id, op: 'orbit', altitudeKm } : `yörünge ${Math.ceil(body.atmosphereKm + 21)}–20.000 km arasında olmalı`;
   const sector = ask.sector;
   if (body.surfaceKind !== 'rocky') return 'bu gövdenin inilecek katı yüzeyi yok';
@@ -73,6 +83,8 @@ export function goalOf(st: PoliticalState | undefined, body: Body, ask: { op: 'o
   return { body: body.id, op: 'land', altitudeKm, sector, angle: restPlace(body, sector).angle };
 }
 
+/** Longest way without a further burn that a forecast follows (s). */
+const LONG_WAY_S = 500 * 86_400;
 export interface Forecast {
   /** Where the flight ends that was looked at; null: beyond what can be reckoned. */
   end: Fly | null;
@@ -90,8 +102,11 @@ export function forecast(state: GameState, st: PoliticalState | undefined, unit:
   delete s.result;
   if (mission) s.mission = { nodes: mission.nodes, ...(mission.goal ? { goal: mission.goal } : {}), tick: state.tick, fuelKg: f.s.fuelKg, nextId: 1, etaS: 0 };
   const last = mission?.nodes.at(-1)?.t ?? f.t;
+  const goal = mission?.goal;
+  // After its last burn a craft is there within hours; to and from small bodies it is under way for as long as the way is.
+  const wait = goal && (mission!.nodes.at(-1)?.at !== goal.body || isSmall(state.bodies.find((b) => b.id === goal.body))) ? LONG_WAY_S : 3 * 86_400;
   const o = { bodies: state.bodies, trace, ...(grain ? { grain } : {}) };
-  let e = flyUntil({ ...f, s }, mission ? last + 3 * 86_400 : f.t + onS, o);
+  let e = flyUntil({ ...f, s }, mission ? last + wait : f.t + onS, o);
   let result: FlightResult | null = null;
   if (e?.s.mission) {
     e = { ...e, s: settleMission(e.s, e.well, Math.round(e.t / TICK_SECONDS)) };
@@ -124,8 +139,9 @@ export function missionDecision(state: GameState, issuer: Id, unit: Unit, cmd: O
   const now = timeAt(state.tick);
   const { nodes } = cmd;
   if (nodes.length > MAX_NODES) return no(`en çok ${MAX_NODES} düğüm`);
-  if (nodes[0]!.t < now) return no('ilk yanmanın zamanı geçti: yeniden hesaplayın');
-  if (nodes.at(-1)!.t > now + MAX_AHEAD_S) return no('plan çok uzak bir zamana uzanıyor');
+  if (!nodes.length && !(cmd.goal && cmd.goal.body === unit.bodyId && isSmall(findBody(state, unit.bodyId)))) return no('plan boş');
+  if (nodes[0] && nodes[0].t < now) return no('ilk yanmanın zamanı geçti: yeniden hesaplayın');
+  if (nodes.length && nodes.at(-1)!.t > now + MAX_AHEAD_S) return no('plan çok uzak bir zamana uzanıyor');
   if (nodes.some((n) => n.along === 0 && n.out === 0)) return no('boş düğüm: hız değişimi yok');
   const g = cmd.goal;
   if (g) {
@@ -165,12 +181,18 @@ export function applyMission(state: GameState, unit: Unit, cmd: OrbitCommand): v
   } else if (cmd.op === 'mission') {
     const p = forecast(state, st, unit, { nodes: cmd.nodes, ...(cmd.goal ? { goal: cmd.goal } : {}) });
     const next: Spaceflight = {
-      ...s, mission: { nodes: structuredClone(cmd.nodes), ...(cmd.goal ? { goal: structuredClone(cmd.goal) } : {}), tick: state.tick, fuelKg: s.mission?.fuelKg ?? s.fuelKg, nextId: Math.max(...cmd.nodes.map((n) => n.id)) + 1, etaS: p?.end?.t ?? cmd.nodes.at(-1)!.t },
+      ...s, mission: { nodes: structuredClone(cmd.nodes), ...(cmd.goal ? { goal: structuredClone(cmd.goal) } : {}), tick: state.tick, fuelKg: s.mission?.fuelKg ?? s.fuelKg, nextId: Math.max(0, ...cmd.nodes.map((n) => n.id)) + 1, etaS: p?.end?.t ?? cmd.nodes.at(-1)?.t ?? timeAt(state.tick) },
     };
     unit.spaceflight = next;
   } else if (cmd.op === 'liftoff') {
     const { landed: _l, ...rest } = s;
-    unit.spaceflight = { ...rest, ascentS: 0 };
+    const at = findBody(state, unit.bodyId)!;
+    // Off a small body there is no ascent to fly through air: it lets go and rises by its engine into its slow orbit.
+    unit.spaceflight = isSmall(at) ? { ...rest, mission: { ...letGo(at, state.tick, s.fuelKg), etaS: timeAt(state.tick) + 6 * 3600 } } : { ...rest, ascentS: 0 };
+    if (unit.craft?.work) {
+      const { work: _w, ...idle } = unit.craft;
+      unit.craft = idle;
+    }
     unit.layer = 'orbit';
     unit.status = 'moving';
   } else if (cmd.op === 'recover') {
@@ -189,7 +211,16 @@ export function applyMission(state: GameState, unit: Unit, cmd: OrbitCommand): v
 }
 
 /** A standing craft starts by itself: one rule for the order, and for the forecast of a way back. */
-function restart(well: Well, s: Spaceflight): { ok: true; ticks: number; parked: Spaceflight } | { ok: false; reason: string } {
+const letGo = (body: Body, tick: number, fuelKg: number): Mission => ({ nodes: [], goal: { body: body.id, op: 'orbit', altitudeKm: parkingKm(body) }, tick, fuelKg, nextId: 1, etaS: 0 });
+function restart(bodies: readonly Body[], well: Well, s: Spaceflight, t: number): { ok: true; ticks: number; parked: Spaceflight } | { ok: false; reason: string } {
+  if (isSmall(well.body)) {
+    if (s.fuelKg < 1) return { ok: false, reason: 'itici bitti: yerden ayrılamaz' };
+    const { landed: _l, mission: _m, result: _r, ...free } = s;
+    const e = flyUntil({ well, t, s: { ...free, mission: letGo(well.body, 0, s.fuelKg) } }, t + 3 * 86_400, { bodies });
+    if (!e || e.well !== well || e.s.impact || e.s.mission?.fault) return { ok: false, reason: 'yerden ayrılıp yörüngeye giremiyor' };
+    const { mission: _g, ...parked } = e.s;
+    return { ok: true, ticks: Math.ceil((e.t - t) / TICK_SECONDS), parked };
+  }
   if (!s.kit?.relaunch) return { ok: false, reason: 'yerden kendi kalkamaz: kalkış motoru ve iniş ayağı gerekir' };
   if (s.landed!.liquid) return { ok: false, reason: 'sıvı üstünden motorla kalkamaz: yüzer rampa gerekir' };
   const { landed: _l, mission: _m, result: _r, ...rest } = s;
@@ -200,7 +231,7 @@ function restart(well: Well, s: Spaceflight): { ok: true; ticks: number; parked:
 export function liftoffIssue(state: GameState, unit: Unit): string | null {
   const s = unit.spaceflight!;
   if (!s.landed) return 'araç yerde değil';
-  const r = restart(wellsOf(state.bodies).by.get(unit.bodyId)!, s);
+  const r = restart(state.bodies, wellsOf(state.bodies).by.get(unit.bodyId)!, s, timeAt(state.tick));
   return r.ok ? null : r.reason;
 }
 /** Why a standing craft cannot go back to a yard here (null: it can). */
@@ -215,7 +246,19 @@ export function recoverIssue(state: GameState, st: PoliticalState, unit: Unit): 
   return null;
 }
 
-export type Return = { ok: true; needKms: number; leftKms: number; hours: number } | { ok: false; reason: string };
+export type Return = { ok: true; needKms: number; leftKms: number; hours: number; /** Own sector it comes down on (absent: only back into an orbit). */ lands?: number } | { ok: false; reason: string };
+/** Own ground a craft can come home to through the air (null: it is not made for that, or there is none): where its load has room, its depot first, then the flattest. */
+export function homeSite(st: PoliticalState | undefined, s: Spaceflight, home: Body, loadT = 0): number | null {
+  if (!st || !s.kit?.shield || !(s.kit.chuteM2 > 0) || home.atmosphereKm <= 0) return null;
+  const col = colonyOf(st, home.id);
+  let best: { sector: number; mark: number } | null = null;
+  for (const q of home.sectors) {
+    if (q.owner !== st.id || groundIssue(s, home, q.index)) continue;
+    const mark = restPlace(home, q.index).slope + ((q.buildings.storage ?? 0) || q.centre ? 0 : 1) + (loadT > 0 && col && clearRoom(st, home, col, q.index) < loadT ? 3 : 0);
+    if (!best || mark < best.mark) best = { sector: q.index, mark };
+  }
+  return best && best.sector;
+}
 /** Whether a craft that has arrived could come back to an orbit round `home` with what is left in its tank: flown, not guessed. */
 export function returnOf(state: GameState, st: PoliticalState | undefined, end: Fly, home: Body): Return {
   const no = (reason: string): Return => ({ ok: false, reason });
@@ -227,15 +270,26 @@ export function returnOf(state: GameState, st: PoliticalState | undefined, end: 
   let f = end;
   const had = end.s.fuelKg;
   if (end.s.landed) {
-    const up = restart(end.well, end.s);
+    const up = restart(state.bodies, end.well, end.s, end.t);
     if (!up.ok) return no(`tek yön: ${up.reason}`);
     f = { well: end.well, t: end.t + up.ticks * TICK_SECONDS, s: up.parked };
   }
   if (f.well === to) return { ok: true, needKms: spentKms(end.s, had - f.s.fuelKg), leftKms: spentKms(f.s, f.s.fuelKg), hours: (f.t - end.t) / 3600 };
+  // Made for it, a craft comes down at home through the air, on ground of its own; else it comes back into an orbit.
+  const site = homeSite(st, f.s, home);
+  const down = site === null ? null : planMission(f, state.bodies, to, { body: home.id, op: 'land', altitudeKm: parkingKm(home), sector: site, angle: restPlace(home, site).angle }, 'economic', 'any');
+  if (down?.ok) return { ok: true, needKms: spentKms(end.s, had - down.end.s.fuelKg), leftKms: spentKms(down.end.s, down.end.s.fuelKg), hours: (down.end.t - end.t) / 3600, lands: site! };
   const back = planMission(f, state.bodies, to, { body: home.id, op: 'orbit', altitudeKm: parkingKm(home) });
-  if (!back.ok) return no('tek yön: kalan itici dönüşe yetmiyor');
+  if (!back.ok) return no(`tek yön: ${down ? down.reason : 'kalan itici dönüşe yetmiyor'}`);
   const { s } = back.end;
   return { ok: true, needKms: spentKms(end.s, had - s.fuelKg), leftKms: spentKms(s, s.fuelKg), hours: (back.end.t - end.t) / 3600 };
+}
+/** ASTEROİT-1: most tonnes a craft could take along on a way that asks `needKms` of it, with a little left over. */
+export function loadFor(s: Spaceflight, needKms: number, roomT: number): number {
+  const ex = engineOf(s).exhaustKms;
+  let t = roomT;
+  while (t > 0 && availableDeltaV(s.dryKg + t * 1000, s.fuelKg, ex) < needKms * 1.06 + 0.03) t--;
+  return t;
 }
 const spentKms = (s: Spaceflight, kg: number): number => (kg > 0 ? availableDeltaV(s.dryKg + s.fuelKg - kg, kg, engineOf(s).exhaustKms) : 0);
 

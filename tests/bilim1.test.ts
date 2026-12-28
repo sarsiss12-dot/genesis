@@ -53,7 +53,8 @@ const sum = (p: Partial<SciencePoints>) => SCIENCE_POOLS.reduce((a, k) => a + (p
 describe('BİLİM-1 A: catalogue', () => {
   it('is valid; three trees with their own branches and start regions; ids of version 24 are all there', () => {
     expect(validateCatalog()).toEqual([]);
-    expect(TECHS).toHaveLength(41);
+    // 41 of BİLİM-1/2 and the mining of small bodies (ASTEROİT-1).
+    expect(TECHS).toHaveLength(42);
     for (const t of TREES) {
       const roots = TECHS.filter((x) => x.tree === t && !x.req.length && !x.anyOf.length);
       expect(roots.length, t).toBeGreaterThan(0);
@@ -390,7 +391,7 @@ describe('BİLİM-1 A: a real LOJİSTİK-1.1 save (version 24, written by that c
   it('keeps every technology, point, project, order, tonne and rate; a running project keeps its price', () => {
     const old = (JSON.parse(text) as { state: GameState }).state;
     const { state, migratedFrom } = loadSave(text);
-    expect([migratedFrom, state.schema]).toEqual([24, 29]);
+    expect([migratedFrom, state.schema]).toEqual([24, 30]);
     state.states.forEach((st, i) => {
       const was = old.states[i]!;
       const col = st.life!.colonies[0]!;

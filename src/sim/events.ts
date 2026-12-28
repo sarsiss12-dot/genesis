@@ -25,6 +25,10 @@ export type TickEvent =
   | { type: 'craftFrame'; stateId: Id; unitId: Id; body: Id }
   /** UZAY-ARAÇ-1: the battery or the stores of a craft run out, or nobody aboard lives. */
   | { type: 'craftAlarm'; stateId: Id; unitId: Id; alarm: 'powerLow' | 'powerOut' | 'storesLow' | 'storesOut' | 'lifeLost' }
+  /** ASTEROİT-1: a craft on a small body has read the ground, filled its hold or emptied the deposit. */
+  | { type: 'craftWork'; stateId: Id; unitId: Id; body: Id; what: 'scanned' | 'full' | 'exhausted'; res?: Resource }
+  /** ASTEROİT-1: a mining trip came home, the whole order is done, or its craft is lost. */
+  | { type: 'mineRun'; stateId: Id; run: Id; what: 'delivered' | 'done' | 'lost'; body: Id; t: number }
   /** ENDÜSTRİ-2.1: every unit (or tonne) of a final order is done. */
   | { type: 'finalDone'; stateId: Id; bodyId: Id; orderId: Id; kind: 'vehicle' | 'stock'; count: number; material?: Material }
   /** F6.0: fuel/power/life/route warning of a vehicle (on: raised; off: cleared). */

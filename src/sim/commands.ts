@@ -36,6 +36,8 @@ import { floraCap } from './biosphere';
 import { applyVehicle, vehicleCheck, vehicleShape, type VehicleCommand } from './vehicles';
 import { applyTeam, teamCheck, teamShape, type TeamCommand } from './teams';
 import { applySpace, probeCommand, probeIssue, spaceIssue, spaceShape, type ProbeCommand, type SpaceCommand } from './yard';
+import { applyMine, mineIssue, mineShape, type MineCommand } from './spaceMining';
+import { applyRun, runIssue, runShape, type RunCommand } from './mineRuns';
 import { applyOrbit, orbitDecision, orbitShape, type OrbitCommand } from './orbitOrders';
 
 export type Issuer = Id | 'host';
@@ -67,6 +69,9 @@ export type Command =
   | ProbeCommand
   | SpaceCommand
   | OrbitCommand
+  /** ASTEROİT-1: scan, drill or stop on a small body; standing orders for whole trips. */
+  | MineCommand
+  | RunCommand
   | { type: 'explore'; unitId: Id; survey?: boolean }
   | { type: 'build'; bodyId: Id; sector: number; building: BuildingType; layer?: 'surface' | 'underground'; slot?: number; tier?: ModuleTier }
   /** F6.2-02 / KOMPLEKS-1: a ready plan: found a complex with its modules (macro slot given, or the first that fits). */
@@ -153,6 +158,11 @@ export function validateShape(env: unknown): Validation {
   switch (c.type) {
     case 'orbit':
       return orbitShape(c) ? ok : fail('geçersiz yörünge emri');
+    case 'mine':
+    case 'run': {
+      const why = c.type === 'mine' ? mineShape(c) : runShape(c);
+      return why ? fail(why) : ok;
+    }
     case 'probe':
       return isSafeInt(c.bodyId) && isSafeInt(c.sector) && (c.sector as number) >= 0
         && (c.op === 'assemble' || c.op === 'cancel' || c.op === 'launch') ? ok : fail('geçersiz sonda emri');
@@ -412,6 +422,12 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       if (issuer === 'host') return fail('yörünge emrini sondanın devleti verir');
       const result = orbitDecision(state, issuer, cmd);
       return result.ok ? ok : fail(result.reason);
+    }
+    case 'mine':
+    case 'run': {
+      if (issuer === 'host') return fail('maden emrini aracın devleti verir');
+      const reason = cmd.type === 'mine' ? mineIssue(state, issuer, cmd) : runIssue(state, issuer, cmd);
+      return reason ? fail(reason) : ok;
     }
     case 'probe': {
       if (issuer === 'host') return fail('sonda emrini koloninin devleti verir');
@@ -754,6 +770,12 @@ export function applyCommand(state: GameState, env: Envelope): void {
   switch (cmd.type) {
     case 'orbit':
       if (issuer !== 'host') applyOrbit(state, issuer, cmd);
+      return;
+    case 'mine':
+      if (issuer !== 'host') applyMine(state, issuer, cmd);
+      return;
+    case 'run':
+      if (issuer !== 'host') applyRun(state, issuer, cmd);
       return;
     case 'probe':
       if (issuer !== 'host') applySpace(state, issuer, probeCommand(state, issuer, cmd) as SpaceCommand);

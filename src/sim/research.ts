@@ -90,6 +90,7 @@ export const TECHS: readonly TechDef[] = [
   T('C_FLIGHT', 'flight', 'Atmosferik uçuş', 'Uçak sınıfı: gövde, kanat ve pervane ya da canlı süzülen gövde (yeterli atmosferde). Yörüngeye çıkmaz.', { space: 420, tech: 250 }, ['C_OPTICS', 'C_VEHICLES'], ['B_MATERIALS', 'A_BIOMASS']),
   T('C_LAUNCH', 'flight', 'Basit fırlatma araştırması', 'Kara ve yüzer rampalarda mürettebatsız sonda montajı ve park yörüngesine otomatik kalkış.', { space: 300, tech: 200 }, ['C_VEHICLES', 'C_OPTICS', 'B_PROPELLANT']),
   T('C_ORBIT', 'flight', 'Yörünge prensibi', 'Sondanın yakıt ve güvenlik sınırlarıyla yerel irtifa değişimi, daireselleştirme ve manevra düğümü.', { space: 400, tech: 100 }, ['C_LAUNCH', 'C_CELESTIAL']),
+  T('C_ASTEROID', 'flight', 'Asteroit madenciliği', 'Küçük gövdelere tutunma kıskacı, zemin tarayıcı ve asteroit matkabı üretilebilir: insansız araç yörüngesi ölçülmüş bir asteroide iner, cevher çıkarır ve yükü kendi deponuza getirir.', { space: 340, tech: 220 }, ['C_ORBIT', 'B_EXTRACTION']),
   T('C_CAPSULE', 'flight', 'Basınçlı fırlatma', 'Atölyeye kapsül rampası kurulabilir: gaz basıncı küçük ve darbeye dayanıklı insansız kapsülü fırlatır; yörüngeyi kapsülün motoru tamamlar.', { space: 240, tech: 140 }, ['C_LAUNCH', 'B_ALLOYS']),
   T('C_DRIVER', 'flight', 'Elektromanyetik fırlatma', 'Rampaya elektromanyetik fırlatıcı kurulabilir: uzun ray ve enerji bankası, yükü iticiden önce elektrikle hızlandırır.', { space: 620, tech: 380 }, ['C_LAUNCH', 'B_MATERIALS', 'B_STORAGE']),
   // Gezegen

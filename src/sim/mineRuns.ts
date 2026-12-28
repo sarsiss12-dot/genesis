@@ -1,0 +1,393 @@
+/**
+ * ASTEROİT-1 D (DEC-0143): a standing order "fetch ore from there": one craft, one small body, one place to unload. Once an hour
+ * it looks at where the craft really is and gives the next order the player could give (move, refit, launch, mission, lift-off,
+ * scan, dig, recover). It has no way of its own: what is refused is written down as the reason it waits, what is paid is paid by
+ * the colony. The trip counts when the hold has been emptied into a store at home, not when the craft is back in orbit.
+ */
+import { gripIssue, isSmall, parkedAt } from './approach';
+import type { Command, Envelope } from './commands';
+import type { TickEvent } from './events';
+import { wellsOf } from './gravity';
+import { colonyOf } from './life';
+import { flyFor, forecast, groundSeen, homeSite, liftoffIssue, loadFor, planFor, recoverIssue, returnOf } from './missionOrders';
+import { restPlace } from './landing';
+import { findBody, timeAt } from './orbit';
+import { hasTech } from './researchState';
+import { skyLevel } from './sky';
+import { holdT, lodesAt, mineIssue, nextScan, roomT, tonnesIn, type Lode } from './spaceMining';
+import { groundIssue, parkingKm } from './transfer';
+import type { Body, Colony, GameState, Id, PoliticalState, Resource, Unit } from './types';
+import { RESOURCES } from './types';
+import { handOf } from './stores';
+import { wantOf } from './economy';
+import { clearRoom, moveTicks, padIssue, shopIssue, stageGone, type ReadyCraft } from './yard';
+
+export const RUNS_MAX = 8;
+/** Hours before a way that could not be worked out is asked for again. */
+const RETRY_H = 6;
+/** Propellant (kg) set aside for a hop from one tile of a small body to another. */
+const HOP_KG = 650;
+
+export interface MineRun {
+  id: Id;
+  /** The craft: its number in the yard, or as a unit while it is away. */
+  craft: Id;
+  /** Colony it works for and the body it goes to. */
+  from: Id;
+  to: Id;
+  /** Wanted ore (absent: what the colony lacks most among what was read there) and tile (absent: the best known one). */
+  res?: Resource;
+  sector?: number;
+  /** Own sector to unload at (absent: the best ground for it). */
+  site?: number;
+  /** Tonnes below which it does not start back unless the deposit is empty. */
+  minT: number;
+  repeat?: true;
+  /** The player agreed that the craft may not come back. */
+  oneWay?: true;
+  paused?: true;
+  /** On the way home with what it has. */
+  back?: true;
+  /** Tonnes in the hold that touched down at home and are being unloaded. */
+  aboard?: number;
+  /** Most it can bring home with the propellant it has left (t), worked out once on the ground there. */
+  cap?: number;
+  /** Trips unloaded and tonnes delivered. */
+  trips: number;
+  t: number;
+  /** What it does or waits for, and when a refused way is tried again. */
+  note?: string;
+  wait?: true;
+  retry?: number;
+}
+export type RunCommand = { type: 'run' } & (
+  | { op: 'start'; craft: Id; from: Id; to: Id; res?: Resource; sector?: number; site?: number; minT: number; repeat?: true; oneWay?: true }
+  | { op: 'pause' | 'resume' | 'cancel'; run: Id }
+  | { op: 'repeat'; run: Id; on: boolean }
+);
+
+const int = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) >= 0;
+export function runShape(c: Record<string, unknown>): string | null {
+  if (c.op === 'start') return int(c.craft) && int(c.from) && int(c.to) && int(c.minT) && c.minT <= 1000 && [c.sector, c.site].every((v) => v === undefined || int(v)) && (c.res === undefined || (RESOURCES as readonly unknown[]).includes(c.res)) && [c.repeat, c.oneWay].every((v) => v === undefined || v === true) ? null : 'bad mining run';
+  if (c.op === 'repeat') return int(c.run) && typeof c.on === 'boolean' ? null : 'run.run and run.on needed';
+  return (c.op === 'pause' || c.op === 'resume' || c.op === 'cancel') && int(c.run) ? null : 'unknown run order';
+}
+export function runErrors(v: unknown, state: GameState, owner: Id): string[] {
+  if (!Array.isArray(v) || !v.length || v.length > RUNS_MAX) return ['bad mining runs'];
+  const seen = new Set<unknown>();
+  return v.flatMap((r: Record<string, unknown>) => {
+    const flag = (x: unknown) => x === undefined || x === true;
+    const good = typeof r === 'object' && r !== null && int(r.id) && r.id < state.nextId && !seen.has(r.id) && int(r.craft) && [r.from, r.to].every((b) => state.bodies.some((x) => x.id === b)) && int(r.minT) && int(r.trips) && int(r.t)
+      && [r.sector, r.site, r.aboard, r.retry].every((x) => x === undefined || int(x)) && (r.cap === undefined || int(r.cap)) && (r.res === undefined || (RESOURCES as readonly unknown[]).includes(r.res)) && [r.repeat, r.oneWay, r.paused, r.back, r.wait].every(flag) && (r.note === undefined || (typeof r.note === 'string' && r.note.length <= 300));
+    seen.add(r?.id);
+    return good ? [] : [`bad mining run of ${owner}`];
+  });
+}
+
+const stOf = (state: GameState, id: Id) => state.states.find((x) => x.id === id);
+const readyOf = (col: Colony | undefined, id: Id): ReadyCraft | undefined => col?.yard?.ready.find((c) => c.id === id);
+const unitOf = (state: GameState, owner: Id, id: Id): Unit | undefined => state.units.find((u) => u.id === id && u.owner === owner && u.craft && u.spaceflight?.kit);
+
+export function runIssue(state: GameState, issuer: Id, cmd: RunCommand): string | null {
+  const st = stOf(state, issuer);
+  if (!st) return 'devlet yok';
+  if (cmd.op !== 'start') return st.runs?.some((r) => r.id === cmd.run) ? null : 'böyle bir maden görevi yok';
+  if (!hasTech(st, 'C_ASTEROID')) return 'araştırma gerekli: Asteroit madenciliği';
+  if ((st.runs?.length ?? 0) >= RUNS_MAX) return `en çok ${RUNS_MAX} maden görevi`;
+  if (st.runs?.some((r) => r.craft === cmd.craft)) return 'araç zaten bir maden görevinde';
+  const col = colonyOf(st, cmd.from);
+  const home = findBody(state, cmd.from);
+  const to = findBody(state, cmd.to);
+  if (!col || !home) return 'teslim yeri: size ait bir koloni gerekli';
+  if (!to || skyLevel(st, to) < 3) return 'hedefin yörüngesi ölçülmedi: gözlemevi veya yakın geçiş gerekir';
+  if (!isSmall(to)) return 'maden görevi yalnız asteroitlere gider';
+  if (cmd.sector !== undefined && !to.sectors[cmd.sector]) return 'hedef karo yok';
+  if (cmd.site !== undefined && home.sectors[cmd.site]?.owner !== issuer) return 'boşaltma karosu sizin değil';
+  const craft = readyOf(col, cmd.craft) ?? unitOf(state, issuer, cmd.craft);
+  const kit = craft && ('kind' in craft ? craft.spaceflight!.kit : craft.kit);
+  if (!craft?.craft || !kit) return 'böyle hazır veya uçan bir araç yok';
+  if (!kit.anchorN) return 'araçta asteroit kıskacı yok: zayıf çekimde tutunamaz';
+  const digs = !!kit.drill && holdT(craft) > 0;
+  if (!digs && !kit.scanW) return 'araçta matkap ve yük bölmesi yok';
+  if (digs && cmd.minT > holdT(craft)) return `yük bölmesi ${holdT(craft)} t alır`;
+  if (!cmd.oneWay && !(kit.shield && kit.chuteM2 > 0 && kit.legsKg > 0)) return 'araç eve inemez (ısı kalkanı, paraşüt ve iniş ayağı gerekir): tek yön olduğu ayrıca onaylanmalı';
+  return null;
+}
+export function applyRun(state: GameState, issuer: Id, cmd: RunCommand): void {
+  if (runIssue(state, issuer, cmd)) return;
+  const st = stOf(state, issuer)!;
+  if (cmd.op === 'start') {
+    const { type: _t, op: _o, ...ask } = cmd;
+    (st.runs ??= []).push({ id: state.nextId++, ...ask, trips: 0, t: 0 });
+    return;
+  }
+  const r = st.runs!.find((x) => x.id === cmd.run)!;
+  if (cmd.op === 'cancel') drop(st, r);
+  else if (cmd.op === 'pause') r.paused = true;
+  else if (cmd.op === 'resume') {
+    delete r.paused;
+    delete r.retry;
+  } else if (cmd.op === 'repeat' && cmd.on) r.repeat = true;
+  else delete r.repeat;
+}
+const drop = (st: PoliticalState, r: MineRun): void => {
+  st.runs = st.runs!.filter((x) => x !== r);
+  if (!st.runs.length) delete st.runs;
+};
+
+/** What a colony lacks of a resource, 0…1000 (nothing on hand: 1000), and how it compares deposits. */
+const wish = (st: PoliticalState, col: Colony, l: Lode): number => {
+  if (l.lock || !(l.kgH ?? 0)) return 0;
+  const want = Math.max(1, wantOf(st, col, l.res));
+  const lack = Math.max(0, want - handOf(col, l.res)) / want;
+  // A trace that would take a year to fill the hold is worth less than a rich seam of something plainer.
+  return (0.05 + lack) * Math.min(60, l.kgH!);
+};
+/** The deposit a run works on at a tile: the wanted one, else what the colony lacks most and the drill gets at. */
+export function pickLode(state: GameState, st: PoliticalState, col: Colony, body: Body, sector: number, kgH: number, res?: Resource): Lode | null {
+  const list = lodesAt(state, st, body, sector, kgH).filter((l) => !l.lock && (res === undefined || l.res === res));
+  return list.sort((a, b) => wish(st, col, b) - wish(st, col, a) || b.tonnes - a.tonnes || a.vein - b.vein)[0] ?? null;
+}
+/** The tile of a small body to go to: asked for, else one with a known deposit, else seen ground not read yet; null: none seen. */
+export function pickTile(state: GameState, st: PoliticalState, col: Colony, body: Body, s: NonNullable<Unit['spaceflight']>, r: Pick<MineRun, 'res' | 'sector'>): number | null {
+  const ok = (i: number) => groundSeen(st, body, i) && !gripIssue(s.kit, s.dryKg + s.fuelKg, body, restPlace(body, i).slope);
+  if (r.sector !== undefined) return ok(r.sector) ? r.sector : null;
+  let best: { i: number; mark: number } | null = null;
+  for (const q of body.sectors) {
+    if (!ok(q.index)) continue;
+    const l = s.kit?.drill ? pickLode(state, st, col, body, q.index, s.kit.drill.kgH, r.res) : null;
+    const unread = nextScan(st, body, q.index) === 'surface';
+    const mark = l ? 1000 * wish(st, col, l) + 100 : unread && s.kit?.scanW ? 50 - restPlace(body, q.index).slope : -1;
+    if (mark >= 0 && (!best || mark > best.mark)) best = { i: q.index, mark };
+  }
+  return best && best.i;
+}
+/** Most tonnes a craft standing there can bring home: the speed change home needs, flown empty, with what is in the tank. */
+export function homeCap(state: GameState, st: PoliticalState, u: Unit, home: Body): { t: number; why: string | null } {
+  const s = u.spaceflight!;
+  const at = flyFor(state, st, u);
+  if (!at) return { t: 0, why: 'yörünge hesaplanamıyor' };
+  const r = returnOf(state, st, at, home);
+  if (!r.ok) return { t: 0, why: r.reason };
+  if (r.lands === undefined && home.atmosphereKm > 0) return { t: 0, why: 'eve iniş yolu yok' };
+  const t = loadFor(s, r.needKms, roomT(u));
+  return { t: t + tonnesIn(u.craft!.cargo), why: t > 0 ? null : 'kalan itici yüklü dönüşe yetmez' };
+}
+
+/**
+ * The orders of this hour, at most one for each run. `check` is the common judge of orders: what it refuses is not sent, its
+ * reason is written down. What the run keeps in mind changes here; everything else only through the orders.
+ */
+export function runCommands(state: GameState, check: (env: Envelope) => string | null, events: TickEvent[]): Envelope[] {
+  const out: Envelope[] = [];
+  if (state.tick % 60 !== 30) return out;
+  for (const st of state.states) {
+    for (const r of [...(st.runs ?? [])]) {
+      if (r.paused) continue;
+      const give = (cmd: Command, note: string): void => {
+        const why = check({ issuer: st.id, cmd });
+        if (why === null) {
+          out.push({ issuer: st.id, cmd });
+          r.note = note;
+          delete r.wait;
+          delete r.retry;
+        } else {
+          r.note = why.slice(0, 300);
+          r.wait = true;
+        }
+      };
+      const wait = (note: string, hours = 0): void => {
+        r.note = note.slice(0, 300);
+        r.wait = true;
+        if (hours) r.retry = state.tick + hours * 60;
+        else delete r.retry;
+      };
+      const busy = (note: string): void => {
+        r.note = note.slice(0, 300);
+        delete r.wait;
+        delete r.retry;
+      };
+      if (r.retry !== undefined && state.tick < r.retry) continue;
+      const col = colonyOf(st, r.from);
+      const home = findBody(state, r.from);
+      const to = findBody(state, r.to);
+      const end = (what: 'done' | 'lost') => {
+        events.push({ type: 'mineRun', stateId: st.id, run: r.id, what, body: r.to, t: r.t });
+        drop(st, r);
+      };
+      if (!col || !home || !to) {
+        end('lost');
+        continue;
+      }
+      const c = readyOf(col, r.craft);
+      if (c) {
+        inYard(state, st, home, col, c, r, { give, wait, busy, end, events });
+        continue;
+      }
+      const refit = col.yard?.orders.find((o) => o.refit?.id === r.craft);
+      if (refit) {
+        if (refit.wait) wait(`kademe yenileniyor: ${refit.wait}`);
+        else busy('kalkış kademesi yenileniyor');
+        continue;
+      }
+      const u = unitOf(state, st.id, r.craft);
+      if (!u || u.spaceflight!.impact || (u.spaceflight!.kit!.living && u.spaceflight!.life?.health === 0)) {
+        end('lost');
+        continue;
+      }
+      inFlight(state, st, home, to, col, u, r, { give, wait, busy, end, events });
+    }
+  }
+  return out;
+}
+interface Say {
+  give: (cmd: Command, note: string) => void;
+  wait: (note: string, hours?: number) => void;
+  busy: (note: string) => void;
+  end: (what: 'done' | 'lost') => void;
+  events: TickEvent[];
+}
+
+function inYard(state: GameState, st: PoliticalState, home: Body, col: Colony, c: ReadyCraft, r: MineRun, say: Say): void {
+  const at = { type: 'space' as const, bodyId: home.id };
+  if (c.move) return say.busy('kalkış yerine taşınıyor');
+  if (r.aboard !== undefined) {
+    if (tonnesIn(c.craft?.cargo)) return c.wait ? say.wait(c.wait) : say.busy('yük depoya boşaltılıyor');
+    const got = r.aboard;
+    if (got) {
+      r.t += got;
+      r.trips++;
+      say.events.push({ type: 'mineRun', stateId: st.id, run: r.id, what: 'delivered', body: r.to, t: got });
+    }
+    delete r.aboard;
+    delete r.back;
+    delete r.cap;
+    // One that came home empty found nothing to dig: it does not go there again by itself.
+    if (!r.repeat || !got) return say.end('done');
+  }
+  if (c.launch) return c.wait ? say.wait(c.wait) : say.busy('kalkışa hazırlanıyor');
+  const own = home.sectors.filter((q) => q.owner === st.id);
+  const go = (ok: (i: number) => boolean, none: string, note: string): void => {
+    const near = own.filter((q) => ok(q.index)).map((q) => ({ i: q.index, t: moveTicks(state, st, home, c.sector, q.index) })).filter((x) => x.t !== null).sort((a, b) => a.t! - b.t! || a.i - b.i)[0];
+    if (near) say.give({ ...at, op: 'move', craft: c.id, sector: near.i }, note);
+    else say.wait(none);
+  };
+  if (stageGone(st, c)) {
+    const style = c.craft!.look.style;
+    const shop = (i: number) => shopIssue(st, home, home.sectors[i], style) === null;
+    if (!shop(c.sector)) return go(shop, 'kalkış kademesi yenilenecek tesis yok', 'kademe yenilemeye taşınıyor');
+    return say.give({ ...at, op: 'refit', craft: c.id, bp: c.craft!.bp }, 'kalkış kademesi yenileniyor');
+  }
+  const pad = (i: number) => padIssue(st, home, home.sectors[i]) === null;
+  if (!pad(c.sector)) return go(pad, 'çalışan fırlatma rampası yok', 'rampaya taşınıyor');
+  say.give({ ...at, op: 'launch', craft: c.id }, 'dolum ve kalkış');
+}
+
+const hoursTo = (state: GameState, etaS: number): string => {
+  const h = Math.max(0, (etaS - timeAt(state.tick)) / 3600);
+  return h < 1 ? 'bir saatten az' : h < 48 ? `~${Math.round(h)} sa` : `~${Math.round(h / 24)} gün`;
+};
+function inFlight(state: GameState, st: PoliticalState, home: Body, to: Body, col: Colony, u: Unit, r: MineRun, say: Say): void {
+  const s = u.spaceflight!;
+  const mine = { type: 'mine' as const, unitId: u.id };
+  const orbit = { type: 'orbit' as const, unitId: u.id, atTick: state.tick };
+  if (s.ascentS !== undefined) return say.busy('kalkışta');
+  if (s.mission && !s.burn && !s.land && state.tick % 720 === 30 && s.mission.goal && s.mission.goal.body !== u.bodyId) {
+    // Twice a day: does the way still lead there? A body nobody had measured may have bent it.
+    const f = forecast(state, st, u, s.mission);
+    if (f && f.result?.outcome !== 'done') return say.give({ ...orbit, op: 'cancel' }, 'yol bozuldu: yeniden hesaplanacak');
+  }
+  if (s.mission) return say.busy(`${r.back ? 'eve dönüyor' : `${to.name} yolunda`}: varış ${hoursTo(state, s.mission.etaS)}`);
+  if (s.plan || s.burn || s.land || s.order) return say.busy('manevrada');
+  if (s.landed) {
+    if (u.bodyId === home.id && (r.back || tonnesIn(u.craft!.cargo) > 0)) {
+      const why = recoverIssue(state, st, u);
+      if (why) return say.wait(why);
+      r.aboard = tonnesIn(u.craft!.cargo);
+      return say.give({ ...orbit, op: 'recover' }, 'yük boşaltmaya alınıyor');
+    }
+    if (u.bodyId !== to.id) return liftoffIssue(state, u) ? say.wait('araç başka bir yerde duruyor') : say.give({ ...orbit, op: 'liftoff' }, 'kalkıyor');
+    return onGround(state, st, home, to, col, u, r, say, mine, orbit);
+  }
+  // Free in an orbit: home with a load, or out to the body.
+  if (r.back) {
+    const site = r.site !== undefined && !groundIssue(s, home, r.site) ? r.site : homeSite(st, s, home, tonnesIn(u.craft!.cargo));
+    if (site === null) return say.wait(r.site !== undefined ? (groundIssue(s, home, r.site) ?? 'eve iniş yeri yok') : 'eve iniş yeri yok: ısı kalkanı, paraşüt, ayak ve uygun kendi karonuz gerekir', RETRY_H);
+    // Any own ground will do that has room for the load; where none has, any at all.
+    const load = tonnesIn(u.craft!.cargo);
+    const fits = (i: number) => clearRoom(st, home, col, i) >= load;
+    const also = home.sectors.filter((q) => q.owner === st.id && (fits(q.index) || !fits(site))).map((q) => q.index);
+    const p = planFor(state, st.id, u.id, { body: home.id, op: 'land', altitudeKm: parkingKm(home), sector: site, ...(r.site === undefined ? { also } : {}) });
+    if (!p.ok) return say.wait(`dönüş: ${p.reason}`, RETRY_H);
+    return say.give({ ...orbit, op: 'mission', nodes: p.nodes, goal: p.goal }, 'eve dönüyor');
+  }
+  const tile = pickTile(state, st, col, to, s, r);
+  const altitudeKm = parkingKm(to);
+  if (tile === null) {
+    if (u.bodyId === to.id && parkedAt(s, wellsOf(state.bodies).by.get(to.id)!, altitudeKm)) return say.busy('yörüngeden zemin haritalanıyor');
+    const p = planFor(state, st.id, u.id, { body: to.id, op: 'orbit', altitudeKm });
+    return p.ok ? sure(state, st, home, p.end, r, say, () => say.give({ ...orbit, op: 'mission', nodes: p.nodes, goal: p.goal }, `${to.name} yolunda`)) : say.wait(p.reason, RETRY_H);
+  }
+  const p = planFor(state, st.id, u.id, { body: to.id, op: 'land', altitudeKm, sector: tile });
+  if (!p.ok) return say.wait(p.reason, RETRY_H);
+  sure(state, st, home, p.end, r, say, () => say.give({ ...orbit, op: 'mission', nodes: p.nodes, goal: p.goal }, `${to.name} yolunda`));
+}
+/** Before it leaves home: could it come back from there? Only an agreed one-way craft goes without. */
+function sure(state: GameState, st: PoliticalState, home: Body, end: Parameters<typeof returnOf>[2], r: MineRun, say: Say, go: () => void): void {
+  // A moon it knows of but has not measured is in no reckoning, and would bend the way.
+  const loose = state.bodies.find((b) => b.kind === 'moon' && b.orbit?.parentId === home.id && [1, 2].includes(skyLevel(st, b)));
+  if (loose) return say.wait(`${loose.name} uydusunun yörüngesi ölçülmedi: yol hesabı güvenilir olmaz (gözlemevi ölçer)`, RETRY_H);
+  if (!r.oneWay) {
+    const b = returnOf(state, st, end, home);
+    if (!b.ok) return say.wait(b.reason, RETRY_H);
+    if (b.lands === undefined) return say.wait('dönüşte eve inecek yer yok', RETRY_H);
+    const least = Math.max(1, r.minT);
+    if (end.s.kit?.drill && loadFor(end.s, b.needKms, least) < least) return say.wait(`dönüşte ${least} t yük için itici kalmıyor: daha büyük depo veya daha az asgari yük gerekir`, RETRY_H);
+  }
+  go();
+}
+
+function onGround(state: GameState, st: PoliticalState, home: Body, to: Body, col: Colony, u: Unit, r: MineRun, say: Say, mine: { type: 'mine'; unitId: Id }, orbit: { type: 'orbit'; unitId: Id; atTick: number }): void {
+  const s = u.spaceflight!;
+  const at = s.landed!.sector;
+  const kit = s.kit!;
+  const work = u.craft!.work;
+  if (work) return work.wait ? say.wait(work.wait) : say.busy(work.op === 'scan' ? 'zemin okunuyor' : `kazıyor: ${tonnesIn(u.craft!.cargo)}/${r.cap ?? holdT(u)} t`);
+  const load = tonnesIn(u.craft!.cargo);
+  const next = nextScan(st, to, at);
+  if (next && kit.scanW && (next === 'surface' || !load)) return say.give({ ...mine, op: 'scan' }, 'zemin okunuyor');
+  if (next === 'surface') return say.wait('zemin okunmadı: tarayıcılı bir araç veya sonda gerekir', RETRY_H);
+  if (!kit.drill || !holdT(u)) {
+    // A scanner goes on to the next tile it has not read, as long as it can still set down there.
+    const tile = r.sector === undefined ? to.sectors.find((q) => nextScan(st, to, q.index) === 'surface' && groundSeen(st, to, q.index) && !gripIssue(kit, s.dryKg + s.fuelKg, to, restPlace(to, q.index).slope)) : undefined;
+    if (!tile || s.fuelKg < 0.08 * kit.tankKg) return say.end('done');
+    return say.give({ ...orbit, op: 'liftoff' }, 'sonraki karoya geçiyor');
+  }
+  if (r.cap === undefined && !r.oneWay) {
+    const c = homeCap(state, st, u, home);
+    if (c.t < 1) return say.wait(c.why ?? 'dönüş yolu yok', RETRY_H);
+    r.cap = c.t;
+  }
+  const cap = Math.min(holdT(u), r.cap ?? Infinity);
+  const lode = pickLode(state, st, col, to, at, kit.drill.kgH, r.res);
+  if (load < cap && roomT(u) > 0 && lode && mineIssue(state, st.id, { ...mine, op: 'dig', res: lode.res }) === null) return say.give({ ...mine, op: 'dig', res: lode.res, ...(cap < holdT(u) ? { most: cap } : {}) }, 'kazıyor');
+  if (load >= Math.max(1, Math.min(r.minT, cap)) || (load > 0 && !lode)) {
+    if (r.oneWay) return say.busy('tek yön: yük yerinde bekliyor');
+    r.back = true;
+    return say.give({ ...orbit, op: 'liftoff' }, 'yükle kalkıyor');
+  }
+  // Nothing of use here: another tile that is known or can be read, as long as what the hop burns leaves enough for the way home.
+  const later: Unit = { ...u, spaceflight: { ...s, fuelKg: Math.max(0, s.fuelKg - HOP_KG) } };
+  const hop = r.sector === undefined && pickTile(state, st, col, to, s, r) !== null;
+  if (hop && (r.oneWay || homeCap(state, st, later, home).t >= Math.max(1, r.minT))) {
+    // Every hop costs propellant: what it can bring home is worked out anew where it comes down.
+    delete r.cap;
+    return say.give({ ...orbit, op: 'liftoff' }, 'başka karoya geçiyor');
+  }
+  // Better home with an empty hold than out of propellant there.
+  if (!r.oneWay && !load && returnOf(state, st, flyFor(state, st, u)!, home).ok) {
+    r.back = true;
+    return say.give({ ...orbit, op: 'liftoff' }, hop ? 'başka karoya itici kalmadı: boş dönüyor' : 'kazılacak cevher yok: boş dönüyor');
+  }
+  say.wait(r.res ? 'aranan cevher bilinen karolarda yok ya da kilitli' : 'bilinen kazılabilir cevher yok', RETRY_H);
+}

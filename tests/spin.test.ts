@@ -61,8 +61,9 @@ describe('spin direction (F2.0-01)', () => {
       perf: '879d73f5748661b9203d9d9e447184e6bbc8aab905bd2dc5c3446aaff8524cda',
     };
     for (const [seed, hash] of Object.entries(f1)) {
+      // Without the near small bodies of ASTEROİT-1 (they come after all others: tests/asteroit1a).
       // Classic start (no pregame species): only spin, climate and species were added since F1.0.
-      expect(canonicalHash(stripNewerFields(createWorld(testConfig({ seed, meteorsPerDay: 50 })), 2)), seed).toBe(hash);
+      expect(canonicalHash(stripNewerFields(createWorld(testConfig({ seed, meteorsPerDay: 50, nearAsteroids: false })), 2)), seed).toBe(hash);
     }
   });
 
@@ -162,7 +163,7 @@ describe('save migration v2 -> v3 -> v4 (F2.0-01, F2.0-06)', () => {
     expect(JSON.parse(text).version).toBe(2);
     const { state, log, migratedFrom } = loadSave(text);
     expect(migratedFrom).toBe(2);
-    expect(state.schema).toBe(29);
+    expect(state.schema).toBe(30);
     expect(state.tick).toBe(expected.savedTick);
     expect(state.bodies.every((b) => b.spin === 1)).toBe(true);
     expect(homeOf(state).sectors.some((x) => x.excavatedSlots === expected.excavated)).toBe(true);

@@ -33,7 +33,7 @@ export function orbitShape(c: Record<string, unknown>): boolean {
   if (!whole(c.unitId) || !whole(c.atTick) || (c.maxKg !== undefined && !(typeof c.maxKg === 'number' && c.maxKg >= 0 && c.maxKg <= 1e9))) return false;
   if (c.op === 'altitude') return typeof c.altitudeKm === 'number' && c.altitudeKm > 0 && c.altitudeKm <= 2500;
   if (c.op === 'node') return limit(c.alongKms) && limit(c.radialKms) && whole(c.delayTicks) && (c.delayTicks as number) <= MAX_NODE_DELAY_TICKS;
-  if (c.op === 'mission') return validNodes(c.nodes) && (c.nodes as unknown[]).length > 0 && (c.goal === undefined || validGoalShape(c.goal)) && (c.risk === undefined || c.risk === true);
+  if (c.op === 'mission') return validNodes(c.nodes) && ((c.nodes as unknown[]).length > 0 || c.goal !== undefined) && (c.goal === undefined || validGoalShape(c.goal)) && (c.risk === undefined || c.risk === true);
   return c.op === 'cancel' || c.op === 'liftoff' || c.op === 'recover';
 }
 

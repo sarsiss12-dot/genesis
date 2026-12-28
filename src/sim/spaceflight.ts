@@ -57,6 +57,11 @@ export interface CraftKit {
   lifeDays: number;
   /** UZAY-ARAÇ-1.1: a take-off belly still attached: its dry weight and tank (both counted in the craft's), its engine. */
   boost?: { kg: number; tankKg: number; liftN: number; exhaustKms: number };
+  /** ASTEROİT-1: what its anchor holds on a small body (N); its drill (kg of rock an hour at full power, W), which
+   *  sorts what it raises aboard; its ground scanner (W while it works). */
+  anchorN?: number;
+  drill?: { kgH: number; useW: number };
+  scanW?: number;
 }
 /** In orbit the belly is let go: what is left in it goes into the craft's own tank as far as there is room, the rest falls with it. */
 export function dropBoost(s: Spaceflight): Spaceflight {
@@ -193,11 +198,12 @@ export function flightEnvironment(body: Pick<Body, 'radiusKm' | 'surfaceKind' | 
 
 const KIT_KEYS = ['thrustN', 'exhaustKms', 'liftN', 'tankKg', 'capWh', 'houseW', 'activeW', 'sunW', 'coreW', 'areaM2', 'chuteM2', 'legsKg', 'maxG', 'crew', 'lifeDays'] as const;
 const validBoost = (b: unknown, tankKg: number): boolean => rec(b) && Object.keys(b).length === 4 && num(b.kg, 1, 1e7) && num(b.tankKg, 0, tankKg) && num(b.liftN, 1, 1e12) && num(b.exhaustKms, 0.001, 100);
+const validDrill = (d: unknown): boolean => rec(d) && num(d.kgH, 1, 1e6) && num(d.useW, 1, 1e6) && Object.keys(d).length === 2;
 export function validKit(value: unknown): value is CraftKit {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
   const k = value as Record<string, unknown>;
   return KIT_KEYS.every((x) => typeof k[x] === 'number' && Number.isFinite(k[x]) && (k[x] as number) >= 0 && (k[x] as number) <= 1e12)
-    && Object.keys(k).every((x) => (KIT_KEYS as readonly string[]).includes(x) || (x === 'boost' && validBoost(k[x], k.tankKg as number)) || (['shield', 'relaunch', 'floats', 'living'].includes(x) && k[x] === true));
+    && Object.keys(k).every((x) => (KIT_KEYS as readonly string[]).includes(x) || (x === 'boost' && validBoost(k[x], k.tankKg as number)) || (x === 'anchorN' && num(k[x], 1, 1e9)) || (x === 'scanW' && num(k[x], 1, 1e6)) || (x === 'drill' && validDrill(k[x])) || (['shield', 'relaunch', 'floats', 'living'].includes(x) && k[x] === true));
 }
 
 const rec = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -210,7 +216,7 @@ const validGoal = (g: unknown): boolean => rec(g) && num(g.body, 0, 1e9) && (g.o
 export const validNodes = (list: unknown): boolean => Array.isArray(list) && list.length <= 12 && new Set(list.map((n) => (rec(n) ? n.id : null))).size === list.length
   && list.every((n, i) => rec(n) && Number.isSafeInteger(n.id) && num(n.id, 1, 1e9) && num(n.t, 0, 1e13) && num(n.along, -1000, 1000) && num(n.out, -1000, 1000) && num(n.at, 0, 1e9) && (i === 0 || (list[i - 1] as { t: number }).t < (n.t as number)));
 const validMission = (m: unknown): boolean => rec(m) && validNodes(m.nodes) && (m.goal === undefined || validGoal(m.goal)) && num(m.tick, 0, 1e12) && num(m.fuelKg, 0, 1e9) && num(m.nextId, 1, 1e9) && num(m.etaS, 0, 1e13) && flag(m.fault);
-const validLanded = (l: unknown): boolean => rec(l) && num(l.sector, 0, 1e5) && num(l.angle, 0, 1) && num(l.speedMs, 0, 1e5) && flag(l.liquid);
+const validLanded = (l: unknown): boolean => rec(l) && num(l.sector, 0, 1e5) && num(l.angle, 0, 1) && num(l.speedMs, 0, 1e5) && flag(l.liquid) && flag(l.held);
 export const validGoalShape = validGoal;
 const validResult = (x: unknown): boolean => rec(x) && (RESULT_OPS as readonly unknown[]).includes(x.op) && (x.body === undefined || num(x.body, 0, 1e9)) && num(x.targetKm, 0, 1e9) && num(x.tick, 0, 1e12) && num(x.usedKg, 0, 1e9) && num(x.dvKms, 0, 1e4)
   && (OUTCOMES as readonly unknown[]).includes(x.outcome) && [x.periKm, x.apoKm].every((v) => v === null || num(v, -1e7, 1e14));

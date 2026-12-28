@@ -22,6 +22,7 @@ export function stripNewerFields(state: unknown, toSchema: number): Record<strin
     if (toSchema < 3) delete b.spin;
     if (toSchema < 4) delete b.climate;
   }
+  if (toSchema < 30) delete (s.config as { nearAsteroids?: boolean } | undefined)?.nearAsteroids;
   if (toSchema < 4) {
     delete s.species;
     for (const x of s.states) delete x.speciesIndex;

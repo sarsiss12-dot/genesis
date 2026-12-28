@@ -4,10 +4,10 @@
  * with what the state knows. Getting there, landing and coming back are three questions with three answers.
  */
 import { sectorCenter } from './coords';
+import { isSmall } from './approach';
 import { hasLife } from './craft';
 import { launchElevation } from './yard';
-import { landingSite, planUnit, returnOf, targets } from './missionOrders';
-import type { Fly } from './mission';
+import { landingSite, loadFor, planUnit, returnOf, targets, type Return } from './missionOrders';
 import { timeAt } from './orbit';
 import { craftEnvironment, preflight, probeAtSite } from './probeFlight';
 import { climbFit, kitOf, sizesOf, spaceStats, spaceTemplates, type SpaceTemplate, type SpaceTemplateId } from './spaceDesign';
@@ -25,6 +25,8 @@ export interface Ability {
   orbitBack?: Leg;
   land?: Leg;
   landBack?: Leg;
+  /** ASTEROİT-1: tonnes a miner brings home from a small body and sets down there (0: comes back empty or not at all). */
+  loadT?: number;
 }
 type Spec = Pick<Build, 'parts' | 'style' | 'mats' | 'pieces'>;
 const legOf = (s: Spaceflight): Leg => ({ ok: true, leftKg: s.fuelKg, leftKms: availableDeltaV(s.dryKg, s.fuelKg, s.kit?.exhaustKms ?? 5) });
@@ -46,20 +48,26 @@ export function abilityOf(state: GameState, st: PoliticalState, from: Body, d: S
   if (!target || target.id === from.id) return out;
   const unit = { bodyId: from.id, spaceflight: up.parked };
   const altitudeKm = parkingKm(target);
-  const back = (end: Fly): Leg => {
-    const r = returnOf(state, st, end, from);
+  const back = (r: Return): Leg => {
     return r.ok ? { ok: true, leftKg: 0, leftKms: r.leftKms } : { ok: false, why: r.reason };
   };
   const go = planUnit(state, st, unit, { body: target.id, op: 'orbit', altitudeKm });
   if (!go.ok) return { ...out, orbit: { ok: false, why: go.reason } };
   out.orbit = { ...legOf(go.end.s), ...(go.wide ? { wide: true as const } : {}) };
-  out.orbitBack = back(go.end);
+  const home = returnOf(state, st, go.end, from);
+  out.orbitBack = back(home);
+  if (kit.drill && isSmall(target)) {
+    const r = home;
+    // What the way down, the hold and the way up again take is little there, but not nothing.
+    out.loadT = r.ok && (r.lands !== undefined || from.atmosphereKm <= 0) ? loadFor({ ...go.end.s, fuelKg: Math.max(0, go.end.s.fuelKg - 250) }, r.needKms, Math.floor(q.cargoKg / 1000)) : 0;
+  }
   const site = landingSite(st, target);
   if (target.surfaceKind === 'rocky' && site === null) return { ...out, land: { ok: false, why: 'yüzeyi görülmedi: önce bir yörünge sondası haritalamalı' } };
   const down = planUnit(state, st, unit, { body: target.id, op: 'land', altitudeKm, ...(site === null ? {} : { sector: site }) });
   if (!down.ok) return { ...out, land: { ok: false, why: down.reason } };
   out.land = legOf(down.end.s);
-  out.landBack = back(down.end);
+  // Letting go of a small body is a matter of metres a second: the way home is the one from its orbit.
+  out.landBack = isSmall(target) ? out.orbitBack : back(returnOf(state, st, down.end, from));
   return out;
 }
 
@@ -72,9 +80,13 @@ export function lacksFor(a: Ability, job: Job, target: boolean): string | null {
 }
 /** Bodies an early probe may be meant for: measured ones that turn round the same body as home does, the nearest first. */
 export const nearTargets = (state: GameState, st: PoliticalState, from: Body): Body[] =>
-  targets(state, st).filter((b) => b.id !== from.id && b.orbit && (b.orbit.parentId === from.id || (from.orbit && b.id === from.orbit.parentId) || (from.orbit && b.orbit.parentId === from.orbit.parentId)))
+  targets(state, st).filter((b) => b.id !== from.id && b.orbit && !isSmall(b) && (b.orbit.parentId === from.id || (from.orbit && b.id === from.orbit.parentId) || (from.orbit && b.orbit.parentId === from.orbit.parentId)))
     .sort((a, b) => Number(b.orbit!.parentId === from.id) - Number(a.orbit!.parentId === from.id) || a.orbit!.radiusKm - b.orbit!.radiusKm || a.id - b.id);
 
+/** Craft made to hold on to small bodies: no use anywhere else. */
+export const forStones = (id: SpaceTemplateId): boolean => id === 'sp_scan' || id === 'sp_miner';
+/** A miner whose tanks bring home this much (t) is not given bigger ones. */
+const LOAD_T = 3;
 export interface Offer {
   t: SpaceTemplate;
   size: number;
@@ -83,15 +95,18 @@ export interface Offer {
 /** Every ready craft with its tanks chosen for the target and what it then does, flown. The offer itself is `best`. */
 export function offers(state: GameState, st: PoliticalState, from: Body, style: VehicleStyle, target: Body | null, o: { cargoKg?: number; sector?: number } = {}): Offer[] {
   const jobOf = (id: SpaceTemplateId): Job => (id === 'sp_land' ? 'land' : 'orbit');
-  return spaceTemplates(state, st, from, style).filter((t) => !t.retired).map((plain) => {
+  const stone = !!target && isSmall(target);
+  return spaceTemplates(state, st, from, style).filter((t) => !t.retired && (!forStones(t.id) || !target || stone)).map((plain) => {
     let hit: Offer | null = null;
     const cargoKg = Math.min(o.cargoKg ?? 0, spaceStats({ ...plain, style }).cargoKg);
     for (let size = 0; size < sizesOf(plain.id, style); size++) {
       const t = spaceTemplates(state, st, from, style, { [plain.id]: size }).find((x) => x.id === plain.id)!;
+      // A size that asks for a material nobody makes here yet is none.
+      if (hit && t.issues.length > (hit as Offer).t.issues.length) continue;
       const ability = abilityOf(state, st, from, { ...t, style }, target, { ...o, cargoKg });
       // The first that does its job well, else the first that does it at all, else the first that gets up.
-      const rank = (a: Ability) => (!a.home.ok ? 0 : lacksFor(a, jobOf(t.id), !!target) ? 1 : a.orbit?.ok && a.orbit.wide ? 2 : 3);
-      if (!hit || rank(ability) > rank(hit.ability)) hit = { t, size, ability };
+      const rank = (a: Ability) => (!a.home.ok ? 0 : lacksFor(a, jobOf(t.id), !!target) ? 1 : (a.orbit?.ok && a.orbit.wide) || (a.loadT !== undefined && a.loadT < LOAD_T) ? 2 : 3);
+      if (!hit || rank(ability) > rank(hit.ability) || (rank(ability) === rank(hit.ability) && (ability.loadT ?? 0) > (hit.ability.loadT ?? 0))) hit = { t, size, ability };
       if (rank(ability) === 3) break;
     }
     return hit!;

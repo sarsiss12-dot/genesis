@@ -8,7 +8,7 @@ import { restOk } from '../sim/rest';
 import { capacityOf, FAMILY, footOf, inSync, MACRO_SLOTS, TOGGLE_TYPES, unitsOf } from '../sim/macro';
 import { MARK_MAX } from '../sim/raceMark';
 import { FOCI, LAB_TYPES, TEAMS_MAX, RESEARCH_QUEUE_MAX, TECH } from '../sim/research';
-import { FIT_IDS, type FitId, LOAD_FOR, LOSS_KINDS, SCIENCE_POOLS, PRODUCTS, RESOURCES, VEIN_KINDS, BUILDING_TYPES, COMPLEX_FAMILIES, LAYERS, JOBS, HARVEST_MODES, LABOR_MODES, MATERIALS, POWER_USES, ZONE_KINDS, ZONE_AUTO, ARCH_STYLES, VEHICLE_CLASSES, VEHICLE_SLOTS, VEHICLE_STYLES, type GameState, type MacroComplex, type VehicleLook, type VehicleStyle } from '../sim/types';
+import { SMALL_FAMILIES, FIT_IDS, type FitId, LOAD_FOR, LOSS_KINDS, SCIENCE_POOLS, PRODUCTS, RESOURCES, VEIN_KINDS, BUILDING_TYPES, COMPLEX_FAMILIES, LAYERS, JOBS, HARVEST_MODES, LABOR_MODES, MATERIALS, POWER_USES, ZONE_KINDS, ZONE_AUTO, ARCH_STYLES, VEHICLE_CLASSES, VEHICLE_SLOTS, VEHICLE_STYLES, type GameState, type MacroComplex, type VehicleLook, type VehicleStyle } from '../sim/types';
 import { validateConfig } from '../sim/worldgen';
 import { FIGURES, PART, statsOf } from '../sim/vehicles';
 import { BRINE, ENV_IDS, type EnvId } from '../sim/environs';
@@ -24,6 +24,8 @@ import { MAX_UNDERGROUND_SLOTS, UNDERGROUND_BUILDINGS } from '../sim/constants';
 import { BIOCHEMS, SOLVENTS, validateSpecies } from '../sim/species';
 import { MAX_BODY_ECCENTRICITY } from '../sim/orbit';
 import { validSpaceflight } from '../sim/spaceflight';
+import { validWork } from '../sim/spaceMining';
+import { runErrors } from '../sim/mineRuns';
 import { yardErrors } from '../sim/yard';
 
 const TRAITS = ['rock', 'metal', 'volcanic', 'ocean', 'ice'] as const;
@@ -97,7 +99,7 @@ export function validateState(s: unknown): string[] {
   const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   if (!isObj(s)) return ['state is not an object'];
   const st = s as unknown as GameState;
-  if (st.schema !== 29) e.push(`unsupported state schema ${String(st.schema)}`);
+  if (st.schema !== 30) e.push(`unsupported state schema ${String(st.schema)}`);
   if (!isObj(st.config)) e.push('config missing');
   else e.push(...validateConfig(st.config).map((x) => `config: ${x}`));
   if (!isInt(st.tick)) e.push('tick must be a non-negative integer');
@@ -171,6 +173,7 @@ export function validateState(s: unknown): string[] {
     // F5.1-04: veins: unique ids, valid resource/layer, ascending member sectors, a sector in at most one vein per resource and layer.
     if (b.relief !== undefined && (b.relief !== 2 || b.surfaceKind !== 'rocky')) e.push(`body ${b.id}: unknown relief version ${String(b.relief)}`);
     if (b.traits !== undefined && (!isObj(b.traits) || TRAITS.some((k) => !isInt((b.traits as never)[k]) || (b.traits as never)[k] < 0 || (b.traits as never)[k] > 1000))) e.push(`body ${b.id}: bad geological traits`);
+    if (b.family !== undefined && (b.kind !== 'asteroid' || !SMALL_FAMILIES.includes(b.family))) e.push(`body ${b.id}: unknown small-body family`);
     if (b.geology !== undefined && (![2, 3].includes(b.geology) || b.surfaceKind !== 'rocky')) e.push(`body ${b.id}: unknown geology version ${String(b.geology)}`);
     if (b.veins !== undefined) {
       const seen = new Set<string>();
@@ -289,6 +292,7 @@ export function validateState(s: unknown): string[] {
           else if (['seen', 'since'].some((q) => v[q] !== undefined && (!isInt(v[q]) || (v[q] as number) > st.tick)) || (v.since !== undefined && v.level !== 2) || (v.ranged !== undefined && (v.ranged !== true || v.since === undefined)) || (v.read !== undefined && (v.read !== true || v.level !== 3))) e.push(`state ${x.id}: bad sky record of body ${k}`);
         }
     }
+    if (x.runs !== undefined) e.push(...runErrors(x.runs, st, x.id).map((w) => `state ${x.id}: ${w}`));
     if (x.skyPlan !== undefined) {
       const p = x.skyPlan as unknown as Record<string, unknown>;
       const ok = isObj(p) && x.sky !== undefined && Object.keys(p).length > 0 && Object.keys(p).every((k) => ['target', 'scan', 'track'].includes(k)) && [p.scan, p.track].every((v) => v === undefined || v === false);
@@ -328,7 +332,7 @@ export function validateState(s: unknown): string[] {
     if (!isNum(u.angle) || u.angle < 0 || u.angle >= 1) e.push(`unit ${u.id}: angle must be in [0,1)`);
     if (!['ground', 'aircraft', 'satellite', 'scout', 'vehicle'].includes(u.kind)) e.push(`unit ${u.id}: unknown kind`);
     if (u.spaceflight !== undefined && (u.kind !== 'satellite' || u.layer !== (u.spaceflight.landed ? 'surface' : 'orbit') || !validSpaceflight(u.spaceflight) || (u.spaceflight.landed && !(u.spaceflight.landed.sector < (st.bodies.find((b) => b.id === u.bodyId)?.sectors.length ?? 0))) || (u.spaceflight.mission?.goal && !bodyIds.has(u.spaceflight.mission.goal.body)))) e.push(`unit ${u.id}: invalid physical flight`);
-    if (u.craft !== undefined && (u.spaceflight?.kit === undefined || !shipOk(u.craft) || (u.craft.home !== undefined && !isIntV(u.craft.home)))) e.push(`unit ${u.id}: invalid craft`);
+    if (u.craft !== undefined && (u.spaceflight?.kit === undefined || !shipOk(u.craft) || (u.craft.home !== undefined && !isIntV(u.craft.home)) || (u.craft.work !== undefined && (!u.spaceflight.landed || !validWork(u.craft.work))))) e.push(`unit ${u.id}: invalid craft`);
     if ((u.kind === 'vehicle') !== (u.vehicle !== undefined)) e.push(`unit ${u.id}: vehicle data exactly for vehicles`);
     else if (u.vehicle) validateVehicleUnit(u.vehicle, `unit ${u.id}`, st.states.find((x) => x.id === u.owner)?.vehicles, st.bodies.find((b) => b.id === u.bodyId)?.sectors.length ?? 0, e);
     // LOJİSTİK-1: what a vehicle weighs is what the loads aboard it weigh, to the tonne.

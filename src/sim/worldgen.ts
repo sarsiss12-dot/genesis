@@ -28,7 +28,8 @@ import { defaultFocus, newResearch, starterTechs } from './research';
 import { bodyGm } from './physics';
 import { aiVehicleStyle, newBook } from './vehicles';
 import { startSky } from './sky';
-import { ABUNDANCE_STEPS, layGeology, layStarter2 } from './geology';
+import { ABUNDANCE_STEPS, layBody, layGeology, layStarter2 } from './geology';
+import { addSmallBodies } from './smallBodies';
 import { MINE_REACH } from './mining';
 import { blockedReason } from './speciesRules';
 import { startFound, startSampled, assay, BATTERY_KWH, STARTER_PLANT_MIN_POP } from './economy';
@@ -50,6 +51,7 @@ export const DEFAULT_CONFIG: WorldConfig = {
   planetCount: 5,
   maxMoonsPerPlanet: 2,
   asteroidCount: 6,
+  nearAsteroids: true,
   stateCount: 2,
   startPopulation: 50000,
   populationScope: 'state',
@@ -74,6 +76,7 @@ export function validateConfig(c: WorldConfig): string[] {
   if (c.populationScope !== 'state' && c.populationScope !== 'planet') errors.push(`populationScope must be 'state' or 'planet'`);
   intIn('sectorsPerPlanet', c.sectorsPerPlanet, 16, 256);
   if (!Number.isFinite(c.meteorsPerDay) || c.meteorsPerDay < 0 || c.meteorsPerDay > 1000) errors.push('meteorsPerDay must be in [0, 1000]');
+  if (c.nearAsteroids !== undefined && typeof c.nearAsteroids !== 'boolean') errors.push('nearAsteroids must be boolean');
   if (typeof c.demoAssets !== 'boolean') errors.push('demoAssets must be boolean');
   if (c.species !== undefined) errors.push(...validateSpecies(c.species).errors.map((e) => `species: ${e}`));
   if (c.homeworld !== undefined && c.homeworld !== 'fitted' && c.homeworld !== 'random' && c.homeworld !== 'challenge') errors.push(`homeworld must be 'fitted', 'random' or 'challenge'`);
@@ -475,7 +478,7 @@ const heirGround = (d: SpeciesDesign, sec: Sector) => sec.owner === null && usab
   for (const u of units) u.id = id();
 
   const world: GameState = {
-    schema: 29,
+    schema: 30,
     config: { ...config },
     tick: 0,
     lifeNext: LIFE_PERIOD_TICKS,
@@ -543,6 +546,8 @@ const heirGround = (d: SpeciesDesign, sec: Sector) => sec.owner === null && usab
     }
   // LOJİSTİK-1: the start materials lie in the depots, by their size; the founders' first tile is the colony centre.
   for (const st of world.states) for (const col of st.life?.colonies ?? []) layOut(st, world.bodies.find((b) => b.id === col.bodyId)!, col, { stock: START_STOCK });
+  // ASTEROİT-1: small bodies near the planets come last, so nothing above has changed for any seed.
+  if (speciesMode) for (const b of addSmallBodies(world)) layBody(world, b);
   return world;
 }
 

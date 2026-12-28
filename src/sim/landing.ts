@@ -27,6 +27,8 @@ export interface Landed {
   angle: number;
   speedMs: number;
   liquid?: true;
+  /** ASTEROİT-1: held by its anchor on a small body. */
+  held?: true;
 }
 
 const size = (v: Vec2): number => Math.sqrt(v.x * v.x + v.y * v.y);

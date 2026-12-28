@@ -43,6 +43,10 @@ export interface SpaceFig {
   days?: number;
   /** A take-off belly: propellant with its own lift engine; it is let go once the craft is in orbit. */
   boost?: true;
+  /** ASTEROİT-1: hold on a small body (N); drill (kg of rock an hour at full power, sorted aboard; W); ground scanner (W). */
+  anchorN?: number;
+  drill?: { kgH: number; useW: number };
+  scanW?: number;
 }
 
 const S = (id: string, slot: VehicleSlot, style: VehicleStyle, name: string, cost: MaterialMap, work: number, sp: SpaceFig, extra: Partial<PartDef> = {}): PartDef =>
@@ -52,6 +56,7 @@ const B = 'biological' as const;
 
 export const SPACE_PARTS: readonly PartDef[] = [
   S('s_frame', 'hull', M, 'Kafes gövde', { steel: 2, components: 1 }, 300, { kg: 900, ratedKg: 130_000, maxG: 60, areaM2: 2 }),
+  S('s_truss', 'hull', M, 'Güçlendirilmiş kafes gövde', { steel: 4, components: 1 }, 440, { kg: 1250, ratedKg: 280_000, maxG: 50, areaM2: 2.6 }, { tech: 'C_ORBIT' }),
   S('s_sealed', 'hull', M, 'Basınçlı gövde', { steel: 5, components: 2 }, 620, { kg: 1900, ratedKg: 260_000, maxG: 45, areaM2: 4, sealed: true }),
   S('s_tough', 'hull', M, 'Darbeye dayanıklı kapsül', { steel: 5, refractory: 2, components: 1 }, 420, { kg: 1400, ratedKg: 90_000, maxG: 900, areaM2: 0.35 }, { tech: 'B_REFINING' }),
   S('s_engine', 'drive', M, 'Kimyasal roket', { steel: 1, components: 2 }, 320, { kg: 700, liftN: 2_600_000, thrustN: 100_000, exhaustKms: 5, burns: 'fuel' }),
@@ -72,9 +77,15 @@ export const SPACE_PARTS: readonly PartDef[] = [
   S('s_chute', 'protect', M, 'Paraşüt', { components: 1 }, 60, { kg: 160, chuteM2: 1400 }, { extra: true }),
   S('s_legs', 'drive', M, 'İniş ayakları', { steel: 1 }, 80, { kg: 260, legsKg: 60_000 }, { extra: true }),
   S('s_floats', 'drive', M, 'İniş dubaları', { steel: 1 }, 80, { kg: 320, legsKg: 40_000, floats: true }, { extra: true }),
+  S('s_stage', 'tank', M, 'Kalkış kademesi (100 t, yörüngede kopar)', { steel: 3, components: 1 }, 520, { kg: 2400, propKg: 100_000, liftN: 2_800_000, exhaustKms: 5, boost: true }, { extra: true, tech: 'C_ORBIT' }),
+  S('s_stage_l', 'tank', M, 'Büyük kalkış kademesi (160 t, yörüngede kopar)', { steel: 5, components: 2 }, 780, { kg: 3800, propKg: 160_000, liftN: 4_600_000, exhaustKms: 5, boost: true }, { extra: true, tech: 'C_ORBIT' }),
+  S('s_anchor', 'drive', M, 'Asteroit kıskacı', { steel: 1, components: 1 }, 90, { kg: 150, anchorN: 60_000 }, { extra: true, tech: 'C_ASTEROID' }),
+  S('s_scan', 'sensor', M, 'Zemin tarayıcı ve numune kolu', { components: 2 }, 120, { kg: 110, scanW: 180 }, { extra: true, tech: 'C_ASTEROID' }),
+  S('s_drill', 'sensor', M, 'Asteroit matkabı ve ayırıcı', { steel: 1, components: 2 }, 260, { kg: 380, drill: { kgH: 420, useW: 500 } }, { extra: true, tech: 'C_ASTEROID' }),
   S('s_cabin', 'life', M, 'Mürettebat kabini (2 kişi)', { steel: 2, components: 2 }, 360, { kg: 1500, crew: 2, days: 40, useW: 420 }, { tech: 'A_EXOBIO' }),
 
   S('o_shell', 'hull', B, 'Canlı kabuk gövde', { biomass: 4, silicate: 1 }, 380, { kg: 1050, ratedKg: 130_000, maxG: 160, areaM2: 2.2 }),
+  S('o_rib', 'hull', B, 'Kaburgalı kabuk gövde', { biomass: 7, silicate: 2 }, 540, { kg: 1450, ratedKg: 280_000, maxG: 90, areaM2: 2.9 }, { tech: 'C_ORBIT' }),
   S('o_womb', 'hull', B, 'Basınçlı manto gövde', { biomass: 9, carbon: 2 }, 760, { kg: 2200, ratedKg: 260_000, maxG: 70, areaM2: 4.4, sealed: true }),
   S('o_spore', 'hull', B, 'Spor kapsülü', { biomass: 2, silicate: 2 }, 260, { kg: 700, ratedKg: 60_000, maxG: 1200, areaM2: 0.3 }, { tech: 'A_BIOMASS' }),
   S('o_jet', 'drive', B, 'Metabolik jet', { biomass: 3, silicate: 1 }, 360, { kg: 820, liftN: 2_800_000, thrustN: 90_000, exhaustKms: 4.7, burns: 'biomass' }),
@@ -87,6 +98,7 @@ export const SPACE_PARTS: readonly PartDef[] = [
   S('o_sac', 'tank', B, 'İtici kesesi (40 t)', { biomass: 3 }, 120, { kg: 780, propKg: 40_000 }),
   S('o_sac_l', 'tank', B, 'Büyük itici kesesi (100 t)', { biomass: 6, carbon: 1 }, 240, { kg: 1750, propKg: 100_000 }),
   S('o_stage', 'tank', B, 'Kalkış karnı (100 t, yörüngede kopar)', { biomass: 9, silicate: 1, carbon: 1 }, 600, { kg: 2620, propKg: 100_000, liftN: 2_800_000, exhaustKms: 4.7, boost: true }, { extra: true, tech: 'A_BIOMASS' }),
+  S('o_stage_l', 'tank', B, 'Büyük kalkış karnı (160 t, yörüngede kopar)', { biomass: 14, silicate: 2, carbon: 1 }, 900, { kg: 4100, propKg: 160_000, liftN: 4_600_000, exhaustKms: 4.7, boost: true }, { extra: true, tech: 'A_BIOMASS' }),
   S('o_pouch', 'tank', B, 'Yük kesesi (5 t)', { biomass: 2 }, 100, { kg: 420, cargoKg: 5000 }),
   S('o_eyes', 'sensor', B, 'Sinir düğümü ve gözler', { biomass: 1, components: 1 }, 80, { kg: 80, useW: 3 }, { sight: 0 }),
   S('o_keen', 'sensor', B, 'Kristal dev göz', { biomass: 2, ceramic: 1 }, 150, { kg: 240, useW: 16 }, { sight: 1, tech: 'C_OPTICS' }),
@@ -94,6 +106,9 @@ export const SPACE_PARTS: readonly PartDef[] = [
   S('o_veil', 'protect', B, 'Süzülme zarı', { biomass: 2 }, 70, { kg: 170, chuteM2: 1500 }, { extra: true }),
   S('o_limbs', 'drive', B, 'İniş uzuvları', { biomass: 2 }, 90, { kg: 300, legsKg: 60_000 }, { extra: true }),
   S('o_bladder', 'drive', B, 'Yüzme kesesi', { biomass: 2 }, 90, { kg: 300, legsKg: 45_000, floats: true }, { extra: true }),
+  S('o_grip', 'drive', B, 'Tutunma kökü', { biomass: 2 }, 100, { kg: 170, anchorN: 50_000 }, { extra: true, tech: 'C_ASTEROID' }),
+  S('o_feel', 'sensor', B, 'Yankı duyargası ve numune iğnesi', { biomass: 1, components: 1 }, 130, { kg: 130, scanW: 120 }, { extra: true, tech: 'C_ASTEROID' }),
+  S('o_borer', 'sensor', B, 'Asitli kemirgen kök ve süzgeç', { biomass: 3, silicate: 1 }, 290, { kg: 430, drill: { kgH: 340, useW: 330 } }, { extra: true, tech: 'C_ASTEROID' }),
   S('o_gut', 'life', B, 'Kapalı besin döngüsü', { biomass: 2 }, 120, { kg: 300, days: 150 }),
   S('o_nest', 'life', B, 'Mürettebat yuvası (2 kişi)', { biomass: 5, carbon: 1 }, 420, { kg: 1700, crew: 2, days: 45, useW: 260 }, { tech: 'A_EXOBIO' }),
 ];
@@ -101,12 +116,14 @@ export const SPACE_PARTS: readonly PartDef[] = [
 /** Where a further module may be fixed (pieces.ts reads it into its own table). */
 export const SPACE_WORK: Readonly<Record<string, { slot: 'tank' | 'sensor' | 'protect' | 'drive' | 'power'; on: readonly MountSpot[] }>> = Object.fromEntries(
   ([
-    [['s_tank_s', 's_tank', 's_tank_l', 'o_sac_s', 'o_sac', 'o_sac_l', 'o_stage'], 'tank', ['belly', 'top', 'side']],
+    [['s_tank_s', 's_tank', 's_tank_l', 'o_sac_s', 'o_sac', 'o_sac_l', 'o_stage', 's_stage', 'o_stage_l', 's_stage_l'], 'tank', ['belly', 'top', 'side']],
     [['s_bay', 'o_pouch'], 'tank', ['top', 'belly', 'side']],
     [['s_eye', 's_scope', 'o_eyes', 'o_keen'], 'sensor', ['top', 'nose']],
     [['s_chute', 'o_veil'], 'protect', ['top', 'nose']],
     [['s_shield', 's_plate', 'o_char'], 'protect', ['nose']],
     [['s_legs', 's_floats', 'o_limbs', 'o_bladder'], 'drive', ['tail']],
+    [['s_anchor', 'o_grip'], 'drive', ['belly', 'tail']],
+    [['s_scan', 'o_feel', 's_drill', 'o_borer'], 'sensor', ['belly', 'nose']],
     [['s_cells', 's_solar', 's_solar_d', 's_core', 'o_fat', 'o_leaf', 'o_chemo'], 'power', ['side', 'top']],
   ] as const).flatMap(([ids, slot, on]) => ids.map((id) => [id, { slot, on }])),
 );
@@ -122,6 +139,9 @@ export function spaceMount(part: string | undefined): Box | null {
     case 's_tank_l':
     case 'o_sac_l':
     case 'o_stage':
+    case 's_stage':
+    case 'o_stage_l':
+    case 's_stage_l':
       return { x: -110, y: -190, w: 600, h: 400 };
     case 's_bay':
     case 'o_pouch':
@@ -144,6 +164,15 @@ export function spaceMount(part: string | undefined): Box | null {
     case 'o_limbs':
     case 'o_bladder':
       return { x: -560, y: 400, w: 130, h: 1500 };
+    case 's_anchor':
+    case 'o_grip':
+      return { x: -330, y: -90, w: 130, h: 280 };
+    case 's_scan':
+    case 'o_feel':
+      return { x: 230, y: -60, w: 90, h: 220 };
+    case 's_drill':
+    case 'o_borer':
+      return { x: 330, y: -90, w: 120, h: 380 };
     case 's_cells':
     case 's_core':
     case 'o_fat':

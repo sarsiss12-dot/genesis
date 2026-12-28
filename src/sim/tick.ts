@@ -11,6 +11,8 @@ import { updateUnits } from './units';
 import { updateLife } from './life';
 import { updateEconomy } from './economy';
 import { aiCommands } from './ai';
+import { runCommands } from './mineRuns';
+import { craftHour } from './spaceMining';
 
 export function step(state: GameState, commands: readonly Envelope[] = []): TickEvent[] {
   const events: TickEvent[] = [];
@@ -34,6 +36,12 @@ export function step(state: GameState, commands: readonly Envelope[] = []): Tick
   // submitted ones (a host takeover in this tick already stops them; deterministic order).
   const ai = aiCommands(state);
   if (ai.length) run(ai);
+  // ASTEROİT-1: standing mining orders give the same commands, once an hour, after everybody's own.
+  const trips = runCommands(state, (env) => {
+    const v = validateCommand(state, env);
+    return v.ok ? null : v.reason;
+  }, events);
+  if (trips.length) run(trips);
   updateUnits(state, events);
   spawnRandomMeteors(state, events);
   processMeteors(state, events);
@@ -42,6 +50,7 @@ export function step(state: GameState, commands: readonly Envelope[] = []): Tick
   const hour = updateLife(state, events);
   // F4.0-02..07: then the local economy of that hour (orders, grid, mining, recipes, zones).
   if (hour >= 0) updateEconomy(state, hour, events);
+  if (hour >= 0) craftHour(state, events);
   // F5.1-01: last-seen memory of other states' units, from live sight only.
   if (hour >= 0) updateSeen(state);
   return events;

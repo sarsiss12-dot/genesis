@@ -394,6 +394,11 @@ describe('UZA1-04 controlled landing', () => {
     expect(back).toMatchObject({ sector: own, fuelKg: Math.floor(left) });
     const got = () => (h.col.stores.find((q) => q.sector === own)?.stock.components ?? 0) + (h.col.yard!.ready[0]!.craft!.cargo.components ?? 0);
     expect(got()).toBeGreaterThanOrEqual(3);
+    // ASTEROİT-1: the store there is full (the fixture's heaps), so the load waits aboard and says so; with room it goes in.
+    h.s.run(60);
+    expect(h.col.yard!.ready[0]!).toMatchObject({ wait: expect.stringMatching(/yer yok/), craft: { cargo: { components: 3 } } });
+    for (const q of h.col.stores) q.stock = {};
+    delete h.col.loads;
     h.s.run(60);
     expect(h.col.yard!.ready[0]!.craft!.cargo).toEqual({});
   });

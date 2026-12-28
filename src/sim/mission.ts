@@ -5,7 +5,8 @@
  */
 import { TICK_SECONDS } from './constants';
 import { meanW, stepLife, withPower } from './craft';
-import { settleFrame, type Well, type Wells } from './gravity';
+import { approachMinute, approachOver, isSmall, untilBrake } from './approach';
+import { settleFrame, smallWell, type Well, type Wells } from './gravity';
 import { coast, nearest } from './kepler';
 import { landMinute, type Landed, type Landing } from './landing';
 import { startForDeltaV } from './orbitManeuver';
@@ -56,6 +57,14 @@ export interface Fly {
   s: Spaceflight;
 }
 
+/** The small body a craft without burns ahead is flown to by hand (approach.ts), or null. */
+function nearing(s: Spaceflight, w: Well): Well | null {
+  const g = s.mission?.goal;
+  if (!g || s.mission!.nodes.length || s.burn || s.landed || (s.mission!.fault && w.id !== g.body)) return null;
+  if (w.id === g.body) return isSmall(w.body) ? w : null;
+  return w.small.length ? (smallWell(w, g.body) ?? null) : null;
+}
+
 /** Everything that acts on a craft in a well: gravity, ground, air, and what its cells make there. */
 export function wellEnvironment(w: Well, s: Pick<Spaceflight, 'kit'>, inputW = 0): FlightEnvironment {
   return withPower(w.up ? craftEnvironment(w.body, s) : w.env, inputW);
@@ -94,6 +103,8 @@ export function missionMinute(f: Fly, env: FlightEnvironment): Spaceflight | nul
     const m = s.mission;
     const node = m?.nodes[0];
     if (!m || !node || node.t >= end) {
+      const to = nearing(s, f.well);
+      if (to) return approachMinute(s, f.well, to, env, m!.goal!, now, left);
       // A landing that lost its engine before the way led to the ground is over: it goes on round the body.
       if (s.land && (s.fuelKg < 0.01 || s.powerWh === 0) && (flightOrbit(s, f.well.gm)?.periapsisKm ?? 0) > Math.max(env.atmosphereTopKm, env.surfaceKm + 15)) {
         const { land: _l, ...up } = s;
@@ -117,7 +128,7 @@ export function settleMission(s: Spaceflight, w: Well, tick: number, why?: 'canc
   const orbit = s.impact || s.landed ? null : flightOrbit(s, w.gm);
   const usedKg = Math.max(0, m.fuelKg - s.fuelKg);
   const kept = !!orbit && orbit.apoapsisKm !== null && orbit.periapsisKm > w.env.atmosphereTopKm && orbit.apoapsisKm < w.soiKm;
-  const met = !m.goal ? !m.fault : m.goal.op === 'land' ? !!s.landed && s.landed.sector === m.goal.sector : w.id === m.goal.body && kept;
+  const met = !m.goal ? !m.fault : m.goal.op === 'land' ? !!s.landed && s.landed.sector === m.goal.sector : w.id === m.goal.body && kept && !(m.fault && isSmall(w.body));
   const outcome = s.impact ? 'lost' : (why ?? (s.powerWh === 0 ? 'power' : met ? 'done' : 'missed'));
   const result: FlightResult = {
     op: !m.goal ? 'node' : m.goal.op === 'land' ? 'land' : 'transfer', targetKm: m.goal?.altitudeKm ?? 0, outcome,
@@ -130,12 +141,23 @@ export function settleMission(s: Spaceflight, w: Well, tick: number, why?: 'canc
   return next;
 }
 /** Whether nothing of a mission is left to do. */
-export const missionOver = (s: Spaceflight, w: Well): boolean => {
+export const missionOver = (s: Spaceflight, w: Well, t = 0): boolean => {
   const m = s.mission;
   if (!m) return false;
   if (s.impact || s.landed) return true;
   if (m.nodes.length || s.burn) return false;
-  return !!m.fault || m.goal?.op !== 'land' || m.goal.body !== w.id;
+  if (m.goal && (isSmall(w.body) ? w.id === m.goal.body : smallWell(w, m.goal.body))) return approachOver(s, w, m.goal);
+  if (m.fault || !m.goal) return true;
+  if (m.goal.op !== 'land' && !ahead(w, m.goal.body)) return true;
+  // On its way to where it is to come down (ASTEROİT-1: from a small body straight into the air), until long after its time.
+  return m.goal.body !== w.id && (!coming(w, m.goal.body) || (m.etaS > 0 && t > m.etaS + 20 * 86_400));
+};
+/** Whether a craft in this well can still fall into that of the body: it turns round the same one, or round this. */
+const coming = (w: Well, body: Id): boolean => w.up?.id === body || w.down.some((c) => c.id === body) || ahead(w, body);
+/** Whether a small body is met further out: it turns round what this well lies in. */
+const ahead = (w: Well, body: Id): boolean => {
+  for (let at: Well | null = w.up; at; at = at.up) if (smallWell(at, body)) return true;
+  return false;
 };
 
 /**
@@ -147,16 +169,17 @@ export function flyMinute(f: Fly, env: FlightEnvironment, skip?: Id): Fly | null
   if (!s) return null;
   const t = f.t + TICK_SECONDS;
   if (s.impact || s.landed) return { well: f.well, t, s };
-  const moved = settleFrame(f.well, s, t, skip);
+  const aim = s.mission?.goal?.body;
+  const moved = settleFrame(f.well, s, t, skip, aim);
   if (!moved) return { well: f.well, t, s };
-  if (!f.s.burn && !s.burn && f.s.mission?.nodes[0]?.id === s.mission?.nodes[0]?.id && !s.land) {
+  if (!nearing(f.s, f.well) && !f.s.burn && !s.burn && f.s.mission?.nodes[0]?.id === s.mission?.nodes[0]?.id && !s.land) {
     let lo = 0;
     let hi = TICK_SECONDS;
     let at: { well: Well; s: Spaceflight } | null = null;
     for (let k = 0; k < 32; k++) {
       const mid = (lo + hi) / 2;
       const m = stepFlight(f.s, env, mid);
-      const over = m && settleFrame(f.well, m, f.t + mid, skip);
+      const over = m && settleFrame(f.well, m, f.t + mid, skip, aim);
       if (over && over.well === moved.well) {
         hi = mid;
         at = { well: over.well, s: { ...m, ...over.motion } };
@@ -168,12 +191,16 @@ export function flyMinute(f: Fly, env: FlightEnvironment, skip?: Id): Fly | null
   return { well: moved.well, t, s: { ...s, ...moved.motion } };
 }
 
+/** Height (km over the mean ground) under which a craft that is to land is watched by the minute: it steers below 60 km. */
+const WATCH_KM = 90;
 /** Whole minutes for which a craft certainly meets nothing: no air or ground, no edge of a well, no burn. */
 function quiet(f: Fly, w: Well, skip?: Id): number {
   const { s, t } = f;
-  if (s.burn || s.land || (s.mission && !s.mission.nodes.length && s.mission.goal?.op === 'land')) return 0;
   const r = size(s.position);
-  const top = w.env.atmosphereTopKm;
+  // A way down is flown by the minute; far out on a long way in there is nothing to steer yet.
+  const down = !!s.mission && !s.mission.nodes.length && s.mission.goal?.op === 'land' && s.mission.goal.body === w.id;
+  if (s.burn || s.land || (down && (isSmall(w.body) || r < w.env.surfaceKm + WATCH_KM))) return 0;
+  const top = down ? Math.max(w.env.atmosphereTopKm, w.env.surfaceKm + WATCH_KM) : w.env.atmosphereTopKm;
   if (r <= top) return 0;
   const v2 = dot(s.velocity, s.velocity);
   const low = nearest(s.position, s.velocity, w.gm);
@@ -193,6 +220,10 @@ function quiet(f: Fly, w: Well, skip?: Id): number {
   }
   const node = s.mission?.nodes[0];
   if (node) time = Math.min(time, node.t - t);
+  else {
+    const to = nearing(s, w);
+    if (to) time = Math.min(time, to === w ? 0 : untilBrake(s, w, to, t));
+  }
   return time === Infinity ? 1e9 : Math.floor(time / TICK_SECONDS);
 }
 const into2 = (c: Well, t: number): Vec2 => relativeOrbitPosition(c.body.orbit!, t);
@@ -280,7 +311,7 @@ export function flyUntil(start: Fly, until: number, o: FlyOptions): Fly | null {
     if (!next) return null;
     f = next;
     mark();
-    if (f.s.mission && missionOver(f.s, f.well)) return f;
+    if (f.s.mission && missionOver(f.s, f.well, f.t)) return f;
   }
   return f;
 }

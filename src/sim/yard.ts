@@ -15,7 +15,7 @@ import { kitOf, spaceStats } from './spaceDesign';
 import { designIssues, facilityOf, latest, lookOf, retrofitCost, spaceDesigns } from './vehicles';
 import { hasTech } from './researchState';
 import { haulTicks, roadsOf } from './haul';
-import { addTo, askAt, askMore, book, giveBack, lies, pairs, tileStore, useAt } from './stores';
+import { addTo, askAt, askMore, book, giveBack, lies, pairs, placeOn, roomOf, tileStore, useAt } from './stores';
 import { KG_PER_TONNE, validKit, type CraftKit, type Spaceflight } from './spaceflight';
 import { MATERIALS } from './types';
 import type { Body, Colony, GameState, Id, Material, MaterialMap, PoliticalState, Sector, Unit, VehicleLook, VehicleStyle } from './types';
@@ -289,14 +289,16 @@ export function spaceIssue(state: GameState, issuer: Id, cmd: SpaceCommand): str
   if (!craft) return 'böyle hazır bir araç yok';
   if (cmd.op === 'hold') return craft.launch ? null : 'kalkış emri verilmemiş';
   if (craft.move) return 'araç taşınıyor';
-  if (cmd.op === 'scrap') return craft.launch ? 'önce kalkış emrini durdurun' : null;
+  const held = craft.craft ? tonnes(craft.craft.cargo) : 0;
+  const crowded = (cmd.op === 'scrap' || cmd.op === 'refit') && held > 0 && !craft.move && held > clearRoom(st, body, col, craft.sector) ? 'depoda yer yok: önce yük boşaltılmalı' : null;
+  if (cmd.op === 'scrap') return craft.launch ? 'önce kalkış emrini durdurun' : crowded;
   if (cmd.op === 'refit') {
     if (craft.launch) return 'önce kalkış emrini durdurun';
     if (!craft.craft) return 'ilk sonda sabit bir tasarımdır, yenilenemez';
     if ((col.yard?.orders.length ?? 0) >= YARD_MAX) return `montaj sırası dolu (${YARD_MAX})`;
     const bp = latest(st.vehicles!, cmd.bp);
-    if (bp && bp.id === craft.craft.bp && bp.rev === craft.craft.rev) return 'araç zaten bu revizyonda';
-    return designWhy(state, st, body, cmd.bp, craft.sector);
+    if (bp && bp.id === craft.craft.bp && bp.rev === craft.craft.rev && !stageGone(st, craft)) return 'araç zaten bu revizyonda';
+    return crowded ?? designWhy(state, st, body, cmd.bp, craft.sector);
   }
   if (cmd.op === 'load') {
     if (!craft.kit) return 'ilk sondanın iticisi paketlidir ve yük bölmesi yoktur';
@@ -316,6 +318,15 @@ export function spaceIssue(state: GameState, issuer: Id, cmd: SpaceCommand): str
   const via = cmd.via ?? 'pad';
   return launcherIssue(st, body, body.sectors[craft.sector], via) ?? flightIssue(state, body, craft, via);
 }
+
+/** Whether a craft came back without the take-off stage its plan has: a new one is built on, and paid for, as a rebuild. */
+export const stageGone = (st: PoliticalState, c: Pick<ReadyCraft, 'craft' | 'kit'>): boolean => {
+  const bp = c.craft && !c.kit?.boost ? latest(st.vehicles!, c.craft.bp) : undefined;
+  return !!bp && !!spaceStats(bp).boost;
+};
+/** Room (t) where the hold of a craft would be cleared to. */
+/** Tonnes the store a craft on this sector unloads into still takes. */
+export const clearRoom = (st: PoliticalState, body: Body, col: Colony, sector: number): number => Math.max(0, roomOf(st, body, col, placeOn(st, body, sector), sector));
 
 /** Pumps a craft dry and clears its hold onto its sector. */
 function empty(st: PoliticalState, body: Body, col: Colony, c: ReadyCraft): void {
@@ -485,9 +496,14 @@ function loadHour(st: PoliticalState, body: Body, col: Colony, c: ReadyCraft): b
       addTo(back, fuel, over);
     }
   }
+  // ASTEROİT-1: a hold is cleared only as far as the store there has room; the rest waits aboard.
+  let room = c.want && tonnes(cargo) ? clearRoom(st, body, col, c.sector) : 0;
+  let stuck = false;
   if (c.want) for (const [m, t] of pairs(cargo)) {
-    const over = t - (c.want[m] ?? 0);
+    const over = Math.min(room, t - (c.want[m] ?? 0));
+    if (t > (c.want[m] ?? 0) && over < t - (c.want[m] ?? 0)) stuck = true;
     if (over <= 0) continue;
+    room -= over;
     addTo(back, m, over);
     cargo[m] = t - over;
     if (!cargo[m]) delete cargo[m];
@@ -507,9 +523,10 @@ function loadHour(st: PoliticalState, body: Body, col: Colony, c: ReadyCraft): b
     if (t > got) askAt(st, body, col, c.sector, m, t - got);
   }
   const left = pairs(lacks(c));
-  if (left.length) c.wait = left[0]![0] === fuel ? `itici doluyor: ${Math.floor(c.fuelKg / KG_PER_TONNE)}/${fillOf(c)} t` : 'yük bekleniyor';
+  if (stuck) c.wait = 'depoda yer yok: yük araçta bekliyor';
+  else if (left.length) c.wait = left[0]![0] === fuel ? `itici doluyor: ${Math.floor(c.fuelKg / KG_PER_TONNE)}/${fillOf(c)} t` : 'yük bekleniyor';
   else delete c.wait;
-  return !left.length;
+  return !left.length && !stuck;
 }
 
 function assemble(state: GameState, st: PoliticalState, body: Body, col: Colony, o: YardOrder, staff: YardStaff, grid: GridResult): void {
@@ -619,6 +636,9 @@ function launchHour(state: GameState, st: PoliticalState, body: Body, col: Colon
 }
 function depart(state: GameState, st: PoliticalState, body: Body, col: Colony, craft: ReadyCraft, flight: Spaceflight, food: number): void {
   const kit = craft.kit;
+  // Its mining order follows it: in flight it is a unit with a number of its own.
+  const run = st.runs?.find((r) => r.craft === craft.id);
+  if (run) run.craft = state.nextId;
   col.food -= food;
   col.liquid -= food;
   state.units.push({
@@ -634,7 +654,7 @@ function depart(state: GameState, st: PoliticalState, body: Body, col: Colony, c
 export function takeBack(col: Colony, u: Unit): void {
   const s = u.spaceflight!;
   const cargo = u.craft!.cargo;
-  const { home: _home, ...craft } = u.craft!;
+  const { home: _home, work: _work, ...craft } = u.craft!;
   (col.yard ??= { orders: [], ready: [] }).ready.push({ id: u.id, sector: s.landed!.sector, fuelKg: Math.floor(s.fuelKg), craft: { ...craft, cargo }, kit: s.kit!, dryKg: s.dryKg - tonnes(cargo) * KG_PER_TONNE, want: {} });
 }
 

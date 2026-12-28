@@ -65,6 +65,8 @@ const SPECS: readonly Spec[] = [
   }),
   { res: 'water', group: 'basin', kind: 'lens', likes: { ice: 1, ocean: 1 }, rare: false, underground: [35_000, 1.8] },
 ];
+/** Ice at the open surface of the small bodies near the planets, where their kind has any. */
+const BARE_ICE = [24_000, 6] as const;
 const OLD_KIND: Partial<Record<Resource, VeinKind>> = { silicon: 'lens', gold: 'dyke', iridium: 'cluster', platinum: 'cluster' };
 const kindOf = (r: Resource): VeinKind => SPECS.find((s) => s.res === r)?.kind ?? OLD_KIND[r]!;
 
@@ -146,7 +148,8 @@ function lodesOf(seed: number, body: Body, home: boolean, abundance: number): Lo
     at: Math.floor(((k + 0.15 + 0.7 * frac(1, k)) * n) / count) % n,
     kind: PROVINCES[Math.floor(frac(2, k) * PROVINCES.length)]!,
   }));
-  const profile = profileOf(seed, body, home);
+  // A small body near a planet has its own kind (sim/smallBodies); everything else is read from the seed.
+  const profile = body.family ? body.traits! : profileOf(seed, body, home);
   const out: Lode[] = [];
   const want: { spec: Spec; layer: Layer; j: number; from: number; size: number; fit: number }[] = [];
   SPECS.forEach((spec, k) => {
@@ -157,7 +160,7 @@ function lodesOf(seed: number, body: Body, home: boolean, abundance: number): Lo
     const rich = spec.rare && frac(12, k) < 0.1 ? 3 : 1;
     const bulk = (home ? 0.8 + 0.4 * frac(10, k) : 0.4 + 1.2 * frac(10, k)) * (0.75 + 0.25 * fit) * (rich > 1 ? 1.4 : 1);
     for (const layer of ['surface', 'underground'] as const) {
-      const q = spec[layer];
+      const q = spec[layer] ?? (body.family && spec.res === 'water' && layer === 'surface' ? BARE_ICE : undefined);
       if (!q) continue;
       const mean = (q[1] * n * lean * rich) / 64;
       const roll = frac(11, k, layer === 'surface' ? 1 : 2);
@@ -226,35 +229,37 @@ export function layTraits(state: Pick<GameState, 'config' | 'bodies' | 'homeBody
 /** Replace the uniform ground of a fresh species world by sparse deposits. Never called for a loaded world. */
 export function layGeology(state: Pick<GameState, 'config' | 'bodies' | 'nextId' | 'homeBodyId'>): void {
   layTraits(state);
+  for (const body of state.bodies) layBody(state, body);
+}
+/** The deposits of one body. */
+export function layBody(state: Pick<GameState, 'config' | 'nextId' | 'homeBodyId'>, body: Body): void {
   const seed = seedRng(state.config.seed, 'geology')[0];
-  for (const body of state.bodies) {
-    if (body.surfaceKind !== 'rocky' || !body.sectors.length) continue;
-    const home = body.id === state.homeBodyId;
-    const abundance = home ? abundanceOf(state.config) : 100;
-    body.geology = 3;
-    delete body.veins;
-    for (const sec of body.sectors) {
-      sec.surface = {};
-      sec.underground = {};
-    }
-    const lodes = lodesOf(seed, body, home, abundance);
-    const normal = abundance <= 100 ? lodesOf(seed, body, home, 100) : lodes.filter((l) => l.from <= 100);
-    for (const spec of SPECS)
-      for (const layer of ['surface', 'underground'] as const) {
-        const here = lodes.filter((l) => l.spec === spec && l.layer === layer);
-        const sum = (list: Lode[]) => list.reduce((a, l) => a + l.base, 0);
-        // The setting scales the body's reserve of a resource, however it is shared among the deposits.
-        // What only a rich setting has comes in its own size: it adds to the reserve, it does not double.
-        const usual = sum(normal.filter((l) => l.spec === spec && l.layer === layer));
-        const scale = !here.length ? 0 : usual ? (usual * (abundance / 100)) / sum(here) : 1;
-        for (const l of here) {
-          const all = l.weights.reduce((a, w) => a + w, 0);
-          l.tiles.forEach((i, k) => (map(body.sectors[i]!, layer)[spec.res] = Math.max(1, Math.round((l.base * scale * l.weights[k]!) / all))));
-          addVein(state, body, spec.res, layer, l.tiles, l.form, l.ore);
-        }
-      }
-    for (const sec of body.sectors) for (const layer of ['surface', 'underground'] as const) tidy(sec, layer);
+  if (body.surfaceKind !== 'rocky' || !body.sectors.length) return;
+  const home = body.id === state.homeBodyId;
+  const abundance = home ? abundanceOf(state.config) : 100;
+  body.geology = 3;
+  delete body.veins;
+  for (const sec of body.sectors) {
+    sec.surface = {};
+    sec.underground = {};
   }
+  const lodes = lodesOf(seed, body, home, abundance);
+  const normal = abundance <= 100 ? lodesOf(seed, body, home, 100) : lodes.filter((l) => l.from <= 100);
+  for (const spec of SPECS)
+    for (const layer of ['surface', 'underground'] as const) {
+      const here = lodes.filter((l) => l.spec === spec && l.layer === layer);
+      const sum = (list: Lode[]) => list.reduce((a, l) => a + l.base, 0);
+      // The setting scales the body's reserve of a resource, however it is shared among the deposits.
+      // What only a rich setting has comes in its own size: it adds to the reserve, it does not double.
+      const usual = sum(normal.filter((l) => l.spec === spec && l.layer === layer));
+      const scale = !here.length ? 0 : usual ? (usual * (abundance / 100)) / sum(here) : 1;
+      for (const l of here) {
+        const all = l.weights.reduce((a, w) => a + w, 0);
+        l.tiles.forEach((i, k) => (map(body.sectors[i]!, layer)[spec.res] = Math.max(1, Math.round((l.base * scale * l.weights[k]!) / all))));
+        addVein(state, body, spec.res, layer, l.tiles, l.form, l.ore);
+      }
+    }
+  for (const sec of body.sectors) for (const layer of ['surface', 'underground'] as const) tidy(sec, layer);
 }
 
 /** Starter reserves (t) by resource: the floor of every setting, and what the normal setting gives. */

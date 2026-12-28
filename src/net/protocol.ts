@@ -36,8 +36,10 @@ import type { Body, GameState, Id, PoliticalState, Sector, SpeciesRecord, Unit, 
  * yard in place of one probe order; a foreign spacecraft is a shape without name, plan, hold or stores.
  * 26 since UZAY-ARAÇ-1.1: what a state is looking at from afar (`mapping`) and what it remembers of foreign buildings
  * (`sites`) are its own; a mission order may say that people go without a way back (`risk`).
+ * 27 since ASTEROİT-1: small bodies may have a family; craft hold on, scan, drill and unload (`mine`), a state orders whole mining
+ * trips (`runs`, its own business); a mission near a small body may have no burn of its own.
  */
-export const PROTOCOL_VERSION = 26;
+export const PROTOCOL_VERSION = 27;
 
 export type Role = 'admin' | 'player';
 

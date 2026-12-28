@@ -30,7 +30,7 @@ import { assignClimates, fittedGreenhouse } from '../sim/worldgen';
 import type { Body, Colony, PoliticalState, ResearchState, SciencePoints } from '../sim/types';
 
 export const SAVE_FORMAT = 'genesis-save';
-export const SAVE_VERSION = 29;
+export const SAVE_VERSION = 30;
 
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
@@ -539,6 +539,15 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
    */
   28: (save) => {
     (save.state as unknown as { schema: number }).schema = 29;
+    return save;
+  },
+  /**
+   * v29 -> v30 (ASTEROİT-1, DEC-0140/0143): small bodies near the planets, craft that hold on to them and mine, and orders for
+   * whole mining trips. All of it is new and optional: a world made before has no such bodies and gets none, its asteroids,
+   * deposits and craft stay as they are.
+   */
+  29: (save) => {
+    (save.state as unknown as { schema: number }).schema = 30;
     return save;
   },
 };

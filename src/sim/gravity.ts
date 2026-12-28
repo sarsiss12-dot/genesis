@@ -1,7 +1,10 @@
 /**
  * UZAY-ARAÇ-1 D (DEC-0133): the gravity wells of a system for patched conics. APPROXIMATION: a craft is pulled by one body at a
- * time, the innermost whose sphere of influence it is in; outside all of them by the star(s) at the barycentre. Asteroids
- * pull nothing. The bodies themselves move on their analytic orbits (orbit.ts).
+ * time, the innermost whose sphere of influence it is in; outside all of them by the star(s) at the barycentre. The bodies themselves move on their analytic orbits (orbit.ts).
+ *
+ * ASTEROİT-1 (DEC-0141): an asteroid holds only what comes to it on purpose: its sphere is a few hundred kilometres wide and
+ * would be crossed within minutes. Such wells (`small`) stand apart from the others and are entered by a craft whose mission
+ * leads there; nobody falls into one by chance, and two hundred of them cost a craft on its way nothing.
  *
  * The frame of a craft is `unit.bodyId`; changing it adds the place and speed of the body, so nothing jumps.
  */
@@ -25,6 +28,8 @@ export interface Well {
   fastKms: number;
   up: Well | null;
   down: Well[];
+  /** Asteroids that turn round this body. */
+  small: Well[];
   /** Gravity and the ground for whoever flies here (no air: that is the craft's environment). */
   env: FlightEnvironment;
 }
@@ -34,7 +39,7 @@ export interface Wells {
 }
 
 /** x^(2/5) by Newton on y^5 = x²: the same bits everywhere. */
-function pow25(x: number): number {
+export function pow25(x: number): number {
   if (!(x > 0)) return 0;
   let y = x < 1 ? 1 : x;
   for (let k = 0; k < 200; k++) {
@@ -52,10 +57,10 @@ function build(bodies: readonly Body[]): Wells {
   const first = stars[0]!;
   const gm = SUN_GM * Math.max(1, inner.length);
   const surfaceKm = Math.max(...inner.map((s) => s.radiusKm + (s.orbit?.radiusKm ?? 0)));
-  const root: Well = { id: first.id, body: first, gm, soiKm: Infinity, innerKm: 0, outerKm: 0, fastKms: 0, up: null, down: [], env: Object.freeze({ gm, surfaceKm, atmosphereTopKm: surfaceKm }) };
+  const root: Well = { id: first.id, body: first, gm, soiKm: Infinity, innerKm: 0, outerKm: 0, fastKms: 0, up: null, down: [], small: [], env: Object.freeze({ gm, surfaceKm, atmosphereTopKm: surfaceKm }) };
   const by = new Map<Id, Well>([[first.id, root]]);
   for (const b of bodies) {
-    if ((b.kind !== 'planet' && b.kind !== 'moon') || !b.orbit) continue;
+    if (b.kind === 'star' || !b.orbit) continue;
     const up = b.orbit.parentId === null ? root : by.get(b.orbit.parentId);
     if (!up) continue;
     const own = bodyGm(b);
@@ -66,10 +71,10 @@ function build(bodies: readonly Body[]): Wells {
     const near = b.orbit.radiusKm * (1 - e);
     const w: Well = {
       id: b.id, body: b, gm: own, soiKm, innerKm: near - soiKm, outerKm: b.orbit.radiusKm * (1 + e) + soiKm,
-      fastKms: Math.sqrt(up.gm * (2 / near - 1 / b.orbit.radiusKm)), up, down: [],
+      fastKms: Math.sqrt(up.gm * (2 / near - 1 / b.orbit.radiusKm)), up, down: [], small: [],
       env: Object.freeze({ gm: own, surfaceKm: b.radiusKm, atmosphereTopKm: b.radiusKm + b.atmosphereKm }),
     };
-    up.down.push(w);
+    (b.kind === 'asteroid' ? up.small : up.down).push(w);
     by.set(b.id, w);
   }
   return { root, by };
@@ -81,7 +86,7 @@ const PARTS = new WeakMap<readonly Body[], Map<string, Wells>>();
 export function wellsOf(bodies: readonly Body[], known?: (b: Body) => boolean): Wells {
   if (known) {
     const some = bodies.filter((b) => b.kind === 'star' || known(b));
-    if (some.length !== bodies.filter((b) => b.kind !== 'asteroid').length) {
+    if (some.length !== bodies.length) {
       // Wells are told apart by identity: the same knowledge must give the same ones.
       let parts = PARTS.get(bodies);
       if (!parts) PARTS.set(bodies, (parts = new Map()));
@@ -119,7 +124,7 @@ export const into = (w: Well, m: Motion, t: number): Motion => {
  * The well a craft belongs to at time `t` after moving in `w`: leaving needs to be outside and going out, entering inside and
  * coming in, so a craft at the edge never flickers between two.
  */
-export function settleFrame(w: Well, m: Motion, t: number, skip?: Id): { well: Well; motion: Motion } | null {
+export function settleFrame(w: Well, m: Motion, t: number, skip?: Id, aim?: Id): { well: Well; motion: Motion } | null {
   const r2 = m.position.x * m.position.x + m.position.y * m.position.y;
   if (w.up && r2 > w.soiKm * w.soiKm && m.position.x * m.velocity.x + m.position.y * m.velocity.y > 0) return { well: w.up, motion: outOf(w, m, t) };
   for (const c of w.down) {
@@ -128,7 +133,16 @@ export function settleFrame(w: Well, m: Motion, t: number, skip?: Id): { well: W
     const d2 = p.position.x * p.position.x + p.position.y * p.position.y;
     if (d2 < c.soiKm * c.soiKm && p.position.x * p.velocity.x + p.position.y * p.velocity.y < 0) return { well: c, motion: p };
   }
+  const c = aim === undefined || aim === skip ? undefined : smallWell(w, aim);
+  if (c) {
+    const p = into(c, m, t);
+    if (p.position.x * p.position.x + p.position.y * p.position.y < 0.9 * c.soiKm * c.soiKm) return { well: c, motion: p };
+  }
   return null;
+}
+/** The asteroid a mission is meant for, if it turns round the body the craft is at. */
+export function smallWell(w: Well, id: Id): Well | undefined {
+  return w.small.find((c) => c.id === id);
 }
 /** The ways down from the star to a well, itself last. */
 export function chain(w: Well): Well[] {

@@ -338,7 +338,7 @@ describe('UZA1.1 a real save of UZAY-ARAÇ-1 (v28, 27 natural days of two AI sta
     const old = JSON.parse(text) as { version: number; state: GameState };
     expect(old.version).toBe(28);
     const a = loadSave(text);
-    expect([a.migratedFrom, a.state.schema]).toEqual([28, 29]);
+    expect([a.migratedFrom, a.state.schema]).toEqual([28, 30]);
     expect(validateState(a.state)).toEqual([]);
     a.state.states.forEach((st, i) => {
       expect(st.mapped).toEqual(old.state.states[i]!.mapped);
