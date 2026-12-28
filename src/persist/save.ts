@@ -30,7 +30,7 @@ import { assignClimates, fittedGreenhouse } from '../sim/worldgen';
 import type { Body, Colony, PoliticalState, ResearchState, SciencePoints } from '../sim/types';
 
 export const SAVE_FORMAT = 'genesis-save';
-export const SAVE_VERSION = 28;
+export const SAVE_VERSION = 29;
 
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
@@ -531,6 +531,14 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
         const base = { id: state.nextId++, sector: o.sector, ...(o.wait ? { wait: o.wait } : {}) };
         col.yard = o.work < 1200 ? { orders: [{ ...base, work: o.work, need: 1200 }], ready: [] } : { orders: [], ready: [{ ...base, fuelKg: 67_000, ...(o.launch ? { launch: true as const } : {}) }] };
       }
+    return save;
+  },
+  /**
+   * v28 -> v29 (UZAY-ARAÇ-1.1, DEC-0138): the ground of other bodies is seen tile by tile (`mapping`: tiles still being looked
+   * at). What was on the map stays there, also what the old rule had opened at once; nothing is opened anew or closed.
+   */
+  28: (save) => {
+    (save.state as unknown as { schema: number }).schema = 29;
     return save;
   },
 };

@@ -136,13 +136,15 @@ function targetOf(state: GameState, st: PoliticalState, b: Body, lv: SkyLevel, p
     return line;
   }
   const n = arraysOf(rep.scopes);
+  // A body nobody has found is not betrayed by what it hides (UZAY-ARAÇ-1.1 C, sim/skyField).
+  const block = state.bodies.filter((x) => skyLevel(st, x) >= 3);
   let hard = 99;
   let up = false;
   let dark = false;
   let clear = false;
   let why: 'glare' | 'behind' | null = null;
   for (const s of rep.scopes) {
-    const sight = sightOf(pos, s.body, b, star, state.bodies);
+    const sight = sightOf(pos, s.body, b, star, block);
     const h = hardness(sight.dist, b.radiusKm);
     hard = Math.min(hard, h);
     why = sight.why;

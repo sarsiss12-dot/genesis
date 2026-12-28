@@ -198,3 +198,101 @@ export const runYersecB = (browser, baseUrl, outDir, check) =>
     const far = await stats();
     say('from afar the marks thin out', (far.mines?.marks ?? 0) <= (real.stats?.marks ?? 0), { near: real.stats, far: far.mines ?? null });
   });
+
+/** YERSEC-02/03: the observatory. Technologies are ordered as ordinary commands; the building is placed and ordered by taps. */
+export const runYersecC = (browser, baseUrl, outDir, check) =>
+  cases(browser, baseUrl, outDir, check, 'yersecc', async (h, say) => {
+    const { page, T, text, shot, focus, tapGround, run, stats } = h;
+    const q = (body) => page.evaluate((b) => new Function('g', 'st', b)(window.__genesis.game, window.__genesis.game.state.states.find((x) => x.id === window.__genesis.game.player)), body);
+    await q(`const go = (cmd) => g.session.submit({ issuer: g.player, cmd }); go({ type: 'research', op: 'focus', focus: 'space' }); go({ type: 'research', op: 'start', tech: 'C_OBSERVATION' }); go({ type: 'research', op: 'chain', tech: 'C_CELESTIAL' });`);
+    const known = await run(24 * 40, `return g.state.states.find((x) => x.id === g.player).research.done.includes('C_OBSERVATION')`);
+    say('observation is researched by the own laboratories', known);
+    const moon = await q(`return g.state.bodies.find((b) => b.orbit?.parentId === g.state.homeBodyId)?.id ?? null`);
+    // ---- the ghost: a sky is shown with "Faaliyet" off
+    await h.activity(false);
+    const free = await q(`const b = g.state.bodies.find((x) => x.id === g.state.homeBodyId); return b.sectors.filter((x) => x.owner === g.player && window.__genesis.freeSlots(b.id, x.index) > 0).map((x) => x.index)`);
+    let at = null;
+    for (const i of free) {
+      await focus(i, 0.9);
+      await tapGround(i, 0.92, -14);
+      if (!(await T('tp-build').count())) continue;
+      await T('tp-build').and(page.locator(':not([disabled])')).first().tap();
+      await page.locator('#card [data-role="tp-family"][data-family="science"]').tap();
+      await wait(page, 150);
+      // Only an observatory: the first function of the family out, the observatory in.
+      for (const r of await page.locator('#card .tp-mod.on').all()) if ((await r.getAttribute('data-building')) !== 'observatory') await r.locator('[data-role="tp-minus"]').tap();
+      await page.locator('#card .tp-mod[data-building="observatory"] [data-role="tp-plus"]').tap();
+      await wait(page, 200);
+      at = i;
+      if (!(await T('tp-confirm').isDisabled())) break;
+      at = null;
+      await T('tp-cancel').tap();
+    }
+    if (at === null) return say('an observatory can be placed', false, free);
+    const h0 = await q(`return JSON.stringify([st.sky, st.mapped, st.mapping ?? null])`);
+    const g1 = await stats();
+    say('the ghost of an observatory shows its sky with "Faaliyet" off', g1.sky?.fans === 1 && !g1.mines, g1.sky ?? null);
+    const plan = { head: await text('sky-head'), now: await text('sky-now'), reach: await text('sky-reach'), targets: (await T('sky-target').allInnerTexts()).map((x) => x.replace(/\s+/g, ' ')), eyes: await T('sky-eye').evaluateAll((l) => l.map((b) => [b.dataset.eye, b.disabled])) };
+    say('the card calls it a possible view, with its sky, its reach and only known bodies', /Olası görüş/.test(plan.head) && /ufuk/.test(plan.now) && /milyon|bin/.test(plan.reach) && plan.targets.length <= (await q(`return Object.values(st.sky).filter((e) => e.level > 0).length`)), plan);
+    say('the plain scope is chosen; instruments that need research are locked', plan.eyes[0][0] === 'eye' && !plan.eyes[0][1] && plan.eyes.slice(1).some(([, off]) => off), plan.eyes);
+    await T('sky-head').first().scrollIntoViewIfNeeded();
+    await shot('y5-sky-ghost');
+    await run(4);
+    const turned = await stats();
+    say('hours later the plan still stands, the planet has turned, and nothing was learnt by looking', turned.sky?.fans === 1 && h0 === (await q(`return JSON.stringify([st.sky, st.mapped, st.mapping ?? null])`)));
+    const ids = await q(`return (g.state.bodies.find((b) => b.id === g.state.homeBodyId).sectors[${at}].macro ?? []).map((c) => c.id)`);
+    await T('tp-confirm').tap();
+    await wait(page);
+    say('ordering clears the view', !(await stats()).sky);
+    const built = await run(24 * 20, `const s=g.state.bodies.find(b=>b.id===g.state.homeBodyId).sectors[${at}];return (s.macro??[]).some(c=>!${JSON.stringify(ids)}.includes(c.id)&&c.modules.some(m=>m.type==='observatory'))`);
+    const cx = await q(`const c = (g.state.bodies.find((b) => b.id === g.state.homeBodyId).sectors[${at}].macro ?? []).find((x) => !${JSON.stringify(ids)}.includes(x.id)); return c ? { id: c.id, slot: c.slot } : null`);
+    say('the colony builds the observatory', built && !!cx, cx);
+    if (!cx) return;
+    await run(6);
+    await focus(at, 0.9);
+    await tapGround(at, (cx.slot + 0.5) / 3, 10);
+    await h.activity(true);
+    const on = await stats();
+    say('"Faaliyet" on: the selected observatory shows its fan', on.sky?.fans === 1, [on.sky ?? null, await q(`return [g.selection, ${at}]`)]);
+    if (!(await T('tp-sky').count())) await T('fold-skyfield').tap();
+    await wait(page, 200);
+    const live = { head: await text('sky-head'), targets: (await T('sky-target').allInnerTexts()).map((x) => x.replace(/\s+/g, ' ')) };
+    say('its card says what it can look at now and why not', /Görüş alanı|Gözlem durdu/.test(live.head) && live.targets.every((x) => /gözlenebilir|ufkun|gündüz|kapalı|parıltı|önünde|uzak|karanlık/.test(x)), live);
+    say('every body it can look at now is a dot in the fan', (on.sky?.targets ?? 0) >= live.targets.filter((x) => x.startsWith('✓')).length, [on.sky?.targets, live.targets.length]);
+    await T('sky-head').first().scrollIntoViewIfNeeded();
+    await shot('y6-sky-standing');
+    await h.activity(false);
+    say('"Faaliyet" off: no fan', !(await stats()).sky);
+
+    await q(`g.selection = null; g.hudUi.renderCard()`);
+    // ---- the moon's way is measured, then its ground opens tile by tile, never all of it at once
+    if (moon === null) return;
+    const lv = await run(24 * 60, `return (g.state.states.find((x) => x.id === g.player).sky[${moon}]?.level ?? 0) >= 3`);
+    say('the way of the moon is measured first, and until then none of its ground is known', lv && (await q(`return (st.mapped?.[${moon}] ?? []).length`)) <= 24, await q(`return st.mapped?.[${moon}] ?? []`));
+    const steps = [];
+    for (let k = 0; k < 40; k++) {
+      await run(6);
+      steps.push(await q(`return (st.mapped?.[${moon}] ?? []).length`));
+      if (steps.length > 12 && steps.at(-1) === steps.at(-9) && steps.at(-1) > 0) break;
+    }
+    const total = await q(`return g.state.bodies.find((b) => b.id === ${moon}).sectors.length`);
+    const some = steps.find((x) => x > 0) ?? 0;
+    say('its ground opens in parts, with "Faaliyet" off as well', some > 0 && some < total && steps.at(-1) >= some, { steps, total });
+    await q(`g.focusSurface(${moon}, Math.max(0, st.mapped?.[${moon}]?.[4] ?? 0), 0.11)`);
+    await wait(page, 900);
+    await q(`const v = g.visOf(${moon}), c = g.camera; c.zoom = 105 / v.r; c.cx = v.x; c.cy = v.y;`);
+    await wait(page, 500);
+    await shot('y7-moon-part');
+    await h.activity(true);
+    // A night with the moon up: the tiles seen now are marked on the body itself.
+    let marks = null;
+    for (let k = 0; k < 48 && !marks?.now; k++) {
+      await run(1);
+      await q(`g.focusSurface(${moon}, Math.max(0, st.mapped?.[${moon}]?.[4] ?? 0), 0.11)`);
+      await wait(page, 250);
+      marks = (await stats()).sky ?? null;
+    }
+    say('when it is up at night, the tiles seen now are marked on it', (marks?.now ?? 0) > 0 && marks.now < total * 0.6, marks);
+    await wait(page, 700);
+    await shot('y8-moon-now');
+  });

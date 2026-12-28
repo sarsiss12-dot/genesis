@@ -608,6 +608,7 @@ export class Game {
         now,
         selectedUnit: this.selectedUnit,
         selectedSector: this.selection?.kind === 'sector' ? this.selection : null,
+        selectedPlace: this.selectedSector(),
         flashes: this.flashes,
         art: this.art,
         pxScale: this.size.sx,

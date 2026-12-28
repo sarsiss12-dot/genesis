@@ -34,13 +34,15 @@ import type { Body, GameState, Id, PoliticalState, Sector, SpeciesRecord, Unit, 
  * mark of its centre tile). A client of another version is refused at the door.
  * 25 since UZAY-ARAÇ-1: `space` orders (build, move, load, launch, scrap) and orbit missions of several burns; a colony has a
  * yard in place of one probe order; a foreign spacecraft is a shape without name, plan, hold or stores.
+ * 26 since UZAY-ARAÇ-1.1: what a state is looking at from afar (`mapping`) and what it remembers of foreign buildings
+ * (`sites`) are its own; a mission order may say that people go without a way back (`risk`).
  */
-export const PROTOCOL_VERSION = 25;
+export const PROTOCOL_VERSION = 26;
 
 export type Role = 'admin' | 'player';
 
 /** A political state as seen by a viewer: other states' stocks are hidden. */
-export type StateView = Omit<PoliticalState, 'stock' | 'life' | 'known' | 'assayed' | 'research' | 'mapped' | 'sky' | 'seen' | 'deep' | 'deepest' | 'found'> & Partial<Pick<PoliticalState, 'mapped' | 'sky' | 'seen' | 'deep' | 'deepest' | 'found'>> & { stock: PoliticalState['stock'] | null; life: PoliticalState['life'] | null; known: PoliticalState['known'] | null; assayed: PoliticalState['assayed'] | null; research: PoliticalState['research'] | null };
+export type StateView = Omit<PoliticalState, 'stock' | 'life' | 'known' | 'assayed' | 'research' | 'mapped' | 'mapping' | 'sky' | 'seen' | 'deep' | 'deepest' | 'found'> & Partial<Pick<PoliticalState, 'mapped' | 'mapping' | 'sky' | 'seen' | 'deep' | 'deepest' | 'found'>> & { stock: PoliticalState['stock'] | null; life: PoliticalState['life'] | null; known: PoliticalState['known'] | null; assayed: PoliticalState['assayed'] | null; research: PoliticalState['research'] | null };
 
 /**
  * Sector fields only the sector's owner may see (F1.0-03 knowledge boundary):

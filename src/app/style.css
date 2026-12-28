@@ -1798,6 +1798,8 @@ canvas.grade { filter: contrast(1.07) saturate(1.12) brightness(0.98); }
 .el-tile.big { min-width: 56px; height: 56px; font-size: 26px; padding: 0 4px; border-width: 2px; }
 .mine-reach { margin: 6px 0; padding: 6px 8px; border-left: 2px solid rgba(232, 208, 138, 0.5); }
 .mine-reach p { margin: 2px 0; }
+[data-role="sky-target"] .mi-mark.ok { border-color: #9fd39a; border-style: solid; }
+.sky-field .tp-chips button { font-size: 0.82em; }
 .mine-item { display: flex; align-items: baseline; gap: 6px; font-size: 0.86em; overflow-wrap: anywhere; }
 .mine-item.off { opacity: 0.72; }
 .mi-mark { --el: #cdbf9f; flex: 0 0 auto; min-width: 20px; padding: 0 3px; box-sizing: border-box; text-align: center; font-weight: 600; border: 1.5px solid var(--el); background: #14110c; }

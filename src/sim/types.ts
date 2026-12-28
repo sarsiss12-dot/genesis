@@ -327,6 +327,8 @@ export interface PoliticalState {
    * contents.
    */
   mapped?: KnownMap;
+  /** UZAY-ARAÇ-1.1 C: tiles of other bodies that are being looked at from afar: milli observatory-hours each has had (sim/sky). */
+  mapping?: Record<string, Record<string, number>>;
   /**
    * F5.0-07: celestial knowledge per body id (absent: classic world or older
    * save, every body known). See sim/sky.ts for the levels.
@@ -1102,7 +1104,7 @@ export type Depletion = 'finite' | 'long' | 'infinite';
 
 export interface GameState {
   /** 2 since F1.0 (underground slots), 6 since F3.0 (colonies, fauna, soil), 7 since F4.0 (local economy); older saves are migrated. */
-  schema: 28;
+  schema: 29;
   config: WorldConfig;
   tick: number;
   /**

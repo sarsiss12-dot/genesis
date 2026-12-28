@@ -6,7 +6,7 @@
  *   2 detected   — an observatory found it: rough position and size as last seen; while its way is being measured the
  *                  estimate gets better with every hour (`uncertainty`).
  *   3 tracked    — orbit measured (needs C_CELESTIAL and an arc of ARC_TICKS, or radar); instruments that resolve its disc
- *                  map the hemisphere they see (geography only, never deposits or colonies).
+ *                  map the ground they see, tile by tile (geography only, never deposits; UZAY-ARAÇ-1.1 C, sim/skyFace).
  *     + `read`   — characterised from afar (needs a spectrograph): rough temperature, pressure, surface liquid, density.
  *                  Deposits, life and the ground itself need somebody who goes there (survey, samples).
  *   4 known      — the star, explored bodies, and every body in classic worlds / older saves (`sky` absent).
@@ -18,6 +18,7 @@
  * Every step of every body is taken once per state, so what it is worth to science is bounded by the number of bodies.
  */
 import { atan2Turns, cosTurns, wrapTurns } from './dmath';
+import { bits, faceOf, GLARE, HORIZON, LIT, UNSEEN, type Face } from './skyFace';
 import { sectorCenter } from './coords';
 import { sunlight, weatherKind, type WeatherKind } from './ecology';
 import { bodyPositions, rotationAt, timeAt } from './orbit';
@@ -58,12 +59,10 @@ export function observationMilli(st: Pick<PoliticalState, 'research'>, inp: LabI
   return m;
 }
 
-/** Integer floor(log2(x)) + 1 for x >= 1 (bit length): engine-independent. */
-const bits = (x: number) => (x < 1 ? 1 : 32 - Math.clz32(Math.min(0x7fffffff, Math.floor(x))));
 /** Within this cosine of the star's direction a body is lost in glare (about 10°) in a sky as bright as one Earth has. */
 export const GLARE_COS = 0.985;
 /** Far out the star is a faint point: the cone round it shrinks with its light (Neptune: a third of a degree). */
-const glareCos = (from: Body): number => 1 - ((1 - GLARE_COS) * Math.min(1000, from.climate?.fluxPermille ?? 1000)) / 1000;
+export const glareCos = (from: Body): number => 1 - ((1 - GLARE_COS) * Math.min(1000, from.climate?.fluxPermille ?? 1000)) / 1000;
 /** Permille of the sky that stays open by day under air: nothing, unless the star gives less than a twenty-fifth of the light Earth gets. */
 const dimDay = (body: Body): number => Math.floor(Math.max(0, 1000 - (body.climate?.fluxPermille ?? 1000) * 25) / 2);
 
@@ -127,13 +126,13 @@ export const SKY_TOOLS: readonly SkyTool[] = ['telescope', 'wideCam', 'spectrogr
 export const REACH = { eye: 17, telescope: 19, wideCam: 19, infrared: 22, array: 26, radar: 15 } as const;
 /** The spectrograph needs more light than a sighting: this many bits less than the mirror that feeds it. */
 export const SPECTRUM_LOSS = 1;
-/** What resolves the disc of a body well enough to draw a map of it. */
-export const MAP_REACH = { eye: 9, telescope: 16, array: 20, radar: 15 } as const;
+/** What resolves the disc of a body well enough to draw a map of it (a tile seen at a slant needs more). */
+export const MAP_REACH = { eye: 9, telescope: 16, infrared: 12, array: 20, radar: 15 } as const;
+/** Clear hours of one observatory (milli) until a tile it resolves well is on the map; at the limit of the instrument four times as long. */
+export const MAP_WORK = 2000;
+const MARGIN = 4;
 /** Without radar an orbit needs positions from at least three days. */
 export const ARC_TICKS = 3 * 1440;
-/** Height of a target over the horizon below which the air (or the ground) swallows it: sine, about 10 degrees. */
-const HORIZON = 0.17;
-
 /** The observatories of one tile: people and power already counted in, thousandths of an observatory. */
 export interface Scope {
   body: Body;
@@ -245,11 +244,81 @@ export function reaches(scopes: readonly Scope[], step: SkyStep, hard: number): 
 }
 /** Tiles whose observatories carry an array element: one alone resolves nothing. */
 export const arraysOf = (scopes: readonly Scope[]): number => scopes.filter((s) => s.tools.array).length;
-/** Whether something at the scope draws a map of the body it sees. */
-const maps = (s: Scope, hard: number, sight: Sight, sky: SiteSky | null, arrays: number): boolean =>
-  s.sector === null || !sky
-    ? sight.visible
-    : (sight.visible && sky.light > 0 && hard <= (arrays >= 2 && s.tools.array ? MAP_REACH.array : s.tools.telescope ? MAP_REACH.telescope : MAP_REACH.eye)) || (sight.why !== 'behind' && !!s.tools.radar && hard <= MAP_REACH.radar);
+/** What of the light of the ground comes up through the air over it (permille): a thick air shows only its clouds. */
+export const airOver = (b: Body): number => Math.max(0, Math.min(1000, 1050 - Math.floor((b.climate?.pressureMbar ?? 0) / 20)));
+
+/** One way a scope looks at the ground of a body: how much of it (milli observatory-hours), how fine, and what it needs. */
+interface Beam {
+  work: number;
+  reach: number;
+  /** Needs the ground lit; is blinded by the star's glare. */
+  lit: boolean;
+  glare: boolean;
+}
+/** The ways of seeing of a scope under a sky (null: a bare number of hours, no limits). */
+export function beamsOf(s: Scope, sky: SiteSky | null, air: number, arrays: number): Beam[] {
+  if (s.sector === null || !sky) return [{ work: s.all, reach: 31, lit: false, glare: true }];
+  const light = Math.floor((sky.light * air) / 1000);
+  const out: Beam[] = [];
+  const add = (n: number, part: number, reach: number, lit: boolean, glare: boolean) => {
+    const work = Math.floor((n * part) / 1000);
+    if (work > 0) out.push({ work, reach, lit, glare });
+  };
+  add(s.all, light, MAP_REACH.eye, true, true);
+  add(s.tools.telescope ?? 0, light, MAP_REACH.telescope, true, true);
+  if (arrays >= 2) add(s.tools.array ?? 0, light, MAP_REACH.array, true, true);
+  add(s.tools.infrared ?? 0, Math.floor((sky.infra * air) / 1000), MAP_REACH.infrared, false, true);
+  add(2 * (s.tools.radar ?? 0), sky.radio, MAP_REACH.radar, false, false);
+  return out;
+}
+/** What an hour of these beams is worth for a tile of a face (milli), and by how many bits the best of them resolves it (-1: none). */
+export function tileWork(beams: readonly Beam[], face: Face, i: number): { work: number; margin: number } {
+  const hard = face.hard[i]!;
+  let work = 0;
+  let margin = -1;
+  if (hard === UNSEEN) return { work, margin };
+  const light = face.light[i]!;
+  for (const b of beams) {
+    if (b.reach < hard || (b.lit && !(light & LIT)) || (b.glare && light & GLARE)) continue;
+    const m = b.reach - hard;
+    work += Math.floor((b.work * Math.min(MARGIN, 1 + m)) / MARGIN);
+    margin = Math.max(margin, m);
+  }
+  return { work, margin };
+}
+/** One hour of looking at the ground of a body: tiles gain on the map, and are put on it when seen well enough. Whether anything was seen. */
+function mapHour(st: PoliticalState, b: Body, beams: readonly Beam[], face: Face): boolean {
+  const key = String(b.id);
+  const has = new Set([...(st.mapped?.[key] ?? []), ...(st.known?.[key] ?? [])]);
+  const part = { ...st.mapping?.[key] };
+  let seen = false;
+  let grew = false;
+  let changed = false;
+  const list = st.mapped?.[key] ?? [];
+  const add: number[] = [];
+  for (let i = 0; i < face.hard.length; i++) {
+    const { work } = tileWork(beams, face, i);
+    if (work <= 0) continue;
+    seen = true;
+    if (has.has(i)) continue;
+    changed = true;
+    const now = (part[i] ?? 0) + work;
+    if (now < MAP_WORK) part[i] = now;
+    else {
+      delete part[i];
+      add.push(i);
+      grew = true;
+    }
+  }
+  if (grew) (st.mapped ??= {})[key] = [...list, ...add].sort((x, y) => x - y);
+  if (changed) {
+    const all = { ...st.mapping, [key]: part };
+    if (!Object.keys(part).length) delete all[key];
+    if (Object.keys(all).length) st.mapping = all;
+    else delete st.mapping;
+  }
+  return seen;
+}
 
 export const hardness = (distKm: number, radiusKm: number): number => bits(distKm / Math.max(1, radiusKm));
 /**
@@ -330,19 +399,19 @@ export function observeHour(state: GameState, st: PoliticalState, work: number |
     for (const b of state.bodies) {
       if (b.kind === 'star' || own.has(b.id)) continue;
       const lv = skyLevel(st, b);
-      if (lv === 4) continue;
       const aim = plan?.target === b.id;
+      // The ground of a body whose way is known is looked at on the side, also where somebody has already been.
+      if (lv >= 3 && (aim || plan?.track !== false) && image(state, st, s, sky, b, sightFrom(s.body, b), pos, star, arrays, t)) {
+        if (lv === 3) st.sky[String(b.id)]!.seen = state.tick;
+        first ??= b.id;
+      }
+      if (lv === 4) continue;
       const step = nextStep(st, b);
       const may = aim || (step === 'find' ? plan?.scan !== false : plan?.track !== false);
       if (!may) continue;
       const sight = sightFrom(s.body, b);
       const hard = hardness(sight.dist, b.radiusKm);
       if (!aboveHorizon(s, sight.back, t)) continue;
-      if (lv === 3 && maps(s, hard, sight, sky, arrays)) {
-        mapFacing(st, b, sight.back, state.tick);
-        st.sky[String(b.id)]!.seen = state.tick;
-        first ??= b.id;
-      }
       if (!step) continue;
       const f = effortOf(s, sky, step, hard, sight, arrays);
       if (f.work <= 0) continue;
@@ -388,19 +457,16 @@ function dropTarget(st: PoliticalState): void {
   else delete st.skyPlan;
 }
 
-/** Hemisphere facing the observer (±1/8 turn around the sub-observer point) becomes mapped geography. */
-function mapFacing(st: PoliticalState, b: Body, backTurns: number, tick: number): void {
-  const n = b.sectors.length;
-  if (!n) return;
-  const surf = wrapTurns(backTurns - rotationAt(b, timeAt(tick)));
-  const c = Math.min(n - 1, Math.floor(surf * n));
-  const r = Math.max(1, Math.floor(n / 8));
+/** What a scope sees of the ground of a body this hour goes on the map of the state. Whether it saw anything of it. */
+function image(state: GameState, st: PoliticalState, s: Scope, sky: SiteSky | null, b: Body, sight: Sight, pos: Map<Id, { x: number; y: number }>, star: Body | undefined, arrays: number, t: number): boolean {
   const key = String(b.id);
-  st.mapped ??= {};
-  const set = new Set(st.mapped[key] ?? []);
-  const before = set.size;
-  for (let k = -r; k <= r; k++) set.add((c + k + n) % n);
-  if (set.size !== before || !st.mapped[key]) st.mapped[key] = [...set].sort((x, y) => x - y);
+  // On a body somebody has been to, the hour is spent only while tiles are missing; on the rest the look goes on.
+  if (!b.sectors.length || (key in (st.known ?? {}) && new Set([...(st.mapped?.[key] ?? []), ...st.known![key]!]).size >= b.sectors.length)) return false;
+  const beams = beamsOf(s, sky, airOver(b), arrays);
+  // From the ground a body is nearer than from the middle of the own one: at most one bit.
+  const hard = hardness(sight.dist, b.radiusKm) - 1;
+  if (!beams.some((q) => q.reach >= hard)) return false;
+  return mapHour(st, b, beams, faceOf(pos, s, b, star, state.bodies, t, glareCos(s.body)));
 }
 
 /** Rough, player-facing atmosphere class (level 2+): no composition, no exact pressure. */

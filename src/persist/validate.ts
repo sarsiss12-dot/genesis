@@ -1,4 +1,5 @@
 /** Structural validation of a loaded GameState (untrusted save data). */
+import { MAP_WORK } from '../sim/sky';
 import { DUG_H, freightOk, WAYS_MAX } from '../sim/freight';
 import { legsOk } from '../sim/legs';
 import { FIT } from '../sim/fits';
@@ -95,7 +96,7 @@ export function validateState(s: unknown): string[] {
   const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   if (!isObj(s)) return ['state is not an object'];
   const st = s as unknown as GameState;
-  if (st.schema !== 28) e.push(`unsupported state schema ${String(st.schema)}`);
+  if (st.schema !== 29) e.push(`unsupported state schema ${String(st.schema)}`);
   if (!isObj(st.config)) e.push('config missing');
   else e.push(...validateConfig(st.config).map((x) => `config: ${x}`));
   if (!isInt(st.tick)) e.push('tick must be a non-negative integer');
@@ -250,6 +251,15 @@ export function validateState(s: unknown): string[] {
         for (const [k, list] of Object.entries(m)) {
           const b = st.bodies.find((y) => String(y.id) === k);
           if (!b || !Array.isArray(list) || !list.every((v, i) => isInt(v) && v < b.sectors.length && (i === 0 || v > list[i - 1]!))) e.push(`state ${x.id}: bad ${key} for body ${k}`);
+        }
+    }
+    // UZAY-ARAÇ-1.1 C: tiles that are being looked at from afar: not on the map yet, and not long enough for it.
+    if (x.mapping !== undefined) {
+      if (!isObj(x.mapping) || x.sky === undefined || !Object.keys(x.mapping).length) e.push(`state ${x.id}: mapping must be an object, only with a sky`);
+      else
+        for (const [k, m] of Object.entries(x.mapping)) {
+          const b = st.bodies.find((y) => String(y.id) === k);
+          if (!b || !isObj(m) || !Object.keys(m).length || !Object.entries(m).every(([i, v]) => /^\d+$/.test(i) && Number(i) < b.sectors.length && isInt(v, 1) && (v as number) < MAP_WORK)) e.push(`state ${x.id}: bad mapping for body ${k}`);
         }
     }
     if ((x.deep !== undefined || x.deepest !== undefined) && x.assayed === null) e.push(`state ${x.id}: deep knowledge only in species worlds`);

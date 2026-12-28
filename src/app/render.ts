@@ -15,6 +15,8 @@ import { drawProgress, orderProgress, unitProgress, type ProgressMemo } from './
 import { bodyActivity, type ActivityItem } from './activity';
 import { drawMine, minesOf, type MineBox, type MineGeo } from './mineOverlay';
 import type { MineView } from '../sim/minePreview';
+import type { SkyField } from '../sim/skyField';
+import { drawSky, type SkyStats } from './skyOverlay';
 import { drawArchBuildingCached, drawOutage, drawOutpost, drawWorkOrder, formSize, type ArtOpts } from './architectureArt';
 import type { ArtBase } from './baseArt';
 import { drawFitted, bayX, COMPLEX_FILL, COMPLEX_TOP, drawBayWork, drawComplexCached, drawHullWork, drawRazing, type ComplexArt } from './complexArt';
@@ -88,6 +90,8 @@ export interface Ghost {
   reason?: string | null;
   /** UZAY-ARAÇ-1.1: what the mines of this plan would reach and could dig, as the player knows it. */
   mines?: MineView | null;
+  /** UZAY-ARAÇ-1.1: the sky an observatory of this plan would have. */
+  sky?: SkyField | null;
 }
 
 export interface RenderOptions {
@@ -101,6 +105,8 @@ export interface RenderOptions {
   now: number;
   selectedUnit: Id | null;
   selectedSector: { bodyId: Id; index: number } | null;
+  /** The tile of whatever is selected on the ground (a tile or a building on it). */
+  selectedPlace?: { bodyId: Id; index: number } | null;
   flashes: Flash[];
   /** Procedural texture cache (F1.0-02); without it bodies are flat discs. */
   art?: PlanetArt | null;
@@ -197,6 +203,8 @@ export interface RenderStats {
   ghost?: number;
   /** UZAY-ARAÇ-1.1: tiles in reach, candidate marks and active targets drawn of mines (planned and standing). */
   mines?: { tiles: number; marks: number; active: number };
+  /** UZAY-ARAÇ-1.1: fans of observatories, known bodies in them, tiles of other bodies marked as seen now. */
+  sky?: SkyStats;
   damaged?: number;
   outposts?: number;
   outages?: number;
@@ -302,6 +310,14 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
     const light = cam.rot ? { x: cr * l0.x - sn * l0.y, y: sn * l0.x + cr * l0.y } : l0;
     const rv = cam.rot ? { ...vis, rotation: vis.rotation + cam.rot / TAU } : vis;
     drawBody(ctx, state, b, rv, sp.x, sp.y, sr, light, stateColor, opts, stats, t);
+  }
+
+  if (layer !== 'underground' && (opts.activity || opts.ghost?.sky)) {
+    const seen = drawSky(ctx, state, {
+      cam, layout, hidden: underHud,
+      ground: (b, i, r) => (b.surfaceKind === 'rocky' && r >= PROFILE_MIN_PX ? surfaceFactor(b, (i + 0.5) / b.sectors.length, isOcean(b, b.sectors[i]!) ? 'solid' : 'top', reliefScale(r)) : 1),
+    }, { plan: opts.ghost?.sky ?? null, activity: !!opts.activity, viewer: opts.viewer, selected: opts.selectedPlace ?? opts.selectedSector ?? null });
+    if (seen) stats.sky = seen;
   }
 
   // Units (other states' units in unexplored sectors are not drawn, F2.1-06).
@@ -901,10 +917,20 @@ function drawBody(
   // A coarsely mapped sector (start map) keeps its geography under a light veil.
   if (b.surfaceKind === 'rocky') {
     const maps = mapsFn(state, opts.viewer);
+    const afar = skyFn(state, opts.viewer)(b) < 4;
+    if (afar) {
+      // Nothing is known of what lies under the ground.
+      ctx.fillStyle = 'rgb(20,23,31)';
+      ctx.beginPath();
+      ctx.arc(x, y, r * 0.71, 0, TAU);
+      ctx.fill();
+    }
     for (let i = 0; i < n; i++) {
       if (knows(b.id, i)) continue;
-      ctx.fillStyle = maps(b.id, i) ? 'rgba(6,8,14,0.42)' : 'rgba(6,8,14,0.86)';
-      ringSegment(ctx, x, y, r * 0.72, r * maxTop + 1, (i / n + vis.rotation) * TAU, ((i + 1) / n + vis.rotation) * TAU);
+      // UZAY-ARAÇ-1.1 C: of a body nobody has been to, only the ground that was really seen shows; the rest is not even hinted at.
+      const seen = maps(b.id, i);
+      ctx.fillStyle = afar ? (seen ? 'rgba(6,8,14,0.18)' : 'rgb(9,11,17)') : seen ? 'rgba(6,8,14,0.42)' : 'rgba(6,8,14,0.86)';
+      ringSegment(ctx, x, y, r * (afar ? 0.7 : 0.72), r * maxTop + 1, (i / n + vis.rotation) * TAU, ((i + 1) / n + vis.rotation) * TAU);
       ctx.fill();
     }
   }

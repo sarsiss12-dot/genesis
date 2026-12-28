@@ -19,6 +19,7 @@ import type { Envelope } from '../sim/commands';
 import { BUILDING_STYLE, cardPreview, type Ghost } from './render';
 import { figures } from './activity';
 import { mineList, plannedOf } from './mineOverlay';
+import { fieldsOf, plannedSky, skyList } from './skyOverlay';
 import { matText, ORDER_LABEL } from './economyPanel';
 import { costRow, techLinks } from './materialLink';
 import { addFacts, factLine, factTile, num, tiles, type Tile } from './effects';
@@ -138,13 +139,13 @@ export class TilePanel {
   ghost(): Ghost | null {
     const p = this.place;
     // A module changes no footprint; a mine among them still shows what it would reach.
-    if (!p || (p.op === 'module' && !this.picks(p).some((q) => q.type === 'mine'))) return null;
+    if (!p || (p.op === 'module' && !this.picks(p).some((q) => q.type === 'mine' || q.type === 'observatory'))) return null;
     const key = `${JSON.stringify(p)}|${Math.floor(this.host.state.tick / 10)}`;
     if (this.ghostMemo?.key === key) return this.ghostMemo.g;
     const plan = this.plan();
     const c = p.complex === null ? null : this.sector(p.bodyId, p.sector)?.macro?.find((x) => x.id === p.complex);
     const foot: [number, number] | null = plan?.foot ?? (p.op === 'found' ? [Math.min(p.slot, MACRO_SLOTS - p.width), p.width] : null);
-    const g: Ghost | null = plan && { bodyId: p.bodyId, sector: p.sector, foot, family: p.family, modules: [...(c?.modules.map((m) => m.type) ?? []), ...plan.modules.map((m) => m.type)], ok: plan.ok, reason: plan.reason, mines: plannedOf(this.host.state, this.host.state.states.find((q) => q.id === this.host.player), { ...p, modules: plan.modules }) };
+    const g: Ghost | null = plan && { bodyId: p.bodyId, sector: p.sector, foot, family: p.family, modules: [...(c?.modules.map((m) => m.type) ?? []), ...plan.modules.map((m) => m.type)], ok: plan.ok, reason: plan.reason, mines: plannedOf(this.host.state, this.host.state.states.find((q) => q.id === this.host.player), { ...p, modules: plan.modules }), sky: plannedSky(this.host.state, this.host.state.states.find((q) => q.id === this.host.player), { ...p, modules: plan.modules }) };
     this.ghostMemo = { key, g };
     return g;
   }
@@ -421,6 +422,8 @@ export class TilePanel {
     // What the mines of the plan would reach: the same as the ghost shows on the map.
     const reach = this.ghost()?.mines;
     if (reach) mineList(pane, reach, 'tp-mines');
+    const field = this.ghost()?.sky;
+    if (field) skyList(pane, field, () => ((this.ghostMemo = null), this.bump()), 'tp-sky');
     if (p.op === 'found' && !plan.ok && plan.foot === null && !(widthLock(me, p.width))) this.suggest(pane, body, sec.index, p.width, p.family);
     if (p.op === 'found') el(pane, 'p', 'hint', 'Yeri değiştirmek için haritada bir karoya dokunun.', 'tp-move');
     // Confirm and cancel stay in reach under a long list.
@@ -488,6 +491,13 @@ export class TilePanel {
     if (c.legacy) el(d, 'p', 'warn', c.modules.length > capacityOf(c) ? `Eski düzen (${c.modules.length}/${capacityOf(c)}): çalışır, yeni modül almaz.` : 'Eski karma düzen: çalışır, yeni modül almaz.', 'tp-legacy');
     if (c.modules.some((m) => m.type === 'mine')) mineCard(d, s, me, col, body, sec, c, f, (cmd) => this.send(cmd));
     if (c.modules.some((m) => m.type === 'collector')) collectCard(d, s, me, col, body, sec, c, f, (cmd) => this.send(cmd));
+    if (c.modules.some((m) => m.type === 'observatory')) {
+      const field = fieldsOf(s, me.id, body.id).find((q) => q.sector === sec.index);
+      if (field) {
+        const box2 = this.fold(d, 'skyfield', 'Görüş alanı ve hedefler');
+        if (!box2.hidden) skyList(box2, field, () => this.bump(), 'tp-sky');
+      }
+    }
     // Running and waiting work of this complex.
     for (const o of col.orders.filter((x) => x.complex === c.id)) {
       const r = el(d, 'div', 'tp-order', '', 'tp-order');

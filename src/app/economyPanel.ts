@@ -1,4 +1,5 @@
 import { mineList, plannedOf } from './mineOverlay';
+import { plannedSky, skyList } from './skyOverlay';
 import { FIT } from '../sim/fits';
 import { haulCheck } from '../sim/carriers';
 import { haulPanel, newHaulUi, type HaulUi } from './haulPanel';
@@ -216,7 +217,7 @@ export class EconomyPanel {
     const p = this.placed();
     const c = p?.complex == null ? undefined : this.host.state.bodies.find((b) => b.id === p.bodyId)?.sectors[p.sector]?.macro?.find((x) => x.id === p.complex);
     // A module that joins a standing complex changes no footprint: only the slots are marked.
-    const g: Ghost | null = p && { bodyId: p.bodyId, sector: p.sector, foot: p.op === 'module' ? null : (p.foot ?? (this.slot === null ? null : [this.slot, 1])), family: p.family, modules: [...(c?.modules.map((m) => m.type) ?? []), ...p.modules.map((m) => m.type)], ok: p.ok, reason: p.reason, mines: plannedOf(this.host.state, me, p) };
+    const g: Ghost | null = p && { bodyId: p.bodyId, sector: p.sector, foot: p.op === 'module' ? null : (p.foot ?? (this.slot === null ? null : [this.slot, 1])), family: p.family, modules: [...(c?.modules.map((m) => m.type) ?? []), ...p.modules.map((m) => m.type)], ok: p.ok, reason: p.reason, mines: plannedOf(this.host.state, me, p), sky: plannedSky(this.host.state, me, p) };
     this.ghostMemo = { key, g };
     return g;
   }
@@ -645,6 +646,8 @@ export class EconomyPanel {
         if (placing) this.add('small', cpAt.ok ? `Konum: yuva ${cpAt.foot![0] + 1} uygun` : `Konum uygun değil: ${cpAt.reason ?? ''}`, cpAt.ok ? 'ep-card-sub' : 'ep-card-why', card).dataset.role = 'ep-complex-at';
         const reach = placing ? this.ghost()?.mines : null;
         if (reach) mineList(card, reach, 'ep-mines');
+        const field = placing ? this.ghost()?.sky : null;
+        if (field) skyList(card, field, () => ((this.ghostMemo = null), this.render()), 'ep-sky');
         const go = this.button('Kompleksi sipariş ver', `${tp.label} siparişi ver`, () => {
           this.send({ type: 'buildComplex', bodyId: body.id, sector: sec.index, template: id, ...(placing && cpAt.foot ? { slot: cpAt.foot[0] } : {}) });
           this.complexPick = null;
@@ -672,6 +675,8 @@ export class EconomyPanel {
       }
       const reach = t === 'mine' ? this.ghost()?.mines : null;
       if (reach) mineList(box, reach, 'ep-mines');
+      const field = t === 'observatory' ? this.ghost()?.sky : null;
+      if (field) skyList(box, field, () => ((this.ghostMemo = null), this.render()), 'ep-sky');
       // KOMPLEKS-1: a surface building is a module: its size, and where it goes (a free place, a larger complex or a new one).
       const placing = t !== 'excavate' && t !== 'pylon' && this.layer === 'surface';
       if (placing) {
