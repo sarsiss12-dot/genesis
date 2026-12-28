@@ -10,7 +10,7 @@ import { deepScanCmd } from '../src/sim/advice';
 import { FIT } from '../src/sim/fits';
 import { LAUNCHER, launcherIssue, type LaunchMethod } from '../src/sim/launchers';
 import { landingSite, planFor } from '../src/sim/missionOrders';
-import { flightOrbit } from '../src/sim/spaceflight';
+import { flightEnvironment, flightOrbit, flightStatus } from '../src/sim/spaceflight';
 import { bodyGm } from '../src/sim/physics';
 import { hashState, replay, Session } from '../src/sim/session';
 import { skyLevel } from '../src/sim/sky';
@@ -31,6 +31,8 @@ for (const profile of ['land', 'sea', 'coast'] as const) for (const style of ['m
 for (const [style, via] of [['mechanical', 'ramp'], ['mechanical', 'rail'], ['biological', 'cata']] as const) for (const profile of ['land', 'sea', 'coast'] as const) cases.push({ profile, style, population: 500_000, via });
 const nameOf = (c: Case) => `${c.profile}-${c.style === 'mechanical' ? 'mek' : 'biyo'}-${c.population}-${c.via}`;
 const only = process.env.UZN_CASES?.split(',');
+/** UZN_STAY: the probe stays in its parking orbit to the last day (stores, path and command of a long watch). */
+const STAY = !!process.env.UZN_STAY;
 
 describe('UZAY-ARAÇ-1 natural way into space', () => {
   for (const c of cases) if (!only || only.includes(nameOf(c))) it(nameOf(c), () => {
@@ -67,6 +69,7 @@ describe('UZAY-ARAÇ-1 natural way into space', () => {
     let planned: { dvKms: number; hours: number } | null = null;
     let landing: unknown = null;
     let ended = '';
+    const stay: Record<string, unknown> & { minWh?: number } = {};
     const place = (building: 'launchpad' | 'observatory' | 'workshop' | 'biolab', h: number) => {
       if (h % 12 || col.orders.some((o) => o.building === building)) return;
       const own = body.sectors.filter((s) => s.owner === st.id);
@@ -148,7 +151,20 @@ describe('UZAY-ARAÇ-1 natural way into space', () => {
             else if (pad && !ready.move && !ready.launch) send({ ...base, op: 'launch', craft: ready.id, ...(c.via === 'pad' ? {} : { via: c.via }) });
           }
         }
-        if (u) {
+        if (u && STAY) {
+          // The probe that stays by its home: one height change, then its stores, path and answers until the last day.
+          const s = u.spaceflight!;
+          const o = s.ascentS === undefined && !s.impact ? flightOrbit(s, bodyGm(body)) : null;
+          if (o && o.periapsisKm > body.radiusKm + body.atmosphereKm) mark('orbit', h);
+          const raise: Command = { type: 'orbit', unitId: u.id, op: 'altitude', atTick: S.tick, altitudeKm: Math.round(u.altitudeKm + 115) };
+          if (hoursAt.orbit !== undefined && !hoursAt.raise && can(raise) && send(raise)) mark('raise', h);
+          stay.minWh = Math.min(stay.minWh ?? Infinity, s.powerWh ?? 0);
+          if (s.result) stay.result = s.result;
+          if (o && (h === 40 * 24 || h === max - 1)) stay[`day${Math.round(h / 24)}`] = {
+            periKm: o.periapsisKm - body.radiusKm, apoKm: o.apoapsisKm === null ? null : o.apoapsisKm - body.radiusKm, speedKms: Math.hypot(s.velocity.x, s.velocity.y),
+            fuelKg: s.fuelKg, powerWh: s.powerWh, status: flightStatus(s, flightEnvironment(body)), answers: can({ ...raise, altitudeKm: Math.round(u.altitudeKm + 40) } as Command),
+          };
+        } else if (u) {
           mark('launched', h);
           const s = u.spaceflight!;
           const o = u.bodyId === body.id && s.ascentS === undefined && !s.impact ? flightOrbit(s, bodyGm(body)) : null;
@@ -185,7 +201,7 @@ describe('UZAY-ARAÇ-1 natural way into space', () => {
     }
     const back = process.env.UZN_REPLAY ? hashState(replay(S.config, session.log, S.tick)) === session.hash() : null;
     const pad = hoursAt.launcher === undefined ? null : body.sectors.find((s) => s.owner === st.id && (s.buildings.launchpad || s.macro?.some((x) => x.modules.some((m) => m.type === d.host))));
-    const line = { name: nameOf(c), seed, ended: ended || 'time over', hours: S.tick / 60, at: hoursAt, moon: moon && { name: moon.name, radiusKm: Math.round(moon.radiusKm) }, planned, landing, costs, crises, negative, floating: pad ? isOcean(body, pad) : null, replay: back, waits: Object.fromEntries(Object.entries(waits).sort((a, b) => b[1] - a[1]).slice(0, 12)) };
+    const line = { name: nameOf(c), seed, ended: ended || 'time over', hours: S.tick / 60, at: hoursAt, moon: moon && { name: moon.name, radiusKm: Math.round(moon.radiusKm) }, planned, landing, costs, ...(STAY ? { stay } : {}), crises, negative, floating: pad ? isOcean(body, pad) : null, replay: back, waits: Object.fromEntries(Object.entries(waits).sort((a, b) => b[1] - a[1]).slice(0, 12)) };
     if (process.env.UZN_OUT) appendFileSync(process.env.UZN_OUT, `${JSON.stringify(line)}\n`);
     expect(negative).toBe(0);
     if (back !== null) expect(back).toBe(true);

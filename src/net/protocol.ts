@@ -32,8 +32,10 @@ import type { Body, GameState, Id, PoliticalState, Sector, SpeciesRecord, Unit, 
  * Of a foreign vehicle the shape is shown, never its materials or their quality.
  * 20 since LOJİSTİK-1: a colony's material lies in stores and loads (part of the colony, so only its owner sees them, like the
  * mark of its centre tile). A client of another version is refused at the door.
+ * 25 since UZAY-ARAÇ-1: `space` orders (build, move, load, launch, scrap) and orbit missions of several burns; a colony has a
+ * yard in place of one probe order; a foreign spacecraft is a shape without name, plan, hold or stores.
  */
-export const PROTOCOL_VERSION = 24;
+export const PROTOCOL_VERSION = 25;
 
 export type Role = 'admin' | 'player';
 

@@ -475,10 +475,29 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 - Kuyruklu yıldız yok; ikinci yıldızlı sistem denenmedi (BIL2-03).
 - Değişmeden açık kalanlar: biyoorganik taşıyıcı (IND21-10), YZ hava taşıyıcısı, yatırım tahmini (IND21-09), küçük koloni üretimi, 200 aracın yakın çizimi (KI-0079).
 
-## KI-0082 · AÇIK · Orta — YÖRÜNGE-1 kapsamı ve saha kabulü
+## KI-0082 · KISMEN ÇÖZÜLDÜ · Orta — YÖRÜNGE-1 kapsamı ve saha kabulü
+
+- **UZAY-ARAÇ-1:** modüler araçlar, dört fırlatma yolu, kontrollü iniş, çok düğümlü plan ve başka gövdeye transfer eklendi. Fiziksel uçuşun simülasyon maliyeti yaklaşık yarıya indi (DEC-0128 – DEC-0135). Kalanlar KI-0083'te. Aşağıdaki maddeler YÖRÜNGE-1 teslimindeki durumdur.
 
 - Rastgele gövde eksantrikliği kapalı. Mevsim ve yaşam uyumu doğrulanana kadar normal üretim dairesel kalır. Üç yıldızlı üretim fizik testlerinde yer alır. Hazırlık ekranı ve kuyruklu yıldız BIL2-03'te açık.
 - İlk mekanik sonda, tek tip rampa ve yerel park yörüngesi var. Modüler uzay araçları, biyolojik sondanın yaşam desteği, farklı fırlatıcılar, atmosferik iniş, ikmal, kurtarma, filo ve gezegenlerarası görevler izleyen işlere ait. Bazı ağır gövdelerde mevcut sonda güvenli yörüngeye erişemez ve kalkış öncesinde gerekçe gösterilir.
 - Elle girilen tek düğüm ve yerel gelecek tahmini var. Çok düğümlü zaman çizelgesi, hedef efemerisi belirsizliğiyle transfer, diğer gövdelere komut ve tam uzay YZ'si açık. Seri adların verdiği ipucu BIL2-04'te kalır.
 - 50 fiziksel sonda ve 200 araç yükünde orta görünüm çizim p95’i, 288 ve 800 karelik ölçümlerde arttı. JavaScript kısmı farkın küçük bölümünü açıklıyor. Kesin neden açık.
 - Gerçek Android, gerçek ağ ve gerçek yeni oyuncu koşulmadı. Emülasyon ve süreç içi bilgi sınırı kanıtı [paket raporunda](reports/YORUNGE-1.md).
+
+## KI-0083 · AÇIK · Orta — UZAY-ARAÇ-1 kalanları
+
+- Gerçek Android, gerçek ağ ve gerçek yeni oyuncu denemesi KOŞULMADI (KI-0001, KI-0002). Bütün ekranlar yalnız emülasyonda denendi.
+- **Elektromanyetik fırlatıcı doğal oyunda çok zor.** İleri alaşım ister; titanyum, nikel ve volfram çoğu dünyada uzak ya da kapalı karolarda. 13 dünyada 100 günlük doğal koşuda yalnız biri (`k21`) kurabildi. Aynı alaşım büyük roketi de geciktirir. Denge kararı kullanıcıda (UZA1-08).
+- **3.000 kişilik sucul biyoorganik koloni 100 günde sonda fırlatamıyor:** işgücü takviyesiyle araç 1.200. saatte bitti, ama deposunu dolduracak biyokütleyi biriktiremedi. Küçük koloni üretimi sorununun parçası.
+- Biyoorganik sonda uydunun yörüngesine girer, ama inmeye yakıtı yetmez. Uydudaki mekanik sonda da çoğunlukla geri dönemez; başka gövdede yakıt üretimi ve ikmal yok.
+- Kapsüller çoğunlukla yalnız yörüngeye ulaşır; uzak görev için sonda ya da daha büyük araç gerekir.
+- **Yaklaşık çekim:** araç bir anda tek gövde tarafından çekilir. İki cismin çekimini birlikte hesaplayan çözümden uydunun etki alanına girişte 901 – 1.869 km ayrılır (yolun %1,1 – 3,0'ü). Etki alanı itki sırasında değişirse geçiş dakikanın sonunda yapılır.
+- Deniz seviyesinin altındaki çukurlar inişte ortalama yüzey sayılır. Isı kalkanı tek bir sınır değeridir; kanatlı iniş ve hava freni yok.
+- Bazı gezegenler hiçbir araçla erişilemez: iki ve üç yıldızlı `c` dünyasında ekonomik yol bulunamadı. Oyun nedeni yazar.
+- Uzak görünümde 200 uzay aracıyla kare süresi %14 arttı: sonda artık kare yerine kendi biçimiyle çiziliyor (50 araçta %3).
+- Uzak görev planı tek seferde ölçülen örneklerde 3 – 50 ms, yol bulunamadığında yaklaşık 500 ms sürer; zayıf telefonda takılma olarak görülebilir.
+- YZ yalnız bir öncü sonda yapar; hedef, fırlatıcı ve filo seçimi yok. 120 günde 12 devletten 8'i yörüngeye ulaştı.
+- Yörünge tersanesi, büyük modüler gemi, tanker, çekici, kurtarma, kütleçekim yardımı ve filo manevrası yok (UZA1-06).
+- Uzay teknolojileri araştırma ağacının erken bitmesini (KI-0081) çözmüyor.
+- Cisim adlarının verdiği ipucu değişmedi (BIL2-04, karar kullanıcıda).

@@ -5,7 +5,7 @@ Tarih: 2026-12-21 · Kaynaklar: [FOUNDATION.0](prompts/FOUNDATION.0.md) · [F1.0
 Durum kodları: **BEKLİYOR** · **DEVAM EDİYOR** · **KISMEN** · **TAMAMLANDI** · **BLOKE**
 Kural: Bir görev, kabul kriterlerinin tamamı test kanıtıyla karşılanmadan TAMAMLANDI olarak işaretlenemez. Kısmen karşılanan görev KISMEN olarak işaretlenir ve kalan iş yazılır. Commit referansları, görevin kanıtını içeren commit'tir.
 
-Aktif paket **YÖRÜNGE-1** ([kanıt ve durum](reports/YORUNGE-1.md)). Eski paketlerin ayrıntıları kendi bölümlerinde korunur. Önceki: F4.0 KISMEN (3/12 TAMAMLANDI, 9/12 KISMEN; [reports/F4.0](reports/F4.0.md)). Önceki paketler: F3.0 KISMEN, F2.1 KISMEN, F2.0 KISMEN, F1.0 KISMEN (FOUNDATION.0 tamamlandı; F0-06/F0-09 gerçek cihaz kanıtı nedeniyle KISMEN). Paket kimlikleri (`F1.0-xx` … `F4.0-xx`) faz backlog kimliklerinden (`F1-xx` …) ayrıdır (DEC-0012). Paket dışındaki görevler yeni talimat olmadan uygulanmaz.
+Aktif paket **UZAY-ARAÇ-1** ([kanıt ve durum](reports/UZAY-ARAC-1.md)). Önceki paket YÖRÜNGE-1 ([rapor](reports/YORUNGE-1.md)). Eski paketlerin ayrıntıları kendi bölümlerinde korunur. Önceki: F4.0 KISMEN (3/12 TAMAMLANDI, 9/12 KISMEN; [reports/F4.0](reports/F4.0.md)). Önceki paketler: F3.0 KISMEN, F2.1 KISMEN, F2.0 KISMEN, F1.0 KISMEN (FOUNDATION.0 tamamlandı; F0-06/F0-09 gerçek cihaz kanıtı nedeniyle KISMEN). Paket kimlikleri (`F1.0-xx` … `F4.0-xx`) faz backlog kimliklerinden (`F1-xx` …) ayrıdır (DEC-0012). Paket dışındaki görevler yeni talimat olmadan uygulanmaz.
 
 ---
 
@@ -462,7 +462,7 @@ Durumlar uygulama kanıtına göredir; bir paket kısmen karşıladığında KIS
 | GEN-ECO-06 | 11 | Jeneratör, dağıtıcı, sınırlı kapsama ve kapasite, iletim hatları, depolama, acil yedekli yerel fiziksel enerji ağları | GEN-BLD-04 | F3-08, F9-07 | KISMEN |
 | GEN-ECO-07 | 11 | Önerilen basitleştirilmiş zincir: ham cevher → rafine malzeme → ileri bileşen | GEN-ECO-03 | F3-06 | KISMEN |
 | GEN-TECH-01 | 02 | Geniş modüler araştırma grafiği: dallar arası önkoşullar, biyolojiye özgü alternatif yollar, paralel araştırma, pratik açılımlar (araştırma → altyapı → faaliyet → sonuç) | F2-02, F3-06 | F4-01, F4-02 | BEKLİYOR |
-| GEN-TECH-02 | 05 | Biyolojik ve elektromanyetik fırlatıcılar için ayrı yükseltme yolları (yay, hız, yük, isabet, bekleme, verim) | GEN-BLD-03, GEN-TECH-01 | F4-02 | BEKLİYOR |
+| GEN-TECH-02 | 05 | Biyolojik ve elektromanyetik fırlatıcılar için ayrı yükseltme yolları (yay, hız, yük, isabet, bekleme, verim) | GEN-BLD-03, GEN-TECH-01 | F4-02 | KISMEN |
 | GEN-RES-01 | 01 | Alternatif araştırma yolları | GEN-TECH-01 | F4-01, F4-02 | BEKLİYOR |
 | GEN-HIVE-01 | 01 | Kolektif araştırma | GEN-RES-01 | F4-01, F2-06 | BEKLİYOR |
 | GEN-HIVE-02 | 01 | Uygun olduğunda organik kapsül fırlatma | GEN-SPACE-01, GEN-BLD-03 | F5-05 | BEKLİYOR |
@@ -476,7 +476,7 @@ Durumlar uygulama kanıtına göredir; bir paket kısmen karşıladığında KIS
 | GEN-ART-03 | 01 | YZ devletlerinin ayırt edilebilir görünümü | GEN-ART-02 | F6-01 | KISMEN |
 | GEN-BLD-01 | 01 | Habitata ve topluma özgü işlevsel binalar (yalnızca görünüm değişikliği değil) | GEN-BIO-01, GEN-ART-01 | F3-12, F9-08 | KISMEN |
 | GEN-BLD-02 | 04 | Coğrafi konumlu fırlatma altyapısı | GEN-SPACE-02, GEN-SPACE-06, F3-12 | F3-12, F5-07, F9-03 | KISMEN |
-| GEN-BLD-03 | 05 | Elektromanyetik fırlatıcı: geniş ayarlanabilir yay, yüksek malzeme maliyeti | GEN-BLD-02 | F3-12, F9-08 | BEKLİYOR |
+| GEN-BLD-03 | 05 | Elektromanyetik fırlatıcı: geniş ayarlanabilir yay, yüksek malzeme maliyeti | GEN-BLD-02 | F3-12, F9-08 | KISMEN |
 | GEN-BLD-04 | 07 | Modüler gezegen bina kataloğu: sanayi, nüfus/yaşam desteği, bilim, taşıma/lojistik, kültür/mutluluk, enerji, yönetim, yeraltı altyapısı | GEN-BLD-01, F3-12 | F3-12, F9-08 | KISMEN |
 | GEN-BLD-05 | 09 | Manuel, yarı otomatik ve tam otomatik gezegen inşası | GEN-BLD-04, GEN-WORLD-06 | F3-12 | KISMEN |
 | GEN-BLD-06 | 10 | Araziye duyarlı yerleşim alanları, erişilebilir kıyıda liman, su altı/deniz tabanı binaları, tüneller, maliyetli kazı ve tesviye, basınç/derinlik kısıtları | GEN-WORLD-07, GEN-BLD-05 | F3-12, F9-01 | KISMEN |
@@ -490,9 +490,9 @@ Durumlar uygulama kanıtına göredir; bir paket kısmen karşıladığında KIS
 | GEN-SPACE-06 | 04 | Canlı saatten bağımsız gelecek zaman planlama kaydırıcısı: gövde konumu, dönüş, sektör yönü, aydınlanma ve araç yörüngeleri tahmini | GEN-SPACE-03 | F5-07 | KISMEN |
 | GEN-SPACE-07 | 04 | Güçlü ve güçsüz kapsüller için kütleçekim yardımı planlama | GEN-SPACE-06 | F5-07 | BEKLİYOR |
 | GEN-SPACE-08 | 04 | Kaçan araç yaşam döngüsü: bağlı mahsur, kurtarılabilir kaçış, kurtarılamaz kayıp | GEN-SPACE-04 | F5-07, F1-11 | BEKLİYOR |
-| GEN-SPACE-09 | 05 | Fırlatma yükleri: işçi, grup nüfus, askeri birim, kargo, gemi, koloni kapsülü, sonda | GEN-BLD-03, F2-08 | F5-10, F2-09 | BEKLİYOR |
+| GEN-SPACE-09 | 05 | Fırlatma yükleri: işçi, grup nüfus, askeri birim, kargo, gemi, koloni kapsülü, sonda | GEN-BLD-03, F2-08 | F5-10, F2-09 | KISMEN |
 | GEN-SPACE-10 | 06 | Hedefe özgü koloni gemisi/kapsülü tasarımı (taranmış hedef koşulları ve tahmini varış) | GEN-EXP-03, GEN-SPACE-06, GEN-BLD-02, GEN-WORLD-01 | F5-01, F6-03 | BEKLİYOR |
-| GEN-FLEET-01 | 03 | Heterojen filo uygunluğu (araç ve manevra başına) | GEN-SPACE-03 | F5-06, F5-10 | BEKLİYOR |
+| GEN-FLEET-01 | 03 | Heterojen filo uygunluğu (araç ve manevra başına) | GEN-SPACE-03 | F5-06, F5-10 | KISMEN |
 | GEN-FLEET-02 | 03 | Uyumlu yakın araçlar arasında fiziksel yakıt transferi | GEN-FLEET-01, F5-06 | F5-06 | BEKLİYOR |
 | GEN-UNIT-01 | 10 | Yüzey gemileri, denizaltılar ve amfibi araçlar derinlik, kaldırma, basınç, arazi ve rota kısıtlarına uyar (basitleştirilmiş) | GEN-WORLD-07, GEN-ECO-05 | F5-04, F7-01 | BEKLİYOR |
 | GEN-AI-01 | 12 | YZ her yeni oyun sistemini tanıtıldığı anda etkin kullanır | F6-01 | F6-01, F6-02 (kesişen) | BEKLİYOR |
@@ -1039,6 +1039,17 @@ Prompt: [prompts/F6.3-CONTINUE.md](prompts/F6.3-CONTINUE.md) (bağlayıcı; önc
 ### F6.3-08 — Kabul, performans, kayıt, rapor ve teslim
 - Durum: KISMEN
 - verify 430/430, UI e2e (bkz. rapor), M1/M6/M7, gerçek v11 kayıt fikstürü (F6.2 kodundan), A/B 6 senaryo × 3, 12 oyun görüntüsü, rapor. Gerçek Android cihaz KOŞULMADI (K1 kapısı kullanıcıda).
+
+## UZAY-ARAÇ-1 — Modüler gemiler, dört fırlatma yolu, transfer ve iniş (P0)
+Prompt: [main üzerindeki belge](https://github.com/sarsiss12-dot/genesis/blob/85a559c/docs/prompts/UZAY-ARAC-1.md). Taban `3dbe530`; rapor [reports/UZAY-ARAC-1](reports/UZAY-ARAC-1.md). Main merge/deploy yok; asteroit, koloni ve filo ikmali başlatılmadı.
+
+- **UZA1-01 sonda akışı, elektrik, performans — TAMAMLANDI, emülasyon** (`853c483`, DEC-0128, DEC-0129). Kanıt: `tests/uzay1a.test.ts`, `e2e/uza1.e2e.mjs`, `bench/uzay1/tick-*.json`.
+- **UZA1-02 modüler araçlar, enerji, yaşam — TAMAMLANDI, emülasyon** (`bc64be4`, `032bf95`, DEC-0130, DEC-0131, DEC-0136). Kanıt: `tests/uzay1b.test.ts`, `tests/uzay1e.test.ts`, `bench/uzay1/ai-*.json`.
+- **UZA1-03 dört fırlatma yolu — KISMEN** (`b945494`, `032bf95`, DEC-0132): elektromanyetik fırlatıcı ileri alaşım ister, çoğu dünyada geç bulunur ya da hiç bulunmaz (KI-0083). Kanıt: `tests/uzay1c.test.ts`, `bench/uzay1/natural.jsonl`.
+- **UZA1-04 transfer ve kontrollü iniş — TAMAMLANDI, emülasyon** (`fc352e7`, DEC-0133 – DEC-0135). Kanıt: `tests/uzay1d.test.ts`, `bench/uzay1/physics.json`, görüntüler.
+- **UZA1-05 kabul ve teslim — KISMEN**: gerçek Android, gerçek ağ ve yeni oyuncu KOŞULMADI (KI-0001, KI-0002).
+- Eşleme: GEN-SPACE-01..06, GEN-SPACE-09, GEN-BLD-02/03, GEN-TECH-02, GEN-FLEET-01, VDES-05, F5-07 (hepsi KISMEN); GEN-SPACE-07/08/10, GEN-FLEET-02 ve GEN-HIVE-02 BEKLİYOR.
+- **Sonraki paket: ASTEROİT**, ardından KOLONİ. İkisi de başlatılmadı.
 
 ## BİLİM-2 — Gözlemle öğrenilen gökyüzü, YZ başlangıcı (P0)
 Prompt: [prompts/BILIM-2.md](prompts/BILIM-2.md). Taban `a71ea68`; test edilen oyun kodu `1b86f2c`; rapor [reports/BILIM-2](reports/BILIM-2.md). Main merge/deploy yok; fırlatma, uzay aracı, asteroit işletme ve koloni başlatılmadı.

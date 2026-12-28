@@ -2,6 +2,27 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — UZAY-ARAÇ-1 (geliştirme dalında; dağıtılmadı)
+
+### Eklendi
+- **Tek uzay akışı (DEC-0128):** Üniteler → Uzay ekranı araştırma, tasarım, tesis, üretim ve hazır araçları sırayla gösterir. Kilitli olan görünür; nedeni ve doğru ekrana giden düğmesi yanındadır.
+- **Hazır araç:** biten araç bekler, başka karoya taşınır, sökülür veya fırlatılır. Kaybolan tesis onu kilitlemez.
+- **Modüler uzay araçları (DEC-0130):** mekanik ve biyoorganik toplam 43 parça; sonda, kargo aracı, iniş aracı ve fırlatma kapsülü şablonları; yerel araç düzenleyicisiyle serbest tasarım, yükleme ve ücretli yenileme.
+- **Uçuşta elektrik ve yaşam (DEC-0131):** yıldız ışığı, gölge, uyku, kalan süre ve kademeli uyarı; mürettebat ve canlı araç için rezerv.
+- **Dört fırlatma yolu (DEC-0132):** rampa, kapsül rampası, elektromanyetik fırlatıcı ve tendon mancınığı.
+- **Başka gövdeye görev (DEC-0133, DEC-0134):** hareketli uyduya ve gezegene transfer, yakalanma, çok düğümlü plan, gelecek zaman kaydırıcısı, toplu görevde her aracın kendi yeterliliği.
+- **Kontrollü iniş (DEC-0135):** motor, ısı kalkanı, paraşüt, ayak ya da duba; inen aracın yeniden kalkışı ve kendi tesisinde yük boşaltma.
+- **YZ'nin ilk sondası (DEC-0136):** oyuncunun emirleri ve bedeliyle.
+
+### Değişti
+- Kararlı yörüngedeki araç kapalı formülle ilerler (DEC-0129). Simülasyon adımının maliyeti 50 ve 200 araçta yaklaşık yarıya indi.
+- Montaj artık rampa istemez; rampa yalnız kalkış için gerekir.
+- Kayıt ve şema 28, ağ protokolü 25. Eski sonda siparişi ve hazır sonda, işi ve yakıtıyla yeni avluya geçer.
+
+### Düzeltildi
+- Rampası veya atölyesi kaybolan sonda siparişi sonsuza dek kilitli kalmıyor.
+- İptal edilen veya kazayla biten uçuş tamamlanmış görev sayılmıyor.
+
 ## [Yayınlanmamış] — YÖRÜNGE-1
 
 - Deterministik gövde efemerisi, eliptik test yörüngeleri ve gövdeye bağlı 2B sonda uçuşu eklendi. Normal dünya üretimi dairesel.

@@ -225,7 +225,7 @@ export async function runUza1c(browser, baseUrl, outDir, check) {
         const col = st.life.colonies[0];
         const body = g.state.bodies.find((b) => b.id === col.bodyId);
         const store = col.stores.find((q) => body.sectors[q.sector].buildings.workshop || body.sectors[q.sector].buildings.biolab) ?? col.stores[0];
-        for (const [m, t] of [['steel', 900], ['components', 200], ['fuel', 300], ['biomass', 500], ['wire', 200], ['highAlloy', 60], ['silicate', 900], ['carbon', 40], ['semiconductor', 20], ['cell', 30], ['ceramic', 10]]) { store.stock[m] = (store.stock[m] ?? 0) + t; col.stock[m] = (col.stock[m] ?? 0) + t; }
+        for (const [m, t] of [['steel', 900], ['components', 200], ['fuel', 300], ['biomass', 500], ['wire', 200], ['highAlloy', 60], ['silicate', 900], ['carbon', 40], ['semiconductor', 20], ['cell', 30], ['ceramic', 10], ['refractory', 10]]) { store.stock[m] = (store.stock[m] ?? 0) + t; col.stock[m] = (col.stock[m] ?? 0) + t; }
         g.hudUi.openSpace(store.sector);
       }, techs);
       await role('space-design').waitFor();

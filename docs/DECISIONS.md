@@ -1041,3 +1041,68 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - `C_ORBIT` yerel sonlu yanmaları açar. Otomatik irtifa değişimi, ilk yanmayı, karşı apsisteki beklemeyi ve daireselleştirmeyi planlar. Elle girilen tek düğümde yörünge yönü ve radyal bileşenler ile saatten bağımsız gelecek zamanı seçilir.
 - Emir sahiplik, araştırma, tick, itki, yakıt, elektrik ve güvenli yörünge açısından yetkili durumdan doğrulanır. Rakip sonda planı ve telemetri gönderilmez. Ebeveyni bilinmeyen gövdenin yörünge elemanları gönderilmez. Başka gövdelere transfer izleyen paketin kapsamındadır.
 - Kayıt 27, protokol 24. Komut, fizik, arayüz ve doğal koşu kanıtı [YÖRÜNGE-1 raporunda](reports/YORUNGE-1.md).
+
+## DEC-0128 · 2026-12-27 · KABUL — Montaj avlusu ve hazır araç (UZAY-ARAÇ-1 A)
+
+- **Bağlam:** oyuncu sondanın nerede üretildiğini bulamadı. Sonda siparişi rampaya bağlıydı; rampa ya da atölye kaybolunca sipariş sonsuza dek kilitleniyordu.
+- **Karar 1:** her koloninin bir montaj avlusu (`yard`) var. Araç atölyede ya da biyolojik laboratuvarda kurulur, rampa montaj için gerekmez. Malzeme, araç tamamlandığında bir kez düşer; iptal hiçbir şey harcamaz.
+- **Karar 2:** biten araç kendi başına bir eşyadır. Bekler, başka karoya taşınır, sökülür (gövdenin %60'ı ve yakıtın tamamı döner) veya kalkış emri alır. Kayıp tesis aracı kilitlemez.
+- **Karar 3:** tek akış ekranı (Üniteler → Uzay) araştırma, tasarım, tesis, üretim ve hazır araçları sırayla gösterir. Her engelin nedeni ve doğru ekrana giden düğmesi vardır. Araştırma kartı ve karo kartı aynı ekrana götürür.
+- Kayıt ve şema 28. v27'deki `probeOrder` avluya, hazır sonda hazır araca dönüşür; iş ve yakıt korunur. Ağ protokolü 25: yeni uzay emirleri, görev planı ve avlu eklendi; eski sürümün istemcisi kapıda reddedilir. Avlu ve plan yalnız sahibine gider.
+- **Kanıt:** `tests/uzay1a.test.ts`, `e2e/uza1.e2e.mjs`.
+
+## DEC-0129 · 2026-12-27 · KABUL — Analitik süzülme ve planın onayı (UZAY-ARAÇ-1 A)
+
+- **Karar 1:** motoru kapalı ve kararlı yörüngedeki araç kapalı biçimli Kepler çözümüyle ilerler. Yanma, atmosfer ve yüzeye giden yol eskisi gibi alt adımlarla hesaplanır. Kameraya ya da görünürlüğe bağlı kısaltma yoktur.
+- **Karar 2:** onaylanan plan, saat ilerlemişse yeniden hesaplanır ve yalnız onaylanan yakıt sınırı içinde kalıyorsa kabul edilir. İptal ve kaza tamamlanmış görev sayılmaz; görev sonucu gerçek yörünge, yakıt ve delta-v'yi yazar.
+- **Kanıt:** `tests/uzay1a.test.ts`, `bench/uzay1/tick-*.json`.
+
+## DEC-0130 · 2026-12-27 · KABUL — Uzay sınıfı modüller (UZAY-ARAÇ-1 B)
+
+- **Karar 1:** uzay aracı, yerel araçların tasarım defterini, düzenleyicisini ve maliyet ekranını kullanır; ayrı bir tasarım sistemi yazılmadı. Yeni yuvalar koruma ve yaşam desteği.
+- **Karar 2:** kuru kütle, itki, egzoz hızı, depo, yük, enerji ve dayanım yalnız takılan parçalardan çıkar. Rol adı hiçbir yetenek vermez.
+- **Karar 3:** mekanik ve biyoorganik parçalar farklı gerçek değerler taşır. Mekanik daha verimli iter ve daha çok güneş enerjisi üretir; biyoorganik parça metal istemez, darbeye daha dayanıklıdır, ama daha ağırdır ve besin rezervi ister.
+- **Karar 4:** araç yenilemesi yalnız değişen parçaların bedelini alır; iptal eski aracı geri verir. Yeni parça açılması uçan aracı değiştirmez.
+- **Kanıt:** `tests/uzay1b.test.ts`. Sayılar ayarlanabilir oyun dengesidir, kesin tasarım değildir.
+
+## DEC-0131 · 2026-12-27 · KABUL — Uçuşta enerji ve yaşam (UZAY-ARAÇ-1 B)
+
+- Güneş kanadı yıldızın parlaklığı ve uzaklığına göre üretir; gövdenin gölgesinde üretim sıfırdır. Elektrikten itici yakıt çıkmaz.
+- Tahmini süre gölge payını da içerir. Batarya azalınca araç uykuya geçer; biterse kumanda ve sensör kapanır, uçuş fiziksel olarak sürer. "Kararlı yörünge" ile "çalışıyor" ayrı yazılır.
+- Mürettebat ve canlı araç, koloniden alınan rezervle yaşar. Uyarılar kademelidir. Mürettebatsız mekanik sonda besin tüketmez.
+- **Kanıt:** `tests/uzay1a.test.ts`, `tests/uzay1b.test.ts`.
+
+## DEC-0132 · 2026-12-27 · KABUL — Dört fırlatma yolu (UZAY-ARAÇ-1 C)
+
+- **Karar 1:** rampa, kapsül rampası, elektromanyetik fırlatıcı ve tendon mancınığı tek kalkış emrini ve tek hesabı kullanır; fark yalnız veridedir. Üçü ayrı araştırma ister ve ayrı binaların donanımıdır.
+- **Karar 2:** fırlatıcı aracı yalnız iter. Yörüngeyi aracın kendi motoru tamamlar; motorsuz kapsül geri düşer.
+- **Karar 3:** ivme sınırı, ağırlık, şebeke, hazırlık süresi, isabet dağılımı ve yüzer kurulum yollar arasında farklıdır. Kapsül rampası yakıt, mancınık biyokütle, elektromanyetik fırlatıcı günlerce şebekeden dolan enerji harcar.
+- **Karar 4:** kapsülün dayanıklı gövdesi çelik ve refrakterden yapılır. İlk tasarım ileri alaşım istiyordu; doğal koşularda titanyum ve nikel çoğu dünyada zamanında bulunamadığı için "ucuz" yol kapalı kalıyordu.
+- Bütün değerler oyun soyutlamasıdır ve denge testine açıktır.
+- **Kanıt:** `tests/uzay1c.test.ts`, `bench/uzay1physics.bench.ts`, `bench/uzaynat.bench.ts`.
+
+## DEC-0133 · 2026-12-27 · KABUL — Çekim alanları (UZAY-ARAÇ-1 D)
+
+- Araç bir anda tek gövde tarafından çekilir: etki alanında bulunduğu en içteki gövde, hiçbiri yoksa yıldız. Alan yarıçapı a(1−e)·(m/M)^0,4. Alan değişirken gövdenin konumu ve hızı eklenir; hiçbir sıçrama olmaz.
+- **Bilinen sapma:** iki cismin çekimini birlikte hesaplayan bağımsız çözümden, uydunun etki alanına girişte 901–1.869 km (yolun %1,1–3,0'ü) ayrılır. Oyundaki plan ve uçuş aynı modeli kullandığı için birbirini tutar.
+- **Kanıt:** `tests/uzay1d.test.ts`, `bench/uzay1physics.bench.ts`.
+
+## DEC-0134 · 2026-12-27 · KABUL — Tek görev yürütücüsü ve planlayıcı (UZAY-ARAÇ-1 D)
+
+- **Karar 1:** elle çizilen ve hesaplanan plan aynı sıralı yanma listesidir ve aynı kod uçurur. Tahmin, gerçek uçuşun kendisidir; yalnız hiçbir şeyin olamayacağı aralıklar atlanır.
+- **Karar 2:** planlayıcı yalnız oyuncunun ölçtüğü gövdeleri kullanır. Tahmini uçuşta hedefe varmayan plan gösterilmez; neden yazılır.
+- **Karar 3:** "ekonomik" ve "hızlı" yalnız gerçekten farklı iki rota olduğunda gösterilir. Dönüş yakıtı yetmiyorsa bu önceden söylenir.
+- **Karar 4:** iptal, bulunulan konumu ve harcanan yakıtı korur. İniş başladıktan sonra iptal edilemez.
+- **Kanıt:** `tests/uzay1d.test.ts`, `e2e/uza1.e2e.mjs`.
+
+## DEC-0135 · 2026-12-27 · KABUL — Kontrollü iniş (UZAY-ARAÇ-1 D)
+
+- İniş ayrı bir uçuş aşamasıdır: fren motoru, hava, paraşüt, zemin. Sonucu gerçek temas hızı, iniş ayağı, eğim ve zemin türü belirler; hızlı temas kazadır.
+- Havasız gövdede paraşüt işe yaramaz. Isı kalkanı olmayan araç havaya giremez.
+- İnen araç karoda durur. Yük yalnız kendi tesisinin olduğu karoda depoya geçer. Yeniden kalkış motor ve yakıt ister. İniş koloni, nüfus ya da maden üretmez.
+- **Kanıt:** `tests/uzay1d.test.ts`, `bench/uzay1physics.bench.ts`.
+
+## DEC-0136 · 2026-12-28 · KABUL — YZ'nin uzaya ilk adımı (UZAY-ARAÇ-1 E)
+
+- YZ, oyuncunun emirleriyle ve aynı bedelle tek bir öncü sonda yapar. Yalnız halkı doymuşsa ve stoku rampanın iki katıysa başlar. Filo, başka gövde ve fırlatıcı seçimi stratejisi yoktur.
+- **Kanıt:** `tests/uzay1e.test.ts`, 12 YZ devletiyle 120 gün: 8'i yörüngeye ulaştı, aç gün ve reddedilen emir 0 (`bench/uzay1/ai-*.json`).
