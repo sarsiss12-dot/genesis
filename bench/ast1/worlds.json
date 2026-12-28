@@ -1,0 +1,30 @@
+{
+ "worlds": 200,
+ "caughtByHome": 60,
+ "beside": 133,
+ "comet": 42,
+ "none": 19,
+ "rock": {
+  "rock": 141,
+  "ice": 69,
+  "metal": 93,
+  "carbon": 89
+ },
+ "homeOres": {
+  "silicon": 26,
+  "aluminum": 24,
+  "phosphate": 11,
+  "water": 30,
+  "iron": 23,
+  "magnesium": 8,
+  "silicate": 24,
+  "titanium": 5,
+  "rareEarth": 1,
+  "carbon": 10,
+  "nickel": 3,
+  "boron": 1,
+  "lithium": 2,
+  "tungsten": 1,
+  "copper": 2
+ }
+}

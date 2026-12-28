@@ -1132,3 +1132,45 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Karar 4:** soluk "?" işareti haritanın parçasıdır; Faaliyet ve Simgeler düğmesine bağlı değildir. Emir hedefi yapılırsa araç yalnız o karoya gider, yapı doğrulanmış sayılmaz.
 - **Karar 5:** devlet başına en çok 256 kayıt tutulur; önce en eskisi silinir.
 - **Kanıt:** `tests/uzay11d.test.ts`, `e2e/yersec.e2e.mjs`.
+
+## DEC-0140 · 2026-12-28 · KABUL — Gezegen yakınındaki küçük gövdeler (ASTEROİT-1 A)
+
+- **Karar 1:** ikinci bir asteroit sistemi yoktur. Kuşaktaki `asteroid` gövdesine üç aile eklendi: gezegenin yakaladığı asteroit, gezegen yakını asteroit ve kuyruklu yıldız. Hepsinin kütlesi, yörüngesi, dönüşü, zemini ve sonlu rezervi gerçektir.
+- **Karar 2:** ayrı bir rastgele akıştan üretilir ve en son numaraları alırlar. Eski tohumun gövdesi, yatağı ve numarası aynı kalır; eski kayda yeni gövde eklenmez. `asteroidCount = 0` ise bunlar da yoktur.
+- **Karar 3:** hiçbiri garanti değildir. Çoğu dünyada evin yanında asteroit yoktur; içindekini herkesle aynı jeoloji belirler.
+- **Karar 4:** oyuncu bulmadığı gövdeyi, sayısını ve boş kimlik numaralarını göremez. Renk yalnız gövdenin genel türünü söyler; cevheri ve miktarı yerinde okuma söyler. Haritadaki süs taşları seçilemez.
+- **Kanıt:** `tests/asteroit1a.test.ts`.
+
+## DEC-0141 · 2026-12-28 · KABUL — Yaklaşma, tutunma ve eve iniş (ASTEROİT-1 B)
+
+- **Karar 1:** küçük gövdeye yörünge çizilip geçilmez; buluşma, frenleme ve son yaklaşma dakika dakika uçurulur. Tahmin ile gerçek uçuş aynı koddur.
+- **Karar 2:** zayıf çekimde iniş ayağı tutmaz. Araç kıskaçla tutunur; dik yamaç, sert temas ya da çok hızlı dönüş reddedilir ve nedeni önceden yazılır. Paraşüt havasız gövdede işe yaramaz.
+- **Karar 3:** eve dönüş yörüngede bitmez: ısı kalkanı, hava freni, paraşüt ve iniş ayağıyla kendi karosuna iner. Yükün ağırlığı iniş hızına, menzile ve kalkışa girer.
+- **Karar 4:** dönüş yolu önce sekiz günde inen yollar arasında aranır. Uydu çekimiyle haftalarca havaya girip çıkan yol yalnız başka yol yoksa ve en çok dört kez denenir. Bu yollar tek adımda beş saniyeye varan hesap istiyordu.
+- **Karar 5:** gidiş dönüş gemisi (`sp_return`) olduğu gibi kaldı. Yanına uydudan dönüp eve inen, ileri alaşım istemeyen `sp_home` eklendi; yalnız havası olan gezegende önerilir.
+- **Yaklaşık:** gövdeler nokta kütledir, hareket düzlemdedir, itki kısılabilir sayılır.
+- **Kanıt:** `tests/asteroit1b.test.ts`, `tests/uzay11a.test.ts`, `bench/ast1/natural-sp_home.jsonl`.
+
+## DEC-0142 · 2026-12-28 · KABUL — Yerinde çıkarım (ASTEROİT-1 C)
+
+- **Karar 1:** yatak, tenör, yan ürün, ortak rezerv ve saatlik sınır öteki madenlerin aynısıdır. Bir ton, bölmeye girdiği anda zeminden bir kez düşer. Kesirli kısım araçta kilogram olarak bekler ve rezervden düşülmez.
+- **Karar 2:** ayrıştırma matkabın içindedir; ayrı bir gemi rafinerisi yoktur. Ayrılan kaya zeminde kalır. İleri ürünler yine evdeki tesislerde yapılır.
+- **Karar 3:** kazı koloni kurmaz, sahiplik vermez, işçi istemez; elektrik ister. Işık yetmezse araç bataryasını bekler.
+- **Karar 4:** yük yalnız inen araçtan, kendi karonuzdaki depoya, depoda yer olduğu kadar boşalır. Yörüngedeki yük stok sayılmaz.
+- **Karar 5:** buz okunur ama çıkarılmaz; su döngüsü ve yörüngede yakıt sonraki paketlere kalır.
+- **Kanıt:** `tests/asteroit1c.test.ts`, `bench/ast1/natural-mining.jsonl`.
+
+## DEC-0143 · 2026-12-28 · KABUL — Maden görevi (ASTEROİT-1 D)
+
+- **Karar 1:** görev kendi başına bir yol bilmez. Saatte bir aracın gerçek yerine bakar ve oyuncunun verebileceği sıradaki emri verir. Reddedilen emrin nedeni görevin bekleme nedeni olur.
+- **Karar 2:** sefer, yük depoya boşalınca sayılır. Yeniden kalkış için kopan kademe bedeliyle yenilenir ve yakıt depodan alınır.
+- **Karar 3:** devlet başına en çok sekiz görev. Her görev saatin kendi dakikasında düşünür; birkaç yol aynı adımda hesaplanmaz.
+- **Karar 4:** YZ aynı araştırma, bedel ve emirlerle ve yalnız ölçtüğü bir taş varsa madenci yapar.
+- **Karar 5:** kalıcı üs, tanker, yörünge tersanesi ve yörünge değiştirme bu pakette yoktur; bağımlılıkları raporun sözleşme bölümündedir.
+- **Kanıt:** `tests/asteroit1c.test.ts`, `tests/asteroit1d.test.ts`, `bench/ast1/ai-mining.jsonl`.
+
+## DEC-0144 · 2026-12-28 · KABUL — Tam yük olmayan son tonların taşınması (ASTEROİT-1)
+
+- **Sorun:** bir asteroit seferi 1 – 6 t getirir. Taşıyıcı en az 5 t'luk yük aradığı için iki depoda duran 3'er t cevher tesise hiç gitmiyordu.
+- **Karar:** tesis, hiçbir depoda tam yük yoksa günün ilk saatinde küçük partileri de ister. Yükü yine gerçek araç taşır. Diğer saatlerde kural aynıdır.
+- **Kanıt:** `tests/l1haul.test.ts`.

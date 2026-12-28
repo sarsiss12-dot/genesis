@@ -55,6 +55,11 @@ const SC = {
   // UZAY-ARAÇ-1.1: the whole home body in the picture: every fan of a colony full of observatories (AB_WATCH) is drawn.
   watchall: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 170 }, t1: 200, t2: 900, vehicles: 200, pieces: 8, round: true },
   crowd1x: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 1, closeR: 1100 }, t1: 10, t2: 80, vehicles: 200, pieces: 8, round: true },
+  // ASTEROİT-1: a belt of AB_STONES asteroids whose ways are known (the classic start hides nothing): the whole of it, and one
+  // stone close by, with AB_MINERS craft of the fixture bench/ast1/miner.json at it (half dig, half fly round; new builds only).
+  belt: { query: `seed=belt&speed=10&asteroids=${process.env.AB_STONES ?? 200}`, t1: 200, t2: 900, look: 'belt' },
+  beltnear: { query: `seed=belt&speed=10&asteroids=${process.env.AB_STONES ?? 200}`, t1: 200, t2: 900, look: 'stone' },
+  beltdig: { query: `seed=belt&speed=10&asteroids=${process.env.AB_STONES ?? 200}`, t1: 200, t2: 900, look: 'dig' },
   vehicles200: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 1100 }, t1: 300, t2: 1500, vehicles: 200 },
 }[scName];
 
@@ -134,6 +139,30 @@ for (let rep = 0; rep < (REPLAY ? 1 : reps); rep++) {
     if (!REPLAY) await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     await page.goto(`http://localhost:${4300 + i}/?${SC.query}`);
     if (SC.pregame) await pregameStart(page, PROBES ? { ...SC.pregame, speed: 0 } : SC.pregame);
+    if (SC.look) {
+      await page.waitForFunction(() => window.__genesis?.game?.state.tick >= 0, null, { timeout: 60000 });
+      await page.evaluate(([look, miners, fix]) => {
+        const g = window.__genesis.game;
+        const s = g.state;
+        const stone = s.bodies.find((b) => b.kind === 'asteroid');
+        const st = s.states.find((x) => x.id === g.player) ?? s.states[0];
+        const k = fix && stone.radiusKm / Math.hypot(fix.down.spaceflight.position.x, fix.down.spaceflight.position.y);
+        for (let i = 0; i < miners; i++) {
+          const u = structuredClone(i % 2 ? fix.over : fix.down);
+          const f = u.spaceflight;
+          const a = (i * 2 * Math.PI) / Math.max(1, miners);
+          const turn = (v, by) => ({ x: by * (v.x * Math.cos(a) - v.y * Math.sin(a)), y: by * (v.x * Math.sin(a) + v.y * Math.cos(a)) });
+          f.position = turn(f.position, k);
+          f.velocity = turn(f.velocity, k);
+          if (f.landed) f.landed = { ...f.landed, sector: i % stone.sectors.length, angle: ((i % stone.sectors.length) + 0.5) / stone.sectors.length };
+          s.units.push({ ...u, id: s.nextId++, owner: st.id, bodyId: stone.id });
+        }
+        g.settings.symbols = true;
+        if (look === 'dig') g.focusSurface(stone.id, 1, 1 / 2);
+        else g.flyTo((look === 'belt' ? s.bodies.find((b) => b.kind === 'star') : stone).id, look === 'belt' ? 0 : 2 * g.bodyZoom(stone.id));
+      }, [SC.look, Number(process.env.AB_MINERS ?? 0), process.env.AB_MINERS ? JSON.parse(await readFile(new URL('../bench/ast1/miner.json', import.meta.url))) : null]);
+      await page.waitForTimeout(1800);
+    }
     if (SC.minerals) await page.evaluate(() => window.__genesis.game.hudUi.setOverlay('survey', true));
     if (SC.city)
       await page.evaluate((fitted) => {
@@ -247,6 +276,9 @@ for (let rep = 0; rep < (REPLAY ? 1 : reps); rep++) {
     const z = await page.evaluate(([T1, T2]) => { const g = window.__genesis.game; const ft = window.__ft.slice(1).sort((x, y) => x - y); const art = g.art?.stats; return { win: g.state.impacts.filter((i) => i.tick >= T1 && i.tick < T2).length, tick: g.state.tick, impacts: g.state.impacts.length, t: performance.now(), frames: window.__frames, p50: ft[Math.floor(ft.length * 0.5)], p95: ft[Math.floor(ft.length * 0.95)], max: ft[ft.length - 1], render: g.perf.report().renderMs, genMs: art ? art.genMs : 0, genPx: art ? art.generatedPx : 0, quality: g.art?.quality, dropped: g.clock.droppedTicks, tickMs: g.perf.report().tickMs, pop: g.state.bodies.reduce((p, b) => p + b.sectors.reduce((q, x) => q + (x.owner === g.player ? x.population : 0), 0), 0), bio: g.lastRenderStats ? { flora: g.lastRenderStats.flora, creatures: g.lastRenderStats.creatures, weather: g.lastRenderStats.weather ?? null, buildingGroups: g.lastRenderStats.buildingGroups, archForms: g.lastRenderStats.archForms ?? null, vehicleModels: g.lastRenderStats.vehicleModels ?? null, vehicles: g.state.units.filter((u) => u.kind === 'vehicle').length, vehKm: g.state.units.reduce((k, u) => k + (u.vehicle?.km ?? 0), 0) } : null }; }, [SC.t1, SC.t2]);
     const secs = (z.t - a.t) / 1000;
     const r = { build: b.label, rep, probes: PROBES, ticks: [a.tick, z.tick], impactsInWindow: z.impacts - a.impacts, impactsT1T2: z.win, secs: +secs.toFixed(2), fps: +(z.frames / secs).toFixed(1), frameP50: +z.p50.toFixed(1), frameP95: +z.p95.toFixed(1), frameMax: +z.max.toFixed(0), renderMean: +z.render.mean.toFixed(2), renderP95: +z.render.p95.toFixed(2), genMsWindow: +(z.genMs - a.genMs).toFixed(0), genMpxWindow: +((z.genPx - a.genPx) / 1e6).toFixed(2), quality: z.quality, dropped: z.dropped, tickMean: +z.tickMs.mean.toFixed(3), tickP50: +(z.tickMs.p50 ?? 0).toFixed(3), tickP95: +(z.tickMs.p95 ?? 0).toFixed(3), pop: z.pop, bio: z.bio };
+    // What is still held after a collection (MB).
+    await cdp.send('HeapProfiler.collectGarbage');
+    r.heapMb = +((await cdp.send('Runtime.getHeapUsage')).usedSize / 1e6).toFixed(1);
     console.log(JSON.stringify(r));
     out.push(r);
     // Optional visual check of what was measured: AB_SHOT=<path prefix> saves the first repetition's last frame.

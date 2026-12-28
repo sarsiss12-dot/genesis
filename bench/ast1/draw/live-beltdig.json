@@ -1,0 +1,113 @@
+[
+  {
+    "build": "now",
+    "rep": 0,
+    "probes": 0,
+    "ticks": [
+      269,
+      913
+    ],
+    "impactsInWindow": 0,
+    "impactsT1T2": 0,
+    "secs": 6.45,
+    "fps": 14.1,
+    "frameP50": 66.7,
+    "frameP95": 83.4,
+    "frameMax": 83,
+    "renderMean": 5.86,
+    "renderP95": 7.6,
+    "genMsWindow": 522,
+    "genMpxWindow": 0.13,
+    "quality": "high",
+    "dropped": 0,
+    "tickMean": 0.398,
+    "tickP50": 0.1,
+    "tickP95": 1.2,
+    "pop": 50000,
+    "bio": {
+      "flora": 0,
+      "creatures": 4,
+      "weather": null,
+      "buildingGroups": 0,
+      "archForms": null,
+      "vehicleModels": 20,
+      "vehicles": 0,
+      "vehKm": 0
+    },
+    "heapMb": 6.8
+  },
+  {
+    "build": "now",
+    "rep": 1,
+    "probes": 0,
+    "ticks": [
+      283,
+      909
+    ],
+    "impactsInWindow": 0,
+    "impactsT1T2": 0,
+    "secs": 6.24,
+    "fps": 13.3,
+    "frameP50": 83.3,
+    "frameP95": 83.4,
+    "frameMax": 100,
+    "renderMean": 6.7,
+    "renderP95": 8.8,
+    "genMsWindow": 511,
+    "genMpxWindow": 0.13,
+    "quality": "high",
+    "dropped": 0,
+    "tickMean": 0.415,
+    "tickP50": 0.1,
+    "tickP95": 1.3,
+    "pop": 50000,
+    "bio": {
+      "flora": 0,
+      "creatures": 4,
+      "weather": null,
+      "buildingGroups": 0,
+      "archForms": null,
+      "vehicleModels": 20,
+      "vehicles": 0,
+      "vehKm": 0
+    },
+    "heapMb": 6.5
+  },
+  {
+    "build": "now",
+    "rep": 2,
+    "probes": 0,
+    "ticks": [
+      278,
+      913
+    ],
+    "impactsInWindow": 0,
+    "impactsT1T2": 0,
+    "secs": 6.34,
+    "fps": 12.8,
+    "frameP50": 83.2,
+    "frameP95": 100.1,
+    "frameMax": 117,
+    "renderMean": 6.9,
+    "renderP95": 10.3,
+    "genMsWindow": 493,
+    "genMpxWindow": 0.13,
+    "quality": "high",
+    "dropped": 0,
+    "tickMean": 0.42,
+    "tickP50": 0.1,
+    "tickP95": 1.2,
+    "pop": 50000,
+    "bio": {
+      "flora": 0,
+      "creatures": 4,
+      "weather": null,
+      "buildingGroups": 0,
+      "archForms": null,
+      "vehicleModels": 20,
+      "vehicles": 0,
+      "vehKm": 0
+    },
+    "heapMb": 6.5
+  }
+]
