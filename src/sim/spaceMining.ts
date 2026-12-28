@@ -15,7 +15,7 @@ import { findBody } from './orbit';
 import { canSeparate } from './research';
 import { hasTech } from './researchState';
 import { spaceStats } from './spaceDesign';
-import { batteryOf, KG_PER_TONNE, SAFE_SHARE } from './spaceflight';
+import { batteryOf, KG_PER_TONNE, SAFE_SHARE, type Spaceflight } from './spaceflight';
 import { heapMine } from './tailings';
 import type { Body, GameState, Id, MaterialMap, PoliticalState, Resource, Unit, Vein } from './types';
 import { RESOURCES } from './types';
@@ -123,7 +123,8 @@ export function applyMine(state: GameState, issuer: Id, cmd: MineCommand): void 
 }
 
 /** Electricity (Wh) a craft on the ground can spend on work: its battery keeps what it needs to answer and to leave. */
-const spare = (u: Unit): number => Math.max(0, (u.spaceflight!.powerWh ?? 0) - Math.max(0.35, SAFE_SHARE) * batteryOf(u.spaceflight!));
+export const keepWh = (s: Spaceflight): number => Math.max(0.35, SAFE_SHARE) * batteryOf(s);
+const spare = (u: Unit): number => Math.max(0, (u.spaceflight!.powerWh ?? 0) - keepWh(u.spaceflight!));
 
 /** One hour of every craft that works on the ground of a small body. `quota` holds what each vein gave this hour. */
 export function craftHour(state: GameState, events: TickEvent[]): void {

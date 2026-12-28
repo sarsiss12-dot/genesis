@@ -56,13 +56,14 @@ const B = 'biological' as const;
 
 export const SPACE_PARTS: readonly PartDef[] = [
   S('s_frame', 'hull', M, 'Kafes gövde', { steel: 2, components: 1 }, 300, { kg: 900, ratedKg: 130_000, maxG: 60, areaM2: 2 }),
-  S('s_truss', 'hull', M, 'Güçlendirilmiş kafes gövde', { steel: 4, components: 1 }, 440, { kg: 1250, ratedKg: 280_000, maxG: 50, areaM2: 2.6 }, { tech: 'C_ORBIT' }),
+  S('s_truss', 'hull', M, 'Güçlendirilmiş kafes gövde', { steel: 4, components: 1 }, 440, { kg: 1250, ratedKg: 280_000, maxG: 90, areaM2: 2.6 }, { tech: 'C_ORBIT' }),
   S('s_sealed', 'hull', M, 'Basınçlı gövde', { steel: 5, components: 2 }, 620, { kg: 1900, ratedKg: 260_000, maxG: 45, areaM2: 4, sealed: true }),
   S('s_tough', 'hull', M, 'Darbeye dayanıklı kapsül', { steel: 5, refractory: 2, components: 1 }, 420, { kg: 1400, ratedKg: 90_000, maxG: 900, areaM2: 0.35 }, { tech: 'B_REFINING' }),
   S('s_engine', 'drive', M, 'Kimyasal roket', { steel: 1, components: 2 }, 320, { kg: 700, liftN: 2_600_000, thrustN: 100_000, exhaustKms: 5, burns: 'fuel' }),
   S('s_engine_l', 'drive', M, 'Büyük kimyasal roket', { highAlloy: 2, components: 4 }, 620, { kg: 1500, liftN: 5_600_000, thrustN: 220_000, exhaustKms: 5.1, burns: 'fuel' }, { tech: 'B_ALLOYS' }),
   S('s_kick', 'drive', M, 'Yörünge motoru', { steel: 1, components: 1 }, 180, { kg: 170, liftN: 0, thrustN: 130_000, exhaustKms: 5.1, burns: 'fuel' }),
   S('s_cells', 'power', M, 'Batarya', { components: 1, wire: 1 }, 80, { kg: 120, wh: 8000 }),
+  S('s_bank', 'power', M, 'Büyük batarya bankası', { components: 3, wire: 2 }, 190, { kg: 440, wh: 32_000 }, { tech: 'C_ORBIT' }),
   S('s_solar', 'power', M, 'Güneş kanadı + batarya', { components: 2, wire: 1 }, 160, { kg: 170, wh: 5000, sunW: 600 }, { tech: 'B_SOLAR' }),
   S('s_solar_d', 'power', M, 'Yarı iletken kanat + yoğun batarya', { semiconductor: 1, cell: 1, components: 1 }, 200, { kg: 150, wh: 14_000, sunW: 1300 }, { tech: 'B_PHOTOVOLTAIC' }),
   S('s_core', 'power', M, 'Isı kaynaklı üreteç', { nuclearFuel: 1, components: 2, highAlloy: 1 }, 260, { kg: 420, wh: 6000, coreW: 900 }, { tech: 'B_RARE' }),
@@ -92,6 +93,7 @@ export const SPACE_PARTS: readonly PartDef[] = [
   S('o_jet_l', 'drive', B, 'Çoklu metabolik jet', { biomass: 7, composite: 1 }, 720, { kg: 1750, liftN: 6_000_000, thrustN: 200_000, exhaustKms: 4.8, burns: 'biomass' }, { tech: 'B_MATERIALS' }),
   S('o_siphon', 'drive', B, 'Yörünge sifonu', { biomass: 2 }, 200, { kg: 200, liftN: 0, thrustN: 120_000, exhaustKms: 4.8, burns: 'biomass' }),
   S('o_fat', 'power', B, 'Elektrik organı', { biomass: 2 }, 90, { kg: 160, wh: 9000 }),
+  S('o_fat_l', 'power', B, 'Büyük elektrik organı', { biomass: 6, carbon: 1 }, 230, { kg: 560, wh: 36_000 }, { tech: 'C_ORBIT' }),
   S('o_leaf', 'power', B, 'Yaprak yelken', { biomass: 3 }, 180, { kg: 190, wh: 6000, sunW: 380 }, { tech: 'A_BIOMASS' }),
   S('o_chemo', 'power', B, 'Kemosentez bezi', { biomass: 4, nuclearFuel: 1 }, 260, { kg: 460, wh: 7000, coreW: 700 }, { tech: 'B_RARE' }),
   S('o_sac_s', 'tank', B, 'Kapsül kesesi (12 t)', { biomass: 1 }, 70, { kg: 280, propKg: 12_000 }),
@@ -124,7 +126,7 @@ export const SPACE_WORK: Readonly<Record<string, { slot: 'tank' | 'sensor' | 'pr
     [['s_legs', 's_floats', 'o_limbs', 'o_bladder'], 'drive', ['tail']],
     [['s_anchor', 'o_grip'], 'drive', ['belly', 'tail']],
     [['s_scan', 'o_feel', 's_drill', 'o_borer'], 'sensor', ['belly', 'nose']],
-    [['s_cells', 's_solar', 's_solar_d', 's_core', 'o_fat', 'o_leaf', 'o_chemo'], 'power', ['side', 'top']],
+    [['s_cells', 's_bank', 's_solar', 's_solar_d', 's_core', 'o_fat', 'o_fat_l', 'o_leaf', 'o_chemo'], 'power', ['side', 'top']],
   ] as const).flatMap(([ids, slot, on]) => ids.map((id) => [id, { slot, on }])),
 );
 /** Natural mount and size of a module (permille of the body, x forward, y up); null: built into the body. */
@@ -173,6 +175,9 @@ export function spaceMount(part: string | undefined): Box | null {
     case 's_drill':
     case 'o_borer':
       return { x: 330, y: -90, w: 120, h: 380 };
+    case 's_bank':
+    case 'o_fat_l':
+      return { x: 60, y: 400, w: 170, h: 420 };
     case 's_cells':
     case 's_core':
     case 'o_fat':

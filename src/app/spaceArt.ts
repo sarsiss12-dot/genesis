@@ -266,6 +266,7 @@ function module(p: Pen, id: string, w: number, h: number): void {
       }
       return;
     case 's_cells':
+    case 's_bank':
     case 's_core':
       fill(id === 's_core' ? '#c9a15a' : '#7f8b96', id === 's_core' ? '#5e4015' : '#343b42');
       rr(ctx, -w / 2, -h / 2, w, h, h * 0.12);
@@ -281,6 +282,7 @@ function module(p: Pen, id: string, w: number, h: number): void {
       }
       return;
     case 'o_fat':
+    case 'o_fat_l':
     case 'o_chemo':
       fill(id === 'o_chemo' ? '#d79a6a' : '#e3c98a', id === 'o_chemo' ? '#6a2f1c' : '#8a6a35');
       ctx.beginPath();

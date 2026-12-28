@@ -387,7 +387,11 @@ export function applySpace(state: GameState, issuer: Id, cmd: SpaceCommand): voi
       empty(st, body, col, craft);
       yard.ready = yard.ready.filter((c) => c !== craft);
       yard.orders.push({ id: craft.id, sector: craft.sector, work: 0, need: Math.max(1, r.work), craft: next.craft, cost: r.cost, refit: craft });
-    } else if (cmd.op === 'move') craft.move = { to: cmd.sector, at: state.tick + moveTicks(state, st, body, craft.sector, cmd.sector)! };
+    } else if (cmd.op === 'move') {
+      craft.move = { to: cmd.sector, at: state.tick + moveTicks(state, st, body, craft.sector, cmd.sector)! };
+      // What it waited for was there; the new place is looked at when it stands on it.
+      delete craft.wait;
+    }
     else {
       yard.ready = yard.ready.filter((c) => c !== craft);
       // What comes back lies where it was taken apart; the rest is spent work. Nothing is left on ground that was lost.

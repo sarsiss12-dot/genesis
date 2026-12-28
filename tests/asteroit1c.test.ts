@@ -177,7 +177,7 @@ describe('AST-04 the whole way: out, dig, home, into the store, and again', () =
     expect((h.col.stock[res] ?? 0) - had).toBe(cargo[res]);
     // Repeat: the take-off stage is gone and has to be built again; the propellant comes from the stores.
     const steel = h.col.stock.steel ?? 0;
-    expect(h.until(() => !!h.col.yard!.orders.find((o) => o.refit?.id === h.run()!.craft), 30)).toBe(true);
+    expect(h.until(() => !!h.col.yard!.orders.find((o) => o.refit?.id === h.run()!.craft), 120)).toBe(true);
     expect(h.col.stock.steel ?? 0).toBeLessThanOrEqual(steel);
     expect(h.until(() => h.run()?.trips === 2, 900)).toBe(true);
     expect(validateState(h.s.state)).toEqual([]);
@@ -205,7 +205,8 @@ describe('AST-04 the whole way: out, dig, home, into the store, and again', () =
     expect(minutes(h, () => h.run()?.aboard !== undefined && !h.u())).toBe(true);
     const c = () => h.col.yard!.ready.find((x) => x.id === h.run()!.craft)!;
     const [res, t] = Object.entries(c().craft!.cargo)[0]! as [Resource, number];
-    // Fixture: every store of the colony is made full of this ore.
+    // Fixture: the player named this place for the load, and every store of the colony is made full of this ore.
+    h.run()!.site = c().sector;
     tileStore(h.st, h.body, h.col, c().sector);
     const store = h.col.stores!;
     for (const x of store) x.stock[res] = (x.stock[res] ?? 0) + 100_000;
@@ -214,6 +215,21 @@ describe('AST-04 the whole way: out, dig, home, into the store, and again', () =
     expect(h.run()).toMatchObject({ wait: true, note: expect.stringMatching(/yer yok/) });
     for (const x of store) x.stock[res] = 0;
     expect(h.until(() => h.run()?.trips === 1, 40)).toBe(true);
+    expect(h.run()!.t).toBe(t);
+  }, 30_000);
+  it('without a named place a load that finds a full store is hauled to own ground with room, and counted there', () => {
+    const h = here();
+    expect(minutes(h, () => h.run()?.aboard !== undefined && !h.u())).toBe(true);
+    const c = () => h.col.yard!.ready.find((x) => x.id === h.run()!.craft)!;
+    const [res, t] = Object.entries(c().craft!.cargo)[0]! as [Resource, number];
+    const full = c().sector;
+    tileStore(h.st, h.body, h.col, full).stock[res] = 1_000_000;
+    expect(h.until(() => c().move !== undefined, 12)).toBe(true);
+    // On the way it is still in the hold, and nothing is counted as delivered.
+    expect(c().craft!.cargo[res]).toBe(t);
+    expect(h.run()).toMatchObject({ trips: 0, t: 0 });
+    expect(h.until(() => h.run()!.trips === 1, 200)).toBe(true);
+    expect(c().sector).not.toBe(full);
     expect(h.run()!.t).toBe(t);
   }, 30_000);
   it('paused it asks for nothing, resumed it goes on; cancelled the craft stays where it is, with its hold', () => {

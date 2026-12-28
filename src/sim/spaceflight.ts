@@ -364,9 +364,11 @@ function fallsClear(s: Motion, env: FlightEnvironment, r: number, speed: number,
   return r - (speed + (env.gm / (top * top)) * dt) * dt > top || nearest(s.position, s.velocity, env.gm) > top;
 }
 
-/** Dense air stops a light fast craft within seconds: the step stays a small part of that time. */
-function airStep(s: Spaceflight, env: FlightEnvironment, r: number, speed: number): number {
+/** Dense air stops a light fast craft within seconds: the step stays a small part of that time. Speed counts against the air, which turns with the ground. */
+function airStep(s: Spaceflight, env: FlightEnvironment, r: number): number {
   if (!env.drag || r >= env.atmosphereTopKm) return Infinity;
+  const w = env.drag.angularSpeed;
+  const speed = magnitude({ x: s.velocity.x + w * s.position.y, y: s.velocity.y - w * s.position.x });
   const rate = (500 * env.drag.densityAt(r - env.surfaceKm) * env.drag.areaM2 * speed) / (s.dryKg + s.fuelKg);
   return rate > 0 ? 0.25 / rate : Infinity;
 }
@@ -397,7 +399,7 @@ export function stepFlight(initial: Spaceflight, env: FlightEnvironment, seconds
     const speed = magnitude(next.velocity);
     const passive = !burn && fallsClear(next, env, r, speed, remaining);
     const dt = passive ? Math.min(remaining, untilFlat, untilSleep)
-      : Math.min(remaining, untilEmpty, untilCutoff, untilFlat, untilSleep, 10, 0.02 * Math.sqrt((r * r * r) / env.gm), speed > 0 ? (0.02 * r) / speed : Infinity, airStep(next, env, r, speed));
+      : Math.min(remaining, untilEmpty, untilCutoff, untilFlat, untilSleep, 10, 0.02 * Math.sqrt((r * r * r) / env.gm), speed > 0 ? (0.02 * r) / speed : Infinity, airStep(next, env, r));
     if (!(dt > 0)) return null;
     const motion = passive ? coast(next.position, next.velocity, env.gm, dt) : rk4(next, env, next.fuelKg, next.dryKg, burn, dt);
     if (!motion || !finiteVector(motion.position) || !finiteVector(motion.velocity)) return null;

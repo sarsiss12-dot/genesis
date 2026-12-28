@@ -6,6 +6,7 @@
  */
 import { gripIssue, isSmall, parkedAt } from './approach';
 import type { Command, Envelope } from './commands';
+import { meanW } from './craft';
 import type { TickEvent } from './events';
 import { wellsOf } from './gravity';
 import { colonyOf } from './life';
@@ -14,7 +15,8 @@ import { restPlace } from './landing';
 import { findBody, timeAt } from './orbit';
 import { hasTech } from './researchState';
 import { skyLevel } from './sky';
-import { holdT, lodesAt, mineIssue, nextScan, roomT, tonnesIn, type Lode } from './spaceMining';
+import { holdT, keepWh, lodesAt, mineIssue, nextScan, roomT, SCAN_H, tonnesIn, type Lode } from './spaceMining';
+import type { Spaceflight } from './spaceflight';
 import { groundIssue, parkingKm } from './transfer';
 import type { Body, Colony, GameState, Id, PoliticalState, Resource, Unit } from './types';
 import { RESOURCES } from './types';
@@ -55,6 +57,8 @@ export interface MineRun {
   /** Trips unloaded and tonnes delivered. */
   trips: number;
   t: number;
+  /** The last trip came home empty: a second one in a row ends the run. */
+  dry?: true;
   /** What it does or waits for, and when a refused way is tried again. */
   note?: string;
   wait?: true;
@@ -78,7 +82,7 @@ export function runErrors(v: unknown, state: GameState, owner: Id): string[] {
   return v.flatMap((r: Record<string, unknown>) => {
     const flag = (x: unknown) => x === undefined || x === true;
     const good = typeof r === 'object' && r !== null && int(r.id) && r.id < state.nextId && !seen.has(r.id) && int(r.craft) && [r.from, r.to].every((b) => state.bodies.some((x) => x.id === b)) && int(r.minT) && int(r.trips) && int(r.t)
-      && [r.sector, r.site, r.aboard, r.retry].every((x) => x === undefined || int(x)) && (r.cap === undefined || int(r.cap)) && (r.res === undefined || (RESOURCES as readonly unknown[]).includes(r.res)) && [r.repeat, r.oneWay, r.paused, r.back, r.wait].every(flag) && (r.note === undefined || (typeof r.note === 'string' && r.note.length <= 300));
+      && [r.sector, r.site, r.aboard, r.retry].every((x) => x === undefined || int(x)) && (r.cap === undefined || int(r.cap)) && (r.res === undefined || (RESOURCES as readonly unknown[]).includes(r.res)) && [r.repeat, r.oneWay, r.paused, r.back, r.wait, r.dry].every(flag) && (r.note === undefined || (typeof r.note === 'string' && r.note.length <= 300));
     seen.add(r?.id);
     return good ? [] : [`bad mining run of ${owner}`];
   });
@@ -248,11 +252,26 @@ interface Say {
   events: TickEvent[];
 }
 
+/** Ground of a body that is worth a trip: a deposit the drill gets at, or seen ground nobody has read yet. */
+const worthIt = (st: PoliticalState, body: Body, lodes: (i: number) => Lode[], r: MineRun): boolean =>
+  body.sectors.some((q) => (r.sector === undefined || r.sector === q.index) && groundSeen(st, body, q.index) && (nextScan(st, body, q.index) === 'surface' || lodes(q.index).some((l) => !l.lock && (r.res === undefined || l.res === r.res))));
 function inYard(state: GameState, st: PoliticalState, home: Body, col: Colony, c: ReadyCraft, r: MineRun, say: Say): void {
   const at = { type: 'space' as const, bodyId: home.id };
-  if (c.move) return say.busy('kalkış yerine taşınıyor');
+  const lodes = (i: number): Lode[] => lodesAt(state, st, findBody(state, r.to)!, i);
+  if (c.move) return say.busy(r.aboard !== undefined ? 'yük depoya taşınıyor' : 'kalkış yerine taşınıyor');
+  const own = home.sectors.filter((q) => q.owner === st.id);
+  const nearest = (ok: (i: number) => boolean): number | null =>
+    own.filter((q) => q.index !== c.sector && ok(q.index)).map((q) => ({ i: q.index, t: moveTicks(state, st, home, c.sector, q.index) })).filter((x) => x.t !== null).sort((a, b) => a.t! - b.t! || a.i - b.i)[0]?.i ?? null;
   if (r.aboard !== undefined) {
-    if (tonnesIn(c.craft?.cargo)) return c.wait ? say.wait(c.wait) : say.busy('yük depoya boşaltılıyor');
+    const load = tonnesIn(c.craft?.cargo);
+    if (load) {
+      // Full here: hauled to the nearest own ground whose store takes the rest, unless the player named the place.
+      if (c.wait && r.site === undefined) {
+        const to = nearest((i) => clearRoom(st, home, col, i) >= load);
+        if (to !== null) return say.give({ ...at, op: 'move', craft: c.id, sector: to }, 'depo dolu: yük yer olan karoya taşınıyor');
+      }
+      return c.wait ? say.wait(c.wait) : say.busy('yük depoya boşaltılıyor');
+    }
     const got = r.aboard;
     if (got) {
       r.t += got;
@@ -262,14 +281,15 @@ function inYard(state: GameState, st: PoliticalState, home: Body, col: Colony, c
     delete r.aboard;
     delete r.back;
     delete r.cap;
-    // One that came home empty found nothing to dig: it does not go there again by itself.
-    if (!r.repeat || !got) return say.end('done');
+    // One that came home empty has read some ground: it goes once more where there is a deposit or ground still to read.
+    if (!r.repeat || (!got && (r.dry || !worthIt(st, findBody(state, r.to)!, lodes, r)))) return say.end('done');
+    if (got) delete r.dry;
+    else r.dry = true;
   }
   if (c.launch) return c.wait ? say.wait(c.wait) : say.busy('kalkışa hazırlanıyor');
-  const own = home.sectors.filter((q) => q.owner === st.id);
   const go = (ok: (i: number) => boolean, none: string, note: string): void => {
-    const near = own.filter((q) => ok(q.index)).map((q) => ({ i: q.index, t: moveTicks(state, st, home, c.sector, q.index) })).filter((x) => x.t !== null).sort((a, b) => a.t! - b.t! || a.i - b.i)[0];
-    if (near) say.give({ ...at, op: 'move', craft: c.id, sector: near.i }, note);
+    const to = nearest(ok);
+    if (to !== null) say.give({ ...at, op: 'move', craft: c.id, sector: to }, note);
     else say.wait(none);
   };
   if (stageGone(st, c)) {
@@ -321,6 +341,11 @@ function inFlight(state: GameState, st: PoliticalState, home: Body, to: Body, co
     if (!p.ok) return say.wait(`dönüş: ${p.reason}`, RETRY_H);
     return say.give({ ...orbit, op: 'mission', nodes: p.nodes, goal: p.goal }, 'eve dönüyor');
   }
+  // Off the ground there with too little left to work: home, before it is a wreck.
+  if (u.bodyId === to.id && !r.oneWay && s.kit!.drill && dimFor(state, to, s) && !worksDark(s)) {
+    r.back = true;
+    return say.busy('enerji kazıya yetmez: dönüyor');
+  }
   const tile = pickTile(state, st, col, to, s, r);
   const altitudeKm = parkingKm(to);
   if (tile === null) {
@@ -342,20 +367,34 @@ function sure(state: GameState, st: PoliticalState, home: Body, end: Parameters<
     if (!b.ok) return say.wait(b.reason, RETRY_H);
     if (b.lands === undefined) return say.wait('dönüşte eve inecek yer yok', RETRY_H);
     const least = Math.max(1, r.minT);
+    const to = findBody(state, r.to)!;
+    const k = end.s.kit;
+    if (k?.drill && dimFor(state, to, end.s) && !worksDark(end.s)) return say.wait('orada ışık yok denecek kadar az ve batarya kazıya yetmez: daha çok batarya veya üreteç gerekir', RETRY_H);
     if (end.s.kit?.drill && loadFor(end.s, b.needKms, least) < least) return say.wait(`dönüşte ${least} t yük için itici kalmıyor: daha büyük depo veya daha az asgari yük gerekir`, RETRY_H);
   }
   go();
 }
 
+/** Whether a craft there has no electricity left for work and the light brings none back. */
+function flatFor(state: GameState, body: Body, s: Spaceflight): boolean {
+  return dimFor(state, body, s) && (s.powerWh ?? 0) < 1.03 * keepWh(s);
+}
+/** Electricity for one more tile without any light: reading it and a few hours of drilling. */
+const worksDark = (s: Spaceflight): boolean => (s.powerWh ?? 0) - keepWh(s) >= SCAN_H * (s.kit!.scanW ?? 0) + 4 * (s.kit!.drill?.useW ?? 0);
+const dimFor = (state: GameState, body: Body, s: Spaceflight): boolean => !!s.kit && meanW(s.kit, state.bodies, body, body.radiusKm, timeAt(state.tick)) < 1.3 * s.kit.houseW;
 function onGround(state: GameState, st: PoliticalState, home: Body, to: Body, col: Colony, u: Unit, r: MineRun, say: Say, mine: { type: 'mine'; unitId: Id }, orbit: { type: 'orbit'; unitId: Id; atTick: number }): void {
   const s = u.spaceflight!;
   const at = s.landed!.sector;
   const kit = s.kit!;
   const work = u.craft!.work;
+  // In the dark nothing fills the battery again: what it brought is what there is to dig with.
+  const flat = flatFor(state, to, s);
+  if (work && flat && work.wait) return say.give({ ...mine, op: 'stop' }, 'enerji bitti: kazı durdu');
   if (work) return work.wait ? say.wait(work.wait) : say.busy(work.op === 'scan' ? 'zemin okunuyor' : `kazıyor: ${tonnesIn(u.craft!.cargo)}/${r.cap ?? holdT(u)} t`);
   const load = tonnesIn(u.craft!.cargo);
   const next = nextScan(st, to, at);
-  if (next && kit.scanW && (next === 'surface' || !load)) return say.give({ ...mine, op: 'scan' }, 'zemin okunuyor');
+  // Reading the depths takes three times as much: in the dark that electricity is kept for the drill.
+  if (next && !flat && kit.scanW && (next === 'surface' || (!load && !(kit.drill && dimFor(state, to, s))))) return say.give({ ...mine, op: 'scan' }, 'zemin okunuyor');
   if (next === 'surface') return say.wait('zemin okunmadı: tarayıcılı bir araç veya sonda gerekir', RETRY_H);
   if (!kit.drill || !holdT(u)) {
     // A scanner goes on to the next tile it has not read, as long as it can still set down there.
@@ -369,7 +408,7 @@ function onGround(state: GameState, st: PoliticalState, home: Body, to: Body, co
     r.cap = c.t;
   }
   const cap = Math.min(holdT(u), r.cap ?? Infinity);
-  const lode = pickLode(state, st, col, to, at, kit.drill.kgH, r.res);
+  const lode = flat ? null : pickLode(state, st, col, to, at, kit.drill.kgH, r.res);
   if (load < cap && roomT(u) > 0 && lode && mineIssue(state, st.id, { ...mine, op: 'dig', res: lode.res }) === null) return say.give({ ...mine, op: 'dig', res: lode.res, ...(cap < holdT(u) ? { most: cap } : {}) }, 'kazıyor');
   if (load >= Math.max(1, Math.min(r.minT, cap)) || (load > 0 && !lode)) {
     if (r.oneWay) return say.busy('tek yön: yük yerinde bekliyor');
@@ -378,7 +417,7 @@ function onGround(state: GameState, st: PoliticalState, home: Body, to: Body, co
   }
   // Nothing of use here: another tile that is known or can be read, as long as what the hop burns leaves enough for the way home.
   const later: Unit = { ...u, spaceflight: { ...s, fuelKg: Math.max(0, s.fuelKg - HOP_KG) } };
-  const hop = r.sector === undefined && pickTile(state, st, col, to, s, r) !== null;
+  const hop = !flat && (!dimFor(state, to, s) || worksDark(s)) && r.sector === undefined && pickTile(state, st, col, to, s, r) !== null;
   if (hop && (r.oneWay || homeCap(state, st, later, home).t >= Math.max(1, r.minT))) {
     // Every hop costs propellant: what it can bring home is worked out anew where it comes down.
     delete r.cap;
@@ -387,7 +426,7 @@ function onGround(state: GameState, st: PoliticalState, home: Body, to: Body, co
   // Better home with an empty hold than out of propellant there.
   if (!r.oneWay && !load && returnOf(state, st, flyFor(state, st, u)!, home).ok) {
     r.back = true;
-    return say.give({ ...orbit, op: 'liftoff' }, hop ? 'başka karoya itici kalmadı: boş dönüyor' : 'kazılacak cevher yok: boş dönüyor');
+    return say.give({ ...orbit, op: 'liftoff' }, flat ? 'enerji bitti: boş dönüyor' : hop ? 'başka karoya itici kalmadı: boş dönüyor' : 'kazılacak cevher yok: boş dönüyor');
   }
   say.wait(r.res ? 'aranan cevher bilinen karolarda yok ya da kilitli' : 'bilinen kazılabilir cevher yok', RETRY_H);
 }
