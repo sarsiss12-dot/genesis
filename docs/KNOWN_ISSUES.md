@@ -488,7 +488,7 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 ## KI-0083 · AÇIK · Orta — UZAY-ARAÇ-1 kalanları
 
 - Gerçek Android, gerçek ağ ve gerçek yeni oyuncu denemesi KOŞULMADI (KI-0001, KI-0002). Bütün ekranlar yalnız emülasyonda denendi.
-- **Elektromanyetik fırlatıcı doğal oyunda çok zor.** İleri alaşım ister; titanyum, nikel ve volfram çoğu dünyada uzak ya da kapalı karolarda. 13 dünyada 100 günlük doğal koşuda yalnız biri (`k21`) kurabildi. Aynı alaşım büyük roketi de geciktirir. Denge kararı kullanıcıda (UZA1-08).
+- **Elektromanyetik fırlatıcı doğal oyunda çok zor.** İleri alaşım ister; titanyum, nikel ve volfram çoğu dünyada uzak ya da kapalı karolarda. 12 dünyada yapılan 100 günlük 13 doğal koşunun yalnız birinde (`k21`) kurulabildi. Aynı alaşım büyük roketi de geciktirir. Denge kararı kullanıcıda (UZA1-08).
 - **3.000 kişilik sucul biyoorganik koloni 100 günde sonda fırlatamıyor:** işgücü takviyesiyle araç 1.200. saatte bitti, ama deposunu dolduracak biyokütleyi biriktiremedi. Küçük koloni üretimi sorununun parçası.
 - Biyoorganik sonda uydunun yörüngesine girer, ama inmeye yakıtı yetmez. Uydudaki mekanik sonda da çoğunlukla geri dönemez; başka gövdede yakıt üretimi ve ikmal yok.
 - Kapsüller çoğunlukla yalnız yörüngeye ulaşır; uzak görev için sonda ya da daha büyük araç gerekir.

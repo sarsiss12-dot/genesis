@@ -251,11 +251,11 @@ Rapor [reports/KOMPLEKS-3.1-ENDUSTRI-1](reports/KOMPLEKS-3.1-ENDUSTRI-1.md). Mev
 | YOR1-04 | Fizik, kayıt, performans ve saha kabulü | YOR1-01..03, BIL2-05 | KISMEN ([YÖRÜNGE-1 raporu](reports/YORUNGE-1.md)) |
 | UZA1-01 | Tek sonda akışı, montaj avlusu, elektrik ve dayanım, analitik süzülme | YOR1-02, YOR1-04 | TAMAMLANDI, emülasyon (`853c483`, DEC-0128, DEC-0129) |
 | UZA1-02 | Modüler uzay araçları, enerji, yaşam desteği, YZ'nin ilk sondası | VDES-03, UZA1-01 | TAMAMLANDI, emülasyon (`bc64be4`, `032bf95`; DEC-0130, DEC-0131, DEC-0136; tersane ve tanker yalnız sözleşme) |
-| UZA1-03 | Dört fırlatma yolu | GEN-BLD-03, UZA1-02 | KISMEN (`b945494`, `032bf95`, DEC-0132; elektromanyetik fırlatıcı doğal koşuda 13 dünyanın birinde kurulabildi, KI-0083) |
+| UZA1-03 | Dört fırlatma yolu | GEN-BLD-03, UZA1-02 | KISMEN (`b945494`, `032bf95`, DEC-0132; elektromanyetik fırlatıcı 13 doğal koşunun birinde kurulabildi, KI-0083) |
 | UZA1-04 | Hareketli hedefe transfer, çok düğümlü plan, kontrollü iniş | YOR1-03, UZA1-02 | TAMAMLANDI, emülasyon (`fc352e7`; DEC-0133 – DEC-0135; filo manevrası ve ikmal bekler) |
 | UZA1-05 | Kabul, performans, doğal koşular ve saha kabulü | UZA1-01..04 | KISMEN ([UZAY-ARAÇ-1 raporu](reports/UZAY-ARAC-1.md); gerçek Android, ağ ve yeni oyuncu KOŞULMADI) |
 | UZA1-06 | Yörünge tersanesi, büyük modüler gemi, tanker, çekici, istasyon | UZA1-02, UZA1-04 | PLAN (veri sözleşmesi [raporun](reports/UZAY-ARAC-1.md) §10'unda) |
 | UZA1-07 | Hidrotermal destek, hava taşıyıcısı, yeniden kullanılan kademeler, bağ ve asansör | UZA1-03 | PLAN |
-| UZA1-08 | İleri alaşımın erişimi ve 3.000 kişilik sucul biyoorganik koloninin montaj işgücü (KI-0083) | IND2-08 | PLAN (denge kararı kullanıcıda) |
+| UZA1-08 | İleri alaşımın erişimi ve 3.000 kişilik sucul biyoorganik koloninin ilk sondası (KI-0083) | IND2-08 | PLAN (denge kararı kullanıcıda) |
 
 **Önerilen sıra:** UZAY-ARAÇ-1 saha kabulü → ASTEROİT → KOLONİ (BİLİM-1, BİLİM-2, YÖRÜNGE-1 ve UZAY-ARAÇ-1 yapıldı); arada IND21-09, IND21-10, BIL2-04 ve IND2-08 kalanı; IND2-10 araştırma ağacına yeni teknolojilerle, IND2-12 asteroitlerle birlikte.

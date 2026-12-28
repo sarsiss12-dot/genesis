@@ -13,6 +13,16 @@ Kural: Yalnızca gerçekten koşulmuş testler ve gerçekten ölçülmüş değe
 
 ## Koşular
 
+### TR-065 · 2026-12-28 · UZAY-ARAÇ-1 · GEÇTİ (otomatik ve emülasyon)
+
+- Oyun kodu `23e13ed`, taban `3dbe530`. Linux bulut, 4 işlemci, Node 22.23.5, npm 10.9.9, Playwright 1.63.0, Chromium 158.0.8127.88.
+- Vitest 1273/1273, ESLint ve TypeScript temiz, üretim yapısı başarılı.
+- Arayüz e2e 27 bölümde 1184/1184: eski 1047 kontrol ve 137 yeni. `uza1c` ilk koşuda 4 hata verdi (test sahnesinde kapsülün yeni malzemesi eksikti); sahne düzeltilince 25/25. Koşu `032bf95` üzerinde; `23e13ed` ile üretilen uygulama dosyası bayt bayt aynı.
+- 41 doğal koşu: kriz ve eksi stok 0, altı yeniden oynatma aynı. Rampada 17/18 koloni yörüngede; 9 mekanik sondanın 9'u uyduya indi. Elektromanyetik fırlatıcı 13 koşunun birinde kuruldu.
+- 40/120 gün M1/M7 ve 12 YZ devletiyle 120 gün: kriz ve kıtlık 0; 8 YZ devleti yörüngede.
+- Simülasyon adımı p50, 200 yerel araçla: 50 uzay aracında 0,133 → 0,065 ms, 200'de 0,449 → 0,230 ms. Çizim uzak görünümde 200 araçta ortalama %14 ağır, diğer görünümlerde yaklaşık eşit.
+- Gerçek Android, gerçek ağ, yeni oyuncu, Safari ve Firefox KOŞULMADI. Ham veriler `bench/uzay1/`, ayrıntı [paket raporunda](reports/UZAY-ARAC-1.md).
+
 ### TR-064 · 2026-12-26 · YÖRÜNGE-1 · GEÇTİ (otomatik ve emülasyon)
 
 - Oyun kodu `d260d1a8ddd03ede11edd79d83cb8b4ff1399843`, taban `87c4760a50b7dcbb37e1600faddacd3151ae919a`.

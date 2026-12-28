@@ -1,7 +1,18 @@
 # GENESIS — STATUS
 
-Tarih: 2026-12-26
-Son paket **YÖRÜNGE-1**. Dal `codex/yorunge-1`, BİLİM-2 tabanı `87c4760`. İlk mürettebatsız sonda ve yerel yörünge manevrası oynanabilir. Kayıt/şema 27, protokol 24. Kanıt ve kapsam sınırları [YÖRÜNGE-1 raporunda](reports/YORUNGE-1.md).
+Tarih: 2026-12-28
+Son paket **UZAY-ARAÇ-1** — teslim edildi; gerçek Android, ağ ve yeni oyuncu kabulü açık. Dal `codex/uzay-arac-1`, taban YÖRÜNGE-1 `3dbe530`, oyun kodu `23e13ed`. Oyuncu kendi ekonomisiyle uzay aracı kurar, dört yoldan fırlatır, uyduya veya başka gezegene gönderir ve indirir. Vitest 1273/1273, arayüz e2e 1184 geçti, 0 hata. Kayıt/şema 28, protokol 25. Kanıt ve sınırlar [UZAY-ARAÇ-1 raporunda](reports/UZAY-ARAC-1.md). Sonraki paket ASTEROİT, başlatılmadı. Main merge, deploy ve Render değişikliği yok.
+
+| UZAY-ARAÇ-1 | Durum | Commit |
+|---|---|---|
+| UZA1-01 · Sonda akışı, elektrik, performans | TAMAMLANDI (emülasyon) | `853c483` |
+| UZA1-02 · Modüler araçlar, enerji, yaşam, YZ'nin ilk sondası | TAMAMLANDI (emülasyon) | `bc64be4`, `032bf95` |
+| UZA1-03 · Dört fırlatma yolu | KISMEN (elektromanyetik fırlatıcı 13 doğal koşunun birinde kurulabildi) | `b945494`, `032bf95` |
+| UZA1-04 · Transfer, çok düğümlü plan, kontrollü iniş | TAMAMLANDI (emülasyon) | `fc352e7` |
+| UZA1-05 · Kabul ve teslim | KISMEN | `23e13ed` |
+| Gerçek Android, ağ, yeni oyuncu | KOŞULMADI | — |
+
+Önceki paket: **YÖRÜNGE-1**. Dal `codex/yorunge-1`, BİLİM-2 tabanı `87c4760`. İlk mürettebatsız sonda ve yerel yörünge manevrası oynanabilir. Kayıt/şema 27, protokol 24. Kanıt ve kapsam sınırları [YÖRÜNGE-1 raporunda](reports/YORUNGE-1.md).
 
 | Görev | Durum | Commit ve kanıt |
 |---|---|---|
