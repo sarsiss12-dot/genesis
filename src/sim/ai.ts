@@ -26,6 +26,7 @@ import { findBody } from './orbit';
 import { aiClaim, oreAhead, routeDepot, surfaceWay, thinOre } from './claim';
 import { buildPreview, isAssayed, lowMark, minableFor, suggestBuild } from './economy';
 import { deepScanCmd } from './advice';
+import { spaceSteps } from './aiSpace';
 import { deepStep } from './aiDeep';
 import { suggestFit } from './fitOrders';
 import { canCrossBuild, closePrereqs, LAB_TYPES, suggestResearch, teamsOf } from './research';
@@ -245,6 +246,12 @@ export function aiCommands(state: GameState): Envelope[] {
       }
     }
     decideVehicles(state, st, mine, sent);
+    // UZAY-ARAÇ-1: once a day, after everything the ground needs.
+    if (Math.floor(state.tick / AI_PERIOD_TICKS) % (1440 / AI_PERIOD_TICKS) === 2)
+      for (const col of st.life!.colonies) {
+        const next = mine.length < AI_BUDGET ? spaceSteps(state, st, col, flowsOf(col)).find((cmd) => validateCommand(state, { issuer: st.id, cmd }).ok && !(cmd.type === 'build' && mine.some((e) => e.cmd.type === 'build' && e.cmd.bodyId === cmd.bodyId && e.cmd.sector === cmd.sector))) : undefined;
+        if (next) mine.push({ issuer: st.id, cmd: next });
+      }
     out.push(...mine);
   }
   return out;

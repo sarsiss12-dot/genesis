@@ -1,0 +1,491 @@
+{
+ "planets": {
+  "1": [
+   {
+    "seed": "k21",
+    "starCount": 1,
+    "stars": 1,
+    "done": {
+     "to": "Planet 2",
+     "planDvKms": 5.568,
+     "planDays": 286.2,
+     "planKg": 22190,
+     "realKg": 22190,
+     "arrived": true,
+     "outcome": "done",
+     "periKm": 238,
+     "apoKm": 74386
+    },
+    "why": []
+   },
+   {
+    "seed": "c",
+    "starCount": 1,
+    "stars": 1,
+    "done": {
+     "to": "Planet 2",
+     "planDvKms": 5.794,
+     "planDays": 320.3,
+     "planKg": 22677,
+     "realKg": 22677,
+     "arrived": true,
+     "outcome": "done",
+     "periKm": 238,
+     "apoKm": 21496
+    },
+    "why": []
+   }
+  ],
+  "2": [
+   {
+    "seed": "k21",
+    "starCount": 2,
+    "stars": 2,
+    "done": {
+     "to": "Planet 2",
+     "planDvKms": 6.462,
+     "planDays": 250.9,
+     "planKg": 23992,
+     "realKg": 23992,
+     "arrived": true,
+     "outcome": "done",
+     "periKm": 271,
+     "apoKm": 74386
+    },
+    "why": []
+   },
+   {
+    "seed": "c",
+    "starCount": 2,
+    "stars": 2,
+    "done": null,
+    "why": [
+     "Planet 3: Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.5 km/s)",
+     "Planet 2: Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.5 km/s)",
+     "Planet 1: Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.5 km/s)"
+    ]
+   }
+  ],
+  "3": [
+   {
+    "seed": "k21",
+    "starCount": 3,
+    "stars": 3,
+    "done": {
+     "to": "Planet 2",
+     "planDvKms": 6.462,
+     "planDays": 250.9,
+     "planKg": 23992,
+     "realKg": 23992,
+     "arrived": true,
+     "outcome": "done",
+     "periKm": 271,
+     "apoKm": 74386
+    },
+    "why": []
+   },
+   {
+    "seed": "c",
+    "starCount": 3,
+    "stars": 3,
+    "done": null,
+    "why": [
+     "Planet 3: Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.5 km/s)",
+     "Planet 2: Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.5 km/s)",
+     "Planet 1: Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.5 km/s)"
+    ]
+   }
+  ]
+ },
+ "landing": [
+  {
+   "seed": "c",
+   "body": "Home I",
+   "radiusKm": 1018,
+   "g": 1.57,
+   "airKm": 0,
+   "plan": {
+    "dvKms": 1.37,
+    "hours": 1.1,
+    "kg": 9304
+   },
+   "landed": {
+    "speedMs": 5.925213734568871,
+    "leftKg": 20696,
+    "outcome": "done"
+   },
+   "launch": {
+    "sp_probe pad": {
+     "fuelT": 100,
+     "leftKg": 71607
+    },
+    "sp_probe rail": {
+     "fuelT": 56,
+     "leftKg": 54259,
+     "kms": 1.45,
+     "mwh": 25
+    },
+    "sp_capsule pad": {
+     "fuelT": 12,
+     "leftKg": 8207
+    },
+    "sp_capsule ramp": {
+     "fuelT": 11,
+     "leftKg": 10608,
+     "kms": 1.45,
+     "mwh": 15.3
+    },
+    "sp_capsule rail": {
+     "fuelT": 12,
+     "leftKg": 11598,
+     "kms": 1.45,
+     "mwh": 5.9
+    },
+    "sp_capsule cata": {
+     "fuelT": 9,
+     "leftKg": 8745,
+     "kms": 1.45,
+     "mwh": 16.2
+    }
+   }
+  },
+  {
+   "seed": "k21",
+   "body": "Planet 1 I",
+   "radiusKm": 665,
+   "g": 1.02,
+   "airKm": 0,
+   "plan": {
+    "dvKms": 0.92,
+    "hours": 2.5,
+    "kg": 6483
+   },
+   "landed": {
+    "speedMs": 5.982367252634477,
+    "leftKg": 23517,
+    "outcome": "done"
+   },
+   "launch": {
+    "sp_probe pad": {
+     "fuelT": 100,
+     "leftKg": 79208
+    },
+    "sp_probe rail": {
+     "fuelT": 56,
+     "leftKg": 54832,
+     "kms": 0.95,
+     "mwh": 10.7
+    },
+    "sp_capsule pad": {
+     "fuelT": 12,
+     "leftKg": 9240
+    },
+    "sp_capsule ramp": {
+     "fuelT": 11,
+     "leftKg": 10745,
+     "kms": 0.95,
+     "mwh": 6.5
+    },
+    "sp_capsule rail": {
+     "fuelT": 12,
+     "leftKg": 11745,
+     "kms": 0.95,
+     "mwh": 2.5
+    },
+    "sp_capsule cata": {
+     "fuelT": 9,
+     "leftKg": 8745,
+     "kms": 0.95,
+     "mwh": 6.9
+    }
+   }
+  },
+  {
+   "seed": "k21",
+   "body": "Planet 1 II",
+   "radiusKm": 1720,
+   "g": 2.64,
+   "airKm": 0,
+   "plan": {
+    "dvKms": 2.3,
+    "hours": 1.4,
+    "kg": 14282
+   },
+   "landed": {
+    "speedMs": 6.2052192824279455,
+    "leftKg": 15718,
+    "outcome": "done"
+   },
+   "launch": {
+    "sp_probe pad": {
+     "fuelT": 100,
+     "leftKg": 59148
+    },
+    "sp_probe rail": {
+     "fuelT": 56,
+     "leftKg": 51726,
+     "kms": 1.9,
+     "mwh": 42.6
+    },
+    "sp_capsule pad": {
+     "fuelT": 12,
+     "leftKg": 6498
+    },
+    "sp_capsule ramp": {
+     "fuelT": 11,
+     "leftKg": 10541,
+     "kms": 2.45,
+     "mwh": 43.6
+    },
+    "sp_capsule rail": {
+     "fuelT": 12,
+     "leftKg": 11534,
+     "kms": 2.45,
+     "mwh": 16.8
+    },
+    "sp_capsule cata": {
+     "fuelT": 9,
+     "leftKg": 8149,
+     "kms": 1.9,
+     "mwh": 27.6
+    }
+   }
+  },
+  {
+   "seed": "k21",
+   "body": "Planet 1",
+   "radiusKm": 6559,
+   "g": 10.08,
+   "airKm": 76,
+   "plan": {
+    "dvKms": 0.41,
+    "hours": 2.4,
+    "kg": 3071
+   },
+   "landed": {
+    "speedMs": 3.9439047718968503,
+    "leftKg": 26929,
+    "outcome": "done"
+   },
+   "launch": {
+    "sp_probe pad": {
+     "fuelT": 100,
+     "leftKg": 9368
+    },
+    "sp_probe rail": {
+     "fuelT": 56,
+     "leftKg": 11484,
+     "kms": 1.9,
+     "mwh": 42.6
+    },
+    "sp_capsule pad": "itki bu gövdenin yerçekimine yetmiyor",
+    "sp_capsule ramp": {
+     "fuelT": 11,
+     "leftKg": 1938,
+     "kms": 2.8,
+     "mwh": 56.8
+    },
+    "sp_capsule rail": {
+     "fuelT": 12,
+     "leftKg": 3904,
+     "kms": 4.5,
+     "mwh": 56.5
+    },
+    "sp_capsule cata": {
+     "fuelT": 9,
+     "leftKg": 723,
+     "kms": 1.9,
+     "mwh": 27.6
+    }
+   }
+  },
+  {
+   "seed": "k21",
+   "body": "Planet 2",
+   "radiusKm": 5722,
+   "g": 8.8,
+   "airKm": 118,
+   "plan": {
+    "dvKms": 0.2,
+    "hours": 1.1,
+    "kg": 1527
+   },
+   "landed": {
+    "speedMs": 2.8594178731639315,
+    "leftKg": 28473,
+    "outcome": "done"
+   },
+   "launch": {
+    "sp_probe pad": {
+     "fuelT": 100,
+     "leftKg": 11793
+    },
+    "sp_probe rail": {
+     "fuelT": 56,
+     "leftKg": 13319,
+     "kms": 1.9,
+     "mwh": 42.6
+    },
+    "sp_capsule pad": "itki bu gövdenin yerçekimine yetmiyor",
+    "sp_capsule ramp": {
+     "fuelT": 11,
+     "leftKg": 2713,
+     "kms": 2.8,
+     "mwh": 56.8
+    },
+    "sp_capsule rail": {
+     "fuelT": 12,
+     "leftKg": 4715,
+     "kms": 4.5,
+     "mwh": 56.5
+    },
+    "sp_capsule cata": {
+     "fuelT": 9,
+     "leftKg": 1238,
+     "kms": 1.9,
+     "mwh": 27.6
+    }
+   }
+  },
+  {
+   "seed": "k21",
+   "body": "Home",
+   "radiusKm": 6371,
+   "g": 9.8,
+   "airKm": 100,
+   "plan": {
+    "dvKms": 0.62,
+    "hours": 2.4,
+    "kg": 4483
+   },
+   "landed": {
+    "speedMs": 2.3284468191892778,
+    "leftKg": 25517,
+    "outcome": "done"
+   },
+   "launch": {
+    "sp_probe pad": {
+     "fuelT": 100,
+     "leftKg": 9904
+    },
+    "sp_probe rail": {
+     "fuelT": 56,
+     "leftKg": 11271,
+     "kms": 1.9,
+     "mwh": 42.6
+    },
+    "sp_capsule pad": "itki bu gövdenin yerçekimine yetmiyor",
+    "sp_capsule ramp": {
+     "fuelT": 11,
+     "leftKg": 2074,
+     "kms": 2.8,
+     "mwh": 56.8
+    },
+    "sp_capsule rail": {
+     "fuelT": 12,
+     "leftKg": 3864,
+     "kms": 4.5,
+     "mwh": 56.5
+    },
+    "sp_capsule cata": {
+     "fuelT": 9,
+     "leftKg": 832,
+     "kms": 1.9,
+     "mwh": 27.6
+    }
+   }
+  },
+  {
+   "seed": "c",
+   "body": "Home",
+   "radiusKm": 6371,
+   "g": 9.8,
+   "airKm": 100,
+   "plan": {
+    "dvKms": 0.57,
+    "hours": 1.3,
+    "kg": 4185
+   },
+   "landed": {
+    "speedMs": 2.5535436992276854,
+    "leftKg": 25815,
+    "outcome": "done"
+   },
+   "launch": {
+    "sp_probe pad": {
+     "fuelT": 100,
+     "leftKg": 10032
+    },
+    "sp_probe rail": {
+     "fuelT": 56,
+     "leftKg": 11273,
+     "kms": 1.9,
+     "mwh": 42.6
+    },
+    "sp_capsule pad": "itki bu gövdenin yerçekimine yetmiyor",
+    "sp_capsule ramp": {
+     "fuelT": 11,
+     "leftKg": 2071,
+     "kms": 2.8,
+     "mwh": 56.8
+    },
+    "sp_capsule rail": {
+     "fuelT": 12,
+     "leftKg": 3864,
+     "kms": 4.5,
+     "mwh": 56.5
+    },
+    "sp_capsule cata": {
+     "fuelT": 9,
+     "leftKg": 822,
+     "kms": 1.9,
+     "mwh": 27.6
+    }
+   }
+  }
+ ],
+ "moon": [
+  {
+   "seed": "c",
+   "moon": "Home I",
+   "moonR": 1018,
+   "wayKm": 83443,
+   "hours": 11.3,
+   "apartAtEntryKm": 900.9,
+   "apartAtEntryMs": 116.7,
+   "shareOfWay": 0.0108,
+   "planPeriKm": 64.2,
+   "realPeriKm": 64.2,
+   "realApoKm": 64.2,
+   "outcome": "done"
+  },
+  {
+   "seed": "f",
+   "moon": "Home I",
+   "moonR": 1767,
+   "wayKm": 61509,
+   "hours": 6.2,
+   "apartAtEntryKm": 1868.7,
+   "apartAtEntryMs": 322,
+   "shareOfWay": 0.0304,
+   "planPeriKm": 90.8,
+   "realPeriKm": 90.8,
+   "realApoKm": 106,
+   "outcome": "done"
+  },
+  {
+   "seed": "s2",
+   "moon": "Home I",
+   "moonR": 1428,
+   "wayKm": 59185,
+   "hours": 6.2,
+   "apartAtEntryKm": 1427.8,
+   "apartAtEntryMs": 269.3,
+   "shareOfWay": 0.0241,
+   "planPeriKm": 96.2,
+   "realPeriKm": 96.2,
+   "realApoKm": 96.2,
+   "outcome": "done"
+  }
+ ]
+}

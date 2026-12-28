@@ -24,6 +24,8 @@ it('ai', () => {
   /** BİLİM-2: the same per state: what happened to it, and its people, food and hunger day by day. */
   const by: Record<string, Record<string, number>> = {};
   const daily: Record<string, [number, number, number][]> = {};
+  /** UZAY-ARAÇ-1: hour of each AI's own steps into space, and where its craft is at the end. */
+  const space: Record<string, Record<string, number>> = {};
   const days = Number(e.DAYS ?? 120);
   for (let h = 1; h <= days * 24; h++) {
     for (let k = 0; k < 60; k++) for (const x of s.tick()) {
@@ -42,6 +44,16 @@ it('ai', () => {
       }
       for (const c of st.life?.colonies ?? []) if (c.food < 0 || c.liquid < 0 || Object.values(c.stock).some((v) => (v ?? 0) < 0)) negative++;
     });
+    for (const st of ai) {
+      const at = (space[String(st.id)] ??= {});
+      if (st.life?.colonies.some((c) => c.orders.some((o) => o.building === 'launchpad'))) at.padOrder ??= h;
+      if (s.state.bodies.some((b) => b.sectors.some((q) => q.owner === st.id && q.buildings.launchpad))) at.pad ??= h;
+      if (st.life?.colonies.some((c) => c.yard?.ready.length)) at.built ??= h;
+      const u = s.state.units.find((q) => q.owner === st.id && q.spaceflight);
+      if (u) at.launched ??= h;
+      if (u?.spaceflight!.impact) at.crashed ??= h;
+      else if (u && u.spaceflight!.ascentS === undefined) at.orbit ??= h;
+    }
     if (h % 24 === 0) for (const st of ai) (daily[String(st.id)] ??= []).push([s.state.bodies.reduce((a, b) => a + b.sectors.reduce((q, x) => q + (x.owner === st.id ? x.population : 0), 0), 0), (st.life?.colonies ?? []).reduce((a, c) => a + c.food, 0), Math.max(0, ...(st.life?.colonies ?? []).map((c) => c.hunger))]);
     if (![10, 20, 40, 80, 120].includes(h / 24)) continue;
     for (const st of ai) {
@@ -54,5 +66,5 @@ it('ai', () => {
       rows.push({ day: h / 24, id: st.id, focus: st.research!.focus, techs: st.research!.done.length, branch, made: st.research!.produced, pool: st.research!.pool, labs: [n('biolab'), n('techlab'), n('observatory')], refinery: n('refinery'), mine: n('mine'), farm: n('farm') + n('ranch'), tiles: own.length, people: (st.life?.colonies ?? []).reduce((a, c) => a + s.state.bodies.find((b) => b.id === c.bodyId)!.sectors.reduce((x, q) => x + (q.owner === st.id ? q.population : 0), 0), 0), fits });
     }
   }
-  writeFileSync(e.OUT!, JSON.stringify({ seed: e.SEED, pop: e.POP, kind: e.KIND ?? 'land', negative, crises, rejected, invalid: validateState(s.state)?.length ?? 0, order, rows, by, daily, who: ai.map((st) => { const d = s.state.species[st.speciesIndex]!; return { id: st.id, body: s.state.bodies.find((b) => b.id === d.homeBodyId)!.name, biochem: d.design.biochem, solvent: d.design.solvent, eats: d.design.metabolism, habitat: d.design.habitat }; }) }));
+  writeFileSync(e.OUT!, JSON.stringify({ seed: e.SEED, pop: e.POP, kind: e.KIND ?? 'land', negative, crises, rejected, space, invalid: validateState(s.state)?.length ?? 0, order, rows, by, daily, who: ai.map((st) => { const d = s.state.species[st.speciesIndex]!; return { id: st.id, body: s.state.bodies.find((b) => b.id === d.homeBodyId)!.name, biochem: d.design.biochem, solvent: d.design.solvent, eats: d.design.metabolism, habitat: d.design.habitat }; }) }));
 }, 3_600_000);

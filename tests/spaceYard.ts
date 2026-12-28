@@ -21,9 +21,10 @@ export interface YardOpts {
   extra?: BuildingType[];
   population?: number;
   seed?: string;
+  starCount?: 1 | 2 | 3;
 }
 export function spaceYard(o: YardOpts = {}) {
-  const s = Session.fromConfig(testConfig({ species: structuredClone(DEFAULT_SPECIES), seed: o.seed ?? 'k21', demoAssets: false, startPopulation: o.population ?? 500_000, stateCount: 1 }));
+  const s = Session.fromConfig(testConfig({ species: structuredClone(DEFAULT_SPECIES), seed: o.seed ?? 'k21', demoAssets: false, startPopulation: o.population ?? 500_000, stateCount: 1, ...(o.starCount ? { starCount: o.starCount } : {}) }));
   const st = s.state.states[0]!;
   st.research!.done = o.tech === 'all' || !o.tech ? TECHS.map((t) => t.id).sort() : closePrereqs(new Set([...st.research!.done, ...o.tech]));
   st.research!.granted = [...st.research!.done];

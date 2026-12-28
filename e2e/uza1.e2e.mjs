@@ -479,3 +479,131 @@ export async function runUza1d(browser, baseUrl, outDir, check) {
     await ctx.close();
   }));
 }
+
+/**
+ * Unguided: nothing is given: no technology, stock, craft, sky knowledge or map. Research, design, facility, building, launch, target, plan and
+ * confirmation are taps on the normal screens; the clock runs fast; the only orders not tapped are the automatic zones on the own tiles (as in
+ * `b2`), given as the ordinary player command. From an ordinary start to a moon the player's own observatory measured.
+ */
+export async function runUzaNat(browser, baseUrl, outDir, check) {
+  await mkdir(SHOTS, { recursive: true });
+  await Promise.all([[863, { seed: 'c', pop: 500000 }], [640, { seed: 's2', pop: 50000, sea: true }]].map(async ([width, c]) => {
+    const name = `${width}x360 ${c.sea ? 'sucul' : 'kara'}`;
+    const ctx = await browser.newContext({ viewport: { width, height: 360 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(15000);
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(String(error)));
+    const role = (r) => page.locator(`[data-role="${r}"]`);
+    const say = (n, ok, d = '') => check(`uzanat ${name}: ${n}`, ok, d);
+    const run = (js) => page.evaluate((js) => { const g = window.__genesis.game; const st = g.state.states.find((s) => s.id === g.player); const col = st.life.colonies[0]; return new Function('g', 'st', 'col', 'b', js)(g, st, col, g.state.bodies.find((x) => x.id === col.bodyId)); }, js);
+    const tick = () => page.evaluate(() => { const g = window.__genesis.game; g.session.tick(); if (g.hudUi.activeModule()) g.hudUi.renderModule(); g.hudUi.renderCard(); });
+    const shot = (n) => page.screenshot({ path: `${SHOTS}n-${n}-${width}x360.png` });
+    const log = { now: 0 };
+    const until = async (key, js, days) => { log.now += await hours(page, 24 * days, js); log[key] = log.now; };
+    const own = 'g.state.bodies.find((x) => x.id === col.bodyId).sectors.filter((q) => q.owner === st.id)';
+    const done = (t) => `st.research.done.includes('${t}')`;
+    try {
+      await start(page, baseUrl, c);
+      await hud(page, 100);
+      const at0 = await run(`return { tech: st.research.done.length, craft: g.state.units.filter((u) => u.spaceflight).length, moon: Math.max(0, ...g.state.bodies.filter((x) => x.orbit?.parentId === b.id).map((x) => st.sky?.[x.id]?.level ?? 0)) }`);
+      say('an ordinary start: no spacecraft, no launch research, no measured moon', at0.craft === 0 && at0.moon < 3 && !(await run(`return ${done('C_LAUNCH')}`)), JSON.stringify(at0));
+      await run(`const go = (cmd) => g.session.submit({ issuer: g.player, cmd });
+        go({ type: 'research', op: 'focus', focus: 'space' });
+        for (const q of b.sectors) if (q.owner === st.id) go({ type: 'zone', bodyId: b.id, op: 'add', from: q.index, to: q.index, kind: 'mixed', auto: 'full', budget: 20000 });`);
+      // 1. The way through the research by its own button.
+      for (const t of ['B_SOLAR', 'C_ORBIT']) {
+        if (await run(`return ${done(t)}`)) continue;
+        await page.evaluate((t) => window.__genesis.game.toResearch(t), t);
+        const go = page.locator('#module-panel').locator('[data-role="chain"], [data-role="start"], [data-role="queue"]').first();
+        await go.tap();
+        await tick();
+      }
+      await shot('chain');
+      await until('research', done('C_LAUNCH'), 40);
+      say('the launch research is done by the own people', await run(`return ${done('C_LAUNCH')}`), JSON.stringify(log));
+      // 2. A ready design, its pad and its assembly, from the one screen.
+      await until('solar', done('B_SOLAR'), 10);
+      await page.evaluate(() => window.__genesis.game.toResearch('C_LAUNCH'));
+      await role('tech-space').tap();
+      if (!(await role('space-templates').evaluate((e) => e.open))) await role('space-templates').locator('summary').tap();
+      await page.locator('[data-tpl="sp_probe"] [data-role="space-use-template"]').tap();
+      await tick();
+      const pad = `${own}.some((q) => q.buildings.launchpad)`;
+      for (let d = 0; d < 40 && !(await run(`return ${pad}`)); d++) {
+        const b = role('space-build-launchpad-go');
+        if ((await b.count()) && !(await b.isDisabled())) { await b.tap(); await tick(); }
+        if (!(await run('return !!col.yard')) && !(await role('space-build').isDisabled())) { await role('space-build').tap(); await tick(); await shot('build'); }
+        await until('pad', pad, 1);
+      }
+      await until('built', 'col.yard?.ready.length', 40);
+      say('pad and probe are built from the own stock', (await run(`return ${pad} && col.yard.ready.length === 1`)) === true, JSON.stringify(log));
+      if (/rampası yok/.test(await role('space-launch-why').innerText().catch(() => ''))) {
+        await role('space-move').tap();
+        await role('space-move-go').tap();
+        await tick();
+        await until('moved', '!col.yard.ready[0].move', 30);
+      }
+      await role('space-launch').tap();
+      await tick();
+      await until('launched', 'g.state.units.some((u) => u.spaceflight)', 30);
+      await until('orbit', 'g.state.units.some((u) => u.spaceflight && u.spaceflight.ascentS === undefined)', 1);
+      await page.evaluate(() => { window.__craft = window.__genesis.game.state.units.find((u) => u.spaceflight).id; });
+      say('it flies, and nothing went below zero', (await run(`return Object.values(col.stock).every((v) => v >= 0) && !g.state.units.find((u) => u.id === window.__craft).spaceflight.impact`)) === true, JSON.stringify(log));
+      await role('space-open').first().tap();
+      await shot('orbit');
+      // 3. The moon the own observatory measures becomes a target, and only then.
+      const moon = '(() => { const m = g.state.bodies.filter((x) => x.orbit?.parentId === col.bodyId).sort((p, q) => p.orbit.radiusKm - q.orbit.radiusKm)[0]; return m; })()';
+      const mname = await run(`return ${moon}.name`);
+      if (!(await run(`return st.sky?.[${moon}.id]?.level >= 3`))) {
+        await role('mission-open').tap();
+        say('until its orbit is measured the moon is no target', !(await role('mission-target').innerText().catch(() => '')).includes(mname));
+      }
+      await until('measured', `st.sky?.[${moon}.id]?.level >= 3 && ${done('C_ORBIT')}`, 60);
+      say('the own observatory measured the moon\'s orbit', await run(`return st.sky?.[${moon}.id]?.level >= 3`), JSON.stringify(log));
+      await page.evaluate(() => { const g = window.__genesis.game; g.hudUi.cardKey = ''; g.hudUi.renderCard(); });
+      if (!(await role('mission-target').isVisible().catch(() => false))) await role('mission-open').tap();
+      await role('mission-target').selectOption({ label: mname });
+      await role('mission-op-orbit').tap();
+      const plan = async () => {
+        await role('mission-plan').tap();
+        await page.waitForFunction(() => document.querySelector('[data-role="mission-summary"]') || !/deneniyor|hesaplanıyor/.test(document.querySelector('[data-role="mission-msg"]')?.textContent ?? 'hesaplanıyor'), undefined, { timeout: 15000 });
+      };
+      await plan();
+      const sum = await role('mission-summary').innerText();
+      await role('mission-show').tap();
+      await page.waitForTimeout(1000);
+      await shot('route');
+      await role('mission-apply').tap();
+      await tick();
+      await until('arrived', '!g.state.units.find((u) => u.id === window.__craft).spaceflight.mission', 6);
+      const end = await run(`const u = g.state.units.find((u) => u.id === window.__craft); return { at: g.state.bodies.find((x) => x.id === u.bodyId).name, ...u.spaceflight.result, fuel: Math.round(u.spaceflight.fuelKg) }`);
+      say('the moon caught the probe', end.at === mname && end.outcome === 'done', `${sum.replace(/\n/g, ' ')} -> ${JSON.stringify(end)}`);
+      await page.evaluate(() => window.__genesis.game.hudUi.focusUnit(window.__craft));
+      await page.waitForTimeout(900);
+      await shot('moon-orbit');
+      // 4. Its camera maps the ground; then down, if the propellant left allows it, else the reason is told.
+      await until('mapped', `(st.mapped?.[${moon}.id] ?? []).length > 0`, 3);
+      if (!(await role('mission-target').isVisible().catch(() => false))) await role('mission-open').tap();
+      await role('mission-target').selectOption({ label: `${mname} (şimdiki)` });
+      await role('mission-op-land').tap();
+      await plan();
+      if (await role('mission-summary').count()) {
+        await role('mission-apply').tap();
+        await tick();
+        await until('landed', 'g.state.units.find((u) => u.id === window.__craft).spaceflight.landed', 3);
+        const down = await run('const u = g.state.units.find((u) => u.id === window.__craft); return u.spaceflight.landed');
+        await page.waitForTimeout(900);
+        await shot('landed');
+        say('and it stands on the moon', !!down && down.speedMs < 8, `${JSON.stringify(down)} ${JSON.stringify(log)}`);
+      } else say('no propellant for a landing is told plainly', /yetmiyor/.test(await role('mission-msg').innerText()), await role('mission-msg').innerText());
+      say('the people live through it all', (await run('return st.life.colonies.length > 0 && Object.values(col.stock).every((v) => v >= 0) && col.food >= 0')) === true);
+      say('no page error', errors.length === 0, errors.join('; '));
+    } catch (error) {
+      await shot('error').catch(() => {});
+      say('flow completed', false, `${error} ${JSON.stringify(log)}`);
+    } finally {
+      await ctx.close();
+    }
+  }));
+}

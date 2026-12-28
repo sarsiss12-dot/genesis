@@ -51,7 +51,7 @@ const B = 'biological' as const;
 export const SPACE_PARTS: readonly PartDef[] = [
   S('s_frame', 'hull', M, 'Kafes gövde', { steel: 2, components: 1 }, 300, { kg: 900, ratedKg: 130_000, maxG: 60, areaM2: 2 }),
   S('s_sealed', 'hull', M, 'Basınçlı gövde', { steel: 5, components: 2 }, 620, { kg: 1900, ratedKg: 260_000, maxG: 45, areaM2: 4, sealed: true }),
-  S('s_tough', 'hull', M, 'Darbeye dayanıklı kapsül', { highAlloy: 3, components: 1 }, 420, { kg: 1300, ratedKg: 90_000, maxG: 900, areaM2: 0.35 }, { tech: 'B_ALLOYS' }),
+  S('s_tough', 'hull', M, 'Darbeye dayanıklı kapsül', { steel: 5, refractory: 2, components: 1 }, 420, { kg: 1400, ratedKg: 90_000, maxG: 900, areaM2: 0.35 }, { tech: 'B_REFINING' }),
   S('s_engine', 'drive', M, 'Kimyasal roket', { steel: 1, components: 2 }, 320, { kg: 700, liftN: 2_600_000, thrustN: 100_000, exhaustKms: 5, burns: 'fuel' }),
   S('s_engine_l', 'drive', M, 'Büyük kimyasal roket', { highAlloy: 2, components: 4 }, 620, { kg: 1500, liftN: 5_600_000, thrustN: 220_000, exhaustKms: 5.1, burns: 'fuel' }, { tech: 'B_ALLOYS' }),
   S('s_kick', 'drive', M, 'Yörünge motoru', { steel: 1, components: 1 }, 180, { kg: 170, liftN: 0, thrustN: 130_000, exhaustKms: 5.1, burns: 'fuel' }),

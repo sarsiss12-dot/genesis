@@ -6,6 +6,8 @@ import { appendFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { validateCommand, type Command } from '../src/sim/commands';
 import { isOcean } from '../src/sim/coords';
+import { deepScanCmd } from '../src/sim/advice';
+import { FIT } from '../src/sim/fits';
 import { LAUNCHER, launcherIssue, type LaunchMethod } from '../src/sim/launchers';
 import { landingSite, planFor } from '../src/sim/missionOrders';
 import { flightOrbit } from '../src/sim/spaceflight';
@@ -33,7 +35,8 @@ const only = process.env.UZN_CASES?.split(',');
 describe('UZAY-ARAÇ-1 natural way into space', () => {
   for (const c of cases) if (!only || only.includes(nameOf(c))) it(nameOf(c), () => {
     const P = PROFILES[c.profile];
-    const session = Session.fromConfig({ ...DEFAULT_CONFIG, seed: P.seed, species: structuredClone(P.species), demoAssets: false, homeworld: 'fitted', startPopulation: c.population, stateCount: 1, vehicleStyle: c.style, meteorsPerDay: 0 });
+    const seed = process.env.UZN_SEED ?? P.seed;
+    const session = Session.fromConfig({ ...DEFAULT_CONFIG, seed, species: structuredClone(P.species), demoAssets: false, homeworld: 'fitted', startPopulation: c.population, stateCount: 1, vehicleStyle: c.style, meteorsPerDay: 0 });
     const S = session.state;
     const st = S.states[0]!;
     const col = st.life!.colonies[0]!;
@@ -57,7 +60,7 @@ describe('UZAY-ARAÇ-1 natural way into space', () => {
     const base = { type: 'space' as const, bodyId: body.id };
     send({ type: 'research', op: 'focus', focus: 'space' });
     send({ type: 'research', op: 'prio', focus: 'space' });
-    const need = [...TECHS[c.style], ...(d.tech ? [d.tech] : []), ...(c.via === 'pad' ? [] : ['B_ALLOYS']), 'C_ORBIT'];
+    const need = [...TECHS[c.style], ...(c.via === 'rail' ? ['B_ALLOYS', 'B_SEPARATION'] : []), ...(d.fit ? [FIT.get(d.fit)!.tech] : []), 'C_ORBIT'];
     let crises = 0;
     let negative = 0;
     let bp: number | null = null;
@@ -82,14 +85,36 @@ describe('UZAY-ARAÇ-1 natural way into space', () => {
           const next = need.find((t) => !has(t));
           if (next) send({ type: 'research', op: 'chain', tech: next } as Command);
         }
+        const u = S.units.find((q) => q.spaceflight);
+        const ready = col.yard?.ready[0];
+        // What the panel advises every player: idle scouts look for ground and veins, idle rigs read the depths.
+        if (h % 6 === 0) {
+          for (const q of S.units) if (q.owner === st.id && q.bodyId === body.id && q.kind === 'scout' && !q.explore) { const cmd: Command = { type: 'explore', unitId: q.id, survey: true }; if (can(cmd)) send(cmd); }
+          if (has('B_EXTRACTION') && !has('B_DEEP_SURVEY')) send({ type: 'research', op: 'chain', tech: 'B_DEEP_SURVEY' });
+          const deep = deepScanCmd(S, st, body);
+          if (deep) send(deep);
+          // The material card: ask for what the craft lacks and nobody makes yet.
+          if (c.via === 'rail') for (const [m, t] of [['highAlloy', 50], ['cell', 30], ['semiconductor', 20]] as const) {
+            if (has(FIT.get('massDriver')!.tech) && (col.stock[m] ?? 0) < t && !(col.finals ?? []).some((o) => o.material === m)) send({ type: 'final', op: 'add', bodyId: body.id, material: m, count: t, prio: 2 });
+          }
+          // Titanium hides in iron ore: a separator on a refinery takes it out (the material card names it).
+          if (c.via === 'rail' && has('B_SEPARATION')) {
+            const plants = body.sectors.filter((q) => q.owner === st.id).flatMap((q) => (q.macro ?? []).flatMap((x) => x.modules.filter((m) => m.type === 'refinery').map((m) => ({ q, x, m }))));
+            const fitted = plants.filter((p) => p.m.fits?.includes('separator')).length;
+            if (fitted < 2) for (const p of plants) if (!p.m.fits?.includes('separator') && send({ type: 'complex', op: 'fit', bodyId: body.id, sector: p.q.index, complex: p.x.id, module: p.m.id, fit: 'separator' })) break;
+            if (fitted) mark('separator', h);
+          }
+          if ((col.stock.titanium ?? 0) > 0) mark('titanium', h);
+          if ((col.stock.highAlloy ?? 0) > 0) mark('highAlloy', h);
+        }
         for (const t of need) if (has(t)) mark(`tech ${t}`, h);
         if (has('C_LAUNCH')) mark('tech C_LAUNCH', h);
         if (has('C_OBSERVATION') && !own.some((s) => s.buildings.observatory)) place('observatory', h);
         if (own.some((s) => s.buildings.observatory)) mark('observatory', h);
         if (moon && skyLevel(st, moon) >= 2 && skyLevel(st, moon) < 3 && !st.skyPlan?.target) send({ type: 'observe', target: moon.id });
+        if (h % 24 === 0 && u && moon && skyLevel(st, moon) < 3 && !crises) send({ type: 'boostLabor', bodyId: body.id, job: 'science', hours: 24 });
         if (moon && skyLevel(st, moon) >= 3) mark('moon measured', h);
-        const u = S.units.find((q) => q.spaceflight);
-        const ready = col.yard?.ready[0];
+        if (u) mark('launched', h);
         if (bp === null && has('C_LAUNCH') && need.every((t) => t === 'C_ORBIT' || has(t))) {
           const t = spaceTemplates(S, st, body, c.style).find((x) => x.id === tpl)!;
           const id = st.vehicles?.nextId ?? 1;
@@ -113,6 +138,8 @@ describe('UZAY-ARAÇ-1 natural way into space', () => {
             if (at) { send({ ...base, op: 'build', sector: at.index, bp }); mark('assembly', h); }
             else if (own[0]) send({ ...base, op: 'build', sector: (own.find((s) => s.buildings[shop]) ?? own[0]).index, bp });
           }
+          // The panel's own remedy: people for the trade that is short, for a day at a time.
+          if (h % 24 === 0 && col.yard?.orders[0]?.wait === 'montaj işçi bekliyor') send({ type: 'boostLabor', bodyId: body.id, job: c.style === 'mechanical' ? 'industry' : 'science', hours: 24 });
           if (col.yard?.orders[0]?.wait) wait(col.yard.orders[0].wait.replace(/\d+/g, '#'));
           if (ready) {
             mark('assembled', h);
@@ -158,7 +185,7 @@ describe('UZAY-ARAÇ-1 natural way into space', () => {
     }
     const back = process.env.UZN_REPLAY ? hashState(replay(S.config, session.log, S.tick)) === session.hash() : null;
     const pad = hoursAt.launcher === undefined ? null : body.sectors.find((s) => s.owner === st.id && (s.buildings.launchpad || s.macro?.some((x) => x.modules.some((m) => m.type === d.host))));
-    const line = { name: nameOf(c), seed: P.seed, ended: ended || 'time over', hours: S.tick / 60, at: hoursAt, moon: moon && { name: moon.name, radiusKm: Math.round(moon.radiusKm) }, planned, landing, costs, crises, negative, floating: pad ? isOcean(body, pad) : null, replay: back, waits: Object.fromEntries(Object.entries(waits).sort((a, b) => b[1] - a[1]).slice(0, 12)) };
+    const line = { name: nameOf(c), seed, ended: ended || 'time over', hours: S.tick / 60, at: hoursAt, moon: moon && { name: moon.name, radiusKm: Math.round(moon.radiusKm) }, planned, landing, costs, crises, negative, floating: pad ? isOcean(body, pad) : null, replay: back, waits: Object.fromEntries(Object.entries(waits).sort((a, b) => b[1] - a[1]).slice(0, 12)) };
     if (process.env.UZN_OUT) appendFileSync(process.env.UZN_OUT, `${JSON.stringify(line)}\n`);
     expect(negative).toBe(0);
     if (back !== null) expect(back).toBe(true);
