@@ -55,7 +55,8 @@ export function probeAtSite(body: Body, surfaceAngle: number, elevationM: number
   };
 }
 
-const altitudeTarget = (env: FlightEnvironment) => Math.max(180, env.atmosphereTopKm - env.surfaceKm + 115);
+/** Height a rising craft is held at (km): clear of the air; where there is none, only clear of the mountains. */
+const altitudeTarget = (env: FlightEnvironment) => (env.atmosphereTopKm > env.surfaceKm ? Math.max(180, env.atmosphereTopKm - env.surfaceKm + 115) : 80);
 const startGravity = (env: FlightEnvironment) => (1000 * env.gm) / (env.surfaceKm * env.surfaceKm);
 
 function guidedBurn(craft: Spaceflight, env: FlightEnvironment, dt: number): Spaceflight {
@@ -67,8 +68,10 @@ function guidedBurn(craft: Spaceflight, env: FlightEnvironment, dt: number): Spa
   const vr = dot(craft.velocity, radial);
   const vt = dot(craft.velocity, tangent);
   const circular = Math.sqrt(env.gm / radius);
-  const insert = altitude > target - 35 || vt > circular / 2;
-  const goalVr = Math.max(-0.5, Math.min(1.1, (target - altitude) / 65));
+  // Without air there is nothing to climb out of: it turns along the ground at once and rises on its way round.
+  const bare = env.atmosphereTopKm <= env.surfaceKm;
+  const insert = altitude > (bare ? 3 : target - 35) || vt > circular / 2;
+  const goalVr = Math.max(-0.5, Math.min(bare ? 0.15 : 1.1, (target - altitude) / 65));
   const aRadial = (goalVr - vr) / 12 + env.gm / (radius * radius) - (vt * vt) / radius;
   const aTangent = insert ? (circular - vt) / 15 + (vr * vt) / radius : 0;
   const direction = { x: radial.x * aRadial + tangent.x * aTangent, y: radial.y * aRadial + tangent.y * aTangent };

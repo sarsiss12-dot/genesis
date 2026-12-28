@@ -76,7 +76,7 @@ async function screen(page, baseUrl, check, c) {
       bare: [...p.querySelectorAll('.rp-node image')].filter((x) => !(x.getAttribute('href') ?? '').startsWith('data:image')).length,
     };
   }, M);
-  check(`b1 (${n}): a full screen with three pools (stock and rate an hour), three trees and one graph of 38 pictures, no two the same`, s0.full && s0.pools.length === 3 && s0.pools.every((x) => /\d+ \+[\d,]+\/sa/.test(x)) && s0.tabs.length === 3 && /^Uzay/.test(s0.tabs[0]) && /^Gezegen/.test(s0.tabs[1]) && /^Yaşam ve İleri Bilimler/.test(s0.tabs[2]) && s0.nodes === 38 && s0.lanes === 11 && s0.bare === 0 && s0.pictures === 38, JSON.stringify(s0));
+  check(`b1 (${n}): a full screen with three pools (stock and rate an hour), three trees and one graph of 41 pictures, no two the same`, s0.full && s0.pools.length === 3 && s0.pools.every((x) => /\d+ \+[\d,]+\/sa/.test(x)) && s0.tabs.length === 3 && /^Uzay/.test(s0.tabs[0]) && /^Gezegen/.test(s0.tabs[1]) && /^Yaşam ve İleri Bilimler/.test(s0.tabs[2]) && s0.nodes === 41 && s0.lanes === 11 && s0.bare === 0 && s0.pictures === 41, JSON.stringify(s0));
   const at = {};
   for (const t of ['space', 'planet', 'life']) {
     await page.locator(`${M} [data-tree="${t}"]`).tap();
@@ -90,7 +90,7 @@ async function screen(page, baseUrl, check, c) {
   await tapTech(page, 'B_ALLOYS');
   const d = await page.evaluate((D) => { const q = (r) => document.querySelector(`${D} [data-role="${r}"]`)?.textContent ?? ''; return { state: q('tech-state'), opens: [...document.querySelectorAll(`${D} [data-role="unlocks"] li`)].map((x) => x.dataset.kind), pre: q('prereq'), way: q('way'), cost: q('cost'), eta: q('eta'), cap: q('capacity'), chain: q('chain'), seen: (() => { const a = document.querySelector('.rp-node-open').getBoundingClientRect(); const v = document.querySelector('[data-role="rp-graph-view"]').getBoundingClientRect(); return a.left >= v.left - 1 && a.right <= v.right + 1 && a.top >= v.top - 1 && a.bottom <= v.bottom + 1; })() }; }, DETAIL);
   await shot(page, 'b2-locked', n);
-  check(`b1 (${n}): a locked technology names its missing prerequisite, the whole way, its two prices, what it opens and how long it would take; its card stays in view`, /Kilitli/.test(d.state) && d.opens.length > 0 && d.opens.every((k) => k === 'recipe') && /✗ Fırın ve takım tezgâhı/.test(d.pre) && /Hafif alaşımlar$/.test(d.way) && /130 Teknik/.test(d.cost) && /(sa|gün|bitmiyor)/.test(d.eta) && /bilim insanı/.test(d.cap) && /Önkoşulları sırala \(\d\)/.test(d.chain) && d.seen, JSON.stringify(d));
+  check(`b1 (${n}): a locked technology names its missing prerequisite, the whole way, its two prices, what it opens and how long it would take; its card stays in view`, /Kilitli/.test(d.state) && d.opens.length > 0 && d.opens.every((k) => k === 'recipe' || k === 'part') && /✗ Fırın ve takım tezgâhı/.test(d.pre) && /Hafif alaşımlar$/.test(d.way) && /130 Teknik/.test(d.cost) && /(sa|gün|bitmiyor)/.test(d.eta) && /bilim insanı/.test(d.cap) && /Önkoşulları sırala \(\d\)/.test(d.chain) && d.seen, JSON.stringify(d));
   const before = await run(page, 'return st.research.queue.length');
   await role(page, 'chain', DETAIL).tap();
   await hours(page, 1);

@@ -90,15 +90,15 @@ export const hasLife = (kit: CraftKit | undefined): boolean => !!kit && (kit.cre
 /** A grown craft without its life is a hull; machines fly on by themselves. */
 export const isDead = (s: Pick<Spaceflight, 'kit' | 'life'>): boolean => !!s.kit?.living && s.life?.health === 0;
 
-/** One minute aboard. A grown craft without people sleeps when its battery is low and then eats a third. */
-export function stepLife(s: Spaceflight): Spaceflight {
+/** One minute aboard (or a leap of several in a forecast). A grown craft without people sleeps when its battery is low and then eats a third. */
+export function stepLife(s: Spaceflight, minutes = 1): Spaceflight {
   const life = s.life;
   if (!life || life.health === 0 || s.impact) return s;
   const mode = powerMode(s);
   const asleep = mode !== 'normal' && s.kit!.crew === 0;
-  const days = Math.max(0, life.days - (asleep ? 1 / 3 : 1) / DAY_TICKS);
+  const days = Math.max(0, life.days - ((asleep ? 1 / 3 : 1) * minutes) / DAY_TICKS);
   const suffers = days === 0 || (s.kit!.crew > 0 && mode === 'flat');
-  const health = Math.max(0, Math.min(1000, life.health + (suffers ? -1000 / DECLINE_DAYS : 200) / DAY_TICKS));
+  const health = Math.max(0, Math.min(1000, life.health + ((suffers ? -1000 / DECLINE_DAYS : 200) * minutes) / DAY_TICKS));
   if (days === life.days && health === life.health) return s;
   return { ...s, life: { days, health } };
 }

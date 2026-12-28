@@ -1,0 +1,129 @@
+/** UZAY-ARAÇ-1 D: one game minute of every craft that really flies or stands: physics, supplies, plans, what it sees. */
+import { TICK_SECONDS } from './constants';
+import { alarms, isDead, loseCrew, madeW, stepLife, withPower } from './craft';
+import { sectorOf } from './coords';
+import { atan2Turns, wrapTurns } from './dmath';
+import type { TickEvent } from './events';
+import { markKnown } from './explore';
+import { settleFrame, wellsOf, type Well } from './gravity';
+import { stand } from './landing';
+import { flyMinute, missionOver, passTime, settleMission, wellEnvironment } from './mission';
+import { findBody, rotationAt, timeAt } from './orbit';
+import { craftEnvironment, stepProbe } from './probeFlight';
+import { sightRadius } from './sight';
+import { powerMode, settleOrder, type Spaceflight } from './spaceflight';
+import { skyLevel } from './sky';
+import type { Body, GameState, PoliticalState, Unit } from './types';
+
+/** Minutes between two pictures of the ground, and how far up a camera still maps (radii). */
+const PICTURE_TICKS = 10;
+const PICTURE_RADII = 4;
+
+export function flyUnit(state: GameState, u: Unit, events: TickEvent[]): void {
+  const was = u.spaceflight!;
+  const body = findBody(state, u.bodyId);
+  if (!body) return;
+  const t = timeAt(state.tick);
+  if (was.landed) return standing(state, u, body, events);
+  const wells = wellsOf(state.bodies);
+  let well: Well | undefined = wells.by.get(body.id);
+  let next: Spaceflight | null;
+  const made = was.kit ? madeW(was.kit, state.bodies, body, was.position, t) : 0;
+  if (!well || was.ascentS !== undefined || was.plan || was.impact || was.order) {
+    next = stepProbe(was, withPower(craftEnvironment(body, was), made));
+    // The two-burn plan of the height planner belongs to one body: carried out of its reach, it is over.
+    const moved = well && next && next.ascentS === undefined && !next.impact ? settleFrame(well, next, t + TICK_SECONDS) : null;
+    if (moved && next) {
+      next = { ...next, ...moved.motion };
+      delete next.plan;
+      well = moved.well;
+    }
+  } else {
+    const f = flyMinute({ well, t, s: was }, wellEnvironment(well, was, made));
+    next = f && f.s;
+    if (f) well = f.well;
+  }
+  if (next?.kit) {
+    next = stepLife(next);
+    for (const alarm of alarms(was, next)) events.push({ type: 'craftAlarm', stateId: u.owner, unitId: u.id, alarm });
+  }
+  const at = well?.body ?? body;
+  // An order is over when nothing of it is left to burn; what came of it is measured, a crash is no success.
+  if (next?.order && (next.impact || (!next.plan && !next.burn))) next = settleOrder(next, craftEnvironment(at, next), state.tick + 1);
+  else if (next?.mission && well && missionOver(next, well)) next = settleMission(next, well, state.tick + 1);
+  const r = next?.result;
+  if (r && r !== was.result) events.push({ type: 'flightResult', stateId: u.owner, unitId: u.id, outcome: r.outcome, targetKm: r.targetKm, op: r.op, ...(r.body !== undefined ? { body: r.body } : {}) });
+  if (u.crew && u.craft && (!next || next.impact || next.life?.health === 0)) loseCrew(state, u);
+  if (!next || next.impact) {
+    const reason = next ? 'yüzey çarpışması' : 'yörünge durumu hesap sınırının dışında';
+    if (u.stallReason !== reason) events.push({ type: 'unitStalled', unitId: u.id, reason });
+    u.stallReason = reason;
+    u.status = 'stalled';
+  }
+  if (!next) return;
+  u.spaceflight = next;
+  if (at.id !== u.bodyId) {
+    u.bodyId = at.id;
+    events.push({ type: 'craftFrame', stateId: u.owner, unitId: u.id, body: at.id });
+  }
+  place(u, at, next);
+  const st = state.states.find((s) => s.id === u.owner);
+  if (!st || next.impact) return;
+  if (next.landed) {
+    settleDown(state, st, u, at);
+    return;
+  }
+  if (state.tick % PICTURE_TICKS === u.id % PICTURE_TICKS && at.kind !== 'star' && next.ascentS === undefined && powerMode(next) === 'normal' && !isDead(next)) picture(state, st, u, at, next);
+}
+
+/** Where the unit is on the map: seen from the stars in flight, fixed to the ground when it stands. */
+function place(u: Unit, body: Body, s: Spaceflight): void {
+  if (s.landed) {
+    u.layer = 'surface';
+    u.angle = wrapTurns(s.landed.angle);
+    u.altitudeKm = 0;
+    u.status = 'idle';
+    return;
+  }
+  const { x, y } = s.position;
+  u.layer = 'orbit';
+  u.angle = atan2Turns(y, x);
+  u.altitudeKm = Math.max(0, Math.sqrt(x * x + y * y) - body.radiusKm);
+}
+
+/** Touchdown: what stands on a body has seen it; the ground around is explored as far as a craft looks. */
+function settleDown(state: GameState, st: PoliticalState, u: Unit, body: Body): void {
+  if (!st.known) return;
+  const n = body.sectors.length;
+  const at = u.spaceflight!.landed!.sector;
+  const r = sightRadius(n, 'unit');
+  const out: number[] = [];
+  for (let k = -r; k <= r; k++) out.push((at + k + n) % n);
+  markKnown(st, body.id, out);
+}
+
+/** A craft that passes near a body measures it, and its camera maps the ground below (relief only, no deposits). */
+function picture(state: GameState, st: PoliticalState, u: Unit, body: Body, s: Spaceflight): void {
+  if (!st.sky || !st.known) return;
+  const key = String(body.id);
+  if (skyLevel(st, body) < 3) st.sky[key] = { ...st.sky[key], level: 3, progress: 0 };
+  const n = body.sectors.length;
+  if (!n || body.surfaceKind !== 'rocky' || u.altitudeKm > PICTURE_RADII * body.radiusKm) return;
+  const at = sectorOf(wrapTurns(atan2Turns(s.position.y, s.position.x) - rotationAt(body, timeAt(state.tick + 1))), n);
+  const r = sightRadius(n, 'satellite');
+  const had = st.mapped?.[key] ?? [];
+  const set = new Set(had);
+  for (let k = -r; k <= r; k++) set.add((at + k + n) % n);
+  if (set.size !== had.length) (st.mapped ??= {})[key] = [...set].sort((a, b) => a - b);
+}
+
+function standing(state: GameState, u: Unit, body: Body, events: TickEvent[]): void {
+  const was = u.spaceflight!;
+  const t = timeAt(state.tick + 1);
+  const made = was.kit ? madeW(was.kit, state.bodies, body, was.position, timeAt(state.tick)) : 0;
+  const next = stand(passTime(was, made, 1), body, t);
+  for (const alarm of alarms(was, next)) events.push({ type: 'craftAlarm', stateId: u.owner, unitId: u.id, alarm });
+  if (u.crew && u.craft && next.life?.health === 0) loseCrew(state, u);
+  u.spaceflight = next;
+  place(u, body, next);
+}

@@ -10,6 +10,7 @@ import { craftEnvironment } from '../sim/probeFlight';
 import { hasTech } from '../sim/researchState';
 import { availableDeltaV, flightEnvironment, flightOrbit, flightStatus, powerReport, type FlightResult } from '../sim/spaceflight';
 import type { Body, GameState, Id, Sector, Unit } from '../sim/types';
+import { renderMission } from './missionPanel';
 
 function line(root: HTMLElement, text: string, className?: string): HTMLElement {
   const p = root.appendChild(document.createElement('p'));
@@ -51,7 +52,9 @@ const fmt = (x: number, digits = 0) => x.toLocaleString('tr-TR', { maximumFracti
 
 export function probeStatus(unit: Unit, body: Body): string {
   const craft = unit.spaceflight!;
-  return craft.ascentS !== undefined ? 'Kalkış' : STATUS[flightStatus(craft, flightEnvironment(body))];
+  if (craft.landed) return craft.landed.liquid ? 'Yüzüyor' : 'İndi';
+  if (craft.land) return 'İniş';
+  return craft.ascentS !== undefined ? 'Kalkış' : body.kind === 'star' && !craft.burn ? 'Gezegenler arası' : STATUS[flightStatus(craft, flightEnvironment(body))];
 }
 
 /** What a flying craft is called. */
@@ -62,7 +65,7 @@ export function workLine(unit: Unit): string {
   const craft = unit.spaceflight!;
   if (craft.impact) return 'kayıp';
   const r = powerReport(craft, 0);
-  return !r || r.mode === 'normal' ? 'çalışıyor' : r.mode === 'safe' ? 'güç tasarrufunda: algılayıcı kapalı, emir alır' : 'enerjisi bitti: yörüngede kalır, emir almaz';
+  return !r || r.mode === 'normal' ? 'çalışıyor' : r.mode === 'safe' ? 'güç tasarrufunda: algılayıcı kapalı, emir alır' : craft.landed ? 'enerjisi bitti: emir almaz' : 'enerjisi bitti: yörüngede kalır, emir almaz';
 }
 /** Electricity it makes on average on its orbit (W). */
 const madeNow = (state: GameState, unit: Unit): number => {
@@ -86,7 +89,11 @@ export function energyLine(unit: Unit, state?: GameState): string {
   return `Enerji ${fmt(r.wh / 1000, 1)}/${fmt(r.capWh / 1000, 1)} kWh (%${fmt((100 * r.wh) / r.capWh)}) · üretim ${fmt(r.inW, 1)} W · tüketim ${fmt(r.outW, 1)} W · ${r.days === null ? (r.inW < (craft.kit?.houseW ?? r.outW) ? 'güç tasarrufuyla süresiz' : 'süresiz') : r.mode === 'flat' ? 'bitti' : `${span(r.days)} yeter`}`;
 }
 const OUTCOME = { done: 'tamamlandı', missed: 'hedefe ulaşmadı', cancelled: 'iptal edildi', power: 'enerji bitti', lost: 'araç kayboldu' } as const;
-export function resultText(r: FlightResult): string {
+export function resultText(r: FlightResult, state?: GameState): string {
+  if (r.op === 'land' || r.op === 'transfer') {
+    const to = r.body === undefined ? undefined : state && findBody(state, r.body);
+    return `Son görev ${OUTCOME[r.outcome]}: ${to?.name ?? 'hedef'} ${r.op === 'land' ? 'inişi' : 'yörüngesi'} · ${fmt(r.usedKg)} kg, Δv ${fmt(1000 * r.dvKms)} m/s`;
+  }
   const ends = r.periKm !== null && r.apoKm !== null ? ` · gerçekleşen ${fmt(r.periKm)} × ${fmt(r.apoKm)} km` : '';
   return `Son manevra ${OUTCOME[r.outcome]}: hedef ${fmt(r.targetKm)} km${ends} · ${fmt(r.usedKg)} kg, Δv ${fmt(1000 * r.dvKms)} m/s`;
 }
@@ -94,10 +101,10 @@ export function resultText(r: FlightResult): string {
 export function probeTelemetry(unit: Unit, body: Body): string {
   const craft = unit.spaceflight!;
   const o = flightOrbit(craft, flightEnvironment(body).gm);
-  const apsides = o?.apoapsisKm != null && !craft.impact
+  const apsides = o?.apoapsisKm != null && !craft.impact && !craft.landed && !craft.land && body.kind !== 'star'
     ? ` · En yakın ${fmt(o.periapsisKm - body.radiusKm)} / en uzak ${fmt(o.apoapsisKm - body.radiusKm)} km`
     : '';
-  return `${probeStatus(unit, body)} · ${workLine(unit)} · ${fmt(unit.altitudeKm)} km · ${fmt(craft.fuelKg)} kg yakıt${craft.powerWh === undefined ? '' : ` · ${fmt(craft.powerWh)} Wh`}${apsides}`;
+  return `${probeStatus(unit, body)} · ${workLine(unit)} · ${body.kind === 'star' ? `yıldızdan ${fmt(Math.hypot(craft.position.x, craft.position.y) / 1e6, 1)} milyon km` : craft.landed ? `${body.name} s${craft.landed.sector}` : `${fmt(unit.altitudeKm)} km`} · ${fmt(craft.fuelKg)} kg yakıt${craft.powerWh === undefined ? '' : ` · ${fmt(craft.powerWh)} Wh`}${apsides}`;
 }
 
 function numberField(root: HTMLElement, name: string, role: string, value: number, min: number, max: number, type = 'number'): HTMLInputElement {
@@ -112,7 +119,7 @@ function numberField(root: HTMLElement, name: string, role: string, value: numbe
   return input;
 }
 
-export function renderOrbitCard(root: HTMLElement, state: GameState, owner: Id, body: Body, unit: Unit, submit: (env: Envelope) => void): void {
+export function renderOrbitCard(root: HTMLElement, state: GameState, owner: Id, body: Body, unit: Unit, submit: (env: Envelope) => void, showWay?: (bodies: Id[]) => void): void {
   const craft = unit.spaceflight!;
   const box = root.appendChild(document.createElement('section'));
   box.className = 'orbit-card';
@@ -122,12 +129,14 @@ export function renderOrbitCard(root: HTMLElement, state: GameState, owner: Id, 
   if (alive) line(box, alive, craft.life!.days < STORES_LOW_DAYS || craft.life!.health < 1000 ? 'warn' : 'hint').dataset.role = 'craft-life';
   const mode = powerReport(craft, madeNow(state, unit));
   if (mode && !craft.impact && mode.days !== null && (mode.mode !== 'normal' || mode.days < 15)) line(box, mode.mode === 'flat' ? '⚠ Enerji bitti: araç uçmaya devam eder, komuta ve algılayıcı kapalı.' : `⚠ Enerji azalıyor: ${span(mode.days)} sonra komuta kapanır.`, 'warn').dataset.role = 'probe-warn';
-  if (craft.result) line(box, resultText(craft.result), 'hint').dataset.role = 'probe-result';
+  if (craft.result) line(box, resultText(craft.result, state), 'hint').dataset.role = 'probe-result';
   if (craft.impact || craft.ascentS !== undefined) return;
   if (!hasTech(state.states.find((s) => s.id === owner)!, 'C_ORBIT')) {
     line(box, 'Manevra için Yörünge prensibi araştırılmalı.', 'hint');
     return;
   }
+  const mission = () => renderMission(box, { state, owner, unit, submit, name: craftName, ...(showWay ? { showWay } : {}) });
+  if (craft.landed || craft.mission || body.kind === 'star') return mission();
   if (craft.plan || craft.burn) {
     if (craft.plan) line(box, `Hedef ${fmt(craft.plan.targetAltitudeKm)} km · bekleme ${fmt(craft.plan.waitS / 60, 1)} dk`, 'hint');
     button(box, 'orbit-cancel', 'Manevrayı iptal et', () => submit({ issuer: owner, cmd: { type: 'orbit', op: 'cancel', unitId: unit.id, atTick: state.tick } }));
@@ -202,4 +211,5 @@ export function renderOrbitCard(root: HTMLElement, state: GameState, owner: Id, 
   const base = () => ({ type: 'orbit' as const, unitId: unit.id, atTick: state.tick });
   button(box, 'orbit-auto-preview', 'İrtifayı hesapla', () => preview({ ...base(), op: 'altitude', altitudeKm: altitude.valueAsNumber }));
   button(advanced, 'orbit-node-preview', 'Düğümü hesapla', () => preview({ ...base(), op: 'node', alongKms: along.valueAsNumber / 1000, radialKms: radial.valueAsNumber / 1000, delayTicks: later.valueAsNumber }));
+  mission();
 }

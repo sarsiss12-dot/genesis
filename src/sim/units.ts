@@ -2,16 +2,14 @@
 import { TICK_SECONDS } from './constants';
 import { sectorOf, stepToward } from './coords';
 import { blockedReason, designOf } from './speciesRules';
-import { atan2Turns, turnDiff, wrapTurns } from './dmath';
-import { findBody, timeAt } from './orbit';
+import { turnDiff, wrapTurns } from './dmath';
+import { findBody } from './orbit';
 import { nearestUnknown, reservedSectors, retargetExplorer, revealAround, samplesSilent, sampleWorth } from './explore';
 import { surveyTicks } from './economy';
 import type { GameState, Unit } from './types';
 import { arriveSurvey, face, moveVehicle } from './vehicles';
 import type { TickEvent } from './events';
-import { craftEnvironment, stepProbe } from './probeFlight';
-import { alarms, loseCrew, madeW, stepLife, withPower } from './craft';
-import { settleOrder } from './spaceflight';
+import { flyUnit } from './flightTick';
 
 /**
  * F5.0-06 automatic survey: an exploring scout with autoSurvey starts the
@@ -40,32 +38,7 @@ export function updateUnits(state: GameState, events: TickEvent[]): void {
   for (const u of state.units) {
     if (u.kind === 'satellite') {
       if (u.spaceflight) {
-        const body = findBody(state, u.bodyId);
-        const was = u.spaceflight;
-        const env = body && craftEnvironment(body, was);
-        let next = env ? stepProbe(was, was.kit ? withPower(env, madeW(was.kit, state.bodies, body, was.position, timeAt(state.tick))) : env) : null;
-        if (next?.kit) {
-          next = stepLife(next);
-          for (const alarm of alarms(was, next)) events.push({ type: 'craftAlarm', stateId: u.owner, unitId: u.id, alarm });
-        }
-        // An order is over when nothing of it is left to burn; what came of it is measured, a crash is no success.
-        if (next?.order && env && (next.impact || (!next.plan && !next.burn))) {
-          next = settleOrder(next, env, state.tick + 1);
-          events.push({ type: 'flightResult', stateId: u.owner, unitId: u.id, outcome: next.result!.outcome, targetKm: next.result!.targetKm });
-        }
-        if (u.crew && u.craft && (!next || next.impact || next.life?.health === 0)) loseCrew(state, u);
-        if (!next || next.impact) {
-          const reason = next ? 'yüzey çarpışması' : 'yörünge durumu hesap sınırının dışında';
-          if (u.stallReason !== reason) events.push({ type: 'unitStalled', unitId: u.id, reason });
-          u.stallReason = reason;
-          u.status = 'stalled';
-        }
-        if (body && next) {
-          u.spaceflight = next;
-          u.angle = atan2Turns(next.position.y, next.position.x);
-          const { x, y } = next.position;
-          u.altitudeKm = Math.max(0, Math.sqrt(x * x + y * y) - body.radiusKm);
-        }
+        flyUnit(state, u, events);
         continue;
       }
       // Inertial orbit; analytic circular period (APPROXIMATION).

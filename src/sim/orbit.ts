@@ -75,7 +75,7 @@ export function relativeOrbitPosition(orbit: Orbit, t: number): Vec2 {
   return rotated(a * (cosTurns(anomaly) - e), a * Math.sqrt(1 - e * e) * sinTurns(anomaly), apsis);
 }
 
-function relativeVelocity(orbit: Orbit, t: number): Vec2 {
+export function relativeOrbitVelocity(orbit: Orbit, t: number): Vec2 {
   const e = orbit.eccentricity ?? 0;
   const mean = anomalyAt(orbit, t);
   const anomaly = e === 0 ? mean : eccentricAnomaly(mean, e);
@@ -120,7 +120,7 @@ export function bodyPositions(bodies: readonly Body[], t: number): Map<Id, Vec2>
 /** Position and velocity at the same instant, with parent motion included in both. */
 export function bodyEphemerides(bodies: readonly Body[], t: number): Map<Id, Ephemeris> {
   const positions = bodyPositions(bodies, t);
-  const velocities = accumulate(bodies, (orbit) => relativeVelocity(orbit, t));
+  const velocities = accumulate(bodies, (orbit) => relativeOrbitVelocity(orbit, t));
   return new Map([...positions].map(([id, position]) => [id, { position, velocity: velocities.get(id)! }]));
 }
 

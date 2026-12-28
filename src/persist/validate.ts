@@ -299,7 +299,7 @@ export function validateState(s: unknown): string[] {
     if (!LAYERS.includes(u.layer)) e.push(`unit ${u.id}: unknown layer`);
     if (!isNum(u.angle) || u.angle < 0 || u.angle >= 1) e.push(`unit ${u.id}: angle must be in [0,1)`);
     if (!['ground', 'aircraft', 'satellite', 'scout', 'vehicle'].includes(u.kind)) e.push(`unit ${u.id}: unknown kind`);
-    if (u.spaceflight !== undefined && (u.kind !== 'satellite' || u.layer !== 'orbit' || !validSpaceflight(u.spaceflight))) e.push(`unit ${u.id}: invalid physical flight`);
+    if (u.spaceflight !== undefined && (u.kind !== 'satellite' || u.layer !== (u.spaceflight.landed ? 'surface' : 'orbit') || !validSpaceflight(u.spaceflight) || (u.spaceflight.landed && !(u.spaceflight.landed.sector < (st.bodies.find((b) => b.id === u.bodyId)?.sectors.length ?? 0))) || (u.spaceflight.mission?.goal && !bodyIds.has(u.spaceflight.mission.goal.body)))) e.push(`unit ${u.id}: invalid physical flight`);
     if (u.craft !== undefined && (u.spaceflight?.kit === undefined || !shipOk(u.craft) || (u.craft.home !== undefined && !isIntV(u.craft.home)))) e.push(`unit ${u.id}: invalid craft`);
     if ((u.kind === 'vehicle') !== (u.vehicle !== undefined)) e.push(`unit ${u.id}: vehicle data exactly for vehicles`);
     else if (u.vehicle) validateVehicleUnit(u.vehicle, `unit ${u.id}`, st.states.find((x) => x.id === u.owner)?.vehicles, st.bodies.find((b) => b.id === u.bodyId)?.sectors.length ?? 0, e);

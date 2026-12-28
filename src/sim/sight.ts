@@ -61,7 +61,7 @@ export function liveSight(state: Pick<GameState, 'bodies' | 'units' | 'tick'>, s
     const n = b.sectors.length;
     // A satellite looks down on the sector under its inertial angle.
     const surf = u.layer === 'orbit' ? wrapTurns(u.angle - rotationAt(b, t)) : u.angle;
-    mark(arrOf(b), sectorOf(surf, n), sightRadius(n, u.kind === 'satellite' ? 'satellite' : 'unit'));
+    mark(arrOf(b), sectorOf(surf, n), sightRadius(n, u.kind === 'satellite' && u.layer === 'orbit' ? 'satellite' : 'unit'));
   }
   return out;
 }
@@ -88,7 +88,8 @@ export function sightFn(state: Pick<GameState, 'bodies' | 'units' | 'tick' | 'st
       const b = state.bodies.find((x) => x.id === u.bodyId);
       if (!b) return false;
       // A satellite around a body whose orbit is measured can be tracked; nothing on unknown bodies.
-      if (u.kind === 'satellite') return skyLevel(me, b) >= 3;
+      // Between the bodies there is nothing to track a craft by; one that landed is seen like anything on the ground.
+      if (u.kind === 'satellite' && u.layer === 'orbit') return b.kind !== 'star' && skyLevel(me, b) >= 3;
       if (skyLevel(me, b) < 4) return false;
       return live(b.id, sectorOf(u.angle, b.sectors.length));
     },
@@ -109,6 +110,7 @@ export function updateSeen(state: GameState): void {
     const now = new Set<Id>();
     for (const u of state.units) {
       if (u.owner === st.id || !rule.unit(u)) continue;
+      if (u.kind === 'satellite' && u.layer !== 'orbit') continue;
       now.add(u.id);
       st.seen ??= {};
       const rec: SeenUnit = { owner: u.owner, kind: u.kind, bodyId: u.bodyId, angle: u.angle, tick: state.tick };

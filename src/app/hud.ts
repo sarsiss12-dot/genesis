@@ -42,6 +42,7 @@ import { assignCandidates } from '../sim/assign';
 import { costRow, goTo } from './materialLink';
 import { newUnitsUi, renderUnitsDrawer, unitsSig, type UnitsUi } from './unitsDrawer';
 import { powerMode } from '../sim/spaceflight';
+import { layoutSystem, renderTime } from './scale';
 import { craftName, energyLine, probeTelemetry, renderOrbitCard, renderSpaceTile } from './orbitPanel';
 
 const RES: readonly { kind: ResKind; label: string; icon: IconName }[] = [
@@ -788,13 +789,28 @@ export class Hud {
     this.renderUnits();
   }
 
+  /** Zooms out until all these bodies fit: round their common planet, or the whole system. */
+  private showWay(ids: Id[]): void {
+    const g = this.game;
+    const list = ids.map((id) => g.state.bodies.find((b) => b.id === id)).filter((b) => b !== undefined);
+    const small = Math.min(g.camera.width, g.camera.height);
+    const root = list.find((b) => list.every((q) => q === b || q.orbit?.parentId === b.id));
+    if (!root || root.kind === 'star') return g.flyTo(null, small / 900);
+    const layout = layoutSystem(g.state, renderTime(g.state, g.clock.alpha));
+    const c = layout.get(root.id)!;
+    const far = Math.max(1.8 * c.r, ...list.map((b) => { const v = layout.get(b.id)!; return Math.hypot(v.x - c.x, v.y - c.y) + 1.6 * v.r; }));
+    g.flyTo(root.id, Math.min(g.bodyZoom(root.id), (0.42 * small) / far));
+  }
+
   focusUnit(id: Id): void {
     const g = this.game;
     const u = g.state.units.find((x) => x.id === id);
     if (!u) return;
     g.selectedUnit = id;
     g.selection = { kind: 'unit', unitId: id };
-    g.flyTo(u.bodyId, g.bodyZoom(u.bodyId));
+    // Between the bodies the whole system is the place to look.
+    if (g.state.bodies.find((b) => b.id === u.bodyId)?.kind === 'star') g.flyTo(null, Math.min(g.camera.width, g.camera.height) / 900);
+    else g.flyTo(u.bodyId, g.bodyZoom(u.bodyId));
   }
 
   private unitsSig = '';
@@ -909,7 +925,7 @@ export class Hud {
     const probe = p?.kind === 'unit' ? s.units.find((u) => u.id === p.unitId && u.owner === g.player && u.spaceflight) : undefined;
     const probeBody = probe && s.bodies.find((b) => b.id === probe.bodyId);
     const flight = probe?.spaceflight;
-    const flightKey = flight ? `${flight.ascentS !== undefined}:${!!flight.impact}:${!!flight.burn}:${!!flight.plan}:${flight.result?.tick}:${flight.powerWh === undefined ? '' : powerMode(flight)}:${meSt?.research?.done.includes('C_ORBIT')}` : String(Math.floor(s.tick / 60));
+    const flightKey = flight ? `${flight.ascentS !== undefined}:${!!flight.impact}:${!!flight.burn}:${!!flight.plan}:${probe.bodyId}:${flight.mission?.nodes.length}:${!!flight.land}:${!!flight.landed}:${flight.result?.tick}:${flight.powerWh === undefined ? '' : powerMode(flight)}:${meSt?.research?.done.includes('C_ORBIT')}` : String(Math.floor(s.tick / 60));
     const key = show ? `${JSON.stringify(p)}:${flightKey}:${g.selectedUnit}:${this.overlays.survey}${g.viewLayer}:${own ? this.tile.key(own.bodyId, own.index) : ''}` : '';
     if (show && probe && probeBody) {
       const telemetry = this.cardEl.querySelector<HTMLElement>('[data-role="probe-telemetry"]');
@@ -942,7 +958,7 @@ export class Hud {
       const body = s.bodies.find((b) => b.id === u.bodyId);
       head.prepend(el('strong', undefined, u.spaceflight ? craftName(u) : `${UNIT_LABEL[u.kind]} #${u.id}`));
       if (probe && probeBody) {
-        renderOrbitCard(c, s, g.player, probeBody, probe, (env) => g.submit(env));
+        renderOrbitCard(c, s, g.player, probeBody, probe, (env) => g.submit(env), (ids) => this.showWay(ids));
         return;
       }
       const ownerSt = s.states.find((x) => x.id === u.owner);

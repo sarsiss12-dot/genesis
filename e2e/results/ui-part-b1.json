@@ -1,14 +1,14 @@
 {
-  "when": "2026-12-28T05:44:41.529Z",
+  "when": "2026-12-28T06:52:02.513Z",
   "parts": [
     "b1"
   ],
   "chromium": "158.0.8127.88",
   "results": [
     {
-      "name": "b1 (640x360): a full screen with three pools (stock and rate an hour), three trees and one graph of 38 pictures, no two the same",
+      "name": "b1 (640x360): a full screen with three pools (stock and rate an hour), three trees and one graph of 41 pictures, no two the same",
       "ok": true,
-      "detail": "{\"full\":true,\"pools\":[\"Biyolojik24 +1/sa\",\"Teknik24 +1/sa\",\"Uzaysal24 +1/sa\"],\"tabs\":[\"Uzay 0/12\",\"Gezegen 2/19\",\"Yaşam ve İleri Bilimler 2/7\"],\"nodes\":38,\"lanes\":11,\"pictures\":38,\"bare\":0}"
+      "detail": "{\"full\":true,\"pools\":[\"Biyolojik24 +1/sa\",\"Teknik24 +1/sa\",\"Uzaysal24 +1/sa\"],\"tabs\":[\"Uzay 0/14\",\"Gezegen 2/19\",\"Yaşam ve İleri Bilimler 2/8\"],\"nodes\":41,\"lanes\":11,\"pictures\":41,\"bare\":0}"
     },
     {
       "name": "b1 (640x360): a tab brings its tree into view",
@@ -18,7 +18,7 @@
     {
       "name": "b1 (640x360): a locked technology names its missing prerequisite, the whole way, its two prices, what it opens and how long it would take; its card stays in view",
       "ok": true,
-      "detail": "{\"state\":\"🔒 Kilitli · Gezegen › Sanayi\",\"opens\":[\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"recipe\"],\"pre\":\"Önkoşul: ✗ Fırın ve takım tezgâhı\",\"way\":\"Bütün yol: Temel jeoloji → Kaya kesme ve emiş → Fırın ve takım tezgâhı → Hafif alaşımlar\",\"cost\":\"Maliyet: 130 Teknik (stok 24)\",\"eta\":\"Başlarsa biter: ≈ 14 gün 5 sa · önkoşullarla 25 Biyolojik + 365 Teknik\",\"cap\":\"Laboratuvar: 0/0 bilim insanı · 0 kW · 6 iş/sa, bir ekip en çok 12\",\"chain\":\"Önkoşulları sırala (4)\",\"seen\":true}"
+      "detail": "{\"state\":\"🔒 Kilitli · Gezegen › Sanayi\",\"opens\":[\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"part\",\"part\"],\"pre\":\"Önkoşul: ✗ Fırın ve takım tezgâhı\",\"way\":\"Bütün yol: Temel jeoloji → Kaya kesme ve emiş → Fırın ve takım tezgâhı → Hafif alaşımlar\",\"cost\":\"Maliyet: 130 Teknik (stok 24)\",\"eta\":\"Başlarsa biter: ≈ 14 gün 5 sa · önkoşullarla 25 Biyolojik + 365 Teknik\",\"cap\":\"Laboratuvar: 0/0 bilim insanı · 0 kW · 6 iş/sa, bir ekip en çok 12\",\"chain\":\"Önkoşulları sırala (4)\",\"seen\":true}"
     },
     {
       "name": "b1 (640x360): nothing is ordered before the tap; \"Önkoşulları sırala\" orders the way with the technology last",
@@ -33,12 +33,12 @@
     {
       "name": "b1 (640x360): scroll and zoom stay where they are through ticks at 10x",
       "ok": true,
-      "detail": "{\"v0\":{\"l\":90,\"t\":701,\"w\":1001,\"max\":1738,\"zoom\":1100},\"v1\":{\"l\":90,\"t\":701,\"w\":1001,\"max\":1738,\"zoom\":1100}}"
+      "detail": "{\"v0\":{\"l\":90,\"t\":776,\"w\":1001,\"max\":1888,\"zoom\":1100},\"v1\":{\"l\":90,\"t\":776,\"w\":1001,\"max\":1888,\"zoom\":1100}}"
     },
     {
       "name": "b1 (640x360): two fingers zoom the graph",
       "ok": true,
-      "detail": "{\"l\":0,\"t\":273,\"w\":467,\"max\":704,\"zoom\":513}"
+      "detail": "{\"l\":0,\"t\":308,\"w\":467,\"max\":774,\"zoom\":513}"
     },
     {
       "name": "b1 (640x360): one tap fits the graph to the width: no sideways scroll is needed",
@@ -76,9 +76,9 @@
       "detail": ""
     },
     {
-      "name": "b1 (863x360): a full screen with three pools (stock and rate an hour), three trees and one graph of 38 pictures, no two the same",
+      "name": "b1 (863x360): a full screen with three pools (stock and rate an hour), three trees and one graph of 41 pictures, no two the same",
       "ok": true,
-      "detail": "{\"full\":true,\"pools\":[\"Biyolojik24 +1/sa\",\"Teknik24 +1/sa\",\"Uzaysal24 +1/sa\"],\"tabs\":[\"Uzay 0/12\",\"Gezegen 2/19\",\"Yaşam ve İleri Bilimler 2/7\"],\"nodes\":38,\"lanes\":11,\"pictures\":38,\"bare\":0}"
+      "detail": "{\"full\":true,\"pools\":[\"Biyolojik24 +1/sa\",\"Teknik24 +1/sa\",\"Uzaysal24 +1/sa\"],\"tabs\":[\"Uzay 0/14\",\"Gezegen 2/19\",\"Yaşam ve İleri Bilimler 2/8\"],\"nodes\":41,\"lanes\":11,\"pictures\":41,\"bare\":0}"
     },
     {
       "name": "b1 (863x360): a tab brings its tree into view",
@@ -88,7 +88,7 @@
     {
       "name": "b1 (863x360): a locked technology names its missing prerequisite, the whole way, its two prices, what it opens and how long it would take; its card stays in view",
       "ok": true,
-      "detail": "{\"state\":\"🔒 Kilitli · Gezegen › Sanayi\",\"opens\":[\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"recipe\"],\"pre\":\"Önkoşul: ✗ Fırın ve takım tezgâhı\",\"way\":\"Bütün yol: Temel jeoloji → Kaya kesme ve emiş → Fırın ve takım tezgâhı → Hafif alaşımlar\",\"cost\":\"Maliyet: 130 Teknik (stok 24)\",\"eta\":\"Başlarsa biter: ≈ 14 gün 5 sa · önkoşullarla 25 Biyolojik + 365 Teknik\",\"cap\":\"Laboratuvar: 0/0 bilim insanı · 0 kW · 6 iş/sa, bir ekip en çok 12\",\"chain\":\"Önkoşulları sırala (4)\",\"seen\":true}"
+      "detail": "{\"state\":\"🔒 Kilitli · Gezegen › Sanayi\",\"opens\":[\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"part\",\"part\"],\"pre\":\"Önkoşul: ✗ Fırın ve takım tezgâhı\",\"way\":\"Bütün yol: Temel jeoloji → Kaya kesme ve emiş → Fırın ve takım tezgâhı → Hafif alaşımlar\",\"cost\":\"Maliyet: 130 Teknik (stok 24)\",\"eta\":\"Başlarsa biter: ≈ 14 gün 5 sa · önkoşullarla 25 Biyolojik + 365 Teknik\",\"cap\":\"Laboratuvar: 0/0 bilim insanı · 0 kW · 6 iş/sa, bir ekip en çok 12\",\"chain\":\"Önkoşulları sırala (4)\",\"seen\":true}"
     },
     {
       "name": "b1 (863x360): nothing is ordered before the tap; \"Önkoşulları sırala\" orders the way with the technology last",
@@ -103,12 +103,12 @@
     {
       "name": "b1 (863x360): scroll and zoom stay where they are through ticks at 10x",
       "ok": true,
-      "detail": "{\"v0\":{\"l\":90,\"t\":701,\"w\":1001,\"max\":1738,\"zoom\":1100},\"v1\":{\"l\":90,\"t\":701,\"w\":1001,\"max\":1738,\"zoom\":1100}}"
+      "detail": "{\"v0\":{\"l\":90,\"t\":776,\"w\":1001,\"max\":1888,\"zoom\":1100},\"v1\":{\"l\":90,\"t\":776,\"w\":1001,\"max\":1888,\"zoom\":1100}}"
     },
     {
       "name": "b1 (863x360): two fingers zoom the graph",
       "ok": true,
-      "detail": "{\"l\":0,\"t\":273,\"w\":467,\"max\":704,\"zoom\":513}"
+      "detail": "{\"l\":0,\"t\":308,\"w\":467,\"max\":774,\"zoom\":513}"
     },
     {
       "name": "b1 (863x360): one tap fits the graph to the width: no sideways scroll is needed",

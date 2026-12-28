@@ -3,7 +3,9 @@ import { isDead, meanW, withPower } from './craft';
 import { findBody, timeAt } from './orbit';
 import { craftEnvironment } from './probeFlight';
 import { hasTech } from './researchState';
-import { flightOrbit, settleOrder, type FlightEnvironment, type Spaceflight } from './spaceflight';
+import { flightOrbit, settleOrder, validGoalShape, validNodes, type FlightEnvironment, type Spaceflight } from './spaceflight';
+import type { FlightNode, Goal } from './mission';
+import { applyMission, missionDecision } from './missionOrders';
 import type { Body, GameState, Id, Unit } from './types';
 
 /**
@@ -14,7 +16,10 @@ type Base = { type: 'orbit'; unitId: Id; atTick: number; maxKg?: number };
 export type OrbitCommand = Base & (
   { op: 'altitude'; altitudeKm: number } |
   { op: 'node'; alongKms: number; radialKms: number; delayTicks: number } |
-  { op: 'cancel' }
+  { op: 'cancel' } |
+  { op: 'mission'; nodes: FlightNode[]; goal?: Goal } |
+  { op: 'liftoff' } |
+  { op: 'recover' }
 );
 
 export const MAX_NODE_DELAY_TICKS = 120;
@@ -27,7 +32,8 @@ export function orbitShape(c: Record<string, unknown>): boolean {
   if (!whole(c.unitId) || !whole(c.atTick) || (c.maxKg !== undefined && !(typeof c.maxKg === 'number' && c.maxKg >= 0 && c.maxKg <= 1e9))) return false;
   if (c.op === 'altitude') return typeof c.altitudeKm === 'number' && c.altitudeKm > 0 && c.altitudeKm <= 2500;
   if (c.op === 'node') return limit(c.alongKms) && limit(c.radialKms) && whole(c.delayTicks) && (c.delayTicks as number) <= MAX_NODE_DELAY_TICKS;
-  return c.op === 'cancel';
+  if (c.op === 'mission') return validNodes(c.nodes) && (c.nodes as unknown[]).length > 0 && (c.goal === undefined || validGoalShape(c.goal));
+  return c.op === 'cancel' || c.op === 'liftoff' || c.op === 'recover';
 }
 
 /** The surroundings a plan is worked out in: with the electricity the craft makes on average. */
@@ -43,7 +49,11 @@ export function orbitDecision(state: GameState, issuer: Id, cmd: OrbitCommand): 
   // Absent, foreign and non-controllable units give the same answer.
   const unit = state.units.find((u) => u.id === cmd.unitId && u.owner === issuer && u.spaceflight);
   if (!unit) return rejected('kumanda edilebilir sonda yok');
-  if (cmd.atTick > state.tick || (cmd.op !== 'cancel' && state.tick - cmd.atTick > (cmd.maxKg === undefined ? 0 : PLAN_LIFE_TICKS))) return rejected('planın saati değişti, güncel konumdan yeniden hesaplayın');
+  // Burns of a mission stand at moments of game time and are flown in advance by the host: they do not age with the order.
+  const timed = cmd.op === 'altitude' || cmd.op === 'node';
+  if (cmd.atTick > state.tick || (timed && state.tick - cmd.atTick > (cmd.maxKg === undefined ? 0 : PLAN_LIFE_TICKS))) return rejected('planın saati değişti, güncel konumdan yeniden hesaplayın');
+  if (cmd.op === 'mission' || cmd.op === 'liftoff' || cmd.op === 'recover' || unit.spaceflight!.mission) return missionDecision(state, issuer, unit, cmd);
+  if (unit.spaceflight!.landed) return rejected('araç yerde duruyor: önce kalkış');
   const player = state.states.find((s) => s.id === issuer);
   if (!player || !hasTech(player, 'C_ORBIT')) return rejected('Yörünge prensibi araştırması gerekli');
   const body = findBody(state, unit.bodyId);
@@ -64,6 +74,7 @@ export function applyOrbit(state: GameState, issuer: Id, cmd: OrbitCommand): voi
   if (!result.ok) return;
   const { unit, preview } = result;
   const craft = unit.spaceflight!;
+  if (cmd.op === 'mission' || cmd.op === 'liftoff' || cmd.op === 'recover' || craft.mission) return applyMission(state, unit, cmd);
   if (preview) {
     const env = craftEnvironment(findBody(state, unit.bodyId)!, craft);
     const orbit = flightOrbit(preview.arrived, env.gm)!;

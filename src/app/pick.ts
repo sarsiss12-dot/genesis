@@ -34,7 +34,7 @@ export function pick(state: GameState, cam: Camera, layout: Map<Id, VisualBody>,
   for (const u of state.units) {
     const b = state.bodies.find((x) => x.id === u.bodyId)!;
     const vis = layout.get(b.id)!;
-    if (vis.r * cam.zoom < 12) continue;
+    if (vis.r * cam.zoom < 12 && !(b.kind === 'star' && u.spaceflight)) continue;
     // F5.1-01: the same rule as the renderer and the host projection (live sight, sim/sight).
     if (!sight.unit(u)) continue;
     const sp = cam.worldToScreen(unitAnchor(state, b, vis, u, cam.zoom));

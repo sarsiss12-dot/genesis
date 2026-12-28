@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-28T06:21:48.124Z",
+  "when": "2026-12-28T06:51:19.495Z",
   "parts": [
     "yorunge"
   ],
@@ -18,17 +18,17 @@
     {
       "name": "yorunge 640x360: HUD 70% action fits with no horizontal scroll",
       "ok": true,
-      "detail": "{\"width\":73.765625,\"height\":28,\"left\":451.59375,\"right\":525.359375,\"top\":290.421875,\"bottom\":318.421875,\"scroll\":227,\"client\":227}"
+      "detail": "{\"width\":73.765625,\"height\":28,\"left\":451.59375,\"right\":525.359375,\"top\":263.828125,\"bottom\":291.828125,\"scroll\":227,\"client\":227}"
     },
     {
       "name": "yorunge 640x360: HUD 100% action fits with no horizontal scroll",
       "ok": true,
-      "detail": "{\"width\":104.765625,\"height\":40,\"left\":385,\"right\":489.765625,\"top\":260.5,\"bottom\":300.5,\"scroll\":228,\"client\":228}"
+      "detail": "{\"width\":104.765625,\"height\":40,\"left\":385,\"right\":489.765625,\"top\":222.5,\"bottom\":262.5,\"scroll\":228,\"client\":228}"
     },
     {
       "name": "yorunge 640x360: HUD 120% action fits with no horizontal scroll",
       "ok": true,
-      "detail": "{\"width\":125.25,\"height\":48,\"left\":366.609375,\"right\":491.859375,\"top\":241.53125,\"bottom\":289.53125,\"scroll\":201,\"client\":201}"
+      "detail": "{\"width\":125.25,\"height\":48,\"left\":366.609375,\"right\":491.859375,\"top\":195.53125,\"bottom\":243.53125,\"scroll\":201,\"client\":201}"
     },
     {
       "name": "yorunge 640x360: moving the future slider shows the future sector",
@@ -73,17 +73,17 @@
     {
       "name": "yorunge 863x360: HUD 70% action fits with no horizontal scroll",
       "ok": true,
-      "detail": "{\"width\":73.765625,\"height\":28,\"left\":674.59375,\"right\":748.359375,\"top\":290.421875,\"bottom\":318.421875,\"scroll\":227,\"client\":227}"
+      "detail": "{\"width\":73.765625,\"height\":28,\"left\":674.59375,\"right\":748.359375,\"top\":263.828125,\"bottom\":291.828125,\"scroll\":227,\"client\":227}"
     },
     {
       "name": "yorunge 863x360: HUD 100% action fits with no horizontal scroll",
       "ok": true,
-      "detail": "{\"width\":104.765625,\"height\":40,\"left\":608,\"right\":712.765625,\"top\":260.5,\"bottom\":300.5,\"scroll\":228,\"client\":228}"
+      "detail": "{\"width\":104.765625,\"height\":40,\"left\":608,\"right\":712.765625,\"top\":222.5,\"bottom\":262.5,\"scroll\":228,\"client\":228}"
     },
     {
       "name": "yorunge 863x360: HUD 120% action fits with no horizontal scroll",
       "ok": true,
-      "detail": "{\"width\":125.25,\"height\":48,\"left\":556.796875,\"right\":682.046875,\"top\":241.65625,\"bottom\":289.65625,\"scroll\":228,\"client\":228}"
+      "detail": "{\"width\":125.25,\"height\":48,\"left\":556.796875,\"right\":682.046875,\"top\":248.65625,\"bottom\":296.65625,\"scroll\":228,\"client\":228}"
     },
     {
       "name": "yorunge 863x360: moving the future slider shows the future sector",

@@ -45,7 +45,7 @@ function tangential(state: Spaceflight): Vec2 {
   return { x: -sign * state.position.y / radius, y: sign * state.position.x / radius };
 }
 
-function startForDeltaV(state: Spaceflight, delta: Vec2): Spaceflight | null {
+export function startForDeltaV(state: Spaceflight, delta: Vec2): Spaceflight | null {
   const speed = magnitude(delta);
   const { thrustN: MANEUVER_THRUST_N, exhaustKms: EXHAUST_KMS, flow: FLOW_KG_S } = engineOf(state);
   if (speed < 0.000001 || speed > availableDeltaV(state.dryKg, state.fuelKg, EXHAUST_KMS)) return null;

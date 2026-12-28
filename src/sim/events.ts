@@ -20,7 +20,9 @@ export type TickEvent =
   /** F6.0: a vehicle left its workshop / growth vat (or a retrofit finished). */
   | { type: 'vehicleBuilt'; stateId: Id; unitId: Id; bp: Id; rev: number; name: string; retrofit: boolean }
   /** UZAY-ARAÇ-1: a maneuver order ended, with what it really came to. */
-  | { type: 'flightResult'; stateId: Id; unitId: Id; outcome: 'done' | 'missed' | 'cancelled' | 'power' | 'lost'; targetKm: number }
+  | { type: 'flightResult'; stateId: Id; unitId: Id; outcome: 'done' | 'missed' | 'cancelled' | 'power' | 'lost'; targetKm: number; op?: 'altitude' | 'node' | 'transfer' | 'land'; body?: Id }
+  /** UZAY-ARAÇ-1 D: a craft left one body's reach for another's. */
+  | { type: 'craftFrame'; stateId: Id; unitId: Id; body: Id }
   /** UZAY-ARAÇ-1: the battery or the stores of a craft run out, or nobody aboard lives. */
   | { type: 'craftAlarm'; stateId: Id; unitId: Id; alarm: 'powerLow' | 'powerOut' | 'storesLow' | 'storesOut' | 'lifeLost' }
   /** ENDÜSTRİ-2.1: every unit (or tonne) of a final order is done. */

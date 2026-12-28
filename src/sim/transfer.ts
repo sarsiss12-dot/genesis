@@ -1,0 +1,694 @@
+/**
+ * UZAY-ARAÇ-1 D (DEC-0134): works a mission out: from where a craft flies now to an orbit round another body or a landing on a
+ * chosen sector. A first guess comes from Lambert's problem and impulsive burns; then the real flight (mission.ts, finite
+ * burns, wells) is flown in advance and corrected until it arrives. A plan that does not arrive in that flight is no plan.
+ *
+ * Nothing of a body is used but what `wells` holds; the caller gives the wells of the bodies its state has measured.
+ */
+import { TICK_SECONDS } from './constants';
+import { atan2Turns, TAU, turnDiff } from './dmath';
+import { chain, wellMotion, type Motion, type Well } from './gravity';
+import { coast, nearest, stumpff } from './kepler';
+import { brakeN, brakeRate, fallMs, groundKm, pullLimit, restPlace, STAND_SLOPE, touchLimit } from './landing';
+import { burnVector, flyUntil, wellEnvironment, type FlightNode, type Fly, type Goal } from './mission';
+import { engineOf } from './orbitManeuver';
+import { rotationAt, type Vec2 } from './orbit';
+import { availableDeltaV, flightOrbit, type Spaceflight } from './spaceflight';
+import { terrainAt } from './terrainQuery';
+import type { Body, Id } from './types';
+
+const DAY = 86_400;
+/** Farthest a departure is looked for (s), and what is left between ordering and the first burn. */
+const MAX_WAIT_S = 1100 * DAY;
+const LEAD_S = 5 * TICK_SECONDS;
+
+const size = (v: Vec2): number => Math.sqrt(v.x * v.x + v.y * v.y);
+const dot = (a: Vec2, b: Vec2): number => a.x * b.x + a.y * b.y;
+const cross = (a: Vec2, b: Vec2): number => a.x * b.y - a.y * b.x;
+const minus = (a: Vec2, b: Vec2): Vec2 => ({ x: a.x - b.x, y: a.y - b.y });
+
+export interface Plan {
+  ok: true;
+  nodes: FlightNode[];
+  goal: Goal;
+  /** Where the craft is when it is over, and how it stands. */
+  end: Fly;
+  usedKg: number;
+  dvKms: number;
+  /** Seconds from now to the end, and the wait for the first burn. */
+  totalS: number;
+  waitS: number;
+  /** Legs flown, for the list on the screen. */
+  legs: Leg[];
+  /** The propellant reached for a long ellipse only, not for the height that was asked. */
+  wide?: true;
+}
+export interface Leg {
+  kind: 'leave' | 'capture' | 'orbit' | 'descend';
+  at: Id;
+  t: number;
+  dvKms: number;
+}
+export type PlanResult = Plan | { ok: false; reason: string };
+export type Style = 'economic' | 'fast';
+
+/** Orbit height a craft parks at when none is named. */
+export const parkingKm = (b: Body): number => Math.round(Math.max(b.atmosphereKm > 0 ? b.atmosphereKm + 80 : 0, 40, b.radiusKm * 0.06));
+
+/**
+ * Lambert's problem for less than one turn by universal variables: speeds at both ends of the conic from r1 to r2 in `dt`.
+ * `way` 1: counter-clockwise.
+ */
+export function lambert(r1: Vec2, r2: Vec2, dt: number, gm: number, way: 1 | -1): { v1: Vec2; v2: Vec2 } | null {
+  const a = size(r1);
+  const b = size(r2);
+  const cos = dot(r1, r2) / (a * b);
+  const sin = (way * cross(r1, r2)) / (a * b); // > 0: under half a turn
+  if (1 - cos < 1e-9 || Math.abs(sin) < 1e-9) return null;
+  const A = sin * Math.sqrt((a * b) / (1 - cos));
+  const root = Math.sqrt(gm);
+  const time = (z: number): { t: number; y: number; c2: number } => {
+    const [c2, c3] = stumpff(z);
+    const y = a + b + (A * (z * c3 - 1)) / Math.sqrt(c2);
+    if (y < 0) return { t: -1, y, c2 };
+    const x = Math.sqrt(y / c2);
+    return { t: (x * x * x * c3 + A * Math.sqrt(y)) / root, y, c2 };
+  };
+  let lo = -200;
+  let hi = 39.4;
+  if (time(hi).t < dt) return null;
+  for (let k = 0; k < 60; k++) {
+    const mid = (lo + hi) / 2;
+    if (time(mid).t < dt) lo = mid;
+    else hi = mid;
+    if (hi - lo < 1e-12 * Math.max(1, Math.abs(hi))) break;
+  }
+  const { y } = time(hi);
+  if (!(y > 0)) return null;
+  const f = 1 - y / a;
+  const g = A * Math.sqrt(y / gm);
+  const dg = 1 - y / b;
+  if (!(Math.abs(g) > 0)) return null;
+  return { v1: { x: (r2.x - f * r1.x) / g, y: (r2.y - f * r1.y) / g }, v2: { x: (dg * r2.x - r1.x) / g, y: (dg * r2.y - r1.y) / g } };
+}
+
+/** Seconds the engine needs for a speed change at this mass. */
+function burnS(s: Spaceflight, dvKms: number): number {
+  const { exhaustKms, flow } = engineOf(s);
+  const m = s.dryKg + s.fuelKg;
+  // m (1 - exp(-dv/ve)) without exp: the rocket equation turned round by halving.
+  let lo = 0;
+  let hi = m;
+  for (let k = 0; k < 50; k++) {
+    const mid = (lo + hi) / 2;
+    if (availableDeltaV(m - mid, mid, exhaustKms) < dvKms) lo = mid;
+    else hi = mid;
+  }
+  return hi / flow;
+}
+const dvOf = (s: Spaceflight): number => availableDeltaV(s.dryKg, s.fuelKg, engineOf(s).exhaustKms);
+
+/** A craft with burns ahead (numbered from 1): what the executor flies. */
+const armed = (f: Fly, nodes: Omit<FlightNode, 'id'>[], goal?: Goal): Fly => {
+  const s: Spaceflight = { ...f.s, mission: { nodes: nodes.map((n, i) => ({ ...n, id: i + 1 })), tick: 0, fuelKg: f.s.fuelKg, nextId: nodes.length + 1, etaS: 0, ...(goal ? { goal } : {}) } };
+  return { ...f, s };
+};
+const bare = (f: Fly): Fly => {
+  const s = { ...f.s };
+  delete s.mission;
+  return { ...f, s };
+};
+type Draft = Omit<FlightNode, 'id'>;
+
+class Planner {
+  constructor(readonly bodies: readonly Body[]) {}
+
+  /** Flies burns in advance to a moment or stop; the mission's own end does not stop it. */
+  fly(f: Fly, nodes: Draft[], until: number, stop?: (x: Fly) => boolean, skip?: Id): Fly | null {
+    let x: Fly | null = armed(f, nodes);
+    const o = { bodies: this.bodies, ...(stop ? { stop } : {}), ...(skip !== undefined ? { skip } : {}) };
+    x = flyUntil(x, until, o);
+    // The mission is over once its last burn is: it coasts on.
+    if (x && x.t < until && !x.s.impact && !stop?.(x)) x = flyUntil(bare(x), until, o);
+    return x && bare(x);
+  }
+
+  // ------------------------------------------------------------ guesses
+
+  /** Best departures for a flight between two moving points round one well. */
+  windows(w: Well, from: (t: number) => Motion | null, to: Well, start: number, span: number, steps: number, leave: (v: Vec2, m: Motion) => number, arriveKm: number, style: Style, budget: number, top = arriveKm): { t1: number; t2: number; v1: Vec2; v2: Vec2; cost: number }[] {
+    const out: { t1: number; t2: number; v1: Vec2; v2: Vec2; cost: number }[] = [];
+    const m0 = from(start);
+    if (!m0) return out;
+    const way = cross(m0.position, m0.velocity) < 0 ? -1 : 1;
+    const a = (size(m0.position) + to.body.orbit!.radiusKm) / 2;
+    const half = (TAU / 2) * Math.sqrt((a * a * a) / w.gm);
+    const look = (t1: number, tof: number) => {
+      const at = from(t1);
+      if (!at) return;
+      const goal = wellMotion(to, t1 + tof);
+      for (const dir of [way] as (1 | -1)[]) {
+        const l = lambert(at.position, goal.position, tof, w.gm, dir);
+        if (!l || (nearest(at.position, l.v1, w.gm) < w.env.atmosphereTopKm + 20 && passes(at.position, l.v1, goal.position, l.v2))) continue;
+        const vinf = size(minus(l.v2, goal.velocity));
+        const rp = arriveKm;
+        const stop = Math.sqrt(vinf * vinf + (2 * to.gm) / rp) - Math.sqrt(to.gm * (2 / rp - 2 / (rp + top)));
+        out.push({ t1, t2: t1 + tof, v1: l.v1, v2: l.v2, cost: leave(l.v1, at) + stop });
+      }
+    };
+    const shares = [0.3, 0.4, 0.5, 0.6, 0.68, 0.76, 0.84, 0.92, 0.97, 1.03, 1.1, 1.2];
+    for (let k = 0; k < steps; k++) for (const x of shares) look(start + (span * k) / steps, half * x);
+    const rank = (x: { t2: number; cost: number }) => (style === 'fast' ? (x.cost < 0.92 * budget ? x.t2 : Infinity) : x.cost);
+    out.sort((p, q) => rank(p) - rank(q) || p.t1 - q.t1);
+    // Finer round the best few.
+    const best = out.slice(0, 3);
+    for (const b of best) {
+      let [t1, tof, dt, df] = [b.t1, b.t2 - b.t1, span / steps / 2, half * 0.04];
+      let low = rank(b);
+      for (let r = 0; r < 14; r++) {
+        const n = out.length;
+        for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) if (t1 + i * dt >= start) look(t1 + i * dt, tof + j * df);
+        const found = out.slice(n).sort((p, q) => rank(p) - rank(q))[0];
+        if (found && rank(found) < low) [t1, tof, low] = [found.t1, found.t2 - found.t1, rank(found)];
+        else [dt, df] = [dt / 2, df / 2];
+      }
+    }
+    out.sort((p, q) => rank(p) - rank(q) || p.t1 - q.t1);
+    return out.filter((x) => rank(x) < Infinity);
+  }
+
+  // ------------------------------------------------------------ legs
+
+  /**
+   * One or two burn figures moved until a flight ends where it should: Newton on two unknowns with measured slopes.
+   */
+  solve2(x0: [number, number], step: [number, number], miss: (x: [number, number]) => Vec2 | null, good: number, limit: [number, number]): [number, number] | null {
+    let x = x0;
+    let e = miss(x);
+    for (let k = 0; k < 14 && e; k++) {
+      if (size(e) < good) return x;
+      const a = miss([x[0] + step[0], x[1]]);
+      const b = miss([x[0], x[1] + step[1]]);
+      if (!a || !b) return null;
+      const [j11, j21, j12, j22] = [(a.x - e.x) / step[0], (a.y - e.y) / step[0], (b.x - e.x) / step[1], (b.y - e.y) / step[1]];
+      const det = j11 * j22 - j12 * j21;
+      if (!(Math.abs(det) > 0)) return null;
+      const d: [number, number] = [-(e.x * j22 - e.y * j12) / det, -(e.y * j11 - e.x * j21) / det];
+      let scale = Math.min(1, limit[0] / Math.max(1e-300, Math.abs(d[0])), limit[1] / Math.max(1e-300, Math.abs(d[1])));
+      let next: Vec2 | null = null;
+      for (let h = 0; h < 6; h++) {
+        const y: [number, number] = [x[0] + scale * d[0], x[1] + scale * d[1]];
+        next = miss(y);
+        if (next && size(next) < size(e)) {
+          x = y;
+          break;
+        }
+        next = null;
+        scale /= 3;
+      }
+      if (!next) return size(e) < 200 * good ? x : null;
+      e = next;
+    }
+    return e && size(e) < 200 * good ? x : null;
+  }
+
+  /** Time of the lowest point ahead on this conic (s from now), or null when it is behind and never comes again. */
+  toLowest(s: Spaceflight, gm: number): number | null {
+    const vr = dot(s.position, s.velocity);
+    const o = flightOrbit(s, gm)!;
+    const rate = (t: number) => {
+      const m = coast(s.position, s.velocity, gm, t);
+      return m ? dot(m.position, m.velocity) : NaN;
+    };
+    let hi: number;
+    let lo = 0;
+    if (o.periodS !== null) {
+      hi = o.periodS;
+      if (vr >= 0) {
+        // Up first: the top lies before half the period.
+        lo = o.periodS * 0.5;
+        if (o.eccentricity < 1e-4) return 0;
+        while (rate(lo) > 0 && lo < o.periodS) lo += o.periodS * 0.02;
+      } else hi = o.periodS * 0.5;
+    } else {
+      if (vr >= 0) return null;
+      hi = 60;
+      while (rate(hi) < 0) hi *= 2;
+    }
+    for (let k = 0; k < 60; k++) {
+      const mid = (lo + hi) / 2;
+      if (rate(mid) < 0) lo = mid;
+      else hi = mid;
+    }
+    return hi;
+  }
+
+  /** Burn at the lowest point ahead that leaves an orbit from there up to `top` (km from the centre; absent: a round one). */
+  round(f: Fly, top?: number): { node: Draft; end: Fly } | null {
+    const dt = this.toLowest(f.s, f.well.gm);
+    if (dt === null) return null;
+    const m = coast(f.s.position, f.s.velocity, f.well.gm, dt);
+    if (!m) return null;
+    const r = size(m.position);
+    const keep = (p: number) => Math.sqrt(f.well.gm * (2 / p - 2 / (p + Math.max(p, top ?? 0))));
+    const dv = size(m.velocity) - keep(r);
+    if (dv > dvOf(f.s)) return null;
+    const long = burnS(f.s, dv);
+    const t = Math.max(f.t, f.t + dt - long / 2);
+    const node = (x: [number, number]): Draft => ({ t, along: x[0], out: x[1], at: f.well.id });
+    const until = t + long + 2 * TICK_SECONDS;
+    const x = this.solve2([-dv, 0], [1e-4, 1e-4], (y) => {
+      const e = this.fly(f, [node(y)], until);
+      if (!e || e.s.impact || e.well !== f.well) return null;
+      const p = size(e.s.position);
+      const u = { x: e.s.position.x / p, y: e.s.position.y / p };
+      const turn = cross(e.s.position, e.s.velocity) < 0 ? -1 : 1;
+      return { x: dot(e.s.velocity, u), y: turn * cross(u, e.s.velocity) - keep(p) };
+    }, 1e-5, [0.3, 0.3]);
+    if (!x) return null;
+    const end = this.fly(f, [node(x)], until);
+    return end && !end.s.impact ? { node: node(x), end } : null;
+  }
+
+  /** Burn from a round orbit that leaves the well with the wanted speed far out; tried all round the orbit. */
+  leave(f: Fly, about: number, wish: Vec2): { t: number; along: number }[] {
+    const { gm, soiKm } = f.well;
+    const o = flightOrbit(f.s, gm);
+    if (!o?.periodS) return [];
+    const r = size(f.s.position);
+    const vinf2 = dot(wish, wish);
+    const along = Math.sqrt(vinf2 + 2 * gm * (1 / r - 1 / soiKm)) - size(f.s.velocity);
+    const first = f.t + LEAD_S + Math.max(0, Math.floor((about - f.t - LEAD_S) / o.periodS)) * o.periodS;
+    const err = (t: number): number => {
+      const m = coast(f.s.position, f.s.velocity, gm, t - f.t);
+      if (!m) return 1;
+      const d = burnVector(m, along, 0);
+      const v = { x: m.velocity.x + d.x, y: m.velocity.y + d.y };
+      // Out to the edge.
+      let hi = 600;
+      const at = (x: number) => coast(m.position, v, gm, x);
+      for (let k = 0; k < 40 && size(at(hi)?.position ?? { x: soiKm, y: 0 }) < soiKm; k++) hi *= 1.6;
+      const e = at(hi);
+      return e ? turnDiff(atan2Turns(wish.y, wish.x), atan2Turns(e.velocity.y, e.velocity.x)) : 1;
+    };
+    // The direction turns once with the orbit: a guess, then the secant.
+    const turn = o.direction < 0 ? -1 : 1;
+    let t = first + (((err(first) * turn) % 1) + 1) % 1 * o.periodS;
+    for (let k = 0; k < 6; k++) t += err(t) * turn * o.periodS;
+    if (t < f.t + LEAD_S) t += o.periodS;
+    const lead = burnS(f.s, Math.min(along, dvOf(f.s))) / 2;
+    return [t, t + o.periodS].map((x) => ({ t: x - lead, along })).filter((x) => x.t >= f.t + TICK_SECONDS);
+  }
+
+  /** Aims a flight that passes a moving body so that its lowest point there lies at `rp`, then brakes. */
+  arrive(f: Fly, first: (x: [number, number]) => Draft, x0: [number, number], step: [number, number], limit: [number, number], to: Well, t2: number, rp: number, wayIn: Vec2, top?: number): { nodes: Draft[]; end: Fly } | null {
+    const vinf = size(wayIn);
+    const side = { x: -wayIn.y / vinf, y: wayIn.x / vinf };
+    let guess = x0;
+    const aim = (b: number): [number, number] | null => {
+      const x = this.solve2(guess, step, (y) => {
+        const n = first(y);
+        if (n.t < f.t + TICK_SECONDS) return null;
+        const e = this.fly(f, [n], t2, undefined, to.id);
+        if (!e || e.s.impact || e.well !== to.up) return null;
+        const at = wellMotion(to, e.t).position;
+        return { x: e.s.position.x - at.x - b * side.x, y: e.s.position.y - at.y - b * side.y };
+      }, 0.5, limit);
+      if (x) guess = x;
+      return x;
+    };
+    const pass = (x: [number, number]): { f: Fly; q: number } | null => {
+      const e = this.fly(f, [first(x)], t2 + 40 * DAY, (y) => y.well === to && y.s.burn === undefined);
+      if (!e || e.well !== to) return null;
+      return { f: e, q: (cross(e.s.position, e.s.velocity) < 0 ? -1 : 1) * nearest(e.s.position, e.s.velocity, to.gm) };
+    };
+    // Offset for the wanted lowest point: gravity bends the way in.
+    const want = rp * Math.sqrt(1 + (2 * to.gm) / (rp * vinf * vinf));
+    const spin = to.body.spin < 0 ? -1 : 1;
+    for (const sign of [spin, -spin]) {
+      guess = x0;
+      let b = -sign * want;
+      for (let k = 0; k < 7; k++) {
+        const x = aim(b);
+        if (!x) break;
+        const p = pass(x);
+        if (!p) {
+          b *= 0.7;
+          continue;
+        }
+        const low = Math.abs(p.q);
+        if (Math.sign(p.q) === sign && Math.abs(low - rp) < Math.max(4, 0.01 * rp)) {
+          const r = this.round(p.f, top);
+          if (!r) break;
+          return { nodes: [first(x), r.node], end: r.end };
+        }
+        const o = flightOrbit(p.f.s, to.gm)!;
+        const v2 = Math.max(1e-9, 2 * o.specificEnergy);
+        // From lowest point to offset and back, both with the measured speed far out.
+        const off = (q: number) => Math.sign(q) * Math.sqrt(q * q + (2 * to.gm * Math.abs(q)) / v2);
+        b -= off(sign * rp) - off(p.q);
+      }
+    }
+    return null;
+  }
+}
+const passes = (r1: Vec2, v1: Vec2, r2: Vec2, v2: Vec2): boolean => dot(r1, v1) < 0 && dot(r2, v2) > 0;
+
+/** Legs of the way between two wells: up and across and down. */
+export function route(from: Well, to: Well): { kind: 'up' | 'across' | 'down'; to: Well }[] {
+  const a = chain(from);
+  const b = chain(to);
+  let k = 0;
+  while (k < a.length && k < b.length && a[k] === b[k]) k++;
+  const out: { kind: 'up' | 'across' | 'down'; to: Well }[] = [];
+  // Up to just under the common well, then over to the other branch.
+  for (let i = a.length - 1; i > k; i--) out.push({ kind: 'up', to: a[i - 1]! });
+  if (k < a.length && k < b.length) out.push({ kind: 'across', to: b[k]! });
+  else if (k < a.length) out.push({ kind: 'up', to: a[k - 1]! });
+  for (let i = k < a.length ? k + 1 : k; i < b.length; i++) out.push({ kind: 'down', to: b[i]! });
+  return out;
+}
+
+/** Far end of a long ellipse: well inside the sphere of influence, and under the nearest moon that could upset it. */
+const longTop = (w: Well, rp: number): number => Math.max(rp, Math.min(0.35 * w.soiKm, 14 * w.body.radiusKm, ...w.down.map((m) => 0.85 * m.innerKm)));
+const synodic = (a: number, b: number): number => 1 / Math.max(1e-30, Math.abs(1 / a - 1 / b));
+
+/** Works a mission out for a coasting craft; `null` parts of the goal are filled in. */
+export function planMission(f0: Fly, bodies: readonly Body[], to: Well, goal: Goal, style: Style = 'economic'): PlanResult {
+  const no = (reason: string): PlanResult => ({ ok: false, reason });
+  const P = new Planner(bodies);
+  let f = bare(f0);
+  const nodes: Draft[] = [];
+  const legs: Leg[] = [];
+  const budget0 = dvOf(f.s);
+  let wide = false;
+  const steps = route(f.well, to);
+  const parked = (x: Fly) => {
+    const o = flightOrbit(x.s, x.well.gm);
+    return !!o && o.apoapsisKm !== null && o.apoapsisKm < 0.8 * x.well.soiKm && o.periapsisKm > x.well.env.atmosphereTopKm + 5;
+  };
+  const add = (list: Draft[], end: Fly, kinds: Leg['kind'][]) => {
+    list.forEach((n, i) => {
+      nodes.push(n);
+      legs.push({ kind: kinds[i]!, at: n.at, t: n.t, dvKms: Math.sqrt(n.along * n.along + n.out * n.out) });
+    });
+    f = end;
+  };
+  const height = (w: Well): number => w.body.radiusKm + (w === to ? goal.altitudeKm : parkingKm(w.body));
+  if (f.well.up && !parked(f)) {
+    // Passing by, or on a wild ellipse: first a round orbit at its lowest point.
+    const r = nearest(f.s.position, f.s.velocity, f.well.gm) > f.well.env.atmosphereTopKm + 5 ? P.round(f) : null;
+    if (!r || !parked(r.end)) return no('araç şu an güvenli bir yörüngede değil; önce en alçak noktasında yavaşlatılamıyor');
+    add([r.node], r.end, ['capture']);
+  }
+  for (const leg of steps) {
+    const here = f.well;
+    let done: { nodes: Draft[]; end: Fly } | null = null;
+    // Where the way goes on to a moon, or the propellant does not reach for a round orbit, the braking stops at a long ellipse.
+    for (const long of steps.length > 1 && leg !== steps[steps.length - 1] ? [true] : [false, true]) {
+    if (done) break;
+    if (leg.kind === 'up') {
+      const over = here.up!;
+      if (over !== leg.to) return no('bu rota desteklenmiyor');
+      if (!over.up) return no('yıldız çevresinde yörünge hedefi yok');
+      const rp = height(over);
+      const top = long ? longTop(over, rp) : rp;
+      for (const wait of [0, 0.5, 1]) {
+        const t1 = f.t + LEAD_S + wait * (flightOrbit(f.s, here.gm)!.periodS ?? 0);
+        const m = wellMotion(here, t1);
+        const a = size(m.position);
+        const v = Math.sqrt(over.gm * (2 / a - 2 / (a + rp)));
+        const k = v / size(m.velocity) - 1;
+        const wish = { x: k * m.velocity.x, y: k * m.velocity.y };
+        for (const d of P.leave(f, t1, wish)) {
+          // One figure for one condition: the lowest point round the larger body.
+          const low = (along: number): { q: number; e: Fly } | null => {
+            const e = P.fly(f, [{ t: d.t, along, out: 0, at: here.id }], d.t + 60 * DAY, (y) => y.well === over);
+            return e && e.well === over ? { q: nearest(e.s.position, e.s.velocity, over.gm), e } : null;
+          };
+          let [x, h] = [d.along, 1e-4];
+          let at = low(x);
+          for (let n = 0; n < 16 && at && Math.abs(at.q - rp) > Math.max(2, 0.004 * rp); n++) {
+            const b = low(x + h);
+            if (!b || b.q === at.q) break;
+            const dx = Math.max(-0.08, Math.min(0.08, ((rp - at.q) * h) / (b.q - at.q)));
+            let step = dx;
+            let next = low(x + step);
+            if (!next) next = low(x + (step = dx / 4));
+            if (!next) break;
+            x += step;
+            at = next;
+            h = Math.max(1e-6, Math.min(1e-4, Math.abs(dx) / 10));
+          }
+          if (!at || Math.abs(at.q - rp) > 0.05 * rp) continue;
+          const r = P.round(at.e, top);
+          if (!r) continue;
+          done = { nodes: [{ t: d.t, along: x, out: 0, at: here.id }, r.node], end: r.end };
+          break;
+        }
+        if (done) break;
+      }
+    } else {
+      const over = leg.to.up!;
+      const target = leg.to;
+      const rp = height(target);
+      const top = long ? longTop(target, rp) : rp;
+      const spendable = 0.97 * dvOf(f.s);
+      if (leg.kind === 'across') {
+        const own = here.body.orbit!;
+        const span = Math.min(MAX_WAIT_S, 1.02 * synodic(own.periodS, target.body.orbit!.periodS));
+        const r0 = size(f.s.position);
+        const v0 = size(f.s.velocity);
+        const cost = (v: Vec2, m: Motion) => {
+          const vi = minus(v, m.velocity);
+          return Math.sqrt(dot(vi, vi) + (2 * here.gm) / r0) - v0;
+        };
+        const list = P.windows(over, (t) => wellMotion(here, t), target, f.t + LEAD_S, span, 72, cost, rp, style, spendable, top);
+        for (const w of distinct(list, span / 60)) {
+          if (w.cost > spendable) break;
+          // The craft needs hours or days to the edge and comes out beside its body: the way from there is worked out anew
+          // and the wanted speed far out corrected, a few times over.
+          let wish = minus(w.v1, wellMotion(here, w.t1).velocity);
+          const t2 = Math.ceil(w.t2 / TICK_SECONDS) * TICK_SECONDS;
+          for (const pick of [0, 1]) {
+            let d = P.leave(f, w.t1, wish)[pick];
+            for (let k = 0; k < 6 && d; k++) {
+              const { t, along } = d;
+              const e = P.fly(f, [{ t, along, out: 0, at: here.id }], t2, (y) => y.well === over);
+              if (!e || e.well !== over || e.t > t2 - 3600) break;
+              const l = lambert(e.s.position, wellMotion(target, t2).position, t2 - e.t, over.gm, cross(e.s.position, e.s.velocity) < 0 ? -1 : 1);
+              if (!l) break;
+              const off = minus(l.v1, e.s.velocity);
+              if (size(off) < 1e-3) break;
+              wish = { x: wish.x + off.x, y: wish.y + off.y };
+              d = P.leave(f, w.t1, wish)[pick];
+            }
+            if (!d) break;
+            const { t, along } = d;
+            done = P.arrive(f, (x) => ({ t, along: along + x[0], out: x[1], at: here.id }), [0, 0], [1e-5, 1e-5], [0.2, 0.2], target, t2, rp, minus(w.v2, wellMotion(target, w.t2).velocity), top);
+            if (done) break;
+          }
+          if (done) break;
+        }
+      } else {
+        const own = flightOrbit(f.s, over.gm);
+        const period = own?.periodS ?? 0;
+        const span = period ? Math.min(MAX_WAIT_S, Math.max(period * 1.05, Math.min(3 * period, synodic(period, target.body.orbit!.periodS) * 1.05))) : 30 * DAY;
+        const at = (t: number) => coast(f.s.position, f.s.velocity, over.gm, t - f.t);
+        const list = P.windows(over, at, target, f.t + LEAD_S, span, 72, (v, m) => size(minus(v, m.velocity)), rp, style, spendable, top);
+        for (const w of distinct(list, span / 60)) {
+          if (w.cost > spendable) break;
+          const m = at(w.t1)!;
+          const d = minus(w.v1, m.velocity);
+          const lead = burnS(f.s, size(d)) / 2;
+          const t = Math.max(f.t + TICK_SECONDS, w.t1 - lead);
+          const u = burnVector(m, 1, 0);
+          const o = burnVector(m, 0, 1);
+          done = P.arrive(f, (x) => ({ t, along: dot(d, u) + x[0], out: dot(d, o) + x[1], at: over.id }), [0, 0], [1e-5, 1e-5], [0.3, 0.3], target, Math.ceil(w.t2 / TICK_SECONDS) * TICK_SECONDS, rp, minus(w.v2, wellMotion(target, w.t2).velocity), top);
+          if (done) break;
+        }
+      }
+    }
+    }
+    if (!done) {
+      const need = budget0 - dvOf(f.s);
+      return no(`${leg.to.body.name} için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv ${dvOf(f.s).toFixed(1)} km/s${need > 0.01 ? `, yol boyunca ${need.toFixed(1)} km/s harcanır` : ''})`);
+    }
+    add(done.nodes, done.end, ['leave', 'capture']);
+    wide = flightOrbit(f.s, f.well.gm)!.eccentricity > 0.05;
+  }
+  // At the body: the wanted height, or down to the ground.
+  if (goal.op === 'orbit') {
+    const r = size(f.s.position);
+    const want = to.body.radiusKm + goal.altitudeKm;
+    if (!wide && Math.abs(r - want) > Math.max(25, 0.02 * want)) {
+      const h = hohmann(P, f, want);
+      if (!h) return no('hedef irtifaya geçiş için itici yetmiyor');
+      add(h.nodes, h.end, ['orbit', 'orbit']);
+    }
+    if (!nodes.length) return no('araç zaten bu yörüngede');
+    return { ...finish(f0, f, nodes, goal, legs), ...(wide ? { wide: true as const } : {}) };
+  }
+  if (flightOrbit(f.s, f.well.gm)!.eccentricity > 0.05) {
+    const r = P.round(f);
+    if (!r) return no(`${to.body.name} çevresinde uzun bir elips yörüngeye kadar yetiyor; iniş için gereken alçak yörüngeye itici kalmıyor`);
+    add([r.node], r.end, ['orbit']);
+  }
+  const d = descend(P, f, goal);
+  if (!d.ok) return no(d.reason);
+  add([d.node], d.end, ['descend']);
+  return finish(f0, d.end, nodes, goal, legs);
+}
+const distinct = <T extends { t1: number }>(list: T[], gap: number): T[] => {
+  const out: T[] = [];
+  for (const x of list) if (!out.some((y) => Math.abs(y.t1 - x.t1) < gap)) if (out.push(x) >= 5) break;
+  return out;
+};
+function finish(f0: Fly, end: Fly, nodes: Draft[], goal: Goal, legs: Leg[]): Plan {
+  const usedKg = f0.s.fuelKg - end.s.fuelKg;
+  return { ok: true, nodes: nodes.map((n, i) => ({ ...n, id: i + 1 })), goal, end, usedKg, dvKms: availableDeltaV(end.s.dryKg + end.s.fuelKg, usedKg, engineOf(f0.s).exhaustKms), totalS: end.t - f0.t, waitS: nodes[0]!.t - f0.t, legs };
+}
+
+/** Two burns between round orbits of one body. */
+function hohmann(P: Planner, f: Fly, want: number): { nodes: Draft[]; end: Fly } | null {
+  const gm = f.well.gm;
+  const r = size(f.s.position);
+  const dv = Math.sqrt(gm * (2 / r - 2 / (r + want))) - size(f.s.velocity);
+  if (Math.abs(dv) > dvOf(f.s)) return null;
+  const t = f.t + LEAD_S;
+  const far = (e: Fly) => {
+    const o = flightOrbit(e.s, gm)!;
+    return want > r ? (o.apoapsisKm ?? Infinity) : o.periapsisKm;
+  };
+  let along = dv;
+  let e: Fly | null = null;
+  for (let k = 0; k < 8; k++) {
+    const long = burnS(f.s, Math.abs(along));
+    e = P.fly(f, [{ t, along, out: 0, at: f.well.id }], t + long + 2 * TICK_SECONDS);
+    if (!e || e.s.impact) return null;
+    const miss = far(e) - want;
+    if (Math.abs(miss) < 0.5) break;
+    const b = P.fly(f, [{ t, along: along + 1e-5, out: 0, at: f.well.id }], t + long + 2 * TICK_SECONDS);
+    if (!b) return null;
+    const slope = (far(b) - far(e)) / 1e-5;
+    if (!(Math.abs(slope) > 0)) return null;
+    along -= miss / slope;
+  }
+  if (!e) return null;
+  const first: Draft = { t, along, out: 0, at: f.well.id };
+  if (want < r) {
+    const c = P.round(e);
+    return c && { nodes: [first, c.node], end: c.end };
+  }
+  // The top of the ellipse: turned round, it is a lowest point for the same solver.
+  const o = flightOrbit(e.s, gm)!;
+  const low = P.toLowest(e.s, gm)!;
+  let wait = low - o.periodS! / 2;
+  if (wait < 0) wait += o.periodS!;
+  const m = coast(e.s.position, e.s.velocity, gm, wait)!;
+  const add = Math.sqrt(gm / size(m.position)) - size(m.velocity);
+  if (add > dvOf(e.s)) return null;
+  const long = burnS(e.s, add);
+  const at = Math.max(e.t, e.t + wait - long / 2);
+  const start = e;
+  const until = at + long + 2 * TICK_SECONDS;
+  const node = (x: [number, number]): Draft => ({ t: at, along: x[0], out: x[1], at: f.well.id });
+  const x = P.solve2([add, 0], [1e-4, 1e-4], (y) => {
+    const q = P.fly(start, [node(y)], until);
+    if (!q) return null;
+    const p = size(q.s.position);
+    const u = { x: q.s.position.x / p, y: q.s.position.y / p };
+    return { x: dot(q.s.velocity, u), y: Math.abs(cross(u, q.s.velocity)) - Math.sqrt(gm / p) };
+  }, 1e-5, [0.3, 0.3]);
+  const end = x && P.fly(start, [node(x)], until);
+  return end ? { nodes: [first, node(x)], end } : null;
+}
+
+/** Why a craft cannot come down on a place at all: hardware, ground, air. Null: it can be tried. */
+export function groundIssue(s: Spaceflight, body: Body, sector: number): string | null {
+  if (body.surfaceKind !== 'rocky' || !body.sectors.length) return 'bu gövdenin inilecek katı yüzeyi yok';
+  const place = restPlace(body, sector);
+  const kit = s.kit;
+  if (!kit) return 'ilk sondanın iniş donanımı yok';
+  const mass = s.dryKg + s.fuelKg;
+  if (!touchLimit(kit, mass, place.liquid)) return place.liquid ? 'hedef sıvı: iniş dubası ya da yüzme kesesi gerekir' : kit.legsKg ? `iniş ayakları ${(kit.legsKg / 1000).toFixed(0)} t taşır, araç ${(mass / 1000).toFixed(0)} t` : 'katı zemin için iniş ayağı ya da darbeye dayanıklı kapsül gerekir';
+  if (place.slope > STAND_SLOPE) return `zemin çok dik (%${Math.round(place.slope * 100)}): başka karo seçin`;
+  return null;
+}
+
+function descend(P: Planner, f: Fly, goal: Goal): { ok: true; node: Draft; end: Fly } | { ok: false; reason: string } {
+  const no = (reason: string) => ({ ok: false as const, reason });
+  const { body, gm } = f.well;
+  const s = f.s;
+  const why = groundIssue(s, body, goal.sector!);
+  if (why) return no(why);
+  const env = wellEnvironment(f.well, s);
+  const kit = s.kit;
+  const ground = groundKm(body, goal.angle!);
+  const g = (1000 * gm) / (body.radiusKm * body.radiusKm);
+  const mass = s.dryKg + s.fuelKg;
+  const rho = env.drag?.densityAt(ground) ?? 0;
+  const airy = fallMs(kit, mass, g, rho) < 400;
+  const most = Math.min(brakeN(s) / mass, 0.98 * pullLimit(kit)) / 1000;
+  const liquid = terrainAt(body, goal.angle!).liquid;
+  const engine = most * 1000 > 1.25 * g;
+  if (airy ? !engine && fallMs(kit, mass, g, rho) > touchLimit(kit, mass, liquid) : !engine)
+    return no(airy ? 'paraşüt küçük ve motor zayıf: yere çok hızlı çarpar; daha büyük paraşüt veya daha güçlü motor gerekir' : `${rho > 0 ? 'hava çok ince, ' : 'hava yok, paraşüt açılmaz; '}motorun itkisi bu yerçekimini yenmiyor (${(most * 1000).toFixed(1)} / ${(1.25 * g).toFixed(1)} m/s²)`);
+  const o = flightOrbit(s, gm)!;
+  const r = size(s.position);
+  const dir = o.direction < 0 ? -1 : 1;
+  const spin = body.rotationPeriodS === 0 ? 0 : body.spin / body.rotationPeriodS;
+  const n = dir / o.periodS!;
+  // Without air: down to a low pass, braking begins well before the target. With air: into its upper part.
+  const lows = airy ? [0.8, 0.65, 0.5, 0.35, 0.2, 0.05].map((x) => body.radiusKm + x * body.atmosphereKm) : [16, 24, 12, 34].map((x) => body.radiusKm + Math.max(ground, 0) + x);
+  let worst = 'iniş yolu bulunamadı';
+  for (const low of lows) {
+    if (low >= r - 5) continue;
+    const vp = Math.sqrt(gm * (2 / low - 2 / (low + r)));
+    const dv = Math.sqrt(gm * (2 / r - 2 / (low + r))) - Math.sqrt(gm / r);
+    if (-dv > dvOf(s)) return no('yörüngeden çıkmaya itici yetmiyor');
+    const a = (r + low) / 2;
+    const fall = (TAU / 2) * Math.sqrt((a * a * a) / gm);
+    const over = Math.max(0.1, vp - dir * spin * TAU * low);
+    const brakeKm = airy ? 0 : (over * over) / (2 * brakeRate(most, (0.5 * g) / 1000, over));
+    // Direction of the target at touchdown = that of the burn + half a turn + the braking way.
+    const place = (t: number): number => {
+      const m = coast(s.position, s.velocity, gm, t - f.t)!;
+      const land = t + fall + (airy ? 400 : (2 * brakeKm) / over);
+      return turnDiff(goal.angle! + rotationAt(body, land), atan2Turns(m.position.y, m.position.x) + dir * (0.5 + brakeKm / (TAU * low)));
+    };
+    const rate = n - spin;
+    let t = f.t + LEAD_S;
+    const wait = place(t) / rate;
+    const lap = 1 / Math.abs(rate);
+    t += ((wait % lap) + lap) % lap;
+    for (let k = 0; k < 4; k++) t += place(t) / rate;
+    while (t < f.t + LEAD_S) t += lap;
+    for (let k = 0; k < 7; k++) {
+      const node: Draft = { t, along: dv, out: 0, at: f.well.id };
+      const e = flyUntil(armed(f, [node], goal), t + 6 * o.periodS! + 6 * 3600, { bodies: P.bodies });
+      if (!e) break;
+      if (e.s.landed) {
+        if (e.s.landed.sector === goal.sector) return { ok: true, node, end: bare(e) };
+        t += turnDiff(goal.angle!, e.s.landed.angle) / rate;
+        if (t < f.t + TICK_SECONDS) t += lap;
+        worst = 'iniş yolu seçilen karoya düşmüyor';
+        continue;
+      }
+      worst = e.s.impact ? (airy && !kit?.shield ? 'hava girişinde yanar: ısı kalkanı gerekir' : e.s.fuelKg < 1 ? 'iniş yakıtı yetmiyor' : 'araç yere çok hızlı çarpar') : 'iniş tamamlanmadı';
+      // Off by a little: a different place on the way may still do; else a different depth.
+      if (airy && e.s.impact && e.s.fuelKg >= 1 && k < 2) {
+        const back = atan2Turns(e.s.position.y, e.s.position.x) - rotationAt(body, e.t);
+        const miss = turnDiff(goal.angle!, back);
+        if (Math.abs(miss) > 0.6 / body.sectors.length) {
+          t += miss / rate;
+          if (t < f.t + TICK_SECONDS) t += lap;
+          continue;
+        }
+      }
+      break;
+    }
+  }
+  return no(worst);
+}
+

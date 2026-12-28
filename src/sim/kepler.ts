@@ -10,7 +10,7 @@ export interface Motion {
 }
 
 /** Stumpff functions c2 and c3 of z, by series near zero and quarter steps back up. */
-function stumpff(z: number): [number, number] {
+export function stumpff(z: number): [number, number] {
   let n = 0;
   let x = z;
   while (Math.abs(x) > 0.1) {

@@ -4,7 +4,8 @@
  * individual sectors can both be shown. It reads simulation state only.
  */
 import { PROFILE_MIN_PX, reliefScale, surfaceFactor } from './relief';
-import { orbitAngleAt, relativeOrbitPosition, rotationAt } from '../sim/orbit';
+import { orbitAngleAt, relativeOrbitPosition, rotationAt, timeAt, type Vec2 } from '../sim/orbit';
+import { localPlace, wellFor } from './spaceView';
 import { AU_KM } from '../sim/worldgen';
 import type { Body, GameState, Id, Layer, Unit } from '../sim/types';
 import { TICK_SECONDS } from '../sim/constants';
@@ -56,33 +57,23 @@ export function layoutSystem(state: GameState, t: number): Map<Id, VisualBody> {
   for (const list of byParent.values()) [...list].sort((a, c) => a.orbit!.radiusKm - c.orbit!.radiusKm).forEach((b, i) => rank.set(b.id, i));
 
   for (const b of state.bodies) {
-    const r = visualRadius(b);
-    const rotation = rotationAt(b, t);
-    if (!b.orbit) {
-      out.set(b.id, { id: b.id, x: 0, y: 0, r, rotation });
-      continue;
-    }
-    let px = 0;
-    let py = 0;
-    let dist: number;
-    if (b.orbit.parentId === null) {
-      dist = b.kind === 'star' && b.orbit.radiusKm < AU_KM ? 34 : systemDistance(b.orbit.radiusKm);
-    } else {
-      const parent = out.get(b.orbit.parentId)!;
-      px = parent.x;
-      py = parent.y;
-      dist = visualOrbitDistance(parent.r, rank.get(b.id) ?? 0);
-    }
-    if (b.orbit.eccentricity) {
-      const local = relativeOrbitPosition(b.orbit, t);
-      const scale = dist / b.orbit.radiusKm;
-      out.set(b.id, { id: b.id, x: px + local.x * scale, y: py + local.y * scale, r, rotation });
-    } else {
-      const a = orbitAngleAt(b, t) * 2 * Math.PI;
-      out.set(b.id, { id: b.id, x: px + dist * Math.cos(a), y: py + dist * Math.sin(a), r, rotation });
-    }
+    const parent = b.orbit?.parentId == null ? null : out.get(b.orbit.parentId)!;
+    const at = bodyOffset(b, t, parent?.r ?? 0, rank.get(b.id) ?? 0);
+    out.set(b.id, { id: b.id, x: (parent?.x ?? 0) + at.x, y: (parent?.y ?? 0) + at.y, r: visualRadius(b), rotation: rotationAt(b, t) });
   }
   return out;
+}
+/** Where a body is drawn, seen from the one it turns round (view units). */
+export function bodyOffset(b: Body, t: number, parentR: number, rank: number): { x: number; y: number } {
+  if (!b.orbit) return { x: 0, y: 0 };
+  const dist = b.orbit.parentId !== null ? visualOrbitDistance(parentR, rank) : b.kind === 'star' && b.orbit.radiusKm < AU_KM ? 34 : systemDistance(b.orbit.radiusKm);
+  if (b.orbit.eccentricity) {
+    const local = relativeOrbitPosition(b.orbit, t);
+    const scale = dist / b.orbit.radiusKm;
+    return { x: local.x * scale, y: local.y * scale };
+  }
+  const a = orbitAngleAt(b, t) * 2 * Math.PI;
+  return { x: dist * Math.cos(a), y: dist * Math.sin(a) };
 }
 
 export function visualOrbitDistance(parentR: number, rank: number): number {
@@ -167,8 +158,20 @@ export function unitAnchor(state: GameState, body: Body, vis: VisualBody, u: Pic
       return { x: vis.x + (floor + up) * Math.cos(a), y: vis.y + (floor + up) * Math.sin(a), depthPx: depth * (zoom ?? 1), floorPx: up * (zoom ?? 1) };
     }
   }
-  if (u.spaceflight) return { ...probeAnchor(body, vis, u.angle, u.altitudeKm, zoom), depthPx: 0, floorPx: 0 };
+  if (u.spaceflight && u.layer === 'orbit') return { ...craftAnchor(state, body, vis, u.spaceflight.position, zoom), depthPx: 0, floorPx: 0 };
   return { ...unitViewPosition(body, vis, u, zoom), depthPx: 0, floorPx: 0 };
+}
+
+/** A craft in flight, near its body or far out among the others. */
+export function craftAnchor(state: Pick<GameState, 'bodies' | 'tick'>, body: Body, vis: VisualBody, position: Vec2, zoom?: number, t = timeAt(state.tick)): { x: number; y: number } {
+  const w = wellFor(state.bodies, body.id);
+  const near = (angle: number, km: number) => {
+    const p = probeAnchor(body, vis, angle, km, zoom);
+    return Math.hypot(p.x - vis.x, p.y - vis.y);
+  };
+  if (!w) return probeAnchor(body, vis, Math.atan2(position.y, position.x) / (2 * Math.PI), Math.hypot(position.x, position.y) - body.radiusKm, zoom);
+  const p = localPlace(w, position, t, near);
+  return w.up ? { x: vis.x + p.x, y: vis.y + p.y } : p;
 }
 
 /** Shared visual compression for the physical probe marker, pick point and selected orbit. */
@@ -191,7 +194,7 @@ function unitViewPosition(body: Body, vis: VisualBody, u: Pick<Unit, 'layer' | '
   const worldAngle = (u.layer === 'orbit' ? u.angle : u.angle + vis.rotation) * 2 * Math.PI;
   // F2.1-03: surface units stand on the terrain profile (solid ground or liquid surface) at their angle.
   // F6.0: land and sea vehicles too; a submarine (negative altitude) runs midway between seabed and surface.
-  const surface = u.kind === 'ground' || u.kind === 'scout' || (u.kind === 'vehicle' && u.layer === 'surface');
+  const surface = u.kind === 'ground' || u.kind === 'scout' || ((u.kind === 'vehicle' || u.kind === 'satellite') && u.layer === 'surface');
   if (u.kind === 'vehicle' && u.layer === 'surface' && u.altitudeKm < 0 && (zoom === undefined || vis.r * zoom >= PROFILE_MIN_PX)) {
     const base = layerVisualRadius(body, vis, 'surface', 0);
     const sc = reliefScale(zoom === undefined ? undefined : vis.r * zoom);

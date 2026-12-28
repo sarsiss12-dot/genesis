@@ -7,9 +7,11 @@ import { atan2Turns, TAU } from './dmath';
 import { TICK_SECONDS } from './constants';
 import type { Vec2 } from './orbit';
 import type { OrbitPlan } from './orbitManeuver';
+import type { Landed, Landing } from './landing';
+import type { Mission } from './mission';
 import { coast, nearest, type Motion } from './kepler';
 import { bodyGm } from './physics';
-import type { Body } from './types';
+import type { Body, Id } from './types';
 
 export interface FlightEnvironment {
   gm: number; // km³/s²
@@ -82,6 +84,10 @@ export interface Spaceflight {
   /** The maneuver order under way, and how the last one really ended (measured, never assumed). */
   order?: FlightOrder;
   result?: FlightResult;
+  /** UZAY-ARAÇ-1 D: burns still ahead and what they are for; the last part of a way down; standing on the ground. */
+  mission?: Mission;
+  land?: Landing;
+  landed?: Landed;
 }
 export interface FlightOrder {
   op: 'altitude' | 'node';
@@ -90,8 +96,11 @@ export interface FlightOrder {
   fuelKg: number;
 }
 export const OUTCOMES = ['done', 'missed', 'cancelled', 'power', 'lost'] as const;
+export const RESULT_OPS = ['altitude', 'node', 'transfer', 'land'] as const;
 export interface FlightResult {
-  op: FlightOrder['op'];
+  op: (typeof RESULT_OPS)[number];
+  /** Body a transfer or landing was for. */
+  body?: Id;
   targetKm: number;
   outcome: (typeof OUTCOMES)[number];
   periKm: number | null;
@@ -183,7 +192,16 @@ export function validKit(value: unknown): value is CraftKit {
 const rec = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 const num = (x: unknown, lo: number, hi: number): boolean => typeof x === 'number' && x >= lo && x <= hi;
 const validOrder = (x: unknown): boolean => rec(x) && (x.op === 'altitude' || x.op === 'node') && num(x.targetKm, 0, 1e9) && num(x.tick, 0, 1e12) && num(x.fuelKg, 0, 1e9);
-const validResult = (x: unknown): boolean => rec(x) && (x.op === 'altitude' || x.op === 'node') && num(x.targetKm, 0, 1e9) && num(x.tick, 0, 1e12) && num(x.usedKg, 0, 1e9) && num(x.dvKms, 0, 1e4)
+const flag = (x: unknown): boolean => x === undefined || x === true;
+const validGoal = (g: unknown): boolean => rec(g) && num(g.body, 0, 1e9) && (g.op === 'orbit' || g.op === 'land') && num(g.altitudeKm, 0, 1e9)
+  && (g.op === 'land' ? num(g.sector, 0, 1e5) && num(g.angle, 0, 1) : g.sector === undefined && g.angle === undefined);
+/** Burns ahead: in order of time, with numbers of their own. */
+export const validNodes = (list: unknown): boolean => Array.isArray(list) && list.length <= 12 && new Set(list.map((n) => (rec(n) ? n.id : null))).size === list.length
+  && list.every((n, i) => rec(n) && Number.isSafeInteger(n.id) && num(n.id, 1, 1e9) && num(n.t, 0, 1e13) && num(n.along, -1000, 1000) && num(n.out, -1000, 1000) && num(n.at, 0, 1e9) && (i === 0 || (list[i - 1] as { t: number }).t < (n.t as number)));
+const validMission = (m: unknown): boolean => rec(m) && validNodes(m.nodes) && (m.goal === undefined || validGoal(m.goal)) && num(m.tick, 0, 1e12) && num(m.fuelKg, 0, 1e9) && num(m.nextId, 1, 1e9) && num(m.etaS, 0, 1e13) && flag(m.fault);
+const validLanded = (l: unknown): boolean => rec(l) && num(l.sector, 0, 1e5) && num(l.angle, 0, 1) && num(l.speedMs, 0, 1e5) && flag(l.liquid);
+export const validGoalShape = validGoal;
+const validResult = (x: unknown): boolean => rec(x) && (RESULT_OPS as readonly unknown[]).includes(x.op) && (x.body === undefined || num(x.body, 0, 1e9)) && num(x.targetKm, 0, 1e9) && num(x.tick, 0, 1e12) && num(x.usedKg, 0, 1e9) && num(x.dvKms, 0, 1e4)
   && (OUTCOMES as readonly unknown[]).includes(x.outcome) && [x.periKm, x.apoKm].every((v) => v === null || num(v, -1e7, 1e14));
 
 /** Limits for serialized positions and engine parameters, before they reach the integrator. */
@@ -196,6 +214,9 @@ export function validSpaceflight(value: unknown): value is Spaceflight {
     || (value.powerWh !== undefined && !bounded(value.powerWh, 0, 1e9)) || (value.kit !== undefined && !validKit(value.kit))
     || (value.life !== undefined && !(object(value.life) && bounded(value.life.days, 0, 1e5) && bounded(value.life.health, 0, 1000)))
     || (value.order !== undefined && !validOrder(value.order)) || (value.result !== undefined && !validResult(value.result))
+    || (value.mission !== undefined && !(validMission(value.mission) && value.impact !== true && value.ascentS === undefined && value.plan === undefined))
+    || (value.land !== undefined && !(rec(value.land) && value.mission !== undefined && flag(value.land.brake) && flag(value.land.chute)))
+    || (value.landed !== undefined && !(validLanded(value.landed) && value.mission === undefined && value.burn === undefined && value.plan === undefined && value.impact !== true))
     || (value.shot !== undefined && (value.shot !== true || value.ascentS === undefined))
     || (value.ascentS !== undefined && (!bounded(value.ascentS, 0, value.shot ? SHOT_LIMIT_S : ASCENT_LIMIT_S) || value.impact === true))) return false;
   const b = value.burn;
@@ -376,6 +397,7 @@ export function stepFlight(initial: Spaceflight, env: FlightEnvironment, seconds
         ...(next.life ? { life: next.life } : {}),
         ...(next.order ? { order: next.order } : {}),
         ...(next.result ? { result: next.result } : {}),
+        ...(next.mission ? { mission: next.mission } : {}),
         impact: true,
       };
     }

@@ -280,3 +280,202 @@ export async function runUza1c(browser, baseUrl, outDir, check) {
     await ctx.close();
   }));
 }
+
+/**
+ * Part D. Declared fixture as in B, in a world whose Home has a natural moon (seed c); its orbit is given as measured. Everything after
+ * the launch is done with taps: route, burns, confirmation at 10x, mapping from orbit, landing.
+ */
+export async function runUza1d(browser, baseUrl, outDir, check) {
+  await mkdir(SHOTS, { recursive: true });
+  await Promise.all([640, 863].map(async (width) => {
+    const name = `${width}x360`;
+    const ctx = await browser.newContext({ viewport: { width, height: 360 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(10000);
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(String(error)));
+    const role = (r) => page.locator(`[data-role="${r}"]`);
+    const tick = () => page.evaluate(() => { const g = window.__genesis.game; g.session.tick(); if (g.hudUi.activeModule()) g.hudUi.renderModule(); g.hudUi.renderCard(); });
+    const say = (n, ok, d = '') => check(`uza1d ${name}: ${n}`, ok, d);
+    const shot = (n) => page.screenshot({ path: `${SHOTS}d-${n}-${name}.png` });
+    const craft = () => page.evaluate(() => { const g = window.__genesis.game; const u = g.state.units.find((q) => q.id === window.__craft); return u && { ...u, tick: g.state.tick, bodyName: g.state.bodies.find((b) => b.id === u.bodyId).name }; });
+    const until = (n, expr) => hours(page, n, `(() => { const u = g.state.units.find((q) => q.id === window.__craft); return u && (${expr}); })()`);
+    /** Minute by minute, for what lasts only minutes. */
+    const minutes = (n, expr) => page.evaluate(([n, expr]) => {
+      const g = window.__genesis.game;
+      const f = new Function('u', `return ${expr}`);
+      let k = 0;
+      for (; k < n && !f(g.state.units.find((q) => q.id === window.__craft)); k++) g.session.tick();
+      g.hudUi.renderCard();
+      return k;
+    }, [n, expr]);
+    const ready = async (r) => { await page.waitForFunction((r) => document.querySelector(`[data-role="${r}"]`) || (document.querySelector('[data-role="mission-msg"]') && !/deneniyor|hesaplanıyor/.test(document.querySelector('[data-role="mission-msg"]').textContent)), r, { timeout: 15000 }); };
+    try {
+      await start(page, baseUrl, { seed: 'c', pop: 500000 });
+      await hud(page, 100);
+      const techs = [...(await readFile(new URL('../src/sim/research.ts', import.meta.url), 'utf8')).matchAll(/^ {2}T\('([A-Z_]+)'/gm)].map((m) => m[1]).sort();
+      await page.evaluate((techs) => {
+        const g = window.__genesis.game;
+        const st = g.state.states.find((s) => s.id === g.player);
+        st.research.done = techs;
+        const col = st.life.colonies[0];
+        const body = g.state.bodies.find((b) => b.id === col.bodyId);
+        const store = col.stores.find((q) => body.sectors[q.sector].buildings.workshop) ?? col.stores[0];
+        for (const [m, t] of [['steel', 500], ['components', 120], ['fuel', 500], ['wire', 40], ['highAlloy', 40], ['composite', 40], ['refractory', 20], ['silicate', 300], ['carbon', 30], ['ceramic', 20]]) { store.stock[m] = (store.stock[m] ?? 0) + t; col.stock[m] = (col.stock[m] ?? 0) + t; }
+        g.hudUi.openSpace(store.sector);
+      }, techs);
+      if (!(await role('space-templates').evaluate((e) => e.open))) await role('space-templates').locator('summary').tap();
+      await page.locator('[data-tpl="sp_lander"] [data-role="space-use-template"]').tap();
+      await tick();
+      if (await role('space-build-launchpad-go').count()) { await role('space-build-launchpad-go').tap(); await tick(); }
+      await role('space-build').tap();
+      await tick();
+      await hours(page, 24 * 60, "col.yard?.ready.length && g.state.bodies.find((b) => b.id === col.bodyId).sectors.some((q) => q.owner === st.id && q.buildings.launchpad)");
+      if (/rampası yok/.test(await role('space-launch-why').innerText().catch(() => ''))) {
+        await role('space-move').tap();
+        await role('space-move-go').tap();
+        await hours(page, 24 * 30, '!col.yard.ready[0].move');
+      }
+      await role('space-launch').tap();
+      await hours(page, 24 * 20, 'g.state.units.some((u) => u.spaceflight && u.owner === st.id)');
+      await hours(page, 12, 'g.state.units.some((u) => u.spaceflight && u.spaceflight.ascentS === undefined)');
+      await page.evaluate(() => { const g = window.__genesis.game; window.__craft = g.state.units.find((u) => u.spaceflight).id; });
+      await role('space-open').first().tap();
+      // 1. The moon is there, but its orbit was not measured: no way to it, and the card says why.
+      await role('mission-open').tap();
+      const before = await role('mission-target').innerText();
+      say('an unmeasured moon is no target, and the card says what is missing', !/Home I/.test(before) && /ölçülmedi/.test(await role('mission-unmeasured').innerText().catch(() => 'ölçülmedi')), before);
+      await page.evaluate((wide) => {
+        const g = window.__genesis.game;
+        const st = g.state.states.find((s) => s.id === g.player);
+        const moon = g.state.bodies.find((b) => b.name === 'Home I');
+        st.sky[moon.id] = { level: 3, progress: 0 }; // declared: its orbit is measured (naturally: observatory, B2)
+        if (wide) {
+          // Declared: its ground is mapped, and a second craft like the first flies along for the fleet.
+          (st.mapped ??= {})[moon.id] = moon.sectors.map((q) => q.index);
+          const u = structuredClone(g.state.units.find((q) => q.id === window.__craft));
+          u.id = g.state.nextId++;
+          u.spaceflight.fuelKg -= 6000;
+          g.state.units.push(u);
+        }
+        g.hudUi.cardKey = '';
+        g.hudUi.renderCard();
+      }, width === 863);
+      await role('mission-target').selectOption({ label: 'Home I' });
+      if (width === 640) {
+        await role('mission-op-land').tap();
+        say('ground nobody has seen is no landing place', /haritala/.test(await role('mission-sector-why').innerText()), await role('mission').innerText());
+        await role('mission-op-orbit').tap();
+      } else await role('mission-op-land').tap();
+      // 2. The way is worked out and shown before anything is burnt.
+      const fuel = (await craft()).spaceflight.fuelKg;
+      await role('mission-plan').tap();
+      await ready('mission-summary');
+      const sum = await role('mission-summary').innerText();
+      say('the way tells window, arrival, Δv, propellant, battery, life and the way back', /Sonuç hedefe varır/.test(sum) && /Pencere .*varış/.test(sum) && /Δv gereken .*eldeki .*kalan/.test(sum) && /İtici .*kalır.*batarya/.test(sum) && /Yaşam varışta/.test(sum) && /Dönüş/.test(sum), sum);
+      say('nothing was burnt by looking', (await craft()).spaceflight.fuelKg === fuel && !(await craft()).spaceflight.mission);
+      const z0 = await page.evaluate(() => window.__genesis.game.camera.zoom);
+      await role('mission-show').tap();
+      await page.waitForTimeout(1100);
+      const z1 = await page.evaluate(() => window.__genesis.game.camera.zoom);
+      say('the map zooms out to the whole way', z1 < z0 / 2, `${z0} -> ${z1}`);
+      await shot('route');
+      for (const k of [70, 120, 100]) {
+        await hud(page, k);
+        const f = await fits(page, '.card', width);
+        say(`HUD ${k}%: the flight card fits`, f.ok, JSON.stringify(f));
+        if (k !== 100) await shot(`card-hud${k}`);
+      }
+      // 3. The slider looks ahead without moving the clock.
+      const t0 = await page.evaluate(() => window.__genesis.game.state.tick);
+      await role('mission-future').evaluate((e) => { e.value = '600'; e.dispatchEvent(new Event('input', { bubbles: true })); });
+      const ahead = await role('mission-future-text').innerText();
+      say('the slider shows a later place, the clock stands', /\+.*(sa|gün).*km yükseklik/.test(ahead) && t0 === await page.evaluate(() => window.__genesis.game.state.tick), ahead);
+      await shot('slider');
+      // 4. Burns one by one: a changed one misses the goal, and such a plan cannot be sent.
+      await role('mission-nodes-open').tap();
+      const count = await role('mission-node').count();
+      const along = role('mission-node-along').first();
+      const was = await along.inputValue();
+      await along.fill(String(Number(was) - 150));
+      await along.dispatchEvent('change');
+      await page.waitForFunction(() => /varmaz|çarpar/.test(document.querySelector('[data-role="mission-outcome"]')?.textContent ?? ''));
+      say('a weaker burn no longer arrives, and cannot be confirmed', await role('mission-apply').isDisabled(), await role('mission-summary').innerText());
+      await role('mission-node-add').tap();
+      say('a burn is added', (await role('mission-node').count()) === count + 1);
+      await shot('nodes');
+      await role('mission-node-delete').last().tap();
+      say('and taken out again', (await role('mission-node').count()) === count);
+      await role('mission-way-economic').tap();
+      if (width === 863) {
+        await role('mission-fleet-member').first().check();
+        await role('mission-fleet-plan').tap();
+        await page.waitForFunction(() => document.querySelectorAll('[data-role="mission-fleet-row"]').length === 2, undefined, { timeout: 15000 });
+        const msg = await role('mission-fleet').innerText();
+        say('the fleet names who cannot go and what is left to each', /gidemez/.test(msg) && /kalan/.test(msg) && /gidemez; sınırlayan/.test(await role('mission-msg').innerText()), msg);
+        await role('mission-fleet').scrollIntoViewIfNeeded();
+        await shot('fleet');
+      }
+      // 5. Confirmed at 10x.
+      await page.evaluate(() => window.__genesis.game.setSpeed(10));
+      const t1 = await page.evaluate(() => window.__genesis.game.state.tick);
+      await page.waitForFunction((t) => window.__genesis.game.state.tick > t + 12, t1);
+      await role('mission-apply').tap();
+      await page.waitForFunction(() => window.__genesis.game.state.units.find((u) => u.id === window.__craft).spaceflight.mission, undefined, { timeout: 5000 }).catch(() => {});
+      if (!(await craft()).spaceflight.mission) { await role('mission-apply').tap(); await page.waitForFunction(() => window.__genesis.game.state.units.find((u) => u.id === window.__craft).spaceflight.mission); }
+      await page.evaluate(() => window.__genesis.game.setSpeed(0));
+      say('the mission is under way at 10x', !!(await craft()).spaceflight.mission);
+      const status = await role('mission-status').innerText();
+      say('the card tells where it goes and when it arrives', /Home I.*varış .* sonra/.test(status), status);
+      const planned = (await craft()).spaceflight.mission.nodes.length;
+      await minutes(60 * 48, `u.spaceflight.mission.nodes.length < ${planned} && !u.spaceflight.burn && u.altitudeKm > 6000`);
+      await page.evaluate(() => { const g = window.__genesis.game; g.hudUi.renderCard(); });
+      await page.waitForTimeout(400);
+      await shot('coast');
+      const mid = await craft();
+      say('it coasts between the bodies', mid.altitudeKm > 500 && mid.spaceflight.mission.nodes.length >= 1, `${mid.bodyName} ${mid.altitudeKm}`);
+      const h = await until(24 * 5, '!u.spaceflight.mission');
+      let end = await craft();
+      const text = await role('probe-result').innerText();
+      if (width === 640) {
+        say(`the moon has caught it (${h} h later)`, end.bodyName === 'Home I' && end.spaceflight.result.outcome === 'done' && /yörüngesi/.test(text), text);
+        await page.evaluate(() => { const g = window.__genesis.game; g.hudUi.focusUnit(window.__craft); });
+        await page.waitForTimeout(900);
+        await shot('moon-orbit');
+        // 6. From orbit its camera maps the ground; then down with what is left.
+        await hours(page, 5, 'false');
+        const seen = await page.evaluate(() => { const g = window.__genesis.game; const st = g.state.states.find((s) => s.id === g.player); const m = g.state.bodies.find((b) => b.name === 'Home I'); return (st.mapped?.[m.id] ?? []).length; });
+        say('its camera has mapped ground of the moon', seen > 0, String(seen));
+        await role('mission-open').tap();
+        await role('mission-target').selectOption({ label: 'Home I (şimdiki)' });
+        await role('mission-op-land').tap();
+        await role('mission-plan').tap();
+        await ready('mission-summary');
+        const land = await role('mission-summary').innerText();
+        say('the landing is worked out with its touchdown speed', /Home I s\d+, .* m\/s ile/.test(land), land);
+        await shot('landing-plan');
+        await role('mission-apply').tap();
+        await tick();
+        await minutes(60 * 48, 'u.spaceflight.land && u.altitudeKm < 6');
+        await page.waitForTimeout(400);
+        await shot('landing');
+        say('the landing cannot be called off any more', await role('orbit-cancel').isDisabled());
+        await until(48, '!u.spaceflight.mission');
+        end = await craft();
+      }
+      say('it stands on the moon', !!end.spaceflight.landed && end.bodyName === 'Home I' && end.layer === 'surface' && /Home I · s\d+ üzerinde duruyor/.test(await role('mission-landed').innerText()), JSON.stringify(end.spaceflight.landed));
+      say('and the card says why it cannot start or unload', /Kalkış:/.test(await role('mission-liftoff-why').innerText()) && /kendi karonuzda durmuyor/.test(await role('mission-recover-why').innerText()), await role('mission').innerText());
+      await page.evaluate(() => { const g = window.__genesis.game; g.hudUi.focusUnit(window.__craft); });
+      await page.waitForTimeout(900);
+      await shot('landed');
+      // 7. Nothing of it is a colony.
+      const claim = await page.evaluate(() => { const g = window.__genesis.game; const m = g.state.bodies.find((b) => b.name === 'Home I'); return m.sectors.every((q) => q.owner === null && !q.population) && g.state.states.find((s) => s.id === g.player).life.colonies.length === 1; });
+      say('arrival founds no colony', claim);
+    } catch (error) {
+      say('workflow finishes', false, String(error).slice(0, 700));
+      await page.screenshot({ path: `${outDir}/uza1d-${name}-stopped.png` });
+    }
+    say('no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }));
+}

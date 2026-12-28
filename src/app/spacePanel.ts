@@ -113,7 +113,7 @@ export function renderSpace(panel: HTMLElement, c: SpaceCtx): void {
       el(row, 'small', 'hint', energyLine(u, state));
       const alive = lifeLine(u);
       if (alive) el(row, 'small', 'hint', alive);
-      if (u.spaceflight!.result) el(row, 'small', 'hint', resultText(u.spaceflight!.result));
+      if (u.spaceflight!.result) el(row, 'small', 'hint', resultText(u.spaceflight!.result, state));
       button(row, 'Uçuş kartı ›', `Sonda ${u.id}: konum, yakıt, enerji ve manevra`, () => c.focus(u.id), 'space-open');
     }
   }

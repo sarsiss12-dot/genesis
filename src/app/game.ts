@@ -800,7 +800,13 @@ export class Game {
       } else if (e.type === 'finalDone' && e.stateId === this.player) {
         this.toast(`Nihai emir tamam: ${e.count}${e.material ? ` t ${MATERIAL_LABEL[e.material].toLocaleLowerCase('tr')}` : ' araç'}`);
       } else if (e.type === 'flightResult' && e.stateId === this.player) {
-        this.toast(`${this.craftLabel(e.unitId)}: ${{ done: 'manevra tamamlandı', missed: 'manevra hedefe ulaşmadı', cancelled: 'manevra iptal edildi', power: 'enerji bitti, manevra yarım kaldı', lost: 'araç yüzeye çarptı' }[e.outcome]}`);
+        const to = e.body === undefined ? '' : (this.state.bodies.find((b) => b.id === e.body)?.name ?? '');
+        if (e.op === 'land' && e.outcome === 'done') this.toast(`${this.craftLabel(e.unitId)}: ${to} yüzeyine indi`);
+        else if (e.op === 'transfer' && e.outcome === 'done') this.toast(`${this.craftLabel(e.unitId)}: ${to} yörüngesine girdi`);
+        else this.toast(`${this.craftLabel(e.unitId)}: ${{ done: 'manevra tamamlandı', missed: 'manevra hedefe ulaşmadı', cancelled: 'manevra iptal edildi', power: 'enerji bitti, manevra yarım kaldı', lost: 'araç yüzeye çarptı' }[e.outcome]}`);
+      } else if (e.type === 'craftFrame' && e.stateId === this.player) {
+        const b = this.state.bodies.find((x) => x.id === e.body);
+        this.note(`${this.craftLabel(e.unitId)}: ${b?.kind === 'star' ? 'gezegenler arası uzayda' : `${b?.name ?? '?'} çekim alanında`}`);
       } else if (e.type === 'craftAlarm' && e.stateId === this.player) {
         const text = `${this.craftLabel(e.unitId)}: ${{ powerLow: 'enerji azaldı, güç tasarrufuna geçti (algılayıcı kapalı)', powerOut: 'enerjisi bitti, komuta kapandı', storesLow: 'kumanya azalıyor', storesOut: 'kumanya bitti, sağlık düşüyor', lifeLost: 'araçta hayatta kalan yok' }[e.alarm]}`;
         if (e.alarm === 'powerLow') this.note(text);

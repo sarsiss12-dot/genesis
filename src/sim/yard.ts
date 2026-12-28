@@ -18,7 +18,7 @@ import { haulTicks, roadsOf } from './haul';
 import { addTo, askAt, book, giveBack, lies, pairs, tileStore, useAt } from './stores';
 import { KG_PER_TONNE, validKit, type CraftKit, type Spaceflight } from './spaceflight';
 import { MATERIALS } from './types';
-import type { Body, Colony, GameState, Id, Material, MaterialMap, PoliticalState, Sector, VehicleLook, VehicleStyle } from './types';
+import type { Body, Colony, GameState, Id, Material, MaterialMap, PoliticalState, Sector, Unit, VehicleLook, VehicleStyle } from './types';
 
 /** The first probe: a fixed design every people can build, the same as in YÖRÜNGE-1. */
 export const PROBE_COST: MaterialMap = Object.freeze({ steel: 5, components: 1, fuel: PROBE_FUEL_T });
@@ -621,6 +621,14 @@ function depart(state: GameState, st: PoliticalState, body: Body, col: Colony, c
     angle: atan2Turns(flight.position.y, flight.position.x), altitudeKm: launchElevation(body, body.sectors[craft.sector]!) / 1000, spaceflight: flight,
   });
   col.yard!.ready = col.yard!.ready.filter((c) => c !== craft);
+}
+
+/** UZAY-ARAÇ-1 D: a craft that stands in a sector of its own state goes back to the yard there: hold unloaded, tank as it is. */
+export function takeBack(col: Colony, u: Unit): void {
+  const s = u.spaceflight!;
+  const cargo = u.craft!.cargo;
+  const { home: _home, ...craft } = u.craft!;
+  (col.yard ??= { orders: [], ready: [] }).ready.push({ id: u.id, sector: s.landed!.sector, fuelKg: Math.floor(s.fuelKg), craft: { ...craft, cargo }, kit: s.kit!, dryKg: s.dryKg - tonnes(cargo) * KG_PER_TONNE, want: {} });
 }
 
 /** What is wrong with a stored yard (empty: nothing). */

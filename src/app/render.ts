@@ -38,7 +38,7 @@ import { drawSymbols, layoutSymbols, setDrawnSymbols, symbolCache, type Box, typ
 export type ViewLayer = 'surface' | 'underground' | 'orbit';
 import { knownLayout } from './skySpot';
 import { atmosphereVisualRadius, layerVisualRadius, layoutSystem, meteorView, systemDistance, speciesSwims, unitAnchor, type VisualBody } from './scale';
-import { drawProbeOrbit } from './orbitRender';
+import { drawCraftDot, drawFlight } from './orbitRender';
 
 const TAU = Math.PI * 2;
 
@@ -269,7 +269,7 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
     const selected = state.units.find((u) => u.id === opts.selectedUnit && u.owner === opts.viewer && u.spaceflight);
     const b = selected && state.bodies.find((x) => x.id === selected.bodyId);
     const vis = b && layout.get(b.id);
-    if (selected && b && vis && sky(b) >= 3) drawProbeOrbit(ctx, cam, b, vis, selected);
+    if (selected && b && vis && (b.kind === 'star' || sky(b) >= 3)) drawFlight(ctx, cam, state, layout, b, vis, selected, opts.now);
   }
 
   for (const b of state.bodies) {
@@ -329,6 +329,11 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
     if (symIds.has(u.id)) continue;
     const vis = layout.get(b.id)!;
     const sr = vis.r * cam.zoom;
+    if (u.spaceflight && u.owner === opts.viewer && layer !== 'underground' && (b.kind === 'star' || sr < 12)) {
+      // An own craft between the bodies, or round one too small to see, is a point with its nose.
+      if (b.kind === 'star' || opts.selectedUnit === u.id) drawCraftDot(ctx, cam, unitAnchor(state, b, vis, u, cam.zoom), u, stateColor.get(u.owner) ?? '#fff', opts.selectedUnit === u.id);
+      continue;
+    }
     if (sr < 12) continue;
     // Layer emphasis: orbit view hides surface/air units, underground view hides air/orbit.
     if (layer === 'orbit' && u.layer !== 'orbit') continue;
@@ -410,7 +415,7 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
       // UZAY-ARAÇ-1: the nose points where it flies (a foreign one: along its orbit), or away from the ground it stands on.
       const f = u.spaceflight;
       const fast = f && f.velocity.x * f.velocity.x + f.velocity.y * f.velocity.y > 1e-6;
-      const a = (f && fast && f.ascentS === undefined ? Math.atan2(f.velocity.y, f.velocity.x) : worldAngle * TAU + (f ? 0 : Math.PI / 2)) + cam.rot;
+      const a = (f && fast && f.ascentS === undefined && !f.landed ? (f.land ? Math.atan2(-f.velocity.y, -f.velocity.x) : Math.atan2(f.velocity.y, f.velocity.x)) : worldAngle * TAU + (f ? 0 : Math.PI / 2)) + cam.rot;
       if (x > -80 && y > -80 && x < width + 80 && y < height + 80) {
         const h = Math.max(9, Math.min(30, sr / 60));
         const accent = stateColor.get(u.owner) ?? '#fff';

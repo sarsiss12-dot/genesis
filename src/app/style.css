@@ -1945,3 +1945,14 @@ canvas.grade { filter: contrast(1.07) saturate(1.12) brightness(0.98); }
 .sp-flow progress { flex: 1 1 80px; min-width: 60px; height: 10px; }
 .sp-flow .sp-ok { color: #a9d8a4; font-size: 12px; }
 .sp-flow .sp-no { color: #ffb4a0; font-size: 12px; }
+.card .mission { display: grid; gap: 4px; margin-top: 4px; }
+.card .mission > button, .card .mission-row > button, .card .mission-node > button { min-height: 34px; }
+.card .mission-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.card .mission-row > button { flex: 1 1 40%; }
+.card .mission-sum p { margin: 2px 0; overflow-wrap: anywhere; }
+.card .orbit-card .mission select { max-width: 60%; min-height: 32px; }
+.card .orbit-card .mission-slide input { width: 70%; min-height: 28px; }
+.card .mission-node { border-top: 1px solid rgba(200, 160, 90, 0.35); padding-top: 3px; }
+.card .orbit-card .mission-fleet label { justify-content: flex-start; min-height: 30px; }
+.card .orbit-card .mission-fleet input { width: auto; }
+.card .mission-fleet { display: grid; gap: 4px; }
