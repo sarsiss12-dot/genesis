@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { deepScanCmd } from '../src/sim/advice';
 import { validateCommand, type Command } from '../src/sim/commands';
 import { isOcean } from '../src/sim/coords';
+import { FIT } from '../src/sim/fits';
 import { offers } from '../src/sim/missionFit';
 import { hashState, replay, Session } from '../src/sim/session';
 import { skyLevel } from '../src/sim/sky';
@@ -152,7 +153,7 @@ describe('ASTEROİT-1 natural mining runs', () => {
           if (h % 6 === 0) for (const [m, t] of Object.entries(o?.cost ?? {}) as [Material, number][]) if ((col.stock[m] ?? 0) < t && !(col.finals ?? []).some((f) => f.material === m)) send({ type: 'final', op: 'add', bodyId: body.id, material: m, count: t, prio: 2 });
           if (ready) {
             mark('assembled', h);
-            if (send({ type: 'run', op: 'start', craft: ready.id, from: body.id, to: stone!.id, minT: least, repeat: true })) { craft = ready.id; mark('run', h); }
+            if (send({ type: 'run', op: 'start', craft: ready.id, from: body.id, to: stone!.id, minT: least, repeat: true, ...(process.env.AST_ORE ? { res: process.env.AST_ORE as Resource } : {}) })) { craft = ready.id; mark('run', h); }
           }
         } else if (craft) {
           craft = run?.craft ?? craft;
@@ -189,8 +190,21 @@ describe('ASTEROİT-1 natural mining runs', () => {
             const tech: Partial<Record<Material, string>> = { highAlloy: 'B_ALLOYS', composite: 'B_MATERIALS', semiconductor: 'B_MATERIALS', refractory: 'B_REFINING', cell: 'B_STORAGE' };
             const t = m && tech[m];
             if (t && !has(t)) { if (h % 24 === 0) send({ type: 'research', op: 'chain', tech: t } as Command); }
-            else if (m && send({ type: 'final', op: 'add', bodyId: body.id, material: m, count: 4, prio: 2 })) made = { material: m, h };
+            else if (m && send({ type: 'final', op: 'add', bodyId: body.id, material: m, count: Number(process.env.AST_MAKE ?? 4), prio: 2 })) made = { material: m, h };
           }
+        }
+        // UZA1-08: from the ore of the stone to the electromagnetic launcher, by the same commands a player has.
+        if (process.env.AST_DRIVER && trips[0]) {
+          // The material card: the daily kits of the mines leave this much of the alloy alone.
+          if (process.env.AST_KEEP !== '0' && !col.reserves?.highAlloy) send({ type: 'setTarget', bodyId: body.id, material: 'highAlloy', amount: 40, reserve: 40 });
+          if (!has('C_DRIVER')) { if (h % 24 === 0) send({ type: 'research', op: 'chain', tech: 'C_DRIVER' } as Command); } else mark('C_DRIVER', h);
+          if (h % 6 === 0) for (const [m, t] of Object.entries(FIT.get('massDriver')!.cost) as [Material, number][]) {
+            if ((col.stock[m] ?? 0) >= t) mark(`driver ${m} ${t}`, h);
+            else if (m !== 'silicate' && !(col.finals ?? []).some((f) => f.material === m)) send({ type: 'final', op: 'add', bodyId: body.id, material: m, count: t, prio: 1 });
+          }
+          const pads = own.flatMap((q) => (q.macro ?? []).flatMap((x) => x.modules.filter((m) => m.type === 'launchpad').map((m) => ({ q, x, m }))));
+          if (pads.some((p) => p.m.fits?.includes('massDriver'))) { mark('massDriver', h); ended = 'launcher stands'; }
+          else if (has('C_DRIVER') && h % 6 === 0) for (const p of pads) if (send({ type: 'complex', op: 'fit', bodyId: body.id, sector: p.q.index, complex: p.x.id, module: p.m.id, fit: 'massDriver' })) { mark('driver ordered', h); break; }
         }
         if (process.env.AST_DUMP && h === Number(process.env.AST_DUMP)) writeFileSync(process.env.AST_DUMP_TO!, JSON.stringify(S));
         const t0 = performance.now();
@@ -226,6 +240,7 @@ describe('ASTEROİT-1 natural mining runs', () => {
       ledger: Object.fromEntries(ores.map((m) => [m, { in: sum(after, m, 1), out: sum(after, m, -1), stock: col.stock[m] ?? 0 }])),
       product: made && { ...made, in: sum(after, made.material, 1) }, runLeft: st.runs?.[0], notes: notes.slice(-60), crises, negative, slowestHour: slow, heavyHours: heavy, population: own.reduce((a, s) => a + s.population, 0),
       stuck: col.yard?.orders[0] && { cost: col.yard.orders[0].cost, stock: Object.fromEntries(Object.keys(col.yard.orders[0].cost ?? {}).map((m) => [m, col.stock[m as Material] ?? 0])) }, replay: back,
+      ...(process.env.AST_DRIVER ? { alloyBook: book.filter((x) => x.m === 'highAlloy' && x.t).map((x) => [x.h, x.why, x.t]), finals: col.finals, alloyStock: col.stock.highAlloy ?? 0 } : {}),
       stores: body.sectors.filter((s) => s.owner === st.id).map((s) => [s.index, clearRoom(st, body, col, s.index)]), orders: col.orders.map((o) => `${o.building}@${o.sector}`),
       waits: Object.fromEntries(Object.entries(waits).sort((a, b) => b[1] - a[1]).slice(0, 14)),
     };

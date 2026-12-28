@@ -494,6 +494,20 @@ describe('LOJİSTİK-1 B: nobody starves, nobody is locked out', () => {
     }
     expect(gone).toBeGreaterThanOrEqual(0);
   });
+  it('ASTEROİT-1: ore that lies about in lots under one load still comes to the plant that asks for it, once a day', () => {
+    const w = my(world({ startPopulation: 500_000 }));
+    for (const q of w.body.sectors) if (q.owner === w.st.id && !w.col.zones.some((z) => z.from === q.index)) say(w, { type: 'zone', op: 'add', bodyId: w.body.id, from: q.index, to: q.index, kind: 'mixed', auto: 'full', budget: 20_000 });
+    watch(w, 40 * 24, () => w.body.sectors.some((q) => q.owner === w.st.id && q.buildings.refinery) && (w.col.stock.steel ?? 0) > 50);
+    w.st.research!.done = [...new Set([...w.st.research!.done, 'B_ALLOYS'])].sort();
+    w.col.finals = [{ id: 1, kind: 'stock', material: 'highAlloy', count: 40, made: 0, prio: 1, tick: 0 }];
+    const plants = w.body.sectors.filter((q) => q.owner === w.st.id && q.buildings.refinery).map((q) => q.index);
+    // As a mining craft leaves it: three tonnes in each of two stores away from any refinery.
+    const far = w.col.stores.filter((x) => !plants.includes(x.sector)).slice(0, 2);
+    expect([plants.length > 0, far.length]).toEqual([true, 2]);
+    for (const x of far) put(w.col, x, 'titanium', 3);
+    watch(w, 96, () => w.col.finals?.[0]?.made === 12);
+    expect([w.col.stock.titanium ?? 0, w.col.finals?.[0]?.made]).toEqual([0, 12]);
+  });
   it('without a single vehicle a colony still builds its first carrier from one final order', () => {
     const w = my(world({ startPopulation: 50_000 }));
     // Researched already (declared set-up); works, material and the carriers' teams are the colony's own.

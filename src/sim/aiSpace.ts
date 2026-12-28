@@ -102,7 +102,7 @@ export function stoneSteps(state: GameState, st: PoliticalState, col: Colony, f:
     const day = Math.floor(state.tick / 1440) + st.id;
     if (day % TRY_DAYS) return look;
     const t = spaceTemplates(state, st, home, style, { sp_miner: (day / TRY_DAYS) % sizesOf('sp_miner', style) }).find((x) => x.id === 'sp_miner');
-    if (!t || t.issues.length || (abilityOf(state, st, home, { ...t, style }, stone).loadT ?? 0) < 1) return look;
+    if (!t || t.issues.length || (abilityOf(state, st, home, { ...t, style }, stone, { load: true }).loadT ?? 0) < 1) return look;
     return [...look, { type: 'vehicle', op: 'design', name: MINER, cls: 'space', role: 'scout', parts: { ...t.parts }, ...(t.mats ? { mats: { ...t.mats } } : {}), tpl: t.id, ...(t.pieces ? { pieces: structuredClone(t.pieces) } : {}) }];
   }
   // Paid from what lies there; what is short is ordered to be made first.

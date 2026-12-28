@@ -45,7 +45,9 @@ import { newUnitsUi, renderUnitsDrawer, unitsSig, type UnitsUi } from './unitsDr
 import { powerMode } from '../sim/spaceflight';
 import { layoutSystem, renderTime } from './scale';
 import { newMineUi } from './minePanel';
-import { mineKey } from './mineWork';
+import { lodeText, mineKey, signText } from './mineWork';
+import { isSmall } from '../sim/approach';
+import { lodesAt } from '../sim/spaceMining';
 import { craftName, energyLine, probeTelemetry, renderOrbitCard, renderSpaceTile } from './orbitPanel';
 
 const RES: readonly { kind: ResKind; label: string; icon: IconName }[] = [
@@ -1177,6 +1179,12 @@ export class Hud {
       if (known) {
         const f = this.btn('Yakın odak', 'Sektöre yakın odak', () => g.focusSurface(body.id, sec.index), c, 'focus');
         f.dataset.role = 'card-focus';
+      }
+      // ASTEROİT-1: ground of a small body: what is known of its ore, and the way to the mining run.
+      if (isSmall(body)) {
+        const lodes = lodesAt(s, me, body, sec.index).slice(0, 4);
+        line(lodes.length ? lodes.map(lodeText).join('\n') : signText(s, me, body) ?? 'Cevheri bilinmiyor: bir araç yörüngeden belirti arar, türü ve miktarı yerinde okunur.', 'hint').dataset.role = 'card-stone-ore';
+        this.btn('Maden görevi ›', 'Bu gövdeye maden görevi', () => this.openMines(body.id), c).dataset.role = 'card-mine';
       }
     }
     const more = this.btn('Ayrıntı', 'Ayrıntı', () => g.showDetails(own ? { kind: 'sector', bodyId: own.bodyId, index: own.index } : p), c);

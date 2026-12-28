@@ -317,12 +317,14 @@ function request(state: GameState, st: PoliticalState, body: Body, col: Colony, 
   let made = 0;
   const bring = (to: Store, m: Material, t: number, why: LoadFor, prio: Load['prio']): void => {
     let left = Math.min(t, rooms.of(to.id, to.sector));
+    // ASTEROİT-1: once a day the last tonnes go too. Before, ore that no store held a full load of (six tonnes a flight brings) lay there for good.
+    const least = why !== 'plant' ? 0 : state.tick % (24 * H) < H && !col.stores.some((s) => s !== to && spare(s, m) >= MIN_LOAD_T) ? 1 : MIN_LOAD_T;
     for (const { s, d } of left > 0 ? near(col, roads, to.sector) : []) {
       if (left <= 0 || made >= NEW_LOADS) break;
       if (s === to || d === Infinity) continue;
       const k = Math.min(left, spare(s, m));
       // A few tonnes from here and a few from there are no way to supply a plant.
-      if (k <= 0 || (why === 'plant' && k < Math.min(MIN_LOAD_T, left))) continue;
+      if (k <= 0 || k < Math.min(least, left)) continue;
       const lot: Lot = { stock: {} };
       draw(col, s, m, k, lot);
       newLoad(state, col, s, to.sector, lot, { to: to.id, for: why, prio });

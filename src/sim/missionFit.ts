@@ -35,7 +35,7 @@ type Spec = Pick<Build, 'parts' | 'style' | 'mats' | 'pieces'>;
 const legOf = (s: Spaceflight): Leg => ({ ok: true, leftKg: s.fuelKg, leftKms: availableDeltaV(s.dryKg, s.fuelKg, s.kit?.exhaustKms ?? 5) });
 
 /** Flies a full craft of this design from a sector of `from` (none: the first own one). `cargoKg` lies in its hold all the way. */
-export function abilityOf(state: GameState, st: PoliticalState, from: Body, d: Spec, target: Body | null, o: { cargoKg?: number; sector?: number } = {}): Ability {
+export function abilityOf(state: GameState, st: PoliticalState, from: Body, d: Spec, target: Body | null, o: { cargoKg?: number; sector?: number; /** Only the load of a miner is asked for: the landing leg is left out. */ load?: true } = {}): Ability {
   const q = spaceStats(d);
   const kit = kitOf(d);
   const sec = from.sectors[o.sector ?? from.sectors.find((x) => x.owner === st.id)?.index ?? 0]!;
@@ -66,6 +66,7 @@ export function abilityOf(state: GameState, st: PoliticalState, from: Body, d: S
     // The way down and up again takes some hundred kilograms, and so does a hop when the first tile holds nothing of use.
     out.loadT = r.ok && (r.lands !== undefined || from.atmosphereKm <= 0) ? loadFor({ ...go.end.s, fuelKg: Math.max(0, go.end.s.fuelKg - GROUND_KG) }, r.needKms, Math.min(Math.floor(q.cargoKg / 1000), from.atmosphereKm > 0 ? softLoad(st, go.end.s, go.end.s.dryKg, from) : Infinity)) : 0;
   }
+  if (o.load) return out;
   const site = landingSite(st, target);
   if (target.surfaceKind === 'rocky' && site === null) return { ...out, land: { ok: false, why: 'yüzeyi görülmedi: önce bir yörünge sondası haritalamalı' } };
   const down = planUnit(state, st, unit, { body: target.id, op: 'land', altitudeKm, ...(site === null ? {} : { sector: site }) });

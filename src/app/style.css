@@ -1979,3 +1979,5 @@ canvas.grade { filter: contrast(1.07) saturate(1.12) brightness(0.98); }
 /* UZAY-ARAÇ-1.1 D: what was seen once and is out of sight. */
 #card .trace { margin: 4px 0; padding: 4px 8px; border-left: 2px dashed rgba(200, 192, 176, 0.5); }
 #card .trace p { margin: 2px 0; }
+
+.mine-work .lp-row { gap: 6px; }
