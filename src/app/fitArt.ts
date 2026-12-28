@@ -221,6 +221,35 @@ export const FIT_ART: Record<FitId, Part> = {
       disc(p, w * x, -h * 0.31, w * 0.07, GLASS);
     }
   },
+  // UZAY-ARAÇ-1: a slanted tube between two trestles with a breech and its gas bottles.
+  capsuleRamp: (p, w, h, o) => {
+    for (const [x, y] of [[-0.1, 0.42], [0.44, 0.98]] as const) for (const k of [-0.06, 0.06]) rod(p, o, w * (x + k), 0, w * x, -h * y, w * 0.03);
+    line(p, [[-w * 0.5, -h * 0.12], [w * 0.74, -h * 1.34]], w * 0.17, DARK);
+    line(p, [[-w * 0.5, -h * 0.12], [w * 0.74, -h * 1.34]], w * 0.1, tone(p, 1.1));
+    vessel(p, o, -w * 0.56, 0, w * 0.22, h * 0.3, p.accent);
+    for (const k of [0, 1]) disc(p, w * (-0.72 - k * 0.12), -h * 0.1, w * 0.06, '#d9a33a');
+    disc(p, w * 0.74, -h * 1.34, w * 0.05, GLOW);
+  },
+  // A long rail rising out of the pad, hung with coils.
+  massDriver: (p, w, h) => {
+    const at = (f: number): [number, number] => [w * (-0.86 + 1.75 * f), -h * (0.04 + 1.3 * f * f)];
+    for (const f of [0.35, 0.6, 0.85]) line(p, [[at(f)[0], 0], at(f)], w * 0.03, DARK);
+    line(p, [0, 0.2, 0.4, 0.6, 0.8, 1].map(at), w * 0.09, tone(p, 0.7));
+    line(p, [0, 0.2, 0.4, 0.6, 0.8, 1].map(at), w * 0.03, p.light);
+    for (let k = 1; k < 9; k++) {
+      const [x, y] = at(k / 9);
+      line(p, [[x - w * 0.02, y + h * 0.1], [x + w * 0.02, y - h * 0.12]], w * 0.055, k % 2 ? '#c98a4a' : '#58b6d8');
+    }
+    block(p, -w * 0.72, 0, w * 0.28, h * 0.22, CELL);
+  },
+  // A bent living limb drawn back over a heel, with the sling at its end.
+  tendonCatapult: (p, w, h) => {
+    limb(p, -w * 0.2, 0, -w * 0.02, -h * 0.5, w * 0.12, -h * 0.72, w * 0.2, w * 0.12, flesh(p));
+    limb(p, w * 0.12, -h * 0.72, w * 0.4, -h * 1.2, w * 0.76, -h * 1.12, w * 0.14, w * 0.05, flesh(p));
+    limb(p, -w * 0.64, 0, -w * 0.3, -h * 0.62, w * 0.12, -h * 0.72, w * 0.1, w * 0.05, '#c96f5e');
+    oval(p, w * 0.8, -h * 1.12, w * 0.09, h * 0.09, '#d9b36a');
+    oval(p, -w * 0.62, -h * 0.05, w * 0.13, h * 0.1, trimOf(p.mark));
+  },
 };
 /** The parts of one unit, drawn over its volume. */
 export function drawFits(p: Pen, organic: boolean, fits: readonly FitId[], w: number, h: number): void {

@@ -35,7 +35,7 @@ const world = (seed = 'bilim-a', people = 50_000) => {
 type W = ReturnType<typeof world>;
 /** Test set-up (declared): everything needed lies in the stores. */
 const rich = (w: W, t = 4000) => {
-  const all = Object.fromEntries(['silicate', 'iron', 'copper', 'carbon', 'steel', 'wire', 'components', 'aluminum', 'alloy'].map((m) => [m, t]));
+  const all = Object.fromEntries(['silicate', 'iron', 'copper', 'carbon', 'steel', 'wire', 'components', 'aluminum', 'alloy', 'highAlloy', 'semiconductor', 'cell', 'biomass'].map((m) => [m, t]));
   w.col.stores = [];
   (w.col as { stock: object }).stock = {};
   layOut(w.st, w.body, w.col, { stock: all });
@@ -53,7 +53,7 @@ const sum = (p: Partial<SciencePoints>) => SCIENCE_POOLS.reduce((a, k) => a + (p
 describe('BİLİM-1 A: catalogue', () => {
   it('is valid; three trees with their own branches and start regions; ids of version 24 are all there', () => {
     expect(validateCatalog()).toEqual([]);
-    expect(TECHS).toHaveLength(38);
+    expect(TECHS).toHaveLength(41);
     for (const t of TREES) {
       const roots = TECHS.filter((x) => x.tree === t && !x.req.length && !x.anyOf.length);
       expect(roots.length, t).toBeGreaterThan(0);

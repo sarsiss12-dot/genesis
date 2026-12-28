@@ -10,6 +10,7 @@ import { isOcean, sectorCenter } from './coords';
 import { POWER_KW, powerAt, type GridResult } from './economy';
 import { findBody, timeAt } from './orbit';
 import { craftEnvironment, preflight, probeAtSite, PROBE_BATTERY_WH, PROBE_FUEL_T } from './probeFlight';
+import { aim, isMethod, LAUNCHER, launcherIssue, hasLauncher, METHODS, pullOf, realKms, thrown, type LauncherDef, type LaunchMethod, type Shot } from './launchers';
 import { kitOf, spaceStats } from './spaceDesign';
 import { designIssues, facilityOf, latest, lookOf, retrofitCost, spaceDesigns } from './vehicles';
 import { hasTech } from './researchState';
@@ -51,6 +52,10 @@ export interface ReadyCraft {
   sector: number;
   fuelKg: number;
   launch?: true;
+  /** Launcher it starts from (absent: the pad), the throw worked out for it, and the electricity stored for that (kWh). */
+  via?: Exclude<LaunchMethod, 'pad'>;
+  shot?: Shot;
+  kwh?: number;
   wait?: string;
   /** Under way to another sector, there at this tick. */
   move?: { to: number; at: number };
@@ -65,6 +70,8 @@ export interface ReadyCraft {
 export interface Yard {
   orders: YardOrder[];
   ready: ReadyCraft[];
+  /** Launchers that recover from a throw, `method@sector`, until this tick. */
+  rest?: Record<string, number>;
 }
 
 export type SpaceCommand = { type: 'space'; bodyId: Id } & (
@@ -72,7 +79,8 @@ export type SpaceCommand = { type: 'space'; bodyId: Id } & (
   | { op: 'refit'; craft: Id; bp: Id }
   | { op: 'load'; craft: Id; fuelT: number; cargo: MaterialMap }
   | { op: 'cancel'; order: Id }
-  | { op: 'scrap' | 'launch' | 'hold'; craft: Id }
+  | { op: 'scrap' | 'hold'; craft: Id }
+  | { op: 'launch'; craft: Id; via?: LaunchMethod }
   | { op: 'move'; craft: Id; sector: number }
 );
 /** Order form of YÖRÜNGE-1, by sector; kept for old logs and clients. */
@@ -92,8 +100,9 @@ export function spaceShape(c: Record<string, unknown>): string | null {
       return id(c.order) ? null : 'space.order must be an integer';
     case 'move':
       return id(c.craft) && id(c.sector) ? null : 'space.craft and space.sector must be integers';
-    case 'scrap':
     case 'launch':
+      return id(c.craft) && (c.via === undefined || isMethod(c.via)) ? null : 'space.craft must be an integer, via a launch method';
+    case 'scrap':
     case 'hold':
       return id(c.craft) ? null : 'space.craft must be an integer';
     default:
@@ -115,13 +124,7 @@ export function shopIssue(st: PoliticalState, body: Body, sec: Sector | undefine
   return null;
 }
 /** Why nothing can start from a sector now (null: it can). */
-export function padIssue(st: PoliticalState, body: Body, sec: Sector | undefined): string | null {
-  if (!hasTech(st, 'C_LAUNCH')) return 'araştırma gerekli: Basit fırlatma';
-  if (!sec || body.surfaceKind !== 'rocky' || sec.owner !== st.id) return 'size ait bir sektör gerekli';
-  if (!sec.buildings.launchpad) return 'bu sektörde fırlatma rampası yok';
-  if (sec.damage > 250) return 'fırlatma rampası hasarlı: onarım gerekli';
-  return null;
-}
+export const padIssue = (st: PoliticalState, body: Body, sec: Sector | undefined): string | null => launcherIssue(st, body, sec, 'pad');
 export const missingAt = (col: Colony, sector: number, bill: MaterialMap): [Material, number][] =>
   pairs(bill).map(([m, t]) => [m, t - lies(col, sector, m)] as [Material, number]).filter(([, t]) => t > 0);
 
@@ -130,6 +133,8 @@ export interface SpaceSite {
   floating: boolean;
   shop: boolean;
   pad: boolean;
+  /** What throws from here besides the pad. */
+  launchers: LaunchMethod[];
   shopIssue: string | null;
   padIssue: string | null;
   /** What still has to be brought there for the craft. */
@@ -142,9 +147,11 @@ export function spaceSites(st: PoliticalState, body: Body, col: Colony, bill: Ma
   const shop = facilityOf(style);
   const out: SpaceSite[] = [];
   for (const sec of body.sectors) {
-    if (sec.owner !== st.id || !(sec.buildings[shop] || sec.buildings.launchpad)) continue;
+    if (sec.owner !== st.id) continue;
+    const launchers = METHODS.filter((m) => m !== 'pad' && hasLauncher(sec, m));
+    if (!(sec.buildings[shop] || sec.buildings.launchpad || launchers.length)) continue;
     out.push({
-      sector: sec.index, floating: isOcean(body, sec), shop: !!sec.buildings[shop], pad: !!sec.buildings.launchpad,
+      sector: sec.index, floating: isOcean(body, sec), shop: !!sec.buildings[shop], pad: !!sec.buildings.launchpad, launchers,
       shopIssue: shopIssue(st, body, sec, style), padIssue: padIssue(st, body, sec), missing: missingAt(col, sec.index, bill),
       queue: col.yard?.orders.filter((o) => o.sector === sec.index).length ?? 0,
     });
@@ -176,9 +183,58 @@ export function lacks(c: ReadyCraft): MaterialMap {
   for (const [m, t] of pairs(c.want ?? {})) if (t > (c.craft.cargo[m] ?? 0)) addTo(out, m, t - (c.craft.cargo[m] ?? 0));
   return Object.fromEntries(pairs(out).filter(([, t]) => t > 0));
 }
+/** A launcher takes a craft up to a weight: unless the player set the tank, it is filled as far as that goes. */
+export function filled(c: ReadyCraft, via: LaunchMethod): ReadyCraft {
+  if (via === 'pad' || !c.kit || c.fill !== undefined) return c;
+  const room = LAUNCHER[via].maxKg - c.dryKg! - tonnes(c.want ?? c.craft!.cargo) * KG_PER_TONNE;
+  return { ...c, fill: Math.max(0, Math.min(fillOf(c), Math.floor(room / KG_PER_TONNE))) };
+}
+export interface LaunchOption {
+  def: LauncherDef;
+  /** Own sector with this launcher in working order, that of the craft first; null: none. */
+  sector: number | null;
+  /** Why the launcher is not at hand, and why the craft could not use it. */
+  issue: string | null;
+  flaw: string | null;
+  shot: Shot | null;
+  /** Propellant aboard at the start (t) and left in the parking orbit (kg); hardest pull (m/s²). */
+  fillT: number;
+  leftKg: number;
+  pull: number;
+  /** Hours at full power until it can throw. */
+  prepH: number;
+}
+/** The four ways up for one craft (built or only designed), judged by really flying each. */
+export function launchOptions(state: GameState, st: PoliticalState, body: Body, craft: ReadyCraft): LaunchOption[] {
+  return METHODS.map((m) => {
+    const def = LAUNCHER[m];
+    const own = body.sectors.filter((s) => s.owner === st.id);
+    const here = body.sectors[craft.sector];
+    const good = [...(here ? [here] : []), ...own].find((s) => launcherIssue(st, body, s, m) === null);
+    const standing = own.find((s) => hasLauncher(s, m));
+    const c = loaded(filled(craft, m));
+    const flight = craftAt(state, body, body.sectors[good?.index ?? craft.sector]!, c);
+    const base = { def, sector: good?.index ?? null, issue: good ? null : launcherIssue(st, body, standing ?? here ?? own[0], m), fillT: fillOf(c) };
+    if (m === 'pad') {
+      const r = preflight(flight, craftEnvironment(body, flight));
+      return { ...base, flaw: r.ok ? null : r.reason, shot: null, leftKg: r.ok ? r.parked.fuelKg : 0, pull: 0, prepH: 1 };
+    }
+    const a = aim(def, body, flight);
+    return { ...base, flaw: a.ok ? null : a.reason, shot: a.ok ? a.shot : null, leftKg: a.ok ? a.result.parked.fuelKg : 0, pull: a.ok ? pullOf(def, a.shot.kms) : 0, prepH: a.ok ? Math.ceil((def.feed ? def.kw : a.shot.kwh) / def.kw) : 0 };
+  });
+}
+/** A design as it would stand finished in a sector (nothing is built). */
+export function asBuilt(state: GameState, st: PoliticalState, bp: Id, sector: number): ReadyCraft {
+  const o = orderFor(state, st, bp);
+  return { id: 0, sector, fuelKg: 0, craft: { ...o.craft, cargo: {} }, kit: kitOf(o.craft.look), dryKg: spaceStats(o.craft.look).dryKg };
+}
 /** Why a craft cannot start from where it stands (null: it can). Costly: it flies the whole ascent. */
-export function flightIssue(state: GameState, body: Body, craft: ReadyCraft): string | null {
-  const flight = craftAt(state, body, body.sectors[craft.sector]!, loaded(craft));
+export function flightIssue(state: GameState, body: Body, craft: ReadyCraft, via: LaunchMethod = 'pad'): string | null {
+  const flight = craftAt(state, body, body.sectors[craft.sector]!, loaded(filled(craft, via)));
+  if (via !== 'pad') {
+    const a = aim(LAUNCHER[via], body, flight);
+    return a.ok ? null : a.reason;
+  }
   const r = preflight(flight, craftEnvironment(body, flight));
   return r.ok ? null : r.reason;
 }
@@ -249,7 +305,9 @@ export function spaceIssue(state: GameState, issuer: Id, cmd: SpaceCommand): str
     return moveTicks(state, st, body, craft.sector, cmd.sector) === null ? 'bu sektöre taşıma yolu yok (arada geçilemeyen sektörler var)' : null;
   }
   if (craft.launch) return 'kalkış emri zaten verildi';
-  return padIssue(st, body, body.sectors[craft.sector]) ?? flightIssue(state, body, craft);
+  if (cmd.op !== 'launch') return 'bilinmeyen emir';
+  const via = cmd.via ?? 'pad';
+  return launcherIssue(st, body, body.sectors[craft.sector], via) ?? flightIssue(state, body, craft, via);
 }
 
 /** Pumps a craft dry and clears its hold onto its sector. */
@@ -266,8 +324,16 @@ function empty(st: PoliticalState, body: Body, col: Colony, c: ReadyCraft): void
   book(col, 'probe', back);
 }
 
+/** Takes the launch order off a craft; what a launcher had stored for it is let go. */
+function calm(c: ReadyCraft): void {
+  delete c.launch;
+  delete c.via;
+  delete c.shot;
+  delete c.kwh;
+}
+
 const tidy = (col: Colony): void => {
-  if (col.yard && !col.yard.orders.length && !col.yard.ready.length) delete col.yard;
+  if (col.yard && !col.yard.orders.length && !col.yard.ready.length && !col.yard.rest) delete col.yard;
 };
 
 export function applySpace(state: GameState, issuer: Id, cmd: SpaceCommand): void {
@@ -281,13 +347,22 @@ export function applySpace(state: GameState, issuer: Id, cmd: SpaceCommand): voi
     if (o.refit) yard.ready.push(o.refit);
   } else {
     const craft = yard.ready.find((c) => c.id === cmd.craft)!;
-    if (cmd.op === 'launch') craft.launch = true;
+    if (cmd.op === 'launch') {
+      craft.launch = true;
+      if (cmd.via && cmd.via !== 'pad') {
+        craft.via = cmd.via;
+        const fill = filled(craft, cmd.via).fill;
+        if (fill !== undefined) craft.fill = fill;
+      }
+    }
     else if (cmd.op === 'hold') {
-      delete craft.launch;
+      calm(craft);
       delete craft.wait;
     } else if (cmd.op === 'load') {
       craft.fill = cmd.fuelT;
       craft.want = { ...cmd.cargo };
+      // Another weight is another throw.
+      delete craft.shot;
     } else if (cmd.op === 'refit') {
       const next = orderFor(state, st, cmd.bp);
       const r = retrofitCost(craft.craft!.look, next.craft.look);
@@ -348,11 +423,21 @@ export interface YardStaff {
   science: number;
 }
 /** Whether something is about to start from a sector: only then does its pad draw power. */
-export const padBusy = (col: Colony, sector: number): boolean => !!col.yard?.ready.some((c) => c.sector === sector && c.launch && !c.move);
+export const padBusy = (col: Colony, sector: number): boolean => !!col.yard?.ready.some((c) => c.sector === sector && c.launch && !c.via && !c.move);
+/** Electricity a sector's launchers draw to be made ready (kW): one craft at a time on each. */
+export function throwKw(col: Colony, sector: number): number {
+  let kw = 0;
+  if (col.yard) for (const m of METHODS) if (m !== 'pad' && col.yard.ready.some((c) => c.sector === sector && c.launch && c.via === m && c.shot)) kw += LAUNCHER[m].kw;
+  return kw;
+}
 
 export function yardHour(state: GameState, st: PoliticalState, body: Body, col: Colony, staff: YardStaff, grid: GridResult): void {
   const yard = col.yard;
   if (!yard) return;
+  if (yard.rest) {
+    for (const [k, t] of Object.entries(yard.rest)) if (t <= state.tick) delete yard.rest[k];
+    if (!Object.keys(yard.rest).length) delete yard.rest;
+  }
   const busy = new Set<number>();
   for (const o of [...yard.orders]) {
     // One craft at a time per yard: the next order of a sector waits for the one before.
@@ -373,7 +458,8 @@ export function yardHour(state: GameState, st: PoliticalState, body: Body, col: 
       continue;
     }
     const full = c.kit ? loadHour(st, body, col, c) : true;
-    if (c.launch) launchHour(state, st, body, col, c, staff.industry, grid, full);
+    if (c.launch && c.via) throwHour(state, st, body, col, c, LAUNCHER[c.via], staff, grid, full);
+    else if (c.launch) launchHour(state, st, body, col, c, staff.industry, grid, full);
   }
   tidy(col);
 }
@@ -451,14 +537,66 @@ function assemble(state: GameState, st: PoliticalState, body: Body, col: Colony,
   yard.ready.push({ id: o.id, sector: o.sector, fuelKg: 0, craft: { ...o.craft, look, cargo: {} }, kit: kitOf(look, look.q), dryKg: spaceStats(look, look.q).dryKg });
 }
 
+const stores = (kit: CraftKit | undefined): number => (kit ? mouths(kit) * kit.lifeDays : 0);
+const hungry = (col: Colony, food: number): boolean => food > Math.min(col.food, col.liquid) / 4;
+const HUNGRY = 'kumanya bekleniyor: koloninin besini veya sıvısı az';
+
+/** An hour of a craft on a launcher: it is loaded, the launcher is fed and charged from the grid, then it throws once. */
+function throwHour(state: GameState, st: PoliticalState, body: Body, col: Colony, craft: ReadyCraft, d: LauncherDef, staff: YardStaff, grid: GridResult, full: boolean): void {
+  const sec = body.sectors[craft.sector]!;
+  const yard = col.yard!;
+  const key = `${d.id}@${sec.index}`;
+  const name = d.name.toLocaleLowerCase('tr');
+  const issue = launcherIssue(st, body, sec, d.id);
+  const rest = yard.rest?.[key] ?? 0;
+  const first = yard.ready.find((c) => c.launch && c.via === d.id && c.sector === sec.index && !c.move);
+  const wait = issue ?? (first !== craft ? `${name} için sırada: önce #${first!.id}` : rest > state.tick ? `${name} atıştan sonra toparlanıyor: ~${Math.ceil((rest - state.tick) / 60)} sa` : null);
+  if (wait) return void (craft.wait = wait);
+  if (!full) return;
+  const stand = craftAt(state, body, sec, craft);
+  if (!craft.shot) {
+    const a = aim(d, body, stand);
+    if (!a.ok) {
+      craft.wait = a.reason;
+      return calm(craft);
+    }
+    craft.shot = a.shot;
+    craft.kwh = 0;
+  }
+  const shot = craft.shot;
+  const staffing = d.id === 'cata' ? staff.science : staff.industry;
+  const power = powerAt(grid, sec.index, 'launchpad');
+  // What burns or contracts gives the push itself; the grid then only runs pumps and valves for an hour.
+  const need = d.feed ? d.kw : shot.kwh;
+  craft.kwh = Math.min(need, (craft.kwh ?? 0) + Math.floor((d.kw * staffing * power) / 1e6));
+  const lies0 = d.feed ? Math.floor(lies(col, sec.index, d.feed.m)) : 0;
+  if (d.feed && lies0 < shot.feed) askAt(st, body, col, sec.index, d.feed.m, shot.feed - lies0);
+  const food = stores(craft.kit);
+  const slow = hungry(col, food) ? HUNGRY : staffing < 50 ? `${name} işçi bekliyor` : power < 100 ? `${name} enerji bekliyor`
+    : d.feed && lies0 < shot.feed ? `${name} dolumu bekliyor: ${lies0}/${shot.feed} t` : craft.kwh < need ? `enerji bankası doluyor: %${Math.floor((100 * craft.kwh) / need)}` : null;
+  if (slow) return void (craft.wait = slow);
+  const flight = thrown(stand, body, realKms(d, shot, craft.id), shot.up);
+  const result = preflight(flight, craftEnvironment(body, flight));
+  if (!result.ok) {
+    craft.wait = result.reason;
+    return calm(craft);
+  }
+  if (d.feed) {
+    useAt(col, sec.index, d.feed.m, shot.feed);
+    book(col, 'probe', { [d.feed.m]: shot.feed }, -1);
+  }
+  if (d.restH) (yard.rest ??= {})[key] = state.tick + d.restH * 60;
+  depart(state, st, body, col, craft, flight, food);
+}
+
 function launchHour(state: GameState, st: PoliticalState, body: Body, col: Colony, craft: ReadyCraft, staffing: number, grid: GridResult, full: boolean): void {
   const sec = body.sectors[craft.sector]!;
   const power = powerAt(grid, sec.index, 'launchpad');
   const wh = Math.floor((POWER_KW.launchpad * staffing * power) / 1000);
   if (!full && !padIssue(st, body, sec)) return;
   const kit = craft.kit;
-  const food = kit ? mouths(kit) * kit.lifeDays : 0;
-  const wait = padIssue(st, body, sec) ?? (kit && food > Math.min(col.food, col.liquid) / 4 ? 'kumanya bekleniyor: koloninin besini veya sıvısı az' : staffing < 50 ? 'rampa işçi bekliyor' : power < 100 ? 'rampa enerji bekliyor' : wh < (kit?.capWh ?? PROBE_BATTERY_WH) ? 'sonda bataryası için yeterli şebeke enerjisi bekleniyor' : null);
+  const food = stores(kit);
+  const wait = padIssue(st, body, sec) ?? (hungry(col, food) ? HUNGRY : staffing < 50 ? 'rampa işçi bekliyor' : power < 100 ? 'rampa enerji bekliyor' : wh < (kit?.capWh ?? PROBE_BATTERY_WH) ? 'sonda bataryası için yeterli şebeke enerjisi bekleniyor' : null);
   if (wait) {
     craft.wait = wait;
     return;
@@ -467,16 +605,20 @@ function launchHour(state: GameState, st: PoliticalState, body: Body, col: Colon
   const result = preflight(flight, craftEnvironment(body, flight));
   if (!result.ok) {
     craft.wait = result.reason;
-    delete craft.launch;
+    calm(craft);
     return;
   }
+  depart(state, st, body, col, craft, flight, food);
+}
+function depart(state: GameState, st: PoliticalState, body: Body, col: Colony, craft: ReadyCraft, flight: Spaceflight, food: number): void {
+  const kit = craft.kit;
   col.food -= food;
   col.liquid -= food;
   state.units.push({
     ...(craft.craft ? { craft: { ...craft.craft, home: body.id } } : {}), ...(kit?.crew ? { crew: kit.crew } : {}),
     id: state.nextId++, owner: st.id, kind: 'satellite', bodyId: body.id, layer: 'orbit', speed: 0,
     orbitPeriodS: 0, targetAngle: null, status: 'moving', stallReason: null, explore: false, surveyEnd: -1,
-    angle: atan2Turns(flight.position.y, flight.position.x), altitudeKm: launchElevation(body, sec) / 1000, spaceflight: flight,
+    angle: atan2Turns(flight.position.y, flight.position.x), altitudeKm: launchElevation(body, body.sectors[craft.sector]!) / 1000, spaceflight: flight,
   });
   col.yard!.ready = col.yard!.ready.filter((c) => c !== craft);
 }
@@ -486,11 +628,14 @@ export function yardErrors(v: unknown, sectors: number, nextId: number): string[
   const obj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
   const int = (x: unknown, lo: number, hi: number): boolean => Number.isSafeInteger(x) && (x as number) >= lo && (x as number) <= hi;
   const text = (x: unknown) => x === undefined || (typeof x === 'string' && x.length <= 200);
-  if (!obj(v) || !Array.isArray(v.orders) || !Array.isArray(v.ready) || !v.orders.length && !v.ready.length || v.orders.length > YARD_MAX || v.ready.length > READY_MAX + YARD_MAX) return ['bad space yard'];
+  if (!obj(v) || !Array.isArray(v.orders) || !Array.isArray(v.ready) || !v.orders.length && !v.ready.length && !v.rest || v.orders.length > YARD_MAX || v.ready.length > READY_MAX + YARD_MAX) return ['bad space yard'];
   const out: string[] = [];
   const craftOk = (c: Record<string, unknown>): boolean => (c.craft === undefined
     ? c.kit === undefined && c.dryKg === undefined && c.fill === undefined && c.want === undefined
     : obj(c.craft) && cargoShape(c.craft.cargo) && validKit(c.kit) && typeof c.dryKg === 'number' && c.dryKg > 0 && c.dryKg < 1e7 && (c.fill === undefined || int(c.fill, 0, 1e6)) && (c.want === undefined || cargoShape(c.want)));
+  if (v.rest !== undefined && !(obj(v.rest) && Object.keys(v.rest).length > 0 && Object.entries(v.rest).every(([k, t]) => /^(ramp|rail|cata)@\d{1,4}$/.test(k) && Number(k.split('@')[1]) < sectors && int(t, 0, 1e12)))) out.push('bad launcher rest');
+  const shotOk = (c: Record<string, unknown>): boolean => (c.via === undefined ? c.shot === undefined && c.kwh === undefined : c.via !== 'pad' && isMethod(c.via) && c.launch === true && c.kit !== undefined && (c.kwh === undefined || int(c.kwh, 0, 1e9))
+    && (c.shot === undefined || (obj(c.shot) && [c.shot.kms, c.shot.up].every((x) => typeof x === 'number' && x > 0 && x < 100) && int(c.shot.kwh, 0, 1e9) && int(c.shot.feed, 0, 1e6))));
   const ids = new Set<unknown>();
   for (const o of v.orders as unknown[]) {
     if (!obj(o) || !int(o.id, 1, nextId - 1) || ids.has(o.id) || !int(o.sector, 0, sectors - 1) || !int(o.need, 1, 1e7) || !int(o.work, 0, (o.need as number) - 1) || (o.rate !== undefined && !int(o.rate, 1, 1e6)) || !text(o.wait)
@@ -499,7 +644,7 @@ export function yardErrors(v: unknown, sectors: number, nextId: number): string[
   }
   for (const c of v.ready as unknown[]) {
     const m = obj(c) ? c.move : undefined;
-    if (!obj(c) || !craftOk(c) || !int(c.id, 1, nextId - 1) || ids.has(c.id) || !int(c.sector, 0, sectors - 1) || typeof c.fuelKg !== 'number' || !(c.fuelKg >= 0 && c.fuelKg <= 1e9) || (c.launch !== undefined && c.launch !== true) || !text(c.wait)
+    if (!obj(c) || !craftOk(c) || !shotOk(c) || !int(c.id, 1, nextId - 1) || ids.has(c.id) || !int(c.sector, 0, sectors - 1) || typeof c.fuelKg !== 'number' || !(c.fuelKg >= 0 && c.fuelKg <= 1e9) || (c.launch !== undefined && c.launch !== true) || !text(c.wait)
       || (m !== undefined && (!obj(m) || !int(m.to, 0, sectors - 1) || !int(m.at, 0, 1e12)))) out.push('bad ready craft');
     else ids.add(c.id);
   }

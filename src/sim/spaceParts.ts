@@ -51,14 +51,15 @@ const B = 'biological' as const;
 export const SPACE_PARTS: readonly PartDef[] = [
   S('s_frame', 'hull', M, 'Kafes gövde', { steel: 2, components: 1 }, 300, { kg: 900, ratedKg: 130_000, maxG: 60, areaM2: 2 }),
   S('s_sealed', 'hull', M, 'Basınçlı gövde', { steel: 5, components: 2 }, 620, { kg: 1900, ratedKg: 260_000, maxG: 45, areaM2: 4, sealed: true }),
-  S('s_tough', 'hull', M, 'Darbeye dayanıklı kapsül', { highAlloy: 3, components: 1 }, 420, { kg: 1300, ratedKg: 90_000, maxG: 900, areaM2: 1.4 }, { tech: 'B_ALLOYS' }),
+  S('s_tough', 'hull', M, 'Darbeye dayanıklı kapsül', { highAlloy: 3, components: 1 }, 420, { kg: 1300, ratedKg: 90_000, maxG: 900, areaM2: 0.35 }, { tech: 'B_ALLOYS' }),
   S('s_engine', 'drive', M, 'Kimyasal roket', { steel: 1, components: 2 }, 320, { kg: 700, liftN: 2_600_000, thrustN: 100_000, exhaustKms: 5, burns: 'fuel' }),
   S('s_engine_l', 'drive', M, 'Büyük kimyasal roket', { highAlloy: 2, components: 4 }, 620, { kg: 1500, liftN: 5_600_000, thrustN: 220_000, exhaustKms: 5.1, burns: 'fuel' }, { tech: 'B_ALLOYS' }),
-  S('s_kick', 'drive', M, 'Yörünge motoru', { steel: 1, components: 1 }, 180, { kg: 160, liftN: 0, thrustN: 40_000, exhaustKms: 5.1, burns: 'fuel' }),
+  S('s_kick', 'drive', M, 'Yörünge motoru', { steel: 1, components: 1 }, 180, { kg: 170, liftN: 0, thrustN: 130_000, exhaustKms: 5.1, burns: 'fuel' }),
   S('s_cells', 'power', M, 'Batarya', { components: 1, wire: 1 }, 80, { kg: 120, wh: 8000 }),
   S('s_solar', 'power', M, 'Güneş kanadı + batarya', { components: 2, wire: 1 }, 160, { kg: 170, wh: 5000, sunW: 600 }, { tech: 'B_SOLAR' }),
   S('s_solar_d', 'power', M, 'Yarı iletken kanat + yoğun batarya', { semiconductor: 1, cell: 1, components: 1 }, 200, { kg: 150, wh: 14_000, sunW: 1300 }, { tech: 'B_PHOTOVOLTAIC' }),
   S('s_core', 'power', M, 'Isı kaynaklı üreteç', { nuclearFuel: 1, components: 2, highAlloy: 1 }, 260, { kg: 420, wh: 6000, coreW: 900 }, { tech: 'B_RARE' }),
+  S('s_tank_s', 'tank', M, 'Kapsül deposu (12 t)', { steel: 1 }, 60, { kg: 250, propKg: 12_000 }),
   S('s_tank', 'tank', M, 'İtici deposu (40 t)', { steel: 1 }, 100, { kg: 700, propKg: 40_000 }),
   S('s_tank_l', 'tank', M, 'Büyük itici deposu (100 t)', { steel: 2, components: 1 }, 200, { kg: 1600, propKg: 100_000 }),
   S('s_bay', 'tank', M, 'Yük bölmesi (6 t)', { steel: 1 }, 90, { kg: 450, cargoKg: 6000 }),
@@ -73,13 +74,14 @@ export const SPACE_PARTS: readonly PartDef[] = [
 
   S('o_shell', 'hull', B, 'Canlı kabuk gövde', { biomass: 4, silicate: 1 }, 380, { kg: 1050, ratedKg: 130_000, maxG: 160, areaM2: 2.2 }),
   S('o_womb', 'hull', B, 'Basınçlı manto gövde', { biomass: 9, carbon: 2 }, 760, { kg: 2200, ratedKg: 260_000, maxG: 70, areaM2: 4.4, sealed: true }),
-  S('o_spore', 'hull', B, 'Spor kapsülü', { biomass: 2, silicate: 2 }, 260, { kg: 700, ratedKg: 60_000, maxG: 1200, areaM2: 1.2 }, { tech: 'A_BIOMASS' }),
+  S('o_spore', 'hull', B, 'Spor kapsülü', { biomass: 2, silicate: 2 }, 260, { kg: 700, ratedKg: 60_000, maxG: 1200, areaM2: 0.3 }, { tech: 'A_BIOMASS' }),
   S('o_jet', 'drive', B, 'Metabolik jet', { biomass: 3, silicate: 1 }, 360, { kg: 820, liftN: 2_800_000, thrustN: 90_000, exhaustKms: 4.7, burns: 'biomass' }),
   S('o_jet_l', 'drive', B, 'Çoklu metabolik jet', { biomass: 7, composite: 1 }, 720, { kg: 1750, liftN: 6_000_000, thrustN: 200_000, exhaustKms: 4.8, burns: 'biomass' }, { tech: 'B_MATERIALS' }),
-  S('o_siphon', 'drive', B, 'Yörünge sifonu', { biomass: 2 }, 200, { kg: 190, liftN: 0, thrustN: 36_000, exhaustKms: 4.8, burns: 'biomass' }),
+  S('o_siphon', 'drive', B, 'Yörünge sifonu', { biomass: 2 }, 200, { kg: 200, liftN: 0, thrustN: 120_000, exhaustKms: 4.8, burns: 'biomass' }),
   S('o_fat', 'power', B, 'Elektrik organı', { biomass: 2 }, 90, { kg: 160, wh: 9000 }),
   S('o_leaf', 'power', B, 'Yaprak yelken', { biomass: 3 }, 180, { kg: 190, wh: 6000, sunW: 380 }, { tech: 'A_BIOMASS' }),
   S('o_chemo', 'power', B, 'Kemosentez bezi', { biomass: 4, nuclearFuel: 1 }, 260, { kg: 460, wh: 7000, coreW: 700 }, { tech: 'B_RARE' }),
+  S('o_sac_s', 'tank', B, 'Kapsül kesesi (12 t)', { biomass: 1 }, 70, { kg: 280, propKg: 12_000 }),
   S('o_sac', 'tank', B, 'İtici kesesi (40 t)', { biomass: 3 }, 120, { kg: 780, propKg: 40_000 }),
   S('o_sac_l', 'tank', B, 'Büyük itici kesesi (100 t)', { biomass: 6, carbon: 1 }, 240, { kg: 1750, propKg: 100_000 }),
   S('o_pouch', 'tank', B, 'Yük kesesi (5 t)', { biomass: 2 }, 100, { kg: 420, cargoKg: 5000 }),
@@ -96,7 +98,7 @@ export const SPACE_PARTS: readonly PartDef[] = [
 /** Where a further module may be fixed (pieces.ts reads it into its own table). */
 export const SPACE_WORK: Readonly<Record<string, { slot: 'tank' | 'sensor' | 'protect' | 'drive' | 'power'; on: readonly MountSpot[] }>> = Object.fromEntries(
   ([
-    [['s_tank', 's_tank_l', 'o_sac', 'o_sac_l'], 'tank', ['belly', 'top', 'side']],
+    [['s_tank_s', 's_tank', 's_tank_l', 'o_sac_s', 'o_sac', 'o_sac_l'], 'tank', ['belly', 'top', 'side']],
     [['s_bay', 'o_pouch'], 'tank', ['top', 'belly', 'side']],
     [['s_eye', 's_scope', 'o_eyes', 'o_keen'], 'sensor', ['top', 'nose']],
     [['s_chute', 'o_veil'], 'protect', ['top', 'nose']],
@@ -108,6 +110,9 @@ export const SPACE_WORK: Readonly<Record<string, { slot: 'tank' | 'sensor' | 'pr
 /** Natural mount and size of a module (permille of the body, x forward, y up); null: built into the body. */
 export function spaceMount(part: string | undefined): Box | null {
   switch (part) {
+    case 's_tank_s':
+    case 'o_sac_s':
+      return { x: -150, y: -90, w: 300, h: 200 };
     case 's_tank':
     case 'o_sac':
       return { x: -130, y: -140, w: 440, h: 300 };

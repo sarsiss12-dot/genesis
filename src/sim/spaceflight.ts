@@ -70,6 +70,8 @@ export interface Spaceflight {
   burn?: Burn;
   /** Present during automatic ascent, even at elapsed zero. */
   ascentS?: number;
+  /** UZAY-ARAÇ-1 C: thrown by a launcher: it coasts up and its engine only closes the orbit. */
+  shot?: true;
   plan?: OrbitPlan;
   /** Onboard electrical energy from the pad. Legacy fixtures need not have a battery. */
   powerWh?: number;
@@ -160,6 +162,8 @@ const flowKgS = (burn: Burn) => burn.thrustN / (1000 * burn.exhaustKms);
 const finiteVector = (v: Vec2): boolean => Number.isFinite(v.x) && Number.isFinite(v.y);
 const MAX_BURN_SECONDS = 3600;
 export const ASCENT_LIMIT_S = 1200;
+/** A throw from a small body coasts for hours before its engine closes the orbit. */
+export const SHOT_LIMIT_S = 14_400;
 export const MAX_PLAN_WAIT_S = 14400;
 const MAX_INTEGRATION_STEPS = 2048;
 export const KG_PER_TONNE = 1000;
@@ -192,7 +196,8 @@ export function validSpaceflight(value: unknown): value is Spaceflight {
     || (value.powerWh !== undefined && !bounded(value.powerWh, 0, 1e9)) || (value.kit !== undefined && !validKit(value.kit))
     || (value.life !== undefined && !(object(value.life) && bounded(value.life.days, 0, 1e5) && bounded(value.life.health, 0, 1000)))
     || (value.order !== undefined && !validOrder(value.order)) || (value.result !== undefined && !validResult(value.result))
-    || (value.ascentS !== undefined && (!bounded(value.ascentS, 0, ASCENT_LIMIT_S) || value.impact === true))) return false;
+    || (value.shot !== undefined && (value.shot !== true || value.ascentS === undefined))
+    || (value.ascentS !== undefined && (!bounded(value.ascentS, 0, value.shot ? SHOT_LIMIT_S : ASCENT_LIMIT_S) || value.impact === true))) return false;
   const b = value.burn;
   const burn = (x: unknown): x is Burn => object(x) && vector(x.direction, 1) && Math.abs(magnitude(x.direction) - 1) < 1e-12
     && bounded(x.thrustN, 1e-6, 1e12) && bounded(x.exhaustKms, 0.001, 100) && bounded(x.remainingS, Number.MIN_VALUE, MAX_BURN_SECONDS);
@@ -321,6 +326,13 @@ function fallsClear(s: Motion, env: FlightEnvironment, r: number, speed: number,
   return r - (speed + (env.gm / (top * top)) * dt) * dt > top || nearest(s.position, s.velocity, env.gm) > top;
 }
 
+/** Dense air stops a light fast craft within seconds: the step stays a small part of that time. */
+function airStep(s: Spaceflight, env: FlightEnvironment, r: number, speed: number): number {
+  if (!env.drag || r >= env.atmosphereTopKm) return Infinity;
+  const rate = (500 * env.drag.densityAt(r - env.surfaceKm) * env.drag.areaM2 * speed) / (s.dryKg + s.fuelKg);
+  return rate > 0 ? 0.25 / rate : Infinity;
+}
+
 /** Advance at most one game tick. Null means the state is outside the supported numerical domain. */
 export function stepFlight(initial: Spaceflight, env: FlightEnvironment, seconds = TICK_SECONDS): Spaceflight | null {
   if (!Number.isFinite(seconds) || seconds < 0 || seconds > TICK_SECONDS
@@ -347,7 +359,7 @@ export function stepFlight(initial: Spaceflight, env: FlightEnvironment, seconds
     const speed = magnitude(next.velocity);
     const passive = !burn && fallsClear(next, env, r, speed, remaining);
     const dt = passive ? Math.min(remaining, untilFlat, untilSleep)
-      : Math.min(remaining, untilEmpty, untilCutoff, untilFlat, untilSleep, 10, 0.02 * Math.sqrt((r * r * r) / env.gm), speed > 0 ? (0.02 * r) / speed : Infinity);
+      : Math.min(remaining, untilEmpty, untilCutoff, untilFlat, untilSleep, 10, 0.02 * Math.sqrt((r * r * r) / env.gm), speed > 0 ? (0.02 * r) / speed : Infinity, airStep(next, env, r, speed));
     if (!(dt > 0)) return null;
     const motion = passive ? coast(next.position, next.velocity, env.gm, dt) : rk4(next, env, next.fuelKg, next.dryKg, burn, dt);
     if (!motion || !finiteVector(motion.position) || !finiteVector(motion.velocity)) return null;
@@ -373,6 +385,7 @@ export function stepFlight(initial: Spaceflight, env: FlightEnvironment, seconds
     if (next.powerWh === 0) {
       delete next.plan;
       delete next.ascentS;
+      delete next.shot;
     }
     if (burn && dt < untilCutoff && next.fuelKg > 0 && next.powerWh !== 0) next.burn = { ...burn, remainingS: untilCutoff - dt };
     else delete next.burn;

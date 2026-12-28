@@ -10,7 +10,11 @@ import { colonyFlows } from '../sim/life';
 import { findBody } from '../sim/orbit';
 import { TECH } from '../sim/research';
 import { hasTech } from '../sim/researchState';
-import { billOf, fillOf, flightIssue, FIRST_PROBE, propellantOf, shopName, padIssue, PROBE_COST, PROBE_WORK, SCRAP_PERMILLE, spaceIssue, spaceSites, type ReadyCraft, type SpaceCommand, type SpaceSite, type YardOrder } from '../sim/yard';
+import { asBuilt, billOf, fillOf, FIRST_PROBE, launchOptions, type LaunchOption, propellantOf, shopName, padIssue, PROBE_COST, PROBE_WORK, SCRAP_PERMILLE, spaceIssue, spaceSites, type ReadyCraft, type SpaceCommand, type SpaceSite, type YardOrder } from '../sim/yard';
+import { LAUNCHER } from '../sim/launchers';
+import { FIT, fitKnown } from '../sim/fits';
+import { planFit } from '../sim/fitOrders';
+import { fitPicture } from './fitCard';
 import { spaceStats, spaceTemplates } from '../sim/spaceDesign';
 import { TEMPLATE_LABEL } from '../sim/design';
 import { allDesigns, latest, lookOf, newBook, spaceDesigns, styleOf } from '../sim/vehicles';
@@ -28,9 +32,11 @@ export interface SpaceUi {
   /** Design to build (null: the first probe), and the craft being loaded. */
   bp: Id | null;
   loading: Id | null;
+  /** The comparison of the launch methods is unfolded. */
+  ways: boolean;
   msg: string | null;
 }
-export const newSpaceUi = (): SpaceUi => ({ site: null, moving: null, bp: null, loading: null, msg: null });
+export const newSpaceUi = (): SpaceUi => ({ site: null, moving: null, bp: null, loading: null, ways: false, msg: null });
 
 export interface SpaceCtx {
   state: GameState;
@@ -90,6 +96,7 @@ export function renderSpace(panel: HTMLElement, c: SpaceCtx): void {
   const sites = spaceSites(st, body, col, chosen ? spaceStats(chosen).cost : PROBE_COST, plan.style);
   const site = sites.find((s) => s.sector === ui.site) ?? sites[0];
   facility(root, c, st, body, col, sites, site, known, plan, send);
+  if (chosen && known) ways(el(root, 'section', 'sp-step', '', 'space-ways-plan'), c, st, body, col, asBuilt(state, st, chosen.id, site?.sector ?? body.sectors.find((q) => q.owner === st.id)!.index), null, send);
   works(root, state, st, body, col, site, known, plan, send);
   if (col.yard?.ready.length) {
     const s = step(root, 5, `Hazır araçlar (${col.yard.ready.length})`, false, 'space-ready');
@@ -193,6 +200,7 @@ function design(root: HTMLElement, c: SpaceCtx, st: PoliticalState, body: Body, 
 
 const chips = (p: HTMLElement, s: SpaceSite, style: VehicleStyle): void => {
   el(p, 'span', s.shop ? 'sp-ok' : 'sp-no', `${s.shop ? '✓' : '✗'} ${shopName(style)}`);
+  for (const m of s.launchers) el(p, 'span', 'sp-ok', `✓ ${LAUNCHER[m].name.toLocaleLowerCase('tr')}`);
   el(p, 'span', s.pad ? 'sp-ok' : 'sp-no', s.pad ? `✓ ${s.floating ? 'yüzer rampa' : 'rampa'}` : '✗ rampa');
 };
 /** The first own sector an ordinary building order would be taken for; one with a workshop first. */
@@ -275,17 +283,89 @@ function order(s: HTMLElement, body: Body, col: Colony, o: YardOrder, send: (c: 
 const missingOf = (col: Colony, o: YardOrder): [Material, number][] =>
   (Object.entries(billOf(o)) as [Material, number][]).map(([m, t]) => [m, t - col.stores.reduce((a, q) => a + (q.sector === o.sector ? (q.stock[m] ?? 0) : 0), 0)] as [Material, number]).filter(([, t]) => t > 0);
 
-const CHECKED = new Map<string, string | null>();
-/** The ascent check flies the whole way up: asked once per craft, place and hour. */
-function launchWhy(state: GameState, st: PoliticalState, body: Body, r: ReadyCraft): string | null {
-  const pad = padIssue(st, body, body.sectors[r.sector]);
-  if (pad || r.launch || r.move) return pad;
-  const key = `${r.id}|${r.sector}|${Math.floor(state.tick / 60)}|${r.fuelKg}|${r.fill ?? ''}|${JSON.stringify(r.want ?? '')}`;
-  if (!CHECKED.has(key)) {
+const CHECKED = new Map<string, LaunchOption[]>();
+/** Every way up flies the whole ascent: asked once per craft, place, launchers and hour. */
+function optionsOf(state: GameState, st: PoliticalState, body: Body, r: ReadyCraft): LaunchOption[] {
+  const works = body.sectors.filter((q) => q.owner === st.id && (q.buildings.launchpad || q.buildings.workshop || q.buildings.biolab)).map((q) => `${q.index}:${q.damage}:${(q.macro ?? []).flatMap((x) => x.modules).filter((m) => m.fits && !m.off).map((m) => m.fits!.join()).join()}:${q.buildings.launchpad ?? 0}`).join();
+  const key = `${st.id}|${r.id}|${r.sector}|${r.craft?.bp}|${r.craft?.rev}|${Math.floor(state.tick / 60)}|${r.fuelKg}|${r.fill ?? ''}|${JSON.stringify(r.want ?? '')}|${works}|${st.research?.done.length}`;
+  let l = CHECKED.get(key);
+  if (!l) {
     if (CHECKED.size > 60) CHECKED.clear();
-    CHECKED.set(key, flightIssue(state, body, r));
+    CHECKED.set(key, (l = launchOptions(state, st, body, r)));
   }
-  return CHECKED.get(key)!;
+  return l;
+}
+const launchWhy = (state: GameState, st: PoliticalState, body: Body, r: ReadyCraft): string | null =>
+  padIssue(st, body, body.sectors[r.sector]) ?? (r.launch || r.move ? null : optionsOf(state, st, body, r)[0]!.flaw);
+
+const mwh = (k: number): string => (k >= 1000 ? `${(k / 1000).toLocaleString('tr', { maximumFractionDigits: 1 })} MWh` : `${k} kWh`);
+/** The four ways up side by side for one craft: what each asks for, what it saves, and why it does not fit. */
+function ways(p: HTMLElement, c: SpaceCtx, st: PoliticalState, body: Body, col: Colony, craft: ReadyCraft, r: ReadyCraft | null, send: (c: Command) => void): void {
+  const { state } = c;
+  const list = optionsOf(state, st, body, craft);
+  const box = el(p, 'details', 'sp-ways', '', 'space-ways');
+  const fit = list.filter((o) => !o.flaw);
+  box.open = c.ui.ways;
+  box.ontoggle = () => (c.ui.ways = box.open);
+  el(box, 'summary', '', `Fırlatma yolları: ${fit.length ? fit.map((o) => o.def.name).join(', ') : 'hiçbiri uygun değil'}`);
+  const burns = craft.craft ? MATERIAL_LABEL[propellantOf(craft)].toLocaleLowerCase('tr') : 'itici';
+  for (const o of list) {
+    const d = o.def;
+    const row = el(box, 'div', `lp-row sp-way${o.flaw ? ' off' : ''}`, '', 'space-way');
+    row.dataset.way = d.id;
+    const f = d.fit ? FIT.get(d.fit)! : null;
+    row.appendChild(fitPicture(state, st, d.host, d.fit ? [d.fit] : []));
+    el(row, 'b', '', d.name);
+    el(row, 'span', o.flaw ? 'sp-no' : 'sp-ok', o.flaw ? '✗ uygun değil' : '✓ uygun');
+    if (o.flaw) el(row, 'small', 'vp-warn', o.flaw, 'space-way-flaw');
+    else {
+      const parts = [
+        `${o.fillT} t ${burns}`,
+        o.shot ? `${o.shot.kms.toLocaleString('tr', { maximumFractionDigits: 1 })} km/s ile atar, ivme ${Math.round(o.pull)} m/s²` : 'kendi motoruyla kalkar',
+        d.feed && o.shot ? `atış başına ${o.shot.feed} t ${MATERIAL_LABEL[d.feed.m].toLocaleLowerCase('tr')}` : null,
+        d.id === 'rail' && o.shot ? `atış başına ${mwh(o.shot.kwh)} (tam güçte ${hours(o.prepH)})` : null,
+        d.restH ? `atıştan sonra ${d.restH} sa toparlanır` : null,
+        d.spread >= 10 ? `isabet ±%${d.spread / 10}` : null,
+        `yörüngede kalan itici ${(o.leftKg / 1000).toLocaleString('tr', { maximumFractionDigits: 1 })} t`,
+      ];
+      el(row, 'small', 'hint', parts.filter(Boolean).join(' · '), 'space-way-figures');
+    }
+    if (o.sector !== null) {
+      if (!r) el(row, 'small', 'hint', `kurulu: s${o.sector}`);
+      else if (o.sector === r.sector) {
+        if (d.id !== 'pad') button(row, 'Bununla fırlat', `${d.name} ile fırlatma emri ver`, () => send({ type: 'space', bodyId: body.id, craft: r.id, op: 'launch', via: d.id }), 'space-throw', o.flaw);
+      } else button(row, `s${o.sector} sektörüne taşı`, `Aracı ${d.name.toLocaleLowerCase('tr')} olan sektöre taşı`, () => send({ type: 'space', bodyId: body.id, craft: r.id, op: 'move', sector: o.sector! }), 'space-way-move', o.flaw);
+      continue;
+    }
+    if (!f) {
+      if (o.issue) el(row, 'small', 'vp-warn', o.issue);
+      continue;
+    }
+    if (!fitKnown(st, f)) {
+      el(row, 'small', 'hint', 'Araştırma gerekli:');
+      techLink(row, f.tech);
+      continue;
+    }
+    const works = col.orders.find((x) => x.kind === 'fit' && x.fit === f.id);
+    if (works) {
+      el(row, 'small', 'hint', `kuruluyor (s${works.sector}): ${orderEta(works, state.tick, colonyFlows(state, st, col).efficiency)}`);
+      continue;
+    }
+    const host = placeOf(state, st, body, d.host, d.floats, craft.sector);
+    if (!host) {
+      el(row, 'small', 'vp-warn', `${NEED[d.host]} gerekir${d.floats ? '' : ' (karada)'}`);
+      continue;
+    }
+    const plan = planFit(state, st.id, body.id, host, f.id);
+    button(row, `Kur (s${host.sector})`, `${d.name} için sıradan donanım emri ver`, () => send({ type: 'complex', op: 'fit', bodyId: body.id, sector: host.sector, complex: host.complex, module: host.module, fit: f.id }), 'space-way-build', plan.ok ? null : plan.reason);
+    costRow(row, 'Yatırım', plan.cost, col.stock, '', plan.hours !== null ? ` · ${hours(plan.hours)}` : '');
+  }
+}
+/** The plant a launcher would be built onto: in the craft's sector if there is one. */
+function placeOf(state: GameState, st: PoliticalState, body: Body, host: BuildingType, floats: boolean, near: number): { sector: number; complex: Id; module: Id } | null {
+  const own = body.sectors.filter((q) => q.owner === st.id && q.buildings[host] && q.damage <= 500 && (floats || !isOcean(body, q))).sort((a, b) => Number(b.index === near) - Number(a.index === near) || a.index - b.index);
+  for (const q of own) for (const x of q.macro ?? []) for (const m of x.modules) if (m.type === host && !m.off) return { sector: q.index, complex: x.id, module: m.id };
+  return null;
 }
 function ready(s: HTMLElement, c: SpaceCtx, st: PoliticalState, body: Body, col: Colony, r: ReadyCraft, send: (c: Command) => void): void {
   const { state, ui } = c;
@@ -296,7 +376,7 @@ function ready(s: HTMLElement, c: SpaceCtx, st: PoliticalState, body: Body, col:
     el(row, 'span', '', `s${r.move.to} sektörüne taşınıyor: ${hours((r.move.at - state.tick) / 60)}`);
     return;
   }
-  el(row, 'span', '', r.launch ? `s${r.sector} · kalkış emri verildi` : `s${r.sector} · hazır, bekliyor (sırayı tutmaz)`);
+  el(row, 'span', '', r.launch ? `s${r.sector} · ${r.via ? `${LAUNCHER[r.via].name.toLocaleLowerCase('tr')} ile ` : ''}kalkış emri verildi` : `s${r.sector} · hazır, bekliyor (sırayı tutmaz)`);
   if (r.wait) el(row, 'small', 'vp-warn', r.wait, 'space-wait');
   if (r.launch) {
     button(row, 'Kalkışı durdur', 'Kalkış emrini geri al: araç rampada kalır', () => send({ ...at, op: 'hold' }), 'space-hold');
@@ -306,6 +386,7 @@ function ready(s: HTMLElement, c: SpaceCtx, st: PoliticalState, body: Body, col:
   const why = launchWhy(state, st, body, r);
   button(row, 'Fırlat', 'Park yörüngesine kalkış emri ver', () => send({ ...at, op: 'launch' }), 'space-launch', why);
   if (why) el(row, 'small', 'vp-warn', why, 'space-launch-why');
+  if (r.craft) ways(row, c, st, body, col, r, r, send);
   const others = body.sectors.filter((q) => q.owner === st.id && q.index !== r.sector);
   const pads = others.filter((q) => q.buildings.launchpad);
   if (ui.moving === r.id) {

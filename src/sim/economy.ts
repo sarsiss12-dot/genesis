@@ -63,7 +63,7 @@ import { askAt, book, fuelCap, giveBack, groundId, handOf, lies, onHand, openSto
 import { applyRework, FILL_T, filling, heapAdd, heapFill, heapMine, planRework, REWORK, type Rework } from './tailings';
 import { LAB_ORDER, buildingLock, canCrossBuild, canExcavate, canMineRare, canSeparate, claimSite, labOutput, LAB_TYPES, LAB_RATE, researchHour, capacityFor, LAB_POOL, labsAtWork, OPEN_RATE_MIN_POP, wantsPool, zeroPoints, type LabInput } from './research';
 import { addFit, FIT, setDeepFit, clampDeep, colonyRate, deepGain, fittedUnits, gearRate, modulesGain, settleGear, tileRate } from './fits';
-import { padBusy, yardHour, yardNeed } from './yard';
+import { padBusy, throwKw, yardHour, yardNeed } from './yard';
 import {
   BUILDING_TYPES,
   MATERIALS,
@@ -925,6 +925,8 @@ export function gridHour(state: GameState, body: Body, st: PoliticalState, col: 
         want[u] += Math.floor((layerCount(sec, e.layer, u) * POWER_KW[u] * staffOf(u)) / 1000);
       }
     }
+    // Launchers that are being made ready for a throw (UZAY-ARAÇ-1).
+    if (col.yard) for (const e of c.servedEnt) if (e.layer === 'surface') want.launchpad += Math.floor((throwKw(col, e.s) * staffOf('launchpad')) / 1000);
     const discharge = Math.min(charge, batteries * BATTERY_KW);
     // KOMPLEKS-3.1: vehicles that broke off a task to charge get a bounded share before the industry; a grid that is
     // always short used to leave them at the dock for weeks (KI-0070). Real generation, nothing extra.

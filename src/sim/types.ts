@@ -369,6 +369,8 @@ export const FIT_IDS = [
   'spyglass', 'hydrophone', 'wideCam', 'gauges', 'spectrograph',
   // BİLİM-2: ways of seeing an observatory can be given (sim/sky).
   'telescope', 'infrared', 'radar', 'array',
+  // UZAY-ARAÇ-1: launchers that throw a craft (sim/launchers).
+  'capsuleRamp', 'massDriver', 'tendonCatapult',
 ] as const;
 export type FitId = (typeof FIT_IDS)[number];
 

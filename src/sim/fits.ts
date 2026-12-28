@@ -13,7 +13,7 @@ import { UNDERGROUND_BUILDINGS } from './constants';
 import type { BuildingType, FitId, GameState, Id, MacroModule, MaterialMap, PoliticalState, Sector } from './types';
 import { FIT_IDS } from './types';
 
-export type FitUse = 'mine' | 'collect' | 'refine' | 'solar' | 'battery' | 'storage' | 'farm' | 'wild' | 'pump' | 'landBuild' | 'seaBuild' | 'survey' | 'landSight' | 'seaSight' | 'science' | 'detect' | 'separate' | 'sky';
+export type FitUse = 'mine' | 'collect' | 'refine' | 'solar' | 'battery' | 'storage' | 'farm' | 'wild' | 'pump' | 'landBuild' | 'seaBuild' | 'survey' | 'landSight' | 'seaSight' | 'science' | 'detect' | 'separate' | 'sky' | 'launch';
 export type FitScope = 'plant' | 'colony' | 'state';
 export interface FitDef {
   id: FitId;
@@ -61,6 +61,9 @@ export const FITS: readonly FitDef[] = [
   F('infrared', 'Kızılötesi algılayıcı', 'C_INFRARED', ['observatory'], 'sky', 'plant', 0, { copper: 6, components: 6 }, 2400, 'Isıyı görür: karanlık asteroitleri bulur, bulutun ve gündüzün altında da çalışır'),
   F('radar', 'Radar ve radyo çanağı', 'C_RADIO', ['observatory'], 'sky', 'plant', 0, { steel: 24, wire: 8, components: 4 }, 3000, 'Yakın cisme sinyal yollar ve yankısını dinler: gündüz, bulut ve yıldız parıltısı engellemez; uzaklığı doğrudan ölçer'),
   F('array', 'Girişimölçer ögesi', 'C_ARRAY', ['observatory'], 'sky', 'plant', 0, { silicate: 10, wire: 10, components: 6 }, 2800, 'İki ayrı karodaki gözlemevi tek dev ayna gibi çalışır: en küçük ve en uzak cisimler; tek başına işe yaramaz'),
+  F('capsuleRamp', 'Kapsül rampası', 'C_CAPSULE', ['workshop'], 'launch', 'plant', 0, { silicate: 120, steel: 60, components: 4 }, 9000, 'Basınçlı gaz tüpü: 14 tona kadar darbeye dayanıklı insansız kapsülü fırlatır; yörüngeyi kapsülün kendi motoru tamamlar'),
+  F('massDriver', 'Elektromanyetik fırlatıcı', 'C_DRIVER', ['launchpad'], 'launch', 'plant', 0, { silicate: 400, steel: 160, wire: 120, highAlloy: 30, components: 40, semiconductor: 12, cell: 16 }, 48000, '30 km manyetik ray ve enerji bankası: 60 tona kadar yükü az iticiyle fırlatır; büyük enerji ister, sağlam zemin gerekir'),
+  F('tendonCatapult', 'Tendon mancınığı', 'A_CATAPULT', ['biolab'], 'launch', 'plant', 0, { biomass: 90, silicate: 60, carbon: 10 }, 14000, 'Büyütülmüş canlı tendon: biyokütleyle gerilir ve 12 tona kadar spor kapsülü atar; her atıştan sonra dinlenir, isabeti sınırlıdır'),
 ];
 export const FIT: ReadonlyMap<FitId, FitDef> = new Map(FITS.map((f) => [f.id, f]));
 /** Plain record of the hot lookups (every plant, every hour). */

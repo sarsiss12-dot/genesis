@@ -90,6 +90,8 @@ export const TECHS: readonly TechDef[] = [
   T('C_FLIGHT', 'flight', 'Atmosferik uçuş', 'Uçak sınıfı: gövde, kanat ve pervane ya da canlı süzülen gövde (yeterli atmosferde). Yörüngeye çıkmaz.', { space: 420, tech: 250 }, ['C_OPTICS', 'C_VEHICLES'], ['B_MATERIALS', 'A_BIOMASS']),
   T('C_LAUNCH', 'flight', 'Basit fırlatma araştırması', 'Kara ve yüzer rampalarda mürettebatsız sonda montajı ve park yörüngesine otomatik kalkış.', { space: 300, tech: 200 }, ['C_VEHICLES', 'C_OPTICS', 'B_PROPELLANT']),
   T('C_ORBIT', 'flight', 'Yörünge prensibi', 'Sondanın yakıt ve güvenlik sınırlarıyla yerel irtifa değişimi, daireselleştirme ve manevra düğümü.', { space: 400, tech: 100 }, ['C_LAUNCH', 'C_CELESTIAL']),
+  T('C_CAPSULE', 'flight', 'Basınçlı fırlatma', 'Atölyeye kapsül rampası kurulabilir: gaz basıncı küçük ve darbeye dayanıklı insansız kapsülü fırlatır; yörüngeyi kapsülün motoru tamamlar.', { space: 240, tech: 140 }, ['C_LAUNCH', 'B_ALLOYS']),
+  T('C_DRIVER', 'flight', 'Elektromanyetik fırlatma', 'Rampaya elektromanyetik fırlatıcı kurulabilir: uzun ray ve enerji bankası, yükü iticiden önce elektrikle hızlandırır.', { space: 620, tech: 380 }, ['C_LAUNCH', 'B_MATERIALS', 'B_STORAGE']),
   // Gezegen
   T('B_GEOLOGY', 'ground', 'Temel jeoloji', 'Kayacı okuma ve numune alma yöntemi: numune tezgâhı kurulabilir, araçlara numune sondası takılır.', { tech: 40 }),
   T('B_GEO_SURVEY', 'ground', 'İleri jeoloji (ölçüm)', 'Analiz edilen yataklar tahmin yerine ölçülmüş kesin değerle bilinir.', { tech: 110, space: 30 }, ['B_GEOLOGY']),
@@ -114,6 +116,7 @@ export const TECHS: readonly TechDef[] = [
   T('A_ECOLOGY', 'ecology', 'Ekoloji analizi', 'Yerli yaşamın döngüleri ölçülür: ekoloji istasyonu kurulabilir.', { bio: 60 }),
   T('A_BIOMASS', 'ecology', 'Biyokütle prensibi', 'Organik kütlenin yönetimi: biyokültür tankı kurulabilir; biyo-organik üretimde endüstriyel biyokütle (besin fazlası + çözücü + karbon) ve organik araç parçaları açılır.', { bio: 160, tech: 40 }, ['A_HUSBANDRY']),
   T('A_EXOBIO', 'ecology', 'Deneysel biyoloji', 'Kontrollü deney yöntemi: biyoloji laboratuvarına kültür odası kurulabilir.', { bio: 300, tech: 90 }, [], ['A_BIOMASS', 'A_SOLVENT']),
+  T('A_CATAPULT', 'ecology', 'Biyo-organik fırlatma', 'Biyolaboratuvara tendon mancınığı yetiştirilebilir: biyokütleyle gerilen canlı kas, spor kapsülünü fırlatır.', { bio: 340, space: 160 }, ['C_LAUNCH', 'A_BIOMASS']),
   T('A_LAND_LIFE', 'adapt', 'Kara yaşam desteği', 'Kapalı kara habitatları: kendi ortamı sıvı olan tür, sahip olduğu kara sektörlerinde inşa edebilir.', { bio: 150, tech: 60 }, ['A_ECOLOGY', 'B_LAND_BUILD']),
   T('A_AQUA_LIFE', 'adapt', 'Sucul yaşam desteği', 'Basınçlı sualtı habitatları: kara türü sahip olduğu sıvı sektörlerin tabanında inşa edebilir.', { bio: 150, tech: 60 }, ['A_ECOLOGY', 'B_SUBSEA_BUILD']),
   T('A_SOLVENT', 'physics', 'Çözücü kimyası', 'Yaşam sıvısının saflaştırılması: pompaya zar süzgeç, toplayıcıya soğurucu yatak kurulabilir; sıvıdaki çözünmüş tuzlar toplanabilir.', { bio: 75, tech: 25 }, ['A_ECOLOGY']),

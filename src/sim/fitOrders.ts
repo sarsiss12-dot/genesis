@@ -248,6 +248,9 @@ export function suggestFit(state: GameState, st: PoliticalState, col: Colony, f:
       case 'landSight':
       case 'seaSight':
         return [30, 'keşif menzili'];
+      case 'launch':
+        // Never by itself: what goes to space, and how, is the player's plan.
+        return [0, ''];
       case 'detect':
         return [25, 'gök taraması'];
       case 'sky':

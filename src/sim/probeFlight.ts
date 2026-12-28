@@ -4,7 +4,7 @@ import { cosTurns, sinTurns, TAU } from './dmath';
 import { rotationAt, type Vec2 } from './orbit';
 import { envOf, rhoAt } from './physics';
 import { stepManeuver } from './orbitManeuver';
-import { ASCENT_LIMIT_S, flightEnvironment, flightOrbit, KG_PER_TONNE, scheduleBurn, stepFlight, type CraftKit, type FlightEnvironment, type Spaceflight } from './spaceflight';
+import { ASCENT_LIMIT_S, SHOT_LIMIT_S, flightEnvironment, flightOrbit, KG_PER_TONNE, scheduleBurn, stepFlight, type CraftKit, type FlightEnvironment, type Spaceflight } from './spaceflight';
 import type { Body } from './types';
 
 export const PROBE_DRY_KG = 6 * KG_PER_TONNE;
@@ -79,9 +79,68 @@ function guidedBurn(craft: Spaceflight, env: FlightEnvironment, dt: number): Spa
   return scheduleBurn(craft, direction, thrust, engine.exhaustKms, Math.min(available * (1 - 1e-14), dt)) ?? craft;
 }
 
+/** Height over the air (km) from which an orbit counts as safe, and that a thrown craft is held at. */
+const CLEAR_KM = 25;
+/** Seconds a thrown craft still coasts: its engine starts so that half of the burn lies before the top of its way. */
+function untilInsertion(craft: Spaceflight, env: FlightEnvironment, apoKm: number): number {
+  const r = magnitude(craft.position);
+  const vr = dot(craft.position, craft.velocity) / r;
+  const vt2 = Math.max(0, dot(craft.velocity, craft.velocity) - vr * vr);
+  const fall = env.gm / (r * r) - vt2 / r;
+  // Out of the thick air first: thrust there only heats it.
+  if (vr > 0.02 && env.drag && env.drag.densityAt(r - env.surfaceKm) > 0.002) return 2;
+  if (vr <= 0 || fall <= 0) return 0;
+  const dv = Math.max(0, Math.sqrt(env.gm / apoKm) - (Math.sqrt(vt2) * r) / apoKm);
+  const engine = liftOf(craft);
+  const mass = craft.dryKg + craft.fuelKg;
+  return vr / fall - (0.45 * 1000 * dv * mass) / Math.min(engine.liftN, engine.maxG * mass);
+}
+function insertionBurn(craft: Spaceflight, env: FlightEnvironment, dt: number): Spaceflight {
+  const r = magnitude(craft.position);
+  const radial = { x: craft.position.x / r, y: craft.position.y / r };
+  const turn = craft.position.x * craft.velocity.y - craft.position.y * craft.velocity.x < 0 ? -1 : 1;
+  const tangent = { x: -radial.y * turn, y: radial.x * turn };
+  const vr = dot(craft.velocity, radial);
+  const vt = dot(craft.velocity, tangent);
+  const engine = liftOf(craft);
+  const mass = craft.dryKg + craft.fuelKg;
+  const most = Math.min(engine.liftN, engine.maxG * mass) / (1000 * mass);
+  const hold = env.atmosphereTopKm + CLEAR_KM + 35;
+  const goal = Math.max(-0.05, Math.min(0.5, (hold - r) / 65));
+  // It is held up only as far as it would sink; what is left of the thrust goes along its way.
+  const up = Math.min(0.85 * most, Math.max(0, (goal - vr) / 12 + env.gm / (r * r) - (vt * vt) / r));
+  const along = Math.min(Math.sqrt(most * most - up * up), Math.max(0, (Math.sqrt(env.gm / r) - vt) / 8 + 0.0005));
+  const thrust = Math.min(engine.liftN, 1000 * mass * Math.sqrt(up * up + along * along));
+  const available = thrust > 0 ? (craft.fuelKg * engine.exhaustKms * 1000) / thrust : 0;
+  return scheduleBurn(craft, { x: radial.x * up + tangent.x * along, y: radial.y * up + tangent.y * along }, thrust, engine.exhaustKms, Math.min(available * (1 - 1e-14), dt)) ?? craft;
+}
+/** A minute of a thrown craft: coasting, then the burn that closes the orbit. Without propellant it falls on its real way. */
+function stepShot(initial: Spaceflight, env: FlightEnvironment): Spaceflight | null {
+  let craft = initial;
+  for (let time = 0; time < TICK_SECONDS; ) {
+    const orbit = flightOrbit(craft, env.gm);
+    const entered = orbit?.apoapsisKm != null && orbit.periapsisKm > env.atmosphereTopKm + CLEAR_KM;
+    if (entered || craft.fuelKg < 0.01 || craft.ascentS! >= SHOT_LIMIT_S) {
+      const free = { ...craft };
+      delete free.ascentS;
+      delete free.shot;
+      return stepFlight(free, env, TICK_SECONDS - time);
+    }
+    const wait = untilInsertion(craft, env, orbit?.apoapsisKm ?? env.atmosphereTopKm);
+    const dt = Math.min(TICK_SECONDS - time, Math.max(2, Math.floor(wait)));
+    const next = stepFlight(wait > 0 ? craft : insertionBurn(craft, env, dt), env, dt);
+    if (!next || next.impact) return next;
+    if (next.powerWh === 0) return stepFlight(next, env, TICK_SECONDS - time - dt);
+    craft = { ...next, ascentS: craft.ascentS! + dt };
+    time += dt;
+  }
+  return craft;
+}
+
 /** Once inserted, the engine stays off. Failure also coasts or impacts on its real trajectory. */
 export function stepProbe(initial: Spaceflight, env: FlightEnvironment): Spaceflight | null {
   if (initial.ascentS === undefined || initial.impact) return stepManeuver(initial, env);
+  if (initial.shot) return stepShot(initial, env);
   let craft = initial;
   const guidanceSeconds = 2;
   for (let time = 0; time < TICK_SECONDS; time += guidanceSeconds) {
@@ -106,15 +165,15 @@ export function stepProbe(initial: Spaceflight, env: FlightEnvironment): Spacefl
 export type AscentResult = { ok: true; ticks: number; parked: Spaceflight } | { ok: false; reason: string };
 
 export function preflight(initial: Spaceflight, env: FlightEnvironment): AscentResult {
-  if (liftOf(initial).liftN / (initial.dryKg + initial.fuelKg) <= 1.3 * startGravity(env)) return { ok: false, reason: 'itki bu gövdenin yerçekimine yetmiyor' };
+  if (!initial.shot && liftOf(initial).liftN / (initial.dryKg + initial.fuelKg) <= 1.3 * startGravity(env)) return { ok: false, reason: 'itki bu gövdenin yerçekimine yetmiyor' };
   let craft = initial;
-  for (let ticks = 1; ticks <= ASCENT_LIMIT_S / TICK_SECONDS + 1; ticks++) {
+  for (let ticks = 1; ticks <= (initial.shot ? SHOT_LIMIT_S : ASCENT_LIMIT_S) / TICK_SECONDS + 1; ticks++) {
     const next = stepProbe(craft, env);
     if (!next || next.impact) return { ok: false, reason: 'kalkış yüzeyle kesişiyor' };
     craft = next;
     if (craft.ascentS !== undefined) continue;
     const orbit = flightOrbit(craft, env.gm);
-    if (orbit?.apoapsisKm != null && orbit.eccentricity < 0.012 && orbit.periapsisKm > env.atmosphereTopKm + 25 && craft.fuelKg >= (craft.kit ? 20 : 200))
+    if (orbit?.apoapsisKm != null && (initial.shot || orbit.eccentricity < 0.012) && orbit.periapsisKm > env.atmosphereTopKm + 25 && craft.fuelKg >= (craft.kit ? 20 : 200))
       return { ok: true, ticks, parked: craft };
     break;
   }

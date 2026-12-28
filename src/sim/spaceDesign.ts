@@ -161,7 +161,7 @@ export function climbFit(s: Pick<SpaceStats, 'dryKg' | 'tankKg' | 'liftN' | 'exh
 
 // ---------------------------------------------------------------- templates
 
-export const SPACE_TEMPLATES = ['sp_probe', 'sp_cargo', 'sp_lander'] as const;
+export const SPACE_TEMPLATES = ['sp_probe', 'sp_cargo', 'sp_lander', 'sp_capsule'] as const;
 export type SpaceTemplateId = (typeof SPACE_TEMPLATES)[number];
 export interface SpaceTemplate {
   id: SpaceTemplateId;
@@ -173,8 +173,8 @@ export interface SpaceTemplate {
   unfit: string | null;
 }
 const FAMILY = {
-  mechanical: { frame: 's_frame', sealed: 's_sealed', small: 's_engine', big: ['s_engine_l', 's_engine'], sun: ['s_solar', 's_cells'], cell: 's_cells', tank: 's_tank', tankL: 's_tank_l', bay: 's_bay', eye: 's_eye', chute: 's_chute', legs: 's_legs', shield: ['s_shield', 's_plate'], cabin: 's_cabin', life: undefined },
-  biological: { frame: 'o_shell', sealed: 'o_womb', small: 'o_jet', big: ['o_jet_l', 'o_jet'], sun: ['o_leaf', 'o_fat'], cell: 'o_fat', tank: 'o_sac', tankL: 'o_sac_l', bay: 'o_pouch', eye: 'o_eyes', chute: 'o_veil', legs: 'o_limbs', shield: ['o_char'], cabin: 'o_nest', life: 'o_gut' },
+  mechanical: { frame: 's_frame', tough: 's_tough', kick: 's_kick', sealed: 's_sealed', small: 's_engine', big: ['s_engine_l', 's_engine'], sun: ['s_solar', 's_cells'], cell: 's_cells', tankS: 's_tank_s', tankL: 's_tank_l', bay: 's_bay', eye: 's_eye', chute: 's_chute', legs: 's_legs', shield: ['s_shield', 's_plate'], cabin: 's_cabin', life: undefined },
+  biological: { frame: 'o_shell', tough: 'o_spore', kick: 'o_siphon', sealed: 'o_womb', small: 'o_jet', big: ['o_jet_l', 'o_jet'], sun: ['o_leaf', 'o_fat'], cell: 'o_fat', tankS: 'o_sac_s', tankL: 'o_sac_l', bay: 'o_pouch', eye: 'o_eyes', chute: 'o_veil', legs: 'o_limbs', shield: ['o_char'], cabin: 'o_nest', life: 'o_gut' },
 } as const;
 /** The ready spacecraft of a people: a probe, a carrier, a crewed lander. Parts it cannot make yet fall back to plainer ones. */
 export function spaceTemplates(state: GameState, st: PoliticalState, body: Body | null | undefined, style: VehicleStyle): SpaceTemplate[] {
@@ -194,6 +194,7 @@ export function spaceTemplates(state: GameState, st: PoliticalState, body: Body 
     make('sp_probe', 'ayaklı insansız sonda: kendi yıldızından enerji alır, bir uyduya gidip inecek itkisi kalır', { hull: f.frame, drive: f.small, power: sun, tank: f.tankL, sensor: f.eye, ...life }, [f.legs]),
     make('sp_cargo', 'yük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır', { hull: f.sealed, drive: known(f.big), power: sun, tank: f.tankL, sensor: f.eye, ...life }, [f.legs, f.tankL, f.bay]),
     make('sp_lander', `iki kişilik iniş aracı: kabin, ayaklar${air ? ', ısı kalkanı ve paraşüt' : ''}`, { hull: f.sealed, drive: known(f.big), power: sun, tank: f.tankL, sensor: f.eye, protect: known(f.shield), life: f.cabin }, [f.legs, f.tankL, f.chute, sun]),
+    make('sp_capsule', 'küçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar', { hull: f.tough, drive: f.kick, power: sun, tank: f.tankS, sensor: f.eye, ...life }, []),
   ];
 }
 /** Whether the main power module makes electricity by itself. */

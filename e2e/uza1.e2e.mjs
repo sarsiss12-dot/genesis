@@ -142,7 +142,7 @@ export async function runUza1b(browser, baseUrl, outDir, check) {
       }, techs);
       await role('space-design').waitFor();
       if (!(await role('space-templates').evaluate((e) => e.open))) await role('space-templates').locator('summary').tap();
-      say('three ready spacecraft are offered', (await role('space-template').count()) === 3, await role('space-templates').innerText());
+      say('four ready spacecraft are offered', (await role('space-template').count()) === 4, await role('space-templates').innerText());
       await page.screenshot({ path: `${SHOTS}b-templates-${name}.png` });
       await page.locator(`[data-tpl="${tpl}"] [data-role="space-use-template"]`).tap();
       await tick();
@@ -194,6 +194,87 @@ export async function runUza1b(browser, baseUrl, outDir, check) {
     } catch (error) {
       say('workflow finishes', false, String(error).slice(0, 600));
       await page.screenshot({ path: `${outDir}/uza1b-${name}-stopped.png` });
+    }
+    say('no page errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }));
+}
+
+/** Part C. Declared fixture as in B; the launcher is built, the capsule made, moved, loaded and thrown by ordinary taps. */
+export async function runUza1c(browser, baseUrl, outDir, check) {
+  await mkdir(SHOTS, { recursive: true });
+  await Promise.all([[640, 'mechanical', 'ramp'], [863, 'biological', 'cata'], [863, 'mechanical', 'rail']].map(async ([width, style, way]) => {
+    const name = `${way}-${width}x360`;
+    const ctx = await browser.newContext({ viewport: { width, height: 360 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(10000);
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(String(error)));
+    const role = (r) => page.locator(`[data-role="${r}"]`);
+    const wayOf = (scope) => page.locator(`[data-role="${scope}"] [data-way="${way}"]`);
+    const tick = () => page.evaluate(() => { const g = window.__genesis.game; g.session.tick(); if (g.hudUi.activeModule()) g.hudUi.renderModule(); g.hudUi.renderCard(); });
+    const say = (n, ok, d = '') => check(`uza1c ${name} ${style}: ${n}`, ok, d);
+    try {
+      await start(page, baseUrl, { seed: 'k21', pop: 500000, bio: style === 'biological' });
+      await hud(page, 100);
+      const techs = [...(await readFile(new URL('../src/sim/research.ts', import.meta.url), 'utf8')).matchAll(/^ {2}T\('([A-Z_]+)'/gm)].map((m) => m[1]).sort();
+      await page.evaluate((techs) => {
+        const g = window.__genesis.game;
+        const st = g.state.states.find((s) => s.id === g.player);
+        st.research.done = techs;
+        const col = st.life.colonies[0];
+        const body = g.state.bodies.find((b) => b.id === col.bodyId);
+        const store = col.stores.find((q) => body.sectors[q.sector].buildings.workshop || body.sectors[q.sector].buildings.biolab) ?? col.stores[0];
+        for (const [m, t] of [['steel', 900], ['components', 200], ['fuel', 300], ['biomass', 500], ['wire', 200], ['highAlloy', 60], ['silicate', 900], ['carbon', 40], ['semiconductor', 20], ['cell', 30], ['ceramic', 10]]) { store.stock[m] = (store.stock[m] ?? 0) + t; col.stock[m] = (col.stock[m] ?? 0) + t; }
+        g.hudUi.openSpace(store.sector);
+      }, techs);
+      await role('space-design').waitFor();
+      if (!(await role('space-templates').evaluate((e) => e.open))) await role('space-templates').locator('summary').tap();
+      await page.locator('[data-tpl="sp_capsule"] [data-role="space-use-template"]').tap();
+      await tick();
+      say('the capsule says it cannot rise by itself', /kapsül rampası/.test(await role('space-fit').innerText()), await role('space-fit').innerText());
+      const shop = style === 'biological' ? 'biolab' : 'workshop';
+      if (await role(`space-build-${shop}-go`).count()) { await role(`space-build-${shop}-go`).tap(); await tick(); }
+      if (way === 'rail' && (await role('space-build-launchpad-go').count())) { await role('space-build-launchpad-go').tap(); await tick(); }
+      const host = way === 'rail' ? 'launchpad' : shop;
+      await hours(page, 24 * 60, `g.state.bodies.find((b) => b.id === col.bodyId).sectors.some((q) => q.owner === st.id && q.buildings.${host}) && g.state.bodies.find((b) => b.id === col.bodyId).sectors.some((q) => q.owner === st.id && q.buildings.${shop})`);
+      // Declared: the factories worked on while the plants were built; what the launcher needs is topped up.
+      await page.evaluate(() => { const g = window.__genesis.game; const col = g.state.states.find((q) => q.id === g.player).life.colonies[0]; const store = col.stores[0]; for (const [m, t] of [['wire', 150], ['cell', 20], ['semiconductor', 15], ['highAlloy', 40], ['components', 50], ['silicate', 400]]) { store.stock[m] = (store.stock[m] ?? 0) + t; col.stock[m] = (col.stock[m] ?? 0) + t; } g.hudUi.renderModule(); });
+      await role('space-ways').locator('summary').tap();
+      say('four ways side by side', (await role('space-ways').locator('[data-role="space-way"]').count()) === 4, await role('space-ways').innerText());
+      await wayOf('space-ways-plan').scrollIntoViewIfNeeded();
+      const f = await fits(page, '.module-panel', width);
+      say('the comparison fits the screen', f.ok, JSON.stringify(f));
+      await page.screenshot({ path: `${SHOTS}c-ways-${name}.png` });
+      await wayOf('space-ways-plan').locator('[data-role="space-way-build"]').tap();
+      await tick();
+      let h = await hours(page, 24 * 90, `!col.orders.some((o) => o.kind === 'fit')`);
+      say(`the launcher is built (${h} h)`, /kurulu: s\d+/.test(await wayOf('space-ways-plan').innerText()), await wayOf('space-ways-plan').innerText());
+      await role('space-build').tap();
+      await tick();
+      h = await hours(page, 24 * 60, 'col.yard?.ready.length');
+      const ready = page.locator('[data-role="space-ready"]');
+      say(`the capsule is built (${h} h)`, (await role('space-craft').count()) === 1, await role('space-works').innerText());
+      if (await ready.locator(`[data-way="${way}"] [data-role="space-way-move"]`).count()) {
+        await ready.locator(`[data-way="${way}"] [data-role="space-way-move"]`).tap();
+        await tick();
+        await hours(page, 24 * 40, '!col.yard.ready[0].move');
+      }
+      await ready.locator(`[data-way="${way}"]`).scrollIntoViewIfNeeded();
+      await page.screenshot({ path: `${SHOTS}c-ready-${name}.png` });
+      await ready.locator(`[data-way="${way}"] [data-role="space-throw"]`).tap();
+      await tick();
+      await hours(page, 3, 'false');
+      const wait = await role('space-ready').innerText().catch(() => '');
+      if (way === 'rail') { say('the bank fills from the grid', /enerji bankası doluyor|itici doluyor/.test(wait), wait); await page.screenshot({ path: `${SHOTS}c-charge-${name}.png` }); }
+      h = await hours(page, 24 * 60, 'g.state.units.some((u) => u.spaceflight && u.owner === st.id)');
+      say(`thrown (${h + 3} h)`, (await role('space-flight').count()) === 1, await role('space-flow').innerText());
+      await hours(page, 12, 'g.state.units.some((u) => u.spaceflight && u.spaceflight.ascentS === undefined)');
+      const flight = await role('space-flight').innerText();
+      say('its own engine closed the orbit', /Kararlı yörünge/.test(flight), flight);
+    } catch (error) {
+      say('workflow finishes', false, String(error).slice(0, 600));
+      await page.screenshot({ path: `${outDir}/uza1c-${name}-stopped.png` });
     }
     say('no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();

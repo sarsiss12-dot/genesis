@@ -17,7 +17,7 @@ import { putPart } from './pieces';
 import { spaceTemplates } from './spaceDesign';
 import type { DesignPiece, Blueprint, Body, Colony, GameState, Material, MaterialMap, PoliticalState, VehicleClass, VehicleMats, VehicleParts, VehicleRole, VehicleStyle } from './types';
 
-export const TEMPLATE_LABEL: Record<TemplateId, string> = { std: 'Standart', env: 'İklim korumalı', light: 'Hafif', tough: 'Dayanıklı', range: 'Uzun menzil', solvent: 'Çözücü yakıtlı', rotor: 'Dikey kalkışlı', jet: 'Jet', wide: 'Geniş kanatlı', sp_probe: 'Uzay sondası', sp_cargo: 'Yük ve aktarma aracı', sp_lander: 'Mürettebatlı iniş aracı' };
+export const TEMPLATE_LABEL: Record<TemplateId, string> = { std: 'Standart', env: 'İklim korumalı', light: 'Hafif', tough: 'Dayanıklı', range: 'Uzun menzil', solvent: 'Çözücü yakıtlı', rotor: 'Dikey kalkışlı', jet: 'Jet', wide: 'Geniş kanatlı', sp_probe: 'Uzay sondası', sp_cargo: 'Yük ve aktarma aracı', sp_lander: 'Mürettebatlı iniş aracı', sp_capsule: 'Fırlatma kapsülü' };
 export interface ReadyTemplate {
   id: TemplateId;
   parts: VehicleParts;

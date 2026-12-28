@@ -1938,6 +1938,10 @@ canvas.grade { filter: contrast(1.07) saturate(1.12) brightness(0.98); }
 .sp-flow button.active { border-color: var(--accent, #d9a441); }
 .sp-flow .sp-craft { border-top: 1px solid rgba(190, 150, 90, 0.25); padding-top: 4px; }
 .sp-flow .sp-craft small { flex-basis: 100%; }
+.sp-flow .sp-way { border-top: 1px solid rgba(190, 150, 90, 0.2); padding: 3px 0; }
+.sp-flow .sp-way small { flex-basis: 100%; }
+.sp-flow .sp-way.off .tp-img { opacity: 0.45; }
+.sp-flow .sp-ways { flex-basis: 100%; }
 .sp-flow progress { flex: 1 1 80px; min-width: 60px; height: 10px; }
 .sp-flow .sp-ok { color: #a9d8a4; font-size: 12px; }
 .sp-flow .sp-no { color: #ffb4a0; font-size: 12px; }

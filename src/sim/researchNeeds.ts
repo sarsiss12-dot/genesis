@@ -45,7 +45,7 @@ function useful(state: GameState, st: PoliticalState, g: Ground, u: Unlock): boo
   switch (u.kind) {
     case 'fit': {
       const f = FIT.get(u.fit)!;
-      if (!f.types.some((t) => g.plants.has(t))) return false;
+      if (!f.types.some((t) => g.plants.has(t)) || (f.use === 'launch' && !hasTech(st, 'C_LAUNCH'))) return false;
       return f.use === 'landBuild' || f.use === 'landSight' ? g.land && (m.land || hasTech(st, 'A_LAND_LIFE')) : f.use === 'seaBuild' || f.use === 'seaSight' ? g.liquid && (m.liquid || hasTech(st, 'A_AQUA_LIFE')) : true;
     }
     case 'part': {
