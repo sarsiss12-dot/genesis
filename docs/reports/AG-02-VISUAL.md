@@ -40,7 +40,9 @@ Yakın örneklerde kalın siyah çizgiler seyrekleşiyor, endüstri ve bilim pro
 ## Doğrulama
 
 - `npm ci --cache /workspace/scratch/ag02-npm` başarılı. Sistem Chromium 156.0.8078.79 kullanıldı. B2/B3 lint, TypeScript, 15 odaklı test ve üretim build'i geçti. B4 lint, TypeScript, üretim build'i ve ilgili 20 odaklı test geçti. Vite mevcut büyük paket uyarısını verdi.
-- Aday üretim derlemesinde tam `npm run verify` geçti. Vitest 112 dosyada **1.329/1.329**. Tarayıcıda tamamlanan ilk 15 bölümde **679/679** kontrol geçti. Kalan 16 bölüm ayrıca çalıştırılıyor.
+- `87fb50f` tabanının lint ve TypeScript kontrolleri geçti. Arayüz koşusuyla eşzamanlı tam Vitest koşusu 1.326 geçiş, iki zaman aşımı ve bir süre oranı hatası verdi. Bu üç dosyayı tek işçiyle ve arayüz koşusu bittikten sonra yeniden çalıştırınca **32/32** test ve taban üretim derlemesi geçti. [Doğrulama kaydı](../../bench/ag02/verify-results.json)
+- Aday üretim derlemesinde tam `npm run verify` geçti. Vitest 112 dosyada **1.329/1.329**. Chromium arayüz regresyonu 31 bölümde **1.311/1.311**. [Ham arayüz sonuçları](../../bench/ag02/ui-results.json)
+- YERSEC-01–04 için 114 kontrol geçti. Maden erişimi ve gözlemevi görüşü Faaliyet anahtarını izledi. Son görülen `?` Faaliyet'ten bağımsız kaldı ve görülmemiş yapıya işaret konmadı. Dokunmatik HUD %70, %100 ve %120 iki yatay boyutta sınandı.
 - Kabulde 35 görsel eşleşme denetlendi. Depo önizlemesinde arka plan renginden ayrışan piksel binde payı 1/3/5/10/15 modülde tabanda 365/384/406/457/521, adayda 383/410/440/493/564.
 - Fiziksel Android cihaz, gerçek ağ/MP, yeni oyuncu oturumu, Safari ve Firefox **KOŞULMADI**. 1.1'in doğal uzay ve koloni sınırları için 1.1 raporundaki durum geçerli. AG-03 B1/B5/B6/C ve ASTEROİT dalıyla bütünleştirme ayrı kabul işleri.
 
@@ -69,6 +71,8 @@ Senaryolar eşit ağırlıklandığında FPS 5,02 → 4,94 ve sabit tekrar kare 
 
 Isınma sonrasında 48 koşuda yeni kompleks sprite çizimi **0**. Yakın flora önbelleğinde önce 10.973 isabet ve 8 kaçırma, sonra 11.095 isabet ve 8 kaçırma kaydedildi. Canlı kare sayısı ölçüm başına 11–34 aralığında. Canlı tick sonu gerçek çizim temposuna bağlı, sabit tekrar her koşuda aynı 0–12 tick aralığını kullandı. [Ham koşular](../../bench/ag02/perf-results.json) · [Özet ve eşleşme denetimi](../../bench/ag02/summary.json)
 
+İlk ölçümdeki iki yavaş örnek, boş doku kuyruğuyla ve 72 sabit adımla iki sırada yeniden ölçüldü. Yakın 200, Faaliyet kapalı tekrarda kare p95 **37,8 → 40,5 ms**, canlı FPS **4,77 → 4,92**. Orta 50, Faaliyet kapalı tekrarda kare p95 **29,8 → 27,4 ms**, canlı FPS **7,22 → 7,30**. Orta sahnedeki canlı kare p95 farkı **191,6 → 191,7 ms** düzeyinde kaldı. Yakın sahnenin kuyruğun sonundaki karelerinde yaklaşık 2,7 ms fark kaldı. Ağır yakın sahneler için performans kabulü açık. [Yakın 200 tekrarları](../../bench/ag02/perf-repeat-near200-off.json) · [Orta 50 tekrarları](../../bench/ag02/perf-repeat-middle50-off.json)
+
 ## Yeniden çalıştırma
 
 `npm run build` ile taban ve aday derlemelerini ayrı dizinlerde hazırlayın. Üretim önizlemelerini yerel ve ayrı portlarda açın. `AG02_CHROMIUM` verildiğinde betikler o Chromium'u kullanır. Bu koşuda taban 4173 ve aday 4182 portundaydı.
@@ -82,3 +86,5 @@ node bench/ag02/sheets.mjs
 ```
 
 Pafta oluşturmak için ImageMagick gerekir. Ham PNG'ler her iki derlemenin kendi Canvas ve HUD çıktısıdır. Paftalar çekimleri yeniden ölçekleyip eşli olarak dizer. [Yakalama](../../bench/ag02/capture.mjs) · [Ölçüm](../../bench/ag02/perf.mjs) · [Karşılaştırma](../../bench/ag02/compare.mjs)
+
+Uzun tekrarlar için `AG02_REPLAY_FRAMES=72 AG02_SETTLE_TERRAIN=1 AG02_SECONDS=4` eklenir. Senaryo `AG02_CASE=near:200:false` veya `AG02_CASE=middle:50:false` ile, ayrı çıktı dosyası `AG02_OUT` ile seçilir.

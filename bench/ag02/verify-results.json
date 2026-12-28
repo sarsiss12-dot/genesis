@@ -1,0 +1,45 @@
+{
+  "environment": {
+    "node": "v24.22.3",
+    "npm": "11.19.1",
+    "chromium": "156.0.8078.79",
+    "availableCpuCount": 2,
+    "dependencyInstall": "npm ci --cache /workspace/scratch/ag02-npm"
+  },
+  "before": {
+    "revision": "87fb50f5296af6f0d037fd77355688f50cb05e4a",
+    "gameCodeRevision": "d2b2ab30884cd39702d15b116e03652c88803bd7",
+    "lint": "pass",
+    "typecheck": "pass",
+    "vitestInitialConcurrentRun": {
+      "testFiles": 112,
+      "testsPassed": 1326,
+      "testsFailed": 3,
+      "failures": [
+        { "file": "tests/f41sim.test.ts", "kind": "timeout", "timeoutMs": 20000 },
+        { "file": "tests/k3auto.test.ts", "kind": "timeout", "timeoutMs": 20000 },
+        { "file": "tests/f61labor.test.ts", "kind": "allocation time ratio", "measuredMs": 45.183396, "limitMs": 34.87763 }
+      ]
+    },
+    "vitestIsolatedRetry": {
+      "command": "npm exec -- vitest run --maxWorkers=1 --reporter=dot tests/f41sim.test.ts tests/f61labor.test.ts tests/k3auto.test.ts",
+      "testFiles": 3,
+      "testsPassed": 32,
+      "testsFailed": 0,
+      "elapsedSeconds": 23.3
+    },
+    "build": "pass"
+  },
+  "after": {
+    "revision": "a3ce992e5e769acc632477f8a59b11ea2eddb187",
+    "command": "npm run verify",
+    "lint": "pass",
+    "typecheck": "pass",
+    "vitest": { "testFiles": 112, "testsPassed": 1329, "testsFailed": 0 },
+    "build": "pass",
+    "browserUi": { "parts": 31, "checksPassed": 1311, "checksFailed": 0 },
+    "saveSchema": 29,
+    "networkProtocol": 26
+  },
+  "notRun": ["physical Android", "real network multiplayer", "first-time player session", "Safari", "Firefox"]
+}
