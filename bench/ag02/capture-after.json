@@ -1,0 +1,2176 @@
+{
+  "chromium": "156.0.8078.79",
+  "errors": [],
+  "scenes": {
+    "normal-near": {
+      "seed": "ag02-land",
+      "tick": 0,
+      "rotation0": 0.5010629582684487,
+      "climate": {
+        "tempK": 294,
+        "pressureMbar": 1000,
+        "fluxPermille": 854,
+        "greenhouseK": 49,
+        "liquid": "water",
+        "life": "carbon"
+      },
+      "camera": {
+        "cx": -105.14187737699662,
+        "cy": -131.27933788589408,
+        "rot": -4.964504670220855,
+        "zoom": 298.4880929513536,
+        "radius": 2984.880929513536
+      },
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 8,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 48,
+        "fauna": 0,
+        "creatures": 7,
+        "homeMarker": 1,
+        "strata": 1,
+        "weather": 10,
+        "archForms": 8,
+        "complexes": 8,
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0
+    },
+    "normal-mid": {
+      "seed": "ag02-land",
+      "tick": 0,
+      "rotation0": 0.5010629582684487,
+      "climate": {
+        "tempK": 294,
+        "pressureMbar": 1000,
+        "fluxPermille": 854,
+        "greenhouseK": 49,
+        "liquid": "water",
+        "life": "carbon"
+      },
+      "camera": {
+        "cx": -104.84061793903787,
+        "cy": -131.08307063036975,
+        "rot": -4.964504670220855,
+        "zoom": 124.3700387297307,
+        "radius": 1243.7003872973069
+      },
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 11,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 34,
+        "fauna": 0,
+        "creatures": 11,
+        "homeMarker": 0,
+        "strata": 1,
+        "weather": 24,
+        "archForms": 11,
+        "complexes": 11,
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0
+    },
+    "normal-far": {
+      "seed": "ag02-land",
+      "tick": 0,
+      "rotation0": 0.5010629582684487,
+      "climate": {
+        "tempK": 294,
+        "pressureMbar": 1000,
+        "fluxPermille": 854,
+        "greenhouseK": 49,
+        "liquid": "water",
+        "life": "carbon"
+      },
+      "camera": {
+        "cx": -104.11694988423032,
+        "cy": -130.2282640797043,
+        "rot": -4.964504670220855,
+        "zoom": 29.01967570360383,
+        "radius": 290.1967570360383
+      },
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 18,
+        "unitsDrawn": 0,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 416,
+        "flora": 0,
+        "fauna": 0,
+        "creatures": 0,
+        "homeMarker": 0,
+        "symbols": 3,
+        "symbolsHidden": 0,
+        "symbolSprites": 2
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 3
+    },
+    "normal-activity-off": {
+      "seed": "ag02-land",
+      "tick": 0,
+      "rotation0": 0.5010629582684487,
+      "climate": {
+        "tempK": 294,
+        "pressureMbar": 1000,
+        "fluxPermille": 854,
+        "greenhouseK": 49,
+        "liquid": "water",
+        "life": "carbon"
+      },
+      "camera": {
+        "cx": -105.1240457185364,
+        "cy": -131.2464912234223,
+        "rot": -4.964504670220855,
+        "zoom": 223.86606971351526,
+        "radius": 2238.6606971351525
+      },
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 9,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 53,
+        "fauna": 0,
+        "creatures": 8,
+        "homeMarker": 0,
+        "strata": 1,
+        "weather": 10,
+        "archForms": 9,
+        "complexes": 9,
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0
+    },
+    "normal-activity": {
+      "seed": "ag02-land",
+      "tick": 0,
+      "rotation0": 0.5010629582684487,
+      "climate": {
+        "tempK": 294,
+        "pressureMbar": 1000,
+        "fluxPermille": 854,
+        "greenhouseK": 49,
+        "liquid": "water",
+        "life": "carbon"
+      },
+      "camera": {
+        "cx": -105.1240457185364,
+        "cy": -131.2464912234223,
+        "rot": -4.964504670220855,
+        "zoom": 223.86606971351526,
+        "radius": 2238.6606971351525
+      },
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": true,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 9,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 53,
+        "fauna": 0,
+        "creatures": 8,
+        "homeMarker": 0,
+        "strata": 1,
+        "weather": 10,
+        "archForms": 9,
+        "complexes": 9,
+        "mines": {
+          "tiles": 3,
+          "marks": 1,
+          "active": 1
+        },
+        "activityLabels": 1,
+        "activityHidden": {
+          "hud": 1,
+          "edge": 8
+        },
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0
+    },
+    "native-silicon": {
+      "seed": "ag02-land",
+      "tick": 0,
+      "rotation0": 0.9901747850235552,
+      "climate": {
+        "tempK": 99,
+        "pressureMbar": 1000,
+        "fluxPermille": 4,
+        "greenhouseK": 33,
+        "liquid": "methane",
+        "life": "silicon"
+      },
+      "camera": {
+        "cx": -137.46561993127688,
+        "cy": -569.8263042914881,
+        "rot": -8.43038399535503,
+        "zoom": 315.07076478198445,
+        "radius": 3150.7076478198446
+      },
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 6,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 48,
+        "fauna": 0,
+        "creatures": 7,
+        "homeMarker": 0,
+        "strata": 1,
+        "weather": 14,
+        "archForms": 6,
+        "complexes": 6,
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0
+    },
+    "native-boron": {
+      "seed": "ag02-land",
+      "tick": 0,
+      "rotation0": 0.5010629582684487,
+      "climate": {
+        "tempK": 213,
+        "pressureMbar": 1000,
+        "fluxPermille": 854,
+        "greenhouseK": -32,
+        "liquid": "ammonia",
+        "life": "boron"
+      },
+      "camera": {
+        "cx": -105.14469290201664,
+        "cy": -131.28452420102118,
+        "rot": -4.964504670220855,
+        "zoom": 315.07076478198445,
+        "radius": 3150.7076478198446
+      },
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 7,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 36,
+        "fauna": 0,
+        "creatures": 7,
+        "homeMarker": 1,
+        "strata": 1,
+        "weather": 10,
+        "archForms": 7,
+        "complexes": 7,
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0
+    },
+    "native-hybrid": {
+      "seed": "ag02-land",
+      "tick": 0,
+      "rotation0": 0.5010629582684487,
+      "climate": {
+        "tempK": 293,
+        "pressureMbar": 1000,
+        "fluxPermille": 854,
+        "greenhouseK": 48,
+        "liquid": "water",
+        "life": "carbonSilicon"
+      },
+      "camera": {
+        "cx": -105.14469290201664,
+        "cy": -131.28452420102118,
+        "rot": -4.964504670220855,
+        "zoom": 315.07076478198445,
+        "radius": 3150.7076478198446
+      },
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 7,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 9,
+        "fauna": 0,
+        "creatures": 7,
+        "homeMarker": 1,
+        "strata": 1,
+        "weather": 10,
+        "archForms": 7,
+        "complexes": 7,
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0
+    },
+    "carbon-machine": {
+      "seed": "ag02-land",
+      "tick": 0,
+      "rotation0": 0.1098741611931473,
+      "climate": {
+        "tempK": 294,
+        "pressureMbar": 1000,
+        "fluxPermille": 854,
+        "greenhouseK": 49,
+        "liquid": "water",
+        "life": "carbon"
+      },
+      "camera": {
+        "cx": -88.4447522090374,
+        "cy": -120.09826598913094,
+        "rot": -2.506592968104064,
+        "zoom": 696.4722168864919,
+        "radius": 6964.722168864919
+      },
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 5,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 22,
+        "fauna": 0,
+        "creatures": 5,
+        "homeMarker": 1,
+        "strata": 1,
+        "weather": 3,
+        "archForms": 5,
+        "complexes": 5,
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0,
+      "fixture": {
+        "sector": 2,
+        "id": 296,
+        "widths": [
+          1,
+          1,
+          1
+        ],
+        "art": {
+          "style": "shell",
+          "base": "carbon",
+          "mark": 3801268
+        }
+      }
+    },
+    "observatory-activity-on": {
+      "seed": "ag02-land",
+      "tick": 0,
+      "rotation0": 0.1098741611931473,
+      "climate": {
+        "tempK": 294,
+        "pressureMbar": 1000,
+        "fluxPermille": 854,
+        "greenhouseK": 49,
+        "liquid": "water",
+        "life": "carbon"
+      },
+      "camera": {
+        "cx": -88.46388466813029,
+        "cy": -120.20330381243143,
+        "rot": -2.506592968104064,
+        "zoom": 298.4880929513536,
+        "radius": 2984.880929513536
+      },
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": true,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 8,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 48,
+        "fauna": 0,
+        "creatures": 7,
+        "homeMarker": 1,
+        "strata": 1,
+        "weather": 10,
+        "archForms": 8,
+        "complexes": 8,
+        "mines": {
+          "tiles": 5,
+          "marks": 2,
+          "active": 2
+        },
+        "activityLabels": 1,
+        "activityHidden": {
+          "hud": 1,
+          "edge": 8
+        },
+        "sky": {
+          "fans": 1,
+          "targets": 0,
+          "now": 0
+        },
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0
+    },
+    "observatory-activity-off": {
+      "seed": "ag02-land",
+      "tick": 0,
+      "rotation0": 0.1098741611931473,
+      "climate": {
+        "tempK": 294,
+        "pressureMbar": 1000,
+        "fluxPermille": 854,
+        "greenhouseK": 49,
+        "liquid": "water",
+        "life": "carbon"
+      },
+      "camera": {
+        "cx": -88.46388466813029,
+        "cy": -120.20330381243143,
+        "rot": -2.506592968104064,
+        "zoom": 298.4880929513536,
+        "radius": 2984.880929513536
+      },
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 8,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 48,
+        "fauna": 0,
+        "creatures": 7,
+        "homeMarker": 1,
+        "strata": 1,
+        "weather": 10,
+        "archForms": 8,
+        "complexes": 8,
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0
+    },
+    "carbon-bio": {
+      "seed": "ag02-land",
+      "tick": 0,
+      "rotation0": 0.1098741611931473,
+      "climate": {
+        "tempK": 294,
+        "pressureMbar": 1000,
+        "fluxPermille": 854,
+        "greenhouseK": 49,
+        "liquid": "water",
+        "life": "carbon"
+      },
+      "camera": {
+        "cx": -88.4447522090374,
+        "cy": -120.09826598913094,
+        "rot": -2.506592968104064,
+        "zoom": 696.4722168864919,
+        "radius": 6964.722168864919
+      },
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 5,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 22,
+        "fauna": 0,
+        "creatures": 5,
+        "homeMarker": 1,
+        "strata": 1,
+        "weather": 3,
+        "archForms": 5,
+        "complexes": 5,
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0,
+      "fixture": {
+        "sector": 2,
+        "id": 311,
+        "widths": [
+          1,
+          1,
+          1
+        ],
+        "art": {
+          "style": "shell",
+          "base": "carbon",
+          "mark": 3801268,
+          "craft": "organic"
+        }
+      }
+    },
+    "silicon-machine": {
+      "seed": "ag02-land",
+      "tick": 0,
+      "rotation0": 0.1098741611931473,
+      "climate": {
+        "tempK": 294,
+        "pressureMbar": 1000,
+        "fluxPermille": 854,
+        "greenhouseK": 49,
+        "liquid": "water",
+        "life": "silicon"
+      },
+      "camera": {
+        "cx": -88.4447522090374,
+        "cy": -120.09826598913094,
+        "rot": -2.506592968104064,
+        "zoom": 696.4722168864919,
+        "radius": 6964.722168864919
+      },
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 5,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 22,
+        "fauna": 0,
+        "creatures": 5,
+        "homeMarker": 1,
+        "strata": 1,
+        "weather": 3,
+        "archForms": 5,
+        "complexes": 5,
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0,
+      "fixture": {
+        "sector": 2,
+        "id": 326,
+        "widths": [
+          1,
+          1,
+          1
+        ],
+        "art": {
+          "style": "strata",
+          "base": "silicon",
+          "mark": 3801268
+        }
+      }
+    },
+    "silicon-bio": {
+      "seed": "ag02-land",
+      "tick": 0,
+      "rotation0": 0.1098741611931473,
+      "climate": {
+        "tempK": 294,
+        "pressureMbar": 1000,
+        "fluxPermille": 854,
+        "greenhouseK": 49,
+        "liquid": "water",
+        "life": "silicon"
+      },
+      "camera": {
+        "cx": -88.4447522090374,
+        "cy": -120.09826598913094,
+        "rot": -2.506592968104064,
+        "zoom": 696.4722168864919,
+        "radius": 6964.722168864919
+      },
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 5,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 22,
+        "fauna": 0,
+        "creatures": 5,
+        "homeMarker": 1,
+        "strata": 1,
+        "weather": 3,
+        "archForms": 5,
+        "complexes": 5,
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0,
+      "fixture": {
+        "sector": 2,
+        "id": 341,
+        "widths": [
+          1,
+          1,
+          1
+        ],
+        "art": {
+          "style": "strata",
+          "base": "silicon",
+          "mark": 3801268,
+          "craft": "organic"
+        }
+      }
+    },
+    "boron-machine": {
+      "seed": "ag02-land",
+      "tick": 0,
+      "rotation0": 0.1098741611931473,
+      "climate": {
+        "tempK": 294,
+        "pressureMbar": 1000,
+        "fluxPermille": 854,
+        "greenhouseK": 49,
+        "liquid": "water",
+        "life": "boron"
+      },
+      "camera": {
+        "cx": -88.4447522090374,
+        "cy": -120.09826598913094,
+        "rot": -2.506592968104064,
+        "zoom": 696.4722168864919,
+        "radius": 6964.722168864919
+      },
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 5,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 22,
+        "fauna": 0,
+        "creatures": 5,
+        "homeMarker": 1,
+        "strata": 1,
+        "weather": 3,
+        "archForms": 5,
+        "complexes": 5,
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0,
+      "fixture": {
+        "sector": 2,
+        "id": 356,
+        "widths": [
+          1,
+          1,
+          1
+        ],
+        "art": {
+          "style": "fiber",
+          "base": "boron",
+          "mark": 3801268
+        }
+      }
+    },
+    "boron-bio": {
+      "seed": "ag02-land",
+      "tick": 0,
+      "rotation0": 0.1098741611931473,
+      "climate": {
+        "tempK": 294,
+        "pressureMbar": 1000,
+        "fluxPermille": 854,
+        "greenhouseK": 49,
+        "liquid": "water",
+        "life": "boron"
+      },
+      "camera": {
+        "cx": -88.4447522090374,
+        "cy": -120.09826598913094,
+        "rot": -2.506592968104064,
+        "zoom": 696.4722168864919,
+        "radius": 6964.722168864919
+      },
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 5,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 22,
+        "fauna": 0,
+        "creatures": 5,
+        "homeMarker": 1,
+        "strata": 1,
+        "weather": 3,
+        "archForms": 5,
+        "complexes": 5,
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0,
+      "fixture": {
+        "sector": 2,
+        "id": 371,
+        "widths": [
+          1,
+          1,
+          1
+        ],
+        "art": {
+          "style": "fiber",
+          "base": "boron",
+          "mark": 3801268,
+          "craft": "organic"
+        }
+      }
+    },
+    "carbonSilicon-machine": {
+      "seed": "ag02-land",
+      "tick": 0,
+      "rotation0": 0.1098741611931473,
+      "climate": {
+        "tempK": 294,
+        "pressureMbar": 1000,
+        "fluxPermille": 854,
+        "greenhouseK": 49,
+        "liquid": "water",
+        "life": "carbonSilicon"
+      },
+      "camera": {
+        "cx": -88.4447522090374,
+        "cy": -120.09826598913094,
+        "rot": -2.506592968104064,
+        "zoom": 696.4722168864919,
+        "radius": 6964.722168864919
+      },
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 5,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 22,
+        "fauna": 0,
+        "creatures": 5,
+        "homeMarker": 1,
+        "strata": 1,
+        "weather": 3,
+        "archForms": 5,
+        "complexes": 5,
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0,
+      "fixture": {
+        "sector": 2,
+        "id": 386,
+        "widths": [
+          1,
+          1,
+          1
+        ],
+        "art": {
+          "style": "shell",
+          "base": "carbonSilicon",
+          "mark": 3801268
+        }
+      }
+    },
+    "carbonSilicon-bio": {
+      "seed": "ag02-land",
+      "tick": 0,
+      "rotation0": 0.1098741611931473,
+      "climate": {
+        "tempK": 294,
+        "pressureMbar": 1000,
+        "fluxPermille": 854,
+        "greenhouseK": 49,
+        "liquid": "water",
+        "life": "carbonSilicon"
+      },
+      "camera": {
+        "cx": -88.4447522090374,
+        "cy": -120.09826598913094,
+        "rot": -2.506592968104064,
+        "zoom": 696.4722168864919,
+        "radius": 6964.722168864919
+      },
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 5,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 22,
+        "fauna": 0,
+        "creatures": 5,
+        "homeMarker": 1,
+        "strata": 1,
+        "weather": 3,
+        "archForms": 5,
+        "complexes": 5,
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0,
+      "fixture": {
+        "sector": 2,
+        "id": 401,
+        "widths": [
+          1,
+          1,
+          1
+        ],
+        "art": {
+          "style": "shell",
+          "base": "carbonSilicon",
+          "mark": 3801268,
+          "craft": "organic"
+        }
+      }
+    },
+    "race-axial": {
+      "seed": "ag02-land",
+      "tick": 0,
+      "rotation0": 0.1098741611931473,
+      "climate": {
+        "tempK": 294,
+        "pressureMbar": 1000,
+        "fluxPermille": 854,
+        "greenhouseK": 49,
+        "liquid": "water",
+        "life": "carbon"
+      },
+      "camera": {
+        "cx": -88.4447522090374,
+        "cy": -120.09826598913094,
+        "rot": -2.506592968104064,
+        "zoom": 696.4722168864919,
+        "radius": 6964.722168864919
+      },
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 5,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 22,
+        "fauna": 0,
+        "creatures": 5,
+        "homeMarker": 1,
+        "strata": 1,
+        "weather": 3,
+        "archForms": 5,
+        "complexes": 5,
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0,
+      "fixture": {
+        "sector": 2,
+        "id": 416,
+        "widths": [
+          1,
+          1,
+          1
+        ],
+        "art": {
+          "style": "shell",
+          "base": "carbon",
+          "mark": 917684
+        }
+      }
+    },
+    "race-radial": {
+      "seed": "ag02-land",
+      "tick": 0,
+      "rotation0": 0.1098741611931473,
+      "climate": {
+        "tempK": 294,
+        "pressureMbar": 1000,
+        "fluxPermille": 854,
+        "greenhouseK": 49,
+        "liquid": "water",
+        "life": "carbon"
+      },
+      "camera": {
+        "cx": -88.4447522090374,
+        "cy": -120.09826598913094,
+        "rot": -2.506592968104064,
+        "zoom": 696.4722168864919,
+        "radius": 6964.722168864919
+      },
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 5,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 22,
+        "fauna": 0,
+        "creatures": 5,
+        "homeMarker": 1,
+        "strata": 1,
+        "weather": 3,
+        "archForms": 5,
+        "complexes": 5,
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0,
+      "fixture": {
+        "sector": 2,
+        "id": 431,
+        "widths": [
+          1,
+          1,
+          1
+        ],
+        "art": {
+          "style": "shell",
+          "base": "carbon",
+          "mark": 3867097
+        }
+      }
+    },
+    "race-axial-night": {
+      "seed": "ag02-land",
+      "tick": 0,
+      "rotation0": 0.6098741611931473,
+      "climate": {
+        "tempK": 294,
+        "pressureMbar": 1000,
+        "fluxPermille": 854,
+        "greenhouseK": 49,
+        "liquid": "water",
+        "life": "carbon"
+      },
+      "camera": {
+        "cx": -101.2200571898739,
+        "cy": -137.31855567502265,
+        "rot": -5.648185621693857,
+        "zoom": 696.4722168864919,
+        "radius": 6964.722168864919
+      },
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 5,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 22,
+        "fauna": 0,
+        "creatures": 5,
+        "homeMarker": 1,
+        "strata": 1,
+        "weather": 3,
+        "archForms": 5,
+        "complexes": 5,
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0,
+      "fixture": {
+        "sector": 2,
+        "id": 446,
+        "widths": [
+          1,
+          1,
+          1
+        ],
+        "art": {
+          "style": "shell",
+          "base": "carbon",
+          "mark": 917684
+        }
+      }
+    },
+    "modules-01": {
+      "seed": "ag02-land",
+      "tick": 0,
+      "rotation0": 0.1098741611931473,
+      "climate": {
+        "tempK": 294,
+        "pressureMbar": 1000,
+        "fluxPermille": 854,
+        "greenhouseK": 49,
+        "liquid": "water",
+        "life": "carbonSilicon"
+      },
+      "camera": {
+        "cx": -88.44568019049022,
+        "cy": -120.09814632074738,
+        "rot": -2.506592968104064,
+        "zoom": 713.0548887171226,
+        "radius": 7130.548887171226
+      },
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 3,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 21,
+        "fauna": 0,
+        "creatures": 5,
+        "homeMarker": 1,
+        "strata": 1,
+        "weather": 3,
+        "archForms": 3,
+        "complexes": 3,
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0,
+      "fixture": {
+        "sector": 2,
+        "id": 461,
+        "widths": [
+          3
+        ],
+        "art": {
+          "style": "shell",
+          "base": "carbonSilicon",
+          "mark": 3801268
+        },
+        "count": 1
+      },
+      "form": {
+        "lit": 383,
+        "hash": -548793038,
+        "sprites": {
+          "count": 47,
+          "pixels": 5739580,
+          "draws": 47
+        }
+      }
+    },
+    "modules-03": {
+      "seed": "ag02-land",
+      "tick": 0,
+      "rotation0": 0.1098741611931473,
+      "climate": {
+        "tempK": 294,
+        "pressureMbar": 1000,
+        "fluxPermille": 854,
+        "greenhouseK": 49,
+        "liquid": "water",
+        "life": "carbonSilicon"
+      },
+      "camera": {
+        "cx": -88.44568019049022,
+        "cy": -120.09814632074738,
+        "rot": -2.506592968104064,
+        "zoom": 713.0548887171226,
+        "radius": 7130.548887171226
+      },
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 3,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 21,
+        "fauna": 0,
+        "creatures": 5,
+        "homeMarker": 1,
+        "strata": 1,
+        "weather": 3,
+        "archForms": 3,
+        "complexes": 3,
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0,
+      "fixture": {
+        "sector": 2,
+        "id": 463,
+        "widths": [
+          3
+        ],
+        "art": {
+          "style": "shell",
+          "base": "carbonSilicon",
+          "mark": 3801268
+        },
+        "count": 3
+      },
+      "form": {
+        "lit": 410,
+        "hash": 145360239,
+        "sprites": {
+          "count": 49,
+          "pixels": 6170667,
+          "draws": 49
+        }
+      }
+    },
+    "modules-05": {
+      "seed": "ag02-land",
+      "tick": 0,
+      "rotation0": 0.1098741611931473,
+      "climate": {
+        "tempK": 294,
+        "pressureMbar": 1000,
+        "fluxPermille": 854,
+        "greenhouseK": 49,
+        "liquid": "water",
+        "life": "carbonSilicon"
+      },
+      "camera": {
+        "cx": -88.44568019049022,
+        "cy": -120.09814632074738,
+        "rot": -2.506592968104064,
+        "zoom": 713.0548887171226,
+        "radius": 7130.548887171226
+      },
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 3,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 21,
+        "fauna": 0,
+        "creatures": 5,
+        "homeMarker": 1,
+        "strata": 1,
+        "weather": 3,
+        "archForms": 3,
+        "complexes": 3,
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0,
+      "fixture": {
+        "sector": 2,
+        "id": 467,
+        "widths": [
+          3
+        ],
+        "art": {
+          "style": "shell",
+          "base": "carbonSilicon",
+          "mark": 3801268
+        },
+        "count": 5
+      },
+      "form": {
+        "lit": 440,
+        "hash": -1375892355,
+        "sprites": {
+          "count": 51,
+          "pixels": 6601754,
+          "draws": 51
+        }
+      }
+    },
+    "modules-10": {
+      "seed": "ag02-land",
+      "tick": 0,
+      "rotation0": 0.1098741611931473,
+      "climate": {
+        "tempK": 294,
+        "pressureMbar": 1000,
+        "fluxPermille": 854,
+        "greenhouseK": 49,
+        "liquid": "water",
+        "life": "carbonSilicon"
+      },
+      "camera": {
+        "cx": -88.44568019049022,
+        "cy": -120.09814632074738,
+        "rot": -2.506592968104064,
+        "zoom": 713.0548887171226,
+        "radius": 7130.548887171226
+      },
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 3,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 21,
+        "fauna": 0,
+        "creatures": 5,
+        "homeMarker": 1,
+        "strata": 1,
+        "weather": 3,
+        "archForms": 3,
+        "complexes": 3,
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0,
+      "fixture": {
+        "sector": 2,
+        "id": 473,
+        "widths": [
+          3
+        ],
+        "art": {
+          "style": "shell",
+          "base": "carbonSilicon",
+          "mark": 3801268
+        },
+        "count": 10
+      },
+      "form": {
+        "lit": 493,
+        "hash": -1681413360,
+        "sprites": {
+          "count": 53,
+          "pixels": 7032841,
+          "draws": 53
+        }
+      }
+    },
+    "modules-15": {
+      "seed": "ag02-land",
+      "tick": 0,
+      "rotation0": 0.1098741611931473,
+      "climate": {
+        "tempK": 294,
+        "pressureMbar": 1000,
+        "fluxPermille": 854,
+        "greenhouseK": 49,
+        "liquid": "water",
+        "life": "carbonSilicon"
+      },
+      "camera": {
+        "cx": -88.44568019049022,
+        "cy": -120.09814632074738,
+        "rot": -2.506592968104064,
+        "zoom": 713.0548887171226,
+        "radius": 7130.548887171226
+      },
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 3,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 21,
+        "fauna": 0,
+        "creatures": 5,
+        "homeMarker": 1,
+        "strata": 1,
+        "weather": 3,
+        "archForms": 3,
+        "complexes": 3,
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0,
+      "fixture": {
+        "sector": 2,
+        "id": 484,
+        "widths": [
+          3
+        ],
+        "art": {
+          "style": "shell",
+          "base": "carbonSilicon",
+          "mark": 3801268
+        },
+        "count": 15
+      },
+      "form": {
+        "lit": 564,
+        "hash": -914487685,
+        "sprites": {
+          "count": 55,
+          "pixels": 7463928,
+          "draws": 55
+        }
+      }
+    },
+    "remembered-activity-off": {
+      "seed": "ag02-land",
+      "tick": 181,
+      "rotation0": 0.5010629582684487,
+      "climate": {
+        "tempK": 294,
+        "pressureMbar": 1000,
+        "fluxPermille": 854,
+        "greenhouseK": 49,
+        "liquid": "water",
+        "life": "carbon"
+      },
+      "camera": {
+        "cx": -98.75301054515951,
+        "cy": -137.6153153975225,
+        "rot": -5.843714280912998,
+        "zoom": 248.7400774594614,
+        "radius": 2487.4007745946137
+      },
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 0,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 0,
+        "fauna": 0,
+        "creatures": 3,
+        "homeMarker": 0,
+        "symbols": 0,
+        "symbolsHidden": 0,
+        "traces": {
+          "marks": 1,
+          "things": 1
+        }
+      },
+      "terrainJobs": 0,
+      "traces": 1,
+      "symbols": 0
+    },
+    "remembered-activity-on": {
+      "seed": "ag02-land",
+      "tick": 181,
+      "rotation0": 0.5010629582684487,
+      "climate": {
+        "tempK": 294,
+        "pressureMbar": 1000,
+        "fluxPermille": 854,
+        "greenhouseK": 49,
+        "liquid": "water",
+        "life": "carbon"
+      },
+      "camera": {
+        "cx": -98.75301054515951,
+        "cy": -137.6153153975225,
+        "rot": -5.843714280912998,
+        "zoom": 248.7400774594614,
+        "radius": 2487.4007745946137
+      },
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": true,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 0,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 0,
+        "fauna": 0,
+        "creatures": 3,
+        "homeMarker": 0,
+        "mines": {
+          "tiles": 3,
+          "marks": 1,
+          "active": 1
+        },
+        "activityHidden": {
+          "edge": 10
+        },
+        "symbols": 0,
+        "symbolsHidden": 0,
+        "traces": {
+          "marks": 1,
+          "things": 1
+        }
+      },
+      "terrainJobs": 0,
+      "traces": 1,
+      "symbols": 0
+    },
+    "water-normal": {
+      "seed": "k1-sea",
+      "tick": 0,
+      "rotation0": 0.7272197294514626,
+      "climate": {
+        "tempK": 294,
+        "pressureMbar": 1000,
+        "fluxPermille": 198,
+        "greenhouseK": 124,
+        "liquid": "water",
+        "life": "carbon"
+      },
+      "camera": {
+        "cx": -57.05390677164771,
+        "cy": 140.33550062811545,
+        "rot": -6.1891400311877804,
+        "zoom": 337.1130877804396,
+        "radius": 3371.1308778043963
+      },
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 6,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 17,
+        "fauna": 0,
+        "creatures": 6,
+        "homeMarker": 0,
+        "strata": 1,
+        "weather": 22,
+        "swimmers": 6,
+        "archForms": 6,
+        "complexes": 6,
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0
+    },
+    "water-foreign": {
+      "seed": "k1-sea",
+      "tick": 0,
+      "rotation0": 0.7992474075872451,
+      "climate": {
+        "tempK": 294,
+        "pressureMbar": 1000,
+        "fluxPermille": 198,
+        "greenhouseK": 124,
+        "liquid": "water",
+        "life": "carbon"
+      },
+      "camera": {
+        "cx": -52.78807724453413,
+        "cy": 140.7835251070891,
+        "rot": -6.641703280160789,
+        "zoom": 530.3290985533175,
+        "radius": 5303.290985533175
+      },
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "hud": 70,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 6,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 17,
+        "fauna": 0,
+        "creatures": 6,
+        "homeMarker": 0,
+        "strata": 1,
+        "weather": 22,
+        "swimmers": 6,
+        "archForms": 6,
+        "complexes": 6,
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0,
+      "fixture": {
+        "sector": 0,
+        "id": 284,
+        "widths": [
+          1,
+          1,
+          1
+        ],
+        "art": {
+          "style": "fiber",
+          "base": "boron",
+          "mark": 5914945,
+          "craft": "organic"
+        }
+      }
+    },
+    "ammonia-normal": {
+      "seed": "k1-sea",
+      "tick": 0,
+      "rotation0": 0.7272197294514626,
+      "climate": {
+        "tempK": 214,
+        "pressureMbar": 1000,
+        "fluxPermille": 198,
+        "greenhouseK": 44,
+        "liquid": "ammonia",
+        "life": "carbon"
+      },
+      "camera": {
+        "cx": -57.05390677164771,
+        "cy": 140.33550062811545,
+        "rot": -6.1891400311877804,
+        "zoom": 337.1130877804396,
+        "radius": 3371.1308778043963
+      },
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 6,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 19,
+        "fauna": 0,
+        "creatures": 6,
+        "homeMarker": 0,
+        "strata": 1,
+        "weather": 22,
+        "swimmers": 6,
+        "archForms": 6,
+        "complexes": 6,
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0
+    },
+    "ammonia-foreign": {
+      "seed": "k1-sea",
+      "tick": 0,
+      "rotation0": 0.7992474075872451,
+      "climate": {
+        "tempK": 214,
+        "pressureMbar": 1000,
+        "fluxPermille": 198,
+        "greenhouseK": 44,
+        "liquid": "ammonia",
+        "life": "carbon"
+      },
+      "camera": {
+        "cx": -52.78807724453413,
+        "cy": 140.7835251070891,
+        "rot": -6.641703280160789,
+        "zoom": 530.3290985533175,
+        "radius": 5303.290985533175
+      },
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "hud": 70,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 6,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 13,
+        "fauna": 0,
+        "creatures": 6,
+        "homeMarker": 0,
+        "strata": 1,
+        "weather": 22,
+        "swimmers": 6,
+        "archForms": 6,
+        "complexes": 6,
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0,
+      "fixture": {
+        "sector": 0,
+        "id": 284,
+        "widths": [
+          1,
+          1,
+          1
+        ],
+        "art": {
+          "style": "fiber",
+          "base": "boron",
+          "mark": 5914945,
+          "craft": "organic"
+        }
+      }
+    },
+    "ammonia-hud120": {
+      "seed": "k1-sea",
+      "tick": 0,
+      "rotation0": 0.7992474075872451,
+      "climate": {
+        "tempK": 214,
+        "pressureMbar": 1000,
+        "fluxPermille": 198,
+        "greenhouseK": 44,
+        "liquid": "ammonia",
+        "life": "carbon"
+      },
+      "camera": {
+        "cx": -52.96463381308179,
+        "cy": 140.87770432072955,
+        "rot": -6.641703280160789,
+        "zoom": 177.66466297348276,
+        "radius": 1776.6466297348277
+      },
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "hud": 120,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 6,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 28,
+        "fauna": 0,
+        "creatures": 7,
+        "homeMarker": 0,
+        "strata": 1,
+        "weather": 33,
+        "swimmers": 7,
+        "archForms": 6,
+        "complexes": 6,
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0
+    },
+    "methane-normal": {
+      "seed": "k1-sea",
+      "tick": 0,
+      "rotation0": 0.3738456894643605,
+      "climate": {
+        "tempK": 100,
+        "pressureMbar": 1000,
+        "fluxPermille": 30,
+        "greenhouseK": -6,
+        "liquid": "methane",
+        "life": "carbon"
+      },
+      "camera": {
+        "cx": 60.709874821402295,
+        "cy": -249.18822442040215,
+        "rot": -5.04874792987362,
+        "zoom": 337.1130877804396,
+        "radius": 3371.1308778043963
+      },
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "hud": 100,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 7,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 15,
+        "fauna": 0,
+        "creatures": 6,
+        "homeMarker": 0,
+        "strata": 1,
+        "weather": 14,
+        "swimmers": 6,
+        "archForms": 7,
+        "complexes": 7,
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0
+    },
+    "methane-foreign": {
+      "seed": "k1-sea",
+      "tick": 0,
+      "rotation0": 0.11429288145154715,
+      "climate": {
+        "tempK": 100,
+        "pressureMbar": 1000,
+        "fluxPermille": 30,
+        "greenhouseK": -6,
+        "liquid": "methane",
+        "life": "carbon"
+      },
+      "camera": {
+        "cx": 67.17696598846197,
+        "cy": -236.75897839428143,
+        "rot": -3.4179295401303076,
+        "zoom": 530.3290985533175,
+        "radius": 5303.290985533175
+      },
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "hud": 70,
+      "activity": false,
+      "stats": {
+        "bodiesDrawn": 1,
+        "sectorsDrawn": 64,
+        "buildingGroups": 6,
+        "unitsDrawn": 3,
+        "vehicleModels": 0,
+        "meteorsDrawn": 0,
+        "undergroundCells": 0,
+        "undergroundUnknown": 0,
+        "cutaways": 0,
+        "reliefSamples": 1536,
+        "flora": 10,
+        "fauna": 0,
+        "creatures": 5,
+        "homeMarker": 0,
+        "strata": 1,
+        "weather": 14,
+        "swimmers": 5,
+        "archForms": 6,
+        "complexes": 6,
+        "symbols": 0,
+        "symbolsHidden": 0
+      },
+      "terrainJobs": 0,
+      "traces": 0,
+      "symbols": 0,
+      "fixture": {
+        "sector": 11,
+        "id": 317,
+        "widths": [
+          1,
+          1,
+          1
+        ],
+        "art": {
+          "style": "fiber",
+          "base": "boron",
+          "mark": 5914945,
+          "craft": "organic"
+        }
+      }
+    }
+  }
+}
