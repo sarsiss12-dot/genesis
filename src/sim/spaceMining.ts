@@ -7,6 +7,8 @@
  * been won of the next one is kept in kilograms with the craft and is not yet taken from the reserve.
  */
 import { isSmall } from './approach';
+import { markKnown } from './explore';
+import { parkingKm } from './transfer';
 import { assay, assayDeep, isAssayed, isDeepAssayed, lockedReason, minableFor } from './economy';
 import type { TickEvent } from './events';
 import { depositKnowledge, oreKnowledge, type OreKnowledge } from './knowledge';
@@ -112,6 +114,37 @@ export function nextScan(st: PoliticalState, body: Body, sector: number): 'surfa
   if (!hasTech(st, 'B_DEEP_SURVEY')) return null;
   return !isDeepAssayed(st, body.id, sector) || (hasTech(st, 'C_INSTRUMENTS') && !!body.geology && !!st.assayed && !st.deepest?.[String(body.id)]?.includes(sector)) ? 'deep' : null;
 }
+/**
+ * What a ground scanner tells from a low orbit of a small body, a tile an hour: where ore shows at the surface and, with layered
+ * drilling known, where the radar meets something below. Neither kind nor amount: that takes a craft on the ground.
+ */
+export function unsurveyed(st: PoliticalState, body: Body): number[] {
+  const key = String(body.id);
+  const deep = hasTech(st, 'B_DEEP_SURVEY') && !!st.assayed;
+  return !st.known ? [] : body.sectors.map((q) => q.index).filter((i) => !st.known![key]?.includes(i) || (deep && !st.sounded?.[key]?.includes(i) && !isDeepAssayed(st, body.id, i)));
+}
+export const surveys = (u: Unit, body: Body): boolean => isSmall(body) && !!u.spaceflight?.kit?.scanW && !u.spaceflight.landed && !u.spaceflight.impact && !u.spaceflight.burn && u.altitudeKm <= 2 * parkingKm(body);
+function survey(st: PoliticalState, u: Unit, body: Body): boolean {
+  const todo = unsurveyed(st, body);
+  const s = u.spaceflight!;
+  if (!todo.length || spare(u) < s.kit!.scanW! || (s.kit!.living && s.life?.health === 0)) return false;
+  u.spaceflight = { ...s, powerWh: (s.powerWh ?? 0) - s.kit!.scanW! };
+  markKnown(st, body.id, [todo[0]!]);
+  if (hasTech(st, 'B_DEEP_SURVEY') && st.assayed) {
+    const key = String(body.id);
+    (st.sounded ??= {})[key] = [...new Set([...(st.sounded[key] ?? []), todo[0]!])].sort((a, b) => a - b);
+  }
+  return todo.length === 1;
+}
+/** Strength of the anonymous sign of ore in a tile nobody has read yet: at the surface, and below it. */
+export function oreSigns(state: GameState, st: PoliticalState, body: Body, sector: number): { surface: number; below: number } {
+  const q = body.sectors[sector]!;
+  const at = (layer: 'surface' | 'underground') => {
+    const k = depositKnowledge(state, st.id, body, q, layer);
+    return k.level === 'detected' ? k.signal : (k.below ?? 0);
+  };
+  return { surface: at('surface'), below: at('underground') };
+}
 export function applyMine(state: GameState, issuer: Id, cmd: MineCommand): void {
   if (mineIssue(state, issuer, cmd)) return;
   const u = state.units.find((x) => x.id === cmd.unitId)!;
@@ -131,6 +164,11 @@ export function craftHour(state: GameState, events: TickEvent[]): void {
   const quota = new Map<Id, number>();
   for (const u of state.units) {
     const work = u.craft?.work;
+    if (!work && u.spaceflight?.kit?.scanW) {
+      const b = findBody(state, u.bodyId);
+      const by = state.states.find((x) => x.id === u.owner);
+      if (b && by && surveys(u, b) && survey(by, u, b)) events.push({ type: 'craftWork', stateId: u.owner, unitId: u.id, what: 'surveyed', body: b.id });
+    }
     if (!work) continue;
     const s = u.spaceflight!;
     const body = findBody(state, u.bodyId);

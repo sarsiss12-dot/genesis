@@ -7,6 +7,7 @@
  * Filo (fuel/range, power, life, condition, warnings; explore / stop / return /
  * refuel / move / patrol orders, multi-select and single-class groups).
  */
+import { mineKey } from './mineWork';
 import type { Envelope } from '../sim/commands';
 import { colonyFlows, colonyOf } from '../sim/life';
 import { finalCheck, type FinalCommand } from '../sim/finals';
@@ -109,8 +110,9 @@ const vehiclesOf = (state: GameState, viewer: Id): Unit[] => state.units.filter(
 
 /** What the spacecraft screen shows beyond the hour. */
 const spaceSig = (state: GameState, viewer: Id): string => {
-  const y = state.states.find((x) => x.id === viewer)?.life?.colonies.find((q) => q.yard)?.yard;
-  return `${JSON.stringify(y ?? '')}|${state.states.find((x) => x.id === viewer)?.vehicles?.blueprints.length}|${state.units.filter((u) => u.owner === viewer && u.spaceflight).map((u) => `${u.id}${u.spaceflight!.ascentS !== undefined}${!!u.spaceflight!.plan}${u.spaceflight!.result?.tick}`).join()}`;
+  const st = state.states.find((x) => x.id === viewer);
+  const y = st?.life?.colonies.find((q) => q.yard)?.yard;
+  return `${JSON.stringify(st?.runs ?? '')}|${JSON.stringify(y ?? '')}|${state.states.find((x) => x.id === viewer)?.vehicles?.blueprints.length}|${state.units.filter((u) => u.owner === viewer && u.spaceflight).map((u) => `${u.id}${u.spaceflight!.ascentS !== undefined}${!!u.spaceflight!.plan}${u.spaceflight!.result?.tick}${mineKey(u, st)}`).join()}`;
 };
 /** Rebuild signature (once per sim hour at most, or on UI change). */
 export function vehicleSig(state: GameState, viewer: Id, ui: VehicleUi): string {

@@ -15,6 +15,8 @@ import { brakeN, brakeRate, fallMs, groundKm, pullLimit, restPlace, STAND_SLOPE,
 import { burnVector, flyUntil, wellEnvironment, type FlightNode, type Fly, type Goal } from './mission';
 import { engineOf } from './orbitManeuver';
 import { rotationAt, type Vec2 } from './orbit';
+import { bodyGm } from './physics';
+import { craftEnvironment } from './probeFlight';
 import { availableDeltaV, flightOrbit, type Spaceflight } from './spaceflight';
 import { terrainAt } from './terrainQuery';
 import type { Body, Id } from './types';
@@ -557,6 +559,7 @@ function enter(P: Planner, f: Fly, to: Well, goal: Goal, down: Down): { ok: true
         const e = flyUntil(armed(f, [r.node], g), r.node.t + 60 * DAY, { bodies: P.bodies });
         if (e?.s.landed?.sector === nearby) return { ok: true, node: r.node, end: bare(e), goal: g };
       }
+      if (r && r.angle !== null && r.e.s.impact && r.e.s.fuelKg < 1 && sectorOf(r.angle, body.sectors.length) === goal.sector && softKg(f.s, body, goal.sector!) < f.s.dryKg) return no(`${(f.s.dryKg / 1000).toFixed(1)} t ağırlık paraşüte çok: burada sert iner`);
       if (!r) {
         if (cheap < 0.05) break;
         t += here === to ? turn : 0.09 * lap;
@@ -897,6 +900,18 @@ export function groundIssue(s: Spaceflight, body: Body, sector: number): string 
   if (!touchLimit(kit, mass, place.liquid)) return place.liquid ? 'hedef sıvı: iniş dubası ya da yüzme kesesi gerekir' : kit.legsKg ? `iniş ayakları ${(kit.legsKg / 1000).toFixed(0)} t taşır, araç ${(mass / 1000).toFixed(0)} t` : 'katı zemin için iniş ayağı ya da darbeye dayanıklı kapsül gerekir';
   if (place.slope > STAND_SLOPE) return `zemin çok dik (%${Math.round(place.slope * 100)}): başka karo seçin`;
   return null;
+}
+
+/** ASTEROİT-1: kilograms with which a craft with empty tanks still comes down softly under its parachute in a sector (Infinity: no parachute world). */
+export function softKg(s: Pick<Spaceflight, 'kit'>, body: Body, sector: number): number {
+  const kit = s.kit;
+  const rho = kit?.chuteM2 ? (craftEnvironment(body, s).drag?.densityAt(groundKm(body, restPlace(body, sector).angle)) ?? 0) : 0;
+  if (!kit || !(rho > 0)) return Infinity;
+  const { liquid } = restPlace(body, sector);
+  const bears = liquid ? Infinity : kit.legsKg;
+  const v = 0.97 * touchLimit(kit, Math.min(bears, 1), liquid);
+  const g = (1000 * bodyGm(body)) / (body.radiusKm * body.radiusKm);
+  return Math.min(bears, (v * v * rho * (kit.areaM2 + kit.chuteM2)) / (2 * g));
 }
 
 function descend(P: Planner, f: Fly, goal: Goal): { ok: true; node: Draft; end: Fly } | { ok: false; reason: string } {

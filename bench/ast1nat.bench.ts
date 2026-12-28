@@ -4,7 +4,7 @@
  * left the ground of the stone, what lay in the hold, what came into the stores, and what the refinery then used of it.
  * AST_CASES picks cases (profile-style-people-seed), AST_DAYS the length, AST_OUT writes a line per run, AST_REPLAY replays the log.
  */
-import { appendFileSync } from 'node:fs';
+import { appendFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { deepScanCmd } from '../src/sim/advice';
 import { validateCommand, type Command } from '../src/sim/commands';
@@ -12,7 +12,7 @@ import { isOcean } from '../src/sim/coords';
 import { offers } from '../src/sim/missionFit';
 import { hashState, replay, Session } from '../src/sim/session';
 import { skyLevel } from '../src/sim/sky';
-import { tonnesIn } from '../src/sim/spaceMining';
+import { lodesAt, tonnesIn } from '../src/sim/spaceMining';
 import { DEFAULT_SPECIES, type SpeciesDesign } from '../src/sim/species';
 import { watchBooks } from '../src/sim/stores';
 import { familyName, rockClass } from '../src/sim/smallBodies';
@@ -22,7 +22,9 @@ import { DEFAULT_CONFIG } from '../src/sim/worldgen';
 
 const sea: SpeciesDesign = { ...structuredClone(DEFAULT_SPECIES), name: 'Su', biochem: 'silicon', solvent: 'methane', habitat: 'aquatic', anatomy: { ...DEFAULT_SPECIES.anatomy, fins: 2, legs: 0 } };
 const coast: SpeciesDesign = { ...structuredClone(DEFAULT_SPECIES), name: 'Bor', biochem: 'boron', solvent: 'ammonia', habitat: 'amphibious', anatomy: { ...DEFAULT_SPECIES.anatomy, fins: 2 } };
-const PROFILES = { land: DEFAULT_SPECIES, sea, coast };
+/** `uiland` and `uisea`: the very world of the new-game screen for that seed (two peoples, meteors), as the touch run plays it. */
+const ui = (habitat: 'terrestrial' | 'aquatic'): SpeciesDesign => ({ ...structuredClone(DEFAULT_SPECIES), name: 'Öncüler', habitat, anatomy: { ...DEFAULT_SPECIES.anatomy, fins: habitat === 'aquatic' ? 2 : 0 } });
+const PROFILES = { land: DEFAULT_SPECIES, sea, coast, uiland: ui('terrestrial'), uisea: ui('aquatic') };
 const ALL = ['land-mek-500000-s0', 'coast-mek-500000-k6', 'land-biyo-500000-s3', 'sea-biyo-500000-k22'];
 const cases = process.env.AST_CASES?.split(',') ?? ALL;
 
@@ -30,7 +32,7 @@ describe('ASTEROİT-1 natural mining runs', () => {
   for (const name of cases) it(name, () => {
     const [profile, kind, people, seed] = name.split('-') as [keyof typeof PROFILES, 'mek' | 'biyo', string, string];
     const style: VehicleStyle = kind === 'mek' ? 'mechanical' : 'biological';
-    const session = Session.fromConfig({ ...DEFAULT_CONFIG, seed, species: structuredClone(PROFILES[profile]), demoAssets: false, homeworld: 'fitted', startPopulation: Number(people), stateCount: 1, vehicleStyle: style, meteorsPerDay: 0 });
+    const session = Session.fromConfig({ ...DEFAULT_CONFIG, seed, species: structuredClone(PROFILES[profile]), demoAssets: false, homeworld: 'fitted', startPopulation: Number(people), vehicleStyle: style, ...(profile.startsWith('ui') ? { meteorsPerDay: 2 } : { stateCount: 1, meteorsPerDay: 0 }) });
     const S = session.state;
     const st = S.states[0]!;
     const col = st.life!.colonies[0]!;
@@ -78,6 +80,8 @@ describe('ASTEROİT-1 natural mining runs', () => {
     let made: { material: Material; h: number } | null = null;
     let note = '';
     const notes: string[] = [];
+    /** Kilograms an hour of full power, of each ore it dug. */
+    const lode: Record<string, number> = {};
     const tonnes = () => {
       const out: Record<string, number> = {};
       for (const q of stone!.sectors) for (const l of [q.surface, q.underground]) for (const [r, t] of Object.entries(l)) out[r] = (out[r] ?? 0) + t!;
@@ -86,6 +90,7 @@ describe('ASTEROİT-1 natural mining runs', () => {
     const max = 24 * Number(process.env.AST_DAYS ?? 120);
     const wanted = Number(process.env.AST_TRIPS ?? 2);
     const slow = { ms: 0, h: 0 };
+    const heavy: [number, number, string][] = [];
     try {
       for (; h < max && !ended; h++) {
         const own = body.sectors.filter((s) => s.owner === st.id);
@@ -155,7 +160,11 @@ describe('ASTEROİT-1 natural mining runs', () => {
           const c = col.yard?.ready.find((q) => q.id === craft);
           if (u) mark('launched', h);
           if (u?.spaceflight?.landed && u.bodyId === stone!.id) mark('anchored', h);
-          if (u?.craft?.work?.op === 'dig') mark('digging', h);
+          if (u?.craft?.work?.op === 'dig') {
+            mark('digging', h);
+            const w = u.craft.work;
+            lode[w.res] ??= Math.round(10 * (lodesAt(S, st, stone!, u.spaceflight!.landed!.sector, u.spaceflight!.kit!.drill!.kgH).find((l) => l.res === w.res)?.kgH ?? 0)) / 10;
+          }
           const cargo = (u ?? c)?.craft?.cargo;
           if (cargo && tonnesIn(cargo)) hold = { ...cargo };
           if (run?.back) mark('homeward', h);
@@ -183,6 +192,7 @@ describe('ASTEROİT-1 natural mining runs', () => {
             else if (m && send({ type: 'final', op: 'add', bodyId: body.id, material: m, count: 4, prio: 2 })) made = { material: m, h };
           }
         }
+        if (process.env.AST_DUMP && h === Number(process.env.AST_DUMP)) writeFileSync(process.env.AST_DUMP_TO!, JSON.stringify(S));
         const t0 = performance.now();
         for (const e of session.run(60)) {
           if (e.type === 'lifeCrisis' || e.type === 'colonyLost') crises++;
@@ -192,7 +202,8 @@ describe('ASTEROİT-1 natural mining runs', () => {
           }
         }
         const ms = performance.now() - t0;
-        if (ms > slow.ms) Object.assign(slow, { ms: Math.round(ms), h });
+        if (ms > slow.ms) Object.assign(slow, { ms: Math.round(ms), h, note: st.runs?.[0]?.note });
+        if (ms > 400) heavy.push([h, Math.round(ms), st.runs?.[0]?.note ?? '']);
         if (Object.values(col.stock).some((v) => (v ?? 0) < 0) || col.food < 0 || col.liquid < 0) negative++;
         if (trips.length >= wanted && h > (at[`trip ${wanted}`] ?? 0) + 24 && (h > (at[`trip ${wanted}`] ?? 0) + 24 * 15 || (made && ((col.finals ?? []).every((f) => f.material !== made!.material))))) ended = `${trips.length} trips`;
       }
@@ -211,9 +222,9 @@ describe('ASTEROİT-1 natural mining runs', () => {
     const line = {
       name, ended: ended || 'time over', days: Math.round(S.tick / 144) / 10, at, floating: own.some((s) => s.buildings.launchpad && isOcean(body, s)),
       stone: stone && { name: stone.name, what: familyName(stone), rock: rockClass(stone.traits!), radiusKm: Math.round(stone.radiusKm), far: Math.round(stone.orbit!.radiusKm) },
-      trips, dug, inHold, delivered: trips.reduce<Record<string, number>>((a, t) => { for (const [m, x] of Object.entries(t.cargo)) a[m] = (a[m] ?? 0) + x!; return a; }, {}),
+      trips, dug, inHold, kgH: lode, delivered: trips.reduce<Record<string, number>>((a, t) => { for (const [m, x] of Object.entries(t.cargo)) a[m] = (a[m] ?? 0) + x!; return a; }, {}),
       ledger: Object.fromEntries(ores.map((m) => [m, { in: sum(after, m, 1), out: sum(after, m, -1), stock: col.stock[m] ?? 0 }])),
-      product: made && { ...made, in: sum(after, made.material, 1) }, runLeft: st.runs?.[0], notes: notes.slice(-60), crises, negative, slowestHour: slow, population: own.reduce((a, s) => a + s.population, 0),
+      product: made && { ...made, in: sum(after, made.material, 1) }, runLeft: st.runs?.[0], notes: notes.slice(-60), crises, negative, slowestHour: slow, heavyHours: heavy, population: own.reduce((a, s) => a + s.population, 0),
       stuck: col.yard?.orders[0] && { cost: col.yard.orders[0].cost, stock: Object.fromEntries(Object.keys(col.yard.orders[0].cost ?? {}).map((m) => [m, col.stock[m as Material] ?? 0])) }, replay: back,
       stores: body.sectors.filter((s) => s.owner === st.id).map((s) => [s.index, clearRoom(st, body, col, s.index)]), orders: col.orders.map((o) => `${o.building}@${o.sector}`),
       waits: Object.fromEntries(Object.entries(waits).sort((a, b) => b[1] - a[1]).slice(0, 14)),

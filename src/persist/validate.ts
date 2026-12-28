@@ -244,10 +244,10 @@ export function validateState(s: unknown): string[] {
   for (const x of st.states) {
     matOk(x.stock, `state ${x.id} stock`, e);
     if (x.life !== null) validateLife(x.life, `state ${x.id}`, (bodyId) => st.bodies.find((b) => b.id === bodyId), e, st.nextId);
-    for (const key of ['known', 'assayed', 'mapped', 'deep', 'deepest'] as const) {
+    for (const key of ['known', 'assayed', 'mapped', 'deep', 'deepest', 'sounded'] as const) {
       const m = x[key];
       if (m === null || m === undefined) {
-        if (m === undefined && key !== 'mapped' && key !== 'deep' && key !== 'deepest') e.push(`state ${x.id}: ${key} missing`);
+        if (m === undefined && key !== 'mapped' && key !== 'deep' && key !== 'deepest' && key !== 'sounded') e.push(`state ${x.id}: ${key} missing`);
         continue;
       }
       if (!isObj(m)) e.push(`state ${x.id}: ${key} must be an object or null`);
@@ -266,7 +266,7 @@ export function validateState(s: unknown): string[] {
           if (!b || !isObj(m) || !Object.keys(m).length || !Object.entries(m).every(([i, v]) => /^\d+$/.test(i) && Number(i) < b.sectors.length && isInt(v, 1) && (v as number) < MAP_WORK)) e.push(`state ${x.id}: bad mapping for body ${k}`);
         }
     }
-    if ((x.deep !== undefined || x.deepest !== undefined) && x.assayed === null) e.push(`state ${x.id}: deep knowledge only in species worlds`);
+    if ((x.deep !== undefined || x.deepest !== undefined || x.sounded !== undefined) && x.assayed === null) e.push(`state ${x.id}: deep knowledge only in species worlds`);
     // K2-1: discovery registry (known resources, existing places, never in the future).
     if (x.found !== undefined) {
       if (!isObj(x.found) || x.life === null) e.push(`state ${x.id}: found must be an object, only in species worlds`);

@@ -24,6 +24,7 @@ import { spaceText } from './designText';
 import { costRow, goTo, matLink, techLink, techLinks } from './materialLink';
 import { craftName, energyLine, lifeLine, probeStatus, resultText, workLine } from './orbitPanel';
 import { orderEta } from './tilePanel';
+import { newMineUi, renderMines, type MineUi } from './minePanel';
 
 export interface SpaceUi {
   /** Facility chosen by the player (null: the readiest one). */
@@ -43,8 +44,9 @@ export interface SpaceUi {
   tried: { key: string; list: Offer[] } | null;
   /** The list of ready craft as the player left it (null: as it suits the state of the works). */
   more: boolean | null;
+  mine: MineUi;
 }
-export const newSpaceUi = (): SpaceUi => ({ site: null, moving: null, bp: null, loading: null, ways: false, msg: null, target: null, job: 'orbit', cargoT: 0, tried: null, more: null });
+export const newSpaceUi = (): SpaceUi => ({ site: null, moving: null, bp: null, loading: null, ways: false, msg: null, target: null, job: 'orbit', cargoT: 0, tried: null, more: null, mine: newMineUi() });
 
 export interface SpaceCtx {
   state: GameState;
@@ -94,9 +96,15 @@ export function renderSpace(panel: HTMLElement, c: SpaceCtx): void {
     if (v.ok) c.submit({ issuer: viewer, cmd });
     c.rerender();
   };
+  if (ui.mine.open) return renderMines(root, c, st, body, col);
   if (ui.msg) el(root, 'p', 'hint vp-msg', `Reddedildi: ${ui.msg}`, 'space-msg');
   const known = hasTech(st, 'C_LAUNCH');
   const flights = state.units.filter((u) => u.owner === viewer && u.spaceflight);
+  const waits = st.runs?.filter((r) => r.wait && !r.paused).length ?? 0;
+  if (known) button(el(root, 'div', 'lp-row'), `⛏ Asteroit maden görevleri${st.runs?.length ? ` (${st.runs.length}${waits ? `, ${waits} bekliyor` : ''})` : ''} ›`, 'Asteroitten cevher getirme görevleri', () => {
+    ui.mine.open = true;
+    c.rerender();
+  }, 'space-to-mines');
   research(root, st, known);
   const chosen = ui.bp === null ? null : (latest(st.vehicles ?? newBook('mechanical'), ui.bp) ?? null);
   design(root, c, st, body, col, chosen, send);

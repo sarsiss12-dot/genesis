@@ -6,6 +6,7 @@
  */
 import { mountOf } from '../sim/designCore';
 import type { DesignPiece, PartPlace, VehicleLook } from '../sim/types';
+import { minerModule } from './minerArt';
 import { crest, rr, shade, TAU, type Pen } from './pieceArt';
 
 export interface SpaceArtOpts {
@@ -98,7 +99,7 @@ function hull(p: Pen, id: string, cabin: boolean): void {
   ctx.strokeStyle = p.detail;
   ctx.lineWidth = Math.max(0.7, p.h / 34);
   ctx.beginPath();
-  if (id === 's_frame') for (let k = 0; k < 5; k++) {
+  if (id === 's_frame' || id === 's_truss') for (let k = 0; k < 5; k++) {
     const x = x0 + (k * (shoulder - x0)) / 5;
     const w = (shoulder - x0) / 5;
     ctx.moveTo(x, mid - r);
@@ -266,7 +267,6 @@ function module(p: Pen, id: string, w: number, h: number): void {
       }
       return;
     case 's_cells':
-    case 's_bank':
     case 's_core':
       fill(id === 's_core' ? '#c9a15a' : '#7f8b96', id === 's_core' ? '#5e4015' : '#343b42');
       rr(ctx, -w / 2, -h / 2, w, h, h * 0.12);
@@ -282,7 +282,6 @@ function module(p: Pen, id: string, w: number, h: number): void {
       }
       return;
     case 'o_fat':
-    case 'o_fat_l':
     case 'o_chemo':
       fill(id === 'o_chemo' ? '#d79a6a' : '#e3c98a', id === 'o_chemo' ? '#6a2f1c' : '#8a6a35');
       ctx.beginPath();
@@ -381,7 +380,7 @@ function module(p: Pen, id: string, w: number, h: number): void {
       }
       return;
     default:
-      return;
+      minerModule(p, id, w, h);
   }
 }
 

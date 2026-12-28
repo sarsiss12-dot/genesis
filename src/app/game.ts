@@ -2,6 +2,7 @@
  * Technical demo application: wires the local session, fixed-step clock,
  * renderer, camera, gestures, HUD and details panel together (F0-06).
  */
+import { isSmall } from '../sim/approach';
 import { BODY_KIND_LABEL, BUILDING_FUNCTION, bodyLabel, LAYER_LABEL, unitStateText } from './labels';
 import { POOL_LABEL, TECH } from '../sim/research';
 import { roughAtmosphere, skyFn } from '../sim/sky';
@@ -253,6 +254,8 @@ export class Game {
       this.selection = { kind: 'body', bodyId: g.bodyId };
       this.flyTo(g.bodyId, this.bodyZoom(g.bodyId));
     } else if (g.to === 'space') this.hudUi.openSpace();
+    else if (g.to === 'mine') this.hudUi.openMines(g.bodyId);
+    else if (g.to === 'sky') this.toSky(g.bodyId);
     else if (g.to === 'tech') {
       if (TECH.has(g.tech)) this.toResearch(g.tech);
     } else if (g.panel === 'research') this.toResearch();
@@ -610,6 +613,7 @@ export class Game {
         selectedUnit: this.selectedUnit,
         selectedSector: this.selection?.kind === 'sector' ? this.selection : null,
         selectedPlace: this.selectedSector(),
+        selectedBody: this.lock?.bodyId ?? this.flight?.targetId ?? null,
         flashes: this.flashes,
         art: this.art,
         pxScale: this.size.sx,
@@ -802,8 +806,9 @@ export class Game {
       } else if (e.type === 'finalDone' && e.stateId === this.player) {
         this.toast(`Nihai emir tamam: ${e.count}${e.material ? ` t ${MATERIAL_LABEL[e.material].toLocaleLowerCase('tr')}` : ' araç'}`);
       } else if (e.type === 'flightResult' && e.stateId === this.player) {
-        const to = e.body === undefined ? '' : (this.state.bodies.find((b) => b.id === e.body)?.name ?? '');
-        if (e.op === 'land' && e.outcome === 'done') this.toast(`${this.craftLabel(e.unitId)}: ${to} yüzeyine indi`);
+        const aim = this.state.bodies.find((b) => b.id === e.body);
+        const to = e.body === undefined ? '' : (aim?.name ?? '');
+        if (e.op === 'land' && e.outcome === 'done') this.toast(`${this.craftLabel(e.unitId)}: ${aim && isSmall(aim) ? `${to} zeminine tutundu` : `${to} yüzeyine indi`}`);
         else if (e.op === 'transfer' && e.outcome === 'done') this.toast(`${this.craftLabel(e.unitId)}: ${to} yörüngesine girdi`);
         else this.toast(`${this.craftLabel(e.unitId)}: ${{ done: 'manevra tamamlandı', missed: 'manevra hedefe ulaşmadı', cancelled: 'manevra iptal edildi', power: 'enerji bitti, manevra yarım kaldı', lost: 'araç yüzeye çarptı' }[e.outcome]}`);
       } else if (e.type === 'craftFrame' && e.stateId === this.player) {
@@ -813,6 +818,12 @@ export class Game {
         const text = `${this.craftLabel(e.unitId)}: ${{ powerLow: 'enerji azaldı, güç tasarrufuna geçti (algılayıcı kapalı)', powerOut: 'enerjisi bitti, komuta kapandı', storesLow: 'kumanya azalıyor', storesOut: 'kumanya bitti, sağlık düşüyor', lifeLost: 'araçta hayatta kalan yok' }[e.alarm]}`;
         if (e.alarm === 'powerLow') this.note(text);
         else this.toast(text);
+      } else if (e.type === 'craftWork' && e.stateId === this.player) {
+        const ore = e.res ? MATERIAL_LABEL[e.res].toLocaleLowerCase('tr') : '';
+        this.note(`${this.craftLabel(e.unitId)}: ${{ surveyed: `${this.state.bodies.find((b) => b.id === e.body)?.name ?? ''} yörüngeden tarandı`, scanned: `${this.state.bodies.find((b) => b.id === e.body)?.name ?? ''} zemini okundu`, full: `yük hazır (${ore})`, exhausted: `${ore} yatağı bu karoda bitti` }[e.what]}`);
+      } else if (e.type === 'mineRun' && e.stateId === this.player) {
+        const from = this.state.bodies.find((b) => b.id === e.body)?.name ?? '';
+        this.toast({ delivered: `${from}: ${e.t} t cevher depoya boşaltıldı`, done: `${from} maden görevi bitti · toplam ${e.t} t teslim`, lost: `${from} maden görevi kesildi: araç kayıp · toplam ${e.t} t teslim edilmişti` }[e.what]);
       } else if (e.type === 'unitStalled') {
         this.note(`Birim ${e.unitId} durdu: ${blockedText(e.reason)}`);
       } else if (e.type === 'exploreDone') {

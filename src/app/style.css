@@ -1954,6 +1954,17 @@ canvas.grade { filter: contrast(1.07) saturate(1.12) brightness(0.98); }
 .sp-flow progress { flex: 1 1 80px; min-width: 60px; height: 10px; }
 .sp-flow .sp-ok { color: #a9d8a4; font-size: 12px; }
 .sp-flow .sp-no { color: #ffb4a0; font-size: 12px; }
+.mine-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 4px 0; }
+.mine-pick select { flex: 1 1 150px; min-width: 0; max-width: 100%; min-height: 32px; }
+.mine-pick button { min-width: 38px; min-height: 34px; }
+.mine-check { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+.mine-check input { width: 20px; height: 20px; flex: none; }
+.sp-flow small.mine-lode { display: block; margin: 2px 0; overflow-wrap: anywhere; }
+.sp-flow button[data-role="mines-new"], .sp-flow button[data-role="mines-start"], .sp-flow button[data-role="mines-check"] { min-height: 36px; }
+.card .mine-work { display: grid; gap: 4px; margin: 4px 0; }
+.card .mine-work p { margin: 0; }
+.card .mine-work button { min-height: 34px; }
+.card .mine-lode { flex-wrap: wrap; gap: 4px 8px; overflow-wrap: anywhere; }
 .card .mission { display: grid; gap: 4px; margin-top: 4px; }
 .card .mission > button, .card .mission-row > button, .card .mission-node > button { min-height: 34px; }
 .card .mission-row { display: flex; flex-wrap: wrap; gap: 4px; }

@@ -316,6 +316,8 @@ export interface PoliticalState {
    * below the normal reach are only a signal. Like `deep` it records work done: a technology alone adds nothing.
    */
   deepest?: KnownMap;
+  /** ASTEROİT-1: tiles of small bodies whose depth was sounded by radar from a low orbit: only whether something lies there. */
+  sounded?: KnownMap;
   /**
    * K2-1: discovery registry: the first identification of each resource by this state. `tick` -1:
    * known from the start (or before the registry existed), never announced. Private to the state.

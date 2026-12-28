@@ -26,7 +26,7 @@ import { findBody } from './orbit';
 import { aiClaim, oreAhead, routeDepot, surfaceWay, thinOre } from './claim';
 import { buildPreview, isAssayed, lowMark, minableFor, suggestBuild } from './economy';
 import { deepScanCmd } from './advice';
-import { spaceSteps } from './aiSpace';
+import { spaceSteps, stoneNeed, stoneSteps } from './aiSpace';
 import { deepStep } from './aiDeep';
 import { suggestFit } from './fitOrders';
 import { canCrossBuild, closePrereqs, LAB_TYPES, suggestResearch, teamsOf } from './research';
@@ -232,6 +232,8 @@ export function aiCommands(state: GameState): Envelope[] {
       if (!need.size) for (const b of bottlenecks(state, st, flowsOf)) for (const id of techPath(st, [b.tech])) need.add(id);
       // KOMPLEKS-3: a full complex with free ground beside it waits only for the wider hull.
       if (!need.size) for (const id of closePrereqs(new Set(widthNeed(state, st)))) if (!hasTech(st, id)) need.add(id);
+      // ASTEROİT-1: a measured stone at the door is worth the way to it, after everything the ground needs.
+      if (!need.size) for (const id of closePrereqs(new Set(stoneNeed(state, st)))) if (!hasTech(st, id)) need.add(id);
       const sim = structuredClone(rs);
       const free = rs.projects.length < teamsOf(rs);
       const idle = free ? idleTechs(state, st) : new Set<string>();
@@ -249,7 +251,7 @@ export function aiCommands(state: GameState): Envelope[] {
     // UZAY-ARAÇ-1: once a day, after everything the ground needs.
     if (Math.floor(state.tick / AI_PERIOD_TICKS) % (1440 / AI_PERIOD_TICKS) === 2)
       for (const col of st.life!.colonies) {
-        const next = mine.length < AI_BUDGET ? spaceSteps(state, st, col, flowsOf(col)).find((cmd) => validateCommand(state, { issuer: st.id, cmd }).ok && !(cmd.type === 'build' && mine.some((e) => e.cmd.type === 'build' && e.cmd.bodyId === cmd.bodyId && e.cmd.sector === cmd.sector))) : undefined;
+        const next = mine.length < AI_BUDGET ? [...spaceSteps(state, st, col, flowsOf(col)), ...stoneSteps(state, st, col, flowsOf(col))].find((cmd) => validateCommand(state, { issuer: st.id, cmd }).ok && !(cmd.type === 'build' && mine.some((e) => e.cmd.type === 'build' && e.cmd.bodyId === cmd.bodyId && e.cmd.sector === cmd.sector))) : undefined;
         if (next) mine.push({ issuer: st.id, cmd: next });
       }
     out.push(...mine);

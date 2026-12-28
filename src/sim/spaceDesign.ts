@@ -247,9 +247,9 @@ export function spaceTemplates(state: GameState, st: PoliticalState, body: Body 
   };
   const air = (body?.atmosphereKm ?? 0) > 0;
   const bio = style === 'biological';
-  // Who lives on the water comes home to the water.
+  // Who has water of its own comes home to the water: the floats bear dry ground as well.
   const own = body?.sectors.filter((q) => q.owner === st.id) ?? [];
-  const feet = body && own.length && own.every((q) => isOcean(body, q)) ? f.floats : f.legs;
+  const feet = body && own.some((q) => isOcean(body, q)) ? f.floats : f.legs;
   return [
     probe('sp_orbit', 'ucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez', f.small, []),
     probe('sp_land', bio ? 'ayaklı insansız sonda: kalkış karnı yörüngede kopar, hafif gövde bir uyduya iner; tek yönlüdür' : 'ayaklı insansız sonda: bir uyduya gidip inecek itkisi kalır; tek yönlüdür', bio ? f.kick : f.small, [f.legs]),

@@ -24,6 +24,7 @@ import { runL1 } from './l1.e2e.mjs';
 import { runB1 } from './b1.e2e.mjs';
 import { runB2 } from './b2.e2e.mjs';
 import { runYersecB, runYersecC, runYersecD, runYersecE } from './yersec.e2e.mjs';
+import { runAstNat } from './ast.e2e.mjs';
 import { runOrbit } from './yorunge.e2e.mjs';
 import { runUza1, runUza1b, runUza1c, runUza1d, runUzaNat } from './uza1.e2e.mjs';
 import { runL11 } from './l11.e2e.mjs';
@@ -270,6 +271,8 @@ export async function runUi(baseUrl, outDir) {
     yersecc: () => runYersecC(browser, baseUrl, outDir, check),
     yersecd: () => runYersecD(browser, baseUrl, outDir, check),
     yersece: () => runYersecE(browser, baseUrl, outDir, check),
+    // ASTEROİT-1: from an ordinary start to ore of an asteroid in the own stores, twice.
+    astnat: () => runAstNat(browser, baseUrl, outDir, check),
   };
   const only = process.env.UI_PART?.split(',');
   try {

@@ -44,6 +44,8 @@ import { costRow, goTo } from './materialLink';
 import { newUnitsUi, renderUnitsDrawer, unitsSig, type UnitsUi } from './unitsDrawer';
 import { powerMode } from '../sim/spaceflight';
 import { layoutSystem, renderTime } from './scale';
+import { newMineUi } from './minePanel';
+import { mineKey } from './mineWork';
 import { craftName, energyLine, probeTelemetry, renderOrbitCard, renderSpaceTile } from './orbitPanel';
 
 const RES: readonly { kind: ResKind; label: string; icon: IconName }[] = [
@@ -646,6 +648,14 @@ export class Hud {
     this.openModule('vehicles', true);
   }
 
+  /** ASTEROİT-1: the mining runs, with a target chosen when the way there started from one. */
+  openMines(bodyId?: Id): void {
+    const { mine } = this.vehicleUi.space;
+    mine.open = true;
+    if (bodyId !== undefined) Object.assign(mine, newMineUi(), { open: true, form: true, to: bodyId });
+    this.openSpace();
+  }
+
   /** K2-2: an outpost on a neighbouring free tile: price and time before the tap, progress and cancel after it. */
   private claimRow(c: HTMLElement, body: Body, sector: number): void {
     const g = this.game;
@@ -926,7 +936,7 @@ export class Hud {
     const probe = p?.kind === 'unit' ? s.units.find((u) => u.id === p.unitId && u.owner === g.player && u.spaceflight) : undefined;
     const probeBody = probe && s.bodies.find((b) => b.id === probe.bodyId);
     const flight = probe?.spaceflight;
-    const flightKey = flight ? `${flight.ascentS !== undefined}:${!!flight.impact}:${!!flight.burn}:${!!flight.plan}:${probe.bodyId}:${flight.mission?.nodes.length}:${!!flight.land}:${!!flight.landed}:${flight.result?.tick}:${flight.powerWh === undefined ? '' : powerMode(flight)}:${meSt?.research?.done.includes('C_ORBIT')}` : String(Math.floor(s.tick / 60));
+    const flightKey = flight ? `${flight.ascentS !== undefined}:${!!flight.impact}:${!!flight.burn}:${!!flight.plan}:${probe.bodyId}:${flight.mission?.nodes.length}:${!!flight.land}:${flight.landed ? `${flight.landed.sector}${mineKey(probe, meSt)}` : ''}:${flight.result?.tick}:${flight.powerWh === undefined ? '' : powerMode(flight)}:${meSt?.research?.done.includes('C_ORBIT')}` : String(Math.floor(s.tick / 60));
     const key = show ? `${JSON.stringify(p)}:${flightKey}:${g.selectedUnit}:${this.overlays.survey}${g.viewLayer}:${own ? this.tile.key(own.bodyId, own.index) : ''}` : '';
     if (show && probe && probeBody) {
       const telemetry = this.cardEl.querySelector<HTMLElement>('[data-role="probe-telemetry"]');

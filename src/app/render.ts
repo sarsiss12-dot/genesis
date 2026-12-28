@@ -44,6 +44,8 @@ export type ViewLayer = 'surface' | 'underground' | 'orbit';
 import { knownLayout } from './skySpot';
 import { atmosphereVisualRadius, layerVisualRadius, layoutSystem, meteorView, systemDistance, speciesSwims, unitAnchor, type VisualBody } from './scale';
 import { drawCraftDot, drawFlight } from './orbitRender';
+import { isSmall } from '../sim/approach';
+import { asSign, cometTail, drawStones, type StoneSpot, type StoneStats } from './stoneArt';
 
 const TAU = Math.PI * 2;
 
@@ -106,6 +108,8 @@ export interface RenderOptions {
   now: number;
   selectedUnit: Id | null;
   selectedSector: { bodyId: Id; index: number } | null;
+  /** ASTEROİT-1: the body followed or chosen: its sign is never joined under another's name. */
+  selectedBody?: Id | null;
   /** The tile of whatever is selected on the ground (a tile or a building on it). */
   selectedPlace?: { bodyId: Id; index: number } | null;
   flashes: Flash[];
@@ -206,6 +210,8 @@ export interface RenderStats {
   mines?: { tiles: number; marks: number; active: number };
   /** UZAY-ARAÇ-1.1: fans of observatories, known bodies in them, tiles of other bodies marked as seen now. */
   sky?: SkyStats;
+  /** ASTEROİT-1: signs of small bodies, those joined to another one, pebbles, signs of own runs. */
+  stones?: StoneStats;
   /** YERSEC-04: "?" marks and the things they stand for. */
   traces?: { marks: number; things: number };
   damaged?: number;
@@ -261,8 +267,11 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
 
   // Orbit lines (only measured orbits are drawn).
   ctx.lineWidth = 1;
+  // Of a crowded belt only the chosen orbits are drawn: hundreds of rings would hide the system.
+  const dense = state.bodies.filter((b) => isSmall(b) && sky(b) >= 3).length > 16;
   for (const b of state.bodies) {
     if (!b.orbit || b.kind === 'star' || sky(b) < 3) continue;
+    if (dense && isSmall(b) && b.id !== opts.selectedBody) continue;
     const parentBody = b.orbit.parentId == null ? undefined : state.bodies.find((x) => x.id === b.orbit!.parentId);
     if (parentBody && sky(parentBody) < 3) continue;
     const parent = b.orbit.parentId === null ? { x: 0, y: 0, r: 0 } : layout.get(b.orbit.parentId)!;
@@ -289,6 +298,7 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
     if (selected && b && vis && (b.kind === 'star' || sky(b) >= 3)) drawFlight(ctx, cam, state, layout, b, vis, selected, opts.now);
   }
 
+  const stones: StoneSpot[] = [];
   for (const b of state.bodies) {
     const vis = layout.get(b.id)!;
     const sp = cam.worldToScreen(vis);
@@ -301,6 +311,11 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
     if (b.kind === 'star') {
       drawStar(ctx, sp.x, sp.y, sr);
       continue;
+    }
+    // A mere shadow is not told to be a stone: it is drawn like any other dark spot.
+    if (isSmall(b) && lv > 1) {
+      stones.push({ body: b, x: sp.x, y: sp.y, r: sr, level: lv, ...cometTail(b, t, nearestStarDir(vis, stars.map((s) => layout.get(s.id)!)), cam.rot) });
+      if (asSign(b, sr)) continue;
     }
     if (lv < 3) {
       drawSilhouette(ctx, sp.x, sp.y, sr, lv === 2 ? b.name : null);
@@ -315,6 +330,10 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
     drawBody(ctx, state, b, rv, sp.x, sp.y, sr, light, stateColor, opts, stats, t);
   }
 
+  if (layer !== 'underground') {
+    const drawn = drawStones(ctx, state, stones, { viewer: opts.viewer ?? null, selected: opts.selectedBody ?? null, activity: !!opts.activity, width, height, hidden: underHud, boxes: labelBoxes });
+    if (drawn) stats.stones = drawn;
+  }
   if (layer !== 'underground' && (opts.activity || opts.ghost?.sky)) {
     const seen = drawSky(ctx, state, {
       cam, layout, hidden: underHud,

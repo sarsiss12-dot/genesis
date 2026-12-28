@@ -17,7 +17,7 @@ import { preflight } from './probeFlight';
 import { hasTech } from './researchState';
 import { skyLevel } from './sky';
 import { availableDeltaV, powerMode, type FlightResult, type Spaceflight } from './spaceflight';
-import { groundIssue, parkingKm, planMission, type PlanResult, type Style } from './transfer';
+import { groundIssue, parkingKm, planMission, softKg, type PlanResult, type Style } from './transfer';
 import type { Body, GameState, Id, PoliticalState, Unit } from './types';
 import { clearRoom, READY_MAX, takeBack } from './yard';
 
@@ -254,10 +254,16 @@ export function homeSite(st: PoliticalState | undefined, s: Spaceflight, home: B
   let best: { sector: number; mark: number } | null = null;
   for (const q of home.sectors) {
     if (q.owner !== st.id || groundIssue(s, home, q.index)) continue;
-    const mark = restPlace(home, q.index).slope + ((q.buildings.storage ?? 0) || q.centre ? 0 : 1) + (loadT > 0 && col && clearRoom(st, home, col, q.index) < loadT ? 3 : 0);
+    const mark = restPlace(home, q.index).slope + ((q.buildings.storage ?? 0) || q.centre ? 0 : 1) + (loadT > 0 && col && clearRoom(st, home, col, q.index) < loadT ? 3 : 0) + (softKg(s, home, q.index) < s.dryKg ? 9 : 0);
     if (!best || mark < best.mark) best = { sector: q.index, mark };
   }
   return best && best.sector;
+}
+/** ASTEROİT-1: most tonnes with which a craft of this empty weight still lands softly on some own ground of the home world. */
+export function softLoad(st: PoliticalState, s: Spaceflight, emptyKg: number, home: Body): number {
+  let most = 0;
+  for (const q of home.sectors) if (q.owner === st.id && !groundIssue(s, home, q.index)) most = Math.max(most, softKg(s, home, q.index));
+  return Math.max(0, Math.floor((most - emptyKg) / 1000));
 }
 /** Whether a craft that has arrived could come back to an orbit round `home` with what is left in its tank: flown, not guessed. */
 export function returnOf(state: GameState, st: PoliticalState | undefined, end: Fly, home: Body): Return {

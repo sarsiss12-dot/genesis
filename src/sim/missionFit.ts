@@ -7,7 +7,7 @@ import { sectorCenter } from './coords';
 import { isSmall } from './approach';
 import { hasLife } from './craft';
 import { launchElevation } from './yard';
-import { landingSite, loadFor, planUnit, returnOf, targets, type Return } from './missionOrders';
+import { landingSite, loadFor, planUnit, returnOf, targets, type Return, softLoad } from './missionOrders';
 import { timeAt } from './orbit';
 import { craftEnvironment, preflight, probeAtSite } from './probeFlight';
 import { climbFit, kitOf, sizesOf, spaceStats, spaceTemplates, type SpaceTemplate, type SpaceTemplateId } from './spaceDesign';
@@ -27,6 +27,9 @@ export interface Ability {
   landBack?: Leg;
   /** ASTEROİT-1: tonnes a miner brings home from a small body and sets down there (0: comes back empty or not at all). */
   loadT?: number;
+  /** Hours to that orbit and home again, as flown in the trial. */
+  outH?: number;
+  backH?: number;
 }
 type Spec = Pick<Build, 'parts' | 'style' | 'mats' | 'pieces'>;
 const legOf = (s: Spaceflight): Leg => ({ ok: true, leftKg: s.fuelKg, leftKms: availableDeltaV(s.dryKg, s.fuelKg, s.kit?.exhaustKms ?? 5) });
@@ -54,22 +57,27 @@ export function abilityOf(state: GameState, st: PoliticalState, from: Body, d: S
   const go = planUnit(state, st, unit, { body: target.id, op: 'orbit', altitudeKm });
   if (!go.ok) return { ...out, orbit: { ok: false, why: go.reason } };
   out.orbit = { ...legOf(go.end.s), ...(go.wide ? { wide: true as const } : {}) };
+  out.outH = go.totalS / 3600;
   const home = returnOf(state, st, go.end, from);
   out.orbitBack = back(home);
+  if (home.ok) out.backH = home.hours;
   if (kit.drill && isSmall(target)) {
     const r = home;
-    // What the way down, the hold and the way up again take is little there, but not nothing.
-    out.loadT = r.ok && (r.lands !== undefined || from.atmosphereKm <= 0) ? loadFor({ ...go.end.s, fuelKg: Math.max(0, go.end.s.fuelKg - 250) }, r.needKms, Math.floor(q.cargoKg / 1000)) : 0;
+    // The way down and up again takes some hundred kilograms, and so does a hop when the first tile holds nothing of use.
+    out.loadT = r.ok && (r.lands !== undefined || from.atmosphereKm <= 0) ? loadFor({ ...go.end.s, fuelKg: Math.max(0, go.end.s.fuelKg - GROUND_KG) }, r.needKms, Math.min(Math.floor(q.cargoKg / 1000), from.atmosphereKm > 0 ? softLoad(st, go.end.s, go.end.s.dryKg, from) : Infinity)) : 0;
   }
   const site = landingSite(st, target);
   if (target.surfaceKind === 'rocky' && site === null) return { ...out, land: { ok: false, why: 'yüzeyi görülmedi: önce bir yörünge sondası haritalamalı' } };
   const down = planUnit(state, st, unit, { body: target.id, op: 'land', altitudeKm, ...(site === null ? {} : { sector: site }) });
   if (!down.ok) return { ...out, land: { ok: false, why: down.reason } };
   out.land = legOf(down.end.s);
-  // Letting go of a small body is a matter of metres a second: the way home is the one from its orbit.
+  // Letting go of a small body takes little: the way home is the one from its orbit.
   out.landBack = isSmall(target) ? out.orbitBack : back(returnOf(state, st, down.end, from));
   return out;
 }
+
+/** Propellant (kg) that work on a small body takes: setting down, one hop to another tile, lifting off (flown: 160–230 m/s a time). */
+const GROUND_KG = 1100;
 
 export type Job = 'orbit' | 'land' | 'return';
 /** Whether a design does a job: the first thing that is missing, or null. Without a target the job is an orbit round home. */

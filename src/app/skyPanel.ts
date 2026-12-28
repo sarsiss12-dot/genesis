@@ -16,6 +16,8 @@ import { roundSig } from '../sim/knowledge';
 import { SOLVENT_LABEL } from '../sim/species';
 import { SCIENCE_POOLS, type Body, type GameState, type Id, type PoliticalState } from '../sim/types';
 import { icon } from './icons';
+import { isSmall } from '../sim/approach';
+import { familyName, ROCK_LABEL } from '../sim/smallBodies';
 import { BODY_KIND_LABEL } from './labels';
 import { goTo } from './materialLink';
 import { layoutSystem, renderTime } from './scale';
@@ -338,7 +340,7 @@ function targetCard(box: HTMLElement, state: GameState, st: PoliticalState, b: B
   const c = chartOf(state, st).bodies.find((x) => x.id === b.id)!;
   drawBody(pic, c, 0, 0, 20);
   card.appendChild(el('h4', undefined, lv === 1 ? 'Bilinmeyen uydu' : b.name));
-  card.appendChild(el('p', 'rs-state', `${lv === 1 ? 'Karanlık silüet' : BODY_KIND_LABEL[b.kind]} · ${t?.read ? 'uzaktan tanındı' : SKY_LABEL[lv]}`)).dataset.role = 'sky-state';
+  card.appendChild(el('p', 'rs-state', `${lv === 1 ? 'Karanlık silüet' : lv >= 3 && isSmall(b) ? familyName(b) : BODY_KIND_LABEL[b.kind]} · ${t?.read ? 'uzaktan tanındı' : SKY_LABEL[lv]}`)).dataset.role = 'sky-state';
   if (!t) card.appendChild(el('p', undefined, 'Yerinde biliniyor: uzaktan gözlem yeni bir şey öğretmez.'));
   else {
     const acts = card.appendChild(el('div', 'rs-acts'));
@@ -383,18 +385,23 @@ function targetCard(box: HTMLElement, state: GameState, st: PoliticalState, b: B
   }
   if (lv >= 3) {
     fact('Yarıçap', `${b.radiusKm.toLocaleString('tr-TR')} km`);
-    if (b.orbit) fact('Yörünge', `${roundSig(b.orbit.radiusKm / 1e6, 3).toLocaleString('tr-TR')} milyon km · ${roundSig(b.orbit.periodS / 86400, 3).toLocaleString('tr-TR')} gün`);
+    if (b.orbit) {
+      const far = b.orbit.radiusKm >= 1e6 ? `${roundSig(b.orbit.radiusKm / 1e6, 3).toLocaleString('tr-TR')} milyon km` : `${roundSig(b.orbit.radiusKm, 3).toLocaleString('tr-TR')} km`;
+      fact('Yörünge', `${far} · ${roundSig(b.orbit.periodS / 86400, 3).toLocaleString('tr-TR')} gün`);
+    }
     const mapped = st.mapped?.[String(b.id)]?.length ?? 0;
     if (lv === 3) fact('Yüz haritası', b.sectors.length ? `${mapped}/${b.sectors.length} karo (kaba)` : 'katı yüzeyi yok');
     const r = t?.read ? remoteReading(b) : null;
     if (r) {
       fact('Sıcaklık', `≈ ${r.tempK} K (${r.tempK - 273} °C)`);
       fact('Atmosfer', r.pressureMbar > 0 ? `≈ ${r.pressureMbar.toLocaleString('tr-TR')} mbar` : 'yok');
+      if (r.rock) fact('Yapı', ROCK_LABEL[r.rock]);
       fact('Yüzey', r.ground === 'gas' ? 'gaz' : r.liquid ? `kaya · sıvı: ${(SOLVENT_LABEL as Record<string, string>)[r.liquid] ?? r.liquid}` : 'kaya · sıvı yok');
     }
   }
-  if (t) card.appendChild(el('p', 'hint', 'Yatak, canlı ve arazi buradan okunamaz: yerinde numune gerekir.')).dataset.role = 'sky-limit';
+  if (t) card.appendChild(el('p', 'hint', isSmall(b) ? 'Yapısı ancak sınıf olarak okunur: hangi karoda ne kadar cevher olduğunu yerinde tarama söyler.' : 'Yatak, canlı ve arazi buradan okunamaz: yerinde numune gerekir.')).dataset.role = 'sky-limit';
   if (lv >= 3 && b.kind !== 'star') a.btn('Haritada göster', `${b.name} cismine git`, () => goTo({ to: 'body', bodyId: b.id }), card, 'sky-map');
+  if (lv >= 3 && isSmall(b)) a.btn('Maden görevi ›', `${b.name} için maden görevi kur`, () => goTo({ to: 'mine', bodyId: b.id }), card, 'sky-mine');
 }
 
 function sitesCard(box: HTMLElement, state: GameState, st: PoliticalState, u: SkyUi, rep: SkyReport, a: Acts): void {

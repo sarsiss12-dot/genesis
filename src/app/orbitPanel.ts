@@ -1,5 +1,6 @@
 import type { Envelope } from '../sim/commands';
 import { isOcean, sectorOf } from '../sim/coords';
+import { isSmall } from '../sim/approach';
 import { TICK_SECONDS } from '../sim/constants';
 import { atan2Turns, wrapTurns } from '../sim/dmath';
 import { meanW, STORES_LOW_DAYS } from '../sim/craft';
@@ -52,8 +53,8 @@ const fmt = (x: number, digits = 0) => x.toLocaleString('tr-TR', { maximumFracti
 
 export function probeStatus(unit: Unit, body: Body): string {
   const craft = unit.spaceflight!;
-  if (craft.landed) return craft.landed.liquid ? 'Yüzüyor' : 'İndi';
-  if (craft.land) return 'İniş';
+  if (craft.landed) return isSmall(body) ? 'Tutundu' : craft.landed.liquid ? 'Yüzüyor' : 'İndi';
+  if (craft.land) return isSmall(body) ? 'Yaklaşıyor' : 'İniş';
   return craft.ascentS !== undefined ? 'Kalkış' : body.kind === 'star' && !craft.burn ? 'Gezegenler arası' : STATUS[flightStatus(craft, flightEnvironment(body))];
 }
 

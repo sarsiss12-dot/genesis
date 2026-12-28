@@ -11,6 +11,10 @@ import { findBody, timeAt } from '../sim/orbit';
 import { availableDeltaV, flightOrbit, powerReport, type Spaceflight } from '../sim/spaceflight';
 import { parkingKm, type Plan, type Style } from '../sim/transfer';
 import type { Body, GameState, Id, Unit } from '../sim/types';
+import { isSmall } from '../sim/approach';
+import { skyLevel } from '../sim/sky';
+import { surveys, unsurveyed } from '../sim/spaceMining';
+import { renderMineWork, signText } from './mineWork';
 import { showPreview } from './orbitRender';
 
 type Way = { style: Style | 'own'; nodes: FlightNode[]; goal?: Goal; look: Forecast; back?: Return };
@@ -92,14 +96,24 @@ function fill(box: HTMLElement, c: MissionCtx, draw: () => void): void {
   const send = (cmd: Envelope['cmd']) => c.submit({ issuer: owner, cmd });
   const base = () => ({ type: 'orbit' as const, unitId: unit.id, atTick: state.tick });
   if (s.landed) {
-    el(box, 'p', '', `${here.name} · s${s.landed.sector} üzerinde duruyor${s.landed.liquid ? ' (yüzüyor)' : ''} · iniş hızı ${fmt(s.landed.speedMs, 1)} m/s`, 'mission-landed');
+    const small = isSmall(here);
+    if (small) el(box, 'p', '', `${here.name} · s${s.landed.sector} zeminine tutunuyor · temas hızı ${fmt(s.landed.speedMs, 1)} m/s`, 'mission-landed');
+    else el(box, 'p', '', `${here.name} · s${s.landed.sector} üzerinde duruyor${s.landed.liquid ? ' (yüzüyor)' : ''} · iniş hızı ${fmt(s.landed.speedMs, 1)} m/s`, 'mission-landed');
+    if (small) renderMineWork(box, state, owner, unit, c.submit);
     const up = liftoffIssue(state, unit);
     button(box, 'mission-liftoff', 'Yeniden kalk', () => send({ ...base(), op: 'liftoff' }), up);
     if (up) el(box, 'small', 'hint', `Kalkış: ${up}`, 'mission-liftoff-why');
+    if (small) return;
     const rec = recoverIssue(state, st, unit);
     button(box, 'mission-recover', 'Tersaneye al ve yükü boşalt', () => send({ ...base(), op: 'recover' }), rec);
     if (rec) el(box, 'small', 'hint', `Boşaltma: ${rec}`, 'mission-recover-why');
     return;
+  }
+  if (surveys(unit, here)) {
+    const left = unsurveyed(st, here).length;
+    const signs = signText(state, st, here);
+    el(box, 'p', left ? 'hint' : 'sp-ok', left ? `Yörüngeden tarıyor: ${here.sectors.length - left}/${here.sectors.length} karo` : `Yörünge taraması tamam: ${here.sectors.length} karo`, 'mission-survey');
+    if (signs) el(box, 'small', 'hint', signs, 'mission-signs');
   }
   if (s.mission) {
     const g = s.mission.goal;
@@ -174,8 +188,8 @@ function choose(box: HTMLElement, c: MissionCtx, ui: Ui, draw: () => void): void
     ui.sector = null;
     change();
   };
-  const unseen = state.bodies.filter((b) => b.kind !== 'star' && b.kind !== 'asteroid' && !list.includes(b)).length;
-  if (unseen) el(box, 'small', 'hint', 'Listede olmayan gövdenin yörüngesi ölçülmedi: gözlemevi veya yakın geçiş gerekir.', 'mission-unmeasured');
+  const unseen = state.bodies.filter((b) => b.kind !== 'star' && skyLevel(st, b) > 0 && !list.includes(b)).length;
+  if (unseen) el(box, 'small', 'hint', 'Bilinen ama listede olmayan gövdenin yörüngesi ölçülmedi: gözlemevi veya yakın geçiş gerekir.', 'mission-unmeasured');
   const body = list.find((b) => b.id === ui.body);
   if (!body) return;
   const ops = el(box, 'div', 'mission-row');

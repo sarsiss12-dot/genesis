@@ -41,6 +41,8 @@ export interface DepositKnowledge {
   items: DepositItem[];
   /** Scanned underground only: anonymous signal of what lies below the reach of the scan (absent: none). */
   below?: 1 | 2 | 3;
+  /** Detected only: sounded from orbit (small bodies), not seen at the surface. */
+  radar?: true;
 }
 
 /** Official chemical symbols (molecules as formulas; silicate rock mix as a labelled symbol). */
@@ -127,6 +129,8 @@ function analysed(st: PoliticalState, bodyId: Id, sector: number): boolean {
 export function depositKnowledge(state: Pick<GameState, 'states'>, viewer: Id | null | undefined, body: Body, sec: Pick<Sector, 'index' | 'surface' | 'underground' | 'owner'>, layer: 'surface' | 'underground' = 'surface'): DepositKnowledge {
   const me = stateOf(state, viewer);
   const map = layer === 'surface' ? sec.surface : sec.underground;
+  // Ice on a small body is seen at once and is no sign of an ore.
+  const signal = (m: ResourceMap) => signalOf(body.kind === 'asteroid' ? { ...m, water: 0 } : m);
   const all = (exact: boolean): DepositItem[] =>
     RESOURCES.filter((r) => (map[r] ?? 0) > 0 && (layer === 'surface' || buriedRead(me!, body, sec.index, r)))
       .map((r) => ({ resource: r, amount: exact ? map[r]! : roughTonnes(map[r]!), exact }))
@@ -136,12 +140,12 @@ export function depositKnowledge(state: Pick<GameState, 'states'>, viewer: Id | 
   if (!me.known && !me.assayed) return { level: 'measured', signal: 0, items: all(true) };
   if (me.known && !isKnown(me, body.id, sec.index)) return { level: 'unknown', signal: 0, items: [] };
   if (layer === 'underground') {
-    if (!me.deep?.[String(body.id)]?.includes(sec.index)) return { level: 'unknown', signal: 0, items: [] };
-  } else if (!analysed(me, body.id, sec.index)) return { level: 'detected', signal: signalOf(map), items: [] };
+    if (!me.deep?.[String(body.id)]?.includes(sec.index)) return me.sounded?.[String(body.id)]?.includes(sec.index) ? { level: 'detected', signal: signal(map), items: [], radar: true } : { level: 'unknown', signal: 0, items: [] };
+  } else if (!analysed(me, body.id, sec.index)) return { level: 'detected', signal: signal(map), items: [] };
   const precise = hasTech(me, 'B_GEO_SURVEY');
   const items = all(precise);
   if (layer === 'underground') {
-    const below = signalOf(Object.fromEntries(RESOURCES.filter((r) => !items.some((i) => i.resource === r)).map((r) => [r, map[r] ?? 0])));
+    const below = signal(Object.fromEntries(RESOURCES.filter((r) => !items.some((i) => i.resource === r)).map((r) => [r, map[r] ?? 0])));
     if (below > 0) return { level: precise ? 'measured' : 'analysed', signal: 0, items, below: below as 1 | 2 | 3 };
   }
   return { level: precise ? 'measured' : 'analysed', signal: 0, items };
@@ -180,7 +184,7 @@ export function shareText(ppm: number, exact = true): string {
 /** Player-facing text of a deposit reading. */
 export function depositText(k: DepositKnowledge): string {
   if (k.level === 'unknown') return 'bilinmiyor';
-  if (k.level === 'detected') return ['yüzeyde belirti yok', '? zayıf belirti', '? orta belirti', '? güçlü belirti'][k.signal]! + ' (tür için numune analizi gerekir)';
+  if (k.level === 'detected') return [k.radar ? 'radarda belirti yok' : 'yüzeyde belirti yok', '? zayıf belirti', '? orta belirti', '? güçlü belirti'][k.signal]! + (k.radar ? ' (yörünge radarı; tür için derin tarama gerekir)' : ' (tür için numune analizi gerekir)');
   const below = k.below ? `daha derinde ${['', 'zayıf', 'orta', 'güçlü'][k.below]} sinyal (?)` : '';
   if (!k.items.length) return below || 'boş';
   return k.items.map((i) => `${RESOURCE_SYMBOL[i.resource]} ${i.exact ? '' : '~'}${i.amount.toLocaleString('tr-TR')} t`).join(', ') + (below ? ` · ${below}` : '');
