@@ -37,6 +37,22 @@ export interface Eye {
   /** Tile the instrument stands on (null: from the middle, no horizon). */
   sector: number | null;
 }
+/** Outward directions of the tiles of a body, kept for the hour: many instruments look at the same body. */
+const turned = new WeakMap<Body, { t: number; xy: Float64Array }>();
+function outward(b: Body, t: number): Float64Array {
+  const n = b.sectors.length;
+  const old = turned.get(b);
+  if (old && old.t === t && old.xy.length === 2 * n) return old.xy;
+  const spin = rotationAt(b, t);
+  const xy = new Float64Array(2 * n);
+  for (let i = 0; i < n; i++) {
+    const a = sectorCenter(i, n) + spin;
+    xy[2 * i] = cosTurns(a);
+    xy[2 * i + 1] = sinTurns(a);
+  }
+  turned.set(b, { t, xy });
+  return xy;
+}
 /** `glare`: cosine to the star within which light is lost there. */
 export function faceOf(pos: ReadonlyMap<Id, Point>, eye: Eye, to: Body, star: Body | undefined, blockers: readonly Body[], t: number, glare: number): Face {
   const n = to.sectors.length;
@@ -74,6 +90,8 @@ export function faceOf(pos: ReadonlyMap<Id, Point>, eye: Eye, to: Body, star: Bo
   const my = m.y - oy;
   const md = Math.sqrt(mx * mx + my * my);
   if (!(md > to.radiusKm)) return face;
+  // Wholly under the horizon: no tile of it can stand higher than its disc does.
+  if (eye.sector !== null && mx * ux + my * uy + to.radiusKm <= HORIZON * (md - to.radiusKm)) return face;
   const near = blockers.filter((q) => {
     if (q.id === eye.body.id || q.id === to.id) return false;
     const p = pos.get(q.id)!;
@@ -82,11 +100,10 @@ export function faceOf(pos: ReadonlyMap<Id, Point>, eye: Eye, to: Body, star: Bo
     const along = (px * mx + py * my) / md;
     return along > -q.radiusKm && along < md + q.radiusKm && Math.abs(px * my - py * mx) / md < q.radiusKm + to.radiusKm;
   });
-  const spin = rotationAt(to, t);
+  const out = outward(to, t);
   for (let i = 0; i < n; i++) {
-    const a = sectorCenter(i, n) + spin;
-    const nx = cosTurns(a);
-    const ny = sinTurns(a);
+    const nx = out[2 * i]!;
+    const ny = out[2 * i + 1]!;
     const px = m.x + nx * to.radiusKm - ox;
     const py = m.y + ny * to.radiusKm - oy;
     const d = Math.sqrt(px * px + py * py);

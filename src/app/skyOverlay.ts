@@ -22,8 +22,10 @@ let eye: SkyEye | null = null;
 export const skyEye = (): SkyEye | null => eye;
 export const setSkyEye = (e: SkyEye | null): void => void (eye = e);
 
-const cache = new WeakMap<GameState, Map<string, SkyField[]>>();
-/** Fields of a viewer's observatories on a body, every ten game minutes. */
+const cache = new WeakMap<GameState, Map<string, { tick: number; at: number; list: SkyField[] }>>();
+/** Oldest a field may be: ten game minutes, or on a fast clock half an hour if it was made less than this long ago (ms). */
+const FRESH_MS = 400;
+/** Fields of a viewer's observatories on a body, as of a moment ago. */
 export function fieldsOf(state: GameState, viewer: Id | null | undefined, bodyId: Id): SkyField[] {
   const st = viewer == null ? undefined : state.states.find((q) => q.id === viewer);
   if (!st?.life || !st.sky) return [];
@@ -31,13 +33,15 @@ export function fieldsOf(state: GameState, viewer: Id | null | undefined, bodyId
   if (!body?.sectors.some((s) => s.owner === viewer && s.buildings.observatory)) return [];
   let m = cache.get(state);
   if (!m) cache.set(state, (m = new Map()));
-  const key = `${viewer}:${bodyId}:${eye}:${Math.floor(state.tick / 10)}`;
-  let hit = m.get(key);
-  if (!hit) {
-    if (m.size > 8) m.clear();
-    m.set(key, (hit = standingFields(state, st, bodyId, eye, skyReport(state, st))));
-  }
-  return hit;
+  const key = `${viewer}:${bodyId}:${eye}`;
+  const hit = m.get(key);
+  const now = performance.now();
+  const age = hit ? state.tick - hit.tick : Infinity;
+  if (hit && age >= 0 && (age < 10 || (age < 30 && now - hit.at < FRESH_MS))) return hit.list;
+  if (m.size > 8) m.clear();
+  const list = standingFields(state, st, bodyId, eye, skyReport(state, st));
+  m.set(key, { tick: state.tick, at: now, list });
+  return list;
 }
 /** The sky a plan with an observatory would have (null: it has none). */
 export const plannedSky = (state: GameState, st: PoliticalState | undefined, p: { bodyId: Id; sector: number; modules: readonly { type: BuildingType }[] }): SkyField | null =>
@@ -62,7 +66,8 @@ function fan(ctx: CanvasRenderingContext2D, f: SkyField, body: Body, w: SkyPlace
   const r = vis.r * w.cam.zoom;
   if (r < 24) return;
   const cr = w.cam.rot;
-  const a = f.up * TAU + cr;
+  // With the tile as it is drawn now: the field itself may be some minutes old.
+  const a = ((f.sector + 0.5) / body.sectors.length + vis.rotation) * TAU + cr;
   const d = r * w.ground(body, f.sector, r);
   const x = c.x + Math.cos(a) * d;
   const y = c.y + Math.sin(a) * d;
@@ -192,13 +197,28 @@ function faces(ctx: CanvasRenderingContext2D, state: GameState, list: readonly S
   }
   ctx.restore();
 }
+/** Whether anything of the standing fields of a body could be in the picture: a fan over one of its tiles, or another body. */
+function inPicture(state: GameState, b: Body, viewer: Id | null | undefined, w: SkyPlace): boolean {
+  const on = (p: { x: number; y: number }, m: number) => p.x > -m && p.y > -m && p.x < w.cam.width + m && p.y < w.cam.height + m;
+  for (const [id, vis] of w.layout) if (id !== b.id && on(w.cam.worldToScreen(vis), vis.r * w.cam.zoom + 20)) return true;
+  const vis = w.layout.get(b.id);
+  const r = (vis?.r ?? 0) * w.cam.zoom;
+  if (!vis || r < 24) return false;
+  const c = w.cam.worldToScreen(vis);
+  return b.sectors.some((s, i) => {
+    if (s.owner !== viewer || !s.buildings.observatory) return false;
+    const a = ((i + 0.5) / b.sectors.length + vis.rotation) * TAU + w.cam.rot;
+    // Largest fan, and the height a tile may stand above the mean ground.
+    return on({ x: c.x + Math.cos(a) * r, y: c.y + Math.sin(a) * r }, 140 + r * 0.2);
+  });
+}
 /** `plan`: always; the standing ones of the viewer with "Faaliyet": the selected in full, of the others a small fan and what all of them see. */
 export function drawSky(ctx: CanvasRenderingContext2D, state: GameState, w: SkyPlace, o: { plan: SkyField | null; activity: boolean; viewer: Id | null | undefined; selected: { bodyId: Id; index: number } | null }): SkyStats | null {
   const stats: SkyStats = { fans: 0, targets: 0, now: 0 };
   const bodyOf = (id: Id) => state.bodies.find((b) => b.id === id)!;
   if (o.activity) {
     const st = state.states.find((q) => q.id === o.viewer);
-    const all = (st?.life?.colonies ?? []).flatMap((c) => fieldsOf(state, o.viewer, c.bodyId));
+    const all = (st?.life?.colonies ?? []).flatMap((c) => (inPicture(state, bodyOf(c.bodyId), o.viewer, w) ? fieldsOf(state, o.viewer, c.bodyId) : []));
     const sel = o.plan ? undefined : all.find((f) => f.bodyId === o.selected?.bodyId && f.sector === o.selected.index);
     for (const f of all) if (f !== sel && !(o.plan?.bodyId === f.bodyId && o.plan.sector === f.sector)) fan(ctx, f, bodyOf(f.bodyId), w, false, stats);
     if (sel) fan(ctx, sel, bodyOf(sel.bodyId), w, true, stats);

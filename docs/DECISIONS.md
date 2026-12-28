@@ -1106,3 +1106,29 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 
 - YZ, oyuncunun emirleriyle ve aynı bedelle tek bir öncü sonda yapar. Yalnız halkı doymuşsa ve stoku rampanın iki katıysa başlar. Filo, başka gövde ve fırlatıcı seçimi stratejisi yoktur.
 - **Kanıt:** `tests/uzay1e.test.ts`, 12 YZ devletiyle 120 gün: 8'i yörüngeye ulaştı, aç gün ve reddedilen emir 0 (`bench/uzay1/ai-*.json`).
+
+## DEC-0137 · 2026-12-28 · KABUL — Yörünge ve iniş için ayrı sonda (UZAY-ARAÇ-1.1 A)
+
+- **Karar 1:** ilk sonda tek şablon değildir. Yörünge sondası küçük ve ucuzdur; iniş sondası hedef uyduya yetecek yakıtı ve iniş ayağını taşır. Şablon listesi, bilinen hedef için hangisinin yettiğini gerçek planla hesaplar.
+- **Karar 2:** biyoorganik iniş sondası kalkışta ek bir karın taşır. Kalkış, uçuş ve iniş yine aynı fizikle hesaplanır; gizli yakıt ya da itki yoktur.
+- **Karar 3:** dönüşü olmayan mürettebatlı görev yalnız oyuncunun açık onayıyla emredilir (`risk`). Host da denetler. Plan yeniden hesaplanınca onay korunur.
+- **Karar 4:** küçük deniz kolonisinin laboratuvarı ve depo dolumu işgücü ve taşıma kilidinden kurtarıldı; bedava malzeme verilmez.
+- **Kanıt:** `tests/uzay11a.test.ts`, `bench/uzay11/natural-*.jsonl`.
+
+## DEC-0138 · 2026-12-28 · KABUL — Uzaktan yüzey keşfi karo karo (UZAY-ARAÇ-1.1 C)
+
+- **Karar 1:** bir gözlemevi başka gövdenin yalnız kendine dönük, ufkunun üstünde kalan, önü açık, ışıklı ve aletin çözebildiği karolarını görür. Her karo tek tek denetlenir (`sim/skyFace`). Eskiden dönük yarının tamamı bir anda açılıyordu.
+- **Karar 2:** görülen karo hemen haritaya geçmez. Açık gözlem saatleri birikir (`mapping`); iyi çözülen karo iki saatte, aletin sınırındaki karo en çok dört kat sürede açılır. Aynı karoya bakan gözlemevleri birbirine eklenir.
+- **Karar 3:** haritadaki karolar kalıcıdır ve oyuncuya özeldir. Eski kayıttaki haritalar olduğu gibi kalır; yalnız yeni karolar saat ister.
+- **Karar 4:** görüş alanı bir ölçek çizimi değildir. Gövdeler arası uzaklık haritada kısaltıldığı için yelpazenin yarıçapı aletin kendi ölçüsünü (uzaklık / büyüklük, her adım iki kat) gösterir; yönler simülasyondandır.
+- **Karar 5:** önizleme bilinmeyen gövdeyi ima etmez. Bilinmeyen bir cisim öne geçtiğinde kart "görülebilir" demeyi sürdürür, ama harita ilerlemez. Bu fark bilinçlidir.
+- **Kanıt:** `tests/uzay11c.test.ts`, `e2e/yersec.e2e.mjs`.
+
+## DEC-0139 · 2026-12-28 · KABUL — Son bilinen yabancı yapı (UZAY-ARAÇ-1.1 D)
+
+- **Karar 1:** kayıt bir kopyadır: yer, aile, o sıradaki sahip, saat. Yapının kimliği, hasarı, modülleri ve stoku yazılmaz; kayıt asıl nesneye bağlanmaz.
+- **Karar 2:** kaydı yalnız aynı karoya yeni bir gerçek bakış değiştirir ya da siler. Görüş dışındaki yıkım, büyüme ve el değiştirme hiçbir iz bırakmaz.
+- **Karar 3:** yüzey haritası çıkarmak yapı görmek değildir. Uzaktan yapı seçmek için alet karodan 32 kat ince çözmelidir (`SITE_BITS`).
+- **Karar 4:** soluk "?" işareti haritanın parçasıdır; Faaliyet ve Simgeler düğmesine bağlı değildir. Emir hedefi yapılırsa araç yalnız o karoya gider, yapı doğrulanmış sayılmaz.
+- **Karar 5:** devlet başına en çok 256 kayıt tutulur; önce en eskisi silinir.
+- **Kanıt:** `tests/uzay11d.test.ts`, `e2e/yersec.e2e.mjs`.

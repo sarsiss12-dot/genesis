@@ -215,6 +215,26 @@ for (let rep = 0; rep < (REPLAY ? 1 : reps); rep++) {
         }
       }, PROBES);
     }
+    // UZAY-ARAÇ-1.1: AB_WATCH=<observatories a tile>: every own tile gets them with all instruments, the ways of all bodies are
+    // measured, and there are remembered buildings of others (an older build has no field for those). AB_ACTIVITY=on|off.
+    if (process.env.AB_WATCH)
+      await page.evaluate((k) => {
+        const g = window.__genesis.game;
+        const s = g.state;
+        const st = s.states.find((x) => x.id === g.player);
+        const home = s.bodies.find((x) => x.id === s.homeBodyId);
+        for (const b of s.bodies) if (b.kind !== 'star' && b.id !== home.id) st.sky[b.id] = { level: 3, progress: 0 };
+        for (const sec of home.sectors) {
+          if (sec.owner !== g.player) continue;
+          const c = (sec.macro ?? []).find((x) => x.modules.length);
+          if (!c) continue;
+          c.modules.push({ id: s.nextId++, type: 'observatory', tier: 's', units: k, seed: 1, fits: ['telescope', 'wideCam', 'spectrograph', 'infrared', 'radar', 'array'] });
+          sec.buildings.observatory = (sec.buildings.observatory ?? 0) + k;
+        }
+        const foe = s.states.find((x) => x.id !== st.id);
+        if (s.schema >= 29 && foe) st.sites = { [home.id]: home.sectors.filter((x) => x.owner !== g.player).slice(0, 60).map((x) => ({ sector: x.index, slot: 0, width: 1, family: 'mine', owner: foe.id, tick: 0 })) };
+      }, Number(process.env.AB_WATCH));
+    if (process.env.AB_ACTIVITY) await page.evaluate((on) => { window.__genesis.game.settings.activity = on; }, process.env.AB_ACTIVITY === 'on');
     if (REPLAY) { await replayPrepare(page, SC.t1); pages.push({ page, cdp, label: b.label }); continue; }
     if (PROBES && SC.pregame) await page.evaluate((speed) => window.__genesis.game.setSpeed(speed), SC.pregame.speed);
     await page.waitForFunction(() => window.__genesis?.game, null, { timeout: 60000 });

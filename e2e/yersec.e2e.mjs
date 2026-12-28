@@ -361,3 +361,92 @@ export const runYersecD = (browser, baseUrl, outDir, check) =>
     await focus(set.at, 0.3);
     say('back in sight of the empty place, the "?" is taken off', cleared && !(await stats()).traces);
   });
+
+/** The new cards and layers at every size of the HUD, under fingers: pan, pinch, long press, layers. Declared set-up: the observation technologies are given. */
+export const runYersecE = (browser, baseUrl, outDir, check) =>
+  cases(browser, baseUrl, outDir, check, 'yersece', async (h, say, v) => {
+    const { page, T, focus, tapGround, run, stats } = h;
+    const q = (body) => page.evaluate((b) => new Function('g', 'st', b)(window.__genesis.game, window.__genesis.game.state.states.find((x) => x.id === window.__genesis.game.player)), body);
+    await q(`st.research.done = [...new Set([...st.research.done, 'C_OBSERVATION', 'C_OPTICS'])].sort()`);
+    const free = await q(`const b = g.state.bodies.find((x) => x.id === g.state.homeBodyId); return b.sectors.filter((x) => x.owner === g.player && window.__genesis.freeSlots(b.id, x.index) > 0).map((x) => x.index)`);
+    const cdp = await h.ctx.newCDPSession(page);
+    const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
+    const cam = () => q(`return { x: g.camera.cx, y: g.camera.cy, z: g.camera.zoom }`);
+    for (const k of [70, 100, 120]) {
+      const n = `HUD %${k}`;
+      await page.evaluate((k) => { const g = window.__genesis.game; g.settings.hudScale = k; g.applyHudSettings(); g.selection = null; }, k);
+      await h.activity(false);
+      await focus(free[0], 0.7);
+      await tapGround(free[0], 0.92, -14);
+      if (!(await T('tp-build').count())) { say(`${n}: the tile opens`, false); continue; }
+      await T('tp-build').and(page.locator(':not([disabled])')).first().tap();
+      await page.locator('#card [data-role="tp-family"][data-family="science"]').tap();
+      await wait(page, 150);
+      for (const r of await page.locator('#card .tp-mod.on').all()) if ((await r.getAttribute('data-building')) !== 'observatory') await r.locator('[data-role="tp-minus"]').tap();
+      await page.locator('#card .tp-mod[data-building="observatory"] [data-role="tp-plus"]').tap();
+      await wait(page, 200);
+      await T('sky-eyes').first().scrollIntoViewIfNeeded();
+      const fit = await page.evaluate(() => {
+        const c = document.querySelector('#card').getBoundingClientRect();
+        const over = [...document.querySelectorAll('#card [data-role="tp-sky"] *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.left < c.left - 1 || r.right > c.right + 1); }).length;
+        const small = [...document.querySelectorAll('#card [data-role="sky-eye"]:not([disabled])')].map((e) => Math.round(e.getBoundingClientRect().height));
+        return { card: [c.left, c.top, c.right, c.bottom].map(Math.round), inside: c.left >= 0 && c.top >= 0 && c.right <= innerWidth && c.bottom <= innerHeight, over, small };
+      });
+      say(`${n}: the card of the plan stays on the screen and nothing runs out of it`, fit.inside && !fit.over, fit);
+      // The researched instrument that is fitted later can be looked through before anything is built.
+      const eyes = T('sky-eye').and(page.locator(':not([disabled])'));
+      await page.locator('#card [data-role="sky-eye"][data-eye="telescope"]').tap();
+      await wait(page, 200);
+      const reach = await h.text('sky-reach');
+      say(`${n}: a tap changes the instrument and the reach with it`, (await eyes.count()) >= 2 && (await page.locator('#card [data-eye="telescope"]').getAttribute('aria-pressed')) === 'true' && !/870 bin/.test(reach) && (await h.text('sky-later')).length > 0, reach);
+      await page.locator('#card [data-role="sky-eye"][data-eye="eye"]').tap();
+      await wait(page, 150);
+      if (k !== 100) await page.screenshot({ path: `${SHOTS}y10-hud-${k}-${v.id}.png` });
+      // Pan and pinch while the plan stands: the view moves, the plan stays.
+      const a = await cam();
+      const y = 150, x = 190;
+      await touch('touchStart', [[x, y]]);
+      for (let i = 1; i <= 6; i++) await touch('touchMove', [[x + i * 8, y + i * 3]]);
+      await touch('touchEnd', []);
+      await wait(page, 250);
+      const b = await cam();
+      await touch('touchStart', [[x - 30, y], [x + 30, y]]);
+      for (let i = 1; i <= 6; i++) await touch('touchMove', [[x - 30 - i * 4, y], [x + 30 + i * 4, y]]);
+      await touch('touchEnd', []);
+      await wait(page, 250);
+      const c = await cam();
+      say(`${n}: a finger moves the view, two zoom it, the plan stays`, Math.hypot(b.x - a.x, b.y - a.y) * a.z > 10 && c.z > b.z * 1.3 && (await T('tp-confirm').count()) === 1, { a, b, c });
+      await T('tp-cancel').tap();
+      await wait(page, 150);
+      say(`${n}: cancelled, no fan is left`, !(await stats()).sky);
+    }
+    await page.evaluate(() => { const g = window.__genesis.game; g.settings.hudScale = 100; g.applyHudSettings(); g.selection = null; });
+    // ---- layers: "Faaliyet" on every view layer, near and far; the "?" by a long press
+    await h.activity(true);
+    const seenAt = [];
+    for (const layer of ['surface', 'underground', 'orbit'])
+      for (const share of [0.7, 0.2, 0.05]) {
+        await q(`g.viewLayer = '${layer}'`);
+        await focus(free[0], share);
+        const s = await stats();
+        seenAt.push([layer, share, s.mines?.tiles ?? 0, s.sky?.fans ?? 0]);
+      }
+    say('every layer and distance draws with "Faaliyet" on', seenAt.length === 9 && h.errors.length === 0, seenAt);
+    await q(`g.viewLayer = 'surface'`);
+    // Declared: a remembered building of another state.
+    const at = await q(`const S = g.state, b = S.bodies.find((x) => x.id === S.homeBodyId), sight = b.sectors.map((x) => x.owner === st.id); const n = b.sectors.length;
+      const i = b.sectors.findIndex((x, k) => [-3,-2,-1,0,1,2,3].every((d) => !sight[(k + d + n) % n]) && !S.units.some((u) => u.bodyId === b.id && Math.abs(Math.floor(u.angle * n) - k) < 4));
+      st.sites = { [b.id]: [{ sector: i, slot: 1, width: 1, family: 'science', owner: S.states.find((x) => x.id !== st.id).id, tick: 0 }] }; return i;`);
+    await run(3);
+    await focus(at, 0.3);
+    await wait(page, 300);
+    const m = await q(`return window.__genesis.traceMarks()[0] ?? null`);
+    if (m) {
+      await touch('touchStart', [[m.x, m.y]]);
+      await wait(page, 800);
+      await touch('touchEnd', []);
+      await wait(page, 250);
+    }
+    const d = m ? (await page.locator('#details').innerText()).replace(/\s+/g, ' ') : '';
+    say('a long press on a "?" reads its last look', /Araştırma yapısı · son bilinen/.test(d) && /mevcut durum bilinmiyor/.test(d), [m, d]);
+  });

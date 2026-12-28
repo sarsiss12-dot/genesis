@@ -2,6 +2,18 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — UZAY-ARAÇ-1.1 ve YER-SEÇİM-1 (geliştirme dalında; dağıtılmadı)
+
+### Eklendi
+- **Yörünge sondası ve iniş sondası (DEC-0137):** iki ayrı şablon ve bilinen hedefe hangisinin yettiğini söyleyen liste. Dönüşü olmayan mürettebatlı görev açık onay ister.
+- **Maden yeri seçimi:** kurmadan önce hayalet ve kart, madenin ulaşacağı karoları, bilinen yatakları ve neden alınamayanları gösterir. Kurulu madenlerin alanı **Faaliyet** ile görünür.
+- **Gözlemevi yeri seçimi:** hayalet, gökyüzünde nereye bakılabileceğini, menzili ve bilinen cisimleri gösterir. Araştırılmamış aletler kilitli görünür. Kurulu gözlemevinin alanı ve şu an gördüğü karolar **Faaliyet** ile görünür.
+- **Son bilinen yapılar (DEC-0139):** görüş dışında kalan yabancı yapı soluk "?" olarak kalır. Kartı o sıradaki türü, sahibi ve gözlem saatini söyler.
+
+### Değişti
+- **Uzaktan yüzey keşfi karo karo ilerler (DEC-0138):** yalnız gerçekten görülen yüz açılır; arka yüz ve bilinmeyen karolar tamamen kapalıdır.
+- Kayıt ve şema 28 → 29, protokol 25 → 26. Eski kayıtlardaki haritalar korunur.
+
 ## [Yayınlanmamış] — UZAY-ARAÇ-1 (geliştirme dalında; dağıtılmadı)
 
 ### Eklendi
