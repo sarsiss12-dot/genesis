@@ -259,3 +259,7 @@ Rapor [reports/KOMPLEKS-3.1-ENDUSTRI-1](reports/KOMPLEKS-3.1-ENDUSTRI-1.md). Mev
 | UZA1-08 | İleri alaşımın erişimi ve 3.000 kişilik sucul biyoorganik koloninin ilk sondası (KI-0083) | IND2-08 | PLAN (denge kararı kullanıcıda) |
 
 **Önerilen sıra:** UZAY-ARAÇ-1 saha kabulü → ASTEROİT → KOLONİ (BİLİM-1, BİLİM-2, YÖRÜNGE-1 ve UZAY-ARAÇ-1 yapıldı); arada IND21-09, IND21-10, BIL2-04 ve IND2-08 kalanı; IND2-10 araştırma ağacına yeni teknolojilerle, IND2-12 asteroitlerle birlikte.
+
+
+## Uzay araçları V2 — 2026-12-28 tasarım / önerilen öncelik
+Ayrıntılı tasarım: [DESIGN_SPACE_VEHICLES_V2.md](DESIGN_SPACE_VEHICLES_V2.md). UZA1-05/08 kabul ve erken biyomekanik denge sorunlarını kapatacak kısa UZAY-ARAÇ-1.1, ardından AST-01..04 (asteroit), KOLONİ-1 (fiziksel karakol ve ilk ikmal), UZAY-LOJİSTİK-1 (kargo/aktarma, tanker/çekici, filo ve kurtarma), YÖRÜNGE-ALTYAPI-1 (istasyon/tersane, büyük modüler taşıyıcı) ve bağımlı ileri/savaş/megayapı işleri. Mevcut UZA1-01..08, AST-01..04, GEN-SPACE-01..10, GEN-FLEET-01..02 ve mevcut diğer açık görevler korunur; bu yeni sıra mevcut önerilen sıraya tasarım katmanı ekler, tamamlanmış sayılmaz. 1.1'de erken sonda ve iniş sondası ayrımı, 3.000 nüfuslu sucul biyoorganik erişimi, hedefe göre şablon, iniş ve dönüş uygunluğu ve mobil performans; nadir EM altyapısı AST sonrası yeniden değerlendirilir. Ücretsiz kaynak, tüm rollerin aynılaştırılması, ana fizik yeniden yazımı, main merge veya deploy yok. Sayısal denge prototip ve doğal testlerle netleştirilecek.
