@@ -17,6 +17,7 @@ import { drawMine, minesOf, type MineBox, type MineGeo } from './mineOverlay';
 import type { MineView } from '../sim/minePreview';
 import type { SkyField } from '../sim/skyField';
 import { drawSky, type SkyStats } from './skyOverlay';
+import { clearTraces, drawTraces, tracesOf } from './traces';
 import { drawArchBuildingCached, drawOutage, drawOutpost, drawWorkOrder, formSize, type ArtOpts } from './architectureArt';
 import type { ArtBase } from './baseArt';
 import { drawFitted, bayX, COMPLEX_FILL, COMPLEX_TOP, drawBayWork, drawComplexCached, drawHullWork, drawRazing, type ComplexArt } from './complexArt';
@@ -205,6 +206,8 @@ export interface RenderStats {
   mines?: { tiles: number; marks: number; active: number };
   /** UZAY-ARAÇ-1.1: fans of observatories, known bodies in them, tiles of other bodies marked as seen now. */
   sky?: SkyStats;
+  /** YERSEC-04: "?" marks and the things they stand for. */
+  traces?: { marks: number; things: number };
   damaged?: number;
   outposts?: number;
   outages?: number;
@@ -516,27 +519,15 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, cam: Cam
     stats.symbolSprites = symbolCache.size();
   }
   setDrawnSymbols(marks);
-  // F5.1-01: last-seen records of other states' units that are not in live sight: a hollow marker with the age.
-  const viewerSt = opts.viewer == null ? undefined : state.states.find((q) => q.id === opts.viewer);
-  if (viewerSt?.seen && layer !== 'orbit') {
-    for (const [id, rec] of Object.entries(viewerSt.seen)) {
-      const live = state.units.find((u) => u.id === Number(id));
-      if (live && sight.unit(live)) continue;
-      const b = state.bodies.find((x) => x.id === rec.bodyId);
-      const vis = b && layout.get(b.id);
-      if (!b || !vis || vis.r * cam.zoom < 12) continue;
-      const { x, y } = cam.worldToScreen(unitAnchor(state, b, vis, { layer: rec.kind === 'satellite' ? 'orbit' : 'surface', angle: rec.angle, altitudeKm: 0, kind: rec.kind, owner: rec.owner }, cam.zoom));
-      ctx.strokeStyle = (stateColor.get(rec.owner) ?? '#fff') + '99';
-      ctx.setLineDash([2, 3]);
-      ctx.beginPath();
-      ctx.arc(x, y, 6, 0, TAU);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = 'rgba(220,220,220,0.7)';
-      ctx.font = '9px system-ui';
-      ctx.fillText(`${Math.max(0, Math.floor((state.tick - rec.tick) / 60))} sa önce`, x + 8, y + 3);
-    }
-  }
+  // F5.1-01 / YERSEC-04: units and buildings of others that were seen and are out of sight now.
+  if (layer !== 'orbit') {
+    const list = tracesOf(state, opts.viewer, sight, knowsFn(state, opts.viewer));
+    const got = drawTraces(ctx, state, list, stateColor, {
+      cam, layout, hidden: underHud,
+      ground: (b, a, r) => (b.surfaceKind === 'rocky' && r >= PROFILE_MIN_PX ? surfaceFactor(b, a, 'top', reliefScale(r)) : 1),
+    });
+    if (got.marks) stats.traces = got;
+  } else clearTraces();
 
   // Meteors.
   if (state.meteors.length) {

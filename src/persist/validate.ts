@@ -1,4 +1,5 @@
 /** Structural validation of a loaded GameState (untrusted save data). */
+import { SITES_CAP } from '../sim/lastSeen';
 import { MAP_WORK } from '../sim/sky';
 import { DUG_H, freightOk, WAYS_MAX } from '../sim/freight';
 import { legsOk } from '../sim/legs';
@@ -293,6 +294,23 @@ export function validateState(s: unknown): string[] {
       const ok = isObj(p) && x.sky !== undefined && Object.keys(p).length > 0 && Object.keys(p).every((k) => ['target', 'scan', 'track'].includes(k)) && [p.scan, p.track].every((v) => v === undefined || v === false);
       // A body the state does not know of cannot be aimed at.
       if (!ok || (p.target !== undefined && !st.bodies.some((b) => b.id === p.target && b.kind !== 'star' && (x.sky?.[String(b.id)]?.level ?? 0) > 0))) e.push(`state ${x.id}: bad observing plan`);
+    }
+    // UZAY-ARAÇ-1.1 D: buildings of others as last seen; one record a place, in order, no more than the cap.
+    if (x.sites !== undefined) {
+      const lists = isObj(x.sites) ? Object.entries(x.sites) : [];
+      if (!lists.length || x.known === null || lists.reduce((a, [, l]) => a + (Array.isArray(l) ? l.length : 0), 0) > SITES_CAP) e.push(`state ${x.id}: sites must be a small object, only with a knowledge map`);
+      for (const [k, l] of lists) {
+        const n = st.bodies.find((b) => String(b.id) === k)?.sectors.length ?? 0;
+        let last = -1;
+        const ok = Array.isArray(l) && l.length > 0 && l.every((r) => {
+          if (!isObj(r) || ![r.sector, r.slot, r.tick].every((v) => isInt(v)) || !isInt(r.width, 1)) return false;
+          const at = (r.sector as number) * MACRO_SLOTS + (r.slot as number);
+          const fine = (r.sector as number) < n && (r.slot as number) + (r.width as number) <= MACRO_SLOTS && at > last && (r.tick as number) <= st.tick && typeof r.family === 'string' && Object.hasOwn(FAMILY, r.family) && stateIds.has(r.owner as number) && r.owner !== x.id;
+          last = at;
+          return fine;
+        });
+        if (!ok) e.push(`state ${x.id}: bad records of buildings on body ${k}`);
+      }
     }
     // F5.1-01: last-seen records (species worlds only; at most 64; tick never in the future).
     if (x.seen !== undefined) {

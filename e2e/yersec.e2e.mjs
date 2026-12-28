@@ -296,3 +296,68 @@ export const runYersecC = (browser, baseUrl, outDir, check) =>
     await wait(page, 700);
     await shot('y8-moon-now');
   });
+
+/**
+ * YERSEC-04: the "?" of what was seen. Declared set-up: no other state can reach this world by itself yet, so a rival's complex
+ * (a copy of an own one) is put on free land near the colony. The scout is sent there and back with ordinary move commands.
+ */
+export const runYersecD = (browser, baseUrl, outDir, check) =>
+  cases(browser, baseUrl, outDir, check, 'yersecd', async (h, say) => {
+    const { page, T, shot, focus, run, stats } = h;
+    const q = (body) => page.evaluate((b) => new Function('g', 'st', b)(window.__genesis.game, window.__genesis.game.state.states.find((x) => x.id === window.__genesis.game.player)), body);
+    const set = await q(`const S = g.state, b = S.bodies.find((x) => x.id === S.homeBodyId), n = b.sectors.length, foe = S.states.find((x) => x.id !== st.id);
+      const own = b.sectors.filter((x) => x.owner === st.id).map((x) => x.index), u = S.units.find((x) => x.owner === st.id && x.kind === 'scout');
+      const far = (i) => Math.min(...own.map((o) => Math.min((i - o + n) % n, (o - i + n) % n)));
+      const sea = (x) => x.elevationM < b.seaLevelM, kind = sea(b.sectors[own[0]]);
+      const at = b.sectors.filter((x) => x.owner === null && sea(x) === kind && far(x.index) >= 3).sort((x, y) => far(x.index) - far(y.index))[0].index;
+      const c = structuredClone(b.sectors[own[0]].macro.find((m) => m.width > 0)); c.id = S.nextId++; for (const m of c.modules) m.id = S.nextId++; delete c.target; delete c.want;
+      b.sectors[at].owner = foe.id; b.sectors[at].macro = [c]; b.sectors[at].buildings = Object.fromEntries(c.modules.map((m) => [m.type, 1]));
+      return { at, n, unit: u.id, foe: foe.name, foeId: foe.id, home: own[0], own };`);
+    const tile = `g.state.bodies.find((b) => b.id === g.state.homeBodyId).sectors[${set.at}]`;
+    await focus(set.at, 0.3);
+    await run(1);
+    const none = await stats();
+    say('a building nobody has seen has no mark at all', !none.traces && !(await q(`return st.sites ?? null`)), none.traces ?? null);
+    const go = (i) => q(`g.submit({ issuer: g.player, cmd: { type: 'moveUnit', unitId: ${set.unit}, targetAngle: ${(i + 0.5) / set.n} } })`);
+    await go(set.at);
+    const seen = await run(24 * 30, `return !!g.state.states.find((x) => x.id === g.player).sites`);
+    say('the scout gets there and sees it', seen, await q(`return st.sites ?? null`));
+    if (!seen) return;
+    await focus(set.at, 0.3);
+    say('in sight the building itself stands there, without "?"', !(await stats()).traces);
+    await go(set.home);
+    const gone = await run(24 * 30, `const r = g.state.states.find((x) => x.id === g.player).sites[g.state.homeBodyId][0]; return g.state.tick - r.tick > 180`);
+    const rec = await q(`return JSON.stringify(st.sites)`);
+    // Declared: what happens out of sight (it is taken down).
+    await q(`${tile}.macro = []; delete ${tile}.macro; ${tile}.buildings = {}; ${tile}.owner = null;`);
+    await run(3);
+    await focus(set.at, 0.3);
+    const out = await stats();
+    say('out of sight a "?" stays at the place, whatever became of it', gone && out.traces?.marks === 1 && rec === (await q(`return JSON.stringify(st.sites)`)), out.traces ?? null);
+    const on = await stats();
+    await h.activity(false);
+    const off = await stats();
+    say('"Faaliyet" neither shows nor hides it', on.traces?.marks === off.traces?.marks);
+    const m = await q(`return window.__genesis.traceMarks()[0]`);
+    await page.touchscreen.tap(m.x, m.y);
+    await wait(page, 300);
+    const card = ((await T('trace').count()) ? await page.locator('#card').innerText() : '').replace(/\s+/g, ' ');
+    say('a tap tells kind, owner then and hour, and that the present state is unknown', /son bilinen/.test(card) && card.includes(set.foe) && /Gün \d+ · \d\d:\d\d/.test(card) && /mevcut durum bilinmiyor/.test(card), card);
+    const ids = await q(`return document.querySelector('#card').outerHTML`);
+    say('nothing hidden in the card: no damage, stock, people or id of the thing', !/Hasar|Nüfus|stok|title="[^"]*#\d/i.test(ids));
+    const buttons = (await page.locator('#card button').allInnerTexts()).filter((x) => x.trim());
+    say('it is no target: closing and reading on are all the card offers', buttons.every((x) => x === 'Ayrıntı') && buttons.length === 1, buttons);
+    await shot('y9-last-seen');
+    await page.locator('#card button', { hasText: 'Ayrıntı' }).tap();
+    await wait(page, 200);
+    const more = (await page.locator('#details').innerText()).replace(/\s+/g, ' ');
+    say('the details say no more than the card', /mevcut durum bilinmiyor/.test(more) && !/Hasar|Nüfus|Binalar/.test(more), more);
+    await page.locator('#details .close').first().tap();
+    // Far away the marks go with the ground they stand on.
+    await q(`g.camera.zoom = 20 / g.visOf(g.state.homeBodyId).r`);
+    say('with the planet a dot there is no mark', !(await stats()).traces);
+    await go(set.at);
+    const cleared = await run(24 * 30, `return !g.state.states.find((x) => x.id === g.player).sites`);
+    await focus(set.at, 0.3);
+    say('back in sight of the empty place, the "?" is taken off', cleared && !(await stats()).traces);
+  });

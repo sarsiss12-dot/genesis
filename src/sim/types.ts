@@ -343,6 +343,8 @@ export interface PoliticalState {
    * sim/sight.ts); absent = none. Only updated while the unit is in live sight.
    */
   seen?: Record<string, SeenUnit>;
+  /** UZAY-ARAÇ-1.1: buildings of others as they were at the last real look, by body (sim/lastSeen); absent = none. */
+  sites?: Record<string, SeenSite[]>;
   /**
    * Who commands the state (F4.0-01, KI-0026): a human client or the AI. The
    * host changes it (setController); a species designed for an AI may be
@@ -356,6 +358,15 @@ export interface PoliticalState {
 export type Controller = 'human' | 'ai';
 
 /** F5.1-01: where another state's unit was last seen (tick of the sighting). */
+/** UZAY-ARAÇ-1.1: a building of another state as made out at a look: a copy, never brought up to date out of sight. */
+export interface SeenSite {
+  sector: number;
+  slot: number;
+  width: number;
+  family: ComplexFamily;
+  owner: Id;
+  tick: number;
+}
 export interface SeenUnit {
   owner: Id;
   kind: UnitKind;

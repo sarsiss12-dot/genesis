@@ -23,7 +23,7 @@ import { runV3 } from './v3.e2e.mjs';
 import { runL1 } from './l1.e2e.mjs';
 import { runB1 } from './b1.e2e.mjs';
 import { runB2 } from './b2.e2e.mjs';
-import { runYersecB, runYersecC } from './yersec.e2e.mjs';
+import { runYersecB, runYersecC, runYersecD } from './yersec.e2e.mjs';
 import { runOrbit } from './yorunge.e2e.mjs';
 import { runUza1, runUza1b, runUza1c, runUza1d, runUzaNat } from './uza1.e2e.mjs';
 import { runL11 } from './l11.e2e.mjs';
@@ -268,6 +268,7 @@ export async function runUi(baseUrl, outDir) {
     // UZAY-ARAÇ-1.1: reach of mines, sight of observatories, last known things.
     yersecb: () => runYersecB(browser, baseUrl, outDir, check),
     yersecc: () => runYersecC(browser, baseUrl, outDir, check),
+    yersecd: () => runYersecD(browser, baseUrl, outDir, check),
   };
   const only = process.env.UI_PART?.split(',');
   try {

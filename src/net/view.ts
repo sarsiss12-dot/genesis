@@ -275,6 +275,6 @@ function unitView(u: Unit, viewer: Id): UnitView {
 
 /** Another state's private knowledge and economy are hidden (F5.0: research and the start map; F5.1: last-seen records). */
 function hideState<T extends { mapped?: unknown; sky?: unknown; seen?: unknown }>(s: T): StateView {
-  const { mapped: _mapped, mapping: _mapping, sky: _sky, skyPlan: _skyPlan, seen: _seen, vehicles: _vehicles, deep: _deep, deepest: _deepest, found: _found, ...rest } = s as T & { skyPlan?: unknown; mapping?: unknown; vehicles?: unknown; deep?: unknown; deepest?: unknown; found?: unknown };
+  const { mapped: _mapped, mapping: _mapping, sky: _sky, skyPlan: _skyPlan, seen: _seen, sites: _sites, vehicles: _vehicles, deep: _deep, deepest: _deepest, found: _found, ...rest } = s as T & { skyPlan?: unknown; mapping?: unknown; sites?: unknown; vehicles?: unknown; deep?: unknown; deepest?: unknown; found?: unknown };
   return { ...rest, stock: null, life: null, known: null, assayed: null, research: null } as unknown as StateView;
 }

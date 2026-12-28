@@ -22,6 +22,7 @@ import { angleDelta, applyLock, Camera, CameraFlight, dragZone, makeLock, rotate
 import { FixedStepClock } from './clock';
 import { GestureTracker, type GestureAction } from './gestures';
 import { PerfMonitor } from './perf';
+import { hitTrace, traceLines, tracesOf, traceTitle, type Trace } from './traces';
 import { pick, pickGround, type PickResult } from './pick';
 import { drawnSymbols, hitSymbol, symbolUnit, type SymbolMark } from './mapSymbols';
 import { VehicleSprites } from './vehicleSprites';
@@ -1014,7 +1015,7 @@ export class Game {
           this.showDetails(p);
         } else if (p) {
           // F6.3-05: targeting mode: the tapped tile is the order's target (no selection change).
-          if (this.targeting && (p.kind === 'sector' || p.kind === 'building')) {
+          if (this.targeting && (p.kind === 'sector' || p.kind === 'building' || p.kind === 'trace')) {
             this.targetAt(p.bodyId, p.kind === 'sector' ? p.index : p.sector);
             return;
           }
@@ -1072,6 +1073,9 @@ export class Game {
       if (id !== null) return { kind: 'unit', unitId: id };
       if (m.sector !== null) return { kind: 'sector', bodyId: m.bodyId, index: m.sector };
     }
+    // YERSEC-04: a "?" of the last drawn frame.
+    const tr = hitTrace(at);
+    if (tr) return { kind: 'trace', bodyId: tr.bodyId, sector: tr.list[0]!.sector, keys: tr.list.map((t) => t.key) };
     // KOMPLEKS-2.1: a deposit's small symbol has a finger-sized target; what stands on the ground goes first around it.
     const ore = (reach: number): PickResult => {
       const v = this.hudUi.overlay ? hitMark(at.x, at.y, reach) : null;
@@ -1088,6 +1092,10 @@ export class Game {
     this.showDetails(this.pickAt(at));
   }
 
+  /** YERSEC-04: the remembered things behind a mark that are still only remembered. */
+  traces(keys: readonly string[]): Trace[] {
+    return tracesOf(this.state, this.player, frameSightFn(this.state, this.player), knowsFn(this.state, this.player)).filter((t) => keys.includes(t.key));
+  }
   /** Details of a picked unit/sector/body (also from the selection card). */
   showDetails(p: PickResult): void {
     this.selection = p;
@@ -1129,6 +1137,11 @@ export class Game {
       if (u.owner === this.player && (u.kind === 'scout' || u.kind === 'ground') && owner.known) {
         if (u.explore) h('p', 'Keşif sürüyor: en yakın bilinmeyen erişilebilir alana gidiyor.').dataset.role = 'exploring';
         else btn('En yakın bilinmeyen alanı keşfet', () => this.submit({ issuer: this.player, cmd: { type: 'explore', unitId: u.id } })).dataset.role = 'explore';
+      }
+    } else if (p.kind === 'trace') {
+      for (const t of this.traces(p.keys)) {
+        h('h3', `${traceTitle(t)} · son bilinen`).dataset.role = 'trace-title';
+        for (const l of traceLines(s, t)) h('p', l);
       }
     } else if (p.kind === 'building') {
       // F5.0-02: building selection card: type, function, place and owner from the picked symbol.

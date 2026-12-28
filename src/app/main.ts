@@ -1,3 +1,4 @@
+import { traceMarks } from './traces';
 import { drawnSymbols } from './mapSymbols';
 import { DEFAULT_CONFIG } from '../sim/worldgen';
 import { relay } from '../persist/storesMigration';
@@ -56,6 +57,8 @@ function startGame(config: WorldConfig, loadQuick = false): void {
         };
       },
       /** Screen point of the drawn ground of a tile at `frac` of its width, `up` px above it. */
+      /** YERSEC-04: the "?" marks of the last drawn frame. */
+      traceMarks,
       groundScreen: (bodyId: number, sector: number, frac = 0.5, up = 0) => {
         const vis = layoutSystem(game.state, renderTime(game.state, game.clock.alpha)).get(bodyId)!;
         const body = game.state.bodies.find((b) => b.id === bodyId)!;

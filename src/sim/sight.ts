@@ -19,6 +19,7 @@ import { rotationAt, timeAt } from './orbit';
 import { wrapTurns } from './dmath';
 import { skyLevel } from './sky';
 import { isDead } from './craft';
+import { capSites, lookAt } from './lastSeen';
 import { powerMode } from './spaceflight';
 import type { Body, GameState, Id, PoliticalState, SeenUnit, Unit } from './types';
 
@@ -76,10 +77,10 @@ export interface SightRule {
 const ALL: SightRule = { live: () => true, unit: () => true };
 
 /** The single visibility rule for a viewer (null viewer or classic world: everything). */
-export function sightFn(state: Pick<GameState, 'bodies' | 'units' | 'tick' | 'states'>, viewer: Id | null | undefined): SightRule {
+export function sightFn(state: Pick<GameState, 'bodies' | 'units' | 'tick' | 'states'>, viewer: Id | null | undefined, given?: LiveSight): SightRule {
   const me = viewer == null ? undefined : state.states.find((s) => s.id === viewer);
   if (!me?.known) return ALL;
-  const sight = liveSight(state, me);
+  const sight = given ?? liveSight(state, me);
   const live = (bodyId: Id, sector: number) => (sight.get(bodyId)?.[sector] ?? 0) === 1;
   return {
     live,
@@ -103,10 +104,16 @@ export function sightFn(state: Pick<GameState, 'bodies' | 'units' | 'tick' | 'st
  * sight (a destroyed unit far away stays "last seen").
  */
 export function updateSeen(state: GameState): void {
-  if (!state.units.length) return;
   for (const st of state.states) {
     if (!st.known) continue;
-    const rule = sightFn(state, st.id);
+    const sight = liveSight(state, st);
+    // UZAY-ARAÇ-1.1 D: buildings of others on explored ground in sight are remembered, or found gone.
+    for (const [bodyId, arr] of sight) {
+      const mine = st.known[String(bodyId)];
+      if (mine) lookAt(st, state.bodies.find((b) => b.id === bodyId)!, mine.filter((i) => arr[i] === 1), state.tick);
+    }
+    capSites(st);
+    const rule = sightFn(state, st.id, sight);
     const now = new Set<Id>();
     for (const u of state.units) {
       if (u.owner === st.id || !rule.unit(u)) continue;

@@ -17,6 +17,7 @@
  * none is a plain bonus. All of it is an analytic model (DEC-0035): integer costs from the distance/radius ratio.
  * Every step of every body is taken once per state, so what it is worth to science is bounded by the number of bodies.
  */
+import { lookAt, SITE_BITS } from './lastSeen';
 import { atan2Turns, cosTurns, wrapTurns } from './dmath';
 import { bits, faceOf, GLARE, HORIZON, LIT, UNSEEN, type Face } from './skyFace';
 import { sectorCenter } from './coords';
@@ -287,7 +288,9 @@ export function tileWork(beams: readonly Beam[], face: Face, i: number): { work:
   return { work, margin };
 }
 /** One hour of looking at the ground of a body: tiles gain on the map, and are put on it when seen well enough. Whether anything was seen. */
-function mapHour(st: PoliticalState, b: Body, beams: readonly Beam[], face: Face): boolean {
+function mapHour(st: PoliticalState, b: Body, beams: readonly Beam[], face: Face, tick: number): boolean {
+  /** Tiles resolved so finely that a building on them is made out (YERSEC-04). */
+  const near: number[] = [];
   const key = String(b.id);
   const has = new Set([...(st.mapped?.[key] ?? []), ...(st.known?.[key] ?? [])]);
   const part = { ...st.mapping?.[key] };
@@ -297,9 +300,10 @@ function mapHour(st: PoliticalState, b: Body, beams: readonly Beam[], face: Face
   const list = st.mapped?.[key] ?? [];
   const add: number[] = [];
   for (let i = 0; i < face.hard.length; i++) {
-    const { work } = tileWork(beams, face, i);
+    const { work, margin } = tileWork(beams, face, i);
     if (work <= 0) continue;
     seen = true;
+    if (margin >= SITE_BITS) near.push(i);
     if (has.has(i)) continue;
     changed = true;
     const now = (part[i] ?? 0) + work;
@@ -310,6 +314,7 @@ function mapHour(st: PoliticalState, b: Body, beams: readonly Beam[], face: Face
       grew = true;
     }
   }
+  if (near.length) lookAt(st, b, near, tick);
   if (grew) (st.mapped ??= {})[key] = [...list, ...add].sort((x, y) => x - y);
   if (changed) {
     const all = { ...st.mapping, [key]: part };
@@ -461,12 +466,14 @@ function dropTarget(st: PoliticalState): void {
 function image(state: GameState, st: PoliticalState, s: Scope, sky: SiteSky | null, b: Body, sight: Sight, pos: Map<Id, { x: number; y: number }>, star: Body | undefined, arrays: number, t: number): boolean {
   const key = String(b.id);
   // On a body somebody has been to, the hour is spent only while tiles are missing; on the rest the look goes on.
-  if (!b.sectors.length || (key in (st.known ?? {}) && new Set([...(st.mapped?.[key] ?? []), ...st.known![key]!]).size >= b.sectors.length)) return false;
+  // Where others have built the look goes on as well.
+  const lived = !!st.sites?.[key] || b.sectors.some((q) => q.owner !== null && q.owner !== st.id);
+  if (!b.sectors.length || (!lived && key in (st.known ?? {}) && new Set([...(st.mapped?.[key] ?? []), ...st.known![key]!]).size >= b.sectors.length)) return false;
   const beams = beamsOf(s, sky, airOver(b), arrays);
   // From the ground a body is nearer than from the middle of the own one: at most one bit.
   const hard = hardness(sight.dist, b.radiusKm) - 1;
   if (!beams.some((q) => q.reach >= hard)) return false;
-  return mapHour(st, b, beams, faceOf(pos, s, b, star, state.bodies, t, glareCos(s.body)));
+  return mapHour(st, b, beams, faceOf(pos, s, b, star, state.bodies, t, glareCos(s.body)), state.tick);
 }
 
 /** Rough, player-facing atmosphere class (level 2+): no composition, no exact pressure. */

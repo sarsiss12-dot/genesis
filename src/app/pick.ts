@@ -12,6 +12,8 @@ import { PROFILE_MIN_PX, reliefScale, surfaceFactor } from './relief';
 export type PickResult =
   | { kind: 'unit'; unitId: Id }
   | { kind: 'building'; bodyId: Id; sector: number; building: BuildingType | null; owner: Id | null; complex?: Id }
+  /** YERSEC-04: things seen here once, by key (app/traces). */
+  | { kind: 'trace'; bodyId: Id; sector: number; keys: string[] }
   | { kind: 'sector'; bodyId: Id; index: number; frac?: number }
   | { kind: 'body'; bodyId: Id }
   | null;

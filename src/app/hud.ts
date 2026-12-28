@@ -1,3 +1,4 @@
+import { traceLines, traceTitle } from './traces';
 import { localLine, placeAt } from '../sim/haulView';
 import { pairs } from '../sim/stores';
 import { morphChildren } from './morph';
@@ -997,6 +998,22 @@ export class Hud {
           this.openModule('vehicles');
         }, c).dataset.role = 'card-fleet';
       }
+    } else if (p.kind === 'trace') {
+      const list = g.traces(p.keys);
+      // Seen again, or found gone: nothing is left to remember.
+      if (!list.length) {
+        this.cardEl.classList.add('hidden');
+        return void (g.selection = null);
+      }
+      head.prepend(el('strong', undefined, list.length > 1 ? `Son bilinen ${list.length} varlık` : `${traceTitle(list[0]!)} · son bilinen`));
+      for (const t of list.slice(0, 6)) {
+        const d = c.appendChild(el('div', 'trace'));
+        d.dataset.role = 'trace';
+        d.dataset.key = t.key;
+        if (list.length > 1) d.appendChild(el('b', undefined, traceTitle(t)));
+        for (const l of traceLines(s, t)) d.appendChild(el('p', undefined, l));
+      }
+      if (list.length > 6) line(`+${list.length - 6} varlık daha`, 'hint');
     } else if (p.kind === 'building' && !own) {
       const body = s.bodies.find((b) => b.id === p.bodyId)!;
       const sec = body.sectors[p.sector]!;
