@@ -123,6 +123,22 @@ describe('LOJİSTİK-1.1 B: over several depots', () => {
     expect(trip.stops).toBe(plan.stops.length);
     expect(trip.burn).toBe(plan.burn);
   });
+  it('ASTEROİT-1: what it has to have to set out is enough to come back laden, also where the trip is reckoned from a full tank', () => {
+    const w = chain(8, 1);
+    const [n, home, v, view] = [w.body.sectors.length, w.at[0]!, w.u.vehicle!, { state: w.s.state, st: w.st }];
+    let met = 0;
+    for (let k = 1; k <= 7; k++) for (let t = 1; t <= figuresOf(w.body, v).cargoT; t++) {
+      const a = (home + k) % n;
+      const trip = tripOf(w.body, w.u, a, home, t, view);
+      if (!trip || trip.stops || tripOf(w.body, w.u, a, home, trip.t)?.t === trip.t) continue;
+      met++;
+      const out = legsOf(w.s.state, w.st, w.body, w.u, home, a, 0, v.fuel, true)!;
+      // Tanks no fuller than what is asked for: over there it still has what the way back takes.
+      expect(trip.need, `${k} tiles, ${t} t`).toBeLessThanOrEqual(figuresOf(w.body, v).fuelCap);
+      expect(legsOf(w.s.state, w.st, w.body, w.u, a, home, trip.t, trip.need - out.burn, false), `${k} tiles, ${t} t`).not.toBeNull();
+    }
+    expect(met).toBeGreaterThan(0);
+  });
   it('carries over the depots: every kilogram burnt came out of them, goods arrive once, each hour can be saved', () => {
     const w = far();
     const [a, b] = [w.at[0]!, w.at[4]!];

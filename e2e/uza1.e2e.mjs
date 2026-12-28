@@ -142,10 +142,10 @@ export async function runUza1b(browser, baseUrl, outDir, check) {
       }, techs);
       await role('space-design').waitFor();
       if (!(await role('space-templates').evaluate((e) => e.open))) await role('space-templates').locator('summary').tap();
-      say('six ready spacecraft are offered, the first probe no more', (await role('space-template').count()) === 6 && (await page.locator('[data-tpl="sp_probe"]').count()) === 0, await role('space-templates').innerText());
+      say('nine ready spacecraft are offered, the first probe no more', (await role('space-template').count()) === 9 && (await page.locator('[data-tpl="sp_probe"]').count()) === 0, await role('space-templates').innerText());
       await role('space-job-try').tap();
       await role('space-job-advice').waitFor();
-      say('tried for the home orbit: advice and what each of them can do', /Öneri .*sonda/i.test(await role('space-job-advice').innerText()) && (await role('space-ability').count()) === 6, await role('space-templates').innerText());
+      say('tried for the home orbit: advice and what each of them can do', /Öneri .*sonda/i.test(await role('space-job-advice').innerText()) && (await role('space-ability').count()) === 9, await role('space-templates').innerText());
       await page.screenshot({ path: `${SHOTS}b-templates-${name}.png` });
       await page.locator(`[data-tpl="${tpl}"] [data-role="space-use-template"]`).tap();
       await tick();

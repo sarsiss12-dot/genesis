@@ -345,7 +345,7 @@ function trial(c: SpaceCtx, st: PoliticalState, home: Body, to: Body, craft: Sen
   else parts.push(`dönüş ${days(backH)}`);
   if (craft.digs) parts.push(backH === undefined ? 'eve yük getirmez' : `eve en çok ${loadT ?? 0} t getirir`);
   const ok = oneWay || !craft.digs || (loadT ?? 0) >= Math.max(1, minT);
-  if (!ok && backH !== undefined && (loadT ?? 0) > 0) parts.push(`asgari ${minT} t için yetmez`);
+  if (!ok && backH !== undefined) parts.push(`${(loadT ?? 0) > 0 ? `asgari ${minT} t için yetmez; ` : ''}şu anki konumların hesabıdır: görev, yükle dönülebilen bir saati yerinde bekler`);
   return { ok, text: `${ok ? '✓' : '✗'} ${parts.join(' · ')}${craft.digs ? '. Kazı süresi tenöre ve enerjiye bağlıdır.' : ''}` };
 }
 

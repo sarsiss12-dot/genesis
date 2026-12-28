@@ -243,6 +243,15 @@ function sketch(ctx: Ctx, tech: string, w: number, h: number): void {
     ctx.lineTo(w * 0.65, h * 0.8);
     ctx.moveTo(w * 0.43, h * 0.58);
     ctx.lineTo(w * 0.35, h * 0.8);
+  } else if (tech === 'C_ASTEROID') {
+    // A lumpy small body, and a craft that holds on to it.
+    [[0.16, 0.86], [0.2, 0.6], [0.36, 0.5], [0.52, 0.56], [0.7, 0.48], [0.84, 0.66], [0.8, 0.9]].forEach(([x, y], i) => (i ? ctx.lineTo(w * x!, h * y!) : ctx.moveTo(w * x!, h * y!)));
+    ctx.closePath();
+    ctx.moveTo(w * 0.44, h * 0.55);
+    ctx.lineTo(w * 0.47, h * 0.36);
+    ctx.lineTo(w * 0.57, h * 0.36);
+    ctx.lineTo(w * 0.6, h * 0.53);
+    ctx.rect(w * 0.46, h * 0.14, w * 0.12, h * 0.22);
   } else {
     ctx.arc(w * 0.5, h * 1.05, h * 0.5, Math.PI, 0);
     ctx.moveTo(w * 0.92, h * 0.6);
@@ -258,7 +267,8 @@ export function drawTech(ctx: Ctx, state: GameState, owner: Id, tech: string, w 
   const sealed = s === 'sea' || designOf(state, owner).habitat === 'aquatic';
   backdrop(ctx, w, h, s);
   const module = (type: BuildingType, fits: Parameters<typeof fittedPreview>[3] = []) => paste(ctx, fittedPreview(state, owner, type, fits, w, h, sealed, true), 0, 0, w, h);
-  if (!u) return sketch(ctx, tech, w, h);
+  // An anchor is no part a picture of the craft shows: it would be the same as that of the technology before.
+  if (!u || tech === 'C_ASTEROID') return sketch(ctx, tech, w, h);
   if (u.kind === 'building') module(u.building);
   else if (u.kind === 'fit') module(FIT.get(u.fit)!.types[0]!, [u.fit]);
   else if (u.kind === 'part') vehicle(ctx, state, owner, tech === VEHICLE_TECH ? null : partFor(tech, state, owner), w, h);

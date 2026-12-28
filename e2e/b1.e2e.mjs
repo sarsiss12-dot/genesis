@@ -73,10 +73,11 @@ async function screen(page, baseUrl, check, c) {
       nodes: p.querySelectorAll('.rp-node').length,
       lanes: p.querySelectorAll('.rp-lane').length,
       pictures: new Set([...p.querySelectorAll('.rp-node image')].map((x) => x.getAttribute('href'))).size,
+      twins: Object.values(Object.groupBy([...p.querySelectorAll('.rp-node')], (x) => x.querySelector('image')?.getAttribute('href'))).filter((x) => x.length > 1).map((l) => l.map((x) => x.getAttribute('data-tech') ?? x.textContent.slice(0, 40))),
       bare: [...p.querySelectorAll('.rp-node image')].filter((x) => !(x.getAttribute('href') ?? '').startsWith('data:image')).length,
     };
   }, M);
-  check(`b1 (${n}): a full screen with three pools (stock and rate an hour), three trees and one graph of 41 pictures, no two the same`, s0.full && s0.pools.length === 3 && s0.pools.every((x) => /\d+ \+[\d,]+\/sa/.test(x)) && s0.tabs.length === 3 && /^Uzay/.test(s0.tabs[0]) && /^Gezegen/.test(s0.tabs[1]) && /^Yaşam ve İleri Bilimler/.test(s0.tabs[2]) && s0.nodes === 41 && s0.lanes === 11 && s0.bare === 0 && s0.pictures === 41, JSON.stringify(s0));
+  check(`b1 (${n}): a full screen with three pools (stock and rate an hour), three trees and one graph of 42 pictures, no two the same`, s0.full && s0.pools.length === 3 && s0.pools.every((x) => /\d+ \+[\d,]+\/sa/.test(x)) && s0.tabs.length === 3 && /^Uzay/.test(s0.tabs[0]) && /^Gezegen/.test(s0.tabs[1]) && /^Yaşam ve İleri Bilimler/.test(s0.tabs[2]) && s0.nodes === 42 && s0.lanes === 11 && s0.bare === 0 && s0.pictures === 42, JSON.stringify(s0));
   const at = {};
   for (const t of ['space', 'planet', 'life']) {
     await page.locator(`${M} [data-tree="${t}"]`).tap();

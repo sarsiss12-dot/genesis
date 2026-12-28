@@ -101,7 +101,9 @@ export function tripOf(body: Body, u: Unit, a: number, b: number, t: number, far
     if (!on) return null;
     const stops = (out?.stops.length ?? 0) + on.stops.length;
     const total = (out?.burn ?? 0) + on.burn;
-    return { t: k, need: out ? out.first : on.first, hours: hours + (empty.carrier === 'battery' ? total / DOCK_KW : stops), burn: total, km, stops, from, to };
+    // Reckoned from a full tank where it stands. Without a stop on the way out it needs in there now what the way on begins with too.
+    const first = !out ? on.first : out.stops.length || docked(from) ? out.first : Math.max(out.first, Math.ceil(out.burn) + on.first);
+    return { t: k, need: first, hours: hours + (empty.carrier === 'battery' ? total / DOCK_KW : stops), burn: total, km, stops, from, to };
   };
   // The more it carries, the more it burns and the lower it flies: the most that still goes, by halving.
   let best = cap > 0 ? at(cap) : null;

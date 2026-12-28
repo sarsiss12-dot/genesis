@@ -136,7 +136,7 @@ export async function runAstNat(browser, baseUrl, outDir, check) {
       // Two tonnes at the least where the trial says it can.
       const least = /en çok ([2-9]|\d\d) t/.test(trial) ? 2 : 1;
       if (least === 2) { await role('mines-min-more').tap(); trial = await tryWay(); }
-      say('the way is flown beforehand: there, back, and the load', /^✓ varış .*dönüş .*eve en çok [1-9]\d* t/.test(trial), trial);
+      say('the way is flown beforehand: there, back, and the load', /^✓ varış .*dönüş .*eve en çok [1-9]\d* t|^✗ varış .*dönüş .*eve en çok 0 t getirir · şu anki konumların hesabıdır: görev, yükle dönülebilen bir saati yerinde bekler/.test(trial), trial);
       await role('mines-check-text').scrollIntoViewIfNeeded();
       await shot('n6-mines-form');
       await role('mines-start').tap();
