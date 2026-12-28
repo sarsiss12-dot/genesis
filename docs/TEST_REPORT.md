@@ -13,6 +13,16 @@ Kural: Yalnızca gerçekten koşulmuş testler ve gerçekten ölçülmüş değe
 
 ## Koşular
 
+### TR-066 · 2026-12-28 · UZAY-ARAÇ-1.1 + YER-SEÇİM-1 · GEÇTİ (otomatik ve emülasyon)
+
+- Oyun kodu `d2b2ab3`, taban `87fb7cd`. Linux bulut, 4 işlemci, Node 22.23.5, npm 10.9.9, Playwright 1.63.0. `npm ci` temiz.
+- Vitest 1329/1329 (54'ü yeni dört dosyada), ESLint ve TypeScript temiz, üretim yapısı başarılı.
+- Arayüz e2e 31 bölümde 1311/1311. İlk koşuda beş bölüm 9 hata verdi; hepsi sürüm numarasını 28 bekleyen eski kayıt denetimiydi, beklenti 29 yapılıp beş bölüm yeniden koşuldu.
+- 39 doğal koşu: kriz ve eksi stok 0. İlk yörünge 18/18, uyduya iniş 18/18 (biyoorganik 9/9), gidiş dönüş gemisi 3/3 ana gezegenin yörüngesinde, inişsiz.
+- 40/120 gün M1/M7 ve 12 YZ devletiyle 120 gün: kriz, kıtlık ve reddedilen emir 0; 8 YZ devleti yörüngede.
+- Simülasyon adımı tabanla eşit. 92 gözlemevinde saat başı 1,25 → 1,91 ms. Canlı çizim Faaliyet kapalıyken eşit; açıkken uzak görünümde ortalama 17,6 → 21,2 ms, orta görünümde eşit.
+- Gerçek Android, gerçek ağ, yeni oyuncu, Safari ve Firefox KOŞULMADI. Ham veriler `bench/uzay11/`, ayrıntı [paket raporunda](reports/UZAY-ARAC-1-1.md).
+
 ### TR-065 · 2026-12-28 · UZAY-ARAÇ-1 · GEÇTİ (otomatik ve emülasyon)
 
 - Oyun kodu `23e13ed`, taban `3dbe530`. Linux bulut, 4 işlemci, Node 22.23.5, npm 10.9.9, Playwright 1.63.0, Chromium 158.0.8127.88.

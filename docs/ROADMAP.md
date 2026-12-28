@@ -1040,6 +1040,18 @@ Prompt: [prompts/F6.3-CONTINUE.md](prompts/F6.3-CONTINUE.md) (bağlayıcı; önc
 - Durum: KISMEN
 - verify 430/430, UI e2e (bkz. rapor), M1/M6/M7, gerçek v11 kayıt fikstürü (F6.2 kodundan), A/B 6 senaryo × 3, 12 oyun görüntüsü, rapor. Gerçek Android cihaz KOŞULMADI (K1 kapısı kullanıcıda).
 
+## UZAY-ARAÇ-1.1 + YER-SEÇİM-1 — Erken uzay dengesi, inşa önizlemesi, yönlü gözlem (P0)
+Prompt: [prompts/UZAY-ARAC-1-1.md](prompts/UZAY-ARAC-1-1.md). Taban `87fb7cd`; test edilen oyun kodu `d2b2ab3`; rapor [reports/UZAY-ARAC-1-1](reports/UZAY-ARAC-1-1.md). Main merge/deploy yok; asteroit ve koloni başlatılmadı.
+
+- **UZA1-08 erken biyoorganik denge — KISMEN** (`d6d94cc`, DEC-0137): yörünge ve iniş sondası ayrı; ilk yörünge 18/18, biyoorganik iniş 9/9. Kalan: ileri alaşım nadir, elektromanyetik fırlatıcı açık (KI-0083). Kanıt: `tests/uzay11a.test.ts`, `bench/uzay11/natural-*.jsonl`.
+- **YERSEC-01 maden yeri — TAMAMLANDI, emülasyon** (`fae0d8b`). Kanıt: `tests/uzay11b.test.ts`, `yersecb` arayüz bölümü.
+- **YERSEC-02 gözlemevi yeri ve görüş alanı — TAMAMLANDI, emülasyon** (`b4e4cab`, `d2b2ab3`, DEC-0138). Kanıt: `tests/uzay11c.test.ts`, `yersecc`.
+- **YERSEC-03 yönlü yüzey keşfi — TAMAMLANDI, emülasyon** (`b4e4cab`, DEC-0138). Kanıt: `tests/uzay11c.test.ts`, `yersecc`, gerçek v28 kaydı.
+- **YERSEC-04 son bilinen yapı — KISMEN** (`b1ac359`, DEC-0139): uzak gövdedeki yabancı yapı yalnız hazır sahneyle, ağ yalnız süreç içinde sınandı. Kanıt: `tests/uzay11d.test.ts`, `yersecd`.
+- **UZA1-05 kabul — KISMEN**: gerçek Android, gerçek ağ ve yeni oyuncu KOŞULMADI (KI-0001, KI-0002).
+- Eşleme: GEN-EXP-02/03, GEN-SPACE-01..06/09, GEN-FLEET-01 KISMEN; GEN-SPACE-07/08/10 ve GEN-FLEET-02 BEKLİYOR.
+- **Sonraki paket: ASTEROİT**, yalnız kullanıcı onayıyla. Ardından KOLONİ.
+
 ## UZAY-ARAÇ-1 — Modüler gemiler, dört fırlatma yolu, transfer ve iniş (P0)
 Prompt: [main üzerindeki belge](https://github.com/sarsiss12-dot/genesis/blob/85a559c/docs/prompts/UZAY-ARAC-1.md). Taban `3dbe530`; rapor [reports/UZAY-ARAC-1](reports/UZAY-ARAC-1.md). Main merge/deploy yok; asteroit, koloni ve filo ikmali başlatılmadı.
 

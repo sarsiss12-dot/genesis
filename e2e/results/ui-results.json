@@ -1,195 +1,223 @@
 {
-  "when": "2026-12-28T07:28:40.014Z",
-  "commit": "032bf95",
+  "when": "2026-12-28T13:03:52.081Z",
+  "commit": "d2b2ab3",
   "runs": [
     {
       "parts": [
         "core"
       ],
-      "when": "2026-12-28T07:25:01.116Z",
+      "when": "2026-12-28T12:56:02.292Z",
       "checks": 74
     },
     {
       "parts": [
         "pregame"
       ],
-      "when": "2026-12-28T07:27:18.728Z",
+      "when": "2026-12-28T12:57:28.883Z",
       "checks": 56
     },
     {
       "parts": [
         "hud"
       ],
-      "when": "2026-12-28T07:25:01.423Z",
+      "when": "2026-12-28T12:55:31.977Z",
       "checks": 45
     },
     {
       "parts": [
         "vehicles"
       ],
-      "when": "2026-12-28T07:19:33.298Z",
+      "when": "2026-12-28T12:50:26.556Z",
       "checks": 28
     },
     {
       "parts": [
         "android"
       ],
-      "when": "2026-12-28T07:26:49.544Z",
+      "when": "2026-12-28T12:56:40.181Z",
       "checks": 42
     },
     {
       "parts": [
         "f63"
       ],
-      "when": "2026-12-28T07:26:02.660Z",
+      "when": "2026-12-28T12:56:16.520Z",
       "checks": 50
     },
     {
       "parts": [
         "close"
       ],
-      "when": "2026-12-28T07:27:49.202Z",
+      "when": "2026-12-28T12:52:08.637Z",
       "checks": 49
     },
     {
       "parts": [
         "k1"
       ],
-      "when": "2026-12-28T07:25:38.912Z",
+      "when": "2026-12-28T12:56:25.870Z",
       "checks": 56
     },
     {
       "parts": [
         "t11"
       ],
-      "when": "2026-12-28T07:27:12.751Z",
+      "when": "2026-12-28T12:57:30.274Z",
       "checks": 32
     },
     {
       "parts": [
         "k2"
       ],
-      "when": "2026-12-28T07:25:32.243Z",
+      "when": "2026-12-28T12:52:18.077Z",
       "checks": 72
     },
     {
       "parts": [
         "k21"
       ],
-      "when": "2026-12-28T07:24:08.878Z",
+      "when": "2026-12-28T13:03:36.701Z",
       "checks": 52
     },
     {
       "parts": [
         "k3"
       ],
-      "when": "2026-12-28T07:22:47.826Z",
+      "when": "2026-12-28T13:03:52.081Z",
       "checks": 37
     },
     {
       "parts": [
         "e1"
       ],
-      "when": "2026-12-28T07:21:50.267Z",
+      "when": "2026-12-28T13:02:21.668Z",
       "checks": 38
     },
     {
       "parts": [
         "e2"
       ],
-      "when": "2026-12-28T07:22:05.038Z",
+      "when": "2026-12-28T13:02:36.724Z",
       "checks": 62
     },
     {
       "parts": [
         "v1"
       ],
-      "when": "2026-12-28T07:19:59.967Z",
+      "when": "2026-12-28T13:03:15.948Z",
       "checks": 67
     },
     {
       "parts": [
         "v2"
       ],
-      "when": "2026-12-28T07:20:42.213Z",
+      "when": "2026-12-28T12:53:05.736Z",
       "checks": 62
     },
     {
       "parts": [
         "v3"
       ],
-      "when": "2026-12-28T07:21:40.271Z",
+      "when": "2026-12-28T12:51:09.353Z",
       "checks": 34
     },
     {
       "parts": [
         "l1"
       ],
-      "when": "2026-12-28T07:19:48.431Z",
+      "when": "2026-12-28T12:51:53.257Z",
       "checks": 42
     },
     {
       "parts": [
         "l11"
       ],
-      "when": "2026-12-28T07:20:46.471Z",
+      "when": "2026-12-28T12:52:00.406Z",
       "checks": 34
     },
     {
       "parts": [
         "b1"
       ],
-      "when": "2026-12-28T07:23:09.880Z",
+      "when": "2026-12-28T12:54:29.370Z",
       "checks": 40
     },
     {
       "parts": [
         "b2"
       ],
-      "when": "2026-12-28T07:27:39.103Z",
+      "when": "2026-12-28T12:57:10.692Z",
       "checks": 53
     },
     {
       "parts": [
         "yorunge"
       ],
-      "when": "2026-12-28T07:27:21.815Z",
+      "when": "2026-12-28T12:56:49.780Z",
       "checks": 22
     },
     {
       "parts": [
         "uza1"
       ],
-      "when": "2026-12-28T07:27:38.169Z",
+      "when": "2026-12-28T12:57:03.524Z",
       "checks": 30
     },
     {
       "parts": [
         "uza1b"
       ],
-      "when": "2026-12-28T07:27:44.589Z",
-      "checks": 21
+      "when": "2026-12-28T12:57:23.260Z",
+      "checks": 23
     },
     {
       "parts": [
         "uza1c"
       ],
-      "when": "2026-12-28T07:28:40.014Z",
+      "when": "2026-12-28T12:57:32.591Z",
       "checks": 25
     },
     {
       "parts": [
         "uza1d"
       ],
-      "when": "2026-12-28T07:28:05.481Z",
-      "checks": 42
+      "when": "2026-12-28T12:57:50.259Z",
+      "checks": 44
     },
     {
       "parts": [
         "uzanat"
       ],
-      "when": "2026-12-28T07:22:25.622Z",
-      "checks": 19
+      "when": "2026-12-28T12:49:56.686Z",
+      "checks": 28
+    },
+    {
+      "parts": [
+        "yersecb"
+      ],
+      "when": "2026-12-28T12:58:12.675Z",
+      "checks": 30
+    },
+    {
+      "parts": [
+        "yersecc"
+      ],
+      "when": "2026-12-28T12:58:23.863Z",
+      "checks": 30
+    },
+    {
+      "parts": [
+        "yersecd"
+      ],
+      "when": "2026-12-28T12:57:49.328Z",
+      "checks": 24
+    },
+    {
+      "parts": [
+        "yersece"
+      ],
+      "when": "2026-12-28T12:58:45.791Z",
+      "checks": 30
     }
   ],
   "chromium": "158.0.8127.88",
@@ -212,7 +240,7 @@
     {
       "name": "desktop: 10x speed advances ~100 ticks/s",
       "ok": true,
-      "detail": "101 ticks in ~1 s"
+      "detail": "102 ticks in ~1 s"
     },
     {
       "name": "desktop: wheel zooms in",
@@ -237,7 +265,7 @@
     {
       "name": "desktop: UI save/load restores the saved tick and craters",
       "ok": true,
-      "detail": "{\"savedTick\":178,\"tick\":178,\"craters\":1}"
+      "detail": "{\"savedTick\":176,\"tick\":176,\"craters\":1}"
     },
     {
       "name": "desktop: service worker registered",
@@ -267,7 +295,7 @@
     {
       "name": "mobile: near-zone drag rotates around the locked planet (centre fixed, lock kept)",
       "ok": true,
-      "detail": "{\"n0\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.021089598750011027,\"follow\":6},\"n1\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.6429019019113066,\"follow\":6}}"
+      "detail": "{\"n0\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.018177778692446432,\"follow\":6},\"n1\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.6385370952514566,\"follow\":6}}"
     },
     {
       "name": "mobile: far-zone drag unlocks and pans the view",
@@ -412,12 +440,12 @@
     {
       "name": "art (desktop): planet disk is textured, not flat wedges",
       "ok": true,
-      "detail": "186 distinct colours in 400 samples"
+      "detail": "183 distinct colours in 400 samples"
     },
     {
       "name": "art (desktop): textures cached and generation queue drains",
       "ok": true,
-      "detail": "{\"textures\":32,\"pixels\":1885184,\"queued\":0,\"generatedPx\":1885184,\"genMs\":2381.4000000096858,\"syncGenerations\":10,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":52}"
+      "detail": "{\"textures\":32,\"pixels\":1885184,\"queued\":0,\"generatedPx\":1885184,\"genMs\":1305.9999999990687,\"syncGenerations\":10,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":53}"
     },
     {
       "name": "art (desktop): no texture generation per frame when nothing changes",
@@ -427,7 +455,7 @@
     {
       "name": "art (desktop): lighting sprite is not redrawn per frame",
       "ok": true,
-      "detail": "0 redraws in 56 frames"
+      "detail": "0 redraws in 70 frames"
     },
     {
       "name": "art (desktop): quality setting switches and persists",
@@ -477,22 +505,22 @@
     {
       "name": "art (mobile): planet disk is textured, not flat wedges",
       "ok": true,
-      "detail": "190 distinct colours in 400 samples"
+      "detail": "181 distinct colours in 400 samples"
     },
     {
       "name": "art (mobile): textures cached and generation queue drains",
       "ok": true,
-      "detail": "{\"textures\":25,\"pixels\":1868800,\"queued\":0,\"generatedPx\":1868800,\"genMs\":2302.6999999918044,\"syncGenerations\":9,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":54}"
+      "detail": "{\"textures\":26,\"pixels\":1872896,\"queued\":0,\"generatedPx\":1872896,\"genMs\":1327.4999999925494,\"syncGenerations\":9,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":53}"
     },
     {
       "name": "art (mobile): no texture generation per frame when nothing changes",
       "ok": true,
-      "detail": "1868800 -> 1868800"
+      "detail": "1872896 -> 1872896"
     },
     {
       "name": "art (mobile): lighting sprite is not redrawn per frame",
       "ok": true,
-      "detail": "0 redraws in 52 frames"
+      "detail": "0 redraws in 57 frames"
     },
     {
       "name": "art (mobile): quality setting switches and persists",
@@ -542,12 +570,12 @@
     {
       "name": "camera: ⌂ flies smoothly to the home planet and then follows it",
       "ok": true,
-      "detail": "{\"frames\":40,\"ms\":675.1000000005588,\"monotonic\":true,\"first\":0.8000002634125665,\"last\":21.6,\"centre\":{\"dx\":0,\"dy\":0},\"follow\":true}"
+      "detail": "{\"frames\":40,\"ms\":688.2999999998137,\"monotonic\":true,\"first\":0.8000279969513842,\"last\":21.6,\"centre\":{\"dx\":0,\"dy\":0},\"follow\":true}"
     },
     {
       "name": "camera: dragging during a flight cancels it without snapping",
       "ok": true,
-      "detail": "{\"flight\":false,\"z0\":12.937650961026458,\"z1\":12.937650961026458}"
+      "detail": "{\"flight\":false,\"z0\":17.146678260018028,\"z1\":17.146678260018028}"
     },
     {
       "name": "camera: reduced motion cuts instantly",
@@ -557,7 +585,7 @@
     {
       "name": "auto quality: slow frames switch high -> low once, with a notice",
       "ok": true,
-      "detail": "{\"quality\":\"low\",\"auto\":true,\"toast\":\"Akıcılık için grafik kalitesi düşürüldü (ortalama kare 56 ms). Ayarlar ⚙'dan değiştirilebilir.\",\"hidden\":false}"
+      "detail": "{\"quality\":\"low\",\"auto\":true,\"toast\":\"Akıcılık için grafik kalitesi düşürüldü (ortalama kare 63 ms). Ayarlar ⚙'dan değiştirilebilir.\",\"hidden\":false}"
     },
     {
       "name": "auto quality: a hand-picked \"high\" is never overridden",
@@ -582,12 +610,12 @@
     {
       "name": "pregame (mobile): the name dice sets a new name without focusing the field (no keyboard)",
       "ok": true,
-      "detail": "{\"name0\":\"Öncüler\",\"name\":\"Tudral\",\"field\":\"Tudral\",\"focused\":\"BUTTON\"}"
+      "detail": "{\"name0\":\"Öncüler\",\"name\":\"Myzith\",\"field\":\"Myzith\",\"focused\":\"BUTTON\"}"
     },
     {
       "name": "pregame (mobile): life cycle selectable (name kept); summary shows 1–3 strengths and 1–3 weaknesses from real values",
       "ok": true,
-      "detail": "{\"lifecycle\":\"fast\",\"name\":\"Tudral\",\"plus\":[\"hızlı üreme %100\",\"hızlı yenilenen doğa %30\",\"hızlı nüfus artışı %15\"],\"minus\":[\"kolay çölleşen toprak %40\",\"kıtlık sert vurur %15\",\"denizden hasat yok\"]}"
+      "detail": "{\"lifecycle\":\"fast\",\"name\":\"Myzith\",\"plus\":[\"hızlı üreme %100\",\"hızlı yenilenen doğa %30\",\"hızlı nüfus artışı %15\"],\"minus\":[\"kolay çölleşen toprak %40\",\"kıtlık sert vurur %15\",\"denizden hasat yok\"]}"
     },
     {
       "name": "pregame (mobile): silicon disables water and switches the solvent with an explanation",
@@ -702,12 +730,12 @@
     {
       "name": "pregame (small-phone): the name dice sets a new name without focusing the field (no keyboard)",
       "ok": true,
-      "detail": "{\"name0\":\"Öncüler\",\"name\":\"Thydrenith\",\"field\":\"Thydrenith\",\"focused\":\"BUTTON\"}"
+      "detail": "{\"name0\":\"Öncüler\",\"name\":\"Dydeme\",\"field\":\"Dydeme\",\"focused\":\"BUTTON\"}"
     },
     {
       "name": "pregame (small-phone): life cycle selectable (name kept); summary shows 1–3 strengths and 1–3 weaknesses from real values",
       "ok": true,
-      "detail": "{\"lifecycle\":\"fast\",\"name\":\"Thydrenith\",\"plus\":[\"hızlı üreme %100\",\"hızlı yenilenen doğa %30\",\"hızlı nüfus artışı %15\"],\"minus\":[\"kolay çölleşen toprak %40\",\"kıtlık sert vurur %15\",\"denizden hasat yok\"]}"
+      "detail": "{\"lifecycle\":\"fast\",\"name\":\"Dydeme\",\"plus\":[\"hızlı üreme %100\",\"hızlı yenilenen doğa %30\",\"hızlı nüfus artışı %15\"],\"minus\":[\"kolay çölleşen toprak %40\",\"kıtlık sert vurur %15\",\"denizden hasat yok\"]}"
     },
     {
       "name": "pregame (small-phone): silicon disables water and switches the solvent with an explanation",
@@ -717,7 +745,7 @@
     {
       "name": "pregame (small-phone): summary explains the spin direction",
       "ok": true,
-      "detail": "Dönüş: saat yönünün tersine (24.0 sa). Gündüz/gece, sektörle"
+      "detail": "Dönüş: saat yönünde (24.0 sa). Gündüz/gece, sektörler, binal"
     },
     {
       "name": "pregame (small-phone): over-budget design is explained and cannot start; conflicting trait disabled",
@@ -852,12 +880,12 @@
     {
       "name": "hud (640x360): the four resource dropdowns open directly below their button, inside the view, no horizontal scroll; opening one replaces the other",
       "ok": true,
-      "detail": "{\"energy\":{\"open\":true,\"kind\":\"energy\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Enerji\\nYerel\\nÜretim\\n192 kW\\nTalep\\n130 kW\\n\"},\"materials\":{\"open\":true,\"kind\":\"materials\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Maden\\nYerel\\nHam\\nstok · rezerv · net/sa\\nS\"},\"food\":{\"open\":true,\"kind\":\"food\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Besin\\nYerel\\nBesin stoğu\\n150.048 / 300.09\"},\"people\":{\"open\":true,\"kind\":\"people\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Nüfus\\nYerel\\nNüfus\\n50.000\\nKonut kapasites\"}}"
+      "detail": "{\"energy\":{\"open\":true,\"kind\":\"energy\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Enerji\\nYerel\\nÜretim\\n184 kW\\nTalep\\n130 kW\\n\"},\"materials\":{\"open\":true,\"kind\":\"materials\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Maden\\nYerel\\nHam\\nstok · rezerv · net/sa\\nS\"},\"food\":{\"open\":true,\"kind\":\"food\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Besin\\nYerel\\nBesin stoğu\\n150.048 / 300.09\"},\"people\":{\"open\":true,\"kind\":\"people\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Nüfus\\nYerel\\nNüfus\\n50.000\\nKonut kapasites\"}}"
     },
     {
       "name": "hud (640x360): dropdown values are the live state (population chip, solid stock total), energy lists fuels separately",
       "ok": true,
-      "detail": "{\"pop\":50000,\"stock\":3310,\"chip\":\"50.000\",\"mat\":\"0 t · 0 · +0\\nBileşen\\n0 t · 0 · +0\\nKatı depo\\n3.310 / 23.000 t\"}"
+      "detail": "{\"pop\":50000,\"stock\":3310,\"chip\":\"50.000\",\"mat\":\"0 t · 0 · +0\\nBileşen\\n0 t · 0 · +0\\nKatı depo\\n3.310 / 23.500 t\"}"
     },
     {
       "name": "hud (640x360): dropdown closes with the same button, ESC and an outside tap; that tap does not act on the world (input isolation)",
@@ -877,12 +905,12 @@
     {
       "name": "hud (640x360): menu holds save/load/settings/home/system/back/dev/main menu; developer overlay (FPS/tick + demo meteor) is off by default and toggles",
       "ok": true,
-      "detail": "{\"perf0\":false,\"perf1\":\"FPS 59 · kare 16.9/16.8 ms (ort/p95) · ç\",\"perf2\":false}"
+      "detail": "{\"perf0\":false,\"perf1\":\"FPS 59 · kare 16.9/16.7 ms (ort/p95) · ç\",\"perf2\":false}"
     },
     {
       "name": "hud (640x360): modules keep one active panel (economy → species → build); build tab shows habitat/area/energy status; panel has fixed tabs and an inner scroll",
       "ok": true,
-      "detail": "{\"m1\":{\"econ\":true,\"life\":false},\"m2\":{\"econ\":false,\"life\":true},\"m3\":{\"econ\":true,\"tab\":\"build\",\"life\":false,\"status\":\"s6: habitat uygun · modül yeri 1/15 · enerji: şebeke düğümü\"},\"ep\":{\"inside\":true,\"hScroll\":0,\"paneScroll\":\"auto\",\"tabsTop\":55}}"
+      "detail": "{\"m1\":{\"econ\":true,\"life\":false},\"m2\":{\"econ\":false,\"life\":true},\"m3\":{\"econ\":true,\"tab\":\"build\",\"life\":false,\"status\":\"s2: habitat uygun · modül yeri 1/10 · enerji: şebeke düğümü\"},\"ep\":{\"inside\":true,\"hScroll\":0,\"paneScroll\":\"auto\",\"tabsTop\":55}}"
     },
     {
       "name": "hud (640x360): research dependency graph — nodes with status, AND/OR edges, lanes; a node opens its detail; zoom in; pans inside its box (F6.2-04)",
@@ -897,17 +925,17 @@
     {
       "name": "hud (640x360): map overlays (zones/grid/survey) toggle with a legend; grid marks and known deposits present",
       "ok": true,
-      "detail": "{\"grid\":6,\"survey\":4,\"text\":\"Harita katmanları\\n\\nGövde: Home (takip edilen veya seçili göv\"}"
+      "detail": "{\"grid\":6,\"survey\":8,\"text\":\"Harita katmanları\\n\\nGövde: Home (takip edilen veya seçili göv\"}"
     },
     {
       "name": "hud (640x360): quick-select pins a unit by stable id (saved locally), stale ids are dropped, focus selects and follows its body",
       "ok": true,
-      "detail": "{\"ids\":[20],\"cleaned\":[20],\"foc\":{\"sel\":20,\"follow\":5}}"
+      "detail": "{\"ids\":[26],\"cleaned\":[26],\"foc\":{\"sel\":26,\"follow\":7}}"
     },
     {
       "name": "hud (640x360): selection card bottom-right over no HUD button; near focus puts the sector surface (facing up) in the free view area and it stays there while time runs (rotation lock); Ayrıntı opens details",
       "ok": true,
-      "detail": "{\"card\":{\"vis\":true,\"inside\":true,\"over\":0,\"text\":\"Home · s4\\nEnerji\\n5/5\\nEndüstri\\n1/5\\nLojistik\\n2/5\\nKeş\"},\"near\":{\"follow\":5,\"p\":{\"x\":187.4999999999998,\"y\":224.79999999999947},\"area\":{\"x0\":49,\"y0\":48,\"x1\":326,\"y1\":308},\"inArea\":true,\"up\":true},\"drift\":0,\"det\":{\"details\":true,\"card\":false}}"
+      "detail": "{\"card\":{\"vis\":true,\"inside\":true,\"over\":0,\"text\":\"Home · s0\\nEnerji\\n5/5\\nEndüstri\\n1/5\\nLojistik\\n2/5\\nKeş\"},\"near\":{\"follow\":7,\"p\":{\"x\":187.5,\"y\":224.80000000000007},\"area\":{\"x0\":49,\"y0\":48,\"x1\":326,\"y1\":308},\"inArea\":true,\"up\":true},\"drift\":0,\"det\":{\"details\":true,\"card\":false}}"
     },
     {
       "name": "hud (640x360): HUD scale setting is saved and applied (F6.1: steps 70–120, CSS zoom); layout still fits at 120%",
@@ -927,12 +955,12 @@
     {
       "name": "hud (863x360): the four resource dropdowns open directly below their button, inside the view, no horizontal scroll; opening one replaces the other",
       "ok": true,
-      "detail": "{\"energy\":{\"open\":true,\"kind\":\"energy\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Enerji\\nYerel\\nÜretim\\n283 kW\\nTalep\\n130 kW\\n\"},\"materials\":{\"open\":true,\"kind\":\"materials\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Maden\\nYerel\\nHam\\nstok · rezerv · net/sa\\nS\"},\"food\":{\"open\":true,\"kind\":\"food\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Besin\\nYerel\\nBesin stoğu\\n150.048 / 200.06\"},\"people\":{\"open\":true,\"kind\":\"people\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Nüfus\\nYerel\\nNüfus\\n50.000\\nKonut kapasites\"}}"
+      "detail": "{\"energy\":{\"open\":true,\"kind\":\"energy\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Enerji\\nYerel\\nÜretim\\n411 kW\\nTalep\\n130 kW\\n\"},\"materials\":{\"open\":true,\"kind\":\"materials\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Maden\\nYerel\\nHam\\nstok · rezerv · net/sa\\nS\"},\"food\":{\"open\":true,\"kind\":\"food\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Besin\\nYerel\\nBesin stoğu\\n150.048 / 300.09\"},\"people\":{\"open\":true,\"kind\":\"people\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Nüfus\\nYerel\\nNüfus\\n50.000\\nKonut kapasites\"}}"
     },
     {
       "name": "hud (863x360): dropdown values are the live state (population chip, solid stock total), energy lists fuels separately",
       "ok": true,
-      "detail": "{\"pop\":50000,\"stock\":3310,\"chip\":\"50.000\",\"mat\":\"0 t · 0 · +0\\nBileşen\\n0 t · 0 · +0\\nKatı depo\\n3.310 / 16.500 t\"}"
+      "detail": "{\"pop\":50000,\"stock\":3310,\"chip\":\"50.000\",\"mat\":\"0 t · 0 · +0\\nBileşen\\n0 t · 0 · +0\\nKatı depo\\n3.310 / 22.500 t\"}"
     },
     {
       "name": "hud (863x360): dropdown closes with the same button, ESC and an outside tap; that tap does not act on the world (input isolation)",
@@ -952,12 +980,12 @@
     {
       "name": "hud (863x360): menu holds save/load/settings/home/system/back/dev/main menu; developer overlay (FPS/tick + demo meteor) is off by default and toggles",
       "ok": true,
-      "detail": "{\"perf0\":false,\"perf1\":\"FPS 58 · kare 17.2/16.7 ms (ort/p95) · ç\",\"perf2\":false}"
+      "detail": "{\"perf0\":false,\"perf1\":\"FPS 59 · kare 17.0/16.8 ms (ort/p95) · ç\",\"perf2\":false}"
     },
     {
       "name": "hud (863x360): modules keep one active panel (economy → species → build); build tab shows habitat/area/energy status; panel has fixed tabs and an inner scroll",
       "ok": true,
-      "detail": "{\"m1\":{\"econ\":true,\"life\":false},\"m2\":{\"econ\":false,\"life\":true},\"m3\":{\"econ\":true,\"tab\":\"build\",\"life\":false,\"status\":\"s9: habitat uygun · modül yeri 1/15 · enerji: şebeke erişiminde\"},\"ep\":{\"inside\":true,\"hScroll\":0,\"paneScroll\":\"auto\",\"tabsTop\":55}}"
+      "detail": "{\"m1\":{\"econ\":true,\"life\":false},\"m2\":{\"econ\":false,\"life\":true},\"m3\":{\"econ\":true,\"tab\":\"build\",\"life\":false,\"status\":\"s3: habitat uygun · modül yeri 1/15 · enerji: şebeke düğümü\"},\"ep\":{\"inside\":true,\"hScroll\":0,\"paneScroll\":\"auto\",\"tabsTop\":55}}"
     },
     {
       "name": "hud (863x360): research dependency graph — nodes with status, AND/OR edges, lanes; a node opens its detail; zoom in; pans inside its box (F6.2-04)",
@@ -972,7 +1000,7 @@
     {
       "name": "hud (863x360): map overlays (zones/grid/survey) toggle with a legend; grid marks and known deposits present",
       "ok": true,
-      "detail": "{\"grid\":8,\"survey\":1,\"text\":\"Harita katmanları\\n\\nGövde: Home (takip edilen veya seçili göv\"}"
+      "detail": "{\"grid\":8,\"survey\":4,\"text\":\"Harita katmanları\\n\\nGövde: Home (takip edilen veya seçili göv\"}"
     },
     {
       "name": "hud (863x360): quick-select pins a unit by stable id (saved locally), stale ids are dropped, focus selects and follows its body",
@@ -982,7 +1010,7 @@
     {
       "name": "hud (863x360): selection card bottom-right over no HUD button; near focus puts the sector surface (facing up) in the free view area and it stays there while time runs (rotation lock); Ayrıntı opens details",
       "ok": true,
-      "detail": "{\"card\":{\"vis\":true,\"inside\":true,\"over\":0,\"text\":\"Home · s2\\nYaşam\\n2/5\\nMaden\\n1/5\\nKilitli\\nzemin fazla \"},\"near\":{\"follow\":5,\"p\":{\"x\":298.99999999999966,\"y\":224.79999999999953},\"area\":{\"x0\":49,\"y0\":48,\"x1\":549,\"y1\":308},\"inArea\":true,\"up\":true},\"drift\":0,\"det\":{\"details\":true,\"card\":false}}"
+      "detail": "{\"card\":{\"vis\":true,\"inside\":true,\"over\":0,\"text\":\"Home · s0\\nKilitli\\ndağ: zemin fazla engebeli (2258 \"},\"near\":{\"follow\":5,\"p\":{\"x\":298.9999999999988,\"y\":224.8000000000007},\"area\":{\"x0\":49,\"y0\":48,\"x1\":549,\"y1\":308},\"inArea\":true,\"up\":true},\"drift\":0,\"det\":{\"details\":true,\"card\":false}}"
     },
     {
       "name": "hud (863x360): HUD scale setting is saved and applied (F6.1: steps 70–120, CSS zoom); layout still fits at 120%",
@@ -1002,7 +1030,7 @@
     {
       "name": "hud (pc): the four resource dropdowns open directly below their button, inside the view, no horizontal scroll; opening one replaces the other",
       "ok": true,
-      "detail": "{\"energy\":{\"open\":true,\"kind\":\"energy\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Enerji\\nYerel\\nÜretim\\n159 kW\\nTalep\\n130 kW\\n\"},\"materials\":{\"open\":true,\"kind\":\"materials\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Maden\\nYerel\\nHam\\nstok · rezerv · net/sa\\nS\"},\"food\":{\"open\":true,\"kind\":\"food\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Besin\\nYerel\\nBesin stoğu\\n150.048 / 300.09\"},\"people\":{\"open\":true,\"kind\":\"people\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Nüfus\\nYerel\\nNüfus\\n50.000\\nKonut kapasites\"}}"
+      "detail": "{\"energy\":{\"open\":true,\"kind\":\"energy\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Enerji\\nYerel\\nÜretim\\n234 kW\\nTalep\\n130 kW\\n\"},\"materials\":{\"open\":true,\"kind\":\"materials\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Maden\\nYerel\\nHam\\nstok · rezerv · net/sa\\nS\"},\"food\":{\"open\":true,\"kind\":\"food\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Besin\\nYerel\\nBesin stoğu\\n150.048 / 300.09\"},\"people\":{\"open\":true,\"kind\":\"people\",\"below\":true,\"inside\":true,\"hScroll\":0,\"expanded\":\"true\",\"text\":\"Nüfus\\nYerel\\nNüfus\\n50.000\\nKonut kapasites\"}}"
     },
     {
       "name": "hud (pc): dropdown values are the live state (population chip, solid stock total), energy lists fuels separately",
@@ -1027,12 +1055,12 @@
     {
       "name": "hud (pc): menu holds save/load/settings/home/system/back/dev/main menu; developer overlay (FPS/tick + demo meteor) is off by default and toggles",
       "ok": true,
-      "detail": "{\"perf0\":false,\"perf1\":\"FPS 58 · kare 17.3/16.8 ms (ort/p95) · ç\",\"perf2\":false}"
+      "detail": "{\"perf0\":false,\"perf1\":\"FPS 59 · kare 17.0/16.8 ms (ort/p95) · ç\",\"perf2\":false}"
     },
     {
       "name": "hud (pc): modules keep one active panel (economy → species → build); build tab shows habitat/area/energy status; panel has fixed tabs and an inner scroll",
       "ok": true,
-      "detail": "{\"m1\":{\"econ\":true,\"life\":false},\"m2\":{\"econ\":false,\"life\":true},\"m3\":{\"econ\":true,\"tab\":\"build\",\"life\":false,\"status\":\"s4: habitat uygun · modül yeri 6/15 · enerji: şebeke düğümü\"},\"ep\":{\"inside\":true,\"hScroll\":0,\"paneScroll\":\"auto\",\"tabsTop\":55}}"
+      "detail": "{\"m1\":{\"econ\":true,\"life\":false},\"m2\":{\"econ\":false,\"life\":true},\"m3\":{\"econ\":true,\"tab\":\"build\",\"life\":false,\"status\":\"s11: habitat uygun · modül yeri 1/15 · enerji: şebeke düğümü\"},\"ep\":{\"inside\":true,\"hScroll\":0,\"paneScroll\":\"auto\",\"tabsTop\":55}}"
     },
     {
       "name": "hud (pc): research dependency graph — nodes with status, AND/OR edges, lanes; a node opens its detail; zoom in; pans inside its box (F6.2-04)",
@@ -1047,17 +1075,17 @@
     {
       "name": "hud (pc): map overlays (zones/grid/survey) toggle with a legend; grid marks and known deposits present",
       "ok": true,
-      "detail": "{\"grid\":7,\"survey\":5,\"text\":\"Harita katmanları\\n\\nGövde: Home (takip edilen veya seçili göv\"}"
+      "detail": "{\"grid\":7,\"survey\":6,\"text\":\"Harita katmanları\\n\\nGövde: Home (takip edilen veya seçili göv\"}"
     },
     {
       "name": "hud (pc): quick-select pins a unit by stable id (saved locally), stale ids are dropped, focus selects and follows its body",
       "ok": true,
-      "detail": "{\"ids\":[24],\"cleaned\":[24],\"foc\":{\"sel\":24,\"follow\":6}}"
+      "detail": "{\"ids\":[22],\"cleaned\":[22],\"foc\":{\"sel\":22,\"follow\":5}}"
     },
     {
       "name": "hud (pc): selection card bottom-right over no HUD button; near focus puts the sector surface (facing up) in the free view area and it stays there while time runs (rotation lock); Ayrıntı opens details",
       "ok": true,
-      "detail": "{\"card\":{\"vis\":true,\"inside\":true,\"over\":0,\"text\":\"Home · s0\\nEnerji\\n5/5\\nEndüstri\\n1/5\\nLojistik\\n2/5\\nKeş\"},\"near\":{\"follow\":6,\"p\":{\"x\":507.4999999999983,\"y\":469.60000000000065},\"area\":{\"x0\":49,\"y0\":48,\"x1\":966,\"y1\":668},\"inArea\":true,\"up\":true},\"drift\":0,\"det\":{\"details\":true,\"card\":false}}"
+      "detail": "{\"card\":{\"vis\":true,\"inside\":true,\"over\":0,\"text\":\"Home · s7\\nEnerji\\n5/5\\nEndüstri\\n1/5\\nLojistik\\n2/5\\nKeş\"},\"near\":{\"follow\":5,\"p\":{\"x\":507.4999999999988,\"y\":469.6000000000043},\"area\":{\"x0\":49,\"y0\":48,\"x1\":966,\"y1\":668},\"inArea\":true,\"up\":true},\"drift\":0,\"det\":{\"details\":true,\"card\":false}}"
     },
     {
       "name": "hud (pc): HUD scale setting is saved and applied (F6.1: steps 70–120, CSS zoom); layout still fits at 120%",
@@ -1092,7 +1120,7 @@
     {
       "name": "vehicles (640x360): the vehicle appears (mechanical), the fleet tab shows its gauges, and the Keşif order sets explore (or a refuel first that resumes explore)",
       "ok": true,
-      "detail": "{\"built\":[{\"id\":334,\"cls\":\"land\",\"style\":\"mechanical\"}],\"fleet\":{\"task\":\"explore\",\"resume\":null,\"gauges\":3,\"rows\":1},\"fitF\":{\"inside\":true,\"hScroll\":0}}"
+      "detail": "{\"built\":[{\"id\":294,\"cls\":\"land\",\"style\":\"mechanical\"}],\"fleet\":{\"task\":\"explore\",\"resume\":null,\"gauges\":3,\"rows\":1},\"fitF\":{\"inside\":true,\"hScroll\":0}}"
     },
     {
       "name": "vehicles (640x360): no page errors",
@@ -1122,7 +1150,7 @@
     {
       "name": "vehicles (863x360): the vehicle appears (biological), the fleet tab shows its gauges, and the Keşif order sets explore (or a refuel first that resumes explore)",
       "ok": true,
-      "detail": "{\"built\":[{\"id\":268,\"cls\":\"land\",\"style\":\"biological\"}],\"fleet\":{\"task\":\"explore\",\"resume\":null,\"gauges\":4,\"rows\":1},\"fitF\":{\"inside\":true,\"hScroll\":0}}"
+      "detail": "{\"built\":[{\"id\":236,\"cls\":\"land\",\"style\":\"biological\"}],\"fleet\":{\"task\":\"explore\",\"resume\":null,\"gauges\":4,\"rows\":1},\"fitF\":{\"inside\":true,\"hScroll\":0}}"
     },
     {
       "name": "vehicles (863x360): no page errors",
@@ -1152,12 +1180,12 @@
     {
       "name": "vehicles (pc): the vehicle appears (mechanical), the fleet tab shows its gauges, and the Keşif order sets explore (or a refuel first that resumes explore)",
       "ok": true,
-      "detail": "{\"built\":[{\"id\":282,\"cls\":\"land\",\"style\":\"mechanical\"}],\"fleet\":{\"task\":\"explore\",\"resume\":null,\"gauges\":3,\"rows\":1},\"fitF\":{\"inside\":true,\"hScroll\":0}}"
+      "detail": "{\"built\":[{\"id\":257,\"cls\":\"land\",\"style\":\"mechanical\"}],\"fleet\":{\"task\":\"explore\",\"resume\":null,\"gauges\":3,\"rows\":1},\"fitF\":{\"inside\":true,\"hScroll\":0}}"
     },
     {
       "name": "vehicles (pc): near the surface the selected vehicle shows its card with fuel/range, power and condition",
       "ok": true,
-      "detail": "Araç #282\n\nbeklemede\n\nHome · s16 · yüzey · sizin\n\nGörev: keşif + analiz\n\nYakıt 1000 (3333 km) · güç 48 kWh · durum ‰1000"
+      "detail": "Araç #257\n\nbeklemede\n\nHome · s21 · yüzey · sizin\n\nGörev: keşif + analiz\n\nYakıt 1000 (3333 km) · güç 48 kWh · durum ‰1000"
     },
     {
       "name": "vehicles (pc): no page errors",
@@ -1222,7 +1250,7 @@
     {
       "name": "android (640x360): smallest HUD button box measured per scale (exception below 36 px reported)",
       "ok": true,
-      "detail": "[\"70%: 28x28\",\"100%: 40x40\",\"120%: 39x48\"]"
+      "detail": "[\"70%: 28x28\",\"100%: 40x40\",\"120%: 37.5x48\"]"
     },
     {
       "name": "android (640x360): the settings dialog and its close button stay reachable at 70/100/120",
@@ -1237,17 +1265,17 @@
     {
       "name": "android (640x360): build list at 60 % keeps its scroll and anchor through ~3 s at 10x and a build command (same pane, anchor within 2 px)",
       "ok": true,
-      "detail": "{\"max\":2157,\"scroll\":[1294.2857666015625,1294.2857666015625],\"off\":[7,7],\"hours\":[0,5],\"anchor\":\"Gözlemevi ✕Uzaysal bilim üretir, gökyüzü\"}"
+      "detail": "{\"max\":2157,\"scroll\":[1294.2857666015625,1742.857177734375],\"off\":[7,7],\"hours\":[0,5],\"anchor\":\"Gözlemevi ✕Uzaysal bilim üretir, gökyüzü\"}"
     },
     {
       "name": "android (640x360): the list still updates live (hourly crew/order line changed after the command)",
       "ok": true,
-      "detail": "{\"before\":\"İnşaat ekibi 0 kişi · aktif sipariş 0/4 (kuyruk 0) · stil: A — Organik Kafes\",\"after\":\"İnşaat ekibi 0 kişi · aktif sipariş 1/4 (kuyruk 1) · stil: A — Organik Kafes\",\"orders\":1}"
+      "detail": "{\"before\":\"İnşaat ekibi 0 kişi · aktif sipariş 0/4 (kuyruk 0) · stil: A — Organik Kafes\",\"after\":\"İnşaat ekibi 200 kişi · aktif sipariş 2/4 (kuyruk 2) · stil: A — Organik Kafes\",\"orders\":2}"
     },
     {
       "name": "android (640x360): a tap on a list item after live refreshes selects that item",
       "ok": true,
-      "detail": "Sıvı pompasıYaşam sıvısını çeker+200 sıvı/sa110 Ta · 20 Ya · 100 işçi → Sıvı pompası · s21 yüzey · etki: yaşam sıvısı ≈ +200/saMaliy"
+      "detail": "Sıvı pompasıYaşam sıvısını çeker+200 sıvı/sa30 Ta · 20 Ya · 100 işçi → Sıvı pompası · s19 yüzey · etki: yaşam sıvısı ≈ +200/saMaliy"
     },
     {
       "name": "android (640x360): a 150 px touch drag on the list at 10x scrolls it (not interrupted by refreshes)",
@@ -1277,7 +1305,7 @@
     {
       "name": "android (640x360): with the sim running the lock follows the moving planet and keeps the two-finger offset (centre distance kept within 3 %)",
       "ok": true,
-      "detail": "{\"d0\":136,\"d1\":136,\"ticks\":151}"
+      "detail": "{\"d0\":136,\"d1\":136,\"ticks\":150}"
     },
     {
       "name": "android (640x360): no jump after release (paused, two frames apart)",
@@ -1322,12 +1350,12 @@
     {
       "name": "android (863x360): the list still updates live (hourly crew/order line changed after the command)",
       "ok": true,
-      "detail": "{\"before\":\"İnşaat ekibi 0 kişi · aktif sipariş 0/4 (kuyruk 0) · stil: A — Organik Kafes\",\"after\":\"İnşaat ekibi 200 kişi · aktif sipariş 2/4 (kuyruk 2) · stil: A — Organik Kafes\",\"orders\":2}"
+      "detail": "{\"before\":\"İnşaat ekibi 0 kişi · aktif sipariş 0/4 (kuyruk 0) · stil: A — Organik Kafes\",\"after\":\"İnşaat ekibi 0 kişi · aktif sipariş 1/4 (kuyruk 1) · stil: A — Organik Kafes\",\"orders\":1}"
     },
     {
       "name": "android (863x360): a tap on a list item after live refreshes selects that item",
       "ok": true,
-      "detail": "Sıvı pompasıYaşam sıvısını çeker+200 sıvı/sa110 Ta · 20 Ya · 100 işçi → Sıvı pompası · s6 yüzey · etki: yaşam sıvısı ≈ +200/saMaliye"
+      "detail": "Sıvı pompasıYaşam sıvısını çeker+200 sıvı/sa110 Ta · 20 Ya · 100 işçi → Sıvı pompası · s23 yüzey · etki: yaşam sıvısı ≈ +200/saMaliy"
     },
     {
       "name": "android (863x360): a 150 px touch drag on the list at 10x scrolls it (not interrupted by refreshes)",
@@ -1342,7 +1370,7 @@
     {
       "name": "android (863x360): locked, planet fills the screen: two fingers moved 120 px together pan the view 120 px, zoom unchanged, lock kept",
       "ok": true,
-      "detail": "{\"moved\":120,\"zoom\":[\"138.0800\",\"138.0800\"],\"follow\":[7,7]}"
+      "detail": "{\"moved\":120,\"zoom\":[\"138.0800\",\"138.0800\"],\"follow\":[4,4]}"
     },
     {
       "name": "android (863x360): zoom-only pinch zooms around the finger midpoint (no drift), lock kept",
@@ -1357,7 +1385,7 @@
     {
       "name": "android (863x360): with the sim running the lock follows the moving planet and keeps the two-finger offset (centre distance kept within 3 %)",
       "ok": true,
-      "detail": "{\"d0\":136,\"d1\":136,\"ticks\":154}"
+      "detail": "{\"d0\":136,\"d1\":136,\"ticks\":152}"
     },
     {
       "name": "android (863x360): no jump after release (paused, two frames apart)",
@@ -1422,7 +1450,7 @@
     {
       "name": "f63 (640x360): \"Faaliyet\" is off by default, the layer-bar toggle draws labels at near zoom and is saved as a device preference",
       "ok": true,
-      "detail": "{\"off\":0,\"on\":2,\"hidden\":{\"hud\":4,\"edge\":4},\"stored\":true}"
+      "detail": "{\"off\":0,\"on\":1,\"hidden\":{\"hud\":5,\"edge\":3},\"stored\":true}"
     },
     {
       "name": "f63 (640x360): the selected tile's card lists the same activity (title, state and real figures/reasons)",
@@ -1432,7 +1460,7 @@
     {
       "name": "f63 (640x360): far zoom keeps at most the selected tile's label (no clutter)",
       "ok": true,
-      "detail": "{\"far\":1}"
+      "detail": "{\"far\":0}"
     },
     {
       "name": "f63 (640x360): toggling off removes every label",
@@ -1447,7 +1475,7 @@
     {
       "name": "f63 (640x360): the complex card reads cost, slots, work and wait/ETA, and shows the placement verdict + a large preview",
       "ok": true,
-      "detail": "{\"sub\":\"2 Konut · 560 silikat (taş) · iş 42k kişi-sa (~223 sa) · yuva 2 · depo s12 (~5 sa)\",\"at\":\"Konum: yuva 2 uygun\"}"
+      "detail": "{\"sub\":\"2 Konut · 560 silikat (taş) · iş 42k kişi-sa (~223 sa) · yuva 2 · depo s21 (~5 sa)\",\"at\":\"Konum: yuva 2 uygun\"}"
     },
     {
       "name": "f63 (640x360): placing draws the complex ghost on the map from the same preview (every member)",
@@ -1457,7 +1485,7 @@
     {
       "name": "f63 (640x360): the \"Üniteler\" tab opens one right drawer (home body open, unit rows, filters) inside the view",
       "ok": true,
-      "detail": "{\"open\":true,\"inside\":true,\"rows\":3,\"heads\":[\"true\"],\"text\":\"ÜnitelerTümüBoştaGörevdeİkmal, yük▾ Home (3/3)Otomatik keşif · ekip #22 → s11 ~4 saKeşif ekipleri · 1Ekip #22 (20) · s12 · boştaYer birimleri · 2Hepsi: Hareket \"}"
+      "detail": "{\"open\":true,\"inside\":true,\"rows\":3,\"heads\":[\"true\"],\"text\":\"ÜnitelerTümüBoştaGörevdeİkmal, yük▾ Home (3/3)Otomatik keşif · ekip #23 → s24 ~10 saKeşif ekipleri · 1Ekip #23 (20) · s21 · boştaYer birimleri · 2Hepsi: Hareket\"}"
     },
     {
       "name": "f63 (640x360): drawer survives 10x refreshes (same panel, scroll, open detail)",
@@ -1472,12 +1500,12 @@
     {
       "name": "f63 (640x360): \"Keşfet\" enters a visible targeting mode; a tile sets a validated order (unit moves or the reason is shown) and the mode ends",
       "ok": true,
-      "detail": "{\"bar\":\"Keşif hedefi: haritada bir karoya dokunun (1 birim)İptal\",\"aside\":{\"open\":false,\"drawerVisible\":false},\"tgt\":{\"sector\":14,\"bodyId\":6},\"before\":{\"status\":\"idle\",\"target\":null,\"task\":null},\"after\":{\"status\":\"moving\",\"target\":0.2265625,\"task\":null,\"bar\":false,\"drawerBack\":true},\"toastText\":\"Keşif s14: #22 (~7 sa) yola çıktı\"}"
+      "detail": "{\"bar\":\"Keşif hedefi: haritada bir karoya dokunun (1 birim)İptal\",\"aside\":{\"open\":false,\"drawerVisible\":false},\"tgt\":{\"sector\":23,\"bodyId\":8},\"before\":{\"status\":\"idle\",\"target\":null,\"task\":null},\"after\":{\"status\":\"moving\",\"target\":0.3671875,\"task\":null,\"bar\":false,\"drawerBack\":true},\"toastText\":\"Keşif s23: #23 (~7 sa) yola çıktı\"}"
     },
     {
       "name": "f63 (640x360): the tile card offers \"Keşfe gönder\" (and \"Analiz et\" on a known tile) with the chosen unit + ETA or the reason, below the top HUD",
       "ok": true,
-      "detail": "{\"tile\":18,\"tc\":{\"explore\":\"Keşfe gönder: uygun birim yok: ekip 22: görevde\",\"survey\":\"Analiz et: uygun birim yok: ekip 22: görevde\",\"best\":\"Keşif: uygun birim yok: ekip 22: görevde\",\"underHud\":true}}"
+      "detail": "{\"tile\":6,\"tc\":{\"explore\":\"Keşfe gönder: uygun birim yok: ekip 23: görevde\",\"survey\":\"Analiz et: uygun birim yok: ekip 23: görevde\",\"best\":\"Keşif: uygun birim yok: ekip 23: görevde\",\"underHud\":true}}"
     },
     {
       "name": "f63 (640x360): research graph two-finger pinch zooms the graph itself (committed on release, map camera untouched)",
@@ -1507,17 +1535,17 @@
     {
       "name": "f63 (863x360): \"Faaliyet\" is off by default, the layer-bar toggle draws labels at near zoom and is saved as a device preference",
       "ok": true,
-      "detail": "{\"off\":0,\"on\":2,\"hidden\":{\"hud\":2,\"edge\":14},\"stored\":true}"
+      "detail": "{\"off\":0,\"on\":1,\"hidden\":{\"hud\":4,\"edge\":5},\"stored\":true}"
     },
     {
       "name": "f63 (863x360): the selected tile's card lists the same activity (title, state and real figures/reasons)",
       "ok": true,
-      "detail": "{\"card\":[\"Faaliyet: Yaşam kompleksi +1 — çalışıyor (plan/tahmini)\"],\"truth\":{\"buildings\":3,\"mine\":1}}"
+      "detail": "{\"card\":[\"Faaliyet: Yaşam kompleksi +2 — çalışıyor (plan/tahmini)\"],\"truth\":{\"buildings\":4,\"mine\":1}}"
     },
     {
       "name": "f63 (863x360): far zoom keeps at most the selected tile's label (no clutter)",
       "ok": true,
-      "detail": "{\"far\":1}"
+      "detail": "{\"far\":0}"
     },
     {
       "name": "f63 (863x360): toggling off removes every label",
@@ -1527,12 +1555,12 @@
     {
       "name": "f63 (863x360): complex section keeps its scroll and anchor through > 3 s at 10x, a live command (same scrollTop, anchor within 2 px), then the card expanding and the panel narrowing for placement (anchor kept within 2 px)",
       "ok": true,
-      "detail": "{\"mark\":{\"scroll\":1135,\"off\":11.953125,\"hour\":0},\"mid\":{\"same\":true,\"scroll\":1135,\"off\":11.953125},\"after\":{\"same\":true,\"scroll\":1925,\"off\":11.75,\"hour\":5,\"at\":\"Konum: yuva 2 uygun\",\"preview\":true}}"
+      "detail": "{\"mark\":{\"scroll\":1135,\"off\":11.953125,\"hour\":0},\"mid\":{\"same\":true,\"scroll\":1135,\"off\":11.953125},\"after\":{\"same\":true,\"scroll\":1925,\"off\":11.75,\"hour\":5,\"at\":\"Konum: yuva 3 uygun\",\"preview\":true}}"
     },
     {
       "name": "f63 (863x360): the complex card reads cost, slots, work and wait/ETA, and shows the placement verdict + a large preview",
       "ok": true,
-      "detail": "{\"sub\":\"2 Konut · 560 silikat (taş) · iş 42k kişi-sa (~220 sa) · yuva 2 · depo s4 (~2 sa)\",\"at\":\"Konum: yuva 2 uygun\"}"
+      "detail": "{\"sub\":\"2 Konut · 560 silikat (taş) · iş 42k kişi-sa (~222 sa) · yuva 3 · depo s11 (~4 sa)\",\"at\":\"Konum: yuva 3 uygun\"}"
     },
     {
       "name": "f63 (863x360): placing draws the complex ghost on the map from the same preview (every member)",
@@ -1542,7 +1570,7 @@
     {
       "name": "f63 (863x360): the \"Üniteler\" tab opens one right drawer (home body open, unit rows, filters) inside the view",
       "ok": true,
-      "detail": "{\"open\":true,\"inside\":true,\"rows\":3,\"heads\":[\"true\"],\"text\":\"ÜnitelerTümüBoştaGörevdeİkmal, yük▾ Home (3/3)Otomatik keşif · ekip #26 → s5 ~4 saKeşif ekipleri · 1Ekip #26 (20) · s4 · boştaYer birimleri · 2Hepsi: Hareket et\"}"
+      "detail": "{\"open\":true,\"inside\":true,\"rows\":3,\"heads\":[\"true\"],\"text\":\"ÜnitelerTümüBoştaGörevdeİkmal, yük▾ Home (3/3)Otomatik keşif · ekip #21 → s9 ~7 saKeşif ekipleri · 1Ekip #21 (20) · s11 · boştaYer birimleri · 2Hepsi: Hareket e\"}"
     },
     {
       "name": "f63 (863x360): drawer survives 10x refreshes (same panel, scroll, open detail)",
@@ -1557,12 +1585,12 @@
     {
       "name": "f63 (863x360): \"Keşfet\" enters a visible targeting mode; a tile sets a validated order (unit moves or the reason is shown) and the mode ends",
       "ok": true,
-      "detail": "{\"bar\":\"Keşif hedefi: haritada bir karoya dokunun (1 birim)İptal\",\"aside\":{\"open\":false,\"drawerVisible\":false},\"tgt\":{\"sector\":6,\"bodyId\":7},\"before\":{\"status\":\"idle\",\"target\":null,\"task\":null},\"after\":{\"status\":\"moving\",\"target\":0.1015625,\"task\":null,\"bar\":false,\"drawerBack\":true},\"toastText\":\"Keşif s6: #26 (~7 sa) yola çıktı\"}"
+      "detail": "{\"bar\":\"Keşif hedefi: haritada bir karoya dokunun (1 birim)İptal\",\"aside\":{\"open\":false,\"drawerVisible\":false},\"tgt\":{\"sector\":13,\"bodyId\":5},\"before\":{\"status\":\"idle\",\"target\":null,\"task\":null},\"after\":{\"status\":\"moving\",\"target\":0.2109375,\"task\":null,\"bar\":false,\"drawerBack\":true},\"toastText\":\"Keşif s13: #21 (~7 sa) yola çıktı\"}"
     },
     {
       "name": "f63 (863x360): the tile card offers \"Keşfe gönder\" (and \"Analiz et\" on a known tile) with the chosen unit + ETA or the reason, below the top HUD",
       "ok": true,
-      "detail": "{\"tile\":9,\"tc\":{\"explore\":\"Keşfe gönder: uygun birim yok: ekip 26: görevde\",\"survey\":\"Analiz et: uygun birim yok: ekip 26: görevde\",\"best\":\"Keşif: uygun birim yok: ekip 26: görevde\",\"underHud\":true}}"
+      "detail": "{\"tile\":17,\"tc\":{\"explore\":\"Keşfe gönder: uygun birim yok: ekip 21: görevde\",\"survey\":\"Analiz et: uygun birim yok: ekip 21: görevde\",\"best\":\"Keşif: uygun birim yok: ekip 21: görevde\",\"underHud\":true}}"
     },
     {
       "name": "f63 (863x360): research graph two-finger pinch zooms the graph itself (committed on release, map camera untouched)",
@@ -1592,17 +1620,17 @@
     {
       "name": "f63 (pc): \"Faaliyet\" is off by default, the layer-bar toggle draws labels at near zoom and is saved as a device preference",
       "ok": true,
-      "detail": "{\"off\":0,\"on\":2,\"hidden\":{\"edge\":13},\"stored\":true}"
+      "detail": "{\"off\":0,\"on\":2,\"hidden\":{\"edge\":6,\"hud\":1},\"stored\":true}"
     },
     {
       "name": "f63 (pc): the selected tile's card lists the same activity (title, state and real figures/reasons)",
       "ok": true,
-      "detail": "{\"card\":[\"Faaliyet: Yaşam kompleksi +1 — çalışıyor (plan/tahmini)\"],\"truth\":{\"buildings\":3,\"mine\":1}}"
+      "detail": "{\"card\":[\"Faaliyet: Yaşam kompleksi +1 — çalışıyor (plan/tahmini)\"],\"truth\":{\"buildings\":4,\"mine\":1}}"
     },
     {
       "name": "f63 (pc): far zoom keeps at most the selected tile's label (no clutter)",
       "ok": true,
-      "detail": "{\"far\":1}"
+      "detail": "{\"far\":0}"
     },
     {
       "name": "f63 (pc): toggling off removes every label",
@@ -1612,12 +1640,12 @@
     {
       "name": "f63 (pc): complex section keeps its scroll and anchor through > 3 s at 10x, a live command (same scrollTop, anchor within 2 px), then the card expanding and the panel narrowing for placement (anchor kept within 2 px)",
       "ok": true,
-      "detail": "{\"mark\":{\"scroll\":1135,\"off\":11.953125,\"hour\":0},\"mid\":{\"same\":true,\"scroll\":1135,\"off\":11.953125},\"after\":{\"same\":true,\"scroll\":1925,\"off\":11.75,\"hour\":5,\"at\":\"Konum: yuva 2 uygun\",\"preview\":true}}"
+      "detail": "{\"mark\":{\"scroll\":1135,\"off\":11.953125,\"hour\":0},\"mid\":{\"same\":true,\"scroll\":1135,\"off\":11.953125},\"after\":{\"same\":true,\"scroll\":1925,\"off\":11.75,\"hour\":5,\"at\":\"Konum: yuva 3 uygun\",\"preview\":true}}"
     },
     {
       "name": "f63 (pc): the complex card reads cost, slots, work and wait/ETA, and shows the placement verdict + a large preview",
       "ok": true,
-      "detail": "{\"sub\":\"2 Konut · 560 silikat (taş) · iş 42k kişi-sa (~221 sa) · yuva 2 · depo s17 (~3 sa)\",\"at\":\"Konum: yuva 2 uygun\"}"
+      "detail": "{\"sub\":\"2 Konut · 560 silikat (taş) · iş 42k kişi-sa (~223 sa) · yuva 3 · depo s9 (~5 sa)\",\"at\":\"Konum: yuva 3 uygun\"}"
     },
     {
       "name": "f63 (pc): placing draws the complex ghost on the map from the same preview (every member)",
@@ -1627,12 +1655,12 @@
     {
       "name": "f63 (pc): a placed complex is ordered at the ghost's footprint, built, and the card's two-step \"tümünü yık\" queues one demolition order over the whole complex",
       "ok": true,
-      "detail": "{\"done\":{\"sector\":19,\"complex\":248,\"modules\":[\"housing\",\"housing\"],\"bodyId\":6,\"left\":0},\"info\":\"Yaşam kompleksi: 2 modül yıkılır · iade 280 silikat (taş)\",\"q\":{\"n\":1,\"whole\":true}}"
+      "detail": "{\"done\":{\"sector\":5,\"complex\":222,\"modules\":[\"housing\",\"housing\"],\"bodyId\":5,\"left\":0},\"info\":\"Yaşam kompleksi: 2 modül yıkılır · iade 280 silikat (taş)\",\"q\":{\"n\":1,\"whole\":true}}"
     },
     {
       "name": "f63 (pc): the \"Üniteler\" tab opens one right drawer (home body open, unit rows, filters) inside the view",
       "ok": true,
-      "detail": "{\"open\":true,\"inside\":true,\"rows\":3,\"heads\":[\"true\"],\"text\":\"ÜnitelerTümüBoştaGörevdeİkmal, yük▾ Home (3/3)Otomatik keşif · ekip #21 → s18 ~4 saKeşif ekipleri · 1Ekip #21 (20) · s17 · boştaYer birimleri · 2Hepsi: Hareket \"}"
+      "detail": "{\"open\":true,\"inside\":true,\"rows\":3,\"heads\":[\"true\"],\"text\":\"ÜnitelerTümüBoştaGörevdeİkmal, yük▾ Home (3/3)Otomatik keşif: birim yokekip 19: doğu yönü kapalı (sektör 1: sıvı bölge: bu türün yaşam alanı sıvıya izin vermiyo\"}"
     },
     {
       "name": "f63 (pc): drawer survives 10x refreshes (same panel, scroll, open detail)",
@@ -1647,12 +1675,12 @@
     {
       "name": "f63 (pc): \"Keşfet\" enters a visible targeting mode; a tile sets a validated order (unit moves or the reason is shown) and the mode ends",
       "ok": true,
-      "detail": "{\"bar\":\"Keşif hedefi: haritada bir karoya dokunun (1 birim)İptal\",\"aside\":{\"open\":false,\"drawerVisible\":false},\"tgt\":{\"sector\":19,\"bodyId\":6},\"before\":{\"status\":\"idle\",\"target\":null,\"task\":null},\"after\":{\"status\":\"moving\",\"target\":0.3046875,\"task\":null,\"bar\":false,\"drawerBack\":true},\"toastText\":\"Keşif s19: #21 (~7 sa) yola çıktı\"}"
+      "detail": "{\"bar\":\"Keşif hedefi: haritada bir karoya dokunun (1 birim)İptal\",\"aside\":{\"open\":false,\"drawerVisible\":false},\"tgt\":{\"sector\":2,\"bodyId\":5},\"before\":{\"status\":\"idle\",\"target\":null,\"task\":null},\"after\":{\"status\":\"idle\",\"target\":null,\"task\":null,\"bar\":false,\"drawerBack\":true},\"toastText\":\"Keşif s2: emir verilemedi · reddedilen: #19: uygun birim yok: ekip 19: yol yok (ortam/erişim)\"}"
     },
     {
       "name": "f63 (pc): the tile card offers \"Keşfe gönder\" (and \"Analiz et\" on a known tile) with the chosen unit + ETA or the reason, below the top HUD",
       "ok": true,
-      "detail": "{\"tile\":8,\"tc\":{\"explore\":\"Keşfe gönder: uygun birim yok: ekip 21: görevde\",\"survey\":\"Analiz et: uygun birim yok: ekip 21: görevde\",\"best\":\"Keşif: uygun birim yok: ekip 21: görevde\",\"underHud\":true}}"
+      "detail": "{\"tile\":6,\"tc\":{\"explore\":\"Keşfe gönder: uygun birim yok: ekip 19: yol yok (ortam/erişim)\",\"survey\":\"Analiz et: uygun birim yok: ekip 19: yol yok (ortam/erişim)\",\"best\":\"Keşif: uygun birim yok: ekip 19: yol yok (ortam/erişim)\",\"underHud\":true}}"
     },
     {
       "name": "f63 (pc): near zoom draws the ground strata under a smoothed silhouette (no page errors)",
@@ -1670,39 +1698,39 @@
       "detail": ""
     },
     {
-      "name": "close-01 KI-0063 (640x360, HUD 70%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 28 still selects it (emulation; real Android NOT run)",
+      "name": "close-01 KI-0063 (640x360, HUD 70%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 54 still selects it (emulation; real Android NOT run)",
       "ok": true,
-      "detail": "{\"before\":[[0,36,35,268],[640,360]],\"after\":[[0,36,35,268],[640,360]],\"tap\":[28,28],\"resumes\":2,\"remeasure\":2}"
+      "detail": "{\"before\":[[0,36,35,268],[640,360]],\"after\":[[0,36,35,268],[640,360]],\"tap\":[54,54],\"resumes\":2,\"remeasure\":2}"
     },
     {
-      "name": "close-01 KI-0063 (640x360, HUD 80%): fs:on→off → bg 30s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 28 still selects it (emulation; real Android NOT run)",
+      "name": "close-01 KI-0063 (640x360, HUD 80%): fs:on→off → bg 30s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 54 still selects it (emulation; real Android NOT run)",
       "ok": true,
-      "detail": "{\"before\":[[0,42,39,306],[640,360]],\"after\":[[0,42,39,306],[640,360]],\"tap\":[28,28],\"resumes\":2,\"remeasure\":2}"
+      "detail": "{\"before\":[[0,42,39,306],[640,360]],\"after\":[[0,42,39,306],[640,360]],\"tap\":[54,54],\"resumes\":2,\"remeasure\":2}"
     },
     {
-      "name": "close-01 KI-0063 (640x360, HUD 100%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 28 still selects it (emulation; real Android NOT run)",
+      "name": "close-01 KI-0063 (640x360, HUD 100%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 54 still selects it (emulation; real Android NOT run)",
       "ok": true,
-      "detail": "{\"before\":[[0,52,49,298],[640,360]],\"after\":[[0,52,49,298],[640,360]],\"tap\":[28,28],\"resumes\":2,\"remeasure\":2}"
+      "detail": "{\"before\":[[0,52,49,298],[640,360]],\"after\":[[0,52,49,298],[640,360]],\"tap\":[54,54],\"resumes\":2,\"remeasure\":2}"
     },
     {
-      "name": "close-01 KI-0063 (640x360, HUD 120%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 28 still selects it (emulation; real Android NOT run)",
+      "name": "close-01 KI-0063 (640x360, HUD 120%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 54 still selects it (emulation; real Android NOT run)",
       "ok": true,
-      "detail": "{\"before\":[[0,62,59,256],[640,360]],\"after\":[[0,62,59,256],[640,360]],\"tap\":[28,28],\"resumes\":2,\"remeasure\":2}"
+      "detail": "{\"before\":[[0,62,59,256],[640,360]],\"after\":[[0,62,59,256],[640,360]],\"tap\":[54,54],\"resumes\":2,\"remeasure\":2}"
     },
     {
       "name": "close-01 KI-0063 (640x360, HUD 70%): safe-area inset measured (CDP override, 32 px left notch): module strip shifts by the inset (not by inset × HUD scale) and returns, measured insetL 32→0, taps stay aligned",
       "ok": true,
-      "detail": "{\"base\":[0,36,35,268],\"inset\":[32,36,35,268],\"back\":[0,36,35,268],\"shift\":32,\"insetL\":[32,0],\"tap2\":28}"
+      "detail": "{\"base\":[0,36,35,268],\"inset\":[32,36,35,268],\"back\":[0,36,35,268],\"shift\":32,\"insetL\":[32,0],\"tap2\":54}"
     },
     {
       "name": "close-01 KI-0063 (640x360, HUD 100%): safe-area inset measured (CDP override, 32 px left notch): module strip shifts by the inset (not by inset × HUD scale) and returns, measured insetL 32→0, taps stay aligned",
       "ok": true,
-      "detail": "{\"base\":[0,52,49,298],\"inset\":[32,52,49,298],\"back\":[0,52,49,298],\"shift\":32,\"insetL\":[32,0],\"tap2\":28}"
+      "detail": "{\"base\":[0,52,49,298],\"inset\":[32,52,49,298],\"back\":[0,52,49,298],\"shift\":32,\"insetL\":[32,0],\"tap2\":54}"
     },
     {
       "name": "close-01 KI-0063 (640x360, HUD 120%): safe-area inset measured (CDP override, 32 px left notch): module strip shifts by the inset (not by inset × HUD scale) and returns, measured insetL 32→0, taps stay aligned",
       "ok": true,
-      "detail": "{\"base\":[0,62,59,256],\"inset\":[32,62,59,256],\"back\":[0,62,59,256],\"shift\":32,\"insetL\":[32,0],\"tap2\":28}"
+      "detail": "{\"base\":[0,62,59,256],\"inset\":[32,62,59,256],\"back\":[0,62,59,256],\"shift\":32,\"insetL\":[32,0],\"tap2\":54}"
     },
     {
       "name": "close-01 KI-0063 (640x360): no page errors",
@@ -1710,39 +1738,39 @@
       "detail": ""
     },
     {
-      "name": "close-01 KI-0063 (863x360, HUD 70%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 10 still selects it (emulation; real Android NOT run)",
+      "name": "close-01 KI-0063 (863x360, HUD 70%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 38 still selects it (emulation; real Android NOT run)",
       "ok": true,
-      "detail": "{\"before\":[[0,36,35,268],[863,360]],\"after\":[[0,36,35,268],[863,360]],\"tap\":[10,10],\"resumes\":2,\"remeasure\":2}"
+      "detail": "{\"before\":[[0,36,35,268],[863,360]],\"after\":[[0,36,35,268],[863,360]],\"tap\":[38,38],\"resumes\":2,\"remeasure\":2}"
     },
     {
-      "name": "close-01 KI-0063 (863x360, HUD 80%): fs:on→off → bg 30s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 10 still selects it (emulation; real Android NOT run)",
+      "name": "close-01 KI-0063 (863x360, HUD 80%): fs:on→off → bg 30s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 38 still selects it (emulation; real Android NOT run)",
       "ok": true,
-      "detail": "{\"before\":[[0,42,39,306],[863,360]],\"after\":[[0,42,39,306],[863,360]],\"tap\":[10,10],\"resumes\":2,\"remeasure\":2}"
+      "detail": "{\"before\":[[0,42,39,306],[863,360]],\"after\":[[0,42,39,306],[863,360]],\"tap\":[38,38],\"resumes\":2,\"remeasure\":2}"
     },
     {
-      "name": "close-01 KI-0063 (863x360, HUD 100%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 10 still selects it (emulation; real Android NOT run)",
+      "name": "close-01 KI-0063 (863x360, HUD 100%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 38 still selects it (emulation; real Android NOT run)",
       "ok": true,
-      "detail": "{\"before\":[[0,52,49,298],[863,360]],\"after\":[[0,52,49,298],[863,360]],\"tap\":[10,10],\"resumes\":2,\"remeasure\":2}"
+      "detail": "{\"before\":[[0,52,49,298],[863,360]],\"after\":[[0,52,49,298],[863,360]],\"tap\":[38,38],\"resumes\":2,\"remeasure\":2}"
     },
     {
-      "name": "close-01 KI-0063 (863x360, HUD 120%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 10 still selects it (emulation; real Android NOT run)",
+      "name": "close-01 KI-0063 (863x360, HUD 120%): fs:on→off → bg 0.4s → HUD strip/top bar/layer bar/canvas back at the first layout, no left-panel shift, zoom kept, tap on sector 38 still selects it (emulation; real Android NOT run)",
       "ok": true,
-      "detail": "{\"before\":[[0,62,59,256],[863,360]],\"after\":[[0,62,59,256],[863,360]],\"tap\":[10,10],\"resumes\":2,\"remeasure\":2}"
+      "detail": "{\"before\":[[0,62,59,256],[863,360]],\"after\":[[0,62,59,256],[863,360]],\"tap\":[38,38],\"resumes\":2,\"remeasure\":2}"
     },
     {
       "name": "close-01 KI-0063 (863x360, HUD 70%): safe-area inset measured (CDP override, 32 px left notch): module strip shifts by the inset (not by inset × HUD scale) and returns, measured insetL 32→0, taps stay aligned",
       "ok": true,
-      "detail": "{\"base\":[0,36,35,268],\"inset\":[32,36,35,268],\"back\":[0,36,35,268],\"shift\":32,\"insetL\":[32,0],\"tap2\":10}"
+      "detail": "{\"base\":[0,36,35,268],\"inset\":[32,36,35,268],\"back\":[0,36,35,268],\"shift\":32,\"insetL\":[32,0],\"tap2\":38}"
     },
     {
       "name": "close-01 KI-0063 (863x360, HUD 100%): safe-area inset measured (CDP override, 32 px left notch): module strip shifts by the inset (not by inset × HUD scale) and returns, measured insetL 32→0, taps stay aligned",
       "ok": true,
-      "detail": "{\"base\":[0,52,49,298],\"inset\":[32,52,49,298],\"back\":[0,52,49,298],\"shift\":32,\"insetL\":[32,0],\"tap2\":10}"
+      "detail": "{\"base\":[0,52,49,298],\"inset\":[32,52,49,298],\"back\":[0,52,49,298],\"shift\":32,\"insetL\":[32,0],\"tap2\":38}"
     },
     {
       "name": "close-01 KI-0063 (863x360, HUD 120%): safe-area inset measured (CDP override, 32 px left notch): module strip shifts by the inset (not by inset × HUD scale) and returns, measured insetL 32→0, taps stay aligned",
       "ok": true,
-      "detail": "{\"base\":[0,62,59,256],\"inset\":[32,62,59,256],\"back\":[0,62,59,256],\"shift\":32,\"insetL\":[32,0],\"tap2\":10}"
+      "detail": "{\"base\":[0,62,59,256],\"inset\":[32,62,59,256],\"back\":[0,62,59,256],\"shift\":32,\"insetL\":[32,0],\"tap2\":38}"
     },
     {
       "name": "close-01 KI-0063 (863x360): no page errors",
@@ -1772,7 +1800,7 @@
     {
       "name": "close-04: drawer with 12 units: scrolled (dScroll > 0), a unit expanded; 10x refreshes keep the same panel, scroll and selection; a group targeting round trip keeps scroll, expansion and selection",
       "ok": true,
-      "detail": "{\"s0\":421,\"st0\":421,\"sel0\":311,\"live\":{\"same\":true,\"scroll\":421,\"sel\":311,\"detail\":1,\"tick\":1651},\"after\":{\"scroll\":204,\"sel\":311,\"open\":true,\"before\":204}}"
+      "detail": "{\"s0\":421,\"st0\":421,\"sel0\":311,\"live\":{\"same\":true,\"scroll\":421,\"sel\":311,\"detail\":1,\"tick\":1649},\"after\":{\"scroll\":204,\"sel\":311,\"open\":true,\"before\":204}}"
     },
     {
       "name": "close-04: group \"Hepsi: İkmal\" orders every vehicle of the group through the vehicle command (refuel task or already full and idle)",
@@ -1857,7 +1885,7 @@
     {
       "name": "close-05: tap on the land disc (×3) selects its representative #286 and opens its details; a second tap selects the next real member",
       "ok": true,
-      "detail": "{\"ids\":[286,291,290],\"s1\":{\"sel\":286,\"det\":\"✕\\nBirim #286 (araç)\\n\\nSahip: Aster · Katman: yüzey · İrtifa: 0 km\\n\\nDurum: bekleme\"},\"s2\":{\"sel\":291,\"det\":\"✕\\nBirim #291 (araç)\\n\\nSahip: Aster · Katman: yüzey · İrtifa: 0 km\\n\\nDurum: bekleme\"},\"l2\":{\"x\":253.39063700000003,\"y\":180.00000000000003,\"sel\":true},\"rects\":4}"
+      "detail": "{\"ids\":[286,291,290],\"s1\":{\"sel\":286,\"det\":\"✕\\nBirim #286 (araç)\\n\\nSahip: Aster · Katman: yüzey · İrtifa: 0 km\\n\\nDurum: bekleme\"},\"s2\":{\"sel\":291,\"det\":\"✕\\nBirim #291 (araç)\\n\\nSahip: Aster · Katman: yüzey · İrtifa: 0 km\\n\\nDurum: bekleme\"},\"l2\":{\"x\":253.39063699999997,\"y\":180.00000000000003,\"sel\":true},\"rects\":4}"
     },
     {
       "name": "close-05: while targeting, a tap on the air disc targets the tile under that unit (order issued, selection unchanged)",
@@ -1867,7 +1895,7 @@
     {
       "name": "close-05: panning moves the discs with the planet; turning the view turns them about the planet centre (no snapping)",
       "ok": true,
-      "detail": "{\"l0\":{\"role\":\"land\",\"owner\":19,\"bodyId\":8,\"ids\":[286,291,290],\"sector\":null,\"count\":3,\"ax\":282.41582661030634,\"ay\":179.33684303255657,\"x\":255.41608363084652,\"y\":179.21903368186838,\"r\":11,\"selected\":false},\"l1\":{\"role\":\"land\",\"owner\":19,\"bodyId\":8,\"ids\":[286,291,290],\"sector\":null,\"count\":3,\"ax\":252.41582661030628,\"ay\":191.3368430325564,\"x\":225.41608363084646,\"y\":191.2190336818682,\"r\":11,\"selected\":false},\"l2\":{\"role\":\"land\",\"owner\":19,\"bodyId\":8,\"ids\":[286,291,290],\"sector\":null,\"count\":3,\"ax\":268.9036802456982,\"ay\":104.09148946941748,\"x\":245.2656574428085,\"y\":91.04373571752329,\"r\":11,\"selected\":false},\"h\":[{\"x\":431.52377019663885,\"y\":179.98745330057722,\"r\":140.4},{\"x\":401.5237701966388,\"y\":191.98745330057704,\"r\":140.4},{\"x\":399.44629219822986,\"y\":176.1486098592618,\"r\":140.4}],\"dAng\":0.5}"
+      "detail": "{\"l0\":{\"role\":\"land\",\"owner\":19,\"bodyId\":8,\"ids\":[286,291,290],\"sector\":null,\"count\":3,\"ax\":282.4158532534589,\"ay\":179.33689363937074,\"x\":255.4161102739991,\"y\":179.21908428868255,\"r\":11,\"selected\":false},\"l1\":{\"role\":\"land\",\"owner\":19,\"bodyId\":8,\"ids\":[286,291,290],\"sector\":null,\"count\":3,\"ax\":252.4158532534589,\"ay\":191.33689363937063,\"x\":225.41611027399907,\"y\":191.21908428868247,\"r\":11,\"selected\":false},\"l2\":{\"role\":\"land\",\"owner\":19,\"bodyId\":8,\"ids\":[286,291,290],\"sector\":null,\"count\":3,\"ax\":268.90367936506516,\"ay\":104.09154665448295,\"x\":245.26565656217545,\"y\":91.0437929025888,\"r\":11,\"selected\":false},\"h\":[{\"x\":431.52379683979143,\"y\":179.98750390739093,\"r\":140.4},{\"x\":401.5237968397914,\"y\":191.98750390739085,\"r\":140.4},{\"x\":399.446291317597,\"y\":176.14866704432688,\"r\":140.4}],\"dAng\":0.5}"
     },
     {
       "name": "close-05: near zoom draws the real vehicle models (no vehicle discs)",
@@ -1917,7 +1945,7 @@
     {
       "name": "k1 (land 863x360): a tap on the ground opens the tile card with its three macro slots (free ones offer İnşa, a standing complex shows its modules); the card stays on screen without side scroll",
       "ok": true,
-      "detail": "{\"sel\":{\"kind\":\"sector\",\"bodyId\":8,\"index\":8,\"frac\":0.49999999999998757},\"slots\":[{\"w\":85,\"text\":\"İnşa yuva 1 boş\",\"slot\":0,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 2 boş\",\"slot\":1,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 3 boş\",\"slot\":2,\"full\":false,\"locked\":false}],\"box\":[549,54,829,308]}"
+      "detail": "{\"sel\":{\"kind\":\"sector\",\"bodyId\":8,\"index\":8,\"frac\":0.4999999999999858},\"slots\":[{\"w\":85,\"text\":\"İnşa yuva 1 boş\",\"slot\":0,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 2 boş\",\"slot\":1,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 3 boş\",\"slot\":2,\"full\":false,\"locked\":false}],\"box\":[549,54,829,308]}"
     },
     {
       "name": "k1 (land 863x360): İnşa draws the ghost over the real footprint; a real tap on the map moves the place to the tapped tile and slot and back",
@@ -1987,7 +2015,7 @@
     {
       "name": "k1 (land 640x360): a tap on the ground opens the tile card with its three macro slots (free ones offer İnşa, a standing complex shows its modules); the card stays on screen without side scroll",
       "ok": true,
-      "detail": "{\"sel\":{\"kind\":\"sector\",\"bodyId\":6,\"index\":30,\"frac\":0.5},\"slots\":[{\"w\":85,\"text\":\"Yaşam 1/5\",\"slot\":0,\"full\":true,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 2 boş\",\"slot\":1,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 3 boş\",\"slot\":2,\"full\":false,\"locked\":false}],\"box\":[326,54,606,308]}"
+      "detail": "{\"sel\":{\"kind\":\"sector\",\"bodyId\":6,\"index\":30,\"frac\":0.4999999999999787},\"slots\":[{\"w\":85,\"text\":\"Yaşam 1/5\",\"slot\":0,\"full\":true,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 2 boş\",\"slot\":1,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 3 boş\",\"slot\":2,\"full\":false,\"locked\":false}],\"box\":[326,54,606,308]}"
     },
     {
       "name": "k1 (land 640x360): İnşa draws the ghost over the real footprint; a real tap on the map moves the place to the tapped tile and slot and back",
@@ -2127,7 +2155,7 @@
     {
       "name": "k1 (subsea 640x360): a tap on the ground opens the tile card with its three macro slots (free ones offer İnşa, a standing complex shows its modules); the card stays on screen without side scroll",
       "ok": true,
-      "detail": "{\"sel\":{\"kind\":\"sector\",\"bodyId\":6,\"index\":9,\"frac\":0.5000000000000142},\"slots\":[{\"w\":85,\"text\":\"Lojistik 1/5\",\"slot\":0,\"full\":true,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 2 boş\",\"slot\":1,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 3 boş\",\"slot\":2,\"full\":false,\"locked\":false}],\"box\":[326,54,606,308]}"
+      "detail": "{\"sel\":{\"kind\":\"sector\",\"bodyId\":6,\"index\":9,\"frac\":0.5},\"slots\":[{\"w\":85,\"text\":\"Lojistik 1/5\",\"slot\":0,\"full\":true,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 2 boş\",\"slot\":1,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 3 boş\",\"slot\":2,\"full\":false,\"locked\":false}],\"box\":[326,54,606,308]}"
     },
     {
       "name": "k1 (subsea 640x360): İnşa draws the ghost over the real footprint; a real tap on the map moves the place to the tapped tile and slot and back",
@@ -2197,7 +2225,7 @@
     {
       "name": "t11 (land 863x360): the scout of a land species stands on the ground, nobody is drawn as a swimmer",
       "ok": true,
-      "detail": "{\"w0\":{\"x\":456.0000000000014,\"y\":215.79999999998833,\"r\":5299.172874898144,\"solid\":5290.172874898141,\"top\":5290.172874898141},\"swimmers\":0}"
+      "detail": "{\"w0\":{\"x\":455.9999999999999,\"y\":215.79999999998566,\"r\":5299.172874898149,\"solid\":5290.172874898141,\"top\":5290.172874898141},\"swimmers\":0}"
     },
     {
       "name": "t11 (land 863x360): a real tap on the drawn scout selects a unit there",
@@ -2237,7 +2265,7 @@
     {
       "name": "t11 (land 640x360): the scout of a land species stands on the ground, nobody is drawn as a swimmer",
       "ok": true,
-      "detail": "{\"w0\":{\"x\":344.50000000000273,\"y\":215.79999999999524,\"r\":3849.899470595579,\"solid\":3840.8994705955793,\"top\":3840.8994705955793},\"swimmers\":0}"
+      "detail": "{\"w0\":{\"x\":344.5000000000014,\"y\":215.79999999999723,\"r\":3849.8994705955774,\"solid\":3840.8994705955793,\"top\":3840.8994705955793},\"swimmers\":0}"
     },
     {
       "name": "t11 (land 640x360): a real tap on the drawn scout selects a unit there",
@@ -2317,7 +2345,7 @@
     {
       "name": "t11 (subsea 640x360): the scout and the people are drawn inside the water, between the seabed and the surface",
       "ok": true,
-      "detail": "{\"w0\":{\"x\":344.50000000001125,\"y\":165.10332965488166,\"r\":3552.2292701595893,\"solid\":3492.5325998144694,\"top\":3611.925940504709},\"swimmers\":8}"
+      "detail": "{\"w0\":{\"x\":344.4999999999977,\"y\":165.1033296548789,\"r\":3552.2292701595893,\"solid\":3492.5325998144694,\"top\":3611.925940504709},\"swimmers\":8}"
     },
     {
       "name": "t11 (subsea 640x360): a real tap on the drawn scout selects a unit there",
@@ -2427,7 +2455,7 @@
     {
       "name": "k2 (land 863x360): opened sections and the scroll place stay through 10x play, closed ones stay closed",
       "ok": true,
-      "detail": "{\"open\":{\"top\":666,\"details\":true,\"tile\":true},\"kept\":{\"top\":663,\"details\":true,\"tile\":true}}"
+      "detail": "{\"open\":{\"top\":686,\"details\":true,\"tile\":true},\"kept\":{\"top\":683,\"details\":true,\"tile\":true}}"
     },
     {
       "name": "k2 (land 863x360): at HUD 70/100/120 % the panel stays on screen, over no other control, without side scroll, its main numbers visible without scrolling",
@@ -2437,7 +2465,7 @@
     {
       "name": "k2 (land 863x360): with the panel open one finger pans and two fingers zoom the map; the opened complex stays selected",
       "ok": true,
-      "detail": "{\"c0\":{\"z\":497.4801549189228,\"x\":{\"x\":1381.8459167891606,\"y\":221.88927493242124},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":2,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":1061}\"},\"c1\":{\"z\":497.4801549189228,\"x\":{\"x\":1341.8459167891556,\"y\":221.88927493243938},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":2,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":1061}\"},\"c2\":{\"z\":1243.7003872973069,\"x\":{\"x\":2940.374786479689,\"y\":329.72318733102804},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":2,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":1061}\"}}"
+      "detail": "{\"c0\":{\"z\":497.4801549189228,\"x\":{\"x\":1343.9197631480783,\"y\":215.70946719526827},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":2,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":1061}\"},\"c1\":{\"z\":497.4801549189228,\"x\":{\"x\":1303.9197631480852,\"y\":215.70946719527464},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":2,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":1061}\"},\"c2\":{\"z\":1243.7003872973069,\"x\":{\"x\":2845.5594023770527,\"y\":314.2736679881514},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":2,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":1061}\"}}"
     },
     {
       "name": "k2 (land 863x360): no page errors",
@@ -2517,7 +2545,7 @@
     {
       "name": "k2 (land 640x360): opened sections and the scroll place stay through 10x play, closed ones stay closed",
       "ok": true,
-      "detail": "{\"open\":{\"top\":666,\"details\":true,\"tile\":true},\"kept\":{\"top\":663,\"details\":true,\"tile\":true}}"
+      "detail": "{\"open\":{\"top\":686,\"details\":true,\"tile\":true},\"kept\":{\"top\":683,\"details\":true,\"tile\":true}}"
     },
     {
       "name": "k2 (land 640x360): at HUD 70/100/120 % the panel stays on screen, over no other control, without side scroll, its main numbers visible without scrolling",
@@ -2527,7 +2555,7 @@
     {
       "name": "k2 (land 640x360): with the panel open one finger pans and two fingers zoom the map; the opened complex stays selected",
       "ok": true,
-      "detail": "{\"c0\":{\"z\":361.1925940504709,\"x\":{\"x\":1034.9757590056288,\"y\":216.38646310057885},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":2,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":1061}\"},\"c1\":{\"z\":361.1925940504709,\"x\":{\"x\":994.9757590056382,\"y\":216.38646310058482},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":2,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":1061}\"},\"c2\":{\"z\":902.9814851261771,\"x\":{\"x\":2180.2393929364744,\"y\":315.9661577514327},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":2,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":1061}\"}}"
+      "detail": "{\"c0\":{\"z\":361.1925940504709,\"x\":{\"x\":1035.1390721292132,\"y\":216.41477534521698},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":2,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":1061}\"},\"c1\":{\"z\":361.1925940504709,\"x\":{\"x\":995.1390721292227,\"y\":216.41477534522292},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":2,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":1061}\"},\"c2\":{\"z\":902.9814851261771,\"x\":{\"x\":2180.6476757454348,\"y\":316.036938363028},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":2,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":1061}\"}}"
     },
     {
       "name": "k2 (land 640x360): no page errors",
@@ -2607,7 +2635,7 @@
     {
       "name": "k2 (subsea 863x360): opened sections and the scroll place stay through 10x play, closed ones stay closed",
       "ok": true,
-      "detail": "{\"open\":{\"top\":682,\"details\":true,\"tile\":true},\"kept\":{\"top\":682,\"details\":true,\"tile\":true}}"
+      "detail": "{\"open\":{\"top\":701,\"details\":true,\"tile\":true},\"kept\":{\"top\":701,\"details\":true,\"tile\":true}}"
     },
     {
       "name": "k2 (subsea 863x360): at HUD 70/100/120 % the panel stays on screen, over no other control, without side scroll, its main numbers visible without scrolling",
@@ -2617,7 +2645,7 @@
     {
       "name": "k2 (subsea 863x360): with the panel open one finger pans and two fingers zoom the map; the opened complex stays selected",
       "ok": true,
-      "detail": "{\"c0\":{\"z\":497.4801549189228,\"x\":{\"x\":-1336.8606267632383,\"y\":274.55328383430356},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":547}\"},\"c1\":{\"z\":497.4801549189228,\"x\":{\"x\":-1376.8606267632094,\"y\":274.55328383430196},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":547}\"},\"c2\":{\"z\":1243.7003872973069,\"x\":{\"x\":-3856.391572401194,\"y\":461.3832095857633},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":547}\"}}"
+      "detail": "{\"c0\":{\"z\":497.4801549189228,\"x\":{\"x\":-1369.0035452136563,\"y\":289.1379432464148},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":547}\"},\"c1\":{\"z\":497.4801549189228,\"x\":{\"x\":-1409.0035452136553,\"y\":289.1379432464314},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":547}\"},\"c2\":{\"z\":1243.7003872973069,\"x\":{\"x\":-3936.7488685271946,\"y\":497.84485811595596},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":547}\"}}"
     },
     {
       "name": "k2 (subsea 863x360): no page errors",
@@ -2697,7 +2725,7 @@
     {
       "name": "k2 (subsea 640x360): opened sections and the scroll place stay through 10x play, closed ones stay closed",
       "ok": true,
-      "detail": "{\"open\":{\"top\":682,\"details\":true,\"tile\":true},\"kept\":{\"top\":682,\"details\":true,\"tile\":true}}"
+      "detail": "{\"open\":{\"top\":701,\"details\":true,\"tile\":true},\"kept\":{\"top\":701,\"details\":true,\"tile\":true}}"
     },
     {
       "name": "k2 (subsea 640x360): at HUD 70/100/120 % the panel stays on screen, over no other control, without side scroll, its main numbers visible without scrolling",
@@ -2707,7 +2735,7 @@
     {
       "name": "k2 (subsea 640x360): with the panel open one finger pans and two fingers zoom the map; the opened complex stays selected",
       "ok": true,
-      "detail": "{\"c0\":{\"z\":361.1925940504709,\"x\":{\"x\":-965.7797872888432,\"y\":249.94893720737912},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":547}\"},\"c1\":{\"z\":361.1925940504709,\"x\":{\"x\":-1005.7797872888543,\"y\":249.94893720738378},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":547}\"},\"c2\":{\"z\":902.9814851261771,\"x\":{\"x\":-2821.6494727997906,\"y\":399.87234301847116},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":547}\"}}"
+      "detail": "{\"c0\":{\"z\":361.1925940504709,\"x\":{\"x\":-989.3033804257793,\"y\":260.60728561265773},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":547}\"},\"c1\":{\"z\":361.1925940504709,\"x\":{\"x\":-1029.3033804257905,\"y\":260.6072856126623},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":547}\"},\"c2\":{\"z\":902.9814851261771,\"x\":{\"x\":-2880.458455642099,\"y\":426.5182140316256},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":547}\"}}"
     },
     {
       "name": "k2 (subsea 640x360): no page errors",
@@ -2717,22 +2745,22 @@
     {
       "name": "k21 (legacy v1-f0): \"Devam Et\" opens the old world with its own player, home in view, old ground kept, no page errors",
       "ok": true,
-      "detail": "{\"player\":8,\"schema\":28,\"geology\":null,\"lock\":4,\"home\":4,\"mine\":0,\"lead\":8,\"errors\":[]}"
+      "detail": "{\"player\":8,\"schema\":29,\"geology\":null,\"lock\":4,\"home\":4,\"mine\":0,\"lead\":8,\"errors\":[]}"
     },
     {
       "name": "k21 (legacy v8-f41-species): \"Devam Et\" opens the old world with its own player, home in view, old ground kept, no page errors",
       "ok": true,
-      "detail": "{\"player\":19,\"schema\":28,\"geology\":null,\"lock\":6,\"home\":6,\"mine\":4,\"lead\":19,\"errors\":[]}"
+      "detail": "{\"player\":19,\"schema\":29,\"geology\":null,\"lock\":6,\"home\":6,\"mine\":4,\"lead\":19,\"errors\":[]}"
     },
     {
       "name": "k21 (legacy v11-f62-species): \"Devam Et\" opens the old world with its own player, home in view, old ground kept, no page errors",
       "ok": true,
-      "detail": "{\"player\":16,\"schema\":28,\"geology\":null,\"lock\":7,\"home\":7,\"mine\":0,\"lead\":16,\"errors\":[]}"
+      "detail": "{\"player\":16,\"schema\":29,\"geology\":null,\"lock\":7,\"home\":7,\"mine\":0,\"lead\":16,\"errors\":[]}"
     },
     {
       "name": "k21 (legacy v14-k2-species): \"Devam Et\" opens the old world with its own player, home in view, old ground kept, no page errors",
       "ok": true,
-      "detail": "{\"player\":7,\"schema\":28,\"geology\":null,\"lock\":3,\"home\":3,\"mine\":2,\"lead\":7,\"errors\":[]}"
+      "detail": "{\"player\":7,\"schema\":29,\"geology\":null,\"lock\":3,\"home\":3,\"mine\":2,\"lead\":7,\"errors\":[]}"
     },
     {
       "name": "k21 (land 863x360): \"Maden bolluğu\" starts at %100, moves by real taps to %200 and %50, stops there and fits the screen",
@@ -2882,7 +2910,7 @@
     {
       "name": "k21 (subsea 863x360): a tap 10 px off the middle of the 17px symbol opens its tile; tonnes stand in the card, not on the map",
       "ok": true,
-      "detail": "{\"goal\":{\"sector\":2,\"layer\":\"surface\",\"symbol\":\"Cu\",\"x\":226.29690810496987,\"y\":239.3774352680589,\"size\":17,\"vein\":\"v195\"},\"sel\":2,\"card\":\"Home · s2 Yüzey: Cu ~2.700 t Cu tenör ~%1 · yan bileşen: ölçüm gerekir Enerji 2/5 Endüstri 1/5 Lojistik 2/5 Keşfe gönder Keşif: uygun birim yok: ekip 24: görevde Yerel depo: 4935/11000 t · gelen 40 Ka\"}"
+      "detail": "{\"goal\":{\"sector\":2,\"layer\":\"surface\",\"symbol\":\"Cu\",\"x\":226.2969081049698,\"y\":239.37743526805798,\"size\":17,\"vein\":\"v195\"},\"sel\":2,\"card\":\"Home · s2 Yüzey: Cu ~2.700 t Cu tenör ~%1 · yan bileşen: ölçüm gerekir Enerji 2/5 Endüstri 1/5 Lojistik 2/5 Keşfe gönder Keşif: uygun birim yok: ekip 24: görevde Yerel depo: 4935/11000 t · gelen 40 Ka\"}"
     },
     {
       "name": "k21 (subsea 863x360): the filter leaves only the chosen element (and unanalysed \"?\")",
@@ -2975,9 +3003,9 @@
       "detail": ""
     },
     {
-      "name": "k3 (legacy v15): \"Devam Et\" opens a KOMPLEKS-2.1 save: the current schema 28, the same modules, one race mark, every form drawn, no page errors",
+      "name": "k3 (legacy v15): \"Devam Et\" opens a KOMPLEKS-2.1 save: the current schema 29, the same modules, one race mark, every form drawn, no page errors",
       "ok": true,
-      "detail": "{\"schema\":28,\"n\":77,\"was\":77,\"a\":{\"base\":\"boron\",\"craft\":\"organic\",\"mark\":14631254,\"style\":\"strata\"},\"errors\":[]}"
+      "detail": "{\"schema\":29,\"n\":77,\"was\":77,\"a\":{\"base\":\"boron\",\"craft\":\"organic\",\"mark\":14631254,\"style\":\"strata\"},\"errors\":[]}"
     },
     {
       "name": "k3 (land mechanical 863x360): the architecture is chosen by a tap, shown as chosen, fits the screen and says that function and economy stay the same",
@@ -3342,7 +3370,7 @@
     {
       "name": "e1 (v15 save): an old world opens with its own geology, every deposit one plain component, and the card says so",
       "ok": true,
-      "detail": "{\"schema\":28,\"plain\":true,\"geology\":2,\"card\":\"Taş (silikat) · açık ocak · 0–97 mTenör %90 · cevher 16.413 tYan bileşen yok\"}"
+      "detail": "{\"schema\":29,\"plain\":true,\"geology\":2,\"card\":\"Taş (silikat) · açık ocak · 0–97 mTenör %90 · cevher 16.413 tYan bileşen yok\"}"
     },
     {
       "name": "e1 (v15 save): no page errors",
@@ -3652,7 +3680,7 @@
     {
       "name": "e2 (v17 save): an ENDÜSTRİ-1 world opens, has its surroundings, and a collector finds them",
       "ok": true,
-      "detail": "{\"schema\":28,\"traits\":true,\"picks\":[\"stone\",\"flora\",\"sand\",\"clay\",\"organic\",\"rust\",\"brine\",\"air\"]}"
+      "detail": "{\"schema\":29,\"traits\":true,\"picks\":[\"stone\",\"flora\",\"sand\",\"clay\",\"organic\",\"rust\",\"brine\",\"air\"]}"
     },
     {
       "name": "e2 (v17 save): no page errors",
@@ -3977,7 +4005,7 @@
     {
       "name": "v1 (v19 save): designs and vehicles of ENDÜSTRİ-2.1 open unchanged, and an old design can be revised",
       "ok": true,
-      "detail": "{\"schema\":28,\"bps\":[[\"Gözcü\",1,3,false],[\"Kervan\",1,3,false],[\"Gözcü\",2,3,false],[\"Kara kâşifi\",1,3,false]],\"looks\":[{\"cls\":\"land\",\"parts\":{\"drive\":\"m_wheels\",\"hull\":\"m_frame\",\"power\":\"m_cells\",\"sensor\":\"m_sampler\",\"tank\":\"m_tank_s\"},\"seed\":1426015911,\"style\":\"mechanical\"},{\"cls\":\"land\",\"parts\":{\"drive\":\"m_wheels\",\"hull\":\"m_frame\",\"power\":\"m_cells\",\"sensor\":\"m_sampler\",\"tank\":\"m_tank_s\"},\"seed\":1426015911,\"style\":\"mechanical\"},{\"cls\":\"land\",\"parts\":{\"drive\":\"m_tracks\",\"hull\":\"m_frame\",\"power\":\"m_cells\",\"protect\":\"m_thermal\",\"sensor\":\"m_camera\",\"tank\":\"m_cargo\"},\"seed\":2838255731,\"style\":\"mecha"
+      "detail": "{\"schema\":29,\"bps\":[[\"Gözcü\",1,3,false],[\"Kervan\",1,3,false],[\"Gözcü\",2,3,false],[\"Kara kâşifi\",1,3,false]],\"looks\":[{\"cls\":\"land\",\"parts\":{\"drive\":\"m_wheels\",\"hull\":\"m_frame\",\"power\":\"m_cells\",\"sensor\":\"m_sampler\",\"tank\":\"m_tank_s\"},\"seed\":1426015911,\"style\":\"mechanical\"},{\"cls\":\"land\",\"parts\":{\"drive\":\"m_wheels\",\"hull\":\"m_frame\",\"power\":\"m_cells\",\"sensor\":\"m_sampler\",\"tank\":\"m_tank_s\"},\"seed\":1426015911,\"style\":\"mechanical\"},{\"cls\":\"land\",\"parts\":{\"drive\":\"m_tracks\",\"hull\":\"m_frame\",\"power\":\"m_cells\",\"protect\":\"m_thermal\",\"sensor\":\"m_camera\",\"tank\":\"m_cargo\"},\"seed\":2838255731,\"style\":\"mecha"
     },
     {
       "name": "v1 (v19 save): no page errors",
@@ -3987,7 +4015,7 @@
     {
       "name": "v1 (v18 save): an ENDÜSTRİ-2 world opens with its targets, reserves, locked processes and queued vehicles, automatic and without an order",
       "ok": true,
-      "detail": "{\"schema\":28,\"prefer\":{\"steel\":\"light\",\"wire\":\"wire\"},\"targets\":{\"steel\":700},\"reserves\":{\"steel\":40},\"queue\":2,\"finals\":null}"
+      "detail": "{\"schema\":29,\"prefer\":{\"steel\":\"light\",\"wire\":\"wire\"},\"targets\":{\"steel\":700},\"reserves\":{\"steel\":40},\"queue\":2,\"finals\":null}"
     },
     {
       "name": "v1 (v18 save): no page errors",
@@ -4407,7 +4435,7 @@
     {
       "name": "v3 (640x360): from far, from the middle and from near the vehicles come out of kept pictures",
       "ok": true,
-      "detail": "{\"far\":{\"drawn\":35,\"used\":1155,\"direct\":0,\"made\":0,\"kept\":35},\"mid\":{\"drawn\":14,\"used\":476,\"direct\":0,\"made\":0,\"kept\":97},\"near\":{\"drawn\":6,\"used\":144,\"direct\":0,\"made\":0,\"kept\":143},\"away\":{\"drawn\":0,\"used\":0,\"direct\":0,\"made\":0,\"kept\":143}}"
+      "detail": "{\"far\":{\"drawn\":35,\"used\":1260,\"direct\":0,\"made\":0,\"kept\":35},\"mid\":{\"drawn\":14,\"used\":504,\"direct\":0,\"made\":0,\"kept\":97},\"near\":{\"drawn\":6,\"used\":174,\"direct\":0,\"made\":0,\"kept\":143},\"away\":{\"drawn\":0,\"used\":0,\"direct\":0,\"made\":0,\"kept\":143}}"
     },
     {
       "name": "v3 (640x360): on the other side of the world no vehicle is drawn and none moves",
@@ -4417,7 +4445,7 @@
     {
       "name": "v3 (640x360): the same with the panels at 70, 100 and 120 %",
       "ok": true,
-      "detail": "{\"70\":{\"drawn\":6,\"used\":150,\"direct\":0,\"made\":0,\"kept\":143},\"100\":{\"drawn\":6,\"used\":132,\"direct\":0,\"made\":0,\"kept\":143},\"120\":{\"drawn\":6,\"used\":156,\"direct\":0,\"made\":0,\"kept\":143}}"
+      "detail": "{\"70\":{\"drawn\":6,\"used\":174,\"direct\":0,\"made\":0,\"kept\":143},\"100\":{\"drawn\":6,\"used\":168,\"direct\":0,\"made\":0,\"kept\":143},\"120\":{\"drawn\":6,\"used\":192,\"direct\":0,\"made\":0,\"kept\":143}}"
     },
     {
       "name": "v3 (herd-640): no page errors",
@@ -4427,7 +4455,7 @@
     {
       "name": "v3 (863x360): from far, from the middle and from near the vehicles come out of kept pictures",
       "ok": true,
-      "detail": "{\"far\":{\"drawn\":39,\"used\":1170,\"direct\":0,\"made\":0,\"kept\":39},\"mid\":{\"drawn\":19,\"used\":475,\"direct\":0,\"made\":0,\"kept\":124},\"near\":{\"drawn\":8,\"used\":144,\"direct\":0,\"made\":0,\"kept\":196},\"away\":{\"drawn\":0,\"used\":0,\"direct\":0,\"made\":0,\"kept\":196}}"
+      "detail": "{\"far\":{\"drawn\":39,\"used\":1443,\"direct\":0,\"made\":0,\"kept\":39},\"mid\":{\"drawn\":19,\"used\":684,\"direct\":0,\"made\":0,\"kept\":124},\"near\":{\"drawn\":8,\"used\":176,\"direct\":0,\"made\":0,\"kept\":196},\"away\":{\"drawn\":0,\"used\":0,\"direct\":0,\"made\":0,\"kept\":196}}"
     },
     {
       "name": "v3 (863x360): on the other side of the world no vehicle is drawn and none moves",
@@ -4437,7 +4465,7 @@
     {
       "name": "v3 (863x360): the same with the panels at 70, 100 and 120 %",
       "ok": true,
-      "detail": "{\"70\":{\"drawn\":8,\"used\":160,\"direct\":0,\"made\":0,\"kept\":196},\"100\":{\"drawn\":8,\"used\":176,\"direct\":0,\"made\":0,\"kept\":196},\"120\":{\"drawn\":8,\"used\":152,\"direct\":0,\"made\":0,\"kept\":196}}"
+      "detail": "{\"70\":{\"drawn\":8,\"used\":208,\"direct\":0,\"made\":0,\"kept\":196},\"100\":{\"drawn\":8,\"used\":192,\"direct\":0,\"made\":0,\"kept\":196},\"120\":{\"drawn\":8,\"used\":200,\"direct\":0,\"made\":0,\"kept\":196}}"
     },
     {
       "name": "v3 (herd-863): no page errors",
@@ -5122,7 +5150,7 @@
     {
       "name": "b2 (640x360): hours of the simulation never move the view",
       "ok": true,
-      "detail": "59709 -> 59861"
+      "detail": "59699 -> 59851"
     },
     {
       "name": "b2 (640x360): one tap shows the whole known system again",
@@ -5222,7 +5250,7 @@
     {
       "name": "b2 (863x360 sea): hours of the simulation never move the view",
       "ok": true,
-      "detail": "34023 -> 34174"
+      "detail": "34029 -> 34181"
     },
     {
       "name": "b2 (863x360 sea): one tap shows the whole known system again",
@@ -5312,7 +5340,7 @@
     {
       "name": "b2 (863x360): on the map a body without a measured orbit stands where it was last seen, not where it is",
       "ok": true,
-      "detail": "{\"seen\":0,\"now\":null,\"x\":-88.2096744521805,\"y\":-46.936694952247514,\"moved\":129.71081907425378}"
+      "detail": "{\"seen\":0,\"now\":null,\"x\":-88.2096744521805,\"y\":-46.936694952247514,\"moved\":129.71082280248106}"
     },
     {
       "name": "b2 (leak): no page errors",
@@ -5472,7 +5500,7 @@
     {
       "name": "uza1 640x360: the ordinary economy finishes pad and probe (178 h)",
       "ok": true,
-      "detail": "✓ · Araştırma\nBasit fırlatma araştırması biliniyor.\n✓ · Tasarım\nİlk sonda\nHazır uzay araçları ve kendi tasarımın\nUzay sondası\nayaklı insansız sonda: kendi yıldızından enerji alır, bir uyduya gidip inecek itkisi kalır\nBunu kullan\nDüzenle\nYük ve aktarma aracı\nyük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır\nBunu kullan\nDüzenle\nMürettebatlı iniş aracı\niki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt\nBunu kullan\nDüzenle\n⌬ Deneysel biyoloji\nFırlatma kapsülü\nküçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar\nBunu kullan\nDüzenle\n⌬ Fırın ve takım tezgâhı\nİlk sonda\n\nMürettebatsız, 6 t gövde + 67 t paketlenmiş itici. Kendi başına park yörüngesine çıkar; 8 kWh bataryası yaklaşık 3 ay yeter.\n\nMalzeme: sentetik yakıt 23/67 t5 yapısal alaşım1 bileşen · 1200 işçi-saat\n\n✓ · Tesis\ns8\n✓ atölye\n✓ rampa\n1 kalem getirilecek\nHaritada\n✓ · Üretim\nÜret (s8)\n5 · Hazır araçlar (1)\nİlk sonda #422\ns8 · hazır, bekliyor (sırayı tutmaz)\nFırlat\nTaşı…\nSök"
+      "detail": "✓ · Araştırma\nBasit fırlatma araştırması biliniyor.\n✓ · Tasarım\nİlk sonda\nHazır uzay araçları ve kendi tasarımın\nHedef \nHome yörüngesi\nYük (t) \nHazır araçları dene\nYörüngesi ölçülmüş yakın bir gövde yok: gözlemevi bir uyduyu ölçünce hedef olarak seçilir.\nYörünge sondası\nucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez\nBunu kullan\nDüzenle\nİniş sondası\nayaklı insansız sonda: bir uyduya gidip inecek itkisi kalır; tek yönlüdür\nBunu kullan\nDüzenle\nGidiş dönüş gemisi\ngidip dönen büyük insansız gemi: hafif kompozit gövde, büyük motor; bir uydunun yörüngesinden geri döner, küçük uydulara inip dönebilir\nBunu kullan\nDüzenle\n⌬ Malzeme fiziği\nYük ve aktarma aracı\nyük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır\nBunu kullan\nDüzenle\nMürettebatlı iniş aracı\niki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt\nBunu kullan\nDüzenle\n⌬ Deneysel biyoloji\nFırlatma kapsülü\nküçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar\nBunu kullan\nDüzenle\n⌬ Fırın ve takım tezgâhı\nİlk sonda\n\nMürettebatsız, 6 t gövde + 67 t paketlenmiş itici. Kendi başına park yörüngesine çıkar; 8 kWh bataryası yaklaşık 3 ay yeter.\n\nMalzeme: sentetik yakıt 23/67 t5 yapısal alaşım1 bileşen · 1200 işçi-saat\n\n✓ · Tesis\ns8\n✓ atölye\n✓ rampa\n1 kalem getirilecek\nHaritada\n✓ · Üretim\nÜret (s8)\n5 · Hazır araçlar (1)\nİlk sonda #422\ns8 · hazır, bekliyor (sırayı tutmaz)\nFırlat\nTaşı…\nSök"
     },
     {
       "name": "uza1 640x360: the flight card tells charge, balance and how long it lasts",
@@ -5547,7 +5575,7 @@
     {
       "name": "uza1 863x360: the ordinary economy finishes pad and probe (181 h)",
       "ok": true,
-      "detail": "✓ · Araştırma\nBasit fırlatma araştırması biliniyor.\n✓ · Tasarım\nİlk sonda\nHazır uzay araçları ve kendi tasarımın\nUzay sondası\nayaklı insansız sonda: kendi yıldızından enerji alır, bir uyduya gidip inecek itkisi kalır\nBunu kullan\nDüzenle\nYük ve aktarma aracı\nyük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır\nBunu kullan\nDüzenle\nMürettebatlı iniş aracı\niki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt\nBunu kullan\nDüzenle\n⌬ Deneysel biyoloji\nFırlatma kapsülü\nküçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar\nBunu kullan\nDüzenle\n⌬ Fırın ve takım tezgâhı\nİlk sonda\n\nMürettebatsız, 6 t gövde + 67 t paketlenmiş itici. Kendi başına park yörüngesine çıkar; 8 kWh bataryası yaklaşık 3 ay yeter.\n\nMalzeme: sentetik yakıt 23/67 t5 yapısal alaşım1 bileşen · 1200 işçi-saat\n\n✓ · Tesis\ns15\n✓ atölye\n✓ rampa\n1 kalem getirilecek\nHaritada\n✓ · Üretim\nÜret (s15)\n5 · Hazır araçlar (1)\nİlk sonda #483\ns15 · hazır, bekliyor (sırayı tutmaz)\nFırlat\nTaşı…\nSök"
+      "detail": "✓ · Araştırma\nBasit fırlatma araştırması biliniyor.\n✓ · Tasarım\nİlk sonda\nHazır uzay araçları ve kendi tasarımın\nHedef \nHome yörüngesi\nYük (t) \nHazır araçları dene\nYörüngesi ölçülmüş yakın bir gövde yok: gözlemevi bir uyduyu ölçünce hedef olarak seçilir.\nYörünge sondası\nucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez\nBunu kullan\nDüzenle\nİniş sondası\nayaklı insansız sonda: bir uyduya gidip inecek itkisi kalır; tek yönlüdür\nBunu kullan\nDüzenle\nGidiş dönüş gemisi\ngidip dönen büyük insansız gemi: hafif kompozit gövde, büyük motor; bir uydunun yörüngesinden geri döner, küçük uydulara inip dönebilir\nBunu kullan\nDüzenle\n⌬ Malzeme fiziği\nYük ve aktarma aracı\nyük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır\nBunu kullan\nDüzenle\nMürettebatlı iniş aracı\niki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt\nBunu kullan\nDüzenle\n⌬ Deneysel biyoloji\nFırlatma kapsülü\nküçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar\nBunu kullan\nDüzenle\n⌬ Fırın ve takım tezgâhı\nİlk sonda\n\nMürettebatsız, 6 t gövde + 67 t paketlenmiş itici. Kendi başına park yörüngesine çıkar; 8 kWh bataryası yaklaşık 3 ay yeter.\n\nMalzeme: sentetik yakıt 23/67 t5 yapısal alaşım1 bileşen · 1200 işçi-saat\n\n✓ · Tesis\ns15\n✓ atölye\n✓ rampa\n1 kalem getirilecek\nHaritada\n✓ · Üretim\nÜret (s15)\n5 · Hazır araçlar (1)\nİlk sonda #483\ns15 · hazır, bekliyor (sırayı tutmaz)\nFırlat\nTaşı…\nSök"
     },
     {
       "name": "uza1 863x360: the flight card tells charge, balance and how long it lasts",
@@ -5580,9 +5608,14 @@
       "detail": ""
     },
     {
-      "name": "uza1b 640x360 mechanical: four ready spacecraft are offered",
+      "name": "uza1b 640x360 mechanical: six ready spacecraft are offered, the first probe no more",
       "ok": true,
-      "detail": "Hazır uzay araçları ve kendi tasarımın\nUzay sondası\nayaklı insansız sonda: kendi yıldızından enerji alır, bir uyduya gidip inecek itkisi kalır\nBunu kullan\nDüzenle\nYük ve aktarma aracı\nyük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır\nBunu kullan\nDüzenle\nMürettebatlı iniş aracı\niki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt\nBunu kullan\nDüzenle\nFırlatma kapsülü\nküçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar\nBunu kullan\nDüzenle"
+      "detail": "Hazır uzay araçları ve kendi tasarımın\nHedef \nHome yörüngesi\nYük (t) \nHazır araçları dene\nYörüngesi ölçülmüş yakın bir gövde yok: gözlemevi bir uyduyu ölçünce hedef olarak seçilir.\nYörünge sondası\nucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez\nBunu kullan\nDüzenle\nİniş sondası\nayaklı insansız sonda: bir uyduya gidip inecek itkisi kalır; tek yönlüdür\nBunu kullan\nDüzenle\nGidiş dönüş gemisi\ngidip dönen büyük insansız gemi: hafif kompozit gövde, büyük motor; bir uydunun yörüngesinden geri döner, küçük uydulara inip dönebilir\nBunu kullan\nDüzenle\nYük ve aktarma aracı\nyük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır\nBunu kullan\nDüzenle\nMürettebatlı iniş aracı\niki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt\nBunu kullan\nDüzenle\nFırlatma kapsülü\nküçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar\nBunu kullan\nDüzenle"
+    },
+    {
+      "name": "uza1b 640x360 mechanical: tried for the home orbit: advice and what each of them can do",
+      "ok": true,
+      "detail": "Hazır uzay araçları ve kendi tasarımın\nHedef \nHome yörüngesi\nYük (t) \nHazır araçları dene\nYörüngesi ölçülmüş yakın bir gövde yok: gözlemevi bir uyduyu ölçünce hedef olarak seçilir.\n\nÖneri (ev yörüngesi): Yörünge sondası. Yapılabilenler içinde en az işle bu görevi başaran.\n\nYörünge sondası\nucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez\n✓ ev yörüngesi\nBunu kullan\nDüzenle\nİniş sondası\nayaklı insansız sonda: bir uyduya gidip inecek itkisi kalır; tek yönlüdür\n✓ ev yörüngesi\nBunu kullan\nDüzenle\nGidiş dönüş gemisi\ngidip dönen büyük insansız gemi: hafif kompozit gövde, büyük motor; bir uydunun yörüngesinden geri döner, küçük uydulara inip dönebilir\n✓ ev yörüngesi\nBunu kullan\nDüzenle\nYük ve aktarma aracı\nyük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır\n✓ ev yörüngesi\nBunu kullan\nDüzenle\nMürettebatlı iniş aracı\niki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt\n✓ ev yörüngesi\nBunu kullan\nDüzenle\nFırlatma kapsülü\nküçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar\n✗ ev yörüngesi: motoru yerden kalkamaz: kapsül rampası veya elektromanyetik fırlatıcı gerekir\nBunu kullan\nDüzenle"
     },
     {
       "name": "uza1b 640x360 mechanical: the chosen design shows its real figures with units",
@@ -5600,14 +5633,19 @@
       "detail": "{\"ok\":true,\"left\":54,\"right\":412.796875,\"top\":52,\"bottom\":306,\"scroll\":357,\"client\":357}"
     },
     {
-      "name": "uza1b 863x360 biological: four ready spacecraft are offered",
+      "name": "uza1b 863x360 biological: six ready spacecraft are offered, the first probe no more",
       "ok": true,
-      "detail": "Hazır uzay araçları ve kendi tasarımın\nUzay sondası\nayaklı insansız sonda: kendi yıldızından enerji alır, bir uyduya gidip inecek itkisi kalır\nBunu kullan\nDüzenle\nYük ve aktarma aracı\nyük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır\nBunu kullan\nDüzenle\nMürettebatlı iniş aracı\niki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt\nBunu kullan\nDüzenle\nFırlatma kapsülü\nküçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar\nBunu kullan\nDüzenle"
+      "detail": "Hazır uzay araçları ve kendi tasarımın\nHedef \nHome yörüngesi\nYük (t) \nHazır araçları dene\nYörüngesi ölçülmüş yakın bir gövde yok: gözlemevi bir uyduyu ölçünce hedef olarak seçilir.\nYörünge sondası\nucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez\nBunu kullan\nDüzenle\nİniş sondası\nayaklı insansız sonda: kalkış karnı yörüngede kopar, hafif gövde bir uyduya iner; tek yönlüdür\nBunu kullan\nDüzenle\nGidiş dönüş gemisi\ngidip dönen büyük insansız gemi: hafif kompozit gövde, büyük motor; bir uydunun yörüngesinden geri döner, küçük uydulara inip dönebilir\nBunu kullan\nDüzenle\nYük ve aktarma aracı\nyük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır\nBunu kullan\nDüzenle\nMürettebatlı iniş aracı\niki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt\nBunu kullan\nDüzenle\nFırlatma kapsülü\nküçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar\nBunu kullan\nDüzenle"
     },
     {
       "name": "uza1b 640x360 mechanical: the 2.5D editor opens on the same craft",
       "ok": true,
       "detail": "kuru 9,4 t + itici 200 t (sentetik yakıt) · Δv 15,8 km/s · kalkış itkisi 5,6 MN, uzayda 220 kN · enerji: tüketim 426 W, batarya 10 kWh, burada ortalama üretim 588 W → süresiz · yaşam desteği: 2 kişi, 40 gün kumanya (80 birim besin ve sıvı kalkışta alınır) · iniş takımı 60 t · ısı kalkanı · ivme sınırı 45 m/s² · paraşüt 1.400 m² · yıldız ışığı burada Dünya'dakinin 0,83 katı · maliyet: 12 Yapısal alaşım, 16 Bileşen, 2 Dayanımlı alaşım, 2 İletken tel, 1 Isıya dayanıklı malzeme · iş 2650"
+    },
+    {
+      "name": "uza1b 863x360 biological: tried for the home orbit: advice and what each of them can do",
+      "ok": true,
+      "detail": "Hazır uzay araçları ve kendi tasarımın\nHedef \nHome yörüngesi\nYük (t) \nHazır araçları dene\nYörüngesi ölçülmüş yakın bir gövde yok: gözlemevi bir uyduyu ölçünce hedef olarak seçilir.\n\nÖneri (ev yörüngesi): Yörünge sondası. Yapılabilenler içinde en az işle bu görevi başaran.\n\nYörünge sondası\nucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez\n✓ ev yörüngesi\nBunu kullan\nDüzenle\nİniş sondası\nayaklı insansız sonda: kalkış karnı yörüngede kopar, hafif gövde bir uyduya iner; tek yönlüdür\n✓ ev yörüngesi\nBunu kullan\nDüzenle\nGidiş dönüş gemisi\ngidip dönen büyük insansız gemi: hafif kompozit gövde, büyük motor; bir uydunun yörüngesinden geri döner, küçük uydulara inip dönebilir\n✓ ev yörüngesi\nBunu kullan\nDüzenle\nYük ve aktarma aracı\nyük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır\n✓ ev yörüngesi\nBunu kullan\nDüzenle\nMürettebatlı iniş aracı\niki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt\n✓ ev yörüngesi\nBunu kullan\nDüzenle\nFırlatma kapsülü\nküçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar\n✗ ev yörüngesi: motoru yerden kalkamaz: kapsül rampası veya elektromanyetik fırlatıcı gerekir\nBunu kullan\nDüzenle"
     },
     {
       "name": "uza1b 863x360 biological: the chosen design shows its real figures with units",
@@ -5647,7 +5685,7 @@
     {
       "name": "uza1b 863x360 biological: filled from the stores and launched (1 h)",
       "ok": true,
-      "detail": "✓ · Araştırma\nBasit fırlatma araştırması biliniyor.\n✓ · Tasarım\nİlk sonda\nYük ve aktarma aracı r1\nHazır uzay araçları ve kendi tasarımın\n\nHome yüzeyinden kendi motoruyla yörüngeye çıkar: ~9,3 km/s gerekir, itki ağırlığının 2,9 katı.\n\nkuru 8,7 t + itici 200 t (endüstriyel biyokütle) · Δv 15,2 km/s (dolu yükle 13,2) · kalkış itkisi 6 MN, uzayda 200 kN · yük 5 t · enerji: tüketim 9 W, batarya 6 kWh, burada ortalama üretim 186 W → süresiz · yaşam desteği: canlı araç, 150 gün kumanya (900 birim besin ve sıvı kalkışta alınır)\n\nAyrıntı\n\nMalzeme: 38 endüstriyel biyokütle4 karbon1 kompozit1 bileşen · 2530 işçi-saat\n\nİtici (rampada dolar): 200 endüstriyel biyokütle\n\nTasarımı düzenle\n3 · Tesis\ns3\n✓ biyolaboratuvar\n✗ rampa\n2 kalem getirilecek\nHaritada\ns8\n✗ biyolaboratuvar\n✓ rampa\nHaritada\nFırlatma yolları: Fırlatma rampası, Elektromanyetik fırlatıcı\n✓ · Üretim\nÜret (s8)\nbu sektörde biyolaboratuvar yok\n6 · Uçuşta (1)\nYük ve aktarma aracı #617\nHome · Kararlı yörünge · çalışıyor\nEnerji 6/6 kWh (%100) · üretim 184,3 W · tüketim 9 W · süresiz\nYaşam desteği: canlı araç · ~150 gün kumanya\nUçuş kartı ›"
+      "detail": "✓ · Araştırma\nBasit fırlatma araştırması biliniyor.\n✓ · Tasarım\nİlk sonda\nYük ve aktarma aracı r1\nHazır uzay araçları ve kendi tasarımın\nHedef \nHome yörüngesi\nYük (t) \nHazır araçları dene\nYörüngesi ölçülmüş yakın bir gövde yok: gözlemevi bir uyduyu ölçünce hedef olarak seçilir.\nYörünge sondası\nucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez\nBunu kullan\nDüzenle\nİniş sondası\nayaklı insansız sonda: kalkış karnı yörüngede kopar, hafif gövde bir uyduya iner; tek yönlüdür\nBunu kullan\nDüzenle\nGidiş dönüş gemisi\ngidip dönen büyük insansız gemi: hafif kompozit gövde, büyük motor; bir uydunun yörüngesinden geri döner, küçük uydulara inip dönebilir\nBunu kullan\nDüzenle\nYük ve aktarma aracı\nyük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır\nBunu kullan\nDüzenle\nMürettebatlı iniş aracı\niki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt\nBunu kullan\nDüzenle\nFırlatma kapsülü\nküçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar\nBunu kullan\nDüzenle\n\nHome yüzeyinden kendi motoruyla yörüngeye çıkar: ~9,3 km/s gerekir, itki ağırlığının 2,9 katı.\n\nkuru 8,7 t + itici 200 t (endüstriyel biyokütle) · Δv 15,2 km/s (dolu yükle 13,2) · kalkış itkisi 6 MN, uzayda 200 kN · yük 5 t · enerji: tüketim 9 W, batarya 6 kWh, burada ortalama üretim 186 W → süresiz · yaşam desteği: canlı araç, 150 gün kumanya (900 birim besin ve sıvı kalkışta alınır)\n\nAyrıntı\n\nMalzeme: 38 endüstriyel biyokütle4 karbon1 kompozit1 bileşen · 2530 işçi-saat\n\nİtici (rampada dolar): 200 endüstriyel biyokütle\n\nTasarımı düzenle\n3 · Tesis\ns3\n✓ biyolaboratuvar\n✗ rampa\n2 kalem getirilecek\nHaritada\ns8\n✗ biyolaboratuvar\n✓ rampa\nHaritada\nFırlatma yolları: Fırlatma rampası, Elektromanyetik fırlatıcı\n✓ · Üretim\nÜret (s8)\nbu sektörde biyolaboratuvar yok\n6 · Uçuşta (1)\nYük ve aktarma aracı #617\nHome · Kararlı yörünge · çalışıyor\nEnerji 6/6 kWh (%100) · üretim 184,3 W · tüketim 9 W · süresiz\nYaşam desteği: canlı araç · ~150 gün kumanya\nUçuş kartı ›"
     },
     {
       "name": "uza1b 863x360 biological: cells feed the craft",
@@ -5667,7 +5705,7 @@
     {
       "name": "uza1b 640x360 mechanical: filled from the stores and launched (1 h)",
       "ok": true,
-      "detail": "✓ · Araştırma\nBasit fırlatma araştırması biliniyor.\n✓ · Tasarım\nİlk sonda\nMürettebatlı iniş aracı r1\nHazır uzay araçları ve kendi tasarımın\n\nHome yüzeyinden kendi motoruyla yörüngeye çıkar: ~9,3 km/s gerekir, itki ağırlığının 2,7 katı.\n\nkuru 9,4 t + itici 200 t (sentetik yakıt) · Δv 15,8 km/s · kalkış itkisi 5,6 MN, uzayda 220 kN · enerji: tüketim 426 W, batarya 10 kWh, burada ortalama üretim 588 W → süresiz · yaşam desteği: 2 kişi, 40 gün kumanya (80 birim besin ve sıvı kalkışta alınır)\n\nAyrıntı\n\nMalzeme: 12 yapısal alaşım16 bileşen2 dayanımlı alaşım2 iletken tel1 ısıya dayanıklı malzeme · 2650 işçi-saat\n\nİtici (rampada dolar): 200 sentetik yakıt\n\nTasarımı düzenle\n✓ · Tesis\ns8\n✓ atölye\n✓ rampa\nmalzeme yerinde\nHaritada\nFırlatma yolları: Fırlatma rampası, Elektromanyetik fırlatıcı\n✓ · Üretim\nÜret (s8)\n6 · Uçuşta (1)\nMürettebatlı iniş aracı #617\nHome · Kalkış · çalışıyor\nEnerji 10/10 kWh (%100) · üretim 581,1 W · tüketim 426 W · süresiz\nYaşam desteği: 2 mürettebat · ~40 gün kumanya\nUçuş kartı ›"
+      "detail": "✓ · Araştırma\nBasit fırlatma araştırması biliniyor.\n✓ · Tasarım\nİlk sonda\nMürettebatlı iniş aracı r1\nHazır uzay araçları ve kendi tasarımın\nHedef \nHome yörüngesi\nYük (t) \nHazır araçları dene\nYörüngesi ölçülmüş yakın bir gövde yok: gözlemevi bir uyduyu ölçünce hedef olarak seçilir.\nYörünge sondası\nucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez\nBunu kullan\nDüzenle\nİniş sondası\nayaklı insansız sonda: bir uyduya gidip inecek itkisi kalır; tek yönlüdür\nBunu kullan\nDüzenle\nGidiş dönüş gemisi\ngidip dönen büyük insansız gemi: hafif kompozit gövde, büyük motor; bir uydunun yörüngesinden geri döner, küçük uydulara inip dönebilir\nBunu kullan\nDüzenle\nYük ve aktarma aracı\nyük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır\nBunu kullan\nDüzenle\nMürettebatlı iniş aracı\niki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt\nBunu kullan\nDüzenle\nFırlatma kapsülü\nküçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar\nBunu kullan\nDüzenle\n\nHome yüzeyinden kendi motoruyla yörüngeye çıkar: ~9,3 km/s gerekir, itki ağırlığının 2,7 katı.\n\nkuru 9,4 t + itici 200 t (sentetik yakıt) · Δv 15,8 km/s · kalkış itkisi 5,6 MN, uzayda 220 kN · enerji: tüketim 426 W, batarya 10 kWh, burada ortalama üretim 588 W → süresiz · yaşam desteği: 2 kişi, 40 gün kumanya (80 birim besin ve sıvı kalkışta alınır)\n\nAyrıntı\n\nMalzeme: 12 yapısal alaşım16 bileşen2 dayanımlı alaşım2 iletken tel1 ısıya dayanıklı malzeme · 2650 işçi-saat\n\nİtici (rampada dolar): 200 sentetik yakıt\n\nTasarımı düzenle\n✓ · Tesis\ns8\n✓ atölye\n✓ rampa\nmalzeme yerinde\nHaritada\nFırlatma yolları: Fırlatma rampası, Elektromanyetik fırlatıcı\n✓ · Üretim\nÜret (s8)\n6 · Uçuşta (1)\nMürettebatlı iniş aracı #617\nHome · Kalkış · çalışıyor\nEnerji 10/10 kWh (%100) · üretim 581,1 W · tüketim 426 W · süresiz\nYaşam desteği: 2 mürettebat · ~40 gün kumanya\nUçuş kartı ›"
     },
     {
       "name": "uza1b 640x360 mechanical: cells feed the craft",
@@ -5685,12 +5723,12 @@
       "detail": ""
     },
     {
-      "name": "uza1c ramp-640x360 mechanical: the capsule says it cannot rise by itself",
+      "name": "uza1c rail-863x360 mechanical: the capsule says it cannot rise by itself",
       "ok": true,
       "detail": "Home: motoru yerden kalkamaz: kapsül rampası veya elektromanyetik fırlatıcı gerekir."
     },
     {
-      "name": "uza1c rail-863x360 mechanical: the capsule says it cannot rise by itself",
+      "name": "uza1c ramp-640x360 mechanical: the capsule says it cannot rise by itself",
       "ok": true,
       "detail": "Home: motoru yerden kalkamaz: kapsül rampası veya elektromanyetik fırlatıcı gerekir."
     },
@@ -5703,16 +5741,6 @@
       "name": "uza1c ramp-640x360 mechanical: the comparison fits the screen",
       "ok": true,
       "detail": "{\"ok\":true,\"left\":54,\"right\":412.796875,\"top\":52,\"bottom\":306,\"scroll\":357,\"client\":357}"
-    },
-    {
-      "name": "uza1c ramp-640x360 mechanical: the launcher is built (40 h)",
-      "ok": true,
-      "detail": "Kapsül rampası\n✓ uygun\n11 t sentetik yakıt · 2,8 km/s ile atar, ivme 871 m/s² · atış başına 6 t sentetik yakıt · atıştan sonra 12 sa toparlanır · isabet ±%1 · yörüngede kalan itici 2,1 t\nkurulu: s8"
-    },
-    {
-      "name": "uza1c ramp-640x360 mechanical: the capsule is built (5 h)",
-      "ok": true,
-      "detail": "✓ · Üretim\nÜret (s8)"
     },
     {
       "name": "uza1c rail-863x360 mechanical: four ways side by side",
@@ -5728,6 +5756,16 @@
       "name": "uza1c rail-863x360 mechanical: the comparison fits the screen",
       "ok": true,
       "detail": "{\"ok\":true,\"left\":54,\"right\":460,\"top\":52,\"bottom\":306,\"scroll\":404,\"client\":404}"
+    },
+    {
+      "name": "uza1c ramp-640x360 mechanical: the launcher is built (40 h)",
+      "ok": true,
+      "detail": "Kapsül rampası\n✓ uygun\n11 t sentetik yakıt · 2,8 km/s ile atar, ivme 871 m/s² · atış başına 6 t sentetik yakıt · atıştan sonra 12 sa toparlanır · isabet ±%1 · yörüngede kalan itici 2,1 t\nkurulu: s8"
+    },
+    {
+      "name": "uza1c ramp-640x360 mechanical: the capsule is built (5 h)",
+      "ok": true,
+      "detail": "✓ · Üretim\nÜret (s8)"
     },
     {
       "name": "uza1c cata-863x360 biological: four ways side by side",
@@ -5755,34 +5793,19 @@
       "detail": "Tendon mancınığı\n✓ uygun\n10 t endüstriyel biyokütle · 2 km/s ile atar, ivme 1000 m/s² · atış başına 7 t endüstriyel biyokütle · atıştan sonra 60 sa toparlanır · isabet ±%3 · yörüngede kalan itici 1,1 t\nkurulu: s3"
     },
     {
-      "name": "uza1c cata-863x360 biological: the capsule is built (15 h)",
-      "ok": true,
-      "detail": "✓ · Üretim\nÜret (s3)"
-    },
-    {
       "name": "uza1c rail-863x360 mechanical: the bank fills from the grid",
       "ok": true,
       "detail": "5 · Hazır araçlar (1)\nFırlatma kapsülü r1 #1173\ns8 · elektromanyetik fırlatıcı ile kalkış emri verildi\nenerji bankası doluyor: %4\nKalkışı durdur"
     },
     {
-      "name": "uza1c cata-863x360 biological: thrown (19 h)",
+      "name": "uza1c cata-863x360 biological: the capsule is built (15 h)",
       "ok": true,
-      "detail": "✓ · Araştırma\nBasit fırlatma araştırması biliniyor.\n✓ · Tasarım\nİlk sonda\nFırlatma kapsülü r1\nHazır uzay araçları ve kendi tasarımın\n\nHome: motoru yerden kalkamaz: kapsül rampası veya elektromanyetik fırlatıcı gerekir.\n\nkuru 1,8 t + itici 12 t (endüstriyel biyokütle) · Δv 9,9 km/s · uzayda 120 kN; yerden kendi kalkamaz · enerji: tüketim 9 W, batarya 6 kWh, burada ortalama üretim 186 W → süresiz · yaşam desteği: canlı araç, 150 gün kumanya (900 birim besin ve sıvı kalkışta alınır)\n\nAyrıntı\n\nMalzeme: 11 endüstriyel biyokütle2 silikat (taş)1 bileşen · 910 işçi-saat\n\nİtici (rampada dolar): 12 endüstriyel biyokütle\n\nTasarımı düzenle\n3 · Tesis\ns3\n✓ biyolaboratuvar\n✓ tendon mancınığı\n✗ rampa\n1 kalem getirilecek\nHaritada\nRampa kur (s3)\nsıvı üstünde yüzer olarak kurulur\n\nYapı: 280 silikat (taş)300 yapısal alaşım20 bileşen · ~10 gün\n\nFırlatma yolları: Kapsül rampası, Elektromanyetik fırlatıcı, Tendon mancınığı\nFırlatma rampası\n✗ uygun değil\nitki bu gövdenin yerçekimine yetmiyor\nbu sektörde fırlatma rampası yok\nKapsül rampası\n✓ uygun\n12 t endüstriyel biyokütle · 2,8 km/s ile atar, ivme 871 m/s² · atış başına 6 t sentetik yakıt · atıştan sonra 12 sa toparlanır · isabet ±%1 · yörüngede kalan itici 2,3 t\nKur (s8)\n\nYatırım: 120 silikat (taş)60 yapısal alaşım4 bileşen · ~46 sa\n\nElektromanyetik fırlatıcı\n✓ uygun\n12 t endüstriyel biyokütle · 4,5 km/s ile atar, ivme 338 m/s² · atış başına 55,2 MWh (tam güçte ~3 gün) · atıştan sonra 4 sa toparlanır · yörüngede kalan itici 3,9 t\nRampa gerekir (karada)\nTendon mancınığı\n✓ uygun\n10 t endüstriyel biyokütle · 2 km/s ile atar, ivme 1000 m/s² · atış başına 7 t endüstriyel biyokütle · atıştan sonra 60 sa toparlanır · isabet ±%3 · yörüngede kalan itici 1,1 t\nkurulu: s3\n✓ · Üretim\nÜret (s3)\n6 · Uçuşta (1)\nFırlatma kapsülü #673\nHome · Kalkış · çalışıyor\nEnerji 6/6 kWh (%100) · üretim 180,9 W · tüketim 9 W · süresiz\nYaşam desteği: canlı araç · ~150 gün kumanya\nUçuş kartı ›"
-    },
-    {
-      "name": "uza1c cata-863x360 biological: its own engine closed the orbit",
-      "ok": true,
-      "detail": "Fırlatma kapsülü #673\nHome · Kararlı yörünge · çalışıyor\nEnerji 6/6 kWh (%100) · üretim 179,3 W · tüketim 9 W · süresiz\nYaşam desteği: canlı araç · ~150 gün kumanya\nUçuş kartı ›"
-    },
-    {
-      "name": "uza1c cata-863x360 biological: no page errors",
-      "ok": true,
-      "detail": ""
+      "detail": "✓ · Üretim\nÜret (s3)"
     },
     {
       "name": "uza1c rail-863x360 mechanical: thrown (138 h)",
       "ok": true,
-      "detail": "✓ · Araştırma\nBasit fırlatma araştırması biliniyor.\n✓ · Tasarım\nİlk sonda\nFırlatma kapsülü r1\nHazır uzay araçları ve kendi tasarımın\n\nHome: motoru yerden kalkamaz: kapsül rampası veya elektromanyetik fırlatıcı gerekir.\n\nkuru 2,1 t + itici 12 t (sentetik yakıt) · Δv 9,8 km/s · uzayda 130 kN; yerden kendi kalkamaz · enerji: tüketim 6 W, batarya 5 kWh, burada ortalama üretim 294 W → süresiz · mürettebatsız: besin istemez\n\nAyrıntı\n\nMalzeme: 7 yapısal alaşım2 ısıya dayanıklı malzeme5 bileşen1 iletken tel · 890 işçi-saat\n\nİtici (rampada dolar): 12 sentetik yakıt\n\nTasarımı düzenle\n✓ · Tesis\ns8\n✓ atölye\n✓ elektromanyetik fırlatıcı\n✓ rampa\nmalzeme yerinde\nHaritada\nFırlatma yolları: Kapsül rampası, Elektromanyetik fırlatıcı, Tendon mancınığı\nFırlatma rampası\n✗ uygun değil\nitki bu gövdenin yerçekimine yetmiyor\nkurulu: s8\nKapsül rampası\n✓ uygun\n11 t sentetik yakıt · 2,8 km/s ile atar, ivme 871 m/s² · atış başına 6 t sentetik yakıt · atıştan sonra 12 sa toparlanır · isabet ±%1 · yörüngede kalan itici 2,1 t\nKur (s8)\n\nYatırım: 120 silikat (taş)60 yapısal alaşım4 bileşen · ~2 gün\n\nElektromanyetik fırlatıcı\n✓ uygun\n12 t sentetik yakıt · 4,5 km/s ile atar, ivme 338 m/s² · atış başına 56,5 MWh (tam güçte ~3 gün) · atıştan sonra 4 sa toparlanır · yörüngede kalan itici 3,9 t\nkurulu: s8\nTendon mancınığı\n✓ uygun\n9 t sentetik yakıt · 1,9 km/s ile atar, ivme 900 m/s² · atış başına 6 t endüstriyel biyokütle · atıştan sonra 60 sa toparlanır · isabet ±%3 · yörüngede kalan itici 0,8 t\nBiyolaboratuvar gerekir\n✓ · Üretim\nÜret (s8)\n6 · Uçuşta (1)\nFırlatma kapsülü #1965\nHome · Kararlı yörünge · çalışıyor\nEnerji 5/5 kWh (%99) · üretim 291,6 W · tüketim 6 W · süresiz\nUçuş kartı ›"
+      "detail": "✓ · Araştırma\nBasit fırlatma araştırması biliniyor.\n✓ · Tasarım\nİlk sonda\nFırlatma kapsülü r1\nHazır uzay araçları ve kendi tasarımın\nHedef \nHome yörüngesi\nYük (t) \nHazır araçları dene\nYörüngesi ölçülmüş yakın bir gövde yok: gözlemevi bir uyduyu ölçünce hedef olarak seçilir.\nYörünge sondası\nucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez\nBunu kullan\nDüzenle\nİniş sondası\nayaklı insansız sonda: bir uyduya gidip inecek itkisi kalır; tek yönlüdür\nBunu kullan\nDüzenle\nGidiş dönüş gemisi\ngidip dönen büyük insansız gemi: hafif kompozit gövde, büyük motor; bir uydunun yörüngesinden geri döner, küçük uydulara inip dönebilir\nBunu kullan\nDüzenle\nYük ve aktarma aracı\nyük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır\nBunu kullan\nDüzenle\nMürettebatlı iniş aracı\niki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt\nBunu kullan\nDüzenle\nFırlatma kapsülü\nküçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar\nBunu kullan\nDüzenle\n\nHome: motoru yerden kalkamaz: kapsül rampası veya elektromanyetik fırlatıcı gerekir.\n\nkuru 2,1 t + itici 12 t (sentetik yakıt) · Δv 9,8 km/s · uzayda 130 kN; yerden kendi kalkamaz · enerji: tüketim 6 W, batarya 5 kWh, burada ortalama üretim 294 W → süresiz · mürettebatsız: besin istemez\n\nAyrıntı\n\nMalzeme: 7 yapısal alaşım2 ısıya dayanıklı malzeme5 bileşen1 iletken tel · 890 işçi-saat\n\nİtici (rampada dolar): 12 sentetik yakıt\n\nTasarımı düzenle\n✓ · Tesis\ns8\n✓ atölye\n✓ elektromanyetik fırlatıcı\n✓ rampa\nmalzeme yerinde\nHaritada\nFırlatma yolları: Kapsül rampası, Elektromanyetik fırlatıcı, Tendon mancınığı\nFırlatma rampası\n✗ uygun değil\nitki bu gövdenin yerçekimine yetmiyor\nkurulu: s8\nKapsül rampası\n✓ uygun\n11 t sentetik yakıt · 2,8 km/s ile atar, ivme 871 m/s² · atış başına 6 t sentetik yakıt · atıştan sonra 12 sa toparlanır · isabet ±%1 · yörüngede kalan itici 2,1 t\nKur (s8)\n\nYatırım: 120 silikat (taş)60 yapısal alaşım4 bileşen · ~2 gün\n\nElektromanyetik fırlatıcı\n✓ uygun\n12 t sentetik yakıt · 4,5 km/s ile atar, ivme 338 m/s² · atış başına 56,5 MWh (tam güçte ~3 gün) · atıştan sonra 4 sa toparlanır · yörüngede kalan itici 3,9 t\nkurulu: s8\nTendon mancınığı\n✓ uygun\n9 t sentetik yakıt · 1,9 km/s ile atar, ivme 900 m/s² · atış başına 6 t endüstriyel biyokütle · atıştan sonra 60 sa toparlanır · isabet ±%3 · yörüngede kalan itici 0,8 t\nBiyolaboratuvar gerekir\n✓ · Üretim\nÜret (s8)\n6 · Uçuşta (1)\nFırlatma kapsülü #1965\nHome · Kararlı yörünge · çalışıyor\nEnerji 5/5 kWh (%99) · üretim 291,6 W · tüketim 6 W · süresiz\nUçuş kartı ›"
     },
     {
       "name": "uza1c rail-863x360 mechanical: its own engine closed the orbit",
@@ -5795,9 +5818,24 @@
       "detail": ""
     },
     {
+      "name": "uza1c cata-863x360 biological: thrown (19 h)",
+      "ok": true,
+      "detail": "✓ · Araştırma\nBasit fırlatma araştırması biliniyor.\n✓ · Tasarım\nİlk sonda\nFırlatma kapsülü r1\nHazır uzay araçları ve kendi tasarımın\nHedef \nHome yörüngesi\nYük (t) \nHazır araçları dene\nYörüngesi ölçülmüş yakın bir gövde yok: gözlemevi bir uyduyu ölçünce hedef olarak seçilir.\nYörünge sondası\nucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez\nBunu kullan\nDüzenle\nİniş sondası\nayaklı insansız sonda: kalkış karnı yörüngede kopar, hafif gövde bir uyduya iner; tek yönlüdür\nBunu kullan\nDüzenle\nGidiş dönüş gemisi\ngidip dönen büyük insansız gemi: hafif kompozit gövde, büyük motor; bir uydunun yörüngesinden geri döner, küçük uydulara inip dönebilir\nBunu kullan\nDüzenle\nYük ve aktarma aracı\nyük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır\nBunu kullan\nDüzenle\nMürettebatlı iniş aracı\niki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt\nBunu kullan\nDüzenle\nFırlatma kapsülü\nküçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar\nBunu kullan\nDüzenle\n\nHome: motoru yerden kalkamaz: kapsül rampası veya elektromanyetik fırlatıcı gerekir.\n\nkuru 1,8 t + itici 12 t (endüstriyel biyokütle) · Δv 9,9 km/s · uzayda 120 kN; yerden kendi kalkamaz · enerji: tüketim 9 W, batarya 6 kWh, burada ortalama üretim 186 W → süresiz · yaşam desteği: canlı araç, 150 gün kumanya (900 birim besin ve sıvı kalkışta alınır)\n\nAyrıntı\n\nMalzeme: 11 endüstriyel biyokütle2 silikat (taş)1 bileşen · 910 işçi-saat\n\nİtici (rampada dolar): 12 endüstriyel biyokütle\n\nTasarımı düzenle\n3 · Tesis\ns3\n✓ biyolaboratuvar\n✓ tendon mancınığı\n✗ rampa\n1 kalem getirilecek\nHaritada\nRampa kur (s3)\nsıvı üstünde yüzer olarak kurulur\n\nYapı: 280 silikat (taş)300 yapısal alaşım20 bileşen · ~10 gün\n\nFırlatma yolları: Kapsül rampası, Elektromanyetik fırlatıcı, Tendon mancınığı\nFırlatma rampası\n✗ uygun değil\nitki bu gövdenin yerçekimine yetmiyor\nbu sektörde fırlatma rampası yok\nKapsül rampası\n✓ uygun\n12 t endüstriyel biyokütle · 2,8 km/s ile atar, ivme 871 m/s² · atış başına 6 t sentetik yakıt · atıştan sonra 12 sa toparlanır · isabet ±%1 · yörüngede kalan itici 2,3 t\nKur (s8)\n\nYatırım: 120 silikat (taş)60 yapısal alaşım4 bileşen · ~46 sa\n\nElektromanyetik fırlatıcı\n✓ uygun\n12 t endüstriyel biyokütle · 4,5 km/s ile atar, ivme 338 m/s² · atış başına 55,2 MWh (tam güçte ~3 gün) · atıştan sonra 4 sa toparlanır · yörüngede kalan itici 3,9 t\nRampa gerekir (karada)\nTendon mancınığı\n✓ uygun\n10 t endüstriyel biyokütle · 2 km/s ile atar, ivme 1000 m/s² · atış başına 7 t endüstriyel biyokütle · atıştan sonra 60 sa toparlanır · isabet ±%3 · yörüngede kalan itici 1,1 t\nkurulu: s3\n✓ · Üretim\nÜret (s3)\n6 · Uçuşta (1)\nFırlatma kapsülü #673\nHome · Kalkış · çalışıyor\nEnerji 6/6 kWh (%100) · üretim 180,9 W · tüketim 9 W · süresiz\nYaşam desteği: canlı araç · ~150 gün kumanya\nUçuş kartı ›"
+    },
+    {
+      "name": "uza1c cata-863x360 biological: its own engine closed the orbit",
+      "ok": true,
+      "detail": "Fırlatma kapsülü #673\nHome · Kararlı yörünge · çalışıyor\nEnerji 6/6 kWh (%100) · üretim 179,3 W · tüketim 9 W · süresiz\nYaşam desteği: canlı araç · ~150 gün kumanya\nUçuş kartı ›"
+    },
+    {
+      "name": "uza1c cata-863x360 biological: no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "uza1c ramp-640x360 mechanical: thrown (3 h)",
       "ok": true,
-      "detail": "✓ · Araştırma\nBasit fırlatma araştırması biliniyor.\n✓ · Tasarım\nİlk sonda\nFırlatma kapsülü r1\nHazır uzay araçları ve kendi tasarımın\n\nHome: motoru yerden kalkamaz: kapsül rampası veya elektromanyetik fırlatıcı gerekir.\n\nkuru 2,1 t + itici 12 t (sentetik yakıt) · Δv 9,8 km/s · uzayda 130 kN; yerden kendi kalkamaz · enerji: tüketim 6 W, batarya 5 kWh, burada ortalama üretim 294 W → süresiz · mürettebatsız: besin istemez\n\nAyrıntı\n\nMalzeme: 7 yapısal alaşım2 ısıya dayanıklı malzeme5 bileşen1 iletken tel · 890 işçi-saat\n\nİtici (rampada dolar): 12 sentetik yakıt\n\nTasarımı düzenle\n3 · Tesis\ns8\n✓ atölye\n✓ kapsül rampası\n✗ rampa\nmalzeme yerinde\nHaritada\nRampa kur (s8)\n\nYapı: 200 silikat (taş)300 yapısal alaşım20 bileşen · ~8 gün\n\nFırlatma yolları: Kapsül rampası, Elektromanyetik fırlatıcı, Tendon mancınığı\nFırlatma rampası\n✗ uygun değil\nitki bu gövdenin yerçekimine yetmiyor\nbu sektörde fırlatma rampası yok\nKapsül rampası\n✓ uygun\n11 t sentetik yakıt · 2,8 km/s ile atar, ivme 871 m/s² · atış başına 6 t sentetik yakıt · atıştan sonra 12 sa toparlanır · isabet ±%1 · yörüngede kalan itici 2,1 t\nkurulu: s8\nElektromanyetik fırlatıcı\n✓ uygun\n12 t sentetik yakıt · 4,5 km/s ile atar, ivme 338 m/s² · atış başına 56,5 MWh (tam güçte ~3 gün) · atıştan sonra 4 sa toparlanır · yörüngede kalan itici 3,9 t\nRampa gerekir (karada)\nTendon mancınığı\n✓ uygun\n9 t sentetik yakıt · 1,9 km/s ile atar, ivme 900 m/s² · atış başına 6 t endüstriyel biyokütle · atıştan sonra 60 sa toparlanır · isabet ±%3 · yörüngede kalan itici 0,8 t\nBiyolaboratuvar gerekir\n✓ · Üretim\nÜret (s8)\n6 · Uçuşta (1)\nFırlatma kapsülü #518\nHome · Kararlı yörünge · çalışıyor\nEnerji 5/5 kWh (%100) · üretim 283,5 W · tüketim 6 W · süresiz\nUçuş kartı ›"
+      "detail": "✓ · Araştırma\nBasit fırlatma araştırması biliniyor.\n✓ · Tasarım\nİlk sonda\nFırlatma kapsülü r1\nHazır uzay araçları ve kendi tasarımın\nHedef \nHome yörüngesi\nYük (t) \nHazır araçları dene\nYörüngesi ölçülmüş yakın bir gövde yok: gözlemevi bir uyduyu ölçünce hedef olarak seçilir.\nYörünge sondası\nucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez\nBunu kullan\nDüzenle\nİniş sondası\nayaklı insansız sonda: bir uyduya gidip inecek itkisi kalır; tek yönlüdür\nBunu kullan\nDüzenle\nGidiş dönüş gemisi\ngidip dönen büyük insansız gemi: hafif kompozit gövde, büyük motor; bir uydunun yörüngesinden geri döner, küçük uydulara inip dönebilir\nBunu kullan\nDüzenle\nYük ve aktarma aracı\nyük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır\nBunu kullan\nDüzenle\nMürettebatlı iniş aracı\niki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt\nBunu kullan\nDüzenle\nFırlatma kapsülü\nküçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar\nBunu kullan\nDüzenle\n\nHome: motoru yerden kalkamaz: kapsül rampası veya elektromanyetik fırlatıcı gerekir.\n\nkuru 2,1 t + itici 12 t (sentetik yakıt) · Δv 9,8 km/s · uzayda 130 kN; yerden kendi kalkamaz · enerji: tüketim 6 W, batarya 5 kWh, burada ortalama üretim 294 W → süresiz · mürettebatsız: besin istemez\n\nAyrıntı\n\nMalzeme: 7 yapısal alaşım2 ısıya dayanıklı malzeme5 bileşen1 iletken tel · 890 işçi-saat\n\nİtici (rampada dolar): 12 sentetik yakıt\n\nTasarımı düzenle\n3 · Tesis\ns8\n✓ atölye\n✓ kapsül rampası\n✗ rampa\nmalzeme yerinde\nHaritada\nRampa kur (s8)\n\nYapı: 200 silikat (taş)300 yapısal alaşım20 bileşen · ~8 gün\n\nFırlatma yolları: Kapsül rampası, Elektromanyetik fırlatıcı, Tendon mancınığı\nFırlatma rampası\n✗ uygun değil\nitki bu gövdenin yerçekimine yetmiyor\nbu sektörde fırlatma rampası yok\nKapsül rampası\n✓ uygun\n11 t sentetik yakıt · 2,8 km/s ile atar, ivme 871 m/s² · atış başına 6 t sentetik yakıt · atıştan sonra 12 sa toparlanır · isabet ±%1 · yörüngede kalan itici 2,1 t\nkurulu: s8\nElektromanyetik fırlatıcı\n✓ uygun\n12 t sentetik yakıt · 4,5 km/s ile atar, ivme 338 m/s² · atış başına 56,5 MWh (tam güçte ~3 gün) · atıştan sonra 4 sa toparlanır · yörüngede kalan itici 3,9 t\nRampa gerekir (karada)\nTendon mancınığı\n✓ uygun\n9 t sentetik yakıt · 1,9 km/s ile atar, ivme 900 m/s² · atış başına 6 t endüstriyel biyokütle · atıştan sonra 60 sa toparlanır · isabet ±%3 · yörüngede kalan itici 0,8 t\nBiyolaboratuvar gerekir\n✓ · Üretim\nÜret (s8)\n6 · Uçuşta (1)\nFırlatma kapsülü #518\nHome · Kararlı yörünge · çalışıyor\nEnerji 5/5 kWh (%100) · üretim 283,5 W · tüketim 6 W · süresiz\nUçuş kartı ›"
     },
     {
       "name": "uza1c ramp-640x360 mechanical: its own engine closed the orbit",
@@ -5820,6 +5858,11 @@
       "detail": "Rotayı kapat\nHedef\nHome (şimdiki)\nHome I\nListede olmayan gövdenin yörüngesi ölçülmedi: gözlemevi veya yakın geçiş gerekir.\nYörünge\nİniş\nİniş karosu (0–31)\nBu gövdenin yüzeyi görülmedi: önce alçak yörüngeye gidip haritalayın.\nRotayı hesapla"
     },
     {
+      "name": "uza1d 863x360: an unmeasured moon is no target, and the card says what is missing",
+      "ok": true,
+      "detail": "Home (şimdiki)"
+    },
+    {
       "name": "uza1d 640x360: the way tells window, arrival, Δv, propellant, battery, life and the way back",
       "ok": true,
       "detail": "Sonuç hedefe varır: Home I 64 × 64 km\n\nPencere 13 dk sonra ilk yanma · varış 13,3 sa sonra\n\nΔv gereken 3,68 km/s · eldeki 5,71 km/s · varışta kalan 2,03 km/s\n\nİtici 14.821 kg harcanır, 4.596 kg kalır · batarya varışta %100\n\nYaşam varışta 39,4 günlük kumanya, sağlık %100\n\nDönüş mümkün: 1,96 km/s gerekir, 0,07 km/s artar (14 sa)"
@@ -5830,29 +5873,24 @@
       "detail": ""
     },
     {
-      "name": "uza1d 863x360: an unmeasured moon is no target, and the card says what is missing",
-      "ok": true,
-      "detail": "Home (şimdiki)"
-    },
-    {
-      "name": "uza1d 640x360: the map zooms out to the whole way",
-      "ok": true,
-      "detail": "10.8 -> 3.7049944457755215"
-    },
-    {
-      "name": "uza1d 640x360: HUD 70%: the flight card fits",
-      "ok": true,
-      "detail": "{\"ok\":true,\"left\":445,\"right\":606,\"top\":37.8125,\"bottom\":323.609375,\"scroll\":227,\"client\":227}"
-    },
-    {
       "name": "uza1d 863x360: the way tells window, arrival, Δv, propellant, battery, life and the way back",
       "ok": true,
-      "detail": "Sonuç hedefe varır: Home I s0, 6 m/s ile\n\nPencere 13 dk sonra ilk yanma · varış 14,6 sa sonra\n\nΔv gereken 5,06 km/s · eldeki 5,71 km/s · varışta kalan 0,66 km/s\n\nİtici 18.127 kg harcanır, 1.289 kg kalır · batarya varışta %100\n\nYaşam varışta 39,3 günlük kumanya, sağlık %100\n\nDönüş tek yön: kalan itici yeniden kalkışa yetmiyor"
+      "detail": "Sonuç hedefe varır: Home I s0, 6 m/s ile\n\nPencere 13 dk sonra ilk yanma · varış 14,6 sa sonra\n\nΔv gereken 5,06 km/s · eldeki 5,71 km/s · varışta kalan 0,66 km/s\n\nİtici 18.127 kg harcanır, 1.289 kg kalır · batarya varışta %100\n\nYaşam varışta 39,3 günlük kumanya, sağlık %100\n\nDönüş tek yön: güvenli park yörüngesi için itki veya yakıt yetersiz (kalan itici 1.3 t)"
     },
     {
       "name": "uza1d 863x360: nothing was burnt by looking",
       "ok": true,
       "detail": ""
+    },
+    {
+      "name": "uza1d 640x360: the map zooms out to the whole way",
+      "ok": true,
+      "detail": "10.8 -> 3.704994445775523"
+    },
+    {
+      "name": "uza1d 640x360: HUD 70%: the flight card fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"left\":445,\"right\":606,\"top\":37.8125,\"bottom\":323.609375,\"scroll\":227,\"client\":227}"
     },
     {
       "name": "uza1d 640x360: HUD 120%: the flight card fits",
@@ -5870,34 +5908,14 @@
       "detail": "+8 sa: Home, 66.456 km yükseklik (tahmin; oyun saati değişmez)"
     },
     {
-      "name": "uza1d 640x360: a weaker burn no longer arrives, and cannot be confirmed",
-      "ok": true,
-      "detail": "Sonuç hedefe varmaz: Home 156 × 52.915 km\n\nPencere 13 dk sonra ilk yanma · varış 13,3 sa sonra\n\nΔv gereken 2,67 km/s · eldeki 5,71 km/s · varışta kalan 3,05 km/s\n\nİtici 11.737 kg harcanır, 7.680 kg kalır · batarya varışta %100\n\nYaşam varışta 39,4 günlük kumanya, sağlık %100"
-    },
-    {
-      "name": "uza1d 640x360: a burn is added",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "name": "uza1d 640x360: and taken out again",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "name": "uza1d 640x360: the mission is under way at 10x",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "name": "uza1d 640x360: the card tells where it goes and when it arrives",
-      "ok": true,
-      "detail": "Görev: Home I yörüngesi · 2 yanma kaldı · varış 14,4 sa sonra"
-    },
-    {
       "name": "uza1d 863x360: the map zooms out to the whole way",
       "ok": true,
       "detail": "10.8 -> 3.7049944457755215"
+    },
+    {
+      "name": "uza1d 640x360: a weaker burn no longer arrives, and cannot be confirmed",
+      "ok": true,
+      "detail": "Sonuç hedefe varmaz: Home 156 × 52.915 km\n\nPencere 13 dk sonra ilk yanma · varış 13,3 sa sonra\n\nΔv gereken 2,67 km/s · eldeki 5,71 km/s · varışta kalan 3,05 km/s\n\nİtici 11.737 kg harcanır, 7.680 kg kalır · batarya varışta %100\n\nYaşam varışta 39,4 günlük kumanya, sağlık %100\n\nDönüş araç kendi dünyasında"
     },
     {
       "name": "uza1d 863x360: HUD 70%: the flight card fits",
@@ -5905,14 +5923,14 @@
       "detail": "{\"ok\":true,\"left\":668,\"right\":829,\"top\":37.8125,\"bottom\":323.609375,\"scroll\":227,\"client\":227}"
     },
     {
+      "name": "uza1d 640x360: a burn is added",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "uza1d 863x360: HUD 120%: the flight card fits",
       "ok": true,
       "detail": "{\"ok\":true,\"left\":546.203125,\"right\":822.203125,\"top\":64.8125,\"bottom\":297.609375,\"scroll\":228,\"client\":228}"
-    },
-    {
-      "name": "uza1d 640x360: it coasts between the bodies",
-      "ok": true,
-      "detail": "Home 6082.90887975079"
     },
     {
       "name": "uza1d 863x360: HUD 100%: the flight card fits",
@@ -5925,14 +5943,19 @@
       "detail": "+8,7 sa: Home, 68.980 km yükseklik (tahmin; oyun saati değişmez)"
     },
     {
-      "name": "uza1d 640x360: the moon has caught it (13 h later)",
+      "name": "uza1d 640x360: and taken out again",
       "ok": true,
-      "detail": "Son görev tamamlandı: Home I yörüngesi · 14.826 kg, Δv 3.685 m/s"
+      "detail": ""
+    },
+    {
+      "name": "uza1d 640x360: the crew can come back, or the card says nothing",
+      "ok": true,
+      "detail": "Rotayı kapat\nHedef\nHome (şimdiki)\nHome I\nListede olmayan gövdenin yörüngesi ölçülmedi: gözlemevi veya yakın geçiş gerekir.\nYörünge\nİniş\nYörünge yüksekliği (km)\nRotayı hesapla\nEkonomik: 3,68 km/s · 13,3 sa\nHızlı: 5,02 km/s · 6,6 sa\nKendi planım: 2,68 km/s · 8 sa\nRotayı haritada göster\n\nSonuç hedefe varır: Home I 64 × 64 km\n\nPencere 13 dk sonra ilk yanma · varış 13,3 sa sonra\n\nΔv gereken 3,68 km/s · eldeki 5,71 km/s · varışta kalan 2,03 km/s\n\nİtici 14.821 kg harcanır, 4.596 kg kalır · batarya varışta %100\n\nYaşam varışta 39,4 günlük kumanya, sağlık %100\n\nDönüş mümkün: 1,96 km/s gerekir, 0,07 km/s artar (14 sa)\n\nGelecek\n+8 sa: Home, 66.456 km yükseklik (tahmin; oyun saati değişmez)\nDüğümleri gizle\n1. Home\ndakika sonra\nileri m/s\ndışa m/s\nSil\n2. Home I\ndakika sonra\nileri m/s\ndışa m/s\nSil\nDüğüm ekle (seçili anda)\nGörevi onayla"
     },
     {
       "name": "uza1d 863x360: a weaker burn no longer arrives, and cannot be confirmed",
       "ok": true,
-      "detail": "Sonuç hedefe varmaz: Home 156 × 52.915 km\n\nPencere 13 dk sonra ilk yanma · varış 13,3 sa sonra\n\nΔv gereken 2,67 km/s · eldeki 5,71 km/s · varışta kalan 3,05 km/s\n\nİtici 11.737 kg harcanır, 7.680 kg kalır · batarya varışta %100\n\nYaşam varışta 39,4 günlük kumanya, sağlık %100"
+      "detail": "Sonuç hedefe varmaz: Home 156 × 52.915 km\n\nPencere 13 dk sonra ilk yanma · varış 13,3 sa sonra\n\nΔv gereken 2,67 km/s · eldeki 5,71 km/s · varışta kalan 3,05 km/s\n\nİtici 11.737 kg harcanır, 7.680 kg kalır · batarya varışta %100\n\nYaşam varışta 39,4 günlük kumanya, sağlık %100\n\nDönüş araç kendi dünyasında"
     },
     {
       "name": "uza1d 863x360: a burn is added",
@@ -5945,14 +5968,34 @@
       "detail": ""
     },
     {
+      "name": "uza1d 640x360: the mission is under way at 10x",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1d 640x360: the card tells where it goes and when it arrives",
+      "ok": true,
+      "detail": "Görev: Home I yörüngesi · 2 yanma kaldı · varış 14 sa sonra"
+    },
+    {
+      "name": "uza1d 863x360: two people without a way back: the order waits for a consent of its own",
+      "ok": true,
+      "detail": "Rotayı kapat\nHedef\nHome (şimdiki)\nHome I\nListede olmayan gövdenin yörüngesi ölçülmedi: gözlemevi veya yakın geçiş gerekir.\nYörünge\nİniş\nİniş karosu (0–31)\nRotayı hesapla\nEkonomik: 5,06 km/s · 14,6 sa\nKendi planım: 2,68 km/s · 13,3 sa\nRotayı haritada göster\n\nSonuç hedefe varır: Home I s0, 6 m/s ile\n\nPencere 13 dk sonra ilk yanma · varış 14,6 sa sonra\n\nΔv gereken 5,06 km/s · eldeki 5,71 km/s · varışta kalan 0,66 km/s\n\nİtici 18.127 kg harcanır, 1.289 kg kalır · batarya varışta %100\n\nYaşam varışta 39,3 günlük kumanya, sağlık %100\n\nDönüş tek yön: güvenli park yörüngesi için itki veya yakıt yetersiz (kalan itici 1.3 t)\n\nGelecek\n+8,7 sa: Home, 68.980 km yükseklik (tahmin; oyun saati değişmez)\nDüğümleri gizle\n1. Home\ndakika sonra\nileri m/s\ndışa m/s\nSil\n2. Home I\ndakika sonra\nileri m/s\ndışa m/s\nSil\n3. Home I\ndakika sonra\nileri m/s\ndışa m/s\nSil\nDüğüm ekle (seçili anda)\n2 kişilik ekibin dönüş yolu yok. Bu görevi yine de onaylıyorum.\nGörevi onayla\nFilo: aynı hedefe giden diğer araçlar\nMürettebatlı iniş aracı #762"
+    },
+    {
+      "name": "uza1d 640x360: it coasts between the bodies",
+      "ok": true,
+      "detail": "Home 6082.797006649596"
+    },
+    {
+      "name": "uza1d 640x360: the moon has caught it (13 h later)",
+      "ok": true,
+      "detail": "Son görev tamamlandı: Home I yörüngesi · 14.826 kg, Δv 3.685 m/s"
+    },
+    {
       "name": "uza1d 863x360: the fleet names who cannot go and what is left to each",
       "ok": true,
       "detail": "Filo: aynı hedefe giden diğer araçlar\nMürettebatlı iniş aracı #762\nFilo rotasını hesapla (2)\nMürettebatlı iniş aracı #761: 5,06 km/s · varış 14,6 sa · kalan 0,66 km/s\nMürettebatlı iniş aracı #762: gidemez: iniş yakıtı yetmiyor\nGidebilen 1 aracı gönder"
-    },
-    {
-      "name": "uza1d 640x360: its camera has mapped ground of the moon",
-      "ok": true,
-      "detail": "32"
     },
     {
       "name": "uza1d 863x360: the mission is under way at 10x",
@@ -5962,42 +6005,32 @@
     {
       "name": "uza1d 863x360: the card tells where it goes and when it arrives",
       "ok": true,
-      "detail": "Görev: Home I s0 inişi · 3 yanma kaldı · varış 15,5 sa sonra"
+      "detail": "Görev: Home I s0 inişi · 3 yanma kaldı · varış 15,4 sa sonra"
     },
     {
-      "name": "uza1d 640x360: the landing is worked out with its touchdown speed",
+      "name": "uza1d 640x360: its camera has mapped ground of the moon",
       "ok": true,
-      "detail": "Sonuç hedefe varır: Home I s0, 5,9 m/s ile\n\nPencere 83 dk sonra ilk yanma · varış 2,2 sa sonra\n\nΔv gereken 1,38 km/s · eldeki 2,03 km/s · varışta kalan 0,65 km/s\n\nİtici 3.308 kg harcanır, 1.282 kg kalır · batarya varışta %100\n\nYaşam varışta 39 günlük kumanya, sağlık %100\n\nDönüş tek yön: kalan itici yeniden kalkışa yetmiyor"
+      "detail": "32"
     },
     {
       "name": "uza1d 863x360: it coasts between the bodies",
       "ok": true,
-      "detail": "Home 6082.9329551561605"
+      "detail": "Home 6082.994156632014"
     },
     {
       "name": "uza1d 863x360: it stands on the moon",
       "ok": true,
-      "detail": "{\"sector\":0,\"angle\":0.015600892014789647,\"speedMs\":5.874358485243168}"
+      "detail": "{\"sector\":0,\"angle\":0.015599865947409586,\"speedMs\":6.08493102494214}"
     },
     {
       "name": "uza1d 863x360: and the card says why it cannot start or unload",
       "ok": true,
-      "detail": "Home I · s0 üzerinde duruyor · iniş hızı 5,9 m/s\n\nYeniden kalk\nKalkış: güvenli park yörüngesi için itki veya yakıt yetersiz (kalan itici 1.3 t)\nTersaneye al ve yükü boşalt\nBoşaltma: araç kendi karonuzda durmuyor: yük ve ekip yalnız kendi deponuza alınır"
+      "detail": "Home I · s0 üzerinde duruyor · iniş hızı 6,1 m/s\n\nYeniden kalk\nKalkış: güvenli park yörüngesi için itki veya yakıt yetersiz (kalan itici 1.3 t)\nTersaneye al ve yükü boşalt\nBoşaltma: araç kendi karonuzda durmuyor: yük ve ekip yalnız kendi deponuza alınır"
     },
     {
-      "name": "uza1d 640x360: the landing cannot be called off any more",
+      "name": "uza1d 640x360: the landing is worked out with its touchdown speed",
       "ok": true,
-      "detail": ""
-    },
-    {
-      "name": "uza1d 640x360: it stands on the moon",
-      "ok": true,
-      "detail": "{\"sector\":0,\"angle\":0.015600582099901391,\"speedMs\":5.885461348110648}"
-    },
-    {
-      "name": "uza1d 640x360: and the card says why it cannot start or unload",
-      "ok": true,
-      "detail": "Home I · s0 üzerinde duruyor · iniş hızı 5,9 m/s\n\nYeniden kalk\nKalkış: güvenli park yörüngesi için itki veya yakıt yetersiz (kalan itici 1.3 t)\nTersaneye al ve yükü boşalt\nBoşaltma: araç kendi karonuzda durmuyor: yük ve ekip yalnız kendi deponuza alınır"
+      "detail": "Sonuç hedefe varır: Home I s0, 6,5 m/s ile\n\nPencere 83 dk sonra ilk yanma · varış 2,2 sa sonra\n\nΔv gereken 1,37 km/s · eldeki 2,03 km/s · varışta kalan 0,65 km/s\n\nİtici 3.305 kg harcanır, 1.285 kg kalır · batarya varışta %100\n\nYaşam varışta 39 günlük kumanya, sağlık %100\n\nDönüş tek yön: güvenli park yörüngesi için itki veya yakıt yetersiz (kalan itici 1.3 t)"
     },
     {
       "name": "uza1d 863x360: arrival founds no colony",
@@ -6010,6 +6043,21 @@
       "detail": ""
     },
     {
+      "name": "uza1d 640x360: the landing cannot be called off any more",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1d 640x360: it stands on the moon",
+      "ok": true,
+      "detail": "{\"sector\":0,\"angle\":0.01560024057181085,\"speedMs\":6.464435499949808}"
+    },
+    {
+      "name": "uza1d 640x360: and the card says why it cannot start or unload",
+      "ok": true,
+      "detail": "Home I · s0 üzerinde duruyor · iniş hızı 6,5 m/s\n\nYeniden kalk\nKalkış: güvenli park yörüngesi için itki veya yakıt yetersiz (kalan itici 1.3 t)\nTersaneye al ve yükü boşalt\nBoşaltma: araç kendi karonuzda durmuyor: yük ve ekip yalnız kendi deponuza alınır"
+    },
+    {
       "name": "uza1d 640x360: arrival founds no colony",
       "ok": true,
       "detail": ""
@@ -6020,97 +6068,712 @@
       "detail": ""
     },
     {
-      "name": "uzanat 640x360 sucul: an ordinary start: no spacecraft, no launch research, no measured moon",
+      "name": "uzanat 863x360 kara mekanik: an ordinary start: no spacecraft, no launch research, no measured moon",
       "ok": true,
       "detail": "{\"tech\":4,\"craft\":0,\"moon\":1}"
     },
     {
-      "name": "uzanat 863x360 kara: an ordinary start: no spacecraft, no launch research, no measured moon",
+      "name": "uzanat 640x360 sucul biyo: an ordinary start: no spacecraft, no launch research, no measured moon",
       "ok": true,
       "detail": "{\"tech\":4,\"craft\":0,\"moon\":1}"
     },
     {
-      "name": "uzanat 640x360 sucul: the launch research is done by the own people",
+      "name": "uzanat 863x360 kara mekanik: the launch research is done by the own people",
       "ok": true,
-      "detail": "{\"now\":317,\"research\":317}"
+      "detail": "{\"now\":420,\"first\":0,\"research\":420}"
     },
     {
-      "name": "uzanat 863x360 kara: the launch research is done by the own people",
+      "name": "uzanat 863x360 kara mekanik: for the home orbit the cheap probe is advised",
       "ok": true,
-      "detail": "{\"now\":420,\"research\":420}"
+      "detail": "Öneri (ev yörüngesi): Yörünge sondası. Yapılabilenler içinde en az işle bu görevi başaran."
     },
     {
-      "name": "uzanat 640x360 sucul: pad and probe are built from the own stock",
+      "name": "uzanat 640x360 sucul biyo: the launch research is done by the own people",
       "ok": true,
-      "detail": "{\"now\":454,\"research\":317,\"solar\":317,\"pad\":454,\"built\":454}"
+      "detail": "{\"now\":288,\"first\":182,\"research\":288}"
     },
     {
-      "name": "uzanat 863x360 kara: pad and probe are built from the own stock",
+      "name": "uzanat 640x360 sucul biyo: for the home orbit the cheap probe is advised",
       "ok": true,
-      "detail": "{\"now\":607,\"research\":420,\"solar\":420,\"pad\":607,\"built\":607}"
+      "detail": "Öneri (ev yörüngesi): Yörünge sondası. Yapılabilenler içinde en az işle bu görevi başaran."
     },
     {
-      "name": "uzanat 863x360 kara: it flies, and nothing went below zero",
+      "name": "uzanat 863x360 kara mekanik: orbit probe: built from the own stock",
       "ok": true,
-      "detail": "{\"now\":659,\"research\":420,\"solar\":420,\"pad\":607,\"built\":607,\"moved\":641,\"launched\":659,\"orbit\":659}"
+      "detail": "{\"now\":607,\"first\":0,\"research\":420,\"orbit probe pad\":607,\"orbit probe built\":607}"
     },
     {
-      "name": "uzanat 863x360 kara: until its orbit is measured the moon is no target",
+      "name": "uzanat 640x360 sucul biyo: orbit probe: built from the own stock",
       "ok": true,
-      "detail": ""
+      "detail": "{\"now\":429,\"first\":182,\"research\":288,\"orbit probe pad\":429,\"orbit probe built\":429}"
     },
     {
-      "name": "uzanat 863x360 kara: the own observatory measured the moon's orbit",
+      "name": "uzanat 863x360 kara mekanik: orbit probe: it flies above the air, and nothing went below zero",
       "ok": true,
-      "detail": "{\"now\":1140,\"research\":420,\"solar\":420,\"pad\":607,\"built\":607,\"moved\":641,\"launched\":659,\"orbit\":659,\"measured\":1140}"
+      "detail": "{\"h\":220,\"impact\":false,\"landed\":false,\"air\":100} {\"now\":659,\"first\":0,\"research\":420,\"orbit probe pad\":607,\"orbit probe built\":607,\"orbit probe moved\":641,\"orbit probe launched\":659,\"orbit probe orbit\":659}"
     },
     {
-      "name": "uzanat 640x360 sucul: it flies, and nothing went below zero",
-      "ok": true,
-      "detail": "{\"now\":488,\"research\":317,\"solar\":317,\"pad\":454,\"built\":454,\"launched\":488,\"orbit\":488}"
-    },
-    {
-      "name": "uzanat 863x360 kara: the moon caught the probe",
-      "ok": true,
-      "detail": "Sonuç hedefe varır: Home I 64 × 64 km  Pencere 77 dk sonra ilk yanma · varış 14,4 sa sonra  Δv gereken 3,68 km/s · eldeki 6,54 km/s · varışta kalan 2,86 km/s  İtici 7.115 kg harcanır, 2.852 kg kalır · batarya varışta %100  Dönüş mümkün: 1,78 km/s gerekir, 1,08 km/s artar (13,5 sa) -> {\"at\":\"Home I\",\"op\":\"transfer\",\"targetKm\":61,\"outcome\":\"done\",\"periKm\":63.96808413479289,\"apoKm\":63.96832744752305,\"usedKg\":7115.1014783795235,\"dvKms\":3.6801812463773103,\"tick\":69275,\"body\":7,\"fuel\":2852}"
-    },
-    {
-      "name": "uzanat 640x360 sucul: the own observatory measured the moon's orbit",
-      "ok": true,
-      "detail": "{\"now\":488,\"research\":317,\"solar\":317,\"pad\":454,\"built\":454,\"launched\":488,\"orbit\":488,\"measured\":488}"
-    },
-    {
-      "name": "uzanat 640x360 sucul: the moon caught the probe",
-      "ok": true,
-      "detail": "Sonuç hedefe varır: Home I 95 × 95 km  Pencere 6 dk sonra ilk yanma · varış 8,2 sa sonra  Δv gereken 3,54 km/s · eldeki 5,61 km/s · varışta kalan 2,07 km/s  İtici 5.749 kg harcanır, 1.892 kg kalır · batarya varışta %100  Dönüş mümkün: 2,02 km/s gerekir, 0,05 km/s artar (8,8 sa) -> {\"at\":\"Home I\",\"op\":\"transfer\",\"targetKm\":86,\"outcome\":\"done\",\"periKm\":94.8283728755332,\"apoKm\":94.84558134488361,\"usedKg\":5749.157877595109,\"dvKms\":3.5400879179195988,\"tick\":29783,\"body\":9,\"fuel\":1892}"
-    },
-    {
-      "name": "uzanat 863x360 kara: and it stands on the moon",
-      "ok": true,
-      "detail": "{\"sector\":0,\"angle\":0.01560009650659655,\"speedMs\":6.025256256686354} {\"now\":1158,\"research\":420,\"solar\":420,\"pad\":607,\"built\":607,\"moved\":641,\"launched\":659,\"orbit\":659,\"measured\":1140,\"arrived\":1155,\"mapped\":1155,\"landed\":1158}"
-    },
-    {
-      "name": "uzanat 863x360 kara: the people live through it all",
+      "name": "uzanat 863x360 kara mekanik: until its orbit is measured the moon is no target",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "uzanat 863x360 kara: no page error",
+      "name": "uzanat 640x360 sucul biyo: orbit probe: it flies above the air, and nothing went below zero",
+      "ok": true,
+      "detail": "{\"h\":232,\"impact\":false,\"landed\":false,\"air\":100} {\"now\":461,\"first\":182,\"research\":288,\"orbit probe pad\":429,\"orbit probe built\":429,\"orbit probe moved\":451,\"orbit probe launched\":461,\"orbit probe orbit\":461}"
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: until its orbit is measured the moon is no target",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "uzanat 640x360 sucul: and it stands on the moon",
+      "name": "uzanat 640x360 sucul biyo: the own observatory measured the moon's orbit",
       "ok": true,
-      "detail": "{\"sector\":0,\"angle\":0.015608765987215,\"speedMs\":5.277630849729601} {\"now\":499,\"research\":317,\"solar\":317,\"pad\":454,\"built\":454,\"launched\":488,\"orbit\":488,\"measured\":488,\"arrived\":497,\"mapped\":497,\"landed\":499}"
+      "detail": "{\"now\":513,\"first\":182,\"research\":288,\"orbit probe pad\":429,\"orbit probe built\":429,\"orbit probe moved\":451,\"orbit probe launched\":461,\"orbit probe orbit\":461,\"measured\":513}"
     },
     {
-      "name": "uzanat 640x360 sucul: the people live through it all",
+      "name": "uzanat 640x360 sucul biyo: ground nobody has seen: the advice says so instead of promising a landing",
+      "ok": true,
+      "detail": "0 Bu görevi (Home I: iniş) şimdi yapabilecek hazır araç yok. İniş sondası: yüzeyi görülmedi: önce bir yörünge sondası haritalamalı."
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: landing probe: built from the own stock",
+      "ok": true,
+      "detail": "{\"now\":531,\"first\":182,\"research\":288,\"orbit probe pad\":429,\"orbit probe built\":429,\"orbit probe moved\":451,\"orbit probe launched\":461,\"orbit probe orbit\":461,\"measured\":513,\"landing probe pad\":513,\"landing probe built\":531}"
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: the own observatory measured the moon's orbit",
+      "ok": true,
+      "detail": "{\"now\":1140,\"first\":0,\"research\":420,\"orbit probe pad\":607,\"orbit probe built\":607,\"orbit probe moved\":641,\"orbit probe launched\":659,\"orbit probe orbit\":659,\"measured\":1140}"
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: landing probe: it flies above the air, and nothing went below zero",
+      "ok": true,
+      "detail": "{\"h\":229,\"impact\":false,\"landed\":false,\"air\":100} {\"now\":563,\"first\":182,\"research\":288,\"orbit probe pad\":429,\"orbit probe built\":429,\"orbit probe moved\":451,\"orbit probe launched\":461,\"orbit probe orbit\":461,\"measured\":513,\"landing probe pad\":513,\"landing probe built\":531,\"landing probe moved\":553,\"landing probe launched\":563,\"landing probe orbit\":563}"
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: ground nobody has seen: the advice says so instead of promising a landing",
+      "ok": true,
+      "detail": "0 Bu görevi (Home I: iniş) şimdi yapabilecek hazır araç yok. İniş sondası: yüzeyi görülmedi: önce bir yörünge sondası haritalamalı."
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: landing probe: built from the own stock",
+      "ok": true,
+      "detail": "{\"now\":1146,\"first\":0,\"research\":420,\"orbit probe pad\":607,\"orbit probe built\":607,\"orbit probe moved\":641,\"orbit probe launched\":659,\"orbit probe orbit\":659,\"measured\":1140,\"landing probe pad\":1140,\"landing probe built\":1146}"
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: the moon caught the probe",
+      "ok": true,
+      "detail": "Sonuç hedefe varır: Home I 95 × 95 km  Pencere 1,6 sa sonra ilk yanma · varış 9,7 sa sonra  Δv gereken 3,54 km/s · eldeki 6,05 km/s · varışta kalan 2,52 km/s  İtici 4.416 kg harcanır, 1.656 kg kalır · batarya varışta %100  Yaşam varışta 149,6 günlük kumanya, sağlık %100  Dönüş mümkün: 1,81 km/s gerekir, 0,71 km/s artar (8,8 sa) -> {\"at\":\"Home I\",\"op\":\"transfer\",\"targetKm\":86,\"outcome\":\"done\",\"periKm\":94.70014761569587,\"apoKm\":94.70560840784424,\"usedKg\":4416.111865829246,\"dvKms\":3.5354162180595323,\"tick\":34376,\"body\":9,\"fuel\":1656}"
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: landing probe: it flies above the air, and nothing went below zero",
+      "ok": true,
+      "detail": "{\"h\":226,\"impact\":false,\"landed\":false,\"air\":100} {\"now\":1194,\"first\":0,\"research\":420,\"orbit probe pad\":607,\"orbit probe built\":607,\"orbit probe moved\":641,\"orbit probe launched\":659,\"orbit probe orbit\":659,\"measured\":1140,\"landing probe pad\":1140,\"landing probe built\":1146,\"landing probe moved\":1180,\"landing probe launched\":1194,\"landing probe orbit\":1194}"
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: and it stands on the moon",
+      "ok": true,
+      "detail": "{\"sector\":5,\"angle\":0.17185805037040186,\"speedMs\":6.1493716645274965} {\"now\":576,\"first\":182,\"research\":288,\"orbit probe pad\":429,\"orbit probe built\":429,\"orbit probe moved\":451,\"orbit probe launched\":461,\"orbit probe orbit\":461,\"measured\":513,\"landing probe pad\":513,\"landing probe built\":531,\"landing probe moved\":553,\"landing probe launched\":563,\"landing probe orbit\":563,\"arrived\":573,\"mapped\":573,\"landed\":576}"
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: the people live through it all",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "uzanat 640x360 sucul: no page error",
+      "name": "uzanat 640x360 sucul biyo: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: the moon caught the probe",
+      "ok": true,
+      "detail": "Sonuç hedefe varır: Home I 64 × 64 km  Pencere 1,5 sa sonra ilk yanma · varış 14,7 sa sonra  Δv gereken 3,71 km/s · eldeki 6,54 km/s · varışta kalan 2,84 km/s  İtici 7.150 kg harcanır, 2.817 kg kalır · batarya varışta %100  Dönüş mümkün: 1,78 km/s gerekir, 1,06 km/s artar (13,5 sa) -> {\"at\":\"Home I\",\"op\":\"transfer\",\"targetKm\":61,\"outcome\":\"done\",\"periKm\":64.0628475600472,\"apoKm\":64.06311607265434,\"usedKg\":7149.845079865543,\"dvKms\":3.706807276954196,\"tick\":72535,\"body\":7,\"fuel\":2817}"
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: and it stands on the moon",
+      "ok": true,
+      "detail": "{\"sector\":0,\"angle\":0.015600575897705804,\"speedMs\":6.016753564324168} {\"now\":1210,\"first\":0,\"research\":420,\"orbit probe pad\":607,\"orbit probe built\":607,\"orbit probe moved\":641,\"orbit probe launched\":659,\"orbit probe orbit\":659,\"measured\":1140,\"landing probe pad\":1140,\"landing probe built\":1146,\"landing probe moved\":1180,\"landing probe launched\":1194,\"landing probe orbit\":1194,\"arrived\":1209,\"mapped\":1209,\"landed\":1210}"
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: the people live through it all",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecb 863x360: \"Faaliyet\" off: no reach of a mine is drawn",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "yersecb 863x360: \"Faaliyet\" on: the selected mine shows its tiles, candidates and at most one target",
+      "ok": true,
+      "detail": "{\"tiles\":3,\"marks\":6,\"active\":1}"
+    },
+    {
+      "name": "yersecb 863x360: hiding \"Faaliyet\" does not stop the mine",
+      "ok": true,
+      "detail": "362 t"
+    },
+    {
+      "name": "yersecb 863x360: a plan without a mine shows no reach",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "yersecb 863x360: the ghost of a mine shows three tiles, with \"Faaliyet\" off",
+      "ok": true,
+      "detail": "{\"tiles\":3,\"marks\":3,\"active\":0}"
+    },
+    {
+      "name": "yersecb 863x360: the card says the same: reach, candidates, and that the target is chosen when it stands",
+      "ok": true,
+      "detail": "{\"tiles\":\"Erişim: s2 ✓ · s3 ✕ yüzeyi analiz edilmedi · s1 ✓\",\"active\":\"Etkin hedef: yok; kurulunca en çok gereken seçilir, karodan değiştirilebilir.\",\"items\":[\"Al Alüminyum · s2 · ~14.000 t tahmini · ~21 t/sa\",\"C Karbon · s2 · ~2.800 t tahmini · ~19 t/sa\",\"SiOₓ Silikat (taş) · s1 · ~15.000 t tahmini · ~13 t/sa\",\"Fe Demir · s1 · ~4.900 t tahmini · ~13 t/sa\"]}"
+    },
+    {
+      "name": "yersecb 863x360: a tile nobody analysed names no element",
+      "ok": true,
+      "detail": "[\"Al Alüminyum · s2 · ~14.000 t tahmini · ~21 t/sa\",\"C Karbon · s2 · ~2.800 t tahmini · ~19 t/sa\",\"SiOₓ Silikat (taş) · s1 · ~15.000 t tahmini · ~13 t/sa\",\"Fe Demir · s1 · ~4.900 t tahmini · ~13 t/sa\"]"
+    },
+    {
+      "name": "yersecb 863x360: looking spends and orders nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecb 863x360: moving the plan moves the reach",
+      "ok": true,
+      "detail": "{\"from\":\"Erişim: s2 ✓ · s3 ✕ yüzeyi analiz edilmedi · s1 ✓\",\"to\":\"Erişim: s5 ✕ yüzeyi analiz edilmedi · s6 ✕ yüzeyi analiz edilmedi · s4 ✕ yüzeyi analiz edilmedi\",\"next\":5}"
+    },
+    {
+      "name": "yersecb 863x360: cancelling clears it",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "yersecb 863x360: ordering clears the ghost",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecb 863x360: the colony builds it",
+      "ok": true,
+      "detail": "{\"id\":342,\"slot\":1}"
+    },
+    {
+      "name": "yersecb 863x360: standing: the card keeps the target apart from the candidates and says what it does",
+      "ok": true,
+      "detail": "{\"active\":\"Etkin hedef: Karbon · son saat 19 t\",\"tiles\":\"Erişim: s2 ✓ · s3 ✕ yüzeyi analiz edilmedi · s1 ✓\",\"stats\":{\"tiles\":5,\"marks\":2,\"active\":2}}"
+    },
+    {
+      "name": "yersecb 863x360: from afar the marks thin out",
+      "ok": true,
+      "detail": "{\"near\":{\"tiles\":5,\"marks\":2,\"active\":2},\"far\":{\"tiles\":5,\"marks\":2,\"active\":2}}"
+    },
+    {
+      "name": "yersecb 863x360: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecb 640x360: \"Faaliyet\" off: no reach of a mine is drawn",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "yersecb 640x360: \"Faaliyet\" on: the selected mine shows its tiles, candidates and at most one target",
+      "ok": true,
+      "detail": "{\"tiles\":3,\"marks\":5,\"active\":1}"
+    },
+    {
+      "name": "yersecb 640x360: hiding \"Faaliyet\" does not stop the mine",
+      "ok": true,
+      "detail": "378 t"
+    },
+    {
+      "name": "yersecb 640x360: a plan without a mine shows no reach",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "yersecb 640x360: the ghost of a mine shows three tiles, with \"Faaliyet\" off",
+      "ok": true,
+      "detail": "{\"tiles\":3,\"marks\":0,\"active\":0}"
+    },
+    {
+      "name": "yersecb 640x360: the card says the same: reach, candidates, and that the target is chosen when it stands",
+      "ok": true,
+      "detail": "{\"tiles\":\"Erişim: s14 ✕ yüzeyi analiz edilmedi · s15 ✕ yüzeyi analiz edilmedi · s13 ✕ yüzeyi analiz edilmedi\",\"active\":\"Etkin hedef: yok; kurulunca en çok gereken seçilir, karodan değiştirilebilir.\",\"items\":[]}"
+    },
+    {
+      "name": "yersecb 640x360: a tile nobody analysed names no element",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "yersecb 640x360: looking spends and orders nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecb 640x360: moving the plan moves the reach",
+      "ok": true,
+      "detail": "{\"from\":\"Erişim: s14 ✕ yüzeyi analiz edilmedi · s15 ✕ yüzeyi analiz edilmedi · s13 ✕ yüzeyi analiz edilmedi\",\"to\":\"Erişim: s15 ✕ yüzeyi analiz edilmedi · s16 ✕ yüzeyi analiz edilmedi · s14 ✕ yüzeyi analiz edilmedi\",\"next\":15}"
+    },
+    {
+      "name": "yersecb 640x360: cancelling clears it",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "yersecb 640x360: ordering clears the ghost",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecb 640x360: the colony builds it",
+      "ok": true,
+      "detail": "{\"id\":340,\"slot\":1}"
+    },
+    {
+      "name": "yersecb 640x360: standing: the card keeps the target apart from the candidates and says what it does",
+      "ok": true,
+      "detail": "{\"active\":\"Etkin hedef: yok (boşta: damar analiz edilmedi (keşif birimiyle numune alın))\",\"tiles\":\"Erişim: s17 ✕ yüzeyi analiz edilmedi · s18 ✕ yüzeyi analiz edilmedi · s16 ✕ yüzeyi analiz edilmedi\",\"stats\":{\"tiles\":4,\"marks\":1,\"active\":1}}"
+    },
+    {
+      "name": "yersecb 640x360: from afar the marks thin out",
+      "ok": true,
+      "detail": "{\"near\":{\"tiles\":4,\"marks\":1,\"active\":1},\"far\":{\"tiles\":4,\"marks\":1,\"active\":1}}"
+    },
+    {
+      "name": "yersecb 640x360: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecc 863x360: observation is researched by the own laboratories",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecc 863x360: the ghost of an observatory shows its sky with \"Faaliyet\" off",
+      "ok": true,
+      "detail": "{\"fans\":1,\"targets\":0,\"now\":0}"
+    },
+    {
+      "name": "yersecc 863x360: the card calls it a possible view, with its sky, its reach and only known bodies",
+      "ok": true,
+      "detail": "{\"head\":\"Olası görüş (kurulursa)\",\"now\":\"Göğün ufuktan 10° yukarısı · şimdi gece, hava kapalı · gezegen döndükçe yön değişir\",\"reach\":\"Menzil (Ay boyu cisim): izler ~220 milyon km · yüzünü haritalar ~870 bin km\",\"targets\":[\"– karanlık silüet (yönü yaklaşık): ufkun altında\",\"– karanlık silüet (yönü yaklaşık): ufkun altında\"],\"eyes\":[[\"eye\",false],[\"telescope\",true],[\"wideCam\",true],[\"spectrograph\",true],[\"infrared\",true],[\"radar\",true],[\"array\",true]]}"
+    },
+    {
+      "name": "yersecc 863x360: the plain scope is chosen; instruments that need research are locked",
+      "ok": true,
+      "detail": "[[\"eye\",false],[\"telescope\",true],[\"wideCam\",true],[\"spectrograph\",true],[\"infrared\",true],[\"radar\",true],[\"array\",true]]"
+    },
+    {
+      "name": "yersecc 863x360: hours later the plan still stands, the planet has turned, and nothing was learnt by looking",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecc 863x360: ordering clears the view",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecc 863x360: the colony builds the observatory",
+      "ok": true,
+      "detail": "{\"id\":352,\"slot\":1}"
+    },
+    {
+      "name": "yersecc 863x360: \"Faaliyet\" on: the selected observatory shows its fan",
+      "ok": true,
+      "detail": "[{\"fans\":1,\"targets\":0,\"now\":0},[{\"kind\":\"building\",\"bodyId\":6,\"sector\":2,\"building\":\"observatory\",\"owner\":20,\"complex\":352},2]]"
+    },
+    {
+      "name": "yersecc 863x360: its card says what it can look at now and why not",
+      "ok": true,
+      "detail": "{\"head\":\"Görüş alanı\",\"targets\":[\"– karanlık silüet (yönü yaklaşık): ufkun altında\",\"– karanlık silüet (yönü yaklaşık): ufkun altında\"]}"
+    },
+    {
+      "name": "yersecc 863x360: every body it can look at now is a dot in the fan",
+      "ok": true,
+      "detail": "[0,2]"
+    },
+    {
+      "name": "yersecc 863x360: \"Faaliyet\" off: no fan",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecc 863x360: the way of the moon is measured first, and until then none of its ground is known",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "yersecc 863x360: its ground opens in parts, with \"Faaliyet\" off as well",
+      "ok": true,
+      "detail": "{\"steps\":[0,0,0,0,0,0,8,8,8,8,9,9,9,9,9,9,9,12,13,13,13,13,13,13,13,13,13],\"total\":32}"
+    },
+    {
+      "name": "yersecc 863x360: when it is up at night, the tiles seen now are marked on it",
+      "ok": true,
+      "detail": "{\"fans\":0,\"targets\":0,\"now\":12}"
+    },
+    {
+      "name": "yersecc 863x360: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecc 640x360: observation is researched by the own laboratories",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecc 640x360: the ghost of an observatory shows its sky with \"Faaliyet\" off",
+      "ok": true,
+      "detail": "{\"fans\":1,\"targets\":2,\"now\":0}"
+    },
+    {
+      "name": "yersecc 640x360: the card calls it a possible view, with its sky, its reach and only known bodies",
+      "ok": true,
+      "detail": "{\"head\":\"Olası görüş (kurulursa)\",\"now\":\"Göğün ufuktan 10° yukarısı · şimdi gece, hava kapalı · gezegen döndükçe yön değişir\",\"reach\":\"Menzil (Ay boyu cisim): izler ~220 milyon km · yüzünü haritalar ~870 bin km\",\"targets\":[\"– karanlık silüet (yönü yaklaşık): hava kapalı\",\"– karanlık silüet (yönü yaklaşık): hava kapalı\"],\"eyes\":[[\"eye\",false],[\"telescope\",true],[\"wideCam\",true],[\"spectrograph\",true],[\"infrared\",true],[\"radar\",true],[\"array\",true]]}"
+    },
+    {
+      "name": "yersecc 640x360: the plain scope is chosen; instruments that need research are locked",
+      "ok": true,
+      "detail": "[[\"eye\",false],[\"telescope\",true],[\"wideCam\",true],[\"spectrograph\",true],[\"infrared\",true],[\"radar\",true],[\"array\",true]]"
+    },
+    {
+      "name": "yersecc 640x360: hours later the plan still stands, the planet has turned, and nothing was learnt by looking",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecc 640x360: ordering clears the view",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecc 640x360: the colony builds the observatory",
+      "ok": true,
+      "detail": "{\"id\":351,\"slot\":1}"
+    },
+    {
+      "name": "yersecc 640x360: \"Faaliyet\" on: the selected observatory shows its fan",
+      "ok": true,
+      "detail": "[{\"fans\":1,\"targets\":1,\"now\":0},[{\"kind\":\"building\",\"bodyId\":6,\"sector\":14,\"building\":\"observatory\",\"owner\":20,\"complex\":351},14]]"
+    },
+    {
+      "name": "yersecc 640x360: its card says what it can look at now and why not",
+      "ok": true,
+      "detail": "{\"head\":\"Görüş alanı\",\"targets\":[\"✓ karanlık silüet (yönü yaklaşık): şu an gözlenebilir\",\"– karanlık silüet (yönü yaklaşık): ufkun altında\"]}"
+    },
+    {
+      "name": "yersecc 640x360: every body it can look at now is a dot in the fan",
+      "ok": true,
+      "detail": "[1,2]"
+    },
+    {
+      "name": "yersecc 640x360: \"Faaliyet\" off: no fan",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecc 640x360: the way of the moon is measured first, and until then none of its ground is known",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "yersecc 640x360: its ground opens in parts, with \"Faaliyet\" off as well",
+      "ok": true,
+      "detail": "{\"steps\":[0,0,0,0,0,0,0,0,0,0,0,3,11,11,11,11,12,12,12,12,12,12,12,13,14,14,14,14,14,14,14,14,14],\"total\":32}"
+    },
+    {
+      "name": "yersecc 640x360: when it is up at night, the tiles seen now are marked on it",
+      "ok": true,
+      "detail": "{\"fans\":0,\"targets\":0,\"now\":9}"
+    },
+    {
+      "name": "yersecc 640x360: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 863x360: a building nobody has seen has no mark at all",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "yersecd 863x360: the scout gets there and sees it",
+      "ok": true,
+      "detail": "{\"6\":[{\"sector\":34,\"slot\":0,\"width\":1,\"family\":\"energy\",\"owner\":21,\"tick\":5460}]}"
+    },
+    {
+      "name": "yersecd 863x360: in sight the building itself stands there, without \"?\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 863x360: out of sight a \"?\" stays at the place, whatever became of it",
+      "ok": true,
+      "detail": "{\"marks\":1,\"things\":1}"
+    },
+    {
+      "name": "yersecd 863x360: \"Faaliyet\" neither shows nor hides it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 863x360: a tap tells kind, owner then and hour, and that the present state is unknown",
+      "ok": true,
+      "detail": "Enerji yapısı · son bilinen Sahibi: Borea (o sırada) Yer: Home · s34 Son gözlem: Gün 5 · 02:00 (8 sa önce) Görüş dışında: mevcut durum bilinmiyor. Ayrıntı"
+    },
+    {
+      "name": "yersecd 863x360: nothing hidden in the card: no damage, stock, people or id of the thing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 863x360: it is no target: closing and reading on are all the card offers",
+      "ok": true,
+      "detail": "[\"Ayrıntı\"]"
+    },
+    {
+      "name": "yersecd 863x360: the details say no more than the card",
+      "ok": true,
+      "detail": "✕ Enerji yapısı · son bilinen Sahibi: Borea (o sırada) Yer: Home · s34 Son gözlem: Gün 5 · 02:00 (8 sa önce) Görüş dışında: mevcut durum bilinmiyor."
+    },
+    {
+      "name": "yersecd 863x360: with the planet a dot there is no mark",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 863x360: back in sight of the empty place, the \"?\" is taken off",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 863x360: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 640x360: a building nobody has seen has no mark at all",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "yersecd 640x360: the scout gets there and sees it",
+      "ok": true,
+      "detail": "{\"6\":[{\"sector\":6,\"slot\":0,\"width\":1,\"family\":\"energy\",\"owner\":21,\"tick\":420}]}"
+    },
+    {
+      "name": "yersecd 640x360: in sight the building itself stands there, without \"?\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 640x360: out of sight a \"?\" stays at the place, whatever became of it",
+      "ok": true,
+      "detail": "{\"marks\":1,\"things\":1}"
+    },
+    {
+      "name": "yersecd 640x360: \"Faaliyet\" neither shows nor hides it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 640x360: a tap tells kind, owner then and hour, and that the present state is unknown",
+      "ok": true,
+      "detail": "Enerji yapısı · son bilinen Sahibi: Borea (o sırada) Yer: Home · s6 Son gözlem: Gün 1 · 11:00 (11 sa önce) Görüş dışında: mevcut durum bilinmiyor. Ayrıntı"
+    },
+    {
+      "name": "yersecd 640x360: nothing hidden in the card: no damage, stock, people or id of the thing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 640x360: it is no target: closing and reading on are all the card offers",
+      "ok": true,
+      "detail": "[\"Ayrıntı\"]"
+    },
+    {
+      "name": "yersecd 640x360: the details say no more than the card",
+      "ok": true,
+      "detail": "✕ Enerji yapısı · son bilinen Sahibi: Borea (o sırada) Yer: Home · s6 Son gözlem: Gün 1 · 11:00 (11 sa önce) Görüş dışında: mevcut durum bilinmiyor."
+    },
+    {
+      "name": "yersecd 640x360: with the planet a dot there is no mark",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 640x360: back in sight of the empty place, the \"?\" is taken off",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 640x360: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersece 863x360: HUD %70: the card of the plan stays on the screen and nothing runs out of it",
+      "ok": true,
+      "detail": "{\"card\":[633,38,829,324],\"inside\":true,\"over\":0,\"small\":[22,22]}"
+    },
+    {
+      "name": "yersece 863x360: HUD %70: a tap changes the instrument and the reach with it",
+      "ok": true,
+      "detail": "Menzil (Ay boyu cisim): izler ~890 milyon km · yüzünü haritalar ~110 milyon km"
+    },
+    {
+      "name": "yersece 863x360: HUD %70: a finger moves the view, two zoom it, the plan stays",
+      "ok": true,
+      "detail": "{\"a\":{\"x\":-52.32357326396131,\"y\":140.31067634796858,\"z\":365.71896063200444},\"b\":{\"x\":-52.42756618787021,\"y\":140.2344578931425,\"z\":365.71896063200444},\"c\":{\"x\":-52.649023682741905,\"y\":140.03844848656345,\"z\":658.2941291376081}}"
+    },
+    {
+      "name": "yersece 863x360: HUD %70: cancelled, no fan is left",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersece 863x360: HUD %100: the card of the plan stays on the screen and nothing runs out of it",
+      "ok": true,
+      "detail": "{\"card\":[549,54,829,308],\"inside\":true,\"over\":0,\"small\":[32,32]}"
+    },
+    {
+      "name": "yersece 863x360: HUD %100: a tap changes the instrument and the reach with it",
+      "ok": true,
+      "detail": "Menzil (Ay boyu cisim): izler ~890 milyon km · yüzünü haritalar ~110 milyon km"
+    },
+    {
+      "name": "yersece 863x360: HUD %100: a finger moves the view, two zoom it, the plan stays",
+      "ok": true,
+      "detail": "{\"a\":{\"x\":-52.18240181543769,\"y\":140.39929703196051,\"z\":305.5774907364391},\"b\":{\"x\":-52.305705700298276,\"y\":140.30613134615226,\"z\":305.5774907364391},\"c\":{\"x\":-52.571314966946794,\"y\":140.0721860726269,\"z\":550.0394833255905}}"
+    },
+    {
+      "name": "yersece 863x360: HUD %100: cancelled, no fan is left",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersece 863x360: HUD %120: the card of the plan stays on the screen and nothing runs out of it",
+      "ok": true,
+      "detail": "{\"card\":[486,65,822,298],\"inside\":true,\"over\":0,\"small\":[38,38]}"
+    },
+    {
+      "name": "yersece 863x360: HUD %120: a tap changes the instrument and the reach with it",
+      "ok": true,
+      "detail": "Menzil (Ay boyu cisim): izler ~890 milyon km · yüzünü haritalar ~110 milyon km"
+    },
+    {
+      "name": "yersece 863x360: HUD %120: a finger moves the view, two zoom it, the plan stays",
+      "ok": true,
+      "detail": "{\"a\":{\"x\":-52.03300732437872,\"y\":140.49142762575178,\"z\":261.335599655754},\"b\":{\"x\":-52.17577690386517,\"y\":140.38007828596432,\"z\":261.335599655754},\"c\":{\"x\":-52.4870311571994,\"y\":140.1073015907261,\"z\":470.4040793803572}}"
+    },
+    {
+      "name": "yersece 863x360: HUD %120: cancelled, no fan is left",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersece 863x360: every layer and distance draws with \"Faaliyet\" on",
+      "ok": true,
+      "detail": "[[\"surface\",0.7,3,0],[\"surface\",0.2,3,0],[\"surface\",0.05,3,0],[\"underground\",0.7,0,0],[\"underground\",0.2,0,0],[\"underground\",0.05,0,0],[\"orbit\",0.7,0,0],[\"orbit\",0.2,0,0],[\"orbit\",0.05,0,0]]"
+    },
+    {
+      "name": "yersece 863x360: a long press on a \"?\" reads its last look",
+      "ok": true,
+      "detail": "[{\"x\":455.99999999999943,\"y\":210.79999999999882,\"bodyId\":6,\"owner\":21,\"fresh\":false,\"list\":[{\"key\":\"s6:35:1\",\"bodyId\":6,\"sector\":35,\"site\":{\"sector\":35,\"slot\":1,\"width\":1,\"family\":\"science\",\"owner\":21,\"tick\":0}}]},\"✕ Araştırma yapısı · son bilinen Sahibi: Borea (o sırada) Yer: Home · s35 Son gözlem: Gün 1 · 00:00 (3 sa önce) Görüş dışında: mevcut durum bilinmiyor.\"]"
+    },
+    {
+      "name": "yersece 863x360: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersece 640x360: HUD %70: the card of the plan stays on the screen and nothing runs out of it",
+      "ok": true,
+      "detail": "{\"card\":[410,38,606,324],\"inside\":true,\"over\":0,\"small\":[22,22]}"
+    },
+    {
+      "name": "yersece 640x360: HUD %70: a tap changes the instrument and the reach with it",
+      "ok": true,
+      "detail": "Menzil (Ay boyu cisim): izler ~890 milyon km · yüzünü haritalar ~110 milyon km"
+    },
+    {
+      "name": "yersece 640x360: HUD %70: a finger moves the view, two zoom it, the plan stays",
+      "ok": true,
+      "detail": "{\"a\":{\"x\":-49.650542016340665,\"y\":151.1824709382268,\"z\":229.43139976355266},\"b\":{\"x\":-49.5983935731654,\"y\":150.98207540803577,\"z\":229.43139976355266},\"c\":{\"x\":-49.49201521486134,\"y\":150.74653462515388,\"z\":412.97651957439484}}"
+    },
+    {
+      "name": "yersece 640x360: HUD %70: cancelled, no fan is left",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersece 640x360: HUD %100: the card of the plan stays on the screen and nothing runs out of it",
+      "ok": true,
+      "detail": "{\"card\":[326,54,606,308],\"inside\":true,\"over\":0,\"small\":[32,32]}"
+    },
+    {
+      "name": "yersece 640x360: HUD %100: a tap changes the instrument and the reach with it",
+      "ok": true,
+      "detail": "Menzil (Ay boyu cisim): izler ~890 milyon km · yüzünü haritalar ~110 milyon km"
+    },
+    {
+      "name": "yersece 640x360: HUD %100: a finger moves the view, two zoom it, the plan stays",
+      "ok": true,
+      "detail": "{\"a\":{\"x\":-49.63208938605705,\"y\":151.55221887434917,\"z\":169.2899298679872},\"b\":{\"x\":-49.55180644318031,\"y\":151.28142681448875,\"z\":169.2899298679872},\"c\":{\"x\":-49.41011238627322,\"y\":150.9611017499308,\"z\":304.721873762377}}"
+    },
+    {
+      "name": "yersece 640x360: HUD %100: cancelled, no fan is left",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersece 640x360: HUD %120: the card of the plan stays on the screen and nothing runs out of it",
+      "ok": true,
+      "detail": "{\"card\":[318,65,599,298],\"inside\":true,\"over\":0,\"small\":[38,38]}"
+    },
+    {
+      "name": "yersece 640x360: HUD %120: a tap changes the instrument and the reach with it",
+      "ok": true,
+      "detail": "Menzil (Ay boyu cisim): izler ~890 milyon km · yüzünü haritalar ~110 milyon km"
+    },
+    {
+      "name": "yersece 640x360: HUD %120: a finger moves the view, two zoom it, the plan stays",
+      "ok": true,
+      "detail": "{\"a\":{\"x\":-49.59562947545436,\"y\":151.61215296836917,\"z\":158.29868949806092},\"b\":{\"x\":-49.50864533350597,\"y\":151.32296054004848,\"z\":158.29868949806092},\"c\":{\"x\":-49.35776521797728,\"y\":150.98010638509336,\"z\":284.9376410965097}}"
+    },
+    {
+      "name": "yersece 640x360: HUD %120: cancelled, no fan is left",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersece 640x360: every layer and distance draws with \"Faaliyet\" on",
+      "ok": true,
+      "detail": "[[\"surface\",0.7,3,0],[\"surface\",0.2,3,0],[\"surface\",0.05,3,0],[\"underground\",0.7,0,0],[\"underground\",0.2,0,0],[\"underground\",0.05,0,0],[\"orbit\",0.7,0,0],[\"orbit\",0.2,0,0],[\"orbit\",0.05,0,0]]"
+    },
+    {
+      "name": "yersece 640x360: a long press on a \"?\" reads its last look",
+      "ok": true,
+      "detail": "[{\"x\":344.49999999999613,\"y\":145.34343650663118,\"bodyId\":6,\"owner\":21,\"fresh\":false,\"list\":[{\"key\":\"s6:0:1\",\"bodyId\":6,\"sector\":0,\"site\":{\"sector\":0,\"slot\":1,\"width\":1,\"family\":\"science\",\"owner\":21,\"tick\":0}}]},\"✕ Araştırma yapısı · son bilinen Sahibi: Borea (o sırada) Yer: Home · s0 Son gözlem: Gün 1 · 00:00 (3 sa önce) Görüş dışında: mevcut durum bilinmiyor.\"]"
+    },
+    {
+      "name": "yersece 640x360: no page error",
       "ok": true,
       "detail": ""
     }

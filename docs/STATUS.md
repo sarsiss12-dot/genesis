@@ -1,7 +1,19 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-28
-Son paket **UZAY-ARAÇ-1** — teslim edildi; gerçek Android, ağ ve yeni oyuncu kabulü açık. Dal `codex/uzay-arac-1`, taban YÖRÜNGE-1 `3dbe530`, oyun kodu `23e13ed`. Oyuncu kendi ekonomisiyle uzay aracı kurar, dört yoldan fırlatır, uyduya veya başka gezegene gönderir ve indirir. Vitest 1273/1273, arayüz e2e 1184 geçti, 0 hata. Kayıt/şema 28, protokol 25. Kanıt ve sınırlar [UZAY-ARAÇ-1 raporunda](reports/UZAY-ARAC-1.md). Sonraki paket ASTEROİT, başlatılmadı. Main merge, deploy ve Render değişikliği yok.
+Son paket **UZAY-ARAÇ-1.1 + YER-SEÇİM-1** — teslim edildi; gerçek Android, ağ ve yeni oyuncu kabulü açık. Dal `codex/uzay-arac-1-1`, taban UZAY-ARAÇ-1 `87fb7cd`, oyun kodu `d2b2ab3`. Biyoorganik sondalar uyduya iner, 3.000 kişilik sucul koloni yörüngeye çıkar. Maden ve gözlemevi kurulmadan önce erişimini gösterir; uzak gövdeler karo karo keşfedilir; görüşten çıkan yabancı yapı "?" olarak kalır. Vitest 1329/1329, arayüz e2e 1311 geçti, 0 hata. Kayıt/şema 29, protokol 26. Kanıt ve sınırlar [UZAY-ARAÇ-1.1 raporunda](reports/UZAY-ARAC-1-1.md). Sonraki paket ASTEROİT, kullanıcı onayı bekliyor. Main merge, deploy ve Render değişikliği yok.
+
+| UZAY-ARAÇ-1.1 + YER-SEÇİM-1 | Durum | Commit |
+|---|---|---|
+| UZA1-08 · Erken biyoorganik denge | KISMEN (ileri alaşım bilerek nadir; ASTEROİT sonrası yeniden ölçülecek) | `d6d94cc` |
+| YERSEC-01 · Maden yeri ve faaliyeti | TAMAMLANDI (emülasyon) | `fae0d8b` |
+| YERSEC-02 · Gözlemevi yeri ve görüş alanı | TAMAMLANDI (emülasyon) | `b4e4cab`, `d2b2ab3` |
+| YERSEC-03 · Yönlü yüzey keşfi | TAMAMLANDI (emülasyon) | `b4e4cab` |
+| YERSEC-04 · Son bilinen yapı ve "?" | KISMEN (uzak gövdedeki yabancı yapı yalnız hazır sahneyle sınandı) | `b1ac359` |
+| UZA1-05 · Kabul | KISMEN | `d2b2ab3` |
+| Gerçek Android, ağ, yeni oyuncu | KOŞULMADI | — |
+
+Önceki paket: **UZAY-ARAÇ-1** — teslim edildi; gerçek Android, ağ ve yeni oyuncu kabulü açık. Dal `codex/uzay-arac-1`, taban YÖRÜNGE-1 `3dbe530`, oyun kodu `23e13ed`. Oyuncu kendi ekonomisiyle uzay aracı kurar, dört yoldan fırlatır, uyduya veya başka gezegene gönderir ve indirir. Vitest 1273/1273, arayüz e2e 1184 geçti, 0 hata. Kayıt/şema 28, protokol 25. Kanıt ve sınırlar [UZAY-ARAÇ-1 raporunda](reports/UZAY-ARAC-1.md). Sonraki paket ASTEROİT, başlatılmadı. Main merge, deploy ve Render değişikliği yok.
 
 | UZAY-ARAÇ-1 | Durum | Commit |
 |---|---|---|

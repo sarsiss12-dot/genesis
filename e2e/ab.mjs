@@ -52,6 +52,8 @@ const SC = {
   crowdfar: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 500 }, t1: 200, t2: 900, vehicles: 200, pieces: 8, round: true },
   crowdmid: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 1100 }, t1: 200, t2: 900, vehicles: 200, pieces: 8, round: true },
   crowdnear: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 2400 }, t1: 200, t2: 900, vehicles: 200, pieces: 8, round: true },
+  // UZAY-ARAÇ-1.1: the whole home body in the picture: every fan of a colony full of observatories (AB_WATCH) is drawn.
+  watchall: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 170 }, t1: 200, t2: 900, vehicles: 200, pieces: 8, round: true },
   crowd1x: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 1, closeR: 1100 }, t1: 10, t2: 80, vehicles: 200, pieces: 8, round: true },
   vehicles200: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 1100 }, t1: 300, t2: 1500, vehicles: 200 },
 }[scName];

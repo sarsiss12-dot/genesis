@@ -488,9 +488,9 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 ## KI-0083 · AÇIK · Orta — UZAY-ARAÇ-1 kalanları
 
 - Gerçek Android, gerçek ağ ve gerçek yeni oyuncu denemesi KOŞULMADI (KI-0001, KI-0002). Bütün ekranlar yalnız emülasyonda denendi.
-- **Elektromanyetik fırlatıcı doğal oyunda çok zor.** İleri alaşım ister; titanyum, nikel ve volfram çoğu dünyada uzak ya da kapalı karolarda. 12 dünyada yapılan 100 günlük 13 doğal koşunun yalnız birinde (`k21`) kurulabildi. Aynı alaşım büyük roketi de geciktirir. Denge kararı kullanıcıda (UZA1-08).
-- **3.000 kişilik sucul biyoorganik koloni 100 günde sonda fırlatamıyor:** işgücü takviyesiyle araç 1.200. saatte bitti, ama deposunu dolduracak biyokütleyi biriktiremedi. Küçük koloni üretimi sorununun parçası.
-- Biyoorganik sonda uydunun yörüngesine girer, ama inmeye yakıtı yetmez. Uydudaki mekanik sonda da çoğunlukla geri dönemez; başka gövdede yakıt üretimi ve ikmal yok.
+- **Elektromanyetik fırlatıcı doğal oyunda çok zor.** İleri alaşım ister; titanyum, nikel ve volfram çoğu dünyada uzak ya da kapalı karolarda. 12 dünyada yapılan 100 günlük 13 doğal koşunun yalnız birinde (`k21`) kurulabildi. Aynı alaşım büyük roketi de geciktirir. UZAY-ARAÇ-1.1 istemi alaşımın nadirliğini korudu; ASTEROİT sonrası yeniden ölçülecek (UZA1-08).
+- ~~**3.000 kişilik sucul biyoorganik koloni 100 günde sonda fırlatamıyor:** işgücü takviyesiyle araç 1.200. saatte bitti, ama deposunu dolduracak biyokütleyi biriktiremedi. Küçük koloni üretimi sorununun parçası.~~ **ÇÖZÜLDÜ** (UZAY-ARAÇ-1.1, `d6d94cc`): doğal koşuda 1.432. saatte yörüngede, 1.493. saatte uyduda.
+- ~~Biyoorganik sonda uydunun yörüngesine girer, ama inmeye yakıtı yetmez.~~ **ÇÖZÜLDÜ** (UZAY-ARAÇ-1.1): iniş sondası 9/9 indi. Uydudaki mekanik sonda da çoğunlukla geri dönemez; başka gövdede yakıt üretimi ve ikmal yok.
 - Kapsüller çoğunlukla yalnız yörüngeye ulaşır; uzak görev için sonda ya da daha büyük araç gerekir.
 - **Yaklaşık çekim:** araç bir anda tek gövde tarafından çekilir. İki cismin çekimini birlikte hesaplayan çözümden uydunun etki alanına girişte 901 – 1.869 km ayrılır (yolun %1,1 – 3,0'ü). Etki alanı itki sırasında değişirse geçiş dakikanın sonunda yapılır.
 - Deniz seviyesinin altındaki çukurlar inişte ortalama yüzey sayılır. Isı kalkanı tek bir sınır değeridir; kanatlı iniş ve hava freni yok.
@@ -501,3 +501,14 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 - Yörünge tersanesi, büyük modüler gemi, tanker, çekici, kurtarma, kütleçekim yardımı ve filo manevrası yok (UZA1-06).
 - Uzay teknolojileri araştırma ağacının erken bitmesini (KI-0081) çözmüyor.
 - Cisim adlarının verdiği ipucu değişmedi (BIL2-04, karar kullanıcıda).
+
+## KI-0084 · AÇIK · Orta — UZAY-ARAÇ-1.1 ve YER-SEÇİM-1 kalanları
+
+- Gerçek Android, gerçek ağ ve gerçek yeni oyuncu denemesi KOŞULMADI (KI-0001, KI-0002). Safari ve Firefox da denenmedi (KI-0004).
+- **Güvenli dönüş eksik:** gidiş dönüş gemisi uydu yörüngesinden ana gezegenin yörüngesine döner, ama yumuşak iniş ve uydu yüzeyinden dönüş için yakıtı yetmez. Mekanik sürümü ileri alaşımı bekler. İkmal ya da istasyon ister (UZA1-06).
+- **Uzaktaki yabancı yapı doğal oyunda görülmüyor:** devletler henüz başka gövdede koloni kurmuyor. Kural hazır sahneyle sınandı; KOLONİ'den sonra doğal koşuyla doğrulanmalı.
+- **Bilinmeyen cisim öne geçerse** kart "görülebilir" demeyi sürdürür, harita ilerlemez. Cismi ele vermemek için bilinçli (DEC-0138).
+- 10x hızda görüş yelpazesindeki hedefler en çok yarım oyun saati eski olabilir. Keşif hesabı etkilenmez.
+- Çok gözlemevli dünyada saat başı adımı 0,7 – 0,9 ms ağırlaştı (92 gözlemevinde 1,25 → 1,9 ms). Faaliyet açıkken bütün gezegen ekrandaysa on yelpaze kareyi 2,6 ms uzatır (11,1 → 13,7 ms).
+- 500.000 kişilik sucul biyoorganik koloni ilk yörüngeye 20 saat geç ulaşıyor (440 → 460).
+- Büyük kara kolonisinde uyduya iniş hâlâ uydunun ölçülmesini bekliyor (1.200. saatten sonra).
