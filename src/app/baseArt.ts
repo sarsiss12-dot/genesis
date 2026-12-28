@@ -21,17 +21,25 @@ import type { ArchStyle, BuildingType } from '../sim/types';
 export type ArtBase = Biochem;
 export const ART_BASES: readonly ArtBase[] = ['carbon', 'silicon', 'boron', 'carbonSilicon'];
 /** Bumped when the drawing of a stored profile changes (cache key). */
-export const ART_VERSION = 3;
+export const ART_VERSION = 4;
 
 /** Functions drawn as halls with the base grammar; the rest keep their F4.0 forms (with the material tone). */
 export const HALL_TYPES: ReadonlySet<BuildingType> = new Set<BuildingType>(['housing', 'admin', 'biolab', 'techlab', 'observatory', 'mine', 'refinery', 'workshop', 'storage', 'ranch']);
 
 /** Material tone of a base (mixed under the accent colour). */
 export const BASE_TONE: Record<ArtBase, string> = {
-  carbon: '#74766a',
-  silicon: '#6c7179',
-  boron: '#b3a684',
-  carbonSilicon: '#5f6268',
+  carbon: '#6f7368',
+  silicon: '#69727d',
+  boron: '#b0a386',
+  carbonSilicon: '#60666c',
+};
+
+/** Window glass and light belong to the material, independently of builder and solvent colours. */
+export const GLAZING: Record<ArtBase, { glass: string; light: string }> = {
+  carbon: { glass: '#232925', light: '#dfb974' },
+  silicon: { glass: '#304854', light: '#8ecae0' },
+  boron: { glass: '#3b4640', light: '#b8d8c4' },
+  carbonSilicon: { glass: '#38474c', light: '#76b3ad' },
 };
 
 const clamp255 = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
@@ -49,6 +57,13 @@ export function mix(a: string, b: string, t: number): [number, number, number] {
   return [x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t, x[2] + (y[2] - x[2]) * t];
 }
 export const shade = (c: readonly number[], k: number): [number, number, number] => [c[0]! * k, c[1]! * k, c[2]! * k];
+
+/** Tonal close-up edges, with extra contrast as the silhouette gets smaller. */
+export function outerEdge(material: readonly number[], slotPx: number): string {
+  if (slotPx >= 36) return css(shade(material, 0.42), 0.58);
+  if (slotPx >= 16) return css(shade(material, 0.36), 0.72);
+  return css(shade(material, 0.32), 0.86);
+}
 
 /** Deterministic small variation in [0, 1) from the seed and a channel. */
 export const vary = (seed: number, ch: number) => ((((seed >>> 0) ^ (ch * 0x9e3779b1)) * 2654435761) >>> 0) / 4294967296;
@@ -294,50 +309,40 @@ function surface(ctx: CanvasRenderingContext2D, g: Hall, ink: string, seed: numb
   ctx.restore();
 }
 
-/** Wall glazing: a lab/window band (A/B) or round portholes (C, sealed). */
-function glazing(ctx: CanvasRenderingContext2D, g: Hall, type: BuildingType, sealed: boolean, accent: string): void {
+/** Recessed glazing, broken into narrow lights by structural mullions. */
+function glazing(ctx: CanvasRenderingContext2D, g: Hall, type: BuildingType, sealed: boolean, seed: number): void {
   if (!g.detail) return;
-  const { hw, foot, wallTop } = g;
-  const y1 = wallTop * 0.88;
-  const y2 = -foot - Math.abs(wallTop) * 0.12;
+  const { foot, wallTop } = g;
+  const y = (wallTop - foot) * 0.5;
+  const h = Math.abs(wallTop) * 0.14;
+  const palette = GLAZING[g.base];
   ctx.save();
-  if (g.fam === 'C' || sealed) {
-    for (const [cx, lhw] of lobes(g)) {
-      const n = lhw > hw * 0.6 ? 3 : 2;
-      for (let k = 0; k < n; k++) {
-        const x = cx - lhw * 0.5 + (k * lhw) / Math.max(1, n - 1) / 1;
-        ctx.fillStyle = 'rgba(20,28,32,0.85)';
-        ctx.beginPath();
-        ctx.arc(x, (y1 + y2) / 2, Math.abs(wallTop) * 0.13, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(230,225,210,0.55)';
-        ctx.stroke();
-      }
+  outline(ctx, g);
+  ctx.clip();
+  for (const [cx, lhw] of lobes(g)) {
+    const n = g.fam === 'C' || sealed ? 2 : type === 'housing' ? 4 : 3;
+    const pitch = (lhw * 1.28) / n;
+    for (let k = 0; k < n; k++) {
+      const x = cx + (k - (n - 1) * 0.5) * pitch;
+      const paired = (Math.floor(vary(seed, 27) * 4) + k) % 3 === 0;
+      const w = pitch * (paired ? 0.54 : 0.78);
+      ctx.fillStyle = palette.glass;
+      ctx.beginPath();
+      if (g.base === 'silicon' || g.base === 'carbonSilicon') {
+        const bevel = Math.min(w * 0.2, h * 0.35);
+        ctx.moveTo(x - w / 2, y + h / 2);
+        ctx.lineTo(x - w / 2 + bevel, y - h / 2);
+        ctx.lineTo(x + w / 2, y - h / 2);
+        ctx.lineTo(x + w / 2 - bevel, y + h / 2);
+        ctx.closePath();
+      } else ctx.roundRect(x - w / 2, y - h / 2, w, h, h * 0.3);
+      ctx.fill();
+      ctx.fillStyle = g.base === 'carbonSilicon' && k % 2 === 0 ? '#c8a26e' : palette.light;
+      ctx.globalAlpha *= 0.74;
+      ctx.fillRect(x - w * 0.3, y - h * 0.12, w * 0.6, h * 0.36);
+      ctx.globalAlpha /= 0.74;
     }
-    ctx.restore();
-    return;
   }
-  const lab = type === 'biolab' || type === 'techlab' || type === 'observatory';
-  ctx.fillStyle = lab ? 'rgba(28,36,38,0.9)' : 'rgba(30,30,32,0.85)';
-  const x0 = -hw * 0.82;
-  const x1 = type === 'housing' ? hw * 0.82 : hw * 0.15;
-  ctx.fillRect(x0, y1, x1 - x0, y2 - y1);
-  // Mullions and a lit interior line (the accent).
-  ctx.strokeStyle = 'rgba(200,205,195,0.45)';
-  ctx.beginPath();
-  const n = type === 'housing' ? 5 : 3;
-  for (let k = 1; k < n; k++) {
-    const x = x0 + ((x1 - x0) * k) / n;
-    ctx.moveTo(x, y1);
-    ctx.lineTo(x, y2);
-  }
-  ctx.stroke();
-  ctx.strokeStyle = accent;
-  ctx.globalAlpha = 0.7;
-  ctx.beginPath();
-  ctx.moveTo(x0, y2 - (y2 - y1) * 0.3);
-  ctx.lineTo(x1, y2 - (y2 - y1) * 0.3);
-  ctx.stroke();
   ctx.restore();
 }
 
@@ -566,14 +571,22 @@ export function drawHall(ctx: CanvasRenderingContext2D, style: ArchStyle, base: 
     base,
     detail: slotPx >= 18,
   };
-  const body = mix(BASE_TONE[base], color, 0.3);
-  const ink = 'rgba(12,12,12,0.85)';
+  const body = mix(BASE_TONE[base], color, 0.16);
+  const ink = outerEdge(body, slotPx);
+  const seam = css(shade(body, 0.56), 0.46);
   const frame = css(shade(mix(BASE_TONE[base], '#d8d2c2', 0.35), 1));
   const light = css(shade(mix(BASE_TONE[base], '#e8e2d0', 0.45), 1));
+  ctx.save();
+  if (slotPx >= 16) {
+    ctx.fillStyle = 'rgba(18,20,23,0.24)';
+    ctx.beginPath();
+    ctx.ellipse(0, -h * 0.025, g.hw * 1.04, h * 0.035, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
   // 2.5D side/shadow face.
   ctx.save();
   ctx.translate(g.hw * 0.18, -h * 0.03);
-  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.fillStyle = css(shade(body, 0.38), 0.6);
   outline(ctx, g);
   ctx.fill();
   ctx.restore();
@@ -586,15 +599,29 @@ export function drawHall(ctx: CanvasRenderingContext2D, style: ArchStyle, base: 
   grad.addColorStop(1, css(shade(body, 1 - k)));
   ctx.fillStyle = grad;
   ctx.strokeStyle = ink;
+  const lw = ctx.lineWidth;
+  if (slotPx >= 36) ctx.lineWidth *= 0.75;
   outline(ctx, g);
   ctx.fill();
   ctx.stroke();
-  surface(ctx, g, ink, seed);
-  glazing(ctx, g, type, sealed, color);
-  supports(ctx, g, ink, light, seed);
+  if (slotPx >= 16) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(-g.hw * 1.2, top - h * 0.03, g.hw * 2.4, h * 0.18);
+    ctx.clip();
+    outline(ctx, g);
+    ctx.strokeStyle = css(mix(BASE_TONE[base], '#e8e4dc', 0.38), slotPx >= 36 ? 0.42 : 0.28);
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.lineWidth = lw;
+  if (slotPx >= 16) surface(ctx, g, seam, seed);
+  glazing(ctx, g, type, sealed, seed);
+  supports(ctx, g, seam, light, seed);
   if (g.detail || slotPx >= 12) entrance(ctx, g, fam === 'C' ? 0 : -g.hw * 0.62 + (vary(seed, 4) - 0.5) * g.hw * 0.08, sealed, color, frame, 0.72);
   // A complex brings its function's parts as one volume per module instead (KOMPLEKS-3).
   if (roof) functionParts(ctx, g, type, sealed, color, frame, ink);
+  ctx.restore();
 }
 
 /** Outline only (damage overlay and scaffold fill share the silhouette). */
