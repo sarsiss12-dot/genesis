@@ -35,7 +35,7 @@ import { FLUID_SPEC, type Fluid } from './fluids';
 import { floraCap } from './biosphere';
 import { applyVehicle, vehicleCheck, vehicleShape, type VehicleCommand } from './vehicles';
 import { applyTeam, teamCheck, teamShape, type TeamCommand } from './teams';
-import { applyProbe, probeIssue, type ProbeCommand } from './probes';
+import { applySpace, probeCommand, probeIssue, spaceIssue, spaceShape, type ProbeCommand, type SpaceCommand } from './yard';
 import { applyOrbit, orbitDecision, orbitShape, type OrbitCommand } from './orbitOrders';
 
 export type Issuer = Id | 'host';
@@ -65,6 +65,7 @@ export type ComplexCommand = { type: 'complex'; bodyId: Id; sector: number } & (
 export type Command =
   | { type: 'moveUnit'; unitId: Id; targetAngle: number }
   | ProbeCommand
+  | SpaceCommand
   | OrbitCommand
   | { type: 'explore'; unitId: Id; survey?: boolean }
   | { type: 'build'; bodyId: Id; sector: number; building: BuildingType; layer?: 'surface' | 'underground'; slot?: number; tier?: ModuleTier }
@@ -155,6 +156,10 @@ export function validateShape(env: unknown): Validation {
     case 'probe':
       return isSafeInt(c.bodyId) && isSafeInt(c.sector) && (c.sector as number) >= 0
         && (c.op === 'assemble' || c.op === 'cancel' || c.op === 'launch') ? ok : fail('geçersiz sonda emri');
+    case 'space': {
+      const why = spaceShape(c);
+      return why ? fail(why) : ok;
+    }
     case 'moveUnit':
       if (!isSafeInt(c.unitId)) return fail('moveUnit.unitId must be an integer');
       if (!isFiniteNum(c.targetAngle)) return fail('moveUnit.targetAngle must be a finite number');
@@ -411,6 +416,11 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
     case 'probe': {
       if (issuer === 'host') return fail('sonda emrini koloninin devleti verir');
       const reason = probeIssue(state, issuer, cmd);
+      return reason ? fail(reason) : ok;
+    }
+    case 'space': {
+      if (issuer === 'host') return fail('uzay aracı emrini koloninin devleti verir');
+      const reason = spaceIssue(state, issuer, cmd);
       return reason ? fail(reason) : ok;
     }
     case 'moveUnit': {
@@ -746,7 +756,10 @@ export function applyCommand(state: GameState, env: Envelope): void {
       if (issuer !== 'host') applyOrbit(state, issuer, cmd);
       return;
     case 'probe':
-      if (issuer !== 'host') applyProbe(state, issuer, cmd);
+      if (issuer !== 'host') applySpace(state, issuer, probeCommand(state, issuer, cmd) as SpaceCommand);
+      return;
+    case 'space':
+      if (issuer !== 'host') applySpace(state, issuer, cmd);
       return;
     case 'moveUnit': {
       const u = state.units.find((x) => x.id === cmd.unitId)!;

@@ -52,7 +52,8 @@ import { VEHICLE_CLASSES, VEHICLE_SLOTS, type GameState, type Id, type Unit, typ
 import { drawVehicleLocal, reachOf, type VehicleArtOpts } from './vehicleArt';
 import { MATERIAL_LABEL, planHour } from '../sim/economy';
 
-export type VehicleTab = 'design' | 'production' | 'fleet';
+import { newSpaceUi, renderSpace, type SpaceUi } from './spacePanel';
+export type VehicleTab = 'design' | 'production' | 'fleet' | 'space';
 export interface VehicleUi {
   tab: VehicleTab;
   cls: VehicleClass;
@@ -74,8 +75,10 @@ export interface VehicleUi {
   /** JSON export/import box open. */
   json: boolean;
   msg: string | null;
+  /** UZAY-ARAÇ-1: the spacecraft screen. */
+  space: SpaceUi;
 }
-export const newVehicleUi = (): VehicleUi => ({ tab: 'design', cls: 'land', role: 'scout', parts: null, mats: {}, place: null, forms: null, pieces: [], past: { back: [], ahead: [] }, tpl: null, name: '', editing: null, sel: [], json: false, msg: null });
+export const newVehicleUi = (): VehicleUi => ({ space: newSpaceUi(), tab: 'design', cls: 'land', role: 'scout', parts: null, mats: {}, place: null, forms: null, pieces: [], past: { back: [], ahead: [] }, tpl: null, name: '', editing: null, sel: [], json: false, msg: null });
 
 export interface VehicleCtx {
   state: GameState;
@@ -103,12 +106,17 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 }
 const vehiclesOf = (state: GameState, viewer: Id): Unit[] => state.units.filter((u) => u.kind === 'vehicle' && u.owner === viewer && !!u.vehicle && 'fuel' in u.vehicle);
 
+/** What the spacecraft screen shows beyond the hour. */
+const spaceSig = (state: GameState, viewer: Id): string => {
+  const y = state.states.find((x) => x.id === viewer)?.life?.colonies.find((q) => q.yard)?.yard;
+  return `${JSON.stringify(y ?? '')}|${state.units.filter((u) => u.owner === viewer && u.spaceflight).map((u) => `${u.id}${u.spaceflight!.ascentS !== undefined}${!!u.spaceflight!.plan}${u.spaceflight!.result?.tick}`).join()}`;
+};
 /** Rebuild signature (once per sim hour at most, or on UI change). */
 export function vehicleSig(state: GameState, viewer: Id, ui: VehicleUi): string {
   const st = state.states.find((x) => x.id === viewer);
   const book = st?.vehicles;
   const col = st?.life?.colonies[0];
-  return `${Math.floor(state.tick / 60)}|${JSON.stringify({ ...ui, past: [ui.past.back.length, ui.past.ahead.length] })}|${book?.blueprints.length}|${book?.groups.length}|${col?.vehicleOrders?.length}|${vehiclesOf(state, viewer).length}|${st?.research?.done.length}`;
+  return `${Math.floor(state.tick / 60)}|${JSON.stringify({ ...ui, past: [ui.past.back.length, ui.past.ahead.length] })}|${book?.blueprints.length}|${book?.groups.length}|${col?.vehicleOrders?.length}|${ui.tab === 'space' ? spaceSig(state, viewer) : ''}|${vehiclesOf(state, viewer).length}|${st?.research?.done.length}`;
 }
 
 export function renderVehicles(panel: HTMLElement, c: VehicleCtx): void {
@@ -139,6 +147,7 @@ export function renderVehicles(panel: HTMLElement, c: VehicleCtx): void {
     ['design', 'Tasarım'],
     ['production', 'Üretim'],
     ['fleet', `Filo (${vehiclesOf(state, viewer).length})`],
+    ['space', 'Uzay'],
   ] as const) {
     const b = btn(label, `${label} sekmesi`, () => {
       ui.tab = id;
@@ -157,6 +166,7 @@ export function renderVehicles(panel: HTMLElement, c: VehicleCtx): void {
   }
   if (ui.tab === 'design') designTab(panel, c, btn, send);
   else if (ui.tab === 'production') productionTab(panel, c, btn, send);
+  else if (ui.tab === 'space') renderSpace(panel, { state, viewer, ui: ui.space, submit: c.submit, rerender: c.rerender, focus: c.focus });
   else fleetTab(panel, c, btn, send);
 }
 

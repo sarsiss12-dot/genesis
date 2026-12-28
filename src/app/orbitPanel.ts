@@ -1,14 +1,13 @@
 import type { Envelope } from '../sim/commands';
-import { probeIssue, PROBE_COST, PROBE_WORK, type ProbeCommand } from '../sim/probes';
 import { isOcean, sectorOf } from '../sim/coords';
 import { TICK_SECONDS } from '../sim/constants';
 import { atan2Turns, wrapTurns } from '../sim/dmath';
 import { rotationAt, timeAt } from '../sim/orbit';
-import { coastPreview } from '../sim/orbitManeuver';
+import { coastPreview, engineOf } from '../sim/orbitManeuver';
 import { MAX_NODE_DELAY_TICKS, orbitDecision, orbitShape, type OrbitCommand } from '../sim/orbitOrders';
-import { probeEnvironment, PROBE_EXHAUST_KMS } from '../sim/probeFlight';
+import { probeEnvironment } from '../sim/probeFlight';
 import { hasTech } from '../sim/researchState';
-import { availableDeltaV, flightEnvironment, flightOrbit, flightStatus } from '../sim/spaceflight';
+import { availableDeltaV, flightEnvironment, flightOrbit, flightStatus, powerReport, type FlightResult } from '../sim/spaceflight';
 import type { Body, GameState, Id, Sector, Unit } from '../sim/types';
 
 function line(root: HTMLElement, text: string, className?: string): HTMLElement {
@@ -30,32 +29,20 @@ function button(root: HTMLElement, role: string, label: string, action: () => vo
   }
 }
 
-export function renderProbePad(root: HTMLElement, state: GameState, owner: Id, body: Body, sector: Sector, submit: (env: Envelope) => void): void {
-  const record = state.states.find((s) => s.id === owner)?.life?.colonies.find((c) => c.bodyId === body.id)?.probeOrder;
-  if (!sector.buildings.launchpad && record?.sector !== sector.index) return;
+/** The space line of an own tile: what its workshop or pad is doing for spacecraft, and the way to the whole screen. */
+export function renderSpaceTile(root: HTMLElement, state: GameState, owner: Id, body: Body, sector: Sector, open: (sector: number) => void): void {
+  const st = state.states.find((s) => s.id === owner);
+  const yard = st?.life?.colonies.find((c) => c.bodyId === body.id)?.yard;
+  const orders = yard?.orders.filter((o) => o.sector === sector.index) ?? [];
+  const ready = yard?.ready.filter((c) => c.sector === sector.index) ?? [];
+  if (!st || !(sector.buildings.launchpad || orders.length || ready.length || (sector.buildings.workshop && hasTech(st, 'C_LAUNCH')))) return;
   const pad = root.appendChild(document.createElement('section'));
   pad.dataset.role = 'probe-pad';
-  line(pad, isOcean(body, sector) ? 'Yüzer sonda rampası' : 'Sonda rampası');
-  const order = record?.sector === sector.index ? record : undefined;
-  const op = (action: ProbeCommand['op']): ProbeCommand => ({ type: 'probe', op: action, bodyId: body.id, sector: sector.index });
-  const submitOp = (action: ProbeCommand['op']) => submit({ issuer: owner, cmd: op(action) });
-  if (!order) {
-    line(pad, `${PROBE_COST.steel} t çelik · ${PROBE_COST.components} t bileşen · ${PROBE_COST.fuel} t yakıt`, 'hint');
-    const why = probeIssue(state, owner, op('assemble'));
-    button(pad, 'probe-assemble', 'Sondayı hazırla', () => submitOp('assemble'), why);
-    if (why) line(pad, why, 'hint');
-  } else if (order.work < PROBE_WORK) {
-    line(pad, `Montaj %${Math.floor(100 * order.work / PROBE_WORK)}`);
-    button(pad, 'probe-cancel', 'Montajı iptal et', () => submitOp('cancel'));
-  } else {
-    line(pad, order.launch ? 'Bir sonraki uygun şebeke saatinde kalkış' : 'Sonda hazır');
-    if (!order.launch) {
-      const why = probeIssue(state, owner, op('launch'));
-      button(pad, 'probe-launch', 'Park yörüngesine fırlat', () => submitOp('launch'), why);
-      if (why) line(pad, why, 'hint');
-    }
-  }
-  if (order?.wait) line(pad, order.wait, 'hint');
+  const o = orders[0];
+  line(pad, `${sector.buildings.launchpad ? (isOcean(body, sector) ? 'Yüzer fırlatma rampası' : 'Fırlatma rampası') : 'Uzay aracı montajı'}${o ? ` · montaj %${Math.floor((100 * o.work) / o.need)}` : ''}${ready.length ? ` · ${ready.length} hazır araç` : ''}`);
+  const wait = o?.wait ?? ready.find((c) => c.wait)?.wait;
+  if (wait) line(pad, wait, 'hint');
+  button(pad, 'tile-space', ready.length ? 'Uzay: fırlat ›' : 'Uzay: araç üret ›', () => open(sector.index));
 }
 
 const STATUS = { impact: 'Çarpıştı', burn: 'İtki açık', entry: 'Atmosferde', orbit: 'Kararlı yörünge', escape: 'Kaçış', coast: 'Süzülüyor' } as const;
@@ -66,14 +53,35 @@ export function probeStatus(unit: Unit, body: Body): string {
   return craft.ascentS !== undefined ? 'Kalkış' : STATUS[flightStatus(craft, flightEnvironment(body))];
 }
 
+/** Whether it still obeys and sees: apart from where it flies. */
+export function workLine(unit: Unit): string {
+  const craft = unit.spaceflight!;
+  if (craft.impact) return 'kayıp';
+  const r = powerReport(craft, 0);
+  return !r || r.mode === 'normal' ? 'çalışıyor' : r.mode === 'safe' ? 'güç tasarrufunda: algılayıcı kapalı, emir alır' : 'enerjisi bitti: yörüngede kalır, emir almaz';
+}
+const span = (days: number): string => (days < 2 ? `~${fmt(days * 24)} saat` : `~${fmt(days)} gün`);
+/** What is left in the battery, what is made and used, and how long that lasts. */
+export function energyLine(unit: Unit): string {
+  const craft = unit.spaceflight!;
+  const r = powerReport(craft, 0);
+  if (!r) return 'Enerji: sınırsız (eski kayıt)';
+  if (craft.impact) return '';
+  return `Enerji ${fmt(r.wh / 1000, 1)}/${fmt(r.capWh / 1000, 1)} kWh (%${fmt((100 * r.wh) / r.capWh)}) · üretim ${fmt(r.inW, 1)} W · tüketim ${fmt(r.outW, 1)} W · ${r.days === null ? 'süresiz' : r.mode === 'flat' ? 'bitti' : `${span(r.days)} yeter`}`;
+}
+const OUTCOME = { done: 'tamamlandı', missed: 'hedefe ulaşmadı', cancelled: 'iptal edildi', power: 'enerji bitti', lost: 'araç kayboldu' } as const;
+export function resultText(r: FlightResult): string {
+  const ends = r.periKm !== null && r.apoKm !== null ? ` · gerçekleşen ${fmt(r.periKm)} × ${fmt(r.apoKm)} km` : '';
+  return `Son manevra ${OUTCOME[r.outcome]}: hedef ${fmt(r.targetKm)} km${ends} · ${fmt(r.usedKg)} kg, Δv ${fmt(1000 * r.dvKms)} m/s`;
+}
+
 export function probeTelemetry(unit: Unit, body: Body): string {
   const craft = unit.spaceflight!;
   const o = flightOrbit(craft, flightEnvironment(body).gm);
   const apsides = o?.apoapsisKm != null && !craft.impact
     ? ` · En yakın ${fmt(o.periapsisKm - body.radiusKm)} / en uzak ${fmt(o.apoapsisKm - body.radiusKm)} km`
     : '';
-  const power = craft.powerWh === undefined ? '' : ` · ${fmt(craft.powerWh)} Wh`;
-  return `${probeStatus(unit, body)} · ${fmt(unit.altitudeKm)} km · ${fmt(craft.fuelKg)} kg yakıt${power}${apsides}`;
+  return `${probeStatus(unit, body)} · ${workLine(unit)} · ${fmt(unit.altitudeKm)} km · ${fmt(craft.fuelKg)} kg yakıt${craft.powerWh === undefined ? '' : ` · ${fmt(craft.powerWh)} Wh`}${apsides}`;
 }
 
 function numberField(root: HTMLElement, name: string, role: string, value: number, min: number, max: number, type = 'number'): HTMLInputElement {
@@ -93,6 +101,10 @@ export function renderOrbitCard(root: HTMLElement, state: GameState, owner: Id, 
   const box = root.appendChild(document.createElement('section'));
   box.className = 'orbit-card';
   line(box, probeTelemetry(unit, body)).dataset.role = 'probe-telemetry';
+  line(box, energyLine(unit), 'hint').dataset.role = 'probe-energy';
+  const mode = powerReport(craft, 0);
+  if (mode && !craft.impact && mode.days !== null && (mode.mode !== 'normal' || mode.days < 15)) line(box, mode.mode === 'flat' ? '⚠ Enerji bitti: araç uçmaya devam eder, komuta ve algılayıcı kapalı.' : `⚠ Enerji azalıyor: ${span(mode.days)} sonra komuta kapanır.`, 'warn').dataset.role = 'probe-warn';
+  if (craft.result) line(box, resultText(craft.result), 'hint').dataset.role = 'probe-result';
   if (craft.impact || craft.ascentS !== undefined) return;
   if (!hasTech(state.states.find((s) => s.id === owner)!, 'C_ORBIT')) {
     line(box, 'Manevra için Yörünge prensibi araştırılmalı.', 'hint');
@@ -147,7 +159,7 @@ export function renderOrbitCard(root: HTMLElement, state: GameState, owner: Id, 
     }
     const p = result.preview;
     const margin = (flightOrbit(p.arrived, probeEnvironment(body).gm)?.periapsisKm ?? body.radiusKm) - body.radiusKm - body.atmosphereKm;
-    const available = availableDeltaV(unit.spaceflight!.dryKg, unit.spaceflight!.fuelKg, PROBE_EXHAUST_KMS);
+    const available = availableDeltaV(unit.spaceflight!.dryKg, unit.spaceflight!.fuelKg, engineOf(unit.spaceflight!).exhaustKms);
     status.textContent = `Δv ${fmt(1000 * p.requiredKms)} / ${fmt(1000 * available)} m/s · kalan ${fmt(1000 * p.remainingKms)} m/s · ${fmt(p.usedKg)} kg · bekleme ${fmt(p.waitS / 60, 1)} dk · varış +${fmt(p.totalS / 60, 1)} dk · atmosfer payı ${fmt(margin)} km`;
     pending = { cmd, kg: p.usedKg };
     apply.hidden = false;
@@ -155,12 +167,18 @@ export function renderOrbitCard(root: HTMLElement, state: GameState, owner: Id, 
   apply.onclick = () => {
     if (!pending) return;
     const prior = pending;
+    // The clock may have run on: worked out anew from where the craft is now. Only a clearly dearer plan is asked again.
+    const agreed = prior.kg + Math.max(5, prior.kg * 0.05);
     const cmd = { ...prior.cmd, atTick: state.tick };
     if (cmd.atTick !== prior.cmd.atTick) {
       preview(cmd);
-      if (!pending || Math.abs(pending.kg - prior.kg) > Math.max(5, prior.kg * 0.05)) return;
+      if (!pending) return;
+      if ((pending as { kg: number }).kg > agreed) {
+        status.textContent = `Süre geçti, plan pahalandı; yeniden onaylayın. ${status.textContent}`;
+        return;
+      }
     }
-    submit({ issuer: owner, cmd });
+    submit({ issuer: owner, cmd: { ...cmd, maxKg: agreed } });
     forget();
   };
   const base = () => ({ type: 'orbit' as const, unitId: unit.id, atTick: state.tick });

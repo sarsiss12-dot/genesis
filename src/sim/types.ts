@@ -5,7 +5,7 @@ import type { Biochem, SpeciesDesign } from './species';
 import type { EnvId } from './environs';
 import type { GeoProfile } from './ores';
 import type { Spaceflight } from './spaceflight';
-import type { ProbeOrder } from './probes';
+import type { Yard } from './yard';
 
 export type Id = number;
 /** Angle in turns; 1 turn = 360 degrees. Stored wrapped to [0, 1). */
@@ -529,8 +529,8 @@ export interface Colony {
   liquid: number;
   /** F6.0: vehicle production and retrofit queue (absent: empty). */
   vehicleOrders?: VehicleOrder[];
-  /** Physical pad assembly, one probe at a time per colony. */
-  probeOrder?: ProbeOrder;
+  /** UZAY-ARAÇ-1: spacecraft being put together and those that stand ready (sim/yard; absent: none). */
+  yard?: Yard;
   /** F6.3-03: scout teams in training (people reserved; cost refunded on cancel). */
   training?: { id: Id; people: number; sector: number; done: number; food: number; liquid: number }[];
   /** Health, permille. */
@@ -1096,7 +1096,7 @@ export type Depletion = 'finite' | 'long' | 'infinite';
 
 export interface GameState {
   /** 2 since F1.0 (underground slots), 6 since F3.0 (colonies, fauna, soil), 7 since F4.0 (local economy); older saves are migrated. */
-  schema: 27;
+  schema: 28;
   config: WorldConfig;
   tick: number;
   /**

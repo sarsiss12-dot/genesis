@@ -2,9 +2,12 @@ import { TICK_SECONDS } from './constants';
 import { availableDeltaV, flightOrbit, MAX_PLAN_WAIT_S, scheduleBurn, stepFlight, type Burn, type FlightEnvironment, type Spaceflight } from './spaceflight';
 import type { Vec2 } from './orbit';
 
-const MANEUVER_THRUST_N = 100_000;
-const EXHAUST_KMS = 5;
-const FLOW_KG_S = MANEUVER_THRUST_N / (1000 * EXHAUST_KMS);
+/** The engine a craft burns with in space: that of its design, or the first probe's. */
+export const engineOf = (s: Pick<Spaceflight, 'kit'>): { thrustN: number; exhaustKms: number; flow: number } => {
+  const thrustN = s.kit?.thrustN ?? 100_000;
+  const exhaustKms = s.kit?.exhaustKms ?? 5;
+  return { thrustN, exhaustKms, flow: thrustN / (1000 * exhaustKms) };
+};
 const SAFETY_KM = 20;
 const magnitude = (v: Vec2) => Math.sqrt(v.x * v.x + v.y * v.y);
 const radialMotion = (s: Spaceflight) => s.position.x * s.velocity.x + s.position.y * s.velocity.y;
@@ -44,6 +47,7 @@ function tangential(state: Spaceflight): Vec2 {
 
 function startForDeltaV(state: Spaceflight, delta: Vec2): Spaceflight | null {
   const speed = magnitude(delta);
+  const { thrustN: MANEUVER_THRUST_N, exhaustKms: EXHAUST_KMS, flow: FLOW_KG_S } = engineOf(state);
   if (speed < 0.000001 || speed > availableDeltaV(state.dryKg, state.fuelKg, EXHAUST_KMS)) return null;
   let lo = 0;
   let hi = Math.min(3600, (state.fuelKg / FLOW_KG_S) * (1 - 1e-14));
@@ -69,6 +73,7 @@ function safeOrbit(state: Spaceflight, env: FlightEnvironment) {
 
 function summary(start: Spaceflight, flight: Spaceflight, arrived: Spaceflight, totalS: number, waitS = 0): ManeuverPreview {
   const usedKg = start.fuelKg - arrived.fuelKg;
+  const EXHAUST_KMS = engineOf(start).exhaustKms;
   const dryWithRemaining = start.dryKg + arrived.fuelKg;
   return {
     ok: true, flight, arrived, totalS, waitS, usedKg,
@@ -122,6 +127,7 @@ export function automaticManeuver(start: Spaceflight, env: FlightEnvironment, al
   const unavailable = (reason: string): Rejected => ({ ok: false, reason });
   const issue = flightIssue(start);
   if (issue) return unavailable(issue);
+  const { thrustN: MANEUVER_THRUST_N, exhaustKms: EXHAUST_KMS, flow: FLOW_KG_S } = engineOf(start);
   const initialOrbit = safeOrbit(start, env);
   if (!initialOrbit || initialOrbit.eccentricity > 0.03) return unavailable('önce güvenli ve daireye yakın park yörüngesi gerekli');
   const safety = env.atmosphereTopKm + SAFETY_KM;
@@ -198,7 +204,7 @@ export function stepManeuver(initial: Spaceflight, env: FlightEnvironment): Spac
   const burn = plan.second;
   const fuel = next.fuelKg;
   // The second burn keeps its preflight vector. Recheck actual mass and fuel when it starts.
-  if (fuel < FLOW_KG_S * burn.remainingS) return stepFlight(next, env, left);
+  if (fuel < engineOf(next).flow * burn.remainingS) return stepFlight(next, env, left);
   return stepFlight({ ...next, burn }, env, left);
 }
 

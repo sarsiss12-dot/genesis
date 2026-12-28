@@ -10,6 +10,7 @@ import type { GameState, Unit } from './types';
 import { arriveSurvey, face, moveVehicle } from './vehicles';
 import type { TickEvent } from './events';
 import { probeEnvironment, stepProbe } from './probeFlight';
+import { settleOrder } from './spaceflight';
 
 /**
  * F5.0-06 automatic survey: an exploring scout with autoSurvey starts the
@@ -39,7 +40,13 @@ export function updateUnits(state: GameState, events: TickEvent[]): void {
     if (u.kind === 'satellite') {
       if (u.spaceflight) {
         const body = findBody(state, u.bodyId);
-        const next = body && stepProbe(u.spaceflight, probeEnvironment(body));
+        const env = body && probeEnvironment(body);
+        let next = env ? stepProbe(u.spaceflight, env) : null;
+        // An order is over when nothing of it is left to burn; what came of it is measured, a crash is no success.
+        if (next?.order && env && (next.impact || (!next.plan && !next.burn))) {
+          next = settleOrder(next, env, state.tick + 1);
+          events.push({ type: 'flightResult', stateId: u.owner, unitId: u.id, outcome: next.result!.outcome, targetKm: next.result!.targetKm });
+        }
         if (!next || next.impact) {
           const reason = next ? 'yüzey çarpışması' : 'yörünge durumu hesap sınırının dışında';
           if (u.stallReason !== reason) events.push({ type: 'unitStalled', unitId: u.id, reason });

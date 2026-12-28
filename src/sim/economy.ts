@@ -63,7 +63,7 @@ import { askAt, book, fuelCap, giveBack, groundId, handOf, lies, onHand, openSto
 import { applyRework, FILL_T, filling, heapAdd, heapFill, heapMine, planRework, REWORK, type Rework } from './tailings';
 import { LAB_ORDER, buildingLock, canCrossBuild, canExcavate, canMineRare, canSeparate, claimSite, labOutput, LAB_TYPES, LAB_RATE, researchHour, capacityFor, LAB_POOL, labsAtWork, OPEN_RATE_MIN_POP, wantsPool, zeroPoints, type LabInput } from './research';
 import { addFit, FIT, setDeepFit, clampDeep, colonyRate, deepGain, fittedUnits, gearRate, modulesGain, settleGear, tileRate } from './fits';
-import { PROBE_COST, PROBE_WORK, probeHour } from './probes';
+import { padBusy, yardHour, yardNeed } from './yard';
 import {
   BUILDING_TYPES,
   MATERIALS,
@@ -157,7 +157,7 @@ export function targetOf(col: Colony, m: Material, own = false): number {
   const base = col.targets[m] ?? Math.floor(((DEFAULT_TARGETS[m] ?? 0) * (col.scale ?? 1000)) / 1000);
   // ENDÜSTRİ-2.1: a target of 0 the player set is a lock no order opens.
   if (own || col.targets[m] === 0) return base;
-  const probe = col.probeOrder && col.probeOrder.work < PROBE_WORK ? (PROBE_COST[m] ?? 0) : 0;
+  const probe = col.yard ? yardNeed(col, m) : 0;
   return Math.max(base, col.need?.[m] ?? 0) + probe;
 }
 /** ENDÜSTRİ-2: silicon is looked for once a colony can use it: for chips, or in place of the carbon it lacks. No target of its own before. */
@@ -920,10 +920,8 @@ export function gridHour(state: GameState, body: Body, st: PoliticalState, col: 
       const sec = body.sectors[e.s]!;
       // An idle facility draws nothing: draw follows the staffing of its job.
       for (const u of POWER_USES_L) {
-        if (u === 'launchpad') {
-          const order = col.probeOrder;
-          if (e.layer !== 'surface' || order?.sector !== e.s || (order.work >= PROBE_WORK && !order.launch)) continue;
-        }
+        // A pad draws power only while something is about to start from it.
+        if (u === 'launchpad' && (e.layer !== 'surface' || !padBusy(col, e.s))) continue;
         want[u] += Math.floor((layerCount(sec, e.layer, u) * POWER_KW[u] * staffOf(u)) / 1000);
       }
     }
@@ -2740,7 +2738,7 @@ export function updateEconomy(state: GameState, hour: number, events: TickEvent[
       lastSteps.set(col, { tick: state.tick, plan, powerStaff: f.powerStaff });
       // F6.0: vehicle production (biomass, assembly/growth) with this hour's grid and staffing.
       vehicleProductionHour(state, st, col, f, plan.grid, events);
-      if (col.probeOrder) probeHour(state, st, body0(state, col), col, f.staffing.industry, plan.grid);
+      if (col.yard) yardHour(state, st, body0(state, col), col, f.staffing.industry, plan.grid);
       grids.set(col.bodyId, plan.grid);
       const labs = labInput(body0(state, col), st, col, plan.grid, f, hour);
       const got = labOutput(st, labs);

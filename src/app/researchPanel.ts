@@ -47,7 +47,7 @@ import { newSkyUi, renderSky, skySig, type SkyUi } from './skyPanel';
 import { SCIENCE_POOLS, type GameState, type Id, type PoliticalState, type ResearchState, type SciencePool } from '../sim/types';
 import { unlocksOf, type Unlock } from '../sim/unlocks';
 import { icon, type IconName } from './icons';
-import { matsText } from './materialLink';
+import { goTo, matsText } from './materialLink';
 import { techPicture } from './techArt';
 
 export const STATUS_LABEL: Record<TechStatus, string> = { done: 'Biliniyor', active: 'Araştırılıyor', paused: 'Duraklatıldı', queued: 'Kuyrukta', available: 'Araştırılabilir', locked: 'Kilitli', future: 'Planlanan' };
@@ -792,6 +792,7 @@ function techCard(box: HTMLElement, state: GameState, viewer: Id, t: TechDef, rs
     a.btn('Kuyruktan çıkar', `${t.name} kuyruktan çıkar`, () => a.cmd('cancel', t.id), acts, 'cancel');
   }
   if (t.branch === 'sky') a.btn('Gökyüzü ekranı ›', 'Gözlemevleri ve bilinen cisimler', a.sky, acts, 'tech-sky');
+  if (t.branch === 'flight' && t.id !== 'C_FLIGHT') a.btn('Uzay araçları ›', 'Sondanın tasarımı, tesisi, üretimi ve kalkışı', () => goTo({ to: 'space' }), acts, 'tech-space');
   if (t.rig) row(card, rig ? 'lock' : 'pin', 'Deney düzeneği', 'rig').appendChild(el('span', undefined, rig ? `✗ ${rig.replace('deney düzeneği: ', '')}` : `${FIT.get(t.rig.fit)!.name}${t.rig.tiles > 1 ? ` · ${t.rig.tiles} ayrı karoda gözlemevi` : ' takılı gözlemevi'}${s === 'done' ? '' : ' ✓'}`));
   // What it opens: the reason to research it.
   const list = unlocksOf(t.id);

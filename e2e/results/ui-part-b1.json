@@ -1,6 +1,5 @@
 {
-  "when": "2026-12-25T08:25:36.737Z",
-  "commit": "1b86f2c",
+  "when": "2026-12-28T05:44:41.529Z",
   "parts": [
     "b1"
   ],
@@ -34,12 +33,12 @@
     {
       "name": "b1 (640x360): scroll and zoom stay where they are through ticks at 10x",
       "ok": true,
-      "detail": "{\"v0\":{\"l\":90,\"t\":626,\"w\":1001,\"max\":1663,\"zoom\":1100},\"v1\":{\"l\":90,\"t\":626,\"w\":1001,\"max\":1663,\"zoom\":1100}}"
+      "detail": "{\"v0\":{\"l\":90,\"t\":701,\"w\":1001,\"max\":1738,\"zoom\":1100},\"v1\":{\"l\":90,\"t\":701,\"w\":1001,\"max\":1738,\"zoom\":1100}}"
     },
     {
       "name": "b1 (640x360): two fingers zoom the graph",
       "ok": true,
-      "detail": "{\"l\":0,\"t\":239,\"w\":467,\"max\":669,\"zoom\":513}"
+      "detail": "{\"l\":0,\"t\":273,\"w\":467,\"max\":704,\"zoom\":513}"
     },
     {
       "name": "b1 (640x360): one tap fits the graph to the width: no sideways scroll is needed",
@@ -104,12 +103,12 @@
     {
       "name": "b1 (863x360): scroll and zoom stay where they are through ticks at 10x",
       "ok": true,
-      "detail": "{\"v0\":{\"l\":90,\"t\":626,\"w\":1001,\"max\":1663,\"zoom\":1100},\"v1\":{\"l\":90,\"t\":626,\"w\":1001,\"max\":1663,\"zoom\":1100}}"
+      "detail": "{\"v0\":{\"l\":90,\"t\":701,\"w\":1001,\"max\":1738,\"zoom\":1100},\"v1\":{\"l\":90,\"t\":701,\"w\":1001,\"max\":1738,\"zoom\":1100}}"
     },
     {
       "name": "b1 (863x360): two fingers zoom the graph",
       "ok": true,
-      "detail": "{\"l\":0,\"t\":239,\"w\":467,\"max\":669,\"zoom\":513}"
+      "detail": "{\"l\":0,\"t\":273,\"w\":467,\"max\":704,\"zoom\":513}"
     },
     {
       "name": "b1 (863x360): one tap fits the graph to the width: no sideways scroll is needed",

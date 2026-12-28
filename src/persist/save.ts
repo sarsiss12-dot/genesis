@@ -30,7 +30,7 @@ import { assignClimates, fittedGreenhouse } from '../sim/worldgen';
 import type { Body, Colony, PoliticalState, ResearchState, SciencePoints } from '../sim/types';
 
 export const SAVE_FORMAT = 'genesis-save';
-export const SAVE_VERSION = 27;
+export const SAVE_VERSION = 28;
 
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
@@ -514,6 +514,23 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
   // Preserve all older satellites and ephemerides without inventing a physical craft or fuel.
   26: (save) => {
     (save.state as { schema: number }).schema = 27;
+    return save;
+  },
+  /**
+   * v27 -> v28 (UZAY-ARAÇ-1, DEC-0128): the one probe order of a colony becomes an order of its space yard, or a ready craft
+   * when it was finished. Work done, propellant, place and launch order stay as they were; nothing is paid or given back.
+   */
+  27: (save) => {
+    const state = save.state as unknown as GameState;
+    (state as unknown as { schema: number }).schema = 28;
+    for (const st of state.states)
+      for (const col of (st.life?.colonies ?? []) as (Colony & { probeOrder?: { sector: number; work: number; launch?: true; wait?: string } })[]) {
+        const o = col.probeOrder;
+        if (!o) continue;
+        delete col.probeOrder;
+        const base = { id: state.nextId++, sector: o.sector, ...(o.wait ? { wait: o.wait } : {}) };
+        col.yard = o.work < 1200 ? { orders: [{ ...base, work: o.work, need: 1200 }], ready: [] } : { orders: [], ready: [{ ...base, fuelKg: 67_000, ...(o.launch ? { launch: true as const } : {}) }] };
+      }
     return save;
   },
 };

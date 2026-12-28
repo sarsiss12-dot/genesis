@@ -250,7 +250,8 @@ export class Game {
       this.hudUi.openModule(null);
       this.selection = { kind: 'body', bodyId: g.bodyId };
       this.flyTo(g.bodyId, this.bodyZoom(g.bodyId));
-    } else if (g.to === 'tech') {
+    } else if (g.to === 'space') this.hudUi.openSpace();
+    else if (g.to === 'tech') {
       if (TECH.has(g.tech)) this.toResearch(g.tech);
     } else if (g.panel === 'research') this.toResearch();
     else if (g.panel === 'work') {
@@ -792,6 +793,8 @@ export class Game {
         this.toast(`Komut reddedildi: ${e.reason}`);
       } else if (e.type === 'finalDone' && e.stateId === this.player) {
         this.toast(`Nihai emir tamam: ${e.count}${e.material ? ` t ${MATERIAL_LABEL[e.material].toLocaleLowerCase('tr')}` : ' araç'}`);
+      } else if (e.type === 'flightResult' && e.stateId === this.player) {
+        this.toast(`Sonda ${e.unitId}: ${{ done: 'manevra tamamlandı', missed: 'manevra hedefe ulaşmadı', cancelled: 'manevra iptal edildi', power: 'enerji bitti, manevra yarım kaldı', lost: 'araç yüzeye çarptı' }[e.outcome]}`);
       } else if (e.type === 'unitStalled') {
         this.note(`Birim ${e.unitId} durdu: ${blockedText(e.reason)}`);
       } else if (e.type === 'exploreDone') {

@@ -7,6 +7,7 @@ import { atan2Turns, TAU } from './dmath';
 import { TICK_SECONDS } from './constants';
 import type { Vec2 } from './orbit';
 import type { OrbitPlan } from './orbitManeuver';
+import { coast, nearest, type Motion } from './kepler';
 import { bodyGm } from './physics';
 import type { Body } from './types';
 
@@ -16,6 +17,39 @@ export interface FlightEnvironment {
   atmosphereTopKm: number;
   /** Optional rotating, still-air approximation for the probe. Cd is folded into area. */
   drag?: { angularSpeed: number; areaM2: number; densityAt(altitudeKm: number): number };
+  /** Electricity made on board now (W); it fills the battery up to its size. */
+  inputW?: number;
+}
+
+/**
+ * UZAY-ARAÇ-1: what a craft of the design book can do, worked out once from its modules when it leaves the ground, so a later
+ * revision or rule never changes a craft in flight. Absent: the first probe of YÖRÜNGE-1 (the constants below).
+ */
+export interface CraftKit {
+  /** Engine used in space and for landing (N), its exhaust speed (km/s), and full thrust at take-off (N). */
+  thrustN: number;
+  exhaustKms: number;
+  liftN: number;
+  tankKg: number;
+  /** Battery (Wh); electricity asleep and with engine and instruments at work (W). */
+  capWh: number;
+  houseW: number;
+  activeW: number;
+  /** Solar cells at the light of one Earth distance from one Sun, and a source that needs no light (W). */
+  sunW: number;
+  coreW: number;
+  /** Frontal area with its drag coefficient (m²), and that of an open parachute. */
+  areaM2: number;
+  chuteM2: number;
+  /** Heaviest landing its legs stand (kg; 0: it has none), hardest pull it stands (m/s²). */
+  legsKg: number;
+  maxG: number;
+  /** Stands the heat of an entry; can start again from the ground. */
+  shield?: true;
+  relaunch?: true;
+  /** People or living craft aboard, and stores for them (days for all of them). */
+  crew: number;
+  lifeDays: number;
 }
 
 export interface Burn {
@@ -37,6 +71,80 @@ export interface Spaceflight {
   /** Onboard electrical energy from the pad. Legacy fixtures need not have a battery. */
   powerWh?: number;
   impact?: true;
+  kit?: CraftKit;
+  /** The maneuver order under way, and how the last one really ended (measured, never assumed). */
+  order?: FlightOrder;
+  result?: FlightResult;
+}
+export interface FlightOrder {
+  op: 'altitude' | 'node';
+  targetKm: number;
+  tick: number;
+  fuelKg: number;
+}
+export const OUTCOMES = ['done', 'missed', 'cancelled', 'power', 'lost'] as const;
+export interface FlightResult {
+  op: FlightOrder['op'];
+  targetKm: number;
+  outcome: (typeof OUTCOMES)[number];
+  periKm: number | null;
+  apoKm: number | null;
+  usedKg: number;
+  /** Speed change really spent (km/s). */
+  dvKms: number;
+  tick: number;
+}
+/** A target is met when both ends of the orbit are this near to it (km); a node, when it ran to its end in a safe orbit. */
+export const MET_KM = 40;
+/** How an order ended: called when nothing of it is left to burn. */
+export function settleOrder(s: Spaceflight, env: FlightEnvironment, tick: number, why?: 'cancelled'): Spaceflight {
+  const o = s.order;
+  if (!o) return s;
+  const orbit = s.impact ? null : flightOrbit(s, env.gm);
+  const periKm = orbit ? orbit.periapsisKm - env.surfaceKm : null;
+  const apoKm = orbit?.apoapsisKm != null ? orbit.apoapsisKm - env.surfaceKm : null;
+  const usedKg = Math.max(0, o.fuelKg - s.fuelKg);
+  const met = periKm !== null && apoKm !== null && periKm + env.surfaceKm > env.atmosphereTopKm && (o.op === 'node' ? Math.abs((periKm + apoKm) / 2 - o.targetKm) < MET_KM : Math.abs(periKm - o.targetKm) < MET_KM && Math.abs(apoKm - o.targetKm) < MET_KM);
+  const outcome = s.impact ? 'lost' : (why ?? (s.powerWh === 0 ? 'power' : met ? 'done' : 'missed'));
+  const next: Spaceflight = { ...s, result: { op: o.op, targetKm: o.targetKm, outcome, periKm, apoKm, usedKg, dvKms: availableDeltaV(s.dryKg + s.fuelKg, usedKg, s.kit?.exhaustKms ?? 5), tick } };
+  delete next.order;
+  return next;
+}
+
+/** The first probe: battery, housekeeping, engine control (W). */
+export const FIRST_BUS = { capWh: 8000, houseW: 3.6, activeW: 288 } as const;
+/** Under a tenth of its battery a craft goes to sleep: instruments off, a third of the housekeeping. It still hears orders. */
+export const SAFE_SHARE = 0.1;
+const SLEEP_SHARE = 1 / 3;
+export const batteryOf = (s: Pick<Spaceflight, 'kit'>): number => s.kit?.capWh ?? FIRST_BUS.capWh;
+export const powerMode = (s: Pick<Spaceflight, 'kit' | 'powerWh'>): 'normal' | 'safe' | 'flat' =>
+  s.powerWh === undefined ? 'normal' : s.powerWh <= 0 ? 'flat' : s.powerWh < batteryOf(s) * SAFE_SHARE ? 'safe' : 'normal';
+/** Draw now (W): the engine takes its control even in the safe mode. */
+export function drainW(s: Pick<Spaceflight, 'kit' | 'powerWh'>, burning: boolean): number {
+  const bus = s.kit ?? FIRST_BUS;
+  return burning ? bus.activeW : powerMode(s) === 'normal' ? bus.houseW : bus.houseW * SLEEP_SHARE;
+}
+export interface PowerReport {
+  mode: 'normal' | 'safe' | 'flat';
+  wh: number;
+  capWh: number;
+  /** Made on board and used on average (W), with nothing burning. */
+  inW: number;
+  outW: number;
+  /** Days until the battery is flat, asleep at the end; null: it does not run down. */
+  days: number | null;
+}
+/** The electricity of a coasting craft with `meanW` made on board on average. */
+export function powerReport(s: Pick<Spaceflight, 'kit' | 'powerWh'>, meanW: number): PowerReport | null {
+  if (s.powerWh === undefined) return null;
+  const capWh = batteryOf(s);
+  const bus = s.kit ?? FIRST_BUS;
+  const floor = capWh * SAFE_SHARE;
+  const wake = Math.max(0, s.powerWh - floor);
+  const rest = Math.min(s.powerWh, floor);
+  const outW = drainW(s, false);
+  const hours = meanW >= bus.houseW ? null : meanW >= bus.houseW * SLEEP_SHARE ? null : wake / (bus.houseW - meanW) + rest / (bus.houseW * SLEEP_SHARE - meanW);
+  return { mode: powerMode(s), wh: s.powerWh, capWh, inW: meanW, outW, days: hours === null ? null : hours / 24 };
 }
 
 const magnitude = ({ x, y }: Vec2): number => Math.sqrt(x * x + y * y);
@@ -55,6 +163,20 @@ export function flightEnvironment(body: Pick<Body, 'radiusKm' | 'surfaceKind' | 
   return { gm: bodyGm(body), surfaceKm: body.radiusKm, atmosphereTopKm: body.radiusKm + body.atmosphereKm };
 }
 
+const KIT_KEYS = ['thrustN', 'exhaustKms', 'liftN', 'tankKg', 'capWh', 'houseW', 'activeW', 'sunW', 'coreW', 'areaM2', 'chuteM2', 'legsKg', 'maxG', 'crew', 'lifeDays'] as const;
+export function validKit(value: unknown): value is CraftKit {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  const k = value as Record<string, unknown>;
+  return KIT_KEYS.every((x) => typeof k[x] === 'number' && Number.isFinite(k[x]) && (k[x] as number) >= 0 && (k[x] as number) <= 1e12)
+    && Object.keys(k).every((x) => (KIT_KEYS as readonly string[]).includes(x) || ((x === 'shield' || x === 'relaunch') && k[x] === true));
+}
+
+const rec = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+const num = (x: unknown, lo: number, hi: number): boolean => typeof x === 'number' && x >= lo && x <= hi;
+const validOrder = (x: unknown): boolean => rec(x) && (x.op === 'altitude' || x.op === 'node') && num(x.targetKm, 0, 1e9) && num(x.tick, 0, 1e12) && num(x.fuelKg, 0, 1e9);
+const validResult = (x: unknown): boolean => rec(x) && (x.op === 'altitude' || x.op === 'node') && num(x.targetKm, 0, 1e9) && num(x.tick, 0, 1e12) && num(x.usedKg, 0, 1e9) && num(x.dvKms, 0, 1e4)
+  && (OUTCOMES as readonly unknown[]).includes(x.outcome) && [x.periKm, x.apoKm].every((v) => v === null || num(v, -1e7, 1e14));
+
 /** Limits for serialized positions and engine parameters, before they reach the integrator. */
 export function validSpaceflight(value: unknown): value is Spaceflight {
   const object = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -62,7 +184,8 @@ export function validSpaceflight(value: unknown): value is Spaceflight {
   const vector = (x: unknown, max: number): x is Vec2 => object(x) && bounded(x.x, -max, max) && bounded(x.y, -max, max);
   if (!object(value) || !vector(value.position, 1e14) || magnitude(value.position) === 0 || !vector(value.velocity, 10000)
     || !bounded(value.dryKg, 1, 1e9) || !bounded(value.fuelKg, 0, 1e9) || (value.impact !== undefined && value.impact !== true)
-    || (value.powerWh !== undefined && !bounded(value.powerWh, 0, 1e9))
+    || (value.powerWh !== undefined && !bounded(value.powerWh, 0, 1e9)) || (value.kit !== undefined && !validKit(value.kit))
+    || (value.order !== undefined && !validOrder(value.order)) || (value.result !== undefined && !validResult(value.result))
     || (value.ascentS !== undefined && (!bounded(value.ascentS, 0, ASCENT_LIMIT_S) || value.impact === true))) return false;
   const b = value.burn;
   const burn = (x: unknown): x is Burn => object(x) && vector(x.direction, 1) && Math.abs(magnitude(x.direction) - 1) < 1e-12
@@ -145,11 +268,6 @@ export function scheduleBurn(state: Spaceflight, direction: Vec2, thrustN: numbe
   return { ...state, burn };
 }
 
-interface Motion {
-  position: Vec2;
-  velocity: Vec2;
-}
-
 function rk4(state: Motion, env: FlightEnvironment, fuelKg: number, dryKg: number, burn: Burn | undefined, dt: number): Motion {
   const flow = burn ? flowKgS(burn) : 0;
   const acceleration = (p: Vec2, v: Vec2, elapsedS: number): Vec2 => {
@@ -189,6 +307,14 @@ function impactFraction(start: Vec2, end: Vec2, radius: number): number | null {
   return fraction <= 1 ? fraction : null;
 }
 
+/** Whether a craft without thrust stays above air and ground for the whole step: then its way is the conic itself. */
+function fallsClear(s: Motion, env: FlightEnvironment, r: number, speed: number, dt: number): boolean {
+  const top = Math.max(env.surfaceKm, env.atmosphereTopKm);
+  if (r <= top) return false;
+  // Too far to fall into the air within the step, or a conic that never comes down to it.
+  return r - (speed + (env.gm / (top * top)) * dt) * dt > top || nearest(s.position, s.velocity, env.gm) > top;
+}
+
 /** Advance at most one game tick. Null means the state is outside the supported numerical domain. */
 export function stepFlight(initial: Spaceflight, env: FlightEnvironment, seconds = TICK_SECONDS): Spaceflight | null {
   if (!Number.isFinite(seconds) || seconds < 0 || seconds > TICK_SECONDS
@@ -204,16 +330,22 @@ export function stepFlight(initial: Spaceflight, env: FlightEnvironment, seconds
     const flow = burn ? flowKgS(burn) : 0;
     const untilEmpty = burn ? next.fuelKg / flow : Infinity;
     const untilCutoff = burn?.remainingS ?? Infinity;
-    // Housekeeping at 3.6 W, active engine control at 288 W. A flat battery takes the
-    // engine/controller offline but leaves position and velocity in the integrator.
-    const drainWhS = burn ? 0.08 : 0.001;
-    const untilFlat = next.powerWh !== undefined && next.powerWh > 0 ? next.powerWh / drainWhS : Infinity;
+    // A flat battery takes the engine/controller offline but leaves position and velocity in the integrator.
+    const full = batteryOf(next);
+    const usedW = drainW(next, !!burn);
+    const drainWhS = (usedW - (env.inputW ?? 0)) / 3600;
+    const untilFlat = next.powerWh !== undefined && next.powerWh > 0 && drainWhS > 0 ? next.powerWh / drainWhS : Infinity;
+    // The safe mode starts at its own instant, not at the next tick.
+    const spare = next.powerWh === undefined ? 0 : next.powerWh - full * SAFE_SHARE;
+    const untilSleep = !burn && spare > 0 && drainWhS > 0 ? spare / drainWhS + 1e-6 : Infinity;
     const speed = magnitude(next.velocity);
-    const dt = Math.min(remaining, untilEmpty, untilCutoff, untilFlat, 10, 0.02 * Math.sqrt((r * r * r) / env.gm), speed > 0 ? (0.02 * r) / speed : Infinity);
+    const passive = !burn && fallsClear(next, env, r, speed, remaining);
+    const dt = passive ? Math.min(remaining, untilFlat, untilSleep)
+      : Math.min(remaining, untilEmpty, untilCutoff, untilFlat, untilSleep, 10, 0.02 * Math.sqrt((r * r * r) / env.gm), speed > 0 ? (0.02 * r) / speed : Infinity);
     if (!(dt > 0)) return null;
-    const motion = rk4(next, env, next.fuelKg, next.dryKg, burn, dt);
-    if (!finiteVector(motion.position) || !finiteVector(motion.velocity)) return null;
-    const hit = impactFraction(next.position, motion.position, env.surfaceKm);
+    const motion = passive ? coast(next.position, next.velocity, env.gm, dt) : rk4(next, env, next.fuelKg, next.dryKg, burn, dt);
+    if (!motion || !finiteVector(motion.position) || !finiteVector(motion.velocity)) return null;
+    const hit = passive ? null : impactFraction(next.position, motion.position, env.surfaceKm);
     if (hit !== null) {
       const position = add(next.position, add(motion.position, next.position, -1), hit);
       return {
@@ -221,13 +353,16 @@ export function stepFlight(initial: Spaceflight, env: FlightEnvironment, seconds
         velocity: add(next.velocity, add(motion.velocity, next.velocity, -1), hit),
         dryKg: next.dryKg,
         fuelKg: Math.max(0, next.fuelKg - flow * dt * hit),
-        ...(next.powerWh !== undefined ? { powerWh: Math.max(0, next.powerWh - drainWhS * dt * hit) } : {}),
+        ...(next.powerWh !== undefined ? { powerWh: Math.max(0, Math.min(Math.max(full, next.powerWh), next.powerWh - drainWhS * dt * hit)) } : {}),
+        ...(next.kit ? { kit: next.kit } : {}),
+        ...(next.order ? { order: next.order } : {}),
+        ...(next.result ? { result: next.result } : {}),
         impact: true,
       };
     }
     Object.assign(next, motion);
     next.fuelKg = dt === untilEmpty ? 0 : Math.max(0, next.fuelKg - flow * dt);
-    if (next.powerWh !== undefined) next.powerWh = dt === untilFlat ? 0 : Math.max(0, next.powerWh - drainWhS * dt);
+    if (next.powerWh !== undefined) next.powerWh = dt === untilFlat ? 0 : Math.max(0, Math.min(Math.max(full, next.powerWh), next.powerWh - drainWhS * dt));
     if (next.powerWh === 0) {
       delete next.plan;
       delete next.ascentS;

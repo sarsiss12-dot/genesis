@@ -17,6 +17,7 @@ import { morphInto } from './morph';
 import { UNIT_LABEL } from './pins';
 import { TASK_LABEL } from './vehiclePanel';
 import { cargoText } from './designText';
+import { goTo } from './materialLink';
 import { probeStatus } from './orbitPanel';
 import type { Envelope } from '../sim/commands';
 import type { GameState, Id, Unit } from '../sim/types';
@@ -222,6 +223,7 @@ function compose(root: HTMLElement, host: UnitsHost, ui: UnitsUi, rerender: () =
     const d = mk('div', row, undefined, 'ud-detail');
     d.dataset.role = 'ud-detail';
     if (u.spaceflight) {
+      btn('Uzay ekranı', 'Uzay araçlarının tasarım, üretim ve kalkış ekranını aç', () => { close(); goTo({ to: 'space' }); }, d).dataset.role = 'ud-space';
       btn('Sondayı seç', 'Sonda kartını ve yörüngesini aç', () => { close(); host.focusUnit(u.id); }, d).dataset.role = 'ud-probe';
       return;
     }

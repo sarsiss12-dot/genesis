@@ -166,7 +166,7 @@ describe('YOR1-01 physical satellite integration', () => {
   it('loads a v26 demo satellite and preserves its original motion and fields', () => {
     const config = testConfig({ demoAssets: true });
     const old = { ...createWorld(config), schema: 26 };
-    const text = createSave(old as never, []).replace(/"version":27/, '"version":26');
+    const text = createSave(old as never, []).replace(/"version":28/, '"version":26');
     const { state, migratedFrom } = loadSave(text);
     expect(migratedFrom).toBe(26);
     const satellite = state.units.find((u) => u.kind === 'satellite')!;

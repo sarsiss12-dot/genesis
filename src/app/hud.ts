@@ -41,7 +41,8 @@ import type { Envelope } from '../sim/commands';
 import { assignCandidates } from '../sim/assign';
 import { costRow, goTo } from './materialLink';
 import { newUnitsUi, renderUnitsDrawer, unitsSig, type UnitsUi } from './unitsDrawer';
-import { probeTelemetry, renderOrbitCard, renderProbePad } from './orbitPanel';
+import { powerMode } from '../sim/spaceflight';
+import { energyLine, probeTelemetry, renderOrbitCard, renderSpaceTile } from './orbitPanel';
 
 const RES: readonly { kind: ResKind; label: string; icon: IconName }[] = [
   { kind: 'energy', label: 'Enerji', icon: 'energy' },
@@ -623,13 +624,24 @@ export class Hud {
         if (p?.kind === 'building') return { bodyId: p.bodyId, sector: p.sector };
         return null;
       },
-      focus: (id) => this.focusUnit(id),
+      focus: (id) => {
+        // The flight card needs the side the panel would cover on a phone.
+        if (this.vehicleUi.tab === 'space') this.openModule(null);
+        this.focusUnit(id);
+      },
       select: (id) => {
         g.selectedUnit = id;
         g.selection = { kind: 'unit', unitId: id };
       },
     });
     });
+  }
+
+  /** UZAY-ARAÇ-1: the one screen of spacecraft, from wherever it was asked for; a facility may be named. */
+  openSpace(sector: number | null = null): void {
+    this.vehicleUi.tab = 'space';
+    if (sector !== null) this.vehicleUi.space.site = sector;
+    this.openModule('vehicles', true);
   }
 
   /** K2-2: an outpost on a neighbouring free tile: price and time before the tap, progress and cancel after it. */
@@ -897,13 +909,15 @@ export class Hud {
     const probe = p?.kind === 'unit' ? s.units.find((u) => u.id === p.unitId && u.owner === g.player && u.spaceflight) : undefined;
     const probeBody = probe && s.bodies.find((b) => b.id === probe.bodyId);
     const flight = probe?.spaceflight;
-    const flightKey = flight ? `${flight.ascentS !== undefined}:${!!flight.impact}:${!!flight.burn}:${!!flight.plan}:${meSt?.research?.done.includes('C_ORBIT')}` : String(Math.floor(s.tick / 60));
+    const flightKey = flight ? `${flight.ascentS !== undefined}:${!!flight.impact}:${!!flight.burn}:${!!flight.plan}:${flight.result?.tick}:${flight.powerWh === undefined ? '' : powerMode(flight)}:${meSt?.research?.done.includes('C_ORBIT')}` : String(Math.floor(s.tick / 60));
     const key = show ? `${JSON.stringify(p)}:${flightKey}:${g.selectedUnit}:${this.overlays.survey}${g.viewLayer}:${own ? this.tile.key(own.bodyId, own.index) : ''}` : '';
     if (show && probe && probeBody) {
       const telemetry = this.cardEl.querySelector<HTMLElement>('[data-role="probe-telemetry"]');
       if (telemetry) {
         const latest = probeTelemetry(probe, probeBody);
         if (telemetry.textContent !== latest) telemetry.textContent = latest;
+        const energy = this.cardEl.querySelector<HTMLElement>('[data-role="probe-energy"]');
+        if (energy) setText(energy, energyLine(probe));
       }
     }
     if (key === this.cardKey || (this.cardHeld && show && this.cardKey !== '!')) return;
@@ -1018,7 +1032,7 @@ export class Hud {
       }
       // K2-4: with a complex open the tile's own matters (tasks, grid, teams) wait in their own section.
       const area = own && this.tile.open !== null ? this.tile.fold(c, 'tile', `Karo s${sec.index}`) : c.appendChild(el('div', 'tp-tile'));
-      if (own && !under) renderProbePad(area, s, g.player, body, sec, (env) => g.submit(env));
+      if (own && !under) renderSpaceTile(area, s, g.player, body, sec, (at) => this.openSpace(at));
       const say = (t: string, cls?: string, to: HTMLElement = area) => to.appendChild(el('p', cls, t));
       /** Everything long: activity, grid path, other candidates. */
       const long: ((to: HTMLElement) => void)[] = [];

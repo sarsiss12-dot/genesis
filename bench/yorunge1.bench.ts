@@ -6,7 +6,6 @@ import { isOcean } from '../src/sim/coords';
 import { colonyFlows } from '../src/sim/life';
 import { orbitDecision, type OrbitCommand } from '../src/sim/orbitOrders';
 import { probeEnvironment } from '../src/sim/probeFlight';
-import { PROBE_WORK } from '../src/sim/probes';
 import { hashState, replay, Session } from '../src/sim/session';
 import { flightStatus } from '../src/sim/spaceflight';
 import { DEFAULT_SPECIES, type SpeciesDesign } from '../src/sim/species';
@@ -77,12 +76,12 @@ describe('YÖRÜNGE-1 natural orders', () => {
               if (pad) {
                 dates.pad ??= h;
                 padSector = pad.index;
-                if (!col.probeOrder) {
+                if (!col.yard) {
                   sendWait({ type: 'probe', op: 'assemble', bodyId: body.id, sector: pad.index });
-                } else if (col.probeOrder.work === PROBE_WORK) {
+                } else if (col.yard.ready.length) {
                   dates.assembled ??= h;
-                  if (!col.probeOrder.launch) sendWait({ type: 'probe', op: 'launch', bodyId: body.id, sector: pad.index });
-                } else if (col.probeOrder.wait) addWait(col.probeOrder.wait);
+                  if (!col.yard.ready[0]!.launch) sendWait({ type: 'probe', op: 'launch', bodyId: body.id, sector: pad.index });
+                } else if (col.yard.orders[0]?.wait) addWait(col.yard.orders[0].wait);
               } else if (h % 12 === 0 && !col.orders.some((o) => o.building === 'launchpad')) {
                 const shops = sites.filter((s) => s.buildings.workshop);
                 const candidate = shops.find((s) => validateCommand(state, { issuer: player.id, cmd: { type: 'build', bodyId: body.id, sector: s.index, building: 'launchpad' } }).ok);

@@ -16,10 +16,16 @@ export const PROBE_BATTERY_WH = 8000;
 const magnitude = (v: Vec2) => Math.sqrt(v.x * v.x + v.y * v.y);
 const dot = (a: Vec2, b: Vec2) => a.x * b.x + a.y * b.y;
 
+const ENVS = new WeakMap<Body, { air: ReturnType<typeof envOf>; env: FlightEnvironment }>();
+/** Gravity, ground and air of a body for a craft; asked for every craft every minute, so one answer per body and climate. */
 export function probeEnvironment(body: Body): FlightEnvironment {
   const air = envOf(body);
+  const had = ENVS.get(body);
+  if (had?.air === air) return had.env;
   const angularSpeed = body.rotationPeriodS === 0 ? 0 : (body.spin * TAU) / body.rotationPeriodS;
-  return { ...flightEnvironment(body), drag: { angularSpeed, areaM2: 2, densityAt: (h) => rhoAt(air, h) } };
+  const env = Object.freeze({ ...flightEnvironment(body), drag: Object.freeze({ angularSpeed, areaM2: 2, densityAt: (h: number) => rhoAt(air, h) }) });
+  ENVS.set(body, { air, env });
+  return env;
 }
 
 export function probeAtSite(body: Body, surfaceAngle: number, elevationM: number, timeS: number): Spaceflight {

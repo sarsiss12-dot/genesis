@@ -22,7 +22,7 @@ import { MAX_UNDERGROUND_SLOTS, UNDERGROUND_BUILDINGS } from '../sim/constants';
 import { BIOCHEMS, SOLVENTS, validateSpecies } from '../sim/species';
 import { MAX_BODY_ECCENTRICITY } from '../sim/orbit';
 import { validSpaceflight } from '../sim/spaceflight';
-import { PROBE_WORK } from '../sim/probes';
+import { yardErrors } from '../sim/yard';
 
 const TRAITS = ['rock', 'metal', 'volcanic', 'ocean', 'ice'] as const;
 /** Carried work: a plant at most one batch ahead or one long batch behind; the hours left in the reactor; thousandths of a gathered tonne. */
@@ -95,7 +95,7 @@ export function validateState(s: unknown): string[] {
   const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   if (!isObj(s)) return ['state is not an object'];
   const st = s as unknown as GameState;
-  if (st.schema !== 27) e.push(`unsupported state schema ${String(st.schema)}`);
+  if (st.schema !== 28) e.push(`unsupported state schema ${String(st.schema)}`);
   if (!isObj(st.config)) e.push('config missing');
   else e.push(...validateConfig(st.config).map((x) => `config: ${x}`));
   if (!isInt(st.tick)) e.push('tick must be a non-negative integer');
@@ -543,12 +543,7 @@ function validateLife(life: unknown, where: string, body: (id: number) => { sect
     }
     validateEconomy(c, w, b, e, nextId);
     if (c.vehicleOrders !== undefined) validateVehicleOrders(c.vehicleOrders, w, b?.sectors.length ?? 0, e);
-    if (c.probeOrder !== undefined) {
-      const o = c.probeOrder;
-      if (!isObjV(o) || !isIntV(o.sector) || (o.sector as number) >= (b?.sectors.length ?? 0) || !isIntV(o.work)
-        || (o.work as number) > PROBE_WORK || (o.launch !== undefined && (o.launch !== true || o.work !== PROBE_WORK))
-        || (o.wait !== undefined && (typeof o.wait !== 'string' || o.wait.length > 200))) e.push(`${w}: bad probe order`);
-    }
+    if (c.yard !== undefined) e.push(...yardErrors(c.yard, b?.sectors.length ?? 0, nextId).map((x) => `${w}: ${x}`));
     if (c.training !== undefined) {
       const tr = c.training as unknown;
       if (!Array.isArray(tr) || !tr.length || tr.length > 4) e.push(`${w}: bad training list`);
