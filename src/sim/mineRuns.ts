@@ -202,10 +202,10 @@ export function homeCap(state: GameState, st: PoliticalState, u: Unit, home: Bod
  */
 export function runCommands(state: GameState, check: (env: Envelope) => string | null, events: TickEvent[]): Envelope[] {
   const out: Envelope[] = [];
-  if (state.tick % 60 !== 30) return out;
   for (const st of state.states) {
     for (const r of [...(st.runs ?? [])]) {
-      if (r.paused) continue;
+      // Every run has its own minute of the hour: several ways are never reckoned in one step.
+      if (r.paused || (state.tick + r.id) % 60) continue;
       const give = (cmd: Command, note: string): void => {
         const why = check({ issuer: st.id, cmd });
         if (why === null) {

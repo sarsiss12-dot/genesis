@@ -275,12 +275,12 @@ function advice(p: HTMLElement, state: GameState, tried: Offer[], pick: Offer | 
   if (pick) return void el(p, 'p', 'hint', `Öneri (${what}): ${TEMPLATE_LABEL[pick.t.id]}. Yapılabilenler içinde en az işle bu görevi başaran.`, 'space-job-advice');
   // The one that comes nearest says what is missing: a research, a module or propellant.
   const able = tried.find((x) => !lacksFor(x.ability, ui.job, !!to));
-  const near = able ?? tried.find((x) => x.t.id === (ui.job === 'land' ? 'sp_land' : ui.job === 'return' ? 'sp_return' : 'sp_orbit'))!;
+  const near = able ?? tried.find((x) => x.t.id === (ui.job === 'land' ? 'sp_land' : ui.job !== 'return' ? 'sp_orbit' : tried.some((y) => y.t.id === 'sp_home') ? 'sp_home' : 'sp_return'))!;
   el(p, 'p', 'vp-warn', `Bu görevi (${what}${ui.cargoT ? `, ${ui.cargoT} t yük` : ''}) şimdi yapabilecek hazır araç yok. ${TEMPLATE_LABEL[near.t.id]}: ${lacksFor(near.ability, ui.job, !!to) ?? near.t.issues[0] ?? 'yük bölmesi bu yükü almaz'}.`, 'space-job-advice');
 }
 function abilityLine(p: HTMLElement, a: Ability): void {
   const say = (name: string, l: Leg | undefined): string | null => (l ? `${l.ok ? '✓' : '✗'} ${name}${l.ok ? (l.wide ? ' (uzun elips)' : '') : `: ${l.why}`}` : null);
-  const back = a.landBack?.ok ? '✓ iner ve döner' : a.orbitBack?.ok ? `✓ yörüngeden döner${a.land?.ok ? '; inerse tek yön' : ''}` : a.orbit?.ok ? '→ tek yön: geri dönmez' : null;
+  const back = a.landBack?.ok ? '✓ iner ve döner' : a.orbitBack?.ok ? `✓ yörüngeden döner${a.orbitBack.lands ? ', kendi karonuza iner' : ''}${a.land?.ok ? '; inerse tek yön' : ''}` : a.orbit?.ok ? '→ tek yön: geri dönmez' : null;
   el(p, 'small', a.home.ok ? 'hint' : 'vp-warn', [say('ev yörüngesi', a.home), say('hedef yörüngesi', a.orbit), say('iniş', a.land), back].filter(Boolean).join(' · '), 'space-ability');
 }
 

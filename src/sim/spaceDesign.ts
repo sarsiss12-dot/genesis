@@ -191,7 +191,7 @@ export function climbFit(s: Pick<SpaceStats, 'dryKg' | 'tankKg' | 'liftN' | 'exh
 
 // ---------------------------------------------------------------- templates
 
-export const SPACE_TEMPLATES = ['sp_orbit', 'sp_land', 'sp_return', 'sp_cargo', 'sp_scan', 'sp_miner', 'sp_lander', 'sp_capsule', 'sp_probe'] as const;
+export const SPACE_TEMPLATES = ['sp_orbit', 'sp_land', 'sp_return', 'sp_home', 'sp_cargo', 'sp_scan', 'sp_miner', 'sp_lander', 'sp_capsule', 'sp_probe'] as const;
 export type SpaceTemplateId = (typeof SPACE_TEMPLATES)[number];
 export interface SpaceTemplate {
   id: SpaceTemplateId;
@@ -206,8 +206,8 @@ export interface SpaceTemplate {
   retired?: true;
 }
 const FAMILY = {
-  mechanical: { frame: 's_frame', truss: 's_truss', tough: 's_tough', kick: 's_kick', sealed: 's_sealed', small: 's_engine', big: ['s_engine_l', 's_engine'], sun: ['s_solar', 's_cells'], cell: 's_cells', bank: ['s_bank', 's_cells'], tankS: 's_tank_s', tank: 's_tank', tankL: 's_tank_l', bay: 's_bay', eye: 's_eye', chute: 's_chute', legs: 's_legs', shield: ['s_shield', 's_plate'], cabin: 's_cabin', life: undefined, stage: 's_stage', floats: 's_floats', anchor: 's_anchor', scan: 's_scan', drill: 's_drill' },
-  biological: { frame: 'o_shell', truss: 'o_rib', tough: 'o_spore', kick: 'o_siphon', sealed: 'o_womb', small: 'o_jet', big: ['o_jet_l', 'o_jet'], sun: ['o_leaf', 'o_fat'], cell: 'o_fat', bank: ['o_fat_l', 'o_fat'], tankS: 'o_sac_s', tank: 'o_sac', tankL: 'o_sac_l', bay: 'o_pouch', eye: 'o_eyes', chute: 'o_veil', legs: 'o_limbs', shield: ['o_char'], cabin: 'o_nest', life: 'o_gut', stage: 'o_stage', floats: 'o_bladder', anchor: 'o_grip', scan: 'o_feel', drill: 'o_borer' },
+  mechanical: { frame: 's_frame', truss: 's_truss', tough: 's_tough', kick: 's_kick', sealed: 's_sealed', small: 's_engine', big: ['s_engine_l', 's_engine'], sun: ['s_solar', 's_cells'], cell: 's_cells', bank: ['s_bank', 's_cells'], tankS: 's_tank_s', tank: 's_tank', tankL: 's_tank_l', bay: 's_bay', eye: 's_eye', chute: 's_chute', legs: 's_legs', shield: ['s_shield', 's_plate'], cabin: 's_cabin', life: undefined, stage: 's_stage', stageL: 's_stage_l', floats: 's_floats', anchor: 's_anchor', scan: 's_scan', drill: 's_drill' },
+  biological: { frame: 'o_shell', truss: 'o_rib', tough: 'o_spore', kick: 'o_siphon', sealed: 'o_womb', small: 'o_jet', big: ['o_jet_l', 'o_jet'], sun: ['o_leaf', 'o_fat'], cell: 'o_fat', bank: ['o_fat_l', 'o_fat'], tankS: 'o_sac_s', tank: 'o_sac', tankL: 'o_sac_l', bay: 'o_pouch', eye: 'o_eyes', chute: 'o_veil', legs: 'o_limbs', shield: ['o_char'], cabin: 'o_nest', life: 'o_gut', stage: 'o_stage', stageL: 'o_stage_l', floats: 'o_bladder', anchor: 'o_grip', scan: 'o_feel', drill: 'o_borer' },
 } as const;
 /** Tanks of the two probes from small to large: the target decides (missionFit.ts flies them), else the smallest that gets up. */
 type Sized = 'sp_orbit' | 'sp_land' | 'sp_miner';
@@ -254,6 +254,8 @@ export function spaceTemplates(state: GameState, st: PoliticalState, body: Body 
     probe('sp_orbit', 'ucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez', f.small, []),
     probe('sp_land', bio ? 'ayaklı insansız sonda: kalkış karnı yörüngede kopar, hafif gövde bir uyduya iner; tek yönlüdür' : 'ayaklı insansız sonda: bir uyduya gidip inecek itkisi kalır; tek yönlüdür', bio ? f.kick : f.small, [f.legs]),
     make('sp_return', 'gidip dönen büyük insansız gemi: hafif kompozit gövde, büyük motor; bir uydunun yörüngesinden geri döner, küçük uydulara inip dönebilir', { hull: f.sealed, drive: known(f.big), power: sun, tank: f.tankL, sensor: f.eye, ...life }, [f.legs, f.tankL, f.tank], { hull: 'composite', tank: 'composite' }),
+    // ASTEROİT-1: sp_return comes back to an orbit only. This one comes down on own ground by shield and veil, and what lifts it stays in orbit: no composite, no high alloy.
+    ...(air ? [make('sp_home', 'gidip eve inen insansız gemi: kalkış kademesi yörüngede kopar; bir uydunun yörüngesine gider, döner, ısı kalkanı ve paraşütle kendi karonuza iner', { hull: f.truss, drive: f.kick, power: sun, tank: f.tank, sensor: f.eye, protect: known(f.shield), ...life }, [feet, f.stageL, f.tank, f.chute, f.chute])] : []),
     make('sp_cargo', 'yük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır', { hull: f.sealed, drive: known(f.big), power: sun, tank: f.tankL, sensor: f.eye, ...life }, [f.legs, f.tankL, f.bay]),
     make('sp_scan', 'asteroit tarama sondası: kalkış kademesi yörüngede kopar; küçük gövdeye tutunur, zemini yerinde okur, komşu karolara sıçrar; tek yönlüdür', { hull: f.frame, drive: f.kick, power: store, tank: f.tankS, sensor: f.eye, ...life }, [f.stage, f.anchor, f.scan]),
     probe('sp_miner', `insansız hafif madenci: asteroide tutunur, kazar, ${air ? 'yükle geri gelip ısı kalkanı ve paraşütle kendi karonuza iner' : 'yükle yörüngeye döner'}; kalkış kademesi her seferde yenilenir`, f.kick, [feet, f.bay, f.anchor, f.drill, f.scan, f.chute, f.chute], known(f.shield)),

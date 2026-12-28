@@ -5,7 +5,7 @@
 import { TICK_SECONDS } from './constants';
 import { atan2Turns } from './dmath';
 import { luminosity } from './environment';
-import { bodyPositions, type Vec2 } from './orbit';
+import { bodyPositions, relativeOrbitPosition, type Vec2 } from './orbit';
 import { powerMode, type CraftKit, type FlightEnvironment, type Spaceflight } from './spaceflight';
 import type { CraftWork } from './spaceMining';
 import type { Body, GameState, Id, MaterialMap, Unit, VehicleLook } from './types';
@@ -47,6 +47,18 @@ export function positionsAt(bodies: readonly Body[], t: number): Map<Id, Vec2> {
   AT.set(bodies, { t, at });
   return at;
 }
+/** Position of one body: a flight looked at in advance asks for another moment every minute, the rest of the sky is not needed for that. */
+function placeAt(bodies: readonly Body[], body: Body, t: number): Vec2 {
+  const had = AT.get(bodies);
+  if (had?.t === t) return had.at.get(body.id)!;
+  const o = body.orbit;
+  if (!o) return { x: 0, y: 0 };
+  const p = relativeOrbitPosition(o, t);
+  const up = o.parentId === null ? undefined : bodies.find((b) => b.id === o.parentId);
+  if (!up) return p;
+  const q = placeAt(bodies, up, t);
+  return { x: q.x + p.x, y: q.y + p.y };
+}
 /** Starlight at a place, in units of one Sun at one Earth distance: 0 in the shadow of the body it flies round. */
 export function lightAt(bodies: readonly Body[], body: Body, position: Vec2, t: number): number {
   const at = body.kind === 'star' ? { x: 0, y: 0 } : positionsAt(bodies, t).get(body.id)!;
@@ -70,12 +82,12 @@ export function madeW(kit: CraftKit | undefined, bodies: readonly Body[], body: 
 export function meanW(kit: CraftKit | undefined, bodies: readonly Body[], body: Body, rKm: number, t: number): number {
   if (!kit || (!kit.sunW && !kit.coreW)) return 0;
   if (body.kind === 'star') return kit.coreW + kit.sunW * lumOf(bodies) * (AU_KM / rKm) ** 2;
-  const at = positionsAt(bodies, t).get(body.id)!;
+  const at = placeAt(bodies, body, t);
   const share = 1 - 2 * atan2Turns(body.radiusKm, Math.sqrt(Math.max(1, rKm * rKm - body.radiusKm * body.radiusKm)));
   return kit.coreW + kit.sunW * lumOf(bodies) * (AU_KM / magnitude(at)) ** 2 * share;
 }
 /** Starlight at a body as a share of one Sun at one Earth distance. */
-export const lightOf = (bodies: readonly Body[], body: Body, t: number): number => lumOf(bodies) * (AU_KM / Math.max(1, magnitude(positionsAt(bodies, t).get(body.id)!))) ** 2;
+export const lightOf = (bodies: readonly Body[], body: Body, t: number): number => lumOf(bodies) * (AU_KM / Math.max(1, magnitude(placeAt(bodies, body, t)))) ** 2;
 export const withPower = (env: FlightEnvironment, w: number): FlightEnvironment => (w > 0 ? { ...env, inputW: w } : env);
 
 // ---------------------------------------------------------------- life support

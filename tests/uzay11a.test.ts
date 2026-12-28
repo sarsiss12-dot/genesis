@@ -6,14 +6,14 @@ import { describe, expect, it } from 'vitest';
 import { createSave, loadSave } from '../src/persist/save';
 import { readyTemplates } from '../src/sim/design';
 import { abilityOf, best, lacksFor, nearTargets, offers } from '../src/sim/missionFit';
-import { liftoffIssue, planFor, returnOf, landingSite } from '../src/sim/missionOrders';
+import { homeSite, liftoffIssue, planFor, returnOf, landingSite } from '../src/sim/missionOrders';
 import { hashState, Session } from '../src/sim/session';
 import { dropBoost, validKit, validSpaceflight } from '../src/sim/spaceflight';
 import { climbFit, kitOf, spaceStats, spaceTemplates, withoutBoost, SPACE_TEMPLATES } from '../src/sim/spaceDesign';
 import { parkingKm } from '../src/sim/transfer';
 import { askMore, tileStore } from '../src/sim/stores';
 import { yardLab } from '../src/sim/yard';
-import type { Material, MaterialMap, VehicleStyle } from '../src/sim/types';
+import type { Body, Material, MaterialMap, VehicleStyle } from '../src/sim/types';
 import { spaceYard } from './spaceYard';
 
 const STYLES = ['mechanical', 'biological'] as const;
@@ -29,7 +29,7 @@ function world(style: VehicleStyle = 'mechanical', o: { mapped?: boolean; seed?:
   return { ...y, S, moon };
 }
 type W = ReturnType<typeof world>;
-const launch = (y: W, tpl: 'sp_orbit' | 'sp_land' | 'sp_lander' | 'sp_return') => {
+const launch = (y: W, tpl: 'sp_orbit' | 'sp_land' | 'sp_lander' | 'sp_return' | 'sp_home') => {
   const { bp, r, t } = y.design(tpl);
   expect(r).toMatchObject({ ok: true });
   // Declared: its bill and its propellant lie at the yard, whatever the small store of the fixture holds.
@@ -153,6 +153,32 @@ describe('UZA1.1 the take-off belly', () => {
     const back = returnOf(y.S, y.st, p.end, y.body);
     expect(back.ok).toBe(false);
     expect(liftoffIssue(y.S, me())).toBe(back.ok ? null : back.reason.replace('tek yön: ', ''));
+  });
+});
+
+describe('ASTEROİT-1 a craft that comes home to the ground', () => {
+  it.each(STYLES)('%s: to the orbit of the moon and down on an own tile, by ordinary orders', (style) => {
+    const y = world(style);
+    const me = launch(y, 'sp_home');
+    const fly = (body: Body, op: 'orbit' | 'land', sector?: number) => {
+      const p = planFor(y.S, y.st.id, me().id, { body: body.id, op, altitudeKm: parkingKm(body), ...(sector === undefined ? {} : { sector }) });
+      if (!p.ok) throw new Error(p.reason);
+      expect(y.send({ type: 'orbit', op: 'mission', unitId: me().id, atTick: y.S.tick, maxKg: p.usedKg + 5, nodes: p.nodes, goal: p.goal })).toMatchObject({ ok: true });
+      y.s.tick();
+      expect(y.until(() => !me().spaceflight!.mission && !me().spaceflight!.burn, 1200)).toBe(true);
+    };
+    fly(y.moon, 'orbit');
+    expect(me()).toMatchObject({ bodyId: y.moon.id });
+    const site = homeSite(y.st, me().spaceflight!, y.body)!;
+    fly(y.body, 'land', site);
+    expect(me()).toMatchObject({ bodyId: y.body.id, spaceflight: { landed: { sector: site }, result: { outcome: 'done' } } });
+    expect(y.body.sectors[site]!.owner).toBe(y.st.id);
+  });
+  it('is offered only where there is air, and asks for no composite', () => {
+    const y = world();
+    const t = spaceTemplates(y.S, y.st, y.body, 'mechanical').find((x) => x.id === 'sp_home')!;
+    expect(spaceStats({ ...t, style: 'mechanical' }).cost).not.toHaveProperty('composite');
+    expect(spaceTemplates(y.S, y.st, { ...y.body, atmosphereKm: 0 }, 'mechanical').some((x) => x.id === 'sp_home')).toBe(false);
   });
 });
 

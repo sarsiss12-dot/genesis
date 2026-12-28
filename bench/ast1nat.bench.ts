@@ -71,6 +71,7 @@ describe('ASTEROİT-1 natural mining runs', () => {
     let bp: number | null = null;
     let craft = 0;
     let crises = 0;
+    let others = 0;
     let negative = 0;
     let ended = '';
     let least = 1;
@@ -210,7 +211,9 @@ describe('ASTEROİT-1 natural mining runs', () => {
         const t0 = performance.now();
         for (const e of session.run(60)) {
           if (e.type === 'lifeCrisis' || e.type === 'colonyLost') crises++;
-          if (e.type === 'mineRun') {
+          // Other peoples dig on the same stone: theirs is counted apart.
+          if (e.type === 'mineRun' && e.stateId !== st.id) { if (e.what === 'delivered' && e.body === stone?.id) others += e.t; }
+          else if (e.type === 'mineRun') {
             if (e.what === 'delivered') { trips.push({ h, t: e.t, cargo: hold }); mark(`trip ${trips.length}`, h); }
             if (e.what === 'lost') ended = 'craft lost';
           }
@@ -227,6 +230,11 @@ describe('ASTEROİT-1 natural mining runs', () => {
     const left = stone ? tonnes() : {};
     const dug = Object.fromEntries(Object.keys(ground).map((r) => [r, ground[r]! - (left[r] ?? 0)]).filter(([, t]) => t));
     const inHold = S.units.find((u) => u.id === craft)?.craft?.cargo ?? col.yard?.ready.find((c) => c.id === craft)?.craft?.cargo ?? {};
+    // What the craft of other peoples have aboard from this stone right now.
+    const theirs = S.states.filter((x) => x.id !== st.id).flatMap((x) => (x.runs ?? []).filter((r) => r.to === stone?.id).map((r) => {
+      const c = S.units.find((u) => u.id === r.craft)?.craft ?? (x.life?.colonies ?? []).flatMap((k) => k.yard?.ready ?? []).find((k) => k.id === r.craft)?.craft;
+      return r.aboard ?? tonnesIn(c?.cargo);
+    })).reduce((a, b) => a + b, 0);
     const first = trips[0];
     const ores = [...new Set(trips.flatMap((t) => Object.keys(t.cargo)))] as Material[];
     const after = first ? book.filter((b) => b.h >= first.h - 1) : [];
@@ -236,7 +244,7 @@ describe('ASTEROİT-1 natural mining runs', () => {
     const line = {
       name, ended: ended || 'time over', days: Math.round(S.tick / 144) / 10, at, floating: own.some((s) => s.buildings.launchpad && isOcean(body, s)),
       stone: stone && { name: stone.name, what: familyName(stone), rock: rockClass(stone.traits!), radiusKm: Math.round(stone.radiusKm), far: Math.round(stone.orbit!.radiusKm) },
-      trips, dug, inHold, kgH: lode, delivered: trips.reduce<Record<string, number>>((a, t) => { for (const [m, x] of Object.entries(t.cargo)) a[m] = (a[m] ?? 0) + x!; return a; }, {}),
+      trips, dug, inHold, others, theirs, kgH: lode, delivered: trips.reduce<Record<string, number>>((a, t) => { for (const [m, x] of Object.entries(t.cargo)) a[m] = (a[m] ?? 0) + x!; return a; }, {}),
       ledger: Object.fromEntries(ores.map((m) => [m, { in: sum(after, m, 1), out: sum(after, m, -1), stock: col.stock[m] ?? 0 }])),
       product: made && { ...made, in: sum(after, made.material, 1) }, runLeft: st.runs?.[0], notes: notes.slice(-60), crises, negative, slowestHour: slow, heavyHours: heavy, population: own.reduce((a, s) => a + s.population, 0),
       stuck: col.yard?.orders[0] && { cost: col.yard.orders[0].cost, stock: Object.fromEntries(Object.keys(col.yard.orders[0].cost ?? {}).map((m) => [m, col.stock[m as Material] ?? 0])) }, replay: back,
@@ -248,6 +256,8 @@ describe('ASTEROİT-1 natural mining runs', () => {
     expect(negative).toBe(0);
     if (back !== null) expect(back).toBe(true);
     // The books close: what left the ground lies in a store or in the hold.
-    for (const r of new Set([...Object.keys(dug), ...Object.keys(line.delivered)]) as Set<Resource>) expect((line.delivered[r] ?? 0) + (inHold[r] ?? 0), r).toBe(dug[r] ?? 0);
+    if (!others && !theirs) for (const r of new Set([...Object.keys(dug), ...Object.keys(line.delivered)]) as Set<Resource>) expect((line.delivered[r] ?? 0) + (inHold[r] ?? 0), r).toBe(dug[r] ?? 0);
+    const all = (c: object) => Object.values(c).reduce((a: number, b) => a + (b as number), 0);
+    expect(all(line.delivered) + all(inHold) + others + theirs, 'tonnes of all peoples').toBe(all(dug));
   }, 900_000);
 });

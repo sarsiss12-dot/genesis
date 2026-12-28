@@ -16,7 +16,7 @@ import { parkingKm } from './transfer';
 import type { Body, GameState, PoliticalState, VehicleStyle } from './types';
 import type { Build } from './vehicles';
 
-export type Leg = { ok: true; leftKg: number; leftKms: number; /** Only a long ellipse, not the low circle asked for. */ wide?: true } | { ok: false; why: string };
+export type Leg = { ok: true; leftKg: number; leftKms: number; /** Only a long ellipse, not the low circle asked for. */ wide?: true; /** Comes down on own ground at home. */ lands?: true } | { ok: false; why: string };
 export interface Ability {
   /** Up from its own ground into a parking orbit by its own engine. */
   home: Leg;
@@ -59,7 +59,7 @@ export function abilityOf(state: GameState, st: PoliticalState, from: Body, d: S
   out.orbit = { ...legOf(go.end.s), ...(go.wide ? { wide: true as const } : {}) };
   out.outH = go.totalS / 3600;
   const home = returnOf(state, st, go.end, from);
-  out.orbitBack = back(home);
+  out.orbitBack = { ...back(home), ...(home.ok && home.lands !== undefined ? { lands: true as const } : {}) };
   if (home.ok) out.backH = home.hours;
   if (kit.drill && isSmall(target)) {
     const r = home;

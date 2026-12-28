@@ -10,7 +10,7 @@ import { isOcean } from '../src/sim/coords';
 import { deepScanCmd } from '../src/sim/advice';
 import { FIT } from '../src/sim/fits';
 import { LAUNCHER, launcherIssue, type LaunchMethod } from '../src/sim/launchers';
-import { landingSite, planFor, returnOf } from '../src/sim/missionOrders';
+import { homeSite, landingSite, planFor, returnOf } from '../src/sim/missionOrders';
 import { flightEnvironment, flightOrbit, flightStatus } from '../src/sim/spaceflight';
 import { bodyGm } from '../src/sim/physics';
 import { hashState, replay, Session } from '../src/sim/session';
@@ -26,6 +26,8 @@ import { DEFAULT_CONFIG } from '../src/sim/worldgen';
 const sea: SpeciesDesign = { ...structuredClone(DEFAULT_SPECIES), name: 'Su', biochem: 'silicon', solvent: 'methane', habitat: 'aquatic', anatomy: { ...DEFAULT_SPECIES.anatomy, fins: 2, legs: 0 } };
 const coast: SpeciesDesign = { ...structuredClone(DEFAULT_SPECIES), name: 'Bor', biochem: 'boron', solvent: 'ammonia', habitat: 'amphibious', anatomy: { ...DEFAULT_SPECIES.anatomy, fins: 2 } };
 const PROFILES = { land: { species: DEFAULT_SPECIES, seed: 'c' }, sea: { species: sea, seed: 's2' }, coast: { species: coast, seed: 's2' } };
+/** ASTEROİT-1: sp_home comes down on own ground, sp_return ends in the orbit of its home. */
+const comesBack = (t: SpaceTemplateId): boolean => t === 'sp_return' || t === 'sp_home';
 const TECHS = { mechanical: ['B_SOLAR'], biological: ['A_BIOMASS'] };
 type Case = { profile: keyof typeof PROFILES; style: VehicleStyle; population: number; via: LaunchMethod };
 const cases: Case[] = [];
@@ -64,7 +66,7 @@ describe('UZAY-ARAÇ-1 natural way into space', () => {
     const base = { type: 'space' as const, bodyId: body.id };
     send({ type: 'research', op: 'focus', focus: 'space' });
     send({ type: 'research', op: 'prio', focus: 'space' });
-    const need = [...TECHS[c.style], ...(c.via === 'rail' ? ['B_ALLOYS', 'B_SEPARATION'] : []), ...(d.fit ? [FIT.get(d.fit)!.tech] : []), ...(tpl === 'sp_return' ? ['B_MATERIALS', 'B_ALLOYS'] : []), 'C_ORBIT'];
+    const need = [...TECHS[c.style], ...(c.via === 'rail' ? ['B_ALLOYS', 'B_SEPARATION'] : []), ...(d.fit ? [FIT.get(d.fit)!.tech] : []), ...(comesBack(tpl) ? ['B_MATERIALS', 'B_ALLOYS'] : []), 'C_ORBIT'];
     let crises = 0;
     let negative = 0;
     let bp: number | null = null;
@@ -198,7 +200,7 @@ describe('UZAY-ARAÇ-1 natural way into space', () => {
               const site = landingSite(st, moon);
               if (site !== null && h > hoursAt.moonOrbit! + 4) {
                 const p = planFor(S, st.id, u.id, { body: moon.id, op: 'land', altitudeKm: parkingKm(moon), sector: site });
-                const back = p.ok && tpl === 'sp_return' ? returnOf(S, st, p.end, body) : null;
+                const back = p.ok && comesBack(tpl) ? returnOf(S, st, p.end, body) : null;
                 if (back && !back.ok) mark('turnedBack', h); // the card says it would not come home from the ground: it goes home from the orbit
                 else if (!p.ok) ended = `moon orbit, no landing: ${p.reason}`;
                 else send({ type: 'orbit', op: 'mission', unitId: u.id, atTick: S.tick, nodes: p.nodes, goal: p.goal });
@@ -208,16 +210,19 @@ describe('UZAY-ARAÇ-1 natural way into space', () => {
           if (s.landed && u.bodyId !== body.id) {
             if (hoursAt.landed === undefined) landing = { ...s.landed, fuelKg: Math.round(s.fuelKg), result: s.result };
             mark('landed', h);
-            if (tpl !== 'sp_return') ended = 'landed on the moon';
+            if (!comesBack(tpl)) ended = 'landed on the moon';
           }
           // The craft that comes back: up from the moon into the orbit of its home, then down on an own tile.
-          if (tpl === 'sp_return' && (hoursAt.landed ?? hoursAt.turnedBack) !== undefined && !s.mission && !s.burn) {
+          if (comesBack(tpl) && (hoursAt.landed ?? hoursAt.turnedBack) !== undefined && !s.mission && !s.burn) {
             if (s.landed && u.bodyId !== body.id) { if (!send({ type: 'orbit', op: 'liftoff', unitId: u.id, atTick: S.tick })) ended = 'on the moon, cannot rise'; else mark('rise', h); }
             else if (s.ascentS !== undefined) { /* still climbing */ }
             else if (s.landed) { mark('home', h); ended = 'landed at home again'; }
             else {
               const at = u.bodyId === body.id;
-              const p = planFor(S, st.id, u.id, at ? { body: body.id, op: 'land', altitudeKm: parkingKm(body), sector: landingSite(st, body) ?? own[0]!.index } : { body: body.id, op: 'orbit', altitudeKm: parkingKm(body) });
+              // ASTEROİT-1: the mission screen lands at home straight out of the way back too (into the air, no orbit first); else as before.
+              const down = { body: body.id, op: 'land', altitudeKm: parkingKm(body), sector: homeSite(st, s, body) ?? landingSite(st, body) ?? own[0]!.index } as const;
+              const straight = planFor(S, st.id, u.id, down);
+              const p = at || straight.ok ? straight : planFor(S, st.id, u.id, { body: body.id, op: 'orbit', altitudeKm: parkingKm(body) });
               if (!p.ok) ended = `${at ? 'home orbit' : 'on the moon'}, no way on: ${p.reason}`;
               else if (send({ type: 'orbit', op: 'mission', unitId: u.id, atTick: S.tick, maxKg: p.usedKg + 5, nodes: p.nodes, goal: p.goal })) { mark(at ? 'homeOrbit' : 'homeward', h); if (at) stay.fuelKg = Math.round(s.fuelKg); }
             }

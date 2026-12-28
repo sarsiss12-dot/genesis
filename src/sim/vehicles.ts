@@ -647,7 +647,7 @@ export function usableTemplate(state: GameState, st: PoliticalState, cls: Vehicl
 }
 
 /** Ready templates (design.ts): the standard one and its variants. */
-export const TEMPLATE_IDS = ['std', 'env', 'light', 'tough', 'range', 'solvent', 'rotor', 'jet', 'wide', 'sp_probe', 'sp_cargo', 'sp_lander', 'sp_capsule', 'sp_orbit', 'sp_land', 'sp_return', 'sp_scan', 'sp_miner'] as const;
+export const TEMPLATE_IDS = ['std', 'env', 'light', 'tough', 'range', 'solvent', 'rotor', 'jet', 'wide', 'sp_probe', 'sp_cargo', 'sp_lander', 'sp_capsule', 'sp_orbit', 'sp_land', 'sp_return', 'sp_home', 'sp_scan', 'sp_miner'] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 /** A design record as the host makes it: only choices come in; identity, automatic places and the seed are the simulation's. */
 export function newDesign(state: GameState, st: PoliticalState, d: { id: Id; rev: number; name: string; cls: VehicleClass; role: VehicleRole; parts: VehicleParts; seed?: number | undefined; mats?: VehicleMats; place?: VehiclePlaces; forms?: VehicleForms; pieces?: readonly DesignPiece[]; tpl?: string }): Blueprint {
