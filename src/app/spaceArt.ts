@@ -193,6 +193,7 @@ function module(p: Pen, id: string, w: number, h: number): void {
       return;
     case 'o_sac':
     case 'o_sac_l':
+    case 'o_stage':
       for (const k of id === 'o_sac' ? [-0.22, 0.22] : [-0.32, 0, 0.32]) {
         fill('rgba(240,214,140,0.95)', 'rgba(150,110,60,0.95)');
         ctx.beginPath();

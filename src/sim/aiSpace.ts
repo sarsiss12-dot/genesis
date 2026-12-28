@@ -43,9 +43,9 @@ export function spaceSteps(state: GameState, st: PoliticalState, col: Colony, f:
   if (craft || col.yard?.orders.length || !shops.length) return [];
   const plan = allDesigns(st.vehicles).find((b) => b.cls === 'space' && b.name === NAME);
   if (!plan) {
-    const t = spaceTemplates(state, st, body, styleOf(st)).find((x) => x.id === 'sp_probe');
+    const t = spaceTemplates(state, st, body, styleOf(st)).find((x) => x.id === 'sp_orbit');
     if (!t || t.issues.length) return [];
-    return [{ type: 'vehicle', op: 'design', name: NAME, cls: 'space', role: 'scout', parts: { ...t.parts }, tpl: 'sp_probe', ...(t.pieces ? { pieces: structuredClone(t.pieces) } : {}) }];
+    return [{ type: 'vehicle', op: 'design', name: NAME, cls: 'space', role: 'scout', parts: { ...t.parts }, tpl: 'sp_orbit', ...(t.pieces ? { pieces: structuredClone(t.pieces) } : {}) }];
   }
   return [...shops].sort((a, b) => Number(b === pad) - Number(a === pad)).map((q) => ({ ...at, op: 'build', sector: q.index, bp: plan.id }));
 }

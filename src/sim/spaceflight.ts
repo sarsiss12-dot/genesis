@@ -55,6 +55,16 @@ export interface CraftKit {
   /** People or living craft aboard, and stores for them (days for all of them). */
   crew: number;
   lifeDays: number;
+  /** UZAY-ARAÇ-1.1: a take-off belly still attached: its dry weight and tank (both counted in the craft's), its engine. */
+  boost?: { kg: number; tankKg: number; liftN: number; exhaustKms: number };
+}
+/** In orbit the belly is let go: what is left in it goes into the craft's own tank as far as there is room, the rest falls with it. */
+export function dropBoost(s: Spaceflight): Spaceflight {
+  const b = s.kit?.boost;
+  if (!b) return s;
+  const { boost: _b, ...kit } = s.kit!;
+  const tankKg = kit.tankKg - b.tankKg;
+  return { ...s, dryKg: s.dryKg - b.kg, fuelKg: Math.min(s.fuelKg, tankKg), kit: { ...kit, tankKg } };
 }
 
 export interface Burn {
@@ -182,11 +192,12 @@ export function flightEnvironment(body: Pick<Body, 'radiusKm' | 'surfaceKind' | 
 }
 
 const KIT_KEYS = ['thrustN', 'exhaustKms', 'liftN', 'tankKg', 'capWh', 'houseW', 'activeW', 'sunW', 'coreW', 'areaM2', 'chuteM2', 'legsKg', 'maxG', 'crew', 'lifeDays'] as const;
+const validBoost = (b: unknown, tankKg: number): boolean => rec(b) && Object.keys(b).length === 4 && num(b.kg, 1, 1e7) && num(b.tankKg, 0, tankKg) && num(b.liftN, 1, 1e12) && num(b.exhaustKms, 0.001, 100);
 export function validKit(value: unknown): value is CraftKit {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
   const k = value as Record<string, unknown>;
   return KIT_KEYS.every((x) => typeof k[x] === 'number' && Number.isFinite(k[x]) && (k[x] as number) >= 0 && (k[x] as number) <= 1e12)
-    && Object.keys(k).every((x) => (KIT_KEYS as readonly string[]).includes(x) || (['shield', 'relaunch', 'floats', 'living'].includes(x) && k[x] === true));
+    && Object.keys(k).every((x) => (KIT_KEYS as readonly string[]).includes(x) || (x === 'boost' && validBoost(k[x], k.tankKg as number)) || (['shield', 'relaunch', 'floats', 'living'].includes(x) && k[x] === true));
 }
 
 const rec = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);

@@ -21,7 +21,7 @@ import { kitRate } from './kits';
 import { heapRate } from './tailings';
 import { deepGain, modulesGain } from './fits';
 import { canCrossBuild } from './research';
-import { blockedReason, designOf } from './speciesRules';
+import { blockedReason, blockedText, designOf } from './speciesRules';
 import { buriedRead, VEIN_DEBIT_PER_SECTOR } from './veins';
 import { depthBand } from './geology';
 import { hasTech } from './researchState';
@@ -60,6 +60,24 @@ const key = (body: Body, layer: Layer, res: Resource, i: number) => `${body.id}:
 const ring = (a: number, b: number, n: number) => Math.min((a - b + n) % n, (b - a + n) % n);
 const raw = (body: Body, i: number, layer: Layer) => (layer === 'surface' ? body.sectors[i]!.surface : body.sectors[i]!.underground);
 
+/** Tiles a mine on this one works at, the own one first, then those beside it. */
+export function reachTiles(body: Body, sector: number): { sector: number; dist: number }[] {
+  const n = body.sectors.length;
+  const out: { sector: number; dist: number }[] = [];
+  for (let d = 0; d <= Math.min(MINE_REACH, Math.floor(n / 2)); d++) for (const i of new Set([(sector + d) % n, (sector - d + n) % n])) out.push({ sector: i, dist: d });
+  return out;
+}
+/** Why a tile gives a mine beside (or on) it nothing whatever lies there (null: open to it). The state's own knowledge only. */
+export function closedTile(state: GameState, st: PoliticalState, body: Body, i: number, dist: number, layer: Layer): string | null {
+  const q = body.sectors[i]!;
+  if (q.owner !== st.id) return 'karo sizin değil';
+  if (!layerAssayed(st, body.id, i, layer)) return layer === 'surface' ? 'yüzeyi analiz edilmedi' : 'yeraltı taranmadı';
+  if (dist > 0 && !canCrossBuild(st, isOcean(body, q) ? 'liquid' : 'land')) {
+    const why = blockedReason(designOf(state, st.id), body, q);
+    return why && blockedText(why);
+  }
+  return null;
+}
 /** Everything a mine on this tile may dig in one layer (ground truth, for the simulation; never shown as is). */
 export function digsOf(state: GameState, st: PoliticalState, body: Body, sector: number, layer: Layer): Dig[] {
   const n = body.sectors.length;
@@ -67,23 +85,19 @@ export function digsOf(state: GameState, st: PoliticalState, body: Body, sector:
   const out: Dig[] = [];
   const seen = new Set<string>();
   const near = (l: number[]) => l.sort((a, b) => ring(a, sector, n) - ring(b, sector, n) || a - b);
-  for (let d = 0; d <= Math.min(MINE_REACH, Math.floor(n / 2)); d++) {
-    for (const i of new Set([(sector + d) % n, (sector - d + n) % n])) {
-      if (!mine(i)) continue;
-      const q = body.sectors[i]!;
-      if (d > 0 && blockedReason(designOf(state, st.id), body, q) !== null && !canCrossBuild(st, isOcean(body, q) ? 'liquid' : 'land')) continue;
-      const map = raw(body, i, layer);
-      const here = body.veins?.filter((x) => x.layer === layer && x.sectors.includes(i));
-      for (const res of RESOURCES) {
-        const v = here?.find((x) => x.resource === res);
-        if (!((map[res] ?? 0) > 0) && !v) continue;
-        // KOMPLEKS-2.1: a vein below the reach of the tile's scan is not known, so nobody can work on it.
-        if (layer === 'underground' && !buriedRead(st, body, i, res)) continue;
-        const id = v ? `v${v.id}` : `${res}:${i}`;
-        if (seen.has(id)) continue;
-        seen.add(id);
-        out.push({ res, sector: i, dist: d, yield: Math.floor(((d ? NEIGHBOUR_YIELD : 1000) * gradeYield(v)) / 1000), ...(v ? { vein: v.id, ...(v.ore ? { ore: v.ore } : {}), dug: v.dug ?? 0 } : {}), members: near(v ? v.sectors.filter((x) => mine(x) && (layer === 'surface' || buriedRead(st, body, x, res))) : [i]) });
-      }
+  for (const { sector: i, dist: d } of reachTiles(body, sector)) {
+    if (closedTile(state, st, body, i, d, layer) !== null) continue;
+    const map = raw(body, i, layer);
+    const here = body.veins?.filter((x) => x.layer === layer && x.sectors.includes(i));
+    for (const res of RESOURCES) {
+      const v = here?.find((x) => x.resource === res);
+      if (!((map[res] ?? 0) > 0) && !v) continue;
+      // KOMPLEKS-2.1: a vein below the reach of the tile's scan is not known, so nobody can work on it.
+      if (layer === 'underground' && !buriedRead(st, body, i, res)) continue;
+      const id = v ? `v${v.id}` : `${res}:${i}`;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      out.push({ res, sector: i, dist: d, yield: Math.floor(((d ? NEIGHBOUR_YIELD : 1000) * gradeYield(v)) / 1000), ...(v ? { vein: v.id, ...(v.ore ? { ore: v.ore } : {}), dug: v.dug ?? 0 } : {}), members: near(v ? v.sectors.filter((x) => mine(x) && (layer === 'surface' || buriedRead(st, body, x, res))) : [i]) });
     }
   }
   return out;
@@ -136,6 +150,13 @@ export function mineRate(f: Pick<ColonyFlows, 'staffing' | 'efficiency'>, units:
   return Math.floor((base * yieldP) / 1000);
 }
 
+/** The same with everything of its colony and tile that slows it or helps: what the hour of a mine is reckoned with. */
+export function fullRate(col: Colony, sec: Sector, f: Pick<ColonyFlows, 'staffing' | 'efficiency'>, units: number, power: number, yieldP: number, fit: number, crew = 1000): number {
+  return Math.floor((mineRate(f, units, power, sec.damage, yieldP, fit) * kitRate(col, 'mine') * heapRate(col, sec.heap) * crew) / 1_000_000_000);
+}
+/** Tonnes a deposit gives in one hour whoever digs: shared veins have a limit per authorised tile. */
+export const hourQuota = (d: Pick<Dig, 'vein' | 'members'>): number => (d.vein === undefined ? Infinity : VEIN_DEBIT_PER_SECTOR * d.members.length);
+
 /** The hour of every mine of a colony, in tile order; `hour.stock`, `hour.rooms` and `hour.ledger` move along. */
 export function planMines(state: GameState, st: PoliticalState, body: Body, col: Colony, f: ColonyFlows, hour: HourInput): MinePlan[] {
   const out: MinePlan[] = [];
@@ -144,7 +165,6 @@ export function planMines(state: GameState, st: PoliticalState, body: Body, col:
   const taken: DigLedger = new Map();
   const risen = new Map<Id, number>();
   const short = basicShort(col, hour.stock);
-  const kit = kitRate(col, 'mine');
   const get = (m: DigLedger, k: string) => m.get(k) ?? 0;
   for (const sec of body.sectors) {
     if (sec.owner !== st.id || !((sec.buildings.mine ?? 0) + (sec.undergroundBuildings.mine ?? 0))) continue;
@@ -154,7 +174,7 @@ export function planMines(state: GameState, st: PoliticalState, body: Body, col:
       out.push(plan);
       const digs = digsOf(state, st, body, sec.index, layer);
       const left = (d: Dig, i: number) => Math.max(0, (raw(body, i, layer)[d.res] ?? 0) - get(taken, key(body, layer, d.res, i)));
-      const quota = (d: Dig) => (d.vein === undefined ? Infinity : Math.max(0, VEIN_DEBIT_PER_SECTOR * d.members.length - d.members.reduce((a, i) => a + get(hour.ledger, key(body, layer, d.res, i)), 0)));
+      const quota = (d: Dig) => (d.vein === undefined ? Infinity : Math.max(0, hourQuota(d) - d.members.reduce((a, i) => a + get(hour.ledger, key(body, layer, d.res, i)), 0)));
       const reserve = (d: Dig) => d.members.reduce((a, i) => a + left(d, i), 0);
       const avail = (d: Dig) => Math.min(reserve(d), quota(d));
       const own = layerAssayed(st, body.id, sec.index, layer);
@@ -165,9 +185,8 @@ export function planMines(state: GameState, st: PoliticalState, body: Body, col:
       const power = powerAt(hour.grid, sec.index, 'mine', layer);
       const yard = g.complex ?? groundId(sec.index);
       const room = () => hour.rooms.of(yard, sec.index);
-      const haul = heapRate(col, sec.heap);
       const crew = crewShare(col, 'mine', sec.index);
-      const rateOf = (y: number) => Math.floor((mineRate(f, g.units, power, sec.damage, y, g.rate) * kit * haul * crew) / 1_000_000_000);
+      const rateOf = (y: number) => fullRate(col, sec, f, g.units, power, y, g.rate, crew);
       const gapOf = (r: Resource, manual: boolean) => Math.max(0, (manual ? stockLimit(col, r, true) : wantOf(st, col, r)) - (hour.stock[r] ?? 0));
 
       let pick: Dig | null = null;

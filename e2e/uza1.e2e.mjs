@@ -3,7 +3,7 @@
 import { mkdir, readFile } from 'node:fs/promises';
 import { hours, start } from './v1.e2e.mjs';
 
-export const SHOTS = new URL('../docs/screenshots/UZAY-ARAC-1/', import.meta.url).pathname;
+export const SHOTS = new URL('../docs/screenshots/UZAY-ARAC-1-1/', import.meta.url).pathname;
 export const hud = (page, k) => page.evaluate((k) => { const g = window.__genesis.game; g.settings.hudScale = k; g.applyHudSettings(); }, k);
 /** The open panel or card stays inside the screen without sideways scrolling. */
 export const fits = (page, sel, width) => page.locator(sel).first().evaluate((e, width) => {
@@ -142,7 +142,10 @@ export async function runUza1b(browser, baseUrl, outDir, check) {
       }, techs);
       await role('space-design').waitFor();
       if (!(await role('space-templates').evaluate((e) => e.open))) await role('space-templates').locator('summary').tap();
-      say('four ready spacecraft are offered', (await role('space-template').count()) === 4, await role('space-templates').innerText());
+      say('six ready spacecraft are offered, the first probe no more', (await role('space-template').count()) === 6 && (await page.locator('[data-tpl="sp_probe"]').count()) === 0, await role('space-templates').innerText());
+      await role('space-job-try').tap();
+      await role('space-job-advice').waitFor();
+      say('tried for the home orbit: advice and what each of them can do', /Öneri .*sonda/i.test(await role('space-job-advice').innerText()) && (await role('space-ability').count()) === 6, await role('space-templates').innerText());
       await page.screenshot({ path: `${SHOTS}b-templates-${name}.png` });
       await page.locator(`[data-tpl="${tpl}"] [data-role="space-use-template"]`).tap();
       await tick();
@@ -407,6 +410,13 @@ export async function runUza1d(browser, baseUrl, outDir, check) {
       await role('mission-node-delete').last().tap();
       say('and taken out again', (await role('mission-node').count()) === count);
       await role('mission-way-economic').tap();
+      // People without a way back are sent only after a consent of its own.
+      if (await role('mission-risk').count()) {
+        say('two people without a way back: the order waits for a consent of its own', (await role('mission-apply').isDisabled()) && /kişilik ekibin dönüş yolu yok/.test(await role('mission-risk-row').innerText()), await role('mission').innerText());
+        await role('mission-risk-row').scrollIntoViewIfNeeded();
+        await shot('risk');
+        await role('mission-risk').check();
+      } else say('the crew can come back, or the card says nothing', /mümkün/.test(await role('mission-return').innerText()), await role('mission').innerText());
       if (width === 863) {
         await role('mission-fleet-member').first().check();
         await role('mission-fleet-plan').tap();
@@ -454,6 +464,7 @@ export async function runUza1d(browser, baseUrl, outDir, check) {
         const land = await role('mission-summary').innerText();
         say('the landing is worked out with its touchdown speed', /Home I s\d+, .* m\/s ile/.test(land), land);
         await shot('landing-plan');
+        if (await role('mission-risk').count()) await role('mission-risk').check();
         await role('mission-apply').tap();
         await tick();
         await minutes(60 * 48, 'u.spaceflight.land && u.altitudeKm < 6');
@@ -487,8 +498,8 @@ export async function runUza1d(browser, baseUrl, outDir, check) {
  */
 export async function runUzaNat(browser, baseUrl, outDir, check) {
   await mkdir(SHOTS, { recursive: true });
-  await Promise.all([[863, { seed: 'c', pop: 500000 }], [640, { seed: 's2', pop: 50000, sea: true }]].map(async ([width, c]) => {
-    const name = `${width}x360 ${c.sea ? 'sucul' : 'kara'}`;
+  await Promise.all([[863, { seed: 'c', pop: 500000 }], [640, { seed: 's2', pop: 50000, sea: true, bio: true }]].map(async ([width, c]) => {
+    const name = `${width}x360 ${c.sea ? 'sucul biyo' : 'kara mekanik'}`;
     const ctx = await browser.newContext({ viewport: { width, height: 360 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
     const page = await ctx.newPage();
     page.setDefaultTimeout(15000);
@@ -511,9 +522,11 @@ export async function runUzaNat(browser, baseUrl, outDir, check) {
       await run(`const go = (cmd) => g.session.submit({ issuer: g.player, cmd });
         go({ type: 'research', op: 'focus', focus: 'space' });
         for (const q of b.sectors) if (q.owner === st.id) go({ type: 'zone', bodyId: b.id, op: 'add', from: q.index, to: q.index, kind: 'mixed', auto: 'full', budget: 20000 });`);
+      const first = c.bio ? 'A_BIOMASS' : 'B_SOLAR';
       // 1. The way through the research by its own button.
-      for (const t of ['B_SOLAR', 'C_ORBIT']) {
+      for (const t of [first, 'C_ORBIT']) {
         if (await run(`return ${done(t)}`)) continue;
+        if (t !== first) await until('first', done(first), 20);
         await page.evaluate((t) => window.__genesis.game.toResearch(t), t);
         const go = page.locator('#module-panel').locator('[data-role="chain"], [data-role="start"], [data-role="queue"]').first();
         await go.tap();
@@ -522,34 +535,48 @@ export async function runUzaNat(browser, baseUrl, outDir, check) {
       await shot('chain');
       await until('research', done('C_LAUNCH'), 40);
       say('the launch research is done by the own people', await run(`return ${done('C_LAUNCH')}`), JSON.stringify(log));
-      // 2. A ready design, its pad and its assembly, from the one screen.
-      await until('solar', done('B_SOLAR'), 10);
+      // 2. The cheap probe first: a ready design, its pad and its assembly, from the one screen, into the first orbit.
       await page.evaluate(() => window.__genesis.game.toResearch('C_LAUNCH'));
       await role('tech-space').tap();
-      if (!(await role('space-templates').evaluate((e) => e.open))) await role('space-templates').locator('summary').tap();
-      await page.locator('[data-tpl="sp_probe"] [data-role="space-use-template"]').tap();
-      await tick();
+      const open = async () => { if (!(await role('space-templates').evaluate((e) => e.open))) await role('space-templates').locator('summary').tap(); };
       const pad = `${own}.some((q) => q.buildings.launchpad)`;
-      for (let d = 0; d < 40 && !(await run(`return ${pad}`)); d++) {
-        const b = role('space-build-launchpad-go');
-        if ((await b.count()) && !(await b.isDisabled())) { await b.tap(); await tick(); }
-        if (!(await run('return !!col.yard')) && !(await role('space-build').isDisabled())) { await role('space-build').tap(); await tick(); await shot('build'); }
-        await until('pad', pad, 1);
-      }
-      await until('built', 'col.yard?.ready.length', 40);
-      say('pad and probe are built from the own stock', (await run(`return ${pad} && col.yard.ready.length === 1`)) === true, JSON.stringify(log));
-      if (/rampası yok/.test(await role('space-launch-why').innerText().catch(() => ''))) {
-        await role('space-move').tap();
-        await role('space-move-go').tap();
+      const shop = c.bio ? 'biolab' : 'workshop';
+      /** From a ready design to a craft in its parking orbit; the taps are those of the one screen. */
+      const fly = async (tpl, key) => {
+        await page.locator(`[data-tpl="${tpl}"] [data-role="space-use-template"]`).tap();
         await tick();
-        await until('moved', '!col.yard.ready[0].move', 30);
-      }
-      await role('space-launch').tap();
-      await tick();
-      await until('launched', 'g.state.units.some((u) => u.spaceflight)', 30);
-      await until('orbit', 'g.state.units.some((u) => u.spaceflight && u.spaceflight.ascentS === undefined)', 1);
-      await page.evaluate(() => { window.__craft = window.__genesis.game.state.units.find((u) => u.spaceflight).id; });
-      say('it flies, and nothing went below zero', (await run(`return Object.values(col.stock).every((v) => v >= 0) && !g.state.units.find((u) => u.id === window.__craft).spaceflight.impact`)) === true, JSON.stringify(log));
+        const known = await run('return g.state.units.filter((u) => u.spaceflight).map((u) => u.id)');
+        let ordered = false;
+        for (let d = 0; d < 40 && !(ordered && (await run(`return ${pad}`))); d++) {
+          for (const r of [`space-build-${shop}-go`, 'space-build-launchpad-go']) {
+            const b = role(r);
+            if ((await b.count()) && !(await b.isDisabled())) { await b.tap(); await tick(); }
+          }
+          if (!ordered && !(await role('space-build').isDisabled())) { ordered = true; await role('space-build').tap(); await tick(); await shot(`${key.replace(" ", "-")}-build`); }
+          await until(`${key} pad`, pad, 1);
+        }
+        await until(`${key} built`, 'col.yard?.ready.length', 40);
+        say(`${key}: built from the own stock`, (await run(`return ${pad} && col.yard.ready.length === 1`)) === true, JSON.stringify(log));
+        if (/rampası yok/.test(await role('space-launch-why').innerText().catch(() => ''))) {
+          await role('space-move').tap();
+          await role('space-move-go').tap();
+          await tick();
+          await until(`${key} moved`, '!col.yard.ready[0].move', 30);
+        }
+        await role('space-launch').tap();
+        await tick();
+        const fresh = `g.state.units.find((u) => u.spaceflight && !${JSON.stringify(known)}.includes(u.id))`;
+        await until(`${key} launched`, `!!${fresh}`, 30);
+        await until(`${key} orbit`, `${fresh}?.spaceflight.ascentS === undefined`, 1);
+        const at = await run(`const u = ${fresh}; window.__craft = u.id; return { h: Math.round(u.altitudeKm), impact: !!u.spaceflight.impact, landed: !!u.spaceflight.landed, air: b.atmosphereKm }`);
+        say(`${key}: it flies above the air, and nothing went below zero`, !at.impact && !at.landed && at.h > at.air && (await run('return Object.values(col.stock).every((v) => v >= 0)')) === true, `${JSON.stringify(at)} ${JSON.stringify(log)}`);
+      };
+      await open();
+      await role('space-job-try').tap();
+      await role('space-job-advice').waitFor();
+      say('for the home orbit the cheap probe is advised', /Yörünge sondası/.test(await role('space-job-advice').innerText()), await role('space-job-advice').innerText());
+      await shot('advice');
+      await fly('sp_orbit', 'orbit probe');
       await role('space-open').first().tap();
       await shot('orbit');
       // 3. The moon the own observatory measures becomes a target, and only then.
@@ -561,6 +588,22 @@ export async function runUzaNat(browser, baseUrl, outDir, check) {
       }
       await until('measured', `st.sky?.[${moon}.id]?.level >= 3 && ${done('C_ORBIT')}`, 60);
       say('the own observatory measured the moon\'s orbit', await run(`return st.sky?.[${moon}.id]?.level >= 3`), JSON.stringify(log));
+      // Now the moon can be chosen as the job: the ready craft are flown there in advance, and the landing probe is a design of its own.
+      await page.evaluate(() => window.__genesis.game.toResearch('C_LAUNCH'));
+      await role('tech-space').tap();
+      await open();
+      await role('space-job-target').selectOption({ label: mname });
+      await role('space-job-land').tap();
+      await role('space-job-try').tap();
+      await role('space-job-advice').waitFor();
+      const seenGround = await run(`const m = ${moon}; return (st.mapped?.[m.id] ?? []).length + (st.known?.[m.id] ?? []).length`);
+      say(seenGround ? 'ground the own observatory has seen: the landing probe is advised' : 'ground nobody has seen: the advice says so instead of promising a landing', (seenGround ? /İniş sondası/ : /görülmedi/).test(await role(seenGround ? 'space-job-advice' : 'space-templates').innerText()), `${seenGround} ${await role('space-job-advice').innerText()}`);
+      await role('space-job-orbit').tap();
+      await role('space-job-advice').scrollIntoViewIfNeeded();
+      await shot('moon-advice');
+      await fly('sp_land', 'landing probe');
+      await role('space-open').last().tap();
+      await page.evaluate(() => window.__genesis.game.hudUi.focusUnit(window.__craft));
       await page.evaluate(() => { const g = window.__genesis.game; g.hudUi.cardKey = ''; g.hudUi.renderCard(); });
       if (!(await role('mission-target').isVisible().catch(() => false))) await role('mission-open').tap();
       await role('mission-target').selectOption({ label: mname });

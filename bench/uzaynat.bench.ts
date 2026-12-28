@@ -1,6 +1,7 @@
 /**
  * UZAY-ARAÇ-1 E: the whole way into space from an ordinary start: no gift of technology, stock or craft. The orders are those a
- * player has; the hours are the economy's. UZN_CASES picks cases, UZN_OUT writes a line per run.
+ * player has; the hours are the economy's. UZN_CASES picks cases, UZN_OUT writes a line per run; UZN_TPL is what the pad cases build
+ * (sp_probe, sp_orbit, sp_land, sp_return with its way home; sp_orbit gets the tanks the design screen offers for the moon if that is measured by then).
  */
 import { appendFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -9,16 +10,17 @@ import { isOcean } from '../src/sim/coords';
 import { deepScanCmd } from '../src/sim/advice';
 import { FIT } from '../src/sim/fits';
 import { LAUNCHER, launcherIssue, type LaunchMethod } from '../src/sim/launchers';
-import { landingSite, planFor } from '../src/sim/missionOrders';
+import { landingSite, planFor, returnOf } from '../src/sim/missionOrders';
 import { flightEnvironment, flightOrbit, flightStatus } from '../src/sim/spaceflight';
 import { bodyGm } from '../src/sim/physics';
 import { hashState, replay, Session } from '../src/sim/session';
 import { skyLevel } from '../src/sim/sky';
+import { offers } from '../src/sim/missionFit';
 import { spaceTemplates, type SpaceTemplateId } from '../src/sim/spaceDesign';
 import { DEFAULT_SPECIES, type SpeciesDesign } from '../src/sim/species';
 import { watchBooks } from '../src/sim/stores';
 import { parkingKm } from '../src/sim/transfer';
-import type { VehicleStyle } from '../src/sim/types';
+import type { Material, VehicleStyle } from '../src/sim/types';
 import { DEFAULT_CONFIG } from '../src/sim/worldgen';
 
 const sea: SpeciesDesign = { ...structuredClone(DEFAULT_SPECIES), name: 'Su', biochem: 'silicon', solvent: 'methane', habitat: 'aquatic', anatomy: { ...DEFAULT_SPECIES.anatomy, fins: 2, legs: 0 } };
@@ -44,7 +46,7 @@ describe('UZAY-ARAÇ-1 natural way into space', () => {
     const col = st.life!.colonies[0]!;
     const body = S.bodies.find((x) => x.id === col.bodyId)!;
     const moon = S.bodies.filter((b) => b.orbit?.parentId === body.id).sort((a, b) => a.orbit!.radiusKm - b.orbit!.radiusKm)[0];
-    const tpl: SpaceTemplateId = c.via === 'pad' ? 'sp_probe' : 'sp_capsule';
+    const tpl: SpaceTemplateId = c.via === 'pad' ? ((process.env.UZN_TPL ?? 'sp_probe') as SpaceTemplateId) : 'sp_capsule';
     const d = LAUNCHER[c.via];
     const hoursAt: Record<string, number> = {};
     const waits: Record<string, number> = {};
@@ -62,7 +64,7 @@ describe('UZAY-ARAÇ-1 natural way into space', () => {
     const base = { type: 'space' as const, bodyId: body.id };
     send({ type: 'research', op: 'focus', focus: 'space' });
     send({ type: 'research', op: 'prio', focus: 'space' });
-    const need = [...TECHS[c.style], ...(c.via === 'rail' ? ['B_ALLOYS', 'B_SEPARATION'] : []), ...(d.fit ? [FIT.get(d.fit)!.tech] : []), 'C_ORBIT'];
+    const need = [...TECHS[c.style], ...(c.via === 'rail' ? ['B_ALLOYS', 'B_SEPARATION'] : []), ...(d.fit ? [FIT.get(d.fit)!.tech] : []), ...(tpl === 'sp_return' ? ['B_MATERIALS', 'B_ALLOYS'] : []), 'C_ORBIT'];
     let crises = 0;
     let negative = 0;
     let bp: number | null = null;
@@ -78,7 +80,12 @@ describe('UZAY-ARAÇ-1 natural way into space', () => {
       if (at) send(cmd(at.index));
       else if (own[0]) send(cmd(own[0].index));
     };
-    watchBooks((x, why, m, t) => { if (x === col && why === 'probe') costs[m] = (costs[m] ?? 0) + t; });
+    /** UZN_FLOW=<material>: its tonnes by cause over the days between assembly and launch. */
+    const flow: Record<string, number> = {};
+    watchBooks((x, why, m, t) => {
+      if (x === col && why === 'probe') costs[m] = (costs[m] ?? 0) + t;
+      if (x === col && m === process.env.UZN_FLOW && hoursAt.assembled !== undefined && hoursAt.launched === undefined) flow[why] = (flow[why] ?? 0) + t;
+    });
     try {
       const max = 24 * Number(process.env.UZN_DAYS ?? 120);
       for (let h = 0; h < max && !ended; h++) {
@@ -100,6 +107,9 @@ describe('UZAY-ARAÇ-1 natural way into space', () => {
           if (c.via === 'rail') for (const [m, t] of [['highAlloy', 50], ['cell', 30], ['semiconductor', 20]] as const) {
             if (has(FIT.get('massDriver')!.tech) && (col.stock[m] ?? 0) < t && !(col.finals ?? []).some((o) => o.material === m)) send({ type: 'final', op: 'add', bodyId: body.id, material: m, count: t, prio: 2 });
           }
+          if (tpl === 'sp_return') for (const [m, t] of Object.entries(col.yard?.orders[0]?.cost ?? {}) as [Material, number][]) {
+            if ((col.stock[m] ?? 0) < t && !(col.finals ?? []).some((o) => o.material === m)) send({ type: 'final', op: 'add', bodyId: body.id, material: m, count: t, prio: 2 });
+          }
           // Titanium hides in iron ore: a separator on a refinery takes it out (the material card names it).
           if (c.via === 'rail' && has('B_SEPARATION')) {
             const plants = body.sectors.filter((q) => q.owner === st.id).flatMap((q) => (q.macro ?? []).flatMap((x) => x.modules.filter((m) => m.type === 'refinery').map((m) => ({ q, x, m }))));
@@ -119,9 +129,10 @@ describe('UZAY-ARAÇ-1 natural way into space', () => {
         if (moon && skyLevel(st, moon) >= 3) mark('moon measured', h);
         if (u) mark('launched', h);
         if (bp === null && has('C_LAUNCH') && need.every((t) => t === 'C_ORBIT' || has(t))) {
-          const t = spaceTemplates(S, st, body, c.style).find((x) => x.id === tpl)!;
+          const seen = moon && skyLevel(st, moon) >= 3 ? moon : null;
+          const t = (tpl === 'sp_orbit' ? offers(S, st, body, c.style, seen).map((x) => x.t) : spaceTemplates(S, st, body, c.style)).find((x) => x.id === tpl)!;
           const id = st.vehicles?.nextId ?? 1;
-          if (send({ type: 'vehicle', op: 'design', name: 'Sonda', cls: 'space', role: 'scout', parts: { ...t.parts }, tpl, ...(t.pieces ? { pieces: structuredClone(t.pieces) } : {}) })) bp = id;
+          if (send({ type: 'vehicle', op: 'design', name: 'Sonda', cls: 'space', role: 'scout', parts: { ...t.parts }, ...(t.mats ? { mats: { ...t.mats } } : {}), tpl, ...(t.pieces ? { pieces: structuredClone(t.pieces) } : {}) })) bp = id;
         }
         const shop = c.style === 'mechanical' ? 'workshop' : 'biolab';
         if (bp !== null && !own.some((s) => s.buildings[shop])) place(shop, h);
@@ -181,17 +192,36 @@ describe('UZAY-ARAÇ-1 natural way into space', () => {
                 planned = { dvKms: p.dvKms, hours: p.totalS / 3600 };
                 if (send({ type: 'orbit', op: 'mission', unitId: u.id, atTick: S.tick, maxKg: p.usedKg + 5, nodes: p.nodes, goal: p.goal })) mark('moonOrder', h);
               } else { wait(p.reason); ended = `orbit, moon out of reach: ${p.reason}`; }
+            } else if (hoursAt.turnedBack !== undefined) { /* on its way home, below */
             } else if (u.bodyId === moon.id) {
               mark('moonOrbit', h);
               const site = landingSite(st, moon);
               if (site !== null && h > hoursAt.moonOrbit! + 4) {
                 const p = planFor(S, st.id, u.id, { body: moon.id, op: 'land', altitudeKm: parkingKm(moon), sector: site });
-                if (!p.ok) ended = `moon orbit, no landing: ${p.reason}`;
+                const back = p.ok && tpl === 'sp_return' ? returnOf(S, st, p.end, body) : null;
+                if (back && !back.ok) mark('turnedBack', h); // the card says it would not come home from the ground: it goes home from the orbit
+                else if (!p.ok) ended = `moon orbit, no landing: ${p.reason}`;
                 else send({ type: 'orbit', op: 'mission', unitId: u.id, atTick: S.tick, nodes: p.nodes, goal: p.goal });
               }
-            } else if (hoursAt.moonOrder !== undefined && u.bodyId === body.id) ended = `mission ended: ${s.result?.outcome}`;
+            } else if (hoursAt.moonOrder !== undefined && u.bodyId === body.id && hoursAt.landed === undefined) ended = `mission ended: ${s.result?.outcome}`;
           }
-          if (s.landed) { mark('landed', h); landing = { ...s.landed, fuelKg: Math.round(s.fuelKg), result: s.result }; ended = 'landed on the moon'; }
+          if (s.landed && u.bodyId !== body.id) {
+            if (hoursAt.landed === undefined) landing = { ...s.landed, fuelKg: Math.round(s.fuelKg), result: s.result };
+            mark('landed', h);
+            if (tpl !== 'sp_return') ended = 'landed on the moon';
+          }
+          // The craft that comes back: up from the moon into the orbit of its home, then down on an own tile.
+          if (tpl === 'sp_return' && (hoursAt.landed ?? hoursAt.turnedBack) !== undefined && !s.mission && !s.burn) {
+            if (s.landed && u.bodyId !== body.id) { if (!send({ type: 'orbit', op: 'liftoff', unitId: u.id, atTick: S.tick })) ended = 'on the moon, cannot rise'; else mark('rise', h); }
+            else if (s.ascentS !== undefined) { /* still climbing */ }
+            else if (s.landed) { mark('home', h); ended = 'landed at home again'; }
+            else {
+              const at = u.bodyId === body.id;
+              const p = planFor(S, st.id, u.id, at ? { body: body.id, op: 'land', altitudeKm: parkingKm(body), sector: landingSite(st, body) ?? own[0]!.index } : { body: body.id, op: 'orbit', altitudeKm: parkingKm(body) });
+              if (!p.ok) ended = `${at ? 'home orbit' : 'on the moon'}, no way on: ${p.reason}`;
+              else if (send({ type: 'orbit', op: 'mission', unitId: u.id, atTick: S.tick, maxKg: p.usedKg + 5, nodes: p.nodes, goal: p.goal })) { mark(at ? 'homeOrbit' : 'homeward', h); if (at) stay.fuelKg = Math.round(s.fuelKg); }
+            }
+          }
         }
         for (const e of session.run(60)) if (e.type === 'lifeCrisis' || e.type === 'colonyLost') crises++;
         if (Object.values(col.stock).some((v) => (v ?? 0) < 0) || col.food < 0 || col.liquid < 0) negative++;
@@ -201,7 +231,7 @@ describe('UZAY-ARAÇ-1 natural way into space', () => {
     }
     const back = process.env.UZN_REPLAY ? hashState(replay(S.config, session.log, S.tick)) === session.hash() : null;
     const pad = hoursAt.launcher === undefined ? null : body.sectors.find((s) => s.owner === st.id && (s.buildings.launchpad || s.macro?.some((x) => x.modules.some((m) => m.type === d.host))));
-    const line = { name: nameOf(c), seed, ended: ended || 'time over', hours: S.tick / 60, at: hoursAt, moon: moon && { name: moon.name, radiusKm: Math.round(moon.radiusKm) }, planned, landing, costs, ...(STAY ? { stay } : {}), crises, negative, floating: pad ? isOcean(body, pad) : null, replay: back, waits: Object.fromEntries(Object.entries(waits).sort((a, b) => b[1] - a[1]).slice(0, 12)) };
+    const line = { name: nameOf(c), tpl, seed, ended: ended || 'time over', hours: S.tick / 60, at: hoursAt, moon: moon && { name: moon.name, radiusKm: Math.round(moon.radiusKm) }, planned, landing, costs, ...(STAY ? { stay } : {}), ...(process.env.UZN_FLOW ? { flow } : {}), ...(col.yard?.orders[0] ? { stuck: Object.fromEntries((Object.entries(col.yard.orders[0].cost ?? {}) as [Material, number][]).map(([m, t]) => [m, `${col.stock[m] ?? 0}/${t}`])), finals: col.finals } : {}), crises, negative, floating: pad ? isOcean(body, pad) : null, replay: back, waits: Object.fromEntries(Object.entries(waits).sort((a, b) => b[1] - a[1]).slice(0, 12)) };
     if (process.env.UZN_OUT) appendFileSync(process.env.UZN_OUT, `${JSON.stringify(line)}\n`);
     expect(negative).toBe(0);
     if (back !== null) expect(back).toBe(true);

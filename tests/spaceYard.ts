@@ -55,7 +55,7 @@ export function spaceYard(o: YardOpts = {}) {
   const design = (id: SpaceTemplateId, name: string = id) => {
     const t = spaceTemplates(s.state, st, body, style).find((x) => x.id === id)!;
     const bp = st.vehicles?.nextId ?? 1;
-    const r = send({ type: 'vehicle', op: 'design', name, cls: 'space', role: 'scout', parts: { ...t.parts }, tpl: id, ...(t.pieces ? { pieces: structuredClone(t.pieces) } : {}) });
+    const r = send({ type: 'vehicle', op: 'design', name, cls: 'space', role: 'scout', parts: { ...t.parts }, ...(t.mats ? { mats: { ...t.mats } } : {}), tpl: id, ...(t.pieces ? { pieces: structuredClone(t.pieces) } : {}) });
     s.tick();
     return { bp, r, t };
   };

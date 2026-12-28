@@ -25,6 +25,8 @@ interface Ui {
   msg: string;
   busy: boolean;
   edit: boolean;
+  /** The player agreed that the people aboard have no way back (asked anew for every way). */
+  risk: boolean;
   /** Slider: 0..1000 of the way. */
   slide: number;
   fleet: Set<Id>;
@@ -33,7 +35,7 @@ interface Ui {
 const UIS = new Map<Id, Ui>();
 export const missionUi = (id: Id): Ui => {
   let u = UIS.get(id);
-  if (!u) UIS.set(id, (u = { open: false, body: null, op: 'orbit', altitudeKm: null, sector: null, ways: [], chosen: 0, msg: '', busy: false, edit: false, slide: 0, fleet: new Set(), fleetRows: null }));
+  if (!u) UIS.set(id, (u = { open: false, body: null, op: 'orbit', altitudeKm: null, sector: null, ways: [], chosen: 0, msg: '', busy: false, edit: false, risk: false, slide: 0, fleet: new Set(), fleetRows: null }));
   return u;
 };
 
@@ -226,6 +228,7 @@ function work(c: MissionCtx, ui: Ui, body: Body): void {
   const { state, owner, unit } = c;
   const ask = askOf(ui, body);
   ui.ways = [];
+  ui.risk = false;
   ui.chosen = 0;
   ui.fleetRows = null;
   const eco = planFor(state, owner, unit.id, ask, 'economic');
@@ -252,7 +255,7 @@ function look(c: MissionCtx, ui: Ui, w: { style: Way['style']; nodes: FlightNode
   }
   const home = findBody(state, unit.craft?.home ?? state.homeBodyId) ?? null;
   const way: Way = { ...w, look: f };
-  if (plan && home && !f.end.s.impact) way.back = returnOf(state, st, f.end, home);
+  if ((plan || unit.spaceflight!.kit?.crew) && home && !f.end.s.impact) way.back = returnOf(state, st, f.end, home);
   ui.ways.push(way);
   ui.chosen = ui.ways.length - 1;
   show(c, ui);
@@ -286,7 +289,7 @@ function summary(box: HTMLElement, c: MissionCtx, w: Way): void {
   const bat = powerReport(end.s, 0);
   row('İtici', `${fmt(w.look.usedKg)} kg harcanır, ${fmt(end.s.fuelKg)} kg kalır${bat ? ` · batarya varışta %${fmt((100 * bat.wh) / bat.capWh)}` : ''}`, bat?.mode === 'flat', 'mission-fuel');
   if (end.s.life) row('Yaşam', end.s.life.health === 0 ? 'ekip varışa kadar yaşamaz' : `varışta ${fmt(end.s.life.days, 1)} günlük kumanya, sağlık %${fmt(end.s.life.health / 10)}`, end.s.life.health < 1000, 'mission-life');
-  if (w.back) row('Dönüş', w.back.ok ? `mümkün: ${kms(w.back.needKms)} gerekir, ${kms(w.back.leftKms)} artar (${spanText(3600 * w.back.hours)})` : w.back.reason, !w.back.ok && !!s.kit?.crew, 'mission-return');
+  if (w.back) row('Dönüş', w.back.ok && w.back.hours === 0 ? 'araç kendi dünyasında' : w.back.ok ? `mümkün: ${kms(w.back.needKms)} gerekir, ${kms(w.back.leftKms)} artar (${spanText(3600 * w.back.hours)})` : w.back.reason, !w.back.ok && !!s.kit?.crew, 'mission-return');
 }
 
 function slider(box: HTMLElement, c: MissionCtx, ui: Ui, w: Way): void {
@@ -366,8 +369,22 @@ function nodes(box: HTMLElement, c: MissionCtx, ui: Ui, w: Way, draw: () => void
 
 function confirm(box: HTMLElement, c: MissionCtx, ui: Ui, w: Way, draw: () => void, send: (cmd: Envelope['cmd']) => void): void {
   const { state, owner, unit } = c;
+  const crew = unit.spaceflight!.kit?.crew ?? 0;
+  const stuck = crew > 0 && !!w.back && !w.back.ok;
+  if (stuck) {
+    const l = el(box, 'label', 'warn', '', 'mission-risk-row');
+    const i = el(l, 'input', '', '', 'mission-risk');
+    i.type = 'checkbox';
+    i.checked = ui.risk;
+    l.append(` ${crew} kişilik ekibin dönüş yolu yok. Bu görevi yine de onaylıyorum.`);
+    i.onchange = () => {
+      ui.risk = i.checked;
+      ui.fleetRows = null;
+      draw();
+    };
+  } else if (w.back && !w.back.ok) el(box, 'p', 'hint', 'Tek yönlü insansız görev: araç geri gelmeyecek.', 'mission-oneway');
   const agreed = w.look.usedKg + Math.max(5, 0.05 * w.look.usedKg);
-  const cmdOf = (x: Way) => ({ type: 'orbit' as const, op: 'mission' as const, unitId: unit.id, atTick: state.tick, maxKg: agreed, nodes: x.nodes, ...(x.goal ? { goal: x.goal } : {}) });
+  const cmdOf = (x: Way) => ({ type: 'orbit' as const, op: 'mission' as const, unitId: unit.id, atTick: state.tick, maxKg: agreed, nodes: x.nodes, ...(x.goal ? { goal: x.goal } : {}), ...(ui.risk && x.back && !x.back.ok ? { risk: true as const } : {}) });
   button(box, 'mission-apply', unit.spaceflight!.mission ? 'Yeni planı onayla' : 'Görevi onayla', () => {
     let use = w;
     // The clock may have run past the first burn: worked out anew; only a clearly dearer way is asked again.
@@ -378,7 +395,10 @@ function confirm(box: HTMLElement, c: MissionCtx, ui: Ui, w: Way, draw: () => vo
         return draw();
       }
       const fast = w.style === 'fast';
+      const { risk } = ui;
       work(c, ui, body);
+      // The same goal by the same kind of way, later: what was agreed for the people aboard holds.
+      ui.risk = risk;
       const again = ui.ways.find((x) => x.style === (fast ? 'fast' : 'economic')) ?? ui.ways[0];
       if (!again) return draw();
       if (again.look.usedKg > agreed) {
@@ -395,7 +415,7 @@ function confirm(box: HTMLElement, c: MissionCtx, ui: Ui, w: Way, draw: () => vo
     send(cmdOf(use));
     UIS.delete(unit.id);
     showPreview(null);
-  }, w.look.result?.outcome === 'done' || (!w.goal && !w.look.end!.s.impact) ? null : 'bu düğümler hedefe götürmüyor');
+  }, w.look.result?.outcome === 'done' || (!w.goal && !w.look.end!.s.impact) ? (stuck && !ui.risk ? 'ekibin dönüşü yok: önce yukarıdaki kutuyu onaylayın' : null) : 'bu düğümler hedefe götürmüyor');
 }
 
 /** The same goal for other craft: each has its own way; the one with least to spare limits them all. */
@@ -429,11 +449,16 @@ function fleet(box: HTMLElement, c: MissionCtx, ui: Ui, w: Way, draw: () => void
       const ask = askOf(ui, body);
       const rows: (NonNullable<Ui['fleetRows']>[number] & { left: number })[] = [];
       for (const u of [unit, ...members]) {
-        const p = planFor(state, owner, u.id, ask, w.style as Style);
+        const way = planFor(state, owner, u.id, ask, w.style as Style);
+        // People without a way back are sent from their own card, where that is asked.
+        const home = way.ok && u.spaceflight!.kit?.crew ? findBody(state, u.craft?.home ?? u.bodyId) : undefined;
+        const back = home && way.ok ? returnOf(state, state.states.find((q) => q.id === owner), way.end, home) : null;
+        const alone = !!back && !back.ok;
+        const p = alone && !(u.id === unit.id && ui.risk) ? { ok: false as const, reason: 'ekibin dönüş yolu yok: kendi kartından ayrıca onaylayın' } : way;
         rows.push({
           id: u.id, name: c.name(u), left: p.ok ? dvLeft(p.end.s) : -1,
           text: p.ok ? `${kms(p.dvKms)} · varış ${spanText(p.totalS)} · kalan ${kms(dvLeft(p.end.s))}` : `gidemez: ${p.reason}`,
-          cmd: p.ok ? { type: 'orbit', op: 'mission', unitId: u.id, atTick: state.tick, maxKg: p.usedKg + Math.max(5, 0.05 * p.usedKg), nodes: p.nodes, goal: p.goal } : null,
+          cmd: p.ok ? { type: 'orbit', op: 'mission', unitId: u.id, atTick: state.tick, maxKg: p.usedKg + Math.max(5, 0.05 * p.usedKg), nodes: p.nodes, goal: p.goal, ...(alone ? { risk: true as const } : {}) } : null,
         });
       }
       const worst = rows.reduce((a, b) => (b.left < a.left ? b : a));

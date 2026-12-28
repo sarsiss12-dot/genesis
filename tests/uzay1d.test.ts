@@ -43,7 +43,8 @@ function orbiting(o: { seed?: string; tpl?: SpaceTemplateId; fuelT?: number; aro
   S.units.push(unit);
   const me = () => S.units.find((u) => u.id === unit.id)!;
   const plan = (body: Body, op: 'orbit' | 'land' = 'orbit', sector?: number, style: 'economic' | 'fast' = 'economic') => planFor(S, y.st.id, unit.id, { body: body.id, op, altitudeKm: parkingKm(body), ...(sector === undefined ? {} : { sector }) }, style);
-  const order = (p: Plan, more: object = {}) => y.send({ type: 'orbit', op: 'mission', unitId: unit.id, atTick: S.tick, maxKg: p.usedKg + 5, nodes: p.nodes, goal: p.goal, ...more });
+  // UZAY-ARAÇ-1.1: people sent where they cannot come back from are agreed to separately (uzay11a tests the refusal).
+  const order = (p: Plan, more: object = {}) => y.send({ type: 'orbit', op: 'mission', unitId: unit.id, atTick: S.tick, maxKg: p.usedKg + 5, nodes: p.nodes, goal: p.goal, ...(o.tpl === undefined || o.tpl === 'sp_lander' ? { risk: true as const } : {}), ...more });
   const body = (name: string) => S.bodies.find((b) => b.name === name)!;
   return { ...y, S, me, plan, order, body, unit };
 }

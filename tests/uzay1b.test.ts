@@ -52,7 +52,7 @@ describe('UZA1-02 modules', () => {
 
   it('machines and grown craft differ on real figures, and neither wins them all', () => {
     const y = spaceYard();
-    const of = (style: 'mechanical' | 'biological') => spaceTemplates(y.s.state, y.st, y.body, style).map((t) => spaceStats({ parts: t.parts, style, ...(t.pieces ? { pieces: t.pieces } : {}) }));
+    const of = (style: 'mechanical' | 'biological') => (['sp_probe', 'sp_cargo', 'sp_lander'] as const).map((id) => spaceTemplates(y.s.state, y.st, y.body, style).find((t) => t.id === id)!).map((t) => spaceStats({ parts: t.parts, style, ...(t.pieces ? { pieces: t.pieces } : {}) }));
     const [m, b] = [of('mechanical'), of('biological')];
     for (let i = 0; i < 3; i++) {
       expect(m[i]!.dvKms).toBeGreaterThan(b[i]!.dvKms);

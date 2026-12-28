@@ -203,10 +203,12 @@ export function useAt(col: Colony, sector: number, m: Material, t: number): numb
   return Math.max(0, t) - left;
 }
 
-/** What docks, reactors and laboratories on a tile lack: the next hour's loads bring it. Asked anew every hour. */
+/** What docks, reactors and laboratories on a tile need to have there: the next hour's loads bring what does not lie there yet. Asked anew every hour. */
 export function askAt(st: Pick<PoliticalState, 'id' | 'research'>, body: Body, col: Colony, sector: number, m: Material, t: number): void {
   if (t > 0 && body.sectors[sector]!.owner === st.id) addTo((tileStore(st, body, col, sector).call ??= {}), m, t);
 }
+/** The same for something that waits for `t` tonnes more than lie there (what lies there is not counted twice). */
+export const askMore = (st: Pick<PoliticalState, 'id' | 'research'>, body: Body, col: Colony, sector: number, m: Material, t: number): void => (t > 0 ? askAt(st, body, col, sector, m, t + Math.floor(tileStore(st, body, col, sector).stock[m] ?? 0)) : undefined);
 
 // ------------------------------------------------------------- carrier teams
 

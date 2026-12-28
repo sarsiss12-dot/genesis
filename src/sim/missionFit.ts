@@ -1,0 +1,106 @@
+/**
+ * UZAY-ARAÇ-1.1 A: what a design can really do before anything is built. It is filled at a pad of the state, flown up, planned
+ * to a target, set down there and back again with the very functions the orders use (preflight, planUnit, returnOf), and only
+ * with what the state knows. Getting there, landing and coming back are three questions with three answers.
+ */
+import { sectorCenter } from './coords';
+import { hasLife } from './craft';
+import { launchElevation } from './yard';
+import { landingSite, planUnit, returnOf, targets } from './missionOrders';
+import type { Fly } from './mission';
+import { timeAt } from './orbit';
+import { craftEnvironment, preflight, probeAtSite } from './probeFlight';
+import { climbFit, kitOf, sizesOf, spaceStats, spaceTemplates, type SpaceTemplate, type SpaceTemplateId } from './spaceDesign';
+import { availableDeltaV, type Spaceflight } from './spaceflight';
+import { parkingKm } from './transfer';
+import type { Body, GameState, PoliticalState, VehicleStyle } from './types';
+import type { Build } from './vehicles';
+
+export type Leg = { ok: true; leftKg: number; leftKms: number; /** Only a long ellipse, not the low circle asked for. */ wide?: true } | { ok: false; why: string };
+export interface Ability {
+  /** Up from its own ground into a parking orbit by its own engine. */
+  home: Leg;
+  /** Of a target (absent: none asked for): its orbit, back from there, its ground, back from there. */
+  orbit?: Leg;
+  orbitBack?: Leg;
+  land?: Leg;
+  landBack?: Leg;
+}
+type Spec = Pick<Build, 'parts' | 'style' | 'mats' | 'pieces'>;
+const legOf = (s: Spaceflight): Leg => ({ ok: true, leftKg: s.fuelKg, leftKms: availableDeltaV(s.dryKg, s.fuelKg, s.kit?.exhaustKms ?? 5) });
+
+/** Flies a full craft of this design from a sector of `from` (none: the first own one). `cargoKg` lies in its hold all the way. */
+export function abilityOf(state: GameState, st: PoliticalState, from: Body, d: Spec, target: Body | null, o: { cargoKg?: number; sector?: number } = {}): Ability {
+  const q = spaceStats(d);
+  const kit = kitOf(d);
+  const sec = from.sectors[o.sector ?? from.sectors.find((x) => x.owner === st.id)?.index ?? 0]!;
+  const cargoKg = o.cargoKg ?? 0;
+  if (cargoKg > q.cargoKg) return { home: { ok: false, why: `yük bölmesi ${Math.floor(q.cargoKg / 1000)} t alır: daha büyük bölme gerekir` } };
+  const s: Spaceflight = {
+    ...probeAtSite(from, sectorCenter(sec.index, from.sectors.length), launchElevation(from, sec), timeAt(state.tick)),
+    fuelKg: q.tankKg, dryKg: q.dryKg + cargoKg, powerWh: kit.capWh, kit, ...(hasLife(kit) ? { life: { days: kit.lifeDays, health: 1000 } } : {}),
+  };
+  const up = preflight(s, craftEnvironment(from, s));
+  if (!up.ok) return { home: { ok: false, why: climbFit(q, from, cargoKg).why ?? up.reason } };
+  const out: Ability = { home: legOf(up.parked) };
+  if (!target || target.id === from.id) return out;
+  const unit = { bodyId: from.id, spaceflight: up.parked };
+  const altitudeKm = parkingKm(target);
+  const back = (end: Fly): Leg => {
+    const r = returnOf(state, st, end, from);
+    return r.ok ? { ok: true, leftKg: 0, leftKms: r.leftKms } : { ok: false, why: r.reason };
+  };
+  const go = planUnit(state, st, unit, { body: target.id, op: 'orbit', altitudeKm });
+  if (!go.ok) return { ...out, orbit: { ok: false, why: go.reason } };
+  out.orbit = { ...legOf(go.end.s), ...(go.wide ? { wide: true as const } : {}) };
+  out.orbitBack = back(go.end);
+  const site = landingSite(st, target);
+  if (target.surfaceKind === 'rocky' && site === null) return { ...out, land: { ok: false, why: 'yüzeyi görülmedi: önce bir yörünge sondası haritalamalı' } };
+  const down = planUnit(state, st, unit, { body: target.id, op: 'land', altitudeKm, ...(site === null ? {} : { sector: site }) });
+  if (!down.ok) return { ...out, land: { ok: false, why: down.reason } };
+  out.land = legOf(down.end.s);
+  out.landBack = back(down.end);
+  return out;
+}
+
+export type Job = 'orbit' | 'land' | 'return';
+/** Whether a design does a job: the first thing that is missing, or null. Without a target the job is an orbit round home. */
+export function lacksFor(a: Ability, job: Job, target: boolean): string | null {
+  const legs = !target ? [a.home] : job === 'orbit' ? [a.home, a.orbit] : job === 'land' ? [a.home, a.orbit, a.land] : [a.home, a.orbit, a.orbitBack];
+  for (const l of legs) if (!l || !l.ok) return l?.why ?? 'hesaplanamadı';
+  return null;
+}
+/** Bodies an early probe may be meant for: measured ones that turn round the same body as home does, the nearest first. */
+export const nearTargets = (state: GameState, st: PoliticalState, from: Body): Body[] =>
+  targets(state, st).filter((b) => b.id !== from.id && b.orbit && (b.orbit.parentId === from.id || (from.orbit && b.id === from.orbit.parentId) || (from.orbit && b.orbit.parentId === from.orbit.parentId)))
+    .sort((a, b) => Number(b.orbit!.parentId === from.id) - Number(a.orbit!.parentId === from.id) || a.orbit!.radiusKm - b.orbit!.radiusKm || a.id - b.id);
+
+export interface Offer {
+  t: SpaceTemplate;
+  size: number;
+  ability: Ability;
+}
+/** Every ready craft with its tanks chosen for the target and what it then does, flown. The offer itself is `best`. */
+export function offers(state: GameState, st: PoliticalState, from: Body, style: VehicleStyle, target: Body | null, o: { cargoKg?: number; sector?: number } = {}): Offer[] {
+  const jobOf = (id: SpaceTemplateId): Job => (id === 'sp_land' ? 'land' : 'orbit');
+  return spaceTemplates(state, st, from, style).filter((t) => !t.retired).map((plain) => {
+    let hit: Offer | null = null;
+    const cargoKg = Math.min(o.cargoKg ?? 0, spaceStats({ ...plain, style }).cargoKg);
+    for (let size = 0; size < sizesOf(plain.id, style); size++) {
+      const t = spaceTemplates(state, st, from, style, { [plain.id]: size }).find((x) => x.id === plain.id)!;
+      const ability = abilityOf(state, st, from, { ...t, style }, target, { ...o, cargoKg });
+      // The first that does its job well, else the first that does it at all, else the first that gets up.
+      const rank = (a: Ability) => (!a.home.ok ? 0 : lacksFor(a, jobOf(t.id), !!target) ? 1 : a.orbit?.ok && a.orbit.wide ? 2 : 3);
+      if (!hit || rank(ability) > rank(hit.ability)) hit = { t, size, ability };
+      if (rank(ability) === 3) break;
+    }
+    return hit!;
+  });
+}
+/** The cheapest ready craft (work, then material) that does the job and can be built; null: none does. */
+export function best(list: readonly Offer[], job: Job, target: boolean, cargoKg = 0): Offer | null {
+  const cost = (x: Offer) => spaceStats({ ...x.t, style: styleOfTemplate(x.t) }).work;
+  const fit = list.filter((x) => !x.t.issues.length && spaceStats({ ...x.t, style: styleOfTemplate(x.t) }).cargoKg >= cargoKg && !lacksFor(x.ability, job, target));
+  return fit.sort((a, b) => cost(a) - cost(b))[0] ?? null;
+}
+const styleOfTemplate = (t: SpaceTemplate): VehicleStyle => (t.parts.hull?.startsWith('s_') ? 'mechanical' : 'biological');

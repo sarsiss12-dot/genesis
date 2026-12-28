@@ -41,6 +41,8 @@ export interface SpaceFig {
   /** People it keeps, and days of stores for them; a grown craft without people eats from the same stores. */
   crew?: number;
   days?: number;
+  /** A take-off belly: propellant with its own lift engine; it is let go once the craft is in orbit. */
+  boost?: true;
 }
 
 const S = (id: string, slot: VehicleSlot, style: VehicleStyle, name: string, cost: MaterialMap, work: number, sp: SpaceFig, extra: Partial<PartDef> = {}): PartDef =>
@@ -84,6 +86,7 @@ export const SPACE_PARTS: readonly PartDef[] = [
   S('o_sac_s', 'tank', B, 'Kapsül kesesi (12 t)', { biomass: 1 }, 70, { kg: 280, propKg: 12_000 }),
   S('o_sac', 'tank', B, 'İtici kesesi (40 t)', { biomass: 3 }, 120, { kg: 780, propKg: 40_000 }),
   S('o_sac_l', 'tank', B, 'Büyük itici kesesi (100 t)', { biomass: 6, carbon: 1 }, 240, { kg: 1750, propKg: 100_000 }),
+  S('o_stage', 'tank', B, 'Kalkış karnı (100 t, yörüngede kopar)', { biomass: 9, silicate: 1, carbon: 1 }, 600, { kg: 2620, propKg: 100_000, liftN: 2_800_000, exhaustKms: 4.7, boost: true }, { extra: true, tech: 'A_BIOMASS' }),
   S('o_pouch', 'tank', B, 'Yük kesesi (5 t)', { biomass: 2 }, 100, { kg: 420, cargoKg: 5000 }),
   S('o_eyes', 'sensor', B, 'Sinir düğümü ve gözler', { biomass: 1, components: 1 }, 80, { kg: 80, useW: 3 }, { sight: 0 }),
   S('o_keen', 'sensor', B, 'Kristal dev göz', { biomass: 2, ceramic: 1 }, 150, { kg: 240, useW: 16 }, { sight: 1, tech: 'C_OPTICS' }),
@@ -98,7 +101,7 @@ export const SPACE_PARTS: readonly PartDef[] = [
 /** Where a further module may be fixed (pieces.ts reads it into its own table). */
 export const SPACE_WORK: Readonly<Record<string, { slot: 'tank' | 'sensor' | 'protect' | 'drive' | 'power'; on: readonly MountSpot[] }>> = Object.fromEntries(
   ([
-    [['s_tank_s', 's_tank', 's_tank_l', 'o_sac_s', 'o_sac', 'o_sac_l'], 'tank', ['belly', 'top', 'side']],
+    [['s_tank_s', 's_tank', 's_tank_l', 'o_sac_s', 'o_sac', 'o_sac_l', 'o_stage'], 'tank', ['belly', 'top', 'side']],
     [['s_bay', 'o_pouch'], 'tank', ['top', 'belly', 'side']],
     [['s_eye', 's_scope', 'o_eyes', 'o_keen'], 'sensor', ['top', 'nose']],
     [['s_chute', 'o_veil'], 'protect', ['top', 'nose']],
@@ -118,6 +121,7 @@ export function spaceMount(part: string | undefined): Box | null {
       return { x: -130, y: -140, w: 440, h: 300 };
     case 's_tank_l':
     case 'o_sac_l':
+    case 'o_stage':
       return { x: -110, y: -190, w: 600, h: 400 };
     case 's_bay':
     case 'o_pouch':

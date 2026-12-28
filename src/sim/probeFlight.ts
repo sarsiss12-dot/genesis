@@ -4,7 +4,7 @@ import { cosTurns, sinTurns, TAU } from './dmath';
 import { rotationAt, type Vec2 } from './orbit';
 import { envOf, rhoAt } from './physics';
 import { stepManeuver } from './orbitManeuver';
-import { ASCENT_LIMIT_S, SHOT_LIMIT_S, flightEnvironment, flightOrbit, KG_PER_TONNE, scheduleBurn, stepFlight, type CraftKit, type FlightEnvironment, type Spaceflight } from './spaceflight';
+import { ASCENT_LIMIT_S, SHOT_LIMIT_S, flightEnvironment, flightOrbit, KG_PER_TONNE, dropBoost, scheduleBurn, stepFlight, type CraftKit, type FlightEnvironment, type Spaceflight } from './spaceflight';
 import type { Body } from './types';
 
 export const PROBE_DRY_KG = 6 * KG_PER_TONNE;
@@ -17,7 +17,7 @@ const magnitude = (v: Vec2) => Math.sqrt(v.x * v.x + v.y * v.y);
 const dot = (a: Vec2, b: Vec2) => a.x * b.x + a.y * b.y;
 
 /** Take-off engine of a craft: that of its design, or the first probe's. */
-const liftOf = (s: Pick<Spaceflight, 'kit'>) => ({ liftN: s.kit?.liftN || s.kit?.thrustN || PROBE_THRUST_N, exhaustKms: s.kit?.exhaustKms ?? PROBE_EXHAUST_KMS, maxG: s.kit?.maxG ?? Infinity });
+const liftOf = (s: Pick<Spaceflight, 'kit'>) => ({ liftN: s.kit?.boost?.liftN || s.kit?.liftN || s.kit?.thrustN || PROBE_THRUST_N, exhaustKms: s.kit?.boost?.exhaustKms ?? s.kit?.exhaustKms ?? PROBE_EXHAUST_KMS, maxG: s.kit?.maxG ?? Infinity });
 
 const ENVS = new WeakMap<Body, { air: ReturnType<typeof envOf>; env: FlightEnvironment }>();
 /** Gravity, ground and air of a body for a craft; asked for every craft every minute, so one answer per body and climate. */
@@ -127,7 +127,7 @@ function stepShot(initial: Spaceflight, env: FlightEnvironment): Spaceflight | n
       const free = { ...craft };
       delete free.ascentS;
       delete free.shot;
-      return stepFlight(free, env, TICK_SECONDS - time);
+      return stepFlight(entered ? dropBoost(free) : free, env, TICK_SECONDS - time);
     }
     const wait = untilInsertion(craft, env, orbit?.apoapsisKm ?? env.atmosphereTopKm);
     const dt = Math.min(TICK_SECONDS - time, Math.max(2, Math.floor(wait)));
@@ -154,7 +154,7 @@ export function stepProbe(initial: Spaceflight, env: FlightEnvironment): Spacefl
     if (entered || craft.fuelKg < 0.01 || craft.ascentS! >= ASCENT_LIMIT_S) {
       const coasting = { ...craft };
       delete coasting.ascentS;
-      return stepFlight(coasting, env, TICK_SECONDS - time);
+      return stepFlight(entered ? dropBoost(coasting) : coasting, env, TICK_SECONDS - time);
     }
     const guided = guidedBurn(craft, env, guidanceSeconds);
     const next = stepFlight(guided, env, guidanceSeconds);

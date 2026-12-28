@@ -16,6 +16,7 @@ import { FIT, fitKnown } from '../sim/fits';
 import { planFit } from '../sim/fitOrders';
 import { fitPicture } from './fitCard';
 import { spaceStats, spaceTemplates } from '../sim/spaceDesign';
+import { best, lacksFor, nearTargets, offers, type Ability, type Job, type Leg, type Offer } from '../sim/missionFit';
 import { TEMPLATE_LABEL } from '../sim/design';
 import { allDesigns, latest, lookOf, newBook, spaceDesigns, styleOf } from '../sim/vehicles';
 import type { Blueprint, Body, BuildingType, Colony, GameState, Id, Material, MaterialMap, PoliticalState, VehicleLook, VehicleStyle } from '../sim/types';
@@ -35,8 +36,15 @@ export interface SpaceUi {
   /** The comparison of the launch methods is unfolded. */
   ways: boolean;
   msg: string | null;
+  /** What the ready craft are tried for, and how they did (worked out on request, once a day of game time). */
+  target: Id | null;
+  job: Job;
+  cargoT: number;
+  tried: { key: string; list: Offer[] } | null;
+  /** The list of ready craft as the player left it (null: as it suits the state of the works). */
+  more: boolean | null;
 }
-export const newSpaceUi = (): SpaceUi => ({ site: null, moving: null, bp: null, loading: null, ways: false, msg: null });
+export const newSpaceUi = (): SpaceUi => ({ site: null, moving: null, bp: null, loading: null, ways: false, msg: null, target: null, job: 'orbit', cargoT: 0, tried: null, more: null });
 
 export interface SpaceCtx {
   state: GameState;
@@ -157,22 +165,32 @@ function design(root: HTMLElement, c: SpaceCtx, st: PoliticalState, body: Body, 
   const mine = spaceDesigns(st.vehicles);
   for (const b of mine) pick(b.id, `${b.name} r${b.rev}`);
   const more = el(s, 'details', 'sp-templates', '', 'space-templates');
-  more.open = ui.bp === null && !!st.life?.colonies.some((x) => x.yard?.ready.length || x.yard?.orders.length) && !mine.length;
+  more.open = ui.more ?? (ui.bp === null && !!st.life?.colonies.some((x) => x.yard?.ready.length || x.yard?.orders.length) && !mine.length);
+  // It stays as the player left it while a target is chosen and the craft are tried.
+  more.ontoggle = () => {
+    if (more.isConnected) ui.more = more.open;
+  };
   el(more, 'summary', '', 'Hazır uzay araçları ve kendi tasarımın');
   const style = styleOf(st);
-  for (const t of spaceTemplates(state, st, body, style)) {
-    const r = el(more, 'div', 'lp-row', '', 'space-template');
+  const tried = trial(more, c, st, body, style);
+  const pickOf = tried && best(tried, ui.job, ui.target !== null, 1000 * ui.cargoT);
+  if (tried) advice(more, state, tried, pickOf, ui);
+  for (const plain of spaceTemplates(state, st, body, style).filter((x) => !x.retired)) {
+    const offer = tried?.find((x) => x.t.id === plain.id);
+    const t = offer?.t ?? plain;
+    const r = el(more, 'div', `lp-row${offer && offer === pickOf ? ' active' : ''}`, '', 'space-template');
     r.dataset.tpl = t.id;
     const label = TEMPLATE_LABEL[t.id];
     el(r, 'b', '', label);
     el(r, 'small', 'hint', t.why);
+    if (offer) abilityLine(r, offer.ability);
     const taken = new Set(allDesigns(st.vehicles).map((b) => b.name.toLowerCase()));
     let name = label;
     for (let k = 2; taken.has(name.toLowerCase()); k++) name = `${label} ${k}`;
     const why = t.issues[0] ?? null;
     button(r, 'Bunu kullan', `${label}: hazır tasarımı kaydet ve seç`, () => {
       const id = state.states.find((x) => x.id === st.id)!.vehicles?.nextId ?? 1;
-      send({ type: 'vehicle', op: 'design', name, cls: 'space', role: 'scout', parts: { ...t.parts }, tpl: t.id, ...(t.pieces ? { pieces: structuredClone(t.pieces) } : {}) });
+      send({ type: 'vehicle', op: 'design', name, cls: 'space', role: 'scout', parts: { ...t.parts }, ...(t.mats ? { mats: { ...t.mats } } : {}), tpl: t.id, ...(t.pieces ? { pieces: structuredClone(t.pieces) } : {}) });
       if (!ui.msg) ui.bp = id;
       c.rerender();
     }, 'space-use-template', why);
@@ -196,6 +214,66 @@ function design(root: HTMLElement, c: SpaceCtx, st: PoliticalState, body: Body, 
   el(s, 'b', '', FIRST_PROBE);
   el(s, 'p', 'hint', 'Mürettebatsız, 6 t gövde + 67 t paketlenmiş itici. Kendi başına park yörüngesine çıkar; 8 kWh bataryası yaklaşık 3 ay yeter.');
   costRow(s, 'Malzeme', PROBE_COST, col.stock, 'space-cost', ` · ${PROBE_WORK} işçi-saat`);
+}
+
+const JOB: Record<Job, string> = { orbit: 'Yörünge', land: 'İniş', return: 'Gidip dönme' };
+/** What the ready craft are wanted for; each is flown there in advance when asked. Null: not tried yet. */
+function trial(p: HTMLElement, c: SpaceCtx, st: PoliticalState, body: Body, style: VehicleStyle): Offer[] | null {
+  const { state, ui } = c;
+  const near = nearTargets(state, st, body);
+  if (!near.some((b) => b.id === ui.target)) ui.target = null;
+  if (ui.target === null) ui.job = 'orbit';
+  const box = el(p, 'div', 'lp-row sp-job', '', 'space-job');
+  const label = el(box, 'label', '', 'Hedef ');
+  const sel = el(label, 'select', '', '', 'space-job-target');
+  for (const [id, name] of [['', `${body.name} yörüngesi`], ...near.map((b) => [String(b.id), b.name] as const)] as const) {
+    const o = el(sel, 'option', '', name);
+    o.value = id;
+    o.selected = id === String(ui.target ?? '');
+  }
+  sel.onchange = () => {
+    ui.target = sel.value ? Number(sel.value) : null;
+    c.rerender();
+  };
+  if (ui.target !== null) for (const j of Object.keys(JOB) as Job[]) {
+    const b = button(box, JOB[j], `Görev: ${JOB[j]}`, () => {
+      ui.job = j;
+      c.rerender();
+    }, `space-job-${j}`);
+    b.classList.toggle('active', ui.job === j);
+    b.setAttribute('aria-pressed', String(ui.job === j));
+  }
+  const load = el(el(box, 'label', '', 'Yük (t) '), 'input', '', '', 'space-job-cargo');
+  load.type = 'number';
+  load.min = '0';
+  load.max = '12';
+  load.value = String(ui.cargoT);
+  load.onchange = () => {
+    ui.cargoT = Number.isFinite(load.valueAsNumber) ? Math.max(0, Math.min(12, Math.round(load.valueAsNumber))) : 0;
+    c.rerender();
+  };
+  const moon = state.bodies.find((b) => b.id === ui.target);
+  const key = JSON.stringify([ui.target, ui.cargoT, Math.floor(state.tick / 1440), st.research?.done.length, moon && st.mapped?.[String(moon.id)]?.length, moon && st.known?.[String(moon.id)]?.length]);
+  button(box, 'Hazır araçları dene', 'Hazır araçları bu görev için önceden uçur', () => {
+    ui.tried = { key, list: offers(state, st, body, style, moon ?? null, { cargoKg: 1000 * ui.cargoT }) };
+    c.rerender();
+  }, 'space-job-try');
+  if (!near.length) el(p, 'small', 'hint', 'Yörüngesi ölçülmüş yakın bir gövde yok: gözlemevi bir uyduyu ölçünce hedef olarak seçilir.', 'space-job-none');
+  return ui.tried?.key === key ? ui.tried.list : null;
+}
+function advice(p: HTMLElement, state: GameState, tried: Offer[], pick: Offer | null, ui: SpaceUi): void {
+  const to = findBody(state, ui.target ?? -1);
+  const what = to ? `${to.name}: ${JOB[ui.job].toLocaleLowerCase('tr')}` : 'ev yörüngesi';
+  if (pick) return void el(p, 'p', 'hint', `Öneri (${what}): ${TEMPLATE_LABEL[pick.t.id]}. Yapılabilenler içinde en az işle bu görevi başaran.`, 'space-job-advice');
+  // The one that comes nearest says what is missing: a research, a module or propellant.
+  const able = tried.find((x) => !lacksFor(x.ability, ui.job, !!to));
+  const near = able ?? tried.find((x) => x.t.id === (ui.job === 'land' ? 'sp_land' : ui.job === 'return' ? 'sp_return' : 'sp_orbit'))!;
+  el(p, 'p', 'vp-warn', `Bu görevi (${what}${ui.cargoT ? `, ${ui.cargoT} t yük` : ''}) şimdi yapabilecek hazır araç yok. ${TEMPLATE_LABEL[near.t.id]}: ${lacksFor(near.ability, ui.job, !!to) ?? near.t.issues[0] ?? 'yük bölmesi bu yükü almaz'}.`, 'space-job-advice');
+}
+function abilityLine(p: HTMLElement, a: Ability): void {
+  const say = (name: string, l: Leg | undefined): string | null => (l ? `${l.ok ? '✓' : '✗'} ${name}${l.ok ? (l.wide ? ' (uzun elips)' : '') : `: ${l.why}`}` : null);
+  const back = a.landBack?.ok ? '✓ iner ve döner' : a.orbitBack?.ok ? `✓ yörüngeden döner${a.land?.ok ? '; inerse tek yön' : ''}` : a.orbit?.ok ? '→ tek yön: geri dönmez' : null;
+  el(p, 'small', a.home.ok ? 'hint' : 'vp-warn', [say('ev yörüngesi', a.home), say('hedef yörüngesi', a.orbit), say('iniş', a.land), back].filter(Boolean).join(' · '), 'space-ability');
 }
 
 const chips = (p: HTMLElement, s: SpaceSite, style: VehicleStyle): void => {

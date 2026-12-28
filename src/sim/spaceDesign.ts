@@ -38,6 +38,8 @@ export interface SpaceStats {
   maxG: number;
   areaM2: number;
   living: boolean;
+  /** A take-off belly: weight, propellant and engine of its own (both counted above). */
+  boost?: NonNullable<CraftKit['boost']>;
   /** Dry material (t) and worker-hours; the propellant is filled in at the pad. */
   cost: MaterialMap;
   work: number;
@@ -90,7 +92,8 @@ export function spaceStats(d: Spec, q: Quality4 = NOMINAL): SpaceStats {
       s.areaM2 = sp.areaM2!;
       if (def) strength = def.strength;
     }
-    if (sp.exhaustKms) {
+    if (sp.boost) s.boost = { kg: Math.round((sp.kg * (def ? def.mass / 1000 : 1) * q[0]) / 1000), tankKg: sp.propKg!, liftN: sp.liftN!, exhaustKms: sp.exhaustKms! };
+    else if (sp.exhaustKms) {
       s.burns = sp.burns!;
       s.exhaustKms = sp.exhaustKms;
       s.liftN = sp.liftN!;
@@ -105,19 +108,33 @@ export function spaceStats(d: Spec, q: Quality4 = NOMINAL): SpaceStats {
   s.sunW = Math.round((s.sunW * 1000) / Math.max(500, q[3]));
   // Organs that keep a grown craft alive draw their own little share; nobody aboard means nobody fed but the craft.
   if (s.living) s.useW += 4;
-  s.dvKms = availableDeltaV(s.dryKg, s.tankKg, s.exhaustKms);
-  s.dvLoadedKms = availableDeltaV(s.dryKg + s.cargoKg, s.tankKg, s.exhaustKms);
+  s.dvKms = dvFull(s, 0);
+  s.dvLoadedKms = dvFull(s, s.cargoKg);
   const bill = designStats(d);
   s.cost = bill.cost;
   s.work = bill.work;
   return s;
+}
+/** The picture of a craft whose take-off belly fell away. */
+export function withoutBoost<T extends { pieces?: DesignPiece[] }>(look: T): T {
+  const { pieces, ...rest } = look;
+  const left = pieces?.filter((p) => !PART.get(p.part)?.sp?.boost);
+  return { ...rest, ...(left?.length ? { pieces: left } : {}) } as T;
+}
+/** Speed change of a full tank; with a take-off belly, first its propellant and then, without its weight, the rest. */
+export function dvFull(s: Pick<SpaceStats, 'dryKg' | 'tankKg' | 'exhaustKms' | 'boost'>, cargoKg: number): number {
+  const b = s.boost;
+  const dry = s.dryKg + cargoKg;
+  if (!b) return availableDeltaV(dry, s.tankKg, s.exhaustKms);
+  const own = s.tankKg - b.tankKg;
+  return availableDeltaV(dry + own, b.tankKg, b.exhaustKms) + availableDeltaV(dry - b.kg, own, s.exhaustKms);
 }
 export function kitOf(d: Spec, q?: Quality4): CraftKit {
   const s = spaceStats(d, q);
   return {
     thrustN: s.thrustN, exhaustKms: s.exhaustKms, liftN: s.liftN, tankKg: s.tankKg, capWh: s.capWh, houseW: s.useW, activeW: s.useW + 280, sunW: s.sunW, coreW: s.coreW,
     areaM2: s.areaM2, chuteM2: s.chuteM2, legsKg: s.legsKg, maxG: s.maxG, crew: s.crew, lifeDays: s.lifeDays,
-    ...(s.shield ? { shield: true as const } : {}), ...(s.floats ? { floats: true as const } : {}), ...(s.living ? { living: true as const } : {}), ...(s.liftN > 0 && s.legsKg > 0 ? { relaunch: true as const } : {}),
+    ...(s.boost ? { boost: s.boost } : {}), ...(s.shield ? { shield: true as const } : {}), ...(s.floats ? { floats: true as const } : {}), ...(s.living ? { living: true as const } : {}), ...(s.liftN > 0 && s.legsKg > 0 ? { relaunch: true as const } : {}),
   };
 }
 
@@ -131,6 +148,7 @@ export function spaceFlaws(d: Spec): { at: 'hull' | 'drive' | 'power' | 'tank' |
   const start = s.dryKg + s.tankKg + s.cargoKg;
   if (!s.tankKg) out.push({ at: 'tank', text: 'itici deposu yok: motor yakacak bir şey bulamaz' });
   if (start > s.ratedKg) out.push({ at: 'hull', text: `gövde ${t(s.ratedKg)} t kalkış ağırlığına dayanır, tasarım ${t(start)} t: basınçlı gövde, daha sağlam sınıf veya daha küçük depo seçin` });
+  if (modules(d).filter((m) => m.sp.boost).length > 1) out.push({ at: 'tank', text: 'bir araç tek kalkış karnı taşır' });
   if (d.style === 'biological' && !parts.life) out.push({ at: 'life', text: 'canlı araç besin döngüsü ister' });
   if (s.crew && !modules(d).some((m) => m.sp.sealed)) out.push({ at: 'life', text: 'mürettebat için basınçlı gövde gerekir' });
   if (d.pieces?.some((x) => PART.get(x.part)?.sp?.wh !== undefined) && !parts.power) out.push({ at: 'power', text: 'önce güç yuvasını doldurun' });
@@ -147,54 +165,77 @@ export interface PlanetFit {
   why: string | null;
 }
 /** Whether a full craft gets from the ground of a body into a parking orbit on its own engine. An estimate; the pad flies it through. */
-export function climbFit(s: Pick<SpaceStats, 'dryKg' | 'tankKg' | 'liftN' | 'exhaustKms'>, body: Body, cargoKg = 0): PlanetFit {
+export function climbFit(s: Pick<SpaceStats, 'dryKg' | 'tankKg' | 'liftN' | 'exhaustKms' | 'boost'>, body: Body, cargoKg = 0): PlanetFit {
   const gm = bodyGm(body);
   const g = (1000 * gm) / (body.radiusKm * body.radiusKm);
   const r = body.radiusKm + Math.max(20, body.atmosphereKm) + 100;
   const needKms = Math.sqrt(gm / r) * 1.06 + (body.atmosphereKm > 0 ? 1.1 : 0.15) * Math.sqrt(g / G0);
   const m0 = s.dryKg + s.tankKg + cargoKg;
-  const lift = s.liftN / (m0 * g);
-  const dv = availableDeltaV(s.dryKg + cargoKg, s.tankKg, s.exhaustKms);
-  const why = lift <= 1.3 ? (s.liftN ? `kalkış itkisi az (ağırlığının ${lift.toFixed(1)} katı, 1,3 gerekir)` : 'motoru yerden kalkamaz: kapsül rampası veya elektromanyetik fırlatıcı gerekir') : dv < needKms ? `yörüngeye ${needKms.toFixed(1)} km/s gerekir, ${dv.toFixed(1)} var` : null;
+  const liftN = s.boost?.liftN ?? s.liftN;
+  const lift = liftN / (m0 * g);
+  const dv = dvFull(s, cargoKg);
+  const why = lift <= 1.3 ? (liftN ? `kalkış itkisi az (ağırlığının ${lift.toFixed(1)} katı, 1,3 gerekir)` : 'motoru yerden kalkamaz: kapsül rampası veya elektromanyetik fırlatıcı gerekir') : dv < needKms ? `yörüngeye ${needKms.toFixed(1)} km/s gerekir, ${dv.toFixed(1)} var` : null;
   return { needKms, lift, ok: why === null, why };
 }
 
 // ---------------------------------------------------------------- templates
 
-export const SPACE_TEMPLATES = ['sp_probe', 'sp_cargo', 'sp_lander', 'sp_capsule'] as const;
+export const SPACE_TEMPLATES = ['sp_orbit', 'sp_land', 'sp_return', 'sp_cargo', 'sp_lander', 'sp_capsule', 'sp_probe'] as const;
 export type SpaceTemplateId = (typeof SPACE_TEMPLATES)[number];
 export interface SpaceTemplate {
   id: SpaceTemplateId;
   parts: VehicleParts;
+  mats?: VehicleMats;
   pieces?: DesignPiece[];
   why: string;
   issues: string[];
   score: number;
   unfit: string | null;
+  /** The first probe with legs: designs, orders and craft made of it go on, it is offered no more (sp_orbit and sp_land do its two jobs). */
+  retired?: true;
 }
 const FAMILY = {
-  mechanical: { frame: 's_frame', tough: 's_tough', kick: 's_kick', sealed: 's_sealed', small: 's_engine', big: ['s_engine_l', 's_engine'], sun: ['s_solar', 's_cells'], cell: 's_cells', tankS: 's_tank_s', tankL: 's_tank_l', bay: 's_bay', eye: 's_eye', chute: 's_chute', legs: 's_legs', shield: ['s_shield', 's_plate'], cabin: 's_cabin', life: undefined },
-  biological: { frame: 'o_shell', tough: 'o_spore', kick: 'o_siphon', sealed: 'o_womb', small: 'o_jet', big: ['o_jet_l', 'o_jet'], sun: ['o_leaf', 'o_fat'], cell: 'o_fat', tankS: 'o_sac_s', tankL: 'o_sac_l', bay: 'o_pouch', eye: 'o_eyes', chute: 'o_veil', legs: 'o_limbs', shield: ['o_char'], cabin: 'o_nest', life: 'o_gut' },
+  mechanical: { frame: 's_frame', tough: 's_tough', kick: 's_kick', sealed: 's_sealed', small: 's_engine', big: ['s_engine_l', 's_engine'], sun: ['s_solar', 's_cells'], cell: 's_cells', tankS: 's_tank_s', tank: 's_tank', tankL: 's_tank_l', bay: 's_bay', eye: 's_eye', chute: 's_chute', legs: 's_legs', shield: ['s_shield', 's_plate'], cabin: 's_cabin', life: undefined },
+  biological: { frame: 'o_shell', tough: 'o_spore', kick: 'o_siphon', sealed: 'o_womb', small: 'o_jet', big: ['o_jet_l', 'o_jet'], sun: ['o_leaf', 'o_fat'], cell: 'o_fat', tankS: 'o_sac_s', tank: 'o_sac', tankL: 'o_sac_l', bay: 'o_pouch', eye: 'o_eyes', chute: 'o_veil', legs: 'o_limbs', shield: ['o_char'], cabin: 'o_nest', life: 'o_gut' },
 } as const;
-/** The ready spacecraft of a people: a probe, a carrier, a crewed lander. Parts it cannot make yet fall back to plainer ones. */
-export function spaceTemplates(state: GameState, st: PoliticalState, body: Body | null | undefined, style: VehicleStyle): SpaceTemplate[] {
+/** Tanks of the two probes from small to large: the target decides (missionFit.ts flies them), else the smallest that gets up. */
+const TANKS: Readonly<Record<VehicleStyle, { sp_orbit: readonly (readonly string[])[]; sp_land: readonly (readonly string[])[] }>> = {
+  mechanical: { sp_orbit: [['s_tank'], ['s_tank', 's_tank_s'], ['s_tank', 's_tank'], ['s_tank_l']], sp_land: [['s_tank_l'], ['s_tank_l', 's_tank_s', 's_tank_s']] },
+  biological: { sp_orbit: [['o_sac'], ['o_sac', 'o_sac_s'], ['o_sac', 'o_sac'], ['o_sac_l']], sp_land: [['o_sac_s', 'o_stage'], ['o_sac_s', 'o_stage', 'o_sac_s']] },
+};
+export const sizesOf = (id: SpaceTemplateId, style: VehicleStyle): number => (id === 'sp_orbit' || id === 'sp_land' ? TANKS[style][id].length : 1);
+/** The ready spacecraft of a people, each for one job. Parts it cannot make yet fall back to plainer ones. */
+export function spaceTemplates(state: GameState, st: PoliticalState, body: Body | null | undefined, style: VehicleStyle, sizes: Partial<Record<SpaceTemplateId, number>> = {}): SpaceTemplate[] {
   const f = FAMILY[style];
   const known = (ids: readonly string[]) => ids.find((id) => !PART.get(id)!.tech || st.research?.done.includes(PART.get(id)!.tech!)) ?? ids[ids.length - 1]!;
   const sun = known(f.sun);
   const life = f.life ? { life: f.life } : {};
-  const make = (id: SpaceTemplateId, why: string, parts: VehicleParts, extra: string[]): SpaceTemplate => {
+  const make = (id: SpaceTemplateId, why: string, parts: VehicleParts, extra: readonly string[], mats?: VehicleMats): SpaceTemplate => {
     let pieces: DesignPiece[] = [];
     for (const part of extra) pieces = putPart({ parts, style, pieces }, part) ?? pieces;
-    const d = { parts, style, ...(pieces.length ? { pieces } : {}) };
+    if (mats?.tank) pieces = pieces.map((p) => (PART.get(p.part)?.sp?.propKg ? { ...p, mat: mats.tank! } : p));
+    const d = { parts, style, ...(mats ? { mats } : {}), ...(pieces.length ? { pieces } : {}) };
     const fit = body ? climbFit(spaceStats(d), body) : null;
-    return { id, parts, ...(pieces.length ? { pieces } : {}), why, issues: designIssues(state, st, 'space', style, parts, undefined, undefined, pieces.length ? pieces : undefined), score: 1000, unfit: fit?.why ?? null };
+    return { id, parts, ...(mats ? { mats } : {}), ...(pieces.length ? { pieces } : {}), why, issues: designIssues(state, st, 'space', style, parts, mats, undefined, pieces.length ? pieces : undefined), score: 1000, unfit: fit?.why ?? null };
+  };
+  const probe = (id: 'sp_orbit' | 'sp_land', why: string, drive: string, extra: string[]): SpaceTemplate => {
+    const list = TANKS[style][id];
+    const at = (k: number) => make(id, why, { hull: f.frame, drive, power: sun, tank: list[k]![0]!, sensor: f.eye, ...life }, [...extra, ...list[k]!.slice(1)]);
+    if (sizes[id] !== undefined) return at(Math.min(list.length - 1, sizes[id]!));
+    let t = at(0);
+    for (let k = 1; t.unfit && k < list.length; k++) t = at(k);
+    return t;
   };
   const air = (body?.atmosphereKm ?? 0) > 0;
+  const bio = style === 'biological';
   return [
-    make('sp_probe', 'ayaklı insansız sonda: kendi yıldızından enerji alır, bir uyduya gidip inecek itkisi kalır', { hull: f.frame, drive: f.small, power: sun, tank: f.tankL, sensor: f.eye, ...life }, [f.legs]),
+    probe('sp_orbit', 'ucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez', f.small, []),
+    probe('sp_land', bio ? 'ayaklı insansız sonda: kalkış karnı yörüngede kopar, hafif gövde bir uyduya iner; tek yönlüdür' : 'ayaklı insansız sonda: bir uyduya gidip inecek itkisi kalır; tek yönlüdür', bio ? f.kick : f.small, [f.legs]),
+    make('sp_return', 'gidip dönen büyük insansız gemi: hafif kompozit gövde, büyük motor; bir uydunun yörüngesinden geri döner, küçük uydulara inip dönebilir', { hull: f.sealed, drive: known(f.big), power: sun, tank: f.tankL, sensor: f.eye, ...life }, [f.legs, f.tankL, f.tank], { hull: 'composite', tank: 'composite' }),
     make('sp_cargo', 'yük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır', { hull: f.sealed, drive: known(f.big), power: sun, tank: f.tankL, sensor: f.eye, ...life }, [f.legs, f.tankL, f.bay]),
     make('sp_lander', `iki kişilik iniş aracı: kabin, ayaklar${air ? ', ısı kalkanı ve paraşüt' : ''}`, { hull: f.sealed, drive: known(f.big), power: sun, tank: f.tankL, sensor: f.eye, protect: known(f.shield), life: f.cabin }, [f.legs, f.tankL, f.chute, sun]),
     make('sp_capsule', 'küçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar', { hull: f.tough, drive: f.kick, power: sun, tank: f.tankS, sensor: f.eye, ...life }, []),
+    { ...make('sp_probe', 'ayaklı ilk sonda', { hull: f.frame, drive: f.small, power: sun, tank: f.tankL, sensor: f.eye, ...life }, [f.legs]), retired: true },
   ];
 }
 /** Whether the main power module makes electricity by itself. */

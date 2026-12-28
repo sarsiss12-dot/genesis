@@ -61,7 +61,9 @@ describe('UZA1-02 the first way of an AI into space', () => {
     }
     expect(seen.filter((x, i) => x !== seen[i - 1])).toEqual(['vehicle design', 'space build', ...(seen.includes('space move') ? ['space move'] : []), 'space launch']);
     expect(y.s.state.units.filter((u) => u.spaceflight)).toHaveLength(1);
-    expect(paid[style === 'mechanical' ? 'fuel' : 'biomass']).toBeLessThan(-50);
+    // UZAY-ARAÇ-1.1: its first craft is the small orbit probe: 40 t aboard (a grown one also has a grown body).
+    expect(paid[style === 'mechanical' ? 'fuel' : 'biomass']).toBeLessThanOrEqual(-40);
+    expect(y.st.vehicles!.blueprints.filter((b) => b.cls === 'space').map((b) => b.tpl)).toEqual(['sp_orbit']);
     // One is enough for now: no second craft is ordered while the first exists.
     expect(spaceSteps(y.s.state, y.st, y.col, fed)).toEqual([]);
   });

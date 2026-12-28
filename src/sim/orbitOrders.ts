@@ -17,7 +17,8 @@ export type OrbitCommand = Base & (
   { op: 'altitude'; altitudeKm: number } |
   { op: 'node'; alongKms: number; radialKms: number; delayTicks: number } |
   { op: 'cancel' } |
-  { op: 'mission'; nodes: FlightNode[]; goal?: Goal } |
+  /** `risk`: the player agreed that the people aboard have no way back (asked for only then). */
+  { op: 'mission'; nodes: FlightNode[]; goal?: Goal; risk?: true } |
   { op: 'liftoff' } |
   { op: 'recover' }
 );
@@ -32,7 +33,7 @@ export function orbitShape(c: Record<string, unknown>): boolean {
   if (!whole(c.unitId) || !whole(c.atTick) || (c.maxKg !== undefined && !(typeof c.maxKg === 'number' && c.maxKg >= 0 && c.maxKg <= 1e9))) return false;
   if (c.op === 'altitude') return typeof c.altitudeKm === 'number' && c.altitudeKm > 0 && c.altitudeKm <= 2500;
   if (c.op === 'node') return limit(c.alongKms) && limit(c.radialKms) && whole(c.delayTicks) && (c.delayTicks as number) <= MAX_NODE_DELAY_TICKS;
-  if (c.op === 'mission') return validNodes(c.nodes) && (c.nodes as unknown[]).length > 0 && (c.goal === undefined || validGoalShape(c.goal));
+  if (c.op === 'mission') return validNodes(c.nodes) && (c.nodes as unknown[]).length > 0 && (c.goal === undefined || validGoalShape(c.goal)) && (c.risk === undefined || c.risk === true);
   return c.op === 'cancel' || c.op === 'liftoff' || c.op === 'recover';
 }
 

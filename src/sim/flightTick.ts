@@ -13,6 +13,7 @@ import { craftEnvironment, stepProbe } from './probeFlight';
 import { sightRadius } from './sight';
 import { powerMode, settleOrder, type Spaceflight } from './spaceflight';
 import { skyLevel } from './sky';
+import { withoutBoost } from './spaceDesign';
 import type { Body, GameState, PoliticalState, Unit } from './types';
 
 /** Minutes between two pictures of the ground, and how far up a camera still maps (radii). */
@@ -61,6 +62,8 @@ export function flyUnit(state: GameState, u: Unit, events: TickEvent[]): void {
     u.status = 'stalled';
   }
   if (!next) return;
+  // The belly fell away in orbit: the craft no longer has it, in its picture and in the books.
+  if (was.kit?.boost && next.kit && !next.kit.boost && u.craft) u.craft = { ...u.craft, look: withoutBoost(u.craft.look) };
   u.spaceflight = next;
   if (at.id !== u.bodyId) {
     u.bodyId = at.id;

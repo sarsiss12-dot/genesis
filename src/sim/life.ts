@@ -33,6 +33,7 @@ import { assess, habitableSector } from './environment';
 import { faunaCap, floraCapEff, HABITAT_ECO, NATIVE_ECO, SPECIES_ECO, weatherAt, wildFloraCap, type Weather } from './ecology';
 import { findBody } from './orbit';
 import { crewShare, restPeople } from './rest';
+import { yardLab } from './yard';
 import { HAUL_CREW, onHand, teamsMax, teamsWanted } from './stores';
 import { sectorTankNominalT, sectorTankT, tankProfile, type Fluid } from './fluids';
 import type { TickEvent } from './events';
@@ -811,7 +812,7 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   // LOJİSTİK-1.1: a vehicle whose material lies at its works keeps their crew as well: the final order it came from ends when it is
   // paid for, and the works then stood without a single hand for days (3,000 people: 61 to 171 hours of an order).
   const hands = col.mode !== 'manual' && (!!col.finals || !!col.vehicleOrders?.some((o) => !o.lack && !col.loads?.some((l) => l.vo === o.id && l.step !== 'back')));
-  const t = targetJobs(col.labor, workforce, demand, critical, { coreFood, coreCap, upkeep, works: hands ? Math.ceil(demand.industry / 2) : 0, haul, haulSoon: teams.soon * HAUL_CREW, boost, energy, lab: LAB_CREW * Number(st.vehicles?.style === 'biological' && col.mode !== 'manual' && (!!col.finals?.some((o) => o.kind === 'vehicle') || (hands && !!col.vehicleOrders?.length))) });
+  const t = targetJobs(col.labor, workforce, demand, critical, { coreFood, coreCap, upkeep, works: hands ? Math.ceil(demand.industry / 2) : 0, haul, haulSoon: teams.soon * HAUL_CREW, boost, energy, lab: LAB_CREW * Number(st.vehicles?.style === 'biological' && col.mode !== 'manual' && (!!col.finals?.some((o) => o.kind === 'vehicle') || (hands && !!col.vehicleOrders?.length) || yardLab(col))) });
   return {
     bodyId: col.bodyId,
     sectors: owned.length,

@@ -6,7 +6,7 @@
 import { TICK_SECONDS } from './constants';
 import { isDead } from './craft';
 import { colonyOf } from './life';
-import { wellsOf, type Wells } from './gravity';
+import { wellsOf, type Well, type Wells } from './gravity';
 import { restPlace } from './landing';
 import { flyUntil, MAX_AHEAD_S, MAX_NODES, settleMission, wellEnvironment, type Fly, type Goal, type Mission, type Trace } from './mission';
 import { engineOf } from './orbitManeuver';
@@ -33,7 +33,7 @@ export function targets(state: GameState, st: PoliticalState | undefined): Body[
 export const groundSeen = (st: PoliticalState | undefined, body: Body, sector: number): boolean =>
   !st?.known || !!st.known[String(body.id)]?.includes(sector) || !!st.mapped?.[String(body.id)]?.includes(sector);
 
-export function flyFor(state: GameState, st: PoliticalState | undefined, unit: Unit): Fly | null {
+export function flyFor(state: GameState, st: PoliticalState | undefined, unit: Pick<Unit, 'bodyId' | 'spaceflight'>): Fly | null {
   const well = knownWells(state, st).by.get(unit.bodyId);
   return well && unit.spaceflight ? { well, t: timeAt(state.tick), s: unit.spaceflight } : null;
 }
@@ -47,6 +47,11 @@ export function planFor(state: GameState, issuer: Id, unitId: Id, ask: { body: I
   const st = state.states.find((s) => s.id === issuer);
   const unit = state.units.find((u) => u.id === unitId && u.owner === issuer && u.spaceflight);
   if (!unit) return no('kumanda edilebilir araç yok');
+  return planUnit(state, st, unit, ask, style);
+}
+/** The same for a craft that need not exist yet (missionFit.ts). */
+export function planUnit(state: GameState, st: PoliticalState | undefined, unit: Pick<Unit, 'bodyId' | 'spaceflight'>, ask: { body: Id; op: 'orbit' | 'land'; altitudeKm: number; sector?: number }, style: Style = 'economic'): PlanResult {
+  const no = (reason: string): PlanResult => ({ ok: false, reason });
   if (!st || !hasTech(st, 'C_ORBIT')) return no('Yörünge prensibi araştırması gerekli');
   const s = unit.spaceflight!;
   const why = flying(s) ?? (s.landed ? 'araç yerde duruyor: önce kalkış' : s.burn || s.plan || s.mission ? 'önce süren manevrayı iptal edin' : null);
@@ -140,6 +145,11 @@ export function missionDecision(state: GameState, issuer: Id, unit: Unit, cmd: O
   if (p.result.outcome === 'power') return no('yolda enerji biter: motor çalışmaz');
   if (p.result.outcome !== 'done') return no(g ? 'bu düğümler hedefe götürmüyor: yeniden hesaplayın' : 'bir yanma için itici yetmiyor');
   if (cmd.maxKg !== undefined && p.usedKg > cmd.maxKg) return no(`geçen sürede plan pahalandı (${Math.ceil(p.usedKg)} kg, onaylanan ${Math.floor(cmd.maxKg)} kg): yeniden onaylayın`);
+  if (s.kit?.crew && !cmd.risk) {
+    const home = findBody(state, unit.craft?.home ?? unit.bodyId);
+    const r = home ? returnOf(state, st, p.end, home) : null;
+    if (r && !r.ok) return no(`mürettebat için dönüş yolu yok (${r.reason}): ayrıca onaylanmalı`);
+  }
   return ok;
 }
 
@@ -178,17 +188,20 @@ export function applyMission(state: GameState, unit: Unit, cmd: OrbitCommand): v
   }
 }
 
+/** A standing craft starts by itself: one rule for the order, and for the forecast of a way back. */
+function restart(well: Well, s: Spaceflight): { ok: true; ticks: number; parked: Spaceflight } | { ok: false; reason: string } {
+  if (!s.kit?.relaunch) return { ok: false, reason: 'yerden kendi kalkamaz: kalkış motoru ve iniş ayağı gerekir' };
+  if (s.landed!.liquid) return { ok: false, reason: 'sıvı üstünden motorla kalkamaz: yüzer rampa gerekir' };
+  const { landed: _l, mission: _m, result: _r, ...rest } = s;
+  const r = preflight({ ...rest, ascentS: 0 }, wellEnvironment(well, s));
+  return r.ok ? r : { ok: false, reason: `${r.reason} (kalan itici ${(s.fuelKg / 1000).toFixed(1)} t)` };
+}
 /** Why a standing craft cannot start by itself (null: it can). */
 export function liftoffIssue(state: GameState, unit: Unit): string | null {
   const s = unit.spaceflight!;
   if (!s.landed) return 'araç yerde değil';
-  if (!s.kit?.relaunch) return 'yerden kendi kalkamaz: kalkış motoru ve iniş ayağı gerekir';
-  if (s.landed.liquid) return 'sıvı üstünden motorla kalkamaz: yüzer rampa gerekir';
-  const body = findBody(state, unit.bodyId)!;
-  const well = wellsOf(state.bodies).by.get(body.id)!;
-  const { landed: _l, ...rest } = s;
-  const r = preflight({ ...rest, ascentS: 0 }, wellEnvironment(well, s));
-  return r.ok ? null : `${r.reason} (kalan itici ${(s.fuelKg / 1000).toFixed(1)} t)`;
+  const r = restart(wellsOf(state.bodies).by.get(unit.bodyId)!, s);
+  return r.ok ? null : r.reason;
 }
 /** Why a standing craft cannot go back to a yard here (null: it can). */
 export function recoverIssue(state: GameState, st: PoliticalState, unit: Unit): string | null {
@@ -209,13 +222,13 @@ export function returnOf(state: GameState, st: PoliticalState | undefined, end: 
   const wells = knownWells(state, st);
   const to = wells.by.get(home.id);
   if (!to) return no('dönüş gövdesi ölçülmedi');
+  // Down on its own world it is home, whether it can start again or not.
+  if (end.well === to && end.s.landed) return { ok: true, needKms: 0, leftKms: spentKms(end.s, end.s.fuelKg), hours: 0 };
   let f = end;
   const had = end.s.fuelKg;
   if (end.s.landed) {
-    if (!end.s.kit?.relaunch) return no('tek yön: yerden kendi kalkamaz');
-    const { landed: _l, mission: _m, result: _r, ...rest } = end.s;
-    const up = preflight({ ...rest, ascentS: 0 }, wellEnvironment(end.well, end.s));
-    if (!up.ok) return no('tek yön: kalan itici yeniden kalkışa yetmiyor');
+    const up = restart(end.well, end.s);
+    if (!up.ok) return no(`tek yön: ${up.reason}`);
     f = { well: end.well, t: end.t + up.ticks * TICK_SECONDS, s: up.parked };
   }
   if (f.well === to) return { ok: true, needKms: spentKms(end.s, had - f.s.fuelKg), leftKms: spentKms(f.s, f.s.fuelKg), hours: (f.t - end.t) / 3600 };

@@ -15,7 +15,7 @@ import { kitOf, spaceStats } from './spaceDesign';
 import { designIssues, facilityOf, latest, lookOf, retrofitCost, spaceDesigns } from './vehicles';
 import { hasTech } from './researchState';
 import { haulTicks, roadsOf } from './haul';
-import { addTo, askAt, book, giveBack, lies, pairs, tileStore, useAt } from './stores';
+import { addTo, askAt, askMore, book, giveBack, lies, pairs, tileStore, useAt } from './stores';
 import { KG_PER_TONNE, validKit, type CraftKit, type Spaceflight } from './spaceflight';
 import { MATERIALS } from './types';
 import type { Body, Colony, GameState, Id, Material, MaterialMap, PoliticalState, Sector, Unit, VehicleLook, VehicleStyle } from './types';
@@ -183,6 +183,13 @@ export function lacks(c: ReadyCraft): MaterialMap {
   for (const [m, t] of pairs(c.want ?? {})) if (t > (c.craft.cargo[m] ?? 0)) addTo(out, m, t - (c.craft.cargo[m] ?? 0));
   return Object.fromEntries(pairs(out).filter(([, t]) => t > 0));
 }
+/**
+ * UZAY-ARAÇ-1.1: spacecraft that wait for a laboratory: one that grows, or one that fills up with biomass the colony does not
+ * have. Its crew stays, as it does for grown vehicles (3,000 people under the sea: the laboratory stood empty for 1,400 hours
+ * beside a hundred days of food, and a probe waited for 40 t).
+ */
+export const yardLab = (col: Pick<Colony, 'yard' | 'stock'>): boolean =>
+  !!col.yard && (col.yard.orders.some((o) => o.craft?.look.style === 'biological') || col.yard.ready.some((c) => (lacks(c).biomass ?? 0) > (col.stock.biomass ?? 0)));
 /** A launcher takes a craft up to a weight: unless the player set the tank, it is filled as far as that goes. */
 export function filled(c: ReadyCraft, via: LaunchMethod): ReadyCraft {
   if (via === 'pad' || !c.kit || c.fill !== undefined) return c;
@@ -515,7 +522,7 @@ function assemble(state: GameState, st: PoliticalState, body: Body, col: Colony,
   const missing = missingAt(col, sec.index, bill);
   const shop = shopIssue(st, body, sec, style);
   const wait = shop ?? (staffing < 50 ? 'montaj işçi bekliyor' : power < 100 ? `${shopName(style)} enerji bekliyor` : null);
-  if (missing.length && !shop) for (const [m, t] of missing) askAt(st, body, col, sec.index, m, t);
+  if (missing.length && !shop) for (const [m, t] of missing) askMore(st, body, col, sec.index, m, t);
   if (wait || missing.length) {
     o.wait = wait ?? `malzeme bekliyor: ${missing.length} kalem eksik`;
     delete o.rate;
@@ -570,7 +577,7 @@ function throwHour(state: GameState, st: PoliticalState, body: Body, col: Colony
   const need = d.feed ? d.kw : shot.kwh;
   craft.kwh = Math.min(need, (craft.kwh ?? 0) + Math.floor((d.kw * staffing * power) / 1e6));
   const lies0 = d.feed ? Math.floor(lies(col, sec.index, d.feed.m)) : 0;
-  if (d.feed && lies0 < shot.feed) askAt(st, body, col, sec.index, d.feed.m, shot.feed - lies0);
+  if (d.feed && lies0 < shot.feed) askMore(st, body, col, sec.index, d.feed.m, shot.feed - lies0);
   const food = stores(craft.kit);
   const slow = hungry(col, food) ? HUNGRY : staffing < 50 ? `${name} işçi bekliyor` : power < 100 ? `${name} enerji bekliyor`
     : d.feed && lies0 < shot.feed ? `${name} dolumu bekliyor: ${lies0}/${shot.feed} t` : craft.kwh < need ? `enerji bankası doluyor: %${Math.floor((100 * craft.kwh) / need)}` : null;
