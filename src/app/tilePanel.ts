@@ -18,6 +18,7 @@ import { COMPLEX_FAMILIES, type Body, type BuildingType, type Colony, type Compl
 import type { Envelope } from '../sim/commands';
 import { BUILDING_STYLE, cardPreview, type Ghost } from './render';
 import { figures } from './activity';
+import { mineList, plannedOf } from './mineOverlay';
 import { matText, ORDER_LABEL } from './economyPanel';
 import { costRow, techLinks } from './materialLink';
 import { addFacts, factLine, factTile, num, tiles, type Tile } from './effects';
@@ -136,13 +137,14 @@ export class TilePanel {
   /** The ghost on the map while founding or enlarging (recomputed at most every ten game minutes). */
   ghost(): Ghost | null {
     const p = this.place;
-    if (!p || p.op === 'module') return null;
+    // A module changes no footprint; a mine among them still shows what it would reach.
+    if (!p || (p.op === 'module' && !this.picks(p).some((q) => q.type === 'mine'))) return null;
     const key = `${JSON.stringify(p)}|${Math.floor(this.host.state.tick / 10)}`;
     if (this.ghostMemo?.key === key) return this.ghostMemo.g;
     const plan = this.plan();
     const c = p.complex === null ? null : this.sector(p.bodyId, p.sector)?.macro?.find((x) => x.id === p.complex);
     const foot: [number, number] | null = plan?.foot ?? (p.op === 'found' ? [Math.min(p.slot, MACRO_SLOTS - p.width), p.width] : null);
-    const g: Ghost | null = plan && { bodyId: p.bodyId, sector: p.sector, foot, family: p.family, modules: [...(c?.modules.map((m) => m.type) ?? []), ...plan.modules.map((m) => m.type)], ok: plan.ok, reason: plan.reason };
+    const g: Ghost | null = plan && { bodyId: p.bodyId, sector: p.sector, foot, family: p.family, modules: [...(c?.modules.map((m) => m.type) ?? []), ...plan.modules.map((m) => m.type)], ok: plan.ok, reason: plan.reason, mines: plannedOf(this.host.state, this.host.state.states.find((q) => q.id === this.host.player), { ...p, modules: plan.modules }) };
     this.ghostMemo = { key, g };
     return g;
   }
@@ -416,6 +418,9 @@ export class TilePanel {
     const plan = this.plan()!;
     if (p.op !== 'module' && p.family) pane.appendChild(cardPreview(s, me.id, { family: p.family, width: Math.max(1, plan.foot?.[1] ?? p.width), modules: [...(c?.modules ?? []), ...plan.modules], seed: c?.seed ?? 1 }, { sealed: isOcean(body, sec), ghost: plan.ok }));
     this.summary(pane, plan, addFacts(plan.modules.flatMap((m) => effectFacts(s, me, body, sec, m.type, m.units))), colonyOf(me, body.id)?.stock);
+    // What the mines of the plan would reach: the same as the ghost shows on the map.
+    const reach = this.ghost()?.mines;
+    if (reach) mineList(pane, reach, 'tp-mines');
     if (p.op === 'found' && !plan.ok && plan.foot === null && !(widthLock(me, p.width))) this.suggest(pane, body, sec.index, p.width, p.family);
     if (p.op === 'found') el(pane, 'p', 'hint', 'Yeri değiştirmek için haritada bir karoya dokunun.', 'tp-move');
     // Confirm and cancel stay in reach under a long list.

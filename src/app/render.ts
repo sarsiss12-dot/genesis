@@ -13,6 +13,8 @@ import { BUILDING_TYPES, type ArchStyle, type Body, type BuildingType, type Colo
 import type { Biochem } from '../sim/species';
 import { drawProgress, orderProgress, unitProgress, type ProgressMemo } from './progress';
 import { bodyActivity, type ActivityItem } from './activity';
+import { drawMine, minesOf, type MineBox, type MineGeo } from './mineOverlay';
+import type { MineView } from '../sim/minePreview';
 import { drawArchBuildingCached, drawOutage, drawOutpost, drawWorkOrder, formSize, type ArtOpts } from './architectureArt';
 import type { ArtBase } from './baseArt';
 import { drawFitted, bayX, COMPLEX_FILL, COMPLEX_TOP, drawBayWork, drawComplexCached, drawHullWork, drawRazing, type ComplexArt } from './complexArt';
@@ -84,6 +86,8 @@ export interface Ghost {
   modules: readonly BuildingType[];
   ok: boolean;
   reason?: string | null;
+  /** UZAY-ARAÇ-1.1: what the mines of this plan would reach and could dig, as the player knows it. */
+  mines?: MineView | null;
 }
 
 export interface RenderOptions {
@@ -191,6 +195,8 @@ export interface RenderStats {
   complexes?: number;
   /** F5.1-02: 1 when a placement ghost was drawn. */
   ghost?: number;
+  /** UZAY-ARAÇ-1.1: tiles in reach, candidate marks and active targets drawn of mines (planned and standing). */
+  mines?: { tiles: number; marks: number; active: number };
   damaged?: number;
   outposts?: number;
   outages?: number;
@@ -980,15 +986,19 @@ function drawBody(
     for (const o of me?.life?.colonies.find((c) => c.bodyId === b.id)?.orders ?? []) if (o.layer === 'surface') orders.set(o.sector, [...(orders.get(o.sector) ?? []), o]);
     const myCol = me?.life?.colonies.find((c) => c.bodyId === b.id);
     const outage = r > 300 && myCol && me ? outageSectors(state, b, me.id, myCol) : NO_OUTAGE;
-    if (opts.ghost && opts.ghost.bodyId === b.id) drawGhost(ctx, b, x, y, r, vis.rotation, opts.ghost, stats, lookOf(opts.viewer ?? null));
+    if (opts.ghost && opts.ghost.bodyId === b.id && opts.ghost.mines?.layer !== 'underground') drawGhost(ctx, b, x, y, r, vis.rotation, opts.ghost, stats, lookOf(opts.viewer ?? null));
     drawBuildings(ctx, b, x, y, r, vis.rotation, stats, (i) => b.sectors[i]!.owner === opts.viewer || (knows(b.id, i) && sightLive(b.id, i)), relief ? (i, f = 0.5) => surfaceFactor(b, (i + f) / n, isOcean(b, b.sectors[i]!) ? 'solid' : 'top', reliefScale(r)) : () => 1, styleOf, orders, outage, siteGround(b, r), baseOf, opts.progress === false ? null : { tick: state.tick, now: opts.now }, lookOf, knownEnv(b, state, opts.viewer ?? null)?.life ?? null);
+    const top = relief ? (i: number, f = 0.5) => surfaceFactor(b, (i + f) / n, isOcean(b, b.sectors[i]!) ? 'solid' : 'top', reliefScale(r)) : () => 1;
+    const mined = drawMines(ctx, state, b, { x, y, r, rotation: vis.rotation, body: b, ground: top, hidden: underHud }, 'surface', opts, stats);
     // F6.3-04: "Faaliyet" labels on the space side of each tile (own figures, visible foreign names).
     if (opts.activity) {
       const vis2 = (i: number) => knows(b.id, i) && sightLive(b.id, i);
       const sel = opts.selectedSector?.bodyId === b.id ? opts.selectedSector.index : null;
-      drawActivity(ctx, bodyActivity(state, opts.viewer, b.id, vis2), b, x, y, r, vis.rotation, relief ? (i, f = 0.5) => surfaceFactor(b, (i + f) / n, isOcean(b, b.sectors[i]!) ? 'solid' : 'top', reliefScale(r)) : () => 1, sel, stats, opts.hudRects ?? hudRects);
+      drawActivity(ctx, bodyActivity(state, opts.viewer, b.id, vis2), b, x, y, r, vis.rotation, top, sel, stats, [...(opts.hudRects ?? hudRects), ...mined]);
+      labelBoxes.push(...mined);
     }
   }
+  if (layer === 'underground' && r > 25) drawMines(ctx, state, b, { x, y, r, rotation: vis.rotation, body: b, ground: () => 1, hidden: underHud }, 'underground', opts, stats);
   // Orbit ring for satellites (emphasised in the orbit view).
   if (r > 12) {
     ctx.setLineDash(layer === 'orbit' ? [] : [3, 5]);
@@ -1001,6 +1011,19 @@ function drawBody(
   }
 }
 
+/** Reach and targets of mines: of the one being placed always, of the standing ones with "Faaliyet"; the selected tile in full. */
+function drawMines(ctx: CanvasRenderingContext2D, state: GameState, b: Body, g: MineGeo, layer: 'surface' | 'underground', opts: RenderOptions, stats: RenderStats): MineBox[] {
+  const boxes: MineBox[] = [];
+  const count = { tiles: 0, marks: 0, active: 0 };
+  const plan = opts.ghost?.bodyId === b.id && (opts.ghost.mines?.layer === layer || layer === 'surface') ? (opts.ghost.mines ?? null) : null;
+  if (opts.activity) {
+    const sel = opts.selectedSector?.bodyId === b.id ? opts.selectedSector.index : null;
+    for (const v of minesOf(state, opts.viewer, b.id)) if (v.layer === layer && v.sector !== plan?.sector) boxes.push(...drawMine(ctx, v, g, !plan && v.sector === sel, count));
+  }
+  if (plan) boxes.push(...drawMine(ctx, plan, g, true, count));
+  if (count.tiles) stats.mines = count;
+  return boxes;
+}
 function drawSelection(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, n: number, i: number, rotation: number, top?: Float32Array) {
   const a0 = (i / n + rotation) * TAU;
   const a1 = ((i + 1) / n + rotation) * TAU;

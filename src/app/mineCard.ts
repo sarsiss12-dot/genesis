@@ -12,8 +12,11 @@ import type { Body, Colony, GameState, MacroComplex, PoliticalState, Resource, S
 import { elementTile } from './discovery';
 import { num } from './effects';
 import { oreCard } from './oreCard';
+import { mineList, minesOf } from './mineOverlay';
 import { heapLines } from './heapCard';
 
+/** Whether the player keeps the reach of the mines open. */
+let openReach = false;
 const short = (t: number) => (t >= 10_000 ? `${Math.floor(t / 1000)}k` : String(t));
 const reserve = (o: MineOption) => `${o.exact ? '' : '~'}${num(o.tonnes)} t kalan (${o.exact ? 'ölçülmüş' : 'tahmini'})`;
 
@@ -59,9 +62,21 @@ export function mineCard(box: HTMLElement, s: GameState, me: PoliticalState, col
   heapLines(d, me, col, sec);
   if (now?.res && now.res !== res) el(d, 'p', 'hint', `Bu saat sıra: ${MATERIAL_LABEL[now.res]}`, 'mine-next');
   if (now?.reason) el(d, 'p', now.amount > 0 ? 'hint' : 'warn', now.reason, 'mine-why');
+  // What it reaches and why a neighbour gives nothing: the same as "Faaliyet" shows on the map.
+  const reach = () => {
+    const view = minesOf(s, me.id, body.id).find((v) => v.sector === sec.index && v.layer === layer && (v.complex ?? null) === (c?.id ?? null));
+    if (!view) return;
+    const more = el(d, 'details', 'mine-more', '', 'mine-more') as HTMLDetailsElement;
+    el(more, 'summary', '', 'Erişim alanı ve adaylar');
+    more.open = openReach;
+    more.ontoggle = () => {
+      if (more.isConnected) openReach = more.open;
+    };
+    mineList(more, view, 'mine-reach');
+  };
   if (!list.length) {
     if (!now?.reason) el(d, 'p', 'warn', 'erişilebilir analizli yatak yok', 'mine-why');
-    return;
+    return reach();
   }
   const row = el(d, 'div', 'mine-list', '', 'mine-list');
   const at = { bodyId: body.id, sector: sec.index };
@@ -91,4 +106,5 @@ export function mineCard(box: HTMLElement, s: GameState, me: PoliticalState, col
     b.setAttribute('aria-pressed', String(!!target.fallback));
     b.onclick = () => pick(target.res, !target.fallback);
   }
+  reach();
 }
