@@ -4,7 +4,7 @@
  *  - `planUnits` turns the module list into volumes: equal modules stand together as one bank that grows in width and
  *    height with every module, in an order fixed by the catalogue, massed the way the builders' race mark says;
  *  - two geometry families draw the same function: MECH (panels, frames, derricks, reactors, pipes, dishes) and
- *    ORGANIC (pods, sacs, root drills, stomachs, membranes, eyes). Neither is a recolour of the other;
+ *    ORGANIC (pods, sacs, root drills, stomachs, membranes, optical organs). Neither is a recolour of the other;
  *  - the base element shapes the profile of every body in both families, the skin its surface, the solvent its conduits;
  *  - supports, core and roof motif come from the race mark, so two peoples of one chemistry differ in plain outline.
  * Local frame of a unit: root at the origin on the deck, growing toward -y, `w` x `h` px.
@@ -12,7 +12,7 @@
 import { FAMILY } from '../sim/macro';
 import { readMark, type RaceMark } from '../sim/raceMark';
 import type { BuildingType, FitId } from '../sim/types';
-import { css, shade, vary, type ArtBase } from './baseArt';
+import { css, GLAZING, outerEdge, shade, vary, type ArtBase } from './baseArt';
 
 type Ctx = CanvasRenderingContext2D;
 type Col = readonly [number, number, number];
@@ -95,6 +95,9 @@ export interface Pen {
   sealed: boolean;
   /** Fine lines are worth drawing. */
   detail: boolean;
+  /** Actual slot size for tonal edges; cards and older callers can omit it. */
+  slotPx?: number;
+  off?: boolean;
   seed: number;
 }
 export const trimOf = (m: RaceMark) => css(TRIM[m.solvent]);
@@ -104,6 +107,8 @@ const fs = (p: Pen, fill: string) => {
   p.ctx.fill();
   p.ctx.stroke();
 };
+export const edgeOf = (p: Pen) => outerEdge(p.tone, p.slotPx ?? (p.detail ? 40 : 24));
+const windowLight = (p: Pen) => p.off ? GLAZING[p.base].glass : GLAZING[p.base].light;
 export const tone = (p: Pen, k = 1) => css(shade(p.tone, k));
 /** A machine-made body: straight walls, the top cut the way its base element is worked. */
 export function block(p: Pen, x: number, y: number, w: number, h: number, fill: string): void {
@@ -186,7 +191,8 @@ export function skinLines(p: Pen, x: number, y: number, w: number, h: number): v
   if (s === 'smooth') return;
   const lw = ctx.lineWidth;
   ctx.lineWidth = lw * 0.6;
-  ctx.strokeStyle = 'rgba(15,12,10,0.42)';
+  const previous = ctx.strokeStyle;
+  ctx.strokeStyle = css(shade(p.tone, 0.58), 0.35);
   ctx.beginPath();
   if (s === 'scales') {
     const q = Math.max(3, w / 4);
@@ -217,20 +223,24 @@ export function skinLines(p: Pen, x: number, y: number, w: number, h: number): v
   }
   ctx.stroke();
   ctx.lineWidth = lw;
-  ctx.strokeStyle = INK;
+  ctx.strokeStyle = previous;
 }
 export function line(p: Pen, pts: readonly (readonly [number, number])[], w: number, color: string): void {
   const { ctx } = p;
   const lw = ctx.lineWidth;
   ctx.beginPath();
   pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = w + lw * 1.4;
-  ctx.stroke();
+  const previous = ctx.strokeStyle;
+  // Fitted equipment still uses its existing line profile.
+  if (p.slotPx === undefined) {
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = w + lw * 1.4;
+    ctx.stroke();
+  }
   ctx.strokeStyle = color;
   ctx.lineWidth = w;
   ctx.stroke();
-  ctx.strokeStyle = INK;
+  ctx.strokeStyle = previous;
   ctx.lineWidth = lw;
 }
 /** A bent tapering limb with a dark edge. */
@@ -301,8 +311,8 @@ const MECH: Record<BuildingType, Draw> = {
     fs(p, tone(p, 1.18));
     ctx.fillStyle = p.accent;
     ctx.fillRect(-b, -h * 0.6, b * 1.8, h * 0.09);
-    ctx.fillStyle = 'rgba(120,226,255,0.9)';
-    ctx.fillRect(-b * 0.4, -h * 0.4, b * 0.6, h * 0.22);
+    ctx.fillStyle = windowLight(p);
+    ctx.fillRect(-b * 0.4, -h * 0.38, b * 0.6, h * 0.09);
   },
   housing: (p, w, h, i) => {
     // Stacked cabins, alternately stepped back.
@@ -311,8 +321,14 @@ const MECH: Record<BuildingType, Draw> = {
       const q = h / n;
       const s = (k + i) % 2 ? 0.07 : -0.05;
       block(p, w * s, -k * q, w * (0.92 - k * 0.12), q * 1.04, tone(p, 0.95 + k * 0.12));
-      p.ctx.fillStyle = p.accent;
-      p.ctx.fillRect(w * (s - 0.26), -k * q - q * 0.66, w * 0.52, q * 0.3);
+      const glass = GLAZING[p.base].glass;
+      const y = -k * q - q * 0.66;
+      p.ctx.fillStyle = glass;
+      p.ctx.fillRect(w * (s - 0.28), y, w * 0.56, q * 0.19);
+      p.ctx.fillStyle = windowLight(p);
+      const split = (p.mark.seed + k) % 3 === 0;
+      p.ctx.fillRect(w * (s - 0.23), y + q * 0.045, w * (split ? 0.19 : 0.46), q * 0.1);
+      if (split) p.ctx.fillRect(w * (s + 0.04), y + q * 0.045, w * 0.19, q * 0.1);
     }
   },
   admin: (p, w, h) => {
@@ -403,7 +419,7 @@ const MECH: Record<BuildingType, Draw> = {
       ctx.moveTo(-b, -h * f + h * 0.14);
       ctx.lineTo(b * 0.9, -h * f - h * 0.12);
       ctx.stroke();
-      ctx.strokeStyle = INK;
+      ctx.strokeStyle = edgeOf(p);
     }
   },
   geothermal: (p, w, h) => {
@@ -420,10 +436,10 @@ const MECH: Record<BuildingType, Draw> = {
     ctx.fillStyle = p.accent;
     ctx.fillRect(-b * 0.62, -h * 0.94, b * 1.24, h * 0.1);
     block(p, 0, 0, w * 0.5, h * 0.3, DARK);
-    ctx.fillStyle = 'rgba(255,170,70,0.95)';
+    ctx.fillStyle = p.off ? GLAZING[p.base].glass : '#c99059';
     ctx.fillRect(-w * 0.16, -h * 0.2, w * 0.32, h * 0.08);
-    if (!p.sealed) {
-      ctx.fillStyle = 'rgba(228,228,224,0.42)';
+    if (!p.sealed && !p.off) {
+      ctx.fillStyle = 'rgba(228,228,224,0.28)';
       ctx.beginPath();
       ctx.arc(w * 0.06, -h * 1.02, b * 0.42, 0, Math.PI * 2);
       ctx.arc(w * 0.24, -h * 1.12, b * 0.32, 0, Math.PI * 2);
@@ -594,10 +610,10 @@ function veins(p: Pen, w: number, h: number, color: string): void {
   }
   ctx.stroke();
   ctx.lineWidth = lw;
-  ctx.strokeStyle = INK;
+  ctx.strokeStyle = edgeOf(p);
 }
 
-/** Grown: pods, sacs, root drills, stomachs, membranes, eyes. */
+/** Grown: pods, sacs, root drills, stomachs, membranes, optical organs. */
 const ORGANIC: Record<BuildingType, Draw> = {
   collector: (p, w, h, i) => {
     // A squat grazer: a wide lipped mouth over the ground and gathering feelers.
@@ -611,8 +627,8 @@ const ORGANIC: Record<BuildingType, Draw> = {
   reactor: (p, w, h) => {
     // A shielded gland: thick shell halves around a glowing core.
     pod(p, 0, 0, w * 0.98, h * 0.94, flesh(p, 0.8));
-    oval(p, 0, -h * 0.46, w * 0.27, h * 0.26, 'rgba(120,226,255,0.9)');
-    disc(p, 0, -h * 0.46, w * 0.12, p.accent);
+    oval(p, 0, -h * 0.46, w * 0.27, h * 0.19, GLAZING[p.base].glass);
+    oval(p, 0, -h * 0.46, w * 0.14, h * 0.065, windowLight(p));
     for (const s of [-1, 1]) limb(p, s * w * 0.4, -h * 0.1, s * w * 0.56, -h * 0.55, s * w * 0.12, -h * 0.98, w * 0.16, w * 0.08, flesh(p, 1.15));
   },
   housing: (p, w, h, i) => {
@@ -622,9 +638,10 @@ const ORGANIC: Record<BuildingType, Draw> = {
     pod(p, -s * w * 0.2, -h * 0.05, w * 0.62, h * 0.46, flesh(p, 0.95));
     pod(p, s * w * 0.2, -h * 0.28, w * 0.58, h * 0.42, flesh(p, 1.08));
     pod(p, -s * w * 0.06, -h * 0.56, w * 0.5, h * 0.44, flesh(p, 1.2));
-    pore(p, -s * w * 0.2, -h * 0.24, w * 0.1, true);
-    pore(p, s * w * 0.2, -h * 0.46, w * 0.09, true);
-    pore(p, -s * w * 0.06, -h * 0.76, w * 0.08, true);
+    for (const [x, y, scale] of [[-s * 0.2, 0.24, 1], [s * 0.2, 0.46, 0.9], [-s * 0.06, 0.76, 0.8]] as const) {
+      oval(p, x * w, -y * h, w * 0.17 * scale, h * 0.045, GLAZING[p.base].glass, s * 0.16);
+      oval(p, x * w, -y * h, w * 0.11 * scale, h * 0.02, windowLight(p), s * 0.16);
+    }
   },
   admin: (p, w, h) => {
     // A nerve stalk with a brain bulb and feelers.
@@ -794,7 +811,7 @@ const ORGANIC: Record<BuildingType, Draw> = {
     ctx.bezierCurveTo(-w * 0.18, -h * 0.7, w * 0.18, -h * 0.4, 0, -h * 0.1);
     ctx.strokeStyle = p.accent;
     ctx.stroke();
-    ctx.strokeStyle = INK;
+    ctx.strokeStyle = edgeOf(p);
   },
   biolab: (p, w, h) => {
     // An analysing bell: a clear mantle with tasting tendrils.
@@ -819,23 +836,48 @@ const ORGANIC: Record<BuildingType, Draw> = {
     }
   },
   observatory: (p, w, h, i) => {
-    // A lidded eye on a neck.
-    const s = i % 2 ? 0.16 : -0.16;
-    limb(p, 0, 0, -s * w, -h * 0.3, s * w * 0.4, -h * 0.6, w * 0.6, w * 0.3, flesh(p, 0.88));
-    const R = Math.min(w * 0.44, h * 0.32);
-    disc(p, s * w * 0.4, -h * 0.7, R, 'rgba(236,230,214,1)');
-    disc(p, s * w * 0.4 + R * 0.2, -h * 0.74, R * 0.52, p.accent);
-    disc(p, s * w * 0.4 + R * 0.26, -h * 0.75, R * 0.24, DARK);
-    p.ctx.beginPath();
-    p.ctx.arc(s * w * 0.4, -h * 0.7, R * 1.08, Math.PI * 1.02, Math.PI * 1.78);
-    p.ctx.quadraticCurveTo(s * w * 0.4, -h * 0.7 - R * 0.62, s * w * 0.4 - R * 1.08, -h * 0.7);
-    fs(p, flesh(p, 1.1));
+    // A ribbed chitin hood and a dark aperture, aimed on a tendon cradle.
+    const { ctx } = p;
+    const dir = i % 2 ? -1 : 1;
+    pod(p, 0, 0, w * 0.91, h * 0.52, flesh(p, 0.91));
+    limb(p, -dir * w * 0.24, -h * 0.08, -dir * w * 0.32, -h * 0.49,
+      dir * w * 0.04, -h * 0.72, w * 0.36, w * 0.2, flesh(p, 1.04));
+    ctx.save();
+    ctx.translate(dir * w * 0.01, -h * 0.64);
+    ctx.rotate(-dir * 0.4);
+    const r = Math.min(w * 0.34, h * 0.26);
+    if (p.base === 'silicon' || p.base === 'carbonSilicon') {
+      ctx.beginPath();
+      for (let k = 0; k < 6; k++) {
+        const a = k * Math.PI / 3;
+        const x = Math.cos(a) * r * 1.32;
+        const y = Math.sin(a) * r * 1.12;
+        if (k === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      fs(p, flesh(p, 1.2));
+    } else oval(p, 0, 0, r * 1.34, r * 1.08, flesh(p, 1.18));
+    oval(p, dir * r * 0.13, 0, r * 0.86, r * 0.69, '#263235');
+    if (p.detail) {
+      ctx.strokeStyle = p.off ? '#465155' : GLAZING[p.base].light;
+      ctx.lineWidth = Math.max(0.4, ctx.lineWidth * 0.61);
+      ctx.beginPath();
+      for (let k = 0; k < 4; k++) {
+        const a = k * Math.PI / 2;
+        ctx.moveTo(dir * r * 0.13 + Math.cos(a) * r * 0.68, Math.sin(a) * r * 0.56);
+        ctx.quadraticCurveTo(Math.cos(a + 0.5) * r * 0.39, Math.sin(a + 0.5) * r * 0.39,
+          dir * r * 0.13 + Math.cos(a + 0.88) * r * 0.24, Math.sin(a + 0.88) * r * 0.24);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
   },
   storage: (p, w, h, i) => {
     // A comb of sealed cells, growing in rows.
     const r = w * 0.255;
     const { ctx } = p;
-    const rows = Math.max(2, Math.round(h / (r * 1.62)));
+    const rows = Math.max(2, Math.min(p.detail ? 5 : 3, Math.round(h / (r * 1.62))));
     const q = h / rows;
     for (let y = 0; y < rows; y++)
       for (const x of (y + i) % 2 ? [0] : [-1, 1]) {
@@ -857,7 +899,12 @@ const ORGANIC: Record<BuildingType, Draw> = {
 
 /** One module volume (`w` x `h` px, root at the origin). */
 export function drawUnit(p: Pen, organic: boolean, type: BuildingType, w: number, h: number, i: number): void {
+  const { ctx } = p;
+  ctx.save();
+  ctx.strokeStyle = edgeOf(p);
+  if ((p.slotPx ?? 40) >= 36) ctx.lineWidth *= 0.74;
   (organic ? ORGANIC : MECH)[type](p, w, h, i);
+  ctx.restore();
 }
 
 /** The roof motif of a people, standing at the origin, about `s` px high. Shared grammar, two workmanships. */

@@ -15,9 +15,9 @@
  */
 import { FIT_IDS, type ArchStyle, type BuildingType, type ComplexFamily, type FitId } from '../sim/types';
 import { readMark } from '../sim/raceMark';
-import { ART_FAMILY, ART_VERSION, BASE_TONE, css, drawHall, HALL_TYPES, mix, shade, vary, type ArtBase } from './baseArt';
+import { ART_FAMILY, ART_VERSION, BASE_TONE, css, GLAZING, mix, outerEdge, shade, vary, type ArtBase } from './baseArt';
 import { drawFits, FIT_PX } from './fitArt';
-import { drawBed, drawCore, drawFree, drawSpan, drawSupports, drawUnit, INK, PLAIN_MARK, planUnits, skinLines, trimOf, type Pen, type Unit } from './moduleArt';
+import { block, drawBed, drawCore, drawFree, drawSpan, drawSupports, drawUnit, edgeOf, INK, line, PLAIN_MARK, planUnits, skinLines, tone, trimOf, type Pen, type Unit } from './moduleArt';
 
 /** Share of its footprint a complex is drawn over. */
 /** Short names of equipment in the keys of sprites. */
@@ -51,7 +51,7 @@ export interface ComplexArt {
 }
 const FAMILY_FORM: Record<ComplexFamily, BuildingType> = { life: 'housing', food: 'farm', energy: 'battery', mine: 'mine', industry: 'refinery', science: 'biolab', logistics: 'storage' };
 /** Living material of a base element (what machines are made of is BASE_TONE). */
-const GROWN_TONE: Record<ArtBase, string> = { carbon: '#86705a', silicon: '#857f9c', boron: '#ba9468', carbonSilicon: '#5f8482' };
+const GROWN_TONE: Record<ArtBase, string> = { carbon: '#7c6a58', silicon: '#6f768c', boron: '#a38b6b', carbonSilicon: '#667576' };
 
 /** Outline of the gallery: the base element decides the roof line, the family its ends. */
 function deckPath(ctx: CanvasRenderingContext2D, a: Pick<ComplexArt, 'style' | 'base' | 'width'>, u: number, hw: number): void {
@@ -225,9 +225,16 @@ export function drawComplexForm(ctx: CanvasRenderingContext2D, a: ComplexArt, u:
   const units = planUnits(a.width, a.modules, code, COMPLEX_FILL);
   const col = (t: BuildingType) => a.tint ?? a.color(t);
   const lw = ctx.lineWidth;
-  const light = css(mix(material, '#e8e2d0', 0.5));
-  const head = units.length ? [...units].sort((p, q) => q.n - p.n)[0]!.type : FAMILY_FORM[a.family];
-  const pen = (t: BuildingType, off = false): Pen => ({ ctx, base: a.base, mark, tone: off ? shade(mix(material, '#3c3c40', 0.55), 0.9) : mix(material, col(t), organic ? 0.24 : 0.3), accent: off ? '#6a6a6a' : col(t), light: off ? '#8b8b88' : light, sealed: a.sealed, detail: px >= 34, seed: a.seed });
+  const light = css(mix(material, '#e8e2d0', 0.38));
+  const moduleBanks = banks(units);
+  const head = moduleBanks.reduce((best, b) => b.n > best.n ? b : best, { type: FAMILY_FORM[a.family], n: 0 }).type;
+  const pen = (t: BuildingType, off = false): Pen => ({
+    ctx, base: a.base, mark,
+    tone: mix(material, off ? '#3c3c40' : col(t), off ? 0.45 : a.tint ? 0.48 : 0.18),
+    accent: off ? '#626769' : css(mix(col(t), material, 0.45)),
+    light: off ? '#8b8b88' : light,
+    sealed: a.sealed, detail: px >= 36, slotPx: px, off, seed: a.seed,
+  });
   const own: Pen = { ...pen(head), tone: mix(material, col(head), 0.14) };
   const h = u * DECK_H;
   const lift = liftOf(code) * h;
@@ -235,7 +242,13 @@ export function drawComplexForm(ctx: CanvasRenderingContext2D, a: ComplexArt, u:
   const share = Math.min(1, a.modules.length / (a.width * BAYS));
   ctx.save();
   ctx.lineJoin = 'round';
-  ctx.strokeStyle = INK;
+  ctx.strokeStyle = edgeOf(own);
+  if (px >= 16) {
+    ctx.fillStyle = 'rgba(18,20,23,0.25)';
+    ctx.beginPath();
+    ctx.ellipse(0, -u * 0.013, hw * 0.98, u * 0.017, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
   drawSupports(own, organic, hw, h, u, a.width);
   ctx.save();
   ctx.translate(0, -lift);
@@ -252,42 +265,53 @@ export function drawComplexForm(ctx: CanvasRenderingContext2D, a: ComplexArt, u:
   ctx.translate(0, deckTop * 0.9);
   const thin = Math.max(0.5, lw * 0.8);
   ctx.lineWidth = thin;
+  // The occupied bank becomes a continuous pressure/utility volume behind its machinery.
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(-hw, -u * 0.62, 2 * hw, u * 0.66);
+  ctx.clip();
+  for (const bank of moduleBanks) {
+    if (bank.n < 2) continue;
+    const p = pen(bank.type, bank.off);
+    const w = bank.w * u * 0.94;
+    const y = Math.min(u * 0.18, bank.h * u * (0.43 + Math.min(bank.n, 10) * 0.034));
+    const x = bank.x * u;
+    ctx.strokeStyle = edgeOf(p);
+    if (organic) {
+      mantlePath(ctx, a.base, x - w / 2, x + w / 2, y, Math.ceil(bank.n / 3));
+      ctx.fillStyle = tone(p, 1.05);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      block(p, x, 0, w, y, tone(p, 1.12));
+      if (px >= 30) line(p, [[x - w * 0.43, -y * 0.5], [x + w * 0.43, -y * 0.5]],
+        Math.min(y * 0.12, u * 0.014), bank.off ? '#6e7271' : trimOf(mark));
+    }
+  }
   for (const q of [...units].sort((p, r) => r.h - p.h)) {
     ctx.save();
     ctx.translate(q.x * u, 0);
     if (q.tilt) ctx.rotate(q.tilt);
-    drawUnit(pen(q.type, q.off), organic, q.type, q.draw * u * 0.94, q.h * u, q.i);
+    const width = Math.min(q.draw * 1.1, q.w * (q.n === 1 ? 1.5 : q.i % 5 === 2 ? 1.68 : 1.18));
+    drawUnit(pen(q.type, q.off), organic, q.type, width * u, q.h * u, q.i);
     ctx.restore();
   }
+  ctx.restore();
   // Built-in equipment stands in front of all volumes and never smaller than a quarter of a slot: it must be told apart.
   if (px >= FIT_PX) for (const q of units) if (q.fits) {
     ctx.save();
     ctx.translate(q.x * u, 0);
     if (q.tilt) ctx.rotate(q.tilt);
-    drawFits(pen(q.type, q.off), organic, q.fits, Math.max(q.draw, FIT_MIN) * u, Math.max(q.h, FIT_MIN) * u);
+    ctx.strokeStyle = INK;
+    const fitPen: Pen = {
+      ctx, base: a.base, mark, seed: a.seed, sealed: a.sealed, detail: px >= 34,
+      tone: q.off ? shade(mix(material, '#3c3c40', 0.55), 0.9) : mix(material, col(q.type), organic ? 0.24 : 0.3),
+      accent: q.off ? '#6a6a6a' : col(q.type), light: q.off ? '#8b8b88' : css(mix(material, '#e8e2d0', 0.5)),
+    };
+    drawFits(fitPen, organic, q.fits, Math.max(q.draw, FIT_MIN) * u, Math.max(q.h, FIT_MIN) * u);
     ctx.restore();
   }
   ctx.lineWidth = lw;
-  for (const b of banks(units)) {
-    if (b.n < 2) continue;
-    const w = b.w * u;
-    // The common body of a bank: the function's hall, or one mantle the organs grow out of.
-    if (organic) {
-      const p = pen(b.type);
-      ctx.save();
-      ctx.translate(b.x * u, u * 0.012);
-      mantlePath(ctx, a.base, -w * 0.49, w * 0.49, b.h * u * 0.27, Math.max(1, Math.round(b.n / 2)));
-      ctx.fillStyle = css(shade(p.tone, 0.86));
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-    } else if (HALL_TYPES.has(b.type) && b.n >= 3) {
-      ctx.save();
-      ctx.translate(b.x * u, u * 0.02);
-      drawHall(ctx, a.style, a.base, b.type, w * 0.86, Math.min(b.h * 0.42, 0.17) * u, col(b.type), a.seed, a.sealed, (px * w) / u, false);
-      ctx.restore();
-    }
-  }
   // Free places stay visible as sockets or closed buds.
   const pitch = units[0]?.w ?? (a.width * COMPLEX_FILL) / (a.width * BAYS + 0.4);
   if (px >= 26) for (let k = 0; k < a.width * BAYS; k++) {
@@ -310,11 +334,22 @@ export function drawComplexForm(ctx: CanvasRenderingContext2D, a: ComplexArt, u:
   g.addColorStop(0.5, css(main));
   g.addColorStop(1, css(shade(main, 0.68)));
   ctx.fillStyle = g;
-  ctx.strokeStyle = INK;
+  ctx.strokeStyle = outerEdge(main, px);
   const deck = () => (organic ? mantlePath(ctx, a.base, -hw, hw, h, a.width * 3) : deckPath(ctx, a, u, hw));
   deck();
   ctx.fill();
   ctx.stroke();
+  if (px >= 26) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(-hw - h * 0.2, -h * 1.4, 2 * hw + h * 0.4, h * 0.66);
+    ctx.clip();
+    deck();
+    ctx.strokeStyle = css(mix(material, '#e8e4dc', 0.38), px >= 36 ? 0.42 : 0.28);
+    ctx.lineWidth = lw * 0.72;
+    ctx.stroke();
+    ctx.restore();
+  }
   if (px >= 40) {
     // Skin of the people and one conduit in the colour of their solvent.
     ctx.save();
@@ -355,7 +390,7 @@ export function drawComplexForm(ctx: CanvasRenderingContext2D, a: ComplexArt, u:
     ctx.lineWidth = lw;
   }
   // Module bays: five per slot, in the order of the list.
-  if (px >= 20) for (let k = 0; k < a.width * BAYS; k++) drawBay(ctx, a, u, k, a.modules[k], col);
+  if (px >= 20) for (let k = 0; k < a.width * BAYS; k++) drawBay(ctx, a, u, k, a.modules[k], mark, col);
   ctx.restore();
   if (a.foreign) drawBed(own, organic, hw, u);
   ctx.restore();
@@ -370,61 +405,65 @@ export function drawFitted(ctx: CanvasRenderingContext2D, a: Pick<ComplexArt, 'b
   const p: Pen = { ctx, base: a.base, mark: readMark(a.mark ?? PLAIN_MARK), tone: mix(material, a.color(type), organic ? 0.24 : 0.3), accent: a.color(type), light: css(mix(material, '#e8e2d0', 0.5)), sealed: a.sealed, detail: true, seed: 1 };
   ctx.save();
   ctx.lineJoin = 'round';
+  ctx.strokeStyle = edgeOf(p);
+  drawUnit({ ...p, slotPx: 40 }, organic, type, w, h, 0);
   ctx.strokeStyle = INK;
-  drawUnit(p, organic, type, w, h, 0);
   drawFits(p, organic, fits, w, h);
   ctx.restore();
 }
 
 /** Extent of each bank (slots) from its units. */
-function banks(units: readonly Unit[]): { type: BuildingType; n: number; x: number; w: number; h: number }[] {
-  const out: { type: BuildingType; n: number; x: number; w: number; h: number }[] = [];
+function banks(units: readonly Unit[]): { type: BuildingType; n: number; x: number; w: number; h: number; off: boolean }[] {
+  const out: ReturnType<typeof banks> = [];
   for (const q of units) {
     const b = out.find((r) => r.type === q.type);
-    if (!b) out.push({ type: q.type, n: q.n, x: q.x, w: q.w, h: q.h });
+    if (!b) out.push({ type: q.type, n: q.n, x: q.x, w: q.w, h: q.h, off: q.off });
     else {
       b.x += q.w / 2;
       b.w += q.w;
       b.h = Math.min(b.h, q.h);
+      b.off &&= q.off;
     }
   }
   return out;
 }
 
 type BayArt = Pick<ComplexArt, 'style' | 'base' | 'craft' | 'mark' | 'sealed' | 'width'>;
-function bayPath(ctx: CanvasRenderingContext2D, a: BayArt, u: number, k: number): void {
+function bayPath(ctx: CanvasRenderingContext2D, a: BayArt, u: number, k: number, mark = readMark(a.mark ?? PLAIN_MARK)): void {
   const h = u * DECK_H;
-  const w = ((u * COMPLEX_FILL) / (BAYS + 0.5)) * 0.62;
-  const x = bayX(a.width, u, k);
+  const centre = bayX(a.width, u, k);
   const y = -h * 0.48;
+  const paired = mark.layout === 'chain' || (mark.layout === 'axial' && (mark.seed + k) % 4 === 0);
+  const w = ((u * COMPLEX_FILL) / (BAYS + 0.5)) * (paired ? 0.25 : 0.58);
   ctx.beginPath();
-  if (a.craft === 'organic') ctx.ellipse(x, y, w * 0.34, h * 0.26, 0, 0, Math.PI * 2);
-  else if (a.sealed || ART_FAMILY[a.style] === 'C') ctx.arc(x, y, Math.min(w * 0.5, h * 0.3), 0, Math.PI * 2);
-  else if (a.base === 'silicon') {
-    ctx.moveTo(x - w * 0.5, y + h * 0.24);
-    ctx.lineTo(x - w * 0.34, y - h * 0.24);
-    ctx.lineTo(x + w * 0.5, y - h * 0.24);
-    ctx.lineTo(x + w * 0.34, y + h * 0.24);
-    ctx.closePath();
-  } else if (a.base === 'boron') {
-    ctx.moveTo(x - w * 0.5, y + h * 0.24);
-    ctx.lineTo(x - w * 0.5, y - h * 0.1);
-    ctx.lineTo(x, y - h * 0.32);
-    ctx.lineTo(x + w * 0.5, y - h * 0.1);
-    ctx.lineTo(x + w * 0.5, y + h * 0.24);
-    ctx.closePath();
-  } else ctx.ellipse(x, y, w * 0.5, h * 0.24, 0, 0, Math.PI * 2);
-}
-function drawBay(ctx: CanvasRenderingContext2D, a: ComplexArt, u: number, k: number, m: ComplexArt['modules'][number] | undefined, col: (t: BuildingType) => string): void {
-  bayPath(ctx, a, u, k);
-  ctx.fillStyle = !m ? 'rgba(14,14,16,0.8)' : m.off ? 'rgba(105,105,105,0.95)' : col(m.type);
-  ctx.fill();
-  if (m && !m.off) {
-    ctx.fillStyle = 'rgba(255,248,225,0.35)';
-    ctx.fill();
+  for (const shift of paired ? [-w * 0.66, w * 0.66] : [0]) {
+    const x = centre + shift;
+    const b = w / 2;
+    const rise = h * (a.sealed ? 0.19 : 0.14);
+    if (a.base === 'silicon' || a.base === 'carbonSilicon' || mark.layout === 'offset') {
+      const bevel = b * 0.34;
+      ctx.moveTo(x - b, y + rise);
+      ctx.lineTo(x - b + bevel, y - rise);
+      ctx.lineTo(x + b, y - rise);
+      ctx.lineTo(x + b - bevel, y + rise);
+      ctx.closePath();
+    } else if (a.base === 'boron') {
+      ctx.moveTo(x - b, y + rise);
+      ctx.lineTo(x - b * 0.8, y - rise * 0.15);
+      ctx.lineTo(x, y - rise);
+      ctx.lineTo(x + b * 0.8, y - rise * 0.15);
+      ctx.lineTo(x + b, y + rise);
+      ctx.closePath();
+    } else ctx.roundRect(x - b, y - rise, 2 * b, 2 * rise, rise * (a.craft === 'organic' ? 0.95 : 0.54));
   }
-  ctx.strokeStyle = m ? INK : 'rgba(210,200,175,0.4)';
-  ctx.stroke();
+}
+function drawBay(ctx: CanvasRenderingContext2D, a: ComplexArt, u: number, k: number, m: ComplexArt['modules'][number] | undefined, mark: ReturnType<typeof readMark>, col: (t: BuildingType) => string): void {
+  const palette = GLAZING[a.base];
+  bayPath(ctx, a, u, k, mark);
+  const bronze = a.base === 'carbonSilicon' && (k + mark.seed) % 3 === 0;
+  ctx.fillStyle = !m ? palette.glass : m.off ? '#52595b'
+    : css(mix(bronze ? '#c8a26e' : palette.light, col(m.type), a.tint ? 0.66 : 0.12), 0.86);
+  ctx.fill();
 }
 
 /** Work on a module place: an amber frame that fills with progress (permille). */
