@@ -48,6 +48,12 @@ const SOLID: Record<Biochem, Rgb[]> = {
   carbonSilicon: [[64, 128, 130], [98, 142, 112], [120, 118, 150]],
 };
 const STEM: Record<Biochem, Rgb> = { carbon: [92, 68, 48], silicon: [112, 108, 124], boron: [132, 104, 74], carbonSilicon: [84, 92, 98] };
+const AQUATIC_FORMS: Record<Solvent, readonly Habit[]> = {
+  water: ['ribbon', 'reef', 'tablereef', 'anemone'],
+  ammonia: ['vase', 'tubes', 'bells', 'tablereef'],
+  methane: ['star', 'reef', 'tubes', 'anemone'],
+  formamide: ['ribbon', 'bells', 'anemone', 'vase'],
+};
 const TINT: Record<Solvent, Rgb> = { water: [70, 130, 90], ammonia: [168, 172, 206], methane: [150, 92, 46], formamide: [176, 104, 128] };
 
 export interface Ecology {
@@ -70,7 +76,7 @@ const ecologies = new Map<string, Ecology>();
 /** The ecology of a world (null without life). The same world always gives the same one. */
 export function ecologyOf(body: Pick<Body, 'id' | 'climate'>): Ecology | null {
   const c = body.climate;
-  if (!c || c.life === null) return null;
+  if (!c || c.life === null || c.pressureMbar <= 0) return null;
   const key = `${body.id}|${c.life}|${c.liquid}|${c.tempK}|${c.pressureMbar}|${c.fluxPermille}`;
   let e = ecologies.get(key);
   if (e) return e;
@@ -83,9 +89,13 @@ export function ecologyOf(body: Pick<Body, 'id' | 'climate'>): Ecology | null {
   const habits = {} as Record<Role, readonly Habit[]>;
   (Object.keys(KNOWN[c.life]) as Role[]).forEach((role, i) => {
     const all = KNOWN[c.life!][role];
-    // Two of the known templates speak on this world (three under a dense warm sky); where they start is its dialect.
+    // Keep the base element's vocabulary and favour different aquatic forms in each solvent.
+    const templates = c.liquid ? AQUATIC_FORMS[c.liquid] : [];
+    const suited = role === 'sea' ? all.filter(h => templates.includes(h)) : [];
     const from = hash32(seed, i, 5) % all.length;
-    habits[role] = Array.from({ length: Math.min(all.length, dense && warmth > 0 ? 3 : 2) }, (_, k) => all[(from + k) % all.length]!);
+    const dialect = Array.from({ length: all.length }, (_, k) => all[(from + k) % all.length]!);
+    const local = suited.length ? [suited[hash32(seed, i, 19) % suited.length]!, ...dialect] : dialect;
+    habits[role] = [...new Set(local)].slice(0, dense && warmth > 0 ? 3 : 2);
   });
   const pal = SOLID[c.life];
   const tint = c.liquid ? TINT[c.liquid] : ([140, 140, 140] as Rgb);
@@ -93,10 +103,10 @@ export function ecologyOf(body: Pick<Body, 'id' | 'climate'>): Ecology | null {
     let q = blend(pal[(hash32(seed, 3, 9) + k) % pal.length]!, tint, c.liquid === 'water' ? 0.1 : 0.3);
     if (warmth === 0) q = blend(q, [190, 205, 215], 0.22);
     if (warmth === 2) q = blend(q, [170, 90, 50], 0.18);
-    // Little light: dark pigment.
-    return dim ? (q.map((v) => v * 0.78) as Rgb) : q;
+    // Dim skies still separate leaves and stems with a restrained mineral haze.
+    return dim ? blend(q, [83, 99, 112], 0.22) : q;
   }) as [Rgb, Rgb, Rgb];
-  e = { life: c.life, liquid: c.liquid, warmth, dense, dim, habits, leaf, stem: blend(STEM[c.life], tint, 0.15), seed, key: `${c.life}:${c.liquid}:${warmth}${dense ? 'd' : 't'}${dim ? 'm' : 'l'}:${seed}` };
+  e = { life: c.life, liquid: c.liquid, warmth, dense, dim, habits, leaf, stem: blend(STEM[c.life], tint, 0.15), seed, key: `2:${c.life}:${c.liquid}:${warmth}${dense ? 'd' : 't'}${dim ? 'm' : 'l'}:${seed}` };
   if (ecologies.size > 64) ecologies.clear();
   ecologies.set(key, e);
   return e;
@@ -130,9 +140,10 @@ export const PLANTS_PER_SECTOR = 16;
  */
 export function plantsOf(e: Ecology, bodyId: number, sectors: number, index: number, family: FloraFamily, cover: number, share: number): Plant[] {
   const out: Plant[] = [];
+  if (cover <= 0 || share <= 0) return out;
   const role = ROLE[family];
   const under = role === 'sea' ? 'sea' : role === 'tall' || role === 'mineral' ? 'bush' : 'mat';
-  const n = Math.max(1, Math.round(PLANTS_PER_SECTOR * share));
+  const n = Math.min(PLANTS_PER_SECTOR, Math.max(1, Math.round(PLANTS_PER_SECTOR * share)));
   for (let j = 0; j < n; j++) {
     // Bit-reversed order spreads the first places evenly over the sector.
     const slot = ((j & 1) << 3) | ((j & 2) << 1) | ((j & 4) >> 1) | ((j & 8) >> 3);
@@ -163,8 +174,8 @@ interface Brush {
   accent: Rgb;
   stem: Rgb;
   e: Ecology;
+  edge: string;
 }
-const DARK = 'rgba(18,14,12,0.7)';
 
 /** A tapered limb with a dark edge. */
 function limb(b: Brush, x0: number, y0: number, x1: number, y1: number, w0: number, w1: number, c: Rgb, bend = 0): void {
@@ -198,8 +209,14 @@ function tip(b: Brush, x: number, y: number, s: number, a: number, k = 1): void 
   const { ctx } = b;
   ctx.fillStyle = rgb(b.leaf, k);
   ctx.beginPath();
-  if (b.e.liquid === 'ammonia') ctx.arc(x, y, s * 0.62, 0, Math.PI * 2);
-  else if (b.e.liquid === 'methane') {
+  if (b.e.liquid === 'ammonia') {
+    ctx.moveTo(x - s * 0.55, y + s * 0.17);
+    ctx.lineTo(x - s * 0.2, y - s * 0.56);
+    ctx.lineTo(x + s * 0.36, y - s * 0.4);
+    ctx.lineTo(x + s * 0.59, y + s * 0.1);
+    ctx.lineTo(x, y + s * 0.46);
+    ctx.closePath();
+  } else if (b.e.liquid === 'methane') {
     ctx.moveTo(x, y - s * 0.5);
     ctx.quadraticCurveTo(x + s * 0.75, y + s * 0.7, x, y + s * 1.05);
     ctx.quadraticCurveTo(x - s * 0.75, y + s * 0.7, x, y - s * 0.5);
@@ -371,7 +388,7 @@ const DRAW: Record<Habit, (b: Brush) => void> = {
     }
     for (const q of [0.4, 0.66]) for (let k = 0; k < n; k++) (k ? ctx.lineTo : ctx.moveTo).apply(ctx, p(k, q));
     ctx.stroke();
-    ctx.strokeStyle = DARK;
+    ctx.strokeStyle = b.edge;
   },
   needles: (b) => {
     const { h, r } = b;
@@ -406,10 +423,15 @@ const DRAW: Record<Habit, (b: Brush) => void> = {
     // A porous globe: ribs around dark pores.
     const { ctx, h, r } = b;
     const R = h * 0.4;
-    const y = -h * 0.56;
-    for (const f of [-0.5, 0, 0.5]) limb(b, f * h * 0.4, 0, f * R, y + R * 0.7, h * 0.06, h * 0.04, b.stem);
+    const y = -h * 0.54;
+    const lean = (r(1) - 0.5) * R * 0.65;
+    for (const f of [-0.5, 0, 0.5]) limb(b, f * h * 0.4, 0, lean + f * R, y + R * 0.7, h * 0.06, h * 0.04, b.stem);
     ctx.beginPath();
-    ctx.ellipse(0, y, R * (0.9 + r(1) * 0.25), R, 0, 0, Math.PI * 2);
+    ctx.moveTo(lean - R * 0.54, y + R * 0.84);
+    ctx.quadraticCurveTo(lean - R * 1.42, y + R * 0.27, lean - R * 0.62, y - R * 0.35);
+    ctx.quadraticCurveTo(lean - R * 0.66, y - R * 0.75, lean + R * 0.16, y - R * 1.08);
+    ctx.bezierCurveTo(lean + R * 0.43, y - R * 0.7, lean + R * 1.24, y - R * 0.1, lean + R * 0.69, y + R * 0.66);
+    ctx.closePath();
     ctx.fillStyle = rgb(b.leaf, 1.05);
     ctx.fill();
     ctx.stroke();
@@ -419,8 +441,9 @@ const DRAW: Record<Habit, (b: Brush) => void> = {
       for (let k = 0; k < n; k++) {
         const a = (k / n) * Math.PI * 2 + r(2);
         const s = R * (ring_ ? 0.15 + r(5 + k) * 0.08 : 0.24);
-        ctx.moveTo(Math.cos(a) * R * ring_ + s, y + Math.sin(a) * R * ring_);
-        ctx.arc(Math.cos(a) * R * ring_, y + Math.sin(a) * R * ring_, s, 0, Math.PI * 2);
+        const x = lean + Math.cos(a) * R * ring_ * 0.85;
+        ctx.moveTo(x + s, y + Math.sin(a) * R * ring_);
+        ctx.ellipse(x, y + Math.sin(a) * R * ring_, s, s * 0.68, a, 0, Math.PI * 2);
       }
     ctx.fill();
   },
@@ -635,7 +658,7 @@ const DRAW: Record<Habit, (b: Brush) => void> = {
     }
     ctx.stroke();
     ctx.restore();
-    ctx.strokeStyle = DARK;
+    ctx.strokeStyle = b.edge;
     path();
     ctx.stroke();
   },
@@ -696,9 +719,18 @@ export function drawHabit(ctx: Ctx, e: Ecology, habit: Habit, variant: number, h
   ctx.save();
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
-  ctx.strokeStyle = DARK;
-  ctx.lineWidth = Math.max(0.5, h * 0.016);
-  // A lone root pad keeps thin forms standing on the ground line.
-  DRAW[habit]({ ctx, h: h * 0.96, e, leaf: e.leaf[c]!, accent: e.leaf[(c + 1) % 3]!, stem: [...e.stem], r: (k) => (hash32(s, k, 9) % 1000) / 1000 });
+  const leaf = e.leaf[c]!;
+  const edge = rgb(blend(e.stem, leaf, 0.4), h >= 20 ? 0.57 : 0.46, h >= 20 ? 0.55 : 0.78);
+  ctx.strokeStyle = edge;
+  ctx.lineWidth = Math.max(0.42, h * 0.011);
+  // Keep the contact shadow within the sprite's bottom edge.
+  if (h >= 12) {
+    const width = Math.min(1, HABITS[habit].w);
+    ctx.fillStyle = rgb(e.stem, 0.52, 0.28);
+    ctx.beginPath();
+    ctx.ellipse(0, -h * 0.037, h * 0.31 * width, h * 0.033, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  DRAW[habit]({ ctx, h: h * 0.96, e, leaf, accent: e.leaf[(c + 1) % 3]!, stem: [...e.stem], edge, r: (k) => (hash32(s, k, 9) % 1000) / 1000 });
   ctx.restore();
 }
