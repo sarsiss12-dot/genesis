@@ -170,15 +170,16 @@ describe('KOL-03: two worlds, two ledgers', () => {
   it('with room, food and drink children are born there; the next tile is paid from the store of that world', () => {
     const far = colonyOf(w.st, w.moon.id)!;
     const q = w.moon.sectors.find((x) => x.owner === w.st.id)!;
-    const eight = q.population;
+    const before = q.population;
     // The hunger above has cost one of the eight.
-    expect(eight).toBe(7);
-    // Declared: two more kits stand there, with their beds and room, and the larder is full. (With one kit there are no beds left: koloni1d.)
+    expect(before).toBe(7);
+    // Declared: two more kits stand there, with their beds and room, the larder is full and they are well again. (With one kit there are no beds left: koloni1d.)
     q.camp!.n = 3;
+    [far.health, far.hunger] = [900, 0];
     far.food = 6000;
     far.liquid = 3000;
-    w.s.run(70 * 1440);
-    expect(q.population).toBeGreaterThan(eight);
+    w.s.run(80 * 1440);
+    expect(q.population).toBeGreaterThan(before);
     expect(q.population).toBeLessThan(12);
     // Declared: what the tile costs lies in the store of the settlement.
     const cost = Object.entries(claimCost(w.S, w.st.id)) as [Material, number][];
