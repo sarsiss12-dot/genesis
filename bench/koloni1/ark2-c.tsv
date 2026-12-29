@@ -1,0 +1,32 @@
+c	land	mech	Planet 1	planet	hava	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 10.5 km/s)		
+c	land	mech	Planet 2	planet	hava	6 t	s_tank	328.6 gün (bekleme 202)	tek yön
+c	land	mech	Home I	uydu	-	15 t	s_tank+s_tank	0.6 gün (bekleme 0)	tek yön
+c	land	mech	Planet 4	planet	hava	7 t	s_tank	870.5 gün (bekleme 592)	tek yön
+c	land	biol	Planet 1	planet	hava	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.6 km/s)		
+c	land	biol	Planet 2	planet	hava	2 t	o_sac+o_sac_s	334.4 gün (bekleme 193)	tek yön
+c	land	biol	Home I	uydu	-	13 t	o_sac+o_sac	0.5 gün (bekleme 0)	tek yön
+c	land	biol	Planet 4	planet	hava	4 t	o_sac	884.5 gün (bekleme 592)	tek yön
+c	sea	mech	Planet 1	planet	hava	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.4 km/s)		
+c	sea	mech	Planet 2	planet	hava	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.4 km/s)		
+c	sea	mech	Planet 3	planet	-	0	Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 10.3 km/s)		
+c	sea	mech	Planet 4	planet	-	0	Planet 4 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 10.3 km/s)		
+c	sea	mech	Home I	uydu	-	14 t	s_tank_l	0.6 gün (bekleme 0)	tek yön
+c	sea	mech	Home II	uydu	-	0	Home II için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 10.3 km/s)		
+c	sea	biol	Planet 1	planet	hava	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.5 km/s)		
+c	sea	biol	Planet 2	planet	hava	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.5 km/s)		
+c	sea	biol	Planet 3	planet	-	0	Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.2 km/s)		
+c	sea	biol	Planet 4	planet	-	0	Planet 4 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.2 km/s)		
+c	sea	biol	Home I	uydu	-	11 t	o_sac	0.6 gün (bekleme 0)	tek yön
+c	sea	biol	Home II	uydu	-	9 t	o_sac	1.2 gün (bekleme 0)	tek yön
+c	coast	mech	Planet 1	planet	hava	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.4 km/s)		
+c	coast	mech	Planet 2	planet	hava	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.4 km/s)		
+c	coast	mech	Planet 3	planet	-	0	iniş yakıtı yetmiyor		
+c	coast	mech	Planet 4	planet	-	0	Planet 4 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 10.3 km/s)		
+c	coast	mech	Home I	uydu	-	13 t	s_tank+s_tank	0.6 gün (bekleme 0)	tek yön
+c	coast	mech	Home II	uydu	-	11 t	s_tank	1.3 gün (bekleme 0)	tek yön
+c	coast	biol	Planet 1	planet	hava	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+c	coast	biol	Planet 2	planet	hava	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+c	coast	biol	Planet 3	planet	-	0	Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.1 km/s)		
+c	coast	biol	Planet 4	planet	-	0	Planet 4 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.1 km/s)		
+c	coast	biol	Home I	uydu	-	12 t	o_sac_l	0.6 gün (bekleme 0)	tek yön
+c	coast	biol	Home II	uydu	-	9 t	o_sac	1.1 gün (bekleme 0)	tek yön

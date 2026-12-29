@@ -6,6 +6,7 @@
  *
  * The solvent and the food stay in the colony's own cisterns and pantries (life.ts), energy in the batteries of the grid.
  */
+import { campRoom } from './camps';
 import { findComplex } from './macro';
 import { mixQuality, qualityOf, tidyQuality } from './processes';
 import { deepFitted, FIT, hasFit } from './fits';
@@ -143,12 +144,13 @@ export function storeCap(st: Pick<PoliticalState, 'id' | 'research'>, body: Body
   }
   const [, rest] = storage(sec);
   const works = anyWorks(sec.undergroundBuildings) || (!sec.macro && anyWorks(sec.buildings));
-  return (sec.centre ? SOLID_BASE : 0) + (works ? YARD_T : 0) + (rest > 0 ? perStorage(rest, deepFitted(sec, 'storage', 'highRack')) : 0);
+  // KOLONİ-1: a settlement that came as a kit has the yard it brought, not the store house of a founded people.
+  return (sec.camp ? campRoom(sec.camp) : sec.centre ? SOLID_BASE : 0) + (works ? YARD_T : 0) + (rest > 0 ? perStorage(rest, deepFitted(sec, 'storage', 'highRack')) : 0);
 }
 /** A store that is there to keep things: the colony centre, or one with storage modules. */
 export function isDepot(body: Body, id: Id, sector: number): boolean {
   const sec = body.sectors[sector]!;
-  if (id < 0) return !!sec.centre || storage(sec)[1] > 0;
+  if (id < 0) return !!sec.centre || !!sec.camp || storage(sec)[1] > 0;
   return !!findComplex(sec, id)?.modules.some((m) => m.type === 'storage' && m.units > 0);
 }
 /** Everything set aside here and still waiting, and everything on its way here (t). */

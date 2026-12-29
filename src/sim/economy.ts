@@ -26,6 +26,8 @@
  * Integer arithmetic throughout (deterministic). Values are game-scale
  * assumptions pending playtests.
  */
+import { worldBlock } from './camps';
+import { campCharge, campHour, hasCamp } from './campWork';
 import { mineOptions, planMines, type DigLedger } from './mining';
 import { buriedRead } from './veins';
 import { siteArt } from './sites';
@@ -1870,6 +1872,8 @@ export function buildPreview(state: GameState, stId: Id, bodyId: Id, sector: num
     if (used >= sec.excavatedSlots) return fail(`boş kazı yuvası yok (${used}/${sec.excavatedSlots}); önce kazı emri verin`);
   } else {
     if (!canBuildIn(d, body, sec) && !(body.surfaceKind === 'rocky' && canCrossBuild(st, isOcean(body, sec) ? 'liquid' : 'land'))) return fail(`sektör ${sector}: türünüzün yaşam alanı dışında (${isOcean(body, sec) ? 'sıvı; araştırma: Sucul yaşam desteği' : 'kara; araştırma: Kara yaşam desteği'})`);
+    const world = worldBlock(d, body, building);
+    if (world) return fail(world);
     const have = (sec.buildings.pylon ?? 0) + col.orders.filter((o) => o.kind === 'build' && o.building === 'pylon' && o.sector === sector && o.layer === 'surface').length;
     out.slots = [have, PYLON_QUOTA];
     if (have >= PYLON_QUOTA) return fail(`dış altyapı kotası dolu: sektörde ${have}/${PYLON_QUOTA} direk`);
@@ -2707,7 +2711,7 @@ function finishSurveys(state: GameState, hour: number, events: TickEvent[]): voi
  * work orders, grid, mining, refining, zone automation (every 6 h) and the
  * daily zone budget reset.
  */
-export function updateEconomy(state: GameState, hour: number, events: TickEvent[]): void {
+export function updateEconomy(state: GameState, hour: number, events: TickEvent[]): DigLedger {
   finishSurveys(state, hour, events);
   // F5.1-02: safety net: complexes mirror the counts (start kits, migrations, any other change).
   reconcileAll(state);
@@ -2726,6 +2730,8 @@ export function updateEconomy(state: GameState, hour: number, events: TickEvent[
     const grids = new Map<Id, GridResult>();
     for (const col of st.life.colonies) {
       if (hour % 1440 === 0) kitDay(findBody(state, col.bodyId)!, st.id, col, holdOf(state, st, col));
+      const kits = hasCamp(st, body0(state, col));
+      if (kits) campHour(state, st, body0(state, col), col, ledger, events);
       const f = colonyFlows(state, st, col, hour);
       haulHour(state, st, body0(state, col), col, f.haulCrew, f);
       if (hour % 1440 === 720) investDay(state, st, col);
@@ -2733,6 +2739,7 @@ export function updateEconomy(state: GameState, hour: number, events: TickEvent[
       trainingHour(state, st, col, events);
       const plan = planHour(state, st, col, f, hour, true, ledger);
       applyPlan(state, st, col, f, plan, hour);
+      if (kits) campCharge(st, body0(state, col), plan.grid);
       restHour(col, body0(state, col), st.id, workHours(col, plan));
       askPlants(state, st, col, f, plan.grid, hour);
       // ENDÜSTRİ-2.1: final orders: pay what can be paid, state what is still wanted.
@@ -2740,7 +2747,7 @@ export function updateEconomy(state: GameState, hour: number, events: TickEvent[
       lastSteps.set(col, { tick: state.tick, plan, powerStaff: f.powerStaff });
       // F6.0: vehicle production (biomass, assembly/growth) with this hour's grid and staffing.
       vehicleProductionHour(state, st, col, f, plan.grid, events);
-      if (col.yard) yardHour(state, st, body0(state, col), col, { industry: f.staffing.industry, science: f.staffing.science }, plan.grid);
+      if (col.yard) yardHour(state, st, body0(state, col), col, { industry: f.staffing.industry, science: f.staffing.science }, plan.grid, { food: f.foodCap, liquid: f.liquidCap });
       grids.set(col.bodyId, plan.grid);
       const labs = labInput(body0(state, col), st, col, plan.grid, f, hour);
       const got = labOutput(st, labs);
@@ -2768,6 +2775,7 @@ export function updateEconomy(state: GameState, hour: number, events: TickEvent[
     // F6.0: vehicle upkeep, docks and tasks.
     vehicleHour(state, st, events, grids);
   }
+  return ledger;
 }
 
 /** BİLİM-1: a laboratory whose points nobody wants (and that has no other work) rests like any idle plant (sim/rest). */

@@ -26,6 +26,8 @@ export type TickEvent =
   /** UZAY-ARAÇ-1: the battery or the stores of a craft run out, or nobody aboard lives. */
   | { type: 'craftAlarm'; stateId: Id; unitId: Id; alarm: 'powerLow' | 'powerOut' | 'storesLow' | 'storesOut' | 'lifeLost' }
   /** ASTEROİT-1: a craft on a small body has read the ground, filled its hold or emptied the deposit. */
+  /** KOLONİ-1: a settlement or outpost: founded, a hold cleared or filled, its roof without power, its kit due for parts, its deposit empty, settlers lost on the way. */
+  | { type: 'settle'; stateId: Id; what: 'founded' | 'stowed' | 'dark' | 'wearing' | 'worn' | 'empty' | 'lost'; body: Id; sector?: number; unitId?: Id; people?: number; kind?: 'home' | 'post' }
   | { type: 'craftWork'; stateId: Id; unitId: Id; body: Id; what: 'surveyed' | 'scanned' | 'full' | 'exhausted'; res?: Resource }
   /** ASTEROİT-1: a mining trip came home, the whole order is done, or its craft is lost. */
   | { type: 'mineRun'; stateId: Id; run: Id; what: 'delivered' | 'done' | 'lost'; body: Id; t: number }

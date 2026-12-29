@@ -3,11 +3,14 @@
  * done it is a thing of its own standing in that sector: it can wait there without blocking anything, be brought to another
  * sector, be taken apart, or be given a launch order. A lost pad or workshop therefore never locks it.
  */
-import { hasLife, mouths, type CraftData } from './craft';
+import { campFig, kitPart } from './camps';
+import { hasLife, mouths, type CraftData, type Larder } from './craft';
+import { holdKg, larderKg, larderOk, tripLiquid } from './hold';
 import { qualityMix } from './designCore';
 import { atan2Turns } from './dmath';
 import { isOcean, sectorCenter } from './coords';
 import { POWER_KW, powerAt, type GridResult } from './economy';
+import { distributePopulation, reservedCrew } from './life';
 import { findBody, timeAt } from './orbit';
 import { craftEnvironment, preflight, probeAtSite, PROBE_BATTERY_WH, PROBE_FUEL_T } from './probeFlight';
 import { aim, isMethod, LAUNCHER, launcherIssue, hasLauncher, METHODS, pullOf, realKms, thrown, type LauncherDef, type LaunchMethod, type Shot } from './launchers';
@@ -66,6 +69,11 @@ export interface ReadyCraft {
   /** Propellant asked for (t; absent: full, once a launch is ordered) and the hold asked for. */
   fill?: number;
   want?: MaterialMap;
+  /** KOLONİ-1: who and what is to go aboard at the start: settlers, and rations and liquid for where they land. Nothing of it is booked before. */
+  pack?: Pack;
+}
+export interface Pack extends Larder {
+  folk: number;
 }
 export interface Yard {
   orders: YardOrder[];
@@ -165,7 +173,7 @@ export function craftAt(state: GameState, body: Body, sec: Sector, craft: ReadyC
   const at = { ...probeAtSite(body, sectorCenter(sec.index, body.sectors.length), launchElevation(body, sec), timeAt(state.tick)), fuelKg: craft.fuelKg };
   if (!craft.kit || !craft.craft) return at;
   return {
-    ...at, dryKg: craft.dryKg! + tonnes(craft.craft.cargo) * KG_PER_TONNE, powerWh: craft.kit.capWh, kit: craft.kit,
+    ...at, dryKg: craft.dryKg! + holdKg(craft.craft), powerWh: craft.kit.capWh, kit: craft.kit,
     ...(hasLife(craft.kit) ? { life: { days: craft.kit.lifeDays, health: 1000 } } : {}),
   };
 }
@@ -174,7 +182,17 @@ const tonnes = (m: MaterialMap): number => pairs(m).reduce((a, [, t]) => a + t, 
 export const propellantOf = (c: Pick<ReadyCraft, 'craft'>): Material => (c.craft ? (spaceStats(c.craft.look).burns ?? 'fuel') : 'fuel');
 export const fillOf = (c: ReadyCraft): number => (c.kit ? Math.min(c.fill ?? Infinity, Math.floor(c.kit.tankKg / KG_PER_TONNE)) : PROBE_FUEL_T);
 /** The craft as it will stand when everything asked for is aboard. */
-export const loaded = (c: ReadyCraft): ReadyCraft => (c.kit && c.craft ? { ...c, fuelKg: fillOf(c) * KG_PER_TONNE, craft: { ...c.craft, cargo: c.want ?? c.craft.cargo } } : c);
+export const loaded = (c: ReadyCraft): ReadyCraft => (c.kit && c.craft ? boarded({ ...c, fuelKg: fillOf(c) * KG_PER_TONNE, craft: { ...c.craft, cargo: c.want ?? c.craft.cargo } }) : c);
+/** The craft with its settlers and their stores aboard. */
+export function boarded(c: ReadyCraft): ReadyCraft {
+  if (!c.pack || !c.kit || !c.craft) return c;
+  const { folk, food, liquid } = c.pack;
+  const had = c.craft.larder ?? { food: 0, liquid: 0 };
+  const larder = { food: had.food + food, liquid: had.liquid + liquid };
+  return { ...c, craft: { ...c.craft, ...(larder.food || larder.liquid ? { larder } : {}) }, kit: folk ? { ...c.kit, folk } : c.kit };
+}
+/** Everything in the hold when what was asked for is in (kg). */
+export const packedKg = (c: ReadyCraft): number => (c.craft ? holdKg(loaded(c).craft!) : 0);
 /** What still has to be brought to the craft: propellant and load (t). */
 export function lacks(c: ReadyCraft): MaterialMap {
   const out: MaterialMap = {};
@@ -193,7 +211,7 @@ export const yardLab = (col: Pick<Colony, 'yard' | 'stock'>): boolean =>
 /** A launcher takes a craft up to a weight: unless the player set the tank, it is filled as far as that goes. */
 export function filled(c: ReadyCraft, via: LaunchMethod): ReadyCraft {
   if (via === 'pad' || !c.kit || c.fill !== undefined) return c;
-  const room = LAUNCHER[via].maxKg - c.dryKg! - tonnes(c.want ?? c.craft!.cargo) * KG_PER_TONNE;
+  const room = LAUNCHER[via].maxKg - c.dryKg! - packedKg(c);
   return { ...c, fill: Math.max(0, Math.min(fillOf(c), Math.floor(room / KG_PER_TONNE))) };
 }
 export interface LaunchOption {
@@ -304,7 +322,7 @@ export function spaceIssue(state: GameState, issuer: Id, cmd: SpaceCommand): str
     if (!craft.kit) return 'ilk sondanın iticisi paketlidir ve yük bölmesi yoktur';
     if (cmd.fuelT * KG_PER_TONNE > craft.kit.tankKg) return `depo ${Math.floor(craft.kit.tankKg / KG_PER_TONNE)} t alır`;
     const hold = spaceStats(craft.craft!.look).cargoKg;
-    return tonnes(cmd.cargo) * KG_PER_TONNE > hold ? `yük bölmesi ${hold / KG_PER_TONNE} t alır` : null;
+    return tonnes(cmd.cargo) * KG_PER_TONNE + larderKg(craft.craft!.larder) + larderKg(craft.pack) > hold ? `yük bölmesi ${hold / KG_PER_TONNE} t alır` : null;
   }
   if (cmd.op === 'move') {
     if (craft.launch) return 'önce kalkış emrini durdurun';
@@ -337,6 +355,11 @@ function empty(st: PoliticalState, body: Body, col: Colony, c: ReadyCraft): void
   c.craft = { ...c.craft, cargo: {} };
   delete c.fill;
   delete c.want;
+  delete c.pack;
+  // KOLONİ-1: rations that were still aboard go back to the larders.
+  col.food += c.craft.larder?.food ?? 0;
+  col.liquid += c.craft.larder?.liquid ?? 0;
+  delete c.craft.larder;
   if (body.sectors[c.sector]!.owner !== st.id) return;
   giveBack(col, tileStore(st, body, col, c.sector), back);
   book(col, 'probe', back);
@@ -453,7 +476,7 @@ export function throwKw(col: Colony, sector: number): number {
   return kw;
 }
 
-export function yardHour(state: GameState, st: PoliticalState, body: Body, col: Colony, staff: YardStaff, grid: GridResult): void {
+export function yardHour(state: GameState, st: PoliticalState, body: Body, col: Colony, staff: YardStaff, grid: GridResult, caps?: Larder): void {
   const yard = col.yard;
   if (!yard) return;
   if (yard.rest) {
@@ -479,11 +502,24 @@ export function yardHour(state: GameState, st: PoliticalState, body: Body, col: 
       }
       continue;
     }
+    if (caps && c.craft?.larder) ashore(col, c.craft, caps);
     const full = c.kit ? loadHour(st, body, col, c) : true;
     if (c.launch && c.via) throwHour(state, st, body, col, c, LAUNCHER[c.via], staff, grid, full);
     else if (c.launch) launchHour(state, st, body, col, c, staff.industry, grid, full);
   }
   tidy(col);
+}
+
+/** Rations and liquid in a hold go into the larders of the colony as far as those have room; the rest keeps aboard. */
+export function ashore(col: Colony, c: CraftData, caps: Larder): void {
+  const l = c.larder!;
+  const food = Math.max(0, Math.min(l.food, caps.food - col.food));
+  const liquid = Math.max(0, Math.min(l.liquid, caps.liquid - col.liquid));
+  col.food += food;
+  col.liquid += liquid;
+  const left = { food: l.food - food, liquid: l.liquid - liquid };
+  if (left.food || left.liquid) c.larder = left;
+  else delete c.larder;
 }
 
 /** Brings what lies in the sector aboard, tonne by tonne; true: everything asked for is in. */
@@ -566,7 +602,18 @@ function assemble(state: GameState, st: PoliticalState, body: Body, col: Colony,
 }
 
 const stores = (kit: CraftKit | undefined): number => (kit ? mouths(kit) * kit.lifeDays : 0);
-const hungry = (col: Colony, food: number): boolean => food > Math.min(col.food, col.liquid) / 4;
+/** Rations and liquid a craft takes at its start: for the way, and for those it lands. */
+const provisions = (c: ReadyCraft): Larder => {
+  const crew = stores(c.kit);
+  const folk = (c.pack?.folk ?? 0) * (c.kit?.lifeDays ?? 0);
+  return { food: crew + folk + (c.pack?.food ?? 0), liquid: crew + tripLiquid(folk) + (c.pack?.liquid ?? 0) };
+};
+const hungry = (col: Colony, p: Larder): boolean => p.food > col.food / 4 || p.liquid > col.liquid / 4;
+/** KOLONİ-1: settlers leave a colony only if it has them to spare (those of a craft or in training are already elsewhere). */
+const folkWait = (state: GameState, st: PoliticalState, body: Body, col: Colony, c: ReadyCraft): string | null => {
+  const free = body.sectors.reduce((a, q) => a + (q.owner === st.id ? q.population : 0), 0) - reservedCrew(state, st, col);
+  return (c.pack?.folk ?? 0) > free ? `yolcu bekleniyor: ${c.pack!.folk} kişi gerekli, boşta ${Math.max(0, free)}` : null;
+};
 const HUNGRY = 'kumanya bekleniyor: koloninin besini veya sıvısı az';
 
 /** An hour of a craft on a launcher: it is loaded, the launcher is fed and charged from the grid, then it throws once. */
@@ -581,7 +628,7 @@ function throwHour(state: GameState, st: PoliticalState, body: Body, col: Colony
   const wait = issue ?? (first !== craft ? `${name} için sırada: önce #${first!.id}` : rest > state.tick ? `${name} atıştan sonra toparlanıyor: ~${Math.ceil((rest - state.tick) / 60)} sa` : null);
   if (wait) return void (craft.wait = wait);
   if (!full) return;
-  const stand = craftAt(state, body, sec, craft);
+  const stand = craftAt(state, body, sec, boarded(craft));
   if (!craft.shot) {
     const a = aim(d, body, stand);
     if (!a.ok) {
@@ -599,9 +646,9 @@ function throwHour(state: GameState, st: PoliticalState, body: Body, col: Colony
   craft.kwh = Math.min(need, (craft.kwh ?? 0) + Math.floor((d.kw * staffing * power) / 1e6));
   const lies0 = d.feed ? Math.floor(lies(col, sec.index, d.feed.m)) : 0;
   if (d.feed && lies0 < shot.feed) askMore(st, body, col, sec.index, d.feed.m, shot.feed - lies0);
-  const food = stores(craft.kit);
-  const slow = hungry(col, food) ? HUNGRY : staffing < 50 ? `${name} işçi bekliyor` : power < 100 ? `${name} enerji bekliyor`
-    : d.feed && lies0 < shot.feed ? `${name} dolumu bekliyor: ${lies0}/${shot.feed} t` : craft.kwh < need ? `enerji bankası doluyor: %${Math.floor((100 * craft.kwh) / need)}` : null;
+  const food = provisions(craft);
+  const slow = folkWait(state, st, body, col, craft) ?? (hungry(col, food) ? HUNGRY : staffing < 50 ? `${name} işçi bekliyor` : power < 100 ? `${name} enerji bekliyor`
+    : d.feed && lies0 < shot.feed ? `${name} dolumu bekliyor: ${lies0}/${shot.feed} t` : craft.kwh < need ? `enerji bankası doluyor: %${Math.floor((100 * craft.kwh) / need)}` : null);
   if (slow) return void (craft.wait = slow);
   const flight = thrown(stand, body, realKms(d, shot, craft.id), shot.up);
   const result = preflight(flight, craftEnvironment(body, flight));
@@ -623,13 +670,15 @@ function launchHour(state: GameState, st: PoliticalState, body: Body, col: Colon
   const wh = Math.floor((POWER_KW.launchpad * staffing * power) / 1000);
   if (!full && !padIssue(st, body, sec)) return;
   const kit = craft.kit;
-  const food = stores(kit);
-  const wait = padIssue(st, body, sec) ?? (hungry(col, food) ? HUNGRY : staffing < 50 ? 'rampa işçi bekliyor' : power < 100 ? 'rampa enerji bekliyor' : wh < (kit?.capWh ?? PROBE_BATTERY_WH) ? 'sonda bataryası için yeterli şebeke enerjisi bekleniyor' : null);
+  const food = provisions(craft);
+  // A kit starts with its batteries charged, like the craft that carries it.
+  const charge = (kit?.capWh ?? PROBE_BATTERY_WH) + (craft.craft ? (campFig(kitPart(craft.craft.look) ?? undefined)?.wh ?? 0) : 0);
+  const wait = padIssue(st, body, sec) ?? folkWait(state, st, body, col, craft) ?? (hungry(col, food) ? HUNGRY : staffing < 50 ? 'rampa işçi bekliyor' : power < 100 ? 'rampa enerji bekliyor' : wh < charge ? 'sonda bataryası için yeterli şebeke enerjisi bekleniyor' : null);
   if (wait) {
     craft.wait = wait;
     return;
   }
-  const flight = craftAt(state, body, sec, craft);
+  const flight = craftAt(state, body, sec, boarded(craft));
   const result = preflight(flight, craftEnvironment(body, flight));
   if (!result.ok) {
     craft.wait = result.reason;
@@ -638,15 +687,18 @@ function launchHour(state: GameState, st: PoliticalState, body: Body, col: Colon
   }
   depart(state, st, body, col, craft, flight, food);
 }
-function depart(state: GameState, st: PoliticalState, body: Body, col: Colony, craft: ReadyCraft, flight: Spaceflight, food: number): void {
+function depart(state: GameState, st: PoliticalState, body: Body, col: Colony, craft: ReadyCraft, flight: Spaceflight, food: Larder): void {
   const kit = craft.kit;
+  // KOLONİ-1: here, once, the settlers and their stores leave the books of the colony.
+  if (craft.pack?.folk) distributePopulation(body, st.id, -craft.pack.folk);
+  const aboard = boarded(craft).craft;
   // Its mining order follows it: in flight it is a unit with a number of its own.
   const run = st.runs?.find((r) => r.craft === craft.id);
   if (run) run.craft = state.nextId;
-  col.food -= food;
-  col.liquid -= food;
+  col.food -= food.food;
+  col.liquid -= food.liquid;
   state.units.push({
-    ...(craft.craft ? { craft: { ...craft.craft, home: body.id } } : {}), ...(kit?.crew ? { crew: kit.crew } : {}),
+    ...(aboard ? { craft: { ...aboard, home: body.id } } : {}), ...(kit?.crew ? { crew: kit.crew } : {}),
     id: state.nextId++, owner: st.id, kind: 'satellite', bodyId: body.id, layer: 'orbit', speed: 0,
     orbitPeriodS: 0, targetAngle: null, status: 'moving', stallReason: null, explore: false, surveyEnd: -1,
     angle: atan2Turns(flight.position.y, flight.position.x), altitudeKm: launchElevation(body, body.sectors[craft.sector]!) / 1000, spaceflight: flight,
@@ -658,9 +710,12 @@ function depart(state: GameState, st: PoliticalState, body: Body, col: Colony, c
 export function takeBack(col: Colony, u: Unit): void {
   const s = u.spaceflight!;
   const cargo = u.craft!.cargo;
+  const { folk: _folk, ...kit } = s.kit!;
   const { home: _home, work: _work, ...craft } = u.craft!;
-  (col.yard ??= { orders: [], ready: [] }).ready.push({ id: u.id, sector: s.landed!.sector, fuelKg: Math.floor(s.fuelKg), craft: { ...craft, cargo }, kit: s.kit!, dryKg: s.dryKg - tonnes(cargo) * KG_PER_TONNE, want: {} });
+  (col.yard ??= { orders: [], ready: [] }).ready.push({ id: u.id, sector: s.landed!.sector, fuelKg: Math.floor(s.fuelKg), craft: { ...craft, cargo }, kit, dryKg: s.dryKg - holdKg(craft), want: {} });
 }
+
+export const packOk = (p: unknown): p is Pack => larderOk(p) && Number.isSafeInteger((p as Pack).folk) && (p as Pack).folk >= 0 && (p as Pack).folk <= 1000;
 
 /** What is wrong with a stored yard (empty: nothing). */
 export function yardErrors(v: unknown, sectors: number, nextId: number): string[] {
@@ -670,8 +725,8 @@ export function yardErrors(v: unknown, sectors: number, nextId: number): string[
   if (!obj(v) || !Array.isArray(v.orders) || !Array.isArray(v.ready) || !v.orders.length && !v.ready.length && !v.rest || v.orders.length > YARD_MAX || v.ready.length > READY_MAX + YARD_MAX) return ['bad space yard'];
   const out: string[] = [];
   const craftOk = (c: Record<string, unknown>): boolean => (c.craft === undefined
-    ? c.kit === undefined && c.dryKg === undefined && c.fill === undefined && c.want === undefined
-    : obj(c.craft) && cargoShape(c.craft.cargo) && validKit(c.kit) && typeof c.dryKg === 'number' && c.dryKg > 0 && c.dryKg < 1e7 && (c.fill === undefined || int(c.fill, 0, 1e6)) && (c.want === undefined || cargoShape(c.want)));
+    ? c.kit === undefined && c.dryKg === undefined && c.fill === undefined && c.want === undefined && c.pack === undefined
+    : obj(c.craft) && cargoShape(c.craft.cargo) && validKit(c.kit) && typeof c.dryKg === 'number' && c.dryKg > 0 && c.dryKg < 1e7 && (c.fill === undefined || int(c.fill, 0, 1e6)) && (c.want === undefined || cargoShape(c.want)) && (c.craft.larder === undefined || larderOk(c.craft.larder)) && (c.pack === undefined || packOk(c.pack)));
   if (v.rest !== undefined && !(obj(v.rest) && Object.keys(v.rest).length > 0 && Object.entries(v.rest).every(([k, t]) => /^(ramp|rail|cata)@\d{1,4}$/.test(k) && Number(k.split('@')[1]) < sectors && int(t, 0, 1e12)))) out.push('bad launcher rest');
   const shotOk = (c: Record<string, unknown>): boolean => (c.via === undefined ? c.shot === undefined && c.kwh === undefined : c.via !== 'pad' && isMethod(c.via) && c.launch === true && c.kit !== undefined && (c.kwh === undefined || int(c.kwh, 0, 1e9))
     && (c.shot === undefined || (obj(c.shot) && [c.shot.kms, c.shot.up].every((x) => typeof x === 'number' && x > 0 && x < 100) && int(c.shot.kwh, 0, 1e9) && int(c.shot.feed, 0, 1e6))));

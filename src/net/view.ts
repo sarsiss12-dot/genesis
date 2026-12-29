@@ -173,6 +173,7 @@ export function projectState(state: GameState, viewer: Id): ViewState {
           }
           if (s.drawn) v.drawn = { ...s.drawn };
           if (s.centre) v.centre = true;
+          if (s.camp) v.camp = { ...s.camp };
         }
         // F5.0-02: deposits follow the single knowledge contract (unanalysed: unknown; analysed: estimate; measured: exact).
         if (me?.assayed) {
@@ -187,6 +188,8 @@ export function projectState(state: GameState, viewer: Id): ViewState {
           if (top.signal || below) v.signal = { ...(top.signal ? { surface: top.signal } : {}), ...(below ? { below } : {}) };
         }
         if (!known(b.id, s.index)) return fogSector(v, b.seaLevelM, maps(b.id, s.index));
+        // KOLONİ-1: a foreign camp in plain sight: that it stands there, never its power, stores or what it digs.
+        if (s.camp && s.owner !== viewer && sight.live(b.id, s.index)) v.camp = { part: s.camp.part, n: s.camp.n };
         if (s.owner !== viewer && !sight.live(b.id, s.index)) unseenOccupants(v);
         // KOMPLEKS-1: complexes travel with visible buildings only; what a foreign state switched off is its own business.
         else if (s.macro) {

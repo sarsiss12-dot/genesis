@@ -112,12 +112,34 @@ export interface Sector {
   deepTarget?: MineTarget;
   /** LOJİSTİK-1: the colony centre of its owner, with the base store; it stays where it was founded. */
   centre?: true;
+  /** KOLONİ-1 (DEC-0151): a settlement or outpost that came as a kit and was set up here (sim/camps). */
+  camp?: Camp;
   /** BİLİM-1: underground plants of the tile that carry an equipment, by equipment (units). */
   deepFits?: Partial<Record<FitId, number>>;
   /** ENDÜSTRİ-2B: tailings of the tile (absent: none). */
   heap?: Heap;
   /** ENDÜSTRİ-2B: kilograms drawn from the tile's dissolved salts and not yet renewed, by source (sim/environs). */
   drawn?: Partial<Record<EnvId, number>>;
+}
+/** KOLONİ-1: a set-up kit: which one, how many of it stand side by side, and how they fare. Its figures are those of the part (sim/spaceParts, CampFig). */
+export interface Camp {
+  part: string;
+  n: number;
+  /** Electricity stored (Wh), and what share of the life support ran in the last hour (permille). */
+  wh: number;
+  up: number;
+  /** Wear (permille): at 1000 it stands still until parts are there. */
+  wear: number;
+  /** What its rig works on: chosen by the player (absent: what is needed most), kilograms of the next tonne, switched off. */
+  dig?: Resource;
+  now?: Resource;
+  kg: number;
+  off?: true;
+  /** Hours the bench has worked on its next batch. */
+  bench: number;
+  /** Why the rig stands still, and kilograms it raised in the last hour. */
+  wait?: string;
+  rate?: number;
 }
 /** ENDÜSTRİ-2B: what lies on a tile's heap (t): all of it, separable components in it, and rock already filled back. */
 export interface Heap {
@@ -564,6 +586,8 @@ export interface Colony {
   welfare: number;
   /** Workers currently assigned per job (sum <= workforce). */
   jobs: JobMap;
+  /** KOLONİ-1: what a small settlement has eaten and drunk of its next ration (24,000ths of it). */
+  sip?: [number, number];
   /** Growth remainder in thousandths of a person (no systematic rounding loss). */
   carry: number;
   /** Hunger pressure in hours (rises while food is short, falls twice as fast otherwise). */
@@ -1128,7 +1152,7 @@ export type Depletion = 'finite' | 'long' | 'infinite';
 
 export interface GameState {
   /** 2 since F1.0 (underground slots), 6 since F3.0 (colonies, fauna, soil), 7 since F4.0 (local economy); older saves are migrated. */
-  schema: 30;
+  schema: 31;
   config: WorldConfig;
   tick: number;
   /**

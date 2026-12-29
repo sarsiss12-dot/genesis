@@ -55,7 +55,7 @@ export interface Dig {
 }
 /** The hour's ledger: tonnes already taken per body, layer, resource and tile (all states together). */
 export type DigLedger = Map<string, number>;
-const key = (body: Body, layer: Layer, res: Resource, i: number) => `${body.id}:${layer}:${res}:${i}`;
+export const digKey = (body: Pick<Body, 'id'>, layer: Layer, res: Resource, i: number): string => `${body.id}:${layer}:${res}:${i}`;
 
 const ring = (a: number, b: number, n: number) => Math.min((a - b + n) % n, (b - a + n) % n);
 const raw = (body: Body, i: number, layer: Layer) => (layer === 'surface' ? body.sectors[i]!.surface : body.sectors[i]!.underground);
@@ -173,8 +173,8 @@ export function planMines(state: GameState, st: PoliticalState, body: Body, col:
       const plan: MinePlan = { sector: sec.index, layer, res: null, amount: 0, reason: null, units: g.units, ...(g.complex !== undefined ? { complex: g.complex } : {}) };
       out.push(plan);
       const digs = digsOf(state, st, body, sec.index, layer);
-      const left = (d: Dig, i: number) => Math.max(0, (raw(body, i, layer)[d.res] ?? 0) - get(taken, key(body, layer, d.res, i)));
-      const quota = (d: Dig) => (d.vein === undefined ? Infinity : Math.max(0, hourQuota(d) - d.members.reduce((a, i) => a + get(hour.ledger, key(body, layer, d.res, i)), 0)));
+      const left = (d: Dig, i: number) => Math.max(0, (raw(body, i, layer)[d.res] ?? 0) - get(taken, digKey(body, layer, d.res, i)));
+      const quota = (d: Dig) => (d.vein === undefined ? Infinity : Math.max(0, hourQuota(d) - d.members.reduce((a, i) => a + get(hour.ledger, digKey(body, layer, d.res, i)), 0)));
       const reserve = (d: Dig) => d.members.reduce((a, i) => a + left(d, i), 0);
       const avail = (d: Dig) => Math.min(reserve(d), quota(d));
       const own = layerAssayed(st, body.id, sec.index, layer);
@@ -261,7 +261,7 @@ export function planMines(state: GameState, st: PoliticalState, body: Body, col:
         const t = Math.min(rest, left(pick, i));
         if (t <= 0) continue;
         plan.take.push([i, t]);
-        const k = key(body, layer, pick.res, i);
+        const k = digKey(body, layer, pick.res, i);
         taken.set(k, get(taken, k) + t);
         hour.ledger.set(k, get(hour.ledger, k) + t);
         rest -= t;

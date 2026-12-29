@@ -11,6 +11,7 @@ import { flyMinute, missionOver, passTime, settleMission, wellEnvironment } from
 import { findBody, rotationAt, timeAt } from './orbit';
 import { craftEnvironment, stepProbe } from './probeFlight';
 import { sightRadius } from './sight';
+import { larderKg } from './hold';
 import { powerMode, settleOrder, type Spaceflight } from './spaceflight';
 import { skyLevel } from './sky';
 import { withoutBoost } from './spaceDesign';
@@ -45,7 +46,7 @@ export function flyUnit(state: GameState, u: Unit, events: TickEvent[]): void {
     if (f) well = f.well;
   }
   if (next?.kit) {
-    next = stepLife(next);
+    next = eatHold(u, stepLife(next));
     for (const alarm of alarms(was, next)) events.push({ type: 'craftAlarm', stateId: u.owner, unitId: u.id, alarm });
   }
   const at = well?.body ?? body;
@@ -55,6 +56,7 @@ export function flyUnit(state: GameState, u: Unit, events: TickEvent[]): void {
   const r = next?.result;
   if (r && r !== was.result) events.push({ type: 'flightResult', stateId: u.owner, unitId: u.id, outcome: r.outcome, targetKm: r.targetKm, op: r.op, ...(r.body !== undefined ? { body: r.body } : {}) });
   if (u.crew && u.craft && (!next || next.impact || next.life?.health === 0)) loseCrew(state, u);
+  if (next?.kit?.folk && (next.impact || next.life?.health === 0)) next = loseFolk(u, next, events);
   if (!next || next.impact) {
     const reason = next ? 'yüzey çarpışması' : 'yörünge durumu hesap sınırının dışında';
     if (u.stallReason !== reason) events.push({ type: 'unitStalled', unitId: u.id, reason });
@@ -77,6 +79,27 @@ export function flyUnit(state: GameState, u: Unit, events: TickEvent[]): void {
     return;
   }
   if (state.tick % PICTURE_TICKS === u.id % PICTURE_TICKS && at.kind !== 'star' && next.ascentS === undefined && powerMode(next) === 'normal' && !isDead(next)) picture(state, st, u, at, next);
+}
+
+/** KOLONİ-1: with the stores of the cabin gone, people aboard live on what lies in the hold for the settlement: a day at a time, most of the liquid won back. */
+function eatHold(u: Unit, s: Spaceflight): Spaceflight {
+  const l = u.craft?.larder;
+  const n = (s.kit?.folk ?? 0) + (s.kit?.crew ?? 0);
+  if (!l || !n || !s.life || s.life.days > 0 || s.life.health === 0) return s;
+  const drink = Math.ceil(n / 5);
+  if (l.food < n || l.liquid < drink) return s;
+  const before = larderKg(l);
+  const left = { food: l.food - n, liquid: l.liquid - drink };
+  const { larder: _l, ...craft } = u.craft!;
+  u.craft = { ...craft, ...(left.food || left.liquid ? { larder: left } : {}) };
+  return { ...s, dryKg: s.dryKg - (before - larderKg(left)), life: { ...s.life, days: 1 } };
+}
+
+/** KOLONİ-1: settlers who did not live to land. They had left the books of their colony when they set out. */
+function loseFolk(u: Unit, s: Spaceflight, events: TickEvent[]): Spaceflight {
+  const { folk, ...kit } = s.kit!;
+  events.push({ type: 'settle', stateId: u.owner, what: 'lost', body: u.bodyId, unitId: u.id, people: folk! });
+  return { ...s, kit };
 }
 
 /** Where the unit is on the map: seen from the stars in flight, fixed to the ground when it stands. */
@@ -124,9 +147,10 @@ function standing(state: GameState, u: Unit, body: Body, events: TickEvent[]): v
   const was = u.spaceflight!;
   const t = timeAt(state.tick + 1);
   const made = was.kit ? madeW(was.kit, state.bodies, body, was.position, timeAt(state.tick)) : 0;
-  const next = stand(passTime(was, made, 1), body, t);
+  let next = eatHold(u, stand(passTime(was, made, 1), body, t));
   for (const alarm of alarms(was, next)) events.push({ type: 'craftAlarm', stateId: u.owner, unitId: u.id, alarm });
   if (u.crew && u.craft && next.life?.health === 0) loseCrew(state, u);
+  if (next.kit?.folk && next.life?.health === 0) next = loseFolk(u, next, events);
   u.spaceflight = next;
   place(u, body, next);
 }

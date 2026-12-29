@@ -18,6 +18,7 @@ import { capacityOf, complexLabel, FAMILY, familyOf, findComplex, footBlock, foo
 import { FIT } from './fits';
 import { fitCost, fitWork } from './fitOrders';
 import { findBody } from './orbit';
+import { worldBlock } from './camps';
 import { buildingLock, canCrossBuild } from './research';
 import { scaledCost, speciesEffects, type SpeciesDesign } from './species';
 import { canBuildIn, designOf } from './speciesRules';
@@ -99,6 +100,8 @@ export function habitatBlock(st: PoliticalState, d: SpeciesDesign, body: Body, s
 export function functionBlock(st: PoliticalState, d: SpeciesDesign, body: Body, sec: Sector, t: BuildingType): string | null {
   const home = habitatBlock(st, d, body, sec);
   if (home) return home;
+  const world = worldBlock(d, body, t);
+  if (world) return world;
   if (t === 'solar' && !(body.climate && body.climate.fluxPermille > 0)) return 'yıldız ışığı yok: güneş toplayıcı çalışmaz';
   const lock = buildingLock(st, t);
   if (lock) return lock;

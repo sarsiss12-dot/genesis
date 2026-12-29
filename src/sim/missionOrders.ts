@@ -17,6 +17,7 @@ import { preflight } from './probeFlight';
 import { hasTech } from './researchState';
 import { skyLevel } from './sky';
 import { availableDeltaV, powerMode, type FlightResult, type Spaceflight } from './spaceflight';
+import { landFolk } from './settle';
 import { groundIssue, parkingKm, planMission, softKg, type PlanResult, type Style } from './transfer';
 import type { Body, GameState, Id, PoliticalState, Unit } from './types';
 import { clearRoom, READY_MAX, takeBack } from './yard';
@@ -161,10 +162,10 @@ export function missionDecision(state: GameState, issuer: Id, unit: Unit, cmd: O
   if (p.result.outcome === 'power') return no('yolda enerji biter: motor çalışmaz');
   if (p.result.outcome !== 'done') return no(g ? 'bu düğümler hedefe götürmüyor: yeniden hesaplayın' : 'bir yanma için itici yetmiyor');
   if (cmd.maxKg !== undefined && p.usedKg > cmd.maxKg) return no(`geçen sürede plan pahalandı (${Math.ceil(p.usedKg)} kg, onaylanan ${Math.floor(cmd.maxKg)} kg): yeniden onaylayın`);
-  if (s.kit?.crew && !cmd.risk) {
+  if ((s.kit?.crew || s.kit?.folk) && !cmd.risk) {
     const home = findBody(state, unit.craft?.home ?? unit.bodyId);
     const r = home ? returnOf(state, st, p.end, home) : null;
-    if (r && !r.ok) return no(`mürettebat için dönüş yolu yok (${r.reason}): ayrıca onaylanmalı`);
+    if (r && !r.ok) return no(`${s.kit.crew ? 'mürettebat' : 'yolcular'} için dönüş yolu yok (${r.reason}): ayrıca onaylanmalı`);
   }
   return ok;
 }
@@ -205,6 +206,8 @@ export function applyMission(state: GameState, unit: Unit, cmd: OrbitCommand): v
       if (from) from.population = Math.max(0, from.population - n);
       findBody(state, unit.bodyId)!.sectors[s.landed!.sector]!.population += n;
     }
+    const here = findBody(state, unit.bodyId)!;
+    landFolk(here, here.sectors[s.landed!.sector]!, col, unit);
     takeBack(col, unit);
     state.units = state.units.filter((u) => u !== unit);
   }

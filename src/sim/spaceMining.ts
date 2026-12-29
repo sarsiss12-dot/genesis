@@ -7,6 +7,7 @@
  * been won of the next one is kept in kilograms with the craft and is not yet taken from the reserve.
  */
 import { isSmall } from './approach';
+import { digKey, type DigLedger } from './mining';
 import { markKnown } from './explore';
 import { parkingKm } from './transfer';
 import { assay, assayDeep, isAssayed, isDeepAssayed, lockedReason, minableFor } from './economy';
@@ -16,6 +17,7 @@ import { comesWith } from './ores';
 import { findBody } from './orbit';
 import { canSeparate } from './research';
 import { hasTech } from './researchState';
+import { holdKg, settleWorkOk, type SettleWork } from './hold';
 import { spaceStats } from './spaceDesign';
 import { batteryOf, KG_PER_TONNE, SAFE_SHARE, type Spaceflight } from './spaceflight';
 import { heapMine } from './tailings';
@@ -28,7 +30,7 @@ export const SCAN_H = 6;
 export const DEEP_SCAN_H = 18;
 
 /** What a craft on the ground is doing. */
-export type CraftWork = { op: 'scan'; done: number; deep?: true; wait?: string } | { op: 'dig'; res: Resource; kg: number; /** Tonnes in the hold at which it stops (absent: when the hold is full). */ most?: number; wait?: string; /** Kilograms won in the last hour. */ rate?: number };
+export type CraftWork = SettleWork | { op: 'scan'; done: number; deep?: true; wait?: string } | { op: 'dig'; res: Resource; kg: number; /** Tonnes in the hold at which it stops (absent: when the hold is full). */ most?: number; wait?: string; /** Kilograms won in the last hour. */ rate?: number };
 export type MineCommand = { type: 'mine'; unitId: Id } & ({ op: 'scan' } | { op: 'dig'; res: Resource; most?: number } | { op: 'stop' });
 
 export function mineShape(c: Record<string, unknown>): string | null {
@@ -41,13 +43,14 @@ export const validWork = (w: unknown): boolean => {
   if (typeof o !== 'object' || o === null) return false;
   const num = (v: unknown, hi: number) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= hi;
   if (o.wait !== undefined && !(typeof o.wait === 'string' && o.wait.length <= 200)) return false;
+  if (o.op === 'found' || o.op === 'stow') return settleWorkOk(o);
   return o.op === 'scan' ? num(o.done, 100) && (o.deep === undefined || o.deep === true) : o.op === 'dig' && (RESOURCES as readonly unknown[]).includes(o.res) && num(o.kg, KG_PER_TONNE) && (o.most === undefined || (Number.isSafeInteger(o.most) && num(o.most, 1000))) && (o.rate === undefined || num(o.rate, 1e7));
 };
 
 export const tonnesIn = (m: MaterialMap | undefined): number => Object.values(m ?? {}).reduce((a, t) => a + t, 0);
 /** Room (t) of a craft's hold, whole and free. */
 export const holdT = (u: Pick<Unit, 'craft'>): number => (u.craft ? Math.floor(spaceStats(u.craft.look).cargoKg / KG_PER_TONNE) : 0);
-export const roomT = (u: Pick<Unit, 'craft'>): number => Math.max(0, holdT(u) - tonnesIn(u.craft?.cargo));
+export const roomT = (u: Pick<Unit, 'craft'>): number => (u.craft ? Math.max(0, Math.floor(spaceStats(u.craft.look).cargoKg / KG_PER_TONNE - holdKg(u.craft) / KG_PER_TONNE)) : 0);
 
 /** One deposit under a craft, as its state knows it. */
 export interface Lode {
@@ -159,9 +162,48 @@ export function applyMine(state: GameState, issuer: Id, cmd: MineCommand): void 
 export const keepWh = (s: Spaceflight): number => Math.max(0.35, SAFE_SHARE) * batteryOf(s);
 const spare = (u: Unit): number => Math.max(0, (u.spaceflight!.powerWh ?? 0) - keepWh(u.spaceflight!));
 
-/** One hour of every craft that works on the ground of a small body. `quota` holds what each vein gave this hour. */
-export function craftHour(state: GameState, events: TickEvent[]): void {
-  const quota = new Map<Id, number>();
+/** Deposit of a kind under a tile that a state can draw on, that with the most left; null: none. */
+export function lodeOf(st: PoliticalState, body: Body, sector: number, res: Resource): { v: Vein; t: number } | null {
+  const l = (body.veins ?? []).filter((x) => x.resource === res && x.sectors.includes(sector) && reads(st, body, x)(sector))
+    .map((v) => ({ v, t: veinReserve(body, v, reads(st, body, v)) })).sort((a, b) => b.t - a.t || a.v.id - b.v.id)[0];
+  return l && l.t > 0 ? l : null;
+}
+/** Tonnes a deposit still gives this hour, whoever has dug there already. */
+export const lodeFree = (st: PoliticalState, body: Body, v: Vein, ledger: DigLedger): number =>
+  Math.max(0, veinCap(v, reads(st, body, v)) - v.sectors.reduce((a, i) => a + (ledger.get(digKey(body, v.layer, v.resource, i)) ?? 0), 0));
+/**
+ * KOLONİ-1: a drill on its tile, a craft's or an outpost's: whole tonnes from the kilograms won, out of the common reserve, with
+ * what is told apart from the rock. `into` receives them; `room` and `free` are what the store and the deposit still allow.
+ */
+export function raise(st: PoliticalState, body: Body, sector: number, v: Vein, kg: number, room: number, free: number, into: MaterialMap, ledger: DigLedger): { kg: number; room: number } {
+  const ore = v.ore ?? { g: 1_000_000 };
+  let up = 0;
+  while (kg >= KG_PER_TONNE - 1e-9 && up < free && room > 0) {
+    if (!debitVein(body, v, sector, 1, reads(st, body, v))) break;
+    kg = Math.max(0, kg - KG_PER_TONNE);
+    up++;
+    room--;
+    into[v.resource] = (into[v.resource] ?? 0) + 1;
+    const before = v.dug ?? 0;
+    const by: [Resource, number][] = [];
+    if (canSeparate(st)) for (const [r, part] of ore.with ?? []) {
+      const t = Math.min(room, comesWith(ore, part, before + 1) - comesWith(ore, part, before));
+      if (t <= 0) continue;
+      by.push([r, t]);
+      into[r] = (into[r] ?? 0) + t;
+      room -= t;
+    }
+    v.dug = before + 1;
+    heapMine(body.sectors[sector]!, ore, before, 1, by);
+  }
+  const k = digKey(body, v.layer, v.resource, sector);
+  if (up) ledger.set(k, (ledger.get(k) ?? 0) + up);
+  // A full store keeps nothing back for a next tonne.
+  return { kg: Math.min(kg, KG_PER_TONNE - 1), room };
+}
+
+/** One hour of every craft that works on the ground of a small body. `ledger` holds what the ground gave this hour. */
+export function craftHour(state: GameState, events: TickEvent[], ledger: DigLedger = new Map()): void {
   for (const u of state.units) {
     const work = u.craft?.work;
     if (!work && u.spaceflight?.kit?.scanW) {
@@ -169,7 +211,8 @@ export function craftHour(state: GameState, events: TickEvent[]): void {
       const by = state.states.find((x) => x.id === u.owner);
       if (b && by && surveys(u, b) && survey(by, u, b)) events.push({ type: 'craftWork', stateId: u.owner, unitId: u.id, what: 'surveyed', body: b.id });
     }
-    if (!work) continue;
+    // KOLONİ-1: loading and setting up a kit is the business of sim/settle.
+    if (!work || (work.op !== 'scan' && work.op !== 'dig')) continue;
     const s = u.spaceflight!;
     const body = findBody(state, u.bodyId);
     const st = state.states.find((x) => x.id === u.owner);
@@ -205,57 +248,33 @@ export function craftHour(state: GameState, events: TickEvent[]): void {
     }
     // The deposit it stands on: that with the most left among those of the wanted kind.
     const sector = s.landed.sector;
-    const v = (body.veins ?? []).filter((x) => x.resource === now.res && x.sectors.includes(sector) && reads(st, body, x)(sector))
-      .map((x) => ({ x, t: veinReserve(body, x, reads(st, body, x)) })).sort((a, b) => b.t - a.t || a.x.id - b.x.id)[0];
+    const lode = lodeOf(st, body, sector, now.res);
     const end = (what: 'full' | 'exhausted') => {
       const { work: _done, ...rest } = u.craft!;
       u.craft = rest;
       say(what, { res: now.res });
     };
-    if (!v || v.t <= 0) {
+    if (!lode) {
       end('exhausted');
       continue;
     }
-    let room = Math.min(roomT(u), (now.most ?? Infinity) - tonnesIn(u.craft!.cargo));
+    const room = Math.min(roomT(u), (now.most ?? Infinity) - tonnesIn(u.craft!.cargo));
     if (room <= 0) {
       end('full');
       continue;
     }
-    const ore = v.x.ore ?? { g: 1_000_000 };
-    const free = Math.max(0, veinCap(v.x, reads(st, body, v.x)) - (quota.get(v.x.id) ?? 0));
+    const free = lodeFree(st, body, lode.v, ledger);
     if (!free) {
       u.craft = { ...u.craft!, work: { ...now, rate: 0, wait: 'damarın saatlik verimi doldu (ortak damar)' } };
       continue;
     }
-    const got = (s.kit.drill!.kgH * share * ore.g) / 1e6;
+    const got = (s.kit.drill!.kgH * share * (lode.v.ore?.g ?? 1_000_000)) / 1e6;
     spend(share);
-    let kg = now.kg + got;
-    let up = 0;
     const cargo: MaterialMap = { ...u.craft!.cargo };
-    while (kg >= KG_PER_TONNE - 1e-9 && up < free && room > 0) {
-      if (!debitVein(body, v.x, sector, 1, reads(st, body, v.x))) break;
-      kg = Math.max(0, kg - KG_PER_TONNE);
-      up++;
-      room--;
-      cargo[now.res] = (cargo[now.res] ?? 0) + 1;
-      const before = v.x.dug ?? 0;
-      const by: [Resource, number][] = [];
-      if (canSeparate(st)) for (const [r, part] of ore.with ?? []) {
-        const t = Math.min(room, comesWith(ore, part, before + 1) - comesWith(ore, part, before));
-        if (t <= 0) continue;
-        by.push([r, t]);
-        cargo[r] = (cargo[r] ?? 0) + t;
-        room -= t;
-      }
-      v.x.dug = before + 1;
-      heapMine(body.sectors[sector]!, ore, before, 1, by);
-    }
-    if (up) quota.set(v.x.id, (quota.get(v.x.id) ?? 0) + up);
-    // A full hold keeps nothing back for a next tonne.
-    kg = Math.min(kg, KG_PER_TONNE - 1);
+    const r = raise(st, body, sector, lode.v, now.kg + got, room, free, cargo, ledger);
     const more = tonnesIn(cargo) - tonnesIn(u.craft!.cargo);
-    u.craft = { ...u.craft!, cargo, work: { ...now, kg, rate: got } };
+    u.craft = { ...u.craft!, cargo, work: { ...now, kg: r.kg, rate: got } };
     if (more) u.spaceflight = { ...u.spaceflight!, dryKg: u.spaceflight!.dryKg + more * KG_PER_TONNE };
-    if (room <= 0) end('full');
+    if (r.room <= 0) end('full');
   }
 }

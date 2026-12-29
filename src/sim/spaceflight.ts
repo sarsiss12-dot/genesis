@@ -62,6 +62,9 @@ export interface CraftKit {
   anchorN?: number;
   drill?: { kgH: number; useW: number };
   scanW?: number;
+  /** KOLONİ-1: places for passengers, and settlers aboard: they left their colony's books when it took off. */
+  seats?: number;
+  folk?: number;
 }
 /** In orbit the belly is let go: what is left in it goes into the craft's own tank as far as there is room, the rest falls with it. */
 export function dropBoost(s: Spaceflight): Spaceflight {
@@ -203,7 +206,7 @@ export function validKit(value: unknown): value is CraftKit {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
   const k = value as Record<string, unknown>;
   return KIT_KEYS.every((x) => typeof k[x] === 'number' && Number.isFinite(k[x]) && (k[x] as number) >= 0 && (k[x] as number) <= 1e12)
-    && Object.keys(k).every((x) => (KIT_KEYS as readonly string[]).includes(x) || (x === 'boost' && validBoost(k[x], k.tankKg as number)) || (x === 'anchorN' && num(k[x], 1, 1e9)) || (x === 'scanW' && num(k[x], 1, 1e6)) || (x === 'drill' && validDrill(k[x])) || (['shield', 'relaunch', 'floats', 'living'].includes(x) && k[x] === true));
+    && Object.keys(k).every((x) => (KIT_KEYS as readonly string[]).includes(x) || (x === 'boost' && validBoost(k[x], k.tankKg as number)) || (x === 'anchorN' && num(k[x], 1, 1e9)) || (x === 'scanW' && num(k[x], 1, 1e6)) || (x === 'seats' && Number.isSafeInteger(k[x]) && num(k[x], 1, 1000)) || (x === 'folk' && Number.isSafeInteger(k[x]) && num(k[x], 1, 1000) && Number(k.seats ?? 0) >= Number(k[x])) || (x === 'drill' && validDrill(k[x])) || (['shield', 'relaunch', 'floats', 'living'].includes(x) && k[x] === true));
 }
 
 const rec = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);

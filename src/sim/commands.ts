@@ -3,6 +3,7 @@
  * (they may arrive over a network), so every field is checked. A rejected
  * command never mutates state.
  */
+import { applySettle, settleIssue, settleShape, type SettleCommand } from './settle';
 import { applyHaul, haulCheck, haulShape, type HaulCommand } from './carriers';
 import { applyCollect, collectBlock } from './collect';
 import { ENV_IDS, type EnvId } from './environs';
@@ -86,6 +87,8 @@ export type Command =
   /** F4.1-04: zone plan templates: save a zone's shape and plan, apply it elsewhere, delete. */
   | { type: 'zoneTemplate'; op: 'save' | 'apply' | 'delete'; bodyId?: Id; zoneId?: Id; templateId?: Id; from?: number; name?: string }
   /** F4.1-03: reserve a fuel share (t) of the colony's solvent stock (fuel-capable solvents only). */
+  /** KOLONİ-1: settlers, kits, loading and outposts (sim/settle). */
+  | SettleCommand
   | { type: 'setFuelReserve'; bodyId: Id; amount: number }
   /** F4.1-02: temporary labour priority for some hours (job null clears it). */
   | { type: 'boostLabor'; bodyId: Id; job: Job | null; hours: number }
@@ -158,6 +161,10 @@ export function validateShape(env: unknown): Validation {
   switch (c.type) {
     case 'orbit':
       return orbitShape(c) ? ok : fail('geçersiz yörünge emri');
+    case 'settle': {
+      const why = settleShape(c);
+      return why ? fail(why) : ok;
+    }
     case 'mine':
     case 'run': {
       const why = c.type === 'mine' ? mineShape(c) : runShape(c);
@@ -422,6 +429,11 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
       if (issuer === 'host') return fail('yörünge emrini sondanın devleti verir');
       const result = orbitDecision(state, issuer, cmd);
       return result.ok ? ok : fail(result.reason);
+    }
+    case 'settle': {
+      if (issuer === 'host') return fail('yerleşim emrini koloninin devleti verir');
+      const reason = settleIssue(state, issuer, cmd);
+      return reason ? fail(reason) : ok;
     }
     case 'mine':
     case 'run': {
@@ -770,6 +782,9 @@ export function applyCommand(state: GameState, env: Envelope): void {
   switch (cmd.type) {
     case 'orbit':
       if (issuer !== 'host') applyOrbit(state, issuer, cmd);
+      return;
+    case 'settle':
+      if (issuer !== 'host') applySettle(state, issuer, cmd);
       return;
     case 'mine':
       if (issuer !== 'host') applyMine(state, issuer, cmd);

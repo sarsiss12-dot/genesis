@@ -5,7 +5,7 @@
 import type { Envelope, Command } from '../sim/commands';
 import type { RemoteReading } from '../sim/sky';
 import type { Speed } from '../sim/constants';
-import type { Body, GameState, Id, PoliticalState, Sector, SpeciesRecord, Unit, VehicleData, VehicleLook } from '../sim/types';
+import type { Body, Camp, GameState, Id, PoliticalState, Sector, SpeciesRecord, Unit, VehicleData, VehicleLook } from '../sim/types';
 
 /**
  * 2 since F1.0: schema-2 sectors and hidden underground fields.
@@ -38,8 +38,10 @@ import type { Body, GameState, Id, PoliticalState, Sector, SpeciesRecord, Unit, 
  * (`sites`) are its own; a mission order may say that people go without a way back (`risk`).
  * 27 since ASTEROİT-1: small bodies may have a family; craft hold on, scan, drill and unload (`mine`), a state orders whole mining
  * trips (`runs`, its own business); a mission near a small body may have no burn of its own.
+ * 28 since KOLONİ-1: `settle` orders and settlement trips (own business, like mining trips); the camp of a tile: in full for its
+ * owner, for others in live sight only that a camp stands there and of what kind.
  */
-export const PROTOCOL_VERSION = 27;
+export const PROTOCOL_VERSION = 28;
 
 export type Role = 'admin' | 'player';
 
@@ -74,7 +76,7 @@ export interface OreSignal {
   surface?: 1 | 2 | 3;
   below?: 1 | 2 | 3;
 }
-export type SectorView = { signal?: OreSignal } & Omit<Sector, HiddenSectorField | FogSectorField | 'elevationM'> & { [K in HiddenSectorField | FogSectorField]: Sector[K] | null } & { elevationM: number | null; known: boolean };
+export type SectorView = { signal?: OreSignal; camp?: Pick<Camp, 'part' | 'n'> & Partial<Camp> } & Omit<Sector, 'camp' | HiddenSectorField | FogSectorField | 'elevationM'> & { [K in HiddenSectorField | FogSectorField]: Sector[K] | null } & { elevationM: number | null; known: boolean };
 export type BodyView = Omit<Body, 'sectors'> & { sectors: SectorView[] };
 
 /**

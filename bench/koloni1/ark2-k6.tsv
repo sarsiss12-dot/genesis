@@ -1,0 +1,26 @@
+k6	land	mech	Planet 1	planet	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 11.4 km/s)		
+k6	land	mech	Planet 2	planet	-	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 11.4 km/s)		
+k6	land	mech	Home I	uydu	-	13 t	s_tank+s_tank_s	0.5 gün (bekleme 0)	tek yön
+k6	land	mech	Home II	uydu	-	10 t	s_tank	0.9 gün (bekleme 0)	tek yön
+k6	land	mech	Planet 4	planet	hava	8 t	s_tank	655.0 gün (bekleme 347)	tek yön
+k6	land	biol	Planet 1	planet	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 10.2 km/s)		
+k6	land	biol	Planet 2	planet	-	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 10.2 km/s)		
+k6	land	biol	Home I	uydu	-	12 t	o_sac_l	0.5 gün (bekleme 0)	tek yön
+k6	land	biol	Home II	uydu	-	8 t	o_sac	0.9 gün (bekleme 0)	tek yön
+k6	land	biol	Planet 4	planet	hava	7 t	o_sac	588.9 gün (bekleme 301)	tek yön
+k6	sea	mech	Planet 1	planet	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 11.4 km/s)		
+k6	sea	mech	Planet 2	planet	-	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 11.4 km/s)		
+k6	sea	mech	Planet 3	planet	-	0	Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 11.4 km/s)		
+k6	sea	mech	Planet 4	planet	hava	0	Planet 4 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 10.5 km/s)		
+k6	sea	biol	Planet 1	planet	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 10.3 km/s)		
+k6	sea	biol	Planet 2	planet	-	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 10.3 km/s)		
+k6	sea	biol	Planet 3	planet	-	0	Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 10.3 km/s)		
+k6	sea	biol	Planet 4	planet	hava	0	Planet 4 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.6 km/s)		
+k6	coast	mech	Planet 1	planet	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 11.4 km/s)		
+k6	coast	mech	Planet 2	planet	-	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 11.4 km/s)		
+k6	coast	mech	Planet 3	planet	-	0	iniş yakıtı yetmiyor		
+k6	coast	mech	Planet 4	planet	hava	0	Planet 4 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 10.5 km/s)		
+k6	coast	biol	Planet 1	planet	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 10.2 km/s)		
+k6	coast	biol	Planet 2	planet	-	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 10.2 km/s)		
+k6	coast	biol	Planet 3	planet	-	0	Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 10.2 km/s)		
+k6	coast	biol	Planet 4	planet	hava	0	Planet 4 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.6 km/s)		

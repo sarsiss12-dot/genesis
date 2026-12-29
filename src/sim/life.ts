@@ -27,6 +27,7 @@ import { colonyRate, tileRate } from './fits';
 import { canCrossBuild } from './research';
 import { floraCap, isLiquidSector } from './biosphere';
 import { isOcean } from './coords';
+import { campsOf, needOf, openHab } from './camps';
 import { designOf } from './speciesRules';
 import { comfortBand, speciesEffects, type Lifecycle, type SpeciesDesign } from './species';
 import { assess, habitableSector } from './environment';
@@ -429,6 +430,10 @@ export interface ColonyFlows {
   plan: SectorPlan[];
 }
 
+/** KOLONİ-1: how life under a closed roof compares with a world (0..100): kept, but narrow. */
+const CLOSED_HAB = 60;
+/** Health a people loses each hour outside its closed roof on a world it cannot live on: gone within five days. */
+const BARE_LOSS = 8;
 const habCache = new WeakMap<SpeciesDesign, Map<Body, number>>();
 /** Habitability (0..100) of the body for the species: static data, memoised per design object. */
 export function habitabilityOf(d: SpeciesDesign, body: Body): number {
@@ -597,7 +602,10 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   const se = SPECIES_ECO[d.biochem];
   const he = HABITAT_ECO[d.habitat];
   const native = body.climate?.life ? NATIVE_ECO[body.climate.life] : null;
-  const hab = habitabilityOf(d, body);
+  // KOLONİ-1: what came as a kit and stands here; people under a closed roof do not live in the open.
+  const camps = campsOf(body, st.id);
+  const open = camps ? openHab(d, body) : 0;
+  const hab = !camps ? habitabilityOf(d, body) : open > 0 ? open : CLOSED_HAB;
   const owned: Sector[] = [];
   let population = 0;
   let housing = 0;
@@ -739,7 +747,7 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   const foodUse = population === 0 ? 0 : ceilDiv(population * e.foodNeed, 24_000);
   const liquidUse = population === 0 ? 0 : ceilDiv(population * e.liquidNeed, 24_000) + ranches * RANCH_LIQUID;
   const days = CAP_DAYS_BASE + CAP_DAYS_PER_STORAGE * storage;
-  const foodCap = foodUse * 24 * days;
+  const foodCap = foodUse * 24 * days + (camps?.larder ?? 0);
   // F4.1-03: solid depots no longer hold fluids; the solvent sits in cisterns (base days) and tanks.
   const profile = tankProfile(d.solvent as Fluid, body.climate?.tempK ?? 0);
   let tankT = 0;
@@ -748,8 +756,8 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
     tankT += sectorTankT(sec, profile);
     tankNominal += sectorTankNominalT(sec, profile);
   }
-  const liquidCap = liquidUse * 24 * CAP_DAYS_BASE + tankT;
-  const housingCap = housing * PEOPLE_PER_HOUSING;
+  const liquidCap = liquidUse * 24 * CAP_DAYS_BASE + tankT + (camps?.cistern ?? 0);
+  const housingCap = housing * PEOPLE_PER_HOUSING + (camps?.beds ?? 0);
 
   const foodNotes: string[] = [];
   const liquidNotes: string[] = [];
@@ -759,7 +767,7 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   if (d.metabolism === 'heterotroph' && foragingSites === 0) foodNotes.push('yabani hasat kapalı (koruma/restorasyon veya erişim yok)');
   if (foodProd > foodUse && col.food >= foodCap) foodNotes.push('depo dolu: fazla besin saklanamıyor');
   let liquidNote: string | null = null;
-  if (liquidProd === 0 && liquidUse > 0) liquidNote = pumps === 0 ? 'pompa yok' : reachable === 0 ? 'çözücü yok: pompalar türün çözücüsüne ulaşamıyor (ikmal F4/F7)' : 'işçi eksik: pompalar çalışmıyor';
+  if (liquidProd === 0 && liquidUse > 0) liquidNote = camps && pumps === 0 ? 'pompa yok: habitat sıvıyı geri kazanır, eksiği ikmalle gelir' : pumps === 0 ? 'pompa yok' : reachable === 0 ? 'çözücü yok: pompalar türün çözücüsüne ulaşamıyor (ikmal F4/F7)' : 'işçi eksik: pompalar çalışmıyor';
   if (liquidNote) liquidNotes.push(liquidNote);
   else if (coreStaff < 1000 && pumps) liquidNotes.push(`işçi eksik: pompalar %${Math.floor(coreStaff / 10)} kapasitede`);
   if (liquidProd > liquidUse && col.liquid >= liquidCap) liquidNotes.push('tanklar dolu: fazla sıvı taşıyor (tank kurun)');
@@ -772,6 +780,9 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
     const diff = weather.tempK < lo ? lo - weather.tempK : weather.tempK > hi ? weather.tempK - hi : 0;
     if (diff > 5) exposure = population > housingCap ? Math.min(3, 1 + Math.floor((diff - 5) / 10)) : diff > 30 ? 1 : 0;
   }
+
+  // KOLONİ-1: nobody lives in the open where it cannot be lived in, whatever the weather.
+  if (camps && !open && population > housingCap) exposure = Math.ceil((BARE_LOSS * (population - housingCap)) / population);
 
   const critical = (foodProd < foodUse && col.food < foodUse * 48) || (liquidProd < liquidUse && col.liquid < liquidUse * 48);
   const factors: WelfareFactor[] = [];
@@ -797,7 +808,7 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   const idle = Math.max(0, workforce - assigned);
   // People waiting for their plant to go on are not without a task.
   if (workforce > 0 && (idle - resting) * 1000 > workforce * 600) factors.push({ label: 'çok sayıda boşta birey', delta: -40 });
-  if (exposure > 0) factors.push({ label: 'iklim baskısı (barınaksız)', delta: -60 });
+  if (exposure > 0) factors.push({ label: camps && !open ? 'kapalı habitatta yer veya enerji yok' : 'iklim baskısı (barınaksız)', delta: -60 });
   if (hab < 60) factors.push({ label: 'zor dünya', delta: -(60 - hab) * 2 });
   const welfareTarget = clamp(600 + factors.reduce((a, f) => a + f.delta, 0), 0, 1000);
 
@@ -826,8 +837,8 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
     powerStaff,
     energyJobs: energy,
     upkeep,
-    haulCrew,
-    buildCrew: Math.max(0, jobs.build - upkeep - haulCrew),
+    haulCrew: haulCrew + Math.min(haul, camps?.hands ?? 0),
+    buildCrew: Math.max(0, jobs.build - upkeep - haulCrew) + (camps?.hands ?? 0),
     orderCap: orderCap(population),
     coreFood,
     housing: housingCap,
@@ -966,6 +977,30 @@ export function distributePopulation(body: Body, owner: Id, delta: number): numb
   return delta < 0 ? -amount : amount;
 }
 
+/** What a colony that lives in kits takes from its stores this hour (null: an ordinary colony, by the round figures). */
+function metered(col: Colony, body: Body, owner: Id, f: ColonyFlows, d: SpeciesDesign): [number, number] | null {
+  const camps = campsOf(body, owner);
+  if (!camps) {
+    delete col.sip;
+    return null;
+  }
+  const e = speciesEffects(d);
+  // Closed herds drink what they always do.
+  const herds = f.liquidUse - (f.population === 0 ? 0 : ceilDiv(f.population * e.liquidNeed, 24_000));
+  const day = needOf(camps, f.population, e.foodNeed, e.liquidNeed);
+  const out: [number, number] = [0, 0];
+  const left: [number, number] = [0, 0];
+  for (const k of [0, 1] as const) {
+    const all = (col.sip?.[k] ?? 0) + day[k];
+    out[k] = Math.floor(all / 24_000);
+    left[k] = all % 24_000;
+  }
+  if (left[0] || left[1]) col.sip = left;
+  else delete col.sip;
+  out[1] += herds;
+  return out;
+}
+
 function applyColonyHour(state: GameState, st: PoliticalState, col: Colony, events: TickEvent[], restore: Map<Sector, number>, hour: number): ColonyFlows {
   const body = findBody(state, col.bodyId)!;
   const d = designOf(state, st.id);
@@ -979,8 +1014,11 @@ function applyColonyHour(state: GameState, st: PoliticalState, col: Colony, even
     if (next > cap) next = have > cap ? Math.max(cap, have - eaten - Math.ceil((have - cap) / 20)) : cap;
     return { next: Math.max(0, next), deficit: use - eaten };
   };
-  const food = stock(col.food, f.foodProd, f.foodUse, f.foodCap);
-  const liquid = stock(col.liquid, f.liquidProd, f.liquidUse, f.liquidCap);
+  // KOLONİ-1: a handful of people would eat three times their ration if every hour were rounded up: a settlement with a kit is
+  // metered to the thousandth, less what its garden and its loop give back.
+  const need = metered(col, body, st.id, f, d);
+  const food = stock(col.food, f.foodProd, need ? need[0] : f.foodUse, f.foodCap);
+  const liquid = stock(col.liquid, f.liquidProd, need ? need[1] : f.liquidUse, f.liquidCap);
   col.food = food.next;
   col.liquid = liquid.next;
 
@@ -994,7 +1032,7 @@ function applyColonyHour(state: GameState, st: PoliticalState, col: Colony, even
   const before = col.health;
   let dh: number;
   if (food.deficit > 0 || liquid.deficit > 0) {
-    const loss = (food.deficit ? 2 + Math.floor((food.deficit * 10) / f.foodUse) : 0) + (liquid.deficit ? 3 + Math.floor((liquid.deficit * 15) / f.liquidUse) : 0);
+    const loss = (food.deficit ? 2 + Math.floor((food.deficit * 10) / Math.max(1, f.foodUse)) : 0) + (liquid.deficit ? 3 + Math.floor((liquid.deficit * 15) / Math.max(1, f.liquidUse)) : 0);
     dh = -Math.ceil((loss * stress) / 1000);
   } else dh = 5;
   dh -= Math.ceil((f.exposure * stress) / 1000);

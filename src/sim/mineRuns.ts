@@ -20,9 +20,9 @@ import { skyLevel } from './sky';
 import { holdT, keepWh, lodesAt, mineIssue, nextScan, oreSigns, roomT, SCAN_H, tonnesIn, unsurveyed, type Lode } from './spaceMining';
 import type { Spaceflight } from './spaceflight';
 import { groundIssue, parkingKm, softKg } from './transfer';
-import type { Body, Colony, GameState, Id, PoliticalState, Resource, Unit, VehicleStyle } from './types';
+import type { Body, Colony, GameState, Id, MaterialMap, PoliticalState, Resource, Unit, VehicleStyle } from './types';
 import { RESOURCES } from './types';
-import { handOf } from './stores';
+import { handOf, lies, pairs } from './stores';
 import { wantOf } from './economy';
 import { clearRoom, moveTicks, padIssue, shopIssue, stageGone, type ReadyCraft } from './yard';
 
@@ -115,7 +115,8 @@ export function runIssue(state: GameState, issuer: Id, cmd: RunCommand): string 
   const kit = craft && ('kind' in craft ? craft.spaceflight!.kit : craft.kit);
   if (!craft?.craft || !kit) return 'böyle hazır veya uçan bir araç yok';
   if (!kit.anchorN) return 'araçta asteroit kıskacı yok: zayıf çekimde tutunamaz';
-  const digs = !!kit.drill && holdT(craft) > 0;
+  // KOLONİ-1: where an own post digs, a hold is enough.
+  const digs = holdT(craft) > 0 && (!!kit.drill || to.sectors.some((q) => q.owner === issuer && q.camp));
   if (!digs && !kit.scanW) return 'araçta matkap ve yük bölmesi yok';
   if (digs && cmd.minT > holdT(craft)) return `yük bölmesi ${holdT(craft)} t alır`;
   if (!cmd.oneWay && !(kit.shield && kit.chuteM2 > 0 && kit.legsKg > 0)) return 'araç eve inemez (ısı kalkanı, paraşüt ve iniş ayağı gerekir): tek yön olduğu ayrıca onaylanmalı';
@@ -188,6 +189,9 @@ function tileMark(state: GameState, st: PoliticalState, col: Colony, body: Body,
 export function pickTile(state: GameState, st: PoliticalState, col: Colony, body: Body, s: NonNullable<Unit['spaceflight']>, r: Pick<MineRun, 'res' | 'sector'>, above?: number): number | null {
   const ok = (i: number) => groundSeen(st, body, i) && !gripIssue(s.kit, s.dryKg + s.fuelKg, body, restPlace(body, i).slope);
   if (r.sector !== undefined) return ok(r.sector) ? r.sector : null;
+  // KOLONİ-1: an own post with ore in its store comes before any ground that has to be dug.
+  const posts = body.sectors.filter((q) => q.owner === st.id && q.camp && ok(q.index) && storedAt(st, body, q.index, r.res).length);
+  if (posts.length && above === undefined) return posts.sort((a, b) => sum(storedAt(st, body, b.index, r.res)) - sum(storedAt(st, body, a.index, r.res)) || a.index - b.index)[0]!.index;
   const needs = needsOf(state, st, col);
   let best: { i: number; mark: number } | null = null;
   for (const q of body.sectors) {
@@ -197,6 +201,24 @@ export function pickTile(state: GameState, st: PoliticalState, col: Colony, body
     if (plain >= (above ?? 0) && (!best || mark > best.mark)) best = { i: q.index, mark };
   }
   return best && best.i;
+}
+const sum = (l: readonly (readonly [Resource, number])[]): number => l.reduce((a, [, t]) => a + t, 0);
+/** KOLONİ-1: raw ore in the store of an own post (`res`: only that). */
+function storedAt(st: PoliticalState, body: Body, sector: number, res?: Resource): [Resource, number][] {
+  const far = body.sectors[sector]!.owner === st.id && body.sectors[sector]!.camp ? colonyOf(st, body.id) : undefined;
+  return far ? RESOURCES.filter((m) => res === undefined || m === res).map((m): [Resource, number] => [m, Math.floor(lies(far, sector, m))]).filter(([, t]) => t > 0) : [];
+}
+/** What of it goes into a hold: what home lacks most first. */
+function fromPost(state: GameState, st: PoliticalState, col: Colony, body: Body, sector: number, res: Resource | undefined, room: number): MaterialMap {
+  const needs = needsOf(state, st, col);
+  const out: MaterialMap = {};
+  const worth = (m: Resource): number => (needs.missing.has(m) ? 2 : plentyAtHome(needs, m) ? 0 : 1);
+  for (const [m, t] of storedAt(st, body, sector, res).sort((a, b) => worth(b[0]) - worth(a[0]) || b[1] - a[1] || RESOURCES.indexOf(a[0]) - RESOURCES.indexOf(b[0]))) {
+    const go = Math.min(t, room);
+    if (go > 0) out[m] = go;
+    room -= go;
+  }
+  return out;
 }
 /** Most tonnes a craft standing there can bring home: the speed change home needs, flown empty, with what is in the tank. */
 export function homeCap(state: GameState, st: PoliticalState, u: Unit, home: Body): { t: number; why: string | null } {
@@ -417,7 +439,8 @@ function inFlight(state: GameState, st: PoliticalState, home: Body, to: Body, co
   const found = pickTile(state, st, col, to, s, r);
   // Its scanner first reads from orbit where anything shows; only then it goes down. Known ore, or a tile the player named, needs no such look.
   const known = found === null ? null : pickLode(state, st, col, to, found, s.kit!.drill?.kgH ?? 0, r.res);
-  const todo = r.sector === undefined && s.kit!.scanW && !(known && !settles(state, st, col, r, known)) && !(dimFor(state, to, s) && (s.powerWh ?? 0) - keepWh(s) < s.kit!.scanW) ? unsurveyed(st, to).length : 0;
+  const post = found !== null && storedAt(st, to, found, r.res).length > 0;
+  const todo = !post && r.sector === undefined && s.kit!.scanW && !(known && !settles(state, st, col, r, known)) && !(dimFor(state, to, s) && (s.powerWh ?? 0) - keepWh(s) < s.kit!.scanW) ? unsurveyed(st, to).length : 0;
   const tile = todo ? null : found;
   if (tile === null) {
     if (u.bodyId === to.id && parkedAt(s, wellsOf(state.bodies).by.get(to.id)!, altitudeKm)) {
@@ -474,9 +497,33 @@ function onGround(state: GameState, st: PoliticalState, home: Body, to: Body, co
     r.back = true;
     return say.give({ ...mine, op: 'stop' }, 'asgari yük hazır, kazı yavaş: dönüyor');
   }
+  // What was asked for from a post's store went to something else meanwhile.
+  if (work?.op === 'stow' && work.wait) return say.give({ type: 'settle', op: 'halt', unitId: u.id }, 'yükleme bitti');
+  if (work?.op === 'stow') return say.busy(`karakolun deposundan yükleniyor: ${tonnesIn(u.craft!.cargo)}/${tonnesIn(work.cargo)} t`);
   if (work) return work.wait ? say.wait(work.wait) : say.busy(work.op === 'scan' ? 'zemin okunuyor' : `kazıyor: ${tonnesIn(u.craft!.cargo)}/${r.cap ?? holdT(u)} t`);
   const load = tonnesIn(u.craft!.cargo);
   if (r.back) return say.give({ ...orbit, op: 'liftoff' }, 'yükle kalkıyor');
+  // KOLONİ-1: its own post there has dug already: that ore is loaded; an own drill works the same deposit beside the rig.
+  if (to.sectors[at]!.owner === st.id && to.sectors[at]!.camp && holdT(u) && !r.oneWay) {
+    if (r.cap === undefined) {
+      const c = homeCap(state, st, u, home);
+      if (c.t < 1) return say.wait(c.why ?? 'dönüş yolu yok', RETRY_H);
+      r.cap = c.t;
+    }
+    const most = Math.min(holdT(u), r.cap);
+    const more = fromPost(state, st, col, to, at, r.res, Math.max(0, most - load));
+    if (load < most && pairs(more).length) {
+      const cargo = { ...u.craft!.cargo };
+      for (const [m, t] of pairs(more)) cargo[m] = (cargo[m] ?? 0) + t;
+      const l = u.craft!.larder ?? { food: 0, liquid: 0 };
+      return say.give({ type: 'settle', op: 'stow', unitId: u.id, cargo, folk: kit.folk ?? 0, food: l.food, liquid: l.liquid }, 'karakolun deposundan yükleniyor');
+    }
+    if (load >= Math.max(1, Math.min(r.minT, most))) {
+      r.back = true;
+      return say.give({ ...orbit, op: 'liftoff' }, 'yükle kalkıyor');
+    }
+    if (!kit.drill) return say.wait('karakolun deposunda yük birikiyor');
+  }
   const next = nextScan(st, to, at);
   // Ground that holds only what a mine at home brings up in an hour is read on, and left for a better sign if the propellant allows it.
   const seen = kit.drill ? pickLode(state, st, col, to, at, kit.drill.kgH, r.res) : null;

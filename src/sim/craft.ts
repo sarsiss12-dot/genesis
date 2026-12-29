@@ -21,10 +21,16 @@ export interface CraftData {
   look: VehicleLook;
   /** Whole tonnes in the hold. */
   cargo: MaterialMap;
+  /** KOLONİ-1: rations and liquid (a day's need of a person each) in the hold, for those it goes to. */
+  larder?: Larder;
   /** Body of the colony it started from: its people are away from there. */
   home?: Id;
   /** ASTEROİT-1: what it does on the ground of a small body now (sim/spaceMining). */
   work?: CraftWork;
+}
+export interface Larder {
+  food: number;
+  liquid: number;
 }
 export interface LifeState {
   /** Stores left for everybody aboard (days) and how they are (permille; 0: nobody lives). */
@@ -99,9 +105,9 @@ const DECLINE_DAYS = 6;
 const DAY_TICKS = 86_400 / TICK_SECONDS;
 /** What somebody aboard needs in stores: a grown craft eats like this many people. */
 const CRAFT_MOUTHS = 6;
-export const mouths = (kit: { crew: number; living?: boolean }): number => kit.crew + (kit.living ? CRAFT_MOUTHS : 0);
+export const mouths = (kit: { crew: number; folk?: number; living?: boolean }): number => kit.crew + (kit.folk ?? 0) + (kit.living ? CRAFT_MOUTHS : 0);
 /** Whether anybody or the craft itself has to be kept alive. */
-export const hasLife = (kit: CraftKit | undefined): boolean => !!kit && (kit.crew > 0 || !!kit.living);
+export const hasLife = (kit: CraftKit | undefined): boolean => !!kit && (kit.crew > 0 || !!kit.folk || !!kit.living);
 /** A grown craft without its life is a hull; machines fly on by themselves. */
 export const isDead = (s: Pick<Spaceflight, 'kit' | 'life'>): boolean => !!s.kit?.living && s.life?.health === 0;
 
@@ -110,9 +116,10 @@ export function stepLife(s: Spaceflight, minutes = 1): Spaceflight {
   const life = s.life;
   if (!life || life.health === 0 || s.impact) return s;
   const mode = powerMode(s);
-  const asleep = mode !== 'normal' && s.kit!.crew === 0;
+  const people = s.kit!.crew + (s.kit!.folk ?? 0);
+  const asleep = mode !== 'normal' && people === 0;
   const days = Math.max(0, life.days - ((asleep ? 1 / 3 : 1) * minutes) / DAY_TICKS);
-  const suffers = days === 0 || (s.kit!.crew > 0 && mode === 'flat');
+  const suffers = days === 0 || (people > 0 && mode === 'flat');
   const health = Math.max(0, Math.min(1000, life.health + ((suffers ? -1000 / DECLINE_DAYS : 200) * minutes) / DAY_TICKS));
   if (days === life.days && health === life.health) return s;
   return { ...s, life: { days, health } };

@@ -53,7 +53,7 @@ export const runOf = (st: PoliticalState, craft: Id): MineRun | undefined => st.
 export function mineKey(u: Unit, st: PoliticalState | undefined): string {
   const w = u.craft?.work;
   const run = st && runOf(st, u.id);
-  return `${JSON.stringify(u.craft?.cargo ?? '')}${w ? `${w.op}${w.wait ?? ''}${w.op === 'scan' ? Math.floor(w.done) : Math.floor(w.kg / 100)}` : ''}${run ? `${run.note}${run.paused}` : ''}`;
+  return `${JSON.stringify(u.craft?.cargo ?? '')}${w ? `${w.op}${w.wait ?? ''}${w.op === 'scan' ? Math.floor(w.done) : w.op === 'dig' ? Math.floor(w.kg / 100) : w.op === 'found' ? Math.floor(w.done / 10) : ''}` : ''}${run ? `${run.note}${run.paused}` : ''}`;
 }
 
 export function renderMineWork(root: HTMLElement, state: GameState, owner: Id, unit: Unit, submit: (env: Envelope) => void): void {
@@ -75,7 +75,7 @@ export function renderMineWork(root: HTMLElement, state: GameState, owner: Id, u
   const work = craft.work;
   const hold = holdT(unit);
   if (hold) el(box, 'p', '', `Yük ${tonnesIn(craft.cargo)}/${hold} t${tonnesIn(craft.cargo) ? `: ${cargoText(craft.cargo)}` : ''}`, 'mine-work-hold');
-  if (work) {
+  if (work && (work.op === 'scan' || work.op === 'dig')) {
     const what = work.op === 'scan' ? `${work.deep ? 'Derin tarama' : 'Zemin taraması'} %${num((100 * work.done) / (work.deep ? DEEP_SCAN_H : SCAN_H))}` : `Kazıyor: ${low(work.res)}${work.rate ? ` · son saatte ${num(work.rate)} kg` : ''} · sıradaki tonun ${num(work.kg)} kg'ı hazır`;
     el(box, 'p', work.wait ? 'warn' : 'hint', `${what}${work.wait ? ` — ${work.wait}` : ''}`, 'mine-work-now').setAttribute('aria-live', 'polite');
     button(box, work.op === 'scan' ? 'Taramayı durdur' : 'Kazıyı durdur', 'Süren işi durdur; bölmedeki yük kalır', () => send({ ...base, op: 'stop' }), 'mine-work-stop');

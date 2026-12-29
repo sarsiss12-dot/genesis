@@ -25,6 +25,8 @@ import { BIOCHEMS, SOLVENTS, validateSpecies } from '../sim/species';
 import { MAX_BODY_ECCENTRICITY } from '../sim/orbit';
 import { validSpaceflight } from '../sim/spaceflight';
 import { validWork } from '../sim/spaceMining';
+import { campErrors } from '../sim/camps';
+import { larderOk } from '../sim/hold';
 import { runErrors } from '../sim/mineRuns';
 import { yardErrors } from '../sim/yard';
 
@@ -99,7 +101,7 @@ export function validateState(s: unknown): string[] {
   const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   if (!isObj(s)) return ['state is not an object'];
   const st = s as unknown as GameState;
-  if (st.schema !== 30) e.push(`unsupported state schema ${String(st.schema)}`);
+  if (st.schema !== 31) e.push(`unsupported state schema ${String(st.schema)}`);
   if (!isObj(st.config)) e.push('config missing');
   else e.push(...validateConfig(st.config).map((x) => `config: ${x}`));
   if (!isInt(st.tick)) e.push('tick must be a non-negative integer');
@@ -206,6 +208,7 @@ export function validateState(s: unknown): string[] {
       if (sec.owner !== null && !stateIds.has(sec.owner)) e.push(`${w}: unknown owner ${sec.owner}`);
       if (sec.centre !== undefined && sec.centre !== true) e.push(`${w}: bad centre mark`);
       if (sec.outpost !== undefined && (sec.outpost !== true || sec.owner === null)) e.push(`${w}: an outpost needs an owner`);
+      if (sec.camp !== undefined) e.push(...campErrors(sec.camp, sec.owner !== null).map((x) => `${w}: ${x}`));
       if (!Number.isSafeInteger(sec.elevationM)) e.push(`${w}: elevation must be an integer`);
       if (b.relief === 2 ? ![0, 1, 2, 3].includes(sec.form as number) : sec.form !== undefined) e.push(`${w}: landform does not match the relief version`);
       for (const [k, v] of Object.entries(sec.buildings ?? {})) if (!BUILDING_TYPES.includes(k as never) || !isInt(v)) e.push(`${w}: bad building entry ${k}`);
@@ -332,7 +335,7 @@ export function validateState(s: unknown): string[] {
     if (!isNum(u.angle) || u.angle < 0 || u.angle >= 1) e.push(`unit ${u.id}: angle must be in [0,1)`);
     if (!['ground', 'aircraft', 'satellite', 'scout', 'vehicle'].includes(u.kind)) e.push(`unit ${u.id}: unknown kind`);
     if (u.spaceflight !== undefined && (u.kind !== 'satellite' || u.layer !== (u.spaceflight.landed ? 'surface' : 'orbit') || !validSpaceflight(u.spaceflight) || (u.spaceflight.landed && !(u.spaceflight.landed.sector < (st.bodies.find((b) => b.id === u.bodyId)?.sectors.length ?? 0))) || (u.spaceflight.mission?.goal && !bodyIds.has(u.spaceflight.mission.goal.body)))) e.push(`unit ${u.id}: invalid physical flight`);
-    if (u.craft !== undefined && (u.spaceflight?.kit === undefined || !shipOk(u.craft) || (u.craft.home !== undefined && !isIntV(u.craft.home)) || (u.craft.work !== undefined && (!u.spaceflight.landed || !validWork(u.craft.work))))) e.push(`unit ${u.id}: invalid craft`);
+    if (u.craft !== undefined && (u.spaceflight?.kit === undefined || !shipOk(u.craft) || (u.craft.larder !== undefined && !larderOk(u.craft.larder)) || (u.craft.home !== undefined && !isIntV(u.craft.home)) || (u.craft.work !== undefined && (!u.spaceflight.landed || !validWork(u.craft.work))))) e.push(`unit ${u.id}: invalid craft`);
     if ((u.kind === 'vehicle') !== (u.vehicle !== undefined)) e.push(`unit ${u.id}: vehicle data exactly for vehicles`);
     else if (u.vehicle) validateVehicleUnit(u.vehicle, `unit ${u.id}`, st.states.find((x) => x.id === u.owner)?.vehicles, st.bodies.find((b) => b.id === u.bodyId)?.sectors.length ?? 0, e);
     // LOJİSTİK-1: what a vehicle weighs is what the loads aboard it weigh, to the tonne.
@@ -574,6 +577,7 @@ function validateLife(life: unknown, where: string, body: (id: number) => { sect
       const lv = l.levels;
       if (lv !== undefined && (!isObjV(lv) || Object.entries(lv).some(([k, v]) => !JOBS.includes(k as never) || (v !== 'high' && v !== 'low')))) e.push(`${w}: bad labour levels`);
     }
+    if (c.sip !== undefined && !(Array.isArray(c.sip) && c.sip.length === 2 && c.sip.every((x) => isIntV(x) && (x as number) < 24_000))) e.push(`${w}: bad ration rest`);
     validateEconomy(c, w, b, e, nextId);
     if (c.vehicleOrders !== undefined) validateVehicleOrders(c.vehicleOrders, w, b?.sectors.length ?? 0, e);
     if (!yardLooksOk(c.yard)) e.push(`${w}: bad craft in the yard`);

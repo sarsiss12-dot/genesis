@@ -1,0 +1,220 @@
+c	land	mech	Planet 1	planet	hava	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.1 km/s)		
+c	land	mech	Planet 1 I	moon	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.5 km/s)		
+c	land	mech	Planet 2	planet	hava	3 t	s_tank_s+s_tank_s	339.4 gün	tek yön
+c	land	mech	Planet 2 I	moon	-	0	iniş tamamlanmadı		
+c	land	mech	Home I	uydu	-	6 t	s_tank	0.6 gün	tek yön
+c	land	mech	Planet 4	planet	hava	5 t	s_tank+s_tank_s	834.1 gün	tek yön
+c	land	mech	Planet 4 I	moon	-	2 t	s_tank_s+s_tank_s	829.9 gün	tek yön
+c	land	mech	Planet 5 I	moon	-	0	Planet 5 I için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 0.9 km/s, yol boyunca 8.5 km/s harcanır)		
+c	land	biol	Planet 1	planet	hava	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.3 km/s)		
+c	land	biol	Planet 1 I	moon	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.3 km/s)		
+c	land	biol	Planet 2	planet	hava	1 t	o_sac_s	327.2 gün	tek yön
+c	land	biol	Planet 2 I	moon	-	0	Planet 2 I için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 1.4 km/s, yol boyunca 5.9 km/s harcanır)		
+c	land	biol	Home I	uydu	-	3 t	o_sac_s	0.6 gün	tek yön
+c	land	biol	Planet 4	planet	hava	2 t	o_sac_s	858.3 gün	tek yön
+c	land	biol	Planet 4 I	moon	-	1 t	o_sac	829.9 gün	tek yön
+c	land	biol	Planet 5 I	moon	-	0	Planet 5 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.3 km/s)		
+c	sea	mech	Planet 1	planet	hava	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.0 km/s)		
+c	sea	mech	Planet 1 I	moon	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+c	sea	mech	Planet 2	planet	hava	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.0 km/s)		
+c	sea	mech	Planet 2 I	moon	-	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+c	sea	mech	Planet 3	planet	-	0	Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+c	sea	mech	Planet 3 I	moon	-	0	Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+c	sea	mech	Planet 3 II	moon	-	0	Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+c	sea	mech	Planet 4	planet	-	0	Planet 4 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+c	sea	mech	Home I	uydu	-	5 t	s_tank	0.6 gün	tek yön
+c	sea	mech	Home II	uydu	-	5 t	s_tank+s_tank_s	1.5 gün	tek yön
+c	sea	biol	Planet 1	planet	hava	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 5.2 km/s)		
+c	sea	biol	Planet 1 I	moon	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+c	sea	biol	Planet 2	planet	hava	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 5.2 km/s)		
+c	sea	biol	Planet 2 I	moon	-	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+c	sea	biol	Planet 3	planet	-	0	Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+c	sea	biol	Planet 3 I	moon	-	0	Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+c	sea	biol	Planet 3 II	moon	-	0	Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+c	sea	biol	Planet 4	planet	-	0	Planet 4 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+c	sea	biol	Home I	uydu	-	3 t	o_sac+o_sac_s	0.6 gün	tek yön
+c	sea	biol	Home II	uydu	-	2 t	o_sac_s	1.5 gün	tek yön
+c	coast	mech	Planet 1	planet	hava	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.0 km/s)		
+c	coast	mech	Planet 1 I	moon	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+c	coast	mech	Planet 2	planet	hava	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.0 km/s)		
+c	coast	mech	Planet 2 I	moon	-	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+c	coast	mech	Planet 3	planet	-	0	Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+c	coast	mech	Planet 3 I	moon	-	0	Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+c	coast	mech	Planet 3 II	moon	-	0	Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+c	coast	mech	Planet 4	planet	-	0	iniş yakıtı yetmiyor		
+c	coast	mech	Home I	uydu	-	5 t	s_tank	0.7 gün	tek yön
+c	coast	mech	Home II	uydu	-	4 t	s_tank_s	1.5 gün	tek yön
+c	coast	biol	Planet 1	planet	hava	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 5.2 km/s)		
+c	coast	biol	Planet 1 I	moon	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+c	coast	biol	Planet 2	planet	hava	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 5.2 km/s)		
+c	coast	biol	Planet 2 I	moon	-	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+c	coast	biol	Planet 3	planet	-	0	Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+c	coast	biol	Planet 3 I	moon	-	0	Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+c	coast	biol	Planet 3 II	moon	-	0	Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+c	coast	biol	Planet 4	planet	-	0	iniş yakıtı yetmiyor		
+c	coast	biol	Home I	uydu	-	3 t	o_sac+o_sac_s	0.7 gün	tek yön
+c	coast	biol	Home II	uydu	-	2 t	o_sac_s	1.5 gün	tek yön
+s2	land	mech	Planet 1	planet	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+s2	land	mech	Planet 1 I	moon	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+s2	land	mech	Planet 1 II	moon	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+s2	land	mech	Planet 2	planet	hava	2 t	s_tank_s	174.9 gün	tek yön
+s2	land	mech	Planet 2 I	moon	-	0	iniş yakıtı yetmiyor		
+s2	land	mech	Planet 2 II	moon	-	1 t	s_tank_s	155.9 gün	tek yön
+s2	land	mech	Home I	uydu	-	4 t	s_tank	0.5 gün	tek yön
+s2	land	mech	Planet 4	planet	hava	3 t	s_tank	328.3 gün	tek yön
+s2	land	mech	Planet 4 I	moon	-	0	iniş yakıtı yetmiyor		
+s2	land	mech	Planet 5 I	moon	-	0	Planet 5 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+s2	land	biol	Planet 1	planet	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+s2	land	biol	Planet 1 I	moon	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+s2	land	biol	Planet 1 II	moon	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+s2	land	biol	Planet 2	planet	hava	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 5.2 km/s)		
+s2	land	biol	Planet 2 I	moon	-	0	Planet 2 I için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 0.6 km/s, yol boyunca 5.6 km/s harcanır)		
+s2	land	biol	Planet 2 II	moon	-	0	Planet 2 II için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 0.6 km/s, yol boyunca 5.6 km/s harcanır)		
+s2	land	biol	Home I	uydu	-	1 t	o_sac_s	0.5 gün	tek yön
+s2	land	biol	Planet 4	planet	hava	0	hava girişi seçilen karoya düşmüyor: başka karo seçin		
+s2	land	biol	Planet 4 I	moon	-	0	Planet 4 I için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 0.9 km/s, yol boyunca 5.4 km/s harcanır)		
+s2	land	biol	Planet 5 I	moon	-	0	Planet 5 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+s2	sea	mech	Planet 1	planet	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+s2	sea	mech	Planet 1 I	moon	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+s2	sea	mech	Planet 1 II	moon	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+s2	sea	mech	Planet 2	planet	hava	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.0 km/s)		
+s2	sea	mech	Planet 2 I	moon	-	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+s2	sea	mech	Planet 2 II	moon	-	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+s2	sea	mech	Planet 3	planet	hava	0	Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.0 km/s)		
+s2	sea	mech	Planet 3 I	moon	-	0	Planet 3 I için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 1.1 km/s, yol boyunca 7.3 km/s harcanır)		
+s2	sea	mech	Planet 4	planet	hava	4 t	s_tank+s_tank_s	602.2 gün	tek yön
+s2	sea	mech	Planet 4 I	moon	-	1 t	s_tank_s	602.4 gün	tek yön
+s2	sea	mech	Home I	uydu	-	4 t	s_tank	0.5 gün	tek yön
+s2	sea	biol	Planet 1	planet	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+s2	sea	biol	Planet 1 I	moon	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+s2	sea	biol	Planet 1 II	moon	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+s2	sea	biol	Planet 2	planet	hava	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 5.2 km/s)		
+s2	sea	biol	Planet 2 I	moon	-	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+s2	sea	biol	Planet 2 II	moon	-	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+s2	sea	biol	Planet 3	planet	hava	0	Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 5.2 km/s)		
+s2	sea	biol	Planet 3 I	moon	-	0	Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+s2	sea	biol	Planet 4	planet	hava	1 t	o_sac_s	602.2 gün	tek yön
+s2	sea	biol	Planet 4 I	moon	-	0	iniş yakıtı yetmiyor		
+s2	sea	biol	Home I	uydu	-	2 t	o_sac+o_sac_s	0.5 gün	tek yön
+s2	coast	mech	Planet 1	planet	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+s2	coast	mech	Planet 1 I	moon	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+s2	coast	mech	Planet 1 II	moon	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+s2	coast	mech	Planet 2	planet	hava	2 t	s_tank_s	174.9 gün	tek yön
+s2	coast	mech	Planet 2 I	moon	-	0	iniş yakıtı yetmiyor		
+s2	coast	mech	Planet 2 II	moon	-	1 t	s_tank_s	155.9 gün	tek yön
+s2	coast	mech	Home I	uydu	-	4 t	s_tank	0.5 gün	tek yön
+s2	coast	mech	Planet 4	planet	hava	3 t	s_tank	328.3 gün	tek yön
+s2	coast	mech	Planet 4 I	moon	-	0	iniş yakıtı yetmiyor		
+s2	coast	mech	Planet 5 I	moon	-	0	Planet 5 I için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 0.1 km/s, yol boyunca 8.3 km/s harcanır)		
+s2	coast	biol	Planet 1	planet	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+s2	coast	biol	Planet 1 I	moon	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+s2	coast	biol	Planet 1 II	moon	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+s2	coast	biol	Planet 2	planet	hava	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 5.3 km/s)		
+s2	coast	biol	Planet 2 I	moon	-	0	Planet 2 I için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 0.6 km/s, yol boyunca 5.6 km/s harcanır)		
+s2	coast	biol	Planet 2 II	moon	-	0	Planet 2 II için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 0.6 km/s, yol boyunca 5.6 km/s harcanır)		
+s2	coast	biol	Home I	uydu	-	1 t	o_sac_s	0.5 gün	tek yön
+s2	coast	biol	Planet 4	planet	hava	0	hava girişi seçilen karoya düşmüyor: başka karo seçin		
+s2	coast	biol	Planet 4 I	moon	-	0	Planet 4 I için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 0.9 km/s, yol boyunca 5.4 km/s harcanır)		
+s2	coast	biol	Planet 5 I	moon	-	0	Planet 5 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+k6	land	mech	Planet 1	planet	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.4 km/s)		
+k6	land	mech	Planet 2	planet	-	0	iniş yakıtı yetmiyor		
+k6	land	mech	Planet 2 I	moon	-	0	Planet 2 I için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 3.4 km/s, yol boyunca 6.0 km/s harcanır)		
+k6	land	mech	Planet 2 II	moon	-	0	Planet 2 II için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 3.4 km/s, yol boyunca 6.0 km/s harcanır)		
+k6	land	mech	Home I	uydu	-	5 t	s_tank_s+s_tank_s	0.6 gün	tek yön
+k6	land	mech	Home II	uydu	-	4 t	s_tank_s+s_tank_s	1.2 gün	tek yön
+k6	land	mech	Planet 4	planet	hava	5 t	s_tank+s_tank_s	603.7 gün	tek yön
+k6	land	mech	Planet 5 I	moon	-	0	Planet 5 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.4 km/s)		
+k6	land	biol	Planet 1	planet	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.3 km/s)		
+k6	land	biol	Planet 2	planet	-	0	Planet 2 çevresinde uzun bir elips yörüngeye kadar yetiyor; iniş için gereken alçak yörüngeye itici kalmıyor		
+k6	land	biol	Planet 2 I	moon	-	0	Planet 2 I için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 1.1 km/s, yol boyunca 6.1 km/s harcanır)		
+k6	land	biol	Planet 2 II	moon	-	0	Planet 2 II için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 1.1 km/s, yol boyunca 6.1 km/s harcanır)		
+k6	land	biol	Home I	uydu	-	3 t	o_sac	0.6 gün	tek yön
+k6	land	biol	Home II	uydu	-	2 t	o_sac_s+o_sac_s	1.2 gün	tek yön
+k6	land	biol	Planet 4	planet	hava	2 t	o_sac_s	641.2 gün	tek yön
+k6	land	biol	Planet 5 I	moon	-	0	Planet 5 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.3 km/s)		
+k6	sea	mech	Planet 1	planet	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.5 km/s)		
+k6	sea	mech	Planet 2	planet	-	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.5 km/s)		
+k6	sea	mech	Planet 2 I	moon	-	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.5 km/s)		
+k6	sea	mech	Planet 2 II	moon	-	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.5 km/s)		
+k6	sea	mech	Planet 3	planet	-	0	Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.5 km/s)		
+k6	sea	mech	Planet 4	planet	hava	0	Planet 4 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.1 km/s)		
+k6	sea	mech	Planet 4 I	moon	-	0	Planet 4 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.5 km/s)		
+k6	sea	biol	Planet 1	planet	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.3 km/s)		
+k6	sea	biol	Planet 2	planet	-	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.3 km/s)		
+k6	sea	biol	Planet 2 I	moon	-	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.3 km/s)		
+k6	sea	biol	Planet 2 II	moon	-	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.3 km/s)		
+k6	sea	biol	Planet 3	planet	-	0	Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.3 km/s)		
+k6	sea	biol	Planet 4	planet	hava	0	Planet 4 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.4 km/s)		
+k6	sea	biol	Planet 4 I	moon	-	0	Planet 4 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.3 km/s)		
+k6	coast	mech	Planet 1	planet	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.4 km/s)		
+k6	coast	mech	Planet 2	planet	-	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.4 km/s)		
+k6	coast	mech	Planet 2 I	moon	-	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.4 km/s)		
+k6	coast	mech	Planet 2 II	moon	-	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.4 km/s)		
+k6	coast	mech	Planet 3	planet	-	0	iniş yakıtı yetmiyor		
+k6	coast	mech	Planet 4	planet	hava	0	Planet 4 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.1 km/s)		
+k6	coast	mech	Planet 4 I	moon	-	0	Planet 4 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.4 km/s)		
+k6	coast	biol	Planet 1	planet	-	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.3 km/s)		
+k6	coast	biol	Planet 2	planet	-	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.3 km/s)		
+k6	coast	biol	Planet 2 I	moon	-	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.3 km/s)		
+k6	coast	biol	Planet 2 II	moon	-	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.3 km/s)		
+k6	coast	biol	Planet 3	planet	-	0	Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.3 km/s)		
+k6	coast	biol	Planet 4	planet	hava	0	Planet 4 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.3 km/s)		
+k6	coast	biol	Planet 4 I	moon	-	0	Planet 4 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.3 km/s)		
+s11	land	mech	Planet 1	planet	hava	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.1 km/s)		
+s11	land	mech	Planet 2	planet	hava	1 t	s_tank_s	187.7 gün	tek yön
+s11	land	mech	Planet 2 I	moon	-	1 t	s_tank	166.6 gün	tek yön
+s11	land	mech	Planet 2 II	moon	-	2 t	s_tank_s+s_tank_s	168.8 gün	tek yön
+s11	land	mech	Home I	uydu	-	6 t	s_tank+s_tank_s	0.7 gün	tek yön
+s11	land	mech	Home II	uydu	-	6 t	s_tank	1.5 gün	tek yön
+s11	land	mech	Planet 4	planet	-	0	iniş yakıtı yetmiyor		
+s11	land	mech	Planet 4 I	moon	-	1 t	s_tank_s+s_tank_s	539.5 gün	tek yön
+s11	land	mech	Planet 5 I	moon	-	0	Planet 5 I için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 0.0 km/s, yol boyunca 9.4 km/s harcanır)		
+s11	land	mech	Planet 5 II	moon	-	0	Planet 5 II için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 0.0 km/s, yol boyunca 9.4 km/s harcanır)		
+s11	land	biol	Planet 1	planet	hava	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.3 km/s)		
+s11	land	biol	Planet 2	planet	hava	0	hava girişi araç için çok sert		
+s11	land	biol	Planet 2 I	moon	-	0	Planet 2 I çevresinde uzun bir elips yörüngeye kadar yetiyor; iniş için gereken alçak yörüngeye itici kalmıyor		
+s11	land	biol	Planet 2 II	moon	-	0	iniş yakıtı yetmiyor		
+s11	land	biol	Home I	uydu	-	3 t	o_sac_s+o_sac_s	0.7 gün	tek yön
+s11	land	biol	Home II	uydu	-	3 t	o_sac_s	1.5 gün	tek yön
+s11	land	biol	Planet 4	planet	-	0	iniş yakıtı yetmiyor		
+s11	land	biol	Planet 4 I	moon	-	0	Planet 4 I için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 2.0 km/s, yol boyunca 5.3 km/s harcanır)		
+s11	land	biol	Planet 5 I	moon	-	0	Planet 5 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.3 km/s)		
+s11	land	biol	Planet 5 II	moon	-	0	Planet 5 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.3 km/s)		
+s11	sea	mech	Planet 1	planet	hava	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.0 km/s)		
+s11	sea	mech	Planet 2	planet	hava	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.0 km/s)		
+s11	sea	mech	Planet 2 I	moon	-	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+s11	sea	mech	Planet 2 II	moon	-	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+s11	sea	mech	Planet 3	planet	hava	0	Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.0 km/s)		
+s11	sea	mech	Planet 3 I	moon	-	0	Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+s11	sea	mech	Planet 3 II	moon	-	0	Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+s11	sea	mech	Planet 4	planet	-	0	Planet 4 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+s11	sea	mech	Planet 4 I	moon	-	0	Planet 4 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s)		
+s11	sea	biol	Planet 1	planet	hava	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 5.2 km/s)		
+s11	sea	biol	Planet 2	planet	hava	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 5.2 km/s)		
+s11	sea	biol	Planet 2 I	moon	-	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+s11	sea	biol	Planet 2 II	moon	-	0	Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+s11	sea	biol	Planet 3	planet	hava	0	Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 5.2 km/s)		
+s11	sea	biol	Planet 3 I	moon	-	0	Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+s11	sea	biol	Planet 3 II	moon	-	0	Planet 3 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+s11	sea	biol	Planet 4	planet	-	0	Planet 4 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+s11	sea	biol	Planet 4 I	moon	-	0	Planet 4 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.2 km/s)		
+s11	coast	mech	Planet 1	planet	hava	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.1 km/s)		
+s11	coast	mech	Planet 2	planet	hava	1 t	s_tank+s_tank_s	186.9 gün	tek yön
+s11	coast	mech	Planet 2 I	moon	-	1 t	s_tank_s+s_tank_s	166.6 gün	tek yön
+s11	coast	mech	Planet 2 II	moon	-	2 t	s_tank_s+s_tank_s	168.8 gün	tek yön
+s11	coast	mech	Home I	uydu	-	6 t	s_tank+s_tank_s	0.6 gün	tek yön
+s11	coast	mech	Home II	uydu	-	6 t	s_tank	1.5 gün	tek yön
+s11	coast	mech	Planet 4	planet	-	0	iniş yakıtı yetmiyor		
+s11	coast	mech	Planet 4 I	moon	-	1 t	s_tank_s+s_tank_s	539.5 gün	tek yön
+s11	coast	mech	Planet 5 I	moon	-	0	Planet 5 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.4 km/s)		
+s11	coast	mech	Planet 5 II	moon	-	0	Planet 5 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.4 km/s)		
+s11	coast	biol	Planet 1	planet	hava	0	Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.3 km/s)		
+s11	coast	biol	Planet 2	planet	hava	1 t	o_sac_s+o_sac_s	187.7 gün	tek yön
+s11	coast	biol	Planet 2 I	moon	-	0	Planet 2 I çevresinde uzun bir elips yörüngeye kadar yetiyor; iniş için gereken alçak yörüngeye itici kalmıyor		
+s11	coast	biol	Planet 2 II	moon	-	0	iniş yakıtı yetmiyor		
+s11	coast	biol	Home I	uydu	-	3 t	o_sac_s+o_sac_s	0.6 gün	tek yön
+s11	coast	biol	Home II	uydu	-	3 t	o_sac_s	1.5 gün	tek yön
+s11	coast	biol	Planet 4	planet	-	0	iniş yakıtı yetmiyor		
+s11	coast	biol	Planet 4 I	moon	-	0	Planet 4 I çevresinde uzun bir elips yörüngeye kadar yetiyor; iniş için gereken alçak yörüngeye itici kalmıyor		
+s11	coast	biol	Planet 5 I	moon	-	0	Planet 5 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.3 km/s)		
+s11	coast	biol	Planet 5 II	moon	-	0	Planet 5 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.3 km/s)		

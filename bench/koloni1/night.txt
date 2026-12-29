@@ -1,0 +1,69 @@
+c Planet 1  gün 33 sa ışık 11.97 flux 11969 n 32
+c Planet 1 I  gün 69 sa ışık 11.97 flux 11969 n 32
+c Planet 2  gün 17 sa ışık 4.68 flux 4675 n 32
+c Planet 2 I  gün 38 sa ışık 4.67 flux 4675 n 32
+c Home HOME gün 24 sa ışık 1.83 flux 1826 n 64
+c Home I  gün 67 sa ışık 1.83 flux 1826 n 32
+c Planet 4  gün 15 sa ışık 0.71 flux 713 n 32
+c Planet 4 I  gün 43 sa ışık 0.71 flux 713 n 32
+c Planet 5 I  gün 147 sa ışık 0.28 flux 279 n 32
+s2 Planet 1  gün 14 sa ışık 1.82 flux 1815 n 32
+s2 Planet 1 I  gün 63 sa ışık 1.82 flux 1815 n 32
+s2 Planet 1 II  gün 141 sa ışık 1.81 flux 1815 n 32
+s2 Planet 2  gün 12 sa ışık 0.71 flux 709 n 32
+s2 Planet 2 I  gün 58 sa ışık 0.71 flux 709 n 32
+s2 Planet 2 II  gün 129 sa ışık 0.71 flux 709 n 32
+s2 Home HOME gün 24 sa ışık 0.28 flux 277 n 64
+s2 Home I  gün 40 sa ışık 0.28 flux 277 n 32
+s2 Planet 4  gün 18 sa ışık 0.11 flux 108 n 32
+s2 Planet 4 I  gün 73 sa ışık 0.11 flux 108 n 32
+s2 Planet 5 I  gün 88 sa ışık 0.04 flux 42 n 32
+s2 RL-273  gün 3 sa ışık 0.71 flux 709 n 12
+k6 Planet 1  gün 33 sa ışık 17.12 flux 17125 n 32
+k6 Planet 2  gün 14 sa ışık 6.69 flux 6689 n 32
+k6 Planet 2 I  gün 64 sa ışık 6.68 flux 6689 n 32
+k6 Planet 2 II  gün 174 sa ışık 6.67 flux 6689 n 32
+k6 Home HOME gün 24 sa ışık 2.61 flux 2613 n 64
+k6 Home I  gün 55 sa ışık 2.61 flux 2613 n 32
+k6 Home II  gün 153 sa ışık 2.61 flux 2613 n 32
+k6 Planet 4  gün 12 sa ışık 1.02 flux 1021 n 32
+k6 Planet 5 I  gün 117 sa ışık 0.40 flux 399 n 32
+k6 MY-996  gün 8 sa ışık 2.62 flux 2613 n 12
+q38 Planet 1  gün 19 sa ışık 2.97 flux 2971 n 32
+q38 Planet 1 I  gün 52 sa ışık 2.97 flux 2971 n 32
+q38 Planet 1 II  gün 135 sa ışık 2.97 flux 2971 n 32
+q38 Planet 2  gün 14 sa ışık 1.16 flux 1160 n 32
+q38 Planet 2 I  gün 63 sa ışık 1.16 flux 1160 n 32
+q38 Planet 2 II  gün 161 sa ışık 1.16 flux 1160 n 32
+q38 Home HOME gün 24 sa ışık 0.45 flux 453 n 64
+q38 Home I  gün 55 sa ışık 0.45 flux 453 n 32
+q38 Home II  gün 129 sa ışık 0.45 flux 453 n 32
+q38 Planet 4  gün 11 sa ışık 0.18 flux 177 n 32
+q38 Planet 4 I  gün 48 sa ışık 0.18 flux 177 n 32
+q38 Planet 4 II  gün 177 sa ışık 0.18 flux 177 n 32
+q38 BK-272  gün 4 sa ışık 0.45 flux 453 n 12
+q38 TN-611  gün 6 sa ışık 0.18 flux 177 n 12
+k7 Planet 1  gün 27 sa ışık 11.09 flux 11090 n 32
+k7 Planet 1 I  gün 41 sa ışık 11.08 flux 11090 n 32
+k7 Planet 2  gün 31 sa ışık 4.33 flux 4332 n 32
+k7 Planet 2 I  gün 61 sa ışık 4.33 flux 4332 n 32
+k7 Planet 2 II  gün 156 sa ışık 4.34 flux 4332 n 32
+k7 Home HOME gün 24 sa ışık 1.69 flux 1692 n 64
+k7 Home I  gün 52 sa ışık 1.69 flux 1692 n 32
+k7 Planet 4  gün 19 sa ışık 0.66 flux 661 n 32
+k7 Planet 4 I  gün 41 sa ışık 0.66 flux 661 n 32
+k7 Planet 5 I  gün 98 sa ışık 0.26 flux 258 n 32
+k7 Planet 5 II  gün 296 sa ışık 0.26 flux 258 n 32
+k7 UG-654  gün 6 sa ışık 1.70 flux 1692 n 12
+s11 Planet 1  gün 25 sa ışık 1.68 flux 1681 n 32
+s11 Planet 2  gün 20 sa ışık 0.66 flux 657 n 32
+s11 Planet 2 I  gün 36 sa ışık 0.66 flux 657 n 32
+s11 Planet 2 II  gün 172 sa ışık 0.66 flux 657 n 32
+s11 Home HOME gün 24 sa ışık 0.26 flux 257 n 64
+s11 Home I  gün 66 sa ışık 0.26 flux 257 n 32
+s11 Home II  gün 175 sa ışık 0.26 flux 257 n 32
+s11 Planet 4  gün 38 sa ışık 0.10 flux 100 n 32
+s11 Planet 4 I  gün 38 sa ışık 0.10 flux 100 n 32
+s11 Planet 5 I  gün 77 sa ışık 0.04 flux 39 n 32
+s11 Planet 5 II  gün 356 sa ışık 0.04 flux 39 n 32
+s11 NV-223  gün 9 sa ışık 0.26 flux 257 n 12

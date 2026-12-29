@@ -30,7 +30,7 @@ import { assignClimates, fittedGreenhouse } from '../sim/worldgen';
 import type { Body, Colony, PoliticalState, ResearchState, SciencePoints } from '../sim/types';
 
 export const SAVE_FORMAT = 'genesis-save';
-export const SAVE_VERSION = 30;
+export const SAVE_VERSION = 31;
 
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
@@ -548,6 +548,15 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
    */
   29: (save) => {
     (save.state as unknown as { schema: number }).schema = 30;
+    return save;
+  },
+  /**
+   * v30 -> v31 (KOLONİ-1, DEC-0150/0151): settlements on other bodies: the camp of a tile, people and rations in a craft or packed
+   * at a yard, orders for a whole settlement. All of it is new and optional: a world made before has none and gets none; its
+   * claims, stores, people, craft on their way and mining trips stay as they are.
+   */
+  30: (save) => {
+    (save.state as unknown as { schema: number }).schema = 31;
     return save;
   },
 };
