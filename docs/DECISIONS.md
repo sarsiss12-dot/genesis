@@ -1181,3 +1181,34 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Karar:** kalkış için gereken enerji, gidişin tamamı ile yüklü dönüşün ilk ayağının toplamıdır.
 - **Etki:** `l11` dünyasında tesis yeniden malzeme alıyor (720 saatte 0 t yerine 122. saatte 56 t); ölçülen başka bir dünyada ilk 40 t 292 yerine 124 saatte geldi. Denenen öteki 10 durum değişmedi.
 - **Kanıt:** `tests/l11legs.test.ts` (eski kodda düşer), `l11` arayüz bölümü.
+
+## DEC-0146 · 2026-12-29 · KABUL — Bazı asteroitlerde zengin damar (ASTEROİT-1.1)
+
+- **Sorun:** ölçülen 60 yakalanmış asteroidin yalnız 6'sında stratejik cevher (Ti, Ni, W, Li, U, nadir toprak, bor) işe yarar hızda kazılabiliyordu. Olağan tenörde matkap bu cevherleri saatte birkaç kilogram çıkarıyordu.
+- **Karar 1:** gezegen yakını ailelerdeki bazı gövdelere en çok **bir** zengin damar eklenir: metalce zengin gövdede nikel, titanyum ya da volfram (%70 olasılık); kayalıkta titanyum, nadir toprak ya da lityum (%45); karbonluda nikel, bor ya da uranyum (%45). Buzlu gövdede yoktur. Damar aynı sonlu rezervdendir ve 50 – 6.000 t taşır.
+- **Karar 2:** ana gezegenin zemini, öteki gövdeler, eski yataklar ve kimlik numaraları değişmez. Asteroit sayısı artmaz.
+- **Karar 3:** yeni oyunda `richStones` ayarı açıktır. Ayar yoksa üretim ASTEROİT-1 ile bayt bayt aynıdır; eski kayıtların zeminine dokunulmaz. Şema 30 ve protokol 27 kaldı, çünkü alan isteğe bağlıdır ve yokluğu eski anlamı taşır.
+- **Etki:** aynı 200 tohumda yararlı stratejik damarı olan asteroit 6 → 35 (60 içinde). 140 dünyada evin yanında hâlâ hiç asteroit yok.
+- **Kanıt:** `tests/asteroit11.test.ts`, `bench/ast11/B/worlds-old.jsonl`, `worlds-new.jsonl`.
+
+## DEC-0147 · 2026-12-29 · KABUL — Asteroit cevherinin değeri evdeki bilinen arzla ölçülür (ASTEROİT-1.1)
+
+- **Sorun:** YZ evinde bol olan demiri altı kez taşıyordu. 6 t için 552 t karbon yakıyor, o yakıt için tesis kuruyordu.
+- **Karar 1:** para ya da puan yoktur. Bir cevher evde *bol* (okunmuş, erişilir, en az 500 t), *okunmamış* ya da *yok* sayılır. *Kritik eksik*, o cevher olmadan bilinen bir malzemenin hiçbir tarifinin yapılamamasıdır.
+- **Karar 2:** YZ aynı seferi yalnız kritik eksik ve okunmuş bir yatak için tekrarlar. İçeriği bilinmeyen asteroide tek keşif seferi yapabilir; keşif kapanmaz. Yaktığından az karbon getiren sefer karbon için yapılmaz.
+- **Karar 3:** oyuncuya engel yoktur. Ekran evi, asteroidi, seferin tahmini maliyetini ve tekrarın uygunluğunu söyler; karar oyuncunundur.
+- **Karar 4:** yalnız okunan bilinir. Okunmamış asteroidin cevheri, tenörü ve tonu söylenmez; başka oyuncunun zemini "evde var" sayılmaz.
+- **Kanıt:** `tests/asteroit11.test.ts`, `ast11` arayüz bölümü, `bench/ast11/E/ai-mining.jsonl`.
+
+## DEC-0148 · 2026-12-29 · KABUL — Dönüş yolu araması aynı yolu ikinci kez uçurmaz (ASTEROİT-1.1)
+
+- **Sorun:** bir saatlik oyun adımı ağır dünyada 33 s'ye çıkabiliyordu (KI-0085'te yazandan kötü). Dört ayrı giriş yüksekliği ince havada aynı yola düşüyor, aynı uçuş dört kez hesaplanıyordu. Havasız dakikalar da zemin ve ısı hesabıyla uçuyordu.
+- **Karar 1:** aynı uçuş bir kez hesaplanır, yerden uzak boşlukta zemin ve ısı hesabı atlanır. Sonuç bit bit aynıdır; dört kayıtlı durumda durum özeti değişmedi.
+- **Karar 2:** haftalar süren yollardan bir aramada dört yerine en çok **iki** tanesi sonuna dek denenir (DEC-0141 Karar 4'ü günceller). Bu bir davranış değişikliğidir: araç bazen başka saatte kalkar. Seçilen yol yine tam uçurulur; gerçek uçuşun hiçbir adımı atlanmaz.
+- **Kanıt:** `bench/ast11/B/route-capped.jsonl`, `route-uncapped.jsonl`; `tests/asteroit1b.test.ts`.
+
+## DEC-0149 · 2026-12-29 · KABUL — Görev aracı gidebileceği karoya iner (ASTEROİT-1.1)
+
+- **Sorun:** araç kendi karosuna, ama ekibin geçemediği zeminin ötesine inebiliyordu. Atölyeye taşınamadığı için kademesini yenileyemiyor ve süresiz bekliyordu (`w125`, 1.631 saat).
+- **Karar:** görev, önce atölyesine ulaşılabilen karolara iniş yolu arar. Öyle bir yol yoksa eskisi gibi herhangi bir uygun karoya iner. Oyuncu iniş karosunu seçtiyse seçimi geçerlidir.
+- **Kanıt:** `tests/asteroit11.test.ts`, `bench/ast11/E/no-target.jsonl`.

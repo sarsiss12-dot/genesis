@@ -1,0 +1,25 @@
+base {"what":"s28m.json","hours":200,"p50":4.7,"p95":276.8,"p99":3689.9,"max":3823.9,"slowestTick":3795,"over500":4,"total":18174}
+head {"what":"s28m.json","hours":200,"p50":4.9,"p95":84.8,"p99":466.3,"max":860.3,"slowestTick":831,"over500":1,"total":4926}
+head {"what":"s28m.json","hours":200,"p50":4.8,"p95":84.5,"p99":466.8,"max":855.7,"slowestTick":827,"over500":1,"total":4895}
+base {"what":"s28m.json","hours":200,"p50":4.8,"p95":287.6,"p99":3696.5,"max":3879.1,"slowestTick":3851,"over500":4,"total":18366}
+base {"what":"s28b.json","hours":200,"p50":6.5,"p95":379.6,"p99":2105.8,"max":15192,"slowestTick":15180,"over500":9,"total":30409}
+head {"what":"s28b.json","hours":200,"p50":6.4,"p95":107.6,"p99":457,"max":925.6,"slowestTick":914,"over500":1,"total":5567}
+head {"what":"s28b.json","hours":200,"p50":6.5,"p95":104.8,"p99":453.3,"max":939.1,"slowestTick":927,"over500":1,"total":5627}
+base {"what":"s28b.json","hours":200,"p50":6.5,"p95":382.1,"p99":2135.9,"max":16290.3,"slowestTick":16278,"over500":9,"total":31779}
+base {"what":"s16b.json","hours":300,"p50":6.4,"p95":27.3,"p99":80.1,"max":168.6,"slowestTick":136,"over500":0,"total":3026}
+head {"what":"s16b.json","hours":300,"p50":6.2,"p95":21.4,"p99":77.5,"max":148.2,"slowestTick":118,"over500":0,"total":2895}
+head {"what":"s16b.json","hours":300,"p50":6.3,"p95":25,"p99":81.5,"max":155.9,"slowestTick":125,"over500":0,"total":2940}
+base {"what":"s16b.json","hours":300,"p50":6.3,"p95":26.2,"p99":84.2,"max":166.7,"slowestTick":135,"over500":0,"total":3058}
+base {"what":"k6","hours":2400,"p50":6.7,"p95":24.3,"p99":35.2,"max":88.8,"slowestTick":81,"over500":0,"total":22479}
+head {"what":"k6","hours":2400,"p50":6.6,"p95":23.3,"p99":33.9,"max":286.1,"slowestTick":280,"over500":0,"total":22395}
+head {"what":"k6","hours":2400,"p50":6.6,"p95":24.5,"p99":34,"max":297,"slowestTick":290,"over500":0,"total":22409}
+base {"what":"k6","hours":2400,"p50":6.7,"p95":23.8,"p99":34.9,"max":87.6,"slowestTick":78,"over500":0,"total":22456}
+base {"what":"s11","hours":2400,"p50":7.4,"p95":26.5,"p99":39.1,"max":348.8,"slowestTick":341,"over500":0,"total":25304}
+head {"what":"s11","hours":2400,"p50":6.9,"p95":25.2,"p99":35.5,"max":147.2,"slowestTick":139,"over500":0,"total":22672}
+head {"what":"s11","hours":2400,"p50":7,"p95":25.5,"p99":35.3,"max":145.5,"slowestTick":137,"over500":0,"total":22932}
+base {"what":"s11","hours":2400,"p50":7.5,"p95":27.1,"p99":43,"max":343.9,"slowestTick":336,"over500":0,"total":25425}
+base {"what":"q22","hours":2400,"p50":7.1,"p95":25.7,"p99":38.9,"max":186.8,"slowestTick":158,"over500":0,"total":23743}
+head {"what":"q22","hours":2400,"p50":6.7,"p95":24.9,"p99":37.7,"max":106.4,"slowestTick":100,"over500":0,"total":22454}
+head {"what":"q22","hours":2400,"p50":6.4,"p95":24.3,"p99":36.4,"max":103.5,"slowestTick":98,"over500":0,"total":21751}
+base {"what":"q22","hours":2400,"p50":7,"p95":24.5,"p99":41.2,"max":185.8,"slowestTick":158,"over500":0,"total":23268}
+PERFDONE

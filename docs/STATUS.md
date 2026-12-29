@@ -1,7 +1,20 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-29
-Son paket **ASTEROİT-1** — teslim edildi; gerçek Android, ağ ve yeni oyuncu kabulü açık. Dal `claude/asteroit-1`, taban UZAY-ARAÇ-1.1 `87fb50f`, oyun kodu `a939aba`. Koloni yakınındaki asteroidi bulur, madenci gönderir, cevheri yerinde çıkarır, yükle kendi karosuna iner ve depoya boşaltır; sefer kendiliğinden tekrarlanır. Vitest 1377/1377, arayüz e2e 1401 geçti, 0 hata. Kayıt/şema 30, protokol 27. Kanıt [ASTEROİT-1 raporunda](reports/ASTEROIT-1.md), kalanlar KI-0085. Sonraki paket KOLONİ-1, başlatılmadı.
+Son paket **ASTEROİT-1.1 (birleşik aday + ekonomi)** — teslim edildi; gerçek Android, ağ ve yeni oyuncu kabulü açık. Dal `claude/asteroit-1-1-ekonomi`, taban ASTEROİT-1 `a3e6905`, oyun kodu `f6c90f3`. Bazı asteroitler zengin stratejik damar taşır; görev ekranı evi, asteroidi ve seferin tahmini bedelini karşılaştırır; YZ yalnız evde olmayan kritik cevher için sefer tekrarlar. İki koloni, gezegeninde hiç bulunmayan titanyumu hediyesiz getirip ileri alaşıma çevirdi. Evde bol cevherde gezegen madeni açık farkla önde. Vitest 1389/1389, arayüz e2e 34 bölümde 1424 geçti, 0 hata. Kayıt/şema 30, protokol 27 (değişmedi). Kanıt [ASTEROİT-1.1 raporunda](reports/ASTEROIT-1-1-EKONOMI.md), kalanlar KI-0086. Önerilen sonraki paket KOLONİ-1; kullanıcı onayı bekliyor, başlatılmadı.
+
+| ASTEROİT-1.1 | Durum | Commit |
+|---|---|---|
+| A · Birleşik aday geçidi | TAMAMLANDI (emülasyon) | `5bde12e` |
+| B · Ekonomi analizi | TAMAMLANDI | `f6c90f3` |
+| C · Damar, araç, YZ, görev ekranı, yol araması | TAMAMLANDI (emülasyon) | `f6c90f3` |
+| D · KOLONİ-1, UZAY-LOJİSTİK-1, YÖRÜNGE-ALTYAPI-1 sözleşmesi | PLAN (uygulanmadı) | `636a02c` |
+| AST-04 · Kalıcı üs, tanker, tersane | KISMEN | — |
+| UZA1-08 · İleri alaşım | KISMEN (çoğu dünyada nadir; fırlatıcı hızlanmadı) | `f6c90f3` |
+| Biyoorganik YZ madenciliği | KISMEN (tek doğal teslimat) | `f6c90f3` |
+| Gerçek Android, ağ, yeni oyuncu | KOŞULMADI | — |
+
+Önceki paket: **ASTEROİT-1** — teslim edildi; gerçek Android, ağ ve yeni oyuncu kabulü açık. Dal `claude/asteroit-1`, taban UZAY-ARAÇ-1.1 `87fb50f`, oyun kodu `a939aba`. Koloni yakınındaki asteroidi bulur, madenci gönderir, cevheri yerinde çıkarır, yükle kendi karosuna iner ve depoya boşaltır; sefer kendiliğinden tekrarlanır. Vitest 1377/1377, arayüz e2e 1401 geçti, 0 hata. Kayıt/şema 30, protokol 27. Kanıt [ASTEROİT-1 raporunda](reports/ASTEROIT-1.md), kalanlar KI-0085. Sonraki paket KOLONİ-1, başlatılmadı.
 
 | ASTEROİT-1 | Durum | Commit |
 |---|---|---|

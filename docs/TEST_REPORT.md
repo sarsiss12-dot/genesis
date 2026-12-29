@@ -13,6 +13,17 @@ Kural: Yalnızca gerçekten koşulmuş testler ve gerçekten ölçülmüş değe
 
 ## Koşular
 
+### TR-068 · 2026-12-29 · ASTEROİT-1.1 · GEÇTİ (otomatik ve emülasyon)
+
+- Oyun kodu `f6c90f3`, taban `a939aba`; birleşik aday `5bde12e` ayrıca tam doğrulandı. Linux bulut, 4 işlemci, Node 22.23.5, npm 10.9.9, Playwright 1.63.0.
+- Vitest 1389/1389 (12 yeni), ESLint ve TypeScript temiz, üretim yapısı başarılı. Arayüz e2e 34 bölümde 1424 geçti, 0 hata.
+- Aynen tekrarlanan koşular: yörünge 18/18, uyduya iniş 18/18, eve iniş 7/7, gidiş dönüş 3/3; satırlar tabanla aynı. M1/M7 40/120 gün ve 12 YZ devleti: kriz ve kıtlık 0.
+- 16 doğal maden koşusu: 11'i teslimat yaptı (eskiden 7), 236 t (eskiden 143 t). Kriz ve eksi stok 0, yeniden oynatma aynı.
+- Kıtlık örnekleri: `q38`'de mekanik koloni 29 t, biyoorganik koloni 17 t titanyumla ileri alaşım yaptı; gezegende bu cevher yok. Zengin ev `s11`: ev 5.000 t, asteroit 24 t demir. Hedefsiz dört dünya kaynak verilmeden durdu.
+- YZ: aynı sekiz dünyada 25 yerine 9 sefer (evde bol cevher taşınmıyor); altı kıtlık dünyasında 21 sefer, 103 t. İlk biyoorganik YZ teslimatı 3 t demir.
+- En yavaş oyun saati `s28` dünyasında 15,7 → 0,93 s ve 3,85 → 0,86 s; `k6`'da 0,09 → 0,29 s. p50 ve p95 eşit ya da daha iyi.
+- Gerçek Android, gerçek ağ, yeni oyuncu, Safari ve Firefox KOŞULMADI. Ham veriler `bench/ast11/`, ayrıntı [paket raporunda](reports/ASTEROIT-1-1-EKONOMI.md).
+
 ### TR-067 · 2026-12-29 · ASTEROİT-1 · GEÇTİ (otomatik ve emülasyon)
 
 - Oyun kodu `a939aba`, taban `87fb50f`. Linux bulut, 4 işlemci, Node 22.23.5, npm 10.9.9, Playwright 1.63.0. `npm ci` temiz.

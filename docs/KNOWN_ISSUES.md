@@ -518,14 +518,26 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 - Gerçek Android, gerçek ağ ve gerçek yeni oyuncu denemesi KOŞULMADI (KI-0001, KI-0002). Safari ve Firefox da denenmedi (KI-0004).
 - **Asteroit madenciliği her dünyada yok.** 200 dünyanın 60'ında evin çevresinde asteroit var. 16 doğal koşunun 4'ünde 100 günde ölçülmüş asteroit bulunamadı, ikisinde biyoorganik madenci ölçülen asteroitten yük getiremeyeceği için yola çıkmadı. Bilinçli: erişim garanti edilmez.
 - **Boş dönen sefer:** üç doğal koşuda madenci tutunduğu asteroitte kazılabilir yatak bulamadı ve boş döndü. İçerik önceden bilinmediği için keşfin riski budur. Tarama sondası bu riski azaltır, ama ayrı bir uçuş ister.
+- ~~YZ evinde bol olan cevheri tekrar tekrar taşıyordu.~~ **ÇÖZÜLDÜ** (ASTEROİT-1.1, DEC-0147).
 - **Yük küçük:** sefer başına mekanik madenci en çok 6 t, biyoorganik madenci 1 – 5 t getirir; seferler 8 – 47 gün sürer. Biyoorganik yük kalkış saatine göre değişir. Ekrandaki deneme yalnız o anki konumu hesaplar; görev uygun saati bekler.
 - **Nadir malzeme başka işe gidebilir:** günlük parça üretimi ileri alaşımı harcar. Alaşım biriktirmek için oyuncunun rezerv koyması gerekir; `k6` koşularında rezerv normal emirle konuldu.
-- **Yol hesabı takılması:** uzak bir dönüş yolu aranırken tek adım genelde 0,1 – 0,4 s sürer. Dört koşu birlikte çalışırken 1,8 s de görüldü. Zayıf telefonda takılma olarak görülebilir.
+- **Yol hesabı takılması:** uzak bir dönüş yolu aranırken tek adım genelde 0,1 – 0,4 s sürer. Dört koşu birlikte çalışırken 1,8 s de görüldü. Zayıf telefonda takılma olarak görülebilir. **KISMEN ÇÖZÜLDÜ (ASTEROİT-1.1, DEC-0148):** gerçek en kötü durum burada yazandan ağırdı (`s28`: bir oyun saatinde 10,9 ve 33,3 s). Ölçümler [ASTEROİT-1.1 raporunun](reports/ASTEROIT-1-1-EKONOMI.md) performans bölümünde.
 - **Eve iniş bekleyebilir:** araç tek bir karoya indiği için uygun geçişi yörüngede 22 güne kadar bekler.
 - Devlet başına en çok sekiz görev var. 20 ve 50 madencilik ölçüm bu sınırı aşan hazır sahnedir.
 - **Kuyruklu yıldız (BIL2-03):** gerçek gövde olarak üretilir ve görülür. Kuyruklu yıldıza doğal bir uçuş yapılmadı; süblimleşme ve özel görev yok.
 - Buz okunur ama çıkarılmaz; başka gövdede yakıt üretimi yok.
-- YZ 120 günde sekiz dünyanın altısında asteroit cevheri getirdi. Biyoorganik YZ madencisi görülmedi.
+- YZ 120 günde sekiz dünyanın altısında asteroit cevheri getirdi. ~~Biyoorganik YZ madencisi görülmedi.~~ ASTEROİT-1.1'de bir biyoorganik YZ devleti (`q38`) hediyesiz 3 t demir getirdi; tek örnek, KI-0086.
 - Deposunda batarya kalmayan bir karoda duran taşıyıcı kurtarılmıyor. DEC-0145 buraya düşmeyi önler, düşmüş aracı kurtarmaz.
 - Yan ürünler ana cevherin yanında sayılır ve rezervden ayrıca düşülmez (ENDÜSTRİ-1 kuralı, değişmedi).
 - Kalıcı maden üssü, tanker, yörünge tersanesi, filo yükü ve asteroit yörüngesini değiştirme yok (AST-04 kalanı).
+
+## KI-0086 · AÇIK · Orta — ASTEROİT-1.1 kalanları
+
+- Gerçek Android, gerçek ağ ve gerçek yeni oyuncu denemesi KOŞULMADI (KI-0001, KI-0002). Safari ve Firefox da denenmedi (KI-0004).
+- **Dönülemeyen asteroit:** `s28` dünyasında iki yapım biçimi de asteroide varıyor, ama uydu çekimi dönüş yollarını bozuyor. Görev bunu "dönüş yolu yok" diye yazar ve yük getirmez. Tabanda da böyleydi.
+- **Biyoorganik sefer hâlâ pahalı:** 260 t biyokütleyle 2 – 5 t yük gelir. 3 t'dan çok yük için çoğu dünyada kompozit malzeme araştırması (`B_MATERIALS`) gerekir; ekran bunu söyler. Biyoorganik YZ'nin doğal teslimatı tek dünyada görüldü ve stratejik cevher değildi (demir).
+- **Işıksız asteroit:** araç dönmeyen ya da gölgede kalan karoda yalnız bataryasıyla kazar (yaklaşık 14 saat, zengin damarda 4 – 5 t). Batarya bitince ışığı yoksa döner. Ekran bunu başlatmadan önce söyler.
+- **3.000 kişilik koloni** 120 günde asteroit madenciliğine ulaşamadı; bu pakette hedef değildi.
+- **İleri alaşım nadir kalıyor:** ev çevresinde asteroidi ve evde alaşım cevheri olmayan 11 dünyanın 3'ünde asteroit açığı kapatıyor (eskiden 2). Kalanında ticaret ya da daha uzak görev gerekir. Fırlatıcı ölçümü yalnız `k6` dünyasındadır ve bu pakette hızlanmadı.
+- Oyuncunun ekranındaki süre ve maliyet **tahmindir**; ışık payı okunan karonun ortalamasıdır, "Yolu dene" yalnız o anki konumu hesaplar.
+- Eski kayıtlarda zengin damar yoktur; yeni denge yalnız yeni oyunda görülür.

@@ -208,7 +208,7 @@ Rapor [reports/KOMPLEKS-3.1-ENDUSTRI-1](reports/KOMPLEKS-3.1-ENDUSTRI-1.md). Mev
 | IND21-01 | Tek nihai emir, talep grafiği, üç otomasyon kipi, kararlı tarif | IND2-09 | TAMAMLANDI (`0c39e39`, DEC-0093) |
 | IND21-02 | Üretim özeti, malzeme kataloğu, eksik tesis önerisi | IND21-01 | TAMAMLANDI (`33fec55`) |
 | IND21-03 | Çevresel karbon ve bor verimi kararı | IND2-11 | TAMAMLANDI (`93ed56b`, DEC-0094) |
-| IND2-12 | Çevresel kaynak arayüzünün asteroit ve başka gövdelerde kullanımı | IND2-11, AST-03 | TAMAMLANDI, emülasyon (`2f6d95b`, DEC-0142; havasız gövdede çevresel kaynak 0, buzdan su ve yakıt bekler) |
+| IND2-12 | Çevresel kaynak arayüzünün asteroit ve başka gövdelerde kullanımı | IND2-11, AST-03 | TAMAMLANDI, emülasyon (`2f6d95b`, DEC-0142; havasız gövdede çevresel kaynak 0, buzdan su ve yakıt bekler; sınırı [ASTEROİT-1.1 sözleşmesinde](design/ASTEROIT-1-1_CONTRACTS.md), uygulanmadı) |
 | VDES-01 | Ortak araç tasarım verisi ve şablon üreticisi (oyuncu ve YZ) | IND2-04 | TAMAMLANDI (`a90a583`, DEC-0095 – DEC-0097) |
 | VDES-02 | Araştırılan parçanın otomatik yerleşmesi; basit ekran korunur | VDES-01 | KISMEN (`a90a583`, DEC-0098; şablon yerçekimi ve havaya göre değerlendirilir: VDES-06; uzay sınıfı VDES-05'te) |
 | VDES-03 | İsteğe bağlı 2.5D yerleşim: ölçek, dönüş, simetri, anlık maliyet, kayıpsız geçiş | VDES-01 | TAMAMLANDI (`513d7a7`, `cf47e63`, `7f6ebbf`; DEC-0099 – DEC-0102; gerçek Android KOŞULMADI) |
@@ -229,7 +229,7 @@ Rapor [reports/KOMPLEKS-3.1-ENDUSTRI-1](reports/KOMPLEKS-3.1-ENDUSTRI-1.md). Mev
 | AST-01 | Kuşak, bağımsız asteroit, kuyruklu yıldız; süs taşı ve gerçek cisim ayrımı | F7 | TAMAMLANDI, emülasyon (`da14ea2`, `4743f4b`; DEC-0087, DEC-0140; kuyruklu yıldız BIL2-03'te) |
 | AST-02 | Tarama, delta-v, iniş ve sabitlenme | AST-01, VDES-05 | TAMAMLANDI, emülasyon (`2f6d95b`, `4a39bbc`, DEC-0141) |
 | AST-03 | Sondaj, kargo, gemide ayrıştırma (`METHODS` satırı) | AST-02, IND2-05 | TAMAMLANDI, emülasyon (`2f6d95b`, `0c612ed`, `25bff0a`; DEC-0142, DEC-0144, DEC-0145; ayrı gemi rafinerisi yok, ayrıştırma matkapta) |
-| AST-04 | Otomatik görev, kalıcı üs, ileride yörünge değiştirme | AST-03 | KISMEN (`4743f4b`, `4a39bbc`, DEC-0143; tekrarlı görev ve YZ çalışır; üs, tanker ve yörünge değiştirme bekler) |
+| AST-04 | Otomatik görev, kalıcı üs, ileride yörünge değiştirme | AST-03 | KISMEN (`4743f4b`, `4a39bbc`, DEC-0143; tekrarlı görev ve YZ çalışır; üs, tanker ve yörünge değiştirme bekler. ASTEROİT-1.1 `f6c90f3`, DEC-0147, DEC-0149: YZ evde bol cevheri taşımaz, ekran sefer bedelini karşılaştırır; üs ve lojistik bağımlılıkları [sözleşmede](design/ASTEROIT-1-1_CONTRACTS.md)) |
 | BIL1-01 | Üç araştırma ağacı, üç puan havuzu, baskın bilim maliyeti | IND21-08 | TAMAMLANDI (`fd78f06`, `3182220`, DEC-0116) |
 | BIL1-02 | Yüzdelik teknolojilerin gerçek donanım, tarif ve işleve çevrilmesi | BIL1-01 | TAMAMLANDI (`fd78f06`, DEC-0117) |
 | BIL1-03 | Paralel araştırma; laboratuvar, bilim işçisi ve enerjiyle sınırlı kapasite | BIL1-01 | TAMAMLANDI (`fd78f06`, DEC-0118) |
@@ -256,9 +256,9 @@ Rapor [reports/KOMPLEKS-3.1-ENDUSTRI-1](reports/KOMPLEKS-3.1-ENDUSTRI-1.md). Mev
 | UZA1-05 | Kabul, performans, doğal koşular ve saha kabulü | UZA1-01..04 | KISMEN ([ASTEROİT-1 raporu](reports/ASTEROIT-1.md), [UZAY-ARAÇ-1.1 raporu](reports/UZAY-ARAC-1-1.md), [UZAY-ARAÇ-1 raporu](reports/UZAY-ARAC-1.md); gerçek Android, ağ ve yeni oyuncu KOŞULMADI) |
 | UZA1-06 | Yörünge tersanesi, büyük modüler gemi, tanker, çekici, istasyon | UZA1-02, UZA1-04 | PLAN (veri sözleşmesi [raporun](reports/UZAY-ARAC-1.md) §10'unda) |
 | UZA1-07 | Hidrotermal destek, hava taşıyıcısı, yeniden kullanılan kademeler, bağ ve asansör | UZA1-03 | PLAN |
-| UZA1-08 | İleri alaşımın erişimi ve 3.000 kişilik sucul biyoorganik koloninin ilk sondası (KI-0083) | IND2-08 | KISMEN (`d6d94cc`, DEC-0137; sucul koloni yörüngede. ASTEROİT-1'de yeniden ölçüldü: `k6` dünyasında asteroit titanyumuyla fırlatıcı doğal olarak kuruldu, çoğu dünyada alaşım hâlâ nadir) |
+| UZA1-08 | İleri alaşımın erişimi ve 3.000 kişilik sucul biyoorganik koloninin ilk sondası (KI-0083) | IND2-08 | KISMEN (`d6d94cc`, DEC-0137; sucul koloni yörüngede. ASTEROİT-1'de yeniden ölçüldü: `k6` dünyasında asteroit titanyumuyla fırlatıcı doğal olarak kuruldu, çoğu dünyada alaşım hâlâ nadir. ASTEROİT-1.1 `f6c90f3`, DEC-0146: `q38`'de iki yapım biçimi asteroit titanyumuyla ileri alaşım yaptı; fırlatıcı `k6`'da yine kuruldu ama hızlanmadı) |
 
-**Önerilen sıra:** saha kabulü → KOLONİ-1 (BİLİM-1, BİLİM-2, YÖRÜNGE-1, UZAY-ARAÇ-1, UZAY-ARAÇ-1.1 ve ASTEROİT-1 yapıldı); arada IND21-09, IND21-10, BIL2-04 ve IND2-08 kalanı; IND2-10 araştırma ağacına yeni teknolojilerle.
+**Önerilen sıra:** saha kabulü → KOLONİ-1 (BİLİM-1, BİLİM-2, YÖRÜNGE-1, UZAY-ARAÇ-1, UZAY-ARAÇ-1.1, ASTEROİT-1 ve ASTEROİT-1.1 yapıldı; KOLONİ-1 kullanıcı onayı bekler); arada IND21-09, IND21-10, BIL2-04 ve IND2-08 kalanı; IND2-10 araştırma ağacına yeni teknolojilerle.
 
 
 ## Uzay araçları V2 — 2026-12-28 tasarım / önerilen öncelik

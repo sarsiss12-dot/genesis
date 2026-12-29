@@ -1,0 +1,15 @@
+import { readFileSync } from 'node:fs';
+import { Session } from 'ROOT/src/sim/session';
+import { DEFAULT_SPECIES } from 'ROOT/src/sim/species';
+import { DEFAULT_CONFIG } from 'ROOT/src/sim/worldgen';
+const [, , what, hours] = process.argv;
+let s: Session;
+if (what!.endsWith('.json')) s = new Session(JSON.parse(readFileSync(what!, 'utf8')));
+else {
+  s = Session.fromConfig({ ...DEFAULT_CONFIG, seed: what!, species: structuredClone(DEFAULT_SPECIES), richStones: false, demoAssets: false, homeworld: 'fitted', startPopulation: 500000, stateCount: 4 } as never);
+  for (const st of s.state.states) st.controller = 'ai';
+}
+const h: number[] = []; let tick = 0;
+for (let i = 0; i < Number(hours); i++) { let sum = 0; for (let k = 0; k < 60; k++) { const t = performance.now(); s.tick(); const d = performance.now() - t; sum += d; tick = Math.max(tick, d); } h.push(sum); }
+const q = [...h].sort((a, b) => a - b); const at = (p: number) => +q[Math.min(q.length - 1, Math.floor(p * q.length))]!.toFixed(1);
+console.log(JSON.stringify({ what: what!.split('/').pop(), hours: q.length, p50: at(0.5), p95: at(0.95), p99: at(0.99), max: at(1), slowestTick: Math.round(tick), over500: q.filter((x) => x > 500).length, total: Math.round(q.reduce((a, b) => a + b, 0)) }));

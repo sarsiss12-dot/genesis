@@ -17,6 +17,7 @@ import { DEFAULT_SPECIES } from '../src/sim/species';
 import { takeAny } from '../src/sim/stores';
 import { retrofitCost } from '../src/sim/vehicles';
 import { drillPower, tripCost } from '../src/sim/tripCost';
+import { projectState } from '../src/net/view';
 import { validateState } from '../src/persist/validate';
 import type { Body, Resource, Sector } from '../src/sim/types';
 import { createWorld, validateConfig } from '../src/sim/worldgen';
@@ -251,5 +252,27 @@ describe('the way home ends where the craft can go on', () => {
     expect([...nearShop(y.s, y.st, body, 'mechanical')!].sort((a, b) => a - b)).toEqual([0, 1, 2, 3, 4, 5]);
     body.sectors[11]!.buildings.workshop = 1;
     expect(nearShop(y.s, y.st, body, 'mechanical')).toBeNull();
+  });
+});
+
+describe('what another player is sent of a rich lode', () => {
+  it('a stone nobody measured is not there; a measured one comes without lode, ore or tonnes until its ground is read, and then only to the reader', () => {
+    // q38: the stone by home has a titanium lode in new worlds.
+    const s = world('q38', { stateCount: 2 });
+    const stone = s.bodies.find((b) => b.family === 'captured' && (b.veins ?? []).some((v) => v.resource === 'titanium'))!;
+    const [me, other] = s.states as [typeof s.states[0], typeof s.states[0]];
+    const sent = (id: number) => { const v = projectState(s, id); return [...v.bodies, ...(v.sky ?? [])].find((b) => b.id === stone.id); };
+    const looked = (st: typeof me, level: 3 | 4) => { st.sky = { ...st.sky, [stone.id]: { level, progress: 0 } }; };
+    expect(sent(me.id)).toBeUndefined();
+    for (const level of [3, 4] as const) {
+      looked(me, level);
+      expect(sent(me.id), String(level)).toBeDefined();
+      expect(JSON.stringify(sent(me.id))).not.toMatch(/titanium|veins/);
+    }
+    for (const k of ['known', 'assayed', 'deep', 'deepest', 'sounded'] as const) (me[k] ??= {})[stone.id] = stone.sectors.map((q) => q.index);
+    expect(JSON.stringify(sent(me.id))).toMatch(/titanium/);
+    expect(sent(other.id)).toBeUndefined();
+    looked(other, 4);
+    expect(JSON.stringify(sent(other.id))).not.toMatch(/titanium|veins/);
   });
 });

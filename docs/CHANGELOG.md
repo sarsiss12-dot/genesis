@@ -2,6 +2,20 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — ASTEROİT-1.1 (geliştirme dalında; dağıtılmadı)
+
+### Eklendi
+- **Zengin damarlar (DEC-0146):** yeni oyunda bazı gezegen yakını asteroitler bir stratejik cevheri yüksek tenörde taşır. Eski kayıtların zemini değişmez.
+- **Görev ekranında karşılaştırma (DEC-0147):** evdeki bilinen arz, asteroitteki tenör ve kazı süresi, seferin tahmini bedeli ve tekrarın uygunluğu.
+- Biyoorganik madenciye tek paraşütlü ve kompozit boylar; daha hafif aracın hangi araştırmayı beklediği ekranda yazar.
+
+### Değişti
+- YZ yalnız evinde olmayan kritik cevher için sefer tekrarlar; bilinmeyen asteroide tek keşif seferi yapar.
+- Dönüş yolu araması aynı yolu ikinci kez hesaplamaz ve haftalar süren en çok iki yolu dener (DEC-0148).
+
+### Düzeltildi
+- Görev aracı atölyesine ulaşamayacağı karoya inip süresiz beklemiyor (DEC-0149).
+
 ## [Yayınlanmamış] — ASTEROİT-1 (geliştirme dalında; dağıtılmadı)
 
 ### Eklendi
