@@ -53,23 +53,23 @@ export function settleNeed(state: GameState, st: PoliticalState, strategy: strin
 
 export function settleSteps(state: GameState, st: PoliticalState, col: Colony, f: Pick<ColonyFlows, 'foodProd' | 'foodUse' | 'liquidProd' | 'liquidUse'>, strategy: string): Command[] {
   if (!st.vehicles || !hasTech(st, 'C_LAUNCH') || !hasTech(st, 'C_ORBIT') || st.voyages?.length) return [];
-  if (col !== homeColony(state, st) || col.hunger) return [];
+  if (col !== homeColony(state, st)) return [];
   const home = findBody(state, col.bodyId)!;
   const own = home.sectors.filter((q) => q.owner === st.id);
   if (!own.some((q) => q.buildings.launchpad) || col.yard?.orders.length || (state.units.some((u) => u.owner === st.id && u.spaceflight && !u.spaceflight.landed && u.spaceflight.kit?.seats))) return [];
   const style = styleOf(st);
-  // A settlement that runs low comes before a new one. A home whose harvest falls short this hour still has the hundredth part for it.
-  const stocked = col.food >= 48 * f.foodUse && col.liquid >= 48 * f.liquidUse;
+  // A settlement that runs low comes before a new one. A home that is short itself still gives what is less than a hundredth of its stock.
+  const spares = (l: { food: number; liquid: number }) => (col.food >= 48 * f.foodUse || col.food >= 100 * l.food) && (col.liquid >= 48 * f.liquidUse || col.liquid >= 100 * l.liquid);
   for (const c of st.life!.colonies) {
     if (c === col) continue;
     const body = findBody(state, c.bodyId)!;
     if (!campsOf(body, st.id)?.room || !crowd(st, body)) continue;
     const left = daysLeft(supplyOf(state, st, body, c));
-    if (left === null || left > SUPPLY_AT || !stocked) continue;
-    return tryTrip(state, st, col, home, body, 'supply', style);
+    if (left === null || left > SUPPLY_AT) continue;
+    return tryTrip(state, st, col, home, body, 'supply', style, spares);
   }
   // New ground only while home feeds itself.
-  if (f.foodProd < f.foodUse || f.liquidProd < f.liquidUse) return [];
+  if (col.hunger || f.foodProd < f.foodUse || f.liquidProd < f.liquidUse) return [];
   const day = Math.floor(state.tick / 1440) + st.id;
   if (day % TRY_DAYS) return [];
   const turn = Math.floor(day / TRY_DAYS);
@@ -88,11 +88,12 @@ export function settleSteps(state: GameState, st: PoliticalState, col: Colony, f
   return [];
 }
 /** The design if there is none yet, else the voyage once the bill is there from plenty (what is short is ordered to be made). */
-function tryTrip(state: GameState, st: PoliticalState, col: Colony, home: Body, to: Body, job: Job, style: ReturnType<typeof styleOf>): Command[] {
+function tryTrip(state: GameState, st: PoliticalState, col: Colony, home: Body, to: Body, job: Job, style: ReturnType<typeof styleOf>, spares?: (l: { food: number; liquid: number }) => boolean): Command[] {
   const trip = usualTrip(state, st, home, to, job, style);
   if (typeof trip === 'string') return [];
   const { fit, load } = trip;
   if (job === 'supply' && !load.food && !load.liquid && !pairs(load.cargo).length) return [];
+  if (spares && !spares(load)) return [];
   const name = `${NAME[job]} ${fit.size + 1}`;
   const plan = allDesigns(st.vehicles!).find((b) => b.cls === 'space' && b.name === name);
   if (!plan) {
