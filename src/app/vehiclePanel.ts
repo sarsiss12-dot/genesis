@@ -112,7 +112,7 @@ const vehiclesOf = (state: GameState, viewer: Id): Unit[] => state.units.filter(
 const spaceSig = (state: GameState, viewer: Id): string => {
   const st = state.states.find((x) => x.id === viewer);
   const y = st?.life?.colonies.find((q) => q.yard)?.yard;
-  return `${JSON.stringify(st?.runs ?? '')}|${JSON.stringify(y ?? '')}|${state.states.find((x) => x.id === viewer)?.vehicles?.blueprints.length}|${state.units.filter((u) => u.owner === viewer && u.spaceflight).map((u) => `${u.id}${u.spaceflight!.ascentS !== undefined}${!!u.spaceflight!.plan}${u.spaceflight!.result?.tick}${mineKey(u, st)}`).join()}`;
+  return `${JSON.stringify(st?.runs ?? '')}|${JSON.stringify(st?.voyages ?? '')}|${JSON.stringify(y ?? '')}|${state.states.find((x) => x.id === viewer)?.vehicles?.blueprints.length}|${state.units.filter((u) => u.owner === viewer && u.spaceflight).map((u) => `${u.id}${u.spaceflight!.ascentS !== undefined}${!!u.spaceflight!.plan}${u.spaceflight!.result?.tick}${mineKey(u, st)}`).join()}`;
 };
 /** Rebuild signature (once per sim hour at most, or on UI change). */
 export function vehicleSig(state: GameState, viewer: Id, ui: VehicleUi): string {

@@ -46,6 +46,7 @@ import { powerMode } from '../sim/spaceflight';
 import { layoutSystem, renderTime } from './scale';
 import { newMineUi } from './minePanel';
 import { lodeText, mineKey, signText } from './mineWork';
+import { kitRow, newSettleUi, tileSettle } from './settlePanel';
 import { isSmall } from '../sim/approach';
 import { lodesAt } from '../sim/spaceMining';
 import { craftName, energyLine, probeTelemetry, renderOrbitCard, renderSpaceTile } from './orbitPanel';
@@ -654,7 +655,17 @@ export class Hud {
   openMines(bodyId?: Id): void {
     const { mine } = this.vehicleUi.space;
     mine.open = true;
+    this.vehicleUi.space.settle.open = false;
     if (bodyId !== undefined) Object.assign(mine, newMineUi(), { open: true, form: true, to: bodyId });
+    this.openSpace();
+  }
+
+  /** KOLONİ-1: settlements and voyages, with what the way there started from already chosen. */
+  openSettle(w: { bodyId?: number; sector?: number; job?: 'settle' | 'post' | 'supply' } = {}): void {
+    const { space } = this.vehicleUi;
+    space.mine.open = false;
+    space.settle.open = true;
+    if (w.bodyId !== undefined) Object.assign(space.settle, newSettleUi(), { open: true, form: true, job: w.job ?? 'settle', to: w.bodyId, sector: w.sector ?? null });
     this.openSpace();
   }
 
@@ -939,7 +950,7 @@ export class Hud {
     const probeBody = probe && s.bodies.find((b) => b.id === probe.bodyId);
     const flight = probe?.spaceflight;
     const flightKey = flight ? `${flight.ascentS !== undefined}:${!!flight.impact}:${!!flight.burn}:${!!flight.plan}:${probe.bodyId}:${flight.mission?.nodes.length}:${!!flight.land}:${flight.landed ? `${flight.landed.sector}${mineKey(probe, meSt)}` : ''}:${flight.result?.tick}:${flight.powerWh === undefined ? '' : powerMode(flight)}:${meSt?.research?.done.includes('C_ORBIT')}` : String(Math.floor(s.tick / 60));
-    const key = show ? `${JSON.stringify(p)}:${flightKey}:${g.selectedUnit}:${this.overlays.survey}${g.viewLayer}:${own ? this.tile.key(own.bodyId, own.index) : ''}` : '';
+    const key = show ? `${JSON.stringify(p)}:${flightKey}:${g.selectedUnit}:${this.overlays.survey}${g.viewLayer}${this.vehicleUi.space.settle.leave ?? ''}:${own ? this.tile.key(own.bodyId, own.index) : ''}` : '';
     if (show && probe && probeBody) {
       const telemetry = this.cardEl.querySelector<HTMLElement>('[data-role="probe-telemetry"]');
       if (telemetry) {
@@ -1189,6 +1200,13 @@ export class Hud {
         const lodes = lodesAt(s, me, body, sec.index).slice(0, 4);
         line(lodes.length ? lodes.map(lodeText).join('\n') : signText(s, me, body) ?? 'Cevheri bilinmiyor: bir araç yörüngeden belirti arar, türü ve miktarı yerinde okunur.', 'hint').dataset.role = 'card-stone-ore';
         this.btn('Maden görevi ›', 'Bu gövdeye maden görevi', () => this.openMines(body.id), c).dataset.role = 'card-mine';
+      }
+      // KOLONİ-1: how this people would do here; on an own tile with a kit, its orders.
+      if (me && known && sec.owner === g.player && sec.camp) kitRow(c, s, me, body, sec.index, this.vehicleUi.space.settle, () => this.refresh(true), (cmd) => g.submit({ issuer: g.player, cmd }));
+      const site = me && known && sec.owner === null ? tileSettle(s, me, body, sec.index) : null;
+      if (site) {
+        line(site.text, site.no ? 'vp-warn' : 'hint').dataset.role = 'card-settle-fit';
+        this.btn('Yerleşim seferi ›', 'Bu karoya yerleşim veya karakol seferi hazırla', () => this.openSettle({ bodyId: body.id, sector: sec.index }), c).dataset.role = 'card-settle';
       }
     }
     const more = this.btn('Ayrıntı', 'Ayrıntı', () => g.showDetails(own ? { kind: 'sector', bodyId: own.bodyId, index: own.index } : p), c);

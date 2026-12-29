@@ -95,6 +95,7 @@ describe('KOLONİ-1 natural settlements', () => {
     const after = 24 * Number(e.KOL_AFTER ?? 5);
     try {
       for (let h = 0; h < max && !ended; h++) {
+        if (e.KOL_DUMP && h === max - 1) appendFileSync(e.KOL_DUMP, JSON.stringify(S));
         const own = body.sectors.filter((s) => s.owner === st.id);
         if (h % 24 === 0) {
           for (const s of own) if (!col.zones.some((z) => z.from === s.index)) send({ type: 'zone', op: 'add', bodyId: body.id, from: s.index, to: s.index, kind: 'mixed', auto: 'full', budget: 20_000 });
@@ -179,7 +180,12 @@ describe('KOLONİ-1 natural settlements', () => {
         { const u = S.units.find((x) => x.id === st.voyages?.[0]?.craft)?.spaceflight; if (u) { kept.push(`${h}:${Math.round(u.powerWh ?? 0)}/${u.life?.health}/${u.life?.days.toFixed(1)}`); if (kept.length > 60) kept.shift(); } }
         const t0 = performance.now();
         for (const x of session.run(60)) {
-          if (x.type === 'lifeCrisis' || x.type === 'colonyLost') crises++;
+          if (x.type === 'lifeCrisis' || x.type === 'colonyLost') { crises++; notes.push(`${h}: KRİZ ${JSON.stringify(x)}`); }
+          if (x.type === 'settle' && x.stateId === st.id && x.what === 'founded') {
+            const b = S.bodies.find((q) => q.id === x.body)!;
+            const rank = sites(S, st, b, kitOfStyle(style, x.kind === 'post' ? 'post' : 'home')).slice(0, 5).map((q) => [q.sector, q.sign, q.ores.map((o) => o.res)]);
+            notes.push(`${h}: s${x.sector} seçildi; bilinen en iyiler ${JSON.stringify(rank)}; gerçekte yüzey cevherli ${JSON.stringify([...new Set((b.veins ?? []).filter((v) => v.layer === 'surface').flatMap((v) => v.sectors))].sort((p, q) => p - q))}/${b.sectors.length}`);
+          }
           if (x.type === 'voyage' && x.stateId === st.id) { Object.assign(trips.at(-1)!, { [x.what]: h }); if (x.what === 'lost') { ended = `lost ${x.job}`; notes.push(JSON.stringify(S.units.filter((u) => u.owner === st.id && u.spaceflight).map((u) => [u.id, u.bodyId, u.spaceflight!.landed, u.spaceflight!.life, u.spaceflight!.powerWh, u.spaceflight!.impact, u.spaceflight!.kit?.folk, u.craft?.work])), kept.join(' ')); } else { step++; sent = false; bp = null; } }
           if (x.type === 'mineRun' && x.stateId === st.id) { if (x.what === 'delivered') Object.assign(trips.at(-1)!, { delivered: h, t: x.t }); else { step++; sent = false; bp = null; if (x.what === 'lost') ended = 'lost miner'; } }
           if (x.type === 'settle' && x.stateId === st.id) notes.push(`${h}: * ${x.what} ${S.bodies.find((b) => b.id === x.body)?.name}`);
@@ -197,7 +203,7 @@ describe('KOLONİ-1 natural settlements', () => {
       watchBooks(null);
     }
     const back = e.KOL_REPLAY ? hashState(replay(S.config, session.log, S.tick)) === session.hash() : null;
-    const line = { name, plan, ended: ended || 'time over', days: Math.round(S.tick / 144) / 10, at, trips, notes: notes.slice(-90), life: life.slice(-30), books, crises, negative, slowestHour: Math.round(slow), people: st.life!.colonies.map((c) => [c.bodyId, S.bodies.find((b) => b.id === c.bodyId)!.sectors.reduce((a, q) => a + (q.owner === st.id ? q.population : 0), 0)]), invalid: validateState(S).slice(0, 3), replay: back, waits: Object.fromEntries(Object.entries(waits).sort((a, b) => b[1] - a[1]).slice(0, 14)), stuck: col.yard?.orders[0] && { wait: col.yard.orders[0].wait, cost: col.yard.orders[0].cost, stock: col.stock } };
+    const line = { name, plan, ended: ended || 'time over', days: Math.round(S.tick / 144) / 10, at, trips, notes: [...notes.filter((x) => /KRİZ/.test(x)).slice(0, 12), ...notes.slice(-90)], life: life.slice(-30), books, crises, negative, slowestHour: Math.round(slow), people: st.life!.colonies.map((c) => [c.bodyId, S.bodies.find((b) => b.id === c.bodyId)!.sectors.reduce((a, q) => a + (q.owner === st.id ? q.population : 0), 0)]), invalid: validateState(S).slice(0, 3), replay: back, waits: Object.fromEntries(Object.entries(waits).sort((a, b) => b[1] - a[1]).slice(0, 14)), stuck: col.yard?.orders[0] && { wait: col.yard.orders[0].wait, cost: col.yard.orders[0].cost, stock: col.stock } };
     if (e.KOL_OUT) appendFileSync(e.KOL_OUT, `${JSON.stringify(line)}\n`);
     expect(negative).toBe(0);
     expect(line.invalid).toEqual([]);

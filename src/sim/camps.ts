@@ -84,7 +84,12 @@ export interface CampSum {
   garden: number;
   loop: number;
 }
-const ready = (c: Camp, f: CampFig, people: number): boolean => c.wear < WORN && c.wh > CAMP_KEEP * f.wh * c.n && (!!f.auto || people > 0);
+/** Hours a tile lies in the dark at a stretch. */
+export const nightHours = (body: Pick<Body, 'rotationPeriodS'>): number => Math.abs(body.rotationPeriodS) / 7200;
+/** What is kept in its battery (Wh): where people live, what they need until the sun is back. */
+export const campKeep = (c: Camp, f: CampFig, people: number, body: Pick<Body, 'rotationPeriodS'>): number =>
+  Math.max(CAMP_KEEP * f.wh * c.n, people > 0 && f.beds ? Math.min(0.95 * f.wh * c.n, (f.baseW * c.n + f.perW * Math.min(people, f.beds * c.n)) * (nightHours(body) + 1)) : 0);
+const ready = (c: Camp, f: CampFig, people: number, body: Body): boolean => c.wear < WORN && c.wh > campKeep(c, f, people, body) && (!!f.auto || people > 0);
 /** Everything the camps of a state on a body give together; null: it has none. */
 export function campsOf(body: Body, owner: Id): CampSum | null {
   let out: CampSum | null = null;
@@ -103,7 +108,7 @@ export function campsOf(body: Body, owner: Id): CampSum | null {
     }
     out.larder += beds * f.larderD;
     out.cistern += Math.ceil((beds * f.larderD * (1000 - f.loop)) / 1000) + beds * 10;
-    if (ready(c, f, s.population)) out.hands += f.hands * c.n;
+    if (ready(c, f, s.population, body)) out.hands += f.hands * c.n;
   }
   if (out?.beds) {
     out.garden = Math.floor(out.garden / out.beds);

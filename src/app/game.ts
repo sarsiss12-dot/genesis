@@ -2,6 +2,7 @@
  * Technical demo application: wires the local session, fixed-step clock,
  * renderer, camera, gestures, HUD and details panel together (F0-06).
  */
+import { JOB_LABEL } from '../sim/voyages';
 import { isSmall } from '../sim/approach';
 import { BODY_KIND_LABEL, BUILDING_FUNCTION, bodyLabel, LAYER_LABEL, unitStateText } from './labels';
 import { POOL_LABEL, TECH } from '../sim/research';
@@ -244,7 +245,7 @@ export class Game {
       this.economyPanel.openMaterial(g.m);
       this.hudUi.syncModules();
     } else if (g.to === 'tile') {
-      const bodyId = this.economyPanel.body() ?? this.state.homeBodyId;
+      const bodyId = g.bodyId ?? this.economyPanel.body() ?? this.state.homeBodyId;
       this.hudUi.openModule(null);
       this.setViewLayer(g.layer);
       this.selection = { kind: 'sector', bodyId, index: g.sector };
@@ -255,6 +256,7 @@ export class Game {
       this.flyTo(g.bodyId, this.bodyZoom(g.bodyId));
     } else if (g.to === 'space') this.hudUi.openSpace();
     else if (g.to === 'mine') this.hudUi.openMines(g.bodyId);
+    else if (g.to === 'settle') this.hudUi.openSettle(g);
     else if (g.to === 'sky') this.toSky(g.bodyId);
     else if (g.to === 'tech') {
       if (TECH.has(g.tech)) this.toResearch(g.tech);
@@ -824,6 +826,14 @@ export class Game {
       } else if (e.type === 'mineRun' && e.stateId === this.player) {
         const from = this.state.bodies.find((b) => b.id === e.body)?.name ?? '';
         this.toast({ delivered: `${from}: ${e.t} t cevher depoya boşaltıldı`, done: `${from} maden görevi bitti · toplam ${e.t} t teslim`, lost: `${from} maden görevi kesildi: araç kayıp · toplam ${e.t} t teslim edilmişti` }[e.what]);
+      } else if (e.type === 'settle' && e.stateId === this.player) {
+        const at = `${this.state.bodies.find((b) => b.id === e.body)?.name ?? ''}${e.sector === undefined ? '' : ` s${e.sector}`}`;
+        const text = { founded: `${at}: ${e.kind === 'post' ? 'maden karakolu kuruldu' : `yerleşim kuruldu${e.people ? ` · ${e.people} kişi` : ''}`}`, stowed: `${at}: yük indirildi`, dark: `${at}: batarya boş, yaşam desteği durdu`, wearing: `${at}: kit bakım istiyor, malzeme yok`, worn: `${at}: kit bakımsızlıktan durdu`, empty: `${at}: yerleşimde yaşayan kalmadı`, lost: `${at}: kit kullanılamaz oldu` }[e.what];
+        if (e.what === 'stowed' || e.what === 'wearing') this.note(text);
+        else this.toast(text);
+      } else if (e.type === 'voyage' && e.stateId === this.player) {
+        const text = `${JOB_LABEL[e.job]} seferi (${this.state.bodies.find((b) => b.id === e.body)?.name ?? ''}): ${{ started: 'araç kalktı', done: 'tamamlandı', lost: 'araç kayıp, yük ve yolcular gitti' }[e.what]}`;
+        this.toast(text);
       } else if (e.type === 'unitStalled') {
         this.note(`Birim ${e.unitId} durdu: ${blockedText(e.reason)}`);
       } else if (e.type === 'exploreDone') {

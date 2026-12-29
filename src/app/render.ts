@@ -12,6 +12,7 @@ import { frameSightFn } from '../sim/sight';
 import { BUILDING_TYPES, type ArchStyle, type Body, type BuildingType, type Colony, type ComplexFamily, type FitId, type GameState, type Id, type MacroComplex, type Sector, type SiteArt, type Unit, type WorkOrder } from '../sim/types';
 import type { Biochem } from '../sim/species';
 import { drawProgress, orderProgress, unitProgress, type ProgressMemo } from './progress';
+import { drawCamps } from './campArt';
 import { bodyActivity, type ActivityItem } from './activity';
 import { drawMine, minesOf, type MineBox, type MineGeo } from './mineOverlay';
 import type { MineView } from '../sim/minePreview';
@@ -1025,6 +1026,7 @@ function drawBody(
     if (opts.ghost && opts.ghost.bodyId === b.id && opts.ghost.mines?.layer !== 'underground') drawGhost(ctx, b, x, y, r, vis.rotation, opts.ghost, stats, lookOf(opts.viewer ?? null));
     drawBuildings(ctx, b, x, y, r, vis.rotation, stats, (i) => b.sectors[i]!.owner === opts.viewer || (knows(b.id, i) && sightLive(b.id, i)), relief ? (i, f = 0.5) => surfaceFactor(b, (i + f) / n, isOcean(b, b.sectors[i]!) ? 'solid' : 'top', reliefScale(r)) : () => 1, styleOf, orders, outage, siteGround(b, r), baseOf, opts.progress === false ? null : { tick: state.tick, now: opts.now }, lookOf, knownEnv(b, state, opts.viewer ?? null)?.life ?? null);
     const top = relief ? (i: number, f = 0.5) => surfaceFactor(b, (i + f) / n, isOcean(b, b.sectors[i]!) ? 'solid' : 'top', reliefScale(r)) : () => 1;
+    if (b.sectors.some((q) => q.camp)) drawCamps(ctx, b, { x, y, r, rotation: vis.rotation, ground: top, visible: (i) => b.sectors[i]!.owner === opts.viewer || opts.viewer == null || (knows(b.id, i) && sightLive(b.id, i)), color: (o) => stateColor.get(o ?? -1) ?? '#fff', time: null });
     const mined = drawMines(ctx, state, b, { x, y, r, rotation: vis.rotation, body: b, ground: top, hidden: underHud }, 'surface', opts, stats);
     // F6.3-04: "Faaliyet" labels on the space side of each tile (own figures, visible foreign names).
     if (opts.activity) {

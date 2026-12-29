@@ -226,6 +226,7 @@ function module(p: Pen, id: string, w: number, h: number): void {
       return;
     case 's_solar':
     case 's_solar_d':
+    case 's_array':
       // A wing seen from above on its arm, cells in rows.
       ctx.beginPath();
       ctx.moveTo(0, -h * 0.75);
@@ -252,6 +253,7 @@ function module(p: Pen, id: string, w: number, h: number): void {
       }
       return;
     case 'o_leaf':
+    case 'o_frond':
       for (const s of [-1, 1]) {
         fill('#8fbf5a', '#3e6b2c');
         ctx.beginPath();

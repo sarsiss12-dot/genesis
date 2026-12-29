@@ -3,6 +3,7 @@
  * assembly, ready craft, launch order, flight. Every step says what is missing and leads there. The research card, the
  * tile card, the vehicle and unit lists all open this one screen. Only ordinary commands leave it.
  */
+import { newSettleUi, renderSettle, settleHint, type SettleUi } from './settlePanel';
 import { validateCommand, type Command, type Envelope } from '../sim/commands';
 import { isOcean } from '../sim/coords';
 import { buildPreview, MATERIAL_LABEL } from '../sim/economy';
@@ -45,8 +46,9 @@ export interface SpaceUi {
   /** The list of ready craft as the player left it (null: as it suits the state of the works). */
   more: boolean | null;
   mine: MineUi;
+  settle: SettleUi;
 }
-export const newSpaceUi = (): SpaceUi => ({ site: null, moving: null, bp: null, loading: null, ways: false, msg: null, target: null, job: 'orbit', cargoT: 0, tried: null, more: null, mine: newMineUi() });
+export const newSpaceUi = (): SpaceUi => ({ site: null, moving: null, bp: null, loading: null, ways: false, msg: null, target: null, job: 'orbit', cargoT: 0, tried: null, more: null, mine: newMineUi(), settle: newSettleUi() });
 
 export interface SpaceCtx {
   state: GameState;
@@ -97,6 +99,7 @@ export function renderSpace(panel: HTMLElement, c: SpaceCtx): void {
     c.rerender();
   };
   if (ui.mine.open) return renderMines(root, c, st, body, col);
+  if (ui.settle.open) return renderSettle(root, c, st, body, col);
   if (ui.msg) el(root, 'p', 'hint vp-msg', `Reddedildi: ${ui.msg}`, 'space-msg');
   const known = hasTech(st, 'C_LAUNCH');
   const flights = state.units.filter((u) => u.owner === viewer && u.spaceflight);
@@ -105,6 +108,11 @@ export function renderSpace(panel: HTMLElement, c: SpaceCtx): void {
     ui.mine.open = true;
     c.rerender();
   }, 'space-to-mines');
+  const places = settleHint(state, st);
+  if (known) button(el(root, 'div', 'lp-row'), `⌂ Yerleşimler ve seferler${places ? ` (${places})` : ''} ›`, 'Başka gövdede yerleşim, maden karakolu ve ikmal', () => {
+    ui.settle.open = true;
+    c.rerender();
+  }, 'space-to-settle');
   research(root, st, known);
   const chosen = ui.bp === null ? null : (latest(st.vehicles ?? newBook('mechanical'), ui.bp) ?? null);
   design(root, c, st, body, col, chosen, send);

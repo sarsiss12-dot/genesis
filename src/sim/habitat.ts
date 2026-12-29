@@ -3,7 +3,7 @@
  * state has measured: the orbit (so the light), the spectrum from afar, the ground it has mapped, the rock it has read. What was
  * not measured is said to be unknown. The host decides an order by the real world (sim/settle).
  */
-import { campFig, kitClimate, kitGround, kitPower, openHab, openLife } from './camps';
+import { campFig, kitClimate, kitGround, kitPower, nightHours, openHab, openLife } from './camps';
 import { isSmall } from './approach';
 import { deriveClimate, type Climate } from './environment';
 import { SOLVENT_LABEL } from './species';
@@ -81,7 +81,10 @@ export function habitatOf(state: GameState, st: PoliticalState, body: Body, styl
   if (hard) return { fit: 'no', facts, why: [hard], need };
   const p = kitPower(home, c.fluxPermille, c.pressureMbar > 0);
   if (level < 3) return { fit: 'unknown', facts, why: ['Yörüngesi ölçülmedi: ışığı ve yolu bilinmiyor.'], need: ['gözlemevi'] };
+  const [night, lasts] = [nightHours(body), home.wh / p.need];
+  told('Gece', `~${num(night)} sa`, lasts >= night);
   if (p.got < p.need) return { fit: 'no', facts, why: [`ışık çok zayıf: kit ortalama ${num(p.got)} W toplar, yaşam desteği ${num(p.need)} W ister`], need };
+  if (lasts < night) return { fit: 'no', facts, why: [`gece ~${num(night)} saat sürer, kitin bataryası yaşam desteğine ${num(lasts)} saat yeter`], need };
   const tech = PART.get(kitOfStyle(style, 'home'))?.tech;
   if (tech && !hasTech(st, tech)) need.push(tech);
   return { fit: 'closed', facts, why, need };

@@ -16,7 +16,7 @@ import type { Larder } from './craft';
 import { MATERIAL_LABEL } from './economy';
 import { cargoOk, larderKg, tripLiquid } from './hold';
 import { colonyFlows, colonyOf, homeColony, reservedCrew } from './life';
-import { abilityOf } from './missionFit';
+import { abilityOf, type Ability } from './missionFit';
 import { forecast, groundSeen, landingSite, planFor } from './missionOrders';
 import { supplyOf, wantsOf } from './larders';
 import { oreNeeds } from './oreSupply';
@@ -143,9 +143,11 @@ export function voyageSite(state: GameState, st: PoliticalState, to: Body, job: 
   const col = homeColony(state, st);
   const wants = col ? oreNeeds(st, col, findBody(state, col.bodyId)!).missing : undefined;
   const good = sites(state, st, to, kitOfStyle(style, want), wants).filter((x) => ok(x.sector));
-  // People come down in the morning: the kit is set up and its battery filled before the first night.
-  const day = want === 'home' && good.length ? good.filter((x) => sunShare(state, to, x.sector) >= 0.6) : good;
-  return (day[0] ?? null)?.sector ?? null;
+  if (want === 'post') return good[0]?.sector ?? null;
+  // People come down in the morning: the kit is set up and its battery filled before the first night. For ground with ore they wait in orbit.
+  const rich = good.filter((x) => x.sign > 0 || x.ores.some((o) => !o.locked));
+  const day = (l: typeof good) => l.find((x) => sunShare(state, to, x.sector) >= 0.6)?.sector ?? null;
+  return rich.length && !(s.life && s.life.days < 10) ? day(rich) : day(good);
 }
 /** Share of the next two days of work (less on worlds that turn fast) a tile lies in the light. */
 export function sunShare(state: GameState, to: Body, sector: number): number {
@@ -156,11 +158,20 @@ export function sunShare(state: GameState, to: Body, sector: number): number {
   return lit / 8;
 }
 
+/** A craft leaves the pad this long before its first burn (its tanks are filled then); for a longer wait it stays at home. */
+const WINDOW_H = 96;
+/** Days aboard: the way and what is left of the wait. */
+const roadDays = (a: Ability): number => ((a.outH ?? 0) - Math.max(0, (a.waitH ?? 0) - WINDOW_H)) / 24;
+
+/** Propellant (share of the tank) a ship to another planet should have left on the ground there by today's reckoning. */
+const SPARE_SHARE = 0.04;
 export interface FerryFit {
   t: SpaceTemplate;
   size: number;
   /** Hours on the way, propellant (kg) left after landing. */
   hours: number;
+  /** Hours it waits at home until the bodies stand right. */
+  waitH: number;
   leftKg: number;
   sector: number;
 }
@@ -182,6 +193,9 @@ export function ferryFor(state: GameState, st: PoliticalState, home: Body, to: B
   const id = FERRY[job];
   const airy = to.atmosphereKm > 0;
   let why = 'uygun araç yok';
+  // Between the planets no two windows are alike: a ship that only just gets there today is passed over for a larger one if there is one.
+  const planet = to.orbit?.parentId !== home.id;
+  let tight: FerryFit | null = null;
   for (let size = 0; size < sizesOf(id, style); size++) {
     const t = spaceTemplates(state, st, home, style, { [id]: size }).find((x) => x.id === id)!;
     if (!!t.parts.protect !== airy) continue;
@@ -203,7 +217,7 @@ export function ferryFor(state: GameState, st: PoliticalState, home: Body, to: B
     else if (!a.orbit?.ok) why = a.orbit?.why ?? why;
     else if (!a.land?.ok) why = a.land?.why ?? why;
     else {
-      const days = (a.outH ?? 0) / 24;
+      const days = roadDays(a);
       const lasts = lifeDaysOf(q.lifeDays, load.folk, load);
       if (load.folk && days > 0.95 * lasts) return `yol ~${Math.ceil(days)} gün, yaşam desteği ${lasts} gün: daha çok kumanya gerekir`;
       const awake = load.folk ? powerHours(state, q, home, to) : Infinity;
@@ -211,10 +225,12 @@ export function ferryFor(state: GameState, st: PoliticalState, home: Body, to: B
         why = `yol ~${Math.ceil(days)} gün, araçta elektrik ${Math.floor(awake)} sa yeter: daha çok güneş kanadı veya ısı kaynağı gerekir`;
         continue;
       }
-      return { t, size, hours: a.outH ?? 0, leftKg: a.land.leftKg, sector: site };
+      const fit: FerryFit = { t, size, hours: 24 * days, waitH: Math.max(0, (a.waitH ?? 0) - WINDOW_H), leftKg: a.land.leftKg, sector: site };
+      if (!planet || fit.leftKg >= SPARE_SHARE * q.tankKg) return fit;
+      if (!tight || fit.leftKg > tight.leftKg) tight = fit;
     }
   }
-  return why;
+  return tight ?? why;
 }
 
 interface Say {
@@ -256,6 +272,11 @@ export function voyageCommands(state: GameState, check: (env: Envelope) => strin
       if (!home || !to || !st.life || !st.vehicles || (!col && !r.away)) {
         say.end('lost');
         continue;
+      }
+      if (r.away && col?.yard?.ready.some((x) => x.id === r.craft)) {
+        // It came back without having been there: the way is worked out anew.
+        delete r.away;
+        delete r.sure;
       }
       if (!r.away) atHome(state, st, home, to, col!, r, say);
       else {
@@ -302,7 +323,20 @@ function atHome(state: GameState, st: PoliticalState, home: Body, to: Body, col:
     return say.busy('kalkışta');
   }
   if (c.move) return say.busy('rampaya taşınıyor');
-  if (c.launch) return c.wait ? say.wait(c.wait) : say.busy('dolum ve kalkış');
+  const cargoKg = tonnesIn(r.cargo) * 1000 + larderKg(r);
+  const look = (site: number) => abilityOf(state, st, home, c.craft!.look as never, to, { cargoKg, site, sector: c.sector });
+  if (c.launch) {
+    // Held up on the pad: the way it was meant to take may be gone, and another may be longer than its people live.
+    if (c.wait && r.sure && state.tick % 720 < 60) {
+      const site = r.sector ?? landingSite(st, to);
+      const a = site === null ? null : look(site);
+      if (a && (!a.land?.ok || (a.waitH ?? 0) > WINDOW_H)) {
+        delete r.sure;
+        return say.give({ ...at, op: 'hold', craft: c.id }, 'pencere kaçtı: kalkış geri alındı');
+      }
+    }
+    return c.wait ? say.wait(c.wait) : say.busy('dolum ve kalkış');
+  }
   const pad = (i: number) => padIssue(st, home, home.sectors[i]) === null;
   if (!pad(c.sector)) {
     const go = home.sectors.filter((q) => q.owner === st.id && pad(q.index)).map((q) => ({ i: q.index, t: moveTicks(state, st, home, c.sector, q.index) })).filter((x) => x.t !== null).sort((a, b) => a.t! - b.t! || a.i - b.i)[0];
@@ -311,7 +345,7 @@ function atHome(state: GameState, st: PoliticalState, home: Body, to: Body, col:
   const p = c.pack ?? { folk: 0, food: 0, liquid: 0 };
   if (p.folk !== r.folk || p.food !== r.food || p.liquid !== r.liquid) return say.give({ type: 'settle', op: 'pack', bodyId: home.id, craft: c.id, folk: r.folk, food: r.food, liquid: r.liquid }, 'yolcu ve kumanya ayrılıyor');
   const tank = Math.floor(c.kit!.tankKg / 1000);
-  if (JSON.stringify(pairs(c.want ?? c.craft!.cargo)) !== JSON.stringify(pairs(r.cargo)) || (c.fill !== undefined && c.fill !== tank)) return say.give({ ...at, op: 'load', craft: c.id, fuelT: tank, cargo: { ...r.cargo } }, 'yük hazırlanıyor');
+  if (JSON.stringify(pairs(c.want ?? c.craft!.cargo)) !== JSON.stringify(pairs(r.cargo)) || c.fill !== tank) return say.give({ ...at, op: 'load', craft: c.id, fuelT: tank, cargo: { ...r.cargo } }, 'yük hazırlanıyor');
   if (short(col, r.cargo, home, say)) return;
   if (!r.sure) {
     const need = r.folk * (c.kit!.lifeDays ?? 0);
@@ -320,15 +354,17 @@ function atHome(state: GameState, st: PoliticalState, home: Body, to: Body, col:
     if (r.folk && (col.food - need - r.food < 48 * f.foodUse || col.liquid - tripLiquid(need) - r.liquid < 48 * f.liquidUse)) return say.wait('kumanya birikiyor: kalanlara iki günlük stok kalmalı', RETRY_H);
     const free = home.sectors.reduce((a, q) => a + (q.owner === st.id ? q.population : 0), 0) - reservedCrew(state, st, col);
     if (r.folk * 4 > free) return say.wait('yolcu için boşta yeterli nüfus yok', RETRY_H);
-    const cargoKg = tonnesIn(r.cargo) * 1000 + larderKg(r);
     const site = r.sector ?? landingSite(st, to);
     if (site === null) return say.wait('yüzeyi görülmedi: önce gözlem veya yörünge sondası haritalamalı', RETRY_H);
-    const a = abilityOf(state, st, home, c.craft!.look as never, to, { cargoKg, site, sector: c.sector });
+    const a = look(site);
     const bad = [a.home, a.orbit, a.land].find((l) => !l || !l.ok);
     if (bad || !a.land) return say.wait(`yol: ${bad && !bad.ok ? bad.why : 'hesaplanamadı'}`, RETRY_H);
-    const days = (a.outH ?? 0) / 24;
+    if ((a.waitH ?? 0) > WINDOW_H) return say.wait(`uygun yörünge penceresi bekleniyor: ~${Math.ceil((a.waitH! - WINDOW_H) / 24)} gün`, Math.min(24, a.waitH! - WINDOW_H + 1));
+    const days = roadDays(a);
     if (r.folk && days > 0.95 * lifeDaysOf(c.kit!.lifeDays, r.folk, r)) return say.wait(`yol ~${Math.ceil(days)} gün: yaşam desteği yetmiyor`, RETRY_H);
     if (r.folk && powerHours(state, spaceStats(c.craft!.look), home, to) < 24 * days + 12) return say.wait(`yol ~${Math.ceil(days)} gün: araçtaki elektrik yetmiyor`, RETRY_H);
+    // Only what stands ready takes off in time: the tank is full and the load aboard before the word is given.
+    if (c.wait || c.fuelKg < tank * 1000) return say.wait(c.wait ?? `itici doluyor: ${Math.floor(c.fuelKg / 1000)}/${tank} t`);
     r.sure = true;
   }
   say.give({ ...at, op: 'launch', craft: c.id }, 'dolum ve kalkış');
@@ -358,6 +394,8 @@ function away(state: GameState, st: PoliticalState, to: Body, u: Unit, r: Voyage
   }
   if (s.plan || s.burn || s.land || s.order) return say.busy('manevrada');
   if (s.landed) {
+    // Back at home: the people and the load go back to those they came from, and the order starts over with the craft it has.
+    if (u.bodyId === r.from) return say.give({ ...orbit, op: 'recover' }, 'eve indi: yolcular ve yük geri alınıyor');
     if (u.bodyId !== to.id) return say.wait('araç başka bir yerde duruyor');
     const w = u.craft!.work;
     if (w?.op === 'found') return w.wait ? say.wait(`kurulum: ${w.wait}`) : say.busy(`kit kuruluyor: %${Math.min(99, Math.floor((100 * w.done) / (campFig(kitPart(u.craft!.look) ?? undefined)?.work ?? 1)))}`);
@@ -374,11 +412,24 @@ function away(state: GameState, st: PoliticalState, to: Body, u: Unit, r: Voyage
   }
   const altitudeKm = parkingKm(to);
   const parked = u.bodyId === to.id && parkedAt(s, wellsOf(state.bodies).by.get(to.id)!, altitudeKm);
+  /** Off to the target, unless its people would not live to see it: then they are set down at home again while they can. */
+  const depart = (): void => {
+    const p = planFor(state, st.id, u.id, { body: to.id, op: 'orbit', altitudeKm });
+    if (!p.ok) return say.wait(p.reason, RETRY_H);
+    const folk = s.kit!.folk ?? 0;
+    const lasts = folk && s.life ? lifeDaysOf(s.life.days, folk, u.craft!.larder ?? { food: 0, liquid: 0 }) : Infinity;
+    const days = p.totalS / 86400;
+    if (days < 0.97 * lasts) return say.give({ ...orbit, op: 'mission', nodes: p.nodes, goal: p.goal, risk: true }, `${to.name} yolunda`);
+    const why = `yol ~${Math.ceil(days)} gün, yaşam desteği ${Math.floor(lasts)} gün`;
+    const base = findBody(state, r.from)!;
+    const tile = u.bodyId === r.from ? base.sectors.find((q) => q.owner === st.id && padIssue(st, base, q) === null)?.index : undefined;
+    const back = tile === undefined ? null : planFor(state, st.id, u.id, { body: base.id, op: 'land', altitudeKm: parkingKm(base), sector: tile });
+    return back?.ok ? say.give({ ...orbit, op: 'mission', nodes: back.nodes, goal: back.goal, risk: true }, `${why}: eve iniyor`) : say.wait(`${why}: daha kısa bir yol bekleniyor`, RETRY_H);
+  };
   if (kitJob(r.job)) {
     // First into orbit: from there it reads the ground and waits for the morning.
     if (!parked) {
-      const p = planFor(state, st.id, u.id, { body: to.id, op: 'orbit', altitudeKm });
-      return p.ok ? say.give({ ...orbit, op: 'mission', nodes: p.nodes, goal: p.goal, risk: true }, `${to.name} yolunda`) : say.wait(p.reason, RETRY_H);
+      return depart();
     }
     const left = r.sector === undefined && surveys(u, to) ? unsurveyed(st, to).length : 0;
     if (left && !(s.life && s.life.days < 10)) return say.busy(`yörüngeden zemini okuyor: ${to.sectors.length - left}/${to.sectors.length} karo`);
@@ -387,8 +438,7 @@ function away(state: GameState, st: PoliticalState, to: Body, u: Unit, r: Voyage
   const tile = voyageSite(state, st, to, r.job, u.craft!.look.style, s, r.sector);
   if (tile === null) {
     if (parked) return say.busy(r.sector !== undefined ? 'seçilen karo inişe uygun değil: yörüngede bekliyor' : r.job === 'settle' ? 'uygun karoda sabahı bekliyor' : 'yörüngeden zemin haritalanıyor');
-    const p = planFor(state, st.id, u.id, { body: to.id, op: 'orbit', altitudeKm });
-    return p.ok ? say.give({ ...orbit, op: 'mission', nodes: p.nodes, goal: p.goal, risk: true }, `${to.name} yolunda`) : say.wait(p.reason, RETRY_H);
+    return depart();
   }
   const p = planFor(state, st.id, u.id, { body: to.id, op: 'land', altitudeKm, sector: tile });
   if (!p.ok) return say.wait(p.reason, RETRY_H);

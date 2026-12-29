@@ -93,7 +93,7 @@ export class TilePanel {
     const st = s.states.find((x) => x.id === this.host.player);
     const col = st && colonyOf(st, bodyId);
     const sec = s.bodies.find((b) => b.id === bodyId)?.sectors[sector];
-    return `${this.version}:${sec?.deepTarget ? `${sec.deepTarget.res}${sec.deepTarget.fallback ? '+' : ''}` : ''}:${(sec?.macro ?? []).map((c) => `${c.id}w${c.width}t${c.target ? `${c.target.res}${c.target.fallback ? '+' : ''}` : ''}${c.want ?? ''}m${c.modules.map((m) => m.units + (m.off ? '-' : '')).join('.')}`).join()}:${(col?.orders ?? []).filter((o) => o.sector === sector).map((o) => `${o.id}.${Math.floor((o.done * 20) / Math.max(1, o.work))}${o.paused ? 'p' : ''}`).join()}`;
+    return `${this.version}:${sec?.camp ? `${sec.camp.dig ?? ''}${sec.camp.off ? '-' : ''}${sec.camp.wait ?? ''}${sec.camp.now ?? ''}${sec.population}` : ''}:${sec?.deepTarget ? `${sec.deepTarget.res}${sec.deepTarget.fallback ? '+' : ''}` : ''}:${(sec?.macro ?? []).map((c) => `${c.id}w${c.width}t${c.target ? `${c.target.res}${c.target.fallback ? '+' : ''}` : ''}${c.want ?? ''}m${c.modules.map((m) => m.units + (m.off ? '-' : '')).join('.')}`).join()}:${(col?.orders ?? []).filter((o) => o.sector === sector).map((o) => `${o.id}.${Math.floor((o.done * 20) / Math.max(1, o.work))}${o.paused ? 'p' : ''}`).join()}`;
   }
   private bump(top = false): void {
     this.version++;

@@ -2,7 +2,7 @@
  * KOLONİ-1 (DEC-0151): an hour of the kits that stand: their cells and batteries, the closed roof, the rig, the bench and wear.
  * Everything here is drawn from what is there: light of the star on that tile now, ore of the common deposit, parts from the store.
  */
-import { CAMP_KEEP, campFig, HANDS_W, openHab, UP_MIN, WORN } from './camps';
+import { campFig, campKeep, HANDS_W, openHab, UP_MIN, WORN } from './camps';
 import { clearRoom } from './yard';
 import { sectorCenter } from './coords';
 import { lightAt } from './craft';
@@ -70,8 +70,10 @@ export function campHour(state: GameState, st: PoliticalState, body: Body, col: 
     camp.wh = Math.max(0, camp.wh - need * up);
     if (f.beds && was >= UP_MIN && camp.up < UP_MIN && sec.population > 0 && !openHab(designOf(state, st.id), body)) events.push({ type: 'settle', stateId: st.id, what: 'dark', body: body.id, sector: sec.index });
     delete camp.rate;
+    // Where people live, what they need until the sun is back comes before the rig and the bench.
+    const keep = campKeep(camp, f, sec.population, body);
     const spend = (w: number): number => {
-      const share = Math.max(0, Math.min(1, (camp.wh - CAMP_KEEP * cap) / w));
+      const share = Math.max(0, Math.min(1, (camp.wh - keep) / w));
       if (share < 0.02) return 0;
       camp.wh -= w * share;
       return share;

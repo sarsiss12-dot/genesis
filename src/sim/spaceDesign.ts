@@ -218,8 +218,8 @@ export interface SpaceTemplate {
   retired?: true;
 }
 const FAMILY = {
-  mechanical: { frame: 's_frame', truss: 's_truss', tough: 's_tough', kick: 's_kick', sealed: 's_sealed', small: 's_engine', big: ['s_engine_l', 's_engine'], sun: ['s_solar', 's_cells'], cell: 's_cells', bank: ['s_bank', 's_cells'], tankS: 's_tank_s', tank: 's_tank', tankL: 's_tank_l', bay: 's_bay', eye: 's_eye', chute: 's_chute', legs: 's_legs', shield: ['s_shield', 's_plate'], cabin: 's_cabin', life: undefined, stage: 's_stage', stageL: 's_stage_l', floats: 's_floats', ark: 's_ark', stageH: 's_stage_h', berth: 's_berth', homeKit: 's_homekit', postKit: 's_postkit', anchor: 's_anchor', scan: 's_scan', drill: 's_drill' },
-  biological: { frame: 'o_shell', truss: 'o_rib', tough: 'o_spore', kick: 'o_siphon', sealed: 'o_womb', small: 'o_jet', big: ['o_jet_l', 'o_jet'], sun: ['o_leaf', 'o_fat'], cell: 'o_fat', bank: ['o_fat_l', 'o_fat'], tankS: 'o_sac_s', tank: 'o_sac', tankL: 'o_sac_l', bay: 'o_pouch', eye: 'o_eyes', chute: 'o_veil', legs: 'o_limbs', shield: ['o_char'], cabin: 'o_nest', life: 'o_gut', stage: 'o_stage', stageL: 'o_stage_l', floats: 'o_bladder', ark: 'o_ark', stageH: 'o_stage_h', berth: 'o_brood', homeKit: 'o_seedkit', postKit: 'o_rootkit', anchor: 'o_grip', scan: 'o_feel', drill: 'o_borer' },
+  mechanical: { frame: 's_frame', truss: 's_truss', tough: 's_tough', kick: 's_kick', sealed: 's_sealed', small: 's_engine', big: ['s_engine_l', 's_engine'], sun: ['s_solar', 's_cells'], cell: 's_cells', bank: ['s_bank', 's_cells'], tankS: 's_tank_s', tank: 's_tank', tankL: 's_tank_l', bay: 's_bay', eye: 's_eye', chute: 's_chute', legs: 's_legs', shield: ['s_shield', 's_plate'], cabin: 's_cabin', life: undefined, stage: 's_stage', stageL: 's_stage_l', floats: 's_floats', ark: 's_ark', stageH: 's_stage_h', berth: 's_berth', array: 's_array', homeKit: 's_homekit', postKit: 's_postkit', anchor: 's_anchor', scan: 's_scan', drill: 's_drill' },
+  biological: { frame: 'o_shell', truss: 'o_rib', tough: 'o_spore', kick: 'o_siphon', sealed: 'o_womb', small: 'o_jet', big: ['o_jet_l', 'o_jet'], sun: ['o_leaf', 'o_fat'], cell: 'o_fat', bank: ['o_fat_l', 'o_fat'], tankS: 'o_sac_s', tank: 'o_sac', tankL: 'o_sac_l', bay: 'o_pouch', eye: 'o_eyes', chute: 'o_veil', legs: 'o_limbs', shield: ['o_char'], cabin: 'o_nest', life: 'o_gut', stage: 'o_stage', stageL: 'o_stage_l', floats: 'o_bladder', ark: 'o_ark', stageH: 'o_stage_h', berth: 'o_brood', array: 'o_frond', homeKit: 'o_seedkit', postKit: 'o_rootkit', anchor: 'o_grip', scan: 'o_feel', drill: 'o_borer' },
 } as const;
 /** Tanks of the two probes from small to large: the target decides (missionFit.ts flies them), else the smallest that gets up. */
 type Sized = 'sp_orbit' | 'sp_land' | 'sp_miner' | 'sp_settle' | 'sp_outpost' | 'sp_supply';
@@ -231,13 +231,16 @@ const LIGHT = 'light';
 const ONE_CHUTE = 'one';
 /** KOLONİ-1: for a target with air: a heat shield and two parachutes more. */
 const AIR = 'air';
-/** KOLONİ-1: the settlers' hull and its heavy stage under a load the lighter one cannot lift. */
+/** KOLONİ-1: stage, kit and hold take the three extra places for tanks, so only the main tank of a ferry grows. The settlers' hull and its heavy stage under a load the lighter one cannot lift. */
 const HEAVY = 'heavy';
+/** KOLONİ-1: a crew that travels for months lives on a large array. */
+const FAR = 'far';
 const withAir = (l: readonly (readonly string[])[]): readonly (readonly string[])[] => [...l, ...l.map((x) => [...x, AIR])];
 const TANKS: Readonly<Record<VehicleStyle, Record<Sized, readonly (readonly string[])[]>>> = {
-  mechanical: { sp_orbit: [['s_tank'], ['s_tank', 's_tank_s'], ['s_tank', 's_tank'], ['s_tank_l']], sp_land: [['s_tank_l'], ['s_tank_l', 's_tank_s', 's_tank_s']], sp_miner: [['s_tank_s', 's_stage'], ['s_tank_s', 's_stage_l', 's_tank_s'], ['s_tank', 's_stage_l', 's_tank'], ['s_tank', 's_stage_l', 's_tank', LIGHT]], sp_settle: withAir([['s_tank'], ['s_tank', 's_tank_s'], ['s_tank', 's_tank'], ['s_tank_l']]), sp_outpost: [['s_tank_s'], ['s_tank'], ['s_tank', HEAVY]], sp_supply: withAir([['s_tank_s'], ['s_tank'], ['s_tank', HEAVY], ['s_tank', 's_tank', HEAVY]]) },
-  biological: { sp_orbit: [['o_sac'], ['o_sac', 'o_sac_s'], ['o_sac', 'o_sac'], ['o_sac_l']], sp_land: [['o_sac_s', 'o_stage'], ['o_sac_s', 'o_stage', 'o_sac_s']], sp_miner: [['o_sac_s', 'o_stage'], ['o_sac', 'o_stage_l'], ['o_sac', 'o_stage_l', 'o_sac'], ['o_sac_l', 'o_stage_l', ONE_CHUTE], ['o_sac', 'o_stage_l', 'o_sac', LIGHT], ['o_sac_l', 'o_stage_l', LIGHT, ONE_CHUTE]], sp_settle: withAir([['o_sac'], ['o_sac', 'o_sac_s'], ['o_sac', 'o_sac'], ['o_sac_l']]), sp_outpost: [['o_sac_s'], ['o_sac'], ['o_sac', HEAVY]], sp_supply: withAir([['o_sac_s'], ['o_sac'], ['o_sac', HEAVY], ['o_sac', 'o_sac', HEAVY]]) },
+  mechanical: { sp_orbit: [['s_tank'], ['s_tank', 's_tank_s'], ['s_tank', 's_tank'], ['s_tank_l']], sp_land: [['s_tank_l'], ['s_tank_l', 's_tank_s', 's_tank_s']], sp_miner: [['s_tank_s', 's_stage'], ['s_tank_s', 's_stage_l', 's_tank_s'], ['s_tank', 's_stage_l', 's_tank'], ['s_tank', 's_stage_l', 's_tank', LIGHT]], sp_settle: [['s_tank'], ['s_tank_l'], ['s_tank_l', FAR], ['s_tank', FAR, AIR], ['s_tank_l', FAR, AIR]], sp_outpost: [['s_tank_s'], ['s_tank'], ['s_tank', HEAVY], ['s_tank_l', HEAVY]], sp_supply: withAir([['s_tank_s'], ['s_tank'], ['s_tank', HEAVY], ['s_tank_l', HEAVY]]) },
+  biological: { sp_orbit: [['o_sac'], ['o_sac', 'o_sac_s'], ['o_sac', 'o_sac'], ['o_sac_l']], sp_land: [['o_sac_s', 'o_stage'], ['o_sac_s', 'o_stage', 'o_sac_s']], sp_miner: [['o_sac_s', 'o_stage'], ['o_sac', 'o_stage_l'], ['o_sac', 'o_stage_l', 'o_sac'], ['o_sac_l', 'o_stage_l', ONE_CHUTE], ['o_sac', 'o_stage_l', 'o_sac', LIGHT], ['o_sac_l', 'o_stage_l', LIGHT, ONE_CHUTE]], sp_settle: [['o_sac'], ['o_sac_l'], ['o_sac_l', FAR], ['o_sac', FAR, AIR], ['o_sac_l', FAR, AIR]], sp_outpost: [['o_sac_s'], ['o_sac'], ['o_sac', HEAVY], ['o_sac_l', HEAVY]], sp_supply: withAir([['o_sac_s'], ['o_sac'], ['o_sac', HEAVY], ['o_sac_l', HEAVY]]) },
 };
+const FERRIES: ReadonlySet<string> = new Set(['sp_settle', 'sp_outpost', 'sp_supply']);
 export const sizesOf = (id: SpaceTemplateId, style: VehicleStyle): number => (id in TANKS[style] ? TANKS[style][id as Sized].length : 1);
 /** The ready spacecraft of a people, each for one job. Parts it cannot make yet fall back to plainer ones. */
 export function spaceTemplates(state: GameState, st: PoliticalState, body: Body | null | undefined, style: VehicleStyle, sizes: Partial<Record<SpaceTemplateId, number>> = {}): SpaceTemplate[] {
@@ -250,7 +253,7 @@ export function spaceTemplates(state: GameState, st: PoliticalState, body: Body 
   const life = f.life ? { life: f.life } : {};
   const make = (id: SpaceTemplateId, why: string, parts: VehicleParts, extra: readonly string[], mats?: VehicleMats): SpaceTemplate => {
     let pieces: DesignPiece[] = [];
-    for (const part of extra) pieces = putPart({ parts, style, pieces }, part) ?? pieces;
+    for (const part of extra) pieces = putPart({ parts, style, pieces }, part) ?? (FERRIES.has(id) ? putPart({ parts, style, pieces }, part, true) : null) ?? pieces;
     if (mats?.tank) pieces = pieces.map((p) => (PART.get(p.part)?.sp?.propKg ? { ...p, mat: mats.tank! } : p));
     const d = { parts, style, ...(mats ? { mats } : {}), ...(pieces.length ? { pieces } : {}) };
     const fit = body ? climbFit(spaceStats(d), body) : null;
@@ -264,19 +267,14 @@ export function spaceTemplates(state: GameState, st: PoliticalState, body: Body 
     for (let k = 1; t.unfit && k < list.length; k++) t = at(k);
     return t;
   };
-  /** Months between worlds are lived on what the wings make: as many of them as its people need in the light of home. */
-  const wings = (cabin: string): string[] => {
-    const [one, light] = [PART.get(sun)?.sp?.sunW ?? 0, (body?.climate?.fluxPermille ?? 0) / 1000];
-    return one && light ? Array.from({ length: Math.max(0, Math.min(5, Math.ceil(((PART.get(cabin)?.sp?.useW ?? 0) + 10) / (0.9 * one * light)) - 1)) }, () => sun) : [];
-  };
   /** KOLONİ-1: one-way ships of settlers and goods, by the tanks and by whether there is air to come down through. */
   const ferry = (id: Extract<Sized, 'sp_settle' | 'sp_outpost' | 'sp_supply'>, why: string, extra: readonly string[], aboard: VehicleParts = {}): SpaceTemplate => {
     const list = TANKS[style][id]!;
     const at = (k: number) => {
-      const tanks = list[k]!.filter((x) => x !== AIR && x !== HEAVY);
+      const tanks = list[k]!.filter((x) => x !== AIR && x !== HEAVY && x !== FAR);
       const falls = list[k]!.includes(AIR);
       const big = id === 'sp_settle' || list[k]!.includes(HEAVY);
-      return make(id, why, { hull: big ? f.ark : f.truss, drive: f.kick, power: sun, tank: tanks[0]!, sensor: f.eye, ...(falls ? { protect: known(f.shield) } : {}), ...life, ...aboard }, [f.legs, big ? f.stageH : f.stageL, ...extra, ...tanks.slice(1), ...(falls ? [f.chute, f.chute] : []), ...(falls && aboard.life ? wings(aboard.life) : [])]);
+      return make(id, why, { hull: big ? f.ark : f.truss, drive: f.kick, power: list[k]!.includes(FAR) ? f.array : sun, tank: tanks[0]!, sensor: f.eye, ...(falls ? { protect: known(f.shield) } : {}), ...life, ...aboard }, [f.legs, big ? f.stageH : f.stageL, ...extra, ...tanks.slice(1), ...(falls ? [f.chute, f.chute] : [])]);
     };
     return at(Math.min(list.length - 1, sizes[id] ?? 0));
   };

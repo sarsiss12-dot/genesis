@@ -29,6 +29,8 @@ export interface Ability {
   loadT?: number;
   /** Hours to that orbit and home again, as flown in the trial. */
   outH?: number;
+  /** Hours of it that pass in the parking orbit, waiting for the first burn. */
+  waitH?: number;
   backH?: number;
 }
 type Spec = Pick<Build, 'parts' | 'style' | 'mats' | 'pieces'>;
@@ -58,6 +60,7 @@ export function abilityOf(state: GameState, st: PoliticalState, from: Body, d: S
   if (!go.ok) return { ...out, orbit: { ok: false, why: go.reason } };
   out.orbit = { ...legOf(go.end.s), ...(go.wide ? { wide: true as const } : {}) };
   out.outH = go.totalS / 3600;
+  out.waitH = go.waitS / 3600;
   const home = returnOf(state, st, go.end, from);
   out.orbitBack = { ...back(home), ...(home.ok && home.lands !== undefined ? { lands: true as const } : {}) };
   if (home.ok) out.backH = home.hours;

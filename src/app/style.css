@@ -1983,3 +1983,11 @@ canvas.grade { filter: contrast(1.07) saturate(1.12) brightness(0.98); }
 #card .trace p { margin: 2px 0; }
 
 .mine-work .lp-row { gap: 6px; }
+/* KOLONİ-1: settlements and voyages. */
+.colony-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 10px; margin: 4px 0; font-size: 12px; }
+.colony-facts dt { color: var(--muted, #b9a98c); }
+.colony-facts dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.sp-flow .colony-card.need { border-left-color: rgba(230, 120, 80, 0.85); }
+.camp-row { border-top: 1px solid rgba(190, 150, 90, 0.2); padding-top: 4px; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.camp-row small { flex-basis: 100%; }
+.camp-row select, #settle-add, .sp-flow select[data-role='settle-add'] { min-height: 34px; max-width: 100%; }

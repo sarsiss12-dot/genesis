@@ -6,6 +6,8 @@
  * status, lab power). Other states' sectors in live sight: building names only, no numbers
  * (no production or vein leak). Computed at most once per game hour per body (cache).
  */
+import { campFig } from '../sim/camps';
+import { campName, campText } from './settleView';
 import { colonyFlows, colonyOf } from '../sim/life';
 import { GEO_KW, geoPotential, lastStep, MATERIAL_LABEL, planHour, POWER_KW, powerAt, SOLAR_KW, type EconomyPlan } from '../sim/economy';
 import { complexLabel } from '../sim/macro';
@@ -64,9 +66,16 @@ export function computeActivity(state: GameState, viewer: Id | null | undefined,
   const out: ActivityItem[] = [];
   for (const sec of body.sectors) {
     const types = ORDER.filter((t) => (sec.buildings[t] ?? 0) + (sec.undergroundBuildings[t] ?? 0) > 0);
-    if (!types.length) continue;
+    if (!types.length && !sec.camp) continue;
     const own = !!st && sec.owner === st.id;
     if (!own && !visible(sec.index)) continue;
+    // KOLONİ-1: a kit is told by what it does now; of someone else's only that it stands there.
+    if (!types.length) {
+      const c = sec.camp!;
+      const digs = own && !!campFig(c.part)?.drill;
+      out.push({ sector: sec.index, title: own ? campName(c) : 'Yerleşim kiti', parts: own ? [digs ? campText(c) : `${sec.population} kişi`, `${Math.round(c.wh / 100) / 10} kWh`] : [], state: digs && (c.wait || c.off) ? 'wait' : own ? 'active' : 'idle', own, basis: own ? 'done' : 'none', plan: [] });
+      continue;
+    }
     // KOMPLEKS-1: a tile with one complex carries its name; several are counted.
     const cxs = (sec.macro ?? []).filter((c) => c.width > 0);
     const title = cxs.length === 1 ? complexLabel(cxs[0]!) : cxs.length > 1 ? `${complexLabel(cxs[0]!)} +${cxs.length - 1}` : `${BUILDING_STYLE[types[0]!].label}${types.length > 1 ? ` +${types.length - 1} işlev` : ''}`;

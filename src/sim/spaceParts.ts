@@ -120,6 +120,7 @@ export const SPACE_PARTS: readonly PartDef[] = [
   S('s_ark', 'hull', M, 'Yerleşim gemisi gövdesi', { steel: 7, components: 3 }, 820, { kg: 2700, ratedKg: 720_000, maxG: 45, areaM2: 4.6, sealed: true }, { tech: 'A_EXOBIO' }),
   S('s_stage_h', 'tank', M, 'Ağır kalkış kademesi (460 t, yörüngede kopar)', { steel: 13, components: 4 }, 1700, { kg: 9600, propKg: 460_000, liftN: 13_500_000, exhaustKms: 5, boost: true }, { extra: true, tech: 'C_ORBIT' }),
   S('s_berth', 'life', M, 'Yolcu bölmesi (8 kişi)', { steel: 3, components: 2 }, 420, { kg: 1900, seats: 8, days: 200, useW: 480 }, { tech: 'A_EXOBIO' }),
+  S('s_array', 'power', M, 'Büyük güneş dizisi + batarya (gezegenler arası)', { components: 5, wire: 3 }, 380, { kg: 430, wh: 12_000, sunW: 2600 }, { tech: 'B_SOLAR' }),
   S('s_homekit', 'tank', M, 'Yerleşim kiti (8 kişilik kapalı konut)', { steel: 4, components: 4, wire: 1 }, 900, { kg: 2900, camp: { lo: 120, hi: 420, mbar: 5000, kind: 'home', beds: 8, baseW: 300, perW: 100, sunW: 9600, wh: 48_000, roomT: 80, larderD: 200, loop: 850, garden: 200, hands: 30, work: 900, drill: { kgH: 420, useW: 500 } } }, { extra: true, tech: 'A_EXOBIO' }),
   S('s_postkit', 'tank', M, 'İnsansız karakol kiti (matkap, robot kol, sergi)', { steel: 3, components: 4, wire: 1 }, 700, { kg: 2300, camp: { lo: 60, hi: 520, mbar: 20_000, kind: 'post', beds: 0, baseW: 120, perW: 0, sunW: 2400, wh: 14_000, roomT: 60, larderD: 0, loop: 0, garden: 0, hands: 20, work: 240, drill: { kgH: 420, useW: 500 }, auto: true } }, { extra: true, tech: 'C_ASTEROID' }),
 
@@ -154,6 +155,7 @@ export const SPACE_PARTS: readonly PartDef[] = [
   S('o_ark', 'hull', B, 'Göç gövdesi', { biomass: 12, carbon: 3 }, 980, { kg: 3000, ratedKg: 760_000, maxG: 60, areaM2: 5, sealed: true }, { tech: 'A_EXOBIO' }),
   S('o_stage_h', 'tank', B, 'Ağır kalkış karnı (480 t, yörüngede kopar)', { biomass: 38, silicate: 5, carbon: 3 }, 2000, { kg: 11_000, propKg: 480_000, liftN: 14_000_000, exhaustKms: 4.7, boost: true }, { extra: true, tech: 'A_BIOMASS' }),
   S('o_brood', 'life', B, 'Yolcu yuvası (8 kişi)', { biomass: 7, carbon: 1 }, 480, { kg: 2000, seats: 8, days: 200, useW: 300 }, { tech: 'A_EXOBIO' }),
+  S('o_frond', 'power', B, 'Dev yaprak yelken (gezegenler arası)', { biomass: 7, carbon: 1 }, 430, { kg: 460, wh: 12_000, sunW: 1700 }, { tech: 'A_BIOMASS' }),
   S('o_seedkit', 'tank', B, 'Habitat tohumu (8 kişilik kapalı yuva)', { biomass: 8, carbon: 2, components: 1 }, 1050, { kg: 1900, camp: { lo: 150, hi: 400, mbar: 3000, kind: 'home', beds: 8, baseW: 160, perW: 70, sunW: 6200, wh: 32_000, roomT: 80, larderD: 200, loop: 800, garden: 450, hands: 20, work: 1400, drill: { kgH: 340, useW: 330 } } }, { extra: true, tech: 'A_EXOBIO' }),
   S('o_rootkit', 'tank', B, 'Kendi başına kök salan karakol tohumu', { biomass: 7, silicate: 1, components: 1 }, 820, { kg: 1500, camp: { lo: 100, hi: 450, mbar: 10_000, kind: 'post', beds: 0, baseW: 70, perW: 0, sunW: 1500, wh: 12_000, roomT: 45, larderD: 0, loop: 0, garden: 0, hands: 12, work: 420, drill: { kgH: 340, useW: 330 }, auto: true } }, { extra: true, tech: 'C_ASTEROID' }),
 ];
@@ -169,7 +171,7 @@ export const SPACE_WORK: Readonly<Record<string, { slot: 'tank' | 'sensor' | 'pr
     [['s_legs', 's_floats', 'o_limbs', 'o_bladder'], 'drive', ['tail']],
     [['s_anchor', 'o_grip'], 'drive', ['belly', 'tail']],
     [['s_scan', 'o_feel', 's_drill', 'o_borer'], 'sensor', ['belly', 'nose']],
-    [['s_cells', 's_bank', 's_solar', 's_solar_d', 's_core', 'o_fat', 'o_fat_l', 'o_leaf', 'o_chemo'], 'power', ['side', 'top']],
+    [['s_cells', 's_bank', 's_solar', 's_solar_d', 's_array', 's_core', 'o_fat', 'o_fat_l', 'o_leaf', 'o_frond', 'o_chemo'], 'power', ['side', 'top']],
   ] as const).flatMap(([ids, slot, on]) => ids.map((id) => [id, { slot, on }])),
 );
 /** Natural mount and size of a module (permille of the body, x forward, y up); null: built into the body. */
@@ -232,6 +234,9 @@ export function spaceMount(part: string | undefined): Box | null {
     case 'o_fat':
     case 'o_chemo':
       return { x: 60, y: 400, w: 140, h: 240 };
+    case 's_array':
+    case 'o_frond':
+      return { x: 40, y: 400, w: 330, h: 900 };
     case 's_solar':
     case 's_solar_d':
     case 'o_leaf':

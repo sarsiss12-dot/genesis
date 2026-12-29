@@ -15,6 +15,7 @@ import { isSmall } from '../sim/approach';
 import { skyLevel } from '../sim/sky';
 import { surveys, unsurveyed } from '../sim/spaceMining';
 import { renderMineWork, signText } from './mineWork';
+import { renderLanded } from './settlePanel';
 import { showPreview } from './orbitRender';
 
 type Way = { style: Style | 'own'; nodes: FlightNode[]; goal?: Goal; look: Forecast; back?: Return };
@@ -99,7 +100,7 @@ function fill(box: HTMLElement, c: MissionCtx, draw: () => void): void {
     const small = isSmall(here);
     if (small) el(box, 'p', '', `${here.name} · s${s.landed.sector} zeminine tutunuyor · temas hızı ${fmt(s.landed.speedMs, 1)} m/s`, 'mission-landed');
     else el(box, 'p', '', `${here.name} · s${s.landed.sector} üzerinde duruyor${s.landed.liquid ? ' (yüzüyor)' : ''} · iniş hızı ${fmt(s.landed.speedMs, 1)} m/s`, 'mission-landed');
-    if (small) renderMineWork(box, state, owner, unit, c.submit);
+    if (!renderLanded(box, state, owner, unit, c.submit) && small) renderMineWork(box, state, owner, unit, c.submit);
     const up = liftoffIssue(state, unit);
     button(box, 'mission-liftoff', 'Yeniden kalk', () => send({ ...base(), op: 'liftoff' }), up);
     if (up) el(box, 'small', 'hint', `Kalkış: ${up}`, 'mission-liftoff-why');

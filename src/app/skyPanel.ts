@@ -7,6 +7,7 @@
  */
 import type { Command } from '../sim/commands';
 import type { WeatherKind } from '../sim/ecology';
+import { homeColony } from '../sim/life';
 import { fitKnown, FIT } from '../sim/fits';
 import { bodyPositions, timeAt } from '../sim/orbit';
 import { POOL_LABEL, TECH } from '../sim/research';
@@ -401,6 +402,7 @@ function targetCard(box: HTMLElement, state: GameState, st: PoliticalState, b: B
   }
   if (t) card.appendChild(el('p', 'hint', isSmall(b) ? 'Yapısı ancak sınıf olarak okunur: hangi karoda ne kadar cevher olduğunu yerinde tarama söyler.' : 'Yatak, canlı ve arazi buradan okunamaz: yerinde numune gerekir.')).dataset.role = 'sky-limit';
   if (lv >= 3 && b.kind !== 'star') a.btn('Haritada göster', `${b.name} cismine git`, () => goTo({ to: 'body', bodyId: b.id }), card, 'sky-map');
+  if (lv >= 3 && b.kind !== 'star' && st.life && homeColony(state, st)?.bodyId !== b.id) a.btn('Yerleşim ›', `${b.name}: yaşanır mı, sefer hazırla`, () => goTo({ to: 'settle', bodyId: b.id }), card, 'sky-settle');
   if (lv >= 3 && isSmall(b)) a.btn('Maden görevi ›', `${b.name} için maden görevi kur`, () => goTo({ to: 'mine', bodyId: b.id }), card, 'sky-mine');
 }
 
