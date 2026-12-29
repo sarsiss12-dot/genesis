@@ -541,3 +541,15 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 - **İleri alaşım nadir kalıyor:** ev çevresinde asteroidi ve evde alaşım cevheri olmayan 11 dünyanın 3'ünde asteroit açığı kapatıyor (eskiden 2). Kalanında ticaret ya da daha uzak görev gerekir. Fırlatıcı ölçümü yalnız `k6` dünyasındadır ve bu pakette hızlanmadı.
 - Oyuncunun ekranındaki süre ve maliyet **tahmindir**; ışık payı okunan karonun ortalamasıdır, "Yolu dene" yalnız o anki konumu hesaplar.
 - Eski kayıtlarda zengin damar yoktur; yeni denge yalnız yeni oyunda görülür.
+
+## KI-0087 · AÇIK · Orta — KOLONİ-1 kalanları
+
+- Gerçek Android, gerçek ağ ve gerçek yeni oyuncu denemesi KOŞULMADI (KI-0001, KI-0002). Safari ve Firefox da denenmedi (KI-0004).
+- **Kendi kendine yeten koloni doğal olarak görülmedi.** Kapalı kit suyu ve besini kısmen döndürür; gerisi ikmalle gelir. Çiftlik 50 t silikat ister, komşu karo 120 t silikat ve 20 t çelik ister; tek kitin deposu 80 t olduğu için ilk genişleme ek kitle yapılır.
+- **Biyoorganik gezegen yerleşimi uzun yaşamadı:** `s5` dünyasında iki ikmalle ~210 gün dayandı, sonra sıvısı bitti. Oyuncunun her pencere için yeniden ikmal hazırlaması gerekir; kart kalan günü gösterir ama sonraki pencereyi kendisi hatırlatmaz.
+- **Kapalı kitle gezegene gidiş kanıtlanmadı:** `k4` dünyasında sefer itici ya da pencere yüzünden hiç başlamadı. Üç doğal gezegen yerleşiminin üçü de havası uygun gezegenedir.
+- **Tek yön:** yerleşim, karakol ve ikmal gemileri geri dönmez; tahliye ve kurtarma yok. Aynı anda en çok dört sefer yürür.
+- **YZ** yalnız uyduya yerleşti; doğal YZ karakolu ve YZ'nin gezegen yerleşimi görülmedi.
+- **Terk kuralı geçici:** bırakılan karo sahipsiz kalır, oradaki mal kayıp yazılır. Karar kullanıcıda (DEC-0151).
+- **Yavaş saat:** `s0` dünyasında en yavaş oyun saati 1,3 s. Tabanda da aynı (1,3 – 1,4 s); KI-0085'in parçasıdır.
+- Mürettebatlı asteroit karakolu, ikinci kitle büyüme ve komşu karo alma yalnız hazır sahneyle sınandı.

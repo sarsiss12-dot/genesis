@@ -1040,6 +1040,18 @@ Prompt: [prompts/F6.3-CONTINUE.md](prompts/F6.3-CONTINUE.md) (bağlayıcı; önc
 - Durum: KISMEN
 - verify 430/430, UI e2e (bkz. rapor), M1/M6/M7, gerçek v11 kayıt fikstürü (F6.2 kodundan), A/B 6 senaryo × 3, 12 oyun görüntüsü, rapor. Gerçek Android cihaz KOŞULMADI (K1 kapısı kullanıcıda).
 
+## KOLONİ-1 — Fiziksel kolonizasyon, ilk yerleşim, kalıcı maden karakolu (P0)
+Prompt: [prompts/KOLONI-1.md](prompts/KOLONI-1.md). Taban `1740488`; test edilen oyun kodu `74980d5`; rapor [reports/KOLONI-1](reports/KOLONI-1.md). Dal `claude/koloni-1`. Main merge/deploy yok. KOL-01..05 plan takibi içindir, eski kimliklerin yerine geçmez; 175 başlık ve tablo durumları korunur.
+
+- **KOL-01 hedef ve yaşanabilirlik — TAMAMLANDI, emülasyon** (`fc622d6`, `466ca97`, DEC-0150). Dayanağı: GEN-EXP-02/03, GEN-WORLD-01, YERSEC-01..04, BIL2-01. Kanıt: `tests/koloni1f.test.ts`, `tests/koloni1g.test.ts`, `bench/koloni1/worlds.tsv`.
+- **KOL-02 gemi, nüfus, yük — TAMAMLANDI, emülasyon** (`40b06aa`, `3127b7d`, DEC-0151). Dayanağı: GEN-SPACE-09, GEN-SPACE-10, GEN-BLD-02/03, UZA1-02..04. Kanıt: `tests/koloni1c.test.ts`, `bench/koloni1/cost.json`.
+- **KOL-03 yerleşim, yaşam, ikmal — KISMEN** (`4506bb6`, `473557f`, `74980d5`, DEC-0151, DEC-0152). Dayanağı: KOL-01, KOL-02, F2-08. Kendi kendine yeten koloni ve uzun ömürlü biyoorganik gezegen yerleşimi bekler. Kanıt: `bench/koloni1/natural/`.
+- **KOL-04 kalıcı maden karakolu — TAMAMLANDI, emülasyon** (`40b06aa`, `3127b7d`, DEC-0151). Dayanağı: KOL-02, AST-02, AST-03. Kanıt: `tests/koloni1d.test.ts`, `nat-s11-mek`, `nat-k7-biyo-sucul`.
+- **KOL-05 YZ ve arayüz — TAMAMLANDI, emülasyon** (`b4d4b97`, `1697436`, DEC-0152). Dayanağı: KOL-01..04. Kanıt: `ai-*.jsonl`, `kolnat` ve `kol` arayüz bölümleri.
+- **AST-04 — KISMEN:** kalıcı üs parçası kanıtlandı. Tanker, tersane, yörünge değiştirme ve karakoldan kendiliğinden taşıma açık.
+- Eşleme: GEN-SPACE-09 KISMEN. GEN-SPACE-10 tabloda BEKLİYOR olarak korunur; KOL-01..03 ilk parçasını (hedefe göre gemi, ölçülmüş koşul, varışta otomatik koloni yok) uyguladı, tablo durumunun değişmesi planlama kararıdır. GEN-SPACE-07/08 ve GEN-FLEET-02 BEKLİYOR.
+- **Sonraki geliştirme paketi: UZAY-LOJİSTİK-1**, yalnız kullanıcı onayıyla. AG-03 ayrı onay ve dosya koordinasyonu ister.
+
 ## ASTEROİT-1 — Gerçek küçük gövdeler, yerinde çıkarım, dönüşlü maden seferi (P0)
 Prompt: [prompts/ASTEROIT-1.md](prompts/ASTEROIT-1.md). Taban `87fb50f`; test edilen oyun kodu `a939aba`; rapor [reports/ASTEROIT-1](reports/ASTEROIT-1.md). Dal `claude/asteroit-1`. Main merge/deploy yok; koloni ve görsel paket başlatılmadı.
 

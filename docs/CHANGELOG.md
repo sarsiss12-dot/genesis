@@ -2,6 +2,21 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — KOLONİ-1 (geliştirme dalında; dağıtılmadı)
+
+### Eklendi
+- **Başka gövdelere yerleşim (DEC-0150, DEC-0151):** yerleşim gemisi 8 kişiyi, kumanyayı ve kapalı habitat kitini taşır. Kit gerçek iş ve elektrikle kurulunca karo sizin olur. İnsanlar ve mallar evin defterinden düşer.
+- **Yaşanabilirlik hükmü:** açık havada yaşanır, kapalı habitatla yaşanır, uygun değil ya da bilinmiyor. Yalnız ölçülen bilgiden çıkar.
+- **Kalıcı maden karakolu:** insansız kit asteroidde veya uyduda kendi deposuna kazar; madenci oradan yükleyip eve getirir.
+- **Üç yeni hazır araç:** yerleşim gemisi, karakol gemisi, ikmal gemisi; mekanik ve biyoorganik.
+- **Yerleşimler ve seferler ekranı (DEC-0152):** tek emir yapımdan boşaltmaya kadar yürür. Her yerleşimin kendi kartı var.
+- İkmal, yerleşimcilerle aynı pencereye hazırlanabilir; onlardan sonra kalkar, erken varırsa yörüngede bekler.
+- Büyüme stratejisindeki YZ devletleri uydularına yerleşir ve ikmali yeniler.
+
+### Değişti
+- Kayıt ve şema 31, protokol 28. Eski kayıtlar (1 – 30) açılır.
+- Küçük nüfusta ödenmeyen öğün borç kalır; birkaç kişilik yerleşim artık aç kalıp sonsuza dek yaşamaz.
+
 ## [Yayınlanmamış] — ASTEROİT-1.1 (geliştirme dalında; dağıtılmadı)
 
 ### Eklendi

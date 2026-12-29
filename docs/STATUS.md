@@ -1,7 +1,19 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-29
-Son paket **ASTEROİT-1.1 (birleşik aday + ekonomi)** — teslim edildi; gerçek Android, ağ ve yeni oyuncu kabulü açık. Dal `claude/asteroit-1-1-ekonomi`, taban ASTEROİT-1 `a3e6905`, oyun kodu `f6c90f3`. Bazı asteroitler zengin stratejik damar taşır; görev ekranı evi, asteroidi ve seferin tahmini bedelini karşılaştırır; YZ yalnız evde olmayan kritik cevher için sefer tekrarlar. İki koloni, gezegeninde hiç bulunmayan titanyumu hediyesiz getirip ileri alaşıma çevirdi. Evde bol cevherde gezegen madeni açık farkla önde. Vitest 1389/1389, arayüz e2e 34 bölümde 1424 geçti, 0 hata. Kayıt/şema 30, protokol 27 (değişmedi). Kanıt [ASTEROİT-1.1 raporunda](reports/ASTEROIT-1-1-EKONOMI.md), kalanlar KI-0086. Önerilen sonraki paket KOLONİ-1; kullanıcı onayı bekliyor, başlatılmadı.
+Son paket **KOLONİ-1** — teslim edildi; gerçek Android, ağ ve yeni oyuncu kabulü açık. Dal `claude/koloni-1`, taban ASTEROİT-1.1 `1740488`, oyun kodu `74980d5`. Oyuncu insan, kumanya ve kiti gerçek gemiyle taşır; yerleşim ancak kit kurulunca doğar. Hediyesiz mekanik ve biyoorganik koloniler uyduya ve başka gezegene yerleşti, ikmal aldı; insansız karakolların cevheri eve indi; üç YZ devleti kendi isteğiyle yerleşti. Vitest 1445/1445, arayüz e2e 36 bölümde 1508 geçti, 0 hata. Kayıt/şema 31, protokol 28. Kanıt ve sınırlar [KOLONİ-1 raporunda](reports/KOLONI-1.md), kalanlar KI-0087. Sonraki paket UZAY-LOJİSTİK-1, başlatılmadı. Main merge, deploy ve Render değişikliği yok.
+
+| KOLONİ-1 | Durum | Commit |
+|---|---|---|
+| KOL-01 · Hedef bilgisi, yaşanabilirlik, yer seçimi | TAMAMLANDI (emülasyon) | `fc622d6`, `466ca97` |
+| KOL-02 · Koloni gemisi, nüfus ve yük defteri | TAMAMLANDI (emülasyon) | `40b06aa`, `3127b7d` |
+| KOL-03 · Yerleşim, yaşam desteği, ikmal | KISMEN (kendi kendine yeten koloni yok; biyoorganik gezegen yerleşimi iki ikmalden uzun yaşamadı) | `4506bb6`, `473557f`, `74980d5` |
+| KOL-04 · Kalıcı maden karakolu | TAMAMLANDI (emülasyon; terk kuralı geçici) | `40b06aa`, `3127b7d` |
+| KOL-05 · YZ ve tek emirli arayüz | TAMAMLANDI (emülasyon; YZ karakolu görülmedi) | `b4d4b97`, `1697436` |
+| AST-04 · Kalıcı üs | KISMEN (karakol kanıtlandı; tanker, tersane, yörünge değiştirme yok) | `3127b7d` |
+| Gerçek Android, ağ, yeni oyuncu | KOŞULMADI | — |
+
+Önceki paket: **ASTEROİT-1.1 (birleşik aday + ekonomi)** — teslim edildi; gerçek Android, ağ ve yeni oyuncu kabulü açık. Dal `claude/asteroit-1-1-ekonomi`, taban ASTEROİT-1 `a3e6905`, oyun kodu `f6c90f3`. Bazı asteroitler zengin stratejik damar taşır; görev ekranı evi, asteroidi ve seferin tahmini bedelini karşılaştırır; YZ yalnız evde olmayan kritik cevher için sefer tekrarlar. İki koloni, gezegeninde hiç bulunmayan titanyumu hediyesiz getirip ileri alaşıma çevirdi. Evde bol cevherde gezegen madeni açık farkla önde. Vitest 1389/1389, arayüz e2e 34 bölümde 1424 geçti, 0 hata. Kayıt/şema 30, protokol 27 (değişmedi). Kanıt [ASTEROİT-1.1 raporunda](reports/ASTEROIT-1-1-EKONOMI.md), kalanlar KI-0086. Önerilen sonraki paket KOLONİ-1; kullanıcı onayı bekliyor, başlatılmadı.
 
 | ASTEROİT-1.1 | Durum | Commit |
 |---|---|---|

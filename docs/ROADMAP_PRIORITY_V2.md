@@ -229,7 +229,12 @@ Rapor [reports/KOMPLEKS-3.1-ENDUSTRI-1](reports/KOMPLEKS-3.1-ENDUSTRI-1.md). Mev
 | AST-01 | Kuşak, bağımsız asteroit, kuyruklu yıldız; süs taşı ve gerçek cisim ayrımı | F7 | TAMAMLANDI, emülasyon (`da14ea2`, `4743f4b`; DEC-0087, DEC-0140; kuyruklu yıldız BIL2-03'te) |
 | AST-02 | Tarama, delta-v, iniş ve sabitlenme | AST-01, VDES-05 | TAMAMLANDI, emülasyon (`2f6d95b`, `4a39bbc`, DEC-0141) |
 | AST-03 | Sondaj, kargo, gemide ayrıştırma (`METHODS` satırı) | AST-02, IND2-05 | TAMAMLANDI, emülasyon (`2f6d95b`, `0c612ed`, `25bff0a`; DEC-0142, DEC-0144, DEC-0145; ayrı gemi rafinerisi yok, ayrıştırma matkapta) |
-| AST-04 | Otomatik görev, kalıcı üs, ileride yörünge değiştirme | AST-03 | KISMEN (`4743f4b`, `4a39bbc`, DEC-0143; tekrarlı görev ve YZ çalışır; üs, tanker ve yörünge değiştirme bekler. ASTEROİT-1.1 `f6c90f3`, DEC-0147, DEC-0149: YZ evde bol cevheri taşımaz, ekran sefer bedelini karşılaştırır; üs ve lojistik bağımlılıkları [sözleşmede](design/ASTEROIT-1-1_CONTRACTS.md)) |
+| AST-04 | Otomatik görev, kalıcı üs, ileride yörünge değiştirme | AST-03 | KISMEN (`4743f4b`, `4a39bbc`, DEC-0143; tekrarlı görev ve YZ çalışır; üs, tanker ve yörünge değiştirme bekler. ASTEROİT-1.1 `f6c90f3`, DEC-0147, DEC-0149: YZ evde bol cevheri taşımaz, ekran sefer bedelini karşılaştırır; üs ve lojistik bağımlılıkları [sözleşmede](design/ASTEROIT-1-1_CONTRACTS.md). KOLONİ-1 `74980d5`: kalıcı insansız karakol ve deposundan eve teslim kanıtlandı; tanker, tersane, kendiliğinden taşıma ve yörünge değiştirme bekler) |
+| KOL-01 | Hedef bilgisi, yaşanabilirlik ve yer seçimi | YERSEC-01..04, BIL2-01, GEN-WORLD-01 | TAMAMLANDI, emülasyon (`fc622d6`, `466ca97`, DEC-0150) |
+| KOL-02 | Koloni gemisi, nüfus defteri, fiziksel yük ve kit | KOL-01, UZA1-02..04, GEN-SPACE-09/10 | TAMAMLANDI, emülasyon (`40b06aa`, `3127b7d`, DEC-0151) |
+| KOL-03 | İlk yerleşim, yaşam desteği, ikmal | KOL-02 | KISMEN (`4506bb6`, `473557f`, `74980d5`, DEC-0152; 7 uydu ve 3 gezegen yerleşimi doğal; kendi kendine yeterlilik ve uzun ömürlü biyoorganik gezegen yerleşimi bekler, KI-0087) |
+| KOL-04 | Kalıcı maden karakolu (asteroit, uydu) | KOL-02, AST-03 | TAMAMLANDI, emülasyon (`40b06aa`, `3127b7d`; terk kuralı geçici, karar kullanıcıda) |
+| KOL-05 | YZ yerleşimi ve tek emirli arayüz | KOL-01..04 | TAMAMLANDI, emülasyon (`b4d4b97`, `1697436`; YZ karakolu doğal görülmedi) |
 | BIL1-01 | Üç araştırma ağacı, üç puan havuzu, baskın bilim maliyeti | IND21-08 | TAMAMLANDI (`fd78f06`, `3182220`, DEC-0116) |
 | BIL1-02 | Yüzdelik teknolojilerin gerçek donanım, tarif ve işleve çevrilmesi | BIL1-01 | TAMAMLANDI (`fd78f06`, DEC-0117) |
 | BIL1-03 | Paralel araştırma; laboratuvar, bilim işçisi ve enerjiyle sınırlı kapasite | BIL1-01 | TAMAMLANDI (`fd78f06`, DEC-0118) |
@@ -258,7 +263,7 @@ Rapor [reports/KOMPLEKS-3.1-ENDUSTRI-1](reports/KOMPLEKS-3.1-ENDUSTRI-1.md). Mev
 | UZA1-07 | Hidrotermal destek, hava taşıyıcısı, yeniden kullanılan kademeler, bağ ve asansör | UZA1-03 | PLAN |
 | UZA1-08 | İleri alaşımın erişimi ve 3.000 kişilik sucul biyoorganik koloninin ilk sondası (KI-0083) | IND2-08 | KISMEN (`d6d94cc`, DEC-0137; sucul koloni yörüngede. ASTEROİT-1'de yeniden ölçüldü: `k6` dünyasında asteroit titanyumuyla fırlatıcı doğal olarak kuruldu, çoğu dünyada alaşım hâlâ nadir. ASTEROİT-1.1 `f6c90f3`, DEC-0146: `q38`'de iki yapım biçimi asteroit titanyumuyla ileri alaşım yaptı; fırlatıcı `k6`'da yine kuruldu ama hızlanmadı) |
 
-**Önerilen sıra:** saha kabulü → KOLONİ-1 (BİLİM-1, BİLİM-2, YÖRÜNGE-1, UZAY-ARAÇ-1, UZAY-ARAÇ-1.1, ASTEROİT-1 ve ASTEROİT-1.1 yapıldı; KOLONİ-1 kullanıcı onayı bekler); arada IND21-09, IND21-10, BIL2-04 ve IND2-08 kalanı; IND2-10 araştırma ağacına yeni teknolojilerle.
+**Önerilen sıra:** saha kabulü → UZAY-LOJİSTİK-1 (BİLİM-1, BİLİM-2, YÖRÜNGE-1, UZAY-ARAÇ-1, UZAY-ARAÇ-1.1, ASTEROİT-1, ASTEROİT-1.1 ve KOLONİ-1 yapıldı; UZAY-LOJİSTİK-1 kullanıcı onayı bekler); arada IND21-09, IND21-10, BIL2-04 ve IND2-08 kalanı; IND2-10 araştırma ağacına yeni teknolojilerle.
 
 
 ## Uzay araçları V2 — 2026-12-28 tasarım / önerilen öncelik

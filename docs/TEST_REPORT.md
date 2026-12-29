@@ -13,6 +13,17 @@ Kural: Yalnızca gerçekten koşulmuş testler ve gerçekten ölçülmüş değe
 
 ## Koşular
 
+### TR-069 · 2026-12-29 · KOLONİ-1 · GEÇTİ (otomatik ve emülasyon)
+
+- Oyun kodu `74980d5`, arayüz testi `59c87d3`, taban `f6c90f3` (`1740488`). Linux bulut, 4 işlemci, Node 22, Playwright 1.63.0.
+- Vitest 1445/1445 (56 yeni), ESLint ve TypeScript temiz, üretim yapısı başarılı. Arayüz e2e 36 bölümde 1508 geçti, 0 hata.
+- İlk arayüz koşusunda 13 denetim takıldı: dokuzu sabit yazılmış kayıt sürümünü (30), dördü hazır uzay aracı sayısını (9) bekliyordu. İkisi de bilinçli değişti; beklenti 31 ve 12 yapıldı, 36 bölüm baştan koşuldu.
+- Taban geçidi 1389/1389 ve 88/88 doğal satır. Yeni kodda 85/88 satır aynı; `s2`, `k21` ve `q10` YZ kararıyla kaydı, kriz yok. M7 aynı.
+- Doğal yerleşim (hediyesiz): 7 uydu, 3 başka gezegen. 8 yerleşim ikmal aldı. İki insansız karakolun 6 t ve 5 t demiri eve indi. Eksi stok 0.
+- Başarısız ya da eksik: `s5` biyoorganik gezegen yerleşimi ~210. günden sonra sıvısız kaldı, 1 kişi yaşadı. `k4` kapalı gezegen seferi hiç başlamadı.
+- YZ 600 gün: `c8`, `k12` (mekanik) ve `s5` (biyoorganik) yerleşti, 8'er kişi, kriz 0.
+- Gerçek Android, gerçek ağ, yeni oyuncu, Safari ve Firefox KOŞULMADI. Ham veriler `bench/koloni1/`, ayrıntı [paket raporunda](reports/KOLONI-1.md).
+
 ### TR-068 · 2026-12-29 · ASTEROİT-1.1 · GEÇTİ (otomatik ve emülasyon)
 
 - Oyun kodu `f6c90f3`, taban `a939aba`; birleşik aday `5bde12e` ayrıca tam doğrulandı. Linux bulut, 4 işlemci, Node 22.23.5, npm 10.9.9, Playwright 1.63.0.
