@@ -123,6 +123,29 @@ describe('KOL-03: the first supplies go with the settlers', () => {
     expect(far.stock.components ?? 0).toBeGreaterThanOrEqual(2);
     expect(validateState(w.S)).toEqual([]);
   }, T);
+  it('a grown ship that has to wait for them in orbit lives on the rations it carries, and dies once they are gone', () => {
+    const w = koloniYard({ style: 'biological', population: 50_000 });
+    const settlers = order(w, 'settle', w.moon, { folk: 8, food: 100, liquid: 100, cargo: {} });
+    const supplies = order(w, 'supply', w.moon, { folk: 0, food: 60, liquid: 100, cargo: {} });
+    const find = (id: number) => w.st.voyages?.find((v) => v.id === id);
+    expect(w.until(() => !!find(supplies)?.away, 3000)).toBe(true);
+    const ship = w.S.units.find((u) => u.id === find(supplies)!.craft)!;
+    // Declared: the settlers are gone from the world, and the ship's own stores are eaten.
+    w.S.units = w.S.units.filter((u) => u.id !== find(settlers)?.craft);
+    w.st.voyages = w.st.voyages!.filter((v) => v.id === supplies);
+    ship.spaceflight!.life!.days = 0.5;
+    w.s.run(60 * 24 * 5);
+    expect(ship.spaceflight!.landed).toBeUndefined();
+    expect(find(supplies)!.note).toMatch(/orada yerleşim yok/);
+    expect(ship.spaceflight!.life!.health).toBe(1000);
+    // Five days for six mouths, and no more than that.
+    expect(ship.craft!.larder!.food).toBeGreaterThanOrEqual(60 - 6 * 5);
+    expect(ship.craft!.larder!.food).toBeLessThanOrEqual(60 - 6 * 4);
+    w.s.run(60 * 24 * 40);
+    expect(ship.craft?.larder?.food ?? 0).toBeLessThan(6);
+    expect(ship.spaceflight!.life!.health).toBe(0);
+    expect(w.st.voyages).toBeUndefined();
+  }, T);
   it('stay at home when the settlers never go', () => {
     const w = koloniYard({ population: 50_000 });
     const settlers = order(w, 'settle', w.moon, { folk: 8, food: 100, liquid: 100, cargo: {} });

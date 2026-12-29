@@ -5,6 +5,7 @@
  */
 import { campFig, kitPart } from '../sim/camps';
 import { validateCommand, type Command } from '../sim/commands';
+import { mouths } from '../sim/craft';
 import { tripLiquid } from '../sim/hold';
 import { TEMPLATE_LABEL } from '../sim/design';
 import { MATERIAL_LABEL } from '../sim/economy';
@@ -347,7 +348,7 @@ function plan(s: HTMLElement, c: SpaceCtx, st: PoliticalState, home: Body, col: 
   p(`✓ ${TEMPLATE_LABEL[fit.t.id]} · yol ${span(fit.hours)}${fit.waitH > 0 ? ` · uygun pencere ${span(fit.waitH)} sonra: araç o zamana kadar evde bekler` : ''} · inişten sonra ${num(fit.leftKg)} kg itici kalır`, 'settle-trial', 'sp-ok');
   p('Tek yön: bu gemi geri dönmez.', 'settle-oneway', 'vp-warn');
   if (load.folk) {
-    const days = lifeDaysOf(q.lifeDays, load.folk, load);
+    const days = lifeDaysOf(q.lifeDays, mouths({ crew: 0, folk: load.folk, living: q.living }), load);
     const eat = load.folk * q.lifeDays;
     p(`Yaşam desteği ${num(days)} gün, yol ${num(fit.hours / 24, 1)} gün: yedek ${num(days - fit.hours / 24)} gün`, 'settle-life');
     p(`Evden: ${load.folk} kişi · ${num(eat + load.food)} tayın · ${num(tripLiquid(eat) + load.liquid)} sıvı${pairs(load.cargo).length ? ` · ${loadText(load.cargo)}` : ''}`, 'settle-from');

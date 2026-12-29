@@ -1,6 +1,6 @@
 /** UZAY-ARAÇ-1 D: one game minute of every craft that really flies or stands: physics, supplies, plans, what it sees. */
 import { TICK_SECONDS } from './constants';
-import { alarms, isDead, loseCrew, madeW, stepLife, withPower } from './craft';
+import { alarms, isDead, loseCrew, madeW, mouths, stepLife, withPower } from './craft';
 import { sectorOf } from './coords';
 import { atan2Turns, wrapTurns } from './dmath';
 import type { TickEvent } from './events';
@@ -81,10 +81,10 @@ export function flyUnit(state: GameState, u: Unit, events: TickEvent[]): void {
   if (state.tick % PICTURE_TICKS === u.id % PICTURE_TICKS && at.kind !== 'star' && next.ascentS === undefined && powerMode(next) === 'normal' && !isDead(next)) picture(state, st, u, at, next);
 }
 
-/** KOLONİ-1: with the stores of the cabin gone, people aboard live on what lies in the hold for the settlement: a day at a time, most of the liquid won back. */
+/** KOLONİ-1: with the stores of the cabin gone, people aboard and a grown craft live on what lies in the hold for the settlement: a day at a time, most of the liquid won back. */
 function eatHold(u: Unit, s: Spaceflight): Spaceflight {
   const l = u.craft?.larder;
-  const n = (s.kit?.folk ?? 0) + (s.kit?.crew ?? 0);
+  const n = s.kit ? mouths(s.kit) : 0;
   if (!l || !n || !s.life || s.life.days > 0 || s.life.health === 0) return s;
   const drink = Math.ceil(n / 5);
   if (l.food < n || l.liquid < drink) return s;

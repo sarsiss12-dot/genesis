@@ -220,6 +220,14 @@ export async function runKol(browser, baseUrl, outDir, check) {
       };
       const t1 = await order({ bodyId: moon });
       say('two orders in one tap: the design and the voyage', await run('return st.voyages?.length === 1 && st.vehicles.blueprints.some((q) => q.id === st.voyages[0].bp)'), t1);
+      // The first supplies may be made ready while the settlers are still under way.
+      await page.evaluate((id) => window.__genesis.game.hudUi.openSettle({ bodyId: id, job: 'supply' }), moon);
+      let ahead = '';
+      for (let d = 0; d < 10 && !/^✓/.test(ahead); d++) { ahead = await tries(page, role, text); if (!/^✓/.test(ahead)) await hours(page, 24); }
+      const early = await run('return !st.life.colonies.some((c) => c.bodyId !== col.bodyId)');
+      say('supplies for settlers on their way can be ordered, and the plan says they leave after them', early && /^✓/.test(ahead) && /onlardan sonra kalkar/.test(await text('settle-ahead')) && (await role('settle-start').isDisabled()) && (await role('settle-risk').tap(), await role('settle-start').isEnabled()), ahead);
+      await role('settle-plan').scrollIntoViewIfNeeded();
+      await shot('f8-supply-ahead');
       await hours(page, 24 * 120, '!st.voyages');
       say('the settlement stands', await run(`return !!st.life.colonies.find((c) => c.bodyId === ${moon})`), await run('return JSON.stringify([st.voyages ?? null, col.yard ?? null]).slice(0, 700)'));
       const t2 = await order({ bodyId: w.stone, job: 'post' });
