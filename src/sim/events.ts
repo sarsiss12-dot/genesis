@@ -30,7 +30,7 @@ export type TickEvent =
   | { type: 'settle'; stateId: Id; what: 'founded' | 'stowed' | 'dark' | 'wearing' | 'worn' | 'empty' | 'lost'; body: Id; sector?: number; unitId?: Id; people?: number; kind?: 'home' | 'post' }
   | { type: 'craftWork'; stateId: Id; unitId: Id; body: Id; what: 'surveyed' | 'scanned' | 'full' | 'exhausted'; res?: Resource }
   /** ASTEROİT-1: a mining trip came home, the whole order is done, or its craft is lost. */
-  | { type: 'voyage'; stateId: Id; voyage: Id; what: 'started' | 'done' | 'lost'; body: Id; job: 'settle' | 'post' | 'supply' }
+  | { type: 'voyage'; stateId: Id; voyage: Id; what: 'started' | 'done' | 'lost'; body: Id; job: 'settle' | 'post' | 'supply' | 'orbit' | 'land' }
   | { type: 'mineRun'; stateId: Id; run: Id; what: 'delivered' | 'done' | 'lost'; body: Id; t: number }
   /** ENDÜSTRİ-2.1: every unit (or tonne) of a final order is done. */
   | { type: 'finalDone'; stateId: Id; bodyId: Id; orderId: Id; kind: 'vehicle' | 'stock'; count: number; material?: Material }

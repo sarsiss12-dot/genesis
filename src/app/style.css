@@ -1991,3 +1991,25 @@ canvas.grade { filter: contrast(1.07) saturate(1.12) brightness(0.98); }
 .camp-row { display: flex; border-top: 1px solid rgba(190, 150, 90, 0.2); padding-top: 4px; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
 .camp-row small { flex-basis: 100%; }
 .camp-row select, #settle-add, .sp-flow select[data-role='settle-add'] { min-height: 34px; max-width: 100%; }
+/* KOLONİ-1.1 (K11-02): what can be done with a picked body, the same list on every card it stands on. */
+.errands { display: grid; gap: 4px; margin: 6px 0; }
+.errand-list { display: grid; gap: 4px; }
+.errand { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; border-left: 2px solid rgba(169, 216, 164, 0.7); padding-left: 6px; }
+.errand.locked { border-left-color: rgba(190, 150, 90, 0.4); }
+.errand > button { min-height: 36px; text-align: left; justify-content: flex-start; width: 100%; white-space: normal; }
+.errand.locked > button { opacity: 0.75; }
+.errand small, .errand-now small { overflow-wrap: anywhere; font-size: 11px; }
+.errand small.vp-warn, .errand-now small.vp-warn { color: #ffcf7a; }
+.errand small .tech-link { min-height: 30px; }
+.errand-now { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.errand-now > button { min-height: 34px; white-space: normal; text-align: left; }
+.errand-now small { flex: 1 1 110px; }
+.sky-card .errand-list { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+.trip-steps { display: flex; flex-wrap: wrap; gap: 2px 10px; margin: 4px 0; padding: 0; list-style: none; font-size: 12px; }
+.trip-steps li { opacity: 0.6; }
+.trip-steps li.done { color: #a9d8a4; opacity: 0.9; }
+.trip-steps li.now { opacity: 1; font-weight: 700; color: var(--h-amber); }
+.sp-flow .voyage.shown { border-left-color: var(--h-amber); }
+.task-head b { flex: 1 1 140px; }
+.sp-flow button.trip-link, .sp-flow button[data-role="settle-hand"] { min-height: 34px; white-space: normal; }
+.discovery.trip-end { animation-duration: 9s; }

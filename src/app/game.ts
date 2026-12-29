@@ -2,7 +2,7 @@
  * Technical demo application: wires the local session, fixed-step clock,
  * renderer, camera, gestures, HUD and details panel together (F0-06).
  */
-import { JOB_LABEL } from '../sim/voyages';
+import { isProbe, JOB_LABEL } from '../sim/voyages';
 import { isSmall } from '../sim/approach';
 import { BODY_KIND_LABEL, BUILDING_FUNCTION, bodyLabel, LAYER_LABEL, unitStateText } from './labels';
 import { POOL_LABEL, TECH } from '../sim/research';
@@ -257,7 +257,10 @@ export class Game {
     } else if (g.to === 'space') this.hudUi.openSpace();
     else if (g.to === 'mine') this.hudUi.openMines(g.bodyId);
     else if (g.to === 'settle') this.hudUi.openSettle(g);
-    else if (g.to === 'sky') this.toSky(g.bodyId);
+    else if (g.to === 'unit') {
+      this.hudUi.openModule(null);
+      this.hudUi.focusUnit(g.unitId);
+    } else if (g.to === 'sky') this.toSky(g.bodyId);
     else if (g.to === 'tech') {
       if (TECH.has(g.tech)) this.toResearch(g.tech);
     } else if (g.panel === 'research') this.toResearch();
@@ -832,8 +835,13 @@ export class Game {
         if (e.what === 'stowed' || e.what === 'wearing') this.note(text);
         else this.toast(text);
       } else if (e.type === 'voyage' && e.stateId === this.player) {
-        const text = `${JOB_LABEL[e.job]} seferi (${this.state.bodies.find((b) => b.id === e.body)?.name ?? ''}): ${{ started: 'araç kalktı', done: 'tamamlandı', lost: 'araç kayıp, yük ve yolcular gitti' }[e.what]}`;
-        this.toast(text);
+        const text = `${JOB_LABEL[e.job]} seferi (${this.state.bodies.find((b) => b.id === e.body)?.name ?? ''}): ${{ started: 'araç kalktı', done: 'tamamlandı', lost: isProbe(e.job) ? 'araç kayıp' : 'araç kayıp, yük ve yolcular gitti' }[e.what]}`;
+        // KOLONİ-1.1: an end is worth a card of its own: from it back to the target, where the next job is picked.
+        if (e.what === 'started') this.toast(text);
+        else {
+          this.log.push(text);
+          if (e.body) this.discovery.tell({ head: e.what === 'done' ? 'GÖREV BİTTİ' : 'GÖREV KAYBI', title: `${JOB_LABEL[e.job]} · ${this.state.bodies.find((b) => b.id === e.body)?.name ?? ''}`, text: e.what === 'done' ? 'Hedefe dönüp sıradaki işi seçebilirsiniz.' : 'Araç yitirildi; ne olduğu araç kartında ve günlükte.', act: 'Hedefe git ›', go: () => this.onGoto({ to: 'body', bodyId: e.body }) });
+        }
       } else if (e.type === 'unitStalled') {
         this.note(`Birim ${e.unitId} durdu: ${blockedText(e.reason)}`);
       } else if (e.type === 'exploreDone') {

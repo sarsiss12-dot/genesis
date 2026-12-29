@@ -7,9 +7,10 @@ import type { Envelope } from '../sim/commands';
 import type { GapAct } from '../sim/finals';
 import type { Colony, Material, MaterialMap, PoliticalState } from '../sim/types';
 import { TECH } from '../sim/research';
+import type { Job } from '../sim/voyages';
 import { BUILDING_STYLE } from './render';
 
-export type Goto = { to: 'material'; m: Material } | { to: 'panel'; panel: 'haul' | 'work' | 'grid' | 'queue' | 'research' | 'build' } | { to: 'body'; bodyId: number } | { to: 'tech'; tech: string } | { to: 'space' } | { to: 'sky'; bodyId: number | null } | { to: 'mine'; bodyId?: number } | { to: 'settle'; bodyId?: number; sector?: number; job?: 'settle' | 'post' | 'supply' } | { to: 'tile'; bodyId?: number; sector: number; layer: 'surface' | 'underground' };
+export type Goto = { to: 'material'; m: Material } | { to: 'panel'; panel: 'haul' | 'work' | 'grid' | 'queue' | 'research' | 'build' } | { to: 'body'; bodyId: number } | { to: 'tech'; tech: string } | { to: 'space' } | { to: 'sky'; bodyId: number | null } | { to: 'mine'; bodyId?: number } | { to: 'settle'; bodyId?: number; sector?: number; job?: Job; /** One that is under way. */ voyage?: number } | { to: 'unit'; unitId: number } | { to: 'tile'; bodyId?: number; sector: number; layer: 'surface' | 'underground' };
 export const goTo = (g: Goto): void => void document.dispatchEvent(new CustomEvent('genesis-goto', { detail: g }));
 
 const low = (m: Material): string => MATERIAL_LABEL[m].toLocaleLowerCase('tr');

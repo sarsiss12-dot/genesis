@@ -59,9 +59,19 @@ export function elementTile(res: Resource, cls = 'el-tile'): HTMLElement {
   return e;
 }
 
+/** KOLONİ-1.1: an end of a trip told in the same place, one after the other. */
+export interface Tell {
+  head: string;
+  title: string;
+  text: string;
+  act: string;
+  go: () => void;
+}
+export const TELL_MS = 9000;
+
 export class DiscoveryNotice {
   private tracker = new FindTracker();
-  private queue: Find[][] = [];
+  private queue: (Find[] | Tell)[] = [];
   private box: HTMLElement | null = null;
   private until = 0;
   /** Cards shown since the page opened (tests). */
@@ -81,7 +91,34 @@ export class DiscoveryNotice {
     if (next) this.show(next, now);
   }
 
-  private show(g: Find[], now: number): void {
+  tell(t: Tell): void {
+    this.queue.push(t);
+  }
+
+  private showTell(t: Tell, now: number): void {
+    const box = document.createElement('div');
+    box.className = 'discovery trip-end';
+    box.dataset.role = 'trip-end';
+    box.setAttribute('role', 'status');
+    const text = box.appendChild(document.createElement('div'));
+    text.className = 'dc-text';
+    for (const [tag, x] of [['small', t.head], ['strong', t.title], ['span', t.text]] as const) text.appendChild(document.createElement(tag)).textContent = x;
+    const go = box.appendChild(document.createElement('button'));
+    go.type = 'button';
+    go.textContent = t.act;
+    go.dataset.role = 'trip-end-go';
+    go.setAttribute('aria-label', `${t.act.replace(' ›', '')}: ${t.title}`);
+    go.onclick = () => {
+      this.until = 0;
+      t.go();
+    };
+    document.body.appendChild(box);
+    this.box = box;
+    this.until = now + TELL_MS;
+  }
+
+  private show(g: Find[] | Tell, now: number): void {
+    if (!Array.isArray(g)) return this.showTell(g, now);
     const f = g[0]!;
     const box = document.createElement('div');
     box.className = 'discovery';

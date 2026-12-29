@@ -27,7 +27,7 @@ export const SUPPLY_AT = 150;
 /** Days between two tries (each flies one trip in advance), and the stock it keeps as a multiple of the bill. */
 const TRY_DAYS = 3;
 const PLENTY = 2;
-const NAME: Record<Job, string> = { settle: 'Yerleşimci', post: 'Karakol gemisi', supply: 'İkmal gemisi' };
+const NAME: Partial<Record<Job, string>> = { settle: 'Yerleşimci', post: 'Karakol gemisi', supply: 'İkmal gemisi' };
 
 const crowd = (st: PoliticalState, b: Body): number => b.sectors.reduce((a, q) => a + (q.owner === st.id ? q.population : 0), 0);
 /** Measured worlds that could be lived on, the nearest first: moons of home, then other worlds; those of the open air before the rest. */

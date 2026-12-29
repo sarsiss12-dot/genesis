@@ -15,12 +15,16 @@ import { findBody } from '../sim/orbit';
 import { oreNeeds } from '../sim/oreSupply';
 import { TECH } from '../sim/research';
 import { hasTech } from '../sim/researchState';
+import { groundSeen } from '../sim/missionOrders';
 import { settleIssue } from '../sim/settle';
 import { spaceStats } from '../sim/spaceDesign';
 import { handOf, pairs } from '../sim/stores';
 import type { Body, Colony, GameState, Id, Material, PoliticalState, Resource, Unit } from '../sim/types';
 import { allDesigns, styleOf } from '../sim/vehicles';
-import { FERRY, ferryFor, JOB_LABEL, lifeDaysOf, usualLoad, supplied, usualTrip, VOYAGES_MAX, type FerryFit, type Job, type Voyage, type VoyageLoad } from '../sim/voyages';
+import { padIssue, spaceSites } from '../sim/yard';
+import { ferryFor, handsFor, isProbe, JOB_LABEL, lifeDaysOf, powerHours, usualLoad, supplied, usualTrip, VOYAGES_MAX, type FerryFit, type Hand, type Job, type Voyage, type VoyageLoad } from '../sim/voyages';
+import { isSmall } from '../sim/approach';
+import { JOB_SIGN, renderStages } from './errandPanel';
 import { costRow, goTo, techLink, techLinks } from './materialLink';
 import { campName, campText, colonyView, kgText, larderText, loadText } from './settleView';
 import { buildRow, type SpaceCtx } from './spacePanel';
@@ -35,14 +39,20 @@ export interface SettleUi {
   /** Load changed by hand (null: the usual one for the trip). */
   load: VoyageLoad | null;
   risk: boolean;
+  /** Came from a picked body: target and job are given, their lists stay folded away. */
+  pinned: boolean;
+  /** Craft that is there already and is to go (null: a new one; undefined: the best that can, chosen by the trial). */
+  hand?: Id | null;
+  /** Voyage somebody asked to see. */
+  show: Id | null;
   /** More bodies than the nearest are listed. */
   all: boolean;
   msg: string | null;
-  trial: { key: string; busy?: true; fit?: FerryFit; load?: VoyageLoad; why?: string } | null;
+  trial: { key: string; busy?: true; fit?: FerryFit; load?: VoyageLoad; why?: string; hands?: Hand[] } | null;
   /** Outpost whose abandoning waits for a second tap. */
   leave: string | null;
 }
-export const newSettleUi = (): SettleUi => ({ open: false, form: false, job: 'settle', to: null, sector: null, load: null, risk: false, all: false, msg: null, trial: null, leave: null });
+export const newSettleUi = (): SettleUi => ({ open: false, form: false, job: 'settle', to: null, sector: null, load: null, risk: false, pinned: false, show: null, all: false, msg: null, trial: null, leave: null });
 
 const el = <K extends keyof HTMLElementTagNameMap>(p: HTMLElement, tag: K, cls = '', text = '', role = ''): HTMLElementTagNameMap[K] => {
   const e = p.appendChild(document.createElement(tag));
@@ -67,7 +77,7 @@ const chosen = (b: HTMLButtonElement, on: boolean): void => {
   b.classList.toggle('active', on);
   b.setAttribute('aria-pressed', String(on));
 };
-const JOBS: readonly [Job, string][] = [['settle', 'halk yaşar'], ['post', 'insansız kazar'], ['supply', 'kolonine yük götürür']];
+const JOBS: readonly [Job, string][] = [['orbit', 'yüzünü haritalar'], ['land', 'zemini yerinde okur'], ['settle', 'halk yaşar'], ['post', 'insansız kazar'], ['supply', 'kolonine yük götürür']];
 
 export function renderSettle(root: HTMLElement, c: SpaceCtx, st: PoliticalState, home: Body, col: Colony): void {
   const { state, viewer } = c;
@@ -170,14 +180,16 @@ function voyage(root: HTMLElement, c: SpaceCtx, st: PoliticalState, r: Voyage, s
   const to = findBody(state, r.to);
   const box = el(root, 'section', 'sp-step voyage', '', 'voyage');
   box.dataset.voyage = String(r.id);
-  el(box, 'h4', '', `➤ ${JOB_LABEL[r.job]} · ${to?.name ?? '?'}`);
+  box.classList.toggle('shown', c.ui.settle.show === r.id);
+  el(box, 'h4', '', `${JOB_SIGN[r.job]} ${JOB_LABEL[r.job]} · ${to?.name ?? '?'}`);
+  renderStages(box, state, st, r);
   const note = el(box, 'p', r.wait ? 'vp-warn' : 'hint', `${r.wait ? '⚠ Bekliyor' : '▸'} ${r.note ?? 'başlıyor'}`, 'voyage-note');
   note.setAttribute('aria-live', 'polite');
   if (r.wait) techLinks(note, r.note);
-  el(box, 'small', 'hint', `${packText(r)}${r.sector === undefined ? ' · yer: araç seçer' : ` · yer: s${r.sector}`}`, 'voyage-load');
+  el(box, 'small', 'hint', `${isProbe(r.job) ? 'insansız, yüksüz' : packText(r)}${r.job === 'orbit' ? '' : r.sector === undefined ? ' · yer: araç seçer' : ` · yer: s${r.sector}`}`, 'voyage-load');
   const row = el(box, 'div', 'lp-row');
   const unit = state.units.find((u) => u.id === r.craft && u.owner === st.id);
-  button(row, 'Seferi bırak', r.away ? 'Seferi iptal et: araç ve yükü bulunduğu yerde size kalır' : 'Seferi iptal et: insanlar ve yük evde kalır', () => void send({ type: 'voyage', op: 'cancel', voyage: r.id }), 'voyage-cancel');
+  button(row, 'Seferi bırak', r.away ? 'Seferi iptal et: araç ve yükü bulunduğu yerde size kalır' : 'Seferi iptal et: araç, insanlar ve yük evde kalır', () => void send({ type: 'voyage', op: 'cancel', voyage: r.id }), 'voyage-cancel');
   if (unit) button(row, 'Araca git ›', 'Uçuş kartı', () => c.focus(unit.id), 'voyage-craft');
   if (to) button(row, 'Hedef ›', `${to.name} cismine git`, () => goTo({ to: 'body', bodyId: to.id }), 'voyage-body');
 }
@@ -191,21 +203,33 @@ function form(s: HTMLElement, c: SpaceCtx, st: PoliticalState, home: Body, col: 
   const ui = c.ui.settle;
   const again = () => c.rerender();
   const style = styleOf(st);
-  const head = (n: number, text: string, done: boolean) => el(s, 'h4', '', `${done ? '✓' : n} · ${text}`);
+  let step0 = 0;
+  const head = (text: string, done: boolean) => el(s, 'h4', '', `${done ? '✓' : ++step0} · ${text}`);
+  const probe = isProbe(ui.job);
 
+  const aim = ui.pinned ? findBody(state, ui.to ?? -1) : null;
+  if (aim) {
+    const bar = el(s, 'div', 'lp-row task-head', '', 'task-head');
+    el(bar, 'b', '', `${JOB_SIGN[ui.job]} ${JOB_LABEL[ui.job]} · ${aim.name}`, 'task-title');
+    button(bar, 'Hedefe dön ›', `${aim.name} kartına dön`, () => goTo({ to: 'body', bodyId: aim.id }), 'task-target');
+    button(bar, 'Değiştir', 'Başka bir iş veya hedef seç', () => {
+      ui.pinned = false;
+      again();
+    }, 'task-change');
+  }
   // 1: what.
-  head(1, 'Ne için', true);
-  const jobs = el(s, 'div', 'lp-row');
-  for (const [j, what] of JOBS) {
+  if (!aim) head('Ne için', true);
+  const jobs = aim ? null : el(s, 'div', 'lp-row');
+  if (jobs) for (const [j, what] of JOBS) {
     const b = button(jobs, `${JOB_LABEL[j]}: ${what}`, `${JOB_LABEL[j]} seferi`, () => {
-      if (ui.job !== j) Object.assign(ui, { job: j, to: null, sector: null, load: null, trial: null });
+      if (ui.job !== j) Object.assign(ui, { job: j, to: null, sector: null, load: null, trial: null, hand: undefined });
       again();
     }, 'settle-job', j === 'supply' && !state.bodies.some((b) => b.id !== col.bodyId && supplied(st, b.id)) ? 'önce bir yerleşim veya karakol gerekir' : null);
     b.dataset.job = j;
     chosen(b, ui.job === j);
   }
-  const kit = ui.job === 'supply' ? null : kitOfStyle(style, ui.job === 'settle' ? 'home' : 'post');
-  for (const t of new Set(['C_ORBIT', ...(ui.job === 'supply' ? [] : ['A_EXOBIO']), ...(ui.job === 'post' ? ['C_ASTEROID'] : [])])) if (!hasTech(st, t)) {
+  const kit = ui.job === 'supply' || probe ? null : kitOfStyle(style, ui.job === 'settle' ? 'home' : 'post');
+  for (const t of new Set(['C_LAUNCH', 'C_ORBIT', ...(ui.job === 'supply' || probe ? [] : ['A_EXOBIO']), ...(ui.job === 'post' || (probe && aim && isSmall(aim)) ? ['C_ASTEROID'] : [])])) if (!hasTech(st, t)) {
     const p = el(s, 'p', 'vp-warn', `Kilitli: ${TECH.get(t)!.name} araştırılmalı. `, 'settle-locked');
     techLink(p, t);
   }
@@ -220,14 +244,14 @@ function form(s: HTMLElement, c: SpaceCtx, st: PoliticalState, home: Body, col: 
   const all = state.bodies.filter((b) => b.id !== home.id && !targetIssue(st, b, ui.job) && (ui.job === 'supply' ? supplied(st, b.id) && b.id !== col.bodyId : true))
     .sort((a, b) => near(a) - near(b) || a.orbit!.radiusKm - b.orbit!.radiusKm || a.id - b.id);
   if (ui.to !== null && !all.some((b) => b.id === ui.to)) ui.to = null;
-  head(2, 'Hedef', ui.to !== null);
+  if (!aim || ui.to === null) head('Hedef', ui.to !== null);
   if (!all.length) el(s, 'p', 'vp-warn', ui.job === 'supply' ? 'İkmal edilecek bir yerleşiminiz yok.' : 'Yörüngesi ölçülmüş katı bir cisim yok. Gözlemevi bulur ve yörüngesini ölçer; ışığını okumak Uzay bilimi ister.', 'settle-no-target');
-  const chips = el(s, 'div', 'lp-row');
+  const chips = aim && ui.to !== null ? document.createElement('div') : el(s, 'div', 'lp-row');
   const list = ui.all ? all : all.filter((b, i) => i < 6 || b.id === ui.to);
   for (const b of list) {
     const fit = ui.job === 'settle' ? FIT_LABEL[habitatOf(state, st, b, style).fit] : '';
     const k = button(chips, b.name, `${b.name}${fit ? `: ${fit}` : ''}`, () => {
-      Object.assign(ui, { to: b.id, sector: null, load: null, trial: null });
+      Object.assign(ui, { to: b.id, sector: null, load: null, trial: null, hand: undefined });
       again();
     }, 'settle-target');
     k.dataset.body = String(b.id);
@@ -264,7 +288,7 @@ function form(s: HTMLElement, c: SpaceCtx, st: PoliticalState, home: Body, col: 
     const wants = ui.job === 'post' ? oreNeeds(st, col, home).missing : undefined;
     const best = sites(state, st, to, kit, wants).slice(0, 5);
     const hand = ui.sector === null || best.some((x) => x.sector === ui.sector) ? null : siteLook(state, st, to, ui.sector, kit);
-    head(3, 'Yer', true);
+    head('Yer', true);
     const row = el(s, 'div', 'lp-row');
     chosen(button(row, 'Araç seçsin', 'Araç yörüngeden bakar, bildiği en iyi karoya iner', () => {
       Object.assign(ui, { sector: null, trial: null });
@@ -284,9 +308,14 @@ function form(s: HTMLElement, c: SpaceCtx, st: PoliticalState, home: Body, col: 
     else if (best.length) el(s, 'p', 'hint', `Bugün bilinen en iyi: s${best[0]!.sector}${oreText(best[0]!) ? ` (${oreText(best[0]!)})` : ''}. Tarayıcısı olan araç inmeden önce bütün zemini okur, yerleşimci sabahı bekler.`, 'settle-site-line');
   }
 
+  if (ui.job === 'land') {
+    const seen = to.sectors.filter((q) => groundSeen(st, to, q.index)).length;
+    el(s, 'p', 'hint', ui.sector !== null ? `Yer: s${ui.sector}` : seen ? `Yer: görülen ${seen}/${to.sectors.length} karo içinden aracın durabileceği en düz zemin` : 'Yüzeyi henüz görülmedi: sonda önce yörüngeden haritalar, uygun zemin bulursa iner.', 'settle-site-line');
+  }
+
   // 4: who and what goes.
   const base = ui.load ?? ui.trial?.load ?? usualLoad(state, st, to, ui.job, style, style === 'biological' ? 10_000 : 12_000);
-  head(ui.job === 'supply' ? 3 : 4, 'Yolcu ve yük', true);
+  if (!probe) head('Yolcu ve yük', true);
   const set = (l: Partial<VoyageLoad>) => () => {
     ui.load = { ...base, cargo: { ...base.cargo }, ...l };
     ui.trial = null;
@@ -299,7 +328,7 @@ function form(s: HTMLElement, c: SpaceCtx, st: PoliticalState, home: Body, col: 
     button(l, '+', `${label} artır`, more ?? again, `${role}-more`, more ? null : 'en çok bu kadar');
   };
   if (ui.job === 'settle') step('Yolcu', `${base.folk} kişi`, 'settle-folk', base.folk > 1 ? set({ folk: base.folk - 1 }) : null, base.folk < 8 ? set({ folk: base.folk + 1 }) : null);
-  if (ui.job !== 'post') {
+  if (ui.job !== 'post' && !probe) {
     step('Kumanya', `${num(base.food)} tayın = ${kgText(base.food * RATION_KG)} · ${kgText(col.food * RATION_KG)} evde`, 'settle-food', base.food > 0 ? set({ food: Math.max(0, base.food - 100) }) : null, base.food + 100 <= col.food ? set({ food: base.food + 100 }) : null);
     step('Yaşam sıvısı', `${kgText(base.liquid * LIQUID_KG)} = ${num(base.liquid)} kişi-gün · ${kgText(solventKg(col))} evde`, 'settle-liquid', base.liquid > 0 ? set({ liquid: Math.max(0, base.liquid - 50) }) : null, (base.liquid + 50) * LIQUID_KG <= solventKg(col) ? set({ liquid: base.liquid + 50 }) : null);
   }
@@ -309,60 +338,67 @@ function form(s: HTMLElement, c: SpaceCtx, st: PoliticalState, home: Body, col: 
     return set({ cargo: next });
   };
   for (const [m, t] of pairs(base.cargo)) step(MATERIAL_LABEL[m], `${num(t)} t · ${num(handOf(col, m))} t evde`, `settle-cargo-${m}`, cargo(m, t - 1), t < 12 ? cargo(m, t + 1) : null);
-  const add = el(s, 'select', '', '', 'settle-add');
-  add.setAttribute('aria-label', 'Yüke malzeme ekle');
-  el(add, 'option', '', 'Malzeme ekle…').value = '';
-  for (const [m, t] of pairs(col.stock).filter(([m, t]) => t >= 1 && !base.cargo[m])) el(add, 'option', '', `${MATERIAL_LABEL[m]} (${num(t)} t)`).value = m;
-  add.onchange = () => add.value && cargo(add.value as Material, 1)();
+  if (!probe) {
+    const add = el(s, 'select', '', '', 'settle-add');
+    add.setAttribute('aria-label', 'Yüke malzeme ekle');
+    el(add, 'option', '', 'Malzeme ekle…').value = '';
+    for (const [m, t] of pairs(col.stock).filter(([m, t]) => t >= 1 && !base.cargo[m])) el(add, 'option', '', `${MATERIAL_LABEL[m]} (${num(t)} t)`).value = m;
+    add.onchange = () => add.value && cargo(add.value as Material, 1)();
+  }
 
   // 5: flown beforehand.
   const key = `${ui.job}|${to.id}|${ui.sector}|${JSON.stringify(ui.load)}|${Math.floor(state.tick / 720)}|${st.research?.done.length}`;
   const go = el(s, 'div', 'lp-row');
-  button(go, 'Yolu dene', 'Bu yükü taşıyan en küçük gemiyi seç, kalkıştan inişe kadar önceden uçur', () => {
+  button(go, 'Yolu dene', 'Eldeki araçları ve bu işi gören en küçük yeni aracı kalkıştan varışa kadar önceden uçur', () => {
     ui.trial = { key, busy: true };
     again();
     setTimeout(() => {
       if (ui.trial?.key !== key) return;
       const t = ui.load ? { fit: ferryFor(state, st, home, to, ui.job, style, ui.load, ui.sector ?? undefined), load: ui.load } : usualTrip(state, st, home, to, ui.job, style, ui.sector ?? undefined);
       ui.trial = typeof t === 'string' ? { key, why: t } : typeof t.fit === 'string' ? { key, why: t.fit } : { key, fit: t.fit, load: t.load };
+      // What is there already goes before what would have to be built.
+      const load = typeof t === 'string' ? base : t.load;
+      const hands = handsFor(state, st, home, to, ui.job, load, ui.sector ?? undefined);
+      if (hands.length) Object.assign(ui.trial, { hands, load });
+      ui.hand = hands.find((h) => !h.no)?.id ?? null;
+      ui.risk = false;
       again();
     }, 40);
   }, 'settle-try', bad ? 'bu hedefe yerleşilemez' : !hasTech(st, 'C_ORBIT') ? 'Yörünge prensibi araştırılmalı' : ui.trial?.busy ? 'deneniyor' : null);
   // An older trial stays readable; the hour it was flown in does not change the choice.
   const t = ui.trial;
   if (t?.busy) el(s, 'p', 'hint', 'Yol uçularak deneniyor…', 'settle-trial').setAttribute('aria-live', 'polite');
-  else if (t?.why) techLinks(el(s, 'p', 'vp-warn', `✗ ${t.why}`, 'settle-trial'), t.why);
-  if (t?.fit && t.load) plan(s, c, st, home, col, to, t.fit, t.load, send);
+  const able = t?.hands?.filter((h) => !h.no) ?? [];
+  const hand = able.find((h) => h.id === ui.hand);
+  if (t?.why && !hand) techLinks(el(s, 'p', 'vp-warn', `✗ ${t.why}`, 'settle-trial'), t.why);
+  if (t?.hands?.length) {
+    head('Araç', !!hand || !!t.fit);
+    const row = el(s, 'div', 'lp-row', '', 'settle-hands');
+    const pick = (id: Id | null, text: string, aria: string, why: string | null = null) => {
+      const b = button(row, text, aria, () => {
+        ui.hand = id;
+        ui.risk = false;
+        again();
+      }, 'settle-hand', why);
+      b.dataset.craft = String(id ?? 'new');
+      chosen(b, (hand?.id ?? null) === id);
+    };
+    for (const h of able) pick(h.id, `${h.name} #${h.id} · ${h.up ? (h.at === to.id ? 'orada' : 'uçuşta') : 'hazır'}`, `${h.name}: ${h.up ? 'uçuştaki araç' : 'hazır bekleyen araç'}`);
+    pick(null, 'Yeni araç yap', 'Bu iş için yeni araç yap', t.fit ? null : (t.why ?? 'uygun tasarım yok'));
+    const no = t.hands.filter((h) => h.no);
+    for (const h of no.slice(0, 3)) el(s, 'small', 'hint', `${h.name} #${h.id} gidemez: ${h.no}`, 'settle-hand-no');
+    if (no.length > 3) el(s, 'small', 'hint', `+${no.length - 3} araç daha gidemez`);
+  }
+  if (hand && t?.load) handPlan(s, c, st, home, col, to, hand, t.load, send);
+  else if (t?.fit && t.load) plan(s, c, st, home, col, to, t.fit, t.load, send);
   close(s, ui, again);
 }
 const oreText = (x: SiteLook): string => (x.ores.length ? x.ores.slice(0, 2).map((o) => `${low(o.res)}${o.locked ? ' (kilitli)' : ''}`).join(', ') : x.sign ? 'cevher belirtisi' : '');
 
-/** What the trial found: the ship, the way, the reserve, the real price and what each end is left with; then the order itself. */
-function plan(s: HTMLElement, c: SpaceCtx, st: PoliticalState, home: Body, col: Colony, to: Body, fit: FerryFit, load: VoyageLoad, send: (...cmds: Command[]) => boolean): void {
+/** The agreement to a costly trip, and the one button that starts it. */
+function agree(s: HTMLElement, box: HTMLElement, c: SpaceCtx, to: Body, start: () => boolean, no: string | null): void {
   const ui = c.ui.settle;
-  const style = styleOf(st);
-  const look = { ...fit.t, style };
-  const q = spaceStats(look);
-  const box = el(s, 'section', 'mine-compare', '', 'settle-plan');
-  const p = (text: string, role = '', cls = 'hint') => el(box, 'small', cls, text, role);
-  p(`✓ ${TEMPLATE_LABEL[fit.t.id]} · yol ${span(fit.hours)}${fit.waitH > 0 ? ` · uygun pencere ${span(fit.waitH)} sonra: araç o zamana kadar evde bekler` : ''} · inişten sonra ${num(fit.leftKg)} kg itici kalır`, 'settle-trial', 'sp-ok');
-  p('Tek yön: bu gemi geri dönmez.', 'settle-oneway', 'vp-warn');
-  if (load.folk) {
-    const days = lifeDaysOf(q.lifeDays, mouths({ crew: 0, folk: load.folk, living: q.living }), load);
-    p(`Yaşam desteği ${num(days)} gün, yol ${num(fit.hours / 24, 1)} gün: yedek ${num(days - fit.hours / 24)} gün`, 'settle-life');
-    const all = mouths({ crew: 0, folk: load.folk, living: q.living }) * q.lifeDays;
-    p(`Evden: ${load.folk} kişi · kabin için ${kgText(all * RATION_KG)} besin ve ${kgText(cabinLiquidKg(all))} sıvı (${num(all)} kişi-gün; döngü sıvının beşte dördünü geri kazanır)${q.living ? ', canlı gemininki içinde' : ''} · ambara ${[larderText(load), loadText(load.cargo)].filter(Boolean).join(' · ') || 'yük yok'}`, 'settle-from');
-  } else p(`Evden: ${packText(load)}${q.living ? ` · canlı geminin kendisi için ${kgText(q.storesKg)} besin ve sıvı` : ''}`, 'settle-from');
-  const people = aboardKg({ crew: 0, folk: load.folk, living: q.living }, q.lifeDays);
-  p(`Kalkışta ağırlık: gemi ${kgText(q.dryKg)} · itici ${kgText(q.tankKg)} · ${load.folk ? `${load.folk} yolcu ${kgText(load.folk * FOLK_KG)} · ` : ''}${people ? `kabin kumanyası ${kgText(people - load.folk * FOLK_KG)} · ` : ''}ambar ${kgText(holdKg({ cargo: load.cargo, larder: { food: load.food, liquid: load.liquid } }))}`, 'settle-mass');
-  const there = colonyOf(st, to.id);
-  p(there ? `Orada bugün: ${kgText(there.food * RATION_KG)} besin, ${kgText(solventKg(there))} sıvı${pairs(load.cargo).map(([m]) => `, ${num(handOf(there, m))} t ${low(m)}`).join('')}` : 'Orada bugün: hiçbir şey yok', 'settle-there');
-  if (!there && ui.job === 'supply') p('Yerleşimciler henüz yolda: bu araç onlardan sonra kalkar, erken varırsa yörüngede bekler.', 'settle-ahead');
-  else if (load.folk && to.orbit?.parentId !== home.id) p('Başka gezegene pencere seyrek açılır: ilk ikmali sefer başlar başlamaz, aynı pencere için hazırlayın.', 'settle-ahead', 'vp-warn');
-  const f = campFig(kitPart(look) ?? undefined);
-  if (f) p(`Kurulum: ${num(f.work)} iş-saat; robotlar${load.folk ? ` ve ${load.folk} kişi` : ''} ile en az ${span(f.work / (f.hands + load.folk))}, enerji azsa daha uzun`, 'settle-setup');
-  costRow(box, `Gemi (${num(q.work)} iş-saat, ${num(q.tankKg / 1000)} t itici)`, q.cost, col.stock, 'settle-cost');
-  const l = el(s, 'label', 'mine-check');
+  const l = el(box, 'label', 'mine-check');
   const i = el(l, 'input', '', '', 'settle-risk');
   i.type = 'checkbox';
   i.checked = ui.risk;
@@ -371,18 +407,93 @@ function plan(s: HTMLElement, c: SpaceCtx, st: PoliticalState, home: Body, col: 
     ui.risk = i.checked;
     c.rerender();
   };
-  const name = `${JOB_LABEL[ui.job]} gemisi ${fit.size + 1}`;
-  const same = allDesigns(st.vehicles!).find((b) => b.cls === 'space' && b.tpl === FERRY[ui.job] && b.style === style && JSON.stringify([b.parts, b.pieces?.map((x) => x.part)]) === JSON.stringify([fit.t.parts, fit.t.pieces?.map((x) => x.part)]));
   const go = el(s, 'div', 'lp-row');
   button(go, 'Seferi başlat', `${to.name} seferini başlat`, () => {
+    // Once per tap: the form is gone before a second one can land.
+    if (!start()) return;
+    Object.assign(ui, newSettleUi(), { open: true });
+    c.rerender();
+  }, 'settle-start', no ?? (ui.risk ? null : 'önce riski onaylayın'));
+}
+/** How a probe gets on there: it stays, and its light. */
+function probeLines(p: (text: string, role?: string, cls?: string) => void, state: GameState, job: Job, q: { capWh: number; useW: number; sunW: number; coreW: number }, home: Body, to: Body, days: number): void {
+  const h = powerHours(state, q, home, to);
+  p(`Elektrik: ${num(q.capWh)} Wh pil${q.sunW ? `, güneşte ${num(q.sunW)} W` : ''}${q.coreW ? `, çekirdekten ${num(q.coreW)} W` : ''}, kullanım ${num(q.useW)} W: ${h === Infinity ? 'yolda kendini besler' : `yolda en çok ${span(h)} (yol ${num(days, 1)} gün)`}`, 'settle-power', h !== Infinity && h < 24 * days + 12 ? 'vp-warn' : 'hint');
+  p(job === 'orbit' ? 'Tek yön: sonda orada yörüngede kalır.' : 'Tek yön: sonda indiği yerde kalır.', 'settle-oneway', 'vp-warn');
+}
+/** A trip with a craft that is there: nothing is built, only what it still lacks is brought. */
+function handPlan(s: HTMLElement, c: SpaceCtx, st: PoliticalState, home: Body, col: Colony, to: Body, h: Hand, load: VoyageLoad, send: (...cmds: Command[]) => boolean): void {
+  const { state } = c;
+  const ui = c.ui.settle;
+  const yard = col.yard?.ready.find((x) => x.id === h.id);
+  const unit = state.units.find((x) => x.id === h.id);
+  const craft = yard?.craft ?? unit?.craft;
+  if (!craft) return;
+  const q = spaceStats(craft.look, craft.look.q);
+  const box = el(s, 'section', 'mine-compare', '', 'settle-plan');
+  const p = (text: string, role = '', cls = 'hint') => void el(box, 'small', cls, text, role);
+  p(`✓ ${h.name} #${h.id} · yol ${span(h.hours ?? 0)}${h.waitH ? ` · uygun pencere ${span(h.waitH)} sonra` : ''} · sonunda ${num(h.leftKg ?? 0)} kg itici kalır`, 'settle-trial', 'sp-ok');
+  p(h.up ? `Yeni araç yapılmaz: ${findBody(state, h.at)?.name ?? '?'} yörüngesindeki araç gider.` : `Yeni araç yapılmaz: s${yard!.sector} sektöründe hazır bekleyen araç gider.`, 'settle-reuse', 'sp-ok');
+  if (isProbe(ui.job)) probeLines(p, state, ui.job, q, home, to, (h.hours ?? 0) / 24);
+  else {
+    p('Tek yön: bu araç geri dönmez.', 'settle-oneway', 'vp-warn');
+    p(`Evden: ${packText(load)}`, 'settle-from');
+  }
+  if (yard) {
+    const lack = Math.max(0, Math.floor(q.tankKg / 1000) - Math.floor(yard.fuelKg / 1000));
+    if (q.burns) costRow(box, 'Depoya doldurulacak itici', lack ? { [q.burns]: lack } : {}, col.stock, 'settle-fuel');
+    padLine(p, st, home, yard.sector);
+  }
+  agree(s, box, c, to, () => send({ type: 'voyage', op: 'start', job: ui.job, from: home.id, to: to.id, bp: craft.bp, craft: h.id, ...(ui.sector === null || ui.job === 'orbit' ? {} : { sector: ui.sector }), folk: load.folk, food: load.food, liquid: load.liquid, cargo: { ...load.cargo }, risk: true }), null);
+}
+function padLine(p: (text: string, role?: string, cls?: string) => void, st: PoliticalState, home: Body, at?: number): void {
+  const pads = home.sectors.filter((q) => q.owner === st.id && q.buildings.launchpad);
+  const good = pads.find((q) => q.index === at && !padIssue(st, home, q)) ?? pads.find((q) => !padIssue(st, home, q));
+  p(good ? `Kalkış: s${good.index} rampası${at !== undefined && at !== good.index ? ' (araç oraya taşınır)' : ''}` : pads.length ? `Kalkış: rampa çalışmıyor: ${padIssue(st, home, pads[0]!)}` : 'Kalkış: rampa yok', 'settle-pad', good ? 'hint' : 'vp-warn');
+}
+
+/** What the trial found: the ship, the way, the reserve, the real price and what each end is left with; then the order itself. */
+function plan(s: HTMLElement, c: SpaceCtx, st: PoliticalState, home: Body, col: Colony, to: Body, fit: FerryFit, load: VoyageLoad, send: (...cmds: Command[]) => boolean): void {
+  const { state } = c;
+  const ui = c.ui.settle;
+  const style = styleOf(st);
+  const look = { ...fit.t, style };
+  const q = spaceStats(look);
+  const box = el(s, 'section', 'mine-compare', '', 'settle-plan');
+  const p = (text: string, role = '', cls = 'hint') => el(box, 'small', cls, text, role);
+  const probe = isProbe(ui.job);
+  p(`✓ ${TEMPLATE_LABEL[fit.t.id]} · yol ${span(fit.hours)}${fit.waitH > 0 ? ` · uygun pencere ${span(fit.waitH)} sonra: araç o zamana kadar evde bekler` : ''} · ${ui.job === 'orbit' ? 'yörüngede' : 'inişten sonra'} ${num(fit.leftKg)} kg itici kalır`, 'settle-trial', 'sp-ok');
+  if (probe) probeLines(p, state, ui.job, q, home, to, fit.hours / 24);
+  else p('Tek yön: bu gemi geri dönmez.', 'settle-oneway', 'vp-warn');
+  if (load.folk) {
+    const days = lifeDaysOf(q.lifeDays, mouths({ crew: 0, folk: load.folk, living: q.living }), load);
+    p(`Yaşam desteği ${num(days)} gün, yol ${num(fit.hours / 24, 1)} gün: yedek ${num(days - fit.hours / 24)} gün`, 'settle-life');
+    const all = mouths({ crew: 0, folk: load.folk, living: q.living }) * q.lifeDays;
+    p(`Evden: ${load.folk} kişi · kabin için ${kgText(all * RATION_KG)} besin ve ${kgText(cabinLiquidKg(all))} sıvı (${num(all)} kişi-gün; döngü sıvının beşte dördünü geri kazanır)${q.living ? ', canlı gemininki içinde' : ''} · ambara ${[larderText(load), loadText(load.cargo)].filter(Boolean).join(' · ') || 'yük yok'}`, 'settle-from');
+  } else if (!probe) p(`Evden: ${packText(load)}${q.living ? ` · canlı geminin kendisi için ${kgText(q.storesKg)} besin ve sıvı` : ''}`, 'settle-from');
+  const people = aboardKg({ crew: 0, folk: load.folk, living: q.living }, q.lifeDays);
+  p(`Kalkışta ağırlık: gemi ${kgText(q.dryKg)} · itici ${kgText(q.tankKg)} · ${load.folk ? `${load.folk} yolcu ${kgText(load.folk * FOLK_KG)} · ` : ''}${people ? `kabin kumanyası ${kgText(people - load.folk * FOLK_KG)} · ` : ''}ambar ${kgText(holdKg({ cargo: load.cargo, larder: { food: load.food, liquid: load.liquid } }))}`, 'settle-mass');
+  const there = colonyOf(st, to.id);
+  if (!probe) p(there ? `Orada bugün: ${kgText(there.food * RATION_KG)} besin, ${kgText(solventKg(there))} sıvı${pairs(load.cargo).map(([m]) => `, ${num(handOf(there, m))} t ${low(m)}`).join('')}` : 'Orada bugün: hiçbir şey yok', 'settle-there');
+  if (!there && ui.job === 'supply') p('Yerleşimciler henüz yolda: bu araç onlardan sonra kalkar, erken varırsa yörüngede bekler.', 'settle-ahead');
+  else if (load.folk && to.orbit?.parentId !== home.id) p('Başka gezegene pencere seyrek açılır: ilk ikmali sefer başlar başlamaz, aynı pencere için hazırlayın.', 'settle-ahead', 'vp-warn');
+  const f = campFig(kitPart(look) ?? undefined);
+  if (f) p(`Kurulum: ${num(f.work)} iş-saat; robotlar${load.folk ? ` ve ${load.folk} kişi` : ''} ile en az ${span(f.work / (f.hands + load.folk))}, enerji azsa daha uzun`, 'settle-setup');
+  const shops = spaceSites(st, home, col, q.cost, style);
+  const shop = shops.find((x) => !x.shopIssue);
+  p(shop ? `Yapım: s${shop.sector} tesisi` : `Yapım: ${shops[0]?.shopIssue ?? 'tesis yok'}`, 'settle-shop', shop ? 'hint' : 'vp-warn');
+  padLine(p, st, home);
+  costRow(box, `${probe ? 'Sonda' : 'Gemi'} (${num(q.work)} iş-saat, ${num(q.tankKg / 1000)} t itici)`, q.cost, col.stock, 'settle-cost');
+  const name = `${JOB_LABEL[ui.job]} ${probe ? 'sondası' : 'gemisi'} ${fit.size + 1}`;
+  const same = allDesigns(st.vehicles!).find((b) => b.cls === 'space' && b.tpl === fit.t.id && b.style === style && JSON.stringify([b.parts, b.pieces?.map((x) => x.part)]) === JSON.stringify([fit.t.parts, fit.t.pieces?.map((x) => x.part)]));
+  agree(s, box, c, to, () => {
     const taken = new Set(allDesigns(st.vehicles!).map((b) => b.name.toLowerCase()));
     let label = name;
     for (let k = 2; taken.has(label.toLowerCase()); k++) label = `${name} · ${k}`;
     const design: Command = { type: 'vehicle', op: 'design', name: label, cls: 'space', role: 'scout', parts: { ...fit.t.parts }, ...(fit.t.mats ? { mats: { ...fit.t.mats } } : {}), tpl: fit.t.id, ...(fit.t.pieces ? { pieces: structuredClone(fit.t.pieces) } : {}) } as Command;
-    const start: Command = { type: 'voyage', op: 'start', job: ui.job, from: home.id, to: to.id, bp: same?.id ?? st.vehicles!.nextId, ...(ui.sector === null ? {} : { sector: ui.sector }), folk: load.folk, food: load.food, liquid: load.liquid, cargo: { ...load.cargo }, risk: true };
-    if (send(...(same ? [start] : [design, start]))) Object.assign(ui, newSettleUi(), { open: true });
-    c.rerender();
-  }, 'settle-start', ui.job === 'supply' && !load.folk && !load.food && !load.liquid && !pairs(load.cargo).length ? 'yük boş: orada her şey dolu, isterseniz yükü elle artırın' : ui.risk ? null : 'önce riski onaylayın');
+    const start: Command = { type: 'voyage', op: 'start', job: ui.job, from: home.id, to: to.id, bp: same?.id ?? st.vehicles!.nextId, ...(ui.sector === null || ui.job === 'orbit' ? {} : { sector: ui.sector }), folk: load.folk, food: load.food, liquid: load.liquid, cargo: { ...load.cargo }, risk: true };
+    return send(...(same ? [start] : [design, start]));
+  }, ui.job === 'supply' && !load.folk && !load.food && !load.liquid && !pairs(load.cargo).length ? 'yük boş: orada her şey dolu, isterseniz yükü elle artırın' : null);
 }
 function close(s: HTMLElement, ui: SettleUi, again: () => void): void {
   button(s, 'Vazgeç', 'Formu kapat', () => {

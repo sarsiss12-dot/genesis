@@ -10,14 +10,15 @@ import { morphChildren } from './morph';
  * an existing game method or command; nothing here changes the simulation.
  */
 import { isOcean } from '../sim/coords';
-import { BUILDING_FUNCTION, deepDepth, LAYER_LABEL, unitStateText } from './labels';
+import { BODY_KIND_LABEL, BUILDING_FUNCTION, deepDepth, LAYER_LABEL, unitStateText } from './labels';
 import { depositKnowledge, depositText, oreKnowledge } from '../sim/knowledge';
 import { veinOf } from '../sim/veins';
 import { oreShort } from './oreCard';
 import { SPEEDS, TICK_SECONDS } from '../sim/constants';
 import { claimOn, claimPreview } from '../sim/claim';
 import { isKnown } from '../sim/explore';
-import { colonyFlows, colonyOf } from '../sim/life';
+import { colonyFlows, colonyOf, homeColony } from '../sim/life';
+import { familyName } from '../sim/smallBodies';
 import { deepScanLock, gridAccess, MATERIAL_LABEL } from '../sim/economy';
 import { complexLabel } from '../sim/macro';
 import { orderEta, TilePanel } from './tilePanel';
@@ -40,7 +41,10 @@ import { surveyDone } from '../sim/economy';
 import { cleanPins, loadPins, ownUnits, savePins, togglePin, UNIT_LABEL, worldKey } from './pins';
 import type { Envelope } from '../sim/commands';
 import { assignCandidates } from '../sim/assign';
+import { errandKey, renderErrands, tripLink, tripOf } from './errandPanel';
 import { costRow, goTo } from './materialLink';
+import { SKY_LABEL, skyLevel } from '../sim/sky';
+import type { Job } from '../sim/voyages';
 import { newUnitsUi, renderUnitsDrawer, unitsSig, type UnitsUi } from './unitsDrawer';
 import { powerMode } from '../sim/spaceflight';
 import { layoutSystem, renderTime } from './scale';
@@ -661,12 +665,16 @@ export class Hud {
   }
 
   /** KOLONİ-1: settlements and voyages, with what the way there started from already chosen. */
-  openSettle(w: { bodyId?: number; sector?: number; job?: 'settle' | 'post' | 'supply' } = {}): void {
+  openSettle(w: { bodyId?: number; sector?: number; job?: Job; voyage?: number } = {}): void {
     const { space } = this.vehicleUi;
     space.mine.open = false;
     space.settle.open = true;
-    if (w.bodyId !== undefined) Object.assign(space.settle, newSettleUi(), { open: true, form: true, job: w.job ?? 'settle', to: w.bodyId, sector: w.sector ?? null });
+    if (w.bodyId !== undefined) Object.assign(space.settle, newSettleUi(), { open: true, form: true, pinned: true, job: w.job ?? 'settle', to: w.bodyId, sector: w.sector ?? null });
+    else if (w.voyage !== undefined) Object.assign(space.settle, newSettleUi(), { open: true, show: w.voyage });
     this.openSpace();
+    // A card that was asked for by name begins at its own first line.
+    if (w.bodyId !== undefined) this.modPanel.querySelector('[data-role="settle-form"]')?.scrollIntoView({ block: 'start' });
+    else if (w.voyage !== undefined) this.modPanel.querySelector(`[data-role="voyage"][data-voyage="${w.voyage}"]`)?.scrollIntoView({ block: 'start' });
   }
 
   /** K2-2: an outpost on a neighbouring free tile: price and time before the tap, progress and cancel after it. */
@@ -933,9 +941,11 @@ export class Hud {
       return;
     }
     this.cardEl.classList.remove('units-drawer');
-    const show = !!p && !detailsOpen && !crowded && p.kind !== 'body';
-    // The own tile under the selection (a complex or a group on it counts as its tile).
     const meSt = s.states.find((x) => x.id === g.player);
+    // KOLONİ-1.1: a picked body has a card too, once this state has seen it: what can be done with it.
+    const globe = p?.kind === 'body' && meSt?.sky ? s.bodies.find((b) => b.id === p.bodyId && b.kind !== 'star' && skyLevel(meSt, b) > 0) : undefined;
+    const show = !!p && !detailsOpen && !crowded && (p.kind !== 'body' || !!globe);
+    // The own tile under the selection (a complex or a group on it counts as its tile).
     const at = !p || p.kind === 'unit' || p.kind === 'body' ? null : { bodyId: p.bodyId, index: p.kind === 'sector' ? p.index : p.sector };
     const own = at && meSt?.life && s.bodies.find((b) => b.id === at.bodyId)?.sectors[at.index]?.owner === g.player ? at : null;
     if (!pt) {
@@ -949,7 +959,7 @@ export class Hud {
     const probe = p?.kind === 'unit' ? s.units.find((u) => u.id === p.unitId && u.owner === g.player && u.spaceflight) : undefined;
     const probeBody = probe && s.bodies.find((b) => b.id === probe.bodyId);
     const flight = probe?.spaceflight;
-    const flightKey = flight ? `${flight.ascentS !== undefined}:${!!flight.impact}:${!!flight.burn}:${!!flight.plan}:${probe.bodyId}:${flight.mission?.nodes.length}:${!!flight.land}:${flight.landed ? `${flight.landed.sector}${mineKey(probe, meSt)}` : ''}:${flight.result?.tick}:${flight.powerWh === undefined ? '' : powerMode(flight)}:${meSt?.research?.done.includes('C_ORBIT')}` : String(Math.floor(s.tick / 60));
+    const flightKey = flight ? `${flight.ascentS !== undefined}:${!!flight.impact}:${!!flight.burn}:${!!flight.plan}:${probe.bodyId}:${flight.mission?.nodes.length}:${!!flight.land}:${flight.landed ? `${flight.landed.sector}${mineKey(probe, meSt)}` : ''}:${flight.result?.tick}:${flight.powerWh === undefined ? '' : powerMode(flight)}:${meSt?.research?.done.includes('C_ORBIT')}:${meSt?.voyages?.find((r) => r.craft === probe.id)?.note ?? ''}` : `${Math.floor(s.tick / 60)}:${p && p.kind !== 'unit' ? errandKey(s, meSt, s.bodies.find((b) => b.id === p.bodyId)) : ''}`;
     const key = show ? `${JSON.stringify(p)}:${flightKey}:${g.selectedUnit}:${this.overlays.survey}${g.viewLayer}${this.vehicleUi.space.settle.leave ?? ''}:${own ? this.tile.key(own.bodyId, own.index) : ''}` : '';
     if (show && probe && probeBody) {
       const telemetry = this.cardEl.querySelector<HTMLElement>('[data-role="probe-telemetry"]');
@@ -976,6 +986,17 @@ export class Hud {
     }, head, 'close');
     close.classList.add('close');
     const line = (t: string, cls?: string) => c.appendChild(el('p', cls, t));
+    if (globe && meSt) {
+      const lv = skyLevel(meSt, globe);
+      head.prepend(el('strong', undefined, lv === 1 ? 'Bilinmeyen uydu' : globe.name));
+      line(lv === 1 ? 'Karanlık silüet: kütlesi ve yörüngesi bilinmiyor' : `${lv >= 3 && isSmall(globe) ? familyName(globe) : BODY_KIND_LABEL[globe.kind]} · ${SKY_LABEL[lv as 2 | 3 | 4]}`, 'hint').dataset.role = 'card-body';
+      renderErrands(c, s, meSt, globe);
+      const acts = c.appendChild(el('div', 'card-acts'));
+      this.btn('Gökyüzü ›', 'Bilinenler ve gözlem', () => g.toSky(globe.id), acts).dataset.role = 'card-sky';
+      this.btn('Ayrıntı', 'Ayrıntı', () => g.showDetails(p), acts).dataset.role = 'card-details';
+      this.cardEl.scrollTop = scroll;
+      return;
+    }
     if (p.kind === 'unit') {
       const u = s.units.find((x) => x.id === p.unitId);
       // Gone (lost, or taken into the yard after its landing): no empty card stays behind.
@@ -986,6 +1007,14 @@ export class Hud {
       const body = s.bodies.find((b) => b.id === u.bodyId);
       head.prepend(el('strong', undefined, u.spaceflight ? craftName(u) : `${UNIT_LABEL[u.kind]} #${u.id}`));
       if (probe && probeBody) {
+        // KOLONİ-1.1: from the craft to the task it is on, or to what its place offers next.
+        const r = meSt && tripOf(meSt, probe.id);
+        if (r) {
+          const row = c.appendChild(el('div', 'errand-now'));
+          row.dataset.role = 'card-trip';
+          tripLink(row, s, r);
+          row.appendChild(el('small', r.wait ? 'vp-warn' : 'hint', `${r.wait ? '⚠ ' : '▸ '}${r.note ?? 'başlıyor'}`));
+        } else if (probeBody.kind !== 'star' && meSt?.sky) this.btn(`${probeBody.name} görevleri ›`, `${probeBody.name} için yapılabilecek işler`, () => goTo({ to: 'body', bodyId: probeBody.id }), c).dataset.role = 'card-errands';
         renderOrbitCard(c, s, g.player, probeBody, probe, (env) => g.submit(env), (ids) => this.showWay(ids));
         return;
       }
@@ -1199,15 +1228,13 @@ export class Hud {
       if (isSmall(body)) {
         const lodes = lodesAt(s, me, body, sec.index).slice(0, 4);
         line(lodes.length ? lodes.map(lodeText).join('\n') : signText(s, me, body) ?? 'Cevheri bilinmiyor: bir araç yörüngeden belirti arar, türü ve miktarı yerinde okunur.', 'hint').dataset.role = 'card-stone-ore';
-        this.btn('Maden görevi ›', 'Bu gövdeye maden görevi', () => this.openMines(body.id), c).dataset.role = 'card-mine';
       }
       // KOLONİ-1: how this people would do here; on an own tile with a kit, its orders.
       if (me && known && sec.owner === g.player && sec.camp) kitRow(c, s, me, body, sec.index, this.vehicleUi.space.settle, () => this.refresh(true), (cmd) => g.submit({ issuer: g.player, cmd }));
       const site = me && known && sec.owner === null ? tileSettle(s, me, body, sec.index) : null;
-      if (site) {
-        line(site.text, site.no ? 'vp-warn' : 'hint').dataset.role = 'card-settle-fit';
-        this.btn('Yerleşim seferi ›', 'Bu karoya yerleşim veya karakol seferi hazırla', () => this.openSettle({ bodyId: body.id, sector: sec.index }), c).dataset.role = 'card-settle';
-      }
+      if (site) line(site.text, site.no ? 'vp-warn' : 'hint').dataset.role = 'card-settle-fit';
+      // KOLONİ-1.1: away from home a tile offers the jobs of its body, this tile chosen where a tile is.
+      if (me?.sky && homeColony(s, me)?.bodyId !== body.id) renderErrands(c, s, me, body, site && !site.no ? { sector: sec.index } : {});
     }
     const more = this.btn('Ayrıntı', 'Ayrıntı', () => g.showDetails(own ? { kind: 'sector', bodyId: own.bodyId, index: own.index } : p), c);
     more.dataset.role = 'card-details';

@@ -3,6 +3,7 @@
  * assembly, ready craft, launch order, flight. Every step says what is missing and leads there. The research card, the
  * tile card, the vehicle and unit lists all open this one screen. Only ordinary commands leave it.
  */
+import { tripLink, tripOf } from './errandPanel';
 import { newSettleUi, renderSettle, settleHint, type SettleUi } from './settlePanel';
 import { validateCommand, type Command, type Envelope } from '../sim/commands';
 import { isOcean } from '../sim/coords';
@@ -133,6 +134,7 @@ export function renderSpace(panel: HTMLElement, c: SpaceCtx): void {
       if (!at) continue;
       const row = el(s, 'div', 'lp-row sp-craft', '', 'space-flight');
       el(row, 'b', '', craftName(u));
+      trip(row, state, st, u.id);
       el(row, 'span', '', `${at.name} · ${probeStatus(u, at)} · ${workLine(u)}`);
       el(row, 'small', 'hint', energyLine(u, state));
       const alive = lifeLine(u);
@@ -141,6 +143,12 @@ export function renderSpace(panel: HTMLElement, c: SpaceCtx): void {
       button(row, 'Uçuş kartı ›', `Sonda ${u.id}: konum, yakıt, enerji ve manevra`, () => c.focus(u.id), 'space-open');
     }
   }
+}
+
+/** KOLONİ-1.1: what works for a trip leads to the card of that trip. */
+function trip(row: HTMLElement, state: GameState, st: PoliticalState, craft: Id, bp?: Id): void {
+  const r = tripOf(st, craft, bp);
+  if (r) tripLink(row, state, r);
 }
 
 function research(root: HTMLElement, st: PoliticalState, known: boolean): void {
@@ -356,11 +364,12 @@ function works(root: HTMLElement, state: GameState, st: PoliticalState, body: Bo
   const row = el(s, 'div', 'lp-row');
   button(row, site ? `Üret (s${site.sector})` : 'Üret', `${plan.name} için montaj emri ver`, () => send(cmd), 'space-build', why);
   if (why) el(row, 'small', 'vp-warn', why, 'space-build-why');
-  for (const o of list) order(s, body, col, o, send);
+  for (const o of list) order(s, state, st, body, col, o, send);
 }
 const short = (m: Material, t: number): string => `${MATERIAL_LABEL[m].toLocaleLowerCase('tr')} ${t} t`;
-function order(s: HTMLElement, body: Body, col: Colony, o: YardOrder, send: (c: Command) => void): void {
+function order(s: HTMLElement, state: GameState, st: PoliticalState, body: Body, col: Colony, o: YardOrder, send: (c: Command) => void): void {
   const row = el(s, 'div', 'lp-row sp-craft', '', 'space-order');
+  trip(row, state, st, o.id, o.craft?.bp);
   el(row, 'b', '', `${o.craft ? `${o.craft.name} r${o.craft.rev}` : FIRST_PROBE}${o.refit ? ' · yenileme' : ''} · s${o.sector}`);
   const bar = el(row, 'progress');
   bar.max = o.need;
@@ -466,6 +475,7 @@ function ready(s: HTMLElement, c: SpaceCtx, st: PoliticalState, body: Body, col:
   const row = el(s, 'div', 'lp-row sp-craft', '', 'space-craft');
   const at = { type: 'space' as const, bodyId: body.id, craft: r.id };
   el(row, 'b', '', `${r.craft ? `${r.craft.name} r${r.craft.rev}` : FIRST_PROBE} #${r.id}`);
+  trip(row, state, st, r.id);
   if (r.move) {
     el(row, 'span', '', `s${r.move.to} sektörüne taşınıyor: ${hours((r.move.at - state.tick) / 60)}`);
     return;

@@ -59,10 +59,10 @@ export async function runKolNat(browser, baseUrl, outDir, check) {
       }
       await page.evaluate((id) => window.__genesis.game.toSky(id), moon);
       await page.waitForTimeout(300);
-      await role('sky-settle').tap();
+      await page.locator('[data-role="errand"][data-job="settle"]').tap();
       await role('settle-form').waitFor();
       const early = await text('settle-fit');
-      say('the sky card leads to the voyage form with this body chosen', (await page.locator(`[data-role="settle-target"][data-body="${moon}"].active`).count()) === 1, early);
+      say('the sky card leads to the voyage form with this body chosen', (await text('task-title')).includes(await run(`return g.state.bodies.find((x) => x.id === ${moon}).name`)) && /Yerleşim/.test(await text('task-title')), `${await text('task-title')} | ${early}`);
       say('what was not measured is called unknown, and missing technology leads to the tree', /Bilinmiyor|Kapalı|Doğal|uygun değil/.test(early) && (await run(`return ${done('A_EXOBIO')}`) || /Kilitli/.test(await text('settle-locked'))), `${early} | ${await text('settle-why')} | ${await text('settle-locked')}`);
       await shot('n1-early');
       await until('orbit', done('C_ORBIT'), 40);
@@ -273,7 +273,7 @@ export async function runKol(browser, baseUrl, outDir, check) {
       // A free tile of the same body: how the people would do there, and the way to a voyage.
       await page.evaluate((id) => { const g = window.__genesis.game; const b = g.state.bodies.find((x) => x.id === id); const s = b.sectors.find((q) => q.owner === null && (g.state.states.find((x) => x.id === g.player).known?.[id] ?? []).includes(q.index)); if (s) { g.selection = { kind: 'sector', bodyId: id, index: s.index }; g.hudUi.cardKey = ''; g.hudUi.renderCard(); } }, moon);
       await page.waitForTimeout(300);
-      if (await role('card-settle').count()) {
+      if (await page.locator('#card [data-role="card-settle-fit"]').count()) {
         say('a free tile tells whether people could live there', /habitat|uyumlu|uygun değil/.test(await text('card-settle-fit')), await text('card-settle-fit'));
         await shot('f6-free-tile');
       }

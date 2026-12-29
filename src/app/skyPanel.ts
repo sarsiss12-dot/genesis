@@ -7,7 +7,6 @@
  */
 import type { Command } from '../sim/commands';
 import type { WeatherKind } from '../sim/ecology';
-import { homeColony } from '../sim/life';
 import { fitKnown, FIT } from '../sim/fits';
 import { bodyPositions, timeAt } from '../sim/orbit';
 import { POOL_LABEL, TECH } from '../sim/research';
@@ -20,6 +19,7 @@ import { icon } from './icons';
 import { isSmall } from '../sim/approach';
 import { familyName, ROCK_LABEL } from '../sim/smallBodies';
 import { BODY_KIND_LABEL } from './labels';
+import { renderErrands } from './errandPanel';
 import { goTo } from './materialLink';
 import { layoutSystem, renderTime } from './scale';
 import { knownLayout } from './skySpot';
@@ -369,6 +369,8 @@ function targetCard(box: HTMLElement, state: GameState, st: PoliticalState, b: B
     }
     if (t.gain) card.appendChild(el('p', 'hint', `Bu adım bir kez verir: ${gainText(t.gain)} bilim.`)).dataset.role = 'sky-gain';
   }
+  // KOLONİ-1.1: what can be done with it, above the figures: they are long.
+  renderErrands(card, state, st, b, { sky: true });
   // What is known, and what no telescope can tell.
   const dl = card.appendChild(el('dl', 'sky-facts'));
   dl.dataset.role = 'sky-facts';
@@ -402,8 +404,6 @@ function targetCard(box: HTMLElement, state: GameState, st: PoliticalState, b: B
   }
   if (t) card.appendChild(el('p', 'hint', isSmall(b) ? 'Yapısı ancak sınıf olarak okunur: hangi karoda ne kadar cevher olduğunu yerinde tarama söyler.' : 'Yatak, canlı ve arazi buradan okunamaz: yerinde numune gerekir.')).dataset.role = 'sky-limit';
   if (lv >= 3 && b.kind !== 'star') a.btn('Haritada göster', `${b.name} cismine git`, () => goTo({ to: 'body', bodyId: b.id }), card, 'sky-map');
-  if (lv >= 3 && b.kind !== 'star' && st.life && homeColony(state, st)?.bodyId !== b.id) a.btn('Yerleşim ›', `${b.name}: yaşanır mı, sefer hazırla`, () => goTo({ to: 'settle', bodyId: b.id }), card, 'sky-settle');
-  if (lv >= 3 && isSmall(b)) a.btn('Maden görevi ›', `${b.name} için maden görevi kur`, () => goTo({ to: 'mine', bodyId: b.id }), card, 'sky-mine');
 }
 
 function sitesCard(box: HTMLElement, state: GameState, st: PoliticalState, u: SkyUi, rep: SkyReport, a: Acts): void {

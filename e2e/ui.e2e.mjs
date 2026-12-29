@@ -27,6 +27,7 @@ import { runYersecB, runYersecC, runYersecD, runYersecE } from './yersec.e2e.mjs
 import { runAst, runAstNat } from './ast.e2e.mjs';
 import { runAst11 } from './ast11.e2e.mjs';
 import { runKol, runKolNat } from './kol.e2e.mjs';
+import { runGor, runGorNat } from './gor.e2e.mjs';
 import { runOrbit } from './yorunge.e2e.mjs';
 import { runUza1, runUza1b, runUza1c, runUza1d, runUzaNat } from './uza1.e2e.mjs';
 import { runL11 } from './l11.e2e.mjs';
@@ -281,6 +282,8 @@ export async function runUi(baseUrl, outDir) {
     // KOLONİ-1: from an ordinary start to people living on a moon; and the pieces of its screen.
     kolnat: () => runKolNat(browser, baseUrl, outDir, check),
     kol: () => runKol(browser, baseUrl, outDir, check),
+    gornat: () => runGorNat(browser, baseUrl, outDir, check),
+    gor: () => runGor(browser, baseUrl, outDir, check),
   };
   const only = process.env.UI_PART?.split(',');
   try {

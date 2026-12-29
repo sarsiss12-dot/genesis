@@ -86,9 +86,9 @@ export async function runAstNat(browser, baseUrl, outDir, check) {
       await page.waitForTimeout(300);
       await shot('n2-sky-measured');
       const card = (await role('sky-card').innerText()).replace(/\s+/g, ' ');
-      say('its orbit is measured; the card tells what it is and leads to the mining screen', /asteroit/.test(card) && (await role('sky-mine').count()) === 1, card.slice(0, 260));
+      say('its orbit is measured; the card tells what it is and leads to the mining screen', /asteroit/.test(card) && (await page.locator('[data-role="errand"][data-job="mine"]').count()) === 1, card.slice(0, 260));
       say('and says that ore is not read from here', /yerinde/.test(await text('sky-limit')), await text('sky-limit'));
-      await role('sky-mine').tap();
+      await page.locator('[data-role="errand"][data-job="mine"]').tap();
       await role('mines-form').waitFor();
       const name = await run(`return ${stone}.name`);
       say('the way there opens the form with this stone chosen', (await page.locator('[data-role="mines-target"].active').innerText()) === name, await text('mines-about'));
@@ -289,7 +289,7 @@ export async function runAst(browser, baseUrl, outDir, check) {
       const card = (await page.locator('#card').innerText()).replace(/\s+/g, ' ');
       say('its card tells of no air, sea or people', !/okyanus|biyosfer|nüfus \d/i.test(card), card.slice(0, 260));
       await shot('a3-tile');
-      await role('card-mine').tap();
+      await page.locator('#card [data-role="errand"][data-job="mine"]').tap();
       say('and leads to the mining screen of this stone', (await role('mines-body').inputValue().catch(() => '')) === String(w.stone) || (await page.locator('#module-panel').innerText()).includes(w.name), w.name);
       await run('g.hudUi.openModule(null)');
       await page.waitForTimeout(200);

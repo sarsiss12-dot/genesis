@@ -142,5 +142,5 @@ export function sites(state: GameState, st: PoliticalState, body: Body, part: st
   return body.sectors.map((q) => siteLook(state, st, body, q.index, part, sight)).filter((s) => !s.no).map((s) => ({ s, m: mark(s) })).sort((a, b) => b.m - a.m || a.s.sector - b.s.sector).map((x) => x.s);
 }
 /** Whether a body can be a target at all: solid ground, its orbit measured; small ones only for outposts. */
-export const targetIssue = (st: PoliticalState, body: Body, job: 'settle' | 'post' | 'supply'): string | null =>
-  body.kind === 'star' ? 'yıldıza inilmez' : skyLevel(st, body) < 3 ? 'yörüngesi ölçülmedi: gözlemevi veya yakın geçiş gerekir' : body.surfaceKind === 'gas' ? 'katı yüzey yok' : job === 'settle' && isSmall(body) ? 'küçük gövdede insanlı yerleşim kurulmaz: karakol kiti kurun' : null;
+export const targetIssue = (st: PoliticalState, body: Body, job: 'settle' | 'post' | 'supply' | 'orbit' | 'land'): string | null =>
+  body.kind === 'star' ? 'yıldıza inilmez' : skyLevel(st, body) < 3 ? 'yörüngesi ölçülmedi: gözlemevi veya yakın geçiş gerekir' : body.surfaceKind === 'gas' && job !== 'orbit' ? 'katı yüzey yok' : job === 'settle' && isSmall(body) ? 'küçük gövdede insanlı yerleşim kurulmaz: karakol kiti kurun' : null;
