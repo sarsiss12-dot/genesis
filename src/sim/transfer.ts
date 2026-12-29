@@ -306,16 +306,73 @@ class Planner {
     return [t, t + o.periodS].map((x) => ({ t: x - lead, along })).filter((x) => x.t >= f.t + TICK_SECONDS);
   }
 
+  /**
+   * KOLONİ-1.1: the way out for a heavy ship in two burns. An engine that burns for a quarter of the orbit loses a third of its work
+   * to gravity; one that first lifts the far end of the orbit and burns again where it comes round close by loses a tenth of that.
+   * The first burn takes half, the second is really flown and moved until the ship leaves its body as the way to the target wants it.
+   */
+  heave(f: Fly, d: { t: number; along: number }, over: Well, target: Well, t2: number, most: number): [Draft, Draft] | null {
+    const { gm } = f.well;
+    const o = flightOrbit(f.s, gm);
+    if (!o?.periodS || o.eccentricity > 0.05) return null;
+    const turn = o.direction < 0 ? -1 : 1;
+    const r = size(f.s.position);
+    const lift = d.along / 2;
+    const v = size(f.s.velocity) + lift;
+    const a = 1 / (2 / r - (v * v) / gm);
+    if (!(a > 0) || 2 * a - r > 0.5 * f.well.soiKm) return null;
+    // Each burn has its middle at the low point; the ellipse brings the ship back there after one turn.
+    const lap = TAU * Math.sqrt((a * a * a) / gm);
+    const mid = d.t + burnS(f.s, d.along) / 2;
+    const b1 = burnS(f.s, lift);
+    let t = mid - lap - b1 / 2;
+    while (t < f.t + LEAD_S) t += o.periodS;
+    // How long after the first burn begins the ship is really lowest again: read off its flight, which no formula for a kick gives.
+    const up = this.fly(f, [{ t, along: lift, out: 0, at: f.well.id }], t + b1 + 2 * TICK_SECONDS);
+    const turned = up && up.well === f.well && !up.s.burn ? flightOrbit(up.s, gm) : null;
+    if (!up || !turned?.periodS) return null;
+    const high = (x: number) => size(coast(up.s.position, up.s.velocity, gm, x)?.position ?? { x: 1e12, y: 0 });
+    let [lo, hi] = [0.8 * turned.periodS, 1.1 * turned.periodS];
+    for (let k = 0; k < 40; k++) {
+      const [x, y] = [lo + (hi - lo) / 3, hi - (hi - lo) / 3];
+      if (high(x) < high(y)) hi = y;
+      else lo = x;
+    }
+    const low = up.t - t + (lo + hi) / 2;
+    let along = d.along - lift;
+    const both = (): [Draft, Draft] => [{ t, along: lift, out: 0, at: f.well.id }, { t: t + low - burnS(up.s, along) / 2, along, out: 0, at: f.well.id }];
+    for (let k = 0; k < 24; k++) {
+      if (lift + along > most || t < f.t + TICK_SECONDS) return null;
+      const n = both();
+      const e = this.fly(f, n, t2, (y) => y.well === over);
+      if (!e || e.well !== over || e.t > t2 - 3600) {
+        along += 0.08;
+        continue;
+      }
+      const l = lambert(e.s.position, wellMotion(target, t2).position, t2 - e.t, over.gm, cross(e.s.position, e.s.velocity) < 0 ? -1 : 1);
+      if (!l) return null;
+      const own = wellMotion(f.well, e.t).velocity;
+      const want = minus(l.v1, own);
+      const got = minus(e.s.velocity, own);
+      if (size(minus(want, got)) < 2e-3) return n;
+      along += Math.max(-0.2, Math.min(0.2, (dot(want, want) - dot(got, got)) / (2 * (v + along))));
+      // Both burns go round the body together: the parking orbit is a circle.
+      t += turnDiff(atan2Turns(want.y, want.x), atan2Turns(got.y, got.x)) * turn * o.periodS;
+      if (t < f.t + LEAD_S) t += o.periodS;
+    }
+    return null;
+  }
+
   /** Aims a flight that passes a moving body so that its lowest point there lies at `rp`, then brakes. */
-  arrive(f: Fly, first: (x: [number, number]) => Draft, x0: [number, number], step: [number, number], limit: [number, number], to: Well, t2: number, rp: number, wayIn: Vec2, top?: number): { nodes: Draft[]; end: Fly } | null {
+  arrive(f: Fly, first: (x: [number, number]) => Draft | Draft[], x0: [number, number], step: [number, number], limit: [number, number], to: Well, t2: number, rp: number, wayIn: Vec2, top?: number): { nodes: Draft[]; end: Fly } | null {
     const vinf = size(wayIn);
     const side = { x: -wayIn.y / vinf, y: wayIn.x / vinf };
     let guess = x0;
     const aim = (b: number): [number, number] | null => {
       const x = this.solve2(guess, step, (y) => {
-        const n = first(y);
-        if (n.t < f.t + TICK_SECONDS) return null;
-        const e = this.fly(f, [n], t2, undefined, to.id);
+        const n = [first(y)].flat();
+        if (n[0]!.t < f.t + TICK_SECONDS) return null;
+        const e = this.fly(f, n, t2, undefined, to.id);
         if (!e || e.s.impact || e.well !== to.up) return null;
         const at = wellMotion(to, e.t).position;
         return { x: e.s.position.x - at.x - b * side.x, y: e.s.position.y - at.y - b * side.y };
@@ -324,7 +381,7 @@ class Planner {
       return x;
     };
     const pass = (x: [number, number]): { f: Fly; q: number } | null => {
-      const e = this.fly(f, [first(x)], t2 + 40 * DAY, (y) => y.well === to && y.s.burn === undefined);
+      const e = this.fly(f, [first(x)].flat(), t2 + 40 * DAY, (y) => y.well === to && y.s.burn === undefined);
       if (!e || e.well !== to) return null;
       return { f: e, q: (cross(e.s.position, e.s.velocity) < 0 ? -1 : 1) * nearest(e.s.position, e.s.velocity, to.gm) };
     };
@@ -346,7 +403,7 @@ class Planner {
         if (Math.sign(p.q) === sign && Math.abs(low - rp) < Math.max(4, 0.01 * rp)) {
           const r = this.round(p.f, top);
           if (!r) break;
-          return { nodes: [first(x), r.node], end: r.end };
+          return { nodes: [...[first(x)].flat(), r.node], end: r.end };
         }
         const o = flightOrbit(p.f.s, to.gm)!;
         const v2 = Math.max(1e-9, 2 * o.specificEnergy);
@@ -785,7 +842,19 @@ export function planMission(f0: Fly, bodies: readonly Body[], to: Well, goal: Go
           return Math.sqrt(dot(vi, vi) + (2 * here.gm) / r0) - v0;
         };
         const list = P.windows(over, (t) => wellMotion(here, t), target, f.t + LEAD_S, span, 72, cost, rp, style, spendable, top);
-        for (const w of distinct(list, span / 60)) {
+        const lap = flightOrbit(f.s, here.gm)?.periodS ?? 0;
+        // A burn that takes more than a tenth of the orbit is flown in two.
+        for (const w of distinct(list, span / 60).slice(0, 3)) {
+          if (w.cost > spendable) break;
+          const kick = P.leave(f, w.t1, minus(w.v1, wellMotion(here, w.t1).velocity))[1];
+          if (!kick || !lap || burnS(f.s, kick.along) < 0.1 * lap) break;
+          const t2 = Math.ceil(w.t2 / TICK_SECONDS) * TICK_SECONDS;
+          const two = P.heave(f, kick, over, target, t2, spendable);
+          if (!two) continue;
+          done = P.arrive(f, (x) => [two[0], { ...two[1], along: two[1].along + x[0], out: x[1] }], [0, 0], [1e-5, 1e-5], [0.2, 0.2], target, t2, rp, minus(w.v2, wellMotion(target, w.t2).velocity), top);
+          if (done) break;
+        }
+        for (const w of done ? [] : distinct(list, span / 60)) {
           if (w.cost > spendable) break;
           // The craft needs hours or days to the edge and comes out beside its body: the way from there is worked out anew
           // and the wanted speed far out corrected, a few times over.
@@ -835,7 +904,7 @@ export function planMission(f0: Fly, bodies: readonly Body[], to: Well, goal: Go
       const need = budget0 - dvOf(f.s);
       return no(`${leg.to.body.name} için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv ${dvOf(f.s).toFixed(1)} km/s${need > 0.01 ? `, yol boyunca ${need.toFixed(1)} km/s harcanır` : ''})`);
     }
-    add(done.nodes, done.end, ['leave', 'capture']);
+    add(done.nodes, done.end, done.nodes.length > 2 ? ['leave', 'leave', 'capture'] : ['leave', 'capture']);
     wide = flightOrbit(f.s, f.well.gm)!.eccentricity > 0.05;
   }
   if (isSmall(to.body)) return finish(f0, f, nodes, goal, legs);

@@ -152,7 +152,8 @@ export function missionDecision(state: GameState, issuer: Id, unit: Unit, cmd: O
     if (typeof goal === 'string') return no(goal);
     if (g.op === 'land') {
       if (g.angle !== goal.angle) return no('iniş yeri değişti: yeniden hesaplayın');
-      const ground = groundIssue(s, body, g.sector!);
+      // On the way to another world most of the propellant is burnt before the legs bear anything: the forecast weighs what is left.
+      const ground = groundIssue(unit.bodyId === body.id || isSmall(body) ? s : { ...s, fuelKg: 0 }, body, g.sector!);
       if (ground) return no(ground);
     }
   }

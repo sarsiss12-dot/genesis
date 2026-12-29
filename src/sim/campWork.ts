@@ -28,9 +28,9 @@ export function lightOn(state: GameState, body: Body, sector: number, tick = sta
 }
 
 /** Permille a set-up kit wears in 24 hours: new parts are due about once a year. */
-const WEAR_DAY = 3;
+export const WEAR_DAY = 3;
 /** From here on it takes a tonne of parts when there is one. */
-const WEAR_SERVICE = 500;
+export const WEAR_SERVICE = 500;
 /** Electricity (Wh) the bench needs for a batch, and what it draws at most (W): the refinery's work, small. */
 export const BENCH_WH = 25_000;
 export const BENCH_W = 3000;

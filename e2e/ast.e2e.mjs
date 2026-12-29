@@ -193,7 +193,7 @@ export const setUp = (page, techs) => page.evaluate((techs) => {
   for (const b of g.state.bodies) if (b.orbit?.parentId === body.id) st.sky[b.id] = { level: 3, progress: 0 };
   const stone = g.state.bodies.find((b) => b.kind === 'asteroid' && b.orbit?.parentId === body.id);
   g.hudUi.openSpace(store.sector);
-  return { stone: stone.id, name: stone.name, home: body.id };
+  return { stone: stone?.id, name: stone?.name, home: body.id };
 }, techs);
 
 export async function runAst(browser, baseUrl, outDir, check) {

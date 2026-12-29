@@ -669,7 +669,8 @@ export class Hud {
     const { space } = this.vehicleUi;
     space.mine.open = false;
     space.settle.open = true;
-    if (w.bodyId !== undefined) Object.assign(space.settle, newSettleUi(), { open: true, form: true, pinned: true, job: w.job ?? 'settle', to: w.bodyId, sector: w.sector ?? null });
+    const { grow, windows } = space.settle;
+    if (w.bodyId !== undefined) Object.assign(space.settle, newSettleUi(), { grow, windows, open: true, form: true, pinned: true, job: w.job ?? 'settle', to: w.bodyId, sector: w.sector ?? null });
     else if (w.voyage !== undefined) Object.assign(space.settle, newSettleUi(), { open: true, show: w.voyage });
     this.openSpace();
     // A card that was asked for by name begins at its own first line.

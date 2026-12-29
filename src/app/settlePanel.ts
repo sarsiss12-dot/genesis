@@ -18,13 +18,17 @@ import { hasTech } from '../sim/researchState';
 import { groundSeen } from '../sim/missionOrders';
 import { settleIssue } from '../sim/settle';
 import { spaceStats } from '../sim/spaceDesign';
-import { handOf, pairs } from '../sim/stores';
+import { claimCost } from '../sim/claim';
+import { handOf, pairs, sumOf } from '../sim/stores';
 import type { Body, Colony, GameState, Id, Material, PoliticalState, Resource, Unit } from '../sim/types';
 import { allDesigns, styleOf } from '../sim/vehicles';
 import { padIssue, spaceSites } from '../sim/yard';
 import { ferryFor, handsFor, isProbe, JOB_LABEL, lifeDaysOf, powerHours, usualLoad, supplied, usualTrip, VOYAGES_MAX, type FerryFit, type Hand, type Job, type Voyage, type VoyageLoad } from '../sim/voyages';
 import { isSmall } from '../sim/approach';
+import { lifelineOf, type Lifeline } from '../sim/lifeline';
+import { wantsOf } from '../sim/larders';
 import { JOB_SIGN, renderStages } from './errandPanel';
+import { renderGrowth, renderLifeline } from './lifePlan';
 import { costRow, goTo, techLink, techLinks } from './materialLink';
 import { campName, campText, colonyView, kgText, larderText, loadText } from './settleView';
 import { buildRow, type SpaceCtx } from './spacePanel';
@@ -48,11 +52,15 @@ export interface SettleUi {
   /** More bodies than the nearest are listed. */
   all: boolean;
   msg: string | null;
-  trial: { key: string; busy?: true; fit?: FerryFit; load?: VoyageLoad; why?: string; hands?: Hand[] } | null;
+  trial: { key: string; busy?: true; fit?: FerryFit; load?: VoyageLoad; why?: string; hands?: Hand[]; life?: Lifeline } | null;
+  /** Settlement whose growth is laid open. */
+  grow: number | null;
+  /** The next supply window of a settlement, worked out by a tap (day it was, null: being worked out). */
+  windows: Record<string, { day: number; life: Lifeline | null }>;
   /** Outpost whose abandoning waits for a second tap. */
   leave: string | null;
 }
-export const newSettleUi = (): SettleUi => ({ open: false, form: false, job: 'settle', to: null, sector: null, load: null, risk: false, pinned: false, show: null, all: false, msg: null, trial: null, leave: null });
+export const newSettleUi = (): SettleUi => ({ open: false, form: false, job: 'settle', to: null, sector: null, load: null, risk: false, pinned: false, show: null, all: false, msg: null, trial: null, grow: null, windows: {}, leave: null });
 
 const el = <K extends keyof HTMLElementTagNameMap>(p: HTMLElement, tag: K, cls = '', text = '', role = ''): HTMLElementTagNameMap[K] => {
   const e = p.appendChild(document.createElement(tag));
@@ -132,9 +140,27 @@ function colony(root: HTMLElement, c: SpaceCtx, st: PoliticalState, x: Colony, s
   const row = el(box, 'div', 'lp-row');
   button(row, 'Karoya git ›', `${body.name} üzerindeki yerleşime git`, () => goTo({ to: 'tile', bodyId: body.id, sector: body.sectors.find((q) => q.owner === viewer && q.camp)?.index ?? body.sectors.find((q) => q.owner === viewer)!.index, layer: 'surface' }), 'colony-go');
   button(row, 'İkmal gönder…', `${body.name} için ikmal seferi kur`, () => {
-    Object.assign(ui, newSettleUi(), { open: true, form: true, job: 'supply', to: body.id });
+    Object.assign(ui, newSettleUi(), { grow: ui.grow, windows: ui.windows, open: true, form: true, job: 'supply', to: body.id });
     c.rerender();
   }, 'colony-supply', (st.voyages?.length ?? 0) >= VOYAGES_MAX ? `en çok ${VOYAGES_MAX} sefer` : null);
+  const home = homeColony(state, st);
+  if (!v.post && home) {
+    const w = ui.windows[body.id];
+    button(row, w?.life === null ? 'Hesaplanıyor…' : w ? 'Pencereyi yenile' : 'Sonraki ikmal ne zaman?', `${body.name} için ilk mümkün ikmali kalkıştan varışa önceden uçur`, () => {
+      ui.windows[body.id] = { day: Math.floor(state.tick / 1440), life: null };
+      c.rerender();
+      setTimeout(() => {
+        ui.windows[body.id] = { day: Math.floor(state.tick / 1440), life: lifelineOf(state, st, findBody(state, home.bodyId)!, body, styleOf(st), null) };
+        c.rerender();
+      }, 40);
+    }, 'colony-window', w?.life === null ? 'hesaplanıyor' : null);
+    if (w?.life) {
+      const old = Math.floor(state.tick / 1440) - w.day;
+      renderLifeline(box, w.life, 'now');
+      if (old > 0) el(box, 'small', 'hint', `Bu hesap ${num(old)} gün önce yapıldı`, 'life-old');
+    }
+    renderGrowth(box, state, st, body, x, ui, () => goTo({ to: 'settle', bodyId: body.id, job: 'settle' }), (cmd) => void send(cmd));
+  }
   for (const q of body.sectors) if (q.owner === viewer && q.camp) kitRow(box, state, st, body, q.index, ui, () => c.rerender(), (cmd) => void send(cmd));
 }
 
@@ -191,6 +217,7 @@ function voyage(root: HTMLElement, c: SpaceCtx, st: PoliticalState, r: Voyage, s
   const unit = state.units.find((u) => u.id === r.craft && u.owner === st.id);
   button(row, 'Seferi bırak', r.away ? 'Seferi iptal et: araç ve yükü bulunduğu yerde size kalır' : 'Seferi iptal et: araç, insanlar ve yük evde kalır', () => void send({ type: 'voyage', op: 'cancel', voyage: r.id }), 'voyage-cancel');
   if (unit) button(row, 'Araca git ›', 'Uçuş kartı', () => c.focus(unit.id), 'voyage-craft');
+  if (to && r.job === 'settle') button(row, 'İkmal hazırla…', `${to.name} yerleşimcileri için ikmal seferi kur`, () => goTo({ to: 'settle', bodyId: to.id, job: 'supply' }), 'voyage-supply', (st.voyages?.length ?? 0) >= VOYAGES_MAX ? `en çok ${VOYAGES_MAX} sefer` : null);
   if (to) button(row, 'Hedef ›', `${to.name} cismine git`, () => goTo({ to: 'body', bodyId: to.id }), 'voyage-body');
 }
 export const packText = (l: VoyageLoad): string =>
@@ -314,7 +341,7 @@ function form(s: HTMLElement, c: SpaceCtx, st: PoliticalState, home: Body, col: 
   }
 
   // 4: who and what goes.
-  const base = ui.load ?? ui.trial?.load ?? usualLoad(state, st, to, ui.job, style, style === 'biological' ? 10_000 : 12_000);
+  const base = ui.load ?? ui.trial?.load ?? usualLoad(state, st, to, ui.job, style, style === 'biological' ? 10_000 : 12_000, home);
   if (!probe) head('Yolcu ve yük', true);
   const set = (l: Partial<VoyageLoad>) => () => {
     ui.load = { ...base, cargo: { ...base.cargo }, ...l };
@@ -338,6 +365,13 @@ function form(s: HTMLElement, c: SpaceCtx, st: PoliticalState, home: Body, col: 
     return set({ cargo: next });
   };
   for (const [m, t] of pairs(base.cargo)) step(MATERIAL_LABEL[m], `${num(t)} t · ${num(handOf(col, m))} t evde`, `settle-cargo-${m}`, cargo(m, t - 1), t < 12 ? cargo(m, t + 1) : null);
+  // What work stands still for there, one tap each.
+  const colThere = ui.job === 'supply' ? colonyOf(st, to.id) : undefined;
+  const lacks = colThere ? pairs(wantsOf(to, colThere, st.id)).filter(([m, t]) => (base.cargo[m] ?? 0) < Math.min(12, t)) : [];
+  if (lacks.length) {
+    const row = el(s, 'div', 'lp-row', 'Orada eksik: ', 'supply-lacks');
+    for (const [m, t] of lacks.slice(0, 5)) button(row, `+ ${num(t)} t ${low(m)}`, `Yüke ${low(m)} ekle`, cargo(m, Math.min(12, t)), 'supply-lack', handOf(col, m) < 1 ? 'evde yok' : null).dataset.mat = m;
+  }
   if (!probe) {
     const add = el(s, 'select', '', '', 'settle-add');
     add.setAttribute('aria-label', 'Yüke malzeme ekle');
@@ -361,6 +395,10 @@ function form(s: HTMLElement, c: SpaceCtx, st: PoliticalState, home: Body, col: 
       const hands = handsFor(state, st, home, to, ui.job, load, ui.sector ?? undefined);
       if (hands.length) Object.assign(ui.trial, { hands, load });
       ui.hand = hands.find((h) => !h.no)?.id ?? null;
+      // Whether those people live until the ship after this one.
+      const first = ui.trial.fit ?? null;
+      const ship = first ?? (ui.hand === null ? null : handShip(state, st, home, hands.find((h) => h.id === ui.hand)!));
+      if (ship && !isProbe(ui.job) && ui.job !== 'post' && (ui.job === 'settle' || colonyOf(st, to.id) || st.voyages?.some((r) => r.to === to.id && r.job === 'settle'))) ui.trial.life = lifelineOf(state, st, home, to, style, { job: ui.job, fit: ship, load });
       ui.risk = false;
       again();
     }, 40);
@@ -389,6 +427,12 @@ function form(s: HTMLElement, c: SpaceCtx, st: PoliticalState, home: Body, col: 
     for (const h of no.slice(0, 3)) el(s, 'small', 'hint', `${h.name} #${h.id} gidemez: ${h.no}`, 'settle-hand-no');
     if (no.length > 3) el(s, 'small', 'hint', `+${no.length - 3} araç daha gidemez`);
   }
+  if (t?.life) {
+    const l = t.life;
+    renderLifeline(s, l, ui.job === 'settle' ? 'settle' : 'supply');
+    const fuller = { food: Math.min(Math.ceil((t.load!.food + l.lack.food) / 100) * 100, Math.floor(col.food)), liquid: Math.min(Math.ceil((t.load!.liquid + l.lack.liquid) / 50) * 50, Math.floor(solventKg(col) / LIQUID_KG)) };
+    if (ui.job === 'supply' && (l.lack.food || l.lack.liquid)) button(el(s, 'div', 'lp-row'), 'Eksiği bu gemiye yüklemeyi dene', 'Kumanya ve sıvıyı ihtiyaca çıkar; gemi kaldıramazsa deneme söyler', set(fuller), 'life-fill', fuller.food <= t.load!.food && fuller.liquid <= t.load!.liquid ? 'evde bu kadar yok' : null);
+  }
   if (hand && t?.load) handPlan(s, c, st, home, col, to, hand, t.load, send);
   else if (t?.fit && t.load) plan(s, c, st, home, col, to, t.fit, t.load, send);
   close(s, ui, again);
@@ -411,7 +455,7 @@ function agree(s: HTMLElement, box: HTMLElement, c: SpaceCtx, to: Body, start: (
   button(go, 'Seferi başlat', `${to.name} seferini başlat`, () => {
     // Once per tap: the form is gone before a second one can land.
     if (!start()) return;
-    Object.assign(ui, newSettleUi(), { open: true });
+    Object.assign(ui, newSettleUi(), { grow: ui.grow, windows: ui.windows, open: true });
     c.rerender();
   }, 'settle-start', no ?? (ui.risk ? null : 'önce riski onaylayın'));
 }
@@ -446,6 +490,11 @@ function handPlan(s: HTMLElement, c: SpaceCtx, st: PoliticalState, home: Body, c
   }
   agree(s, box, c, to, () => send({ type: 'voyage', op: 'start', job: ui.job, from: home.id, to: to.id, bp: craft.bp, craft: h.id, ...(ui.sector === null || ui.job === 'orbit' ? {} : { sector: ui.sector }), folk: load.folk, food: load.food, liquid: load.liquid, cargo: { ...load.cargo }, risk: true }), null);
 }
+/** The ship behind a craft that is there, as the reckoning of its passengers' life wants it. */
+function handShip(state: GameState, st: PoliticalState, home: Body, h: Hand): Pick<FerryFit, 't' | 'hours' | 'waitH'> | null {
+  const look = colonyOf(st, home.id)?.yard?.ready.find((x) => x.id === h.id)?.craft?.look;
+  return look ? { t: look as unknown as FerryFit['t'], hours: h.hours ?? 0, waitH: h.waitH ?? 0 } : null;
+}
 function padLine(p: (text: string, role?: string, cls?: string) => void, st: PoliticalState, home: Body, at?: number): void {
   const pads = home.sectors.filter((q) => q.owner === st.id && q.buildings.launchpad);
   const good = pads.find((q) => q.index === at && !padIssue(st, home, q)) ?? pads.find((q) => !padIssue(st, home, q));
@@ -478,6 +527,7 @@ function plan(s: HTMLElement, c: SpaceCtx, st: PoliticalState, home: Body, col: 
   if (!there && ui.job === 'supply') p('Yerleşimciler henüz yolda: bu araç onlardan sonra kalkar, erken varırsa yörüngede bekler.', 'settle-ahead');
   else if (load.folk && to.orbit?.parentId !== home.id) p('Başka gezegene pencere seyrek açılır: ilk ikmali sefer başlar başlamaz, aynı pencere için hazırlayın.', 'settle-ahead', 'vp-warn');
   const f = campFig(kitPart(look) ?? undefined);
+  if (f?.beds) p(there ? `Bu kit ${f.beds} yatak ve ${f.roomT} t depo ekler: doğuma ve komşu karoya yer açar.` : `İlk kit ${f.beds} yatak ve ${f.roomT} t depo verir; bu ${f.beds} kişiyle doludur. Doğum ve komşu karo (${num(sumOf(claimCost(state, st.id)))} t malzeme) için sonra ikinci bir habitat seferi gerekir.`, 'settle-grow');
   if (f) p(`Kurulum: ${num(f.work)} iş-saat; robotlar${load.folk ? ` ve ${load.folk} kişi` : ''} ile en az ${span(f.work / (f.hands + load.folk))}, enerji azsa daha uzun`, 'settle-setup');
   const shops = spaceSites(st, home, col, q.cost, style);
   const shop = shops.find((x) => !x.shopIssue);
@@ -497,7 +547,7 @@ function plan(s: HTMLElement, c: SpaceCtx, st: PoliticalState, home: Body, col: 
 }
 function close(s: HTMLElement, ui: SettleUi, again: () => void): void {
   button(s, 'Vazgeç', 'Formu kapat', () => {
-    Object.assign(ui, newSettleUi(), { open: true });
+    Object.assign(ui, newSettleUi(), { grow: ui.grow, windows: ui.windows, open: true });
     again();
   }, 'settle-close');
 }

@@ -1,0 +1,113 @@
+land-mek-s0 Planet 1 air0 closed | f8:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.6 km/s) | sup:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 11.9 km/s)
+land-mek-s0 Planet 2 air0 closed | f8:iniş yakıtı yetmiyor | sup:OK s2 left1223
+land-biyo-s0 Planet 2 air0 closed | f8:Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.0 km/s) | sup:iniş yakıtı yetmiyor
+land-mek-s3 Planet 2 air41 open | f8:hava girişi araç için çok sert | sup:OK s7 left8640
+land-mek-s3 Planet 4 air135 closed | f8:yol ~275 gün, yaşam desteği 200 gün: daha çok kumanya gerekir | sup:OK s7 left12440
+land-biyo-s3 Planet 2 air41 open | f8:OK s4 left1261 135g wait288 | sup:OK s7 left4439
+land-biyo-s3 Planet 4 air135 closed | f8:yol ~275 gün, yaşam desteği 200 gün: daha çok kumanya gerekir | sup:yol ~275 gün, yaşam desteği 200 gün: daha çok kumanya gerekir
+land-mek-s6 Planet 1 air0 closed | f8:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.6 km/s) | sup:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 11.9 km/s)
+land-mek-s6 Planet 2 air94 open | f8:OK s3 left1949 138g wait78 | sup:OK s7 left5595
+land-biyo-s6 Planet 1 air0 closed | f8:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.0 km/s) | sup:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.0 km/s)
+land-biyo-s6 Planet 2 air94 open | f8:dönüş yolu haftalarca havaya girip çıkıyor | sup:OK s7 left1584
+land-mek-s9 Planet 2 air0 closed | f8:iniş yakıtı yetmiyor | sup:iniş yakıtı yetmiyor
+land-mek-s9 Planet 4 air45 closed | f8:yol ~275 gün, yaşam desteği 200 gün: daha çok kumanya gerekir | sup:OK s7 left11652
+land-biyo-s9 Planet 2 air0 closed | f8:iniş yakıtı yetmiyor | sup:iniş yakıtı yetmiyor
+land-biyo-s9 Planet 4 air45 closed | f8:yol ~275 gün, yaşam desteği 200 gün: daha çok kumanya gerekir | sup:yol ~275 gün, yaşam desteği 200 gün: daha çok kumanya gerekir
+land-mek-s12 Planet 2 air0 closed | f8:hava yok, paraşüt açılmaz; motorun itkisi bu yerçekimini yenmiyor (9.6 / 12.2 m/s²) | sup:hava yok, paraşüt açılmaz; motorun itkisi bu yerçekimini yenmiyor (9.4 / 12.2 m/s²)
+land-mek-s12 Planet 4 air0 closed | f8:hava yok, paraşüt açılmaz; motorun itkisi bu yerçekimini yenmiyor (7.7 / 8.5 m/s²) | sup:Planet 4 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 12.9 km/s)
+land-biyo-s12 Planet 2 air0 closed | f8:Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.1 km/s) | sup:hava yok, paraşüt açılmaz; motorun itkisi bu yerçekimini yenmiyor (10.9 / 12.2 m/s²)
+land-biyo-s12 Planet 4 air0 closed | f8:iniş yakıtı yetmiyor | sup:iniş yakıtı yetmiyor
+land-mek-s15 Planet 1 air0 closed | f8:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.6 km/s) | sup:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 12.9 km/s)
+land-mek-s15 Planet 2 air0 closed | f8:hava yok, paraşüt açılmaz; motorun itkisi bu yerçekimini yenmiyor (9.4 / 11.7 m/s²) | sup:hava yok, paraşüt açılmaz; motorun itkisi bu yerçekimini yenmiyor (9.3 / 11.7 m/s²)
+land-biyo-s15 Planet 1 air0 closed | f8:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.0 km/s) | sup:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 10.0 km/s)
+land-biyo-s15 Planet 2 air0 closed | f8:Planet 2 çevresinde uzun bir elips yörüngeye kadar yetiyor; iniş için gereken alçak yörüng | sup:hava yok, paraşüt açılmaz; motorun itkisi bu yerçekimini yenmiyor (10.7 / 11.7 m/s²)
+land-mek-s18 Planet 4 air54 closed | f8:yol ~274 gün, yaşam desteği 200 gün: daha çok kumanya gerekir | sup:OK s7 left6709
+land-biyo-s18 Planet 4 air54 closed | f8:yol ~274 gün, yaşam desteği 200 gün: daha çok kumanya gerekir | sup:yol ~274 gün, yaşam desteği 200 gün: daha çok kumanya gerekir
+land-mek-s21 Planet 2 air38 closed | f8:OK s3 left415 136g wait136 | sup:OK s7 left5480
+land-mek-s21 Planet 4 air125 open | f8:yol ~275 gün, yaşam desteği 200 gün: daha çok kumanya gerekir | sup:OK s7 left11182
+land-biyo-s21 Planet 4 air125 open | f8:yol ~275 gün, yaşam desteği 200 gün: daha çok kumanya gerekir | sup:yol ~275 gün, yaşam desteği 200 gün: daha çok kumanya gerekir
+land-mek-s24 Planet 2 air133 closed | f8:OK s3 left2240 138g wait139 | sup:OK s7 left7333
+land-mek-s24 Planet 4 air0 closed | f8:hava yok, paraşüt açılmaz; motorun itkisi bu yerçekimini yenmiyor (8.2 / 11.0 m/s²) | sup:hava yok, paraşüt açılmaz; motorun itkisi bu yerçekimini yenmiyor (8.1 / 11.0 m/s²)
+land-biyo-s24 Planet 4 air0 closed | f8:Planet 4 çevresinde uzun bir elips yörüngeye kadar yetiyor; iniş için gereken alçak yörüng | sup:hava yok, paraşüt açılmaz; motorun itkisi bu yerçekimini yenmiyor (9.2 / 11.0 m/s²)
+land-mek-s27 Planet 4 air96 open | f8:Planet 4 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.3 km/s) | sup:OK s7 left9174
+land-biyo-s27 Planet 4 air96 open | f8:yol ~274 gün, yaşam desteği 200 gün: daha çok kumanya gerekir | sup:yol ~274 gün, yaşam desteği 200 gün: daha çok kumanya gerekir
+land-mek-s30 Planet 4 air0 closed | f8:hava yok, paraşüt açılmaz; motorun itkisi bu yerçekimini yenmiyor (7.1 / 7.7 m/s²) | sup:hava yok, paraşüt açılmaz; motorun itkisi bu yerçekimini yenmiyor (7.0 / 7.7 m/s²)
+land-biyo-s30 Planet 4 air0 closed | f8:iniş yakıtı yetmiyor | sup:iniş yakıtı yetmiyor
+land-mek-s1 Planet 4 air101 open | f8:yol ~274 gün, yaşam desteği 200 gün: daha çok kumanya gerekir | sup:OK s7 left5872
+land-biyo-s1 Planet 4 air101 open | f8:yol ~274 gün, yaşam desteği 200 gün: daha çok kumanya gerekir | sup:yol ~274 gün, yaşam desteği 200 gün: daha çok kumanya gerekir
+land-mek-s4 Planet 2 air0 closed | f8:iniş yakıtı yetmiyor | sup:OK s2 left534
+land-mek-s4 Planet 4 air0 closed | f8:hava yok, paraşüt açılmaz; motorun itkisi bu yerçekimini yenmiyor (9.5 / 10.1 m/s²) | sup:hava yok, paraşüt açılmaz; motorun itkisi bu yerçekimini yenmiyor (9.3 / 10.1 m/s²)
+land-biyo-s4 Planet 4 air0 closed | f8:Planet 4 çevresinde uzun bir elips yörüngeye kadar yetiyor; iniş için gereken alçak yörüng | sup:iniş tamamlanmadı
+land-mek-s7 Planet 1 air35 open | f8:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.3 km/s) | sup:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 12.2 km/s)
+land-mek-s7 Planet 2 air62 closed | f8:dönüş yolu haftalarca havaya girip çıkıyor | sup:OK s7 left8471
+land-biyo-s7 Planet 1 air35 open | f8:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.7 km/s) | sup:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.4 km/s)
+land-biyo-s7 Planet 2 air62 closed | f8:dönüş yolu haftalarca havaya girip çıkıyor | sup:OK s7 left3874
+land-mek-s10 Planet 2 air122 open | f8:Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.3 km/s) | sup:OK s7 left3559
+land-mek-s10 Planet 4 air48 closed | f8:dönüş yolu haftalarca havaya girip çıkıyor | sup:OK s7 left7480
+land-biyo-s10 Planet 2 air122 open | f8:Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 5.7 km/s) | sup:daha hafif gövde gerekir. Göç gövdesi: malzeme için araştırma gerekli: Malzeme fiziği
+land-biyo-s10 Planet 4 air48 closed | f8:dönüş yolu haftalarca havaya girip çıkıyor | sup:yol ~275 gün, yaşam desteği 200 gün: daha çok kumanya gerekir
+land-mek-s13 Planet 1 air0 closed | f8:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.7 km/s) | sup:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 12.9 km/s)
+land-mek-s13 Planet 2 air0 closed | f8:iniş yakıtı yetmiyor | sup:OK s3 left3072
+land-biyo-s13 Planet 1 air0 closed | f8:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.1 km/s) | sup:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 10.0 km/s)
+land-biyo-s13 Planet 2 air0 closed | f8:iniş yakıtı yetmiyor | sup:OK s3 left201
+land-mek-s16 Planet 1 air0 closed | f8:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.6 km/s) | sup:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 12.9 km/s)
+land-mek-s16 Planet 2 air0 closed | f8:iniş yakıtı yetmiyor | sup:daha hafif gövde gerekir. Yerleşim gemisi gövdesi: malzeme için araştırma gerekli: Malzeme
+land-biyo-s16 Planet 1 air0 closed | f8:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.0 km/s) | sup:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 10.0 km/s)
+land-biyo-s16 Planet 2 air0 closed | f8:iniş yakıtı yetmiyor | sup:iniş yakıtı yetmiyor
+land-mek-s19 Planet 1 air0 closed | f8:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.6 km/s) | sup:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 12.9 km/s)
+land-mek-s19 Planet 2 air0 closed | f8:iniş yakıtı yetmiyor | sup:iniş yakıtı yetmiyor
+land-biyo-s19 Planet 1 air0 closed | f8:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.0 km/s) | sup:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 10.0 km/s)
+land-biyo-s19 Planet 2 air0 closed | f8:iniş yakıtı yetmiyor | sup:iniş yakıtı yetmiyor
+land-mek-s22 Planet 2 air75 open | f8:OK s4 left5042 138g wait53 | sup:OK s7 left8799
+land-mek-s22 Planet 4 air0 closed | f8:hava yok, paraşüt açılmaz; motorun itkisi bu yerçekimini yenmiyor (8.1 / 10.7 m/s²) | sup:hava yok, paraşüt açılmaz; motorun itkisi bu yerçekimini yenmiyor (8.0 / 10.7 m/s²)
+land-biyo-s22 Planet 2 air75 open | f8:OK s3 left1231 138g wait53 | sup:OK s7 left4288
+land-biyo-s22 Planet 4 air0 closed | f8:iniş yakıtı yetmiyor | sup:hava yok, paraşüt açılmaz; motorun itkisi bu yerçekimini yenmiyor (9.1 / 10.7 m/s²)
+land-mek-s25 Planet 1 air91 closed | f8:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s) | sup:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 12.2 km/s)
+land-mek-s25 Planet 2 air110 open | f8:OK s3 left2377 138g wait73 | sup:OK s7 left7546
+land-biyo-s25 Planet 1 air91 closed | f8:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.7 km/s) | sup:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.4 km/s)
+land-biyo-s25 Planet 2 air110 open | f8:OK s4 left491 138g wait73 | sup:OK s7 left3307
+land-mek-s28 Planet 4 air60 closed | f8:Planet 4 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.3 km/s) | sup:OK s7 left5993
+land-biyo-s28 Planet 4 air60 closed | f8:Planet 4 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.7 km/s) | sup:yol ~274 gün, yaşam desteği 200 gün: daha çok kumanya gerekir
+land-mek-s31 Planet 1 air0 closed | f8:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.6 km/s) | sup:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 11.9 km/s)
+land-mek-s31 Planet 2 air41 closed | f8:Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.3 km/s) | sup:OK s7 left3794
+land-biyo-s31 Planet 1 air0 closed | f8:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.0 km/s) | sup:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.9 km/s)
+land-biyo-s31 Planet 2 air41 closed | f8:dönüş yolu haftalarca havaya girip çıkıyor | sup:daha hafif gövde gerekir. Göç gövdesi: malzeme için araştırma gerekli: Malzeme fiziği
+land-mek-s2 Planet 1 air0 closed | f8:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.7 km/s) | sup:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 11.9 km/s)
+land-mek-s2 Planet 2 air117 open | f8:OK s3 left506 136g wait18 | sup:OK s7 left4653
+land-biyo-s2 Planet 1 air0 closed | f8:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.0 km/s) | sup:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.0 km/s)
+land-biyo-s2 Planet 2 air117 open | f8:daha hafif gövde gerekir. Göç gövdesi: malzeme için araştırma gerekli: Malzeme fiziği | sup:daha hafif gövde gerekir. Göç gövdesi: malzeme için araştırma gerekli: Malzeme fiziği
+land-mek-s5 Planet 1 air23 open | f8:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.3 km/s) | sup:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 11.2 km/s)
+land-mek-s5 Planet 2 air143 open | f8:OK s4 left2902 126g wait152 | sup:OK s7 left6199
+land-biyo-s5 Planet 1 air23 open | f8:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 5.6 km/s) | sup:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.3 km/s)
+land-biyo-s5 Planet 2 air143 open | f8:Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 5.6 km/s) | sup:OK s7 left2246
+land-mek-s8 Planet 2 air0 closed | f8:iniş yakıtı yetmiyor | sup:iniş yakıtı yetmiyor
+land-mek-s8 Planet 4 air0 closed | f8:iniş yakıtı yetmiyor | sup:OK s2 left117
+land-biyo-s8 Planet 2 air0 closed | f8:Planet 2 çevresinde uzun bir elips yörüngeye kadar yetiyor; iniş için gereken alçak yörüng | sup:iniş yakıtı yetmiyor
+land-biyo-s8 Planet 4 air0 closed | f8:iniş yakıtı yetmiyor | sup:iniş yakıtı yetmiyor
+land-mek-s11 Planet 1 air120 open | f8:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.3 km/s) | sup:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 12.2 km/s)
+land-mek-s11 Planet 2 air29 closed | f8:daha hafif gövde gerekir. Yerleşim gemisi gövdesi: malzeme için araştırma gerekli: Malzeme | sup:OK s7 left6985
+land-biyo-s11 Planet 1 air120 open | f8:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.7 km/s) | sup:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.4 km/s)
+land-biyo-s11 Planet 2 air29 closed | f8:hava girişi araç için çok sert | sup:OK s7 left2959
+land-mek-s14 Planet 1 air0 closed | f8:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.6 km/s) | sup:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 11.9 km/s)
+land-mek-s14 Planet 2 air0 closed | f8:iniş yakıtı yetmiyor | sup:iniş yakıtı yetmiyor
+land-biyo-s14 Planet 1 air0 closed | f8:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.0 km/s) | sup:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.9 km/s)
+land-biyo-s14 Planet 2 air0 closed | f8:Planet 2 çevresinde uzun bir elips yörüngeye kadar yetiyor; iniş için gereken alçak yörüng | sup:iniş yakıtı yetmiyor
+land-mek-s17 Planet 2 air0 closed | f8:iniş yakıtı yetmiyor | sup:OK s3 left1589
+land-mek-s17 Planet 4 air150 open | f8:yol ~275 gün, yaşam desteği 200 gün: daha çok kumanya gerekir | sup:OK s7 left10297
+land-biyo-s17 Planet 2 air0 closed | f8:iniş yakıtı yetmiyor | sup:daha hafif gövde gerekir. Göç gövdesi: malzeme için araştırma gerekli: Malzeme fiziği
+land-biyo-s17 Planet 4 air150 open | f8:yol ~275 gün, yaşam desteği 200 gün: daha çok kumanya gerekir | sup:yol ~275 gün, yaşam desteği 200 gün: daha çok kumanya gerekir
+land-mek-s20 Planet 1 air126 open | f8:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.3 km/s) | sup:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 12.2 km/s)
+land-mek-s20 Planet 2 air107 open | f8:Planet 2 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.3 km/s) | sup:OK s7 left4691
+land-biyo-s20 Planet 1 air126 open | f8:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.7 km/s) | sup:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 9.4 km/s)
+land-biyo-s20 Planet 2 air107 open | f8:OK s3 left1452 138g wait358 | sup:OK s7 left962
+land-mek-s23 Planet 2 air0 closed | f8:iniş yakıtı yetmiyor | sup:iniş yakıtı yetmiyor
+land-mek-s23 Planet 4 air0 closed | f8:iniş yakıtı yetmiyor | sup:iniş yakıtı yetmiyor
+land-biyo-s23 Planet 2 air0 closed | f8:Planet 2 çevresinde uzun bir elips yörüngeye kadar yetiyor; iniş için gereken alçak yörüng | sup:iniş yakıtı yetmiyor
+land-biyo-s23 Planet 4 air0 closed | f8:iniş yakıtı yetmiyor | sup:iniş yakıtı yetmiyor
+land-mek-s26 Planet 2 air0 closed | f8:hava yok, paraşüt açılmaz; motorun itkisi bu yerçekimini yenmiyor (9.0 / 9.5 m/s²) | sup:hava yok, paraşüt açılmaz; motorun itkisi bu yerçekimini yenmiyor (8.5 / 9.5 m/s²)
+land-mek-s26 Planet 4 air34 closed | f8:Planet 4 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.4 km/s) | sup:OK s7 left8603
+land-biyo-s26 Planet 4 air34 closed | f8:yol ~274 gün, yaşam desteği 200 gün: daha çok kumanya gerekir | sup:yol ~274 gün, yaşam desteği 200 gün: daha çok kumanya gerekir
+land-mek-s29 Planet 1 air0 closed | f8:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 7.6 km/s) | sup:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 11.9 km/s)
+land-mek-s29 Planet 2 air0 closed | f8:iniş yakıtı yetmiyor | sup:iniş yakıtı yetmiyor
+land-biyo-s29 Planet 1 air0 closed | f8:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.0 km/s) | sup:Planet 1 için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 8.9 km/s)
+land-biyo-s29 Planet 2 air0 closed | f8:Planet 2 çevresinde uzun bir elips yörüngeye kadar yetiyor; iniş için gereken alçak yörüng | sup:iniş yakıtı yetmiyor

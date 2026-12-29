@@ -2013,3 +2013,10 @@ canvas.grade { filter: contrast(1.07) saturate(1.12) brightness(0.98); }
 .task-head b { flex: 1 1 140px; }
 .sp-flow button.trip-link, .sp-flow button[data-role="settle-hand"] { min-height: 34px; white-space: normal; }
 .discovery.trip-end { animation-duration: 9s; }
+
+/* KOLONİ-1.1 (K11-03): the life of a settlement between two ships, and its first growth. */
+.life-plan { display: grid; gap: 3px; margin: 6px 0; padding: 6px 8px; border-left: 2px solid var(--line, #6b5636); }
+.colony-grow { margin: 6px 0; }
+.colony-grow summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; }
+.colony-grow > small { display: block; margin: 3px 0; }
+.colony-grow > button { margin: 2px 6px 4px 0; min-height: 40px; }
