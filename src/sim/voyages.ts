@@ -149,6 +149,13 @@ export function voyageSite(state: GameState, st: PoliticalState, to: Body, job: 
   const day = (l: typeof good) => l.find((x) => sunShare(state, to, x.sector) >= 0.6)?.sector ?? null;
   return rich.length && !(s.life && s.life.days < 10) ? day(rich) : day(good);
 }
+/** Tiles that do for the reckoning of a way down through air: which of them it will be is settled when the ship is there. */
+function airTiles(state: GameState, st: PoliticalState, to: Body, job: Job, style: VehicleStyle, sector?: number): { also?: number[] } {
+  const want = kitJob(job);
+  if (!(to.atmosphereKm > 0) || sector !== undefined) return {};
+  const list = want ? sites(state, st, to, kitOfStyle(style, want)).map((x) => x.sector) : to.sectors.filter((q) => q.owner === st.id).map((q) => q.index);
+  return list.length ? { also: list } : {};
+}
 /** Share of the next two days of work (less on worlds that turn fast) a tile lies in the light. */
 export function sunShare(state: GameState, to: Body, sector: number): number {
   const spin = Math.abs(to.rotationPeriodS ?? 0) / 3600;
@@ -192,6 +199,7 @@ export const lifeDaysOf = (cabin: number, folk: number, l: Larder): number => ca
 export function ferryFor(state: GameState, st: PoliticalState, home: Body, to: Body, job: Job, style: VehicleStyle, load: VoyageLoad, sector?: number): FerryFit | string {
   const id = FERRY[job];
   const airy = to.atmosphereKm > 0;
+  const air = airTiles(state, st, to, job, style, sector);
   let why = 'uygun araç yok';
   // Between the planets no two windows are alike: a ship that only just gets there today is passed over for a larger one if there is one.
   const planet = to.orbit?.parentId !== home.id;
@@ -210,9 +218,9 @@ export function ferryFor(state: GameState, st: PoliticalState, home: Body, to: B
       continue;
     }
     // Any seen ground will do for the reckoning of the way; the craft looks for its tile when it is there.
-    const site = sector ?? landingSite(st, to) ?? undefined;
+    const site = sector ?? air.also?.[0] ?? landingSite(st, to) ?? undefined;
     if (site === undefined) return 'yüzeyi görülmedi: önce gözlem veya yörünge sondası haritalamalı';
-    const a = abilityOf(state, st, home, { ...t, style }, to, { cargoKg, site });
+    const a = abilityOf(state, st, home, { ...t, style }, to, { cargoKg, site, ...air });
     if (!a.home.ok) why = a.home.why;
     else if (!a.orbit?.ok) why = a.orbit?.why ?? why;
     else if (!a.land?.ok) why = a.land?.why ?? why;
@@ -320,11 +328,12 @@ function atHome(state: GameState, st: PoliticalState, home: Body, to: Body, col:
   }
   if (c.move) return say.busy('rampaya taşınıyor');
   const cargoKg = tonnesIn(r.cargo) * 1000 + larderKg(r);
-  const look = (site: number) => abilityOf(state, st, home, c.craft!.look as never, to, { cargoKg, site, sector: c.sector });
+  const air = airTiles(state, st, to, r.job, c.craft!.look.style, r.sector);
+  const look = (site: number) => abilityOf(state, st, home, c.craft!.look as never, to, { cargoKg, site, sector: c.sector, ...air });
   if (c.launch) {
     // Held up on the pad: the way it was meant to take may be gone, and another may be longer than its people live.
     if (c.wait && r.sure && state.tick % 720 < 60) {
-      const site = r.sector ?? landingSite(st, to);
+      const site = r.sector ?? air.also?.[0] ?? landingSite(st, to);
       const a = site === null ? null : look(site);
       if (a && (!a.land?.ok || (a.waitH ?? 0) > WINDOW_H)) {
         delete r.sure;
@@ -351,7 +360,7 @@ function atHome(state: GameState, st: PoliticalState, home: Body, to: Body, col:
     if (r.folk && (heavy(col.food, need + r.food, f.foodUse) || heavy(col.liquid, tripLiquid(need) + r.liquid, f.liquidUse))) return say.wait('kumanya birikiyor: kalanlara iki günlük stok kalmalı', RETRY_H);
     const free = home.sectors.reduce((a, q) => a + (q.owner === st.id ? q.population : 0), 0) - reservedCrew(state, st, col);
     if (r.folk * 4 > free) return say.wait('yolcu için boşta yeterli nüfus yok', RETRY_H);
-    const site = r.sector ?? landingSite(st, to);
+    const site = r.sector ?? air.also?.[0] ?? landingSite(st, to);
     if (site === null) return say.wait('yüzeyi görülmedi: önce gözlem veya yörünge sondası haritalamalı', RETRY_H);
     const a = look(site);
     const bad = [a.home, a.orbit, a.land].find((l) => !l || !l.ok);
@@ -409,7 +418,16 @@ function away(state: GameState, st: PoliticalState, to: Body, u: Unit, r: Voyage
   const parked = u.bodyId === to.id && parkedAt(s, wellsOf(state.bodies).by.get(to.id)!, altitudeKm);
   /** Off to the target, unless its people would not live to see it: then it stays where it is and says so. */
   const depart = (): void => {
-    const p = planFor(state, st.id, u.id, { body: to.id, op: 'orbit', altitudeKm });
+    let p = planFor(state, st.id, u.id, { body: to.id, op: 'orbit', altitudeKm });
+    if (!p.ok && s.kit?.shield) {
+      // No propellant for a round orbit there: the air brakes for nothing, on whichever of the good tiles the way comes down.
+      const { also } = airTiles(state, st, to, r.job, u.craft!.look.style, r.sector);
+      const list = (also ?? (r.sector === undefined ? [] : [r.sector])).filter((i) => !groundIssue(s, to, i));
+      if (list.length) {
+        const q = planFor(state, st.id, u.id, { body: to.id, op: 'land', altitudeKm, sector: list[0]!, also: list });
+        if (q.ok) p = q;
+      }
+    }
     if (!p.ok) return say.wait(p.reason, RETRY_H);
     const folk = s.kit!.folk ?? 0;
     const lasts = folk && s.life ? lifeDaysOf(s.life.days, folk, u.craft!.larder ?? { food: 0, liquid: 0 }) : Infinity;
@@ -432,7 +450,8 @@ function away(state: GameState, st: PoliticalState, to: Body, u: Unit, r: Voyage
     return depart();
   }
   const p = planFor(state, st.id, u.id, { body: to.id, op: 'land', altitudeKm, sector: tile });
-  if (!p.ok) return say.wait(p.reason, RETRY_H);
+  // Straight down does not always come out over own ground: from an orbit there it does.
+  if (!p.ok) return parked ? say.wait(p.reason, RETRY_H) : depart();
   say.give({ ...orbit, op: 'mission', nodes: p.nodes, goal: p.goal, risk: true }, `${to.name} yolunda`);
 }
 /** Whether a facility could build it at all, for the screen. */
