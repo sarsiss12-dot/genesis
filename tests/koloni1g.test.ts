@@ -4,14 +4,15 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { validateCommand, type Command } from '../src/sim/commands';
-import { claimPreview } from '../src/sim/claim';
+import { claimCost, claimPreview } from '../src/sim/claim';
 import { habitatOf } from '../src/sim/habitat';
 import { colonyOf } from '../src/sim/life';
 import { cloneState, hashState, Session } from '../src/sim/session';
 import { createSave, loadSave } from '../src/persist/save';
 import { validateState } from '../src/persist/validate';
 import { ferryFor, leaves, type Job, type VoyageLoad } from '../src/sim/voyages';
-import type { Body, GameState } from '../src/sim/types';
+import type { Body, GameState, Material } from '../src/sim/types';
+import { put, tileStore } from '../src/sim/stores';
 import { koloniYard } from './koloniYard';
 
 const T = 400_000;
@@ -166,4 +167,29 @@ describe('KOL-03: two worlds, two ledgers', () => {
     const other = w.S.bodies.find((b) => b.kind !== 'star' && b.surfaceKind === 'rocky' && b.sectors.length && !colonyOf(w.st, b.id))!;
     expect(claimPreview(w.S, w.st.id, other.id, 0).ok).toBe(false);
   });
+  it('with room, food and drink children are born there; the next tile is paid from the store of that world', () => {
+    const far = colonyOf(w.st, w.moon.id)!;
+    const q = w.moon.sectors.find((x) => x.owner === w.st.id)!;
+    const eight = q.population;
+    // The hunger above has cost one of the eight.
+    expect(eight).toBe(7);
+    // Declared: two more kits stand there, with their beds and room, and the larder is full. (With one kit there are no beds left: koloni1d.)
+    q.camp!.n = 3;
+    far.food = 6000;
+    far.liquid = 3000;
+    w.s.run(70 * 1440);
+    expect(q.population).toBeGreaterThan(eight);
+    expect(q.population).toBeLessThan(12);
+    // Declared: what the tile costs lies in the store of the settlement.
+    const cost = Object.entries(claimCost(w.S, w.st.id)) as [Material, number][];
+    const store = tileStore(w.st, w.moon, far, q.index);
+    for (const [m, t] of cost) put(far, store, m, t);
+    const home = JSON.stringify(cost.map(([m]) => colonyOf(w.st, w.body.id)!.stock[m]));
+    const v = validateCommand(w.S, { issuer: w.st.id, cmd: { type: 'claim', bodyId: w.moon.id, sector: (q.index + 1) % w.moon.sectors.length } });
+    expect(v.ok ? '' : v.reason).toBe('');
+    w.must({ type: 'claim', bodyId: w.moon.id, sector: (q.index + 1) % w.moon.sectors.length });
+    for (const [m] of cost) expect(far.stock[m] ?? 0).toBeLessThanOrEqual(1);
+    expect(JSON.stringify(cost.map(([m]) => colonyOf(w.st, w.body.id)!.stock[m]))).toBe(home);
+    expect(validateState(w.S)).toEqual([]);
+  }, T);
 });
