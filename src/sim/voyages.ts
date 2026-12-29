@@ -4,7 +4,9 @@
  * move, pack, load, launch, fly, set up, clear the hold). It has no way of its own: what is refused is written down as the reason
  * it waits, and what is paid is paid by the colony.
  */
-import { campFig, kitPart } from './camps';
+import { campFig, kitPart, needOf, type CampSum } from './camps';
+import { speciesEffects } from './species';
+import { designOf } from './speciesRules';
 import { lightOn } from './campWork';
 import type { Command, Envelope } from './commands';
 import { parkedAt } from './approach';
@@ -95,10 +97,10 @@ export function voyageErrors(v: unknown, state: GameState, owner: Id): string[] 
 export const supplied = (st: PoliticalState, to: Id): boolean => !!colonyOf(st, to) || !!st.voyages?.some((r) => r.to === to && r.job === 'settle');
 /** Supplies for settlers who are not there yet may have to wait for them in orbit: speed change (km/s) kept to come down from it. */
 const WAIT_KMS = 0.4;
-/** What keeps such a ship at home (null: nothing; it is no such ship, or it has enough). */
-function aheadIssue(st: PoliticalState, to: Body, job: Job, a: Ability): string | null {
-  if (job !== 'supply' || colonyOf(st, to.id) || !(to.atmosphereKm > 0)) return null;
-  return a.orbit?.ok && a.orbit.leftKms >= WAIT_KMS ? null : 'yerleşimciler kurulana dek yörüngede bekleyip inecek itici kalmıyor: daha az yük veya daha büyük araç gerekir';
+const waitsInOrbit = (st: PoliticalState, to: Body, job: Job): boolean => job === 'supply' && !colonyOf(st, to.id) && to.atmosphereKm > 0;
+/** What keeps such a ship at home (null: it can wait in a round orbit; how a way straight down would come out today says nothing). */
+function aheadIssue(a: Ability): string | null {
+  return a.orbit?.ok && !a.orbit.wide && a.orbit.leftKms >= WAIT_KMS ? null : 'yerleşimciler kurulana dek yörüngede bekleyip inecek itici kalmıyor: daha az yük veya daha büyük araç gerekir';
 }
 const kitJob = (job: Job): 'home' | 'post' | null => (job === 'settle' ? 'home' : job === 'post' ? 'post' : null);
 export function voyageIssue(state: GameState, issuer: Id, cmd: VoyageCommand): string | null {
@@ -240,6 +242,7 @@ export function ferryFor(state: GameState, st: PoliticalState, home: Body, to: B
   let why = 'uygun araç yok';
   // Between the planets no two windows are alike: a ship that only just gets there today is passed over for a larger one if there is one.
   const planet = to.orbit?.parentId !== home.id;
+  const ahead = waitsInOrbit(st, to, job);
   let tight: FerryFit | null = null;
   for (let size = 0; size < sizesOf(id, style); size++) {
     const t = spaceTemplates(state, st, home, style, { [id]: size }).find((x) => x.id === id)!;
@@ -261,8 +264,8 @@ export function ferryFor(state: GameState, st: PoliticalState, home: Body, to: B
     const a = abilityOf(state, st, home, { ...t, style }, to, { cargoKg, site, ...air, oneWay: true });
     if (!a.home.ok) why = a.home.why;
     else if (!a.orbit?.ok) why = a.orbit?.why ?? why;
-    else if (!a.land?.ok) why = a.land?.why ?? why;
-    else if (aheadIssue(st, to, job, a)) why = aheadIssue(st, to, job, a)!;
+    else if (ahead && aheadIssue(a)) why = aheadIssue(a)!;
+    else if (!ahead && !a.land?.ok) why = a.land?.why ?? why;
     else {
       const days = roadDays(a);
       const eat = mouths({ crew: 0, folk: load.folk, living: q.living });
@@ -273,7 +276,7 @@ export function ferryFor(state: GameState, st: PoliticalState, home: Body, to: B
         why = `yol ~${Math.ceil(days)} gün, araçta elektrik ${Math.floor(awake)} sa yeter: daha çok güneş kanadı veya ısı kaynağı gerekir`;
         continue;
       }
-      const fit: FerryFit = { t, size, hours: 24 * days, waitH: Math.max(0, (a.waitH ?? 0) - WINDOW_H), leftKg: a.land.leftKg, sector: site };
+      const fit: FerryFit = { t, size, hours: 24 * days, waitH: Math.max(0, (a.waitH ?? 0) - WINDOW_H), leftKg: ahead || !a.land?.ok ? a.orbit.leftKg : a.land.leftKg, sector: site };
       if (!planet || fit.leftKg >= SPARE_SHARE * q.tankKg) return fit;
       if (!tight || fit.leftKg > tight.leftKg) tight = fit;
     }
@@ -376,7 +379,7 @@ function atHome(state: GameState, st: PoliticalState, home: Body, to: Body, col:
     if (c.wait && r.sure && state.tick % 720 < 60) {
       const site = r.sector ?? air.also?.[0] ?? landingSite(st, to);
       const a = site === null ? null : look(site);
-      if (a && (!a.land?.ok || leaves(a, eat ? lifeDaysOf(c.kit!.lifeDays, eat, r) : Infinity) === null)) {
+      if (a && (!(waitsInOrbit(st, to, r.job) ? a.orbit : a.land)?.ok || leaves(a, eat ? lifeDaysOf(c.kit!.lifeDays, eat, r) : Infinity) === null)) {
         delete r.sure;
         return say.give({ ...at, op: 'hold', craft: c.id }, 'pencere kaçtı: kalkış geri alındı');
       }
@@ -408,10 +411,11 @@ function atHome(state: GameState, st: PoliticalState, home: Body, to: Body, col:
       if (!st.voyages!.some((x) => x.to === to.id && x.job === 'settle' && x.away)) return say.busy('hazır: yerleşimcilerin kalkışını bekliyor');
     }
     const a = look(site);
-    const early = aheadIssue(st, to, r.job, a);
-    if (early && a.land?.ok) return say.wait(early, RETRY_H);
-    const bad = [a.home, a.orbit, a.land].find((l) => !l || !l.ok);
-    if (bad || !a.land) return say.wait(`yol: ${bad && !bad.ok ? bad.why : 'hesaplanamadı'}`, to.orbit?.parentId === home.id ? RETRY_H : SLOW_H);
+    const ahead = waitsInOrbit(st, to, r.job);
+    const early = ahead && a.orbit?.ok ? aheadIssue(a) : null;
+    if (early) return say.wait(early, RETRY_H);
+    const bad = (ahead ? [a.home, a.orbit] : [a.home, a.orbit, a.land]).find((l) => !l || !l.ok);
+    if (bad || (!a.land && !ahead)) return say.wait(`yol: ${bad && !bad.ok ? bad.why : 'hesaplanamadı'}`, to.orbit?.parentId === home.id ? RETRY_H : SLOW_H);
     const lasts = eat ? lifeDaysOf(c.kit!.lifeDays, eat, r) : Infinity;
     const days = leaves(a, lasts);
     if (days === null) return say.wait(`uygun yörünge penceresi bekleniyor: ~${Math.ceil((a.waitH! - WINDOW_H) / 24)} gün`, a.waitH! < NEAR_H ? RETRY_H : Math.min(FAR_H, (a.waitH! - WINDOW_H) / 8));
@@ -527,8 +531,14 @@ export function usualLoad(state: GameState, st: PoliticalState, to: Body, job: J
     return moon ? { folk: 8, food: 200, liquid: 100, cargo: { [spare]: 3 } } : { folk: 8, food: 800, liquid: 200, cargo: { [spare]: 1 } };
   }
   const col = colonyOf(st, to.id);
-  // For settlers still on their way: rations for eight for half a year and a spare part.
-  if (!col) return { folk: 0, food: 1200, liquid: 200, cargo: { [spare]: 1 } };
+  if (!col) {
+    // For settlers still on their way: what eight of them use up in half a year beside what their kit wins back, and a spare part.
+    const f = campFig(kitOfStyle(style, 'home'))!;
+    const e = speciesEffects(designOf(state, st.id));
+    const [food, liquid] = needOf({ beds: 8, garden: f.garden, loop: f.loop } as CampSum, 8, e.foodNeed, e.liquidNeed);
+    const up = (perDay: number) => Math.ceil((180 * perDay) / 50_000) * 50;
+    return { folk: 0, food: up(food), liquid: up(liquid), cargo: { [spare]: 1 } };
+  }
   const s = supplyOf(state, st, to, col);
   const gap = (room: number, have: number) => Math.max(0, Math.floor((room - have) / 100) * 100);
   let left = holdKg;
