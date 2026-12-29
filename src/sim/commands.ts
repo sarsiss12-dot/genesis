@@ -38,6 +38,7 @@ import { applyVehicle, vehicleCheck, vehicleShape, type VehicleCommand } from '.
 import { applyTeam, teamCheck, teamShape, type TeamCommand } from './teams';
 import { applySpace, probeCommand, probeIssue, spaceIssue, spaceShape, type ProbeCommand, type SpaceCommand } from './yard';
 import { applyMine, mineIssue, mineShape, type MineCommand } from './spaceMining';
+import { applyVoyage, voyageIssue, voyageShape, type VoyageCommand } from './voyages';
 import { applyRun, runIssue, runShape, type RunCommand } from './mineRuns';
 import { applyOrbit, orbitDecision, orbitShape, type OrbitCommand } from './orbitOrders';
 
@@ -73,6 +74,7 @@ export type Command =
   /** ASTEROİT-1: scan, drill or stop on a small body; standing orders for whole trips. */
   | MineCommand
   | RunCommand
+  | VoyageCommand
   | { type: 'explore'; unitId: Id; survey?: boolean }
   | { type: 'build'; bodyId: Id; sector: number; building: BuildingType; layer?: 'surface' | 'underground'; slot?: number; tier?: ModuleTier }
   /** F6.2-02 / KOMPLEKS-1: a ready plan: found a complex with its modules (macro slot given, or the first that fits). */
@@ -165,9 +167,10 @@ export function validateShape(env: unknown): Validation {
       const why = settleShape(c);
       return why ? fail(why) : ok;
     }
+    case 'voyage':
     case 'mine':
     case 'run': {
-      const why = c.type === 'mine' ? mineShape(c) : runShape(c);
+      const why = c.type === 'mine' ? mineShape(c) : c.type === 'voyage' ? voyageShape(c) : runShape(c);
       return why ? fail(why) : ok;
     }
     case 'probe':
@@ -433,6 +436,11 @@ export function validateCommand(state: GameState, env: Envelope): Validation {
     case 'settle': {
       if (issuer === 'host') return fail('yerleşim emrini koloninin devleti verir');
       const reason = settleIssue(state, issuer, cmd);
+      return reason ? fail(reason) : ok;
+    }
+    case 'voyage': {
+      if (issuer === 'host') return fail('sefer emrini koloninin devleti verir');
+      const reason = voyageIssue(state, issuer, cmd);
       return reason ? fail(reason) : ok;
     }
     case 'mine':
@@ -788,6 +796,9 @@ export function applyCommand(state: GameState, env: Envelope): void {
       return;
     case 'mine':
       if (issuer !== 'host') applyMine(state, issuer, cmd);
+      return;
+    case 'voyage':
+      if (issuer !== 'host') applyVoyage(state, issuer, cmd);
       return;
     case 'run':
       if (issuer !== 'host') applyRun(state, issuer, cmd);

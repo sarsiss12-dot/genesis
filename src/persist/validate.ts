@@ -26,6 +26,7 @@ import { MAX_BODY_ECCENTRICITY } from '../sim/orbit';
 import { validSpaceflight } from '../sim/spaceflight';
 import { validWork } from '../sim/spaceMining';
 import { campErrors } from '../sim/camps';
+import { voyageErrors } from '../sim/voyages';
 import { larderOk } from '../sim/hold';
 import { runErrors } from '../sim/mineRuns';
 import { yardErrors } from '../sim/yard';
@@ -295,6 +296,7 @@ export function validateState(s: unknown): string[] {
           else if (['seen', 'since'].some((q) => v[q] !== undefined && (!isInt(v[q]) || (v[q] as number) > st.tick)) || (v.since !== undefined && v.level !== 2) || (v.ranged !== undefined && (v.ranged !== true || v.since === undefined)) || (v.read !== undefined && (v.read !== true || v.level !== 3))) e.push(`state ${x.id}: bad sky record of body ${k}`);
         }
     }
+    if (x.voyages !== undefined) e.push(...voyageErrors(x.voyages, st, x.id).map((w) => `state ${x.id}: ${w}`));
     if (x.runs !== undefined) e.push(...runErrors(x.runs, st, x.id).map((w) => `state ${x.id}: ${w}`));
     if (x.skyPlan !== undefined) {
       const p = x.skyPlan as unknown as Record<string, unknown>;

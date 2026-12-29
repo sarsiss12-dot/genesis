@@ -63,7 +63,13 @@ export function koloniYard(o: { seed?: string; style?: VehicleStyle; population?
     if (!w.until(() => w.flying().length > n, 300)) throw new Error(`kalkmadı: ${w.col.yard?.ready.find((c) => c.id === craft)?.wait}`);
     const u = unit();
     w.until(() => S.units.find((x) => x.id === u.id)!.spaceflight!.ascentS === undefined, 10);
-    const p = planFor(S, w.st.id, u.id, { body: to.id, op: 'land', altitudeKm: parkingKm(to), sector: sector ?? landingSite(w.st, to)! });
+    const plan = () => planFor(S, w.st.id, u.id, { body: to.id, op: 'land', altitudeKm: parkingKm(to), sector: sector ?? landingSite(w.st, to)! });
+    let p = plan();
+    // Like a voyage order: it waits in orbit for a way its propellant is enough for.
+    for (let k = 0; !p.ok && k < 60; k++) {
+      w.s.run(12 * 60);
+      p = plan();
+    }
     if (!p.ok) throw new Error(`plan: ${p.reason}`);
     must({ type: 'orbit', unitId: u.id, atTick: S.tick, op: 'mission', nodes: p.nodes, goal: p.goal, risk: true } as Command);
     w.until(() => !!u.spaceflight!.landed || !!u.spaceflight!.impact, Math.ceil(p.totalS / 3600) + 200);

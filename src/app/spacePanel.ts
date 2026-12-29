@@ -6,7 +6,7 @@
 import { validateCommand, type Command, type Envelope } from '../sim/commands';
 import { isOcean } from '../sim/coords';
 import { buildPreview, MATERIAL_LABEL } from '../sim/economy';
-import { colonyFlows } from '../sim/life';
+import { colonyFlows, homeColony } from '../sim/life';
 import { findBody } from '../sim/orbit';
 import { TECH } from '../sim/research';
 import { hasTech } from '../sim/researchState';
@@ -87,7 +87,7 @@ export function renderSpace(panel: HTMLElement, c: SpaceCtx): void {
   const { state, viewer, ui } = c;
   const st = state.states.find((x) => x.id === viewer)!;
   const root = el(panel, 'div', 'sp-flow', '', 'space-flow');
-  const col = st.life?.colonies.find((x) => x.yard) ?? st.life?.colonies[0];
+  const col = homeColony(state, st);
   const body = col && findBody(state, col.bodyId);
   if (!col || !body) return void el(root, 'p', 'hint', 'Uzay aracı için bir koloni gerekir.');
   const send = (cmd: Command): void => {

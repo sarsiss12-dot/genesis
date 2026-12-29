@@ -6,6 +6,7 @@
  * One finger or the mouse on a part moves it, on the empty ground moves the view; two fingers move and zoom the view and
  * give up a part's drag that had begun. The vehicle is drawn as it will be on the map (vehicleArt.ts).
  */
+import { homeColony } from '../sim/life';
 import { estimate, rawBill } from '../sim/design';
 import { FORMS, MAT_SLOTS, MATS, mountOf, NOMINAL, qualityMix } from '../sim/designCore';
 import { MATERIAL_LABEL } from '../sim/economy';
@@ -525,7 +526,7 @@ export class DesignEditor {
 
   private fillInfo(p: HTMLElement, s: Sheet, bad: Trouble[]): void {
     const st = this.me;
-    const col = st.life?.colonies[0] ?? null;
+    const col = homeColony(this.state, st) ?? null;
     const build = { parts: s.parts, style: styleOf(st), ...(Object.keys(s.mats).length ? { mats: s.mats } : {}), ...(s.pieces.length ? { pieces: s.pieces } : {}) };
     const home = col ? (this.state.bodies.find((b) => b.id === col.bodyId) ?? null) : null;
     const est = estimate(col, build, home);

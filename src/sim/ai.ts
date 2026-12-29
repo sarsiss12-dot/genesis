@@ -16,10 +16,12 @@
  * 'bold' harvests aggressively in a crisis, 'cautious' protects the ground
  * and builds instead. Full strategic AI (expansion, diplomacy, war) is F6/F9.
  */
+import { settleNeed, settleSteps } from './aiSettle';
+import { sealed } from './larders';
 import { handOf } from './stores';
 import { hash32 } from './biosphere';
 import { validateCommand, type Envelope } from './commands';
-import { colonyFlows, colonyOf, fieldsOf, type ColonyFlows } from './life';
+import { colonyFlows, colonyOf, fieldsOf, homeColony, type ColonyFlows } from './life';
 import { blockedReason, designOf } from './speciesRules';
 import { wildFloraCap } from './ecology';
 import { findBody } from './orbit';
@@ -192,6 +194,7 @@ export function aiCommands(state: GameState): Envelope[] {
       const rate = { bio: Math.ceil(rs.produced.bio / hours), tech: Math.ceil(rs.produced.tech / hours), space: Math.ceil(rs.produced.space / hours) };
       const need = new Set<string>();
       for (const col of st.life!.colonies) {
+        if (sealed(state, st, findBody(state, col.bodyId)!)) continue;
         const f = flowsOf(col);
         if (f.foodProd < f.foodUse) ['A_HUSBANDRY', 'A_ECOLOGY'].forEach((x) => need.add(x));
         if (f.liquidProd < f.liquidUse) need.add('A_SOLVENT');
@@ -234,6 +237,8 @@ export function aiCommands(state: GameState): Envelope[] {
       if (!need.size) for (const id of closePrereqs(new Set(widthNeed(state, st)))) if (!hasTech(st, id)) need.add(id);
       // ASTEROİT-1: a measured stone at the door is worth the way to it, after everything the ground needs.
       if (!need.size) for (const id of closePrereqs(new Set(stoneNeed(state, st)))) if (!hasTech(st, id)) need.add(id);
+      // KOLONİ-1: then a world to settle, for those that want to grow.
+      if (!need.size) for (const id of closePrereqs(new Set(settleNeed(state, st, strategyOf(st.id))))) if (!hasTech(st, id)) need.add(id);
       const sim = structuredClone(rs);
       const free = rs.projects.length < teamsOf(rs);
       const idle = free ? idleTechs(state, st) : new Set<string>();
@@ -251,7 +256,7 @@ export function aiCommands(state: GameState): Envelope[] {
     // UZAY-ARAÇ-1: once a day, after everything the ground needs.
     if (Math.floor(state.tick / AI_PERIOD_TICKS) % (1440 / AI_PERIOD_TICKS) === 2)
       for (const col of st.life!.colonies) {
-        const next = mine.length < AI_BUDGET ? [...spaceSteps(state, st, col, flowsOf(col)), ...stoneSteps(state, st, col, flowsOf(col))].find((cmd) => validateCommand(state, { issuer: st.id, cmd }).ok && !(cmd.type === 'build' && mine.some((e) => e.cmd.type === 'build' && e.cmd.bodyId === cmd.bodyId && e.cmd.sector === cmd.sector))) : undefined;
+        const next = mine.length < AI_BUDGET ? [...spaceSteps(state, st, col, flowsOf(col)), ...stoneSteps(state, st, col, flowsOf(col)), ...settleSteps(state, st, col, flowsOf(col), strategyOf(st.id))].find((cmd) => validateCommand(state, { issuer: st.id, cmd }).ok && !(cmd.type === 'build' && mine.some((e) => e.cmd.type === 'build' && e.cmd.bodyId === cmd.bodyId && e.cmd.sector === cmd.sector))) : undefined;
         if (next) mine.push({ issuer: st.id, cmd: next });
       }
     out.push(...mine);
@@ -302,7 +307,7 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[], 
   if (!hasTech(st, VEHICLE_TECH) || (book.style === 'biological' && !hasTech(st, 'A_BIOMASS'))) {
     // KOMPLEKS-3 (KI-0057): a mechanical colony starts with its vehicle works, a bio-organic one has to build the
     // laboratory: once steel is made it comes first, at a depot, and its science shortens the way to the vehicles.
-    const col = st.life!.colonies[0];
+    const col = homeColony(state, st);
     const b = col && findBody(state, col.bodyId);
     if (book.style !== 'biological' || !b || col.orders.length) return;
     const own = b.sectors.filter((q) => q.owner === st.id);
@@ -311,7 +316,8 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[], 
     return;
   }
   for (const col of st.life!.colonies) decideCarriers(state, st, col, issue);
-  const home = st.life!.colonies[0] ? findBody(state, st.life!.colonies[0].bodyId) : undefined;
+  const main = homeColony(state, st);
+  const home = main && findBody(state, main.bodyId);
   // F6.1-03: a class whose facility already stands comes first (an amphibious colony with a
   // coastal biolab builds a sea scout there instead of waiting for a land biolab forever).
   const ready = (cls: VehicleClass) => !!home && facilities(home, st.id, book.style, cls).length > 0;
@@ -353,10 +359,10 @@ function decideVehicles(state: GameState, st: PoliticalState, mine: Envelope[], 
   // another body class follows the stock (design.ts: remembered, looked at again only when one of its reasons changes).
   // ARAÇ-TASARIM-3: what it carries besides its slots stays with it; the drawing board (aiDesign.ts) is asked when nothing else changes.
   const kept = bp.pieces ? { pieces: bp.pieces } : {};
-  const better = revise(state, st, st.life!.colonies[0], home, bp);
+  const better = revise(state, st, main, home, bp);
   if (better && (issue({ type: 'vehicle', op: 'design', bp: bp.id, name: bp.name, cls: bp.cls, role: 'scout', ...better, ...kept }) || issue({ type: 'vehicle', op: 'design', bp: bp.id, name: bp.name, cls: bp.cls, role: 'scout', ...better }))) return;
   if (!better && home && state.tick - bp.tick >= REDESIGN.days * 1440) {
-    const own = improve(state, st, st.life!.colonies[0], home, bp, workReach(st, home, bp.cls));
+    const own = improve(state, st, main, home, bp, workReach(st, home, bp.cls));
     if (own && issue({ type: 'vehicle', op: 'design', bp: bp.id, name: bp.name, cls: bp.cls, role: 'scout', ...own })) return;
   }
   // F6.1-03: only where the facility can launch the class (a land biolab on land, a sea one at the coast).

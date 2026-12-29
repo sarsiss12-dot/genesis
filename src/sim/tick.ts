@@ -12,6 +12,7 @@ import { updateUnits } from './units';
 import { updateLife } from './life';
 import { updateEconomy } from './economy';
 import { aiCommands } from './ai';
+import { voyageCommands } from './voyages';
 import { runCommands } from './mineRuns';
 import { craftHour } from './spaceMining';
 
@@ -43,6 +44,12 @@ export function step(state: GameState, commands: readonly Envelope[] = []): Tick
     return v.ok ? null : v.reason;
   }, events);
   if (trips.length) run(trips);
+  // KOLONİ-1: so do the orders for settlements, outposts and supplies.
+  const ways = voyageCommands(state, (env) => {
+    const v = validateCommand(state, env);
+    return v.ok ? null : v.reason;
+  }, events);
+  if (ways.length) run(ways);
   updateUnits(state, events);
   spawnRandomMeteors(state, events);
   processMeteors(state, events);

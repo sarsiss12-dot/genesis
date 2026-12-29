@@ -7,6 +7,7 @@ import { BUILD_COST_V2 } from './economy';
 import type { Command } from './commands';
 import { isOcean } from './coords';
 import type { ColonyFlows } from './life';
+import { kitPart } from './camps';
 import { findBody } from './orbit';
 import { hasTech } from './research';
 import { promise } from './mineRuns';
@@ -30,8 +31,8 @@ export function spaceSteps(state: GameState, st: PoliticalState, col: Colony, f:
   const own = body.sectors.filter((q) => q.owner === st.id);
   const pad = own.find((q) => q.buildings.launchpad && q.damage <= 250);
   const at = { type: 'space' as const, bodyId: body.id };
-  // A miner in the yard has its own orders.
-  const craft = col.yard?.ready.find((r) => !r.kit?.anchorN);
+  // A miner in the yard has its own orders, and so has whatever goes to live elsewhere.
+  const craft = col.yard?.ready.find((r) => !r.kit?.anchorN && !r.kit?.seats && !st.voyages?.some((v) => v.craft === r.id));
   if (craft && pad) {
     if (craft.launch || craft.move) return [];
     return craft.sector === pad.index ? [{ ...at, op: 'launch', craft: craft.id }] : [{ ...at, op: 'move', craft: craft.id, sector: pad.index }];
@@ -79,7 +80,7 @@ export function stoneSteps(state: GameState, st: PoliticalState, col: Colony, f:
   /** What is short of a bill is ordered to be made. */
   const short = (cost: MaterialMap): Command[] => (Object.entries(cost) as [Material, number][]).filter(([m, t]) => handOf(col, m) < t && !(col.finals ?? []).some((x) => x.material === m)).map(([m, t]) => ({ type: 'final', op: 'add', bodyId: home.id, material: m, count: t, prio: 1 }));
   // A miner on the slip, or a new stage for one: what others used up meanwhile is made again.
-  const slip = col.yard?.orders.find((o) => o.wait && o.craft && spaceStats(o.craft.look).anchorN);
+  const slip = col.yard?.orders.find((o) => o.wait && o.craft && !kitPart(o.craft.look) && spaceStats(o.craft.look).anchorN);
   if (slip) return short(slip.cost ?? {});
   if (st.runs?.length) {
     // ASTEROİT-1.1: a stone that only gives what a mine at home brings up in an hour is not worth another stage and full tanks.
@@ -96,7 +97,7 @@ export function stoneSteps(state: GameState, st: PoliticalState, col: Colony, f:
   const own = home.sectors.filter((q) => q.owner === st.id);
   if (!own.some((q) => q.buildings.launchpad)) return look;
   // One was lost already, or is under way without a run: no second one is thrown after it.
-  if (state.units.some((u) => u.owner === st.id && u.spaceflight?.kit?.anchorN)) return look;
+  if (state.units.some((u) => u.owner === st.id && u.spaceflight?.kit?.drill && u.spaceflight.kit.anchorN)) return look;
   // Something it lacks at home is worth going for again and again; ground nobody has read, one trip; what a mine at home gives, none.
   const measured = stones.filter((b) => skyLevel(st, b) >= 3);
   const hopes = (kit: Parameters<typeof promise>[4]) => measured.map((b) => ({ b, is: promise(state, st, col, b, kit) }));

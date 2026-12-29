@@ -126,7 +126,9 @@ export function unsurveyed(st: PoliticalState, body: Body): number[] {
   const deep = hasTech(st, 'B_DEEP_SURVEY') && !!st.assayed;
   return !st.known ? [] : body.sectors.map((q) => q.index).filter((i) => !st.known![key]?.includes(i) || (deep && !st.sounded?.[key]?.includes(i) && !isDeepAssayed(st, body.id, i)));
 }
-export const surveys = (u: Unit, body: Body): boolean => isSmall(body) && !!u.spaceflight?.kit?.scanW && !u.spaceflight.landed && !u.spaceflight.impact && !u.spaceflight.burn && u.altitudeKm <= 2 * parkingKm(body);
+/** Bodies whose bare ground shows its ore to a scanner in a low orbit: small ones, and (KOLONİ-1) moons without air. */
+export const bareGround = (body: Body): boolean => isSmall(body) || (body.kind === 'moon' && body.surfaceKind === 'rocky' && body.atmosphereKm <= 0);
+export const surveys = (u: Unit, body: Body): boolean => bareGround(body) && !!u.spaceflight?.kit?.scanW && !u.spaceflight.landed && !u.spaceflight.impact && !u.spaceflight.burn && u.altitudeKm <= 2 * parkingKm(body);
 function survey(st: PoliticalState, u: Unit, body: Body): boolean {
   const todo = unsurveyed(st, body);
   const s = u.spaceflight!;

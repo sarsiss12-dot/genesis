@@ -35,7 +35,7 @@ type Spec = Pick<Build, 'parts' | 'style' | 'mats' | 'pieces'>;
 const legOf = (s: Spaceflight): Leg => ({ ok: true, leftKg: s.fuelKg, leftKms: availableDeltaV(s.dryKg, s.fuelKg, s.kit?.exhaustKms ?? 5) });
 
 /** Flies a full craft of this design from a sector of `from` (none: the first own one). `cargoKg` lies in its hold all the way. */
-export function abilityOf(state: GameState, st: PoliticalState, from: Body, d: Spec, target: Body | null, o: { cargoKg?: number; sector?: number; /** Only the load of a miner is asked for: the landing leg is left out. */ load?: true } = {}): Ability {
+export function abilityOf(state: GameState, st: PoliticalState, from: Body, d: Spec, target: Body | null, o: { cargoKg?: number; sector?: number; /** Tile to land on (absent: the flattest seen). */ site?: number; /** Only the load of a miner is asked for: the landing leg is left out. */ load?: true } = {}): Ability {
   const q = spaceStats(d);
   const kit = kitOf(d);
   const sec = from.sectors[o.sector ?? from.sectors.find((x) => x.owner === st.id)?.index ?? 0]!;
@@ -67,7 +67,7 @@ export function abilityOf(state: GameState, st: PoliticalState, from: Body, d: S
     out.loadT = r.ok && (r.lands !== undefined || from.atmosphereKm <= 0) ? loadFor({ ...go.end.s, fuelKg: Math.max(0, go.end.s.fuelKg - GROUND_KG) }, r.needKms, Math.min(Math.floor(q.cargoKg / 1000), from.atmosphereKm > 0 ? softLoad(st, go.end.s, go.end.s.dryKg, from) : Infinity)) : 0;
   }
   if (o.load) return out;
-  const site = landingSite(st, target);
+  const site = o.site ?? landingSite(st, target);
   if (target.surfaceKind === 'rocky' && site === null) return { ...out, land: { ok: false, why: 'yüzeyi görülmedi: önce bir yörünge sondası haritalamalı' } };
   const down = planUnit(state, st, unit, { body: target.id, op: 'land', altitudeKm, ...(site === null ? {} : { sector: site }) });
   if (!down.ok) return { ...out, land: { ok: false, why: down.reason } };
@@ -94,6 +94,8 @@ export const nearTargets = (state: GameState, st: PoliticalState, from: Body): B
 
 /** Craft made to hold on to small bodies: no use anywhere else. */
 export const forStones = (id: SpaceTemplateId): boolean => id === 'sp_scan' || id === 'sp_miner';
+/** Craft whose work is on the ground there. */
+const LANDERS: ReadonlySet<SpaceTemplateId> = new Set(['sp_land', 'sp_settle', 'sp_outpost', 'sp_supply']);
 /** A miner whose tanks bring home this much (t) is not given bigger ones. */
 export const LOAD_T = 3;
 export interface Offer {
@@ -105,7 +107,7 @@ export interface Offer {
 }
 /** Every ready craft with its tanks chosen for the target and what it then does, flown. The offer itself is `best`. */
 export function offers(state: GameState, st: PoliticalState, from: Body, style: VehicleStyle, target: Body | null, o: { cargoKg?: number; sector?: number } = {}): Offer[] {
-  const jobOf = (id: SpaceTemplateId): Job => (id === 'sp_land' ? 'land' : 'orbit');
+  const jobOf = (id: SpaceTemplateId): Job => (LANDERS.has(id) ? 'land' : 'orbit');
   const stone = !!target && isSmall(target);
   return spaceTemplates(state, st, from, style).filter((t) => !t.retired && (!forStones(t.id) || !target || stone)).map((plain) => {
     let hit: Offer | null = null;

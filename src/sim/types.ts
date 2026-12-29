@@ -8,6 +8,7 @@ import type { CraftData } from './craft';
 import type { Spaceflight } from './spaceflight';
 import type { Yard } from './yard';
 import type { MineRun } from './mineRuns';
+import type { Voyage } from './voyages';
 
 export type Id = number;
 /** Angle in turns; 1 turn = 360 degrees. Stored wrapped to [0, 1). */
@@ -365,6 +366,8 @@ export interface PoliticalState {
   sky?: Record<string, SkyEntry>;
   /** ASTEROİT-1: standing orders for mining trips to small bodies (sim/mineRuns); absent: none. Private to the state. */
   runs?: MineRun[];
+  /** KOLONİ-1: orders for a whole settlement, outpost or supply trip (sim/voyages). */
+  voyages?: Voyage[];
   /** BİLİM-2: what the player wants of the observatories (absent: they search and measure on their own). */
   skyPlan?: SkyPlan;
   /** F6.0: vehicle designs, groups and the production style (absent: none yet; mechanical). */

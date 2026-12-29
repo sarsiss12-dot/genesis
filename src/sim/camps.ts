@@ -43,8 +43,16 @@ const OUTSIDE: ReadonlySet<BuildingType> = new Set<BuildingType>(['storage', 'so
 /** Why a building cannot stand on a body for this people (null: it can). */
 export const worldBlock = (d: SpeciesDesign, body: Body, t: BuildingType): string | null =>
   OUTSIDE.has(t) || body.surfaceKind !== 'rocky' || openHab(d, body) > 0 ? null : 'burada açıkta yaşanamaz: bu tesisin işçileri için kapalı habitat gerekir (depo, güneş paneli, batarya ve hat kurulabilir)';
+/** Why a kit does not stand the heat, the cold or the air of a world (null: it does, or that is not known). */
+export const kitClimate = (f: CampFig, c: Pick<Climate, 'tempK' | 'pressureMbar'> | null): string | null =>
+  !c ? null : c.tempK > f.hi ? `çok sıcak: ${c.tempK} K (kit en çok ${f.hi} K taşır)` : c.tempK < f.lo ? `çok soğuk: ${c.tempK} K (kit en az ${f.lo} K ister)` : c.pressureMbar > f.mbar ? `basınç ezer: ${c.pressureMbar} mbar (kit en çok ${f.mbar} mbar taşır)` : null;
+/** Electricity (W) a full kit gets on an average day in a year of this light, and what it needs to keep its people alive. */
+export const kitPower = (f: CampFig, fluxPermille: number, air: boolean): { got: number; need: number } => ({ got: (f.sunW * fluxPermille * (air ? 0.7 : 1)) / 2000, need: f.baseW + f.perW * f.beds });
 /** Whether a kit may be set up on a tile: on its own ground a people keeps to its own medium, a closed roof wants firm ground. */
-export function kitGround(d: SpeciesDesign, body: Body, sec: Sector, kind: CampFig['kind']): string | null {
+export function kitGround(d: SpeciesDesign, body: Body, sec: Sector, f: CampFig): string | null {
+  const { kind } = f;
+  const hard = kitClimate(f, body.climate);
+  if (hard) return hard;
   const wet = !!body.climate?.liquid && sec.elevationM < body.seaLevelM;
   if (kind === 'home' && openHab(d, body) > 0) return habitableSector(d, body, sec.elevationM) ? null : wet ? 'türünüz sıvı altında yaşamaz: kara karosu seçin' : 'türünüz sıvı ister: deniz karosu seçin';
   return wet ? 'kapalı kit sağlam zemin ister: deniz karosuna kurulamaz' : null;

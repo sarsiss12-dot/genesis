@@ -24,7 +24,7 @@ import { isOcean, sectorCenter, sectorOf } from './coords';
 import { turnDiff, wrapTurns } from './dmath';
 import { backTo, SITE_PRIO, buildPreview, crewPass, depotOptions, depotSectors, gridAccess, surveyDone, SERVE_REACH, powerAt, surveyTicks, unitSurveyTicks, vlog, MATERIAL_LABEL, type GridComponent, type GridResult } from './economy';
 import { isKnown, reservedSectors, revealAround, samplesSilent, sampleWorth } from './explore';
-import { colonyFlows, colonyOf, type ColonyFlows } from './life';
+import { colonyFlows, colonyOf, homeColony, type ColonyFlows } from './life';
 import { findBody } from './orbit';
 import { aboard, haulRun, nextRun, putDown, stranded, unhand } from './carriers';
 import { release, setAside } from './haul';
@@ -811,7 +811,7 @@ export function designDress(state: GameState, st: PoliticalState, parts: Vehicle
   let forms = art?.mark !== undefined ? ownForms(parts, art.mark) : undefined;
   // ARAÇ-TASARIM-3: the wing a people builds by habit is that of its own air: another shape in a thin and in a dense one (looks only).
   const n = PART.get(parts.drive ?? '')?.air ? (FORMS[parts.drive!]?.length ?? 0) : 0;
-  const at = n && art?.mark !== undefined ? st.life?.colonies[0]?.bodyId : undefined;
+  const at = n && art?.mark !== undefined ? homeColony(state, st)?.bodyId : undefined;
   const home = at !== undefined ? findBody(state, at) : undefined;
   if (home) {
     const rho = envOf(home).rho;

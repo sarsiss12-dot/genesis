@@ -1,0 +1,167 @@
+/**
+ * KOLONİ-1 (KOL-01, KOL-05): what is said of a world before anybody goes, and one order for a whole trip. Declared fixture
+ * (tests/koloniYard): technology, stores and the map of the near bodies are given; every order after that is the voyage's own.
+ */
+import { beforeAll, describe, expect, it } from 'vitest';
+import { appendFileSync } from 'node:fs';
+import { validateCommand, type Command } from '../src/sim/commands';
+import { cloneState } from '../src/sim/session';
+import { createSave, loadSave } from '../src/persist/save';
+import { validateState } from '../src/persist/validate';
+import { colonyOf } from '../src/sim/life';
+import { habitatOf, siteLook, sites, targetIssue, kitOfStyle } from '../src/sim/habitat';
+import { ferryFor, FERRY, type Job, type VoyageLoad } from '../src/sim/voyages';
+import { kitPart } from '../src/sim/camps';
+import { projectState } from '../src/net/view';
+import type { Body, GameState } from '../src/sim/types';
+import { koloniYard } from './koloniYard';
+
+const T = 400_000;
+const LOG = process.env.K1LOG;
+const say = (x: string) => LOG && appendFileSync(LOG, `${x}\n`);
+type Yard = ReturnType<typeof koloniYard>;
+const people = (S: GameState, id: number) => S.bodies.flatMap((b) => b.sectors).filter((q) => q.owner === id).reduce((a, q) => a + q.population, 0);
+
+/** Saves the design the screen offers and gives the one order. */
+function order(w: Yard, job: Job, to: Body, load: VoyageLoad, sector?: number): number {
+  const style = w.style;
+  const fit = ferryFor(w.S, w.st, w.body, to, job, style, load, sector);
+  if (typeof fit === 'string') throw new Error(fit);
+  const bp = w.st.vehicles?.nextId ?? 1;
+  w.must({ type: 'vehicle', op: 'design', name: `${FERRY[job]}${fit.size}`, cls: 'space', role: 'scout', parts: { ...fit.t.parts }, ...(fit.t.mats ? { mats: { ...fit.t.mats } } : {}), tpl: fit.t.id, pieces: structuredClone(fit.t.pieces!) } as Command);
+  w.must({ type: 'voyage', op: 'start', job, from: w.body.id, to: to.id, bp, ...load, ...(sector === undefined ? {} : { sector }), risk: true });
+  return w.st.voyages!.at(-1)!.id;
+}
+function run(w: Yard, id: number, hours: number): string[] {
+  const notes: string[] = [];
+  for (let h = 0; h < hours && w.st.voyages?.some((v) => v.id === id); h++) {
+    for (const x of w.s.run(60)) if (x.type === 'voyage') notes.push(`* ${x.what}`);
+    const v = w.st.voyages?.find((x) => x.id === id);
+    const note = v?.note?.replace(/[%~]?\d+[.,]?\d*/g, '#');
+    if (note && notes.at(-1) !== note) {
+      notes.push(note);
+      say(`${w.style} ${h} ${v!.note}`);
+    }
+  }
+  say(`${w.style} end ${w.st.voyages?.some((v) => v.id === id) ? 'açık' : 'bitti'}`);
+  return notes;
+}
+
+describe.each(['mechanical', 'biological'] as const)('KOL-05 %s: one order from the works to a living settlement', (style) => {
+  let w: Yard;
+  const goods = style === 'mechanical' ? 'components' : 'biomass';
+  beforeAll(() => {
+    w = koloniYard({ style, population: 50_000 });
+  });
+  it('settles the moon, supplies it once more, and every person and tonne is counted', () => {
+    const before = people(w.S, w.st.id);
+    const id = order(w, 'settle', w.moon, { folk: 8, food: 800, liquid: 300, cargo: { [goods]: 1 } });
+    // Nothing left the colony by the order itself.
+    expect(people(w.S, w.st.id)).toBe(before);
+    w.s.tick();
+    expect(validateState(w.S)).toEqual([]);
+    expect(projectState(w.S, w.st.id).states[0]!.voyages).toHaveLength(1);
+    expect((projectState(w.S, 99).states[0] as { voyages?: unknown }).voyages).toBeUndefined();
+    expect(run(w, id, 2500).at(-1)).toBe('* done');
+    expect(w.st.voyages).toBeUndefined();
+    const far = colonyOf(w.st, w.moon.id)!;
+    expect(far).toBeDefined();
+    const tile = w.moon.sectors.find((q) => q.owner === w.st.id)!;
+    expect(tile.camp?.part).toBe(kitOfStyle(style, 'home'));
+    expect(tile.population).toBeGreaterThanOrEqual(8);
+    // First supply: food and goods, flown and carried ashore like everything else.
+    const food = far.food;
+    const had = far.stock[goods] ?? 0;
+    const trip = order(w, 'supply', w.moon, { folk: 0, food: 300, liquid: 100, cargo: { [goods]: 3 } });
+    let mid: GameState | null = null;
+    for (let h = 0; h < 2500 && w.st.voyages; h++) {
+      for (const x of w.s.run(60)) if (x.type === 'voyage') expect(x.what).toBe('done');
+      if (!mid && w.st.voyages?.find((v) => v.id === trip)?.away) mid = cloneState(w.S);
+    }
+    expect(w.st.voyages).toBeUndefined();
+    expect((far.stock[goods] ?? 0)).toBeGreaterThan(had);
+    // The larder of the kit is still full: the rations wait aboard and go ashore as it empties (declared: most of it is taken away).
+    const aboard = () => w.S.units.reduce((a, u) => a + (u.craft?.larder?.food ?? 0), 0);
+    const kept = aboard();
+    expect(kept).toBeGreaterThanOrEqual(300);
+    far.food = 100;
+    w.s.run(120);
+    expect(far.food).toBeGreaterThan(100);
+    expect(far.food + aboard()).toBeLessThanOrEqual(100 + kept);
+    expect(far.food + aboard()).toBeGreaterThan(100 + kept - 8);
+    say(`${style} ikmal: yiyecek ${food} → ${far.food}, ${goods} ${had} → ${far.stock[goods]}`);
+    // A game saved on the way goes on to the same end.
+    const back = loadSave(JSON.parse(JSON.stringify(createSave(mid!, []))));
+    expect(back.state.states.find((x) => x.id === w.st.id)!.voyages).toEqual(mid!.states.find((x) => x.id === w.st.id)!.voyages);
+    expect(validateState(w.S)).toEqual([]);
+  }, T);
+});
+
+describe('KOL-05: an order that cannot be met', () => {
+  let w: Yard;
+  beforeAll(() => {
+    w = koloniYard({ population: 50_000 });
+  });
+  const base = (o: Partial<Record<string, unknown>> = {}) => {
+    const bp = w.st.vehicles!.nextId - 1;
+    return { type: 'voyage', op: 'start', job: 'settle', from: w.body.id, to: w.moon.id, bp, folk: 8, food: 100, liquid: 100, cargo: {}, risk: true, ...o } as Command;
+  };
+  const judge = (cmd: Command, issuer: number | 'host' = w.st.id) => validateCommand(w.S, { issuer, cmd });
+  it('is refused with a reason', () => {
+    const id = order(w, 'settle', w.moon, { folk: 8, food: 100, liquid: 100, cargo: {} });
+    expect(judge(base()).ok).toBe(true);
+    expect(judge(base(), 'host').ok).toBe(false);
+    expect(judge(base({ risk: undefined }))).toMatchObject({ ok: false });
+    for (const bad of [{ folk: 9 }, { folk: 0 }, { folk: -1 }, { food: Number.NaN }, { food: 1e6 }, { cargo: { unobtanium: 1 } }, { cargo: { steel: -2 } }, { cargo: { steel: 500 } }, { to: w.body.id }, { to: w.stone!.id }, { to: 0 }, { bp: 9999 }, { from: w.moon.id }, { sector: 9999 }, { job: 'supply' }, { job: 'post' }])
+      expect({ bad, r: judge(base(bad)) }).toMatchObject({ r: { ok: false } });
+    expect(judge({ type: 'voyage', op: 'cancel', voyage: 12_345 }).ok).toBe(false);
+    // Cancelled before it left: everybody is still there, nothing is bound.
+    const before = people(w.S, w.st.id);
+    w.until(() => !!w.col.yard?.ready.at(-1)?.pack, 400);
+    expect(w.col.yard!.ready.at(-1)!.pack!.folk).toBe(8);
+    w.must({ type: 'voyage', op: 'cancel', voyage: id });
+    expect(w.st.voyages).toBeUndefined();
+    const c = w.col.yard!.ready.at(-1)!;
+    expect(c.pack).toBeUndefined();
+    expect(c.launch).toBeUndefined();
+    expect(kitPart(c.craft!.look)).toBe('s_homekit');
+    expect(people(w.S, w.st.id)).toBeGreaterThanOrEqual(before);
+    expect(validateState(w.S)).toEqual([]);
+  }, T);
+});
+
+describe('KOL-01: what is known of a world', () => {
+  it('tells open, closed, impossible and unknown worlds apart, and says nothing nobody measured', () => {
+    const w = koloniYard({});
+    // Its light was read too.
+    for (const e of Object.values(w.st.sky!)) e.read = true;
+    const look = (b: Body) => habitatOf(w.S, w.st, b, 'mechanical');
+    const moon = look(w.moon);
+    expect(moon.fit).toBe('closed');
+    expect(moon.why.join()).toContain('atmosfer yok');
+    expect(look(w.body).fit).toBe('open');
+    const gas = w.S.bodies.find((b) => b.surfaceKind === 'gas' && b.kind === 'planet')!;
+    expect(targetIssue(w.st, gas, 'settle')).toContain('katı yüzey');
+    expect(targetIssue(w.st, w.stone!, 'settle')).toContain('karakol');
+    expect(targetIssue(w.st, w.stone!, 'post')).toBeNull();
+    // Not measured: every line says so.
+    const e = w.st.sky![String(w.moon.id)]!;
+    w.st.sky![String(w.moon.id)] = { ...e, level: 2, progress: 0 };
+    delete w.st.sky![String(w.moon.id)]!.read;
+    const dark = look(w.moon);
+    expect(dark.fit).toBe('unknown');
+    expect(dark.facts.every((f) => f.v === 'bilinmiyor')).toBe(true);
+    w.st.sky![String(w.moon.id)] = { ...e, level: 1, progress: 0 };
+    expect(look(w.moon)).toMatchObject({ fit: 'unknown', facts: [] });
+    w.st.sky![String(w.moon.id)] = e;
+    // A tile nobody saw, and somebody else's ground that nobody looks at.
+    const kit = 's_homekit';
+    expect(siteLook(w.S, w.st, w.moon, 3, kit).no).toBeNull();
+    w.moon.sectors[3]!.owner = 77;
+    expect(siteLook(w.S, w.st, w.moon, 3, kit).no).toBeNull();
+    w.moon.sectors[3]!.owner = null;
+    w.st.mapped![String(w.moon.id)] = [1, 2];
+    expect(siteLook(w.S, w.st, w.moon, 3, kit).no).toContain('görülmedi');
+    expect(sites(w.S, w.st, w.moon, kit).map((x) => x.sector).sort()).toEqual([1, 2]);
+  });
+});

@@ -13,7 +13,8 @@ import { markKnown } from './explore';
 import { findBody } from './orbit';
 import { spaceStats } from './spaceDesign';
 import { keepWh } from './spaceMining';
-import { KG_PER_TONNE } from './spaceflight';
+import { batteryOf, KG_PER_TONNE } from './spaceflight';
+import { lightOn } from './campWork';
 import { designOf } from './speciesRules';
 import { book, giveBack, groundId, lies, lose, openStore, pairs, tileStore, useAt } from './stores';
 import { RESOURCES, type Body, type Colony, type GameState, type Id, type MaterialMap, type PoliticalState, type Resource, type Sector, type Unit } from './types';
@@ -68,7 +69,7 @@ export function siteIssue(state: GameState, st: PoliticalState, body: Body, sec:
   if (sec.camp && sec.camp.part !== part) return 'bu karoda başka tür bir kit duruyor: yanındaki karoyu seçin';
   if (sec.camp && sec.camp.n >= CAMP_MAX) return `bu karoda en çok ${CAMP_MAX} kit durur`;
   if (sec.damage > 500) return 'zemin ağır hasarlı';
-  return kitGround(designOf(state, st.id), body, sec, f.kind);
+  return kitGround(designOf(state, st.id), body, sec, f);
 }
 /** Kits of one kind that can stand on one tile. */
 export const CAMP_MAX = CAMP_MOST;
@@ -206,7 +207,10 @@ function found(state: GameState, { st, u, body, sec }: Standing, done: number, e
   const why = foundIssueNow(state, st, body, sec, u, part);
   const wait = (w: string) => void (u.craft = { ...u.craft!, work: { op: 'found', done, wait: w } });
   if (why) return wait(why);
-  const s = u.spaceflight!;
+  // The panels of the kit are unfolded first: from the first quarter of the work on they feed it.
+  const sun = f.sunW * Math.min(1, (4 * done) / f.work) * lightOn(state, body, sec.index);
+  const s = { ...u.spaceflight!, powerWh: Math.min(batteryOf(u.spaceflight!), (u.spaceflight!.powerWh ?? 0) + sun) };
+  u.spaceflight = s;
   // Its robots work on the electricity of the craft, whoever is there works with them.
   const useW = (HANDS_W * f.hands) / 30;
   const share = Math.min(1, Math.max(0, (s.powerWh ?? 0) - keepWh(s)) / useW);
@@ -225,8 +229,11 @@ function found(state: GameState, { st, u, body, sec }: Standing, done: number, e
   }
   const col = colonyOf(st, body.id)!;
   sec.owner = st.id;
-  if (sec.camp) sec.camp = { ...sec.camp, n: sec.camp.n + 1, wh: sec.camp.wh + f.wh };
-  else sec.camp = { part, n: 1, wh: f.wh, up: 1000, wear: 0, kg: 0, bench: 0 };
+  // Its battery goes with it, as full as it is now.
+  const wh = Math.min(f.wh, u.spaceflight!.powerWh ?? 0);
+  u.spaceflight = { ...u.spaceflight!, powerWh: (u.spaceflight!.powerWh ?? 0) - wh, kit: { ...u.spaceflight!.kit!, capWh: u.spaceflight!.kit!.capWh - f.wh } };
+  if (sec.camp) sec.camp = { ...sec.camp, n: sec.camp.n + 1, wh: sec.camp.wh + wh };
+  else sec.camp = { part, n: 1, wh, up: 1000, wear: 0, kg: 0, bench: 0 };
   markKnown(st, body.id, [sec.index]);
   openStore(col, groundId(sec.index), sec.index);
   const kg = spaceStats(u.craft!.look, u.craft!.look.q).dryKg;

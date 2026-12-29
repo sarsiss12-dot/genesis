@@ -4,6 +4,7 @@
  * open only things this state has no use for (a fitting for a plant it does not own, life support for a ground its world does
  * not have, parts of the other way of building). The AI and the proposal on the research screen read the same.
  */
+import { sealed } from './larders';
 import type { ColonyFlows } from './life';
 import { basicShort, storageCap } from './economy';
 import { FIT } from './fits';
@@ -99,6 +100,8 @@ export function bottlenecks(state: GameState, st: PoliticalState, flowsOf: (col:
   for (const col of st.life?.colonies ?? []) {
     const f = flowsOf(col);
     const body = findBody(state, col.bodyId)!;
+    // KOLONİ-1: under a closed roof no farm and no pump can stand: such a place lives on its garden and on supplies.
+    if (sealed(state, st, body)) continue;
     if (f.foodProd < f.foodUse) put('besin açığı', 'A_HUSBANDRY', 'A_ECOLOGY', 'A_BIOMASS');
     if (f.liquidProd < f.liquidUse) put('yaşam sıvısı açığı', 'A_SOLVENT');
     if (col.powerAlert) put('enerji açığı', 'B_SOLAR', 'B_GEOTHERMAL', 'B_PHOTOVOLTAIC', 'B_STORAGE');

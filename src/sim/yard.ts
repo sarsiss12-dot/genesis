@@ -3,7 +3,6 @@
  * done it is a thing of its own standing in that sector: it can wait there without blocking anything, be brought to another
  * sector, be taken apart, or be given a launch order. A lost pad or workshop therefore never locks it.
  */
-import { campFig, kitPart } from './camps';
 import { hasLife, mouths, type CraftData, type Larder } from './craft';
 import { holdKg, larderKg, larderOk, tripLiquid } from './hold';
 import { qualityMix } from './designCore';
@@ -672,7 +671,7 @@ function launchHour(state: GameState, st: PoliticalState, body: Body, col: Colon
   const kit = craft.kit;
   const food = provisions(craft);
   // A kit starts with its batteries charged, like the craft that carries it.
-  const charge = (kit?.capWh ?? PROBE_BATTERY_WH) + (craft.craft ? (campFig(kitPart(craft.craft.look) ?? undefined)?.wh ?? 0) : 0);
+  const charge = kit?.capWh ?? PROBE_BATTERY_WH;
   const wait = padIssue(st, body, sec) ?? folkWait(state, st, body, col, craft) ?? (hungry(col, food) ? HUNGRY : staffing < 50 ? 'rampa işçi bekliyor' : power < 100 ? 'rampa enerji bekliyor' : wh < charge ? 'sonda bataryası için yeterli şebeke enerjisi bekleniyor' : null);
   if (wait) {
     craft.wait = wait;
@@ -695,6 +694,8 @@ function depart(state: GameState, st: PoliticalState, body: Body, col: Colony, c
   // Its mining order follows it: in flight it is a unit with a number of its own.
   const run = st.runs?.find((r) => r.craft === craft.id);
   if (run) run.craft = state.nextId;
+  const voyage = st.voyages?.find((r) => r.craft === craft.id);
+  if (voyage) voyage.craft = state.nextId;
   col.food -= food.food;
   col.liquid -= food.liquid;
   state.units.push({

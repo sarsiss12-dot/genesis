@@ -9,6 +9,7 @@ import { isOcean } from './coords';
 import { timeAt } from './orbit';
 import { mainPiece, putPart } from './pieces';
 import { bodyGm } from './physics';
+import { hasTech } from './researchState';
 import { availableDeltaV, SAFE_SHARE, type CraftKit } from './spaceflight';
 import { designIssues, designStats, PART, type Build, type PartDef } from './vehicles';
 import type { CampFig, SpaceFig } from './spaceParts';
@@ -87,7 +88,8 @@ export function spaceStats(d: Spec, q: Quality4 = NOMINAL): SpaceStats {
     s.dryKg += sp.kg * (def ? def.mass / 1000 : 1);
     s.tankKg += sp.propKg ?? 0;
     s.cargoKg += sp.cargoKg ?? 0;
-    s.capWh += sp.wh ?? 0;
+    // KOLONİ-1: the battery of a packed kit runs with those of the ship until it is set up.
+    s.capWh += (sp.wh ?? 0) + (sp.camp?.wh ?? 0);
     s.useW += sp.useW ?? 0;
     s.sunW += sp.sunW ?? 0;
     s.coreW += sp.coreW ?? 0;
@@ -262,6 +264,11 @@ export function spaceTemplates(state: GameState, st: PoliticalState, body: Body 
     for (let k = 1; t.unfit && k < list.length; k++) t = at(k);
     return t;
   };
+  /** Months between worlds are lived on what the wings make: as many of them as its people need in the light of home. */
+  const wings = (cabin: string): string[] => {
+    const [one, light] = [PART.get(sun)?.sp?.sunW ?? 0, (body?.climate?.fluxPermille ?? 0) / 1000];
+    return one && light ? Array.from({ length: Math.max(0, Math.min(5, Math.ceil(((PART.get(cabin)?.sp?.useW ?? 0) + 10) / (0.9 * one * light)) - 1)) }, () => sun) : [];
+  };
   /** KOLONİ-1: one-way ships of settlers and goods, by the tanks and by whether there is air to come down through. */
   const ferry = (id: Extract<Sized, 'sp_settle' | 'sp_outpost' | 'sp_supply'>, why: string, extra: readonly string[], aboard: VehicleParts = {}): SpaceTemplate => {
     const list = TANKS[style][id]!;
@@ -269,11 +276,13 @@ export function spaceTemplates(state: GameState, st: PoliticalState, body: Body 
       const tanks = list[k]!.filter((x) => x !== AIR && x !== HEAVY);
       const falls = list[k]!.includes(AIR);
       const big = id === 'sp_settle' || list[k]!.includes(HEAVY);
-      return make(id, why, { hull: big ? f.ark : f.truss, drive: f.kick, power: sun, tank: tanks[0]!, sensor: f.eye, ...(falls ? { protect: known(f.shield) } : {}), ...life, ...aboard }, [f.legs, big ? f.stageH : f.stageL, ...extra, ...tanks.slice(1), ...(falls ? [f.chute, f.chute] : [])]);
+      return make(id, why, { hull: big ? f.ark : f.truss, drive: f.kick, power: sun, tank: tanks[0]!, sensor: f.eye, ...(falls ? { protect: known(f.shield) } : {}), ...life, ...aboard }, [f.legs, big ? f.stageH : f.stageL, ...extra, ...tanks.slice(1), ...(falls ? [f.chute, f.chute] : []), ...(falls && aboard.life ? wings(aboard.life) : [])]);
     };
     return at(Math.min(list.length - 1, sizes[id] ?? 0));
   };
   const air = (body?.atmosphereKm ?? 0) > 0;
+  // Whoever knows how reads the ground from orbit before choosing where to stay.
+  const eye = hasTech(st, 'C_ASTEROID') ? [f.scan] : [];
   const bio = style === 'biological';
   // Who has water of its own comes home to the water: the floats bear dry ground as well.
   const own = body?.sectors.filter((q) => q.owner === st.id) ?? [];
@@ -289,8 +298,8 @@ export function spaceTemplates(state: GameState, st: PoliticalState, body: Body 
     probe('sp_miner', `insansız hafif madenci: asteroide tutunur, kazar, ${air ? 'yükle geri gelip ısı kalkanı ve paraşütle kendi karonuza iner' : 'yükle yörüngeye döner'}; kalkış kademesi her seferde yenilenir`, f.kick, [feet, f.bay, f.anchor, f.drill, f.scan, f.chute, f.chute], known(f.shield)),
     make('sp_lander', `iki kişilik iniş aracı: kabin, ayaklar${air ? ', ısı kalkanı ve paraşüt' : ''}`, { hull: f.sealed, drive: known(f.big), power: sun, tank: f.tankL, sensor: f.eye, protect: known(f.shield), life: f.cabin }, [f.legs, f.tankL, f.chute, sun]),
     make('sp_capsule', 'küçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar', { hull: f.tough, drive: f.kick, power: sun, tank: f.tankS, sensor: f.eye, ...life }, []),
-    ferry('sp_settle', 'yerleşim gemisi: sekiz yolcu, kapalı habitat kiti ve yük bölmesi; ağır kalkış kademesi yörüngede kopar; tek yönlüdür, kiti inince kurulur', [f.homeKit, f.bay], { life: f.berth }),
-    ferry('sp_outpost', 'insansız karakol gemisi: kıskaçla tutunur veya ayaklarıyla iner, otonom maden kitini kurar; tek yönlüdür', [f.anchor, f.postKit, f.bay]),
+    ferry('sp_settle', 'yerleşim gemisi: sekiz yolcu, kapalı habitat kiti ve yük bölmesi; ağır kalkış kademesi yörüngede kopar; tek yönlüdür, kiti inince kurulur', [f.homeKit, f.bay, ...eye], { life: f.berth }),
+    ferry('sp_outpost', 'insansız karakol gemisi: kıskaçla tutunur veya ayaklarıyla iner, otonom maden kitini kurar; tek yönlüdür', [f.anchor, f.postKit, f.bay, ...eye]),
     ferry('sp_supply', 'ikmal gemisi: iki yük bölmesiyle koloniye malzeme ve kumanya indirir', [f.bay, f.bay]),
     { ...make('sp_probe', 'ayaklı ilk sonda', { hull: f.frame, drive: f.small, power: sun, tank: f.tankL, sensor: f.eye, ...life }, [f.legs]), retired: true },
   ];

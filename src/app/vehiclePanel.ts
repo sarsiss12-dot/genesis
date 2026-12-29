@@ -9,7 +9,7 @@
  */
 import { mineKey } from './mineWork';
 import type { Envelope } from '../sim/commands';
-import { colonyFlows, colonyOf } from '../sim/life';
+import { colonyFlows, colonyOf, homeColony } from '../sim/life';
 import { finalCheck, type FinalCommand } from '../sim/finals';
 import { DESIGN_SCHEMA, extrasShape, MATS, MAT_SLOTS, NOMINAL, qualityMix } from '../sim/designCore';
 import { fitShape, PIECE_MAX } from '../sim/pieces';
@@ -118,7 +118,7 @@ const spaceSig = (state: GameState, viewer: Id): string => {
 export function vehicleSig(state: GameState, viewer: Id, ui: VehicleUi): string {
   const st = state.states.find((x) => x.id === viewer);
   const book = st?.vehicles;
-  const col = st?.life?.colonies[0];
+  const col = st && homeColony(state, st);
   return `${Math.floor(state.tick / 60)}|${JSON.stringify({ ...ui, past: [ui.past.back.length, ui.past.ahead.length] })}|${book?.blueprints.length}|${book?.groups.length}|${col?.vehicleOrders?.length}|${ui.tab === 'space' ? spaceSig(state, viewer) : ''}|${vehiclesOf(state, viewer).length}|${st?.research?.done.length}`;
 }
 
@@ -177,7 +177,7 @@ export function renderVehicles(panel: HTMLElement, c: VehicleCtx): void {
 function designSpace(c: VehicleCtx, from: string | Id): void {
   const { state, viewer, ui } = c;
   const st = state.states.find((x) => x.id === viewer)!;
-  const home = state.bodies.find((b) => b.id === st.life!.colonies[0]?.bodyId);
+  const home = state.bodies.find((b) => b.id === homeColony(state, st)?.bodyId);
   ui.tab = 'design';
   ui.cls = 'space';
   ui.role = 'scout';
@@ -225,8 +225,8 @@ function designTab(panel: HTMLElement, c: VehicleCtx, btn: Btn, send: (cmd: Vehi
   const st = state.states.find((x) => x.id === viewer)!;
   const style = styleOf(st);
   const book = st.vehicles;
-  const home = state.bodies.find((b) => b.id === st.life!.colonies[0]?.bodyId);
-  const col = st.life!.colonies[0] ?? null;
+  const home = state.bodies.find((b) => b.id === homeColony(state, st)?.bodyId);
+  const col = homeColony(state, st) ?? null;
   const list = readyTemplates(state, st, home, ui.cls, ui.role);
   const change = (next: Sheet) => put(ui, next);
   const load = (id: string, cls = ui.cls, role = ui.role): Sheet => {

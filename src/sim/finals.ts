@@ -17,7 +17,7 @@ import type { TickEvent } from './events';
 import { ENV } from './environs';
 import type { Command } from './commands';
 import { reachOf, sourceGap } from './sources';
-import { colonyOf, type ColonyFlows, MAX_ACTIVE_ORDERS, orderCap } from './life';
+import { colonyOf, homeColony, type ColonyFlows, MAX_ACTIVE_ORDERS, orderCap } from './life';
 import { bringH, comingH } from './haul';
 import { findBody } from './orbit';
 import { handOf, onHand } from './stores';
@@ -106,7 +106,7 @@ export function finalParts(state: GameState, st: PoliticalState, o: Pick<FinalOr
   const bp = o.bp !== undefined && st.vehicles ? (latest(st.vehicles, o.bp) ?? null) : null;
   if (bp) return { cls: bp.cls, role: bp.role, parts: bp.parts, ...(bp.mats ? { mats: bp.mats } : {}), ...(bp.place ? { place: bp.place } : {}), ...(bp.pieces ? { pieces: bp.pieces } : {}), style: bp.style, name: bp.name, bp };
   if (!o.cls || !o.role) return null;
-  const home = o.tpl && o.tpl !== 'std' ? st.life?.colonies[0] : undefined;
+  const home = o.tpl && o.tpl !== 'std' ? homeColony(state, st) : undefined;
   const t = home ? templateOf(state, st, findBody(state, home.bodyId), o.cls, o.role, o.tpl) : null;
   return { cls: o.cls, role: o.role, parts: t?.parts ?? usableTemplate(state, st, o.cls, o.role, styleOf(st)), ...(t?.mats ? { mats: t.mats } : {}), ...(t?.pieces ? { pieces: t.pieces } : {}), style: styleOf(st), name: readyName(o.cls, o.role, t?.id), bp: null, tpl: t?.id ?? 'std' };
 }

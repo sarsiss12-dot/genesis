@@ -160,6 +160,16 @@ export function colonyOf(st: Pick<PoliticalState, 'life'>, bodyId: Id): Colony |
   return st.life?.colonies.find((c) => c.bodyId === bodyId);
 }
 
+/** KOLONİ-1: the colony a people started from, else its largest: where it designs, researches for and sends out from. */
+export function homeColony(state: Pick<GameState, 'species' | 'bodies'>, st: PoliticalState): Colony | undefined {
+  const list = st.life?.colonies ?? [];
+  if (list.length < 2) return list[0];
+  const first = colonyOf(st, state.species[st.speciesIndex]?.homeBodyId ?? -1);
+  if (first) return first;
+  const crowd = (c: Colony) => findBody(state, c.bodyId)?.sectors.reduce((a, q) => a + (q.owner === st.id ? q.population : 0), 0) ?? 0;
+  return [...list].sort((a, b) => crowd(b) - crowd(a) || a.bodyId - b.bodyId)[0];
+}
+
 const ceilDiv = (a: number, b: number) => Math.floor((a + b - 1) / b);
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
