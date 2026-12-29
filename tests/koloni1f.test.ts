@@ -97,6 +97,29 @@ describe.each(['mechanical', 'biological'] as const)('KOL-05 %s: one order from 
   }, T);
 });
 
+describe('KOL-02: a way that became too long', () => {
+  it('is not taken: the ship stays in orbit, says why, and goes once its people can live to see the end of it', () => {
+    const w = koloniYard();
+    order(w, 'settle', w.moon, { folk: 8, food: 100, liquid: 100, cargo: {} });
+    expect(w.until(() => !!w.st.voyages?.[0]?.away, 2500)).toBe(true);
+    const u = w.S.units.find((x) => x.id === w.st.voyages![0]!.craft)!;
+    expect(w.until(() => u.spaceflight!.ascentS === undefined, 10)).toBe(true);
+    // Declared: most of what they live on is gone before the ship leaves its orbit at home, and is given back later.
+    delete u.spaceflight!.mission;
+    delete u.spaceflight!.plan;
+    delete u.craft!.larder;
+    const { life } = u.spaceflight!;
+    u.spaceflight!.life = { ...life!, days: 0.45 };
+    w.s.run(180);
+    expect(w.st.voyages![0]).toMatchObject({ wait: true });
+    expect(w.st.voyages![0]!.note).toMatch(/yaşam desteği 0 gün: daha kısa bir yol bekleniyor/);
+    expect(u.spaceflight!.mission).toBeUndefined();
+    u.spaceflight!.life = life!;
+    expect(w.until(() => w.st.life!.colonies.length > 1, 2500)).toBe(true);
+    expect(validateState(w.S)).toEqual([]);
+  }, T);
+});
+
 describe('KOL-05: an order that cannot be met', () => {
   let w: Yard;
   beforeAll(() => {

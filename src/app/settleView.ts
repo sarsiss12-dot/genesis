@@ -87,7 +87,11 @@ export function colonyView(state: GameState, st: PoliticalState, body: Body, col
   if (o) say('İnşaat', `${o.building ? BUILDING_STYLE[o.building].label : 'iş'} s${o.sector}${o.wait ? ` · ${WAIT[o.wait]}` : ''}${col.orders.length > 1 ? ` · +${col.orders.length - 1} iş` : ''}`, !!o.wait);
   else if (!post) say('İnşaat', 'iş yok');
   const lacks = wantsOf(body, col, st.id);
-  if (pairs(lacks).length) want(post ? 6 : 4, `malzeme: ${loadText(lacks)}`);
+  // Spare parts are worth a line; they press only when work stands still for want of something.
+  if (pairs(lacks).length) {
+    say('Eksik', loadText(lacks));
+    if (col.orders.some((x) => x.wait === 'mats')) want(4, `malzeme: ${loadText(lacks)}`);
+  }
   const road = st.voyages?.find((v) => v.to === body.id);
   say('Rota', road ? `${JOB_LABEL[road.job]}: ${road.note ?? 'hazırlanıyor'}` : 'yolda araç yok', !!road?.wait);
   press.sort((a, b) => a[0] - b[0]);

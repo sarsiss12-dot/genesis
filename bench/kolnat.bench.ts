@@ -57,7 +57,7 @@ describe('KOLONİ-1 natural settlements', () => {
     send({ type: 'research', op: 'focus', focus: 'space' });
     send({ type: 'research', op: 'prio', focus: 'space' });
     const need = [style === 'mechanical' ? 'B_SOLAR' : 'A_BIOMASS', 'C_ORBIT', ...(plan.some((x) => x === 'settle' || x === 'planet') ? ['A_EXOBIO', 'C_ASTRONOMY'] : []), ...(plan.some((x) => x === 'post' || x === 'mine') ? ['C_ASTEROID', 'B_DEEP_SURVEY'] : [])];
-    const place = (building: 'launchpad' | 'observatory' | 'workshop' | 'biolab' | 'storage', hour: number) => {
+    const place = (building: 'launchpad' | 'observatory' | 'workshop' | 'biolab' | 'storage' | 'solar' | 'reactor', hour: number) => {
       if (hour % 12 || col.orders.some((o) => o.building === building)) return;
       const own = body.sectors.filter((s) => s.owner === st.id);
       const cmd = (sector: number): Command => ({ type: 'build', bodyId: body.id, sector, building });
@@ -114,6 +114,8 @@ describe('KOLONİ-1 natural settlements', () => {
         if (own.some((s) => s.buildings.observatory)) mark('observatory', h);
         const dim = S.bodies.filter((b) => b.kind !== 'star' && b.id !== body.id && skyLevel(st, b) >= 1 && step2(b)).sort((a, b) => Number(near(b)) - Number(near(a)) || a.id - b.id)[0];
         if (dim && st.skyPlan?.target !== dim.id && h % 12 === 0) send({ type: 'observe', target: dim.id });
+        // A dark observatory: whoever sees that on the sky screen builds a plant.
+        if (h % 24 === 0 && own.some((q) => q.buildings.observatory) && skyReport(S, st).sites.every((q) => q.halt === 'power')) place(has('B_SOLAR') ? 'solar' : 'reactor', h);
         if (e.KOL_SKY && h % 120 === 0) notes.push(`${h}: sky ${dim?.name} plan ${JSON.stringify(st.skyPlan)} ${JSON.stringify(skyReport(S, st))}`.slice(0, 1500));
         const shop = style === 'mechanical' ? 'workshop' : 'biolab';
         if (has('C_LAUNCH') && !own.some((s) => s.buildings[shop])) place(shop, h);

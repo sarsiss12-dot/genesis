@@ -22,7 +22,7 @@ import { allDesigns, styleOf } from '../sim/vehicles';
 import { FERRY, ferryFor, JOB_LABEL, lifeDaysOf, usualLoad, usualTrip, VOYAGES_MAX, type FerryFit, type Job, type Voyage, type VoyageLoad } from '../sim/voyages';
 import { costRow, goTo, techLink, techLinks } from './materialLink';
 import { campName, campText, colonyView, loadText } from './settleView';
-import type { SpaceCtx } from './spacePanel';
+import { buildRow, type SpaceCtx } from './spacePanel';
 
 export interface SettleUi {
   open: boolean;
@@ -209,6 +209,11 @@ function form(s: HTMLElement, c: SpaceCtx, st: PoliticalState, home: Body, col: 
     techLink(p, t);
   }
 
+  // What builds and what launches it, only when one is missing.
+  const own = home.sectors.filter((q) => q.owner === st.id);
+  const shop = style === 'biological' ? ('biolab' as const) : ('workshop' as const);
+  for (const b of [shop, 'launchpad' as const]) if (hasTech(st, 'C_LAUNCH') && !own.some((q) => q.buildings[b])) buildRow(s, state, st, home, col, b, own.find((q) => q.buildings[shop])?.index, (cmd) => void send(cmd));
+
   // 2: where to. Nothing is said of a body that was not measured or read.
   const near = (b: Body) => (b.orbit?.parentId === home.id ? 0 : b.orbit?.parentId === home.orbit?.parentId ? 1 : 2);
   const all = state.bodies.filter((b) => b.id !== home.id && !targetIssue(st, b, ui.job) && (ui.job === 'supply' ? colonyOf(st, b.id) && b.id !== col.bodyId : true))
@@ -372,7 +377,7 @@ function plan(s: HTMLElement, c: SpaceCtx, st: PoliticalState, home: Body, col: 
     const start: Command = { type: 'voyage', op: 'start', job: ui.job, from: home.id, to: to.id, bp: same?.id ?? st.vehicles!.nextId, ...(ui.sector === null ? {} : { sector: ui.sector }), folk: load.folk, food: load.food, liquid: load.liquid, cargo: { ...load.cargo }, risk: true };
     if (send(...(same ? [start] : [design, start]))) Object.assign(ui, newSettleUi(), { open: true });
     c.rerender();
-  }, 'settle-start', ui.risk ? null : 'önce riski onaylayın');
+  }, 'settle-start', ui.job === 'supply' && !load.folk && !load.food && !load.liquid && !pairs(load.cargo).length ? 'yük boş: orada her şey dolu, isterseniz yükü elle artırın' : ui.risk ? null : 'önce riski onaylayın');
 }
 function close(s: HTMLElement, ui: SettleUi, again: () => void): void {
   button(s, 'Vazgeç', 'Formu kapat', () => {

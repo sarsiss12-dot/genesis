@@ -305,7 +305,7 @@ function placeFor(state: GameState, st: PoliticalState, body: Body, building: Bu
   return own.slice(0, 24).find((i) => validateCommand(state, { issuer: st.id, cmd: { type: 'build', bodyId: body.id, sector: i, building } }).ok) ?? null;
 }
 const NEED: Partial<Record<BuildingType, string>> = { launchpad: 'Rampa', workshop: 'Atölye', biolab: 'Biyolaboratuvar' };
-function buildRow(p: HTMLElement, state: GameState, st: PoliticalState, body: Body, col: Colony, building: 'launchpad' | 'workshop' | 'biolab', near: number | undefined, send: (c: Command) => void): void {
+export function buildRow(p: HTMLElement, state: GameState, st: PoliticalState, body: Body, col: Colony, building: 'launchpad' | 'workshop' | 'biolab', near: number | undefined, send: (c: Command) => void): void {
   const row = el(p, 'div', 'lp-row', '', `space-build-${building}`);
   const under = col.orders.find((o) => o.building === building && o.kind === 'build');
   if (under) {
