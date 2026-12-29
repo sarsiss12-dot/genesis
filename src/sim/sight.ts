@@ -109,8 +109,9 @@ export function updateSeen(state: GameState): void {
     const sight = liveSight(state, st);
     // UZAY-ARAÇ-1.1 D: buildings of others on explored ground in sight are remembered, or found gone.
     for (const [bodyId, arr] of sight) {
-      const mine = st.known[String(bodyId)];
-      if (mine) lookAt(st, state.bodies.find((b) => b.id === bodyId)!, mine.filter((i) => arr[i] === 1), state.tick);
+      // KOLONİ-1.1: ground mapped from an orbit counts like explored ground: who looked down on a town once does not land settlers on it.
+      const mine = new Set([...(st.known[String(bodyId)] ?? []), ...(st.mapped?.[String(bodyId)] ?? [])]);
+      if (mine.size) lookAt(st, state.bodies.find((b) => b.id === bodyId)!, [...mine].filter((i) => arr[i] === 1), state.tick);
     }
     capSites(st);
     const rule = sightFn(state, st.id, sight);

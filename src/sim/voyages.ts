@@ -234,7 +234,12 @@ function airTiles(state: GameState, st: PoliticalState, to: Body, job: Job, styl
   // What it stands on there: legs do not float.
   const s = { dryKg: spaceStats({ ...d, style }).dryKg + spaceStats({ ...d, style }).storesKg, fuelKg: 0, kit: kitOf({ ...d, style }) } as Parameters<typeof groundIssue>[0];
   const nest = nestOf(st, to, job);
-  const also = list.filter((i) => !groundIssue(s, to, i)).sort((a, b) => Number(b === nest) - Number(a === nest));
+  const good = list.filter((i) => !groundIssue(s, to, i));
+  // Months of way: ground beside a town of others may be theirs by then, so it is only aimed at when there is no other.
+  const theirs = new Set((st.sites?.[String(to.id)] ?? []).map((r) => r.sector));
+  const n = to.sectors.length;
+  const clear = want ? good.filter((i) => !theirs.has((i + 1) % n) && !theirs.has((i + n - 1) % n)) : good;
+  const also = (clear.length ? clear : good).sort((a, b) => Number(b === nest) - Number(a === nest));
   return also.length ? { also } : {};
 }
 /** Share of the next two days of work (less on worlds that turn fast) a tile lies in the light. */

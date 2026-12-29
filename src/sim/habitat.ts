@@ -115,9 +115,12 @@ export function siteLook(state: GameState, st: PoliticalState, body: Body, secto
   facts.push({ k: 'Yüzey', v: q.form === undefined ? (wet ? 'sıvı' : 'kaya') : FORM_LABEL[q.form][wet ? 1 : 0], ok: null });
   facts.push({ k: 'Eğim', v: `%${num(100 * rest.slope, 1)}`, ok: rest.slope < 0.12 });
   // Whose ground it is shows only to somebody who looks at it now.
-  const owner = q.owner === st.id || sight.get(body.id)?.[sector] ? q.owner : null;
+  const inSight = q.owner === st.id || !!sight.get(body.id)?.[sector];
+  const owner = inSight ? q.owner : null;
   let no: string | null;
   if (owner !== null && owner !== st.id) no = 'başka bir devletin toprağı';
+  // KOLONİ-1.1: out of sight, what was seen there last still counts (own records alone, sim/lastSeen).
+  else if (!inSight && st.sites?.[String(body.id)]?.some((r) => r.sector === sector)) no = 'son görüldüğünde başka bir devletin yapısı duruyordu';
   else if (q.camp && q.owner === st.id && q.camp.part !== part) no = 'bu karoda başka tür bir kit duruyor';
   else no = kitGround(designOf(state, st.id), body, q, f);
   const lodes = lodesAt(state, st, body, sector).filter((l) => l.tonnes > 0);
@@ -136,9 +139,13 @@ export function sites(state: GameState, st: PoliticalState, body: Body, part: st
   const open = !post && openHab(designOf(state, st.id), body) > 0;
   const mark = (s: SiteLook): number => {
     const ore = s.ores.filter((o) => !o.locked).reduce((a, o) => Math.max(a, (wants.has(o.res) ? 30 : post ? 10 : o.res === 'silicate' || o.res === 'iron' ? 6 : 4)), 0);
-    return ore + 1.5 * s.sign - 20 * restPlace(body, s.sector).slope - (restPlace(body, s.sector).liquid && !open ? 50 : 0) + (body.sectors[s.sector]!.owner === st.id ? 2 : 0);
+    return ore + 1.5 * s.sign - 20 * restPlace(body, s.sector).slope - (restPlace(body, s.sector).liquid && !open ? 50 : 0) - (beside(s.sector) ? 40 : 0) + (body.sectors[s.sector]!.owner === st.id ? 2 : 0);
   };
   const sight = liveSight(state, st);
+  // Beside others the ground may be taken before a ship is there: such tiles come last.
+  const theirs = new Set((st.sites?.[String(body.id)] ?? []).map((r) => r.sector));
+  const n = body.sectors.length;
+  const beside = (i: number): boolean => theirs.has((i + 1) % n) || theirs.has((i + n - 1) % n);
   return body.sectors.map((q) => siteLook(state, st, body, q.index, part, sight)).filter((s) => !s.no).map((s) => ({ s, m: mark(s) })).sort((a, b) => b.m - a.m || a.s.sector - b.s.sector).map((x) => x.s);
 }
 /** Whether a body can be a target at all: solid ground, its orbit measured; small ones only for outposts. */

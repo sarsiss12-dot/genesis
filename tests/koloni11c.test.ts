@@ -7,14 +7,15 @@ import { planFor } from '../src/sim/missionOrders';
 import { campsOf } from '../src/sim/camps';
 import { claimCost, claimPreview } from '../src/sim/claim';
 import type { Command } from '../src/sim/commands';
-import { kitOfStyle } from '../src/sim/habitat';
+import { kitOfStyle, siteLook, sites } from '../src/sim/habitat';
 import { LIQUID_KG } from '../src/sim/hold';
 import { supplyOf } from '../src/sim/larders';
 import { lifelineOf, SPARE_D } from '../src/sim/lifeline';
 import { colonyOf } from '../src/sim/life';
 import { handOf, pairs, put, roomOf, sumOf, tileStore } from '../src/sim/stores';
+import { liveSight, updateSeen } from '../src/sim/sight';
 import { parkingKm } from '../src/sim/transfer';
-import type { Body } from '../src/sim/types';
+import type { Body, Unit } from '../src/sim/types';
 import { coverDays, ferryFor, laneD, lighter, roomyLoad, usualTrip, type Job, type VoyageLoad } from '../src/sim/voyages';
 import { validateState } from '../src/persist/validate';
 import { koloniYard } from './koloniYard';
@@ -209,5 +210,40 @@ describe('a heavy ship burns for a quarter of its orbit', () => {
     expect(there().bodyId).toBe(to.id);
     expect(there().spaceflight!.landed).toBeTruthy();
     expect(there().spaceflight!.impact).toBeFalsy();
+  }, T);
+});
+
+describe('ground of others', () => {
+  it('a town seen from an orbit is remembered: no settlers are sent onto it, and the tiles beside it come last', () => {
+    const w = koloniYard({ population: 50_000 });
+    const kit = kitOfStyle(w.style, 'home');
+    const to = planet(w).concat(w.S.bodies.filter((b) => b.kind === 'moon')).find((b) => sites(w.S, w.st, b, kit).length > 4)!;
+    const free = sites(w.S, w.st, to, kit).map((x) => x.sector);
+    expect(free.length).toBeGreaterThan(4);
+    const town = to.sectors[free[0]!]!;
+    town.owner = 999;
+    town.buildings = { housing: 3 };
+    // Nobody has looked: the choice does not give away what is not known.
+    expect(siteLook(w.S, w.st, to, town.index, kit).no).toBeNull();
+    const eye = { id: 99_999, owner: w.st.id, kind: 'satellite', layer: 'orbit', bodyId: to.id, angle: 0 } as unknown as Unit;
+    w.S.units.push(eye);
+    for (let k = 0; k < to.sectors.length; k++) {
+      eye.angle = (2 * Math.PI * (k + 0.5)) / to.sectors.length;
+      updateSeen(w.S);
+    }
+    w.S.units.pop();
+    expect(liveSight(w.S, w.st).get(to.id)).toBeUndefined();
+    expect(siteLook(w.S, w.st, to, town.index, kit).no).toMatch(/başka bir devletin/);
+    const now = sites(w.S, w.st, to, kit).map((x) => x.sector);
+    const n = to.sectors.length;
+    const beside = [(town.index + 1) % n, (town.index + n - 1) % n];
+    expect(now).not.toContain(town.index);
+    expect(beside).not.toContain(now[0]);
+    // It is a record, not a link: the town is gone, and nobody knows until somebody looks again.
+    town.owner = null;
+    town.buildings = {};
+    expect(siteLook(w.S, w.st, to, town.index, kit).no).not.toBeNull();
+    const f = ferryFor(w.S, w.st, w.body, to, 'settle', w.style, { ...NONE, folk: 8 });
+    if (typeof f !== 'string') expect([town.index, ...beside]).not.toContain(f.sector);
   }, T);
 });

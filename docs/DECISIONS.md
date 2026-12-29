@@ -1237,3 +1237,27 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Önden ikmal:** yerleşimci yoldayken o gövdeye ikmal emredilebilir. İkmal yerleşimcilerden sonra kalkar, erken varırsa yörüngede bekler. Bunun için dairesel yörünge ve 0,4 km/s iniş yedeği ister. Gerekçe: gezegenler arası pencere yaklaşık yılda bir açılıyor, yol 140 – 155 gün sürüyor; yerleşim kurulduktan sonra emredilen ikmal kumanya bittikten sonra varıyordu.
 - Yaşayan araç kendi kumanyası bitince ambardaki tayınla beslenir (6 kişi kadar yer).
 - **YZ:** yalnız büyüme stratejisi yerleşir; evde bolluk, ölçülmüş hedef ve önceden uçulan yol ister. Kimse zorla kolonileştirilmez.
+
+## DEC-0153 · 2026-12-29 · KABUL — Sıvı, besin ve insan için tek ağırlık (KOLONİ-1.1)
+
+- **Sorun:** ambardaki bir porsiyon 3 kg tartılıyor, ama evin deposundan bir ton düşüyordu (yaklaşık 333 kat). Yolcunun ve kabin kumanyasının ağırlığı uçuşta yoktu.
+- **Karar:** tek birim kilogramdır; harita [KOLONI-1-1_CONTRACTS](design/KOLONI-1-1_CONTRACTS.md). Porsiyon 3 kg, tayın 1 kg, yolcu 80 kg. Kayıt 32, protokol 29.
+- **Bedeli:** biyoorganik küçük gemiler aynı yükle kalkamadı. Eşik gevşetilmedi; hazır şablonlar daha büyük kademe ve gerçek malzemeyle yeniden boyutlandı.
+- **Eski kayıt:** kitteki stok aynı gün sayısını korur; evin eskiden fazla ödediği geri verilmez.
+- **Kanıt:** `tests/koloni11a.test.ts`, `bench/koloni1-1/A/`.
+
+## DEC-0154 · 2026-12-29 · KABUL — Önce hedef, sonra iş (KOLONİ-1.1)
+
+- **Karar:** oyuncu gövdeye dokunur, orada anlamlı işlerden birini seçer. Sonda da `voyage` emriyle gider; hazır araç yeniden kullanılır. İlk engel ve onu açan ekran tek satırda söylenir.
+- **Sınır:** iptal edilen iş geri ödenmez; araç olduğu yerde kalır.
+- **Kanıt:** `tests/koloni11b.test.ts`, arayüz bölümleri `gor` ve `gornat`.
+
+## DEC-0155 · 2026-12-29 · KABUL — Yaşam hattı önceden söylenir, gemi iki yanmayla ayrılır (KOLONİ-1.1)
+
+- **Yaşam hattı:** sefer emrinden önce iniş stoğu, kişi başına kullanım, sonraki ikmalin en erken varışı ve eksik gösterilir. Tarih bugünkü hesaptır, söz değildir. İkmal kendiliğinden tekrarlanmaz.
+- **Uzun yanma:** ağır gemi yanmayı bir turun dörtte birine yayınca 1,5 km/s kaybediyordu. Ayrılış ikiye bölündü; ikisi de gerçekten uçulur (kayıp 0,3 km/s).
+- **Pay:** inişte 0,1 km/s'den az itici kalacaksa kalkış reddedilir; sefer 0,3 km/s payla sipariş edilir, çünkü pencere aylar sonradır. Uzun elips yerleşimci için varış sayılmaz. (`s2` koşusunda 8 kişi böyle öldü.)
+- **Hafif gövde:** `Malzeme fiziği` araştırılınca hazır gemilere kompozit boy eklenir; gerçek kompozit ister.
+- **İkinci kit** ilkinin karosuna iner; yatak ve depo oradan açılır.
+- **Başkasının toprağı:** yörüngeden görülen kent hatırlanır, oraya ya da yanına yerleşimci gönderilmez. (`s22` koşusunda 8 kişi yabancı karoda öldü.)
+- **Kanıt:** `tests/koloni11c.test.ts`, arayüz bölümü `yas`, `bench/koloni1-1/`.
