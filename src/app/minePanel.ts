@@ -7,21 +7,24 @@ import { isSmall } from '../sim/approach';
 import { validateCommand, type Command } from '../sim/commands';
 import { TEMPLATE_LABEL } from '../sim/design';
 import { MATERIAL_LABEL } from '../sim/economy';
-import { abilityOf, forStones, offers, type Offer } from '../sim/missionFit';
+import { abilityOf, forStones, LOAD_T, offers, type Offer } from '../sim/missionFit';
 import { loadFor, planFor, returnOf, softLoad, targets } from '../sim/missionOrders';
-import { runIssue, RUNS_MAX, type MineRun, type RunCommand } from '../sim/mineRuns';
+import { pickLode, runIssue, RUNS_MAX, type MineRun, type RunCommand } from '../sim/mineRuns';
 import { findBody } from '../sim/orbit';
+import { oreNeeds, plentyAtHome } from '../sim/oreSupply';
 import { hasTech } from '../sim/researchState';
 import { skyLevel } from '../sim/sky';
 import { familyName } from '../sim/smallBodies';
 import { spaceStats, spaceTemplates } from '../sim/spaceDesign';
 import { holdT, lodesAt, nextScan, tonnesIn, type Lode } from '../sim/spaceMining';
 import { parkingKm } from '../sim/transfer';
-import { RESOURCES, type Body, type Colony, type GameState, type Id, type PoliticalState, type Resource } from '../sim/types';
+import { tripCost } from '../sim/tripCost';
+import { RESOURCES, type Body, type Colony, type GameState, type Id, type PoliticalState, type Resource, type VehicleLook } from '../sim/types';
 import { allDesigns, spaceDesigns, styleOf } from '../sim/vehicles';
 import { clearRoom, type ReadyCraft } from '../sim/yard';
 import { AU_KM } from '../sim/worldgen';
 import { goTo, techLink, techLinks } from './materialLink';
+import { againLine, costLine, homeLine, thereLine } from './mineCompare';
 import { cargoText, lodeText, signText } from './mineWork';
 import { craftName } from './orbitPanel';
 import type { SpaceCtx } from './spacePanel';
@@ -41,7 +44,7 @@ export interface MineUi {
   msg: string | null;
   /** The ready craft tried for the body, and the chosen craft's own trial. */
   tried: { key: string; list: Offer[] } | null;
-  check: { key: string; ok: boolean; text: string } | null;
+  check: { key: string; ok: boolean; text: string; /** What the trial flight would bring home (t). */ loadT?: number } | null;
 }
 export const newMineUi = (): MineUi => ({ open: false, form: false, to: null, craft: null, res: null, site: null, minT: 1, repeat: true, oneWay: false, msg: null, tried: null, check: null });
 
@@ -291,8 +294,10 @@ function form(s: HTMLElement, c: SpaceCtx, st: PoliticalState, body: Body, col: 
 
   // 4: flown beforehand.
   const oneWay = ui.oneWay;
-  const cmd: RunCommand = { type: 'run', op: 'start', craft: craft.id, from: body.id, to: to.id, minT: craft.digs ? ui.minT : 0, ...(craft.digs && ui.res ? { res: ui.res } : {}), ...(craft.digs && ui.site !== null ? { site: ui.site } : {}), ...(ui.repeat && craft.digs ? { repeat: true as const } : {}), ...(oneWay ? { oneWay: true as const } : {}) };
   const key = `${craft.id}|${to.id}|${oneWay}|${Math.floor(state.tick / 720)}`;
+  const look = craft.ready?.craft?.look ?? state.units.find((u) => u.id === craft.id)?.craft?.look;
+  if (craft.digs && look) compare(s, state, st, body, col, to, look, ui.res, ui.check?.key === key ? (ui.check.loadT ?? null) : null, craft.hold, seen);
+  const cmd: RunCommand = { type: 'run', op: 'start', craft: craft.id, from: body.id, to: to.id, minT: craft.digs ? ui.minT : 0, ...(craft.digs && ui.res ? { res: ui.res } : {}), ...(craft.digs && ui.site !== null ? { site: ui.site } : {}), ...(ui.repeat && craft.digs ? { repeat: true as const } : {}), ...(oneWay ? { oneWay: true as const } : {}) };
   const go = el(s, 'div', 'lp-row');
   button(go, 'Yolu dene', 'Gidişi, dönüşü ve yükü önceden uçur (birkaç saniye sürebilir)', () => {
     ui.check = { key, ok: false, text: 'Rota uçularak deneniyor…' };
@@ -311,6 +316,19 @@ function form(s: HTMLElement, c: SpaceCtx, st: PoliticalState, body: Body, col: 
   if (ui.check?.key === key) el(s, 'p', ui.check.ok ? 'sp-ok' : 'vp-warn', ui.check.text, 'mines-check-text').setAttribute('aria-live', 'polite');
   close(s, ui, again);
 }
+/** ASTEROİT-1.1: home against the stone, before anything is spent. Left to choose, it speaks of the ore the run itself would choose. */
+function compare(s: HTMLElement, state: GameState, st: PoliticalState, home: Body, col: Colony, to: Body, look: VehicleLook, res: Resource | null, loadT: number | null, hold: number, seen: ReturnType<typeof known>): void {
+  const needs = oreNeeds(st, col, home);
+  const kgH = spaceStats(look).drill?.kgH ?? 0;
+  const best = to.sectors.map((q) => pickLode(state, st, col, to, q.index, kgH, res ?? undefined, needs)).filter((l) => l !== null)
+    .sort((a, b) => Number(plentyAtHome(needs, a.res)) - Number(plentyAtHome(needs, b.res)) || Number(needs.missing.has(b.res)) - Number(needs.missing.has(a.res)) || (b.kgH ?? 0) - (a.kgH ?? 0) || a.vein - b.vein)[0] ?? null;
+  const ore = res ?? best?.res ?? null;
+  const cost = tripCost(look);
+  const lines = [ore && homeLine(st, home, ore), thereLine(best, res, kgH, Math.max(1, loadT ?? hold), seen.read), costLine(cost, loadT), againLine(needs, best, loadT)].filter((x) => x !== null);
+  const box = el(s, 'section', 'mine-compare', '', 'mines-compare');
+  if (ore) box.dataset.res = ore;
+  for (const t of lines) el(box, 'small', 'hint', t);
+}
 function close(s: HTMLElement, ui: MineUi, again: () => void): void {
   button(s, 'Vazgeç', 'Formu kapat', () => {
     Object.assign(ui, { form: false, check: null, msg: null });
@@ -319,7 +337,7 @@ function close(s: HTMLElement, ui: MineUi, again: () => void): void {
 }
 
 /** The way there and back of one craft, flown with the planners of the orders: hours, load, and what is missing. */
-function trial(c: SpaceCtx, st: PoliticalState, home: Body, to: Body, craft: Sendable, oneWay: boolean, minT: number): { ok: boolean; text: string } {
+function trial(c: SpaceCtx, st: PoliticalState, home: Body, to: Body, craft: Sendable, oneWay: boolean, minT: number): { ok: boolean; text: string; loadT?: number } {
   const { state } = c;
   let outH: number;
   let backH: number | undefined;
@@ -346,7 +364,7 @@ function trial(c: SpaceCtx, st: PoliticalState, home: Body, to: Body, craft: Sen
   if (craft.digs) parts.push(backH === undefined ? 'eve yük getirmez' : `eve en çok ${loadT ?? 0} t getirir`);
   const ok = oneWay || !craft.digs || (loadT ?? 0) >= Math.max(1, minT);
   if (!ok && backH !== undefined) parts.push(`${(loadT ?? 0) > 0 ? `asgari ${minT} t için yetmez; ` : ''}şu anki konumların hesabıdır: görev, yükle dönülebilen bir saati yerinde bekler`);
-  return { ok, text: `${ok ? '✓' : '✗'} ${parts.join(' · ')}${craft.digs ? '. Kazı süresi tenöre ve enerjiye bağlıdır.' : ''}` };
+  return { ...(craft.digs && backH !== undefined ? { loadT: loadT ?? 0 } : {}), ok, text: `${ok ? '✓' : '✗'} ${parts.join(' · ')}${craft.digs ? '. Kazı süresi tenöre ve enerjiye bağlıdır.' : ''}` };
 }
 
 /** Ready designs for this body, tried beforehand; the way to build one goes on in the yard. */
@@ -383,6 +401,8 @@ function advise(s: HTMLElement, c: SpaceCtx, st: PoliticalState, body: Body, to:
       const a = o.ability;
       const bad = !a.home.ok ? a.home.why : a.orbit && !a.orbit.ok ? a.orbit.why : null;
       el(r, 'small', bad ? 'vp-warn' : 'hint', bad ? `✗ ${bad}` : t.id === 'sp_scan' ? `✓ varış ${days(a.outH ?? 0)}; tek yön` : a.loadT ? `✓ varış ${days(a.outH ?? 0)} · dönüş ${days(a.backH ?? 0)} · eve ${a.loadT} t` : `✗ ${a.orbitBack && !a.orbitBack.ok ? a.orbitBack.why : 'yükle dönemez'}`, 'mines-offer-line');
+      // A light load, and a lighter craft that cannot be made yet: said here, with the way to it.
+      if (o.locked && t.id === 'sp_miner' && !bad && (a.loadT ?? 0) < LOAD_T) techLinks(el(r, 'small', 'hint', `Kompozit gövde ve depo daha hafiftir, daha çok yük bırakabilir (henüz denenmedi): ${o.locked}`, 'mines-offer-light'), o.locked);
     }
     const taken = new Set(allDesigns(st.vehicles).map((b) => b.name.toLowerCase()));
     let name = label;

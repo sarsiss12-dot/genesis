@@ -1960,6 +1960,8 @@ canvas.grade { filter: contrast(1.07) saturate(1.12) brightness(0.98); }
 .mine-check { display: flex; align-items: center; gap: 8px; min-height: 32px; }
 .mine-check input { width: 20px; height: 20px; flex: none; }
 .sp-flow small.mine-lode { display: block; margin: 2px 0; overflow-wrap: anywhere; }
+.mine-compare { display: grid; gap: 3px; margin: 6px 0; padding: 4px 0 4px 8px; border-left: 2px solid currentColor; }
+.mine-compare small { display: block; overflow-wrap: anywhere; }
 .sp-flow button[data-role="mines-new"], .sp-flow button[data-role="mines-start"], .sp-flow button[data-role="mines-check"] { min-height: 36px; }
 .card .mine-work { display: grid; gap: 4px; margin: 4px 0; }
 .card .mine-work p { margin: 0; }

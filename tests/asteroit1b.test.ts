@@ -22,11 +22,12 @@ describe('AST-02 craft for small bodies', () => {
         expect(parts.every((p) => p!.startsWith(letter)), `${style} ${k}: ${parts.join()}`).toBe(true);
         const q = spaceStats({ ...t, style });
         const kit = kitOf({ ...t, style });
-        // Nothing fell off for want of a mount: hold, anchor, drill, scanner, legs, two parachutes, shield and a take-off stage.
+        // Nothing fell off for want of a mount: hold, anchor, drill, scanner, legs, parachutes, shield and a take-off stage.
+        // ASTEROİT-1.1: the two grown sizes with one large tank carry one veil; that it is enough for their load is tested in asteroit11.
         expect(q.cargoKg, `${style} ${k}`).toBeGreaterThanOrEqual(4000);
         expect(kit).toMatchObject({ anchorN: expect.any(Number), drill: { kgH: expect.any(Number) }, scanW: expect.any(Number), shield: true });
         expect(kit.legsKg).toBeGreaterThan(0);
-        expect(kit.chuteM2).toBe(2 * PART.get(style === 'mechanical' ? 's_chute' : 'o_veil')!.sp!.chuteM2!);
+        expect(kit.chuteM2).toBe((style === 'biological' && (k === 3 || k === 5) ? 1 : 2) * PART.get(style === 'mechanical' ? 's_chute' : 'o_veil')!.sp!.chuteM2!);
         expect(parts.some((p) => PART.get(p!)!.sp?.boost)).toBe(true);
         // None asks for the alloy that a mission may be flown to win.
         expect(Object.keys(q.cost)).not.toContain('highAlloy');

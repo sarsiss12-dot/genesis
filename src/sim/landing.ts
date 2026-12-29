@@ -151,11 +151,29 @@ function steer(s: Spaceflight, body: Body, L: Local, goal: Goal, land: Landing, 
   return { up, east: (-dir * vh * vh) / (2 * D), brake: true };
 }
 
+/** Height (km) over which nothing on the way down looks at the ground, and one that no ground reaches. */
+const CALM_KM = 60;
+const HIGHEST_KM = 30;
+
 /** One minute (or what is left of it) of the way down. */
 export function landMinute(initial: Spaceflight, body: Body, base: FlightEnvironment, goal: Goal, from: number, seconds = TICK_SECONDS): Spaceflight | null {
   let s = initial;
   const limit = pullLimit(s.kit);
+  const top = base.atmosphereTopKm;
+  // Over the air and too high to steer (60 km, over ground that `local` calls level there): it only falls, step by step as below.
+  const calm = Math.max(top, body.radiusKm + CALM_KM);
+  const dip = base.surfaceKm <= top && top - body.radiusKm >= HIGHEST_KM ? (base.gm / (top * top)) * 10 : Infinity;
   for (let done = 0; done < seconds; ) {
+    const r = size(s.position);
+    if (r > calm && r - (size(s.velocity) + dip) * 10 > top) {
+      const dt = Math.min(seconds - done, 10);
+      const { burn: _b, ...free } = s;
+      const next = stepFlight({ ...free, land: { ...s.land } }, base, dt);
+      if (!next) return null;
+      s = next;
+      done += dt;
+      continue;
+    }
     const t = from + done;
     const L = local(s, body, base, t);
     const land: Landing = { ...s.land };

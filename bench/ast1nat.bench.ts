@@ -33,7 +33,7 @@ describe('ASTEROİT-1 natural mining runs', () => {
   for (const name of cases) it(name, () => {
     const [profile, kind, people, seed] = name.split('-') as [keyof typeof PROFILES, 'mek' | 'biyo', string, string];
     const style: VehicleStyle = kind === 'mek' ? 'mechanical' : 'biological';
-    const session = Session.fromConfig({ ...DEFAULT_CONFIG, seed, species: structuredClone(PROFILES[profile]), demoAssets: false, homeworld: 'fitted', startPopulation: Number(people), vehicleStyle: style, ...(profile.startsWith('ui') ? { meteorsPerDay: 2 } : { stateCount: 1, meteorsPerDay: 0 }) });
+    const session = Session.fromConfig({ ...DEFAULT_CONFIG, seed, species: structuredClone(PROFILES[profile]), ...(process.env.AST_OLD ? { richStones: false } : {}), demoAssets: false, homeworld: 'fitted', startPopulation: Number(people), vehicleStyle: style, ...(profile.startsWith('ui') ? { meteorsPerDay: 2 } : { stateCount: 1, meteorsPerDay: 0 }) });
     const S = session.state;
     const st = S.states[0]!;
     const col = st.life!.colonies[0]!;
@@ -125,6 +125,8 @@ describe('ASTEROİT-1 natural mining runs', () => {
         if (bp === null && stone && need.every(has) && h % 24 === 0) {
           // The mining screen: the miner whose tanks fit this stone.
           const hit = offers(S, st, body, style, stone).find((x) => x.t.id === 'sp_miner')!;
+          // The screen says that a composite craft would be lighter and what it asks for: that is studied, and tried again.
+          if (hit.locked && (hit.ability.loadT ?? 0) < 3 && !need.includes('B_MATERIALS') && !has('B_MATERIALS')) need.push('B_MATERIALS');
           if (hit.t.issues.length) wait(`design: ${hit.t.issues[0]}`);
           else if ((hit.ability.loadT ?? 0) < 1) wait(`design: ${JSON.stringify(hit.ability.loadT)} t home`);
           else {

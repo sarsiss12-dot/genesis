@@ -18,7 +18,7 @@ import { pow25 } from './gravity';
 import { bodyGm } from './physics';
 import { nextFloat, nextInt, nextRange, seedRng, type RngState } from './rng';
 import type { GeoProfile } from './ores';
-import type { Body, GameState, SmallFamily } from './types';
+import type { Body, GameState, Resource, SmallFamily } from './types';
 
 const SUN_GM = 1.32712440018e11;
 const AU_KM = 1.495978707e8;
@@ -36,6 +36,17 @@ export function rockClass(t: GeoProfile): RockClass {
   if (t.rock >= t.ice && t.rock >= t.ocean) return 'rock';
   return t.ice > 1.35 * t.ocean ? 'ice' : 'carbon';
 }
+/**
+ * ASTEROİT-1.1 (DEC-0146): what a small body never melted into a crust, or the bare core of a broken one, may hold that no planet's ground
+ * does: one lode at many times the usual grade. `share` (permille) of the stones of a class have one; which ore and how rich (parts per
+ * million) is drawn per stone. Ice bodies have none, and nothing here looks at what home lacks: it is luck, as all geology.
+ */
+export const CORE_LODES: Readonly<Record<RockClass, { share: number; ores: readonly (readonly [res: Resource, weight: number, low: number, high: number])[] }>> = {
+  metal: { share: 700, ores: [['nickel', 55, 90_000, 200_000], ['titanium', 25, 200_000, 340_000], ['tungsten', 20, 30_000, 80_000]] },
+  rock: { share: 450, ores: [['titanium', 40, 180_000, 300_000], ['rareEarth', 30, 80_000, 180_000], ['lithium', 30, 40_000, 80_000]] },
+  carbon: { share: 450, ores: [['nickel', 40, 50_000, 110_000], ['boron', 35, 280_000, 420_000], ['uranium', 25, 15_000, 35_000]] },
+  ice: { share: 0, ores: [] },
+};
 /** The traits of a near small body: mostly one thing, a little of the others, never everything. */
 function traitsFor(cls: RockClass, rng: RngState): GeoProfile {
   const high = () => nextInt(rng, 680, 980);

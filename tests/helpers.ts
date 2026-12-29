@@ -23,6 +23,8 @@ export function stripNewerFields(state: unknown, toSchema: number): Record<strin
     if (toSchema < 4) delete b.climate;
   }
   if (toSchema < 30) delete (s.config as { nearAsteroids?: boolean } | undefined)?.nearAsteroids;
+  // ASTEROİT-1.1: a setting of new worlds only, as nearAsteroids is; without near small bodies it lays nothing (tests/asteroit11).
+  if (toSchema < 30) delete (s.config as { richStones?: boolean } | undefined)?.richStones;
   if (toSchema < 4) {
     delete s.species;
     for (const x of s.states) delete x.speciesIndex;

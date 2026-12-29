@@ -443,6 +443,8 @@ function meetSmall(P: Planner, f: Fly, target: Well, goal: Goal, style: Style): 
 /** ASTEROİT-1: a way home that is down within this is taken first; of longer ones only a few are flown. */
 const SOON_S = 8 * DAY;
 const SLOW_TRIES = 4;
+/** ASTEROİT-1.1: ways of weeks that are flown to their end in one search. Each costs as much as all short ones; a moon that spoils two spoils the next. */
+const LONG_TRIES = 2;
 /** Depths of the first pass that are tried, as shares of the air the craft bears easily. */
 const SHARES = [1, 0.4, 2, 5] as const;
 const arrived = (e: Fly | null, w: Well, goal: Goal): boolean => !!e && e.well === w && !e.s.impact && (goal.op === 'land' ? e.s.landed?.sector === goal.sector : !e.s.mission!.fault);
@@ -511,15 +513,20 @@ function enter(P: Planner, f: Fly, to: Well, goal: Goal, down: Down): { ok: true
   const top = here === to ? (P.toLowest(f.s, to.gm) ?? 0) + turn / 2 : 0;
   // A moon can bend the way into weeks of grazing the air: a way that is down soon is looked for first, a long one only where none is.
   let slow = 0;
+  let long = 0;
+  type Try = { e: Fly; node: Draft; angle: number | null } | 'slow' | null;
+  /** Flown ways by depth, patience and moment: in thin air the depths that are tried come out as one and the same. */
+  const flown = new Map<string, { r: Try; why: string | null }>();
+  const again = new Map<string, Fly | null>();
   for (const [patience, share] of [...SHARES.map((x) => [SOON_S, x] as const), ...SHARES.map((x) => [60 * DAY, x] as const)]) {
-    if (patience > SOON_S && (!slow || slow > SLOW_TRIES)) break;
+    if (patience > SOON_S && (!slow || slow > SLOW_TRIES || long >= LONG_TRIES)) break;
     const low = body.radiusKm + depth(share * thin);
     /** Lowest point corrected on the real flight, then the whole way down. */
-    const fly = (t: number): { e: Fly; node: Draft; angle: number | null } | 'slow' | null => {
+    const way = (t: number): Try => {
       let n = shot(t, low);
       const len = n && Math.sqrt(n.along ** 2 + n.out ** 2);
       if (!n || !len || n.t < f.t + TICK_SECONDS || len > cheap) {
-        if (len && len > cheap) worst = `dönüş yanması için itici yetmiyor (${len.toFixed(2)} km/s gerekir, ${cheap.toFixed(2)} var)`;
+        if (len && len > cheap) short = `dönüş yanması için itici yetmiyor (${len.toFixed(2)} km/s gerekir, ${cheap.toFixed(2)} var)`;
         return null;
       }
       const lowest = (x: Draft): number | null => {
@@ -542,6 +549,7 @@ function enter(P: Planner, f: Fly, to: Well, goal: Goal, down: Down): { ok: true
       // Once it hangs in the air it comes down where it is over: the slow fall is flown only where that is the place.
       const hung = flyUntil(set, until, { bodies: P.bodies, stop: (y) => y.well === to && hangs(y) });
       if (!hung) return null;
+      if (hung.t > n.t + SOON_S) long++;
       if (hung.t >= until && !hung.s.impact && !hung.s.landed) return 'slow';
       const over = atan2Turns(hung.s.position.y, hung.s.position.x) - rotationAt(body, hung.t);
       if (!hung.s.impact && !hung.s.landed && (down === 'any' || Math.abs(turnDiff(goal.angle!, over)) > 1.2 / body.sectors.length)) return { e: hung, node: n, angle: over };
@@ -554,12 +562,25 @@ function enter(P: Planner, f: Fly, to: Well, goal: Goal, down: Down): { ok: true
       const gentle = e.s.impact && size(minus(e.s.velocity, { x: (-w * e.s.position.y) / r, y: (w * e.s.position.x) / r })) < 0.03;
       return { e, node: n, angle: e.s.landed ? e.s.landed.angle : gentle ? atan2Turns(e.s.position.y, e.s.position.x) - rotationAt(body, e.t) : null };
     };
+    let short: string | null = null;
+    const fly = (t: number): Try => {
+      const key = `${low}:${patience}:${t}`;
+      let had = flown.get(key);
+      if (!had) {
+        short = null;
+        const r = way(t);
+        flown.set(key, (had = { r, why: short }));
+      }
+      if (had.why) worst = had.why;
+      return had.r;
+    };
     let t = here === to ? f.t + top : first;
     let lapNo = 0;
     // Moments tried and how far from the place they came down: a pair on either side of it closes in.
     let before: { t: number; off: number } | null = null;
     let other: { t: number; off: number } | null = null;
     for (let k = 0; k < 10; k++) {
+      if (patience > SOON_S && long >= LONG_TRIES) break;
       const r = fly(t);
       if (r === 'slow') {
         worst = 'dönüş yolu haftalarca havaya girip çıkıyor';
@@ -573,7 +594,9 @@ function enter(P: Planner, f: Fly, to: Well, goal: Goal, down: Down): { ok: true
       if (r && nearby !== null && (down as ReadonlySet<number>).has(nearby) && !groundIssue(f.s, body, nearby)) {
         // Not where it was aimed, but on ground that does as well: flown again with that as its goal.
         const g: Goal = { ...goal, sector: nearby, angle: restPlace(body, nearby).angle };
-        const e = flyUntil(armed(f, [r.node], g), r.node.t + 60 * DAY, { bodies: P.bodies });
+        const key = `${low}:${t}:${nearby}`;
+        let e = again.get(key);
+        if (e === undefined) again.set(key, (e = flyUntil(armed(f, [r.node], g), r.node.t + 60 * DAY, { bodies: P.bodies })));
         if (e?.s.landed?.sector === nearby) return { ok: true, node: r.node, end: bare(e), goal: g };
       }
       if (r && r.angle !== null && r.e.s.impact && r.e.s.fuelKg < 1 && sectorOf(r.angle, body.sectors.length) === goal.sector && softKg(f.s, body, goal.sector!) < f.s.dryKg) return no(`${(f.s.dryKg / 1000).toFixed(1)} t ağırlık paraşüte çok: burada sert iner`);

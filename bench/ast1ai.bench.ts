@@ -12,7 +12,7 @@ import { DEFAULT_SPECIES } from '../src/sim/species';
 import { DEFAULT_CONFIG } from '../src/sim/worldgen';
 
 const e = process.env;
-const world = (seed: string) => Session.fromConfig({ ...DEFAULT_CONFIG, seed, species: structuredClone(DEFAULT_SPECIES), demoAssets: false, homeworld: 'fitted', startPopulation: Number(e.POP ?? 500_000), stateCount: 4 });
+const world = (seed: string) => Session.fromConfig({ ...DEFAULT_CONFIG, seed, species: structuredClone(DEFAULT_SPECIES), ...(e.AST_OLD ? { richStones: false } : {}), demoAssets: false, homeworld: 'fitted', startPopulation: Number(e.POP ?? 500_000), stateCount: 4 });
 const homes = (s: Session) => s.state.states.filter((st) => st.controller === 'ai').map((st) => {
   const home = s.state.bodies.find((b) => b.id === st.life!.colonies[0]!.bodyId)!;
   return { st, home, stones: s.state.bodies.filter((b) => b.family === 'captured' && b.orbit?.parentId === home.id) };

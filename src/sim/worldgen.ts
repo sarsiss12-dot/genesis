@@ -52,6 +52,7 @@ export const DEFAULT_CONFIG: WorldConfig = {
   maxMoonsPerPlanet: 2,
   asteroidCount: 6,
   nearAsteroids: true,
+  richStones: true,
   stateCount: 2,
   startPopulation: 50000,
   populationScope: 'state',
@@ -77,6 +78,7 @@ export function validateConfig(c: WorldConfig): string[] {
   intIn('sectorsPerPlanet', c.sectorsPerPlanet, 16, 256);
   if (!Number.isFinite(c.meteorsPerDay) || c.meteorsPerDay < 0 || c.meteorsPerDay > 1000) errors.push('meteorsPerDay must be in [0, 1000]');
   if (c.nearAsteroids !== undefined && typeof c.nearAsteroids !== 'boolean') errors.push('nearAsteroids must be boolean');
+  if (c.richStones !== undefined && typeof c.richStones !== 'boolean') errors.push('richStones must be boolean');
   if (typeof c.demoAssets !== 'boolean') errors.push('demoAssets must be boolean');
   if (c.species !== undefined) errors.push(...validateSpecies(c.species).errors.map((e) => `species: ${e}`));
   if (c.homeworld !== undefined && c.homeworld !== 'fitted' && c.homeworld !== 'random' && c.homeworld !== 'challenge') errors.push(`homeworld must be 'fitted', 'random' or 'challenge'`);

@@ -1118,6 +1118,8 @@ export interface WorldConfig {
   vehicleStyle?: VehicleStyle;
   /** ASTEROİT-1: small bodies near the planets besides the belt (absent = none, as in every world made before). */
   nearAsteroids?: boolean;
+  /** ASTEROİT-1.1: some of them hold one lode far richer than a planet's (absent = none, as in every world made before). */
+  richStones?: boolean;
 }
 export type MapKnowledge = 'region' | 'partial' | 'surface';
 export const MAP_KNOWLEDGE: readonly MapKnowledge[] = ['region', 'partial', 'surface'];

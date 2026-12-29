@@ -215,9 +215,11 @@ type Sized = 'sp_orbit' | 'sp_land' | 'sp_miner';
 const DARK = 0.05;
 /** Hull and tanks of composite: lighter, but the material has to be made. */
 const LIGHT = 'light';
+/** ASTEROİT-1.1: one parachute instead of two: enough for the small load of a grown craft, and the way home is flown with less. */
+const ONE_CHUTE = 'one';
 const TANKS: Readonly<Record<VehicleStyle, Record<Sized, readonly (readonly string[])[]>>> = {
   mechanical: { sp_orbit: [['s_tank'], ['s_tank', 's_tank_s'], ['s_tank', 's_tank'], ['s_tank_l']], sp_land: [['s_tank_l'], ['s_tank_l', 's_tank_s', 's_tank_s']], sp_miner: [['s_tank_s', 's_stage'], ['s_tank_s', 's_stage_l', 's_tank_s'], ['s_tank', 's_stage_l', 's_tank'], ['s_tank', 's_stage_l', 's_tank', LIGHT]] },
-  biological: { sp_orbit: [['o_sac'], ['o_sac', 'o_sac_s'], ['o_sac', 'o_sac'], ['o_sac_l']], sp_land: [['o_sac_s', 'o_stage'], ['o_sac_s', 'o_stage', 'o_sac_s']], sp_miner: [['o_sac_s', 'o_stage'], ['o_sac', 'o_stage_l'], ['o_sac', 'o_stage_l', 'o_sac'], ['o_sac', 'o_stage_l', 'o_sac', LIGHT]] },
+  biological: { sp_orbit: [['o_sac'], ['o_sac', 'o_sac_s'], ['o_sac', 'o_sac'], ['o_sac_l']], sp_land: [['o_sac_s', 'o_stage'], ['o_sac_s', 'o_stage', 'o_sac_s']], sp_miner: [['o_sac_s', 'o_stage'], ['o_sac', 'o_stage_l'], ['o_sac', 'o_stage_l', 'o_sac'], ['o_sac_l', 'o_stage_l', ONE_CHUTE], ['o_sac', 'o_stage_l', 'o_sac', LIGHT], ['o_sac_l', 'o_stage_l', LIGHT, ONE_CHUTE]] },
 };
 export const sizesOf = (id: SpaceTemplateId, style: VehicleStyle): number => (id in TANKS[style] ? TANKS[style][id as Sized].length : 1);
 /** The ready spacecraft of a people, each for one job. Parts it cannot make yet fall back to plainer ones. */
@@ -239,7 +241,7 @@ export function spaceTemplates(state: GameState, st: PoliticalState, body: Body 
   };
   const probe = (id: Sized, why: string, drive: string, extra: string[], protect?: string): SpaceTemplate => {
     const list = TANKS[style][id];
-    const at = (k: number) => make(id, why, { hull: k > 0 && id === 'sp_miner' ? f.truss : f.frame, drive, power: id === 'sp_miner' ? store : sun, tank: list[k]![0]!, sensor: f.eye, ...(protect ? { protect } : {}), ...life }, [extra[0]!, ...list[k]!.slice(1).filter((x) => x !== LIGHT), ...extra.slice(1)].filter(Boolean), list[k]!.includes(LIGHT) ? { hull: 'composite', tank: 'composite' } : undefined);
+    const at = (k: number) => make(id, why, { hull: k > 0 && id === 'sp_miner' ? f.truss : f.frame, drive, power: id === 'sp_miner' ? store : sun, tank: list[k]![0]!, sensor: f.eye, ...(protect ? { protect } : {}), ...life }, [extra[0]!, ...list[k]!.slice(1).filter((x) => x !== LIGHT && x !== ONE_CHUTE), ...extra.slice(1, list[k]!.includes(ONE_CHUTE) ? -1 : undefined)].filter(Boolean), list[k]!.includes(LIGHT) ? { hull: 'composite', tank: 'composite' } : undefined);
     if (sizes[id] !== undefined) return at(Math.min(list.length - 1, sizes[id]!));
     let t = at(0);
     for (let k = 1; t.unfit && k < list.length; k++) t = at(k);

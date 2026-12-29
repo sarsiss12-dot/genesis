@@ -9,8 +9,9 @@ import { isOcean } from './coords';
 import type { ColonyFlows } from './life';
 import { findBody } from './orbit';
 import { hasTech } from './research';
-import { worthIt } from './mineRuns';
-import { abilityOf } from './missionFit';
+import { promise } from './mineRuns';
+import { abilityOf, LOAD_T } from './missionFit';
+import { oreNeeds } from './oreSupply';
 import { skyLevel } from './sky';
 import { sizesOf, spaceStats, spaceTemplates } from './spaceDesign';
 import { handOf } from './stores';
@@ -55,6 +56,8 @@ export function spaceSteps(state: GameState, st: PoliticalState, col: Colony, f:
 }
 
 const MINER = 'Taş madencisi';
+/** What the ready miner has with it, for judging a stone before one is built. */
+const SCOUT_KIT = { drill: { kgH: 340 }, scanW: 1 };
 /** Days between two tries to find a miner that brings something home; each flies one size of tanks there and back in advance. */
 const TRY_DAYS = 2;
 /** Stones caught by the home world that this state has found, the nearest first. */
@@ -78,7 +81,11 @@ export function stoneSteps(state: GameState, st: PoliticalState, col: Colony, f:
   // A miner on the slip, or a new stage for one: what others used up meanwhile is made again.
   const slip = col.yard?.orders.find((o) => o.wait && o.craft && spaceStats(o.craft.look).anchorN);
   if (slip) return short(slip.cost ?? {});
-  if (st.runs?.length) return [];
+  if (st.runs?.length) {
+    // ASTEROİT-1.1: a stone that only gives what a mine at home brings up in an hour is not worth another stage and full tanks.
+    const run = st.runs.find((r) => r.repeat && r.from === home.id && promise(state, st, col, findBody(state, r.to)!, SCOUT_KIT) === 'plain');
+    return run ? [{ type: 'run', op: 'repeat', run: run.id, on: false }] : [];
+  }
   const stones = ownStones(state, st, home);
   if (!stones.length) return [];
   // A way is only reckoned past moons whose orbit is known, so those come first.
@@ -90,23 +97,38 @@ export function stoneSteps(state: GameState, st: PoliticalState, col: Colony, f:
   if (!own.some((q) => q.buildings.launchpad)) return look;
   // One was lost already, or is under way without a run: no second one is thrown after it.
   if (state.units.some((u) => u.owner === st.id && u.spaceflight?.kit?.anchorN)) return look;
+  // Something it lacks at home is worth going for again and again; ground nobody has read, one trip; what a mine at home gives, none.
+  const measured = stones.filter((b) => skyLevel(st, b) >= 3);
+  const hopes = (kit: Parameters<typeof promise>[4]) => measured.map((b) => ({ b, is: promise(state, st, col, b, kit) }));
   const ready = col.yard?.ready.find((r) => r.kit?.anchorN && r.kit.drill);
   if (ready) {
-    const to = stones.find((b) => skyLevel(st, b) >= 3 && worthIt(state, st, col, b, ready.kit!, {}));
-    return to ? [...look, { type: 'run', op: 'start', craft: ready.id, from: home.id, to: to.id, minT: 1, repeat: true }] : look;
+    const all = hopes(ready.kit!);
+    const go = all.find((x) => x.is === 'ore') ?? all.find((x) => x.is === 'look');
+    return go ? [...look, { type: 'run', op: 'start', craft: ready.id, from: home.id, to: go.b.id, minT: 1, ...(go.is === 'ore' ? { repeat: true as const } : {}) }] : look;
   }
+  const all = hopes(SCOUT_KIT);
+  const sure = all.some((x) => x.is === 'ore');
+  if (!sure && !all.some((x) => x.is === 'look')) return look;
   if (col.yard?.orders.length) return look;
   const style = styleOf(st);
   const plan = allDesigns(st.vehicles).find((b) => b.cls === 'space' && b.name === MINER);
   if (!plan) {
     const day = Math.floor(state.tick / 1440) + st.id;
     if (day % TRY_DAYS) return look;
-    const t = spaceTemplates(state, st, home, style, { sp_miner: (day / TRY_DAYS) % sizesOf('sp_miner', style) }).find((x) => x.id === 'sp_miner');
-    if (!t || t.issues.length || (abilityOf(state, st, home, { ...t, style }, stone, { load: true }).loadT ?? 0) < 1) return look;
+    const at = (k: number) => spaceTemplates(state, st, home, style, { sp_miner: k }).find((x) => x.id === 'sp_miner');
+    const sizes = Array.from({ length: sizesOf('sp_miner', style) }, (_, k) => k).filter((k) => at(k) && !at(k)!.issues.length);
+    if (!sizes.length) return look;
+    const k = sizes[(day / TRY_DAYS) % sizes.length]!;
+    const t = at(k)!;
+    // A good load; of the largest it can make, any: nothing else would bring more.
+    const least = k === sizes[sizes.length - 1] ? 1 : LOAD_T;
+    if ((abilityOf(state, st, home, { ...t, style }, stone, { load: true }).loadT ?? 0) < least) return look;
     return [...look, { type: 'vehicle', op: 'design', name: MINER, cls: 'space', role: 'scout', parts: { ...t.parts }, ...(t.mats ? { mats: { ...t.mats } } : {}), tpl: t.id, ...(t.pieces ? { pieces: structuredClone(t.pieces) } : {}) }];
   }
   // Paid from what lies there; what is short is ordered to be made first.
   const { cost } = spaceStats(plan);
   if ((Object.entries(cost) as [Material, number][]).some(([m, t]) => handOf(col, m) < t)) return [...look, ...short(cost)];
+  // A look at unread ground while nothing at home is held up by a missing ore: only from plenty.
+  if (!sure && !oreNeeds(st, col, home).missing.size && (Object.entries(cost) as [Material, number][]).some(([m, t]) => handOf(col, m) < PLENTY * t)) return look;
   return [...look, ...own.filter((q) => q.buildings[facilityOf(style)]).map((q) => ({ type: 'space' as const, bodyId: home.id, op: 'build' as const, sector: q.index, bp: plan.id }))];
 }

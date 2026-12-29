@@ -95,11 +95,13 @@ export const nearTargets = (state: GameState, st: PoliticalState, from: Body): B
 /** Craft made to hold on to small bodies: no use anywhere else. */
 export const forStones = (id: SpaceTemplateId): boolean => id === 'sp_scan' || id === 'sp_miner';
 /** A miner whose tanks bring home this much (t) is not given bigger ones. */
-const LOAD_T = 3;
+export const LOAD_T = 3;
 export interface Offer {
   t: SpaceTemplate;
   size: number;
   ability: Ability;
+  /** What keeps a lighter size from being tried here (a technique, a material nobody makes yet); absent: all were. */
+  locked?: string;
 }
 /** Every ready craft with its tanks chosen for the target and what it then does, flown. The offer itself is `best`. */
 export function offers(state: GameState, st: PoliticalState, from: Body, style: VehicleStyle, target: Body | null, o: { cargoKg?: number; sector?: number } = {}): Offer[] {
@@ -107,18 +109,22 @@ export function offers(state: GameState, st: PoliticalState, from: Body, style: 
   const stone = !!target && isSmall(target);
   return spaceTemplates(state, st, from, style).filter((t) => !t.retired && (!forStones(t.id) || !target || stone)).map((plain) => {
     let hit: Offer | null = null;
+    let locked: string | undefined;
     const cargoKg = Math.min(o.cargoKg ?? 0, spaceStats({ ...plain, style }).cargoKg);
     for (let size = 0; size < sizesOf(plain.id, style); size++) {
       const t = spaceTemplates(state, st, from, style, { [plain.id]: size }).find((x) => x.id === plain.id)!;
       // A size that asks for a material nobody makes here yet is none.
-      if (hit && t.issues.length > (hit as Offer).t.issues.length) continue;
+      if (hit && t.issues.length > (hit as Offer).t.issues.length) {
+        locked ??= t.issues.find((x) => !(hit as Offer).t.issues.includes(x));
+        continue;
+      }
       const ability = abilityOf(state, st, from, { ...t, style }, target, { ...o, cargoKg });
       // The first that does its job well, else the first that does it at all, else the first that gets up.
       const rank = (a: Ability) => (!a.home.ok ? 0 : lacksFor(a, jobOf(t.id), !!target) ? 1 : (a.orbit?.ok && a.orbit.wide) || (a.loadT !== undefined && a.loadT < LOAD_T) ? 2 : 3);
       if (!hit || rank(ability) > rank(hit.ability) || (rank(ability) === rank(hit.ability) && (ability.loadT ?? 0) > (hit.ability.loadT ?? 0))) hit = { t, size, ability };
       if (rank(ability) === 3) break;
     }
-    return hit!;
+    return locked ? { ...hit!, locked } : hit!;
   });
 }
 /** The cheapest ready craft (work, then material) that does the job and can be built; null: none does. */

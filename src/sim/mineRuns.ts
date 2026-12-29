@@ -10,6 +10,7 @@ import { meanW } from './craft';
 import type { TickEvent } from './events';
 import { wellsOf } from './gravity';
 import { colonyOf } from './life';
+import { oreNeeds, plentyAtHome, type OreNeeds } from './oreSupply';
 import { flyFor, forecast, groundSeen, homeSite, liftoffIssue, loadFor, planFor, recoverIssue, returnOf, softLoad } from './missionOrders';
 import { restPlace } from './landing';
 import { findBody, timeAt } from './orbit';
@@ -142,42 +143,57 @@ const drop = (st: PoliticalState, r: MineRun): void => {
 };
 
 /** What a colony lacks of a resource, 0…1000 (nothing on hand: 1000), and how it compares deposits. */
-const wish = (st: PoliticalState, col: Colony, l: Lode): number => {
+const wish = (st: PoliticalState, col: Colony, l: Lode, n: OreNeeds): number => {
   if (l.lock || !(l.kgH ?? 0)) return 0;
-  const want = Math.max(1, wantOf(st, col, l.res));
+  const want = Math.max(n.missing.has(l.res) ? MISSING_T : 1, wantOf(st, col, l.res));
   const lack = Math.max(0, want - handOf(col, l.res)) / want;
-  // A trace that would take a year to fill the hold is worth less than a rich seam of something plainer.
-  return (0.05 + lack) * Math.min(60, l.kgH!);
+  // A trace that would take a year to fill the hold is worth less than a rich seam of something plainer; and what a mine at home
+  // brings up in an hour is worth the least of all.
+  return (0.05 + lack) * Math.min(60, l.kgH!) * (plentyAtHome(n, l.res) ? 0.1 : 1);
 };
+/** Stock (t) a run left to choose works toward of an ore the colony cannot do without and does not have. */
+const MISSING_T = 60;
+/** How the colony a run works for stands with ores, reckoned once for all tiles of a look. */
+const needsOf = (state: GameState, st: PoliticalState, col: Colony): OreNeeds => oreNeeds(st, col, findBody(state, col.bodyId)!);
 /** Kilograms an hour under which a run left to choose digs nothing (a tonne in five days), and under which it does not stay for more than it was asked. */
 const TRACE_KGH = 8;
 const SLOW_KGH = 20;
 /** The deposit a run works on at a tile: the wanted one, else what the colony lacks most and the drill gets at. */
-export function pickLode(state: GameState, st: PoliticalState, col: Colony, body: Body, sector: number, kgH: number, res?: Resource): Lode | null {
+export function pickLode(state: GameState, st: PoliticalState, col: Colony, body: Body, sector: number, kgH: number, res?: Resource, needs = needsOf(state, st, col)): Lode | null {
   const list = lodesAt(state, st, body, sector, kgH).filter((l) => !l.lock && (res === undefined ? (l.kgH ?? 0) >= TRACE_KGH : l.res === res));
-  return list.sort((a, b) => wish(st, col, b) - wish(st, col, a) || b.tonnes - a.tonnes || a.vein - b.vein)[0] ?? null;
+  return list.sort((a, b) => wish(st, col, b, needs) - wish(st, col, a, needs) || b.tonnes - a.tonnes || a.vein - b.vein)[0] ?? null;
 }
+/** Whether a run left to choose would only settle for this ore: a mine at home gives it anyway. */
+const settles = (state: GameState, st: PoliticalState, col: Colony, r: Pick<MineRun, 'res'>, l: Lode): boolean => r.res === undefined && plentyAtHome(needsOf(state, st, col), l.res);
+/** Mark from which on a tile promises something not known yet. */
+const SIGN = 400;
 /** What a tile is worth going to: a deposit the drill gets at, else ground not read yet, by the signs seen from orbit; under 0: nothing. */
-function tileMark(state: GameState, st: PoliticalState, col: Colony, body: Body, i: number, kit: { drill?: { kgH: number }; scanW?: number }, res?: Resource): number {
-  const l = kit.drill ? pickLode(state, st, col, body, i, kit.drill.kgH, res) : null;
-  if (l) return 1000 * wish(st, col, l) + 1000;
+function tileMark(state: GameState, st: PoliticalState, col: Colony, body: Body, i: number, kit: { drill?: { kgH: number }; scanW?: number }, res: Resource | undefined, needs: OreNeeds): number {
+  const l = kit.drill ? pickLode(state, st, col, body, i, kit.drill.kgH, res, needs) : null;
+  // Left to choose, it reads on where something shows before it settles for what a mine at home brings up in an hour.
+  if (l && res === undefined && kit.scanW && plentyAtHome(needs, l.res)) {
+    if (oreSigns(state, st, body, i).below && nextScan(st, body, i) === 'deep') return SIGN;
+    return SIGN - 100 + Math.min(90, wish(st, col, l, needs));
+  }
+  if (l) return 1000 * wish(st, col, l, needs) + 1000;
   if (!kit.scanW) return -1;
   const next = nextScan(st, body, i);
   const sign = oreSigns(state, st, body, i);
   if (next === 'surface' && sign.surface) return 600 + 50 * sign.surface;
-  if (next && sign.below && hasTech(st, 'B_DEEP_SURVEY')) return 400 + 50 * sign.below;
+  if (next && sign.below && hasTech(st, 'B_DEEP_SURVEY')) return SIGN + 50 * sign.below;
   return next === 'surface' && !!st.known && !st.known[String(body.id)]?.includes(i) ? 200 : -1;
 }
 /** The tile of a small body to go to: asked for, else one with a known deposit, else seen ground not read yet; null: none worth it. */
-export function pickTile(state: GameState, st: PoliticalState, col: Colony, body: Body, s: NonNullable<Unit['spaceflight']>, r: Pick<MineRun, 'res' | 'sector'>): number | null {
+export function pickTile(state: GameState, st: PoliticalState, col: Colony, body: Body, s: NonNullable<Unit['spaceflight']>, r: Pick<MineRun, 'res' | 'sector'>, above?: number): number | null {
   const ok = (i: number) => groundSeen(st, body, i) && !gripIssue(s.kit, s.dryKg + s.fuelKg, body, restPlace(body, i).slope);
   if (r.sector !== undefined) return ok(r.sector) ? r.sector : null;
+  const needs = needsOf(state, st, col);
   let best: { i: number; mark: number } | null = null;
   for (const q of body.sectors) {
-    if (!ok(q.index)) continue;
-    const plain = tileMark(state, st, col, body, q.index, s.kit ?? {}, r.res);
+    if (!ok(q.index) || (above !== undefined && q.index === s.landed?.sector)) continue;
+    const plain = tileMark(state, st, col, body, q.index, s.kit ?? {}, r.res, needs);
     const mark = plain < 0 ? plain : plain - restPlace(body, q.index).slope;
-    if (plain >= 0 && (!best || mark > best.mark)) best = { i: q.index, mark };
+    if (plain >= (above ?? 0) && (!best || mark > best.mark)) best = { i: q.index, mark };
   }
   return best && best.i;
 }
@@ -270,9 +286,20 @@ interface Say {
   events: TickEvent[];
 }
 
-/** Ground of a body that is worth a trip: a deposit the drill gets at, or seen ground nobody has read yet. */
-export const worthIt = (state: GameState, st: PoliticalState, col: Colony, body: Body, kit: { drill?: { kgH: number }; scanW?: number }, r: Pick<MineRun, 'res' | 'sector'>): boolean =>
-  body.sectors.some((q) => (r.sector === undefined || r.sector === q.index) && tileMark(state, st, col, body, q.index, kit, r.res) >= 0);
+/** Whether a body has ground worth a trip at all: a deposit the drill gets at, or seen ground nobody has read yet. */
+export function worthIt(state: GameState, st: PoliticalState, col: Colony, body: Body, kit: { drill?: { kgH: number }; scanW?: number }, r: Pick<MineRun, 'res' | 'sector'>): boolean {
+  const needs = needsOf(state, st, col);
+  return body.sectors.some((q) => (r.sector === undefined || r.sector === q.index) && tileMark(state, st, col, body, q.index, kit, r.res, needs) >= 0);
+}
+/**
+ * What a stone promises a colony, by what was read there: `ore` something it lacks and home does not give; `look` ground with a sign nobody has
+ * read yet; `plain` only what a mine at home brings up in an hour; null: nothing. The AI invests by this; a player is told and decides.
+ */
+export function promise(state: GameState, st: PoliticalState, col: Colony, body: Body, kit: { drill?: { kgH: number }; scanW?: number }): 'ore' | 'look' | 'plain' | null {
+  const needs = needsOf(state, st, col);
+  const mark = Math.max(-1, ...body.sectors.map((q) => tileMark(state, st, col, body, q.index, kit, undefined, needs)));
+  return mark >= 1000 ? 'ore' : mark >= SIGN || (mark >= 0 && unsurveyed(st, body).length > 0) ? 'look' : mark >= 0 ? 'plain' : null;
+}
 function inYard(state: GameState, st: PoliticalState, home: Body, col: Colony, c: ReadyCraft, r: MineRun, say: Say): void {
   const at = { type: 'space' as const, bodyId: home.id };
   if (c.move) return say.busy(r.aboard !== undefined ? 'yük depoya taşınıyor' : 'kalkış yerine taşınıyor');
@@ -367,7 +394,8 @@ function inFlight(state: GameState, st: PoliticalState, home: Body, to: Body, co
   const altitudeKm = parkingKm(to);
   const found = pickTile(state, st, col, to, s, r);
   // Its scanner first reads from orbit where anything shows; only then it goes down. Known ore, or a tile the player named, needs no such look.
-  const todo = r.sector === undefined && s.kit!.scanW && !(found !== null && pickLode(state, st, col, to, found, s.kit!.drill?.kgH ?? 0, r.res)) && !(dimFor(state, to, s) && (s.powerWh ?? 0) - keepWh(s) < s.kit!.scanW) ? unsurveyed(st, to).length : 0;
+  const known = found === null ? null : pickLode(state, st, col, to, found, s.kit!.drill?.kgH ?? 0, r.res);
+  const todo = r.sector === undefined && s.kit!.scanW && !(known && !settles(state, st, col, r, known)) && !(dimFor(state, to, s) && (s.powerWh ?? 0) - keepWh(s) < s.kit!.scanW) ? unsurveyed(st, to).length : 0;
   const tile = todo ? null : found;
   if (tile === null) {
     if (u.bodyId === to.id && parkedAt(s, wellsOf(state.bodies).by.get(to.id)!, altitudeKm)) {
@@ -428,8 +456,11 @@ function onGround(state: GameState, st: PoliticalState, home: Body, to: Body, co
   const load = tonnesIn(u.craft!.cargo);
   if (r.back) return say.give({ ...orbit, op: 'liftoff' }, 'yükle kalkıyor');
   const next = nextScan(st, to, at);
+  // Ground that holds only what a mine at home brings up in an hour is read on, and left for a better sign if the propellant allows it.
+  const seen = kit.drill ? pickLode(state, st, col, to, at, kit.drill.kgH, r.res) : null;
+  const plain = !!seen && settles(state, st, col, r, seen);
   // Reading the depths takes three times as much: in the dark that electricity is kept for the drill.
-  if (next && !flat && kit.scanW && (next === 'surface' || (!load && !(kit.drill && (dimFor(state, to, s) || pickLode(state, st, col, to, at, kit.drill.kgH, r.res))) && (!st.sounded?.[String(to.id)]?.includes(at) || oreSigns(state, st, to, at).below > 0)))) return say.give({ ...mine, op: 'scan' }, 'zemin okunuyor');
+  if (next && !flat && kit.scanW && (next === 'surface' || (!load && !(kit.drill && (dimFor(state, to, s) || (seen && !plain))) && (!st.sounded?.[String(to.id)]?.includes(at) || oreSigns(state, st, to, at).below > 0)))) return say.give({ ...mine, op: 'scan' }, 'zemin okunuyor');
   if (next === 'surface') return say.wait('zemin okunmadı: tarayıcılı bir araç veya sonda gerekir', RETRY_H);
   if (!kit.drill || !holdT(u)) {
     // A scanner goes on to the next tile it has not read, as long as it can still set down there.
@@ -443,7 +474,13 @@ function onGround(state: GameState, st: PoliticalState, home: Body, to: Body, co
     r.cap = c.t;
   }
   const cap = Math.min(holdT(u), r.cap ?? Infinity);
-  const lode = flat ? null : pickLode(state, st, col, to, at, kit.drill.kgH, r.res);
+  const lode = flat ? null : seen;
+  // Every hop costs propellant: what it can bring home is worked out anew where it comes down.
+  const hopLeaves = () => r.oneWay || homeCap(state, st, { ...u, spaceflight: { ...s, fuelKg: Math.max(0, s.fuelKg - HOP_KG) } }, home).t >= Math.max(1, r.minT);
+  if (plain && !flat && !load && r.sector === undefined && !dimFor(state, to, s) && pickTile(state, st, col, to, s, r, SIGN) !== null && hopLeaves()) {
+    delete r.cap;
+    return say.give({ ...orbit, op: 'liftoff' }, 'burada yalnız evde de bulunan cevher var: işaret veren karoya geçiyor');
+  }
   if (load < cap && roomT(u) > 0 && lode && mineIssue(state, st.id, { ...mine, op: 'dig', res: lode.res }) === null) return say.give({ ...mine, op: 'dig', res: lode.res, ...(cap < holdT(u) ? { most: cap } : {}) }, 'kazıyor');
   if (load >= Math.max(1, Math.min(r.minT, cap)) || (load > 0 && !lode)) {
     if (r.oneWay) return say.busy('tek yön: yük yerinde bekliyor');
@@ -451,10 +488,8 @@ function onGround(state: GameState, st: PoliticalState, home: Body, to: Body, co
     return say.give({ ...orbit, op: 'liftoff' }, 'yükle kalkıyor');
   }
   // Nothing of use here: another tile that is known or can be read, as long as what the hop burns leaves enough for the way home.
-  const later: Unit = { ...u, spaceflight: { ...s, fuelKg: Math.max(0, s.fuelKg - HOP_KG) } };
   const hop = !flat && (!dimFor(state, to, s) || worksDark(s)) && r.sector === undefined && pickTile(state, st, col, to, s, r) !== null;
-  if (hop && (r.oneWay || homeCap(state, st, later, home).t >= Math.max(1, r.minT))) {
-    // Every hop costs propellant: what it can bring home is worked out anew where it comes down.
+  if (hop && hopLeaves()) {
     delete r.cap;
     return say.give({ ...orbit, op: 'liftoff' }, 'başka karoya geçiyor');
   }

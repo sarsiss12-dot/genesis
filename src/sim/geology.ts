@@ -18,8 +18,9 @@
  *   shapes from the tile and resource.
  */
 import { hash32 } from './biosphere';
-import { FAMILIES, FAMILY_IDS, layOre, plainOre, TOTAL_WEIGHT, type GeoProfile, type Province } from './ores';
+import { FAMILIES, FAMILY_IDS, layOre, plainOre, TOTAL_WEIGHT, type Family, type GeoProfile, type Province } from './ores';
 import { seedRng } from './rng';
+import { CORE_LODES, rockClass } from './smallBodies';
 import { RESOURCES, type Body, type GameState, type Id, type OreBody, type Resource, type Sector, type Vein, type VeinForm, type VeinKind } from './types';
 
 type Layer = Vein['layer'];
@@ -213,6 +214,32 @@ function lodesOf(seed: number, body: Body, home: boolean, abundance: number): Lo
   return out;
 }
 
+/** ASTEROİT-1.1: the one rich lode of a small body, if it has one: on ground where nothing else lies in its layer (null: none, or no room). */
+function coreLode(seed: number, body: Body, lodes: readonly Lode[]): Lode | null {
+  const { share, ores } = CORE_LODES[rockClass(body.traits!)];
+  const h = hash32(hash32(seed, body.id, 0x5c), 0, 21);
+  const u = (k: number) => hash32(h, k, 23) / 4294967296;
+  if (u(0) * 1000 >= share) return null;
+  let roll = u(1) * ores.reduce((a, o) => a + o[1], 0);
+  const [res, , low, high] = ores.find((o) => (roll -= o[1]) < 0) ?? ores[ores.length - 1]!;
+  const spec = SPECS.find((s) => s.res === res)!;
+  const n = body.sectors.length;
+  // Mostly bare rock at the surface; the rest below, within reach of a plain deep scan.
+  for (const layer of u(2) < 0.75 ? (['surface', 'underground'] as const) : (['underground', 'surface'] as const)) {
+    const taken = new Set(lodes.filter((l) => l.layer === layer || l.spec === spec).flatMap((l) => l.tiles));
+    const start = Math.floor(u(3) * n);
+    const at = Array.from({ length: n }, (_, k) => (start + k) % n).find((i) => !taken.has(i));
+    if (at === undefined) continue;
+    const tiles = u(4) < 0.5 && !taken.has((at + 1) % n) ? [at, (at + 1) % n] : [at];
+    const [d0, d1] = depthRange(spec.kind, layer, (k) => u(20 + k), false);
+    return {
+      spec, layer, tiles, from: 100, base: FAMILIES[res as Family].size[0] * (0.25 + 0.45 * u(5)), weights: tiles.map((_, k) => 0.5 + u(70 + k)),
+      form: { kind: spec.kind, d0, d1, s: tiles.map((i) => hash32(h, i, 14) & 0xffff) }, ore: { g: Math.round(low + (high - low) * u(6)) },
+    };
+  }
+  return null;
+}
+
 function addVein(state: Pick<GameState, 'nextId'>, body: Body, res: Resource, layer: Layer, tiles: readonly number[], form: VeinForm, ore: OreBody): Vein {
   const order = tiles.map((i, k) => [i, form.s[k]!] as const).sort((a, b) => a[0] - b[0]);
   const v: Vein = { id: state.nextId++, resource: res, layer, sectors: order.map((x) => x[0]), form: { ...form, s: order.map((x) => x[1]) }, ore };
@@ -244,6 +271,7 @@ export function layBody(state: Pick<GameState, 'config' | 'nextId' | 'homeBodyId
     sec.underground = {};
   }
   const lodes = lodesOf(seed, body, home, abundance);
+  const core = state.config.richStones && body.family ? coreLode(seed, body, lodes) : null;
   const normal = abundance <= 100 ? lodesOf(seed, body, home, 100) : lodes.filter((l) => l.from <= 100);
   for (const spec of SPECS)
     for (const layer of ['surface', 'underground'] as const) {
@@ -259,6 +287,15 @@ export function layBody(state: Pick<GameState, 'config' | 'nextId' | 'homeBodyId
         addVein(state, body, spec.res, layer, l.tiles, l.form, l.ore);
       }
     }
+  // Last: every other deposit of the stone has the tonnes, place and number it had without it.
+  if (core) {
+    const all = core.weights.reduce((a, w) => a + w, 0);
+    core.tiles.forEach((i, k) => {
+      const m = map(body.sectors[i]!, core.layer);
+      m[core.spec.res] = (m[core.spec.res] ?? 0) + Math.max(1, Math.round((core.base * core.weights[k]!) / all));
+    });
+    addVein(state, body, core.spec.res, core.layer, core.tiles, core.form, core.ore);
+  }
   for (const sec of body.sectors) for (const layer of ['surface', 'underground'] as const) tidy(sec, layer);
 }
 

@@ -132,7 +132,9 @@ describe('AST-04 an AI goes the same way', () => {
     delete h.st.runs;
     const miner = h.col.yard!.ready.find((r) => r.kit?.anchorN)!;
     const [go] = stoneSteps(h.s.state, h.st, h.col, fed).slice(-1);
-    expect(go).toMatchObject({ type: 'run', op: 'start', craft: miner.id, to: id, repeat: true });
+    // ASTEROİT-1.1: ground nobody has read is one trip; it goes again and again only for an ore it has read there and lacks at home.
+    expect(go).toMatchObject({ type: 'run', op: 'start', craft: miner.id, to: id });
+    expect(go).not.toHaveProperty('repeat');
     expect(h.judge(go!)).toEqual({ ok: true });
     // Hungry people come first.
     expect(stoneSteps(h.s.state, h.st, h.col, { ...fed, foodProd: 0 })).toEqual([]);
