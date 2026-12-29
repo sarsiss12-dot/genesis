@@ -3,6 +3,7 @@
  * and the state of whoever is aboard. Flight itself is spaceflight.ts; this is asked once a minute for a craft that needs it.
  */
 import { TICK_SECONDS } from './constants';
+import { FOLK_KG, LIQUID_KG, RATION_KG } from './hold';
 import { atan2Turns } from './dmath';
 import { luminosity } from './environment';
 import { bodyPositions, relativeOrbitPosition, type Vec2 } from './orbit';
@@ -36,6 +37,7 @@ export interface LifeState {
   /** Stores left for everybody aboard (days) and how they are (permille; 0: nobody lives). */
   days: number;
   health: number;
+  mass?: true;
 }
 
 const LUM = new WeakMap<readonly Body[], number>();
@@ -106,6 +108,12 @@ const DAY_TICKS = 86_400 / TICK_SECONDS;
 /** What somebody aboard needs in stores: a grown craft eats like this many people. */
 const CRAFT_MOUTHS = 6;
 export const mouths = (kit: { crew: number; folk?: number; living?: boolean }): number => kit.crew + (kit.folk ?? 0) + (kit.living ? CRAFT_MOUTHS : 0);
+/** What somebody aboard uses up in a day (kg): the ration, and the fifth of the liquid the loop does not win back. */
+export const MOUTH_KG = RATION_KG + LIQUID_KG / 5;
+/** Weight (kg) of the passengers and of the cabin's stores for so many days. */
+export const aboardKg = (kit: { crew: number; folk?: number; living?: boolean }, days: number): number => (kit.folk ?? 0) * FOLK_KG + mouths(kit) * days * MOUTH_KG;
+/** The same of a craft as it flies now (0: nothing aboard, or it started before that was weighed). */
+export const lifeKg = (s: Pick<Spaceflight, 'kit' | 'life'>): number => (s.kit && s.life?.mass ? aboardKg(s.kit, s.life.days) : 0);
 /** Whether anybody or the craft itself has to be kept alive. */
 export const hasLife = (kit: CraftKit | undefined): boolean => !!kit && (kit.crew > 0 || !!kit.folk || !!kit.living);
 /** A grown craft without its life is a hull; machines fly on by themselves. */
@@ -122,7 +130,7 @@ export function stepLife(s: Spaceflight, minutes = 1): Spaceflight {
   const suffers = days === 0 || (people > 0 && mode === 'flat');
   const health = Math.max(0, Math.min(1000, life.health + ((suffers ? -1000 / DECLINE_DAYS : 200) * minutes) / DAY_TICKS));
   if (days === life.days && health === life.health) return s;
-  return { ...s, life: { days, health } };
+  return { ...s, ...(life.mass ? { dryKg: s.dryKg - mouths(s.kit!) * (life.days - days) * MOUTH_KG } : {}), life: { ...life, days, health } };
 }
 export type CraftAlarm = 'powerLow' | 'powerOut' | 'storesLow' | 'storesOut' | 'lifeLost';
 /** What became worth a word between two moments of a craft. */

@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { createSave, loadSave } from '../src/persist/save';
 import { readyTemplates } from '../src/sim/design';
+import { lifeKg } from '../src/sim/craft';
 import { abilityOf, best, lacksFor, nearTargets, offers } from '../src/sim/missionFit';
 import { homeSite, liftoffIssue, planFor, returnOf, landingSite } from '../src/sim/missionOrders';
 import { hashState, Session } from '../src/sim/session';
@@ -137,7 +138,8 @@ describe('UZA1.1 the take-off belly', () => {
     const whole = spaceStats({ ...spaceTemplates(y.S, y.st, y.body, 'biological').find((x) => x.id === 'sp_land')!, style: 'biological' });
     const me = launch(y, 'sp_land');
     expect(me().spaceflight!.kit!.boost).toBeUndefined();
-    expect(me().spaceflight!.dryKg).toBeLessThan(whole.dryKg - 2000);
+    // Stores of the grown craft are weighed since KOLONİ-1.1: without them it is lighter by its belly.
+    expect(me().spaceflight!.dryKg - lifeKg(me().spaceflight!)).toBeLessThan(whole.dryKg - 2000);
     expect(me().craft!.look.pieces!.some((p) => p.part === 'o_stage')).toBe(false);
     expect(withoutBoost(me().craft!.look)).toEqual(me().craft!.look);
     const p = planFor(y.S, y.st.id, me().id, { body: y.moon.id, op: 'land', altitudeKm: parkingKm(y.moon), sector: landingSite(y.st, y.moon)! });

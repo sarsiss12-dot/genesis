@@ -102,7 +102,7 @@ export function validateState(s: unknown): string[] {
   const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   if (!isObj(s)) return ['state is not an object'];
   const st = s as unknown as GameState;
-  if (st.schema !== 31) e.push(`unsupported state schema ${String(st.schema)}`);
+  if (st.schema !== 32) e.push(`unsupported state schema ${String(st.schema)}`);
   if (!isObj(st.config)) e.push('config missing');
   else e.push(...validateConfig(st.config).map((x) => `config: ${x}`));
   if (!isInt(st.tick)) e.push('tick must be a non-negative integer');
@@ -579,6 +579,7 @@ function validateLife(life: unknown, where: string, body: (id: number) => { sect
       const lv = l.levels;
       if (lv !== undefined && (!isObjV(lv) || Object.entries(lv).some(([k, v]) => !JOBS.includes(k as never) || (v !== 'high' && v !== 'low')))) e.push(`${w}: bad labour levels`);
     }
+    if (c.liquidKg !== undefined && !(isIntV(c.liquidKg, 1) && (c.liquidKg as number) < 1000)) e.push(`${w}: bad kilograms of liquid`);
     if (c.sip !== undefined && !(Array.isArray(c.sip) && c.sip.length === 2 && c.sip.every((x) => isIntV(x) && (x as number) < 24_000))) e.push(`${w}: bad ration rest`);
     validateEconomy(c, w, b, e, nextId);
     if (c.vehicleOrders !== undefined) validateVehicleOrders(c.vehicleOrders, w, b?.sectors.length ?? 0, e);

@@ -7,6 +7,7 @@ import { campFig, campsOf, needOf, openHab } from './camps';
 import { BUILD_COST_V2 } from './economy';
 import { colonyFlows, type ColonyFlows } from './life';
 import { careOf } from './campWork';
+import { LIQUID_KG, solventKg } from './hold';
 import { speciesEffects } from './species';
 import { designOf } from './speciesRules';
 import { handOf, pairs } from './stores';
@@ -15,21 +16,28 @@ import type { Body, Colony, GameState, Material, MaterialMap, PoliticalState } f
 /** Whether this people lives here only under a closed roof. */
 export const sealed = (state: Pick<GameState, 'states' | 'species'>, st: PoliticalState, body: Body): boolean => openHab(designOf(state, st.id), body) <= 0;
 
+/** Used in a day beyond what is made there, what there is, and the days it lasts (null: it is not used up). */
+export interface Line {
+  day: number;
+  have: number;
+  left: number | null;
+}
 export interface Supply {
   people: number;
   /** What is eaten and drunk in a day beyond what is made on the spot, and the days left (null: it is not used up). */
-  food: { day: number; left: number | null };
-  liquid: { day: number; left: number | null };
-  /** Rations still aboard craft that stand on its ground. */
+  food: Line;
+  /** The same in kilograms. */
+  liquid: Line;
+  /** Rations and portions still aboard craft that stand on its ground. */
   aboard: Larder;
-  /** Room of the larders. */
+  /** Room of the larders: rations, and portions of liquid. */
   room: Larder;
 }
 export function supplyOf(state: GameState, st: PoliticalState, body: Body, col: Colony, flows?: ColonyFlows): Supply {
   const f = flows ?? colonyFlows(state, st, col);
   const e = speciesEffects(designOf(state, st.id));
   const sum = campsOf(body, st.id);
-  const [food, liquid] = sum ? needOf(sum, f.population, e.foodNeed, e.liquidNeed).map((x) => x / 1000) : [24 * f.foodUse, 24 * f.liquidUse];
+  const [food, liquid] = sum ? needOf(sum, f.population, e.foodNeed, e.liquidNeed).map((x, k) => (x * (k ? LIQUID_KG : 1)) / 1000) : [24 * f.foodUse, 24_000 * f.liquidUse];
   const aboard = { food: 0, liquid: 0 };
   for (const u of state.units) {
     const l = u.owner === st.id && u.bodyId === body.id && u.spaceflight?.landed && body.sectors[u.spaceflight.landed.sector]?.owner === st.id ? u.craft?.larder : undefined;
@@ -38,9 +46,9 @@ export function supplyOf(state: GameState, st: PoliticalState, body: Body, col: 
   }
   const line = (use: number, prod: number, have: number) => {
     const day = Math.max(0, use - 24 * prod);
-    return { day, left: day > 0 ? have / day : null };
+    return { day, have, left: day > 0 ? have / day : null };
   };
-  return { people: f.population, food: line(food!, f.foodProd, col.food + aboard.food), liquid: line(liquid!, f.liquidProd, col.liquid + aboard.liquid), aboard, room: { food: f.foodCap, liquid: f.liquidCap } };
+  return { people: f.population, food: line(food!, f.foodProd, col.food + aboard.food), liquid: line(liquid!, 1000 * f.liquidProd, solventKg(col) + aboard.liquid * LIQUID_KG), aboard, room: { food: f.foodCap, liquid: Math.floor((f.liquidCap * 1000) / LIQUID_KG + 1e-6) } };
 }
 /** The shorter of the two (null: nothing runs out). */
 export const daysLeft = (s: Supply): number | null => [s.food.left, s.liquid.left].reduce((a, x) => (x === null ? a : a === null ? x : Math.min(a, x)), null);

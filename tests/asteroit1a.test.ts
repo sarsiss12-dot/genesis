@@ -118,7 +118,7 @@ describe('AST-01 knowledge: nothing of what was not found', () => {
     const { readFileSync } = await import('node:fs');
     const text = readFileSync('tests/fixtures/save-v29-uza11-mission.json', 'utf8');
     const a = loadSave(text);
-    expect([a.migratedFrom, a.state.schema]).toEqual([29, 31]);
+    expect([a.migratedFrom, a.state.schema]).toEqual([29, 32]);
     expect(validateState(a.state)).toEqual([]);
     expect(a.state.bodies.some((b) => b.family)).toBe(false);
     const old = (JSON.parse(text) as { state: { bodies: Body[]; units: { id: number; spaceflight?: unknown; craft?: unknown }[]; states: { sky?: unknown; mapped?: unknown; seen?: unknown }[] } }).state;

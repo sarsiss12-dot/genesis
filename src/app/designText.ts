@@ -88,12 +88,12 @@ export function spaceText(state: GameState, d: Pick<Build, 'parts' | 'style' | '
   const mean = body ? meanW(kitOf(d, q), state.bodies, body, body.radiusKm + body.atmosphereKm + 150, time) : 0;
   const lasts = mean >= s.useW ? 'süresiz' : mean * 3 >= s.useW ? 'güç tasarrufuyla süresiz' : s.capWh ? `${num(batteryDays({ capWh: s.capWh, useW: s.useW - mean }), 0)} gün` : '—';
   const line = [
-    `kuru ${t1(s.dryKg)} + itici ${t1(s.tankKg)}${s.burns ? ` (${MATERIAL_LABEL[s.burns].toLocaleLowerCase('tr')})` : ''}`,
+    `kuru ${t1(s.dryKg)}${s.storesKg ? ` + kumanya ${t1(s.storesKg)}` : ''} + itici ${t1(s.tankKg)}${s.burns ? ` (${MATERIAL_LABEL[s.burns].toLocaleLowerCase('tr')})` : ''}`,
     s.exhaustKms ? `Δv ${num(s.dvKms)} km/s${s.cargoKg ? ` (dolu yükle ${num(s.dvLoadedKms)})` : ''}` : 'itki yok',
     s.liftN ? `kalkış itkisi ${num(s.liftN / 1e6)} MN, uzayda ${num(s.thrustN / 1000, 0)} kN` : `uzayda ${num(s.thrustN / 1000, 0)} kN; yerden kendi kalkamaz`,
     s.cargoKg ? `yük ${t1(s.cargoKg)}` : null,
     `enerji: tüketim ${num(s.useW, 0)} W, batarya ${num(s.capWh / 1000)} kWh${s.sunW || s.coreW ? `, burada ortalama üretim ${num(mean, 0)} W` : ', üretim yok'} → ${lasts}`,
-    s.crew || s.living ? `yaşam desteği: ${s.crew ? `${s.crew} kişi` : 'canlı araç'}, ${s.lifeDays} gün kumanya (${mouths(s) * s.lifeDays} birim besin ve sıvı kalkışta alınır)` : 'mürettebatsız: besin istemez',
+    s.crew || s.living ? `yaşam desteği: ${s.crew ? `${s.crew} kişi` : 'canlı araç'}, ${s.lifeDays} gün kumanya (${t1(s.storesKg)}: ${mouths(s) * s.lifeDays} kişi-gün besin ve sıvı kalkışta koloninin stokundan alınır)` : 'mürettebatsız: besin istemez',
   ].filter(Boolean).join(' · ');
   const more = [
     s.legsKg ? `iniş takımı ${t1(s.legsKg)}${s.floats ? ', sıvıya da iner' : ''}` : 'iniş takımı yok',

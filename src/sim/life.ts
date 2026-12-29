@@ -23,6 +23,7 @@
  *   life liquid. Integers throughout (deterministic).
  * All values are game-scale assumptions pending playtests.
  */
+import { bookLife, LIQUID_KG, moveSolvent, RATION_KG, solventKg, solventT } from './hold';
 import { colonyRate, tileRate } from './fits';
 import { canCrossBuild } from './research';
 import { floraCap, isLiquidSector } from './biosphere';
@@ -755,7 +756,9 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   }
   const foodProd = foodFarm + foodWild;
   const foodUse = population === 0 ? 0 : ceilDiv(population * e.foodNeed, 24_000);
-  const liquidUse = population === 0 ? 0 : ceilDiv(population * e.liquidNeed, 24_000) + ranches * RANCH_LIQUID;
+  // KOLONİ-1.1: people in the open turn over a tonne a day (fields, washing, works), people in kits live by portions of 3 kg.
+  const perHead = camps ? PORTION_T : 1;
+  const liquidUse = population === 0 ? 0 : ceilDiv(population * e.liquidNeed, 24_000) * perHead + ranches * RANCH_LIQUID;
   const days = CAP_DAYS_BASE + CAP_DAYS_PER_STORAGE * storage;
   const foodCap = foodUse * 24 * days + (camps?.larder ?? 0);
   // F4.1-03: solid depots no longer hold fluids; the solvent sits in cisterns (base days) and tanks.
@@ -766,7 +769,7 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
     tankT += sectorTankT(sec, profile);
     tankNominal += sectorTankNominalT(sec, profile);
   }
-  const liquidCap = liquidUse * 24 * CAP_DAYS_BASE + tankT + (camps?.cistern ?? 0);
+  const liquidCap = liquidUse * 24 * CAP_DAYS_BASE + tankT + (camps?.cistern ?? 0) * PORTION_T;
   const housingCap = housing * PEOPLE_PER_HOUSING + (camps?.beds ?? 0);
 
   const foodNotes: string[] = [];
@@ -780,7 +783,8 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   if (liquidProd === 0 && liquidUse > 0) liquidNote = camps && pumps === 0 ? 'pompa yok: habitat sıvıyı geri kazanır, eksiği ikmalle gelir' : pumps === 0 ? 'pompa yok' : reachable === 0 ? 'çözücü yok: pompalar türün çözücüsüne ulaşamıyor (ikmal F4/F7)' : 'işçi eksik: pompalar çalışmıyor';
   if (liquidNote) liquidNotes.push(liquidNote);
   else if (coreStaff < 1000 && pumps) liquidNotes.push(`işçi eksik: pompalar %${Math.floor(coreStaff / 10)} kapasitede`);
-  if (liquidProd > liquidUse && col.liquid >= liquidCap) liquidNotes.push('tanklar dolu: fazla sıvı taşıyor (tank kurun)');
+  const wet = solventT(col);
+  if (liquidProd > liquidUse && wet >= liquidCap) liquidNotes.push('tanklar dolu: fazla sıvı taşıyor (tank kurun)');
   if (tankNominal > tankT) liquidNotes.push(`tank hasarı: kapasite −${tankNominal - tankT} t`);
 
   // Exposure: outside the comfort band, people without housing suffer (subterranean species are sheltered).
@@ -794,7 +798,7 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   // KOLONİ-1: nobody lives in the open where it cannot be lived in, whatever the weather.
   if (camps && !open && population > housingCap) exposure = Math.ceil((BARE_LOSS * (population - housingCap)) / population);
 
-  const critical = (foodProd < foodUse && col.food < foodUse * 48) || (liquidProd < liquidUse && col.liquid < liquidUse * 48);
+  const critical = (foodProd < foodUse && col.food < foodUse * 48) || (liquidProd < liquidUse && wet < liquidUse * 48);
   const factors: WelfareFactor[] = [];
   const stockFactor = (name: string, stock: number, prod: number, use: number) => {
     if (use === 0) return;
@@ -803,7 +807,7 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
     else if (stock < use * 24 && prod < use) factors.push({ label: `${name} azalıyor`, delta: -100 });
   };
   stockFactor('besin', col.food, foodProd, foodUse);
-  stockFactor('yaşam sıvısı', col.liquid, liquidProd, liquidUse);
+  stockFactor('yaşam sıvısı', wet, liquidProd, liquidUse);
   if (population > 0) {
     if (population <= housingCap) factors.push({ label: 'konut yeterli', delta: 100 });
     else factors.push({ label: 'kalabalık konut', delta: -Math.min(250, Math.floor(((population - housingCap) * 500) / population)) });
@@ -828,7 +832,7 @@ export function colonyFlows(state: GameState, st: PoliticalState, col: Colony, t
   // is kept, not filled further, while a plant beside it stands without one worker (3,000 people, seed saha).
   const margin = (use: number, stock: number) => clamp(1100 - Math.floor(((stock - use * 72) * 80) / (use * 24)), 1020, 1100);
   const share = (use: number, full: number, stock: number) => (use === 0 ? 0 : stock < use * 48 || full === 0 ? 1000 : Math.min(1000, Math.ceil((use * margin(use, stock)) / full)));
-  const coreCap = Math.ceil((coreFood * Math.max(share(foodUse, foodFull, col.food), share(liquidUse, liquidFull, col.liquid))) / 1000);
+  const coreCap = Math.ceil((coreFood * Math.max(share(foodUse, foodFull, col.food), share(liquidUse, liquidFull, wet))) / 1000);
   const boost = col.labor.boost && col.labor.boost.until > tick ? col.labor.boost.job : null;
   // LOJİSTİK-1.1: a vehicle whose material lies at its works keeps their crew as well: the final order it came from ends when it is
   // paid for, and the works then stood without a single hand for days (3,000 people: 61 to 171 hours of an order).
@@ -924,7 +928,7 @@ export function lifeTotals(st: PoliticalState): { food: number; liquid: number; 
   let welfare = 0;
   for (const c of cols) {
     food += c.food;
-    liquid += c.liquid;
+    liquid += solventT(c);
     health += c.health;
     welfare += c.welfare;
   }
@@ -957,7 +961,7 @@ function syncColonies(state: GameState, st: PoliticalState, presence: ReadonlySe
   const kept = life.colonies.filter((c) => {
     if (presence.has(c.bodyId)) return true;
     // F4.0-02: the material stock stays behind (recorded loss); capture is a later feature.
-    events.push({ type: 'colonyLost', stateId: st.id, bodyId: c.bodyId, food: c.food, liquid: c.liquid, materials: onHand(c) });
+    events.push({ type: 'colonyLost', stateId: st.id, bodyId: c.bodyId, food: c.food, liquid: solventT(c), materials: onHand(c) });
     return false;
   });
   for (const id of presence) if (!kept.some((c) => c.bodyId === id)) kept.push(newColony(id));
@@ -987,7 +991,9 @@ export function distributePopulation(body: Body, owner: Id, delta: number): numb
   return delta < 0 ? -amount : amount;
 }
 
-/** What a colony that lives in kits takes from its stores this hour (null: an ordinary colony, by the round figures). */
+/** One portion of life liquid in tonnes. */
+const PORTION_T = LIQUID_KG / 1000;
+/** What a colony that lives in kits takes from its stores this hour: rations, and kilograms of liquid (null: an ordinary colony, by the round figures). */
 function metered(col: Colony, body: Body, owner: Id, f: ColonyFlows, d: SpeciesDesign): [number, number] | null {
   const camps = campsOf(body, owner);
   if (!camps) {
@@ -996,7 +1002,7 @@ function metered(col: Colony, body: Body, owner: Id, f: ColonyFlows, d: SpeciesD
   }
   const e = speciesEffects(d);
   // Closed herds drink what they always do.
-  const herds = f.liquidUse - (f.population === 0 ? 0 : ceilDiv(f.population * e.liquidNeed, 24_000));
+  const herds = Math.round(1000 * (f.liquidUse - (f.population === 0 ? 0 : ceilDiv(f.population * e.liquidNeed, 24_000) * PORTION_T)));
   const day = needOf(camps, f.population, e.foodNeed, e.liquidNeed);
   const out: [number, number] = [0, 0];
   const left: [number, number] = [0, 0];
@@ -1007,7 +1013,7 @@ function metered(col: Colony, body: Body, owner: Id, f: ColonyFlows, d: SpeciesD
   }
   if (left[0] || left[1]) col.sip = left;
   else delete col.sip;
-  out[1] += herds;
+  out[1] = out[1] * LIQUID_KG + herds;
   return out;
 }
 
@@ -1022,15 +1028,21 @@ function applyColonyHour(state: GameState, st: PoliticalState, col: Colony, even
     const eaten = Math.min(have + prod, use);
     let next = have + prod - eaten;
     if (next > cap) next = have > cap ? Math.max(cap, have - eaten - Math.ceil((have - cap) / 20)) : cap;
-    return { next: Math.max(0, next), deficit: use - eaten };
+    next = Math.max(0, next);
+    return { next, deficit: use - eaten, spilt: have + prod - eaten - next };
   };
   // KOLONİ-1: a handful of people would eat three times their ration if every hour were rounded up: a settlement with a kit is
   // metered to the thousandth, less what its garden and its loop give back.
   const need = metered(col, body, st.id, f, d);
   const food = stock(col.food, f.foodProd, need ? need[0] : f.foodUse, f.foodCap);
-  const liquid = stock(col.liquid, f.liquidProd, need ? need[1] : f.liquidUse, f.liquidCap);
+  // In kilograms where people live by the portion, in whole tonnes elsewhere (what is over a tonne there just lies).
+  const liquid = need ? stock(solventKg(col), f.liquidProd * 1000, need[1], Math.round(f.liquidCap * 1000)) : stock(col.liquid, f.liquidProd, f.liquidUse, f.liquidCap);
+  bookLife('colony', col.bodyId, 'made', f.foodProd * RATION_KG, f.liquidProd * 1000);
+  bookLife('colony', col.bodyId, 'used', food.deficit - (need ? need[0] : f.foodUse), need ? liquid.deficit - need[1] : 1000 * (liquid.deficit - f.liquidUse));
+  if (food.spilt || liquid.spilt) bookLife('colony', col.bodyId, 'spilt', -food.spilt, -liquid.spilt * (need ? 1 : 1000));
   col.food = food.next;
-  col.liquid = liquid.next;
+  if (need) moveSolvent(col, liquid.next - solventKg(col));
+  else col.liquid = liquid.next;
   // A ration that was due and not there stays due: eight people need one only every few hours, and in between they are hungry all the same.
   if (need && (food.deficit || liquid.deficit)) {
     const left = col.sip ?? [0, 0];
@@ -1047,7 +1059,7 @@ function applyColonyHour(state: GameState, st: PoliticalState, col: Colony, even
   const before = col.health;
   let dh: number;
   if (food.deficit > 0 || liquid.deficit > 0) {
-    const loss = (food.deficit ? 2 + Math.floor((food.deficit * 10) / Math.max(1, f.foodUse)) : 0) + (liquid.deficit ? 3 + Math.floor((liquid.deficit * 15) / Math.max(1, f.liquidUse)) : 0);
+    const loss = (food.deficit ? 2 + Math.floor((food.deficit * 10) / Math.max(1, f.foodUse)) : 0) + (liquid.deficit ? 3 + Math.floor((liquid.deficit * 15) / Math.max(1, need ? Math.round(f.liquidUse * 1000) : f.liquidUse)) : 0);
     dh = -Math.ceil((loss * stress) / 1000);
   } else dh = 5;
   dh -= Math.ceil((f.exposure * stress) / 1000);
@@ -1113,7 +1125,7 @@ function applyColonyDay(state: GameState, st: PoliticalState, col: Colony, f: Co
   let rate10k = 0;
   if (col.health < 700) rate10k = -Math.min(500, Math.max(10, 700 - col.health));
   else {
-    const fed = (f.foodProd >= f.foodUse || col.food >= f.foodUse * 72) && (f.liquidProd >= f.liquidUse || col.liquid >= f.liquidUse * 72);
+    const fed = (f.foodProd >= f.foodUse || col.food >= f.foodUse * 72) && (f.liquidProd >= f.liquidUse || solventT(col) >= f.liquidUse * 72);
     if (fed && col.welfare >= 300 && f.population < f.housing) {
       const healthF = Math.min(1000, (col.health - 700) * 5);
       const welfareF = Math.min(700, col.welfare - 300);

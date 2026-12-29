@@ -5,7 +5,7 @@
  */
 import { sectorCenter } from './coords';
 import { isSmall } from './approach';
-import { hasLife } from './craft';
+import { aboardKg, hasLife } from './craft';
 import { launchElevation } from './yard';
 import { landingSite, loadFor, planUnit, returnOf, targets, type Return, softLoad } from './missionOrders';
 import { timeAt } from './orbit';
@@ -37,18 +37,18 @@ type Spec = Pick<Build, 'parts' | 'style' | 'mats' | 'pieces'>;
 const legOf = (s: Spaceflight): Leg => ({ ok: true, leftKg: s.fuelKg, leftKms: availableDeltaV(s.dryKg, s.fuelKg, s.kit?.exhaustKms ?? 5) });
 
 /** Flies a full craft of this design from a sector of `from` (none: the first own one). `cargoKg` lies in its hold all the way. */
-export function abilityOf(state: GameState, st: PoliticalState, from: Body, d: Spec, target: Body | null, o: { cargoKg?: number; sector?: number; /** Tile to land on (absent: the flattest seen). */ site?: number; /** Only the load of a miner is asked for: the landing leg is left out. */ load?: true; /** Other tiles that do as well for a way down through the air. */ also?: readonly number[]; /** It stays there: the way home is not worked out. */ oneWay?: true } = {}): Ability {
+export function abilityOf(state: GameState, st: PoliticalState, from: Body, d: Spec, target: Body | null, o: { cargoKg?: number; /** Passengers, with their stores for the way. */ folk?: number; sector?: number; /** Tile to land on (absent: the flattest seen). */ site?: number; /** Only the load of a miner is asked for: the landing leg is left out. */ load?: true; /** Other tiles that do as well for a way down through the air. */ also?: readonly number[]; /** It stays there: the way home is not worked out. */ oneWay?: true } = {}): Ability {
   const q = spaceStats(d);
-  const kit = kitOf(d);
+  const kit = { ...kitOf(d), ...(o.folk ? { folk: o.folk } : {}) };
   const sec = from.sectors[o.sector ?? from.sectors.find((x) => x.owner === st.id)?.index ?? 0]!;
   const cargoKg = o.cargoKg ?? 0;
   if (cargoKg > q.cargoKg) return { home: { ok: false, why: `yük bölmesi ${Math.floor(q.cargoKg / 1000)} t alır: daha büyük bölme gerekir` } };
   const s: Spaceflight = {
     ...probeAtSite(from, sectorCenter(sec.index, from.sectors.length), launchElevation(from, sec), timeAt(state.tick)),
-    fuelKg: q.tankKg, dryKg: q.dryKg + cargoKg, powerWh: kit.capWh, kit, ...(hasLife(kit) ? { life: { days: kit.lifeDays, health: 1000 } } : {}),
+    fuelKg: q.tankKg, dryKg: q.dryKg + cargoKg + (hasLife(kit) ? aboardKg(kit, kit.lifeDays) : 0), powerWh: kit.capWh, kit, ...(hasLife(kit) ? { life: { days: kit.lifeDays, health: 1000, mass: true as const } } : {}),
   };
   const up = preflight(s, craftEnvironment(from, s));
-  if (!up.ok) return { home: { ok: false, why: climbFit(q, from, cargoKg).why ?? up.reason } };
+  if (!up.ok) return { home: { ok: false, why: climbFit(q, from, cargoKg + aboardKg({ crew: 0, folk: o.folk ?? 0 }, q.lifeDays)).why ?? up.reason } };
   const out: Ability = { home: legOf(up.parked) };
   if (!target || target.id === from.id) return out;
   const unit = { bodyId: from.id, spaceflight: up.parked };
@@ -61,7 +61,11 @@ export function abilityOf(state: GameState, st: PoliticalState, from: Body, d: S
   out.orbit = { ...legOf(go.end.s), ...(go.wide ? { wide: true as const } : {}) };
   out.outH = go.totalS / 3600;
   out.waitH = go.waitS / 3600;
-  const home: Return = o.oneWay ? { ok: false, reason: 'dönüş hesaplanmadı' } : returnOf(state, st, go.end, from);
+  // Whoever is kept alive aboard has to last the way (settlers and their holds are reckoned by the voyage itself).
+  const lasts = hasLife(kit) && !o.oneWay ? kit.lifeDays * 24 : Infinity;
+  if (out.outH > lasts) return { ...out, orbit: { ok: false, why: `yol ${Math.ceil(out.outH / 24)} gün, araçtaki yaşam deposu ${kit.lifeDays} gün: daha büyük depo gerekir` } };
+  let home: Return = o.oneWay ? { ok: false, reason: 'dönüş hesaplanmadı' } : returnOf(state, st, go.end, from);
+  if (home.ok && out.outH + home.hours > lasts) home = { ok: false, reason: `gidiş dönüş ${Math.ceil((out.outH + home.hours) / 24)} gün, araçtaki yaşam deposu ${kit.lifeDays} gün: daha büyük depo gerekir` };
   out.orbitBack = { ...back(home), ...(home.ok && home.lands !== undefined ? { lands: true as const } : {}) };
   if (home.ok) out.backH = home.hours;
   if (kit.drill && isSmall(target)) {
@@ -101,6 +105,8 @@ export const forStones = (id: SpaceTemplateId): boolean => id === 'sp_scan' || i
 const LANDERS: ReadonlySet<SpaceTemplateId> = new Set(['sp_land', 'sp_settle', 'sp_outpost', 'sp_supply']);
 /** A miner whose tanks bring home this much (t) is not given bigger ones. */
 export const LOAD_T = 3;
+/** A lander that would set down with less than this left (km/s) is tried with bigger tanks: the way of another day asks for a little more. */
+const SPARE_KMS = 0.1;
 export interface Offer {
   t: SpaceTemplate;
   size: number;
@@ -110,7 +116,7 @@ export interface Offer {
 }
 /** Every ready craft with its tanks chosen for the target and what it then does, flown. The offer itself is `best`. */
 export function offers(state: GameState, st: PoliticalState, from: Body, style: VehicleStyle, target: Body | null, o: { cargoKg?: number; sector?: number } = {}): Offer[] {
-  const jobOf = (id: SpaceTemplateId): Job => (LANDERS.has(id) ? 'land' : 'orbit');
+  const jobOf = (id: SpaceTemplateId): Job => (LANDERS.has(id) ? 'land' : id === 'sp_return' || id === 'sp_home' ? 'return' : 'orbit');
   const stone = !!target && isSmall(target);
   return spaceTemplates(state, st, from, style).filter((t) => !t.retired && (!forStones(t.id) || !target || stone)).map((plain) => {
     let hit: Offer | null = null;
@@ -125,7 +131,7 @@ export function offers(state: GameState, st: PoliticalState, from: Body, style: 
       }
       const ability = abilityOf(state, st, from, { ...t, style }, target, { ...o, cargoKg });
       // The first that does its job well, else the first that does it at all, else the first that gets up.
-      const rank = (a: Ability) => (!a.home.ok ? 0 : lacksFor(a, jobOf(t.id), !!target) ? 1 : (a.orbit?.ok && a.orbit.wide) || (a.loadT !== undefined && a.loadT < LOAD_T) ? 2 : 3);
+      const rank = (a: Ability) => (!a.home.ok ? 0 : lacksFor(a, jobOf(t.id), !!target) ? 1 : (a.orbit?.ok && a.orbit.wide) || (LANDERS.has(t.id) && a.land?.ok && a.land.leftKms < SPARE_KMS) || (a.loadT !== undefined && a.loadT < LOAD_T) ? 2 : 3);
       if (!hit || rank(ability) > rank(hit.ability) || (rank(ability) === rank(hit.ability) && (ability.loadT ?? 0) > (hit.ability.loadT ?? 0))) hit = { t, size, ability };
       if (rank(ability) === 3) break;
     }

@@ -2747,7 +2747,7 @@ export function updateEconomy(state: GameState, hour: number, events: TickEvent[
       lastSteps.set(col, { tick: state.tick, plan, powerStaff: f.powerStaff });
       // F6.0: vehicle production (biomass, assembly/growth) with this hour's grid and staffing.
       vehicleProductionHour(state, st, col, f, plan.grid, events);
-      if (col.yard) yardHour(state, st, body0(state, col), col, { industry: f.staffing.industry, science: f.staffing.science }, plan.grid, { food: f.foodCap, liquid: f.liquidCap });
+      if (col.yard) yardHour(state, st, body0(state, col), col, { industry: f.staffing.industry, science: f.staffing.science }, plan.grid, { food: f.foodCap, liquidKg: Math.round(f.liquidCap * 1000) });
       grids.set(col.bodyId, plan.grid);
       const labs = labInput(body0(state, col), st, col, plan.grid, f, hour);
       const got = labOutput(st, labs);

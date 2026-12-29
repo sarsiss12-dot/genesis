@@ -219,8 +219,8 @@ describe('BİLİM-1 C: over the net', () => {
 
 describe('BİLİM-1 C: every old save', () => {
   const files = readdirSync('tests/fixtures').filter((f) => /^save-v\d+-.*\.json$/.test(f) && !f.includes('expected'));
-  it('there is one of every version from 1 to 30', () => {
-    expect([...new Set(files.map((f) => Number(/v(\d+)/.exec(f)![1])))].sort((a, b) => a - b)).toEqual(Array.from({ length: 30 }, (_, i) => i + 1));
+  it('there is one of every version from 1 to 31', () => {
+    expect([...new Set(files.map((f) => Number(/v(\d+)/.exec(f)![1])))].sort((a, b) => a - b)).toEqual(Array.from({ length: 31 }, (_, i) => i + 1));
   });
   for (const f of files)
     it(`${f}: loads twice the same, keeps its technologies and points, plays on without a negative stock`, () => {

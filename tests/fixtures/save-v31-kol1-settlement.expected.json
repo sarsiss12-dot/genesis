@@ -1,0 +1,57 @@
+{
+ "made": "KOLONİ-1 (74980d5): what this save says there and how it goes on for 30 days; liquid in portions of 3 kg",
+ "rows": [
+  {
+   "day": 0,
+   "food": 1648,
+   "portions": 368,
+   "health": 920,
+   "foodDays": 329.53125,
+   "liquidDays": 419.1666666666667,
+   "larder": {
+    "food": 461,
+    "liquid": 135
+   },
+   "people": 8
+  },
+  {
+   "day": 10,
+   "food": 1648,
+   "portions": 368,
+   "health": 920,
+   "foodDays": 319.53125,
+   "liquidDays": 409.1666666666667,
+   "larder": {
+    "food": 397,
+    "liquid": 123
+   },
+   "people": 8
+  },
+  {
+   "day": 20,
+   "food": 1648,
+   "portions": 368,
+   "health": 920,
+   "foodDays": 309.53125,
+   "liquidDays": 399.1666666666667,
+   "larder": {
+    "food": 333,
+    "liquid": 111
+   },
+   "people": 8
+  },
+  {
+   "day": 30,
+   "food": 1648,
+   "portions": 368,
+   "health": 920,
+   "foodDays": 299.53125,
+   "liquidDays": 389.1666666666667,
+   "larder": {
+    "food": 269,
+    "liquid": 99
+   },
+   "people": 8
+  }
+ ]
+}

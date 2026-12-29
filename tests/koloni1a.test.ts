@@ -10,10 +10,10 @@ const text = readFileSync('tests/fixtures/save-v30-ast11-mining.json', 'utf8');
 describe('v30 -> v31', () => {
   it('a real save of 1740488 in the middle of a mining trip: nothing is given, taken or changed but the number', () => {
     const a = loadSave(text);
-    expect([a.migratedFrom, a.state.schema]).toEqual([30, 31]);
+    expect([a.migratedFrom, a.state.schema]).toEqual([30, 32]);
     expect(validateState(a.state)).toEqual([]);
     const old = (JSON.parse(text) as { state: GameState }).state;
-    expect(a.state).toEqual({ ...old, schema: 31 });
+    expect(a.state).toEqual({ ...old, schema: 32 });
     const u = a.state.units.find((x) => x.craft)!;
     expect(u.craft!.work).toMatchObject({ op: 'dig' });
     expect(a.state.states[0]!.runs).toHaveLength(1);

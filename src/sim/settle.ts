@@ -7,7 +7,8 @@
  */
 import { CAMP_MOST, HANDS_W, kitGround, campFig, kitPart, withoutKit } from './camps';
 import type { TickEvent } from './events';
-import { cargoOk, holdKg, larderKg, stowOk, tripLiquid, type Stow } from './hold';
+import { bookLife, cabinLiquidKg, cargoOk, holdKg, larderKg, LIQUID_KG, moveSolvent, RATION_KG, solventKg, stowOk, type Stow } from './hold';
+import { aboardKg, lifeKg, mouths } from './craft';
 import { colonyFlows, colonyOf, distributePopulation, newColony, reservedCrew } from './life';
 import { markKnown } from './explore';
 import { findBody } from './orbit';
@@ -18,7 +19,7 @@ import { lightOn } from './campWork';
 import { designOf } from './speciesRules';
 import { book, giveBack, groundId, lies, lose, openStore, pairs, tileStore, useAt } from './stores';
 import { RESOURCES, type Body, type Colony, type GameState, type Id, type MaterialMap, type PoliticalState, type Resource, type Sector, type Unit } from './types';
-import { ashore, clearRoom, packOk, type Pack } from './yard';
+import { ashore, clearRoom, landStores, packOk, type Pack } from './yard';
 
 export type SettleCommand = { type: 'settle' } & (
   | ({ op: 'pack'; bodyId: Id; craft: Id } & Pack)
@@ -48,6 +49,8 @@ export function settleShape(c: Record<string, unknown>): string | null {
   }
 }
 
+/** Nobody boards for less than this share of the days a cabin can keep them. */
+const BOARD_SHARE = 0.75;
 /** Tonnes a standing craft is loaded or cleared of in an hour. */
 export const STOW_T = 10;
 
@@ -174,14 +177,13 @@ export function landFolk(body: Body, sec: Sector, col: Colony, u: Unit): number 
   if (!n) return 0;
   const { folk: _f, ...kit } = s.kit!;
   // What they had left of the way goes with them.
-  const left = Math.floor((s.life?.days ?? 0) * n);
-  col.food += left;
-  col.liquid += Math.floor(left / 5);
+  const left = Math.floor((s.life?.days ?? 0) * n + 1e-6);
+  landStores(col, left, Math.floor((left * LIQUID_KG) / 5));
   const here = body.sectors.reduce((a, q) => a + (q.owner === sec.owner ? q.population : 0), 0);
   col.health = Math.round((col.health * here + (s.life?.health ?? 1000) * n) / (here + n));
   sec.population += n;
   const { life, ...rest } = s;
-  u.spaceflight = { ...rest, kit, ...(kit.crew || kit.living ? { life: life! } : {}) };
+  u.spaceflight = { ...rest, dryKg: s.dryKg - (lifeKg(s) - lifeKg({ ...s, kit })), kit, ...(kit.crew || kit.living ? { life: life! } : {}) };
   return n;
 }
 
@@ -279,7 +281,7 @@ function stow(state: GameState, { st, u, body, sec }: Standing, w: Stow & { op: 
   const larder = { ...(u.craft!.larder ?? { food: 0, liquid: 0 }) };
   const craft = { ...u.craft!, cargo, larder: { food: Math.max(0, larder.food - w.food), liquid: Math.max(0, larder.liquid - w.liquid) } };
   const kept = { food: larder.food - craft.larder.food, liquid: larder.liquid - craft.larder.liquid };
-  ashore(col, craft, { food: f.foodCap, liquid: f.liquidCap });
+  ashore(col, craft, { food: f.foodCap, liquidKg: Math.round(f.liquidCap * 1000) });
   if (craft.larder) wait ??= 'kiler dolu: kumanya araçta bekliyor';
   const now = { food: kept.food + (craft.larder?.food ?? 0), liquid: kept.liquid + (craft.larder?.liquid ?? 0) };
   // Then aboard. A colony is never left without a few days for those who stay.
@@ -299,10 +301,12 @@ function stow(state: GameState, { st, u, body, sec }: Standing, w: Stow & { op: 
     if (go < want) missing = true;
     if (go < want && left > 0) wait ??= 'depoda beklenen yük eksik';
   }
-  const spare = { food: Math.max(0, col.food - f.foodUse * 24 * 5), liquid: Math.max(0, col.liquid - f.liquidUse * 24 * 5) };
-  for (const [k, kg] of [['food', 1], ['liquid', 3]] as const) {
+  const spare = { food: Math.max(0, col.food - f.foodUse * 24 * 5), liquid: Math.max(0, Math.floor((solventKg(col) - Math.round(f.liquidUse * 24 * 5 * 1000)) / LIQUID_KG)) };
+  for (const [k, kg] of [['food', RATION_KG], ['liquid', LIQUID_KG]] as const) {
     const go = Math.max(0, Math.min(w[k] - now[k], spare[k], Math.floor(roomKg() / kg)));
-    col[k] -= go;
+    if (k === 'food') col.food -= go;
+    else moveSolvent(col, -go * kg);
+    bookLife('colony', col.bodyId, 'aboard', k === 'food' ? -go * kg : 0, k === 'food' ? 0 : -go * kg);
     now[k] += go;
     if (now[k] < w[k]) missing = true;
     if (now[k] < w[k]) wait ??= 'kiler: kalanlara yetecek kadarı bırakılır';
@@ -324,15 +328,20 @@ function stow(state: GameState, { st, u, body, sec }: Standing, w: Stow & { op: 
   if (w.folk > folk && !missing) {
     const free = body.sectors.reduce((a, q) => a + (q.owner === st.id ? q.population : 0), 0) - reservedCrew(state, st, col);
     const go = Math.min(w.folk - folk, Math.max(0, free));
-    const days = spaceStats(next.look).lifeDays;
-    const need = go * days;
-    if (go && col.food >= need && col.liquid >= tripLiquid(need)) {
+    const full = spaceStats(next.look).lifeDays;
+    // The cabin is filled up for everybody aboard, for those who were there before as well: to the last day, or as far as the stores go.
+    const had = u.spaceflight.life;
+    const kit = { ...u.spaceflight.kit!, folk: folk + go };
+    const there = mouths(u.spaceflight.kit!) * (had?.days ?? 0);
+    const stores = Math.min(col.food, Math.floor((solventKg(col) * 5) / LIQUID_KG));
+    const days = Math.max(full * BOARD_SHARE, Math.min(full, Math.floor((stores + there) / Math.max(1, mouths(kit)))));
+    const need = Math.max(0, Math.ceil(mouths(kit) * days - there - 1e-6));
+    if (go && col.food >= need && solventKg(col) >= cabinLiquidKg(need)) {
       distributePopulation(body, st.id, -go);
       col.food -= need;
-      col.liquid -= tripLiquid(need);
-      const kit = { ...u.spaceflight.kit!, folk: folk + go };
-      const had = u.spaceflight.life;
-      u.spaceflight = { ...u.spaceflight, kit, life: { days: had && folk ? Math.min(days, had.days) : days, health: Math.min(had?.health ?? 1000, col.health) } };
+      moveSolvent(col, -cabinLiquidKg(need));
+      bookLife('colony', col.bodyId, 'aboard', -need * RATION_KG, -cabinLiquidKg(need));
+      u.spaceflight = { ...u.spaceflight, dryKg: u.spaceflight.dryKg - lifeKg(u.spaceflight) + aboardKg(kit, days), kit, life: { days, health: Math.min(had?.health ?? 1000, col.health), mass: true } };
       folk += go;
     }
     if (folk < w.folk) wait = go < w.folk - folk && !go ? 'binecek kimse yok' : `yol için ${need} günlük kumanya bekleniyor`;

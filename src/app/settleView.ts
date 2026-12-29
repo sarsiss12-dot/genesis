@@ -2,6 +2,7 @@
  * KOLONİ-1 (KOL-03/05): a settlement or an outpost in a few lines: who lives there, whether life support runs, how long the stores
  * last, power, depot, work, and the one thing it needs most. It only reads what the viewer's own state holds.
  */
+import { LIQUID_KG, RATION_KG } from '../sim/hold';
 import { campFig, campKeep, campsOf, openHab, UP_MIN, WORN } from '../sim/camps';
 import { careOf, lightOn } from '../sim/campWork';
 import { MATERIAL_LABEL } from '../sim/economy';
@@ -29,6 +30,11 @@ export interface ColonyView {
 const WAIT = { cap: 'sırada', depot: 'kuracak ekip bekliyor', hull: 'gövdeyi bekliyor', mats: 'malzeme bekliyor' } as const;
 const num = (x: number, d = 0): string => x.toLocaleString('tr-TR', { maximumFractionDigits: d });
 const low = (m: string): string => (MATERIAL_LABEL[m as keyof typeof MATERIAL_LABEL] ?? m).toLocaleLowerCase('tr');
+/** KOLONİ-1.1: what something weighs: kilograms below a tonne, tonnes above. */
+export const kgText = (kg: number): string => (Math.abs(kg) < 1000 ? `${num(kg)} kg` : `${num(kg / 1000, kg < 20_000 ? 2 : 0)} t`);
+/** Rations and portions of a hold: their weight, and how long one person lives on them. */
+export const larderText = (l: { food: number; liquid: number }): string =>
+  [l.food ? `${num(l.food)} tayın (${kgText(l.food * RATION_KG)})` : '', l.liquid ? `${kgText(l.liquid * LIQUID_KG)} yaşam sıvısı (${num(l.liquid)} kişi-gün)` : ''].filter(Boolean).join(' · ');
 export const loadText = (m: MaterialMap): string => pairs(m).map(([k, t]) => `${num(t)} t ${low(k)}`).join(', ');
 const span = (d: number | null): string => (d === null ? 'tükenmiyor' : `~${num(Math.floor(d))} gün yeter`);
 
@@ -61,8 +67,8 @@ export function colonyView(state: GameState, st: PoliticalState, body: Body, col
     if (!open && up < UP_MIN) want(0, 'enerji: kapalı habitatın bataryası boş');
     const s = supplyOf(state, st, body, col, f);
     const short = (d: number | null) => d !== null && d < 30;
-    say('Besin', `${num(s.food.left === null ? col.food : col.food + s.aboard.food)} tayın · ${span(s.food.left)}`, short(s.food.left));
-    say('Sıvı', `${num(col.liquid + s.aboard.liquid)} t · ${span(s.liquid.left)}`, short(s.liquid.left));
+    say('Besin', `${kgText(s.food.have * RATION_KG)} (${num(s.food.have)} tayın) · ${span(s.food.left)}`, short(s.food.left));
+    say('Sıvı', `${kgText(s.liquid.have)} · ${span(s.liquid.left)}`, short(s.liquid.left));
     const left = daysLeft(s);
     if (left !== null && left < 60) want(left < 10 ? 1 : 3, `ikmal: stok ~${num(Math.floor(left))} gün yeter`);
   }

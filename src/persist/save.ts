@@ -3,6 +3,7 @@
  * Saves are written canonically, so the same state always produces the same bytes.
  */
 import { HABIT } from '../sim/designCore';
+import { LIQUID_KG, moveSolvent } from '../sim/hold';
 import { canonicalHash, canonicalize } from '../sim/canonical';
 import type { LogEntry } from '../sim/session';
 import type { GameState } from '../sim/types';
@@ -30,7 +31,7 @@ import { assignClimates, fittedGreenhouse } from '../sim/worldgen';
 import type { Body, Colony, PoliticalState, ResearchState, SciencePoints } from '../sim/types';
 
 export const SAVE_FORMAT = 'genesis-save';
-export const SAVE_VERSION = 31;
+export const SAVE_VERSION = 32;
 
 export interface SaveFile {
   format: typeof SAVE_FORMAT;
@@ -557,6 +558,27 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
    */
   30: (save) => {
     (save.state as unknown as { schema: number }).schema = 31;
+    return save;
+  },
+  /**
+   * v31 -> v32 (KOLONİ-1.1, DEC-0153): one weight for life liquid. Until v31 the number in the stores of a settlement that lives in
+   * kits was days of a person (3 kg each: what holds brought, cisterns took and people drank), under the name of tonnes. Such a
+   * stock becomes the kilograms it always stood for: it lasts exactly as many days as before. Where pumps or tanks work, and in every
+   * ordinary colony, the number was and stays tonnes. Home had paid a tonne for each portion that left; that is not given back.
+   * Holds keep their portions. Craft on their way had left without the weight of their people and cabin stores: they finish the trip
+   * they were reckoned for as they are (no `mass`), and are weighed at their next start.
+   */
+  31: (save) => {
+    const state = save.state as unknown as GameState;
+    (state as unknown as { schema: number }).schema = 32;
+    for (const st of state.states)
+      for (const col of st.life?.colonies ?? []) {
+        const own = state.bodies.find((b) => b.id === col.bodyId)?.sectors.filter((s) => s.owner === st.id) ?? [];
+        if (!own.some((s) => s.camp) || own.some((s) => [s.buildings, s.undergroundBuildings].some((b) => b.pump || b.tank))) continue;
+        const portions = col.liquid;
+        col.liquid = 0;
+        moveSolvent(col, portions * LIQUID_KG);
+      }
     return save;
   },
 };

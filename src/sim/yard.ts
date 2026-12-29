@@ -3,8 +3,8 @@
  * done it is a thing of its own standing in that sector: it can wait there without blocking anything, be brought to another
  * sector, be taken apart, or be given a launch order. A lost pad or workshop therefore never locks it.
  */
-import { hasLife, mouths, type CraftData, type Larder } from './craft';
-import { holdKg, larderKg, larderOk, tripLiquid } from './hold';
+import { aboardKg, hasLife, lifeKg, mouths, type CraftData, type Larder } from './craft';
+import { bookLife, cabinLiquidKg, holdKg, larderKg, larderOk, LIQUID_KG, moveSolvent, RATION_KG, solventKg } from './hold';
 import { qualityMix } from './designCore';
 import { atan2Turns } from './dmath';
 import { isOcean, sectorCenter } from './coords';
@@ -172,8 +172,8 @@ export function craftAt(state: GameState, body: Body, sec: Sector, craft: ReadyC
   const at = { ...probeAtSite(body, sectorCenter(sec.index, body.sectors.length), launchElevation(body, sec), timeAt(state.tick)), fuelKg: craft.fuelKg };
   if (!craft.kit || !craft.craft) return at;
   return {
-    ...at, dryKg: craft.dryKg! + holdKg(craft.craft), powerWh: craft.kit.capWh, kit: craft.kit,
-    ...(hasLife(craft.kit) ? { life: { days: craft.kit.lifeDays, health: 1000 } } : {}),
+    ...at, dryKg: craft.dryKg! + holdKg(craft.craft) + (hasLife(craft.kit) ? aboardKg(craft.kit, craft.kit.lifeDays) : 0), powerWh: craft.kit.capWh, kit: craft.kit,
+    ...(hasLife(craft.kit) ? { life: { days: craft.kit.lifeDays, health: 1000, mass: true as const } } : {}),
   };
 }
 const tonnes = (m: MaterialMap): number => pairs(m).reduce((a, [, t]) => a + t, 0);
@@ -210,7 +210,7 @@ export const yardLab = (col: Pick<Colony, 'yard' | 'stock'>): boolean =>
 /** A launcher takes a craft up to a weight: unless the player set the tank, it is filled as far as that goes. */
 export function filled(c: ReadyCraft, via: LaunchMethod): ReadyCraft {
   if (via === 'pad' || !c.kit || c.fill !== undefined) return c;
-  const room = LAUNCHER[via].maxKg - c.dryKg! - packedKg(c);
+  const room = LAUNCHER[via].maxKg - c.dryKg! - packedKg(c) - aboardKg({ ...c.kit, folk: c.pack?.folk ?? c.kit.folk ?? 0 }, c.kit.lifeDays);
   return { ...c, fill: Math.max(0, Math.min(fillOf(c), Math.floor(room / KG_PER_TONNE))) };
 }
 export interface LaunchOption {
@@ -356,8 +356,7 @@ function empty(st: PoliticalState, body: Body, col: Colony, c: ReadyCraft): void
   delete c.want;
   delete c.pack;
   // KOLONİ-1: rations that were still aboard go back to the larders.
-  col.food += c.craft.larder?.food ?? 0;
-  col.liquid += c.craft.larder?.liquid ?? 0;
+  if (c.craft.larder) landStores(col, c.craft.larder.food, c.craft.larder.liquid * LIQUID_KG);
   delete c.craft.larder;
   if (body.sectors[c.sector]!.owner !== st.id) return;
   giveBack(col, tileStore(st, body, col, c.sector), back);
@@ -475,7 +474,7 @@ export function throwKw(col: Colony, sector: number): number {
   return kw;
 }
 
-export function yardHour(state: GameState, st: PoliticalState, body: Body, col: Colony, staff: YardStaff, grid: GridResult, caps?: Larder): void {
+export function yardHour(state: GameState, st: PoliticalState, body: Body, col: Colony, staff: YardStaff, grid: GridResult, caps?: LarderCaps): void {
   const yard = col.yard;
   if (!yard) return;
   if (yard.rest) {
@@ -509,13 +508,21 @@ export function yardHour(state: GameState, st: PoliticalState, body: Body, col: 
   tidy(col);
 }
 
+/** Rations and liquid (kg) that come ashore, in the books of the colony. */
+export function landStores(col: Colony, food: number, liquidKg: number): void {
+  col.food += food;
+  moveSolvent(col, liquidKg);
+  bookLife('colony', col.bodyId, 'ashore', food * RATION_KG, liquidKg);
+}
+/** Room of the larders (rations) and cisterns (kg) of a colony. */
+export interface LarderCaps { food: number; liquidKg: number }
 /** Rations and liquid in a hold go into the larders of the colony as far as those have room; the rest keeps aboard. */
-export function ashore(col: Colony, c: CraftData, caps: Larder): void {
+export function ashore(col: Colony, c: CraftData, caps: LarderCaps): void {
   const l = c.larder!;
   const food = Math.max(0, Math.min(l.food, caps.food - col.food));
-  const liquid = Math.max(0, Math.min(l.liquid, caps.liquid - col.liquid));
-  col.food += food;
-  col.liquid += liquid;
+  // Whole portions, as many as the cisterns still take.
+  const liquid = Math.max(0, Math.min(l.liquid, Math.floor((caps.liquidKg - solventKg(col)) / LIQUID_KG)));
+  landStores(col, food, liquid * LIQUID_KG);
   const left = { food: l.food - food, liquid: l.liquid - liquid };
   if (left.food || left.liquid) c.larder = left;
   else delete c.larder;
@@ -601,13 +608,13 @@ function assemble(state: GameState, st: PoliticalState, body: Body, col: Colony,
 }
 
 const stores = (kit: CraftKit | undefined): number => (kit ? mouths(kit) * kit.lifeDays : 0);
-/** Rations and liquid a craft takes at its start: for the way, and for those it lands. */
-const provisions = (c: ReadyCraft): Larder => {
-  const crew = stores(c.kit);
-  const folk = (c.pack?.folk ?? 0) * (c.kit?.lifeDays ?? 0);
-  return { food: crew + folk + (c.pack?.food ?? 0), liquid: crew + tripLiquid(folk) + (c.pack?.liquid ?? 0) };
+/** Rations and liquid (kg) a craft takes at its start: for the way, and for those it lands. */
+interface Provisions { food: number; liquidKg: number }
+const provisions = (c: ReadyCraft): Provisions => {
+  const days = stores(c.kit) + (c.pack?.folk ?? 0) * (c.kit?.lifeDays ?? 0);
+  return { food: Math.ceil(days) + (c.pack?.food ?? 0), liquidKg: cabinLiquidKg(days) + (c.pack?.liquid ?? 0) * LIQUID_KG };
 };
-const hungry = (col: Colony, p: Larder): boolean => p.food > col.food / 4 || p.liquid > col.liquid / 4;
+const hungry = (col: Colony, p: Provisions): boolean => p.food > col.food / 4 || p.liquidKg > solventKg(col) / 4;
 /** KOLONİ-1: settlers leave a colony only if it has them to spare (those of a craft or in training are already elsewhere). */
 const folkWait = (state: GameState, st: PoliticalState, body: Body, col: Colony, c: ReadyCraft): string | null => {
   const free = body.sectors.reduce((a, q) => a + (q.owner === st.id ? q.population : 0), 0) - reservedCrew(state, st, col);
@@ -686,7 +693,7 @@ function launchHour(state: GameState, st: PoliticalState, body: Body, col: Colon
   }
   depart(state, st, body, col, craft, flight, food);
 }
-function depart(state: GameState, st: PoliticalState, body: Body, col: Colony, craft: ReadyCraft, flight: Spaceflight, food: Larder): void {
+function depart(state: GameState, st: PoliticalState, body: Body, col: Colony, craft: ReadyCraft, flight: Spaceflight, food: Provisions): void {
   const kit = craft.kit;
   // KOLONİ-1: here, once, the settlers and their stores leave the books of the colony.
   if (craft.pack?.folk) distributePopulation(body, st.id, -craft.pack.folk);
@@ -697,7 +704,8 @@ function depart(state: GameState, st: PoliticalState, body: Body, col: Colony, c
   const voyage = st.voyages?.find((r) => r.craft === craft.id);
   if (voyage) voyage.craft = state.nextId;
   col.food -= food.food;
-  col.liquid -= food.liquid;
+  moveSolvent(col, -food.liquidKg);
+  bookLife('colony', col.bodyId, 'aboard', -food.food * RATION_KG, -food.liquidKg);
   state.units.push({
     ...(aboard ? { craft: { ...aboard, home: body.id } } : {}), ...(kit?.crew ? { crew: kit.crew } : {}),
     id: state.nextId++, owner: st.id, kind: 'satellite', bodyId: body.id, layer: 'orbit', speed: 0,
@@ -713,7 +721,12 @@ export function takeBack(col: Colony, u: Unit): void {
   const cargo = u.craft!.cargo;
   const { folk: _folk, ...kit } = s.kit!;
   const { home: _home, work: _work, ...craft } = u.craft!;
-  (col.yard ??= { orders: [], ready: [] }).ready.push({ id: u.id, sector: s.landed!.sector, fuelKg: Math.floor(s.fuelKg), craft: { ...craft, cargo }, kit, dryKg: s.dryKg - holdKg(craft), want: {} });
+  // What the cabin did not use up goes back to the larders (of a craft that started before stores were weighed nothing is known of it).
+  if (s.life?.mass) {
+    const left = mouths(s.kit!) * s.life.days;
+    landStores(col, Math.floor(left + 1e-6), Math.floor((left * LIQUID_KG) / 5 + 1e-6));
+  }
+  (col.yard ??= { orders: [], ready: [] }).ready.push({ id: u.id, sector: s.landed!.sector, fuelKg: Math.floor(s.fuelKg), craft: { ...craft, cargo }, kit, dryKg: Math.round((s.dryKg - holdKg(craft) - lifeKg(s)) * 1000) / 1000, want: {} });
 }
 
 export const packOk = (p: unknown): p is Pack => larderOk(p) && Number.isSafeInteger((p as Pack).folk) && (p as Pack).folk >= 0 && (p as Pack).folk <= 1000;

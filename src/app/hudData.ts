@@ -4,6 +4,7 @@
  * state when there is none); global = the sum over the player's own colonies.
  * Only the player's own data is used (no foreign or unknown information).
  */
+import { solventT } from '../sim/hold';
 import { colonyFlows, type ColonyFlows } from '../sim/life';
 import { MATERIAL_LABEL, planHour, scienceRate, total } from '../sim/economy';
 import { etaHours, POOL_LABEL, TECH } from '../sim/research';
@@ -165,7 +166,7 @@ export function foodSummary(state: GameState, st: PoliticalState, scope: Scope, 
     ranch += f.foodRanch;
     wild += f.foodWild;
     use += f.foodUse;
-    liquid += col.liquid;
+    liquid += solventT(col);
     lcap += f.liquidCap;
     lprod += f.liquidProd;
     luse += f.liquidUse;

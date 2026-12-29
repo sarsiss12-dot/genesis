@@ -151,6 +151,8 @@ export const SPACE_PARTS: readonly PartDef[] = [
   S('o_feel', 'sensor', B, 'Yankı duyargası ve numune iğnesi', { biomass: 1, components: 1 }, 130, { kg: 130, scanW: 120 }, { extra: true, tech: 'C_ASTEROID' }),
   S('o_borer', 'sensor', B, 'Asitli kemirgen kök ve süzgeç', { biomass: 3, silicate: 1 }, 290, { kg: 430, drill: { kgH: 340, useW: 330 } }, { extra: true, tech: 'C_ASTEROID' }),
   S('o_gut', 'life', B, 'Kapalı besin döngüsü', { biomass: 2 }, 120, { kg: 300, days: 150 }),
+  // KOLONİ-1.1: what the loop lives on is weighed (9,6 kg a day); the tendon throws 12 t in all, so its spore takes stores for a shorter life.
+  S('o_gut_s', 'life', B, 'Küçük besin kesesi (60 gün)', { biomass: 1 }, 70, { kg: 130, days: 60 }),
   S('o_nest', 'life', B, 'Mürettebat yuvası (2 kişi)', { biomass: 5, carbon: 1 }, 420, { kg: 1700, crew: 2, days: 45, useW: 260 }, { tech: 'A_EXOBIO' }),
   S('o_ark', 'hull', B, 'Göç gövdesi', { biomass: 12, carbon: 3 }, 980, { kg: 3000, ratedKg: 760_000, maxG: 60, areaM2: 5, sealed: true }, { tech: 'A_EXOBIO' }),
   S('o_stage_h', 'tank', B, 'Ağır kalkış karnı (480 t, yörüngede kopar)', { biomass: 38, silicate: 5, carbon: 3 }, 2000, { kg: 11_000, propKg: 480_000, liftN: 14_000_000, exhaustKms: 4.7, boost: true }, { extra: true, tech: 'A_BIOMASS' }),

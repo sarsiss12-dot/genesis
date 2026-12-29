@@ -82,6 +82,12 @@ export interface Burn {
   remainingS: number;
 }
 
+/** `mass`: whoever and whatever is aboard is part of the dry weight, and what is used up leaves it (KOLONİ-1.1; absent: a craft that started before). */
+export interface LifeAboard {
+  days: number;
+  health: number;
+  mass?: true;
+}
 export interface Spaceflight {
   position: Vec2;
   velocity: Vec2;
@@ -98,7 +104,7 @@ export interface Spaceflight {
   impact?: true;
   kit?: CraftKit;
   /** Stores and state of whoever is aboard (craft.ts). */
-  life?: { days: number; health: number };
+  life?: LifeAboard;
   /** The maneuver order under way, and how the last one really ended (measured, never assumed). */
   order?: FlightOrder;
   result?: FlightResult;
@@ -232,7 +238,7 @@ export function validSpaceflight(value: unknown): value is Spaceflight {
   if (!object(value) || !vector(value.position, 1e14) || magnitude(value.position) === 0 || !vector(value.velocity, 10000)
     || !bounded(value.dryKg, 1, 1e9) || !bounded(value.fuelKg, 0, 1e9) || (value.impact !== undefined && value.impact !== true)
     || (value.powerWh !== undefined && !bounded(value.powerWh, 0, 1e9)) || (value.kit !== undefined && !validKit(value.kit))
-    || (value.life !== undefined && !(object(value.life) && bounded(value.life.days, 0, 1e5) && bounded(value.life.health, 0, 1000)))
+    || (value.life !== undefined && !(object(value.life) && bounded(value.life.days, 0, 1e5) && bounded(value.life.health, 0, 1000) && flag(value.life.mass)))
     || (value.order !== undefined && !validOrder(value.order)) || (value.result !== undefined && !validResult(value.result))
     || (value.mission !== undefined && !(validMission(value.mission) && value.impact !== true && value.ascentS === undefined && value.plan === undefined))
     || (value.land !== undefined && !(rec(value.land) && value.mission !== undefined && flag(value.land.brake) && flag(value.land.chute)))

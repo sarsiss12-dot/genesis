@@ -16,7 +16,7 @@ import { wellsOf } from './gravity';
 import { habitatOf, siteLook, kitOfStyle, sites, targetIssue } from './habitat';
 import { mouths, type Larder } from './craft';
 import { MATERIAL_LABEL } from './economy';
-import { cargoOk, larderKg, tripLiquid } from './hold';
+import { cabinLiquidKg, cargoOk, larderKg, LIQUID_KG, solventT } from './hold';
 import { colonyFlows, colonyOf, homeColony, reservedCrew } from './life';
 import { abilityOf, type Ability } from './missionFit';
 import { forecast, groundSeen, landingSite, planFor } from './missionOrders';
@@ -180,7 +180,7 @@ function airTiles(state: GameState, st: PoliticalState, to: Body, job: Job, styl
   const own = want ? [] : to.sectors.filter((q) => q.owner === st.id).map((q) => q.index);
   const list = want || !own.length ? sites(state, st, to, kitOfStyle(style, want ?? 'home')).map((x) => x.sector) : own;
   // What it stands on there: legs do not float.
-  const s = { dryKg: spaceStats({ ...d, style }).dryKg, fuelKg: 0, kit: kitOf({ ...d, style }) } as Parameters<typeof groundIssue>[0];
+  const s = { dryKg: spaceStats({ ...d, style }).dryKg + spaceStats({ ...d, style }).storesKg, fuelKg: 0, kit: kitOf({ ...d, style }) } as Parameters<typeof groundIssue>[0];
   const also = list.filter((i) => !groundIssue(s, to, i));
   return also.length ? { also } : {};
 }
@@ -261,7 +261,7 @@ export function ferryFor(state: GameState, st: PoliticalState, home: Body, to: B
     const air = airTiles(state, st, to, job, style, t, sector);
     const site = sector ?? air.also?.[0] ?? landingSite(st, to) ?? undefined;
     if (site === undefined) return 'yüzeyi görülmedi: önce gözlem veya yörünge sondası haritalamalı';
-    const a = abilityOf(state, st, home, { ...t, style }, to, { cargoKg, site, ...air, oneWay: true });
+    const a = abilityOf(state, st, home, { ...t, style }, to, { cargoKg, folk: load.folk, site, ...air, oneWay: true });
     if (!a.home.ok) why = a.home.why;
     else if (!a.orbit?.ok) why = a.orbit?.why ?? why;
     else if (ahead && aheadIssue(a)) why = aheadIssue(a)!;
@@ -372,7 +372,7 @@ function atHome(state: GameState, st: PoliticalState, home: Body, to: Body, col:
   if (c.move) return say.busy('rampaya taşınıyor');
   const cargoKg = tonnesIn(r.cargo) * 1000 + larderKg(r);
   const air = airTiles(state, st, to, r.job, c.craft!.look.style, c.craft!.look as never, r.sector);
-  const look = (site: number) => abilityOf(state, st, home, c.craft!.look as never, to, { cargoKg, site, sector: c.sector, ...air, oneWay: true });
+  const look = (site: number) => abilityOf(state, st, home, c.craft!.look as never, to, { cargoKg, folk: r.folk, site, sector: c.sector, ...air, oneWay: true });
   const eat = mouths({ ...c.kit!, crew: 0, folk: r.folk });
   if (c.launch) {
     // Held up on the pad: the way it was meant to take may be gone, and another may be longer than its people live.
@@ -401,7 +401,7 @@ function atHome(state: GameState, st: PoliticalState, home: Body, to: Body, col:
     const f = colonyFlows(state, st, col);
     // Whoever leaves takes nothing from the mouths of those who stay: two days of stock are left, or it is less than a hundredth of it.
     const heavy = (have: number, take: number, use: number) => have - take < 48 * use && take * 100 > have;
-    if (r.folk && (heavy(col.food, need + r.food, f.foodUse) || heavy(col.liquid, tripLiquid(need) + r.liquid, f.liquidUse))) return say.wait('kumanya birikiyor: kalanlara iki günlük stok kalmalı', RETRY_H);
+    if (r.folk && (heavy(col.food, need + r.food, f.foodUse) || heavy(solventT(col), (cabinLiquidKg(need) + r.liquid * LIQUID_KG) / 1000, f.liquidUse))) return say.wait('kumanya birikiyor: kalanlara iki günlük stok kalmalı', RETRY_H);
     const free = home.sectors.reduce((a, q) => a + (q.owner === st.id ? q.population : 0), 0) - reservedCrew(state, st, col);
     if (r.folk * 4 > free) return say.wait('yolcu için boşta yeterli nüfus yok', RETRY_H);
     const site = r.sector ?? air.also?.[0] ?? landingSite(st, to);
@@ -545,7 +545,7 @@ export function usualLoad(state: GameState, st: PoliticalState, to: Body, job: J
   const cargo: MaterialMap = {};
   // Life first, at most half the hold; then goods; then the rest of the rations.
   const food = Math.min(gap(s.room.food, col.food + s.aboard.food), Math.floor(left / 400) * 100);
-  const liquid = Math.min(gap(s.room.liquid, col.liquid + s.aboard.liquid), Math.floor(left / 1200) * 100);
+  const liquid = Math.min(gap(s.room.liquid, Math.ceil(s.liquid.have / LIQUID_KG)), Math.floor(left / 1200) * 100);
   left -= larderKg({ food, liquid });
   for (const [m, t] of pairs(wantsOf(to, col, st.id))) {
     const n = Math.min(t, Math.floor(left / 1000));

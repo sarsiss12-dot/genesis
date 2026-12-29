@@ -29,7 +29,7 @@ export function koloniYard(o: { seed?: string; style?: VehicleStyle; population?
     const why: string[] = [];
     for (let k = 0; k < sizesOf(id, style); k++) {
       const t = spaceTemplates(S, w.st, w.body, style, { [id]: k }).find((x) => x.id === id)!;
-      const a = abilityOf(S, w.st, w.body, { ...t, style }, to, { cargoKg });
+      const a = abilityOf(S, w.st, w.body, { ...t, style }, to, { cargoKg, ...(id === 'sp_settle' ? { folk: 8 } : {}) });
       if (a.land?.ok) return { k, t, a };
       why.push(`${k}: ${!a.home.ok ? a.home.why : !a.orbit?.ok ? a.orbit?.why : a.land && !a.land.ok ? a.land.why : '?'}`);
     }

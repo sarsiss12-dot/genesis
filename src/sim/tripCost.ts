@@ -25,7 +25,7 @@ export function tripCost(look: Pick<VehicleLook, 'parts' | 'style' | 'mats' | 'p
   const q = spaceStats(look);
   const left = withoutBoost(look);
   const r = q.boost ? retrofitCost(left, look) : { cost: {}, work: 0 };
-  return { propellant: q.burns ?? 'fuel', propT: Math.floor(q.tankKg / KG_PER_TONNE), stage: r.cost, stageWork: r.work, craft: q.cost, craftWork: q.work, startT: Math.round((q.dryKg + q.tankKg) / 100) / 10 };
+  return { propellant: q.burns ?? 'fuel', propT: Math.floor(q.tankKg / KG_PER_TONNE), stage: r.cost, stageWork: r.work, craft: q.cost, craftWork: q.work, startT: Math.round((q.dryKg + q.storesKg + q.tankKg) / 100) / 10 };
 }
 /** What drives the drill of a craft on the ground of a body: the share of hours the mean light there feeds it (0…1), and the hours a full battery does. */
 export function drillPower(state: GameState, body: Body, look: Pick<VehicleLook, 'parts' | 'style' | 'mats' | 'pieces'>): { share: number; hours: number } {

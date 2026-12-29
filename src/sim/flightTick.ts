@@ -1,6 +1,6 @@
 /** UZAY-ARAÇ-1 D: one game minute of every craft that really flies or stands: physics, supplies, plans, what it sees. */
 import { TICK_SECONDS } from './constants';
-import { alarms, isDead, loseCrew, madeW, mouths, stepLife, withPower } from './craft';
+import { alarms, isDead, lifeKg, loseCrew, madeW, MOUTH_KG, mouths, stepLife, withPower } from './craft';
 import { sectorOf } from './coords';
 import { atan2Turns, wrapTurns } from './dmath';
 import type { TickEvent } from './events';
@@ -11,7 +11,7 @@ import { flyMinute, missionOver, passTime, settleMission, wellEnvironment } from
 import { findBody, rotationAt, timeAt } from './orbit';
 import { craftEnvironment, stepProbe } from './probeFlight';
 import { sightRadius } from './sight';
-import { larderKg } from './hold';
+import { bookLife, larderKg, LIQUID_KG, RATION_KG } from './hold';
 import { powerMode, settleOrder, type Spaceflight } from './spaceflight';
 import { skyLevel } from './sky';
 import { withoutBoost } from './spaceDesign';
@@ -46,7 +46,9 @@ export function flyUnit(state: GameState, u: Unit, events: TickEvent[]): void {
     if (f) well = f.well;
   }
   if (next?.kit) {
-    next = eatHold(u, stepLife(next));
+    const fed = stepLife(next);
+    ate(u, next, fed);
+    next = eatHold(u, fed);
     for (const alarm of alarms(was, next)) events.push({ type: 'craftAlarm', stateId: u.owner, unitId: u.id, alarm });
   }
   const at = well?.body ?? body;
@@ -81,6 +83,12 @@ export function flyUnit(state: GameState, u: Unit, events: TickEvent[]): void {
   if (state.tick % PICTURE_TICKS === u.id % PICTURE_TICKS && at.kind !== 'star' && next.ascentS === undefined && powerMode(next) === 'normal' && !isDead(next)) picture(state, st, u, at, next);
 }
 
+/** What went out of the cabin's stores between two moments, for the books. */
+function ate(u: Unit, was: Spaceflight, now: Spaceflight): void {
+  const kg = was.kit && was.life && now.life ? mouths(was.kit) * (was.life.days - now.life.days) : 0;
+  bookLife('craft', u.id, 'used', -kg * RATION_KG, (-kg * LIQUID_KG) / 5);
+}
+
 /** KOLONİ-1: with the stores of the cabin gone, people aboard and a grown craft live on what lies in the hold for the settlement: a day at a time, most of the liquid won back. */
 function eatHold(u: Unit, s: Spaceflight): Spaceflight {
   const l = u.craft?.larder;
@@ -92,14 +100,20 @@ function eatHold(u: Unit, s: Spaceflight): Spaceflight {
   const left = { food: l.food - n, liquid: l.liquid - drink };
   const { larder: _l, ...craft } = u.craft!;
   u.craft = { ...craft, ...(left.food || left.liquid ? { larder: left } : {}) };
-  return { ...s, dryKg: s.dryKg - (before - larderKg(left)), life: { ...s.life, days: 1 } };
+  bookLife('craft', u.id, 'spilt', 0, (n * LIQUID_KG) / 5 - drink * LIQUID_KG);
+  // Out of the hold and into the cabin, where the day uses it up; the odd kilograms of a portion broken for few are spilled.
+  return { ...s, dryKg: s.dryKg - (before - larderKg(left)) + (s.life.mass ? n * MOUTH_KG : 0), life: { ...s.life, days: 1 } };
 }
 
 /** KOLONİ-1: settlers who did not live to land. They had left the books of their colony when they set out. */
 function loseFolk(u: Unit, s: Spaceflight, events: TickEvent[]): Spaceflight {
   const { folk, ...kit } = s.kit!;
+  // Given to space or to the ground, and what was stored for them with them.
+  const gone = { ...s, kit };
+  const kg = lifeKg(s) - lifeKg(gone);
+  bookLife('craft', u.id, 'lost', -folk! * (s.life?.days ?? 0) * RATION_KG, (-folk! * (s.life?.days ?? 0) * LIQUID_KG) / 5);
   events.push({ type: 'settle', stateId: u.owner, what: 'lost', body: u.bodyId, unitId: u.id, people: folk! });
-  return { ...s, kit };
+  return { ...gone, dryKg: s.dryKg - kg };
 }
 
 /** Where the unit is on the map: seen from the stars in flight, fixed to the ground when it stands. */
@@ -147,7 +161,9 @@ function standing(state: GameState, u: Unit, body: Body, events: TickEvent[]): v
   const was = u.spaceflight!;
   const t = timeAt(state.tick + 1);
   const made = was.kit ? madeW(was.kit, state.bodies, body, was.position, timeAt(state.tick)) : 0;
-  let next = eatHold(u, stand(passTime(was, made, 1), body, t));
+  const fed = stand(passTime(was, made, 1), body, t);
+  ate(u, was, fed);
+  let next = eatHold(u, fed);
   for (const alarm of alarms(was, next)) events.push({ type: 'craftAlarm', stateId: u.owner, unitId: u.id, alarm });
   if (u.crew && u.craft && next.life?.health === 0) loseCrew(state, u);
   if (next.kit?.folk && next.life?.health === 0) next = loseFolk(u, next, events);

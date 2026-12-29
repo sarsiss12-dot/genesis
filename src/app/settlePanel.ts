@@ -5,8 +5,8 @@
  */
 import { campFig, kitPart } from '../sim/camps';
 import { validateCommand, type Command } from '../sim/commands';
-import { mouths } from '../sim/craft';
-import { tripLiquid } from '../sim/hold';
+import { aboardKg, mouths } from '../sim/craft';
+import { cabinLiquidKg, FOLK_KG, holdKg, LIQUID_KG, RATION_KG, solventKg } from '../sim/hold';
 import { TEMPLATE_LABEL } from '../sim/design';
 import { MATERIAL_LABEL } from '../sim/economy';
 import { FIT_LABEL, habitatOf, kitOfStyle, siteLook, sites, targetIssue, type SiteLook } from '../sim/habitat';
@@ -22,7 +22,7 @@ import type { Body, Colony, GameState, Id, Material, PoliticalState, Resource, U
 import { allDesigns, styleOf } from '../sim/vehicles';
 import { FERRY, ferryFor, JOB_LABEL, lifeDaysOf, usualLoad, supplied, usualTrip, VOYAGES_MAX, type FerryFit, type Job, type Voyage, type VoyageLoad } from '../sim/voyages';
 import { costRow, goTo, techLink, techLinks } from './materialLink';
-import { campName, campText, colonyView, loadText } from './settleView';
+import { campName, campText, colonyView, kgText, larderText, loadText } from './settleView';
 import { buildRow, type SpaceCtx } from './spacePanel';
 
 export interface SettleUi {
@@ -182,7 +182,7 @@ function voyage(root: HTMLElement, c: SpaceCtx, st: PoliticalState, r: Voyage, s
   if (to) button(row, 'Hedef ›', `${to.name} cismine git`, () => goTo({ to: 'body', bodyId: to.id }), 'voyage-body');
 }
 export const packText = (l: VoyageLoad): string =>
-  [l.folk ? `${l.folk} yolcu` : 'yolcusuz', l.food ? `${num(l.food)} tayın` : '', l.liquid ? `${num(l.liquid)} sıvı` : '', loadText(l.cargo)].filter(Boolean).join(' · ');
+  [l.folk ? `${l.folk} yolcu` : 'yolcusuz', larderText(l), loadText(l.cargo)].filter(Boolean).join(' · ');
 
 // ------------------------------------------------------------------- a new voyage
 
@@ -300,8 +300,8 @@ function form(s: HTMLElement, c: SpaceCtx, st: PoliticalState, home: Body, col: 
   };
   if (ui.job === 'settle') step('Yolcu', `${base.folk} kişi`, 'settle-folk', base.folk > 1 ? set({ folk: base.folk - 1 }) : null, base.folk < 8 ? set({ folk: base.folk + 1 }) : null);
   if (ui.job !== 'post') {
-    step('Kumanya', `${num(base.food)} tayın · ${num(col.food)} evde`, 'settle-food', base.food > 0 ? set({ food: Math.max(0, base.food - 100) }) : null, base.food + 100 <= col.food ? set({ food: base.food + 100 }) : null);
-    step('Yaşam sıvısı', `${num(base.liquid)} · ${num(col.liquid)} evde`, 'settle-liquid', base.liquid > 0 ? set({ liquid: Math.max(0, base.liquid - 50) }) : null, base.liquid + 50 <= col.liquid ? set({ liquid: base.liquid + 50 }) : null);
+    step('Kumanya', `${num(base.food)} tayın = ${kgText(base.food * RATION_KG)} · ${kgText(col.food * RATION_KG)} evde`, 'settle-food', base.food > 0 ? set({ food: Math.max(0, base.food - 100) }) : null, base.food + 100 <= col.food ? set({ food: base.food + 100 }) : null);
+    step('Yaşam sıvısı', `${kgText(base.liquid * LIQUID_KG)} = ${num(base.liquid)} kişi-gün · ${kgText(solventKg(col))} evde`, 'settle-liquid', base.liquid > 0 ? set({ liquid: Math.max(0, base.liquid - 50) }) : null, (base.liquid + 50) * LIQUID_KG <= solventKg(col) ? set({ liquid: base.liquid + 50 }) : null);
   }
   const cargo = (m: Material, t: number) => {
     const next = { ...base.cargo, [m]: t };
@@ -349,12 +349,14 @@ function plan(s: HTMLElement, c: SpaceCtx, st: PoliticalState, home: Body, col: 
   p('Tek yön: bu gemi geri dönmez.', 'settle-oneway', 'vp-warn');
   if (load.folk) {
     const days = lifeDaysOf(q.lifeDays, mouths({ crew: 0, folk: load.folk, living: q.living }), load);
-    const eat = load.folk * q.lifeDays;
     p(`Yaşam desteği ${num(days)} gün, yol ${num(fit.hours / 24, 1)} gün: yedek ${num(days - fit.hours / 24)} gün`, 'settle-life');
-    p(`Evden: ${load.folk} kişi · ${num(eat + load.food)} tayın · ${num(tripLiquid(eat) + load.liquid)} sıvı${pairs(load.cargo).length ? ` · ${loadText(load.cargo)}` : ''}`, 'settle-from');
-  } else p(`Evden: ${packText(load)}`, 'settle-from');
+    const all = mouths({ crew: 0, folk: load.folk, living: q.living }) * q.lifeDays;
+    p(`Evden: ${load.folk} kişi · kabin için ${kgText(all * RATION_KG)} besin ve ${kgText(cabinLiquidKg(all))} sıvı (${num(all)} kişi-gün; döngü sıvının beşte dördünü geri kazanır)${q.living ? ', canlı gemininki içinde' : ''} · ambara ${[larderText(load), loadText(load.cargo)].filter(Boolean).join(' · ') || 'yük yok'}`, 'settle-from');
+  } else p(`Evden: ${packText(load)}${q.living ? ` · canlı geminin kendisi için ${kgText(q.storesKg)} besin ve sıvı` : ''}`, 'settle-from');
+  const people = aboardKg({ crew: 0, folk: load.folk, living: q.living }, q.lifeDays);
+  p(`Kalkışta ağırlık: gemi ${kgText(q.dryKg)} · itici ${kgText(q.tankKg)} · ${load.folk ? `${load.folk} yolcu ${kgText(load.folk * FOLK_KG)} · ` : ''}${people ? `kabin kumanyası ${kgText(people - load.folk * FOLK_KG)} · ` : ''}ambar ${kgText(holdKg({ cargo: load.cargo, larder: { food: load.food, liquid: load.liquid } }))}`, 'settle-mass');
   const there = colonyOf(st, to.id);
-  p(there ? `Orada bugün: ${num(there.food)} tayın, ${num(there.liquid)} sıvı${pairs(load.cargo).map(([m]) => `, ${num(handOf(there, m))} t ${low(m)}`).join('')}` : 'Orada bugün: hiçbir şey yok', 'settle-there');
+  p(there ? `Orada bugün: ${kgText(there.food * RATION_KG)} besin, ${kgText(solventKg(there))} sıvı${pairs(load.cargo).map(([m]) => `, ${num(handOf(there, m))} t ${low(m)}`).join('')}` : 'Orada bugün: hiçbir şey yok', 'settle-there');
   if (!there && ui.job === 'supply') p('Yerleşimciler henüz yolda: bu araç onlardan sonra kalkar, erken varırsa yörüngede bekler.', 'settle-ahead');
   else if (load.folk && to.orbit?.parentId !== home.id) p('Başka gezegene pencere seyrek açılır: ilk ikmali sefer başlar başlamaz, aynı pencere için hazırlayın.', 'settle-ahead', 'vp-warn');
   const f = campFig(kitPart(look) ?? undefined);

@@ -577,6 +577,8 @@ export interface Colony {
   food: number;
   /** Physical stock (t) of the species' own solvent (life liquid; F4.1-03: counted once, fuel reserves are shares of it). */
   liquid: number;
+  /** KOLONİ-1.1: what is there beyond whole tonnes (kg, 1–999; absent: nothing). Settlements in kits live on kilograms. */
+  liquidKg?: number;
   /** F6.0: vehicle production and retrofit queue (absent: empty). */
   vehicleOrders?: VehicleOrder[];
   /** UZAY-ARAÇ-1: spacecraft being put together and those that stand ready (sim/yard; absent: none). */
@@ -1155,7 +1157,7 @@ export type Depletion = 'finite' | 'long' | 'infinite';
 
 export interface GameState {
   /** 2 since F1.0 (underground slots), 6 since F3.0 (colonies, fauna, soil), 7 since F4.0 (local economy); older saves are migrated. */
-  schema: 31;
+  schema: 32;
   config: WorldConfig;
   tick: number;
   /**

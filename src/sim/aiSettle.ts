@@ -10,6 +10,7 @@ import { daysLeft, supplyOf } from './larders';
 import { colonyOf, homeColony, type ColonyFlows } from './life';
 import { landingSite } from './missionOrders';
 import { oreNeeds } from './oreSupply';
+import { LIQUID_KG, solventT } from './hold';
 import { findBody } from './orbit';
 import { hasTech } from './research';
 import { skyLevel } from './sky';
@@ -59,7 +60,7 @@ export function settleSteps(state: GameState, st: PoliticalState, col: Colony, f
   if (!own.some((q) => q.buildings.launchpad) || col.yard?.orders.length || (state.units.some((u) => u.owner === st.id && u.spaceflight && !u.spaceflight.landed && u.spaceflight.kit?.seats))) return [];
   const style = styleOf(st);
   // A settlement that runs low comes before a new one. A home that is short itself still gives what is less than a hundredth of its stock.
-  const spares = (l: { food: number; liquid: number }) => (col.food >= 48 * f.foodUse || col.food >= 100 * l.food) && (col.liquid >= 48 * f.liquidUse || col.liquid >= 100 * l.liquid);
+  const spares = (l: { food: number; liquid: number }) => (col.food >= 48 * f.foodUse || col.food >= 100 * l.food) && (solventT(col) >= 48 * f.liquidUse || solventT(col) >= (100 * l.liquid * LIQUID_KG) / 1000);
   for (const c of st.life!.colonies) {
     if (c === col) continue;
     const body = findBody(state, c.bodyId)!;

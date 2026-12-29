@@ -40,8 +40,10 @@ import type { Body, Camp, GameState, Id, PoliticalState, Sector, SpeciesRecord, 
  * trips (`runs`, its own business); a mission near a small body may have no burn of its own.
  * 28 since KOLONİ-1: `settle` orders and settlement trips (own business, like mining trips); the camp of a tile: in full for its
  * owner, for others in live sight only that a camp stands there and of what kind.
+ * 29 since KOLONİ-1.1: the liquid of a colony has kilograms beside its tonnes, and craft weigh their people and stores: another
+ * version would reckon another flight.
  */
-export const PROTOCOL_VERSION = 28;
+export const PROTOCOL_VERSION = 29;
 
 export type Role = 'admin' | 'player';
 

@@ -12,6 +12,7 @@
  * Fuel recipes are a locked registry for F5 research: nothing produces fuel
  * in this version (no fake fuel).
  */
+import { solventT } from './hold';
 import type { Body, Colony, Sector } from './types';
 import type { Solvent } from './species';
 
@@ -104,7 +105,7 @@ export function fluidLedger(body: Body, owner: number, col: Colony, solvent: Sol
     tankT += sectorTankT(sec, profile);
     nominal += sectorTankNominalT(sec, profile);
   }
-  const physical = col.liquid;
+  const physical = solventT(col);
   const reservedLife = Math.min(physical, flows.liquidUse * 24);
   const reservedFuel = FLUID_SPEC[fluid].fuel ? Math.min(col.fuelReserve ?? 0, physical - reservedLife) : 0;
   let stop: string | null = null;

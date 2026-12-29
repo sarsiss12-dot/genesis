@@ -9,6 +9,7 @@ import { morphChildren } from './morph';
  * panel only reads state. Not the final HUD design (out of F3.0 scope).
  */
 import { hudZoom } from './hud';
+import { solventT } from '../sim/hold';
 import { colonyFlows, colonyOf, HARVEST_LABEL, JOB_LABEL, unrestRisk, type ColonyFlows } from '../sim/life';
 import { ARID_SOIL, faunaCap, floraCapEff } from '../sim/ecology';
 import { designOf } from '../sim/speciesRules';
@@ -31,6 +32,8 @@ const fmt = (v: number) => v.toLocaleString('tr-TR');
 const kfmt = (v: number) => (Math.abs(v) >= 10000 ? `${Math.round(v / 1000)}k` : String(v));
 /** F6.2-05: short category names for the workforce grid (the full name is the row's tooltip). */
 const JOB_SHORT: Record<Job, string> = { food: 'Besin', service: 'Hizmet', mining: 'Maden', industry: 'Sanayi', build: 'İnşa', science: 'Bilim' };
+/** Settlements in kits hold parts of a tonne. */
+const fine = (v: number) => (Number.isInteger(v) || Math.abs(v) >= 100 ? kfmt(Math.round(v)) : v.toLocaleString('tr-TR', { maximumFractionDigits: 3 }));
 const signed = (v: number) => `${v >= 0 ? '+' : ''}${kfmt(v)}`;
 
 /** Days a stock lasts at the current net flow (null when it is not shrinking). */
@@ -184,7 +187,7 @@ export class LifePanel {
     if (f.population >= f.housing) pop.classList.add('warn');
     add('p', `İşgücü ${fmt(f.workforce)} · bağımlı ${fmt(f.dependents)} · boşta ${fmt(f.idle)} · verim %${Math.round(f.efficiency / 10)}`).dataset.role = 'lp-work';
     this.stockLine(add, 'Besin', col.food, f.foodCap, f.foodProd - f.foodUse, f.foodNotes).dataset.role = 'lp-food';
-    this.stockLine(add, SOLVENT_LABEL[d.solvent], col.liquid, f.liquidCap, f.liquidProd - f.liquidUse, f.liquidNotes).dataset.role = 'lp-liquid';
+    this.stockLine(add, SOLVENT_LABEL[d.solvent], solventT(col), f.liquidCap, f.liquidProd - f.liquidUse, f.liquidNotes).dataset.role = 'lp-liquid';
     const health = add('p', `Sağlık %${Math.round(col.health / 10)} (tavan %${Math.round(f.healthCeil / 10)})${f.exposure ? ` · iklim zorlaması −${f.exposure}/sa` : ''}`);
     health.dataset.role = 'lp-health';
     if (col.health < 800) health.classList.add('warn');
@@ -200,9 +203,10 @@ export class LifePanel {
     this.ecology(add, me, col);
   }
 
+  /** KOLONİ-1.1: whole tonnes as ever; the parts of a tonne a settlement in kits lives on are told as they are. */
   private stockLine(add: (tag: 'p', text?: string, cls?: string) => HTMLElement, label: string, stock: number, cap: number, net: number, notes: readonly string[]): HTMLElement {
     const left = daysLeft(stock, net);
-    const e = add('p', `${label} ${kfmt(stock)}/${kfmt(cap)} · net ${signed(net)}/sa · ${left === null ? (stock >= cap ? 'depo dolu' : 'artıyor') : `${left} gün yeter`}${notes.length ? ` — ${notes.join('; ')}` : ''}`);
+    const e = add('p', `${label} ${fine(stock)}/${fine(cap)} · net ${Number.isInteger(net) ? signed(net) : `${net < 0 ? '-' : '+'}${fine(Math.abs(net))}`}/sa · ${left === null ? (stock >= cap ? 'depo dolu' : 'artıyor') : `${left} gün yeter`}${notes.length ? ` — ${notes.join('; ')}` : ''}`);
     if (net < 0 || (left !== null && left < 3)) e.classList.add('warn');
     return e;
   }
@@ -317,10 +321,10 @@ export class LifePanel {
     const led = fluidLedger(body, me.id, col, solvent, f);
     const spec = FLUID_SPEC[led.fluid];
     add('h4', `Sıvılar ve tanklar — ${spec.label}`);
-    const p = add('p', `Fiziksel stok ${kfmt(led.physical)}/${kfmt(led.cap)} t (${PHASE_LABEL[led.phase]}) · ${led.tanks} tank, ${PROFILE_LABEL[led.profile]} ${kfmt(led.tankT)} t${led.tankLostT ? ` · hasar −${kfmt(led.tankLostT)} t` : ''}`);
+    const p = add('p', `Fiziksel stok ${fine(led.physical)}/${fine(led.cap)} t (${PHASE_LABEL[led.phase]}) · ${led.tanks} tank, ${PROFILE_LABEL[led.profile]} ${kfmt(led.tankT)} t${led.tankLostT ? ` · hasar −${kfmt(led.tankLostT)} t` : ''}`);
     p.dataset.role = 'lp-tanks';
     if (led.tankLostT || led.stop) p.classList.add('warn');
-    add('p', `Ayrılan: yaşam ${kfmt(led.reservedLife)} t (1 gün)${spec.fuel ? ` · yakıt ${kfmt(led.reservedFuel)} t` : ''} · serbest ${kfmt(led.free)} t${led.stop ? ` — ${led.stop}` : ''}`).dataset.role = 'lp-fluid-reserve';
+    add('p', `Ayrılan: yaşam ${fine(led.reservedLife)} t (1 gün)${spec.fuel ? ` · yakıt ${kfmt(led.reservedFuel)} t` : ''} · serbest ${fine(led.free)} t${led.stop ? ` — ${led.stop}` : ''}`).dataset.role = 'lp-fluid-reserve';
     if (spec.fuel) {
       const row = add('div', '', 'lp-row');
       row.dataset.role = 'fuel-reserve';
