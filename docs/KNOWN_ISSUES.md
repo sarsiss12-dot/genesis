@@ -488,7 +488,7 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 ## KI-0083 · AÇIK · Orta — UZAY-ARAÇ-1 kalanları
 
 - Gerçek Android, gerçek ağ ve gerçek yeni oyuncu denemesi KOŞULMADI (KI-0001, KI-0002). Bütün ekranlar yalnız emülasyonda denendi.
-- **Elektromanyetik fırlatıcı doğal oyunda çok zor.** İleri alaşım ister; titanyum, nikel ve volfram çoğu dünyada uzak ya da kapalı karolarda. 12 dünyada yapılan 100 günlük 13 doğal koşunun yalnız birinde (`k21`) kurulabildi. Aynı alaşım büyük roketi de geciktirir. UZAY-ARAÇ-1.1 istemi alaşımın nadirliğini korudu; ASTEROİT sonrası yeniden ölçülecek (UZA1-08).
+- **Elektromanyetik fırlatıcı doğal oyunda çok zor.** İleri alaşım ister; titanyum, nikel ve volfram çoğu dünyada uzak ya da kapalı karolarda. 12 dünyada yapılan 100 günlük 13 doğal koşunun yalnız birinde (`k21`) kurulabildi. Aynı alaşım büyük roketi de geciktirir. UZAY-ARAÇ-1.1 istemi alaşımın nadirliğini korudu. **ASTEROİT-1 ölçümü:** `k6` dünyasında yalnız asteroitten getirilen titanyumla 174. ve 203. günde kuruldu. 200 dünyanın yalnız 5'inde eve bağlı asteroitte titanyum var; alaşım çoğu dünyada hâlâ nadir.
 - ~~**3.000 kişilik sucul biyoorganik koloni 100 günde sonda fırlatamıyor:** işgücü takviyesiyle araç 1.200. saatte bitti, ama deposunu dolduracak biyokütleyi biriktiremedi. Küçük koloni üretimi sorununun parçası.~~ **ÇÖZÜLDÜ** (UZAY-ARAÇ-1.1, `d6d94cc`): doğal koşuda 1.432. saatte yörüngede, 1.493. saatte uyduda.
 - ~~Biyoorganik sonda uydunun yörüngesine girer, ama inmeye yakıtı yetmez.~~ **ÇÖZÜLDÜ** (UZAY-ARAÇ-1.1): iniş sondası 9/9 indi. Uydudaki mekanik sonda da çoğunlukla geri dönemez; başka gövdede yakıt üretimi ve ikmal yok.
 - Kapsüller çoğunlukla yalnız yörüngeye ulaşır; uzak görev için sonda ya da daha büyük araç gerekir.
@@ -505,10 +505,27 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 ## KI-0084 · AÇIK · Orta — UZAY-ARAÇ-1.1 ve YER-SEÇİM-1 kalanları
 
 - Gerçek Android, gerçek ağ ve gerçek yeni oyuncu denemesi KOŞULMADI (KI-0001, KI-0002). Safari ve Firefox da denenmedi (KI-0004).
-- **Güvenli dönüş eksik:** gidiş dönüş gemisi uydu yörüngesinden ana gezegenin yörüngesine döner, ama yumuşak iniş ve uydu yüzeyinden dönüş için yakıtı yetmez. Mekanik sürümü ileri alaşımı bekler. İkmal ya da istasyon ister (UZA1-06).
+- **Güvenli dönüş, KISMEN ÇÖZÜLDÜ (ASTEROİT-1, DEC-0141):** yeni eve inen gemi (`sp_home`) uydu yörüngesinden dönüp 7/7 doğal koşuda kendi karosuna indi; ileri alaşım istemez, havası olan gezegen ister. Eski gidiş dönüş gemisi hâlâ yörüngede kalır. Uydu **yüzeyinden** yüklü dönüş yok; ikmal ya da istasyon ister (UZA1-06).
 - **Uzaktaki yabancı yapı doğal oyunda görülmüyor:** devletler henüz başka gövdede koloni kurmuyor. Kural hazır sahneyle sınandı; KOLONİ'den sonra doğal koşuyla doğrulanmalı.
 - **Bilinmeyen cisim öne geçerse** kart "görülebilir" demeyi sürdürür, harita ilerlemez. Cismi ele vermemek için bilinçli (DEC-0138).
 - 10x hızda görüş yelpazesindeki hedefler en çok yarım oyun saati eski olabilir. Keşif hesabı etkilenmez.
 - Çok gözlemevli dünyada saat başı adımı 0,7 – 0,9 ms ağırlaştı (92 gözlemevinde 1,25 → 1,9 ms). Faaliyet açıkken bütün gezegen ekrandaysa on yelpaze kareyi 2,6 ms uzatır (11,1 → 13,7 ms).
 - 500.000 kişilik sucul biyoorganik koloni ilk yörüngeye 20 saat geç ulaşıyor (440 → 460).
 - Büyük kara kolonisinde uyduya iniş hâlâ uydunun ölçülmesini bekliyor (1.200. saatten sonra).
+
+## KI-0085 · AÇIK · Orta — ASTEROİT-1 kalanları
+
+- Gerçek Android, gerçek ağ ve gerçek yeni oyuncu denemesi KOŞULMADI (KI-0001, KI-0002). Safari ve Firefox da denenmedi (KI-0004).
+- **Asteroit madenciliği her dünyada yok.** 200 dünyanın 60'ında evin çevresinde asteroit var. 16 doğal koşunun 4'ünde 100 günde ölçülmüş asteroit bulunamadı, ikisinde biyoorganik madenci ölçülen asteroitten yük getiremeyeceği için yola çıkmadı. Bilinçli: erişim garanti edilmez.
+- **Boş dönen sefer:** üç doğal koşuda madenci tutunduğu asteroitte kazılabilir yatak bulamadı ve boş döndü. İçerik önceden bilinmediği için keşfin riski budur. Tarama sondası bu riski azaltır, ama ayrı bir uçuş ister.
+- **Yük küçük:** sefer başına mekanik madenci en çok 6 t, biyoorganik madenci 1 – 5 t getirir; seferler 8 – 47 gün sürer. Biyoorganik yük kalkış saatine göre değişir. Ekrandaki deneme yalnız o anki konumu hesaplar; görev uygun saati bekler.
+- **Nadir malzeme başka işe gidebilir:** günlük parça üretimi ileri alaşımı harcar. Alaşım biriktirmek için oyuncunun rezerv koyması gerekir; `k6` koşularında rezerv normal emirle konuldu.
+- **Yol hesabı takılması:** uzak bir dönüş yolu aranırken tek adım genelde 0,1 – 0,4 s sürer. Dört koşu birlikte çalışırken 1,8 s de görüldü. Zayıf telefonda takılma olarak görülebilir.
+- **Eve iniş bekleyebilir:** araç tek bir karoya indiği için uygun geçişi yörüngede 22 güne kadar bekler.
+- Devlet başına en çok sekiz görev var. 20 ve 50 madencilik ölçüm bu sınırı aşan hazır sahnedir.
+- **Kuyruklu yıldız (BIL2-03):** gerçek gövde olarak üretilir ve görülür. Kuyruklu yıldıza doğal bir uçuş yapılmadı; süblimleşme ve özel görev yok.
+- Buz okunur ama çıkarılmaz; başka gövdede yakıt üretimi yok.
+- YZ 120 günde sekiz dünyanın altısında asteroit cevheri getirdi. Biyoorganik YZ madencisi görülmedi.
+- Deposunda batarya kalmayan bir karoda duran taşıyıcı kurtarılmıyor. DEC-0145 buraya düşmeyi önler, düşmüş aracı kurtarmaz.
+- Yan ürünler ana cevherin yanında sayılır ve rezervden ayrıca düşülmez (ENDÜSTRİ-1 kuralı, değişmedi).
+- Kalıcı maden üssü, tanker, yörünge tersanesi, filo yükü ve asteroit yörüngesini değiştirme yok (AST-04 kalanı).

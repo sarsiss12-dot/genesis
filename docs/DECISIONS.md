@@ -1174,3 +1174,10 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Sorun:** bir asteroit seferi 1 – 6 t getirir. Taşıyıcı en az 5 t'luk yük aradığı için iki depoda duran 3'er t cevher tesise hiç gitmiyordu.
 - **Karar:** tesis, hiçbir depoda tam yük yoksa günün ilk saatinde küçük partileri de ister. Yükü yine gerçek araç taşır. Diğer saatlerde kural aynıdır.
 - **Kanıt:** `tests/l1haul.test.ts`.
+
+## DEC-0145 · 2026-12-29 · KABUL — Taşıyıcı dönüşe yetecek bataryayla yola çıkar (ASTEROİT-1)
+
+- **Sorun:** yol üstünde durağı olmayan taşıyıcı yalnız gidişe yetecek enerjiyle ayrılabiliyordu. Yükü aldığı depoda batarya yoksa orada kalıcı olarak bekliyordu. Hata LOJİSTİK-1.1'den beri vardı; DEC-0144 taşıma sırasını değiştirince `l11` arayüz testinde ortaya çıktı.
+- **Karar:** kalkış için gereken enerji, gidişin tamamı ile yüklü dönüşün ilk ayağının toplamıdır.
+- **Etki:** `l11` dünyasında tesis yeniden malzeme alıyor (720 saatte 0 t yerine 122. saatte 56 t); ölçülen başka bir dünyada ilk 40 t 292 yerine 124 saatte geldi. Denenen öteki 10 durum değişmedi.
+- **Kanıt:** `tests/l11legs.test.ts` (eski kodda düşer), `l11` arayüz bölümü.

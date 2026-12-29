@@ -1040,6 +1040,19 @@ Prompt: [prompts/F6.3-CONTINUE.md](prompts/F6.3-CONTINUE.md) (bağlayıcı; önc
 - Durum: KISMEN
 - verify 430/430, UI e2e (bkz. rapor), M1/M6/M7, gerçek v11 kayıt fikstürü (F6.2 kodundan), A/B 6 senaryo × 3, 12 oyun görüntüsü, rapor. Gerçek Android cihaz KOŞULMADI (K1 kapısı kullanıcıda).
 
+## ASTEROİT-1 — Gerçek küçük gövdeler, yerinde çıkarım, dönüşlü maden seferi (P0)
+Prompt: [prompts/ASTEROIT-1.md](prompts/ASTEROIT-1.md). Taban `87fb50f`; test edilen oyun kodu `25bff0a`; rapor [reports/ASTEROIT-1](reports/ASTEROIT-1.md). Dal `claude/asteroit-1`. Main merge/deploy yok; koloni ve görsel paket başlatılmadı.
+
+- **AST-01 gerçek asteroitler ve bilgi — TAMAMLANDI, emülasyon** (`da14ea2`, `4743f4b`, DEC-0140). Kanıt: `tests/asteroit1a.test.ts`, `bench/ast1/worlds.json`.
+- **AST-02 tarama, yaklaşma, tutunma, eve iniş — TAMAMLANDI, emülasyon** (`2f6d95b`, `4a39bbc`, DEC-0141). Kanıt: `tests/asteroit1b.test.ts`, `bench/ast1/natural-sp_home.jsonl`.
+- **AST-03 / IND2-12 yerinde çıkarım ve gerçek teslim — TAMAMLANDI, emülasyon** (`2f6d95b`, `0c612ed`, `25bff0a`, DEC-0142, DEC-0144, DEC-0145). Buz ve yörüngede yakıt bekler. Kanıt: `tests/asteroit1c.test.ts`, `bench/ast1/natural-mining.jsonl`.
+- **AST-04 otomatik görev — KISMEN** (`4743f4b`, `4a39bbc`, DEC-0143): tekrarlı görev ve YZ çalışır. Kalıcı üs, tanker, tersane, yörünge değiştirme yalnız sözleşme. Kanıt: `tests/asteroit1d.test.ts`, `ast` ve `astnat` arayüz bölümleri, `bench/ast1/ai-mining.jsonl`.
+- **UZA1-08 ileri alaşım — KISMEN**: `k6` dünyasında asteroit titanyumuyla elektromanyetik fırlatıcı doğal olarak kuruldu. Çoğu dünyada alaşım hâlâ nadir (KI-0083). Kanıt: `bench/ast1/natural-driver.jsonl`.
+- **BIL2-03 kuyruklu yıldız — KISMEN**: gerçek gövde ve eksantrik yörünge var; kuyruklu yıldıza doğal uçuş yapılmadı.
+- **UZA1-05 kabul — KISMEN**: gerçek Android, gerçek ağ ve yeni oyuncu KOŞULMADI (KI-0001, KI-0002).
+- Eşleme: GEN-EXP-02/03, GEN-SPACE-02/03/05/09, VDES-05 KISMEN; GEN-SPACE-07/08/10 ve GEN-FLEET-02 BEKLİYOR.
+- **Sonraki geliştirme paketi: KOLONİ-1**, yalnız kullanıcı onayıyla. Görsel iş Codex dalında (`codex/ag-02-visual`) ayrı yürür.
+
 ## UZAY-ARAÇ-1.1 + YER-SEÇİM-1 — Erken uzay dengesi, inşa önizlemesi, yönlü gözlem (P0)
 Prompt: [prompts/UZAY-ARAC-1-1.md](prompts/UZAY-ARAC-1-1.md). Taban `87fb7cd`; test edilen oyun kodu `d2b2ab3`; rapor [reports/UZAY-ARAC-1-1](reports/UZAY-ARAC-1-1.md). Main merge/deploy yok; asteroit ve koloni başlatılmadı.
 

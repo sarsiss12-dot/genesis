@@ -967,7 +967,11 @@ export class Hud {
     const line = (t: string, cls?: string) => c.appendChild(el('p', cls, t));
     if (p.kind === 'unit') {
       const u = s.units.find((x) => x.id === p.unitId);
-      if (!u) return void (g.selection = null);
+      // Gone (lost, or taken into the yard after its landing): no empty card stays behind.
+      if (!u) {
+        this.cardEl.classList.add('hidden');
+        return void (g.selection = null);
+      }
       const body = s.bodies.find((b) => b.id === u.bodyId);
       head.prepend(el('strong', undefined, u.spaceflight ? craftName(u) : `${UNIT_LABEL[u.kind]} #${u.id}`));
       if (probe && probeBody) {

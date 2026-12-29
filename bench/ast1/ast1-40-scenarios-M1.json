@@ -200,7 +200,7 @@
         "storages": 3
       },
       "sky": 2,
-      "ms": 6237
+      "ms": 6303
     },
     {
       "species": "karbon-su kara hepçil",
@@ -432,7 +432,7 @@
         "storages": 2
       },
       "sky": 11,
-      "ms": 7054
+      "ms": 5674
     },
     {
       "species": "karbon-su kara hepçil",
@@ -672,7 +672,7 @@
             "why": "erişilebilir keşfedilmemiş alan kalmadı"
           },
           {
-            "id": 3061,
+            "id": 3049,
             "cls": "land",
             "km": 23767,
             "task": "idle",
@@ -685,7 +685,7 @@
             "why": "erişilebilir keşfedilmemiş alan kalmadı"
           },
           {
-            "id": 3438,
+            "id": 3500,
             "cls": "land",
             "km": 13760,
             "task": "idle",
@@ -702,7 +702,7 @@
         "storages": 8
       },
       "sky": 3,
-      "ms": 11347
+      "ms": 7666
     },
     {
       "species": "silisyum-metan sucul otçul",
@@ -880,7 +880,7 @@
         "storages": 3
       },
       "sky": 0,
-      "ms": 4391
+      "ms": 3321
     },
     {
       "species": "silisyum-metan sucul otçul",
@@ -1108,7 +1108,7 @@
         "storages": 3
       },
       "sky": 6,
-      "ms": 3836
+      "ms": 3603
     },
     {
       "species": "silisyum-metan sucul otçul",
@@ -1392,7 +1392,7 @@
         "storages": 6
       },
       "sky": 5,
-      "ms": 6565
+      "ms": 6468
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -1575,7 +1575,7 @@
         "storages": 4
       },
       "sky": 2,
-      "ms": 2911
+      "ms": 2488
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -1799,7 +1799,7 @@
         "storages": 3
       },
       "sky": 7,
-      "ms": 2963
+      "ms": 3022
     },
     {
       "species": "bor-amonyak amfibik etçil",
@@ -1818,42 +1818,42 @@
       "liquidNet": 8118,
       "jobs": {
         "food": 133700,
-        "service": 17400,
-        "mining": 1640,
+        "service": 17390,
+        "mining": 1600,
         "industry": 990,
-        "build": 20475,
+        "build": 21059,
         "science": 180
       },
       "workforce": 332815,
-      "idle": 158430,
-      "gridKw": 2347,
+      "idle": 157896,
+      "gridKw": 2113,
       "demandKw": 1420,
       "servedKw": 1420,
       "shortages": 0,
       "crises": 0,
       "powerWarnings": 1,
-      "ordersDone": 139,
+      "ordersDone": 131,
       "built": {
         "housing": 30,
         "launchpad": 1,
-        "storage": 1,
+        "storage": 2,
         "refinery": 3,
-        "geothermal": 8,
+        "geothermal": 7,
         "mine": 4,
         "biolab": 4,
         "techlab": 1,
         "observatory": 1,
-        "collector": 7
+        "collector": 6
       },
-      "products": 4168,
+      "products": 4164,
       "firstOrderH": 57,
       "firstProductionH": 134,
       "gross": {
-        "mined": 33659,
-        "made": 8234,
+        "mined": 31855,
+        "made": 7997,
         "firstMinedH": 1,
         "firstMadeH": 4,
-        "refined": 7593,
+        "refined": 7372,
         "firstRefinedH": 62
       },
       "liquid": {
@@ -1873,8 +1873,8 @@
         "researched": 34,
         "start": 34,
         "produced": {
-          "bio": 2062,
-          "tech": 5359,
+          "bio": 2055,
+          "tech": 5357,
           "space": 5197
         },
         "projects": [],
@@ -1899,20 +1899,20 @@
           "B_ALLOYS",
           "B_MATERIALS",
           "C_INSTRUMENTS",
-          "C_ASTRONOMY",
           "B_PROPELLANT",
-          "B_RARE",
+          "C_ASTRONOMY",
           "C_FLIGHT",
-          "C_RADIO",
-          "B_SEPARATION",
+          "B_RARE",
           "C_LAUNCH",
+          "B_SEPARATION",
           "C_INFRARED",
-          "A_CATAPULT",
+          "C_RADIO",
           "B_PHOTOVOLTAIC",
-          "C_CAPSULE",
+          "A_CATAPULT",
           "C_ORBIT",
-          "C_DRIVER",
-          "C_ASTEROID"
+          "C_CAPSULE",
+          "C_ASTEROID",
+          "C_DRIVER"
         ],
         "learnedAt": {
           "C_OBSERVATION": 30,
@@ -1931,24 +1931,24 @@
           "B_REFINING": 302,
           "C_CELESTIAL": 317,
           "B_EXTRACTION": 326,
-          "B_DEEP_SURVEY": 352,
-          "B_ALLOYS": 365,
-          "B_MATERIALS": 366,
-          "C_INSTRUMENTS": 378,
-          "C_ASTRONOMY": 426,
-          "B_PROPELLANT": 455,
-          "B_RARE": 472,
-          "C_FLIGHT": 488,
-          "C_RADIO": 496,
-          "B_SEPARATION": 512,
-          "C_LAUNCH": 516,
-          "C_INFRARED": 534,
-          "A_CATAPULT": 548,
-          "B_PHOTOVOLTAIC": 552,
-          "C_CAPSULE": 578,
-          "C_ORBIT": 621,
-          "C_DRIVER": 680,
-          "C_ASTEROID": 686
+          "B_DEEP_SURVEY": 365,
+          "B_ALLOYS": 370,
+          "B_MATERIALS": 382,
+          "C_INSTRUMENTS": 395,
+          "B_PROPELLANT": 438,
+          "C_ASTRONOMY": 442,
+          "C_FLIGHT": 489,
+          "B_RARE": 491,
+          "C_LAUNCH": 509,
+          "B_SEPARATION": 535,
+          "C_INFRARED": 536,
+          "C_RADIO": 547,
+          "B_PHOTOVOLTAIC": 562,
+          "A_CATAPULT": 583,
+          "C_ORBIT": 604,
+          "C_CAPSULE": 607,
+          "C_ASTEROID": 673,
+          "C_DRIVER": 689
         },
         "observationH": 30,
         "firstObservatoryH": 209
@@ -1960,176 +1960,124 @@
       },
       "vehicles": {
         "style": "mechanical",
-        "designs": 9,
-        "count": 12,
-        "km": 514646,
+        "designs": 8,
+        "count": 8,
+        "km": 404773,
         "techH": 151,
         "explored": 30,
-        "assayed": 54,
-        "refuels": 231,
-        "stuckH": 182,
-        "strandedH": 16,
+        "assayed": 43,
+        "refuels": 168,
+        "stuckH": 14,
+        "strandedH": 0,
         "units": [
           {
             "id": 1157,
             "cls": "land",
-            "km": 25644,
-            "task": "idle",
-            "status": "idle",
+            "km": 37622,
+            "task": "explore",
+            "status": "moving",
             "mapped": 0,
-            "assayed": 19,
+            "assayed": 12,
             "trips": 3,
             "stuckH": 0,
-            "why": "erişilebilir keşfedilmemiş alan kalmadı"
+            "why": null
           },
           {
             "id": 1356,
             "cls": "land",
-            "km": 13134,
-            "task": "idle",
+            "km": 35028,
+            "task": "refuel",
             "status": "idle",
             "mapped": 0,
-            "assayed": 8,
-            "trips": 0,
+            "assayed": 7,
+            "trips": 3,
             "stuckH": 0,
-            "why": "erişilebilir keşfedilmemiş alan kalmadı"
+            "why": null
           },
           {
             "id": 1472,
             "cls": "land",
-            "km": 73180,
+            "km": 70678,
             "task": "idle",
             "status": "idle",
             "mapped": 0,
             "assayed": 0,
             "trips": 12,
-            "stuckH": 26,
-            "hauled": 828,
+            "stuckH": 1,
+            "hauled": 769,
             "why": "erişilebilir keşfedilmemiş alan kalmadı"
           },
           {
             "id": 1698,
             "cls": "land",
-            "km": 66925,
+            "km": 63172,
             "task": "idle",
             "status": "idle",
             "mapped": 0,
             "assayed": 0,
-            "trips": 13,
-            "stuckH": 25,
-            "hauled": 848,
+            "trips": 11,
+            "stuckH": 0,
+            "hauled": 690,
             "why": "erişilebilir keşfedilmemiş alan kalmadı"
           },
           {
-            "id": 2158,
+            "id": 2159,
             "cls": "land",
-            "km": 58168,
-            "task": "idle",
-            "status": "idle",
-            "mapped": 0,
-            "assayed": 0,
-            "trips": 10,
-            "stuckH": 66,
-            "hauled": 632,
-            "why": "erişilebilir keşfedilmemiş alan kalmadı"
-          },
-          {
-            "id": 2822,
-            "cls": "land",
-            "km": 48161,
+            "km": 60045,
             "task": "idle",
             "status": "idle",
             "mapped": 0,
             "assayed": 0,
             "trips": 9,
-            "stuckH": 30,
-            "hauled": 495,
-            "why": "erişilebilir keşfedilmemiş alan kalmadı"
-          },
-          {
-            "id": 2902,
-            "cls": "land",
-            "km": 53165,
-            "task": "idle",
-            "status": "idle",
-            "mapped": 0,
-            "assayed": 0,
-            "trips": 10,
-            "stuckH": 1,
-            "hauled": 480,
-            "why": "erişilebilir keşfedilmemiş alan kalmadı"
-          },
-          {
-            "id": 3050,
-            "cls": "land",
-            "km": 44408,
-            "task": "idle",
-            "status": "idle",
-            "mapped": 0,
-            "assayed": 0,
-            "trips": 8,
-            "stuckH": 27,
-            "hauled": 409,
-            "why": "erişilebilir keşfedilmemiş alan kalmadı"
-          },
-          {
-            "id": 3214,
-            "cls": "land",
-            "km": 43355,
-            "task": "refuel",
-            "status": "moving",
-            "mapped": 0,
-            "assayed": 0,
-            "trips": 5,
-            "stuckH": 11,
-            "hauled": 132,
-            "why": null
-          },
-          {
-            "id": 3412,
-            "cls": "land",
-            "km": 32790,
-            "task": "refuel",
-            "status": "moving",
-            "mapped": 0,
-            "assayed": 0,
-            "trips": 3,
-            "stuckH": 2,
-            "hauled": 182,
-            "why": null
-          },
-          {
-            "id": 3755,
-            "cls": "land",
-            "km": 30621,
-            "task": "haul",
-            "status": "moving",
-            "mapped": 0,
-            "assayed": 0,
-            "trips": 4,
-            "stuckH": 1,
-            "hauled": 129,
-            "why": null
-          },
-          {
-            "id": 3870,
-            "cls": "land",
-            "km": 25095,
-            "task": "haul",
-            "status": "moving",
-            "mapped": 0,
-            "assayed": 0,
-            "trips": 4,
             "stuckH": 0,
-            "hauled": 150,
-            "why": null
+            "hauled": 619,
+            "why": "erişilebilir keşfedilmemiş alan kalmadı"
+          },
+          {
+            "id": 2378,
+            "cls": "land",
+            "km": 57543,
+            "task": "idle",
+            "status": "idle",
+            "mapped": 0,
+            "assayed": 0,
+            "trips": 13,
+            "stuckH": 5,
+            "hauled": 374,
+            "why": "erişilebilir keşfedilmemiş alan kalmadı"
+          },
+          {
+            "id": 2830,
+            "cls": "land",
+            "km": 43157,
+            "task": "idle",
+            "status": "idle",
+            "mapped": 0,
+            "assayed": 0,
+            "trips": 9,
+            "stuckH": 4,
+            "hauled": 430,
+            "why": "erişilebilir keşfedilmemiş alan kalmadı"
+          },
+          {
+            "id": 3049,
+            "cls": "land",
+            "km": 37528,
+            "task": "idle",
+            "status": "idle",
+            "mapped": 0,
+            "assayed": 0,
+            "trips": 7,
+            "stuckH": 4,
+            "hauled": 408,
+            "why": "erişilebilir keşfedilmemiş alan kalmadı"
           }
         ],
         "noVehicle": null,
-        "storages": 5
+        "storages": 6
       },
       "sky": 8,
-      "ms": 9387
+      "ms": 7401
     },
     {
       "species": "hibrit-formamid yeraltı kemotrof",
@@ -2170,11 +2118,11 @@
         "biolab": 1,
         "techlab": 1
       },
-      "products": 799,
+      "products": 798,
       "firstOrderH": 63,
       "firstProductionH": 73,
       "gross": {
-        "mined": 6870,
+        "mined": 6868,
         "made": 1330,
         "firstMinedH": 3,
         "firstMadeH": 6,
@@ -2182,7 +2130,7 @@
         "firstRefinedH": 66
       },
       "liquid": {
-        "physical": 44323,
+        "physical": 44324,
         "cap": 48592,
         "life": 4296,
         "fuel": 0,
@@ -2198,8 +2146,8 @@
         "researched": 16,
         "start": 16,
         "produced": {
-          "bio": 1622,
-          "tech": 1726,
+          "bio": 1615,
+          "tech": 1718,
           "space": 331
         },
         "projects": [
@@ -2238,10 +2186,10 @@
           "B_LOGISTICS": 405,
           "B_REFINING": 552,
           "C_INSTRUMENTS": 612,
-          "B_GEO_SURVEY": 791,
-          "A_AQUA_LIFE": 791,
-          "B_ALLOYS": 830,
-          "A_EXOBIO": 856
+          "B_GEO_SURVEY": 799,
+          "A_AQUA_LIFE": 801,
+          "B_ALLOYS": 831,
+          "A_EXOBIO": 866
         },
         "observationH": 30,
         "firstObservatoryH": null
@@ -2255,25 +2203,25 @@
         "style": "mechanical",
         "designs": 2,
         "count": 3,
-        "km": 50037,
+        "km": 48786,
         "techH": 164,
         "explored": 32,
         "assayed": 42,
-        "refuels": 27,
+        "refuels": 28,
         "stuckH": 6,
         "strandedH": 0,
         "units": [
           {
             "id": 556,
             "cls": "land",
-            "km": 41281,
+            "km": 40030,
             "task": "idle",
             "status": "idle",
             "mapped": 0,
             "assayed": 0,
-            "trips": 2,
+            "trips": 1,
             "stuckH": 0,
-            "hauled": 529,
+            "hauled": 522,
             "why": "erişilebilir keşfedilmemiş alan kalmadı"
           },
           {
@@ -2305,7 +2253,7 @@
         "storages": 4
       },
       "sky": 0,
-      "ms": 2732
+      "ms": 2417
     },
     {
       "species": "hibrit-formamid yeraltı kemotrof",
@@ -2528,7 +2476,7 @@
         "storages": 2
       },
       "sky": 11,
-      "ms": 2777
+      "ms": 3173
     },
     {
       "species": "hibrit-formamid yeraltı kemotrof",
@@ -2543,18 +2491,18 @@
       "minPopPct": 0,
       "health": 1000,
       "welfare": 980,
-      "foodNet": 5123,
+      "foodNet": 5274,
       "liquidNet": 8792,
       "jobs": {
         "food": 119800,
         "service": 17370,
         "mining": 2600,
         "industry": 740,
-        "build": 24647,
+        "build": 25907,
         "science": 180
       },
       "workforce": 336821,
-      "idle": 171484,
+      "idle": 170224,
       "gridKw": 1742,
       "demandKw": 1470,
       "servedKw": 1470,
@@ -2574,15 +2522,15 @@
         "techlab": 4,
         "observatory": 1
       },
-      "products": 4297,
+      "products": 4250,
       "firstOrderH": 56,
       "firstProductionH": 132,
       "gross": {
         "mined": 36491,
-        "made": 9532,
+        "made": 9467,
         "firstMinedH": 1,
         "firstMadeH": 4,
-        "refined": 8908,
+        "refined": 8843,
         "firstRefinedH": 58
       },
       "liquid": {
@@ -2750,7 +2698,7 @@
             "why": "erişilebilir keşfedilmemiş alan kalmadı"
           },
           {
-            "id": 2972,
+            "id": 2971,
             "cls": "land",
             "km": 15011,
             "task": "idle",
@@ -2763,7 +2711,7 @@
             "why": "erişilebilir keşfedilmemiş alan kalmadı"
           },
           {
-            "id": 3296,
+            "id": 3295,
             "cls": "land",
             "km": 8756,
             "task": "idle",
@@ -2780,7 +2728,7 @@
         "storages": 5
       },
       "sky": 8,
-      "ms": 7577
+      "ms": 6634
     }
   ]
 }

@@ -164,6 +164,7 @@ export async function runAstNat(browser, baseUrl, outDir, check) {
       const sum = (o) => Object.values(o).reduce((a, t) => a + t, 0);
       say('the ore came home into a store; what left the stone is what was delivered', got.trips === 1 && got.t > 0 && sum(dug) === got.t + sum(got.held), { dug, ...got, now: undefined, log });
       await shot('n9-delivered');
+      say('the craft is in the yard: its card on the map is gone, not left empty', await page.evaluate(() => { const c = document.querySelector('#card'); return !c || c.classList.contains('hidden') || c.textContent.trim().length > 5; }));
       await until('second', 'st.runs?.[0]?.trips >= 2 || !st.runs?.length', v.days);
       say('without another order it flew again and delivered again', (await run('return st.runs?.[0]?.trips ?? 0')) >= 2, `${await text('mine-run-sum')} ${JSON.stringify(log)}`);
       await page.evaluate(() => { const g = window.__genesis.game; g.hudUi.renderModule(); });

@@ -2,6 +2,25 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — ASTEROİT-1 (geliştirme dalında; dağıtılmadı)
+
+### Eklendi
+- **Gezegen yakınındaki küçük gövdeler (DEC-0140):** yakalanmış asteroit, gezegen yakını asteroit ve nadir kuyruklu yıldız. Gerçek kütle, yörünge, dönüş ve sonlu rezerv taşırlar. Hiçbir dünyada garanti değildirler.
+- **Yaklaşma ve tutunma (DEC-0141):** araç küçük gövdeye kıskaçla tutunur. Sert temas, dik yamaç ve hızlı dönüş reddedilir; nedeni önceden yazılır.
+- **Üç yeni hazır araç:** asteroit tarama sondası, hafif madenci ve uydu yörüngesinden dönüp kendi karonuza inen gemi. Mekanik ve biyoorganik sürümleri var.
+- **Yerinde çıkarım (DEC-0142):** madenci cevheri gövdenin rezervinden alır, bölmesinde taşır, ağırlaşmış haliyle eve iner ve depoya boşaltır.
+- **Maden görevi (DEC-0143):** Üniteler → Uzay → Maden görevi. Asteroit, gemi, cevher, en az yük ve tekrar bir kez seçilir; gerisi normal emirlerle yürür. Duraklatılabilir ve iptal edilebilir.
+- YZ devletleri aynı bedel ve kurallarla asteroit madenciliği yapar.
+- Asteroit madenciliği araştırması (`C_ASTEROID`), kıskaç, matkap ve tarayıcı parçaları.
+
+### Değişti
+- Çok sayıda asteroit uzaktan küme işaretiyle çizilir.
+- Tesisler, tam yük oluşmayan küçük cevher partilerini de günde bir kez ister (DEC-0144).
+- Kayıt ve şema 29 → 30, protokol 26 → 27. Eski kayıtlara yeni gövde eklenmez.
+
+### Düzeltildi
+- Taşıyıcı, dönüşe yetmeyecek bataryayla yola çıkıp yükün başında kalmıyor (DEC-0145).
+
 ## [Yayınlanmamış] — UZAY-ARAÇ-1.1 ve YER-SEÇİM-1 (geliştirme dalında; dağıtılmadı)
 
 ### Eklendi

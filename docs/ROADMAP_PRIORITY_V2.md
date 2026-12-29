@@ -208,12 +208,12 @@ Rapor [reports/KOMPLEKS-3.1-ENDUSTRI-1](reports/KOMPLEKS-3.1-ENDUSTRI-1.md). Mev
 | IND21-01 | Tek nihai emir, talep grafiği, üç otomasyon kipi, kararlı tarif | IND2-09 | TAMAMLANDI (`0c39e39`, DEC-0093) |
 | IND21-02 | Üretim özeti, malzeme kataloğu, eksik tesis önerisi | IND21-01 | TAMAMLANDI (`33fec55`) |
 | IND21-03 | Çevresel karbon ve bor verimi kararı | IND2-11 | TAMAMLANDI (`93ed56b`, DEC-0094) |
-| IND2-12 | Çevresel kaynak arayüzünün asteroit ve başka gövdelerde kullanımı | IND2-11, AST-03 | PLAN |
+| IND2-12 | Çevresel kaynak arayüzünün asteroit ve başka gövdelerde kullanımı | IND2-11, AST-03 | TAMAMLANDI, emülasyon (`2f6d95b`, DEC-0142; havasız gövdede çevresel kaynak 0, buzdan su ve yakıt bekler) |
 | VDES-01 | Ortak araç tasarım verisi ve şablon üreticisi (oyuncu ve YZ) | IND2-04 | TAMAMLANDI (`a90a583`, DEC-0095 – DEC-0097) |
 | VDES-02 | Araştırılan parçanın otomatik yerleşmesi; basit ekran korunur | VDES-01 | KISMEN (`a90a583`, DEC-0098; şablon yerçekimi ve havaya göre değerlendirilir: VDES-06; uzay sınıfı VDES-05'te) |
 | VDES-03 | İsteğe bağlı 2.5D yerleşim: ölçek, dönüş, simetri, anlık maliyet, kayıpsız geçiş | VDES-01 | TAMAMLANDI (`513d7a7`, `cf47e63`, `7f6ebbf`; DEC-0099 – DEC-0102; gerçek Android KOŞULMADI) |
 | VDES-04 | Mekanik parça ve biyoorganik uzuv/kanat animasyonu, uzak çizim | VDES-02 | TAMAMLANDI, emülasyon (`513d7a7`; kanat, rotor ve katmanlı çizim ARAÇ-TASARIM-3 C, DEC-0107; gerçek Android KOŞULMADI) |
-| VDES-05 | Deniz ve uzay araçları | VDES-03, F7 | KISMEN (modüler uzay aracı UZAY-ARAÇ-1'de, DEC-0130; büyük gemi, tersane ve su üstü gemisi bekler) |
+| VDES-05 | Deniz ve uzay araçları | VDES-03, F7 | KISMEN (modüler uzay aracı UZAY-ARAÇ-1'de, DEC-0130; tarama sondası ve madenci ASTEROİT-1'de; büyük gemi, tersane ve su üstü gemisi bekler) |
 | VDES-06 | Şablonun gövdenin yerçekimine ve havasına uyumu; gövdeye özgü g ve hava yoğunluğu (KI-0074) | VDES-02, KI-0051 | TAMAMLANDI (`f371976`, DEC-0104) |
 | VDES-07 | YZ'nin doğal koşuda ileri malzeme sınıfına geçişi; kazanç eşiği ve sıcak dünya ölçümü (KI-0074) | VDES-01 | PLAN |
 | VDES-08 | Atmosferik uçuş: mekanik ve biyoorganik hava araçları, kalkış, seyir, iniş, hava keşfi | VDES-03, VDES-06 | TAMAMLANDI, emülasyon (`f371976`, DEC-0105) |
@@ -226,10 +226,10 @@ Rapor [reports/KOMPLEKS-3.1-ENDUSTRI-1](reports/KOMPLEKS-3.1-ENDUSTRI-1.md). Mev
 | IND21-08 | Kaynak ayrıntısı, canlı üretim nedenleri, tek seferlik malzeme emri | IND21-02, IND21-04 | TAMAMLANDI, emülasyon (`dfa6fd5`, DEC-0111; yeni oyuncu denemesi KOŞULMADI) |
 | IND21-09 | Ortak maliyet modeliyle taşıyıcı yatırımı (oyuncu ve YZ) | IND21-04 | KISMEN (`56047ab`, `613b68d`, DEC-0113; geri ödeme tahmini iyimser, KI-0079) |
 | IND21-10 | Biyoorganik taşıyıcının ekiplere karşı dengesi ve laboratuvarın yeri (KI-0079) | IND21-09, IND2-08 | PLAN (denge kararı kullanıcıda) |
-| AST-01 | Kuşak, bağımsız asteroit, kuyruklu yıldız; süs taşı ve gerçek cisim ayrımı | F7 | ÖNERİ (DEC-0087) |
-| AST-02 | Tarama, delta-v, iniş ve sabitlenme | AST-01, VDES-05 | ÖNERİ |
-| AST-03 | Sondaj, kargo, gemide ayrıştırma (`METHODS` satırı) | AST-02, IND2-05 | ÖNERİ |
-| AST-04 | Otomatik görev, kalıcı üs, ileride yörünge değiştirme | AST-03 | ÖNERİ |
+| AST-01 | Kuşak, bağımsız asteroit, kuyruklu yıldız; süs taşı ve gerçek cisim ayrımı | F7 | TAMAMLANDI, emülasyon (`da14ea2`, `4743f4b`; DEC-0087, DEC-0140; kuyruklu yıldız BIL2-03'te) |
+| AST-02 | Tarama, delta-v, iniş ve sabitlenme | AST-01, VDES-05 | TAMAMLANDI, emülasyon (`2f6d95b`, `4a39bbc`, DEC-0141) |
+| AST-03 | Sondaj, kargo, gemide ayrıştırma (`METHODS` satırı) | AST-02, IND2-05 | TAMAMLANDI, emülasyon (`2f6d95b`, `0c612ed`, `25bff0a`; DEC-0142, DEC-0144, DEC-0145; ayrı gemi rafinerisi yok, ayrıştırma matkapta) |
+| AST-04 | Otomatik görev, kalıcı üs, ileride yörünge değiştirme | AST-03 | KISMEN (`4743f4b`, `4a39bbc`, DEC-0143; tekrarlı görev ve YZ çalışır; üs, tanker ve yörünge değiştirme bekler) |
 | BIL1-01 | Üç araştırma ağacı, üç puan havuzu, baskın bilim maliyeti | IND21-08 | TAMAMLANDI (`fd78f06`, `3182220`, DEC-0116) |
 | BIL1-02 | Yüzdelik teknolojilerin gerçek donanım, tarif ve işleve çevrilmesi | BIL1-01 | TAMAMLANDI (`fd78f06`, DEC-0117) |
 | BIL1-03 | Paralel araştırma; laboratuvar, bilim işçisi ve enerjiyle sınırlı kapasite | BIL1-01 | TAMAMLANDI (`fd78f06`, DEC-0118) |
@@ -240,7 +240,7 @@ Rapor [reports/KOMPLEKS-3.1-ENDUSTRI-1](reports/KOMPLEKS-3.1-ENDUSTRI-1.md). Mev
 | BIL1-08 | YZ türünün kendini besleyemeyeceği dünyada başlaması (KI-0080) | — | TAMAMLANDI (`078a18f`, DEC-0120) |
 | BIL2-01 | BİLİM-2: uzak keşif ve teleskoplar | BIL1-01 | TAMAMLANDI, emülasyon (`c6dc441`, `d4bc0c9`, `1b86f2c`, DEC-0121, DEC-0123, DEC-0124) |
 | BIL2-02 | Ağaç bittikten sonra biriken puanların kullanımı | BIL1-06, BIL2-01 | KISMEN (`c6dc441`, `b80979a`, DEC-0122; puan birikmiyor, ağaç yine erken bitiyor, KI-0081) |
-| BIL2-03 | Kuyruklu yıldız ve denenmiş çoklu yıldız sistemleri | BIL2-01 | KISMEN (1/2/3 yıldız efemerisi ve çarpışma testleri; kuyruklu yıldız ve hazırlık arayüzü bekler) |
+| BIL2-03 | Kuyruklu yıldız ve denenmiş çoklu yıldız sistemleri | BIL2-01 | KISMEN (1/2/3 yıldız efemerisi ve çarpışma testleri; ASTEROİT-1'de kuyruklu yıldız gerçek gövde oldu, `da14ea2`; kuyruklu yıldıza doğal uçuş ve hazırlık arayüzü bekler) |
 | BIL2-04 | Cisimlerin keşif sırasına göre adlandırılması | BIL2-01 | PLAN (karar kullanıcıda) |
 | BIL2-05 | Gökyüzü ekranının gerçek Android, ağ ve yeni oyuncu kabulü | BIL2-01 | KOŞULMADI (liste raporun §13'ünde) |
 | BIL2-06 | İkinci gözlemevini öneren veya kuran otomasyon | BIL2-01 | PLAN |
@@ -253,12 +253,12 @@ Rapor [reports/KOMPLEKS-3.1-ENDUSTRI-1](reports/KOMPLEKS-3.1-ENDUSTRI-1.md). Mev
 | UZA1-02 | Modüler uzay araçları, enerji, yaşam desteği, YZ'nin ilk sondası | VDES-03, UZA1-01 | TAMAMLANDI, emülasyon (`bc64be4`, `032bf95`; DEC-0130, DEC-0131, DEC-0136; tersane ve tanker yalnız sözleşme) |
 | UZA1-03 | Dört fırlatma yolu | GEN-BLD-03, UZA1-02 | KISMEN (`b945494`, `032bf95`, DEC-0132; elektromanyetik fırlatıcı 13 doğal koşunun birinde kurulabildi, KI-0083) |
 | UZA1-04 | Hareketli hedefe transfer, çok düğümlü plan, kontrollü iniş | YOR1-03, UZA1-02 | TAMAMLANDI, emülasyon (`fc352e7`; DEC-0133 – DEC-0135; filo manevrası ve ikmal bekler) |
-| UZA1-05 | Kabul, performans, doğal koşular ve saha kabulü | UZA1-01..04 | KISMEN ([UZAY-ARAÇ-1.1 raporu](reports/UZAY-ARAC-1-1.md), [UZAY-ARAÇ-1 raporu](reports/UZAY-ARAC-1.md); gerçek Android, ağ ve yeni oyuncu KOŞULMADI) |
+| UZA1-05 | Kabul, performans, doğal koşular ve saha kabulü | UZA1-01..04 | KISMEN ([ASTEROİT-1 raporu](reports/ASTEROIT-1.md), [UZAY-ARAÇ-1.1 raporu](reports/UZAY-ARAC-1-1.md), [UZAY-ARAÇ-1 raporu](reports/UZAY-ARAC-1.md); gerçek Android, ağ ve yeni oyuncu KOŞULMADI) |
 | UZA1-06 | Yörünge tersanesi, büyük modüler gemi, tanker, çekici, istasyon | UZA1-02, UZA1-04 | PLAN (veri sözleşmesi [raporun](reports/UZAY-ARAC-1.md) §10'unda) |
 | UZA1-07 | Hidrotermal destek, hava taşıyıcısı, yeniden kullanılan kademeler, bağ ve asansör | UZA1-03 | PLAN |
-| UZA1-08 | İleri alaşımın erişimi ve 3.000 kişilik sucul biyoorganik koloninin ilk sondası (KI-0083) | IND2-08 | KISMEN (`d6d94cc`, DEC-0137; sucul koloni yörüngede. İleri alaşım bilerek nadir, ASTEROİT sonrası yeniden ölçülecek) |
+| UZA1-08 | İleri alaşımın erişimi ve 3.000 kişilik sucul biyoorganik koloninin ilk sondası (KI-0083) | IND2-08 | KISMEN (`d6d94cc`, DEC-0137; sucul koloni yörüngede. ASTEROİT-1'de yeniden ölçüldü: `k6` dünyasında asteroit titanyumuyla fırlatıcı doğal olarak kuruldu, çoğu dünyada alaşım hâlâ nadir) |
 
-**Önerilen sıra:** UZAY-ARAÇ-1 saha kabulü → ASTEROİT → KOLONİ (BİLİM-1, BİLİM-2, YÖRÜNGE-1, UZAY-ARAÇ-1 ve UZAY-ARAÇ-1.1 yapıldı); arada IND21-09, IND21-10, BIL2-04 ve IND2-08 kalanı; IND2-10 araştırma ağacına yeni teknolojilerle, IND2-12 asteroitlerle birlikte.
+**Önerilen sıra:** saha kabulü → KOLONİ-1 (BİLİM-1, BİLİM-2, YÖRÜNGE-1, UZAY-ARAÇ-1, UZAY-ARAÇ-1.1 ve ASTEROİT-1 yapıldı); arada IND21-09, IND21-10, BIL2-04 ve IND2-08 kalanı; IND2-10 araştırma ağacına yeni teknolojilerle.
 
 
 ## Uzay araçları V2 — 2026-12-28 tasarım / önerilen öncelik
@@ -286,6 +286,6 @@ Kullanıcı AG kullanımını askıya aldı ve onayladığı görsel tasarım i�
 
 ## 2026-12-28 — 1.1 sonucu ve iki ayrı uygulama devri
 UZAY-ARAÇ-1.1 sonuç: codex/uzay-arac-1-1 @ 87fb50f5296af6f0d037fd77355688f50cb05e4a (test edilen oyun kodu d2b2ab3, [sonuç raporu](https://github.com/sarsiss12-dot/genesis/blob/codex/uzay-arac-1-1/docs/reports/UZAY-ARAC-1-1.md)). Rapor: 1329 birim/1311 UI, yörünge 18/18 ve biyo iniş 9/9; YERSEC-01..03 emülasyonda tamamlandı, YERSEC-04 doğal yabancı uzak koloni ve ağ beklediği için KISMEN. UZA1-08 ileri alaşım ve güvenli yüzey dönüşü KISMEN, gerçek cihaz/ağ/yeni oyuncu KOŞULMADI. Önceki durum satırları tarihsel plan; uygulama dalının raporu güncel kaynak.
-- **Claude geliştirme:** [ASTEROİT-1](prompts/ASTEROIT-1.md), önerilen claude/asteroit-1. Gerçek cisimler, tarama/ankraj, fiziksel cevher çıkarımı, yüklü dönüş ve gerçek depo boşaltma, otomatik görev, ileri alaşım/EM tekrar ölçümü; AST-01..04 ve IND2-12. Üs/kurtarma/koloni ileri bağımlılıklara. Kullanıcı onayıyla prompt hazır; UYGULAMA BEKLİYOR.
+- **Claude geliştirme:** [ASTEROİT-1](prompts/ASTEROIT-1.md), önerilen claude/asteroit-1. Gerçek cisimler, tarama/ankraj, fiziksel cevher çıkarımı, yüklü dönüş ve gerçek depo boşaltma, otomatik görev, ileri alaşım/EM tekrar ölçümü; AST-01..04 ve IND2-12. Üs/kurtarma/koloni ileri bağımlılıklara. **Sonuç:** `claude/asteroit-1` dalında uygulandı (oyun kodu `25bff0a`, [ASTEROİT-1 raporu](reports/ASTEROIT-1.md)); AST-01..03 ve IND2-12 TAMAMLANDI (emülasyon), AST-04 KISMEN. Kabul kullanıcıda.
 - **Codex grafik:** [AG-02-VISUAL](prompts/AG-02-VISUAL.md), önerilen codex/ag-02-visual. Aynı doğrulanmış 1.1 tabanından, ayrı branch; yalnız baseArt.ts/moduleArt.ts/complexArt.ts/flora.ts (B2–B4). Claude bu dört dosyaya dokunmaz. AG-01 referansı korunur. AG-03 B1/B5/B6/C (render/donanım/araç/HUD) ASTEROİT ve AG-02 kabulü/entegrasyon kararı sonrası; bu kapsamda uygulanmaz. Önce/sonra gerçek görsel ve performans kanıtı. UYGULAMA BEKLİYOR.
 İki dal paralel ancak ortak renderer/HUD/sim dosyaları ayrılmış, birleştirme kullanıcı ve planlama doğrulaması bekler; main merge/deploy yok. Plan sırası ASTEROİT → KOLONİ → LOJİSTİK → YÖRÜNGE-ALTYAPI korunur.

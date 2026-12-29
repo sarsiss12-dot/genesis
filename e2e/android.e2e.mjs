@@ -194,7 +194,10 @@ export async function runAndroid(browser, baseUrl, outDir, check) {
     const pickName = await page.evaluate(() => {
       const list = document.querySelector('#economy-panel [data-role="ep-catalog"]');
       // Another entry than the one already previewed, so the tap must change the selection.
-      const b = [...list.querySelectorAll('button')].find((x) => !/✕/.test(x.textContent) && !x.classList.contains('active') && x.getBoundingClientRect().height > 0);
+      // On a tile outside every store's range the store itself is all that can be built (random world): then a locked entry is tapped,
+      // which shows its preview and reason just the same.
+      const others = [...list.querySelectorAll('button')].filter((x) => !x.classList.contains('active') && x.getBoundingClientRect().height > 0);
+      const b = others.find((x) => !/✕/.test(x.textContent)) ?? others[0];
       b.scrollIntoView({ block: 'center' });
       return { text: b.textContent, name: (b.getAttribute('aria-label') ?? b.textContent).split(':')[0] };
     });
