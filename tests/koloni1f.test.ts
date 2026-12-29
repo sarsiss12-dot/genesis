@@ -14,6 +14,10 @@ import { ferryFor, FERRY, type Job, type VoyageLoad } from '../src/sim/voyages';
 import { kitPart } from '../src/sim/camps';
 import { projectState } from '../src/net/view';
 import type { Body, GameState } from '../src/sim/types';
+import { planFor } from '../src/sim/missionOrders';
+import { kitOf, sizesOf, spaceStats, spaceTemplates } from '../src/sim/spaceDesign';
+import { parkingKm } from '../src/sim/transfer';
+import { wellsOf } from '../src/sim/gravity';
 import { koloniYard } from './koloniYard';
 
 const T = 400_000;
@@ -116,6 +120,44 @@ describe('KOL-02: a way that became too long', () => {
     expect(u.spaceflight!.mission).toBeUndefined();
     u.spaceflight!.life = life!;
     expect(w.until(() => w.st.life!.colonies.length > 1, 2500)).toBe(true);
+    expect(validateState(w.S)).toEqual([]);
+  }, T);
+});
+
+describe('KOL-02: a ship that reaches a world with air on a long ellipse', () => {
+  it('has no propellant for a round orbit there, comes down by its shield on a tile that will do and founds the settlement', () => {
+    const w = koloniYard({ seed: 's2' });
+    const to = w.S.bodies.find((b) => b.kind === 'planet' && b.id !== w.body.id && b.surfaceKind === 'rocky' && b.atmosphereKm > 0)!;
+    order(w, 'settle', w.moon, { folk: 8, food: 100, liquid: 100, cargo: {} });
+    const v = w.st.voyages![0]!;
+    expect(w.until(() => !!v.away, 2500)).toBe(true);
+    const u = w.S.units.find((x) => x.id === v.craft)!;
+    expect(w.until(() => u.spaceflight!.ascentS === undefined, 10)).toBe(true);
+    // Declared: the order's goal is the planet and the ship is already there: the airy design's shield and five times its veil, on a long ellipse, little propellant left.
+    const f = u.spaceflight!;
+    delete f.mission;
+    delete f.plan;
+    v.to = to.id;
+    u.bodyId = to.id;
+    const well = wellsOf(w.S.bodies).by.get(to.id)!;
+    const low = to.radiusKm + parkingKm(to);
+    const far = Math.min(0.3 * well.soiKm, 8 * to.radiusKm);
+    const airy = Array.from({ length: sizesOf('sp_settle', w.style) }, (_, k) => spaceTemplates(w.S, w.st, w.body, w.style, { sp_settle: k }).find((x) => x.id === 'sp_settle')!).filter((x) => x.parts.protect).at(-1)!;
+    f.kit = { ...kitOf({ ...airy, style: w.style }), folk: f.kit!.folk! };
+    f.kit.chuteM2 = 5 * f.kit.chuteM2!;
+    f.dryKg = spaceStats({ ...airy, style: w.style }).dryKg;
+    f.position = { x: 0, y: low };
+    f.velocity = { x: Math.sqrt(2 * well.gm * (1 / low - 1 / (far + low))), y: 0 };
+    f.fuelKg = Math.round(0.03 * f.kit.tankKg);
+    const round = planFor(w.S, w.st.id, u.id, { body: to.id, op: 'orbit', altitudeKm: parkingKm(to) });
+    expect(round.ok).toBe(false);
+    const people0 = people(w.S, w.st.id);
+    const ok = w.until(() => !!to.sectors.find((q) => q.owner === w.st.id), 2500);
+    say(`ellipse ${to.name} ${ok} ${v.note} ${JSON.stringify(f.landed ?? null)}`);
+    expect(ok).toBe(true);
+    expect(colonyOf(w.st, to.id)).toBeDefined();
+    expect(to.sectors.filter((q) => q.owner === w.st.id).reduce((a, q) => a + q.population, 0)).toBeLessThanOrEqual(9);
+    expect(people(w.S, w.st.id)).toBeGreaterThanOrEqual(people0);
     expect(validateState(w.S)).toEqual([]);
   }, T);
 });

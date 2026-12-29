@@ -35,6 +35,8 @@ export type Job = 'settle' | 'post' | 'supply';
 export const JOB_LABEL: Record<Job, string> = { settle: 'Yerleşim', post: 'Maden karakolu', supply: 'İkmal' };
 export const VOYAGES_MAX = 4;
 const RETRY_H = 6;
+/** To another planet the sky changes slowly and the reckoning is long: asked again once a day, or after an eighth of a longer wait. */
+const SLOW_H = 24;
 
 export interface VoyageLoad extends Larder {
   folk: number;
@@ -220,7 +222,7 @@ export function ferryFor(state: GameState, st: PoliticalState, home: Body, to: B
     // Any seen ground will do for the reckoning of the way; the craft looks for its tile when it is there.
     const site = sector ?? air.also?.[0] ?? landingSite(st, to) ?? undefined;
     if (site === undefined) return 'yüzeyi görülmedi: önce gözlem veya yörünge sondası haritalamalı';
-    const a = abilityOf(state, st, home, { ...t, style }, to, { cargoKg, site, ...air });
+    const a = abilityOf(state, st, home, { ...t, style }, to, { cargoKg, site, ...air, oneWay: true });
     if (!a.home.ok) why = a.home.why;
     else if (!a.orbit?.ok) why = a.orbit?.why ?? why;
     else if (!a.land?.ok) why = a.land?.why ?? why;
@@ -258,7 +260,7 @@ export function voyageCommands(state: GameState, check: (env: Envelope) => strin
         r.note = note.slice(0, 300);
         if (waits) r.wait = true;
         else delete r.wait;
-        if (hours) r.retry = state.tick + hours * 60;
+        if (hours) r.retry = state.tick + Math.ceil(hours * 60);
         else delete r.retry;
       };
       const say: Say = {
@@ -329,7 +331,7 @@ function atHome(state: GameState, st: PoliticalState, home: Body, to: Body, col:
   if (c.move) return say.busy('rampaya taşınıyor');
   const cargoKg = tonnesIn(r.cargo) * 1000 + larderKg(r);
   const air = airTiles(state, st, to, r.job, c.craft!.look.style, r.sector);
-  const look = (site: number) => abilityOf(state, st, home, c.craft!.look as never, to, { cargoKg, site, sector: c.sector, ...air });
+  const look = (site: number) => abilityOf(state, st, home, c.craft!.look as never, to, { cargoKg, site, sector: c.sector, ...air, oneWay: true });
   if (c.launch) {
     // Held up on the pad: the way it was meant to take may be gone, and another may be longer than its people live.
     if (c.wait && r.sure && state.tick % 720 < 60) {
@@ -364,8 +366,8 @@ function atHome(state: GameState, st: PoliticalState, home: Body, to: Body, col:
     if (site === null) return say.wait('yüzeyi görülmedi: önce gözlem veya yörünge sondası haritalamalı', RETRY_H);
     const a = look(site);
     const bad = [a.home, a.orbit, a.land].find((l) => !l || !l.ok);
-    if (bad || !a.land) return say.wait(`yol: ${bad && !bad.ok ? bad.why : 'hesaplanamadı'}`, RETRY_H);
-    if ((a.waitH ?? 0) > WINDOW_H) return say.wait(`uygun yörünge penceresi bekleniyor: ~${Math.ceil((a.waitH! - WINDOW_H) / 24)} gün`, Math.min(24, a.waitH! - WINDOW_H + 1));
+    if (bad || !a.land) return say.wait(`yol: ${bad && !bad.ok ? bad.why : 'hesaplanamadı'}`, to.orbit?.parentId === home.id ? RETRY_H : SLOW_H);
+    if ((a.waitH ?? 0) > WINDOW_H) return say.wait(`uygun yörünge penceresi bekleniyor: ~${Math.ceil((a.waitH! - WINDOW_H) / 24)} gün`, Math.min(Math.max(SLOW_H, (a.waitH! - WINDOW_H) / 8), a.waitH! - WINDOW_H + 1));
     const days = roadDays(a);
     if (r.folk && days > 0.95 * lifeDaysOf(c.kit!.lifeDays, r.folk, r)) return say.wait(`yol ~${Math.ceil(days)} gün: yaşam desteği yetmiyor`, RETRY_H);
     if (r.folk && powerHours(state, spaceStats(c.craft!.look), home, to) < 24 * days + 12) return say.wait(`yol ~${Math.ceil(days)} gün: araçtaki elektrik yetmiyor`, RETRY_H);

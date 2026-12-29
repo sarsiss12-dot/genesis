@@ -37,7 +37,7 @@ type Spec = Pick<Build, 'parts' | 'style' | 'mats' | 'pieces'>;
 const legOf = (s: Spaceflight): Leg => ({ ok: true, leftKg: s.fuelKg, leftKms: availableDeltaV(s.dryKg, s.fuelKg, s.kit?.exhaustKms ?? 5) });
 
 /** Flies a full craft of this design from a sector of `from` (none: the first own one). `cargoKg` lies in its hold all the way. */
-export function abilityOf(state: GameState, st: PoliticalState, from: Body, d: Spec, target: Body | null, o: { cargoKg?: number; sector?: number; /** Tile to land on (absent: the flattest seen). */ site?: number; /** Only the load of a miner is asked for: the landing leg is left out. */ load?: true; /** Other tiles that do as well for a way down through the air. */ also?: readonly number[] } = {}): Ability {
+export function abilityOf(state: GameState, st: PoliticalState, from: Body, d: Spec, target: Body | null, o: { cargoKg?: number; sector?: number; /** Tile to land on (absent: the flattest seen). */ site?: number; /** Only the load of a miner is asked for: the landing leg is left out. */ load?: true; /** Other tiles that do as well for a way down through the air. */ also?: readonly number[]; /** It stays there: the way home is not worked out. */ oneWay?: true } = {}): Ability {
   const q = spaceStats(d);
   const kit = kitOf(d);
   const sec = from.sectors[o.sector ?? from.sectors.find((x) => x.owner === st.id)?.index ?? 0]!;
@@ -61,7 +61,7 @@ export function abilityOf(state: GameState, st: PoliticalState, from: Body, d: S
   out.orbit = { ...legOf(go.end.s), ...(go.wide ? { wide: true as const } : {}) };
   out.outH = go.totalS / 3600;
   out.waitH = go.waitS / 3600;
-  const home = returnOf(state, st, go.end, from);
+  const home: Return = o.oneWay ? { ok: false, reason: 'dönüş hesaplanmadı' } : returnOf(state, st, go.end, from);
   out.orbitBack = { ...back(home), ...(home.ok && home.lands !== undefined ? { lands: true as const } : {}) };
   if (home.ok) out.backH = home.hours;
   if (kit.drill && isSmall(target)) {
@@ -76,7 +76,7 @@ export function abilityOf(state: GameState, st: PoliticalState, from: Body, d: S
   if (!down.ok) return { ...out, land: { ok: false, why: down.reason } };
   out.land = legOf(down.end.s);
   // Letting go of a small body takes little: the way home is the one from its orbit.
-  out.landBack = isSmall(target) ? out.orbitBack : back(returnOf(state, st, down.end, from));
+  out.landBack = isSmall(target) || o.oneWay ? out.orbitBack : back(returnOf(state, st, down.end, from));
   return out;
 }
 

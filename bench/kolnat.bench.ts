@@ -31,7 +31,8 @@ const PROFILES = { land: DEFAULT_SPECIES, sea, coast, uiland: ui('terrestrial'),
 const e = process.env;
 const cases = e.KOL_CASES?.split(',') ?? ['land-mek-500000-s0', 'land-biyo-500000-s3'];
 type Step = 'settle' | 'planet' | 'supply' | 'post' | 'mine';
-const plan = (e.KOL_PLAN?.split(',') ?? ['settle', 'supply']) as Step[];
+/** `none`: the same player and world without any voyage (a control run). */
+const plan = (e.KOL_PLAN === 'none' ? [] : e.KOL_PLAN?.split(',') ?? ['settle', 'supply']) as Step[];
 
 describe('KOLONİ-1 natural settlements', () => {
   for (const name of cases) it(name, () => {

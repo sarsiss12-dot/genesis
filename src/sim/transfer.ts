@@ -616,7 +616,11 @@ function enter(P: Planner, f: Fly, to: Well, goal: Goal, down: Down): { ok: true
         worst = r.e.s.impact ? (f.s.kit?.shield ? 'hava girişi araç için çok sert' : 'hava girişinde yanar: ısı kalkanı gerekir') : 'iniş tamamlanmadı';
         break;
       }
-      worst = 'hava girişi seçilen karoya düşmüyor: başka karo seçin';
+      // Over good ground and still broken: it is the fall that is too hard, not the place.
+      const mass = r.e.s.dryKg + r.e.s.fuelKg;
+      const under = sectorOf(r.angle, body.sectors.length);
+      const bears = r.e.s.impact && !groundIssue(f.s, body, under) ? softKg(f.s, body, under) : Infinity;
+      worst = bears < mass ? `iniş çok sert: paraşüt ${(bears / 1000).toFixed(1)} t indirir, araç ${(mass / 1000).toFixed(1)} t` : 'hava girişi seçilen karoya düşmüyor: başka karo seçin';
       const off = turnDiff(goal.angle!, r.angle);
       if (here !== to) {
         const now = { t, off };
