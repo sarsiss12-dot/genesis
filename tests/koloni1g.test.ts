@@ -10,7 +10,7 @@ import { colonyOf } from '../src/sim/life';
 import { cloneState, hashState, Session } from '../src/sim/session';
 import { createSave, loadSave } from '../src/persist/save';
 import { validateState } from '../src/persist/validate';
-import { ferryFor, type Job, type VoyageLoad } from '../src/sim/voyages';
+import { ferryFor, leaves, type Job, type VoyageLoad } from '../src/sim/voyages';
 import type { Body, GameState } from '../src/sim/types';
 import { koloniYard } from './koloniYard';
 
@@ -25,6 +25,17 @@ function start(w: Yard, job: Job, to: Body, load: VoyageLoad): Command {
   return { type: 'voyage', op: 'start', job, from: w.body.id, to: to.id, bp, ...load, risk: true } as Command;
 }
 const LOAD: VoyageLoad = { folk: 8, food: 200, liquid: 100, cargo: {} };
+
+describe('KOL-02: when a ship to another planet leaves', () => {
+  it('leaves when the window is near, or when its people live long enough to wait two weeks for it in orbit; else it stays at home', () => {
+    // Hours to the window, hours to the landing (the wait included), days of life aboard.
+    expect(leaves({ waitH: 90, outH: 3600 }, 160)).toBe(150);
+    expect(leaves({ waitH: 240, outH: 3600 }, 200)).toBe(150);
+    expect(leaves({ waitH: 240, outH: 3600 }, 180)).toBeNull();
+    expect(leaves({ waitH: 400, outH: 3600 }, 1000)).toBeNull();
+    expect(leaves({ waitH: 8591, outH: 11888 }, 1000)).toBeNull();
+  });
+});
 
 describe('KOL-02: orders that are not good', () => {
   let w: Yard;

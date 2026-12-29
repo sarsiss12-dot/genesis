@@ -38,6 +38,8 @@ const RETRY_H = 6;
 /** To another planet the sky changes slowly and the reckoning is long: asked again after an eighth of a long wait, and as often as for a moon in the last month. */
 const SLOW_H = 12;
 const NEAR_H = 30 * 24;
+/** At the longest: the reckoning may name the next window but one while the next is still open. */
+const FAR_H = 5 * 24;
 
 export interface VoyageLoad extends Larder {
   folk: number;
@@ -178,7 +180,19 @@ export function sunShare(state: GameState, to: Body, sector: number): number {
 /** A craft leaves the pad this long before its first burn (its tanks are filled then); for a longer wait it stays at home. */
 const WINDOW_H = 96;
 /** Days aboard: the way and what is left of the wait. */
-const roadDays = (a: Ability): number => ((a.outH ?? 0) - Math.max(0, (a.waitH ?? 0) - WINDOW_H)) / 24;
+const roadDays = (a: Pick<Ability, 'outH' | 'waitH'>): number => ((a.outH ?? 0) - Math.max(0, (a.waitH ?? 0) - WINDOW_H)) / 24;
+/**
+ * Whether it takes off now, and the days its people are aboard then: the window is near, or it is some two weeks off and they live by
+ * far long enough to wait for it in orbit. The reckoning of a window sways from hour to hour (another way comes out a little better),
+ * so a ship that wants the last days of it alone may never leave.
+ */
+const ORBIT_WAIT_H = 14 * 24;
+export function leaves(a: Pick<Ability, 'outH' | 'waitH'>, lastsDays: number): number | null {
+  const wait = a.waitH ?? 0;
+  if (wait <= WINDOW_H) return roadDays(a);
+  const days = (a.outH ?? 0) / 24;
+  return wait <= ORBIT_WAIT_H && days <= 0.8 * lastsDays ? days : null;
+}
 
 /** Propellant (share of the tank) a ship to another planet should have left on the ground there by today's reckoning. */
 const SPARE_SHARE = 0.04;
@@ -345,7 +359,7 @@ function atHome(state: GameState, st: PoliticalState, home: Body, to: Body, col:
     if (c.wait && r.sure && state.tick % 720 < 60) {
       const site = r.sector ?? air.also?.[0] ?? landingSite(st, to);
       const a = site === null ? null : look(site);
-      if (a && (!a.land?.ok || (a.waitH ?? 0) > WINDOW_H)) {
+      if (a && (!a.land?.ok || leaves(a, r.folk ? lifeDaysOf(c.kit!.lifeDays, r.folk, r) : Infinity) === null)) {
         delete r.sure;
         return say.give({ ...at, op: 'hold', craft: c.id }, 'pencere kaçtı: kalkış geri alındı');
       }
@@ -375,9 +389,10 @@ function atHome(state: GameState, st: PoliticalState, home: Body, to: Body, col:
     const a = look(site);
     const bad = [a.home, a.orbit, a.land].find((l) => !l || !l.ok);
     if (bad || !a.land) return say.wait(`yol: ${bad && !bad.ok ? bad.why : 'hesaplanamadı'}`, to.orbit?.parentId === home.id ? RETRY_H : SLOW_H);
-    if ((a.waitH ?? 0) > WINDOW_H) return say.wait(`uygun yörünge penceresi bekleniyor: ~${Math.ceil((a.waitH! - WINDOW_H) / 24)} gün`, a.waitH! < NEAR_H ? RETRY_H : (a.waitH! - WINDOW_H) / 8);
-    const days = roadDays(a);
-    if (r.folk && days > 0.95 * lifeDaysOf(c.kit!.lifeDays, r.folk, r)) return say.wait(`yol ~${Math.ceil(days)} gün: yaşam desteği yetmiyor`, RETRY_H);
+    const lasts = r.folk ? lifeDaysOf(c.kit!.lifeDays, r.folk, r) : Infinity;
+    const days = leaves(a, lasts);
+    if (days === null) return say.wait(`uygun yörünge penceresi bekleniyor: ~${Math.ceil((a.waitH! - WINDOW_H) / 24)} gün`, a.waitH! < NEAR_H ? RETRY_H : Math.min(FAR_H, (a.waitH! - WINDOW_H) / 8));
+    if (r.folk && days > 0.95 * lasts) return say.wait(`yol ~${Math.ceil(days)} gün: yaşam desteği yetmiyor`, RETRY_H);
     if (r.folk && powerHours(state, spaceStats(c.craft!.look), home, to) < 24 * days + 12) return say.wait(`yol ~${Math.ceil(days)} gün: araçtaki elektrik yetmiyor`, RETRY_H);
     // Only what stands ready takes off in time: the tank is full and the load aboard before the word is given.
     if (c.wait || c.fuelKg < tank * 1000) return say.wait(c.wait ?? `itici doluyor: ${Math.floor(c.fuelKg / 1000)}/${tank} t`);
