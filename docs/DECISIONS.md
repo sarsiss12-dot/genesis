@@ -1261,3 +1261,12 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **İkinci kit** ilkinin karosuna iner; yatak ve depo oradan açılır.
 - **Başkasının toprağı:** yörüngeden görülen kent hatırlanır, oraya ya da yanına yerleşimci gönderilmez. (`s22` koşusunda 8 kişi yabancı karoda öldü.)
 - **Kanıt:** `tests/koloni11c.test.ts`, arayüz bölümü `yas`, `bench/koloni1-1/`.
+
+## DEC-0156 · 2026-12-29 · KABUL — Varışta uydular görülür, kıl payı gemi önerilmez (KOLONİ-1.1)
+
+- **Varış:** başka bir gezegenin çekimine giren araç o gezegenin uydularını da görür; yol hedefin çevresinde her saat yeniden denetlenir. Yol bozulmuşsa araç önce uydunun altında kalan bir elipse frenler, sonra iner. (`s46` koşusunda 8 kişi, bilinmeyen bir uydunun büktüğü yolda öldü.)
+- **Uydu seferi:** inişte 0,1 km/s'den az itici kalacaksa bir büyük gemi seçilir. Büyük geminin o saat yolu yoksa form bunu söyler, küçüğü önermez. (`s11` koşusunda böyle bir ikmal gemisi 200 gün rampada bekledi.)
+- **Köprü ikmali:** ekrandaki gemi sayısı, o pencerede gerçekten giden geminin yüküne bölünür.
+- **Biyokütle** tek seferlik emirle istenmez; laboratuvar karbonla yetiştirir, karbon bitince sefer satırı bunu yazar.
+- **Sınır:** evin kendi uyduları için kural değişmedi, onları gözlemevi bulur.
+- **Kanıt:** `tests/koloni11c.test.ts`, `bench/koloni1-1/natural/`.
