@@ -11,7 +11,7 @@ import { parkedAt } from './approach';
 import { deriveClimate } from './environment';
 import type { TickEvent } from './events';
 import { wellsOf } from './gravity';
-import { kitOfStyle, sites, targetIssue } from './habitat';
+import { habitatOf, siteLook, kitOfStyle, sites, targetIssue } from './habitat';
 import type { Larder } from './craft';
 import { MATERIAL_LABEL } from './economy';
 import { cargoOk, larderKg, tripLiquid } from './hold';
@@ -109,6 +109,10 @@ export function voyageIssue(state: GameState, issuer: Id, cmd: VoyageCommand): s
   const want = kitJob(cmd.job);
   if (want && campFig(kit ?? undefined)?.kind !== want) return want === 'home' ? 'tasarımda habitat kiti yok' : 'tasarımda karakol kiti yok';
   if (want === 'home' && !cmd.folk) return 'yerleşim için yolcu gerekli';
+  if (want === 'home') {
+    const h = habitatOf(state, st, to, bp.style);
+    if (h.fit === 'no' || h.fit === 'unknown') return `${to.name} yerleşime ${h.fit === 'no' ? 'uygun değil' : 'uygun mu bilinmiyor'}: ${h.why[0] ?? h.need[0] ?? ''}`;
+  }
   if (cmd.folk > (q.seats ?? 0)) return `araçta ${q.seats ?? 0} yolcu yeri var`;
   if (tonnesIn(cmd.cargo) * 1000 + larderKg(cmd) > q.cargoKg) return `yük bölmesi ${q.cargoKg / 1000} t alır`;
   if (cmd.job === 'supply' && !tonnesIn(cmd.cargo) && !cmd.food && !cmd.liquid && !cmd.folk) return 'ikmal yükü boş';
@@ -441,7 +445,8 @@ function away(state: GameState, st: PoliticalState, to: Body, u: Unit, r: Voyage
     if (days < 0.97 * lasts) return say.give({ ...orbit, op: 'mission', nodes: p.nodes, goal: p.goal, risk: true }, `${to.name} yolunda`);
     say.wait(`yol ~${Math.ceil(days)} gün, yaşam desteği ${Math.floor(lasts)} gün: daha kısa bir yol bekleniyor`, RETRY_H);
   };
-  if (kitJob(r.job)) {
+  const want0 = kitJob(r.job);
+  if (want0) {
     // First into orbit: from there it reads the ground and waits for the morning.
     if (!parked) {
       return depart();
@@ -452,6 +457,13 @@ function away(state: GameState, st: PoliticalState, to: Body, u: Unit, r: Voyage
   }
   const tile = voyageSite(state, st, to, r.job, u.craft!.look.style, s, r.sector);
   if (tile === null) {
+    if (parked) {
+      // Seen from close by, and no tile takes the kit: the reason, not a morning that never comes.
+      const kit = want0 && kitOfStyle(u.craft!.look.style, want0);
+      const looks = kit ? to.sectors.map((q) => siteLook(state, st, to, q.index, kit)) : [];
+      const no = looks.length && looks.every((x) => x.no) ? looks.find((x) => !/görülmedi/.test(x.no!))?.no : null;
+      if (no) return say.wait(`uygun karo yok: ${no}`, RETRY_H);
+    }
     if (parked) return say.busy(r.sector !== undefined ? 'seçilen karo inişe uygun değil: yörüngede bekliyor' : r.job === 'settle' ? 'uygun karoda sabahı bekliyor' : 'yörüngeden zemin haritalanıyor');
     return depart();
   }

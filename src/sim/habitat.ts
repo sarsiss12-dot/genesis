@@ -79,6 +79,9 @@ export function habitatOf(state: GameState, st: PoliticalState, body: Body, styl
   const why = life.blocking.filter((x) => !/yerli yaşam/.test(x));
   const hard = kitClimate(home, c);
   if (hard) return { fit: 'no', facts, why: [hard], need };
+  // From afar the warmth is read to ten kelvin: so close to what the kit bears nobody is sent by that alone.
+  const edge = near.exact ? null : kitClimate(home, { ...c, tempK: c.tempK + 5 }) ?? kitClimate(home, { ...c, tempK: c.tempK - 5 });
+  if (edge) return { fit: 'unknown', facts, why: [`Uzaktan ölçüm ±5 K şaşar ve sıcaklık kitin sınırında: ${edge}.`], need: ['yakından ölçüm: sonda'] };
   const p = kitPower(home, c.fluxPermille, c.pressureMbar > 0);
   if (level < 3) return { fit: 'unknown', facts, why: ['Yörüngesi ölçülmedi: ışığı ve yolu bilinmiyor.'], need: ['gözlemevi'] };
   const [night, lasts] = [nightHours(body), home.wh / p.need];

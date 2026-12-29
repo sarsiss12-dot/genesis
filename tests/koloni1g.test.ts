@@ -5,6 +5,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { validateCommand, type Command } from '../src/sim/commands';
 import { claimPreview } from '../src/sim/claim';
+import { habitatOf } from '../src/sim/habitat';
 import { colonyOf } from '../src/sim/life';
 import { cloneState, hashState, Session } from '../src/sim/session';
 import { createSave, loadSave } from '../src/persist/save';
@@ -38,6 +39,23 @@ describe('KOL-02: orders that are not good', () => {
     for (const x of bad) expect(validateCommand(w.S, { issuer: w.st.id, cmd: { ...good, ...x } as Command }).ok, JSON.stringify(x)).toBe(false);
     expect(validateCommand(w.S, { issuer: 9999, cmd: good }).ok).toBe(false);
     expect(hashState(w.S)).toBe(before);
+    expect(validateCommand(w.S, { issuer: w.st.id, cmd: good }).ok).toBe(true);
+  });
+  it('nobody is sent on a rounded reading: at the edge of what the kit bears a probe has to look first, and a hot world is refused', () => {
+    const key = String(w.moon.id);
+    const was = structuredClone(w.moon.climate!);
+    const sky = { ...w.st.sky![key]! };
+    // Declared: a kelvin more than the kit bears; from afar that reads as 420.
+    w.moon.climate = { ...was, tempK: 421 };
+    expect(habitatOf(w.S, w.st, w.moon, w.style).fit).toBe('unknown');
+    const v = validateCommand(w.S, { issuer: w.st.id, cmd: good });
+    expect(v.ok ? '' : v.reason).toMatch(/uygun mu bilinmiyor.*±5 K/);
+    w.st.sky![key] = { ...sky, level: 4 as never };
+    expect(habitatOf(w.S, w.st, w.moon, w.style).fit).toBe('no');
+    const x = validateCommand(w.S, { issuer: w.st.id, cmd: good });
+    expect(x.ok ? '' : x.reason).toMatch(/uygun değil.*çok sıcak/);
+    w.st.sky![key] = sky;
+    w.moon.climate = was;
     expect(validateCommand(w.S, { issuer: w.st.id, cmd: good }).ok).toBe(true);
   });
   it('an order that is taken back at home leaves everybody and everything there; taken back twice does nothing', () => {

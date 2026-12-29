@@ -1,6 +1,6 @@
 /**
  * KOLONİ-1: a declared fixture: the yard of spaceYard.ts (technology, stores and facilities given) in a world whose near bodies
- * are said to be measured and mapped. Every order and every hour after that is ordinary play.
+ * are said to be measured, read and mapped. Every order and every hour after that is ordinary play.
  */
 import { validateCommand, type Command } from '../src/sim/commands';
 import { landingSite, planFor } from '../src/sim/missionOrders';
@@ -17,7 +17,7 @@ export function koloniYard(o: { seed?: string; style?: VehicleStyle; population?
   const w = spaceYard({ seed: o.seed ?? 'k6', style, ...(o.population ? { population: o.population } : {}) });
   const S = w.s.state;
   for (const b of S.bodies) if (b.kind !== 'star') {
-    w.st.sky![String(b.id)] = { ...w.st.sky![String(b.id)], level: 3, progress: 0 };
+    w.st.sky![String(b.id)] = { ...w.st.sky![String(b.id)], level: 3, progress: 0, read: true };
     (w.st.mapped ??= {})[String(b.id)] = b.sectors.map((q) => q.index);
   }
   const store = tileStore(w.st, w.body, w.col, w.at.index);
