@@ -152,7 +152,7 @@ for (let rep = 0; rep < (REPLAY ? 1 : reps); rep++) {
         g.load();
         const s = g.state;
         const own = (b) => b.sectors.findIndex((x) => x.owner === g.player);
-        const b = look === 'home' ? s.bodies.find((x) => x.id === s.homeBodyId) : s.bodies.find((x) => x.kind === 'moon' && own(x) >= 0);
+        const b = look === 'home' ? s.bodies.find((x) => x.id === s.homeBodyId) : s.bodies.find((x) => x.kind === 'moon' && x.orbit?.parentId === s.homeBodyId && own(x) >= 0);
         g.focusSurface(b.id, own(b), 1 / 2);
         window.__at = s.tick;
       }, [await readFile(`${process.env.AB_SAVES}${b.label}.save`, 'utf8'), SC.save]);

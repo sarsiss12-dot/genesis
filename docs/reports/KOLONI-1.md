@@ -121,7 +121,7 @@ ASTEROİT-1.1'in 88 doğal satırından **85'i aynı.** Kalan üçü ve M1 senar
 Taban `f6c90f3`, yeni `74980d5`. Aynı makine, başka yük yok, sıra taban-yeni-yeni-taban. Bir oyun saatinin gerçek hesap süresi, ms. [Ham](../../bench/koloni1/hour-times.txt).
 
 | İş yükü | p50 | p95 | En yavaş saat |
-|---|---|---:|---:|
+|---|---:|---:|---:|
 | `s28` mekanik, zor dönüş yolu | 4,9 → 5,0 | 86 → 86 | 871 → 863 |
 | `s28` biyoorganik, zor dönüş yolu | 6,4 → 6,6 | 108 → 107 | 939 → 920 |
 | `s16`, düzenli maden seferi | 6,3 → 6,5 | 23,6 → 26,1 | 163 → 165 |
@@ -140,7 +140,21 @@ Taban `f6c90f3`, yeni `74980d5`. Aynı makine, başka yük yok, sıra taban-yeni
 - Sefer hazırlayan YZ, yol denediği saatlerde daha çok iş yapar: `c8`'de p95 üç katına çıktı, ama en yavaş saat aynı kaldı.
 - `s0`'da 1,3 s'lik takılma **tabanda da var**; bu paket getirmedi ve gidermedi (KI-0085).
 
-@@DRAW
+**Çizim**, bir karenin süresi (ms), aynı dünya, kamera, tick ve arayüz; iki sıra. 22 sahne: 50 / 200 uzay aracı + 200 yerel araç, 6 / 100 / 200 asteroit, yakın / orta / uzak, Faaliyet açık / kapalı. [Özet](../../bench/koloni1/draw/SUMMARY.txt).
+
+| Sahne | p50 | p95 | p99 | En yavaş kare |
+|---|---:|---:|---:|---:|
+| Yakın, 200 + 200 araç, Faaliyet açık | 49,3 → 49,5 | 63 → 73 | 70 → 84 | 80 → 95 |
+| Orta, 200 + 200, açık | 39,0 → 39,3 | 52 → 51 | 56 → 58 | 58 → 61 |
+| Uzak, 200 + 200, açık | 34,4 → 33,3 | 42 → 44 | 54 → 49 | 56 → 51 |
+| 200 asteroitlik kuşak | 1,9 → 1,9 | 2,8 → 2,9 | 3,3 → 3,5 | 5,6 → 5,7 |
+| Asteroitte 50 madenci, açık | 9,8 → 9,6 | 11,5 → 11,1 | 12,8 → 12,6 | 14,1 → 12,9 |
+
+- Yeni / taban oranı, 22 sahne ortalaması: p50 1,005, p95 1,011, p99 1,016. Aynı yapının iki sırası arasında p95 zaten ortalama %15 oynuyor; ortalamada yavaşlama yok. Yakın kalabalıkta 200 araçla p95 63 → 73 çıktı, 50 araçla 63 → 58 indi: bu ölçüm o farkı gürültüden ayıramıyor.
+- 1 yerleşimden 6'ya: p50 ortalama %2, p95 %12 yüksek; sıralar arası oynama %10. Uydu sahnesi ilk ölçümde iki ayrı uyduyu karşılaştırıyordu (11,4 → 20); sahne düzeltilip yeniden ölçüldü (11,8 → 12,3). Ev sahnesinin bir satırı ilk ölçümde p95 35 → 50 verdi; dört ek tekrarla 43 → 49 oldu, özet altısını da içerir.
+- 10x canlı akış, yazılımla çizen emülatörde: 200 + 200 araçlık kalabalıkta 1,8 – 2,8 FPS, madencili sahnede yaklaşık 11 FPS; tabanla aynı düzey. Bu sayılar gerçek telefonu göstermez.
+- Bellek (zorunlu temizlikten sonra, 10x'te 1 dakika): taban 5,6 MB, yeni 5,6 – 5,7 MB; 1 yerleşim 7,9, 6 yerleşim 8,0 – 8,1 MB. [Ham](../../bench/koloni1/heap.jsonl).
+- **KI-0079 iyileşmedi, açık.**
 
 ## 8. Testler
 
@@ -155,6 +169,8 @@ Linux bulut, 4 işlemci, Node 22, Playwright 1.63.0, Chromium. Android ekranlar�
 | HUD %70, 100, 120 | – | iki ekranda geçti |
 
 **Değiştirilen eski denetimler:** ilk koşuda 13 sonuç takıldı. Dokuzu sabit yazılmış kayıt sürümünü (30), dördü hazır uzay aracı sayısını (9) bekliyordu; ikisini de bu paket bilerek değiştirdi. Beklentiler 31 ve 12 yapıldı ve 36 bölüm baştan koşuldu. Atlanan ya da gevşetilen test yok.
+
+**Zaman sınırındaki test:** @@SLOW
 
 **Hazır sahneyle sınananlar (doğal kanıt değildir):** mürettebatlı küçük gövde, yaşam desteği kesintisi, araç kaybı, ikinci kit ve doğum, komşu karo alma, çok yerleşimli performans sahnesi, `kol` arayüz bölümü.
 
