@@ -762,7 +762,16 @@ export function planMission(f0: Fly, bodies: readonly Body[], to: Well, goal: Go
   // Down through the air of a planet: from an ellipse or a small body beside it there is no need of a round orbit first.
   const aero = goal.op === 'land' && !!f.s.kit?.shield && to.env.atmosphereTopKm > to.env.surfaceKm;
   if (aero && ((f.well.up === to && isSmall(f.well.body)) || (f.well === to && !isRound(f)))) {
-    const e = enter(P, f, to, goal, down);
+    let e = enter(P, f, to, goal, down);
+    // KOLONİ-1.1: still coming in from outside: braked onto a long ellipse first, under the nearest moon, as a way from home would have been.
+    if (!e.ok && f.well === to && !parked(f) && nearest(f.s.position, f.s.velocity, to.gm) > to.env.atmosphereTopKm + 5) {
+      const r = P.round(f, longTop(to, height(to)));
+      const next = r && parked(r.end) ? enter(P, r.end, to, goal, down) : null;
+      if (r && next?.ok) {
+        add([r.node], r.end, ['capture']);
+        e = next;
+      }
+    }
     if (!e.ok) return no(e.reason);
     add([e.node], e.end, ['entry']);
     return finish(f0, e.end, nodes, e.goal, legs);

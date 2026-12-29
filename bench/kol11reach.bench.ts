@@ -1,7 +1,7 @@
 /**
  * KOLONİ-1.1 (K11-03): which other planets a ready ship reaches on the first day of an ordinary world (sky and ground declared as seen,
  * techs declared): eight settlers without extra load, and a supply ship with 300 rations and 100 portions. K_CASES: habitat-style-seed,
- * K_ALL: with B_MATERIALS (composite hull), K_OUT: a line per planet.
+ * K_ALL: with B_MATERIALS (composite hull), K_OUT: a line per planet, with the tiles others own there.
  */
 import { appendFileSync } from 'node:fs';
 import { it } from 'vitest';
@@ -34,6 +34,7 @@ for (const c of process.env.K_CASES!.split(',')) it(c, () => {
       const u = usualTrip(S, st, body, to, job, style);
       res.push(`${job}: ${typeof u === 'string' ? u.slice(0, 90) : `s${u.fit.size} ${u.load.food}+${u.load.liquid} left${u.fit.leftKg | 0}`}`);
     }
-    say(`${head} | ${res.join(' | ')}`);
+    const taken = to.sectors.filter((q) => q.owner !== null).length;
+    say(`${head} taken${taken}/${to.sectors.length} | ${res.join(' | ')}`);
   }
 }, 600000);

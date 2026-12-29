@@ -83,7 +83,9 @@ describe('KOLONİ-1 natural settlements', () => {
     let aim: number | undefined;
     /** Days on which the ship that stands ready was said to be too heavy for the way. */
     let short = 0;
-    let redo: Command | null = null;
+    const redo: Command[] = [];
+    /** Days a ready ship waited for its cargo. */
+    const dry = new Map<number, number>();
     const ahead: unknown[] = [];
     const far: string[] = [];
     const seen = new Map<number, string>();
@@ -106,7 +108,7 @@ describe('KOLONİ-1 natural settlements', () => {
     const reads: unknown[] = [];
     const ships = (h: number, b: Body, kind2: Job, trip: Exclude<ReturnType<typeof usualTrip>, string>): number => {
       const l = lifelineOf(S, st, body, b, style, { job: kind2, ...trip });
-      const by = l.next?.load ?? (kind2 === 'supply' ? trip.load : { food: 800, liquid: 300 });
+      const by = l.each ?? { food: 800, liquid: 300 };
       const n = Math.min(fleet, Math.ceil(Math.max(l.lack.food / Math.max(1, by.food), l.lack.liquid / Math.max(1, by.liquid))) + (kind2 === 'supply' ? 1 : 0));
       reads.push({ h, job: kind2, waitD: Math.round(trip.fit.waitH / 24), wayD: Math.round(trip.fit.hours / 24), load: trip.load, stock: l.stock, lasts: l.lasts && Math.round(l.lasts), next: l.next && [Math.round(l.next.goD), Math.round(l.next.arriveD), l.next.load], gap: l.gap && Math.round(l.gap), lack: l.lack, ships: n });
       return n;
@@ -164,9 +166,16 @@ describe('KOLONİ-1 natural settlements', () => {
         const job = plan[step];
         // What the note of the voyage says: less load. The ship that stands ready is kept; what was to be brought comes with the supplies.
         {
-          if (redo && judge(redo).ok && send(redo)) {
-            notes.push(`${h}: * daha az yük: ${JSON.stringify(trips.at(-1)!.load)}`);
-            redo = null;
+          for (const cmd of [...redo]) if (judge(cmd).ok && send(cmd)) {
+            notes.push(`${h}: * yeni yükle: ${JSON.stringify({ job: (cmd as { job: Job }).job, food: (cmd as VoyageLoad).food, liquid: (cmd as VoyageLoad).liquid, cargo: (cmd as VoyageLoad).cargo })}`);
+            redo.splice(redo.indexOf(cmd), 1);
+          }
+          // A ship that stands ready and waits for a part nobody can make now goes without it, before the window is over.
+          if (h % 24 === 0) for (const x of st.voyages ?? []) if (x.job !== 'orbit' && x.job !== 'land' && x.craft !== undefined && !x.away && col.yard?.ready.some((c) => c.id === x.craft) && /malzeme bekleniyor/.test(x.note ?? '') && Object.keys(x.cargo).length) {
+            const n = (dry.get(x.id) ?? 0) + 1;
+            dry.set(x.id, n);
+            if (n < 5 || !send({ type: 'voyage', op: 'cancel', voyage: x.id })) continue;
+            redo.push({ type: 'voyage', op: 'start', job: x.job, from: x.from, to: x.to, bp: x.bp, craft: x.craft, folk: x.folk, food: x.food, liquid: x.liquid, cargo: {}, risk: true });
           }
           const v = st.voyages?.find((x) => x.job === 'settle' && x.craft !== undefined && !x.away);
           if (v && h % 24 === 0 && /itici payı çok az|yük bölmesi|itici yetmiyor/.test(v.note ?? '')) short++;
@@ -175,7 +184,7 @@ describe('KOLONİ-1 natural settlements', () => {
             const load = v.food > 200 ? { folk: v.folk, food: 200, liquid: 50, cargo: {} } : { folk: v.folk, food: 0, liquid: 0, cargo: {} };
             if (send({ type: 'voyage', op: 'cancel', voyage: v.id })) {
               // What is aboard is carried back into the stores first; then the same ship is sent with less.
-              redo = { type: 'voyage', op: 'start', job: 'settle', from: body.id, to: v.to, bp: v.bp, craft: v.craft!, ...load, risk: true };
+              redo.push({ type: 'voyage', op: 'start', job: 'settle', from: body.id, to: v.to, bp: v.bp, craft: v.craft!, ...load, risk: true });
               Object.assign(trips.at(-1)!, { load });
             }
           }
@@ -230,7 +239,10 @@ describe('KOLONİ-1 natural settlements', () => {
         }
         // The plan is done and people live on a moon: they go on being supplied, and what the neighbouring tile costs is brought, a hold at a time.
         if (fleet && !job && !follow) { const b = target('supply'); if (b && near(b)) follow = { to: b, left: 0, bp: null, load: null }; }
-        if (fleet && follow && !follow.left && near(follow.to) && h % 24 === 0 && !st.voyages?.some((v) => v.job === 'supply')) {
+        // Food comes before building material: ships waiting with that on the pad are no reason to let the larder run dry.
+        const hungry = !!fleet && !!follow && near(follow.to) && h % 24 === 0 && !st.voyages?.some((v) => v.job === 'supply' && v.food > 0) && (lifelineOf(S, st, body, follow.to, style, null).lasts ?? 999) < 90 && !!colonyOf(st, follow.to.id);
+        if (hungry && follow?.goods) follow = { to: follow.to, left: 0, bp: null, load: null };
+        if (fleet && follow && !follow.left && near(follow.to) && h % 24 === 0 && (hungry || !st.voyages?.some((v) => v.job === 'supply'))) {
           const b: Body = follow.to;
           const far2 = colonyOf(st, b.id);
           const life = lifelineOf(S, st, body, b, style, null);

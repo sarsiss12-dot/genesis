@@ -32,6 +32,7 @@ import { surveys, tonnesIn, unsurveyed } from './spaceMining';
 import { flightEnvironment, flightStatus, SAFE_SHARE } from './spaceflight';
 import { groundIssue, parkingKm } from './transfer';
 import { PRODUCTS, type Body, type Colony, type GameState, type Id, type MaterialMap, type PoliticalState, type Unit, type VehicleStyle } from './types';
+import { PROCESSES, waysOf } from './processes';
 import { latest } from './vehicles';
 import { moveTicks, padIssue, shopIssue, spaceSites, type ReadyCraft } from './yard';
 
@@ -307,7 +308,8 @@ export function ferryFor(state: GameState, st: PoliticalState, home: Body, to: B
   const id = FERRY[job];
   const airy = to.atmosphereKm > 0;
   let why = 'uygun araç yok';
-  // Between the planets no two windows are alike: a ship that only just gets there today is passed over for a larger one if there is one.
+  // No two windows are alike: a ship that only just gets there today is passed over for a larger one if there is one. To a moon too: in a
+  // natural run a supply ship that came down with 6 kg left found its way on one day in three and once stood on the pad for 200 days.
   const planet = to.orbit?.parentId !== home.id;
   // `stands`: reckoned for a day on which the settlement is there, whatever is there now.
   const ahead = !stands && waitsInOrbit(st, to, job);
@@ -332,6 +334,8 @@ export function ferryFor(state: GameState, st: PoliticalState, home: Body, to: B
     const site = sector ?? air.also?.[0] ?? nestOf(st, to, job) ?? landingSite(st, to) ?? undefined;
     if (site === undefined) return 'yüzeyi görülmedi: önce gözlem veya yörünge sondası haritalamalı';
     const a = abilityOf(state, st, home, { ...t, style }, to, { cargoKg, folk: load.folk, site, ...air, oneWay: true });
+    // The larger ship has no way at this hour, but will have one soon: the one that only just gets there is no answer to that.
+    if (!planet && tight && a.home.ok && !(a.orbit?.ok && (ahead || a.land?.ok))) return `${to.name} için bu yükü rahat taşıyan geminin şu an yolu yok: birkaç saat sonra yeniden deneyin veya yükü azaltın`;
     if (!a.home.ok) why = a.home.why;
     else if (!a.orbit?.ok) why = a.orbit?.why ?? why;
     else if (ahead && aheadIssue(a)) why = aheadIssue(a)!;
@@ -351,8 +355,8 @@ export function ferryFor(state: GameState, st: PoliticalState, home: Body, to: B
         continue;
       }
       const fit: FerryFit = { t, size, hours: 24 * days, waitH: Math.max(0, (a.waitH ?? 0) - WINDOW_H), leftKg: ahead || !a.land?.ok ? a.orbit.leftKg : a.land.leftKg, sector: site };
-      if (!planet || fit.leftKg >= SPARE_SHARE * q.tankKg) return fit;
-      if (!ahead && a.land?.ok && a.land.leftKms < ORDER_KMS) {
+      if (planet ? fit.leftKg >= SPARE_SHARE * q.tankKg : ahead || !a.land?.ok || a.land.leftKms >= LEAST_KMS) return fit;
+      if (planet && !ahead && a.land?.ok && a.land.leftKms < ORDER_KMS) {
         why = thinText(a.land);
         continue;
       }
@@ -616,13 +620,16 @@ const kitMatches = (c: ReadyCraft, r: Voyage): boolean => (kitJob(r.job) === nul
 function short(st: PoliticalState, col: Colony, bill: MaterialMap, home: Body, say: Say): boolean {
   const miss = pairs(bill).filter(([m, t]) => handOf(col, m) < t);
   if (!miss.length) return false;
-  const make = miss.find(([x]) => (PRODUCTS as readonly string[]).includes(x) && !(col.finals ?? []).some((f) => f.material === x));
+  const make = miss.find(([x]) => (PRODUCTS as readonly string[]).includes(x) && waysOf(x).length > 0 && !(col.finals ?? []).some((f) => f.material === x));
   if (make) say.give({ type: 'final', op: 'add', bodyId: home.id, material: make[0], count: Math.ceil(make[1] - handOf(col, make[0])) }, 'eksik malzeme üretime verildi');
   else {
     // A plant with a full store makes nothing, however long the ship waits for it (KOLONİ-1.1: a natural run waited 1.000 days).
-    const plants = miss.some(([x]) => (PRODUCTS as readonly string[]).includes(x)) ? home.sectors.filter((q) => q.owner === st.id && (q.buildings.refinery || q.buildings.workshop || q.buildings.biolab)) : [];
+    const by = new Set(PROCESSES.filter((p) => miss.some(([x]) => x === p.out)).map((p) => p.facility));
+    const plants = home.sectors.filter((q) => q.owner === st.id && [...by].some((f) => q.buildings[f]));
     const full = plants.length > 0 && plants.every((q) => roomOf(st, home, col, placeOn(st, home, q.index), q.index) < 2);
-    say.wait(`malzeme bekleniyor: ${miss.map(([x, v]) => `${Math.ceil(v - handOf(col, x))} t ${MATERIAL_LABEL[x].toLocaleLowerCase('tr')}`).join(', ')}${full ? ' (tesisin deposunda yer yok: depo kurun veya stok azaltın)' : ''}`);
+    // Biomass is not ordered: a laboratory grows it out of food, liquid and carbon for the standing stock.
+    const dry = miss.some(([x]) => x === 'biomass') && (col.stock.carbon ?? 0) < 1;
+    say.wait(`malzeme bekleniyor: ${miss.map(([x, v]) => `${Math.ceil(v - handOf(col, x))} t ${MATERIAL_LABEL[x].toLocaleLowerCase('tr')}`).join(', ')}${full ? ' (tesisin deposunda yer yok: depo kurun veya stok azaltın)' : dry ? ' (laboratuvarın karbonu bitti: karbon çıkarın)' : ''}`);
   }
   return true;
 }
@@ -631,7 +638,9 @@ function away(state: GameState, st: PoliticalState, to: Body, u: Unit, r: Voyage
   const s = u.spaceflight!;
   const orbit = { type: 'orbit' as const, unitId: u.id, atTick: state.tick };
   if (s.ascentS !== undefined) return say.busy('kalkışta');
-  if (s.mission && !s.burn && !s.land && state.tick % 720 < 60 && s.mission.goal && s.mission.goal.body !== u.bodyId) {
+  // KOLONİ-1.1: round the target it is looked at every hour: a moon nobody knew of is seen only there, and it bends the way in. Before, eight
+  // settlers burnt up on a plan nobody looked at again.
+  if (s.mission?.goal && !s.burn && !s.land && (s.mission.goal.body === u.bodyId || state.tick % 720 < 60)) {
     const f = forecast(state, st, u, s.mission);
     if (f && f.result?.outcome !== 'done') return say.give({ ...orbit, op: 'cancel' }, 'yol bozuldu: yeniden hesaplanacak');
   }

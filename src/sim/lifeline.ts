@@ -52,6 +52,8 @@ export interface Lifeline {
   gap: number | null;
   /** What is short to live until then and SPARE_D longer. */
   lack: Larder;
+  /** What one more ship beside this one brings: as much as this supply trip itself, else as much as the next (null: none can go). */
+  each: Larder | null;
   /** The part the kits are kept up with: tonnes that will be there, and days from `fromD` until they stand still for want of the next. */
   care: { m: Material; have: number; days: number };
 }
@@ -141,5 +143,6 @@ export function lifelineOf(state: GameState, st: PoliticalState, home: Body, to:
     room, next, why: typeof p === 'string' && p !== 'gerekmez' ? p : null,
     gap: next && lasts !== null ? lasts - (next.arriveD - fromD) : null,
     lack: { food: short(day.food, stock.food, 50), liquid: short(day.liquid, stock.liquid, 10) },
+    each: trip?.job === 'supply' && trip.load.food > 0 && trip.load.liquid > 0 ? { food: trip.load.food, liquid: trip.load.liquid } : (next?.load ?? null),
   };
 }

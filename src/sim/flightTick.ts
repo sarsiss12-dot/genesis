@@ -147,6 +147,9 @@ function picture(state: GameState, st: PoliticalState, u: Unit, body: Body, s: S
   if (!st.sky || !st.known) return;
   const key = String(body.id);
   if (skyLevel(st, body) < 3) st.sky[key] = { ...st.sky[key], level: 3, progress: 0 };
+  // KOLONİ-1.1 (DEC-0156): inside the pull of another planet it sees that planet's moons as well: its way there leads among them. Those of a
+  // body people of its own look up from are found with an observatory, as before.
+  if (!st.life?.colonies.some((c) => c.bodyId === body.id)) for (const b of state.bodies) if (b.kind === 'moon' && b.orbit?.parentId === body.id && skyLevel(st, b) < 3) st.sky[String(b.id)] = { ...st.sky[String(b.id)], level: 3, progress: 0 };
   const n = body.sectors.length;
   if (!n || body.surfaceKind !== 'rocky' || u.altitudeKm > PICTURE_RADII * body.radiusKm) return;
   const at = sectorOf(wrapTurns(atan2Turns(s.position.y, s.position.x) - rotationAt(body, timeAt(state.tick + 1))), n);

@@ -14,6 +14,8 @@ import { lifelineOf, SPARE_D } from '../src/sim/lifeline';
 import { colonyOf } from '../src/sim/life';
 import { handOf, pairs, placeOn, put, roomOf, storeCap, sumOf, takeAny, tileStore } from '../src/sim/stores';
 import { liveSight, updateSeen } from '../src/sim/sight';
+import { skyLevel } from '../src/sim/sky';
+import { wellsOf } from '../src/sim/gravity';
 import { parkingKm } from '../src/sim/transfer';
 import type { Body, Unit } from '../src/sim/types';
 import { coverDays, ferryFor, laneD, lighter, roomyLoad, usualTrip, type Job, type VoyageLoad } from '../src/sim/voyages';
@@ -270,5 +272,68 @@ describe('a ship that waits for goods', () => {
     // The first hour orders the goods; the hours after that only wait.
     for (let h = 0; h < 6 && !/bekleniyor/.test(v().note ?? ''); h++) w.s.run(60);
     expect(v().note).toMatch(/malzeme bekleniyor.*tesisin deposunda yer yok/);
+  }, T);
+  it('biomass is no single order: the laboratory grows it from carbon, and the ship says when that is gone', () => {
+    const w = koloniYard({ style: 'biological', population: 50_000 });
+    order(w, 'settle', w.moon);
+    const v = () => w.st.voyages![0]!;
+    expect(v().cargo.biomass).toBeGreaterThan(0);
+    for (let h = 0; h < 48 && !/malzeme bekleniyor/.test(v().note ?? ''); h++) {
+      for (const m of ['biomass', 'carbon'] as const) if (handOf(w.col, m) > 0) takeAny(w.col, m, handOf(w.col, m));
+      w.s.run(60);
+    }
+    expect(v().note).toMatch(/malzeme bekleniyor.*biyokütle.*laboratuvarın karbonu bitti/i);
+    expect((w.col.finals ?? []).some((f) => f.material === 'biomass')).toBe(false);
+  }, T);
+});
+
+describe('coming in to a planet', () => {
+  it('a craft inside its pull sees its moons, and one still on its way in brakes under them and then goes down', () => {
+    const w = koloniYard({ seed: 's22', style: 'biological', population: 50_000 });
+    const to = planet(w).find((p) => p.name === 'Planet 2')!;
+    const moons = w.S.bodies.filter((b) => b.kind === 'moon' && b.orbit!.parentId === to.id);
+    expect(moons.length).toBeGreaterThan(0);
+    const f = ferryFor(w.S, w.st, w.body, to, 'supply', 'biological', { ...NONE, food: 400, liquid: 150 }, undefined, true);
+    if (typeof f === 'string') throw new Error(f);
+    put(w.col, tileStore(w.st, w.body, w.col, w.at.index), 'composite', 60);
+    const craft = w.ship('sp_supply', f.size);
+    w.must({ ...w.base, op: 'launch', craft: craft.id });
+    w.until(() => w.flying().length > 0, 300);
+    const u = w.unit();
+    w.until(() => u.spaceflight!.ascentS === undefined, 10);
+    // Declared: the way between the planets is left out; the craft is put before the target as it would come in, most of its
+    // propellant used, and its moons are unknown.
+    const well = wellsOf(w.S.bodies).by.get(to.id)!;
+    const [r, low, far] = [0.5 * well.soiKm, well.env.atmosphereTopKm + 150, 5.5];
+    const v = Math.sqrt(far * far + (2 * well.gm) / r);
+    const side = (low * Math.sqrt(far * far + (2 * well.gm) / low)) / r;
+    const there = () => w.S.units.find((x) => x.id === u.id)!;
+    there().bodyId = to.id;
+    there().spaceflight = { ...there().spaceflight!, fuelKg: 9000, position: { x: r, y: 0 }, velocity: { x: -Math.sqrt(v * v - side * side), y: side } };
+    for (const m of moons) delete w.st.sky![String(m.id)];
+    expect(moons.every((m) => skyLevel(w.st, m) < 3)).toBe(true);
+    w.s.run(60);
+    expect(moons.every((m) => skyLevel(w.st, m) >= 3)).toBe(true);
+    const p = planFor(w.S, w.st.id, u.id, { body: to.id, op: 'land', altitudeKm: parkingKm(to), sector: f.sector!, also: to.sectors.map((q) => q.index) });
+    if (!p.ok) throw new Error(p.reason);
+    expect(p.legs.map((l) => l.kind)).toEqual(['capture', 'entry']);
+    w.must({ type: 'orbit', unitId: u.id, atTick: w.S.tick, op: 'mission', nodes: p.nodes, goal: p.goal, risk: true } as Command);
+    w.until(() => !!there().spaceflight!.landed || !!there().spaceflight!.impact, Math.ceil(p.totalS / 3600) + 200);
+    expect(there().spaceflight!.landed).toBeTruthy();
+    expect(there().spaceflight!.impact).toBeFalsy();
+  }, T);
+});
+
+describe('ships to a moon', () => {
+  it('one that gets there with next to nothing left is passed over for a larger one', () => {
+    const w = koloniYard({ seed: 's11', population: 50_000 });
+    let seen = 0;
+    for (let h = 0; h < 40 * 97; h += 97) {
+      const f = ferryFor({ ...w.S, tick: w.S.tick + h * 60 }, w.st, w.body, w.moon, 'supply', w.style, { ...NONE, cargo: { silicate: 5 } });
+      if (typeof f === 'string') continue;
+      seen++;
+      expect(f.leftKg).toBeGreaterThan(100);
+    }
+    expect(seen).toBeGreaterThan(30);
   }, T);
 });

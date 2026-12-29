@@ -28,8 +28,8 @@ const line = (p: HTMLElement, cls: string, text: string, role: string): HTMLElem
   e.dataset.role = role;
   return e;
 };
-/** Ships like the next one that it takes to bring what is short. */
-const ships = (l: Lifeline): number => (l.next ? Math.max(1, Math.ceil(Math.max(l.lack.food / Math.max(1, l.next.load.food), l.lack.liquid / Math.max(1, l.next.load.liquid)))) : 0);
+/** Ships that it takes to bring what is short, each with what one can carry in that window. */
+export const shipsFor = (l: Lifeline): number => (l.each ? Math.max(1, Math.ceil(Math.max(l.lack.food / Math.max(1, l.each.food), l.lack.liquid / Math.max(1, l.each.liquid)))) : 0);
 
 /** The stock, how fast it goes, when the ship after this one can be there at the earliest, and whether that is in time. */
 export function renderLifeline(box: HTMLElement, l: Lifeline, on: 'settle' | 'supply' | 'now'): void {
@@ -48,7 +48,7 @@ export function renderLifeline(box: HTMLElement, l: Lifeline, on: 'settle' | 'su
   if (l.lasts === null) return;
   if (l.next) {
     line(s, 'hint', `${on === 'now' ? 'Şimdi hazırlanan bir ikmal' : 'Bundan sonraki ikmal'} en erken ${days(l.next.goD)} sonra kalkar, ${days(l.next.arriveD)} sonra varır (bugünkü hesap, söz değildir)`, 'life-next');
-    if (l.gap! < 0) line(s, 'vp-warn', `⚠ Stok ondan ${days(-l.gap!)} önce biter. Köprü için ${both(l.lack)} daha gerekir: ${on === 'now' ? '' : 'aynı pencereye '}~${ships(l)} ikmal gemisi${on === 'settle' ? '. Yerleşimcilerle birlikte hazırlayın' : ''}`, 'life-gap');
+    if (l.gap! < 0) line(s, 'vp-warn', `⚠ Stok ondan ${days(-l.gap!)} önce biter. Köprü için ${both(l.lack)} daha gerekir: ${on === 'now' ? '' : 'aynı pencereye '}~${shipsFor(l)} ikmal gemisi${on === 'settle' ? '. Yerleşimcilerle birlikte hazırlayın' : ''}`, 'life-gap');
     else line(s, 'sp-ok', `✓ Stok ona yeter: ${days(l.gap!)} pay kalır`, 'life-gap');
   } else line(s, 'vp-warn', `⚠ Bundan sonra oraya ikmal yolu bulunamadı: ${l.why ?? 'bilinmiyor'}. Orada üretilmeyen besin ve sıvı bitince insanlar yaşayamaz.`, 'life-none');
 }
