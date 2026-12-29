@@ -1031,6 +1031,11 @@ function applyColonyHour(state: GameState, st: PoliticalState, col: Colony, even
   const liquid = stock(col.liquid, f.liquidProd, need ? need[1] : f.liquidUse, f.liquidCap);
   col.food = food.next;
   col.liquid = liquid.next;
+  // A ration that was due and not there stays due: eight people need one only every few hours, and in between they are hungry all the same.
+  if (need && (food.deficit || liquid.deficit)) {
+    const left = col.sip ?? [0, 0];
+    col.sip = [food.deficit ? 23_999 : left[0], liquid.deficit ? 23_999 : left[1]];
+  }
 
   // Wild harvest and grazing remove real cover.
   for (const p of f.plan) {
