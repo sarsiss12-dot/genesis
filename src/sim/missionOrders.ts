@@ -248,12 +248,12 @@ export function recoverIssue(state: GameState, st: PoliticalState, unit: Unit): 
 
 export type Return = { ok: true; needKms: number; leftKms: number; hours: number; /** Own sector it comes down on (absent: only back into an orbit). */ lands?: number } | { ok: false; reason: string };
 /** Own ground a craft can come home to through the air (null: it is not made for that, or there is none): where its load has room, its depot first, then the flattest. */
-export function homeSite(st: PoliticalState | undefined, s: Spaceflight, home: Body, loadT = 0): number | null {
+export function homeSite(st: PoliticalState | undefined, s: Spaceflight, home: Body, loadT = 0, only?: ReadonlySet<number>): number | null {
   if (!st || !s.kit?.shield || !(s.kit.chuteM2 > 0) || home.atmosphereKm <= 0) return null;
   const col = colonyOf(st, home.id);
   let best: { sector: number; mark: number } | null = null;
   for (const q of home.sectors) {
-    if (q.owner !== st.id || groundIssue(s, home, q.index)) continue;
+    if (q.owner !== st.id || (only && !only.has(q.index)) || groundIssue(s, home, q.index)) continue;
     const mark = restPlace(home, q.index).slope + ((q.buildings.storage ?? 0) || q.centre ? 0 : 1) + (loadT > 0 && col && clearRoom(st, home, col, q.index) < loadT ? 3 : 0) + (softKg(s, home, q.index) < s.dryKg ? 9 : 0);
     if (!best || mark < best.mark) best = { sector: q.index, mark };
   }

@@ -14,12 +14,13 @@ import { oreNeeds, plentyAtHome, type OreNeeds } from './oreSupply';
 import { flyFor, forecast, groundSeen, homeSite, liftoffIssue, loadFor, planFor, recoverIssue, returnOf, softLoad } from './missionOrders';
 import { restPlace } from './landing';
 import { findBody, timeAt } from './orbit';
+import { roadsOf } from './haul';
 import { hasTech } from './researchState';
 import { skyLevel } from './sky';
 import { holdT, keepWh, lodesAt, mineIssue, nextScan, oreSigns, roomT, SCAN_H, tonnesIn, unsurveyed, type Lode } from './spaceMining';
 import type { Spaceflight } from './spaceflight';
 import { groundIssue, parkingKm, softKg } from './transfer';
-import type { Body, Colony, GameState, Id, PoliticalState, Resource, Unit } from './types';
+import type { Body, Colony, GameState, Id, PoliticalState, Resource, Unit, VehicleStyle } from './types';
 import { RESOURCES } from './types';
 import { handOf } from './stores';
 import { wantOf } from './economy';
@@ -351,6 +352,15 @@ function inYard(state: GameState, st: PoliticalState, home: Body, col: Colony, c
   say.give({ ...at, op: 'launch', craft: c.id }, 'dolum ve kalkış');
 }
 
+/** Own tiles from which a craft can be hauled to a facility of its kind, or null where that leaves none out (or there is no such facility). */
+export function nearShop(state: GameState, st: PoliticalState, home: Body, style: VehicleStyle): ReadonlySet<number> | null {
+  const own = home.sectors.filter((q) => q.owner === st.id).map((q) => q.index);
+  const shops = own.filter((i) => shopIssue(st, home, home.sectors[i], style) === null);
+  const roads = roadsOf(state, home, st.id);
+  const near = own.filter((i) => shops.some((x) => roads(i, x) !== null));
+  return near.length && near.length < own.length ? new Set(near) : null;
+}
+
 const hoursTo = (state: GameState, etaS: number): string => {
   const h = Math.max(0, (etaS - timeAt(state.tick)) / 3600);
   return h < 1 ? 'bir saatten az' : h < 48 ? `~${Math.round(h)} sa` : `~${Math.round(h / 24)} gün`;
@@ -379,14 +389,22 @@ function inFlight(state: GameState, st: PoliticalState, home: Body, to: Body, co
   }
   // Free in an orbit: home with a load, or out to the body.
   if (r.back) {
-    const site = r.site !== undefined && !groundIssue(s, home, r.site) ? r.site : homeSite(st, s, home, tonnesIn(u.craft!.cargo));
-    if (site === null) return say.wait(r.site !== undefined ? (groundIssue(s, home, r.site) ?? 'eve iniş yeri yok') : 'eve iniş yeri yok: ısı kalkanı, paraşüt, ayak ve uygun kendi karonuz gerekir', RETRY_H);
     // Any own ground will do that has room for the load; where none has, any at all.
     const load = tonnesIn(u.craft!.cargo);
     const fits = (i: number) => clearRoom(st, home, col, i) >= load;
     const soft = (i: number) => softKg(s, home, i) >= s.dryKg;
-    const also = home.sectors.filter((q) => q.owner === st.id && (fits(q.index) || !fits(site)) && (soft(q.index) || !soft(site))).map((q) => q.index);
-    const p = planFor(state, st.id, u.id, { body: home.id, op: 'land', altitudeKm: parkingKm(home), sector: site, ...(r.site === undefined ? { also } : {}) });
+    const down = (only?: ReadonlySet<number>) => {
+      const site = r.site !== undefined && !groundIssue(s, home, r.site) ? r.site : homeSite(st, s, home, load, only);
+      if (site === null) return null;
+      const also = home.sectors.filter((q) => q.owner === st.id && (!only || only.has(q.index)) && (fits(q.index) || !fits(site)) && (soft(q.index) || !soft(site))).map((q) => q.index);
+      return planFor(state, st.id, u.id, { body: home.id, op: 'land', altitudeKm: parkingKm(home), sector: site, ...(r.site === undefined ? { also } : {}) });
+    };
+    // ASTEROİT-1.1: first ground from which it can be hauled to a facility that renews its stage. One that came down on own ground cut
+    // off by a neighbour waited there for good. Where no such ground can be reached, any own ground, as before.
+    const near = r.site === undefined ? nearShop(state, st, home, u.craft!.look.style) : null;
+    const first = near && down(near);
+    const p = first?.ok ? first : down();
+    if (!p) return say.wait(r.site !== undefined ? (groundIssue(s, home, r.site) ?? 'eve iniş yeri yok') : 'eve iniş yeri yok: ısı kalkanı, paraşüt, ayak ve uygun kendi karonuz gerekir', RETRY_H);
     if (!p.ok) return say.wait(`dönüş: ${p.reason}`, RETRY_H);
     return say.give({ ...orbit, op: 'mission', nodes: p.nodes, goal: p.goal }, 'eve dönüyor');
   }

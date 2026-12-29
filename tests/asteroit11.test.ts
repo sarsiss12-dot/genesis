@@ -6,7 +6,7 @@ import { stoneSteps } from '../src/sim/aiSpace';
 import { abilityOf } from '../src/sim/missionFit';
 import { softLoad } from '../src/sim/missionOrders';
 import { HOME_T, homeOres, missingOres, oreNeeds, plentyAtHome, unreadOwn } from '../src/sim/oreSupply';
-import { pickLode, promise, worthIt } from '../src/sim/mineRuns';
+import { nearShop, pickLode, promise, worthIt } from '../src/sim/mineRuns';
 import { usualGrade } from '../src/sim/ores';
 import { createSave, loadSave } from '../src/persist/save';
 import { hashState } from '../src/sim/session';
@@ -229,5 +229,27 @@ describe('the cost of a trip and the comparison on the screen', () => {
       const a = abilityOf(w.s.state, w.st, w.body, { ...x, style: 'biological' }, w.stone, { load: true });
       expect(a.loadT ?? 0).toBeLessThanOrEqual(Math.max(0, soft));
     }
+  });
+});
+
+describe('the way home ends where the craft can go on', () => {
+  it('own ground cut off from every facility by a neighbour is left out; with nothing cut off, or no facility, nothing is', () => {
+    const w = stoneYard();
+    const { st, body, s } = at(w.s.state, w.stone.id);
+    const y = { s: s.state, st };
+    for (const q of body.sectors) {
+      q.owner = q.index < 6 ? y.st.id : null;
+      delete q.buildings.workshop;
+    }
+    expect(nearShop(y.s, y.st, body, 'mechanical')).toBeNull();
+    body.sectors[1]!.buildings.workshop = 1;
+    expect(nearShop(y.s, y.st, body, 'mechanical')).toBeNull();
+    // Tiles 10 and 11 are own too, with water on both sides that nobody owns and these people cannot build across.
+    for (const q of body.sectors) if (q.index >= 6) q.elevationM = body.seaLevelM! - 3000;
+    for (const i of [10, 11]) Object.assign(body.sectors[i]!, { owner: y.st.id, elevationM: body.seaLevelM! + 300 });
+    st.research!.done = st.research!.done.filter((t) => t !== 'A_AQUA_LIFE' && t !== 'A_LAND_LIFE');
+    expect([...nearShop(y.s, y.st, body, 'mechanical')!].sort((a, b) => a - b)).toEqual([0, 1, 2, 3, 4, 5]);
+    body.sectors[11]!.buildings.workshop = 1;
+    expect(nearShop(y.s, y.st, body, 'mechanical')).toBeNull();
   });
 });
