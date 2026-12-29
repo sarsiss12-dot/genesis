@@ -1,6 +1,6 @@
 {
-  "when": "2026-12-29T11:15:56.303Z",
-  "commit": "x",
+  "when": "2026-12-29T11:58:42.907Z",
+  "commit": "473557f",
   "parts": [
     "kol"
   ],
@@ -8,6 +8,11 @@
   "results": [
     {
       "name": "kol 640x360 karasal mekanik: without a place or a voyage the screen says so",
+      "ok": true,
+      "detail": "Ana gezegen dışında yerleşiminiz yok. Bir gemi insanları ve kiti fiziksel olarak götürür; kit kurulana kadar yerleşim sayılmaz."
+    },
+    {
+      "name": "kol 863x360 sucul biyo: without a place or a voyage the screen says so",
       "ok": true,
       "detail": "Ana gezegen dışında yerleşiminiz yok. Bir gemi insanları ve kiti fiziksel olarak götürür; kit kurulana kadar yerleşim sayılmaz."
     },
@@ -20,11 +25,6 @@
       "name": "kol 640x360 karasal mekanik: a supply trip needs somewhere to go",
       "ok": true,
       "detail": ""
-    },
-    {
-      "name": "kol 863x360 sucul biyo: without a place or a voyage the screen says so",
-      "ok": true,
-      "detail": "Ana gezegen dışında yerleşiminiz yok. Bir gemi insanları ve kiti fiziksel olarak götürür; kit kurulana kadar yerleşim sayılmaz."
     },
     {
       "name": "kol 640x360 karasal mekanik: what was chosen stays chosen while the game goes on",
@@ -47,11 +47,6 @@
       "detail": "{\"ok\":true,\"box\":[54,52,413,306],\"scroll\":0,\"small\":[]}"
     },
     {
-      "name": "kol 640x360 karasal mekanik: HUD 120%: the form fits, nothing is cut off at the side, every button can be hit",
-      "ok": true,
-      "detail": "{\"ok\":true,\"box\":[65,62,428,295],\"scroll\":0,\"small\":[]}"
-    },
-    {
       "name": "kol 863x360 sucul biyo: what builds and launches the ship is ordered from the same form when it is missing",
       "ok": true,
       "detail": ""
@@ -62,9 +57,9 @@
       "detail": ""
     },
     {
-      "name": "kol 640x360 karasal mekanik: two orders in one tap: the design and the voyage",
+      "name": "kol 640x360 karasal mekanik: HUD 120%: the form fits, nothing is cut off at the side, every button can be hit",
       "ok": true,
-      "detail": "✓ Yerleşim gemisi · yol ~12 sa · inişten sonra 5.509 kg itici kalır"
+      "detail": "{\"ok\":true,\"box\":[65,62,428,295],\"scroll\":0,\"small\":[]}"
     },
     {
       "name": "kol 863x360 sucul biyo: what was chosen stays chosen while the game goes on",
@@ -74,17 +69,22 @@
     {
       "name": "kol 863x360 sucul biyo: the trial answers in words",
       "ok": true,
-      "detail": "✓ Yerleşim gemisi · yol ~13 sa · inişten sonra 4.490 kg itici kalır"
+      "detail": "✓ Yerleşim gemisi · yol ~13 sa · inişten sonra 4.492 kg itici kalır"
     },
     {
-      "name": "kol 640x360 karasal mekanik: the settlement stands",
+      "name": "kol 640x360 karasal mekanik: two orders in one tap: the design and the voyage",
       "ok": true,
-      "detail": "[null,null]"
+      "detail": "✓ Yerleşim gemisi · yol ~12 sa · inişten sonra 5.509 kg itici kalır"
     },
     {
       "name": "kol 863x360 sucul biyo: HUD 70%: the form fits, nothing is cut off at the side, every button can be hit",
       "ok": true,
       "detail": "{\"ok\":true,\"box\":[38,36,323,322],\"scroll\":0,\"small\":[\"settle-job 99x21\",\"settle-job 148x21\",\"settle-job 129x21\",\"settle-target 44x21\",\"settle-target 46x21\",\"settle-sky 57x21\",\"settle-auto 63x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-folk-less 27x24\",\"settle-folk-more 27x24\",\"settle-food-less 27x24\",\"settle-food-more 27x24\",\"settle-liquid-less 27x24\",\"settle-liquid-more 27x24\",\"settle-cargo-biomass-less 27x24\",\"settle-cargo-biomass-more 27x24\",\"settle-try 56x21\",\"undefined 115x21\",\"undefined 51x21\",\"undefined 52x21\",\"undefined 68x21\",\"settle-start 67x21\",\"settle-close 45x21\"]}"
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: the settlement stands",
+      "ok": true,
+      "detail": "[null,null]"
     },
     {
       "name": "kol 863x360 sucul biyo: HUD 100%: the form fits, nothing is cut off at the side, every button can be hit",
@@ -97,14 +97,14 @@
       "detail": "{\"ok\":true,\"box\":[65,62,544,295],\"scroll\":0,\"small\":[]}"
     },
     {
-      "name": "kol 640x360 karasal mekanik: the outpost stands, with nobody in it",
-      "ok": true,
-      "detail": "✓ Maden karakolu gemisi · yol ~3,2 gün · inişten sonra 1.674 kg itici kalır"
-    },
-    {
       "name": "kol 863x360 sucul biyo: two orders in one tap: the design and the voyage",
       "ok": true,
-      "detail": "✓ Yerleşim gemisi · yol ~13 sa · inişten sonra 4.490 kg itici kalır"
+      "detail": "✓ Yerleşim gemisi · yol ~13 sa · inişten sonra 4.492 kg itici kalır"
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: the outpost stands, with nobody in it",
+      "ok": true,
+      "detail": "✓ Maden karakolu gemisi · yol ~3,2 gün · inişten sonra 1.673 kg itici kalır"
     },
     {
       "name": "kol 640x360 karasal mekanik: both places have a card; the outpost says it has nobody",
@@ -122,14 +122,14 @@
       "detail": "{\"ok\":true,\"box\":[54,52,413,306],\"scroll\":0,\"small\":[]}"
     },
     {
-      "name": "kol 640x360 karasal mekanik: HUD 120%: the cards fit and can be hit",
-      "ok": true,
-      "detail": "{\"ok\":true,\"box\":[65,62,428,295],\"scroll\":0,\"small\":[]}"
-    },
-    {
       "name": "kol 863x360 sucul biyo: the settlement stands",
       "ok": true,
       "detail": "[null,null]"
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: HUD 120%: the cards fit and can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[65,62,428,295],\"scroll\":0,\"small\":[]}"
     },
     {
       "name": "kol 640x360 karasal mekanik: the drill is stopped by a tap and says so",
@@ -147,9 +147,34 @@
       "detail": "[\"Home\",\"Home I\",\"EY-365\"]"
     },
     {
+      "name": "kol 640x360 karasal mekanik: the tile card has the orders of the kit",
+      "ok": true,
+      "detail": "EY-365 · s3 Kilitli gövde küçük: sektör yayı ~11 km İnşa yuva 2 boş Kilitli gövde küçük: sektör yayı ~11 km Yerel depo: 1/60 t Katalog ▸ Karo ayrıntıları Yörüngeden belirti: s3 derinde orta. Türü ve miktarı yerinde okunur. İnsansız karakol kiti · s3 kazı: hazırlanıyor Kazıyı durdur Bırakmayı onayla "
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: a free tile tells whether people could live there",
+      "ok": true,
+      "detail": "Kapalı habitatla yaşanır Yüzey: ova Eğim: %0 Cevher: belirti var, türü okunmadı"
+    },
+    {
       "name": "kol 863x360 sucul biyo: the outpost stands, with nobody in it",
       "ok": true,
-      "detail": "✓ Maden karakolu gemisi · yol ~3,4 gün · inişten sonra 1.124 kg itici kalır"
+      "detail": "✓ Maden karakolu gemisi · yol ~3,4 gün · inişten sonra 1.123 kg itici kalır"
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: a supply voyage is on its way",
+      "ok": true,
+      "detail": "yolcusuz · 100 tayın · 50 sıvı · yer: araç seçer"
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: an order can be taken back before it leaves",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: no page error",
+      "ok": true,
+      "detail": ""
     },
     {
       "name": "kol 863x360 sucul biyo: both places have a card; the outpost says it has nobody",
@@ -162,19 +187,9 @@
       "detail": "{\"ok\":true,\"box\":[38,36,323,322],\"scroll\":0,\"small\":[\"settle-back 41x21\",\"colony-go 62x21\",\"colony-supply 76x21\",\"camp-toggle 70x21\",\"camp-leave 67x21\",\"colony-go 62x21\",\"colony-supply 76x21\",\"camp-toggle 70x21\",\"camp-leave 67x21\",\"settle-new 63x21\"]}"
     },
     {
-      "name": "kol 640x360 karasal mekanik: the tile card has the orders of the kit",
-      "ok": true,
-      "detail": "EY-365 · s3 Kilitli gövde küçük: sektör yayı ~11 km İnşa yuva 2 boş Kilitli gövde küçük: sektör yayı ~11 km Yerel depo: 1/60 t Katalog ▸ Karo ayrıntıları Yörüngeden belirti: s3 derinde orta. Türü ve miktarı yerinde okunur. İnsansız karakol kiti · s3 kazı: hazırlanıyor Kazıyı durdur Bırakmayı onayla "
-    },
-    {
       "name": "kol 863x360 sucul biyo: HUD 100%: the cards fit and can be hit",
       "ok": true,
       "detail": "{\"ok\":true,\"box\":[54,52,460,306],\"scroll\":0,\"small\":[]}"
-    },
-    {
-      "name": "kol 640x360 karasal mekanik: a free tile tells whether people could live there",
-      "ok": true,
-      "detail": "Kapalı habitatla yaşanır Yüzey: ova Eğim: %0 Cevher: belirti var, türü okunmadı"
     },
     {
       "name": "kol 863x360 sucul biyo: HUD 120%: the cards fit and can be hit",
@@ -187,22 +202,7 @@
       "detail": "kazı durduruldu"
     },
     {
-      "name": "kol 640x360 karasal mekanik: a supply voyage is on its way",
-      "ok": true,
-      "detail": "yolcusuz · 100 tayın · 50 sıvı · yer: araç seçer"
-    },
-    {
       "name": "kol 863x360 sucul biyo: giving a tile up asks twice",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "name": "kol 640x360 karasal mekanik: an order can be taken back before it leaves",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "name": "kol 640x360 karasal mekanik: no page error",
       "ok": true,
       "detail": ""
     },

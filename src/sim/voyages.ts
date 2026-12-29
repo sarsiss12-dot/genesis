@@ -35,8 +35,9 @@ export type Job = 'settle' | 'post' | 'supply';
 export const JOB_LABEL: Record<Job, string> = { settle: 'Yerleşim', post: 'Maden karakolu', supply: 'İkmal' };
 export const VOYAGES_MAX = 4;
 const RETRY_H = 6;
-/** To another planet the sky changes slowly and the reckoning is long: asked again once a day, or after an eighth of a longer wait. */
-const SLOW_H = 24;
+/** To another planet the sky changes slowly and the reckoning is long: asked again after an eighth of a long wait, and as often as for a moon in the last month. */
+const SLOW_H = 12;
+const NEAR_H = 30 * 24;
 
 export interface VoyageLoad extends Larder {
   folk: number;
@@ -370,7 +371,7 @@ function atHome(state: GameState, st: PoliticalState, home: Body, to: Body, col:
     const a = look(site);
     const bad = [a.home, a.orbit, a.land].find((l) => !l || !l.ok);
     if (bad || !a.land) return say.wait(`yol: ${bad && !bad.ok ? bad.why : 'hesaplanamadı'}`, to.orbit?.parentId === home.id ? RETRY_H : SLOW_H);
-    if ((a.waitH ?? 0) > WINDOW_H) return say.wait(`uygun yörünge penceresi bekleniyor: ~${Math.ceil((a.waitH! - WINDOW_H) / 24)} gün`, Math.min(Math.max(SLOW_H, (a.waitH! - WINDOW_H) / 8), a.waitH! - WINDOW_H + 1));
+    if ((a.waitH ?? 0) > WINDOW_H) return say.wait(`uygun yörünge penceresi bekleniyor: ~${Math.ceil((a.waitH! - WINDOW_H) / 24)} gün`, a.waitH! < NEAR_H ? RETRY_H : (a.waitH! - WINDOW_H) / 8);
     const days = roadDays(a);
     if (r.folk && days > 0.95 * lifeDaysOf(c.kit!.lifeDays, r.folk, r)) return say.wait(`yol ~${Math.ceil(days)} gün: yaşam desteği yetmiyor`, RETRY_H);
     if (r.folk && powerHours(state, spaceStats(c.craft!.look), home, to) < 24 * days + 12) return say.wait(`yol ~${Math.ceil(days)} gün: araçtaki elektrik yetmiyor`, RETRY_H);
