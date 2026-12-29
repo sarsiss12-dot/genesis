@@ -1212,3 +1212,28 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Sorun:** araç kendi karosuna, ama ekibin geçemediği zeminin ötesine inebiliyordu. Atölyeye taşınamadığı için kademesini yenileyemiyor ve süresiz bekliyordu (`w125`, 1.631 saat).
 - **Karar:** görev, önce atölyesine ulaşılabilen karolara iniş yolu arar. Öyle bir yol yoksa eskisi gibi herhangi bir uygun karoya iner. Oyuncu iniş karosunu seçtiyse seçimi geçerlidir.
 - **Kanıt:** `tests/asteroit11.test.ts`, `bench/ast11/E/no-target.jsonl`.
+
+## DEC-0150 · 2026-12-29 · KABUL — Yaşanabilirlik ve kapalı kit (KOLONİ-1)
+
+- **Sorun:** ev dışındaki gövdelerin neredeyse hiçbiri açık havada yaşamaya uygun değil. Ölçülen dört tohumda bütün uydular havasız, uygun gezegen en çok bir tane.
+- **Karar:** hedefin uygunluğu dörde ayrılır: doğal, kapalı kitle, uygun değil, bilinmiyor. Hüküm yalnız devletin ölçtüğü yörünge, okuduğu ışık ve haritaladığı zeminden çıkar. Kapalı kit dışarıyı ve türü değiştirmez; elektriği oldukça belli sayıda kişiyi barındırır.
+- **Uzaktan ölçüm payı:** uzaktan sıcaklık ±5 K okunur. Kitin sınırına düşen dünya "bilinmiyor" sayılır; konak oraya insan göndermeyi reddeder, önce sonda ister. (`k4`: gerçek 421 K, 420 okunuyordu, kit sınırı 420; 8 kişi inemeden bekledi.)
+- **Yaşam desteği gerçek:** batarya önce yaşama gider, gece payı ayrılır. Kumanya bitince sağlık düşer ve insanlar ölür; küçük nüfusta ödenmeyen öğün borç kalır.
+- **Kanıt:** `tests/koloni1a.test.ts` – `koloni1g.test.ts`, [KOLONI-1 raporu](reports/KOLONI-1.md).
+
+## DEC-0151 · 2026-12-29 · KABUL — Yerleşim yalnız taşınan kitle kurulur (KOLONİ-1)
+
+- **Karar:** kişi, kumanya, sıvı ve malzeme tersanede ayrılır, araç kalkınca evin defterinden düşer, yolda aracın içindedir. İniş yerleşim değildir. Karo, kit gerçek iş-saat ve elektrikle kurulduğunda devletin olur. Başlangıç hediyesi, 72 saatlik kuruluş payı ya da uzaktan claim yoktur.
+- Devlet başına, gövde başına tek koloni defteri vardır. Hiçbir stok gövdeler arasında paylaşılmaz.
+- Dört kit var: mekanik ve biyoorganik yerleşim kiti (8 kişi), mekanik ve biyoorganik insansız karakol kiti. İnsansız kit otonom kontrol için asteroit teknolojisini (`C_ASTEROID`) ister; doğum, işçi ve araştırma vermez.
+- Karakol matkabı gövdenin aynı damarından düşer; saatlik tavan araçla ortaktır.
+- **Terk (geçici açık karar):** bırakılan karo sahipsiz kalır, oradaki mal kayıp yazılır, kimseye geçmez. Hasar, enerji kaybı ya da ölüm sahipliği değiştirmez; tesis durur. El koyma savaş paketine bırakıldı.
+- **Alternatif:** inişle anında sahiplik (reddedildi: bedelsiz genişleme), gövdenin tamamını almak (reddedildi: karo sahipliği kuralını bozar).
+
+## DEC-0152 · 2026-12-29 · KABUL — Tek sefer emri, pencere ve önden giden ikmal (KOLONİ-1)
+
+- **Karar:** oyuncu ve YZ aynı `voyage` emrini verir; yapımdan boşaltmaya kadar her adımı emir yürütür. Gemi tek yöndür, çünkü orada itici doldurulamaz.
+- **Pencere:** gemi pencere yakınken, ya da yolcuları rahat yaşayacaksa iki hafta kala kalkar. Uzak pencereye en geç beş günde bir bakılır. (`s2` eski kuralla açık pencereyi uyuyarak kaçırdı.)
+- **Önden ikmal:** yerleşimci yoldayken o gövdeye ikmal emredilebilir. İkmal yerleşimcilerden sonra kalkar, erken varırsa yörüngede bekler. Bunun için dairesel yörünge ve 0,4 km/s iniş yedeği ister. Gerekçe: gezegenler arası pencere yaklaşık yılda bir açılıyor, yol 140 – 155 gün sürüyor; yerleşim kurulduktan sonra emredilen ikmal kumanya bittikten sonra varıyordu.
+- Yaşayan araç kendi kumanyası bitince ambardaki tayınla beslenir (6 kişi kadar yer).
+- **YZ:** yalnız büyüme stratejisi yerleşir; evde bolluk, ölçülmüş hedef ve önceden uçulan yol ister. Kimse zorla kolonileştirilmez.

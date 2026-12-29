@@ -74,7 +74,8 @@ for (const seed of (e.AI_SEEDS ?? '').split(',').filter(Boolean))
     let sum = 0;
     all.forEach((x, i) => {
       const r = rows[i]!;
-      const hold = s.state.units.filter((u) => u.owner === x.st.id).reduce((a, u) => a + tonnesIn(u.craft?.cargo), 0) + (x.st.life?.colonies ?? []).reduce((a, c) => a + (c.yard?.ready ?? []).reduce((q, y) => q + tonnesIn(y.craft?.cargo), 0), 0);
+      // Only what lies in a miner: a ship for settlers (KOLONİ-1) carries goods of home.
+      const hold = s.state.units.filter((u) => u.owner === x.st.id && u.spaceflight?.kit?.drill).reduce((a, u) => a + tonnesIn(u.craft?.cargo), 0) + (x.st.life?.colonies ?? []).reduce((a, c) => a + (c.yard?.ready ?? []).filter((y) => y.kit?.drill).reduce((q, y) => q + tonnesIn(y.craft?.cargo), 0), 0);
       const brought = r.trips.reduce((a, [, t]) => a + Math.max(0, t), 0);
       const line = { seed, ...r, waits: Object.fromEntries(Object.entries(r.waits).sort((a, b) => b[1] - a[1]).slice(0, 6)), dug: before[i]! - total(x), along: extra(x), hold, brought, pop: x.home.sectors.reduce((a, q) => a + (q.owner === x.st.id ? q.population : 0), 0), slow: Math.round(slow), heavy, crises, done: x.st.research!.done.length };
       if (e.OUT) appendFileSync(e.OUT, `${JSON.stringify(line)}\n`);
