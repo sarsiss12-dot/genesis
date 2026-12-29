@@ -88,6 +88,18 @@ export function voyageErrors(v: unknown, state: GameState, owner: Id): string[] 
   });
 }
 
+/**
+ * Whether supplies may go there: it has a settlement, or its settlers are on their way. Between planets a window opens once in a year or
+ * so and the way takes months: whoever waits with the first supplies until the settlement stands sends them too late.
+ */
+export const supplied = (st: PoliticalState, to: Id): boolean => !!colonyOf(st, to) || !!st.voyages?.some((r) => r.to === to && r.job === 'settle');
+/** Supplies for settlers who are not there yet may have to wait for them in orbit: speed change (km/s) kept to come down from it. */
+const WAIT_KMS = 0.4;
+/** What keeps such a ship at home (null: nothing; it is no such ship, or it has enough). */
+function aheadIssue(st: PoliticalState, to: Body, job: Job, a: Ability): string | null {
+  if (job !== 'supply' || colonyOf(st, to.id) || !(to.atmosphereKm > 0)) return null;
+  return a.orbit?.ok && a.orbit.leftKms >= WAIT_KMS ? null : 'yerleşimciler kurulana dek yörüngede bekleyip inecek itici kalmıyor: daha az yük veya daha büyük araç gerekir';
+}
 const kitJob = (job: Job): 'home' | 'post' | null => (job === 'settle' ? 'home' : job === 'post' ? 'post' : null);
 export function voyageIssue(state: GameState, issuer: Id, cmd: VoyageCommand): string | null {
   const st = state.states.find((x) => x.id === issuer);
@@ -103,7 +115,7 @@ export function voyageIssue(state: GameState, issuer: Id, cmd: VoyageCommand): s
   const far = targetIssue(st, to, cmd.job);
   if (far) return far;
   if (cmd.sector !== undefined && !to.sectors[cmd.sector]) return 'hedef karo yok';
-  if (cmd.job === 'supply' && !colonyOf(st, to.id)) return 'orada yerleşiminiz yok: önce kurun';
+  if (cmd.job === 'supply' && !supplied(st, to.id)) return 'orada yerleşiminiz yok: önce kurun';
   const bp = latest(st.vehicles, cmd.bp);
   if (!bp || bp.cls !== 'space') return 'böyle bir uzay aracı tasarımı yok';
   const q = spaceStats(bp);
@@ -162,7 +174,9 @@ export function voyageSite(state: GameState, st: PoliticalState, to: Body, job: 
 function airTiles(state: GameState, st: PoliticalState, to: Body, job: Job, style: VehicleStyle, d: Pick<SpaceTemplate, 'parts' | 'mats' | 'pieces'>, sector?: number): { also?: number[] } {
   const want = kitJob(job);
   if (!(to.atmosphereKm > 0) || sector !== undefined) return {};
-  const list = want ? sites(state, st, to, kitOfStyle(style, want)).map((x) => x.sector) : to.sectors.filter((q) => q.owner === st.id).map((q) => q.index);
+  // Before the settlers are there, supplies are reckoned to where they may come down.
+  const own = want ? [] : to.sectors.filter((q) => q.owner === st.id).map((q) => q.index);
+  const list = want || !own.length ? sites(state, st, to, kitOfStyle(style, want ?? 'home')).map((x) => x.sector) : own;
   // What it stands on there: legs do not float.
   const s = { dryKg: spaceStats({ ...d, style }).dryKg, fuelKg: 0, kit: kitOf({ ...d, style }) } as Parameters<typeof groundIssue>[0];
   const also = list.filter((i) => !groundIssue(s, to, i));
@@ -248,6 +262,7 @@ export function ferryFor(state: GameState, st: PoliticalState, home: Body, to: B
     if (!a.home.ok) why = a.home.why;
     else if (!a.orbit?.ok) why = a.orbit?.why ?? why;
     else if (!a.land?.ok) why = a.land?.why ?? why;
+    else if (aheadIssue(st, to, job, a)) why = aheadIssue(st, to, job, a)!;
     else {
       const days = roadDays(a);
       const lasts = lifeDaysOf(q.lifeDays, load.folk, load);
@@ -386,7 +401,13 @@ function atHome(state: GameState, st: PoliticalState, home: Body, to: Body, col:
     if (r.folk * 4 > free) return say.wait('yolcu için boşta yeterli nüfus yok', RETRY_H);
     const site = r.sector ?? air.also?.[0] ?? landingSite(st, to);
     if (site === null) return say.wait('yüzeyi görülmedi: önce gözlem veya yörünge sondası haritalamalı', RETRY_H);
+    if (r.job === 'supply' && !colonyOf(st, to.id)) {
+      if (!supplied(st, to.id)) return say.wait('orada yerleşim yok, yolda yerleşimci de yok', RETRY_H);
+      if (!st.voyages!.some((x) => x.to === to.id && x.job === 'settle' && x.away)) return say.busy('hazır: yerleşimcilerin kalkışını bekliyor');
+    }
     const a = look(site);
+    const early = aheadIssue(st, to, r.job, a);
+    if (early && a.land?.ok) return say.wait(early, RETRY_H);
     const bad = [a.home, a.orbit, a.land].find((l) => !l || !l.ok);
     if (bad || !a.land) return say.wait(`yol: ${bad && !bad.ok ? bad.why : 'hesaplanamadı'}`, to.orbit?.parentId === home.id ? RETRY_H : SLOW_H);
     const lasts = r.folk ? lifeDaysOf(c.kit!.lifeDays, r.folk, r) : Infinity;
@@ -440,11 +461,12 @@ function away(state: GameState, st: PoliticalState, to: Body, u: Unit, r: Voyage
     return w && 'wait' in w && w.wait ? say.wait(w.wait) : say.busy('boşaltılıyor');
   }
   const altitudeKm = parkingKm(to);
+  const want0 = kitJob(r.job);
   const parked = u.bodyId === to.id && parkedAt(s, wellsOf(state.bodies).by.get(to.id)!, altitudeKm);
   /** Off to the target, unless its people would not live to see it: then it stays where it is and says so. */
   const depart = (): void => {
     let p = planFor(state, st.id, u.id, { body: to.id, op: 'orbit', altitudeKm });
-    if (!p.ok && s.kit?.shield) {
+    if (!p.ok && s.kit?.shield && (want0 || to.sectors.some((q) => q.owner === st.id))) {
       // No propellant for a round orbit there: the air brakes for nothing, on whichever of the good tiles the way comes down.
       const { also } = airTiles(state, st, to, r.job, u.craft!.look.style, u.craft!.look as never, r.sector);
       const list = (also ?? (r.sector === undefined ? [] : [r.sector])).filter((i) => !groundIssue(s, to, i));
@@ -460,7 +482,6 @@ function away(state: GameState, st: PoliticalState, to: Body, u: Unit, r: Voyage
     if (days < 0.97 * lasts) return say.give({ ...orbit, op: 'mission', nodes: p.nodes, goal: p.goal, risk: true }, `${to.name} yolunda`);
     say.wait(`yol ~${Math.ceil(days)} gün, yaşam desteği ${Math.floor(lasts)} gün: daha kısa bir yol bekleniyor`, RETRY_H);
   };
-  const want0 = kitJob(r.job);
   if (want0) {
     // First into orbit: from there it reads the ground and waits for the morning.
     if (!parked) {
@@ -479,6 +500,7 @@ function away(state: GameState, st: PoliticalState, to: Body, u: Unit, r: Voyage
       const no = looks.length && looks.every((x) => x.no) ? looks.find((x) => !/görülmedi/.test(x.no!))?.no : null;
       if (no) return say.wait(`uygun karo yok: ${no}`, RETRY_H);
     }
+    if (parked && !want0 && !to.sectors.some((q) => q.owner === st.id)) return supplied(st, to.id) ? say.busy('yörüngede yerleşimin kurulmasını bekliyor') : say.wait('yörüngede: orada yerleşim yok, yolda yerleşimci de yok', RETRY_H);
     if (parked) return say.busy(r.sector !== undefined ? 'seçilen karo inişe uygun değil: yörüngede bekliyor' : r.job === 'settle' ? 'uygun karoda sabahı bekliyor' : 'yörüngeden zemin haritalanıyor');
     return depart();
   }
@@ -500,7 +522,8 @@ export function usualLoad(state: GameState, st: PoliticalState, to: Body, job: J
     return moon ? { folk: 8, food: 200, liquid: 100, cargo: { [spare]: 3 } } : { folk: 8, food: 800, liquid: 200, cargo: { [spare]: 1 } };
   }
   const col = colonyOf(st, to.id);
-  if (!col) return { folk: 0, food: 0, liquid: 0, cargo: {} };
+  // For settlers still on their way: rations for eight for half a year and a spare part.
+  if (!col) return { folk: 0, food: 1200, liquid: 200, cargo: { [spare]: 1 } };
   const s = supplyOf(state, st, to, col);
   const gap = (room: number, have: number) => Math.max(0, Math.floor((room - have) / 100) * 100);
   let left = holdKg;

@@ -19,7 +19,7 @@ import { spaceStats } from '../sim/spaceDesign';
 import { handOf, pairs } from '../sim/stores';
 import type { Body, Colony, GameState, Id, Material, PoliticalState, Resource, Unit } from '../sim/types';
 import { allDesigns, styleOf } from '../sim/vehicles';
-import { FERRY, ferryFor, JOB_LABEL, lifeDaysOf, usualLoad, usualTrip, VOYAGES_MAX, type FerryFit, type Job, type Voyage, type VoyageLoad } from '../sim/voyages';
+import { FERRY, ferryFor, JOB_LABEL, lifeDaysOf, usualLoad, supplied, usualTrip, VOYAGES_MAX, type FerryFit, type Job, type Voyage, type VoyageLoad } from '../sim/voyages';
 import { costRow, goTo, techLink, techLinks } from './materialLink';
 import { campName, campText, colonyView, loadText } from './settleView';
 import { buildRow, type SpaceCtx } from './spacePanel';
@@ -199,7 +199,7 @@ function form(s: HTMLElement, c: SpaceCtx, st: PoliticalState, home: Body, col: 
     const b = button(jobs, `${JOB_LABEL[j]}: ${what}`, `${JOB_LABEL[j]} seferi`, () => {
       if (ui.job !== j) Object.assign(ui, { job: j, to: null, sector: null, load: null, trial: null });
       again();
-    }, 'settle-job', j === 'supply' && st.life!.colonies.length < 2 ? 'önce bir yerleşim veya karakol gerekir' : null);
+    }, 'settle-job', j === 'supply' && !state.bodies.some((b) => b.id !== col.bodyId && supplied(st, b.id)) ? 'önce bir yerleşim veya karakol gerekir' : null);
     b.dataset.job = j;
     chosen(b, ui.job === j);
   }
@@ -216,7 +216,7 @@ function form(s: HTMLElement, c: SpaceCtx, st: PoliticalState, home: Body, col: 
 
   // 2: where to. Nothing is said of a body that was not measured or read.
   const near = (b: Body) => (b.orbit?.parentId === home.id ? 0 : b.orbit?.parentId === home.orbit?.parentId ? 1 : 2);
-  const all = state.bodies.filter((b) => b.id !== home.id && !targetIssue(st, b, ui.job) && (ui.job === 'supply' ? colonyOf(st, b.id) && b.id !== col.bodyId : true))
+  const all = state.bodies.filter((b) => b.id !== home.id && !targetIssue(st, b, ui.job) && (ui.job === 'supply' ? supplied(st, b.id) && b.id !== col.bodyId : true))
     .sort((a, b) => near(a) - near(b) || a.orbit!.radiusKm - b.orbit!.radiusKm || a.id - b.id);
   if (ui.to !== null && !all.some((b) => b.id === ui.to)) ui.to = null;
   head(2, 'Hedef', ui.to !== null);
@@ -354,6 +354,8 @@ function plan(s: HTMLElement, c: SpaceCtx, st: PoliticalState, home: Body, col: 
   } else p(`Evden: ${packText(load)}`, 'settle-from');
   const there = colonyOf(st, to.id);
   p(there ? `Orada bugün: ${num(there.food)} tayın, ${num(there.liquid)} sıvı${pairs(load.cargo).map(([m]) => `, ${num(handOf(there, m))} t ${low(m)}`).join('')}` : 'Orada bugün: hiçbir şey yok', 'settle-there');
+  if (!there && ui.job === 'supply') p('Yerleşimciler henüz yolda: bu araç onlardan sonra kalkar, erken varırsa yörüngede bekler.', 'settle-ahead');
+  else if (load.folk && to.orbit?.parentId !== home.id) p('Başka gezegene pencere seyrek açılır: ilk ikmali sefer başlar başlamaz, aynı pencere için hazırlayın.', 'settle-ahead', 'vp-warn');
   const f = campFig(kitPart(look) ?? undefined);
   if (f) p(`Kurulum: ${num(f.work)} iş-saat; robotlar${load.folk ? ` ve ${load.folk} kişi` : ''} ile en az ${span(f.work / (f.hands + load.folk))}, enerji azsa daha uzun`, 'settle-setup');
   costRow(box, `Gemi (${num(q.work)} iş-saat, ${num(q.tankKg / 1000)} t itici)`, q.cost, col.stock, 'settle-cost');

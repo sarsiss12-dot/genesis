@@ -2,7 +2,8 @@
  * KOLONİ-1: settlements from an ordinary start. Nothing is given: no technology, stock, craft, people, map or deposit. The orders are
  * those a player has on the screen (one voyage order for each trip); the hours are the economy's.
  * KOL_CASES picks cases (profile-style-people-seed), KOL_PLAN the trips in order (settle, planet, supply, post, mine), KOL_DAYS the
- * length, KOL_AFTER the days it goes on after the last trip, KOL_OUT writes a line per run, KOL_REPLAY replays the log.
+ * length, KOL_AFTER the days it goes on after the last trip, KOL_OUT writes a line per run, KOL_REPLAY replays the log, KOL_FOLLOW
+ * orders so many supply trips as soon as settlers for another planet are ordered (for the same window).
  */
 import { appendFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -71,6 +72,10 @@ describe('KOLONİ-1 natural settlements', () => {
     const others = S.bodies.filter((b) => b.kind === 'planet' && b.id !== body.id && b.orbit?.parentId === body.orbit?.parentId);
     let step = 0;
     let to: Body | null = null;
+    let follow: { to: Body; left: number; bp: number | null; load: VoyageLoad | null } | null = null;
+    const ahead: unknown[] = [];
+    const far: string[] = [];
+    const seen = new Map<number, string>();
     let bp: number | null = null;
     let sent = false;
     let ended = '';
@@ -157,7 +162,7 @@ describe('KOLONİ-1 natural settlements', () => {
           }
         } else if (!sent && bp !== null && to && job !== 'mine') {
           const kind2: Job = job === 'planet' ? 'settle' : (job as Job);
-          if (send({ type: 'voyage', op: 'start', job: kind2, from: body.id, to: to.id, bp, ...(trips.at(-1)!.load as VoyageLoad), risk: true })) sent = true;
+          if (send({ type: 'voyage', op: 'start', job: kind2, from: body.id, to: to.id, bp, ...(trips.at(-1)!.load as VoyageLoad), risk: true })) { sent = true; if (job === 'planet') follow = { to, left: Number(e.KOL_FOLLOW ?? 0), bp: null, load: null }; }
           else if (h % 48 === 47) bp = null;
         } else if (!sent && bp !== null && to) {
           const ready = col.yard?.ready.find((c) => c.craft?.bp === bp);
@@ -166,6 +171,20 @@ describe('KOLONİ-1 natural settlements', () => {
           if (h % 6 === 0) for (const [m, t] of Object.entries(order?.cost ?? {}) as [Material, number][]) if ((col.stock[m] ?? 0) < t && !(col.finals ?? []).some((f) => f.material === m)) send({ type: 'final', op: 'add', bodyId: body.id, material: m, count: t });
           if (ready && send({ type: 'run', op: 'start', craft: ready.id, from: body.id, to: to.id, minT: 1 })) { sent = true; trips.push({ job, to: to.name, kind: to.kind, ordered: h }); }
         }
+        // For settlers on another planet the first supplies are made ready for the same window.
+        if (follow?.left && h % 24 === 0) {
+          if (follow.bp === null) {
+            const trip = usualTrip(S, st, body, follow.to, 'supply', style);
+            if (typeof trip === 'string') wait(`follow: ${trip}`);
+            else {
+              const { t, size, hours } = trip.fit;
+              const id = st.vehicles!.nextId;
+              if (send({ type: 'vehicle', op: 'design', name: `İkmal ${size}`, cls: 'space', role: 'scout', parts: { ...t.parts }, ...(t.mats ? { mats: { ...t.mats } } : {}), tpl: t.id, ...(t.pieces ? { pieces: structuredClone(t.pieces) } : {}) })) Object.assign(follow, { bp: id, load: trip.load });
+              ahead.push({ size, hours: Math.round(hours), load: trip.load, ordered: h });
+            }
+          } else if (send({ type: 'voyage', op: 'start', job: 'supply', from: body.id, to: follow.to.id, bp: follow.bp, ...follow.load!, risk: true })) follow.left--;
+        }
+        for (const x of st.voyages ?? []) if (follow && x.job === 'supply') { const plain = `${x.id}: ${(x.note ?? '').replace(/\d+([.,]\d+)?/g, '#')}`; if (plain !== seen.get(x.id)) { seen.set(x.id, plain); far.push(`${h}: #${x.id} ${x.note}`); } }
         // In the settlement: the first things a player orders there, once it stands.
         if (h % 24 === 0) for (const c of st.life!.colonies) if (c !== col && !c.orders.length) {
           const b = S.bodies.find((x) => x.id === c.bodyId)!;
@@ -194,7 +213,8 @@ describe('KOLONİ-1 natural settlements', () => {
             const rank = sites(S, st, b, kitOfStyle(style, x.kind === 'post' ? 'post' : 'home')).slice(0, 5).map((q) => [q.sector, q.sign, q.ores.map((o) => o.res)]);
             notes.push(`${h}: s${x.sector} seçildi; bilinen en iyiler ${JSON.stringify(rank)}; gerçekte yüzey cevherli ${JSON.stringify([...new Set((b.veins ?? []).filter((v) => v.layer === 'surface').flatMap((v) => v.sectors))].sort((p, q) => p - q))}/${b.sectors.length}`);
           }
-          if (x.type === 'voyage' && x.stateId === st.id) { Object.assign(trips.at(-1)!, { [x.what]: h }); if (x.what === 'lost') { ended = `lost ${x.job}`; notes.push(JSON.stringify(S.units.filter((u) => u.owner === st.id && u.spaceflight).map((u) => [u.id, u.bodyId, u.spaceflight!.landed, u.spaceflight!.life, u.spaceflight!.powerWh, u.spaceflight!.impact, u.spaceflight!.kit?.folk, u.craft?.work])), kept.join(' ')); } else { step++; sent = false; bp = null; } }
+          if (x.type === 'voyage' && x.stateId === st.id && follow && x.job === 'supply') far.push(`${h}: * ${x.what}`);
+          else if (x.type === 'voyage' && x.stateId === st.id) { Object.assign(trips.at(-1)!, { [x.what]: h }); if (x.what === 'lost') { ended = `lost ${x.job}`; notes.push(JSON.stringify(S.units.filter((u) => u.owner === st.id && u.spaceflight).map((u) => [u.id, u.bodyId, u.spaceflight!.landed, u.spaceflight!.life, u.spaceflight!.powerWh, u.spaceflight!.impact, u.spaceflight!.kit?.folk, u.craft?.work])), kept.join(' ')); } else { step++; sent = false; bp = null; } }
           if (x.type === 'mineRun' && x.stateId === st.id) { if (x.what === 'delivered') Object.assign(trips.at(-1)!, { delivered: h, t: x.t }); else { step++; sent = false; bp = null; if (x.what === 'lost') ended = 'lost miner'; } }
           if (x.type === 'settle' && x.stateId === st.id) notes.push(`${h}: * ${x.what} ${S.bodies.find((b) => b.id === x.body)?.name}`);
         }
@@ -211,7 +231,7 @@ describe('KOLONİ-1 natural settlements', () => {
       watchBooks(null);
     }
     const back = e.KOL_REPLAY ? hashState(replay(S.config, session.log, S.tick)) === session.hash() : null;
-    const line = { name, plan, ended: ended || 'time over', days: Math.round(S.tick / 144) / 10, at, trips, notes: [...notes.filter((x) => /KRİZ/.test(x)).slice(0, 12), ...notes.slice(-90)], life: life.slice(-30), books, crises, negative, slowestHour: Math.round(slow), people: st.life!.colonies.map((c) => [c.bodyId, S.bodies.find((b) => b.id === c.bodyId)!.sectors.reduce((a, q) => a + (q.owner === st.id ? q.population : 0), 0)]), invalid: validateState(S).slice(0, 3), replay: back, waits: Object.fromEntries(Object.entries(waits).sort((a, b) => b[1] - a[1]).slice(0, 14)), stuck: col.yard?.orders[0] && { wait: col.yard.orders[0].wait, cost: col.yard.orders[0].cost, stock: col.stock } };
+    const line = { name, plan, ended: ended || 'time over', days: Math.round(S.tick / 144) / 10, at, trips, notes: [...notes.filter((x) => /KRİZ/.test(x)).slice(0, 12), ...notes.slice(-90)], life: life.slice(-30), ...(follow ? { ahead, far } : {}), books, crises, negative, slowestHour: Math.round(slow), people: st.life!.colonies.map((c) => [c.bodyId, S.bodies.find((b) => b.id === c.bodyId)!.sectors.reduce((a, q) => a + (q.owner === st.id ? q.population : 0), 0)]), invalid: validateState(S).slice(0, 3), replay: back, waits: Object.fromEntries(Object.entries(waits).sort((a, b) => b[1] - a[1]).slice(0, 14)), stuck: col.yard?.orders[0] && { wait: col.yard.orders[0].wait, cost: col.yard.orders[0].cost, stock: col.stock } };
     if (e.KOL_OUT) appendFileSync(e.KOL_OUT, `${JSON.stringify(line)}\n`);
     expect(negative).toBe(0);
     expect(line.invalid).toEqual([]);

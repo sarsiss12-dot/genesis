@@ -1,0 +1,785 @@
+{
+ "ships": [
+  {
+   "style": "mechanical",
+   "id": "sp_settle",
+   "size": 0,
+   "cost": {
+    "steel": 31,
+    "components": 19,
+    "wire": 2
+   },
+   "work": 4640,
+   "dryKg": 19020,
+   "tankT": 500,
+   "boostT": 0,
+   "cargoT": 6,
+   "seats": 8,
+   "lifeDays": 200
+  },
+  {
+   "style": "mechanical",
+   "id": "sp_settle",
+   "size": 1,
+   "cost": {
+    "steel": 32,
+    "components": 20,
+    "wire": 2
+   },
+   "work": 4740,
+   "dryKg": 19920,
+   "tankT": 560,
+   "boostT": 0,
+   "cargoT": 6,
+   "seats": 8,
+   "lifeDays": 200
+  },
+  {
+   "style": "mechanical",
+   "id": "sp_settle",
+   "size": 2,
+   "cost": {
+    "steel": 32,
+    "components": 23,
+    "wire": 4
+   },
+   "work": 4960,
+   "dryKg": 20180,
+   "tankT": 560,
+   "boostT": 0,
+   "cargoT": 6,
+   "seats": 8,
+   "lifeDays": 200
+  },
+  {
+   "style": "mechanical",
+   "id": "sp_settle",
+   "size": 3,
+   "cost": {
+    "steel": 31,
+    "components": 24,
+    "wire": 4,
+    "refractory": 1
+   },
+   "work": 5100,
+   "dryKg": 20080,
+   "tankT": 500,
+   "boostT": 0,
+   "cargoT": 6,
+   "seats": 8,
+   "lifeDays": 200
+  },
+  {
+   "style": "mechanical",
+   "id": "sp_settle",
+   "size": 4,
+   "cost": {
+    "steel": 32,
+    "components": 25,
+    "wire": 4,
+    "refractory": 1
+   },
+   "work": 5200,
+   "dryKg": 20980,
+   "tankT": 560,
+   "boostT": 0,
+   "cargoT": 6,
+   "seats": 8,
+   "lifeDays": 200
+  },
+  {
+   "style": "mechanical",
+   "id": "sp_outpost",
+   "size": 0,
+   "cost": {
+    "steel": 17,
+    "components": 14,
+    "wire": 2
+   },
+   "work": 2770,
+   "dryKg": 8970,
+   "tankT": 172,
+   "boostT": 0,
+   "cargoT": 6,
+   "seats": 0,
+   "lifeDays": 0
+  },
+  {
+   "style": "mechanical",
+   "id": "sp_outpost",
+   "size": 1,
+   "cost": {
+    "steel": 17,
+    "components": 14,
+    "wire": 2
+   },
+   "work": 2810,
+   "dryKg": 9420,
+   "tankT": 200,
+   "boostT": 0,
+   "cargoT": 6,
+   "seats": 0,
+   "lifeDays": 0
+  },
+  {
+   "style": "mechanical",
+   "id": "sp_outpost",
+   "size": 2,
+   "cost": {
+    "steel": 28,
+    "components": 18,
+    "wire": 2
+   },
+   "work": 4110,
+   "dryKg": 16670,
+   "tankT": 500,
+   "boostT": 0,
+   "cargoT": 6,
+   "seats": 0,
+   "lifeDays": 0
+  },
+  {
+   "style": "mechanical",
+   "id": "sp_outpost",
+   "size": 3,
+   "cost": {
+    "steel": 29,
+    "components": 19,
+    "wire": 2
+   },
+   "work": 4210,
+   "dryKg": 17570,
+   "tankT": 560,
+   "boostT": 0,
+   "cargoT": 6,
+   "seats": 0,
+   "lifeDays": 0
+  },
+  {
+   "style": "mechanical",
+   "id": "sp_supply",
+   "size": 0,
+   "cost": {
+    "steel": 14,
+    "components": 7,
+    "wire": 1
+   },
+   "work": 1950,
+   "dryKg": 6860,
+   "tankT": 172,
+   "boostT": 0,
+   "cargoT": 12,
+   "seats": 0,
+   "lifeDays": 0
+  },
+  {
+   "style": "mechanical",
+   "id": "sp_supply",
+   "size": 1,
+   "cost": {
+    "steel": 14,
+    "components": 7,
+    "wire": 1
+   },
+   "work": 1990,
+   "dryKg": 7310,
+   "tankT": 200,
+   "boostT": 0,
+   "cargoT": 12,
+   "seats": 0,
+   "lifeDays": 0
+  },
+  {
+   "style": "mechanical",
+   "id": "sp_supply",
+   "size": 2,
+   "cost": {
+    "steel": 25,
+    "components": 11,
+    "wire": 1
+   },
+   "work": 3290,
+   "dryKg": 14560,
+   "tankT": 500,
+   "boostT": 0,
+   "cargoT": 12,
+   "seats": 0,
+   "lifeDays": 0
+  },
+  {
+   "style": "mechanical",
+   "id": "sp_supply",
+   "size": 3,
+   "cost": {
+    "steel": 26,
+    "components": 12,
+    "wire": 1
+   },
+   "work": 3390,
+   "dryKg": 15460,
+   "tankT": 560,
+   "boostT": 0,
+   "cargoT": 12,
+   "seats": 0,
+   "lifeDays": 0
+  },
+  {
+   "style": "mechanical",
+   "id": "sp_supply",
+   "size": 4,
+   "cost": {
+    "steel": 14,
+    "components": 9,
+    "wire": 1,
+    "refractory": 1
+   },
+   "work": 2190,
+   "dryKg": 7660,
+   "tankT": 172,
+   "boostT": 0,
+   "cargoT": 12,
+   "seats": 0,
+   "lifeDays": 0
+  },
+  {
+   "style": "mechanical",
+   "id": "sp_supply",
+   "size": 5,
+   "cost": {
+    "steel": 14,
+    "components": 9,
+    "wire": 1,
+    "refractory": 1
+   },
+   "work": 2230,
+   "dryKg": 8110,
+   "tankT": 200,
+   "boostT": 0,
+   "cargoT": 12,
+   "seats": 0,
+   "lifeDays": 0
+  },
+  {
+   "style": "mechanical",
+   "id": "sp_supply",
+   "size": 6,
+   "cost": {
+    "steel": 25,
+    "components": 13,
+    "wire": 1,
+    "refractory": 1
+   },
+   "work": 3530,
+   "dryKg": 15360,
+   "tankT": 500,
+   "boostT": 0,
+   "cargoT": 12,
+   "seats": 0,
+   "lifeDays": 0
+  },
+  {
+   "style": "mechanical",
+   "id": "sp_supply",
+   "size": 7,
+   "cost": {
+    "steel": 26,
+    "components": 14,
+    "wire": 1,
+    "refractory": 1
+   },
+   "work": 3630,
+   "dryKg": 16260,
+   "tankT": 560,
+   "boostT": 0,
+   "cargoT": 12,
+   "seats": 0,
+   "lifeDays": 0
+  },
+  {
+   "style": "biological",
+   "id": "sp_settle",
+   "size": 0,
+   "cost": {
+    "biomass": 79,
+    "carbon": 9,
+    "components": 3,
+    "silicate": 5
+   },
+   "work": 5410,
+   "dryKg": 20000,
+   "tankT": 520,
+   "boostT": 0,
+   "cargoT": 5,
+   "seats": 8,
+   "lifeDays": 200
+  },
+  {
+   "style": "biological",
+   "id": "sp_settle",
+   "size": 1,
+   "cost": {
+    "biomass": 82,
+    "carbon": 10,
+    "components": 3,
+    "silicate": 5
+   },
+   "work": 5530,
+   "dryKg": 20970,
+   "tankT": 580,
+   "boostT": 0,
+   "cargoT": 5,
+   "seats": 8,
+   "lifeDays": 200
+  },
+  {
+   "style": "biological",
+   "id": "sp_settle",
+   "size": 2,
+   "cost": {
+    "biomass": 86,
+    "carbon": 11,
+    "components": 3,
+    "silicate": 5
+   },
+   "work": 5780,
+   "dryKg": 21240,
+   "tankT": 580,
+   "boostT": 0,
+   "cargoT": 5,
+   "seats": 8,
+   "lifeDays": 200
+  },
+  {
+   "style": "biological",
+   "id": "sp_settle",
+   "size": 3,
+   "cost": {
+    "biomass": 90,
+    "carbon": 11,
+    "components": 3,
+    "silicate": 5
+   },
+   "work": 5920,
+   "dryKg": 21330,
+   "tankT": 520,
+   "boostT": 0,
+   "cargoT": 5,
+   "seats": 8,
+   "lifeDays": 200
+  },
+  {
+   "style": "biological",
+   "id": "sp_settle",
+   "size": 4,
+   "cost": {
+    "biomass": 93,
+    "carbon": 12,
+    "components": 3,
+    "silicate": 5
+   },
+   "work": 6040,
+   "dryKg": 22300,
+   "tankT": 580,
+   "boostT": 0,
+   "cargoT": 5,
+   "seats": 8,
+   "lifeDays": 200
+  },
+  {
+   "style": "biological",
+   "id": "sp_outpost",
+   "size": 0,
+   "cost": {
+    "biomass": 44,
+    "silicate": 5,
+    "components": 3,
+    "carbon": 1
+   },
+   "work": 3330,
+   "dryKg": 9120,
+   "tankT": 172,
+   "boostT": 0,
+   "cargoT": 5,
+   "seats": 0,
+   "lifeDays": 150
+  },
+  {
+   "style": "biological",
+   "id": "sp_outpost",
+   "size": 1,
+   "cost": {
+    "biomass": 46,
+    "silicate": 5,
+    "components": 3,
+    "carbon": 1
+   },
+   "work": 3380,
+   "dryKg": 9620,
+   "tankT": 200,
+   "boostT": 0,
+   "cargoT": 5,
+   "seats": 0,
+   "lifeDays": 150
+  },
+  {
+   "style": "biological",
+   "id": "sp_outpost",
+   "size": 2,
+   "cost": {
+    "biomass": 75,
+    "carbon": 6,
+    "components": 3,
+    "silicate": 6
+   },
+   "work": 4920,
+   "dryKg": 18070,
+   "tankT": 520,
+   "boostT": 0,
+   "cargoT": 5,
+   "seats": 0,
+   "lifeDays": 150
+  },
+  {
+   "style": "biological",
+   "id": "sp_outpost",
+   "size": 3,
+   "cost": {
+    "biomass": 78,
+    "carbon": 7,
+    "components": 3,
+    "silicate": 6
+   },
+   "work": 5040,
+   "dryKg": 19040,
+   "tankT": 580,
+   "boostT": 0,
+   "cargoT": 5,
+   "seats": 0,
+   "lifeDays": 150
+  },
+  {
+   "style": "biological",
+   "id": "sp_supply",
+   "size": 0,
+   "cost": {
+    "biomass": 36,
+    "silicate": 4,
+    "components": 1,
+    "carbon": 1
+   },
+   "work": 2380,
+   "dryKg": 7740,
+   "tankT": 172,
+   "boostT": 0,
+   "cargoT": 10,
+   "seats": 0,
+   "lifeDays": 150
+  },
+  {
+   "style": "biological",
+   "id": "sp_supply",
+   "size": 1,
+   "cost": {
+    "biomass": 38,
+    "silicate": 4,
+    "components": 1,
+    "carbon": 1
+   },
+   "work": 2430,
+   "dryKg": 8240,
+   "tankT": 200,
+   "boostT": 0,
+   "cargoT": 10,
+   "seats": 0,
+   "lifeDays": 150
+  },
+  {
+   "style": "biological",
+   "id": "sp_supply",
+   "size": 2,
+   "cost": {
+    "biomass": 67,
+    "carbon": 6,
+    "components": 1,
+    "silicate": 5
+   },
+   "work": 3970,
+   "dryKg": 16690,
+   "tankT": 520,
+   "boostT": 0,
+   "cargoT": 10,
+   "seats": 0,
+   "lifeDays": 150
+  },
+  {
+   "style": "biological",
+   "id": "sp_supply",
+   "size": 3,
+   "cost": {
+    "biomass": 70,
+    "carbon": 7,
+    "components": 1,
+    "silicate": 5
+   },
+   "work": 4090,
+   "dryKg": 17660,
+   "tankT": 580,
+   "boostT": 0,
+   "cargoT": 10,
+   "seats": 0,
+   "lifeDays": 150
+  },
+  {
+   "style": "biological",
+   "id": "sp_supply",
+   "size": 4,
+   "cost": {
+    "biomass": 43,
+    "silicate": 4,
+    "components": 1,
+    "carbon": 2
+   },
+   "work": 2640,
+   "dryKg": 8800,
+   "tankT": 172,
+   "boostT": 0,
+   "cargoT": 10,
+   "seats": 0,
+   "lifeDays": 150
+  },
+  {
+   "style": "biological",
+   "id": "sp_supply",
+   "size": 5,
+   "cost": {
+    "biomass": 45,
+    "silicate": 4,
+    "components": 1,
+    "carbon": 2
+   },
+   "work": 2690,
+   "dryKg": 9300,
+   "tankT": 200,
+   "boostT": 0,
+   "cargoT": 10,
+   "seats": 0,
+   "lifeDays": 150
+  },
+  {
+   "style": "biological",
+   "id": "sp_supply",
+   "size": 6,
+   "cost": {
+    "biomass": 74,
+    "carbon": 7,
+    "components": 1,
+    "silicate": 5
+   },
+   "work": 4230,
+   "dryKg": 17750,
+   "tankT": 520,
+   "boostT": 0,
+   "cargoT": 10,
+   "seats": 0,
+   "lifeDays": 150
+  },
+  {
+   "style": "biological",
+   "id": "sp_supply",
+   "size": 7,
+   "cost": {
+    "biomass": 77,
+    "carbon": 8,
+    "components": 1,
+    "silicate": 5
+   },
+   "work": 4350,
+   "dryKg": 18720,
+   "tankT": 580,
+   "boostT": 0,
+   "cargoT": 10,
+   "seats": 0,
+   "lifeDays": 150
+  }
+ ],
+ "kits": [
+  {
+   "id": "s_homekit",
+   "cost": {
+    "steel": 4,
+    "components": 4,
+    "wire": 1
+   },
+   "lo": 120,
+   "hi": 420,
+   "mbar": 5000,
+   "kind": "home",
+   "beds": 8,
+   "baseW": 300,
+   "perW": 100,
+   "sunW": 9600,
+   "wh": 48000,
+   "roomT": 80,
+   "larderD": 200,
+   "loop": 850,
+   "garden": 200,
+   "hands": 30,
+   "work": 900,
+   "drill": {
+    "kgH": 420,
+    "useW": 500
+   },
+   "power": [
+    [
+     500,
+     2400,
+     1100
+    ],
+    [
+     1000,
+     4800,
+     1100
+    ],
+    [
+     2000,
+     9600,
+     1100
+    ]
+   ]
+  },
+  {
+   "id": "s_postkit",
+   "cost": {
+    "steel": 3,
+    "components": 4,
+    "wire": 1
+   },
+   "lo": 60,
+   "hi": 520,
+   "mbar": 20000,
+   "kind": "post",
+   "beds": 0,
+   "baseW": 120,
+   "perW": 0,
+   "sunW": 2400,
+   "wh": 14000,
+   "roomT": 60,
+   "larderD": 0,
+   "loop": 0,
+   "garden": 0,
+   "hands": 20,
+   "work": 240,
+   "drill": {
+    "kgH": 420,
+    "useW": 500
+   },
+   "auto": true,
+   "power": [
+    [
+     500,
+     600,
+     120
+    ],
+    [
+     1000,
+     1200,
+     120
+    ],
+    [
+     2000,
+     2400,
+     120
+    ]
+   ]
+  },
+  {
+   "id": "o_seedkit",
+   "cost": {
+    "biomass": 8,
+    "carbon": 2,
+    "components": 1
+   },
+   "lo": 150,
+   "hi": 400,
+   "mbar": 3000,
+   "kind": "home",
+   "beds": 8,
+   "baseW": 160,
+   "perW": 70,
+   "sunW": 6200,
+   "wh": 32000,
+   "roomT": 80,
+   "larderD": 200,
+   "loop": 800,
+   "garden": 450,
+   "hands": 20,
+   "work": 1400,
+   "drill": {
+    "kgH": 340,
+    "useW": 330
+   },
+   "power": [
+    [
+     500,
+     1550,
+     720
+    ],
+    [
+     1000,
+     3100,
+     720
+    ],
+    [
+     2000,
+     6200,
+     720
+    ]
+   ]
+  },
+  {
+   "id": "o_rootkit",
+   "cost": {
+    "biomass": 7,
+    "silicate": 1,
+    "components": 1
+   },
+   "lo": 100,
+   "hi": 450,
+   "mbar": 10000,
+   "kind": "post",
+   "beds": 0,
+   "baseW": 70,
+   "perW": 0,
+   "sunW": 1500,
+   "wh": 12000,
+   "roomT": 45,
+   "larderD": 0,
+   "loop": 0,
+   "garden": 0,
+   "hands": 12,
+   "work": 420,
+   "drill": {
+    "kgH": 340,
+    "useW": 330
+   },
+   "auto": true,
+   "power": [
+    [
+     500,
+     375,
+     70
+    ],
+    [
+     1000,
+     750,
+     70
+    ],
+    [
+     2000,
+     1500,
+     70
+    ]
+   ]
+  }
+ ]
+}

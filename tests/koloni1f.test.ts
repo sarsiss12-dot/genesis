@@ -101,6 +101,41 @@ describe.each(['mechanical', 'biological'] as const)('KOL-05 %s: one order from 
   }, T);
 });
 
+describe('KOL-03: the first supplies go with the settlers', () => {
+  it('may be ordered once settlers are, leave after them, and are carried ashore where those have settled', () => {
+    const w = koloniYard({ population: 50_000 });
+    const load = { folk: 0, food: 300, liquid: 100, cargo: { components: 2 } };
+    // Nobody lives there and nobody is on the way: refused.
+    const none = validateCommand(w.S, { issuer: w.st.id, cmd: { type: 'voyage', op: 'start', job: 'supply', from: w.body.id, to: w.moon.id, bp: 1, ...load, risk: true } });
+    expect(none.ok || none.reason).toMatch(/önce kurun/);
+    const settlers = order(w, 'settle', w.moon, { folk: 8, food: 100, liquid: 100, cargo: {} });
+    const supplies = order(w, 'supply', w.moon, load);
+    const find = (id: number) => w.st.voyages?.find((v) => v.id === id);
+    let early = false;
+    const ends: string[] = [];
+    for (let h = 0; h < 3000 && w.st.voyages; h++) {
+      for (const x of w.s.run(60)) if (x.type === 'voyage') ends.push(`${x.voyage} ${x.what}`);
+      if (find(supplies)?.away && find(settlers) && !find(settlers)!.away) early = true;
+    }
+    expect(early).toBe(false);
+    expect(ends.sort()).toEqual([`${settlers} done`, `${supplies} done`].sort());
+    const far = colonyOf(w.st, w.moon.id)!;
+    expect(far.stock.components ?? 0).toBeGreaterThanOrEqual(2);
+    expect(validateState(w.S)).toEqual([]);
+  }, T);
+  it('stay at home when the settlers never go', () => {
+    const w = koloniYard({ population: 50_000 });
+    const settlers = order(w, 'settle', w.moon, { folk: 8, food: 100, liquid: 100, cargo: {} });
+    order(w, 'supply', w.moon, { folk: 0, food: 300, liquid: 0, cargo: { components: 1 } });
+    w.must({ type: 'voyage', op: 'cancel', voyage: settlers });
+    w.s.run(60 * 1500);
+    const v = w.st.voyages![0]!;
+    expect(v.away).toBeUndefined();
+    expect(v.note).toBe('orada yerleşim yok, yolda yerleşimci de yok');
+    expect(w.col.yard!.ready.some((c) => c.id === v.craft)).toBe(true);
+  }, T);
+});
+
 describe('KOL-02: a way that became too long', () => {
   it('is not taken: the ship stays in orbit, says why, and goes once its people can live to see the end of it', () => {
     const w = koloniYard();
@@ -190,7 +225,7 @@ describe('KOL-05: an order that cannot be met', () => {
     expect(judge(base()).ok).toBe(true);
     expect(judge(base(), 'host').ok).toBe(false);
     expect(judge(base({ risk: undefined }))).toMatchObject({ ok: false });
-    for (const bad of [{ folk: 9 }, { folk: 0 }, { folk: -1 }, { food: Number.NaN }, { food: 1e6 }, { cargo: { unobtanium: 1 } }, { cargo: { steel: -2 } }, { cargo: { steel: 500 } }, { to: w.body.id }, { to: w.stone!.id }, { to: 0 }, { bp: 9999 }, { from: w.moon.id }, { sector: 9999 }, { job: 'supply' }, { job: 'post' }])
+    for (const bad of [{ folk: 9 }, { folk: 0 }, { folk: -1 }, { food: Number.NaN }, { food: 1e6 }, { cargo: { unobtanium: 1 } }, { cargo: { steel: -2 } }, { cargo: { steel: 500 } }, { to: w.body.id }, { to: w.stone!.id }, { to: 0 }, { bp: 9999 }, { from: w.moon.id }, { sector: 9999 }, { job: 'supply', to: w.stone!.id }, { job: 'post' }])
       expect({ bad, r: judge(base(bad)) }).toMatchObject({ r: { ok: false } });
     expect(judge({ type: 'voyage', op: 'cancel', voyage: 12_345 }).ok).toBe(false);
     // Cancelled before it left: everybody is still there, nothing is bound.
