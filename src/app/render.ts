@@ -35,6 +35,7 @@ import { ecologyOf, HABITS, plantsOf, PLANTS_PER_SECTOR } from './flora';
 import { siteArt } from '../sim/sites';
 import { floraFamily, hash32, isLiquidSector } from '../sim/biosphere';
 import { faunaCap, WEATHER_REGION, weatherKind, type WeatherKind } from '../sim/ecology';
+import { openHab } from '../sim/camps';
 import { designOf } from '../sim/speciesRules';
 import { FIRST_LOOK } from './spaceArt';
 import { drawVehicleIcon, drawVehicleLocal } from './vehicleArt';
@@ -2430,6 +2431,8 @@ function drawBiota(
       if (sec.owner === null || sec.population <= 0 || (sec.owner !== opts.viewer && !(knows(b.id, i) && frameSightFn(state, opts.viewer).live(b.id, i)))) continue;
       if (!visible(at((i + 0.5) / n, 'top'), arcPx)) continue;
       const design = designOf(state, sec.owner);
+      // KOLONİ-1: nobody walks about where the people cannot live in the open: they are under the roof of their kit.
+      if (sec.camp && !openHab(design, b)) continue;
       const look = biota.lookOf(design);
       const swims = speciesSwims(design);
       const count = Math.min(3, 1 + Math.floor(Math.log10(1 + sec.population) / 2));

@@ -59,6 +59,9 @@ const SC = {
   // stone close by, with AB_MINERS craft of the fixture bench/ast1/miner.json at it (half dig, half fly round; new builds only).
   belt: { query: `seed=belt&speed=10&asteroids=${process.env.AB_STONES ?? 200}`, t1: 200, t2: 900, look: 'belt' },
   beltnear: { query: `seed=belt&speed=10&asteroids=${process.env.AB_STONES ?? 200}`, t1: 200, t2: 900, look: 'stone' },
+  // KOLONİ-1: a saved world for every build, AB_SAVES=<path prefix><label>.save (bench/kolplaces): the home ground close by, or the moon.
+  placeshome: { query: 'seed=places&speed=10', t1: 600, t2: 1800, save: 'home' },
+  placesmoon: { query: 'seed=places&speed=10', t1: 600, t2: 1800, save: 'moon' },
   beltdig: { query: `seed=belt&speed=10&asteroids=${process.env.AB_STONES ?? 200}`, t1: 200, t2: 900, look: 'dig' },
   vehicles200: { query: '', pregame: { seed: 'perf500k', pop: 500000, speed: 10, closeR: 1100 }, t1: 300, t2: 1500, vehicles: 200 },
 }[scName];
@@ -140,6 +143,24 @@ for (let rep = 0; rep < (REPLAY ? 1 : reps); rep++) {
     if (!REPLAY) await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     await page.goto(`http://localhost:${4300 + i}/?${SC.query}`);
     if (SC.pregame) await pregameStart(page, PROBES ? { ...SC.pregame, speed: 0 } : SC.pregame);
+    if (SC.save) {
+      await page.waitForFunction(() => window.__genesis?.game?.state.tick >= 0, null, { timeout: 60000 });
+      await page.evaluate(([text, look]) => {
+        localStorage.setItem('genesis.save.quick', text);
+        const g = window.__genesis.game;
+        g.setSpeed(0);
+        g.load();
+        const s = g.state;
+        const own = (b) => b.sectors.findIndex((x) => x.owner === g.player);
+        const b = look === 'home' ? s.bodies.find((x) => x.id === s.homeBodyId) : s.bodies.find((x) => x.kind === 'moon' && own(x) >= 0);
+        g.focusSurface(b.id, own(b), 1 / 2);
+        window.__at = s.tick;
+      }, [await readFile(`${process.env.AB_SAVES}${b.label}.save`, 'utf8'), SC.save]);
+      await page.waitForTimeout(1800);
+      const at = await page.evaluate(() => window.__at);
+      [SC.t1, SC.t2] = [at + 600, at + 1800];
+      await page.evaluate(() => window.__genesis.game.setSpeed(10));
+    }
     if (SC.look) {
       await page.waitForFunction(() => window.__genesis?.game?.state.tick >= 0, null, { timeout: 60000 });
       await page.evaluate(([look, miners, fix]) => {
