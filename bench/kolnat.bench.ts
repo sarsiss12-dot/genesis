@@ -9,11 +9,13 @@
  */
 import { appendFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { aiClaim, thinOre } from '../src/sim/claim';
-
+import { aiClaim, claimCost, thinOre } from '../src/sim/claim';
+import { isAssayed } from '../src/sim/economy';
+import { lodesAt } from '../src/sim/spaceMining';
+import { handOf, pairs, watchBooks } from '../src/sim/stores';
 import { lifelineOf } from '../src/sim/lifeline';
 import { deepScanCmd } from '../src/sim/advice';
-import { campsOf } from '../src/sim/camps';
+import { campRoom, campsOf } from '../src/sim/camps';
 import { validateCommand, type Command } from '../src/sim/commands';
 import { habitatOf, kitOfStyle, sites, targetIssue } from '../src/sim/habitat';
 import { daysLeft, supplyOf } from '../src/sim/larders';
@@ -24,8 +26,7 @@ import { hashState, replay, Session } from '../src/sim/session';
 import { skyLevel } from '../src/sim/sky';
 import { skyReport } from '../src/sim/skyReport';
 import { DEFAULT_SPECIES, type SpeciesDesign } from '../src/sim/species';
-import { watchBooks } from '../src/sim/stores';
-import { FERRY, usualTrip, type Job, type VoyageLoad } from '../src/sim/voyages';
+import { FERRY, ferryFor, usualTrip, type Job, type VoyageLoad } from '../src/sim/voyages';
 import { DEFAULT_CONFIG } from '../src/sim/worldgen';
 import type { Body, Material, VehicleStyle } from '../src/sim/types';
 import { validateState } from '../src/persist/validate';
@@ -36,7 +37,7 @@ const ui = (habitat: 'terrestrial' | 'aquatic'): SpeciesDesign => ({ ...structur
 const PROFILES = { land: DEFAULT_SPECIES, sea, coast, uiland: ui('terrestrial'), uisea: ui('aquatic') };
 const e = process.env;
 const cases = e.KOL_CASES?.split(',') ?? ['land-mek-500000-s0', 'land-biyo-500000-s3'];
-type Step = 'settle' | 'planet' | 'supply' | 'kit' | 'post' | 'mine';
+type Step = 'land' | 'orbit' | 'settle' | 'planet' | 'supply' | 'kit' | 'post' | 'mine';
 /** `none`: the same player and world without any voyage (a control run). */
 const plan = (e.KOL_PLAN === 'none' ? [] : e.KOL_PLAN?.split(',') ?? ['settle', 'supply']) as Step[];
 
@@ -68,7 +69,7 @@ describe('KOLONİ-1 natural settlements', () => {
       if (hour % 12 || col.orders.some((o) => o.building === building)) return;
       const own = body.sectors.filter((s) => s.owner === st.id);
       const cmd = (sector: number): Command => ({ type: 'build', bodyId: body.id, sector, building });
-      const to = own.find((s) => (building !== 'launchpad' || s.buildings.workshop || s.buildings.biolab) && judge(cmd(s.index)).ok) ?? own.find((s) => judge(cmd(s.index)).ok);
+      const to = own.find((s) => (building === 'storage' ? s.buildings.refinery || s.buildings.workshop : building !== 'launchpad' || s.buildings.workshop || s.buildings.biolab) && judge(cmd(s.index)).ok) ?? own.find((s) => judge(cmd(s.index)).ok);
       if (to) send(cmd(to.index));
     };
     const books: Record<string, number> = {};
@@ -77,7 +78,12 @@ describe('KOLONİ-1 natural settlements', () => {
     const others = S.bodies.filter((b) => b.kind === 'planet' && b.id !== body.id && b.orbit?.parentId === body.orbit?.parentId);
     let step = 0;
     let to: Body | null = null;
-    let follow: { to: Body; left: number; bp: number | null; load: VoyageLoad | null } | null = null;
+    let follow: { to: Body; left: number; bp: number | null; load: VoyageLoad | null; goods?: VoyageLoad } | null = null;
+    /** The tile the next voyage is aimed at, when the player chose one. */
+    let aim: number | undefined;
+    /** Days on which the ship that stands ready was said to be too heavy for the way. */
+    let short = 0;
+    let redo: Command | null = null;
     const ahead: unknown[] = [];
     const far: string[] = [];
     const seen = new Map<number, string>();
@@ -109,8 +115,8 @@ describe('KOLONİ-1 natural settlements', () => {
     const target = (job: Step): Body | null => {
       if (job === 'supply' || job === 'kit') return S.bodies.find((b) => b.id !== body.id && colonyOf(st, b.id) && campsOf(b, st.id)?.room) ?? null;
       const all = S.bodies.filter((b) => b.id !== body.id && b.kind !== 'star' && !targetIssue(st, b, job === 'post' || job === 'mine' ? 'post' : 'settle'));
-      if (job === 'settle') return all.filter((b) => near(b) && ['open', 'closed'].includes(minded(b))).sort((a, b) => a.orbit!.radiusKm - b.orbit!.radiusKm)[0] ?? null;
-      if (job === 'planet') return all.filter((b) => others.includes(b) && ['open', 'closed'].includes(minded(b))).sort((a, b) => Number(minded(b) === 'open') - Number(minded(a) === 'open') || a.orbit!.radiusKm - b.orbit!.radiusKm)[Math.floor(session.state.tick / 1440 / 2) % Math.max(1, all.filter((b) => others.includes(b)).length)] ?? null;
+      if (job === 'settle' || job === 'land') return all.filter((b) => near(b) && ['open', 'closed'].includes(minded(b))).sort((a, b) => a.orbit!.radiusKm - b.orbit!.radiusKm)[0] ?? null;
+      if (job === 'planet' || job === 'orbit') return all.filter((b) => others.includes(b) && ['open', 'closed'].includes(minded(b))).sort((a, b) => Number(minded(b) === 'open') - Number(minded(a) === 'open') || a.orbit!.radiusKm - b.orbit!.radiusKm)[Math.floor(session.state.tick / 1440 / 2) % Math.max(1, all.filter((b) => others.includes(b)).length)] ?? null;
       if (job === 'mine') return S.bodies.find((b) => b.sectors.some((q) => q.owner === st.id && q.camp?.part === kitOfStyle(style, 'post'))) ?? null;
       return all.filter((b) => b.family === 'captured' && near(b)).sort((a, b) => a.orbit!.radiusKm - b.orbit!.radiusKm)[0] ?? all.filter(near).sort((a, b) => a.orbit!.radiusKm - b.orbit!.radiusKm)[0] ?? null;
     };
@@ -156,6 +162,24 @@ describe('KOLONİ-1 natural settlements', () => {
         if (has('C_LAUNCH') && !own.some((s) => s.buildings.launchpad)) place('launchpad', h);
         if (own.some((s) => s.buildings.launchpad)) mark('launchpad', h);
         const job = plan[step];
+        // What the note of the voyage says: less load. The ship that stands ready is kept; what was to be brought comes with the supplies.
+        {
+          if (redo && judge(redo).ok && send(redo)) {
+            notes.push(`${h}: * daha az yük: ${JSON.stringify(trips.at(-1)!.load)}`);
+            redo = null;
+          }
+          const v = st.voyages?.find((x) => x.job === 'settle' && x.craft !== undefined && !x.away);
+          if (v && h % 24 === 0 && /itici payı çok az|yük bölmesi|itici yetmiyor/.test(v.note ?? '')) short++;
+          if (v && h % 24 === 0 && short >= 15 && v.food + v.liquid > 0) {
+            short = 0;
+            const load = v.food > 200 ? { folk: v.folk, food: 200, liquid: 50, cargo: {} } : { folk: v.folk, food: 0, liquid: 0, cargo: {} };
+            if (send({ type: 'voyage', op: 'cancel', voyage: v.id })) {
+              // What is aboard is carried back into the stores first; then the same ship is sent with less.
+              redo = { type: 'voyage', op: 'start', job: 'settle', from: body.id, to: v.to, bp: v.bp, craft: v.craft!, ...load, risk: true };
+              Object.assign(trips.at(-1)!, { load });
+            }
+          }
+        }
         if (!job) { doneAt ||= h; if (h >= doneAt + after) ended = 'plan done'; }
         else if (!sent && own.some((s) => s.buildings.launchpad) && need.every(has) && h % (job === 'supply' && follow ? 240 : 24) === 0) {
           to = target(job);
@@ -172,7 +196,12 @@ describe('KOLONİ-1 natural settlements', () => {
               }
             }
           } else {
-            const trip = usualTrip(S, st, body, to, kind2, style);
+            // A landing probe reads one tile: the most promising one nobody has read. The second kit goes where silicate was read, if anywhere.
+            if (bp === null) {
+              const open = sites(S, st, to, kitOfStyle(style, 'home'));
+              aim = job === 'land' ? open.find((q) => !isAssayed(st, to!.id, q.sector))?.sector : undefined;
+            }
+            const trip = usualTrip(S, st, body, to, kind2, style, aim);
             const { fit, load } = typeof trip === 'string' ? { fit: trip, load: null } : trip;
             if (typeof fit === 'string') wait(`${job} ${to.name}: ${fit}`);
             // A supply trip goes when something is really needed there: rations eaten, goods an order waits for.
@@ -181,14 +210,16 @@ describe('KOLONİ-1 natural settlements', () => {
             else if (job === 'supply' && !near(to) && fit.waitH > 60 * 24) wait('supply: the window is more than two months off');
             else if (bp === null) {
               const id = st.vehicles?.nextId ?? 1;
-              if (send({ type: 'vehicle', op: 'design', name: `${FERRY[kind2]} ${fit.size}`, cls: 'space', role: 'scout', parts: { ...fit.t.parts }, ...(fit.t.mats ? { mats: { ...fit.t.mats } } : {}), tpl: fit.t.id, ...(fit.t.pieces ? { pieces: structuredClone(fit.t.pieces) } : {}) })) bp = id;
+              if (send({ type: 'vehicle', op: 'design', name: `${FERRY[kind2]} ${fit.size}.${step}`, cls: 'space', role: 'scout', parts: { ...fit.t.parts }, ...(fit.t.mats ? { mats: { ...fit.t.mats } } : {}), tpl: fit.t.id, ...(fit.t.pieces ? { pieces: structuredClone(fit.t.pieces) } : {}) })) {
+                bp = id;
               if (fleet && job === 'planet') want = ships(h, to, 'settle', { fit, load: load! });
               trips.push({ job, to: to.name, kind: to.kind, fit: minded(to), size: fit.size, hours: Math.round(fit.hours), load, ordered: h, sites: sites(S, st, to, kitOfStyle(style, kind2 === 'post' ? 'post' : 'home')).length });
+              }
             }
           }
         } else if (!sent && bp !== null && to && job !== 'mine') {
           const kind2: Job = job === 'planet' || job === 'kit' ? 'settle' : (job as Job);
-          if (send({ type: 'voyage', op: 'start', job: kind2, from: body.id, to: to.id, bp, ...(trips.at(-1)!.load as VoyageLoad), risk: true })) { sent = true; if (job === 'planet') follow = { to, left: fleet ? want : Number(e.KOL_FOLLOW ?? 0), bp: null, load: null }; }
+          if (send({ type: 'voyage', op: 'start', job: kind2, from: body.id, to: to.id, bp, ...(aim === undefined ? {} : { sector: aim }), ...(trips.at(-1)!.load as VoyageLoad), risk: true })) { sent = true; if (job === 'planet') follow = { to, left: fleet ? want : Number(e.KOL_FOLLOW ?? 0), bp: null, load: null }; }
           else if (h % 48 === 47) bp = null;
         } else if (!sent && bp !== null && to) {
           const ready = col.yard?.ready.find((c) => c.craft?.bp === bp);
@@ -197,8 +228,31 @@ describe('KOLONİ-1 natural settlements', () => {
           if (h % 6 === 0) for (const [m, t] of Object.entries(order?.cost ?? {}) as [Material, number][]) if ((col.stock[m] ?? 0) < t && !(col.finals ?? []).some((f) => f.material === m)) send({ type: 'final', op: 'add', bodyId: body.id, material: m, count: t });
           if (ready && send({ type: 'run', op: 'start', craft: ready.id, from: body.id, to: to.id, minT: 1 })) { sent = true; trips.push({ job, to: to.name, kind: to.kind, ordered: h }); }
         }
+        // The plan is done and people live on a moon: they go on being supplied, and what the neighbouring tile costs is brought, a hold at a time.
+        if (fleet && !job && !follow) { const b = target('supply'); if (b && near(b)) follow = { to: b, left: 0, bp: null, load: null }; }
+        if (fleet && follow && !follow.left && near(follow.to) && h % 24 === 0 && !st.voyages?.some((v) => v.job === 'supply')) {
+          const b: Body = follow.to;
+          const far2 = colonyOf(st, b.id);
+          const life = lifelineOf(S, st, body, b, style, null);
+          const lacks = far2 && e.KOL_CLAIM && b.sectors.filter((q) => q.owner === st.id).length === 1 && b.sectors.reduce((a, q) => a + (q.owner === st.id && q.camp ? campRoom(q.camp) : 0), 0) >= 150
+            ? pairs(claimCost(S, st.id)).filter(([m, t]) => handOf(far2, m) < t && !b.sectors.some((q) => q.owner === st.id && q.camp?.dig === m)).map(([m, t]) => [m, Math.ceil(t - handOf(far2, m))] as const) : [];
+          const tonnes = lacks.reduce((a, [, t]) => a + t, 0);
+          const trip = far2 ? usualTrip(S, st, body, b, 'supply', style) : 'no one there';
+          if (typeof trip === 'string') wait(`supply: ${trip}`);
+          else if ((life.lasts ?? 0) < 120 && trip.load.food + trip.load.liquid > 100) follow = { to: b, left: 1, bp: null, load: null };
+          else if (tonnes > 0) {
+            for (const hold of [10, 8, 6, 4]) {
+              const n = Math.min(fleet, Math.ceil(tonnes / hold));
+              const cargo = Object.fromEntries(lacks.map(([m, t]) => [m, Math.min(Math.ceil(t / n), Math.max(1, Math.floor((hold * t) / tonnes)))]));
+              const goods: VoyageLoad = { folk: 0, food: 0, liquid: 0, cargo };
+              if (typeof ferryFor(S, st, body, b, 'supply', style, goods) === 'string') continue;
+              follow = { to: b, left: n, bp: null, load: null, goods };
+              break;
+            }
+          }
+        }
         // The next window: a look at the screen every ten days, and the ships it names ordered two months ahead.
-        if (fleet && follow && !follow.left && h % 240 === 0 && colonyOf(st, follow.to.id) && !st.voyages?.some((v) => v.job === 'supply')) {
+        if (fleet && follow && !follow.left && !near(follow.to) && h % 240 === 0 && colonyOf(st, follow.to.id) && !st.voyages?.some((v) => v.job === 'supply')) {
           const trip = usualTrip(S, st, body, follow.to, 'supply', style);
           if (typeof trip === 'string') wait(`fleet: ${trip}`);
           else if (trip.fit.waitH <= 60 * 24) follow = { to: follow.to, left: ships(h, follow.to, 'supply', trip), bp: null, load: null };
@@ -206,12 +260,13 @@ describe('KOLONİ-1 natural settlements', () => {
         // For settlers on another planet the first supplies are made ready for the same window.
         if (follow?.left && h % 24 === 0) {
           if (follow.bp === null) {
-            const trip = usualTrip(S, st, body, follow.to, 'supply', style);
+            const own3 = follow.goods && ferryFor(S, st, body, follow.to, 'supply', style, follow.goods);
+            const trip = own3 ? (typeof own3 === 'string' ? own3 : { fit: own3, load: follow.goods! }) : usualTrip(S, st, body, follow.to, 'supply', style);
             if (typeof trip === 'string') wait(`follow: ${trip}`);
             else {
               const { t, size, hours } = trip.fit;
               const id = st.vehicles!.nextId;
-              if (send({ type: 'vehicle', op: 'design', name: `İkmal ${size}`, cls: 'space', role: 'scout', parts: { ...t.parts }, ...(t.mats ? { mats: { ...t.mats } } : {}), tpl: t.id, ...(t.pieces ? { pieces: structuredClone(t.pieces) } : {}) })) Object.assign(follow, { bp: id, load: trip.load });
+              if (send({ type: 'vehicle', op: 'design', name: `İkmal ${size}.${ahead.length}`, cls: 'space', role: 'scout', parts: { ...t.parts }, ...(t.mats ? { mats: { ...t.mats } } : {}), tpl: t.id, ...(t.pieces ? { pieces: structuredClone(t.pieces) } : {}) })) Object.assign(follow, { bp: id, load: trip.load });
               ahead.push({ size, hours: Math.round(hours), load: trip.load, ordered: h });
             }
           } else if (send({ type: 'voyage', op: 'start', job: 'supply', from: body.id, to: follow.to.id, bp: follow.bp, ...follow.load!, risk: true })) follow.left--;
@@ -231,6 +286,11 @@ describe('KOLONİ-1 natural settlements', () => {
             if (ok) { if (send(ok.cmd)) mark('far claim ordered', h); }
             else wait(`claim: ${(at2[0]!.v as { reason: string }).reason}`);
           }
+          // The drill is set to what the neighbouring tile costs, if that lies here.
+          if (e.KOL_CLAIM && q?.camp && !q.camp.dig && own2.length === 1) for (const [m] of pairs(claimCost(S, st.id))) {
+            const lode = lodesAt(S, st, b, q.index).find((l) => l.res === m && !l.lock && l.tonnes > 0);
+            if (lode && isAssayed(st, b.id, q.index) && send({ type: 'settle', bodyId: b.id, sector: q.index, op: 'rig', res: lode.res, on: true })) { mark('far rig set', h); break; }
+          }
           if (own2.length > 1) mark('far second tile', h);
           if (q?.buildings.solar) mark('far solar', h);
         }
@@ -241,7 +301,7 @@ describe('KOLONİ-1 natural settlements', () => {
           const plain = note.replace(/[%~]?\d+([.,]\d+)?/g, '#');
           if (plain !== lastNote) { lastNote = plain; notes.push(`${h}: ${note}`); }
           if (v?.wait || run?.wait) wait(`${v ? 'voyage' : 'run'}: ${note}`);
-          if (/yer yok/.test(note)) place('storage', h);
+          if (st.voyages?.some((x) => /yer yok/.test(x.note ?? ''))) place('storage', h);
         }
         const o = col.yard?.orders[0];
         if (h % 24 === 0 && o?.wait === 'montaj işçi bekliyor') send({ type: 'boostLabor', bodyId: body.id, job: style === 'mechanical' ? 'industry' : 'science', hours: 24 });

@@ -27,7 +27,7 @@ import { oreNeeds } from './oreSupply';
 import { findBody, timeAt } from './orbit';
 import { hasTech } from './researchState';
 import { kitOf, sizesOf, spaceStats, spaceTemplates, type SpaceTemplate, type SpaceTemplateId } from './spaceDesign';
-import { handOf, pairs } from './stores';
+import { handOf, pairs, placeOn, roomOf } from './stores';
 import { surveys, tonnesIn, unsurveyed } from './spaceMining';
 import { flightEnvironment, flightStatus, SAFE_SHARE } from './spaceflight';
 import { groundIssue, parkingKm } from './transfer';
@@ -530,7 +530,7 @@ function atHome(state: GameState, st: PoliticalState, home: Body, to: Body, col:
       const bp = latest(st.vehicles!, r.bp);
       if (!bp) return say.end('lost');
       const { cost } = spaceStats(bp);
-      if (short(col, cost, home, say)) return;
+      if (short(st, col, cost, home, say)) return;
       const sites = spaceSites(st, home, col, cost, bp.style);
       const site = sites.find((x) => !x.shopIssue);
       if (!site) return say.wait(`aracı yapacak çalışan tesis yok${sites[0]?.shopIssue ? `: ${sites[0].shopIssue}` : ''}`, RETRY_H);
@@ -539,7 +539,7 @@ function atHome(state: GameState, st: PoliticalState, home: Body, to: Body, col:
   }
   const slip = col.yard?.orders.find((o) => o.id === r.craft);
   if (slip) {
-    if (slip.wait && short(col, slip.cost ?? {}, home, say)) return;
+    if (slip.wait && short(st, col, slip.cost ?? {}, home, say)) return;
     return slip.wait ? say.wait(`araç yapımı: ${slip.wait}`) : say.busy(`araç yapılıyor: %${Math.floor((100 * slip.work) / slip.need)}`);
   }
   const c = col.yard?.ready.find((x) => x.id === r.craft);
@@ -578,7 +578,7 @@ function atHome(state: GameState, st: PoliticalState, home: Body, to: Body, col:
   if (p.folk !== r.folk || p.food !== r.food || p.liquid !== r.liquid) return say.give({ type: 'settle', op: 'pack', bodyId: home.id, craft: c.id, folk: r.folk, food: r.food, liquid: r.liquid }, 'yolcu ve kumanya ayrılıyor');
   const tank = Math.floor(c.kit!.tankKg / 1000);
   if (JSON.stringify(pairs(c.want ?? c.craft!.cargo)) !== JSON.stringify(pairs(r.cargo)) || c.fill !== tank) return say.give({ ...at, op: 'load', craft: c.id, fuelT: tank, cargo: { ...r.cargo } }, 'yük hazırlanıyor');
-  if (short(col, r.cargo, home, say)) return;
+  if (short(st, col, r.cargo, home, say)) return;
   if (!r.sure) {
     const need = r.folk * (c.kit!.lifeDays ?? 0);
     const f = colonyFlows(state, st, col);
@@ -613,12 +613,17 @@ function atHome(state: GameState, st: PoliticalState, home: Body, to: Body, col:
 }
 const kitMatches = (c: ReadyCraft, r: Voyage): boolean => (kitJob(r.job) === null) === (kitPart(c.craft!.look) === null);
 /** Orders one missing material to be made; true when something is short. */
-function short(col: Colony, bill: MaterialMap, home: Body, say: Say): boolean {
+function short(st: PoliticalState, col: Colony, bill: MaterialMap, home: Body, say: Say): boolean {
   const miss = pairs(bill).filter(([m, t]) => handOf(col, m) < t);
   if (!miss.length) return false;
   const make = miss.find(([x]) => (PRODUCTS as readonly string[]).includes(x) && !(col.finals ?? []).some((f) => f.material === x));
   if (make) say.give({ type: 'final', op: 'add', bodyId: home.id, material: make[0], count: Math.ceil(make[1] - handOf(col, make[0])) }, 'eksik malzeme üretime verildi');
-  else say.wait(`malzeme bekleniyor: ${miss.map(([x, v]) => `${Math.ceil(v - handOf(col, x))} t ${MATERIAL_LABEL[x].toLocaleLowerCase('tr')}`).join(', ')}`);
+  else {
+    // A plant with a full store makes nothing, however long the ship waits for it (KOLONİ-1.1: a natural run waited 1.000 days).
+    const plants = miss.some(([x]) => (PRODUCTS as readonly string[]).includes(x)) ? home.sectors.filter((q) => q.owner === st.id && (q.buildings.refinery || q.buildings.workshop || q.buildings.biolab)) : [];
+    const full = plants.length > 0 && plants.every((q) => roomOf(st, home, col, placeOn(st, home, q.index), q.index) < 2);
+    say.wait(`malzeme bekleniyor: ${miss.map(([x, v]) => `${Math.ceil(v - handOf(col, x))} t ${MATERIAL_LABEL[x].toLocaleLowerCase('tr')}`).join(', ')}${full ? ' (tesisin deposunda yer yok: depo kurun veya stok azaltın)' : ''}`);
+  }
   return true;
 }
 

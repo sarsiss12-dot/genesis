@@ -133,6 +133,12 @@ export function siteLook(state: GameState, st: PoliticalState, body: Body, secto
   }
   return { sector, no, facts, ores, sign };
 }
+/**
+ * KOLONİ-1.1: whether somebody of the state was ever near enough to see who lives there: walked on, a town on record, or a craft of its own
+ * there now. A map drawn from home shows the ground, not its owner.
+ */
+export const seenClose = (state: GameState, st: PoliticalState, body: Body): boolean =>
+  skyLevel(st, body) >= 4 || !!st.sites?.[String(body.id)] || state.units.some((u) => u.owner === st.id && u.bodyId === body.id);
 /** The best known tiles for a settlement or an outpost, the best first: allowed ground, ore the kit can dig, flat. */
 export function sites(state: GameState, st: PoliticalState, body: Body, part: string, wants: ReadonlySet<Resource> = new Set()): SiteLook[] {
   const post = campFig(part)!.kind === 'post';

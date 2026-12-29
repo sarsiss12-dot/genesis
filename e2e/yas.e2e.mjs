@@ -53,6 +53,11 @@ export async function runYas(browser, baseUrl, outDir, check) {
       say('between planets the stock ends before that ship, and what bridges it is named in ships', /^⚠ Stok ondan ~\d+ gün önce biter.*~\d+ ikmal gemisi/.test(life.gap), life.gap);
       say('the part the kit is kept up with is reckoned too', /Kit bakımı/.test(life.care), life.care);
       say('the first kit is full, and why a second one is needed is said before', /ikinci bir habitat seferi gerekir/.test(await text('settle-grow')), await text('settle-grow'));
+      say('nobody was near that planet: that the owners of its ground are not known is said', /yalnız uzaktan haritalandı/.test(await text('settle-blind')), await text('settle-blind'));
+      await role('settle-scout').tap();
+      await tick();
+      say('one tap from there sets up the probe that goes first', /Planet 2/.test(await text('settle-form')) && (await role('settle-blind').count()) === 0 && (await role('settle-oneway').count() + await role('settle-try').count()) > 0);
+      await good({ bodyId: planet });
       for (const k of [70, 100, 120]) {
         await hudScale(page, k);
         await page.waitForTimeout(250);

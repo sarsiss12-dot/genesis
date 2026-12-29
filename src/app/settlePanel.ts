@@ -9,7 +9,7 @@ import { aboardKg, mouths } from '../sim/craft';
 import { cabinLiquidKg, FOLK_KG, holdKg, LIQUID_KG, RATION_KG, solventKg } from '../sim/hold';
 import { TEMPLATE_LABEL } from '../sim/design';
 import { MATERIAL_LABEL } from '../sim/economy';
-import { FIT_LABEL, habitatOf, kitOfStyle, siteLook, sites, targetIssue, type SiteLook } from '../sim/habitat';
+import { FIT_LABEL, habitatOf, kitOfStyle, seenClose, siteLook, sites, targetIssue, type SiteLook } from '../sim/habitat';
 import { colonyOf, homeColony } from '../sim/life';
 import { findBody } from '../sim/orbit';
 import { oreNeeds } from '../sim/oreSupply';
@@ -526,6 +526,13 @@ function plan(s: HTMLElement, c: SpaceCtx, st: PoliticalState, home: Body, col: 
   if (!probe) p(there ? `Orada bugün: ${kgText(there.food * RATION_KG)} besin, ${kgText(solventKg(there))} sıvı${pairs(load.cargo).map(([m]) => `, ${num(handOf(there, m))} t ${low(m)}`).join('')}` : 'Orada bugün: hiçbir şey yok', 'settle-there');
   if (!there && ui.job === 'supply') p('Yerleşimciler henüz yolda: bu araç onlardan sonra kalkar, erken varırsa yörüngede bekler.', 'settle-ahead');
   else if (load.folk && to.orbit?.parentId !== home.id) p('Başka gezegene pencere seyrek açılır: ilk ikmali sefer başlar başlamaz, aynı pencere için hazırlayın.', 'settle-ahead', 'vp-warn');
+  if (load.folk && !there && to.orbit?.parentId !== home.id && !seenClose(state, st, to)) {
+    p(`${to.name} yalnız uzaktan haritalandı: karoların sahibi bilinmiyor. Başkasının karosuna inen kit kurulamaz ve yolcular orada kalır. Önce yörünge sondası gönderin.`, 'settle-blind', 'vp-warn');
+    button(el(s, 'div', 'lp-row'), 'Önce sonda gönder…', `${to.name} için yörünge sondası seferi kur`, () => {
+      Object.assign(ui, { job: 'orbit', to: to.id, sector: null, load: null, trial: null, hand: undefined, risk: false });
+      c.rerender();
+    }, 'settle-scout');
+  }
   const f = campFig(kitPart(look) ?? undefined);
   if (f?.beds) p(there ? `Bu kit ${f.beds} yatak ve ${f.roomT} t depo ekler: doğuma ve komşu karoya yer açar.` : `İlk kit ${f.beds} yatak ve ${f.roomT} t depo verir; bu ${f.beds} kişiyle doludur. Doğum ve komşu karo (${num(sumOf(claimCost(state, st.id)))} t malzeme) için sonra ikinci bir habitat seferi gerekir.`, 'settle-grow');
   if (f) p(`Kurulum: ${num(f.work)} iş-saat; robotlar${load.folk ? ` ve ${load.folk} kişi` : ''} ile en az ${span(f.work / (f.hands + load.folk))}, enerji azsa daha uzun`, 'settle-setup');
