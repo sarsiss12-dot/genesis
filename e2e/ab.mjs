@@ -127,8 +127,9 @@ const replayPrepare = async (page, t1) => {
 const replayBlock = (page, n) => page.evaluate((n) => {
   const g = window.__genesis.game;
   window.__ms = [];
-  for (let i = 0; i < n; i++) { g.session.tick(); g.frame((window.__now += 100)); }
-  return { ms: window.__ms, tick: g.state.tick, stats: g.lastRenderStats };
+  const ticks = [];
+  for (let i = 0; i < n; i++) { const t = performance.now(); g.session.tick(); ticks.push(performance.now() - t); g.frame((window.__now += 100)); }
+  return { ms: window.__ms, ticks, tick: g.state.tick, stats: g.lastRenderStats };
 }, n);
 for (let rep = 0; rep < (REPLAY ? 1 : reps); rep++) {
   for (const [i, b] of builds.entries()) {
@@ -287,19 +288,21 @@ for (let rep = 0; rep < (REPLAY ? 1 : reps); rep++) {
   }
 }
 if (REPLAY) {
-  const all = Object.fromEntries(pages.map((p) => [p.label, { js: [], full: [] }]));
-  for (const p of pages) await replayBlock(p.page, FRAMES); // Sprites and textures warm.
+  const all = Object.fromEntries(pages.map((p) => [p.label, { js: [], full: [], ticks: [] }]));
+  // ASTEROİT-1.1: the first block meets empty sprite and texture caches (cold); the measured blocks after it are warm.
+  for (const p of pages) p.cold = (await replayBlock(p.page, FRAMES)).ms.map((x) => x[1]);
   for (let k = 0; k < REPLAY; k++)
     for (const p of k % 2 ? [...pages].reverse() : pages) {
       const r = await replayBlock(p.page, FRAMES);
       p.last = r;
       all[p.label].js.push(...r.ms.map((x) => x[0]));
       all[p.label].full.push(...r.ms.map((x) => x[1]));
+      all[p.label].ticks.push(...r.ticks);
     }
   const q = (v, k) => { const s = [...v].sort((x, y) => x - y); return +s[Math.min(s.length - 1, Math.floor(s.length * k))].toFixed(3); };
   for (const p of pages) {
     const v = all[p.label];
-    console.log(JSON.stringify({ build: p.label, scene: scName, frames: v.full.length, jsP50: q(v.js, 0.5), jsP95: q(v.js, 0.95), p50: q(v.full, 0.5), p95: q(v.full, 0.95), mean: +(v.full.reduce((x, y) => x + y, 0) / v.full.length).toFixed(3), tick: p.last.tick, stats: p.last.stats }));
+    console.log(JSON.stringify({ build: p.label, scene: scName, frames: v.full.length, jsP50: q(v.js, 0.5), jsP95: q(v.js, 0.95), p50: q(v.full, 0.5), p95: q(v.full, 0.95), p99: q(v.full, 0.99), max: q(v.full, 1), coldFirst: +p.cold[0].toFixed(3), coldMax: q(p.cold, 1), coldP95: q(p.cold, 0.95), tickP50: q(v.ticks, 0.5), tickP95: q(v.ticks, 0.95), tickP99: q(v.ticks, 0.99), tickMax: q(v.ticks, 1), mean: +(v.full.reduce((x, y) => x + y, 0) / v.full.length).toFixed(3), tick: p.last.tick, stats: p.last.stats }));
     if (process.env.AB_PROFILE) {
       await p.cdp.send('Profiler.enable');
       await p.cdp.send('Profiler.setSamplingInterval', { interval: 200 });

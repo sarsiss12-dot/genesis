@@ -90,6 +90,8 @@ export async function runArt(browser, baseUrl, outDir, check) {
     });
     await settle(page);
     await page.screenshot({ path: `${outDir}/art-${dev.name}-close.png` });
+    // The queue has to run dry by itself; how long that takes depends on what else the machine does.
+    await page.waitForFunction(() => window.__genesis.game.art.stats.queued === 0, undefined, { timeout: 30000 }).catch(() => {});
     const st = await page.evaluate(() => ({ ...window.__genesis.game.art.stats }));
     check(`art (${dev.name}): textures cached and generation queue drains`, st.textures > 0 && st.queued === 0, JSON.stringify(st));
     // No per-frame generation once cached: generated pixel count stays constant while the planet rotates.
