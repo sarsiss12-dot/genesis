@@ -124,6 +124,19 @@ describe('KOL-02: a way that became too long', () => {
   }, T);
 });
 
+describe('KOL-02: a retry written into a save', () => {
+  it('is a whole tick for every wait, also while the window is far away', () => {
+    const w = koloniYard();
+    order(w, 'settle', w.moon, { folk: 8, food: 100, liquid: 100, cargo: {} });
+    for (let h = 0; h < 400 && w.st.voyages?.length; h++) {
+      w.s.run(60);
+      const v = w.st.voyages?.[0];
+      if (v?.retry !== undefined) expect(Number.isSafeInteger(v.retry)).toBe(true);
+    }
+    expect(validateState(w.S)).toEqual([]);
+  }, T);
+});
+
 describe('KOL-02: a ship that reaches a world with air on a long ellipse', () => {
   it('has no propellant for a round orbit there, comes down by its shield on a tile that will do and founds the settlement', () => {
     const w = koloniYard({ seed: 's2' });

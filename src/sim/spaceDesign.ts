@@ -267,6 +267,9 @@ export function spaceTemplates(state: GameState, st: PoliticalState, body: Body 
     for (let k = 1; t.unfit && k < list.length; k++) t = at(k);
     return t;
   };
+  // Who has water of its own comes home to the water: the floats bear dry ground as well.
+  const own = body?.sectors.filter((q) => q.owner === st.id) ?? [];
+  const feet = body && own.some((q) => isOcean(body, q)) ? f.floats : f.legs;
   /** KOLONİ-1: one-way ships of settlers and goods, by the tanks and by whether there is air to come down through. */
   const ferry = (id: Extract<Sized, 'sp_settle' | 'sp_outpost' | 'sp_supply'>, why: string, extra: readonly string[], aboard: VehicleParts = {}): SpaceTemplate => {
     const list = TANKS[style][id]!;
@@ -274,7 +277,7 @@ export function spaceTemplates(state: GameState, st: PoliticalState, body: Body 
       const tanks = list[k]!.filter((x) => x !== AIR && x !== HEAVY && x !== FAR);
       const falls = list[k]!.includes(AIR);
       const big = id === 'sp_settle' || list[k]!.includes(HEAVY);
-      return make(id, why, { hull: big ? f.ark : f.truss, drive: f.kick, power: list[k]!.includes(FAR) ? f.array : sun, tank: tanks[0]!, sensor: f.eye, ...(falls ? { protect: known(f.shield) } : {}), ...life, ...aboard }, [f.legs, big ? f.stageH : f.stageL, ...extra, ...tanks.slice(1), ...(falls ? [f.chute, f.chute] : [])]);
+      return make(id, why, { hull: big ? f.ark : f.truss, drive: f.kick, power: list[k]!.includes(FAR) ? f.array : sun, tank: tanks[0]!, sensor: f.eye, ...(falls ? { protect: known(f.shield) } : {}), ...life, ...aboard }, [falls ? feet : f.legs, big ? f.stageH : f.stageL, ...extra, ...tanks.slice(1), ...(falls ? [f.chute, f.chute] : [])]);
     };
     return at(Math.min(list.length - 1, sizes[id] ?? 0));
   };
@@ -282,9 +285,6 @@ export function spaceTemplates(state: GameState, st: PoliticalState, body: Body 
   // Whoever knows how reads the ground from orbit before choosing where to stay.
   const eye = hasTech(st, 'C_ASTEROID') ? [f.scan] : [];
   const bio = style === 'biological';
-  // Who has water of its own comes home to the water: the floats bear dry ground as well.
-  const own = body?.sectors.filter((q) => q.owner === st.id) ?? [];
-  const feet = body && own.some((q) => isOcean(body, q)) ? f.floats : f.legs;
   return [
     probe('sp_orbit', 'ucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez', f.small, []),
     probe('sp_land', bio ? 'ayaklı insansız sonda: kalkış karnı yörüngede kopar, hafif gövde bir uyduya iner; tek yönlüdür' : 'ayaklı insansız sonda: bir uyduya gidip inecek itkisi kalır; tek yönlüdür', bio ? f.kick : f.small, [f.legs]),

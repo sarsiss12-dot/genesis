@@ -22,7 +22,7 @@ import { supplyOf, wantsOf } from './larders';
 import { oreNeeds } from './oreSupply';
 import { findBody, timeAt } from './orbit';
 import { hasTech } from './researchState';
-import { sizesOf, spaceStats, spaceTemplates, type SpaceTemplate } from './spaceDesign';
+import { kitOf, sizesOf, spaceStats, spaceTemplates, type SpaceTemplate } from './spaceDesign';
 import { handOf, pairs } from './stores';
 import { surveys, tonnesIn, unsurveyed } from './spaceMining';
 import { SAFE_SHARE } from './spaceflight';
@@ -152,11 +152,14 @@ export function voyageSite(state: GameState, st: PoliticalState, to: Body, job: 
   return rich.length && !(s.life && s.life.days < 10) ? day(rich) : day(good);
 }
 /** Tiles that do for the reckoning of a way down through air: which of them it will be is settled when the ship is there. */
-function airTiles(state: GameState, st: PoliticalState, to: Body, job: Job, style: VehicleStyle, sector?: number): { also?: number[] } {
+function airTiles(state: GameState, st: PoliticalState, to: Body, job: Job, style: VehicleStyle, d: Pick<SpaceTemplate, 'parts' | 'mats' | 'pieces'>, sector?: number): { also?: number[] } {
   const want = kitJob(job);
   if (!(to.atmosphereKm > 0) || sector !== undefined) return {};
   const list = want ? sites(state, st, to, kitOfStyle(style, want)).map((x) => x.sector) : to.sectors.filter((q) => q.owner === st.id).map((q) => q.index);
-  return list.length ? { also: list } : {};
+  // What it stands on there: legs do not float.
+  const s = { dryKg: spaceStats({ ...d, style }).dryKg, fuelKg: 0, kit: kitOf({ ...d, style }) } as Parameters<typeof groundIssue>[0];
+  const also = list.filter((i) => !groundIssue(s, to, i));
+  return also.length ? { also } : {};
 }
 /** Share of the next two days of work (less on worlds that turn fast) a tile lies in the light. */
 export function sunShare(state: GameState, to: Body, sector: number): number {
@@ -201,7 +204,6 @@ export const lifeDaysOf = (cabin: number, folk: number, l: Larder): number => ca
 export function ferryFor(state: GameState, st: PoliticalState, home: Body, to: Body, job: Job, style: VehicleStyle, load: VoyageLoad, sector?: number): FerryFit | string {
   const id = FERRY[job];
   const airy = to.atmosphereKm > 0;
-  const air = airTiles(state, st, to, job, style, sector);
   let why = 'uygun araç yok';
   // Between the planets no two windows are alike: a ship that only just gets there today is passed over for a larger one if there is one.
   const planet = to.orbit?.parentId !== home.id;
@@ -220,6 +222,7 @@ export function ferryFor(state: GameState, st: PoliticalState, home: Body, to: B
       continue;
     }
     // Any seen ground will do for the reckoning of the way; the craft looks for its tile when it is there.
+    const air = airTiles(state, st, to, job, style, t, sector);
     const site = sector ?? air.also?.[0] ?? landingSite(st, to) ?? undefined;
     if (site === undefined) return 'yüzeyi görülmedi: önce gözlem veya yörünge sondası haritalamalı';
     const a = abilityOf(state, st, home, { ...t, style }, to, { cargoKg, site, ...air, oneWay: true });
@@ -330,7 +333,7 @@ function atHome(state: GameState, st: PoliticalState, home: Body, to: Body, col:
   }
   if (c.move) return say.busy('rampaya taşınıyor');
   const cargoKg = tonnesIn(r.cargo) * 1000 + larderKg(r);
-  const air = airTiles(state, st, to, r.job, c.craft!.look.style, r.sector);
+  const air = airTiles(state, st, to, r.job, c.craft!.look.style, c.craft!.look as never, r.sector);
   const look = (site: number) => abilityOf(state, st, home, c.craft!.look as never, to, { cargoKg, site, sector: c.sector, ...air, oneWay: true });
   if (c.launch) {
     // Held up on the pad: the way it was meant to take may be gone, and another may be longer than its people live.
@@ -423,7 +426,7 @@ function away(state: GameState, st: PoliticalState, to: Body, u: Unit, r: Voyage
     let p = planFor(state, st.id, u.id, { body: to.id, op: 'orbit', altitudeKm });
     if (!p.ok && s.kit?.shield) {
       // No propellant for a round orbit there: the air brakes for nothing, on whichever of the good tiles the way comes down.
-      const { also } = airTiles(state, st, to, r.job, u.craft!.look.style, r.sector);
+      const { also } = airTiles(state, st, to, r.job, u.craft!.look.style, u.craft!.look as never, r.sector);
       const list = (also ?? (r.sector === undefined ? [] : [r.sector])).filter((i) => !groundIssue(s, to, i));
       if (list.length) {
         const q = planFor(state, st.id, u.id, { body: to.id, op: 'land', altitudeKm, sector: list[0]!, also: list });
