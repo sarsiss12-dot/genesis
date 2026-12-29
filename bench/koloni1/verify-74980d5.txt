@@ -1,0 +1,45 @@
+
+> genesis@0.0.1 verify
+> npm run lint && npm run typecheck && npm test && npm run build
+
+
+> genesis@0.0.1 lint
+> eslint .
+
+
+> genesis@0.0.1 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> genesis@0.0.1 test
+> vitest run
+
+
+ RUN  v5.1.2 /home/user/genesis
+
+
+ Test Files  122 passed (122)
+      Tests  1445 passed (1445)
+   Start at  14:12:11
+   Duration  229.70s (tests 95%, import 4%)
+
+
+> genesis@0.0.1 build
+> tsc -p tsconfig.json --noEmit && vite build && node scripts/stamp-sw.mjs
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 210 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                     1.17 kB │ gzip:   0.60 kB
+dist/assets/index-D61YaZc1.css     57.48 kB │ gzip:  13.11 kB
+dist/assets/index-CHSpLqKp.js   1,545.54 kB │ gzip: 553.13 kB │ map: 5,976.20 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 600ms
+sw.js cache stamped: genesis-shell-c1c276b0e364

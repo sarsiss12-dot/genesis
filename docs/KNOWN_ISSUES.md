@@ -552,4 +552,5 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 - **YZ** yalnız uyduya yerleşti; doğal YZ karakolu ve YZ'nin gezegen yerleşimi görülmedi.
 - **Terk kuralı geçici:** bırakılan karo sahipsiz kalır, oradaki mal kayıp yazılır. Karar kullanıcıda (DEC-0151).
 - **Yavaş saat:** `s0` dünyasında en yavaş oyun saati 1,3 s. Tabanda da aynı (1,3 – 1,4 s); KI-0085'in parçasıdır.
+- **Sınırda birim testi:** `tests/e2heap.test.ts` ("won back once") 20 s sınırına yakın. Yavaşlayan makinede hem tabanda hem yeni kodda zaman aşımına uğradı; YZ'nin sefer planlaması testi %7 – 20 uzatıyor. Sınır yükseltilmedi.
 - Mürettebatlı asteroit karakolu, ikinci kitle büyüme ve komşu karo alma yalnız hazır sahneyle sınandı.

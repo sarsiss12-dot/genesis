@@ -170,7 +170,7 @@ Linux bulut, 4 işlemci, Node 22, Playwright 1.63.0, Chromium. Android ekranlar�
 
 **Değiştirilen eski denetimler:** ilk koşuda 13 sonuç takıldı. Dokuzu sabit yazılmış kayıt sürümünü (30), dördü hazır uzay aracı sayısını (9) bekliyordu; ikisini de bu paket bilerek değiştirdi. Beklentiler 31 ve 12 yapıldı ve 36 bölüm baştan koşuldu. Atlanan ya da gevşetilen test yok.
 
-**Zaman sınırındaki test:** @@SLOW
+**Zaman sınırındaki test:** `tests/e2heap.test.ts` içindeki "won back once" testi 20 s sınırına yakındır. `npm run verify` bu oyun koduyla önce 1445/1445 geçti. Gün sonunda makine yavaşladı (aynı iş yükü 1,7 kata kadar uzun sürdü) ve 4 işçiyle yapılan üç tam koşuda yalnız bu test 21 – 23 s ile zaman aşımına uğradı; **değişmemiş taban da** aynı anda aynı testte takıldı (1388/1389, 20,3 s). 2 işçiyle, aynı sınırla son koşu 1445/1445. Sınır değiştirilmedi. Yeni kod bu testi %7 – 20 uzatıyor, çünkü o dünyadaki YZ artık sefer planlıyor. Yavaş bir makinede yeniden takılabilir (KI-0087).
 
 **Hazır sahneyle sınananlar (doğal kanıt değildir):** mürettebatlı küçük gövde, yaşam desteği kesintisi, araç kaybı, ikinci kit ve doğum, komşu karo alma, çok yerleşimli performans sahnesi, `kol` arayüz bölümü.
 
@@ -183,5 +183,6 @@ Linux bulut, 4 işlemci, Node 22, Playwright 1.63.0, Chromium. Android ekranlar�
 3. Gemiler tek yöndür. Tahliye ve kurtarma yok; UZAY-LOJİSTİK-1'in işi.
 4. Terk kuralı geçicidir ve kararınızı bekler.
 5. KI-0079 (yakın çizim) ve KI-0085 (yol araması takılması) açık.
+6. Bir birim testi zaman sınırına yakın (§8); yavaş makinede takılabilir.
 
 Büyük gemi, istasyon, tanker, otomatik taşıma ağı, toplu göç, bağımsız devlet ve savaş yapılmadı; [sözleşmede](../design/KOLONI-1_CONTRACTS.md) plan olarak durur. Sonraki paket **UZAY-LOJİSTİK-1** ve AG-03 ayrı onay ister; ikisine de başlanmadı.

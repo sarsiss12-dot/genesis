@@ -17,6 +17,7 @@ Kural: Yalnızca gerçekten koşulmuş testler ve gerçekten ölçülmüş değe
 
 - Oyun kodu `74980d5`, arayüz testi `59c87d3`, taban `f6c90f3` (`1740488`). Linux bulut, 4 işlemci, Node 22, Playwright 1.63.0.
 - Vitest 1445/1445 (56 yeni), ESLint ve TypeScript temiz, üretim yapısı başarılı. Arayüz e2e 36 bölümde 1508 geçti, 0 hata.
+- Gün sonunda yavaşlayan makinede `e2heap` testi 4 işçiyle üç kez zaman aşımına uğradı (21 – 23 s, sınır 20 s); taban da aynı anda takıldı. 2 işçiyle ve aynı sınırla son koşu 1445/1445.
 - İlk arayüz koşusunda 13 denetim takıldı: dokuzu sabit yazılmış kayıt sürümünü (30), dördü hazır uzay aracı sayısını (9) bekliyordu. İkisi de bilinçli değişti; beklenti 31 ve 12 yapıldı, 36 bölüm baştan koşuldu.
 - Taban geçidi 1389/1389 ve 88/88 doğal satır. Yeni kodda 85/88 satır aynı; `s2`, `k21` ve `q10` YZ kararıyla kaydı, kriz yok. M7 aynı.
 - Doğal yerleşim (hediyesiz): 7 uydu, 3 başka gezegen. 8 yerleşim ikmal aldı. İki insansız karakolun 6 t ve 5 t demiri eve indi. Eksi stok 0.
