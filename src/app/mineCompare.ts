@@ -23,10 +23,14 @@ export function homeLine(st: PoliticalState, home: Body, res: Resource): string 
   return dark ? `Evde: okunan yerde ${low(res)} yok, ama ${dark} karonuz tam okunmadı: evde olup olmadığı belirsiz.` : `Evde: ${low(res)} okunan hiçbir karoda yok.`;
 }
 /** The same ore on the stone; with a load, how long the drill works for it. */
-export function thereLine(l: Lode | null, res: Resource | null, kgH: number, loadT: number, read: number): string {
+export function thereLine(l: Lode | null, res: Resource | null, kgH: number, loadT: number, read: number, power: { share: number; hours: number } = { share: 1, hours: 0 }): string {
   if (!l) return res && read ? `Orada: ${low(res)} okunan karolarda görülmedi; sefer keşif sayılır.` : 'Orada: cevher henüz belirsiz; ilk sefer keşiftir ve boş dönebilir.';
-  const rate = l.ore ? (kgH * l.ore.g) / 1e6 : 0;
-  const dig = rate > 0 ? `; ${loadT} t için ~${span((1000 * loadT) / rate)} kazı (ışık yetersizse uzar)` : '';
+  const { share } = power;
+  const full = l.ore ? (kgH * l.ore.g) / 1e6 : 0;
+  const rate = full * share;
+  // On so little light the battery it brought is all there is to dig with: no span would be true.
+  const dim = share < 0.02 && full > 0 ? `; ışık yok denecek kadar az: araç yalnız bataryasıyla ~${power.hours} sa, en çok ~${num((power.hours * full) / 1000, 1)} t kazar` : '';
+  const dig = dim || (rate > 0 ? `; ${loadT} t için ~${span((1000 * loadT) / rate)} kazı${share < 0.95 ? ` (ışık matkabı zamanın %${num(100 * share)} kadarında besler)` : ''}` : '');
   return `Orada: ${low(l.res)} ${l.exact ? '' : '≈ '}${num(l.tonnes)} t${l.ore ? `, tenör %${num(l.ore.g / 10_000, 1)}` : ''}${dig}.`;
 }
 const bill = (m: MaterialMap): string => (Object.entries(m) as [Material, number][]).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, t]) => `${num(t)} t ${low(k)}`).join(', ');

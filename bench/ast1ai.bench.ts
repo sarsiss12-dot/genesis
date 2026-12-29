@@ -81,5 +81,9 @@ for (const seed of (e.AI_SEEDS ?? '').split(',').filter(Boolean))
       sum += brought + hold;
     });
     // What left the stones of these homes is what their peoples got and hold.
-    if (new Set(all.map((x) => x.home.id)).size === 1 && !rows.some((r) => r.at.lost)) expect(before[0]! - total(all[0]!)).toBe(sum - extra(all[0]!));
+    if (new Set(all.map((x) => x.home.id)).size === 1 && !rows.some((r) => r.at.lost)) {
+      // What comes up beside the ore when the hold is full stays there, so of that at most `extra` was carried.
+      expect(before[0]! - total(all[0]!)).toBeGreaterThanOrEqual(sum - extra(all[0]!));
+      expect(before[0]! - total(all[0]!)).toBeLessThanOrEqual(sum);
+    }
   }, 1_800_000);

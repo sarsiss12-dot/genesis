@@ -16,7 +16,7 @@ import { lodesAt } from '../src/sim/spaceMining';
 import { DEFAULT_SPECIES } from '../src/sim/species';
 import { takeAny } from '../src/sim/stores';
 import { retrofitCost } from '../src/sim/vehicles';
-import { tripCost } from '../src/sim/tripCost';
+import { drillPower, tripCost } from '../src/sim/tripCost';
 import { validateState } from '../src/persist/validate';
 import type { Body, Resource, Sector } from '../src/sim/types';
 import { createWorld, validateConfig } from '../src/sim/worldgen';
@@ -206,6 +206,15 @@ describe('the cost of a trip and the comparison on the screen', () => {
     read(h);
     const l = lodesAt(h.s.state, h.st, h.stone, v.sectors[0]!, 420).find((x) => x.vein === v.id)!;
     expect(thereLine(l, l.res, 420, 6, 12)).toMatch(/tenör %.*kazı/);
+    // Half the light: twice the time, and it says so; none: what the battery it brought does, and no span.
+    const days = (x: string) => Number(/~([\d.,]+) gün kazı/.exec(x)?.[1]?.replace(',', '.') ?? NaN);
+    const slow = { ...l, ore: { ...l.ore!, g: 60_000 } };
+    expect(days(thereLine(slow, l.res, 420, 6, 12, { share: 0.5, hours: 9 })) / days(thereLine(slow, l.res, 420, 6, 12))).toBeCloseTo(2, 0);
+    expect(thereLine(slow, l.res, 420, 6, 12, { share: 0.5, hours: 9 })).toMatch(/zamanın %50/);
+    expect(thereLine(slow, l.res, 420, 6, 12, { share: 0, hours: 14 })).toMatch(/bataryasıyla ~14 sa/);
+    const p = drillPower(h.s.state, h.stone, yard.craft.craft!.look);
+    expect(p.share).toBeGreaterThan(0);
+    expect(p.hours).toBeGreaterThan(0);
     const n = oreNeeds(h.st, h.col, h.body);
     expect(againLine(n, null, null)).toMatch(/tek sefer/);
     expect(againLine({ home: { [l.res]: { own: 9000, free: 0 } }, missing: new Set() }, l, 6)).toMatch(/önerilmez/);

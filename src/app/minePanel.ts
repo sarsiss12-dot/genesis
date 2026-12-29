@@ -18,7 +18,7 @@ import { familyName } from '../sim/smallBodies';
 import { spaceStats, spaceTemplates } from '../sim/spaceDesign';
 import { holdT, lodesAt, nextScan, tonnesIn, type Lode } from '../sim/spaceMining';
 import { parkingKm } from '../sim/transfer';
-import { tripCost } from '../sim/tripCost';
+import { drillPower, tripCost } from '../sim/tripCost';
 import { RESOURCES, type Body, type Colony, type GameState, type Id, type PoliticalState, type Resource, type VehicleLook } from '../sim/types';
 import { allDesigns, spaceDesigns, styleOf } from '../sim/vehicles';
 import { clearRoom, type ReadyCraft } from '../sim/yard';
@@ -324,7 +324,7 @@ function compare(s: HTMLElement, state: GameState, st: PoliticalState, home: Bod
     .sort((a, b) => Number(plentyAtHome(needs, a.res)) - Number(plentyAtHome(needs, b.res)) || Number(needs.missing.has(b.res)) - Number(needs.missing.has(a.res)) || (b.kgH ?? 0) - (a.kgH ?? 0) || a.vein - b.vein)[0] ?? null;
   const ore = res ?? best?.res ?? null;
   const cost = tripCost(look);
-  const lines = [ore && homeLine(st, home, ore), thereLine(best, res, kgH, Math.max(1, loadT ?? hold), seen.read), costLine(cost, loadT), againLine(needs, best, loadT)].filter((x) => x !== null);
+  const lines = [ore && homeLine(st, home, ore), thereLine(best, res, kgH, Math.max(1, loadT ?? hold), seen.read, drillPower(state, to, look)), costLine(cost, loadT), againLine(needs, best, loadT)].filter((x) => x !== null);
   const box = el(s, 'section', 'mine-compare', '', 'mines-compare');
   if (ore) box.dataset.res = ore;
   for (const t of lines) el(box, 'small', 'hint', t);

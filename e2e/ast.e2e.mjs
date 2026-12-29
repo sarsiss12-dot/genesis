@@ -6,14 +6,14 @@ import { hours, start } from './v1.e2e.mjs';
 
 const SHOTS = new URL('../docs/screenshots/ASTEROIT-1/', import.meta.url).pathname;
 export const hudScale = (page, k) => page.evaluate((k) => { const g = window.__genesis.game; g.settings.hudScale = k; g.applyHudSettings(); }, k);
-const fits = (page, sel) => page.locator(sel).first().evaluate((e) => {
+export const fits = (page, sel) => page.locator(sel).first().evaluate((e) => {
   const r = e.getBoundingClientRect();
   return { ok: r.width > 40 && r.height > 40 && r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1 && e.scrollWidth <= e.clientWidth + 1, box: [r.left, r.top, r.right, r.bottom].map(Math.round), scroll: e.scrollWidth - e.clientWidth };
 });
 /** Buttons of the panel that are hard to hit with a thumb: under 28 px. */
-const small = (page, sel) => page.locator(sel).first().evaluate((p) => [...p.querySelectorAll('button')].map((b) => [b.dataset.role, b.getBoundingClientRect()]).filter(([, r]) => r.width && (r.height < 28 || r.width < 28)).map(([k, r]) => `${k} ${Math.round(r.width)}x${Math.round(r.height)}`));
+export const small = (page, sel) => page.locator(sel).first().evaluate((p) => [...p.querySelectorAll('button')].map((b) => [b.dataset.role, b.getBoundingClientRect()]).filter(([, r]) => r.width && (r.height < 28 || r.width < 28)).map(([k, r]) => `${k} ${Math.round(r.width)}x${Math.round(r.height)}`));
 
-async function phone(browser, width, check, part) {
+export async function phone(browser, width, check, part) {
   const ctx = await browser.newContext({ viewport: { width, height: 360 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
   const page = await ctx.newPage();
   page.setDefaultTimeout(15000);
@@ -182,7 +182,7 @@ export async function runAstNat(browser, baseUrl, outDir, check) {
 
 /** Set-up of `ast`, declared: every technology, stores of the materials, and the orbits of the moons and of the caught stone given as measured.
  *  Design, building, launch and the run are ordinary commands after that; what is checked is the screen. */
-const setUp = (page, techs) => page.evaluate((techs) => {
+export const setUp = (page, techs) => page.evaluate((techs) => {
   const g = window.__genesis.game;
   const st = g.state.states.find((s) => s.id === g.player);
   st.research.done = techs;

@@ -1,0 +1,297 @@
+{
+ "mine": {
+  "tPerHour": 20,
+  "kW": 50,
+  "cost": {
+   "silicate": 20,
+   "steel": 30
+  },
+  "raw": {
+   "silicate": 20,
+   "iron": 30,
+   "carbon": 15
+  },
+  "work": 8000
+ },
+ "out": [
+  {
+   "style": "mechanical",
+   "size": 0,
+   "startT": 118.1,
+   "holdT": 6,
+   "prop": {
+    "fuel": 112
+   },
+   "propRaw": {
+    "carbon": 336
+   },
+   "stage": {
+    "steel": 3,
+    "components": 1
+   },
+   "stageRaw": 9,
+   "stageWork": 260,
+   "craft": {
+    "steel": 11,
+    "components": 13,
+    "wire": 1,
+    "refractory": 1
+   },
+   "craftRaw": 78,
+   "craftWork": 2170,
+   "mineHoursForProp": 16.8
+  },
+  {
+   "style": "mechanical",
+   "size": 1,
+   "startT": 192.1,
+   "holdT": 6,
+   "prop": {
+    "fuel": 184
+   },
+   "propRaw": {
+    "carbon": 552
+   },
+   "stage": {
+    "steel": 5,
+    "components": 2
+   },
+   "stageRaw": 17,
+   "stageWork": 390,
+   "craft": {
+    "steel": 16,
+    "components": 14,
+    "wire": 1,
+    "refractory": 1
+   },
+   "craftRaw": 90,
+   "craftWork": 2630,
+   "mineHoursForProp": 27.6
+  },
+  {
+   "style": "mechanical",
+   "size": 2,
+   "startT": 249,
+   "holdT": 6,
+   "prop": {
+    "fuel": 240
+   },
+   "propRaw": {
+    "carbon": 720
+   },
+   "stage": {
+    "steel": 5,
+    "components": 2
+   },
+   "stageRaw": 17,
+   "stageWork": 390,
+   "craft": {
+    "steel": 16,
+    "components": 14,
+    "wire": 1,
+    "refractory": 1
+   },
+   "craftRaw": 90,
+   "craftWork": 2710,
+   "mineHoursForProp": 36
+  },
+  {
+   "style": "mechanical",
+   "size": 3,
+   "startT": 247.4,
+   "holdT": 6,
+   "prop": {
+    "fuel": 240
+   },
+   "propRaw": {
+    "carbon": 720
+   },
+   "stage": {
+    "components": 2,
+    "composite": 4
+   },
+   "stageRaw": 19,
+   "stageWork": 390,
+   "craft": {
+    "components": 14,
+    "composite": 9,
+    "steel": 5,
+    "wire": 1,
+    "refractory": 1
+   },
+   "craftRaw": 96,
+   "craftWork": 2710,
+   "mineHoursForProp": 36
+  },
+  {
+   "style": "biological",
+   "size": 0,
+   "startT": 119.2,
+   "holdT": 5,
+   "prop": {
+    "biomass": 112
+   },
+   "propRaw": {
+    "biomass": 112
+   },
+   "stage": {
+    "biomass": 9,
+    "silicate": 1,
+    "carbon": 1
+   },
+   "stageRaw": 11,
+   "stageWork": 300,
+   "craft": {
+    "biomass": 39,
+    "silicate": 3,
+    "components": 2,
+    "carbon": 2
+   },
+   "craftRaw": 53,
+   "craftWork": 2600,
+   "mineHoursForProp": 5.6
+  },
+  {
+   "style": "biological",
+   "size": 1,
+   "startT": 209.6,
+   "holdT": 5,
+   "prop": {
+    "biomass": 200
+   },
+   "propRaw": {
+    "biomass": 200
+   },
+   "stage": {
+    "biomass": 14,
+    "silicate": 2,
+    "carbon": 1
+   },
+   "stageRaw": 17,
+   "stageWork": 450,
+   "craft": {
+    "biomass": 49,
+    "silicate": 5,
+    "components": 2,
+    "carbon": 2
+   },
+   "craftRaw": 65,
+   "craftWork": 3110,
+   "mineHoursForProp": 10
+  },
+  {
+   "style": "biological",
+   "size": 2,
+   "startT": 250.4,
+   "holdT": 5,
+   "prop": {
+    "biomass": 240
+   },
+   "propRaw": {
+    "biomass": 240
+   },
+   "stage": {
+    "biomass": 14,
+    "silicate": 2,
+    "carbon": 1
+   },
+   "stageRaw": 17,
+   "stageWork": 450,
+   "craft": {
+    "biomass": 52,
+    "silicate": 5,
+    "components": 2,
+    "carbon": 2
+   },
+   "craftRaw": 68,
+   "craftWork": 3230,
+   "mineHoursForProp": 12
+  },
+  {
+   "style": "biological",
+   "size": 3,
+   "startT": 270.4,
+   "holdT": 5,
+   "prop": {
+    "biomass": 260
+   },
+   "propRaw": {
+    "biomass": 260
+   },
+   "stage": {
+    "biomass": 14,
+    "silicate": 2,
+    "carbon": 1
+   },
+   "stageRaw": 17,
+   "stageWork": 450,
+   "craft": {
+    "biomass": 50,
+    "silicate": 5,
+    "carbon": 3,
+    "components": 2
+   },
+   "craftRaw": 67,
+   "craftWork": 3160,
+   "mineHoursForProp": 13
+  },
+  {
+   "style": "biological",
+   "size": 4,
+   "startT": 248.6,
+   "holdT": 5,
+   "prop": {
+    "biomass": 240
+   },
+   "propRaw": {
+    "biomass": 240
+   },
+   "stage": {
+    "silicate": 2,
+    "carbon": 1,
+    "composite": 7
+   },
+   "stageRaw": 21,
+   "stageWork": 450,
+   "craft": {
+    "silicate": 5,
+    "composite": 15,
+    "biomass": 25,
+    "components": 2,
+    "carbon": 2
+   },
+   "craftRaw": 79,
+   "craftWork": 3230,
+   "mineHoursForProp": 12
+  },
+  {
+   "style": "biological",
+   "size": 5,
+   "startT": 268.6,
+   "holdT": 5,
+   "prop": {
+    "biomass": 260
+   },
+   "propRaw": {
+    "biomass": 260
+   },
+   "stage": {
+    "silicate": 2,
+    "carbon": 1,
+    "composite": 7
+   },
+   "stageRaw": 21,
+   "stageWork": 450,
+   "craft": {
+    "silicate": 5,
+    "composite": 14,
+    "biomass": 23,
+    "carbon": 3,
+    "components": 2
+   },
+   "craftRaw": 75,
+   "craftWork": 3160,
+   "mineHoursForProp": 13
+  }
+ ]
+}

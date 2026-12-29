@@ -292,13 +292,17 @@ export function worthIt(state: GameState, st: PoliticalState, col: Colony, body:
   return body.sectors.some((q) => (r.sector === undefined || r.sector === q.index) && tileMark(state, st, col, body, q.index, kit, r.res, needs) >= 0);
 }
 /**
- * What a stone promises a colony, by what was read there: `ore` something it lacks and home does not give; `look` ground with a sign nobody has
- * read yet; `plain` only what a mine at home brings up in an hour; null: nothing. The AI invests by this; a player is told and decides.
+ * What a stone promises a colony, by what was read there: `ore` something without which a known material cannot be made at all and that home
+ * does not give; `look` ground with a sign nobody has read yet; `plain` only what home gives or can do without, or what the trip itself burns
+ * by the hundred tonnes (carbon, for fuel); null: nothing. The AI invests by this; a player is told and decides.
  */
 export function promise(state: GameState, st: PoliticalState, col: Colony, body: Body, kit: { drill?: { kgH: number }; scanW?: number }): 'ore' | 'look' | 'plain' | null {
   const needs = needsOf(state, st, col);
   const mark = Math.max(-1, ...body.sectors.map((q) => tileMark(state, st, col, body, q.index, kit, undefined, needs)));
-  return mark >= 1000 ? 'ore' : mark >= SIGN || (mark >= 0 && unsurveyed(st, body).length > 0) ? 'look' : mark >= 0 ? 'plain' : null;
+  const kgH = kit.drill?.kgH ?? 0;
+  const burnt: Resource | null = st.vehicles?.style === 'biological' ? null : 'carbon';
+  if (kgH && body.sectors.some((q) => groundSeen(st, body, q.index) && lodesAt(state, st, body, q.index, kgH).some((l) => !l.lock && l.res !== burnt && (l.kgH ?? 0) >= TRACE_KGH && needs.missing.has(l.res)))) return 'ore';
+  return mark >= 1000 ? 'plain' : mark >= SIGN || (mark >= 0 && unsurveyed(st, body).length > 0) ? 'look' : mark >= 0 ? 'plain' : null;
 }
 function inYard(state: GameState, st: PoliticalState, home: Body, col: Colony, c: ReadyCraft, r: MineRun, say: Say): void {
   const at = { type: 'space' as const, bodyId: home.id };
