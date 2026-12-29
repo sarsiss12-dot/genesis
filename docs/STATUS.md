@@ -1,7 +1,19 @@
 # GENESIS — STATUS
 
-Tarih: 2026-12-28
-Son paket **UZAY-ARAÇ-1.1 + YER-SEÇİM-1** — teslim edildi; gerçek Android, ağ ve yeni oyuncu kabulü açık. Dal `codex/uzay-arac-1-1`, taban UZAY-ARAÇ-1 `87fb7cd`, oyun kodu `d2b2ab3`. Biyoorganik sondalar uyduya iner, 3.000 kişilik sucul koloni yörüngeye çıkar. Maden ve gözlemevi kurulmadan önce erişimini gösterir; uzak gövdeler karo karo keşfedilir; görüşten çıkan yabancı yapı "?" olarak kalır. Vitest 1329/1329, arayüz e2e 1311 geçti, 0 hata. Kayıt/şema 29, protokol 26. Kanıt ve sınırlar [UZAY-ARAÇ-1.1 raporunda](reports/UZAY-ARAC-1-1.md). Sonraki paket ASTEROİT, kullanıcı onayı bekliyor. Main merge, deploy ve Render değişikliği yok.
+Tarih: 2026-12-29
+Son paket **ASTEROİT-1** — teslim edildi; gerçek Android, ağ ve yeni oyuncu kabulü açık. Dal `claude/asteroit-1`, taban UZAY-ARAÇ-1.1 `87fb50f`, oyun kodu `a939aba`. Koloni yakınındaki asteroidi bulur, madenci gönderir, cevheri yerinde çıkarır, yükle kendi karosuna iner ve depoya boşaltır; sefer kendiliğinden tekrarlanır. Vitest 1377/1377, arayüz e2e 1401 geçti, 0 hata. Kayıt/şema 30, protokol 27. Kanıt [ASTEROİT-1 raporunda](reports/ASTEROIT-1.md), kalanlar KI-0085. Sonraki paket KOLONİ-1, başlatılmadı.
+
+| ASTEROİT-1 | Durum | Commit |
+|---|---|---|
+| AST-01 · Gerçek asteroitler ve bilgi | TAMAMLANDI (emülasyon) | `da14ea2`, `4743f4b` |
+| AST-02 · Tarama, tutunma, eve iniş | TAMAMLANDI (emülasyon) | `2f6d95b`, `4a39bbc` |
+| AST-03 / IND2-12 · Çıkarım ve gerçek teslim | TAMAMLANDI (emülasyon) | `2f6d95b`, `0c612ed`, `25bff0a` |
+| AST-04 · Otomatik görev | KISMEN (kalıcı üs, tanker, tersane, yörünge değiştirme yok) | `4743f4b`, `4a39bbc` |
+| UZA1-08 · İleri alaşım | KISMEN (bir dünyada asteroit titanyumuyla fırlatıcı kuruldu; çoğu dünyada nadir) | `25bff0a` |
+| BIL2-03 · Kuyruklu yıldız | KISMEN (gerçek gövde; doğal uçuş yok) | `da14ea2` |
+| Gerçek Android, ağ, yeni oyuncu | KOŞULMADI | — |
+
+Önceki paket: **UZAY-ARAÇ-1.1 + YER-SEÇİM-1** — teslim edildi; gerçek Android, ağ ve yeni oyuncu kabulü açık. Dal `codex/uzay-arac-1-1`, taban UZAY-ARAÇ-1 `87fb7cd`, oyun kodu `d2b2ab3`. Biyoorganik sondalar uyduya iner, 3.000 kişilik sucul koloni yörüngeye çıkar. Maden ve gözlemevi kurulmadan önce erişimini gösterir; uzak gövdeler karo karo keşfedilir; görüşten çıkan yabancı yapı "?" olarak kalır. Vitest 1329/1329, arayüz e2e 1311 geçti, 0 hata. Kayıt/şema 29, protokol 26. Kanıt ve sınırlar [UZAY-ARAÇ-1.1 raporunda](reports/UZAY-ARAC-1-1.md). Sonraki paket ASTEROİT, kullanıcı onayı bekliyor. Main merge, deploy ve Render değişikliği yok.
 
 | UZAY-ARAÇ-1.1 + YER-SEÇİM-1 | Durum | Commit |
 |---|---|---|

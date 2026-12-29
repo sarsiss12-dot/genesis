@@ -1041,7 +1041,7 @@ Prompt: [prompts/F6.3-CONTINUE.md](prompts/F6.3-CONTINUE.md) (bağlayıcı; önc
 - verify 430/430, UI e2e (bkz. rapor), M1/M6/M7, gerçek v11 kayıt fikstürü (F6.2 kodundan), A/B 6 senaryo × 3, 12 oyun görüntüsü, rapor. Gerçek Android cihaz KOŞULMADI (K1 kapısı kullanıcıda).
 
 ## ASTEROİT-1 — Gerçek küçük gövdeler, yerinde çıkarım, dönüşlü maden seferi (P0)
-Prompt: [prompts/ASTEROIT-1.md](prompts/ASTEROIT-1.md). Taban `87fb50f`; test edilen oyun kodu `25bff0a`; rapor [reports/ASTEROIT-1](reports/ASTEROIT-1.md). Dal `claude/asteroit-1`. Main merge/deploy yok; koloni ve görsel paket başlatılmadı.
+Prompt: [prompts/ASTEROIT-1.md](prompts/ASTEROIT-1.md). Taban `87fb50f`; test edilen oyun kodu `a939aba`; rapor [reports/ASTEROIT-1](reports/ASTEROIT-1.md). Dal `claude/asteroit-1`. Main merge/deploy yok; koloni ve görsel paket başlatılmadı.
 
 - **AST-01 gerçek asteroitler ve bilgi — TAMAMLANDI, emülasyon** (`da14ea2`, `4743f4b`, DEC-0140). Kanıt: `tests/asteroit1a.test.ts`, `bench/ast1/worlds.json`.
 - **AST-02 tarama, yaklaşma, tutunma, eve iniş — TAMAMLANDI, emülasyon** (`2f6d95b`, `4a39bbc`, DEC-0141). Kanıt: `tests/asteroit1b.test.ts`, `bench/ast1/natural-sp_home.jsonl`.

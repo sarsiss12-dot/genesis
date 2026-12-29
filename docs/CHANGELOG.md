@@ -20,6 +20,7 @@ Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
 ### Düzeltildi
 - Taşıyıcı, dönüşe yetmeyecek bataryayla yola çıkıp yükün başında kalmıyor (DEC-0145).
+- Fırlatılıp dönen araç avluya alınınca haritada boş bir kart kalmıyor.
 
 ## [Yayınlanmamış] — UZAY-ARAÇ-1.1 ve YER-SEÇİM-1 (geliştirme dalında; dağıtılmadı)
 

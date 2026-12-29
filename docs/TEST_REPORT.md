@@ -13,6 +13,17 @@ Kural: Yalnızca gerçekten koşulmuş testler ve gerçekten ölçülmüş değe
 
 ## Koşular
 
+### TR-067 · 2026-12-29 · ASTEROİT-1 · GEÇTİ (otomatik ve emülasyon)
+
+- Oyun kodu `a939aba`, taban `87fb50f`. Linux bulut, 4 işlemci, Node 22.23.5, npm 10.9.9, Playwright 1.63.0. `npm ci` temiz.
+- Vitest 1377/1377 (48 yeni), ESLint ve TypeScript temiz, üretim yapısı başarılı.
+- Arayüz e2e 33 bölümde 1401/1401. Yolda iki gerçek kusur testle, biri ekran görüntüsünden bulunup düzeltildi (raporun §8'i).
+- 16 doğal maden koşusu, 100 gün: 7'si depoya cevher teslim etti (3 mekanik, 4 biyoorganik), 3'ü boş döndü, 6'sı yola çıkmadı. Kriz ve eksi stok 0, defter kapanıyor, yeniden oynatma aynı.
+- Eve inen gemi 7/7. Taban yörünge dizisi 18/18, uyduya iniş 18/18. Elektromanyetik fırlatıcı `k6` dünyasında asteroit titanyumuyla iki koloni için kuruldu.
+- 40/120 gün M1/M7 ve 12 YZ devletiyle 120 gün: kriz ve kıtlık 0; 8 YZ devleti yörüngede. Ayrı 8 dünyada 9 YZ devleti asteroit cevheri getirdi.
+- Simülasyon adımı ve şehir çizimi tabanla eşit; uzaktan kuşak çizimi 200 asteroitte 4,9 → 1,4 ms.
+- Gerçek Android, gerçek ağ, yeni oyuncu, Safari ve Firefox KOŞULMADI. Ham veriler `bench/ast1/`, ayrıntı [paket raporunda](reports/ASTEROIT-1.md).
+
 ### TR-066 · 2026-12-28 · UZAY-ARAÇ-1.1 + YER-SEÇİM-1 · GEÇTİ (otomatik ve emülasyon)
 
 - Oyun kodu `d2b2ab3`, taban `87fb7cd`. Linux bulut, 4 işlemci, Node 22.23.5, npm 10.9.9, Playwright 1.63.0. `npm ci` temiz.

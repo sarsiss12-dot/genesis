@@ -437,8 +437,8 @@ export async function runUza1d(browser, baseUrl, outDir, check) {
       say('the mission is under way at 10x', !!(await craft()).spaceflight.mission);
       const status = await role('mission-status').innerText();
       say('the card tells where it goes and when it arrives', /Home I.*varış .* sonra/.test(status), status);
-      const planned = (await craft()).spaceflight.mission.nodes.length;
-      await minutes(60 * 48, `u.spaceflight.mission.nodes.length < ${planned} && !u.spaceflight.burn && u.altitudeKm > 6000`);
+      // This high it has left its parking orbit; how many burns were left at the pause depends on how fast the machine was.
+      await minutes(60 * 48, '!u.spaceflight.mission || (!u.spaceflight.burn && u.altitudeKm > 6000)');
       await page.evaluate(() => { const g = window.__genesis.game; g.hudUi.renderCard(); });
       await page.waitForTimeout(400);
       await shot('coast');
