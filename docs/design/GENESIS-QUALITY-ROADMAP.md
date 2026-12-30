@@ -4,6 +4,13 @@
 
 Önerilen sıra **QUALITY-1 → QUALITY-2 → AG-03 ilk dilim → QUALITY-3**. Saha kabulü cihaz ve ağ erişimine bağlı. S/M/L göreli eforu gösterir. Bu adlar denetim paketleri için öneridir. 175 ana görev kimliği ve mevcut kabul durumu, Save32 ve protokol29 geçerli.
 
+## Bağımsız planlama kararı (2026-12-30)
+[Denetim kabulü ve kanıt sınırları](../reviews/GENESIS-QUALITY-AUDIT-KABUL.md). Sıra desteklendi: QUALITY-1 (sıradaki aday, onay bekliyor) → QUALITY-2 → AG-03 **ilk dilim** → QUALITY-3 → UZAY-LOJİSTİK-1 yeniden değerlendirme/onay. Kapsam sadece plan; oyun kodu değişmedi. Q1/2 sonrasında gerçek Android/yeni insan oyuncu denemesi mümkünse yapılır; yayın öncesi gerçek cihaz/ağ kapısı açık.
+- 12 yakın aday **sektör etiketleridir, 12 fiziksel bina değil**; yeni %100 kabul envantere göre hesaplanır. Uzak gruplarda +N diğer yalnız taşma; bütün yetkili türler/sayılar erişilebilir, seçili ve kritik durum gizlenmez. Görünürlük cache riski henüz kanıtlanan sızıntı değil; test şartı. Kullanıcının kutu-kutu kesişimi yeniden üretilemedi; ayrı regresyon.
+- AG-03 mockup'ı yalnız simge/durum/yerleşim şemasıdır; **nihai sanat hedefi olarak onaylanmadı**. Orijinal AG-01 sanat dili ve konseptleri gerçek oyunda uygun ölçek/LOD ile kalite çıtası; maden/gözlemevi, mekanik/biyoorganik ilk dört varyasyon ve gün/gece, zemin/ışık, gerçek çalışma animasyonu kullanıcı tarafından gerçek oyun ekranında onaylanmadan geniş kapsam başlamaz.
+- KOLONİ-1.1 verisi: 16 doğal maden senaryosunda 11 teslim; biyo toplam 100→65 t, toplam 236→201 t. Tek madenci yükü değil. Doğal erişim/dengenin somut teknolojiyle izlenmesi, fizik geri alınmaz. %100 sayım ölçütü ve performans bütçesi Q2; canlı kısa ölçüm fiziksel cihaz FPS değil.
+- AG-03 tüm katalog bitmeden lojistik başlayabilir, gerekli Q1/3 ve gerektiğinde Q2 kapıları ve ortak dosya koordinasyonu sağlanırsa. Onay bekler; yeni uygulama promptu yok. Eski KI ve 175 görev korunur.
+
 ## P0 · Oynanışı kesen ve karar vermeyi engelleyen
 
 | İş ve kanıt | Oyuncu etkisi ve kök neden | Öneri ve bağımlılık | Efor ve kabul |
