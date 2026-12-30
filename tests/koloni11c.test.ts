@@ -420,6 +420,13 @@ describe('a supply that has to last for a year', () => {
     w.st.life!.colonies.push({ ...structuredClone(w.col), bodyId: to.id, stores: [], stock: {}, orders: [], zones: [], food: 600, liquid: 0, liquidKg: 600, yard: undefined } as unknown as typeof w.col);
     const l = usualLoad(w.S, w.st, to, 'supply', 'biological', 10_000, w.body);
     expect(500 * l.cargo.biomass!).toBeGreaterThanOrEqual(3 * days);
+    // Ordered months ahead it stands on the pad until its window, and they eat then too.
+    w.st.life!.colonies.at(-1)!.food = 1600;
+    const now = usualLoad(w.S, w.st, to, 'supply', 'biological', 10_000, w.body);
+    const early = usualLoad(w.S, w.st, to, 'supply', 'biological', 10_000, w.body, 120);
+    const eaten = supplyOf(w.S, w.st, to, w.st.life!.colonies.at(-1)!).food.day * (8 / 3) * 120;
+    expect(Math.abs(early.food - now.food - eaten)).toBeLessThanOrEqual(100);
+    w.st.life!.colonies.at(-1)!.food = 600;
     const line = lifelineOf(w.S, w.st, w.body, to, 'biological', null);
     expect([line.people, line.full]).toEqual([3, 8]);
     q.population = 8;

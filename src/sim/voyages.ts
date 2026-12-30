@@ -761,7 +761,7 @@ export function roomyLoad(want: Larder, style: VehicleStyle): VoyageLoad {
   const food = Math.max(100, Math.min(Math.ceil(want.food / 50) * 50, Math.floor(hold / 400) * 100));
   return { folk: 0, food, liquid: Math.max(50, Math.min(Math.ceil(want.liquid / 50) * 50, Math.floor(hold / 1200) * 100)), cargo: {} };
 }
-export function usualLoad(state: GameState, st: PoliticalState, to: Body, job: Job, style: VehicleStyle, holdKg: number, from?: Body): VoyageLoad {
+export function usualLoad(state: GameState, st: PoliticalState, to: Body, job: Job, style: VehicleStyle, holdKg: number, from?: Body, waitD = 0): VoyageLoad {
   if (isProbe(job)) return { folk: 0, food: 0, liquid: 0, cargo: {} };
   const spare = style === 'biological' ? 'biomass' : 'components';
   if (job === 'post') return { folk: 0, food: 0, liquid: 0, cargo: { [spare]: 1 } };
@@ -783,7 +783,8 @@ export function usualLoad(state: GameState, st: PoliticalState, to: Body, job: J
   const lane = from ? laneD(from, to) : { turn: 0, way: 0 };
   // Where a ship comes once a year the larders alone do not bridge the time: the rest stays aboard what brought it.
   // Beds that stand empty fill up by births before then, and a kit wears on: two parts, as to a moon, did not last (a natural run died of that).
-  const span = lane.turn && from ? coverDays(from, to) + lane.way : 0;
+  // A ship ordered months ahead stands on the pad until its window: they eat then too (`waitD`).
+  const span = lane.turn && from ? coverDays(from, to) + lane.way + waitD : 0;
   const camps = campsOf(to, st.id);
   const grow = s.people > 0 ? Math.max(1, (camps?.beds ?? 0) / s.people) : 1;
   const last = (day: number) => day * grow * span;
@@ -821,13 +822,20 @@ export function usualTrip(state: GameState, st: PoliticalState, home: Body, to: 
     const fit = probeFor(state, st, home, to, job, style, sector);
     return typeof fit === 'string' ? fit : { fit, load: usualLoad(state, st, to, job, style, 0) };
   }
-  let why = '';
-  const loads = lighter(usualLoad(state, st, to, job, style, job === 'supply' ? (style === 'biological' ? 10_000 : 12_000) : 5000, home));
-  // To a moon of home the next ship goes tomorrow: less in an ordinary hull comes before a full hold in a dear one.
-  for (const plain of to.orbit?.parentId === home.id ? [true, false] : [false]) for (const load of loads) {
-    const fit = ferryFor(state, st, home, to, job, style, load, sector, false, plain);
-    if (typeof fit !== 'string') return { fit, load };
-    why ||= fit;
-  }
-  return why;
+  const look = (waitD: number): { fit: FerryFit; load: VoyageLoad } | string => {
+    let why = '';
+    const loads = lighter(usualLoad(state, st, to, job, style, job === 'supply' ? (style === 'biological' ? 10_000 : 12_000) : 5000, home, waitD));
+    // To a moon of home the next ship goes tomorrow: less in an ordinary hull comes before a full hold in a dear one.
+    for (const plain of to.orbit?.parentId === home.id ? [true, false] : [false]) for (const load of loads) {
+      const fit = ferryFor(state, st, home, to, job, style, load, sector, false, plain);
+      if (typeof fit !== 'string') return { fit, load };
+      why ||= fit;
+    }
+    return why;
+  };
+  const first = look(0);
+  // How long it waits for its window is known only now: with that it is packed once more.
+  if (typeof first === 'string' || job !== 'supply' || !laneD(home, to).turn || first.fit.waitH < 5 * 24 || !colonyOf(st, to.id)) return first;
+  const packed = look(first.fit.waitH / 24);
+  return typeof packed === 'string' ? first : packed;
 }
