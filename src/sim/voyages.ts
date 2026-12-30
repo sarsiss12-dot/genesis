@@ -611,7 +611,8 @@ function atHome(state: GameState, st: PoliticalState, home: Body, to: Body, col:
     if (r.folk && powerHours(state, spaceStats(c.craft!.look), home, to) < 24 * days + 12) return say.wait(`yol ~${Math.ceil(days)} gün: araçtaki elektrik yetmiyor`, RETRY_H);
     // Only what stands ready takes off in time: the tank is full and the load aboard before the word is given.
     const fill = c.fuelKg < tank * 1000 ? `itici doluyor: ${Math.floor(c.fuelKg / 1000)}/${tank} t${tankStop(state, st, home, col, c)}` : null;
-    if (c.wait || fill) return say.wait(c.wait ?? fill!);
+    // The yard counts the tonnes of the tank; why they do not come is known here.
+    if (c.wait || fill) return say.wait(fill && (!c.wait || c.wait.startsWith('itici')) ? fill : c.wait!);
     r.sure = true;
   }
   say.give({ ...at, op: 'launch', craft: c.id }, 'dolum ve kalkış');

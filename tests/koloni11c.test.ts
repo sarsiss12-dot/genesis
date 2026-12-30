@@ -342,6 +342,24 @@ describe('a ship that waits for goods', () => {
     }
     expect(v().note).toMatch(/itici \d+\/\d+ t \(rampa karosunun deposunda yer yok/);
   }, T);
+  it('one that could leave today says the same while the pad has no room for its propellant', () => {
+    const w = koloniYard({ population: 50_000 });
+    order(w, 'settle', w.moon);
+    const v = () => w.st.voyages![0]!;
+    for (let h = 0; h < 600 && !w.col.yard?.ready.some((x) => x.id === v().craft); h++) w.s.run(60);
+    const c = w.col.yard!.ready.find((x) => x.id === v().craft)!;
+    const other = w.body.sectors.find((q) => q.owner === w.st.id && q.index !== c.sector)!;
+    // Declared: the depot at the pad is packed with silicate by hand, the propellant lies on the other tile.
+    for (let h = 0; h < 300 && !/itici doluyor.*\(/.test(v().note ?? ''); h++) {
+      const fuel = Math.floor(handOf(w.col, 'fuel'));
+      if (fuel > 0) takeAny(w.col, 'fuel', fuel);
+      const room = roomOf(w.st, w.body, w.col, placeOn(w.st, w.body, c.sector), c.sector);
+      if (room > 0) put(w.col, tileStore(w.st, w.body, w.col, c.sector), 'silicate', room);
+      put(w.col, tileStore(w.st, w.body, w.col, other.index), 'fuel', 30);
+      w.s.run(60);
+    }
+    expect(v().note).toMatch(/^itici doluyor: \d+\/\d+ t \(rampa karosunun deposunda yer yok/);
+  }, T);
 });
 
 describe('coming in to a planet', () => {
