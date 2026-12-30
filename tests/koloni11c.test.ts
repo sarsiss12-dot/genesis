@@ -18,7 +18,7 @@ import { skyLevel } from '../src/sim/sky';
 import { wellsOf } from '../src/sim/gravity';
 import { parkingKm } from '../src/sim/transfer';
 import type { Body, Unit } from '../src/sim/types';
-import { coverDays, ferryFor, laneD, lighter, roomyLoad, usualTrip, type Job, type VoyageLoad } from '../src/sim/voyages';
+import { coverDays, ferryFor, laneD, lighter, roomyLoad, usualLoad, usualTrip, type Job, type VoyageLoad } from '../src/sim/voyages';
 import { biomassStop } from '../src/sim/vehicles';
 import { validateState } from '../src/persist/validate';
 import { koloniYard } from './koloniYard';
@@ -343,9 +343,12 @@ describe('coming in to a planet', () => {
     there().bodyId = to.id;
     there().spaceflight = { ...there().spaceflight!, fuelKg: 9000, position: { x: r, y: 0 }, velocity: { x: -Math.sqrt(v * v - side * side), y: side } };
     for (const m of moons) delete w.st.sky![String(m.id)];
+    // One of them an observatory had begun to follow: the arc it was watched along is over with the measurement.
+    if (moons[0]) w.st.sky![String(moons[0].id)] = { level: 2, progress: 10, since: w.S.tick - 600 };
     expect(moons.every((m) => skyLevel(w.st, m) < 3)).toBe(true);
     w.s.run(60);
     expect(moons.every((m) => skyLevel(w.st, m) >= 3)).toBe(true);
+    expect(validateState(w.S)).toEqual([]);
     const p = planFor(w.S, w.st.id, u.id, { body: to.id, op: 'land', altitudeKm: parkingKm(to), sector: f.sector!, also: to.sectors.map((q) => q.index) });
     if (!p.ok) throw new Error(p.reason);
     expect(p.legs.map((l) => l.kind)).toEqual(['capture', 'entry']);
@@ -353,6 +356,33 @@ describe('coming in to a planet', () => {
     w.until(() => !!there().spaceflight!.landed || !!there().spaceflight!.impact, Math.ceil(p.totalS / 3600) + 200);
     expect(there().spaceflight!.landed).toBeTruthy();
     expect(there().spaceflight!.impact).toBeFalsy();
+  }, T);
+});
+
+describe('a supply that has to last for a year', () => {
+  it('brings the parts its kit wears out until the ship after it, and is reckoned for beds that births will fill', () => {
+    const w = koloniYard({ seed: 's22', style: 'biological', population: 50_000 });
+    const to = planet(w).find((p) => p.name === 'Planet 2')!;
+    const days = coverDays(w.body, to);
+    // Nobody there yet: the first supply keeps the kit running until the next window.
+    const first = usualLoad(w.S, w.st, to, 'supply', 'biological', 10_000, w.body);
+    expect(500 * first.cargo.biomass!).toBeGreaterThanOrEqual(3 * days);
+    // To a moon a ship can go any day: one part is enough.
+    expect(usualLoad(w.S, w.st, w.moon, 'supply', 'biological', 10_000, w.body).cargo.biomass).toBe(1);
+    // Declared: the settlement stands there with three people in eight beds.
+    const q = to.sectors[0]!;
+    q.owner = w.st.id;
+    q.population = 3;
+    q.camp = { part: kitOfStyle('biological', 'home'), n: 1, up: 1000, wear: 0, charge: 0 } as unknown as NonNullable<typeof q.camp>;
+    w.st.life!.colonies.push({ ...structuredClone(w.col), bodyId: to.id, stores: [], stock: {}, orders: [], zones: [], food: 600, liquid: 0, liquidKg: 600, yard: undefined } as unknown as typeof w.col);
+    const l = usualLoad(w.S, w.st, to, 'supply', 'biological', 10_000, w.body);
+    expect(500 * l.cargo.biomass!).toBeGreaterThanOrEqual(3 * days);
+    const line = lifelineOf(w.S, w.st, w.body, to, 'biological', null);
+    expect([line.people, line.full]).toEqual([3, 8]);
+    q.population = 8;
+    const all = lifelineOf(w.S, w.st, w.body, to, 'biological', null);
+    // The same span: what is short for eight is short already while three live there.
+    expect(Math.abs(line.lack.food - all.lack.food)).toBeLessThanOrEqual(100);
   }, T);
 });
 

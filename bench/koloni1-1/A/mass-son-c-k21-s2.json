@@ -1,0 +1,647 @@
+{
+ "c m sp_orbit": {
+  "size": 0,
+  "dry": 2530,
+  "work": 950,
+  "home": "4.06",
+  "orbit": "0.36",
+  "back": "x tek yön: kalan itici dönüşe yetmiyor",
+  "land": "x katı zemin için iniş ayağı ya da darbeye",
+  "landBack": "-"
+ },
+ "c m sp_land": {
+  "size": 0,
+  "dry": 3690,
+  "work": 1130,
+  "home": "6.55",
+  "orbit": "2.84",
+  "back": "0.78",
+  "land": "1.46",
+  "landBack": "x tek yön: güvenli park yörüngesi için itk"
+ },
+ "c m sp_return": {
+  "size": 0,
+  "dry": 6340,
+  "work": 2050,
+  "home": "8.50",
+  "orbit": "4.78",
+  "back": "1.17",
+  "land": "3.41",
+  "landBack": "0.03"
+ },
+ "c m sp_home": {
+  "size": 0,
+  "dry": 7910,
+  "work": 2150,
+  "home": "9.76",
+  "orbit": "6.03",
+  "back": "3.79",
+  "land": "4.66",
+  "landBack": "x tek yön: yerden kendi kalkamaz: kalkış m",
+  "lands": true
+ },
+ "c m sp_cargo": {
+  "size": 0,
+  "dry": 7540,
+  "work": 2040,
+  "home": "6.78",
+  "orbit": "3.08",
+  "back": "1.13",
+  "land": "1.70",
+  "landBack": "x tek yön: kalan itici dönüşe yetmiyor"
+ },
+ "c m sp_lander": {
+  "size": 0,
+  "dry": 9400,
+  "work": 2650,
+  "home": "5.63",
+  "orbit": "1.92",
+  "back": "0.00",
+  "land": "0.55",
+  "landBack": "x tek yön: güvenli park yörüngesi için itk",
+  "lands": true
+ },
+ "c m sp_capsule": {
+  "size": 0,
+  "dry": 2050,
+  "work": 890,
+  "home": "x motoru yerden kalkamaz: kapsül rampası v",
+  "orbit": "-",
+  "back": "-",
+  "land": "-",
+  "landBack": "-"
+ },
+ "c m sp_settle": {
+  "size": 0,
+  "dry": 19020,
+  "work": 4640,
+  "home": "8.45",
+  "orbit": "4.64",
+  "back": "1.00",
+  "land": "3.26",
+  "landBack": "x tek yön: yerden kendi kalkamaz: kalkış m"
+ },
+ "c m sp_outpost": {
+  "size": 0,
+  "dry": 8970,
+  "work": 2770,
+  "home": "6.12",
+  "orbit": "2.41",
+  "back": "0.41",
+  "land": "1.04",
+  "landBack": "x tek yön: yerden kendi kalkamaz: kalkış m"
+ },
+ "c m sp_supply": {
+  "size": 0,
+  "dry": 6860,
+  "work": 1950,
+  "home": "8.13",
+  "orbit": "4.43",
+  "back": "0.81",
+  "land": "3.05",
+  "landBack": "x tek yön: yerden kendi kalkamaz: kalkış m"
+ },
+ "c b sp_orbit": {
+  "size": 4,
+  "dry": 4720,
+  "work": 1630,
+  "home": "5.44",
+  "orbit": "1.75",
+  "back": "x tek yön: kalan itici dönüşe yetmiyor",
+  "land": "x katı zemin için iniş ayağı ya da darbeye",
+  "landBack": "-"
+ },
+ "c b sp_land": {
+  "size": 2,
+  "dry": 6900,
+  "work": 2180,
+  "home": "6.45",
+  "orbit": "2.74",
+  "back": "0.83",
+  "land": "1.37",
+  "landBack": "x tek yön: yerden kendi kalkamaz: kalkış m"
+ },
+ "c b sp_return": {
+  "size": 0,
+  "dry": 7480,
+  "work": 2550,
+  "home": "5.84",
+  "orbit": "2.13",
+  "back": "0.28",
+  "land": "0.75",
+  "landBack": "x tek yön: güvenli park yörüngesi için itk"
+ },
+ "c b sp_home": {
+  "size": 0,
+  "dry": 9240,
+  "work": 2610,
+  "home": "6.21",
+  "orbit": "2.49",
+  "back": "0.00",
+  "land": "1.10",
+  "landBack": "x tek yön: yerden kendi kalkamaz: kalkış m",
+  "lands": true
+ },
+ "c b sp_cargo": {
+  "size": 0,
+  "dry": 8740,
+  "work": 2530,
+  "home": "4.44",
+  "orbit": "0.74",
+  "back": "x tek yön: kalan itici dönüşe yetmiyor",
+  "land": "x iniş yakıtı yetmiyor",
+  "landBack": "-"
+ },
+ "c b sp_lander": {
+  "size": 0,
+  "dry": 10800,
+  "work": 3100,
+  "home": "3.93",
+  "orbit": "0.23",
+  "back": "x tek yön: Home için itici yetmiyor ya da ",
+  "land": "x iniş yakıtı yetmiyor",
+  "landBack": "-"
+ },
+ "c b sp_capsule": {
+  "size": 0,
+  "dry": 1580,
+  "work": 860,
+  "home": "x motoru yerden kalkamaz: kapsül rampası v",
+  "orbit": "-",
+  "back": "-",
+  "land": "-",
+  "landBack": "-"
+ },
+ "c b sp_settle": {
+  "size": 0,
+  "dry": 20000,
+  "work": 5410,
+  "home": "7.39",
+  "orbit": "3.55",
+  "back": "1.43",
+  "land": "2.17",
+  "landBack": "x tek yön: yerden kendi kalkamaz: kalkış m"
+ },
+ "c b sp_outpost": {
+  "size": 2,
+  "dry": 18070,
+  "work": 4920,
+  "home": "8.35",
+  "orbit": "4.53",
+  "back": "0.89",
+  "land": "3.15",
+  "landBack": "x tek yön: yerden kendi kalkamaz: kalkış m"
+ },
+ "c b sp_supply": {
+  "size": 0,
+  "dry": 7740,
+  "work": 2380,
+  "home": "5.79",
+  "orbit": "2.08",
+  "back": "0.03",
+  "land": "0.71",
+  "landBack": "x tek yön: yerden kendi kalkamaz: kalkış m"
+ },
+ "k21 m sp_orbit": {
+  "size": 0,
+  "dry": 2530,
+  "work": 950,
+  "home": "3.96",
+  "orbit": "-",
+  "back": "-",
+  "land": "-",
+  "landBack": "-"
+ },
+ "k21 m sp_land": {
+  "size": 0,
+  "dry": 3690,
+  "work": 1130,
+  "home": "6.49",
+  "orbit": "-",
+  "back": "-",
+  "land": "-",
+  "landBack": "-"
+ },
+ "k21 m sp_return": {
+  "size": 0,
+  "dry": 6340,
+  "work": 2050,
+  "home": "8.44",
+  "orbit": "-",
+  "back": "-",
+  "land": "-",
+  "landBack": "-"
+ },
+ "k21 m sp_home": {
+  "size": 0,
+  "dry": 7970,
+  "work": 2150,
+  "home": "9.64",
+  "orbit": "-",
+  "back": "-",
+  "land": "-",
+  "landBack": "-"
+ },
+ "k21 m sp_cargo": {
+  "size": 0,
+  "dry": 7540,
+  "work": 2040,
+  "home": "6.73",
+  "orbit": "-",
+  "back": "-",
+  "land": "-",
+  "landBack": "-"
+ },
+ "k21 m sp_scan": {
+  "size": 0,
+  "dry": 4210,
+  "work": 1500,
+  "home": "9.94",
+  "orbit": "-",
+  "back": "-",
+  "land": "-",
+  "landBack": "-"
+ },
+ "k21 m sp_miner": {
+  "size": 0,
+  "dry": 6160,
+  "work": 2170,
+  "home": "6.31",
+  "orbit": "-",
+  "back": "-",
+  "land": "-",
+  "landBack": "-"
+ },
+ "k21 m sp_lander": {
+  "size": 0,
+  "dry": 9400,
+  "work": 2650,
+  "home": "5.58",
+  "orbit": "-",
+  "back": "-",
+  "land": "-",
+  "landBack": "-"
+ },
+ "k21 m sp_capsule": {
+  "size": 0,
+  "dry": 2050,
+  "work": 890,
+  "home": "x motoru yerden kalkamaz: kapsül rampası v",
+  "orbit": "-",
+  "back": "-",
+  "land": "-",
+  "landBack": "-"
+ },
+ "k21 m sp_settle": {
+  "size": 0,
+  "dry": 19020,
+  "work": 4640,
+  "home": "8.45",
+  "orbit": "-",
+  "back": "-",
+  "land": "-",
+  "landBack": "-"
+ },
+ "k21 m sp_outpost": {
+  "size": 0,
+  "dry": 8970,
+  "work": 2770,
+  "home": "6.12",
+  "orbit": "-",
+  "back": "-",
+  "land": "-",
+  "landBack": "-"
+ },
+ "k21 m sp_supply": {
+  "size": 0,
+  "dry": 6860,
+  "work": 1950,
+  "home": "8.13",
+  "orbit": "-",
+  "back": "-",
+  "land": "-",
+  "landBack": "-"
+ },
+ "k21 b sp_orbit": {
+  "size": 0,
+  "dry": 3220,
+  "work": 1240,
+  "home": "0.41",
+  "orbit": "-",
+  "back": "-",
+  "land": "-",
+  "landBack": "-"
+ },
+ "k21 b sp_land": {
+  "size": 0,
+  "dry": 5020,
+  "work": 1720,
+  "home": "5.00",
+  "orbit": "-",
+  "back": "-",
+  "land": "-",
+  "landBack": "-"
+ },
+ "k21 b sp_return": {
+  "size": 0,
+  "dry": 7480,
+  "work": 2550,
+  "home": "5.78",
+  "orbit": "-",
+  "back": "-",
+  "land": "-",
+  "landBack": "-"
+ },
+ "k21 b sp_home": {
+  "size": 0,
+  "dry": 9240,
+  "work": 2610,
+  "home": "6.15",
+  "orbit": "-",
+  "back": "-",
+  "land": "-",
+  "landBack": "-"
+ },
+ "k21 b sp_cargo": {
+  "size": 0,
+  "dry": 8740,
+  "work": 2530,
+  "home": "4.39",
+  "orbit": "-",
+  "back": "-",
+  "land": "-",
+  "landBack": "-"
+ },
+ "k21 b sp_scan": {
+  "size": 0,
+  "dry": 4850,
+  "work": 1810,
+  "home": "6.46",
+  "orbit": "-",
+  "back": "-",
+  "land": "-",
+  "landBack": "-"
+ },
+ "k21 b sp_miner": {
+  "size": 0,
+  "dry": 7060,
+  "work": 2550,
+  "home": "3.77",
+  "orbit": "-",
+  "back": "-",
+  "land": "-",
+  "landBack": "-"
+ },
+ "k21 b sp_lander": {
+  "size": 0,
+  "dry": 10800,
+  "work": 3100,
+  "home": "3.88",
+  "orbit": "-",
+  "back": "-",
+  "land": "-",
+  "landBack": "-"
+ },
+ "k21 b sp_capsule": {
+  "size": 0,
+  "dry": 1580,
+  "work": 860,
+  "home": "x motoru yerden kalkamaz: kapsül rampası v",
+  "orbit": "-",
+  "back": "-",
+  "land": "-",
+  "landBack": "-"
+ },
+ "k21 b sp_settle": {
+  "size": 0,
+  "dry": 20000,
+  "work": 5410,
+  "home": "7.39",
+  "orbit": "-",
+  "back": "-",
+  "land": "-",
+  "landBack": "-"
+ },
+ "k21 b sp_outpost": {
+  "size": 0,
+  "dry": 9120,
+  "work": 3330,
+  "home": "4.61",
+  "orbit": "-",
+  "back": "-",
+  "land": "-",
+  "landBack": "-"
+ },
+ "k21 b sp_supply": {
+  "size": 0,
+  "dry": 7740,
+  "work": 2380,
+  "home": "5.72",
+  "orbit": "-",
+  "back": "-",
+  "land": "-",
+  "landBack": "-"
+ },
+ "s2 m sp_orbit": {
+  "size": 1,
+  "dry": 2780,
+  "work": 1010,
+  "home": "3.98",
+  "orbit": "0.47",
+  "back": "x tek yön: kalan itici dönüşe yetmiyor",
+  "land": "x katı zemin için iniş ayağı ya da darbeye",
+  "landBack": "-"
+ },
+ "s2 m sp_land": {
+  "size": 0,
+  "dry": 3690,
+  "work": 1130,
+  "home": "5.65",
+  "orbit": "2.13",
+  "back": "0.21",
+  "land": "0.26",
+  "landBack": "x tek yön: güvenli park yörüngesi için itk"
+ },
+ "s2 m sp_return": {
+  "size": 0,
+  "dry": 6340,
+  "work": 2050,
+  "home": "7.59",
+  "orbit": "4.08",
+  "back": "0.63",
+  "land": "2.20",
+  "landBack": "x tek yön: kalan itici dönüşe yetmiyor"
+ },
+ "s2 m sp_home": {
+  "size": 0,
+  "dry": 7910,
+  "work": 2150,
+  "home": "8.71",
+  "orbit": "5.19",
+  "back": "3.17",
+  "land": "3.31",
+  "landBack": "x tek yön: yerden kendi kalkamaz: kalkış m",
+  "lands": true
+ },
+ "s2 m sp_cargo": {
+  "size": 0,
+  "dry": 7540,
+  "work": 2040,
+  "home": "5.85",
+  "orbit": "2.35",
+  "back": "0.50",
+  "land": "0.47",
+  "landBack": "x tek yön: güvenli park yörüngesi için itk"
+ },
+ "s2 m sp_lander": {
+  "size": 0,
+  "dry": 9400,
+  "work": 2650,
+  "home": "4.71",
+  "orbit": "1.20",
+  "back": "x tek yön: Home için itici yetmiyor ya da ",
+  "land": "x iniş yakıtı yetmiyor",
+  "landBack": "-"
+ },
+ "s2 m sp_capsule": {
+  "size": 0,
+  "dry": 2050,
+  "work": 890,
+  "home": "x motoru yerden kalkamaz: kapsül rampası v",
+  "orbit": "-",
+  "back": "-",
+  "land": "-",
+  "landBack": "-"
+ },
+ "s2 m sp_settle": {
+  "size": 0,
+  "dry": 19020,
+  "work": 4640,
+  "home": "8.23",
+  "orbit": "4.63",
+  "back": "1.17",
+  "land": "2.69",
+  "landBack": "x tek yön: yerden kendi kalkamaz: kalkış m"
+ },
+ "s2 m sp_outpost": {
+  "size": 0,
+  "dry": 8970,
+  "work": 2770,
+  "home": "5.84",
+  "orbit": "2.32",
+  "back": "0.62",
+  "land": "0.44",
+  "landBack": "x tek yön: yerden kendi kalkamaz: kalkış m"
+ },
+ "s2 m sp_supply": {
+  "size": 0,
+  "dry": 6860,
+  "work": 1950,
+  "home": "8.13",
+  "orbit": "4.61",
+  "back": "1.17",
+  "land": "2.74",
+  "landBack": "x tek yön: yerden kendi kalkamaz: kalkış m"
+ },
+ "s2 b sp_orbit": {
+  "size": 4,
+  "dry": 4720,
+  "work": 1630,
+  "home": "4.29",
+  "orbit": "0.79",
+  "back": "x tek yön: kalan itici dönüşe yetmiyor",
+  "land": "x katı zemin için iniş ayağı ya da darbeye",
+  "landBack": "-"
+ },
+ "s2 b sp_land": {
+  "size": 3,
+  "dry": 7400,
+  "work": 2230,
+  "home": "5.76",
+  "orbit": "2.24",
+  "back": "0.54",
+  "land": "0.36",
+  "landBack": "x tek yön: yerden kendi kalkamaz: kalkış m"
+ },
+ "s2 b sp_return": {
+  "size": 1,
+  "dry": 6403,
+  "work": 2350,
+  "home": "6.86",
+  "orbit": "3.34",
+  "back": "1.60",
+  "land": "1.46",
+  "landBack": "x tek yön: yerden kendi kalkamaz: kalkış m"
+ },
+ "s2 b sp_home": {
+  "size": 1,
+  "dry": 9260,
+  "work": 2540,
+  "home": "5.46",
+  "orbit": "1.94",
+  "back": "0.00",
+  "land": "0.06",
+  "landBack": "x tek yön: yerden kendi kalkamaz: kalkış m",
+  "lands": true
+ },
+ "s2 b sp_cargo": {
+  "size": 1,
+  "dry": 9520,
+  "work": 2650,
+  "home": "3.99",
+  "orbit": "0.47",
+  "back": "x tek yön: kalan itici dönüşe yetmiyor",
+  "land": "x iniş yakıtı yetmiyor",
+  "landBack": "-"
+ },
+ "s2 b sp_lander": {
+  "size": 0,
+  "dry": 10800,
+  "work": 3100,
+  "home": "3.05",
+  "orbit": "x Home I için itici yetmiyor ya da uygun y",
+  "back": "-",
+  "land": "-",
+  "landBack": "-"
+ },
+ "s2 b sp_capsule": {
+  "size": 0,
+  "dry": 1580,
+  "work": 860,
+  "home": "x motoru yerden kalkamaz: kapsül rampası v",
+  "orbit": "-",
+  "back": "-",
+  "land": "-",
+  "landBack": "-"
+ },
+ "s2 b sp_settle": {
+  "size": 0,
+  "dry": 20000,
+  "work": 5410,
+  "home": "6.38",
+  "orbit": "2.78",
+  "back": "0.65",
+  "land": "0.86",
+  "landBack": "x tek yön: yerden kendi kalkamaz: kalkış m"
+ },
+ "s2 b sp_outpost": {
+  "size": 2,
+  "dry": 18070,
+  "work": 4920,
+  "home": "7.55",
+  "orbit": "3.95",
+  "back": "0.49",
+  "land": "2.03",
+  "landBack": "x tek yön: yerden kendi kalkamaz: kalkış m"
+ },
+ "s2 b sp_supply": {
+  "size": 2,
+  "dry": 16690,
+  "work": 3970,
+  "home": "8.38",
+  "orbit": "4.79",
+  "back": "1.33",
+  "land": "2.87",
+  "landBack": "x tek yön: yerden kendi kalkamaz: kalkış m"
+ }
+}

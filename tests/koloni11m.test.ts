@@ -42,6 +42,17 @@ describe('v31 -> v32', () => {
     expect(loadSave(text).state).toEqual(a.state);
   });
 
+  it('a body measured while an observatory still followed it: the save that was refused for the left-over arc loads', () => {
+    const x = raw();
+    const sky = x.state.states[0]!.sky!;
+    const key = Object.keys(sky).find((k) => sky[k]!.level === 3)!;
+    Object.assign(sky[key]!, { since: 100, ranged: true });
+    const a = loadSave(sealed(x)).state;
+    expect(a.states[0]!.sky![key]).not.toHaveProperty('since');
+    expect(a.states[0]!.sky![key]).not.toHaveProperty('ranged');
+    expect(validateState(a)).toEqual([]);
+  });
+
   it('it lives on as it would have: the same people, health, rations and days for thirty days', () => {
     const s = new Session(loadSave(text).state);
     const S = s.state;

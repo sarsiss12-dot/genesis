@@ -50,6 +50,8 @@ export interface Lifeline {
   why: string | null;
   /** Days between the end of the stock and that arrival (negative: it ends before; null: nothing runs out, or no ship can follow). */
   gap: number | null;
+  /** People once births have filled the beds that stand empty: `lack` is reckoned for them where a ship comes once a year. */
+  full: number;
   /** What is short to live until then and SPARE_D longer. */
   lack: Larder;
   /** What one more ship beside this one brings: as much as this supply trip itself, else as much as the next (null: none can go). */
@@ -129,7 +131,8 @@ export function lifelineOf(state: GameState, st: PoliticalState, home: Body, to:
   const p = day.food > 0 || day.liquid > 0 || !trip ? passageAfter(state, st, home, to, style, after, { food: day.food * until, liquid: day.liquid * until }) : 'gerekmez';
   const next = typeof p === 'string' ? null : p;
   const span = next ? next.arriveD - fromD + SPARE_D : until;
-  const short = (need: number, got: number, unit: number) => Math.max(0, Math.ceil((need * span - got) / unit) * unit);
+  const full = lane.turn && people > 0 ? Math.max(people, beds) : people;
+  const short = (need: number, got: number, unit: number) => Math.max(0, Math.ceil(((need * span * full) / Math.max(1, people) - got) / unit) * unit);
   // The kits: each service takes a tonne for each of them, and buys the days from there to the next one.
   const m = careOf(kitOfStyle(style, 'home'));
   const kits = to.sectors.flatMap((q) => (q.owner === st.id && q.camp ? [q.camp] : []));
@@ -138,7 +141,7 @@ export function lifelineOf(state: GameState, st: PoliticalState, home: Body, to:
   const worst = kits.reduce((a, c) => Math.max(a, c.wear), 0);
   const care = { m, have: parts, days: Math.max(0, (WORN - worst) / WEAR_DAY - (kits.length ? fromD : 0)) + (Math.floor(parts / Math.max(1, n)) * WEAR_SERVICE) / WEAR_DAY };
   return {
-    people, care, day, dark: per(null), fromD, stock, coming, lasts,
+    people, full, care, day, dark: per(null), fromD, stock, coming, lasts,
     early: trip && lastsNow !== null && lastsNow < fromD ? fromD - lastsNow : 0,
     room, next, why: typeof p === 'string' && p !== 'gerekmez' ? p : null,
     gap: next && lasts !== null ? lasts - (next.arriveD - fromD) : null,

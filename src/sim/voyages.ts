@@ -6,10 +6,10 @@
  * KOLONİ-1.1 (K11-02, DEC-0154): probes go the same way: into an orbit there to map it, or down to its ground. A trip may be given a craft
  * that stands ready, a probe also one that is already up there, so that nothing is built a second time.
  */
-import { CAMP_MOST, campFig, kitPart, needOf, type CampSum } from './camps';
+import { CAMP_MOST, campFig, campsOf, kitPart, needOf, type CampSum } from './camps';
 import { speciesEffects } from './species';
 import { designOf } from './speciesRules';
-import { lightOn } from './campWork';
+import { lightOn, WEAR_DAY, WEAR_SERVICE } from './campWork';
 import type { Command, Envelope } from './commands';
 import { isSmall, parkedAt } from './approach';
 import { deriveClimate } from './environment';
@@ -750,6 +750,8 @@ export function laneD(home: Body, to: Body): { turn: number; way: number } {
   const mean = (a.radiusKm + b.radiusKm) / 2 / a.radiusKm;
   return { turn: Math.min(1100, 1 / Math.max(1e-9, Math.abs(1 / a.periodS - 1 / b.periodS)) / 86_400), way: (a.periodS * mean * Math.sqrt(mean)) / 2 / 86_400 };
 }
+/** Parts (t) that keep one kit running for so many days. */
+export const partsFor = (days: number): number => Math.ceil((days * WEAR_DAY) / WEAR_SERVICE);
 /** Days a supply trip should last: until the one after it, and a month. */
 export const coverDays = (home: Body, to: Body): number => Math.max(180, Math.ceil(laneD(home, to).turn) + 30);
 /** A hold with so much to live on, at most what a supply ship of this kind takes. */
@@ -774,12 +776,16 @@ export function usualLoad(state: GameState, st: PoliticalState, to: Body, job: J
     const e = speciesEffects(designOf(state, st.id));
     const [food, liquid] = needOf({ beds: 8, garden: f.garden, loop: f.loop } as CampSum, 8, e.foodNeed, e.liquidNeed);
     const days = from ? coverDays(from, to) : 180;
-    return { ...roomyLoad({ food: (days * food) / 1000, liquid: (days * liquid) / 1000 }, style), cargo: { [spare]: 1 } };
+    return { ...roomyLoad({ food: (days * food) / 1000, liquid: (days * liquid) / 1000 }, style), cargo: { [spare]: from && laneD(from, to).turn ? partsFor(days) : 1 } };
   }
   const s = supplyOf(state, st, to, col);
   const lane = from ? laneD(from, to) : { turn: 0, way: 0 };
   // Where a ship comes once a year the larders alone do not bridge the time: the rest stays aboard what brought it.
-  const last = (day: number) => (lane.turn && from ? day * (coverDays(from, to) + lane.way) : 0);
+  // Beds that stand empty fill up by births before then, and a kit wears on: two parts, as to a moon, did not last (a natural run died of that).
+  const span = lane.turn && from ? coverDays(from, to) + lane.way : 0;
+  const camps = campsOf(to, st.id);
+  const grow = s.people > 0 ? Math.max(1, (camps?.beds ?? 0) / s.people) : 1;
+  const last = (day: number) => day * grow * span;
   const gap = (room: number, have: number) => Math.max(0, Math.floor((room - have) / 100) * 100);
   let left = holdKg;
   const cargo: MaterialMap = {};
@@ -787,7 +793,10 @@ export function usualLoad(state: GameState, st: PoliticalState, to: Body, job: J
   const food = Math.min(gap(Math.max(s.room.food, last(s.food.day)), col.food + s.aboard.food), Math.floor(left / 400) * 100);
   const liquid = Math.min(gap(Math.max(s.room.liquid, last(s.liquid.day / LIQUID_KG)), Math.ceil(s.liquid.have / LIQUID_KG)), Math.floor(left / 1200) * 100);
   left -= larderKg({ food, liquid });
-  for (const [m, t] of pairs(wantsOf(to, col, st.id))) {
+  const wants = wantsOf(to, col, st.id);
+  const parts = span ? partsFor(span) * (camps?.n ?? 0) - handOf(col, spare) : 0;
+  if (parts > (wants[spare] ?? 0)) wants[spare] = parts;
+  for (const [m, t] of pairs(wants)) {
     const n = Math.min(t, Math.floor(left / 1000));
     if (n > 0 && Object.keys(cargo).length < 4) {
       cargo[m] = n;

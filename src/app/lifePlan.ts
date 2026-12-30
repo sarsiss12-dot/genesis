@@ -49,7 +49,10 @@ export function renderLifeline(box: HTMLElement, l: Lifeline, on: 'settle' | 'su
   if (l.next) {
     line(s, 'hint', `${on === 'now' ? 'Şimdi hazırlanan bir ikmal' : 'Bundan sonraki ikmal'} en erken ${days(l.next.goD)} sonra kalkar, ${days(l.next.arriveD)} sonra varır (bugünkü hesap, söz değildir)`, 'life-next');
     if (l.gap! < 0) line(s, 'vp-warn', `⚠ Stok ondan ${days(-l.gap!)} önce biter. Köprü için ${both(l.lack)} daha gerekir: ${on === 'now' ? '' : 'aynı pencereye '}~${shipsFor(l)} ikmal gemisi${on === 'settle' ? '. Yerleşimcilerle birlikte hazırlayın' : ''}`, 'life-gap');
-    else line(s, 'sp-ok', `✓ Stok ona yeter: ${days(l.gap!)} pay kalır`, 'life-gap');
+    else {
+      line(s, 'sp-ok', `✓ Stok ona yeter: ${days(l.gap!)} pay kalır`, 'life-gap');
+      if (l.full > l.people && (l.lack.food || l.lack.liquid)) line(s, 'hint', `Doğumlarla boş yataklar dolarsa (${num(l.full)} kişi) o güne kadar ${both(l.lack)} daha gerekir`, 'life-full');
+    }
   } else line(s, 'vp-warn', `⚠ Bundan sonra oraya ikmal yolu bulunamadı: ${l.why ?? 'bilinmiyor'}. Orada üretilmeyen besin ve sıvı bitince insanlar yaşayamaz.`, 'life-none');
 }
 

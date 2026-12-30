@@ -566,11 +566,16 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
    * stock becomes the kilograms it always stood for: it lasts exactly as many days as before. Where pumps or tanks work, and in every
    * ordinary colony, the number was and stays tonnes. Home had paid a tonne for each portion that left; that is not given back.
    * Holds keep their portions. Craft on their way had left without the weight of their people and cabin stores: they finish the trip
-   * they were reckoned for as they are (no `mass`), and are weighed at their next start.
+   * they were reckoned for as they are (no `mass`), and are weighed at their next start. A body measured by a craft while an observatory
+   * was still watching it along its arc had kept that arc, and such a save was refused: it is dropped, as the observatory itself does.
    */
   31: (save) => {
     const state = save.state as unknown as GameState;
     (state as unknown as { schema: number }).schema = 32;
+    for (const st of state.states) for (const e of Object.values(st.sky ?? {})) if (e.level === 3) {
+      delete e.since;
+      delete e.ranged;
+    }
     for (const st of state.states)
       for (const col of st.life?.colonies ?? []) {
         const own = state.bodies.find((b) => b.id === col.bodyId)?.sectors.filter((s) => s.owner === st.id) ?? [];
