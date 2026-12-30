@@ -65,11 +65,11 @@ describe('KOLONİ-1 natural settlements', () => {
     send({ type: 'research', op: 'focus', focus: 'space' });
     send({ type: 'research', op: 'prio', focus: 'space' });
     const need = [style === 'mechanical' ? 'B_SOLAR' : 'A_BIOMASS', 'C_ORBIT', ...(plan.some((x) => x === 'settle' || x === 'planet') ? ['A_EXOBIO', 'C_ASTRONOMY'] : []), ...(plan.some((x) => x === 'post' || x === 'mine') ? ['C_ASTEROID', 'B_DEEP_SURVEY'] : []), ...(e.KOL_TECH?.split(',') ?? [])];
-    const place = (building: 'launchpad' | 'observatory' | 'workshop' | 'biolab' | 'storage', hour: number) => {
+    const place = (building: 'launchpad' | 'observatory' | 'workshop' | 'biolab' | 'storage', hour: number, pad = false) => {
       if (hour % 12 || col.orders.some((o) => o.building === building)) return;
       const own = body.sectors.filter((s) => s.owner === st.id);
       const cmd = (sector: number): Command => ({ type: 'build', bodyId: body.id, sector, building });
-      const to = own.find((s) => (building === 'storage' ? s.buildings.refinery || s.buildings.workshop : building !== 'launchpad' || s.buildings.workshop || s.buildings.biolab) && judge(cmd(s.index)).ok) ?? own.find((s) => judge(cmd(s.index)).ok);
+      const to = own.find((s) => pad && s.buildings.launchpad && judge(cmd(s.index)).ok) ?? own.find((s) => (building === 'storage' ? s.buildings.refinery || s.buildings.workshop : building !== 'launchpad' || s.buildings.workshop || s.buildings.biolab) && judge(cmd(s.index)).ok) ?? own.find((s) => judge(cmd(s.index)).ok);
       if (to) send(cmd(to.index));
     };
     const books: Record<string, number> = {};
@@ -138,6 +138,11 @@ describe('KOLONİ-1 natural settlements', () => {
           const thin = thinOre(S, st, col);
           const next = thin.length ? aiClaim(S, st, col, colonyFlows(S, st, col), thin) : null;
           if (next && send({ type: 'claim', bodyId: body.id, sector: next.sector })) grown++;
+        }
+        // More is eaten than grows: more land, before the stock is gone (automation builds the farms there).
+        if (fleet && h % 120 === 0 && !col.orders.some((o) => o.kind === 'claim')) {
+          const f = colonyFlows(S, st, col);
+          if (f.foodProd < f.foodUse * 1.05) { const i = body.sectors.findIndex((q) => q.owner !== st.id && judge({ type: 'claim', bodyId: body.id, sector: q.index }).ok); if (i >= 0 && send({ type: 'claim', bodyId: body.id, sector: i })) grown++; }
         }
         if (h % 6 === 0) {
           for (const q of S.units) if (q.owner === st.id && q.bodyId === body.id && q.kind === 'scout' && !q.explore) { const cmd: Command = { type: 'explore', unitId: q.id, survey: true }; if (judge(cmd).ok) send(cmd); }
@@ -263,11 +268,11 @@ describe('KOLONİ-1 natural settlements', () => {
             }
           }
         }
-        // The next window: a look at the screen every ten days, and the ships it names ordered two months ahead.
+        // The next window: a look at the screen every ten days, and the ships it names ordered four months ahead.
         if (fleet && follow && !follow.left && !near(follow.to) && h % 240 === 0 && colonyOf(st, follow.to.id) && !st.voyages?.some((v) => v.job === 'supply')) {
           const trip = usualTrip(S, st, body, follow.to, 'supply', style);
           if (typeof trip === 'string') wait(`fleet: ${trip}`);
-          else if (trip.fit.waitH <= 60 * 24) follow = { to: follow.to, left: ships(h, follow.to, 'supply', trip), bp: null, load: null };
+          else if (trip.fit.waitH <= 120 * 24) follow = { to: follow.to, left: ships(h, follow.to, 'supply', trip), bp: null, load: null };
         }
         // For settlers on another planet the first supplies are made ready for the same window.
         if (follow?.left && h % 24 === 0) {
@@ -313,7 +318,9 @@ describe('KOLONİ-1 natural settlements', () => {
           const plain = note.replace(/[%~]?\d+([.,]\d+)?/g, '#');
           if (plain !== lastNote) { lastNote = plain; notes.push(`${h}: ${note}`); }
           if (v?.wait || run?.wait) wait(`${v ? 'voyage' : 'run'}: ${note}`);
-          if (st.voyages?.some((x) => /yer yok/.test(x.note ?? ''))) place('storage', h);
+          if (st.voyages?.some((x) => /yer yok/.test(x.note ?? ''))) place('storage', h, st.voyages.some((x) => /rampa karosunun/.test(x.note ?? '')));
+          // What the note asks for: the laboratory grows only on more food than is eaten. The player lets the collectors gather wild biomass as well.
+          if (h % 24 === 0 && st.voyages?.some((x) => /yeni karo gerekli/.test(x.note ?? '')) && !col.targets.biomass) send({ type: 'setTarget', bodyId: body.id, material: 'biomass', amount: 1500 });
         }
         const o = col.yard?.orders[0];
         if (h % 24 === 0 && o?.wait === 'montaj işçi bekliyor') send({ type: 'boostLabor', bodyId: body.id, job: style === 'mechanical' ? 'industry' : 'science', hours: 24 });

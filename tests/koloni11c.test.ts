@@ -11,7 +11,7 @@ import { kitOfStyle, seenClose, siteLook, sites } from '../src/sim/habitat';
 import { LIQUID_KG } from '../src/sim/hold';
 import { supplyOf } from '../src/sim/larders';
 import { lifelineOf, SPARE_D } from '../src/sim/lifeline';
-import { colonyOf } from '../src/sim/life';
+import { colonyFlows, colonyOf } from '../src/sim/life';
 import { handOf, pairs, placeOn, put, roomOf, storeCap, sumOf, takeAny, tileStore } from '../src/sim/stores';
 import { liveSight, updateSeen } from '../src/sim/sight';
 import { skyLevel } from '../src/sim/sky';
@@ -19,6 +19,7 @@ import { wellsOf } from '../src/sim/gravity';
 import { parkingKm } from '../src/sim/transfer';
 import type { Body, Unit } from '../src/sim/types';
 import { coverDays, ferryFor, laneD, lighter, roomyLoad, usualTrip, type Job, type VoyageLoad } from '../src/sim/voyages';
+import { biomassStop } from '../src/sim/vehicles';
 import { validateState } from '../src/persist/validate';
 import { koloniYard } from './koloniYard';
 
@@ -284,6 +285,37 @@ describe('a ship that waits for goods', () => {
     }
     expect(v().note).toMatch(/malzeme bekleniyor.*biyokütle.*laboratuvarın karbonu bitti/i);
     expect((w.col.finals ?? []).some((f) => f.material === 'biomass')).toBe(false);
+    // With carbon back the reason is the food: the laboratory takes only what is made beyond the day's use.
+    put(w.col, tileStore(w.st, w.body, w.col, w.at.index), 'carbon', 40);
+    const f = colonyFlows(w.S, w.st, w.col);
+    expect(biomassStop(w.st, w.body, w.col, { ...f, foodProd: f.foodUse })).toMatch(/yeni karo gerekli/);
+    expect(biomassStop(w.st, w.body, w.col, { ...f, foodProd: f.foodUse + 1000 })).toBeNull();
+  }, T);
+  it('one that waits for its window says that its tank stays empty, and why', () => {
+    const w = koloniYard({ seed: 's22', style: 'biological', population: 50_000 });
+    const to = planet(w).find((p) => p.name === 'Planet 2')!;
+    put(w.col, tileStore(w.st, w.body, w.col, w.at.index), 'composite', 40);
+    order(w, 'settle', to);
+    const v = () => w.st.voyages![0]!;
+    // A grown ship burns biomass; the laboratory stands still without carbon.
+    const drain = () => { for (const m of ['biomass', 'carbon'] as const) if (handOf(w.col, m) > 0) takeAny(w.col, m, handOf(w.col, m)); };
+    for (let h = 0; h < 600 && !/penceresi bekleniyor/.test(v().note ?? ''); h++) w.s.run(60);
+    // Declared: the tank is emptied by hand, as if the stock had run out on the first day.
+    const c = w.col.yard!.ready.find((x) => x.id === v().craft)!;
+    c.fuelKg = 0;
+    for (let h = 0; h < 200 && !/itici/.test(v().note ?? ''); h++) { drain(); w.s.run(60); }
+    expect(v().note).toMatch(/penceresi bekleniyor: ~\d+ gün; itici \d+\/\d+ t \(laboratuvarın karbonu bitti/);
+    // There is some again, but the store at the pad takes nothing in.
+    const other = w.body.sectors.find((q) => q.owner === w.st.id && q.index !== c.sector);
+    expect(other).toBeDefined();
+    for (let h = 0; h < 200 && !/rampa karosunun/.test(v().note ?? ''); h++) {
+      drain();
+      const room = roomOf(w.st, w.body, w.col, placeOn(w.st, w.body, c.sector), c.sector);
+      if (room > 0) put(w.col, tileStore(w.st, w.body, w.col, c.sector), 'silicate', room);
+      put(w.col, tileStore(w.st, w.body, w.col, other!.index), 'biomass', 30);
+      w.s.run(60);
+    }
+    expect(v().note).toMatch(/itici \d+\/\d+ t \(rampa karosunun deposunda yer yok/);
   }, T);
 });
 

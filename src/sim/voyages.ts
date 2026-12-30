@@ -27,14 +27,14 @@ import { oreNeeds } from './oreSupply';
 import { findBody, timeAt } from './orbit';
 import { hasTech } from './researchState';
 import { kitOf, sizesOf, spaceStats, spaceTemplates, type SpaceTemplate, type SpaceTemplateId } from './spaceDesign';
-import { handOf, pairs, placeOn, roomOf } from './stores';
+import { handOf, lies, pairs, placeOn, roomOf } from './stores';
 import { surveys, tonnesIn, unsurveyed } from './spaceMining';
 import { flightEnvironment, flightStatus, SAFE_SHARE } from './spaceflight';
 import { groundIssue, parkingKm } from './transfer';
 import { PRODUCTS, type Body, type Colony, type GameState, type Id, type MaterialMap, type PoliticalState, type Unit, type VehicleStyle } from './types';
 import { PROCESSES, waysOf } from './processes';
-import { latest } from './vehicles';
-import { moveTicks, padIssue, shopIssue, spaceSites, type ReadyCraft } from './yard';
+import { biomassStop, latest } from './vehicles';
+import { moveTicks, padIssue, propellantOf, shopIssue, spaceSites, type ReadyCraft } from './yard';
 
 export type Job = 'settle' | 'post' | 'supply' | 'orbit' | 'land';
 export const JOB_LABEL: Record<Job, string> = { settle: 'Yerleşim', post: 'Maden karakolu', supply: 'İkmal', orbit: 'Yörünge keşfi', land: 'Yüzeye iniş' };
@@ -534,7 +534,7 @@ function atHome(state: GameState, st: PoliticalState, home: Body, to: Body, col:
       const bp = latest(st.vehicles!, r.bp);
       if (!bp) return say.end('lost');
       const { cost } = spaceStats(bp);
-      if (short(st, col, cost, home, say)) return;
+      if (short(state, st, col, cost, home, say)) return;
       const sites = spaceSites(st, home, col, cost, bp.style);
       const site = sites.find((x) => !x.shopIssue);
       if (!site) return say.wait(`aracı yapacak çalışan tesis yok${sites[0]?.shopIssue ? `: ${sites[0].shopIssue}` : ''}`, RETRY_H);
@@ -543,7 +543,7 @@ function atHome(state: GameState, st: PoliticalState, home: Body, to: Body, col:
   }
   const slip = col.yard?.orders.find((o) => o.id === r.craft);
   if (slip) {
-    if (slip.wait && short(st, col, slip.cost ?? {}, home, say)) return;
+    if (slip.wait && short(state, st, col, slip.cost ?? {}, home, say)) return;
     return slip.wait ? say.wait(`araç yapımı: ${slip.wait}`) : say.busy(`araç yapılıyor: %${Math.floor((100 * slip.work) / slip.need)}`);
   }
   const c = col.yard?.ready.find((x) => x.id === r.craft);
@@ -582,7 +582,7 @@ function atHome(state: GameState, st: PoliticalState, home: Body, to: Body, col:
   if (p.folk !== r.folk || p.food !== r.food || p.liquid !== r.liquid) return say.give({ type: 'settle', op: 'pack', bodyId: home.id, craft: c.id, folk: r.folk, food: r.food, liquid: r.liquid }, 'yolcu ve kumanya ayrılıyor');
   const tank = Math.floor(c.kit!.tankKg / 1000);
   if (JSON.stringify(pairs(c.want ?? c.craft!.cargo)) !== JSON.stringify(pairs(r.cargo)) || c.fill !== tank) return say.give({ ...at, op: 'load', craft: c.id, fuelT: tank, cargo: { ...r.cargo } }, 'yük hazırlanıyor');
-  if (short(st, col, r.cargo, home, say)) return;
+  if (short(state, st, col, r.cargo, home, say)) return;
   if (!r.sure) {
     const need = r.folk * (c.kit!.lifeDays ?? 0);
     const f = colonyFlows(state, st, col);
@@ -606,18 +606,28 @@ function atHome(state: GameState, st: PoliticalState, home: Body, to: Body, col:
     if (!probe && !ahead && to.orbit?.parentId !== home.id && a.land?.ok && a.land.leftKms < LEAST_KMS) return say.wait(`yol: ${thinText(a.land)}`, SLOW_H);
     const lasts = eat ? lifeDaysOf(c.kit!.lifeDays, eat, r) : Infinity;
     const days = leaves(a, lasts);
-    if (days === null) return say.wait(`uygun yörünge penceresi bekleniyor: ~${Math.ceil((a.waitH! - WINDOW_H) / 24)} gün`, a.waitH! < NEAR_H ? RETRY_H : Math.min(FAR_H, (a.waitH! - WINDOW_H) / 8));
+    if (days === null) return say.wait(`uygun yörünge penceresi bekleniyor: ~${Math.ceil((a.waitH! - WINDOW_H) / 24)} gün${c.fuelKg < tank * 1000 ? `; itici ${Math.floor(c.fuelKg / 1000)}/${tank} t${tankStop(state, st, home, col, c)}` : ''}`, a.waitH! < NEAR_H ? RETRY_H : Math.min(FAR_H, (a.waitH! - WINDOW_H) / 8));
     if (eat && days > 0.95 * lasts) return say.wait(`yol ~${Math.ceil(days)} gün: yaşam desteği yetmiyor`, RETRY_H);
     if (r.folk && powerHours(state, spaceStats(c.craft!.look), home, to) < 24 * days + 12) return say.wait(`yol ~${Math.ceil(days)} gün: araçtaki elektrik yetmiyor`, RETRY_H);
     // Only what stands ready takes off in time: the tank is full and the load aboard before the word is given.
-    if (c.wait || c.fuelKg < tank * 1000) return say.wait(c.wait ?? `itici doluyor: ${Math.floor(c.fuelKg / 1000)}/${tank} t`);
+    const fill = c.fuelKg < tank * 1000 ? `itici doluyor: ${Math.floor(c.fuelKg / 1000)}/${tank} t${tankStop(state, st, home, col, c)}` : null;
+    if (c.wait || fill) return say.wait(c.wait ?? fill!);
     r.sure = true;
   }
   say.give({ ...at, op: 'launch', craft: c.id }, 'dolum ve kalkış');
 }
 const kitMatches = (c: ReadyCraft, r: Voyage): boolean => (kitJob(r.job) === null) === (kitPart(c.craft!.look) === null);
+/** Why the tank of a ship on the pad does not fill, in brackets (nothing: it does). A window was missed by ships that only said they waited for it. */
+function tankStop(state: GameState, st: PoliticalState, home: Body, col: Colony, c: ReadyCraft): string {
+  const m = propellantOf(c);
+  const store = placeOn(st, home, c.sector);
+  if (lies(col, c.sector, m) >= 1) return '';
+  const why = (col.stock[m] ?? 0) >= 1 ? (roomOf(st, home, col, store, c.sector) < 1 ? 'rampa karosunun deposunda yer yok: oraya depo kurun veya stok azaltın' : null)
+    : m === 'biomass' ? biomassStop(st, home, col, colonyFlows(state, st, col)) : `${MATERIAL_LABEL[m].toLocaleLowerCase('tr')} stoğu bitti`;
+  return why ? ` (${why})` : '';
+}
 /** Orders one missing material to be made; true when something is short. */
-function short(st: PoliticalState, col: Colony, bill: MaterialMap, home: Body, say: Say): boolean {
+function short(state: GameState, st: PoliticalState, col: Colony, bill: MaterialMap, home: Body, say: Say): boolean {
   const miss = pairs(bill).filter(([m, t]) => handOf(col, m) < t);
   if (!miss.length) return false;
   const make = miss.find(([x]) => (PRODUCTS as readonly string[]).includes(x) && waysOf(x).length > 0 && !(col.finals ?? []).some((f) => f.material === x));
@@ -628,8 +638,8 @@ function short(st: PoliticalState, col: Colony, bill: MaterialMap, home: Body, s
     const plants = home.sectors.filter((q) => q.owner === st.id && [...by].some((f) => q.buildings[f]));
     const full = plants.length > 0 && plants.every((q) => roomOf(st, home, col, placeOn(st, home, q.index), q.index) < 2);
     // Biomass is not ordered: a laboratory grows it out of food, liquid and carbon for the standing stock.
-    const dry = miss.some(([x]) => x === 'biomass') && (col.stock.carbon ?? 0) < 1;
-    say.wait(`malzeme bekleniyor: ${miss.map(([x, v]) => `${Math.ceil(v - handOf(col, x))} t ${MATERIAL_LABEL[x].toLocaleLowerCase('tr')}`).join(', ')}${full ? ' (tesisin deposunda yer yok: depo kurun veya stok azaltın)' : dry ? ' (laboratuvarın karbonu bitti: karbon çıkarın)' : ''}`);
+    const stop = miss.some(([x]) => x === 'biomass') ? biomassStop(st, home, col, colonyFlows(state, st, col)) : null;
+    say.wait(`malzeme bekleniyor: ${miss.map(([x, v]) => `${Math.ceil(v - handOf(col, x))} t ${MATERIAL_LABEL[x].toLocaleLowerCase('tr')}`).join(', ')}${full ? ' (tesisin deposunda yer yok: depo kurun veya stok azaltın)' : stop ? ` (${stop})` : ''}`);
   }
   return true;
 }

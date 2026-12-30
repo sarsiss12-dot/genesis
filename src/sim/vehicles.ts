@@ -823,6 +823,17 @@ export function designDress(state: GameState, st: PoliticalState, parts: Vehicle
 /** Whether two designs are the same machine (names, seeds, forms and places aside). */
 export const sameBuild = (a: Pick<Build, 'parts' | 'mats' | 'pieces'>, b: Pick<Build, 'parts' | 'mats' | 'pieces'>): boolean => pieceKey(a.pieces) === pieceKey(b.pieces) && VEHICLE_SLOTS.every((s) => a.parts[s] === b.parts[s] && a.mats?.[s] === b.mats?.[s]);
 
+/** KOLONİ-1.1: what keeps the laboratories of a colony from growing industrial biomass (null: nothing); the conditions of the hour below. */
+export function biomassStop(st: PoliticalState, body: Body, col: Colony, f: ColonyFlows): string | null {
+  const labs = body.sectors.filter((q) => q.owner === st.id && countB(body, q.index, 'biolab'));
+  if (!labs.length) return 'biyolaboratuvar yok';
+  if ((col.stock.carbon ?? 0) < 1) return 'laboratuvarın karbonu bitti: karbon çıkarın';
+  if (col.food - GROWTH_FOOD < f.foodUse * 48) return 'laboratuvar iki günlük besin stoğunu bekliyor';
+  if (f.foodProd <= f.foodUse) return 'laboratuvar yalnız besin fazlasıyla çalışır, günlük üretim tüketimin altında: çiftlik veya yeni karo gerekli';
+  if (col.liquid - 1 < f.liquidUse * 24) return 'laboratuvar bir günlük sıvı stoğunu bekliyor';
+  return f.staffing.science <= 0 ? 'laboratuvarda çalışan yok' : null;
+}
+
 /**
  * One economy hour of vehicle production of a colony: industrial biomass
  * (biological style, surplus food only), then assembly/growth orders at real
