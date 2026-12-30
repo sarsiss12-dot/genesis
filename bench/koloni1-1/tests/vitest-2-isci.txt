@@ -1,0 +1,10 @@
+
+ RUN  v5.1.2 /home/user/genesis
+
+
+ Test Files  127 passed (127)
+      Tests  1512 passed (1512)
+   Start at  04:42:22
+   Duration  216.59s (tests 95%, import 4%)
+
+exit 0

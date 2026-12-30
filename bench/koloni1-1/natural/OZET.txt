@@ -1,6 +1,8 @@
 k7biomoon            Home I settled [2044] people 2160h:8 last look 8040h:8 days 245 supply ships 1 claim None negative 0 invalid [] home alarms 0
 s11biomoon           Home I settled [2302] people 2400h:8 last look 8280h:8 days 245 supply ships 1 claim None negative 0 invalid [] home alarms 0
 s11mek               Home I settled [1014, 1410] people 1080h:8 1560h:16 last look 18120h:16 days 710 supply ships 27 claim 3720 negative 0 invalid [] home alarms 0
+s2biomoon            settled [] nobody alive at any look; ended time over 700 days
+s2biomoonk           Home I settled [1886] people 1920h:8 last look 7800h:8 days 245 supply ships 1 claim None negative 0 invalid [] home alarms 0
 s2mek                Planet 2 settled [12325] people 12360h:8 last look 47880h:8 days 1480 supply ships 8 claim None negative 0 invalid [] home alarms 6
 s3bio                Planet 2 settled [10760] people 10800h:8 19440h:7 22320h:8 last look 46320h:8 days 1480 supply ships 6 claim None negative 0 invalid [] home alarms 19
 s40bio               Planet 2 settled [16137] people 16200h:8 last look 51720h:8 days 1480 supply ships 8 claim None negative 0 invalid [] home alarms 32

@@ -1,0 +1,28 @@
+
+ RUN  v5.1.2 /home/user/genesis
+
+ ❯ tests/f61labor.test.ts (8 tests | 1 failed) 2839ms
+   ❯ F6.1-02 workforce ledger (KI-0027) (6)
+     × allocation cost is O(buildings), not O(population) 208ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/f61labor.test.ts > F6.1-02 workforce ledger (KI-0027) > allocation cost is O(buildings), not O(population)
+AssertionError: expected 41.170208 to be less than 35.22921500000007
+ ❯ tests/f61labor.test.ts:85:17
+     83|     for (const sec of s.state.bodies.flatMap((b) => b.sectors)) if (se…
+     84|     const big = Math.min(time(), time());
+     85|     expect(big).toBeLessThan(small * 3 + 5);
+       |                 ^
+     86|   });
+     87|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 125 passed (126)
+      Tests  1 failed | 1497 passed (1498)
+   Start at  04:27:30
+   Duration  223.63s (tests 96%, import 4%)
+
+exit 1

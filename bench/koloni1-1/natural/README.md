@@ -2,11 +2,11 @@
 
 Hediyesiz normal başlangıç. Oyuncunun yerini `bench/kolnat.bench.ts` alır; yalnız oyuncunun verebildiği komutları verir, bir sonraki pencerenin yükünü ekrandaki "Sonraki pencereye hazırla" hesabından okur. `OZET.txt` bütün koşuları birer satırda verir (`python3 -I bench/koloni1-1/natural/ozet.py`).
 
-- Bu klasördeki `s2mek`, `s3bio`, `s40bio`, `s46bio`, `s11mek`: son oyun kodu (`70ce942`).
-- `k7biomoon`, `s11biomoon`: `0199e33` öncesi ara kod. Sonraki değişiklikler yalnız yılda bir açılan gezegen yollarını ve serbest uçuş hesabını etkiler; bu iki uydu koşusu son kodda **tekrarlanmadı**.
+- Bu klasördeki sekiz dosya: son oyun kodu `3eecc59`.
+- `koloni1-tekrar/`: KOLONİ-1'in kendi doğal ve YZ koşuları, aynı ayarlarla, yine `3eecc59`.
 - `onceki/`: paketin ara kodlarıyla alınan koşular, başarısızlar dahil. Baştaki sayı ara kopyanın sırasıdır (17 → 22). Her başarısızlığın nedeni bulunup düzeltildi; nedenler `docs/DECISIONS.md` DEC-0157 ve DEC-0158'dedir.
 
-Ayrıca `uiland-biyo-500000-s2` uydu koşusu hiç yerleşemedi: her denemede "iniş yakıtı yetmiyor". Ham satırı saklanmadı, yalnız sonuç kaydedildi.
+`s2biomoon` 700 günde hiç yerleşemedi: iki sonda indi, ama yerleşim gemisi 635 denemenin hepsinde "iniş yakıtı yetmiyor" cevabı aldı. Kompozit gövdeyle tekrarı `s2biomoonk`.
 
 Yeniden çalıştırma örneği:
 

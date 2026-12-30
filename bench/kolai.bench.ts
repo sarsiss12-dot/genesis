@@ -11,6 +11,7 @@ import { skyLevel } from '../src/sim/sky';
 import { DEFAULT_SPECIES } from '../src/sim/species';
 import { styleOf } from '../src/sim/vehicles';
 import { DEFAULT_CONFIG } from '../src/sim/worldgen';
+import { LIQUID_KG, solventKg } from '../src/sim/hold';
 import { validateState } from '../src/persist/validate';
 
 const e = process.env;
@@ -49,7 +50,7 @@ for (const seed of (e.AI_SEEDS ?? '').split(',').filter(Boolean))
     all.forEach((st, i) => {
       const r = rows[i]!;
       const home = S.bodies.find((b) => b.id === st.life?.colonies[0]?.bodyId);
-      const far = (st.life?.colonies ?? []).slice(1).map((c) => { const b = S.bodies.find((q) => q.id === c.bodyId)!; return [b.name, b.sectors.reduce((a, q) => a + (q.owner === st.id ? q.population : 0), 0), Math.round(c.food), Math.round(c.liquid), c.stock]; });
+      const far = (st.life?.colonies ?? []).slice(1).map((c) => { const b = S.bodies.find((q) => q.id === c.bodyId)!; return [b.name, b.sectors.reduce((a, q) => a + (q.owner === st.id ? q.population : 0), 0), Math.round(c.food), Math.floor(solventKg(c) / LIQUID_KG), c.stock]; });
       const moons = home ? S.bodies.filter((b) => b.kind === 'moon' && b.orbit?.parentId === home.id).map((b) => `${b.name} L${skyLevel(st, b)} ${habitatOf(S, st, b, styleOf(st)).fit}`) : [];
       const line = { seed, days, ...r, notes: r.notes.slice(-60), moons, pop: home?.sectors.reduce((a, q) => a + (q.owner === st.id ? q.population : 0), 0), far, slow: Math.round(slow), wall: Math.round(performance.now() - t00), errors: validateState(S).slice(0, 3), hash: hashState(S) };
       if (e.OUT) appendFileSync(e.OUT, `${JSON.stringify(line)}\n`);
