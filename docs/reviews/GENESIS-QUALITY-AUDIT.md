@@ -2,6 +2,18 @@
 
 30 Aralık 2026 · Ürün, oynanış ve sanat yönü · İnceleme dalı `codex/genesis-quality-audit`
 
+## Yönetici özeti
+
+1. **Sistemik · Faaliyet yapıyı kaybediyor.** Yoğun eşli sahnede yakın ve ortada adayların çoğu elendi, uzakta seçili sektörün son etiketi de HUD'a takıldı. Fiziksel envanter ve çözülebilir rol sayımı ilk harita işi.
+2. **Sistemik · Küçük ekranda temel panel eylemi bloke.** 640×360 sucul doğal akışta Ekonomi kapatma dokunuşunu arazi kartı yakaladı. Aktif panel ve geri dönüş sözleşmesi P0.
+3. **Sistemik · İlk kararın sonucu geç ve dağınık.** Yer, ilk emrin işi, maliyeti, bekleme nedeni ve araştırmada açılan sonraki işlev farklı yerlerde. Mevcut oyun verisini bağlayan ilk eylem ve eksik nedeni lazım.
+4. **Görsel · Onaylı AG dilinin yapı tarafı ilerlemiş, dünya ile bağ zayıf.** Yakın malzeme ve biyo optik farklı, orta mesafede kütle/işlev, arazi geçişi, ışık ve yaşam katmanları daha az ayrışıyor. İlk dilim maden ile gözlemevi, iki üretim kimliği.
+5. **Sistemik · Uzay yolculuğu çalışıyor, devamı tekrarlı.** Sonda, ay kolonisi ve asteroit teslimi doğal koşulda görüldü. Güvenli pencere, yerel yetme ve tekrarlı ikmal oyuncunun karar yükünü belirliyor.
+6. **Teknik · Render ve rota gecikmesi ayrı bütçe.** Harita Faaliyeti canlı kare, render işi ve simülasyon adımıyla ölçülmeli. Uzun yıllık pencere kaynaklı zirveler ayrı kabul senaryosu.
+7. **Korunacaklar.** Gerçek gözlem, maden menzili ve kısmi görüş; tarif/yerel stok; fiziksel iniş, itici ve risk onayı; ırk imzası ve üç araştırma akışı. Bu işlevler korunarak erişim ve geri bildirim iyileştirilebilir.
+
+[Yol haritası ve kararlar](../design/GENESIS-QUALITY-ROADMAP.md) · [Görsel dizin](../screenshots/GENESIS-QUALITY-AUDIT/README.md) · [Yeniden üretim ve test kayıtları](../../bench/quality-audit/README.md)
+
 ## Sürüm ve kanıt
 
 Planlama tabanı `0fb038f50b0fcf702e39166e1b39453945b4f36c`, yalnız görev belgesini ekleyen dal ucu `db0bdf679bb347b396bf1782539a0666331c577f`. KOLONI-1.1 teslimi `f768135ccfc926bee02aafa05b4f7b404fd900c3`, arşivde test edilen oyun kaynağı `e797ee78cc6402495fd200fda55c59ab59ea3629`. Mevcut üretim build'i uygulama girişinden Chromium 156 ile açıldı. Kod, asset, paket, test, Save32 ve protokol29 denetim dışında. [Görev](../prompts/GENESIS-QUALITY-AUDIT.md) · [KOLONI-1.1 kabul incelemesi](KOLONI-1-1.md)
@@ -21,6 +33,19 @@ Kanıt etiketleri **D** doğal, hediyesiz başlangıç; **E** çalışan uygulam
 Doğal başlangıçta hedef seçerken oyuncu biyokimya ile habitat için bağımsız alanlar görüyor. İnşa seçimi, saha kilidi ve birim arayüzü ayrı bağlamlarda. Örnekte madenin eriştiği malzemeleri harita verdi, ancak elde edilen malzemenin ilk işleme tarifine ve kilidine aynı yerden gidilemedi. Derin koşuda gökcismi kartı gözlemi ve gerekli teknolojiyi adlandırabildi. Koloni kartında yol, itici, kapalı yaşam desteği ve risk onayı bir arada görüldü. Bu iki akıştaki açıklık bir sonraki paket için korunacak davranış.
 
 [Doğal 50 bin akışı](../../bench/quality-audit/play.json) · [3 bin kapatma tekrarı ve devamı](../../bench/quality-audit/play-sea.json) · [Kapatma çakışması, gerçek oyun](../screenshots/GENESIS-QUALITY-AUDIT/raw/sea-economy-obstruction.png) · [Sonda ölçümleri](../../bench/quality-audit/gornat.json) · [Koloni ölçümleri](../../bench/quality-audit/kolnat.json)
+
+### İlk 15 duvar dakikası
+
+**D/E** `k1-flow` oturumu gerçek menü ve inşayla açıldı. Denetim sürücüsü ilk yaklaşık 51 sn içinde normal simülasyonu 49 oyun saatine getirdi. Ardından 1× hızda 15 duvar dakikası gözlem yaptı. Oturum baştan yaklaşık 15 dk 50 sn, 18 başarılı dokunuş. Karo kartı 252 px yüksekliğe karşı 284 px içerik taşıdı. Scroll kapasitesi var, jest sayısı ölçülmedi. Yerel stok aşağıda oyunun kayıt biriminde verildi.
+
+| 1× duvar süresi | Oyun tick'i / saat | Gözlenen |
+| --- | --- | --- |
+| 00 dk | 2.951 / 49,2 | Maden 4.104 / 8.000 iş. Karo kartı açık, Jeoloji tamamlanmış araştırmalarda. |
+| 01 dk | 3.529 / 58,8 | Maden 6.156 / 8.000. Karo hâlâ aynı. |
+| 05 dk | 5.926 / 98,8 | İnşa kuyruğu boş, Ekonomi açıldı. Bakır 451 ve alüminyum 434. |
+| 15 dk | 11.920 / 198,7 | Ekonomiden haritaya dönüldü. Bakır 996, alüminyum 539. Konsol hatası yok. |
+
+Stok farkları oturumun toplamıdır. Madenin kendi çıktısı ile diğer tesislerin üretim/tüketimi bu farklardan ayrı ölçülmedi. Gözlem, ilk gerçek oyuncunun ne zaman ve neden bir sonraki eyleme geçeceğini ölçmez. [Dakika, panel, araştırma ve stok ham verisi](../../bench/quality-audit/play-paced.json) · [5. dakika](../screenshots/GENESIS-QUALITY-AUDIT/raw/paced-land-wall-05.png) · [15. dakika](../screenshots/GENESIS-QUALITY-AUDIT/raw/paced-land-wall-15.png)
 
 ## B1. Faaliyet ve Simgeler
 
@@ -66,7 +91,7 @@ Doğal başlangıçta hedef seçerken oyuncu biyokimya ile habitat için bağım
 | BİLİM-2 gözlem arayüzü | **E/F** İzinli kısmi görüş ve ölçüm koşulları var, ay yayı ve optik menzil simülasyonla bağlı. | **T** Koşulları tek karar yüzeyinde toplamak, AG'deki odak sırasını ve tek bakışta gözlem durumunu gerçekleştirmek gerekir. Görülmeyen limb ve menzil görseli değişmez. |
 | Araştırma ağacı cilası | **D/E** Ağaç, dallar ve sağda açıklama doğal oturumda erişilebilir. | **T** Aktif rota, sıradaki açılım ve hangi bilim puanının kritik olduğu dar ekranda aynı anda zayıf. Durum hiyerarşisi ve ekran geri dönüşü. |
 
-**E/F** Sanat matrisi aynı karbon/su arazisine kontrollü olarak sekiz yapım profili basar. Kimya seçimini gerçekten denediğimiz kareler tohumdan üretilmiş ayrıca doğallardır. Aynı bazın iki farklı ırk imzası için eksenel/radyal destek ve pencere ritmi yakın çekimde görülebiliyor. 1→3→5 adımlarında üst kenar/çatı büyüyor, 5→10→15'te yatay tekrarla bölmeler doluyor. Aynı tip konutlar yoğunlaşırken boşluk ve özel işlevi gösteren çıkıntı azalıyor. Sucul yabancı bor yapısı fixture'ında inşa edenin kayıtlı imzası su paletine rağmen kalıyor. Doğal yabancı koloni ekonomi döngüsü bu karede sınanmadı. Silisyum/bor/melez doğal dünyalarının renk ve ekoloji farkı görülüyor. Fauna, hava ve bölgesel flora sıklığının uzun vadeli yaşanılırlık hissine etkisi tasarım hipotezi. [Sekiz profil ve modül dolulukları](../screenshots/GENESIS-QUALITY-AUDIT/boards/art-matrix.jpg) · [Silisyum](../screenshots/GENESIS-QUALITY-AUDIT/raw/native-silicon.png) · [Bor](../screenshots/GENESIS-QUALITY-AUDIT/raw/native-boron.png) · [Melez](../screenshots/GENESIS-QUALITY-AUDIT/raw/native-hybrid.png) · [Yabancı sucul yapı](../screenshots/GENESIS-QUALITY-AUDIT/raw/art-foreign-boron-water.png)
+**E/F** Sanat matrisi aynı karbon/su arazisine kontrollü olarak sekiz yapım profili basar. Kimya seçimini gerçekten denediğimiz kareler tohumdan üretilmiş ayrıca doğallardır. Aynı bazın iki farklı ırk imzası için eksenel/radyal destek ve pencere ritmi yakın çekimde görülebiliyor. 1→3→5 adımlarında üst kenar/çatı büyüyor, 5→10→15'te yatay tekrarla bölmeler doluyor. Aynı tip konutlar yoğunlaşırken boşluk ve özel işlevi gösteren çıkıntı azalıyor. Sucul yabancı bor yapısı fixture'ında inşa edenin kayıtlı imzası su paletine rağmen kalıyor. Doğal yabancı koloni ekonomi döngüsü bu karede sınanmadı. Aynı `ag02-land` tohumunda doğal silisyum/metan 49, bor/amonyak 36, melez/su 10 flora öğesi çizdi. Kamera r=3.068. Bu sayılar tek görünümün çizim sayaçları ve dünya çapında tür zenginliği ölçüsü değil. Fauna, hava ve bölgesel flora sıklığının uzun vadeli yaşanılırlık hissine etkisi tasarım hipotezi. [Sekiz profil ve modül dolulukları](../screenshots/GENESIS-QUALITY-AUDIT/boards/art-matrix.jpg) · [Silisyum](../screenshots/GENESIS-QUALITY-AUDIT/raw/native-silicon.png) · [Bor](../screenshots/GENESIS-QUALITY-AUDIT/raw/native-boron.png) · [Melez](../screenshots/GENESIS-QUALITY-AUDIT/raw/native-hybrid.png) · [Yabancı sucul yapı](../screenshots/GENESIS-QUALITY-AUDIT/raw/art-foreign-boron-water.png)
 
 **T** AG-03 ilk dilimi aynı karbon/su gezegeninde maden ve gözlemevi, mekanik ve biyoorganik kimlik, gündüz/gece ve Faaliyet ON/OFF. Maden sondajı gerçek kazıda hareket eder. Optik gerçek takibi işaret eder. Sonraki adım fabrika pistonu veya biyoorganik yavaş esneme, çalışma ışığının gerçek duruma bağlanması ve inşa/yuva ekleme geçişi. Erken tarım yerel, küçük ve boşluklu kalmalı. Rampa ve ileri uzay altyapısı aynı perspektifte güçlü işlev silüeti ve ölçek farkı taşımalı. Sıcak sprite cache'de statik geometri ve palet ortak, az sayıda yakın duruma basit faz, orta görünümde tek iz, uzakta statik siluet. Yüksek frekansta simülasyon sorgusu, sürekli gece parıltısı ve dekoratif sahte faal durumu gerekmiyor. [AG-03 ilk dilim taslağı](../screenshots/GENESIS-QUALITY-AUDIT/mockups/ag03-slice.png)
 
@@ -95,3 +120,31 @@ Doğal başlangıçta hedef seçerken oyuncu biyokimya ile habitat için bağım
 - **D/T** 3 bin ile 50 bin arasındaki örnekler pregame ve ilk madenin yolunu kapsar. 500 bin derin koşular çok daha ileri gitti. Aynı durumdan değişkenleri teker teker ayıran zorluk veya nüfus eğrisi deneyi uygulanmadı. Biyo ve mekanikteki saat farkı tasarım ayarı için tek başına kullanılmamalı.
 - **D** Asteroit `k11` mekanik 863 ve `k7` biyo 640 sucul koşuları 36/36 geçti. Sıfır hazır araç/araştırma ile başladı. Yerel stoktan araç ve rampa 867/796 oyun saatinde tamamlandı, her iki yol malzeme bekledi. Mekanikte ilk teslim 1.190 sa ve 6 t alüminyum, biyoda 1.033 sa ve 2 t demir. Bir teslim, ekonomide yatırımın amorti olduğunu göstermez. Tohum seçimi erişilebilir yörünge içeriyor. [Doğal asteroit koşuları](../../bench/quality-audit/astnat.json)
 - **F/E** Araç akışında sipariş planı, gerçekten üretilen birim, işlev isteği ve üretim önceliği 67/67. 640×360 biyo yolda bilgiye ulaşmak için ayrı rampa/araç, üretim, katalog ve araştırma geçişleri var. Ham araç sanatının AG hedefiyle karşılaştırılması ayrı AG-03 dilimi. [Araç koşuları](../../bench/quality-audit/vehicle.json)
+
+### C9 ölçümü ve maliyet ayrımı
+
+**E/F** Üretim build'inde `perf500k` doğal start ve aynı dünyanın 200 yerel araç + 200 uzay uçuşu fixture'ı. İki sıra OFF→ON ve ON→OFF, 863×360 DPR 2, HUD %100, yakın kamera r=2.400 ve yüksek kalite. Aynı sahne çifti tick 0'da açıldı. Doğal 30 kompleks/94 modül, yoğun 30/150. İlk yoğun karede 307 birim işareti ve 6 araç modeli sayıldı. 400 nesne simülasyon yükü, ekranda 400 yakın araç rasteri anlamına gelmiyor. Başlangıç öncesi arazi kuyruğu her koşuda 0. İki çekirdek kotası olan Cloud Chromium ortamı.
+
+Tablolarda her hücre **p50 / p95 / p99 / maks**, her yüzde için iki tekrarın aralığı. Gerçek kare aralığı ve render/tick işi ayrı. 5 sn canlı örnek 19–32 kare, bu nedenle p99 çoğu kez maks. FPS üst yüzdelikleri en hızlı kareleri gösterir. Takılma için kare süresi p95/p99 kullanıldı.
+
+| Canlı 10× / CPU yavaşlatma 4× | Anlık FPS | Kare aralığı ms | Render ms | Tick ms |
+| --- | --- | --- | --- | --- |
+| Doğal OFF | 6,7 / 7,5 / 7,5 / 7,5 | 150 / 200–216,6 / 233,3–266,7 / 233,3–266,7 | 10,8–12 / 18,7–22,9 / 37,4–44,1 / 37,4–44,1 | 0 / 0,1 / 10,2–12,2 / 57,5–63 |
+| Doğal ON | 6 / 7,5–8,6 / 7,5–8,6 / 7,5–8,6 | 166,6–166,7 / 200 / 216,6–249,9 / 216,6–249,9 | 11,5–16,6 / 23,7–27,9 / 27,2–37 / 27,2–37 | 0 / 0,1 / 12,9–15,3 / 63,4–80,6 |
+| 200+200 OFF | 4,6 / 6 / 6–6,7 / 6–6,7 | 216,7 / 300–316,7 / 333,2–333,3 / 333,2–333,3 | 24,6–25,2 / 49,4–62,5 / 62,7–73,1 / 62,7–73,1 | 1,1–1,3 / 5,4–5,7 / 35,9–42,7 / 73,5–81,7 |
+| 200+200 ON | 3,8 / 5,5–6 / 5,5–6 / 5,5–6 | 266,6 / 366,7–383,3 / 366,7–383,3 / 366,7–383,3 | 36,9–44,4 / 89,3–96,6 / 89,3–96,6 / 89,3–96,6 | 1,3–1,4 / 6–6,7 / 40,1–43,4 / 72,4–93,2 |
+
+| 60 sabit tick / CPU throttling yok | Çizim + raster bekleme ms | Tick ms |
+| --- | --- | --- |
+| Doğal OFF | 28,5–29,8 / 40,2–42,2 / 41,9–76,6 / 41,9–76,6 | 0–0,1 / 0,5–0,7 / 9,4–11,6 / 9,4–11,6 |
+| Doğal ON | 27,3–29,5 / 33,1–40,1 / 47,9–48,6 / 47,9–48,6 | 0 / 0,2–0,4 / 9,2–9,7 / 9,2–9,7 |
+| 200+200 OFF | 27,6–29,1 / 38,8–39,7 / 47,1–81,7 / 47,1–81,7 | 0,3–0,4 / 4,3–5,2 / 31,4–34,3 / 31,4–34,3 |
+| 200+200 ON | 28,6–31,3 / 38,3–40,9 / 49,9–60,5 / 49,9–60,5 | 0,4 / 4,9–5,7 / 24,1–36,2 / 24,1–36,2 |
+
+Yoğun koşuda ortalama canlı hız kapalıyken 4,29–4,30, açıkken 3,80–3,89 FPS. Yoğun canlı kare p95 yaklaşık **300–317 ms → 367–383 ms**, render p95 **49–63 ms → 89–97 ms**. Sabit 60 karede p95 aralıkları yakın. Canlı render ve eşit tick ölçümü arasındaki farkı doğrudan Faaliyet algoritmasına veya fiziksel cihaza genellemek için örnek yetersiz. Doğal ON/OFF farkı tekrarlarda küçük ve yönü sabit değil. Yıllık pencere ve uçuş planlayıcı için arşivdeki `s46` **35 saat > 350 ms, en kötü 1,1 sn** ayrı sorun. KI-0079 yakın araç maliyeti, KI-0085 rota hesabı, KI-0087 öz yeterlilik ve KI-0088 pencere riski için yol planında ayrı kabul var. [Sekiz ham performans koşusu](../../bench/quality-audit/performance.json) · [Doğal sıcak kare](../screenshots/GENESIS-QUALITY-AUDIT/raw/performance-natural-AB-on.png) · [200+200 sıcak kare](../screenshots/GENESIS-QUALITY-AUDIT/raw/performance-crowd-AB-on.png) · [Bilinen konular](../KNOWN_ISSUES.md)
+
+## D. Doğrulama ve açık kabul
+
+- **Güncel:** üretim build'i geçti. Vite'ın mevcut büyük paket uyarısı çıktı. Hedefli Vitest 9 dosyada 93/93. Gerçek tarayıcıda 477/477 hedef kontrol. Bunun 106 kontrolü üç doğal ileri koşu grubundan, kalanı açıklanan YERSEC, bilim/araç ve sonda/koloni/yaşam fixture'larından. 72 Faaliyet eşli kare çekimi bu test toplamının dışında. [Build](../../bench/quality-audit/build.txt) · [Vitest](../../bench/quality-audit/vitest.txt) · [Koşu dizini](../../bench/quality-audit/README.md)
+- **Arşiv:** 127 Vitest dosyasında 1.512 ve Chromium 158'de 39 UI koşusu ile 1.644 geçen kontrol. UI kaydında testlenen kaynak `e797ee7`. Bu iki tam suite tekrar koşulmadı. Denetim kaynak farkı yalnız belge, gerçek kare ve `bench/quality-audit` kanıtlarından oluşur. [Arşiv ve blob karşılaştırması](../../bench/quality-audit/baseline-verification.json) · [Tam UI kaydı](../../e2e/results/ui-results.json)
+- **KOŞULMADI:** fiziksel Android, Firefox, Safari, gerçek ağ/MP, kurulu PWA/cihaz kabulü, gerçek yeni insan oyuncu ve 30 dk oturumu. 3k ve 50k doğal koşular tamamen kendi kendine yeten koloniye götürülmedi. Doğal yabancı yerleşim, operasyonel EM tekrarları, tam yıllık `s46` KOLONI-1.1 penceresi bu denetimde yeniden çalıştırılmadı. Eski `s46` bulgusu ve KI-0079/0085/0087/0088 açık. Kullanıcı ekranında raporlanan kutu örtüşmesi yerel eşli sahnelerde görünmedi. Scroll kapasitesi kaydedildi; tüm arayüzde jest sayısı, yardımcı teknoloji ve renk görme saha kabulü yok.

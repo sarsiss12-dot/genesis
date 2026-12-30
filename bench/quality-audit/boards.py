@@ -187,7 +187,7 @@ def proposals():
     for x,y,ay,a,b,n in [(171,259,376,"Tarım","Yaşam",8),(402,202,355,"Maden","Enerji",7),(649,246,370,"Sanayi","Lojistik",9)]:
         d.line([(x+30,y+78),(x+30,ay)],fill=GOLD,width=2)
         d.ellipse((x+25,ay-5,x+35,ay+5),fill=GOLD)
-        card(d,(x-54,y,x+121,y+78),outline=GOLD if x==402 else "#607e85")
+        card(d,(x-54,y,x+137,y+78),outline=GOLD if x==402 else "#607e85")
         glyph(d,(x-31,y+24),a);glyph(d,(x+22,y+24),b)
         text(d,(x-17,y+15),"3",16,INK);text(d,(x+36,y+15),"2",16,INK)
         text(d,(x-38,y+48),f"{n} toplam   +{n-5} diğer",15,SUB,True)
@@ -201,14 +201,21 @@ def proposals():
     im.save(ROOT/"mockups/activity-far.png", optimize=True)
 
     im,d=board("ÖNERİ MOCKUP — uygulanmadı",
-               "AG-03 ilk dilim · aynı doğal karbon/su arazisinde iki işlev, iki üretim kimliği", 755)
-    for i,(label,night,on) in enumerate([("Gündüz · Faaliyet OFF",False,False),("Gece · Faaliyet ON",True,True)]):
-        x=28+i*699
-        text(d,(x,120),label,23,INK,True)
-        landscape(d,x,160,665,392,night)
+               "AG-03 ilk dilim · aynı doğal karbon/su arazisinde iki işlev, iki üretim kimliği", 1250)
+    pairs = [
+        ("Gündüz · Faaliyet OFF", False, False),
+        ("Gündüz · Faaliyet ON", False, True),
+        ("Gece · Faaliyet OFF", True, False),
+        ("Gece · Faaliyet ON", True, True),
+    ]
+    for i,(label,night,on) in enumerate(pairs):
+        x=28+(i%2)*699
+        row=(i//2)*482
+        text(d,(x,120+row),label,23,INK,True)
+        landscape(d,x,160+row,665,392,night)
         for j,(role,organic) in enumerate([("Maden",False),("Gözlemevi",False),("Maden",True),("Gözlemevi",True)]):
             a=x+65+j*160
-            y=421
+            y=421+row
             edge="#35433f" if not night else "#49585b"
             base="#839080" if not organic else "#827460"
             light="#e0b878" if not organic else "#b2d1b2"
@@ -227,14 +234,14 @@ def proposals():
             else:
                 d.line([(a-2,y-34),(a-2,y-83),(a+11,y-80),(a+11,y-43)],fill=edge,width=5)
             if on:
-                d.line([(a,y-86),(a,265)],fill=GOLD,width=1)
-                marker(d,a,249,role,ACTIVE if j!=2 else STOP)
-            text(d,(a-56,470),role,16,INK,True)
-            text(d,(a-56,500),"Biyoorganik" if organic else "Mekanik",15,SUB)
-    text(d,(28,583),"Maden: sondaj hareketi yalnız gerçek kazıda. Duran biyomadende ışık söner.",20,GOLD)
-    text(d,(28,618),"Gözlemevi: optik hareket yalnız hedef takibinde. Gerçek menzil ve görünür yay değişmez.",20,INK)
-    text(d,(28,654),"Orta LOD: siluet + tek pencere izi. Uzak LOD: statik yapı silueti ve Faaliyet grubu.",18,SUB)
-    text(d,(28,689),"Gece zemin ve silüet seçilebilir kalır. Çizim, simülasyon ve kapsam doğrulaması sonraki işe aittir.",18,SUB)
+                d.line([(a,y-86),(a,265+row)],fill=GOLD,width=1)
+                marker(d,a,249+row,role,ACTIVE if j!=2 else STOP)
+            text(d,(a-56,470+row),role,16,INK,True)
+            text(d,(a-56,500+row),"Biyoorganik" if organic else "Mekanik",15,SUB)
+    text(d,(28,1064),"Maden: sondaj hareketi yalnız gerçek kazıda. Duran biyomadende ışık söner.",20,GOLD)
+    text(d,(28,1099),"Gözlemevi: optik hareket yalnız hedef takibinde. Gerçek menzil ve görünür yay değişmez.",20,INK)
+    text(d,(28,1135),"Orta LOD: siluet + tek pencere izi. Uzak LOD: statik yapı silueti ve Faaliyet grubu.",18,SUB)
+    text(d,(28,1170),"Gece zemin ve silüet seçilebilir kalır. Çizim, simülasyon ve kapsam doğrulaması sonraki işe aittir.",18,SUB)
     im.save(ROOT/"mockups/ag03-slice.png", optimize=True)
 
 
