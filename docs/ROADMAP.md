@@ -491,7 +491,7 @@ Durumlar uygulama kanıtına göredir; bir paket kısmen karşıladığında KIS
 | GEN-SPACE-07 | 04 | Güçlü ve güçsüz kapsüller için kütleçekim yardımı planlama | GEN-SPACE-06 | F5-07 | BEKLİYOR |
 | GEN-SPACE-08 | 04 | Kaçan araç yaşam döngüsü: bağlı mahsur, kurtarılabilir kaçış, kurtarılamaz kayıp | GEN-SPACE-04 | F5-07, F1-11 | BEKLİYOR |
 | GEN-SPACE-09 | 05 | Fırlatma yükleri: işçi, grup nüfus, askeri birim, kargo, gemi, koloni kapsülü, sonda | GEN-BLD-03, F2-08 | F5-10, F2-09 | KISMEN |
-| GEN-SPACE-10 | 06 | Hedefe özgü koloni gemisi/kapsülü tasarımı (taranmış hedef koşulları ve tahmini varış) | GEN-EXP-03, GEN-SPACE-06, GEN-BLD-02, GEN-WORLD-01 | F5-01, F6-03 | BEKLİYOR |
+| GEN-SPACE-10 | 06 | Hedefe özgü koloni gemisi/kapsülü tasarımı (taranmış hedef koşulları ve tahmini varış) | GEN-EXP-03, GEN-SPACE-06, GEN-BLD-02, GEN-WORLD-01 | F5-01, F6-03 | KISMEN |
 | GEN-FLEET-01 | 03 | Heterojen filo uygunluğu (araç ve manevra başına) | GEN-SPACE-03 | F5-06, F5-10 | KISMEN |
 | GEN-FLEET-02 | 03 | Uyumlu yakın araçlar arasında fiziksel yakıt transferi | GEN-FLEET-01, F5-06 | F5-06 | BEKLİYOR |
 | GEN-UNIT-01 | 10 | Yüzey gemileri, denizaltılar ve amfibi araçlar derinlik, kaldırma, basınç, arazi ve rota kısıtlarına uyar (basitleştirilmiş) | GEN-WORLD-07, GEN-ECO-05 | F5-04, F7-01 | BEKLİYOR |
@@ -1047,18 +1047,18 @@ Prompt: [prompts/KOLONI-1-1.md](prompts/KOLONI-1-1.md). Taban `5047a61`; test ed
 - **K11-02 hedefe dokun, işi seç — TAMAMLANDI, emülasyon** (`4800893`, DEC-0154). Dayanağı: KOL-05, UZA1-01, YERSEC-04. Gerçek yeni oyuncu KOŞULMADI. Kanıt: `tests/koloni11b.test.ts`, `gor` ve `gornat` arayüz bölümleri.
 - **K11-03 yaşam, pencere, genişleme — TAMAMLANDI, emülasyon** (`446ff27` – `942b8b5`, DEC-0155 – DEC-0157). Dayanağı: KOL-03, K11-01. Kanıt: `tests/koloni11c.test.ts`, `yas` arayüz bölümü, `bench/koloni1-1/natural/`. **KOL-03 KISMEN kalır:** kendi kendine yeten koloni kanıtlanmadı.
 - **K11-04 regresyon ve kabul — TAMAMLANDI, emülasyon**. Dayanağı: K11-01..03. Kanıt: TR-070, `bench/koloni1-1/`.
-- **Sonraki geliştirme paketi: UZAY-LOJİSTİK-1**, yalnız kullanıcı onayıyla. Bağımlılığı: K11-01 kilogram defteri, K11-03 pencere hesabı.
+- **Planlama kabulü:** [KOLONİ-1.1 bağımsız inceleme](reviews/KOLONI-1-1.md); K11-01..04 emülasyon kabulü, gerçek saha bekler, KOL-03 KISMEN. **Sonraki geliştirme paketi: UZAY-LOJİSTİK-1**, yalnız kullanıcı onayıyla. Bağımlılığı: K11-01 kilogram defteri, K11-03 pencere hesabı. İlk dilim kontrollü tekrarlı koloni ikmali ve karakol cevher taşıma; sonra tekrar kullanılabilir kargo, tanker/çekici/tahliye ve kurtarma. Biyoorganik erişim/denge (KI-0088), pencere takılması ve saha kabulü izlenir; yerel bağımsız koloni gelişimi, sonra YÖRÜNGE-ALTYAPI-1. Terk kuralı kullanıcı kararı bekler, yeni prompt yok.
 
 ## KOLONİ-1 — Fiziksel kolonizasyon, ilk yerleşim, kalıcı maden karakolu (P0)
 Prompt: [prompts/KOLONI-1.md](prompts/KOLONI-1.md). Taban `1740488`; test edilen oyun kodu `74980d5`; rapor [reports/KOLONI-1](reports/KOLONI-1.md). Dal `claude/koloni-1`. Main merge/deploy yok. KOL-01..05 plan takibi içindir, eski kimliklerin yerine geçmez; 175 başlık ve tablo durumları korunur.
 
 - **KOL-01 hedef ve yaşanabilirlik — TAMAMLANDI, emülasyon** (`fc622d6`, `466ca97`, DEC-0150). Dayanağı: GEN-EXP-02/03, GEN-WORLD-01, YERSEC-01..04, BIL2-01. Kanıt: `tests/koloni1f.test.ts`, `tests/koloni1g.test.ts`, `bench/koloni1/worlds.tsv`.
 - **KOL-02 gemi, nüfus, yük — TAMAMLANDI, emülasyon** (`40b06aa`, `3127b7d`, DEC-0151). Dayanağı: GEN-SPACE-09, GEN-SPACE-10, GEN-BLD-02/03, UZA1-02..04. Kanıt: `tests/koloni1c.test.ts`, `bench/koloni1/cost.json`.
-- **KOL-03 yerleşim, yaşam, ikmal — KISMEN** (`4506bb6`, `473557f`, `74980d5`, DEC-0151, DEC-0152). Dayanağı: KOL-01, KOL-02, F2-08. Kendi kendine yeten koloni ve uzun ömürlü biyoorganik gezegen yerleşimi bekler. Kanıt: `bench/koloni1/natural/`.
+- **KOL-03 yerleşim, yaşam, ikmal — KISMEN** (`4506bb6`, `473557f`, `74980d5`, DEC-0151, DEC-0152). Dayanağı: KOL-01, KOL-02, F2-08. Kendi kendine yeten koloni bekler; KOLONİ-1.1'de iki biyoorganik gezegen dörder ek yıllık ikmal penceresini kayıpsız geçti, otomatik ikmal yok. Kanıt: `bench/koloni1/natural/`.
 - **KOL-04 kalıcı maden karakolu — TAMAMLANDI, emülasyon** (`40b06aa`, `3127b7d`, DEC-0151). Dayanağı: KOL-02, AST-02, AST-03. Kanıt: `tests/koloni1d.test.ts`, `nat-s11-mek`, `nat-k7-biyo-sucul`.
 - **KOL-05 YZ ve arayüz — TAMAMLANDI, emülasyon** (`b4d4b97`, `1697436`, DEC-0152). Dayanağı: KOL-01..04. Kanıt: `ai-*.jsonl`, `kolnat` ve `kol` arayüz bölümleri.
 - **AST-04 — KISMEN:** kalıcı üs parçası kanıtlandı. Tanker, tersane, yörünge değiştirme ve karakoldan kendiliğinden taşıma açık.
-- Eşleme: GEN-SPACE-09 KISMEN. GEN-SPACE-10 tabloda BEKLİYOR olarak korunur; KOL-01..03 ilk parçasını (hedefe göre gemi, ölçülmüş koşul, varışta otomatik koloni yok) uyguladı, tablo durumunun değişmesi planlama kararıdır. GEN-SPACE-07/08 ve GEN-FLEET-02 BEKLİYOR.
+- Eşleme: GEN-SPACE-09 KISMEN. GEN-SPACE-10 KISMEN (2026-12-30 planlama incelemesi); KOL-01..03/K11-02 ilk parçasını (hedefe göre gemi, ölçülmüş koşul ve tahmini varış, varışta otomatik koloni yok) uyguladı; kapsamlı tasarım ve saha kabulü açık. GEN-SPACE-07/08 ve GEN-FLEET-02 BEKLİYOR.
 - **Sonraki geliştirme paketi: UZAY-LOJİSTİK-1**, yalnız kullanıcı onayıyla. AG-03 ayrı onay ve dosya koordinasyonu ister.
 
 ## ASTEROİT-1 — Gerçek küçük gövdeler, yerinde çıkarım, dönüşlü maden seferi (P0)
