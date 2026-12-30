@@ -3,6 +3,8 @@
 Tarih: 2026-12-30
 Son paket **KOLONİ-1.1** — teslim edildi; gerçek Android, ağ ve yeni oyuncu kabulü açık. Dal `claude/koloni-1-1`, taban KOLONİ-1 `5047a61`, oyun kodu `e797ee7`. Sıvı, besin ve insan artık her yerde aynı kilogramla sayılır; eskiden 3 kg'lık bir porsiyon evden 1 ton düşüyordu. Oyuncu gövdeye dokunur, işi seçer, tek emir varışa kadar yürür. İki biyoorganik gezegen yerleşimi ilk gelişten sonra dört yıllık ikmal penceresi boyunca kimseyi yitirmeden yaşadı. Vitest 1512/1512, arayüz e2e 39 bölümde 1644 geçti, 0 hata. Kayıt/şema 32, protokol 29. Kanıt ve sınırlar [KOLONİ-1.1 raporunda](reports/KOLONI-1-1.md), kalanlar KI-0088. Sonraki paket UZAY-LOJİSTİK-1, başlatılmadı. Main merge, deploy ve Render değişikliği yok.
 
+**Planlama incelemesi (2026-12-30):** [Bağımsız kabul ve güncel yol planı](reviews/KOLONI-1-1.md), [V3 güncel öncelikler](ROADMAP_PRIORITY_V3.md). Kod/emülasyon kabulü; gerçek saha kabulü bekler. GEN-SPACE-10 KISMEN; KOL-03, AST-04 açık/kısmi. UZAY-LOJİSTİK-1 sıradaki aday, kullanıcı onayı olmadan başlamaz. Yeni uygulama promptu yok.
+
 | KOLONİ-1.1 | Durum | Commit |
 |---|---|---|
 | K11-01 · Fiziksel muhasebe | TAMAMLANDI (emülasyon) | `b96e222`, `70ce942`, `3eecc59` |
