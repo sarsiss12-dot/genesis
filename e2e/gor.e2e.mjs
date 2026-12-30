@@ -276,6 +276,8 @@ export async function runGor(browser, baseUrl, outDir, check) {
         const f = await fits(page, '#module-panel');
         const s = await small(page, '#module-panel [data-role="settle-form"]');
         await role('settle-start').scrollIntoViewIfNeeded();
+        // A passing message may lie over the button: a tap must still reach it.
+        await run(`g.toast('Gözlemevi: Planet 2 II yörüngesi ölçüldü · Kütle çekimi +12, Malzeme +8, Biyoloji +4 bilim')`);
         const reach = await role('settle-start').evaluate((b) => { const r = b.getBoundingClientRect(); return document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2) === b; });
         say(`HUD ${k}%: the task card fits, its start button can be hit`, f.ok && reach && (k === 70 || !s.length), { ...f, small: s, reach });
         await shot(`p2-task-hud${k}`);

@@ -187,6 +187,7 @@ button.active {
   pointer-events: none;
 }
 .toast {
+  pointer-events: none; /* only text: a tap goes to the button it lies over */
   position: fixed;
   left: 50%;
   bottom: calc(56px + calc(env(safe-area-inset-bottom, 0px) / var(--hud-z)));
