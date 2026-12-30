@@ -66,16 +66,28 @@ export function coast(position: Vec2, velocity: Vec2, gm: number, dt: number): M
   }
   let x = hi;
   let f = at(x);
-  for (let k = 0; k < 60; k++) {
+  let best = x;
+  let least = Math.abs(f);
+  for (let k = 0; k < 60 && f !== 0; k++) {
     if (sign * f > 0) hi = x;
     else lo = x;
-    let next = x - f / r;
-    if (!(sign * next > sign * lo && sign * next < sign * hi)) next = (lo + hi) / 2;
+    const by = f / r;
+    let next = x - by;
+    if (!(sign * next > sign * lo && sign * next < sign * hi)) {
+      // KOLONİ-1.1: found already, and only the rounding of the time points out of the bracket: halving it would leave the place again.
+      if (Math.abs(by) <= 1e-11 * Math.abs(x)) break;
+      next = (lo + hi) / 2;
+    }
     const step = Math.abs(next - x);
     x = next;
     f = at(x);
-    if (step <= 1e-15 * Math.abs(x) || f === 0) break;
+    if (Math.abs(f) < least) {
+      least = Math.abs(f);
+      best = x;
+    }
+    if (step <= 1e-15 * Math.abs(x)) break;
   }
+  if (x !== best) at((x = best));
   const x2 = x * x;
   const z = alpha * x2;
   const s = 1 - z * c3;

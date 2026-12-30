@@ -1271,6 +1271,12 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Sınır:** evin kendi uyduları için kural değişmedi, onları gözlemevi bulur.
 - **Kanıt:** `tests/koloni11c.test.ts`, `bench/koloni1-1/natural/`.
 
+## DEC-0158 · 2026-12-30 · KABUL — Serbest uçuşun yeri tek olur: arama bulduğu yeri bırakmaz (KOLONİ-1.1)
+- **Sorun:** doğal koşularda (s40, s3) yoldaki ikmal gemileri 70–110 saatte bir "yol bozuldu: yeniden hesaplanacak" diyordu; yeniden kurulan yol geç kalıyor ya da gemiyi yitiriyordu. Aynı plan bir saatte "varır", üç saat sonra "yitirilir" okunuyordu.
+- **Neden:** `src/sim/kepler.ts` `coast()` (UZAY-ARAÇ-1'den beri) doğru yeri buluyor, sonra sürenin yuvarlama artığı aralığın dışını gösterince aralığı ortadan bölüp o yerden uzaklaşıyordu; 60 adım dolunca nerede kaldıysa onu veriyordu. 20.000 rastgele düşüşün 5'inde yer metrelerce–kilometrelerce kayıyordu; aylar sonraki varışta bu yüzlerce km eder.
+- **Karar:** kalan adım 1e-11 göreli payın altındaysa arama biter; en küçük artıklı yer verilir. Yeni kaynak, itki, eşik ya da ayar yok; yalnız hesap doğru yeri veriyor. Yalnız + − × ÷ ve karekök kullanıldığından makineler arası aynılık sürer. Kayıt ve protokol biçimi değişmez; eski kayıttaki gemi doğru yoldan sürer.
+- **Kanıt:** `tests/koloni11k.test.ts` eski kodda düşer (5 ≠ 0), yeni kodda geçer. s40'ın saklanan durumunda her saat okunan aynı plan: eski kod 27/90 ve 73/90 "varır", yeni kod 90/90 ve 90/90.
+
 ## DEC-0157 · 2026-12-30 · KABUL — Yıllık ikmal bütün bekleyişi karşılar, bekleyen gemi nedenini söyler (KOLONİ-1.1)
 
 - **Bakım parçası:** kit günde 3 aşınır, 1 t parça 167 gün kazandırır. Pencere yılda bir açılan hedefe giden ikmal artık bir sonraki varışa kadar yetecek parçayı (kit başına 3 – 4 t) önerir. Eskisi her yerde 1 – 2 t idi; `s2` ve `s46` koşularında kit gemiden haftalar önce durdu ve insanlar öldü. Aşınma ve parça bedeli değişmedi.
