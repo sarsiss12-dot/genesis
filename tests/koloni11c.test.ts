@@ -426,6 +426,9 @@ describe('a supply that has to last for a year', () => {
     const early = usualLoad(w.S, w.st, to, 'supply', 'biological', 10_000, w.body, 120);
     const eaten = supplyOf(w.S, w.st, to, w.st.life!.colonies.at(-1)!).food.day * (8 / 3) * 120;
     expect(Math.abs(early.food - now.food - eaten)).toBeLessThanOrEqual(100);
+    // A grown ship takes its own month along for a way that comes out longer; a machine eats nothing.
+    const mech = usualLoad(w.S, w.st, to, 'supply', 'mechanical', 10_000, w.body);
+    expect([now.food - mech.food, now.liquid - mech.liquid]).toEqual([180, 36]);
     w.st.life!.colonies.at(-1)!.food = 600;
     const line = lifelineOf(w.S, w.st, w.body, to, 'biological', null);
     expect([line.people, line.full]).toEqual([3, 8]);

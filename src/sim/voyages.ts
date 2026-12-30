@@ -753,6 +753,8 @@ export function laneD(home: Body, to: Body): { turn: number; way: number } {
 }
 /** Parts (t) that keep one kit running for so many days. */
 export const partsFor = (days: number): number => Math.ceil((days * WEAR_DAY) / WEAR_SERVICE);
+/** Days a grown supply ship may be late on a long way: so much of its own food goes along (what it does not need is left with them). */
+const LATE_D = 30;
 /** Days a supply trip should last: until the one after it, and a month. */
 export const coverDays = (home: Body, to: Body): number => Math.max(180, Math.ceil(laneD(home, to).turn) + 30);
 /** A hold with so much to live on, at most what a supply ship of this kind takes. */
@@ -805,6 +807,9 @@ export function usualLoad(state: GameState, st: PoliticalState, to: Body, job: J
       left -= 1000 * n;
     }
   }
+  // A way that has to be reckoned anew under way may take a month more, and a grown ship out of its own stores eats what it brings.
+  const own = span && style === 'biological' && (food || liquid || tonnesIn(cargo)) ? mouths({ crew: 0, living: true }) * LATE_D : 0;
+  if (own && left >= larderKg({ food: own, liquid: Math.ceil(own / 5) })) return { folk: 0, food: food + own, liquid: liquid + Math.ceil(own / 5), cargo };
   return { folk: 0, food, liquid, cargo };
 }
 /** Lighter loads to try when the usual one does not get there, the last with nothing but the people or the machine. */

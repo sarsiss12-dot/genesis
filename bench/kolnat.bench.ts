@@ -179,7 +179,8 @@ describe('KOLONİ-1 natural settlements', () => {
           if (h % 24 === 0) for (const x of st.voyages ?? []) if (x.job !== 'orbit' && x.job !== 'land' && x.craft !== undefined && !x.away && col.yard?.ready.some((c) => c.id === x.craft) && /malzeme bekleniyor/.test(x.note ?? '') && Object.keys(x.cargo).length) {
             const n = (dry.get(x.id) ?? 0) + 1;
             dry.set(x.id, n);
-            if (n < 5 || !send({ type: 'voyage', op: 'cancel', voyage: x.id })) continue;
+            // To another planet the ship stands there for months anyhow: it keeps waiting for the part its kit needs.
+            if (n < (near(S.bodies.find((b) => b.id === x.to)!) ? 5 : 75) || !send({ type: 'voyage', op: 'cancel', voyage: x.id })) continue;
             redo.push({ type: 'voyage', op: 'start', job: x.job, from: x.from, to: x.to, bp: x.bp, craft: x.craft, folk: x.folk, food: x.food, liquid: x.liquid, cargo: {}, risk: true });
           }
           const v = st.voyages?.find((x) => x.job === 'settle' && x.craft !== undefined && !x.away);
