@@ -29,7 +29,7 @@ const line = (p: HTMLElement, cls: string, text: string, role: string): HTMLElem
   return e;
 };
 /** Ships that it takes to bring what is short, each with what one can carry in that window. */
-export const shipsFor = (l: Lifeline): number => (l.each ? Math.max(1, Math.ceil(Math.max(l.lack.food / Math.max(1, l.each.food), l.lack.liquid / Math.max(1, l.each.liquid)))) : 0);
+export const shipsFor = (l: Lifeline): number => (l.each ? Math.max(1, Math.ceil(Math.max(l.lack.food / Math.max(1, l.each.food), l.lack.liquid / Math.max(1, l.each.liquid), l.care.lack / Math.max(1, l.care.each)))) : 0);
 
 /** The stock, how fast it goes, when the ship after this one can be there at the earliest, and whether that is in time. */
 export function renderLifeline(box: HTMLElement, l: Lifeline, on: 'settle' | 'supply' | 'now'): void {
@@ -44,7 +44,7 @@ export function renderLifeline(box: HTMLElement, l: Lifeline, on: 'settle' | 'su
   line(s, 'hint', `Kiler ${both(l.room)} alır; fazlası getiren gemide durur ve oradan yenir`, 'life-room');
   if (l.early > 0) line(s, 'vp-warn', `⚠ Bu ikmal inmeden ${days(l.early)} önce stok biter`, 'life-early');
   const until = l.next ? l.next.arriveD - l.fromD : 0;
-  line(s, l.care.days < until ? 'vp-warn' : 'hint', `${l.care.days < until ? '⚠ ' : ''}Kit bakımı: ${num(l.care.have)} t ${low(l.care.m)} ile kit ${days(l.care.days)} çalışır${l.care.days < until ? '; sonraki ikmalden önce durur, yüke en az 1 t ekleyin' : ''}`, 'life-care');
+  line(s, l.care.days < until ? 'vp-warn' : 'hint', `${l.care.days < until ? '⚠ ' : ''}Kit bakımı: ${num(l.care.have)} t ${low(l.care.m)} ile kit ${days(l.care.days)} çalışır${l.care.days < until ? `; sonraki ikmalden önce durur, yüke en az ${num(Math.max(1, l.care.lack))} t ekleyin` : ''}`, 'life-care');
   if (l.lasts === null) return;
   if (l.next) {
     line(s, 'hint', `${on === 'now' ? 'Şimdi hazırlanan bir ikmal' : 'Bundan sonraki ikmal'} en erken ${days(l.next.goD)} sonra kalkar, ${days(l.next.arriveD)} sonra varır (bugünkü hesap, söz değildir)`, 'life-next');

@@ -89,6 +89,16 @@ function ate(u: Unit, was: Spaceflight, now: Spaceflight): void {
   bookLife('craft', u.id, 'used', -kg * RATION_KG, (-kg * LIQUID_KG) / 5);
 }
 
+/**
+ * KOLONİ-1.1: what a ship has brought to people of its own is theirs. A grown ship that stands empty in their settlement lives on its own
+ * stores and not on the hold: it ate more a day than the eight it had come to feed, and no reckoning of theirs knew of it.
+ */
+function given(state: GameState, u: Unit, body: Body, s: Spaceflight): boolean {
+  const sec = s.landed ? body.sectors[s.landed.sector] : undefined;
+  if (!sec || sec.owner !== u.owner || !sec.population || !s.kit || s.kit.folk || s.kit.crew) return false;
+  return !state.states.find((x) => x.id === u.owner)?.runs?.some((r) => r.craft === u.id);
+}
+
 /** KOLONİ-1: with the stores of the cabin gone, people aboard and a grown craft live on what lies in the hold for the settlement: a day at a time, most of the liquid won back. */
 function eatHold(u: Unit, s: Spaceflight): Spaceflight {
   const l = u.craft?.larder;
@@ -171,7 +181,7 @@ function standing(state: GameState, u: Unit, body: Body, events: TickEvent[]): v
   const made = was.kit ? madeW(was.kit, state.bodies, body, was.position, timeAt(state.tick)) : 0;
   const fed = stand(passTime(was, made, 1), body, t);
   ate(u, was, fed);
-  let next = eatHold(u, fed);
+  let next = given(state, u, body, fed) ? fed : eatHold(u, fed);
   for (const alarm of alarms(was, next)) events.push({ type: 'craftAlarm', stateId: u.owner, unitId: u.id, alarm });
   if (u.crew && u.craft && next.life?.health === 0) loseCrew(state, u);
   if (next.kit?.folk && next.life?.health === 0) next = loseFolk(u, next, events);

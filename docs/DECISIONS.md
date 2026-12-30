@@ -1270,3 +1270,13 @@ TR-008 ölçümleri: JS çizim süresi masaüstünde ~0,8 ms, 4× yavaşlatılm�
 - **Biyokütle** tek seferlik emirle istenmez; laboratuvar karbonla yetiştirir, karbon bitince sefer satırı bunu yazar.
 - **Sınır:** evin kendi uyduları için kural değişmedi, onları gözlemevi bulur.
 - **Kanıt:** `tests/koloni11c.test.ts`, `bench/koloni1-1/natural/`.
+
+## DEC-0157 · 2026-12-30 · KABUL — Yıllık ikmal bütün bekleyişi karşılar, bekleyen gemi nedenini söyler (KOLONİ-1.1)
+
+- **Bakım parçası:** kit günde 3 aşınır, 1 t parça 167 gün kazandırır. Pencere yılda bir açılan hedefe giden ikmal artık bir sonraki varışa kadar yetecek parçayı (kit başına 3 – 4 t) önerir. Eskisi her yerde 1 – 2 t idi; `s2` ve `s46` koşularında kit gemiden haftalar önce durdu ve insanlar öldü. Aşınma ve parça bedeli değişmedi.
+- **Boş yatak:** doğumlarla dolacak yatakların tüketimi de eksik hesabına girer; ekran bunu ayrı satırda söyler.
+- **Gemideki kumanya yerleşimindir:** kendi yerleşimine boş inen canlı ikmal gemisi, kiler doluyken ambarda kalan yükü günde 6 ağızla yiyordu. `s46` koşusunda 8 kişilik koloninin günde 4,4 yerine 10,4 tayını gidiyordu ve hiçbir hesap bunu göstermiyordu. Gemi artık yalnız kendi kabin stokunu kullanır; o bitince yaşamaz. Yolda, insan taşırken ve maden görevinde eski kural geçerlidir.
+- **İlk pencerede eşlik eden gemi:** yerleşimcilerle aynı pencerede giden ikmalin yükü deneme uçuşuyla hesaplanır (önceden bir yıl sonraki geminin yükü varsayılıyordu); gereken gemi sayısına bakım parçası da girer.
+- **Dolmayan depo:** pencere bekleyen gemi itici deposunu ve dolmama nedenini yazar: stok bitti, rampa karosunun deposunda yer yok, laboratuvarda karbon yok ya da evde tüketimden fazla besin üretilmiyor. Son nedende kural değişmedi: laboratuvar besini yemekten önce almaz. Oyuncu yeni karo alır ya da toplayıcıya yabani biyokütle hedefi verir.
+- **Kayıt:** gözlemevi izlerken bir aracın ölçtüğü cisimde gözlem yayı kalıyor, bu kayıt yüklenmiyordu. Yay ölçümle silinir; eski kayıtlarda yükleme siler. Sürüm numarası değişmedi (32).
+- **Kanıt:** `tests/koloni11c.test.ts`, `tests/koloni11m.test.ts`, `bench/koloni1-1/natural/`.

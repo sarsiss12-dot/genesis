@@ -21,6 +21,7 @@ import type { Body, Unit } from '../src/sim/types';
 import { coverDays, ferryFor, laneD, lighter, roomyLoad, usualLoad, usualTrip, type Job, type VoyageLoad } from '../src/sim/voyages';
 import { biomassStop } from '../src/sim/vehicles';
 import { validateState } from '../src/persist/validate';
+import { Session } from '../src/sim/session';
 import { koloniYard } from './koloniYard';
 
 const T = 400_000;
@@ -119,6 +120,30 @@ describe.each(['mechanical', 'biological'] as const)('%s: a settlement and the s
     // Twenty days of the reckoned use.
     expect((used.food - late.food.have) / 20).toBeCloseTo(l.day.food, 0);
     expect((used.liquid - late.liquid.have) / LIQUID_KG / 20).toBeCloseTo(l.day.liquid, 0);
+  }, T);
+
+  it('what a ship keeps for a full larder is eaten by the people alone, not by the ship', () => {
+    const s = new Session(structuredClone(w.S));
+    const st = s.state.states.find((x) => x.id === w.st.id)!;
+    const moon = s.state.bodies.find((b) => b.id === w.moon.id)!;
+    const far = colonyOf(st, moon.id)!;
+    const u = s.state.units.find((x) => x.owner === st.id && x.bodyId === moon.id && x.spaceflight?.landed && x.craft)!;
+    // Declared: larders full, the ship's own stores used up and more still in its hold.
+    const f = colonyFlows(s.state, st, far);
+    far.food = f.foodCap;
+    const more = { food: 400, liquid: 120 };
+    const old = u.craft!.larder ?? { food: 0, liquid: 0 };
+    u.craft = { ...u.craft!, larder: more };
+    const sf = u.spaceflight!;
+    u.spaceflight = { ...sf, dryKg: sf.dryKg + (more.food - old.food) + (more.liquid - old.liquid) * LIQUID_KG, ...(sf.life ? { life: { ...sf.life, days: 0 } } : {}) };
+    const have = () => supplyOf(s.state, st, moon, far);
+    const was = have();
+    const people = moon.sectors.reduce((a, q) => a + q.population, 0);
+    s.run(10 * 1440);
+    const now = have();
+    expect(moon.sectors.reduce((a, q) => a + q.population, 0)).toBe(people);
+    expect(Math.abs((was.food.have - now.food.have) / 10 - was.food.day)).toBeLessThan(0.6);
+    expect(Math.abs((was.liquid.have - now.liquid.have) / 10 - was.liquid.day)).toBeLessThan(1.5);
   }, T);
 
   it('one kit has no bed and no yard left; the second one gives both, by an ordinary voyage', () => {
@@ -383,6 +408,27 @@ describe('a supply that has to last for a year', () => {
     const all = lifelineOf(w.S, w.st, w.body, to, 'biological', null);
     // The same span: what is short for eight is short already while three live there.
     expect(Math.abs(line.lack.food - all.lack.food)).toBeLessThanOrEqual(100);
+  }, T);
+});
+
+describe('settlers of another planet', () => {
+  it('are told of the parts their kit wants until the ship after them, and what a ship beside theirs brings', () => {
+    const w = koloniYard({ seed: 's2', population: 50_000 });
+    let seen = 0;
+    for (const to of planet(w)) {
+      const t = usualTrip(w.S, w.st, w.body, to, 'settle', w.style);
+      if (typeof t === 'string') continue;
+      const l = lifelineOf(w.S, w.st, w.body, to, w.style, { job: 'settle', ...t });
+      if (!l.next) continue;
+      seen++;
+      const span = l.next.arriveD - l.fromD + SPARE_D;
+      // With what is short brought along the kit runs until then.
+      expect(l.care.days + ((l.care.lack + 1e-9) * 500) / 3).toBeGreaterThanOrEqual(span - 1);
+      expect(l.care.lack > 0).toBe(l.care.days < span);
+      const by = usualTrip(w.S, w.st, w.body, to, 'supply', w.style);
+      if (typeof by !== 'string') expect(l.care.each).toBe(by.load.cargo.components ?? 0);
+    }
+    expect(seen).toBeGreaterThan(0);
   }, T);
 });
 

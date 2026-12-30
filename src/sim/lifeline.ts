@@ -16,7 +16,7 @@ import { designOf } from './speciesRules';
 import { careOf, WEAR_DAY, WEAR_SERVICE } from './campWork';
 import { handOf } from './stores';
 import type { Body, GameState, Material, PoliticalState, VehicleStyle } from './types';
-import { coverDays, ferryFor, laneD, lighter, roomyLoad, type FerryFit, type Job, type VoyageLoad } from './voyages';
+import { coverDays, ferryFor, laneD, lighter, partsFor, roomyLoad, usualTrip, type FerryFit, type Job, type VoyageLoad } from './voyages';
 
 /** Days the larders should last beyond the reckoned arrival of the next ship. */
 export const SPARE_D = 30;
@@ -57,7 +57,7 @@ export interface Lifeline {
   /** What one more ship beside this one brings: as much as this supply trip itself, else as much as the next (null: none can go). */
   each: Larder | null;
   /** The part the kits are kept up with: tonnes that will be there, and days from `fromD` until they stand still for want of the next. */
-  care: { m: Material; have: number; days: number };
+  care: { m: Material; have: number; days: number; /** Tonnes of it that are short until then, and what one more ship brings. */ lack: number; each: number };
 }
 
 /** The first supply ship that can leave a number of days from now, flown there with what it can carry. */
@@ -140,12 +140,15 @@ export function lifelineOf(state: GameState, st: PoliticalState, home: Body, to:
   const parts = (col ? handOf(col, m) : 0) + (trip?.load.cargo[m] ?? 0) + (st.voyages ?? []).reduce((a, v) => a + (v.to === to.id && v.job === 'supply' ? (v.cargo[m] ?? 0) : 0), 0);
   const worst = kits.reduce((a, c) => Math.max(a, c.wear), 0);
   const care = { m, have: parts, days: Math.max(0, (WORN - worst) / WEAR_DAY - (kits.length ? fromD : 0)) + (Math.floor(parts / Math.max(1, n)) * WEAR_SERVICE) / WEAR_DAY };
+  // Beside settlers goes another ship, with less than one that follows a year later can take: what it takes in this window is tried out.
+  const beside = trip?.job === 'settle' && next && lane.turn ? usualTrip(state, st, home, to, 'supply', style) : null;
+  const mate = trip?.job === 'supply' ? trip.load : beside && typeof beside !== 'string' ? beside.load : null;
   return {
-    people, full, care, day, dark: per(null), fromD, stock, coming, lasts,
+    people, full, care: { ...care, lack: next ? partsFor(Math.max(0, span - care.days)) * n : 0, each: mate?.cargo[m] ?? 0 }, day, dark: per(null), fromD, stock, coming, lasts,
     early: trip && lastsNow !== null && lastsNow < fromD ? fromD - lastsNow : 0,
     room, next, why: typeof p === 'string' && p !== 'gerekmez' ? p : null,
     gap: next && lasts !== null ? lasts - (next.arriveD - fromD) : null,
     lack: { food: short(day.food, stock.food, 50), liquid: short(day.liquid, stock.liquid, 10) },
-    each: trip?.job === 'supply' && trip.load.food > 0 && trip.load.liquid > 0 ? { food: trip.load.food, liquid: trip.load.liquid } : (next?.load ?? null),
+    each: mate && mate.food > 0 && mate.liquid > 0 ? { food: mate.food, liquid: mate.liquid } : (next?.load ?? null),
   };
 }

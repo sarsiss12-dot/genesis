@@ -109,8 +109,8 @@ describe('KOLONİ-1 natural settlements', () => {
     const ships = (h: number, b: Body, kind2: Job, trip: Exclude<ReturnType<typeof usualTrip>, string>): number => {
       const l = lifelineOf(S, st, body, b, style, { job: kind2, ...trip });
       const by = l.each ?? { food: 800, liquid: 300 };
-      const n = Math.min(fleet, Math.ceil(Math.max(l.lack.food / Math.max(1, by.food), l.lack.liquid / Math.max(1, by.liquid))) + (kind2 === 'supply' ? 1 : 0));
-      reads.push({ h, job: kind2, waitD: Math.round(trip.fit.waitH / 24), wayD: Math.round(trip.fit.hours / 24), load: trip.load, stock: l.stock, lasts: l.lasts && Math.round(l.lasts), next: l.next && [Math.round(l.next.goD), Math.round(l.next.arriveD), l.next.load], gap: l.gap && Math.round(l.gap), lack: l.lack, ships: n });
+      const n = Math.min(fleet, Math.ceil(Math.max(l.lack.food / Math.max(1, by.food), l.lack.liquid / Math.max(1, by.liquid), l.care.lack / Math.max(1, l.care.each))) + (kind2 === 'supply' ? 1 : 0));
+      reads.push({ h, job: kind2, waitD: Math.round(trip.fit.waitH / 24), wayD: Math.round(trip.fit.hours / 24), load: trip.load, stock: l.stock, lasts: l.lasts && Math.round(l.lasts), next: l.next && [Math.round(l.next.goD), Math.round(l.next.arriveD), l.next.load], gap: l.gap && Math.round(l.gap), lack: l.lack, care: l.care, ships: n });
       return n;
     };
     const minded = (b: Body) => habitatOf(S, st, b, style).fit;
