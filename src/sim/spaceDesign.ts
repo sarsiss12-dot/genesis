@@ -248,6 +248,11 @@ const TANKS: Readonly<Record<VehicleStyle, Record<Sized, readonly (readonly stri
   mechanical: { sp_orbit: [['s_tank'], ['s_tank', 's_tank_s'], ['s_tank', 's_tank'], ['s_tank_l']], sp_land: [['s_tank_l'], ['s_tank_l', 's_tank_s', 's_tank_s']], sp_return: [['s_tank_l', 's_tank_l', 's_tank', LIGHT]], sp_home: [['s_tank', 's_stage_l', 's_tank']], sp_cargo: [['s_tank_l', 's_tank_l']], sp_miner: [['s_tank_s', 's_stage'], ['s_tank_s', 's_stage_l', 's_tank_s'], ['s_tank', 's_stage_l', 's_tank'], ['s_tank', 's_stage_l', 's_tank', LIGHT]], sp_settle: [['s_tank'], ['s_tank_l'], ['s_tank_l', FAR], ['s_tank', FAR, AIR], ['s_tank_l', FAR, AIR], ['s_tank_l', FAR, LIGHT], ['s_tank_l', FAR, AIR, LIGHT]], sp_outpost: [['s_tank_s'], ['s_tank'], ['s_tank', HEAVY], ['s_tank_l', HEAVY]], sp_supply: [...withAir([['s_tank_s'], ['s_tank'], ['s_tank', HEAVY], ['s_tank_l', HEAVY]]), ['s_tank_l', HEAVY, LIGHT], ['s_tank_l', HEAVY, AIR, LIGHT]] },
   biological: { sp_orbit: [['o_sac'], ['o_sac', 'o_sac_s'], ['o_sac', 'o_sac'], ['o_sac_l'], ['o_sac_s', 'o_stage'], ['o_sac_s', 'o_stage', 'o_sac_s']], sp_land: [['o_sac_s', 'o_stage'], ['o_sac_s', 'o_stage', 'o_sac_s'], ['o_sac_s', 'o_stage_l'], ['o_sac', 'o_stage_l']], sp_return: [['o_sac_l', 'o_sac_l', 'o_sac', LIGHT], ['o_sac', 'o_stage_l', 'o_sac', LIGHT], ['o_sac_l', 'o_stage_l', LIGHT]], sp_home: [['o_sac', 'o_stage_l', 'o_sac'], ['o_sac_l', 'o_stage_l', ONE_CHUTE], ['o_sac', 'o_stage_l', 'o_sac', LIGHT, ONE_CHUTE], ['o_sac_l', 'o_stage_l', LIGHT, ONE_CHUTE]], sp_cargo: [['o_sac_l', 'o_sac_l'], ['o_sac_l', 'o_sac_l', 'o_sac']], sp_miner: [['o_sac_s', 'o_stage'], ['o_sac', 'o_stage_l'], ['o_sac', 'o_stage_l', 'o_sac'], ['o_sac_l', 'o_stage_l', ONE_CHUTE], ['o_sac', 'o_stage_l', 'o_sac', LIGHT], ['o_sac_l', 'o_stage_l', LIGHT, ONE_CHUTE]], sp_settle: [['o_sac'], ['o_sac_l'], ['o_sac_l', FAR], ['o_sac', FAR, AIR], ['o_sac_l', FAR, AIR], ['o_sac_l', FAR, LIGHT], ['o_sac', FAR, AIR, LIGHT], ['o_sac_l', FAR, AIR, LIGHT]], sp_outpost: [['o_sac_s'], ['o_sac'], ['o_sac', HEAVY], ['o_sac_l', HEAVY]], sp_supply: [...withAir([['o_sac_s'], ['o_sac'], ['o_sac', HEAVY], ['o_sac_l', HEAVY]]), ['o_sac_l', HEAVY, LIGHT], ['o_sac_l', HEAVY, AIR, LIGHT]] },
 };
+/**
+ * Where a row is begun while no target is known (KOLONİ-1.1): a grown lander or returner of the plain size gets up, but with its stores
+ * aboard it cannot do on a moon what it is made for; a design drawn before that moon is measured has to be able to all the same.
+ */
+const FIRST: Readonly<Record<VehicleStyle, Partial<Record<Sized, number>>>> = { mechanical: {}, biological: { sp_land: 3, sp_return: 1, sp_home: 1 } };
 const FERRIES: ReadonlySet<string> = new Set(['sp_settle', 'sp_outpost', 'sp_supply']);
 export const sizesOf = (id: SpaceTemplateId, style: VehicleStyle): number => (id in TANKS[style] ? TANKS[style][id as Sized].length : 1);
 /** The ready spacecraft of a people, each for one job. Parts it cannot make yet fall back to plainer ones. */
@@ -276,9 +281,13 @@ export function spaceTemplates(state: GameState, st: PoliticalState, body: Body 
     const hull = (k: number) => (id === 'sp_miner' ? (k > 0 ? f.truss : f.frame) : has(k, f.stageL) ? f.truss : id === 'sp_return' || id === 'sp_cargo' ? f.sealed : f.frame);
     const at = (k: number) => make(id, why, { hull: hull(k), drive: has(k, f.stage) || has(k, f.stageL) ? f.kick : drive, power: id === 'sp_miner' ? store : sun, tank: list[k]![0]!, sensor: f.eye, ...(protect ? { protect } : {}), ...(id === 'sp_miner' ? brief : life) }, [extra[0]!, ...list[k]!.slice(1).filter((x) => x !== LIGHT && x !== ONE_CHUTE), ...extra.slice(1, has(k, ONE_CHUTE) ? -1 : undefined)].filter(Boolean), has(k, LIGHT) ? { hull: 'composite', tank: 'composite' } : undefined);
     if (sizes[id] !== undefined) return at(Math.min(list.length - 1, sizes[id]!));
-    let t = at(0);
-    for (let k = 1; t.unfit && k < list.length; k++) t = at(k);
-    return t;
+    const first = FIRST[style][id] ?? 0;
+    const row = list.map((_, k) => (first + k) % list.length);
+    for (const k of row) {
+      const t = at(k);
+      if (!t.unfit) return t;
+    }
+    return at(first);
   };
   // Who has water of its own comes home to the water: the floats bear dry ground as well.
   const own = body?.sectors.filter((q) => q.owner === st.id) ?? [];

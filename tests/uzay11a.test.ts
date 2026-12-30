@@ -119,7 +119,8 @@ describe('UZA1.1 ready craft for one job each', () => {
 });
 
 describe('UZA1.1 the take-off belly', () => {
-  const kit = (y: W) => kitOf({ ...spaceTemplates(y.S, y.st, y.body, 'biological').find((x) => x.id === 'sp_land')!, style: 'biological' });
+  // The small belly by name: since KOLONİ-1.1 a grown lander without a known target is offered with the large one.
+  const kit = (y: W) => kitOf({ ...spaceTemplates(y.S, y.st, y.body, 'biological', { sp_land: 0 }).find((x) => x.id === 'sp_land')!, style: 'biological' });
   it('lifts the craft and is let go in orbit: its weight and tank go, what does not fit falls with it', () => {
     const y = world('biological');
     const k = kit(y);

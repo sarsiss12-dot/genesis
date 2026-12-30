@@ -1,0 +1,20 @@
+k7biomoon            Home I settled [2044] people 2160h:8 last look 8040h:8 days 245 supply ships 1 claim None negative 0 invalid [] home alarms 0
+s11biomoon           Home I settled [2302] people 2400h:8 last look 8280h:8 days 245 supply ships 1 claim None negative 0 invalid [] home alarms 0
+s11mek               Home I settled [1014, 1410] people 1080h:8 1560h:16 last look 18120h:16 days 710 supply ships 27 claim 3720 negative 0 invalid [] home alarms 0
+s2mek                Planet 2 settled [12325] people 12360h:8 last look 47880h:8 days 1480 supply ships 8 claim None negative 0 invalid [] home alarms 6
+s3bio                Planet 2 settled [10760] people 10800h:8 19440h:7 22320h:8 last look 46320h:8 days 1480 supply ships 6 claim None negative 0 invalid [] home alarms 19
+s40bio               Planet 2 settled [16137] people 16200h:8 last look 51720h:8 days 1480 supply ships 8 claim None negative 0 invalid [] home alarms 32
+s46bio               Planet 2 settled [12245] people 12360h:8 last look 47880h:8 days 1480 supply ships 5 claim None negative 0 invalid [] home alarms 0
+onceki/17-s11mek     Home I settled [1053, 1317] people 1080h:8 1320h:16 8040h:12 8280h:7 8520h:4 8760h:3 9000h:2 9240h:1 9480h:0 last look 17880h:0 days 700 supply ships 8 claim None negative 0 invalid [] home alarms 13
+onceki/17-s40bio     Planet 2 settled [16137] people 16200h:8 33480h:6 36360h:7 37320h:8 last look 51720h:8 days 1480 supply ships 11 claim None negative 0 invalid [] home alarms 34
+onceki/17-s46bio     Planet 2 settled [12257] people 12360h:8 37800h:3 43080h:4 45480h:5 47400h:6 last look 47880h:6 days 1480 supply ships 9 claim None negative 0 invalid [] home alarms 0
+onceki/19-s46bio     Planet 2 settled [12257] people 12360h:8 29160h:5 29640h:3 32520h:4 34920h:5 36840h:6 38280h:7 39720h:8 45960h:3 46440h:1 last look 47880h:1 days 1480 supply ships 8 claim None negative 0 invalid [] home alarms 4
+onceki/20-s3bio      Planet 2 settled [10681] people 10680h:8 19320h:6 21240h:7 22680h:8 35640h:3 36120h:1 last look 46680h:1 days 1500 supply ships 7 claim None negative 0 invalid [] home alarms 31
+onceki/20-s40bio     Planet 2 settled [16137] people 16200h:8 41160h:4 41640h:1 last look 51720h:1 days 1480 supply ships 9 claim None negative 0 invalid [] home alarms 30
+onceki/20-s46bio     Planet 2 settled [12257] people 12360h:8 last look 47880h:8 days 1480 supply ships 9 claim None negative 0 invalid [] home alarms 0
+onceki/21-s3bio      Planet 2 settled [10681] people 10680h:8 last look 46680h:8 days 1500 supply ships 8 claim None negative 0 invalid [] home alarms 20
+onceki/21-s40bio     Planet 2 settled [16137] people 16200h:8 last look 51720h:8 days 1480 supply ships 9 claim None negative 0 invalid [] home alarms 30
+onceki/21-s46bio     Planet 2 settled [12257] people 12360h:8 46440h:6 46920h:2 47400h:1 47880h:0 last look 47880h:0 days 1480 supply ships 4 claim None negative 0 invalid [] home alarms 0
+onceki/22-s3bio      Planet 2 settled [10681] people 10680h:8 19320h:4 19800h:1 20280h:0 last look 46680h:0 days 1500 supply ships 3 claim None negative 0 invalid [] home alarms 21
+onceki/22-s40bio     Planet 2 settled [16137] people 16200h:8 41640h:3 42120h:2 49800h:3 last look 51720h:3 days 1480 supply ships 6 claim None negative 0 invalid [] home alarms 37
+onceki/22-s46bio     Planet 2 settled [12257] people 12360h:8 last look 47880h:8 days 1480 supply ships 5 claim None negative 0 invalid [] home alarms 0

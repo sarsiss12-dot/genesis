@@ -11,15 +11,16 @@ import { aboardKg, lifeKg, mouths, MOUTH_KG, stepLife } from '../src/sim/craft';
 import { cabinLiquidKg, FOLK_KG, holdKg, larderKg, LIQUID_KG, moveSolvent, RATION_KG, solventKg, solventT, tripLiquid, watchLife } from '../src/sim/hold';
 import { supplyOf } from '../src/sim/larders';
 import { colonyFlows, colonyOf } from '../src/sim/life';
-import { abilityOf } from '../src/sim/missionFit';
+import { abilityOf, nearTargets } from '../src/sim/missionFit';
 import { landingSite, planFor } from '../src/sim/missionOrders';
 import { cloneState, hashState, Session } from '../src/sim/session';
-import { kitOf, spaceStats } from '../src/sim/spaceDesign';
+import { kitOf, spaceStats, spaceTemplates } from '../src/sim/spaceDesign';
 import { validSpaceflight } from '../src/sim/spaceflight';
 import type { Colony, GameState, Unit, VehicleStyle } from '../src/sim/types';
 import { parkingKm } from '../src/sim/transfer';
 import { ashore, craftAt, takeBack } from '../src/sim/yard';
 import { koloniYard } from './koloniYard';
+import { spaceYard } from './spaceYard';
 
 const T = 120_000;
 afterEach(() => watchLife(null));
@@ -308,3 +309,22 @@ function koloniLand(c: { s: Session; S: GameState; st: GameState['states'][numbe
   expect(u.spaceflight!.landed).toBeDefined();
   return { moon };
 }
+
+describe('a design drawn before the moon is measured', () => {
+  // What a player gets who builds first and measures later. Of the plain size six of nine natural starts no longer came down (declared yard here).
+  it.each(['s2', 'c', 'l1-a', 'a'])('%s: the ready grown lander and the ship that comes home still do what they are made for', (seed) => {
+    const y = spaceYard({ style: 'biological', seed });
+    const S = y.s.state;
+    const plain = spaceTemplates(S, y.st, y.body, 'biological');
+    for (const b of S.bodies) if (b.orbit && b.sectors.length) {
+      y.st.sky![String(b.id)] = { level: 3, progress: 0 };
+      (y.st.mapped ??= {})[String(b.id)] = b.sectors.map((q) => q.index);
+    }
+    const moon = nearTargets(S, y.st, y.body).find((b) => b.orbit!.parentId === y.body.id)!;
+    const of = (id: string) => abilityOf(S, y.st, y.body, { ...plain.find((t) => t.id === id)!, style: 'biological' }, moon);
+    expect(of('sp_land').land).toMatchObject({ ok: true });
+    expect(of('sp_return').orbitBack).toMatchObject({ ok: true });
+    if (seed !== 'a') expect(of('sp_home').orbitBack).toMatchObject({ ok: true, lands: true });
+    expect(plain.find((t) => t.id === 'sp_land')!.issues.join()).not.toContain('kompozit');
+  }, 60_000);
+});

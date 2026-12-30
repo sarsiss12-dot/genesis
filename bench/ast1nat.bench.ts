@@ -170,7 +170,7 @@ describe('ASTEROİT-1 natural mining runs', () => {
             lode[w.res] ??= Math.round(10 * (lodesAt(S, st, stone!, u.spaceflight!.landed!.sector, u.spaceflight!.kit!.drill!.kgH).find((l) => l.res === w.res)?.kgH ?? 0)) / 10;
           }
           const cargo = (u ?? c)?.craft?.cargo;
-          if (cargo && tonnesIn(cargo)) hold = { ...cargo };
+          if (cargo && tonnesIn(cargo) > tonnesIn(hold)) hold = { ...cargo }; // at its fullest: unloading can take more than an hour
           if (run?.back) mark('homeward', h);
           if (run?.aboard !== undefined) mark('home', h);
           if (run && run.note !== note) {
@@ -216,7 +216,7 @@ describe('ASTEROİT-1 natural mining runs', () => {
           // Other peoples dig on the same stone: theirs is counted apart.
           if (e.type === 'mineRun' && e.stateId !== st.id) { if (e.what === 'delivered' && e.body === stone?.id) others += e.t; }
           else if (e.type === 'mineRun') {
-            if (e.what === 'delivered') { trips.push({ h, t: e.t, cargo: hold }); mark(`trip ${trips.length}`, h); }
+            if (e.what === 'delivered') { trips.push({ h, t: e.t, cargo: hold }); hold = {}; mark(`trip ${trips.length}`, h); }
             if (e.what === 'lost') ended = 'craft lost';
           }
         }
