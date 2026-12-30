@@ -1,0 +1,204 @@
+{
+  "part": "yersecd",
+  "revision": "db0bdf679bb347b396bf1782539a0666331c577f",
+  "chromium": "156.0.8078.79",
+  "checks": [
+    {
+      "name": "yersecd 863x360: a building nobody has seen has no mark at all",
+      "ok": true,
+      "detail": "null",
+      "wallMs": 9632
+    },
+    {
+      "name": "yersecd 863x360: the scout gets there and sees it",
+      "ok": true,
+      "detail": "{\"6\":[{\"sector\":34,\"slot\":0,\"width\":1,\"family\":\"energy\",\"owner\":21,\"tick\":5460}]}",
+      "wallMs": 13000
+    },
+    {
+      "name": "yersecd 863x360: in sight the building itself stands there, without \"?\"",
+      "ok": true,
+      "detail": "",
+      "wallMs": 13620
+    },
+    {
+      "name": "yersecd 863x360: out of sight a \"?\" stays at the place, whatever became of it",
+      "ok": true,
+      "detail": "{\"marks\":1,\"things\":1}",
+      "wallMs": 14800
+    },
+    {
+      "name": "yersecd 863x360: \"Faaliyet\" neither shows nor hides it",
+      "ok": true,
+      "detail": "",
+      "wallMs": 15345
+    },
+    {
+      "name": "yersecd 863x360: a tap tells kind, owner then and hour, and that the present state is unknown",
+      "ok": true,
+      "detail": "Enerji yapısı · son bilinen Sahibi: Borea (o sırada) Yer: Home · s34 Son gözlem: Gün 5 · 02:00 (8 sa önce) Görüş dışında: mevcut durum bilinmiyor. Ayrıntı",
+      "wallMs": 15911
+    },
+    {
+      "name": "yersecd 863x360: nothing hidden in the card: no damage, stock, people or id of the thing",
+      "ok": true,
+      "detail": "",
+      "wallMs": 15930
+    },
+    {
+      "name": "yersecd 863x360: it is no target: closing and reading on are all the card offers",
+      "ok": true,
+      "detail": "[\"Ayrıntı\"]",
+      "wallMs": 16012
+    },
+    {
+      "name": "yersecd 863x360: the details say no more than the card",
+      "ok": true,
+      "detail": "✕ Enerji yapısı · son bilinen Sahibi: Borea (o sırada) Yer: Home · s34 Son gözlem: Gün 5 · 02:00 (8 sa önce) Görüş dışında: mevcut durum bilinmiyor.",
+      "wallMs": 17101
+    },
+    {
+      "name": "yersecd 863x360: with the planet a dot there is no mark",
+      "ok": true,
+      "detail": "",
+      "wallMs": 17706
+    },
+    {
+      "name": "yersecd 863x360: back in sight of the empty place, the \"?\" is taken off",
+      "ok": true,
+      "detail": "",
+      "wallMs": 18591
+    },
+    {
+      "name": "yersecd 863x360: no page error",
+      "ok": true,
+      "detail": "",
+      "wallMs": 18591
+    },
+    {
+      "name": "yersecd 640x360: a building nobody has seen has no mark at all",
+      "ok": true,
+      "detail": "null",
+      "wallMs": 26839
+    },
+    {
+      "name": "yersecd 640x360: the scout gets there and sees it",
+      "ok": true,
+      "detail": "{\"6\":[{\"sector\":6,\"slot\":0,\"width\":1,\"family\":\"energy\",\"owner\":21,\"tick\":420}]}",
+      "wallMs": 27203
+    },
+    {
+      "name": "yersecd 640x360: in sight the building itself stands there, without \"?\"",
+      "ok": true,
+      "detail": "",
+      "wallMs": 27785
+    },
+    {
+      "name": "yersecd 640x360: out of sight a \"?\" stays at the place, whatever became of it",
+      "ok": true,
+      "detail": "{\"marks\":1,\"things\":1}",
+      "wallMs": 29238
+    },
+    {
+      "name": "yersecd 640x360: \"Faaliyet\" neither shows nor hides it",
+      "ok": true,
+      "detail": "",
+      "wallMs": 30002
+    },
+    {
+      "name": "yersecd 640x360: a tap tells kind, owner then and hour, and that the present state is unknown",
+      "ok": true,
+      "detail": "Enerji yapısı · son bilinen Sahibi: Borea (o sırada) Yer: Home · s6 Son gözlem: Gün 1 · 11:00 (11 sa önce) Görüş dışında: mevcut durum bilinmiyor. Ayrıntı",
+      "wallMs": 30820
+    },
+    {
+      "name": "yersecd 640x360: nothing hidden in the card: no damage, stock, people or id of the thing",
+      "ok": true,
+      "detail": "",
+      "wallMs": 30905
+    },
+    {
+      "name": "yersecd 640x360: it is no target: closing and reading on are all the card offers",
+      "ok": true,
+      "detail": "[\"Ayrıntı\"]",
+      "wallMs": 31147
+    },
+    {
+      "name": "yersecd 640x360: the details say no more than the card",
+      "ok": true,
+      "detail": "✕ Enerji yapısı · son bilinen Sahibi: Borea (o sırada) Yer: Home · s6 Son gözlem: Gün 1 · 11:00 (11 sa önce) Görüş dışında: mevcut durum bilinmiyor.",
+      "wallMs": 33323
+    },
+    {
+      "name": "yersecd 640x360: with the planet a dot there is no mark",
+      "ok": true,
+      "detail": "",
+      "wallMs": 35188
+    },
+    {
+      "name": "yersecd 640x360: back in sight of the empty place, the \"?\" is taken off",
+      "ok": true,
+      "detail": "",
+      "wallMs": 36117
+    },
+    {
+      "name": "yersecd 640x360: no page error",
+      "ok": true,
+      "detail": "",
+      "wallMs": 36117
+    }
+  ],
+  "images": [
+    {
+      "file": "yersecd-y9-last-seen-863x360.png",
+      "wallMs": 16330,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 6364,
+      "seed": "k1-flow",
+      "zoom": 248.7400774594614,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "trace",
+        "bodyId": 6,
+        "sector": 34,
+        "keys": [
+          "s6:34:0"
+        ]
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "yersecd-y9-last-seen-640x360.png",
+      "wallMs": 31839,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 1324,
+      "seed": "k1-flow",
+      "zoom": 180.59629702523546,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "trace",
+        "bodyId": 6,
+        "sector": 6,
+        "keys": [
+          "s6:6:0"
+        ]
+      },
+      "panels": [
+        "card"
+      ]
+    }
+  ],
+  "wallMs": 36289
+}

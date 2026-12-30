@@ -1,0 +1,350 @@
+{
+  "part": "yersecc",
+  "revision": "db0bdf679bb347b396bf1782539a0666331c577f",
+  "chromium": "156.0.8078.79",
+  "checks": [
+    {
+      "name": "yersecc 863x360: observation is researched by the own laboratories",
+      "ok": true,
+      "detail": "",
+      "wallMs": 12541
+    },
+    {
+      "name": "yersecc 863x360: the ghost of an observatory shows its sky with \"Faaliyet\" off",
+      "ok": true,
+      "detail": "{\"fans\":1,\"targets\":0,\"now\":0}",
+      "wallMs": 22392
+    },
+    {
+      "name": "yersecc 863x360: the card calls it a possible view, with its sky, its reach and only known bodies",
+      "ok": true,
+      "detail": "{\"head\":\"Olası görüş (kurulursa)\",\"now\":\"Göğün ufuktan 10° yukarısı · şimdi gece, hava kapalı · gezegen döndükçe yön değişir\",\"reach\":\"Menzil (Ay boyu cisim): izler ~220 milyon km · yüzünü haritalar ~870 bin km\",\"targets\":[\"– karanlık silüet (yönü yaklaşık): ufkun altında\",\"– karanlık silüet (yönü yaklaşık): ufkun altında\"],\"eyes\":[[\"eye\",false],[\"telescope\",true],[\"wideCam\",true],[\"spectrograph\",true],[\"infrared\",true],[\"radar\",true],[\"array\",true]]}",
+      "wallMs": 23092
+    },
+    {
+      "name": "yersecc 863x360: the plain scope is chosen; instruments that need research are locked",
+      "ok": true,
+      "detail": "[[\"eye\",false],[\"telescope\",true],[\"wideCam\",true],[\"spectrograph\",true],[\"infrared\",true],[\"radar\",true],[\"array\",true]]",
+      "wallMs": 23092
+    },
+    {
+      "name": "yersecc 863x360: hours later the plan still stands, the planet has turned, and nothing was learnt by looking",
+      "ok": true,
+      "detail": "",
+      "wallMs": 24930
+    },
+    {
+      "name": "yersecc 863x360: ordering clears the view",
+      "ok": true,
+      "detail": "",
+      "wallMs": 26438
+    },
+    {
+      "name": "yersecc 863x360: the colony builds the observatory",
+      "ok": true,
+      "detail": "{\"id\":356,\"slot\":1}",
+      "wallMs": 31013
+    },
+    {
+      "name": "yersecc 863x360: \"Faaliyet\" on: the selected observatory shows its fan",
+      "ok": true,
+      "detail": "[{\"fans\":1,\"targets\":0,\"now\":0},[{\"kind\":\"building\",\"bodyId\":6,\"sector\":2,\"building\":\"observatory\",\"owner\":20,\"complex\":356},2]]",
+      "wallMs": 35010
+    },
+    {
+      "name": "yersecc 863x360: its card says what it can look at now and why not",
+      "ok": true,
+      "detail": "{\"head\":\"Görüş alanı\",\"targets\":[\"– karanlık silüet (yönü yaklaşık): ufkun altında\",\"– karanlık silüet (yönü yaklaşık): ufkun altında\"]}",
+      "wallMs": 37228
+    },
+    {
+      "name": "yersecc 863x360: every body it can look at now is a dot in the fan",
+      "ok": true,
+      "detail": "[0,2]",
+      "wallMs": 37228
+    },
+    {
+      "name": "yersecc 863x360: \"Faaliyet\" off: no fan",
+      "ok": true,
+      "detail": "",
+      "wallMs": 39734
+    },
+    {
+      "name": "yersecc 863x360: the way of the moon is measured first, and until then none of its ground is known",
+      "ok": true,
+      "detail": "[]",
+      "wallMs": 44838
+    },
+    {
+      "name": "yersecc 863x360: its ground opens in parts, with \"Faaliyet\" off as well",
+      "ok": true,
+      "detail": "{\"steps\":[0,0,0,0,0,0,8,8,8,8,9,9,9,9,9,9,9,12,13,13,13,13,13,13,13,13,13],\"total\":32}",
+      "wallMs": 52808
+    },
+    {
+      "name": "yersecc 863x360: when it is up at night, the tiles seen now are marked on it",
+      "ok": true,
+      "detail": "{\"fans\":0,\"targets\":0,\"now\":12}",
+      "wallMs": 64243
+    },
+    {
+      "name": "yersecc 863x360: no page error",
+      "ok": true,
+      "detail": "",
+      "wallMs": 65432
+    },
+    {
+      "name": "yersecc 640x360: observation is researched by the own laboratories",
+      "ok": true,
+      "detail": "",
+      "wallMs": 79783
+    },
+    {
+      "name": "yersecc 640x360: the ghost of an observatory shows its sky with \"Faaliyet\" off",
+      "ok": true,
+      "detail": "{\"fans\":1,\"targets\":2,\"now\":0}",
+      "wallMs": 96919
+    },
+    {
+      "name": "yersecc 640x360: the card calls it a possible view, with its sky, its reach and only known bodies",
+      "ok": true,
+      "detail": "{\"head\":\"Olası görüş (kurulursa)\",\"now\":\"Göğün ufuktan 10° yukarısı · şimdi gece, hava kapalı · gezegen döndükçe yön değişir\",\"reach\":\"Menzil (Ay boyu cisim): izler ~220 milyon km · yüzünü haritalar ~870 bin km\",\"targets\":[\"– karanlık silüet (yönü yaklaşık): hava kapalı\",\"– karanlık silüet (yönü yaklaşık): hava kapalı\"],\"eyes\":[[\"eye\",false],[\"telescope\",true],[\"wideCam\",true],[\"spectrograph\",true],[\"infrared\",true],[\"radar\",true],[\"array\",true]]}",
+      "wallMs": 98523
+    },
+    {
+      "name": "yersecc 640x360: the plain scope is chosen; instruments that need research are locked",
+      "ok": true,
+      "detail": "[[\"eye\",false],[\"telescope\",true],[\"wideCam\",true],[\"spectrograph\",true],[\"infrared\",true],[\"radar\",true],[\"array\",true]]",
+      "wallMs": 98524
+    },
+    {
+      "name": "yersecc 640x360: hours later the plan still stands, the planet has turned, and nothing was learnt by looking",
+      "ok": true,
+      "detail": "",
+      "wallMs": 101405
+    },
+    {
+      "name": "yersecc 640x360: ordering clears the view",
+      "ok": true,
+      "detail": "",
+      "wallMs": 104547
+    },
+    {
+      "name": "yersecc 640x360: the colony builds the observatory",
+      "ok": true,
+      "detail": "{\"id\":355,\"slot\":1}",
+      "wallMs": 108238
+    },
+    {
+      "name": "yersecc 640x360: \"Faaliyet\" on: the selected observatory shows its fan",
+      "ok": true,
+      "detail": "[{\"fans\":1,\"targets\":1,\"now\":0},[{\"kind\":\"building\",\"bodyId\":6,\"sector\":14,\"building\":\"observatory\",\"owner\":20,\"complex\":355},14]]",
+      "wallMs": 113043
+    },
+    {
+      "name": "yersecc 640x360: its card says what it can look at now and why not",
+      "ok": true,
+      "detail": "{\"head\":\"Görüş alanı\",\"targets\":[\"✓ karanlık silüet (yönü yaklaşık): şu an gözlenebilir\",\"– karanlık silüet (yönü yaklaşık): ufkun altında\"]}",
+      "wallMs": 115998
+    },
+    {
+      "name": "yersecc 640x360: every body it can look at now is a dot in the fan",
+      "ok": true,
+      "detail": "[1,2]",
+      "wallMs": 115998
+    },
+    {
+      "name": "yersecc 640x360: \"Faaliyet\" off: no fan",
+      "ok": true,
+      "detail": "",
+      "wallMs": 120736
+    },
+    {
+      "name": "yersecc 640x360: the way of the moon is measured first, and until then none of its ground is known",
+      "ok": true,
+      "detail": "[]",
+      "wallMs": 132884
+    },
+    {
+      "name": "yersecc 640x360: its ground opens in parts, with \"Faaliyet\" off as well",
+      "ok": true,
+      "detail": "{\"steps\":[0,0,0,0,0,0,0,0,0,0,0,3,11,11,11,11,12,12,12,12,12,12,12,13,14,14,14,14,14,14,14,14,14],\"total\":32}",
+      "wallMs": 138497
+    },
+    {
+      "name": "yersecc 640x360: when it is up at night, the tiles seen now are marked on it",
+      "ok": true,
+      "detail": "{\"fans\":0,\"targets\":0,\"now\":1}",
+      "wallMs": 149226
+    },
+    {
+      "name": "yersecc 640x360: no page error",
+      "ok": true,
+      "detail": "",
+      "wallMs": 150239
+    }
+  ],
+  "images": [
+    {
+      "file": "yersecc-y5-sky-ghost-863x360.png",
+      "wallMs": 24402,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 1804,
+      "seed": "k1-flow",
+      "zoom": 305.5774907364391,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "sector",
+        "bodyId": 6,
+        "index": 2,
+        "frac": 0.9200000181394845
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "yersecc-y6-sky-standing-863x360.png",
+      "wallMs": 38504,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 6364,
+      "seed": "k1-flow",
+      "zoom": 746.2202323783843,
+      "hud": 100,
+      "activity": true,
+      "selection": {
+        "kind": "building",
+        "bodyId": 6,
+        "sector": 2,
+        "building": "observatory",
+        "owner": 20,
+        "complex": 356
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "yersecc-y7-moon-part-863x360.png",
+      "wallMs": 54605,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 24004,
+      "seed": "k1-flow",
+      "zoom": 24.38080495356037,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": []
+    },
+    {
+      "file": "yersecc-y8-moon-now-863x360.png",
+      "wallMs": 65432,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 25024,
+      "seed": "k1-flow",
+      "zoom": 105.88780387206174,
+      "hud": 100,
+      "activity": true,
+      "selection": null,
+      "panels": []
+    },
+    {
+      "file": "yersecc-y5-sky-ghost-640x360.png",
+      "wallMs": 100684,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 1807,
+      "seed": "k1-flow",
+      "zoom": 169.2899298679872,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "sector",
+        "bodyId": 6,
+        "index": 14,
+        "frac": 0.9200000127379369
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "yersecc-y6-sky-standing-640x360.png",
+      "wallMs": 118128,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 6367,
+      "seed": "k1-flow",
+      "zoom": 541.7888910757064,
+      "hud": 100,
+      "activity": true,
+      "selection": {
+        "kind": "building",
+        "bodyId": 6,
+        "sector": 14,
+        "building": "observatory",
+        "owner": 20,
+        "complex": 355
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "yersecc-y7-moon-part-640x360.png",
+      "wallMs": 140121,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 39847,
+      "seed": "k1-flow",
+      "zoom": 24.38080495356037,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": []
+    },
+    {
+      "file": "yersecc-y8-moon-now-640x360.png",
+      "wallMs": 150239,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 40747,
+      "seed": "k1-flow",
+      "zoom": 76.87922860981386,
+      "hud": 100,
+      "activity": true,
+      "selection": null,
+      "panels": []
+    }
+  ],
+  "wallMs": 150386
+}

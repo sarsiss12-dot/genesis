@@ -1,0 +1,282 @@
+{
+  "part": "yersece",
+  "revision": "db0bdf679bb347b396bf1782539a0666331c577f",
+  "chromium": "156.0.8078.79",
+  "checks": [
+    {
+      "name": "yersece 863x360: HUD %70: the card of the plan stays on the screen and nothing runs out of it",
+      "ok": true,
+      "detail": "{\"card\":[633,38,829,324],\"inside\":true,\"over\":0,\"small\":[22,22]}",
+      "wallMs": 18504
+    },
+    {
+      "name": "yersece 863x360: HUD %70: a tap changes the instrument and the reach with it",
+      "ok": true,
+      "detail": "Menzil (Ay boyu cisim): izler ~890 milyon km · yüzünü haritalar ~110 milyon km",
+      "wallMs": 19899
+    },
+    {
+      "name": "yersece 863x360: HUD %70: a finger moves the view, two zoom it, the plan stays",
+      "ok": true,
+      "detail": "{\"a\":{\"x\":-52.22478541784141,\"y\":140.38677419691015,\"z\":365.71896063200444},\"b\":{\"x\":-52.32782826194172,\"y\":140.30927611074722,\"z\":365.71896063200444},\"c\":{\"x\":-52.54684596921796,\"y\":140.1105442476711,\"z\":658.2941291376081}}",
+      "wallMs": 24741
+    },
+    {
+      "name": "yersece 863x360: HUD %70: cancelled, no fan is left",
+      "ok": true,
+      "detail": "",
+      "wallMs": 25805
+    },
+    {
+      "name": "yersece 863x360: HUD %100: the card of the plan stays on the screen and nothing runs out of it",
+      "ok": true,
+      "detail": "{\"card\":[549,54,829,308],\"inside\":true,\"over\":0,\"small\":[32,32]}",
+      "wallMs": 31331
+    },
+    {
+      "name": "yersece 863x360: HUD %100: a tap changes the instrument and the reach with it",
+      "ok": true,
+      "detail": "Menzil (Ay boyu cisim): izler ~890 milyon km · yüzünü haritalar ~110 milyon km",
+      "wallMs": 32822
+    },
+    {
+      "name": "yersece 863x360: HUD %100: a finger moves the view, two zoom it, the plan stays",
+      "ok": true,
+      "detail": "{\"a\":{\"x\":-52.08472019326127,\"y\":140.47713312769605,\"z\":305.5774907364391},\"b\":{\"x\":-52.20686303858231,\"y\":140.3824504029216,\"z\":305.5774907364391},\"c\":{\"x\":-52.46956021996927,\"y\":140.14523981204115,\"z\":550.0394833255905}}",
+      "wallMs": 37919
+    },
+    {
+      "name": "yersece 863x360: HUD %100: cancelled, no fan is left",
+      "ok": true,
+      "detail": "",
+      "wallMs": 39389
+    },
+    {
+      "name": "yersece 863x360: HUD %120: the card of the plan stays on the screen and nothing runs out of it",
+      "ok": true,
+      "detail": "{\"card\":[486,65,822,298],\"inside\":true,\"over\":0,\"small\":[38,38]}",
+      "wallMs": 47324
+    },
+    {
+      "name": "yersece 863x360: HUD %120: a tap changes the instrument and the reach with it",
+      "ok": true,
+      "detail": "Menzil (Ay boyu cisim): izler ~890 milyon km · yüzünü haritalar ~110 milyon km",
+      "wallMs": 48517
+    },
+    {
+      "name": "yersece 863x360: HUD %120: a finger moves the view, two zoom it, the plan stays",
+      "ok": true,
+      "detail": "{\"a\":{\"x\":-51.93647594030831,\"y\":140.57110334498603,\"z\":261.335599655754},\"b\":{\"x\":-52.07785822530315,\"y\":140.45799774040572,\"z\":261.335599655754},\"c\":{\"x\":-52.38571691169412,\"y\":140.18139447777602,\"z\":470.4040793803572}}",
+      "wallMs": 52488
+    },
+    {
+      "name": "yersece 863x360: HUD %120: cancelled, no fan is left",
+      "ok": true,
+      "detail": "",
+      "wallMs": 53529
+    },
+    {
+      "name": "yersece 863x360: every layer and distance draws with \"Faaliyet\" on",
+      "ok": true,
+      "detail": "[[\"surface\",0.7,3,0],[\"surface\",0.2,3,0],[\"surface\",0.05,3,0],[\"underground\",0.7,0,0],[\"underground\",0.2,0,0],[\"underground\",0.05,0,0],[\"orbit\",0.7,0,0],[\"orbit\",0.2,0,0],[\"orbit\",0.05,0,0]]",
+      "wallMs": 60121
+    },
+    {
+      "name": "yersece 863x360: a long press on a \"?\" reads its last look",
+      "ok": true,
+      "detail": "[{\"x\":456.00000000000017,\"y\":210.8000000000011,\"bodyId\":6,\"owner\":21,\"fresh\":false,\"list\":[{\"key\":\"s6:35:1\",\"bodyId\":6,\"sector\":35,\"site\":{\"sector\":35,\"slot\":1,\"width\":1,\"family\":\"science\",\"owner\":21,\"tick\":0}}]},\"✕ Araştırma yapısı · son bilinen Sahibi: Borea (o sırada) Yer: Home · s35 Son gözlem: Gün 1 · 00:00 (3 sa önce) Görüş dışında: mevcut durum bilinmiyor.\"]",
+      "wallMs": 62306
+    },
+    {
+      "name": "yersece 863x360: no page error",
+      "ok": true,
+      "detail": "",
+      "wallMs": 62307
+    },
+    {
+      "name": "yersece 640x360: HUD %70: the card of the plan stays on the screen and nothing runs out of it",
+      "ok": true,
+      "detail": "{\"card\":[410,38,606,324],\"inside\":true,\"over\":0,\"small\":[22,22]}",
+      "wallMs": 78247
+    },
+    {
+      "name": "yersece 640x360: HUD %70: a tap changes the instrument and the reach with it",
+      "ok": true,
+      "detail": "Menzil (Ay boyu cisim): izler ~890 milyon km · yüzünü haritalar ~110 milyon km",
+      "wallMs": 79694
+    },
+    {
+      "name": "yersece 640x360: HUD %70: a finger moves the view, two zoom it, the plan stays",
+      "ok": true,
+      "detail": "{\"a\":{\"x\":-49.660927204317446,\"y\":151.21435567890416,\"z\":229.43139976355266},\"b\":{\"x\":-49.60805073995684,\"y\":151.0141510132171,\"z\":229.43139976355266},\"c\":{\"x\":-49.500816978326704,\"y\":150.77899843321265,\"z\":412.97651957439484}}",
+      "wallMs": 84897
+    },
+    {
+      "name": "yersece 640x360: HUD %70: cancelled, no fan is left",
+      "ok": true,
+      "detail": "",
+      "wallMs": 86115
+    },
+    {
+      "name": "yersece 640x360: HUD %100: the card of the plan stays on the screen and nothing runs out of it",
+      "ok": true,
+      "detail": "{\"card\":[326,54,606,308],\"inside\":true,\"over\":0,\"small\":[32,32]}",
+      "wallMs": 90153
+    },
+    {
+      "name": "yersece 640x360: HUD %100: a tap changes the instrument and the reach with it",
+      "ok": true,
+      "detail": "Menzil (Ay boyu cisim): izler ~890 milyon km · yüzünü haritalar ~110 milyon km",
+      "wallMs": 90941
+    },
+    {
+      "name": "yersece 640x360: HUD %100: a finger moves the view, two zoom it, the plan stays",
+      "ok": true,
+      "detail": "{\"a\":{\"x\":-49.64381859661887,\"y\":151.5841682413919,\"z\":169.2899298679872},\"b\":{\"x\":-49.56255195234016,\"y\":151.31366976981013,\"z\":169.2899298679872},\"c\":{\"x\":-49.419694565023164,\"y\":150.99386182801422,\"z\":304.721873762377}}",
+      "wallMs": 93447
+    },
+    {
+      "name": "yersece 640x360: HUD %100: cancelled, no fan is left",
+      "ok": true,
+      "detail": "",
+      "wallMs": 94526
+    },
+    {
+      "name": "yersece 640x360: HUD %120: the card of the plan stays on the screen and nothing runs out of it",
+      "ok": true,
+      "detail": "{\"card\":[318,65,599,298],\"inside\":true,\"over\":0,\"small\":[38,38]}",
+      "wallMs": 98159
+    },
+    {
+      "name": "yersece 640x360: HUD %120: a tap changes the instrument and the reach with it",
+      "ok": true,
+      "detail": "Menzil (Ay boyu cisim): izler ~890 milyon km · yüzünü haritalar ~110 milyon km",
+      "wallMs": 98930
+    },
+    {
+      "name": "yersece 640x360: HUD %120: a finger moves the view, two zoom it, the plan stays",
+      "ok": true,
+      "detail": "{\"a\":{\"x\":-49.60757676571115,\"y\":151.64423445818306,\"z\":158.29868949806092},\"b\":{\"x\":-49.51954208790613,\"y\":151.35536009612875,\"z\":158.29868949806092},\"c\":{\"x\":-49.36741681750765,\"y\":151.0130566007651,\"z\":284.9376410965097}}",
+      "wallMs": 101541
+    },
+    {
+      "name": "yersece 640x360: HUD %120: cancelled, no fan is left",
+      "ok": true,
+      "detail": "",
+      "wallMs": 102332
+    },
+    {
+      "name": "yersece 640x360: every layer and distance draws with \"Faaliyet\" on",
+      "ok": true,
+      "detail": "[[\"surface\",0.7,3,0],[\"surface\",0.2,3,0],[\"surface\",0.05,3,0],[\"underground\",0.7,0,0],[\"underground\",0.2,0,0],[\"underground\",0.05,0,0],[\"orbit\",0.7,0,0],[\"orbit\",0.2,0,0],[\"orbit\",0.05,0,0]]",
+      "wallMs": 108265
+    },
+    {
+      "name": "yersece 640x360: a long press on a \"?\" reads its last look",
+      "ok": true,
+      "detail": "[{\"x\":344.4999999999992,\"y\":145.34343650663072,\"bodyId\":6,\"owner\":21,\"fresh\":false,\"list\":[{\"key\":\"s6:0:1\",\"bodyId\":6,\"sector\":0,\"site\":{\"sector\":0,\"slot\":1,\"width\":1,\"family\":\"science\",\"owner\":21,\"tick\":0}}]},\"✕ Araştırma yapısı · son bilinen Sahibi: Borea (o sırada) Yer: Home · s0 Son gözlem: Gün 1 · 00:00 (3 sa önce) Görüş dışında: mevcut durum bilinmiyor.\"]",
+      "wallMs": 110164
+    },
+    {
+      "name": "yersece 640x360: no page error",
+      "ok": true,
+      "detail": "",
+      "wallMs": 110164
+    }
+  ],
+  "images": [
+    {
+      "file": "yersece-y10-hud-70-863x360.png",
+      "wallMs": 21817,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 5,
+      "seed": "k1-flow",
+      "zoom": 365.71896063200444,
+      "hud": 70,
+      "activity": false,
+      "selection": {
+        "kind": "sector",
+        "bodyId": 6,
+        "index": 2,
+        "frac": 0.9200000229278515
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "yersece-y10-hud-120-863x360.png",
+      "wallMs": 49597,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 5,
+      "seed": "k1-flow",
+      "zoom": 261.335599655754,
+      "hud": 120,
+      "activity": false,
+      "selection": {
+        "kind": "sector",
+        "bodyId": 6,
+        "index": 2,
+        "frac": 0.9200000236135395
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "yersece-y10-hud-70-640x360.png",
+      "wallMs": 81943,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 3,
+      "seed": "k1-flow",
+      "zoom": 229.43139976355266,
+      "hud": 70,
+      "activity": false,
+      "selection": {
+        "kind": "sector",
+        "bodyId": 6,
+        "index": 14,
+        "frac": 0.920000015999328
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "yersece-y10-hud-120-640x360.png",
+      "wallMs": 99846,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 3,
+      "seed": "k1-flow",
+      "zoom": 158.29868949806092,
+      "hud": 120,
+      "activity": false,
+      "selection": {
+        "kind": "sector",
+        "bodyId": 6,
+        "index": 14,
+        "frac": 0.9200000166622644
+      },
+      "panels": [
+        "card"
+      ]
+    }
+  ],
+  "wallMs": 110241
+}
