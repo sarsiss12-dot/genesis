@@ -790,7 +790,8 @@ export function usualLoad(state: GameState, st: PoliticalState, to: Body, job: J
   const camps = campsOf(to, st.id);
   const grow = s.people > 0 ? Math.max(1, (camps?.beds ?? 0) / s.people) : 1;
   const last = (day: number) => day * grow * span;
-  const gap = (room: number, have: number) => Math.max(0, Math.floor((room - have) / 100) * 100);
+  // To a moon a ship goes when it is worth a hundred; once a year the last fifty that are short go along.
+  const gap = (room: number, have: number) => Math.max(0, span ? Math.ceil((room - have) / 50) * 50 : Math.floor((room - have) / 100) * 100);
   let left = holdKg;
   const cargo: MaterialMap = {};
   // Life first, at most half the hold; then goods; then the rest of the rations.

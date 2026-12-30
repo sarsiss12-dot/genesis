@@ -426,6 +426,13 @@ describe('a supply that has to last for a year', () => {
     const early = usualLoad(w.S, w.st, to, 'supply', 'biological', 10_000, w.body, 120);
     const eaten = supplyOf(w.S, w.st, to, w.st.life!.colonies.at(-1)!).food.day * (8 / 3) * 120;
     expect(Math.abs(early.food - now.food - eaten)).toBeLessThanOrEqual(100);
+    // Sixty portions short are packed, not rounded away: the next chance is a year off.
+    const far = w.st.life!.colonies.at(-1)!;
+    const need = supplyOf(w.S, w.st, to, far).food.day * (8 / 3) * (days + laneD(w.body, to).way);
+    far.food = Math.floor(need) - 60;
+    const last = usualLoad(w.S, w.st, to, 'supply', 'mechanical', 10_000, w.body).food;
+    expect([50, 100]).toContain(last);
+    far.food = 1600;
     // A grown ship takes its own month along for a way that comes out longer; a machine eats nothing.
     const mech = usualLoad(w.S, w.st, to, 'supply', 'mechanical', 10_000, w.body);
     expect([now.food - mech.food, now.liquid - mech.liquid]).toEqual([180, 36]);

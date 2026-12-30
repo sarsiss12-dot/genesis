@@ -273,6 +273,7 @@ describe('KOLONİ-1 natural settlements', () => {
         if (fleet && follow && !follow.left && !near(follow.to) && h % 240 === 0 && colonyOf(st, follow.to.id) && !st.voyages?.some((v) => v.job === 'supply')) {
           const trip = usualTrip(S, st, body, follow.to, 'supply', style);
           if (typeof trip === 'string') wait(`fleet: ${trip}`);
+          else if (!trip.load.food && !trip.load.liquid && !pairs(trip.load.cargo).length) wait('fleet: nothing is short until the window after this one');
           else if (trip.fit.waitH <= 120 * 24) follow = { to: follow.to, left: ships(h, follow.to, 'supply', trip), bp: null, load: null };
         }
         // For settlers on another planet the first supplies are made ready for the same window.
