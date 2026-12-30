@@ -1040,6 +1040,13 @@ Prompt: [prompts/F6.3-CONTINUE.md](prompts/F6.3-CONTINUE.md) (bağlayıcı; önc
 - Durum: KISMEN
 - verify 430/430, UI e2e (bkz. rapor), M1/M6/M7, gerçek v11 kayıt fikstürü (F6.2 kodundan), A/B 6 senaryo × 3, 12 oyun görüntüsü, rapor. Gerçek Android cihaz KOŞULMADI (K1 kapısı kullanıcıda).
 
+## GENESIS QUALITY AUDIT — bağımsız planlama kabulü (P0/P1)
+- Denetim teslim HEAD `f739b14fe5243b7b2ce005e778d209df4dc0196c`, [kabul incelemesi](reviews/GENESIS-QUALITY-AUDIT-KABUL.md), [kalite planı](design/GENESIS-QUALITY-ROADMAP.md). Kod uygulaması değil; 93 hedef Vitest ve 477 Chromium doğrulandı. 175 ana kimlik ve Save32/protokol29 korunur.
+- **QUALITY-1 BEKLİYOR, sıradaki aday:** P0.1 mobil panel hit test/geri/scroll, P0.2 pregame ve ilk inşa hedef/maliyet/eksik nedeni; mevcut veri, doğal küçük/büyük başlangıç, gerçek oyuncu kabulü açık.
+- **QUALITY-2 BEKLİYOR:** P0.3/P0.4 yetkili envanter, Faaliyet'te her bilinen yapının sayılabilir temsili, seçili öncelik, F6.3-CLOSE simgeler, yakın/orta/uzak ve grup sayımı, maden/optik/fog ve ayrı render/tick ölçüsü. Q1 katman sözleşmesi.
+- **AG-03 BEKLİYOR:** önce gerçek oyunda orijinal AG-01'e yaklaşan maden/gözlemevi × mekanik/biyoorganik dilimi; şematik audit mockup'ı sanat onayı değil. Sonra dünya/ekoloji/strata/ışık/modül/inşa/donanım; Q2 render koordine.
+- **QUALITY-3 BEKLİYOR:** ekonomi-bilim-ilk keşif-uzay karar döngüsü, hafif alaşım, yerel stok, rota ve koloni yaşam riski, yıllık pencere profili; Q1/2. UZAY-LOJİSTİK-1 bu kapılara bağlı ertelenmiş aday, kapsamı ve sonraki istasyon/koloni işleri korunur. AG-03 tam katalogdan bağımsız yeniden onay. Saha gerçek Android, MP/PWA, yeni oyuncu ve diğer tarayıcılar açık. Yeni prompt/uygulama yok.
+
 ## KOLONİ-1.1 — Fiziksel muhasebe, hedef odaklı sefer, koloni kabulü (P0)
 Prompt: [prompts/KOLONI-1-1.md](prompts/KOLONI-1-1.md). Taban `5047a61`; test edilen oyun kodu `e797ee7`; rapor [reports/KOLONI-1-1](reports/KOLONI-1-1.md). Dal `claude/koloni-1-1`. Main merge/deploy yok. K11-01..04 plan takibi içindir, eski kimliklerin yerine geçmez; 175 başlık ve tablo durumları korunur.
 
@@ -1047,7 +1054,7 @@ Prompt: [prompts/KOLONI-1-1.md](prompts/KOLONI-1-1.md). Taban `5047a61`; test ed
 - **K11-02 hedefe dokun, işi seç — TAMAMLANDI, emülasyon** (`4800893`, DEC-0154). Dayanağı: KOL-05, UZA1-01, YERSEC-04. Gerçek yeni oyuncu KOŞULMADI. Kanıt: `tests/koloni11b.test.ts`, `gor` ve `gornat` arayüz bölümleri.
 - **K11-03 yaşam, pencere, genişleme — TAMAMLANDI, emülasyon** (`446ff27` – `942b8b5`, DEC-0155 – DEC-0157). Dayanağı: KOL-03, K11-01. Kanıt: `tests/koloni11c.test.ts`, `yas` arayüz bölümü, `bench/koloni1-1/natural/`. **KOL-03 KISMEN kalır:** kendi kendine yeten koloni kanıtlanmadı.
 - **K11-04 regresyon ve kabul — TAMAMLANDI, emülasyon**. Dayanağı: K11-01..03. Kanıt: TR-070, `bench/koloni1-1/`.
-- **Planlama kabulü:** [KOLONİ-1.1 bağımsız inceleme](reviews/KOLONI-1-1.md); K11-01..04 emülasyon kabulü, gerçek saha bekler, KOL-03 KISMEN. **Sonraki geliştirme paketi: UZAY-LOJİSTİK-1**, yalnız kullanıcı onayıyla. Bağımlılığı: K11-01 kilogram defteri, K11-03 pencere hesabı. İlk dilim kontrollü tekrarlı koloni ikmali ve karakol cevher taşıma; sonra tekrar kullanılabilir kargo, tanker/çekici/tahliye ve kurtarma. Biyoorganik erişim/denge (KI-0088), pencere takılması ve saha kabulü izlenir; yerel bağımsız koloni gelişimi, sonra YÖRÜNGE-ALTYAPI-1. Terk kuralı kullanıcı kararı bekler, yeni prompt yok.
+- **Planlama kabulü:** [KOLONİ-1.1 bağımsız inceleme](reviews/KOLONI-1-1.md); K11-01..04 emülasyon kabulü, gerçek saha bekler, KOL-03 KISMEN. **Önceki sıradaki aday: UZAY-LOJİSTİK-1** (kalite denetimi sonrası Q1–3 bağımlılıklarıyla ertelendi), yalnız kullanıcı onayıyla. Bağımlılığı: K11-01 kilogram defteri, K11-03 pencere hesabı. İlk dilim kontrollü tekrarlı koloni ikmali ve karakol cevher taşıma; sonra tekrar kullanılabilir kargo, tanker/çekici/tahliye ve kurtarma. Biyoorganik erişim/denge (KI-0088), pencere takılması ve saha kabulü izlenir; yerel bağımsız koloni gelişimi, sonra YÖRÜNGE-ALTYAPI-1. Terk kuralı kullanıcı kararı bekler, yeni prompt yok.
 
 ## KOLONİ-1 — Fiziksel kolonizasyon, ilk yerleşim, kalıcı maden karakolu (P0)
 Prompt: [prompts/KOLONI-1.md](prompts/KOLONI-1.md). Taban `1740488`; test edilen oyun kodu `74980d5`; rapor [reports/KOLONI-1](reports/KOLONI-1.md). Dal `claude/koloni-1`. Main merge/deploy yok. KOL-01..05 plan takibi içindir, eski kimliklerin yerine geçmez; 175 başlık ve tablo durumları korunur.
