@@ -1,0 +1,553 @@
+{
+  "part": "gornat",
+  "revision": "db0bdf679bb347b396bf1782539a0666331c577f",
+  "chromium": "156.0.8078.79",
+  "checks": [
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: an ordinary start: no craft, no voyage, no research for it",
+      "ok": true,
+      "detail": "{\"craft\":0,\"voyages\":0,\"tech\":false}",
+      "wallMs": 11247
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: an ordinary start: no craft, no voyage, no research for it",
+      "ok": true,
+      "detail": "{\"craft\":0,\"voyages\":0,\"tech\":false}",
+      "wallMs": 16952
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: before its orbit is measured only that is said",
+      "ok": true,
+      "detail": "◉ Sonda gönder 🔒 yörüngesi ölçülmedi: gözlemevi ölçmeli Gözle ›",
+      "wallMs": 21448
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: before its orbit is measured only that is said",
+      "ok": true,
+      "detail": "◉ Sonda gönder 🔒 yörüngesi ölçülmedi: gözlemevi ölçmeli Gözle ›",
+      "wallMs": 26609
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: an orbit that cannot be measured yet names the technology for it",
+      "ok": true,
+      "detail": "◉ Sonda gönder🔒 yörüngesi ölçülmedi: Göksel ölçüm ve takip araştırılmalı Araştır ›",
+      "wallMs": 27824
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: measured, its card lists the jobs and what each lacks",
+      "ok": true,
+      "detail": "◉ Sonda gönder🔒 Basit fırlatma araştırması araştırılmalı Araştır ›⤓ Yüzeye iniş🔒 Basit fırlatma araştırması araştırılmalı Araştır ›⌂ Koloni kur🔒 Basit fırlatma araştırması araştırılmalı Araştır ›⛏ Maden karakolu kur🔒 Basit fırlatma araştırması araştırılmalı Araştır › {\"now\":341,\"taps\":3,\"first\":50,\"observatory\":124,\"seen\":124,\"measured\":341,\"celestial\":244,\"sky\":[{\"level\":3,\"progress\":0,\"seen\":20460},{\"target\":7},20469,{\"kind\":\"body\",\"bodyId\":7}]}",
+      "wallMs": 32833
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: an orbit that cannot be measured yet names the technology for it",
+      "ok": true,
+      "detail": "◉ Sonda gönder🔒 yörüngesi ölçülmedi: Göksel ölçüm ve takip araştırılmalı Araştır ›",
+      "wallMs": 32920
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: one tap from there is the research itself",
+      "ok": true,
+      "detail": "‹ Harita ARAŞTIRMA 838 +1,5/sa 840 +1,5/sa 871 +23,5/sa Uzay 2/15 Gezegen 3/19 Yaşam ve İleri Bilimler 2/8 Tümü Araştırılabilir Sürüyor / kuyrukta Biliniyor Kil",
+      "wallMs": 33532
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: measured, its card lists the jobs and what each lacks",
+      "ok": true,
+      "detail": "◉ Sonda gönder🔒 Basit fırlatma araştırması araştırılmalı Araştır ›⤓ Yüzeye iniş🔒 Basit fırlatma araştırması araştırılmalı Araştır ›⌂ Koloni kur🔒 Basit fırlatma araştırması araştırılmalı Araştır ›⛏ Maden karakolu kur🔒 Basit fırlatma araştırması araştırılmalı Araştır › {\"now\":413,\"taps\":3,\"first\":181,\"observatory\":223,\"seen\":223,\"measured\":413,\"celestial\":319,\"sky\":[{\"level\":3,\"progress\":0,\"seen\":24780},{\"target\":7},24792,{\"kind\":\"body\",\"bodyId\":7}]}",
+      "wallMs": 39747
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: one tap from there is the research itself",
+      "ok": true,
+      "detail": "‹ Harita ARAŞTIRMA Biyolojik 853 +1,5/sa Teknik 839 +1,5/sa Uzaysal 872 +32,5/sa Uzay 2/15 Gezegen 3/19 Yaşam ve İleri Bilimler 3/8 Tümü Araştırılabilir Sürüyor",
+      "wallMs": 41100
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: target and job are filled in",
+      "ok": true,
+      "detail": "◉ Yörünge keşfi · Home I",
+      "wallMs": 41996
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: target and job are filled in",
+      "ok": true,
+      "detail": "◉ Yörünge keşfi · Home I",
+      "wallMs": 48025
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: what builds and launches it was ordered from the same card",
+      "ok": true,
+      "detail": "{\"now\":579,\"taps\":6,\"first\":50,\"observatory\":124,\"seen\":124,\"measured\":341,\"celestial\":244,\"sky\":[{\"level\":3,\"progress\":0,\"seen\":20460},{\"target\":7},20469,{\"kind\":\"body\",\"bodyId\":7}],\"launch\":412,\"orbit\":433,\"works\":579}",
+      "wallMs": 49746
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: the plan: craft, way, propellant left, power, price, works and pad, one way",
+      "ok": true,
+      "detail": "✓ Yörünge sondası · yol ~14 sa · yörüngede 145 kg itici kalır Elektrik: 5.000 Wh pil, güneşte 600 W, kullanım 6 W: yolda kendini besler Tek yön: sonda orada yörüngede kalır. Kalkışta ağırlık: gemi 2,53 t · itici 40 t · ambar 0 kg Yapım: s0 tesisi Kalkış: s0 rampası Sonda (950 iş-saat, 40 t itici): 4 yapısal alaşım6 bileşen1 iletken tel Dönüşü olmayan yolu ve kayıp riskini onaylıyorum",
+      "wallMs": 51107
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: nothing starts before it is agreed to",
+      "ok": true,
+      "detail": "",
+      "wallMs": 52209
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: one order stands for the whole trip",
+      "ok": true,
+      "detail": "[{\"job\":\"orbit\",\"to\":7}]",
+      "wallMs": 53603
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: the screen turns to its steps",
+      "ok": true,
+      "detail": "Yapım Hazırlık Kalkış Yol Yörünge",
+      "wallMs": 53852
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: from the works one tap is back at the task",
+      "ok": true,
+      "detail": "◉ Yörünge keşfi · Home I Yapım Hazırlık Kalkış Yol Yörünge ▸ araç yapımı başlıyor insansız, yüksüz Seferi bırak Hedef ›",
+      "wallMs": 56510
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: what builds and launches it was ordered from the same card",
+      "ok": true,
+      "detail": "{\"now\":637,\"taps\":6,\"first\":181,\"observatory\":223,\"seen\":223,\"measured\":413,\"celestial\":319,\"sky\":[{\"level\":3,\"progress\":0,\"seen\":24780},{\"target\":7},24792,{\"kind\":\"body\",\"bodyId\":7}],\"launch\":469,\"orbit\":490,\"works\":637}",
+      "wallMs": 56644
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: the flight card names the task and leads to it",
+      "ok": true,
+      "detail": "◉ Yörünge keşfi · Home I › ▸ kalkışta",
+      "wallMs": 57628
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: the plan: craft, way, propellant left, power, price, works and pad, one way",
+      "ok": true,
+      "detail": "✓ Yörünge sondası · yol ~14 sa · yörüngede 1.539 kg itici kalır Elektrik: 6.000 Wh pil, güneşte 380 W, kullanım 9 W: yolda kendini besler Tek yön: sonda orada yörüngede kalır. Kalkışta ağırlık: gemi 4,72 t · itici 112 t · kabin kumanyası 1,44 t · ambar 0 kg Yapım: s4 tesisi Kalkış: s0 rampası Sonda (1.630 iş-saat, 112 t itici): 22 endüstriyel biyokütle2 silikat (taş)1 bileşen1 karbon Dönüşü olmayan yolu ve kayıp riskini onaylıyorum",
+      "wallMs": 58341
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: nothing starts before it is agreed to",
+      "ok": true,
+      "detail": "",
+      "wallMs": 59256
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: its end is told",
+      "ok": true,
+      "detail": "GÖREV BİTTİ Yörünge keşfi · Home I Hedefe dönüp sıradaki işi seçebilirsiniz. Hedefe git ›",
+      "wallMs": 59327
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: one order stands for the whole trip",
+      "ok": true,
+      "detail": "[{\"job\":\"orbit\",\"to\":7}]",
+      "wallMs": 60408
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: the screen turns to its steps",
+      "ok": true,
+      "detail": "Yapım Hazırlık Kalkış Yol Yörünge",
+      "wallMs": 60546
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: the moon's card shows the craft there and what comes next",
+      "ok": true,
+      "detail": "Yörünge keşfi sondası 1 › yörüngede ◉ Yörünge keşfi yörüngedeki aracınız haritalıyor (22/32 karo): yenisi gerekmez ⤓ Yüzeye iniş insansız iner, çevresini keşfeder; dönmez ⌂ Koloni kur 🔒 Deneysel biyoloji araştırılmalı Araştır › ⛏ Maden karakolu kur 🔒 Deneysel biyoloji araştırılmalı Araştır ›",
+      "wallMs": 61041
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: one probe was built for it, no more",
+      "ok": true,
+      "detail": "{\"flying\":1,\"yard\":0,\"log\":{\"now\":601,\"taps\":11,\"first\":50,\"observatory\":124,\"seen\":124,\"measured\":341,\"celestial\":244,\"sky\":[{\"level\":3,\"progress\":0,\"seen\":20460},{\"target\":7},20469,{\"kind\":\"body\",\"bodyId\":7}],\"launch\":412,\"orbit\":433,\"works\":579,\"building\":580,\"up\":587,\"there\":601,\"mapped\":601}}",
+      "wallMs": 61320
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: no page error",
+      "ok": true,
+      "detail": "",
+      "wallMs": 61320
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: from the works one tap is back at the task",
+      "ok": true,
+      "detail": "◉ Yörünge keşfi · Home I Yapım Hazırlık Kalkış Yol Yörünge ▸ araç yapımı başlıyor insansız, yüksüz Seferi bırak Hedef ›",
+      "wallMs": 62456
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: the flight card names the task and leads to it",
+      "ok": true,
+      "detail": "◉ Yörünge keşfi · Home I › ▸ kalkışta",
+      "wallMs": 65145
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: its end is told",
+      "ok": true,
+      "detail": "GÖREV BİTTİ Yörünge keşfi · Home I Hedefe dönüp sıradaki işi seçebilirsiniz. Hedefe git ›",
+      "wallMs": 66398
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: the moon's card shows the craft there and what comes next",
+      "ok": true,
+      "detail": "Yörünge keşfi sondası 5 › yörüngede ◉ Yörünge keşfi yörüngedeki aracınız haritalıyor (29/32 karo): yenisi gerekmez ⤓ Yüzeye iniş insansız iner, çevresini keşfeder; dönmez ⌂ Koloni kur 🔒 Deneysel biyoloji araştırılmalı Araştır › ⛏ Maden karakolu kur 🔒 Deneysel biyoloji araştırılmalı Araştır ›",
+      "wallMs": 67955
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: one probe was built for it, no more",
+      "ok": true,
+      "detail": "{\"flying\":1,\"yard\":0,\"log\":{\"now\":723,\"taps\":11,\"first\":181,\"observatory\":223,\"seen\":223,\"measured\":413,\"celestial\":319,\"sky\":[{\"level\":3,\"progress\":0,\"seen\":24780},{\"target\":7},24792,{\"kind\":\"body\",\"bodyId\":7}],\"launch\":469,\"orbit\":490,\"works\":637,\"building\":638,\"up\":707,\"there\":723,\"mapped\":723}}",
+      "wallMs": 68249
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: no page error",
+      "ok": true,
+      "detail": "",
+      "wallMs": 68249
+    }
+  ],
+  "images": [
+    {
+      "file": "gornat-t1-unmeasured-640.png",
+      "wallMs": 21698,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 7447,
+      "seed": "s11",
+      "zoom": 28.672566371681416,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "body",
+        "bodyId": 7
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "gornat-t1-unmeasured-1280.png",
+      "wallMs": 26997,
+      "viewport": [
+        1280,
+        720,
+        1
+      ],
+      "tick": 13390,
+      "seed": "s11",
+      "zoom": 57.34513274336283,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "body",
+        "bodyId": 7
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "gornat-t2-locked-640.png",
+      "wallMs": 33094,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 20469,
+      "seed": "s11",
+      "zoom": 28.672566371681416,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "body",
+        "bodyId": 7
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "gornat-t2-locked-1280.png",
+      "wallMs": 40421,
+      "viewport": [
+        1280,
+        720,
+        1
+      ],
+      "tick": 24792,
+      "seed": "s11",
+      "zoom": 57.34513274336283,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "body",
+        "bodyId": 7
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "gornat-t3-task-640.png",
+      "wallMs": 42434,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 25991,
+      "seed": "s11",
+      "zoom": 28.672566371681416,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "body",
+        "bodyId": 7
+      },
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "gornat-t3-task-1280.png",
+      "wallMs": 48449,
+      "viewport": [
+        1280,
+        720,
+        1
+      ],
+      "tick": 29414,
+      "seed": "s11",
+      "zoom": 57.34513274336283,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "body",
+        "bodyId": 7
+      },
+      "panels": [
+        "module-panel",
+        "card"
+      ]
+    },
+    {
+      "file": "gornat-t4-plan-640.png",
+      "wallMs": 52151,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 34752,
+      "seed": "s11",
+      "zoom": 28.672566371681416,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "body",
+        "bodyId": 7
+      },
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "gornat-t5-building-640.png",
+      "wallMs": 54701,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 34814,
+      "seed": "s11",
+      "zoom": 28.672566371681416,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "body",
+        "bodyId": 7
+      },
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "gornat-t6-flight-640.png",
+      "wallMs": 58015,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 35234,
+      "seed": "s11",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "unit",
+        "unitId": 4080
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "gornat-t4-plan-1280.png",
+      "wallMs": 59226,
+      "viewport": [
+        1280,
+        720,
+        1
+      ],
+      "tick": 38235,
+      "seed": "s11",
+      "zoom": 57.34513274336283,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "body",
+        "bodyId": 7
+      },
+      "panels": [
+        "module-panel",
+        "card"
+      ]
+    },
+    {
+      "file": "gornat-t7-arrived-640.png",
+      "wallMs": 59713,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 36087,
+      "seed": "s11",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "unit",
+        "unitId": 4080
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "gornat-t5-building-1280.png",
+      "wallMs": 61013,
+      "viewport": [
+        1280,
+        720,
+        1
+      ],
+      "tick": 38297,
+      "seed": "s11",
+      "zoom": 57.34513274336283,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "body",
+        "bodyId": 7
+      },
+      "panels": [
+        "module-panel",
+        "card"
+      ]
+    },
+    {
+      "file": "gornat-t8-next-640.png",
+      "wallMs": 61308,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 36087,
+      "seed": "s11",
+      "zoom": 28.672566371681416,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "body",
+        "bodyId": 7
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "gornat-t6-flight-1280.png",
+      "wallMs": 65745,
+      "viewport": [
+        1280,
+        720,
+        1
+      ],
+      "tick": 42437,
+      "seed": "s11",
+      "zoom": 21.6,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "unit",
+        "unitId": 4420
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "gornat-t7-arrived-1280.png",
+      "wallMs": 66940,
+      "viewport": [
+        1280,
+        720,
+        1
+      ],
+      "tick": 43371,
+      "seed": "s11",
+      "zoom": 21.6,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "unit",
+        "unitId": 4420
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "gornat-t8-next-1280.png",
+      "wallMs": 68238,
+      "viewport": [
+        1280,
+        720,
+        1
+      ],
+      "tick": 43371,
+      "seed": "s11",
+      "zoom": 57.34513274336283,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "body",
+        "bodyId": 7
+      },
+      "panels": [
+        "card"
+      ]
+    }
+  ],
+  "wallMs": 68320
+}

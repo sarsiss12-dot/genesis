@@ -1,0 +1,499 @@
+{
+  "part": "kolnat",
+  "revision": "db0bdf679bb347b396bf1782539a0666331c577f",
+  "chromium": "156.0.8078.79",
+  "checks": [
+    {
+      "name": "kolnat 863x360 karasal mekanik: an ordinary start: one colony, no craft, no voyage, no research for it",
+      "ok": true,
+      "detail": "{\"craft\":0,\"places\":1,\"voyages\":0,\"tech\":false}",
+      "wallMs": 11780
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: an ordinary start: one colony, no craft, no voyage, no research for it",
+      "ok": true,
+      "detail": "{\"craft\":0,\"places\":1,\"voyages\":0,\"tech\":false}",
+      "wallMs": 15203
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: the sky card leads to the voyage form with this body chosen",
+      "ok": true,
+      "detail": "⌂ Yerleşim · Home I | Bilinmiyor · uydunuz · 83.140 km",
+      "wallMs": 35892
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: what was not measured is called unknown, and missing technology leads to the tree",
+      "ok": true,
+      "detail": "Bilinmiyor · uydunuz · 83.140 km | Sıcaklığı ve havası ölçülmedi. | Kilitli: Yörünge prensibi araştırılmalı. ⌬ Yörünge prensibi",
+      "wallMs": 36425
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: the sky card leads to the voyage form with this body chosen",
+      "ok": true,
+      "detail": "⌂ Yerleşim · Home I | Bilinmiyor · uydunuz · 83.140 km",
+      "wallMs": 38788
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: what was not measured is called unknown, and missing technology leads to the tree",
+      "ok": true,
+      "detail": "Bilinmiyor · uydunuz · 83.140 km | Sıcaklığı ve havası ölçülmedi. | Kilitli: Deneysel biyoloji araştırılmalı. ⌬ Deneysel biyoloji",
+      "wallMs": 39227
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: the moon is judged from what was measured",
+      "ok": true,
+      "detail": "Kapalı habitatla yaşanır · uydunuz · 83.140 km · Çekim 1,8 m/s² Sıcaklık ~190 K Hava yok Sıvı yüzeyde yok Işık %26 Gece ~33 sa",
+      "wallMs": 56610
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: the way is flown beforehand: ship, hours, reserve, one way",
+      "ok": true,
+      "detail": "✓ Yerleşim gemisi · yol ~12 sa · inişten sonra 3.371 kg itici kalır | Yaşam desteği 225 gün, yol 0,5 gün: yedek 224 gün | Evden: 8 kişi · kabin için 1,6 t besin ve 960 kg sıvı (1.600 kişi-gün; döngü sıvının beşte dördünü geri kazanır) · ambara 200 tayın (200 kg) · 300 kg yaşam sıvısı (100 kişi-gün) · 3 t bileşen | Gemi (4.520 iş-saat, 500 t itici): 31 yapısal alaşım17 bileşen2 iletken tel",
+      "wallMs": 59719
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: it does not start before the risk is agreed to",
+      "ok": true,
+      "detail": "önce riski onaylayın",
+      "wallMs": 59832
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: one order stands for the whole trip",
+      "ok": true,
+      "detail": "{\"id\":4628,\"job\":\"settle\",\"from\":6,\"to\":7,\"bp\":1,\"folk\":8,\"food\":200,\"liquid\":100,\"cargo\":{\"components\":3}}",
+      "wallMs": 61874
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: nothing was founded by the order itself",
+      "ok": true,
+      "detail": "",
+      "wallMs": 61903
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: the card tells what it does now",
+      "ok": true,
+      "detail": "▸ kalkışta",
+      "wallMs": 81092
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: settlers and load are in the ship, not in the books of home",
+      "ok": true,
+      "detail": "{\"folk\":8,\"cargo\":{\"components\":3},\"larder\":{\"food\":200,\"liquid\":100}}",
+      "wallMs": 81117
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: landed is not founded: the tile is nobody's until the kit stands",
+      "ok": true,
+      "detail": "",
+      "wallMs": 82004
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: its card on the ground shows the kit being set up",
+      "ok": true,
+      "detail": "Kit kuruluyor · %4 | Araçta: 8 yolcu · 200 tayın (200 kg) · 300 kg yaşam sıvısı (100 kişi-gün) · 3 t bileşen",
+      "wallMs": 83773
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: people live there; what they have is what was carried",
+      "ok": true,
+      "detail": "{\"far\":{\"people\":8,\"sector\":0,\"camp\":{\"part\":\"s_homekit\",\"n\":1,\"wh\":46900,\"up\":1000,\"wear\":15,\"kg\":0,\"bench\":0,\"wait\":\"bu karoda kazılacak cevher yok\"},\"food\":1648,\"liquid\":1,\"stock\":{\"components\":3},\"health\":920},\"log\":{\"now\":1037,\"first\":50,\"observatory\":124,\"measured\":340,\"orbit\":342,\"exobio\":363,\"read\":533,\"pad\":696,\"built\":719,\"away\":878,\"landed\":891,\"works\":892,\"founded\":915,\"done\":917,\"settled\":1037}}",
+      "wallMs": 87081
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: nobody vanished on the way: births at home aside, all are counted",
+      "ok": true,
+      "detail": "{\"before\":549541,\"now\":575481}",
+      "wallMs": 87119
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: the settlement has a card of its own: people, life support, days of supply, power, depot, work, route",
+      "ok": true,
+      "detail": "⌂ Home I Acil bir ihtiyacı yok Kişi 8 · iş gücü 4 · 8 kapalı yer Yaşam kapalı habitat çalışıyor · sağlık %92 Besin 1,76 t (1.755 tayın) · ~274 gün yeter Sıvı 1,23 t · ~342 gün yeter Enerji batarya 46,9/48 kWh · güneşte doluyor Bakım aşınma %2 Depo 3/80 t · 3 bileşen Kazı s0 kazı: bu karoda kazılacak cevher yok İnşaat iş yok Rota yolda araç yok Karoya git › İkmal gönder… Sonraki ikmal ne zaman? Büyüme: sıradaki adımlar Yerleşim kiti · s0 kazı: bu karoda kazılacak cevher yok Kazıyı durdur Karoyu bırak",
+      "wallMs": 87274
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: the way to the tile shows the local figures of the settlement in the bar",
+      "ok": true,
+      "detail": "{\"local\":{\"body\":7},\"bar\":{\"scope\":\"Kapsam: yerel (Home I) — değiştir\",\"pop\":\"YEREL +0 kW 3 t 1,6k 8 2,9k Gün 44 · 05:13 1×\"}}",
+      "wallMs": 90197
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: no store below zero, no crisis at home",
+      "ok": true,
+      "detail": "{\"now\":1037,\"first\":50,\"observatory\":124,\"measured\":340,\"orbit\":342,\"exobio\":363,\"read\":533,\"pad\":696,\"built\":719,\"away\":878,\"landed\":891,\"works\":892,\"founded\":915,\"done\":917,\"settled\":1037}",
+      "wallMs": 90670
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: no page error",
+      "ok": true,
+      "detail": "",
+      "wallMs": 90670
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: the moon is judged from what was measured",
+      "ok": true,
+      "detail": "Kapalı habitatla yaşanır · uydunuz · 83.140 km · Çekim 1,8 m/s² Sıcaklık ~190 K Hava yok Sıvı yüzeyde yok Işık %26 Gece ~33 sa",
+      "wallMs": 98571
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: the way is flown beforehand: ship, hours, reserve, one way",
+      "ok": true,
+      "detail": "✓ Yerleşim gemisi · yol ~13 sa · inişten sonra 1.608 kg itici kalır | Yaşam desteği 214 gün, yol 0,5 gün: yedek 213 gün | Evden: 8 kişi · kabin için 2,8 t besin ve 1,68 t sıvı (2.800 kişi-gün; döngü sıvının beşte dördünü geri kazanır), canlı gemininki içinde · ambara 200 tayın (200 kg) · 300 kg yaşam sıvısı (100 kişi-gün) · 1 t endüstriyel biyokütle | Gemi (5.280 iş-saat, 520 t itici): 78 endüstriyel biyokütle9 karbon2 bileşen5 silikat (taş)",
+      "wallMs": 101284
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: it does not start before the risk is agreed to",
+      "ok": true,
+      "detail": "önce riski onaylayın",
+      "wallMs": 101311
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: one order stands for the whole trip",
+      "ok": true,
+      "detail": "{\"id\":8778,\"job\":\"settle\",\"from\":6,\"to\":7,\"bp\":1,\"folk\":8,\"food\":200,\"liquid\":100,\"cargo\":{\"biomass\":1}}",
+      "wallMs": 103177
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: nothing was founded by the order itself",
+      "ok": true,
+      "detail": "",
+      "wallMs": 103183
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: the card tells what it does now",
+      "ok": true,
+      "detail": "▸ kalkışta",
+      "wallMs": 137131
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: settlers and load are in the ship, not in the books of home",
+      "ok": true,
+      "detail": "{\"folk\":8,\"cargo\":{\"biomass\":1},\"larder\":{\"food\":200,\"liquid\":100}}",
+      "wallMs": 137184
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: landed is not founded: the tile is nobody's until the kit stands",
+      "ok": true,
+      "detail": "",
+      "wallMs": 138478
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: its card on the ground shows the kit being set up",
+      "ok": true,
+      "detail": "Kit kuruluyor · %2 | Araçta: 8 yolcu · 200 tayın (200 kg) · 300 kg yaşam sıvısı (100 kişi-gün) · 1 t endüstriyel biyokütle",
+      "wallMs": 139989
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: people live there; what they have is what was carried",
+      "ok": true,
+      "detail": "{\"far\":{\"people\":8,\"sector\":0,\"camp\":{\"part\":\"o_seedkit\",\"n\":1,\"wh\":31280,\"up\":1000,\"wear\":15,\"kg\":0,\"bench\":0,\"wait\":\"bu karoda kazılacak cevher yok\"},\"food\":1648,\"liquid\":1,\"stock\":{\"biomass\":1},\"health\":920},\"log\":{\"now\":2643,\"first\":181,\"observatory\":222,\"measured\":369,\"orbit\":369,\"exobio\":389,\"read\":1770,\"pad\":1928,\"built\":1964,\"away\":2432,\"landed\":2472,\"works\":2472,\"founded\":2521,\"done\":2523,\"settled\":2643}}",
+      "wallMs": 144974
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: nobody vanished on the way: births at home aside, all are counted",
+      "ok": true,
+      "detail": "{\"before\":618300,\"now\":645308}",
+      "wallMs": 145008
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: the settlement has a card of its own: people, life support, days of supply, power, depot, work, route",
+      "ok": true,
+      "detail": "⌂ Home I Acil bir ihtiyacı yok Kişi 8 · iş gücü 4 · 8 kapalı yer Yaşam kapalı habitat çalışıyor · sağlık %92 Besin 1,75 t (1.748 tayın) · ~397 gün yeter Sıvı 1,22 t · ~253 gün yeter Enerji batarya 31,3/32 kWh · güneşte doluyor Bakım aşınma %2 Depo 1/80 t · 1 endüstriyel biyokütle Kazı s0 kazı: bu karoda kazılacak cevher yok İnşaat iş yok Eksik 1 t endüstriyel biyokütle Rota yolda araç yok Karoya git › İkmal gönder… Sonraki ikmal ne zaman? Büyüme: sıradaki adımlar Habitat tohumu · s0 kazı: bu karoda kazılacak cevher yok Kazıyı durdur Karoyu bırak",
+      "wallMs": 145105
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: the way to the tile shows the local figures of the settlement in the bar",
+      "ok": true,
+      "detail": "{\"local\":{\"body\":7},\"bar\":{\"scope\":\"Kapsam: yerel (Home I) — değiştir\",\"pop\":\"YEREL +0 kW 1 t 1,6k 8 3,8k Gün 111 · 03:12 1×\"}}",
+      "wallMs": 147802
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: no store below zero, no crisis at home",
+      "ok": true,
+      "detail": "{\"now\":2643,\"first\":181,\"observatory\":222,\"measured\":369,\"orbit\":369,\"exobio\":389,\"read\":1770,\"pad\":1928,\"built\":1964,\"away\":2432,\"landed\":2472,\"works\":2472,\"founded\":2521,\"done\":2523,\"settled\":2643}",
+      "wallMs": 148229
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: no page error",
+      "ok": true,
+      "detail": "",
+      "wallMs": 148230
+    }
+  ],
+  "images": [
+    {
+      "file": "kolnat-n1-early-863x360.png",
+      "wallMs": 37095,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 20408,
+      "seed": "s11",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "kolnat-n1-early-640x360.png",
+      "wallMs": 39620,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 22147,
+      "seed": "s11",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "kolnat-n2-target-863x360.png",
+      "wallMs": 57409,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 41771,
+      "seed": "s11",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "kolnat-n3-plan-863x360.png",
+      "wallMs": 60683,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 41771,
+      "seed": "s11",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "kolnat-n4-under-way-863x360.png",
+      "wallMs": 80784,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 52693,
+      "seed": "s11",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "kolnat-n5-setting-up-863x360.png",
+      "wallMs": 84119,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 53533,
+      "seed": "s11",
+      "zoom": 28.672566371681416,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "unit",
+        "unitId": 5498
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "kolnat-n6-colony-card-863x360.png",
+      "wallMs": 87796,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 62233,
+      "seed": "s11",
+      "zoom": 28.672566371681416,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "unit",
+        "unitId": 5498
+      },
+      "panels": [
+        "module-panel",
+        "card"
+      ]
+    },
+    {
+      "file": "kolnat-n7-ground-863x360.png",
+      "wallMs": 90606,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 62233,
+      "seed": "s11",
+      "zoom": 225.3521318115332,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "sector",
+        "bodyId": 7,
+        "index": 0
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "kolnat-n2-target-640x360.png",
+      "wallMs": 98834,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 115690,
+      "seed": "s11",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "kolnat-n3-plan-640x360.png",
+      "wallMs": 102015,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 115690,
+      "seed": "s11",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "kolnat-n4-under-way-640x360.png",
+      "wallMs": 137034,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 145932,
+      "seed": "s11",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "kolnat-n5-setting-up-640x360.png",
+      "wallMs": 140394,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 148332,
+      "seed": "s11",
+      "zoom": 28.672566371681416,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "unit",
+        "unitId": 9419
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "kolnat-n6-colony-card-640x360.png",
+      "wallMs": 145407,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 158592,
+      "seed": "s11",
+      "zoom": 28.672566371681416,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "unit",
+        "unitId": 9419
+      },
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "kolnat-n7-ground-640x360.png",
+      "wallMs": 148208,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 158592,
+      "seed": "s11",
+      "zoom": 124.8450810235894,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "sector",
+        "bodyId": 7,
+        "index": 0
+      },
+      "panels": [
+        "card"
+      ]
+    }
+  ],
+  "wallMs": 148306
+}
