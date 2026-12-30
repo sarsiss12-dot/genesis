@@ -1040,6 +1040,15 @@ Prompt: [prompts/F6.3-CONTINUE.md](prompts/F6.3-CONTINUE.md) (bağlayıcı; önc
 - Durum: KISMEN
 - verify 430/430, UI e2e (bkz. rapor), M1/M6/M7, gerçek v11 kayıt fikstürü (F6.2 kodundan), A/B 6 senaryo × 3, 12 oyun görüntüsü, rapor. Gerçek Android cihaz KOŞULMADI (K1 kapısı kullanıcıda).
 
+## KOLONİ-1.1 — Fiziksel muhasebe, hedef odaklı sefer, koloni kabulü (P0)
+Prompt: [prompts/KOLONI-1-1.md](prompts/KOLONI-1-1.md). Taban `5047a61`; test edilen oyun kodu `e797ee7`; rapor [reports/KOLONI-1-1](reports/KOLONI-1-1.md). Dal `claude/koloni-1-1`. Main merge/deploy yok. K11-01..04 plan takibi içindir, eski kimliklerin yerine geçmez; 175 başlık ve tablo durumları korunur.
+
+- **K11-01 fiziksel muhasebe — TAMAMLANDI, emülasyon** (`b96e222`, `70ce942`, `3eecc59`, DEC-0153, DEC-0158, DEC-0159). Dayanağı: KOL-02, F2-08, UZA1-02. Kanıt: `tests/koloni11a.test.ts`, `tests/koloni11m.test.ts`, `tests/koloni11k.test.ts`, `bench/koloni1-1/regression/`.
+- **K11-02 hedefe dokun, işi seç — TAMAMLANDI, emülasyon** (`4800893`, DEC-0154). Dayanağı: KOL-05, UZA1-01, YERSEC-04. Gerçek yeni oyuncu KOŞULMADI. Kanıt: `tests/koloni11b.test.ts`, `gor` ve `gornat` arayüz bölümleri.
+- **K11-03 yaşam, pencere, genişleme — TAMAMLANDI, emülasyon** (`446ff27` – `942b8b5`, DEC-0155 – DEC-0157). Dayanağı: KOL-03, K11-01. Kanıt: `tests/koloni11c.test.ts`, `yas` arayüz bölümü, `bench/koloni1-1/natural/`. **KOL-03 KISMEN kalır:** kendi kendine yeten koloni kanıtlanmadı.
+- **K11-04 regresyon ve kabul — TAMAMLANDI, emülasyon**. Dayanağı: K11-01..03. Kanıt: TR-070, `bench/koloni1-1/`.
+- **Sonraki geliştirme paketi: UZAY-LOJİSTİK-1**, yalnız kullanıcı onayıyla. Bağımlılığı: K11-01 kilogram defteri, K11-03 pencere hesabı.
+
 ## KOLONİ-1 — Fiziksel kolonizasyon, ilk yerleşim, kalıcı maden karakolu (P0)
 Prompt: [prompts/KOLONI-1.md](prompts/KOLONI-1.md). Taban `1740488`; test edilen oyun kodu `74980d5`; rapor [reports/KOLONI-1](reports/KOLONI-1.md). Dal `claude/koloni-1`. Main merge/deploy yok. KOL-01..05 plan takibi içindir, eski kimliklerin yerine geçmez; 175 başlık ve tablo durumları korunur.
 

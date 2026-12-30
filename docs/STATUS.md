@@ -1,7 +1,19 @@
 # GENESIS — STATUS
 
-Tarih: 2026-12-29
-Son paket **KOLONİ-1** — teslim edildi; gerçek Android, ağ ve yeni oyuncu kabulü açık. Dal `claude/koloni-1`, taban ASTEROİT-1.1 `1740488`, oyun kodu `74980d5`. Oyuncu insan, kumanya ve kiti gerçek gemiyle taşır; yerleşim ancak kit kurulunca doğar. Hediyesiz mekanik ve biyoorganik koloniler uyduya ve başka gezegene yerleşti, ikmal aldı; insansız karakolların cevheri eve indi; üç YZ devleti kendi isteğiyle yerleşti. Vitest 1445/1445, arayüz e2e 36 bölümde 1508 geçti, 0 hata. Kayıt/şema 31, protokol 28. Kanıt ve sınırlar [KOLONİ-1 raporunda](reports/KOLONI-1.md), kalanlar KI-0087. Sonraki paket UZAY-LOJİSTİK-1, başlatılmadı. Main merge, deploy ve Render değişikliği yok.
+Tarih: 2026-12-30
+Son paket **KOLONİ-1.1** — teslim edildi; gerçek Android, ağ ve yeni oyuncu kabulü açık. Dal `claude/koloni-1-1`, taban KOLONİ-1 `5047a61`, oyun kodu `e797ee7`. Sıvı, besin ve insan artık her yerde aynı kilogramla sayılır; eskiden 3 kg'lık bir porsiyon evden 1 ton düşüyordu. Oyuncu gövdeye dokunur, işi seçer, tek emir varışa kadar yürür. İki biyoorganik gezegen yerleşimi ilk gelişten sonra dört yıllık ikmal penceresi boyunca kimseyi yitirmeden yaşadı. Vitest 1512/1512, arayüz e2e 39 bölümde 1644 geçti, 0 hata. Kayıt/şema 32, protokol 29. Kanıt ve sınırlar [KOLONİ-1.1 raporunda](reports/KOLONI-1-1.md), kalanlar KI-0088. Sonraki paket UZAY-LOJİSTİK-1, başlatılmadı. Main merge, deploy ve Render değişikliği yok.
+
+| KOLONİ-1.1 | Durum | Commit |
+|---|---|---|
+| K11-01 · Fiziksel muhasebe | TAMAMLANDI (emülasyon) | `b96e222`, `70ce942`, `3eecc59` |
+| K11-02 · Hedefe dokun, işi seç | TAMAMLANDI (emülasyon) | `4800893` |
+| K11-03 · Yaşam hattı, pencere, genişleme | TAMAMLANDI (emülasyon) | `446ff27` – `942b8b5` |
+| K11-04 · Regresyon, performans, kabul | TAMAMLANDI (emülasyon); gerçek cihaz, ağ ve yeni oyuncu KOŞULMADI | `0662382`, `a166c69`, `e797ee7` |
+| KOL-03 · Yerleşim, yaşam, ikmal | KISMEN (kendi kendine yeten koloni yok) | — |
+| Terk kuralı | GEÇİCİ (kullanıcı kararı bekliyor) | — |
+| Gerçek Android, ağ, yeni oyuncu | KOŞULMADI | — |
+
+Önceki paket: **KOLONİ-1** — teslim edildi; gerçek Android, ağ ve yeni oyuncu kabulü açık. Dal `claude/koloni-1`, taban ASTEROİT-1.1 `1740488`, oyun kodu `74980d5`. Oyuncu insan, kumanya ve kiti gerçek gemiyle taşır; yerleşim ancak kit kurulunca doğar. Hediyesiz mekanik ve biyoorganik koloniler uyduya ve başka gezegene yerleşti, ikmal aldı; insansız karakolların cevheri eve indi; üç YZ devleti kendi isteğiyle yerleşti. Vitest 1445/1445, arayüz e2e 36 bölümde 1508 geçti, 0 hata. Kayıt/şema 31, protokol 28. Kanıt ve sınırlar [KOLONİ-1 raporunda](reports/KOLONI-1.md), kalanlar KI-0087. Sonraki paket UZAY-LOJİSTİK-1, başlatılmadı. Main merge, deploy ve Render değişikliği yok.
 
 | KOLONİ-1 | Durum | Commit |
 |---|---|---|

@@ -13,6 +13,18 @@ Kural: Yalnızca gerçekten koşulmuş testler ve gerçekten ölçülmüş değe
 
 ## Koşular
 
+### TR-070 · 2026-12-30 · KOLONİ-1.1 · GEÇTİ (otomatik ve emülasyon)
+
+- Oyun kodu `e797ee7` (oyun hesabı `3eecc59` ile aynı; doğal koşular ve süreler onun üzerinde), taban `74980d5` (`5047a61`). Linux bulut, 4 işlemci, Node 22, Playwright 1.63.0.
+- Vitest 1512/1512 (67 yeni), hem 2 işçiyle hem varsayılan `npm run verify` ile. ESLint, TypeScript ve üretim yapısı temiz. Arayüz e2e 39 bölümde 1644 geçti, 0 hata. İlk tam koşu bir hata buldu: bildirim yazısı `Seferi başlat` düğmesine dokunuşu yutuyordu; düzeltildi, 39 bölüm baştan koşuldu.
+- `e2heap` aynı sınırla (20 s) ikişer kez, 2 işçiyle: taban 16,5 ve 15,3 s, yeni 16,6 ve 15,2 s; hepsi 14/14.
+- Başka bir ağır koşuyla aynı anda yapılan koşuda `f61labor` süre karşılaştırması takıldı (41 ms, sınır 35 ms). Boş makinede iki tam koşu temiz geçti; test değişmedi.
+- 88 doğal satır: yörünge 18/18, uyduya iniş 18/18, eve iniş 7/7, gidiş dönüş 3/3, M1/M7 aynı. Maden 11/16 teslim, 236 → 201 t; fark biyoorganik madencinin artık tartılan kumanyası.
+- Doğal koloniler: 4 gezegen yerleşimi (3 biyoorganik) dörder yıllık pencere boyunca yaşadı; `s3`'te 1 kişi öldü, yerine doğum oldu. 4 uydu yerleşimi, ilk ek kit ve komşu karo doğal.
+- Başarısız: `s5` biyoorganik gezegen yolculuğu gerçek ağırlıkla yapılamıyor. `s2` biyoorganik uydu yalnız kompozitle. `k4` kapalı gezegen yine gidemedi.
+- En yavaş oyun saati `s0`'da 1.001 → 519 ms. Bellek aynı.
+- Gerçek Android, gerçek ağ, yeni oyuncu, Safari ve Firefox KOŞULMADI. Ham veriler `bench/koloni1-1/`, ayrıntı [paket raporunda](reports/KOLONI-1-1.md).
+
 ### TR-069 · 2026-12-29 · KOLONİ-1 · GEÇTİ (otomatik ve emülasyon)
 
 - Oyun kodu `74980d5`, arayüz testi `59c87d3`, taban `f6c90f3` (`1740488`). Linux bulut, 4 işlemci, Node 22, Playwright 1.63.0.

@@ -2,6 +2,23 @@
 
 Biçim: Keep a Changelog benzeri. Tarihler 2026-12-20'den itibaren.
 
+## [Yayınlanmamış] — KOLONİ-1.1 (geliştirme dalında; dağıtılmadı)
+
+### Düzeltildi
+- **Sıvı hesabı (DEC-0153):** gemiye yüklenen 3 kg'lık bir porsiyon evin deposundan 1 ton düşüyordu. Artık her yerde aynı kilogram sayılır. Yolcu ve kabin kumanyası da uçuşta tartılır.
+- **Yoldaki gemi (DEC-0158):** serbest uçuş hesabı seyrek olarak yerini kaçırıyor, gemi "yol bozuldu" diyordu. Hesap düzeldi.
+- Bekleyen gemi, dolmayan yükün ve itici deposunun nedenini her durumda yazar.
+
+### Eklendi
+- **Hedefe dokun, işi seç (DEC-0154):** gövde kartında sonda, yörünge keşfi, iniş, karakol, koloni, ikmal ve maden seferi. Tek emir yapımdan varışa kadar yürür.
+- **Yaşam hattı (DEC-0155, DEC-0157):** yerleşmeden önce ve sonra kalan gün, sonraki geminin en erken varışı, eksik kumanya, sıvı ve bakım parçası.
+- **Büyüme sırası:** ikinci kit, yatak ve depo, malzeme, komşu karo aynı kartta.
+- Ağır gemi başka gezegene iki yanmayla ayrılır; `Malzeme fiziği` ile kompozit gövde seçeneği gelir.
+
+### Değişti
+- Kayıt ve şema 32, protokol 29. Eski kayıtlar (1 – 31) açılır; kitteki stok aynı gün sayısını korur, kaynak hediye edilmez.
+- Biyoorganik gemiler kendi kumanyasını taşır: hazır boylar büyüdü, asteroit madencisi sefer başına daha az cevher getirir (DEC-0159).
+
 ## [Yayınlanmamış] — KOLONİ-1 (geliştirme dalında; dağıtılmadı)
 
 ### Eklendi

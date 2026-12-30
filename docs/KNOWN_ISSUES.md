@@ -546,11 +546,24 @@ Bina altındaki dolgu yalnız çizimdir: kazı, tesviye, maliyet ve arazi deği�
 
 - Gerçek Android, gerçek ağ ve gerçek yeni oyuncu denemesi KOŞULMADI (KI-0001, KI-0002). Safari ve Firefox da denenmedi (KI-0004).
 - **Kendi kendine yeten koloni doğal olarak görülmedi.** Kapalı kit suyu ve besini kısmen döndürür; gerisi ikmalle gelir. Çiftlik 50 t silikat ister, komşu karo 120 t silikat ve 20 t çelik ister; tek kitin deposu 80 t olduğu için ilk genişleme ek kitle yapılır.
-- **Biyoorganik gezegen yerleşimi uzun yaşamadı:** `s5` dünyasında iki ikmalle ~210 gün dayandı, sonra sıvısı bitti. Oyuncunun her pencere için yeniden ikmal hazırlaması gerekir; kart kalan günü gösterir ama sonraki pencereyi kendisi hatırlatmaz.
+- ~~**Biyoorganik gezegen yerleşimi uzun yaşamadı** (`s5`, ~210 gün); kart sonraki pencereyi hatırlatmıyordu.~~ **ÇÖZÜLDÜ** (KOLONİ-1.1, DEC-0155 – DEC-0158): kart sonraki pencereyi ve eksiği yazar; doğal koşular KI-0088'de ve [raporda](reports/KOLONI-1-1.md). Her pencere için emri yine oyuncu verir.
 - **Kapalı kitle gezegene gidiş kanıtlanmadı:** `k4` dünyasında sefer itici ya da pencere yüzünden hiç başlamadı. Üç doğal gezegen yerleşiminin üçü de havası uygun gezegenedir.
 - **Tek yön:** yerleşim, karakol ve ikmal gemileri geri dönmez; tahliye ve kurtarma yok. Aynı anda en çok dört sefer yürür.
 - **YZ** yalnız uyduya yerleşti; doğal YZ karakolu ve YZ'nin gezegen yerleşimi görülmedi.
-- **Terk kuralı geçici:** bırakılan karo sahipsiz kalır, oradaki mal kayıp yazılır. Karar kullanıcıda (DEC-0151).
-- **Yavaş saat:** `s0` dünyasında en yavaş oyun saati 1,3 s. Tabanda da aynı (1,3 – 1,4 s); KI-0085'in parçasıdır.
+- **Terk kuralı geçici:** bırakılan karo sahipsiz kalır, oradaki mal kayıp yazılır. Karar kullanıcıda (DEC-0151). KOLONİ-1.1'de değişmedi.
+- **Yavaş saat:** `s0` dünyasında en yavaş oyun saati 1,3 s. Tabanda da aynı (1,3 – 1,4 s); KI-0085'in parçasıdır. **KISMEN ÇÖZÜLDÜ** (KOLONİ-1.1, DEC-0158): aynı makinede 1,0 → 0,5 s.
 - **Sınırda birim testi:** `tests/e2heap.test.ts` ("won back once") 20 s sınırına yakın. Yavaşlayan makinede hem tabanda hem yeni kodda zaman aşımına uğradı; YZ'nin sefer planlaması testi %7 – 20 uzatıyor. Sınır yükseltilmedi.
 - Mürettebatlı asteroit karakolu, ikinci kitle büyüme ve komşu karo alma yalnız hazır sahneyle sınandı.
+
+## KI-0088 · AÇIK · Orta — KOLONİ-1.1 kalanları
+
+- Gerçek Android, gerçek ağ ve gerçek yeni oyuncu denemesi KOŞULMADI (KI-0001, KI-0002). Safari ve Firefox da denenmedi (KI-0004). Hedefe dokunarak sonda gönderme akışını gerçek bir kişi denemedi.
+- **Kendi kendine yeten koloni yok.** Her yerleşim ikmalle yaşar; gezegen yolunda pencere yılda bir açılır ve her biri oyuncunun emrini ister. Tekrarlayan rota UZAY-LOJİSTİK-1'in işi.
+- **Pay ince:** kabin ve kiler 200 gün, yol 137 – 165 gün. İlk pencere kayarsa rezerv birkaç gün eksik kalabilir. `s3` biyoorganik koşusunda ikmal ~23 gün geç kalktı ve 8 kişiden 1'i öldü; sonra doğumla yeniden 8 oldular. Ekran bu riski önceden sayı olarak gösterir, engellemez.
+- **Alınmış karo:** gemi doğrudan girişteyken hedef karo başka devletin olursa yerleşimciler kurulamaz. Kalkıştan önceki denetim bunu yalnız o ana kadar görür.
+- **Sert hava girişi:** bazı günlerde "hava girişi araç için çok sert" yazar; gemi uygun günü bekler.
+- **Biyoorganik geminin iticisi ve parçası biyokütledir.** Laboratuvar besini yemekten önce almaz; evde fazla besin üretilmiyorsa gemi rampada bekler ve nedenini yazar.
+- **Biyoorganik asteroit madenciliği zayıfladı:** madenci kendi 576 kg kumanyasını gerçekten taşır. 16 doğal koşuda biyoorganik teslim 100 → 65 t; `c5` dünyasında hiçbir hazır madenci en az 1 t ile dönemiyor (8 → 0 t). Sayıyı geri getirecek ayar yapılmadı.
+- **`s5` biyoorganik gezegen yolculuğu artık yapılamıyor:** KOLONİ-1'de insanlar ve kumanya ağırlıksızdı; gerçek ağırlıkla 762 denemenin hepsi "itici yetmiyor" oldu. `s2` biyoorganik uydu yerleşimi de yalnız kompozit gövdeyle oluyor.
+- **Yavaş saat:** yıllık pencere haftalarında bekleyen gemi günde bir kez gerçek kalkışını dener. `s46` koşusunda ~2.000 günde 35 saat 350 ms'yi geçti, en kötüsü 1,1 s. `s0`'daki eski takılma 1,0 → 0,5 s'ye indi. KI-0085'in parçasıdır.
+- **Terk kuralı geçici** ve kullanıcının kararını bekler (DEC-0151).
