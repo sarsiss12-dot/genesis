@@ -1,0 +1,39 @@
+{
+  "baseline": "db0bdf679bb347b396bf1782539a0666331c577f",
+  "testedCode": "e797ee78cc6402495fd200fda55c59ab59ea3629",
+  "ag02": "09e8c725773980a62d9e601d996c6e22545be9dc",
+  "ag02Files": {
+    "src/app/baseArt.ts": {
+      "baselineBlob": "aae423f76f63a77c2040f620cc81e6d09d3aca9d",
+      "ag02Blob": "aae423f76f63a77c2040f620cc81e6d09d3aca9d"
+    },
+    "src/app/moduleArt.ts": {
+      "baselineBlob": "585655fd0c7ec44cd9e089ace8b3f0bc319dbca1",
+      "ag02Blob": "585655fd0c7ec44cd9e089ace8b3f0bc319dbca1"
+    },
+    "src/app/complexArt.ts": {
+      "baselineBlob": "ead76a88b6edf45943e3c0391819edf8e3fd0362",
+      "ag02Blob": "ead76a88b6edf45943e3c0391819edf8e3fd0362"
+    },
+    "src/app/flora.ts": {
+      "baselineBlob": "0822d3cef686a941c8091c31a0241f84f7687aaf",
+      "ag02Blob": "0822d3cef686a941c8091c31a0241f84f7687aaf"
+    }
+  },
+  "archive": {
+    "ui": {
+      "commit": "e797ee7",
+      "runs": 39,
+      "checks": 1644,
+      "failures": 0,
+      "chromium": "158.0.8127.88"
+    },
+    "verify": [
+      " Test Files  127 passed (127)",
+      "      Tests  1512 passed (1512)",
+      "   Start at  06:04:42"
+    ]
+  },
+  "testedCodeDiff": "e2e/results/ui-results.json",
+  "testedGameCodeDiff": ""
+}

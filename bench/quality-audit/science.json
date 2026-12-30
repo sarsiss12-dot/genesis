@@ -1,0 +1,918 @@
+{
+  "part": "science",
+  "revision": "db0bdf679bb347b396bf1782539a0666331c577f",
+  "chromium": "156.0.8078.79",
+  "checks": [
+    {
+      "name": "b1 (640x360): a full screen with three pools (stock and rate an hour), three trees and one graph of 42 pictures, no two the same",
+      "ok": true,
+      "detail": "{\"full\":true,\"pools\":[\"Biyolojik24 +1/sa\",\"Teknik24 +1/sa\",\"Uzaysal24 +1/sa\"],\"tabs\":[\"Uzay 0/15\",\"Gezegen 2/19\",\"Yaşam ve İleri Bilimler 2/8\"],\"nodes\":42,\"lanes\":11,\"pictures\":42,\"twins\":[],\"bare\":0}",
+      "wallMs": 4593
+    },
+    {
+      "name": "b1 (640x360): a tab brings its tree into view",
+      "ok": true,
+      "detail": "{\"space\":{\"n\":6,\"own\":6,\"sel\":\"true\"},\"planet\":{\"n\":5,\"own\":5,\"sel\":\"true\"},\"life\":{\"n\":4,\"own\":4,\"sel\":\"true\"}}",
+      "wallMs": 5983
+    },
+    {
+      "name": "b1 (640x360): a locked technology names its missing prerequisite, the whole way, its two prices, what it opens and how long it would take; its card stays in view",
+      "ok": true,
+      "detail": "{\"state\":\"🔒 Kilitli · Gezegen › Sanayi\",\"opens\":[\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"part\"],\"pre\":\"Önkoşul: ✗ Fırın ve takım tezgâhı\",\"way\":\"Bütün yol: Temel jeoloji → Kaya kesme ve emiş → Fırın ve takım tezgâhı → Hafif alaşımlar\",\"cost\":\"Maliyet: 130 Teknik (stok 24)\",\"eta\":\"Başlarsa biter: ≈ 14 gün 5 sa · önkoşullarla 25 Biyolojik + 365 Teknik\",\"cap\":\"Laboratuvar: 0/0 bilim insanı · 0 kW · 6 iş/sa, bir ekip en çok 12\",\"chain\":\"Önkoşulları sırala (4)\",\"seen\":true}",
+      "wallMs": 6577
+    },
+    {
+      "name": "b1 (640x360): nothing is ordered before the tap; \"Önkoşulları sırala\" orders the way with the technology last",
+      "ok": true,
+      "detail": "[[\"B_GEOLOGY\"],[\"B_EXTRACTION\",\"B_REFINING\",\"B_ALLOYS\"]]",
+      "wallMs": 6798
+    },
+    {
+      "name": "b1 (640x360): several branches move side by side, each with its own progress in the strip",
+      "ok": true,
+      "detail": "{\"par\":[{\"tech\":\"B_GEOLOGY\",\"n\":12},{\"tech\":\"A_HUSBANDRY\",\"n\":12},{\"tech\":\"C_OBSERVATION\",\"n\":12}],\"strip\":[\"Temel jeoloji%30\",\"Kapalı yetiştirme%15\",\"Gözlem%40\"]}",
+      "wallMs": 7951
+    },
+    {
+      "name": "b1 (640x360): scroll and zoom stay where they are through ticks at 10x",
+      "ok": true,
+      "detail": "{\"v0\":{\"l\":90,\"t\":776,\"w\":1001,\"max\":1888,\"zoom\":1100},\"v1\":{\"l\":90,\"t\":776,\"w\":1001,\"max\":1888,\"zoom\":1100}}",
+      "wallMs": 10424
+    },
+    {
+      "name": "b1 (640x360): two fingers zoom the graph",
+      "ok": true,
+      "detail": "{\"l\":0,\"t\":308,\"w\":467,\"max\":774,\"zoom\":513}",
+      "wallMs": 11459
+    },
+    {
+      "name": "b1 (640x360): one tap fits the graph to the width: no sideways scroll is needed",
+      "ok": true,
+      "detail": "{\"over\":0,\"zoom\":681}",
+      "wallMs": 11873
+    },
+    {
+      "name": "b1 (640x360): a search dims the rest of the graph, finds what is opened too, and the list and the state filter show the same",
+      "ok": true,
+      "detail": "{\"found\":[\"C_OPTICS\",\"C_SONAR\",\"C_ASTEROID\",\"B_GEOLOGY\",\"B_DEEP_SURVEY\",\"C_VEHICLES\",\"A_BIOMASS\"],\"rows\":[\"C_OPTICS\",\"C_SONAR\",\"C_ASTEROID\",\"B_GEOLOGY\",\"B_DEEP_SURVEY\",\"C_VEHICLES\",\"A_BIOMASS\"],\"open\":[\"available\",\"available\",\"available\",\"available\",\"available\"]}",
+      "wallMs": 12895
+    },
+    {
+      "name": "b1 (640x360): the plan locks a team, gives a tree precedence, pauses, and goes back to the automatic share",
+      "ok": true,
+      "detail": "{\"pl\":{\"prio\":\"life\",\"p\":{\"tech\":\"B_GEOLOGY\",\"paid\":{\"bio\":0,\"tech\":18,\"space\":0},\"paused\":true,\"lock\":true},\"q\":[\"B_EXTRACTION\",\"B_REFINING\",\"B_ALLOYS\"]},\"pl2\":{\"prio\":null,\"p\":{\"tech\":\"B_GEOLOGY\",\"paid\":{\"bio\":0,\"tech\":19,\"space\":0},\"paused\":false}}}",
+      "wallMs": 13976
+    },
+    {
+      "name": "b1 (640x360): the centre says honestly that there is no laboratory yet and what people do without",
+      "ok": true,
+      "detail": "Araştırma merkeziLaboratuvar yok · 0/0 bilim insanı · 0 kWİnşa › Bilim: biyoloji laboratuvarı Biyolojik, teknik laboratuvar Teknik, gözlemevi (Gözlem araştırması) Uzaysal bilim üretir. Laboratuvar başka role çevrilebilir.Saatte 6 puanlık iş yapılabilir; bir ekip en çok 12. 3 ekip yan yana çalışır (h",
+      "wallMs": 14273
+    },
+    {
+      "name": "b1 (640x360): at HUD 70, 100 and 120 % every button is on the screen, uncovered and can be tapped, and the graph keeps its room",
+      "ok": true,
+      "detail": "[{\"k\":70,\"off\":0,\"cover\":0,\"small\":0,\"graph\":247,\"wide\":0},{\"k\":120,\"off\":0,\"cover\":0,\"small\":0,\"graph\":165,\"wide\":0},{\"k\":100,\"off\":0,\"cover\":0,\"small\":0,\"graph\":200,\"wide\":0}]",
+      "wallMs": 15675
+    },
+    {
+      "name": "b1 (640x360): the fixed cross closes the screen",
+      "ok": true,
+      "detail": "",
+      "wallMs": 15794
+    },
+    {
+      "name": "b1 (screen-640): no page errors",
+      "ok": true,
+      "detail": "",
+      "wallMs": 15797
+    },
+    {
+      "name": "b1 (863x360): a full screen with three pools (stock and rate an hour), three trees and one graph of 42 pictures, no two the same",
+      "ok": true,
+      "detail": "{\"full\":true,\"pools\":[\"Biyolojik24 +1/sa\",\"Teknik24 +1/sa\",\"Uzaysal24 +1/sa\"],\"tabs\":[\"Uzay 0/15\",\"Gezegen 2/19\",\"Yaşam ve İleri Bilimler 2/8\"],\"nodes\":42,\"lanes\":11,\"pictures\":42,\"twins\":[],\"bare\":0}",
+      "wallMs": 20486
+    },
+    {
+      "name": "b1 (863x360): a tab brings its tree into view",
+      "ok": true,
+      "detail": "{\"space\":{\"n\":7,\"own\":7,\"sel\":\"true\"},\"planet\":{\"n\":5,\"own\":5,\"sel\":\"true\"},\"life\":{\"n\":4,\"own\":4,\"sel\":\"true\"}}",
+      "wallMs": 21758
+    },
+    {
+      "name": "b1 (863x360): a locked technology names its missing prerequisite, the whole way, its two prices, what it opens and how long it would take; its card stays in view",
+      "ok": true,
+      "detail": "{\"state\":\"🔒 Kilitli · Gezegen › Sanayi\",\"opens\":[\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"part\"],\"pre\":\"Önkoşul: ✗ Fırın ve takım tezgâhı\",\"way\":\"Bütün yol: Temel jeoloji → Kaya kesme ve emiş → Fırın ve takım tezgâhı → Hafif alaşımlar\",\"cost\":\"Maliyet: 130 Teknik (stok 24)\",\"eta\":\"Başlarsa biter: ≈ 14 gün 5 sa · önkoşullarla 25 Biyolojik + 365 Teknik\",\"cap\":\"Laboratuvar: 0/0 bilim insanı · 0 kW · 6 iş/sa, bir ekip en çok 12\",\"chain\":\"Önkoşulları sırala (4)\",\"seen\":true}",
+      "wallMs": 22196
+    },
+    {
+      "name": "b1 (863x360): nothing is ordered before the tap; \"Önkoşulları sırala\" orders the way with the technology last",
+      "ok": true,
+      "detail": "[[\"B_GEOLOGY\"],[\"B_EXTRACTION\",\"B_REFINING\",\"B_ALLOYS\"]]",
+      "wallMs": 22386
+    },
+    {
+      "name": "b1 (863x360): several branches move side by side, each with its own progress in the strip",
+      "ok": true,
+      "detail": "{\"par\":[{\"tech\":\"B_GEOLOGY\",\"n\":12},{\"tech\":\"A_HUSBANDRY\",\"n\":12},{\"tech\":\"C_OBSERVATION\",\"n\":12}],\"strip\":[\"Temel jeoloji%30\",\"Kapalı yetiştirme%15\",\"Gözlem%40\"]}",
+      "wallMs": 23466
+    },
+    {
+      "name": "b1 (863x360): scroll and zoom stay where they are through ticks at 10x",
+      "ok": true,
+      "detail": "{\"v0\":{\"l\":90,\"t\":776,\"w\":1001,\"max\":1888,\"zoom\":1100},\"v1\":{\"l\":90,\"t\":776,\"w\":1001,\"max\":1888,\"zoom\":1100}}",
+      "wallMs": 26159
+    },
+    {
+      "name": "b1 (863x360): two fingers zoom the graph",
+      "ok": true,
+      "detail": "{\"l\":0,\"t\":308,\"w\":467,\"max\":774,\"zoom\":513}",
+      "wallMs": 27471
+    },
+    {
+      "name": "b1 (863x360): one tap fits the graph to the width: no sideways scroll is needed",
+      "ok": true,
+      "detail": "{\"over\":0,\"zoom\":926}",
+      "wallMs": 28086
+    },
+    {
+      "name": "b1 (863x360): a search dims the rest of the graph, finds what is opened too, and the list and the state filter show the same",
+      "ok": true,
+      "detail": "{\"found\":[\"C_OPTICS\",\"C_SONAR\",\"C_ASTEROID\",\"B_GEOLOGY\",\"B_DEEP_SURVEY\",\"C_VEHICLES\",\"A_BIOMASS\"],\"rows\":[\"C_OPTICS\",\"C_SONAR\",\"C_ASTEROID\",\"B_GEOLOGY\",\"B_DEEP_SURVEY\",\"C_VEHICLES\",\"A_BIOMASS\"],\"open\":[\"available\",\"available\",\"available\",\"available\",\"available\"]}",
+      "wallMs": 29517
+    },
+    {
+      "name": "b1 (863x360): the plan locks a team, gives a tree precedence, pauses, and goes back to the automatic share",
+      "ok": true,
+      "detail": "{\"pl\":{\"prio\":\"life\",\"p\":{\"tech\":\"B_GEOLOGY\",\"paid\":{\"bio\":0,\"tech\":18,\"space\":0},\"paused\":true,\"lock\":true},\"q\":[\"B_EXTRACTION\",\"B_REFINING\",\"B_ALLOYS\"]},\"pl2\":{\"prio\":null,\"p\":{\"tech\":\"B_GEOLOGY\",\"paid\":{\"bio\":0,\"tech\":19,\"space\":0},\"paused\":false}}}",
+      "wallMs": 32267
+    },
+    {
+      "name": "b1 (863x360): the centre says honestly that there is no laboratory yet and what people do without",
+      "ok": true,
+      "detail": "Araştırma merkeziLaboratuvar yok · 0/0 bilim insanı · 0 kWİnşa › Bilim: biyoloji laboratuvarı Biyolojik, teknik laboratuvar Teknik, gözlemevi (Gözlem araştırması) Uzaysal bilim üretir. Laboratuvar başka role çevrilebilir.Saatte 6 puanlık iş yapılabilir; bir ekip en çok 12. 3 ekip yan yana çalışır (h",
+      "wallMs": 32994
+    },
+    {
+      "name": "b1 (863x360): at HUD 70, 100 and 120 % every button is on the screen, uncovered and can be tapped, and the graph keeps its room",
+      "ok": true,
+      "detail": "[{\"k\":70,\"off\":0,\"cover\":0,\"small\":0,\"graph\":247,\"wide\":0},{\"k\":120,\"off\":0,\"cover\":0,\"small\":0,\"graph\":169,\"wide\":0},{\"k\":100,\"off\":0,\"cover\":0,\"small\":0,\"graph\":200,\"wide\":0}]",
+      "wallMs": 35281
+    },
+    {
+      "name": "b1 (863x360): the fixed cross closes the screen",
+      "ok": true,
+      "detail": "",
+      "wallMs": 35473
+    },
+    {
+      "name": "b1 (screen-863): no page errors",
+      "ok": true,
+      "detail": "",
+      "wallMs": 35473
+    },
+    {
+      "name": "b1 link (640x360): the lock of the light alloy leads to its technology; \"Geri\" returns to the light alloy",
+      "ok": true,
+      "detail": "{\"to\":\"B_ALLOYS\",\"back\":\"‹ Hafif alaşım\",\"closed\":true}",
+      "wallMs": 46790
+    },
+    {
+      "name": "b1 link (640x360): the system's back returns there as well",
+      "ok": true,
+      "detail": "",
+      "wallMs": 47366
+    },
+    {
+      "name": "b1 link (640x360): a locked building leads to the technology that opens it, and back to the building list",
+      "ok": true,
+      "detail": "{\"t2\":\"C_OBSERVATION\",\"opens\":\"Açar: Gözlemevi bina\",\"tab\":\"true\"}",
+      "wallMs": 49590
+    },
+    {
+      "name": "b1 (link): no page errors",
+      "ok": true,
+      "detail": "",
+      "wallMs": 49591
+    },
+    {
+      "name": "b1 gear (land): knowing alone fits nothing; a tap orders the equipment, which is worked at and then stands on its module",
+      "ok": true,
+      "detail": "{\"rate0\":\"[\\\"landRig\\\",\\\"ecoStation\\\",\\\"landRig\\\",\\\"ecoStation\\\",\\\"ecoStation\\\",\\\"ecoStation\\\",\\\"ecoStation\\\"]\",\"ord\":[[\"greenhouse\",10000,0]],\"have\":{\"fits\":[[\"workshop\",\"landRig\"],[\"admin\",\"ecoStation\"],[\"admin\",\"landRig\"],[\"farm\",\"ecoStation\"],[\"farm\",\"greenhouse\"],[\"farm\",\"ecoStation\"],[\"farm\",\"ecoStation\"],[\"farm\",\"ecoStation\"]],\"left\":0}}",
+      "wallMs": 62050
+    },
+    {
+      "name": "b1 gear (land): a laboratory turns to another science for its price and time, after a second tap",
+      "ok": true,
+      "detail": "{\"info\":\"Teknik laboratuvar → Biyoloji laboratuvarı: 36 silikat (taş), 9 yapısal alaşım · ~16 sa. Süre boyunca eski işini yapar.\",\"now\":[\"biolab\"]}",
+      "wallMs": 67600
+    },
+    {
+      "name": "b1 gear (land): the centre lists the laboratories with crew and power",
+      "ok": true,
+      "detail": "[\"1 × Biyoloji laboratuvarıBiyolojik · kadro %100 · enerji %100\"]",
+      "wallMs": 69400
+    },
+    {
+      "name": "b1 (gear-land): no page errors",
+      "ok": true,
+      "detail": "",
+      "wallMs": 69401
+    },
+    {
+      "name": "b1 gear (sea-bio): knowing alone fits nothing; a tap orders the equipment, which is worked at and then stands on its module",
+      "ok": true,
+      "detail": "{\"rate0\":\"[\\\"seaRig\\\",\\\"ecoStation\\\",\\\"seaRig\\\",\\\"ecoStation\\\",\\\"ecoStation\\\",\\\"ecoStation\\\",\\\"ecoStation\\\",\\\"ecoStation\\\",\\\"ecoStation\\\"]\",\"ord\":[[\"greenhouse\",10000,0],[\"greenhouse\",1000,0],[\"greenhouse\",1000,0]],\"have\":{\"fits\":[[\"workshop\",\"seaRig\"],[\"admin\",\"ecoStation\"],[\"admin\",\"seaRig\"],[\"ranch\",\"ecoStation\"],[\"ranch\",\"greenhouse\"],[\"ranch\",\"ecoStation\"],[\"ranch\",\"greenhouse\"],[\"ranch\",\"ecoStation\"],[\"ranch\",\"greenhouse\"],[\"ranch\",\"ecoStation\"],[\"ranch\",\"ecoStation\"],[\"ranch\",\"ecoStation\"]],\"left\":0}}",
+      "wallMs": 83097
+    },
+    {
+      "name": "b1 gear (sea-bio): a laboratory turns to another science for its price and time, after a second tap",
+      "ok": true,
+      "detail": "{\"info\":\"Teknik laboratuvar → Biyoloji laboratuvarı: 36 silikat (taş), 9 yapısal alaşım · ~16 sa. Süre boyunca eski işini yapar.\",\"now\":[\"biolab\"]}",
+      "wallMs": 87888
+    },
+    {
+      "name": "b1 gear (sea-bio): the centre lists the laboratories with crew and power",
+      "ok": true,
+      "detail": "[\"1 × Biyoloji laboratuvarıBiyolojik · kadro %100 · enerji %100\"]",
+      "wallMs": 89688
+    },
+    {
+      "name": "b1 (gear-sea): no page errors",
+      "ok": true,
+      "detail": "",
+      "wallMs": 89689
+    }
+  ],
+  "images": [
+    {
+      "file": "science-b1-space-640x360.png",
+      "wallMs": 4963,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 1443,
+      "seed": "t1-a-b",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "science-b1-planet-640x360.png",
+      "wallMs": 5466,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 1443,
+      "seed": "t1-a-b",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "science-b1-life-640x360.png",
+      "wallMs": 5983,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 1443,
+      "seed": "t1-a-b",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "science-b2-locked-640x360.png",
+      "wallMs": 6577,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 1443,
+      "seed": "t1-a-b",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "science-b3-parallel-640x360.png",
+      "wallMs": 7951,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 1863,
+      "seed": "t1-a-b",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "science-b4-zoomed-out-640x360.png",
+      "wallMs": 11572,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 2045,
+      "seed": "t1-a-b",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "science-b5-list-640x360.png",
+      "wallMs": 12443,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 2045,
+      "seed": "t1-a-b",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "science-b6-plan-640x360.png",
+      "wallMs": 13676,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 2165,
+      "seed": "t1-a-b",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "science-b7-centre-start-640x360.png",
+      "wallMs": 14271,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 2225,
+      "seed": "t1-a-b",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "science-b8-hud70-640x360.png",
+      "wallMs": 14923,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 2225,
+      "seed": "t1-a-b",
+      "zoom": 10.8,
+      "hud": 70,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "science-b8-hud120-640x360.png",
+      "wallMs": 15290,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 2225,
+      "seed": "t1-a-b",
+      "zoom": 10.8,
+      "hud": 120,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "science-b8-hud100-640x360.png",
+      "wallMs": 15675,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 2225,
+      "seed": "t1-a-b",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "science-b1-space-863x360.png",
+      "wallMs": 20911,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 1443,
+      "seed": "k1-ui",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "science-b1-planet-863x360.png",
+      "wallMs": 21322,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 1443,
+      "seed": "k1-ui",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "science-b1-life-863x360.png",
+      "wallMs": 21758,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 1443,
+      "seed": "k1-ui",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "science-b2-locked-863x360.png",
+      "wallMs": 22196,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 1443,
+      "seed": "k1-ui",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "science-b3-parallel-863x360.png",
+      "wallMs": 23466,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 1863,
+      "seed": "k1-ui",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "science-b4-zoomed-out-863x360.png",
+      "wallMs": 27689,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 2043,
+      "seed": "k1-ui",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "science-b5-list-863x360.png",
+      "wallMs": 28864,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 2043,
+      "seed": "k1-ui",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "science-b6-plan-863x360.png",
+      "wallMs": 31063,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 2163,
+      "seed": "k1-ui",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "science-b7-centre-start-863x360.png",
+      "wallMs": 32956,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 2223,
+      "seed": "k1-ui",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "science-b8-hud70-863x360.png",
+      "wallMs": 34102,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 2223,
+      "seed": "k1-ui",
+      "zoom": 10.8,
+      "hud": 70,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "science-b8-hud120-863x360.png",
+      "wallMs": 34694,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 2223,
+      "seed": "k1-ui",
+      "zoom": 10.8,
+      "hud": 120,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "science-b8-hud100-863x360.png",
+      "wallMs": 35281,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 2223,
+      "seed": "k1-ui",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "science-c1-resource-lock-640x360.png",
+      "wallMs": 45066,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 123,
+      "seed": "t1-a-b",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "economy-panel"
+      ]
+    },
+    {
+      "file": "science-c2-from-resource-640x360.png",
+      "wallMs": 46460,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 123,
+      "seed": "t1-a-b",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "science-d1-equipment-land.png",
+      "wallMs": 59046,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 1443,
+      "seed": "t1-a-b",
+      "zoom": 169.76527263135503,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "building",
+        "bodyId": 6,
+        "sector": 1,
+        "building": null,
+        "owner": 17,
+        "complex": 205
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "science-d2-fitted-land.png",
+      "wallMs": 62050,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 5823,
+      "seed": "t1-a-b",
+      "zoom": 169.76527263135503,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "building",
+        "bodyId": 6,
+        "sector": 1,
+        "building": null,
+        "owner": 17,
+        "complex": 205
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "science-d3-role-land.png",
+      "wallMs": 66159,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 5823,
+      "seed": "t1-a-b",
+      "zoom": 169.76527263135503,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "building",
+        "bodyId": 6,
+        "sector": 2,
+        "building": null,
+        "owner": 17,
+        "complex": 284
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "science-d4-centre-land.png",
+      "wallMs": 69376,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 10143,
+      "seed": "t1-a-b",
+      "zoom": 169.76527263135503,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "building",
+        "bodyId": 6,
+        "sector": 2,
+        "building": null,
+        "owner": 17,
+        "complex": 284
+      },
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "science-d1-equipment-sea-bio.png",
+      "wallMs": 80208,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 1443,
+      "seed": "k1-ui",
+      "zoom": 94.04996103777069,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "building",
+        "bodyId": 8,
+        "sector": 8,
+        "building": null,
+        "owner": 20,
+        "complex": 278
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "science-d2-fitted-sea-bio.png",
+      "wallMs": 83097,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 5823,
+      "seed": "k1-ui",
+      "zoom": 94.04996103777069,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "building",
+        "bodyId": 8,
+        "sector": 8,
+        "building": null,
+        "owner": 20,
+        "complex": 278
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "science-d3-role-sea-bio.png",
+      "wallMs": 86549,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 5823,
+      "seed": "k1-ui",
+      "zoom": 94.04996103777069,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "building",
+        "bodyId": 8,
+        "sector": 4,
+        "building": null,
+        "owner": 20,
+        "complex": 347
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "science-d4-centre-sea-bio.png",
+      "wallMs": 89674,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 10143,
+      "seed": "k1-ui",
+      "zoom": 94.04996103777069,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "building",
+        "bodyId": 8,
+        "sector": 4,
+        "building": null,
+        "owner": 20,
+        "complex": 347
+      },
+      "panels": [
+        "module-panel"
+      ]
+    }
+  ],
+  "wallMs": 89762
+}

@@ -1,0 +1,574 @@
+{
+  "part": "astnat",
+  "revision": "db0bdf679bb347b396bf1782539a0666331c577f",
+  "chromium": "156.0.8078.79",
+  "checks": [
+    {
+      "name": "astnat 863x360 sucul mekanik: an ordinary start: no craft, no run, no research for it, the stone not measured",
+      "ok": true,
+      "detail": "{\"craft\":0,\"stone\":0,\"tech\":false,\"runs\":0}",
+      "wallMs": 7141
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: an ordinary start: no craft, no run, no research for it, the stone not measured",
+      "ok": true,
+      "detail": "{\"craft\":0,\"stone\":0,\"tech\":false,\"runs\":0}",
+      "wallMs": 9431
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: the colony has an observatory of its own",
+      "ok": true,
+      "detail": "{\"now\":123,\"first\":50,\"observation\":56,\"observatory\":123}",
+      "wallMs": 11395
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: the colony has an observatory of its own",
+      "ok": true,
+      "detail": "{\"now\":230,\"first\":190,\"observation\":196,\"observatory\":230}",
+      "wallMs": 15721
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: its orbit is measured; the card tells what it is and leads to the mining screen",
+      "ok": true,
+      "detail": "PU-263 yakalanmış asteroit · yörüngesi ölçüldü Önce bunu gözle ✓ Tespit ✓ Yörünge Uzaktan tanıma %0 Uzay bilimi araştırılmalı. Uzay bilimi › ◉ Sonda gönder 🔒 Yörünge prensibi araştırılmalı Araştır › ⤓ Yüzeye iniş 🔒 Yörünge prensibi araştırılmalı Araştır › ⛏ ",
+      "wallMs": 18408
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: and says that ore is not read from here",
+      "ok": true,
+      "detail": "Yapısı ancak sınıf olarak okunur: hangi karoda ne kadar cevher olduğunu yerinde tarama söyler.",
+      "wallMs": 18426
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: the way there opens the form with this stone chosen",
+      "ok": true,
+      "detail": "yakalanmış asteroit · yarıçap 7 km · yanı başınızda: 326.772 km",
+      "wallMs": 19029
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: nothing is told of its ground",
+      "ok": true,
+      "detail": "Zemini okunmadı: cevheri belirsiz. Giden araç önce yörüngeden tarar, belirti olan karoya tutunur, yerinde okur, sonra kazar.",
+      "wallMs": 19124
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: the ready miner was flown there and back: it brings tonnes home",
+      "ok": true,
+      "detail": "Asteroit madencisi ✓ varış ~3,7 gün · dönüş ~4,1 gün · eve 6 t Bunu kullan ›",
+      "wallMs": 21999
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: its orbit is measured; the card tells what it is and leads to the mining screen",
+      "ok": true,
+      "detail": "TT-197 yakalanmış asteroit · yörüngesi ölçüldü Hedefi bırak ✓ Tespit ✓ Yörünge Uzaktan tanıma %0 Uzay bilimi araştırılmalı. Uzay bilimi › ◉ Sonda gönder yörüngeye girer, yüzünü haritalar (0/12 karo) ⤓ Yüzeye iniş tutunur, zemini yerinde okur; dönmez ⛏ Cevher g",
+      "wallMs": 22902
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: and says that ore is not read from here",
+      "ok": true,
+      "detail": "Yapısı ancak sınıf olarak okunur: hangi karoda ne kadar cevher olduğunu yerinde tarama söyler.",
+      "wallMs": 22985
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: the way there opens the form with this stone chosen",
+      "ok": true,
+      "detail": "yakalanmış asteroit · yarıçap 21 km · yanı başınızda: 189.115 km",
+      "wallMs": 23510
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: nothing is told of its ground",
+      "ok": true,
+      "detail": "Zemini okunmadı: cevheri belirsiz. Giden araç önce yörüngeden tarar, belirti olan karoya tutunur, yerinde okur, sonra kazar.",
+      "wallMs": 23695
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: the ready miner was flown there and back: it brings tonnes home",
+      "ok": true,
+      "detail": "Asteroit madencisi ✓ varış ~37 sa · dönüş ~47 sa · eve 1 t Kompozit gövde ve depo daha hafiftir, daha çok yük bırakabilir (henüz denenmedi): Kaburgalı kabuk gövde: malzeme için araştırma gerekli: Malzeme fiziği⌬ Malzeme fiziği Bunu kullan ›",
+      "wallMs": 28816
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: it is built from the own stock and there is a pad",
+      "ok": true,
+      "detail": "{\"now\":867,\"first\":50,\"observation\":56,\"observatory\":123,\"measured\":375,\"research\":414,\"built\":867,\"waits\":[\"malzeme bekliyor: 1 kalem eksik\"]}",
+      "wallMs": 32186
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: the way is flown beforehand: there, back, and the load",
+      "ok": true,
+      "detail": "✓ varış ~3,7 gün · dönüş ~4,3 gün · eve en çok 6 t getirir. Kazı süresi tenöre ve enerjiye bağlıdır.",
+      "wallMs": 33838
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: the run stands",
+      "ok": true,
+      "detail": "{\"to\":442,\"craft\":2897,\"minT\":2,\"repeat\":true}",
+      "wallMs": 34329
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: it holds on to the stone with its anchor",
+      "ok": true,
+      "detail": "{\"on\":442,\"sector\":6,\"angle\":0.5416812483888003,\"speedMs\":0.400060745566151,\"held\":true}",
+      "wallMs": 36889
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: it is built from the own stock and there is a pad",
+      "ok": true,
+      "detail": "{\"now\":796,\"first\":190,\"observation\":196,\"observatory\":230,\"measured\":488,\"shotFound\":1,\"research\":488,\"design\":512,\"built\":796,\"waits\":[\"malzeme bekliyor: 1 kalem eksik\",\"malzeme bekliyor: 2 kalem eksik\"]}",
+      "wallMs": 37106
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: the way is flown beforehand: there, back, and the load",
+      "ok": true,
+      "detail": "✓ varış ~42 sa · dönüş ~2,1 gün · eve en çok 1 t getirir. Kazı süresi tenöre ve enerjiye bağlıdır.",
+      "wallMs": 37742
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: the run stands",
+      "ok": true,
+      "detail": "{\"to\":466,\"craft\":2798,\"minT\":1,\"repeat\":true}",
+      "wallMs": 38107
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: its card tells the ground, the hold and what it does",
+      "ok": true,
+      "detail": "PU-263 · s6 zeminine tutunuyor · temas hızı 0,4 m/s | Kazıyor: alüminyum · son saatte 68 kg · sıradaki tonun 68 kg'ı hazır | Alüminyum ≈ 9.000 t · tenör ~%20 · ~84 kg/sakazılıyor",
+      "wallMs": 38741
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: the card fits the screen",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[599,54,829,308],\"scroll\":0}",
+      "wallMs": 38809
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: it holds on to the stone with its anchor",
+      "ok": true,
+      "detail": "{\"on\":466,\"sector\":3,\"angle\":0.29171362980756443,\"speedMs\":0.40006025531743844,\"held\":true}",
+      "wallMs": 41583
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: the ore came home into a store; what left the stone is what was delivered",
+      "ok": true,
+      "detail": "{\"dug\":{\"aluminum\":6},\"trips\":1,\"t\":6,\"held\":{},\"log\":{\"now\":1190,\"first\":1190,\"observation\":56,\"observatory\":123,\"measured\":375,\"research\":414,\"built\":867,\"waits\":[\"malzeme bekliyor: 1 kalem eksik\"],\"launched\":873,\"anchored\":966,\"digging\":973}}",
+      "wallMs": 42195
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: the craft is in the yard: its card on the map is gone, not left empty",
+      "ok": true,
+      "detail": "",
+      "wallMs": 42324
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: its card tells the ground, the hold and what it does",
+      "ok": true,
+      "detail": "TT-197 · s3 zeminine tutunuyor · temas hızı 0,4 m/s | Kazıyor: demir · son saatte 181 kg · sıradaki tonun 181 kg'ı hazır | Demir ≈ 3.700 t · tenör ~%50 · ~170 kg/sakazılıyor",
+      "wallMs": 43211
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: the card fits the screen",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[376,54,606,308],\"scroll\":0}",
+      "wallMs": 43325
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: the ore came home into a store; what left the stone is what was delivered",
+      "ok": true,
+      "detail": "{\"dug\":{\"iron\":2},\"trips\":1,\"t\":2,\"held\":{},\"log\":{\"now\":1033,\"first\":1033,\"observation\":196,\"observatory\":230,\"measured\":488,\"shotFound\":1,\"research\":488,\"design\":512,\"built\":796,\"waits\":[\"malzeme bekliyor: 1 kalem eksik\",\"malzeme bekliyor: 2 kalem eksik\"],\"launched\":897,\"anchored\":947,\"digging\":954}}",
+      "wallMs": 45195
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: the craft is in the yard: its card on the map is gone, not left empty",
+      "ok": true,
+      "detail": "",
+      "wallMs": 45301
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: without another order it flew again and delivered again",
+      "ok": true,
+      "detail": "Depoya giren: 2 sefer, 12 t {\"now\":1517,\"first\":1190,\"observation\":56,\"observatory\":123,\"measured\":375,\"research\":414,\"built\":867,\"waits\":[\"malzeme bekliyor: 1 kalem eksik\"],\"launched\":873,\"anchored\":966,\"digging\":973,\"second\":1517}",
+      "wallMs": 45699
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: nobody lives on the stone, no store below zero, no crisis",
+      "ok": true,
+      "detail": "",
+      "wallMs": 45908
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: no page error",
+      "ok": true,
+      "detail": "",
+      "wallMs": 45909
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: without another order it flew again and delivered again",
+      "ok": true,
+      "detail": "Depoya giren: 2 sefer, 4 t {\"now\":1274,\"first\":1033,\"observation\":196,\"observatory\":230,\"measured\":488,\"shotFound\":1,\"research\":488,\"design\":512,\"built\":796,\"waits\":[\"malzeme bekliyor: 1 kalem eksik\",\"malzeme bekliyor: 2 kalem eksik\"],\"launched\":897,\"anchored\":947,\"digging\":954,\"second\":1274}",
+      "wallMs": 48513
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: nobody lives on the stone, no store below zero, no crisis",
+      "ok": true,
+      "detail": "",
+      "wallMs": 48655
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: no page error",
+      "ok": true,
+      "detail": "",
+      "wallMs": 48655
+    }
+  ],
+  "images": [
+    {
+      "file": "astnat-n2-sky-measured-863x360.png",
+      "wallMs": 18399,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 22507,
+      "seed": "k11",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "astnat-n3-mines-no-craft-863x360.png",
+      "wallMs": 19311,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 22507,
+      "seed": "k11",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "astnat-n1-sky-found-640x360.png",
+      "wallMs": 20011,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 22448,
+      "seed": "k7",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "astnat-n4-mines-offer-863x360.png",
+      "wallMs": 22280,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 24847,
+      "seed": "k11",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "astnat-n2-sky-measured-640x360.png",
+      "wallMs": 22879,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 29289,
+      "seed": "k7",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "astnat-n3-mines-no-craft-640x360.png",
+      "wallMs": 23815,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 29289,
+      "seed": "k7",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "astnat-n5-build-863x360.png",
+      "wallMs": 23912,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 24850,
+      "seed": "k11",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "astnat-n4-mines-offer-640x360.png",
+      "wallMs": 29203,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 30729,
+      "seed": "k7",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "astnat-n5-build-640x360.png",
+      "wallMs": 30502,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 30732,
+      "seed": "k7",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "astnat-n6-mines-form-863x360.png",
+      "wallMs": 34126,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 52030,
+      "seed": "k11",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "astnat-n7-run-card-863x360.png",
+      "wallMs": 34939,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 52391,
+      "seed": "k11",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "astnat-n6-mines-form-640x360.png",
+      "wallMs": 37942,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 47772,
+      "seed": "k7",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "astnat-n8-digging-863x360.png",
+      "wallMs": 38998,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 58391,
+      "seed": "k11",
+      "zoom": 67.5,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "unit",
+        "unitId": 4867
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "astnat-n7-run-card-640x360.png",
+      "wallMs": 40327,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 53833,
+      "seed": "k7",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "astnat-n9-delivered-863x360.png",
+      "wallMs": 42324,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 71411,
+      "seed": "k11",
+      "zoom": 67.5,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "astnat-n8-digging-640x360.png",
+      "wallMs": 43520,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 57253,
+      "seed": "k7",
+      "zoom": 67.5,
+      "hud": 100,
+      "activity": false,
+      "selection": {
+        "kind": "unit",
+        "unitId": 5209
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "astnat-n9-delivered-640x360.png",
+      "wallMs": 45299,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 61993,
+      "seed": "k7",
+      "zoom": 67.5,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "astnat-n10-second-863x360.png",
+      "wallMs": 45907,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 91031,
+      "seed": "k11",
+      "zoom": 67.5,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "astnat-n10-second-640x360.png",
+      "wallMs": 48654,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 76453,
+      "seed": "k7",
+      "zoom": 67.5,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    }
+  ],
+  "wallMs": 48683
+}

@@ -1,0 +1,763 @@
+{
+  "part": "kolfixed",
+  "revision": "db0bdf679bb347b396bf1782539a0666331c577f",
+  "chromium": "156.0.8078.79",
+  "checks": [
+    {
+      "name": "kol 640x360 karasal mekanik: without a place or a voyage the screen says so",
+      "ok": true,
+      "detail": "Ana gezegen dışında yerleşiminiz yok. Bir gemi insanları ve kiti fiziksel olarak götürür; kit kurulana kadar yerleşim sayılmaz.",
+      "wallMs": 8105
+    },
+    {
+      "name": "kol 863x360 sucul biyo: without a place or a voyage the screen says so",
+      "ok": true,
+      "detail": "Ana gezegen dışında yerleşiminiz yok. Bir gemi insanları ve kiti fiziksel olarak götürür; kit kurulana kadar yerleşim sayılmaz.",
+      "wallMs": 10883
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: what builds and launches the ship is ordered from the same form when it is missing",
+      "ok": true,
+      "detail": "",
+      "wallMs": 13686
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: a supply trip needs somewhere to go",
+      "ok": true,
+      "detail": "",
+      "wallMs": 13703
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: what was chosen stays chosen while the game goes on",
+      "ok": true,
+      "detail": "7 kişi | Yüzey: ova · Eğim: %0 · Cevher: bilinmiyor",
+      "wallMs": 16430
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: the trial answers in words",
+      "ok": true,
+      "detail": "✓ Yerleşim gemisi · yol ~11 sa · inişten sonra 3.289 kg itici kalır",
+      "wallMs": 17588
+    },
+    {
+      "name": "kol 863x360 sucul biyo: what builds and launches the ship is ordered from the same form when it is missing",
+      "ok": true,
+      "detail": "",
+      "wallMs": 17906
+    },
+    {
+      "name": "kol 863x360 sucul biyo: a supply trip needs somewhere to go",
+      "ok": true,
+      "detail": "",
+      "wallMs": 17969
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: HUD 70%: the form fits, nothing is cut off at the side, every button can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[38,36,323,322],\"scroll\":0,\"small\":[\"settle-job 146x21\",\"settle-job 149x21\",\"settle-job 97x21\",\"settle-job 146x21\",\"settle-job 132x21\",\"settle-target 44x21\",\"settle-target 48x21\",\"settle-sky 55x21\",\"settle-auto 61x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-folk-less 27x24\",\"settle-folk-more 27x24\",\"settle-food-less 27x24\",\"settle-food-more 27x24\",\"settle-liquid-less 27x24\",\"settle-liquid-more 27x24\",\"settle-cargo-components-less 27x24\",\"settle-cargo-components-more 27x24\",\"settle-try 55x21\",\"undefined 85x21\",\"undefined 56x21\",\"undefined 63x21\",\"settle-start 66x21\",\"settle-close 43x21\"]}",
+      "wallMs": 18600
+    },
+    {
+      "name": "kol 863x360 sucul biyo: what was chosen stays chosen while the game goes on",
+      "ok": true,
+      "detail": "7 kişi | Yüzey: ova · Eğim: %0 · Cevher: bilinmiyor",
+      "wallMs": 20007
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: HUD 100%: the form fits, nothing is cut off at the side, every button can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[54,52,413,306],\"scroll\":0,\"small\":[]}",
+      "wallMs": 20107
+    },
+    {
+      "name": "kol 863x360 sucul biyo: the trial answers in words",
+      "ok": true,
+      "detail": "✗ Home I için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.1 km/s)",
+      "wallMs": 22001
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: HUD 120%: the form fits, nothing is cut off at the side, every button can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[65,62,428,295],\"scroll\":0,\"small\":[]}",
+      "wallMs": 22022
+    },
+    {
+      "name": "kol 863x360 sucul biyo: HUD 70%: the form fits, nothing is cut off at the side, every button can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[38,36,323,322],\"scroll\":0,\"small\":[\"settle-job 146x21\",\"settle-job 149x21\",\"settle-job 97x21\",\"settle-job 146x21\",\"settle-job 132x21\",\"settle-target 44x21\",\"settle-target 48x21\",\"settle-sky 55x21\",\"settle-auto 61x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-folk-less 27x24\",\"settle-folk-more 27x24\",\"settle-food-less 27x24\",\"settle-food-more 27x24\",\"settle-liquid-less 27x24\",\"settle-liquid-more 27x24\",\"settle-cargo-biomass-less 27x24\",\"settle-cargo-biomass-more 27x24\",\"settle-try 55x21\",\"settle-close 43x21\"]}",
+      "wallMs": 23295
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: two orders in one tap: the design and the voyage",
+      "ok": true,
+      "detail": "✓ Yerleşim gemisi · yol ~11 sa · inişten sonra 3.018 kg itici kalır",
+      "wallMs": 25129
+    },
+    {
+      "name": "kol 863x360 sucul biyo: HUD 100%: the form fits, nothing is cut off at the side, every button can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[54,52,460,306],\"scroll\":0,\"small\":[]}",
+      "wallMs": 25411
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: supplies for settlers on their way can be ordered, and the plan says they leave after them",
+      "ok": true,
+      "detail": "✓ İkmal gemisi · yol ~14 sa · inişten sonra 441 kg itici kalır",
+      "wallMs": 26875
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: the settlement stands",
+      "ok": true,
+      "detail": "[null,null]",
+      "wallMs": 30713
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: the outpost stands, with nobody in it",
+      "ok": true,
+      "detail": "✓ Maden karakolu gemisi · yol ~3,2 gün · inişten sonra 1.765 kg itici kalır",
+      "wallMs": 37575
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: both places have a card; the outpost says it has nobody",
+      "ok": true,
+      "detail": "[\"⌂ Home I Acil bir ihtiyacı yok Kişi 8 · iş gücü 4 · 8 kapalı yer Yaşam kapalı habitat çalışıyor · sağlık %92 Besin 1,73 t (1.726 tayın) · ~269 gün yeter Sıvı 1,22 t · ~338 gün yeter Enerji batarya 13/48 kWh · güneşte doluyor Bakım aşınma %2 Depo 9/80 t · 4 silikat (taş), 3 bileşen, 1 karbon, 1 demir Kazı s21 kazı: batarya doluyor İnşaat iş yok Rota yolda araç yok Karoya git › İkmal gönder… Sonraki ikmal ne zaman? Büyüme: sıradaki adımlar Yerleşim kiti · s21 kazı: batarya doluyor Cevher: otomatik Silikat (taş) Demir Karbon Nikel Kazıyı durdur Karoyu bırak\",\"⛏ EY-365 Acil bir ihtiyacı yok Kişi yok: insansız karakol Enerji batarya 13,9/14 kWh · güneşte doluyor Bakım aşınma %1 Depo 1/60 t · 1 bileşen Kazı s3 kazı: bu karoda kazılacak cevher yok Eksik 1 t bileşen Rota yolda araç yok Karoya git › İkmal gönder… İnsansız karakol kiti · s3 kazı: bu karoda kazılacak cevher yok Kazıyı durdur Karoyu bırak\"]",
+      "wallMs": 39579
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: HUD 70%: the cards fit and can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[38,36,323,322],\"scroll\":0,\"small\":[\"settle-back 39x21\",\"colony-go 61x21\",\"colony-supply 76x21\",\"colony-window 119x21\",\"camp-toggle 70x21\",\"camp-leave 67x21\",\"colony-go 61x21\",\"colony-supply 76x21\",\"camp-toggle 70x21\",\"camp-leave 67x21\",\"settle-new 61x21\"]}",
+      "wallMs": 40087
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: HUD 100%: the cards fit and can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[54,52,413,306],\"scroll\":0,\"small\":[]}",
+      "wallMs": 41376
+    },
+    {
+      "name": "kol 863x360 sucul biyo: HUD 120%: the form fits, nothing is cut off at the side, every button can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[65,62,544,295],\"scroll\":0,\"small\":[]}",
+      "wallMs": 41702
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: HUD 120%: the cards fit and can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[65,62,428,295],\"scroll\":0,\"small\":[]}",
+      "wallMs": 42406
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: the drill is stopped by a tap and says so",
+      "ok": true,
+      "detail": "kazı durduruldu",
+      "wallMs": 43493
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: giving a tile up asks twice",
+      "ok": true,
+      "detail": "",
+      "wallMs": 44433
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: the economy panel lists three places",
+      "ok": true,
+      "detail": "[\"Home\",\"Home I\",\"EY-365\"]",
+      "wallMs": 44571
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: the tile card has the orders of the kit",
+      "ok": true,
+      "detail": "EY-365 · s3 Kilitli gövde küçük: sektör yayı ~11 km İnşa yuva 2 boş Kilitli gövde küçük: sektör yayı ~11 km Yerel depo: 1/60 t Katalog ▸ Karo ayrıntıları Yörüngeden belirti: s3 derinde orta. Türü ve miktarı yerinde okunur. İnsansız karakol kiti · s3 kazı: hazırlanıyor Kazıyı durdur Bırakmayı onayla ",
+      "wallMs": 48592
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: a free tile tells whether people could live there",
+      "ok": true,
+      "detail": "Kapalı habitatla yaşanır Yüzey: ova Eğim: %0 Cevher: belirti var, türü okunmadı",
+      "wallMs": 49086
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: a supply voyage is on its way",
+      "ok": true,
+      "detail": "yolcusuz · 100 tayın (100 kg) · 150 kg yaşam sıvısı (50 kişi-gün) · yer: araç seçer",
+      "wallMs": 51326
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: an order can be taken back before it leaves",
+      "ok": true,
+      "detail": "",
+      "wallMs": 52070
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: no page error",
+      "ok": true,
+      "detail": "",
+      "wallMs": 52070
+    },
+    {
+      "name": "kol 863x360 sucul biyo: two orders in one tap: the design and the voyage",
+      "ok": true,
+      "detail": "✓ Yerleşim gemisi · yol ~13 sa · inişten sonra 1.481 kg itici kalır",
+      "wallMs": 58528
+    },
+    {
+      "name": "kol 863x360 sucul biyo: supplies for settlers on their way can be ordered, and the plan says they leave after them",
+      "ok": true,
+      "detail": "✓ İkmal gemisi · yol ~11 sa · inişten sonra 6.037 kg itici kalır",
+      "wallMs": 59595
+    },
+    {
+      "name": "kol 863x360 sucul biyo: the settlement stands",
+      "ok": true,
+      "detail": "[null,null]",
+      "wallMs": 64898
+    },
+    {
+      "name": "kol 863x360 sucul biyo: the outpost stands, with nobody in it",
+      "ok": true,
+      "detail": "✓ Maden karakolu gemisi · yol ~3,2 gün · inişten sonra 504 kg itici kalır",
+      "wallMs": 70334
+    },
+    {
+      "name": "kol 863x360 sucul biyo: both places have a card; the outpost says it has nobody",
+      "ok": true,
+      "detail": "[\"⌂ Home I Acil bir ihtiyacı yok Kişi 8 · iş gücü 4 · 8 kapalı yer Yaşam kapalı habitat çalışıyor · sağlık %92 Besin 1,71 t (1.710 tayın) · ~388 gün yeter Sıvı 1,18 t · ~246 gün yeter Enerji batarya 5,9/32 kWh · gece Bakım aşınma %3 Depo 5/80 t · 4 alüminyum, 1 endüstriyel biyokütle Kazı s2 kazı: batarya doluyor İnşaat iş yok Eksik 1 t endüstriyel biyokütle Rota yolda araç yok Karoya git › İkmal gönder… Sonraki ikmal ne zaman? Büyüme: sıradaki adımlar Habitat tohumu · s2 kazı: batarya doluyor Kazıyı durdur Karoyu bırak\",\"⛏ ZH-219 Acil bir ihtiyacı yok Kişi yok: insansız karakol Enerji batarya 11,7/12 kWh · gece Bakım aşınma %1 Depo 1/45 t · 1 endüstriyel biyokütle Kazı s4 kazı: bu karoda kazılacak cevher yok Eksik 1 t endüstriyel biyokütle Rota yolda araç yok Karoya git › İkmal gönder… Kendi başına kök salan karakol tohumu · s4 kazı: bu karoda kazılacak cevher yok Kazıyı durdur Karoyu bırak\"]",
+      "wallMs": 71623
+    },
+    {
+      "name": "kol 863x360 sucul biyo: HUD 70%: the cards fit and can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[38,36,323,322],\"scroll\":0,\"small\":[\"settle-back 39x21\",\"colony-go 61x21\",\"colony-supply 76x21\",\"colony-window 119x21\",\"camp-toggle 70x21\",\"camp-leave 67x21\",\"colony-go 61x21\",\"colony-supply 76x21\",\"camp-toggle 70x21\",\"camp-leave 67x21\",\"settle-new 61x21\"]}",
+      "wallMs": 72176
+    },
+    {
+      "name": "kol 863x360 sucul biyo: HUD 100%: the cards fit and can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[54,52,460,306],\"scroll\":0,\"small\":[]}",
+      "wallMs": 73219
+    },
+    {
+      "name": "kol 863x360 sucul biyo: HUD 120%: the cards fit and can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[65,62,544,295],\"scroll\":0,\"small\":[]}",
+      "wallMs": 74005
+    },
+    {
+      "name": "kol 863x360 sucul biyo: the drill is stopped by a tap and says so",
+      "ok": true,
+      "detail": "kazı durduruldu",
+      "wallMs": 74798
+    },
+    {
+      "name": "kol 863x360 sucul biyo: giving a tile up asks twice",
+      "ok": true,
+      "detail": "",
+      "wallMs": 75623
+    },
+    {
+      "name": "kol 863x360 sucul biyo: the economy panel lists three places",
+      "ok": true,
+      "detail": "[\"Home\",\"Home I\",\"ZH-219\"]",
+      "wallMs": 75719
+    },
+    {
+      "name": "kol 863x360 sucul biyo: the tile card has the orders of the kit",
+      "ok": true,
+      "detail": "ZH-219 · s4 Kilitli gövde küçük: sektör yayı ~11 km İnşa yuva 2 boş Kilitli gövde küçük: sektör yayı ~11 km Yerel depo: 1/45 t Katalog ▸ Karo ayrıntıları Yörüngeden belirti: s4 derinde orta · s5 derinde orta · s6 derinde orta · s7 derinde orta · +2 karo. Türü ve miktarı yerinde okunur. Kendi başına ",
+      "wallMs": 79523
+    },
+    {
+      "name": "kol 863x360 sucul biyo: a free tile tells whether people could live there",
+      "ok": true,
+      "detail": "Kapalı habitatla yaşanır Yüzey: ova Eğim: %0 Cevher: belirti var, türü okunmadı",
+      "wallMs": 79985
+    },
+    {
+      "name": "kol 863x360 sucul biyo: a supply voyage is on its way",
+      "ok": true,
+      "detail": "yolcusuz · 100 tayın (100 kg) · 150 kg yaşam sıvısı (50 kişi-gün) · 1 t endüstriyel biyokütle · yer: araç seçer",
+      "wallMs": 81320
+    },
+    {
+      "name": "kol 863x360 sucul biyo: an order can be taken back before it leaves",
+      "ok": true,
+      "detail": "",
+      "wallMs": 81688
+    },
+    {
+      "name": "kol 863x360 sucul biyo: no page error",
+      "ok": true,
+      "detail": "",
+      "wallMs": 81688
+    }
+  ],
+  "images": [
+    {
+      "file": "kolfixed-f1-form-hud70-640x360.png",
+      "wallMs": 19296,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 12364,
+      "seed": "s11",
+      "zoom": 10.8,
+      "hud": 70,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "kolfixed-f1-form-hud100-640x360.png",
+      "wallMs": 20675,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 12364,
+      "seed": "s11",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "kolfixed-f1-form-hud120-640x360.png",
+      "wallMs": 22687,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 12364,
+      "seed": "s11",
+      "zoom": 10.8,
+      "hud": 120,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "kolfixed-f1-form-hud70-863x360.png",
+      "wallMs": 24104,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 11946,
+      "seed": "s11",
+      "zoom": 10.8,
+      "hud": 70,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "kolfixed-f8-supply-ahead-640x360.png",
+      "wallMs": 27527,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 12366,
+      "seed": "s11",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "kolfixed-f2-places-hud70-640x360.png",
+      "wallMs": 40721,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 29888,
+      "seed": "s11",
+      "zoom": 10.8,
+      "hud": 70,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "kolfixed-f1-form-hud100-863x360.png",
+      "wallMs": 40790,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 11946,
+      "seed": "s11",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "kolfixed-f2-places-hud100-640x360.png",
+      "wallMs": 41811,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 29888,
+      "seed": "s11",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "kolfixed-f2-places-hud120-640x360.png",
+      "wallMs": 42970,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 29888,
+      "seed": "s11",
+      "zoom": 10.8,
+      "hud": 120,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "kolfixed-f3-economy-640x360.png",
+      "wallMs": 44781,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 29890,
+      "seed": "s11",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "economy-panel"
+      ]
+    },
+    {
+      "file": "kolfixed-f4-home-ground-640x360.png",
+      "wallMs": 46611,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 29890,
+      "seed": "s11",
+      "zoom": 124.8450810235894,
+      "hud": 100,
+      "activity": true,
+      "selection": {
+        "kind": "sector",
+        "bodyId": 7,
+        "index": 21
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "kolfixed-f5-post-ground-640x360.png",
+      "wallMs": 48503,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 29890,
+      "seed": "s11",
+      "zoom": 110.21479809113752,
+      "hud": 100,
+      "activity": true,
+      "selection": {
+        "kind": "sector",
+        "bodyId": 469,
+        "index": 3
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "kolfixed-f6-free-tile-640x360.png",
+      "wallMs": 49305,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 29890,
+      "seed": "s11",
+      "zoom": 110.21479809113752,
+      "hud": 100,
+      "activity": true,
+      "selection": {
+        "kind": "sector",
+        "bodyId": 7,
+        "index": 0
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "kolfixed-f7-supply-640x360.png",
+      "wallMs": 51681,
+      "viewport": [
+        640,
+        360,
+        2
+      ],
+      "tick": 29892,
+      "seed": "s11",
+      "zoom": 110.21479809113752,
+      "hud": 100,
+      "activity": true,
+      "selection": {
+        "kind": "sector",
+        "bodyId": 7,
+        "index": 0
+      },
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "kolfixed-f1-form-hud120-863x360.png",
+      "wallMs": 56873,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 11946,
+      "seed": "s11",
+      "zoom": 10.8,
+      "hud": 120,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "kolfixed-f8-supply-ahead-863x360.png",
+      "wallMs": 60135,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 11948,
+      "seed": "s11",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "kolfixed-f2-places-hud70-863x360.png",
+      "wallMs": 72523,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 39610,
+      "seed": "s11",
+      "zoom": 10.8,
+      "hud": 70,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "kolfixed-f2-places-hud100-863x360.png",
+      "wallMs": 73535,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 39610,
+      "seed": "s11",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "kolfixed-f2-places-hud120-863x360.png",
+      "wallMs": 74369,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 39610,
+      "seed": "s11",
+      "zoom": 10.8,
+      "hud": 120,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "module-panel"
+      ]
+    },
+    {
+      "file": "kolfixed-f3-economy-863x360.png",
+      "wallMs": 75901,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 39612,
+      "seed": "s11",
+      "zoom": 10.8,
+      "hud": 100,
+      "activity": false,
+      "selection": null,
+      "panels": [
+        "economy-panel"
+      ]
+    },
+    {
+      "file": "kolfixed-f4-home-ground-863x360.png",
+      "wallMs": 77777,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 39612,
+      "seed": "s11",
+      "zoom": 225.3521318115332,
+      "hud": 100,
+      "activity": true,
+      "selection": {
+        "kind": "sector",
+        "bodyId": 7,
+        "index": 2
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "kolfixed-f5-post-ground-863x360.png",
+      "wallMs": 79497,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 39612,
+      "seed": "s11",
+      "zoom": 198.94367886486918,
+      "hud": 100,
+      "activity": true,
+      "selection": {
+        "kind": "sector",
+        "bodyId": 504,
+        "index": 4
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "kolfixed-f6-free-tile-863x360.png",
+      "wallMs": 80099,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 39612,
+      "seed": "s11",
+      "zoom": 198.94367886486918,
+      "hud": 100,
+      "activity": true,
+      "selection": {
+        "kind": "sector",
+        "bodyId": 7,
+        "index": 0
+      },
+      "panels": [
+        "card"
+      ]
+    },
+    {
+      "file": "kolfixed-f7-supply-863x360.png",
+      "wallMs": 81507,
+      "viewport": [
+        863,
+        360,
+        2
+      ],
+      "tick": 39614,
+      "seed": "s11",
+      "zoom": 198.94367886486918,
+      "hud": 100,
+      "activity": true,
+      "selection": {
+        "kind": "sector",
+        "bodyId": 7,
+        "index": 0
+      },
+      "panels": [
+        "module-panel",
+        "card"
+      ]
+    }
+  ],
+  "wallMs": 81711
+}
