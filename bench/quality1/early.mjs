@@ -8,7 +8,9 @@ const guided = process.argv.includes('--guided');
 const cancel = process.argv.includes('--cancel');
 const shortage = process.argv.includes('--shortage');
 const doubleTap = process.argv.includes('--double');
-const name = shortage ? 'fixture-shortage' : doubleTap ? 'double' : cancel ? 'cancel' : guided ? 'guided' : paced ? 'paced' : 'early';
+const seaFinish = process.argv.includes('--sea-finish');
+const tech = process.argv.includes('--tech');
+const name = shortage ? 'fixture-shortage' : doubleTap ? 'double' : cancel ? 'cancel' : guided ? 'guided' : paced ? 'paced' : seaFinish ? 'sea-finish' : tech ? 'tech-return' : 'early';
 const root = new URL('../../docs/screenshots/GENESIS-QUALITY-1/' + (base?'before':'after') + '/', import.meta.url);
 const origin = process.env.Q1_URL ?? 'http://127.0.0.1:' + (base?4194:4195) + '/';
 const browser = await chromium.launch({ executablePath: process.env.Q1_CHROMIUM });
@@ -112,11 +114,13 @@ async function mine(p,tap,log) {
   await inspect(p,log,'preview');
   await tap('#card [data-role="tp-confirm"]','Onayla');
   await normalTicks(p,1);
-  assert((await inspect(p,log,'ordered')).orders.some(o=>o.building==='mine'));
+  const order=(await inspect(p,log,'ordered')).orders.find(o=>o.building==='mine');
+  assert(order);
+  return order;
 }
 
 try {
-  for (const spec of (paced||cancel||shortage||doubleTap?cases.slice(0,1):cases)) {
+  for (const spec of (seaFinish?cases.filter(c=>c.sea):paced||cancel||shortage||doubleTap||tech?cases.slice(0,1):cases)) {
     const {width}=spec;
     const log={...spec,fixture:shortage,doubleTap,start:performance.now(),taps:0,attempts:0,actions:[],steps:[],errors:[]};
     const p=await browser.newPage({viewport:{width,height:width===1280?720:360},isMobile:width<1280,deviceScaleFactor:width<1280?2:1,hasTouch:true});
@@ -125,7 +129,30 @@ try {
     results.push(log);
     const tap=await enter(p,log);
     await inspect(p,log,'entry');
-    if (guided) {
+    if (tech) {
+      await tap('[data-role="first-decision"]','İlk karar önerisini aç');
+      await tap('#economy-panel [data-role="ep-show-locked"]','Yapılamayanları göster');
+      const economy=p.locator('#economy-panel');
+      const blocked=economy.locator('button[data-building][aria-label*="araştırma gerekli:"]').first();
+      const building=await blocked.getAttribute('data-building');
+      await tap(blocked,'Araştırma gerektiren yapıyı seç');
+      const link=economy.locator('[data-role="ep-preview"] [data-role="tech-link"]').first();
+      const node=await link.getAttribute('data-tech');
+      const reason=economy.locator('[data-role="ep-preview-reason"]');
+      const why=await reason.innerText();
+      assert(await economy.locator('[data-role="ep-order"]').isDisabled());
+      const locked=await inspect(p,log,'locked');
+      await tap(link,'Kilitli teknolojiyi gör');
+      assert.equal(await p.evaluate(()=>window.__genesis.game.hudUi.researchUi.open),node);
+      await inspect(p,log,'technology');
+      await tap('[data-role="rp-back"]','Aynı inşa önizlemesine dön');
+      assert.equal(await reason.innerText(),why);
+      assert(await economy.locator('[data-role="ep-order"]').isDisabled());
+      const returned=await inspect(p,log,'returned');
+      assert.equal(returned.hash,locked.hash);
+      assert.deepEqual(returned.commands,[]);
+      log.lock={building,node,reason:why};
+    } else if (guided) {
       await tap('[data-role="first-decision"]','İlk karar önerisini aç');
       const preview=await inspect(p,log,'preview');
       assert(preview.prompt && !preview.orders.length);
@@ -172,14 +199,20 @@ try {
             log.confirmHits.push(await p.evaluate(({x,y})=>{
               const hit=document.elementFromPoint(x,y);
               const button=hit?.closest('button');
-              return {x,y,surface:hit?.closest('#economy-panel,#card,#life-panel')?.id,role:button?.dataset.role,label:button?.getAttribute('aria-label'),text:button?.textContent};
+              return {x,y,surface:hit?.closest('#economy-panel,#card,#life-panel')?.id,role:button?.dataset.role,label:button?.getAttribute('aria-label'),text:button?.textContent,disabled:button?.disabled};
             },{x,y}));
             log.attempts++;
             await p.touchscreen.tap(x,y);
             log.taps++;
             log.actions.push(['Aynı onay noktasına dokunuş '+(i+1),Math.round(performance.now()-log.start)]);
           }
+          assert.deepEqual(log.confirmHits.map(h=>[h.surface,h.role,h.disabled]),[
+            ['economy-panel','ep-order',false],['economy-panel','ep-order',true],
+          ]);
+          const afterTap=await inspect(p,log,'confirmed');
+          assert.deepEqual(afterTap.selection,preview.selection);
         } else await tap(go,'Siparişi ver');
+        await tap('[data-role="q1-track-order"]','İşi izle');
         await normalTicks(p,1);
         const ordered=await inspect(p,log,'ordered');
         assert.equal(ordered.commands.filter(c=>c.type==='build').length,1);
@@ -214,7 +247,7 @@ try {
         }
       }
     } else {
-      await mine(p,tap,log);
+      const order=await mine(p,tap,log);
       if (paced) {
         await p.keyboard.press('1');
         log.actions.push(['Klavye: 1× gerçek saat',Math.round(performance.now()-log.start)]);
@@ -224,6 +257,21 @@ try {
           await inspect(p,log,'minute-'+minute);
         }
         await p.keyboard.press('Space');
+      } else if (seaFinish) {
+        const complex=p.locator('#card [data-role="tp-complex"][data-complex="'+order.complex+'"]');
+        for (let step=1;step<=16;step++) {
+          await normalTicks(p,3000);
+          const phase=await inspect(p,log,'tick-'+step*3000,false);
+          if (phase.orders.some(o=>o.id===order.id)) continue;
+          assert(phase.mines.some(([sector])=>sector===order.sector));
+          if (await complex.getAttribute('aria-expanded')!=='true') await tap(complex,'Tamamlanan madeni aç');
+          const card=p.locator('#card');
+          log.completed={state:await card.locator('[data-role="tp-state"]').first().innerText(),
+            output:await card.locator('[data-role="q1-output"]').allInnerTexts()};
+          await inspect(p,log,'finished');
+          break;
+        }
+        if (!log.completed) await inspect(p,log,'still-waiting');
       } else for (const n of [60,2880,6000]) {
         await normalTicks(p,n);
         await inspect(p,log,'tick-'+n);

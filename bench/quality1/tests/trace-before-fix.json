@@ -1,0 +1,135 @@
+{
+  "revision": "5e51d0407eda146df7914cac8c49af8fab45dde1",
+  "before": {
+    "x": 284.9524808437476,
+    "y": 90.17668672602099,
+    "hit": "<small>rafineri yok: yapısal alaşım ve iletken tel üretilemiyor</small>",
+    "pick": {
+      "kind": "trace",
+      "bodyId": 6,
+      "sector": 6,
+      "keys": [
+        "s6:6:0"
+      ]
+    },
+    "selection": null,
+    "first": {
+      "x": 54,
+      "y": 54,
+      "width": 334.796875,
+      "height": 48.15625,
+      "top": 54,
+      "right": 388.796875,
+      "bottom": 102.15625,
+      "left": 54
+    },
+    "panels": [
+      {
+        "id": "hud",
+        "x0": 0,
+        "y0": 0,
+        "x1": 640,
+        "y1": 48
+      },
+      {
+        "id": "modules",
+        "x0": 0,
+        "y0": 52,
+        "x1": 49,
+        "y1": 350
+      },
+      {
+        "id": "layers",
+        "x0": 54,
+        "y0": 308,
+        "x1": 521.921875,
+        "y1": 354
+      }
+    ],
+    "marks": [
+      {
+        "x": 284.9524808437476,
+        "y": 90.17668672602099,
+        "bodyId": 6,
+        "owner": 21,
+        "fresh": false,
+        "list": [
+          {
+            "key": "s6:6:0",
+            "bodyId": 6,
+            "sector": 6,
+            "site": {
+              "sector": 6,
+              "slot": 0,
+              "width": 1,
+              "family": "energy",
+              "owner": 21,
+              "tick": 660
+            }
+          }
+        ]
+      }
+    ],
+    "symbols": [],
+    "active": null
+  },
+  "after": {
+    "x": 284.9524808437476,
+    "y": 90.17668672602099,
+    "hit": "<div class=\"lp-head\"><h3>Ekonomi</h3><button aria-label=\"Kapat\" class=\"close\">✕</button></div>",
+    "pick": {
+      "kind": "sector",
+      "bodyId": 6,
+      "index": 10,
+      "frac": 0.4020714913601253
+    },
+    "selection": {
+      "kind": "sector",
+      "bodyId": 6,
+      "index": 9
+    },
+    "first": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    },
+    "panels": [
+      {
+        "id": "hud",
+        "x0": 0,
+        "y0": 0,
+        "x1": 640,
+        "y1": 48
+      },
+      {
+        "id": "modules",
+        "x0": 0,
+        "y0": 52,
+        "x1": 49,
+        "y1": 350
+      },
+      {
+        "id": "layers",
+        "x0": 54,
+        "y0": 308,
+        "x1": 521.921875,
+        "y1": 354
+      },
+      {
+        "id": "economy-panel",
+        "x0": 54,
+        "y0": 52,
+        "x1": 632,
+        "y1": 306
+      }
+    ],
+    "marks": [],
+    "symbols": [],
+    "active": "build"
+  }
+}

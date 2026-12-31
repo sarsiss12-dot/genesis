@@ -1,0 +1,170 @@
+{
+  "revision": "636efda245693af8471016ff12f3f7721cdb0c1b",
+  "before": {
+    "x": 284.95248084374566,
+    "y": 90.17668672601735,
+    "hit": "<canvas id=\"view\" aria-label=\"Yıldız sistemi görünümü\" width=\"1280\" height=\"720\"></canvas>",
+    "pick": {
+      "kind": "trace",
+      "bodyId": 6,
+      "sector": 6,
+      "keys": [
+        "s6:6:0"
+      ]
+    },
+    "selection": null,
+    "first": {
+      "x": 54,
+      "y": 54,
+      "width": 194,
+      "height": 48.15625,
+      "top": 54,
+      "right": 248,
+      "bottom": 102.15625,
+      "left": 54
+    },
+    "panels": [
+      {
+        "id": "hud",
+        "x0": 0,
+        "y0": 0,
+        "x1": 640,
+        "y1": 48
+      },
+      {
+        "id": "modules",
+        "x0": 0,
+        "y0": 52,
+        "x1": 49,
+        "y1": 350
+      },
+      {
+        "id": "layers",
+        "x0": 54,
+        "y0": 308,
+        "x1": 521.921875,
+        "y1": 354
+      },
+      {
+        "id": "first-decision",
+        "x0": 54,
+        "y0": 54,
+        "x1": 248,
+        "y1": 102.15625
+      }
+    ],
+    "marks": [
+      {
+        "x": 284.95248084374566,
+        "y": 90.17668672601735,
+        "bodyId": 6,
+        "owner": 21,
+        "fresh": false,
+        "list": [
+          {
+            "key": "s6:6:0",
+            "bodyId": 6,
+            "sector": 6,
+            "site": {
+              "sector": 6,
+              "slot": 0,
+              "width": 1,
+              "family": "energy",
+              "owner": 21,
+              "tick": 660
+            }
+          }
+        ]
+      }
+    ],
+    "symbols": [],
+    "active": null
+  },
+  "after": {
+    "x": 284.95248084374566,
+    "y": 90.17668672601735,
+    "hit": "<canvas id=\"view\" aria-label=\"Yıldız sistemi görünümü\" width=\"1280\" height=\"720\"></canvas>",
+    "pick": {
+      "kind": "trace",
+      "bodyId": 6,
+      "sector": 6,
+      "keys": [
+        "s6:6:0"
+      ]
+    },
+    "selection": {
+      "kind": "trace",
+      "bodyId": 6,
+      "sector": 6,
+      "keys": [
+        "s6:6:0"
+      ]
+    },
+    "first": {
+      "x": 54,
+      "y": 54,
+      "width": 194,
+      "height": 48.15625,
+      "top": 54,
+      "right": 248,
+      "bottom": 102.15625,
+      "left": 54
+    },
+    "panels": [
+      {
+        "id": "hud",
+        "x0": 0,
+        "y0": 0,
+        "x1": 640,
+        "y1": 48
+      },
+      {
+        "id": "modules",
+        "x0": 0,
+        "y0": 52,
+        "x1": 49,
+        "y1": 350
+      },
+      {
+        "id": "layers",
+        "x0": 54,
+        "y0": 308,
+        "x1": 521.921875,
+        "y1": 354
+      },
+      {
+        "id": "first-decision",
+        "x0": 54,
+        "y0": 54,
+        "x1": 248,
+        "y1": 102.15625
+      }
+    ],
+    "marks": [
+      {
+        "x": 284.95248084374566,
+        "y": 90.17668672601735,
+        "bodyId": 6,
+        "owner": 21,
+        "fresh": false,
+        "list": [
+          {
+            "key": "s6:6:0",
+            "bodyId": 6,
+            "sector": 6,
+            "site": {
+              "sector": 6,
+              "slot": 0,
+              "width": 1,
+              "family": "energy",
+              "owner": 21,
+              "tick": 660
+            }
+          }
+        ]
+      }
+    ],
+    "symbols": [],
+    "active": null
+  }
+}
