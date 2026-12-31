@@ -1,0 +1,80 @@
+{
+  "when": "2026-12-31T12:10:03.323Z",
+  "commit": "636efda245693af8471016ff12f3f7721cdb0c1b",
+  "parts": [
+    "close"
+  ],
+  "chromium": "156.0.8078.79",
+  "results": [
+    {
+      "name": "close-05 (640x360, HUD 70%, 1x): discs for land/air/scout/sub — 4 drawn, 0 hidden for room; land group ×3; every disc on its unit's outward ray, outside the surface, off the HUD, no overlap",
+      "ok": true,
+      "detail": "{\"roles\":{\"land\":3,\"worker\":2,\"sub\":1,\"scout\":1,\"air\":1},\"hidden\":0,\"bad\":[],\"fx\":{\"land\":[297,301,302],\"air\":303,\"sub\":304,\"sea\":62,\"worker\":null,\"ticks\":720}}"
+    },
+    {
+      "name": "close-05 (640x360, HUD 70%, 10x): discs for land/air/scout/sub — 4 drawn, 0 hidden for room; land group ×3; every disc on its unit's outward ray, outside the surface, off the HUD, no overlap",
+      "ok": true,
+      "detail": "{\"roles\":{\"land\":3,\"worker\":2,\"sub\":1,\"scout\":1,\"air\":1,\"cargo\":1},\"hidden\":0,\"bad\":[],\"fx\":{\"land\":[297,301,302],\"air\":303,\"sub\":304,\"sea\":62,\"worker\":null,\"ticks\":720}}"
+    },
+    {
+      "name": "close-05 (640x360, HUD 120%, 1x): discs for land/air/scout/sub — 3 drawn, 1 hidden for room; land group ×3; every disc on its unit's outward ray, outside the surface, off the HUD, no overlap",
+      "ok": true,
+      "detail": "{\"roles\":{\"land\":3,\"worker\":2,\"sub\":1,\"scout\":1,\"cargo\":1},\"hidden\":1,\"bad\":[],\"fx\":{\"land\":[297,301,302],\"air\":303,\"sub\":304,\"sea\":62,\"worker\":null,\"ticks\":720}}"
+    },
+    {
+      "name": "close-05 (640x360, HUD 120%, 10x): discs for land/air/scout/sub — 3 drawn, 2 hidden for room; land group ×3; every disc on its unit's outward ray, outside the surface, off the HUD, no overlap",
+      "ok": true,
+      "detail": "{\"roles\":{\"land\":3,\"worker\":2,\"sub\":1,\"scout\":1},\"hidden\":2,\"bad\":[],\"fx\":{\"land\":[297,301,302],\"air\":303,\"sub\":304,\"sea\":62,\"worker\":null,\"ticks\":720}}"
+    },
+    {
+      "name": "close-05 (863x360, HUD 70%, 1x): discs for land/air/scout/sub — 4 drawn, 0 hidden for room; land group ×3; every disc on its unit's outward ray, outside the surface, off the HUD, no overlap",
+      "ok": true,
+      "detail": "{\"roles\":{\"land\":3,\"worker\":2,\"sub\":1,\"scout\":1,\"air\":1,\"cargo\":2},\"hidden\":0,\"bad\":[],\"fx\":{\"land\":[297,301,302],\"air\":303,\"sub\":304,\"sea\":62,\"worker\":null,\"ticks\":720}}"
+    },
+    {
+      "name": "close-05 (863x360, HUD 70%, 10x): discs for land/air/scout/sub — 4 drawn, 0 hidden for room; land group ×3; every disc on its unit's outward ray, outside the surface, off the HUD, no overlap",
+      "ok": true,
+      "detail": "{\"roles\":{\"land\":3,\"worker\":2,\"sub\":1,\"scout\":1,\"air\":1,\"cargo\":1},\"hidden\":0,\"bad\":[],\"fx\":{\"land\":[297,301,302],\"air\":303,\"sub\":304,\"sea\":62,\"worker\":null,\"ticks\":720}}"
+    },
+    {
+      "name": "close-05 (863x360, HUD 120%, 1x): discs for land/air/scout/sub — 3 drawn, 1 hidden for room; land group ×3; every disc on its unit's outward ray, outside the surface, off the HUD, no overlap",
+      "ok": true,
+      "detail": "{\"roles\":{\"land\":3,\"worker\":2,\"sub\":1,\"scout\":1,\"cargo\":1},\"hidden\":1,\"bad\":[],\"fx\":{\"land\":[297,301,302],\"air\":303,\"sub\":304,\"sea\":62,\"worker\":null,\"ticks\":720}}"
+    },
+    {
+      "name": "close-05 (863x360, HUD 120%, 10x): discs for land/air/scout/sub — 3 drawn, 1 hidden for room; land group ×3; every disc on its unit's outward ray, outside the surface, off the HUD, no overlap",
+      "ok": true,
+      "detail": "{\"roles\":{\"land\":3,\"worker\":2,\"sub\":1,\"scout\":1},\"hidden\":1,\"bad\":[],\"fx\":{\"land\":[297,301,302],\"air\":303,\"sub\":304,\"sea\":62,\"worker\":null,\"ticks\":720}}"
+    },
+    {
+      "name": "close-05: tap on the land disc (×3) selects its representative #297 and opens its details; a second tap selects the next real member",
+      "ok": true,
+      "detail": "{\"ids\":[297,302,301],\"s1\":{\"sel\":297,\"det\":\"✕\\nBirim #297 (araç)\\n\\nSahip: Aster · Katman: yüzey · İrtifa: 0 km\\n\\nDurum: bekleme\"},\"s2\":{\"sel\":302,\"det\":\"✕\\nBirim #302 (araç)\\n\\nSahip: Aster · Katman: yüzey · İrtifa: 0 km\\n\\nDurum: bekleme\"},\"l2\":{\"x\":253.39063700000008,\"y\":180.00000000000017,\"sel\":true},\"rects\":4}"
+    },
+    {
+      "name": "close-05: while targeting, a tap on the air disc targets the tile under that unit (order issued, selection unchanged)",
+      "ok": true,
+      "detail": "{\"t\":{\"targeting\":null,\"sel\":null,\"task\":{\"kind\":\"move\",\"sector\":14},\"tgt\":null,\"targetSector\":14},\"sel0\":null,\"aim\":{\"before\":{\"x\":211.49843545206838,\"y\":124.8924768590575,\"element\":\"view\",\"onMap\":true,\"pick\":null},\"current\":{\"x\":268.4672426603878,\"y\":113.17031719055994,\"element\":\"view\",\"onMap\":true,\"pick\":{\"kind\":\"unit\",\"unitId\":303}}}}"
+    },
+    {
+      "name": "close-05: panning moves the discs with the planet; turning the view turns them about the planet centre (no snapping)",
+      "ok": false,
+      "detail": "{\"l0\":{\"role\":\"land\",\"owner\":19,\"bodyId\":8,\"ids\":[297,302,301],\"sector\":null,\"count\":3,\"ax\":282.41573414558263,\"ay\":179.33666939684136,\"x\":255.4159911661227,\"y\":179.21886004615308,\"r\":11,\"selected\":false},\"l1\":{\"role\":\"land\",\"owner\":19,\"bodyId\":8,\"ids\":[297,302,301],\"sector\":null,\"count\":3,\"ax\":252.41573414558258,\"ay\":191.33666939684133,\"x\":225.4159911661227,\"y\":191.21886004615305,\"r\":11,\"selected\":false},\"l2\":{\"role\":\"land\",\"owner\":19,\"bodyId\":8,\"ids\":[297,302,301],\"sector\":null,\"count\":3,\"ax\":268.90368234566535,\"ay\":104.09129275979184,\"x\":227.46868017016843,\"y\":138.22470057957312,\"r\":11,\"selected\":false},\"h\":[{\"x\":431.52367773191503,\"y\":179.9872796648624,\"r\":140.4},{\"x\":401.52367773191503,\"y\":191.98727966486237,\"r\":140.4},{\"x\":399.44629429819673,\"y\":176.14841314963647,\"r\":140.4}],\"dAng\":0.21267853600719677}"
+    },
+    {
+      "name": "close-05: near zoom draws the real vehicle models (no vehicle discs)",
+      "ok": true,
+      "detail": "{\"r\":2763.7786384384594,\"roles\":{},\"models\":1}"
+    },
+    {
+      "name": "close-05: \"Simgeler\" off removes the discs (plain markers), the choice is saved with the view settings; on brings them back",
+      "ok": true,
+      "detail": "{\"off\":0,\"saved\":false,\"on\":2}"
+    },
+    {
+      "name": "close-05: no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

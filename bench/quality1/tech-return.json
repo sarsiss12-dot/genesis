@@ -1,0 +1,335 @@
+{
+  "revision": "636efda245693af8471016ff12f3f7721cdb0c1b",
+  "chromium": "156.0.8078.79",
+  "durationMs": 5415,
+  "cases": [
+    {
+      "seed": "k1-flow",
+      "width": 863,
+      "population": 50000,
+      "fixture": false,
+      "doubleTap": false,
+      "start": 634.933449,
+      "taps": 8,
+      "attempts": 8,
+      "actions": [
+        [
+          "Yeni Oyun",
+          1915
+        ],
+        [
+          "Gezegen",
+          2009
+        ],
+        [
+          "Tohum=k1-flow",
+          2061
+        ],
+        [
+          "Başlangıç nüfusu=50000",
+          2088
+        ],
+        [
+          "Başlat",
+          2441
+        ],
+        [
+          "İlk karar önerisini aç",
+          2908
+        ],
+        [
+          "Yapılamayanları göster",
+          3283
+        ],
+        [
+          "Araştırma gerektiren yapıyı seç",
+          3634
+        ],
+        [
+          "Kilitli teknolojiyi gör",
+          4488
+        ],
+        [
+          "Aynı inşa önizlemesine dön",
+          5135
+        ]
+      ],
+      "steps": [
+        {
+          "stage": "entry",
+          "atMs": 2534,
+          "taps": 3,
+          "attempts": 3,
+          "tick": 0,
+          "speed": 0,
+          "hash": "9693cf572a46bb43ea0f0e77c9372cd2c9bbab2c0d018d36819594a897b18a5a",
+          "player": 20,
+          "selection": null,
+          "map": [
+            -58.582871851781555,
+            148.75176343693457,
+            10.8,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 2000,
+            "carbon": 200,
+            "iron": 800,
+            "copper": 100,
+            "steel": 150,
+            "wire": 60
+          },
+          "workers": {
+            "food": 11900,
+            "service": 2045,
+            "mining": 200,
+            "industry": 200,
+            "build": 2010,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_LAND_BUILD",
+            "B_SOLAR"
+          ],
+          "orders": [],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [],
+          "panels": [],
+          "image": "tech-return-k1-flow-entry.png"
+        },
+        {
+          "stage": "locked",
+          "atMs": 3749,
+          "taps": 6,
+          "attempts": 6,
+          "tick": 0,
+          "speed": 0,
+          "hash": "9693cf572a46bb43ea0f0e77c9372cd2c9bbab2c0d018d36819594a897b18a5a",
+          "player": 20,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 0
+          },
+          "map": [
+            -53.75905603012473,
+            139.28060559925638,
+            183.34649444186343,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 2000,
+            "carbon": 200,
+            "iron": 800,
+            "copper": 100,
+            "steel": 150,
+            "wire": 60
+          },
+          "workers": {
+            "food": 11900,
+            "service": 2045,
+            "mining": 200,
+            "industry": 200,
+            "build": 2010,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_LAND_BUILD",
+            "B_SOLAR"
+          ],
+          "orders": [],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [],
+          "panels": [
+            {
+              "id": "economy-panel",
+              "scroll": [
+                252,
+                252,
+                0
+              ],
+              "scroller": [
+                [
+                  140,
+                  2814,
+                  1270
+                ]
+              ]
+            },
+            {
+              "id": "card",
+              "scroll": [
+                252,
+                266,
+                0
+              ],
+              "scroller": []
+            }
+          ],
+          "image": "tech-return-k1-flow-locked.png"
+        },
+        {
+          "stage": "technology",
+          "atMs": 4593,
+          "taps": 7,
+          "attempts": 7,
+          "tick": 0,
+          "speed": 0,
+          "hash": "9693cf572a46bb43ea0f0e77c9372cd2c9bbab2c0d018d36819594a897b18a5a",
+          "player": 20,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 0
+          },
+          "map": [
+            -53.75905603012473,
+            139.28060559925638,
+            183.34649444186343,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 2000,
+            "carbon": 200,
+            "iron": 800,
+            "copper": 100,
+            "steel": 150,
+            "wire": 60
+          },
+          "workers": {
+            "food": 11900,
+            "service": 2045,
+            "mining": 200,
+            "industry": 200,
+            "build": 2010,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_LAND_BUILD",
+            "B_SOLAR"
+          ],
+          "orders": [],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [],
+          "panels": [
+            {
+              "id": "module-panel",
+              "scroll": [
+                360,
+                360,
+                0
+              ],
+              "scroller": []
+            }
+          ],
+          "image": "tech-return-k1-flow-technology.png"
+        },
+        {
+          "stage": "returned",
+          "atMs": 5217,
+          "taps": 8,
+          "attempts": 8,
+          "tick": 0,
+          "speed": 0,
+          "hash": "9693cf572a46bb43ea0f0e77c9372cd2c9bbab2c0d018d36819594a897b18a5a",
+          "player": 20,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 0
+          },
+          "map": [
+            -53.75905603012473,
+            139.28060559925638,
+            183.34649444186343,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 2000,
+            "carbon": 200,
+            "iron": 800,
+            "copper": 100,
+            "steel": 150,
+            "wire": 60
+          },
+          "workers": {
+            "food": 11900,
+            "service": 2045,
+            "mining": 200,
+            "industry": 200,
+            "build": 2010,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_LAND_BUILD",
+            "B_SOLAR"
+          ],
+          "orders": [],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [],
+          "panels": [
+            {
+              "id": "economy-panel",
+              "scroll": [
+                252,
+                252,
+                0
+              ],
+              "scroller": [
+                [
+                  140,
+                  2814,
+                  2667
+                ]
+              ]
+            },
+            {
+              "id": "card",
+              "scroll": [
+                252,
+                266,
+                0
+              ],
+              "scroller": []
+            }
+          ],
+          "image": "tech-return-k1-flow-returned.png"
+        }
+      ],
+      "errors": [],
+      "lock": {
+        "building": "geothermal",
+        "node": "B_GEOTHERMAL",
+        "reason": "Yapılamaz: araştırma gerekli: Jeotermal ve hidrotermal enerji"
+      }
+    }
+  ]
+}

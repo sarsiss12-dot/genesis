@@ -16,13 +16,47 @@
       "failures": []
     },
     {
-      "file": "ui-candidate-k2-retry.json",
-      "build": "5e51d0407eda146df7914cac8c49af8fab45dde1",
-      "when": "2026-12-31T11:23:53.183Z",
+      "file": "ui-final-hudctx.json",
+      "build": "636efda245693af8471016ff12f3f7721cdb0c1b",
+      "when": "2026-12-31T11:42:48.322Z",
       "parts": [
-        "k2"
+        "pregame",
+        "hud",
+        "android",
+        "close"
       ],
-      "passed": 72,
+      "passed": 192,
+      "failed": 0,
+      "failures": []
+    },
+    {
+      "file": "ui-final-fogctx.json",
+      "build": "636efda245693af8471016ff12f3f7721cdb0c1b",
+      "when": "2026-12-31T11:47:08.814Z",
+      "parts": [
+        "b1",
+        "b2",
+        "yersecb",
+        "yersecc",
+        "yersece"
+      ],
+      "passed": 183,
+      "failed": 0,
+      "failures": []
+    },
+    {
+      "file": "ui-final-buildctx.json",
+      "build": "636efda245693af8471016ff12f3f7721cdb0c1b",
+      "when": "2026-12-31T11:59:40.065Z",
+      "parts": [
+        "k1",
+        "k2",
+        "k21",
+        "k3",
+        "e1",
+        "e2"
+      ],
+      "passed": 317,
       "failed": 0,
       "failures": []
     },
@@ -36,21 +70,6 @@
         "ast11"
       ],
       "passed": 113,
-      "failed": 0,
-      "failures": []
-    },
-    {
-      "file": "ui-candidate-original/ui-part-b1-b2-yersecb-yersecc-yersecd-yersece.json",
-      "build": "5e51d0407eda146df7914cac8c49af8fab45dde1",
-      "when": "2026-12-31T06:54:38.657Z",
-      "parts": [
-        "b1",
-        "b2",
-        "yersecb",
-        "yersecc",
-        "yersece"
-      ],
-      "passed": 183,
       "failed": 0,
       "failures": []
     },
@@ -72,15 +91,13 @@
       "build": "5e51d0407eda146df7914cac8c49af8fab45dde1",
       "when": "2026-12-31T06:48:30.946Z",
       "parts": [
-        "e1",
-        "e2",
         "l1",
         "l11",
         "v1",
         "v2",
         "v3"
       ],
-      "passed": 339,
+      "passed": 239,
       "failed": 0,
       "failures": []
     },
@@ -89,12 +106,9 @@
       "build": "5e51d0407eda146df7914cac8c49af8fab45dde1",
       "when": "2026-12-31T06:36:41.821Z",
       "parts": [
-        "k1",
-        "k21",
-        "k3",
         "t11"
       ],
-      "passed": 177,
+      "passed": 32,
       "failed": 0,
       "failures": []
     },
@@ -110,20 +124,6 @@
         "yas"
       ],
       "passed": 220,
-      "failed": 0,
-      "failures": []
-    },
-    {
-      "file": "ui-candidate-original/ui-part-pregame-hud-android-close.json",
-      "build": "5e51d0407eda146df7914cac8c49af8fab45dde1",
-      "when": "2026-12-31T06:36:09.873Z",
-      "parts": [
-        "pregame",
-        "hud",
-        "android",
-        "close"
-      ],
-      "passed": 192,
       "failed": 0,
       "failures": []
     },

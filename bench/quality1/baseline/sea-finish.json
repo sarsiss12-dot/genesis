@@ -1,0 +1,1252 @@
+{
+  "revision": "e3c3142dd71e77d68dcfc6bced50e334ef0e7f58",
+  "chromium": "156.0.8078.79",
+  "durationMs": 7790,
+  "cases": [
+    {
+      "seed": "k1-sea",
+      "width": 640,
+      "population": 3000,
+      "sea": true,
+      "fixture": false,
+      "doubleTap": false,
+      "start": 535.377,
+      "taps": 12,
+      "attempts": 12,
+      "actions": [
+        [
+          "Yeni Oyun",
+          1403
+        ],
+        [
+          "Bor",
+          1968
+        ],
+        [
+          "Amonyak",
+          2079
+        ],
+        [
+          "Sucul",
+          2182
+        ],
+        [
+          "Gezegen",
+          2432
+        ],
+        [
+          "Biyo-organik",
+          2532
+        ],
+        [
+          "Tohum=k1-sea",
+          2600
+        ],
+        [
+          "Başlangıç nüfusu=3000",
+          2703
+        ],
+        [
+          "Başlat",
+          2941
+        ],
+        [
+          "Kamera odağı (sürücü)",
+          3149
+        ],
+        [
+          "İnşa",
+          3864
+        ],
+        [
+          "Maden",
+          4279
+        ],
+        [
+          "Onayla",
+          4982
+        ],
+        [
+          "Tamamlanan madeni aç",
+          7401
+        ]
+      ],
+      "steps": [
+        {
+          "stage": "entry",
+          "atMs": 3035,
+          "taps": 7,
+          "attempts": 7,
+          "tick": 0,
+          "speed": 0,
+          "hash": "0661783bb9145e881e982a0d65499e209555b149d456a567e9ca7ea5a0663082",
+          "player": 19,
+          "selection": null,
+          "map": [
+            -56.09696011254363,
+            149.70695062732287,
+            10.8,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 2000,
+            "carbon": 200,
+            "iron": 800,
+            "copper": 100,
+            "steel": 150,
+            "wire": 60
+          },
+          "workers": {
+            "food": 1400,
+            "service": 0,
+            "mining": 0,
+            "industry": 0,
+            "build": 400,
+            "science": 0
+          },
+          "tech": [
+            "A_AQUA_LIFE",
+            "A_ECOLOGY",
+            "A_SOLVENT",
+            "B_GEOTHERMAL",
+            "B_SUBSEA_BUILD"
+          ],
+          "orders": [],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [],
+          "panels": [],
+          "image": "sea-finish-k1-sea-entry.png"
+        },
+        {
+          "stage": "preview",
+          "atMs": 4321,
+          "taps": 10,
+          "attempts": 10,
+          "tick": 0,
+          "speed": 0,
+          "hash": "0661783bb9145e881e982a0d65499e209555b149d456a567e9ca7ea5a0663082",
+          "player": 19,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 3,
+            "frac": 0.8999999999999986
+          },
+          "map": [
+            -53.393321700855466,
+            140.33254866178243,
+            169.2899298679872,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 2000,
+            "carbon": 200,
+            "iron": 800,
+            "copper": 100,
+            "steel": 150,
+            "wire": 60
+          },
+          "workers": {
+            "food": 1400,
+            "service": 0,
+            "mining": 0,
+            "industry": 0,
+            "build": 400,
+            "science": 0
+          },
+          "tech": [
+            "A_AQUA_LIFE",
+            "A_ECOLOGY",
+            "A_SOLVENT",
+            "B_GEOTHERMAL",
+            "B_SUBSEA_BUILD"
+          ],
+          "orders": [],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [],
+          "panels": [
+            {
+              "id": "card",
+              "scroll": [
+                252,
+                973,
+                0
+              ],
+              "scroller": []
+            }
+          ],
+          "image": "sea-finish-k1-sea-preview.png"
+        },
+        {
+          "stage": "ordered",
+          "atMs": 5073,
+          "taps": 11,
+          "attempts": 11,
+          "tick": 1,
+          "speed": 0,
+          "hash": "4d9018aeae1aeb5a24b0bcebb6db046ff5f3ca9185413784a0227facd9e83b62",
+          "player": 19,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 3,
+            "frac": 0.8999999999999986
+          },
+          "map": [
+            -53.35423670367866,
+            140.34376295886125,
+            169.2899298679872,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 1910,
+            "carbon": 200,
+            "iron": 800,
+            "copper": 100,
+            "steel": 123,
+            "wire": 60
+          },
+          "workers": {
+            "food": 1400,
+            "service": 0,
+            "mining": 0,
+            "industry": 0,
+            "build": 400,
+            "science": 0
+          },
+          "tech": [
+            "A_AQUA_LIFE",
+            "A_ECOLOGY",
+            "A_SOLVENT",
+            "B_GEOTHERMAL",
+            "B_SUBSEA_BUILD"
+          ],
+          "orders": [
+            {
+              "id": 252,
+              "sector": 3,
+              "complex": 251,
+              "type": "hull",
+              "building": null,
+              "done": 0,
+              "work": 6000,
+              "cost": {
+                "silicate": 72
+              },
+              "held": {}
+            },
+            {
+              "id": 254,
+              "sector": 3,
+              "complex": 251,
+              "after": 252,
+              "type": "build",
+              "building": "mine",
+              "done": 0,
+              "work": 8000,
+              "cost": {
+                "silicate": 18,
+                "steel": 27
+              },
+              "held": {}
+            }
+          ],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [
+            {
+              "type": "complex",
+              "bodyId": 6,
+              "sector": 3,
+              "op": "found",
+              "slot": 1,
+              "width": 1,
+              "family": "mine",
+              "modules": [
+                {
+                  "type": "mine",
+                  "tier": "s",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "panels": [
+            {
+              "id": "card",
+              "scroll": [
+                247,
+                247,
+                0
+              ],
+              "scroller": []
+            }
+          ],
+          "image": "sea-finish-k1-sea-ordered.png"
+        },
+        {
+          "stage": "tick-3000",
+          "atMs": 5554,
+          "taps": 11,
+          "attempts": 11,
+          "tick": 3001,
+          "speed": 0,
+          "hash": "9ee561c09a4c1b23b7023096195691ffd3c968322ba0671e80e401429fca8903",
+          "player": 19,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 3,
+            "frac": 0.8999999999999986
+          },
+          "map": [
+            -54.3813546972934,
+            140.85891884189448,
+            169.2899298679872,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 1910,
+            "carbon": 200,
+            "iron": 800,
+            "copper": 100,
+            "steel": 123,
+            "wire": 60
+          },
+          "workers": {
+            "food": 1017,
+            "service": 268,
+            "mining": 0,
+            "industry": 0,
+            "build": 520,
+            "science": 0
+          },
+          "tech": [
+            "A_AQUA_LIFE",
+            "A_ECOLOGY",
+            "A_SOLVENT",
+            "B_GEOTHERMAL",
+            "B_SUBSEA_BUILD"
+          ],
+          "orders": [
+            {
+              "id": 252,
+              "sector": 3,
+              "complex": 251,
+              "type": "hull",
+              "building": null,
+              "done": 0,
+              "work": 6000,
+              "cost": {
+                "silicate": 72
+              },
+              "held": {},
+              "wait": "mats"
+            },
+            {
+              "id": 254,
+              "sector": 3,
+              "complex": 251,
+              "after": 252,
+              "type": "build",
+              "building": "mine",
+              "done": 0,
+              "work": 8000,
+              "cost": {
+                "silicate": 18,
+                "steel": 27
+              },
+              "held": {},
+              "wait": "hull"
+            }
+          ],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [
+            {
+              "type": "complex",
+              "bodyId": 6,
+              "sector": 3,
+              "op": "found",
+              "slot": 1,
+              "width": 1,
+              "family": "mine",
+              "modules": [
+                {
+                  "type": "mine",
+                  "tier": "s",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "panels": [
+            {
+              "id": "card",
+              "scroll": [
+                247,
+                247,
+                0
+              ],
+              "scroller": []
+            }
+          ]
+        },
+        {
+          "stage": "tick-6000",
+          "atMs": 5759,
+          "taps": 11,
+          "attempts": 11,
+          "tick": 6001,
+          "speed": 0,
+          "hash": "f213281f57702d4276c8baf46cdd4419633a9c700ea6f61a3cedc8ac34d232db",
+          "player": 19,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 3,
+            "frac": 0.8999999999999986
+          },
+          "map": [
+            -57.22039850850778,
+            142.9885042074149,
+            169.2899298679872,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 1910,
+            "carbon": 200,
+            "iron": 800,
+            "copper": 100,
+            "steel": 123,
+            "wire": 60
+          },
+          "workers": {
+            "food": 966,
+            "service": 290,
+            "mining": 0,
+            "industry": 0,
+            "build": 556,
+            "science": 0
+          },
+          "tech": [
+            "A_AQUA_LIFE",
+            "A_ECOLOGY",
+            "A_SOLVENT",
+            "B_GEOTHERMAL",
+            "B_SUBSEA_BUILD"
+          ],
+          "orders": [
+            {
+              "id": 252,
+              "sector": 3,
+              "complex": 251,
+              "type": "hull",
+              "building": null,
+              "done": 0,
+              "work": 6000,
+              "cost": {
+                "silicate": 72
+              },
+              "held": {
+                "silicate": 70
+              },
+              "wait": "mats"
+            },
+            {
+              "id": 254,
+              "sector": 3,
+              "complex": 251,
+              "after": 252,
+              "type": "build",
+              "building": "mine",
+              "done": 0,
+              "work": 8000,
+              "cost": {
+                "silicate": 18,
+                "steel": 27
+              },
+              "held": {},
+              "wait": "hull"
+            }
+          ],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [
+            {
+              "type": "complex",
+              "bodyId": 6,
+              "sector": 3,
+              "op": "found",
+              "slot": 1,
+              "width": 1,
+              "family": "mine",
+              "modules": [
+                {
+                  "type": "mine",
+                  "tier": "s",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "panels": [
+            {
+              "id": "card",
+              "scroll": [
+                247,
+                247,
+                0
+              ],
+              "scroller": []
+            }
+          ]
+        },
+        {
+          "stage": "tick-9000",
+          "atMs": 5929,
+          "taps": 11,
+          "attempts": 11,
+          "tick": 9001,
+          "speed": 0,
+          "hash": "f813c8212e8a0fd47fe4588f7c59b9b99a9bf39a3b46658a7f74f849244f2a55",
+          "player": 19,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 3,
+            "frac": 0.8999999999999986
+          },
+          "map": [
+            -62.513647245031855,
+            145.5480775619919,
+            169.2899298679872,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 1910,
+            "carbon": 200,
+            "iron": 800,
+            "copper": 100,
+            "steel": 123,
+            "wire": 60
+          },
+          "workers": {
+            "food": 965,
+            "service": 290,
+            "mining": 0,
+            "industry": 0,
+            "build": 564,
+            "science": 0
+          },
+          "tech": [
+            "A_AQUA_LIFE",
+            "A_ECOLOGY",
+            "A_SOLVENT",
+            "B_GEOTHERMAL",
+            "B_SUBSEA_BUILD"
+          ],
+          "orders": [
+            {
+              "id": 252,
+              "sector": 3,
+              "complex": 251,
+              "type": "hull",
+              "building": null,
+              "done": 1314,
+              "work": 6000,
+              "cost": {
+                "silicate": 72
+              },
+              "held": {
+                "silicate": 57
+              }
+            },
+            {
+              "id": 254,
+              "sector": 3,
+              "complex": 251,
+              "after": 252,
+              "type": "build",
+              "building": "mine",
+              "done": 0,
+              "work": 8000,
+              "cost": {
+                "silicate": 18,
+                "steel": 27
+              },
+              "held": {
+                "silicate": 18,
+                "steel": 27
+              },
+              "wait": "hull"
+            }
+          ],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [
+            {
+              "type": "complex",
+              "bodyId": 6,
+              "sector": 3,
+              "op": "found",
+              "slot": 1,
+              "width": 1,
+              "family": "mine",
+              "modules": [
+                {
+                  "type": "mine",
+                  "tier": "s",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "panels": [
+            {
+              "id": "card",
+              "scroll": [
+                247,
+                247,
+                0
+              ],
+              "scroller": []
+            }
+          ]
+        },
+        {
+          "stage": "tick-12000",
+          "atMs": 6092,
+          "taps": 11,
+          "attempts": 11,
+          "tick": 12001,
+          "speed": 0,
+          "hash": "4c64b655728b2a0b68484c08a37ca4f1eedb6e20a7d1072f4b0efd025b79ae69",
+          "player": 19,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 3,
+            "frac": 0.8999999999999986
+          },
+          "map": [
+            -70.2228264929467,
+            147.18798818484876,
+            169.2899298679872,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 1910,
+            "carbon": 200,
+            "iron": 800,
+            "copper": 100,
+            "steel": 123,
+            "wire": 60
+          },
+          "workers": {
+            "food": 989,
+            "service": 290,
+            "mining": 0,
+            "industry": 0,
+            "build": 547,
+            "science": 0
+          },
+          "tech": [
+            "A_AQUA_LIFE",
+            "A_ECOLOGY",
+            "A_SOLVENT",
+            "B_GEOTHERMAL",
+            "B_SUBSEA_BUILD"
+          ],
+          "orders": [
+            {
+              "id": 252,
+              "sector": 3,
+              "complex": 251,
+              "type": "hull",
+              "building": null,
+              "done": 3077,
+              "work": 6000,
+              "cost": {
+                "silicate": 72
+              },
+              "held": {
+                "silicate": 36
+              }
+            },
+            {
+              "id": 254,
+              "sector": 3,
+              "complex": 251,
+              "after": 252,
+              "type": "build",
+              "building": "mine",
+              "done": 0,
+              "work": 8000,
+              "cost": {
+                "silicate": 18,
+                "steel": 27
+              },
+              "held": {
+                "silicate": 18,
+                "steel": 27
+              },
+              "wait": "hull"
+            }
+          ],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [
+            {
+              "type": "complex",
+              "bodyId": 6,
+              "sector": 3,
+              "op": "found",
+              "slot": 1,
+              "width": 1,
+              "family": "mine",
+              "modules": [
+                {
+                  "type": "mine",
+                  "tier": "s",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "panels": [
+            {
+              "id": "card",
+              "scroll": [
+                247,
+                247,
+                0
+              ],
+              "scroller": []
+            }
+          ]
+        },
+        {
+          "stage": "tick-15000",
+          "atMs": 6297,
+          "taps": 11,
+          "attempts": 11,
+          "tick": 15001,
+          "speed": 0,
+          "hash": "4bd534d91fb8d0a933b8ff9940f202b7726c8373ae68376c81df03e32f6abedb",
+          "player": 19,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 3,
+            "frac": 0.8999999999999986
+          },
+          "map": [
+            -79.6375831198721,
+            146.7558705269553,
+            169.2899298679872,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 1910,
+            "carbon": 200,
+            "iron": 800,
+            "copper": 100,
+            "steel": 123,
+            "wire": 60
+          },
+          "workers": {
+            "food": 958,
+            "service": 290,
+            "mining": 0,
+            "industry": 0,
+            "build": 585,
+            "science": 0
+          },
+          "tech": [
+            "A_AQUA_LIFE",
+            "A_ECOLOGY",
+            "A_SOLVENT",
+            "B_GEOTHERMAL",
+            "B_SUBSEA_BUILD"
+          ],
+          "orders": [
+            {
+              "id": 252,
+              "sector": 3,
+              "complex": 251,
+              "type": "hull",
+              "building": null,
+              "done": 5929,
+              "work": 6000,
+              "cost": {
+                "silicate": 72
+              },
+              "held": {
+                "silicate": 1
+              }
+            },
+            {
+              "id": 254,
+              "sector": 3,
+              "complex": 251,
+              "after": 252,
+              "type": "build",
+              "building": "mine",
+              "done": 0,
+              "work": 8000,
+              "cost": {
+                "silicate": 18,
+                "steel": 27
+              },
+              "held": {
+                "silicate": 18,
+                "steel": 27
+              },
+              "wait": "hull"
+            }
+          ],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [
+            {
+              "type": "complex",
+              "bodyId": 6,
+              "sector": 3,
+              "op": "found",
+              "slot": 1,
+              "width": 1,
+              "family": "mine",
+              "modules": [
+                {
+                  "type": "mine",
+                  "tier": "s",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "panels": [
+            {
+              "id": "card",
+              "scroll": [
+                247,
+                247,
+                0
+              ],
+              "scroller": []
+            }
+          ]
+        },
+        {
+          "stage": "tick-18000",
+          "atMs": 6586,
+          "taps": 11,
+          "attempts": 11,
+          "tick": 18001,
+          "speed": 0,
+          "hash": "81467eca543e7e8b550cfb1f9ce0cf5adec5e1463a6532833a09674df4ecf0fe",
+          "player": 19,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 3,
+            "frac": 0.8999999999999986
+          },
+          "map": [
+            -89.56407494196259,
+            143.60633961434146,
+            169.2899298679872,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 1910,
+            "carbon": 200,
+            "iron": 800,
+            "copper": 100,
+            "steel": 123,
+            "wire": 60
+          },
+          "workers": {
+            "food": 1051,
+            "service": 268,
+            "mining": 0,
+            "industry": 0,
+            "build": 520,
+            "science": 0
+          },
+          "tech": [
+            "A_AQUA_LIFE",
+            "A_ECOLOGY",
+            "A_SOLVENT",
+            "B_GEOTHERMAL",
+            "B_SUBSEA_BUILD"
+          ],
+          "orders": [
+            {
+              "id": 254,
+              "sector": 3,
+              "complex": 251,
+              "type": "build",
+              "building": "mine",
+              "done": 3384,
+              "work": 8000,
+              "cost": {
+                "silicate": 18,
+                "steel": 27
+              },
+              "held": {
+                "silicate": 11,
+                "steel": 16
+              }
+            }
+          ],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [
+            {
+              "type": "complex",
+              "bodyId": 6,
+              "sector": 3,
+              "op": "found",
+              "slot": 1,
+              "width": 1,
+              "family": "mine",
+              "modules": [
+                {
+                  "type": "mine",
+                  "tier": "s",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "panels": [
+            {
+              "id": "card",
+              "scroll": [
+                247,
+                247,
+                0
+              ],
+              "scroller": []
+            }
+          ]
+        },
+        {
+          "stage": "tick-21000",
+          "atMs": 6759,
+          "taps": 11,
+          "attempts": 11,
+          "tick": 21001,
+          "speed": 0,
+          "hash": "4aa23f4e0b094b55f060bb5223f81594f300cf02d4314be84bfe40bdc4eea9ba",
+          "player": 19,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 3,
+            "frac": 0.8999999999999986
+          },
+          "map": [
+            -98.6431450624929,
+            137.77490363527744,
+            169.2899298679872,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 1910,
+            "carbon": 200,
+            "iron": 800,
+            "copper": 100,
+            "steel": 123,
+            "wire": 60
+          },
+          "workers": {
+            "food": 954,
+            "service": 290,
+            "mining": 0,
+            "industry": 0,
+            "build": 604,
+            "science": 0
+          },
+          "tech": [
+            "A_AQUA_LIFE",
+            "A_ECOLOGY",
+            "A_SOLVENT",
+            "B_GEOTHERMAL",
+            "B_SUBSEA_BUILD"
+          ],
+          "orders": [
+            {
+              "id": 254,
+              "sector": 3,
+              "complex": 251,
+              "type": "build",
+              "building": "mine",
+              "done": 5743,
+              "work": 8000,
+              "cost": {
+                "silicate": 18,
+                "steel": 27
+              },
+              "held": {
+                "silicate": 6,
+                "steel": 8
+              }
+            }
+          ],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [
+            {
+              "type": "complex",
+              "bodyId": 6,
+              "sector": 3,
+              "op": "found",
+              "slot": 1,
+              "width": 1,
+              "family": "mine",
+              "modules": [
+                {
+                  "type": "mine",
+                  "tier": "s",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "panels": [
+            {
+              "id": "card",
+              "scroll": [
+                247,
+                247,
+                0
+              ],
+              "scroller": []
+            }
+          ]
+        },
+        {
+          "stage": "tick-24000",
+          "atMs": 6979,
+          "taps": 11,
+          "attempts": 11,
+          "tick": 24001,
+          "speed": 0,
+          "hash": "d093389884cbe92e1e1ae1539f4b11f59d892d04cc27c706abc4d53279c8057f",
+          "player": 19,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 3,
+            "frac": 0.8999999999999986
+          },
+          "map": [
+            -105.71282853759736,
+            129.96949270660716,
+            169.2899298679872,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 1910,
+            "carbon": 235,
+            "iron": 800,
+            "copper": 135,
+            "steel": 123,
+            "wire": 60
+          },
+          "workers": {
+            "food": 972,
+            "service": 290,
+            "mining": 57,
+            "industry": 0,
+            "build": 536,
+            "science": 0
+          },
+          "tech": [
+            "A_AQUA_LIFE",
+            "A_ECOLOGY",
+            "A_SOLVENT",
+            "B_GEOTHERMAL",
+            "B_SUBSEA_BUILD"
+          ],
+          "orders": [],
+          "mines": [
+            [
+              1,
+              1
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          "commands": [
+            {
+              "type": "complex",
+              "bodyId": 6,
+              "sector": 3,
+              "op": "found",
+              "slot": 1,
+              "width": 1,
+              "family": "mine",
+              "modules": [
+                {
+                  "type": "mine",
+                  "tier": "s",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "panels": [
+            {
+              "id": "card",
+              "scroll": [
+                252,
+                266,
+                0
+              ],
+              "scroller": []
+            }
+          ]
+        },
+        {
+          "stage": "finished",
+          "atMs": 7559,
+          "taps": 12,
+          "attempts": 12,
+          "tick": 24001,
+          "speed": 0,
+          "hash": "d093389884cbe92e1e1ae1539f4b11f59d892d04cc27c706abc4d53279c8057f",
+          "player": 19,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 3,
+            "frac": 0.8999999999999986
+          },
+          "map": [
+            -105.71282853759736,
+            129.96949270660716,
+            169.2899298679872,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 1910,
+            "carbon": 235,
+            "iron": 800,
+            "copper": 135,
+            "steel": 123,
+            "wire": 60
+          },
+          "workers": {
+            "food": 972,
+            "service": 290,
+            "mining": 57,
+            "industry": 0,
+            "build": 536,
+            "science": 0
+          },
+          "tech": [
+            "A_AQUA_LIFE",
+            "A_ECOLOGY",
+            "A_SOLVENT",
+            "B_GEOTHERMAL",
+            "B_SUBSEA_BUILD"
+          ],
+          "orders": [],
+          "mines": [
+            [
+              1,
+              1
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          "commands": [
+            {
+              "type": "complex",
+              "bodyId": 6,
+              "sector": 3,
+              "op": "found",
+              "slot": 1,
+              "width": 1,
+              "family": "mine",
+              "modules": [
+                {
+                  "type": "mine",
+                  "tier": "s",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "panels": [
+            {
+              "id": "card",
+              "scroll": [
+                252,
+                755,
+                0
+              ],
+              "scroller": []
+            }
+          ],
+          "image": "sea-finish-k1-sea-finished.png"
+        }
+      ],
+      "errors": [],
+      "completed": {
+        "state": "Çalışıyor",
+        "output": []
+      }
+    }
+  ]
+}

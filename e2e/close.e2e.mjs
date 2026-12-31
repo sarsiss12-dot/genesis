@@ -782,7 +782,17 @@ export async function runClose05(browser, baseUrl, check) {
       return g.selectedUnit;
     }, fx.land[1]);
     await wait(page, 150);
-    await page.touchscreen.tap(tgtM.x, tgtM.y);
+    // The targeting bar changes the available space. Tap the same vehicle's disc in the new frame.
+    const aim = await page.evaluate(({ x, y, id }) => {
+      const g = window.__genesis.game;
+      function hit(x, y) {
+        const el = document.elementFromPoint(x, y);
+        return { x, y, element: el?.id || el?.className || el?.nodeName, onMap: el?.id === 'view', pick: g.pickAt({ x, y }) };
+      }
+      const current = g.symbolMarks.find(m => m.role === 'air' && m.ids.includes(id));
+      return { before: hit(x, y), current: current ? hit(current.x, current.y) : null };
+    }, { x: tgtM.x, y: tgtM.y, id: tgtM.ids[0] });
+    if (aim.current?.onMap) await page.touchscreen.tap(aim.current.x, aim.current.y);
     await wait(page, 200);
     const t = await page.evaluate(
       ({ mover, target }) => {
@@ -797,12 +807,18 @@ export async function runClose05(browser, baseUrl, check) {
     );
     check(
       `close-05: while targeting, a tap on the ${tgtM.role} disc targets the tile under that unit (order issued, selection unchanged)`,
-      t.targeting === null && t.sel === sel0 && (t.task.kind === 'move' ? t.task.sector === t.targetSector : t.tgt === t.targetSector),
-      JSON.stringify({ t, sel0 }),
+      aim.current?.onMap && t.targeting === null && t.sel === sel0 && (t.task.kind === 'move' ? t.task.sector === t.targetSector : t.tgt === t.targetSector),
+      JSON.stringify({ t, sel0, aim }),
     );
     await page.evaluate((id) => window.__genesis.game.submit({ issuer: window.__genesis.game.player, cmd: { type: 'vehicle', op: 'order', unitIds: [id], task: 'stop' } }), fx.land[1]);
   } else check('close-05: an air disc is drawn for the targeting test', false, JSON.stringify(roleSet(o)));
   // ---- pan and view rotation: discs follow the planet (paused).
+  // Clear the optional banner so this checks rotation in an unobstructed arc.
+  const firstDismiss = page.locator('[data-role="first-dismiss"]');
+  if (await firstDismiss.isVisible()) {
+    await firstDismiss.tap();
+    await wait(page, 250);
+  }
   await page.evaluate(() => {
     const g = window.__genesis.game;
     g.setSpeed(0);

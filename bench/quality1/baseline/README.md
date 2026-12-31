@@ -9,3 +9,5 @@ Test kaynağı `e3c3142dd71e77d68dcfc6bced50e334ef0e7f58`. Plan kabulü `072ec76
 - Önceki cache kısa devresinde `cardKey` boş olduğunda gizleme sınıfı uygulanmadan dönülebiliyordu. Aday gerçek kutu kesişimini kullanır ve kartın mantıksal açık/gizli durumunu cache erken dönüşünden önce uygular.
 
 [Gerçek önce kareleri](../../../docs/screenshots/GENESIS-QUALITY-1/before) · [Gerçek sonra kareleri](../../../docs/screenshots/GENESIS-QUALITY-1/after)
+
+[Tam taban `verify`](verify.txt) · [İlk 39 bölüm](../tests/ui-baseline-original.json) · [Değişmeyen K2 eşikleriyle tekrar](../tests/ui-baseline-k2-retry.json) · [Eşli ilk performans matrisi](../performance.json) · [Eşli Faaliyet açık tekrarı](../performance-activity-repeat.json)
