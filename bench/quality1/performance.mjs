@@ -9,11 +9,13 @@ const candidateUrl=process.env.Q1_URL ?? 'http://127.0.0.1:4195/';
 const seconds=Number(process.env.Q1_PERF_SECONDS??10);
 const smoke=process.env.Q1_PERF_SMOKE==='1';
 const activityRepeat=process.argv.includes('--activity-repeat');
-const file=new URL(smoke ? 'performance-smoke.json' : activityRepeat ? 'performance-activity-repeat.json' : 'performance.json',import.meta.url);
+const layoutDiagnosis=process.argv.includes('--layout-diagnosis');
+const file=new URL(smoke ? 'performance-smoke.json' : activityRepeat ? 'performance-activity-repeat.json' : layoutDiagnosis ? 'performance-layout.json' : 'performance.json',import.meta.url);
+const fixedFrames=layoutDiagnosis ? 120 : 60;
 const cgroupCpu=await readFile('/sys/fs/cgroup/cpu.max','utf8').then(text=>text.trim(),()=>null);
 const out={base:process.env.Q1_BASE_REV,candidate:process.env.Q1_REV,chromium:browser.version(),node:process.version,
-  environment:{cpus:os.availableParallelism(),processor:os.cpus()[0].model,cgroupCpu,viewport:[863,360,2],cpuThrottleLive:4,seconds,
-    fixedReplayFrames:60,seed:'perf500k',cameraRadius:2400,quality:'high'},runs:[]};
+  environment:{cpus:os.availableParallelism(),processor:os.cpus()[0].model,cgroupCpu,viewport:[863,360,2],cpuThrottleLive:layoutDiagnosis?null:4,seconds:layoutDiagnosis?0:seconds,
+    fixedReplayFrames:fixedFrames,seed:'perf500k',cameraRadius:2400,quality:'high'},runs:[]};
 
 // Injection only for the declared 200+200 stress scene. Adapted from the AG-02 crowd fixture.
 async function setUp(page, probes) {
@@ -103,7 +105,7 @@ const q = values => {
   const p = x => a[Math.min(a.length-1,Math.floor(x*a.length))]??0;
   return {n:a.length,p50:p(.5),p95:p(.95),p99:p(.99),max:p(1)};
 };
-async function run(version, url, kind, activity, order) {
+async function run(version, url, kind, activity, order, dismiss=false) {
   const context=await browser.newContext({viewport:{width:863,height:360},deviceScaleFactor:2,hasTouch:true,isMobile:true});
   try {
     await context.addInitScript(()=>localStorage.setItem('genesis.view',JSON.stringify({quality:'high',dprCap:2})));
@@ -120,6 +122,7 @@ async function run(version, url, kind, activity, order) {
     await p.locator('#pregame [aria-label="Başlangıç nüfusu"]').press('Enter');
     await p.locator('#pregame [data-role="start"]').tap();
     await p.waitForFunction(()=>window.__genesis?.game?.lastRenderStats);
+    if(dismiss) await p.locator('[data-role="first-dismiss"]').tap();
     if(kind==='crowd') await setUp(p,200);
     if(activity) await p.locator('[data-role="activity"]').tap();
     await p.evaluate(()=>{
@@ -149,18 +152,18 @@ async function run(version, url, kind, activity, order) {
     const initial=await cache();
     const shots=new URL('../../docs/screenshots/GENESIS-QUALITY-1/' + (version==='base'?'before':'after') + '/',import.meta.url);
     await mkdir(shots,{recursive:true});
-    const image=(activityRepeat ? 'perf-repeat-' : 'perf-') + kind + '-' + order + (activity?'-on':'-off') + '.png';
+    const image=(activityRepeat ? 'perf-repeat-' : layoutDiagnosis ? 'perf-layout-' : 'perf-') + kind + '-' + order + (activity?'-on':'-off') + '.png';
     await p.screenshot({path:new URL(image,shots).pathname,scale:'css'});
     assert.equal(initial.tick,0);
     if(kind==='crowd') {assert.equal(initial.local,200);assert.equal(initial.space,200);}
-    const fixed=await p.evaluate(()=>{
+    const fixed=await p.evaluate(n=>{
       const g=window.__genesis.game;
       const raf=window.requestAnimationFrame;
       const frames=[],ticks=[];
       let now=performance.now();
       try {
         window.requestAnimationFrame=()=>0;
-        for(let i=0;i<60;i++) {
+        for(let i=0;i<n;i++) {
           let start=performance.now();
           g.session.tick();
           ticks.push(performance.now()-start);
@@ -171,7 +174,13 @@ async function run(version, url, kind, activity, order) {
         }
       } finally {window.requestAnimationFrame=raf;g.last=performance.now();}
       return {frames,ticks,end:g.state.tick};
-    });
+    },fixedFrames);
+    const replay={...fixed,frameStats:q(fixed.frames),tickStats:q(fixed.ticks),fpsStats:q(fixed.frames.filter(x=>x>0).map(x=>1000/x))};
+    if(layoutDiagnosis) {
+      assert.equal(errors.length,0,errors.join('\n'));
+      assert.equal(fixed.end,fixedFrames);
+      return {version,kind,activity,order,dismiss,image,initial,end:await cache(),fixed:replay};
+    }
     await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
     await cdp.send('Performance.enable');
     await p.evaluate(()=>{
@@ -218,7 +227,7 @@ async function run(version, url, kind, activity, order) {
     assert(live.frame.length>0 && live.tick.length>0);
     return {version,kind,activity,order,image,initial,end,live,control,controlError,layout,jsHeapUsedBytes:before.JSHeapUsedSize,
       liveFpsPercentiles:q(live.frame.filter(x=>x>0).map(x=>1000/x)),
-      fixed:{...fixed,frameStats:q(fixed.frames),tickStats:q(fixed.ticks),fpsStats:q(fixed.frames.filter(x=>x>0).map(x=>1000/x))}};
+      fixed:replay};
   } finally {await context.close();}
 }
 try {
@@ -231,12 +240,17 @@ try {
     assert.deepEqual({base:previous.base,candidate:previous.candidate,environment:previous.environment}, {base:out.base,candidate:out.candidate,environment:out.environment});
     out.runs=previous.runs;
   }
-  for (const [version,url,order,activities] of smoke ? paired.slice(0,1) : paired) {
-    for (const kind of ['natural','crowd']) for (const activity of smoke ? activities.slice(0,1) : activityRepeat ? [true] : activities) {
+  const diagnosticPairs=[
+    ['base',baseUrl,'ABC',[true]], ['candidate',candidateUrl,'ABC',[true]], ['candidate',candidateUrl,'ABC-dismiss',[true],true],
+    ['candidate',candidateUrl,'CBA-dismiss',[true],true], ['candidate',candidateUrl,'CBA',[true]], ['base',baseUrl,'CBA',[true]],
+  ];
+  for (const [version,url,order,activities,dismiss] of layoutDiagnosis ? diagnosticPairs : smoke ? paired.slice(0,1) : paired) {
+    for (const kind of layoutDiagnosis ? ['crowd'] : ['natural','crowd']) for (const activity of smoke ? activities.slice(0,1) : activityRepeat ? [true] : activities) {
       if (out.runs.some(q=>q.version===version&&q.kind===kind&&q.activity===activity&&q.order===order)) continue;
-      const result=await run(version,url,kind,activity,order);
+      const result=await run(version,url,kind,activity,order,dismiss);
       out.runs.push(result);
-      console.log(version,kind,order,activity,result.live.report.fps.toFixed(1),result.live.report.frameMs.p95,result.fixed.frameStats.p95);
+      if(layoutDiagnosis) console.log(version,kind,order,result.fixed.frameStats);
+      else console.log(version,kind,order,activity,result.live.report.fps.toFixed(1),result.live.report.frameMs.p95,result.fixed.frameStats.p95);
       await writeFile(file,JSON.stringify(out,null,2)+'\n');
     }
   }

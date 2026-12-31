@@ -1,61 +1,67 @@
 {
-  "revision": "5e51d0407eda146df7914cac8c49af8fab45dde1",
+  "revision": "636efda245693af8471016ff12f3f7721cdb0c1b",
   "chromium": "156.0.8078.79",
-  "durationMs": 28142,
+  "durationMs": 5577,
   "cases": [
     {
       "seed": "k1-flow",
       "width": 863,
       "population": 50000,
-      "start": 4694.408096,
-      "taps": 8,
-      "attempts": 8,
+      "fixture": false,
+      "doubleTap": false,
+      "start": 495.071094,
+      "taps": 9,
+      "attempts": 9,
       "actions": [
         [
           "Yeni Oyun",
-          8537
+          1297
         ],
         [
           "Gezegen",
-          9034
+          1797
         ],
         [
           "Tohum=k1-flow",
-          9606
+          1863
         ],
         [
           "Başlangıç nüfusu=50000",
-          10524
+          1885
         ],
         [
           "Başlat",
-          11203
+          2200
         ],
         [
           "İlk karar önerisini aç",
-          14040
+          2629
         ],
         [
           "Siparişi ver",
-          17531
+          3228
+        ],
+        [
+          "İşi izle",
+          3551
         ],
         [
           "İşgücünü göster",
-          20626
+          4149
         ],
         [
           "Aynı işe dön",
-          23156
+          4791
         ],
         [
           "Bu işi iptal et",
-          26433
+          5329
         ]
       ],
       "steps": [
         {
           "stage": "entry",
-          "atMs": 11797,
+          "atMs": 2264,
           "taps": 3,
           "attempts": 3,
           "tick": 0,
@@ -104,7 +110,7 @@
         },
         {
           "stage": "preview",
-          "atMs": 14415,
+          "atMs": 2661,
           "taps": 4,
           "attempts": 4,
           "tick": 0,
@@ -183,9 +189,9 @@
         },
         {
           "stage": "ordered",
-          "atMs": 18018,
-          "taps": 5,
-          "attempts": 5,
+          "atMs": 3634,
+          "taps": 6,
+          "attempts": 6,
           "tick": 1,
           "speed": 0,
           "hash": "86924ea90d900959b5bbe8992d9fe765d208303ca82fdf0b72cbc3c88a85cd67",
@@ -288,9 +294,9 @@
         },
         {
           "stage": "work-link",
-          "atMs": 21114,
-          "taps": 6,
-          "attempts": 6,
+          "atMs": 4227,
+          "taps": 7,
+          "attempts": 7,
           "tick": 1,
           "speed": 0,
           "hash": "86924ea90d900959b5bbe8992d9fe765d208303ca82fdf0b72cbc3c88a85cd67",
@@ -387,9 +393,9 @@
         },
         {
           "stage": "job-return",
-          "atMs": 23309,
-          "taps": 7,
-          "attempts": 7,
+          "atMs": 4827,
+          "taps": 8,
+          "attempts": 8,
           "tick": 1,
           "speed": 0,
           "hash": "86924ea90d900959b5bbe8992d9fe765d208303ca82fdf0b72cbc3c88a85cd67",
@@ -492,9 +498,9 @@
         },
         {
           "stage": "cancelled",
-          "atMs": 26917,
-          "taps": 8,
-          "attempts": 8,
+          "atMs": 5387,
+          "taps": 9,
+          "attempts": 9,
           "tick": 2,
           "speed": 0,
           "hash": "9efc2bf41ba13b26e4a45da9e63e50975f0342e47d5bb5e561377ac73f596739",

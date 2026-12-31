@@ -1,52 +1,67 @@
 {
+  "revision": "636efda245693af8471016ff12f3f7721cdb0c1b",
   "chromium": "156.0.8078.79",
-  "durationMs": 36629,
+  "durationMs": 17070,
   "cases": [
     {
       "seed": "k1-flow",
       "width": 863,
       "population": 50000,
-      "start": 2457.153409,
-      "taps": 6,
-      "attempts": 6,
+      "fixture": false,
+      "doubleTap": false,
+      "start": 459.553964,
+      "taps": 9,
+      "attempts": 9,
       "actions": [
         [
           "Yeni Oyun",
-          6290
+          1839
         ],
         [
           "Gezegen",
-          6592
+          1926
         ],
         [
           "Tohum=k1-flow",
-          6804
+          1975
         ],
         [
           "Başlangıç nüfusu=50000",
-          7378
+          2021
         ],
         [
           "Başlat",
-          7880
+          2341
         ],
         [
           "İlk karar önerisini aç",
-          9000
+          2848
         ],
         [
           "Siparişi ver",
-          10280
+          3498
+        ],
+        [
+          "İşi izle",
+          3799
+        ],
+        [
+          "İşgücünü göster",
+          4423
+        ],
+        [
+          "Aynı işe dön",
+          5092
         ],
         [
           "Tamamlanan yapıyı aç",
-          12696
+          6172
         ]
       ],
       "steps": [
         {
           "stage": "entry",
-          "atMs": 8094,
+          "atMs": 2420,
           "taps": 3,
           "attempts": 3,
           "tick": 0,
@@ -95,7 +110,7 @@
         },
         {
           "stage": "preview",
-          "atMs": 9124,
+          "atMs": 2881,
           "taps": 4,
           "attempts": 4,
           "tick": 0,
@@ -174,9 +189,9 @@
         },
         {
           "stage": "ordered",
-          "atMs": 10419,
-          "taps": 5,
-          "attempts": 5,
+          "atMs": 3865,
+          "taps": 6,
+          "attempts": 6,
           "tick": 1,
           "speed": 0,
           "hash": "86924ea90d900959b5bbe8992d9fe765d208303ca82fdf0b72cbc3c88a85cd67",
@@ -278,10 +293,214 @@
           "image": "guided-k1-flow-ordered.png"
         },
         {
-          "stage": "tick-1800-3",
-          "atMs": 11388,
-          "taps": 5,
-          "attempts": 5,
+          "stage": "work-link",
+          "atMs": 4507,
+          "taps": 7,
+          "attempts": 7,
+          "tick": 1,
+          "speed": 0,
+          "hash": "86924ea90d900959b5bbe8992d9fe765d208303ca82fdf0b72cbc3c88a85cd67",
+          "player": 20,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 0
+          },
+          "map": [
+            -53.71955760152243,
+            139.30104203935562,
+            183.34649444186343,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 1940,
+            "carbon": 200,
+            "iron": 760,
+            "copper": 100,
+            "steel": 150,
+            "wire": 60
+          },
+          "workers": {
+            "food": 11900,
+            "service": 2045,
+            "mining": 200,
+            "industry": 200,
+            "build": 2010,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_LAND_BUILD",
+            "B_SOLAR"
+          ],
+          "orders": [
+            {
+              "id": 290,
+              "sector": 0,
+              "complex": 244,
+              "type": "build",
+              "building": "refinery",
+              "done": 0,
+              "work": 12000,
+              "cost": {
+                "silicate": 60,
+                "iron": 40
+              },
+              "held": {
+                "silicate": 60,
+                "iron": 40
+              }
+            }
+          ],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [
+            {
+              "type": "build",
+              "bodyId": 6,
+              "sector": 0,
+              "building": "refinery",
+              "layer": "surface"
+            }
+          ],
+          "panels": [
+            {
+              "id": "life-panel",
+              "scroll": [
+                252,
+                411,
+                0
+              ],
+              "scroller": []
+            },
+            {
+              "id": "card",
+              "scroll": [
+                252,
+                266,
+                0
+              ],
+              "scroller": []
+            }
+          ],
+          "status": "Rafineri · s0%0 · sırada (ekip bekliyor)İş: 0/12.000 kişi-sa · kalan 12.000Şantiyede ayrılmış: 60 silikat (taş)40 demirİşgücünü gösterİptal et",
+          "image": "guided-k1-flow-work-link.png"
+        },
+        {
+          "stage": "job-return",
+          "atMs": 5128,
+          "taps": 8,
+          "attempts": 8,
+          "tick": 1,
+          "speed": 0,
+          "hash": "86924ea90d900959b5bbe8992d9fe765d208303ca82fdf0b72cbc3c88a85cd67",
+          "player": 20,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 0
+          },
+          "map": [
+            -53.71955760152243,
+            139.30104203935562,
+            183.34649444186343,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 1940,
+            "carbon": 200,
+            "iron": 760,
+            "copper": 100,
+            "steel": 150,
+            "wire": 60
+          },
+          "workers": {
+            "food": 11900,
+            "service": 2045,
+            "mining": 200,
+            "industry": 200,
+            "build": 2010,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_LAND_BUILD",
+            "B_SOLAR"
+          ],
+          "orders": [
+            {
+              "id": 290,
+              "sector": 0,
+              "complex": 244,
+              "type": "build",
+              "building": "refinery",
+              "done": 0,
+              "work": 12000,
+              "cost": {
+                "silicate": 60,
+                "iron": 40
+              },
+              "held": {
+                "silicate": 60,
+                "iron": 40
+              }
+            }
+          ],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [
+            {
+              "type": "build",
+              "bodyId": 6,
+              "sector": 0,
+              "building": "refinery",
+              "layer": "surface"
+            }
+          ],
+          "panels": [
+            {
+              "id": "economy-panel",
+              "scroll": [
+                252,
+                252,
+                0
+              ],
+              "scroller": [
+                [
+                  140,
+                  938,
+                  4
+                ]
+              ]
+            },
+            {
+              "id": "card",
+              "scroll": [
+                252,
+                266,
+                0
+              ],
+              "scroller": []
+            }
+          ],
+          "status": "Rafineri · s0\n\n%0 · sırada (ekip bekliyor)\n\nİş: 0/12.000 kişi-sa · kalan 12.000\n\nŞantiyede ayrılmış: 60 silikat (taş)40 demir\n\nİşgücünü gösterİptal et",
+          "image": "guided-k1-flow-job-return.png"
+        },
+        {
+          "stage": "tick-1800-5",
+          "atMs": 5618,
+          "taps": 8,
+          "attempts": 8,
           "tick": 1801,
           "speed": 0,
           "hash": "9d25c4022a0c0e9b54bac67829ddc4d40e1df92e86285e5d8f9c3e046bc6527c",
@@ -367,7 +586,7 @@
                 [
                   140,
                   993,
-                  0
+                  4
                 ]
               ]
             },
@@ -384,10 +603,10 @@
           "status": "Rafineri · s0\n\n%56 · 200 kişi · ~27 sa\n\nİş: 6.754/12.000 kişi-sa · kalan 5.246\n\nKullanıldı: 33 silikat (taş)22 demir\n\nŞantiyede ayrılmış: 27 silikat (taş)18 demir\n\nİptal et"
         },
         {
-          "stage": "tick-1800-4",
-          "atMs": 12082,
-          "taps": 5,
-          "attempts": 5,
+          "stage": "tick-1800-6",
+          "atMs": 5807,
+          "taps": 8,
+          "attempts": 8,
           "tick": 3601,
           "speed": 0,
           "hash": "a54aa780e53055e5662050399821fa661656ef360733e0c7d1d9d0b08f9c5e58",
@@ -455,7 +674,7 @@
                 [
                   140,
                   835,
-                  0
+                  4
                 ]
               ]
             },
@@ -469,13 +688,13 @@
               "scroller": []
             }
           ],
-          "status": "Rafineri · s0\n\nİnşa tamamlandı. Üretim ve çalışma koşullarını yapının kartında görün.\n\nYapıyı aç"
+          "status": "Rafineri · s0\n\nİnşa tamamlandı. Çalışma koşullarını yapının bulunduğu karoda görün.\n\nYapıyı aç"
         },
         {
           "stage": "finished",
-          "atMs": 12735,
-          "taps": 6,
-          "attempts": 6,
+          "atMs": 6211,
+          "taps": 9,
+          "attempts": 9,
           "tick": 3601,
           "speed": 0,
           "hash": "a54aa780e53055e5662050399821fa661656ef360733e0c7d1d9d0b08f9c5e58",
@@ -545,7 +764,7 @@
               "scroller": []
             }
           ],
-          "status": "Rafineri · s0İnşa tamamlandı. Üretim ve çalışma koşullarını yapının kartında görün.Yapıyı aç",
+          "status": "Rafineri · s0İnşa tamamlandı. Çalışma koşullarını yapının bulunduğu karoda görün.Yapıyı aç",
           "image": "guided-k1-flow-finished.png"
         }
       ],
@@ -556,55 +775,57 @@
       "width": 640,
       "population": 3000,
       "sea": true,
-      "start": 15738.022603,
+      "fixture": false,
+      "doubleTap": false,
+      "start": 6894.6734,
       "taps": 8,
       "attempts": 8,
       "actions": [
         [
           "Yeni Oyun",
-          3399
+          1936
         ],
         [
           "Bor",
-          3700
+          2054
         ],
         [
           "Amonyak",
-          4109
+          2150
         ],
         [
           "Sucul",
-          4454
+          2267
         ],
         [
           "Gezegen",
-          5053
+          2340
         ],
         [
           "Biyo-organik",
-          5602
+          2487
         ],
         [
           "Tohum=k1-sea",
-          5991
+          2536
         ],
         [
           "Başlangıç nüfusu=3000",
-          6431
+          2574
         ],
         [
           "Başlat",
-          7142
+          2875
         ],
         [
           "İlk karar önerisini aç",
-          8226
+          3255
         ]
       ],
       "steps": [
         {
           "stage": "entry",
-          "atMs": 7420,
+          "atMs": 2966,
           "taps": 7,
           "attempts": 7,
           "tick": 0,
@@ -654,7 +875,7 @@
         },
         {
           "stage": "preview",
-          "atMs": 8302,
+          "atMs": 3266,
           "taps": 8,
           "attempts": 8,
           "tick": 0,
@@ -726,47 +947,61 @@
       "seed": "s11",
       "width": 1280,
       "population": 500000,
-      "start": 24382.275165,
-      "taps": 6,
-      "attempts": 6,
+      "fixture": false,
+      "doubleTap": false,
+      "start": 10376.559189,
+      "taps": 9,
+      "attempts": 9,
       "actions": [
         [
           "Yeni Oyun",
-          4847
+          1321
         ],
         [
           "Gezegen",
-          5173
+          1877
         ],
         [
           "Tohum=s11",
-          5497
+          1917
         ],
         [
           "Başlangıç nüfusu=500000",
-          5961
+          1988
         ],
         [
           "Başlat",
-          6890
+          2459
         ],
         [
           "İlk karar önerisini aç",
-          8286
+          3007
         ],
         [
           "Siparişi ver",
-          10262
+          3832
+        ],
+        [
+          "İşi izle",
+          4173
+        ],
+        [
+          "İşgücünü göster",
+          4982
+        ],
+        [
+          "Aynı işe dön",
+          5703
         ],
         [
           "Tamamlanan yapıyı aç",
-          13895
+          6818
         ]
       ],
       "steps": [
         {
           "stage": "entry",
-          "atMs": 7185,
+          "atMs": 2539,
           "taps": 3,
           "attempts": 3,
           "tick": 0,
@@ -815,7 +1050,7 @@
         },
         {
           "stage": "preview",
-          "atMs": 8377,
+          "atMs": 3057,
           "taps": 4,
           "attempts": 4,
           "tick": 0,
@@ -894,9 +1129,9 @@
         },
         {
           "stage": "ordered",
-          "atMs": 10592,
-          "taps": 5,
-          "attempts": 5,
+          "atMs": 4291,
+          "taps": 6,
+          "attempts": 6,
           "tick": 1,
           "speed": 0,
           "hash": "cb904aa460f54435fb712da2522c68d2e5081b0e0c4130bf916151fc68454d93",
@@ -998,10 +1233,214 @@
           "image": "guided-s11-ordered.png"
         },
         {
-          "stage": "tick-1800-3",
-          "atMs": 12601,
-          "taps": 5,
-          "attempts": 5,
+          "stage": "work-link",
+          "atMs": 5073,
+          "taps": 7,
+          "attempts": 7,
+          "tick": 1,
+          "speed": 0,
+          "hash": "cb904aa460f54435fb712da2522c68d2e5081b0e0c4130bf916151fc68454d93",
+          "player": 20,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 0
+          },
+          "map": [
+            42.23038640954621,
+            -144.07632754741542,
+            336.25747080637757,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 1940,
+            "carbon": 200,
+            "iron": 760,
+            "copper": 100,
+            "steel": 150,
+            "wire": 60
+          },
+          "workers": {
+            "food": 111200,
+            "service": 16020,
+            "mining": 200,
+            "industry": 200,
+            "build": 15915,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_GEOTHERMAL",
+            "B_LAND_BUILD"
+          ],
+          "orders": [
+            {
+              "id": 478,
+              "sector": 0,
+              "complex": 347,
+              "type": "build",
+              "building": "refinery",
+              "done": 0,
+              "work": 12000,
+              "cost": {
+                "silicate": 60,
+                "iron": 40
+              },
+              "held": {
+                "silicate": 60,
+                "iron": 40
+              }
+            }
+          ],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [
+            {
+              "type": "build",
+              "bodyId": 6,
+              "sector": 0,
+              "building": "refinery",
+              "layer": "surface"
+            }
+          ],
+          "panels": [
+            {
+              "id": "life-panel",
+              "scroll": [
+                612,
+                612,
+                0
+              ],
+              "scroller": []
+            },
+            {
+              "id": "card",
+              "scroll": [
+                266,
+                266,
+                0
+              ],
+              "scroller": []
+            }
+          ],
+          "status": "Rafineri · s0%0 · sırada (ekip bekliyor)İş: 0/12.000 kişi-sa · kalan 12.000Şantiyede ayrılmış: 60 silikat (taş)40 demirİşgücünü gösterİptal et",
+          "image": "guided-s11-work-link.png"
+        },
+        {
+          "stage": "job-return",
+          "atMs": 5756,
+          "taps": 8,
+          "attempts": 8,
+          "tick": 1,
+          "speed": 0,
+          "hash": "cb904aa460f54435fb712da2522c68d2e5081b0e0c4130bf916151fc68454d93",
+          "player": 20,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 0
+          },
+          "map": [
+            42.23038640954621,
+            -144.07632754741542,
+            336.25747080637757,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 1940,
+            "carbon": 200,
+            "iron": 760,
+            "copper": 100,
+            "steel": 150,
+            "wire": 60
+          },
+          "workers": {
+            "food": 111200,
+            "service": 16020,
+            "mining": 200,
+            "industry": 200,
+            "build": 15915,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_GEOTHERMAL",
+            "B_LAND_BUILD"
+          ],
+          "orders": [
+            {
+              "id": 478,
+              "sector": 0,
+              "complex": 347,
+              "type": "build",
+              "building": "refinery",
+              "done": 0,
+              "work": 12000,
+              "cost": {
+                "silicate": 60,
+                "iron": 40
+              },
+              "held": {
+                "silicate": 60,
+                "iron": 40
+              }
+            }
+          ],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [
+            {
+              "type": "build",
+              "bodyId": 6,
+              "sector": 0,
+              "building": "refinery",
+              "layer": "surface"
+            }
+          ],
+          "panels": [
+            {
+              "id": "economy-panel",
+              "scroll": [
+                612,
+                612,
+                0
+              ],
+              "scroller": [
+                [
+                  500,
+                  1626,
+                  0
+                ]
+              ]
+            },
+            {
+              "id": "card",
+              "scroll": [
+                266,
+                266,
+                0
+              ],
+              "scroller": []
+            }
+          ],
+          "status": "Rafineri · s0\n\n%0 · sırada (ekip bekliyor)\n\nİş: 0/12.000 kişi-sa · kalan 12.000\n\nŞantiyede ayrılmış: 60 silikat (taş)40 demir\n\nİşgücünü gösterİptal et",
+          "image": "guided-s11-job-return.png"
+        },
+        {
+          "stage": "tick-1800-5",
+          "atMs": 6298,
+          "taps": 8,
+          "attempts": 8,
           "tick": 1801,
           "speed": 0,
           "hash": "0b4f95d839fbe4a08e87ab126d00a4aa328b3efc198553d18221a76f57d26cff",
@@ -1103,10 +1542,10 @@
           "status": "Rafineri · s0\n\n%56 · 200 kişi · ~27 sa\n\nİş: 6.754/12.000 kişi-sa · kalan 5.246\n\nKullanıldı: 33 silikat (taş)22 demir\n\nŞantiyede ayrılmış: 27 silikat (taş)18 demir\n\nİptal et"
         },
         {
-          "stage": "tick-1800-4",
-          "atMs": 13186,
-          "taps": 5,
-          "attempts": 5,
+          "stage": "tick-1800-6",
+          "atMs": 6501,
+          "taps": 8,
+          "attempts": 8,
           "tick": 3601,
           "speed": 0,
           "hash": "8f7a724f10cdd9f764ca289ac820e4fce966dff6cd28963c077059af348bd2f6",
@@ -1187,13 +1626,13 @@
               "scroller": []
             }
           ],
-          "status": "Rafineri · s0\n\nİnşa tamamlandı. Üretim ve çalışma koşullarını yapının kartında görün.\n\nYapıyı aç"
+          "status": "Rafineri · s0\n\nİnşa tamamlandı. Çalışma koşullarını yapının bulunduğu karoda görün.\n\nYapıyı aç"
         },
         {
           "stage": "finished",
-          "atMs": 13963,
-          "taps": 6,
-          "attempts": 6,
+          "atMs": 6842,
+          "taps": 9,
+          "attempts": 9,
           "tick": 3601,
           "speed": 0,
           "hash": "8f7a724f10cdd9f764ca289ac820e4fce966dff6cd28963c077059af348bd2f6",
@@ -1262,7 +1701,7 @@
               "scroller": []
             }
           ],
-          "status": "Rafineri · s0İnşa tamamlandı. Üretim ve çalışma koşullarını yapının kartında görün.Yapıyı aç",
+          "status": "Rafineri · s0İnşa tamamlandı. Çalışma koşullarını yapının bulunduğu karoda görün.Yapıyı aç",
           "image": "guided-s11-finished.png"
         }
       ],

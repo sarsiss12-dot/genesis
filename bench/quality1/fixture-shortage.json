@@ -1,54 +1,55 @@
 {
-  "revision": "5e51d0407eda146df7914cac8c49af8fab45dde1",
+  "revision": "636efda245693af8471016ff12f3f7721cdb0c1b",
   "chromium": "156.0.8078.79",
-  "durationMs": 27255,
+  "durationMs": 4699,
   "cases": [
     {
       "seed": "k1-flow",
       "width": 863,
       "population": 50000,
       "fixture": true,
-      "start": 3836.516188,
+      "doubleTap": false,
+      "start": 464.574289,
       "taps": 6,
       "attempts": 6,
       "actions": [
         [
           "Yeni Oyun",
-          10350
+          1280
         ],
         [
           "Gezegen",
-          10978
+          1801
         ],
         [
           "Tohum=k1-flow",
-          11597
+          1857
         ],
         [
           "Başlangıç nüfusu=50000",
-          12287
+          1903
         ],
         [
           "Başlat",
-          13171
+          2173
         ],
         [
           "İlk karar önerisini aç",
-          15461
+          2591
         ],
         [
           "Eksik demiri aç",
-          21351
+          3660
         ],
         [
           "Aynı önizlemeye dön",
-          24455
+          4203
         ]
       ],
       "steps": [
         {
           "stage": "entry",
-          "atMs": 13751,
+          "atMs": 2219,
           "taps": 3,
           "attempts": 3,
           "tick": 0,
@@ -97,7 +98,7 @@
         },
         {
           "stage": "preview",
-          "atMs": 15783,
+          "atMs": 2668,
           "taps": 4,
           "attempts": 4,
           "tick": 0,
@@ -176,7 +177,7 @@
         },
         {
           "stage": "shortage",
-          "atMs": 17772,
+          "atMs": 2940,
           "taps": 4,
           "attempts": 4,
           "tick": 0,
@@ -254,7 +255,7 @@
         },
         {
           "stage": "material",
-          "atMs": 21480,
+          "atMs": 3694,
           "taps": 5,
           "attempts": 5,
           "tick": 0,
@@ -331,7 +332,7 @@
         },
         {
           "stage": "restored",
-          "atMs": 25997,
+          "atMs": 4463,
           "taps": 6,
           "attempts": 6,
           "tick": 0,
