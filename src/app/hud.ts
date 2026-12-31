@@ -1,3 +1,4 @@
+import { PanelLayout } from './panelLayout';
 import { traceLines, traceTitle } from './traces';
 import { localLine, placeAt } from '../sim/haulView';
 import { pairs } from '../sim/stores';
@@ -92,9 +93,6 @@ const FOLDED: ReadonlySet<ModuleId> = new Set<ModuleId>(['units', 'automation'])
 /** Second tier, only when the effective HUD height is below HUD_TINY_PX (see game.ts). */
 const FOLDED_TINY: ReadonlySet<ModuleId> = new Set<ModuleId>(['map', 'vehicles']);
 
-/** Horizontal room the selection card needs right of an open left panel (px). */
-const CARD_ROOM = 240;
-
 /** Write text only when it changed (no DOM mutation for identical values). */
 function setText(node: Element, text: string): void {
   if (node.textContent !== text) node.textContent = text;
@@ -146,6 +144,7 @@ export class Hud {
   private cardKey = '';
   private scopeKey = '';
   private shownSpeed = -1;
+  panelLayout!: PanelLayout;
 
   constructor(private game: Game, private bar: HTMLElement) {
     this.dropEl = document.body.appendChild(el('div', 'hud-drop hidden'));
@@ -202,6 +201,10 @@ export class Hud {
       },
       true,
     );
+  }
+
+  connectPanels(): void {
+    this.panelLayout = new PanelLayout();
   }
 
   // ------------------------------------------------------------ top bar
@@ -514,7 +517,10 @@ export class Hud {
     if (id !== 'research' || !force) this.researchUi.back = null;
     // The view starts where it was left, or at the technology a link names.
     if (id === 'research') this.researchUi.jump = 'tree';
-    if (id === null || id === was) return this.syncModules();
+    if (id === null || id === was) {
+      this.panelLayout.prefer(this.unitsUi.open);
+      return this.syncModules();
+    }
     if (id === 'build') g.economyPanel.toggle(true, 'build');
     else if (id === 'economy') g.economyPanel.toggle(true, g.economyPanel.tab === 'build' || g.economyPanel.tab === 'zones' ? 'make' : g.economyPanel.tab);
     else if (id === 'automation') g.economyPanel.toggle(true, 'zones');
@@ -523,6 +529,7 @@ export class Hud {
       this.module = id;
       this.renderModule();
     }
+    this.panelLayout.prefer(false);
     this.syncModules();
   }
 
@@ -899,11 +906,13 @@ export class Hud {
     // F6.3-CLOSE-04: the drawer's scroll survives stepping aside (targeting) and coming back.
     if (was) this.unitsUi.scroll = this.cardEl.scrollTop;
     this.unitsUi.open = force ?? !this.unitsUi.open;
+    if (this.unitsUi.open) this.game.closeDetails();
     this.unitsTab.classList.toggle('active', this.unitsUi.open);
     this.unitsTab.setAttribute('aria-pressed', String(this.unitsUi.open));
     this.cardKey = '!'; // never equal to a real key ("" is the hidden card)
     this.renderCard();
     if (!was && this.unitsUi.open && this.unitsUi.scroll) this.cardEl.scrollTop = this.unitsUi.scroll;
+    this.panelLayout.prefer(this.unitsUi.open);
   }
 
   /** F6.3-05: visible targeting mode (what is being aimed and an easy cancel). */
@@ -924,19 +933,32 @@ export class Hud {
     const s = g.state;
     // KOMPLEKS-1: while a complex is being placed the card follows the place, not the selection.
     const pt = this.tile.placeTile;
-    const p: Game['selection'] = pt ? { kind: 'sector', ...pt } : g.selection;
-    const detailsOpen = !document.getElementById('details')?.classList.contains('hidden');
-    // A left panel wide enough to reach the card's corner wins (narrow screens): the card would cover its buttons.
-    const panel = ['economy-panel', 'life-panel', 'module-panel'].map((id) => document.getElementById(id)).find((e) => !!e && !e.classList.contains('hidden') && !e.hidden);
-    const crowded = !!panel && panel.getBoundingClientRect().right + CARD_ROOM > innerWidth;
+    let p: Game['selection'] = pt ? { kind: 'sector', ...pt } : g.selection;
+    if (p?.kind === 'unit') {
+      const id = p.unitId;
+      const unit = s.units.find(u => u.id === id);
+      if (!unit || !frameSightFn(s, g.player).unit(unit)) {
+        g.selection = p = null;
+        g.selectedUnit = null;
+        g.closeDetails();
+      }
+    } else if (p?.kind === 'building') {
+      const { bodyId, sector, complex } = p;
+      const sec = s.bodies.find(b => b.id === bodyId)?.sectors[sector];
+      const visible = sec && (sec.owner === g.player || (knowsFn(s, g.player)(bodyId, sector) && frameSightFn(s, g.player).live(bodyId, sector)));
+      if (!visible || (complex !== undefined && !sec?.macro?.some(c => c.id === complex))) {
+        g.selection = p = sec ? { kind: 'sector', bodyId, index: sector } : null;
+        g.closeDetails();
+      }
+    }
     // F6.3-05: the drawer and the selection card are one right panel; the drawer wins while open.
     if (this.unitsUi.open) {
       const host = { state: s, player: g.player, submit: (env: Envelope) => g.submit(env), focusUnit: (id: Id) => this.focusUnit(id), startTargeting: (ids: Id[], task: 'move' | 'explore') => g.startTargeting(ids, task), targeting: g.targeting };
-      const key = `U:${unitsSig(s, g.player, this.unitsUi, g.targeting)}:${detailsOpen}:${crowded}`;
+      const key = `U:${unitsSig(s, g.player, this.unitsUi, g.targeting)}`;
       if (key === this.cardKey) return;
       if (!this.cardKey.startsWith('U:')) this.cardEl.replaceChildren();
       this.cardKey = key;
-      this.cardEl.classList.toggle('hidden', detailsOpen || crowded);
+      this.cardEl.classList.remove('hidden');
       this.cardEl.classList.add('units-drawer');
       renderUnitsDrawer(this.cardEl, host, this.unitsUi, () => ((this.cardKey = '!'), this.renderCard()), () => this.toggleUnitsDrawer(false));
       return;
@@ -945,7 +967,7 @@ export class Hud {
     const meSt = s.states.find((x) => x.id === g.player);
     // KOLONİ-1.1: a picked body has a card too, once this state has seen it: what can be done with it.
     const globe = p?.kind === 'body' && meSt?.sky ? s.bodies.find((b) => b.id === p.bodyId && b.kind !== 'star' && skyLevel(meSt, b) > 0) : undefined;
-    const show = !!p && !detailsOpen && !crowded && (p.kind !== 'body' || !!globe);
+    const show = !!p && (p.kind !== 'body' || !!globe);
     // The own tile under the selection (a complex or a group on it counts as its tile).
     const at = !p || p.kind === 'unit' || p.kind === 'body' ? null : { bodyId: p.bodyId, index: p.kind === 'sector' ? p.index : p.sector };
     const own = at && meSt?.life && s.bodies.find((b) => b.id === at.bodyId)?.sectors[at.index]?.owner === g.player ? at : null;
@@ -971,11 +993,11 @@ export class Hud {
         if (energy) setText(energy, energyLine(probe, s));
       }
     }
+    this.cardEl.classList.toggle('hidden', !show);
     if (key === this.cardKey || (this.cardHeld && show && this.cardKey !== '!')) return;
     const scroll = this.cardEl.scrollTop;
     this.cardKey = key;
     this.cardEl.classList.toggle('tile', !!own);
-    this.cardEl.classList.toggle('hidden', !show);
     if (!show || !p) return;
     const c = this.cardEl;
     c.replaceChildren();

@@ -2021,3 +2021,25 @@ canvas.grade { filter: contrast(1.07) saturate(1.12) brightness(0.98); }
 .colony-grow summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; }
 .colony-grow > small { display: block; margin: 3px 0; }
 .colony-grow > button { margin: 2px 6px 4px 0; min-height: 40px; }
+
+/* QUALITY-1: retention keeps scroll and selection; covered panels make no hit or focus targets. */
+[data-panel-covered] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.details .close,
+.card .close,
+.card .tp-confirm button,
+.target-bar [data-role='target-cancel'] {
+  min-inline-size: calc(44px / var(--hud-z));
+  min-block-size: calc(44px / var(--hud-z));
+  flex-shrink: 0;
+}
+.card .card-head,
+.details > .lp-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  flex-shrink: 0;
+  background: var(--h-panel);
+}

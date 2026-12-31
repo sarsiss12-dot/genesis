@@ -200,6 +200,10 @@ export class Game {
   back(): void {
     if (this.hudUi.closeDrop()) return;
     if (!this.details.classList.contains('hidden')) return this.closeDetails();
+    if (this.targeting) return this.startTargeting([], this.targeting.task);
+    const cardFront = this.hudUi.panelLayout.prefersCard || !this.hudUi.activeModule();
+    if (cardFront && this.hudUi.unitsUi.open) return this.hudUi.toggleUnitsDrawer(false);
+    if (cardFront && this.hudUi.tile.placing) return this.hudUi.tile.cancelPlacing();
     if (this.economyPanel.closeMaterial()) return;
     const r = this.hudUi.researchUi;
     if (this.hudUi.activeModule() === 'research' && r.back) return r.back.go();
@@ -333,6 +337,7 @@ export class Game {
     this.buildDev();
     this.applyHudSettings();
     this.layersEl = this.buildLayers();
+    this.hudUi.connectPanels();
     if (this.lockBtn) this.layersEl.prepend(this.lockBtn);
     this.resize();
     this.focusHome();
@@ -1535,7 +1540,9 @@ export class Game {
   }
 
   /** Screen rectangles covered by HUD elements (labels are not drawn under them). */
-  private hudRects: HudRect[] = [];
+  private get hudRects(): readonly HudRect[] {
+    return this.hudUi.panelLayout.read();
+  }
   /** Free view area between the HUD elements (CSS px). */
   freeArea(): HudRect {
     const r = (id: string) => {
@@ -1606,12 +1613,6 @@ export class Game {
   }
 
   private updateHud(): void {
-    this.hudRects = ['hud', 'modules', 'layers', 'card', 'hud-drop', 'details', 'life-panel', 'economy-panel', 'module-panel', 'perf']
-      .map((id) => document.getElementById(id))
-      .filter((e): e is HTMLElement => !!e && !e.classList.contains('hidden') && !e.hidden)
-      .map((e) => e.getBoundingClientRect())
-      .filter((q) => q.width > 0)
-      .map((q) => ({ x0: q.left, y0: q.top, x1: q.right, y1: q.bottom }));
     this.hudUi.refresh();
     this.lifePanel.update();
     this.economyPanel.update();

@@ -1,0 +1,313 @@
+{
+  "chromium": "156.0.8078.79",
+  "tests": [
+    {
+      "width": 640,
+      "height": 360,
+      "hud": 70,
+      "auditDriver": false,
+      "seed": "k1-sea",
+      "population": 3000,
+      "errors": [],
+      "hit": {
+        "bounds": {
+          "x": 278.40625,
+          "y": 44.390625,
+          "width": 44,
+          "height": 44,
+          "top": 44.390625,
+          "right": 322.40625,
+          "bottom": 88.390625,
+          "left": 278.40625
+        },
+        "points": [
+          {
+            "x": 300.40625,
+            "y": 66.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 282.40625,
+            "y": 48.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 318.40625,
+            "y": 84.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          }
+        ]
+      },
+      "closed": true,
+      "tapMs": 476,
+      "selectionRestored": true
+    },
+    {
+      "width": 640,
+      "height": 360,
+      "hud": 100,
+      "auditDriver": false,
+      "seed": "k1-sea",
+      "population": 3000,
+      "errors": [],
+      "hit": {
+        "bounds": {
+          "x": 575,
+          "y": 63,
+          "width": 44,
+          "height": 44,
+          "top": 63,
+          "right": 619,
+          "bottom": 107,
+          "left": 575
+        },
+        "points": [
+          {
+            "x": 597,
+            "y": 85,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 579,
+            "y": 67,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 615,
+            "y": 103,
+            "contained": true,
+            "owner": "economy-panel"
+          }
+        ]
+      },
+      "closed": true,
+      "tapMs": 434,
+      "selectionRestored": true
+    },
+    {
+      "width": 640,
+      "height": 360,
+      "hud": 120,
+      "auditDriver": false,
+      "seed": "k1-sea",
+      "population": 3000,
+      "errors": [],
+      "hit": {
+        "bounds": {
+          "x": 571,
+          "y": 75.390625,
+          "width": 44,
+          "height": 44,
+          "top": 75.390625,
+          "right": 615,
+          "bottom": 119.390625,
+          "left": 571
+        },
+        "points": [
+          {
+            "x": 593,
+            "y": 97.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 575,
+            "y": 79.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 611,
+            "y": 115.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          }
+        ]
+      },
+      "closed": true,
+      "tapMs": 444,
+      "selectionRestored": true
+    },
+    {
+      "width": 863,
+      "height": 360,
+      "hud": 70,
+      "auditDriver": false,
+      "seed": "k1-sea",
+      "population": 3000,
+      "errors": [],
+      "hit": {
+        "bounds": {
+          "x": 278.40625,
+          "y": 44.390625,
+          "width": 44,
+          "height": 44,
+          "top": 44.390625,
+          "right": 322.40625,
+          "bottom": 88.390625,
+          "left": 278.40625
+        },
+        "points": [
+          {
+            "x": 300.40625,
+            "y": 66.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 282.40625,
+            "y": 48.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 318.40625,
+            "y": 84.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          }
+        ]
+      },
+      "closed": true,
+      "tapMs": 778,
+      "selectionRestored": true
+    },
+    {
+      "width": 863,
+      "height": 360,
+      "hud": 100,
+      "auditDriver": false,
+      "seed": "k1-sea",
+      "population": 3000,
+      "errors": [],
+      "hit": {
+        "bounds": {
+          "x": 417,
+          "y": 63,
+          "width": 44,
+          "height": 44,
+          "top": 63,
+          "right": 461,
+          "bottom": 107,
+          "left": 417
+        },
+        "points": [
+          {
+            "x": 439,
+            "y": 85,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 421,
+            "y": 67,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 457,
+            "y": 103,
+            "contained": true,
+            "owner": "economy-panel"
+          }
+        ]
+      },
+      "closed": true,
+      "tapMs": 966,
+      "selectionRestored": true
+    },
+    {
+      "width": 863,
+      "height": 360,
+      "hud": 120,
+      "auditDriver": false,
+      "seed": "k1-sea",
+      "population": 3000,
+      "errors": [],
+      "hit": {
+        "bounds": {
+          "x": 509.40625,
+          "y": 75.390625,
+          "width": 44,
+          "height": 44,
+          "top": 75.390625,
+          "right": 553.40625,
+          "bottom": 119.390625,
+          "left": 509.40625
+        },
+        "points": [
+          {
+            "x": 531.40625,
+            "y": 97.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 513.40625,
+            "y": 79.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 549.40625,
+            "y": 115.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          }
+        ]
+      },
+      "closed": true,
+      "tapMs": 1197,
+      "selectionRestored": true
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "hud": 100,
+      "auditDriver": false,
+      "seed": "k1-sea",
+      "population": 3000,
+      "errors": [],
+      "hit": {
+        "bounds": {
+          "x": 417,
+          "y": 63,
+          "width": 44,
+          "height": 44,
+          "top": 63,
+          "right": 461,
+          "bottom": 107,
+          "left": 417
+        },
+        "points": [
+          {
+            "x": 439,
+            "y": 85,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 421,
+            "y": 67,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 457,
+            "y": 103,
+            "contained": true,
+            "owner": "economy-panel"
+          }
+        ]
+      },
+      "closed": true,
+      "tapMs": 611,
+      "selectionRestored": true
+    }
+  ]
+}
