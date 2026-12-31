@@ -1,7 +1,7 @@
 # GENESIS — STATUS
 
 Tarih: 2026-12-31
-**QUALITY-1 uygulama adayı** `codex/genesis-quality-1`. Q1-01 gerçek panel çakışması ve geri, Q1-02 önizlenen başlangıç koşulları, Q1-03 ilk inşa ve iş takibi. Test ölçüleri, sınırlar ve açık saha kabulü [uygulama raporunda](reports/GENESIS-QUALITY-1.md). Q1-04 teknik ve saha kabulü ayrı izlenir. Save32/protokol29. QUALITY-2 ve AG-03 kullanıcı kararını bekler.
+**QUALITY-1 uygulama adayı** `codex/genesis-quality-1`. Q1-01/02/03 Chromium'da tamam. Q1-04 kısmen, 1.512 Vitest ve 39 bölümde 1.644 UI kontrolü geçti, saha kabulü açık. Save32/protokol29. QUALITY-2 ve AG-03 kullanıcı kararını bekler. [Uygulama raporu ve kanıtlar](reports/GENESIS-QUALITY-1.md)
 
 **Son planlama olayı: GENESIS QUALITY AUDIT — bulgu/plan kabulü** (`codex/genesis-quality-audit@f739b14fe5243b7b2ce005e778d209df4dc0196c`). [Bağımsız inceleme](reviews/GENESIS-QUALITY-AUDIT-KABUL.md), [kalite planı](design/GENESIS-QUALITY-ROADMAP.md). Oyun kodu teslimi değişmedi; aşağıdaki KOLONİ-1.1 teknik kabulü geçerli. 93/93 hedef Vitest, 477/477 Chromium; arşiv 1512/1644 tekrar koşulmadı. Gerçek Android/ağ/yeni oyuncu/diğer tarayıcılar açık. **Güncel önerilen sıra: QUALITY-1 → QUALITY-2 → AG-03 ilk dilim → QUALITY-3 → UZAY-LOJİSTİK-1 yeniden onay → ana yol.** Bu satır denetimin o günkü planlama kararını kaydeder. QUALITY-1 uygulama adayı yukarıda izlenir. Faaliyet gerçek envanter/rol kapsamı, küçük ekran hit test, AG-01 gerçek sanat hedefi ve lojistik bağımlılıkları yol haritasında. Yeni prompt yok, merge/deploy yok.
 

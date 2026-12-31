@@ -9,7 +9,7 @@ Aktif paket **UZAY-ARAÇ-1** ([kanıt ve durum](reports/UZAY-ARAC-1.md)). Öncek
 
 ---
 
-QUALITY-1 adayı için [uygulama/kabul kaydı](reports/GENESIS-QUALITY-1.md) ve [kalite yol planı](design/GENESIS-QUALITY-ROADMAP.md). Q1-01..04 izleme kimlikleri, 175 mevcut görev kimliğini ve durumlarını değiştirmez.
+QUALITY-1 uygulama adayı `codex/genesis-quality-1` dalında. Mobil panel ve ilk oynanış kanıtı, performans ve açık saha kabulü [uygulama raporunda](reports/GENESIS-QUALITY-1.md). Q1-01..04, 175 mevcut görev kimliğine ek olarak raporda izlenir. [Kalite yol planı](design/GENESIS-QUALITY-ROADMAP.md)
 
 ## F0 — Teknik temel
 
@@ -1044,7 +1044,7 @@ Prompt: [prompts/F6.3-CONTINUE.md](prompts/F6.3-CONTINUE.md) (bağlayıcı; önc
 
 ## GENESIS QUALITY AUDIT — bağımsız planlama kabulü (P0/P1)
 - Denetim teslim HEAD `f739b14fe5243b7b2ce005e778d209df4dc0196c`, [kabul incelemesi](reviews/GENESIS-QUALITY-AUDIT-KABUL.md), [kalite planı](design/GENESIS-QUALITY-ROADMAP.md). Kod uygulaması değil; 93 hedef Vitest ve 477 Chromium doğrulandı. 175 ana kimlik ve Save32/protokol29 korunur.
-- **QUALITY-1 BEKLİYOR, sıradaki aday:** P0.1 mobil panel hit test/geri/scroll, P0.2 pregame ve ilk inşa hedef/maliyet/eksik nedeni; mevcut veri, doğal küçük/büyük başlangıç, gerçek oyuncu kabulü açık.
+- **QUALITY-1 uygulama adayı teslim edildi.** P0.1 mobil panel hit testi, geri ve kaydırma. P0.2 pregame ve ilk inşa/üretim, doğal 3k/50k/500k başlangıç. Chromium kontrolleri geçti. Saha kabulü açık. [QUALITY-1 raporu](reports/GENESIS-QUALITY-1.md)
 - **QUALITY-2 BEKLİYOR:** P0.3/P0.4 yetkili envanter, Faaliyet'te her bilinen yapının sayılabilir temsili, seçili öncelik, F6.3-CLOSE simgeler, yakın/orta/uzak ve grup sayımı, maden/optik/fog ve ayrı render/tick ölçüsü. Q1 katman sözleşmesi.
 - **AG-03 BEKLİYOR:** önce gerçek oyunda orijinal AG-01'e yaklaşan maden/gözlemevi × mekanik/biyoorganik dilimi; şematik audit mockup'ı sanat onayı değil. Sonra dünya/ekoloji/strata/ışık/modül/inşa/donanım; Q2 render koordine.
 - **QUALITY-3 BEKLİYOR:** ekonomi-bilim-ilk keşif-uzay karar döngüsü, hafif alaşım, yerel stok, rota ve koloni yaşam riski, yıllık pencere profili; Q1/2. UZAY-LOJİSTİK-1 bu kapılara bağlı ertelenmiş aday, kapsamı ve sonraki istasyon/koloni işleri korunur. AG-03 tam katalogdan bağımsız yeniden onay. Saha gerçek Android, MP/PWA, yeni oyuncu ve diğer tarayıcılar açık. Yeni prompt/uygulama yok.

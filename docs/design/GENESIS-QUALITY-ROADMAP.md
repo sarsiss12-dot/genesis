@@ -41,7 +41,7 @@
 
 ### QUALITY-1 · Temel mobil UX ve ilk karar
 
-Uygulama adayı ayrı dalda. Q1-01..04 için doğrulama ve gerçek saha sınırı [QUALITY-1 raporunda](../reports/GENESIS-QUALITY-1.md). P0.3/4 ve sonraki paketler ayrı karar ister.
+Uygulama adayı `codex/genesis-quality-1` dalında. Q1-01..04 için gerçek oyun girişi, Chromium regresyonu, performans ve saha sınırı [QUALITY-1 raporunda](../reports/GENESIS-QUALITY-1.md). P0.3/4 ve sonraki paketler ayrı karar ister.
 
 1. 640×360 Ekonomi/karo çakışması, tek aktif yüzey, geri/odak, scroll ve gerçek hit test. P0.1 ile başlanabilir.
 2. Pregame uyumluluk ve başlangıç özeti. Karbon/su kara, bor/amonyak sucul ve nüfus ölçekleri için doğrulanabilir mevcut sonuç.
