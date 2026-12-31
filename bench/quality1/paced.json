@@ -1,0 +1,698 @@
+{
+  "chromium": "156.0.8078.79",
+  "durationMs": 913015,
+  "cases": [
+    {
+      "seed": "k1-flow",
+      "width": 863,
+      "population": 50000,
+      "start": 1727.123863,
+      "taps": 7,
+      "attempts": 7,
+      "actions": [
+        [
+          "Yeni Oyun",
+          4896
+        ],
+        [
+          "Gezegen",
+          5175
+        ],
+        [
+          "Tohum=k1-flow",
+          5411
+        ],
+        [
+          "Başlangıç nüfusu=50000",
+          5704
+        ],
+        [
+          "Başlat",
+          6226
+        ],
+        [
+          "Kamera odağı (sürücü)",
+          6902
+        ],
+        [
+          "İnşa",
+          8717
+        ],
+        [
+          "Maden",
+          9725
+        ],
+        [
+          "Onayla",
+          11203
+        ],
+        [
+          "Klavye: 1× gerçek saat",
+          11916
+        ]
+      ],
+      "steps": [
+        {
+          "stage": "entry",
+          "atMs": 6540,
+          "taps": 3,
+          "attempts": 3,
+          "tick": 0,
+          "speed": 0,
+          "hash": "9693cf572a46bb43ea0f0e77c9372cd2c9bbab2c0d018d36819594a897b18a5a",
+          "player": 20,
+          "selection": null,
+          "map": [
+            -58.582871851781555,
+            148.75176343693457,
+            10.8,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 2000,
+            "carbon": 200,
+            "iron": 800,
+            "copper": 100,
+            "steel": 150,
+            "wire": 60
+          },
+          "workers": {
+            "food": 11900,
+            "service": 2045,
+            "mining": 200,
+            "industry": 200,
+            "build": 2010,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_LAND_BUILD",
+            "B_SOLAR"
+          ],
+          "orders": [],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [],
+          "panels": [],
+          "image": "paced-k1-flow-entry.png"
+        },
+        {
+          "stage": "preview",
+          "atMs": 9824,
+          "taps": 6,
+          "attempts": 6,
+          "tick": 0,
+          "speed": 0,
+          "hash": "9693cf572a46bb43ea0f0e77c9372cd2c9bbab2c0d018d36819594a897b18a5a",
+          "player": 20,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 2,
+            "frac": 0.9000000390657021
+          },
+          "map": [
+            -52.29272263855234,
+            140.31382187676613,
+            305.5774907364391,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 2000,
+            "carbon": 200,
+            "iron": 800,
+            "copper": 100,
+            "steel": 150,
+            "wire": 60
+          },
+          "workers": {
+            "food": 11900,
+            "service": 2045,
+            "mining": 200,
+            "industry": 200,
+            "build": 2010,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_LAND_BUILD",
+            "B_SOLAR"
+          ],
+          "orders": [],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [],
+          "panels": [
+            {
+              "id": "card",
+              "scroll": [
+                252,
+                1196,
+                0
+              ],
+              "scroller": []
+            }
+          ],
+          "image": "paced-k1-flow-preview.png"
+        },
+        {
+          "stage": "ordered",
+          "atMs": 11329,
+          "taps": 7,
+          "attempts": 7,
+          "tick": 1,
+          "speed": 0,
+          "hash": "3547b28bb921e0da2e24ba982b37b20b158872315f0226d7a407540c941d7c6f",
+          "player": 20,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 2,
+            "frac": 0.9000000390657021
+          },
+          "map": [
+            -52.257746410563904,
+            140.34064654749307,
+            305.5774907364391,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 1900,
+            "carbon": 200,
+            "iron": 800,
+            "copper": 100,
+            "steel": 120,
+            "wire": 60
+          },
+          "workers": {
+            "food": 11900,
+            "service": 2045,
+            "mining": 200,
+            "industry": 200,
+            "build": 2010,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_LAND_BUILD",
+            "B_SOLAR"
+          ],
+          "orders": [
+            {
+              "id": 291,
+              "sector": 2,
+              "complex": 290,
+              "type": "hull",
+              "building": null,
+              "done": 0,
+              "work": 6000,
+              "cost": {
+                "silicate": 80
+              },
+              "held": {}
+            },
+            {
+              "id": 293,
+              "sector": 2,
+              "complex": 290,
+              "after": 291,
+              "type": "build",
+              "building": "mine",
+              "done": 0,
+              "work": 8000,
+              "cost": {
+                "silicate": 20,
+                "steel": 30
+              },
+              "held": {}
+            }
+          ],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [
+            {
+              "type": "complex",
+              "bodyId": 6,
+              "sector": 2,
+              "op": "found",
+              "slot": 1,
+              "width": 1,
+              "family": "mine",
+              "modules": [
+                {
+                  "type": "mine",
+                  "tier": "s",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "panels": [
+            {
+              "id": "card",
+              "scroll": [
+                252,
+                284,
+                0
+              ],
+              "scroller": []
+            }
+          ],
+          "image": "paced-k1-flow-ordered.png"
+        },
+        {
+          "stage": "minute-0",
+          "atMs": 11996,
+          "taps": 7,
+          "attempts": 7,
+          "tick": 1,
+          "speed": 1,
+          "hash": "3547b28bb921e0da2e24ba982b37b20b158872315f0226d7a407540c941d7c6f",
+          "player": 20,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 2,
+            "frac": 0.9000000390657021
+          },
+          "map": [
+            -52.22292542474388,
+            140.36760425450888,
+            305.5774907364391,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 1900,
+            "carbon": 200,
+            "iron": 800,
+            "copper": 100,
+            "steel": 120,
+            "wire": 60
+          },
+          "workers": {
+            "food": 11900,
+            "service": 2045,
+            "mining": 200,
+            "industry": 200,
+            "build": 2010,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_LAND_BUILD",
+            "B_SOLAR"
+          ],
+          "orders": [
+            {
+              "id": 291,
+              "sector": 2,
+              "complex": 290,
+              "type": "hull",
+              "building": null,
+              "done": 0,
+              "work": 6000,
+              "cost": {
+                "silicate": 80
+              },
+              "held": {}
+            },
+            {
+              "id": 293,
+              "sector": 2,
+              "complex": 290,
+              "after": 291,
+              "type": "build",
+              "building": "mine",
+              "done": 0,
+              "work": 8000,
+              "cost": {
+                "silicate": 20,
+                "steel": 30
+              },
+              "held": {}
+            }
+          ],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [
+            {
+              "type": "complex",
+              "bodyId": 6,
+              "sector": 2,
+              "op": "found",
+              "slot": 1,
+              "width": 1,
+              "family": "mine",
+              "modules": [
+                {
+                  "type": "mine",
+                  "tier": "s",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "panels": [
+            {
+              "id": "card",
+              "scroll": [
+                252,
+                284,
+                0
+              ],
+              "scroller": []
+            }
+          ],
+          "image": "paced-k1-flow-minute-0.png"
+        },
+        {
+          "stage": "minute-1",
+          "atMs": 71999,
+          "taps": 7,
+          "attempts": 7,
+          "tick": 601,
+          "speed": 1,
+          "hash": "0d2ddfe1c0c6d54f41b7c02f6d05f147a6715c8cff1de92440a98b4422518c4e",
+          "player": 20,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 2,
+            "frac": 0.9000000390657021
+          },
+          "map": [
+            -60.94060984556265,
+            158.77144089144568,
+            305.5774907364391,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 1900,
+            "carbon": 200,
+            "iron": 800,
+            "copper": 126,
+            "aluminum": 112,
+            "steel": 88,
+            "wire": 44,
+            "components": 16
+          },
+          "workers": {
+            "food": 11900,
+            "service": 2045,
+            "mining": 200,
+            "industry": 200,
+            "build": 2210,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_LAND_BUILD",
+            "B_SOLAR"
+          ],
+          "orders": [
+            {
+              "id": 291,
+              "sector": 2,
+              "complex": 290,
+              "type": "hull",
+              "building": null,
+              "done": 1335,
+              "work": 6000,
+              "cost": {
+                "silicate": 80
+              },
+              "held": {
+                "silicate": 63
+              }
+            },
+            {
+              "id": 293,
+              "sector": 2,
+              "complex": 290,
+              "after": 291,
+              "type": "build",
+              "building": "mine",
+              "done": 0,
+              "work": 8000,
+              "cost": {
+                "silicate": 20,
+                "steel": 30
+              },
+              "held": {
+                "silicate": 20,
+                "steel": 30
+              },
+              "wait": "hull"
+            }
+          ],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [
+            {
+              "type": "complex",
+              "bodyId": 6,
+              "sector": 2,
+              "op": "found",
+              "slot": 1,
+              "width": 1,
+              "family": "mine",
+              "modules": [
+                {
+                  "type": "mine",
+                  "tier": "s",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "panels": [
+            {
+              "id": "card",
+              "scroll": [
+                252,
+                284,
+                0
+              ],
+              "scroller": []
+            }
+          ],
+          "image": "paced-k1-flow-minute-1.png"
+        },
+        {
+          "stage": "minute-5",
+          "atMs": 312113,
+          "taps": 7,
+          "attempts": 7,
+          "tick": 2991,
+          "speed": 1,
+          "hash": "6253f709f85eedc46dd105010055b3133c5fe896d3501974db3829d92c5f9a2b",
+          "player": 20,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 2,
+            "frac": 0.9000000390657021
+          },
+          "map": [
+            -54.369422801428236,
+            142.0355356595973,
+            305.5774907364391,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 1993,
+            "carbon": 213,
+            "iron": 1028,
+            "copper": 295,
+            "aluminum": 196,
+            "steel": 60,
+            "wire": 30,
+            "components": 30
+          },
+          "workers": {
+            "food": 11900,
+            "service": 2045,
+            "mining": 200,
+            "industry": 40,
+            "build": 2230,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_LAND_BUILD",
+            "B_SOLAR"
+          ],
+          "orders": [
+            {
+              "id": 293,
+              "sector": 2,
+              "complex": 290,
+              "type": "build",
+              "building": "mine",
+              "done": 4104,
+              "work": 8000,
+              "cost": {
+                "silicate": 20,
+                "steel": 30
+              },
+              "held": {
+                "silicate": 10,
+                "steel": 15
+              }
+            }
+          ],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [
+            {
+              "type": "complex",
+              "bodyId": 6,
+              "sector": 2,
+              "op": "found",
+              "slot": 1,
+              "width": 1,
+              "family": "mine",
+              "modules": [
+                {
+                  "type": "mine",
+                  "tier": "s",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "panels": [
+            {
+              "id": "card",
+              "scroll": [
+                252,
+                284,
+                0
+              ],
+              "scroller": []
+            }
+          ],
+          "image": "paced-k1-flow-minute-5.png"
+        },
+        {
+          "stage": "minute-15",
+          "atMs": 912125,
+          "taps": 7,
+          "attempts": 7,
+          "tick": 8970,
+          "speed": 1,
+          "hash": "7c9d22c334b6c0e34be4481ae74dc579e5e22481c6370fd6db5e7ac5308ccd81",
+          "player": 20,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 2,
+            "frac": 0.9000000390657021
+          },
+          "map": [
+            -65.02519988085963,
+            146.7808441745762,
+            305.5774907364391,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 3208,
+            "carbon": 708,
+            "iron": 1610,
+            "copper": 737,
+            "aluminum": 497,
+            "steel": 60,
+            "wire": 30,
+            "components": 30
+          },
+          "workers": {
+            "food": 11900,
+            "service": 2045,
+            "mining": 400,
+            "industry": 40,
+            "build": 2355,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_LAND_BUILD",
+            "B_SOLAR"
+          ],
+          "orders": [],
+          "mines": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "commands": [
+            {
+              "type": "complex",
+              "bodyId": 6,
+              "sector": 2,
+              "op": "found",
+              "slot": 1,
+              "width": 1,
+              "family": "mine",
+              "modules": [
+                {
+                  "type": "mine",
+                  "tier": "s",
+                  "n": 1
+                }
+              ]
+            }
+          ],
+          "panels": [
+            {
+              "id": "card",
+              "scroll": [
+                252,
+                303,
+                0
+              ],
+              "scroller": []
+            }
+          ],
+          "image": "paced-k1-flow-minute-15.png"
+        }
+      ],
+      "errors": []
+    }
+  ]
+}
