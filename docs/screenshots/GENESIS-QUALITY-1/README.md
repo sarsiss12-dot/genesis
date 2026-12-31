@@ -1,6 +1,6 @@
 # QUALITY-1 · Gerçek oyun kanıtları
 
-Kareler yerel üretim build'inde Chromium ile alındı. Telefon boyutları yatay emülasyon, ebeveyn klasörü `before` taban ve `after` aday. Ekranlar uygulamanın gerçek girişinden. Komut sürücülü hızlı oyun saati ve hazırlıklı ölçümler koşu kaydında etiketli. Mockup kullanılmadı.
+Kareler yerel üretim build'inde Chromium ile alındı. Telefon boyutları yatay emülasyon, ebeveyn klasörü `before` taban ve `after` aday. Ekranlar uygulamanın gerçek girişinden. Komut sürücülü hızlı oyun saati ve hazırlıklı ölçümler koşu kaydında etiketli. Mockup kullanılmadı. [Ölçülen iki kapatma merkezi](economy-hit-compare.png).
 
 | Durum | Önce / sonra | Ham kayıt |
 | --- | --- | --- |

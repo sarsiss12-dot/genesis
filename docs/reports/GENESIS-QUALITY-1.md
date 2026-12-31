@@ -12,15 +12,18 @@
 | Görev tabanı | `e3c3142dd71e77d68dcfc6bced50e334ef0e7f58` |
 | Kabul edilen denetim | `f739b14fe5243b7b2ce005e778d209df4dc0196c` |
 | Oyun teslimi ve önceki son test kaynağı | `f768135ccfc926bee02aafa05b4f7b404fd900c3` / `e797ee78cc6402495fd200fda55c59ab59ea3629` |
-| Q1 ilk kod ve kanıt checkpoint'leri | `0c794f7`, `17fa212`, `be59ff8`, `5e51d04` |
+| Q1 uygulama kaynak ucu | `5e51d0407eda146df7914cac8c49af8fab45dde1` |
+| Arayüz regresyon sözleşmesi | `c72e9941835a03b822893cb3267ac55f93b93f5f` |
 
 Save32 ve protokol29. Simülasyon, ağ, kayıt ve dünya üretimi ayrımı korunur. Yeni kullanıcı eylemleri mevcut komutu görünür kılacak sunum durumudur. Yeni varlık/üretim/araştırma emri ancak oyuncunun mevcut onayıyla gider. [Planlama kararı](../reviews/GENESIS-QUALITY-AUDIT-KABUL.md)
 
 ## Q1-01 · Panel sahipliği
 
-640×360 HUD %100 doğal `k1-sea` tekrarı, tabanda kapatma merkezinde doğru paneli buldu. Önceki denetimde kullanılmış sürücünün özel `cardKey` alanını boşaltıp seçimi silen adımı ayrıca uygulandığında, eski DOM gerçek kartı görünür bırakıyordu. Bu teşhiste `(599,83)` tekrar `#card` ve dokunuş zaman aşımı. Bağımsız doğal blokaj 863×360 HUD %120'de, aynı 3k sucul bor/amonyak oyunu ve gerçek inşa komutuyla bulundu. Burada `(529,99)` merkezini sağ kart tutuyordu. Sorun, sabit 240 px boşluk varsayımı ile gerçek CSS zoom'lu kartın ve kenar payının ayrışması. Açık kartın görünürlük güncellemesi de cache erken dönüşünden sonra kalıyordu. [Ham taban hit testi](../../bench/quality1/baseline/panel.json)
+640×360 HUD %100 doğal `k1-sea` tekrarı, tabanda kapatma merkezinde doğru paneli buldu. Önceki denetimde kullanılmış sürücünün özel `cardKey` alanını boşaltıp seçimi silen adımı ayrıca uygulandığında, eski DOM gerçek kartı görünür bırakıyordu. Bu teşhiste `(599,83)` tekrar `#card` ve dokunuş zaman aşımı. Bağımsız doğal blokaj 863×360 HUD %120'de, aynı 3k sucul bor/amonyak oyunu ve gerçek inşa komutuyla bulundu. Burada `(529,99)` merkezini sağ kart tutuyordu. Sorun, sabit 240 px boşluk varsayımı ile gerçek CSS zoom'lu kartın ve kenar payının ayrışması. Açık kartın görünürlük güncellemesi de cache erken dönüşünden sonra kalıyordu. [Ham taban hit testi](../../bench/quality1/baseline/panel.json) · [Açıklamalı eş](../screenshots/GENESIS-QUALITY-1/economy-hit-compare.png)
 
 Panel sahibi gerçekten kesişen CSS kutuları üzerinden seçilir. Açıldığı zaman önceliği alan panel, kartın seçimini ve kaydırma konumunu silmeden çakışmayı çözer. Gizlenen DOM `inert`; ayrık masaüstü panelleri yan yana kalabilir. Sağ ünite çekmecesi açıkça açıldığında hak sahibi olur. Panel kapatma ile seçim kapatma ayrı. Geri önce açılır menü, detay, aktif hedefleme/inşa veya bağlı malzeme/araştırma bağlamını kapatır. Kaybolan/yetkisiz nesne mevcut görüş kurallarıyla yeniden denetlenir. Zorlamasız dokunuşla 640/863'te üç HUD ölçeği ve masaüstü ana Ekonomi matrisi geçti. [Aday hit testi](../../bench/quality1/panel.json)
+
+Eski HUD kontrolü ayrıntı açıldığında kartın yalnız `hidden` sınıfını okuyordu. Kart artık kaydırmayı korumak için DOM'da durur. Aynı test, gerçek CSS görünürlüğünün kapalı ve kartın inert olduğunu sınar. Önceki konum, kamera ve çakışma kontrolleri korunur. [Eşdeğer arayüz testi](../../e2e/hudui.e2e.mjs)
 
 ### QUALITY-2 için panel sınırı
 
