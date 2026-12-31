@@ -1,0 +1,45 @@
+{
+  "baseline": "e3c3142dd71e77d68dcfc6bced50e334ef0e7f58",
+  "candidate": "5e51d0407eda146df7914cac8c49af8fab45dde1",
+  "archivedGameSource": "e797ee78cc6402495fd200fda55c59ab59ea3629",
+  "protectedDiff": "",
+  "baselineRuntimeDiff": "",
+  "checkedBlobs": {
+    "src/app/baseArt.ts": {
+      "baseline": "aae423f76f63a77c2040f620cc81e6d09d3aca9d",
+      "candidate": "aae423f76f63a77c2040f620cc81e6d09d3aca9d",
+      "ag02": "aae423f76f63a77c2040f620cc81e6d09d3aca9d"
+    },
+    "src/app/moduleArt.ts": {
+      "baseline": "585655fd0c7ec44cd9e089ace8b3f0bc319dbca1",
+      "candidate": "585655fd0c7ec44cd9e089ace8b3f0bc319dbca1",
+      "ag02": "585655fd0c7ec44cd9e089ace8b3f0bc319dbca1"
+    },
+    "src/app/complexArt.ts": {
+      "baseline": "ead76a88b6edf45943e3c0391819edf8e3fd0362",
+      "candidate": "ead76a88b6edf45943e3c0391819edf8e3fd0362",
+      "ag02": "ead76a88b6edf45943e3c0391819edf8e3fd0362"
+    },
+    "src/app/flora.ts": {
+      "baseline": "0822d3cef686a941c8091c31a0241f84f7687aaf",
+      "candidate": "0822d3cef686a941c8091c31a0241f84f7687aaf",
+      "ag02": "0822d3cef686a941c8091c31a0241f84f7687aaf"
+    },
+    "src/app/fitArt.ts": {
+      "baseline": "7252d560bdaf78869fcfa88991ee1e1fc74c88f9",
+      "candidate": "7252d560bdaf78869fcfa88991ee1e1fc74c88f9",
+      "ag02": "7252d560bdaf78869fcfa88991ee1e1fc74c88f9"
+    },
+    "src/app/techArt.ts": {
+      "baseline": "7571d0f41a118e84373e271928ee0e725b54be33",
+      "candidate": "7571d0f41a118e84373e271928ee0e725b54be33",
+      "ag02": "d21b6551621763cad555af424ace1f192b735980"
+    }
+  },
+  "archive": {
+    "unit": 1512,
+    "ui": 1644,
+    "sections": 39,
+    "source": "e797ee7"
+  }
+}

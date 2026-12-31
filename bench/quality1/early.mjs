@@ -5,7 +5,9 @@ import { chromium } from 'playwright';
 const base = process.argv.includes('--baseline');
 const paced = process.argv.includes('--paced');
 const guided = process.argv.includes('--guided');
-const name = guided ? 'guided' : paced ? 'paced' : 'early';
+const cancel = process.argv.includes('--cancel');
+const shortage = process.argv.includes('--shortage');
+const name = shortage ? 'fixture-shortage' : cancel ? 'cancel' : guided ? 'guided' : paced ? 'paced' : 'early';
 const root = new URL('../../docs/screenshots/GENESIS-QUALITY-1/' + (base?'before':'after') + '/', import.meta.url);
 const origin = process.env.Q1_URL ?? 'http://127.0.0.1:' + (base?4194:4195) + '/';
 const browser = await chromium.launch({ executablePath: process.env.Q1_CHROMIUM });
@@ -79,7 +81,9 @@ async function inspect(p,log,stage,shot=true) {
 async function normalTicks(p,n) {
   await p.evaluate(n=>{
     const g=window.__genesis.game;
-    for(let i=0;i<n;i++) g.handleEvents(g.session.tick(),performance.now());
+    // A real frame would give every tick in its batch the same frame timestamp.
+    const frameTime = g.last < 0 ? performance.now() : g.last;
+    for(let i=0;i<n;i++) g.handleEvents(g.session.tick(),frameTime);
     g.hudUi.renderCard();
     g.economyPanel.update(true);
   },n);
@@ -111,9 +115,9 @@ async function mine(p,tap,log) {
 }
 
 try {
-  for (const spec of (paced?cases.slice(0,1):cases)) {
+  for (const spec of (paced||cancel||shortage?cases.slice(0,1):cases)) {
     const {width}=spec;
-    const log={...spec,start:performance.now(),taps:0,attempts:0,actions:[],steps:[],errors:[]};
+    const log={...spec,fixture:shortage,start:performance.now(),taps:0,attempts:0,actions:[],steps:[],errors:[]};
     const p=await browser.newPage({viewport:{width,height:width===1280?720:360},isMobile:width<1280,deviceScaleFactor:width<1280?2:1,hasTouch:true});
     p.setDefaultTimeout(9000);
     p.on('pageerror',err=>log.errors.push({ message:err.message, stack:err.stack, stage:log.steps.at(-1)?.stage??'enter' }));
@@ -125,17 +129,59 @@ try {
       const preview=await inspect(p,log,'preview');
       assert(preview.prompt && !preview.orders.length);
       const go=p.locator('#economy-panel [data-role="ep-order"]').first();
-      if(await go.count() && await go.isEnabled()) {
+      if (shortage) {
+        const previous=await p.evaluate(()=>{
+          const g=window.__genesis.game;
+          const col=g.state.states.find(s=>s.id===g.player).life.colonies[0];
+          const snapshot={iron:col.stock.iron,stores:col.stores.map(s=>s.stock.iron)};
+          delete col.stock.iron;
+          for (const s of col.stores) delete s.stock.iron;
+          g.economyPanel.update(true);
+          return snapshot;
+        });
+        await inspect(p,log,'shortage');
+        assert(await go.isDisabled());
+        assert.match(await p.locator('[data-role="ep-preview-reason"]').innerText(), /malzeme|depo/i);
+        const pane=p.locator('#economy-panel .ep-pane');
+        const scroll=await pane.evaluate(e=>e.scrollTop);
+        await tap('#economy-panel [data-role="ep-cost"] button[data-mat="iron"]','Eksik demiri aç');
+        await inspect(p,log,'material');
+        await tap('#economy-panel [data-role="mat-back"]','Aynı önizlemeye dön');
+        assert(Math.abs(scroll-await pane.evaluate(e=>e.scrollTop))<=2);
+        assert(await go.isDisabled());
+        await p.evaluate(previous=>{
+          const g=window.__genesis.game;
+          const col=g.state.states.find(s=>s.id===g.player).life.colonies[0];
+          col.stock.iron=previous.iron;
+          col.stores.forEach((s,i)=>{ if(previous.stores[i]!==undefined) s.stock.iron=previous.stores[i]; });
+          g.economyPanel.update(true);
+        },previous);
+        assert(await go.isEnabled());
+        const solved=await inspect(p,log,'restored');
+        assert.deepEqual(solved.commands,[]);
+        assert.deepEqual(solved.orders,[]);
+      } else if(await go.count() && await go.isEnabled()) {
         await tap(go,'Siparişi ver');
         await normalTicks(p,1);
         const ordered=await inspect(p,log,'ordered');
         assert.equal(ordered.commands.filter(c=>c.type==='build').length,1);
         assert(ordered.orders.length && ordered.status);
-        if (log.sea) {
+        const work=p.locator('[data-role="q1-follow"] [data-role="q1-order-link"]');
+        if (await work.isVisible()) {
+          await tap(work,'İşgücünü göster');
+          await p.locator('#life-panel').waitFor();
+          await inspect(p,log,'work-link');
+          await tap('#life-panel [data-role="q1-decision-back"]','Aynı işe dön');
+          const returned=await inspect(p,log,'job-return');
+          assert.equal(returned.status,ordered.status);
+          assert.deepEqual(returned.commands,ordered.commands);
+        }
+        if (cancel) {
           await tap('[data-role="q1-cancel"]','Bu işi iptal et');
           await normalTicks(p,1);
           const cancelled=await inspect(p,log,'cancelled');
           assert(cancelled.commands.filter(c=>c.type==='order' && c.op==='cancel').length===1);
+          assert(!cancelled.orders.some(o => o.id===ordered.orders[0].id));
         } else {
           for(const n of [1800,1800,3600,7200]) {
             await normalTicks(p,n);

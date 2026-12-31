@@ -9,6 +9,8 @@ Aktif paket **UZAY-ARAÇ-1** ([kanıt ve durum](reports/UZAY-ARAC-1.md)). Öncek
 
 ---
 
+QUALITY-1 adayı için [uygulama/kabul kaydı](reports/GENESIS-QUALITY-1.md) ve [kalite yol planı](design/GENESIS-QUALITY-ROADMAP.md). Q1-01..04 izleme kimlikleri, 175 mevcut görev kimliğini ve durumlarını değiştirmez.
+
 ## F0 — Teknik temel
 
 ### F0-01 — Başlangıç durumunu incele ve belgele

@@ -41,6 +41,8 @@
 
 ### QUALITY-1 · Temel mobil UX ve ilk karar
 
+Uygulama adayı ayrı dalda. Q1-01..04 için doğrulama ve gerçek saha sınırı [QUALITY-1 raporunda](../reports/GENESIS-QUALITY-1.md). P0.3/4 ve sonraki paketler ayrı karar ister.
+
 1. 640×360 Ekonomi/karo çakışması, tek aktif yüzey, geri/odak, scroll ve gerçek hit test. P0.1 ile başlanabilir.
 2. Pregame uyumluluk ve başlangıç özeti. Karbon/su kara, bor/amonyak sucul ve nüfus ölçekleri için doğrulanabilir mevcut sonuç.
 3. İlk inşa emrinin gerekçesi ve ardından gelen doğal hedef. Kalan iş, eksik girdi, iptal ve bekleme. İki doğal başlangıcın ilk 15–30 dakikasında kullanıcı kabulü ayrı.
