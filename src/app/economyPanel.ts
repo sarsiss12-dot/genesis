@@ -518,7 +518,7 @@ export class EconomyPanel {
     tr.onkeydown = (e) => (e.key === 'Enter' ? this.openMaterial(m) : undefined);
   }
   /** Where a detail was opened from: "back" returns there. */
-  private from: { tab: EconomyTab; material: Material | null }[] = [];
+  private from: { tab: EconomyTab; material: Material | null; scroll: number }[] = [];
   private materialReturn: (() => void) | null = null;
   /** LOJİSTİK-1.1: the one detail of a matter, from anywhere. */
   openMaterial(m: Material, fromMap?: () => void): void {
@@ -526,8 +526,10 @@ export class EconomyPanel {
     if (fromMap) {
       this.materialReturn = fromMap;
       this.from = [];
-    } else if (this.open) this.from.push({ tab: this.tab, material: this.tab === 'res' ? this.material : null });
-    else this.from = [];
+    } else if (this.open) {
+      this.from.push({ tab: this.tab, material: this.tab === 'res' ? this.material : null,
+        scroll: this.el.querySelector<HTMLElement>('.ep-pane')?.scrollTop ?? 0 });
+    } else this.from = [];
     if (this.from.length > 12) this.from.shift();
     this.material = m;
     // Every matter starts from the same small order: an amount chosen for one is not taken over by another.
@@ -570,6 +572,8 @@ export class EconomyPanel {
     this.tab = to?.tab ?? 'res';
     this.material = to?.material ?? null;
     this.render();
+    const pane = this.el.querySelector<HTMLElement>('.ep-pane');
+    if (pane && to) pane.scrollTop = to.scroll;
     return true;
   }
 
