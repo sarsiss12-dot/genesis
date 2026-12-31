@@ -2043,3 +2043,14 @@ canvas.grade { filter: contrast(1.07) saturate(1.12) brightness(0.98); }
   flex-shrink: 0;
   background: var(--h-panel);
 }
+
+/* Brief start consequences have priority over optional identity/environment detail. */
+.pg-stats dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-height: 480px) {
+  .pg-side { padding: 4px 6px; gap: 4px; }
+  .pg-preview { width: 54px; height: 54px; }
+  .pregame button.pg-start { min-height: 44px; }
+}

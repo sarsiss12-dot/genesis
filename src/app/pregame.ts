@@ -60,7 +60,8 @@ import {
 } from '../sim/species';
 import { strategicIdentity, type IdentityTrait } from '../sim/identity';
 import { cleanName, generateName, normalizeName } from '../sim/names';
-import { FOOD_LABOUR_MAX, foodLabour } from '../sim/life';
+import { FOOD_LABOUR_MAX, colonyFlows, foodLabour, homeColony } from '../sim/life';
+import { gridHour } from '../sim/economy';
 import { repairAnatomy, StartGenerationError } from '../sim/startgen';
 import type { GameState, WorldConfig } from '../sim/types';
 import { createWorld, validateConfig } from '../sim/worldgen';
@@ -175,6 +176,9 @@ export class Pregame {
   mapKnowledge: MapKnowledge = 'region';
   tab: PregameTab = 'bio';
   preview: Preview = { world: null, error: null };
+  private previewKey = '';
+  private summaryDetailsOpen = false;
+  private readonly tabScroll = new Map<PregameTab, number>();
   private confirmHostile = false;
   private notice = '';
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -469,8 +473,11 @@ export class Pregame {
   }
 
   setTab(t: PregameTab): void {
+    if (t === this.tab) return;
+    this.tabScroll.set(this.tab, this.editor.scrollTop);
     this.tab = t;
     this.renderEditor();
+    this.editor.scrollTop = this.tabScroll.get(t) ?? 0;
   }
 
   /** Re-render the editor; preview regeneration is debounced. */
@@ -480,8 +487,10 @@ export class Pregame {
     this.updateLook();
     clearTimeout(this.timer);
     if (immediate) this.updatePreview();
-    else this.timer = setTimeout(() => this.updatePreview(), 120);
-    this.renderSummary();
+    else {
+      if (this.previewKey !== JSON.stringify(this.config())) this.timer = setTimeout(() => this.updatePreview(), 120);
+      this.renderSummary();
+    }
   }
 
   private renderEditor(): void {
@@ -1001,6 +1010,7 @@ export class Pregame {
   // ------------------------------------------------------------------ preview
   updatePreview(): void {
     const cfg = this.config();
+    this.previewKey = JSON.stringify(cfg);
     const errs = validateConfig(cfg);
     if (errs.length) {
       this.preview = { world: null, error: null };
@@ -1066,6 +1076,7 @@ export class Pregame {
   }
 
   private renderSummary(): void {
+    this.summaryDetailsOpen = this.summary.querySelector<HTMLDetailsElement>('.pg-more')?.open ?? this.summaryDetailsOpen;
     const out: HTMLElement[] = [];
     const p = (text: string, cls = '', role = '', into: HTMLElement[] = out) => {
       const e = el('p', cls, text);
@@ -1075,9 +1086,12 @@ export class Pregame {
     const v = validateSpecies(this.design);
     if (this.notice) p(this.notice, 'notice', 'notice');
     for (const e of v.errors) p(`✖ ${e}`, 'err', 'error');
-    const w = this.preview.world;
+    const current = this.previewKey === JSON.stringify(this.config());
+    const w = current ? this.preview.world : null;
+    const error = current ? this.preview.error : null;
     let hostile = false;
-    if (this.preview.error) p(`✖ ${this.preview.error}`, 'err', 'start-error');
+    if (!current) p('Başlangıç hesaplanıyor…', 'small', 'start-pending');
+    if (error) p(`✖ ${error}`, 'err', 'start-error');
     else if (w && !v.errors.length) {
       const home = w.bodies.find((b) => b.id === w.homeBodyId)!;
       const a = assess(this.design, home, home.climate);
@@ -1091,14 +1105,30 @@ export class Pregame {
         stats.append(dt, dd);
       };
       const c = home.climate!;
-      stat('Yaşanabilirlik', `%${a.habitability}`, 'habitability', `Zorluk: ${a.difficulty}`);
-      stat('Sıcaklık', `${c.tempK - 273} °C`, 'temp', `${c.tempK} K`);
-      stat('Yerçekimi', `≈${(home.radiusKm / 6371).toFixed(1).replace('.', ',')} g`, 'gravity', 'Tahmini: yarıçaptan, Dünya yoğunluğu varsayımıyla');
-      stat('Besin', a.food, 'food', a.foodSources.join(', '));
-      stat('Risk', a.difficulty, 'risk-level', a.risks.join(' · ') || 'belirgin risk yok');
-      out.push(stats);
+      for (const b of a.blocking) p(`✖ ${b}`, 'err', 'blocking');
+      if (hostile && this.homeworld === 'challenge') p('Zorlu başlangıç: bu dünyada türünüz yaşayamaz. Başlatmak için uyarıyı onaylayın.', 'err', 'challenge');
+      else if (hostile) p('Bu ana gezegen türünüzle uyumsuz. Tasarımı değiştirin veya bilinçli olarak “Zorlu” seçin.', 'err', 'challenge');
+      const starter = w.states[0]!;
+      const col = homeColony(w, starter);
+      const f = col ? colonyFlows(w, starter, col) : null;
+      const fmt = (n: number) => n.toLocaleString('tr-TR');
+      const style = this.vehicleStyle === 'biological' ? 'Biyo-organik' : 'Mekanik';
+      p(this.design.name, 'big', 'start-species');
+      p(`${BIOCHEM_LABEL[this.design.biochem]} · ${SOLVENT_LABEL[this.design.solvent]} · ${HABITAT_LABEL[this.design.habitat]} · ${style}`, 'small', 'start-profile');
+      const pop = f ? `${fmt(f.population)} kişi${f.population !== this.population ? ` · seçim ${fmt(this.population)}` : ''}` : `${fmt(this.population)} seçildi`;
+      stat('Nüfus', pop, 'start-population');
+      stat('Uyum', `%${a.habitability} · ${a.difficulty}`, 'habitability');
+      if (col && f) {
+        stat('Yerel stok', `${fmt(col.food)} tayın · ${fmt(col.liquid)} t ${SOLVENT_LABEL[this.design.solvent].toLocaleLowerCase('tr-TR')}`, 'start-stock');
+        stat('İşgücü', `${fmt(f.workforce)} kişi · ${fmt(f.buildCrew)} inşa`, 'start-workers');
+        const grid = gridHour(w, home, starter, col, w.tick, false, f.staffing, f.powerStaff);
+        const served = grid.components.reduce((sum, part) => sum + part.servedKw, 0);
+        const need = grid.components.reduce((sum, part) => sum + part.demandKw, 0);
+        stat('İlk şebeke', `≈${fmt(served)}/${fmt(need)} kW${grid.unconnected.length ? ` · ${grid.unconnected.length} bağlantısız karo` : ''}`, 'start-power', 'Başlangıç saati planı: şebekeye bağlı talep, sağlanan güç. Henüz gerçekleşen üretim yok.');
+      }
       // F3.0-05: strongest real advantages and costs (max 3 + 3, from the simulation's own tables).
       const id = strategicIdentity(this.design, home);
+      const more: HTMLElement[] = [];
       const list = (title: string, items: readonly IdentityTrait[], role: string, cls: string) => {
         if (!items.length) return;
         const box = el('div', `pg-identity ${cls}`);
@@ -1112,36 +1142,37 @@ export class Pregame {
           ul.appendChild(li);
         }
         box.appendChild(ul);
-        out.push(box);
+        more.push(box);
       };
       list('Güçlü yönler', id.strengths, 'strengths', 'good');
       list('Zayıf yönler', id.weaknesses, 'weaknesses', 'bad');
-      for (const b of a.blocking) p(`✖ ${b}`, 'err', 'blocking');
       // BİLİM-2 (KI-0080): a start that cannot feed itself is still the player's to choose, but never without being told.
       const work = hostile ? 0 : foodLabour(this.design, home);
       if (work > 1000) p(`Açlık: bu dünyada herkesi doyurmak işgücünün ${(work / 1000).toFixed(1).replace('.', ',')} katını ister; nüfus giderek azalır. Başka bir çözücü, beslenme biçimi veya tohum deneyin.`, 'err', 'starving');
       else if (work > FOOD_LABOUR_MAX) p(`Besin zor: işgücünün yaklaşık %${Math.round(work / 10)} kadarı yalnız besin için çalışır.`, 'small', 'food-hard');
-      if (hostile && this.homeworld === 'challenge') p('Zorlu başlangıç: bu dünyada türünüz yaşayamaz, nüfus en düşük düzeyde başlar. "Türüme uygun" veya "Rastgele uyumlu" seçebilirsiniz.', 'err');
-      else if (hostile) p('Bu ana gezegen türünüzle uyumsuz: normal başlangıç engellendi. Tasarımı değiştirin ya da bilinçli olarak "Zorlu" seçin.', 'err');
-      const more: HTMLElement[] = [];
+      out.push(stats);
       const [lo, hi] = comfortBand(this.design);
       p(`${climateText(c, knownEnv(home, w, w.states[0]!.id)!)} · rahat aralık ${lo - 273}…${hi - 273} °C`, 'small', 'climate', more);
       p(`Dönüş: ${spinLabel(home)} (${(home.rotationPeriodS / 3600).toFixed(1)} sa). Gündüz/gece, sektörler, binalar ve birimler bu yönde döner; yön tohumdan gelir.`, 'small', 'spin', more);
-      p(`Besin kaynağı: ${a.foodSources.join(', ') || '—'}`, 'small', '', more);
+      p(`Besin: ${a.food} · ${a.foodSources.join(', ') || '—'}`, 'small', 'food', more);
+      p(`Yerçekimi ≈${(home.radiusKm / 6371).toFixed(1).replace('.', ',')} g · yarıçap ve Dünya yoğunluğu varsayımı`, 'small', 'gravity', more);
       for (const r of a.risks) p(`⚠ ${r}`, 'warn', 'risk', more);
       const det = document.createElement('details');
       det.className = 'pg-more';
+      det.open = this.summaryDetailsOpen;
       det.appendChild(el('summary', '', a.risks.length ? `Ayrıntı ve riskler (${a.risks.length})` : 'Ayrıntı'));
       det.append(...more);
       out.push(det);
     }
     for (const x of v.warnings) p(`⚠ ${x}`, 'warn', 'warning');
+    const scroll = this.summary.scrollTop;
     this.summary.replaceChildren(...out);
+    this.summary.scrollTop = scroll;
     // F4.0-01 (KI-0030): an incompatible homeworld starts only as an explicit challenge.
-    const blocked = v.errors.length > 0 || this.preview.error !== null || !w || (hostile && this.homeworld !== 'challenge');
+    const blocked = v.errors.length > 0 || !!error || !w || (hostile && this.homeworld !== 'challenge');
     this.startBtn.disabled = blocked;
     this.startBtn.textContent = hostile ? (this.confirmHostile ? 'Yine de başlat ▶' : 'Başlat (uyarı)') : 'Başlat';
-    this.startBtn.title = blocked ? (hostile && this.homeworld !== 'challenge' ? 'Uyumsuz ana gezegen: yalnızca "Zorlu" seçeneğiyle başlar' : 'Önce özetteki hataları düzeltin') : '';
+    this.startBtn.title = blocked ? (!current ? 'Başlangıç hesaplanıyor' : hostile && this.homeworld !== 'challenge' ? 'Uyumsuz ana gezegen: yalnızca "Zorlu" seçeneğiyle başlar' : 'Önce özetteki hataları düzeltin') : '';
     this.hostile = hostile;
   }
 
