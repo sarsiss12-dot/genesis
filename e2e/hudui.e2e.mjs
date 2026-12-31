@@ -315,10 +315,18 @@ export async function runHudUi(browser, baseUrl, outDir, check) {
     const drift = Math.hypot(near2.x - near.p.x, near2.y - near.p.y);
     await click(page, page.locator('[data-role="card-details"]'), t);
     await wait(page);
-    const det = await page.evaluate(() => ({ details: !document.getElementById('details').classList.contains('hidden'), card: !document.getElementById('card').classList.contains('hidden') }));
+    const det = await page.evaluate(() => {
+      const visible = (id) => {
+        const node = document.getElementById(id);
+        return node.getClientRects().length > 0 && getComputedStyle(node).visibility === 'visible';
+      };
+      // A covered card retains its DOM rectangle and scroll but cannot be seen or receive input.
+      const card = document.getElementById('card');
+      return { details: visible('details'), card: visible('card'), inert: card.inert || card.getClientRects().length === 0 };
+    });
     check(
       `hud (${n}): selection card bottom-right over no HUD button; near focus puts the sector surface (facing up) in the free view area and it stays there while time runs (rotation lock); Ayrıntı opens details`,
-      card.vis && card.inside && card.over === 0 && /Yakın odak/.test(card.text) && near.follow !== null && near.inArea && near.up && drift < 3 && det.details && !det.card,
+      card.vis && card.inside && card.over === 0 && /Yakın odak/.test(card.text) && near.follow !== null && near.inArea && near.up && drift < 3 && det.details && !det.card && det.inert,
       JSON.stringify({ card: { ...card, text: card.text.slice(0, 50) }, near, drift: +drift.toFixed(2), det }),
     );
     await page.keyboard.press('Escape');
