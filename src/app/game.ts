@@ -205,6 +205,7 @@ export class Game {
     if (cardFront && this.hudUi.unitsUi.open) return this.hudUi.toggleUnitsDrawer(false);
     if (cardFront && this.hudUi.tile.placing) return this.hudUi.tile.cancelPlacing();
     if (this.economyPanel.closeMaterial()) return;
+    if (this.economyPanel.returnToDecision() || this.lifePanel.returnToDecision()) return;
     const r = this.hudUi.researchUi;
     if (this.hudUi.activeModule() === 'research' && r.back) return r.back.go();
     this.hudUi.openModule(null);
@@ -244,9 +245,14 @@ export class Game {
   /** LOJİSTİK-1.1: where a named matter or a proposal leads (materialLink). */
   private onGoto(g: Goto): void {
     if (g.to === 'material') {
+      const fromCard = g.fromCard && !this.economyPanel.open;
+      const focus = fromCard && document.activeElement instanceof HTMLElement ? document.activeElement : null;
       if (!this.economyPanel.open) this.hudUi.openModule('economy', true);
       else this.hudUi.closeDrop();
-      this.economyPanel.openMaterial(g.m);
+      this.economyPanel.openMaterial(g.m, fromCard ? () => {
+        this.hudUi.openModule(null);
+        if (focus?.isConnected) focus.focus({ preventScroll: true });
+      } : undefined);
       this.hudUi.syncModules();
     } else if (g.to === 'tile') {
       const bodyId = g.bodyId ?? this.economyPanel.body() ?? this.state.homeBodyId;
@@ -268,11 +274,23 @@ export class Game {
     else if (g.to === 'tech') {
       if (TECH.has(g.tech)) this.toResearch(g.tech);
     } else if (g.panel === 'research') this.toResearch();
-    else if (g.panel === 'work') {
-      this.hudUi.openModule('species', true);
-      this.lifePanel.tab = 'work';
-      this.lifePanel.render();
-    } else this.togglePanel('economy', g.panel);
+    else {
+      const home = g.fromDecision && this.economyPanel.open ? this.economyPanel.spot() : null;
+      const returnToDecision = () => {
+        this.hudUi.openModule(null);
+        home?.back();
+        this.hudUi.syncModules();
+      };
+      if (g.panel === 'work') {
+        this.hudUi.openModule('species', true);
+        this.lifePanel.tab = 'work';
+        if (home) this.lifePanel.setDecisionBack(returnToDecision);
+        else this.lifePanel.render();
+      } else {
+        this.togglePanel('economy', g.panel);
+        if (home) this.economyPanel.setDecisionBack(returnToDecision);
+      }
+    }
   }
 
   /** HUD.1-01 developer overlay: FPS/tick line and the demo meteor button. */
@@ -801,6 +819,7 @@ export class Game {
 
   private handleEvents(events: TickEvent[], now: number): void {
     for (const e of events) {
+      if (e.type === 'orderDone' && e.stateId === this.player) this.economyPanel.firstOrderDone(e.bodyId, e.orderId);
       if (e.type === 'impact') {
         const rec = this.state.impacts.find((r) => r.id === e.meteorId);
         if (rec && rec.kind !== 'star') this.flashes.push({ x: 0, y: 0, bodyId: rec.bodyId, angle: rec.angle, until: now + 1500, kind: rec.kind });
@@ -1335,6 +1354,8 @@ export class Game {
       const { state, log } = loadSave(text);
       const before = this.state;
       this.session = new Session(state, log);
+      this.hudUi.hideFirstDecision();
+      this.economyPanel.resetFirst();
       this.art.clear();
       // Ids depend on how many bodies a world has: the player, the view and the selection of another world mean nothing here.
       this.player = soloPlayer(state);

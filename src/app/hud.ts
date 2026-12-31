@@ -20,7 +20,7 @@ import { claimOn, claimPreview } from '../sim/claim';
 import { isKnown } from '../sim/explore';
 import { colonyFlows, colonyOf, homeColony } from '../sim/life';
 import { familyName } from '../sim/smallBodies';
-import { deepScanLock, gridAccess, MATERIAL_LABEL } from '../sim/economy';
+import { deepScanLock, gridAccess, MATERIAL_LABEL, suggestBuild } from '../sim/economy';
 import { complexLabel } from '../sim/macro';
 import { orderEta, TilePanel } from './tilePanel';
 import { matText } from './economyPanel';
@@ -145,6 +145,7 @@ export class Hud {
   private scopeKey = '';
   private shownSpeed = -1;
   panelLayout!: PanelLayout;
+  private firstDecisionEl: HTMLElement | null = null;
 
   constructor(private game: Game, private bar: HTMLElement) {
     this.dropEl = document.body.appendChild(el('div', 'hud-drop hidden'));
@@ -205,6 +206,53 @@ export class Hud {
 
   connectPanels(): void {
     this.panelLayout = new PanelLayout();
+  }
+
+  /** Read the same local needs used by the existing build suggestions; never applies them. */
+  private firstDecision() {
+    const g = this.game;
+    const st = g.state.states.find(q => q.id === g.player);
+    const colony = st && homeColony(g.state, st);
+    const body = g.state.bodies.find(q => q.id === colony?.bodyId);
+    if (!st || !colony || !body) return null;
+    const owned = body.sectors.filter(q => q.owner === st.id).map(q => q.index);
+    if (!owned.length) return null;
+    return { bodyId: body.id, proposal: suggestBuild(g.state, st, colony, colonyFlows(g.state, st, colony), owned, 'mixed') };
+  }
+
+  showFirstDecision(): void {
+    const decision = this.firstDecision();
+    if (!decision) return;
+    const { proposal } = decision;
+    const box = this.firstDecisionEl ?? document.body.appendChild(el('div', 'first-decision'));
+    this.firstDecisionEl = box;
+    box.replaceChildren();
+    box.hidden = false;
+    const name = 'none' in proposal ? 'İlk karar' : BUILDING_STYLE[proposal.building].label;
+    const reason = 'none' in proposal ? proposal.none : proposal.reason;
+    const go = this.btn(name, `İlk kararı incele: ${name}. ${reason}`, () => this.reviewFirstDecision(), box);
+    go.dataset.role = 'first-decision';
+    go.appendChild(el('small', '', reason));
+    this.btn('', 'İlk karar önerisini gizle', () => this.hideFirstDecision(), box, 'close').dataset.role = 'first-dismiss';
+  }
+
+  hideFirstDecision(): void {
+    if (this.firstDecisionEl) this.firstDecisionEl.hidden = true;
+  }
+
+  private reviewFirstDecision(): void {
+    const decision = this.firstDecision();
+    this.hideFirstDecision();
+    if (!decision) return;
+    const { bodyId, proposal } = decision;
+    const g = this.game;
+    if (!('none' in proposal)) {
+      g.setViewLayer(proposal.layer);
+      g.selection = { kind: 'sector', bodyId, index: proposal.sector };
+      g.focusSurface(bodyId, proposal.sector, 0.36);
+    }
+    this.openModule('build', true);
+    g.economyPanel.reviewFirst(bodyId, proposal);
   }
 
   // ------------------------------------------------------------ top bar
@@ -439,7 +487,8 @@ export class Hud {
       item('Görünüm ayarları', 'Görünüm ayarları', () => g.openSettings());
       item('Ana gezegen', 'Ana gezegene odaklan', () => g.flyTo(g.state.homeBodyId, g.bodyZoom(g.state.homeBodyId)), 'home');
       item('Sistemi göster', 'Sistemi göster', () => g.flyTo(null, Math.min(g.camera.width, g.camera.height) / 900));
-      item('Geri', 'Geri (açık paneli kapat)', () => g.back());
+      item('Geri', 'Geri (açık paneli kapat)', () => { this.closeDrop(); g.back(); });
+      if (this.firstDecisionEl) item('İlk karar', 'Yerel ilk kararı incele', () => this.reviewFirstDecision());
       const dev = item(`Geliştirici katmanı: ${g.settings.devOverlay ? 'açık' : 'kapalı'}`, 'Geliştirici katmanı', () => g.setDevOverlay(!g.settings.devOverlay));
       dev.setAttribute('aria-pressed', String(g.settings.devOverlay));
       const home = this.btn(this.menuArmed ? 'Emin misiniz? Ana menüye dön' : 'Ana menü', 'Ana menü (kaydedilmemiş ilerleme kaybolur)', () => {

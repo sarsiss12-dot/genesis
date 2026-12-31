@@ -1,0 +1,1272 @@
+{
+  "chromium": "156.0.8078.79",
+  "durationMs": 36629,
+  "cases": [
+    {
+      "seed": "k1-flow",
+      "width": 863,
+      "population": 50000,
+      "start": 2457.153409,
+      "taps": 6,
+      "attempts": 6,
+      "actions": [
+        [
+          "Yeni Oyun",
+          6290
+        ],
+        [
+          "Gezegen",
+          6592
+        ],
+        [
+          "Tohum=k1-flow",
+          6804
+        ],
+        [
+          "Başlangıç nüfusu=50000",
+          7378
+        ],
+        [
+          "Başlat",
+          7880
+        ],
+        [
+          "İlk karar önerisini aç",
+          9000
+        ],
+        [
+          "Siparişi ver",
+          10280
+        ],
+        [
+          "Tamamlanan yapıyı aç",
+          12696
+        ]
+      ],
+      "steps": [
+        {
+          "stage": "entry",
+          "atMs": 8094,
+          "taps": 3,
+          "attempts": 3,
+          "tick": 0,
+          "speed": 0,
+          "hash": "9693cf572a46bb43ea0f0e77c9372cd2c9bbab2c0d018d36819594a897b18a5a",
+          "player": 20,
+          "selection": null,
+          "map": [
+            -58.582871851781555,
+            148.75176343693457,
+            10.8,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 2000,
+            "carbon": 200,
+            "iron": 800,
+            "copper": 100,
+            "steel": 150,
+            "wire": 60
+          },
+          "workers": {
+            "food": 11900,
+            "service": 2045,
+            "mining": 200,
+            "industry": 200,
+            "build": 2010,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_LAND_BUILD",
+            "B_SOLAR"
+          ],
+          "orders": [],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [],
+          "panels": [],
+          "image": "guided-k1-flow-entry.png"
+        },
+        {
+          "stage": "preview",
+          "atMs": 9124,
+          "taps": 4,
+          "attempts": 4,
+          "tick": 0,
+          "speed": 0,
+          "hash": "9693cf572a46bb43ea0f0e77c9372cd2c9bbab2c0d018d36819594a897b18a5a",
+          "player": 20,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 0
+          },
+          "map": [
+            -53.75905603012473,
+            139.28060559925638,
+            183.34649444186343,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 2000,
+            "carbon": 200,
+            "iron": 800,
+            "copper": 100,
+            "steel": 150,
+            "wire": 60
+          },
+          "workers": {
+            "food": 11900,
+            "service": 2045,
+            "mining": 200,
+            "industry": 200,
+            "build": 2010,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_LAND_BUILD",
+            "B_SOLAR"
+          ],
+          "orders": [],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [],
+          "panels": [
+            {
+              "id": "economy-panel",
+              "scroll": [
+                252,
+                252,
+                0
+              ],
+              "scroller": [
+                [
+                  140,
+                  1812,
+                  1484
+                ]
+              ]
+            },
+            {
+              "id": "card",
+              "scroll": [
+                252,
+                266,
+                0
+              ],
+              "scroller": []
+            }
+          ],
+          "prompt": "rafineri yok: yapısal alaşım ve iletken tel üretilemiyor",
+          "image": "guided-k1-flow-preview.png"
+        },
+        {
+          "stage": "ordered",
+          "atMs": 10419,
+          "taps": 5,
+          "attempts": 5,
+          "tick": 1,
+          "speed": 0,
+          "hash": "86924ea90d900959b5bbe8992d9fe765d208303ca82fdf0b72cbc3c88a85cd67",
+          "player": 20,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 0
+          },
+          "map": [
+            -53.71955760152243,
+            139.30104203935562,
+            183.34649444186343,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 1940,
+            "carbon": 200,
+            "iron": 760,
+            "copper": 100,
+            "steel": 150,
+            "wire": 60
+          },
+          "workers": {
+            "food": 11900,
+            "service": 2045,
+            "mining": 200,
+            "industry": 200,
+            "build": 2010,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_LAND_BUILD",
+            "B_SOLAR"
+          ],
+          "orders": [
+            {
+              "id": 290,
+              "sector": 0,
+              "complex": 244,
+              "type": "build",
+              "building": "refinery",
+              "done": 0,
+              "work": 12000,
+              "cost": {
+                "silicate": 60,
+                "iron": 40
+              },
+              "held": {
+                "silicate": 60,
+                "iron": 40
+              }
+            }
+          ],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [
+            {
+              "type": "build",
+              "bodyId": 6,
+              "sector": 0,
+              "building": "refinery",
+              "layer": "surface"
+            }
+          ],
+          "panels": [
+            {
+              "id": "economy-panel",
+              "scroll": [
+                252,
+                252,
+                0
+              ],
+              "scroller": [
+                [
+                  140,
+                  938,
+                  0
+                ]
+              ]
+            },
+            {
+              "id": "card",
+              "scroll": [
+                252,
+                266,
+                0
+              ],
+              "scroller": []
+            }
+          ],
+          "status": "Rafineri · s0\n\n%0 · sırada (ekip bekliyor)\n\nİş: 0/12.000 kişi-sa · kalan 12.000\n\nŞantiyede ayrılmış: 60 silikat (taş)40 demir\n\nİşgücünü gösterİptal et",
+          "image": "guided-k1-flow-ordered.png"
+        },
+        {
+          "stage": "tick-1800-3",
+          "atMs": 11388,
+          "taps": 5,
+          "attempts": 5,
+          "tick": 1801,
+          "speed": 0,
+          "hash": "9d25c4022a0c0e9b54bac67829ddc4d40e1df92e86285e5d8f9c3e046bc6527c",
+          "player": 20,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 0
+          },
+          "map": [
+            -52.327006564702046,
+            152.31894930465296,
+            183.34649444186343,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 1940,
+            "carbon": 200,
+            "iron": 931,
+            "copper": 217,
+            "aluminum": 168,
+            "steel": 90,
+            "wire": 30,
+            "components": 30
+          },
+          "workers": {
+            "food": 11900,
+            "service": 2045,
+            "mining": 200,
+            "industry": 40,
+            "build": 2210,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_LAND_BUILD",
+            "B_SOLAR"
+          ],
+          "orders": [
+            {
+              "id": 290,
+              "sector": 0,
+              "complex": 244,
+              "type": "build",
+              "building": "refinery",
+              "done": 6754,
+              "work": 12000,
+              "cost": {
+                "silicate": 60,
+                "iron": 40
+              },
+              "held": {
+                "silicate": 27,
+                "iron": 18
+              }
+            }
+          ],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [
+            {
+              "type": "build",
+              "bodyId": 6,
+              "sector": 0,
+              "building": "refinery",
+              "layer": "surface"
+            }
+          ],
+          "panels": [
+            {
+              "id": "economy-panel",
+              "scroll": [
+                252,
+                252,
+                0
+              ],
+              "scroller": [
+                [
+                  140,
+                  993,
+                  0
+                ]
+              ]
+            },
+            {
+              "id": "card",
+              "scroll": [
+                252,
+                266,
+                0
+              ],
+              "scroller": []
+            }
+          ],
+          "status": "Rafineri · s0\n\n%56 · 200 kişi · ~27 sa\n\nİş: 6.754/12.000 kişi-sa · kalan 5.246\n\nKullanıldı: 33 silikat (taş)22 demir\n\nŞantiyede ayrılmış: 27 silikat (taş)18 demir\n\nİptal et"
+        },
+        {
+          "stage": "tick-1800-4",
+          "atMs": 12082,
+          "taps": 5,
+          "attempts": 5,
+          "tick": 3601,
+          "speed": 0,
+          "hash": "a54aa780e53055e5662050399821fa661656ef360733e0c7d1d9d0b08f9c5e58",
+          "player": 20,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 0
+          },
+          "map": [
+            -69.80579545176435,
+            155.53816275455142,
+            183.34649444186343,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 2111,
+            "carbon": 239,
+            "iron": 1064,
+            "copper": 297,
+            "aluminum": 186,
+            "steel": 62,
+            "wire": 35,
+            "components": 43
+          },
+          "workers": {
+            "food": 11900,
+            "service": 2045,
+            "mining": 200,
+            "industry": 450,
+            "build": 2025,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_LAND_BUILD",
+            "B_SOLAR"
+          ],
+          "orders": [],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [
+            {
+              "type": "build",
+              "bodyId": 6,
+              "sector": 0,
+              "building": "refinery",
+              "layer": "surface"
+            }
+          ],
+          "panels": [
+            {
+              "id": "economy-panel",
+              "scroll": [
+                252,
+                252,
+                0
+              ],
+              "scroller": [
+                [
+                  140,
+                  835,
+                  0
+                ]
+              ]
+            },
+            {
+              "id": "card",
+              "scroll": [
+                252,
+                266,
+                0
+              ],
+              "scroller": []
+            }
+          ],
+          "status": "Rafineri · s0\n\nİnşa tamamlandı. Üretim ve çalışma koşullarını yapının kartında görün.\n\nYapıyı aç"
+        },
+        {
+          "stage": "finished",
+          "atMs": 12735,
+          "taps": 6,
+          "attempts": 6,
+          "tick": 3601,
+          "speed": 0,
+          "hash": "a54aa780e53055e5662050399821fa661656ef360733e0c7d1d9d0b08f9c5e58",
+          "player": 20,
+          "selection": {
+            "kind": "building",
+            "bodyId": 6,
+            "sector": 0,
+            "building": null,
+            "owner": 20,
+            "complex": 244
+          },
+          "map": [
+            -69.85870109449063,
+            155.51484636172475,
+            169.76527263135503,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 2111,
+            "carbon": 239,
+            "iron": 1064,
+            "copper": 297,
+            "aluminum": 186,
+            "steel": 62,
+            "wire": 35,
+            "components": 43
+          },
+          "workers": {
+            "food": 11900,
+            "service": 2045,
+            "mining": 200,
+            "industry": 450,
+            "build": 2025,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_LAND_BUILD",
+            "B_SOLAR"
+          ],
+          "orders": [],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [
+            {
+              "type": "build",
+              "bodyId": 6,
+              "sector": 0,
+              "building": "refinery",
+              "layer": "surface"
+            }
+          ],
+          "panels": [
+            {
+              "id": "card",
+              "scroll": [
+                252,
+                593,
+                0
+              ],
+              "scroller": []
+            }
+          ],
+          "status": "Rafineri · s0İnşa tamamlandı. Üretim ve çalışma koşullarını yapının kartında görün.Yapıyı aç",
+          "image": "guided-k1-flow-finished.png"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "seed": "k1-sea",
+      "width": 640,
+      "population": 3000,
+      "sea": true,
+      "start": 15738.022603,
+      "taps": 8,
+      "attempts": 8,
+      "actions": [
+        [
+          "Yeni Oyun",
+          3399
+        ],
+        [
+          "Bor",
+          3700
+        ],
+        [
+          "Amonyak",
+          4109
+        ],
+        [
+          "Sucul",
+          4454
+        ],
+        [
+          "Gezegen",
+          5053
+        ],
+        [
+          "Biyo-organik",
+          5602
+        ],
+        [
+          "Tohum=k1-sea",
+          5991
+        ],
+        [
+          "Başlangıç nüfusu=3000",
+          6431
+        ],
+        [
+          "Başlat",
+          7142
+        ],
+        [
+          "İlk karar önerisini aç",
+          8226
+        ]
+      ],
+      "steps": [
+        {
+          "stage": "entry",
+          "atMs": 7420,
+          "taps": 7,
+          "attempts": 7,
+          "tick": 0,
+          "speed": 0,
+          "hash": "0661783bb9145e881e982a0d65499e209555b149d456a567e9ca7ea5a0663082",
+          "player": 19,
+          "selection": null,
+          "map": [
+            -56.09696011254363,
+            149.70695062732287,
+            10.8,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 2000,
+            "carbon": 200,
+            "iron": 800,
+            "copper": 100,
+            "steel": 150,
+            "wire": 60
+          },
+          "workers": {
+            "food": 1400,
+            "service": 0,
+            "mining": 0,
+            "industry": 0,
+            "build": 400,
+            "science": 0
+          },
+          "tech": [
+            "A_AQUA_LIFE",
+            "A_ECOLOGY",
+            "A_SOLVENT",
+            "B_GEOTHERMAL",
+            "B_SUBSEA_BUILD"
+          ],
+          "orders": [],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [],
+          "panels": [],
+          "image": "guided-k1-sea-entry.png"
+        },
+        {
+          "stage": "preview",
+          "atMs": 8302,
+          "taps": 8,
+          "attempts": 8,
+          "tick": 0,
+          "speed": 0,
+          "hash": "0661783bb9145e881e982a0d65499e209555b149d456a567e9ca7ea5a0663082",
+          "player": 19,
+          "selection": null,
+          "map": [
+            -56.09696011254363,
+            149.70695062732287,
+            10.8,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 2000,
+            "carbon": 200,
+            "iron": 800,
+            "copper": 100,
+            "steel": 150,
+            "wire": 60
+          },
+          "workers": {
+            "food": 1400,
+            "service": 0,
+            "mining": 0,
+            "industry": 0,
+            "build": 400,
+            "science": 0
+          },
+          "tech": [
+            "A_AQUA_LIFE",
+            "A_ECOLOGY",
+            "A_SOLVENT",
+            "B_GEOTHERMAL",
+            "B_SUBSEA_BUILD"
+          ],
+          "orders": [],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [],
+          "panels": [
+            {
+              "id": "economy-panel",
+              "scroll": [
+                252,
+                252,
+                0
+              ],
+              "scroller": [
+                [
+                  140,
+                  1532,
+                  0
+                ]
+              ]
+            }
+          ],
+          "prompt": "ihtiyaç yok (hedefler karşılanıyor)",
+          "image": "guided-k1-sea-preview.png"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "seed": "s11",
+      "width": 1280,
+      "population": 500000,
+      "start": 24382.275165,
+      "taps": 6,
+      "attempts": 6,
+      "actions": [
+        [
+          "Yeni Oyun",
+          4847
+        ],
+        [
+          "Gezegen",
+          5173
+        ],
+        [
+          "Tohum=s11",
+          5497
+        ],
+        [
+          "Başlangıç nüfusu=500000",
+          5961
+        ],
+        [
+          "Başlat",
+          6890
+        ],
+        [
+          "İlk karar önerisini aç",
+          8286
+        ],
+        [
+          "Siparişi ver",
+          10262
+        ],
+        [
+          "Tamamlanan yapıyı aç",
+          13895
+        ]
+      ],
+      "steps": [
+        {
+          "stage": "entry",
+          "atMs": 7185,
+          "taps": 3,
+          "attempts": 3,
+          "tick": 0,
+          "speed": 0,
+          "hash": "2a0e12e03fe0a0215c23d09cc94382d8f13dfd188344308ea1bf5667cce50348",
+          "player": 20,
+          "selection": null,
+          "map": [
+            48.58348070900524,
+            -152.31114667744353,
+            21.6,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 2000,
+            "carbon": 200,
+            "iron": 800,
+            "copper": 100,
+            "steel": 150,
+            "wire": 60
+          },
+          "workers": {
+            "food": 111200,
+            "service": 16020,
+            "mining": 200,
+            "industry": 200,
+            "build": 15915,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_GEOTHERMAL",
+            "B_LAND_BUILD"
+          ],
+          "orders": [],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [],
+          "panels": [],
+          "image": "guided-s11-entry.png"
+        },
+        {
+          "stage": "preview",
+          "atMs": 8377,
+          "taps": 4,
+          "attempts": 4,
+          "tick": 0,
+          "speed": 0,
+          "hash": "2a0e12e03fe0a0215c23d09cc94382d8f13dfd188344308ea1bf5667cce50348",
+          "player": 20,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 0
+          },
+          "map": [
+            42.26455156197746,
+            -144.04925923809387,
+            336.25747080637757,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 2000,
+            "carbon": 200,
+            "iron": 800,
+            "copper": 100,
+            "steel": 150,
+            "wire": 60
+          },
+          "workers": {
+            "food": 111200,
+            "service": 16020,
+            "mining": 200,
+            "industry": 200,
+            "build": 15915,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_GEOTHERMAL",
+            "B_LAND_BUILD"
+          ],
+          "orders": [],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [],
+          "panels": [
+            {
+              "id": "economy-panel",
+              "scroll": [
+                612,
+                612,
+                0
+              ],
+              "scroller": [
+                [
+                  500,
+                  1950,
+                  1450
+                ]
+              ]
+            },
+            {
+              "id": "card",
+              "scroll": [
+                266,
+                266,
+                0
+              ],
+              "scroller": []
+            }
+          ],
+          "prompt": "rafineri yok: yapısal alaşım ve iletken tel üretilemiyor",
+          "image": "guided-s11-preview.png"
+        },
+        {
+          "stage": "ordered",
+          "atMs": 10592,
+          "taps": 5,
+          "attempts": 5,
+          "tick": 1,
+          "speed": 0,
+          "hash": "cb904aa460f54435fb712da2522c68d2e5081b0e0c4130bf916151fc68454d93",
+          "player": 20,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 0
+          },
+          "map": [
+            42.23038640954621,
+            -144.07632754741542,
+            336.25747080637757,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 1940,
+            "carbon": 200,
+            "iron": 760,
+            "copper": 100,
+            "steel": 150,
+            "wire": 60
+          },
+          "workers": {
+            "food": 111200,
+            "service": 16020,
+            "mining": 200,
+            "industry": 200,
+            "build": 15915,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_GEOTHERMAL",
+            "B_LAND_BUILD"
+          ],
+          "orders": [
+            {
+              "id": 478,
+              "sector": 0,
+              "complex": 347,
+              "type": "build",
+              "building": "refinery",
+              "done": 0,
+              "work": 12000,
+              "cost": {
+                "silicate": 60,
+                "iron": 40
+              },
+              "held": {
+                "silicate": 60,
+                "iron": 40
+              }
+            }
+          ],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [
+            {
+              "type": "build",
+              "bodyId": 6,
+              "sector": 0,
+              "building": "refinery",
+              "layer": "surface"
+            }
+          ],
+          "panels": [
+            {
+              "id": "economy-panel",
+              "scroll": [
+                612,
+                612,
+                0
+              ],
+              "scroller": [
+                [
+                  500,
+                  1626,
+                  0
+                ]
+              ]
+            },
+            {
+              "id": "card",
+              "scroll": [
+                266,
+                266,
+                0
+              ],
+              "scroller": []
+            }
+          ],
+          "status": "Rafineri · s0\n\n%0 · sırada (ekip bekliyor)\n\nİş: 0/12.000 kişi-sa · kalan 12.000\n\nŞantiyede ayrılmış: 60 silikat (taş)40 demir\n\nİşgücünü gösterİptal et",
+          "image": "guided-s11-ordered.png"
+        },
+        {
+          "stage": "tick-1800-3",
+          "atMs": 12601,
+          "taps": 5,
+          "attempts": 5,
+          "tick": 1801,
+          "speed": 0,
+          "hash": "0b4f95d839fbe4a08e87ab126d00a4aa328b3efc198553d18221a76f57d26cff",
+          "player": 20,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 0
+          },
+          "map": [
+            43.62248005220523,
+            -157.58296073793898,
+            336.25747080637757,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 2187,
+            "carbon": 200,
+            "iron": 1083,
+            "copper": 100,
+            "steel": 90,
+            "wire": 30,
+            "components": 30
+          },
+          "workers": {
+            "food": 111200,
+            "service": 16020,
+            "mining": 200,
+            "industry": 40,
+            "build": 16115,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_GEOTHERMAL",
+            "B_LAND_BUILD"
+          ],
+          "orders": [
+            {
+              "id": 478,
+              "sector": 0,
+              "complex": 347,
+              "type": "build",
+              "building": "refinery",
+              "done": 6754,
+              "work": 12000,
+              "cost": {
+                "silicate": 60,
+                "iron": 40
+              },
+              "held": {
+                "silicate": 27,
+                "iron": 18
+              }
+            }
+          ],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [
+            {
+              "type": "build",
+              "bodyId": 6,
+              "sector": 0,
+              "building": "refinery",
+              "layer": "surface"
+            }
+          ],
+          "panels": [
+            {
+              "id": "economy-panel",
+              "scroll": [
+                612,
+                612,
+                0
+              ],
+              "scroller": [
+                [
+                  500,
+                  1681,
+                  0
+                ]
+              ]
+            },
+            {
+              "id": "card",
+              "scroll": [
+                266,
+                266,
+                0
+              ],
+              "scroller": []
+            }
+          ],
+          "status": "Rafineri · s0\n\n%56 · 200 kişi · ~27 sa\n\nİş: 6.754/12.000 kişi-sa · kalan 5.246\n\nKullanıldı: 33 silikat (taş)22 demir\n\nŞantiyede ayrılmış: 27 silikat (taş)18 demir\n\nİptal et"
+        },
+        {
+          "stage": "tick-1800-4",
+          "atMs": 13186,
+          "taps": 5,
+          "attempts": 5,
+          "tick": 3601,
+          "speed": 0,
+          "hash": "8f7a724f10cdd9f764ca289ac820e4fce966dff6cd28963c077059af348bd2f6",
+          "player": 20,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 0
+          },
+          "map": [
+            61.45895725202554,
+            -158.30950138885447,
+            336.25747080637757,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 2567,
+            "carbon": 173,
+            "iron": 1273,
+            "copper": 100,
+            "steel": 53,
+            "wire": 23,
+            "components": 43
+          },
+          "workers": {
+            "food": 111200,
+            "service": 16020,
+            "mining": 200,
+            "industry": 450,
+            "build": 15930,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_GEOTHERMAL",
+            "B_LAND_BUILD"
+          ],
+          "orders": [],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [
+            {
+              "type": "build",
+              "bodyId": 6,
+              "sector": 0,
+              "building": "refinery",
+              "layer": "surface"
+            }
+          ],
+          "panels": [
+            {
+              "id": "economy-panel",
+              "scroll": [
+                612,
+                612,
+                0
+              ],
+              "scroller": [
+                [
+                  500,
+                  1523,
+                  0
+                ]
+              ]
+            },
+            {
+              "id": "card",
+              "scroll": [
+                266,
+                266,
+                0
+              ],
+              "scroller": []
+            }
+          ],
+          "status": "Rafineri · s0\n\nİnşa tamamlandı. Üretim ve çalışma koşullarını yapının kartında görün.\n\nYapıyı aç"
+        },
+        {
+          "stage": "finished",
+          "atMs": 13963,
+          "taps": 6,
+          "attempts": 6,
+          "tick": 3601,
+          "speed": 0,
+          "hash": "8f7a724f10cdd9f764ca289ac820e4fce966dff6cd28963c077059af348bd2f6",
+          "player": 20,
+          "selection": {
+            "kind": "building",
+            "bodyId": 6,
+            "sector": 0,
+            "building": null,
+            "owner": 20,
+            "complex": 347
+          },
+          "map": [
+            61.499762393758026,
+            -158.31243194706315,
+            311.3495100059051,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 2567,
+            "carbon": 173,
+            "iron": 1273,
+            "copper": 100,
+            "steel": 53,
+            "wire": 23,
+            "components": 43
+          },
+          "workers": {
+            "food": 111200,
+            "service": 16020,
+            "mining": 200,
+            "industry": 450,
+            "build": 15930,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_GEOTHERMAL",
+            "B_LAND_BUILD"
+          ],
+          "orders": [],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [
+            {
+              "type": "build",
+              "bodyId": 6,
+              "sector": 0,
+              "building": "refinery",
+              "layer": "surface"
+            }
+          ],
+          "panels": [
+            {
+              "id": "card",
+              "scroll": [
+                593,
+                593,
+                0
+              ],
+              "scroller": []
+            }
+          ],
+          "status": "Rafineri · s0İnşa tamamlandı. Üretim ve çalışma koşullarını yapının kartında görün.Yapıyı aç",
+          "image": "guided-s11-finished.png"
+        }
+      ],
+      "errors": []
+    }
+  ]
+}

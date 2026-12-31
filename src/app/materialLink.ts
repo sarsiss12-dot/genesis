@@ -10,7 +10,7 @@ import { TECH } from '../sim/research';
 import type { Job } from '../sim/voyages';
 import { BUILDING_STYLE } from './render';
 
-export type Goto = { to: 'material'; m: Material } | { to: 'panel'; panel: 'haul' | 'work' | 'grid' | 'queue' | 'research' | 'build' } | { to: 'body'; bodyId: number } | { to: 'tech'; tech: string } | { to: 'space' } | { to: 'sky'; bodyId: number | null } | { to: 'mine'; bodyId?: number } | { to: 'settle'; bodyId?: number; sector?: number; job?: Job; /** One that is under way. */ voyage?: number } | { to: 'unit'; unitId: number } | { to: 'tile'; bodyId?: number; sector: number; layer: 'surface' | 'underground' };
+export type Goto = { to: 'material'; m: Material; fromCard?: boolean } | { to: 'panel'; panel: 'haul' | 'work' | 'grid' | 'queue' | 'research' | 'build'; fromDecision?: boolean } | { to: 'body'; bodyId: number } | { to: 'tech'; tech: string } | { to: 'space' } | { to: 'sky'; bodyId: number | null } | { to: 'mine'; bodyId?: number } | { to: 'settle'; bodyId?: number; sector?: number; job?: Job; /** One that is under way. */ voyage?: number } | { to: 'unit'; unitId: number } | { to: 'tile'; bodyId?: number; sector: number; layer: 'surface' | 'underground' };
 export const goTo = (g: Goto): void => void document.dispatchEvent(new CustomEvent('genesis-goto', { detail: g }));
 
 const low = (m: Material): string => MATERIAL_LABEL[m].toLocaleLowerCase('tr');
@@ -24,7 +24,7 @@ export function matLink(p: HTMLElement, m: Material, text: string, short = false
   b.setAttribute('aria-label', `${MATERIAL_LABEL[m]} ayrıntısı (${text}${short ? ', eksik' : ''})`);
   b.onclick = (e) => {
     e.stopPropagation();
-    goTo({ to: 'material', m });
+    goTo({ to: 'material', m, fromCard: !!b.closest('#card') });
   };
   return b;
 }

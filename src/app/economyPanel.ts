@@ -15,7 +15,7 @@ import { morphChildren } from './morph';
  * exactly what the next hour will do. Not the final HUD (F4.x HUD package).
  */
 import { materialCard, newMaterialUi } from './materialCard';
-import { costRow, techLinks } from './materialLink';
+import { costRow, goTo, techLinks } from './materialLink';
 import { flowPanel, tailingsPanel } from './heapCard';
 import { newProduceUi, producePanel } from './producePanel';
 import { hudZoom } from './hud';
@@ -46,6 +46,7 @@ import {
   ZONE_LABEL,
   type EconomyPlan,
   type Preview,
+  type Suggestion,
 } from '../sim/economy';
 import { familyOf } from '../sim/architecture';
 import { canBuildIn, designOf } from '../sim/speciesRules';
@@ -53,7 +54,7 @@ import { maxUndergroundSlots } from '../sim/constants';
 import { BUILDING_TYPES, MATERIALS, POWER_USES, RESOURCES, ZONE_AUTO, ZONE_KINDS, type Body, type BuildingType, type ModuleTier, type Colony, type GameState, type Id, type Material, type MaterialMap, type PoliticalState, type PowerUse, type ZoneAuto, type ZoneKind } from '../sim/types';
 import type { Envelope } from '../sim/commands';
 import { BUILDING_STYLE, cardPreview, type Ghost } from './render';
-import { orderEta } from './tilePanel';
+import { orderDetails, orderEta } from './tilePanel';
 import { BUILDING_WHAT } from './labels';
 import { factLine } from './effects';
 import { isOcean } from '../sim/coords';
@@ -159,6 +160,9 @@ export class EconomyPanel {
   private tier: ModuleTier = 's';
   private ghostMemo: { key: string; g: Ghost | null } | null = null;
   private showLocked = false;
+  private review: Suggestion | { none: string } | null = null;
+  private decisionBack: (() => void) | null = null;
+  private follow: { bodyId: Id; sector: number; building: BuildingType; minId: Id; tick: number; id?: Id; complex?: Id; done?: boolean } | null = null;
   private material: Material | null = null;
   private readonly matUi = newMaterialUi();
   private flowOpen = false;
@@ -254,6 +258,44 @@ export class EconomyPanel {
     }
   }
 
+  reviewFirst(bodyId: Id, proposal: Suggestion | { none: string }): void {
+    this.review = proposal;
+    this.bodyId = bodyId;
+    this.complexPick = null;
+    this.slot = null;
+    this.pick = null;
+    if (!('none' in proposal)) {
+      this.sector = proposal.sector;
+      this.pick = proposal.building;
+      this.layer = proposal.layer;
+      this.tier = proposal.tier ?? 's';
+    }
+    this.render();
+    this.el.querySelector('[data-role="ep-preview"]')?.scrollIntoView({ block: 'start' });
+  }
+
+  resetFirst(): void {
+    this.review = null;
+    this.follow = null;
+    this.decisionBack = null;
+  }
+
+  setDecisionBack(back: () => void): void {
+    this.decisionBack = back;
+    this.render();
+  }
+
+  returnToDecision(): boolean {
+    const back = this.decisionBack;
+    this.decisionBack = null;
+    if (back) back();
+    return !!back;
+  }
+
+  firstOrderDone(bodyId: Id, orderId: Id): void {
+    if (this.follow?.bodyId === bodyId && this.follow.id === orderId) this.follow.done = true;
+  }
+
   /** The body whose colony is shown. */
   body(): Id | null {
     return this.bodyId;
@@ -273,6 +315,14 @@ export class EconomyPanel {
     const s = this.host.state;
     const hour = Math.floor(s.tick / 60);
     const applied = this.sentAt !== null && s.tick > this.sentAt;
+    const follow = this.follow;
+    if (follow && follow.id === undefined && s.tick > follow.tick) {
+      const order = colonyOf(me, follow.bodyId)?.orders.find(o => o.id >= follow.minId && o.sector === follow.sector && o.building === follow.building && o.kind === 'build');
+      if (order) {
+        follow.id = order.id;
+        if (order.complex !== undefined) follow.complex = order.complex;
+      }
+    }
     if (!force && !applied && hour === this.lastHour) return;
     if (applied) this.sentAt = null;
     this.render();
@@ -346,6 +396,7 @@ export class EconomyPanel {
     // LOJİSTİK-1.1: a detail needs the height of a small phone: its name and the way back stand in the title row.
     const title = matter ? this.add('div', '', 'lp-row mat-head', head) : this.add('h3', 'Ekonomi', undefined, head);
     this.button('✕', 'Kapat', () => this.toggle(false), head).className = 'close';
+    if (this.decisionBack && !matter) this.button('‹ Geri', 'İnşa kararına dön', () => this.returnToDecision(), head).dataset.role = 'q1-decision-back';
     if (this.bodyId === null) {
       this.add('p', 'Koloni yok.');
       return;
@@ -468,10 +519,14 @@ export class EconomyPanel {
   }
   /** Where a detail was opened from: "back" returns there. */
   private from: { tab: EconomyTab; material: Material | null }[] = [];
+  private materialReturn: (() => void) | null = null;
   /** LOJİSTİK-1.1: the one detail of a matter, from anywhere. */
-  openMaterial(m: Material): void {
+  openMaterial(m: Material, fromMap?: () => void): void {
     if (this.tab === 'res' && this.material === m && this.open) return;
-    if (this.open) this.from.push({ tab: this.tab, material: this.tab === 'res' ? this.material : null });
+    if (fromMap) {
+      this.materialReturn = fromMap;
+      this.from = [];
+    } else if (this.open) this.from.push({ tab: this.tab, material: this.tab === 'res' ? this.material : null });
     else this.from = [];
     if (this.from.length > 12) this.from.shift();
     this.material = m;
@@ -483,22 +538,35 @@ export class EconomyPanel {
   }
   /** BİLİM-1: where the panel stands, to come back to after a visit elsewhere. */
   spot(): { label: string; back: () => void } {
-    const at = { tab: this.tab, material: this.tab === 'res' ? this.material : null, from: [...this.from] };
+    const at = { tab: this.tab, bodyId: this.bodyId, sector: this.sector, material: this.tab === 'res' ? this.material : null,
+      from: [...this.from], materialReturn: this.materialReturn, review: this.review, pick: this.pick, slot: this.slot, layer: this.layer, tier: this.tier };
+    const scroll = this.el.querySelector<HTMLElement>('.ep-pane')?.scrollTop ?? 0;
     const back = (): void => {
       if (!this.open) this.toggle(true, at.tab);
-      Object.assign(this, { tab: at.tab, material: at.material, from: at.from });
+      Object.assign(this, at);
       this.render();
+      const pane = this.el.querySelector<HTMLElement>('.ep-pane');
+      if (pane) pane.scrollTop = scroll;
     };
     return { label: at.material ? MATERIAL_LABEL[at.material] : 'Ekonomi', back };
   }
   private leave(): void {
     this.material = null;
     this.from = [];
+    this.materialReturn = null;
+    this.review = null;
+    this.decisionBack = null;
   }
   /** One step back from a detail; false: none is open. */
   closeMaterial(): boolean {
     if (!this.open || this.tab !== 'res' || !this.material) return false;
     const to = this.from.pop();
+    if (!to && this.materialReturn) {
+      const back = this.materialReturn;
+      this.materialReturn = null;
+      back();
+      return true;
+    }
     this.tab = to?.tab ?? 'res';
     this.material = to?.material ?? null;
     this.render();
@@ -524,6 +592,7 @@ export class EconomyPanel {
       this.add('p', 'Sahip olunan sektör yok.', undefined, pane);
       return;
     }
+    if (this.review && 'none' in this.review) this.add('p', this.review.none, 'hint', pane).dataset.role = 'q1-review-reason';
     const row = this.add('div', '', 'lp-row', pane);
     row.dataset.role = 'ep-sector';
     this.add('label', 'Sektör', undefined, row).htmlFor = 'ep-sector-select';
@@ -666,7 +735,9 @@ export class EconomyPanel {
       const box = this.add('div', '', 'ep-detail', pane);
       box.dataset.role = 'ep-preview';
       const label = t === 'excavate' ? 'Kazı' : BUILDING_STYLE[t].label;
-      this.add('p', `${label} · s${sec.index} ${this.layer === 'surface' ? 'yüzey' : 'yeraltı'} · etki: ${chosen.effect}`, undefined, box);
+      const review = this.review && 'building' in this.review && this.review.building === t && this.review.sector === sec.index && this.review.layer === this.layer ? this.review : null;
+      this.add('p', `${label} · s${sec.index} ${this.layer === 'surface' ? 'yüzey' : 'yeraltı'} · ${chosen.effect}`, undefined, box);
+      if (review) this.add('p', review.reason, 'hint', box).dataset.role = 'q1-review-reason';
       costRow(box, 'Maliyet', chosen.cost, col.stock, 'ep-cost', ` · iş ${kfmt(chosen.work)} kişi-sa · süre ${chosen.hours === null ? 'ekip yok' : `~${chosen.hours} sa`}${chosen.powerKw ? ` · güç ${chosen.powerKw} kW` : ''} · ${this.layer === 'surface' ? 'modül yeri' : 'alan'} ${chosen.slots[0]}/${chosen.slots[1]}${chosen.depot ? ` · depo s${chosen.depot.sector}, ${chosen.depot.dist} sektör (yol ~${chosen.depot.travelH} sa)` : ''}`);
       if (chosen.grid) {
         const gp = chosen.gridPlan;
@@ -695,12 +766,21 @@ export class EconomyPanel {
       if (!chosen.ok) {
         this.add('p', `Yapılamaz: ${chosen.reason}`, 'warn', box).dataset.role = 'ep-preview-reason';
         techLinks(box, chosen.reason);
+        if (chosen.hours === null && chosen.depot) this.button('İşgücünü göster', 'İnşa işgücünü aç', () => goTo({ to: 'panel', panel: 'work', fromDecision: true }), box);
+        if (chosen.grid && chosen.grid.kind !== 'connected' && !chosen.gridPlan) this.button('Enerjiyi göster', 'Şebeke durumunu aç', () => goTo({ to: 'panel', panel: 'grid', fromDecision: true }), box);
       }
+      const actions = this.add('div', '', 'q1-build-actions', box);
       const go = this.button('Siparişi ver', `${label} siparişi ver`, () => {
+        if (review) this.follow = { bodyId: body.id, sector: sec.index, building: review.building, minId: s.nextId, tick: s.tick };
         if (t === 'excavate') this.send({ type: 'excavate', bodyId: body.id, sector: sec.index });
         else this.send({ type: 'build', bodyId: body.id, sector: sec.index, building: t, layer: this.layer, ...(placing && this.slot !== null ? { slot: this.slot } : {}), ...(placing && this.tierOf(t) === 'l' ? { tier: 'l' as const } : {}) });
         this.slot = null;
-      }, box);
+        if (review) {
+          this.review = null;
+          this.tab = 'queue';
+          this.render();
+        }
+      }, actions);
       go.disabled = !chosen.ok;
       go.dataset.role = 'ep-order';
     }
@@ -709,6 +789,25 @@ export class EconomyPanel {
   // ------------------------------------------------------------ queue
   private queue(pane: HTMLElement, me: PoliticalState, col: Colony, f: ColonyFlows): void {
     const body = this.host.state.bodies.find((b) => b.id === col.bodyId)!;
+    const follow = this.follow;
+    if (follow?.bodyId === body.id && body.sectors[follow.sector]?.owner === me.id) {
+      const box = this.add('section', '', 'q1-follow', pane);
+      box.dataset.role = 'q1-follow';
+      this.add('strong', `${BUILDING_STYLE[follow.building].label} · s${follow.sector}`, undefined, box);
+      const order = col.orders.find(o => o.id === follow.id);
+      const cx = body.sectors[follow.sector]?.macro?.find(c => c.id === follow.complex);
+      if (order) {
+        this.add('p', orderEta(order, this.host.state.tick, f.efficiency), 'hint', box);
+        orderDetails(box, order, col);
+        this.button('İptal et', 'Bu işi iptal et (kalan malzeme döner)', () => this.send({ type: 'order', bodyId: body.id, orderId: order.id, op: 'cancel' }), box).dataset.role = 'q1-cancel';
+      } else if (follow.done) {
+        this.add('p', 'İnşa tamamlandı. Çalışma koşullarını yapının bulunduğu karoda görün.', 'hint', box);
+        const show = () => cx ? this.host.openComplex(body.id, follow.sector, cx.id) : goTo({ to: 'tile', bodyId: body.id, sector: follow.sector, layer: 'surface' });
+        this.button('Yapıyı aç', 'Tamamlanan yapının kartını aç', show, box).dataset.role = 'q1-built';
+      } else {
+        this.add('p', this.host.state.tick === follow.tick ? 'Emir bir sonraki oyun adımını bekliyor.' : 'İş kuyrukta bulunmuyor.', 'hint', box);
+      }
+    }
     this.complexes(pane, me, col, body);
     this.add('h4', 'İnşaat kuyruğu', undefined, pane);
     if (!col.orders.length) {

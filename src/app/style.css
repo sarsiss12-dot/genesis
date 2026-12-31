@@ -2054,3 +2054,55 @@ canvas.grade { filter: contrast(1.07) saturate(1.12) brightness(0.98); }
   .pg-preview { width: 54px; height: 54px; }
   .pregame button.pg-start { min-height: 44px; }
 }
+
+.first-decision {
+  position: fixed;
+  top: calc(var(--h-top) + 6px + env(safe-area-inset-top, 0px) / var(--hud-z));
+  left: calc(var(--h-strip) + 6px + env(safe-area-inset-left, 0px) / var(--hud-z));
+  zoom: var(--hud-z);
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  max-width: calc(52vw / var(--hud-z));
+  background: var(--h-panel);
+  border: 1px solid var(--h-bronze);
+  border-radius: 7px;
+}
+body:has(.card:not(.hidden), .details:not(.hidden), .hud-drop:not(.hidden), .target-bar:not(.hidden)) .first-decision {
+  display: none;
+}
+.first-decision button {
+  min-height: calc(44px / var(--hud-z));
+}
+.first-decision button:first-child {
+  min-width: 0;
+  text-align: start;
+}
+.first-decision small {
+  display: block;
+  color: var(--h-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.first-decision button:last-child {
+  flex-shrink: 0;
+  min-width: calc(44px / var(--hud-z));
+}
+.q1-follow, .q1-order-details {
+  padding: 5px;
+  border-inline-start: 2px solid var(--h-bronze);
+  overflow-wrap: anywhere;
+}
+.q1-build-actions {
+  position: sticky;
+  bottom: 0;
+  padding: 3px 0;
+  background: var(--g-panel-2);
+}
+.q1-build-actions button, .q1-follow > button {
+  min-height: calc(44px / var(--hud-z));
+}
+[data-role='q1-decision-back'] {
+  min-height: calc(44px / var(--hud-z));
+}

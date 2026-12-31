@@ -42,6 +42,7 @@ function startGame(config: WorldConfig, loadQuick = false): void {
   try {
     game = new Game(el('view') as HTMLCanvasElement, el('hud'), el('details'), el('perf'), config);
     if (loadQuick) game.load();
+    else if (!params.has('seed')) game.hudUi.showFirstDecision();
     const speed = num('speed', 1);
     game.setSpeed(speed);
     game.start();

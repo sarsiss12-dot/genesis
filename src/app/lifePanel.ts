@@ -70,9 +70,24 @@ export class LifePanel {
     return !this.el.classList.contains('hidden');
   }
 
+  private decisionBack: (() => void) | null = null;
+
+  setDecisionBack(back: () => void): void {
+    this.decisionBack = back;
+    this.render();
+  }
+
+  returnToDecision(): boolean {
+    const back = this.decisionBack;
+    this.decisionBack = null;
+    if (back) back();
+    return !!back;
+  }
+
   toggle(force?: boolean): void {
     const on = force ?? !this.open;
     this.el.classList.toggle('hidden', !on);
+    if (!on) this.decisionBack = null;
     if (on) {
       // On narrow screens the HUD wraps to two rows: open below it, never over the toolbar.
       const hud = document.getElementById('hud')?.getBoundingClientRect();
@@ -147,6 +162,7 @@ export class LifePanel {
     const head = add('div', '', 'lp-head');
     add('h3', 'Nüfus / Yaşam', undefined, head);
     button('✕', 'Kapat', () => this.toggle(false), head).className = 'close';
+    if (this.decisionBack) button('‹ Geri', 'İnşa kararına dön', () => this.returnToDecision(), head).dataset.role = 'q1-decision-back';
     const tabs = add('span', '', 'lp-tabs', head);
     tabs.dataset.role = 'lp-tabs';
     tabs.setAttribute('role', 'tablist');

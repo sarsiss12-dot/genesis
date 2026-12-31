@@ -7,7 +7,7 @@
 import { FIT } from '../sim/fits';
 import { complexAtSlot, capacityOf, complexLabel, FAMILY, familyOf, footOf, freeFoot, landformText, macroSlots, MACRO_SLOTS, MODULE_UNITS, MODULES_PER_SLOT, nearestFoot, pendingModules, project, TOGGLE_TYPES, unitsOf, WIDTH_LABEL, widthLock } from '../sim/macro';
 import { COMPLEX_TEMPLATE_IDS, COMPLEX_TEMPLATES, demolishComplexPreview, functionBlock, planFound, planGrow, planModules, planRaise, templateMedium, type ComplexPlan, type ModulePick } from '../sim/complexes';
-import { effectFacts, effectText, lastStep, planHour, POWER_KW, powerAt, isPowerConsumer, powerUseOf, type EffectFact } from '../sim/economy';
+import { effectFacts, effectText, lastStep, planHour, siteLack, POWER_KW, powerAt, isPowerConsumer, powerUseOf, type EffectFact } from '../sim/economy';
 import { RESOURCE_SYMBOL } from '../sim/knowledge';
 import { mineOptions } from '../sim/mining';
 import { LAB_TYPES, labOutput } from '../sim/research';
@@ -21,11 +21,12 @@ import { figures } from './activity';
 import { mineList, plannedOf } from './mineOverlay';
 import { fieldsOf, plannedSky, skyList } from './skyOverlay';
 import { matText, ORDER_LABEL } from './economyPanel';
-import { costRow, techLinks } from './materialLink';
+import { costRow, goTo, techLinks } from './materialLink';
 import { addFacts, factLine, factTile, num, tiles, type Tile } from './effects';
 import { BUILDING_WHAT } from './labels';
 import { mineCard } from './mineCard';
 import { collectCard, collectLine } from './collectCard';
+import { awaited } from '../sim/haul';
 import { fitCard, fitCount, fitList, fitNames, roleButtons } from './fitCard';
 
 export interface TileHost {
@@ -65,9 +66,35 @@ export function orderEta(o: WorkOrder, tick: number, efficiency: number): string
   const left = per > 0 ? `~${Math.max(1, Math.ceil((o.work - o.done) / per))} sa` : '';
   if (o.after !== undefined || o.wait === 'hull') return 'gövdeyi bekliyor';
   if (o.paused) return `${pct} · duraklatıldı`;
+  if (o.wait === 'mats') return `${pct} · malzeme şantiyeyi bekletiyor`;
+  if (o.wait === 'cap') return `${pct} · eşzamanlı iş sınırı dolu`;
   if (o.arrive !== undefined && o.arrive > tick) return `${pct} · ekip yolda ~${Math.ceil((o.arrive - tick) / 60)} sa${left ? `, sonra ${left}` : ''}`;
   if (left) return `${pct} · ${o.crew} kişi · ${left}`;
   return `${pct} · ${o.wait === 'depot' ? 'depo ekipleri dolu' : 'sırada (ekip bekliyor)'}`;
+}
+
+/** The order's own construction ledger. On-site, incoming and absent material are distinct. */
+export function orderDetails(pane: HTMLElement, o: WorkOrder, col: Colony): void {
+  el(pane, 'p', 'hint', `İş: ${num(o.done)}/${num(o.work)} kişi-sa · kalan ${num(Math.max(0, o.work - o.done))}`, 'q1-work');
+  const onWay = awaited(col, { order: o.id });
+  const lack = siteLack(o);
+  const used: MaterialMap = {};
+  const absent: MaterialMap = {};
+  for (const [material, cost] of Object.entries(o.cost) as [keyof MaterialMap, number][]) {
+    const spent = cost - (o.held[material] ?? 0) - (lack[material] ?? 0);
+    if (spent > 0) used[material] = spent;
+    const missing = (lack[material] ?? 0) - (onWay[material] ?? 0);
+    if (missing > 0) absent[material] = missing;
+  }
+  if (Object.keys(used).length) costRow(pane, 'Kullanıldı', used, undefined, 'q1-spent');
+  if (Object.keys(o.held).length) costRow(pane, 'Şantiyede ayrılmış', o.held, undefined, 'q1-held');
+  if (Object.keys(onWay).length) costRow(pane, 'Teslimat için ayrılmış', onWay, undefined, 'q1-incoming');
+  if (Object.keys(absent).length) costRow(pane, 'Şantiyeye ayrılmamış', absent, undefined, 'q1-missing');
+  const panel = o.wait === 'mats' ? 'haul' : o.wait === 'depot' || o.crew === undefined && !o.paused && o.wait === undefined && o.after === undefined && o.arrive === undefined ? 'work' : null;
+  if (panel) {
+    const link = el(pane, 'button', '', panel === 'haul' ? 'Teslimatı göster' : 'İşgücünü göster', 'q1-order-link');
+    link.onclick = () => goTo({ to: 'panel', panel, fromDecision: !!pane.closest('#economy-panel') });
+  }
 }
 
 export class TilePanel {
@@ -458,6 +485,7 @@ export class TilePanel {
       tiles(pane, gain.map(factTile), 'tp-total');
     }
     costRow(pane, 'Maliyet', p.cost, stock, 'tp-cost');
+    el(pane, 'small', 'hint', 'Stok toplamı bu koloniye aittir. Şantiye ve teslimat emir açılınca ayrı izlenir.');
     const need: Tile[] = [{ icon: 'clock', value: p.hours === null ? 'ekip yok' : `~${p.hours} sa`, label: 'süre', warn: p.hours === null }];
     if (p.jobs) need.push({ icon: 'people', value: num(p.jobs), label: 'işçi ister' });
     if (p.powerKw) need.push({ icon: 'energy', value: num(p.powerKw), label: 'kW ister' });
@@ -488,6 +516,9 @@ export class TilePanel {
     if (now.tiles.length) tiles(hero, now.tiles, 'tp-fx');
     if (now.what) el(d, 'p', 'hint', now.what, 'tp-what');
     if (now.why) el(d, 'p', 'warn', now.why, 'tp-state-why');
+    if (now.details[0]?.startsWith('Son saat:') || now.details[0]?.startsWith('Bu saat (plan):')) {
+      el(d, 'p', 'hint', now.details.shift(), 'q1-output');
+    }
     if (c.legacy) el(d, 'p', 'warn', c.modules.length > capacityOf(c) ? `Eski düzen (${c.modules.length}/${capacityOf(c)}): çalışır, yeni modül almaz.` : 'Eski karma düzen: çalışır, yeni modül almaz.', 'tp-legacy');
     if (c.modules.some((m) => m.type === 'mine')) mineCard(d, s, me, col, body, sec, c, f, (cmd) => this.send(cmd));
     if (c.modules.some((m) => m.type === 'collector')) collectCard(d, s, me, col, body, sec, c, f, (cmd) => this.send(cmd));
@@ -504,6 +535,7 @@ export class TilePanel {
       r.dataset.order = String(o.id);
       el(r, 'span', '', `${o.kind === 'hull' ? (c.width ? 'Büyütme' : 'Gövde') : `${ORDER_LABEL[o.kind]} ${o.fit ? FIT.get(o.fit)!.name : o.building ? label(o.building) : 'kompleks'}`} · ${orderEta(o, s.tick, f.efficiency)}`);
       this.btn(r, '✕', `${o.kind === 'hull' ? 'Gövde işini ve bekleyen modüllerini' : 'Bu işi'} iptal et (kalan malzeme döner)`, 'tp-order-cancel', () => this.send({ type: 'order', bodyId: body.id, orderId: o.id, op: 'cancel' }));
+      orderDetails(el(d, 'div', 'q1-order-details', '', 'q1-order-details'), o, col);
     }
     const at = { bodyId: body.id, sector: sec.index, complex: c.id };
     const act = el(d, 'div', 'tp-acts');
